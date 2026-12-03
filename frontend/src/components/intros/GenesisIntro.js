@@ -153,7 +153,7 @@ export function GenesisAnim({ children }) {
       <div className="gx-rays" />
       <div className="gx-shock" /><div className="gx-shock b" />
       <div className="gx-flash" />
-      <div className="gx-bun"><StationMark expr="emerveille" wink={false} className="gx-b1" /><StationMark expr="clin" wink={false} className="gx-b2" /></div>
+      <div className="gx-bun"><StationMark tex="pinceau" expr="emerveille" wink={false} className="gx-b1" /><StationMark tex="pinceau" expr="clin" wink={false} className="gx-b2" /></div>
       <div className="gx-title">
         <div className="gx-word2 bx-w-rise" style={{ "--t": "2750ms" }}><StationWord letters /></div>
         <div className="gx-sub"><StationTagline /></div>

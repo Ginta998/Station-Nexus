@@ -6,12 +6,13 @@ export const EXPRESSIONS = Object.keys(LOGO.eyes);
 
 // Le lapin Stationexus, en tracés : les couleurs suivent le thème (variables CSS --lg-*, voir index.css).
 // expr : doux, sourire, clin, etoiles, emerveille, cool, triste, endormi, rieur, decide
-export function StationMark({ className = "", expr = "doux", wink = true, title, style }) {
-  const e = LOGO.eyes[expr] ? expr : "doux";
+// tex="pinceau" : la tête au pinceau (traits de brosse), pour les écrans d'ouverture
+export function StationMark({ className = "", expr = "doux", wink = true, title, style, tex }) {
+  const e = LOGO.eyes[expr] ? expr : "doux"; const pz = tex === "pinceau";
   return (
     <svg viewBox="286 64 430 570" className={"stx-mark " + className} style={style} role={title ? "img" : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
-      <path d={LOGO.body} className="lg-body" fillRule="evenodd" />
-      <path d={LOGO.inner} className="lg-inner" fillRule="evenodd" />
+      <path d={pz ? LOGO.bodyP : LOGO.body} className="lg-body" fillRule="evenodd" />
+      <path d={pz ? LOGO.innerP : LOGO.inner} className="lg-inner" fillRule="evenodd" />
       <path d={LOGO.visor} className="lg-visor" fillRule="evenodd" />
       <path d={LOGO.eyes[e]} className="lg-eyes lg-open" fillRule="evenodd" />
       {wink && e !== "clin" && <path d={LOGO.eyes.clin} className="lg-eyes lg-wink" fillRule="evenodd" />}
@@ -27,7 +28,7 @@ function ensureDefs() {
   const svg = document.createElementNS(NS, "svg"); svg.id = "stx-defs"; svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden");
   const p = (id, d, rule) => `<path id="${id}" d="${d}"${rule ? ' fill-rule="evenodd"' : ""}/>`;
-  svg.innerHTML = "<defs>" + p("stx-body", LOGO.body, 1) + p("stx-inner", LOGO.inner, 1) + p("stx-visor", LOGO.visor, 1) + p("stx-nose", LOGO.nose)
+  svg.innerHTML = "<defs>" + p("stx-body", LOGO.body, 1) + p("stx-inner", LOGO.inner, 1) + p("stx-body-p", LOGO.bodyP, 1) + p("stx-inner-p", LOGO.innerP, 1) + p("stx-visor", LOGO.visor, 1) + p("stx-nose", LOGO.nose)
     + Object.entries(LOGO.eyes).map(([k, d]) => p("stx-eye-" + k, d, 1)).join("")
     + '<clipPath id="stx-cl"><rect x="230" y="30" width="270" height="300"/></clipPath><clipPath id="stx-cr"><rect x="500" y="30" width="270" height="300"/></clipPath>'
     + '<clipPath id="stx-cb"><rect x="230" y="282" width="540" height="420"/></clipPath>' + `<clipPath id="stx-cv"><path d="${LOGO.visor}"/></clipPath></defs>`;
@@ -37,10 +38,10 @@ function ensureDefs() {
 // Le lapin articulé : tête (.rg-head), oreilles (.rg-earl / .rg-earr), regard (.rg-look) qu'on anime en CSS.
 // Les oreilles sont découpées dans le tracé du corps, avec un léger recouvrement pour ne pas voir la couture.
 // Variables CSS facultatives pour une pose fixe : --hd (tête), --el / --er (oreilles), --lx / --ly (regard, en unités du dessin).
-export function BunnyRig({ className = "", expr = "doux", style, viewBox = "236 40 530 620" }) {
+export function BunnyRig({ className = "", expr = "doux", style, viewBox = "236 40 530 620", tex }) {
   ensureDefs();
-  const e = LOGO.eyes[expr] ? expr : "doux";
-  const part = (c) => <g clipPath={`url(#stx-c${c})`}><use href="#stx-body" className="lg-body" /><use href="#stx-inner" className="lg-inner" /></g>;
+  const e = LOGO.eyes[expr] ? expr : "doux"; const x = tex === "pinceau" ? "-p" : "";
+  const part = (c) => <g clipPath={`url(#stx-c${c})`}><use href={"#stx-body" + x} className="lg-body" /><use href={"#stx-inner" + x} className="lg-inner" /></g>;
   return (
     <svg viewBox={viewBox} className={"stx-mark rg " + className} style={style} aria-hidden="true">
       <g className="rg-head">

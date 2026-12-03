@@ -28,7 +28,7 @@ function TengokuAnim() {
   return (
     <div className="relative flex flex-col items-center justify-center gap-6">
       <div className="relative flex items-center justify-center rounded-full" style={{ width: "38vmin", height: "38vmin", background: "var(--brand)", animation: "introSun 1.1s cubic-bezier(.2,.8,.2,1) forwards, introSunGlow 2.4s ease 1.1s infinite" }}>
-        <span className="stx-inv" style={{ display: "block", height: "26vmin", opacity: 0, animation: "introKanjiPop 1s ease 0.7s forwards" }}><StationMark /></span>
+        <span className="stx-inv" style={{ display: "block", height: "26vmin", opacity: 0, animation: "introKanjiPop 1s ease 0.7s forwards" }}><StationMark tex="pinceau" /></span>
         <div className="absolute" style={{ top: "48%", left: 0, right: 0, height: "3px", background: "linear-gradient(90deg, transparent, #fff, transparent)", animation: "introSlash 0.7s ease 0.9s" }} />
       </div>
       <Logo delay={1.5} />
@@ -59,7 +59,7 @@ function PulseAnim() {
         <span key={i} className="absolute rounded-full" style={{ width: "18vmin", height: "18vmin", border: "2px solid var(--brand)", opacity: 0, animation: `introPulseRing 2.2s ease-out ${i * 0.5}s infinite` }} />
       ))}
       <div className="relative flex items-center justify-center rounded-full" style={{ width: "22vmin", height: "22vmin", background: "var(--brand)", animation: "introPulseCore 2.2s ease-in-out infinite" }}>
-        <span className="stx-inv" style={{ display: "block", height: "15vmin" }}><StationMark /></span>
+        <span className="stx-inv" style={{ display: "block", height: "15vmin" }}><StationMark tex="pinceau" /></span>
       </div>
       <div className="absolute" style={{ bottom: "22%" }}><Logo delay={0.9} /></div>
     </div>
@@ -76,7 +76,7 @@ function TowersAnim() {
         ))}
       </div>
       <div className="relative z-10 text-center">
-        <div className="boot-mk" style={{ height: "24vmin", opacity: 0, animation: "introKanjiPop 1.1s ease 0.9s forwards" }}><StationMark /></div>
+        <div className="boot-mk" style={{ height: "24vmin", opacity: 0, animation: "introKanjiPop 1.1s ease 0.9s forwards" }}><StationMark tex="pinceau" /></div>
         <div style={{ opacity: 0, animation: "introWord 0.8s ease 1.5s forwards" }}><Logo delay={0} /></div>
       </div>
     </div>
@@ -100,7 +100,7 @@ function SlashAnim() {
       <div className="absolute inset-0" style={{ background: "#fff", opacity: 0, animation: "introFlash 1.4s ease 0.9s" }} />
       {/* kanji */}
       <div className="relative z-10 text-center">
-        <div className="boot-mk" style={{ height: "28vmin", opacity: 0, animation: "introKanjiPop 0.8s ease 1.0s forwards, introGlitch 0.28s steps(2) 1.05s 2" }}><StationMark /></div>
+        <div className="boot-mk" style={{ height: "28vmin", opacity: 0, animation: "introKanjiPop 0.8s ease 1.0s forwards, introGlitch 0.28s steps(2) 1.05s 2" }}><StationMark tex="pinceau" /></div>
         <div style={{ opacity: 0, animation: "introWord 0.7s ease 1.6s forwards" }}><Logo delay={0} /></div>
       </div>
     </div>
@@ -128,7 +128,7 @@ function HanabiAnim() {
         );
       })}
       <div className="absolute z-10 text-center">
-        <div className="boot-mk" style={{ height: "26vmin", opacity: 0, animation: "introKanjiPop 0.9s ease 0.5s forwards" }}><StationMark /></div>
+        <div className="boot-mk" style={{ height: "26vmin", opacity: 0, animation: "introKanjiPop 0.9s ease 0.5s forwards" }}><StationMark tex="pinceau" /></div>
         <div style={{ opacity: 0, animation: "introWord 0.7s ease 1.3s forwards" }}><Logo delay={0} /></div>
       </div>
     </div>
@@ -199,7 +199,7 @@ export default function BootIntro({ type: asked, hasVideo, onDone, welcomeMessag
       {ready && type !== "labo" && !BUNNY_ANIMS[type] && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-8 px-6 text-center" data-testid="boot-ready">
             <div className="boot-lockup" style={{ animation: "introWord 0.7s ease forwards" }} data-testid="boot-logo">
-              <StationMark />
+              <StationMark tex="pinceau" />
               <div className="boot-word"><StationWord /></div>
             </div>
 

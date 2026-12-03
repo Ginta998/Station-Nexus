@@ -28,7 +28,7 @@ export function HudAnim() {
       <div className="pi-stack">
         <div className="pi-emblem">
           <Reticle />
-          <span className="pi-kanji pi-mk"><StationMark /></span>
+          <span className="pi-kanji pi-mk"><StationMark tex="pinceau" /></span>
         </div>
         <Brand delay={2.1} />
       </div>
@@ -48,7 +48,7 @@ export function WarpAnim() {
       <div className="pi-stack">
         <div className="pi-emblem late">
           <Reticle size="40vmin" delay={1.3} />
-          <span className="pi-kanji pi-mk"><StationMark /></span>
+          <span className="pi-kanji pi-mk"><StationMark tex="pinceau" /></span>
         </div>
         <Brand delay={2.2} />
       </div>
@@ -63,7 +63,7 @@ export function EclipseAnim() {
       <div className="pi-stack">
         <div className="pi-planet">
           <div className="corona" />
-          <div className="disk"><span className="pi-kanji pi-mk"><StationMark /></span></div>
+          <div className="disk"><span className="pi-kanji pi-mk"><StationMark tex="pinceau" /></span></div>
           <span className="diamond" />
         </div>
         <Brand delay={2.3} />

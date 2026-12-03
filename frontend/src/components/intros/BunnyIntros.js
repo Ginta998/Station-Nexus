@@ -37,7 +37,7 @@ export function ReveilAnim({ ready, children, greet, name }) {
     <div className="bx-root bx-reveil" data-testid="intro-reveil">
       <Lock greet={greet} ready={ready} wordAt={2700} tagAt={3300} mark={
         <>
-          <BunnyRig expr={expr} />
+          <BunnyRig tex="pinceau" expr={expr} />
           <svg className="rv-z" viewBox="0 0 60 90" aria-hidden="true">
             {[0, 1, 2].map((k) => <g key={k} transform={`translate(${8 + k * 14} ${62 - k * 24}) scale(${0.7 + k * 0.25})`}><path d="M0 0H16L0 16H16" style={{ "--k": k }} /></g>)}
           </svg>
@@ -55,7 +55,7 @@ export function SautAnim({ ready, children, greet, name }) {
       <Lock greet={greet} ready={ready} word="bx-w-drop" wordAt={1750} tagAt={2700} mark={
         <>
           <div className="sa-dust" aria-hidden="true">{[0, 1, 2, 3].map((k) => <i key={k} style={{ "--k": k }} />)}</div>
-          <div className="sa-x"><div className="sa-y"><BunnyRig expr={expr} /></div></div>
+          <div className="sa-x"><div className="sa-y"><BunnyRig tex="pinceau" expr={expr} /></div></div>
         </>
       }>{children}</Lock>
     </div>
@@ -77,7 +77,7 @@ export function NuancierAnim({ ready, children, greet, name }) {
   return (
     <div className={"bx-root bx-nu" + (i >= NU.length ? " done" : "")} style={vars} data-testid="intro-nuancier">
       <Lock greet={greet} ready={ready} wordAt={NU_END + 150} tagAt={NU_END + 700}
-        mark={<div className="nu-bob" key={i}><BunnyRig expr={expr} /></div>}
+        mark={<div className="nu-bob" key={i}><BunnyRig tex="pinceau" expr={expr} /></div>}
         extra={p && <div className="nu-name" key={"n" + i}><b>{p.name}</b><span>{p.kanji}</span></div>}>{children}</Lock>
       {p && <div className="nu-count mono">{String(i + 1).padStart(2, "0")} / {NU.length}</div>}
     </div>
@@ -91,7 +91,7 @@ export function CroquisAnim({ ready, children, greet, name }) {
     <div className="bx-root bx-croquis" data-testid="intro-croquis">
       <Lock greet={greet} ready={ready} wordAt={2900} tagAt={3500} mark={
         <>
-          <BunnyRig expr={expr} className="cq-ink" />
+          <BunnyRig tex="pinceau" expr={expr} className="cq-ink" />
           <svg viewBox="236 40 530 620" className="cq-sketch" aria-hidden="true">
             <g className="cq-guide">
               <circle cx="500" cy="478" r="190" pathLength="1" />
@@ -125,11 +125,11 @@ export function FolioscopeAnim({ ready, children, greet, name }) {
           <div className="fb-book" aria-hidden="true">
             {PAGES.map(([hd, el, er, lx, ly, e], k) => (
               <div key={k} className="fb-page" style={{ "--k": k, zIndex: PAGES.length - k, "--hd": `${hd}deg`, "--el": `${el}deg`, "--er": `${er}deg`, "--lx": lx, "--ly": ly }}>
-                <BunnyRig expr={e} /><span className="mono">{String(k + 1).padStart(2, "0")}</span>
+                <BunnyRig tex="pinceau" expr={e} /><span className="mono">{String(k + 1).padStart(2, "0")}</span>
               </div>
             ))}
           </div>
-          <div className="fb-out"><BunnyRig expr={expr} /></div>
+          <div className="fb-out"><BunnyRig tex="pinceau" expr={expr} /></div>
         </>
       }>{children}</Lock>
     </div>
@@ -144,7 +144,7 @@ export function EtoileAnim({ ready, children, greet }) {
       <div className="et-sky" aria-hidden="true">{Array.from({ length: 18 }).map((_, k) => <i key={k} style={{ left: `${(k * 37) % 100}%`, top: `${(k * 53) % 70}%`, "--k": k }} />)}</div>
       <Lock greet={greet} ready={ready} wordAt={2250} tagAt={2850} mark={
         <>
-          <div className="et-bun"><BunnyRig expr={expr} /></div>
+          <div className="et-bun"><BunnyRig tex="pinceau" expr={expr} /></div>
           <div className="et-star" aria-hidden="true"><div className="et-sx"><div className="et-sy"><b /><span /></div></div></div>
           <div className="et-burst" aria-hidden="true">{Array.from({ length: 8 }).map((_, k) => <i key={k} style={{ "--a": `${k * 45}deg` }} />)}</div>
         </>
@@ -161,7 +161,7 @@ export function SakuraAnim({ ready, children }) {
       <div className="sk-rain" aria-hidden="true">{Array.from({ length: 10 }).map((_, k) => <i key={k} style={{ "--k": k, left: `${(k * 41 + 9) % 100}%` }} />)}</div>
       <Lock ready={ready} wordAt={2500} tagAt={3100} mark={
         <>
-          <div className="sk-bun"><BunnyRig expr={expr} /></div>
+          <div className="sk-bun"><BunnyRig tex="pinceau" expr={expr} /></div>
           <i className="sk-one" aria-hidden="true" />
           <div className="sk-burst" aria-hidden="true">{Array.from({ length: 9 }).map((_, k) => <i key={k} style={{ "--a": `${k * 40}deg`, "--d": `${(k % 3) * 30}ms` }} />)}</div>
         </>

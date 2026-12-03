@@ -1,6 +1,17 @@
 {
- "version": "1.0.2",
+ "version": "1.0.3",
  "patches": [
+  {
+   "v": "1.0.3",
+   "date": "2026-12-04",
+   "title": "Bunny au pinceau à l'ouverture",
+   "groups": {
+    "Amélioré": [
+     "Page d'ouverture et splashs : Bunny est dessiné au pinceau (traits de brosse), fini l'aplat lisse qui faisait peluche. Les couleurs suivent toujours le thème.",
+     "Même lapin au pinceau dans les anciens splashs et dans Genèse. Le logo du haut et le Bunny animé ne changent pas."
+    ]
+   }
+  },
   {
    "v": "1.0.2",
    "date": "2026-12-03",
