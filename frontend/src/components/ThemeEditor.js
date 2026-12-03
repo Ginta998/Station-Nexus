@@ -203,6 +203,7 @@ function BlocsTab({ t, set }) {
           {b.v.length > 1 && <><div className="ts-seg ts-bl-v ts-wrap">{b.v.map(([v, l]) => <button key={v} className={r.v[k] === v ? "on" : ""} onClick={() => pick(k, v)} data-testid={`theme-bloc-${k}-${v}`}>{l}</button>)}</div>
             <small className="ts-bl-d">{cur[2]}</small></>}
           {k === "entete" && <Range label="Taille du titre" min={40} max={160} unit="%" value={t.titre_taille ?? 100} onChange={(v) => set({ titre_taille: v })} />}
+          {k === "explorer" && <div className="ts-hab"><div className="ts-hab-r"><span>Étagères</span><Seg2 o={ETAGERES} value={r.etagere} onPick={(v) => save({ etagere: v })} tid="theme-bloc-etagere" /></div></div>}
           <button className="ts-bl-more" onClick={() => setOpen(open === k ? null : k)} data-testid={`theme-bloc-hab-${k}`}>{open === k ? "Fermer l'habillage" : `Habillage${nh ? ` · ${nh} réglage${nh > 1 ? "s" : ""}` : ""}`}</button>
           {open === k && <div className="ts-hab">{Object.entries(HAB).map(([hk, { label, o }]) => (
             <div key={hk} className="ts-hab-r"><span>{label}</span><Seg2 o={o} value={h[hk]} onPick={(v) => hab(k, hk, v)} tid={`theme-hab-${k}-${hk}`} /></div>))}

@@ -1,6 +1,16 @@
 {
- "version": "1.0.1",
+ "version": "1.0.2",
  "patches": [
+  {
+   "v": "1.0.2",
+   "date": "2026-12-03",
+   "title": "Étagères dans le bloc Explorer",
+   "groups": {
+    "Amélioré": [
+     "Nexus OS › Blocs : le choix des étagères des rayons (bois, verre, métal, papier, aucune) apparaît aussi directement dans le bloc « Explorer et rayons », en plus de la section Objets en bas."
+    ]
+   }
+  },
   {
    "v": "1.0.1",
    "date": "2026-12-03",
