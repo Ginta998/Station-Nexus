@@ -45,9 +45,16 @@ export const FENETRES = {
   anim: { label: "Apparition des fenêtres", o: [["", "D'origine"], ["monte", "Monte du bas"], ["zoom", "Zoom"], ["fondu", "Fondu"], ["glisse", "Glisse du côté"]] },
 };
 // Les autres pages (Journal, Planning, Soutien, À propos…)
+// Le panneau posé sous le texte des pages, pour qu'il reste lisible sur n'importe quel fond
+const LECTURE = [["", "Verre (par défaut)"], ["papier", "Papier"], ["plein", "Plein"], ["aucun", "Aucun (fond nu)"]];
 export const PAGES = {
   panneaux: { label: "Panneaux", o: [["", "D'origine"], ["verre", "Verre"], ["papier", "Papier"], ["plein", "Plein"], ["cozy", "Cozy (cadres de bois)"], ["holo", "Holo (cartes holographiques)"], ["musee", "Musée (cadres dorés)"], ["grimoire", "Grimoire (cuir et parchemin)"], ["borne", "Borne d'arcade (CRT)"], ["washi", "Washi (papier japonais)"], ["terminal", "Terminal (phosphore)"], ["artiste", "Atelier d'artiste (toile)"]] },
   titres: { label: "Titres", o: [["", "D'origine"], ["geant", "Géants"], ["centre", "Centrés"], ["barre", "Barrés"]] },
+  lecture_a_propos: { label: "Panneau de lecture · À propos", o: LECTURE },
+  lecture_journal: { label: "Panneau de lecture · Journal de bord", o: LECTURE },
+  lecture_planning: { label: "Panneau de lecture · Planning", o: LECTURE },
+  lecture_etagere: { label: "Panneau de lecture · Étagère", o: LECTURE },
+  lecture_autres: { label: "Panneau de lecture · Autres pages", o: LECTURE },
   transition: { label: "Passage d'une page à l'autre", o: [["", "Direct"], ["fondu", "Fondu"], ["voile", "Voile"], ["iris", "Iris"], ["eyecatch", "Eyecatch (anime 80s)"]] },
 };
 // Le mouvement de la page
