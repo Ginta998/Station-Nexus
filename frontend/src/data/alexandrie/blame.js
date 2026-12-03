@@ -50,47 +50,99 @@ Les humains survivants sont devenus des parasites dans leur propre ville. Des tr
 
 # Killy
 
-Killy est un homme maigre, en manteau noir, qui ne parle presque jamais. Il marche à travers la Cité depuis si longtemps qu'il ne s'en souvient pas. Il cherche un humain qui posséderait encore le gène de connexion.
+Killy est un homme maigre, en manteau noir, qui ne parle presque jamais. Il marche à travers la Cité depuis si longtemps qu'il ne s'en souvient pas. Il n'a aucune mémoire de son passé, ni de la façon dont il a obtenu son arme. Il cherche un humain qui posséderait encore le gène de connexion au réseau, ce que le manga appelle le « gène terminal ».
 
 @art g 5
 
-Il porte une arme qu'on appelle l'émetteur de rayon gravitationnel. Un petit pistolet, dont le tir traverse des kilomètres de structure, perce des murs, ouvre des montagnes. On ne sait pas d'où il vient.
+Il porte une arme qu'on appelle l'émetteur de rayon gravitationnel. Un petit pistolet, dont le tir traverse des kilomètres de structure, perce des murs, ouvre des montagnes. Chaque tir le projette en arrière ; il se relève, et continue.
 
-Killy lui-même n'est pas tout à fait humain. Il se répare. Il survit à des blessures mortelles. Il est peut-être une machine, ou quelque chose entre les deux.
+Killy lui-même n'est pas tout à fait humain. Il se répare. Il survit à des blessures mortelles. Il possède un connecteur qui lui permet de parler aux Bâtisseurs et d'échanger des données. On comprend peu à peu qu'il est une sorte de cyborg, envoyé par l'Autorité, le pouvoir qui règne encore sur la Netsphère, pour trouver le gène qui permettrait de reprendre le contrôle de la Cité. Il a été fabriqué pour cette quête. Il n'a pas d'autre raison d'exister.
 
 # Les ennemis
 
-Sur son chemin, il y a la Sauvegarde, des êtres fins, blancs, au visage lisse, qui apparaissent quand un intrus est détecté, et qui tuent sans hésiter.
+Sur son chemin, il y a la Sauvegarde. À l'origine, elle empêchait les accès illégaux au réseau. Depuis que tout s'est déréglé, elle tue tous ceux qui n'ont pas le gène. Ses agents ont neuf niveaux de puissance. Les plus courants sont des êtres fins, blancs, au visage lisse, qui apparaissent quand un intrus est détecté. Les Exterminateurs, plus massifs, noirs et blancs, cuirassés, forment une hiérarchie à part. Plus on approche des grandes plaques qui séparent les étages de la Cité, plus la réponse de la Sauvegarde est violente.
 
 @art g 6
 
-Il y a les Créatures de silicium, des êtres hybrides, mi-machines mi-organiques, qui veulent eux aussi accéder à la Netsphère, et qui considèrent Killy comme un obstacle. Ils ont leur propre volonté, leur propre politique, et ils sont souvent plus inquiétants que la Sauvegarde.
+Il y a les Créatures de silicium, des êtres hybrides, mi-machines mi-organiques, qui veulent eux aussi accéder à la Netsphère. Elles partagent avec la Sauvegarde une seule idée : les humains sans gène doivent disparaître. Elles ont leur propre volonté, leur propre politique, leurs chefs, leurs lieutenants, leurs rivalités. Elles sont souvent plus inquiétantes que la Sauvegarde, parce qu'elles savent ce qu'elles veulent.
 
 Et il y a la Cité elle-même, qui est indifférente.
 
 # Cibo
 
-Killy rencontre une scientifique, Cibo, qui vit dans un laboratoire abandonné. Elle a perdu son corps plusieurs fois, et elle a appris à changer de corps, à transférer son esprit. Elle comprend ce que cherche Killy, et elle décide de l'accompagner.
+Au début de sa route, Killy séjourne dans un village et entend un appel. Dans un laboratoire abandonné, il trouve une femme réduite à un torse en décomposition, cloué au mur et maintenu en vie par des machines. Elle s'appelle Cibo. Elle était la directrice scientifique d'une grande entreprise, la Corporation bioélectrique. Elle a tenté d'accéder à la Netsphère avec un gène de connexion artificiel. L'expérience a déclenché la Sauvegarde, qui a détruit le laboratoire et tué beaucoup de monde. On l'a enfermée pour cela.
 
 @art g 7
 
-Cibo est le cœur du manga. Au fil des volumes, elle se transforme, perd son humanité, la retrouve, devient autre chose. Elle est la seule à parler vraiment avec Killy. Elle finit par porter en elle une possibilité : celle d'un nouvel être, capable de se connecter au réseau.
+Cibo convainc Killy qu'il a besoin d'elle : elle sait pirater les systèmes, elle comprend ce qu'il cherche. Elle transfère son esprit dans un nouveau corps. Avec Killy, elle détruit le président de la Corporation qui la retenait, puis elle part avec lui.
 
-# La fin
+Cibo est le cœur du manga. Au fil des volumes, elle meurt, change de corps, se transforme, perd son humanité, la retrouve, devient autre chose. Elle est la seule à parler vraiment avec Killy. C'est par elle que le lecteur comprend un peu le monde.
 
-La fin de Blame! est sobre, comme le reste. Killy emporte avec lui quelque chose que Cibo lui a laissé, un être qui pourrait sauver la Cité. Il marche, encore. Il franchit une dernière limite, et le manga s'achève sur la promesse d'une sortie, d'une lumière, sans montrer ce qui vient ensuite.
+# Sanakan et les pêcheurs électriques
+
+Dans un tunnel, Killy et Cibo rencontrent une petite fille, Sanakan. Elle les suit. Ils tombent ensuite sur un peuple d'humains qui survit dans les marges de la Cité : les Électro-pêcheurs. Ils sont petits, portent des armures tribales ornées de perles et de marques, et se battent contre la Sauvegarde avec des fusils qui tirent des carreaux. Ils récupèrent tout ce qu'ils peuvent dans les structures autour de leur village. Ils ont oublié d'où ils viennent.
 
 @art g 8
 
-Le lecteur reste avec cette image : un homme seul, dans une ville sans fin, qui porte un espoir minuscule.
+Sanakan révèle alors ce qu'elle est : un agent de la Sauvegarde, de niveau six, avec son propre émetteur gravitationnel. Elle n'est venue que pour les tuer. Dans le combat, le corps de Cibo est détruit. Mais Cibo transfère son esprit dans le corps de Sanakan. Les deux femmes doivent désormais partager le même corps. Cibo garde le contrôle la plupart du temps. Parfois, la Sauvegarde reprend le dessus.
 
-# Le film
+Killy et Cibo conduisent les Électro-pêcheurs vers un lieu où ils pourront vivre : Toha.
 
-Le film de 2017 raconte une histoire courte située dans ce monde. Un village d'humains, les Électro-pêcheurs, survit dans une enclave protégée, en mourant de faim. Une jeune fille, Zuru, part avec quelques compagnons chercher de la nourriture. Ils sont sauvés par Killy, qui les accompagne dans leur quête. Cibo y apparaît aussi.
+# Toha Heavy Industries
+
+Sous le village des pêcheurs, il existe une structure séparée du reste de la Cité : un gigantesque cylindre, Toha Heavy Industries. C'est de là que descendent les Électro-pêcheurs. Leurs ancêtres, les Planteurs, y travaillaient autrefois. Toha est gouvernée par une intelligence centrale et par treize intelligences de « caves ». Leur collectif devait les empêcher de devenir folles. Il a échoué. L'intelligence centrale s'est isolée du reste du monde, et elle devient de plus en plus irrationnelle.
 
 @art g 9
 
-Le film est plus accessible que le manga, et donne une bonne idée de l'ambiance. Mais il ne remplace pas les pages de Nihei.
+Dans la cave numéro huit, Killy et Cibo rencontrent Mensab, une intelligence chassée du collectif, calme, dont l'apparence change selon son humeur. Elle a un protecteur : Seu, un Planteur, un épéiste redoutable. Chaque fois qu'il est blessé à mort, Mensab le reconstitue, mais chaque reconstitution efface sa mémoire. Seu est peut-être le dernier Planteur vivant. Et les Planteurs portent peut-être le gène terminal.
+
+Toha est attaquée. Les Créatures de silicium y entrent, conduites par Ivy, un guerrier à quatre lames, et sa compagne Maeve. Seu bat Ivy en duel. Sanakan, libérée du corps qu'elle partageait avec Cibo, tente de détruire l'intelligence centrale pour atteindre les humains qu'elle protège. L'intelligence centrale, affolée, tente de « transférer » Toha tout entière, de la téléporter ailleurs, sans savoir si cela marchera. Le cylindre est détruit. Avant la fin, Mensab confie à Cibo une capsule : un échantillon des gènes de Seu, capable d'ouvrir en partie la Netsphère. Mensab et Seu s'échappent dans une faille de l'espace-temps, avec les personnalités enregistrées des derniers Planteurs. Ils y sont à l'abri, et prisonniers.
+
+# L'autre Cibo
+
+Après Toha, Killy est projeté dans une autre réalité. Il y rencontre une Cibo plus ancienne, dans son premier corps. Les deux Cibo, celle d'ici et celle d'ailleurs, veulent revenir dans le monde d'origine. La tentative tourne mal : la Cibo de l'autre réalité est tuée par une Créature de silicium, et la Cibo d'origine est gravement endommagée. Sanakan en profite pour reprendre le dessus.
+
+@art g 11
+
+Le geste suivant est étrange et décisif. Sanakan rejette les données génétiques de Cibo, et ces données font revivre le corps mort de l'autre Cibo. Cibo revient, dans le corps de son double.
+
+# Dhomochevsky et Iko
+
+Killy et Cibo arrivent dans une région de la Cité gouvernée par les Créatures de silicium. Ils s'y allient à un étrange couple : Dhomochevsky, un agent spécial de la Sauvegarde qui n'est pas hostile aux humains, très proche de Killy dans ses capacités, et Iko, un simple visage blanc, fin, qui flotte à ses côtés. Elle a eu un corps autrefois. Elle le soigne et prévoit les gestes de ses adversaires. Les deux sont bloqués là, sans renfort, depuis que les Créatures ont coupé leur système.
+
+@art g 12
+
+Ils défendent un niveau provisoire de la Netsphère, où l'on peut entrer avec de simples gènes humains. La chef des Créatures de silicium de la région, Davine Lu Linvega, veut s'en emparer. Elle veut aussi la capsule de Seu que porte Cibo. Ses lieutenants les attaquent l'un après l'autre : Schiff, aux bras armés de lames noires, que Killy finit par détruire ; Blon, qui fabrique des vers et des parasites, et qui vole la capsule avant d'être écrasé sous une trappe ; Pcell, la plus dangereuse.
+
+Davine entre dans la Netsphère déguisée en Seu. Un agent de l'Autorité ralentit sa connexion. Dhomochevsky se sacrifie pour la tuer, Iko lui transmettant toute sa force. Mais avant de mourir, Davine a volé quelque chose : les données d'un agent de la Sauvegarde de niveau neuf, le plus puissant qui existe. Elle les a téléchargées dans le corps de Cibo.
+
+# Cibo, niveau neuf
+
+Cibo se transforme. Elle devient un être immense, qui détruit toute la région autour d'elle. Dhomochevsky, déjà blessé, est décapité par ce qu'elle est devenue. Pcell tente de l'abattre ; Killy tue Pcell. Puis Killy tire sur Cibo avec son émetteur, pour l'arrêter. Elle s'effondre, et retombe dans un état presque enfantin.
+
+@art g 13
+
+Mais quelque chose a changé en elle. Son corps porte une sphère. À l'intérieur se développe un être nouveau, issu de ses gènes et de ceux de Sanakan, avec peut-être une part de ceux de Seu : un être qui possède le gène terminal. Si cette sphère peut grandir au bord de la Cité, hors de la structure, elle pourrait tout sauver.
+
+Sanakan, entre-temps, a été rattachée à l'Autorité. Sa mission a changé. Elle doit protéger Cibo. Celle qui était venue la tuer devient sa gardienne. Quand les Créatures de silicium capturent Cibo, Sanakan part la chercher, se bat contre leurs généraux, perd encore un corps, et revient.
+
+# La fin
+
+Au dernier combat, un Exterminateur de première classe les attaque. Il tue Cibo. Il tue Sanakan, qui se sacrifie pour sauver Killy et la sphère. Les deux mères de l'enfant meurent ensemble. Killy détruit l'Exterminateur et ramasse la sphère.
+
+@art g 14
+
+Il reprend sa marche. Il traverse les derniers niveaux, franchit une dernière limite, et atteint enfin un lieu ouvert : de l'eau propre, de la lumière. La sphère s'éveille dans l'eau non contaminée. Puis, sur la dernière page, après un saut dans le temps, on revoit Killy dans la Cité. Il protège une jeune fille en combinaison étanche. On comprend que c'est l'enfant de la sphère, devenue grande. La quête n'est pas finie. Mais elle a enfin un objet vivant.
+
+Le lecteur reste avec cette image : un homme seul, dans une ville sans fin, qui porte un espoir minuscule, et qui a désormais quelqu'un à protéger.
+
+# Le film
+
+Le film de 2017 raconte une histoire courte située dans ce monde, et réorganise certains éléments du manga. Un village d'Électro-pêcheurs survit dans une enclave protégée, en mourant de faim. Une jeune fille, Zuru, part avec quelques compagnons chercher de la nourriture. Ils sont sauvés de la Sauvegarde par Killy, qui les accompagne. Ils retrouvent Cibo, réduite à un corps abîmé, qui tente de pirater les Bâtisseurs pour fabriquer un terminal artificiel. Sanakan y joue un rôle proche de celui du manga.
+
+@art g 15
+
+Dans le manga, c'est l'inverse : Killy, très affaibli, et Cibo, sans défense, sont sauvés par les pêcheurs. Le film est plus accessible et donne une bonne idée de l'ambiance. Mais il ne remplace pas les pages de Nihei.
 
 !! CE QUE BLAME! A INVENTÉ :: Les espaces liminaux, ces lieux vides et immenses qui fascinent Internet depuis quelques années, des couloirs déserts aux Backrooms, ont un ancêtre évident dans Blame!. Nihei a dessiné la peur d'un monde fait pour personne.
 

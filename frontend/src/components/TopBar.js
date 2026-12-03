@@ -1,5 +1,5 @@
 import Cadran from "@/components/nexus/Cadran";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { NxIcon } from "@/lib/icons";
 import { useQuery } from "@tanstack/react-query";
@@ -8,6 +8,8 @@ import { useApp } from "@/context/AppContext";
 import { TextSizeButton } from "@/components/TextSizeButton";
 import { listAnnouncements } from "@/lib/api";
 import StationMenu, { SoundBtn } from "@/components/StationMenu";
+import { LiveBunny, StationWord } from "@/components/StationLogo";
+import { bunnyReact } from "@/lib/bunnyMood";
 
 export default function TopBar({ onAdd, onProfile }) {
   const nav = useNavigate();
@@ -25,8 +27,26 @@ export default function TopBar({ onAdd, onProfile }) {
       else { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); }
     } catch (_) {}
   };
+  // Le lettrage ne s'affiche que s'il tient entre la tête et les boutons de droite (aucun chevauchement, quel que soit le thème)
+  const hdr = useRef(null), right = useRef(null), mark = useRef(null);
+  const [room, setRoom] = useState(false);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const h = hdr.current, r = right.current, m = mark.current; if (!h || !r || !m) return;
+      const cs = getComputedStyle(h), W = window.innerWidth;
+      const wordH = W >= 1280 ? 21 : W >= 768 ? 18 : 15;
+      const avail = h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - r.offsetWidth - 28;
+      setRoom(avail >= m.offsetWidth + 12 + wordH * 13.62);
+    };
+    fit();
+    const ro = new ResizeObserver(fit); [hdr.current, right.current].forEach((e) => e && ro.observe(e));
+    return () => ro.disconnect();
+  }, []);
   const { data: announcements = [] } = useQuery({ queryKey: ["announcements"], queryFn: listAnnouncements });
   const unread = announcements.filter((a) => !seenAnnouncements.includes(a.id)).length;
+  // une nouvelle annonce → le lapin s'émerveille
+  const prevUnread = useRef(null);
+  useEffect(() => { if (prevUnread.current !== null && unread > prevUnread.current) bunnyReact("emerveille", 1800, "hop"); prevUnread.current = unread; }, [unread]);
 
   const btn = { borderColor: "rgba(255,255,255,0.25)", borderRadius: "var(--radius-base)", color: "var(--on-media)", background: "rgba(0,0,0,0.25)" };
 
@@ -36,15 +56,13 @@ export default function TopBar({ onAdd, onProfile }) {
   ) : null);
 
   return (
-    <header className="sx-header relative z-20 flex items-center justify-between px-5 md:px-12 pt-6 md:pt-8">
-      <button data-testid="logo-home" onClick={() => { sfx("select"); nav("/"); }} className="sx-logo flex items-center gap-3 outline-none" aria-label="Station Nexus — accueil">
-        <NexusEmblem />
-        <span className="hidden md:inline font-display text-2xl" style={{ color: "var(--on-media)", textShadow: "0 2px 12px rgba(0,0,0,0.5)" }}>
-          STATION <span style={{ color: "var(--brand)" }}>NEXUS</span>
-        </span>
+    <header ref={hdr} className="sx-header relative z-20 flex items-center justify-between px-5 md:px-12 pt-6 md:pt-8">
+      <button data-testid="logo-home" onClick={() => { sfx("select"); nav("/"); }} className={"sx-logo flex items-center gap-2.5 md:gap-3 outline-none" + (room ? " has-word" : "")} aria-label="Stationexus — accueil">
+        <span ref={mark} className="sx-emblem" data-testid="logo-emblem" aria-hidden="true"><LiveBunny /></span>
+        <span className="sx-word" data-testid="logo-word"><StationWord /></span>
       </button>
 
-      <div className="flex items-center gap-2 md:gap-3">
+      <div ref={right} className="flex items-center gap-2 md:gap-3">
         {/* Toujours visibles : profil · son · agrandissement · Aa */}
         {onProfile && (
           <button data-testid="profile-btn" onClick={() => { sfx("nav"); onProfile(); }} title="Mon profil"
@@ -68,22 +86,5 @@ export default function TopBar({ onAdd, onProfile }) {
         <StationMenu onAdd={onAdd} onProfile={onProfile} />
       </div>
     </header>
-  );
-}
-
-// emblème : anneaux qui tournent autour du kanji 天
-function NexusEmblem() {
-  return (
-    <span className="sx-emblem" data-testid="logo-emblem" aria-hidden="true">
-      <svg viewBox="0 0 64 64" className="em-ring em-r1">
-        <circle cx="32" cy="32" r="29" fill="none" stroke="var(--brand)" strokeWidth="1.4" strokeDasharray="14 4 2 4" strokeLinecap="round" />
-        {[0, 90, 180, 270].map((a) => <rect key={a} x="31" y="0.5" width="2" height="5" rx="1" fill="var(--brand)" transform={`rotate(${a} 32 32)`} />)}
-      </svg>
-      <svg viewBox="0 0 64 64" className="em-ring em-r2">
-        <circle cx="32" cy="32" r="23" fill="none" stroke="var(--on-media)" strokeOpacity=".45" strokeWidth="0.8" strokeDasharray="1 3" />
-        <circle cx="32" cy="9" r="1.8" fill="var(--brand-2, var(--brand))" />
-      </svg>
-      <span className="em-kj font-display">天</span>
-    </span>
   );
 }

@@ -1,0 +1,1969 @@
+{
+ "bucket_prefix": "musique/",
+ "albums": [
+  {
+   "key": "cosmos",
+   "pack": "30_Sci-fi_Space_Tracks",
+   "title": "30 Sci-fi Space Tracks",
+   "about": "Signaux venus d'ailleurs : stations abandonnées, sauts dans le vide, villes géantes",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "os-cosmos",
+    "os-holo",
+    "os-labo",
+    "m-supernova",
+    "m-yorha",
+    "m-aincrad",
+    "os-orbite"
+   ],
+   "cover": "cosmos",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Abandoned Outpost",
+     "file": "cosmos/01-abandoned-outpost.mp3",
+     "dur": 139,
+     "src": "1. Abandoned Outpost.mp3"
+    },
+    {
+     "n": 2,
+     "title": "Entering the Void",
+     "file": "cosmos/02-entering-the-void.mp3",
+     "dur": 134,
+     "src": "2. Entering the Void.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Approaching the Singularity",
+     "file": "cosmos/03-approaching-the-singularity.mp3",
+     "dur": 138,
+     "src": "3. Approaching the Singularity.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Lost Signal",
+     "file": "cosmos/04-lost-signal.mp3",
+     "dur": 130,
+     "src": "4. Lost Signal.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Beyond the Star Gate",
+     "file": "cosmos/05-beyond-the-star-gate.mp3",
+     "dur": 140,
+     "src": "5. Beyond the Star Gate.mp3"
+    },
+    {
+     "n": 6,
+     "title": "Signal from Beyond",
+     "file": "cosmos/06-signal-from-beyond.mp3",
+     "dur": 138,
+     "src": "6. Signal from Beyond.mp3"
+    },
+    {
+     "n": 7,
+     "title": "Awakening the Relic",
+     "file": "cosmos/07-awakening-the-relic.mp3",
+     "dur": 139,
+     "src": "7. Awakening the Relic.mp3"
+    },
+    {
+     "n": 8,
+     "title": "Lost Star System",
+     "file": "cosmos/08-lost-star-system.mp3",
+     "dur": 128,
+     "src": "8. Lost Star System.mp3"
+    },
+    {
+     "n": 9,
+     "title": "Ruins of Tomorrow",
+     "file": "cosmos/09-ruins-of-tomorrow.mp3",
+     "dur": 142,
+     "src": "9. Ruins of Tomorrow.mp3"
+    },
+    {
+     "n": 10,
+     "title": "Edge of the Galaxy",
+     "file": "cosmos/10-edge-of-the-galaxy.mp3",
+     "dur": 123,
+     "src": "10. Edge of the Galaxy.mp3"
+    },
+    {
+     "n": 11,
+     "title": "Awakening Station",
+     "file": "cosmos/11-awakening-station.mp3",
+     "dur": 137,
+     "src": "11. Awakening Station.mp3"
+    },
+    {
+     "n": 12,
+     "title": "Before the Warp",
+     "file": "cosmos/12-before-the-warp.mp3",
+     "dur": 121,
+     "src": "12. Before the Warp.mp3"
+    },
+    {
+     "n": 13,
+     "title": "Echoes from the Station",
+     "file": "cosmos/13-echoes-from-the-station.mp3",
+     "dur": 130,
+     "src": "13. Echoes from the Station.mp3"
+    },
+    {
+     "n": 14,
+     "title": "Beneath Alien Skies",
+     "file": "cosmos/14-beneath-alien-skies.mp3",
+     "dur": 142,
+     "src": "14. Beneath Alien Skies.mp3"
+    },
+    {
+     "n": 15,
+     "title": "Collapse of the Core",
+     "file": "cosmos/15-collapse-of-the-core.mp3",
+     "dur": 133,
+     "src": "15. Collapse of the Core.mp3"
+    },
+    {
+     "n": 16,
+     "title": "Fractured Space-Time",
+     "file": "cosmos/16-fractured-space-time.mp3",
+     "dur": 125,
+     "src": "16. Fractured Space-Time.mp3"
+    },
+    {
+     "n": 17,
+     "title": "The Long Jump",
+     "file": "cosmos/17-the-long-jump.mp3",
+     "dur": 124,
+     "src": "17. The Long Jump.mp3"
+    },
+    {
+     "n": 18,
+     "title": "Through the Wormhole",
+     "file": "cosmos/18-through-the-wormhole.mp3",
+     "dur": 134,
+     "src": "18. Through the Wormhole.mp3"
+    },
+    {
+     "n": 19,
+     "title": "Breach the Horizon",
+     "file": "cosmos/19-breach-the-horizon.mp3",
+     "dur": 124,
+     "src": "19. Breach the Horizon.mp3"
+    },
+    {
+     "n": 20,
+     "title": "Scanning the Unknown",
+     "file": "cosmos/20-scanning-the-unknown.mp3",
+     "dur": 130,
+     "src": "20. Scanning the Unknown.mp3"
+    },
+    {
+     "n": 21,
+     "title": "Breach of the Voidline",
+     "file": "cosmos/21-breach-of-the-voidline.mp3",
+     "dur": 124,
+     "src": "21. Breach of the Voidline.mp3"
+    },
+    {
+     "n": 22,
+     "title": "Abandoned Mining Zone",
+     "file": "cosmos/22-abandoned-mining-zone.mp3",
+     "dur": 121,
+     "src": "22. Abandoned Mining Zone.mp3"
+    },
+    {
+     "n": 23,
+     "title": "Crossing Dead Space",
+     "file": "cosmos/23-crossing-dead-space.mp3",
+     "dur": 132,
+     "src": "23. Crossing Dead Space.mp3"
+    },
+    {
+     "n": 24,
+     "title": "Power Down Sequence",
+     "file": "cosmos/24-power-down-sequence.mp3",
+     "dur": 128,
+     "src": "24. Power Down Sequence.mp3"
+    },
+    {
+     "n": 25,
+     "title": "Signals Across",
+     "file": "cosmos/25-signals-across.mp3",
+     "dur": 128,
+     "src": "25. Signals Across.mp3"
+    },
+    {
+     "n": 26,
+     "title": "Lights of the Megacity",
+     "file": "cosmos/26-lights-of-the-megacity.mp3",
+     "dur": 121,
+     "src": "26. Lights of the Megacity.mp3"
+    },
+    {
+     "n": 27,
+     "title": "After the Starfall",
+     "file": "cosmos/27-after-the-starfall.mp3",
+     "dur": 131,
+     "src": "27. After the Starfall.mp3"
+    },
+    {
+     "n": 28,
+     "title": "Orbital Scan",
+     "file": "cosmos/28-orbital-scan.mp3",
+     "dur": 139,
+     "src": "28. Orbital Scan.mp3"
+    },
+    {
+     "n": 29,
+     "title": "Cryo Chamber",
+     "file": "cosmos/29-cryo-chamber.mp3",
+     "dur": 133,
+     "src": "29. Cryo Chamber.mp3"
+    },
+    {
+     "n": 30,
+     "title": "Stellar Rift",
+     "file": "cosmos/30-stellar-rift.mp3",
+     "dur": 130,
+     "src": "30. Stellar Rift.mp3"
+    }
+   ],
+   "dur": 3938
+  },
+  {
+   "key": "orient",
+   "pack": "Asian_20_Tracks_Music_Pack",
+   "title": "Asian Music Pack",
+   "about": "Bambous, temples et brume : un voyage vers l'Est",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "os-edo",
+    "os-estampe",
+    "os-sakura",
+    "os-maudites"
+   ],
+   "cover": "estampe",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Wind from the East",
+     "file": "orient/01-wind-from-the-east.mp3",
+     "dur": 196,
+     "src": "1. Wind from the East.mp3"
+    },
+    {
+     "n": 2,
+     "title": "The Dragon's Dream",
+     "file": "orient/02-the-dragon-s-dream.mp3",
+     "dur": 165,
+     "src": "2. The Dragon's Dream.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Eyes of the White Tiger",
+     "file": "orient/03-eyes-of-the-white-tiger.mp3",
+     "dur": 163,
+     "src": "3. Eyes of the White Tiger.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Mask of the Moon",
+     "file": "orient/04-mask-of-the-moon.mp3",
+     "dur": 234,
+     "src": "4. Mask of the Moon.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Whispers of the Oni",
+     "file": "orient/05-whispers-of-the-oni.mp3",
+     "dur": 177,
+     "src": "5. Whispers of the Oni.mp3"
+    },
+    {
+     "n": 6,
+     "title": "Whispers from the Mountain",
+     "file": "orient/06-whispers-from-the-mountain.mp3",
+     "dur": 175,
+     "src": "6. Whispers from the Mountain.mp3"
+    },
+    {
+     "n": 7,
+     "title": "A Wind from the East",
+     "file": "orient/07-a-wind-from-the-east.mp3",
+     "dur": 143,
+     "src": "7. A Wind from the East.mp3"
+    },
+    {
+     "n": 8,
+     "title": "The Sleeping Mountain",
+     "file": "orient/08-the-sleeping-mountain.mp3",
+     "dur": 181,
+     "src": "8. The Sleeping Mountain.mp3"
+    },
+    {
+     "n": 9,
+     "title": "Garden of Falling Leaves",
+     "file": "orient/09-garden-of-falling-leaves.mp3",
+     "dur": 178,
+     "src": "9. Garden of Falling Leaves.mp3"
+    },
+    {
+     "n": 10,
+     "title": "Tea Beneath the Pines",
+     "file": "orient/10-tea-beneath-the-pines.mp3",
+     "dur": 152,
+     "src": "10. Tea Beneath the Pines.mp3"
+    },
+    {
+     "n": 11,
+     "title": "Echoes of the Old Temple",
+     "file": "orient/11-echoes-of-the-old-temple.mp3",
+     "dur": 185,
+     "src": "11. Echoes of the Old Temple.mp3"
+    },
+    {
+     "n": 12,
+     "title": "Beyond the Bamboo Gate",
+     "file": "orient/12-beyond-the-bamboo-gate.mp3",
+     "dur": 138,
+     "src": "12. Beyond the Bamboo Gate.mp3"
+    },
+    {
+     "n": 13,
+     "title": "The Path of White Stones",
+     "file": "orient/13-the-path-of-white-stones.mp3",
+     "dur": 169,
+     "src": "13. The Path of White Stones.mp3"
+    },
+    {
+     "n": 14,
+     "title": "The Village Beyond the Clouds",
+     "file": "orient/14-the-village-beyond-the-clouds.mp3",
+     "dur": 141,
+     "src": "14. The Village Beyond the Clouds.mp3"
+    },
+    {
+     "n": 15,
+     "title": "Footsteps Through the Fog",
+     "file": "orient/15-footsteps-through-the-fog.mp3",
+     "dur": 140,
+     "src": "15. Footsteps Through the Fog.mp3"
+    },
+    {
+     "n": 16,
+     "title": "Jade River",
+     "file": "orient/16-jade-river.mp3",
+     "dur": 153,
+     "src": "16. Jade River.mp3"
+    },
+    {
+     "n": 17,
+     "title": "The Last Warlord",
+     "file": "orient/17-the-last-warlord.mp3",
+     "dur": 124,
+     "src": "17. The Last Warlord.mp3"
+    },
+    {
+     "n": 18,
+     "title": "Seven Strikes",
+     "file": "orient/18-seven-strikes.mp3",
+     "dur": 116,
+     "src": "18. Seven Strikes.mp3"
+    },
+    {
+     "n": 19,
+     "title": "Steel and Spirit",
+     "file": "orient/19-steel-and-spirit.mp3",
+     "dur": 125,
+     "src": "19. Steel and Spirit.mp3"
+    },
+    {
+     "n": 20,
+     "title": "Hundred Fists of Fury",
+     "file": "orient/20-hundred-fists-of-fury.mp3",
+     "dur": 83,
+     "src": "20. Hundred Fists of Fury.mp3"
+    }
+   ],
+   "dur": 3138
+  },
+  {
+   "key": "chill-cat",
+   "pack": "Chill_Cat_Music_by_Purrple_Cat",
+   "title": "Chill Cat",
+   "about": "Lo-fi tranquille pour écrire, lire, respirer",
+   "by": "Purrple Cat",
+   "license": "Libre de droits ; crédit « Purrple Cat » demandé",
+   "url": "https://purrplecat.com",
+   "themes": [
+    "os-cozy",
+    "os-pluie",
+    "os-salon"
+   ],
+   "cover": "pluie",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Balloon",
+     "file": "chill-cat/01-balloon.mp3",
+     "dur": 195,
+     "src": "Balloon.mp3"
+    },
+    {
+     "n": 2,
+     "title": "Bliss",
+     "file": "chill-cat/02-bliss.mp3",
+     "dur": 180,
+     "src": "Bliss.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Bloom",
+     "file": "chill-cat/03-bloom.mp3",
+     "dur": 151,
+     "src": "Bloom.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Equinox",
+     "file": "chill-cat/04-equinox.mp3",
+     "dur": 140,
+     "src": "Equinox.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Flourish",
+     "file": "chill-cat/05-flourish.mp3",
+     "dur": 157,
+     "src": "Flourish.mp3"
+    },
+    {
+     "n": 6,
+     "title": "Fluffy",
+     "file": "chill-cat/06-fluffy.mp3",
+     "dur": 152,
+     "src": "Fluffy.mp3"
+    },
+    {
+     "n": 7,
+     "title": "Flying",
+     "file": "chill-cat/07-flying.mp3",
+     "dur": 179,
+     "src": "Flying.mp3"
+    },
+    {
+     "n": 8,
+     "title": "Forget-Me-Not",
+     "file": "chill-cat/08-forget-me-not.mp3",
+     "dur": 161,
+     "src": "Forget-Me-Not.mp3"
+    },
+    {
+     "n": 9,
+     "title": "Frolic",
+     "file": "chill-cat/09-frolic.mp3",
+     "dur": 163,
+     "src": "Frolic.mp3"
+    },
+    {
+     "n": 10,
+     "title": "Green Tea",
+     "file": "chill-cat/10-green-tea.mp3",
+     "dur": 197,
+     "src": "Green Tea.mp3"
+    },
+    {
+     "n": 11,
+     "title": "Lullaby",
+     "file": "chill-cat/11-lullaby.mp3",
+     "dur": 156,
+     "src": "Lullaby.mp3"
+    },
+    {
+     "n": 12,
+     "title": "Nocturne",
+     "file": "chill-cat/12-nocturne.mp3",
+     "dur": 183,
+     "src": "Nocturne.mp3"
+    },
+    {
+     "n": 13,
+     "title": "Peace",
+     "file": "chill-cat/13-peace.mp3",
+     "dur": 245,
+     "src": "Peace.mp3"
+    },
+    {
+     "n": 14,
+     "title": "Somnium",
+     "file": "chill-cat/14-somnium.mp3",
+     "dur": 204,
+     "src": "Somnium.mp3"
+    },
+    {
+     "n": 15,
+     "title": "Spring Showers",
+     "file": "chill-cat/15-spring-showers.mp3",
+     "dur": 182,
+     "src": "Spring Showers.mp3"
+    },
+    {
+     "n": 16,
+     "title": "Turbulence",
+     "file": "chill-cat/16-turbulence.mp3",
+     "dur": 201,
+     "src": "Turbulence.mp3"
+    },
+    {
+     "n": 17,
+     "title": "Unknown",
+     "file": "chill-cat/17-unknown.mp3",
+     "dur": 196,
+     "src": "Unknown.mp3"
+    },
+    {
+     "n": 18,
+     "title": "Wild Strawberry",
+     "file": "chill-cat/18-wild-strawberry.mp3",
+     "dur": 161,
+     "src": "Wild Strawberry.mp3"
+    },
+    {
+     "n": 19,
+     "title": "Windy",
+     "file": "chill-cat/19-windy.mp3",
+     "dur": 156,
+     "src": "Windy.mp3"
+    },
+    {
+     "n": 20,
+     "title": "Wishing Well",
+     "file": "chill-cat/20-wishing-well.mp3",
+     "dur": 117,
+     "src": "Wishing Well.mp3"
+    }
+   ],
+   "dur": 3476
+  },
+  {
+   "key": "indigo",
+   "pack": "Indigo_Dream_Music_by_Purrple_Cat",
+   "title": "Indigo Dream",
+   "about": "Les nuits blanches qui finissent bien",
+   "by": "Purrple Cat",
+   "license": "Libre de droits ; crédit « Purrple Cat » demandé",
+   "url": "https://purrplecat.com",
+   "themes": [
+    "os-brume",
+    "os-soirs"
+   ],
+   "cover": "nocturne",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Cloud Watching",
+     "file": "indigo/01-cloud-watching.mp3",
+     "dur": 169,
+     "src": "Cloud Watching.mp3"
+    },
+    {
+     "n": 2,
+     "title": "I'm Lost But That's Ok",
+     "file": "indigo/02-i-m-lost-but-that-s-ok.mp3",
+     "dur": 159,
+     "src": "I'm Lost But That's Ok.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Indigo Dreams",
+     "file": "indigo/03-indigo-dreams.mp3",
+     "dur": 180,
+     "src": "Indigo Dreams.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Opening the Window For Some Fresh Air",
+     "file": "indigo/04-opening-the-window-for-some-fresh-air.mp3",
+     "dur": 100,
+     "src": "Opening the Window For Some Fresh Air.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Saturday Morning",
+     "file": "indigo/05-saturday-morning.mp3",
+     "dur": 108,
+     "src": "Saturday Morning.mp3"
+    },
+    {
+     "n": 6,
+     "title": "This Feeling",
+     "file": "indigo/06-this-feeling.mp3",
+     "dur": 166,
+     "src": "This Feeling.mp3"
+    },
+    {
+     "n": 7,
+     "title": "Walking To The Park At 3 A.M.",
+     "file": "indigo/07-walking-to-the-park-at-3-a-m.mp3",
+     "dur": 202,
+     "src": "Walking To The Park At 3 A.M..mp3"
+    }
+   ],
+   "dur": 1084
+  },
+  {
+   "key": "dunes",
+   "pack": "Desert_Music_pack",
+   "title": "Desert Music Pack",
+   "about": "Sable, canyons et mirages",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "os-espaces",
+    "m-frontiere",
+    "m-lointain"
+   ],
+   "cover": "nostalgie",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Dunes of Silence",
+     "file": "dunes/01-dunes-of-silence.mp3",
+     "dur": 185,
+     "src": "1. Dunes of Silence.mp3"
+    },
+    {
+     "n": 2,
+     "title": "Scorchlight Mirage",
+     "file": "dunes/02-scorchlight-mirage.mp3",
+     "dur": 172,
+     "src": "2. Scorchlight Mirage.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Whispers in the Sand",
+     "file": "dunes/03-whispers-in-the-sand.mp3",
+     "dur": 178,
+     "src": "3. Whispers in the Sand.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Canyon Echoes",
+     "file": "dunes/04-canyon-echoes.mp3",
+     "dur": 178,
+     "src": "4. Canyon Echoes.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Sunblade Horizon",
+     "file": "dunes/05-sunblade-horizon.mp3",
+     "dur": 185,
+     "src": "5. Sunblade Horizon.mp3"
+    },
+    {
+     "n": 6,
+     "title": "Ash and Oasis",
+     "file": "dunes/06-ash-and-oasis.mp3",
+     "dur": 186,
+     "src": "6. Ash and Oasis.mp3"
+    }
+   ],
+   "dur": 1084
+  },
+  {
+   "key": "contes",
+   "pack": "Fairytale_Magical_Fantasy_Tracks",
+   "title": "Fairytale Magical Fantasy",
+   "about": "Clairières, eaux pâles et lune : la musique des contes",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "os-clairiere",
+    "os-royaume",
+    "os-jardins"
+   ],
+   "cover": "clairiere",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Moonlight",
+     "file": "contes/01-moonlight.mp3",
+     "dur": 148,
+     "src": "1. Moonlight (Full).mp3"
+    },
+    {
+     "n": 2,
+     "title": "Hollow Vale",
+     "file": "contes/02-hollow-vale.mp3",
+     "dur": 200,
+     "src": "2. Hollow Vale (Full).mp3"
+    },
+    {
+     "n": 3,
+     "title": "Hidden Springs",
+     "file": "contes/03-hidden-springs.mp3",
+     "dur": 191,
+     "src": "3. Hidden Springs (Full).mp3"
+    },
+    {
+     "n": 4,
+     "title": "Whispering Pines",
+     "file": "contes/04-whispering-pines.mp3",
+     "dur": 144,
+     "src": "5. Whispering Pines (Full).mp3"
+    },
+    {
+     "n": 5,
+     "title": "Pale Waters",
+     "file": "contes/05-pale-waters.mp3",
+     "dur": 179,
+     "src": "6. Pale Waters (Full).mp3"
+    },
+    {
+     "n": 6,
+     "title": "Frozen Hollow",
+     "file": "contes/06-frozen-hollow.mp3",
+     "dur": 128,
+     "src": "7. Frozen Hollow (Full).mp3"
+    },
+    {
+     "n": 7,
+     "title": "Sapphire Glade",
+     "file": "contes/07-sapphire-glade.mp3",
+     "dur": 141,
+     "src": "8. Sapphire Glade (Full).mp3"
+    },
+    {
+     "n": 8,
+     "title": "White Moss",
+     "file": "contes/08-white-moss.mp3",
+     "dur": 182,
+     "src": "9. White Moss (Full).mp3"
+    },
+    {
+     "n": 9,
+     "title": "Shrouded Waters",
+     "file": "contes/09-shrouded-waters.mp3",
+     "dur": 148,
+     "src": "10. Shrouded Waters (Full).mp3"
+    },
+    {
+     "n": 10,
+     "title": "Silent Reach",
+     "file": "contes/10-silent-reach.mp3",
+     "dur": 192,
+     "src": "11. Silent Reach (Full).mp3"
+    },
+    {
+     "n": 11,
+     "title": "Forgotten Waters",
+     "file": "contes/11-forgotten-waters.mp3",
+     "dur": 184,
+     "src": "12. Forgotten Waters (Full).mp3"
+    },
+    {
+     "n": 12,
+     "title": "Beyond Mist",
+     "file": "contes/12-beyond-mist.mp3",
+     "dur": 187,
+     "src": "Beyond Mist (Full).mp3"
+    }
+   ],
+   "dur": 2024
+  },
+  {
+   "key": "fantasy-1",
+   "pack": "Fantasy_RPG_Music_Pack",
+   "title": "Fantasy RPG Music Pack",
+   "about": "L'aventure : villages, routes, combats",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "os-sanspeur"
+   ],
+   "cover": "sanspeur",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Light Ambient 1",
+     "file": "fantasy-1/01-light-ambient-1.mp3",
+     "dur": 134,
+     "src": "Light Ambience 1.mp3"
+    },
+    {
+     "n": 2,
+     "title": "Light Ambient 2",
+     "file": "fantasy-1/02-light-ambient-2.mp3",
+     "dur": 168,
+     "src": "Light Ambience 2.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Light Ambient 3",
+     "file": "fantasy-1/03-light-ambient-3.mp3",
+     "dur": 136,
+     "src": "Light Ambience 3.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Light Ambient 4",
+     "file": "fantasy-1/04-light-ambient-4.mp3",
+     "dur": 144,
+     "src": "Light Ambience 4.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Light Ambient 5",
+     "file": "fantasy-1/05-light-ambient-5.mp3",
+     "dur": 140,
+     "src": "Light Ambience 5.mp3"
+    },
+    {
+     "n": 6,
+     "title": "Ambient 1",
+     "file": "fantasy-1/06-ambient-1.mp3",
+     "dur": 190,
+     "src": "Ambient 1.mp3"
+    },
+    {
+     "n": 7,
+     "title": "Ambient 2",
+     "file": "fantasy-1/07-ambient-2.mp3",
+     "dur": 190,
+     "src": "Ambient 2.mp3"
+    },
+    {
+     "n": 8,
+     "title": "Ambient 3",
+     "file": "fantasy-1/08-ambient-3.mp3",
+     "dur": 202,
+     "src": "Ambient 3.mp3"
+    },
+    {
+     "n": 9,
+     "title": "Ambient 4",
+     "file": "fantasy-1/09-ambient-4.mp3",
+     "dur": 192,
+     "src": "Ambient 4.mp3"
+    },
+    {
+     "n": 10,
+     "title": "Ambient 5",
+     "file": "fantasy-1/10-ambient-5.mp3",
+     "dur": 156,
+     "src": "Ambient 5.mp3"
+    },
+    {
+     "n": 11,
+     "title": "Ambient 6",
+     "file": "fantasy-1/11-ambient-6.mp3",
+     "dur": 202,
+     "src": "Ambient 6.mp3"
+    },
+    {
+     "n": 12,
+     "title": "Ambient 7",
+     "file": "fantasy-1/12-ambient-7.mp3",
+     "dur": 187,
+     "src": "Ambient 7.mp3"
+    },
+    {
+     "n": 13,
+     "title": "Ambient 8",
+     "file": "fantasy-1/13-ambient-8.mp3",
+     "dur": 202,
+     "src": "Ambient 8.mp3"
+    },
+    {
+     "n": 14,
+     "title": "Ambient 9",
+     "file": "fantasy-1/14-ambient-9.mp3",
+     "dur": 189,
+     "src": "Ambient 9.mp3"
+    },
+    {
+     "n": 15,
+     "title": "Ambient 10",
+     "file": "fantasy-1/15-ambient-10.mp3",
+     "dur": 181,
+     "src": "Ambient 10.mp3"
+    },
+    {
+     "n": 16,
+     "title": "Dark Ambient 1",
+     "file": "fantasy-1/16-dark-ambient-1.mp3",
+     "dur": 138,
+     "src": "Dark Ambient 1.mp3"
+    },
+    {
+     "n": 17,
+     "title": "Dark Ambient 2",
+     "file": "fantasy-1/17-dark-ambient-2.mp3",
+     "dur": 147,
+     "src": "Dark Ambient 2.mp3"
+    },
+    {
+     "n": 18,
+     "title": "Dark Ambient 3",
+     "file": "fantasy-1/18-dark-ambient-3.mp3",
+     "dur": 132,
+     "src": "Dark Ambient 3.mp3"
+    },
+    {
+     "n": 19,
+     "title": "Dark Ambient 4",
+     "file": "fantasy-1/19-dark-ambient-4.mp3",
+     "dur": 180,
+     "src": "Dark Ambient 4.mp3"
+    },
+    {
+     "n": 20,
+     "title": "Dark Ambient 5",
+     "file": "fantasy-1/20-dark-ambient-5.mp3",
+     "dur": 116,
+     "src": "Dark Ambient 5.mp3"
+    },
+    {
+     "n": 21,
+     "title": "Action 1",
+     "file": "fantasy-1/21-action-1.mp3",
+     "dur": 130,
+     "src": "Action 1.mp3"
+    },
+    {
+     "n": 22,
+     "title": "Action 2",
+     "file": "fantasy-1/22-action-2.mp3",
+     "dur": 132,
+     "src": "Action 2.mp3"
+    },
+    {
+     "n": 23,
+     "title": "Action 3",
+     "file": "fantasy-1/23-action-3.mp3",
+     "dur": 134,
+     "src": "Action 3.mp3"
+    },
+    {
+     "n": 24,
+     "title": "Action 4",
+     "file": "fantasy-1/24-action-4.mp3",
+     "dur": 117,
+     "src": "Action 4.mp3"
+    },
+    {
+     "n": 25,
+     "title": "Action 5",
+     "file": "fantasy-1/25-action-5.mp3",
+     "dur": 128,
+     "src": "Action 5.mp3"
+    }
+   ],
+   "dur": 3967
+  },
+  {
+   "key": "fantasy-2",
+   "pack": "Fantasy_RPG_Music_Vol__2",
+   "title": "Fantasy RPG Music Vol. 2",
+   "about": "Nuits d'auberge et chemins de traverse",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "m-elysium"
+   ],
+   "cover": "sanspeur",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Light Ambient 1",
+     "file": "fantasy-2/01-light-ambient-1.mp3",
+     "dur": 104,
+     "src": "Light Ambient 1 (Loop).mp3"
+    },
+    {
+     "n": 2,
+     "title": "Light Ambient 2",
+     "file": "fantasy-2/02-light-ambient-2.mp3",
+     "dur": 128,
+     "src": "Light Ambient 2 (Loop).mp3"
+    },
+    {
+     "n": 3,
+     "title": "Light Ambient 3",
+     "file": "fantasy-2/03-light-ambient-3.mp3",
+     "dur": 128,
+     "src": "Light Ambient 3 (Loop).mp3"
+    },
+    {
+     "n": 4,
+     "title": "Light Ambient 4",
+     "file": "fantasy-2/04-light-ambient-4.mp3",
+     "dur": 128,
+     "src": "Light Ambient 4 (Loop).mp3"
+    },
+    {
+     "n": 5,
+     "title": "Light Ambient 5",
+     "file": "fantasy-2/05-light-ambient-5.mp3",
+     "dur": 128,
+     "src": "Light Ambient 5 (Loop).mp3"
+    },
+    {
+     "n": 6,
+     "title": "Ambient 1",
+     "file": "fantasy-2/06-ambient-1.mp3",
+     "dur": 199,
+     "src": "Ambient 1.mp3"
+    },
+    {
+     "n": 7,
+     "title": "Ambient 2",
+     "file": "fantasy-2/07-ambient-2.mp3",
+     "dur": 231,
+     "src": "Ambient 2.mp3"
+    },
+    {
+     "n": 8,
+     "title": "Ambient 3",
+     "file": "fantasy-2/08-ambient-3.mp3",
+     "dur": 179,
+     "src": "Ambient 3.mp3"
+    },
+    {
+     "n": 9,
+     "title": "Ambient 4",
+     "file": "fantasy-2/09-ambient-4.mp3",
+     "dur": 211,
+     "src": "Ambient 4.mp3"
+    },
+    {
+     "n": 10,
+     "title": "Ambient 5",
+     "file": "fantasy-2/10-ambient-5.mp3",
+     "dur": 228,
+     "src": "Ambient 5.mp3"
+    },
+    {
+     "n": 11,
+     "title": "Ambient 6",
+     "file": "fantasy-2/11-ambient-6.mp3",
+     "dur": 183,
+     "src": "Ambient 6.mp3"
+    },
+    {
+     "n": 12,
+     "title": "Ambient 7",
+     "file": "fantasy-2/12-ambient-7.mp3",
+     "dur": 208,
+     "src": "Ambient 7.mp3"
+    },
+    {
+     "n": 13,
+     "title": "Ambient 8",
+     "file": "fantasy-2/13-ambient-8.mp3",
+     "dur": 176,
+     "src": "Ambient 8.mp3"
+    },
+    {
+     "n": 14,
+     "title": "Ambient 9",
+     "file": "fantasy-2/14-ambient-9.mp3",
+     "dur": 177,
+     "src": "Ambient 9.mp3"
+    },
+    {
+     "n": 15,
+     "title": "Ambient 10",
+     "file": "fantasy-2/15-ambient-10.mp3",
+     "dur": 161,
+     "src": "Ambient 10 .mp3"
+    },
+    {
+     "n": 16,
+     "title": "Night Ambient 1",
+     "file": "fantasy-2/16-night-ambient-1.mp3",
+     "dur": 197,
+     "src": "Night Ambient 1.mp3"
+    },
+    {
+     "n": 17,
+     "title": "Night Ambient 2",
+     "file": "fantasy-2/17-night-ambient-2.mp3",
+     "dur": 100,
+     "src": "Night Ambient 2 (Loop).mp3"
+    },
+    {
+     "n": 18,
+     "title": "Night Ambient 3",
+     "file": "fantasy-2/18-night-ambient-3.mp3",
+     "dur": 128,
+     "src": "Night Ambient 3 (Loop).mp3"
+    },
+    {
+     "n": 19,
+     "title": "Night Ambient 4",
+     "file": "fantasy-2/19-night-ambient-4.mp3",
+     "dur": 128,
+     "src": "Night Ambient 4 (Loop).mp3"
+    },
+    {
+     "n": 20,
+     "title": "Night Ambient 5",
+     "file": "fantasy-2/20-night-ambient-5.mp3",
+     "dur": 108,
+     "src": "Night Ambient 5 (Loop).mp3"
+    },
+    {
+     "n": 21,
+     "title": "Action 1",
+     "file": "fantasy-2/21-action-1.mp3",
+     "dur": 103,
+     "src": "Action 1 (Loop).mp3"
+    },
+    {
+     "n": 22,
+     "title": "Action 2",
+     "file": "fantasy-2/22-action-2.mp3",
+     "dur": 89,
+     "src": "Action 2 (Loop).mp3"
+    },
+    {
+     "n": 23,
+     "title": "Action 3",
+     "file": "fantasy-2/23-action-3.mp3",
+     "dur": 80,
+     "src": "Action 3 (Loop).mp3"
+    },
+    {
+     "n": 24,
+     "title": "Action 4",
+     "file": "fantasy-2/24-action-4.mp3",
+     "dur": 96,
+     "src": "Action 4 (Loop).mp3"
+    },
+    {
+     "n": 25,
+     "title": "Action 5",
+     "file": "fantasy-2/25-action-5.mp3",
+     "dur": 96,
+     "src": "Action 5 (Loop).mp3"
+    }
+   ],
+   "dur": 3694
+  },
+  {
+   "key": "fantasy-3",
+   "pack": "Fantasy_RPG_Music_Pack_Vol_3",
+   "title": "Fantasy RPG Music Pack Vol. 3",
+   "about": "Donjons, présages et dernières batailles",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "os-maudites"
+   ],
+   "cover": "sanspeur",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Ambient 1",
+     "file": "fantasy-3/01-ambient-1.mp3",
+     "dur": 148,
+     "src": "Ambient 1.mp3"
+    },
+    {
+     "n": 2,
+     "title": "Ambient 2",
+     "file": "fantasy-3/02-ambient-2.mp3",
+     "dur": 119,
+     "src": "Ambient 2.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Ambient 3",
+     "file": "fantasy-3/03-ambient-3.mp3",
+     "dur": 111,
+     "src": "Ambient 3.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Ambient 4",
+     "file": "fantasy-3/04-ambient-4.mp3",
+     "dur": 129,
+     "src": "Ambient 4.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Ambient 5",
+     "file": "fantasy-3/05-ambient-5.mp3",
+     "dur": 134,
+     "src": "Ambient 5.mp3"
+    },
+    {
+     "n": 6,
+     "title": "Ambient 6",
+     "file": "fantasy-3/06-ambient-6.mp3",
+     "dur": 136,
+     "src": "Ambient 6.mp3"
+    },
+    {
+     "n": 7,
+     "title": "Ambient 7",
+     "file": "fantasy-3/07-ambient-7.mp3",
+     "dur": 130,
+     "src": "Ambient 7.mp3"
+    },
+    {
+     "n": 8,
+     "title": "Ambient 8",
+     "file": "fantasy-3/08-ambient-8.mp3",
+     "dur": 130,
+     "src": "Ambient 8.mp3"
+    },
+    {
+     "n": 9,
+     "title": "Ambient 9",
+     "file": "fantasy-3/09-ambient-9.mp3",
+     "dur": 137,
+     "src": "Ambient 9.mp3"
+    },
+    {
+     "n": 10,
+     "title": "Ambient 10",
+     "file": "fantasy-3/10-ambient-10.mp3",
+     "dur": 133,
+     "src": "Ambient 10.mp3"
+    },
+    {
+     "n": 11,
+     "title": "Ambient 1",
+     "file": "fantasy-3/11-ambient-1.mp3",
+     "dur": 66,
+     "src": "Ambience 1.mp3"
+    },
+    {
+     "n": 12,
+     "title": "Ambient 2",
+     "file": "fantasy-3/12-ambient-2.mp3",
+     "dur": 61,
+     "src": "Ambience 2.mp3"
+    },
+    {
+     "n": 13,
+     "title": "Ambient 3",
+     "file": "fantasy-3/13-ambient-3.mp3",
+     "dur": 55,
+     "src": "Ambience 3.mp3"
+    },
+    {
+     "n": 14,
+     "title": "Ambient 4",
+     "file": "fantasy-3/14-ambient-4.mp3",
+     "dur": 60,
+     "src": "Ambience 4.mp3"
+    },
+    {
+     "n": 15,
+     "title": "Ambient 5",
+     "file": "fantasy-3/15-ambient-5.mp3",
+     "dur": 54,
+     "src": "Ambience 5.mp3"
+    },
+    {
+     "n": 16,
+     "title": "Dark 1",
+     "file": "fantasy-3/16-dark-1.mp3",
+     "dur": 53,
+     "src": "Dark 1.mp3"
+    },
+    {
+     "n": 17,
+     "title": "Dark 2",
+     "file": "fantasy-3/17-dark-2.mp3",
+     "dur": 40,
+     "src": "Dark 2.mp3"
+    },
+    {
+     "n": 18,
+     "title": "Dark 3",
+     "file": "fantasy-3/18-dark-3.mp3",
+     "dur": 57,
+     "src": "Dark 3.mp3"
+    },
+    {
+     "n": 19,
+     "title": "Dark 4",
+     "file": "fantasy-3/19-dark-4.mp3",
+     "dur": 46,
+     "src": "Dark 4.mp3"
+    },
+    {
+     "n": 20,
+     "title": "Dark 5",
+     "file": "fantasy-3/20-dark-5.mp3",
+     "dur": 49,
+     "src": "Dark 5.mp3"
+    },
+    {
+     "n": 21,
+     "title": "Action 1",
+     "file": "fantasy-3/21-action-1.mp3",
+     "dur": 89,
+     "src": "Action 1.mp3"
+    },
+    {
+     "n": 22,
+     "title": "Action 2",
+     "file": "fantasy-3/22-action-2.mp3",
+     "dur": 117,
+     "src": "Action 2.mp3"
+    },
+    {
+     "n": 23,
+     "title": "Action 3",
+     "file": "fantasy-3/23-action-3.mp3",
+     "dur": 101,
+     "src": "Action 3.mp3"
+    },
+    {
+     "n": 24,
+     "title": "Action 4",
+     "file": "fantasy-3/24-action-4.mp3",
+     "dur": 104,
+     "src": "Action 4.mp3"
+    },
+    {
+     "n": 25,
+     "title": "Action 5",
+     "file": "fantasy-3/25-action-5.mp3",
+     "dur": 104,
+     "src": "Action 5.mp3"
+    }
+   ],
+   "dur": 2363
+  },
+  {
+   "key": "foret",
+   "pack": "Forest_Ambient_Tracks_Music_Pack",
+   "title": "Forest Ambient Tracks",
+   "about": "Racines, loups et vent dans les cimes",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "os-prairie",
+    "os-nostalgie"
+   ],
+   "cover": "clairiere",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Ironroot",
+     "file": "foret/01-ironroot.mp3",
+     "dur": 240,
+     "src": "1. Ironroot.mp3"
+    },
+    {
+     "n": 2,
+     "title": "Nightshade",
+     "file": "foret/02-nightshade.mp3",
+     "dur": 352,
+     "src": "2. Nightshade.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Skystone",
+     "file": "foret/03-skystone.mp3",
+     "dur": 274,
+     "src": "3. Skystone.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Goldleaf",
+     "file": "foret/04-goldleaf.mp3",
+     "dur": 296,
+     "src": "4. Goldleaf.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Whisperwind",
+     "file": "foret/05-whisperwind.mp3",
+     "dur": 334,
+     "src": "5. Whisperwind.mp3"
+    },
+    {
+     "n": 6,
+     "title": "Lunaris",
+     "file": "foret/06-lunaris.mp3",
+     "dur": 252,
+     "src": "6. Lunaris.mp3"
+    },
+    {
+     "n": 7,
+     "title": "Wolfspire",
+     "file": "foret/07-wolfspire.mp3",
+     "dur": 345,
+     "src": "7. Wolfspire.mp3"
+    },
+    {
+     "n": 8,
+     "title": "Soulforge",
+     "file": "foret/08-soulforge.mp3",
+     "dur": 563,
+     "src": "8. Soulforge.mp3"
+    },
+    {
+     "n": 9,
+     "title": "Falconreach",
+     "file": "foret/09-falconreach.mp3",
+     "dur": 380,
+     "src": "9. Falconreach.mp3"
+    },
+    {
+     "n": 10,
+     "title": "Thundershade",
+     "file": "foret/10-thundershade.mp3",
+     "dur": 362,
+     "src": "10. Thundershade.mp3"
+    }
+   ],
+   "dur": 3398
+  },
+  {
+   "key": "piano",
+   "pack": "Game_Piano_Music",
+   "title": "Game Piano Music",
+   "about": "Le piano seul, pour lire et se souvenir",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "os-belle",
+    "os-vienne",
+    "os-nocturne",
+    "os-grandtour"
+   ],
+   "cover": "vienne",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Piano 1",
+     "file": "piano/01-piano-1.mp3",
+     "dur": 192,
+     "src": "Piano 1.mp3"
+    },
+    {
+     "n": 2,
+     "title": "Piano 2",
+     "file": "piano/02-piano-2.mp3",
+     "dur": 208,
+     "src": "Piano 2.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Piano 3",
+     "file": "piano/03-piano-3.mp3",
+     "dur": 134,
+     "src": "Piano 3.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Piano 4",
+     "file": "piano/04-piano-4.mp3",
+     "dur": 202,
+     "src": "Piano 4.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Piano 5",
+     "file": "piano/05-piano-5.mp3",
+     "dur": 175,
+     "src": "Piano 5.mp3"
+    },
+    {
+     "n": 6,
+     "title": "Piano 6",
+     "file": "piano/06-piano-6.mp3",
+     "dur": 172,
+     "src": "Piano 6.mp3"
+    },
+    {
+     "n": 7,
+     "title": "Piano 7",
+     "file": "piano/07-piano-7.mp3",
+     "dur": 195,
+     "src": "Piano 7.mp3"
+    },
+    {
+     "n": 8,
+     "title": "Piano 8",
+     "file": "piano/08-piano-8.mp3",
+     "dur": 173,
+     "src": "Piano 8.mp3"
+    }
+   ],
+   "dur": 1451
+  },
+  {
+   "key": "jrpg",
+   "pack": "JRPG_Music_Pack",
+   "title": "JRPG Music Pack",
+   "about": "Rêves immortels et lames d'azur",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "m-nuages",
+    "os-ciel",
+    "os-retro"
+   ],
+   "cover": "cosmos",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Immortal Dream",
+     "file": "jrpg/01-immortal-dream.mp3",
+     "dur": 163,
+     "src": "1. Immortal Dream.mp3"
+    },
+    {
+     "n": 2,
+     "title": "Echoes of The Past",
+     "file": "jrpg/02-echoes-of-the-past.mp3",
+     "dur": 183,
+     "src": "2. Echoes of The Past.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Whispers Beyond",
+     "file": "jrpg/03-whispers-beyond.mp3",
+     "dur": 199,
+     "src": "3. Whispers Beyond.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Echoed Blades",
+     "file": "jrpg/04-echoed-blades.mp3",
+     "dur": 178,
+     "src": "4. Echoed Blades.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Starfall Dreams",
+     "file": "jrpg/05-starfall-dreams.mp3",
+     "dur": 197,
+     "src": "5. Starfall Dreams.mp3"
+    },
+    {
+     "n": 6,
+     "title": "Divine Echo",
+     "file": "jrpg/06-divine-echo.mp3",
+     "dur": 171,
+     "src": "6. Divine Echo.mp3"
+    },
+    {
+     "n": 7,
+     "title": "Eternal Mists",
+     "file": "jrpg/07-eternal-mists.mp3",
+     "dur": 173,
+     "src": "7. Eternal Mists.mp3"
+    },
+    {
+     "n": 8,
+     "title": "Azure Memories",
+     "file": "jrpg/08-azure-memories.mp3",
+     "dur": 161,
+     "src": "8. Azure Memories.mp3"
+    },
+    {
+     "n": 9,
+     "title": "Frostfire Tales",
+     "file": "jrpg/09-frostfire-tales.mp3",
+     "dur": 189,
+     "src": "9. Frostfire Tales.mp3"
+    },
+    {
+     "n": 10,
+     "title": "Moonlit Journey",
+     "file": "jrpg/10-moonlit-journey.mp3",
+     "dur": 192,
+     "src": "10. Moonlit Journey.mp3"
+    },
+    {
+     "n": 11,
+     "title": "Celestial Path",
+     "file": "jrpg/11-celestial-path.mp3",
+     "dur": 174,
+     "src": "11. Celestial Path.mp3"
+    },
+    {
+     "n": 12,
+     "title": "Harmony Blades",
+     "file": "jrpg/12-harmony-blades.mp3",
+     "dur": 160,
+     "src": "12. Harmony Blades.mp3"
+    }
+   ],
+   "dur": 2140
+  },
+  {
+   "key": "neige",
+   "pack": "Snowfall",
+   "title": "Snowfall",
+   "about": "La neige qui tombe sans bruit",
+   "by": "AlkaKrab",
+   "license": "Libre de droits, usage commercial permis, sans redistribution des fichiers",
+   "url": "https://alkakrab.itch.io",
+   "themes": [
+    "m-glacier",
+    "m-col"
+   ],
+   "cover": "givre",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Ambient 1",
+     "file": "neige/01-ambient-1.mp3",
+     "dur": 184,
+     "src": "Ambient 1.mp3"
+    },
+    {
+     "n": 2,
+     "title": "Ambient 2",
+     "file": "neige/02-ambient-2.mp3",
+     "dur": 192,
+     "src": "Ambient 2.mp3"
+    },
+    {
+     "n": 3,
+     "title": "Ambient 3",
+     "file": "neige/03-ambient-3.mp3",
+     "dur": 180,
+     "src": "Ambient 3.mp3"
+    },
+    {
+     "n": 4,
+     "title": "Ambient 4",
+     "file": "neige/04-ambient-4.mp3",
+     "dur": 152,
+     "src": "Ambient 4.mp3"
+    },
+    {
+     "n": 5,
+     "title": "Ambient 5",
+     "file": "neige/05-ambient-5.mp3",
+     "dur": 153,
+     "src": "Ambient 5.mp3"
+    },
+    {
+     "n": 6,
+     "title": "Ambient 6",
+     "file": "neige/06-ambient-6.mp3",
+     "dur": 144,
+     "src": "Ambient 6.mp3"
+    },
+    {
+     "n": 7,
+     "title": "Ambient 7",
+     "file": "neige/07-ambient-7.mp3",
+     "dur": 158,
+     "src": "Ambient 7 .mp3"
+    },
+    {
+     "n": 8,
+     "title": "Ambient 8",
+     "file": "neige/08-ambient-8.mp3",
+     "dur": 124,
+     "src": "Ambient 8.mp3"
+    },
+    {
+     "n": 9,
+     "title": "Ambient 9",
+     "file": "neige/09-ambient-9.mp3",
+     "dur": 209,
+     "src": "Ambient 9.mp3"
+    },
+    {
+     "n": 10,
+     "title": "Ambient 10",
+     "file": "neige/10-ambient-10.mp3",
+     "dur": 197,
+     "src": "Ambient 10.mp3"
+    }
+   ],
+   "dur": 1693
+  },
+  {
+   "key": "towball",
+   "pack": "Towball_-_Towball_s_Crossing",
+   "title": "Towball's Crossing",
+   "about": "Une musique pour chaque heure de la journée, de 6 h à 5 h",
+   "by": "Towball",
+   "license": "Libre de droits (bande originale inspirée d'Animal Crossing)",
+   "url": "https://towball.itch.io",
+   "themes": [
+    "os-ocean",
+    "m-vacances",
+    "m-archipel"
+   ],
+   "cover": "ete",
+   "tracks": [
+    {
+     "n": 1,
+     "title": "Main Theme",
+     "file": "towball/01-main-theme.mp3",
+     "dur": 147,
+     "src": "01 Main Theme _ Towballs Crossing.mp3"
+    },
+    {
+     "n": 2,
+     "title": "6am",
+     "file": "towball/02-6am.mp3",
+     "dur": 140,
+     "src": "02 6am _ Towballs Crossing.mp3"
+    },
+    {
+     "n": 3,
+     "title": "7am",
+     "file": "towball/03-7am.mp3",
+     "dur": 204,
+     "src": "03 7am _ Towballs Crossing.mp3"
+    },
+    {
+     "n": 4,
+     "title": "8am",
+     "file": "towball/04-8am.mp3",
+     "dur": 141,
+     "src": "04 8am _ Towballs Crossing.mp3"
+    },
+    {
+     "n": 5,
+     "title": "9am",
+     "file": "towball/05-9am.mp3",
+     "dur": 137,
+     "src": "05 9am _ Towballs Crossing.mp3"
+    },
+    {
+     "n": 6,
+     "title": "10pm",
+     "file": "towball/06-10pm.mp3",
+     "dur": 153,
+     "src": "06 10pm _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 7,
+     "title": "11am",
+     "file": "towball/07-11am.mp3",
+     "dur": 148,
+     "src": "07 11am _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 8,
+     "title": "Noon",
+     "file": "towball/08-noon.mp3",
+     "dur": 126,
+     "src": "08 Noon _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 9,
+     "title": "1pm",
+     "file": "towball/09-1pm.mp3",
+     "dur": 143,
+     "src": "09 1pm _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 10,
+     "title": "2pm",
+     "file": "towball/10-2pm.mp3",
+     "dur": 175,
+     "src": "10 2pm _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 11,
+     "title": "3pm",
+     "file": "towball/11-3pm.mp3",
+     "dur": 131,
+     "src": "11 3pm _ Towballs Crossing.mp3"
+    },
+    {
+     "n": 12,
+     "title": "4pm",
+     "file": "towball/12-4pm.mp3",
+     "dur": 130,
+     "src": "12 4pm _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 13,
+     "title": "5pm",
+     "file": "towball/13-5pm.mp3",
+     "dur": 134,
+     "src": "13 5pm _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 14,
+     "title": "6pm",
+     "file": "towball/14-6pm.mp3",
+     "dur": 163,
+     "src": "15 6pm _ Towball's Crossing 1.mp3"
+    },
+    {
+     "n": 15,
+     "title": "7pm",
+     "file": "towball/15-7pm.mp3",
+     "dur": 202,
+     "src": "16 7pm _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 16,
+     "title": "8pm",
+     "file": "towball/16-8pm.mp3",
+     "dur": 143,
+     "src": "17  8pm _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 17,
+     "title": "9pm",
+     "file": "towball/17-9pm.mp3",
+     "dur": 156,
+     "src": "18 9pm _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 18,
+     "title": "10pm",
+     "file": "towball/18-10pm.mp3",
+     "dur": 188,
+     "src": "19  10pm _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 19,
+     "title": "11pm",
+     "file": "towball/19-11pm.mp3",
+     "dur": 150,
+     "src": "20 11pm _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 20,
+     "title": "Midnight",
+     "file": "towball/20-midnight.mp3",
+     "dur": 229,
+     "src": "21 Midnight _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 21,
+     "title": "1am",
+     "file": "towball/21-1am.mp3",
+     "dur": 165,
+     "src": "22 1am _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 22,
+     "title": "2am",
+     "file": "towball/22-2am.mp3",
+     "dur": 221,
+     "src": "23 2am _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 23,
+     "title": "3am",
+     "file": "towball/23-3am.mp3",
+     "dur": 189,
+     "src": "24 3am _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 24,
+     "title": "4am",
+     "file": "towball/24-4am.mp3",
+     "dur": 156,
+     "src": "25 4am _ Towball's Crossing.mp3"
+    },
+    {
+     "n": 25,
+     "title": "5am - Goodbye",
+     "file": "towball/25-5am-goodbye.mp3",
+     "dur": 313,
+     "src": "26 5am - Goodbye _ Towball's Crossing.mp3"
+    }
+   ],
+   "dur": 4184
+  }
+ ],
+ "ambiances": [
+  {
+   "key": "pluie-douce",
+   "label": "Pluie douce",
+   "file": "ambiance/pluie-douce.mp3",
+   "dur": 60,
+   "src": "WE Light Outside Rain 1.wav"
+  },
+  {
+   "key": "pluie-vitre",
+   "label": "Pluie sur la vitre",
+   "file": "ambiance/pluie-vitre.mp3",
+   "dur": 60,
+   "src": "WE Light Inside Rain 1.wav"
+  },
+  {
+   "key": "averse",
+   "label": "Averse",
+   "file": "ambiance/averse.mp3",
+   "dur": 60,
+   "src": "WE Heavy Outside Rain 1.wav"
+  },
+  {
+   "key": "averse-dedans",
+   "label": "Averse, à l'abri",
+   "file": "ambiance/averse-dedans.mp3",
+   "dur": 60,
+   "src": "WE Heavy Inside Rain 1.wav"
+  },
+  {
+   "key": "vent",
+   "label": "Vent léger",
+   "file": "ambiance/vent.mp3",
+   "dur": 60,
+   "src": "WE Light Wind Whistle 1.wav"
+  },
+  {
+   "key": "tempete",
+   "label": "Vent de tempête",
+   "file": "ambiance/tempete.mp3",
+   "dur": 60,
+   "src": "WE Heavy Wind Whistle 1.wav"
+  },
+  {
+   "key": "tonnerre",
+   "label": "Tonnerre",
+   "file": "ambiance/tonnerre.mp3",
+   "dur": 15,
+   "src": "WE Thunder 1.wav"
+  },
+  {
+   "key": "tonnerre-2",
+   "label": "Tonnerre lointain",
+   "file": "ambiance/tonnerre-2.mp3",
+   "dur": 21,
+   "src": "WE Thunder 26.wav"
+  },
+  {
+   "key": "tonnerre-3",
+   "label": "Coup de tonnerre",
+   "file": "ambiance/tonnerre-3.mp3",
+   "dur": 21,
+   "src": "WE Thunder 29.wav"
+  }
+ ],
+ "ambiance_credit": {
+  "by": "Weather Elements (freebie)",
+  "license": "CC BY 4.0",
+  "url": "https://creativecommons.org/licenses/by/4.0/"
+ }
+}

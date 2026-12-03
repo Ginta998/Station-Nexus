@@ -406,11 +406,14 @@ class SiteSettings(BaseModel):
     instagram: str = "Brichel_louzala"
     youtube: str = "Brichel Louzala"
     default_ambience_id: Optional[str] = ""
+    albums_hidden: List[str] = Field(default_factory=list)  # albums de la Station masqués par l'admin (clés de data/albums.json)
+    albums_meta: Dict[str, Any] = Field(default_factory=dict)  # par album : pochette choisie par l'admin (decor:<id>, album:<clé> ou adresse)
     default_play_mode: str = "loop"           # loop | sequence | shuffle (jukebox)
     experience: str = "nexus"                  # expérience de la station publique, choisie par l'admin pour tout le monde
     univers_info: Dict[str, Any] = Field(default_factory=dict)  # Nexus OS : description de chaque univers (clé = nom), modifiable par l'admin
     default_theme: str = "abysse"
     theme_hasard: List[str] = Field(default_factory=list)
+    theme_fams: Dict[str, str] = Field(default_factory=dict)  # Apparence : famille de chaque thème choisie par l'admin (nature, ville, tableaux, espace)
     jaquette: Dict[str, Any] = Field(default_factory=dict)  # style de jaquette commun à toutes les œuvres
     # Nexus OS : thèmes tirés au hasard à chaque visite (si le visiteur n'a pas choisi)
     default_poster_desktop: str = "compact"   # taille des affiches par défaut sur PC
@@ -2455,11 +2458,26 @@ class ChatModerateInput(BaseModel):
     action: str  # ban | unban | mute | unmute
 
 
+def _avatar_url(uid: str, avatar: str) -> str:
+    """Une photo importée (data URI, souvent 100 Ko et plus) n'est plus recopiée dans chaque message :
+    on renvoie une petite adresse servie par /chat/avatar, mise en cache par le navigateur."""
+    if avatar and avatar.startswith("data:"):
+        import hashlib
+        return f"/api/chat/avatar/{uid}?v={hashlib.md5(avatar.encode()).hexdigest()[:10]}"
+    return avatar or ""
+
+
+def _slim(m: dict, key: str = "author_avatar", uid_key: str = "author_id") -> dict:
+    if m and (m.get(key) or "").startswith("data:"):
+        m[key] = _avatar_url(m.get(uid_key, ""), m[key])
+    return m
+
+
 async def _author_info(user: dict) -> dict:
     p = await db.profiles.find_one({"account_id": user["id"]}, {"_id": 0, "name": 1, "avatar": 1})
     name = (p or {}).get("name") or user.get("name") or (user.get("email") or "").split("@")[0] or "Membre"
     avatar = (p or {}).get("avatar") or user.get("avatar") or ""
-    return {"name": name, "avatar": avatar}
+    return {"name": name, "avatar": _avatar_url(user["id"], avatar)}
 
 
 async def _chat_can_read(user: dict) -> bool:
@@ -2537,7 +2555,53 @@ async def chat_messages(since: Optional[str] = None, channel: str = "general", l
     msgs = await cur.to_list(500)
     if not since and len(msgs) > limit:
         msgs = msgs[-limit:]
-    return msgs
+    return [_slim(m) for m in msgs]
+
+
+# Salon en direct : le navigateur garde une requête ouverte ; elle répond dès qu'un message arrive
+# (tout de suite sur le même serveur, au plus 1 s ailleurs), ou au bout de 25 s sans nouveauté.
+_CHAT_EVENTS: Dict[str, asyncio.Event] = {}
+
+
+def _chat_notify(channel: str):
+    ev = _CHAT_EVENTS.pop(channel, None)
+    if ev:
+        ev.set()
+
+
+@api_router.get("/chat/wait")
+async def chat_wait(since: Optional[str] = None, channel: str = "general", user=Depends(require_chat_reader)):
+    q = {"channel_id": channel}
+    if since:
+        q["created_at"] = {"$gt": since}
+    loop = asyncio.get_event_loop(); end = loop.time() + 25
+    while True:
+        if since:
+            msgs = await db.chat_messages.find(q, {"_id": 0}).sort("created_at", 1).to_list(200)
+            if msgs:
+                return [_slim(m) for m in msgs]
+        else:
+            return await chat_messages(None, channel, 80, user)
+        left = end - loop.time()
+        if left <= 0:
+            return []
+        ev = _CHAT_EVENTS.setdefault(channel, asyncio.Event())
+        try:
+            await asyncio.wait_for(ev.wait(), timeout=min(1.0, left))
+        except asyncio.TimeoutError:
+            pass
+
+
+@api_router.get("/chat/avatar/{uid}")
+async def chat_avatar(uid: str):
+    p = await db.profiles.find_one({"account_id": uid}, {"_id": 0, "avatar": 1})
+    u = await db.users.find_one({"id": uid}, {"_id": 0, "avatar": 1}) or {}
+    a = (p or {}).get("avatar") or u.get("avatar") or ""
+    if not a.startswith("data:") or "," not in a:
+        raise HTTPException(404, "Pas de photo")
+    head, b64 = a.split(",", 1)
+    mime = head[5:].split(";")[0] or "image/png"
+    return Response(content=base64.b64decode(b64), media_type=mime, headers={"Cache-Control": "public, max-age=86400"})
 
 
 @api_router.post("/chat/messages")
@@ -2561,6 +2625,7 @@ async def chat_post(payload: ChatMessageInput, background_tasks: BackgroundTasks
            "poll": poll, "reactions": {}, "pinned": False, "created_at": now_iso()}
     await db.chat_messages.insert_one(msg)
     msg.pop("_id", None)
+    _chat_notify(msg["channel_id"])
     background_tasks.add_task(_broadcast_chat_push, dict(msg))
     return msg
 
@@ -2657,7 +2722,7 @@ async def chat_pin(mid: str, user=Depends(get_admin_user)):
 @api_router.get("/chat/pinned")
 async def chat_pinned(channel: str = "general", user=Depends(require_chat_reader)):
     m = await db.chat_messages.find_one({"pinned": True, "channel_id": channel}, {"_id": 0})
-    return m or {}
+    return _slim(m) if m else {}
 
 
 # ---- Unread badge (public + private) ----
@@ -2684,7 +2749,7 @@ async def _user_info(uid: str) -> dict:
     u = await db.users.find_one({"id": uid}, {"_id": 0, "name": 1, "email": 1, "avatar": 1}) or {}
     name = (p or {}).get("name") or u.get("name") or (u.get("email") or "").split("@")[0] or "Membre"
     avatar = (p or {}).get("avatar") or u.get("avatar") or ""
-    return {"id": uid, "name": name, "avatar": avatar}
+    return {"id": uid, "name": name, "avatar": _avatar_url(uid, avatar)}
 
 
 @api_router.get("/chat/dm")
@@ -2720,7 +2785,7 @@ async def dm_thread(partner_id: str, since: Optional[str] = None, user=Depends(r
     await db.chat_dms.update_many({"from_id": partner_id, "to_id": uid, "read_by": {"$ne": uid}},
                                   {"$addToSet": {"read_by": uid}})
     info = await _user_info(partner_id)
-    return {"partner": info, "messages": msgs}
+    return {"partner": info, "messages": [_slim(m, "from_avatar", "from_id") for m in msgs]}
 
 
 @api_router.post("/chat/dm/{partner_id}")
@@ -3450,7 +3515,9 @@ async def public_yt_search(q: str):
 api_router.include_router(build_calendar_router(db, require_admin))
 from live_site import build_live_router  # noqa: E402
 api_router.include_router(build_live_router(db, require_admin, get_current_user))
+from music import build_music_router
 from arcade import build_arcade_router  # noqa: E402
+api_router.include_router(build_music_router(db, require_admin, _storage_put, _storage_get, ranged, OBJ_APP_NAME))
 api_router.include_router(build_arcade_router(db, require_admin, _storage_put, _storage_get, OBJ_APP_NAME))
 api_router.include_router(build_legal_router(db, get_current_user, require_admin, _send_email, _mail_html, _public_user,
                                              _subscribe_email, _cancel_subscription_now, rate_limit, _site_url))
@@ -3496,6 +3563,23 @@ async def startup():
         logger.error("Object storage init failed: %s", e)
     asyncio.create_task(_roadmap_reminder_loop())
     asyncio.create_task(_release_loop())
+    asyncio.create_task(_chat_tune())
+
+
+async def _chat_tune():
+    """Index du salon et des messages privés, et anciens messages allégés (photos en adresse, plus en base64)."""
+    try:
+        await db.chat_messages.create_index([("channel_id", 1), ("created_at", 1)])
+        await db.chat_messages.create_index([("pinned", 1), ("channel_id", 1)])
+        await db.chat_dms.create_index([("from_id", 1), ("to_id", 1), ("created_at", 1)])
+        await db.chat_dms.create_index([("to_id", 1), ("from_id", 1), ("created_at", 1)])
+        for coll, key, uid_key in ((db.chat_messages, "author_avatar", "author_id"), (db.chat_dms, "from_avatar", "from_id")):
+            for uid in await coll.distinct(uid_key, {key: {"$regex": "^data:"}}):
+                one = await coll.find_one({uid_key: uid, key: {"$regex": "^data:"}}, {"_id": 0, key: 1})
+                if one:
+                    await coll.update_many({uid_key: uid, key: {"$regex": "^data:"}}, {"$set": {key: _avatar_url(uid, one[key])}})
+    except Exception as e:  # noqa: BLE001
+        logger.error("chat tune failed: %s", e)
 
 
 @app.on_event("shutdown")

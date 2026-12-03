@@ -152,3 +152,109 @@
 .rd-full-x{position:absolute;top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;cursor:pointer;z-index:2}
 @media (max-width:760px){.rd-full{grid-template-columns:1fr;justify-items:center;text-align:center;align-content:center}.rd-full-disc{width:70vw;height:70vw}}
 .rd-full-disc{position:relative;border-radius:50%;overflow:hidden;background:#0d0d10;isolation:isolate;display:block}
+
+/* ===== 0.72 · Pochettes vinyle : la pochette carrée, le disque qui dépasse et sort au survol ===== */
+.rd-cov{border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 30px rgba(0,0,0,.25),0 18px 36px -20px rgba(0,0,0,.9)}
+.rd-cov::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 30%,transparent 70%,rgba(0,0,0,.25)),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:overlay}
+.rd-vin{position:absolute;z-index:0;top:4%;left:8%;width:88%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#0b0b0b 0 2.5%,transparent 2.6%),radial-gradient(circle,var(--va,none) center/cover,transparent),radial-gradient(circle,transparent 15%,#111 15.3%),repeating-radial-gradient(circle,#161616 0 1px,#1f1f1f 1.5px 2.5px);
+  box-shadow:0 8px 20px rgba(0,0,0,.6);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.rd-vin i{position:absolute;inset:34%;border-radius:50%;background:var(--va,var(--rc)) center/cover;box-shadow:0 0 0 2px #0b0b0b}
+.rd-vin i::after{content:"";position:absolute;left:50%;top:50%;width:12%;height:12%;margin:-6% 0 0 -6%;border-radius:50%;background:#0b0b0b}
+.rd-card .rd-cov{z-index:1}
+.rd-card:hover .rd-vin,.rd-card.on .rd-vin{transform:translateX(30%)}
+.rd-vin.spin{animation:rdVinSpin 2.4s linear infinite}
+@keyframes rdVinSpin{from{transform:translateX(30%) rotate(0)}to{transform:translateX(30%) rotate(360deg)}}
+.rd-grid{overflow:visible}
+.rd-cats{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 14px}
+.rd-cats button{padding:6px 14px;border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;font:inherit;font-size:12px;border-radius:999px;cursor:pointer}
+.rd-cats button.on{border-color:var(--rc,var(--brand));background:color-mix(in srgb,var(--rc,var(--brand)) 18%,transparent)}
+.rd-modal-f label small{display:block;font-size:11px;opacity:.6;margin:2px 0 4px}
+
+/* ===== Plein écran : la platine ===== */
+.rd-full2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.rd-full-grain{position:absolute;inset:0;pointer-events:none;opacity:.25;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.rd-deck{position:relative;justify-self:center;width:min(62vh,46vw);aspect-ratio:1.25;display:block}
+.rd-plinth{position:absolute;inset:0;border-radius:18px;background:linear-gradient(160deg,#2a2a2e,#121215 60%,#0b0b0d);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.05),0 40px 90px rgba(0,0,0,.7)}
+.rd-plinth::after{content:"";position:absolute;inset:8px;border-radius:12px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px)}
+.rd-full2 .rd-full-disc{position:absolute;left:30%;top:8%;width:62%;height:auto;aspect-ratio:1;box-shadow:0 0 0 6px #1b1b1e,0 0 0 8px #0a0a0b,0 20px 50px rgba(0,0,0,.8);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.rd-full2:not(.on) .rd-full-disc{left:20%}
+.rd-sleeve{position:absolute;left:4%;top:12%;width:50%;aspect-ratio:1;border-radius:2px;background:linear-gradient(140deg,color-mix(in srgb,var(--rc) 70%,#000),#000) center/cover;box-shadow:0 20px 40px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.1);transform:rotate(-4deg);z-index:1}
+.rd-sleeve i{position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.18),transparent 35%,transparent 70%,rgba(0,0,0,.3))}
+.rd-arm{position:absolute;right:5%;top:6%;width:30%;height:70%;z-index:2;transform-origin:78% 10%;transform:rotate(-26deg);transition:transform 1.1s cubic-bezier(.4,0,.2,1)}
+.rd-full2.on .rd-arm{transform:rotate(4deg)}
+.rd-arm-base{position:absolute;right:8%;top:0;width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#dcdcdc 0 30%,#888 32%,#2a2a2e 60%);box-shadow:0 6px 14px rgba(0,0,0,.6)}
+.rd-arm-rod{position:absolute;right:23%;top:10%;width:4%;height:82%;border-radius:4px;background:linear-gradient(90deg,#9a9a9a,#f1f1f1 40%,#8a8a8a);transform:rotate(14deg);transform-origin:top;box-shadow:2px 4px 8px rgba(0,0,0,.5)}
+.rd-arm-head{position:absolute;left:30%;bottom:0;width:20%;height:12%;border-radius:3px;background:linear-gradient(90deg,#2a2a2e,#5a5a60);transform:rotate(14deg);box-shadow:0 4px 10px rgba(0,0,0,.6)}
+.rd-full-ctl{display:flex;align-items:center;gap:clamp(10px,2vw,22px);margin-top:18px}
+.rd-full-ctl .rd-ic{width:48px;height:48px;color:#fff;opacity:.85}
+.rd-full-ctl .rd-ic.on{color:var(--rc);opacity:1}
+.rd-full-play{width:78px;height:78px;border-radius:50%;border:0;display:grid;place-items:center;background:#fff;color:#000;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 0 6px color-mix(in srgb,var(--rc) 30%,transparent)}
+.rd-full-vol{display:flex;align-items:center;gap:8px;margin-top:16px;max-width:280px}
+.rd-full-vol .rd-vol{flex:1}
+.rd-full-q{position:absolute;top:80px;right:20px;bottom:20px;width:min(380px,90vw);overflow:auto;padding:12px;border-radius:14px;background:rgba(8,8,12,.85);backdrop-filter:blur(18px);z-index:3}
+@media (max-width:760px){.rd-full2{grid-template-columns:1fr}.rd-deck{width:88vw}.rd-full-ctl{justify-content:center}.rd-full-vol{margin-inline:auto}}
+@media (prefers-reduced-motion:reduce){.rd-vin.spin{animation:none}.rd-arm,.rd-full-disc{transition:none}}
+.rd-full2>.rd-full-bg,.rd-full2>.rd-full-grain,.rd-full2>.rd-full-x,.rd-full2>.rd-full-q{position:absolute}
+.rd-full2>.rd-deck{grid-column:1;grid-row:1}
+.rd-full2>.rd-full-txt{grid-column:2;grid-row:1}
+@media (max-width:760px){.rd-full2>.rd-full-txt{grid-column:1;grid-row:2}}
+.rd-cov{background-color:#15151a}
+
+/* ===== Albums de la Station : pochettes avec leur vinyle qui dépasse ===== */
+.alb-sec{margin-bottom:10px}
+.alb-n{font-size:10px;letter-spacing:.16em;opacity:.6}
+.alb-off{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px dashed var(--border-c);font-size:13px;color:var(--text-secondary);line-height:1.5}
+.alb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:22px 18px}
+.alb-card{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.alb-sleeve{position:relative;aspect-ratio:1;width:calc(100% - 22px);padding:0;border:0;background:none;cursor:pointer}
+.alb-cover{position:absolute;inset:0;z-index:1;border-radius:3px;background:#111 center/cover;box-shadow:0 14px 26px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.1),inset -6px 0 10px -6px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.alb-cover::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 35%,transparent 70%,rgba(0,0,0,.2))}
+.alb-disc{position:absolute;top:4%;bottom:4%;left:8%;aspect-ratio:1;border-radius:50%;z-index:0;
+  background:radial-gradient(circle,#c33 0 9%,#111 9.5% 10.5%,transparent 11%),repeating-radial-gradient(circle,#141414 0 1.2px,#222 1.2px 2.4px);box-shadow:0 8px 18px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.alb-card:hover .alb-disc,.alb-card.on .alb-disc,.alb-card.open .alb-disc{transform:translateX(26%)}
+.alb-card:hover .alb-cover{transform:translateX(-3%)}
+.alb-card.on .alb-disc{animation:albSpin 3s linear infinite}
+@keyframes albSpin{from{transform:translateX(26%) rotate(0)}to{transform:translateX(26%) rotate(360deg)}}
+.alb-meta{display:flex;flex-direction:column;gap:2px;padding-right:44px;min-width:0}
+.alb-meta b{font-size:13.5px;line-height:1.25;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alb-meta small{font-size:11px;color:var(--text-secondary)}
+.alb-play{position:absolute;right:0;bottom:2px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:0;background:var(--brand);color:var(--bg-primary);cursor:pointer;box-shadow:0 6px 14px -4px color-mix(in srgb,var(--brand) 60%,transparent)}
+.alb-play:disabled{opacity:.35;cursor:default}
+.alb-detail{margin:18px 0 6px;padding:18px;border-radius:16px;border:1px solid var(--border-c);background:color-mix(in srgb,var(--bg-secondary) 88%,transparent)}
+.alb-d-h{position:relative;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.alb-d-cover{flex:0 0 auto;width:140px;aspect-ratio:1;border-radius:4px;background:#111 center/cover;box-shadow:0 14px 26px -12px rgba(0,0,0,.7)}
+.alb-d-h>div{flex:1;min-width:220px}
+.alb-d-h p.mono{margin:0;font-size:10px;letter-spacing:.18em;opacity:.6}
+.alb-d-h h3{margin:4px 0 6px;font-size:22px;line-height:1.15}
+.alb-d-about{margin:0 0 6px;color:var(--text-secondary);font-size:13.5px}
+.alb-d-th,.alb-d-lic{margin:0 0 4px;font-size:12px;color:var(--text-secondary)}
+.alb-d-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.alb-d-x{position:absolute;top:-6px;right:-6px}
+.alb-tracks{list-style:none;margin:14px 0 0;padding:0;columns:2 280px;column-gap:18px}
+.alb-tracks li{break-inside:avoid}
+.alb-tracks button{display:flex;align-items:baseline;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:none;color:var(--text-primary);text-align:left;cursor:pointer;font-size:13.5px}
+.alb-tracks button:hover{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.alb-tracks li.on button{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.alb-tracks .n{font-size:11px;opacity:.55}.alb-tracks .t{flex:1;min-width:0}.alb-tracks .d{font-size:11px;opacity:.6}
+@media (max-width:700px){.alb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.alb-d-cover{width:96px}}
+/* ===== 0.85 · Playlists en vrais objets : pochette cartonnée + vinyle rangé dedans, sans déborder sur la voisine ===== */
+.rd-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:24px 18px}
+.rd-card{display:flex;flex-direction:column;min-width:0}
+.rd-obj{position:relative;width:82%;aspect-ratio:1}
+.rd-obj .rd-cov{position:absolute;inset:0;z-index:1;border-radius:3px;background:#15131a;overflow:hidden;
+  box-shadow:0 14px 26px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.1),inset -6px 0 10px -6px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.rd-obj .rd-cov::before{content:"";position:absolute;inset:0;background:var(--cv,linear-gradient(140deg,color-mix(in srgb,var(--rc) 70%,#000),color-mix(in srgb,var(--rc) 25%,#000))) center/cover;z-index:-1}
+.rd-obj .rd-cov.yt::before{transform:scale(1.34)}
+.rd-obj .rd-vin{top:4%;left:8%;width:92%;z-index:0}
+.rd-card:hover .rd-obj .rd-vin,.rd-card.on .rd-obj .rd-vin{transform:translateX(20%)}
+@keyframes rdVinSpin{from{transform:translateX(20%) rotate(0)}to{transform:translateX(20%) rotate(360deg)}}
+.rd-card:hover .rd-obj .rd-cov{transform:translateX(-2%)}
+.rd-card.on .rd-obj .rd-cov{outline:0;box-shadow:0 0 0 2px var(--rc),0 14px 26px -12px rgba(0,0,0,.7)}
+.rd-card .rd-cov-play{right:8px;bottom:8px;width:40px;height:40px}
+.rd-card-t{margin-top:10px;font-size:13.5px}
+.rd-card-n{font-size:11px;color:var(--text-secondary)}
+.alb-card:hover .alb-disc,.alb-card.on .alb-disc,.alb-card.open .alb-disc{transform:translateX(18%)}
+@keyframes albSpin{from{transform:translateX(18%) rotate(0)}to{transform:translateX(18%) rotate(360deg)}}
+.alb-sleeve{width:calc(100% - 30px)}
+@media(max-width:767px){.rd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.rd-card .rd-cov-play{opacity:1;transform:none;width:36px;height:36px}}

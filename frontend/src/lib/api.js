@@ -142,6 +142,7 @@ export const cancelMembership = () => api.post("/membership/cancel").then((r) =>
 // community chat (salon)
 export const chatStatus = () => api.get("/chat/status").then((r) => r.data);
 export const chatMessages = (since, channel = "general") => api.get("/chat/messages", { params: { channel, ...(since ? { since } : {}) } }).then((r) => r.data);
+export const chatWait = (since, channel = "general", signal) => api.get("/chat/wait", { params: { channel, ...(since ? { since } : {}) }, timeout: 32000, signal }).then((r) => r.data);
 export const chatPost = (payload) => api.post("/chat/messages", payload).then((r) => r.data);
 export const chatDelete = (id) => api.delete(`/chat/messages/${id}`).then((r) => r.data);
 export const chatReact = (id, emoji) => api.post(`/chat/messages/${id}/react`, { emoji }).then((r) => r.data);

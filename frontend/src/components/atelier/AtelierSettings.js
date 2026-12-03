@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { uploadJournalImage } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import { useThemeList } from "@/lib/themeStore";
+import { useAtThemePref, setAtThemePref } from "@/lib/atTheme";
 import { useApp } from "@/context/AppContext";
 import { StartupSetting } from "@/components/Startup";
 import ShortcutsManager from "@/components/atelier/ShortcutsManager";
@@ -52,7 +53,8 @@ export default function AtelierSettings({ at, openBrains }) {
   const atPack = useAtelierIconPack();
   const THEMES = useThemeList();
   const [studio, setStudio] = useState(false);
-  const { theme, setTheme, sfx, musicVolume, setMusicVolume, uiVolume, setUiVolume, muted, toggleMute, muteSfx, muteMusic, toggleSfx, toggleMusic } = useApp();
+  const atTheme = useAtThemePref();
+  const { theme, stationTheme, setTheme, sfx, musicVolume, setMusicVolume, uiVolume, setUiVolume, muted, toggleMute, muteSfx, muteMusic, toggleSfx, toggleMusic } = useApp();
   const [code, setCode] = useState(at.config.code || "");
   const [busy, setBusy] = useState(false);
   const file = useRef(null);
@@ -82,11 +84,17 @@ export default function AtelierSettings({ at, openBrains }) {
       <header className="at-head"><p className="at-eyebrow mono">// RÉGLAGES</p><h1>Réglages de l'Atelier</h1></header>
       {studio && createPortal(<ThemeStudio onClose={() => setStudio(false)} />, document.body)}
       <div className="at-panel">
-        <div className="at-panel-h"><h2>Thème du pont</h2><button className="at-btn" onClick={() => setStudio(true)} data-testid="open-theme-studio">Nexus OS</button></div>
-        <p className="at-sub">Les thèmes de la Station habillent aussi l'Atelier. La musique d'ambiance se règle avec le bouton ♪ en haut (lecteur et musiques de la Station).</p>
+        <div className="at-panel-h"><h2>Thème de l'Atelier</h2><button className="at-btn" onClick={() => setStudio(true)} data-testid="open-theme-studio">Nexus OS</button></div>
+        <div className="at-seg at-seg-txt" role="radiogroup" aria-label="Thème de l'Atelier" data-testid="at-theme-mode">
+          <button className={!atTheme ? "on" : ""} onClick={() => { sfx("select"); setAtThemePref(""); at.saveConfig({ at_theme: "" }).catch(() => {}); }} data-testid="at-theme-same">Comme la Station</button>
+          <button className={atTheme ? "on" : ""} onClick={() => { if (atTheme) return; sfx("select"); setAtThemePref(stationTheme); at.saveConfig({ at_theme: stationTheme }).catch(() => {}); }} data-testid="at-theme-own">Un thème à part</button>
+        </div>
+        <p className="at-sub">{atTheme
+          ? "L'Atelier garde son propre thème : choisis-le ci-dessous. Tes visiteurs voient toujours celui de la Station (réglé dans Paramètres)."
+          : "L'Atelier prend le thème de la Station. Choisis « Un thème à part » pour travailler dans une autre ambiance que celle que voient tes visiteurs."}</p>
         <div className="at-themes" data-testid="atelier-themes">
           {THEMES.map((t) => (
-            <button key={t.key} className={theme === t.key ? "on" : ""} onClick={() => { sfx("select"); setTheme(t.key); }} data-testid={`atelier-theme-${t.key}`}>
+            <button key={t.key} className={theme === t.key ? "on" : ""} onClick={() => { sfx("select"); setTheme(t.key); if (atTheme) at.saveConfig({ at_theme: t.key }).catch(() => {}); }} data-testid={`atelier-theme-${t.key}`}>
               <span className="sw">{t.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>
               <b>{t.kanji} {t.name}</b>
             </button>
@@ -152,6 +160,11 @@ export default function AtelierSettings({ at, openBrains }) {
         <div className="at-panel-h"><h2>航 Navigation sur téléphone</h2></div>
         <p className="at-sub">Choisis comment tu navigues sur téléphone. Le <b>Hub mobile</b> remplace le menu par une grille d'espaces (swipe du bas pour l'ouvrir, note rapide, raccourcis). Les styles ne changent que l'allure des boutons — le reste suit le thème de la Station.</p>
         <NavModeSetting sfx={sfx} />
+      </div>
+      <div className="at-panel" data-testid="atelier-settings-menu">
+        <div className="at-panel-h"><h2>層 Organiser le menu</h2></div>
+        <p className="at-sub">Les pages de l'Atelier se rangent en espaces : une page seule, ou plusieurs en onglets (le Salon : Cinéma, Radio, YouTube, Arcade, Alexandrie). Sépare, regroupe, masque, crée tes espaces. Aussi au clic droit sur le menu.</p>
+        <button className="at-btn" onClick={() => window.dispatchEvent(new CustomEvent("nx-menu-edit", { detail: {} }))} data-testid="atelier-settings-menu-open">Organiser le menu…</button>
       </div>
       <div className="at-panel" data-testid="atelier-settings-shortcuts">
         <div className="at-panel-h"><h2>捷 Raccourcis du téléphone</h2></div>

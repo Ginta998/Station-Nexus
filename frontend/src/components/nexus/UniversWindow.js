@@ -1,3 +1,4 @@
+import { editUnivers } from "@/components/nexus/UniversHost";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoClose, IoCreateOutline, IoCheckmark, IoPlay } from "react-icons/io5";
@@ -50,6 +51,7 @@ export default function UniversWindow({ name, all = [], cats = [], onClose, page
             </>) : (<>
               {info.desc ? info.desc.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>) : <p className="uvw-empty">{isAdmin ? "Pas encore de description. Raconte cet univers à tes visiteurs." : "Un univers de la Station."}</p>}
               {isAdmin && <button className="uvw-edit mono" onClick={() => setEdit({ desc: info.desc || "", kj: info.kj || "" })} data-testid="univers-desc-edit"><IoCreateOutline size={13} /> Modifier la description</button>}
+              {isAdmin && <button className="uvw-edit mono" onClick={() => editUnivers({ name })} data-testid="univers-works-edit"><IoCreateOutline size={13} /> Nom et créations</button>}
             </>)}
           </div>
           {list.length > 0 && <div className="uvw-shelf">

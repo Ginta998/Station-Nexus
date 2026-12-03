@@ -48,17 +48,17 @@ export default function About() {
       {/* Top bar */}
       <div className="sx-safe-top absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-2 px-5 md:px-12 pt-6">
         <div className="flex items-center gap-2">
-          <button data-testid="about-back" onClick={() => { sfx("back"); nav(-1); }} className="flex items-center gap-2 px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "rgba(0,0,0,0.45)" }}><IoArrowBack /> <span className="text-sm hidden sm:inline">Retour</span></button>
-          <button data-testid="about-home" onClick={() => { sfx("nav"); nav("/"); }} className="flex items-center gap-2 px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "rgba(0,0,0,0.45)" }}><IoHome size={16} /></button>
+          <button data-testid="about-back" onClick={() => { sfx("back"); nav(-1); }} className="flex items-center gap-2 px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "color-mix(in srgb, var(--bg-secondary) 78%, transparent)" }}><IoArrowBack /> <span className="text-sm hidden sm:inline">Retour</span></button>
+          <button data-testid="about-home" onClick={() => { sfx("nav"); nav("/"); }} className="flex items-center gap-2 px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "color-mix(in srgb, var(--bg-secondary) 78%, transparent)" }}><IoHome size={16} /></button>
         </div>
         <div className="flex items-center gap-2">
           {isAdmin && (edit ? (
             <>
               <button data-testid="about-save" onClick={save} className="flex items-center gap-2 px-4 py-2 font-semibold" style={primary}><IoSaveOutline /> Enregistrer</button>
-              <button data-testid="about-cancel" onClick={() => setEdit(false)} className="px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "rgba(0,0,0,0.45)" }}><IoCloseOutline /></button>
+              <button data-testid="about-cancel" onClick={() => setEdit(false)} className="px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "color-mix(in srgb, var(--bg-secondary) 78%, transparent)" }}><IoCloseOutline /></button>
             </>
           ) : (
-            <button data-testid="about-edit" onClick={() => setEdit(true)} className="flex items-center gap-2 px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "rgba(0,0,0,0.45)" }}><IoCreateOutline /> <span className="text-sm hidden sm:inline">Modifier</span></button>
+            <button data-testid="about-edit" onClick={() => setEdit(true)} className="flex items-center gap-2 px-3 py-2 backdrop-blur-md" style={{ ...btn, background: "color-mix(in srgb, var(--bg-secondary) 78%, transparent)" }}><IoCreateOutline /> <span className="text-sm hidden sm:inline">Modifier</span></button>
           ))}
           <MobileMenu />
           <QuickControls />

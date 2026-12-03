@@ -1,0 +1,143 @@
+/* Habillages de pages et de menu tirés des packs d'interface : Cozy (Duplo UI) et Holo (Wenrexa, CC0).
+   Les cadres sont de vraies images découpées en neuf (border-image) : les coins restent nets, le centre s'étire. */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="cozy"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"],html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="cozy"] .jr-card{
+  --text-primary:#4a2f24;--text-secondary:#8a6a55;--border-c:rgba(122,72,52,.25);color:#4a2f24;
+  background:none!important;border:22px solid transparent!important;border-image:url("../../assets/skins/cozy/frame-bois.webp") 70 fill / 22px round!important;
+  box-shadow:none!important;filter:drop-shadow(0 14px 18px rgba(74,47,36,.28));border-radius:0!important}
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="holo"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"],html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="holo"] .jr-card{
+  background:none!important;border:30px solid transparent!important;border-image:url("../../assets/skins/holo/carte.webp") 64 fill / 30px stretch!important;
+  box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 0 18px rgba(40,240,200,.12))}
+/* le menu du haut */
+html[data-menu-mat="cozy"] .sx-header{background:#fff8e6;border-bottom:4px solid #c98a6a;box-shadow:0 3px 0 #a5604a,0 16px 30px -20px rgba(74,47,36,.6);--on-media:#4a2f24;--on-media-2:#8a6a55}
+html[data-menu-mat="holo"] .sx-header{background:none;border:0;border-image:url("../../assets/skins/holo/barre.webp") 30 60 fill / 14px 28px stretch;box-shadow:0 0 30px -10px rgba(40,240,200,.35)}
+/* les boutons principaux en Holo : la plaque lumineuse du pack */
+html[data-pg-panneaux="holo"] :is(.btn-primary,.sx-btn.main){border:0!important;background:none!important;border-image:url("../../assets/skins/holo/bouton.webp") 20 40 fill / 12px 22px stretch!important}
+html[data-pg-panneaux="holo"] :is(.btn-primary,.sx-btn.main):hover{border-image-source:url("../../assets/skins/holo/bouton-survol.webp")!important}
+/* ===== 0.82 : corrections ===== */
+/* les cadres ne s'appliquent qu'aux vrais panneaux, jamais aux petits boutons ronds ou aux liens */
+html[data-pg-panneaux="cozy"] :is(button,a,label)[style*="background: var(--bg-secondary)"],
+html[data-pg-panneaux="holo"] :is(button,a,label)[style*="background: var(--bg-secondary)"]{border:1px solid var(--border-c)!important;border-image:none!important;filter:none!important}
+/* thèmes clairs : textes lisibles là où l'app les met en blanc sur image */
+html[data-clair] .at-hero-mid .at-sub{color:var(--text-secondary)}
+html[data-clair] .at-hero-glow b{opacity:.18}
+/* barre du bas du téléphone : pleine, rien ne transparaît dessous */
+.at-root .nx-tools,.nx-tools{background:var(--bg-primary)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* ===== Musée : cadres dorés moulurés, velours, cartels (pour les thèmes tableaux) ===== */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="musee"] :is(div,section,article)[style*="background: var(--bg-secondary)"],
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="musee"] .jr-card{
+  border:10px solid transparent!important;border-radius:2px!important;
+  border-image:linear-gradient(135deg,#f6e3a1 0%,#b8862b 18%,#fff0b8 34%,#8a5e17 52%,#e8c766 70%,#7a5314 86%,#f3d98a 100%) 1!important;
+  background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.3px) 0 0/3px 3px,linear-gradient(180deg,color-mix(in srgb,var(--bg-secondary) 96%,#000),var(--bg-secondary))!important;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 4px color-mix(in srgb,var(--brand) 22%,transparent),inset 0 10px 30px rgba(0,0,0,.35),0 22px 40px -18px rgba(0,0,0,.8)!important}
+html[data-menu-mat="musee"] .sx-header{background:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1.3px) 0 0/3px 3px,linear-gradient(180deg,color-mix(in srgb,var(--bg-primary) 92%,#3a0f14),var(--bg-primary));
+  border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#7a5314,#f3d98a 30%,#b8862b 50%,#fff0b8 70%,#7a5314) 1;box-shadow:0 14px 30px -18px rgba(0,0,0,.8)}
+/* les cartes de l'éditeur d'habillage */
+.ts-hab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ts-hab-c{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:12px;border:1px solid var(--border-c);background:color-mix(in srgb,var(--bg-secondary) 70%,transparent);color:var(--text-primary);font:inherit;text-align:left;cursor:pointer}
+.ts-hab-c.on{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 40%,transparent)}
+.ts-hab-c i{display:block;width:100%;height:64px;margin-bottom:6px;border-radius:6px;background:var(--bg-primary)}
+.ts-hab-c.h-cozy i{background:#fff8e6;border:9px solid transparent;border-image:url("../../assets/skins/cozy/frame-bois.webp") 70 fill / 9px round;border-radius:0}
+.ts-hab-c.h-holo i{background:#031414;border:10px solid transparent;border-image:url("../../assets/skins/holo/carte.webp") 64 fill / 10px stretch;border-radius:0}
+.ts-hab-c.h-musee i{background:#1b1214;border:6px solid transparent;border-image:linear-gradient(135deg,#f6e3a1,#b8862b,#fff0b8,#8a5e17,#e8c766) 1;border-radius:0}
+.ts-hab-c.h-papier i{background:radial-gradient(rgba(43,36,29,.06) 1px,transparent 1.2px) 0 0/4px 4px,#f3ece0}
+.ts-hab-c.h-verre i{background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2)}
+.ts-hab-c b{font-size:14px}.ts-hab-c small{font-size:11px;color:var(--text-secondary);line-height:1.3}
+
+/* Cozy : dans les cadres crème, des champs clairs et une encre brune lisible */
+html[data-pg-panneaux="cozy"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"] :is(input,textarea,select){background:#fffaf0!important;color:#4a2f24!important;border-color:rgba(122,72,52,.32)!important}
+html[data-pg-panneaux="cozy"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"] :is(input,textarea)::placeholder{color:#a08876!important}
+/* thèmes clairs : la fiche de l'étalage Nexus reste claire et lisible (le flou de la jaquette ne l'assombrit plus) */
+html[data-clair] .nx-arc-stage{background:color-mix(in srgb,var(--bg-primary) 90%,transparent)}
+html[data-clair] .nx-arc-bg{filter:blur(34px) brightness(1.15) saturate(.8);opacity:.28}
+html[data-clair] .nx-arc-info .ab,html[data-clair] .nx-arc-info .meta{color:var(--text-secondary)}
+html[data-clair] .nx-arc-info h2{color:var(--text-primary)}
+
+/* ===== 0.83 : le Musée prend du caractère — or martelé, moulure à perles, patine dans les creux, fond de velours ===== */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="musee"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"],html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="musee"] .jr-card{
+  border:16px solid transparent!important;border-image:url("../../assets/skins/musee/cadre-or.webp") 40 / 16px round!important;border-radius:0!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,220,150,.07),transparent 60%),url("../../assets/skins/musee/velours.webp") 0 0/64px 64px,var(--bg-secondary)!important;background-clip:padding-box!important;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 12px 28px rgba(0,0,0,.45),0 26px 44px -20px rgba(0,0,0,.85)!important}
+html[data-menu-mat="musee"] .sx-header{border-bottom:8px solid transparent;border-image:url("../../assets/skins/musee/listel.webp") 0 0 30 0 / 0 0 8px 0 round}
+
+/* ===== Grand Tour : carnet de voyage — papier sépia, tampon de poste, encre brune ===== */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-theme-key="os-grandtour"] :is(section,article)[style*="background: var(--bg-secondary)"],
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-theme-key="os-grandtour"] .jr-card{
+  background:url("../../assets/skins/carnet/tampon.webp") right 10px top 8px/78px no-repeat,radial-gradient(rgba(70,40,20,.07) 1px,transparent 1.3px) 0 0/4px 4px,linear-gradient(176deg,#f1e4c6,#e6d3ad)!important;
+  --text-primary:#3a2616;--text-secondary:#76583c;color:#3a2616;border:1px solid rgba(90,55,30,.28)!important;border-radius:2px!important;
+  box-shadow:3px 3px 0 rgba(90,55,30,.12),0 24px 40px -26px rgba(0,0,0,.6)!important}
+html[data-theme-key="os-grandtour"] .sx-header{background:linear-gradient(180deg,#efe0bf,#e3cfa6);border-bottom:1px dashed rgba(90,55,30,.45);box-shadow:0 2px 0 rgba(90,55,30,.12);--on-media:#3a2616;--on-media-2:#76583c}
+
+/* ===== Lanternes du soir : verre bleu nuit, filets d'argent ; la seule chaleur vient des lanternes ===== */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-theme-key="os-soirs"] [style*="background: var(--bg-secondary)"]{border-color:rgba(200,212,230,.22)!important}
+html[data-theme-key="os-soirs"] .sx-header{border-bottom:1px solid rgba(200,212,230,.28);box-shadow:0 1px 0 rgba(0,0,0,.6),0 18px 30px -24px rgba(240,168,80,.25)}
+
+/* ===== Grimoire : cuir cousu, coins de laiton rivetés, page de parchemin ===== */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="grimoire"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"],html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="grimoire"] .jr-card{
+  --text-primary:#3a2414;--text-secondary:#76563a;--border-c:rgba(90,50,24,.25);color:#3a2414;
+  background:none!important;border:26px solid transparent!important;border-image:url("../../assets/skins/grimoire/cadre.webp") 50 fill / 26px round!important;border-radius:0!important;
+  box-shadow:none!important;filter:drop-shadow(0 16px 20px rgba(20,10,4,.55))}
+html[data-menu-mat="grimoire"] .sx-header{background:url("../../assets/skins/grimoire/cuir.webp") 0 0/50px auto,#5c3020;border-bottom:2px dashed rgba(222,196,150,.55);box-shadow:0 3px 0 #2c160c,0 16px 30px -18px rgba(0,0,0,.8);--on-media:#f3e2c0;--on-media-2:#cdb48c}
+
+/* ===== Borne d'arcade : cadres du Game UI collection, écran à balayage (CRT) ===== */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="borne"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"],html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="borne"] .jr-card{
+  border:18px solid transparent!important;border-image:url("../../assets/skins/borne/cadre.webp") 60 180 60 60 / 20px 60px 20px 20px stretch!important;border-radius:0!important;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 40%,#3a3a42,#26262c)!important;background-clip:padding-box!important;
+  --text-primary:#f4f1e6;--text-secondary:#c9c2a8;color:#f4f1e6;box-shadow:0 0 24px -6px rgba(255,210,60,.18)!important}
+html[data-menu-mat="borne"] .sx-header{background:repeating-linear-gradient(180deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px),#1d1d22;border-bottom:6px solid transparent;border-image:repeating-linear-gradient(135deg,#ffd23c 0 10px,#1d1d22 10px 20px) 6;--on-media:#f4f1e6;--on-media-2:#d8cf9e}
+
+/* ===== Washi : papier japonais fibreux, bords déchirés, sceau vermillon ===== */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="washi"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"],html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="washi"] .jr-card{
+  --text-primary:#2a221a;--text-secondary:#6e6152;--border-c:rgba(42,34,26,.16);color:#2a221a;
+  background:none!important;border:30px solid transparent!important;border-image:url("../../assets/skins/washi/feuille.webp") 60 fill / 30px stretch!important;border-radius:0!important;
+  box-shadow:none!important;filter:drop-shadow(0 12px 16px rgba(30,20,10,.3))}
+html[data-menu-mat="washi"] .sx-header{background:url("../../assets/skins/washi/papier.webp") 0 0/120px,#f3ede0;border-bottom:3px solid #c42e20;box-shadow:0 10px 24px -18px rgba(0,0,0,.6);--on-media:#2a221a;--on-media-2:#6e6152}
+
+/* ===== Terminal : phosphore vert, cadres en caractères ASCII, lignes de balayage ===== */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="terminal"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"],html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="terminal"] .jr-card{
+  border:12px solid transparent!important;border-image:url("../../assets/skins/terminal/ascii.webp") 24 12 / 12px 12px round!important;border-radius:0!important;
+  background:repeating-linear-gradient(180deg,rgba(80,255,120,.05) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 30%,#06200f,#020a05)!important;background-clip:padding-box!important;
+  --text-primary:#8dffb0;--text-secondary:#4fcf78;--brand:#50ff78;--border-c:rgba(80,255,120,.28);color:#8dffb0;font-family:"VT323","DejaVu Sans Mono",ui-monospace,monospace;text-shadow:0 0 6px rgba(80,255,120,.45);
+  box-shadow:0 0 30px -10px rgba(80,255,120,.35)!important}
+html[data-menu-mat="terminal"] .sx-header{background:repeating-linear-gradient(180deg,rgba(80,255,120,.05) 0 1px,transparent 1px 3px),#020a05;border-bottom:1px solid rgba(80,255,120,.55);box-shadow:0 0 22px -6px rgba(80,255,120,.4);--on-media:#8dffb0;--on-media-2:#4fcf78;font-family:"VT323","DejaVu Sans Mono",ui-monospace,monospace}
+
+/* ===== Atelier d'artiste : cadre de bois veiné, coins de laiton, toile de lin ===== */
+html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="artiste"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"],html:not([data-route="accueil"]):not([data-route="atelier"]):not([data-route="oeuvre"]):not([data-route="parametres"])[data-pg-panneaux="artiste"] .jr-card{
+  --text-primary:#33261a;--text-secondary:#6e5a44;--border-c:rgba(80,55,30,.22);color:#33261a;
+  background:none!important;border:22px solid transparent!important;border-image:url("../../assets/skins/artiste/cadre.webp") 44 fill / 22px round!important;border-radius:0!important;
+  box-shadow:none!important;filter:drop-shadow(0 16px 20px rgba(30,18,8,.45))}
+html[data-menu-mat="artiste"] .sx-header{background:url("../../assets/skins/artiste/bois.webp") 0 0/50px auto,#7a4e2c;border-bottom:3px solid #d4a74e;box-shadow:0 2px 0 #6e4a1c,0 16px 30px -18px rgba(0,0,0,.75);--on-media:#fbeedb;--on-media-2:#e3cba8}
+
+/* les cadres ne s'appliquent qu'aux vrais panneaux, jamais aux petits boutons */
+html[data-pg-panneaux="grimoire"] :is(button,a,label)[style*="background: var(--bg-secondary)"],html[data-pg-panneaux="borne"] :is(button,a,label)[style*="background: var(--bg-secondary)"],html[data-pg-panneaux="washi"] :is(button,a,label)[style*="background: var(--bg-secondary)"],html[data-pg-panneaux="terminal"] :is(button,a,label)[style*="background: var(--bg-secondary)"],html[data-pg-panneaux="artiste"] :is(button,a,label)[style*="background: var(--bg-secondary)"],html[data-pg-panneaux="musee"] :is(button,a,label)[style*="background: var(--bg-secondary)"]{border:1px solid var(--border-c)!important;border-image:none!important;filter:none!important}
+/* champs lisibles dans les pages claires (parchemin, washi, toile) */
+html:is([data-pg-panneaux="grimoire"],[data-pg-panneaux="washi"],[data-pg-panneaux="artiste"]) :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"] :is(input,textarea,select){background:rgba(255,252,244,.85)!important;color:#2a221a!important;border-color:rgba(60,40,20,.28)!important}
+html[data-pg-panneaux="terminal"] :is(div,section,article,aside,form,li)[style*="background: var(--bg-secondary)"] :is(input,textarea,select){background:#010603!important;color:#8dffb0!important;border-color:rgba(80,255,120,.35)!important}
+
+/* aperçus dans l'éditeur d'habillage */
+.ts-hab-c.h-musee i{background:url("../../assets/skins/musee/velours.webp") 0 0/32px,#2a0e14;border:10px solid transparent;border-image:url("../../assets/skins/musee/cadre-or.webp") 40 / 10px round}
+.ts-hab-c.h-grimoire i{border:12px solid transparent;border-image:url("../../assets/skins/grimoire/cadre.webp") 50 fill / 12px round;border-radius:0;background:none}
+.ts-hab-c.h-borne i{border:8px solid transparent;border-image:url("../../assets/skins/borne/cadre.webp") 60 180 60 60 / 8px 24px 8px 8px stretch;background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),#2c2c32;background-clip:padding-box;border-radius:0}
+.ts-hab-c.h-washi i{border:12px solid transparent;border-image:url("../../assets/skins/washi/feuille.webp") 60 fill / 12px stretch;background:none;border-radius:0}
+.ts-hab-c.h-terminal i{border:8px solid transparent;border-image:url("../../assets/skins/terminal/ascii.webp") 24 12 / 8px 8px round;background:#031208;background-clip:padding-box;border-radius:0}
+.ts-hab-c.h-artiste i{border:10px solid transparent;border-image:url("../../assets/skins/artiste/cadre.webp") 44 fill / 10px round;background:none;border-radius:0}
+.ts-hab-c.h-nexus i{background:linear-gradient(160deg,#070b15,#04060d);border:1px solid rgba(63,134,255,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 0 18px -6px rgba(79,214,255,.5)}
+/* ---- Thèmes clairs sur un tableau : l'image reste entière, les blocs passent en verre ---- */
+html[data-clair][data-decor] .at-app::before{background:linear-gradient(180deg,color-mix(in srgb,var(--bg-primary) 14%,transparent),transparent 30%,transparent 75%,color-mix(in srgb,var(--bg-primary) 18%,transparent))}
+html[data-clair][data-decor] .at-hudlines{opacity:.4}
+html[data-clair][data-decor] .at-view > :is(section,div,p,form,header,ul,nav,button,aside):not(.at-hero):not(.at-frame):not(.at-coord):not(.nx-noglass):not(:empty){
+  background:color-mix(in srgb,var(--bg-primary) 64%,transparent)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);
+  border:1px solid color-mix(in srgb,#fff 50%,transparent);
+  box-shadow:0 10px 34px rgba(40,24,10,.14),inset 0 1px 0 rgba(255,255,255,.45);
+  border-image:none!important}
+html[data-clair][data-decor] .at-view > :is(section,div,p,ul,nav):not([class*=panel]):not(.at-hero):not(.at-frame):not(.at-coord):not(.nx-noglass){padding:14px 16px;border-radius:calc(var(--radius-base, 10px) + 4px)}
+html[data-clair][data-decor] .at-view > * .at-sechead{margin-top:0}
+/* Champs : jamais gris foncé sur un thème clair */
+html[data-clair] .at-root :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea){background:color-mix(in srgb,var(--bg-secondary) 70%,#fff 30%)!important;color:var(--text-primary)!important;border-color:var(--border-c)!important;color-scheme:light}
+html[data-clair] .at-root :is(input,textarea)::placeholder{color:var(--text-secondary)!important;opacity:.85}
+html[data-clair] .at-root .at-search{background:color-mix(in srgb,var(--bg-secondary) 70%,transparent);color:var(--text-secondary)}
+/* Boutons « fantômes » (blancs sur fond sombre) : sur un thème clair, ils prennent l'encre du thème */
+html[data-clair] .at-root :is(.rd-btn.ghost,.at-btn.ghost,.at-meteo){color:var(--text-primary)!important;background:color-mix(in srgb,var(--bg-secondary) 72%,transparent)!important;border:1px solid var(--border-c)!important}
+html[data-clair] .at-root .rd-btn:not(.ghost){background:var(--brand);color:var(--bg-primary)}
+html[data-clair] .at-root .rd-cats button{border-color:var(--border-c)}

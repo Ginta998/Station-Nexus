@@ -299,11 +299,21 @@ export function usePortalCode(enabled, onMatch) {
 
 // Une seule musique à la fois : tant qu'un média de l'Atelier joue, l'ambiance de la Station s'estompe
 let mediaClaims = 0;
-export function useMediaClaim(active) {
+export function useMediaClaim(active, fade = false) {
   const { enterMediaMode, exitMediaMode } = useApp();
   useEffect(() => {
     if (!active) return;
-    if (mediaClaims++ === 0) enterMediaMode();
+    if (mediaClaims++ === 0) enterMediaMode(fade === true);
     return () => { if (--mediaClaims === 0) exitMediaMode(); };
   }, [active]); // eslint-disable-line
 }
+
+// L'affiche d'un film ou d'une série de la vidéothèque (affiche, couverture, sinon l'image de la vidéo)
+export const filmPoster = (r) => {
+  if (!r) return "";
+  if (r.poster || r.cover || r.gallery?.[0]) return r.poster || r.cover || r.gallery[0];
+  const u = r.url || r.eps?.[0]?.url || r.playlist || "";
+  const y = (u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+  return y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : "";
+};
+export const filmOf = (at, it) => (it?.fields?.vhsNote ? (at?.records || []).find((r) => r.id === it.fields.vhsNote) : null);

@@ -6,7 +6,9 @@ import { imgSrc, useMediaClaim, atelierApi } from "@/lib/atelier";
 import "@/components/atelier/radio.css";
 import { useSel, SelBtn, BulkBar } from "@/components/atelier/Bulk";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
+import AlbumsShelf from "@/components/atelier/Albums";
 
+const RD_CATS = ["Calme", "Épique", "Écriture", "Combat", "Mélancolie", "Nuit", "Lo-fi", "Bandes originales"];
 const ORIGIN = typeof window !== "undefined" ? window.location.origin : "";
 const listOf = (u = "") => (u.match(/[?&]list=([\w-]+)/) || [])[1];
 const vidOf = (u = "") => (u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1];
@@ -50,6 +52,9 @@ export function useRadio(at) {
     playing: info.state === 1,
     toggle: () => cmd(info.state === 1 ? "pauseVideo" : "playVideo"),
     pause: () => pl && cmd("pauseVideo"),
+    // Un jeu se lance : la radio baisse doucement puis se met en pause ; elle reprend à la sortie si elle jouait
+    duck: () => { if (!pl || info.state !== 1) return false; const v0 = muted ? 0 : vol; let k = 0; clearInterval(live.current.duckT); live.current.duckT = setInterval(() => { k++; cmd("setVolume", [Math.round(v0 * (1 - k / 8))]); if (k >= 8) { clearInterval(live.current.duckT); cmd("pauseVideo"); cmd("setVolume", [vol]); } }, 75); return true; },
+    unduck: () => { clearInterval(live.current.duckT); if (!pl) return; cmd("setVolume", [0]); cmd("playVideo"); let k = 0; live.current.duckT = setInterval(() => { k++; cmd("setVolume", [Math.round(vol * k / 10)]); if (k >= 10) clearInterval(live.current.duckT); }, 90); },
     next: () => (shuffle && info.n > 1 ? cmd("playVideoAt", [Math.floor(Math.random() * info.n)]) : cmd("nextVideo")),
     prev: () => (info.t > 4 ? cmd("seekTo", [0, true]) : cmd("previousVideo")),
     jump: (k) => cmd("playVideoAt", [k]),
@@ -186,6 +191,7 @@ export default function RadioView({ radio: r }) {
   const [yt, setYt] = useState(false);
   const [edit, setEdit] = useState(null);
   const [full, setFull] = useState(false);
+  const [cat, setCat] = useState("");
   const sel = useSel();
   const cur = r.pl; const i = r.info;
   const picked = r.list.filter((p) => sel.has(p.id));
@@ -205,6 +211,7 @@ export default function RadioView({ radio: r }) {
     r.save(r.list.filter((p) => !sel.has(p.id))); toast.success("Supprimées"); sel.clear();
   };
   const hero = cur ? artOf(cur, i.vid) : coverOf(r.list[0]);
+  const cats = [...new Set(r.list.map((p) => p.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   return (
     <section className="at-view rd-view" style={{ "--rc": cur?.color || r.list[0]?.color || "var(--brand)" }} data-testid="radio-view">
       <div className="rd-hero" style={{ "--art": hero ? `url(${hero})` : "none" }}>
@@ -234,13 +241,15 @@ export default function RadioView({ radio: r }) {
         </div>
       </div>
 
+      <AlbumsShelf radio={r} />
       <div className="rd-sec-h"><h2>Tes playlists</h2><div className="rd-sec-a">{r.list.length > 1 && <SelBtn sel={sel} className="rd-btn sm ghost" />}<button className={"rd-btn sm ghost" + (yt ? " on" : "")} onClick={() => { setYt((v) => !v); setAdding(false); }} data-testid="radio-yt-toggle"><IoSearch size={15} /> Chercher sur YouTube</button><button className="rd-btn sm" onClick={() => { setAdding(true); setYt(false); }} data-testid="radio-add"><IoAdd size={16} /> Ajouter un lien</button></div></div>
       {yt && <RadioYt r={r} />}
       {r.list.length > 0 && <SearchAll r={r} />}
       {adding && <AddForm r={r} onDone={() => setAdding(false)} />}
       {!r.list.length && !adding && <p className="rd-empty">Colle le lien d'une playlist YouTube (ou d'une vidéo) pour créer ta première station.</p>}
+      {cats.length > 0 && <div className="rd-cats" role="tablist">{["", ...cats].map((c) => <button key={c || "all"} role="tab" aria-selected={cat === c} className={cat === c ? "on" : ""} onClick={() => setCat(c)} data-testid={`radio-cat-${c || "tout"}`}>{c || "Tout"}</button>)}</div>}
       <div className="rd-grid">
-        {r.list.map((p, k) => <PlCard key={p.id} p={p} k={k} r={r} on={cur?.id === p.id} onEdit={() => setEdit(p)} sel={sel} />)}
+        {r.list.filter((p) => !cat || p.cat === cat).map((p, k) => <PlCard key={p.id} p={p} k={k} r={r} on={cur?.id === p.id} onEdit={() => setEdit(p)} sel={sel} />)}
       </div>
       <BulkBar sel={sel} all={r.list.map((p) => p.id)}>
         <button onClick={merge} data-testid="radio-bulk-merge"><IoInfinite size={14} /> Fusionner</button>
@@ -310,28 +319,44 @@ function RadioYt({ r }) {
   );
 }
 
-// Plein écran : le disque en grand qui tourne, la pochette en fond, les commandes. Échap pour sortir.
+// Plein écran : une platine. La pochette, le disque qui en sort et tourne, le bras qui se pose quand la musique joue.
+// L'essentiel seulement : lecture, précédent, suivant, aléatoire, volume, à suivre. Échap pour sortir.
 function RadioFull({ r, art, onClose }) {
-  const i = r.info; const box = useRef(null);
+  const i = r.info; const box = useRef(null); const [q, setQ] = useState(false);
   useEffect(() => {
     const k = (e) => { if (e.key === "Escape") onClose(); if (e.key === " ") { e.preventDefault(); r.toggle(); } if (e.key === "ArrowRight") r.next(); if (e.key === "ArrowLeft") r.prev(); };
     window.addEventListener("keydown", k); try { box.current?.requestFullscreen?.().catch(() => {}); } catch (_) {}
     return () => { window.removeEventListener("keydown", k); try { if (document.fullscreenElement) document.exitFullscreen?.(); } catch (_) {} };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const yt = art && /ytimg\.com/.test(art);
   return (
-    <div className="rd-full" ref={box} style={{ "--art": art ? `url(${art})` : "none", "--rc": r.pl?.color || "var(--brand)" }} data-testid="radio-fullscreen">
-      <div className="rd-full-bg" />
-      <button className="rd-full-x" onClick={onClose} aria-label="Quitter le plein écran"><IoClose size={22} /></button>
-      <span className={"rd-full-disc rd-disc" + (r.playing ? " spin" : "")}>
-        {art && <span className={"rd-disc-art" + (/ytimg\.com/.test(art) ? " yt" : "")} style={{ backgroundImage: `url(${art})` }} />}
-        <span className="rd-disc-grooves" aria-hidden="true" /><span className="rd-disc-gloss" aria-hidden="true" /><span className="rd-disc-hole" aria-hidden="true" />
-      </span>
-      <div className="rd-full-txt">
-        <p className="mono rd-eye"><span className={"rd-live" + (r.playing ? " on" : "")} /> {r.playing ? "EN ONDE" : "EN PAUSE"}</p>
-        <h1>{i.title || r.pl?.title}</h1>
-        <p className="rd-sub">{i.author ? `${i.author} · ` : ""}{r.pl?.title}{i.n ? ` · ${(i.i || 0) + 1}/${i.n}` : ""}</p>
-        <Controls r={r} /><Progress r={r} />
+    <div className={"rd-full rd-full2" + (r.playing ? " on" : "")} ref={box} style={{ "--art": art ? `url(${art})` : "none", "--rc": r.pl?.color || "var(--brand)" }} data-testid="radio-fullscreen">
+      <div className="rd-full-bg" /><i className="rd-full-grain" aria-hidden="true" />
+      <button className="rd-full-x" onClick={onClose} aria-label="Quitter le plein écran" data-testid="radio-full-close"><IoClose size={22} /></button>
+      <div className="rd-deck" aria-hidden="true">
+        <span className="rd-plinth" />
+        <span className={"rd-full-disc rd-disc" + (r.playing ? " spin" : "")}>
+          {art && <span className={"rd-disc-art" + (yt ? " yt" : "")} style={{ backgroundImage: `url(${art})` }} />}
+          <span className="rd-disc-grooves" /><span className="rd-disc-gloss" /><span className="rd-disc-hole" />
+        </span>
+        <span className="rd-sleeve" style={art ? { backgroundImage: `url(${art})` } : undefined}><i /></span>
+        <span className="rd-arm"><i className="rd-arm-base" /><i className="rd-arm-rod" /><i className="rd-arm-head" /></span>
       </div>
+      <div className="rd-full-txt">
+        <p className="mono rd-eye"><span className={"rd-live" + (r.playing ? " on" : "")} /> {r.playing ? "EN ONDE" : "EN PAUSE"}{i.n ? ` · ${(i.i || 0) + 1} / ${i.n}` : ""}</p>
+        <h1>{i.title || r.pl?.title}</h1>
+        <p className="rd-sub">{i.author ? `${i.author} · ` : ""}{r.pl?.title}</p>
+        <Progress r={r} />
+        <div className="rd-full-ctl">
+          <button className={"rd-ic" + (r.shuffle ? " on" : "")} onClick={() => r.setShuffle(!r.shuffle)} title="Aléatoire" data-testid="radio-full-shuffle"><IoShuffle size={20} /></button>
+          <button className="rd-ic" onClick={r.prev} title="Précédent"><IoPlaySkipBack size={24} /></button>
+          <button className="rd-full-play" onClick={r.toggle} data-testid="radio-full-toggle">{r.playing ? <IoPause size={34} /> : <IoPlay size={34} />}</button>
+          <button className="rd-ic" onClick={r.next} title="Suivant"><IoPlaySkipForward size={24} /></button>
+          <button className={"rd-ic" + (q ? " on" : "")} onClick={() => setQ(!q)} title="À suivre" data-testid="radio-full-queue"><IoListOutline size={21} /></button>
+        </div>
+        <div className="rd-full-vol"><button className="rd-ic" onClick={r.mute}>{r.muted ? <IoVolumeMute size={18} /> : <IoVolumeHigh size={18} />}</button><input className="rd-vol" type="range" min="0" max="100" value={r.muted ? 0 : r.vol} onChange={(e) => r.setVol(+e.target.value)} style={{ "--p": (r.muted ? 0 : r.vol) + "%" }} /></div>
+      </div>
+      {q && <aside className="rd-full-q" data-testid="radio-full-queue-panel"><Queue r={r} /></aside>}
     </div>
   );
 }
@@ -362,10 +387,10 @@ export function Queue({ r }) {
 }
 
 function PlEditor({ p, r, onClose }) {
-  const [title, setTitle] = useState(p.title); const [color, setColor] = useState(p.color || "#3f86ff"); const [cover, setCover] = useState(p.cover || "");
+  const [title, setTitle] = useState(p.title); const [color, setColor] = useState(p.color || "#3f86ff"); const [cover, setCover] = useState(p.cover || ""); const [cat, setCat] = useState(p.cat || "");
   const file = useRef(null);
   const up = async (f) => { if (!f) return; try { setCover((await uploadJournalImage(f)).url); } catch (_) { toast.error("Envoi impossible"); } };
-  const save = () => { r.save(r.list.map((x) => (x.id === p.id ? { ...x, title: title.trim() || x.title, color, cover } : x))); onClose(); };
+  const save = () => { r.save(r.list.map((x) => (x.id === p.id ? { ...x, title: title.trim() || x.title, color, cover, cat: cat.trim() } : x))); onClose(); };
   const c = cover ? imgSrc(cover) : p.thumb || thumb(vidOf(p.url));
   return (
     <div className="rd-modal" onClick={onClose} data-testid="radio-editor">
@@ -377,6 +402,7 @@ function PlEditor({ p, r, onClose }) {
         <div className="rd-modal-f">
           <label>Nom<input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} data-testid="radio-editor-title" /></label>
           <label>Couleur d'ambiance<span className="rd-colors">{["#3f86ff", "#ff3b5c", "#ffb020", "#2ecc8f", "#a35cff", "#ff6a3c", "#e2e7ef"].map((x) => <i key={x} className={x === color ? "on" : ""} style={{ background: x }} onClick={() => setColor(x)} />)}<input type="color" value={color} onChange={(e) => setColor(e.target.value)} data-testid="radio-editor-color" /></span></label>
+          <label>Catégorie <small>une humeur ou un univers : Calme, Épique, Écriture, Combat, Les Fonctionnaires de la Mort…</small><input value={cat} onChange={(e) => setCat(e.target.value)} list="rd-cats" placeholder="Calme" data-testid="radio-editor-cat" /><datalist id="rd-cats">{[...new Set([...RD_CATS, ...r.list.map((x) => x.cat).filter(Boolean)])].map((c) => <option key={c} value={c} />)}</datalist></label>
           {cover && <button className="rd-btn ghost sm" onClick={() => setCover("")}>Retirer la couverture</button>}
           <div className="rd-modal-a"><button className="rd-btn ghost sm" onClick={onClose}>Annuler</button><button className="rd-btn sm" onClick={save} data-testid="radio-editor-save">Enregistrer</button></div>
         </div>
@@ -407,13 +433,17 @@ function PlCard({ p, k, r, on, onEdit, sel }) {
   const c = coverOf(p);
   return (
     <div className={"rd-card" + (on ? " on" : "") + (sel.has(p.id) ? " bk-on" : "")} style={{ animationDelay: `${k * 40}ms`, "--rc": p.color || "var(--brand)" }} onContextMenu={(e) => { e.preventDefault(); onEdit(); }} data-testid={`radio-pl-${p.id}`}>
-      <div className="rd-cov" style={c ? { backgroundImage: `url(${c})` } : undefined} onClick={() => (sel.on ? sel.toggle(p.id) : on ? r.toggle() : r.play(p))}>
+      <div className="rd-obj">
+      <span className={"rd-vin" + (on && r.playing ? " spin" : "")} aria-hidden="true" style={c ? { "--va": `url(${c})` } : undefined}><i /></span>
+      <div className={"rd-cov" + (c && /ytimg\.com/.test(c) ? " yt" : "")} style={c ? { "--cv": `url(${c})` } : undefined} onClick={() => (sel.on ? sel.toggle(p.id) : on ? r.toggle() : r.play(p))}>
         {sel.on && <span className="bk-selbox" data-testid={`radio-pl-sel-${p.id}`}>{sel.has(p.id) ? "✓" : ""}</span>}
         {!c && <span className="rd-cov-k">{p.title.slice(0, 2)}</span>}
         <button className="rd-cov-play" data-testid={`radio-pl-play-${p.id}`}>{on && r.playing ? <IoPause size={22} /> : <IoPlay size={22} />}</button>
         {on && r.playing && <span className="rd-eq"><i /><i /><i /></span>}
       </div>
+      </div>
       <div className="rd-card-t" onDoubleClick={onEdit}>{p.title}</div>
+      <small className="rd-card-n">{p.vids?.length ? `${p.vids.length} morceau${p.vids.length > 1 ? "x" : ""}` : "Playlist YouTube"}{p.cat ? ` · ${p.cat}` : ""}</small>
       <div className="rd-card-a">
         <button className="rd-ic" onClick={onEdit} title="Modifier (ou clic droit)" data-testid={`radio-pl-edit-${p.id}`}><IoPencil size={14} /></button>
         <button className="rd-ic" onClick={() => { if (on) r.stop(); r.save(r.list.filter((x) => x.id !== p.id)); }} title="Supprimer" data-testid={`radio-pl-del-${p.id}`}><IoTrashOutline size={15} /></button>

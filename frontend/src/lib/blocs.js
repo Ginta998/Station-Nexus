@@ -11,7 +11,7 @@ export const BLOCS = [
   { key: "sortie", label: "Compte à rebours", kj: "次", v: [["carte", "Carte", "L'affiche et le compte à rebours"], ["geant", "Géant", "Les chiffres en très grand, comme au cinéma"], ["bandeau", "Bandeau", "Une ligne fine qui ne prend pas de place"]] },
   { key: "rapide", label: "Accès rapide", kj: "続", v: [["cartes", "Cartes", "Les œuvres commencées, en cartes"], ["comptoir", "Comptoir", "Posées comme des objets, avec leur étiquette"], ["vitrines", "Vitrines", "Chaque œuvre tourne sous sa lampe, avec sa fiche"], ["carnet", "Carnet", "Une liste douce, avec la progression de chaque œuvre"]] },
   { key: "explorer", label: "Explorer et rayons", kj: "探", v: [["rayons", "Rayons", "Recherche, coups de cœur, rayons, carte et arcade"]] },
-  { key: "univers", label: "Les univers", kj: "世界", off: true, v: [["accordeon", "Accordéon", "Des panneaux côte à côte qui s'ouvrent, chacun mène à son univers"], ["galerie", "Galerie", "Une carte par univers, ses œuvres en éventail"]] },
+  { key: "univers", label: "Les univers", kj: "世界", off: true, v: [["accordeon", "Accordéon", "Des panneaux côte à côte qui s'ouvrent, chacun mène à son univers"], ["galerie", "Galerie", "Une carte par univers, ses œuvres en éventail"], ["carrousel", "Carrousel", "De grandes cartes qu'on fait glisser, une par univers"]] },
   { key: "journal", label: "Journal de bord", kj: "録", v: [["cartes", "Cartes", "Les derniers billets en cartes"], ["liste", "Liste", "Une ligne par billet, avec sa date"], ["polaroids", "Polaroïds", "Des photos posées de travers, comme sur un bureau"]] },
   { key: "vision", label: "La vision", kj: "志", v: [["manifeste", "Manifeste", "Le texte dans sa carte"], ["citation", "Citation", "Le titre en très grand, centré, sans cadre"], ["lettre", "Lettre", "Une feuille de papier posée sur la page"]] },
   { key: "embarquement", label: "Carte d'embarquement", kj: "搭乗", v: [["billet", "Billet", "Le profil du visiteur en billet"], ["membre", "Carte de membre", "Une carte plastifiée, plus sobre"]] },
@@ -31,8 +31,8 @@ export const ETAGERES = [["", "D'origine"], ["bois", "Bois"], ["verre", "Verre"]
 // Le cadre de la Station (toutes les pages)
 export const MENU = {
   pos: { label: "Position", o: [["", "En haut"], ["fixe", "En haut, fixé"], ["cote", "Sur le côté"], ["dock", "Dock en bas"]] },
-  mat: { label: "Matière", o: [["", "D'origine"], ["verre", "Verre"], ["plein", "Plein"], ["papier", "Papier"], ["transparent", "Transparent"]] },
-  icones: { label: "Icônes", o: [["", "D'origine"], ["arrondi", "Arrondi"], ["pixel", "Pixel"], ["cyber", "Cyber"], ["carnet", "Carnet"], ["8bit", "8-bit"], ["bloc", "Bloc"], ["hud", "HUD"], ["hexa", "Hexa"], ["kanji", "Kanji"], ["texte", "Texte"]] },
+  mat: { label: "Matière", o: [["", "D'origine"], ["verre", "Verre"], ["plein", "Plein"], ["papier", "Papier"], ["transparent", "Transparent"], ["cozy", "Cozy (carnet)"], ["holo", "Holo (hologramme)"], ["musee", "Musée (velours et or)"], ["grimoire", "Grimoire (cuir)"], ["borne", "Borne d'arcade"], ["washi", "Washi"], ["terminal", "Terminal"], ["artiste", "Atelier d'artiste (bois)"]] },
+  icones: { label: "Icônes", o: [["", "D'origine"], ["arrondi", "Arrondi"], ["pixel", "Pixel"], ["cyber", "Cyber"], ["carnet", "Carnet"], ["8bit", "8-bit"], ["bloc", "Bloc"], ["hud", "HUD"], ["hexa", "Hexa"], ["pinceau", "Pinceau"], ["craie", "Craie"], ["aventure", "Aventure"], ["objets", "Pixel objets"], ["kanji", "Kanji"], ["texte", "Texte"]] },
   cadre: { label: "Boutons", o: [["", "Avec cadre"], ["sans", "Sans cadre"], ["rond", "Ronds"]] },
   tiroir: { label: "Tiroir du menu · matière", o: [["", "Techno"], ["verre", "Verre"], ["papier", "Papier"], ["plein", "Plein"], ["minimal", "Minimal"]] },
   tiroir_pos: { label: "Tiroir du menu · apparition", o: [["", "Glisse du côté"], ["haut", "Tombe du haut"], ["centre", "S'ouvre au centre"], ["plein", "Plein écran"]] },
@@ -46,9 +46,9 @@ export const FENETRES = {
 };
 // Les autres pages (Journal, Planning, Soutien, À propos…)
 export const PAGES = {
-  panneaux: { label: "Panneaux", o: [["", "D'origine"], ["verre", "Verre"], ["papier", "Papier"], ["plein", "Plein"]] },
+  panneaux: { label: "Panneaux", o: [["", "D'origine"], ["verre", "Verre"], ["papier", "Papier"], ["plein", "Plein"], ["cozy", "Cozy (cadres de bois)"], ["holo", "Holo (cartes holographiques)"], ["musee", "Musée (cadres dorés)"], ["grimoire", "Grimoire (cuir et parchemin)"], ["borne", "Borne d'arcade (CRT)"], ["washi", "Washi (papier japonais)"], ["terminal", "Terminal (phosphore)"], ["artiste", "Atelier d'artiste (toile)"]] },
   titres: { label: "Titres", o: [["", "D'origine"], ["geant", "Géants"], ["centre", "Centrés"], ["barre", "Barrés"]] },
-  transition: { label: "Passage d'une page à l'autre", o: [["", "Direct"], ["fondu", "Fondu"], ["voile", "Voile"], ["iris", "Iris"]] },
+  transition: { label: "Passage d'une page à l'autre", o: [["", "Direct"], ["fondu", "Fondu"], ["voile", "Voile"], ["iris", "Iris"], ["eyecatch", "Eyecatch (anime 80s)"]] },
 };
 // Le mouvement de la page
 export const ANIM = {

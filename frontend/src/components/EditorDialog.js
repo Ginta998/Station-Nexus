@@ -9,8 +9,11 @@ import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/com
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
-import { CoverDialog, SpineDialog } from "@/components/atelier/AlexCore";
-import { kindOfCreation, mergeJaq, useJaqDefault } from "@/lib/jaquette";
+import { CoverDialog, SpineDialog, JaquetteFields, JaqPreview } from "@/components/atelier/AlexCore";
+import { kindOfCreation, mergeJaq, useJaqDefault, FORMATS, famOf } from "@/lib/jaquette";
+import { jaqPreview as jaqPreviewB } from "@/components/atelier/AlexCore";
+import { atelierApi } from "@/lib/atelier";
+import { labPrompt } from "@/components/atelier/LabDialog";
 import { useWorldThemes, deleteWorldTheme } from "@/lib/worldThemes";
 import WorldThemeLab from "@/components/nexus/WorldThemeLab";
 import "@/components/editor.css";
@@ -50,7 +53,7 @@ const LAUNCH = [
   ["info", "Info", "Présentation seulement", IoInformationCircleOutline],
 ];
 const SECTIONS = [
-  ["id", "Identité"], ["world", "Monde"], ["themes", "Thèmes"], ["content", "Contenu"], ["media", "Médias"], ["credits", "Crédits"], ["sound", "Son"], ["publish", "Publication"],
+  ["id", "Identité"], ["world", "Monde"], ["themes", "Thèmes"], ["content", "Contenu"], ["objet", "Objet et reliure"], ["media", "Médias"], ["credits", "Crédits"], ["sound", "Son"], ["publish", "Publication"],
 ];
 export const CREDIT_ROLES = ["Illustrations", "Écriture", "Couverture", "Musique", "Montage", "Voix", "Animation", "Avec l'aimable autorisation de", "Réalisation", "Scénario", "Couleurs", "Lettrage", "Traduction", "Correction", "Image", "Son", "Inspiration"];
 const SWATCHES = ["#e8473f", "#f99e1a", "#e3c48d", "#3fbf7f", "#2bb3c0", "#4d8dff", "#9b6bff", "#f2f2f2"];
@@ -214,6 +217,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   // Les univers déjà utilisés, proposés pendant la saisie
   const { data: allCreations = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), enabled: !!open });
   const universList = useMemo(() => [...new Set(allCreations.map((c) => (c.univers || "").trim()).filter(Boolean))].sort(), [allCreations]);
+  const [plBusy, setPlBusy] = useState(false);
+  const [dragU, setDragU] = useState(null); // { k, i, over }
   if (!open) return null;
   const isEdit = Boolean(initial && initial.id);
   const upd = (fn) => { setDirty(true); setForm(fn); };
@@ -232,6 +237,26 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     const j = i + d; const list = [...(form[key] || [])]; if (j < 0 || j >= list.length) return;
     [list[i], list[j]] = [list[j], list[i]]; set(key, list);
     if (key === "chapters") setChapterFiles((f) => { const n = { ...f }; const a = n[i]; const b = n[j]; delete n[i]; delete n[j]; if (b) n[i] = b; if (a) n[j] = a; return n; });
+  };
+  // Déplacer d'un coup (glisser-déposer), inverser toute la liste
+  const moveTo = (key, from, to) => {
+    if (from === to || to < 0) return; const list = [...(form[key] || [])]; const [x] = list.splice(from, 1); list.splice(Math.min(to, list.length), 0, x); set(key, list);
+    if (key === "chapters") setChapterFiles((f) => { const idx = (form[key] || []).map((_, k) => k); const [y] = idx.splice(from, 1); idx.splice(Math.min(to, idx.length), 0, y); const n = {}; idx.forEach((old, nw) => { if (f[old]) n[nw] = f[old]; }); return n; });
+  };
+  const reverse = (key) => { const list = [...(form[key] || [])].reverse(); set(key, list); if (key === "chapters") setChapterFiles((f) => { const n = {}; const L = list.length; Object.entries(f).forEach(([k, v]) => { n[L - 1 - Number(k)] = v; }); return n; }); };
+  // Une playlist YouTube devient une liste d'épisodes (titres compris), qu'on range ensuite comme on veut
+  const importPlaylist = async () => {
+    const u = (await labPrompt("Lien de la playlist YouTube (il contient « list= »)", ""));
+    const l = (String(u || "").match(/[?&]list=([\w-]+)/) || [])[1]; if (!u) return; if (!l) { toast.error("Ce lien ne contient pas de playlist (« list= »)"); return; }
+    setPlBusy(true);
+    try {
+      const ids = await atelierApi.ytPlaylist(l); if (!ids?.length) { toast.error("Playlist vide ou privée"); setPlBusy(false); return; }
+      let t = {}; try { t = await atelierApi.ytTitles(ids.slice(0, 100).join(",")); } catch (_) { /* titres plus tard */ }
+      const have = new Set((form.episodes || []).map((e) => (e.url || "").match(/[\w-]{11}/g)?.find((x) => ids.includes(x))).filter(Boolean));
+      const add = ids.filter((v) => !have.has(v)).map((v, k) => ({ title: t?.[v]?.title || `Épisode ${(form.episodes || []).length + k + 1}`, description: "", url: `https://www.youtube.com/watch?v=${v}`, image: "" }));
+      set("episodes", [...(form.episodes || []), ...add]); toast.success(`${add.length} épisode${add.length > 1 ? "s" : ""} ajouté${add.length > 1 ? "s" : ""} — range-les comme tu veux`);
+    } catch (_) { toast.error("Playlist introuvable"); }
+    setPlBusy(false);
   };
   const removeChapterMusic = async (i) => {
     const ch = form.chapters[i];
@@ -329,11 +354,16 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     return (
       <div className="rl-units">
         <div className="rl-sub"><b>{isCh ? "Chapitres" : "Épisodes"}</b><span className="rl-count">{String(list.length).padStart(2, "0")}</span>
-          <button type="button" className="rl-btn" onClick={isCh ? addCh : addEp} data-testid={isCh ? "editor-add-chapter" : "editor-add-episode"}><IoAddOutline /> Ajouter</button></div>
+          <button type="button" className="rl-btn" onClick={isCh ? addCh : addEp} data-testid={isCh ? "editor-add-chapter" : "editor-add-episode"}><IoAddOutline /> Ajouter</button>
+          {!isCh && <button type="button" className="rl-btn" onClick={importPlaylist} disabled={plBusy} data-testid="editor-import-playlist">{plBusy ? "…" : "Depuis une playlist"}</button>}
+          {list.length > 1 && <button type="button" className="rl-btn" onClick={() => reverse(k)} title="Inverser l'ordre (le plus récent en premier, ou l'inverse)" data-testid={`editor-reverse-${k}`}>⇅ Inverser</button>}</div>
+        {list.length > 1 && <p className="rl-hint-s">Glisse une carte par sa poignée ⠿ pour la ranger ailleurs, ou utilise les flèches.</p>}
         {list.length === 0 && <p className="rl-empty">Aucun {isCh ? "chapitre" : "épisode"} pour l'instant.</p>}
         {list.map((u, i) => (
-          <article key={i} className="rl-unit" data-testid={isCh ? `editor-chapter-${i}` : `editor-episode-${i}`}>
-            <span className="rl-unit-n">{String(i + 1).padStart(2, "0")}</span>
+          <article key={i} className={"rl-unit" + (dragU?.k === k && dragU.over === i && dragU.i !== i ? " drop" : "")} data-testid={isCh ? `editor-chapter-${i}` : `editor-episode-${i}`}
+            onDragOver={(e) => { if (dragU?.k !== k) return; e.preventDefault(); if (dragU.over !== i) setDragU({ ...dragU, over: i }); }}
+            onDrop={(e) => { if (dragU?.k !== k) return; e.preventDefault(); moveTo(k, dragU.i, i); setDragU(null); }}>
+            <span className="rl-unit-n rl-grip" draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(i)); } catch (_) { /* rien */ } setDragU({ k, i, over: i }); }} onDragEnd={() => setDragU(null)} title="Glisser pour déplacer">⠿ {String(i + 1).padStart(2, "0")}</span>
             <span className="rl-thumbw"><label className="rl-thumb" title="Image">
               {u.image ? <img src={u.image} alt="" /> : <IoImageOutline size={18} />}
               <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) takeImage(f, (d) => (isCh ? updCh(i, "image", d) : updEp(i, "image", d)), 1280); }} />
@@ -489,10 +519,9 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           <Field label="Texte du bouton"><input className="rl-in" data-testid="editor-launch-label" value={form.launch_label} onChange={(e) => set("launch_label", e.target.value)} placeholder="Lancer" /></Field>
           {units && <Field label="Nom de la liste" hint="Chapitres, Tomes, Saisons…"><input className="rl-in" data-testid="editor-unit-label" value={form.unit_label || ""} onChange={(e) => set("unit_label", e.target.value)} placeholder={form.launch_type === "episodes" ? "Épisodes" : "Chapitres"} /></Field>}
         </div>
-        <Field label="Jaquette de l'œuvre" hint="Par défaut, le style commun de la Station (Paramètres › Thèmes › Jaquettes). Ici, cette œuvre peut s'en écarter : tranche, bande du haut, titre sur l'image.">
-          <button type="button" className="rl-btn" onClick={() => setJaqOpen(true)} data-testid="editor-jaquette">{form.jaquette && Object.keys(form.jaquette).length ? "Jaquette personnalisée · modifier" : "Personnaliser la jaquette"}</button>
+        <Field label="Objet et reliure" hint="Le format (livre, BD, manga, tableau, VHS, vinyle, CD), la reliure, l'étui, les couleurs : tout est sur sa page.">
+          <button type="button" className="rl-btn" onClick={() => setSec("objet")} data-testid="editor-jaquette">{form.jaquette && Object.keys(form.jaquette).length ? "Objet personnalisé · modifier" : "Habiller l'objet"} ›</button>
         </Field>
-        <Field label="Objet (expérience Nexus)" hint="Comment l'œuvre apparaît sur les étagères. Auto : selon le type de l'œuvre."><Seg value={form.object_format || ""} onChange={(v) => set("object_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["vhs", "VHS"], ["vinyle", "Vinyle"]]} testid="editor-object-format" /></Field>
         <Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : un livre peut se lire comme une VHS. Auto : comme l'objet."><Seg value={form.reader_format || ""} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["vhs", "VHS"], ["vinyle", "Vinyle"]]} testid="editor-reader-format" /></Field>
         {(units || form.launch_type === "reader") && (
           <div className="rl-f wide">
@@ -550,6 +579,28 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         <p className="rl-sub"><b>Making of</b><span>Il se compose depuis le journal de bord : chaque entrée liée à l'œuvre y apparaît, intentions comprises.</span></p>
       </>
     ),
+    // Objet et reliure : la page complète (format, reliure, étui, couleurs, titre), l'aperçu en grand à côté
+    objet: (() => {
+      const jb = { id: "jaq-" + (form.id || "nouveau"), title: form.title || "Sans titre", sub: form.tagline || "", format: fmtOfCreation({ ...form, jaquette: { ...(form.jaquette || {}), format: "" } }, catLabel), roomLabel: catLabel || "Station", cote: "SN-000", house: "STATION NEXUS", emblem: form.kanji };
+      const sp = { ...(form.jaquette || {}) };
+      const setSp = (fn) => { const n = typeof fn === "function" ? fn(sp) : fn; const { inkSet, ...v } = n; set("jaquette", v); if (v.format) set("object_format", v.format); };
+      return (
+        <div className="rl-objet">
+          <div className="rl-objet-prev">
+            <JaqPreview b={{ ...jb, kind: kindOfCreation(form, sp.format || jb.format) }} sp={sp} cover={cover} big />
+            <div className="rl-objet-acts">
+              <button type="button" className="rl-btn" onClick={() => window.dispatchEvent(new CustomEvent("nx-objet", { detail: { b: { ...jaqPreviewB(jb, sp), it: form }, cover } }))} data-testid="editor-objet-3d">Voir en 3D</button>
+              {form.jaquette && Object.keys(form.jaquette).length > 0 && <button type="button" className="rl-btn ghost" onClick={() => set("jaquette", {})}>Revenir au style de la Station</button>}
+            </div>
+            <p className="rl-hint">Ne vaut que pour cette œuvre ; les autres suivent le style commun de la Station (Paramètres › Jaquettes).</p>
+          </div>
+          <div className="rl-objet-f">
+            <JaquetteFields b={jb} sp={sp} setSp={setSp} />
+            <Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : un manga peut se lire comme un livre, un CD comme un vinyle."><Seg value={form.reader_format || ""} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["vhs", "VHS"], ["vinyle", "Vinyle"]]} testid="editor-reader-format-2" /></Field>
+          </div>
+        </div>
+      );
+    })(),
     credits: (
       <>
         <p className="rl-sub"><b>Crédits</b><span>Qui a travaillé sur l'œuvre, ou l'artiste dont tu utilises le travail. Ils s'affichent dans le monde de l'œuvre (Générique) et sur sa fiche.</span></p>
@@ -692,7 +743,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         cover={cover} current={form.jaquette && Object.keys(form.jaquette).length ? form.jaquette : null} heading="JAQUETTE DE L'ŒUVRE" note="Ce que tu changes ici ne vaut que pour cette œuvre ; le reste suit le style commun de la Station." resetLabel="Revenir au style de la Station"
         onSave={(v) => { set("jaquette", v || {}); setJaqOpen(false); }} onClose={() => setJaqOpen(false)} />}
       {lecteur && (() => {
-        const fmt = ["livre", "vhs", "vinyle"].includes(form.reader_format) ? form.reader_format : ({ vinyle: "vinyle", vhs: "vhs" })[fmtOfCreation(form, catLabel)] || "livre";
+        const fmt = ["livre", "vhs", "vinyle"].includes(form.reader_format) ? form.reader_format : famOf(fmtOfCreation(form, catLabel));
         return <div style={{ position: "fixed", inset: 0, zIndex: 4000 }} data-testid="editor-reader"><WorkReader key={lecteur.key + ":" + lecteur.start} item={{ ...form, id: "apercu-" + (form.id || "nouveau") }} unitKey={lecteur.key} catLabel={catLabel} format={fmt}
           look={form.reader_look || LOOK_OF_WORLD[worldStyleOf(form, catLabel)] || "didone"} cover={cover} startUnit={lecteur.start} onClose={() => setLecteur(null)} /></div>;
       })()}

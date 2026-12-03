@@ -1,4 +1,4 @@
-import { FAVICONS, faviconPng } from "@/lib/favicons";
+import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
 import { LAUNCH_SOUNDS, LAUNCH_FORMATS, getLaunchSound, setStationLaunchSounds, playLaunch, useLaunchSync } from "@/lib/launchSound";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
@@ -7,11 +7,14 @@ import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoArrowUp, IoArrowDown, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline , IoDocumentTextOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { useThemeList, baseOf as baseOfTheme } from "@/lib/themeStore";
+import { useThemeList, baseOf as baseOfTheme, themeDef } from "@/lib/themeStore";
+import { decorOf } from "@/lib/decors";
 import { UI_SCALES } from "@/lib/uiScale";
 import { getCover, setCover, fileToCover, registerAmbiences } from "@/lib/covers";
 import { SOUND_PACKS, packForTheme, playUiSound } from "@/lib/sound";
 import { INTROS } from "@/lib/intro";
+import { DEFAULT_WELCOME_MESSAGES } from "@/lib/social";
+import { useAmbient, setAmbientVol, setAmbientMuted } from "@/lib/ambient";
 import BootIntro from "@/components/BootIntro";
 import MobileMenu from "@/components/MobileMenu";
 import { useApp } from "@/context/AppContext";
@@ -27,6 +30,7 @@ import {
 import { SpineDialog } from "@/components/atelier/AlexCore";
 import { kindOfCreation } from "@/lib/jaquette";
 import { CREDITS } from "@/data/credits";
+import AlbumBrowser from "@/components/AlbumBrowser";
 import { IoArrowForward } from "react-icons/io5";
 import { pushSupported, getPermission, getNotifPref, getSoundPref, setSoundPref, enablePush, updatePref, disablePush, isSubscribed } from "@/lib/push";
 import { IoPhonePortraitOutline, IoSaveOutline, IoSparkles, IoMoonOutline, IoSunnyOutline } from "react-icons/io5";
@@ -72,6 +76,95 @@ function PlayModePicker({ settings, onSaved }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+// Les crédits, rangés là où l'on profite du travail des artistes (Son ou Apparence), avec un lien vers leur page
+// Les thèmes en accordéon : des bandeaux nets taillés dans leur décor, nom dans leur police.
+// Téléphone : bandeaux empilés, on touche pour ouvrir, on retouche (ou « Choisir ») pour l'appliquer.
+// Ordinateur : rangées de panneaux côte à côte qui s'ouvrent au survol.
+const FINE = typeof window !== "undefined" && window.matchMedia?.("(pointer:fine)").matches;
+function themeLook(t) {
+  const d = themeDef(t.key) || {};
+  const c = d.colors || {}; const [bg, brand, b2] = [c.bg || t.swatch?.[0], c.brand || t.swatch?.[1], c.brand2 || t.swatch?.[2]];
+  const b = d.bg || {}; const dec = b.type === "compose" ? decorOf(b.layers?.decor) : null;
+  const img = dec?.full || (b.type === "image" && b.url) || "";
+  const grad = b.type === "gradient" && b.g?.length ? `linear-gradient(${b.angle ?? 160}deg, ${b.g.join(",")})` : `radial-gradient(ellipse at 30% 20%, ${b2 || brand}66, transparent 60%), linear-gradient(160deg, ${bg}, ${brand}99)`;
+  const font = d.font_display ? `"${d.font_display}", var(--font-display)` : "var(--font-display)";
+  return { img, grad, bg, brand, c, font };
+}
+// Quatre familles au plus : la nature en pixel, la ville et les néons, les tableaux, et les thèmes à toi
+// Quatre familles au plus. L'admin range chaque thème où il veut (réglage commun à tous les visiteurs) ; sinon un rangement par défaut.
+const THEME_FAMS = [["nature", "Ciel & nature"], ["ville", "Ville & néons"], ["espace", "Espace"], ["tableaux", "Tableaux"]];
+const FAM_OF = { "os-stx-creme": "ville", "os-stx-bleu": "ville", "os-stx-anthracite": "ville", "os-seance": "ville", "os-tokyo": "ville", "os-labo": "ville", "os-holo": "ville", "os-retro": "ville", "os-cosmos": "espace", "os-orbite": "espace", "os-royaume": "nature" };
+function themeFam(k, over = {}) {
+  if (over[k] && THEME_FAMS.some(([f]) => f === over[k])) return over[k];
+  if (FAM_OF[k]) return FAM_OF[k];
+  const b = themeDef(k)?.bg; const dec = b?.type === "compose" ? decorOf(b.layers?.decor) : null;
+  if (dec?.fam === "tableaux") return "tableaux";
+  if (dec?.fam === "ville") return "ville";
+  if (b?.type === "scene" || /cosmos|espace|space|star|galax/i.test(b?.layers?.decor || "")) return "espace";
+  return "nature";
+}
+function ThemeAccordion({ themes, theme, isAdmin, defTheme, hasard, onPick, onDefault, onHasard, fams = {}, onFam }) {
+  const [open, setOpen] = useState(theme);
+  // le thème actif est ouvert et amené à l'écran dans sa rangée
+  useEffect(() => { document.querySelectorAll(".tha-row .tha-p.op").forEach((el) => { el.parentElement.scrollLeft = Math.max(0, el.offsetLeft - el.parentElement.offsetLeft - 8); }); }, []);
+  // Une rangée par famille (4 au plus), qu'on fait glisser au doigt ; dans chaque rangée, l'accordéon s'ouvre sur un thème
+  const rows = THEME_FAMS.map(([k, label]) => ({ k, label, list: themes.filter((t) => themeFam(t.key, fams) === k) })).filter((r) => r.list.length);
+  return (
+    <div className="tha h" data-testid="theme-grid">
+      {rows.map(({ k: fk, label, list: row }) => (
+        <section key={fk} className="tha-fam" data-testid={`theme-fam-${fk}`}>
+        <h4 className="tha-fh"><span>{label}</span><small>{row.length}</small></h4>
+        <div className="tha-row">{row.map((t) => {
+          const L = themeLook(t); const active = theme === t.key; const op = open === t.key || (!row.some((x) => x.key === open) && row[0].key === t.key);
+          return (
+            <div key={t.key} role="button" tabIndex={0} className={"tha-p" + (op ? " op" : "") + (active ? " act" : "")} data-testid={`theme-${t.key}`}
+              style={{ "--tb": L.brand, background: L.grad, backgroundColor: L.bg }}
+              onMouseEnter={FINE ? () => setOpen(t.key) : undefined}
+              onClick={() => { if (op || FINE) onPick(t.key, t.name); else setOpen(t.key); }}
+              onKeyDown={(e) => { if (e.key === "Enter") onPick(t.key, t.name); }}>
+              {L.img && <img className="tha-img" src={L.img} alt="" loading="lazy" decoding="async" />}
+              <span className="tha-sh" aria-hidden="true" />
+              <span className="tha-kj" aria-hidden="true">{t.kanji}</span>
+              <span className="tha-nm" style={{ fontFamily: L.font }}>{t.name}</span>
+              <span className="tha-in">
+                <span className="tha-ui" aria-hidden="true"><span className="tha-panel" style={{ background: L.c.bg2 || L.bg, borderColor: L.c.border || "rgba(255,255,255,.15)" }}><i style={{ background: L.brand }} /><i style={{ background: L.c.text2 || "#999" }} /></span></span>
+                <b style={{ fontFamily: L.font }}>{t.name}</b>
+                <small>{t.tagline}</small>
+                <span className="tha-act">
+                  {active ? <span className="tha-on"><IoCheckmarkCircle /> Thème actif</span>
+                    : <button type="button" className="tha-go" style={{ background: L.brand, color: L.bg }} onClick={(e) => { e.stopPropagation(); onPick(t.key, t.name); }} data-testid={`theme-pick-${t.key}`}>Choisir</button>}
+                  {defTheme === t.key && <span className="tha-def">défaut</span>}
+                </span>
+                {isAdmin && onFam && <label className="tha-fam-sel" onClick={(e) => e.stopPropagation()}><small>Famille</small>
+                  <select value={themeFam(t.key, fams)} onChange={(e) => onFam(t.key, e.target.value)} data-testid={`theme-fam-sel-${t.key}`}>{THEME_FAMS.map(([fk, fl]) => <option key={fk} value={fk}>{fl}</option>)}</select></label>}
+              </span>
+              {isAdmin && <span className="tha-chips">
+                <span role="button" className={"th-chip" + (hasard.includes(t.key) ? " on" : "")} data-testid={`theme-hasard-${t.key}`} title={hasard.includes(t.key) ? "Retirer du tirage au hasard" : "Ajouter au tirage au hasard"} onClick={(e) => { e.stopPropagation(); onHasard(t.key); }}><IoShuffle size={15} /></span>
+                <span role="button" className={"th-chip" + (defTheme === t.key ? " on" : "")} data-testid={`theme-default-${t.key}`} title="Définir par défaut" onClick={(e) => { e.stopPropagation(); onDefault(t.key); }} style={{ color: defTheme === t.key ? "#ffd35c" : "#fff" }}>{defTheme === t.key ? <IoStar size={15} /> : <IoStarOutline size={15} />}</span>
+              </span>}
+            </div>);
+        })}</div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function CreditList({ cat, testid }) {
+  return (
+    <div className="grid gap-2" data-testid={testid}>
+      {CREDITS.filter((c) => (c.cat === "arcade" ? "apparence" : c.cat || "apparence") === cat).map((c) => (
+        <div key={c.what} className="p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }}>
+          <div className="text-[10px] uppercase tracking-widest mb-1" style={{ color: "var(--brand)" }}>{c.what}</div>
+          <div className="font-semibold" style={{ color: "var(--text-primary)" }}>{c.by}</div>
+          <div className="text-sm" style={{ color: "var(--text-secondary)" }}>{c.pack} · {c.license}{c.note ? ` · ${c.note}` : ""}</div>
+          {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-xs underline" style={{ color: "var(--text-secondary)" }}>{c.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a>}
+        </div>
+      ))}
     </div>
   );
 }
@@ -355,7 +448,8 @@ function IntroManager() {
 function WelcomeMessagesManager() {
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const [draft, setDraft] = useState(null);
-  const base = (draft ?? settings?.welcome_messages ?? []).slice(0, 5);
+  // déjà remplis avec les messages par défaut du lapin : il suffit de les retoucher
+  const base = (draft ?? (settings?.welcome_messages?.length ? settings.welcome_messages : DEFAULT_WELCOME_MESSAGES)).slice(0, 5);
   while (base.length < 5) base.push("");
   const update = (i, v) => setDraft(base.map((m, x) => (x === i ? v : m)));
   const save = async () => {
@@ -366,7 +460,7 @@ function WelcomeMessagesManager() {
   };
   return (
     <div data-testid="welcome-messages-manager">
-      <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Ces messages s'affichent au hasard sur l'écran d'entrée quand un visiteur revient. Utilise <span style={{ color: "var(--brand)" }}>{"{name}"}</span> pour insérer son nom.</p>
+      <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Cosmic Bunny (le lapin guide, en bas à gauche) dit l'un de ces messages au hasard dans sa bulle, juste après l'écran d'entrée. Utilise <span style={{ color: "var(--brand)" }}>{"{name}"}</span> pour le prénom de la personne connectée et <span style={{ color: "var(--brand)" }}>{"{salut}"}</span> pour « Bonjour » ou « Bonsoir » selon l'heure. Sans compte, elle dit un bonjour sans prénom.</p>
       <div className="space-y-2 mb-3">
         {base.map((m, i) => (
           <input key={i} data-testid={`welcome-msg-${i}`} value={m} onChange={(e) => update(i, e.target.value)} placeholder={`Message ${i + 1} (ex: Bon retour, {name} !)`}
@@ -978,37 +1072,9 @@ export default function Settings() {
           {isAdmin && <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }} data-testid="theme-hasard-hint">
             <IoStarOutline style={{ display: "inline", verticalAlign: "-2px" }} /> thème par défaut · <IoShuffle style={{ display: "inline", verticalAlign: "-2px" }} /> au hasard : coche au moins deux thèmes et chaque visiteur (qui n'a pas choisi le sien) tombe sur l'un d'eux à chaque visite.
             {hasard.length > 1 ? ` Tirage actif : ${hasard.length} thèmes.` : hasard.length === 1 ? " Coches-en encore un pour lancer le tirage." : ""}</p>}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" data-testid="theme-grid">
-            {THEMES.map((t) => {
-              const active = theme === t.key;
-              return (
-                <button key={t.key} data-testid={`theme-${t.key}`} onClick={() => { setTheme(t.key); sfx("select"); toast.success(`Thème ${t.name}`); }}
-                  className="relative text-left p-4 border transition-transform hover:scale-[1.02]" style={{ ...fs, background: "var(--bg-secondary)", outline: active ? "2px solid var(--brand)" : "none" }}>
-                  {isAdmin && (
-                    <span role="button" data-testid={`theme-default-${t.key}`} title="Définir par défaut"
-                      onClick={(e) => { e.stopPropagation(); setDefaultTheme(t.key); }}
-                      className="absolute top-2 right-2 cursor-pointer" style={{ color: defTheme === t.key ? "var(--brand)" : "var(--text-secondary)" }}>
-                      {defTheme === t.key ? <IoStar size={16} /> : <IoStarOutline size={16} />}
-                    </span>
-                  )}
-                  {isAdmin && (
-                    <span role="button" data-testid={`theme-hasard-${t.key}`} title={hasard.includes(t.key) ? "Retirer du tirage au hasard" : "Ajouter au tirage au hasard"}
-                      onClick={(e) => { e.stopPropagation(); toggleHasard(t.key); }}
-                      className="absolute top-2 right-8 cursor-pointer" style={{ color: hasard.includes(t.key) ? "var(--brand)" : "var(--text-secondary)", opacity: hasard.includes(t.key) ? 1 : 0.55 }}>
-                      <IoShuffle size={16} />
-                    </span>
-                  )}
-                  <div className="flex items-center gap-1.5 mb-3">{t.swatch.map((c, i) => <span key={i} className="w-5 h-5 rounded-full border" style={{ background: c, borderColor: "rgba(255,255,255,0.15)" }} />)}</div>
-                  <div className="flex items-baseline justify-between"><span className="font-display text-lg" style={{ color: "var(--text-primary)" }}>{t.name}</span><span className="text-sm" style={{ color: "var(--text-secondary)" }}>{t.kanji}</span></div>
-                  <p className="text-[11px] mt-1 line-clamp-1" style={{ color: "var(--text-secondary)" }}>{t.tagline}</p>
-                  <div className="flex items-center gap-2 mt-2">
-                    {active && <span className="flex items-center gap-1 text-xs" style={{ color: "var(--brand)" }}><IoCheckmarkCircle /> Actif</span>}
-                    {defTheme === t.key && <span className="text-[10px] uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>défaut</span>}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          <ThemeAccordion themes={THEMES} theme={theme} isAdmin={isAdmin} defTheme={defTheme} hasard={hasard}
+            onPick={(k, n) => { setTheme(k); sfx("select"); toast.success(`Thème ${n}`); }} onDefault={setDefaultTheme} onHasard={toggleHasard}
+            fams={siteSettings?.theme_fams || {}} onFam={async (k, f) => { await updateSettings({ ...siteSettings, theme_fams: { ...(siteSettings?.theme_fams || {}), [k]: f } }); toast.success("Thème rangé"); refetchSite(); }} />
         </Section>
 
         <Section title="Accessibilité" extra="— confort de lecture">
@@ -1049,17 +1115,8 @@ export default function Settings() {
         </Section>
 
         <Section title="Crédits" extra="— les artistes derrière l'apparence">
-          <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Portraits, icônes et décors de la Station viennent d'artistes qui partagent leur travail. Merci à eux.</p>
-          <div className="grid gap-2" data-testid="credits">
-            {CREDITS.map((c) => (
-              <div key={c.what} className="p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }}>
-                <div className="text-[10px] uppercase tracking-widest mb-1" style={{ color: "var(--brand)" }}>{c.what}</div>
-                <div className="font-semibold" style={{ color: "var(--text-primary)" }}>{c.by}</div>
-                <div className="text-sm" style={{ color: "var(--text-secondary)" }}>{c.pack} · {c.license}{c.note ? ` · ${c.note}` : ""}</div>
-                {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-xs underline" style={{ color: "var(--text-secondary)" }}>{c.url.replace(/^https?:\/\//, "")}</a>}
-              </div>
-            ))}
-          </div>
+          <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Portraits, icônes, interfaces, décors et tableaux de la Station viennent d'artistes qui partagent leur travail. Merci à eux.</p>
+          <CreditList cat="apparence" testid="credits" />
         </Section>
 
         </>)}
@@ -1073,7 +1130,12 @@ export default function Settings() {
           <input data-testid="music-volume-slider" type="range" min="0" max="1" step="0.05" value={musicVolume} onChange={(e) => setMusicVolume(parseFloat(e.target.value))} className="w-full mt-2 mb-5" style={{ accentColor: "var(--brand)" }} />
           <label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Volume de l'interface ({Math.round(uiVolume * 100)}%)</label>
           <input data-testid="ui-volume-slider" type="range" min="0" max="1" step="0.05" value={uiVolume} onChange={(e) => { setUiVolume(parseFloat(e.target.value)); }} onMouseUp={() => sfx("select")} onTouchEnd={() => sfx("select")} className="w-full mt-2" style={{ accentColor: "var(--brand)" }} />
+          <AmbientVolume />
           {isAdmin && <LaunchSoundPick vol={muted ? 0 : uiVolume} />}
+        </Section>
+
+        <Section title="Albums" extra="— ouvre un album pour voir ses titres">
+          <AlbumBrowser admin />
         </Section>
 
         <Section title="Pistes & ambiances" extra="— choisis ou ajoute">
@@ -1085,6 +1147,10 @@ export default function Settings() {
           <UiSoundPicker theme={theme} soundPack={soundPack} setPack={setPack} themeSfx={themeSfx} setThemeSfx={setThemeSfx} />
         </Section>
 
+        <Section title="Crédits" extra="— les artistes derrière le son">
+          <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Bruitages, musiques et sons d'ambiance : qui les a faits, sous quelle licence, et où les retrouver.</p>
+          <CreditList cat="son" testid="credits-son" />
+        </Section>
         </>)}
 
         {tab === "compte" && (<>
@@ -1185,7 +1251,7 @@ export default function Settings() {
           </Section>
 
             <Section title="Annonces aux visiteurs" extra="— préviens d'une nouveauté"><AnnouncementsManager /></Section>
-            <Section title="Messages de bienvenue" extra="— écran d'entrée"><WelcomeMessagesManager /></Section>
+            <Section title="Messages de bienvenue" extra="— la bulle du lapin"><WelcomeMessagesManager /></Section>
             <Section title="Catégories"><CategoryManager /></Section>
             <Section title="Abonnés newsletter"><SubscribersManager /></Section>
 
@@ -1240,14 +1306,14 @@ function SiteIdentity() {
   const refreshTab = (t) => document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach((l) => { const u = new URL(l.href, window.location.href); u.searchParams.set("v", t); l.href = u.toString(); });
   const putIcon = async (data, label) => { setBusy(true); try { await api.put("/site/icon", { data }); const t = Date.now(); setV(t); refreshTab(t); toast.success(label ? `Favicon « ${label} » appliqué` : data ? "Nouvelle icône enregistrée" : "Icône Station Nexus rétablie"); } catch { toast.error("Image invalide ou trop lourde"); } setBusy(false); };
   const [picked, setPicked] = useState(() => { try { return localStorage.getItem("sx_favicon_pick") || ""; } catch { return ""; } });
-  const pickFav = async (f) => { if (f.base) { await putIcon(""); setPicked("origine"); try { localStorage.setItem("sx_favicon_pick", "origine"); } catch {} return; } try { await putIcon(await faviconPng(f.src), f.label); setPicked(f.key); try { localStorage.setItem("sx_favicon_pick", f.key); } catch {} } catch { toast.error("Le favicon n'a pas pu être créé"); } };
-  const onIcon = async (file) => { if (!file) return; try { await putIcon(await toPng(file)); } catch { toast.error("Image invalide"); } };
+  const pickFav = async (f) => { if (f.base) { await putIcon(""); setPicked("stationexus"); try { localStorage.setItem("sx_favicon_pick", "stationexus"); } catch {} return; } try { await putIcon(await faviconPng(f.src), f.label); setPicked(f.key); try { localStorage.setItem("sx_favicon_pick", f.key); } catch {} } catch { toast.error("Le favicon n'a pas pu être créé"); } };
+  const onIcon = async (file) => { if (!file) return; try { await putIcon(await toPng(file)); setPicked(""); try { localStorage.removeItem("sx_favicon_pick"); } catch {} } catch { toast.error("Image invalide"); } };
   const saveDesc = async () => { await updateSettings({ ...settings, site_description: desc.trim() }); toast.success("Description enregistrée"); refetch(); };
   const fs = { borderColor: "var(--border-c)", borderRadius: "var(--radius-base)", background: "var(--bg-secondary)", color: "var(--text-primary)" };
   return (
     <div className="flex flex-col md:flex-row gap-6">
       <div className="flex items-center gap-4">
-        <img src={`${API}/site/icon?size=128&v=${v}`} alt="Icône du site" data-testid="site-icon-preview" className="w-20 h-20 object-cover" style={{ borderRadius: 18, border: "1px solid var(--border-c)" }} />
+        <img key={v} src={FAVICONS.find((f) => f.key === picked)?.src || `${API}/site/icon?size=128&v=${v}`} onError={(e) => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = DEFAULT_FAVICON; } }} alt="Icône du site" data-testid="site-icon-preview" className="w-20 h-20 object-cover" style={{ borderRadius: 18, border: "1px solid var(--border-c)" }} />
         <div className="flex flex-col gap-2">
           <label className="text-sm px-3 py-2 border cursor-pointer text-center" style={fs} data-testid="site-icon-upload-label">
             {busy ? "Envoi…" : "Changer l'icône"}
@@ -1257,7 +1323,7 @@ function SiteIdentity() {
         </div>
       </div>
       <div className="flex-1">
-        <p className="text-xs mb-2" style={{ color: "var(--text-secondary)", letterSpacing: ".12em" }}>FAVICON · VARIANTES DU RÉTICULE</p>
+        <p className="text-xs mb-2" style={{ color: "var(--text-secondary)", letterSpacing: ".12em" }}>FAVICON · LE LAPIN ET SES VARIANTES</p>
         <div className="grid gap-2 mb-5" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(92px,1fr))" }} data-testid="favicon-gallery">
           {FAVICONS.map((f) => (
             <button key={f.key} type="button" disabled={busy} onClick={() => pickFav(f)} title={f.hint} data-testid={`favicon-${f.key}`}
@@ -1275,6 +1341,21 @@ function SiteIdentity() {
           <button type="button" data-testid="site-description-save" onClick={saveDesc} className="text-sm px-4 py-2" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>Enregistrer</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Volume des sons d'ambiance (pluie, vent, feu… des thèmes), séparé de la musique
+function AmbientVolume() {
+  const amb = useAmbient();
+  return (
+    <div className="mt-5" data-testid="ambient-volume">
+      <div className="flex items-center justify-between gap-3">
+        <label className="text-xs uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Volume de l'ambiance ({amb.muted ? "coupée" : `${Math.round(amb.vol * 100)}%`})</label>
+        <button type="button" data-testid="ambient-mute" onClick={() => setAmbientMuted(!amb.muted)} className="text-xs px-3 py-1 border" style={{ color: amb.muted ? "var(--brand)" : "var(--text-secondary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }}>{amb.muted ? "Remettre" : "Couper"}</button>
+      </div>
+      <input data-testid="ambient-volume-slider" type="range" min="0" max="1" step="0.05" value={amb.vol} onChange={(e) => { setAmbientVol(parseFloat(e.target.value)); if (amb.muted) setAmbientMuted(false); }} className="w-full mt-2" style={{ accentColor: "var(--brand)" }} />
+      <p className="text-[11px] mt-1" style={{ color: "var(--text-secondary)" }}>Pluie, vent, feu de bois… les sons qui accompagnent certains thèmes.</p>
     </div>
   );
 }

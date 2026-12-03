@@ -1,0 +1,460 @@
+[
+ {
+  "key": "cristal",
+  "label": "Cristal",
+  "hint": "Carillons de verre · magie claire",
+  "by": "Atelier Magicae (Bunnixia, Rin Hinasaki)",
+  "license": "Usage commercial et personnel ; crédit « Atelier Magicae » ; ne pas redistribuer les fichiers",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "crepuscule",
+  "label": "Crépuscule",
+  "hint": "Cloches feutrées · fin du jour",
+  "by": "Atelier Magicae (Bunnixia, Rin Hinasaki)",
+  "license": "Usage commercial et personnel ; crédit « Atelier Magicae » ; ne pas redistribuer les fichiers",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "sirene",
+  "label": "Sirène",
+  "hint": "Voix d'eau · chant lointain",
+  "by": "Atelier Magicae (Bunnixia, Rin Hinasaki)",
+  "license": "Usage commercial et personnel ; crédit « Atelier Magicae » ; ne pas redistribuer les fichiers",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "grimoire",
+  "label": "Grimoire",
+  "hint": "Fantasy · pages et sortilèges",
+  "by": "Atelier Magicae (Bunnixia, Rin Hinasaki)",
+  "license": "Usage commercial et personnel ; crédit « Atelier Magicae » ; ne pas redistribuer les fichiers",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "piano",
+  "label": "Piano",
+  "hint": "Quelques notes · salon calme",
+  "by": "Atelier Magicae (Bunnixia, Rin Hinasaki)",
+  "license": "Usage commercial et personnel ; crédit « Atelier Magicae » ; ne pas redistribuer les fichiers",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "heros",
+  "label": "Héros céleste",
+  "hint": "Aventure · fanfare légère",
+  "by": "Atelier Magicae (Bunnixia, Rin Hinasaki)",
+  "license": "Usage commercial et personnel ; crédit « Atelier Magicae » ; ne pas redistribuer les fichiers",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "ames",
+  "label": "Âmes",
+  "hint": "Sombre · murmures",
+  "by": "Atelier Magicae (Bunnixia, Rin Hinasaki)",
+  "license": "Usage commercial et personnel ; crédit « Atelier Magicae » ; ne pas redistribuer les fichiers",
+  "ev": {
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "sacre",
+  "label": "Sans peur",
+  "hint": "Gothique · cloches et souffle",
+  "by": "Atelier Magicae (Bunnixia, Rin Hinasaki)",
+  "license": "Usage commercial et personnel ; crédit « Atelier Magicae » ; ne pas redistribuer les fichiers",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "minimal",
+  "label": "Minimaliste",
+  "hint": "Clics nets · discret",
+  "by": "Nathan Gibson",
+  "license": "CC BY 4.0 · crédit Nathan Gibson",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "moderne",
+  "label": "Moderne",
+  "hint": "Interface d'app · doux",
+  "by": "Nathan Gibson",
+  "license": "CC BY 4.0 · crédit Nathan Gibson",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "retro",
+  "label": "Rétro",
+  "hint": "Bips 8-bit",
+  "by": "Nathan Gibson",
+  "license": "CC BY 4.0 · crédit Nathan Gibson",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "bois",
+  "label": "Bois",
+  "hint": "Blocs de bois · chaleureux",
+  "by": "Nathan Gibson",
+  "license": "CC BY 4.0 · crédit Nathan Gibson",
+  "ev": {
+   "hover": [
+    "hover0.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "back": [
+    "back0.mp3"
+   ],
+   "open": [
+    "open0.mp3"
+   ],
+   "close": [
+    "close0.mp3"
+   ],
+   "grant": [
+    "grant0.mp3"
+   ],
+   "oops": [
+    "oops0.mp3"
+   ]
+  }
+ },
+ {
+  "key": "scifi",
+  "label": "Sci-fi",
+  "hint": "Holo-interface · bips",
+  "by": "JDSherbert",
+  "license": "Libre de droits · crédit JDSherbert obligatoire",
+  "ev": {
+   "back": [
+    "back0.mp3",
+    "back1.mp3"
+   ],
+   "hover": [
+    "hover0.mp3",
+    "hover1.mp3"
+   ],
+   "nav": [
+    "nav0.mp3",
+    "nav1.mp3"
+   ],
+   "oops": [
+    "oops0.mp3",
+    "oops1.mp3"
+   ],
+   "close": [
+    "close0.mp3",
+    "close1.mp3"
+   ],
+   "open": [
+    "open0.mp3",
+    "open1.mp3"
+   ],
+   "select": [
+    "select0.mp3",
+    "select1.mp3"
+   ],
+   "grant": [
+    "grant0.mp3",
+    "grant1.mp3"
+   ]
+  }
+ }
+]

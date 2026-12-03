@@ -1,3 +1,4 @@
+import { addShortcut } from "@/components/atelier/Shortcuts";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { playPageTurn } from "@/lib/sound";
 import { createPortal } from "react-dom";
@@ -20,15 +21,15 @@ import { ROOMS, TYPES, UPCOMING, parseBook, readingTime } from "@/data/alexandri
 import { useAlexCatalog, refreshLibrary, resetLibrary, liveInfo, alexCatalog } from "@/lib/alexLive";
 import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
-import { playLaunch, getLaunchSound, useLaunchSync } from "@/lib/launchSound";
+import { playLaunch, getLaunchSound, useLaunchSync, launchFormatOf } from "@/lib/launchSound";
 import "@/components/nexus/nexus.css";
 import "@/components/nexus/launch.css";
 import Box3D from "@/components/nexus/Box3D";
 import { launchDuration } from "@/components/nexus/launchTiming";
 import "@/components/atelier/alexandrie.css";
 import { EtuiLaunch, edOf } from "@/components/atelier/AlexEdition";
-import { relOf } from "@/lib/jaquette";
-import { AlexSearch, CoverDialog, SpineDialog, Face, Grid, LS, NOEDITS, Reader, Room, asPaste, autoIllustrate, bareText, bodyEdit, imgSet, imgDel, bookNotes, bookToHtml, clean, keepMedia, errText, exportBook, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap } from "@/components/atelier/AlexCore";
+import { relOf, FORMATS } from "@/lib/jaquette";
+import { AlexSearch, CoverDialog, SpineDialog, Face, Grid, LS, NOEDITS, Reader, Room, asPaste, autoIllustrate, bareText, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, keepMedia, errText, exportBook, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap } from "@/components/atelier/AlexCore";
 setCatalog(alexCatalog().books);
 // compatibilité : les autres fichiers importaient ces pièces d'ici
 export { Face, Rail, Reader, CoverDialog, htmlToAlexBlocks } from "@/components/atelier/AlexCore";
@@ -158,7 +159,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
     finally { setIllBusy(false); }
   };
   // Vidéos : dans le texte collé du livre (ou sa copie), sinon dans le document de l'éditeur. Un livre du code reçoit une copie.
-  const editVideos = async (b, fn, htmlFn, ok) => {
+  const editVideos = async (b, fn, htmlFn, ok, fail = "La vidéo n'a pas pu être modifiée") => {
     const it = itemOf(b);
     try {
       if (it?.fields?.alexandrie?.src) { const src = fn(it.fields.alexandrie.src); await at.saveItem({ ...clean(it), content: bookToHtml(splitSrc(src).body), fields: { ...it.fields, alexandrie: { ...it.fields.alexandrie, src } } }); }
@@ -167,7 +168,19 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
         const made = await at.createItem({ kind: "document", title: r.title, content: bookToHtml(splitSrc(src).body), tags: ["alexandrie"], fields: { alexandrie: { of: b.id, src, base: VERSIONS[b.id]?.hash || "", room: b.room, type: b.type, sub: r.sub || "", about: r.about || "" } } });
         if (!made?.id) throw new Error("le serveur n'a pas créé la copie"); }
       toast.success(ok); sfx?.("select"); return true;
-    } catch (e) { console.error("[Alexandrie] vidéo", e); toast.error("La vidéo n'a pas pu être modifiée : " + errText(e)); return false; }
+    } catch (e) { console.error("[Alexandrie] vidéo", e); toast.error(fail + " : " + errText(e)); return false; }
+  };
+  // Corriger dans le livre : chaque passage modifié remplace son texte d'origine, à sa place dans le texte du livre
+  const fixText = async (b, edits) => {
+    const it = itemOf(b);
+    if (it && !it.fields?.alexandrie?.src) { toast.error("Ce livre vient de l'éditeur de documents : corrige-le avec « Modifier »."); return false; }
+    let miss = 0;
+    const fn = (parts) => edits.forEach((e) => { const p = parts[e.si]; if (p == null || !p.includes(e.old)) { miss++; return; } parts[e.si] = p.replace(e.old, () => e.x); });
+    const n = edits.length;
+    const ok = await editVideos(b, (src) => { const out = bodyEdit(src, fn); if (miss >= n) throw new Error("les passages n'ont pas été retrouvés dans le texte du livre"); return out; }, () => {},
+      `${n - miss} correction${n - miss > 1 ? "s" : ""} enregistrée${n - miss > 1 ? "s" : ""}`, "La correction n'a pas pu être enregistrée");
+    if (ok && miss) toast.warning(`${miss} passage${miss > 1 ? "s" : ""} non retrouvé${miss > 1 ? "s" : ""} : utilise « Modifier » pour ${miss > 1 ? "ceux-là" : "celui-là"}.`);
+    return ok;
   };
   const ytNodes = (doc, id) => [...doc.childNodes].filter((n) => n.nodeType === 1 && (n.innerHTML || "").includes(id));
   const swapVideo = (b, oldId, newId) => editVideos(b, (src) => bodyEdit(src, ytSwap(oldId, newId)), (doc) => ytNodes(doc, oldId).forEach((n) => { n.innerHTML = n.innerHTML.split(oldId).join(newId); }), "Vidéo remplacée");
@@ -191,8 +204,9 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   // Images dans la lecture (clic droit) : changer par la recherche, par une adresse, ou retirer
   const [imgFor, setImgFor] = useState(null); // { book, si, url }
   const onImage = async (book, action, si, url) => {
-    if (action === "del") { if (await labConfirm("Retirer cette image du livre ?")) editSrc(book, (src) => bodyEdit(src, imgDel(si)), "Image retirée"); return; }
-    if (action === "url") { const u = (await labPrompt("Adresse de la nouvelle image (https://…)", url || ""))?.trim(); if (u && /^https?:\/\//.test(u)) editSrc(book, (src) => bodyEdit(src, imgSet(si, u)), "Image remplacée"); else if (u) toast.error("Ce n'est pas une adresse d'image"); return; }
+    if (action === "del") { if (await labConfirm("Retirer cette image du livre ?")) editSrc(book, (src) => bodyEdit(src, imgDel(si, url)), "Image retirée"); return; }
+    if (action === "url") { const u = (await labPrompt("Adresse de la nouvelle image (https://…)", url || ""))?.trim(); if (u && /^https?:\/\//.test(u)) editSrc(book, (src) => bodyEdit(src, imgSet(si, u, "", url)), "Image remplacée"); else if (u) toast.error("Ce n'est pas une adresse d'image"); return; }
+    if (action.startsWith("mode:")) { const m = action.slice(5); editSrc(book, (src) => bodyEdit(src, imgMode(si, m, url)), m === "pleine" ? "Image en pleine page" : m ? "Image en silhouette" : "Image en mise en page normale"); return; }
     setImgFor({ book, si, url });
   };
   const revertEdit = async (b) => {
@@ -219,6 +233,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
     !upc && { id: "fav", label: favs.includes(b.id) ? "Retirer des coups de cœur" : "Coup de cœur", icon: favs.includes(b.id) ? <IoHeart size={14} /> : <IoHeartOutline size={14} />, onClick: () => toggleFav(b.id) },
     !upc && { id: "pdf", label: "Exporter en PDF", icon: <IoPrintOutline size={14} />, onClick: () => exportBook(b, covers[b.id], bookNotes(at, b.id, 0)) },
     "-",
+    !upc && { id: "format", label: "Format", icon: <IoColorPaletteOutline size={14} />, sub: [...FORMATS, ["", "Celui d'origine"]].map(([f, l]) => ({ id: "fmt-" + (f || "o"), label: ((spineOf(b.id)?.format || "") === f ? "✓ " : "") + l, onClick: () => { const { format: _f, ...rest } = spineOf(b.id) || {}; const v = f ? { ...rest, format: f } : rest; saveSpine(b.id, Object.keys(v).length ? v : null, f ? `Désormais : ${l.toLowerCase()}` : "Format d'origine remis"); } })) },
     !upc && { id: "spine", label: "Jaquette et reliure…", icon: <IoColorPaletteOutline size={14} />, onClick: () => setSpineFor(b) },
     { id: "cover", label: covers[b.id] ? "Changer l'artwork" : "Mettre un artwork", icon: <IoImageOutline size={14} />, onClick: () => setCoverFor(b) },
     covers[b.id] && { id: "uncover", label: "Retirer l'artwork", icon: <IoTrashOutline size={14} />, onClick: () => saveCover(b.id, "") },
@@ -348,13 +363,13 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   // Reliures : gardées dans la jaquette du livre (spines). Les anciennes « éditions reliées » y sont reprises.
   const editions = at.config?.alexandrie?.editions || NOEDITS;
   const spineOf = (id) => { const e = editions[id]; const sp = spines[id]; return e?.style && !sp?.reliure ? { ...(sp || {}), reliure: e.style, etui: e.etui ? "oui" : "" } : sp; };
-  const all = useMemo(() => [...books, ...mine].map((b) => { const sp = spineOf(b.id); if (!sp) return b; const x = { ...b, spine: sp }; return relOf(sp) ? { ...x, edition: relOf(sp), format: "livre" } : x; }), [books, mine, spines, editions]); // eslint-disable-line react-hooks/exhaustive-deps
+  const all = useMemo(() => [...books, ...mine].map((b) => { const sp = spineOf(b.id); if (!sp) return b; const x = { ...b, spine: sp, ...(sp.format ? { format: sp.format } : {}) }; return relOf(sp) ? { ...x, edition: relOf(sp), format: "livre" } : x; }), [books, mine, spines, editions]); // eslint-disable-line react-hooks/exhaustive-deps
   const [spineFor, setSpineFor] = useState(null);
-  const saveSpine = (id, v) => { const sp = { ...spines }; if (v) sp[id] = v; else delete sp[id]; const ed = { ...editions }; delete ed[id]; at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), spines: sp, editions: ed } }).then(() => { toast.success(v ? "Tranche habillée" : "Tranche d'origine remise"); sfx?.("select"); }, () => toast.error("La tranche n'a pas pu être enregistrée")); setSpineFor(null); };
+  const saveSpine = (id, v, msg) => { const sp = { ...spines }; if (v) sp[id] = v; else delete sp[id]; const ed = { ...editions }; delete ed[id]; at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), spines: sp, editions: ed } }).then(() => { toast.success(msg || (v ? "Tranche habillée" : "Tranche d'origine remise")); sfx?.("select"); }, () => toast.error("La tranche n'a pas pu être enregistrée")); setSpineFor(null); };
   // Un titre à paraître disparaît quand il est retiré, ou quand un de tes livres porte le même titre.
   // Titres à paraître ajoutés à la main (titre + sous-titre), gardés sur le serveur avec la bibliothèque
   const customUp = useMemo(() => (at.config?.alexandrie?.customUp || []).map((u) => ({ ...u, type: u.type || "recit", format: u.format || (u.room === "lore" ? "vhs" : u.room === "musique" ? "vinyle" : "livre") })), [at.config]);
-  const upcoming = useMemo(() => { const own = new Set(mine.map((b) => normT(b.title))); return [...customUp, ...UPCOMING].filter((u) => !hidUp.includes(u.id) && !own.has(normT(u.title))); }, [hidUp, mine, customUp]);
+  const upcoming = useMemo(() => { const own = new Set([...mine, ...BOOKS].map((b) => normT(b.title))); return [...customUp, ...UPCOMING].filter((u) => !hidUp.includes(u.id) && !own.has(normT(u.title))); }, [hidUp, mine, customUp]);
   const addUp = async (room) => {
     const title = (await labPrompt("Titre du livre à paraître"))?.trim(); if (!title) return;
     const sub = (await labPrompt("Sous-titre (facultatif)"))?.trim() || "";
@@ -383,7 +398,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   const openBook = (b) => {
     setSearch(false);
     const fmt = volLook(b).fmt;
-    playLaunch(muted ? 0 : uiVolume, getLaunchSound(fmt === "vhs" || fmt === "vinyle" ? fmt : "livre"));
+    playLaunch(muted ? 0 : uiVolume, getLaunchSound(launchFormatOf(fmt)));
     if (b.preview || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setReading(b); return; }
     setLaunching(b);
   };
@@ -477,7 +492,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
           <div className="ax-plan" data-testid="alex-plan">
             {ROOMS.map((r, i) => { const { here, up } = inRoom(r.key); const strip = [...here, ...up];
               return (
-                <button key={r.key} className={"ax-door" + (r.key === "lore" ? " wide" : "")} onClick={() => enter(r.key)} data-testid={`alex-door-${r.key}`} style={{ animationDelay: `${i * 45}ms` }}>
+                <button key={r.key} className={"ax-door" + (r.key === "lore" ? " wide" : "")} onClick={() => enter(r.key)} {...pressMenu(() => ({ title: r.label, entries: [{ label: "Entrer", onClick: () => enter(r.key) }, { label: "Ajouter aux raccourcis", onClick: () => addShortcut(at, { t: "view", v: "alexandrie", sub: r.key, label: `Alexandrie › ${r.label}` }) }] }))} data-testid={`alex-door-${r.key}`} style={{ animationDelay: `${i * 45}ms` }}>
                   <span className="ax-door-k" aria-hidden="true">{r.kanji}</span>
                   <span className="mono ax-door-n">SALLE {String(i + 1).padStart(2, "0")}<i>{here.length} À {r.format === "vhs" ? "VOIR" : "LIRE"} · {up.length} À VENIR</i></span>
                   <span className="ax-door-l">{r.label}</span>
@@ -520,7 +535,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
       {wish.length > 0 && <p className="ax-wishes mono">★ {wish.length} TITRE{wish.length > 1 ? "S" : ""} DEMANDÉ{wish.length > 1 ? "S" : ""} : {wish.map((id) => upcoming.find((u) => u.id === id)?.title).filter(Boolean).join(" · ")}</p>}
       {hidUp.length > 0 && <p className="ax-wishes mono">{hidUp.length} TITRE{hidUp.length > 1 ? "S" : ""} À PARAÎTRE RETIRÉ{hidUp.length > 1 ? "S" : ""} · <button className="ax-linkbtn" onClick={restoreUp} data-testid="alex-up-restore">LES REMETTRE</button></p>}
       {spineFor && <SpineDialog b={{ ...spineFor, format: fmtOf(books.find((x) => x.id === spineFor.id) || spineFor) }} current={spineOf(spineFor.id)} onSave={(v) => saveSpine(spineFor.id, v)} onClose={() => setSpineFor(null)} />}
-      {imgFor && <CoverDialog b={{ ...imgFor.book, title: imgFor.book.title }} current={imgFor.url} onClose={() => setImgFor(null)} onSave={(u) => { const f = imgFor; setImgFor(null); if (u === "") editSrc(f.book, (src) => bodyEdit(src, imgDel(f.si)), "Image retirée"); else if (u && u !== f.url) editSrc(f.book, (src) => bodyEdit(src, imgSet(f.si, u)), "Image remplacée"); }} />}
+      {imgFor && <CoverDialog b={{ ...imgFor.book, title: imgFor.book.title }} current={imgFor.url} onClose={() => setImgFor(null)} onSave={(u) => { const f = imgFor; setImgFor(null); if (u === "") editSrc(f.book, (src) => bodyEdit(src, imgDel(f.si, f.url)), "Image retirée"); else if (u && u !== f.url) editSrc(f.book, (src) => bodyEdit(src, imgSet(f.si, u, "", f.url)), "Image remplacée"); }} />}
       {coverFor && <CoverDialog b={coverFor} current={covers[coverFor.id]} def={DEFAULT_COVERS[coverFor.id]} onSave={(u) => saveCover(coverFor.id, u)} onClose={() => setCoverFor(null)} />}
       {search && <AlexSearch books={all} upcoming={upcoming} onClose={() => setSearch(false)} onOpen={openBook} onGoto={(b) => { setSearch(false); setRoom(b.room); setSel((s) => ({ ...s, [b.room]: b.id })); }} />}
       {paste && <AlexPaste initial={paste.text} editing={paste.title} onSave={savePaste} planLots={paste.title ? null : planLots} onSaveLots={saveLots} onClose={() => setPaste(null)} onPreview={(b) => setReading(b)} renderCover={(b) => <Face b={b} cover={b.coverUrl || covers[b.id]} />} />}
@@ -529,7 +544,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
           <i className="nx-lf-glow" aria-hidden="true" />
           <div className="nx-lf-obj">
             {edOf(launching)?.etui
-              ? <EtuiLaunch b={launching} em={launching.emblem || "書"}><Face b={launching} cover={covers[launching.id]} /></EtuiLaunch>
+              ? <EtuiLaunch b={launching} em={launching.emblem || "書"} cover={covers[launching.id]}><Face b={launching} cover={covers[launching.id]} /></EtuiLaunch>
               : <Box3D b={{ ...launching, format: volLook(launching).fmt, house: "ALEXANDRIE" }} cover={covers[launching.id]} open />}
           </div>
           <p className="nx-lf-t"><span className="mono">{volLook(launching).fmt === "vhs" ? "▶ PLAY" : volLook(launching).fmt === "vinyle" ? "◉ FACE A" : "OUVERTURE"}</span>{launching.title}</p>
@@ -538,7 +553,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
       {readingBook && (readingBook.preview
         ? <Reader key={readingBook.id + readingBook.words} book={readingBook} at={null} radio={radio} cover={readingBook.coverUrl} onClose={() => { sfx?.("close"); setReading(null); }} />
         : <Reader key={readingBook.id} book={readingBook} edition={edOf(readingBook)} at={at} startNotes={readNotes} radio={radio} cover={covers[readingBook.id]} onClose={() => { sfx?.("close"); setReading(null); setReadNotes(false); }}
-          onCover={() => setCoverFor(readingBook)} onModify={() => modifyBook(readingBook)} onImage={(a, si, u) => onImage(readingBook, a, si, u)} onIllustrate={() => illustrate(readingBook)} onSwap={(oldId, newId) => swapVideo(readingBook, oldId, newId)} onRemoveVideo={(id) => removeVideo(readingBook, id)} onAddVideo={(si, id, cap) => addVideo(readingBook, si, id, cap)}
+          onCover={() => setCoverFor(readingBook)} onModify={() => modifyBook(readingBook)} onImage={(a, si, u) => onImage(readingBook, a, si, u)} onIllustrate={() => illustrate(readingBook)} onSwap={(oldId, newId) => swapVideo(readingBook, oldId, newId)} onRemoveVideo={(id) => removeVideo(readingBook, id)} onAddVideo={(si, id, cap) => addVideo(readingBook, si, id, cap)} onFix={(edits) => fixText(readingBook, edits)}
           onDone={() => setStatus("read", readingBook.id, true)} />)}
     </section>
   );

@@ -110,7 +110,7 @@ function Poster({ it, idx, catLabel, soon, isAdmin, featured, onOpen, onEdit, on
 export default function Home() {
   const THEMES = useThemeList();
   const nav = useNavigate();
-  const { isAdmin, sfx, theme, setTheme, playAmbient } = useApp();
+  const { isAdmin, sfx, theme, setTheme, playAmbient, toggleWish, isWished } = useApp();
   const [tapeId, setTapeId] = useState(""); // une cassette du journal s'écoute sur place
   const nexus = useExperience() === "nexus"; // en Nexus, une entrée se lit directement (livre, VHS, vinyle, cassette)
   const openJournal = (e) => { sfx("select"); if (e.format === "cassette" || nexus) setTapeId(e.id); else nav(`/journal/${e.id}`); };
@@ -153,12 +153,20 @@ export default function Home() {
   const seenRef = useRef(new Set()); const visRef = useRef(new Set());
   // Entrées au défilement : chaque bloc reçoit .vu quand il arrive à l'écran
   const habKey = JSON.stringify([blocs.order, [...blocs.off], blocs.hab]);
+  // (l'accueil peut s'afficher après coup, au retour d'un monde : on attend qu'il soit là, et un filet montre ce qui est déjà à l'écran)
   useEffect(() => {
-    const root = sxRef.current; if (!root) return;
-    const els = [...root.querySelectorAll('.nb[class*="nb-in-"]:not(.vu)')]; if (!els.length) return;
-    if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("vu")); return; }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("vu"); seenRef.current.add(e.target.dataset.bloc); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
-    els.forEach((e) => io.observe(e)); return () => io.disconnect();
+    let io = null; let tries = 0; let t = null; let safe = null;
+    const show = (e) => { e.classList.add("vu"); seenRef.current.add(e.dataset.bloc); };
+    const arm = () => {
+      const root = sxRef.current; if (!root) { if (tries++ < 30) t = setTimeout(arm, 250); return; }
+      const els = [...root.querySelectorAll('.nb[class*="nb-in-"]:not(.vu)')]; if (!els.length) return;
+      if (!("IntersectionObserver" in window)) { els.forEach(show); return; }
+      io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
+      els.forEach((e) => io.observe(e));
+      safe = setTimeout(() => els.forEach((e) => { const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) show(e); }), 1800);
+    };
+    arm();
+    return () => { clearTimeout(t); clearTimeout(safe); io?.disconnect(); };
   }, [habKey]);
   // Un bloc hors de l'écran met ses animations en pause (classe .ecran quand il est visible)
   useEffect(() => {
@@ -439,7 +447,7 @@ export default function Home() {
                   <div className="dt">{nextDrop.title}</div>
                   <div className="ds">{nextDrop.tagline || nextDrop.synopsis || ""}</div>
                   <div className="cd"><Countdown /></div>
-                  <span className="notify" onClick={(e) => { e.stopPropagation(); sfx("select"); nav("/planning"); }}>⊕ Préviens-moi</span>
+                  <span className="notify" onClick={(e) => { e.stopPropagation(); sfx("select"); if (!toggleWish) { nav("/planning"); return; } toggleWish(nextDrop.id); toast.success(isWished?.(nextDrop.id) ? "Retirée de ta liste" : "Ajoutée à ta liste : tu seras prévenu des nouvelles du journal de bord"); }} data-testid="drop-notify">{isWished?.(nextDrop.id) ? "✓ Dans ma liste" : "⊕ Préviens-moi"}</span>
                 </div>
               </div>
             </section>

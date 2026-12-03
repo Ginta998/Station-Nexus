@@ -40,7 +40,11 @@ Avant même que tu ouvres les yeux, des voix te parlent. Ton cerveau reptilien, 
 
 Tu descends. On t'apprend que tu es policier. Que tu es venu, il y a quelques jours, enquêter sur un pendu, et que depuis tu as bu, chanté, cassé des choses, crié dans la rue que tu allais en finir avec le monde.
 
-En bas, un homme t'attend, calme, en veste orange, avec des lunettes : le lieutenant Kim Kitsuragi, d'un autre commissariat, envoyé pour t'aider. Il ne te juge pas. Ou très peu.
+En bas, un homme t'attend, calme, en veste de pilote orange, avec de petites lunettes rondes et un carnet : le lieutenant Kim Kitsuragi, du commissariat 57, envoyé pour t'aider. Il a ta voiture de service en tête, celle que tu as perdue, et il note tout. Il ne te juge pas. Ou très peu. Il hausse un sourcil.
+
+Kim sera ton partenaire pendant toute l'enquête, et le personnage le plus aimé du jeu. Il ne parle pas beaucoup. Il ne fait jamais la morale. Il te laisse être ridicule, t'empêche d'être dangereux, et, petit à petit, à force de te voir chercher la vérité malgré tout, il se met à croire en toi. Tu ne le mérites pas toujours. C'est ce qui rend son respect si précieux.
+
+Dehors, il fait froid. Le vent vient de la mer et sent le sel et le gasoil. Sur le quai, des grues immobiles, des conteneurs, des grévistes qui fument. Derrière l'auberge, un gamin perché sur un mur lance des pierres sur le pendu et te crie des insultes. Il s'appelle Cuno. Il parle de lui à la troisième personne. Cuno ne te dira rien. Cuno t'aimera peut-être, à la fin.
 
 # Martinaise
 
@@ -60,7 +64,9 @@ L'affaire est simple, en apparence. Derrière l'auberge, un homme a été pendu 
 
 @art g 3
 
-Le syndicat des dockers, dirigé par un homme énorme et rusé, Evrart Claire, est le suspect évident. Les jeunes ouvriers de son entourage disent avoir pendu le mercenaire eux-mêmes, en représailles. Ils mentent.
+Le syndicat des dockers, dirigé par un homme énorme et rusé, Evrart Claire, est le suspect évident. Evrart te reçoit dans un conteneur aménagé en bureau, à demi enfoncé dans un fauteuil, et te demande de petits services, avec un sourire de père Noël. Les jeunes ouvriers de son entourage, les Hardie, une bande de dockers qui boit au rez-de-chaussée de l'auberge, disent avoir pendu le mercenaire eux-mêmes, en représailles. Ils mentent, et ils mentent mal.
+
+De l'autre côté, la compagnie a envoyé une négociatrice, Joyce Messier, une femme élégante et lucide qui t'attend sur un bateau, et qui t'explique calmement que si l'affaire n'est pas réglée vite, les collègues du mort viendront la régler eux-mêmes.
 
 Il te faut décrocher le corps, qui pend depuis une semaine. L'examiner. Interroger les gens. Écouter les voix dans ta tête. Faire des erreurs. Et peu à peu, comprendre.
 
@@ -112,9 +118,13 @@ L'enquête avance. Tu découvres que Lely n'a pas été pendu vivant. Il a été
 
 @art 2 | La vérité.
 
+Celle qui a organisé tout le reste, c'est Ruby, la chef des Hardie, qui a fui dans les marais avant ton arrivée. Quand tu la retrouves, cachée dans une cabane, elle te tend un piège : une machine qui fait monter dans ta tête une peur panique, comme une vague. Tu peux t'en sortir, ou ne pas t'en sortir. Elle ne sait pas non plus qui a tiré.
+
+Klaasje, elle, disparaît par une fenêtre, un matin, en sautant de balcon en balcon. Elle te laisse un baiser, une cigarette, ou rien, selon ce que tu as été pour elle.
+
 Mais qui a tiré ? Une balle venue de loin. De la mer.
 
-Avant de le trouver, il y a le Tribunal. Les camarades de Lely, des mercenaires lourdement armés, viennent réclamer vengeance. Une négociation dans une cour, au milieu d'une foule. Elle tourne mal. Des gens meurent, selon tes choix et selon les dés. Toi aussi, tu peux être blessé.
+Avant de le trouver, il y a le Tribunal. Les camarades de Lely, des mercenaires lourdement armés, viennent réclamer vengeance. Ils sont trois, en armures de combat, dans la cour de l'auberge, face aux dockers armés de fusils. Tu essaies de parler. Tout le monde a le doigt sur la détente. Un mot de travers, et la fusillade éclate. Des gens meurent, selon tes choix et selon les dés. Toi aussi, tu tombes. Kim peut être blessé : il sera évacué, et tu finiras l'enquête sans lui, avec Cuno pour seul partenaire, ce qui est à la fois hilarant et terriblement triste.
 
 Puis tu prends un bateau. Sur un îlot, dans les ruines d'un ancien fort de la révolution, vit un vieillard : Iosef Lilianovich Dros. Un ancien soldat communiste, qui n'est jamais redescendu, qui vit seul dans le fort depuis cinquante ans. C'est lui. Il a tiré sur le mercenaire, à une distance immense, par haine de ce qu'il représentait, par jalousie, par désespoir. Il est l'image vivante de la révolution trahie, devenue aigreur.
 
@@ -130,7 +140,11 @@ C'est peut-être une hallucination. C'est le moment le plus doux de tout le jeu.
 
 # La fin
 
-Tes collègues de commissariat arrivent en bateau. Ils te regardent. Ils savent ce que tu as fait ces derniers jours. Ils jugent ton enquête, ton comportement, ce que tu es devenu. Et Kim, celui qui t'a suivi sans rien dire, peut te dire, s'il t'a vu changer, qu'il serait honoré de travailler à nouveau avec toi.
+Tes collègues de commissariat arrivent en bateau. Ceux du 41, ton commissariat : Jean Vicquemare, ton ancien partenaire, épuisé de te ramasser, et d'autres qui te regardent comme on regarde un homme qu'on croyait perdu. Ils savent ce que tu as fait ces derniers jours. Ils jugent ton enquête, ton comportement, ce que tu es devenu. On te rend parfois ton insigne, ton arme, que tu avais semés dans la ville.
+
+Et Kim, celui qui t'a suivi sans rien dire, peut te dire, s'il t'a vu changer, qu'il serait honoré de travailler à nouveau avec toi. Il y a peu de phrases, dans le jeu vidéo, qui pèsent autant après tant d'heures passées à se tromper.
+
+Il n'y a pas de rédemption complète. Dora ne reviendra pas. Revachol restera en ruine. Mais un homme qui s'était effacé a passé quelques jours à essayer d'être quelqu'un, et quelqu'un l'a vu.
 
 @art 8
 

@@ -63,6 +63,14 @@ Le Sans-Nom découvre que son dos est couvert de tatouages. Ce sont des instruct
 
 Car le Sans-Nom est immortel. Quand il meurt, il se relève. Mais chaque mort lui prend une partie de sa mémoire, parfois toute. Il a vécu des centaines de vies, peut-être plus, et il ne se souvient d'aucune.
 
+# La Ruche et Pharod
+
+Le Sans-Nom sort de la Morgue et entre dans Sigil. Le premier quartier qu'il traverse s'appelle la Ruche. Des ruelles de rouille sous un ciel couleur de fumée, des lames qui hérissent les toits, des cadavres qu'on traîne dans la boue, des ramasseurs de morts qui les vendent à la Morgue au poids. Des voix partout, des marchandages, des menaces. Le Sans-Nom marche là-dedans sans savoir qui il est, et tout le monde semble le reconnaître.
+
+@art 8
+
+Il cherche Pharod, le nom inscrit sur son dos. Pharod est le roi des ramasseurs de cadavres, un vieux bossu qui vit au fond d'un village enfoui sous la Ruche, au milieu des ordures et des os. C'est lui qui a trouvé le Sans-Nom mort et l'a vendu à la Morgue. Pharod a sa propre peur : il sait qu'il ira aux enfers, et il cherche un objet, une sphère de bronze, qui pourrait le sauver. Il envoie le Sans-Nom la chercher. Au retour, Pharod est tué, et sa fille adoptive, Annah, une jeune tieffeline aux cheveux roux et à la queue nerveuse, suit le Sans-Nom en jurant qu'elle n'en a rien à faire.
+
 # Les compagnons
 
 Presque tous les compagnons du Sans-Nom l'ont déjà rencontré. Il ne s'en souvient pas. Eux, si.
@@ -70,6 +78,8 @@ Presque tous les compagnons du Sans-Nom l'ont déjà rencontré. Il ne s'en souv
 @art g 3
 
 Morte, le crâne, a une dette envers lui qu'il ne dit pas. Annah, une jeune tieffeline à la langue acérée, la fille adoptive de Pharod. Dak'kon, un githzerai, un guerrier mystique à la lame changeante, qui doit au Sans-Nom une obéissance absolue, et qui en souffre. Fall-From-Grace, une succube, une démone de la séduction qui a choisi la chasteté et tient une maison où l'on vient pour converser. Ignus, un mage qui brûle en permanence, un ancien élève du Sans-Nom, à qui il a appris à aimer le feu jusqu'à la folie. Nordom, un modron, une petite machine d'un plan de l'ordre absolu, qui s'est détaché de son réseau. Vhailor, une armure vide, animée par une seule conviction, la justice.
+
+Morte cache le pire : il vient du Pilier des Crânes, une colonne de têtes de menteurs et de traîtres plantée aux enfers, qui hurlent pour l'éternité. Une ancienne incarnation du Sans-Nom l'en a arraché. Morte ne l'a pas suivi par amitié, au début, mais par dette, et parce qu'il a peur d'y retourner. Dak'kon, lui, a perdu la foi de son peuple, et c'est le Sans-Nom qui la lui a rendue, dans une autre vie, en échange d'un serment. Il porte un livre de pierre, le Cercle de Zerthimon, dont il récite les cercles comme des prières, et sa lame change de forme selon la clarté de son esprit.
 
 Chacun d'eux est le fruit d'une décision prise par une ancienne incarnation du Sans-Nom. Le jeu est, au fond, un procès : celui d'un homme qui doit répondre de tous les autres qu'il a été.
 
@@ -95,6 +105,16 @@ Ravel la lui a donnée. Mais pour cela, elle a séparé l'homme de sa mortalité
 
 Ravel lui pose aussi la question qui traverse tout le jeu. Qu'est-ce qui peut changer la nature d'un homme ? Le jeu ne donne pas de réponse unique. Chaque joueur répond à sa manière, et la réponse dit qui il est.
 
+> What can change the nature of a man? | Ravel Puzzlewell, Planescape: Torment
+
+# Curst et Trias
+
+Pour trouver le Transcendant, le Sans-Nom doit sortir de Sigil. Il passe par la ville de Curst, une ville de traîtres et de menteurs, posée à la frontière d'un plan-prison. Dans les souterrains de Curst est enchaîné Trias, un ange déchu, un déva aux ailes brisées, qui dit connaître le chemin de la Forteresse des Regrets.
+
+@art g 5
+
+Trias parle bien. Il parle de justice, de rédemption, de ce que le Sans-Nom pourrait réparer. Il l'envoie dans les enfers de Baator chercher ce qui lui manque. Et pendant ce temps, Curst glisse : la ville tout entière, chargée de trop de trahisons, bascule dans Carceri, le plan-prison. Trias, qu'on appelle le Traître, trahit le Sans-Nom à son tour. Il faut le vaincre pour qu'il révèle enfin le chemin.
+
 # Le Transcendant
 
 Pendant toute l'aventure, quelque chose observe le Sans-Nom. Une silhouette, qu'on appelle le Transcendant. Il tue ceux qui pourraient aider le Sans-Nom à se souvenir.
@@ -107,7 +127,7 @@ Il l'attend dans la Forteresse des Regrets, une citadelle au cœur d'un plan de 
 
 # La fin
 
-Dans la Forteresse, le Sans-Nom affronte ses propres incarnations, puis le Transcendant. Il peut le combattre. Il peut aussi, si le joueur a appris assez de choses sur lui-même, simplement lui parler, et le convaincre de revenir en lui.
+La Forteresse des Regrets est faite des regrets de tous ceux qui sont morts à cause du Sans-Nom. Ses murs gémissent. Les ombres y sont si nombreuses qu'elles forment une marée. Le Transcendant y tue les compagnons du Sans-Nom, un par un, sous ses yeux, pour le briser. Le Sans-Nom peut les ramener à la vie, s'il en a la force. Puis il affronte ses propres incarnations, les hommes qu'il a été, le Bon, le Pragmatique, le Paranoïaque, qui lui parlent avec sa propre voix. Enfin, le Transcendant. Il peut le combattre. Il peut aussi, si le joueur a appris assez de choses sur lui-même, simplement lui parler, et le convaincre de revenir en lui.
 
 @art 3 | La fin.
 

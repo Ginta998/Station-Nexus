@@ -1,12 +1,13 @@
 import { openJaquette } from "@/components/nexus/JaquetteHost";
 import { CreditLine } from "@/components/nexus/Credits";
+import { editUnivers } from "@/components/nexus/UniversHost";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLaunchSync } from "@/lib/launchSound";
-import { useJaqDefault, mergeJaq, edOfIt, kindOfCreation } from "@/lib/jaquette";
+import { useJaqDefault, mergeJaq, edOfIt, kindOfCreation, FORMAT_KEYS } from "@/lib/jaquette";
 import { useNavigate } from "react-router-dom";
-import { IoColorPaletteOutline, IoPlay, IoClose, IoMusicalNotes, IoLinkOutline, IoDocumentTextOutline, IoArrowUndo, IoCreateOutline, IoStar, IoStarOutline } from "react-icons/io5";
+import { IoColorPaletteOutline, IoPlay, IoClose, IoMusicalNotes, IoLinkOutline, IoDocumentTextOutline, IoArrowUndo, IoCreateOutline, IoStar, IoStarOutline, IoBookmark, IoBookmarkOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { posterUrl, bgUrl, updateCreation } from "@/lib/api";
+import { posterUrl, bgUrl, updateCreation, listJournal } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
 import { Face, Rail } from "@/components/atelier/AlexCore";
@@ -17,12 +18,13 @@ import "@/components/nexus/nexus.css";
 
 // L'objet qui porte une œuvre : un livre pour ce qui se lit, une cassette pour ce qui se regarde ou se joue, un vinyle pour ce qui s'écoute.
 export const fmtOfCreation = (it, catLabel = "") => {
-  if (["livre", "vhs", "vinyle"].includes(it.object_format)) return it.object_format; // choisi dans l'éditeur
+  if (FORMAT_KEYS.includes(it.jaquette?.format)) return it.jaquette.format; // choisi dans Jaquette et reliure
+  if (FORMAT_KEYS.includes(it.object_format)) return it.object_format; // choisi dans l'éditeur
   if (/musi|son|album|audio|disque|ost/i.test(`${it.category} ${catLabel}`)) return "vinyle";
   if (["episodes", "film", "game"].includes(it.launch_type)) return "vhs";
   return "livre";
 };
-const FMT_LABEL = { livre: "LIVRE", vhs: "CASSETTE", vinyle: "DISQUE" };
+const FMT_LABEL = { livre: "LIVRE", vhs: "CASSETTE", vinyle: "DISQUE", bd: "BD", manga: "MANGA", tableau: "TABLEAU", cd: "CD" };
 const UNIT = { chapters: "chapitre", episodes: "épisode" };
 const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 
@@ -46,7 +48,7 @@ function progressOf(it) {
 export default function NexusHome({ all = [], cats = [], settings, query = "", view = "rails", toolbar, onEditItem, onFeature, isFeatured, hideQuick = false }) {
   useLaunchSync();
   const nav = useNavigate();
-  const { sfx, playAmbient, isAdmin, favorites = [], uiVolume = 0.6, muted } = useApp();
+  const { sfx, playAmbient, isAdmin, favorites = [], uiVolume = 0.6, muted, wishlist = [], toggleWish, isWished } = useApp();
   const qc = useQueryClient();
   const [sel, setSel] = useState(null);       // œuvre choisie : sa notice est ouverte
   const [mapCat, setMapCat] = useState("__all__");
@@ -74,6 +76,24 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
 
   // Coups de cœur : les œuvres marquées d'un cœur, de la plus récente à la plus ancienne
   const favs = useMemo(() => { const byId = Object.fromEntries(books.map((x) => [x.id, x])); return [...favorites].reverse().map((id) => byId[id]).filter(Boolean); }, [books, favorites]);
+  // Ma liste : les œuvres attendues ; une nouvelle du journal de bord (publiée après l'ajout) les marque « NOUVEAU »
+  const wished = useMemo(() => { const byId = Object.fromEntries(books.map((x) => [x.id, x])); return [...wishlist].reverse().map((id) => byId[id]).filter(Boolean); }, [books, wishlist]);
+  const [news, setNews] = useState({}); // id → dernière entrée nouvelle
+  useEffect(() => {
+    if (!wishlist.length) return undefined; let alive = true;
+    listJournal({ limit: 60 }).then((d) => {
+      if (!alive) return; const list = Array.isArray(d) ? d : d?.items || d?.entries || [];
+      let seen = {}; try { seen = JSON.parse(localStorage.getItem("sx_wish_seen") || "{}"); } catch (_) { /* rien */ }
+      const out = {};
+      list.filter((e) => e.published !== false && wishlist.includes(e.creation_id)).forEach((e) => { const at = e.created_at || e.date || ""; if (at > (seen[e.creation_id] || "") && (!out[e.creation_id] || at > (out[e.creation_id].created_at || out[e.creation_id].date || ""))) out[e.creation_id] = e; });
+      setNews(out);
+      const ids = Object.keys(out); if (!ids.length) return;
+      const first = out[ids[0]]; const w = books.find((x) => x.id === ids[0]);
+      toast(`Du nouveau sur ${w?.title || "une œuvre de ta liste"}`, { description: first.title || "Une nouvelle page du journal de bord", action: { label: "Lire", onClick: () => { markSeen(ids[0]); nav(`/journal/${first.id}`); } }, duration: 9000 });
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [wishlist.join(","), books.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const markSeen = (id) => { try { const seen = JSON.parse(localStorage.getItem("sx_wish_seen") || "{}"); seen[id] = new Date().toISOString(); localStorage.setItem("sx_wish_seen", JSON.stringify(seen)); } catch (_) { /* rien */ } setNews((n) => { const m = { ...n }; delete m[id]; return m; }); };
   const cur = sel && books.find((x) => x.id === sel);
   const arcCur = (cur && arcList.includes(cur) && cur) || arcList[0];
   const pick = (id) => { sfx?.("nav"); setSel(id); };
@@ -85,11 +105,13 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
   const menuFor = (x) => () => ({ title: x.title, entries: [
     { label: "Lancer", icon: <IoPlay size={14} />, onClick: () => start(x) },
     { label: "Voir la notice", icon: <IoDocumentTextOutline size={14} />, onClick: () => pick(x.id) },
+    toggleWish && (x.up || isWished?.(x.id)) && { label: isWished?.(x.id) ? "Retirer de ma liste" : "Ajouter à ma liste", icon: isWished?.(x.id) ? <IoBookmark size={14} /> : <IoBookmarkOutline size={14} />, onClick: () => { toggleWish(x.id); toast.success(isWished?.(x.id) ? "Retirée de ta liste" : "Ajoutée à ta liste : tu seras prévenu des nouvelles du journal de bord"); } },
     playAmbient && { label: "Écouter l'ambiance", icon: <IoMusicalNotes size={14} />, onClick: () => playAmbient(x.id) },
     isAdmin && x.it && onEditItem && "-",
-    isAdmin && x.it && { label: "Jaquette et reliure…", icon: <IoColorPaletteOutline size={14} />, onClick: () => openJaquette({ id: x.id, b: x, cover: covers[x.id] }) },
+    isAdmin && x.it && { label: "Jaquette et reliure…", icon: <IoColorPaletteOutline size={14} />, onClick: () => onEditItem ? onEditItem(x.it, "objet") : openJaquette({ id: x.id, b: x, cover: covers[x.id] }) },
     isAdmin && x.it && onEditItem && { label: "Modifier la création", icon: <IoCreateOutline size={14} />, onClick: () => onEditItem(x.it) },
     isAdmin && x.it && onEditItem && { label: "Crédits…", icon: <IoCreateOutline size={14} />, onClick: () => onEditItem(x.it, "credits") },
+    isAdmin && x.it && { label: "Ranger dans un univers…", icon: <IoCreateOutline size={14} />, onClick: () => editUnivers({ ids: [x.id] }) },
     isAdmin && x.it && onFeature && { label: isFeatured?.(x.id) ? "Retirer de la une" : "Mettre à la une", icon: isFeatured?.(x.id) ? <IoStar size={14} /> : <IoStarOutline size={14} />, onClick: () => onFeature(x.it) },
     isAdmin && { label: "Mettre de face (en tête du rayon)", icon: <IoArrowUndo size={14} />, onClick: () => toFront(x) },
     "-",
@@ -172,6 +194,20 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
                 <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {x.roomLabel.toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{p ? p.label : x.up ? "À VENIR" : "LANCER"}</small>{p && <span className="nx-qbar"><i style={{ width: `${Math.round(p.ratio * 100)}%` }} /></span>}</span>
               </button>
             ); })}
+          </div>
+        </section>
+      )}
+
+      {wished.length > 0 && !query && (
+        <section className="nx-quick nx-favs nx-wish" data-testid="nx-wish">
+          <div className="seclabel"><div className="lt"><h2>Ma liste</h2><span className="kj">待</span></div><span className="mono nx-favn">{wished.length} À VENIR</span></div>
+          <div className="nx-qrow">
+            {wished.map((x) => (
+              <button key={x.id} className="nx-qcard" onClick={() => { if (news[x.id]) { markSeen(x.id); nav(`/journal/${news[x.id].id}`); } else start(x); }} {...pressMenu(menuFor(x))} data-testid={`nx-wish-${x.id}`}>
+                <span className="nx-qart"><Face b={x} cover={covers[x.id]} upcoming={x.up} />{news[x.id] && <i className="nx-wish-new mono">NOUVEAU</i>}</span>
+                <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {x.roomLabel.toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{news[x.id] ? `✦ ${news[x.id].title || "JOURNAL DE BORD"}` : "◷ DANS TA LISTE"}</small></span>
+              </button>
+            ))}
           </div>
         </section>
       )}

@@ -1,3 +1,5 @@
+import { useThemeOverride, isAtelierThemed, setAtThemePref } from "@/lib/atTheme";
+import { isAlbumId, albumKeyOf, albumOf, trackUrl, albumPos, setAlbumPos, hourTrack, hasTrack, loadMusicStatus } from "@/lib/albums";
 import { THEMES } from "@/lib/themes";
 import { useThemeState, baseOf, sceneOf, themeDef, isCustomKey, isOsKey } from "@/lib/themeStore";
 import { useAuth } from "@/context/AuthContext";
@@ -44,7 +46,10 @@ function fadeTo(audio, target, ms, onDone) {
 export function AppProvider({ children }) {
   const rawTheme = localStorage.getItem(LS.theme);
   const storedTheme = THEMES.some((t) => t.key === rawTheme) || isCustomKey(rawTheme) || isOsKey(rawTheme) ? rawTheme : null;
-  const [theme, setThemeState] = useState(() => storedTheme || "abysse");
+  const [stationTheme, setThemeState] = useState(() => storedTheme || "abysse");
+  // Dans l'Atelier, son thème à soi peut remplacer celui de la Station (voir lib/atTheme)
+  const atOverride = useThemeOverride();
+  const theme = atOverride || stationTheme;
   // admin = uniquement le compte administrateur connecté
   const { user: authUser } = useAuth();
   const realAdmin = !!authUser?.is_admin || DEV_LOCAL;
@@ -118,6 +123,15 @@ export function AppProvider({ children }) {
     });
   }, []);
   const isFavorite = useCallback((id) => favorites.includes(id), [favorites]);
+  // ---- ma liste : les œuvres à venir que le visiteur attend (étagère « Ma liste », nouvelles du journal de bord) ----
+  const [wishlist, setWishlist] = useState(() => { try { return JSON.parse(localStorage.getItem("sx_wishlist") || "[]"); } catch { return []; } });
+  const toggleWish = useCallback((id) => {
+    setWishlist((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]; localStorage.setItem("sx_wishlist", JSON.stringify(next));
+      // le journal de bord vu jusqu'ici : seules les nouvelles d'après comptent
+      if (!prev.includes(id)) { try { const seen = JSON.parse(localStorage.getItem("sx_wish_seen") || "{}"); seen[id] = new Date().toISOString(); localStorage.setItem("sx_wish_seen", JSON.stringify(seen)); } catch (_) { /* rien */ } }
+      return next; });
+  }, []);
+  const isWished = useCallback((id) => wishlist.includes(id), [wishlist]);
 
   // ---- announcements read-state (notification badge) ----
   const [seenAnnouncements, setSeenAnn] = useState(() => {
@@ -177,6 +191,8 @@ export function AppProvider({ children }) {
   const [playingId, setPlayingId] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [appPlaying, setAppPlaying] = useState(false);
+  // Album en cours (ambiance « album:<clé> ») : le morceau qui joue, pour l'afficher
+  const [albumTrack, setAlbumTrack] = useState(null);
 
   const cardAudio = useRef(null);
   const appAudio = useRef(null);
@@ -184,7 +200,7 @@ export function AppProvider({ children }) {
   const mediaActiveRef = useRef(false); // synchronous guard: immersive media (cinema) owns the audio
 
   if (!cardAudio.current && typeof Audio !== "undefined") { cardAudio.current = new Audio(); cardAudio.current.loop = true; }
-  if (!appAudio.current && typeof Audio !== "undefined") { appAudio.current = new Audio(); appAudio.current.loop = true; }
+  if (!appAudio.current && typeof Audio !== "undefined") { appAudio.current = new Audio(); appAudio.current.loop = true; if (window.__NX_PREVIEW) window.__nxAppAudio = appAudio.current; }
 
   useEffect(() => { localStorage.removeItem(LS.pin); }, []);
   const tstate = useThemeState();
@@ -214,10 +230,12 @@ export function AppProvider({ children }) {
   useEffect(() => {
     const h = document.documentElement; h.setAttribute("data-textscale", textScale);
     const apply = () => {
-      const s = window.screen || {}; const small = Math.min(s.width || 9999, s.height || 9999) < 768 && window.matchMedia?.("(pointer:coarse)").matches;
+      const s = window.screen || {}; const side = Math.min(s.width || 9999, s.height || 9999); const coarse = window.matchMedia?.("(pointer:coarse)").matches;
+      const small = side < 768 && coarse; const tablet = !small && coarse && side <= 1100 && !window.matchMedia?.("(any-pointer:fine)").matches;
       const mv = document.querySelector('meta[name="viewport"]');
-      if (small) {
-        const z = zoomOf(textScale, true); const land = window.matchMedia?.("(orientation: landscape)").matches;
+      h.toggleAttribute("data-tablet", tablet);
+      if (small || tablet) {
+        const z = zoomOf(textScale, tablet ? "tablet" : true); const land = window.matchMedia?.("(orientation: landscape)").matches;
         const w = (land ? Math.max : Math.min)(s.width, s.height);
         h.style.setProperty("--uiz", "1");
         mv?.setAttribute("content", z === 1 ? "width=device-width, initial-scale=1, viewport-fit=cover" : `width=${Math.round(w / z)}, initial-scale=${z}, viewport-fit=cover`);
@@ -277,24 +295,50 @@ export function AppProvider({ children }) {
     }).catch(() => {});
   }, []); // eslint-disable-line
 
+  // Charge un morceau d'album dans le lecteur de la Station (lien signé R2) ; i absent = là où on en était
+  // (Towball's Crossing commence par le morceau de l'heure qu'il est)
+  const loadAlbumTrack = useCallback(async (a, key, i) => {
+    const al = albumOf(key); if (!al || !al.tracks.length) return false;
+    await loadMusicStatus();
+    const N = al.tracks.length; let k = i ?? (hourTrack(al) >= 0 ? hourTrack(al) : albumPos(key)); k = ((k % N) + N) % N;
+    // seuls les morceaux présents sur le serveur (ou R2) jouent : on passe à celui d'après
+    let tries = 0; while (!hasTrack(al.tracks[k].file) && tries++ < N) k = (k + 1) % N;
+    if (!hasTrack(al.tracks[k].file)) return false;
+    const t = al.tracks[k]; let n2 = (k + 1) % N; while (!hasTrack(al.tracks[n2].file) && n2 !== k) n2 = (n2 + 1) % N; const nx = al.tracks[n2];
+    let u = ""; try { u = await trackUrl(t.file, [nx.file]); } catch (_) { u = ""; }
+    if (!u) return false;
+    a.loop = false; a.src = u; a.dataset.track = String(k); setAlbumPos(key, k); setAlbumTrack({ key, i: k, title: t.title, by: al.by, album: al.title, n: al.tracks.length });
+    return true;
+  }, []);
   // app ambience control (never overlaps with a card ambient)
   const startAppAmbience = useCallback(() => {
     const a = appAudio.current;
     if (!a || !ambienceId || muted || muteMusic) return;
+    if (document.documentElement.hasAttribute("data-intro")) return; // pendant le splash, on n'entend que lui
     if (mediaActiveRef.current) return;           // cinema / immersive media owns the channel
     if (cardActiveRef.current) return;            // a card ambient owns the audio channel
     if (cardAudio.current && !cardAudio.current.paused) return; // card still audible (during fade)
     if (!a.paused && a.dataset.aid === ambienceId) return; // already playing this track
-    if (a.dataset.aid !== ambienceId) { a.src = ambienceUrl(ambienceId); a.dataset.aid = ambienceId; }
+    // Un album : le morceau vient de R2 par un lien signé (demandé au serveur), on lance quand il est prêt
+    if (isAlbumId(ambienceId) && (a.dataset.aid !== ambienceId || !a.src)) { a.dataset.aid = ambienceId; loadAlbumTrack(a, albumKeyOf(ambienceId)).then((ok) => { if (ok && a.dataset.aid === ambienceId) { a.volume = 0; a.play().then(() => { setAppPlaying(true); fadeTo(a, musicVolume * 0.85, 500); }).catch(() => setAppPlaying(false)); } }); return; }
+    if (a.dataset.aid !== ambienceId) { a.src = ambienceUrl(ambienceId); a.dataset.aid = ambienceId; a.loop = jbRef.current.mode === "loop"; }
     a.volume = 0;
-    a.play().then(() => { setAppPlaying(true); fadeTo(a, musicVolume * 0.85, 500); }).catch(() => setAppPlaying(false));
+    a.play().then(() => { setAppPlaying(true); fadeTo(a, musicVolume * 0.85, 500); }).catch(() => {
+      setAppPlaying(false);
+      // mêmes règles que la musique d'une œuvre : relance au premier geste si le navigateur a refusé le son
+      const evs = ["pointerdown", "touchend", "keydown"];
+      const retry = () => { evs.forEach((e) => window.removeEventListener(e, retry, true)); if (mediaActiveRef.current || cardActiveRef.current || !a.paused) return; a.play().then(() => { setAppPlaying(true); fadeTo(a, musicVolume * 0.85, 500); }).catch(() => {}); };
+      evs.forEach((e) => window.addEventListener(e, retry, { capture: true, once: true, passive: true }));
+    });
   }, [ambienceId, muted, muteMusic, musicVolume]);
+  // la musique démarre juste après le splash
+  useEffect(() => { const h = () => startAppAmbience(); window.addEventListener("sx-entered", h); return () => window.removeEventListener("sx-entered", h); }, [startAppAmbience]);
 
   const stopAppAmbience = useCallback((immediate) => {
     const a = appAudio.current; if (!a) return;
     setAppPlaying(false);
     if (immediate || a.paused) { a.pause(); }
-    else { fadeTo(a, 0, 250, () => a.pause()); }
+    else { fadeTo(a, 0, 600, () => a.pause()); }
   }, []);
 
   useEffect(() => {
@@ -305,9 +349,15 @@ export function AppProvider({ children }) {
   // Jukebox : boucle sur une piste, enchaînement dans l'ordre, ou aléatoire sans répétition avant la fin du cycle
   const jbRef = useRef({ id: ambienceId, mode: playMode, bag: [], errors: 0 });
   jbRef.current.id = ambienceId; jbRef.current.mode = playMode;
-  useEffect(() => { if (appAudio.current) appAudio.current.loop = playMode === "loop"; jbRef.current.bag = []; }, [playMode]);
-  const nextAmbience = useCallback(async () => {
+  useEffect(() => { if (appAudio.current) appAudio.current.loop = playMode === "loop" && !isAlbumId(jbRef.current.id); jbRef.current.bag = []; }, [playMode]);
+  const nextAmbience = useCallback(async (dir = 1) => {
     const j = jbRef.current;
+    if (isAlbumId(j.id)) { // dans un album : morceau suivant (ou au hasard), sans quitter l'album
+      const a = appAudio.current; const key = albumKeyOf(j.id); const al = albumOf(key); if (!a || !al) return;
+      const cur = +(a.dataset.track || 0); const nxt = j.mode === "shuffle" ? Math.floor(Math.random() * al.tracks.length) : cur + (dir < 0 ? -1 : 1);
+      if (await loadAlbumTrack(a, key, nxt)) a.play().then(() => { setAppPlaying(true); a.volume = musicVolumeRef.current * 0.85; }).catch(() => {});
+      return;
+    }
     let ids = [];
     try { ids = (await listAmbiences()).map((x) => x.id); } catch (_) { return; }
     if (!ids.length) return;
@@ -322,15 +372,23 @@ export function AppProvider({ children }) {
     const a = appAudio.current;
     if (next === j.id && a) { a.currentTime = 0; a.play().catch(() => {}); return; }
     setAmbienceId(next); localStorage.setItem(LS.ambience, next);
-  }, []);
+  }, [loadAlbumTrack]);
   useEffect(() => {
     const a = appAudio.current; if (!a) return;
-    const onEnded = () => { if (jbRef.current.mode !== "loop") { jbRef.current.errors = 0; nextAmbience(); } };
-    const onError = () => { if (jbRef.current.mode !== "loop" && a.src && jbRef.current.errors++ < 5) nextAmbience(); };
+    const onEnded = () => { if (jbRef.current.mode !== "loop" || isAlbumId(jbRef.current.id)) { jbRef.current.errors = 0; nextAmbience(); } }; // un album s'enchaîne toujours
+    const onError = () => { if ((jbRef.current.mode !== "loop" || isAlbumId(jbRef.current.id)) && a.src && jbRef.current.errors++ < 5) nextAmbience(); };
     const onPlaying = () => { jbRef.current.errors = 0; };
     a.addEventListener("ended", onEnded); a.addEventListener("error", onError); a.addEventListener("playing", onPlaying);
     return () => { a.removeEventListener("ended", onEnded); a.removeEventListener("error", onError); a.removeEventListener("playing", onPlaying); };
   }, [nextAmbience]);
+  const musicVolumeRef = useRef(musicVolume); musicVolumeRef.current = musicVolume;
+  // Lancer un album (au début, ou à un morceau précis) sur le lecteur de la Station
+  const playAlbum = (key, i = 0) => {
+    const a = appAudio.current; const id = "album:" + key; setAlbumPos(key, i);
+    if (muted) toggleMute(); if (muteMusic) toggleMusic();
+    if (ambienceId === id && a) { loadAlbumTrack(a, key, i).then((ok) => ok && a.play().then(() => { setAppPlaying(true); a.volume = musicVolume * 0.85; }).catch(() => {})); return; }
+    if (a) a.dataset.aid = ""; selectAmbience(id);
+  };
   const setPlayMode = (m) => { setPlayModeState(m); localStorage.setItem(LS.playMode, m); };
 
   const startRef = useRef(startAppAmbience);
@@ -342,7 +400,9 @@ export function AppProvider({ children }) {
     return () => events.forEach((e) => window.removeEventListener(e, kick));
   }, []);
 
-  const setTheme = (t) => { setThemeState(t); localStorage.setItem(LS.theme, t); };
+  // temp : un essai (éditeur de thème, aperçu) qui ne devient jamais le thème enregistré du visiteur
+  // Dans l'Atelier avec son thème à soi, changer de thème change celui de l'Atelier, pas celui que voient les visiteurs
+  const setTheme = (t, temp = false) => { if (isAtelierThemed() && !temp) { setAtThemePref(t); return; } setThemeState(t); if (!temp) localStorage.setItem(LS.theme, t); };
   const setMusicVolume = (v) => setMusicVolumeState(v);
   const setUiVolume = (v) => setUiVolumeState(v);
   const setPack = (p) => { setSoundPack(p); localStorage.setItem(LS.pack, p); };
@@ -392,7 +452,13 @@ export function AppProvider({ children }) {
     a.play().then(() => {
       setPlayingId(id); setIsPlaying(true);
       if (!muted) fadeTo(a, musicVolume, 400);
-    }).catch(() => { setPlayingId(id); setIsPlaying(false); });
+    }).catch(() => {
+      setPlayingId(id); setIsPlaying(false);
+      // tablette / téléphone : le navigateur refuse le son avant un premier geste — on relance au premier toucher
+      const src = a.src; const evs = ["pointerdown", "touchend", "keydown"];
+      const retry = () => { evs.forEach((e) => window.removeEventListener(e, retry, true)); if (a.src !== src || !cardActiveRef.current || mediaActiveRef.current) return; a.play().then(() => { setIsPlaying(true); if (!muted) fadeTo(a, musicVolume, 400); }).catch(() => {}); };
+      evs.forEach((e) => window.addEventListener(e, retry, { capture: true, once: true, passive: true }));
+    });
   }, [playingId, isPlaying, musicVolume, muted, startAppAmbience, stopAppAmbience]);
 
   const stopAmbient = useCallback(() => {
@@ -409,11 +475,12 @@ export function AppProvider({ children }) {
 
   // Immersive media mode (Cinema): only the film's sound plays. Silence app ambience + card ambient
   // and block the auto-restart, then restore everything on exit.
-  const enterMediaMode = useCallback(() => {
+  // fade : un jeu qui démarre (Arcade) — la musique et l'ambiance s'éteignent en fondu au lieu d'être coupées net
+  const enterMediaMode = useCallback((fade = false) => {
     mediaActiveRef.current = true;
-    stopAppAmbience(true);
+    stopAppAmbience(fade !== true);
     const a = cardAudio.current;
-    if (a && !a.paused) { a.pause(); a.currentTime = 0; }
+    if (a && !a.paused) { if (fade === true) fadeTo(a, 0, 600, () => { a.pause(); a.currentTime = 0; }); else { a.pause(); a.currentTime = 0; } }
     cardActiveRef.current = false;
     setIsPlaying(false); setPlayingId(null);
   }, [stopAppAmbience]);
@@ -514,13 +581,13 @@ export function AppProvider({ children }) {
   }, [playAmbient, startAppAmbience]);
 
   const value = {
-    theme, setTheme, isAdmin, realAdmin, spectator, setSpectator,
+    theme, stationTheme, setTheme, isAdmin, realAdmin, spectator, setSpectator,
     musicVolume, setMusicVolume, uiVolume, setUiVolume, muted, toggleMute,
     muteSfx, muteMusic, toggleSfx, toggleMusic,
     soundPack, setPack, themeSfx, setThemeSfx, customSounds, setCustom, sfx,
-    ambienceId, selectAmbience, appPlaying, playMode, setPlayMode, nextAmbience,
+    ambienceId, selectAmbience, appPlaying, playMode, setPlayMode, nextAmbience, albumTrack, playAlbum,
     profile, saveProfile, clearProfile,
-    favorites, toggleFavorite, isFavorite, ytMini, setYtMini,
+    favorites, toggleFavorite, isFavorite, wishlist, toggleWish, isWished, ytMini, setYtMini,
     seenAnnouncements, markAnnouncementsSeen,
     playingId, isPlaying, playAmbient, stopAmbient, playReading, endReading, primeAudio,
     playReadingUrl, toggleReadingUrl, pauseReading, resumeReading, getReadingAudio,

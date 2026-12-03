@@ -28,6 +28,7 @@ export const DEFAULT_COVERS = {
   ...both("deus-ex", steam(6910)),
   ...both("final-fantasy-xiii", steam(292120)),
   ...both("final-fantasy-xii", steam(595520)),
+  ...both("final-fantasy-xiv", steam(39210)),
   ...both("skyrim", steam(489830)),
   ...both("limbo", steam(48000)),
   ...both("inside", steam(304430)),
@@ -54,7 +55,7 @@ export const mergeCovers = (local, saved, bad) => Object.fromEntries(Object.entr
 
 // Termes de recherche SteamGridDB quand le titre français ou court ne suffit pas.
 export const SGDB_TERMS = {
-  "final-fantasy-xiii": "Final Fantasy XIII", "final-fantasy-xii": "Final Fantasy XII: The Zodiac Age", nier: "NieR:Automata", "dark-souls": "Dark Souls Remastered", sekiro: "Sekiro: Shadows Die Twice",
+  "final-fantasy-xiii": "Final Fantasy XIII", "final-fantasy-xii": "Final Fantasy XII: The Zodiac Age", "final-fantasy-xiv": "Final Fantasy XIV Online", nier: "NieR:Automata", "dark-souls": "Dark Souls Remastered", sekiro: "Sekiro: Shadows Die Twice",
   "xenoblade-chronicles": "Xenoblade Chronicles: Definitive Edition", skyrim: "The Elder Scrolls V: Skyrim", pathologic: "Pathologic 2", "disco-elysium": "Disco Elysium", "deus-ex": "Deus Ex", "fear-hunger": "Fear & Hunger",
   "planescape-torment": "Planescape: Torment", "silent-hill-2": "Silent Hill 2", "shadow-of-the-colossus": "Shadow of the Colossus", "outer-wilds": "Outer Wilds",
   "warhammer-40-000": "Warhammer 40,000", alien: "Alien: Isolation", stalker: "S.T.A.L.K.E.R.: Shadow of Chernobyl", "psycho-pass": "Psycho-Pass: Mandatory Happiness",

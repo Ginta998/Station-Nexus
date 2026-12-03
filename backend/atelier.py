@@ -72,12 +72,15 @@ class ConfigIn(BaseModel):
     music_title: Optional[str] = None
     hidden_apps: Optional[List[str]] = None
     shortcuts: Optional[List[Dict[str, Any]]] = None
+    at_theme: Optional[str] = None  # le thème de l'Atelier ("" = comme la Station) ; les visiteurs ne le voient jamais
+    menu: Optional[Dict[str, Any]] = None  # le menu de l'Atelier : espaces (pages en onglets), pages masquées
     focus_vids: Optional[List[Dict[str, Any]]] = None
     playlists: Optional[List[dict]] = None
     cover_ratio: Optional[str] = None
     gcal_pont: Optional[bool] = None
     radio: Optional[List[Dict[str, Any]]] = None
     alexandrie: Optional[Dict[str, Any]] = None
+    arcade: Optional[Dict[str, Any]] = None  # sons d'allumage des consoles…
     backlog: Optional[List[Dict[str, Any]]] = None
     yt_sync: Optional[Dict[str, Any]] = None
     portal_ambience: Optional[str] = None

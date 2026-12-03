@@ -46,6 +46,7 @@ import CyberOverlay from "@/components/CyberOverlay";
 import CosmicBackground from "@/components/CosmicBackground";
 import ThemeRuntime from "@/components/ThemeRuntime";
 import LaunchHost from "@/components/nexus/LaunchHost";
+import UniversHost from "@/components/nexus/UniversHost";
 import JaquetteHost from "@/components/nexus/JaquetteHost";
 import ObjectViewer from "@/components/nexus/ObjectViewer";
 import { ThemeLoader } from "@/components/ThemeStudio";
@@ -159,6 +160,7 @@ function App() {
           <ThemeRuntime />
           <LaunchHost />
           <JaquetteHost />
+          <UniversHost />
           <ObjectViewer />
           <ThemeLoader />
           <SiteMeta />

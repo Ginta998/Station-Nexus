@@ -42,13 +42,11 @@
 @keyframes scxTile{from{transform:translateX(0)}to{transform:translateX(calc(var(--tw) * -1))}}
 @media (prefers-reduced-motion:reduce){.scx-dl,.scx-dl i{animation:none!important;transform:none!important}}
 
-/* Téléphone en portrait : le décor (fait pour l'écran large) n'est plus étiré jusqu'à n'être que des pixels.
-   Il garde sa hauteur naturelle en bas de l'écran, et le ciel est prolongé au-dessus avec sa propre couleur. */
+/* Téléphone en portrait : le décor couvre tout l'écran (on recadre sur les côtés), jamais de bande de couleur unie en haut */
 @media (max-aspect-ratio:4/5){
-  .scx-decor{background:var(--top,#000)}
-  .scx-flat{top:auto;height:calc(100vw / var(--ar) * 1.3);background-size:auto 100%}
-  .scx-flat::before{content:"";position:absolute;left:0;right:0;top:0;height:28%;background:linear-gradient(var(--top,#000),transparent)}
+  .scx-flat{background-size:cover;background-position:center bottom}
 }
+
 
 /* Lumière du décor (jour, aube, heure dorée, nuit) : un étalonnage sur l'image et un voile coloré, sans mode de fusion (fluide) */
 .scx-decor>:is(.scx-flat,.scx-dl){transition:filter 1.6s ease}
@@ -82,3 +80,8 @@ html[data-lumiere="nuit"] .scx-astre.a-soleil{opacity:0}
 .nx-dec-pop button span{position:absolute;left:0;right:0;bottom:0;padding:12px 7px 4px;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent);color:#fff;font-size:11px;text-align:left}
 .nx-dec-pop button.auto{grid-column:1/-1;aspect-ratio:auto;min-height:36px;background:transparent;color:var(--text-primary);border:1px solid var(--border-c);font:600 12px var(--font-body,sans-serif)}
 .nx-dec-pop button.auto.on{border-color:var(--brand);color:var(--brand)}
+/* Les tableaux : cadrés au centre, avec le grain de la toile par-dessus */
+.scx-decor.toile .scx-flat{background-position:center}
+.scx-decor.toile::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
+@media (max-aspect-ratio:4/5){.scx-decor.toile .scx-flat{background-position:center}}

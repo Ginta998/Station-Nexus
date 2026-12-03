@@ -69,6 +69,16 @@ Sombronce, une planète faite de ronces, plus grande à l'intérieur qu'à l'ext
 
 Et une comète, l'Intrus, qui traverse le système sur une orbite très allongée. Et une lune qui n'est jamais au même endroit quand on la regarde.
 
+# Les astronautes
+
+Tu n'es pas le premier Âtrien parti dans l'espace. Avant toi, cinq autres ont décollé, et ils sont toujours là-haut, chacun seul sur son astre, chacun avec un instrument qu'il joue pour passer le temps. Avec ton signaloscope, tu peux capter leur musique à travers le vide, et suivre le son jusqu'à eux.
+
+@art 9
+
+Esker siffle sur la Lune d'Âtrebois, tout près de chez toi, seul depuis si longtemps qu'il ne sait plus très bien combien. Chert, l'astronome, joue de la batterie sur une des Jumelles du sablier ; au fil des boucles, s'il a remarqué que les étoiles s'éteignent, il panique, puis il trouve une forme de paix. Riebeck, l'archéologue, gratte un banjo sur Cassecreux, au milieu des ruines nomaï ; il a peur du vide, peur du trou noir sous ses pieds, peur de tout, et il est parti quand même. Gabbro joue de la flûte dans un hamac, sur une île du Géant des profondeurs, entre deux cyclones ; il est le seul à avoir compris la boucle, lui aussi, parce qu'il était près d'une statue nomaï, et il a décidé de la vivre en faisant la sieste. Feldspar, le plus légendaire de tous, le premier à avoir posé le pied sur une autre planète, a disparu depuis longtemps. On entend son harmonica quelque part. Il est perdu au cœur de Sombronce, sur un petit astéroïde de ronces, et il n'a aucune envie d'être sauvé.
+
+Au village, il y a ceux qui sont restés : Slate, qui a construit ta fusée ; Hornfels, à l'observatoire ; Hal, qui a mis au point le traducteur qui te permet de lire les Nomaï ; et des enfants qui jouent à la cachette avec des modèles réduits de fusée. Ils parlent de toi comme d'un héros. Ils ne savent pas que tu as déjà vu le soleil exploser cent fois.
+
 # Les Nomaï
 
 Partout, il y a des ruines. Et sur les murs, des spirales d'écriture : les Nomaï écrivaient en conversations, chaque message répondant au précédent, comme des branches.
@@ -92,6 +102,14 @@ Alors ils ont imaginé un projet fou. Envoyer la sonde, et si elle ne trouve pas
 Mais pour envoyer des informations dans le passé, il faut une énergie colossale. L'énergie d'une supernova.
 
 Les Nomaï ont donc construit une station à côté du soleil, pour le faire exploser. Ils ont débattu. Certains trouvaient l'idée monstrueuse. Les autres répondaient que la boucle effacerait l'explosion : chaque fois, tout recommencerait. Ils ont essayé. La station n'a pas suffi. Le soleil n'a pas explosé.
+
+# Les grandes machines
+
+Les Nomaï ont laissé derrière eux des machines immenses, et chaque planète en cache une. Sur le Géant des profondeurs, au-dessus de l'océan, flotte le canon de sondes orbital : c'est lui qui, toutes les vingt-deux minutes, tire une sonde dans une direction au hasard pour chercher l'Œil. Sur Cassecreux, une ville suspendue au-dessus du trou noir, et une forge où les Nomaï ont appris à voyager en passant par un trou noir pour ressortir par un trou blanc, de l'autre côté du système. Près du soleil, une station abandonnée, la Station solaire, accrochée à l'étoile comme un pou à un géant. Et au cœur de la Jumelle de cendre, sous le sable qui coule, une chambre scellée qu'on ne peut atteindre que pendant quelques minutes à chaque boucle, quand le sable s'est vidé.
+
+@art 10
+
+Chaque lieu est une énigme, et chaque énigme est une leçon de physique déguisée : la gravité, le temps, la lumière, l'observation. Tu ne gagnes pas de puissance au fil du jeu. Tu gagnes seulement du savoir. C'est la seule chose qui survit à la boucle.
 
 # L'Intrus
 
@@ -153,7 +171,9 @@ L'extension ajoute un autre peuple. Caché dans le système, invisible aux instr
 
 Ses habitants, que les joueurs appellent les Étrangers, ont capté le signal de l'Œil bien avant les Nomaï. Ils sont venus. Ils ont compris ce que l'Œil était. Et cette vérité les a terrifiés : l'Œil annonçait la fin de leur univers. Alors ils ont décidé de ne plus savoir. Ils ont bloqué le signal pour que personne d'autre ne le trouve, et ils se sont réfugiés dans une simulation, un monde de rêve, où ils vivent pour toujours, morts dans la réalité.
 
-Un seul d'entre eux a voulu dire la vérité. Ils l'ont enfermé dans un caveau, seul, pour l'éternité. Quand tu le trouves, il ne parle pas ta langue non plus. Vous communiquez par des images.
+Un seul d'entre eux a voulu dire la vérité. Ils l'ont enfermé dans un caveau, seul, pour l'éternité, au fond de la simulation, derrière des portes qu'il faut ouvrir dans le noir, en tenant une petite lanterne, pendant que des silhouettes aux yeux brillants te cherchent entre les arbres. On découvre leur histoire par des bobines de diapositives qu'on projette sur les murs, image par image, sans un mot.
+
+Quand tu trouves le prisonnier, il ne parle pas ta langue non plus. Vous communiquez par des images, projetées sur un mur avec sa lanterne. Il te montre ce qu'il a voulu faire, et ce qu'on lui a fait. Tu lui montres, à ton tour, ce que tu as vu : l'Œil, et ce qui vient après la fin. Il comprend. Il pose sa lanterne, et monte dans une barque qui s'éloigne sur l'eau noire. Si tu l'as libéré, il apparaît à la toute fin, près du feu de camp, au bord de l'Œil, avec les autres.
 
 C'est l'autre réponse à la même question. Les Nomaï voulaient voir, et sont morts en cherchant. Les Étrangers ont vu, et ont refusé.
 

@@ -28,6 +28,8 @@ Pathologic est développé par Ice-Pick Lodge, un petit studio de Moscou, et sor
 
 @art g 2
 
+Le titre russe du jeu dit tout son programme : « Мор. Утопия », Mor. Utopia, c'est-à-dire « La Peste. L'Utopie ». Deux mots, deux mondes : la maladie qui monte du sol, et le rêve de verre qui défie la gravité. Tout le jeu se joue entre les deux. Le nom anglais, Pathologic, choisi pour l'exportation, garde la maladie et perd l'utopie.
+
 Le studio revendique des influences théâtrales et littéraires plus que vidéoludiques. Il présente ses jeux comme des expériences, pas comme des divertissements.
 
 # La ville
@@ -92,6 +94,14 @@ Des personnages masqués, les Tragédiens, jouent des scènes dans les rues, qui
 
 Le jeu entier est construit comme une pièce. Tu es un acteur, qui doit jouer son rôle avant la fin de la représentation. Et à certains moments, le décor se déchire, et l'on voit les coulisses.
 
+# Les enfants
+
+Il y a une autre ville dans la Ville : celle des enfants. Ils ont leurs bandes, leurs territoires, leurs règles, leurs jeux, et ils jouent même à la peste pendant que les adultes en meurent. Dans Pathologic 2, le Haruspice croise souvent Notkin, le petit chef d'une bande, qui devient son allié et son messager. Les enfants des grandes familles, eux, ont pris possession du Polyèdre : c'est leur royaume, la seule chose de la ville qui leur appartienne vraiment.
+
+@art g 6
+
+Le jeu prend ces enfants très au sérieux. Ils savent des choses que les adultes ignorent. Ils voient la ville comme un terrain de jeu, et c'est peut-être la vision la plus juste de toutes, puisque la fin secrète laisse entendre que le monde entier est un jeu d'enfants.
+
 # Ceux qui arrivent
 
 Au milieu de la quarantaine, les autorités envoient leurs représentants. Une Inquisitrice, Aglaya Lilich, chargée de juger qui est responsable de l'épidémie, et qui a ses propres plans. Puis un général, Block, avec une armée et des canons.
@@ -118,7 +128,17 @@ En 2019, Ice-Pick Lodge a refait le jeu de fond en comble, en se concentrant d'a
 
 @art 3 | Pathologic 2.
 
-Les autres personnages devaient suivre dans d'autres jeux. Le studio a toujours eu des moyens modestes, et le projet a avancé lentement.
+Les autres personnages devaient suivre dans d'autres jeux. Le studio a toujours eu des moyens modestes, et le projet a avancé lentement : il a fallu près de sept ans pour que le Bachelier ait le sien.
+
+# Pathologic 3
+
+La promesse d'un jeu par guérisseur a fini par être tenue, au moins pour le deuxième. Pathologic 3, consacré au Bachelier, Daniil Dankovsky, est sorti le 9 janvier 2026 sur ordinateur et sur PlayStation 5, puis sur Xbox deux semaines plus tard. Un prologue gratuit, Quarantine, l'avait précédé en 2025.
+
+@art 8
+
+On y retrouve la même ville, la même steppe, la même peste et les mêmes douze jours, mais vus par l'homme de la capitale, celui qui cherche le secret de l'immortalité et qui découvre une ville où la mort a pris le pouvoir. Le jeu ajoute une idée qui lui est propre : revenir à certains moments du passé pour changer une décision. Chez Ice-Pick Lodge, on se doute que ce pouvoir a un prix. Le jeu a divisé et fasciné, comme les deux premiers. Certains joueurs l'ont trouvé plus accessible, d'autres plus déroutant. Tous ont reconnu la patte du studio.
+
+Le Bachelier et le Haruspice ont maintenant chacun leur jeu. Ensemble, ils racontent la même catastrophe depuis deux rives : la science contre la terre, le progrès contre la tradition, la capitale contre la steppe. Aucun des deux n'a tout à fait raison.
 
 # Ce que tu peux en prendre
 

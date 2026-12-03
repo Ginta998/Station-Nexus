@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { bunnyHello } from "@/lib/social";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { IoClose, IoArrowForward } from "react-icons/io5";
@@ -107,7 +108,7 @@ const readSeen = () => { try { return JSON.parse(localStorage.getItem("sx_cb_see
 export default function CosmicBunny() {
   const { pathname } = useLocation();
   const nav = useNavigate();
-  const { sfx } = useApp();
+  const { sfx, profile } = useApp();
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
 
   const [entered, setEntered] = useState(() => sessionStorage.getItem("sx_entered") === "1");
@@ -123,6 +124,20 @@ export default function CosmicBunny() {
     window.addEventListener("scroll", on, { capture: true, passive: true });
     return () => { window.removeEventListener("scroll", on, { capture: true }); clearTimeout(t); };
   }, []);
+  // Le bonjour : sa vraie bulle s'ouvre toute seule, une fois par visite, juste après l'écran d'entrée.
+  // Elle « écrit » d'abord (trois points), puis dit un message des réglages avec le prénom, en faisant coucou.
+  const [greet, setGreet] = useState(null); // { text, typing }
+  const [snooze, setSnooze] = useState(false); // « Plus tard » : pas de conseils qui s'ouvrent seuls pendant cette visite
+  useEffect(() => {
+    if (!entered || !settings || hidden || !enabledGlobal) return undefined;
+    try { if (sessionStorage.getItem("sx_cb_hello") === "1") return undefined; sessionStorage.setItem("sx_cb_hello", "1"); } catch (_) { /* rien */ }
+    const text = bunnyHello(settings.welcome_messages, profile?.name);
+    const ts = [];
+    ts.push(setTimeout(() => { setGreet({ text, typing: true }); setOpen(true); setPose("wave"); try { sfx("select"); } catch (_) { /* rien */ } }, 700));
+    ts.push(setTimeout(() => setGreet((g) => g && { ...g, typing: false }), 700 + 1100));
+    ts.push(setTimeout(() => setPose("excited", 1800), 700 + 1100 + 400));
+    return () => ts.forEach(clearTimeout);
+  }, [entered, !!settings]); // eslint-disable-line react-hooks/exhaustive-deps -- une seule fois par visite
   const [idx, setIdx] = useState(0);
   const [bounce, setBounce] = useState(false);
   const [pose, setPoseState] = useState("neutral");
@@ -165,12 +180,12 @@ export default function CosmicBunny() {
 
 
   useEffect(() => {
-    if (!entered || hidden || tipsOff || !enabledGlobal) return;
+    if (!entered || hidden || tipsOff || !enabledGlobal || greet || snooze) return; // les conseils attendent la fin du bonjour
     if (!key || !tips.length || readSeen().includes(key)) return;
     const t = setTimeout(() => { setIdx(0); setOpen(true); setPose(key === "bunny_story" ? "moto" : "wave"); try { sfx("select"); } catch (_) {} }, ctxKey ? 500 : 900);
     return () => clearTimeout(t);
     // eslint-disable-next-line
-  }, [entered, hidden, tipsOff, enabledGlobal, key, tips.length]);
+  }, [entered, hidden, tipsOff, enabledGlobal, key, tips.length, !!greet, snooze]);
 
   // Gentle attention bounce when a context has unseen tips and the bubble is closed
   useEffect(() => {
@@ -184,7 +199,9 @@ export default function CosmicBunny() {
 
   const onHome = !ctxKey && pathToKey(pathname) === "home";
 
-  const closeTips = () => { if (key) markSeen(key); setOpen(false); setPose("sad", 2400); };
+  const closeTips = () => { if (greet) { setGreet(null); setOpen(false); setPose("thumbs", 1800); return; } if (key) markSeen(key); setOpen(false); setPose("sad", 2400); };
+  const pendingTips = !tipsOff && key && tips.length > 0 && !readSeen().includes(key);
+  const afterGreet = (toTips) => { setGreet(null); if (toTips) { setIdx(0); setOpen(true); setPose("thumbs"); try { sfx("nav"); } catch (_) { /* rien */ } } else { setSnooze(true); setOpen(false); setPose("excited", 2200); } };
   const next = () => {
     if (idx < tips.length - 1) { setIdx(idx + 1); setPose("thumbs"); try { sfx("nav"); } catch (_) {} }
     else { if (key) markSeen(key); setOpen(false); setPose("excited", 2600); try { sfx("select"); } catch (_) {} }
@@ -203,7 +220,24 @@ export default function CosmicBunny() {
 
   return (
     <div className={`cb-root ${onHome ? "cb-home" : ""}${away && !open ? " cb-away" : ""}`} data-testid="cosmic-bunny">
-      {open && tips.length > 0 && (
+      {open && greet && (
+        <div className="cb-bubble cb-greet" data-testid="cb-bubble">
+          <button className="cb-close" onClick={closeTips} data-testid="cb-close" aria-label="Fermer"><IoClose size={18} /></button>
+          <p className="cb-name"><span>COSMIC BUNNY</span><i>{greet.typing ? "ÉCRIT…" : "À L'INSTANT"}</i></p>
+          {greet.typing
+            ? <p className="cb-text cb-typing" aria-label="Cosmic Bunny écrit"><i /><i /><i /></p>
+            : <p className="cb-text cb-say" data-testid="cb-hello">{greet.text}</p>}
+          {!greet.typing && (
+            <div className="cb-actions">
+              {pendingTips
+                ? <><button className="cb-next" onClick={() => afterGreet(true)} data-testid="cb-greet-tips">Tu me fais visiter ? <IoArrowForward size={14} /></button>
+                  <button className="cb-mute" onClick={() => afterGreet(false)} data-testid="cb-greet-later">Plus tard</button></>
+                : <button className="cb-next" onClick={() => afterGreet(false)} data-testid="cb-greet-ok">Merci Bunny !</button>}
+            </div>
+          )}
+        </div>
+      )}
+      {open && !greet && tips.length > 0 && (
         <div className="cb-bubble" data-testid="cb-bubble">
           <button className="cb-close" onClick={closeTips} data-testid="cb-close" aria-label="Fermer les conseils"><IoClose size={18} /></button>
           <p className="cb-name"><span>COSMIC BUNNY</span><i>CONSEIL{tips.length > 1 ? ` ${String(idx + 1).padStart(2, "0")} / ${String(tips.length).padStart(2, "0")}` : ""}</i></p>

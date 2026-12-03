@@ -1,8 +1,9 @@
-// Splashs premium alignés sur le favicon (réticule HUD + 天) et la DA cosmique
+// Splashs premium : réticule HUD, hyperespace, éclipse — avec le lapin Stationexus au centre
+import { StationMark, StationWord } from "@/components/StationLogo";
 const Brand = ({ delay }) => (
   <div className="pi-brand" style={{ animationDelay: `${delay}s` }}>
-    <span className="pi-brand-w">STATION<b>NEXUS</b></span>
-    <span className="pi-brand-s">STATION · 天国 · ONLINE</span>
+    <span className="pi-brand-w pi-word"><StationWord /></span>
+    <span className="pi-brand-s">LÀ OÙ L'ART PREND VIE · ONLINE</span>
   </div>
 );
 const Corners = () => <div className="pi-corners" aria-hidden="true"><i /><i /><i /><i /></div>;
@@ -27,11 +28,11 @@ export function HudAnim() {
       <div className="pi-stack">
         <div className="pi-emblem">
           <Reticle />
-          <span className="pi-kanji">天</span>
+          <span className="pi-kanji pi-mk"><StationMark /></span>
         </div>
         <Brand delay={2.1} />
       </div>
-      <div className="pi-read mono"><span>SYS.BOOT</span><span>NAV-LINK ▸ OK</span><span>天-07</span></div>
+      <div className="pi-read mono"><span>SYS.BOOT</span><span>NAV-LINK ▸ OK</span><span>STX-07</span></div>
     </div>
   );
 }
@@ -47,7 +48,7 @@ export function WarpAnim() {
       <div className="pi-stack">
         <div className="pi-emblem late">
           <Reticle size="40vmin" delay={1.3} />
-          <span className="pi-kanji">天</span>
+          <span className="pi-kanji pi-mk"><StationMark /></span>
         </div>
         <Brand delay={2.2} />
       </div>
@@ -62,7 +63,7 @@ export function EclipseAnim() {
       <div className="pi-stack">
         <div className="pi-planet">
           <div className="corona" />
-          <div className="disk"><span className="pi-kanji">天</span></div>
+          <div className="disk"><span className="pi-kanji pi-mk"><StationMark /></span></div>
           <span className="diamond" />
         </div>
         <Brand delay={2.3} />

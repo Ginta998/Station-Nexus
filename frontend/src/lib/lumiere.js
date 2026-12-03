@@ -27,6 +27,14 @@ export const setDecorPick = (t, v) => { try { if (v) localStorage.setItem(dkey(t
 export const useDecorPick = (t) => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => readDec(t));
 export const decorList = (L) => { const l = [...new Set([L?.decor, ...(L?.decors || [])].filter(Boolean))]; return l; };
 const visitPick = (t, n) => { try { const k = "nx-decv-" + t; let v = sessionStorage.getItem(k); if (v == null || +v >= n) { v = String(Math.floor(Math.random() * n)); sessionStorage.setItem(k, v); } return +v; } catch (_) { return 0; } };
+// Toutes les X minutes : chaque visite commence par le PREMIER décor de la collection, puis avance
+const minutesIdx = (t, n, min) => { let t0 = Date.now(); try { const k = "nx-decm-" + t; const v = +sessionStorage.getItem(k); if (v > 0) t0 = v; else sessionStorage.setItem(k, String(t0)); } catch (_) {} return Math.floor((Date.now() - t0) / (min * 60000)) % n; };
+// Le décor affiché en ce moment (pour l'éditeur : « affiché maintenant »)
+export const decorNowIdx = (themeKey, L) => { const list = decorList(L); const mode = L?.decorMode || ""; if (list.length < 2) return 0;
+  if (mode === "visite") { try { const v = sessionStorage.getItem("nx-decv-" + themeKey); return v == null ? -1 : +v; } catch (_) { return -1; } }
+  if (mode === "minutes") return minutesIdx(themeKey, list.length, Math.max(1, +L?.decorMin || 10));
+  if (mode === "heure") return PERIODES.findIndex((p) => p[0] === periodeOf()) % list.length;
+  return 0; };
 export function useDecorCourant(themeKey, L) {
   const list = decorList(L); const mode = L?.decorMode || ""; const min = Math.max(1, +L?.decorMin || 10);
   const pick = useDecorPick(themeKey);
@@ -36,7 +44,7 @@ export function useDecorCourant(themeKey, L) {
   if (L?.decorPublic !== false && pick && list.includes(pick)) return pick;
   void tick;
   if (mode === "visite") return list[visitPick(themeKey, list.length)];
-  if (mode === "minutes") return list[Math.floor(Date.now() / (min * 60000)) % list.length];
+  if (mode === "minutes") return list[minutesIdx(themeKey, list.length, min)];
   if (mode === "heure") return list[PERIODES.findIndex((p) => p[0] === periodeOf()) % list.length];
   return list[0];
 }

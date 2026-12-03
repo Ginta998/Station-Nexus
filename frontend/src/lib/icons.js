@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 
 // Les icônes du menu (Nexus OS › Menu › Icônes) et de l'Atelier, dans le dessin d'un pack d'artiste.
 // Elles prennent la couleur du thème (jamais multicolores). D'origine : l'icône habituelle du composant.
-export const ICON_STYLES = [["", "D'origine"], ["arrondi", "Arrondi"], ["pixel", "Pixel"], ["cyber", "Cyber"], ["carnet", "Carnet"], ["8bit", "8-bit"], ["bloc", "Bloc"], ["hud", "HUD"], ["hexa", "Hexa"], ["kanji", "Kanji"], ["texte", "Texte"]];
+export const ICON_STYLES = [["", "D'origine"], ["arrondi", "Arrondi"], ["pixel", "Pixel"], ["cyber", "Cyber"], ["carnet", "Carnet"], ["8bit", "8-bit"], ["bloc", "Bloc"], ["hud", "HUD"], ["hexa", "Hexa"], ["pinceau", "Pinceau"], ["craie", "Craie"], ["aventure", "Aventure"], ["objets", "Pixel objets"], ["kanji", "Kanji"], ["texte", "Texte"]];
 // Packs d'artistes (voir Paramètres › Apparence › Crédits) : chaque icône est un masque, colorée par le thème.
 //   arrondi : Game Icon Pack · pixel : 1-bit Pixel Icons (Nikoichu, CC0) · cyber : Skill Icons Cyberpunk (CraftPix), complété en pixel
 //   carnet : Hand Drawn Icon Pack (Limofeus, CC0) — des objets de carnet de donjon, choisis pour évoquer chaque rubrique
+//            (la bobine du Cinéma, at-cinema, est dessinée pour la Station dans le même trait)
 const IMG = {};
 try { const ctx = require.context("../assets/iconpacks", true, /\.(png|webp)$/); ctx.keys().forEach((k) => { const m = k.match(/\.\/([^/]+)\/(.+)\.(png|webp)$/); if (m) (IMG[m[1]] = IMG[m[1]] || {})[m[2]] = ctx(k); }); } catch (_) { /* rien */ }
-export const IMG_PACKS = ["arrondi", "pixel", "cyber", "carnet", "8bit", "bloc", "hud", "hexa"];
+// pinceau, craie (SunGraphica), aventure (Wenrexa), objets (Crusenho) : les bibliothèques d'icônes de l'Atelier, réunies en packs complets (tools/build_libpacks.py)
+export const IMG_PACKS = ["arrondi", "pixel", "cyber", "carnet", "8bit", "bloc", "hud", "hexa", "pinceau", "craie", "aventure", "objets"];
 const PACKS = new Set(IMG_PACKS);
 
 export function useIconStyle() {
@@ -22,6 +24,8 @@ export function useIconStyle() {
   }, []);
   return v;
 }
+
+export const packNames = (pack) => Object.keys(IMG[pack] || {}).sort();
 
 export function PackIcon({ pack, name, size = 18, style }) {
   const src = IMG[pack]?.[name]; if (!src) return null;

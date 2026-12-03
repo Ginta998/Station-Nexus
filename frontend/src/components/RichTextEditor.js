@@ -7,6 +7,7 @@ import { MdFormatAlignLeft, MdFormatAlignCenter, MdFormatAlignRight, MdFormatAli
 import { uploadAsset, listAssets, assetUrl, listAmbiences, ambienceUrl, uploadJournalImage } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import { CoverDialog } from "@/components/atelier/AlexCore";
+import { showMenu } from "@/components/atelier/ContextMenu";
 import { IoLogoYoutube, IoSearch } from "react-icons/io5";
 
 // Insérer une image : depuis l'appareil, par un lien, ou en cherchant (Wikipédia, SteamGridDB avec ta clé du serveur), avec Pinterest et Google Images à portée.
@@ -240,6 +241,20 @@ export default function RichTextEditor({ value, onChange, placeholder = "Écris 
     } catch (_) { /* image refusée : rien n'est inséré */ }
     finally { setBusy(false); }
   };
+  // Clic droit sur une image du texte : sa mise en page à la lecture (normale, pleine page, silhouette), la changer, la retirer
+  const [imgEdit, setImgEdit] = useState(null);
+  const imgCtx = (e) => {
+    const im = e.target?.closest?.("img.sx-rich-img, img"); if (!im || im.closest(".sx-yt") || !ref.current?.contains(im)) return;
+    e.preventDefault(); e.stopPropagation();
+    const cur = im.getAttribute("data-mode") || "";
+    const setMode = (m) => { if (m) im.setAttribute("data-mode", m); else im.removeAttribute("data-mode"); emit(); };
+    showMenu(e.clientX, e.clientY, [
+      { id: "rimg-mode", label: "Mise en page", icon: <IoImageOutline size={14} />, sub: [["", "Normale"], ["pleine", "Pleine page"], ["contour", "Silhouette à droite"], ["contour-g", "Silhouette à gauche"]].map(([m, l]) => ({ id: "rimg-" + (m || "n"), label: (cur === m ? "✓ " : "") + l, onClick: () => setMode(m) })) },
+      { id: "rimg-change", label: "Changer l'image…", icon: <IoImageOutline size={14} />, onClick: () => setImgEdit(im) },
+      "-",
+      { id: "rimg-del", label: "Retirer l'image", danger: true, onClick: () => { im.remove(); emit(); } },
+    ], "Image");
+  };
   const insertImageUrl = (u) => { setMenu(null); insertHTML(`<img src="${u.replace(/"/g, "&quot;")}" class="sx-rich-img" alt=""/><p><br/></p>`); };
   const insertYt = (v) => { setMenu(null); insertHTML(`<p><a class="sx-yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" class="sx-rich-img" alt="${(v.title || "Vidéo YouTube").replace(/"/g, "&quot;")}"/></a></p><p>${v.title ? "▶ " + v.title.replace(/</g, "&lt;") : ""}</p><p><br/></p>`); };
   const insertCue = (url, title) => {
@@ -311,6 +326,7 @@ export default function RichTextEditor({ value, onChange, placeholder = "Écris 
       <div className="relative">
         <Btn testid="rte-image" title="Insérer une image ici" onClick={() => toggle("image")}>{busy ? "…" : <IoImageOutline size={16} />}</Btn>
         {menu === "image" && <ImageMenu onFile={() => { setMenu(null); imgInput.current?.click(); }} onUrl={insertImageUrl} onFull={() => { setMenu(null); setArtPick(true); }} />}
+        {imgEdit && <CoverDialog b={{ id: "rte", title: title || eyebrow || "Artwork", room: "cinema", format: "livre" }} current={imgEdit.getAttribute("src") || ""} onClose={() => setImgEdit(null)} onSave={(u) => { const im = imgEdit; setImgEdit(null); if (u === "") im.remove(); else if (u) im.setAttribute("src", u); emit(); }} />}
         {artPick && <CoverDialog b={{ id: "rte", title: title || eyebrow || "Artwork", room: "cinema", format: "livre" }} current="" multi onSaveMany={(us) => { setArtPick(false); us.forEach((u) => insertImageUrl(u)); }} onSave={(u) => { setArtPick(false); if (u) insertImageUrl(u); }} onClose={() => setArtPick(false)} />}
       </div>
       <div className="relative">
@@ -327,7 +343,7 @@ export default function RichTextEditor({ value, onChange, placeholder = "Écris 
 
   const area = (
     <div ref={ref} data-testid="rte-area" contentEditable suppressContentEditableWarning
-      onInput={emit} onBlur={emit} onKeyUp={saveSel} onMouseUp={saveSel} onPaste={onPaste} onFocus={() => setMenu(null)}
+      onInput={emit} onBlur={emit} onKeyUp={saveSel} onMouseUp={saveSel} onPaste={onPaste} onFocus={() => setMenu(null)} onContextMenu={imgCtx}
       data-placeholder={placeholder}
       className={page ? "rte-area reader-rich rte-area--page outline-none" : "rte-area px-3 py-3 outline-none text-sm min-h-[140px] max-h-[340px] overflow-y-auto"}
       style={{ color: "var(--text-primary)" }} />

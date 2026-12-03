@@ -12,7 +12,7 @@ const PREF_KEYS = [
   "sx_postersize", "sx_postersize_desktop", "sx_postersize_mobile", "sx_layout",
   "sx_textscale", "sx_textscale_desktop", "sx_textscale_mobile",
   "sx_reader_font", "sx_reader_size", "sx_reader_line", "sx_reader_width", "sx_reader_dropcap",
-  "sx_profile", "sx_visitor_id",
+  "sx_profile", "sx_visitor_id", "sx_wishlist", "sx_wish_seen",
 ];
 
 const buildPrefs = () => {

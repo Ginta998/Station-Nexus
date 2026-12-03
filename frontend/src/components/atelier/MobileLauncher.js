@@ -1,9 +1,9 @@
+import { useAtelierMenu, pageOf, entryIcon, entryLabel, pageMenu, PAGES, iconRefOf, RefIcon } from "@/components/atelier/groups";
+import { pressMenu } from "@/components/atelier/ContextMenu";
 import { useEffect, useRef, useState } from "react";
 import {
-  IoPlanetOutline, IoGridOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline,
-  IoFilmOutline, IoRadioOutline, IoMoonOutline, IoFileTrayOutline, IoSparklesOutline,
-  IoCodeSlashOutline, IoSettingsOutline, IoClose, IoCreateOutline,
-  IoArrowForward, IoAddOutline, IoAppsSharp, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoGitNetworkOutline, IoMailOutline, IoStatsChartOutline, IoGameControllerOutline } from "react-icons/io5";
+  IoPlanetOutline, IoSettingsOutline, IoClose, IoCreateOutline,
+  IoArrowForward, IoAddOutline, IoAppsSharp } from "react-icons/io5";
 import { PiRabbit } from "react-icons/pi";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
@@ -34,29 +34,16 @@ export default function MobileLauncher({ ctx, view, onLeave, onBunny, onFocus, o
   // L'app masque la barre radio / Bunny pendant que le hub est ouvert.
   useEffect(() => { const el = document.querySelector(".at-app"); if (el) el.classList.toggle("nx-open", open); return () => { const e = document.querySelector(".at-app"); if (e) e.classList.remove("nx-open"); }; }, [open]);
 
-  const inbox = ctx.at.items.filter((i) => !i.universe_id && !i.fields?.template && !i.fields?.alexandrie).length;
-  const activeK = focusMode ? "focus" : bunny ? "bunny" : view.name === "home" ? "home" : view.name;
-  const SPACES = [
-    { k: "home", ic: "at-pont", label: "Pont", c: "#dcbd82", Icon: IoPlanetOutline, act: () => ctx.go({ name: "home" }) },
-    { k: "universes", ic: "at-drive", label: "Nexus Drive", c: "#64cad8", Icon: IoGridOutline, act: () => ctx.go({ name: "universes" }) },
-    { k: "templates", ic: "at-templates", label: "Templates", c: "#b98cff", Icon: IoLibraryOutline, act: () => ctx.go({ name: "templates" }) },
-    { k: "tasks", ic: "at-cockpit", label: "Cockpit", c: "#6ad98c", Icon: IoCheckboxOutline, act: () => ctx.go({ name: "tasks" }) },
-    { k: "bureau", ic: "at-bureau", label: "Bureau", c: "#ff9f68", Icon: IoAppsOutline, act: () => ctx.go({ name: "bureau" }) },
-    { k: "salon", ic: "at-salon", label: "Salon", c: "#ff6b9d", Icon: IoFilmOutline, act: () => ctx.go({ name: "salon" }) },
-    { k: "radio", ic: "at-radio", label: "Radio", c: "#5fb0d9", Icon: IoRadioOutline, act: () => ctx.go({ name: "radio" }) },
-    { k: "journal", ic: "at-journal", label: "Journal", c: "#e9b04d", Icon: IoJournalOutline, act: () => ctx.go({ name: "journal" }) },
-    { k: "stats", ic: "at-stats", label: "Chiffres", c: "#8ab4f8", Icon: IoStatsChartOutline, act: () => ctx.go({ name: "stats" }) },
-    { k: "newsletter", ic: "at-newsletter", label: "Newsletter", c: "#f28b82", Icon: IoMailOutline, act: () => ctx.go({ name: "newsletter" }) },
-    { k: "network", ic: "at-reseau", label: "Réseau", c: "#8fd3ff", Icon: IoGitNetworkOutline, act: () => ctx.go({ name: "network" }) },
-    { k: "publish", ic: "at-publication", label: "Publication", c: "#7bd88f", Icon: IoCloudUploadOutline, act: () => ctx.go({ name: "publish" }) },
-    { k: "alexandrie", ic: "at-alexandrie", label: "Alexandrie", c: "#d9b98c", Icon: IoBookOutline, act: () => ctx.go({ name: "alexandrie" }) },
-    { k: "arcade", ic: "at-arcade", label: "Arcade", c: "#a58bff", Icon: IoGameControllerOutline, act: () => ctx.go({ name: "arcade" }) },
-    { k: "focus", ic: "at-focus", label: "Focus", c: "#c9a86a", Icon: IoMoonOutline, act: onFocus },
-    { k: "inbox", ic: "at-inbox", label: "Inbox", c: "#9ad0ff", Icon: IoFileTrayOutline, badge: inbox, act: () => ctx.go({ name: "inbox" }) },
-    { k: "bunny", label: "Bunny", c: "#ffd36a", Icon: IoSparklesOutline, act: onBunny },
-    { k: "devlog", ic: "at-dev", label: "Dev", c: "#8ce0b0", Icon: IoCodeSlashOutline, act: () => ctx.go({ name: "devlog" }) },
-    { k: "settings", ic: "at-reglages", label: "Réglages", c: "#c7b3ff", Icon: IoSettingsOutline, act: () => ctx.go({ name: "settings" }) },
-  ];
+  const inbox = ctx.at.items.filter((i) => !i.universe_id && !i.fields?.template && !i.fields?.alexandrie && !i.fields?.vision).length;
+  // Les espaces suivent le menu de l'Atelier (Réglages › Organiser le menu)
+  const [menu, saveMenu] = useAtelierMenu(ctx.at);
+  const COL = { home: "#dcbd82", universes: "#64cad8", inbox: "#9ad0ff", templates: "#b98cff", tasks: "#6ad98c", bureau: "#ff9f68", "@focus": "#c9a86a", "@bunny": "#ffd36a", cinema: "#e0b15a", radio: "#5fb0d9", salon: "#ff6b9d", arcade: "#a58bff", alexandrie: "#d9b98c", journal: "#e9b04d", publish: "#7bd88f", stats: "#8ab4f8", newsletter: "#f28b82", network: "#8fd3ff", settings: "#c7b3ff", devlog: "#8ce0b0" };
+  const cur = pageOf(view.name);
+  const SPACES = menu.entries.map((e) => { const p = e.pages[0]; const P = entryIcon(e); return {
+    k: e.id, ic: P.ic, r: iconRefOf(menu, e), label: e.label || (e.pages.length > 1 ? entryLabel(e) : PAGES[p]?.tab || entryLabel(e)), c: COL[e.icon || p] || "#9fb4ff", Icon: P.Icon,
+    badge: e.pages.includes("inbox") ? inbox : 0, p,
+    on: (focusMode && e.pages.includes("@focus")) || (bunny && e.pages.includes("@bunny")) || (!focusMode && !bunny && e.pages.includes(cur)),
+    act: p === "@bunny" ? onBunny : p === "@focus" ? onFocus : () => ctx.go({ name: p }) }; });
 
   // Ouverture d'un espace : léger flash à la couleur de l'espace, puis navigation (court et fluide).
   const launch = (s) => {
@@ -143,8 +130,8 @@ export default function MobileLauncher({ ctx, view, onLeave, onBunny, onFocus, o
             <p className="nx-ptitle mono">// Tes espaces</p>
             <div className="nx-grid">
               {SPACES.map((s) => (
-                <button key={s.k} className={"nx-cell" + (activeK === s.k ? " on" : "")} style={{ "--c": s.c }} onClick={() => launch(s)} data-testid={`hub-${s.k}`}>
-                  <span className="circle"><NxIcon pack={atPack || undefined} name={s.ic} size={22}><s.Icon size={21} /></NxIcon>{s.badge > 0 && <span className="bdg">{s.badge}</span>}</span>
+                <button key={s.k} className={"nx-cell" + (s.on ? " on" : "")} style={{ "--c": s.c }} onClick={() => launch(s)} {...pressMenu(pageMenu({ at: ctx.at, menu, save: saveMenu, p: s.p, openEditor: (o) => window.dispatchEvent(new CustomEvent("nx-menu-edit", { detail: o })) }))} data-testid={`hub-${s.k}`}>
+                  <span className="circle"><RefIcon r={s.r} pack={atPack || undefined} size={22} fallback={s.p} />{s.badge > 0 && <span className="bdg">{s.badge}</span>}</span>
                   <small>{s.label}</small>
                 </button>
               ))}

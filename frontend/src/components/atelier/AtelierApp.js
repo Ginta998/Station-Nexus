@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { IoPlanetOutline, IoFileTrayOutline, IoCheckboxOutline, IoSettingsOutline, IoExitOutline, IoSearch, IoGridOutline, IoExpandOutline, IoContractOutline, IoLibraryOutline, IoMailOutline, IoStatsChartOutline } from "react-icons/io5";
+import { IoSettingsOutline, IoExitOutline, IoSearch, IoExpandOutline, IoContractOutline } from "react-icons/io5";
+import { LiveBunny } from "@/components/StationLogo";
 import { NxIcon, useAtelierIconPack } from "@/lib/icons";
 import { useApp } from "@/context/AppContext";
 import { isPortrait } from "@/lib/portraits";
 import { useAtelier } from "@/lib/atelier";
+import { useAtelierTheme } from "@/lib/atTheme";
 import { SoundBtn } from "@/components/StationMenu";
 import QuartierView from "@/components/atelier/QuartierView";
 import UniverseView from "@/components/atelier/UniverseView";
@@ -11,6 +13,7 @@ import UniversesHub from "@/components/atelier/UniversesHub";
 import TemplatesPage from "@/components/atelier/TemplatesPage";
 import ItemsGrid from "@/components/atelier/ItemsGrid";
 import CockpitView from "@/components/atelier/CockpitView";
+import VisionView from "@/components/atelier/VisionView";
 import AtelierSettings from "@/components/atelier/AtelierSettings";
 import ItemEditor from "@/components/atelier/ItemEditor";
 import UniverseForm from "@/components/atelier/UniverseForm";
@@ -19,7 +22,10 @@ import DropDialog from "@/components/atelier/DropDialog";
 import { Player } from "@/components/atelier/AppScreens";
 import "@/components/atelier/mobile.css";
 import { BureauView, SalonView } from "@/components/atelier/BureauSalon";
-import { IoAppsOutline, IoFilmOutline } from "react-icons/io5";
+import CinemaView from "@/components/atelier/CinemaView";
+import { GroupTabs, useAtelierMenu, entryLabel, entrySub, EntryIcon, pageOf, pageMenu } from "@/components/atelier/groups";
+import MenuEditor from "@/components/atelier/MenuEditor";
+import { pressMenu } from "@/components/atelier/ContextMenu";
 import BunnyPanel from "@/components/atelier/BunnyPanel";
 import FileViewer from "@/components/atelier/FileViewer";
 import { ContextMenuHost, itemDrop } from "@/components/atelier/ContextMenu";
@@ -29,7 +35,6 @@ import BunnyBrains from "@/components/atelier/BunnyBrains";
 import BunnySprite from "@/components/atelier/BunnySprite";
 import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
-import { IoRadioOutline, IoBookOutline, IoMoonOutline, IoCodeSlashOutline } from "react-icons/io5";
 import { PiRabbit } from "react-icons/pi";
 import OeuvreView from "@/components/atelier/OeuvreView";
 import OeuvreForm from "@/components/atelier/OeuvreForm";
@@ -40,20 +45,16 @@ import { TextSizeButton } from "@/components/TextSizeButton";
 import { LabDialogHost } from "@/components/atelier/LabDialog";
 import Alexandrie from "@/components/atelier/Alexandrie";
 import ArcadeView from "@/components/atelier/ArcadeView";
-import { IoGameControllerOutline } from "react-icons/io5";
 import JournalView from "@/components/atelier/JournalView";
 import NewsletterView from "@/components/atelier/NewsletterView";
 import StatsView from "@/components/atelier/StatsView";
 import PublishView from "@/components/atelier/PublishView";
 import NetworkView from "@/components/atelier/NetworkView";
-import { IoGitNetworkOutline } from "react-icons/io5";
-import { IoCloudUploadOutline as IoPubIcon } from "react-icons/io5";
 import { PublishHost, oeuvreOfCreation, oeuvreFromCreation } from "@/components/atelier/StationLink";
 import { getCreation } from "@/lib/api";
-import { IoJournalOutline } from "react-icons/io5";
 
-const Dock = ({ icon, label, sub, on, onClick, testid, color, kanji, badge, drop }) => (
-  <button className={"at-dock-b" + (on ? " on" : "")} onClick={onClick} data-testid={testid} title={label} {...(drop ? itemDrop(drop) : {})}>
+const Dock = ({ icon, label, sub, on, onClick, testid, color, kanji, badge, drop, menu }) => (
+  <button className={"at-dock-b" + (on ? " on" : "")} onClick={onClick} data-testid={testid} title={label} {...(drop ? itemDrop(drop) : {})} {...(menu ? pressMenu(menu) : {})}>
     <span className="ic" style={color ? { color } : undefined}>{kanji ? <b>{kanji}</b> : icon}</span>
     <span className="tx"><span className="lb">{label}{badge > 0 && <span className="bd">{badge}</span>}</span>{sub && <span className="sb mono">// {sub}</span>}</span>
   </button>
@@ -77,6 +78,7 @@ function ShipClock() {
 export default function AtelierApp({ onLeave }) {
   const { sfx, profile } = useApp();
   const at = useAtelier();
+  useAtelierTheme(at.config?.at_theme);
   const atPack = useAtelierIconPack();
   const [view, setView] = useState({ name: "home" });
   const [editing, setEditing] = useState(null);
@@ -101,6 +103,9 @@ export default function AtelierApp({ onLeave }) {
   const [radioMini, setRadioMini] = useState(() => { try { return localStorage.getItem("nx-radio-mini") === "1"; } catch { return false; } });
   const setRadioSmall = (v) => { setRadioMini(v); sfx?.("select"); try { localStorage.setItem("nx-radio-mini", v ? "1" : "0"); } catch {} };
   useEffect(() => { if (screen || focusMode) radio.pause(); }, [screen, focusMode]); // eslint-disable-line
+  // Un jeu de l'Arcade démarre : fondu de la radio (et reprise à la sortie si elle jouait)
+  const radioR = useRef(radio); radioR.current = radio; const ducked = useRef(false);
+  useEffect(() => { const h = (e) => { if (e.detail?.on) ducked.current = radioR.current.duck() || ducked.current; else if (ducked.current) { ducked.current = false; radioR.current.unduck(); } }; window.addEventListener("nx-game", h); return () => window.removeEventListener("nx-game", h); }, []);
   const [dockOpen, setDockOpen] = useState(() => { try { return localStorage.getItem("nexus-dock") !== "0"; } catch (_) { return true; } });
   const toggleDock = () => setDockOpen((o) => { const n = !o; try { localStorage.setItem("nexus-dock", n ? "1" : "0"); } catch (_) {} return n; });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -111,14 +116,14 @@ export default function AtelierApp({ onLeave }) {
   const [dragging, setDragging] = useState(false);
   const pick = useRef(null);
   const pickDefaults = useRef({});
-  const go = (v) => { sfx("nav"); setView(v); setPalette(false); setMenuOpen(false); window.history.pushState({ ...window.history.state, atView: v }, ""); };
+  const go = (v) => { sfx("nav"); window.dispatchEvent(new Event("nx-pt")); setView(v); setPalette(false); setMenuOpen(false); window.history.pushState({ ...window.history.state, atView: v }, ""); };
   // Bouton retour (téléphone / navigateur) : revient à l'écran précédent de l'Atelier au lieu de quitter
   useEffect(() => {
     const on = (e) => { setMenuOpen(false); setView(e.state?.atView || { name: "home" }); };
     window.addEventListener("popstate", on); return () => window.removeEventListener("popstate", on);
   }, []);
   const open = (id, kind) => { sfx("select"); setPalette(false); if ((kind || at.items.find((x) => x.id === id)?.kind) === "file") setViewing(id); else setEditing(id); };
-  const inbox = at.items.filter((i) => !i.universe_id && !i.fields?.template && !i.fields?.alexandrie);
+  const inbox = at.items.filter((i) => !i.universe_id && !i.fields?.template && !i.fields?.alexandrie && !i.fields?.vision);
   const pinned = at.universes.filter((u) => u.pinned);
   const cur = view.name === "universe" ? at.universes.find((u) => u.id === view.id) : null;
   const importDocs = (defaults = {}) => { pickDefaults.current = defaults; pick.current?.click(); };
@@ -157,7 +162,18 @@ export default function AtelierApp({ onLeave }) {
     const onKey = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((p) => !p); } };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const crumb = { home: "PONT DE COMMANDEMENT", universes: "NEXUS DRIVE", templates: "BIBLIOTHÈQUE", inbox: "INBOX", tasks: "COCKPIT", settings: "RÉGLAGES", bureau: "BUREAU NUMÉRIQUE", salon: "SALON", radio: "RADIO NEXUS", alexandrie: "ALEXANDRIE", arcade: "NEXUS ARCADE", oeuvre: "ŒUVRE", devlog: "DEV & PATCH NOTES" }[view.name] || (cur?.name || "").toUpperCase();
+  // Le menu de l'Atelier (Réglages › Organiser le menu) : des espaces d'une ou plusieurs pages
+  const [menu, saveMenu] = useAtelierMenu(at);
+  const [menuEd, setMenuEd] = useState(null);
+  useEffect(() => { const h = (e) => setMenuEd(e.detail || {}); window.addEventListener("nx-menu-edit", h); return () => window.removeEventListener("nx-menu-edit", h); }, []);
+  const menuFor = (p) => pageMenu({ at, menu, save: saveMenu, p, openEditor: setMenuEd });
+  const openPage = (p) => (p === "@focus" ? (sfx("select"), setFocusMode(true)) : p === "@bunny" ? (sfx("select"), setBunny((b) => !b)) : go({ name: p }));
+  const dockOf = (e) => { const p = e.pages[0]; const here = pageOf(view.name); return (
+    <Dock key={e.id} icon={p === "@bunny" && e.pages.length === 1 && !e.icon && !menu.icons?.["@bunny"] ? <PiRabbit size={18} /> : <EntryIcon e={e} menu={menu} pack={atPack || undefined} />} label={entryLabel(e)} sub={entrySub(e)}
+      badge={(e.pages.includes("inbox") ? inbox.length : 0) + (e.pages.includes("tasks") ? at.tasks.filter((t) => !t.done).length : 0)}
+      on={(e.pages.includes("@focus") && focusMode) || (e.pages.includes("@bunny") && bunny) || (!focusMode && e.pages.includes(here))}
+      onClick={() => openPage(p)} testid={`atelier-nav-${p.replace("@", "")}`} drop={e.pages.includes("universes") || e.pages.includes("inbox") ? dropToUniverse(at, null) : undefined} menu={menuFor(p)} />); };
+  const crumb = { home: "PONT DE COMMANDEMENT", universes: "NEXUS DRIVE", templates: "BIBLIOTHÈQUE", inbox: "INBOX", tasks: "COCKPIT", settings: "RÉGLAGES", bureau: "BUREAU NUMÉRIQUE", salon: "SALON", cinema: "CINÉMA", radio: "RADIO NEXUS", alexandrie: "ALEXANDRIE", arcade: "NEXUS ARCADE", oeuvre: "ŒUVRE", devlog: "DEV & PATCH NOTES" }[view.name] || (cur?.name || "").toUpperCase();
 
   useLabFx(view.name + (view.id || ""), sfx);
 
@@ -165,7 +181,7 @@ export default function AtelierApp({ onLeave }) {
     <div className={"at-app cov-" + (at.config.cover_ratio || "std") + " bnm-" + bnMode + (scrolling ? " is-scrolling" : "") + (radio.pl && !radioMini ? " has-radio" : "") + (menuOpen ? " menu-open" : "") + (navHub ? " nav-hub" : "")} data-testid="atelier-app">
       <div className="at-hudlines" aria-hidden="true" />
       <header className="at-top">
-        <div className="at-brand" onClick={() => go({ name: "home" })} role="button" style={{ cursor: "pointer" }} data-testid="atelier-logo-home">{profile?.avatar && <img className={"at-brand-av" + (isPortrait(profile.avatar) ? " px" : "")} src={profile.avatar} alt="" data-testid="atelier-brand-avatar" />}<b>工房</b><span><em>ATELIER NEXUS</em><small className="mono">// {crumb}</small></span></div>
+        <div className="at-brand" onClick={() => go({ name: "home" })} role="button" style={{ cursor: "pointer" }} data-testid="atelier-logo-home">{profile?.avatar && <img className={"at-brand-av" + (isPortrait(profile.avatar) ? " px" : "")} src={profile.avatar} alt="" data-testid="atelier-brand-avatar" />}<LiveBunny className="at-mark" /><span><em>ATELIER NEXUS</em><small className="mono">// {crumb}</small></span></div>
         <button className="at-search" onClick={() => { sfx("nav"); setPalette(true); }} data-testid="atelier-search-open"><IoSearch size={15} /><span>Rechercher un univers, une fiche, une scène…</span><kbd className="mono">Ctrl K</kbd></button>
         <div className="at-top-r">
           <ShipClock />
@@ -185,37 +201,21 @@ export default function AtelierApp({ onLeave }) {
           <div className="at-dock-head">
             <button className="at-dock-toggle" onClick={toggleDock} title={dockOpen ? "Replier le menu" : "Déployer le menu"} aria-label="Replier ou déployer le menu" data-testid="atelier-dock-toggle">{dockOpen ? "‹‹" : "››"}</button>
           </div>
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-pont"><IoPlanetOutline size={18} /></NxIcon>} label="Pont" sub="POSTE DE COMMANDEMENT" on={view.name === "home"} onClick={() => go({ name: "home" })} testid="atelier-nav-home" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-drive"><IoGridOutline size={18} /></NxIcon>} label="Nexus Drive" sub="MONDES, ŒUVRES & FICHIERS" on={view.name === "universes" || view.name === "universe" || view.name === "oeuvre"} onClick={() => go({ name: "universes" })} testid="atelier-nav-universes" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-templates"><IoLibraryOutline size={18} /></NxIcon>} label="Templates" sub="BIBLIOTHÈQUE" on={view.name === "templates"} onClick={() => go({ name: "templates" })} testid="atelier-nav-templates" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-inbox"><IoFileTrayOutline size={18} /></NxIcon>} label="Inbox" sub="IDÉES EN VRAC" badge={inbox.length} on={view.name === "inbox"} onClick={() => go({ name: "inbox" })} testid="atelier-nav-inbox" drop={dropToUniverse(at, null)} />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-cockpit"><IoCheckboxOutline size={18} /></NxIcon>} label="Cockpit" sub="MES TÂCHES" badge={at.tasks.filter((t) => !t.done).length} on={view.name === "tasks"} onClick={() => go({ name: "tasks" })} testid="atelier-nav-tasks" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-bureau"><IoAppsOutline size={18} /></NxIcon>} label="Bureau" sub="MES OUTILS À BORD" on={view.name === "bureau"} onClick={() => go({ name: "bureau" })} testid="atelier-nav-bureau" />
-          <Dock icon={<PiRabbit size={18} />} label="Bunny" sub="MON COPILOTE" on={bunny} onClick={() => { sfx("select"); setBunny((b) => !b); }} testid="atelier-nav-bunny" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-salon"><IoFilmOutline size={18} /></NxIcon>} label="Salon" sub="MON NETFLIX PERSO" on={view.name === "salon"} onClick={() => go({ name: "salon" })} testid="atelier-nav-salon" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-journal"><IoJournalOutline size={17} /></NxIcon>} label="Journal de bord" sub="MES COULISSES PUBLIQUES" on={view.name === "journal"} onClick={() => go({ name: "journal" })} testid="atelier-nav-journal" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-stats"><IoStatsChartOutline size={17} /></NxIcon>} label="Tes chiffres" sub="CE QUI MARCHE" on={view.name === "stats"} onClick={() => go({ name: "stats" })} testid="atelier-nav-stats" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-newsletter"><IoMailOutline size={17} /></NxIcon>} label="Newsletter" sub="LETTRE AUX ABONNÉS" on={view.name === "newsletter"} onClick={() => go({ name: "newsletter" })} testid="atelier-nav-newsletter" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-publication"><IoPubIcon size={17} /></NxIcon>} label="Publication" sub="ATELIER → STATION" on={view.name === "publish"} onClick={() => go({ name: "publish" })} testid="atelier-nav-publish" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-reseau"><IoGitNetworkOutline size={17} /></NxIcon>} label="Réseau narratif" sub="QUI EST RELIÉ À QUOI" on={view.name === "network"} onClick={() => go({ name: "network" })} testid="atelier-nav-network" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-alexandrie"><IoBookOutline size={17} /></NxIcon>} label="Alexandrie" sub="MA BIBLIOTHÈQUE" on={view.name === "alexandrie"} onClick={() => go({ name: "alexandrie" })} testid="atelier-nav-alexandrie" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-radio"><IoRadioOutline size={18} /></NxIcon>} label="Radio" sub="MA RADIO NEXUS" on={view.name === "radio"} onClick={() => go({ name: "radio" })} testid="atelier-nav-radio" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-arcade"><IoGameControllerOutline size={18} /></NxIcon>} label="Arcade" sub="MA LUDOTHÈQUE" on={view.name === "arcade"} onClick={() => go({ name: "arcade" })} testid="atelier-nav-arcade" />
-          <Dock icon={<NxIcon pack={atPack || undefined} name="at-focus"><IoMoonOutline size={17} /></NxIcon>} label="Focus" sub="ESPACE IMMERSIF" on={focusMode} onClick={() => { sfx("select"); setFocusMode(true); }} testid="atelier-nav-focus" />
+          {menu.entries.filter((e) => !e.foot).map(dockOf)}
           {pinned.length > 0 && <div className="at-dock-sep mono">ÉPINGLÉS</div>}
           <div className="at-dock-unis">
             {pinned.map((u) => <Dock key={u.id} kanji={u.kanji || u.name[0]} color={u.color} label={u.name} on={view.id === u.id} onClick={() => go({ name: "universe", id: u.id })} testid={`atelier-nav-universe-${u.id}`} drop={dropToUniverse(at, u.id)} />)}
           </div>
           <div className="at-dock-foot">
-            <Dock icon={<NxIcon pack={atPack || undefined} name="at-dev"><IoCodeSlashOutline size={17} /></NxIcon>} label="Dev" sub="BACKLOG · PATCH NOTES" on={view.name === "devlog"} onClick={() => go({ name: "devlog" })} testid="atelier-nav-devlog" />
-            <Dock icon={<NxIcon pack={atPack || undefined} name="at-reglages"><IoSettingsOutline size={18} /></NxIcon>} label="Réglages" sub="COMPTE · THÈME" on={view.name === "settings"} onClick={() => go({ name: "settings" })} testid="atelier-nav-settings" />
+            {menu.entries.filter((e) => e.foot).map(dockOf)}
             <Dock icon={<NxIcon pack={atPack || undefined} name="at-quitter"><IoExitOutline size={18} /></NxIcon>} label="Station" sub="RETOUR PUBLIC" onClick={() => { sfx("back"); onLeave(); }} testid="atelier-leave" />
           </div>
         </aside>
 
-        <main className="at-main" key={view.name + (view.id || "")}>
+        <main className="at-main" key={view.name + (view.id || "") + (view.sub || "")}>
           <div className="at-frame" aria-hidden="true"><i /><i /><i /><i /></div>
           <p className="at-coord" aria-hidden="true">X 0000 · Y 0000</p>
+          <GroupTabs view={view} go={go} menu={menu} menuFor={menuFor} pack={atPack || undefined} onFocus={() => { sfx("select"); setFocusMode(true); }} onBunny={() => { sfx("select"); setBunny(true); }} badges={{ inbox: inbox.length, tasks: at.tasks.filter((t) => !t.done).length }} />
           {view.name === "home" && <QuartierView {...ctx} />}
           {view.name === "universes" && <UniversesHub {...ctx} />}
           {view.name === "templates" && <TemplatesPage {...ctx} />}
@@ -228,12 +228,14 @@ export default function AtelierApp({ onLeave }) {
             </section>
           )}
           {view.name === "tasks" && <CockpitView {...ctx} />}
+          {view.name === "vision" && <VisionView {...ctx} />}
           {view.name === "settings" && <AtelierSettings {...ctx} />}
           {view.name === "bureau" && <BureauView {...ctx} launch={launch} />}
           {view.name === "salon" && <SalonView {...ctx} launch={launch} mini={(s) => setMini(s)} />}
+          {view.name === "cinema" && <CinemaView {...ctx} launch={launch} sub={view.sub} rec={view.rec} />}
           {view.name === "radio" && <RadioView radio={radio} />}
           {view.name === "alexandrie" && <Alexandrie {...ctx} radio={radio} room={view.room} book={view.book} />}
-          {view.name === "arcade" && <ArcadeView start={view.play ? { id: view.play, resume: view.resume, t: view.t } : null} />}
+          {view.name === "arcade" && <ArcadeView at={at} start={view.play ? { id: view.play, resume: view.resume, t: view.t } : null} />}
           {view.name === "newsletter" && <NewsletterView />}
           {view.name === "stats" && <StatsView />}
           {view.name === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
@@ -263,6 +265,7 @@ export default function AtelierApp({ onLeave }) {
       {uForm && <UniverseForm {...ctx} universe={uForm} onClose={(u) => { setUForm(null); if (u?.id) setView({ name: "universe", id: u.id }); }} />}
       {oForm && <OeuvreForm {...ctx} oeuvre={oForm} onClose={(o) => { setOForm(null); if (o?.id) setView({ name: "oeuvre", id: o.id }); }} />}
       <LabDialogHost />
+      {menuEd && <MenuEditor at={at} menu={menu} save={saveMenu} pack={atPack || undefined} start={menuEd} onClose={() => setMenuEd(null)} />}
     </div>
   );
 }

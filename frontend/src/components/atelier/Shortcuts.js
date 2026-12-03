@@ -3,19 +3,18 @@ import { IoChevronUp, IoChevronDown, IoAdd } from "react-icons/io5";
 import { toast } from "sonner";
 import { KINDS, isOeuvre } from "@/lib/atelier";
 import { DEFAULT_APPS, popOut } from "@/lib/embed";
+import { PAGES } from "@/components/atelier/groups";
 
 // Raccourcis de la barre du bas (téléphone) : vers n'importe quel endroit de l'Atelier
-export const SECTIONS = [
-  ["home", "Pont", "艦"], ["universes", "Univers", "界"], ["inbox", "Inbox", "箱"], ["tasks", "Cockpit", "務"],
-  ["bureau", "Bureau", "机"], ["salon", "Salon", "映"], ["settings", "Réglages", "設"],
-  ["search", "Recherche", "探"], ["bunny", "Bunny", "兎"], ["focus", "Focus", "禅"],
-];
+// Toutes les pages de l'Atelier (voir groups.js), plus la recherche ; et leurs sous-sections (Cinéma › Séries…)
+export const sections = () => [...Object.entries(PAGES).map(([k, P]) => [k.replace("@", ""), P.label, P.kj]), ["search", "Recherche", "探"]];
+export const subSections = () => Object.entries(PAGES).flatMap(([k, P]) => (P.subs || []).map(([s, l]) => ({ t: "view", v: k, sub: s, label: `${P.label} › ${l}` })));
 const ACTIONS = ["search", "bunny", "focus"];
 
-export const scKey = (s) => `${s.t}:${s.id || s.v || s.key}`;
+export const scKey = (s) => `${s.t}:${s.id || s.v || s.key}${s.sub ? "/" + s.sub : ""}`;
 
 export function scInfo(s, at) {
-  if (s.t === "view") { const x = SECTIONS.find(([k]) => k === s.v); return x ? { label: x[1], kanji: x[2] } : null; }
+  if (s.t === "view") { const x = sections().find(([k]) => k === s.v); return x ? { label: s.label || x[1], kanji: x[2] } : null; }
   if (s.t === "universe") { const u = at.universes.find((x) => x.id === s.id); return u ? { label: u.name, kanji: u.kanji || u.name[0], color: u.color } : null; }
   if (s.t === "item") {
     const it = at.items.find((x) => x.id === s.id); if (!it) return null;
@@ -26,7 +25,7 @@ export function scInfo(s, at) {
 }
 
 export function runShortcut(s, a) {
-  if (s.t === "view") return ACTIONS.includes(s.v) ? a.action(s.v) : a.go({ name: s.v });
+  if (s.t === "view") return ACTIONS.includes(s.v) ? a.action(s.v) : a.go({ name: s.v, ...(s.sub ? { sub: s.sub, ...(s.v === "alexandrie" ? { room: s.sub } : {}) } : {}) });
   if (s.t === "universe") return a.go({ name: "universe", id: s.id });
   if (s.t === "item") { const it = a.at.items.find((x) => x.id === s.id); return isOeuvre(it) ? a.go({ name: "oeuvre", id: s.id }) : a.open(s.id); }
   if (s.t === "app") {

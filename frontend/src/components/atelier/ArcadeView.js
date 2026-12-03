@@ -10,6 +10,8 @@ import GameBox, { SHELLS } from "@/components/atelier/ArcadeCart";
 import ArcadePlayer, { SLOTS, slotLabel } from "@/components/atelier/ArcadePlayer";
 import ArcadeAdd from "@/components/atelier/ArcadeAdd";
 import ArcadeGuide from "@/components/atelier/ArcadeGuide";
+import { LAUNCH_SOUNDS, playLaunch } from "@/lib/launchSound";
+import { useApp } from "@/context/AppContext";
 import "./arcade.css";
 
 // Nexus Arcade : ta ludothèque rétro. Une section par console, une étagère en carrousel 3D par section ;
@@ -30,7 +32,15 @@ export function stampOf(g) {
 const FILTERS = [["all", "Tout"], ["fav", "Favoris"], ["cours", "En cours"], ["termine", "Terminés"], ["wish", "Sans fichier"]];
 const SORTS = [["az", "A → Z"], ["recent", "Joués récemment"], ["temps", "Temps de jeu"], ["ajout", "Derniers ajoutés"]];
 
-export default function ArcadeView({ start = null }) {
+// Le son d'allumage de chaque console : un des sons d'ouverture de la Station (ou aucun), gardé avec l'Atelier
+const SON_DEF = "halo";
+export default function ArcadeView({ start = null, at = null }) {
+  const { uiVolume = 0.6, muted } = useApp();
+  const [sons, setSons] = useState(() => { try { return at?.config?.arcade?.sons || JSON.parse(localStorage.getItem("nx-arc-sons") || "{}") || {}; } catch (_) { return {}; } });
+  useEffect(() => { if (at?.config?.arcade?.sons) setSons(at.config.arcade.sons); }, [at?.config?.arcade?.sons]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sonOf = (k) => sons[k] || SON_DEF;
+  const setSon = (k, v) => { const n = { ...sons, [k]: v }; setSons(n); try { localStorage.setItem("nx-arc-sons", JSON.stringify(n)); } catch (_) { /* rien */ } if (v !== "none" && !muted) playLaunch(uiVolume, v); at?.saveConfig?.({ arcade: { ...(at.config?.arcade || {}), sons: n } }).catch?.(() => toast.error("Le son n'a pas pu être enregistré")); };
+  const sonMenu = (p) => ({ title: `Allumage · ${p.label}`, entries: [...LAUNCH_SOUNDS.map((x) => ({ id: "son-" + x.k, label: (sonOf(p.k) === x.k ? "✓ " : "") + x.t + " — " + x.d.toLowerCase(), onClick: () => setSon(p.k, x.k) })), "-", { id: "son-none", label: (sonOf(p.k) === "none" ? "✓ " : "") + "Aucun son", onClick: () => setSon(p.k, "none") }] });
   const [games, setGames] = useState(null);
   const [jobs, setJobs] = useState([]); // envois en cours : { key, title, pct, err }
   const [play, setPlay] = useState(null); // { game, resume }
@@ -191,7 +201,7 @@ export default function ArcadeView({ start = null }) {
           </div>
         ) : sections.length === 0 ? <p className="at-empty">Aucun jeu ne correspond.</p>
           : sections.map(({ p, items }) => (
-            <Shelf key={p.k} p={p} items={items} num={numOf} menuFor={menuFor} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} />
+            <Shelf key={p.k} p={p} son={LAUNCH_SOUNDS.find((x) => x.k === sonOf(p.k))?.t || "Aucun"} sonMenu={() => sonMenu(p)} items={items} num={numOf} menuFor={menuFor} onPlay={launch} onCard={(g) => setDlg({ card: g })} onSaves={(g) => setDlg({ saves: g })} onFile={pickFileFor} />
           ))}
       <p className="ar-hint">Clic droit (ou appui long) sur un jeu : reprendre, sauvegardes, fiche, artwork, statut, coque, console. Sur l'étagère : ← → ou glisse pour parcourir, Entrée pour jouer.</p>
       <input ref={fileInput} type="file" accept={ACCEPT} hidden onChange={(e) => { fileChosen(e.target.files?.[0]); e.target.value = ""; }} />
@@ -205,13 +215,13 @@ export default function ArcadeView({ start = null }) {
       {dlg?.saves && <SavesDialog g={dlg.saves} onClose={() => setDlg(null)} onResume={(slot) => { const g = dlg.saves; setDlg(null); launch(g, slot); }} onUpdate={upd} />}
       {dlg?.card && <GameCard g={(games || []).find((x) => x.id === dlg.card.id) || dlg.card} num={numOf[dlg.card.id]} onClose={() => setDlg(null)} onPlay={(g, r) => { setDlg(null); launch(g, r); }}
         onSaves={(g) => setDlg({ saves: g })} onCover={(g) => setDlg({ cover: g })} onFile={pickFileFor} onLink={linkFor} onPatch={patch} />}
-      {play && <ArcadePlayer game={play.game} resume={play.resume} onUpdate={upd} onClose={() => { setPlay(null); reload(); }} />}
+      {play && <ArcadePlayer power={sonOf(pf(play.game.platform).k)} game={play.game} resume={play.resume} onUpdate={upd} onClose={() => { setPlay(null); reload(); }} />}
     </section>
   );
 }
 
 // ---------- Une étagère : carrousel 3D, le jeu au centre s'avance et montre sa barre d'actions
-function Shelf({ p, items, num, menuFor, onPlay, onCard, onSaves, onFile }) {
+function Shelf({ p, son, sonMenu, items, num, menuFor, onPlay, onCard, onSaves, onFile }) {
   const sc = useRef(null);
   const [act, setAct] = useState(0);
   const cur = items[Math.min(act, items.length - 1)];
@@ -230,9 +240,10 @@ function Shelf({ p, items, num, menuFor, onPlay, onCard, onSaves, onFile }) {
   };
   return (
     <section className="ar-shelfsec" style={{ "--pc": p.color }} data-testid={`arcade-sec-${p.k}`}>
-      <header className="ar-sec-h">
+      <header className="ar-sec-h" {...pressMenu(sonMenu)}>
         <span className="ar-pill big">{p.short}</span>
         <div><h2>{p.label}</h2><small className="mono">{p.gen.toUpperCase()} · {items.length} JEU{items.length > 1 ? "X" : ""}</small></div>
+        <button type="button" className="ar-son mono" onClick={(e) => { const b = sonMenu(); showMenu(e.clientX, e.clientY, b.entries, b.title); }} title="Le son quand la console s'allume" data-testid={`arcade-son-${p.k}`}>♪ {son.toUpperCase()}</button>
       </header>
       <div className="ar-car" ref={sc} onScroll={() => requestAnimationFrame(measure)} tabIndex={0} onKeyDown={key} aria-label={`Étagère ${p.label}`}>
         {items.map((g, i) => {

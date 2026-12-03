@@ -1,4 +1,8 @@
+import { albumForTheme, albumOf, playable, isAlbumId, syncAlbumsMeta } from "@/lib/albums";
+import { useHiddenAlbums } from "@/components/AlbumBrowser";
 import { useEffect, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getSettings } from "@/lib/api";
 import { useLocation } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
 import { useThemeState, themeDef, cssVars, fontHref, keySound } from "@/lib/themeStore";
@@ -16,24 +20,30 @@ import "@/components/nexus/pages.css";
 
 const ytId = (u) => (u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1];
 
+import COZY_CURSOR from "@/assets/skins/cozy/curseur.png";
+import "@/components/nexus/skins.css";
 // Construit la valeur CSS d'un curseur de thème (les formes custom prennent la couleur d'accent).
 const cursorCss = (id, color) => {
   if (!id || id === "default") return "";
   if (id === "crosshair") return "crosshair";
+  if (id === "cozy") return `url(${COZY_CURSOR}) 8 4, auto`;
   const c = encodeURIComponent(color || "#ffffff");
   const svg = {
     glow: `%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='4' fill='${c}'/%3E%3Ccircle cx='14' cy='14' r='10' fill='none' stroke='${c}' stroke-opacity='.45'/%3E%3C/svg%3E`,
     ring: `%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='9' fill='none' stroke='${c}' stroke-width='2'/%3E%3C/svg%3E`,
     dot: `%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='3' fill='${c}'/%3E%3C/svg%3E`,
+    etoile: `%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M15 2C16 12 18 14 28 15C18 16 16 18 15 28C14 18 12 16 2 15C12 14 14 12 15 2Z' fill='${c}' stroke='%23070c24' stroke-width='1.5' stroke-linejoin='round'/%3E%3Ccircle cx='15' cy='15' r='2' fill='%23fff'/%3E%3C/svg%3E`,
   }[id];
   if (!svg) return "";
-  const hot = { glow: "14 14", ring: "13 13", dot: "6 6" }[id];
+  const hot = { glow: "14 14", ring: "13 13", dot: "6 6", etoile: "15 15" }[id];
   return `url("data:image/svg+xml,${svg}") ${hot}, auto`;
 };
 
 // Applique le thème personnalisé (ou la retouche d'un thème d'origine) à toute l'app
 export default function ThemeRuntime() {
   const { theme, selectAmbience, muted, uiVolume, isAdmin } = useApp();
+  const hiddenAlbums = useHiddenAlbums();
+  const { data: siteSt } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); syncAlbumsMeta(siteSt?.albums_meta);
   const s = useThemeState();
   const d = themeDef(theme, s);
   const applied = useRef([]);
@@ -46,6 +56,14 @@ export default function ThemeRuntime() {
     applied.current = Object.keys(v);
     if (d?.blur != null) el.setAttribute("data-tblur", ""); else el.removeAttribute("data-tblur");
     el.style.cursor = cursorCss(d?.cursor, d?.colors?.brand);
+    // Thème clair (fond lumineux) : les textes posés « en blanc sur image » repassent à l'encre du thème
+    const hx = String(d?.colors?.bg || "").replace("#", ""); const n = parseInt(hx.length === 3 ? hx.split("").map((c) => c + c).join("") : hx, 16);
+    const clair = d?.colors?.bg && Number.isFinite(n) && ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150;
+    if (clair) el.setAttribute("data-clair", ""); else el.removeAttribute("data-clair");
+    // Décor (tableau, photo) : sur fond clair, on garde l'image entière et les blocs passent en verre
+    const decor = d?.bg?.type === "compose" ? !!d.bg.layers?.decor : d?.bg?.type === "image";
+    if (decor) el.setAttribute("data-decor", ""); else el.removeAttribute("data-decor");
+    el.setAttribute("data-theme-key", theme || "");
     let link = document.getElementById("nx-fonts");
     if (d && (d.font_display || d.font_body)) {
       if (!link) { link = document.createElement("link"); link.id = "nx-fonts"; link.rel = "stylesheet"; document.head.appendChild(link); }
@@ -54,7 +72,7 @@ export default function ThemeRuntime() {
       const href = isAdmin && remote.length ? fontHref(remote) : "";
       if (href) { if (link.href !== href) link.href = href; } else link.removeAttribute("href");
     }
-  }, [d, isAdmin]);
+  }, [d, isAdmin, theme]);
 
   // Lumière du décor : fixée par le thème
   const lum = useLumiere(theme, d?.lumiere || "");
@@ -67,13 +85,13 @@ export default function ThemeRuntime() {
   const menu = d?.menu || {}; const fen = d?.fenetres || {}; const anim = d?.anim || {}; const tune = d?.bg?.type === "scene" ? d?.bg?.tune || {} : {};
   useEffect(() => {
     const el = document.documentElement;
-    const attrs = { "data-pg-panneaux": pages.panneaux, "data-pg-titres": pages.titres, "data-pg-transition": pages.transition, "data-menu-pos": menu.pos, "data-menu-mat": menu.mat, "data-icones": menu.icones, "data-cadre": menu.cadre, "data-tiroir": menu.tiroir, "data-tiroir-pos": menu.tiroir_pos, "data-voile": menu.voile, "data-ov-mat": fen.mat, "data-ov-voile": fen.voile, "data-ov-anim": fen.anim, "data-defile": anim.defile === "sections" ? "sections" : "", "data-parallaxe": anim.parallaxe, "data-lancement": anim.lancement };
+    const attrs = { "data-titres-blancs": pages.blancs, "data-pg-panneaux": pages.panneaux, "data-pg-titres": pages.titres, "data-pg-transition": pages.transition, "data-menu-pos": menu.pos, "data-menu-mat": menu.mat, "data-icones": menu.icones, "data-cadre": menu.cadre, "data-tiroir": menu.tiroir, "data-tiroir-pos": menu.tiroir_pos, "data-voile": menu.voile, "data-ov-mat": fen.mat, "data-ov-voile": fen.voile, "data-ov-anim": fen.anim, "data-defile": anim.defile === "sections" ? "sections" : "", "data-parallaxe": anim.parallaxe, "data-lancement": anim.lancement };
     Object.entries(attrs).forEach(([k, v]) => (v ? el.setAttribute(k, v) : el.removeAttribute(k)));
     // Réglage de la scène d'origine : teinte, saturation, lumière, intensité
     const f = [tune.teinte ? `hue-rotate(${tune.teinte}deg)` : "", tune.sat != null && tune.sat !== 100 ? `saturate(${tune.sat}%)` : "", tune.lum != null && tune.lum !== 100 ? `brightness(${tune.lum}%)` : ""].filter(Boolean).join(" ");
     if (f) el.style.setProperty("--scene-f", f); else el.style.removeProperty("--scene-f");
     if (tune.op != null && tune.op !== 100) el.style.setProperty("--scene-o", tune.op / 100); else el.style.removeProperty("--scene-o");
-  }, [pages.panneaux, pages.titres, pages.transition, menu.pos, menu.mat, menu.icones, menu.cadre, menu.tiroir, menu.tiroir_pos, menu.voile, fen.mat, fen.voile, fen.anim, anim.defile, anim.parallaxe, anim.lancement, tune.teinte, tune.sat, tune.lum, tune.op]);
+  }, [pages.blancs, pages.panneaux, pages.titres, pages.transition, menu.pos, menu.mat, menu.icones, menu.cadre, menu.tiroir, menu.tiroir_pos, menu.voile, fen.mat, fen.voile, fen.anim, anim.defile, anim.parallaxe, anim.lancement, tune.teinte, tune.sat, tune.lum, tune.op]);
   // Taille du titre du thème en haut de l'accueil (bloc En-tête), en % : réglable dans Nexus OS › Blocs
   const tt = d?.titre_taille;
   useEffect(() => { const el = document.documentElement; if (tt && tt !== 100) el.style.setProperty("--nx-titre", tt / 100); else el.style.removeProperty("--nx-titre"); }, [tt]);
@@ -86,9 +104,15 @@ export default function ThemeRuntime() {
     const safe = setTimeout(() => { if (seg !== "oeuvre") document.getElementById("nx-veil")?.remove(); el.removeAttribute("data-pt-run"); if (!document.querySelector(".uvw-win,[role=dialog],.nx-launchfx")) document.body.style.overflow = ""; }, 1400);
     if (first.current) { first.current = false; return () => clearTimeout(safe); }
     if (!pages.transition) return () => clearTimeout(safe);
-    el.setAttribute("data-pt-run", ""); const t = setTimeout(() => el.removeAttribute("data-pt-run"), 760);
+    el.setAttribute("data-pt-run", ""); const t = setTimeout(() => el.removeAttribute("data-pt-run"), pages.transition === "eyecatch" ? 1150 : 760);
     return () => { clearTimeout(t); clearTimeout(safe); el.removeAttribute("data-pt-run"); };
   }, [loc.pathname]); // eslint-disable-line
+  // Dans l'Atelier (une seule adresse), chaque changement de vue joue aussi l'eyecatch
+  useEffect(() => {
+    if (pages.transition !== "eyecatch") return undefined;
+    let t; const run = () => { const el = document.documentElement; el.removeAttribute("data-pt-run"); void el.offsetWidth; el.setAttribute("data-pt-run", ""); clearTimeout(t); t = setTimeout(() => el.removeAttribute("data-pt-run"), 1150); };
+    window.addEventListener("nx-pt", run); return () => { window.removeEventListener("nx-pt", run); clearTimeout(t); };
+  }, [pages.transition]);
   // Vitesse de la scène d'origine : on règle la cadence de ses animations
   useEffect(() => {
     const r = (tune.vit ?? 100) / 100; if (r === 1) return undefined;
@@ -121,7 +145,15 @@ export default function ThemeRuntime() {
     return () => { window.removeEventListener("scroll", on); if (raf) cancelAnimationFrame(raf); T.forEach(([q]) => document.querySelectorAll(q).forEach((n) => { n.style.translate = ""; })); };
   }, [anim.parallaxe]);
   useEffect(() => { setAmbientLayers(d?.ambient || []); }, [JSON.stringify(d?.ambient || [])]); // eslint-disable-line
-  useEffect(() => { if (d?.ambience_id) selectAmbience(d.ambience_id); }, [theme, d?.ambience_id]); // eslint-disable-line
+  // Chaque thème a sa musique : son ambiance choisie, sinon l'album qui lui est lié (si le stockage de musique est branché).
+  // Seulement quand on change vraiment de thème : un album choisi à la main reste après un rechargement.
+  useEffect(() => {
+    let last = ""; try { last = localStorage.getItem("nx-amb-theme") || ""; } catch (_) {}
+    if (last === theme + "|" + (d?.ambience_id || "")) return;
+    try { localStorage.setItem("nx-amb-theme", theme + "|" + (d?.ambience_id || "")); } catch (_) {}
+    if (d?.ambience_id && d.ambience_id !== "-" && !isAlbumId(d.ambience_id)) { selectAmbience(d.ambience_id); return; }
+    const k = albumForTheme(theme, d); if (k && !hiddenAlbums.includes(k)) playable(albumOf(k)).then((ok) => ok && selectAmbience("album:" + k));
+  }, [theme, d?.ambience_id]); // eslint-disable-line
 
   useEffect(() => {
     if (!d || muted || (!d.key_sound || d.key_sound === "none") && !d.click_url) return;
@@ -134,7 +166,9 @@ export default function ThemeRuntime() {
   }, [d, muted, uiVolume]);
 
   if (!d) return null;
-  const pt = pages.transition && pages.transition !== "fondu" ? <div className={"nx-pt-ov pt-" + pages.transition} aria-hidden="true" /> : null;
+  // Eyecatch : comme la coupure pub d'un anime des années 80, deux bandes en biais et le kanji du thème au centre
+  const pt = pages.transition === "eyecatch" ? <div className="nx-pt-ov pt-eyecatch" aria-hidden="true"><i className="ec-a" /><i className="ec-b" /><span className="ec-m"><b>{d?.kanji || "天"}</b><small>STATION NEXUS</small></span><span className="ec-st" /></div>
+    : pages.transition && pages.transition !== "fondu" ? <div className={"nx-pt-ov pt-" + pages.transition} aria-hidden="true" /> : null;
   const b = d.bg || {};
   const cfx = d.cursor_fx && d.cursor_fx !== "none" ? <CursorFx type={d.cursor_fx} color={d.colors?.brand} layer="station" /> : null;
   if (!b.type && !d.fx && !d.souris) return <>{cfx}{pt}</>;
@@ -148,7 +182,7 @@ export default function ThemeRuntime() {
       {b.type === "video" && b.url && (yt
         ? <iframe className="nx-tbg nx-tyt" src={`https://www.youtube.com/embed/${yt}?autoplay=1&mute=1&controls=0&loop=1&playlist=${yt}&playsinline=1&rel=0`} title="fond" allow="autoplay" referrerPolicy="strict-origin-when-cross-origin" />
         : <video className="nx-tbg" src={imgSrc(b.url)} autoPlay muted loop playsInline />)}
-      {b.type && b.type !== "scene" && b.type !== "compose" && <div className="nx-tdim" style={{ opacity: (b.dim ?? 30) / 100 }} />}
+      {b.type && b.type !== "scene" && (b.type !== "compose" || b.dim > 0) && <div className={"nx-tdim" + (b.type === "compose" ? " sombre" : "")} style={{ opacity: (b.dim ?? 30) / 100 }} />}
       {d.fx?.fog > 0 && <div className="nx-fog" style={{ opacity: d.fx.fog / 100, "--fc": d.fx_color || "#fff" }}><i /><i /></div>}
       <ThemeFx fx={d.fx || {}} color={d.fx_color || "#ffffff"} />
       {d.souris && <MouseFx type={d.souris} color={d.fx_color || d.colors?.brand} />}

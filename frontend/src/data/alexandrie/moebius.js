@@ -26,6 +26,14 @@ Au début, le dessin ressemble encore à celui de Jijé. Puis, d'album en album,
 
 Blueberry fera vivre Giraud toute sa vie. Il le dessinera pendant près de quarante ans, avec Charlier jusqu'à la mort de celui-ci, en 1989, puis seul, au scénario et au dessin. Mais très tôt, il étouffe un peu dans ce costume. Le western est un genre aux règles strictes : des cow-boys, des Indiens, des chevaux, du réalisme. Lui a lu Philip K. Dick et Van Vogt. Il essaie les drogues de son époque, lit des livres d'ésotérisme, s'intéresse aux religions orientales. Il a envie de dessiner autre chose. Il a besoin d'un autre nom.
 
+# Le lieutenant au nez cassé
+
+Il faut dire qui est Blueberry, parce que c'est un des grands personnages de la bande dessinée. Mike Steve Donovan, dit Blueberry, est un fils de planteur sudiste qui a choisi le Nord pendant la guerre de Sécession. Lieutenant de cavalerie, il est insolent, joueur, buveur, bagarreur, et d'une loyauté absolue envers ceux qu'il respecte, qui sont rarement ses supérieurs. Il a le nez cassé et une tête de mauvais garçon, dessinée d'après le visage de l'acteur Jean-Paul Belmondo.
+
+Les albums le traînent à travers tout l'Ouest. Les guerres indiennes, où il prend presque toujours le parti des Apaches contre l'armée qu'il sert. Le chemin de fer qui avance et les hommes qu'il écrase. Puis, au début des années soixante-dix, deux histoires qui comptent parmi les sommets du genre : La Mine de l'Allemand perdu et Le Spectre aux balles d'or, une chasse au trésor dans des montagnes brûlées où chacun trahit tout le monde. Puis le cycle de Chihuahua Pearl, une chanteuse de saloon au Mexique, de l'or confédéré, une course poursuite qui s'achève dans Ballade pour un cercueil, l'album que beaucoup tiennent pour le meilleur. Puis Blueberry, accusé d'un complot contre le président Grant, devient un hors-la-loi, et finit par vivre parmi les Apaches, qui l'appellent Nez Cassé.
+
+Chaque album, Giraud dessine mieux. Il y met les déserts du Mexique de ses dix-huit ans, les falaises ocre, les villes de planches, la poussière qu'on sent sur les dents. En 2004, le cinéaste Jan Kounen en a tiré un film étrange et halluciné, avec Vincent Cassel, qui tient plus de Moebius que de Giraud.
+
 # La naissance de Moebius
 
 Ce nom, il l'a trouvé dès 1963, pour signer quelques dessins humoristiques dans Hara-Kiri, le journal bête et méchant. Moebius, comme le ruban de Möbius, cette bande de papier qu'on tord d'un demi-tour avant d'en coller les bouts, et qui n'a plus qu'une seule face : on peut en suivre la surface du dedans au dehors sans jamais franchir de bord. Giraud et Moebius sont les deux faces d'un même ruban.
@@ -35,6 +43,12 @@ Au début des années soixante-dix, Moebius revient. En 1974, avec Philippe Drui
 Dans les premiers numéros, Moebius publie Arzach. Ce sont quelques courtes histoires, sans un seul mot. Un guerrier silencieux, au long nez, coiffé d'un casque blanc, survole à dos d'un grand oiseau ptérodactyle des déserts ocre et des tours de pierre. Il se passe des choses étranges, absurdes, parfois cruelles, et on ne sait jamais très bien pourquoi. Le nom même du héros change d'une histoire à l'autre : Arzach, Harzak, Harzach. Le trait n'a plus rien de Blueberry. Il est clair, fin, presque sans hachures, avec de grands espaces vides et des couleurs pâles, lumineuses, posées en aplats. On n'avait jamais vu de bande dessinée qui ressemble autant à un rêve.
 
 Puis vient Le Garage hermétique. Moebius le dessine de 1976 à 1979, deux pages par numéro, sans scénario, en improvisant chaque fois la suite. Le major Grubert, gentleman colonial à casque, a construit un astéroïde qui contient des mondes emboîtés les uns dans les autres. Des personnages apparaissent et disparaissent, des intrigues commencent et ne finissent pas. Moebius disait qu'il voulait voir jusqu'où on pouvait aller en laissant la main décider. Ce livre décousu, joyeux, insolent, est devenu culte. Des dessinateurs du monde entier l'ont étudié comme un manuel de liberté.
+
+# The Long Tomorrow
+
+En 1975, un jeune scénariste américain, Dan O'Bannon, vient à Paris. Il a travaillé sur le Dune avorté de Jodorowsky, il va bientôt écrire Alien. Avec Moebius, il fait une petite histoire policière de seize pages : The Long Tomorrow. Un détective privé, dans une ville-puits gigantesque, des étages jusqu'au ciel, des enseignes, des voitures volantes, de la pluie, une femme fatale qui n'est pas ce qu'elle semble.
+
+Ces seize pages ont changé le cinéma de science-fiction. Les architectures verticales, la crasse sous les néons, le polar mélangé au futur : tout ce qu'on verra dans Blade Runner, puis dans des centaines d'œuvres après lui, est déjà là. On appellera plus tard ce style le cyberpunk. Moebius l'a dessiné en passant, comme on fait un exercice.
 
 # Les films
 
@@ -47,6 +61,16 @@ Jodorowsky et Moebius ne se quittent plus. Ils feront ensemble, de 1980 à 1988,
 Pour le cinéma lui-même, Moebius dessine des costumes et des décors. Il passe quelques jours sur Alien, de Ridley Scott, en 1979, et dessine des combinaisons spatiales. Il travaille sur Tron, pour Disney, en 1982. Il réalise les dessins des Maîtres du temps, le film d'animation de René Laloux, la même année. Il collabore à Abyss de James Cameron, et dessine avec Jean-Claude Mézières une partie de l'univers du Cinquième élément de Luc Besson, en 1997. Ridley Scott a dit que Métal hurlant avait été une des sources de l'atmosphère de Blade Runner.
 
 Au Japon, son influence est immense. Hayao Miyazaki a dit avoir été profondément marqué par Arzach, et Nausicaä de la vallée du vent porte la trace de ses déserts, de ses planeurs, de ses grands espaces silencieux. Les deux hommes se sont rencontrés, admirés, ont exposé ensemble à Paris en 2004. Moebius avait appelé sa propre fille Nausicaa. Katsuhiro Ōtomo, l'auteur d'Akira, a souvent reconnu ce qu'il lui devait : la précision du trait, la ligne claire appliquée aux villes du futur, la manière de dessiner les choses usées.
+
+# Edena
+
+En 1983, une marque automobile lui commande une petite bande dessinée publicitaire. Il en tire un monde entier. Deux mécaniciens de l'espace, Stel et Atan, réparent une vieille voiture en panne sur un astéroïde, et se retrouvent sur une planète paradisiaque, Edena. Là, ils perdent tout : leur nourriture synthétique, leurs certitudes, et même leur sexe, qu'ils avaient effacé pour vivre dans le confort. Ils doivent tout réapprendre, manger des fruits, avoir faim, avoir envie, se perdre, se retrouver.
+
+Le Monde d'Edena est son œuvre la plus personnelle. Le trait y est d'une clarté absolue, les couleurs douces, les paysages ouverts. C'est un récit sur la guérison, écrit par un homme qui cherchait la sienne.
+
+# Inside Moebius
+
+À la fin des années quatre-vingt-dix, Moebius arrête de fumer de l'herbe, après des décennies. Pour se tenir, il se met à dessiner un journal, sans plan, sans scénario, comme le Garage hermétique autrefois. Ce sera Inside Moebius, six volumes, dans lesquels il se dessine lui-même en train de dessiner, entouré de ses personnages, Arzach, Blueberry, le major Grubert, qui viennent lui parler, se disputer, lui demander des comptes. Un homme dans le désert de sa propre tête, qui fait la conversation avec ses créatures.
 
 # La main qui cherche
 

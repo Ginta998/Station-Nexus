@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { IoArrowBack, IoHome, IoSend, IoImageOutline, IoBarChartOutline, IoTrashOutline, IoClose, IoAddOutline, IoHappyOutline, IoBanOutline, IoVolumeMuteOutline, IoLockClosed, IoPeople, IoSparkles, IoCheckmarkCircle, IoChatbubblesOutline, IoMailOutline, IoBookmark, IoBookmarkOutline, IoMegaphone } from "react-icons/io5";
-import { chatStatus, chatMessages, chatPost, chatDelete, chatReact, chatVote, chatPing, chatModerate, chatUpload, assetUrl, chatPin, chatPinned, dmConversations, dmThread, dmSend, chatChannels, chatChannelCreate, chatChannelDelete } from "@/lib/api";
+import { chatStatus, chatMessages, chatWait, chatPost, chatDelete, chatReact, chatVote, chatPing, chatModerate, chatUpload, assetUrl, mediaUrl, chatPin, chatPinned, dmConversations, dmThread, dmSend, chatChannels, chatChannelCreate, chatChannelDelete } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { useChat } from "@/context/ChatContext";
@@ -15,14 +15,14 @@ const btn = { border: "1px solid var(--border-c)", borderRadius: "var(--radius-b
 
 const Avatar = ({ name, avatar, size = 40, onClick }) => (
   <div onClick={onClick} className={`rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center ${onClick ? "cursor-pointer" : ""}`} style={{ width: size, height: size, border: "1.5px solid var(--brand)", background: "var(--bg-secondary)" }}>
-    {avatar ? <img src={avatar} alt={name} className="w-full h-full object-cover" /> : <span className="font-display" style={{ color: "var(--brand)", fontSize: size * 0.42 }}>{(name || "?")[0].toUpperCase()}</span>}
+    {avatar ? <img src={mediaUrl(avatar)} alt={name} loading="lazy" className="w-full h-full object-cover" /> : <span className="font-display" style={{ color: "var(--brand)", fontSize: size * 0.42 }}>{(name || "?")[0].toUpperCase()}</span>}
   </div>
 );
 
 const renderText = (text) => (text || "").split(/(\s+)/).map((w, i) =>
   w.startsWith("@") && w.length > 1 ? <span key={i} style={{ color: "var(--brand)", fontWeight: 600 }}>{w}</span> : <span key={i}>{w}</span>);
 
-const fmt = (d) => new Date(d).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const fmt = (d) => d === "9999" ? "envoi…" : new Date(d).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function Poll({ msg, uid, onVote }) {
   const poll = msg.poll;
@@ -52,6 +52,10 @@ function Poll({ msg, uid, onVote }) {
     </div>
   );
 }
+
+const CHAT_CACHE = "nx-chat-cache-";
+function readChatCache(ch) { try { return JSON.parse(localStorage.getItem(CHAT_CACHE + ch) || "[]"); } catch (_) { return []; } }
+function writeChatCache(ch, msgs) { try { localStorage.setItem(CHAT_CACHE + ch, JSON.stringify(msgs.slice(-60).map((m) => (m.author_avatar || "").startsWith("data:") ? { ...m, author_avatar: "" } : m))); } catch (_) { /* plein : tant pis */ } }
 
 export default function Chat() {
   const nav = useNavigate();
@@ -101,7 +105,7 @@ export default function Chat() {
       let hasNew = false;
       incoming.forEach((m) => { if (!map.has(m.id)) hasNew = true; map.set(m.id, m); });
       const arr = Array.from(map.values()).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
-      lastTs.current = arr[arr.length - 1]?.created_at || lastTs.current;
+      const real = arr.filter((m) => !m._pending && !m._failed); lastTs.current = real[real.length - 1]?.created_at || lastTs.current;
       if (initialLoaded.current && hasNew) {
         const newest = incoming[incoming.length - 1];
         if (newest && newest.author_id !== uid) { try { sfx("select"); } catch {} }
@@ -125,36 +129,55 @@ export default function Chat() {
   }, [user]); // eslint-disable-line
 
   // load messages + pinned for the active channel
+  // Les derniers messages de chaque salon sont gardés sur l'appareil : ils s'affichent tout de suite, puis on complète
   useEffect(() => {
     if (!canRead || tab !== "salon") return;
     let alive = true;
     initialLoaded.current = false;
-    setMessages([]); lastTs.current = null;
+    const cached = readChatCache(channel);
+    setMessages(cached); lastTs.current = cached[cached.length - 1]?.created_at || null;
+    if (cached.length) setTimeout(() => scrollBottom(scrollRef), 30);
     (async () => {
       try {
-        const [msgs, pin] = await Promise.all([chatMessages(null, channel), chatPinned(channel)]);
+        const msgs = await chatMessages(null, channel);
         if (!alive) return;
-        setMessages(msgs); setPinned(pin && pin.id ? pin : null);
+        setMessages((prev) => { const pend = prev.filter((m) => m._pending); return [...msgs, ...pend]; });
         lastTs.current = msgs[msgs.length - 1]?.created_at || null;
-        setTimeout(() => scrollBottom(scrollRef), 60);
-        setTimeout(() => { initialLoaded.current = true; }, 400);
+        writeChatCache(channel, msgs);
+        setTimeout(() => scrollBottom(scrollRef), 40);
+        setTimeout(() => { initialLoaded.current = true; }, 300);
         markPublicSeen && markPublicSeen();
       } catch {}
     })();
+    chatPinned(channel).then((pin) => { if (alive) setPinned(pin && pin.id ? pin : null); }).catch(() => {});
     return () => { alive = false; };
   }, [canRead, tab, channel]); // eslint-disable-line
 
   // public polling + presence
   useEffect(() => {
     if (!canRead || tab !== "salon") return;
-    const p1 = setInterval(async () => {
-      if (document.hidden) return;
-      try { const msgs = await chatMessages(lastTs.current, channel); merge(msgs); if (msgs.length) markPublicSeen && markPublicSeen(); if (nearBottom.current) setTimeout(() => scrollBottom(scrollRef), 40); } catch {}
-    }, 2500);
+    // En direct : une requête reste ouverte et revient dès qu'un message arrive (plus d'attente de 2,5 s)
+    let alive = true; const ctl = new AbortController();
+    const got = (msgs) => { if (!msgs?.length) return; merge(msgs); markPublicSeen && markPublicSeen(); if (nearBottom.current) setTimeout(() => scrollBottom(scrollRef), 40); };
+    (async () => {
+      let fails = 0;
+      while (alive) {
+        if (document.hidden || !initialLoaded.current) { await new Promise((r) => setTimeout(r, 500)); continue; }
+        try { got(await chatWait(lastTs.current || "0", channel, ctl.signal)); fails = 0; }
+        catch (e) {
+          if (!alive) break;
+          fails += 1;
+          // serveur sans /chat/wait (pas encore republié) : on revient à l'ancienne relève toutes les 2 s
+          try { got(await chatMessages(lastTs.current || "0", channel)); } catch {}
+          await new Promise((r) => setTimeout(r, Math.min(2000 * fails, 6000)));
+        }
+      }
+    })();
+    const p1 = { close: () => { alive = false; ctl.abort(); } };
     const ping = async () => { try { const r = await chatPing(); setOnline(r.count); } catch {} };
     ping();
     const p2 = setInterval(ping, 20000);
-    return () => { clearInterval(p1); clearInterval(p2); };
+    return () => { p1.close(); clearInterval(p2); };
   }, [canRead, tab, channel, merge]); // eslint-disable-line
 
   // DM conversations polling (when in dm tab, no active partner)
@@ -190,16 +213,26 @@ export default function Chat() {
     };
     setDmMsgs([]); dmLastTs.current = null;
     load();
-    const t = setInterval(() => { if (!document.hidden) load(dmLastTs.current); }, 2500);
+    const t = setInterval(() => { if (!document.hidden) load(dmLastTs.current); }, 1500);
     return () => { alive = false; clearInterval(t); };
   }, [canRead, partner?.id]); // eslint-disable-line
 
   const onScroll = () => { const el = scrollRef.current; if (!el) return; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120; };
 
-  const send = async () => {
-    const t = text.trim(); if (!t) return;
-    try { const m = await chatPost({ text: t, channel_id: channel }); setText(""); merge([m]); setTimeout(() => scrollBottom(scrollRef), 40); sfx("select"); }
-    catch (e) { toast.error(e?.response?.data?.detail || "Erreur d'envoi"); }
+  // Le message s'affiche tout de suite (en attente), puis prend sa place définitive quand le serveur répond
+  const send = async (retry) => {
+    const t = (retry?.text ?? text).trim(); if (!t) return;
+    const tmp = retry?.id || "tmp-" + Date.now();
+    const mine = { id: tmp, _pending: true, author_id: uid, author_name: user?.name || "Moi", author_avatar: "", text: t, channel_id: channel, reactions: {}, created_at: "9999" };
+    setText(""); setMessages((prev) => [...prev.filter((m) => m.id !== tmp), mine]); setTimeout(() => scrollBottom(scrollRef), 20); sfx("select");
+    try {
+      const m = await chatPost({ text: t, channel_id: channel });
+      setMessages((prev) => prev.filter((x) => x.id !== tmp)); merge([m]);
+      setMessages((prev) => { writeChatCache(channel, prev.filter((x) => !x._pending)); return prev; });
+    } catch (e) {
+      setMessages((prev) => prev.map((x) => x.id === tmp ? { ...x, _pending: false, _failed: true } : x));
+      toast.error(e?.response?.data?.detail || "Message non envoyé : touche-le pour réessayer");
+    }
   };
   const sendImage = async (file) => {
     if (!file) return; if (file.size > 12 * 1024 * 1024) return toast.error("Image trop lourde (max 12 Mo)");
@@ -232,8 +265,10 @@ export default function Chat() {
   const openDM = (id, name, avatar) => { setPartner({ id, name, avatar: avatar || "" }); setTab("dm"); };
   const sendDM = async () => {
     const t = dmText.trim(); if (!t || !partner) return;
-    try { const m = await dmSend(partner.id, { text: t }); setDmText(""); setDmMsgs((prev) => [...prev, m]); dmLastTs.current = m.created_at; setTimeout(() => scrollBottom(dmScrollRef), 40); sfx("select"); }
-    catch (e) { toast.error(e?.response?.data?.detail || "Erreur"); }
+    const tmp = "tmp-" + Date.now();
+    setDmText(""); setDmMsgs((prev) => [...prev, { id: tmp, _pending: true, from_id: uid, to_id: partner.id, text: t, created_at: "9999" }]); setTimeout(() => scrollBottom(dmScrollRef), 20); sfx("select");
+    try { const m = await dmSend(partner.id, { text: t }); setDmMsgs((prev) => [...prev.filter((x) => x.id !== tmp && x.id !== m.id), m]); dmLastTs.current = m.created_at; }
+    catch (e) { setDmMsgs((prev) => prev.filter((x) => x.id !== tmp)); setDmText(t); toast.error(e?.response?.data?.detail || "Erreur"); }
   };
   const sendDMImage = async (file) => {
     if (!file || !partner) return; if (file.size > 12 * 1024 * 1024) return toast.error("Image trop lourde");
@@ -314,12 +349,12 @@ export default function Chat() {
               const mine = m.author_id === uid;
               const counts = Object.entries(m.reactions || {}).filter(([, u]) => u.length);
               return (
-                <div key={m.id} className="flex gap-3 group" data-testid={`chat-msg-${m.id}`}>
+                <div key={m.id} className="flex gap-3 group" style={m._pending ? { opacity: 0.6 } : m._failed ? { opacity: 0.85 } : undefined} onClick={m._failed ? () => send({ text: m.text, id: m.id }) : undefined} data-testid={`chat-msg-${m.id}`}>
                   <Avatar name={m.author_name} avatar={m.author_avatar} onClick={!mine ? () => openDM(m.author_id, m.author_name, m.author_avatar) : undefined} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
                       <button onClick={!mine ? () => openDM(m.author_id, m.author_name, m.author_avatar) : undefined} className="font-semibold text-sm" style={{ color: mine ? "var(--brand)" : "var(--text-primary)" }} data-testid={`chat-author-${m.id}`}>{m.author_name}</button>
-                      <span className="text-[10px]" style={{ color: "var(--text-secondary)" }}>{fmt(m.created_at)}</span>
+                      <span className="text-[10px]" style={{ color: m._failed ? "var(--brand)" : "var(--text-secondary)" }}>{m._failed ? "non envoyé · touche pour réessayer" : fmt(m.created_at)}</span>
                       <div className="chat-acts ml-auto flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity relative">
                         <button onClick={() => setEmojiFor(emojiFor === m.id ? null : m.id)} className="p-1" style={{ color: "var(--text-secondary)" }} data-testid={`chat-react-btn-${m.id}`}><IoHappyOutline size={16} /></button>
                         {isAdmin && <button onClick={() => pin(m.id)} className="p-1" style={{ color: pinned?.id === m.id ? "var(--brand)" : "var(--text-secondary)" }} data-testid={`chat-pin-${m.id}`} title="Épingler">{pinned?.id === m.id ? <IoBookmark size={15} /> : <IoBookmarkOutline size={15} />}</button>}

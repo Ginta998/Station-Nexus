@@ -1,9 +1,10 @@
-import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES } from "@/lib/jaquette";
+import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, famOf, FORMATS } from "@/lib/jaquette";
+import "@/components/atelier/formats.css";
 /*
   Les pièces d'Alexandrie partagées avec la station (face d'un livre, lecteur, rail, recherche d'artwork) :
   sans le catalogue des livres, pour que la station publique reste légère.
 */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { playPageTurn } from "@/lib/sound";
 import { createPortal } from "react-dom";
 import { IoArrowBack, IoArrowForward, IoClose, IoAdd, IoBookmark, IoBookmarkOutline, IoList, IoSearch, IoStar, IoStarOutline, IoOpenOutline, IoImageOutline, IoMusicalNotes, IoPlay, IoPause, IoLogoYoutube, IoCreateOutline, IoTrashOutline, IoCloudUploadOutline, IoHeart, IoHeartOutline, IoExpandOutline, IoContractOutline, IoImagesOutline } from "react-icons/io5";
@@ -20,7 +21,7 @@ import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 // le PDF ne se charge qu'au moment de l'export
 export const exportBook = (...a) => import("@/lib/exportPdf").then((m) => m.exportBook(...a));
 import { ROOMS, TYPES, parseBook, readingTime, figPrefix } from "@/data/alexandrie/meta";
-import { EditionCover, EditionSpine, edOf, edCls } from "@/components/atelier/AlexEdition";
+import { EditionCover, EditionSpine, edOf, edCls, Etui as EtuiPrev } from "@/components/atelier/AlexEdition";
 import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
 import { playLaunch, getLaunchSound, useLaunchSync } from "@/lib/launchSound";
@@ -68,7 +69,7 @@ function itemToBookRaw(it, opt = {}) {
     // Une galerie : chaque image devient une illustration
     if (n.nodeType === 1 && tag === "FIGURE" && (n.querySelectorAll?.("img").length || 0) > 1) { const cap = n.querySelector("figcaption")?.textContent?.trim() || ""; [...n.querySelectorAll("img")].forEach((im, k, all) => cur.blocks.push({ t: "img", src: im.getAttribute("src"), cap: k === all.length - 1 ? cap : "" })); return; }
     const img = n.nodeType === 1 && (tag === "IMG" ? n : n.querySelector?.("img"));
-    if (img && (tag === "FIGURE" || tag === "IMG" || !txt)) { const [cap, credit] = (n.querySelector?.("figcaption")?.textContent || img.alt || "").split(" | ").map((x) => x.trim()); cur.blocks.push({ t: "img", src: img.getAttribute("src"), cap, credit }); return; }
+    if (img && (tag === "FIGURE" || tag === "IMG" || !txt)) { const [cap, credit] = (n.querySelector?.("figcaption")?.textContent || img.alt || "").split(" | ").map((x) => x.trim()); const md = img.getAttribute("data-mode"); cur.blocks.push({ t: "img", src: img.getAttribute("src"), cap, credit, ...(/^(pleine|contour|contour-g)$/.test(md || "") ? { mode: md } : {}) }); return; }
     // une ligne vide voulue (espacement) : gardée dans les textes de la station
     if (!txt) { if (opt.keep && n.nodeType === 1 && cur.blocks.length && cur.blocks[cur.blocks.length - 1].t !== "sp") cur.blocks.push({ t: "sp" }); return; }
     const al = opt.keep && n.nodeType === 1 && /^(center|right)$/.test(n.style?.textAlign || n.getAttribute?.("align") || "") ? (n.style?.textAlign || n.getAttribute("align")) : "";
@@ -117,7 +118,7 @@ const linkUrl = (l, title = "") => {
   const full = generic && title && !q.toLowerCase().includes(title.toLowerCase()) ? `${q} ${title}` : q;
   return (AV.test(`${l.label} ${l.note || ""}`) ? "https://www.youtube.com/results?search_query=" : "https://www.google.com/search?q=") + encodeURIComponent(full);
 };
-const hEm = (x) => hEsc(x).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+const hEm = (x) => hEsc(x).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/__([^_]+)__/g, "<u>$1</u>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
 function bookToHtml(text) {
   return String(text || "").trim().split(/\n\s*\n/).map((raw) => {
     const s = raw.replace(/\s*\n\s*/g, " ").trim(); if (!s) return "";
@@ -145,27 +146,62 @@ const splitSrc = (src) => { const ls = String(src || "").replace(/\r/g, "").spli
   return { head: ls.slice(0, i).join("\n"), body: ls.slice(i).join("\n").trim() }; };
 const joinSrc = (head, body) => `${head.replace(/\s+$/, "")}\n\n${body.trim()}\n`;
 // Vidéos dans un texte source : insérer après le paragraphe si, remplacer, retirer
-const bodyEdit = (src, fn) => { const { head, body } = splitSrc(src); const parts = body.split(/\n\s*\n/); fn(parts); return joinSrc(head, parts.filter((x) => x !== null).join("\n\n")); };
+// les lignes // sont retirées avant le découpage, comme à la lecture (parsePaste) : sinon les rangs (si) se décalent
+const bodyEdit = (src, fn) => { const { head, body } = splitSrc(src); const parts = body.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n").trim().split(/\n\s*\n/); fn(parts); return joinSrc(head, parts.filter((x) => x !== null).join("\n\n")); };
 const ytIns = (si, line) => (parts) => parts.splice(Math.min(parts.length, Math.max(0, si + 1)), 0, line);
 const ytDel = (id) => (parts) => parts.forEach((x, i) => { if (x.trim().startsWith(`@yt ${id}`)) parts[i] = null; });
 // Images du livre, par position du bloc (si) : remplacer (une image @img ou un emplacement @art) ou retirer
-const imgSet = (si, url, credit = "") => (parts) => { const x = parts[si]; if (x == null) return;
-  const m = x.trim().match(/^@img\s+\S+\s*(?:\|([^|]*))?(?:\|(.*))?$/);
-  parts[si] = `@img ${url} | ${(m && m[1] ? m[1].trim() : "")} | ${(credit || (m && m[2] ? m[2].trim() : "")).replace(/\|/g, "/")}`.replace(/\s+\|\s*$/, ""); };
-const imgDel = (si) => (parts) => { if (parts[si] != null && /^\s*@(img|art)\s/.test(parts[si])) parts[si] = null; };
+// Le bloc image visé : celui au rang si s'il est bien une image, sinon celui qui porte l'adresse, sinon l'image la plus proche
+const FIG = /^\s*@(img|art)\s/;
+const figAt = (parts, si, old = "") => { if (FIG.test(parts[si] || "")) return si;
+  if (old) { const k = parts.findIndex((x) => x != null && /^\s*@img\s/.test(x) && x.includes(old)); if (k >= 0) return k; }
+  let best = -1; parts.forEach((x, k) => { if (x != null && FIG.test(x) && (best < 0 || Math.abs(k - si) < Math.abs(best - si))) best = k; }); return best; };
+// Une ligne d'image décomposée : mise en page (pleine, contour…), adresse ou numéro, légende, crédit
+const figParts = (x) => { const t = String(x || "").trim(); const art = t.startsWith("@art "); const [h0, cap = "", credit = ""] = t.slice(5).split(" | ").map((y) => (y || "").trim());
+  const m = h0.match(/^(pleine|contour)(\s+gauche)?\s+/i); return { art, mode: m ? m[0].trim().toLowerCase().replace(/\s+/g, " ") + " " : "", h: m ? h0.slice(m[0].length) : h0, cap, credit }; };
+const figLine = (f) => `${f.art ? "@art" : "@img"} ${f.mode}${f.h} | ${f.cap} | ${String(f.credit || "").replace(/\|/g, "/")}`.replace(/(\s*\|\s*)+$/, "");
+// Images du livre, par position du bloc (si) : remplacer (une image @img ou un emplacement @art), changer la mise en page, retirer
+const imgSet = (si, url, credit = "", old = "") => (parts) => { const k = figAt(parts, si, old); if (k < 0) return;
+  const f = figParts(parts[k]); parts[k] = figLine({ ...f, art: false, h: url, credit: credit || (f.art ? "" : f.credit) }); };
+const imgMode = (si, mode, old = "") => (parts) => { const k = figAt(parts, si, old); if (k < 0) return; parts[k] = figLine({ ...figParts(parts[k]), mode: mode ? mode + " " : "" }); };
+const imgDel = (si, old = "") => (parts) => { const k = figAt(parts, si, old); if (k >= 0) parts[k] = null; };
 const ytSwap = (oldId, newId) => (parts) => parts.forEach((x, i) => { if (x.trim().startsWith(`@yt ${oldId}`)) parts[i] = x.replace(`@yt ${oldId}`, `@yt ${newId}`); });
 // Un livre (quel qu'il soit) → texte collable, pour l'export et la copie
 const blockText = (b) => (b.t === "q" ? `${b.old ? ">*" : ">"} ${b.x}${b.by ? ` | ${b.by}` : ""}` : b.t === "h" ? `## ${b.x}` : b.t === "yt" ? `@yt ${b.id} | ${b.cap || ""}` : b.t === "img" ? `@img ${figPrefix(b.mode)}${b.src} | ${b.cap || ""}${b.credit ? ` | ${b.credit}` : ""}` : b.t === "art" ? `@art ${figPrefix(b.mode)}${b.kind === "grids" ? "g " : ""}${b.n} | ${b.cap || ""}` : b.t === "box" ? `!! ${b.label || "À RETENIR"} :: ${b.x}` : b.x);
 const asPaste = (b) => b.src || bookToPaste({ ...b, cote: b.cote === "PERS." ? "" : b.cote, text: b.text && !b.mine && !b.edited ? b.text : b.chapters.map((c) => [c.title && `# ${c.title}`, ...c.blocks.map(blockText)].filter(Boolean).join("\n\n")).join("\n\n") });
-const inline = (s) => s.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((p, i) => (p.startsWith("**") && p.endsWith("**") && p.length > 4 ? <strong key={i}>{p.slice(2, -2)}</strong> : p.startsWith("*") && p.endsWith("*") && p.length > 2 ? <em key={i}>{p.slice(1, -1)}</em> : p));
+// Le texte d'un paragraphe : **gras**, *italique*, __souligné__ et [lien](https://…)
+const INL = /(\*\*[^*]+\*\*|\*[^*]+\*|__[^_]+__|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g;
+const inline = (s) => String(s || "").split(INL).map((p, i) => (p.startsWith("**") && p.endsWith("**") && p.length > 4 ? <strong key={i}>{p.slice(2, -2)}</strong>
+  : p.startsWith("__") && p.endsWith("__") && p.length > 4 ? <u key={i}>{p.slice(2, -2)}</u>
+  : p.startsWith("[") && /^\[[^\]]+\]\(https?:\/\/[^)\s]+\)$/.test(p) ? <a key={i} href={p.slice(p.indexOf("](") + 2, -1)} target="_blank" rel="noopener noreferrer">{p.slice(1, p.indexOf("]("))}</a>
+  : p.startsWith("*") && p.endsWith("*") && p.length > 2 ? <em key={i}>{p.slice(1, -1)}</em> : p));
+// L'inverse : un paragraphe corrigé dans le livre (gras, italique, souligné, lien) redevient du texte du livre
+const mdOf = (el) => {
+  const walk = (n) => {
+    if (n.nodeType === 3) return n.nodeValue.replace(/\u00a0/g, " ");
+    if (n.nodeType !== 1) return "";
+    const t = n.tagName; const inner = [...n.childNodes].map(walk).join("");
+    const wrap = (m, x) => (x.trim() ? x.replace(/^(\s*)([\s\S]*?)(\s*)$/, `$1${m}$2${m}$3`) : x);
+    if (t === "BR") return "\n";
+    if (t === "STRONG" || t === "B") return wrap("**", inner);
+    if (t === "EM" || t === "I") return wrap("*", inner);
+    if (t === "U") return wrap("__", inner);
+    if (t === "A") { const h = n.getAttribute("href") || ""; return /^https?:\/\//.test(h) && inner.trim() ? `[${inner.trim()}](${h})` : inner; }
+    if (t === "DIV" || t === "P") return "\n" + inner;
+    if (t === "SPAN") { const st = n.style || {}; let x = inner; if (/bold|[6-9]00/.test(st.fontWeight || "")) x = wrap("**", x); if (st.fontStyle === "italic") x = wrap("*", x); if (/underline/.test(st.textDecoration || st.textDecorationLine || "")) x = wrap("__", x); return x; }
+    return inner;
+  };
+  return [...el.childNodes].map(walk).join("").replace(/\*\*\*\*|____/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
+};
 
 // Un volume sur le rayonnage : tranche (illustration, titre vertical, étiquette de cote) ou, s'il est choisi, boîtier de face.
 const TONES = ["ink", "color", "paper", "color", "ink", "deep", "color"];
 const fmtOf = (b) => b.format || (b.room === "lore" ? "vhs" : b.room === "musique" ? "vinyle" : "livre");
 const volLook = (b, upcoming) => {
   const r = hue(b.title + "r"); const fmt = fmtOf(b);
-  const w = fmt === "vhs" ? 62 : fmt === "vinyle" ? 30 + (r % 3) * 4 : upcoming ? 54 + (r % 22) : 54 + Math.min(28, Math.round((b.words || 1500) / 280));
-  const hgt = fmt === "vhs" ? 336 : fmt === "vinyle" ? 318 : 312 + (r % 5) * 7;
+  // BD : album fin et grand ; manga : petit volume épais ; tableau : la tranche d'un cadre ; CD : la charnière d'un boîtier
+  const w = fmt === "vhs" ? 62 : fmt === "vinyle" ? 30 + (r % 3) * 4 : fmt === "bd" ? 30 + (r % 3) * 3 : fmt === "manga" ? 36 + (r % 4) * 3 : fmt === "tableau" ? 44 : fmt === "cd" ? 24 : upcoming ? 54 + (r % 22) : 54 + Math.min(28, Math.round((b.words || 1500) / 280));
+  const hgt = fmt === "vhs" ? 336 : fmt === "vinyle" ? 318 : fmt === "bd" ? 340 : fmt === "manga" ? 262 : fmt === "tableau" ? 300 : fmt === "cd" ? 236 : 312 + (r % 5) * 7;
   return { r, fmt, w, hgt, tone: (fmt === "vhs" ? ["color", "deep", "ink", "color", "deep"] : TONES)[hue(b.title + "t") % (fmt === "vhs" ? 5 : TONES.length)], lean: ((r % 9) - 4) * 0.12 };
 };
 // Habillage choisi pour un livre (Habiller la tranche) : couleur, encre, police, style. Gardé avec la bibliothèque.
@@ -188,11 +224,11 @@ export const SPINE_FONTS = ["", "Cinzel", "Cormorant Garamond", "Playfair Displa
 const SPINE_LOCAL = new Set(SPINE_FONTS.slice(1, 19));
 const loadedSpineFonts = new Set();
 export const useSpineFont = (font) => { useEffect(() => { if (!font || SPINE_LOCAL.has(font) || loadedSpineFonts.has(font)) return; loadedSpineFonts.add(font); const l = document.createElement("link"); l.rel = "stylesheet"; l.href = fontHref(font); document.head.appendChild(l); }, [font]); };
-const spineVars = (sp) => (sp ? { ...(sp.color ? { "--bg": sp.color, "--art": sp.ink || "#f4ecdb" } : {}), ...(sp.ink ? { "--fg": sp.ink } : {}), ...(sp.font ? { "--spf": `"${sp.font}"` } : {}) } : {});
+const spineVars = (sp) => (sp ? { ...(sp.color ? { "--bg": sp.color, "--art": sp.ink || "#f4ecdb" } : {}), ...(sp.ink ? { "--fg": sp.ink } : {}), ...(sp.font ? { "--spf": `"${sp.font}"` } : {}), ...(sp.bandeC ? { "--spc": sp.bandeC } : {}) } : {});
 // Un style ne vaut que pour son format : cuir, toile, poche (livres) ; boîtier, clamshell, location, collector (VHS)
 const BOOK_ONLY = new Set(["cuir", "toile", "poche"]); const VHS_ONLY = new Set(["boitier", "clamshell", "location", "collector"]);
 const styleFor = (st, fmt) => (!st ? "" : fmt === "vhs" ? (BOOK_ONLY.has(st) ? "" : st) : VHS_ONLY.has(st) ? "" : st);
-const spineCls = (sp, fmt) => { const st = styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (sp?.font ? " sp-font" : ""); };
+const spineCls = (sp, fmt) => { const st = fmt === "cd" || fmt === "tableau" ? "" : styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (sp?.font ? " sp-font" : "") + (fmt === "cd" ? ` cd-${sp?.boitier || "cristal"}${sp?.bande === "non" ? " cd-noband" : ""}` : "") + (fmt === "tableau" ? ` tb-${sp?.cadre || "dore"}${sp?.cartel === "non" ? " tb-nocartel" : ""}` : ""); };
 // Le boîtier de face (livre, cassette, pochette) : utilisé sur le rayon, dans la grille et dans la notice.
 // Étiquette discrète : lu, à lire, coup de cœur
 const StTag = ({ st }) => (st && (st.read || st.want || st.fav) ? <span className="ax-stag mono" aria-label={[st.read && "lu", st.want && "à lire", st.fav && "coup de cœur"].filter(Boolean).join(", ")}>{st.read ? "✓ LU" : st.want ? "À LIRE" : ""}{st.fav && <i>♥</i>}</span> : null);
@@ -220,8 +256,39 @@ function useCoverZone(url, on) {
 function CoverTitle({ b, cover }) {
   const sp = b.spine || {}; const auto = sp.titre === "auto"; const z = useCoverZone(cover, auto);
   const pos = auto ? z?.pos || "bas" : sp.titre; const fond = sp.titreFond || (auto ? (z?.busy ? "bande" : "ombre") : "ombre");
-  const ink = sp.titreC || (auto && z && !z.dark && fond !== "bande" ? "#16130f" : "#fbf6ec");
-  return <span className={`ax-cover-ttl p-${pos} tf-${fond}`} style={{ "--ti": ink }}><b>{b.title}</b>{b.sub && <small>{b.sub}</small>}</span>;
+  // le bandeau du titre prend la couleur de bande choisie (VHS comme livre)
+  const ink = sp.titreC || (fond === "bande" && sp.bandeC ? inkFor(sp.bandeC) : auto && z && !z.dark && fond !== "bande" ? "#16130f" : "#fbf6ec");
+  return <span className={`ax-cover-ttl p-${pos} tf-${fond}`} style={{ "--ti": ink, ...(sp.bandeC ? { "--kb": sp.bandeC } : {}) }}><b>{b.title}</b>{b.sub && <small>{b.sub}</small>}</span>;
+}
+// Les habits propres à chaque objet (par-dessus la couverture) : l'album de BD, le volume de manga, le tableau encadré, le boîtier de CD
+const volNo = (b) => b.vol || (String(b.title).match(/\b(\d{1,3}|[IVX]{1,5})\s*$/)?.[1]) || 1;
+function FmtDress({ b, fmt, cover, em }) {
+  const sp = b.spine || {};
+  if (fmt === "bd") return (<>
+    <span className="fx-bd-dos" aria-hidden="true" />
+    <span className="fx-bd-logo mono" aria-hidden="true">{sp.bandeT || (b.house || "STATION NEXUS").replace("STATION NEXUS", "NEXUS")}</span>
+    {cover && !sp.titre && <span className="fx-bd-title">{b.title}</span>}
+    <span className="fx-gloss" aria-hidden="true" />
+  </>);
+  if (fmt === "manga") return (<>
+    <span className="fx-mg-side" aria-hidden="true"><b>{b.title}</b><small>{b.sub || b.house || ""}</small></span>
+    <span className="fx-mg-num" aria-hidden="true">{volNo(b)}</span>
+    {cover && !sp.titre && <span className="fx-mg-title"><b>{b.title}</b>{b.sub && <small>{b.sub}</small>}</span>}
+    <span className="fx-mg-band" aria-hidden="true" />
+  </>);
+  if (fmt === "tableau") return (<>
+    <span className="fx-tb-canvas" aria-hidden="true" />
+    <span className="fx-tb-frame" aria-hidden="true" />
+    <span className="fx-tb-plaque"><b>{b.title}</b>{(b.sub || b.house) && <small>{b.sub || b.house}</small>}</span>
+  </>);
+  if (fmt === "cd") { const band = sp.bande !== "non"; return (<>
+    <span className="fx-cd-hinge" aria-hidden="true" />
+    {band && <span className="fx-cd-band" aria-hidden="true"><i>{b.emblem || em}</i><b>{sp.bandeT || b.house || "STATION NEXUS"}</b><small>{b.cote || "SN"}</small></span>}
+    {!sp.titre && <span className="fx-cd-title"><b>{b.title}</b>{b.sub && <small>{b.sub}</small>}</span>}
+    <span className="fx-cd-logo" aria-hidden="true">{b.emblem || em}</span>
+    <span className="fx-cd-glare" aria-hidden="true" />
+  </>); }
+  return null;
 }
 function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
   if (edOf(b)) return (
@@ -238,7 +305,8 @@ function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
       {!upcoming && b.fresh && <span className="ax-new mono" title="Une version plus récente de ce livre est arrivée" data-testid={`alex-new-${b.id}`}>NOUVELLE VERSION</span>}
       {fmt === "vinyle" && <span className="ax-disc" aria-hidden="true"><i /></span>}
       {cover && <span className="ax-cover-img" style={{ backgroundImage: `url(${cover})` }} />}
-      {fmt === "vhs" && <span className="ax-cover-band mono"><b>VHS</b><span>{(b.kind && b.kind !== "VHS" ? b.kind : b.roomLabel || R?.label || "LORE").toUpperCase()}</span><i>{b.cote || "À PARAÎTRE"}</i></span>}
+      <FmtDress b={b} fmt={fmt} cover={cover} em={em} />
+      {fmt === "vhs" && b.spine?.bande !== "non" && <span className="ax-cover-band mono" style={b.spine?.bandeC ? { background: b.spine.bandeC, color: inkFor(b.spine.bandeC) } : undefined}><b>VHS</b><span>{(b.kind && b.kind !== "VHS" ? b.kind : b.roomLabel || R?.label || "LORE").toUpperCase()}</span><i>{b.cote || "À PARAÎTRE"}</i></span>}
       {fmt !== "vhs" && ((b.kind && b.spine?.bande !== "non") || b.spine?.bande === "oui") && <span className="ax-cover-kind mono" style={b.spine?.bandeC ? { "--kb": b.spine.bandeC, "--kf": inkFor(b.spine.bandeC) } : undefined}><b>{b.kind || "LIVRE"}</b><span>{(() => { const r = (b.roomLabel || R?.label || "").toUpperCase(); return r.startsWith((b.kind || "LIVRE").slice(0, 4)) ? "" : r; })()}</span><i>{b.cote || ""}</i></span>}
       {cover && b.spine?.titre && <CoverTitle b={b} cover={cover} />}
       {!cover && (
@@ -298,6 +366,9 @@ function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
   return (
     <button className={"ax-vol" + cls} style={{ ...vars, width: L.w, height: L.hgt, "--lean": `${L.lean}deg` }} onClick={onPick} title={`${b.title}${b.sub ? " · " + b.sub : ""}${upcoming ? " (à paraître)" : ""}`} data-testid={`alex-book-${b.id}`} {...ctx}>
       {edOf(b) && <EditionSpine b={b} em={em}><FitTitle fs={Math.min(fs, 15)} text={b.title} /></EditionSpine>}
+      {fmt === "manga" && <span className="fx-vmg-no" aria-hidden="true">{volNo(b)}</span>}
+      {fmt === "cd" && <span className="fx-vcd" aria-hidden="true" />}
+      {fmt === "tableau" && <span className="fx-vtb" aria-hidden="true" />}
       {fmt === "livre" && <span className="ax-vol-hd mono" aria-hidden="true">{b.kind ? b.kind.slice(0, 6) : (b.house || "ALEXANDRIE").slice(0, 4)}<i>{(b.roomLabel || R?.label || "").slice(0, 3).toUpperCase()}</i></span>}
       <span className="ax-vol-art" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>{!cover && <i>{em}</i>}</span>
       {!upcoming && isShort(b) && <span className="ax-vtodo" title="À compléter" aria-hidden="true" />}
@@ -413,9 +484,16 @@ function ReaderMusic({ radio, onClose }) {
 // Illustration dans le livre : image (cachée si le lien ne répond pas) ou vidéo YouTube lancée sur place.
 function Fig({ b, si, onImage }) {
   const [ok, setOk] = useState(true);
-  if (!ok) return null;
+  useEffect(() => setOk(true), [b.src]);
+  // une image qui ne répond pas ne disparaît plus en silence : on garde sa place pour pouvoir la changer
+  if (!ok && !onImage) return null;
+  if (!ok) return (
+    <figure className={"ax-fig ax-fig-bad" + (b.mode ? " m-" + b.mode : "")} data-si={si} {...imgMenu(onImage, si, b.src, b.mode)}>
+      <button type="button" className="ax-fig-miss mono" onClick={() => onImage("change", si, b.src)}>IMAGE INTROUVABLE · TOUCHE POUR LA CHANGER<small>{String(b.src).slice(0, 70)}</small></button>
+    </figure>
+  );
   return (
-    <figure className={"ax-fig" + (b.mode ? " m-" + b.mode : "")} data-si={si} {...(onImage ? imgMenu(onImage, si, b.src) : {})}>
+    <figure className={"ax-fig" + (b.mode ? " m-" + b.mode : "")} data-si={si} {...(onImage ? imgMenu(onImage, si, b.src, b.mode) : {})}>
       <a href={b.src} target="_blank" rel="noopener noreferrer"><img src={b.src} alt={b.cap || ""} loading="lazy" referrerPolicy="no-referrer" onError={() => setOk(false)} /></a>
       {(b.cap || b.credit) && <figcaption>{b.cap && inline(b.cap)}{b.credit && <small className="mono">{b.credit}</small>}</figcaption>}
     </figure>
@@ -563,9 +641,10 @@ export async function autoIllustrate(text, book, cover) {
   return { text: head + out, added: ins.size, found: pool.length, chapters: heads.length };
 }
 // Clic droit (ou appui long) sur une image du livre : la changer, la retirer
-const imgMenu = (onImage, si, url) => pressMenu(() => ({ title: "Image", entries: [
+const imgMenu = (onImage, si, url, mode = "") => pressMenu(() => ({ title: "Image", entries: [
   { id: "img-change", label: "Changer l'image…", icon: <IoImagesOutline size={14} />, onClick: () => onImage("change", si, url) },
   { id: "img-url", label: "Remplacer par une adresse…", icon: <IoOpenOutline size={14} />, onClick: () => onImage("url", si, url) },
+  { id: "img-mode", label: "Mise en page", icon: <IoImagesOutline size={14} />, sub: [["", "Normale"], ["pleine", "Pleine page"], ["contour", "Silhouette à droite"], ["contour gauche", "Silhouette à gauche"]].map(([m, l]) => ({ id: "img-mode-" + (m || "n"), label: (mode === (m === "contour gauche" ? "contour-g" : m) ? "✓ " : "") + l, onClick: () => onImage("mode:" + m, si, url) })) },
   url && { id: "img-open", label: "Ouvrir l'image", icon: <IoOpenOutline size={14} />, onClick: () => window.open(url, "_blank", "noopener") },
   "-",
   { id: "img-del", label: "Retirer l'image", icon: <IoTrashOutline size={14} />, danger: true, onClick: () => onImage("del", si, url) },
@@ -576,7 +655,7 @@ function ArtFig({ b, term, si, pick, onImage }) {
   const a = pick === undefined ? undefined : bad ? null : pick?.a || null; const kind = pick?.kind || b.kind;
   const link = a?.page || `https://www.steamgriddb.com/search/${kind}?term=${encodeURIComponent(term)}`;
   return (
-    <figure className={`ax-fig ax-art ${kind}${b.mode ? " m-" + b.mode : ""}`} data-si={si} {...(onImage ? imgMenu(onImage, si, a?.url || "") : {})}>
+    <figure className={`ax-fig ax-art ${kind}${b.mode ? " m-" + b.mode : ""}`} data-si={si} {...(onImage ? imgMenu(onImage, si, a?.url || "", b.mode) : {})}>
       <a className="ax-art-box" href={a?.src === "sgdb" ? a.url : link} target="_blank" rel="noopener noreferrer">{a ? <img src={a.thumb || a.url} alt={b.cap || ""} loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} /> : <span className="mono">{a === null ? "VOIR LES ARTWORKS SUR STEAMGRIDDB ↗" : "…"}</span>}</a>
       <figcaption>{b.cap && inline(b.cap)}<small className="mono">{b.credit ? `${b.credit} · ` : ""}{a?.author ? `ARTWORK PAR ${a.author} · ` : ""}<a href={link} target="_blank" rel="noopener noreferrer">{SRC[a?.src] || "STEAMGRIDDB"} ↗</a></small></figcaption>
     </figure>
@@ -630,8 +709,11 @@ function YtFig({ b, onSwap, onRemove, si }) {
   );
 }
 
-export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null }) {
+export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix }) {
   const ed = edition?.style || "";
+  // Corriger : le texte du livre devient modifiable sur place (gras, italique, souligné, lien), puis on enregistre
+  const [fix, setFix] = useState(false); const fixR = useRef(false); fixR.current = fix;
+  const [fixGen, setFixGen] = useState(0); const [fixBusy, setFixBusy] = useState(false);
   const { sfx } = useApp();
   const flow = useRef(null);
   const spreadR = useRef(0); const stepR = useRef(0); const glide = useRef(0);
@@ -673,7 +755,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   // Tourner les pages : au doigt (la page suit le doigt), en touchant le bord de la page, ou au clavier.
   const drag = useRef(null); const anim = useRef(0); const wheel = useRef({ x: 0, lock: 0 });
   const [turn, setTurn] = useState(null); const turnT = useRef(0);
-  const fmt = fmtOf(book); const look = useMemo(() => lookOf(book), [book]);
+  const fmt = famOf(fmtOf(book)); const look = useMemo(() => lookOf(book), [book]);
   const [turnSound, setTurnSound] = useState(() => read("nx-alex-turn-sound", true) !== false);
   const turnFx = (d) => { if (turnSound) playPageTurn(fmt, d); };
   const bookEl = useRef(null);
@@ -790,6 +872,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     } else if (flow.current) { const g = geom(); flow.current.scrollTo({ left: Math.round(spread * g.step), behavior: "smooth" }); anim.current = setTimeout(() => { anim.current = 0; }, 420); } };
   // À la souris : on attrape la page et on la fait glisser, comme au doigt. Au pavé tactile : un glissement horizontal à deux doigts.
   const onMouseDown = (e) => {
+    if (fixR.current) return;
     if (e.button !== 0 || e.target.closest?.("a,button,iframe,input,textarea,figure,.ax-yt-ed")) return;
     drag.current = { x: e.clientX, y: e.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false };
     const move = (ev) => { const d = drag.current; if (!d || !flow.current) return; const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
@@ -804,22 +887,43 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; const w = wheel.current; const now = Date.now();
     if (now < w.lock) return; w.x += e.deltaX; if (Math.abs(w.x) > 70) { go(w.x > 0 ? 1 : -1); w.x = 0; w.lock = now + 550; }
   };
-  const onTouchStart = (e) => { cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
+  const onTouchStart = (e) => { if (fixR.current) return; cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
   const onTouchMove = (e) => {
     const d = drag.current; if (!d || !flow.current) return; const t = e.touches[0]; const dx = t.clientX - d.x, dy = t.clientY - d.y;
     if (!d.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) d.on = true;
     if (d.on) { const atEdge = (dx > 0 && spread === 0) || (dx < 0 && spread + per >= pages); flow.current.scrollLeft = d.base - dx * (atEdge ? 0.25 : 1); }
   };
   const onTouchEnd = (e) => {
+    if (fixR.current) return;
     const d = drag.current; drag.current = null; if (!d) return; const t = e.changedTouches[0]; const dx = t.clientX - d.x, dt = Date.now() - d.t;
     if (d.on) { const fast = Math.abs(dx) / Math.max(1, dt) > 0.35; go(Math.abs(dx) > (flow.current?.clientWidth || 300) * 0.22 || (fast && Math.abs(dx) > 30) ? (dx < 0 ? 1 : -1) : 0); return; }
     // toucher les bords de la page la tourne (sauf sur un lien, une vidéo, une image)
     if (Math.abs(dx) < 8 && dt < 400 && !e.target.closest?.("a,button,iframe,input,textarea,figure,.ax-yt-ed")) { const r = e.currentTarget.getBoundingClientRect(); const x = (t.clientX - r.left) / r.width; if (x > 0.66) go(1); else if (x < 0.34) go(-1); }
   };
   useEffect(() => {
-    const k = (e) => { if (paused) return; if (e.key === "Escape") { e.stopPropagation(); vid ? setVid(false) : notes ? setNotes(false) : music ? setMusic(false) : toc ? setToc(false) : onClose(); return; } if (/^(INPUT|TEXTAREA)$/.test(e.target?.tagName) || e.target?.isContentEditable) return; if ((e.key === "n" || e.key === "N") && at && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); setNotes((x) => !x); setToc(false); setMusic(false); return; } if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); } };
+    const k = (e) => { if (paused) return; if (e.key === "Escape") { e.stopPropagation(); if (linkAsk) { setLinkAsk(null); return; } fixR.current ? endFix() : vid ? setVid(false) : notes ? setNotes(false) : music ? setMusic(false) : toc ? setToc(false) : onClose(); return; } if (/^(INPUT|TEXTAREA)$/.test(e.target?.tagName) || e.target?.isContentEditable) return; if ((e.key === "n" || e.key === "N") && at && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); setNotes((x) => !x); setToc(false); setMusic(false); return; } if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); } };
     window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true);
   });
+  // Corriger : chaque paragraphe, intertitre, citation, encadré devient modifiable ; on garde le texte d'origine pour comparer
+  const fixBlocks = useMemo(() => { const m = new Map(); book.chapters.forEach((c) => c.blocks.forEach((b) => { if (b.si != null && typeof b.x === "string" && /^(p|h|q|box)?$/.test(b.t || "")) m.set(String(b.si), b.x); })); return m; }, [book]);
+  const fixEls = () => [...(flow.current?.querySelectorAll("p[data-si]:not(.ax-cue-p), h3[data-si], blockquote[data-si] > p, aside.ax-box[data-si] > p") || [])];
+  useEffect(() => {
+    if (!fix) return undefined;
+    try { document.execCommand("styleWithCSS", false, false); } catch (_) {}
+    fixEls().forEach((el) => { el.contentEditable = "true"; el.spellcheck = true; });
+    return undefined;
+  }, [fix]); // eslint-disable-line react-hooks/exhaustive-deps
+  const endFix = () => { setFix(false); setFixGen((g) => g + 1); relayoutRef.current?.(); };
+  const saveFix = async () => {
+    const edits = []; fixEls().forEach((el) => { const si = el.closest("[data-si]")?.dataset.si; const old = fixBlocks.get(si); if (old == null) return; const x = mdOf(el); if (x && x !== old.trim()) edits.push({ si: Number(si), old, x }); });
+    if (!edits.length) { endFix(); toast.info("Aucune correction à enregistrer"); return; }
+    setFixBusy(true);
+    try { if (await onFix(edits)) endFix(); } finally { setFixBusy(false); }
+  };
+  const fmtCmd = (c, v) => { try { document.execCommand(c, false, v); } catch (_) {} };
+  const [linkAsk, setLinkAsk] = useState(null); // la sélection gardée pendant qu'on tape l'adresse du lien
+  const askLink = () => { const sel = window.getSelection(); if (!sel || sel.isCollapsed || !flow.current?.contains(sel.anchorNode)) { toast.info("Sélectionne d'abord les mots à transformer en lien"); return; } setLinkAsk({ r: sel.getRangeAt(0).cloneRange(), v: "https://" }); };
+  const putLink = (e) => { e.preventDefault(); const u = linkAsk.v.trim(); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(linkAsk.r); if (/^https?:\/\/\S+\.\S+/.test(u)) fmtCmd("createLink", u); else if (!u || u === "https://") fmtCmd("unlink"); setLinkAsk(null); };
   const chIdxAt = () => { try { const g = geom(); const x = spread * g.step + g.pad + 2; let n = 0; flow.current.querySelectorAll("[data-ch]").forEach((el) => { if (/^\d+$/.test(el.dataset.ch) && el.offsetLeft <= x + g.step * (g.p - 1)) n = Number(el.dataset.ch); }); return n; } catch (_) { return 0; } };
   const chapterAt = () => { try { const g = geom(); const x = spread * g.step + g.pad + 2; let t = ""; flow.current.querySelectorAll("[data-ch]").forEach((el) => { if (el.offsetLeft <= x + g.step * (g.p - 1)) t = el.querySelector("h2")?.textContent || t; }); return t; } catch (_) { return ""; } };
   const jump = (i) => { const el = flow.current?.querySelector(`[data-ch="${i}"]`); if (!el) return; const g = geom(); setPage(Math.max(0, Math.round((el.offsetLeft - g.pad) / g.step))); setToc(false); };
@@ -890,6 +994,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
         {radio?.pl && !radio.pub && <button className="ax-rb ax-rb-sq" onClick={radio.next} title="Morceau suivant" data-testid="alex-music-next"><IoPlaySkipForward size={15} /></button>}
         {onAddVideo && <button className={"ax-rb" + (vid ? " on" : "")} onClick={() => { setVid((v) => !v); setToc(false); setMusic(false); setNotes(false); }} aria-expanded={vid} title="Ajouter une vidéo YouTube à cette page" data-testid="alex-addvid"><IoLogoYoutube size={15} /> <span>Vidéo</span></button>}
         {!noPdf && <button className="ax-rb" onClick={() => exportBook(book, cover, bookNotes(at, book.id, pages))} title="Exporter le livre en PDF, avec tes notes" data-testid="alex-pdf"><IoPrintOutline size={15} /> <span>PDF</span></button>}
+        {onFix && !fix && <button className="ax-rb" onClick={() => { sfx?.("select"); setFix(true); setToc(false); setNotes(false); setMusic(false); setVid(false); }} title="Corriger le texte directement dans le livre" data-testid="alex-fix"><IoPencil size={14} /> <span>Corriger</span></button>}
         {onEditChapter && <button className="ax-rb" onClick={() => onEditChapter(chIdxAt())} title="Modifier ce chapitre ici même" data-testid="alex-edit-chapter"><IoCreateOutline size={15} /> <span>Modifier</span></button>}
         <span className="ax-aa-wrap">
           <button className={"ax-rb ax-rb-sq ax-aa-b" + (aa ? " on" : "")} onClick={() => setAa((v) => !v)} aria-expanded={aa} title="Confort de lecture : taille, interligne, police, page" data-testid="alex-aa">Aa</button>
@@ -919,12 +1024,23 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
         <button className="ax-turn l" onClick={() => go(-1)} disabled={spread === 0} aria-label="Page précédente"><IoArrowBack size={20} /></button>
         <div ref={bookEl} className={"ax-book" + (per === 1 ? " single" : "") + (ready ? "" : " ax-pending")} onMouseDown={onMouseDown} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={() => { drag.current = null; go(0); }}>
           {turn && <i key={turn.k} className={"ax-turnfx " + turn.dir} aria-hidden="true"><b /><em>{turn.dir === "next" ? "▶▶ FF" : "◀◀ REW"}</em></i>}
-          <div className="ax-flow" ref={flow} onScroll={() => { try { if (drag.current?.on || anim.current) return; const g = geom(); const want = Math.round(spread * g.step); if (Math.abs(g.el.scrollLeft - want) > 2) g.el.scrollLeft = want; } catch (_) {} }}>
-            {body}
+          <div className={"ax-flow" + (fix ? " ax-fixing" : "")} ref={flow} onScroll={() => { try { if (drag.current?.on || anim.current) return; const g = geom(); const want = Math.round(spread * g.step); if (Math.abs(g.el.scrollLeft - want) > 2) g.el.scrollLeft = want; } catch (_) {} }}>
+            <Fragment key={fixGen}>{body}</Fragment>
           </div>
         </div>
         <button className="ax-turn r" onClick={() => go(1)} disabled={spread + per >= pages} aria-label="Page suivante"><IoArrowForward size={20} /></button>
       </div>
+      {fix && <div className="ax-fixbar" role="toolbar" aria-label="Corriger le texte" data-testid="alex-fixbar" onMouseDown={(e) => { if (!e.target.closest("input")) e.preventDefault(); }}>
+        <span className="mono ax-fix-h">CORRECTION</span>
+        <button onClick={() => fmtCmd("bold")} title="Gras (Ctrl+B)" aria-label="Gras"><b>G</b></button>
+        <button onClick={() => fmtCmd("italic")} title="Italique (Ctrl+I)" aria-label="Italique"><i>I</i></button>
+        <button onClick={() => fmtCmd("underline")} title="Souligné (Ctrl+U)" aria-label="Souligné"><u>S</u></button>
+        <button onClick={askLink} title="Lien : sélectionne des mots, puis colle l'adresse" aria-label="Lien" data-testid="alex-fix-link">🔗</button>
+        {linkAsk && <form className="ax-fix-link" onSubmit={putLink}><input autoFocus value={linkAsk.v} onChange={(e) => setLinkAsk((o) => ({ ...o, v: e.target.value }))} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setLinkAsk(null); } }} aria-label="Adresse du lien" /><button type="submit">OK</button></form>}
+        <span className="grow" />
+        <button className="ax-fix-no" onClick={() => { endFix(); sfx?.("close"); }} disabled={fixBusy}>Annuler</button>
+        <button className="ax-fix-ok" onClick={saveFix} disabled={fixBusy} data-testid="alex-fix-save">{fixBusy ? "…" : "Enregistrer"}</button>
+      </div>}
       {musicBar}
       <footer className="ax-rfoot mono"><button className="ax-fturn" onClick={() => go(-1)} disabled={spread === 0} aria-label="Page précédente" data-testid="alex-prev"><IoArrowBack size={18} /></button><span>{book.title.toUpperCase()}</span><span className="ax-prog"><i style={{ width: `${Math.min(100, ((spread + per) / pages) * 100)}%` }} />{noteMarks.map((n) => <button key={n.id} className="ax-pmark" style={{ left: `${(n.at / Math.max(1, pages - 1)) * 100}%` }} onClick={() => { setPage(n.at); setNotes(true); }} title={`Note page ${n.at + 1} : ${n.t.slice(0, 80)}`} aria-label={`Note page ${n.at + 1}`} />)}</span><span>{fmt === "vinyle" ? (spread < pages / 2 ? "FACE A · " : "FACE B · ") : ""}PAGE {Math.min(pages, spread + 1)}{per === 2 && spread + 2 <= pages ? `–${spread + 2}` : ""} / {pages}</span><button className="ax-fturn" onClick={() => go(1)} disabled={spread + per >= pages} aria-label="Page suivante" data-testid="alex-next"><IoArrowForward size={18} /></button></footer>
       {vid && onAddVideo && <VideoAdd book={book} page={spread + 1} onClose={() => setVid(false)} onAdd={async (id, cap) => { if (await onAddVideo(hereSi(), id, cap)) setVid(false); }} />}
@@ -1048,7 +1164,7 @@ function Room({ r, n, here, up, selId, onSel, covers, wish, prog, onRead, onWish
       {cur && (
         <div className={"ax-notice" + (grid ? " cv" : "")} key={cur.id} ref={nref}>
           {grid && <span className="ax-notice-cv"><Face b={cur} cover={covers[cur.id]} upcoming={isUp} wished={wish.includes(cur.id)} st={isUp ? null : stOf(cur.id)} /></span>}
-          <p className="mono meta">{isUp ? "À PARAÎTRE" : cur.cote || "MES LIVRES"} · {T.label.toUpperCase()} · {fmt === "vhs" ? "CASSETTE" : fmt === "vinyle" ? "DISQUE" : "LIVRE"}{!isUp && isShort(cur) ? " · À COMPLÉTER" : ""}{!isUp && cur.words ? ` · ${readingTime(cur.words).toUpperCase()}` : ""}{!isUp && (cur.edited ? cur.copyAt : cur.updated) ? ` · ${cur.edited ? "TA VERSION DU" : "MIS À JOUR LE"} ${dayFr(cur.edited ? cur.copyAt : cur.updated).toUpperCase()}` : ""}</p>
+          <p className="mono meta">{isUp ? "À PARAÎTRE" : cur.cote || "MES LIVRES"} · {T.label.toUpperCase()} · {(FORMATS.find(([k]) => k === fmt)?.[1] || "Livre").replace("Cassette VHS", "Cassette").replace("Vinyle", "Disque").toUpperCase()}{!isUp && isShort(cur) ? " · À COMPLÉTER" : ""}{!isUp && cur.words ? ` · ${readingTime(cur.words).toUpperCase()}` : ""}{!isUp && (cur.edited ? cur.copyAt : cur.updated) ? ` · ${cur.edited ? "TA VERSION DU" : "MIS À JOUR LE"} ${dayFr(cur.edited ? cur.copyAt : cur.updated).toUpperCase()}` : ""}</p>
           <h3>{cur.title}{favs.includes(cur.id) && <IoHeart className="ax-favh" size={20} aria-label="Coup de cœur" />}</h3>
           {cur.sub && <p className="sub">{cur.sub}</p>}
           {cur.about && <p className="ab">{cur.about}</p>}
@@ -1113,77 +1229,118 @@ const artDefault = (b) => (fmtOf(b) === "vhs" ? "sgdb" : fmtOf(b) === "vinyle" ?
 // Habiller la tranche d'un livre : couleur, encre, police, style ; l'aperçu change en direct
 const SWATCHES = ["#5a1a1a", "#7a2e1f", "#a3542a", "#b8892c", "#3d4a2a", "#1f4a3e", "#1d3b5a", "#28306b", "#4a2a5a", "#2a2522", "#0f0f12", "#e8e0cc"];
 const inkFor = (hex) => { const n = parseInt(String(hex || "").replace("#", ""), 16); if (!Number.isFinite(n)) return ""; const l = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000; return l > 150 ? "#211c16" : "#f1e7d2"; };
-export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE · 装丁", note, resetLabel = "Tranche d'origine" }) {
-  const [sp, setSp] = useState(() => ({ color: "", ink: "", font: "", style: "", ...(current || {}) }));
+// ===== Jaquette et reliure : les réglages, groupés par étapes, propres à chaque format =====
+// Utilisés par la fenêtre rapide (clic droit) et par la page « Objet et reliure » de l'éditeur d'une création.
+function G({ n, t, sub, children, id }) { return <section className="jq-grp" data-testid={id}><h4><i className="mono">{n}</i>{t}</h4>{sub && <p className="jq-sub">{sub}</p>}{children}</section>; }
+const isBookish = (f) => ["livre", "bd", "manga"].includes(f);
+export const jaqRel = (sp, fmt) => !!sp?.reliure && sp.reliure !== "aucune" && isBookish(fmt);
+// l'aperçu d'un objet en cours de réglage (jamais l'ancienne édition du livre d'origine)
+export const jaqPreview = (b, sp) => { const fmt = sp.format || b.format || "livre"; const rel = jaqRel(sp, fmt); return { ...b, spine: { ...sp, reliure: rel ? sp.reliure : "" }, edition: undefined, format: rel ? "livre" : fmt }; };
+export function JaqPreview({ b, sp, cover, big = false }) {
+  const prev = jaqPreview(b, sp); const rel = jaqRel(sp, prev.format);
+  return (
+    <div className={"jq-prev" + (big ? " big" : "")} aria-hidden="true">
+      <div className="jq-prev-row"><Volume b={prev} cover={cover} /><Face b={prev} cover={cover} /></div>
+      {rel && sp.etui === "oui" && <div className="jq-prev-etui"><span className="mono">L'ÉTUI</span><div className="jq-etui-box"><EtuiPrev b={prev} cover={cover} /></div></div>}
+    </div>
+  );
+}
+export function JaquetteFields({ b, sp, setSp, lockFormat = false }) {
   const set = (k, v) => setSp((x) => ({ ...x, [k]: v, ...(k === "color" && !x.inkSet ? { ink: v ? inkFor(v) : "" } : {}) }));
   useSpineFont(sp.font);
-  const rel = !!sp.reliure;
-  // relié : l'aperçu devient un livre (même pour une cassette ou un disque)
-  const prev = { ...b, spine: sp, ...(rel ? { format: "livre", edition: undefined } : {}) };
-  const isVhs = b.format === "vhs" && !rel; const STYLES = isVhs ? VHS_STYLES : SPINE_STYLES; const PRESETS = isVhs ? JAQ_PRESETS_VHS : JAQ_PRESETS;
+  const fmt = sp.format || b.format || "livre"; const bookish = isBookish(fmt); const rel = jaqRel(sp, fmt); const isVhs = fmt === "vhs";
+  const STYLES = isVhs ? VHS_STYLES : SPINE_STYLES; const PRESETS = isVhs ? JAQ_PRESETS_VHS : JAQ_PRESETS;
+  const seg = (k, opts, tid) => <div className="jq-seg">{opts.map(([v, l]) => <button type="button" key={v || "x"} className={(sp[k] || "") === v ? "on" : ""} onClick={() => set(k, v)} data-testid={tid ? `${tid}-${v || "def"}` : undefined}>{l}</button>)}</div>;
+  const colors = (k, list, def, auto = "Auto", onPick) => (
+    <div className="jq-sw">
+      <button type="button" className={"auto" + (!sp[k] ? " on" : "")} onClick={() => (onPick ? onPick("") : set(k, ""))}>{auto}</button>
+      {list.map((c) => <button type="button" key={c} className={sp[k] === c ? "on" : ""} style={{ background: c }} onClick={() => (onPick ? onPick(c) : set(k, c))} aria-label={c} />)}
+      <label className="jq-pick"><input type="color" value={sp[k] || def} onChange={(e) => (onPick ? onPick(e.target.value) : set(k, e.target.value))} />Autre</label>
+    </div>);
+  let k = 0; const num = () => String(++k).padStart(2, "0");
+  const bandLabel = rel ? "Le cartouche de la tranche" : fmt === "cd" ? "La bande du côté" : fmt === "manga" ? "Les bandes et le numéro" : fmt === "bd" ? "Le dos toilé et le logo" : "La bande du haut";
+  return (
+    <div className="jq-fields">
+      {!lockFormat && <G n={num()} t="L'objet" sub="Chaque objet a ses propres réglages : un CD n'a pas de reliure, un tableau a un cadre." id="jq-g-format">
+        <div className="jq-fmt">{FORMATS.map(([f, l]) => <button type="button" key={f} className={fmt === f ? "on" : ""} onClick={() => setSp((x) => ({ ...x, format: f }))} data-testid={`jaq-fmt-${f}`}><i className={"fmt-ic fi-" + f} />{l.replace("Cassette ", "")}</button>)}</div>
+      </G>}
+      {fmt === "cd" && <G n={num()} t="Le boîtier et le disque" id="jq-g-cd">
+        <p className="jq-l">Boîtier</p>{seg("boitier", [["", "Cristal (transparent)"], ["noir", "Plateau noir"], ["digipack", "Digipack carton"]], "jaq-cd-boitier")}
+        <p className="jq-l">Bande du côté (texte, emblème, cote)</p>{seg("bande", [["", "Avec"], ["non", "Sans"]], "jaq-cd-bande")}
+        {sp.bande !== "non" && <input className="ax-in jq-in" value={sp.bandeT || ""} onChange={(e) => set("bandeT", e.target.value.slice(0, 28))} placeholder="Le texte de la bande (sinon : Station Nexus)" data-testid="jaq-cd-bande-t" />}
+        <p className="jq-l">Le disque</p>{seg("disque", [["", "Sérigraphie couleur"], ["encre", "Une seule encre"]], "jaq-cd-disque")}
+        {sp.disque === "encre" && colors("ink", ["#2b55b8", "#111111", "#b3261e", "#1f6b4a", "#6a3fa0"], "#2b55b8", "Bleu")}
+      </G>}
+      {fmt === "tableau" && <G n={num()} t="Le cadre" id="jq-g-tb">
+        {seg("cadre", [["", "Doré mouluré"], ["noir", "Noir laqué"], ["chene", "Chêne"], ["blanc", "Blanc de galerie"], ["aucun", "Toile nue"]], "jaq-tb-cadre")}
+        <p className="jq-l">Le cartel</p>{seg("cartel", [["", "Avec"], ["non", "Sans"]], "jaq-tb-cartel")}
+      </G>}
+      {bookish && <G n={num()} t="La reliure" sub="Une édition de luxe : la couverture devient une reliure, la tranche porte ses médaillons." id="jq-g-rel">
+        <div className="jq-cards">
+          <button type="button" className={!rel ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: "aucune", etui: "", reflet: "" }))} data-testid="jaq-rel-none"><i className="none" /><b>Aucune</b><small>La jaquette illustrée</small></button>
+          {RELIURES.map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><i style={{ background: r.sw }} /><b>{r.label}</b><small>{r.hint}</small></button>)}
+        </div>
+        {rel && <>
+          <p className="jq-l">Reflet</p>{seg("reflet", [["", "Qui suit le geste"], ["non", "Sans reflet"]])}
+          <p className="jq-l">Étui</p>
+          <div className="jq-seg">{[["oui", "Dans un étui"], ["non", "Sans étui"]].map(([v, l]) => <button type="button" key={v} className={(sp.etui === "oui" ? "oui" : "non") === v ? "on" : ""} onClick={() => set("etui", v)} data-testid={`jaq-etui-${v}`}>{l}</button>)}</div>
+        </>}
+      </G>}
+      {rel && sp.etui === "oui" && <G n={num()} t="L'étui" sub="Le livre en sort à l'ouverture." id="jq-g-etui">
+        <div className="jq-cards">{ETUIS.map((e) => <button type="button" key={e.k} className={(sp.etuiS || "") === e.k ? "on" : ""} onClick={() => set("etuiS", e.k)} data-testid={`jaq-etui-s-${e.k || "rayons"}`}><i style={{ background: e.sw }} /><b>{e.label}</b><small>{e.hint}</small></button>)}</div>
+        <p className="jq-l">Couleur de l'étui</p>{colors("etuiC", ["#16110e", "#4a0f17", "#14213d", "#1f3a2c", "#eeebe4", "#2a2a2e"], "#16110e")}
+        <p className="jq-l">Dorure de l'étui</p>{colors("etuiI", ["#d9b25a", "#c9c9c9", "#b87333", "#f1e7d2", "#16130f"], "#d9b25a", "Or")}
+      </G>}
+      {!rel && (bookish || isVhs) && <G n={num()} t="Le modèle et le style" sub="Un modèle pose tout d'un clic ; on affine ensuite." id="jq-g-style">
+        <div className="jq-pre">{PRESETS.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (sp[kk] || "") === v); return (
+          <button type="button" key={x.k} className={on ? "on" : ""} onClick={() => setSp((y) => ({ format: y.format, ...x.v, inkSet: true }))} title={x.hint} data-testid={`jaq-preset-${x.k}`}>
+            <i style={{ background: x.v.color, color: x.v.ink, fontFamily: `"${x.v.font}"`, borderTop: x.v.bande === "oui" ? `5px solid ${x.v.bandeC}` : "5px solid transparent" }}>Aa</i><b>{x.label}</b>
+          </button>); })}</div>
+        <p className="jq-l">Style de la tranche</p>
+        <div className="jq-cards sm">{STYLES.map((x) => <button type="button" key={x.k} className={(sp.style || "") === x.k ? "on" : ""} onClick={() => set("style", x.k)} data-testid={`alex-spine-style-${x.k || "classique"}`}><b>{x.label}</b><small>{x.hint}</small></button>)}</div>
+      </G>}
+      <G n={num()} t="Les couleurs" id="jq-g-col">
+        <p className="jq-l">{rel ? "La matière (cuir, toile, papier)" : fmt === "cd" ? "Le fond du livret" : "La couleur"}</p>
+        {colors("color", SWATCHES, "#5a1a1a", "Auto", (c) => setSp((x) => ({ ...x, color: c, ...(x.inkSet ? {} : { ink: c ? inkFor(c) : "" }) })))}
+        {!(fmt === "cd" && sp.disque === "encre") && <><p className="jq-l">{rel ? "Les dorures et le titre" : "L'encre du titre"}</p>
+        {colors("ink", ["#f1e7d2", "#d9b45a", "#c9c9c9", "#211c16", "#7a1414"], "#f1e7d2", "Auto", (c) => setSp((x) => ({ ...x, ink: c, inkSet: !!c })))}</>}
+        {fmt !== "tableau" && <><p className="jq-l">{bandLabel}</p>
+        {!rel && !["cd", "bd", "manga"].includes(fmt) && seg("bande", [["", "Auto"], ["oui", "Toujours"], ["non", "Jamais"]], "jaq-bande")}
+        {colors("bandeC", SWATCHES, "#c4472f", "Thème")}
+        {fmt === "bd" && <input className="ax-in jq-in" value={sp.bandeT || ""} onChange={(e) => set("bandeT", e.target.value.slice(0, 22))} placeholder="Le texte du logo (sinon : Nexus)" />}</>}
+      </G>
+      <G n={num()} t="Le titre" id="jq-g-titre">
+        <p className="jq-l">Police</p>
+        <select className="ax-in" value={sp.font || ""} onChange={(e) => set("font", e.target.value)} data-testid="alex-spine-font">
+          {SPINE_FONTS.map((f) => <option key={f || "auto"} value={f} style={f ? { fontFamily: `"${f}"` } : undefined}>{f || "Celle de la bibliothèque"}</option>)}
+        </select>
+        {rel && <><p className="jq-l">Sur la reliure</p>
+        {seg("edTitre", [["", "Titre affiché"], ["non", "Sans titre"]], "jaq-ed-titre")}
+        {sp.edTitre !== "non" && <><input className="ax-in jq-in" value={sp.edTitreT || ""} onChange={(e) => set("edTitreT", e.target.value.slice(0, 40))} placeholder={`Le texte du titre (sinon : ${b.title || "le titre"})`} data-testid="jaq-ed-titre-t" />
+        <p className="jq-l">Sous-titre</p>{seg("edSous", [["", "Affiché"], ["non", "Masqué"]], "jaq-ed-sous")}</>}</>}
+        {!rel && <><p className="jq-l">Sur l'image de couverture</p>
+        {seg("titre", [["", "Non"], ["auto", "Auto (lisible)"], ["haut", "En haut"], ["milieu", "Au milieu"], ["bas", "En bas"]], "jaq-titre")}
+        {sp.titre && <>{seg("titreFond", [["", "Auto"], ["ombre", "Ombre"], ["bande", "Bandeau"], ["aucun", "Rien"]])}{colors("titreC", ["#fbf6ec", "#d9b45a", "#16130f", "#7a1414", "#9fd8ff"], "#fbf6ec")}</>}</>}
+      </G>
+    </div>
+  );
+}
+// ce qu'on enregistre : rien de vide, sauf les choix « aucune » qui comptent
+export const jaqClean = (sp) => { const { inkSet, ...v } = sp; const keep = Object.fromEntries(Object.entries(v).filter(([, x]) => x)); return Object.keys(keep).length ? keep : null; };
+
+export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE · 装丁", note, resetLabel = "Tranche d'origine", onFull }) {
+  const [sp, setSp] = useState(() => ({ ...(current || {}) }));
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>
-      <div className="ax-fiche ax-spdlg" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Habiller la tranche">
+      <div className="ax-fiche ax-spdlg jq-dlg" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Jaquette et reliure">
         <p className="mono ax-fiche-top"><span>{heading}</span><button type="button" onClick={onClose} aria-label="Fermer"><IoClose size={15} /></button></p>
-        <div className="ax-spd">
-          <div className="ax-spd-prev" aria-hidden="true"><Volume b={prev} cover={cover} /><Face b={prev} cover={cover} /></div>
-          <div className="ax-spd-f">
-            <h3>{b.title}</h3>
-            {note && <p className="ax-spd-note">{note}</p>}
-            <p className="mono ax-cd-l">MODÈLES · UN CLIC, PUIS ON AFFINE</p>
-            <div className="ax-spd-pre">{PRESETS.map((x) => { const on = Object.entries(x.v).every(([k, v]) => (sp[k] || "") === v); return (
-              <button type="button" key={x.k} className={on ? "on" : ""} onClick={() => setSp({ ...x.v, inkSet: true })} title={x.hint} data-testid={`jaq-preset-${x.k}`}>
-                <i style={{ background: x.v.color, color: x.v.ink, fontFamily: `"${x.v.font}"`, borderTop: x.v.bande === "oui" ? `5px solid ${x.v.bandeC}` : "5px solid transparent" }}>Aa</i><b>{x.label}</b>
-              </button>); })}</div>
-            <p className="mono ax-cd-l">RELIURE · ÉDITION DE LUXE</p>
-            <div className="ax-spd-rel">
-              <button type="button" className={!rel ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: "", etui: "", reflet: "" }))} data-testid="jaq-rel-none"><i className="none" />Aucune</button>
-              {RELIURES.map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} title={r.hint} data-testid={`jaq-rel-${r.k}`}><i style={{ background: r.sw }} />{r.label}</button>)}
-            </div>
-            {rel && <>
-              <div className="ax-spd-seg">{[["oui", "Dans un étui"], ["", "Sans étui"]].map(([k, l]) => <button type="button" key={l} className={(sp.etui || "") === k ? "on" : ""} onClick={() => set("etui", k)} data-testid={`jaq-etui-${k || "non"}`}>{l}</button>)}</div>
-              <div className="ax-spd-seg">{[["", "Reflet qui suit le geste"], ["non", "Sans reflet"]].map(([k, l]) => <button type="button" key={l} className={(sp.reflet || "") === k ? "on" : ""} onClick={() => set("reflet", k)}>{l}</button>)}</div>
-              <p className="ax-spd-note">La couleur habille la matière (cuir, toile, papier), l'encre colore les dorures et le titre, la couleur de bande teinte le cartouche de la tranche. « Titre sur l'image » place le titre en haut, au milieu ou en bas.</p>
-            </>}
-            {!rel && <p className="mono ax-cd-l">STYLE</p>}
-            {!rel && <div className="ax-spd-st">{STYLES.map((x) => <button type="button" key={x.k} className={sp.style === x.k ? "on" : ""} onClick={() => set("style", x.k)} title={x.hint} data-testid={`alex-spine-style-${x.k || "classique"}`}><b>{x.label}</b><small>{x.hint}</small></button>)}</div>}
-            <p className="mono ax-cd-l">{rel ? "COULEUR DE LA MATIÈRE" : "COULEUR"}</p>
-            <div className="ax-spd-sw">
-              <button type="button" className={!sp.color ? "on auto" : "auto"} onClick={() => setSp((x) => ({ ...x, color: "", ink: "", inkSet: false }))} title="Celle de la bibliothèque">Auto</button>
-              {SWATCHES.map((c) => <button type="button" key={c} className={sp.color === c ? "on" : ""} style={{ background: c }} onClick={() => set("color", c)} aria-label={c} />)}
-              <label className="ax-spd-pick" title="Autre couleur"><input type="color" value={sp.color || "#5a1a1a"} onChange={(e) => set("color", e.target.value)} />Autre</label>
-            </div>
-            <p className="mono ax-cd-l">{rel ? "DORURES ET TITRE" : "ENCRE DU TITRE"}</p>
-            <div className="ax-spd-sw">
-              <button type="button" className={!sp.ink ? "on auto" : "auto"} onClick={() => setSp((x) => ({ ...x, ink: "", inkSet: false }))}>Auto</button>
-              {["#f1e7d2", "#d9b45a", "#c9c9c9", "#211c16", "#7a1414"].map((c) => <button type="button" key={c} className={sp.ink === c ? "on" : ""} style={{ background: c }} onClick={() => setSp((x) => ({ ...x, ink: c, inkSet: true }))} aria-label={c} />)}
-              <label className="ax-spd-pick"><input type="color" value={sp.ink || "#f1e7d2"} onChange={(e) => setSp((x) => ({ ...x, ink: e.target.value, inkSet: true }))} />Autre</label>
-            </div>
-            <p className="mono ax-cd-l">POLICE DU TITRE</p>
-            <select className="ax-in" value={sp.font} onChange={(e) => set("font", e.target.value)} data-testid="alex-spine-font">
-              {SPINE_FONTS.map((f) => <option key={f || "auto"} value={f} style={f ? { fontFamily: `"${f}"` } : undefined}>{f || "Celle de la bibliothèque"}</option>)}
-            </select>
-            <p className="mono ax-cd-l">{rel ? "CARTOUCHE DE LA TRANCHE (COULEUR)" : "BANDE DU HAUT (LIVRE, SÉRIE, FILM…)"}</p>
-            {!rel && <div className="ax-spd-seg">{[["", "Auto"], ["oui", "Toujours"], ["non", "Jamais"]].map(([k, l]) => <button type="button" key={k || "a"} className={(sp.bande || "") === k ? "on" : ""} onClick={() => set("bande", k)} data-testid={`jaq-bande-${k || "auto"}`}>{l}</button>)}</div>}
-            <div className="ax-spd-sw">
-              <button type="button" className={!sp.bandeC ? "on auto" : "auto"} onClick={() => set("bandeC", "")}>Thème</button>
-              {SWATCHES.map((c) => <button type="button" key={c} className={sp.bandeC === c ? "on" : ""} style={{ background: c }} onClick={() => set("bandeC", c)} aria-label={c} />)}
-              <label className="ax-spd-pick"><input type="color" value={sp.bandeC || "#c4472f"} onChange={(e) => set("bandeC", e.target.value)} />Autre</label>
-            </div>
-            <p className="mono ax-cd-l">TITRE SUR L'IMAGE DE COUVERTURE</p>
-            <div className="ax-spd-seg">{[["", "Non"], ["auto", "Auto (lisible)"], ["haut", "En haut"], ["milieu", "Au milieu"], ["bas", "En bas"]].map(([k, l]) => <button type="button" key={k || "n"} className={(sp.titre || "") === k ? "on" : ""} onClick={() => set("titre", k)} data-testid={`jaq-titre-${k || "non"}`}>{l}</button>)}</div>
-            {sp.titre && <>
-              <div className="ax-spd-seg">{[["", "Auto"], ["ombre", "Ombre"], ["bande", "Bandeau"], ["aucun", "Rien"]].map(([k, l]) => <button type="button" key={k || "a"} className={(sp.titreFond || "") === k ? "on" : ""} onClick={() => set("titreFond", k)}>{l}</button>)}</div>
-              <div className="ax-spd-sw">
-                <button type="button" className={!sp.titreC ? "on auto" : "auto"} onClick={() => set("titreC", "")}>Auto</button>
-                {["#fbf6ec", "#d9b45a", "#16130f", "#7a1414", "#9fd8ff"].map((c) => <button type="button" key={c} className={sp.titreC === c ? "on" : ""} style={{ background: c }} onClick={() => set("titreC", c)} aria-label={c} />)}
-                <label className="ax-spd-pick"><input type="color" value={sp.titreC || "#fbf6ec"} onChange={(e) => set("titreC", e.target.value)} />Autre</label>
-              </div>
-            </>}
-          </div>
+        <div className="jq-layout">
+          <div className="jq-left"><JaqPreview b={b} sp={sp} cover={cover} /><h3>{b.title}</h3>{note && <p className="jq-sub">{note}</p>}
+            {onFull && <button type="button" className="ax-ghost" onClick={() => onFull(sp)} data-testid="jaq-open-full">Ouvrir la page complète ›</button>}</div>
+          <div className="jq-right"><JaquetteFields b={b} sp={sp} setSp={setSp} /></div>
         </div>
         <div className="ax-acts">
-          <button className="at-btn" type="button" onClick={() => { const { inkSet, ...v } = sp; const keep = Object.fromEntries(Object.entries(v).filter(([, x]) => x)); onSave(Object.keys(keep).length ? keep : null); }} data-testid="alex-spine-save">Enregistrer</button>
+          <button className="at-btn" type="button" onClick={() => onSave(jaqClean(sp))} data-testid="alex-spine-save">Enregistrer</button>
           {current && <button className="ax-ghost" type="button" onClick={() => onSave(null)}><IoArrowUndo size={15} /> {resetLabel}</button>}
           <button className="ax-ghost" type="button" onClick={onClose}>Annuler</button>
         </div>
@@ -1197,7 +1354,9 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
   // Plusieurs images d'un coup (moodboard) : chaque image touchée est cochée, puis « Ajouter N images »
   const [picks, setPicks] = useState([]);
   const pick = (u) => { if (multi) setPicks((p) => (p.includes(u) ? p.filter((x) => x !== u) : [...p, u])); else setUrl(u); };
-  const send = async (f) => { if (!f || !/^image\//.test(f.type)) return; setBusy(true); try { const r = await uploadJournalImage(f); setUrl(r.url); onSave(r.url); } catch (_) { toast.error("Envoi de l'image impossible"); } setBusy(false); };
+  const send = async (f) => { if (!f || !/^image\//.test(f.type)) return; setBusy(true); try { const r = await uploadJournalImage(f); if (multi) setPicks((p) => [...p, r.url]); else { setUrl(r.url); onSave(r.url); } } catch (_) { toast.error("Envoi de l'image impossible"); } setBusy(false); };
+  // Plusieurs fichiers d'un coup (mode galerie) : ils s'ajoutent à la sélection, le bouton du bas les valide
+  const sendMany = async (list) => { const fs = [...(list || [])].filter((x) => /^image\//.test(x.type)); for (const f of fs) await send(f); };
   useEffect(() => {
     const paste = (e) => { const f = [...(e.clipboardData?.files || [])].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); send(f); } };
     window.addEventListener("paste", paste); return () => window.removeEventListener("paste", paste);
@@ -1217,7 +1376,7 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
   const pickSrc = (k) => { setSrc(k); go(undefined, k); };
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>
-      <form className="ax-fiche ax-coverdlg" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); onSave(url.trim()); }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) send(f); else { const u = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain"); if (/^https?:/.test(u)) setUrl(u.trim()); } }} role="dialog" aria-modal="true" aria-label="Artwork">
+      <form className="ax-fiche ax-coverdlg" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); onSave(url.trim()); }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f && multi) sendMany(e.dataTransfer.files); else if (f) send(f); else { const u = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain"); if (/^https?:/.test(u)) setUrl(u.trim()); } }} role="dialog" aria-modal="true" aria-label="Artwork">
         <p className="mono ax-fiche-top"><span>ARTWORK · 表紙</span><button type="button" onClick={onClose} aria-label="Fermer"><IoClose size={15} /></button></p>
         <div className="ax-cd">
           <span className="ax-cd-prev" style={url ? { backgroundImage: `url(${url})` } : undefined}>{!url && <i>Glisse une image ici</i>}</span>
@@ -1250,11 +1409,14 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
         {/* Toujours visible, même sur téléphone : le bouton qui ajoute l'image choisie (plus besoin de la touche Entrée) */}
         <div className="ax-cd-bar" data-testid="alex-cd-bar">
           {multi
-            ? <><span className="mono">{picks.length ? `${picks.length} IMAGE${picks.length > 1 ? "S" : ""} CHOISIE${picks.length > 1 ? "S" : ""}` : "TOUCHE LES IMAGES À AJOUTER"}</span><button className="at-btn" type="button" disabled={!picks.length && !url.trim()} onClick={() => onSaveMany?.([...picks, ...(url.trim() && !picks.includes(url.trim()) ? [url.trim()] : [])])} data-testid="alex-cd-add-many">Ajouter {picks.length > 1 ? `les ${picks.length} images` : "l'image"}</button></>
+            ? <>{picks.slice(-4).map((u) => <span key={u} className="ax-cd-mini" style={{ backgroundImage: `url(${u})` }} aria-hidden="true" />)}<span className="mono">{busy ? "ENVOI…" : picks.length ? `${picks.length} IMAGE${picks.length > 1 ? "S" : ""} CHOISIE${picks.length > 1 ? "S" : ""}` : "TOUCHE LES IMAGES À AJOUTER"}</span><button className="at-btn" type="button" disabled={!picks.length && !url.trim()} onClick={() => onSaveMany?.([...picks, ...(url.trim() && !picks.includes(url.trim()) ? [url.trim()] : [])])} data-testid="alex-cd-add-many">Ajouter {picks.length > 1 ? `les ${picks.length} images` : "l'image"}</button></>
             : <>{url && <span className="ax-cd-mini" style={{ backgroundImage: `url(${url})` }} aria-hidden="true" />}<span className="mono">{url ? "IMAGE CHOISIE" : "CHOISIS UNE IMAGE"}</span><button className="at-btn" type="submit" disabled={busy || !url.trim()} data-testid="alex-cd-use">{busy ? "Envoi…" : "Utiliser cette image"}</button></>}
         </div>
         <div className="ax-acts">
-          <label className="ax-ghost"><IoCloudUploadOutline size={15} /> Envoyer un fichier<input type="file" accept="image/*" hidden onChange={(e) => send(e.target.files?.[0])} /></label>
+          {multi
+            ? <button type="button" className="at-btn ax-add-now" disabled={busy || (!picks.length && !url.trim())} onClick={() => onSaveMany?.([...picks, ...(url.trim() && !picks.includes(url.trim()) ? [url.trim()] : [])])} data-testid="alex-cd-add-now">{busy ? "Envoi…" : picks.length > 1 ? `Ajouter les ${picks.length} images` : "Ajouter"}</button>
+            : <button type="button" className="at-btn ax-add-now" disabled={busy || !url.trim()} onClick={() => onSave(url.trim())} data-testid="alex-cd-add-now">{busy ? "Envoi…" : "Ajouter"}</button>}
+          <label className="ax-ghost"><IoCloudUploadOutline size={15} /> {multi ? "Envoyer des fichiers" : "Envoyer un fichier"}<input type="file" accept="image/*" multiple={multi} hidden onChange={(e) => { const fl = e.target.files; if (multi) sendMany(fl); else send(fl?.[0]); e.target.value = ""; }} /></label>
           {current && <button type="button" className="ax-ghost" onClick={() => onSave("")} data-testid="alex-cover-remove"><IoTrashOutline size={15} /> Retirer l'artwork</button>}
           {def && current !== def && <button type="button" className="ax-ghost" onClick={() => onSave(null)} data-testid="alex-cover-default"><IoArrowUndo size={15} /> Artwork d'origine</button>}
         </div>
@@ -1266,4 +1428,4 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
 
 
 // partagés avec la page de la bibliothèque
-export { Grid, LS, NOEDITS, Room, asPaste, bodyEdit, imgSet, imgDel, bookNotes, bookToHtml, clean, errText, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap };
+export { Grid, LS, NOEDITS, Room, asPaste, bodyEdit, imgSet, imgMode, imgDel, bookNotes, bookToHtml, clean, errText, fmtOf, hue, itemToBook, itemToBookRaw, normT, notesItemOf, notesOf, read, splitSrc, volLook, write, ytDel, ytIns, ytSwap };

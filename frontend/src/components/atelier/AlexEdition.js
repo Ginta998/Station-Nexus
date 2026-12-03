@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
+import { ORNEMENT } from "@/components/atelier/edArt";
 import { RELIURES, relOf } from "@/lib/jaquette";
 import "@/components/atelier/alexEdition.css";
 
@@ -38,8 +39,10 @@ export function EditionCover({ b, cover, em }) {
   const st = edOf(b).style; const sp = b.spine || {}; const img = cover ? { backgroundImage: `url(${cover})` } : undefined;
   const pos = sp.titre === "bas" ? "t-bas" : sp.titre === "milieu" ? "t-milieu" : "";
   const win = <span className={"ed-win" + (cover ? "" : " blank")} style={img}>{!cover && <i>{em}</i>}</span>;
-  const title = (cls = "") => <span className={"ed-title " + cls}>{b.title}</span>;
-  const sub = b.sub && <span className="ed-sub">{b.sub}</span>;
+  // Le titre de la reliure : affiché (par défaut), masqué, ou un texte à soi ; le sous-titre se masque avec lui
+  const edT = sp.edTitre === "non" ? "" : (sp.edTitreT || b.title);
+  const title = (cls = "") => (edT ? <span className={"ed-title " + cls}>{edT}</span> : null);
+  const sub = sp.edTitre !== "non" && sp.edSous !== "non" && b.sub && <span className="ed-sub">{b.sub}</span>;
   let inner;
   if (st === "dore") inner = (<>
     <span className="ed-arches top">{[0, 1].map((i) => <span key={i} className={"ed-arch a" + i + (cover ? "" : " blank")} style={img}>{!cover && <i>{em}</i>}</span>)}</span>
@@ -59,6 +62,15 @@ export function EditionCover({ b, cover, em }) {
     <span className="ed-daisen"><b>{b.title}</b>{b.sub && <small>{b.sub}</small>}</span>
   </>);
   else if (st === "deco") inner = (<><span className="ed-fan" />{title("spaced")}<span className="ed-frame step">{win}</span>{sub}<span className="ed-emb">{em}</span></>);
+  else if (st === "ornement") inner = (<>
+    <svg className="ed-orn" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true">
+      <g className="lo" dangerouslySetInnerHTML={{ __html: ORNEMENT }} /><g className="hi" dangerouslySetInnerHTML={{ __html: ORNEMENT }} /><g className="mid" dangerouslySetInnerHTML={{ __html: ORNEMENT }} />
+    </svg>
+    <span className="ed-orn-med">{cover ? <span className="ed-win" style={img} /> : <i>{em}</i>}</span>
+    <span className="ed-orn-t">{b.title}</span>
+  </>);
+  else if (st === "cathedrale") inner = <Cathedrale b={b} cover={cover} em={em} />;
+  else if (st === "astral") inner = <Astral b={b} cover={cover} em={em} />;
   else inner = (<>{title("engraved")}<span className="ed-frame arch">{win}</span>{sub}</>);
   return (
     <span className={"ed-cv " + pos} style={edVars(sp)} aria-hidden="true">
@@ -67,6 +79,61 @@ export function EditionCover({ b, cover, em }) {
       <span className="ed-foil" />
     </span>
   );
+}
+
+// Cathédrale : une rosace et trois lancettes découpées dans le bordeaux, l'image derrière, les meneaux dorés
+function Cathedrale({ b, cover, em }) {
+  const id = "cth" + useId().replace(/:/g, "");
+  const arch = "M42 262 V128 Q42 66 100 34 Q158 66 158 128 V262 Z";
+  const petals = Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return [100 + Math.cos(a) * 21, 112 + Math.sin(a) * 21]; });
+  return (<>
+    <svg className="ed-cath" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <clipPath id={id}><path d={arch} /></clipPath>
+        <linearGradient id={id + "g"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f7e3a0" /><stop offset=".35" stopColor="#b8862e" /><stop offset=".6" stopColor="#f0d283" /><stop offset="1" stopColor="#7c561c" /></linearGradient>
+      </defs>
+      <g clipPath={`url(#${id})`}>
+        {cover ? <image href={cover} x="0" y="20" width="200" height="250" preserveAspectRatio="xMidYMid slice" /> : <rect x="0" y="0" width="200" height="300" fill="#140406" />}
+      </g>
+      <g fill="none" stroke={`url(#${id}g)`} strokeLinecap="round">
+        <path d={arch} strokeWidth="5" />
+        <path d="M34 270 V126 Q34 58 100 24 Q166 58 166 126 V270" strokeWidth="1.4" />
+        <circle cx="100" cy="112" r="34" strokeWidth="4" />
+        <circle cx="100" cy="112" r="9" strokeWidth="2.6" />
+        {petals.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="10" strokeWidth="2" />)}
+        <path d="M42 160 H158 M80 160 V262 M120 160 V262" strokeWidth="3.4" />
+        <path d="M44 262 V196 Q44 172 61 164 Q78 172 78 196 V262 M82 262 V196 Q82 172 100 164 Q118 172 118 196 V262 M122 262 V196 Q122 172 139 164 Q156 172 156 196 V262" strokeWidth="1.8" />
+        <path d="M20 286 V120 L26 104 L32 120 V286 M168 286 V120 L174 104 L180 120 V286" strokeWidth="1.6" />
+        <path d="M14 290 H186" strokeWidth="2.4" />
+      </g>
+      {!cover && <text x="100" y="122" textAnchor="middle" fontSize="26" fill="#f0d283">{em}</text>}
+    </svg>
+    <span className="ed-cath-t">{b.title}</span>
+  </>);
+}
+// Astral : noir profond, gravure d'or (orbites, rayons, étoiles, constellations), un hublot rond sur l'image
+function Astral({ b, cover, em }) {
+  const id = "ast" + useId().replace(/:/g, "");
+  const stars = Array.from({ length: 46 }, (_, i) => [(i * 53) % 190 + 5, (i * 97) % 290 + 5, i % 7 ? 0.6 : 1.3]);
+  return (<>
+    <svg className="ed-astral" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true">
+      <defs><clipPath id={id}><circle cx="100" cy="150" r="52" /></clipPath></defs>
+      <g fill="none" stroke="currentColor">
+        <rect x="9" y="9" width="182" height="282" strokeWidth="1.2" /><rect x="14" y="14" width="172" height="272" strokeWidth=".5" />
+        <circle cx="100" cy="150" r="80" strokeWidth=".6" opacity=".7" /><circle cx="100" cy="150" r="66" strokeWidth="1.4" /><circle cx="100" cy="150" r="58" strokeWidth=".5" />
+        <ellipse cx="100" cy="150" rx="92" ry="30" strokeWidth=".6" opacity=".6" transform="rotate(-24 100 150)" />
+        <ellipse cx="100" cy="150" rx="92" ry="30" strokeWidth=".6" opacity=".6" transform="rotate(24 100 150)" />
+        {Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * Math.PI * 2; const r2 = i % 3 ? 72 : 90; return <line key={i} x1={100 + Math.cos(a) * 67} y1={150 + Math.sin(a) * 67} x2={100 + Math.cos(a) * r2} y2={150 + Math.sin(a) * r2} strokeWidth={i % 3 ? 0.5 : 1} />; })}
+        <path d="M100 18 L104 34 L100 50 L96 34 Z M100 250 L104 266 L100 282 L96 266 Z" strokeWidth=".8" />
+        <path d="M28 46 L44 58 L40 76 L58 84 M160 220 L172 236 L156 246 L168 262" strokeWidth=".6" opacity=".8" />
+        <path d="M150 40 a14 14 0 1 0 12 24 a11 11 0 1 1 -12 -24 Z" strokeWidth=".9" />
+      </g>
+      {stars.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="currentColor" opacity=".8" />)}
+      {cover ? <image href={cover} x="48" y="98" width="104" height="104" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} /> : <text x="100" y="160" textAnchor="middle" fontSize="30" fill="currentColor">{em}</text>}
+      <circle cx="100" cy="150" r="52" fill="none" stroke="currentColor" strokeWidth="2.4" />
+    </svg>
+    <span className="ed-astral-t">{b.title}</span>
+  </>);
 }
 
 // La tranche à médaillons : l'emblème en haut, le titre dans son cartouche, le nombre de grandes parties en bas
@@ -82,20 +149,49 @@ export function EditionSpine({ b, em, children }) {
   );
 }
 
-// L'étui : sombre, un grand dessin au trait doré (cercles, rayons, l'emblème au centre)
-export function Etui({ b, em }) {
+// le champ de cercles entrelacés de l'étui gaufré
+const LATTICE = (() => { const out = []; const dy = 12 * Math.sqrt(3) / 2; let row = 0; for (let y = 22; y <= 280; y += dy, row++) for (let x = 22 + (row % 2 ? 6 : 0); x <= 178; x += 12) out.push([x, y]); return out; })();
+// L'étui : cinq dessins (rayons, rosace découpée, lune, gaufré ton sur ton, uni), sa couleur et sa dorure se choisissent
+export function Etui({ b, em, cover }) {
+  const sp = b.spine || {}; const st = sp.etuiS || ""; const id = "et" + useId().replace(/:/g, "");
+  const vars = { ...edVars(sp), ...(sp.etuiC ? { "--et-c": sp.etuiC } : {}), ...(sp.etuiI ? { "--et-i": sp.etuiI } : {}) };
+  let art;
+  if (st === "rosace") art = (
+    <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
+      <defs><clipPath id={id}><circle cx="100" cy="135" r="58" /></clipPath></defs>
+      {cover ? <image href={cover} x="20" y="55" width="160" height="160" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} /> : <circle cx="100" cy="135" r="58" fill="rgba(0,0,0,.45)" />}
+      <g fill="none" stroke="currentColor" strokeWidth="2.6">
+        <circle cx="100" cy="135" r="58" /><circle cx="100" cy="135" r="16" />
+        {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <circle key={i} cx={100 + Math.cos(a) * 37} cy={135 + Math.sin(a) * 37} r="21" strokeWidth="1.6" />; })}
+        <path d="M20 20h160v260H20z" strokeWidth="1" /><path d="M26 26h148v248H26z" strokeWidth=".5" />
+      </g>
+    </svg>);
+  else if (st === "lune") art = (
+    <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="currentColor"><path d="M120 70 a52 52 0 1 0 30 92 a42 42 0 1 1 -30 -92 Z" strokeWidth="1.6" />
+        <ellipse cx="100" cy="150" rx="86" ry="22" strokeWidth=".6" transform="rotate(-18 100 150)" /><ellipse cx="100" cy="150" rx="70" ry="16" strokeWidth=".5" transform="rotate(14 100 150)" />
+        <path d="M20 20h160v260H20z" strokeWidth="1" /></g>
+      {Array.from({ length: 34 }, (_, i) => <circle key={i} cx={(i * 59) % 186 + 7} cy={(i * 89) % 286 + 7} r={i % 6 ? 0.7 : 1.4} fill="currentColor" />)}
+    </svg>);
+  else if (st === "gaufre") art = (
+    <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" className="et-gf">
+      {["lo", "hi", "mid"].map((c) => <g key={c} className={c} fill="none" stroke="currentColor" strokeWidth="1.1">{LATTICE.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="12" />)}<rect x="14" y="14" width="172" height="272" strokeWidth="2" /></g>)}
+    </svg>);
+  else if (st === "uni") art = (<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor"><path d="M14 14h172v272H14z" strokeWidth=".8" /></g></svg>);
+  else art = (
+    <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="currentColor" strokeWidth=".8">
+        <circle cx="100" cy="150" r="88" opacity=".55" /><circle cx="100" cy="150" r="62" /><circle cx="100" cy="150" r="30" opacity=".8" />
+        <circle cx="70" cy="190" r="64" opacity=".35" /><circle cx="130" cy="190" r="64" opacity=".35" />
+        {Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return <line key={i} x1={100 + Math.cos(a) * 34} y1={150 + Math.sin(a) * 34} x2={100 + Math.cos(a) * (i % 2 ? 58 : 84)} y2={150 + Math.sin(a) * (i % 2 ? 58 : 84)} opacity={i % 2 ? 0.5 : 0.9} />; })}
+        <path d="M20 20h160v260H20z" opacity=".5" /><path d="M28 28h144v244H28z" opacity=".3" />
+      </g>
+      {Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i * 47) % 196 + 2} cy={(i * 83) % 296 + 2} r={i % 5 ? 0.6 : 1.1} fill="currentColor" opacity=".7" />)}
+    </svg>);
   return (
-    <span className={"ed-etui ed-" + (edOf(b)?.style || "gaufre")} style={edVars(b.spine)} aria-hidden="true">
-      <svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
-        <g fill="none" stroke="currentColor" strokeWidth=".8">
-          <circle cx="100" cy="150" r="88" opacity=".55" /><circle cx="100" cy="150" r="62" /><circle cx="100" cy="150" r="30" opacity=".8" />
-          <circle cx="70" cy="190" r="64" opacity=".35" /><circle cx="130" cy="190" r="64" opacity=".35" />
-          {Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return <line key={i} x1={100 + Math.cos(a) * 34} y1={150 + Math.sin(a) * 34} x2={100 + Math.cos(a) * (i % 2 ? 58 : 84)} y2={150 + Math.sin(a) * (i % 2 ? 58 : 84)} opacity={i % 2 ? 0.5 : 0.9} />; })}
-          <path d="M20 20h160v260H20z" opacity=".5" /><path d="M28 28h144v244H28z" opacity=".3" />
-        </g>
-        {Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i * 47) % 196 + 2} cy={(i * 83) % 296 + 2} r={i % 5 ? 0.6 : 1.1} fill="currentColor" opacity=".7" />)}
-      </svg>
-      <b>{em}</b>
+    <span className={"ed-etui ed-" + (edOf(b)?.style || "gaufre") + " et-" + (st || "rayons")} style={vars} aria-hidden="true">
+      {art}
+      {st !== "rosace" && <b>{em}</b>}
       <small>{b.title}</small>
       <span className="ed-foil" />
     </span>
@@ -103,11 +199,11 @@ export function Etui({ b, em }) {
 }
 
 // L'ouverture d'un livre relié avec étui : le livre sort de son étui, puis la lecture commence
-export function EtuiLaunch({ b, em, children }) {
+export function EtuiLaunch({ b, em, cover, children }) {
   return (
     <div className="ed-launch">
       <div className="ed-l-book">{children}</div>
-      <div className="ed-l-case"><Etui b={b} em={em} /></div>
+      <div className="ed-l-case"><Etui b={b} em={em} cover={cover} /></div>
     </div>
   );
 }

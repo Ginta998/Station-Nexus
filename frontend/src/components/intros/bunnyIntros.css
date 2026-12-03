@@ -1,0 +1,158 @@
+/* Splashs du lapin Stationexus (2e série) — voir BunnyIntros.js. Tout est aux couleurs du thème. */
+.bx-root{position:absolute;inset:0;overflow:hidden;--H:clamp(170px,30vh,270px);background:var(--bg-primary);color:var(--text-primary);transition:background-color .18s;
+  --lg-body:var(--brand);--lg-visor:color-mix(in srgb,#fbf8f1 90%,var(--brand));--lg-eyes:color-mix(in srgb,var(--brand) 62%,#0b0d14);--lg-inner:color-mix(in srgb,var(--brand-2,var(--brand)) 45%,#fbe3ea);--lg-n:var(--brand)}
+.bx-lock{position:absolute;left:0;right:0;top:calc(40% - var(--H) / 2);z-index:3;display:flex;flex-direction:column;align-items:center;padding:0 16px}
+.bx-slot{position:relative;height:var(--H);aspect-ratio:530/620}
+.bx-slot .stx-mark{position:absolute;inset:0;height:100%;width:100%}
+.bx-word{height:clamp(20px,4.6vw,44px);max-width:88vw;margin-top:clamp(10px,2vh,20px);color:var(--text-primary)}
+.bx-word .stx-word{height:100%;max-width:88vw}
+.bx-tag{height:clamp(12px,2.8vw,18px);margin-top:clamp(10px,1.6vh,14px);color:var(--text-primary);opacity:0;animation:bxFade .8s ease var(--t) forwards}
+.bx-tag .stx-tag{height:100%;width:auto;max-width:82vw;display:block;opacity:.75}
+.bx-ready{min-height:120px;margin-top:clamp(18px,4vh,40px);display:flex;flex-direction:column;align-items:center;gap:14px}
+.bx-welcome{display:flex;align-items:center;gap:12px;font-family:var(--font-display);font-size:clamp(20px,4.2vw,34px);text-align:center;animation:bxFade .5s ease both}
+.bx-welcome img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--brand);flex:none}
+.bx-enter{padding:14px 58px;font-family:var(--font-display);font-size:clamp(16px,2.4vw,22px);letter-spacing:.25em;text-transform:uppercase;color:var(--bg-primary);background:var(--brand);border-radius:var(--radius-base);animation:bxFade .5s ease .1s both;transition:transform .2s}
+.bx-enter:hover{transform:translateY(-2px) scale(1.04)}
+@keyframes bxFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* lapin articulé */
+
+/* lettrage lettre par lettre */
+.bx-word .lg-l{transform-box:fill-box;transform-origin:50% 100%}
+.bx-w-rise .lg-l{opacity:0;animation:bxLRise .55s cubic-bezier(.2,.9,.3,1.3) calc(var(--t) + var(--i) * 40ms) forwards}
+@keyframes bxLRise{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
+.bx-w-drop .lg-l{opacity:0;animation:bxLDrop .6s cubic-bezier(.3,0,.5,1) calc(var(--t) + var(--i) * 55ms) forwards}
+@keyframes bxLDrop{0%{opacity:0;transform:translateY(-260%)}55%{opacity:1;transform:translateY(0) scale(1.15,.8)}75%{transform:translateY(-22%) scale(.96,1.05)}100%{opacity:1;transform:none}}
+
+/* 1 · RÉVEIL */
+.bx-reveil .rg-head{animation:rvHead 4s ease-in-out both}
+@keyframes rvHead{0%{transform:rotate(-9deg) scale(1,.98)}12%{transform:rotate(-8deg) scale(1,1)}24%{transform:rotate(-9deg) scale(1,.98)}36%{transform:rotate(-8deg) scale(1,1)}43%{transform:rotate(-9deg) scale(1,.98)}48%{transform:translateY(-6%) rotate(3deg) scale(.97,1.04)}54%{transform:none}58%,64%{transform:rotate(-4deg)}67%,73%{transform:rotate(4deg)}78%,100%{transform:none}}
+.bx-reveil .rg-earl{animation:rvEarL 4s ease-in-out both}
+@keyframes rvEarL{0%,30%{transform:rotate(-4deg)}33%{transform:rotate(-16deg)}36%{transform:rotate(2deg)}39%{transform:rotate(-8deg)}42%,45%{transform:rotate(-4deg)}49%{transform:rotate(-14deg)}54%{transform:rotate(5deg)}59%,100%{transform:none}}
+.bx-reveil .rg-earr{animation:rvEarR 4s ease-in-out both}
+@keyframes rvEarR{0%,45%{transform:rotate(6deg)}49%{transform:rotate(16deg)}54%{transform:rotate(-5deg)}59%,100%{transform:none}}
+.bx-reveil .rg-look{animation:rvLook 4s ease-in-out both}
+@keyframes rvLook{0%,56%{transform:none}59%,64%{transform:translate(-26px,2px)}68%,73%{transform:translate(26px,-2px)}77%,100%{transform:none}}
+.rv-z{position:absolute;right:-26%;top:-4%;width:36%;overflow:visible;animation:bxGone .3s ease 1.7s forwards}
+.rv-z path{fill:none;stroke:var(--brand);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:0;animation:rvZ 1.5s ease-in-out calc(var(--k) * .45s) infinite}
+@keyframes rvZ{0%{opacity:0;transform:translate(0,10px)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-18px)}}
+@keyframes bxGone{to{opacity:0;visibility:hidden}}
+
+/* 2 · SAUT */
+.sa-x{position:absolute;inset:0;animation:saX 1.05s linear .2s both}
+.sa-y{position:absolute;inset:0;animation:saY 1.05s .2s both}
+.sa-y .stx-mark{animation:saSpin 1.05s ease-out .2s both}
+@keyframes saX{from{transform:translateX(-70vw)}to{transform:none}}
+@keyframes saY{0%{transform:translateY(45vh);animation-timing-function:cubic-bezier(.2,.6,.4,1)}50%{transform:translateY(-22vh);animation-timing-function:cubic-bezier(.6,0,.8,.4)}100%{transform:none}}
+@keyframes saSpin{from{transform:rotate(-40deg)}to{transform:none}}
+.bx-saut .rg-head{animation:saLand 2.6s both .2s}
+@keyframes saLand{0%,40%{transform:none}44%{transform:scale(1.14,.84)}50%{transform:scale(.95,1.06)}56%{transform:scale(1.03,.97)}61%,74%{transform:none}80%{transform:translateY(-9%) scale(.97,1.03)}86%{transform:scale(1.06,.94)}92%,100%{transform:none}}
+.bx-saut .rg-earl{animation:saEarL 2.6s both .2s}.bx-saut .rg-earr{animation:saEarR 2.6s both .2s}
+@keyframes saEarL{0%,20%{transform:rotate(14deg)}40%{transform:rotate(10deg)}45%{transform:rotate(-16deg)}51%{transform:rotate(8deg)}57%{transform:rotate(-4deg)}63%,100%{transform:none}}
+@keyframes saEarR{0%,20%{transform:rotate(-14deg)}40%{transform:rotate(-10deg)}45%{transform:rotate(16deg)}51%{transform:rotate(-8deg)}57%{transform:rotate(4deg)}63%,100%{transform:none}}
+.sa-dust{position:absolute;left:50%;bottom:2%;width:0;height:0}
+.sa-dust i{position:absolute;width:calc(var(--H) * .13);aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--brand) 30%,var(--bg-primary));opacity:0;animation:saDust .6s ease-out 1.25s forwards}
+.sa-dust i:nth-child(1){--dx:-1}.sa-dust i:nth-child(2){--dx:-.45}.sa-dust i:nth-child(3){--dx:.45}.sa-dust i:nth-child(4){--dx:1}
+@keyframes saDust{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(calc(-50% + var(--dx) * var(--H) * .55),calc(-50% - var(--H) * .08)) scale(1.3)}}
+
+/* 3 · NUANCIER */
+.nu-bob{position:absolute;inset:0;animation:nuBob .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes nuBob{0%{transform:scale(.9,1.08)}100%{transform:none}}
+.bx-nu .bx-word,.bx-nu .bx-tag{visibility:hidden}
+.bx-nu.done .bx-word,.bx-nu.done .bx-tag{visibility:visible}
+.nu-name{position:absolute;left:0;right:0;top:calc(var(--H) + clamp(10px,2vh,20px));display:flex;justify-content:center;align-items:baseline;gap:10px;font-family:var(--font-display);font-size:clamp(22px,5vw,40px);color:var(--text-primary);animation:nuIn .22s ease both}
+.nu-name b{font-weight:400;color:var(--brand)}.nu-name span{color:var(--brand);font-size:.8em;opacity:.8}
+@keyframes nuIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.nu-count{position:absolute;left:0;right:0;bottom:max(96px,13vh);text-align:center;font-size:13px;letter-spacing:.3em;color:var(--text-primary);opacity:.6}
+
+/* 4 · CROQUIS */
+.cq-sketch{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cq-guide *{fill:none;stroke:var(--text-primary);stroke-opacity:.28;stroke-width:2.2;stroke-dasharray:1 1;stroke-dashoffset:1;animation:cqDraw .6s ease-out .15s forwards,bxGone .4s ease 1.9s forwards}
+.cq-guide :nth-child(2){animation-delay:.3s,1.9s}.cq-guide :nth-child(3){animation-delay:.42s,1.9s}.cq-guide :nth-child(4){animation-delay:.55s,1.9s}
+.cq-line{fill:none;stroke:var(--text-primary);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;animation:cqDraw 1s cubic-bezier(.5,0,.4,1) var(--d,.6s) forwards,bxGone .45s ease 2.05s forwards}
+.cq-line.l2{--d:1.05s}.cq-line.l3{--d:1.2s}.cq-line.l4{--d:1.45s}
+.cq-line.l2,.cq-line.l3,.cq-line.l4{animation-duration:.6s,.45s}
+@keyframes cqDraw{to{stroke-dashoffset:0}}
+.cq-ink .lg-body,.cq-ink .lg-inner,.cq-ink .lg-visor,.cq-ink .lg-eyes,.cq-ink .lg-nose{opacity:0;animation:cqFill .5s ease forwards}
+.cq-ink .lg-visor{animation-delay:1.75s}.cq-ink .lg-body{animation-delay:1.85s}.cq-ink .lg-inner{animation-delay:1.95s}.cq-ink .lg-eyes,.cq-ink .lg-nose{animation-delay:2.05s}
+@keyframes cqFill{to{opacity:1}}
+.bx-croquis .rg-head{animation:cqAlive 2s ease-in-out 2.2s both}
+@keyframes cqAlive{0%{transform:none}18%{transform:translateY(-5%) scale(.97,1.04)}30%{transform:scale(1.03,.97)}42%{transform:rotate(-6deg)}62%{transform:rotate(5deg)}80%,100%{transform:none}}
+.bx-croquis .rg-earl{animation:stxTw .8s ease-in-out 2.25s both}.bx-croquis .rg-earr{animation:stxTwR .8s ease-in-out 2.35s both}
+.bx-croquis .rg-look{animation:cqLook 2s ease-in-out 2.2s both}
+@keyframes cqLook{0%,30%{transform:none}40%,52%{transform:translate(-22px,0)}60%,72%{transform:translate(22px,0)}82%,100%{transform:none}}
+
+/* 5 · FOLIOSCOPE */
+.fb-book{position:absolute;left:-14%;right:-14%;top:-6%;bottom:-6%;perspective:900px;animation:fbIn .4s cubic-bezier(.2,.9,.3,1.1) both,fbAway .45s cubic-bezier(.6,0,.8,.4) 1.95s forwards}
+@keyframes fbIn{from{opacity:0;transform:translateY(16px) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes fbAway{to{opacity:0;transform:translateY(40%) rotate(6deg)}}
+.fb-page{position:absolute;inset:0;background:#f6f0e2;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 10px 26px rgba(0,0,0,.25);transform-origin:50% 0;
+  --lg-body:#2c2a27;--lg-inner:#c9c1b1;--lg-visor:#f6f0e2;--lg-eyes:#2c2a27;--lg-nose:#2c2a27;
+  animation:fbFlip .16s ease-in calc(.45s + var(--k) * .11s) forwards}
+.fb-page:last-child{animation:none}
+.fb-page .rg{position:absolute;left:12%;right:12%;top:6%;bottom:6%;width:76%;height:88%}
+.fb-page span{position:absolute;right:8px;bottom:6px;font-size:10px;color:#8a8273;letter-spacing:.1em}
+@keyframes fbFlip{to{transform:rotateX(-115deg);opacity:0}}
+.fb-out{position:absolute;inset:0;opacity:0;animation:fbOut .7s cubic-bezier(.2,1.5,.4,1) 1.9s forwards}
+@keyframes fbOut{0%{opacity:0;transform:scale(.7)}40%{opacity:1;transform:translateY(-10%) scale(1.12)}100%{opacity:1;transform:none}}
+.bx-folio .fb-out .rg-earl{animation:stxTw .8s ease-in-out 2.4s both}.bx-folio .fb-out .rg-earr{animation:stxTwR .8s ease-in-out 2.5s both}
+.bx-folio .fb-out .rg-look{animation:cqLook 2s ease-in-out 2.4s both}
+
+
+/* accueil personnalisé : remplace la tagline une fois prêt */
+.bx-tag.hide{animation:none;opacity:0;height:0;margin-top:0;transition:opacity .3s}
+.bx-greet{display:flex;align-items:center;gap:12px;max-width:88vw;animation:bxFade .5s ease both}
+.bx-greet img,.bx-greet .ph{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--brand);display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 15%,var(--bg-primary));font-family:var(--font-display);color:var(--brand);font-size:20px}
+.bx-greet b{font-family:var(--font-display);font-weight:400;font-size:clamp(17px,3.8vw,26px);color:var(--text-primary);line-height:1.2;text-align:left}
+
+/* 7 · ÉTOILE */
+.et-sky{position:absolute;inset:0;pointer-events:none}
+.et-sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--text-primary);opacity:.25;animation:etTw 2.2s ease-in-out calc(var(--k) * -.37s) infinite}
+@keyframes etTw{50%{opacity:.6;transform:scale(1.4)}}
+.et-bun{position:absolute;inset:0}
+.bx-etoile .rg-look{animation:etLook 4s ease-in-out both}
+@keyframes etLook{0%,14%{transform:translate(-24px,-10px)}40%{transform:translate(0,9px)}52%,100%{transform:none}}
+.bx-etoile .rg-head{animation:etHead 4s ease-in-out both}
+@keyframes etHead{0%,14%{transform:rotate(-7deg)}39%{transform:rotate(0)}42%{transform:scale(1.07,.92)}48%{transform:translateY(-6%) scale(.96,1.05)}55%{transform:none}100%{transform:none}}
+.bx-etoile .rg-earl{animation:stxTw .7s ease-in-out 1.7s both}.bx-etoile .rg-earr{animation:stxTwR .7s ease-in-out 1.78s both}
+.et-star{position:absolute;left:49.8%;top:80%;width:0;height:0;z-index:2}
+.et-sx{animation:etX 1.15s linear .45s both}
+.et-sy{animation:etY 1.15s cubic-bezier(.35,0,.7,1) .45s both}
+@keyframes etX{from{transform:translateX(-62vw)}to{transform:none}}
+@keyframes etY{from{transform:translateY(-48vh)}to{transform:none}}
+.et-sy b{position:absolute;width:calc(var(--H) * .14);aspect-ratio:1;left:calc(var(--H) * -.07);top:calc(var(--H) * -.07);background:#ffc93c;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:etSpin .4s linear infinite,etLand .35s ease-in 1.6s forwards}
+.et-sy span{position:absolute;right:0;top:-1.5px;width:34vmin;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffc93c);transform-origin:100% 50%;transform:rotate(38deg);transform:rotate(atan2(48vh,62vw));animation:bxGone .25s ease 1.58s forwards}
+@keyframes etSpin{to{transform:rotate(90deg)}}
+@keyframes etLand{to{transform:scale(.3);opacity:0}}
+.et-burst{position:absolute;left:49.8%;top:80%;width:0;height:0}
+.et-burst i{position:absolute;left:calc(var(--H) * -.035);top:calc(var(--H) * -.035);width:calc(var(--H) * .07);aspect-ratio:1;background:#ffc93c;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:etBurst .8s cubic-bezier(.15,.8,.3,1) 1.6s forwards}
+.et-burst i:nth-child(odd){background:var(--brand)}
+@keyframes etBurst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.3)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--H) * -.5)) scale(1)}}
+
+
+
+/* 8 · SAKURA (simple) — aux couleurs du thème */
+.bx-sakura{--pt:color-mix(in srgb,#f4a9bb 75%,var(--brand))}
+.sk-rain{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sk-rain i{position:absolute;top:-5%;width:12px;height:9px;border-radius:70% 0 70% 0;background:var(--pt);opacity:0;animation:skFall 5s linear calc(.3s + var(--k) * .45s) infinite}
+@keyframes skFall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.85}35%{transform:translate(28px,35vh) rotate(140deg)}70%{transform:translate(-16px,72vh) rotate(280deg)}100%{opacity:.7;transform:translate(10px,106vh) rotate(400deg)}}
+.sk-one{position:absolute;left:49.8%;top:80%;width:16px;height:12px;margin:-6px 0 0 -8px;border-radius:70% 0 70% 0;background:var(--pt);z-index:3;opacity:0;animation:skOne 1.55s cubic-bezier(.4,0,.6,1) .25s forwards,skOneOut .2s ease 1.95s forwards}
+@keyframes skOne{0%{opacity:1;transform:translate(-26vw,-46vh) rotate(0)}30%{transform:translate(10vw,-30vh) rotate(160deg)}60%{transform:translate(-8vw,-14vh) rotate(300deg)}100%{opacity:1;transform:translate(0,0) rotate(400deg)}}
+@keyframes skOneOut{to{opacity:0;transform:scale(.4)}}
+.bx-sakura .rg-look{animation:skLook 1.8s cubic-bezier(.4,0,.6,1) .25s both}
+@keyframes skLook{0%{transform:translate(-26px,-12px)}30%{transform:translate(18px,-9px)}60%{transform:translate(-12px,-2px)}100%{transform:translate(0,10px)}}
+.bx-sakura .rg-head{animation:skSneeze 2.4s ease-in-out .3s both}
+@keyframes skSneeze{0%,55%{transform:none}64%{transform:rotate(-4deg) translateY(2%) scale(1.02,.97)}72%{transform:rotate(-7deg) translateY(-3%)}76%{transform:rotate(6deg) translateY(4%) scale(1.08,.9)}84%{transform:rotate(-2deg) scale(.97,1.03)}92%,100%{transform:none}}
+.bx-sakura .rg-earl{animation:skEar .7s ease-out 1.95s both}.bx-sakura .rg-earr{animation:skEarR .7s ease-out 1.95s both}
+@keyframes skEar{0%{transform:rotate(-13deg)}35%{transform:rotate(7deg)}65%{transform:rotate(-3deg)}100%{transform:none}}
+@keyframes skEarR{0%{transform:rotate(13deg)}35%{transform:rotate(-7deg)}65%{transform:rotate(3deg)}100%{transform:none}}
+.sk-burst{position:absolute;left:49.8%;top:80%;width:0;height:0}
+.sk-burst i{position:absolute;left:-7px;top:-5px;width:14px;height:10px;border-radius:70% 0 70% 0;background:var(--pt);opacity:0;animation:skBurst .9s cubic-bezier(.15,.8,.3,1) calc(1.95s + var(--d)) forwards}
+@keyframes skBurst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--H) * -.6)) rotate(160deg) scale(1)}}
+
+
+html[data-motion="reduced"] .bx-root *{animation-duration:.01ms!important;animation-delay:0s!important}
+.bx-tableau{--fw:min(92vw,720px,calc(52vh * 1.47))}
+.bx-tableau .ta-frame{top:calc(58% - var(--fh) / 2)}
+.bx-tableau .ta-cap{top:calc(58% + var(--fh) / 2 + 16px)}
+.gx-word2 .lg-l{transform-box:fill-box;transform-origin:50% 100%}

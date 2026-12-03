@@ -45,7 +45,7 @@ export default function StatsView() {
 
         <div className="stx-card">
           <h3>Visiteurs par jour</h3>
-          <Bars rows={data.daily.map((d) => ({ k: d.day, label: short(d.day), v: d.visitors, tip: `${short(d.day)} · ${d.visitors} visiteur${d.visitors > 1 ? "s" : ""} · ${d.reads} lecture${d.reads > 1 ? "s" : ""}` }))} empty="Pas encore de visite sur la période." />
+          <Bars rows={(data.daily || []).map((d) => ({ k: d.day, label: short(d.day), v: d.visitors, tip: `${short(d.day)} · ${d.visitors} visiteur${d.visitors > 1 ? "s" : ""} · ${d.reads} lecture${d.reads > 1 ? "s" : ""}` }))} empty="Pas encore de visite sur la période." />
         </div>
 
         <div className="stx-grid">
@@ -66,7 +66,7 @@ export default function StatsView() {
           <div className="stx-card">
             <h3>D'où viennent les gens</h3>
             {data.refs.length === 0 ? <p className="stx-empty">Pas encore de provenance connue. Astuce : ajoute <code>?utm_source=instagram</code> au lien de ta bio pour le reconnaître à coup sûr.</p>
-              : <HBars rows={data.refs.map((r) => ({ label: REF_NAME(r.ref), v: r.visitors }))} />}
+              : <HBars rows={(data.refs || []).map((r) => ({ label: REF_NAME(r.ref), v: r.visitors }))} />}
           </div>
         </div>
 

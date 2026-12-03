@@ -79,7 +79,7 @@ const DEF = { livre: "aurore", vhs: "elan", vinyle: "velours" };
 let STATION = {};
 export const setStationLaunchSounds = (m) => { STATION = m || {}; };
 export const getLaunchSound = (fmt = "livre") => STATION[fmt] || DEF[fmt] || "halo";
-export const launchFormatOf = (f) => (f === "vhs" || f === "vinyle" ? f : "livre");
+export const launchFormatOf = (f) => (f === "vhs" ? "vhs" : f === "vinyle" || f === "cd" ? "vinyle" : "livre");
 // à appeler là où une œuvre peut se lancer : garde le choix de la station à jour
 export function useLaunchSync() {
   const { data } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 });

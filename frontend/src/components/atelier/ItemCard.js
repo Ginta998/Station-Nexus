@@ -1,5 +1,5 @@
 import { IoPin } from "react-icons/io5";
-import { KINDS, imgSrc, stripHtml, fileType, fileNature } from "@/lib/atelier";
+import { KINDS, imgSrc, stripHtml, fileType, fileNature, filmPoster, filmOf } from "@/lib/atelier";
 import { pressMenu, ITEM_MIME } from "@/components/atelier/ContextMenu";
 import { itemMenu } from "@/components/atelier/itemActions";
 import { liveTag } from "@/lib/publish";
@@ -21,7 +21,8 @@ export default function ItemCard({ it, at, open, sel }) {
   const ft = m ? fileType(m) : "";
   // Vignette YouTube : si l'élément est une vidéo YouTube, on montre son aperçu au lieu de « LIEN »
   const yt = m && (m.yt || (m.url && (m.url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1]));
-  const thumb = it.image || (ft === "image" ? m.url : "") || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : "");
+  const film = filmOf(at, it);
+  const thumb = (film && filmPoster(film)) || it.image || (ft === "image" ? m.url : "") || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : "");
   const nat = m ? fileNature(m) : "";
   return (
     <button className={`at-card k-${it.kind}${sel?.has(it.id) ? " at-sel" : ""}`} onClick={(e) => (sel && (sel.on || e.ctrlKey || e.metaKey || e.shiftKey) ? sel.toggle(it.id) : open(it.id))} data-testid={`atelier-item-${it.id}`} style={{ "--u": u?.color || "var(--brand)" }}
@@ -33,6 +34,7 @@ export default function ItemCard({ it, at, open, sel }) {
       <div className="at-card-b">
         <p className="at-card-k mono"><span className="kj">{k.kanji}</span> {k.label.toUpperCase()}{u ? ` · ${u.name}` : " · INBOX"}{it.pinned && <IoPin size={11} />}</p>
         <h3>{it.title || "Sans titre"}</h3>
+        {film && <p className="at-card-f" data-testid={`atelier-item-film-${it.id}`}>🎬 {film.title}{film.year ? ` · ${film.year}` : ""}</p>}
         {liveTag(it) && <span className="at-card-pub mono" title="Publié sur la station">● EN LIGNE · {liveTag(it)}</span>}
         {it.kind === "character" && it.fields?.role && <p className="at-card-f">{it.fields.role}</p>}
         {it.kind === "event" && it.date && <p className="at-card-f">{it.date}</p>}

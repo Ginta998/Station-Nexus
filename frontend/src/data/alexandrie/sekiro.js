@@ -33,7 +33,7 @@ La musique est de Yuka Kitamura, avec des instruments traditionnels japonais : s
 
 # Ashina
 
-Ashina est un petit pays de montagnes, au bord du Japon. Il y a une vingtaine d'années, un homme, Isshin Ashina, a pris ce pays par la force, au cours d'une révolte sanglante. Il est devenu le Saint de l'épée, le plus grand guerrier de son temps, et il a régné sur Ashina.
+Imagine des montagnes couvertes de neige, des forêts de pins noirs, des temples accrochés à la roche, et au milieu un château aux toits courbes, sous un ciel où passent des corbeaux. Des cloches sonnent au loin. La fumée monte des incendies. C'est Ashina, à la fin de l'ère Sengoku, à la fin d'un monde. Un petit pays de montagnes, au bord du Japon. Il y a une vingtaine d'années, un homme, Isshin Ashina, a pris ce pays par la force, au cours d'une révolte sanglante. Il est devenu le Saint de l'épée, le plus grand guerrier de son temps, et il a régné sur Ashina.
 
 @art 1 | Ashina.
 
@@ -57,11 +57,21 @@ Tu incarnes le Loup. Un shinobi. Enfant, il a été recueilli sur un champ de ba
 
 @art g 3
 
-Et le maître du Loup, c'est Kuro. Le jeu s'ouvre au fond d'un puits, où le Loup a passé trois ans, abattu. L'enfant lui fait parvenir un message : viens. Le Loup monte. Il retrouve Kuro, enfermé dans un pavillon du château. Il le délivre. Genichiro les intercepte. Le combat est perdu d'avance. Genichiro tranche le bras gauche du Loup et emmène l'enfant.
+Et le maître du Loup, c'est Kuro. Le jeu s'ouvre au fond d'un puits. Il pleut. Le Loup est assis dans la boue, immobile, depuis trois ans peut-être, depuis le jour où il a failli. D'en haut, quelqu'un laisse tomber un petit papier plié. C'est l'écriture de l'enfant. Un seul mot, ou presque : viens. Le Loup monte. Il retrouve Kuro, enfermé dans un pavillon du château. Il le délivre. Genichiro les intercepte. Le combat est perdu d'avance. Genichiro tranche le bras gauche du Loup et emmène l'enfant.
 
 Mais le Loup ne meurt pas. Kuro, avant de partir, l'avait lié à lui par le sang. Le Loup est immortel. Il se réveille dans un temple en ruine, auprès d'un vieux sculpteur, qui lui a fixé une prothèse de shinobi à la place du bras. Un bras de bois et de fer, plein d'outils cachés.
 
 D'où le titre du jeu : Sekiro, le loup à un bras.
+
+# Le domaine Hirata
+
+Pourquoi le Loup était-il au fond d'un puits ? La réponse se trouve dans un souvenir. Grâce à une petite cloche que lui confie une vieille femme, le Loup peut revivre la nuit qui a tout brisé, trois ans plus tôt : l'attaque du domaine Hirata, où Kuro vivait alors.
+
+@art 9
+
+C'est une nuit d'été. Des lanternes rouges dans les jardins, des ponts de bois sur des étangs couverts de lotus, et partout des incendies. Des bandits ont envahi le domaine. Le Loup court de toit en toit vers le pavillon où se cache son maître. Il y croise Dame Papillon, la vieille shinobi qui l'a formé, et il doit la combattre au milieu de ses illusions. Il trouve Kuro. Il le défend. Et quelqu'un le frappe dans le dos.
+
+Ce soir-là, le Loup a échoué. Il a été laissé pour mort, et Kuro a été emmené au château. C'est cette faute qu'il porte au fond du puits. Plus tard, en retournant dans ce souvenir avec ce qu'il a appris, il comprendra qui avait organisé l'attaque. Le domaine Hirata n'était pas un hasard : c'était un piège tendu pour s'emparer de l'enfant. Et celui qui l'avait tendu, c'était son propre père.
 
 # Le prix de la résurrection
 
@@ -95,9 +105,11 @@ Au milieu du jeu, le Hibou revient. Tout le monde le croyait mort. Il ne l'est p
 
 @art g 4
 
-Il demande au Loup d'abandonner Kuro, de renier son maître, et de le servir lui. Il veut utiliser l'Héritage du dragon pour son propre compte.
+Il apparaît au château, sous la lune, et demande au Loup d'abandonner Kuro, de renier son maître, et de le servir lui. Il veut utiliser l'Héritage du dragon pour son propre compte, et pour celui de ses alliés. C'est lui qui avait monté l'attaque du domaine Hirata. Il a toujours vu Kuro comme un trésor à prendre, et son fils comme une arme à manier.
 
 C'est le choix le plus important du jeu. Obéir au père qui t'a élevé, selon la loi de fer. Ou obéir à l'enfant qui est ton maître. Si tu choisis le Hibou, le jeu prend un chemin court et terrible : le Loup devient un Shura, un démon du massacre, qui tue tout le monde, y compris Emma et le vieil Isshin. C'est la fin la plus courte, et la plus noire.
+
+Si tu choisis Kuro, le Loup se dresse contre son père, et le combat. Le grand shinobi Hibou tombe, et le Loup, pour la première fois de sa vie, désobéit à la loi de fer. Il choisit lui-même à qui il appartient.
 
 # La lame immortelle
 
@@ -107,17 +119,17 @@ Kuro, lui, a fait un choix. Il ne veut pas rendre Ashina immortelle. Il a vu ce 
 
 Pour cela, il faut une arme. Une lame capable de tuer ce qui ne meurt pas : la Lame immortelle, gardée dans le temple de Senpou. Seuls ceux qui portent l'Héritage peuvent la tirer sans mourir. Et il faut les ingrédients d'un rituel, cachés au plus profond du monde : dans le Palais de la source, un lieu au-dessus des nuages, au bout d'un voyage dans un palanquin porté par des singes.
 
-Le Palais de la source est le lieu le plus étrange du jeu. Une ville sur l'eau, peuplée de nobles transformés en carpes, d'un clergé qui n'a plus rien d'humain, et du Dragon divin lui-même, un arbre immense, tout blanc, qui pousse dans la brume.
+Le Palais de la source est le lieu le plus étrange du jeu. Une ville sur l'eau, peuplée de nobles transformés en carpes, d'un clergé qui n'a plus rien d'humain, et du Dragon divin lui-même, un arbre immense, tout blanc, qui pousse dans la brume. Le Loup doit l'affronter, bondir de branche en branche au-dessus du vide, lui planter dans le corps la foudre qu'il lui renvoie. Quand le dragon tombe, il pleure. Ce sont ses larmes que Kuro attendait.
 
 # Isshin
 
-À la fin, Ashina tombe. Les armées du Ministère entrent dans le château. Genichiro, vaincu, retourne une lame contre lui-même, une seconde lame immortelle, et sacrifie sa vie pour invoquer quelqu'un.
+À la fin, Ashina tombe. La nuit de l'assaut, le vieil Isshin meurt de maladie, dans sa chambre, avant d'avoir pu tirer l'épée. Les armées du Ministère entrent dans le château, et les champs autour brûlent. Genichiro, vaincu, retourne une lame contre lui-même, une seconde lame immortelle, et sacrifie sa vie pour invoquer quelqu'un.
 
 @art 7
 
 De son corps sort Isshin Ashina, jeune. Le Saint de l'épée au sommet de sa force, revenu de la mort par la volonté de son petit-fils, pour un dernier combat.
 
-C'est un des plus grands combats de l'histoire du jeu vidéo. Dans un champ de roseaux, sous la lune, entouré de flammes. Isshin manie le sabre, la lance, le pistolet, et il rit. Il ne parle plus de sauver Ashina. Il veut seulement se battre une dernière fois contre quelqu'un de digne.
+C'est un des plus grands combats de l'histoire du jeu vidéo. Il a lieu dans un champ de roseaux argentés, sous une lune immense, pendant que les flammes gagnent les herbes autour des deux hommes. On n'entend que le vent, le crépitement du feu et le choc des lames. Isshin manie le sabre, la lance, le pistolet, et il rit. Il ne parle plus de sauver Ashina. Il veut seulement se battre une dernière fois contre quelqu'un de digne.
 
 # Les fins
 

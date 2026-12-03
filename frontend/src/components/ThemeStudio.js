@@ -28,10 +28,10 @@ export default function ThemeStudio({ onClose }) {
   const file = useRef(null);
   const docOf = (k) => s.docs.find((d) => d.key === k);
 
-  const open = (t) => { prev.current = theme; setDraft(t); setTheme(t.key); setEdit(t); };
+  const open = (t) => { prev.current = theme; setDraft(t); setTheme(t.key, true); setEdit(t); };
   const create = (over = {}) => open(newTheme({ ...over, key: newKey(), public: false, enabled: true }));
   const editBuiltin = (k) => { const d = docOf(k); open(d?.colors ? { ...newTheme(d), ...d } : { ...newTheme(readBuiltin(k)), ...(d || {}), key: k, base: k }); };
-  const close = (saved) => { setDraft(null); if (!saved) setTheme(prev.current); setEdit(null); };
+  const close = (saved) => { setDraft(null); if (!saved) setTheme(prev.current, true); else if (edit?.key) setTheme(edit.key); setEdit(null); };
   const upsert = async (t) => { try { await saveTheme(t); } catch (_) { toast.error("Enregistrement impossible"); } };
   const flag = (k, patch) => upsert({ ...(docOf(k) || { key: k }), ...patch });
   const dup = (k) => { const d = docOf(k); const src = d?.colors ? d : { ...readBuiltin(k), base: k }; const t = isCustomKey(k) ? d : THEMES.find((x) => x.key === k); create({ ...strip(src), name: `${(d || t).name} (copie)`, kanji: d?.kanji || t?.kanji }); };
@@ -71,10 +71,10 @@ export default function ThemeStudio({ onClose }) {
         {osList(s).filter((t) => !t.deleted).map((t) => <Row key={t.key} t={t} doc={docOf(t.key)} on={theme === t.key} os acts={{ drop: () => drop(t.key), apply: () => setTheme(t.key), edit: () => editOs(t.key), dup: () => create({ ...strip(osTheme(t.key)), key: undefined, name: `${t.name} (copie)` }), flag, exp: () => download({ ...osTheme(t.key), ...(docOf(t.key) || {}) }), del: () => del(t.key) }} />)}
         <h3>Modèles <small>des univers qui vivent avec le temps, pour démarrer un thème à toi</small></h3>
         <div className="ts-presets ts-modeles">{MODELES.map((p) => { const sc = p.bg.type === "scene"; const L = p.bg.layers || {}; const ds = sc ? [] : [L.decor, ...(L.decors || [])].map(decorOf).filter(Boolean); const scn = sc && THEMES.find((x) => x.key === p.bg.scene); return (
-          <button key={p.key} className="ts-preset ts-modele" onClick={() => create({ ...p, key: undefined })} data-testid={`theme-preset-${p.key}`}
-            onContextMenu={(e) => { e.preventDefault(); create({ ...p, key: undefined }); }} title={p.tagline}>
-            <span className={"ts-m-strip" + (sc ? " scene" : "")}>{sc ? <i style={{ background: `radial-gradient(120% 140% at 30% 110%,${p.colors.brand}aa,transparent 60%),radial-gradient(90% 120% at 85% -10%,${p.colors.brand2}88,transparent 60%),${p.colors.bg}` }}><em>{scn?.kanji}</em></i> : ds.slice(0, 4).map((d) => <i key={d.id} style={{ backgroundImage: `url(${d.thumb})` }} />)}</span>
-            <span className="ts-m-txt"><b style={{ fontFamily: `"${p.font_display}"`, color: p.colors.brand }}>{p.kanji}</b><span><strong>{p.name}</strong><small>{sc ? `Scène animée · ${scn?.name || p.bg.scene}` : `${MODE_TXT[L.decorMode || ""]} · ${ds.length} décors`}</small></span></span>
+          <button key={p.key} className="ts-preset ts-modele" onClick={() => create({ ...p, key: undefined, from: undefined })} data-testid={`theme-preset-${p.key}`}
+            onContextMenu={(e) => { e.preventDefault(); create({ ...p, key: undefined, from: undefined }); }} title={p.tagline}>
+            <span className={"ts-m-strip" + (sc ? " scene" : "")}>{sc ? <i style={{ background: `radial-gradient(120% 140% at 30% 110%,${p.colors.brand}aa,transparent 60%),radial-gradient(90% 120% at 85% -10%,${p.colors.brand2}88,transparent 60%),${p.colors.bg}` }}><em>{scn?.kanji}</em></i> : p.bg.type === "image" ? <i style={{ backgroundImage: `url(${p.bg.url})` }} /> : ds.slice(0, 4).map((d) => <i key={d.id} style={{ backgroundImage: `url(${d.thumb})` }} />)}</span>
+            <span className="ts-m-txt"><b style={{ fontFamily: `"${p.font_display}"`, color: p.colors.brand }}>{p.kanji}</b><span><strong>{p.name}</strong><small>{sc ? `Scène animée · ${scn?.name || p.bg.scene}` : p.bg.type === "image" ? "Image peinte" : `${MODE_TXT[L.decorMode || ""]} · ${ds.length} décor${ds.length > 1 ? "s" : ""}`}</small></span></span>
           </button>); })}
         </div>
         <h3>Thèmes d'origine <small>masqués, l'œil les réaffiche</small></h3>

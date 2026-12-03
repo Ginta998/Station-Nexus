@@ -4,11 +4,35 @@ import { toast } from "sonner";
 import { IoClose, IoExpand, IoContract, IoSaveOutline, IoFolderOpenOutline, IoRefresh } from "react-icons/io5";
 import { arcadeApi, loadRom, coreOf, fnv, ago, pf } from "@/lib/arcade";
 import { Cartridge } from "@/components/atelier/ArcadeCart";
+import { useMediaClaim } from "@/lib/atelier";
+import { useApp } from "@/context/AppContext";
+import { playLaunch } from "@/lib/launchSound";
 
 // La console de l'Arcade : la cartouche glisse dans la console, l'écran s'allume, puis le jeu tourne
 // en plein écran avec EmulatorJS (chargé depuis son CDN, dans un cadre à part pour rester isolé).
 // Clavier (touches modifiables dans la barre de l'émulateur), manette Bluetooth/USB, boutons tactiles sur téléphone.
 // SRAM : envoyée au serveur dès qu'elle change. États : emplacements Auto, 1, 2, 3, avec une capture.
+// La cartouche qui s'enfonce, fabriquée ici (aucun son d'une vraie console) : un glissement de plastique étouffé,
+// puis un « tchonk » grave et mat — rien d'aigu. L'allumage, lui, reprend les sons d'ouverture de la Station (au choix, par console).
+function cartSound(vol = 0.6) {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const ac = cartSound.ac || (cartSound.ac = new C()); ac.resume?.(); const t = ac.currentTime + 0.01;
+    const out = ac.createGain(); out.gain.value = vol; const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400; out.connect(lp).connect(ac.destination);
+    const noise = (d, pow = 2) => { const b = ac.createBuffer(1, Math.round(ac.sampleRate * d), ac.sampleRate); const x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / x.length, pow); const n = ac.createBufferSource(); n.buffer = b; return n; };
+    const burst = (at, d, f, q, g, pow) => { const n = noise(d, pow); const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q; const e = ac.createGain(); e.gain.value = g; n.connect(bp).connect(e).connect(out); n.start(t + at); };
+    const thump = (at, f0, f1, d, g) => { const o = ac.createOscillator(); const e = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + d); e.gain.setValueAtTime(0.0001, t + at); e.gain.exponentialRampToValueAtTime(g, t + at + 0.006); e.gain.exponentialRampToValueAtTime(0.0001, t + at + d); o.connect(e).connect(out); o.start(t + at); o.stop(t + at + d + 0.05); };
+    // 1. la cartouche glisse dans la fente (frottement sourd)
+    const sl = noise(0.32, 0.6); const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(320, t); bp.frequency.linearRampToValueAtTime(520, t + 0.3); bp.Q.value = 1.4;
+    const ge = ac.createGain(); ge.gain.setValueAtTime(0.0001, t); ge.gain.exponentialRampToValueAtTime(0.35, t + 0.08); ge.gain.exponentialRampToValueAtTime(0.0001, t + 0.32); sl.connect(bp).connect(ge).connect(out); sl.start(t);
+    // 2. elle bute et s'enclenche : un coup grave, le corps de plastique qui résonne, puis le loquet (deux temps)
+    thump(0.32, 120, 48, 0.22, 0.9);
+    burst(0.32, 0.09, 260, 2.5, 0.9, 4);
+    burst(0.33, 0.05, 700, 3, 0.35, 6);
+    thump(0.41, 180, 90, 0.08, 0.35);
+    burst(0.41, 0.04, 520, 4, 0.3, 6);
+  } catch (_) { /* pas de son : rien de grave */ }
+}
 const EJS_DATA = "https://cdn.emulatorjs.org/stable/data/";
 export const SLOTS = ["auto", "1", "2", "3"];
 export const slotLabel = (s) => (s === "auto" ? "Auto (en quittant)" : `Emplacement ${s}`);
@@ -37,8 +61,15 @@ async function thumb(u8) {
 }
 const timeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
 
-export default function ArcadePlayer({ game, resume = null, onClose, onUpdate }) {
+export default function ArcadePlayer({ game, resume = null, onClose, onUpdate, power = "halo" }) {
+  // Le jeu prend le son : la radio et l'ambiance s'éteignent en fondu, et reviennent à la sortie
+  const { uiVolume, muted, muteSfx } = useApp();
+  const sndVol = muted || muteSfx ? 0 : Math.max(0, Math.min(1, (uiVolume ?? 0.6))) ;
+  useMediaClaim(true, true);
+  useEffect(() => { window.dispatchEvent(new CustomEvent("nx-game", { detail: { on: true } })); return () => window.dispatchEvent(new CustomEvent("nx-game", { detail: { on: false } })); }, []);
   const [phase, setPhase] = useState("insert"); // insert → boot → play | fail
+  // la cartouche s'enclenche (pendant la glissade), puis la console s'allume
+  useEffect(() => { if (phase === "insert") { const t = setTimeout(() => sndVol && cartSound(sndVol), 420); return () => clearTimeout(t); } if (phase === "boot" && sndVol && power !== "none") playLaunch(sndVol, power); return undefined; }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const [pct, setPct] = useState(0);
   const [err, setErr] = useState("");
   const [full, setFull] = useState(false);

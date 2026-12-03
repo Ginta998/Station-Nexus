@@ -102,25 +102,45 @@ Ceux qui les ont créés sont les humains d'avant la catastrophe. Ils ont abîm�
 
 Mais ce plan avait une face cachée. Les Proxys ont été conçus pour mourir à la lumière du soleil. Quand l'atmosphère serait réparée, et que le soleil reviendrait, ils disparaîtraient. Et avec eux, les cités. La planète serait vide, prête pour ceux qui étaient partis.
 
-Vincent comprend alors qui il est. Il est lui-même un Proxy. Il est Ergo Proxy, celui de Romdeau.
+# Kazkis, le Proxy du soleil
+
+Le dirigeable du groupe, le Lapin, est attaqué. Les compagnons de route meurent. Vincent se réveille dans un dôme inconnu, Asura, chez un homme blond, élégant, qui boit du vin rouge sans arrêt : Kazkis Hauer. Il est le gardien de ce dôme. Il est aussi un Proxy, le Proxy de la lumière du soleil.
+
+@art g 14
+
+Kazkis raconte qu'une Proxy a été tuée récemment : Senex, la Proxy de la lumière de la lune, qui veillait sur un autre dôme. C'était son amante. Et c'est Vincent, sous sa forme de monstre, qui l'a tuée. Kazkis le provoque, se bat contre lui, et l'oblige à regarder la vérité en face avant de mourir : Vincent est Ergo Proxy, le Proxy de la Mort.
+
+# Ce qu'est Vincent
+
+La série finit par reconstituer toute l'histoire. Les humains d'avant, ceux que les Proxys appellent les Créateurs, ont abîmé la Terre, puis l'ont quittée. Ils ont confié la reconstruction aux Proxys. Chaque Proxy a bâti son dôme et l'a peuplé. Le Proxy de Romdeau, le premier de tous, s'appelle Proxy One.
+
+@art g 15
+
+Proxy One en veut aux Créateurs, qui l'ont fait pour mourir. Il fabrique un autre Proxy, Ergo, destiné à les punir à leur retour. Mais Ergo, dégoûté de sa mission, demande à celle qu'il aime, Monad, la Proxy du dôme de Mosk, de l'aider à devenir un simple humain. Il efface sa mémoire, prend un visage ordinaire, et devient Vincent Law, l'immigré maladroit qui rêve d'être un bon citoyen.
+
+Vincent est donc une fuite. Un Proxy qui a voulu oublier ce qu'il était, et que tout ramène à sa forme d'origine. Et Mosk, la ville de son enfance qu'il voulait retrouver, a été détruite par lui.
+
+Monad, elle, a été enlevée de Mosk et enfermée dans les laboratoires de Romdeau. Ses cellules, qu'on appelle les cellules Amrita, sont indestructibles. C'est elle, la créature qui avait attaqué Re-l au premier épisode, sans doute en cherchant Ergo.
 
 # La chute de Romdeau
 
-Pendant le voyage, Romdeau s'effondre. Le Cogito se répand chez les AutoReivs. Raul Creed, rongé par la culpabilité et par des visions de Vincent, perd la raison et meurt en cherchant Pino. Daedalus, un ami d'enfance de Re-l et chef du Bureau de la santé, fabrique un clone de Re-l avec les cellules d'un autre Proxy, Monad, et en perd le contrôle.
+Pendant le voyage, Romdeau s'effondre. Le Cogito se répand chez les AutoReivs. Daedalus Yumeno, le médecin personnel de Re-l, son ami d'enfance, est obsédé par elle depuis toujours. Avec les cellules de Monad, il fabrique une copie de Re-l, une Re-l parfaite, avec des ailes. Mais la copie est possédée par Monad, et elle s'en va. Daedalus, qui a compris que ni la vraie Re-l ni la fausse ne l'aimeront jamais, laisse la ville mourir. Il meurt écrasé sous les décombres.
 
 @art g 10
 
-Le Régent Donov Mayer est tué. La ville, privée de son Proxy, se meurt.
+Raul Creed, le chef de la sécurité, rongé par la culpabilité, blessé par la copie de Re-l, rentre chez lui, dans sa maison en ruine. Il y trouve les dessins de Pino : elle, Re-l et Vincent, ensemble. Il part la chercher, comme un père. Un AutoReiv infecté le projette sur un éclat de verre. Il meurt sans l'avoir retrouvée.
 
-Vincent revient. Il affronte, au cœur de la ville en ruine, un Proxy mystérieux, Proxy One, lié à lui plus intimement que tous les autres, et Monad, qui lui demande de la suivre.
+Le Régent Donov Mayer est tué par Proxy One. Re-l apprend alors ce qu'elle est : son grand-père l'a fait fabriquer pour ramener Ergo Proxy à Romdeau. Elle est elle aussi une copie, faite à l'image de Monad, celle qu'Ergo aimait.
 
 # La fin
 
-À la fin, la couche de nuages se déchire. Le soleil réapparaît. Les Proxys devaient mourir dans cette lumière. Vincent, lui, survit. Il refuse le destin qu'on lui a écrit.
+Vincent revient. Au cœur de la ville en ruine, il affronte Proxy One, celui dont il est issu. Il gagne. Vincent et Ergo cessent d'être deux : ils deviennent une seule conscience, qui se souvient de tout et choisit quand même d'être Vincent.
 
 @art g 11
 
-Le retour de ceux qui avaient quitté la Terre se profile. La série s'achève sans dire ce qui va se passer ensuite, mais Vincent, Re-l et Pino sont vivants, ensemble, et décidés à ne plus obéir à leur raison d'être.
+La couche de nuages se déchire. Le soleil réapparaît. Les Proxys devaient mourir dans cette lumière. Vincent, lui, survit. Il refuse le destin qu'on lui a écrit.
+
+Dans le ciel, les vaisseaux des Créateurs reviennent. La série s'achève sans dire ce que fera Vincent, le Proxy de la Mort, fabriqué pour les punir. Mais Vincent, Re-l et Pino sont vivants, ensemble, et décidés à ne plus obéir à leur raison d'être.
 
 !! CE QUE LA SÉRIE DIT :: Dans Romdeau, chacun reçoit une raison d'être à la naissance. Les Proxys aussi. Toute la série raconte des êtres qui découvrent que leur fonction leur a été imposée, et qui choisissent d'exister quand même, autrement. Penser, c'est déjà désobéir.
 

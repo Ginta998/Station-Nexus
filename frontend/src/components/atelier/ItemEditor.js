@@ -3,7 +3,7 @@ import { IoArrowBack, IoColorPaletteOutline, IoEyeOutline, IoTimeOutline, IoPrin
 import { toast } from "sonner";
 import RichTextEditor from "@/components/RichTextEditor";
 import { uploadJournalImage } from "@/lib/api";
-import { KINDS, KIND_FIELDS, atelierApi, imgSrc } from "@/lib/atelier";
+import { KINDS, KIND_FIELDS, atelierApi, imgSrc, filmPoster, filmOf } from "@/lib/atelier";
 import { TaskRow, TaskQuickAdd } from "@/components/atelier/TasksView";
 import MediaGallery from "@/components/atelier/MediaGallery";
 import DocView from "@/components/atelier/DocView";
@@ -52,7 +52,7 @@ function Versions({ id, onRestore, onClose }) {
 // on repart de ce que tu viens d'écrire, pas de l'ancienne version du serveur (le texte effacé ne revient plus).
 const DRAFTS = new Map();
 
-export default function ItemEditor({ at, id, open, onClose }) {
+export default function ItemEditor({ at, id, open, go, onClose }) {
   const src = at.items.find((i) => i.id === id);
   const [it, setIt] = useState(() => { const d = DRAFTS.get(id); return d && src && (!src.updated_at || d.t > Date.parse(src.updated_at)) ? { ...src, ...d.patch } : src; });
   const [status, setStatus] = useState("saved");
@@ -138,6 +138,7 @@ export default function ItemEditor({ at, id, open, onClose }) {
           <option value="">Inbox (sans univers)</option>{at.universes.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
         </select>
         <span className={"at-status mono s-" + status} data-testid="atelier-editor-status">{statusLabel}</span>
+        {filmOf(at, it) && go && <button className="at-ed-film" onClick={async () => { const f = filmOf(at, it); await flush(); onClose?.(); go({ name: "cinema", rec: f.id }); }} title="Ouvrir la fiche du film" data-testid="atelier-editor-film"><img src={imgSrc(filmPoster(filmOf(at, it)))} alt="" /><span className="hide-sm">{filmOf(at, it).title}</span></button>}
         {liveTag(it) && <span className="at-status mono st-live" title="Ce document est en ligne sur la station">● EN LIGNE · {liveTag(it)}</span>}
         <span className="grow" />
         <button className="at-icon" onClick={() => change({ pinned: !it.pinned })} title="Épingler" data-testid="atelier-editor-pin">{it.pinned ? <IoPin size={17} /> : <IoPinOutline size={17} />}</button>

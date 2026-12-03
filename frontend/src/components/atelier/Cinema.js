@@ -24,6 +24,14 @@ export default function Cinema({ url, title, queue, qi = 0, goTo, mini, onMini, 
   });
   const [s, setS] = useState({ state: -1, t: 0, d: 0, vol: 100, muted: false, rate: 1, buf: 0 });
   const [ui, setUi] = useState(true); const [panel, setPanel] = useState(false); const [rates, setRates] = useState(false);
+  // La salle : l'écran au milieu d'une salle de cinéma (rideaux, fauteuils, lueur de l'image), puis « Plein écran » quand on veut.
+  // Trois salles : le cinéma (rideaux, fauteuils), l'ambiance (la lumière de l'image déborde autour de l'écran, comme un Ambilight), l'écran seul
+  const [room, setRoom] = useState(() => { try { return localStorage.getItem("nx-cine-room") || (localStorage.getItem("nx-cine-salle") === "0" ? "ecran" : "cinema"); } catch (_) { return "cinema"; } });
+  const salle = room !== "ecran";
+  const [lum, setLum] = useState(() => { try { const l = localStorage.getItem("nx-cine-lum") || "tamise"; return l === "ambiance" ? "tamise" : l; } catch (_) { return "tamise"; } });
+  const [opts, setOpts] = useState(false);
+  const keepRoom = (v) => { setRoom(v); try { localStorage.setItem("nx-cine-room", v); } catch (_) { /* rien */ } };
+  const keepLum = (v) => { setLum(v); try { localStorage.setItem("nx-cine-lum", v); } catch (_) { /* rien */ } };
   const [cc, setCc] = useState(ccRef.current); const [full, setFull] = useState(false); const [count, setCount] = useState(null); const [, tick] = useState(0);
   useMediaClaim(true);
   const cmd = (func, args = []) => {
@@ -75,7 +83,7 @@ export default function Cinema({ url, title, queue, qi = 0, goTo, mini, onMini, 
   const toggle = () => cmd(playing ? "pauseVideo" : "playVideo");
   const seek = (t) => { cmd("seekTo", [Math.max(0, Math.min(s.d || t, t)), true]); setS((o) => ({ ...o, t })); };
   const vol = (v) => { cmd("setVolume", [v]); cmd(v ? "unMute" : "mute"); setS((o) => ({ ...o, vol: v, muted: !v })); };
-  const fs = () => (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.()).catch?.(() => {});
+  const fs = () => (setOpts(false), document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.()).catch?.(() => {});
   const poke = () => { setUi(true); clearTimeout(idle.current); idle.current = setTimeout(() => setUi(false), 2800); };
   const toggleCc = () => { ccRef.current = !cc; try { localStorage.setItem("nx-cc", cc ? "0" : "1"); } catch (_) {} applyCc(); setCc(!cc); };
 
@@ -89,10 +97,26 @@ export default function Cinema({ url, title, queue, qi = 0, goTo, mini, onMini, 
     window.addEventListener("keydown", on); return () => window.removeEventListener("keydown", on);
   });
 
+  // Lumière d'ambiance (comme l'Ambilight) : les couleurs des bords de l'image débordent autour de l'écran.
+  // Fichier vidéo : lue en direct ; YouTube : l'image n'est pas lisible (sécurité du navigateur), on prend sa miniature.
+  useEffect(() => {
+    if (mini || room !== "ambiance") return undefined;
+    const el = box.current; if (!el) return undefined;
+    const cv = document.createElement("canvas"); cv.width = 16; cv.height = 9; const g = cv.getContext("2d", { willReadFrequently: true });
+    const paint = (src) => { try { g.drawImage(src, 0, 0, 16, 9); const d = g.getImageData(0, 0, 16, 9).data;
+      const avg = (x0, y0, x1, y1) => { let r = 0, gg = 0, b = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = (y * 16 + x) * 4; r += d[k]; gg += d[k + 1]; b += d[k + 2]; n++; } return `rgb(${Math.round(r / n)},${Math.round(gg / n)},${Math.round(b / n)})`; };
+      el.style.setProperty("--amb-l", avg(0, 0, 4, 9)); el.style.setProperty("--amb-r", avg(12, 0, 16, 9)); el.style.setProperty("--amb-t", avg(0, 0, 16, 3)); el.style.setProperty("--amb-b", avg(0, 6, 16, 9)); el.classList.add("amb-on");
+    } catch (_) { el.classList.remove("amb-on"); } };
+    if (vr.current) { const t = setInterval(() => { const v = vr.current; if (v && v.readyState >= 2) paint(v); }, 200); return () => clearInterval(t); }
+    const v = vidOf(url); if (!v) return undefined;
+    const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => paint(im); im.src = `https://i.ytimg.com/vi/${v}/hqdefault.jpg`;
+    return undefined;
+  }, [room, mini, url, fileSrc]); // eslint-disable-line react-hooks/exhaustive-deps
   const show = !mini && (ui || !playing || panel);
   const name = s.vt || title;
   return (
-    <div ref={box} className={"cine" + (mini ? " mini" : "") + (show ? " ui" : "")} onMouseMove={poke} onTouchStart={poke} data-testid="cinema-player">
+    <div ref={box} className={"cine" + (mini ? " mini" : "") + (show ? " ui" : "") + (salle && !mini && !full ? ` salle room-${room} lum-${lum}` : "")} onMouseMove={poke} onTouchStart={poke} data-testid="cinema-player" style={vidOf(url) ? { "--glow": `url(https://i.ytimg.com/vi/${vidOf(url)}/hqdefault.jpg)` } : undefined}>
+      {salle && !mini && !full && <div className="cine-room" aria-hidden="true"><i className="cr-glow" /><i className="cr-amb" />{room === "cinema" && <><i className="cr-curt l" /><i className="cr-curt r" /><i className="cr-seats" /></>}</div>}
       {fileSrc
         ? <video ref={vr} src={fileSrc} autoPlay playsInline onPlaying={onV} onPause={onV} onWaiting={onV} onEnded={onV} onTimeUpdate={onV} onLoadedMetadata={onV} onProgress={onV} onVolumeChange={onV} onRateChange={onV} />
         : window.__NX_PREVIEW
@@ -123,6 +147,13 @@ export default function Cinema({ url, title, queue, qi = 0, goTo, mini, onMini, 
               {rates && <div className="cine-menu">{RATES.map((r) => <button key={r} className={r === s.rate ? "on" : ""} onClick={() => { cmd("setPlaybackRate", [r]); setS((o) => ({ ...o, rate: r })); setRates(false); }}>{r === 1 ? "Normale" : r + "×"}</button>)}</div>}</div>
             {!fileSrc && <button className={"cine-ic" + (cc ? " on" : "")} onClick={toggleCc} title="Sous-titres" data-testid="cinema-cc"><b className="cine-n cc">CC</b></button>}
             {items.length > 1 && <button className={"cine-ic" + (panel ? " on" : "")} onClick={() => setPanel(!panel)} title="À suivre" data-testid="cinema-queue"><IoListOutline size={21} /></button>}
+            <div className="cine-rate"><button className={"cine-ic" + (opts ? " on" : "")} onClick={() => setOpts(!opts)} title="La salle" data-testid="cinema-salle-opts"><b className="cine-n">SALLE</b></button>
+              {opts && <div className="cine-menu cine-opts">
+                <small className="mono">LA SALLE</small>
+                {[["cinema", "Salle de cinéma"], ["ambiance", "Ambiance (la lumière de l'image)"], ["ecran", "Écran seul"]].map(([v, l]) => <button key={v} className={room === v ? "on" : ""} onClick={() => keepRoom(v)} data-testid={`cinema-room-${v}`}>{l}</button>)}
+                <small className="mono">LUMIÈRE</small>
+                {[["allumee", "Allumée"], ["tamise", "Tamisée"], ["noir", "Noir complet"]].map(([v, l]) => <button key={v} className={lum === v ? "on" : ""} onClick={() => { keepLum(v); if (!salle) keepRoom("cinema"); }} data-testid={`cinema-lum-${v}`}>{l}</button>)}
+              </div>}</div>
             <button className="cine-ic" onClick={fs} title="Plein écran" data-testid="cinema-fullscreen">{full ? <IoContract size={20} /> : <IoExpand size={20} />}</button>
           </div>
         </div>

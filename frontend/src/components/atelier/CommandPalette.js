@@ -34,6 +34,7 @@ export default function CommandPalette({ at, go, open, onClose, newUniverse }) {
       const oe = isOeuvre(i);
       const r = { key: "i" + i.id, cat: oe ? "o" : "e", code: codes[i.id], kj: KINDS[i.kind]?.kanji, title: i.title || "Sans titre", sub: oe ? "ŒUVRE" : (KINDS[i.kind]?.label || "").toUpperCase(), snip, type: oe ? "Œuvre" : KINDS[i.kind]?.label, where: uname(i.universe_id) || "Inbox", date: day(i.updated_at), run: () => open(i.id) };
       // un livre d'Alexandrie s'ouvre dans Alexandrie, pas dans l'éditeur de documents
+      if (i.fields?.vision) Object.assign(r, { sub: "VISION", type: "Vision", where: "Vision" });
       if (i.fields?.alexandrie) Object.assign(r, { sub: "LIVRE", type: "Livre", where: "Alexandrie", run: () => go({ name: "alexandrie", book: i.fields.alexandrie.of || "item:" + i.id }) });
       return r;
     });

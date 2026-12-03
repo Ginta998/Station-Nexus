@@ -532,3 +532,6 @@ body:has(.ar-add-wrap) .ax-fiche-wrap{z-index:1400}
 .ar-home-box{flex:0 0 auto;width:104px;height:70px;display:grid;place-items:center;overflow:visible}
 .ar-home-empty{display:flex;align-items:center;gap:8px;padding:16px;border:1px dashed var(--border-c);border-radius:14px;background:transparent;color:var(--text-secondary);font:inherit;cursor:pointer;width:100%}
 .ar-home-empty:hover{color:var(--text-primary);border-color:var(--accent-primary,currentColor)}
+/* le son d'allumage de la console, au bout de l'en-tête */
+.ar-son{margin-left:auto;padding:6px 10px;border:1px solid color-mix(in srgb,var(--pc,#888) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--pc,#888) 12%,transparent);color:inherit;font-size:10px;letter-spacing:.12em;cursor:pointer;white-space:nowrap}
+.ar-son:hover{background:color-mix(in srgb,var(--pc,#888) 25%,transparent)}

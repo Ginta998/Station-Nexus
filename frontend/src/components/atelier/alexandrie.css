@@ -912,3 +912,23 @@ button.ax-pd-file{background:none}
 :is(.ax-reader.cf-bg-nuit,.ax-reader.skin-vhs:not([class*="cf-bg-"])) .ax-fig:is(.m-contour,.m-contour-g) img{mix-blend-mode:screen;filter:saturate(1.25) brightness(1.05) drop-shadow(0 0 16px hsl(var(--h,150) 75% 55% / .45));animation:axGlow 5s ease-in-out infinite alternate}
 @keyframes axGlow{to{filter:saturate(1.4) brightness(1.15) drop-shadow(0 0 26px hsl(var(--h,150) 80% 60% / .6))}}
 @media (prefers-reduced-motion:reduce){.ax-fig img{animation:none!important}}
+/* image qui ne répond pas : sa place reste, pour la changer */
+.ax-fig-bad .ax-fig-miss{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:140px;padding:16px;border:1px dashed color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;font-size:11px;letter-spacing:.1em;cursor:pointer}
+.ax-fig-bad .ax-fig-miss small{opacity:.55;letter-spacing:0;font-size:10px;word-break:break-all}
+/* Corriger dans le livre : le texte se modifie sur place ; une petite barre d'outils au-dessus du pied de page */
+.ax-flow.ax-fixing [contenteditable="true"]{outline:1px dashed color-mix(in srgb,var(--brand,#c9a24a) 45%,transparent);outline-offset:3px;border-radius:3px;cursor:text;transition:outline-color .2s,background-color .2s}
+.ax-flow.ax-fixing [contenteditable="true"]:hover{background:color-mix(in srgb,var(--brand,#c9a24a) 6%,transparent)}
+.ax-flow.ax-fixing [contenteditable="true"]:focus{outline:2px solid color-mix(in srgb,var(--brand,#c9a24a) 80%,transparent);background:color-mix(in srgb,var(--brand,#c9a24a) 8%,transparent)}
+.ax-flow.ax-fixing{user-select:text;-webkit-user-select:text;cursor:auto}
+.ax-fixbar{position:relative;z-index:6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 auto 6px;padding:7px 10px;width:min(760px,calc(100% - 24px));border-radius:12px;background:rgba(20,16,12,.92);color:#f4ecdb;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+.ax-fixbar .ax-fix-h{font-size:9.5px;letter-spacing:.2em;opacity:.65;margin-right:4px}
+.ax-fixbar button{min-width:36px;height:34px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font-size:15px;cursor:pointer}
+.ax-fixbar button:hover{background:rgba(255,255,255,.14)}
+.ax-fixbar .grow{flex:1}
+.ax-fixbar .ax-fix-ok{background:var(--brand,#c9a24a);color:#16120c;border-color:transparent;font-weight:700;font-size:13px}
+.ax-fixbar .ax-fix-no{font-size:13px}
+.ax-fixbar button:disabled{opacity:.5;cursor:default}
+.ax-fix-link{display:flex;gap:4px}
+.ax-fix-link input{height:34px;width:min(280px,52vw);border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:inherit;padding:0 10px;font-size:13px}
+.ax-ch a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px}
+@media (max-width:700px){.ax-fixbar{width:calc(100% - 16px);gap:4px}.ax-fixbar .ax-fix-h{display:none}}

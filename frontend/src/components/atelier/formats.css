@@ -1,0 +1,194 @@
+/* ================= Les autres objets : BD, manga, tableau, CD =================
+   Mêmes réglages que les autres (couleur, encre, police, bande) ; chacun a sa forme, sa tranche et son volume en 3D. */
+
+/* --- Ce qui ne leur sert pas --- */
+.ax-cover:is(.f-bd,.f-manga,.f-tableau,.f-cd) :is(.ax-cover-kind,.ax-cover-tag){display:none!important}
+.ax-cover.f-cd:not(.ed) :is(.ax-cover-t,.ax-cover-sun,.ax-cover-sub,.ax-cover-top){display:none}
+
+/* ---------- BD : album cartonné, dos toilé, logo d'éditeur, titre en haut, pelliculage brillant ---------- */
+.ax-cover.f-bd{width:252px;height:336px;padding:44px 20px 18px 26px;border-radius:2px 5px 5px 2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 14px 30px -12px rgba(0,0,0,.7)}
+.fx-bd-dos{position:absolute;left:0;top:0;bottom:0;width:13px;z-index:3;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.12) 45%,rgba(0,0,0,.35)),repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),var(--spc,hsl(var(--h) 45% 22%));box-shadow:1px 0 0 rgba(0,0,0,.45)}
+.fx-bd-logo{position:absolute;z-index:3;left:22px;top:12px;padding:3px 7px 2px;font-size:7.5px;letter-spacing:.18em;color:#fff;background:var(--spc,hsl(var(--h) 60% 38%));border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.fx-bd-title{position:absolute;z-index:3;left:22px;right:12px;top:30px;font:400 clamp(26px,2.4em,38px)/.95 var(--spf,"Bangers","Anton","Bebas Neue",Impact,sans-serif);letter-spacing:.02em;text-align:left;color:var(--fg,#fff);text-transform:uppercase;-webkit-text-stroke:1px rgba(0,0,0,.55);text-shadow:2px 3px 0 rgba(0,0,0,.55)}
+.fx-gloss{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 42%,transparent 50%,transparent 70%,rgba(255,255,255,.08) 78%,transparent 84%);mix-blend-mode:screen}
+.ax-cover.f-bd .ax-cover-img{left:13px}
+
+/* ---------- Manga : petit volume, jaquette blanche, numéro de tome, bande de titre ---------- */
+.ax-cover.f-manga{width:186px;height:276px;padding:26px 12px 54px;border-radius:1px 3px 3px 1px;background:#f6f3ec;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 12px 24px -10px rgba(0,0,0,.7)}
+.ax-cover.f-manga .ax-cover-img{top:18px;bottom:52px}
+.fx-mg-band{position:absolute;z-index:3;left:0;right:0;top:0;height:18px;background:var(--spc,hsl(var(--h) 70% 44%))}
+.fx-mg-side{display:none}
+.fx-mg-title{position:absolute;z-index:3;left:44px;right:8px;bottom:6px;height:44px;display:flex;flex-direction:column;justify-content:center;text-align:left;color:#16130f}
+.fx-mg-title b{font:400 clamp(15px,1.25em,22px)/1 var(--spf,"Anton","Bebas Neue",sans-serif);text-transform:uppercase;letter-spacing:.02em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fx-mg-title small{font-size:8px;letter-spacing:.08em;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-mg-num{position:absolute;z-index:3;left:8px;bottom:10px;width:30px;height:36px;display:grid;place-items:center;font:400 24px/1 "Anton","Bebas Neue",sans-serif;color:#fff;background:var(--spc,hsl(var(--h) 70% 44%));box-shadow:inset 0 0 0 2px #f6f3ec,inset 0 0 0 3px rgba(0,0,0,.25)}
+.ax-cover.f-manga:not(.img) .ax-cover-t{color:#16130f}
+
+/* ---------- Tableau : toile tendue, cadre mouluré, cartel de laiton ---------- */
+.ax-cover.f-tableau{width:262px;height:336px;padding:34px 30px 52px;border-radius:0;background:var(--bg,#2a2118);box-shadow:0 22px 40px -16px rgba(0,0,0,.8)}
+.ax-cover.f-tableau .ax-cover-img{inset:22px 22px 22px 22px}
+.fx-tb-canvas{position:absolute;inset:22px;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);mix-blend-mode:overlay;box-shadow:inset 0 0 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.4)}
+.fx-tb-frame{position:absolute;inset:0;z-index:3;pointer-events:none;border:22px solid transparent;
+  border-image:linear-gradient(135deg,#f1d98c,#9a6b22 18%,#e6c46c 32%,#6e4a16 50%,#d8b45c 68%,#8a5f1c 84%,#f1d98c) 1;
+  box-shadow:inset 0 0 0 1px rgba(255,236,180,.5),inset 0 0 0 4px rgba(60,38,10,.55),inset 0 0 0 5px rgba(255,236,180,.35),inset 0 0 26px rgba(0,0,0,.6)}
+.fx-tb-frame::before{content:"";position:absolute;inset:-22px;border:1px solid rgba(40,24,6,.8);box-shadow:inset 0 0 0 7px rgba(255,240,200,.18),inset 0 0 0 8px rgba(40,24,6,.5)}
+.fx-tb-plaque{position:absolute;z-index:4;left:50%;bottom:3px;transform:translateX(-50%);max-width:70%;padding:2px 10px 3px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#f4e3a8,#b98b34 55%,#e7cd85);color:#2a1c08;border-radius:1px;box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 0 0 1px rgba(80,50,10,.5)}
+.fx-tb-plaque b{font:600 9px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fx-tb-plaque small{font:italic 7px/1.1 "Cormorant Garamond",Georgia,serif;opacity:.8;white-space:nowrap}
+.ax-cover.f-tableau:not(.img) .ax-cover-t{color:var(--fg,#f3e9d2);position:relative;z-index:2}
+
+/* ---------- CD : boîtier cristal (plastique transparent, charnière, livret derrière) ; bande du côté ; plateau noir ; digipack ---------- */
+.ax-cover.f-cd{width:300px;height:268px;padding:0;border-radius:4px;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 40%,rgba(255,255,255,.14));box-shadow:0 18px 34px -14px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 0 0 2px rgba(0,0,0,.25)}
+.ax-cover.f-cd .ax-cover-img{inset:8px 8px 8px 18px;border-radius:1px}
+.ax-cover.f-cd:not(.img)::before{content:"";position:absolute;inset:8px 8px 8px 18px;background:radial-gradient(120% 90% at 30% 20%,hsl(var(--h) 55% 42%),hsl(var(--h) 45% 14%))}
+.fx-cd-hinge{position:absolute;z-index:4;left:0;top:0;bottom:0;width:15px;border-radius:4px 0 0 4px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,rgba(255,255,255,.08) 1px 4px),linear-gradient(90deg,rgba(255,255,255,.4),rgba(255,255,255,.12));box-shadow:inset -1px 0 0 rgba(255,255,255,.6),1px 0 0 rgba(0,0,0,.25)}
+.fx-cd-band{position:absolute;z-index:3;left:18px;top:8px;bottom:8px;width:15%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 0;background:var(--spc,#0d0d0f);color:#f4f1ea}
+.fx-cd-band i{font-style:normal;font-size:15px;line-height:1;padding:5px 4px;background:rgba(255,255,255,.1);border-radius:2px}
+.fx-cd-band b{flex:1;min-height:0;writing-mode:vertical-rl;transform:rotate(180deg);font:500 16px/1 var(--spf,"Space Grotesk"),sans-serif;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
+.fx-cd-band small{font:600 7px/1 "JetBrains Mono",monospace;letter-spacing:.08em;padding:3px 3px;border:1px solid rgba(255,255,255,.5)}
+.ax-cover.f-cd:not(.cd-noband) .ax-cover-img,.ax-cover.f-cd:not(.cd-noband):not(.img)::before{left:calc(18px + 15%)}
+.fx-cd-logo{position:absolute;z-index:3;right:14px;bottom:14px;width:24px;height:24px;display:grid;place-items:center;font-size:13px;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);border-radius:2px}
+.fx-cd-glare{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:4px;background:linear-gradient(115deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 22%,transparent 36%,transparent 62%,rgba(255,255,255,.16) 70%,transparent 78%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),inset 4px 4px 0 -2px rgba(255,255,255,.25)}
+.fx-cd-glare::before,.fx-cd-glare::after{content:"";position:absolute;right:3px;width:4px;height:22px;border-radius:2px;background:rgba(255,255,255,.35)}
+.fx-cd-glare::before{top:30%}.fx-cd-glare::after{bottom:30%}
+.fx-cd-title{position:absolute;z-index:3;left:calc(28px + 15%);right:44px;bottom:12px;text-align:left;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.85)}
+.ax-cover.f-cd.cd-noband .fx-cd-title{left:28px}
+.fx-cd-title b{display:block;font:700 clamp(15px,1.3em,24px)/1.05 var(--spf,var(--font-display,"Space Grotesk")),sans-serif;letter-spacing:.02em}
+.fx-cd-title small{font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+/* plateau noir : le plastique fumé */
+.ax-cover.f-cd.cd-noir{background:linear-gradient(135deg,#2a2a2f,#0c0c0f);box-shadow:0 18px 34px -14px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.2)}
+.ax-cover.f-cd.cd-noir .fx-cd-hinge{background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,rgba(0,0,0,.25) 1px 3px),linear-gradient(90deg,#2a2a2f,#0c0c0f)}
+/* digipack : carton mat, pas de plastique */
+.ax-cover.f-cd.cd-digipack{background:#e9e4d8;border-radius:2px;box-shadow:0 14px 28px -12px rgba(0,0,0,.8),inset 0 0 0 1px rgba(0,0,0,.2)}
+.ax-cover.f-cd.cd-digipack .fx-cd-hinge,.ax-cover.f-cd.cd-digipack .fx-cd-glare::before,.ax-cover.f-cd.cd-digipack .fx-cd-glare::after{display:none}
+.ax-cover.f-cd.cd-digipack .fx-cd-glare{background:linear-gradient(115deg,rgba(255,255,255,.08),transparent 40%);box-shadow:none}
+.ax-cover.f-cd.cd-digipack .ax-cover-img{inset:0 0 0 0}
+.ax-cover.f-cd.cd-digipack .fx-cd-band{left:0;top:0;bottom:0}
+.ax-cover.f-cd.cd-digipack:not(.cd-noband) .ax-cover-img{left:15%}
+
+/* ---------- Les cadres du tableau ---------- */
+.ax-cover.f-tableau.tb-noir .fx-tb-frame{border-image:linear-gradient(135deg,#3a3a3e,#0b0b0d 40%,#2a2a2e 60%,#050506) 1}
+.ax-cover.f-tableau.tb-chene .fx-tb-frame{border-image:repeating-linear-gradient(100deg,#8a6236 0 3px,#a87a48 3px 7px,#7a5430 7px 9px) 1}
+.ax-cover.f-tableau.tb-blanc .fx-tb-frame{border-image:linear-gradient(135deg,#ffffff,#e6e3dc) 1;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 0 18px rgba(0,0,0,.25)}
+.ax-cover.f-tableau.tb-blanc .fx-tb-frame::before{border-color:rgba(0,0,0,.15);box-shadow:none}
+.ax-cover.f-tableau.tb-aucun{background:transparent}
+.ax-cover.f-tableau.tb-aucun .fx-tb-frame{display:none}
+.ax-cover.f-tableau.tb-aucun .ax-cover-img,.ax-cover.f-tableau.tb-aucun .fx-tb-canvas{inset:0}
+.ax-cover.f-tableau.tb-nocartel .fx-tb-plaque{display:none}
+
+/* Le disque : sérigraphié en couleurs (l'image de l'œuvre), ou à l'encre seule sur blanc (comme les disques dessinés au trait) */
+.fx-cd-disc{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle,transparent 0 6.5%,#cfd3d8 6.6% 7.6%,rgba(255,255,255,.65) 7.7% 15.5%,rgba(120,120,130,.5) 15.6% 16.2%,transparent 16.3%),var(--cdart,radial-gradient(circle,hsl(var(--h,220) 50% 40%),hsl(var(--h,220) 40% 16%))) center/cover;
+  -webkit-mask:radial-gradient(circle,transparent 0 6.4%,#000 6.5%);mask:radial-gradient(circle,transparent 0 6.4%,#000 6.5%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.35)}
+.fx-cd-disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,rgba(255,255,255,0),rgba(255,255,255,.28) 6%,rgba(160,220,255,.18) 9%,rgba(255,255,255,0) 16%,rgba(255,255,255,0) 50%,rgba(255,200,240,.2) 57%,rgba(255,255,255,0) 66%);mix-blend-mode:screen}
+.fx-cd-disc.ink{background-color:#f4f1ea;background-blend-mode:normal}
+.fx-cd-disc.ink::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--cdart) center/cover;filter:grayscale(1) contrast(1.6) brightness(1.15);mix-blend-mode:multiply;opacity:.95}
+.fx-cd-disc.ink{background:radial-gradient(circle,transparent 0 6.5%,#cfd3d8 6.6% 7.6%,rgba(255,255,255,.7) 7.7% 15.5%,transparent 15.6%),linear-gradient(var(--dink,#2b55b8),var(--dink,#2b55b8))}
+.fx-cd-disc.ink::before{background:var(--cdart) center/cover,#fff;mix-blend-mode:screen;filter:grayscale(1) contrast(1.8) brightness(1.1)}
+.fx-cd-disc em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:44px;color:rgba(255,255,255,.85)}
+.fx-cd-disc small{position:absolute;left:0;right:0;bottom:16%;text-align:center;font:600 8px/1 "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.fx-cd-disc.ink small{color:var(--dink,#2b55b8);text-shadow:none}
+
+/* ---------- Les faces (vitrines, accueil) ---------- */
+.ax-face.f-bd{--fw:calc(252px * var(--z))}
+.ax-face.f-manga{--fw:calc(186px * var(--z))}
+.ax-face.f-tableau{--fw:calc(262px * var(--z))}
+.ax-face.f-cd{--fw:calc(300px * var(--z))}
+
+/* ---------- Les tranches sur l'étagère ---------- */
+.ax-vol.f-bd{border-radius:1px 2px 2px 1px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.12) 40%,rgba(0,0,0,.3)),repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),var(--bg)}
+.ax-vol.f-bd .ax-vol-art{height:38px}
+.ax-vol.f-bd .ax-vol-t{font-family:var(--spf,"Bangers","Anton",sans-serif);letter-spacing:.06em;text-transform:uppercase}
+.ax-vol.f-manga{background:#f6f3ec;color:#16130f;border-radius:1px;box-shadow:inset 0 14px 0 var(--spc,hsl(var(--h) 70% 44%)),inset -2px 0 3px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.18)}
+.ax-vol.f-manga .ax-vol-art{margin-top:18px;height:30px}
+.ax-vol.f-manga .ax-vol-t{color:#16130f;font-family:var(--spf,"Anton",sans-serif);letter-spacing:.04em}
+.fx-vmg-no{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:2;width:22px;height:22px;display:grid;place-items:center;font:400 14px/1 "Anton",sans-serif;color:#fff;background:var(--spc,hsl(var(--h) 70% 44%))}
+.ax-vol.f-manga .ax-cote{display:none}
+.ax-vol.f-tableau{border-radius:0;background:linear-gradient(90deg,#6e4a16,#e6c46c 22%,#9a6b22 45%,#f1d98c 60%,#8a5f1c 85%,#5a3c10);color:#2a1c08}
+.ax-vol.f-tableau .ax-vol-art{width:calc(100% - 14px);height:46px;margin-top:10px;box-shadow:0 0 0 2px rgba(60,38,10,.6)}
+.ax-vol.f-tableau .ax-vol-t{color:#2a1c08;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;text-shadow:0 1px 0 rgba(255,240,200,.5)}
+.fx-vtb{position:absolute;inset:4px;border:1px solid rgba(60,38,10,.45);pointer-events:none}
+.ax-vol.f-cd{border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 30%,rgba(0,0,0,.2) 70%,rgba(255,255,255,.15)),#16161a;color:#eee;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.ax-vol.f-cd .ax-vol-art{display:none}
+.ax-vol.f-cd .ax-vol-t{font-size:10px!important;letter-spacing:.14em;font-family:"Space Grotesk",sans-serif;text-transform:uppercase;padding-top:10px}
+.fx-vcd{position:absolute;left:3px;right:3px;top:4px;height:10px;border-radius:1px;background:var(--spc,hsl(var(--h) 60% 45%))}
+.ax-vol.f-cd .ax-cote{font-size:5px}
+
+/* ---------- Les objets en 3D (lancement, vitrine, vue 3D) ---------- */
+.nx-box.f-bd{--th:12px;--w:calc(252px * var(--z));--h:calc(336px * var(--z))}
+.nx-box.f-manga{--th:20px;--w:calc(186px * var(--z));--h:calc(276px * var(--z))}
+.nx-box.f-tableau{--th:26px;--w:calc(262px * var(--z));--h:calc(336px * var(--z))}
+.nx-box.f-cd{--th:14px;--w:calc(300px * var(--z));--h:calc(268px * var(--z))}
+.nx-box:is(.f-bd,.f-manga,.f-tableau,.f-cd) .nx-box-front .ax-face{--fh:var(--h)}
+.nx-box.f-tableau .nx-box-side{background:linear-gradient(90deg,#5a3c10,#d8b45c 40%,#8a5f1c)!important}
+.nx-box.f-tableau .nx-box-side span{display:none}
+.nx-box.f-cd .nx-box-side{background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,rgba(0,0,0,.2) 1px 3px),#141418!important}
+.nx-box.f-cd .nx-box-side span{font-family:"Space Grotesk",sans-serif;font-size:calc(var(--th) * .5);letter-spacing:.14em;text-transform:uppercase}
+.nx-box.f-manga .nx-box-side{background:#f6f3ec!important;box-shadow:inset 0 14px 0 hsl(var(--h,0) 70% 44%)}
+.nx-box.f-manga .nx-box-side::before{display:none}
+.nx-box.f-manga .nx-box-side span{color:#16130f;text-shadow:none;font-family:"Anton",sans-serif}
+
+/* Le CD s'ouvre : le livret pivote, le disque est dans son plateau, il se soulève et tourne */
+.nx-box-inner.in-cd{background:#0f0f12;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 0 30px rgba(0,0,0,.9)}
+.nx-cd-tray{position:absolute;inset:6%;display:grid;place-items:center;border-radius:4px;background:radial-gradient(circle,#1c1c20 0 9%,#0a0a0c 9.5% 11%,#18181c 11.5% 60%,#0c0c0f 61%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.nx-cd-tray .fx-cd-disc{height:92%;width:auto;max-width:92%;aspect-ratio:1}
+.nx-lf-obj .nx-box.opening.f-cd .nx-cd-tray .fx-cd-disc{animation:cdLift .8s calc(var(--ld) + .7s) cubic-bezier(.2,.8,.2,1) both,lfDiscSpin 1.4s calc(var(--ld) + 1.2s) linear infinite}
+@keyframes cdLift{from{transform:translateZ(0)}to{transform:translateZ(26px) scale(1.04)}}
+.nx-box.f-cd .nx-lid-in{background:linear-gradient(135deg,#f4f1ea,#e2ddd2);box-shadow:inset 0 0 0 6px rgba(255,255,255,.4),inset 0 0 0 7px rgba(0,0,0,.1)}
+/* le tableau ne s'ouvre pas : il pivote face à toi */
+.nx-lf-obj .nx-box.opening.f-tableau{animation:none}
+@media (prefers-reduced-motion:reduce){.nx-lf-obj .nx-box.opening.f-cd .nx-cd-tray .fx-cd-disc{animation:none}}
+.nx-box:is(.f-bd,.f-manga) .nx-box-edge{background:repeating-linear-gradient(90deg,#f3ecdc 0 1px,#d9cdb2 1px 2px);box-shadow:inset 0 0 5px rgba(0,0,0,.25)}
+.nx-box:is(.f-bd,.f-manga) :is(.nx-box-top,.nx-box-bot){background:repeating-linear-gradient(180deg,#f3ecdc 0 1px,#d9cdb2 1px 2px);box-shadow:inset 0 0 5px rgba(0,0,0,.25)}
+.nx-box.f-tableau :is(.nx-box-edge,.nx-box-top,.nx-box-bot){background:linear-gradient(90deg,#5a3c10,#c9a24a 45%,#7a5418)}
+.nx-box.f-cd :is(.nx-box-edge,.nx-box-top,.nx-box-bot){background:linear-gradient(90deg,rgba(255,255,255,.25),rgba(255,255,255,.06) 50%,rgba(255,255,255,.2)),#18181c}
+html[data-tablet] .ax-reader .ax-flow{padding-left:clamp(30px,6.5vw,70px);padding-right:clamp(30px,6.5vw,70px)}
+
+/* ===== Jaquette et reliure : fenêtre et page (0.74) — étapes numérotées, rien ne se chevauche ===== */
+.jq-dlg{width:min(1080px,96vw)!important;max-width:none!important}
+.jq-layout{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:22px;max-height:min(72vh,760px);overflow:hidden}
+.jq-left{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:10px;min-width:0;max-height:min(72vh,760px);overflow-y:auto}
+.jq-left h3{margin:6px 0 0;font-family:var(--font-display);font-size:24px}
+.jq-right{overflow-y:auto;padding-right:6px;min-width:0}
+@media (max-width:760px){.jq-layout{grid-template-columns:1fr;max-height:none;overflow:visible}.jq-left{position:relative}.jq-right{overflow:visible}}
+.jq-prev{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 10px;border-radius:8px;background:radial-gradient(120% 90% at 50% 30%,rgba(255,255,255,.07),rgba(0,0,0,.25))}
+.jq-prev-row{display:flex;align-items:flex-end;justify-content:center;gap:16px;--z:.62}
+.jq-prev.big .jq-prev-row{--z:.95}
+.jq-prev-row .ax-vol{transform:none;flex:none}
+.jq-prev-etui{display:flex;flex-direction:column;align-items:center;gap:6px}
+.jq-prev-etui>span{font-size:9px;letter-spacing:.2em;opacity:.55}
+.jq-etui-box{width:150px;height:216px}
+.jq-prev.big .jq-etui-box{width:200px;height:290px}
+.jq-fields{display:flex;flex-direction:column;gap:12px}
+.jq-grp{padding:14px 14px 16px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:10px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.jq-grp h4{display:flex;align-items:baseline;gap:10px;margin:0 0 4px;font-family:var(--font-display);font-size:17px;font-weight:600}
+.jq-grp h4 i{font-style:normal;font-size:10px;letter-spacing:.14em;opacity:.5}
+.jq-sub{margin:0 0 10px;font-size:12.5px;line-height:1.45;opacity:.68}
+.jq-l{margin:12px 0 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.jq-seg{display:flex;flex-wrap:wrap;gap:6px}
+.jq-seg button{padding:7px 13px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12.5px;cursor:pointer;line-height:1.2}
+.jq-seg button.on{background:var(--lab-acc,var(--brand,#d9b25a));border-color:transparent;color:#111}
+.jq-sw{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.jq-sw>button{width:30px;height:30px;padding:0;border-radius:7px;border:1px solid rgba(255,255,255,.18);cursor:pointer;flex:none}
+.jq-sw>button.auto{width:auto;height:30px;padding:0 11px;background:transparent;color:inherit;font:inherit;font-size:12px}
+.jq-sw>button.on{outline:2px solid var(--lab-acc,var(--brand,#d9b25a));outline-offset:2px}
+.jq-pick{display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;flex:none}
+.jq-pick input{width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+.jq-fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.jq-fmt button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:72px;padding:8px 4px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.jq-fmt button.on{border-color:var(--lab-acc,var(--brand,#d9b25a));background:color-mix(in srgb,var(--lab-acc,var(--brand,#d9b25a)) 14%,transparent)}
+.jq-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.jq-cards.sm{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.jq-cards button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.jq-cards button.on{border-color:var(--lab-acc,var(--brand,#d9b25a));background:color-mix(in srgb,var(--lab-acc,var(--brand,#d9b25a)) 12%,transparent)}
+.jq-cards button i{display:block;width:26px;height:34px;border-radius:2px 4px 4px 2px;box-shadow:inset 3px 0 0 rgba(0,0,0,.3),0 2px 6px rgba(0,0,0,.4)}
+.jq-cards button i.none{background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(255,255,255,.15) 4px 5px);border:1px dashed rgba(255,255,255,.3)}
+.jq-cards button b{font-size:13px;font-weight:600}
+.jq-cards button small{font-size:11px;line-height:1.35;opacity:.62}
+.jq-pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.jq-pre button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:11px;cursor:pointer}
+.jq-pre button.on{border-color:var(--lab-acc,var(--brand,#d9b25a))}
+.jq-pre i{display:grid;place-items:center;width:34px;height:44px;font-style:normal;font-size:14px;border-radius:2px}
+@media (max-width:760px){.jq-left{max-height:none;overflow:visible}}
+.jq-in{width:100%;margin-top:8px}

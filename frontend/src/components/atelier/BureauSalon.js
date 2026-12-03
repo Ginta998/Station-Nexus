@@ -6,7 +6,6 @@ import { DEFAULT_APPS, toEmbed, popOut } from "@/lib/embed";
 import { atelierApi } from "@/lib/atelier";
 import { EmbedFrame } from "@/components/atelier/AppScreens";
 import { YtSearch, ContinueRow } from "@/components/atelier/SalonExtras";
-import VhsShelf from "@/components/atelier/VhsShelf";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { addShortcut, appShortcut } from "@/components/atelier/Shortcuts";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
@@ -322,7 +321,7 @@ export function SalonView({ at, launch, mini }) {
         <header className="sx-hero" style={{ cursor: "pointer" }} onClick={() => play(featured, watch.length ? watch : links)}>
           {ytThumb(featured.url) && <img className="bg" src={ytThumb(featured.url)} alt="" />}
           <div className="in">
-            <p className="at-eyebrow mono">// SALON · À L'AFFICHE</p>
+            <p className="at-eyebrow mono">// YOUTUBE · À L'AFFICHE</p>
             <h1>{featured.title}</h1>
             <span className="sx-playbtn"><IoPlay size={18} /> Lecture</span>
           </div>
@@ -344,7 +343,6 @@ export function SalonView({ at, launch, mini }) {
       {links.length === 0 && playlists.length === 0 && <p className="at-empty big">Ajoute un premier lien ou importe une vidéo. Crée des playlists (ex. les épisodes d'un anime), intègre des sites web à parcourir, et réorganise tes rubriques avec les flèches.</p>}
 
       <ContinueRow links={links} launch={launch} />
-      <VhsShelf at={at} launch={launch} links={links} />
       {order.map((k) => {
         if (k === "playlists") return <PlaylistsSec key={k} />;
         if (k === "integrations") return <IntegrationsSec key={k} />;

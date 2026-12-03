@@ -15,7 +15,7 @@ const FINE = typeof window !== "undefined" && window.matchMedia?.("(pointer:fine
 // à chaque image dès qu'un calque bouge (souris, dérive), ce qui alourdit le défilement.
 function Decor({ d, mouse, f }) {
   const el = useRef(null);
-  const layered = mouse && FINE && !window.matchMedia?.("(prefers-reduced-motion:reduce)").matches;
+  const layered = mouse && FINE && d.layers.length > 1 && !window.matchMedia?.("(prefers-reduced-motion:reduce)").matches;
   useEffect(() => {
     const n = el.current; if (!n || !layered) return undefined;
     let raf = 0, mx = 0, my = 0;
@@ -24,7 +24,7 @@ function Decor({ d, mouse, f }) {
     window.addEventListener("pointermove", onP, { passive: true });
     return () => { window.removeEventListener("pointermove", onP); if (raf) cancelAnimationFrame(raf); };
   }, [layered]);
-  const cls = "scx-decor" + (d.pixel ? " px" : "");
+  const cls = "scx-decor" + (d.pixel ? " px" : "") + (d.fam === "tableaux" ? " toile" : "");
   if (!layered) return <div className={cls} style={{ "--ar": d.w / d.h, "--top": d.top || "#000", filter: f || undefined }}><div className="scx-flat" style={{ backgroundImage: `url("${d.full}")` }} /></div>;
   const n = d.layers.length;
   return (

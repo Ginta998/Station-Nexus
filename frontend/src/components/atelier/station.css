@@ -130,3 +130,9 @@
 .st-early>.mono{font-size:10.5px;letter-spacing:.18em;opacity:.75;width:100%}
 .st-early select{flex:1 1 180px}
 .st-early .st-note{width:100%}
+
+/* Note d'inspiration liée à un film : l'affiche et un raccourci vers la fiche */
+.at-ed-film{display:inline-flex;align-items:center;gap:8px;max-width:220px;padding:3px 10px 3px 3px;border:1px solid var(--border-c);border-radius:var(--radius-base);background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--text-primary);font-size:12px;font-weight:600;cursor:pointer}
+.at-ed-film img{width:26px;height:36px;object-fit:cover;border-radius:4px;flex:none}
+.at-ed-film span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.at-ed-film:hover{border-color:var(--brand)}

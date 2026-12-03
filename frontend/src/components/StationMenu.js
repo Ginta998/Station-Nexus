@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { StationWord, LiveBunny } from "@/components/StationLogo";
 import { NxIcon } from "@/lib/icons";
 import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
@@ -12,6 +13,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useChat } from "@/context/ChatContext";
 import { TextSizeButton } from "@/components/TextSizeButton";
 import { listAnnouncements, listAmbiences } from "@/lib/api";
+import { albumCover, isAlbumId, albumKeyOf, musicReady } from "@/lib/albums";
+import AlbumBrowser from "@/components/AlbumBrowser";
 import { getCover, registerAmbiences } from "@/lib/covers";
 import { listJournal } from "@/lib/api";
 
@@ -31,8 +34,11 @@ const MODES = [["loop", "En boucle", IoRepeat], ["sequence", "À la suite", IoLi
 
 export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
   const nav = useNavigate();
-  const { muted, toggleMute, ambienceId, selectAmbience, appPlaying, sfx, playMode, setPlayMode, nextAmbience, muteSfx, muteMusic, toggleSfx, toggleMusic } = useApp();
+  const { muted, toggleMute, ambienceId, selectAmbience, appPlaying, sfx, playMode, setPlayMode, nextAmbience, muteSfx, muteMusic, toggleSfx, toggleMusic, albumTrack } = useApp();
   const amb = useAmbient();
+  const [albumsOn, setAlbumsOn] = useState(false);
+  useEffect(() => { musicReady().then(setAlbumsOn); }, []);
+  const inAlbum = isAlbumId(ambienceId) ? albumKeyOf(ambienceId) : "";
   const [open, setOpen] = useState(false);
   const [, setTick] = useState(0);
   useEffect(() => { const h = () => setTick((t) => t + 1); window.addEventListener("sx-covers", h); return () => window.removeEventListener("sx-covers", h); }, []);
@@ -51,6 +57,16 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
         <div className="fixed inset-0 z-[60]" onClick={() => setOpen(false)} />
         <div className={"sx-sound-menu" + (up ? " up" : "")} data-testid="sound-menu">
           {/* En-tête lecteur : couverture + piste en cours */}
+          {inAlbum && albumTrack?.key === inAlbum && !muted && (
+            <div className="ssm-now" style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 6px 10px", borderBottom: "1px solid var(--border-c)", marginBottom: 6 }} data-testid="sound-album-now">
+              <span className={"ssm-alb" + (playing ? " on" : "")} style={{ backgroundImage: `url(${albumCover({ key: inAlbum })})` }} />
+              <span style={{ minWidth: 0 }}>
+                <span style={{ display: "block", fontSize: 9, letterSpacing: "0.18em", opacity: 0.6 }}>EN LECTURE · {albumTrack.i + 1}/{albumTrack.n}</span>
+                <span style={{ display: "block", fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{albumTrack.title}</span>
+                <span style={{ display: "block", fontSize: 11, opacity: 0.65, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{albumTrack.album} · {albumTrack.by}</span>
+              </span>
+            </div>
+          )}
           {current && !muted && (
             <div className="ssm-now" style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 6px 10px", borderBottom: "1px solid var(--border-c)", marginBottom: 6 }}>
               <Cov id={current.id} playing={playing} />
@@ -66,7 +82,7 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
             ))}
           </div>
           <AmbientMixer />
-          {playMode !== "loop" && !muted && ambienceId && (
+          {(playMode !== "loop" || inAlbum) && !muted && ambienceId && (
             <button className="ssm-row" data-testid="sound-next" onClick={() => { sfx("nav"); nextAmbience(); }}>
               <span className="ic"><IoPlaySkipForward size={16} /></span> Piste suivante
             </button>
@@ -84,6 +100,11 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
           <button data-testid="sound-mute" className={"ssm-row" + (muted ? " on" : "")} onClick={() => { if (!muted) toggleMute(); setOpen(false); }}>
             <span className="ic"><IoVolumeMute size={16} /></span> Couper tout le son
           </button>
+          {albumsOn && <>
+            <div className="ssm-h">ALBUMS · TOUCHE UN ALBUM POUR VOIR SES TITRES</div>
+            <AlbumBrowser compact />
+            <div className="ssm-h">PISTES</div>
+          </>}
           {ambiences.map((a) => (
             <button key={a.id} data-testid={`sound-track-${a.id}`} className={"ssm-row" + (a.id === ambienceId && !muted ? " on" : "")} onClick={() => pick(a.id)} style={{ alignItems: "center" }}>
               <Cov id={a.id} small playing={a.id === ambienceId && !muted} />
@@ -192,10 +213,10 @@ export default function StationMenu({ onAdd, onProfile, trigger }) {
             <span className="sm-corner bl" /><span className="sm-corner br" />
 
             <div className="sx-menu-top">
-              <span className="sx-menu-wm font-display">STATION <b style={{ color: "var(--brand)" }}>NEXUS</b></span>
+              <span className="sx-menu-wm" aria-label="Stationexus"><LiveBunny className="sx-menu-bun" /><StationWord /></span>
               <button data-testid="mobile-menu-close" className="sx-menu-x" onClick={() => setMenuOpen(false)}><IoClose size={20} /></button>
             </div>
-            <div className="sx-menu-sys mono"><i />SYSTÈME EN LIGNE<b>v2.0 · 天</b></div>
+            <div className="sx-menu-sys mono"><i />SYSTÈME EN LIGNE<b>v2.0</b></div>
 
             <button data-testid="menu-profile" className="sx-menu-profile" onClick={openProfile}>
               {profile?.avatar

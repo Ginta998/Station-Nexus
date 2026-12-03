@@ -11,6 +11,7 @@ import { IoShareSocialOutline } from "react-icons/io5";
 import { IoChatbubbleOutline, IoFilmOutline, IoImagesOutline, IoJournalOutline, IoPlanetOutline, IoLockOpenOutline } from "react-icons/io5";
 import { IoArrowBack, IoHeart, IoHeartOutline, IoCreateOutline, IoLockClosed, IoChevronBack, IoChevronForward, IoDownloadOutline, IoOpenOutline, IoLinkOutline, IoPlay, IoHomeOutline, IoExitOutline, IoChevronDown, IoGridOutline, IoListOutline, IoEllipsisHorizontal, IoDiscOutline, IoAdd, IoTrashOutline, IoPencil } from "react-icons/io5";
 import { toast } from "sonner";
+import { useApp } from "@/context/AppContext";
 import { getJournalEntry, mediaUrl } from "@/lib/api";
 import { JournalBlocks, fmtDate } from "@/components/journal/JournalParts";
 import { ContextMenuHost, pressMenu, showMenu } from "@/components/atelier/ContextMenu";
@@ -50,6 +51,7 @@ export default function NexusWorld(p) {
     current, unlock, comments, commentsCount = 0, neighbors = [], coverOf, onNeighbor, fav, onFav, onAmbient, ambientOn, onAmbientSetup, isAdmin, onEdit, onExit, onHome, onTrailer, onEntry, sfx = () => {}, intentionUrl, toComments = 0, onEditUnit, onDeleteUnit, wt = null, onAtelier } = p;
 
   const wide = useWide();
+  const { toggleWish, isWished } = useApp() || {};
   const [view, setViewS] = useState(readView);
   const setView = (v) => { setViewS(v); sfx("nav"); try { localStorage.setItem(VIEW_KEY, v); } catch (_) {} };
   const isUnits = (item.launch_type === "chapters" && item.chapters?.length > 0) || (item.launch_type === "episodes" && item.episodes?.length > 0);
@@ -86,7 +88,7 @@ export default function NexusWorld(p) {
   const loc = useLocation(); const navR = useNavigate();
   const exiting = useRef(false);
   // Quitter l'univers : retour au menu principal de la Station (et non à la page précédente)
-  const exitWorld = () => { exiting.current = true; sfx("back"); if (onHome) onHome(); else onExit(loc.state?.nxw ? 2 : 1); };
+  const exitWorld = () => { exiting.current = true; sfx("back"); document.getElementById("nx-veil")?.remove(); document.body.style.overflow = ""; if (onHome) onHome(); else onExit(loc.state?.nxw ? 2 : 1); };
   // Le bouton « retour » du téléphone ou du navigateur : il remonte d'un cran dans le monde (ou ferme la lecture ouverte), sans jamais quitter
   const armed = useRef(false); const backRef = useRef(null);
   backRef.current = () => {
@@ -144,6 +146,7 @@ export default function NexusWorld(p) {
     { id: "launch", label: isUnits ? (current != null && progress ? unitsLabel : startLabel) : startLabel, sub: isUnits ? plural(units.length, unitWord, unitWord + "s") : "", desc: isUnits ? `Choisir parmi ${plural(units.length, unitWord, unitWord + "s")}.` : (item.synopsis || ""), go: start, main: !(current != null && progress), win: cover || bg },
     // Commander l'œuvre (livre papier, édition…) : le lien d'achat de la fiche
     item.buy_url && { id: "buy", label: "Commander", sub: "", desc: "Commander l'œuvre chez l'éditeur ou le vendeur : le lien s'ouvre dans un nouvel onglet.", go: () => { sfx("select"); window.open(item.buy_url, "_blank", "noopener,noreferrer"); } },
+    item.coming_soon && toggleWish && { id: "wish", label: isWished?.(item.id) ? "Dans ma liste ✓" : "Ajouter à ma liste", desc: isWished?.(item.id) ? "Elle t'attend sur l'étagère « Ma liste ». Touche pour la retirer." : "Elle rejoint ton étagère « Ma liste » et tu es prévenu à chaque nouvelle du journal de bord.", go: () => { toggleWish(item.id); sfx?.("select"); toast.success(isWished?.(item.id) ? "Retirée de ta liste" : "Ajoutée à ta liste"); } },
     locked && !item.coming_soon && { id: "unlock", label: "Débloquer", sub: unlock?.price, desc: "Accès définitif à l'œuvre, ou l'abonnement pour tout le catalogue.", go: () => push({ k: "unlock" }) },
     ...sections.map((s) => ({ id: s.k, label: s.label, desc: s.desc, win: s.img, go: () => push({ k: s.k }) })),
     { id: "share", label: "Partager", desc: "Une belle carte pour une story, un post ou un message, et le lien qui montre l'affiche.", go: () => { sfx("select"); setCard({}); } },
@@ -581,7 +584,7 @@ export default function NexusWorld(p) {
       );
       case "comments": return <div className="nw-read wide nw-scroll" data-testid="nw-comments">{comments}</div>;
       case "credits": return <div className="nw-read wide nw-scroll"><CreditsRoll it={item} /></div>;
-      case "collector": return <div className="nw-read wide nw-scroll"><CollectorVitrine b={{ id: item.id, title: item.title, sub: item.tagline || "", format: "livre", edition: relOf(legacyRel(item.jaquette)), spine: legacyRel(item.jaquette), emblem: item.kanji || "核", house: (item.univers || "STATION NEXUS").toUpperCase(), cote: "SN", it: item }} cover={cover} onSupport={() => push({ k: "support" })} /></div>;
+      case "collector": return <div className="nw-read wide nw-scroll"><CollectorVitrine b={{ id: item.id, title: item.title, sub: item.tagline || "", format: "livre", edition: relOf(legacyRel(item.jaquette)), spine: legacyRel(item.jaquette), emblem: item.kanji || "核", house: (item.univers || "STATION NEXUS").toUpperCase(), cote: "SN", it: item }} cover={cover} units={units} onOpenUnit={(i) => openUnit(i)} onSupport={() => push({ k: "support" })} /></div>;
       case "support": return <WorldSupport item={item} ws={ws} isAdmin={isAdmin} unlock={locked && !item.coming_soon ? unlock : null} onComments={() => goWorldHome("cm")} onShare={() => setCard({})} onFav={onFav} fav={fav} sfx={sfx} />;
       case "unlock": return (
         <div className="nw-unlock" data-testid="nw-unlock">

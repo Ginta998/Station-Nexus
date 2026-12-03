@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { INTROS, playBoot } from "@/lib/intro";
+import { holdAmbient } from "@/lib/ambient";
 import { introVideoUrl } from "@/lib/api";
-import { pickWelcome } from "@/lib/social";
 import { HudAnim, WarpAnim, EclipseAnim } from "@/components/intros/PremiumIntros";
 import { GenesisAnim } from "@/components/intros/GenesisIntro";
+import { StationMark, StationWord } from "@/components/StationLogo";
+import { BUNNY_ANIMS } from "@/components/intros/BunnyIntros";
 
 function Logo({ delay = 1.4 }) {
   return (
-    <div className="font-display text-3xl md:text-5xl" style={{ color: "#fff", opacity: 0, animation: `introWord 0.8s ease ${delay}s forwards`, letterSpacing: "0.15em" }}>
-      STATION<span style={{ color: "var(--brand)" }}>EXUS</span>
+    <div className="boot-word" style={{ opacity: 0, animation: `introWord 0.8s ease ${delay}s forwards` }}>
+      <StationWord />
     </div>
   );
 }
@@ -26,7 +28,7 @@ function TengokuAnim() {
   return (
     <div className="relative flex flex-col items-center justify-center gap-6">
       <div className="relative flex items-center justify-center rounded-full" style={{ width: "38vmin", height: "38vmin", background: "var(--brand)", animation: "introSun 1.1s cubic-bezier(.2,.8,.2,1) forwards, introSunGlow 2.4s ease 1.1s infinite" }}>
-        <span className="font-display" style={{ color: "#fff", fontSize: "16vmin", opacity: 0, animation: "introKanjiPop 1s ease 0.7s forwards" }}>天</span>
+        <span className="stx-inv" style={{ display: "block", height: "26vmin", opacity: 0, animation: "introKanjiPop 1s ease 0.7s forwards" }}><StationMark /></span>
         <div className="absolute" style={{ top: "48%", left: 0, right: 0, height: "3px", background: "linear-gradient(90deg, transparent, #fff, transparent)", animation: "introSlash 0.7s ease 0.9s" }} />
       </div>
       <Logo delay={1.5} />
@@ -57,7 +59,7 @@ function PulseAnim() {
         <span key={i} className="absolute rounded-full" style={{ width: "18vmin", height: "18vmin", border: "2px solid var(--brand)", opacity: 0, animation: `introPulseRing 2.2s ease-out ${i * 0.5}s infinite` }} />
       ))}
       <div className="relative flex items-center justify-center rounded-full" style={{ width: "22vmin", height: "22vmin", background: "var(--brand)", animation: "introPulseCore 2.2s ease-in-out infinite" }}>
-        <span className="font-display" style={{ color: "#fff", fontSize: "9vmin" }}>天</span>
+        <span className="stx-inv" style={{ display: "block", height: "15vmin" }}><StationMark /></span>
       </div>
       <div className="absolute" style={{ bottom: "22%" }}><Logo delay={0.9} /></div>
     </div>
@@ -74,7 +76,7 @@ function TowersAnim() {
         ))}
       </div>
       <div className="relative z-10 text-center">
-        <div className="font-display" style={{ color: "#fff", fontSize: "12vmin", opacity: 0, animation: "introKanjiPop 1.1s ease 0.9s forwards" }}>光</div>
+        <div className="boot-mk" style={{ height: "24vmin", opacity: 0, animation: "introKanjiPop 1.1s ease 0.9s forwards" }}><StationMark /></div>
         <div style={{ opacity: 0, animation: "introWord 0.8s ease 1.5s forwards" }}><Logo delay={0} /></div>
       </div>
     </div>
@@ -98,7 +100,7 @@ function SlashAnim() {
       <div className="absolute inset-0" style={{ background: "#fff", opacity: 0, animation: "introFlash 1.4s ease 0.9s" }} />
       {/* kanji */}
       <div className="relative z-10 text-center">
-        <div className="font-display" style={{ color: "#fff", fontSize: "22vmin", opacity: 0, textShadow: "0 0 45px var(--brand)", animation: "introKanjiPop 0.8s ease 1.0s forwards, introGlitch 0.28s steps(2) 1.05s 2" }}>閃</div>
+        <div className="boot-mk" style={{ height: "28vmin", opacity: 0, animation: "introKanjiPop 0.8s ease 1.0s forwards, introGlitch 0.28s steps(2) 1.05s 2" }}><StationMark /></div>
         <div style={{ opacity: 0, animation: "introWord 0.7s ease 1.6s forwards" }}><Logo delay={0} /></div>
       </div>
     </div>
@@ -126,21 +128,22 @@ function HanabiAnim() {
         );
       })}
       <div className="absolute z-10 text-center">
-        <div className="font-display" style={{ color: "#fff", fontSize: "18vmin", opacity: 0, textShadow: "0 0 55px var(--brand)", animation: "introKanjiPop 0.9s ease 0.5s forwards, introSunGlow 2.2s ease 1.2s infinite" }}>華</div>
+        <div className="boot-mk" style={{ height: "26vmin", opacity: 0, animation: "introKanjiPop 0.9s ease 0.5s forwards" }}><StationMark /></div>
         <div style={{ opacity: 0, animation: "introWord 0.7s ease 1.3s forwards" }}><Logo delay={0} /></div>
       </div>
     </div>
   );
 }
 
-const ANIMS = { labo: GenesisAnim, hud: HudAnim, warp: WarpAnim, eclipse: EclipseAnim, tengoku: TengokuAnim, kanji: KanjiAnim, pulse: PulseAnim, towers: TowersAnim, slash: SlashAnim, hanabi: HanabiAnim };
+const ANIMS = { ...BUNNY_ANIMS, labo: GenesisAnim, hud: HudAnim, warp: WarpAnim, eclipse: EclipseAnim, tengoku: TengokuAnim, kanji: KanjiAnim, pulse: PulseAnim, towers: TowersAnim, slash: SlashAnim, hanabi: HanabiAnim };
 
-export default function BootIntro({ type, hasVideo, onDone, welcomeMessages }) {
-  const { muted, uiVolume, primeAudio, profile } = useApp();
+export default function BootIntro({ type: asked, hasVideo, onDone, welcomeMessages }) {
+  // splashs retirés : on retombe sur Réveil
+  const type = asked === "lune" ? "reveil" : asked;
+  const { muted, uiVolume, primeAudio } = useApp();
   const [leaving, setLeaving] = useState(false);
   const [ready, setReady] = useState(false);
   const doneRef = useRef(false);
-  const welcome = useMemo(() => (profile ? pickWelcome(welcomeMessages, profile.name) : null), []); // eslint-disable-line
 
   const finish = useCallback(() => {
     if (doneRef.current) return;
@@ -153,6 +156,14 @@ export default function BootIntro({ type, hasVideo, onDone, welcomeMessages }) {
   const isVideo = type === "video" && hasVideo;
   const Anim = ANIMS[type] || TengokuAnim;
   const duration = INTROS.find((i) => i.key === type)?.duration || 3000;
+
+  // Pendant l'intro, la Station dessous n'est plus peinte (elle se charge quand même) : l'animation reste fluide
+  // et ses sons se taisent : on n'entend que le splash, la musique et l'ambiance commencent après
+  useEffect(() => {
+    const h = document.documentElement;
+    if (leaving) { h.removeAttribute("data-intro"); holdAmbient(false); } else { h.setAttribute("data-intro", ""); holdAmbient(true); }
+    return () => { h.removeAttribute("data-intro"); holdAmbient(false); };
+  }, [leaving]);
 
   useEffect(() => {
     if (!isVideo) playBoot(type, { muted, volume: uiVolume });
@@ -169,12 +180,14 @@ export default function BootIntro({ type, hasVideo, onDone, welcomeMessages }) {
           className="w-full h-full object-cover" data-testid="boot-video" />
       ) : (
         <>
-          {type === "labo" ? (
+          {BUNNY_ANIMS[type] ? (
+            <Anim ready={ready}>
+              <button className="bx-enter" onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-enter">Entrer</button>
+            </Anim>
+          ) : type === "labo" ? (
             <Anim>
               {ready && (
                 <div className="gx-ready" data-testid="boot-ready">
-                  {profile?.avatar && <div className="gx-portrait" data-testid="boot-portrait"><img src={profile.avatar} alt={profile.name} /></div>}
-                  {profile && <div className="gx-welcome" data-testid="boot-welcome">{welcome}</div>}
                   <button className="gx-enter" onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-enter">Entrer</button>
                 </div>
               )}
@@ -183,26 +196,13 @@ export default function BootIntro({ type, hasVideo, onDone, welcomeMessages }) {
         </>
       )}
 
-      {ready && type !== "labo" && (
+      {ready && type !== "labo" && !BUNNY_ANIMS[type] && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-8 px-6 text-center" data-testid="boot-ready">
-          {profile ? (
-            <div className="flex flex-col items-center gap-5" style={{ animation: "introWord 0.7s ease forwards" }} data-testid="boot-profile">
-              <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden flex items-center justify-center"
-                style={{ border: "3px solid var(--brand)", boxShadow: "0 0 55px var(--brand)", background: "rgba(0,0,0,0.4)" }}>
-                {profile.avatar
-                  ? <img src={profile.avatar} alt={profile.name} className="w-full h-full object-cover" />
-                  : <span className="font-display text-6xl" style={{ color: "var(--brand)" }}>{(profile.name || "?")[0].toUpperCase()}</span>}
-              </div>
-              <div className="font-display text-3xl sm:text-4xl md:text-5xl" style={{ color: "#fff", textShadow: "0 2px 40px rgba(0,0,0,0.7)" }} data-testid="boot-welcome">
-                {welcome}
-              </div>
+            <div className="boot-lockup" style={{ animation: "introWord 0.7s ease forwards" }} data-testid="boot-logo">
+              <StationMark />
+              <div className="boot-word"><StationWord /></div>
             </div>
-          ) : (
-            <div className="font-display text-4xl sm:text-5xl md:text-6xl" style={{ color: "#fff", letterSpacing: "0.15em", textShadow: "0 2px 40px rgba(0,0,0,0.7)", animation: "introWord 0.7s ease forwards" }}>
-              STATION<span style={{ color: "var(--brand)" }}>EXUS</span>
-              <span className="font-display text-2xl ml-2" style={{ color: "var(--brand)", opacity: 0.8 }}>天</span>
-            </div>
-          )}
+
           <button onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-enter"
             className="px-16 py-4 font-display text-xl md:text-2xl tracking-[0.25em] uppercase transition-transform hover:scale-105"
             style={{ color: "var(--bg-primary)", background: "var(--brand)", borderRadius: "var(--radius-base)", boxShadow: "0 0 50px var(--brand)", animation: "introWord 0.6s ease 0.15s both, introSunGlow 2.6s ease 0.8s infinite" }}>
@@ -216,7 +216,7 @@ export default function BootIntro({ type, hasVideo, onDone, welcomeMessages }) {
         onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-skip">
         Passer ›
       </button>
-      {!ready && <p className="intro-hint" style={{ color: "rgba(255,255,255,0.4)" }}>Chargement…</p>}
+      {!ready && !BUNNY_ANIMS[type] && <p className="intro-hint" style={{ color: "rgba(255,255,255,0.4)" }}>Chargement…</p>}
     </div>
   );
 }

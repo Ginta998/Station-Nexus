@@ -79,21 +79,55 @@ En pense que Caiman est lié à une bande qui tue les sorciers, les Yeux en croi
 
 @yt ZRhsPMM4I18 | Dorohedoro, toute l'histoire expliquée (en anglais).
 
-# Qui est Caiman ?
+# La traque
 
-Toute la série tourne autour d'une seule question : qui était Caiman avant ? Et la réponse est d'une complexité folle. Son passé mêle plusieurs personnes, plusieurs corps, plusieurs morts. Un sorcier, un ami qui le cherchait, un homme qui dirigeait les Yeux en croix. Chaque révélation en ouvre une autre.
+La première moitié du manga est une longue partie de chasse croisée. Caiman et Nikaido traquent les sorciers qui passent par le Trou, et la famille d'En traque Caiman. Shin et Noi débarquent au Trou, détruisent, découpent, repartent. Fujita, ridicule et têtu, s'accroche à leurs basques pour venger son ami Matsumura. Ebisu, défigurée, perd la mémoire et suit les uns puis les autres comme un petit animal.
 
 @art g 8
 
-Ce n'est pas un mystère à résoudre comme une énigme. C'est plutôt une question sur l'identité : est-ce qu'on est son visage, son corps, sa mémoire, ou ce qu'on fait chaque jour avec ses amis ?
+Peu à peu, les camps se mélangent. Caiman passe de l'autre côté des portes, dans le monde des sorciers. Nikaido doit cacher son pouvoir de plus en plus mal, et finit par attirer l'attention d'En, qui rêve d'avoir le temps à son service. Elle a à ses côtés un démon, Asu, qu'elle appelle son grand frère, et qui la protège depuis l'enfance. Les démons eux-mêmes entrent dans la partie, et Chidaruma, qui s'ennuie, regarde tout cela comme un spectacle.
 
-# Holey
+Le ton ne change jamais vraiment. On se tranche la tête, on se recoud, on mange des raviolis, on fait des concours de cuisine, on prend le bain ensemble. Les morts reviennent parfois, parce qu'un sorcier de la famille sait les réparer. La violence est énorme, et personne ne semble en faire un drame.
 
-Derrière les Yeux en croix, il y a une chose plus vieille et plus terrible. Elle s'appelle Holey. C'est une conscience faite de toute la rancune accumulée, pendant des siècles, par les humains du Trou contre les sorciers qui les torturaient.
+# Qui est Caiman ?
+
+Toute la série tourne autour d'une seule question : qui était Caiman avant ? Et la réponse est d'une complexité folle.
 
 @art g 9
 
-Holey devient le dernier ennemi du manga. Une haine qui a pris corps, et qui veut tout détruire. Face à elle, les sorciers, les démons, les humains, et même les ennemis de toujours, finissent par se retrouver du même côté.
+Au commencement, il y a Ai Coleman, un garçon du Trou, humain, ordinaire, rêveur, malchanceux. Son corps a subi ce que les sorciers font subir aux gens du Trou, et quelque chose s'est logé en lui. À partir de là, il n'est plus une seule personne.
+
+Il y a Aikawa : la version calme et amicale, qui a vécu dans le monde des sorciers comme un jeune homme ordinaire, a fréquenté une école de sorciers, et ne s'intéressait guère qu'à manger. Il avait un ami sorcier, Risu, un spécialiste des malédictions, et cette amitié a mal fini.
+
+Il y a Kai : le chef des Yeux en croix, la bande qui massacre les sorciers. Froid, sans pitié, habité par une volonté qui n'est pas tout à fait la sienne : celle du Trou.
+
+Et il y a Caiman : le résultat de tout cela, transformé en lézard par une malédiction, sans mémoire, gourmand, honnête, attaché à ses amis. L'homme dans sa gorge, le visage de ceux qu'il a été, les sorciers qu'il a recrachés : tout se rejoint.
+
+Ce n'est pas un mystère à résoudre comme une énigme. C'est plutôt une question sur l'identité : est-ce qu'on est son visage, son corps, sa mémoire, ou ce qu'on fait chaque jour avec ses amis ? Le manga répond à sa manière : Caiman ne retrouvera jamais vraiment son visage d'avant, et à la fin, il n'en voudra plus.
+
+# Holey
+
+Derrière Kai, derrière les Yeux en croix, il y a une chose plus vieille et plus terrible. C'est une conscience faite de toute la rancune accumulée, pendant des siècles, par les humains du Trou contre les sorciers qui les torturaient, nourrie des cadavres et des déchets de magie déversés là-bas. Elle a trouvé dans Ai un corps et une tumeur, la même sorte d'organe qui permet aux sorciers de faire de la magie. Chidaruma lui donne un surnom : Holey, le petit trou.
+
+@art g 10
+
+Holey grandit. Il prend possession de Kai, puis cherche à s'emparer de tout ce que fut Ai. Il fait tomber sur le monde des sorciers une pluie qui tue. Il avale un grand magasin du centre du Trou, qui devient un gouffre. Il saisit Nikaido, qui est en train de se changer en démon. Il ne pense qu'à une chose : détruire les sorciers, tous, et tout ce qui les touche.
+
+Face à lui, les camps se recomposent. Les sorciers d'En, les démons, les humains du Trou, et même les ennemis de toujours finissent par se retrouver du même côté. Shin et Noi se battent à côté de Caiman. Fujita aussi. Chidaruma, qui aime les paris, en engage un avec les héros.
+
+# La fin
+
+Le dernier combat se gagne ensemble. Caiman, avec les pouvoirs réunis de la famille d'En, détruit pour de bon la tumeur de Holey. Les démons perdent leur pari. En échange, Nikaido et Asu sont rendus à eux-mêmes. Chidaruma s'incline. Caiman et Nikaido se serrent dans les bras.
+
+@art g 11
+
+Le dernier chapitre se passe six mois plus tard, et c'est un défilé d'adieux. Au centre du Trou, à l'endroit du gouffre, on a dressé une statue de Holey faite d'ossements anciens, et un cimetière pour ceux qui sont morts là. Des marchands vendent des souvenirs de Holey censés éloigner les sorciers. Caiman en achète un, bien sûr, et le montre à Nikaido, qui s'évanouit.
+
+À l'hôpital, Caiman et Nikaido croisent Monsieur Coleman, un vieil homme, sans lui adresser la parole. Caiman dit qu'il ira lui parler un jour. Le docteur du Trou l'examine : la tumeur a disparu. Shin et Noi viennent payer leur dette en lingots d'or. Shin explique que le chef qui vivait en lui est mort, et que Caiman a changé : il le laisse tranquille. Fujita se recueille sur la tombe de Matsumura, sans savoir s'il l'a vengé. En s'épuise à reconstruire son manoir. Chidaruma, jugé en enfer, est condamné à vivre cinq mille ans comme un humain : il redevient un nourrisson, sans mémoire et sans pouvoir.
+
+Asu et Risu passent ensemble l'examen pour devenir démons. Risu dit à Caiman qu'en devenant démon, il retrouverait son visage. Caiman refuse.
+
+La dernière scène se passe au Hungry Bug. Caiman et Nikaido se disent combien ils sont contents d'être amis. Un chapitre bonus, juste après, montre Caiman qui apprend enfin à faire des raviolis.
 
 !! CE QUE LE MANGA DIT :: Les sorciers ont traité le Trou comme une poubelle pendant des siècles. Holey, c'est la facture qui arrive. Dorohedoro raconte une injustice entre deux mondes, et ce qu'elle finit par produire. Mais il le fait sans sermon, avec des raviolis, des blagues et des masques ridicules.
 
@@ -101,7 +135,7 @@ Holey devient le dernier ennemi du manga. Une haine qui a pris corps, et qui veu
 
 Ce qui rend Dorohedoro unique, c'est la place qu'il donne à la vie de tous les jours. Entre deux combats sanglants, on regarde Shin et Noi faire des courses, En organiser une fête, Fujita se plaindre de son sort, Caiman manger des raviolis en se plaignant de la sauce.
 
-@art g 10
+@art g 12
 
 Les personnages ont des amitiés, des routines, des petits plaisirs. Ils sont monstrueux, et ils sont humains. C'est ce mélange qui fait qu'on s'attache à tout le monde, y compris à ceux qui tuent.
 
@@ -109,7 +143,7 @@ Les personnages ont des amitiés, des routines, des petits plaisirs. Ils sont mo
 
 Dorohedoro t'apprend qu'un monde violent peut être chaleureux. L'horreur et la tendresse ne s'annulent pas : elles se renforcent. Un repas entre amis, au milieu des cadavres, devient un moment précieux.
 
-@art g 11
+@art g 13
 
 Il t'apprend aussi à aimer tes méchants. Shin, Noi, En, Fujita sont aussi développés, aussi drôles, aussi touchants que les héros. Le lecteur ne sait plus pour qui il veut que ça finisse bien.
 

@@ -1,0 +1,56 @@
+/* Les onglets d'un espace (Salon, Nexus Drive, Bureau, Diffusion, Réglages) : une réglette aux couleurs du thème */
+.at-gtabs{position:relative;z-index:2;display:flex;gap:4px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;margin:0 0 18px;padding:4px;border-radius:999px;border:1px solid var(--border-c);
+  background:color-mix(in srgb,var(--bg-primary) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
+.at-gtabs::-webkit-scrollbar{display:none}
+.at-gtabs button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:0;border-radius:999px;background:none;color:var(--text-secondary);font:inherit;font-size:14px;cursor:pointer;transition:background .2s,color .2s}
+.at-gtabs button:hover{color:var(--text-primary)}
+.at-gtabs button.on{background:var(--brand);color:var(--bg-primary);font-weight:600}
+.at-gtabs i{font-style:normal;font-size:11px;min-width:18px;padding:1px 5px;border-radius:9px;background:color-mix(in srgb,var(--brand) 25%,transparent);color:var(--text-primary)}
+.at-gtabs button.on i{background:color-mix(in srgb,var(--bg-primary) 30%,transparent);color:var(--bg-primary)}
+@media (max-width:640px){.at-gtabs{width:auto;margin-bottom:14px}.at-gtabs button{padding:7px 13px;font-size:13px}}
+
+/* Organiser le menu */
+.mn-wrap{z-index:2600}
+.mn{width:min(760px,96vw);max-height:90vh;overflow-y:auto}
+.mn-lead{margin:0 0 14px}
+.mn-list{display:flex;flex-direction:column;gap:10px}
+.mn-e{border:1px solid var(--border-c);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--bg-secondary) 55%,transparent)}
+.mn-eh{display:flex;align-items:center;gap:10px}
+.mn-ic{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand)}
+.mn-names{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mn-names input{width:100%;min-width:0;border:0;border-bottom:1px solid transparent;background:none;color:var(--text-primary);font:inherit;font-size:15px;font-weight:600;padding:2px 0}
+.mn-names input.mono{font-size:10.5px;font-weight:400;letter-spacing:.12em;color:var(--text-secondary)}
+.mn-names input:focus{outline:none;border-bottom-color:var(--brand)}
+.mn-acts{display:flex;gap:4px}
+.mn-pages{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mn-p{display:inline-flex;align-items:center;gap:2px;padding:3px 4px 3px 11px;border-radius:999px;border:1px solid var(--border-c);background:color-mix(in srgb,var(--bg-primary) 70%,transparent);font-size:13px}
+.mn-p b{font-weight:600;margin-right:4px}
+.mn-p.off{opacity:.75;border-style:dashed}
+.mn-p .at-icon{width:26px;height:26px}
+.mn-p select,.mn-ef select{max-width:130px;border:0;border-radius:999px;padding:4px 8px;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--text-primary);font:inherit;font-size:12px}
+.mn-ef{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mn-ef:empty{display:none}
+.mn-new{margin:14px 0 4px}
+.mn-newf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mn-newf input{flex:1 1 220px;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--border-c);background:var(--bg-primary);color:var(--text-primary);font:inherit}
+.mn-newf select{padding:9px 10px;border-radius:10px;border:1px solid var(--border-c);background:var(--bg-primary);color:var(--text-primary);font:inherit;max-width:100%}
+.mn-hid{margin-top:16px;padding-top:12px;border-top:1px dashed var(--border-c)}
+.mn-hid p{margin:0;font-size:10.5px;letter-spacing:.14em;color:var(--text-secondary)}
+.mn{background:var(--bg-primary);border-color:var(--border-c)}
+.mn>.mn-lead,.mn>.mn-list,.mn>.mn-new,.mn>.mn-hid{margin-left:clamp(12px,3vw,22px);margin-right:clamp(12px,3vw,22px)}
+.mn>.at-modal-f{position:sticky;bottom:0;background:var(--bg-primary);border-top:1px solid var(--border-c)}
+.mn>.at-modal-h{position:sticky;top:0;z-index:2;background:var(--bg-primary)}
+/* Choisir une icône */
+.ip-wrap{z-index:2700}
+.ip{width:min(640px,96vw)}
+.ip-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 clamp(12px,3vw,22px) 12px}
+.ip-tabs button{padding:6px 12px;border-radius:999px;border:1px solid var(--border-c);background:none;color:var(--text-secondary);font:inherit;font-size:13px;cursor:pointer}
+.ip-tabs button.on{background:var(--brand);border-color:var(--brand);color:var(--bg-primary);font-weight:600}
+.ip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:0 clamp(12px,3vw,22px) 14px}
+.ip-it{display:grid;place-items:center;aspect-ratio:1;border-radius:12px;border:1px solid transparent;background:color-mix(in srgb,var(--bg-secondary) 60%,transparent);color:var(--text-primary);cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.ip-it:hover{color:var(--brand);transform:translateY(-2px);border-color:var(--border-c)}
+.ip-it.on{border-color:var(--brand);color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.ip-by{color:var(--text-secondary);font-size:10px;letter-spacing:.12em}
+.at-gtabs button .nx-ic,.at-gtabs button svg{flex:none;opacity:.9}
+.mn-ic{cursor:pointer;border:0;font:inherit}
+.mn-p .mn-pic{display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:8px;background:none;color:var(--brand);cursor:pointer}
+.mn-p .mn-pic:hover{background:color-mix(in srgb,var(--brand) 14%,transparent)}

@@ -169,3 +169,20 @@
 .ts-modele small{font-size:11px;font-weight:500;opacity:.65}
 @media (min-width:700px){.ts-modeles{grid-template-columns:repeat(2,1fr)}}
 .ts-m-strip.scene i{display:flex;align-items:center;justify-content:center}.ts-m-strip.scene em{font-style:normal;font-size:30px;color:rgba(255,255,255,.85);text-shadow:0 0 18px rgba(255,255,255,.4)}
+/* Collection de décors : l'ordre et celui qui est affiché maintenant */
+.ts-coll.ord{display:flex;flex-wrap:wrap;gap:10px}
+.ts-coll.ord>span{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
+.ts-coll.ord .ts-ord{font-style:normal;font-size:10px;letter-spacing:.08em;color:var(--text-secondary);font-family:var(--font-mono,monospace)}
+.ts-coll.ord>span.now .ts-ord{color:var(--brand);font-weight:700}
+.ts-coll.ord>span.now img{outline:2px solid var(--brand);outline-offset:2px}
+.ts-coll.ord .ts-ordb{display:flex;gap:4px}
+.ts-coll.ord .ts-ordb button{position:static;width:22px;height:20px;border-radius:6px;border:1px solid var(--border-c);background:var(--bg-secondary);color:var(--text-primary);cursor:pointer;line-height:1}
+.ts-coll.ord .ts-ordb button:disabled{opacity:.3}
+/* Album du thème : pochettes à choisir */
+.ts-alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.ts-alb button{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.ts-alb-c{position:relative;aspect-ratio:1;border-radius:6px;background:#1a1a22 center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:grid;place-items:center}
+.ts-alb-c em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff}
+.ts-alb-c.none{background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 6px,transparent 6px 12px)}
+.ts-alb small{font-size:10.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-alb button.on .ts-alb-c{box-shadow:0 0 0 3px var(--brand,#8b5cf6)}

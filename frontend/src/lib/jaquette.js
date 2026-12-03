@@ -6,6 +6,10 @@ import { getSettings } from "@/lib/api";
 //   style, color, ink, font : la tranche (classique, cuir, toile, poche, moderne ; couleur ; encre ; police)
 //   bande : la bande du haut qui dit ce que c'est (LIVRE, SÉRIE, FILM…) — "" (oui) ou "non" ; bandeC : sa couleur
 //   titre : le titre sur l'image de couverture — "" (non), "auto", "haut", "milieu", "bas" ; titreFond : "ombre", "bande", "aucun"
+// Les objets : la forme sur l'étagère et en 3D. Lecture et son suivent la « famille » (livre, vhs, vinyle).
+export const FORMATS = [["livre", "Livre"], ["bd", "BD"], ["manga", "Manga"], ["tableau", "Tableau"], ["vhs", "Cassette VHS"], ["vinyle", "Vinyle"], ["cd", "CD"]];
+export const FORMAT_KEYS = FORMATS.map(([k]) => k);
+export const famOf = (f) => (f === "vhs" ? "vhs" : f === "vinyle" || f === "cd" ? "vinyle" : "livre");
 export const KIND = { chapters: "LIVRE", episodes: "SÉRIE", film: "FILM", game: "JEU", reader: "LECTURE", link: "LIEN" };
 export const kindOfCreation = (it, fmt) => (it?.jaquette?.kind || KIND[it?.launch_type] || ({ vhs: "VHS", vinyle: "ALBUM" })[fmt] || "ŒUVRE");
 // Reliures : une famille de jaquettes. La reliure se garde dans la jaquette (reliure, etui « oui », reflet « non »)
@@ -18,10 +22,21 @@ export const RELIURES = [
   { k: "grimoire", label: "Grimoire", hint: "Cuir, coins et fermoirs de métal", sw: "#3b2418" },
   { k: "japonaise", label: "Japonaise", hint: "Couture apparente, titre sur étiquette", sw: "#e9e1cf" },
   { k: "deco", label: "Art déco", hint: "Nuit et or, éventail géométrique", sw: "#121212" },
+  { k: "ornement", label: "Ornement", hint: "Ivoire gaufré ton sur ton, médaillon", sw: "#eeebe4" },
+  { k: "cathedrale", label: "Cathédrale", hint: "Bordeaux, découpe dorée en rosace", sw: "#4a0f17" },
+  { k: "astral", label: "Astral", hint: "Noir, gravure d'or, hublot rond", sw: "#0d0d10" },
+];
+// Les étuis (pour une reliure « dans un étui ») : etuiS (dessin), etuiC (couleur), etuiI (dorure)
+export const ETUIS = [
+  { k: "", label: "Rayons", hint: "Cercles et rayons dorés au trait", sw: "#2a2018" },
+  { k: "rosace", label: "Rosace", hint: "Une rosace découpée, la couverture derrière", sw: "#4a0f17" },
+  { k: "lune", label: "Lune", hint: "Croissant, étoiles et orbites", sw: "#14213d" },
+  { k: "gaufre", label: "Gaufré", hint: "Ton sur ton, motif en relief", sw: "#eeebe4" },
+  { k: "uni", label: "Uni", hint: "Toile unie, titre au fer", sw: "#1f3a2c" },
 ];
 // L'ancienne « édition » ({ edition: { style, etui } }) devient une reliure
 export const legacyRel = (j) => { if (!j?.edition) return j; const { edition, ...r } = j; return edition?.style && !r.reliure ? { ...r, reliure: edition.style, etui: edition.etui ? "oui" : "" } : r; };
-export const relOf = (sp) => (sp?.reliure ? { style: sp.reliure, etui: sp.etui === "oui", reflet: sp.reflet !== "non" } : null);
+export const relOf = (sp) => (sp?.reliure && sp.reliure !== "aucune" && (!sp.format || ["livre", "bd", "manga"].includes(sp.format)) ? { style: sp.reliure, etui: sp.etui === "oui", reflet: sp.reflet !== "non" } : null);
 // Une œuvre reliée devient un livre (même si c'était une série ou un album)
 export const edOfIt = (it, def) => { const r = relOf({ ...(def || {}), ...(legacyRel(it?.jaquette) || {}) }); return r ? { edition: r, format: "livre" } : {}; };
 export const mergeJaq = (def, own) => { const j = { ...(def || {}), ...(legacyRel(own) || {}) }; Object.keys(j).forEach((k) => (j[k] === "" || j[k] == null) && delete j[k]); return Object.keys(j).length ? j : undefined; };

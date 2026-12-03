@@ -28,6 +28,8 @@ Rain World est développé par Videocult, un duo : Joar Jakobsson, artiste et co
 
 Le jeu a mis environ six ans à voir le jour. Ses créatures sont animées par des systèmes procéduraux : elles ne suivent pas de scripts, elles réagissent à leur environnement.
 
+À sa sortie, la critique est partagée. On admire l'art et l'animation des créatures, mais on reproche au jeu sa difficulté, ses abris capricieux, ses commandes imprécises. Avec les années, les extensions et une mise à jour qui permet de régler soi-même la difficulté, il est devenu un jeu culte, défendu par une communauté fidèle qui a fini par participer à son écriture.
+
 # La chute
 
 Tu es un slugcat. Une sorte de chat-limace blanc, souple, aux grands yeux noirs. Tu vivais avec ta famille, une petite troupe de slugcats qui voyageait ensemble. Pendant une tempête, tu tombes. Tu te réveilles seul, dans un monde de ruines industrielles envahies par la végétation.
@@ -96,7 +98,7 @@ Il y a un autre itérateur, plus ancien, plus doux : Looks to the Moon. Sa struc
 
 Si tu lui apportes un neurone, elle se réveille un peu. Elle te parle, avec gentillesse. Elle t'appelle petit. Elle lit les perles que tu lui apportes : des disques de données laissés par les Anciens, ou par d'autres itérateurs, qui racontent des morceaux d'histoire. Elle connaissait Five Pebbles. Elle l'a vu grandir. Elle ne lui en veut pas vraiment.
 
-Dans une autre campagne, un autre slugcat, le Chasseur, est envoyé par Five Pebbles pour apporter à Moon un neurone vert qui pourrait la sauver. Le Chasseur est lui-même malade, rongé par la pourriture. Il a peu de cycles devant lui.
+Dans une autre campagne, qui se passe plus tôt, un autre slugcat, le Chasseur, rouge et couvert de cicatrices, porte une perle et une petite créature lumineuse verte, un neurone vivant. Il a été envoyé par un autre itérateur, No Significant Harassment, pour apporter ce neurone à Moon et la ranimer. Le Chasseur est lui-même malade : il n'a qu'une vingtaine de cycles devant lui avant de mourir pour de bon. Quand il arrive enfin, Moon lit la perle, et comprend qu'on a voulu la sauver.
 
 # Les échos
 
@@ -116,13 +118,29 @@ Et là, il y a la mer du Vide. Une étendue dorée, lumineuse, sous la terre. Tu
 
 Est-ce une mort ? Une libération ? Les deux, sans doute. Le jeu te laisse partir.
 
-# Downpour et la suite
+# Trois slugcats, trois chemins
 
-L'extension Downpour, en 2023, a ajouté plusieurs slugcats jouables, chacun avec son histoire, et chacun à un autre moment de la chronologie. Une slugcat guerrière qui chasse les charognards pour venger ses petits. Un slugcat gourmand, lourd et curieux, qui cherche à savoir ce qu'est devenu son peuple. Un slugcat lié à une messagerie entre itérateurs. Une slugcat aquatique qui joue un rôle dans le destin de Five Pebbles. Et un slugcat venu d'un futur gelé, où les itérateurs eux-mêmes sont morts, et qui peut les aider à monter.
+Le jeu de base propose trois campagnes, qui sont trois façons de vivre le même monde. Le Survivant, blanc, est le héros de l'histoire principale : il est tombé, il est seul, et il descend jusqu'au Vide. Le Moine, jaune, plus faible, part à la recherche de sa famille, et il est guidé par une petite lumière, un surveillant de Five Pebbles. Le Chasseur, rouge, plus fort et plus pressé, est le messager malade de No Significant Harassment.
+
+@art 9
+
+Dans chaque campagne, de petits yeux volants suivent le slugcat : les surveillants, des sortes de caméras vivantes que les itérateurs envoient dans le monde. Leur couleur dit qui regarde. C'est par eux que les machines observent les animaux qui traversent leurs ruines, et parfois les guident.
+
+# Downpour
+
+En 2023 sort Downpour, une extension si vaste qu'elle ressemble à une suite. Elle a été développée pendant cinq ans par une équipe née de la communauté des joueurs, avec Videocult. Elle ajoute cinq slugcats jouables, chacun avec son histoire, et chacun à un autre moment de la chronologie du monde.
 
 @art 3 | Downpour et la suite.
 
-Puis, en 2025, une nouvelle extension, The Watcher, a ouvert encore d'autres régions.
+Le Lancier, violet, n'a pas de bouche : il tire des aiguilles de son propre corps pour se battre et se nourrir. Il a été fabriqué par un itérateur lointain, Seven Red Suns, et porte un message. C'est le plus ancien de tous dans la chronologie. L'Artificière, rouge sombre, maîtresse des explosifs, a vu les charognards tuer ses petits ; elle les chasse, et sa route croise celle des machines. Le Gourmand, lourd et curieux, qui fabrique des objets, cherche ce qu'est devenu son peuple de slugcats. La Rivière, bleue, à moitié aquatique, rapide, vit à une époque où la pluie tombe plus souvent ; elle est adoptée par Moon, et sa mission touche au cœur même de Five Pebbles. Le Saint, vert, pacifique, vit le plus loin dans le futur : le monde s'est refroidi, la neige a tout recouvert, et les itérateurs sont presque éteints.
+
+L'ordre des campagnes, dans le temps du monde, est donc : le Lancier, l'Artificière, le Chasseur, le Gourmand, le Survivant, le Moine, la Rivière, et enfin le Saint. Mis bout à bout, ils racontent la longue agonie des itérateurs, et ce qu'il advient de Five Pebbles et de Moon sur des siècles.
+
+# The Watcher
+
+Puis, en 2025, une nouvelle extension, The Watcher, a ouvert encore d'autres régions, avec un autre slugcat et un autre regard sur le même monde.
+
+@art 10
 
 Le monde se densifie, mais ne s'explique pas davantage. Il reste ce qu'il est : un écosystème, un mystère, et une question.
 

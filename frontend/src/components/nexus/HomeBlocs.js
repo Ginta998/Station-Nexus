@@ -7,6 +7,7 @@ import { pressMenu } from "@/components/atelier/ContextMenu";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import { useJaqDefault, mergeJaq, edOfIt, kindOfCreation } from "@/lib/jaquette";
 import Box3D from "@/components/nexus/Box3D";
+import { editUnivers } from "@/components/nexus/UniversHost";
 import "@/components/nexus/blocs.css";
 
 // Les blocs de Nexus OS qui n'existaient pas dans l'accueil d'origine (accès rapide en objets, univers, une en affiche ou en cinéma).
@@ -14,7 +15,7 @@ import "@/components/nexus/blocs.css";
 // les couleurs et les polices du thème. Entrer dans une œuvre passe par le lancement Nexus (nx-start).
 const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 const launch = (id, quick = false) => window.dispatchEvent(new CustomEvent("nx-start", { detail: { id, quick } }));
-const FMT = { livre: "Livre", vhs: "VHS", vinyle: "Vinyle" };
+const FMT = { livre: "Livre", vhs: "VHS", vinyle: "Vinyle", bd: "BD", manga: "Manga", tableau: "Tableau", cd: "CD" };
 export const univSlug = (name) => encodeURIComponent((name || "").trim());
 // Ouvre la fenêtre d'un univers (l'accueil l'écoute)
 export const openUnivers = (name) => window.dispatchEvent(new CustomEvent("nx-univers", { detail: { name } }));
@@ -50,7 +51,7 @@ const objMenu = (o) => () => ({ title: o.title, entries: [
   { label: "Reprendre où j'en étais", onClick: () => launch(o.id, true) },
   { label: "Voir l'objet en 3D", onClick: () => window.dispatchEvent(new CustomEvent("nx-objet", { detail: { b: o, cover: o.cover } })) },
   { label: "Copier le lien", onClick: () => navigator.clipboard?.writeText(`${window.location.origin}/oeuvre/${o.id}`).catch(() => {}) },
-  ...(ADMIN && o.it ? ["-", { label: "Jaquette et reliure…", onClick: () => openJaquette({ id: o.id, b: o, cover: o.cover }) }, { label: "Modifier la création", onClick: () => ADMIN.edit(o.it) }, { label: "Crédits…", onClick: () => ADMIN.edit(o.it, "credits") }, { label: ADMIN.featured(o.id) ? "Retirer de la une" : "Mettre à la une", onClick: () => ADMIN.feature(o.it) }] : []),
+  ...(ADMIN && o.it ? ["-", { label: "Jaquette et reliure…", onClick: () => (ADMIN.edit ? ADMIN.edit(o.it, "objet") : openJaquette({ id: o.id, b: o, cover: o.cover })) }, { label: "Modifier la création", onClick: () => ADMIN.edit(o.it) }, { label: "Crédits…", onClick: () => ADMIN.edit(o.it, "credits") }, { label: "Ranger dans un univers…", onClick: () => editUnivers({ ids: [o.id] }) }, { label: ADMIN.featured(o.id) ? "Retirer de la une" : "Mettre à la une", onClick: () => ADMIN.feature(o.it) }] : []),
 ] });
 
 // Un objet de la Station, debout, avec son ombre et son étiquette
@@ -63,9 +64,25 @@ export function Obj({ o, z = 0.6, label = true, line, quick = false }) {
     </button>
   );
 }
-const Head = ({ title, kj, sub }) => (
-  <div className="seclabel hb-head"><div className="lt"><h2>{title}</h2>{kj && <span className="kj">{kj}</span>}</div>{sub && <span className="all mono">{sub}</span>}</div>
+const Head = ({ title, kj, sub, add }) => (
+  <div className="seclabel hb-head"><div className="lt"><h2>{title}</h2>{kj && <span className="kj">{kj}</span>}{add}</div>{sub && <span className="all mono">{sub}</span>}</div>
 );
+// Admin : « + Nouvel univers » dans l'en-tête, et un appel quand il n'y a encore aucun univers
+const UnivAdd = () => (ADMIN ? <button type="button" className="hb-add" onClick={() => editUnivers()} data-testid="univers-new">+ Nouvel univers</button> : null);
+function UnivEmpty({ testid }) {
+  if (!ADMIN) return null;
+  return (
+    <section className="hb hb-univ" data-testid={testid}>
+      <Head title="Les univers" kj="世界" sub="0 MONDE" />
+      <button type="button" className="hb-univ-empty" onClick={() => editUnivers()} data-testid="univers-new-empty">+ Créer ton premier univers : un nom, puis les créations qui en font partie</button>
+    </section>
+  );
+}
+// Menu d'un univers (clic droit / appui long)
+const univMenu = (w) => () => ({ title: w.name, entries: [
+  { label: "Entrer dans l'univers", onClick: () => openUnivers(w.name) },
+  ...(ADMIN ? ["-", { label: "Modifier l'univers (nom, créations)…", onClick: () => editUnivers({ name: w.name }) }, { label: "Nouvel univers…", onClick: () => editUnivers() }] : []),
+] });
 
 /* ---------- Accès rapide ---------- */
 function Cartes({ objs, featured }) {
@@ -118,7 +135,7 @@ function Carnet({ objs, featured }) {
       <div className="hb-notes">{l.map((o) => { const p = progressOf(o.it); return (
         <button type="button" key={o.id} className="hb-note" onClick={() => launch(o.id, true)} {...pressMenu(objMenu(o))}>
           <span className="th">{o.cover && <img src={o.cover} alt="" loading="lazy" />}</span>
-          <span className="tx"><b>{o.title}</b><small>{p ? p.label : o.up ? "Bientôt" : `${FMT[o.format]} · ${o.roomLabel}`}</small><span className="bar"><i style={{ width: `${Math.round((p?.ratio || 0) * 100)}%` }} /></span></span>
+          <span className="tx"><b>{o.title}</b><small>{p ? p.label : o.up ? "Bientôt" : [FMT[o.format], o.roomLabel].filter(Boolean).join(" · ")}</small><span className="bar"><i style={{ width: `${Math.round((p?.ratio || 0) * 100)}%` }} /></span></span>
           <span className="go" aria-hidden="true"><IoArrowForward size={16} /></span>
         </button>); })}
       </div>
@@ -135,18 +152,19 @@ export function useUnivers(objs) {
   }, [objs]);
 }
 const FINE_PTR = typeof window !== "undefined" && window.matchMedia?.("(pointer:fine)").matches;
-function Accordeon({ objs }) {
-  const u = useUnivers(objs).slice(0, 6);
+function Accordeon({ objs, car = false }) {
+  const u = useUnivers(objs).slice(0, 8);
   const [open, setOpen] = useState(0);
-  if (u.length < 2) return null;
+  if (!u.length) return <UnivEmpty testid="bloc-univers-accordeon" />;
   return (
-    <section className="hb hb-univ" data-testid="bloc-univers-accordeon">
-      <Head title="Les univers" kj="世界" sub={`${u.length} MONDES`} />
-      <div className="hb-acc">{u.map((w, i) => (
-        <button type="button" key={w.name} className={"pan" + (i === open ? " op" : "")} onMouseEnter={FINE_PTR ? () => setOpen(i) : undefined} onFocus={FINE_PTR ? () => setOpen(i) : undefined}
-          onClick={() => (!FINE_PTR || i === open ? openUnivers(w.name) : setOpen(i))} aria-label={w.name}>
+    <section className={"hb hb-univ" + (u.length === 1 ? " solo" : "")} data-testid={car ? "bloc-univers-carrousel" : "bloc-univers-accordeon"}>
+      <Head title="Les univers" kj="世界" sub={`${u.length} MONDE${u.length > 1 ? "S" : ""}`} add={<UnivAdd />} />
+      <div className={"hb-acc" + (car ? " car" : "")}>{u.map((w, i) => (
+        <button type="button" key={w.name} className={"pan" + (i === open ? " op" : "")} {...pressMenu(univMenu(w))} onMouseEnter={FINE_PTR ? () => setOpen(i) : undefined} onFocus={FINE_PTR ? () => setOpen(i) : undefined}
+          onClick={(e) => { if (car || i === open) return openUnivers(w.name); setOpen(i); const el = e.currentTarget; if (!FINE_PTR) setTimeout(() => { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 720); }} aria-label={w.name}>
           <span className="bg" style={{ backgroundImage: w.bg ? `url("${w.bg}")` : undefined }} />
           <span className="v" aria-hidden="true">{w.kj}</span>
+          <span className="nm" aria-hidden="true">{w.name}<small>{w.list.length}</small></span>
           <span className="lab"><span className="mono">{w.list.length} œuvre{w.list.length > 1 ? "s" : ""} · entrer →</span><b>{w.name}</b>
             <span className="mini">{w.list.slice(0, 4).map((o) => o.cover && <img key={o.id} src={o.cover} alt="" loading="lazy" />)}</span></span>
         </button>))}
@@ -156,12 +174,12 @@ function Accordeon({ objs }) {
 }
 function Galerie({ objs }) {
   const u = useUnivers(objs);
-  if (!u.length) return null;
+  if (!u.length) return <UnivEmpty testid="bloc-univers-galerie" />;
   return (
     <section className="hb hb-galerie" data-testid="bloc-univers-galerie">
-      <Head title="Les univers" kj="世界" sub={`${u.length} MONDE${u.length > 1 ? "S" : ""}`} />
+      <Head title="Les univers" kj="世界" sub={`${u.length} MONDE${u.length > 1 ? "S" : ""}`} add={<UnivAdd />} />
       <div className="hb-gal">{u.map((w) => (
-        <button type="button" key={w.name} className="hb-uc" onClick={() => openUnivers(w.name)} aria-label={w.name}>
+        <button type="button" key={w.name} className="hb-uc" {...pressMenu(univMenu(w))} onClick={() => openUnivers(w.name)} aria-label={w.name}>
           <span className="bg" style={{ backgroundImage: w.bg ? `url("${w.bg}")` : undefined }} />
           <span className="fan" aria-hidden="true">{w.list.slice(0, 3).map((o, i) => <span key={o.id} className={"f" + i} style={{ "--z": 0.5, "--zv": 0.31 }}><Face b={o} cover={o.cover} upcoming={o.up} /></span>)}</span>
           <span className="lab"><b>{w.name}</b><span className="mono">{w.list.length} œuvre{w.list.length > 1 ? "s" : ""} · entrer →</span></span>
@@ -171,7 +189,7 @@ function Galerie({ objs }) {
   );
 }
 
-const VIEWS = { rapide: { cartes: Cartes, comptoir: Comptoir, vitrines: Vitrines, carnet: Carnet }, univers: { accordeon: Accordeon, galerie: Galerie } };
+const VIEWS = { rapide: { cartes: Cartes, comptoir: Comptoir, vitrines: Vitrines, carnet: Carnet }, univers: { accordeon: Accordeon, galerie: Galerie, carrousel: (p) => <Accordeon {...p} car /> } };
 export default function HomeBloc({ k, v, all = [], cats = [], featured = [] }) {
   const objs = useObjs(all, cats);
   const C = VIEWS[k]?.[v];

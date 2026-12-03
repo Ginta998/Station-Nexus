@@ -83,11 +83,11 @@ Ice Cube regarde les chiffres. Il a écrit une grande partie des textes. Il a fa
 
 Il part à New York et enregistre son premier album solo avec les producteurs de Public Enemy. *AmeriKKKa's Most Wanted*, en 1990, est un succès.
 
-N.W.A continue à quatre. Le groupe répond à Cube par disques interposés. Cube répond plus fort, en 1991, avec un morceau d'une violence verbale rare, qui attaque ses anciens partenaires et surtout leur manager. C'est l'un des premiers grands règlements de comptes du rap.
+N.W.A continue à quatre. Le groupe répond à Cube par disques interposés. Cube répond plus fort, en 1991, avec « No Vaseline », un morceau d'une violence verbale rare, posé sur une basse lente et moqueuse, qui attaque ses anciens partenaires un par un, et surtout leur manager. C'est l'un des premiers grands règlements de comptes du rap.
 
 # Le dernier album
 
-En 1991, N.W.A sort son deuxième et dernier album. Son titre, écrit à l'envers, cache une provocation. Il atteint la première place des ventes aux États-Unis. Pour un disque sans radio et sans complaisance, c'est un séisme.
+En 1991, N.W.A sort son deuxième et dernier album, Efil4zaggin. Son titre, qu'il faut lire à l'envers, cache une provocation. Il atteint la première place des ventes aux États-Unis. Pour un disque sans radio et sans complaisance, c'est un séisme.
 
 Mais le groupe est déjà fini. Dre a compris à son tour que l'argent ne lui revenait pas. Un homme se présente pour l'aider à partir : Marion Knight, qu'on appelle Suge. Un ancien joueur de football américain, devenu garde du corps puis homme d'affaires, réputé pour employer la menace. Selon de nombreux témoignages, Suge Knight et ses hommes viennent trouver Eazy-E pour qu'il libère Dre de son contrat, et ils ne viennent pas pour négocier. Eazy signe.
 
@@ -101,7 +101,7 @@ Eazy-E reste avec Ruthless. Il continue à produire, il découvre d'autres group
 
 En février 1995, Eazy-E est hospitalisé à Los Angeles. On croit à un asthme. Les médecins diagnostiquent le sida. Il l'annonce publiquement, dans un communiqué où il demande aux jeunes de faire attention. À l'époque, la maladie est encore entourée de honte, surtout dans le rap. Il meurt le 26 mars 1995, à trente et un ans.
 
-Avant sa mort, il s'était réconcilié avec Ice Cube. Dre était venu le voir à l'hôpital.
+Avant sa mort, il s'était réconcilié avec Ice Cube. Dre était venu le voir à l'hôpital. Des milliers de personnes se sont rassemblées devant l'établissement, à Los Angeles, les jours qui ont précédé sa mort. À ses funérailles, à Compton, on a vu arriver des gens du quartier, des rappeurs, des voisins, des anciens ennemis. Le garçon qui vendait de la drogue au coin de la rue pour financer un label avait fini par faire entrer Compton dans le monde entier.
 
 # Après
 
@@ -109,7 +109,9 @@ Les survivants ont eu des destins immenses. Ice Cube est devenu acteur, scénari
 
 En 2015, un film raconte leur histoire : *Straight Outta Compton*, réalisé par F. Gary Gray, produit par Ice Cube et Dr. Dre. Le fils d'Ice Cube y joue son propre père. Le film est un grand succès. Certains lui reprochent de laisser de côté les violences faites aux femmes autour du groupe. La question est juste.
 
-En 2016, N.W.A entre au Rock and Roll Hall of Fame.
+MC Ren a continué en solo, puis s'est éloigné de la scène, plus discret, fidèle à sa voix sèche. DJ Yella a produit, puis a tourné des films. Les deux sont restés à Compton dans le cœur des gens, ceux qui n'ont pas eu leur nom sur des casques ou des affiches de cinéma, mais sans qui la machine n'aurait pas tourné.
+
+En 2016, N.W.A entre au Rock and Roll Hall of Fame. Sur scène, quatre hommes de plus de cinquante ans, et une place vide pour Eazy. Ice Cube y dit, en substance, que le rap est du rock'n'roll, que le rock n'est pas un instrument mais un esprit. Kendrick Lamar, l'enfant de Compton qu'ils ont rendu possible, les présente.
 
 # Ce que le groupe a fait
 

@@ -87,9 +87,29 @@ La mère de Shinji, Yui Ikari, a disparu quand il était tout petit, pendant une
 
 On dit que les pilotes sont choisis par un institut, selon des critères secrets. La vraie raison est plus simple et plus terrible : leur mère est dans la machine.
 
+# Les Anges, un par un
+
+La première moitié de la série ressemble à ce qu'on attend d'un anime de robots : un Ange par épisode, un combat, une victoire. Mais chaque combat laisse une trace.
+
+@art g 16
+
+Il y a l'Ange de cristal, un octaèdre bleu parfait, flottant au-dessus de la ville, qui perce le sol d'une foreuse et ne peut être abattu que d'un seul tir, à longue distance, avec toute l'électricité du Japon. On éteint le pays entier, pour une nuit. Shinji tire. Rei le protège avec un bouclier qui fond sur son Eva. Après la bataille, Shinji ouvre le cockpit brûlant de Rei, pleure en la voyant vivante, et lui dit de ne pas dire qu'elle n'a rien d'autre que ça. Elle ne sait pas quoi faire. Il lui dit de sourire. Elle sourit, pour la première fois.
+
+Il y a l'arrivée d'Asuka, sur un porte-avions, au milieu de l'océan, attaqué par un Ange-poisson. Il y a l'Ange qui se divise en deux, et qu'on ne peut tuer qu'en frappant les deux moitiés au même instant : Shinji et Asuka doivent apprendre une danse, synchronisée à la seconde, pendant des jours, dans le même appartement. Il y a l'Ange qui tombe du ciel, et que trois Eva doivent rattraper à mains nues. Il y a l'Ange qui n'est qu'une ombre, une sphère zébrée au-dessus de la ville, et qui avale l'Eva-01 dans un néant blanc, où Shinji parle à lui-même jusqu'à ce que sa mère, dans la machine, le sauve en déchirant l'Ange de l'intérieur.
+
+Puis les choses tournent mal. Un Ange infecte l'Eva-03 pendant son essai, avec à bord Toji, le camarade de classe de Shinji. Shinji refuse de se battre contre son ami. Gendo coupe le contrôle de son fils et lance le pilote automatique : l'Eva-01 démembre l'Eva-03, pendant que Shinji hurle dans le cockpit. Toji survit, une jambe en moins. Shinji, détruit, quitte NERV, puis revient quand un Ange géant, aux bras de papier découpé, ravage le Géofront. Pendant le combat, l'Eva-01 tombe en panne d'énergie, se réveille seule, et dévore l'Ange. Elle a désormais sa propre source de puissance, et Shinji, aspiré par la machine, disparaît pendant un mois dans son corps.
+
+Les derniers Anges ne frappent plus les corps, mais les esprits. Un Ange de lumière, en orbite, fouille la mémoire d'Asuka, tous ses souvenirs les plus douloureux, et la brise. Un Ange en forme d'anneau fusionne avec Rei. Pour le détruire, Rei fait exploser son Eva, avec elle dedans. On la retrouve le lendemain, vivante. Elle ne se souvient de rien. C'est la troisième Rei.
+
+# Kaji
+
+Pendant tout ce temps, Kaji, l'agent double, cultive des pastèques dans un coin du Géofront, et enquête. Il travaille pour NERV, pour SEELE et pour le gouvernement à la fois, et il cherche la vérité sur le Second Impact. Il la trouve. Un jour, il laisse un message sur le répondeur de Misato, son ancienne amante, en lui demandant de s'occuper de ses pastèques. Puis on entend un coup de feu, hors champ. On ne reverra plus Kaji. Misato écoute le message, encore et encore, et pleure.
+
+@art g 17
+
 # Rei
 
-Rei Ayanami est un clone. Elle a été fabriquée à partir de l'ADN de Yui Ikari, la mère de Shinji, et elle porte une âme qui n'est pas humaine. Quand elle meurt, on la remplace. Au fond de NERV, dans une cuve, flottent des dizaines de corps de Rei identiques, vides, qui sourient.
+Rei Ayanami est un clone. Elle a été fabriquée à partir de l'ADN de Yui Ikari, la mère de Shinji, et elle porte une âme qui n'est pas humaine. Quand elle meurt, on la remplace. Au fond de NERV, dans une cuve, flottent des dizaines de corps de Rei identiques, vides, qui sourient. C'est Ritsuko qui les montre à Shinji et à Misato, après la mort de la deuxième Rei. Puis, devant eux, elle appuie sur un bouton, et les corps se défont dans le liquide, et elle rit, puis elle pleure. Elle aimait Gendo. Il ne la regardait pas. Elle se venge sur le visage qu'il préférait.
 
 @art g 8
 
@@ -141,7 +161,7 @@ Le film, sorti en 1997, montre ce que la série laissait hors champ. SEELE envoi
 
 @art g 13
 
-Le Troisième Impact a lieu. Rei fusionne avec Lilith et devient une géante blanche, qui tient la Terre dans ses mains. Toutes les âmes humaines se dissolvent en une mer orange. Et Shinji, au centre, est celui qui doit choisir : accepter l'Instrumentalité, ou la refuser.
+Gendo descend à Terminal Dogma avec Rei, pour lancer son propre Impact et retrouver Yui. Ritsuko essaie de tout faire sauter ; il l'abat. Puis, au moment décisif, Rei se détourne de lui. Elle dit qu'elle n'est pas sa poupée. Le Troisième Impact a lieu sans lui. Dans les dernières visions, Gendo avoue enfin qu'il avait peur de son fils, peur d'être aimé, et l'Eva-01 se referme sur lui. Rei fusionne avec Lilith et devient une géante blanche, qui tient la Terre dans ses mains. Toutes les âmes humaines se dissolvent en une mer orange. Et Shinji, au centre, est celui qui doit choisir : accepter l'Instrumentalité, ou la refuser.
 
 Il la refuse. Il choisit un monde où il sera blessé par les autres, parce que c'est le seul où il peut les rencontrer vraiment.
 
@@ -153,7 +173,11 @@ En 2007, Anno recommence. Quatre films, Rebuild of Evangelion. Les deux premiers
 
 @art g 14
 
-Ce dernier film est une conclusion, pour l'histoire et pour Anno. Shinji ne fuit plus. Il parle à son père, et pour la première fois Gendo raconte sa propre solitude. Shinji réécrit le monde pour que chacun puisse vivre sans les Eva. On le retrouve adulte, sur le quai d'une gare de la ville natale d'Anno. Il court vers la sortie. La caméra quitte l'animation pour des images réelles.
+Le troisième film, You Can (Not) Redo, réveille Shinji quatorze ans après la catastrophe qu'il a provoquée. Misato commande un vaisseau de guerre, Wunder, contre NERV. Personne ne lui explique rien. On lui met un collier explosif. Il se lie à Kaworu, qui joue du piano avec lui, puis voit Kaworu mourir, la tête arrachée par ce collier, à sa place.
+
+Le dernier film commence dans un village de survivants. Toji y est devenu médecin, marié, père. Une copie de Rei, sans nom, découvre la vie : le riz, les bébés, les chats, le mot « merci ». Elle se défait un jour dans les champs, parce qu'elle s'est éloignée de NERV. Shinji, qui ne parlait plus, se relève.
+
+Ce dernier film est une conclusion, pour l'histoire et pour Anno. Shinji ne fuit plus. Il parle à son père, et pour la première fois Gendo raconte sa propre solitude. Shinji réécrit le monde pour que chacun puisse vivre sans les Eva. Il dit adieu à chacun : à Asuka, à Kaworu, à Rei. Misato se sacrifie pour lui donner une lance. On le retrouve adulte, sur le quai d'une gare de la ville natale d'Anno, Ube. Une jeune femme, Mari, la pilote arrivée dans les films, lui ôte son collier et lui prend la main. Ils courent vers la sortie. La caméra quitte l'animation pour des images réelles.
 
 !! CE QUE LA FIN VEUT DIRE :: Beaucoup de spectateurs ont lu ce dernier film comme une lettre d'Anno à lui-même et à ses fans : il est temps de grandir, de quitter Evangelion, de sortir de la chambre. Le slogan japonais du film disait au revoir à toute la série.
 

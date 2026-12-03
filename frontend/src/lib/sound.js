@@ -1,3 +1,4 @@
+import SFX_MAN from "@/assets/sfx/sfx.json";
 // Sons d'interface synthétisés — un pack par thème (Monolithe, Abysse, Elysium).
 let ctx = null;
 let noiseBuf = null;
@@ -293,6 +294,34 @@ const PACKS = {
 // thème -> pack (les thèmes sans pack dédié prennent Abysse)
 export const THEME_SOUND = { tengoku: "tengoku", monolithe: "monolithe", abysse: "abysse", olympe: "elysium", olympia: "elysium", neant: "neant", glacier: "glacier", neptune: "neptune", singularite: "singularite", blackhole: "blackhole", supernova: "supernova", helios: "helios", akira: "akira", aurum: "aurum", megapole: "megapole", biome: "biome", albatre: "albatre", yorha: "yorha", aincrad: "elysium", aincradnight: "glacier", frontiere: "supernova", terra: "biome", labo: "laboratoire", laboclair: "laboratoire" };
 export const packForTheme = (theme) => THEME_SOUND[theme] || "abysse";
+// Packs enregistrés (de vrais sons, voir Crédits) : Atelier Magicae, Nathan Gibson, JDSherbert.
+// Chaque son est chargé à la première utilisation du pack, puis gardé ; le premier clic peut donc être muet.
+const sfxCtx = require.context("@/assets/sfx", true, /\.mp3$/);
+const sfxUrl = (p) => { try { const m = sfxCtx(`./${p}`); return m.default || m; } catch (_) { return ""; } };
+const sfxBufs = new Map(); const sfxProm = new Map();
+const sfxGet = (c, u) => {
+  if (!sfxProm.has(u)) sfxProm.set(u, fetch(u).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { sfxBufs.set(u, b); return b; }).catch(() => { sfxProm.delete(u); return null; }));
+  return sfxProm.get(u);
+};
+const SFX_GAIN = { hover: 0.12, nav: 0.3, select: 0.4, back: 0.34, open: 0.4, close: 0.34, grant: 0.45, oops: 0.36, chirp: 0.3 };
+const SFX_FALLBACK = { close: "back", open: "select", grant: "select", chirp: "nav", oops: "back", hover: null };
+SFX_MAN.forEach((p) => {
+  const files = Object.fromEntries(Object.entries(p.ev).map(([e, l]) => [e, l.map((f) => sfxUrl(`${p.key}/${f}`)).filter(Boolean)]));
+  let warmed = false;
+  PACKS["s-" + p.key] = {
+    label: p.label, hint: p.hint + " · enregistré", recorded: true,
+    play(c, ev) {
+      if (ev === "type") { playKeyOn(c, out(c), 0.6); return; }
+      if (!warmed) { warmed = true; Object.values(files).flat().forEach((u) => sfxGet(c, u)); }
+      const l = files[ev]?.length ? files[ev] : files[SFX_FALLBACK[ev]] || [];
+      if (!l.length) return;
+      const u = l[Math.floor(Math.random() * l.length)];
+      const go = (b) => { if (!b) return; const src = c.createBufferSource(); src.buffer = b; const g = c.createGain(); g.gain.value = SFX_GAIN[ev] ?? 0.3; src.connect(g); g.connect(out(c)); src.start(); };
+      const b = sfxBufs.get(u);
+      if (b) go(b); else { const t0 = Date.now(); sfxGet(c, u).then((x) => { if (Date.now() - t0 < 700) go(x); }); }
+    },
+  };
+});
 export const SOUND_PACKS = Object.entries(PACKS).map(([key, v]) => ({ key, label: v.label, hint: v.hint }));
 export const isValidPack = (p) => p === "auto" || p === "silence" || !!PACKS[p];
 

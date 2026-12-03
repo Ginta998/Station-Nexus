@@ -4,7 +4,7 @@ import { OBJ_REPOS, OBJ_SURVOL, ETAGERES, HAB, MENU, FENETRES, ANIM, PAGES, reso
 import { ASTRES, DEFAULT_LAYERS } from "@/components/SceneCompose";
 import { DECORS, FAMILLES } from "@/lib/decors";
 import { SOURIS } from "@/components/MouseFx";
-import { LUM_MODES, DECOR_MODES, decorList } from "@/lib/lumiere";
+import { LUM_MODES, DECOR_MODES, decorList, decorNowIdx } from "@/lib/lumiere";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { imgSrc } from "@/lib/atelier";
 import { toast } from "sonner";
@@ -12,7 +12,9 @@ import { THEMES } from "@/lib/themes";
 import { uploadJournalImage, listAmbiences } from "@/lib/api";
 import { SOUND_PACKS, playUiSound } from "@/lib/sound";
 import { AMBIENTS } from "@/lib/ambient";
-import { setDraft, FONTS, FX, CURSORS, KEY_SOUNDS, PALETTES, GRADIENTS, keySound, fontHref } from "@/lib/themeStore";
+import { ALBUMS, albumCover, albumOf, isAlbumId, albumForTheme, defaultAlbumForTheme } from "@/lib/albums";
+import { useAlbumsMeta } from "@/components/AlbumBrowser";
+import { setDraft, HABILLAGES, applyHabillage, FONTS, FX, CURSORS, KEY_SOUNDS, PALETTES, GRADIENTS, keySound, fontHref } from "@/lib/themeStore";
 import { WT_CURSORS } from "@/lib/worldThemes";
 import { useHiddenLib, isHidden, hiddenCount, hideItem, showItem } from "@/lib/hiddenLib";
 
@@ -29,7 +31,7 @@ export function readBuiltin(key) {
   return out;
 }
 
-const TABS = [["blocs", "Blocs"], ["pages", "Pages"], ["menu", "Menu"], ["mouv", "Mouvement"], ["colors", "Couleurs"], ["type", "Typo"], ["shape", "Formes"], ["bg", "Fond"], ["fx", "Effets"], ["sound", "Sons"], ["info", "Réglages"]];
+const TABS = [["habillage", "Habillage"], ["blocs", "Blocs"], ["pages", "Pages"], ["menu", "Menu"], ["mouv", "Mouvement"], ["colors", "Couleurs"], ["type", "Typo"], ["shape", "Formes"], ["bg", "Fond"], ["fx", "Effets"], ["sound", "Sons"], ["info", "Réglages"]];
 const COLORS = [["bg", "Fond"], ["bg2", "Surfaces"], ["brand", "Accent"], ["brand2", "Accent 2"], ["text", "Texte"], ["text2", "Texte doux"], ["border", "Bordures"]];
 
 export default function ThemeEditor({ initial, onCancel, onSaved }) {
@@ -56,6 +58,10 @@ export default function ThemeEditor({ initial, onCancel, onSaved }) {
       <p className="ts-live mono">● APERÇU EN DIRECT SUR TOUTE L'APP</p>
       <nav className="ts-tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`theme-tab-${k}`}>{l}</button>)}</nav>
       <div className="ts-scroll">
+        {tab === "habillage" && <div className="ts-hab" data-testid="theme-habillage">
+          <p className="ts-hint">L'habillage change la matière de toute la Station d'un coup : les panneaux des pages, la barre du menu, les fenêtres et le curseur. Il se combine avec n'importe quel décor et n'importe quelles couleurs.</p>
+          <div className="ts-hab-grid">{HABILLAGES.map((h) => <button key={h.key} type="button" className={"ts-hab-c h-" + (h.key || "aucun") + ((t.habillage || "") === h.key ? " on" : "")} onClick={() => setT((o) => applyHabillage(o, h.key))} data-testid={`theme-hab-${h.key || "aucun"}`}><i aria-hidden="true" /><b>{h.label}</b><small>{h.hint}</small></button>)}</div>
+        </div>}
         {tab === "blocs" && <BlocsTab t={t} set={set} />}
         {tab === "pages" && <OptsTab t={t} set={set} k="pages" opts={PAGES} hint="Les autres pages de la Station : Journal, Planning, Soutien, À propos, univers. Les pages des œuvres gardent leur propre monde." />}
         {tab === "menu" && <>
@@ -88,7 +94,7 @@ function ThemePreview({ t, onOpen }) {
       <p className="mono ts-eye">// MINIATURE D'EXEMPLE</p>
       <button className="ts-prev" onClick={onOpen} style={{ background: bg }} data-testid="theme-preview-open">
         {b.type === "video" && b.url && !/youtu/.test(b.url) && <video src={imgSrc(b.url)} autoPlay muted loop playsInline />}
-        <span className="ts-prev-dim" style={{ opacity: b.type && b.type !== "scene" ? (b.dim ?? 30) / 100 : 0 }} />
+        <span className="ts-prev-dim" style={{ opacity: b.type && b.type !== "scene" ? (b.dim ?? (b.type === "compose" ? 0 : 30)) / 100 : 0 }} />
         <span className="ts-prev-top"><b>{t.kanji} STATION NEXUS</b><i>Accueil</i><i>Univers</i><i>Salon</i></span>
         <span className="ts-prev-hero"><small>// {t.tagline || "NOUVELLE SAISON"}</small><strong>{t.name || "Ton thème"}</strong><em>Une histoire commence ici, habillée par ton thème.</em><span className="ts-prev-btns"><u>Commencer</u><s>Découvrir</s></span></span>
         <span className="ts-prev-cards">{[0, 1, 2].map((i) => <span key={i}><span /><b>Œuvre {i + 1}</b><small>Chapitre {i + 3}</small></span>)}</span>
@@ -146,6 +152,9 @@ function TypeTab({ t, set }) {
     <RevBtn kind="font" rev={rev} setRev={setRev} />
     <Field label="Casse des titres"><div className="ts-seg">{[["none", "Normale"], ["uppercase", "MAJUSCULES"]].map(([v, l]) => <button key={v} className={t.transform === v ? "on" : ""} onClick={() => set({ transform: v })}>{l}</button>)}</div></Field>
     <Range label="Espacement des lettres" value={t.spacing ?? 0} min={-0.05} max={0.3} step={0.01} unit="em" onChange={(v) => set({ spacing: v })} />
+    <h4 className="ts-sub">Titres posés sur le décor</h4>
+    <p className="ts-hint">Les titres et sous-titres de l'accueil, écrits directement sur le tableau ou le décor. En blanc, avec une ombre douce ; le décor prend un voile sombre (réglable dans Décor › Voile sombre).</p>
+    <div className="ts-seg">{[["", "Selon le thème"], ["blanc", "En blanc"]].map(([v, l]) => <button key={v || "def"} className={(t.pages?.blancs || "") === v ? "on" : ""} onClick={() => set({ pages: { ...(t.pages || {}), blancs: v }, ...(v && t.bg?.type === "compose" && !t.bg?.dim ? { bg: { ...t.bg, dim: 35 } } : {}) })} data-testid={`theme-blancs-${v || "def"}`}>{l}</button>)}</div>
   </>);
 }
 
@@ -220,6 +229,8 @@ function OptsTab({ t, set, k, opts, hint }) {
   </>);
 }
 
+// La clé du thème en cours d'édition (pour savoir quel décor est affiché maintenant)
+const themeKeyOf = () => { try { return document.documentElement.getAttribute("data-theme-key") || ""; } catch (_) { return ""; } };
 // Scène composée : chaque calque se règle séparément
 function ComposeEditor({ L, put }) {
   const a = { ...DEFAULT_LAYERS.astre, ...(L.astre || {}) };
@@ -241,12 +252,18 @@ function ComposeEditor({ L, put }) {
     {L.decor && <>
       <h4 className="ts-sub">Collection du thème {coll.length > 1 ? `· ${coll.length} décors` : ""}</h4>
       <p className="ts-hint">Un thème peut porter plusieurs décors : touche « + » sur une miniature (ou clic droit) pour l'ajouter. Le thème garde ses couleurs, sa typo et ses blocs ; seul le décor change.</p>
-      {coll.length > 1 && <div className="ts-coll">{coll.map((id) => { const d = DECORS.find((x) => x.id === id); return d && (
-        <span key={id} className={id === L.decor ? "on" : ""}><img src={d.thumb} alt="" title={d.label} onClick={() => put({ decor: id })} />{id !== L.decor && <button onClick={() => toggleCol(id)} aria-label={`Retirer ${d.label}`}>×</button>}</span>); })}</div>}
+      {coll.length > 1 && (() => { const now = decorNowIdx(themeKeyOf(L), L); const HEURES = ["Matin", "Journée", "Crépuscule", "Nuit"];
+        const move = (i, d) => { const l = [...coll]; const j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; put({ decor: l[0], decors: l.slice(1) }); };
+        return <div className="ts-coll ord">{coll.map((id, i) => { const d = DECORS.find((x) => x.id === id); return d && (
+        <span key={id} className={(i === 0 ? "on" : "") + (i === now ? " now" : "")}>
+          <em className="ts-ord">{L.decorMode === "heure" ? HEURES[i % 4] : `${i + 1}`}{i === now ? " · maintenant" : ""}</em>
+          <img src={d.thumb} alt="" title={d.label} onClick={() => move(i, -i)} />
+          <span className="ts-ordb"><button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Plus tôt">‹</button><button onClick={() => move(i, 1)} disabled={i === coll.length - 1} aria-label="Plus tard">›</button></span>
+          {i !== 0 && <button onClick={() => toggleCol(id)} aria-label={`Retirer ${d.label}`}>×</button>}</span>); })}</div>; })()}
       {coll.length > 1 && <>
         <Seg2 o={DECOR_MODES} value={L.decorMode || ""} onPick={(v) => put({ decorMode: v })} tid="theme-decor-mode" />
         {L.decorMode === "minutes" && <Range label="Changer toutes les" min={1} max={60} unit=" min" value={L.decorMin ?? 10} onChange={(v) => put({ decorMin: v })} />}
-        <p className="ts-hint">{({ "": "Fixe : le décor principal (encadré). Le public peut quand même en choisir un autre si tu le permets.", visite: "Chaque visiteur tombe sur un décor de la collection à chaque visite.", minutes: "Les décors se succèdent en fondu.", heure: "Un décor par moment de la journée, dans l'ordre de la collection : matin (6 h), journée (11 h), crépuscule (18 h), nuit (21 h). Le cadran de l'accueil suit les mêmes moments." })[L.decorMode || ""]}</p>
+        <p className="ts-hint">{({ "": "Fixe : toujours le n° 1. Range l'ordre avec ‹ ›, ou touche une miniature pour la mettre en premier.", visite: "À chaque visite, un décor au hasard dans la collection, gardé jusqu'à la fin de la visite.", minutes: "Chaque visite commence par le n° 1, puis passe au suivant toutes les X minutes, en fondu.", heure: "Le 1er au matin, le 2e en journée, le 3e au crépuscule, le 4e la nuit." })[L.decorMode || ""]}</p>
         <label className="ts-check"><input type="checkbox" checked={L.decorPublic !== false} onChange={(e) => put({ decorPublic: e.target.checked })} data-testid="theme-decor-public" /> Le public peut choisir le décor (pastille sur l'accueil)</label>
       </>}
     </>}
@@ -297,7 +314,7 @@ function BgTab({ t, sub, set }) {
       <Upload accept={b.type === "image" ? "image/*" : "video/*"} onDone={(url) => sub("bg", { url })} label={b.type === "image" ? "Importer une image" : "Importer une vidéo"} />
       {b.type === "image" && <Range label="Flou de l'image" value={b.blur ?? 0} max={30} unit="px" onChange={(v) => sub("bg", { blur: v })} />}
     </>}
-    {b.type !== "scene" && b.type !== "compose" && <Range label="Voile sombre" value={b.dim ?? 30} max={90} unit="%" onChange={(v) => sub("bg", { dim: v })} />}
+    {b.type !== "scene" && <Range label="Voile sombre" value={b.dim ?? (b.type === "compose" ? 0 : 30)} max={90} unit="%" onChange={(v) => sub("bg", { dim: v })} />}
     <h4 className="ts-sub">Réaction à la souris</h4>
     <p className="ts-hint">Sur n'importe quel fond. « Profondeur » fait suivre la souris aux calques d'un décor.</p>
     <Seg2 o={SOURIS} value={t.souris} onPick={(v) => set({ souris: v })} tid="theme-souris" />
@@ -330,12 +347,29 @@ function SoundTab({ t, set }) {
     <h4>Sons d'ambiance superposés</h4>
     <p className="ts-hint">Mélangés sous la musique. Ils se coupent à part dans le menu ♪.</p>
     <AmbientLayers t={t} set={set} />
+    <h4>Album du thème</h4>
+    <ThemeAlbum t={t} set={set} />
     <h4>Musique d'ambiance</h4>
-    <select value={t.ambience_id || ""} onChange={(e) => set({ ambience_id: e.target.value })} data-testid="theme-ambience">
+    <select value={t.ambience_id && t.ambience_id !== "-" && !isAlbumId(t.ambience_id) ? t.ambience_id : ""} onChange={(e) => set({ ambience_id: e.target.value })} data-testid="theme-ambience">
       <option value="">Garder celle choisie par le visiteur</option>
       {ambs.map((a) => <option key={a.id} value={a.id}>{a.title || a.name || a.id}</option>)}
     </select>
     <p className="ts-hint">Les ambiances se gèrent dans Réglages › Musique de la Station.</p>
+  </>);
+}
+
+// L'album que le thème lance quand on le choisit : automatique (le lien d'origine), aucun, ou n'importe quel album
+function ThemeAlbum({ t, set }) {
+  useAlbumsMeta();
+  const id = t.ambience_id || ""; const def = defaultAlbumForTheme(t.key); const cur = albumForTheme(t.key, t);
+  const pick = (v) => set({ ambience_id: v });
+  return (<>
+    <div className="ts-alb">
+      <button type="button" className={!id ? "on" : ""} onClick={() => pick("")} data-testid="theme-album-auto"><span className="ts-alb-c auto" style={def ? { backgroundImage: `url(${albumCover(albumOf(def))})` } : undefined}><em>Auto</em></span><small>{def ? albumOf(def)?.title : "Automatique"}</small></button>
+      <button type="button" className={id === "-" ? "on" : ""} onClick={() => pick("-")} data-testid="theme-album-none"><span className="ts-alb-c none"><em>Aucun</em></span><small>Pas d'album</small></button>
+      {ALBUMS.map((a) => <button type="button" key={a.key} className={isAlbumId(id) && cur === a.key ? "on" : ""} onClick={() => pick("album:" + a.key)} data-testid={`theme-album-${a.key}`}><span className="ts-alb-c" style={{ backgroundImage: `url(${albumCover(a)})` }} /><small>{a.title}</small></button>)}
+    </div>
+    <p className="ts-hint">L'album part tout seul quand un visiteur choisit ce thème. « Auto » garde le lien d'origine.</p>
   </>);
 }
 

@@ -82,12 +82,12 @@
 .sx-exp .hb-acc .pan.op .lab{opacity:1;transform:none}
 /* Au téléphone : l'accordéon devient une rangée de grandes cartes qu'on fait glisser du doigt ; un appui ouvre l'univers. */
 @media (max-width:640px),(pointer:coarse){
-  .sx-exp .hb-acc{gap:12px;height:auto;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 6px}
-  .sx-exp .hb-acc::-webkit-scrollbar{display:none}
-  .sx-exp .hb-acc .pan,.sx-exp .hb-acc .pan.op{flex:0 0 min(76vw,320px);height:min(118vw,440px);scroll-snap-align:center;transition:none}
-  .sx-exp .hb-acc .bg,.sx-exp .hb-acc .pan.op .bg{filter:saturate(.9) brightness(.8);transform:none}
-  .sx-exp .hb-acc .v,.sx-exp .hb-acc .pan.op .v{left:auto;right:12px;top:14px;transform:none;font-size:18px}
-  .sx-exp .hb-acc .lab,.sx-exp .hb-acc .pan.op .lab{opacity:1;transform:none;left:16px;right:16px;bottom:16px}
+  .sx-exp .hb-acc.car{gap:12px;height:auto;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 6px}
+  .sx-exp .hb-acc.car::-webkit-scrollbar{display:none}
+  .sx-exp .hb-acc.car .pan,.sx-exp .hb-acc.car .pan.op{flex:0 0 min(76vw,320px);height:min(118vw,440px);scroll-snap-align:center;transition:none}
+  .sx-exp .hb-acc.car .bg,.sx-exp .hb-acc.car .pan.op .bg{filter:saturate(.9) brightness(.8);transform:none}
+  .sx-exp .hb-acc.car .v,.sx-exp .hb-acc.car .pan.op .v{left:auto;right:12px;top:14px;transform:none;font-size:18px}
+  .sx-exp .hb-acc.car .lab,.sx-exp .hb-acc.car .pan.op .lab{opacity:1;transform:none;left:16px;right:16px;bottom:16px}
 }
 
 /* ---------- La une · encadrée ---------- */
@@ -454,3 +454,66 @@ html,body{overflow-x:clip}
   .sx-exp .hb-affiche .af-img{width:min(100%,340px)}
 }
 @media (prefers-reduced-motion:reduce){.sx-exp .hb-affiche .af-meta::before{animation:none}}
+
+/* Créer / modifier un univers (admin) */
+.uve-wrap{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:16px;background:rgba(6,6,8,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.uve{width:min(620px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:10px;padding:18px 20px 16px;background:var(--bg-secondary,#15161a);color:var(--text-primary,#eee);border:1px solid var(--border-c,rgba(255,255,255,.12));border-radius:16px;box-shadow:0 40px 90px -30px rgba(0,0,0,.8)}
+.uve header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.uve header small{font-size:9.5px;letter-spacing:.28em;color:var(--brand)}
+.uve header h3{margin:3px 0 0;font-size:22px}
+.uve header button{width:34px;height:34px;display:grid;place-items:center;border-radius:999px;border:1px solid var(--border-c);background:transparent;color:inherit;cursor:pointer}
+.uve-f{display:flex;flex-direction:column;gap:6px}
+.uve-f span,.uve-l{font-size:9.5px;letter-spacing:.22em;opacity:.65;margin:0}
+.uve-f input{padding:11px 12px;border-radius:10px;border:1px solid var(--border-c);background:var(--bg-primary,#0d0e11);color:inherit;font:inherit;font-size:15px}
+.uve-chips{display:flex;flex-wrap:wrap;gap:6px}
+.uve-chips button{padding:5px 10px;border-radius:999px;border:1px solid var(--border-c);background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.uve-chips button.on{border-color:var(--brand);color:var(--brand)}
+.uve-list{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0;padding-right:2px}
+.uve-it{display:flex;align-items:center;gap:12px;padding:7px 10px;border:1px solid var(--border-c);border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.uve-it.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.uve-it .cv{flex:none;width:34px;height:48px;border-radius:3px;background:color-mix(in srgb,currentColor 10%,transparent) center/cover}
+.uve-it .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.uve-it .tx b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uve-it .tx small{font-size:11.5px;opacity:.6}
+.uve-it .ck{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--border-c);color:var(--bg-primary,#000)}
+.uve-it.on .ck{background:var(--brand);border-color:var(--brand)}
+.uve footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border-c)}
+.uve footer span{flex:1 1 220px;font-size:11.5px;opacity:.6}
+.uve-ghost,.uve-main{padding:9px 14px;border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
+.uve-ghost{border:1px solid var(--border-c);background:transparent;color:inherit}
+.uve-main{border:0;background:var(--brand);color:var(--bg-primary,#000);font-weight:700}
+.uve-main:disabled{opacity:.5;cursor:default}
+/* le bouton « + Nouvel univers » dans l'en-tête du bloc, et l'appel quand il n'y a encore aucun univers */
+.hb-head .hb-add{margin-left:10px;padding:5px 11px;border-radius:999px;border:1px dashed color-mix(in srgb,currentColor 40%,transparent);background:transparent;color:inherit;font:inherit;font-size:11px;letter-spacing:.06em;cursor:pointer;opacity:.8}
+.hb-head .hb-add:hover{opacity:1;border-style:solid}
+.hb-univ-empty{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:28px 16px;border:1px dashed color-mix(in srgb,currentColor 30%,transparent);border-radius:16px;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:.85}
+
+/* Carrousel (l'ancienne présentation téléphone de l'Accordéon) : des cartes hautes qu'on fait glisser, partout */
+.sx-exp .hb-acc.car{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px}
+.sx-exp .hb-acc.car .pan,.sx-exp .hb-acc.car .pan.op{flex:0 0 clamp(240px,26vw,340px);height:clamp(360px,34vw,460px);scroll-snap-align:start}
+.sx-exp .hb-acc.car .lab{opacity:1;transform:none}
+.sx-exp .hb-acc.car .v,.sx-exp .hb-acc.car .pan.op .v{left:auto;right:14px;transform:none}
+/* Accordéon au téléphone : les panneaux se superposent en bandes (kanji + nom) ; le choisi s'ouvre en grand, sur toute la largeur.
+   (À 8 univers, des lanières côte à côte ne laissaient presque rien au panneau ouvert.) */
+.sx-exp .hb-acc .nm{display:none}
+@media (max-width:760px){
+  .sx-exp .hb-acc:not(.car){flex-direction:column;gap:6px;height:auto}
+  .sx-exp .hb-acc:not(.car) .pan{flex:none;height:62px;min-width:0;width:100%;transition:height .7s cubic-bezier(.2,.8,.2,1)}
+  .sx-exp .hb-acc:not(.car) .pan.op{height:min(122vw,520px)}
+  .sx-exp .hb-acc:not(.car) .bg{background-position:center 30%}
+  .sx-exp .hb-acc:not(.car) .pan:not(.op) .bg{filter:saturate(.75) brightness(.5)}
+  .sx-exp .hb-acc:not(.car) .pan:not(.op)::after{height:100%;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.15))}
+  .sx-exp .hb-acc:not(.car) .v{writing-mode:horizontal-tb;top:50%;left:14px;transform:translateY(-50%);font-size:20px;letter-spacing:-.04em}
+  .sx-exp .hb-acc:not(.car) .pan.op .v{top:14px;left:auto;right:14px;transform:none;writing-mode:vertical-rl;font-size:26px}
+  .sx-exp .hb-acc:not(.car) .nm{display:block;position:absolute;z-index:2;left:68px;right:14px;top:50%;transform:translateY(-50%);text-align:left;font:700 17px/1.1 var(--fontd);text-transform:var(--display-transform);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
+  .sx-exp .hb-acc:not(.car) .nm small{margin-left:8px;font:500 10px/1 var(--fontm,monospace);letter-spacing:.12em;opacity:.7}
+  .sx-exp .hb-acc:not(.car) .pan.op .nm{opacity:0}
+  .sx-exp .hb-acc:not(.car) .lab{left:18px;right:18px;bottom:20px}
+  .sx-exp .hb-acc:not(.car) .lab b{font-size:clamp(26px,8vw,38px);overflow-wrap:normal;word-break:normal}
+  .sx-exp .hb-acc:not(.car) .mini img{width:40px;height:58px}
+}
+.sx-exp .hb-acc.solo .pan{flex:1}
+/* Titres posés sur le décor en blanc (Nexus OS › Polices › Titres posés sur le décor) */
+html[data-titres-blancs="blanc"][data-route="accueil"] .sx-exp .seclabel :is(h2,.kj){color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 22px rgba(0,0,0,.4)}
+html[data-titres-blancs="blanc"][data-route="accueil"] .sx-exp .seclabel > .all{color:rgba(255,255,255,.88)!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+html[data-titres-blancs="blanc"][data-route="accueil"] .sx-exp .seclabel .lt::after{background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.15))!important}

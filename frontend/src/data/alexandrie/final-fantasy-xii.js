@@ -99,6 +99,46 @@ Et voici le secret que Balthier porte depuis le début. Balthier n'est pas son v
 
 Car Cid ne parle pas tout seul. Il parle à Venat. Venat est un être immortel, invisible pour presque tous, qui a quitté les siens pour aider les humains. C'est Venat qui a soufflé à Cid les secrets de la néthicite. Et c'est par Venat qu'on comprend enfin ce qu'est Ivalice.
 
+# Bhujerba, le Leviathan et le tombeau
+
+Après l'évasion, la route de Vaan croise celle de Penelo, enlevée par un chasseur de primes Bangaa, Ba'Gamnan, qui court après Balthier. Le groupe la poursuit jusqu'à Bhujerba, une cité libre suspendue dans le ciel, qui vit de l'extraction de magicite dans les mines de Lhusu. Dans les mines, ils croisent un garçon bien élevé qui se fait appeler Lamont, et qui pose des questions précises sur la néthicite. Ce garçon est Larsa, le fils cadet de l'empereur, venu enquêter en secret sur ce que fait son frère.
+
+@art 8
+
+Bhujerba est gouvernée par le marquis Halim Ondore, l'oncle d'Ashe par alliance. Il joue un double jeu : ami de l'empire en public, soutien discret de la résistance. Basch se montre à lui. Ondore les fait arrêter, et les livre à l'empire. On les emmène à bord du Leviathan, le vaisseau amiral d'un Juge-Magistère, Ghis.
+
+À bord, ils retrouvent Amalia, prisonnière, et c'est là qu'elle se révèle : elle est Ashe. Ghis s'est emparé de la pierre que Vaan avait volée, et l'envoie à Archadia. Le groupe se bat contre lui et s'échappe. Mais sans la pierre, Ashe n'a plus aucune preuve de son sang royal. Ondore lui conseille de rester cachée. Elle refuse. Elle part chercher les trésors du Roi-Dynaste Raithwall, qui prouveraient ce qu'elle est.
+
+Avec eux voyage désormais Vossler, le capitaine de la garde d'Ashe, son plus fidèle protecteur. Ils traversent la mer de sable, entrent dans le tombeau de Raithwall, affrontent ses gardiens, et trouvent le Fragment de l'Aube, un morceau de néthicite déifacte. À la sortie, Ghis les attend. Vossler les a trahis : il s'est entendu avec l'empire, convaincu qu'une paix humiliante vaut mieux qu'une guerre perdue. Ghis prend le fragment et tente de s'en servir. La pierre libère sa puissance d'un coup : le Leviathan, Ghis et sa flotte sont détruits. Le groupe survit de justesse. Vossler meurt en combattant ceux qu'il avait voulu sauver malgré eux.
+
+Ashe a vu, en une seconde, ce que la néthicite pouvait faire. C'est ce qu'on a fait à Nabudis.
+
+# Jahara, Eruyt et la montagne sainte
+
+Larsa les retrouve. Il propose une idée qui paraît folle : une paix entre Dalmasca et Archadia, négociée par lui, avec Ashe reconnue comme reine. Ashe résiste d'abord, puis accepte, pour protéger son peuple. Pour être reconnue sans preuve, il lui faut l'approbation d'une autorité que tout Ivalice respecte : le Gran Kiltias Anastasis, le chef de la religion d'Ivalice, qui vit au sommet du mont Bur-Omisace.
+
+@art 9
+
+La route est longue. Elle passe par Jahara, le village des Garifs, un peuple masqué qui garde les savoirs anciens sur la néthicite et dit à Ashe que ces pierres sont un fardeau. Elle passe par la forêt de Golmore et par Eruyt, le village des Viera, celui que Fran a quitté il y a des décennies. Fran y revoit sa sœur, Jote, qui lui reproche d'être partie. Sa plus jeune sœur, Mjrn, a disparu. On la retrouve dans les mines de Henne, possédée par la puissance d'une néthicite que l'empire teste sur elle. Fran, qui a perdu le lien avec la forêt en partant, découvre ce que l'exil lui a coûté. Elle ne rentre pas.
+
+Puis la neige, la faille de Paramina, et enfin Bur-Omisace, une ville de réfugiés autour d'un temple, où affluent tous ceux que la guerre a chassés.
+
+# Le coup d'État
+
+Au sommet, Ashe découvre qu'elle n'est pas seule à vouloir empêcher la guerre. Larsa a pris contact avec Al-Cid Margrace, le prince de Rozarria. Le plan est simple : annoncer qu'Ashe est vivante et reine, et convaincre le vieil empereur Gramis de ne pas entrer en guerre. Ashe récupère aussi l'Épée des Rois, une lame capable de détruire la néthicite.
+
+@art 10
+
+Le plan échoue. À Archadès, l'empereur Gramis est assassiné. On accuse le président du Sénat, Gregoroth. Vayne prend le trône. Les Juges qui pourraient lui résister sont écartés. À Bur-Omisace, le Juge-Magistère Bergan monte au temple avec ses soldats, massacre les réfugiés, tue le Gran Kiltias Anastasis, et ramène Larsa à Archadès. Le groupe abat Bergan, mais il est trop tard : il n'y a plus d'empereur à convaincre, seulement Vayne.
+
+Ashe décide d'aller au cœur de l'empire.
+
+# Draklor
+
+À Archadès, la ville verticale, le groupe pénètre dans le laboratoire de Draklor. C'est là que Balthier doit enfin dire qui il est, et retrouver le docteur Cid. Cid leur échappe, mais il laisse derrière lui des indices. Ils mènent tous au même endroit : Giruvegan, la cité perdue des dieux, et la source de toute la néthicite déifacte, le Cristal solaire.
+
+@art 11
+
 # Les Occuria et le refus d'Ashe
 
 Les dieux qui ont donné les fragments à Raithwall existent. Ils s'appellent les Occuria. Ce sont des êtres immortels qui vivent à l'écart, dans une cité cachée nommée Giruvegan. Depuis des millénaires, ils guident l'histoire des humains. Ils choisissent un roi, lui donnent la puissance, le laissent unifier le monde, puis l'abandonnent quand il ne leur sert plus. Raithwall était leur instrument. L'histoire d'Ivalice, avec ses dynasties, ses guerres et ses paix, a été en grande partie écrite par eux.
@@ -107,35 +147,43 @@ Les dieux qui ont donné les fragments à Raithwall existent. Ils s'appellent le
 
 Venat est une Occuria qui a refusé ce rôle. Elle pense que les humains doivent écrire leur histoire eux-mêmes. Pour cela, il faut briser le pouvoir des Occuria, et donc leur arme : la néthicite. En aidant Cid à fabriquer de la néthicite artificielle, Venat donne aux humains une puissance qui ne dépend plus des dieux. Et c'est Vayne, l'héritier des Solidor, que Venat et Cid ont choisi pour la porter. Vayne n'est donc pas seulement un tyran ambitieux. C'est un homme qui veut libérer l'humanité de ses maîtres invisibles, et qui le fait par la conquête.
 
-Pendant ce temps, Ashe avance. Elle a retrouvé le Fragment de l'Aube. Elle a visité le tombeau de Raithwall, dans le désert, et y a reçu la pierre de son ancêtre. Elle a vu, avec horreur, ce que la néthicite pouvait faire, quand un vaisseau de guerre impérial a été détruit d'un seul coup par la puissance du fragment. Elle a été trahie par son plus fidèle chevalier, Vossler, qui s'était allié à l'empire en croyant sauver Dalmasca par un compromis. Elle a erré, avec ses compagnons, de royaume en royaume.
-
-Et elle arrive à Giruvegan. Les Occuria la reçoivent. Ils lui proposent ce qu'ils ont proposé à Raithwall. Elle est son héritière. Ils lui donnent une arme, l'Épée des Rois, capable de tailler de nouveaux fragments dans la grande source de la néthicite, le Cristal solaire, qui se trouve au sommet d'une tour antique, le Pharos de Ridorana. Avec cette puissance, elle pourra détruire Archadia. Venger son père, son mari, son peuple. Reprendre son royaume. Devenir la nouvelle reine-instrument d'Ivalice.
+Ashe arrive à Giruvegan. Tous ses compagnons y entrent, mais elle seule voit les Occuria. Les Occuria la reçoivent. Ils lui proposent ce qu'ils ont proposé à Raithwall. Elle est son héritière. Ils lui donnent une arme, l'Épée du Pacte, capable de tailler de nouveaux fragments dans la grande source de la néthicite, le Cristal solaire, qui se trouve au sommet d'une tour antique, le Pharos de Ridorana. Avec cette puissance, elle pourra détruire Archadia. Venger son père, son mari, son peuple. Reprendre son royaume. Devenir la nouvelle reine-instrument d'Ivalice.
 
 Tout au long du voyage, Ashe a vu apparaître devant elle le fantôme de Rasler, son mari mort. Il ne parle pas. Il la regarde, il lui montre la direction. Elle croit que c'est l'esprit de Rasler qui la guide vers la vengeance. Elle découvre que ce sont les Occuria qui lui envoient cette image, pour la pousser là où ils le veulent.
 
-!! LE CHOIX D'ASHE :: Au sommet du Pharos, devant le Cristal solaire, Ashe a le pouvoir de détruire l'empire qui a tué tous les siens. Elle refuse. Elle comprend que la vengeance ferait d'elle une autre Archadia, et une servante des Occuria. Elle brise le Cristal solaire, pour que personne, ni elle, ni Vayne, ni les dieux, ne puisse plus jamais s'en servir.
+!! LE CHOIX D'ASHE :: Au sommet du Pharos, devant le Cristal solaire, Ashe a le pouvoir de détruire l'empire qui a tué tous les siens. Elle refuse. Elle comprend que la vengeance ferait d'elle une autre Archadia, et une servante des Occuria. Elle choisit de détruire le Cristal solaire, pour que personne, ni elle, ni Vayne, ni les dieux, ne puisse plus jamais s'en servir.
 
 C'est le cœur du jeu. Toute l'histoire est construite pour amener une princesse à renoncer à la vengeance qui lui est due. Les joueurs qui attendaient un héros triomphant ont été déroutés. Ceux qui y reviennent y voient l'un des récits les plus mûrs de la série : une femme qui choisit de ne pas devenir ce qu'elle combat.
 
-Le docteur Cid meurt au pied du Pharos, vaincu par son propre fils, après un combat où il refuse jusqu'au bout de se reconnaître dans Balthier. Mais Vayne a déjà pris ce qu'il voulait. Il a reçu, avec l'aide de Venat, une puissance fondée sur la néthicite artificielle, et il a une forteresse.
+# Le Pharos
+
+Pour atteindre le Cristal solaire, il faut monter le Pharos, une tour antique dressée au-dessus des cataractes de Ridorana. Un allié inattendu les y accompagne : Reddas, un pirate du ciel qui règne sur le port franc de Balfonheim, bon vivant, généreux, et qui cache un passé. Ashe n'a toujours pas décidé ce qu'elle fera là-haut.
+
+@art 12
+
+Au sommet, Gabranth les attend. Il avoue ce que Basch disait depuis le début : c'est lui qui a tué le roi Raminas, sous le visage de son frère, pour pousser Ashe vers la haine. Ils le battent. Puis le docteur Cid arrive et les affronte à son tour, avec Venat à ses côtés. Balthier se bat contre son père. Cid est vaincu, mais avant de mourir il se sert de fragments de néthicite pour canaliser toute la puissance du Cristal. La tour menace de tout emporter.
+
+C'est alors que Reddas révèle qui il était. Il s'appelait autrefois Zecht. Il était Juge-Magistère d'Archadia. C'est lui qui a déclenché le Fragment de Minuit à Nabudis, et qui a vu la ville disparaître. Il a fui, il est devenu pirate, et il porte ce souvenir depuis. Il prend l'Épée des Rois, frappe le Cristal solaire, et se sacrifie en le détruisant. La néthicite ne servira plus à personne.
+
+Mais Vayne a déjà pris ce qu'il voulait. Il a reçu, avec l'aide de Venat, une puissance fondée sur la néthicite artificielle, et il a une forteresse.
 
 # Bahamut
 
-Entre-temps, à Archadès, l'empereur Gramis est mort. Empoisonné. Vayne a accusé le Sénat, a fait exécuter les sénateurs qui s'opposaient à lui, et a pris le trône. Larsa, qui a compris, se tourne vers Ashe. La guerre entre Archadia et Rozarria est sur le point d'éclater, et Vayne veut la commencer en écrasant ce qui reste de résistance à Rabanastre.
+Al-Cid prévient Ashe : l'armée d'Archadia et la résistance d'Ondore vont s'affronter à Rabanastre. La guerre entre Archadia et Rozarria est sur le point d'éclater, et Vayne veut la commencer en écrasant ce qui reste de résistance à Dalmasca.
 
-Il a pour cela le Bahamut. C'est une forteresse volante gigantesque, un vaisseau de guerre de la taille d'une ville, alimenté par la néthicite artificielle de Cid. Il plane au-dessus de Rabanastre, prêt à anéantir la capitale de Dalmasca comme Nabudis a été anéantie.
+Il a pour cela le Bahamut. C'est une forteresse volante gigantesque, un vaisseau de guerre de la taille d'une ville, alimenté par la néthicite artificielle de Cid. La destruction du Cristal a libéré dans le ciel un immense nuage de Brume, l'énergie magique d'Ivalice, et le Bahamut l'a absorbée. Il plane au-dessus de Rabanastre, prêt à anéantir la capitale de Dalmasca comme Nabudis a été anéantie.
 
 Les alliés d'Ashe rassemblent une flotte de fortune. La résistance dalmasquienne, des navires du marquis Ondore, qui gouverne une cité libre suspendue dans le ciel, Bhujerba, et qui fut longtemps l'allié ambigu de tout le monde. Une bataille aérienne s'engage autour du Bahamut. Vaan et ses compagnons montent à bord.
 
 @art 4 | Le ciel d'Ivalice, ses vaisseaux et ses forteresses volantes.
 
-Dans la forteresse, ils affrontent d'abord Gabranth. Le Juge, déchiré entre son serment et ce qu'il a vu de Vayne, finit par se retourner contre son maître pour protéger Larsa. Il meurt réconcilié avec son frère. Puis ils affrontent Vayne lui-même. Il se bat avec une puissance démesurée, puis fusionne avec Venat et avec la machine, et devient une créature ailée de lumière et de métal. Il tombe. Il dit, en mourant, quelque chose qui ressemble à un regret de ne pas avoir pu achever ce qu'il voulait pour les hommes.
+Dans la forteresse, Basch retrouve Gabranth, qui a survécu au Pharos. Le Juge, ébranlé par la loyauté de son frère, finit par se retourner contre son maître. Plus loin, ils trouvent Vayne et Larsa qui se disputent : Larsa refuse le plan de son frère. Larsa et Gabranth se battent aux côtés du groupe contre Vayne et Venat. Gabranth meurt de ses blessures, réconcilié avec Basch. Il se bat avec une puissance démesurée, puis fusionne avec Venat et avec la machine, et devient une créature ailée de lumière et de métal. Il tombe. Ashe annonce que la guerre est finie, et Larsa prend le commandement de l'armée impériale.
 
 Le Bahamut, privé de son maître, commence à tomber sur Rabanastre. Pour l'éviter, Balthier et Fran restent à bord. Ils réparent ce qu'ils peuvent, détournent la forteresse, qui s'écrase loin de la ville. On les croit morts.
 
 L'épilogue se déroule quelque temps plus tard. Ashe est couronnée reine de Dalmasca. Larsa est devenu empereur d'Archadia, et la paix est signée avec Rozarria. Basch, que le monde croit toujours mort, a pris l'identité de son frère : il porte l'armure de Gabranth, sous le nom de Juge Noah, et il protège désormais Larsa, comme son frère l'avait fait. Personne, dans l'empire, ne sait qui est sous le casque.
 
-Et Vaan et Penelo sont devenus pirates du ciel, avec leur propre petit vaisseau. Penelo reçoit une lettre. Balthier et Fran sont vivants. Ils ont repris le Strahl, que Vaan avait gardé pour eux, et ils sont repartis vers de nouvelles aventures, en laissant un mot qui dit, en substance, qu'ils reviendront un jour le chercher. Le jeu se termine dans le ciel.
+Et Vaan et Penelo sont devenus pirates du ciel, avec leur propre petit vaisseau. Balthier et Fran sont vivants. Ils ont repris le Strahl, que Vaan avait gardé pour eux, et ils sont partis pour Bervenia. Le jeu se termine dans le ciel, quand Vaan et Penelo décollent pour aller les retrouver.
 
 On comprend alors pourquoi Vaan n'est pas le héros. Il est le témoin. Celui qui a vu l'histoire passer, qui y a participé à sa place, et qui en est sorti libre de faire sa vie. Matsuno a fait du personnage principal un regard, comme ces narrateurs de roman qui racontent la vie d'un grand homme. Le grand homme, ici, c'est une princesse qui a renoncé à se venger, un chevalier qui a pris le nom de son frère, un pirate qui a tué son père. Vaan a regardé. Toi aussi.
 

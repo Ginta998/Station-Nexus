@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { IoArrowUp, IoArrowDown, IoTrashOutline, IoAdd } from "react-icons/io5";
 import { isOeuvre, KINDS } from "@/lib/atelier";
-import { SECTIONS, scInfo, scKey, addShortcut, appShortcut, allApps } from "@/components/atelier/Shortcuts";
+import { sections, subSections, scInfo, scKey, addShortcut, appShortcut, allApps } from "@/components/atelier/Shortcuts";
 
 // Gestion des raccourcis du téléphone : ajouter, réordonner, retirer
 export default function ShortcutsManager({ at }) {
@@ -10,7 +10,8 @@ export default function ShortcutsManager({ at }) {
   const save = (l) => at.saveConfig({ shortcuts: l });
   const move = (i, d) => { const l = [...list]; [l[i], l[i + d]] = [l[i + d], l[i]]; save(l); };
   const options = [
-    ["Sections", SECTIONS.map(([k, l]) => [JSON.stringify({ t: "view", v: k }), l])],
+    ["Pages", sections().map(([k, l]) => [JSON.stringify({ t: "view", v: k }), l])],
+    ["Sous-sections", subSections().map((x) => [JSON.stringify(x), x.label])],
     ["Univers", at.universes.map((u) => [JSON.stringify({ t: "universe", id: u.id }), u.name])],
     ["Œuvres", at.items.filter(isOeuvre).map((o) => [JSON.stringify({ t: "item", id: o.id }), o.title || "Sans titre"])],
     ["Fiches & fichiers", at.items.filter((i) => !isOeuvre(i)).slice(0, 300).map((i) => [JSON.stringify({ t: "item", id: i.id }), `${KINDS[i.kind]?.kanji || ""} ${i.title || "Sans titre"}`])],

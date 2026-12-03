@@ -18,3 +18,9 @@ html[data-motion="reduced"] .nx-fog i{animation:none}
 .amb-chips{display:flex;flex-wrap:wrap;gap:5px}
 .amb-chips button{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--border-c);background:transparent;color:inherit;opacity:.5;cursor:pointer;transition:opacity .2s,border-color .2s}
 .amb-chips button.on{opacity:1;border-color:var(--brand)}
+
+/* Les pages passent devant le décor du thème (calque fixe, z-index 0). Sans position, une page est peinte DESSOUS :
+   sur les thèmes clairs (ciel, papier), le décor cachait le contenu d'« À propos », du Soutien… */
+.App>:is(.min-h-screen,.lg-page,main,[data-testid$="-page"]):not(.at-root):not(.nx-tlayer){position:relative}
+/* Voile sombre sur un décor (tableaux compris) : vraiment sombre, même sur un thème clair */
+.nx-tdim.sombre{background:linear-gradient(180deg,rgba(6,6,10,.85),#06060a 60%)}

@@ -48,13 +48,17 @@ Autour de son cou, il porte un bijou étrange, un œuf de pierre rouge avec un v
 
 # L'Âge d'or
 
-Pendant des années, la Troupe du Faucon gagne toutes les batailles pour le royaume de Midland, en guerre contre l'empire de Tudor depuis un siècle. Griffith monte. Il devient chevalier, puis général. Il s'approche de la princesse, Charlotte. La noblesse le hait. Il fait assassiner ceux qui le menacent, et Guts tient l'épée.
+Pendant des années, la Troupe du Faucon gagne toutes les batailles pour le royaume de Midland, en guerre contre l'empire de Tudor depuis un siècle.
+
+Une nuit, dans un château pris d'assaut, ils rencontrent quelque chose qui n'aurait pas dû exister. Un géant à tête de tigre, aux cornes de taureau, qui dévore les soldats : Zodd l'Immortel. Il se bat depuis trois siècles et cherche un adversaire digne de lui. Guts et Griffith l'affrontent ensemble, et survivent de justesse. Avant de s'envoler, Zodd remarque le béhélit au cou de Griffith. Il dit à Guts une phrase qui le hantera : quand le rêve de cet homme s'effondrera, la mort viendra te chercher, et tu ne pourras pas lui échapper.
+
+Une autre fois, la Troupe doit fuir, et quelqu'un doit rester en arrière. Guts reste. Seul, sur une colline, contre cent mercenaires. Il les tue tous, un par un, jusqu'au matin. Quand les autres reviennent le chercher, il est debout au milieu des cadavres, l'épée plantée dans le sol. Casca a failli tomber d'une falaise ce jour-là ; il l'a rattrapée, ils ont passé une nuit dans une grotte, et elle lui a raconté comment Griffith l'avait sauvée, enfant. C'est cette nuit-là qu'elle a commencé à le voir autrement. Griffith monte. Il devient chevalier, puis général. Il s'approche de la princesse, Charlotte. La noblesse le hait. Il fait assassiner ceux qui le menacent, et Guts tient l'épée.
 
 @art g 2
 
 Une nuit, Guts entend Griffith parler à la princesse. Griffith dit qu'il ne considère comme son ami que celui qui a son propre rêve, qui ne vit pas dans l'ombre du rêve d'un autre, qui serait prêt à s'opposer à lui pour le défendre.
 
-Guts n'a pas de rêve. Il vit dans celui de Griffith. Alors, après la grande victoire de la forteresse de Doldrey, qui met fin à la guerre, il décide de partir. Pour trouver le sien. Pour devenir l'égal de Griffith.
+Guts n'a pas de rêve. Il vit dans celui de Griffith. Alors, après la grande victoire de la forteresse de Doldrey, réputée imprenable, où Griffith tient le pont pendant que Guts abat le général ennemi, Boscogn, d'un seul coup de sa grande épée, et qui met fin à la guerre de cent ans, il décide de partir. Pour trouver le sien. Pour devenir l'égal de Griffith.
 
 Griffith le défie, comme la première fois. Cette fois, c'est Guts qui gagne. D'un seul coup, il brise l'épée de son chef. Et il s'en va.
 
@@ -65,6 +69,8 @@ Griffith ne supporte pas ce départ. La nuit même, il couche avec la princesse 
 @art 3
 
 Pendant un an, Griffith est torturé dans les profondeurs d'une tour. On lui arrache la langue. On lui tranche les tendons. On le marque. Quand la Troupe vient le délivrer, avec Guts qui est revenu en apprenant la nouvelle, ils trouvent un corps détruit, squelettique, incapable de marcher, de parler, de tenir une épée.
+
+Pendant la fuite, Guts et Casca deviennent enfin des amants, au bord d'une source, dans la forêt, une nuit. C'est un moment de tendresse rare, maladroit, timide. Ils décident que, peut-être, ils pourraient vivre autre chose. Mais un apôtre lancé par le roi, Wyald, un monstre qui rit et dévore, les traque dans les bois, et seule l'intervention de Zodd les sauve.
 
 Le rêve de Griffith est mort. Il le sait. Il tente de se tuer en se jetant d'une charrette dans une rivière. Et dans la boue, sa main retrouve le béhélit qu'il avait perdu.
 
@@ -100,6 +106,8 @@ Guts confie Casca à Godot, un vieux forgeron, et à sa fille adoptive. Godot lu
 
 Il part. Il chasse les apôtres. Il cherche Griffith.
 
+En partant, il revient une dernière fois sur le lieu de l'Éclipse. Sur une colline, sous la lune, il retrouve Griffith, renaissant de chair, entouré de démons, et Zodd qui garde son maître. Guts charge. Zodd le stoppe d'un coup. Griffith ne le regarde même pas.
+
 # Le Guerrier noir
 
 C'est par là que le manga commence, en réalité. Les premiers volumes montrent Guts en Guerrier noir, sombre, brutal, accompagné d'un petit elfe bavard, Puck, qui soigne ses blessures avec la poussière de ses ailes. L'Âge d'or vient ensuite, en flash-back, pour expliquer d'où vient tant de haine.
@@ -109,6 +117,14 @@ C'est par là que le manga commence, en réalité. Les premiers volumes montrent
 Dans ces premiers volumes, Guts n'a plus rien d'humain. Il se sert des gens. Il laisse mourir ceux qui l'aident. C'est Puck qui lui rappelle, petit à petit, qu'il était autrefois quelqu'un.
 
 Il croise de nouveau Zodd, l'Immortel, un apôtre aux cornes de taureau qu'il avait affronté du temps de la Troupe, et qui le respecte comme seul adversaire digne de lui. Et il croise le Chevalier squelette, celui qui l'a sauvé de l'Éclipse, et qui en sait plus que tout le monde. Le manga laisse entendre qu'il est un roi très ancien, Gaiseric, qui a régné il y a mille ans sur un empire englouti.
+
+# Le Comte et la petite elfe
+
+Les premiers arcs du Guerrier noir sont des contes d'horreur. Dans une ville tenue par un Comte qui torture les hérétiques, Guts découvre que le Comte est un apôtre, une limace géante, qui a sacrifié sa femme pour obtenir sa puissance, et qui aime pourtant sa fille, Theresia, plus que tout. Quand Guts l'abat, la Main de Dieu apparaît, et propose au Comte de sacrifier sa fille pour survivre. Le Comte, qui avait sacrifié sa femme sans hésiter, ne peut pas sacrifier sa fille. Il refuse. Alors les ombres l'emportent dans l'abîme, hurlant. Et Theresia, qui a tout vu, maudit Guts d'avoir détruit son monde.
+
+@art g 8
+
+Dans une vallée de brume, il affronte Rosine, une enfant qui voulait devenir une fée et qui est devenue un apôtre papillon, entourée d'enfants changés en elfes monstrueux. Une petite fille de son village, Jill, l'aimait. Guts tue Rosine. Jill regarde. Rien n'est jamais simple dans ces histoires : chaque monstre a été quelqu'un, et chacun l'a choisi.
 
 # La causalité
 
@@ -146,7 +162,7 @@ Guts, lui, s'est entouré malgré lui d'une nouvelle troupe. Isidro, un jeune vo
 
 @art g 6
 
-Ils prennent la mer vers Elfhelm, l'île du roi des elfes, où l'on dit qu'on peut guérir Casca.
+Ils prennent la mer vers Elfhelm, l'île du roi des elfes, où l'on dit qu'on peut guérir Casca. Dans la ville portuaire de Vritannis, ils embarquent sur le navire d'un noble, Roderick, qui aime Farnèse. En pleine mer, une créature immense surgit des abysses, un dieu de la mer qui avale des navires entiers. Guts entre dans son ventre, Schierke le guide par la pensée, et ils le tuent de l'intérieur. Sur une plage, la nuit, un petit garçon pâle apparaît au milieu d'eux, silencieux, qui ne quitte pas Guts et Casca. Personne ne sait d'où il vient. Le lecteur le devine.
 
 # Elfhelm
 
@@ -154,7 +170,9 @@ Ils prennent la mer vers Elfhelm, l'île du roi des elfes, où l'on dit qu'on pe
 
 @art 7
 
-Ce sont les derniers chapitres dessinés par Miura. Les suivants, publiés après sa mort, voient Griffith arriver sur l'île et emmener Casca avec lui. Guts, une fois de plus, reste avec ce qu'on lui a pris.
+Ce sont les derniers chapitres dessinés par Miura. Kentaro Miura meurt le 6 mai 2021, à cinquante-quatre ans, d'une dissection aortique. Il dessinait Berserk depuis trente-deux ans.
+
+En 2022, son ami d'enfance, le mangaka Kouji Mori, à qui Miura avait raconté la fin de l'histoire, reprend la série avec les assistants du Studio Gaga. Les chapitres qui suivent voient Griffith arriver sur Elfhelm, avec Zodd, et emmener Casca avec lui. Guts, une fois de plus, reste avec ce qu'on lui a pris. L'histoire continue, lentement, vers une fin que Miura connaissait et que Mori promet de respecter.
 
 # Ce que le manga a laissé
 

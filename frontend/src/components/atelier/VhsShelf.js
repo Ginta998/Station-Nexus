@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { IoAdd, IoClose, IoCloudUploadOutline, IoTrashOutline, IoPlay, IoArrowUp, IoArrowDown, IoSearch, IoListOutline } from "react-icons/io5";
-import { atelierApi, imgSrc } from "@/lib/atelier";
+import { atelierApi, imgSrc, filmPoster } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
 import { playLaunch, getLaunchSound, useLaunchSync } from "@/lib/launchSound";
 import { pressMenu } from "@/components/atelier/ContextMenu";
@@ -25,12 +25,17 @@ const coverOf = (r) => (r.cover ? imgSrc(r.cover) : ytThumb(r.url || r.eps?.[0]?
 const listOf = (u = "") => (u.match(/[?&]list=([\w-]+)/) || [])[1];
 const URLS = (t = "") => t.match(/https?:\/\/[^\s,;]+/g) || [];
 const isSerieEmpty = (r) => !(r.playlist || r.eps?.length);
+// Les notes d'inspiration d'une cassette : une fiche du Nexus Drive (fields.vhsNote = id de la cassette)
+export const vhsBox = (r) => ({ id: r.id, title: r.title || "Sans titre", sub: r.kind === "serie" ? (r.eps?.length ? `${r.eps.length} épisodes` : "Playlist") : (r.year || "Film"), format: "vhs", emblem: r.kanji || (r.kind === "serie" ? "連" : "映"), cote: r.kind === "serie" ? "SÉRIE" : "FILM", roomLabel: "Salon", house: "VIDÉOTHÈQUE" });
+export const vhsCover = (r) => coverOf(r);
+export const noteOf = (at, id) => (at.items || []).find((i) => i.fields?.vhsNote === id);
 
 export default function VhsShelf({ at, launch, links = [] }) {
   const { uiVolume = 0.6, muted } = useApp() || {};
   useLaunchSync();
   const tapes = (at.records || []).filter((r) => r.rk === "vhs").sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.created_at).localeCompare(String(b.created_at)));
   const [edit, setEdit] = useState(null);
+  const [note, setNote] = useState(null); // la cassette dont on écrit les notes
   const [going, setGoing] = useState(null);
 
   const play = (r) => {
@@ -47,11 +52,12 @@ export default function VhsShelf({ at, launch, links = [] }) {
   };
   useEffect(() => { if (!going) return; const t = setTimeout(() => start(going), launchDuration()); return () => clearTimeout(t); }, [going]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const box = (r) => ({ id: r.id, title: r.title || "Sans titre", sub: r.kind === "serie" ? (r.eps?.length ? `${r.eps.length} épisodes` : "Playlist") : (r.year || "Film"), format: "vhs", emblem: r.kanji || (r.kind === "serie" ? "連" : "映"), cote: r.kind === "serie" ? "SÉRIE" : "FILM", roomLabel: "Salon", house: "VIDÉOTHÈQUE" });
+  const box = vhsBox;
   const menuFor = (r) => () => ({ title: r.title, entries: [
     { label: "Lire", icon: <IoPlay size={14} />, onClick: () => play(r) },
     ...(r.kind === "serie" ? (r.eps || []).slice(0, 30).map((e, k) => ({ label: `   ${k + 1}. ${e.title || "Épisode " + (k + 1)}`, onClick: () => start(r, k) })) : []),
     { label: "Modifier la cassette", onClick: () => setEdit(r) },
+    { label: noteOf(at, r.id) ? "Mes notes d'inspiration…" : "Écrire ce qui m'inspire…", onClick: () => setNote(r) },
     "-",
     { label: "Retirer de la vidéothèque", danger: true, icon: <IoTrashOutline size={14} />, onClick: async () => { await at.removeRecord("vhs", r.id); toast.success("Cassette retirée"); } },
   ] });
@@ -64,15 +70,17 @@ export default function VhsShelf({ at, launch, links = [] }) {
       </div>
       {tapes.length === 0
         ? <p className="vh-empty">Range ici tes films et tes séries : chacun devient une cassette VHS sur l'étagère. Un clic la glisse dans le magnétoscope et ton lecteur s'ouvre. Une série enchaîne ses épisodes.</p>
-        : <div className="vh-shelf">{tapes.map((r) => (
+        : <div className="vh-shelf">{tapes.map((r) => { const n = noteOf(at, r.id); return (
           <button key={r.id} className="vh-tape" onClick={() => play(r)} {...pressMenu(menuFor(r))} data-testid={`vhs-${r.id}`} title={r.title}>
             <span className="vh-face"><Face b={box(r)} cover={coverOf(r)} /></span>
+            {n && <span className="vh-note-mk" title="Notes d'inspiration" onClick={(e) => { e.stopPropagation(); setNote(r); }}>✎</span>}
             <b>{r.title}</b><small>{r.kind === "serie" ? (r.eps?.length ? `Série · ${r.eps.length} ép.` : "Série · playlist") : "Film"}</small>
-          </button>))}
+          </button>); })}
         </div>}
       <span className="vh-plank" aria-hidden="true" />
 
       {edit && <VhsEdit at={at} r={edit} links={links} onClose={() => setEdit(null)} />}
+      {note && <VhsNotes at={at} r={note} onClose={() => setNote(null)} />}
       {going && createPortal(
         <div className="nx-launchfx f-vhs vh-go" onClick={() => start(going)} role="status" aria-label={`Lecture de ${going.title}`} data-testid="vhs-launch">
           <i className="nx-lf-glow" aria-hidden="true" />
@@ -85,7 +93,35 @@ export default function VhsShelf({ at, launch, links = [] }) {
   );
 }
 
-function VhsEdit({ at, r, links, onClose }) {
+// Ce qui inspire dans ce film : une fiche du Nexus Drive (rangée avec les autres notes, cherchable), reliée à la cassette
+export function VhsNotes({ at, r, onClose }) {
+  const it = noteOf(at, r.id);
+  const [txt, setTxt] = useState(() => (it?.content || "").replace(/<\/p>\s*<p>/g, "\n\n").replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"));
+  const [busy, setBusy] = useState(false);
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const save = async () => {
+    setBusy(true);
+    const content = txt.trim().split(/\n\s*\n/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+    try {
+      const image = filmPoster(r) || it?.image || "";
+      if (it) await at.saveItem({ ...it, content, image: image || it.image, title: it.title || `Inspiration · ${r.title}` });
+      else await at.createItem({ kind: "document", title: `Inspiration · ${r.title}`, content, image, tags: ["vidéothèque", "inspiration"], fields: { vhsNote: r.id } });
+      toast.success("Notes rangées dans le Nexus Drive"); onClose();
+    } catch (_) { toast.error("Les notes n'ont pas pu être enregistrées"); }
+    setBusy(false);
+  };
+  return createPortal(
+    <div className="sx-pick" onClick={onClose} data-testid="vhs-notes">
+      <div className="box vh-edit vh-notes" onClick={(e) => e.stopPropagation()}>
+        <div className="h"><b>Ce qui m'inspire · {r.title}</b><button className="at-icon" onClick={onClose}><IoClose size={16} /></button></div>
+        <p className="vh-notes-hint">Une scène, une façon de raconter, une surprise (l'imprévisibilité de <i>Dead End Job</i>…). Les notes sont rangées dans le Nexus Drive, avec l'étiquette « inspiration ».</p>
+        <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={10} placeholder="Ce que je retiens de ce film…" autoFocus data-testid="vhs-notes-text" />
+        <div className="vh-acts"><button className="at-btn ghost" onClick={onClose}>Annuler</button><button className="at-btn" onClick={save} disabled={busy} data-testid="vhs-notes-save">{busy ? "…" : "Ranger les notes"}</button></div>
+      </div>
+    </div>, document.body);
+}
+
+export function VhsEdit({ at, r, links, onClose }) {
   const [d, setD] = useState({ ...r, eps: (r.eps || []).map((e, i) => ({ ...e, k: i + "-" + Math.random() })), src: r.playlist && !r.eps?.length ? "playlist" : "eps" });
   const [busy, setBusy] = useState(false);
   const set = (p) => setD((o) => ({ ...o, ...p }));
@@ -147,6 +183,16 @@ function VhsEdit({ at, r, links, onClose }) {
             <input value={d.cover || ""} onChange={(e) => set({ cover: e.target.value })} placeholder="ou le lien d'une image" />
           </div>
         </div>
+        <details className="vh-more" open={!!(d.poster || d.year || d.director || d.synopsis)}>
+          <summary>Pour la page Cinéma · affiche, année, réalisation, résumé</summary>
+          <div className="vh-more-g">
+            <label>Affiche (image verticale)<input value={d.poster || ""} onChange={(e) => set({ poster: e.target.value })} placeholder="Lien d'une affiche — sinon la jaquette" data-testid="vhs-poster" /></label>
+            <ArtSearch term={d.title} label="Chercher une affiche" onPick={(u) => set({ poster: u })} />
+            <label>Année<input value={d.year || ""} onChange={(e) => set({ year: e.target.value })} placeholder="1988" inputMode="numeric" /></label>
+            <label>Réalisation<input value={d.director || ""} onChange={(e) => set({ director: e.target.value })} placeholder="Katsuhiro Ōtomo" /></label>
+            <label className="wide">Résumé<textarea rows={3} value={d.synopsis || ""} onChange={(e) => set({ synopsis: e.target.value })} placeholder="Néo-Tokyo, 2019…" /></label>
+          </div>
+        </details>
         <div className="vh-acts"><button className="at-btn ghost" onClick={onClose}>Annuler</button><button className="at-btn" onClick={save} data-testid="vhs-save">{r.id ? "Enregistrer" : "Ranger sur l'étagère"}</button></div>
       </div>
     </div>

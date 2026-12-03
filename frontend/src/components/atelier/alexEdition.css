@@ -155,3 +155,100 @@
 .ax-spd-rel button.on{border-color:var(--lab-acc,#d9b25a);background:color-mix(in srgb,var(--lab-acc,#d9b25a) 14%,transparent)}
 .ax-spd-rel i{width:26px;height:36px;border-radius:2px 4px 4px 2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 3px 0 0 rgba(0,0,0,.25)}
 .ax-spd-rel i.none{background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(127,127,127,.35) 4px 5px)}
+
+/* ================= La matière (0.72) : grain, usure, relief — pour toutes les reliures ================= */
+/* grain du papier / du cuir : un bruit très fin, posé en multiplication */
+.ed-cv::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.32;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+/* usure : arêtes un peu frottées, coins qui s'éclaircissent, une ombre de main */
+.ed-cv::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.08),inset 0 0 24px rgba(0,0,0,.28);
+  background:radial-gradient(18px 18px at 0 0,rgba(255,255,255,.14),transparent),radial-gradient(18px 18px at 100% 0,rgba(255,255,255,.1),transparent),radial-gradient(22px 22px at 100% 100%,rgba(255,255,255,.12),transparent),radial-gradient(22px 22px at 0 100%,rgba(0,0,0,.18),transparent)}
+.ed-noreflet .ed-cv::after{opacity:.6}
+
+/* --- Ornement : ivoire, gaufrage ton sur ton (relief clair en haut à gauche, ombre en bas à droite) --- */
+.ed-ornement{--ed-base:#eeebe4;--ed-ink:#8f8677;--ed-lbl:#d9d3c6}
+.ed-ornement .ed-cv{padding:0}
+.ed-ornement .ed-pat{background:linear-gradient(160deg,rgba(255,255,255,.25),rgba(0,0,0,.03) 60%,rgba(0,0,0,.07));box-shadow:inset 0 0 40px rgba(80,60,30,.12)}
+.ed-orn{position:absolute;inset:5% 5%;width:90%;height:90%;overflow:visible}
+.ed-orn g{color:color-mix(in srgb,var(--ed-base) 80%,#7a6a4c)}
+.ed-orn g.hi{color:#fff;transform:translate(-1.3px,-1.3px)}
+.ed-orn g.lo{color:rgba(50,35,15,.5);transform:translate(1.4px,1.6px)}
+.ed-orn-med{position:absolute;left:50%;top:50%;width:35%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--ed-base) 92%,#8a7a5a);
+  box-shadow:inset 1px 2px 4px rgba(60,45,20,.45),inset -1px -1px 2px rgba(255,255,255,.9),0 0 0 3px var(--ed-base),0 -1px 0 4px rgba(255,255,255,.7),0 1px 0 4px rgba(60,45,20,.25)}
+.ed-orn-med i{font-style:normal;font-size:22px;color:var(--ed-ink);text-shadow:0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(60,45,20,.3)}
+.ed-orn-med .ed-win{filter:sepia(.25) saturate(.8)}
+.ed-orn-t{position:absolute;left:12%;right:12%;bottom:7.5%;text-align:center;font-family:var(--ed-font,"Cinzel"),serif;font-size:9px;letter-spacing:.32em;text-transform:uppercase;color:var(--ed-ink);text-shadow:0 1px 0 rgba(255,255,255,.85),0 -1px 0 rgba(60,45,20,.28)}
+.ed-ornement .ed-foil{background:radial-gradient(circle at var(--fx,50%) var(--fy,30%),rgba(255,255,255,.5),transparent 40%);mix-blend-mode:soft-light}
+
+/* --- Cathédrale : bordeaux velouté, rosace découpée, or brossé --- */
+.ed-cathedrale{--ed-base:#4a0f17;--ed-ink:#f0d283;--ed-lbl:#2a070c}
+.ed-cathedrale .ed-cv{padding:0}
+.ed-cathedrale .ed-pat{background:radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.5px) 0 0/3px 3px,radial-gradient(110% 80% at 50% 40%,rgba(255,255,255,.1),rgba(0,0,0,.45) 80%)}
+.ed-cath{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.ed-cath image{filter:saturate(1.15) contrast(1.05)}
+.ed-cath-t{position:absolute;left:8%;right:8%;bottom:1.2%;text-align:center;font-family:var(--ed-font,"Cinzel"),serif;font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:var(--ed-ink);background:var(--ed-base);padding:2px 0}
+.ed-cathedrale .ed-foil{background:linear-gradient(calc(var(--fx,50%) * 1.8deg + 90deg),transparent 35%,rgba(255,236,170,.4) 50%,transparent 64%);mix-blend-mode:screen}
+
+/* --- Astral : noir mat, gravure d'or, hublot --- */
+.ed-astral{--ed-base:#0d0d10;--ed-ink:#d9b25a;--ed-lbl:#151518}
+.ed-astral .ed-cv{padding:0;color:var(--ed-ink)}
+.ed-astral .ed-pat{background:radial-gradient(120% 90% at 50% 40%,rgba(255,255,255,.05),rgba(0,0,0,.4) 80%)}
+.ed-astral-svg,.ed-astral svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ed-ink)}
+.ed-astral svg image{filter:saturate(.9) contrast(1.05)}
+.ed-astral-t{position:absolute;left:10%;right:10%;top:3.2%;text-align:center;font-family:var(--ed-font,"Cormorant Garamond"),serif;font-size:10px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--ed-ink);background:var(--ed-base);padding:0 4px;width:max-content;max-width:80%;margin:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-astral .ed-foil{background:radial-gradient(circle at var(--fx,50%) var(--fy,30%),rgba(255,226,150,.35),transparent 36%);mix-blend-mode:screen}
+
+/* --- En 3D : tranches dorées et signet de tissu pour les livres reliés --- */
+.nx-box.is-ed :is(.nx-box-edge,.nx-box-top,.nx-box-bot){background:repeating-linear-gradient(90deg,rgba(90,60,15,.35) 0 1px,transparent 1px 2px),linear-gradient(180deg,#f7e3a0,#b8862e 30%,#f0d283 55%,#8a6524 80%,#e8c873)!important;box-shadow:inset 0 0 4px rgba(60,40,10,.6)}
+.nx-box.is-ed :is(.nx-box-top,.nx-box-bot){background:repeating-linear-gradient(180deg,rgba(90,60,15,.35) 0 1px,transparent 1px 2px),linear-gradient(90deg,#f7e3a0,#b8862e 30%,#f0d283 55%,#8a6524 80%,#e8c873)!important}
+.nx-ribbon{position:absolute;left:58%;bottom:calc(var(--th) * -.2);width:calc(9px * var(--z,1));height:calc(46px * var(--z,1));transform:translateZ(calc(var(--th) / 2 - 3px)) translateY(70%);background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 30%,rgba(255,255,255,.2) 50%,transparent 70%,rgba(0,0,0,.3)),var(--rib,#7a1420);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);pointer-events:none}
+
+/* --- Le coffret à volumes (vitrine collector) --- */
+.cv-views{display:flex;gap:6px;margin:4px 0}
+.cv-views button{padding:7px 12px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:transparent;color:inherit;font:inherit;font-size:12px;border-radius:999px;cursor:pointer}
+.cv-views button.on{border-color:var(--hl,#d9b25a);background:color-mix(in srgb,var(--hl,#d9b25a) 16%,transparent)}
+.cf-stage{cursor:default;perspective:1600px}
+.cf{display:flex;flex-direction:column;align-items:center;gap:16px}
+.cf-box{position:relative;width:min(330px,74vw);aspect-ratio:330/300;transform:rotateX(14deg) rotateY(-12deg);transform-style:preserve-3d}
+.cf-tray{position:absolute;inset:0;display:flex;align-items:stretch;gap:2px;padding:10px 12px 12px;border-radius:3px;background:linear-gradient(180deg,#f4f1ea,#e3ddd0);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 18px 30px -14px rgba(0,0,0,.45),0 30px 50px -20px rgba(0,0,0,.8)}
+.cf-tray::after{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;box-shadow:inset 0 0 0 6px #f4f1ea,inset 0 0 0 7px rgba(0,0,0,.14)}
+.cf-vol{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 2px 10px;border:0;border-radius:1px;cursor:pointer;font:inherit;
+  background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.18) 35%,transparent 60%,rgba(0,0,0,.2)),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/><feColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .35 0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),var(--t);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.cf-vol:disabled{cursor:default}
+.cf.open .cf-vol:hover{transform:translateY(-14px)}
+.cf-vol b{writing-mode:vertical-rl;font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;font-weight:600;letter-spacing:.04em;white-space:nowrap;overflow:hidden;max-height:52%}
+.cf-vol small{writing-mode:vertical-rl;font-size:8.5px;letter-spacing:.08em;opacity:.75;white-space:nowrap;overflow:hidden;flex:1;min-height:0}
+.cf-lbl{flex:none;width:80%;padding:5px 0;text-align:center;font:600 10px/1.3 "Cormorant Garamond",serif;border:1px solid currentColor;opacity:.85}
+.cf-lid{position:absolute;inset:-4px;z-index:2;cursor:pointer;transition:transform 1s cubic-bezier(.6,0,.2,1),opacity .8s;transform-origin:50% 0}
+.cf-lid .ax-face{--z:1;width:100%!important;height:100%!important}
+.cf-lid .ax-face .ax-cover{width:100%!important;height:100%!important;transform:none!important}
+.cf.open .cf-lid{transform:translateY(-82%) translateZ(60px) rotateX(-58deg);opacity:0;pointer-events:none}
+.cf-toggle{align-self:center}
+@media (prefers-reduced-motion:reduce){.cf-lid{transition:opacity .3s}}
+
+/* --- Les étuis au choix (0.73) : couleur (etuiC) et dorure (etuiI) --- */
+.ed-etui{background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--et-c,#16110e) 70%,#fff 12%),var(--et-c,#16110e) 75%);color:var(--et-i,var(--ed-ink-etui,#d9b25a))}
+.ed-etui::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.ed-etui b{color:var(--et-i,#f3dc95)}
+.ed-etui.et-gaufre{--et-c:#eeebe4;color:color-mix(in srgb,var(--et-c) 82%,#6b5d45)}
+.ed-etui.et-gaufre .hi{color:#fff;transform:translate(-.8px,-.8px)}
+.ed-etui.et-gaufre .lo{color:rgba(50,35,15,.45);transform:translate(.9px,1px)}
+.ed-etui.et-gaufre .mid{color:color-mix(in srgb,var(--et-c) 80%,#7a6a4c)}
+.ed-etui.et-gaufre b,.ed-etui.et-gaufre small{color:#8f8677;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.ed-etui.et-rosace svg image{filter:saturate(1.1)}
+.ed-etui.et-uni b{font-size:28px}
+/* le choix du format dans Jaquette et reliure */
+.ax-spd-fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.ax-spd-fmt button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border:1px solid var(--lab-hair,rgba(255,255,255,.14));background:transparent;color:inherit;font:inherit;font-size:11px;cursor:pointer}
+.ax-spd-fmt button.on{border-color:var(--lab-acc,#d9b25a);background:color-mix(in srgb,var(--lab-acc,#d9b25a) 14%,transparent)}
+.fmt-ic{display:block;height:30px;background:currentColor;opacity:.75;border-radius:1px}
+.fi-livre{width:22px}.fi-bd{width:26px;height:32px!important}.fi-manga{width:18px;height:26px!important}.fi-vhs{width:20px;border-radius:2px}
+.fi-tableau{width:28px;height:30px;background:transparent!important;border:4px solid currentColor}
+.fi-vinyle{width:30px;height:30px!important;border-radius:50%;background:radial-gradient(circle,transparent 0 18%,currentColor 19%)!important}
+.fi-cd{width:30px;height:26px!important;border-radius:2px;background:linear-gradient(90deg,currentColor 0 18%,transparent 18% 22%,currentColor 22%)!important}
+/* la tranche d'un livre relié en 3D : toute la hauteur (la règle générale des tranches ne s'applique pas ici) */
+.nx-box-side.ed-side span.ed-sp{position:absolute;inset:0;max-height:none;writing-mode:horizontal-tb;transform:none;font-size:calc(var(--th) * .38);letter-spacing:normal;text-shadow:none;overflow:hidden}
+.nx-box-side.ed-side span.ed-lbl{position:relative;max-height:none;writing-mode:vertical-rl;font-size:calc(var(--th) * .42)}
+.nx-box-side.ed-side .ed-md{font-size:calc(var(--th) * .4)!important}

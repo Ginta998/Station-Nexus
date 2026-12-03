@@ -48,23 +48,23 @@ Et au sommet, une poignée de légendes : les Sifflets blancs. Ceux qui sont all
 
 # Riko
 
-Riko a douze ans. Elle est orpheline, apprentie au sifflet rouge, et elle vit dans l'orphelinat de Belchero, qui forme les enfants à devenir des pilleurs. Elle est maladroite, myope, bavarde, et passionnée par l'Abysse plus que par tout le reste.
+Riko a douze ans. Elle est orpheline, apprentie au sifflet rouge, et elle vit dans l'orphelinat de Belchero, au bord du gouffre, qui forme les enfants à devenir des pilleurs. Elle est maladroite, myope sous ses grosses lunettes, bavarde, gourmande, punie plus souvent qu'à son tour. Le soir, depuis le toit de l'orphelinat, elle regarde l'Abysse : un trou rond, immense, au milieu de la ville, d'où monte une brume bleutée, et où tombent parfois des lumières qu'on ne sait pas nommer. Elle l'aime plus que tout.
 
 @art 3
 
-Sa mère, c'est Lyza. Une Sifflet blanc légendaire, qui est descendue il y a des années et n'est jamais remontée.
-
-Un jour, une relique remonte de l'Abysse : le sifflet blanc de Lyza. Avec lui, une note : je t'attends au fond de l'Abysse.
+Sa mère, c'est Lyza l'Annihilatrice. Une Sifflet blanc légendaire, l'une des plus grandes exploratrices de son temps, qui est descendue il y a des années et n'est jamais remontée. Riko ne se souvient pas d'elle. Elle ne connaît que sa légende, et un sifflet qu'elle rêve de porter un jour.
 
 # Reg
 
-En explorant la première couche, Riko trouve un garçon inconscient, attaqué par une créature. Il a l'air humain, mais il ne l'est pas : son corps est en métal, ses bras peuvent s'allonger de plusieurs mètres, et sa paume peut tirer un rayon qui désintègre tout, au prix de deux heures de sommeil.
+Un matin, en explorant la première couche, Riko est attaquée par une créature, un énorme serpent-poisson qui sort de la roche. Un rayon de lumière traverse la falaise et pulvérise la bête. Au bout de la trace, il y a un garçon inconscient, nu, aux cheveux blancs, avec un casque étrange posé sur la tête.
 
 @art g 3
 
-Il ne se souvient de rien. Pas même de son nom. Riko l'appelle Reg, comme un chien qu'elle avait eu.
+Il a l'air humain, mais il ne l'est pas. Son corps est en métal sous la peau, ses bras peuvent s'allonger de plusieurs mètres comme des câbles, et sa paume peut tirer ce rayon qui désintègre tout, au prix de deux heures de sommeil. Il ne se souvient de rien. Pas même de son nom. Riko l'appelle Reg, comme un chien qu'elle avait eu, et le fait passer à l'orphelinat pour un enfant des environs.
 
-Riko comprend qu'il vient du fond. Qu'il est remonté. Et que s'il est remonté, elle peut descendre. Elle décide de partir, avec lui, pour ne jamais revenir.
+Puis, un jour, une relique remonte du fond par un ballon de messages : le sifflet blanc de Lyza. Avec lui, des notes, et une phrase : je t'attends au fond de l'Abysse. Riko comprend que Reg vient d'en bas. Qu'il est remonté. Et que s'il a pu remonter, elle peut descendre.
+
+Elle décide de partir, avec lui, sans le dire à personne, en sachant qu'elle ne reviendra pas. La nuit du départ, ses amis de l'orphelinat l'aident à s'enfuir. Elle descend la première couche en pleurant de joie.
 
 # La malédiction
 
@@ -74,7 +74,7 @@ Il y a une raison pour laquelle personne ne revient du fond. L'Abysse est maudit
 
 Quand on remonte, même de quelques mètres, un champ invisible, qu'on appelle le champ de force de l'Abysse, frappe le corps. Plus on est profond, plus l'effet est terrible.
 
-Dans la première couche, de légers vertiges. Dans la deuxième, des nausées, des maux de tête. Dans la troisième, des hallucinations. Dans la quatrième, une douleur immense, des saignements. Dans la cinquième, la perte des sens, de la raison. Dans la sixième, on perd son humanité, ou on meurt. Et de la septième, personne n'est jamais revenu.
+Dans la première couche, de légers vertiges. Dans la deuxième, des nausées, des maux de tête. Dans la troisième, des hallucinations. Dans la quatrième, une douleur immense, du sang qui coule par tous les pores. Dans la cinquième, la perte des sens, de la raison. Dans la sixième, on perd son humanité, ou on meurt. Et de la septième, personne n'est jamais revenu.
 
 Le voyage de Riko est donc un aller simple. Elle le sait dès le départ.
 
@@ -82,55 +82,63 @@ Le voyage de Riko est donc un aller simple. Elle le sait dès le départ.
 
 # Les couches
 
-L'Abysse est divisé en couches, chacune avec son paysage, ses créatures, sa malédiction.
+L'Abysse est divisé en couches, chacune avec son paysage, ses créatures, sa malédiction. La série les dessine avec un émerveillement qui contraste avec ce qui s'y passe : on a envie d'y aller, en sachant qu'on en mourrait.
 
 @art g 4
 
-La première, le bord de l'Abysse, avec ses falaises et ses forêts. La deuxième, la forêt de la tentation, où les arbres poussent à l'envers sous un plafond de pierre. La troisième, la grande faille, une paroi verticale de plusieurs kilomètres, pleine de grottes. La quatrième, les coupes des géants, des plantes immenses pleines d'eau, comme des calices. La cinquième, la mer des cadavres, une mer intérieure, au-dessus de laquelle se dresse un poste de recherche. La sixième, la capitale des non-revenus. La septième, le tourbillon final.
-
-Chaque couche est dessinée avec un émerveillement qui contraste avec ce qui s'y passe.
+La première, le bord de l'Abysse, avec ses falaises fleuries, ses cascades et ses ruines. La deuxième, la forêt de la tentation, où les arbres poussent à l'envers, accrochés à un plafond de pierre, avec des racines qui pendent dans le vide comme des cheveux. La troisième, la grande faille, une paroi verticale de plusieurs kilomètres, criblée de grottes, où vivent des oiseaux qui imitent les voix humaines pour attirer leurs proies. La quatrième, les coupes des géants, des plantes immenses pleines d'eau tiède, comme des calices posés dans la brume. La cinquième, la mer des cadavres, une mer intérieure, immobile, au-dessus de laquelle se dresse un poste de recherche. La sixième, la capitale des non-revenus. La septième, le tourbillon final.
 
 # Ozen
 
-Au bas de la deuxième couche, Riko et Reg rencontrent Ozen l'Inébranlable, une géante au visage de pierre, Sifflet blanc, amie et rivale de Lyza. Elle est terrifiante, cruelle, et elle teste les deux enfants presque jusqu'à la mort.
+Au bas de la deuxième couche, il y a le Camp des chercheurs, un poste avancé tenu par une femme immense, au visage de pierre, aux cheveux blancs tirés en arrière : Ozen l'Inébranlable, Sifflet blanc, ancienne élève de Lyza. Elle est terrifiante. Elle soulève Reg d'un doigt, le jette contre un mur, le casse presque.
 
 @art 5
 
-Elle leur révèle des choses. Que Riko est née dans l'Abysse, morte, et qu'on l'a ramenée à la vie grâce à une relique. Que Lyza n'est peut-être plus vivante. Que Reg a un lien avec elle, et avec ce qu'il y a en bas. Puis, à sa façon, elle les entraîne et les laisse partir.
+Elle leur révèle des choses qu'ils n'étaient pas prêts à entendre. Que Riko est née au fond de l'Abysse, morte, et que Lyza l'a ramenée à la surface dans une relique, le Berceau du désir, qui l'a fait revivre. Que c'est pour cela que Riko a été élevée en haut, loin de sa mère. Que Lyza n'est peut-être plus vivante. Que la note qui accompagnait le sifflet pouvait être fausse. Puis Ozen enferme les deux enfants dans une épreuve : survivre seuls, plusieurs jours, dans la forêt, sans aide. S'ils y arrivent, elle les laissera partir. Ils y arrivent. Elle les laisse partir, et regarde longtemps le gouffre après eux.
+
+# La grande faille
+
+La descente devient un combat. Dans la grande faille, Riko et Reg grimpent et tombent le long de parois verticales, dorment accrochés à la roche, fuient des créatures qui les chassent. Riko commence à comprendre ce que veut dire l'Abysse : la beauté ne protège de rien.
+
+@art 8
+
+Dans la quatrième couche, une créature aux dards empoisonnés transperce la main de Riko. Le poison se répand dans son bras. Reg doit choisir : remonter pour la soigner, ce qui la tuerait par la malédiction, ou rester et la regarder mourir. Riko, entre deux cris, lui dit quoi faire pour ralentir le poison, et Reg obéit en tremblant. Puis il la porte, à moitié folle de douleur, à travers la brume, en hurlant qu'on vienne les aider.
 
 # Nanachi
 
-Dans la quatrième couche, Riko est empoisonnée par une créature. Reg la porte, désespéré. Ils sont sauvés par Nanachi, un être étrange, à moitié lapin, à moitié humain, qui vit caché dans une grotte.
+Ils sont sauvés par Nanachi, un être étrange, à moitié lapin, à moitié humain, avec une voix douce et un rire bizarre, qui vit caché dans une grotte au fond d'un calice géant. Nanachi soigne Riko, avec des herbes, avec patience, et la sauve.
 
 @art g 5
 
-Nanachi est un Narehate, un être transformé par la malédiction de la sixième couche. Ce n'était pas un hasard. Nanachi et sa meilleure amie, Mitty, ont été les cobayes des expériences d'un homme qui voulait comprendre la malédiction. Nanachi a gardé sa conscience. Mitty, non : elle est devenue une créature informe, incapable de mourir, qui souffre sans fin.
+Nanachi est un Narehate, un être transformé par la malédiction de la sixième couche. Ce n'était pas un accident. Nanachi et sa meilleure amie, Mitty, ont été les cobayes des expériences d'un homme qui voulait comprendre la malédiction. Nanachi a gardé sa conscience. Mitty, non : elle est devenue une créature informe, une masse de chair avec un seul œil, incapable de mourir, qui souffre sans fin. Nanachi la garde depuis des années, la nourrit, la lave, lui parle.
 
-Nanachi demande à Reg d'utiliser son rayon. Pour libérer Mitty. C'est l'un des moments les plus déchirants de la série.
+Nanachi demande à Reg d'utiliser son rayon. Pour libérer Mitty. Reg tire. La lumière emporte Mitty, et avec elle quelque chose de Nanachi, qui reste longtemps assis dans la grotte vide. C'est l'un des moments les plus déchirants de la série. Puis Nanachi décide de descendre avec eux.
 
 # Bondrewd
 
-L'homme qui a fait cela est un Sifflet blanc : Bondrewd le Novateur. Il vit au bord de la cinquième couche, dans sa base, Idofront. Il porte un masque, il parle avec une politesse parfaite, il est entouré d'enfants qui l'appellent père.
+L'homme qui a fait cela est un Sifflet blanc : Bondrewd le Novateur. Il vit au bord de la cinquième couche, dans sa base, Idofront. Il porte un masque noir lisse, sans visage, où brille une seule fente violette. Il parle avec une politesse parfaite, il dit « merveilleux » à tout propos, il est entouré d'enfants qui l'appellent père.
 
 @art 6
 
 Bondrewd a trouvé une façon de traverser la malédiction : fabriquer, à partir d'enfants, des objets qui l'absorbent à la place de celui qui les porte. Il le fait sans haine, presque avec tendresse. Il aime sincèrement les enfants qu'il utilise. C'est ce qui le rend si effrayant : il n'est pas sadique, il est convaincu.
 
-Sa fille adoptive, Prushka, devient l'amie de Riko. Puis Bondrewd la transforme en relique. Riko porte désormais un sifflet blanc fait de ce qui reste de son amie.
+Sa fille adoptive, Prushka, devient l'amie de Riko. Elle est rieuse, impulsive, elle rêve de partir à l'aventure avec eux. Bondrewd la transforme en relique. Ce qui reste de Prushka, sa conscience peut-être, devient un sifflet blanc. Riko le porte désormais autour du cou.
 
-Reg et Nanachi affrontent Bondrewd. C'est le cœur du film Dawn of the Deep Soul.
+Reg et Nanachi affrontent Bondrewd dans les profondeurs d'Idofront. Il se relève encore et encore, parce qu'il a appris à faire passer sa conscience d'un corps à un autre. C'est le cœur du film Dawn of the Deep Soul, l'un des plus violents et des plus tristes de l'animation récente. À la fin, il laisse partir les enfants, et leur souhaite bon voyage, sincèrement.
 
 # La capitale des non-revenus
 
-Dans la sixième couche, les trois enfants découvrent un village entier de Narehate, des êtres qui ont perdu leur humanité : Ilblu. Il fonctionne selon des règles étranges, avec une monnaie faite de valeur, où l'on peut payer avec soi-même.
+Dans la sixième couche, les trois enfants franchissent un point de non-retour : remonter, désormais, les tuerait ou les transformerait. Ils découvrent un village entier de Narehate, des êtres qui ont perdu leur forme humaine : Ilblu. Il est tiède, coloré, bruyant, plein de créatures aimables et bizarres. Il fonctionne selon des règles étranges, avec une monnaie faite de valeur, où l'on peut payer avec soi-même, avec un souvenir, avec une partie de son corps.
 
 @art g 6
 
-Ilblu a une histoire. Cent cinquante ans plus tôt, une expédition venue d'un autre pays, la Ganja, est descendue jusqu'ici. Bloquée, malade, ses membres ont trouvé une relique qui exauce un souhait. Une petite fille de l'expédition, Irumyuui, a souhaité avoir des enfants. Le souhait a été exaucé, encore et encore, et l'histoire de ce qui est arrivé à ces enfants est la plus terrible du manga. Le village est né de son corps.
+Ilblu a une histoire, et c'est la plus terrible du manga. Cent cinquante ans plus tôt, une expédition venue d'un autre pays, la Ganja, est descendue jusqu'ici, menée par un homme charismatique, Wazukyan. Bloquée, empoisonnée, mourante, elle a trouvé une relique qui exauce un souhait. Une petite fille de l'expédition, Irumyuui, a souhaité avoir des enfants. Le souhait a été exaucé, encore et encore. Et les membres de l'expédition, affamés, ont mangé ces enfants pour survivre. Le village est né du corps d'Irumyuui. Une femme de l'expédition, Vueko, l'a vue souffrir et a tout raconté, dans un récit qui occupe des chapitres entiers.
 
-Une de ses enfants a survécu à tout : Faputa, la princesse des Narehate, une créature immense et redoutable, qui revient pour détruire le village et venger sa mère.
+Une des enfants d'Irumyuui a survécu à tout : Faputa, la princesse des Narehate, une créature immense, aux bras multiples, capable de se régénérer à l'infini, qui revient pour détruire le village et venger sa mère.
 
-Et Reg découvre qu'il était là, cent cinquante ans plus tôt. Qu'il connaissait Faputa. Qu'il lui avait fait une promesse.
+Et Reg découvre qu'il était là, cent cinquante ans plus tôt. Qu'il connaissait Faputa quand elle était petite. Qu'il lui avait promis de revenir pour l'aider à accomplir sa vengeance. Il l'avait oublié. Elle, non.
+
+Quand Faputa attaque, Ilblu brûle. Les Narehate se défendent, puis comprennent. Reg doit choisir entre ses amis et sa promesse. Le village tombe. Vueko meurt en retrouvant, enfin, une forme de paix. Faputa, sa vengeance accomplie, décide de suivre Reg dans la descente, comme une ombre qui le protège.
 
 # Ce qui reste à découvrir
 

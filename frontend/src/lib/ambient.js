@@ -1,8 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { imgSrc } from "@/lib/atelier";
+import { AMBIANCES, trackUrl } from "@/lib/albums";
 
 // Sons d'ambiance superposés (canal séparé de la musique et des bruitages)
-export const AMBIENTS = [["rain", "Pluie"], ["storm", "Orage"], ["wind", "Vent"], ["fire", "Feu de bois"], ["waves", "Vagues"], ["stream", "Ruisseau"], ["forest", "Forêt"], ["night", "Grillons"], ["cafe", "Café"], ["city", "Ville"], ["space", "Vaisseau"]];
+// Les sons synthétisés (toujours là), puis les vrais enregistrements de pluie et de vent (Weather Elements, CC BY 4.0),
+// lus depuis le stockage de musique (R2) : « rec-<clé> ».
+const REC_AMBIANCES = AMBIANCES.filter((a) => !a.key.startsWith("tonnerre"));
+export const AMBIENTS = [["rain", "Pluie"], ["storm", "Orage"], ["wind", "Vent"], ["fire", "Feu de bois"], ["waves", "Vagues"], ["stream", "Ruisseau"], ["forest", "Forêt"], ["night", "Grillons"], ["cafe", "Café"], ["city", "Ville"], ["space", "Vaisseau"],
+  ...REC_AMBIANCES.map((a) => ["rec-" + a.key, a.label + " · enregistrée"])];
 export const ambientLabel = (l) => l.name || AMBIENTS.find((a) => a[0] === l.id)?.[1] || "Son";
 
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } };
@@ -171,7 +176,11 @@ function sync() {
     const k = layerKey(l); const vol = l.vol ?? 0.7;
     const cur = live.get(k);
     if (cur) { cur.set(vol); continue; }
-    if (l.id === "file") {
+    if (l.id.startsWith("rec-")) { // enregistrement : lien signé, puis lecture en boucle
+      const a = new Audio(); a.loop = true; a.volume = Math.min(1, vol * st.vol); let dead = false;
+      trackUrl(`ambiance/${l.id.slice(4)}.mp3`).then((u) => { if (dead || !u) return; a.src = u; a.play().catch(() => { const go = () => !dead && a.play().catch(() => {}); window.addEventListener("pointerdown", go, { once: true }); }); }).catch(() => {});
+      live.set(k, { stop: () => { dead = true; a.pause(); a.removeAttribute("src"); }, set: (v) => { a.volume = Math.min(1, v * st.vol); } });
+    } else if (l.id === "file") {
       const a = new Audio(imgSrc(l.url)); a.loop = true; a.crossOrigin = "anonymous"; a.volume = Math.min(1, vol * st.vol); a.play().catch(() => {});
       const resume = () => a.paused && a.play().catch(() => {}); window.addEventListener("pointerdown", resume, { once: true });
       live.set(k, { stop: () => a.pause(), set: (v) => { a.volume = Math.min(1, v * st.vol); } });

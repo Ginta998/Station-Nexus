@@ -156,9 +156,61 @@ Les morceaux du Cercle, les Grandes Runes, tombent aux mains de ses enfants. Cha
 
 Rykard, pour devenir immortel, se laisse dévorer par un serpent géant et devient ce serpent. Mohg, le Présage des égouts, fonde sous terre une dynastie de sang autour d'un dieu qu'il a enlevé. Morgott, son jumeau, l'enfant à cornes que l'Ordre a rejeté, défend la capitale contre tous ses frères avec une fidélité que personne ne lui a demandée. Il n'est jamais reconnu roi.
 
-Et les deux plus forts se rencontrent. Radahn, le géant qui avait appris la magie de la gravité pour ne jamais quitter son cheval trop frêle, et qui retenait les étoiles dans le ciel, affronte Malenia, l'épée de Miquella, qui n'a jamais connu la défaite. Aucun ne cède. Alors Malenia, à bout, laisse s'ouvrir ce qu'elle avait retenu toute sa vie : la Pourriture fleurit. Une province entière, Caelid, devient un désert rouge où tout se décompose sans mourir. Radahn y erre depuis, l'esprit détruit, dévorant ses propres soldats. Malenia est ramenée endormie chez son frère.
+Et les deux plus forts se rencontrent.
+
+D'un côté, Radahn. Le Fléau des étoiles. Un géant aux cheveux rouges comme une crinière de lion, si grand qu'il a dû apprendre la magie de la gravité pour ne pas écraser son petit cheval, qu'il aimait trop pour en changer. Enfant, il avait retenu les étoiles dans le ciel, pour qu'elles ne suivent pas leur course et que le destin de sa sœur Ranni reste ouvert. Ses soldats l'adorent. Il est le plus aimé des héros de l'Entre-terre, et peut-être le plus grand.
+
+De l'autre, Malenia. Une femme mince, un bras de métal doré, un casque ailé, une seule lame. Depuis sa naissance, la Pourriture écarlate dort en elle, une maladie de dieu, que son frère Miquella tient enfermée grâce à des aiguilles d'or. Elle a appris à se battre en dansant, en vol, comme un oiseau de proie. Elle n'a jamais perdu.
+
+@art g 14
+
+Leurs armées se croisent au sud, dans les plaines de Caelid. C'est la guerre la plus terrible de l'Éclatement. Les chevaliers de Malenia, en armures blanches, contre les soldats crinière-rouge de Radahn. Les chevaux, les étendards, la pluie de météores que Radahn fait tomber d'un geste. Les deux armées se brisent l'une contre l'autre pendant des jours. Puis il ne reste que les deux chefs, face à face, sur une colline où plus rien ne bouge.
+
+Radahn se bat avec deux épées courbes immenses, et la gravité elle-même : il bondit dans le ciel et retombe comme une étoile. Malenia le frappe dix fois avant qu'il ait levé le bras, tournoie, se soigne à chaque coup porté. Ils se blessent, encore et encore. Aucun ne cède. Elle s'épuise. Il ne recule pas.
+
+Alors Malenia fait ce qu'elle s'était juré de ne jamais faire. Elle desserre ce qui tenait la Pourriture enfermée en elle. Son corps s'ouvre comme une fleur. Une immense fleur écarlate éclôt au-dessus du champ de bataille, haute comme une tour, et lâche dans l'air une poussière rouge. On appelle cette floraison l'Écarlate Aeonia.
+
+Tout ce qui respire la poussière se met à pourrir. Les soldats, les chevaux, l'herbe, la terre, le ciel. Caelid devient en une nuit un désert rouge où tout se décompose sans mourir : des chiens énormes aux chairs ouvertes, des oiseaux qui tombent, des arbres qui saignent, et un lac de pourriture au milieu. Radahn n'est pas tué. Il est pire que mort : son esprit pourrit dans son corps intact. Il erre depuis au bord de la mer, dans les dunes, entouré des cadavres de ses propres soldats, qu'il dévore. Ses étoiles sont restées immobiles.
+
+Malenia, vidée, tombe endormie au milieu de la fleur. Un de ses chevaliers, Finlay, la soulève dans ses bras et la ramène, à pied, à travers toute l'Entre-terre, entre les armées ennemies, jusqu'à l'arbre de son frère. On raconte que personne n'a pu l'arrêter. Elle dort depuis, au fond de l'Arbre sacré, et la Pourriture continue de pousser en elle, comme une fleur qui attend.
 
 La guerre n'a pas de vainqueur. La Volonté suprême se détourne de ces enfants. Et la grâce, longtemps après, revient aux yeux des morts exilés.
+
+# Les demi-dieux, un par un
+
+Le voyage du Sans-éclat est une tournée des ruines de cette famille. Chaque demi-dieu est un tombeau vivant, et chacun raconte une façon d'échouer.
+
+@art g 11
+
+**Godrick le Greffé** t'attend au sommet de Voilorage, dans un château de pierre grise battu par le vent. Il est le plus faible des héritiers, et il le sait. Alors il greffe sur son corps les bras de ceux qu'il a vaincus, des dizaines de bras, jusqu'à ressembler à une araignée d'os et de chair. Au milieu du combat, il se tranche le bras pour y coudre la tête d'un dragon. Il hurle qu'il est le seigneur de tous les seigneurs. Il meurt en demandant pardon à ses ancêtres.
+
+**Rennala**, reine de la lune pleine, flotte dans une bibliothèque immense de Raya Lucaria, sous une verrière d'étoiles, au milieu d'étudiants qui l'adorent encore. Elle berce un œuf d'ambre, celui que Radagon lui a laissé en partant. Quand tu la blesses, elle se lève, une dernière fois, et la lune se lève avec elle, énorme, glacée, au-dessus du combat.
+
+**Radahn**, le Fléau des étoiles, fut le plus grand guerrier de son temps. Il retenait les étoiles dans le ciel par sa seule magie, pour garder intact le destin de sa sœur Ranni. Tu le trouves dans un désert rouge, au bord de la mer, devenu fou, mâchant les cadavres de ses propres soldats. Pour lui offrir une mort digne, des guerriers de toute l'Entre-terre se rassemblent dans une fête de guerre, et le chargent ensemble. Quand il tombe enfin, les étoiles qu'il retenait se remettent à bouger, et une étoile filante s'écrase quelque part au loin. Le destin de Ranni reprend sa course.
+
+**Rykard**, seigneur du blasphème, voulait dévorer les dieux. Dans le Manoir du Volcan, sur le mont Gelmir, sa femme Tanith tient une confrérie d'assassins qui traquent les autres Sans-éclat. Au fond, dans la lave, il y a un serpent géant au visage d'homme. Rykard s'est laissé avaler par lui, pour vivre à jamais en lui. Il te parle avec une joie terrible. On le tue avec une lance forgée pour tuer les serpents.
+
+**Morgott**, le roi des Présages, défend la capitale seul, contre tous. Enfant, il a été jeté sous la ville parce qu'il était né avec des cornes. Il est resté fidèle à l'Ordre qui l'avait rejeté, sous un faux nom, sous un manteau de mendiant. Il t'attend dans la cour, sous l'Arbre, et te traite de « Sans-éclat » avec un mépris immense. Quand il tombe, il dit que l'Arbre refusera tout le monde, et qu'il n'y a plus rien à protéger. Il meurt sans avoir jamais été appelé roi.
+
+**Mohg**, son jumeau, a choisi l'autre voie. Il a fui sous terre, dans un palais de sang au milieu d'un lac rouge, et il y a fondé une dynastie. Il a enlevé Miquella, endormi dans son cocon, pour en faire son époux et son dieu. Il croit lui offrir une maison. Tu le trouves au pied du cocon, priant dans le sang.
+
+**Malenia**, la lame de Miquella, attend au fond de l'Arbre sacré, au bout d'une cité de branches suspendue au-dessus du vide. Elle a promis à son frère de l'attendre. Elle se lève, une main en métal, un casque ailé, une seule lame, et elle dit son nom. Elle danse. À mi-combat, la Pourriture s'ouvre en elle comme une fleur rouge immense, et elle devient la déesse de la pourriture qu'elle refusait d'être.
+
+> I am Malenia. Blade of Miquella. | Malenia, Elden Ring
+
+**Maliketh**, la Lame noire, garde la rune de la Mort depuis toujours, caché sous l'apparence d'une bête voûtée en robe de prêtre, au sommet de Farum Azula. Quand on le force à se battre, il devient une bête noire, rapide, désespérée. Il a failli : on lui a volé un fragment de la rune la nuit des couteaux noirs, et il le porte comme une faute.
+
+# Les puissances du dehors
+
+L'Ordre d'or n'est pas le seul dieu de l'Entre-terre. Autour de lui rôdent d'autres puissances, plus anciennes ou plus étrangères.
+
+@art g 12
+
+Avant Marika, une reine aux yeux sombres, la Reine aux yeux du crépuscule, portait la Mort destinée, et elle commandait à des apôtres, les Peaux-divines, qui tuent les dieux. Maliketh l'a vaincue et lui a pris la rune. Ses apôtres, vêtus de peaux de dieux cousues, rôdent encore dans les temples, et veulent rendre la mort au monde à leur façon.
+
+Il y eut aussi le Dieu déchu, celui des géants de feu. Godfrey l'a combattu dans les montagnes de glace, et sa flamme, la seule capable de brûler l'Arbre, a été enchaînée dans une forge, gardée par le dernier géant.
+
+Et sous la capitale, dans le noir, il y a les Trois Doigts, et la Flamme frénétique. Une flamme jaune, contagieuse, qui naît du désespoir et promet de tout faire fondre en une seule chose, sans douleur parce que sans personne. Ceux qui la portent ont des yeux qui brûlent. Sur une route, on croise une maison close où des gens enfermés hurlent, et une jeune femme aveugle, qui t'y conduit doucement.
 
 # Ceux qui te guident
 
@@ -252,6 +304,14 @@ On y rencontre aussi Bayle l'Épouvante, un dragon ancien, mutilé, qui hait les
 
 Et à la toute fin, sur une colline couverte de fleurs, Miquella apparaît, devenu presque dieu. Il a pris pour époux Radahn, dont il a fait revenir l'âme dans un corps nouveau. C'est le dernier combat : un géant qui fut le plus grand des héros, et un enfant qui veut régner par l'amour.
 
+# Les autres ombres
+
+Le Royaume des ombres a ses propres blessures. Les Cornus, qu'on croyait coupables, sont devenus des victimes à leur tour, et leurs derniers survivants cherchent vengeance. Une sainte, Romina, a laissé la Pourriture fleurir dans une église de pétales rouges. Une chevalière carienne, Rellana, la sœur jumelle de Rennala, a quitté sa lune pour combattre aux côtés de Messmer. Au fond d'un manoir, un homme, Midra, a été le seigneur de la Flamme frénétique, et il ne lui reste qu'une volonté : résister encore un peu au feu qui le mange.
+
+@art 11
+
+Et dans un ciel déchiré, on trouve Metyr, la Mère des Doigts, une main géante couchée dans les étoiles, qui attend des nouvelles de ses enfants et ne reçoit plus que du silence. La Volonté suprême ne répond plus à personne.
+
 # Miquella, ou la bonté qui dévore
 
 Il reste une figure, que l'extension a placée au centre, et qui est la plus fine de toute l'œuvre.
@@ -266,7 +326,17 @@ Dans l'extension, tu marches sur ses traces, et tu trouves ce qu'il a laissé de
 
 Et tu comprends, avec ceux qui le suivaient et que son charme vient de quitter, ce que valait cet amour. Ils l'aimaient parce qu'il les y contraignait. Le sang versé par Mohg, l'enlèvement, la guerre de Radahn : le jeu laisse entendre que Miquella a tout arrangé, pour obtenir le corps et l'époux dont son ascension avait besoin.
 
+Quand tu l'affrontes, Radahn est ressuscité dans un corps neuf, et Miquella flotte au-dessus de lui, lumineux. Ils combattent ensemble, comme des époux. Quand ils tombent, la lumière s'éteint sur la colline de fleurs. Tu viens de tuer le dieu de la bonté. Personne, autour de toi, ne te remercie.
+
 Regarde le parallèle. Marika a bâti un monde sans mort après avoir vu mourir les siens. Son fils veut bâtir un monde sans cruauté, et pour y parvenir il retire à chacun la liberté de ne pas l'aimer. Un dieu qui a jeté son amour pour faire régner l'amour. Le jeu te demande de l'arrêter, lui, le plus doux de tous. C'est sa leçon la plus dure.
+
+# Après l'Arbre
+
+L'histoire de l'Entre-terre ne s'est pas arrêtée avec l'extension. En 2025, FromSoftware a sorti Elden Ring Nightreign, un jeu à plusieurs, qui se passe dans un monde parallèle, une terre de nuits où des Seigneurs de la nuit menacent un pays entier. Ce n'est pas une suite : c'est une autre version, comme un rêve fait à partir des mêmes matériaux. La même année, un film en prises de vues réelles a été annoncé, réalisé par Alex Garland.
+
+@art g 13
+
+Mais l'essentiel est là, dans le jeu de 2022 et dans son extension de 2024 : une déesse qui a brisé son propre monde, des enfants qui se sont entre-dévorés, et un mort qui revient d'exil pour choisir ce qui vient après.
 
 # Ce que tu peux en prendre
 

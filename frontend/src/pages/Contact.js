@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { StationMark } from "@/components/StationLogo";
 import { useQuery } from "@tanstack/react-query";
 import { IoArrowBack, IoMail, IoLogoInstagram, IoLogoYoutube, IoCreateOutline, IoSaveOutline, IoCloudUploadOutline } from "react-icons/io5";
 import { toast } from "sonner";
@@ -52,7 +53,7 @@ export default function Contact() {
 
         <div className="flex flex-col items-center text-center mb-10 fade-up">
           <div className="w-28 h-28 rounded-full overflow-hidden border mb-4 flex items-center justify-center relative" style={{ borderColor: "var(--brand)", background: "var(--bg-secondary)" }}>
-            {s.avatar ? <img src={s.avatar} alt="" className="w-full h-full object-cover" /> : <span className="font-display text-4xl" style={{ color: "var(--brand)" }}>天</span>}
+            {s.avatar ? <img src={s.avatar} alt="" className="w-full h-full object-cover" /> : <span style={{ display: "block", height: 72 }}><StationMark /></span>}
             {edit && <label className="absolute inset-0 flex items-center justify-center cursor-pointer" style={{ background: "rgba(0,0,0,0.5)" }}><IoCloudUploadOutline size={24} style={{ color: "#fff" }} /><input type="file" accept="image/*" hidden onChange={(e) => onAvatar(e.target.files?.[0])} /></label>}
           </div>
           {edit ? (

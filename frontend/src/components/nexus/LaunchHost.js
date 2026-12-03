@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { listCreations, listCategories, posterUrl, bgUrl } from "@/lib/api";
-import { playLaunch, getLaunchSound } from "@/lib/launchSound";
+import { playLaunch, getLaunchSound, launchFormatOf } from "@/lib/launchSound";
 import { useApp } from "@/context/AppContext";
 import Box3D from "@/components/nexus/Box3D";
 import { EtuiLaunch, edOf } from "@/components/atelier/AlexEdition";
@@ -52,7 +52,7 @@ export default function LaunchHost() {
       try { [posterUrl(id, it.updated_at), it.has_bg ? bgUrl(id, it.updated_at) : null].filter(Boolean).forEach((u) => { const im = new Image(); im.decoding = "async"; im.src = u; im.decode?.().catch(() => {}); }); } catch (_) {}
       quickR.current = !!ev.detail?.quick;
       sfx?.("select");
-      playLaunch(muted ? 0 : uiVolume, getLaunchSound(x.format === "vhs" || x.format === "vinyle" ? x.format : "livre"));
+      playLaunch(muted ? 0 : uiVolume, getLaunchSound(launchFormatOf(x.format)));
       if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { go(x); return; }
       setLaunch(x);
     };
@@ -74,7 +74,7 @@ export default function LaunchHost() {
   return createPortal(
     <div className={"nx-launchfx f-" + launch.format + (leaving ? " out" : "")} onClick={() => go(launch)} data-testid="nx-launchfx" role="status" aria-label={`Lancement de ${launch.title}`}>
       <i className="nx-lf-glow" aria-hidden="true" />
-      <div className="nx-lf-obj">{edOf(launch)?.etui ? <EtuiLaunch b={launch} em={launch.emblem}><Face b={launch} cover={launch.cover} /></EtuiLaunch> : <Box3D b={launch} cover={launch.cover} open />}</div>
+      <div className="nx-lf-obj">{edOf(launch)?.etui ? <EtuiLaunch b={launch} em={launch.emblem} cover={launch.cover}><Face b={launch} cover={launch.cover} /></EtuiLaunch> : <Box3D b={launch} cover={launch.cover} open />}</div>
       <p className="nx-lf-t"><span className="mono">{CTA[launch.format] || CTA.livre}</span>{launch.title}</p>
       <small className="mono nx-lf-skip">TOUCHE OU CLIC POUR PASSER</small>
     </div>, document.body);

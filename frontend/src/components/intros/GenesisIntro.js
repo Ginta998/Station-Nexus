@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
+import { LOGO } from "@/lib/logoPaths";
+import { StationMark, StationWord, StationTagline } from "@/components/StationLogo";
 
 // Splash public « Genèse » : une galaxie naît d'un point de lumière, tourne, puis ses étoiles
-// viennent dessiner le 天 et l'anneau du favicon. Onde de choc, puis le nom de la Station.
+// viennent dessiner la silhouette du lapin Stationexus. Onde de choc, le lapin net apparaît, puis le nom de la Station.
 // Toutes les couleurs viennent du thème actif (--brand, --brand-2).
 
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -28,30 +30,15 @@ function sprite([r, g, b]) {
   x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return c;
 }
 
-// Le 天 est tracé en trait fin (Noto Sans JP Thin, chargé pour ce seul caractère).
-const KFONT = (px) => `100 ${px}px "Noto Sans JP","Hiragino Sans","Yu Gothic","Microsoft YaHei",sans-serif`;
-const KHREF = "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100&text=%E5%A4%A9&display=block";
-let fontReady = null;
-function kanjiFont() {
-  // la feuille de style doit être chargée avant de demander la police, sinon le navigateur répond tout de suite avec la police de secours
-  fontReady = fontReady || new Promise((res) => {
-    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = KHREF;
-    l.onload = () => (document.fonts ? document.fonts.load(KFONT(64), "天") : Promise.resolve()).then(res, res);
-    l.onerror = res; document.head.appendChild(l);
-  });
-  return Promise.race([fontReady, new Promise((r) => setTimeout(r, 1300))]);
-}
-
-// Points du 天 (sur le trait fin) et de l'anneau, à l'échelle de l'écran.
-function targets(cx, cy, R, fs) {
-  const pts = [];
-  const S = Math.round(fs * 1.3); const off = document.createElement("canvas"); off.width = off.height = S;
-  const o = off.getContext("2d"); o.fillStyle = "#fff"; o.textAlign = "center"; o.textBaseline = "middle";
-  o.font = KFONT(fs); o.fillText("天", S / 2, S / 2);
-  const d = o.getImageData(0, 0, S, S).data; const step = Math.max(2, Math.round(fs / 110));
-  for (let y = 0; y < S; y += step) for (let x = 0; x < S; x += step) if (d[(y * S + x) * 4 + 3] > 90) pts.push([cx - S / 2 + x, cy - S / 2 + y, 0]);
-  const ring = Math.round(R * 0.9);
-  for (let i = 0; i < ring; i++) { const a = (i / ring) * Math.PI * 2; pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R, 1]); }
+// Points de la silhouette du lapin (corps + visière), à l'échelle de l'écran : la tête fait 2,4 R de haut.
+const BUN = { x: 286, y: 64, w: 430, h: 570 };
+function targets(R) {
+  const pts = []; const hb = R * 2.4; const k = hb / BUN.h; const S = Math.ceil(hb) + 4;
+  const off = document.createElement("canvas"); off.width = off.height = S;
+  const o = off.getContext("2d"); o.translate((S - BUN.w * k) / 2, 2); o.scale(k, k); o.translate(-BUN.x, -BUN.y);
+  o.fillStyle = "#fff"; o.fill(new Path2D(LOGO.body), "evenodd"); o.fill(new Path2D(LOGO.inner), "evenodd");
+  const d = o.getImageData(0, 0, S, S).data; const step = Math.max(2, Math.round(hb / 150));
+  for (let y = 0; y < S; y += step) for (let x = 0; x < S; x += step) if (d[(y * S + x) * 4 + 3] > 90) pts.push([x - S / 2, y - S / 2 - R * 0.05, 0]);
   return pts;
 }
 
@@ -60,15 +47,15 @@ export function GenesisAnim({ children }) {
   useEffect(() => {
     const el = cv.current; if (!el) return undefined;
     const g = el.getContext("2d");
-    const dpr = Math.min(window.innerWidth < 700 ? 1.5 : 2, window.devicePixelRatio || 1);
+    const dpr = Math.min(window.innerWidth < 700 ? 1.25 : 1.5, window.devicePixelRatio || 1);
     // Géométrie mesurée sur le canvas lui-même : le dessin et le texte partagent les mêmes coordonnées
     // (zoom aA, barre d'adresse du téléphone, rotation). Le titre et le bouton sont posés par variables CSS.
-    let W = 0, H = 0, m = 1, cx = 0, cy = 0, R = 1, fs = 1;
+    let W = 0, H = 0, m = 1, cx = 0, cy = 0, R = 1;
     const fit = () => {
       W = el.clientWidth; H = el.clientHeight; el.width = W * dpr; el.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
       const th = root.current?.querySelector(".gx-title")?.offsetHeight || 80; const rh = 150; // titre, puis bienvenue + bouton
       R = Math.max(34, Math.min(Math.min(W, H * 0.9) * 0.21, (H - th - rh - 64) / 2.64));
-      cy = Math.max(R * 1.32 + 14, Math.min(H * 0.35, H - 20 - rh - th - R * 1.32)); cx = W / 2; m = R / 0.21; fs = R * 1.02;
+      cy = Math.max(R * 1.32 + 14, Math.min(H * 0.35, H - 20 - rh - th - R * 1.32)); cx = W / 2; m = R / 0.21;
       const st = root.current?.style; if (!st) return;
       st.setProperty("--gx-cy", `${cy}px`); st.setProperty("--gx-r", `${R}px`);
       st.setProperty("--gx-ty", `${cy + R * 1.32}px`); st.setProperty("--gx-ry", `${Math.min(cy + R * 1.32 + th + 22, H - rh + 10)}px`);
@@ -78,7 +65,7 @@ export function GenesisAnim({ children }) {
     root.current?.style.setProperty("--gx-a", `rgb(${A})`); root.current?.style.setProperty("--gx-b", `rgb(${B})`);
     const spr = [sprite(A), sprite(B), sprite([255, 255, 255])];
     const deep = A.map((v) => Math.round(2 + v * 0.03)).join(",");
-    const small = W < 700; const N = small ? 1000 : 2300;
+    const small = W < 700; const N = small ? 620 : 1400;
     // rayons et cibles en proportion (de m et de R) : un redimensionnement ne casse rien
     const P = Array.from({ length: N }, (_, i) => {
       const arm = i % 3; const r = Math.pow(Math.random(), 0.55) * 0.5;
@@ -89,29 +76,17 @@ export function GenesisAnim({ children }) {
         vx: 0, vy: 0,
       };
     });
-    const stars = Array.from({ length: 260 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() }));
+    const stars = Array.from({ length: small ? 120 : 200 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() }));
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const t0 = performance.now(); let raf = 0; let placed = false;
-    // Les cibles du 天 sont posées dès que la police fine est là (au plus tard avant la convergence)
-    const place = () => { if (placed) return; placed = true; const goal = targets(0, 0, R, fs).sort(() => Math.random() - 0.5); goal.slice(0, Math.min(goal.length, N - 300)).forEach((q, i) => { P[i].t = [q[0] / R, q[1] / R, q[2]]; }); };
-    kanjiFont().then(place);
+    // Les cibles (silhouette du lapin) sont posées juste avant la convergence
+    const place = () => { if (placed) return; placed = true; const goal = targets(R).sort(() => Math.random() - 0.5); goal.slice(0, Math.min(goal.length, N - 120)).forEach((q, i) => { P[i].t = [q[0] / R, q[1] / R, q[2]]; }); };
 
-    // Le trait net : 天 fin, anneau d'un pixel, graduations qui tournent lentement, trois crochets en contre-sens
+    // Le trait net : le lapin en SVG (.gx-bun) apparaît par-dessus ; ici une simple lueur derrière lui
     const drawCrisp = (t, k) => {
-      g.globalCompositeOperation = "lighter"; g.lineCap = "round";
-      g.strokeStyle = `rgba(${A},${0.95 * k})`; g.lineWidth = 1.1; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = `rgba(255,255,255,${0.35 * k})`; g.lineWidth = 0.6; g.beginPath(); g.arc(cx, cy, R * 1.075, 0, Math.PI * 2); g.stroke();
-      const rot = t * 0.06; g.strokeStyle = `rgba(${B},${0.75 * k})`;
-      for (let i = 0; i < 120; i++) {
-        const a = (i / 120) * Math.PI * 2 + rot; const big = i % 10 === 0; const r0 = R * 1.075, r1 = r0 + R * (big ? 0.07 : 0.028);
-        g.lineWidth = big ? 1 : 0.6; g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke();
-      }
-      g.strokeStyle = `rgba(${A},${0.8 * k})`; g.lineWidth = 1.4;
-      for (let j = 0; j < 3; j++) { const a = -t * 0.12 + (j * Math.PI * 2) / 3; g.beginPath(); g.arc(cx, cy, R * 1.24, a, a + 0.55 * k); g.stroke(); }
-      g.globalCompositeOperation = "source-over";
-      g.save(); g.globalAlpha = k; g.font = KFONT(fs); g.textAlign = "center"; g.textBaseline = "middle";
-      g.shadowColor = `rgb(${A})`; g.shadowBlur = 22; g.fillStyle = "#fff"; g.fillText("天", cx, cy);
-      g.shadowBlur = 6; g.fillText("天", cx, cy); g.restore();
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6);
+      gr.addColorStop(0, `rgba(${A},${0.22 * k})`); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
     };
 
     const frame = (now) => {
@@ -144,7 +119,7 @@ export function GenesisAnim({ children }) {
         let alpha = clamp((t - 0.2 - p.d * 0.6) / 0.4);
         const e = ease(clamp((t - 1.45 - p.d) / 1.05));
         if (p.t) {
-          // Vers le 天 : trajectoire courbe (on garde l'élan de la rotation)
+          // Vers la silhouette : trajectoire courbe (on garde l'élan de la rotation)
           const bx = cx + p.t[0] * R, by = cy + p.t[1] * R;
           const sw = Math.sin(e * Math.PI) * (rr * 0.35 + 30);
           const nx = -(by - y), ny = bx - x; const nl = Math.hypot(nx, ny) || 1;
@@ -172,16 +147,16 @@ export function GenesisAnim({ children }) {
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", onResize); };
   }, []);
 
-  const letters = "STATION NEXUS".split("");
   return (
     <div className="gx-root" ref={root}>
       <canvas ref={cv} className="gx-cv" aria-hidden="true" />
       <div className="gx-rays" />
       <div className="gx-shock" /><div className="gx-shock b" />
       <div className="gx-flash" />
+      <div className="gx-bun"><StationMark expr="emerveille" wink={false} className="gx-b1" /><StationMark expr="clin" wink={false} className="gx-b2" /></div>
       <div className="gx-title">
-        <div className="gx-word">{letters.map((c, i) => <span key={i} style={{ animationDelay: `${2.75 + i * 0.045}s` }}>{c === " " ? " " : c}</span>)}</div>
-        <div className="gx-sub">Entre dans la Station</div>
+        <div className="gx-word2 bx-w-rise" style={{ "--t": "2750ms" }}><StationWord letters /></div>
+        <div className="gx-sub"><StationTagline /></div>
       </div>
       {children}
     </div>

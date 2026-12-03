@@ -70,3 +70,44 @@ body:has(.at-appwin.cine-win) .nx-launcher:not(.open){display:none}
 .cine-prevnote{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:#eee;background:radial-gradient(circle at 50% 40%,#1b1d24,#000 70%);font-size:15px;line-height:1.5}
 .cine-prevnote b{font-size:18px}
 .cine-prevnote a{color:#fff;border:1px solid rgba(255,255,255,.35);padding:9px 16px;border-radius:4px;text-decoration:none}
+
+/* ===== La salle de cinéma (0.72) : l'écran au milieu, rideaux de velours, fauteuils, la lueur de l'image ===== */
+.at-appwin.cine-win{animation:cineFade .45s ease both}
+@keyframes cineFade{from{opacity:0}to{opacity:1}}
+.cine.salle{background:radial-gradient(120% 80% at 50% 30%,#1a0d0f,#060304 70%)}
+.cine-room{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.cr-glow{position:absolute;left:50%;top:44%;width:min(80vw,130vh);aspect-ratio:16/9;transform:translate(-50%,-50%) scale(1.25);background:var(--glow,radial-gradient(#334,#000)) center/cover;filter:blur(60px) saturate(1.4);opacity:.45;transition:opacity .6s}
+.lum-noir .cr-glow{opacity:.25}.lum-allumee .cr-glow{opacity:.6}
+.cr-curt{position:absolute;top:0;bottom:0;width:15vw;background:repeating-linear-gradient(90deg,#5a0c14 0 1.6vw,#8a1622 2.4vw,#4a0911 3.2vw),linear-gradient(#000,#000);box-shadow:inset 0 0 60px rgba(0,0,0,.8);animation:crOpen 1.6s cubic-bezier(.6,0,.2,1) both}
+.cr-curt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),transparent 30%,transparent 70%,rgba(0,0,0,.6))}
+.cr-curt.l{left:0;transform-origin:left}.cr-curt.r{right:0;transform-origin:right}
+@keyframes crOpen{from{width:50.5vw}to{width:15vw}}
+.cr-valance{position:absolute;left:0;right:0;top:0;height:7vh;background:repeating-linear-gradient(90deg,#6e1019 0 2vw,#8f1a25 3vw,#5a0c14 4vw);box-shadow:0 6px 20px rgba(0,0,0,.7);clip-path:polygon(0 0,100% 0,100% 70%,97% 100%,94% 70%,91% 100%,88% 70%,85% 100%,82% 70%,79% 100%,76% 70%,73% 100%,70% 70%,67% 100%,64% 70%,61% 100%,58% 70%,55% 100%,52% 70%,49% 100%,46% 70%,43% 100%,40% 70%,37% 100%,34% 70%,31% 100%,28% 70%,25% 100%,22% 70%,19% 100%,16% 70%,13% 100%,10% 70%,7% 100%,4% 70%,1% 100%,0 70%)}
+.cr-seats{position:absolute;left:-2%;right:-2%;bottom:-4vh;height:18vh;background:
+  radial-gradient(ellipse 3.2vw 7vh at 50% 100%,#0b0507 98%,transparent) 0 0/6.4vw 100% repeat-x,
+  radial-gradient(ellipse 3.2vw 6vh at 50% 100%,#140a0c 98%,transparent) 3.2vw 4vh/6.4vw 100% repeat-x;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.06))}
+.lum-allumee .cine-room{background:radial-gradient(ellipse at 50% 0,rgba(255,210,160,.12),transparent 60%)}
+.lum-noir .cr-curt,.lum-noir .cr-seats{filter:brightness(.05);opacity:.12}
+.lum-noir.salle{background:#000}
+.lum-noir .cr-glow{opacity:.12}
+/* l'écran : 16:9, centré, avec son cadre et la lumière du projecteur */
+.cine.salle :is(iframe,video,.cine-prevnote),.cine.salle .cine-hit{position:absolute;z-index:1;left:50%;top:44%;right:auto;bottom:auto;width:min(66vw,112vh);height:auto;aspect-ratio:16/9;transform:translate(-50%,-50%);border:0}
+.cine.salle :is(iframe,video,.cine-prevnote){box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 80px rgba(0,0,0,.8),0 0 120px rgba(255,255,255,.05)}
+.cine.salle .cine-hit{z-index:2}
+.cine.salle .cine-top,.cine.salle .cine-bot{opacity:1!important;transform:none!important;z-index:3}
+.cine.salle .cine-bot{background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
+.cine.salle .cine-big{top:44%}
+@media (max-width:760px){.cine.salle :is(iframe,video,.cine-prevnote),.cine.salle .cine-hit{width:94vw;top:42%}.cr-curt{width:4vw}@keyframes crOpen{from{width:50.5vw}to{width:4vw}}}
+.cine-opts{display:flex;flex-direction:column;min-width:180px}
+.cine-opts small{padding:8px 12px 4px;font-size:9px;letter-spacing:.18em;opacity:.55}
+@media (prefers-reduced-motion:reduce){.cr-curt{animation:none}}
+/* plus de rideau du haut ; la lumière d'ambiance (les bords de l'image débordent autour de l'écran) */
+.cr-valance{display:none}
+.cr-amb{position:absolute;left:50%;top:44%;width:min(66vw,112vh);aspect-ratio:16/9;transform:translate(-50%,-50%);opacity:0;transition:opacity .8s,box-shadow .25s linear;pointer-events:none}
+.room-ambiance .cr-amb{opacity:1;box-shadow:-60px 0 120px 30px var(--amb-l,#223),60px 0 120px 30px var(--amb-r,#223),0 -50px 110px 20px var(--amb-t,#223),0 50px 110px 20px var(--amb-b,#223)}
+.room-ambiance:not(.amb-on) .cr-amb{box-shadow:none}
+.room-ambiance .cr-glow{opacity:.75;transform:translate(-50%,-50%) scale(1.45);filter:blur(70px) saturate(1.6)}
+.room-ambiance.amb-on .cr-glow{opacity:.35}
+.room-ambiance{background:#050506}
+.room-ambiance.lum-noir .cr-amb{opacity:.75}.room-ambiance.lum-allumee .cr-amb{opacity:1;filter:brightness(1.2)}
+@media (max-width:760px){.cr-amb{width:94vw;top:42%}}

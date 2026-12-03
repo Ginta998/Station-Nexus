@@ -11,7 +11,7 @@ const AXES = { "IM Fell English": ":ital@0;1", "UnifrakturMaguntia": "", "Specia
 export const fontHref = (f) => `https://fonts.googleapis.com/css2?family=${f.replace(/ /g, "+")}${AXES[f] ?? ":ital,wght@0,400;0,700;1,400"}&display=swap`;
 
 const L = {
-  gothique: { d: "IM Fell English", r: "Spectral", p: "#16110f", p2: "#0e0a09", p3: "#060404", ink: "#e9dccb", ink2: "#a5927b", acc: "#b3262e", orn: "✠", tex: "vignette" },
+  gothique: { d: "IM Fell English", r: "Spectral", p: "#16110f", p2: "#0e0a09", p3: "#060404", ink: "#e9dccb", ink2: "#a5927b", acc: "#b3262e", orn: "✦", tex: "vignette" },
   cendre: { d: "Cinzel", r: "Spectral", p: "#15120c", p2: "#0d0b07", p3: "#060503", ink: "#ebe0c4", ink2: "#a8997a", acc: "#c9a24a", orn: "✦", tex: "vignette" },
   givre: { d: "Cinzel", r: "Spectral", p: "#e7e4dc", p2: "#d6d3ca", p3: "#bdb9ae", ink: "#20262c", ink2: "#5d6670", acc: "#46667c", orn: "◆", tex: "frost" },
   washi: { d: "Shippori Mincho", r: "Spectral", p: "#efe8d8", p2: "#e1d8c4", p3: "#cdc2aa", ink: "#1d1a17", ink2: "#6d6457", acc: "#b3261e", orn: "〇", tex: "washi" },
@@ -50,6 +50,7 @@ const B = {
   sekiro: ["washi", { orn: "隻" }],
   "xenoblade-chronicles": ["givre", { d: "Marcellus", acc: "#c5302f", orn: "◬" }],
   "final-fantasy-xii": ["sable", { d: "Cinzel", acc: "#b8862b", orn: "✶" }],
+  "final-fantasy-xiv": ["nuit", { d: "Cinzel", acc: "#6fa8dc", orn: "✦" }],
   "final-fantasy-xiii": ["givre", { d: "Michroma", acc: "#4d7fbf", p: "#e8edf3", p2: "#d6dde6", p3: "#bcc6d2", orn: "◇" }],
   "air-gear": ["neon", { acc: "#4fe3ff", orn: "✈" }],
   "psycho-pass": ["terminal", { acc: "#2fd3c4" }],
@@ -84,7 +85,7 @@ const B = {
   alien: ["terminal", { d: "Michroma", p: "#0c0f0d", p2: "#080a09", ink: "#d6e0d3", ink2: "#7f8c7c", acc: "#86d07e", orn: "◬", tex: "scan" }],
   "blade-runner": ["neon", { d: "Rajdhani", p: "#0f1118", p2: "#0a0b11", ink: "#e6e3ef", ink2: "#8e8a9e", acc: "#ff8a3d", orn: "◆", tex: "grain" }],
   "fear-hunger": ["gothique", { d: "IM Fell English", p: "#120e0c", p2: "#0b0807", ink: "#e2d6c6", ink2: "#968774", acc: "#9a2a22", orn: "☾", tex: "vignette" }],
-  "warhammer-40-000": ["gothique", { d: "Cinzel", p: "#15120e", p2: "#0d0b08", ink: "#e8dcc2", ink2: "#9c8e73", acc: "#c9a24a", orn: "✠", tex: "grain" }],
+  "warhammer-40-000": ["gothique", { d: "Cinzel", p: "#15120e", p2: "#0d0b08", ink: "#e8dcc2", ink2: "#9c8e73", acc: "#c9a24a", orn: "✦", tex: "grain" }],
   "twin-peaks": ["ombre", { d: "Playfair Display", p: "#1a0d0e", p2: "#120809", p3: "#070303", ink: "#eee1d6", ink2: "#a08c84", acc: "#c8312b", orn: "◭", tex: "vignette" }],
   "mad-max": ["sable", { d: "Anton", p: "#d8b47c", p2: "#c69f64", p3: "#a9844b", ink: "#2a1608", ink2: "#6e4a26", acc: "#c2410c", orn: "✹", tex: "sand" }],
   "la-horde-du-contrevent": ["givre", { d: "Cormorant Garamond", p: "#e6e9e6", p2: "#d4d9d6", p3: "#b9c0bc", ink: "#1f2a2e", ink2: "#5c6a6e", acc: "#3f6f82", orn: "≋", tex: "frost" }],
@@ -101,7 +102,7 @@ const B = {
   stavisky: ["presse", { d: "Playfair Display", acc: "#2d5b4a", orn: "◆" }],
   boulanger: ["presse", { acc: "#2c3f7a" }],
   robespierre: ["revolution"],
-  "saint-just": ["revolution", { acc: "#8f1f1f", orn: "✠" }],
+  "saint-just": ["revolution", { acc: "#8f1f1f", orn: "✦" }],
   danton: ["revolution", { acc: "#5a3a1c", orn: "✶" }],
   "rumba-congolaise": ["presse", { d: "Playfair Display", p: "#efe2c6", p2: "#e0cfac", p3: "#c8b38a", acc: "#b5401f", orn: "♫" }],
   meroe: ["papyrus", { d: "Cinzel", acc: "#8a2d14", orn: "▲" }],
