@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { stripHtml } from "@/lib/atelier";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm } from "@/components/atelier/LabDialog";
-import { AXES, STATUTS, HORIZONS, SEEDS, CONSEILS, QUESTIONS } from "@/data/vision";
+import { AXES, STATUTS, HORIZONS, SEEDS, SEED_V, CONSEILS, QUESTIONS } from "@/data/vision";
 import "@/components/atelier/vision.css";
 
 // ============ Vision ============
@@ -14,7 +14,6 @@ const AX = Object.fromEntries(AXES.map(([k, l, kj]) => [k, { l, kj }]));
 const ST = Object.fromEntries(STATUTS);
 const HZ = Object.fromEntries(HORIZONS);
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const SEEDED = "nx-vision-seeded";
 let seeding = false;
 
 export default function VisionView({ at, open }) {
@@ -29,23 +28,26 @@ export default function VisionView({ at, open }) {
   const pick = (k) => { setAxe(k); try { localStorage.setItem("nx-vision-axe", k); } catch (_) {} if (k) setNewAxe(k); };
   const view = (m) => { setMode(m); try { localStorage.setItem("nx-vision-mode", m); } catch (_) {} };
 
-  // Premier passage : la page se remplit des pistes de départ (une seule fois, sur tous les appareils)
+  // Premier passage (pas encore de cap) : la page se remplit des pistes de départ.
+  // Quand les pistes de départ changent de version, celles que tu n'as jamais touchées sont remplacées.
+  const capV = cap ? cap.fields.vision.seedV || 1 : 0;
   useEffect(() => {
-    if (all.length || seeding) return;
-    try { if (localStorage.getItem(SEEDED)) return; } catch (_) {}
+    if (seeding || !at.data || capV >= SEED_V) return;
     seeding = true;
     (async () => {
       try {
-        await at.createItem({ kind: "note", title: "", content: "", tags: ["vision"], fields: { vision: { cap: true, h1: "", h3: "", h10: "" } } });
-        for (const [a, title, text, horizon, impact] of SEEDS) {
-          await at.createItem({ kind: "note", title, content: `<p>${esc(text)}</p>`, tags: ["vision"], fields: { vision: { axe: a, statut: "idee", horizon, impact, seed: true } } });
+        let c = cap;
+        if (!c) c = await at.createItem({ kind: "note", title: "", content: "", tags: ["vision"], fields: { vision: { cap: true, h1: "", h3: "", h10: "" } } });
+        for (const it of ideas.filter((i) => i.fields.vision.seed && !i.fields.vision.pin && (i.fields.vision.statut || "idee") === "idee")) await at.removeItem(it.id);
+        for (const [a, title, html, horizon, impact] of SEEDS) {
+          await at.createItem({ kind: "note", title, content: html, tags: ["vision"], fields: { vision: { axe: a, statut: "idee", horizon, impact, seed: true, seedV: SEED_V } } });
         }
-        try { localStorage.setItem(SEEDED, "1"); } catch (_) {}
-        toast.success(`Ta page Vision est prête : ${SEEDS.length} pistes pour démarrer`);
+        if (c) await at.saveItem({ ...c, fields: { ...c.fields, vision: { ...c.fields.vision, seedV: SEED_V } } });
+        toast.success(`${SEEDS.length} pistes stratégiques ajoutées à ta vision`);
       } catch (_) { toast.error("Les pistes n'ont pas pu être créées"); }
       seeding = false;
     })();
-  }, [all.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [capV, !!at.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setV = (it, p) => at.saveItem({ ...it, fields: { ...it.fields, vision: { ...it.fields.vision, ...p } } }).catch(() => toast.error("Pas enregistré"));
   const add = async (title, a = newAxe, body = "") => {
@@ -83,7 +85,7 @@ export default function VisionView({ at, open }) {
       onClick={() => open(it.id)} {...pressMenu(menu(it))} data-testid={`vision-card-${it.id}`}>
       <p className="vi-k mono"><span className="kj">{AX[v.axe]?.kj}</span>{AX[v.axe]?.l || "—"}{v.pin && <IoPin size={11} />}{v.seed && <span className="vi-seed" title="Piste proposée au départ"><IoSparklesOutline size={10} /></span>}</p>
       <h3>{it.title || "Sans titre"}</h3>
-      {x && <p className="vi-x">{x.slice(0, 220)}{x.length > 220 ? "…" : ""}</p>}
+      {x && <p className="vi-x">{x.slice(0, 300)}{x.length > 300 ? "…" : ""}</p>}
       <footer>
         <button type="button" className={"vi-st s-" + (v.statut || "idee")} title="Changer le statut" onClick={(e) => { e.stopPropagation(); const i = STATUTS.findIndex(([k]) => k === (v.statut || "idee")); setV(it, { statut: STATUTS[(i + 1) % STATUTS.length][0] }); }} data-testid={`vision-st-${it.id}`}>{ST[v.statut || "idee"]}</button>
         <span className="mono">{HZ[v.horizon] || ""}</span>

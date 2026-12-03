@@ -300,7 +300,7 @@ export function AppProvider({ children }) {
   const loadAlbumTrack = useCallback(async (a, key, i) => {
     const al = albumOf(key); if (!al || !al.tracks.length) return false;
     await loadMusicStatus();
-    const N = al.tracks.length; let k = i ?? (hourTrack(al) >= 0 ? hourTrack(al) : albumPos(key)); k = ((k % N) + N) % N;
+    const N = al.tracks.length; let k = i ?? (hourTrack(al) >= 0 ? hourTrack(al) : jbRef.current?.mode === "shuffle" ? Math.floor(Math.random() * N) : albumPos(key)); k = ((k % N) + N) % N; // en aléatoire, le premier morceau est tiré au sort
     // seuls les morceaux présents sur le serveur (ou R2) jouent : on passe à celui d'après
     let tries = 0; while (!hasTrack(al.tracks[k].file) && tries++ < N) k = (k + 1) % N;
     if (!hasTrack(al.tracks[k].file)) return false;

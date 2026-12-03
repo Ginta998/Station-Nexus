@@ -1,6 +1,21 @@
 {
- "version": "1.0.0",
+ "version": "1.0.1",
  "patches": [
+  {
+   "v": "1.0.1",
+   "date": "2026-12-03",
+   "title": "Vision : des pistes stratégiques, et le jukebox vraiment aléatoire",
+   "groups": {
+    "Amélioré": [
+     "Vision : 12 pistes stratégiques détaillées remplacent les 39 petites idées (lancement en Saison 0, trois portes, bêta créateurs, économie en trois étages, positionnement, Katana Kid, transmission, une saison un monde, S.A.M locomotive, le pont Tengoku Dojo, ton temps). Les anciennes pistes jamais touchées sont remplacées toutes seules.",
+     "Vision : cartes et panneaux beaucoup moins transparents, plus lisibles sur les fonds clairs.",
+     "Jukebox aléatoire : quand un album démarre (au changement de thème par exemple), le premier morceau est tiré au sort au lieu de reprendre toujours au même."
+    ],
+    "Corrigé": [
+     "Vision : les pistes ne disparaissent plus si la page a été ouverte sur un autre navigateur ; elles se recréent tant que le cap n'existe pas."
+    ]
+   }
+  },
   {
    "v": "1.0.0",
    "date": "2026-12-03",

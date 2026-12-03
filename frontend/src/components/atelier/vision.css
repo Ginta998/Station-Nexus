@@ -1,5 +1,5 @@
 /* Vision : la boussole de l'Atelier */
-.vi-root{--vi-line:var(--lab-hair,rgba(255,255,255,.12));--vi-acc:var(--lab-acc,var(--brand));--vi-card:color-mix(in srgb,var(--text-primary) 4%,transparent)}
+.vi-root{--vi-line:var(--lab-hair,rgba(255,255,255,.12));--vi-acc:var(--lab-acc,var(--brand));--vi-card:color-mix(in srgb,var(--bg-primary) 90%,transparent);--vi-card2:color-mix(in srgb,var(--bg-primary) 72%,transparent)}
 .vi-root .kj{font-family:"Noto Serif JP",serif;opacity:.7;margin-right:6px}
 .vi-cap{position:relative;display:grid;gap:18px;padding:22px;margin:18px 0 16px;border:1px solid var(--vi-line);background:linear-gradient(135deg,color-mix(in srgb,var(--vi-acc) 10%,transparent),transparent 60%),var(--vi-card);border-radius:var(--radius-base,10px);overflow:hidden}
 .vi-cap::before{content:"志";position:absolute;right:-8px;top:-30px;font:900 180px/1 "Noto Serif JP",serif;opacity:.05;pointer-events:none}
@@ -17,18 +17,19 @@
 .vi-capture select{background:var(--vi-card);color:var(--text-primary);border:1px solid var(--vi-line);border-radius:var(--radius-base,10px);padding:0 10px;font:inherit;font-size:13px}
 .vi-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .vi-axes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
-.vi-axes button,.vi-modes button{flex:none;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border:1px solid var(--vi-line);background:transparent;color:var(--text-secondary);font-size:12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.vi-axes button,.vi-modes button{flex:none;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border:1px solid var(--vi-line);background:var(--vi-card);color:var(--text-secondary);font-size:12px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .vi-axes button i{font-style:normal;font-size:10px;opacity:.6;margin-left:4px}
 .vi-axes button.on,.vi-modes button.on{color:var(--text-primary);border-color:var(--vi-acc);background:color-mix(in srgb,var(--vi-acc) 14%,transparent)}
 .vi-modes{display:flex;gap:6px;flex:none}
 .vi-modes button{padding:7px 9px}
 .vi-board{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
-.vi-col{display:flex;flex-direction:column;gap:10px;min-height:120px;padding:10px;border:1px dashed transparent;border-radius:var(--radius-base,10px);background:color-mix(in srgb,var(--text-primary) 2%,transparent)}
+.vi-col{display:flex;flex-direction:column;gap:10px;min-height:120px;padding:10px;border:1px dashed transparent;border-radius:var(--radius-base,10px);background:var(--vi-card2)}
 .vi-col.drop{border-color:var(--vi-line)}
 .vi-col h4{font-size:10px;letter-spacing:.24em;opacity:.7;display:flex;justify-content:space-between;margin:2px 2px 4px}
 .vi-col h4 i{font-style:normal}
-.vi-wall{columns:300px;column-gap:12px}
+.vi-wall{columns:340px;column-gap:14px}
 .vi-wall .vi-card{break-inside:avoid;margin-bottom:12px}
+.vi-card,.vi-cap,.vi-q,.vi-tips figure{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .vi-card{position:relative;display:grid;gap:8px;padding:14px 14px 12px;border:1px solid var(--vi-line);background:var(--vi-card);border-radius:var(--radius-base,10px);cursor:pointer;transition:transform .15s,border-color .15s}
 .vi-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--vi-acc) 60%,var(--vi-line))}
 .vi-card.pin{border-left:2px solid var(--vi-acc)}
@@ -36,7 +37,8 @@
 .vi-card h3{font-size:15px;line-height:1.3;margin:0}
 .vi-k{display:flex;align-items:center;gap:4px;font-size:10px;letter-spacing:.18em;opacity:.65;margin:0;text-transform:uppercase}
 .vi-seed{margin-left:auto;opacity:.6}
-.vi-x{font-size:12.5px;line-height:1.55;color:var(--text-secondary);margin:0}
+.vi-x{font-size:13px;line-height:1.6;color:var(--text-primary);opacity:.82;margin:0}
+.vi-empty{background:var(--vi-card2);border-radius:var(--radius-base,10px)}
 .vi-card footer{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.12em;color:var(--text-secondary)}
 .vi-st{padding:3px 9px;border-radius:999px;border:1px solid var(--vi-line);background:transparent;color:var(--text-primary);font-size:10.5px;letter-spacing:.06em;cursor:pointer}
 .vi-st.s-creuser{border-color:color-mix(in srgb,var(--vi-acc) 50%,transparent)}
@@ -46,7 +48,7 @@
 .vi-imp i{width:6px;height:6px;border-radius:50%;border:1px solid currentColor;opacity:.5}
 .vi-imp i.on{background:var(--vi-acc);border-color:var(--vi-acc);opacity:1}
 .vi-empty{font-size:12px;opacity:.5;text-align:center;padding:18px 6px;margin:0}
-.vi-q{margin:26px 0 8px;padding:22px;border:1px solid var(--vi-line);border-radius:var(--radius-base,10px);background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--vi-acc) 14%,transparent),transparent 55%)}
+.vi-q{margin:26px 0 8px;padding:22px;border:1px solid var(--vi-line);border-radius:var(--radius-base,10px);background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--vi-acc) 14%,transparent),transparent 55%),var(--vi-card)}
 .vi-q>span{font-size:10px;letter-spacing:.24em;opacity:.6}
 .vi-q p{font-family:var(--font-display,inherit);font-size:clamp(18px,2.2vw,24px);line-height:1.35;margin:10px 0 16px}
 .vi-q-a{display:flex;gap:8px;flex-wrap:wrap}
