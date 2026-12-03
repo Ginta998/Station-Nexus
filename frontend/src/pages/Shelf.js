@@ -1,3 +1,4 @@
+import MobileMenu from "@/components/MobileMenu";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -37,6 +38,7 @@ export default function Shelf() {
       <header className="sh-h">
         <button className="sh-back" onClick={() => nav(-1)} aria-label="Retour"><IoArrowBack size={18} /></button>
         <div><p className="sh-k">TA COLLECTION</p><h1>Mon étagère</h1><p className="sh-sub">Ce que tu as terminé, ce que tu as commencé. La station range toute seule, au fil de tes lectures, dans ce navigateur.</p></div>
+        <span className="sh-menu"><MobileMenu /></span>
       </header>
       {rows.length === 0 && <p className="sh-empty">Ton étagère est vide pour l'instant. Ouvre une œuvre et lis-la : elle viendra se ranger ici.</p>}
       {reading.length > 0 && <section><h2>En cours <small>{reading.length}</small></h2><div className="sh-row">{reading.map((x) => (

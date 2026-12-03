@@ -99,9 +99,9 @@ export default function ThemeRuntime() {
   // panneau de lecture de la page affichée
   useEffect(() => {
     const seg = loc.pathname.split("/")[1] || "accueil";
-    const lk = { "a-propos": "lecture_a_propos", journal: "lecture_journal", planning: "lecture_planning", etagere: "lecture_etagere" }[seg] || "lecture_autres";
+    const lk = { "a-propos": "lecture_a_propos", journal: "lecture_journal", planning: "lecture_planning", etagere: "lecture_etagere", partager: "lecture_partager" }[seg] || "lecture_autres";
     document.documentElement.setAttribute("data-pg-lecture", /^(accueil|atelier|oeuvre)$/.test(seg) ? "aucun" : pages[lk] || "verre");
-  }, [loc.pathname, pages.lecture_a_propos, pages.lecture_journal, pages.lecture_planning, pages.lecture_etagere, pages.lecture_autres]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [loc.pathname, pages.lecture_a_propos, pages.lecture_journal, pages.lecture_planning, pages.lecture_etagere, pages.lecture_partager, pages.lecture_autres]); // eslint-disable-line react-hooks/exhaustive-deps
   const first = useRef(true);
   useEffect(() => {
     const el = document.documentElement; const seg = loc.pathname.split("/")[1] || "accueil";

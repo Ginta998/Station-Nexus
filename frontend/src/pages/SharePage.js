@@ -1,3 +1,4 @@
+import MobileMenu from "@/components/MobileMenu";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -43,6 +44,7 @@ export default function SharePage() {
       <header className="sh-h">
         <button className="sh-back" onClick={() => nav(-1)} aria-label="Retour"><IoArrowBack size={18} /></button>
         <div><p className="sh-k">FAIRE CONNAÎTRE</p><h1>Partager</h1><p className="sh-sub">Une belle carte pour chaque œuvre et chaque sortie, aux couleurs de son monde : pour une story, un post, ou un message. Le lien envoyé montre l'affiche dans WhatsApp, Messages et Discord.</p></div>
+        <span className="sh-menu"><MobileMenu /></span>
       </header>
 
       <section className="shp-station">

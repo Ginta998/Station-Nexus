@@ -54,6 +54,7 @@ export const PAGES = {
   lecture_journal: { label: "Panneau de lecture · Journal de bord", o: LECTURE },
   lecture_planning: { label: "Panneau de lecture · Planning", o: LECTURE },
   lecture_etagere: { label: "Panneau de lecture · Étagère", o: LECTURE },
+  lecture_partager: { label: "Panneau de lecture · Partager", o: LECTURE },
   lecture_autres: { label: "Panneau de lecture · Autres pages", o: LECTURE },
   transition: { label: "Passage d'une page à l'autre", o: [["", "Direct"], ["fondu", "Fondu"], ["voile", "Voile"], ["iris", "Iris"], ["eyecatch", "Eyecatch (anime 80s)"]] },
 };
