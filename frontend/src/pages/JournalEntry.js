@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { IoArrowBack, IoCreateOutline, IoTrashOutline, IoClose, IoBookOutline, IoRadioOutline } from "react-icons/io5";
+import { IoHome, IoArrowBack, IoCreateOutline, IoTrashOutline, IoClose, IoBookOutline, IoRadioOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { getJournalEntry, listJournal, listJournalCategories, listCreations, deleteJournalEntry, mediaUrl, posterUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
@@ -42,6 +42,7 @@ export default function JournalEntry() {
       <div className={"jr-hero" + (e.cover ? "" : " nocover")} style={e.cover ? { backgroundImage: `url(${mediaUrl(e.cover)})` } : { "--jc": cat?.color || "var(--brand)" }}>
         <div className="jr-hero-top max-w-6xl mx-auto px-5 md:px-10">
           <button data-testid="journal-entry-back" onClick={() => { sfx("back"); nav("/journal"); }} className="jr-btn" aria-label="Retour au journal"><IoArrowBack /></button>
+          <button data-testid="journal-entry-home" onClick={() => { sfx("nav"); nav("/"); }} className="jr-btn" aria-label="Accueil"><IoHome /></button>
           <div className="flex items-center gap-2">
             {isAdmin && <button data-testid="journal-entry-edit" onClick={() => nav(`/journal/${id}/modifier`)} className="jr-btn"><IoCreateOutline /> Modifier</button>}
             {isAdmin && <button data-testid="journal-entry-delete" onClick={del} className="jr-btn" aria-label="Supprimer"><IoTrashOutline /></button>}

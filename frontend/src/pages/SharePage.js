@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { IoArrowBack, IoShareSocialOutline, IoCopyOutline, IoSparklesOutline } from "react-icons/io5";
+import { IoHome, IoArrowBack, IoShareSocialOutline, IoCopyOutline, IoSparklesOutline } from "react-icons/io5";
 import { listCreations, listCategories, posterUrl, getCreation, getSettings, shareLink } from "@/lib/api";
 import { WT_BASE, worldThemeOf } from "@/lib/worldThemes";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
@@ -42,7 +42,7 @@ export default function SharePage() {
   return (
     <main className="sh shp" data-testid="share-page">
       <header className="sh-h">
-        <button className="sh-back" onClick={() => nav(-1)} aria-label="Retour"><IoArrowBack size={18} /></button>
+        <div className="sh-nav"><button className="sh-back" onClick={() => nav(-1)} aria-label="Retour"><IoArrowBack size={18} /></button><button className="sh-back" data-testid="share-home" onClick={() => nav("/")} aria-label="Accueil"><IoHome size={17} /></button></div>
         <div><p className="sh-k">FAIRE CONNAÎTRE</p><h1>Partager</h1><p className="sh-sub">Une belle carte pour chaque œuvre et chaque sortie, aux couleurs de son monde : pour une story, un post, ou un message. Le lien envoyé montre l'affiche dans WhatsApp, Messages et Discord.</p></div>
         <span className="sh-menu"><MobileMenu /></span>
       </header>

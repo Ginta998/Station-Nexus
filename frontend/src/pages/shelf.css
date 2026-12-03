@@ -34,3 +34,4 @@
 .shp-t{display:flex;flex-direction:column;gap:2px}.shp-t b{font-size:15px}.shp-t small{font-size:12px;color:var(--text-secondary)}
 @media (max-width:600px){.shp-grid{grid-template-columns:minmax(0,1fr)}}
 .sh-menu{margin-left:auto;flex-shrink:0}
+.sh-nav{display:flex;gap:8px;flex:none}

@@ -2,7 +2,7 @@ import MobileMenu from "@/components/MobileMenu";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { IoArrowBack, IoCheckmarkCircle, IoTrashOutline } from "react-icons/io5";
+import { IoHome, IoArrowBack, IoCheckmarkCircle, IoTrashOutline } from "react-icons/io5";
 import { listCreations, listCategories, posterUrl } from "@/lib/api";
 import { shelfState, unmarkDone, markDone } from "@/lib/shelf";
 import { Face } from "@/components/atelier/AlexCore";
@@ -36,7 +36,7 @@ export default function Shelf() {
   return (
     <main className="sh" data-testid="shelf-page">
       <header className="sh-h">
-        <button className="sh-back" onClick={() => nav(-1)} aria-label="Retour"><IoArrowBack size={18} /></button>
+        <div className="sh-nav"><button className="sh-back" onClick={() => nav(-1)} aria-label="Retour"><IoArrowBack size={18} /></button><button className="sh-back" data-testid="shelf-home" onClick={() => nav("/")} aria-label="Accueil"><IoHome size={17} /></button></div>
         <div><p className="sh-k">TA COLLECTION</p><h1>Mon étagère</h1><p className="sh-sub">Ce que tu as terminé, ce que tu as commencé. La station range toute seule, au fil de tes lectures, dans ce navigateur.</p></div>
         <span className="sh-menu"><MobileMenu /></span>
       </header>
