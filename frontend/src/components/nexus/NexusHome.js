@@ -76,6 +76,8 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
 
   // Coups de cœur : les œuvres marquées d'un cœur, de la plus récente à la plus ancienne
   const favs = useMemo(() => { const byId = Object.fromEntries(books.map((x) => [x.id, x])); return [...favorites].reverse().map((id) => byId[id]).filter(Boolean); }, [books, favorites]);
+  const [pile, setPile] = useState(() => { try { return localStorage.getItem("nx-pile") || "wish"; } catch (_) { return "wish"; } });
+  useEffect(() => { try { localStorage.setItem("nx-pile", pile); } catch (_) {} }, [pile]);
   // Ma liste : les œuvres attendues ; une nouvelle du journal de bord (publiée après l'ajout) les marque « NOUVEAU »
   const wished = useMemo(() => { const byId = Object.fromEntries(books.map((x) => [x.id, x])); return [...wishlist].reverse().map((id) => byId[id]).filter(Boolean); }, [books, wishlist]);
   const [news, setNews] = useState({}); // id → dernière entrée nouvelle
@@ -198,34 +200,34 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
         </section>
       )}
 
-      {wished.length > 0 && !query && (
-        <section className="nx-quick nx-favs nx-wish" data-testid="nx-wish">
-          <div className="seclabel"><div className="lt"><h2>Ma liste</h2><span className="kj">待</span></div><span className="mono nx-favn">{wished.length} À VENIR</span></div>
+      {(wished.length > 0 || favs.length > 0) && !query && (() => { const t = pile === "favs" && favs.length ? "favs" : wished.length ? "wish" : "favs"; return (
+        <section className="nx-quick nx-favs nx-pile" data-testid="nx-pile">
+          <div className="seclabel"><div className="lt"><h2>Ta pile</h2><span className="kj">{t === "wish" ? "待" : "愛"}</span></div>
+            <div className="nx-pile-tabs" role="tablist">
+              {wished.length > 0 && <button type="button" role="tab" aria-selected={t === "wish"} className={t === "wish" ? "on" : ""} onClick={() => setPile("wish")} data-testid="nx-pile-wish">Ma liste <i>{wished.length}</i></button>}
+              {favs.length > 0 && <button type="button" role="tab" aria-selected={t === "favs"} className={t === "favs" ? "on" : ""} onClick={() => setPile("favs")} data-testid="nx-pile-favs">Coups de cœur <i>{favs.length}</i></button>}
+            </div>
+          </div>
           <div className="nx-qrow">
-            {wished.map((x) => (
+            {t === "wish" ? <>
+              {wished.map((x) => (
               <button key={x.id} className="nx-qcard" onClick={() => { if (news[x.id]) { markSeen(x.id); nav(`/journal/${news[x.id].id}`); } else start(x); }} {...pressMenu(menuFor(x))} data-testid={`nx-wish-${x.id}`}>
                 <span className="nx-qart"><Face b={x} cover={covers[x.id]} upcoming={x.up} />{news[x.id] && <i className="nx-wish-new mono">NOUVEAU</i>}</span>
                 <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {x.roomLabel.toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">{news[x.id] ? `✦ ${news[x.id].title || "JOURNAL DE BORD"}` : "◷ DANS TA LISTE"}</small></span>
               </button>
             ))}
-          </div>
-        </section>
-      )}
-
-      {favs.length > 0 && !query && (
-        <section className="nx-quick nx-favs" data-testid="nx-favs">
-          <div className="seclabel"><div className="lt"><h2>Coups de cœur</h2><span className="kj">愛</span></div><span className="mono nx-favn">{favs.length} ŒUVRE{favs.length > 1 ? "S" : ""}</span></div>
-          <div className="nx-qrow">
+            </> : <>
             {favs.map((x) => (
               <button key={x.id} className="nx-qcard" onClick={() => start(x)} {...pressMenu(menuFor(x))} data-testid={`nx-fav-${x.id}`}>
                 <span className="nx-qart"><Face b={x} cover={covers[x.id]} upcoming={x.up} /><em><IoPlay size={16} /></em></span>
                 <span className="nx-qtx"><small className="mono">{FMT_LABEL[x.format]} · {x.roomLabel.toUpperCase()}</small><b>{x.title}</b><small className="mono nx-qp">♥ COUP DE CŒUR</small></span>
               </button>
             ))}
+            </>}
           </div>
-        </section>
-      )}
+        </section>); })()}
 
+      <div className="nx-sep" aria-hidden="true" />
       <div className="nx-toolbar">{toolbar}</div>
       {!shown.length && <div className="empty">Aucune création{query ? " pour cette recherche." : "."}</div>}
 

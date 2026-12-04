@@ -17,8 +17,53 @@ import { albumCover, isAlbumId, albumKeyOf, musicReady } from "@/lib/albums";
 import AlbumBrowser from "@/components/AlbumBrowser";
 import { getCover, registerAmbiences } from "@/lib/covers";
 import { listJournal } from "@/lib/api";
+import { IoColorPaletteOutline } from "react-icons/io5";
+import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
+import { decorList, useDecorCourant, setDecorPick, useDecorPick } from "@/lib/lumiere";
+import { decorOf } from "@/lib/decors";
 
 const btn = { borderColor: "rgba(255,255,255,0.25)", borderRadius: "var(--radius-base)", color: "var(--on-media)", background: "rgba(0,0,0,0.25)" };
+
+/* Bouton Apparence : décor du thème + choix du thème, dans un seul menu (comme le menu musique) */
+export function ThemeBtn({ btn: bstyle = btn }) {
+  const nav = useNavigate();
+  const { sfx, theme, setTheme, isAdmin } = useApp();
+  const THEMES = useThemeList(); const st = useThemeState();
+  const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;
+  const cur = useDecorCourant(theme, L); const picked = useDecorPick(theme);
+  const decors = L && L.decorPublic !== false ? decorList(L) : [];
+  const [open, setOpen] = useState(false);
+  useEffect(() => { document.body.classList.toggle("sx-picking", open); return () => document.body.classList.remove("sx-picking"); }, [open]);
+  return (
+    <div className="relative">
+      <button data-testid="theme-btn" onClick={() => { sfx("nav"); setOpen((o) => !o); }} title="Thème et décor" aria-expanded={open}
+        className="p-2.5 border transition-colors" style={{ ...bstyle, color: open ? "var(--brand)" : "var(--on-media)" }}>
+        <NxIcon name="theme"><IoColorPaletteOutline size={18} /></NxIcon>
+      </button>
+      {open && createPortal(<>
+        <div className="fixed inset-0 z-[60]" onClick={() => setOpen(false)} />
+        <div className="sx-sound-menu sx-theme-menu" data-testid="theme-menu">
+          {decors.length > 1 && <>
+            <p className="stm-h mono">DÉCOR</p>
+            <div className="stm-dec">
+              {decors.map((id) => { const x = decorOf(id); return x && <button key={id} type="button" className={id === cur ? "on" : ""} title={x.label} onClick={() => { sfx("select"); setDecorPick(theme, id); }}><img src={x.thumb} alt="" /></button>; })}
+              <button type="button" className={"auto" + (!picked ? " on" : "")} onClick={() => { sfx("select"); setDecorPick(theme, ""); }}>Auto</button>
+            </div>
+          </>}
+          <p className="stm-h mono">THÈMES · {THEMES.length}</p>
+          <div className="sx-themepick stm-list">
+            {THEMES.map((t) => (
+              <button type="button" key={t.key} data-testid={`theme-pick-${t.key}`} className={"sx-tpk" + (t.key === theme ? " on" : "")} onClick={() => { sfx("select"); setTheme(t.key); }}>
+                <span className="sw" style={{ background: `linear-gradient(135deg, ${t.swatch[0]}, ${t.swatch[1]} 55%, ${t.swatch[2]})` }} />
+                <span className="nm">{t.name}</span><span className="kj">{t.kanji}</span>
+              </button>))}
+            {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-studio")), 250); }} data-testid="theme-open-nexus-os"><span className="nm">Nexus OS</span><span className="kj">→</span></button>}
+          </div>
+        </div>
+      </>, document.body)}
+    </div>
+  );
+}
 
 /* Bouton son : égaliseur animé quand la musique joue + sélecteur de pistes */
 // vignette de couverture (image d'album) ou icône de repli

@@ -1,6 +1,17 @@
 {
- "version": "1.0.3",
+ "version": "1.0.4",
  "patches": [
+  {
+   "v": "1.0.4",
+   "date": "2026-12-04",
+   "title": "Thèmes dans l'en-tête, « Ta pile »",
+   "groups": {
+    "Amélioré": [
+     "Nouveau bouton palette dans l'en-tête, à côté de la musique : un seul menu pour le décor du thème et le choix des thèmes (et Nexus OS pour l'admin). Les boutons Décor et Thèmes ne sont plus perdus au milieu de l'accueil.",
+     "Ma liste et Coups de cœur sont réunis dans une seule section, « Ta pile », avec deux onglets ; une vraie respiration la sépare d'Explorer."
+    ]
+   }
+  },
   {
    "v": "1.0.3",
    "date": "2026-12-04",
