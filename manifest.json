@@ -1,0 +1,89 @@
+{
+ "versions": [
+  {
+   "version": "1.0.5-20261204-0016",
+   "built_at": "2026-12-04T00:17:08.532634+00:00",
+   "base_commit": "4813e98",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.a1b0f301.js"
+   ],
+   "css": [
+    "static/css/main.695d16b8.css"
+   ],
+   "notes": [
+    "Menu Thèmes avec le menu en bas",
+    "Avec le menu en bas (dock), le menu Thèmes et décor s'ouvre bien, juste au-dessus de la barre, au lieu de partir hors de l'écran."
+   ]
+  },
+  {
+   "version": "1.0.4-20261204-0010",
+   "built_at": "2026-12-04T00:11:12.807085+00:00",
+   "base_commit": "00a5e1b",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.d9ba847c.js"
+   ],
+   "css": [
+    "static/css/main.1f601279.css"
+   ],
+   "notes": [
+    "Thèmes dans l'en-tête, « Ta pile »",
+    "Nouveau bouton palette dans l'en-tête, à côté de la musique : un seul menu pour le décor du thème et le choix des thèmes (et Nexus OS pour l'admin). Les boutons Décor et Thèmes ne sont plus perdus au milieu de l'accueil.",
+    "Ma liste et Coups de cœur sont réunis dans une seule section, « Ta pile », avec deux onglets ; une vraie respiration la sépare d'Explorer."
+   ]
+  },
+  {
+   "version": "1.0.3-20261203-2343",
+   "built_at": "2026-12-03T23:43:57.055709+00:00",
+   "base_commit": "3c3c71d",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.67c129bc.js"
+   ],
+   "css": [
+    "static/css/main.106b3733.css"
+   ],
+   "notes": [
+    "Bunny au pinceau à l'ouverture",
+    "Page d'ouverture et splashs : Bunny est dessiné au pinceau (traits de brosse), fini l'aplat lisse qui faisait peluche. Les couleurs suivent toujours le thème.",
+    "Même lapin au pinceau dans les anciens splashs et dans Genèse. Le logo du haut et le Bunny animé ne changent pas."
+   ]
+  },
+  {
+   "version": "1.0.2-20261203-1838",
+   "built_at": "2026-12-03T18:39:29.459452+00:00",
+   "base_commit": "a6694e8",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.36d17a61.js"
+   ],
+   "css": [
+    "static/css/main.106b3733.css"
+   ],
+   "notes": [
+    "Étagères dans le bloc Explorer",
+    "Nexus OS › Blocs : le choix des étagères des rayons (bois, verre, métal, papier, aucune) apparaît aussi directement dans le bloc « Explorer et rayons », en plus de la section Objets en bas."
+   ]
+  },
+  {
+   "version": "1.0.1-20261203-1826",
+   "built_at": "2026-12-03T18:26:47.742534+00:00",
+   "base_commit": "fb41431",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.a3b98f09.js"
+   ],
+   "css": [
+    "static/css/main.4d7d63ee.css"
+   ],
+   "notes": [
+    "Vision : des pistes stratégiques, et le jukebox vraiment aléatoire",
+    "Vision : 12 pistes stratégiques détaillées remplacent les 39 petites idées (lancement en Saison 0, trois portes, bêta créateurs, économie en trois étages, positionnement, Katana Kid, transmission, une saison un monde, S.A.M locomotive, le pont Tengoku Dojo, ton temps). Les anciennes pistes jamais to",
+    "Vision : cartes et panneaux beaucoup moins transparents, plus lisibles sur les fonds clairs.",
+    "Jukebox aléatoire : quand un album démarre (au changement de thème par exemple), le premier morceau est tiré au sort au lieu de reprendre toujours au même.",
+    "Vision : les pistes ne disparaissent plus si la page a été ouverte sur un autre navigateur ; elles se recréent tant que le cap n'existe pas."
+   ]
+  }
+ ]
+}
