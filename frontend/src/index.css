@@ -3637,3 +3637,5 @@ img:is([src*="portraits/aventure/"],[src*="portraits/bestiaire/"],[src*="portrai
 .nx-pile-tabs button i{font-style:normal;opacity:.6;margin-left:4px;font-size:11px}
 .nx-pile-tabs button.on{color:var(--text-primary);border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--bg-secondary))}
 .nx-sep{height:1px;margin:44px auto 36px;width:min(320px,60%);background:linear-gradient(90deg,transparent,var(--border-c),transparent)}
+/* Menu en bas (dock) : le menu Thèmes s'ouvre au-dessus de la barre */
+html[data-menu-pos="dock"] body .sx-theme-menu{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important;max-height:min(66vh,620px);z-index:1260}

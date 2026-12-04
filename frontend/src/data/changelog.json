@@ -1,6 +1,16 @@
 {
- "version": "1.0.4",
+ "version": "1.0.5",
  "patches": [
+  {
+   "v": "1.0.5",
+   "date": "2026-12-04",
+   "title": "Menu Thèmes avec le menu en bas",
+   "groups": {
+    "Corrigé": [
+     "Avec le menu en bas (dock), le menu Thèmes et décor s'ouvre bien, juste au-dessus de la barre, au lieu de partir hors de l'écran."
+    ]
+   }
+  },
   {
    "v": "1.0.4",
    "date": "2026-12-04",
