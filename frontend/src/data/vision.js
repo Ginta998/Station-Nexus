@@ -25,6 +25,12 @@ export const BOUSSOLE = {
   test: "Est-ce que ça aide un fan à découvrir, acheter, s'abonner ou revenir ? Si non, ça attend.",
   pas: ["Une app SaaS de plus, pleine de fonctionnalités", "Un outil de worldbuilding", "Un Linktree plus joli"],
 };
+// La Boussole en un seul texte, librement réécrit par Brichel (titre = ligne « # », liste = lignes « - », **gras**)
+export const boussoleTexte = (B = BOUSSOLE) => [
+  `# ${B.titre}`, B.phrase, B.inversion, `**Découvrir autrement.** ${B.decouverte}`,
+  ...B.piliers.map(([t, d]) => `- **${t}** : ${d}`),
+  `**Notre verrou.** ${B.verrou}`, B.niche, `**Avant chaque chantier.** ${B.test}`, `**Ce qu'on ne devient pas.** ${B.pas.join(" · ")}`,
+].join("\n\n");
 export const STATUTS = [["idee", "Idée"], ["creuser", "À creuser"], ["cours", "En cours"], ["acquis", "Acquis"]];
 export const HORIZONS = [["now", "Maintenant"], ["trim", "Ce trimestre"], ["an", "Cette année"], ["loin", "Un jour"]];
 

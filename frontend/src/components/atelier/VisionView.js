@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { stripHtml } from "@/lib/atelier";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm } from "@/components/atelier/LabDialog";
-import { AXES, STATUTS, HORIZONS, SEEDS, SEED_V, CONSEILS, QUESTIONS, BOUSSOLE } from "@/data/vision";
+import { AXES, STATUTS, HORIZONS, SEEDS, SEED_V, CONSEILS, QUESTIONS, boussoleTexte } from "@/data/vision";
 import "@/components/atelier/vision.css";
 
 // ============ Vision ============
@@ -171,36 +171,34 @@ function Field({ value, onSave, placeholder, big, testid }) {
   return <textarea ref={ref} className={"vi-field" + (big ? " big" : "")} rows={1} value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }} data-testid={testid} />;
 }
 
-// LA BOUSSOLE : le but de la Station. Texte de départ dans data/vision.js ; Brichel peut tout réécrire (gardé sur la fiche du cap).
-const BKEYS = [["titre", "Titre", 1], ["phrase", "Le but, en une phrase", 3], ["inversion", "L'inversion", 4], ["decouverte", "Découvrir autrement", 4],
-  ["verrou", "Notre verrou", 4], ["niche", "La première niche", 3], ["test", "La question à se poser avant chaque chantier", 2]];
+// LA BOUSSOLE : le but de la Station, en un seul texte que Brichel réécrit comme il veut (gardé sur la fiche du cap).
+const inl = (t) => t.split(/(\*\*[^*]+\*\*)/g).map((x, i) => (x.startsWith("**") && x.endsWith("**") ? <b key={i}>{x.slice(2, -2)}</b> : x));
 function Boussole({ cap, setV }) {
-  const mine = cap?.fields?.vision?.boussole || null;
-  const B = { ...BOUSSOLE, ...(mine || {}) };
+  const mine = cap?.fields?.vision?.boussoleTxt;
+  const txt = typeof mine === "string" && mine.trim() ? mine : boussoleTexte();
+  const blocs = txt.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const titre = (blocs.find((b) => b.startsWith("# ")) || "# La Boussole").slice(2);
+  const corps = blocs.filter((b) => !b.startsWith("# "));
   const [ed, setEd] = useState(null);
   const [open, setOpen] = useState(() => { try { return localStorage.getItem("nx-vi-bous") === "1"; } catch (_) { return false; } });
   const tog = (o) => { setOpen(o); try { localStorage.setItem("nx-vi-bous", o ? "1" : "0"); } catch (_) {} };
-  const edit = () => { tog(true); setEd({ ...B, piliers: B.piliers.map((x) => [...x]), pas: B.pas.join("\n") }); };
-  const save = () => { if (!cap) return; const { pas, ...rest } = ed; setV(cap, { boussole: { ...rest, pas: pas.split("\n").map((x) => x.trim()).filter(Boolean) } }); setEd(null); toast.success("Boussole enregistrée"); };
-  const reset = async () => { if (!cap || !(await labConfirm("Revenir au texte de départ de la Boussole ?"))) return; setV(cap, { boussole: null }); setEd(null); };
+  const edit = () => { tog(true); setEd(txt); };
+  const save = () => { if (!cap) return; setV(cap, { boussoleTxt: ed }); setEd(null); toast.success("Boussole enregistrée"); };
+  const reset = async () => { if (!cap || !(await labConfirm("Revenir au texte de départ de la Boussole ?"))) return; setV(cap, { boussoleTxt: "" }); setEd(null); };
   const menu = () => ({ title: "La Boussole", entries: [{ label: "Modifier", onClick: edit }, ...(mine ? [{ label: "Revenir au texte de départ", onClick: reset }] : []), { label: open ? "Replier" : "Déplier", onClick: () => tog(!open) }] });
   return (
     <details className="vi-bous" data-testid="vision-boussole" open={open} onToggle={(e) => tog(e.currentTarget.open)} {...pressMenu(menu)}>
       <summary data-testid="vision-boussole-toggle">
         <span className="vi-bous-k mono">LE BUT DE LA STATION · 羅針</span>
-        <b className="vi-bous-t">{B.titre}</b>
-        <span className="vi-bous-s">{B.phrase}</span>
+        <b className="vi-bous-t">{titre}</b>
+        <span className="vi-bous-s">{(corps[0] || "").replace(/\*\*/g, "")}</span>
         <IoChevronDown className="vi-bous-chev" size={16} aria-hidden="true" />
       </summary>
-      {ed ? (
+      {ed != null ? (
         <div className="vi-bous-body vi-bous-ed" data-testid="vision-boussole-edit">
-          {BKEYS.map(([k, l, r]) => <label key={k}><span className="mono">{l.toUpperCase()}</span>
-            {r === 1 ? <input value={ed[k] || ""} onChange={(e) => setEd({ ...ed, [k]: e.target.value })} /> : <textarea rows={r} value={ed[k] || ""} onChange={(e) => setEd({ ...ed, [k]: e.target.value })} />}</label>)}
-          <span className="mono vi-bous-lbl">LES TROIS PILIERS</span>
-          <div className="vi-bous-pil">{ed.piliers.map(([t, d], i) => <div key={i}>
-            <input value={t} onChange={(e) => { const p = ed.piliers.map((x) => [...x]); p[i][0] = e.target.value; setEd({ ...ed, piliers: p }); }} />
-            <textarea rows={3} value={d} onChange={(e) => { const p = ed.piliers.map((x) => [...x]); p[i][1] = e.target.value; setEd({ ...ed, piliers: p }); }} /></div>)}</div>
-          <label><span className="mono">CE QU'ON NE DEVIENT PAS (UNE IDÉE PAR LIGNE)</span><textarea rows={3} value={ed.pas} onChange={(e) => setEd({ ...ed, pas: e.target.value })} /></label>
+          <textarea autoFocus value={ed} onChange={(e) => setEd(e.target.value)} rows={18} spellCheck data-testid="vision-boussole-txt"
+            onKeyDown={(e) => { if (e.key === "Escape") setEd(null); if ((e.metaKey || e.ctrlKey) && e.key === "Enter") save(); }} />
+          <p className="vi-bous-aide">Écris librement. Une ligne qui commence par « # » devient le titre, « - » fait une liste, **entre deux étoiles** met en gras. Une ligne vide sépare les paragraphes.</p>
           <div className="vi-bous-acts">
             <button type="button" className="at-btn" onClick={save} data-testid="vision-boussole-save">Enregistrer</button>
             <button type="button" className="at-btn ghost" onClick={() => setEd(null)}>Annuler</button>
@@ -208,14 +206,10 @@ function Boussole({ cap, setV }) {
           </div>
         </div>
       ) : (
-        <div className="vi-bous-body">
-          <p className="vi-bous-inv">{B.inversion}</p>
-          {B.decouverte && <p className="vi-bous-inv"><b>Découvrir autrement.</b> {B.decouverte}</p>}
-          <div className="vi-bous-pil">{B.piliers.map(([t, d]) => <div key={t}><b>{t}</b><span>{d}</span></div>)}</div>
-          <p className="vi-bous-inv"><b>Notre verrou.</b> {B.verrou}</p>
-          <p className="vi-bous-inv">{B.niche}</p>
-          <p className="vi-bous-test"><span className="mono">AVANT CHAQUE CHANTIER</span>{B.test}</p>
-          <p className="vi-bous-pas"><span className="mono">CE QU'ON NE DEVIENT PAS</span>{B.pas.join(" · ")}</p>
+        <div className="vi-bous-body" onDoubleClick={edit}>
+          {corps.map((b, i) => (b.split("\n").every((l) => l.trim().startsWith("- "))
+            ? <ul key={i} className="vi-bous-ul">{b.split("\n").map((l, j) => <li key={j}>{inl(l.trim().slice(2))}</li>)}</ul>
+            : <p key={i} className={i === 0 ? "vi-bous-p" : "vi-bous-inv"}>{inl(b)}</p>))}
           <div className="vi-bous-acts"><button type="button" className="at-btn ghost" onClick={edit} data-testid="vision-boussole-modifier">Modifier la Boussole</button></div>
         </div>
       )}

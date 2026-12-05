@@ -96,3 +96,7 @@
 .vi-bous-ed label>span,.vi-bous-lbl{font-size:10px;letter-spacing:.22em;color:var(--text-secondary)}
 .vi-bous-ed :is(input,textarea){width:100%;font:inherit;font-size:14px;line-height:1.5;padding:9px 12px;color:var(--text-primary);background:var(--vi-card2);border:1px solid var(--vi-line);border-radius:calc(var(--radius-base,10px) * .8);resize:vertical}
 .vi-bous-ed .vi-bous-pil>div{gap:8px}
+.vi-bous-ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.6;color:var(--text-secondary)}
+.vi-bous-ul b,.vi-bous-p b{color:var(--vi-acc)}
+.vi-bous-ed textarea{min-height:52vh;font-size:15px;line-height:1.65}
+.vi-bous-aide{margin:0;font-size:12px;color:var(--text-secondary)}
