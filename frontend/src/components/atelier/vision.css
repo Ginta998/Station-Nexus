@@ -100,3 +100,4 @@
 .vi-bous-ul b,.vi-bous-p b{color:var(--vi-acc)}
 .vi-bous-ed textarea{min-height:52vh;font-size:15px;line-height:1.65}
 .vi-bous-aide{margin:0;font-size:12px;color:var(--text-secondary)}
+.vi-bous-bloc{display:grid;gap:6px}

@@ -207,9 +207,11 @@ function Boussole({ cap, setV }) {
         </div>
       ) : (
         <div className="vi-bous-body" onDoubleClick={edit}>
-          {corps.map((b, i) => (b.split("\n").every((l) => l.trim().startsWith("- "))
-            ? <ul key={i} className="vi-bous-ul">{b.split("\n").map((l, j) => <li key={j}>{inl(l.trim().slice(2))}</li>)}</ul>
-            : <p key={i} className={i === 0 ? "vi-bous-p" : "vi-bous-inv"}>{inl(b)}</p>))}
+          {corps.map((b, i) => {
+            const ls = b.split("\n").map((l) => l.trim()).filter(Boolean); const tete = ls.filter((l) => !l.startsWith("- ")); const li = ls.filter((l) => l.startsWith("- "));
+            return <div key={i} className="vi-bous-bloc">{tete.length > 0 && <p className={i === 0 ? "vi-bous-p" : "vi-bous-inv"}>{inl(tete.join(" "))}</p>}
+              {li.length > 0 && <ul className="vi-bous-ul">{li.map((l, j) => <li key={j}>{inl(l.slice(2))}</li>)}</ul>}</div>;
+          })}
           <div className="vi-bous-acts"><button type="button" className="at-btn ghost" onClick={edit} data-testid="vision-boussole-modifier">Modifier la Boussole</button></div>
         </div>
       )}

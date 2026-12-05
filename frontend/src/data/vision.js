@@ -26,11 +26,29 @@ export const BOUSSOLE = {
   pas: ["Une app SaaS de plus, pleine de fonctionnalités", "Un outil de worldbuilding", "Un Linktree plus joli"],
 };
 // La Boussole en un seul texte, librement réécrit par Brichel (titre = ligne « # », liste = lignes « - », **gras**)
-export const boussoleTexte = (B = BOUSSOLE) => [
-  `# ${B.titre}`, B.phrase, B.inversion, `**Découvrir autrement.** ${B.decouverte}`,
-  ...B.piliers.map(([t, d]) => `- **${t}** : ${d}`),
-  `**Notre verrou.** ${B.verrou}`, B.niche, `**Avant chaque chantier.** ${B.test}`, `**Ce qu'on ne devient pas.** ${B.pas.join(" · ")}`,
-].join("\n\n");
+export const BOUSSOLE_TXT = `# Le Steam de l'art
+
+Station Nexus n'est pas un outil de plus. C'est le lieu où des créateurs créent, publient et vivent de leur art, et où leur public les rejoint.
+
+**La poupée russe.** Station Nexus contient trois lieux. La **marketplace**, où le public découvre et achète des créations. Le **Nexus Shop**, hors de toute Station, où les créateurs viennent installer des modules, des configurations et des kits (thèmes, albums, ateliers). Et les **Stations** : chacune a sa face publique (A) et son Atelier (B).
+
+**Deux versants, dans l'ordre.**
+- **1. Les créateurs** (maintenant) : tous les outils pour créer, sans excuse, et une Station où ils se sentent bien. Ce sont eux qui attireront le public.
+- **2. Le public** (ensuite) : la marketplace, la bibliothèque, l'achat. Une création achetée se lance depuis la bibliothèque, sans repasser par la Station du créateur.
+- **3. Réunir les deux** : modèle économique, formation des créateurs, financement de leur Station, puis les professionnels qui vendent leurs services.
+
+**Modules et configurations.** Un module est une appli précise. Une configuration est un ensemble de modules pour un métier (BD, manga, peinture, roman, musique…) ; on passe de l'une à l'autre en un clic, et chacun peut bâtir son Atelier de zéro. Personne n'a tout : on installe ce dont on a besoin, on supprime le reste.
+
+**Créer, pas collectionner.** Le worldbuilding pour le worldbuilding ne compte pas. Ce qui compte : ce qui pousse demain à créer, à publier sur sa Station, à nourrir son journal de bord. Chaque outil se termine par « Publier sur la Station ».
+
+**L'exigence.** Pas d'outils faits à la va-vite : chaque module doit être vraiment puissant. Immersif, mais lisible : on ne cherche jamais pendant des heures.
+
+**Découvrir autrement.** On ne fait pas défiler des vignettes, on lance une création : chaque œuvre est un monde qu'on ouvre comme un jeu.
+
+**Avant chaque chantier.** Phase 1 : est-ce que ça aide un créateur à créer et à publier sur sa Station ? Phase 2 : est-ce que ça aide un fan à découvrir, acheter, revenir ? Si non, ça attend.
+
+**Ce qu'on ne devient pas.** Une app SaaS de plus, pleine de fonctionnalités · Un outil de worldbuilding · Un Linktree plus joli`;
+export const boussoleTexte = () => BOUSSOLE_TXT;
 export const STATUTS = [["idee", "Idée"], ["creuser", "À creuser"], ["cours", "En cours"], ["acquis", "Acquis"]];
 export const HORIZONS = [["now", "Maintenant"], ["trim", "Ce trimestre"], ["an", "Cette année"], ["loin", "Un jour"]];
 
