@@ -91,3 +91,8 @@
 .vi-bous-test{padding:12px 14px;border-radius:var(--radius-base,10px);background:color-mix(in srgb,var(--vi-acc) 12%,transparent)}
 .vi-bous-test span,.vi-bous-pas span{font-size:10px;letter-spacing:.22em;color:var(--text-secondary)}
 .vi-bous-pas{font-size:13px;color:var(--text-secondary)}
+.vi-bous-acts{display:flex;gap:8px;flex-wrap:wrap}
+.vi-bous-ed label{display:grid;gap:6px}
+.vi-bous-ed label>span,.vi-bous-lbl{font-size:10px;letter-spacing:.22em;color:var(--text-secondary)}
+.vi-bous-ed :is(input,textarea){width:100%;font:inherit;font-size:14px;line-height:1.5;padding:9px 12px;color:var(--text-primary);background:var(--vi-card2);border:1px solid var(--vi-line);border-radius:calc(var(--radius-base,10px) * .8);resize:vertical}
+.vi-bous-ed .vi-bous-pil>div{gap:8px}

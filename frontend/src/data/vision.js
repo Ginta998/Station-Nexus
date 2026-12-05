@@ -19,6 +19,7 @@ export const BOUSSOLE = {
     ["Le flux", "Des sorties régulières côté créateurs, et chaque semaine de nouveaux fans qui arrivent par la marketplace."],
     ["Le public", "Le fan a un compte, une bibliothèque et une collection qui le suivent dans toutes les Stations."],
   ],
+  decouverte: "On ne fait pas défiler des vignettes, on lance une création. Chaque œuvre est un monde qu'on ouvre comme un jeu (l'objet, la bande-annonce, les épisodes, le making-of, la musique). La découverte est une expérience, pas un fil.",
   verrou: "Un fan qui possède des œuvres de cinq créateurs ne part pas. Un créateur ne quitte pas l'endroit où ses acheteurs ont déjà un compte. Ça ne se code pas : ça s'accumule. Les fonctionnalités se copient en quelques semaines, pas ça.",
   niche: "Première niche : les artistes des conventions francophones (BD, manga, roman, illustration, musique, court-métrage) qui n'ont rien entre deux salons, en commençant par Tengoku Dōjō. La Station est leur stand, ouvert toute l'année.",
   test: "Est-ce que ça aide un fan à découvrir, acheter, s'abonner ou revenir ? Si non, ça attend.",
