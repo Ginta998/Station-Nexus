@@ -3657,7 +3657,15 @@ html[data-menu-pos="dock"] body .sx-theme-menu{top:auto!important;bottom:calc(en
 .lg-wrap{background:color-mix(in srgb,var(--bg-secondary) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--border-c);border-radius:var(--radius-base,14px);padding:22px clamp(16px,4vw,36px) 34px;box-shadow:0 24px 60px -36px rgba(0,0,0,.7)}
 .lg-tabs a{background:var(--bg-secondary)}
 /* Lisibilité : Atelier sur un fond chargé (tableau, pixel art, scène animée) → un voile sous le contenu */
-html[data-bg-busy] .at-main>*{background:color-mix(in srgb,var(--bg-primary) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--radius-base,14px);box-shadow:0 30px 80px -50px rgba(0,0,0,.8)}
+/* Fond chargé : chaque section de l'Atelier reçoit sa propre surface, séparée des autres par du vide (comme l'accueil) */
+html[data-bg-busy] .at-main>:not(.at-view):not(.at-frame):not(.at-coord):not(:empty),html[data-bg-busy] .at-main>.at-view>:not(:empty):not(.at-hero):not([class*="modal"]):not([class*="overlay"]){background:color-mix(in srgb,var(--bg-primary) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--radius-base,14px);box-shadow:0 30px 80px -50px rgba(0,0,0,.8)}
+html[data-bg-busy] .at-main>.at-view>*{margin-bottom:max(18px,var(--at-gap,0px))}
+/* Le pied de page légal : posé sur une surface quand le fond est chargé */
+html[data-bg-busy] .lg-foot{background:color-mix(in srgb,var(--bg-primary) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:var(--radius-base,14px);margin:24px 12px calc(24px + env(safe-area-inset-bottom));padding:18px 14px!important;border-top:0}
+@media (max-width:768px){html[data-bg-busy] .lg-foot{margin-bottom:calc(100px + env(safe-area-inset-bottom))}}
+html[data-bg-busy] .lg-foot :is(a,p,button){color:var(--text-primary);opacity:.85}
+/* Pont : l'heure et la météo restent en haut à droite, même sur un petit téléphone */
+@media (max-width:420px){.at-hero-top{flex-wrap:nowrap!important;gap:10px}.at-hero-top .at-eyebrow{flex:1 1 auto;min-width:0}.at-hero-time{flex:none;align-items:flex-end!important;gap:6px}.at-hero-time .at-clock{text-align:right}.at-hero-time .at-meteo{font-size:11px;padding:4px 8px;max-width:120px}}
 /* Menu Thèmes : avec le menu sur le côté, il s'ouvre à droite de la barre ; dans l'Atelier, sous l'en-tête (en bas sur téléphone) */
 html[data-menu-pos="cote"] body .sx-theme-menu{left:104px!important;right:auto!important;top:calc(env(safe-area-inset-top,0px) + 84px)!important;bottom:auto!important}
 html.in-atelier body .sx-theme-menu{left:auto!important;right:16px!important;top:calc(env(safe-area-inset-top,0px) + 80px)!important;bottom:auto!important;z-index:1300}
