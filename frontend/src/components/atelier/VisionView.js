@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IoAdd, IoGridOutline, IoAlbumsOutline, IoShuffle, IoPin, IoSparklesOutline } from "react-icons/io5";
+import { IoChevronDown, IoAdd, IoGridOutline, IoAlbumsOutline, IoShuffle, IoPin, IoSparklesOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { stripHtml } from "@/lib/atelier";
 import { pressMenu } from "@/components/atelier/ContextMenu";
@@ -102,17 +102,24 @@ export default function VisionView({ at, open }) {
         <p className="at-sub">Ton cap, tes horizons, et toutes les pistes pour la Station, ton économie, ta carrière et tes mondes. Note ce qui te traverse, trie plus tard.</p>
       </header>
 
-      <section className="vi-bous" data-testid="vision-boussole" aria-label="Le but de la Station">
-        <p className="vi-bous-k mono">LE BUT DE LA STATION · 羅針</p>
-        <h2>{BOUSSOLE.titre}</h2>
-        <p className="vi-bous-p">{BOUSSOLE.phrase}</p>
-        <p className="vi-bous-inv">{BOUSSOLE.inversion}</p>
-        <div className="vi-bous-pil">{BOUSSOLE.piliers.map(([t, d]) => <div key={t}><b>{t}</b><span>{d}</span></div>)}</div>
-        <p className="vi-bous-inv"><b>Notre verrou.</b> {BOUSSOLE.verrou}</p>
-        <p className="vi-bous-inv">{BOUSSOLE.niche}</p>
-        <p className="vi-bous-test"><span className="mono">LE TEST AVANT CHAQUE CHANTIER</span>{BOUSSOLE.test}</p>
-        <p className="vi-bous-pas"><span className="mono">CE QU'ON NE DEVIENT PAS</span>{BOUSSOLE.pas.join(" · ")}</p>
-      </section>
+      <details className="vi-bous" data-testid="vision-boussole" aria-label="Le but de la Station"
+        open={(() => { try { return localStorage.getItem("nx-vi-bous") === "1"; } catch (_) { return false; } })()}
+        onToggle={(e) => { try { localStorage.setItem("nx-vi-bous", e.currentTarget.open ? "1" : "0"); } catch (_) {} }}>
+        <summary data-testid="vision-boussole-toggle">
+          <span className="vi-bous-k mono">LE BUT DE LA STATION · 羅針</span>
+          <b className="vi-bous-t">{BOUSSOLE.titre}</b>
+          <span className="vi-bous-s">{BOUSSOLE.test}</span>
+          <IoChevronDown className="vi-bous-chev" size={16} aria-hidden="true" />
+        </summary>
+        <div className="vi-bous-body">
+          <p className="vi-bous-p">{BOUSSOLE.phrase}</p>
+          <p className="vi-bous-inv">{BOUSSOLE.inversion}</p>
+          <div className="vi-bous-pil">{BOUSSOLE.piliers.map(([t, d]) => <div key={t}><b>{t}</b><span>{d}</span></div>)}</div>
+          <p className="vi-bous-inv"><b>Notre verrou.</b> {BOUSSOLE.verrou}</p>
+          <p className="vi-bous-inv">{BOUSSOLE.niche}</p>
+          <p className="vi-bous-pas"><span className="mono">CE QU'ON NE DEVIENT PAS</span>{BOUSSOLE.pas.join(" · ")}</p>
+        </div>
+      </details>
 
       <div className="vi-cap" data-testid="vision-cap">
         <label className="vi-cap-main"><span className="mono">MON CAP</span>
