@@ -1,6 +1,20 @@
 {
- "version": "1.0.5",
+ "version": "1.0.6",
  "patches": [
+  {
+   "v": "1.0.6",
+   "date": "2026-12-05",
+   "title": "Lisibilité sur les fonds chargés",
+   "groups": {
+    "Corrigé": [
+     "Pages légales (mentions, CGU, CGV, cookies…) : le texte est posé sur une surface, lisible sur tous les thèmes.",
+     "Atelier : sur un fond chargé (tableau, pixel art, scène animée), un voile se pose sous le contenu de chaque page."
+    ],
+    "Amélioré": [
+     "Tous les thèmes et modèles à fond chargé : les blocs et les pages laissés « sans fond » reçoivent du verre par défaut. Tes choix explicites (plein, papier…) sont respectés."
+    ]
+   }
+  },
   {
    "v": "1.0.5",
    "date": "2026-12-04",

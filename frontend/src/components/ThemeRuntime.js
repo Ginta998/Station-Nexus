@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
 import { useLocation } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
-import { useThemeState, themeDef, cssVars, fontHref, keySound } from "@/lib/themeStore";
+import { useThemeState, themeDef, cssVars, fontHref, keySound, bgBusy } from "@/lib/themeStore";
 import { imgSrc } from "@/lib/atelier";
 import { LOCAL_FONTS } from "@/lib/localFonts";
 import { setAmbientLayers } from "@/lib/ambient";
@@ -78,6 +78,10 @@ export default function ThemeRuntime() {
   const lum = useLumiere(theme, d?.lumiere || "");
   const decorNow = useDecorCourant(theme, d?.bg?.type === "compose" ? d?.bg?.layers : null);
   useEffect(() => { const el = document.documentElement; if (d?.bg?.type === "compose" && lum !== "jour") el.setAttribute("data-lumiere", lum); else el.removeAttribute("data-lumiere"); }, [lum, d?.bg?.type]);
+
+  // Fond chargé (tableau, pixel art, scène, vidéo) : posé sur <html> pour garantir des surfaces lisibles (pages légales, Atelier)
+  const busy = bgBusy(d?.bg);
+  useEffect(() => { const el = document.documentElement; if (busy) el.setAttribute("data-bg-busy", "1"); else el.removeAttribute("data-bg-busy"); }, [busy]);
 
   // Nexus OS : le cadre (menu) et le mouvement de la page, posés en attributs sur <html> pour toute l'app
   const loc = useLocation();

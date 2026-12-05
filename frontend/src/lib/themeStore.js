@@ -398,6 +398,18 @@ export const MODELES = [
 const PAGES_OF = { "os-ciel": ["papier", "centre", "fondu"], "os-salon": ["plein", "barre", "fondu"], "os-brume": ["verre", "centre", "iris"], "os-royaume": ["plein", "barre", "voile"], "os-maudites": ["verre", "geant", "iris"],
   "os-seance": ["plein", "geant", "voile"], "os-tokyo": ["verre", "barre", "voile"], "os-foret": ["verre", "centre", "fondu"], "os-labo": ["terminal", "barre", "voile"], "os-ocean": ["verre", "centre", "fondu"] };
 PRESETS.forEach((p) => { const g = PAGES_OF[p.key]; if (g) p.pages = { panneaux: g[0], titres: g[1], transition: g[2] }; });
+// Fond chargé (tableau, pixel art, scène animée, vidéo) : sans surface, le texte devient illisible.
+// Tout bloc et toute page laissés « sans fond » reçoivent du verre par défaut (un choix explicite reste respecté).
+export const bgBusy = (bg) => !!bg && (bg.type === "compose" ? !!(bg.layers?.decor || bg.layers?.decors?.length) : bg.type !== "gradient" && bg.type !== "color");
+const lisible = (p) => {
+  if (!bgBusy(p.bg)) return p;
+  const hb = p.blocs?.hab;
+  if (hb) KEYS.forEach((k) => { hb[k] = { ...(hb[k] || {}) }; if (!hb[k].fond) hb[k].fond = "verre"; });
+  else if (p.blocs) p.blocs.hab = hab({ fond: "verre" });
+  p.pages = { ...(p.pages || {}) }; if (!p.pages.panneaux) p.pages.panneaux = "verre";
+  return p;
+};
+PRESETS.forEach(lisible); MODELES.forEach(lisible);
 // Les 10 thèmes Nexus OS, intégrés au code : on peut les retoucher (la retouche est enregistrée par-dessus)
 export const isOsKey = (k) => typeof k === "string" && k.startsWith("os-");
 const OS_BY_KEY = Object.fromEntries(PRESETS.map((p) => [p.key, p]));
