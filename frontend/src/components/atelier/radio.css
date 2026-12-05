@@ -258,3 +258,5 @@
 @keyframes albSpin{from{transform:translateX(18%) rotate(0)}to{transform:translateX(18%) rotate(360deg)}}
 .alb-sleeve{width:calc(100% - 30px)}
 @media(max-width:767px){.rd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.rd-card .rd-cov-play{opacity:1;transform:none;width:36px;height:36px}}
+/* Téléphone : le titre de section sur sa ligne, les actions dessous, alignées à gauche */
+@media (max-width:640px){.rd-sec-h{flex-wrap:wrap;gap:10px;margin:30px 0 14px}.rd-sec-h h2{flex:1 1 100%;white-space:nowrap}.rd-sec-a{flex-wrap:wrap;justify-content:flex-start}}

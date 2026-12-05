@@ -149,5 +149,6 @@
 :is(.at-brand-av,.at-hero-av).px{image-rendering:pixelated}
 @media (max-width:640px){.at-brand-av{width:30px;height:30px;border-radius:8px}}
 
-.at-brand-ini{display:grid;place-items:center;font:600 15px/1 var(--font-display,system-ui);color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--bg-secondary));cursor:pointer}
 .at-brand-av{cursor:pointer}
+/* En-tête téléphone : le portrait s'il existe, sinon le lapin ; jamais les deux, jamais par-dessus la recherche */
+@media (max-width:640px){.at-brand{flex:none}.at-brand:has(.at-brand-av) .at-mark{display:none}.at-top .at-search{flex:0 1 auto;min-width:0}}

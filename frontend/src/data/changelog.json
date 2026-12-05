@@ -14,8 +14,9 @@
      "Le créateur choisit dans l'éditeur la vue par défaut des épisodes (grille ou liste) et la taille du texte ; le visiteur peut toujours changer, et son choix est retenu œuvre par œuvre."
     ],
     "Corrigé": [
-     "Atelier sur fond chargé, sur toutes les pages : plus de grande planche. Chaque section, et chaque carte d'une grille, porte sa propre surface, avec du vide entre elles comme sur l'accueil.",
-     "En-tête de l'Atelier sur téléphone : le lapin et ton portrait reviennent en haut (ils étaient masqués par erreur). Toucher le portrait ouvre ton profil ; sans photo, ton initiale s'affiche.",
+     "Atelier sur fond chargé : plus de planches ni de rectangles découpés. Un voile uniforme, d'un bord à l'autre de l'écran, calme le décor ; les cartes gardent la surface du thème, et les textes posés sur le fond reçoivent un léger halo.",
+     "En-tête de l'Atelier sur téléphone : ton portrait revient en haut (toucher pour ouvrir ton profil), sinon le lapin ; rien ne passe plus par-dessus la recherche.",
+     "Radio sur téléphone : « Tes playlists » tient sur une ligne, les boutons passent dessous.",
      "Pont, sur petit téléphone : l'heure et la météo restent en haut à droite au lieu de passer sous le titre.",
      "Pied de page légal (mentions, CGU, CGV…) : posé sur une surface quand le fond est chargé, il redevient lisible."
     ]

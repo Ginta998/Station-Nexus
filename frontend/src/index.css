@@ -3657,12 +3657,11 @@ html[data-menu-pos="dock"] body .sx-theme-menu{top:auto!important;bottom:calc(en
 .lg-wrap{background:color-mix(in srgb,var(--bg-secondary) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--border-c);border-radius:var(--radius-base,14px);padding:22px clamp(16px,4vw,36px) 34px;box-shadow:0 24px 60px -36px rgba(0,0,0,.7)}
 .lg-tabs a{background:var(--bg-secondary)}
 /* Lisibilité : Atelier sur un fond chargé (tableau, pixel art, scène animée) → un voile sous le contenu */
-/* Fond chargé : chaque section de l'Atelier reçoit sa propre surface, séparée des autres par du vide (comme l'accueil) */
-html[data-bg-busy] .at-main>:not(.at-view):not(.at-frame):not(.at-coord):not(:empty),html[data-bg-busy] .at-main>.at-view>:not(:empty):not(.at-hero):not([class*="modal"]):not([class*="overlay"]):not([class*="grid"]):not(:has(> article,> [class*="card"],> [class*="grid"])){background:color-mix(in srgb,var(--bg-primary) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--radius-base,14px);box-shadow:0 30px 80px -50px rgba(0,0,0,.8)}
-/* Les grilles de cartes ne forment pas une planche : chaque carte porte sa surface (la sienne d'abord, sinon celle-ci) */
-:where(html[data-bg-busy] .at-main>.at-view :is([class*="grid"],:has(> article))>:not(:empty)){background:color-mix(in srgb,var(--bg-primary) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--radius-base,14px);box-shadow:0 30px 80px -50px rgba(0,0,0,.8)}
-html[data-bg-busy] .at-main .rd-card{background:color-mix(in srgb,var(--bg-primary) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--radius-base,14px);box-shadow:0 30px 80px -50px rgba(0,0,0,.8);padding-bottom:8px}
-html[data-bg-busy] .at-main>.at-view>*{margin-bottom:max(18px,var(--at-gap,0px))}
+/* Fond chargé dans l'Atelier : pas de planches découpées. Un voile uniforme, d'un bord à l'autre, calme le décor ;
+   les cartes gardent leur propre surface (celle du thème) et les textes posés à même le fond reçoivent un halo. */
+html[data-bg-busy] .at-app::before{background:color-mix(in srgb,var(--bg-primary) 74%,transparent)!important}
+html[data-bg-busy] .at-main :is(h1,h2,h3,h4,p,label,small,em,.mono,.at-eyebrow){text-shadow:0 1px 2px color-mix(in srgb,var(--bg-primary) 90%,transparent),0 0 16px color-mix(in srgb,var(--bg-primary) 85%,transparent)}
+html[data-bg-busy] .at-main :is(input,textarea,select,button) {text-shadow:none}
 /* Le pied de page légal : posé sur une surface quand le fond est chargé */
 html[data-bg-busy] .lg-foot{background:color-mix(in srgb,var(--bg-primary) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:var(--radius-base,14px);margin:24px 12px calc(24px + env(safe-area-inset-bottom));padding:18px 14px!important;border-top:0}
 @media (max-width:768px){html[data-bg-busy] .lg-foot{margin-bottom:calc(100px + env(safe-area-inset-bottom))}}
