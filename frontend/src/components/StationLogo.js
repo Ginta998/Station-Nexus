@@ -122,7 +122,7 @@ export function LiveBunny({ className = "", talk = false }) {
   useEffect(() => { if (!talk) return undefined; const iv = setInterval(() => setBeat((b) => b + 1), 210); return () => clearInterval(iv); }, [talk]);
   const expr = talk ? (beat % 3 === 2 ? "sourire" : "rieur") : hover && !mood ? "clin" : mood ? mood.expr : busy ? "decide" : asleep ? "endormi" : blink ? "endormi" : "doux";
   const cls = "stx-live " + className + (talk ? " talk" : "") + (asleep && !mood ? " sleep" : "") + (mood?.anim ? " a-" + mood.anim : "");
-  return <span ref={ref} className={cls}><BunnyRig key={mood?.k || 0} viewBox="286 64 430 570" expr={expr} /></span>;
+  return <span ref={ref} className={cls}><BunnyRig key={mood?.k || 0} viewBox="286 64 430 570" expr={expr} />{asleep && !mood && <span className="stx-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>}</span>;
 }
 
 // Le lettrage « STATIONEXUS » : le N partagé prend la couleur du thème.

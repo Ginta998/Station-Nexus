@@ -7,7 +7,7 @@ import {
 import { PiRabbit } from "react-icons/pi";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
-import { SoundBtn } from "@/components/StationMenu";
+import { SoundBtn, ThemeBtn } from "@/components/StationMenu";
 import { NxIcon, useAtelierIconPack } from "@/lib/icons";
 
 // Styles de boutons du hub (le reste suit le thème de la Station).
@@ -177,6 +177,7 @@ export default function MobileLauncher({ ctx, view, onLeave, onBunny, onFocus, o
 
       <div className="nx-tools" data-testid="mobile-tools">
         <SoundBtn up btn={{ borderColor: "transparent", background: "transparent", color: "var(--text-primary)" }} />
+        <ThemeBtn btn={{ borderColor: "transparent", background: "transparent", color: "var(--text-primary)" }} />
         <button onClick={() => { sfx("nav"); setOpen(false); ctx.go({ name: "settings" }); }} aria-label="Paramètres"><NxIcon pack={atPack || undefined} name="at-reglages" size={21}><IoSettingsOutline size={20} /></NxIcon></button>
         <button className={"nx-menu" + (open ? " on" : "")} onClick={() => (open ? closeMenu() : openMenu())} aria-label={open ? "Fermer le menu" : "Menu"} data-testid="mobile-menu-toggle">{open ? <IoClose size={22} /> : <IoAppsSharp size={22} />}</button>
         <button onClick={() => { setOpen(false); ctx.go({ name: "home" }); }} aria-label="Retour au Pont" data-testid="mobile-home"><NxIcon pack={atPack || undefined} name="at-pont" size={21}><IoPlanetOutline size={20} /></NxIcon></button>

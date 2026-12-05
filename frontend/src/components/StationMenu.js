@@ -4,7 +4,7 @@ import { StationWord, LiveBunny } from "@/components/StationLogo";
 import { NxIcon } from "@/lib/icons";
 import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
-import { useAmbient, setAmbientMuted } from "@/lib/ambient";
+import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
 import { IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown } from "react-icons/io5";
 import { IoSettingsOutline, IoAddOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
@@ -79,7 +79,7 @@ const MODES = [["loop", "En boucle", IoRepeat], ["sequence", "À la suite", IoLi
 
 export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
   const nav = useNavigate();
-  const { muted, toggleMute, ambienceId, selectAmbience, appPlaying, sfx, playMode, setPlayMode, nextAmbience, muteSfx, muteMusic, toggleSfx, toggleMusic, albumTrack } = useApp();
+  const { muted, toggleMute, ambienceId, selectAmbience, appPlaying, sfx, playMode, setPlayMode, nextAmbience, muteSfx, muteMusic, toggleSfx, toggleMusic, albumTrack, musicVolume, setMusicVolume, uiVolume, setUiVolume } = useApp();
   const amb = useAmbient();
   const [albumsOn, setAlbumsOn] = useState(false);
   useEffect(() => { musicReady().then(setAlbumsOn); }, []);
@@ -132,13 +132,20 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
               <span className="ic"><IoPlaySkipForward size={16} /></span> Piste suivante
             </button>
           )}
-          <div className="ssm-h">COUPER PAR TYPE</div>
-          <div style={{ display: "flex", gap: 6, padding: "2px 2px 8px" }} data-testid="sound-cuts">
-            {[["SFX", muteSfx, toggleSfx, "cut-sfx"], ["Musique", muteMusic, toggleMusic, "cut-music"], ["Ambiance", amb.muted, () => setAmbientMuted(!amb.muted), "cut-amb"]].map(([lbl, off, fn, tid]) => (
-              <button key={tid} data-testid={tid} onClick={() => { fn(); if (!off) sfx("select"); }} title={off ? `${lbl} coupé` : `Couper ${lbl}`}
-                style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "7px 4px", borderRadius: 9, border: "1px solid var(--border-c)", background: off ? "transparent" : "color-mix(in srgb, var(--brand) 14%, transparent)", color: off ? "var(--on-media-2)" : "var(--brand)", fontSize: 11, cursor: "pointer", opacity: off ? 0.6 : 1 }}>
-                {off ? <IoVolumeMute size={15} /> : <IoVolumeHigh size={15} />}{lbl}
-              </button>
+          <div className="ssm-h">VOLUMES · TOUCHE L'ICÔNE POUR COUPER</div>
+          <div className="ssm-vols" data-testid="sound-cuts">
+            {[["SFX", muteSfx, toggleSfx, "cut-sfx", uiVolume, setUiVolume],
+              ["Musique", muteMusic, toggleMusic, "cut-music", musicVolume, setMusicVolume],
+              ["Ambiance", amb.muted, () => setAmbientMuted(!amb.muted), "cut-amb", amb.vol, setAmbientVol]].map(([lbl, off, fn, tid, v, setV]) => (
+              <div key={tid} className={"ssm-vol" + (off ? " off" : "")}>
+                <button data-testid={tid} onClick={() => { fn(); if (!off) sfx("select"); }} title={off ? `${lbl} coupé · réactiver` : `Couper ${lbl}`} aria-label={off ? `Réactiver ${lbl}` : `Couper ${lbl}`}>
+                  {off ? <IoVolumeMute size={15} /> : <IoVolumeHigh size={15} />}
+                </button>
+                <span>{lbl}</span>
+                <input type="range" min="0" max="1" step="0.01" value={off ? 0 : (v ?? 1)} aria-label={`Volume ${lbl}`} data-testid={`vol-${tid.slice(4)}`}
+                  onChange={(e) => { const x = +e.target.value; if (off && x > 0) fn(); setV?.(x); }} />
+                <em>{off ? "—" : Math.round((v ?? 1) * 100)}</em>
+              </div>
             ))}
           </div>
           <div className="ssm-h">AMBIANCE SONORE</div>

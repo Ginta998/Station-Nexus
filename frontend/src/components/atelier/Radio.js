@@ -241,7 +241,6 @@ export default function RadioView({ radio: r }) {
         </div>
       </div>
 
-      <AlbumsShelf radio={r} />
       <div className="rd-sec-h"><h2>Tes playlists</h2><div className="rd-sec-a">{r.list.length > 1 && <SelBtn sel={sel} className="rd-btn sm ghost" />}<button className={"rd-btn sm ghost" + (yt ? " on" : "")} onClick={() => { setYt((v) => !v); setAdding(false); }} data-testid="radio-yt-toggle"><IoSearch size={15} /> Chercher sur YouTube</button><button className="rd-btn sm" onClick={() => { setAdding(true); setYt(false); }} data-testid="radio-add"><IoAdd size={16} /> Ajouter un lien</button></div></div>
       {yt && <RadioYt r={r} />}
       {r.list.length > 0 && <SearchAll r={r} />}
@@ -256,6 +255,7 @@ export default function RadioView({ radio: r }) {
         <button className="danger" onClick={delMany} data-testid="radio-bulk-delete"><IoTrashOutline size={14} /> Supprimer</button>
       </BulkBar>
       {cur && i.ids?.length > 1 && <><div className="rd-sec-h"><h2>À suivre</h2></div><Queue r={r} /></>}
+      <AlbumsShelf radio={r} />
       {edit && <PlEditor p={edit} r={r} onClose={() => setEdit(null)} />}
       {full && cur && <RadioFull r={r} art={hero} onClose={() => setFull(false)} />}
     </section>

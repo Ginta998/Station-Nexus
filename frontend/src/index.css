@@ -1106,6 +1106,13 @@ html[data-motion="reduced"] body::after{opacity:.035}
 /* menu de sélection des pistes */
 .sx-sound-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:61;width:248px;background:var(--bg-secondary);border:1px solid var(--border-c);border-radius:var(--radius-base);box-shadow:0 22px 54px -22px #000;overflow:hidden}
 .sx-sound-menu .ssm-h{padding:11px 14px;font-family:"Space Mono",monospace;font-size:9px;letter-spacing:.14em;color:var(--text-secondary);border-bottom:1px solid var(--border-c)}
+.ssm-vols{display:flex;flex-direction:column;gap:4px;padding:6px 8px 10px}
+.ssm-vol{display:grid;grid-template-columns:30px 64px 1fr 30px;align-items:center;gap:6px;font-size:12px}
+.ssm-vol button{width:30px;height:28px;border-radius:8px;border:1px solid var(--border-c);background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand);display:grid;place-items:center;cursor:pointer}
+.ssm-vol.off button{background:transparent;color:var(--on-media-2,var(--text-secondary))}
+.ssm-vol input{width:100%;accent-color:var(--brand)}
+.ssm-vol em{font-style:normal;font-family:"Space Mono",monospace;font-size:10px;opacity:.7;text-align:right}
+.ssm-vol.off span{opacity:.55}
 .sx-sound-menu .ssm-row{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;text-align:left;color:var(--text-primary);font-size:13px;border-bottom:1px solid var(--border-c);background:transparent;cursor:pointer;transition:background .15s}
 .sx-sound-menu .ssm-row:hover{background:color-mix(in srgb,var(--brand) 12%,transparent)}
 .sx-sound-menu .ssm-row.on{color:var(--brand)}
@@ -1408,6 +1415,12 @@ html[data-theme="olympia"] .sx-exp .pcap .pcat,html[data-theme="bunny"] .sx-exp 
 .stx-live.a-spin .rg{animation:stxSpin .7s cubic-bezier(.5,0,.3,1)}
 .stx-live.a-shake .rg-head{animation:stxShake .5s ease-in-out}
 .stx-live.sleep .rg-head{animation:stxSleep 3s ease-in-out infinite}
+.stx-live.sleep{position:relative}
+.stx-zzz{position:absolute;right:-62%;top:-12%;width:62%;height:70%;pointer-events:none;container-type:size;font:800 italic 1em/1 var(--font-head,system-ui);color:var(--text-primary,#fff)}
+.stx-zzz i{position:absolute;left:0;bottom:0;font-style:normal;opacity:0;font-size:max(11px,34cqh);text-shadow:0 0 8px color-mix(in srgb,var(--brand) 60%,transparent);animation:stxZ 3.6s ease-in infinite}
+.stx-zzz i:nth-child(2){animation-delay:1.2s}.stx-zzz i:nth-child(3){animation-delay:2.4s}
+@keyframes stxZ{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(120%,-180%) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.stx-zzz i{animation:none;opacity:.8}.stx-zzz i:nth-child(2){transform:translate(60%,-80%)}.stx-zzz i:nth-child(3){transform:translate(120%,-160%)}}
 @keyframes stxHop{0%{transform:none}35%{transform:translateY(-8%) scale(.96,1.05)}65%{transform:scale(1.05,.95)}100%{transform:none}}
 @keyframes stxSpin{to{transform:rotateY(360deg)}}
 @keyframes stxShake{0%,100%{transform:none}25%{transform:rotate(-6deg) translateY(3%)}75%{transform:rotate(6deg) translateY(3%)}}
@@ -3645,3 +3658,10 @@ html[data-menu-pos="dock"] body .sx-theme-menu{top:auto!important;bottom:calc(en
 .lg-tabs a{background:var(--bg-secondary)}
 /* Lisibilité : Atelier sur un fond chargé (tableau, pixel art, scène animée) → un voile sous le contenu */
 html[data-bg-busy] .at-main>*{background:color-mix(in srgb,var(--bg-primary) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--radius-base,14px);box-shadow:0 30px 80px -50px rgba(0,0,0,.8)}
+/* Menu Thèmes : avec le menu sur le côté, il s'ouvre à droite de la barre ; dans l'Atelier, sous l'en-tête (en bas sur téléphone) */
+html[data-menu-pos="cote"] body .sx-theme-menu{left:104px!important;right:auto!important;top:calc(env(safe-area-inset-top,0px) + 84px)!important;bottom:auto!important}
+html.in-atelier body .sx-theme-menu{left:auto!important;right:16px!important;top:calc(env(safe-area-inset-top,0px) + 80px)!important;bottom:auto!important;z-index:1300}
+@media(max-width:640px){
+  html[data-menu-pos="cote"] body .sx-theme-menu{left:12px!important;right:12px!important}
+  html.in-atelier body .sx-theme-menu{left:10px!important;right:10px!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;max-height:66vh}
+}

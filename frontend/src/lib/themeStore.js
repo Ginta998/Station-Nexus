@@ -401,12 +401,15 @@ PRESETS.forEach((p) => { const g = PAGES_OF[p.key]; if (g) p.pages = { panneaux:
 // Fond chargé (tableau, pixel art, scène animée, vidéo) : sans surface, le texte devient illisible.
 // Tout bloc et toute page laissés « sans fond » reçoivent du verre par défaut (un choix explicite reste respecté).
 export const bgBusy = (bg) => !!bg && (bg.type === "compose" ? !!(bg.layers?.decor || bg.layers?.decors?.length) : bg.type !== "gradient" && bg.type !== "color");
+// La matière suit la DA du thème : papier pour les habillages de papier, surface pleine pour les habillages solides, verre sinon.
+const FOND_DA = { papier: "papier", washi: "papier", grimoire: "papier", cozy: "papier", artiste: "papier", musee: "plein", borne: "plein", terminal: "plein", holo: "plein" };
 const lisible = (p) => {
   if (!bgBusy(p.bg)) return p;
+  const f = FOND_DA[p.habillage] || "verre";
   const hb = p.blocs?.hab;
-  if (hb) KEYS.forEach((k) => { hb[k] = { ...(hb[k] || {}) }; if (!hb[k].fond) hb[k].fond = "verre"; });
-  else if (p.blocs) p.blocs.hab = hab({ fond: "verre" });
-  p.pages = { ...(p.pages || {}) }; if (!p.pages.panneaux) p.pages.panneaux = "verre";
+  if (hb) KEYS.forEach((k) => { hb[k] = { ...(hb[k] || {}) }; if (!hb[k].fond) hb[k].fond = f; });
+  else if (p.blocs) p.blocs.hab = hab({ fond: f });
+  p.pages = { ...(p.pages || {}) }; if (!p.pages.panneaux) p.pages.panneaux = f === "papier" ? "papier" : f;
   return p;
 };
 PRESETS.forEach(lisible); MODELES.forEach(lisible);

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { MyData, ReportsAdmin, LegalInfoAdmin } from "@/components/PrivacyTools";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoArrowUp, IoArrowDown, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline , IoDocumentTextOutline } from "react-icons/io5";
+import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoCodeSlashOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoArrowUp, IoArrowDown, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline , IoDocumentTextOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { useThemeList, baseOf as baseOfTheme, themeDef } from "@/lib/themeStore";
 import { decorOf } from "@/lib/decors";
@@ -37,6 +37,8 @@ import { IoPhonePortraitOutline, IoSaveOutline, IoSparkles, IoMoonOutline, IoSun
 import Celebration from "@/components/Celebration";
 import { StartupSetting } from "@/components/Startup";
 import LiveUpdates from "@/components/LiveUpdates";
+import DevLogView from "@/components/atelier/DevLogView";
+import { useAtelier } from "@/lib/atelier";
 import { TOUR_STEPS } from "@/lib/tourSteps";
 import "@/components/editor.css";
 import { EXPERIENCES, useExperience, setExperience, worldAmbientAuto, setWorldAmbientAuto } from "@/lib/experience";
@@ -1018,6 +1020,7 @@ export default function Settings() {
     { key: "legal", label: "Légal", icon: <IoDocumentTextOutline size={15} /> },
     { key: "admin", label: "Admin", icon: <IoShieldHalfOutline size={15} />, admin: true },
     { key: "maj", label: "Mises à jour", icon: <IoCloudUploadOutline size={15} />, admin: true },
+    { key: "dev", label: "Dev", icon: <IoCodeSlashOutline size={15} />, admin: true },
   ];
   const tabs = TABS.filter((t) => !t.admin || isAdmin);
   const ti = Math.max(0, tabs.findIndex((t) => t.key === tab));
@@ -1216,6 +1219,8 @@ export default function Settings() {
             <LiveUpdates />
           </Section>
         )}
+
+        {isAdmin && tab === "dev" && <DevSection />}
 
         {isAdmin && tab === "admin" && (<>
         <Section title="Sauvegarde" extra="— toute ta station dans un fichier">
@@ -1426,4 +1431,10 @@ function NexusOsEntry() {
       {open && createPortal(<Suspense fallback={null}><ThemeStudio onClose={() => setOpen(false)} /></Suspense>, document.body)}
     </div>
   );
+}
+
+// Paramètres › Dev : la même page que dans l'Atelier (patch notes, backlog, fonctionnement), sur les données du compte
+function DevSection() {
+  const at = useAtelier();
+  return <div className="rl-dev" data-testid="settings-dev"><DevLogView at={at} /></div>;
 }

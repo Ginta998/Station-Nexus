@@ -6,7 +6,7 @@ import { useApp } from "@/context/AppContext";
 import { isPortrait } from "@/lib/portraits";
 import { useAtelier } from "@/lib/atelier";
 import { useAtelierTheme } from "@/lib/atTheme";
-import { SoundBtn } from "@/components/StationMenu";
+import { SoundBtn, ThemeBtn } from "@/components/StationMenu";
 import QuartierView from "@/components/atelier/QuartierView";
 import UniverseView from "@/components/atelier/UniverseView";
 import UniversesHub from "@/components/atelier/UniversesHub";
@@ -187,6 +187,7 @@ export default function AtelierApp({ onLeave }) {
           <ShipClock />
           {radioMini && <RadioMini radio={radio} onOpen={() => go({ name: "radio" })} onExpand={() => setRadioSmall(false)} />}
           <SoundBtn btn={soundBtn} />
+          <ThemeBtn btn={soundBtn} />
           <TextSizeButton className="at-icon at-aa" />
           <FsBtn />
           <button className="at-icon" onClick={() => go({ name: "settings" })} title="Réglages de l'Atelier" data-testid="atelier-settings-top"><NxIcon pack={atPack || undefined} name="at-reglages" size={18}><IoSettingsOutline size={17} /></NxIcon></button>
