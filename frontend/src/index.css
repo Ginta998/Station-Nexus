@@ -3679,14 +3679,10 @@ html.in-atelier body .sx-theme-menu{left:auto!important;right:16px!important;top
 .at-root{--at-r:var(--radius-base,14px)}
 .at-main :is(.rd-hero,.rd-card,.rd-cover,.rd-disc-wrap,.ar-mob,.ar-mob-r,.at-resume,.at-capture,.at-jr-card,.vi-card,.vi-cap,.vi-capture,.vi-bar,.ck,.ck-bunny,.at-hub-bar,.at-hub-sec,.at-jr-bar,.at-tabs,.at-yt,.at-yt-form,.sl-form,.sl-add,.sl-yt,.ax-room,.ax-row,.ax-recent,.alb-card,.alb-cover,.at-panel,.at-card,[class$="-card"],[class*="-card "],[class$="-box"],[class$="-panel"],form){border-radius:var(--at-r)}
 .at-main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select){border-radius:calc(var(--at-r) * .7)}
-/* Thème clair sur un fond chargé : les blocs posés sur le décor reçoivent une surface sombre, comme sur un thème sombre
-   (encre claire dedans), toujours arrondie. Les en-têtes, onglets et cartes gardent les couleurs claires du thème. */
-html[data-clair][data-bg-busy] .at-main>.at-view>:is(section,div,p,form,ul,aside,nav):not(.at-hero):not(.at-frame):not(.at-coord):not(:empty):not([class*="modal"]):not([class*="overlay"]){
-  --text-primary:#eef0f4;--text-secondary:#bcc1cb;--text-muted:#8f95a1;--border-c:rgba(255,255,255,.14);--on-media:#eef0f4;--on-media-2:#c9cdd5;
-  color:var(--text-primary);background:color-mix(in srgb,#101117 80%,transparent)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  border-radius:var(--at-r)!important;padding:14px 16px;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 18px 50px -30px rgba(0,0,0,.7)}
+/* Thème clair sur un fond chargé : l'arrière-plan reçoit la même ombre que sur un thème sombre (ci-dessus) ;
+   les blocs gardent la surface claire du thème, assez opaque pour lire, tous arrondis pareil. */
+html[data-clair][data-bg-busy] .at-main>.at-view>:is(section,div,p,form,header,ul,nav,aside):not(.at-hero):not(.at-frame):not(.at-coord):not(.nx-noglass):not(:empty):not([class*="modal"]):not([class*="overlay"]){
+  background:color-mix(in srgb,var(--bg-primary) 90%,transparent)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid color-mix(in srgb,var(--text-primary) 10%,transparent)!important;border-image:none!important;clip-path:none!important;
+  border-radius:var(--at-r)!important;padding:14px 16px;box-shadow:0 16px 40px -24px rgba(0,0,0,.45)}
 html[data-clair][data-bg-busy] .at-main>.at-view>* :is(h1,h2,h3,h4,p,label,small,em,.mono,.at-eyebrow){text-shadow:none}
-/* …mais tout ce qui garde une surface claire du thème à l'intérieur (cartes, champs, boutons) reprend l'encre du thème */
-.at-root{--th-text:var(--text-primary);--th-text2:var(--text-secondary);--th-muted:var(--text-muted,var(--text-secondary));--th-border:var(--border-c)}
-html[data-clair][data-bg-busy] .at-main>.at-view>* :is(article,input,textarea,select,button,[class*="card"]:not(.alb-card):not(.rd-card):not(.alb-cards)){--text-primary:var(--th-text);--text-secondary:var(--th-text2);--text-muted:var(--th-muted);--border-c:var(--th-border);--on-media:var(--th-text);--on-media-2:var(--th-text2)}
-html[data-clair][data-bg-busy] .at-main>.at-view>* :is(article,[class*="card"]:not(.alb-card):not(.rd-card):not(.alb-cards)){color:var(--th-text)}
