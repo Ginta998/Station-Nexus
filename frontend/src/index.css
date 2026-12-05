@@ -2375,7 +2375,7 @@ html[data-motion="reduced"] .at-root *{animation:none!important}
   .at-app{flex-direction:column}
   .at-body{flex-direction:column-reverse}
   .at-top{padding:10px 12px;gap:10px}
-  .at-brand span,.at-shipclock,.at-search span,.at-search kbd{display:none}
+  .at-brand > span:not(.stx-live),.at-shipclock,.at-search span,.at-search kbd{display:none}
   .at-search{flex:0;margin:0 0 0 auto;padding:9px}
   .at-dock{width:auto;margin:0;clip-path:none;padding:6px}
   .at-dock-unis,.at-dock-sep,.at-dock-foot{display:none}
@@ -3658,7 +3658,10 @@ html[data-menu-pos="dock"] body .sx-theme-menu{top:auto!important;bottom:calc(en
 .lg-tabs a{background:var(--bg-secondary)}
 /* Lisibilité : Atelier sur un fond chargé (tableau, pixel art, scène animée) → un voile sous le contenu */
 /* Fond chargé : chaque section de l'Atelier reçoit sa propre surface, séparée des autres par du vide (comme l'accueil) */
-html[data-bg-busy] .at-main>:not(.at-view):not(.at-frame):not(.at-coord):not(:empty),html[data-bg-busy] .at-main>.at-view>:not(:empty):not(.at-hero):not([class*="modal"]):not([class*="overlay"]){background:color-mix(in srgb,var(--bg-primary) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--radius-base,14px);box-shadow:0 30px 80px -50px rgba(0,0,0,.8)}
+html[data-bg-busy] .at-main>:not(.at-view):not(.at-frame):not(.at-coord):not(:empty),html[data-bg-busy] .at-main>.at-view>:not(:empty):not(.at-hero):not([class*="modal"]):not([class*="overlay"]):not([class*="grid"]):not(:has(> article,> [class*="card"],> [class*="grid"])){background:color-mix(in srgb,var(--bg-primary) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--radius-base,14px);box-shadow:0 30px 80px -50px rgba(0,0,0,.8)}
+/* Les grilles de cartes ne forment pas une planche : chaque carte porte sa surface (la sienne d'abord, sinon celle-ci) */
+:where(html[data-bg-busy] .at-main>.at-view :is([class*="grid"],:has(> article))>:not(:empty)){background:color-mix(in srgb,var(--bg-primary) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--radius-base,14px);box-shadow:0 30px 80px -50px rgba(0,0,0,.8)}
+html[data-bg-busy] .at-main .rd-card{background:color-mix(in srgb,var(--bg-primary) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--radius-base,14px);box-shadow:0 30px 80px -50px rgba(0,0,0,.8);padding-bottom:8px}
 html[data-bg-busy] .at-main>.at-view>*{margin-bottom:max(18px,var(--at-gap,0px))}
 /* Le pied de page légal : posé sur une surface quand le fond est chargé */
 html[data-bg-busy] .lg-foot{background:color-mix(in srgb,var(--bg-primary) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:var(--radius-base,14px);margin:24px 12px calc(24px + env(safe-area-inset-bottom));padding:18px 14px!important;border-top:0}

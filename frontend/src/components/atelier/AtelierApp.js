@@ -5,6 +5,7 @@ import { NxIcon, useAtelierIconPack } from "@/lib/icons";
 import { useApp } from "@/context/AppContext";
 import { isPortrait } from "@/lib/portraits";
 import { useAtelier } from "@/lib/atelier";
+import ProfileDialog from "@/components/ProfileDialog";
 import { useAtelierTheme } from "@/lib/atTheme";
 import { SoundBtn, ThemeBtn } from "@/components/StationMenu";
 import QuartierView from "@/components/atelier/QuartierView";
@@ -76,6 +77,7 @@ function ShipClock() {
 }
 
 export default function AtelierApp({ onLeave }) {
+  const [profileOpen, setProfileOpen] = useState(false);
   const { sfx, profile } = useApp();
   const at = useAtelier();
   useAtelierTheme(at.config?.at_theme);
@@ -181,7 +183,8 @@ export default function AtelierApp({ onLeave }) {
     <div className={"at-app cov-" + (at.config.cover_ratio || "std") + " bnm-" + bnMode + (scrolling ? " is-scrolling" : "") + (radio.pl && !radioMini ? " has-radio" : "") + (menuOpen ? " menu-open" : "") + (navHub ? " nav-hub" : "")} data-testid="atelier-app">
       <div className="at-hudlines" aria-hidden="true" />
       <header className="at-top">
-        <div className="at-brand" onClick={() => go({ name: "home" })} role="button" style={{ cursor: "pointer" }} data-testid="atelier-logo-home">{profile?.avatar && <img className={"at-brand-av" + (isPortrait(profile.avatar) ? " px" : "")} src={profile.avatar} alt="" data-testid="atelier-brand-avatar" />}<LiveBunny className="at-mark" /><span><em>ATELIER NEXUS</em><small className="mono">// {crumb}</small></span></div>
+        <div className="at-brand" onClick={() => go({ name: "home" })} role="button" style={{ cursor: "pointer" }} data-testid="atelier-logo-home">{profile?.avatar ? <img className={"at-brand-av" + (isPortrait(profile.avatar) ? " px" : "")} src={profile.avatar} alt="" data-testid="atelier-brand-avatar" onClick={(e) => { e.stopPropagation(); setProfileOpen(true); }} title="Mon profil" />
+          : <b className="at-brand-av at-brand-ini" onClick={(e) => { e.stopPropagation(); setProfileOpen(true); }} title="Mon profil" data-testid="atelier-brand-avatar">{(profile?.name || "?").trim().charAt(0).toUpperCase()}</b>}<LiveBunny className="at-mark" /><span><em>ATELIER NEXUS</em><small className="mono">// {crumb}</small></span></div>
         <button className="at-search" onClick={() => { sfx("nav"); setPalette(true); }} data-testid="atelier-search-open"><IoSearch size={15} /><span>Rechercher un univers, une fiche, une scène…</span><kbd className="mono">Ctrl K</kbd></button>
         <div className="at-top-r">
           <ShipClock />
@@ -195,6 +198,7 @@ export default function AtelierApp({ onLeave }) {
           <button className={"at-burger" + (menuOpen ? " on" : "")} onClick={() => { sfx("nav"); setMenuOpen((o) => !o); }} title="Menu" aria-label="Menu" data-testid="atelier-menu-toggle"><i /><i /><i /></button>
         </div>
       </header>
+      <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
 
       <div className="at-body">
         {menuOpen && <div className="at-drawer-scrim" onClick={() => setMenuOpen(false)} data-testid="atelier-menu-scrim" />}
