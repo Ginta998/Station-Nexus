@@ -445,8 +445,7 @@ html:is([data-theme="labo"],[data-theme="laboclair"]).in-atelier .at-root :is(in
   .ar-mob-r .t small{font-size:9px;letter-spacing:.14em;color:var(--lab-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ar-mob-r i{font-style:normal;color:var(--lab-mute)}
   /* Barre du bas : panneau net, bouton menu marqué par un filet d'accent */
-  .at-root .nx-tools{border-radius:0;border-color:var(--lab-hair-2);background:color-mix(in srgb,var(--bg-primary) 96%,transparent);height:60px;padding:0 6px}
-  .at-root .nx-tools::before{content:"";position:absolute;top:-1px;left:-1px;width:9px;height:9px;border:solid var(--lab-ink);border-width:1px 0 0 1px}
+  .at-root .nx-tools{border-color:var(--lab-hair-2);background:color-mix(in srgb,var(--bg-primary) 96%,transparent);height:60px;padding:0 6px}
   .at-root .nx-tools>button,.at-root .nx-tools>.relative>button{border-radius:0}
   .at-root .nx-tools>.nx-menu{flex:0 0 58px;height:60px;background:transparent;color:var(--lab-ink);box-shadow:none;border-top:2px solid var(--lab-acc)}
   .at-root .nx-tools>.nx-menu.on{background:color-mix(in srgb,var(--lab-acc) 12%,transparent);color:var(--lab-acc)}
