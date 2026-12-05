@@ -8,6 +8,22 @@ export const AXES = [
   ["communaute", "Communauté", "縁", "Ceux qui te suivent, et ceux qui reviennent"],
   ["soi", "Toi", "心", "Ton énergie, ta méthode, ton temps"],
 ];
+// LA BOUSSOLE : le but de la Station, écrit une fois pour toutes, toujours en haut de la page Vision.
+// À relire avant chaque chantier. Si une idée ne passe pas « Le test », elle attend.
+export const BOUSSOLE = {
+  titre: "Le Steam de l'art",
+  phrase: "Station Nexus n'est pas un outil pour créateurs. C'est le lieu où un créateur et son public se rencontrent, et où l'argent circule entre eux.",
+  inversion: "Les autres (vvd, Alhora, Vita Nuova, Writeo, Prosebound…) vendent un logiciel au créateur ; le public n'est qu'une vitrine au bout. Station Nexus part du couple créateur et fan : on gagne quand un fan découvre une œuvre, l'achète, s'abonne, soutient, revient.",
+  piliers: [
+    ["L'argent", "Acheter une œuvre, s'abonner à une Station, soutenir un projet, commander une édition spéciale : en direct, du fan au créateur."],
+    ["Le flux", "Des sorties régulières côté créateurs, et chaque semaine de nouveaux fans qui arrivent par la marketplace."],
+    ["Le public", "Le fan a un compte, une bibliothèque et une collection qui le suivent dans toutes les Stations."],
+  ],
+  verrou: "Un fan qui possède des œuvres de cinq créateurs ne part pas. Un créateur ne quitte pas l'endroit où ses acheteurs ont déjà un compte. Ça ne se code pas : ça s'accumule. Les fonctionnalités se copient en quelques semaines, pas ça.",
+  niche: "Première niche : les artistes des conventions francophones (BD, manga, roman, illustration, musique, court-métrage) qui n'ont rien entre deux salons, en commençant par Tengoku Dōjō. La Station est leur stand, ouvert toute l'année.",
+  test: "Est-ce que ça aide un fan à découvrir, acheter, s'abonner ou revenir ? Si non, ça attend.",
+  pas: ["Une app SaaS de plus, pleine de fonctionnalités", "Un outil de worldbuilding", "Un Linktree plus joli"],
+};
 export const STATUTS = [["idee", "Idée"], ["creuser", "À creuser"], ["cours", "En cours"], ["acquis", "Acquis"]];
 export const HORIZONS = [["now", "Maintenant"], ["trim", "Ce trimestre"], ["an", "Cette année"], ["loin", "Un jour"]];
 

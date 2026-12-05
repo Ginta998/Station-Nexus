@@ -7,6 +7,7 @@
    "title": "Choisir son épisode",
    "groups": {
     "Nouveau": [
+     "Vision : la Boussole, toujours en haut de la page. Le but de la Station (« le Steam de l'art » : le couple créateur et fan, l'argent, le flux, le public), notre verrou, la première niche, le test à passer avant chaque chantier et ce qu'on ne devient pas.",
      "Fiche d'une œuvre : bouton Aa pour la taille du texte (petit, normal, grand, très grand), gardé d'une visite à l'autre.",
      "Beaucoup d'épisodes ou de chapitres : recherche par numéro ou par titre, tranches de 10 (ou de 25 au-delà de 100), et « Aller à l'épisode en cours »."
     ],

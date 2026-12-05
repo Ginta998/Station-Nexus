@@ -67,3 +67,19 @@
   .vi-capture select{flex:1;padding:9px}
   .vi-bar{flex-wrap:wrap}
 }
+
+/* La boussole : le but de la Station, toujours en haut */
+.vi-bous{position:relative;display:grid;gap:12px;padding:24px;margin:18px 0 6px;border:1px solid color-mix(in srgb,var(--vi-acc) 45%,var(--vi-line));border-left:3px solid var(--vi-acc);background:linear-gradient(135deg,color-mix(in srgb,var(--vi-acc) 14%,transparent),transparent 65%),var(--vi-card);border-radius:var(--radius-base,12px)}
+.vi-bous-k{font-size:10px;letter-spacing:.26em;color:var(--vi-acc);margin:0}
+.vi-bous h2{margin:0;font-family:var(--font-display);font-size:clamp(26px,3.4vw,38px);line-height:1.05}
+.vi-bous-p{margin:0;font-size:clamp(16px,1.6vw,19px);line-height:1.5;color:var(--text-primary);max-width:68ch}
+.vi-bous-inv{margin:0;font-size:14px;line-height:1.65;color:var(--text-secondary);max-width:82ch}
+.vi-bous-inv b{color:var(--text-primary)}
+.vi-bous-pil{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:4px 0}
+.vi-bous-pil>div{display:grid;gap:4px;padding:12px 14px;border:1px solid var(--vi-line);border-radius:var(--radius-base,10px);background:var(--vi-card2)}
+.vi-bous-pil b{font-family:var(--font-display);font-size:17px;color:var(--vi-acc)}
+.vi-bous-pil span{font-size:13px;line-height:1.55;color:var(--text-secondary)}
+.vi-bous-test,.vi-bous-pas{display:grid;gap:4px;margin:0;font-size:15px;line-height:1.5;color:var(--text-primary)}
+.vi-bous-test{padding:12px 14px;border-radius:var(--radius-base,10px);background:color-mix(in srgb,var(--vi-acc) 12%,transparent)}
+.vi-bous-test span,.vi-bous-pas span{font-size:10px;letter-spacing:.22em;color:var(--text-secondary)}
+.vi-bous-pas{font-size:13px;color:var(--text-secondary)}
