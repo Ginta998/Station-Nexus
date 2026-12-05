@@ -3686,3 +3686,25 @@ html[data-clair][data-bg-busy] .at-main>.at-view>:is(section,div,p,form,header,u
   border:1px solid color-mix(in srgb,var(--text-primary) 10%,transparent)!important;border-image:none!important;clip-path:none!important;
   border-radius:var(--at-r)!important;padding:14px 16px;box-shadow:0 16px 40px -24px rgba(0,0,0,.45)}
 html[data-clair][data-bg-busy] .at-main>.at-view>* :is(h1,h2,h3,h4,p,label,small,em,.mono,.at-eyebrow){text-shadow:none}
+/* ===== Cadres « image + texte » de l'Atelier (Cinéma, Pont) : le texte n'est jamais posé sur l'image =====
+   Ordinateur : l'image occupe la droite et s'efface vers la gauche ; le texte, à gauche, est sur la surface pleine du thème.
+   Téléphone : l'image en bandeau en haut, le texte dessous sur la surface pleine. */
+.cn .cn-hero{background:var(--bg-primary)}
+.cn .cn-hero::before{background:linear-gradient(90deg,var(--bg-primary) 0,var(--bg-primary) 42%,color-mix(in srgb,var(--bg-primary) 70%,transparent) 56%,transparent 78%)!important}
+.cn .cn-hero-bk{left:34%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
+.cn .cn-hero-in{max-width:min(560px,52%)}
+.cn .cn-hero h1,.cn .cn-hero p{text-shadow:none!important}
+.at-hero:has(.at-hero-bg img){background:var(--bg-primary)}
+.at-hero:has(.at-hero-bg img) .at-hero-bg{left:38%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
+.at-hero:has(.at-hero-bg img)::after{background:linear-gradient(90deg,var(--bg-primary) 0,var(--bg-primary) 40%,transparent 70%)!important}
+.at-hero:has(.at-hero-bg img) .at-hero-mid h1{text-shadow:none}
+@media (max-width:640px){
+  .cn .cn-hero{display:block;min-height:0!important;padding:0!important}
+  .cn .cn-hero::before{display:none}
+  .cn .cn-hero-bk{position:relative;display:block;inset:auto;left:0;height:190px;transform:none;animation:none;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+  .cn .cn-hero-in{max-width:none;padding:6px 20px 22px;margin-top:-8px;position:relative}
+  .at-hero:has(.at-hero-bg img){flex-direction:column}
+  .at-hero:has(.at-hero-bg img) .at-hero-bg{position:relative;inset:auto;left:0;height:170px;flex:none;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+  .at-hero:has(.at-hero-bg img)::after{display:none}
+  .at-hero:has(.at-hero-bg img) .at-hero-content{margin-top:-20px}
+}
