@@ -3675,3 +3675,11 @@ html.in-atelier body .sx-theme-menu{left:auto!important;right:16px!important;top
   html[data-menu-pos="cote"] body .sx-theme-menu{left:12px!important;right:12px!important}
   html.in-atelier body .sx-theme-menu{left:10px!important;right:10px!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;max-height:66vh}
 }
+/* Atelier sur un thème clair : le même fond sombre que sur les thèmes sombres (lisibilité d'abord).
+   Les couleurs du thème restent dans l'accent ; seuls le fond, les surfaces et l'encre passent en nuit. */
+html[data-clair] .at-root{--bg-primary:color-mix(in srgb,var(--brand) 7%,#0f1015);--bg-secondary:color-mix(in srgb,var(--brand) 9%,#191b22);--bg-tertiary:color-mix(in srgb,var(--brand) 11%,#22252d);--text-primary:#eef0f4;--text-secondary:#a9afbb;--text-muted:#7d838f;--border-c:rgba(255,255,255,.12);--on-media:#eef0f4;--on-media-2:#c4c8d0;color-scheme:dark}
+html[data-clair] .at-root .at-app::before{background:color-mix(in srgb,var(--bg-primary) 82%,transparent)!important}
+/* Coins : dans l'Atelier, tous les blocs prennent l'arrondi du thème (certains étaient carrés en dur) */
+.at-root{--at-r:var(--radius-base,14px)}
+.at-main :is(.rd-hero,.rd-card,.rd-cover,.rd-disc-wrap,.ar-mob,.ar-mob-r,.at-resume,.at-capture,.at-jr-card,.vi-card,.vi-cap,.vi-capture,.vi-bar,.ck,.ck-bunny,.at-hub-bar,.at-hub-sec,.at-jr-bar,.at-tabs,.at-yt,.at-yt-form,.sl-form,.sl-add,.sl-yt,.ax-room,.ax-row,.ax-recent,.alb-card,.alb-cover,.at-panel,.at-card,[class$="-card"],[class*="-card "],[class$="-box"],[class$="-panel"],form){border-radius:var(--at-r)}
+.at-main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select){border-radius:calc(var(--at-r) * .7)}
