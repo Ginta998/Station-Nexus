@@ -97,7 +97,8 @@ export function AppProvider({ children }) {
     const next = { id, name: data.name ?? profile?.name ?? "", avatar: data.avatar ?? profile?.avatar ?? "", email: data.email ?? profile?.email ?? "", instagram: data.instagram ?? profile?.instagram ?? "", account_id: data.account_id ?? profile?.account_id ?? "", hide_tier: data.hide_tier ?? profile?.hide_tier ?? false };
     localStorage.setItem("sx_profile", JSON.stringify(next));
     setProfileState(next);
-    upsertProfile(next).catch(() => {});
+    // le serveur rend le profil canonique du compte : on garde son identifiant pour viser toujours le même
+    upsertProfile(next).then((doc) => { if (doc?.id && doc.id !== next.id) { const n2 = { ...next, id: doc.id }; localStorage.setItem("sx_profile", JSON.stringify(n2)); setProfileState(n2); } }).catch(() => {});
     return next;
   }, [profile]);
   const clearProfile = useCallback(() => { localStorage.removeItem("sx_profile"); setProfileState(null); }, []);

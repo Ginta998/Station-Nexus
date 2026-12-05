@@ -156,17 +156,17 @@ export function AuthProvider({ children }) {
     (async () => {
       let p = null;
       try { p = JSON.parse(localStorage.getItem("sx_profile") || "null"); } catch { p = null; }
-      if (p && p.id && p.account_id !== user.id) {
+      // Le profil du compte vit sur le serveur : à chaque connexion, cet appareil reprend la version du serveur
+      // (portrait, nom…). Sinon un vieil appareil gardait l'ancienne photo et la renvoyait au prochain enregistrement.
+      let mine = null;
+      try { const all = await listProfiles(); mine = all.find((x) => x.account_id === user.id) || null; } catch { mine = null; }
+      if (mine) {
+        if (JSON.stringify(mine) !== JSON.stringify(p)) { localStorage.setItem("sx_profile", JSON.stringify(mine)); window.dispatchEvent(new CustomEvent("sx-hydrate-profile")); }
+      } else if (p && p.id) {
         const linked = { ...p, account_id: user.id };
         localStorage.setItem("sx_profile", JSON.stringify(linked));
         upsertProfile(linked).catch(() => {});
         window.dispatchEvent(new CustomEvent("sx-hydrate-profile"));
-      } else if (!p) {
-        try {
-          const all = await listProfiles();
-          const mine = all.find((x) => x.account_id === user.id);
-          if (mine) { localStorage.setItem("sx_profile", JSON.stringify(mine)); window.dispatchEvent(new CustomEvent("sx-hydrate-profile")); }
-        } catch { /* ignore */ }
       }
     })();
   }, [user]);

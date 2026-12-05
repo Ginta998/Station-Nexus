@@ -1,6 +1,56 @@
 {
- "version": "1.0.6",
+ "version": "1.0.9",
  "patches": [
+  {
+   "v": "1.0.9",
+   "date": "2026-12-05",
+   "title": "Choisir son épisode",
+   "groups": {
+    "Nouveau": [
+     "Fiche d'une œuvre : bouton Aa pour la taille du texte (petit, normal, grand, très grand), gardé d'une visite à l'autre.",
+     "Beaucoup d'épisodes ou de chapitres : recherche par numéro ou par titre, tranches de 10 (ou de 25 au-delà de 100), et « Aller à l'épisode en cours »."
+    ],
+    "Amélioré": [
+     "Le créateur choisit dans l'éditeur la vue par défaut des épisodes (grille ou liste) et la taille du texte ; le visiteur peut toujours changer, et son choix est retenu œuvre par œuvre."
+    ]
+   }
+  },
+  {
+   "v": "1.0.8",
+   "date": "2026-12-05",
+   "title": "Fonds d'œuvre, portrait, bannières",
+   "groups": {
+    "Corrigé": [
+     "L'image de fond choisie pour une œuvre se voit vraiment sur sa fiche, quel que soit le style du monde (certains styles la rendaient presque invisible). Un thème qui règle lui-même flou et assombrissement passe devant.",
+     "Portrait : à chaque connexion, l'appareil reprend le profil enregistré sur le serveur. Un ancien appareil ne remet plus la vieille photo."
+    ],
+    "Nouveau": [
+     "Recherche d'images SteamGridDB : choix entre affiches (verticales) et bannières (horizontales, « heroes »). L'image de fond et les vignettes d'épisodes s'ouvrent directement sur les bannières."
+    ]
+   }
+  },
+  {
+   "v": "1.0.7",
+   "date": "2026-12-05",
+   "title": "Thèmes dans l'Atelier, volumes, Dev dans Paramètres",
+   "groups": {
+    "Nouveau": [
+     "Atelier : le bouton palette (thèmes et décors) est aussi dans l'en-tête de l'Atelier, sur ordinateur comme sur téléphone.",
+     "Menu ♪ : trois volumes séparés, bruitages, musique et ambiance ; touche l'icône d'une ligne pour la couper.",
+     "Paramètres › Dev : patch notes, backlog et fonctionnement, comme dans l'Atelier.",
+     "Bunny qui s'endort laisse échapper des « zzz ».",
+     "Bunny donne plus de conseils, sur plus de pages (univers, étagère, salon, pages légales…) et sur les boutons palette et musique ; ils s'ajoutent aussi à tes conseils personnalisés."
+    ],
+    "Amélioré": [
+     "Fonds chargés : la surface sous les blocs suit la direction artistique du thème. Papier pour les thèmes papier, washi, grimoire, cozy et artiste ; plein pour musée, borne, terminal et holo ; verre pour les autres.",
+     "Radio de l'Atelier : les albums de la Station passent en bas de la page, après tes playlists."
+    ],
+    "Corrigé": [
+     "Nexus OS › Fond : la collection de décors (ordre, ‹ ›, « maintenant ») n'était plus lisible, écrasée en une fine bande. Les cartes sont de nouveau entières.",
+     "Menu Thèmes : il s'ouvre bien avec le menu sur le côté et dans l'Atelier, au lieu de partir hors de l'écran."
+    ]
+   }
+  },
   {
    "v": "1.0.6",
    "date": "2026-12-05",

@@ -29,7 +29,7 @@ const empty = {
   title: "", kanji: "", category: "livres", tagline: "", synopsis: "",
   poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [],
   launch_type: "reader", launch_label: "Lancer",
-  launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_display: "movix", episodes: [], chapters: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, status: "",
+  launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, status: "",
   intention_enabled: false, intention_title: "Intentions de l'auteur", intention_text: "", intention_images: [], intention_file_id: "", intention_file_name: "",
 };
 
@@ -368,7 +368,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
               {u.image ? <img src={u.image} alt="" /> : <IoImageOutline size={18} />}
               <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) takeImage(f, (d) => (isCh ? updCh(i, "image", d) : updEp(i, "image", d)), 1280); }} />
             </label>
-            <button type="button" className="rl-thumb-s" onClick={() => setPick({ label: `${isCh ? "Chapitre" : "Épisode"} ${i + 1}`, cur: u.image, put: (url) => (isCh ? updCh(i, "image", url) : updEp(i, "image", url)) })} title="Chercher une image" aria-label="Chercher une image" data-testid={`editor-unit-search-${i}`}><IoSearch size={12} /></button></span>
+            <button type="button" className="rl-thumb-s" onClick={() => setPick({ label: `${isCh ? "Chapitre" : "Épisode"} ${i + 1}`, wide: !isCh, cur: u.image, put: (url) => (isCh ? updCh(i, "image", url) : updEp(i, "image", url)) })} title="Chercher une image" aria-label="Chercher une image" data-testid={`editor-unit-search-${i}`}><IoSearch size={12} /></button></span>
             <div className="rl-unit-b">
               <input className="rl-in" value={u.title || ""} onChange={(e) => (isCh ? updCh(i, "title", e.target.value) : updEp(i, "title", e.target.value))} placeholder={`${isCh ? "Chapitre" : "Épisode"} ${i + 1}`} />
               <textarea className="rl-in" rows={2} value={u.description || ""} onChange={(e) => (isCh ? updCh(i, "description", e.target.value) : updEp(i, "description", e.target.value))} placeholder="Résumé affiché dans la liste" data-testid={isCh ? `editor-chapter-desc-${i}` : undefined} />
@@ -492,7 +492,12 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <input type="color" value={form.accent || "#4d8dff"} onChange={(e) => set("accent", e.target.value)} /></label>
         </div>
         <p className="rl-sub"><b>Fond du monde</b><span>Sans image, l'affiche sert de fond.</span></p>
-        <Drop img={form.bg_image && form.bg_image.length > 4 ? form.bg_image : null} ratio="16/7" label="Image de fond" onFile={(f) => takeImage(f, (d) => set("bg_image", d), 1920)} onClear={() => set("bg_image", "")} onSearch={() => setPick({ label: "Image de fond", cur: form.bg_image, put: (u) => set("bg_image", u) })} testid="editor-bg-upload" />
+        <Drop img={form.bg_image && form.bg_image.length > 4 ? form.bg_image : null} ratio="16/7" label="Image de fond" onFile={(f) => takeImage(f, (d) => set("bg_image", d), 1920)} onClear={() => set("bg_image", "")} onSearch={() => setPick({ label: "Image de fond", wide: true, cur: form.bg_image, put: (u) => set("bg_image", u) })} testid="editor-bg-upload" />
+        <p className="rl-sub"><b>Lecture</b><span>Le visiteur peut toujours changer la vue et la taille du texte (bouton Aa).</span></p>
+        <div className="rl-row">
+          {units && <Field label="Épisodes / chapitres : vue par défaut"><Seg value={form.unit_view || ""} onChange={(v) => set("unit_view", v)} options={[["", "Auto"], ["grid", "Grille"], ["list", "Liste"]]} testid="editor-unit-view" /></Field>}
+          <Field label="Taille du texte par défaut"><Seg value={form.text_size || "m"} onChange={(v) => set("text_size", v)} options={[["s", "Petit"], ["m", "Normal"], ["l", "Grand"], ["xl", "Très grand"]]} testid="editor-text-size" /></Field>
+        </div>
         <details className="rl-more">
           <summary>Réglages de la fiche Classique</summary>
           <div className="rl-row">
@@ -738,7 +743,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       )}
 
       {pick && <CoverDialog b={{ id: "sn-" + (form.id || "new"), title: form.title || pick.label, room: /manga|anime/i.test(catLabel) ? "manga" : form.launch_type === "game" ? "jeux" : "cinema", format: form.launch_type === "game" || form.launch_type === "episodes" ? "vhs" : /musique|music|album/i.test(catLabel) ? "vinyle" : "livre" }}
-        current={pick.cur && pick.cur.length > 4 && !/^data:/.test(pick.cur) ? pick.cur : ""} onSave={(u) => { if (u) pick.put(u); setPick(null); }} onClose={() => setPick(null)} />}
+        current={pick.cur && pick.cur.length > 4 && !/^data:/.test(pick.cur) ? pick.cur : ""} onSave={(u) => { if (u) pick.put(u); setPick(null); }} onClose={() => setPick(null)} wide={!!pick.wide} />}
       {jaqOpen && <SpineDialog b={{ id: "jaq-" + (form.id || "nouveau"), title: form.title || "Sans titre", sub: form.tagline || "", format: fmtOfCreation(form, catLabel), kind: kindOfCreation(form, fmtOfCreation(form, catLabel)), roomLabel: catLabel || "Station", cote: "SN-000", house: "STATION NEXUS", emblem: form.kanji, spine: mergeJaq(jaqDef, form.jaquette) }}
         cover={cover} current={form.jaquette && Object.keys(form.jaquette).length ? form.jaquette : null} heading="JAQUETTE DE L'ŒUVRE" note="Ce que tu changes ici ne vaut que pour cette œuvre ; le reste suit le style commun de la Station." resetLabel="Revenir au style de la Station"
         onSave={(v) => { set("jaquette", v || {}); setJaqOpen(false); }} onClose={() => setJaqOpen(false)} />}

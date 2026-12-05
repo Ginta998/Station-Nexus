@@ -187,6 +187,8 @@ class Creation(BaseModel):
     buy_url: Optional[str] = ""
     chapter_display: str = "button"  # button | image — how chapters show on the detail page
     unit_display: str = "movix"      # movix (menu déroulant + grande affiche) | list (liste complète)
+    unit_view: str = ""             # vue par défaut des épisodes dans le monde : "" (auto) | grid | list
+    text_size: str = "m"            # taille du texte par défaut : s | m | l | xl
     unit_label: Optional[str] = ""   # libellé de section personnalisable (Épisodes, Saisons, Tomes, Volumes…)
     chapter_size: str = "md"         # sm | md | lg | xl — size of chapter/episode cards on the fiche
     button_size: str = "md"          # md | lg — size of the main action buttons
@@ -263,6 +265,8 @@ class CreationInput(BaseModel):
     units_cols: Optional[int] = 0      # vignettes de chapitres par ligne sur ordinateur (0 = automatique, 1 à 5)
     units_cols_phone: Optional[int] = 0  # vignettes par ligne sur téléphone (0 = automatique, 1 à 3)
     unit_display: str = "movix"
+    unit_view: str = ""
+    text_size: str = "m"
     unit_label: Optional[str] = ""
     episodes: List[Episode] = Field(default_factory=list)
     chapters: List[Chapter] = Field(default_factory=list)

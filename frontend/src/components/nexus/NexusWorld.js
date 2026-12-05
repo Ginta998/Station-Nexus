@@ -7,7 +7,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import WorldSupport from "@/components/nexus/WorldSupport";
 import ReleaseNext from "@/components/nexus/ReleaseNext";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
-import { IoShareSocialOutline } from "react-icons/io5";
+import { IoShareSocialOutline, IoSearch, IoClose } from "react-icons/io5";
 import { IoChatbubbleOutline, IoFilmOutline, IoImagesOutline, IoJournalOutline, IoPlanetOutline, IoLockOpenOutline } from "react-icons/io5";
 import { IoArrowBack, IoHeart, IoHeartOutline, IoCreateOutline, IoLockClosed, IoChevronBack, IoChevronForward, IoDownloadOutline, IoOpenOutline, IoLinkOutline, IoPlay, IoHomeOutline, IoExitOutline, IoChevronDown, IoGridOutline, IoListOutline, IoEllipsisHorizontal, IoDiscOutline, IoAdd, IoTrashOutline, IoPencil } from "react-icons/io5";
 import { toast } from "sonner";
@@ -44,7 +44,12 @@ function useWide() {
 // Nombre de colonnes réellement affichées par une grille (pour les flèches du clavier)
 const colsOf = (el) => { if (!el) return 1; const t = getComputedStyle(el).gridTemplateColumns; return t && t !== "none" ? t.split(" ").length : 1; };
 const VIEW_KEY = "sx_units_view";
-const readView = () => { try { return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid"; } catch (_) { return "grid"; } };
+// La vue (grille / liste) : le choix du visiteur pour cette œuvre, sinon celui du créateur (atelier), sinon son dernier choix
+const readView = (it) => { try { const own = localStorage.getItem(VIEW_KEY + "_" + it.id); if (own) return own === "list" ? "list" : "grid"; if (it.unit_view === "list" || it.unit_view === "grid") return it.unit_view; return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid"; } catch (_) { return it.unit_view === "list" ? "list" : "grid"; } };
+// Taille du texte du monde : réglée par le visiteur (Aa), sinon celle choisie par le créateur
+const FS_KEY = "sx_world_fs";
+const FS = [["s", "Petit", 0.9], ["m", "Normal", 1], ["l", "Grand", 1.14], ["xl", "Très grand", 1.3]];
+const readFs = (it) => { try { return localStorage.getItem(FS_KEY) || it.text_size || "m"; } catch (_) { return it.text_size || "m"; } };
 
 export default function NexusWorld(p) {
   const { item, ws, catLabel, cover, bg, making = [], trailer, launchLabel, progress, onLaunch, locked, unitLocked, onChapter, onEpisode,
@@ -52,8 +57,13 @@ export default function NexusWorld(p) {
 
   const wide = useWide();
   const { toggleWish, isWished } = useApp() || {};
-  const [view, setViewS] = useState(readView);
-  const setView = (v) => { setViewS(v); sfx("nav"); try { localStorage.setItem(VIEW_KEY, v); } catch (_) {} };
+  const [view, setViewS] = useState(() => readView(item));
+  const setView = (v) => { setViewS(v); sfx("nav"); try { localStorage.setItem(VIEW_KEY, v); localStorage.setItem(VIEW_KEY + "_" + item.id, v); } catch (_) {} };
+  const [fs, setFsS] = useState(() => readFs(item));
+  const setFs = (v) => { setFsS(v); sfx("nav"); try { localStorage.setItem(FS_KEY, v); } catch (_) {} };
+  const fsScale = (FS.find((x) => x[0] === fs) || FS[1])[2];
+  // Choisir un épisode parmi beaucoup : par tranches de 10 (ou 25 au-delà de 100) et par recherche (numéro ou titre)
+  const [uq, setUq] = useState(""); const [band, setBand] = useState(-1);
   const isUnits = (item.launch_type === "chapters" && item.chapters?.length > 0) || (item.launch_type === "episodes" && item.episodes?.length > 0);
   const unitWord = item.launch_type === "chapters" ? "chapitre" : "épisode";
   const cols = Math.max(0, Math.min(5, Number(item.units_cols) || 0)); // vignettes par ligne choisies dans l'atelier (0 = automatique)
@@ -472,17 +482,30 @@ export default function NexusWorld(p) {
 
 
   // ---------- chapitres / épisodes : grille de vignettes ou liste avec visuel ----------
-  const Units = (c) => (
+  const Units = (c) => { const step = c.its.length > 100 ? 25 : 10; const bands = c.its.length > 15 ? Math.ceil(c.its.length / step) : 0;
+    const q = uq.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const shown = c.its.map((it, i) => [it, i]).filter(([it, i]) => (q ? (/^\d+$/.test(q) ? String(i + 1).startsWith(q) : String(it.label || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q)) : band < 0 || (i >= band * step && i < (band + 1) * step)));
+    return (
     <div className={"nw-units v-" + view} data-testid="nw-units">
       <div className="nw-utools">
         <p className="nw-k">{plural(units.length, unitWord, unitWord + "s")}{current != null ? ` · en cours : ${unitWord} ${current + 1}` : ""}</p>
+        {c.its.length > 8 && <label className="nw-uq"><IoSearch size={14} /><input value={uq} onChange={(e) => setUq(e.target.value)} placeholder={`N° ou titre d'${unitWord}`} aria-label={`Chercher un ${unitWord}`} data-testid="nw-unit-search" />{uq && <button type="button" onClick={() => setUq("")} aria-label="Effacer"><IoClose size={13} /></button>}</label>}
+        {current != null && c.its.length > 8 && <button type="button" className="nw-ujump" onClick={() => { setUq(""); setBand(Math.floor(current / step)); setTimeout(() => document.querySelector(`[data-testid="nw-${c.its[current]?.id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 60); }} data-testid="nw-unit-jump">Aller à l'{unitWord === "chapitre" ? "chapitre" : "épisode"} en cours</button>}
+        <div className="nw-vt" role="radiogroup" aria-label="Taille du texte" title="Taille du texte">
+          {FS.map(([k, l]) => <button key={k} role="radio" aria-checked={fs === k} aria-label={`Texte ${l.toLowerCase()}`} title={`Texte ${l.toLowerCase()}`} className={"nw-fsb f-" + k + (fs === k ? " on" : "")} onClick={() => setFs(k)} data-testid={`nw-fs-${k}`}>Aa</button>)}
+        </div>
         <div className="nw-vt" role="radiogroup" aria-label="Affichage">
           <button role="radio" aria-checked={view === "grid"} className={view === "grid" ? "on" : ""} onClick={() => setView("grid")} data-testid="nw-view-grid" title="Grille"><IoGridOutline size={15} /><span>Grille</span></button>
           <button role="radio" aria-checked={view === "list"} className={view === "list" ? "on" : ""} onClick={() => setView("list")} data-testid="nw-view-list" title="Liste"><IoListOutline size={16} /><span>Liste</span></button>
         </div>
       </div>
+      {bands > 1 && !q && <div className="nw-ubands" role="tablist" aria-label={`Tranches d'${unitWord}s`}>
+        <button role="tab" aria-selected={band < 0} className={band < 0 ? "on" : ""} onClick={() => setBand(-1)} data-testid="nw-band-all">Tous</button>
+        {Array.from({ length: bands }, (_, b) => <button key={b} role="tab" aria-selected={band === b} className={(band === b ? "on" : "") + (current != null && Math.floor(current / step) === b ? " cur" : "")} onClick={() => setBand(b)} data-testid={`nw-band-${b}`}>{b * step + 1}–{Math.min(c.its.length, (b + 1) * step)}</button>)}
+      </div>}
+      {q && !shown.length && <p className="nw-k nw-unone">Aucun {unitWord} ne correspond à « {uq} ».</p>}
       <div className={view === "grid" ? "nw-ugrid" + (cols ? " colsfix c" + cols : "") + (pcols ? " pcolsfix p" + pcols : "") : "nw-ulist"} style={view === "grid" ? { "--cols": cols || undefined, "--pcols": pcols || undefined } : undefined}>
-        {c.its.map((it, i) => {
+        {shown.map(([it, i]) => {
           const n = ws === "yorha" ? roman(i) : String(i + 1).padStart(2, "0"); const img = it.img || cover;
           return (
             <button key={it.id} className={"nw-u" + (i === c.sel ? " on" : "") + (it.lock ? " lock" : "") + (it.mark ? " cur" : "") + (it.img ? "" : " noimg")} style={{ animationDelay: `${Math.min(i, 16) * 30}ms` }}
@@ -516,7 +539,7 @@ export default function NexusWorld(p) {
         )}
       </div>
     </div>
-  );
+  ); };
 
   const ctxOf = (s) => { const its = itemsOf(s); const sl = Math.min(s.sel || 0, Math.max(0, its.length - 1)); return { s, its, sel: sl, cur: its[sl] }; };
   const screen = (s) => {
@@ -635,7 +658,7 @@ export default function NexusWorld(p) {
   const leaveLayer = leaving && <div className={"nw-scr out-" + leaving.dir} key={"l" + leaving.n} aria-hidden="true">{screen(leaving.s)}</div>;
 
   return (
-    <div className={"nw ws-" + ws + " at-" + top.k + (splitMode ? " is-split" : "") + (look.cls ? " " + look.cls : "")} data-ws={ws} data-testid="nexus-world" style={{ ...p.style, ...look.style, "--bgimg": bg ? `url(${bg})` : undefined }}>
+    <div className={"nw ws-" + ws + " at-" + top.k + (splitMode ? " is-split" : "") + (item.has_bg || (item.bg_image && item.bg_image.length > 4) ? " own-bg" : "") + (look.cls ? " " + look.cls : "")} data-ws={ws} data-testid="nexus-world" style={{ ...p.style, ...look.style, "--nw-fs": fsScale, "--bgimg": bg ? `url(${bg})` : undefined }}>
       {bg && <div className="nw-bg" aria-hidden="true" style={{ backgroundImage: `url(${bg})` }} />}
       <div className="nw-fx" aria-hidden="true" />
       {wt?.pt && wt.pt !== "auto" && wt.pt !== "none"

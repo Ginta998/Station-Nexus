@@ -1349,7 +1349,7 @@ export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQ
     document.querySelector(".at-root") || document.body
   );
 }
-export function CoverDialog({ b, current, def, onSave, onClose, multi = false, onSaveMany, root }) {
+export function CoverDialog({ b, current, def, onSave, onClose, multi = false, onSaveMany, root, wide = false }) {
   const [url, setUrl] = useState(current || ""); const [busy, setBusy] = useState(false);
   // Plusieurs images d'un coup (moodboard) : chaque image touchée est cochée, puis « Ajouter N images »
   const [picks, setPicks] = useState([]);
@@ -1363,11 +1363,12 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const term = encodeURIComponent(b.title);
   const [src, setSrc] = useState(() => artDefault(b)); const S = ART_SOURCES.find((x) => x.k === src);
+  const [sgKind, setSgKind] = useState(wide ? "heroes" : "grids");
   const [sq, setSq] = useState(() => sgdbTerm(b)); const [res, setRes] = useState(null); const [games, setGames] = useState(null); const [sBusy, setSBusy] = useState(false); const [sErr, setSErr] = useState("");
-  const go = async (game, k = src) => {
+  const go = async (game, k = src, kind = sgKind) => {
     const q = sq.trim(); if (!q) return; setSBusy(true); setSErr(""); setRes(null);
     try {
-      if (k === "sgdb") { const r = await atelierApi.sgdbSearch(q, game); setGames(r.games?.length > 1 ? { list: r.games, cur: r.game } : null); setRes((r.items || []).map((a) => ({ id: a.id, url: a.url, thumb: a.thumb, title: a.author ? `par ${a.author}` : "" }))); }
+      if (k === "sgdb") { const r = await atelierApi.sgdbSearch(q, game, kind); setGames(r.games?.length > 1 ? { list: r.games, cur: r.game } : null); setRes((r.items || []).map((a) => ({ id: a.id, url: a.url, thumb: a.thumb, title: a.author ? `par ${a.author}` : "" }))); }
       else { setGames(null); setRes(await ART_SOURCES.find((x) => x.k === k).run(q)); }
     } catch (e) { setSErr(k === "sgdb" ? (e?.response?.status === 404 ? "La recherche SteamGridDB n'est pas encore installée sur le serveur de la Station (backend Emergent)." : e?.response?.data?.detail || "SteamGridDB ne répond pas.") : "Cette source ne répond pas pour l'instant. Essaie une autre source ou les liens ci-dessus."); }
     setSBusy(false);
@@ -1388,7 +1389,7 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
             <div className="ax-acts">
               <a className="ax-ghost" href={`https://www.google.com/search?tbm=isch&q=${term}+affiche+poster`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> Google Images</a>
               <a className="ax-ghost" href={`https://www.themoviedb.org/search?query=${term}`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> TMDB</a>
-              <a className="ax-ghost" href={`https://www.steamgriddb.com/search/grids?term=${term}`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> SteamGridDB</a>
+              <a className="ax-ghost" href={`https://www.steamgriddb.com/search/${sgKind}?term=${term}`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> SteamGridDB</a>
               <a className="ax-ghost" href={`https://www.pinterest.com/search/pins/?q=${term}+poster`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> Pinterest</a>
               <a className="ax-ghost" href={`https://www.metmuseum.org/art/collection/search?q=${term}&showOnly=openAccess`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> The Met (libre)</a>
               <a className="ax-ghost" href={`https://www.rijksmuseum.nl/en/search?q=${term}`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> Rijksmuseum</a>
@@ -1401,6 +1402,7 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
             <p className="mono ax-cd-l">{S.hint.toUpperCase()}</p>
             <label className="ax-ytq"><IoSearch size={15} /><input value={sq} onChange={(e) => setSq(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }} placeholder={S.ph} data-testid="alex-sgdb-q" /><button type="button" onClick={() => go()} disabled={sBusy}>{sBusy ? "…" : "Chercher"}</button></label>
           </div>
+          {src === "sgdb" && <div className="ax-sg-games ax-sg-kind" role="tablist" aria-label="Format">{[["grids", "Affiches · verticales"], ["heroes", "Bannières · horizontales"]].map(([k, l]) => <button type="button" key={k} role="tab" aria-selected={sgKind === k} className={sgKind === k ? "on" : ""} onClick={() => { setSgKind(k); go(games?.cur, "sgdb", k); }} data-testid={`alex-sgdb-kind-${k}`}>{l}</button>)}</div>}
           {games && <div className="ax-sg-games">{games.list.map((g) => <button type="button" key={g.id} className={g.id === games.cur ? "on" : ""} onClick={() => go(g.id)}>{g.name}</button>)}</div>}
           {sErr && <p className="ax-empty" style={{ padding: "12px 0" }}>{sErr}</p>}
           {!sErr && res && !res.length && <p className="ax-empty" style={{ padding: "12px 0" }}>Rien trouvé. Essaie le titre original ou une autre source.</p>}
