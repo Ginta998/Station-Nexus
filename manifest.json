@@ -1,0 +1,88 @@
+{
+ "versions": [
+  {
+   "version": "1.0.6-20261205-1753",
+   "built_at": "2026-12-05T17:54:30.106037+00:00",
+   "base_commit": "7792e60",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.deb73b95.js"
+   ],
+   "css": [
+    "static/css/main.6cb7a763.css"
+   ],
+   "notes": [
+    "Lisibilité sur les fonds chargés",
+    "Pages légales (mentions, CGU, CGV, cookies…) : le texte est posé sur une surface, lisible sur tous les thèmes.",
+    "Atelier : sur un fond chargé (tableau, pixel art, scène animée), un voile se pose sous le contenu de chaque page.",
+    "Tous les thèmes et modèles à fond chargé : les blocs et les pages laissés « sans fond » reçoivent du verre par défaut. Tes choix explicites (plein, papier…) sont respectés."
+   ]
+  },
+  {
+   "version": "1.0.5-20261204-0016",
+   "built_at": "2026-12-04T00:17:08.532634+00:00",
+   "base_commit": "4813e98",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.a1b0f301.js"
+   ],
+   "css": [
+    "static/css/main.695d16b8.css"
+   ],
+   "notes": [
+    "Menu Thèmes avec le menu en bas",
+    "Avec le menu en bas (dock), le menu Thèmes et décor s'ouvre bien, juste au-dessus de la barre, au lieu de partir hors de l'écran."
+   ]
+  },
+  {
+   "version": "1.0.4-20261204-0010",
+   "built_at": "2026-12-04T00:11:12.807085+00:00",
+   "base_commit": "00a5e1b",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.d9ba847c.js"
+   ],
+   "css": [
+    "static/css/main.1f601279.css"
+   ],
+   "notes": [
+    "Thèmes dans l'en-tête, « Ta pile »",
+    "Nouveau bouton palette dans l'en-tête, à côté de la musique : un seul menu pour le décor du thème et le choix des thèmes (et Nexus OS pour l'admin). Les boutons Décor et Thèmes ne sont plus perdus au milieu de l'accueil.",
+    "Ma liste et Coups de cœur sont réunis dans une seule section, « Ta pile », avec deux onglets ; une vraie respiration la sépare d'Explorer."
+   ]
+  },
+  {
+   "version": "1.0.3-20261203-2343",
+   "built_at": "2026-12-03T23:43:57.055709+00:00",
+   "base_commit": "3c3c71d",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.67c129bc.js"
+   ],
+   "css": [
+    "static/css/main.106b3733.css"
+   ],
+   "notes": [
+    "Bunny au pinceau à l'ouverture",
+    "Page d'ouverture et splashs : Bunny est dessiné au pinceau (traits de brosse), fini l'aplat lisse qui faisait peluche. Les couleurs suivent toujours le thème.",
+    "Même lapin au pinceau dans les anciens splashs et dans Genèse. Le logo du haut et le Bunny animé ne changent pas."
+   ]
+  },
+  {
+   "version": "1.0.2-20261203-1838",
+   "built_at": "2026-12-03T18:39:29.459452+00:00",
+   "base_commit": "a6694e8",
+   "requires_api": 2,
+   "js": [
+    "static/js/main.36d17a61.js"
+   ],
+   "css": [
+    "static/css/main.106b3733.css"
+   ],
+   "notes": [
+    "Étagères dans le bloc Explorer",
+    "Nexus OS › Blocs : le choix des étagères des rayons (bois, verre, métal, papier, aucune) apparaît aussi directement dans le bloc « Explorer et rayons », en plus de la section Objets en bas."
+   ]
+  }
+ ]
+}
