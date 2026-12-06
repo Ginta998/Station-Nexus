@@ -52,6 +52,18 @@ Elle travaille à plusieurs œuvres à la fois. Un recueil de treize mélodies p
 
 Puis, en août 1914, la guerre éclate. Lili rentre en France.
 
+# Sa manière
+
+Qu'est-ce qui rend la musique de Lili reconnaissable ? D'abord, une manière de faire flotter les harmonies. Elle aime les accords qui ne se résolvent pas tout de suite, qui restent suspendus, comme une question. Elle aime les gammes anciennes, les couleurs modales, qui donnent un parfum archaïque ou lointain. Elle aime les superpositions étranges, deux tonalités qui se frottent, une basse obstinée qui revient sans cesse pendant que tout bouge au-dessus.
+
+@art g 3
+
+Ensuite, une manière d'écrire pour la voix. Ses mélodies suivent les mots avec une précision délicate, sans jamais les écraser. Le piano y est un paysage : l'eau, le vent, les cloches, une lumière sur un champ. Et dans ses grandes œuvres pour chœur, elle ose des masses sonores énormes, des cris, des silences, des montées vertigineuses, qu'on n'attendait pas d'une si jeune femme réputée fragile.
+
+Enfin, il y a un contraste qui traverse toute son œuvre : la clarté et la nuit. Des pages lumineuses comme un matin de printemps, d'autres sombres comme un abîme. Souvent, les deux dans la même pièce. Comme si elle n'avait jamais pu oublier, même dans la lumière, l'ombre qui l'accompagnait depuis l'enfance.
+
+Elle travaillait vite, avec une grande sûreté, mais elle corrigeait beaucoup. Elle reprenait, effaçait, recommençait. Nadia racontait qu'elle avait une exigence absolue envers elle-même, et qu'elle ne montrait une œuvre que lorsqu'elle la jugeait digne.
+
 # Face B — La guerre
 
 Retourne le disque. La face B est plus sombre.
