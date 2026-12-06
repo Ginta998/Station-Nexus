@@ -104,7 +104,7 @@ Dilla avait commencé un autre album avant de mourir. Il s'appelait The Shining.
 
 @art g 3
 
-Puis sont venues d'autres sorties, des inédits, des beat tapes retrouvées, des hommages. Des musiciens de jazz ont fait des albums entiers de reprises de ses morceaux. Des orchestres symphoniques ont joué ses rythmes. Sa mère a passé le reste de sa vie à défendre son œuvre, à raconter qui il était, à rencontrer ses admirateurs dans le monde entier. On l'appelait Ma Dukes, comme il l'appelait lui-même. Elle est morte en 2024. Jusqu'au bout, elle a porté le nom de son fils comme on porte une flamme.
+Puis sont venues d'autres sorties, des inédits, des beat tapes retrouvées, des hommages. Des musiciens de jazz ont fait des albums entiers de reprises de ses morceaux. Des orchestres symphoniques ont joué ses rythmes. Sa mère a passé le reste de sa vie à défendre son œuvre, à raconter qui il était, à rencontrer ses admirateurs dans le monde entier. On l'appelait Ma Dukes, comme il l'appelait lui-même. Elle a même dû se battre pendant des années pour avoir le droit d'utiliser le nom de son propre fils. Elle porte ce nom comme on porte une flamme.
 
 # Le temps de Dilla
 
