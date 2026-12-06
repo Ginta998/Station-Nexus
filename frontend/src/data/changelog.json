@@ -15,7 +15,11 @@
      "L'entrée arrive toujours en haut de la Station (le ciel, pas le bas de page).",
      "Cozy plus doux : sons de bois et clochettes feutrées au lieu de sons aigus.",
      "Futuriste refait : nuit bleue, grille hexagonale, pluie de données, anneau holographique qui s'assemble, faisceau qui allume la Station tuile par tuile, reflet final.",
-     "Étoiles filantes dans Fantasy, feuilles qui tombent dans Cozy, pigments qui flottent dans Peinture."
+     "Étoiles filantes dans Fantasy, feuilles qui tombent dans Cozy, pigments qui flottent dans Peinture.",
+     "Les entrées prennent les couleurs du thème de la Station (celui par défaut ou celui choisi par le visiteur).",
+     "Le nom de la Station s'affiche sur une surface en verre aux couleurs du thème, comme l'annonce d'un nouveau lieu dans un jeu : il reste un instant après l'ouverture puis s'efface.",
+     "Fin sans coupure : vignette, grain et bandes s'effacent en douceur, et la Station est utilisable dès qu'elle apparaît.",
+     "Étoiles filantes de Cosmos et Fantasy alignées dans le même sens."
     ],
     "Retiré": [
      "Le choix d'image de l'entrée, devenu inutile."
