@@ -88,6 +88,8 @@ Pendant quelques années, la Nouvelle Vague produit des chefs-d'œuvre à un ryt
 
 Rohmer fait ses contes moraux, des histoires de jeunes gens qui parlent beaucoup d'amour et de choix. Chabrol fait des films noirs sur la bourgeoisie de province. Rivette fait des films immenses, mystérieux, qui durent des heures. Chacun a son style. Ce qui les réunit, ce n'est pas une école, c'est une liberté : tourner vite, avec peu, dans la vraie vie, avec des acteurs jeunes, en parlant de ce qu'on connaît, en citant les films qu'on aime, en inventant ses propres règles.
 
+Il y a aussi les visages : Jeanne Moreau, Anna Karina, Bernadette Lafont, Stéphane Audran, Jean-Pierre Léaud, Jean-Paul Belmondo, Jean-Claude Brialy. Des acteurs jeunes, souvent inconnus au départ, filmés au naturel, sans maquillage lourd, qui parlent comme les gens parlent dans la rue. Ils deviennent les visages d'une génération.
+
 # Mai 68
 
 En mai 1968, la France est secouée par une révolte étudiante et une grève générale. Au festival de Cannes, Truffaut et Godard, avec d'autres cinéastes, montent sur la scène, s'accrochent aux rideaux, pour empêcher les projections, par solidarité avec les grévistes. Le festival est arrêté.
