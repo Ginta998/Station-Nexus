@@ -48,6 +48,16 @@ La vérité, que les historiens ont fini par reconstituer, est à la fois plus s
 
 Et voici le détail le plus étonnant : on raconte qu'ils s'entraînaient la nuit, dans un cimetière, assis sur les tombes, pour ne déranger personne et pour être tranquilles. Pendant des mois, Robert joue, jour et nuit, des heures et des heures. Il apprend des techniques, il écoute les disques des autres bluesmen, il imite, il invente. Il n'a pas vendu son âme. Il a travaillé, beaucoup, à un endroit où les gens du coin n'aimaient pas aller la nuit.
 
+# Le blues
+
+Pour comprendre Robert Johnson, il faut comprendre le blues. Une musique née dans le Sud des États-Unis à la fin du dix-neuvième siècle, chez les descendants d'esclaves africains. Elle mêle les chants de travail des champs de coton, les chants d'église, les ballades, les rythmes venus d'Afrique. Sa forme la plus courante est très simple : douze mesures, trois accords, un vers chanté, répété, puis une réponse. Une question, une insistance, une chute.
+
+@art g 2
+
+Mais dans cette forme simple, tout est possible. Les notes bleues, ces notes légèrement plus basses que dans la gamme habituelle, qui donnent au blues son goût mélancolique. Les glissements de la voix et de la guitare. Les répétitions qui hypnotisent. Le blues parle de la vie dure, de l'amour perdu, du travail, de la prison, de la route, du whisky, de la mort. Il ne cherche pas à consoler. Il dit les choses. Et en les disant, il soulage.
+
+Les bluesmen du Delta jouaient seuls, avec une guitare acoustique souvent bon marché, parfois fabriquée à la main. Ils jouaient fort, pour couvrir le bruit des fêtes. Ils frappaient les cordes, faisaient grincer le bottleneck, tapaient du pied sur le plancher pour marquer le rythme. Robert Johnson a hérité de tout cela. Et il l'a poussé plus loin que personne avant lui.
+
 # Le vagabond
 
 Pendant les années qui suivent, Robert Johnson mène une vie de musicien itinérant. Il voyage en train, en stop, à pied, à travers le Mississippi, l'Arkansas, le Tennessee, et plus loin, jusqu'à Chicago, Detroit, New York, peut-être le Canada. Il joue dans les juke joints, aux coins des rues, devant les magasins le samedi, dans les fêtes, pour quelques pièces.
