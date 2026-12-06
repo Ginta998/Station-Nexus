@@ -48,6 +48,18 @@ Fela ouvre son propre club à Lagos, l'Afrika Shrine. Il y joue plusieurs nuits 
 
 Les disques sortent à un rythme fou. Plusieurs par an. Water No Get Enemy : l'eau n'a pas d'ennemi, personne ne peut se battre contre elle. Gentleman : je ne suis pas un gentleman, je suis un Africain, je ne porte pas de costume trois-pièces sous le soleil d'Afrique. Expensive Shit, qui raconte une histoire vraie : la police a tenté de le piéger en glissant un joint dans sa poche ; il l'a avalé ; on l'a enfermé en attendant que la preuve ressorte. Ses codétenus l'ont aidé à la faire disparaître. Il en a fait une chanson.
 
+# Une nuit à la Shrine
+
+Imagine une nuit à l'Afrika Shrine, au milieu des années 1970. Il fait chaud, même à minuit. L'air sent la sueur, la bière et la fumée. Le lieu est grand, à moitié couvert, rempli de gens de toutes sortes : des étudiants, des ouvriers, des chômeurs, des musiciens venus d'ailleurs, quelques journalistes étrangers, des soldats en civil peut-être, qui notent ce qui se dit.
+
+@art g 3
+
+Avant la musique, il y a souvent un moment de recueillement. Fela rend hommage aux ancêtres et aux héros du continent, aux figures de la lutte contre le colonialisme. Puis le groupe s'installe, un à un. Les guitares, la basse, les percussions, les cuivres, les chanteuses en rangée. Fela arrive en dernier, saxophone autour du cou. Il ne commence pas par chanter. Il laisse le groupe jouer, longtemps, jusqu'à ce que la salle entière ondule. Il dirige l'orchestre d'un geste de la main, arrête tout d'un coup, relance.
+
+Puis il parle. Il raconte ce qu'il a lu dans les journaux, ce que le gouvernement a encore volé, ce que la police a encore fait. Le public rit, crie, répond. Ce n'est pas un concert au sens où tu l'entends. C'est un journal, une église, un meeting et une fête en même temps. Les gens qui n'ont pas de voix dans le pays en trouvent une, quelques heures, sous ce toit. Et quand le jour se lève sur Lagos, ils rentrent chez eux avec une chanson dans la tête qui dit tout haut ce qu'ils pensent tout bas.
+
+C'est cela que le pouvoir ne pouvait pas supporter. Pas la musique. La foule qui riait des généraux, ensemble, en dansant.
+
 # Kalakuta
 
 Fela vit dans une grande maison, à Lagos, entourée d'une clôture. Il y vit avec ses musiciens, ses danseuses, ses amis, sa famille, des dizaines de personnes. Il y installe un studio d'enregistrement, un dispensaire tenu par son frère médecin. Et un jour, il déclare que cette maison est un pays indépendant. Il l'appelle la République de Kalakuta, d'après le nom d'une cellule de prison où il a été enfermé. Elle n'obéit pas aux lois du Nigeria.
