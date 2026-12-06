@@ -7,8 +7,9 @@ import { toCss } from "@/lib/uiScale";
 //   lampe : tout est dans la pénombre, une lumière suit le pointeur
 //   lucioles : de petites lumières qui s'écartent du pointeur
 //   ondes : un cercle part de chaque clic
+//   eau : on passe sur une surface d'eau ; le pointeur (ou le doigt) laisse des rides qui se propagent et se croisent
 // ("profondeur" est géré par le décor lui-même : ses calques suivent la souris.)
-export const SOURIS = [["", "Rien"], ["labo", "Laboratoire"], ["lampe", "Lampe"], ["profondeur", "Profondeur"], ["lucioles", "Lucioles"], ["ondes", "Ondes au clic"]];
+export const SOURIS = [["", "Rien"], ["labo", "Laboratoire"], ["lampe", "Lampe"], ["profondeur", "Profondeur"], ["lucioles", "Lucioles"], ["ondes", "Ondes au clic"], ["eau", "Surface d'eau"]];
 
 function useXY(ref, on = true) {
   useEffect(() => {
@@ -81,6 +82,37 @@ function Lucioles({ color }) {
   return <canvas className="mfx mfx-lucioles" ref={c} />;
 }
 
+// La surface d'eau : une simulation de vagues à basse résolution (une case = 5 px), rendue en reflets clairs et en creux
+// sombres par-dessus le décor. Elle s'arrête d'elle-même quand l'eau redevient calme.
+function Eau() {
+  const c = useRef(null);
+  useEffect(() => {
+    const cv = c.current; if (!cv) return undefined;
+    const S = 5; let W = 0, H = 0, A, B, img, ctx = cv.getContext("2d"), raf = 0, alive = true, calm = 0, lx = -1, ly = -1;
+    const fit = () => { W = Math.ceil(window.innerWidth / S) + 2; H = Math.ceil(window.innerHeight / S) + 2; cv.width = W; cv.height = H; A = new Float32Array(W * H); B = new Float32Array(W * H); img = ctx.createImageData(W, H); };
+    fit();
+    const drop = (x, y, f) => { const cx = Math.round(x / S) + 1, cy = Math.round(y / S) + 1; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const X = cx + i, Y = cy + j; if (X < 1 || Y < 1 || X >= W - 1 || Y >= H - 1) continue; const d = i * i + j * j; if (d <= 4) A[Y * W + X] += f * (1 - d / 5); } };
+    const step = () => {
+      raf = 0; if (!alive) return; let e = 0; const d = img.data;
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; const v = ((A[k - 1] + A[k + 1] + A[k - W] + A[k + W]) / 2 - B[k]) * 0.965; B[k] = v; e += v < 0 ? -v : v; }
+      const T = A; A = B; B = T;
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; const l = (A[k - 1] - A[k + 1]) * 0.7 + (A[k - W] - A[k + W]) * 0.9; const o = k * 4;
+        if (l > 0) { d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = Math.min(150, l * 9); } else { d[o] = 0; d[o + 1] = 10; d[o + 2] = 20; d[o + 3] = Math.min(110, -l * 7); } }
+      ctx.putImageData(img, 0, 0);
+      if (e < 0.5) { if (++calm > 20) { ctx.clearRect(0, 0, W, H); return; } } else calm = 0;
+      raf = requestAnimationFrame(step);
+    };
+    const go = () => { calm = 0; if (!raf) raf = requestAnimationFrame(step); };
+    const mv = (e) => { const x = e.clientX, y = e.clientY; if (lx < 0 || Math.hypot(x - lx, y - ly) > 140) { lx = x; ly = y; } const dist = Math.hypot(x - lx, y - ly); const n = Math.max(1, Math.round(dist / (S * 3)));
+      for (let i = 1; i <= n; i++) drop(lx + ((x - lx) * i) / n, ly + ((y - ly) * i) / n, Math.min(14, 4 + dist * 0.05)); lx = x; ly = y; go(); };
+    const down = (e) => { if (e.target.closest?.("input,textarea,select,[contenteditable=true]")) return; drop(e.clientX, e.clientY, 60); go(); };
+    const out = () => { lx = -1; };
+    window.addEventListener("pointermove", mv, { passive: true }); window.addEventListener("pointerdown", down, { passive: true }); document.addEventListener("pointerleave", out); window.addEventListener("resize", fit);
+    return () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerdown", down); document.removeEventListener("pointerleave", out); window.removeEventListener("resize", fit); };
+  }, []);
+  return <canvas className="mfx mfx-eau" ref={c} aria-hidden="true" />;
+}
+
 export default function MouseFx({ type, color = "#ffd98a" }) {
   if (!type || type === "profondeur") return null;
   if (window.matchMedia?.("(prefers-reduced-motion:reduce)").matches && type !== "labo") return null;
@@ -90,5 +122,6 @@ export default function MouseFx({ type, color = "#ffd98a" }) {
   if (type === "lampe") return coarse ? null : <Lampe />;
   if (type === "ondes") return <Ondes />;
   if (type === "lucioles") return <Lucioles color={color} />;
+  if (type === "eau") return <Eau />;
   return null;
 }

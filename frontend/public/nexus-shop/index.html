@@ -1102,7 +1102,7 @@ const MD={
  pub:{p:"Mettre en ligne ce que tu crées.",why:"Le geste central de la Station : transformer un projet en œuvre que ton public peut découvrir, lire, écouter ou regarder.",can:["Créer une œuvre : livre, BD, album, film, série…","Ajouter des chapitres ou des épisodes au fil du temps","Choisir la couverture et la présentation","Publier sur ta Station et sur la marketplace"],who:["Tous les créateurs"],at:"Le bouton « Publier » et la liste de tes œuvres.",st:"Tes œuvres, prêtes à être lancées par ton public.",w:['alex','cine','radio'],pv:'upload'},
  journal:{p:"Raconter les coulisses.",why:"Tes fans aiment voir comment une œuvre naît. Le journal de bord garde la trace de ton travail et la partage quand tu le décides.",can:["Écrire des notes avec images","Les garder privées ou les rendre publiques","Partager une étape de travail sur ta Station","Retrouver l'historique de chaque projet"],who:["Tous les créateurs"],at:"Un carnet daté, rangé par projet.",st:"Les notes publiques apparaissent sur ta Station.",w:['pub','news'],pv:'doc'},
  set:{p:"Régler ta Station.",why:"Ton profil, ton thème, tes sons et tes comptes au même endroit.",can:["Changer de thème et de décor","Modifier ton profil et tes liens","Régler les sons et les ambiances","Gérer tes comptes"],who:["Tous les créateurs"],at:"Le menu Réglages.",st:"Ton thème et ton profil s'y reflètent.",w:['pont'],pv:'settings'},
- alex:{p:"Ta bibliothèque d'auteur.",why:"Écris tes livres et présente-les comme de vrais livres : une couverture, un dos, une mise en page soignée. Tes lecteurs les ouvrent directement depuis ta Station, ou depuis leur bibliothèque après les avoir pris sur la marketplace.",can:["Créer un livre et l'organiser en chapitres","Choisir une mise en page de lecture","Relier une édition : couverture, dos, mise en forme","Ranger tes livres sur l'étagère de ta Station"],who:["Écrivains","Scénaristes","Auteurs de BD"],at:"Un espace d'écriture et de mise en page pour chaque livre.",st:"Une étagère de livres que les visiteurs ouvrent et lisent.",w:['net','tpl','pen'],pv:'shelf'},
+ alex:{p:"Une bibliothèque de connaissances.",why:"Des livres de savoir, à lire comme de vrais livres : le lore caché d'un jeu ou d'un manga, un moment d'histoire raconté de l'intérieur, une philosophie qui te parle à la première personne, les mathématiques sans l'école. De quoi ouvrir ton esprit entre deux séances de création.",can:["Entrer dans les salles : Philosophie, Histoire, Lore, Cinéma, Art, Mathématiques…","Lire de vrais livres : la page tourne, le livre a son épaisseur et son signet","Garder tes lectures en cours, tes coups de cœur, tes notes","Écouter une musique de lecture choisie pour chaque livre"],who:["Curieux","Créateurs en pause","Lecteurs de lore"],at:"Une bibliothèque immersive dans ton Atelier : des salles, des rayons, des livres qui ont du poids.",st:"Rien n'est montré sur ta Station : Alexandrie est pour toi.",w:['focus','radio','emu'],pv:'shelf'},
  net:{p:"La carte de ton univers.",why:"Quand une histoire grandit, on perd vite le fil. Le réseau narratif relie tes personnages, tes lieux et tes intrigues pour que tu saches toujours qui est qui et qui sait quoi.",can:["Créer des fiches de personnages, lieux, objets","Relier les fiches entre elles","Voir la carte de toutes les relations","Retrouver une fiche depuis n'importe quel chapitre"],who:["Écrivains","Scénaristes","Créateurs d'univers"],at:"Une carte interactive et des fiches liées.",st:"Optionnel : tu peux rendre certaines fiches publiques.",w:['alex','tpl'],pv:'graph'},
  tpl:{p:"Ne pars jamais d'une page blanche.",why:"Des modèles prêts à l'emploi pour démarrer vite : un chapitre, une fiche personnage, un synopsis, une note de production. Et tu peux créer les tiens.",can:["Démarrer un document depuis un modèle","Créer et enregistrer tes propres modèles","Utiliser les modèles dans tes autres artefacts","Partager un modèle avec ton équipe"],who:["Écrivains","Réalisateurs","Tous les créateurs"],at:"Une galerie de modèles.",st:"Rien de visible.",w:['alex','net','journal'],pv:'doc'},
  pen:{p:"Écrire sans rien autour.",why:"Une page nue, ton texte, et rien d'autre. Les outils n'apparaissent que quand tu sélectionnes du texte, dans une petite bulle.",can:["Écrire en plein écran, sans barre d'outils","Mettre en forme via une bulle à la sélection","Insérer images et séparateurs depuis la marge","Basculer en mode concentration"],who:["Écrivains"],at:"Remplace l'éditeur actuel quand tu écris.",st:"Rien de visible.",w:['alex','focus'],pv:'doc'},
@@ -1133,12 +1133,12 @@ const TIPS=[
 
 /* Fiches approfondies : long = présentation, vis = ce que vivent les visiteurs, gain = ce que ça t'apporte, ex = exemples d'usage, try = consigne de l'aperçu */
 const MD2={
- alex:{long:["Alexandrie transforme ton manuscrit en livre. Tu écris chapitre par chapitre, puis tu relies une édition : couverture, dos, quatrième, choix de la mise en page de lecture. Le résultat ressemble à un objet, pas à un fichier.","Chaque livre se range sur l'étagère de ta Station. Un visiteur le prend, l'ouvre et le lit sans quitter ton univers. Et s'il le veut chez lui, il le retrouve dans sa bibliothèque après l'avoir pris sur la marketplace."],
-  vis:"Le visiteur voit une étagère de vrais livres. Il en sort un, le retourne pour lire la quatrième, puis l'ouvre et tourne les pages.",
-  gain:[["Revenus","Chaque livre peut être proposé sur la marketplace, en entier ou chapitre par chapitre."],["Audience","Un lecteur qui ouvre un livre reste sur ta Station, et découvre le reste de ton univers."],["Image","Une édition soignée donne envie d'être lue et partagée."]],
-  ex:["Un roman publié chapitre par chapitre, chaque semaine, avec la couverture qui se dévoile à la fin.","Le carnet d'un univers de fiction : chronologie, lexique, cartes, relié comme un artbook.","Un recueil de nouvelles, chaque nouvelle dans sa propre édition."],
-  try:"Prends un livre sur l'étagère."},
- net:{long:["Le Réseau narratif est la mémoire de ton univers. Chaque personnage, lieu, objet ou faction a sa fiche, et chaque fiche est reliée aux autres : qui connaît qui, qui sait quoi, qui était où.","Quand tu écris dans Alexandrie, tu retrouves une fiche en un clic. Fini les incohérences au chapitre 20 parce qu'on a oublié la couleur des yeux du héros au chapitre 2."],
+ alex:{long:["Alexandrie est une bibliothèque de savoir, pas un outil pour écrire tes livres (tes livres, tu les crées sur ta Station, avec leur jaquette et leur reliure). Ici, tu entres dans des salles et tu prends un livre sur le rayon : Nietzsche qui te parle, Hokusai et sa vague, le lore de Dune ou d'Outer Wilds, Kurosawa, Bach, les fractales.","Chaque livre est écrit d'une voix qui stimule, avec des citations, des images et des liens pour aller plus loin. Et il se lit comme un vrai livre : la page tourne au doigt, le livre a son épaisseur, un ruban garde ta page."],
+  vis:"Alexandrie reste dans ton Atelier : c'est ton coin de lecture.",
+  gain:[["Curiosité","Découvrir d'autres lores, d'autres époques, d'autres façons de penser."],["Détente","Une vraie pause loin de l'écran de travail, avec la sensation d'un livre."],["Inspiration","Ce que tu lis nourrit tes propres mondes."]],
+  ex:["Lire un chapitre de Nietzsche avant d'écrire.","Comprendre le lore d'un jeu que tu aimes, salle Lore.","Découvrir la vie d'Hokusai pendant une pause café."],
+  try:"Prends un livre sur le rayon.",try2:"Quelques livres de salles différentes sont rangés pour l'essai : entre dans une salle, prends un livre, puis lis-le en tournant les pages au doigt ou aux flèches. Rien n'est gardé."},
+ net:{long:["Le Réseau narratif est la mémoire de ton univers. Chaque personnage, lieu, objet ou faction a sa fiche, et chaque fiche est reliée aux autres : qui connaît qui, qui sait quoi, qui était où.","Quand tu écris un chapitre, tu retrouves une fiche en un clic. Fini les incohérences au chapitre 20 parce qu'on a oublié la couleur des yeux du héros au chapitre 2."],
   vis:"Rien par défaut. Si tu le choisis, certaines fiches deviennent publiques : tes lecteurs explorent la carte de ton univers comme un wiki vivant.",
   gain:[["Temps","Tu ne cherches plus dans tes notes : tout est relié."],["Cohérence","Un univers solide, même après des années d'écriture."],["Audience","Une carte publique donne aux fans une raison de revenir fouiller."]],
   ex:["La carte des alliances d'une saga, mise à jour à chaque tome.","Les fiches des personnages d'une série animée, partagées avec ton équipe.","Un wiki public de ton univers pour tes lecteurs les plus fidèles."],
@@ -1249,7 +1249,7 @@ const LOTD={
 };
 
 const M=[
- {id:'alex',n:'Alexandrie',c:'#c0622b',k:'ecrire',j:'書',pr:6.99,hot:1,nw:'2026-12-06',up:1},{id:'net',n:'Réseau narratif',c:'#6a45c9',k:'ecrire',j:'網',pr:4.99},{id:'tpl',n:'Templates',c:'#0b8f84',k:'ecrire',j:'型',pr:2.99},{id:'pen',n:'Éditeur immersif',c:'#5d6e85',k:'ecrire',j:'筆',pr:5.99,soon:1},
+ {id:'alex',n:'Alexandrie',c:'#c0622b',k:'detente',j:'書',pr:6.99,hot:1,nw:'2026-12-06',up:1},{id:'net',n:'Réseau narratif',c:'#6a45c9',k:'ecrire',j:'網',pr:4.99},{id:'tpl',n:'Templates',c:'#0b8f84',k:'ecrire',j:'型',pr:2.99},
  {id:'carnet',n:'Carnet',c:'#d6286f',k:'image',j:'帳',pr:4.99,real:1,trial:'../modules/carnet/index.html?mode=essai',hot:1,nw:'2026-12-06'},
  {id:'radio',n:'Radio',c:'#e5521a',k:'son',j:'音',pr:5.99,hot:1},{id:'cine',n:'Cinéma',c:'#cf2a37',k:'video',j:'映',pr:6.99,hot:1},{id:'yt',n:'YouTube & liens',c:'#d92e2e',k:'video',j:'動',pr:1.99},
  {id:'news',n:'Newsletter',c:'#2a63e8',k:'public',j:'便',pr:4.99},{id:'stats',n:'Chiffres',c:'#079c6f',k:'public',j:'数',pr:3.99},
@@ -1263,7 +1263,7 @@ const PACKS=[
  {id:'epoque',n:'Belle Époque',j:'華',d:'Vienne, Paris, les grands salons et les nuits de peintres.',t:['mo-belle','mo-vienne','mo-jardins','mo-grandtour','mo-nocturne'],pr:12.99},
  {id:'campus',n:'Campus',j:'学',d:'Chambre, lycée, rue du quartier : le quotidien en dessin.',t:['k-dorm','k-nuit','k-ecole','k-rue'],pr:7.99,nw:'2026-12-06'},
 ];
-const BUNDLES=[{id:'ecrivain',n:'Pack Écrivain',d:'Tout pour écrire, relier et publier tes livres.',m:['alex','net','tpl'],pr:9.99},{id:'musicien',n:'Pack Musicien',d:'Ta radio, tes vidéos et tes fans.',m:['radio','yt','news'],pr:8.99}];
+const BUNDLES=[{id:'ecrivain',n:'Pack Écrivain',d:'Ton univers, tes modèles et tes séances d’écriture.',m:['net','tpl','focus'],pr:7.99},{id:'musicien',n:'Pack Musicien',d:'Ta radio, tes vidéos et tes fans.',m:['radio','yt','news'],pr:8.99}];
 const KON={'k-dorm':{n:'Dortoir',img:'k-Modern-Dormroom1'},'k-nuit':{n:'Nuit blanche',img:'k-Modern-Dormroom3'},'k-ecole':{n:'Lycée',img:'k-Modern-School1'},'k-rue':{n:'Le quartier',img:'k-Modern-Street1'}};
 const theme=k=>KON[k]?{n:KON[k].n,dec:KON[k].img}:{n:MO[k].n,dec:MO[k].decor,c:MO[k].c};
 const decImg=k=>{const d=DEC[theme(k).dec];return d?{u:d.u,px:d.px}:{u:'',px:false}};
@@ -1697,7 +1697,7 @@ function closeSheet(){if(!V.sheet)return;SND.close();if(location.hash.startsWith
 function bump(){const b=$('.hd .bag');b&&(b.classList.remove('bump'),b.offsetWidth,b.classList.add('bump'))}
 function swapHero(dir,quiet){if(!quiet)SND.nav();V.f=dir==null?V.f:(V.f+dir+FEAT.length)%FEAT.length;const old=$('#hero');if(!old)return;const tmp=document.createElement('div');tmp.innerHTML=hero();const n=tmp.firstElementChild;n.classList.add('in','sw');old.replaceWith(n);fillLabels();spinAll()}
 /* recherche */
-const KW={alex:'livre roman ecrire lecture bibliotheque edition',net:'personnages univers wiki lore carte',tpl:'modele document fiche synopsis',pen:'ecrire texte editeur',carnet:'carnet dessin illustration croquis ecriture notes manuscrit bd storyboard',bd:'bande dessinee manga webtoon planches',radio:'musique album audio podcast son piste',cine:'film serie video court-metrage cinema',yt:'youtube video liens reseaux',news:'newsletter email lettre abonnes fans',stats:'statistiques audience chiffres',drive:'fichiers dossiers stockage',inbox:'messages contact',cock:'taches planning projet',vis:'objectifs vision cap',focus:'minuteur concentration pomodoro',emu:'jeux retro console'};
+const KW={alex:'bibliotheque savoir connaissance livres lecture lore histoire philosophie mathematiques art detente',net:'personnages univers wiki lore carte',tpl:'modele document fiche synopsis',pen:'ecrire texte editeur',carnet:'carnet dessin illustration croquis ecriture notes manuscrit bd storyboard',bd:'bande dessinee manga webtoon planches',radio:'musique album audio podcast son piste',cine:'film serie video court-metrage cinema',yt:'youtube video liens reseaux',news:'newsletter email lettre abonnes fans',stats:'statistiques audience chiffres',drive:'fichiers dossiers stockage',inbox:'messages contact',cock:'taches planning projet',vis:'objectifs vision cap',focus:'minuteur concentration pomodoro',emu:'jeux retro console'};
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
 function openSearch(){const s=$('#srch');s.classList.add('open');const q=$('#q');q.value='';doSearch('');q.focus();setTimeout(()=>q.focus(),60);SND.open()}
 function closeSearch(){$('#srch')?.classList.remove('open')}
@@ -1774,7 +1774,7 @@ const SHX=(()=>{
  const wish=new Set(ld('nx-shop-wish')),cart=new Set(ld('nx-shop-cart'));
  const ALL=M.slice(),DEF_FEAT=FEAT.slice(),DEF_NW={};ALL.forEach(m=>{if(m.nw)DEF_NW[m.id]=m.nw});
  const today=new Date().toISOString().slice(0,10);
- let cfg={hidden:[],featured:[],nw:[],sale:{},items:[],promos:[],trial:{radio:[]}},customs=[],promo=null,user=null,USER=()=>user,D=null,rvDraft={r:0,t:''};
+ let BOOKS=[];const ALEXDEF=['outer-wilds','commune-de-paris','kurosawa'];let cfg={hidden:[],featured:[],nw:[],sale:{},items:[],promos:[],trial:{radio:[]}},customs=[],promo=null,user=null,USER=()=>user,D=null,rvDraft={r:0,t:''};
  const F={f:'all'};const RV={};let SUM={},localRv=false;
  const LRV=()=>{try{const v=JSON.parse(localStorage.getItem('nx-shop-rv')||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
  const rvSum=id=>{if(localRv||!HOST){const L=LRV()[id]||[];if(!L.length)return null;const lt=L.find(x=>x.text);return {n:L.length,avg:L.reduce((a,x)=>a+(+x.rating||0),0)/L.length,last:lt?{name:lt.name,text:lt.text}:null}}const r=SUM[id];return r&&r.n?r:null};
@@ -1796,7 +1796,7 @@ const SHX=(()=>{
   MD[id]={p:esc(p),why:esc(d.slice(p.length).trim()),who:['Créateurs'],at:'',st:'',can:[],w:[]};MD2[id]={long:[esc(d)],gain:[],ex:[],vis:'',try:''};
   LBL[id]=m.img||lblFor(it);return m}
  function apply(c){if(!c||typeof c!=='object')return;
-  cfg={hidden:Array.isArray(c.hidden)?c.hidden:[],featured:Array.isArray(c.featured)?c.featured:[],nw:Array.isArray(c.nw)?c.nw:[],sale:c.sale&&typeof c.sale==='object'?c.sale:{},items:Array.isArray(c.items)?c.items:[],promos:Array.isArray(c.promos)?c.promos:[],trial:c.trial&&Array.isArray(c.trial.radio)?c.trial:{radio:[]}};
+  cfg={hidden:Array.isArray(c.hidden)?c.hidden:[],featured:Array.isArray(c.featured)?c.featured:[],nw:Array.isArray(c.nw)?c.nw:[],sale:c.sale&&typeof c.sale==='object'?c.sale:{},items:Array.isArray(c.items)?c.items:[],promos:Array.isArray(c.promos)?c.promos:[],trial:c.trial&&Array.isArray(c.trial.radio)?{radio:c.trial.radio,alex:Array.isArray(c.trial.alex)?c.trial.alex:[]}:{radio:[],alex:[]}};
   if(cfg.items.some(it=>!CATS.some(x=>x.k===it.k))&&!CATS.some(x=>x.k==='autre'))CATS.push({k:'autre',n:'En plus',j:'他',d:'Les créations et services ajoutés par l’admin.'});
   customs=cfg.items.map(mkItem);const hid=new Set(cfg.hidden);
   M.splice(0,M.length,...ALL.filter(m=>!hid.has(m.id)),...customs.filter(m=>!hid.has(m.id)));
@@ -1864,7 +1864,7 @@ const SHX=(()=>{
  function rvLocal(id){RV[id]={list:LRV()[id]||[],local:1};const box=$(`#rvbox[data-rv="${id}"]`);box&&(box.innerHTML=rvHTML(id))}
  function onSheet(id){if(RV[id])return;if(!HOST||localRv){rvLocal(id);return}toHost({nx:'shop-reviews',item:id});setTimeout(()=>{if(!RV[id]){localRv=true;rvLocal(id)}},2500)}
  /* ---------- gestion du Shop (admin) ---------- */
- function draft(){const pr={};ALL.forEach(m=>pr[m.id]=m.pr);return {hidden:new Set(cfg.hidden),featured:FEAT.slice(),nw:new Set(ALL.concat(customs).filter(m=>m.nw).map(m=>m.id)),sale:{...cfg.sale},items:cfg.items.map(x=>({...x})),promos:cfg.promos.map(x=>({...x})),radio:(cfg.trial.radio||[]).map(x=>({...x})),prices:pr,dirty:false}}
+ function draft(){const pr={};ALL.forEach(m=>pr[m.id]=m.pr);return {hidden:new Set(cfg.hidden),featured:FEAT.slice(),nw:new Set(ALL.concat(customs).filter(m=>m.nw).map(m=>m.id)),sale:{...cfg.sale},items:cfg.items.map(x=>({...x})),promos:cfg.promos.map(x=>({...x})),radio:(cfg.trial.radio||[]).map(x=>({...x})),alex:(cfg.trial.alex&&cfg.trial.alex.length?cfg.trial.alex:ALEXDEF).slice(0,3),prices:pr,dirty:false}}
  const tg=(on,attr,lab)=>`<label class="tg"><input type="checkbox" ${attr} ${on?'checked':''}><span>${lab}</span></label>`;
  function admRow(m){const id=m.id;return `<div class="arow glass ${D.hidden.has(id)?'off':''}"><div class="an">${nx(m)}<div><b>${m.n}</b><span class="lbl">${m.custom?'Ajout de l’admin':catOf(m.k).n}${m.soon?' · bientôt':''}</span></div></div>
   <div class="at">${tg(!D.hidden.has(id),`data-ad="vis" data-id="${id}"`,'Visible')}${tg(D.featured.includes(id),`data-ad="feat" data-id="${id}"`,'À la une')}${tg(D.nw.has(id),`data-ad="nw" data-id="${id}"`,'Nouveau')}</div>
@@ -1887,9 +1887,11 @@ const SHX=(()=>{
   <div class="sec"><h2><small>04</small>Essai de la Radio</h2><span class="lbl">Les playlists YouTube jouées dans l’essai</span></div>
   <div class="alist">${D.radio.map((r,i)=>`<div class="arow glass sm"><div class="an">${ico('son')}<div><b>${esc(r.title)}</b><span class="lbl lnk">${esc(r.url)}</span></div></div><div class="ap"><button class="get gh sm" data-rdel="${i}">${ico('trash')}<span>RETIRER</span></button></div></div>`).join('')||'<p class="ahelp">Aucune playlist : l’essai utilisera celles d’exemple.</p>'}</div>
   <form class="aform glass" data-radd><label class="w2"><span class="lbl">Lien YouTube * (vidéo ou playlist)</span><input name="url" required maxlength="220" placeholder="https://www.youtube.com/playlist?list=…"></label><label><span class="lbl">Titre</span><input name="title" maxlength="60" placeholder="Ex. Lofi pour écrire"></label><div class="af"><button class="get gh" type="submit">${ico('plus')} AJOUTER</button></div></form>
+  <div class="sec"><h2><small>05</small>Essai d’Alexandrie</h2><span class="lbl">Les trois livres que lisent les visiteurs de l’essai</span></div>
+  ${BOOKS.length?`<div class="aform glass">${[0,1,2].map(i=>`<label><span class="lbl">Livre ${i+1}</span><select data-ad="alex" data-i="${i}">${BOOKS.map(b=>`<option value="${esc(b.id)}" ${D.alex[i]===b.id?'selected':''}>${esc(b.t)}${b.r?' · '+esc(b.r):''}</option>`).join('')}</select></label>`).join('')}</div>`:'<p class="ahelp">La liste des livres apparaît quand le Shop est ouvert depuis ta Station.</p>'}
   <div class="asave glass ${D.dirty?'dirty':''}"><span>${D.dirty?'Modifications pas encore enregistrées':'Tout est enregistré'}</span><button class="get gh sm" data-adreset ${D.dirty?'':'disabled'}>ANNULER</button><button class="get" data-adsave ${D.dirty?'':'disabled'}>ENREGISTRER LE SHOP</button></div>`}
  function dirty(){D.dirty=true;const s=$('.asave');if(s){s.classList.add('dirty');s.querySelector('span').textContent='Modifications pas encore enregistrées';s.querySelectorAll('button').forEach(b=>b.disabled=false)}}
- function saveAdmin(){const out={hidden:[...D.hidden],featured:D.featured.slice(0,12),nw:[...D.nw],sale:{},items:D.items,promos:D.promos.map(p=>p.code?{code:p.code,pct:p.pct,until:p.until,label:p.label}:{h:p.h,pct:p.pct,until:p.until,label:p.label}),trial:{radio:D.radio}};
+ function saveAdmin(){const out={hidden:[...D.hidden],featured:D.featured.slice(0,12),nw:[...D.nw],sale:{},items:D.items,promos:D.promos.map(p=>p.code?{code:p.code,pct:p.pct,until:p.until,label:p.label}:{h:p.h,pct:p.pct,until:p.until,label:p.label}),trial:{radio:D.radio,alex:D.alex}};
   Object.entries(D.sale).forEach(([k,v])=>{v=Math.round(+v);if(v>0&&v<100)out.sale[k]=v});if(!out.featured.length)out.featured=DEF_FEAT.slice();
   const prices={};ALL.forEach(m=>{const v=Math.round(+D.prices[m.id]*100)/100;if(v>=0&&v<1000&&v!==m.pr)prices[m.id]=v});
   if(!HOST){bunny.say('neutral','Ouvre le Shop depuis ta Station pour enregistrer.');return}
@@ -1917,10 +1919,11 @@ const SHX=(()=>{
   if(t.closest('[data-adreset]')){e.stopPropagation();D=null;apply(cfg);render(1);return}
   if(t.closest('[data-adsave]')){e.stopPropagation();saveAdmin();return}
   if(t.closest('.arow input,.arow label,.aform,.rvf,.pcode')){e.stopPropagation();return}});
- $('#k').addEventListener('change',e=>{const t=e.target;if(!t.matches('[data-ad]')||!D)return;const id=t.dataset.id,k=t.dataset.ad;
+ $('#k').addEventListener('change',e=>{const t=e.target;if(!t.matches('[data-ad]')||!D)return;const id=t.dataset.id||'',k=t.dataset.ad;
   if(k==='vis'){t.checked?D.hidden.delete(id):D.hidden.add(id);t.closest('.arow').classList.toggle('off',!t.checked)}
   if(k==='feat'){if(t.checked){if(D.featured.length>=12){t.checked=false;bunny.say('neutral','Douze articles à la une au maximum.');return}D.featured.push(id)}else D.featured=D.featured.filter(x=>x!==id)}
   if(k==='nw')t.checked?D.nw.add(id):D.nw.delete(id);
+  if(k==='alex'){D.alex[+t.dataset.i]=t.value}
   if(k==='pr'){const v=Math.round(parseFloat(t.value)*100)/100;if(v>=0&&v<1000)D.prices[id]=v}
   if(k==='sale'){const v=Math.round(+t.value);if(v>0&&v<100)D.sale[id]=v;else delete D.sale[id]}
   dirty()});
@@ -1939,7 +1942,7 @@ const SHX=(()=>{
  /* ce que la Station envoie : la vitrine, l'utilisateur, les avis */
  let sumAsked=false,sumGot=false;
  addEventListener('message',e=>{if(!HOST||e.source!==HOST||e.origin!==location.origin)return;const d=e.data||{};
-  if(d.nx==='shop-state'){user=d.user&&typeof d.user.name==='string'?{name:d.user.name.slice(0,30)}:null;if(d.shop)apply(d.shop);D=null;try{render(1)}catch(_){}remind();if(!sumAsked){sumAsked=true;toHost({nx:'shop-reviews-sum'});setTimeout(()=>{if(!sumGot){localRv=true;try{render(1)}catch(_){}}},2500)}return}
+  if(d.nx==='shop-state'){if(Array.isArray(d.books))BOOKS=d.books.filter(b=>b&&typeof b.id==='string').slice(0,600);user=d.user&&typeof d.user.name==='string'?{name:d.user.name.slice(0,30)}:null;if(d.shop)apply(d.shop);D=null;try{render(1)}catch(_){}remind();if(!sumAsked){sumAsked=true;toHost({nx:'shop-reviews-sum'});setTimeout(()=>{if(!sumGot){localRv=true;try{render(1)}catch(_){}}},2500)}return}
   if(d.nx==='shop-reviews-sum'&&d.sum&&typeof d.sum==='object'){sumGot=true;SUM=d.sum;if(!V.sheet)try{render(1)}catch(_){}return}
   if(d.nx==='shop-reviews'&&typeof d.item==='string'){RV[d.item]={list:Array.isArray(d.list)?d.list:[],posted:d.posted};if(d.posted===true){rvDraft={r:0,t:''};bunny.say('thumbs','Merci ! Ton commentaire est publié.',5000);toHost({nx:'shop-reviews-sum'})}const box=$(`#rvbox[data-rv="${d.item}"]`);box&&(box.innerHTML=rvHTML(d.item))}});
  /* Bunny se souvient du panier et des envies */

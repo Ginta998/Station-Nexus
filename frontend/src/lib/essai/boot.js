@@ -5,7 +5,8 @@ export const ESSAI_PAGES = { alex: "alexandrie", net: "network", tpl: "templates
 const id = (() => { try { return new URLSearchParams(window.location.search).get("essai") || ""; } catch (_) { return ""; } })();
 export const ESSAI = ESSAI_PAGES[id] ? id : "";
 if (ESSAI) {
-  window.__NX_ESSAI = ESSAI; window.__NX_START = "/atelier?essai=" + ESSAI + "&direct=1"; // (l’aperçu claude.ai part de cette adresse)
+  try { document.documentElement.classList.add("nx-essai", "nx-essai-" + ESSAI); } catch (_) { /* rien */ }
+  window.__NX_ESSAI = ESSAI; window.__NX_START = ESSAI === "alex" ? "/essai/alexandrie" : "/atelier?essai=" + ESSAI + "&direct=1"; // (l’aperçu claude.ai part de cette adresse)
   // une copie en mémoire du stockage : le thème et les réglages visuels suivent, rien n'est écrit pour de vrai
   const mem = (src) => { const m = new Map(); try { for (let i = 0; i < src.length; i++) { const k = src.key(i); if (k && k !== "sx_token") m.set(k, src.getItem(k)); } } catch (_) { /* rien */ }
     return { get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: (k) => { m.delete(String(k)); }, clear: () => m.clear() }; };
@@ -27,5 +28,5 @@ if (ESSAI) {
   };
   try { navigator.sendBeacon = () => true; } catch (_) { /* rien */ }
   // l'essai s'ouvre directement sur la page de l'Artefact, dans l'Atelier
-  try { window.history.replaceState(null, "", "/atelier?essai=" + ESSAI + "&direct=1"); } catch (_) { /* rien */ }
+  try { window.history.replaceState(null, "", window.__NX_START); } catch (_) { /* rien */ }
 }

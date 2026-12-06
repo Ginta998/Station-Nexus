@@ -26,6 +26,8 @@ try { localStorage.setItem("sx_token", "essai"); } catch (_) { /* rien : stockag
 // les playlists d'essai de la Radio : celles que l'admin a choisies dans le Shop (Gérer le Shop › Essais), sinon celles d'exemple
 export const ready = fetch(`${api.defaults.baseURL}/shop`).then((r) => r.json()).then((c) => {
   const list = (c?.trial?.radio || []).filter((t) => t && /^https:\/\//.test(t.url));
+  // l'essai d'Alexandrie : les trois livres choisis par l'admin (Gérer le Shop › Essai d'Alexandrie)
+  const al = (c?.trial?.alex || []).filter((x) => typeof x === "string" && /^[a-z0-9-]{2,40}$/.test(x)).slice(0, 3); if (al.length) window.__NX_ALEX_TRIAL = al;
   if (list.length) db.config.radio = list.map((t, i) => ({ id: "ess-r" + i, title: t.title, url: t.url, cat: "Essai", color: ["#a35cff", "#ff3b5c", "#3f86ff", "#2ecc8f"][i % 4] }));
 }).catch(() => {});
 

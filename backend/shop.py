@@ -83,7 +83,8 @@ def clean_shop(raw: Dict[str, Any]) -> Dict[str, Any]:
         if not re.match(r"^https://(www\.)?(youtube\.com/(watch\?v=|playlist\?list=)|youtu\.be/)[\w\-=&?]{6,200}$", u):
             continue
         radio.append({"title": _txt(t.get("title"), 60) or "Playlist", "url": u})
-    out["trial"] = {"radio": radio}
+    alex = [x for x in ((raw.get("trial") or {}).get("alex") or []) if isinstance(x, str) and re.fullmatch(r"[a-z0-9-]{2,40}", x)][:3]
+    out["trial"] = {"radio": radio, "alex": list(dict.fromkeys(alex))}
     return out
 
 

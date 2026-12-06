@@ -4,8 +4,8 @@ import { ESSAI } from "@/lib/essai/boot";
 // L'essai d'un Artefact : d'abord une carte qui dit ce que c'est et ce qu'on peut y faire, puis une petite pastille
 // « ESSAI » en bas à droite (elle ne couvre jamais les boutons de l'appli) qui rouvre la carte, avec Installer et Fermer.
 const INFO = {
-  alex: { n: "Alexandrie", p: "La bibliothèque de tes livres : des salles, des rayons, des livres qui ont du poids.",
-    d: ["Entre dans une salle, choisis un livre sur le rayon, puis « Lire » : la page tourne comme une vraie page, au doigt ou aux flèches.", "Change la tranche et la jaquette d'un livre (« Tranche »), mets un artwork.", "Écris un livre (« Écrire un livre ») ou colle un texte déjà prêt."], s: "Quelques livres d'exemple sont rangés pour l'essai." },
+  alex: { n: "Alexandrie", p: "Une bibliothèque de connaissances : du lore, de l'histoire, de la philosophie, de l'art, des mathématiques… à lire comme de vrais livres.",
+    d: ["On a rangé quelques livres pour l'essai, dans des salles différentes (Philosophie, Art, Lore, Cinéma, Musique…).", "Entre dans une salle, touche un livre sur le rayon : sa fiche s'ouvre. Puis « Lire ».", "Tourne les pages au doigt (fais glisser le bord de la page) ou avec les flèches. Le livre a son épaisseur et un ruban garde ta page.", "« Aa » règle la taille du texte ; le sommaire et la musique de lecture sont en haut du livre."], s: "Dans la vraie Alexandrie, la bibliothèque compte bien plus de livres, et elle grandit." },
   net: { n: "Réseau narratif", p: "La carte de ton univers : personnages, lieux, factions et leurs liens.",
     d: ["Ouvre une fiche de personnage, relie-la à un lieu ou à une autre fiche.", "Range les fiches par univers, cherche-les en un geste.", "Vois tout ton monde en carte reliée."], s: "Un univers d'exemple est déjà rempli." },
   tpl: { n: "Templates", p: "Des documents prêts à remplir : synopsis, fiche personnage, bible de série.",
@@ -28,7 +28,7 @@ const say = (nx) => { try { window.parent.postMessage({ nx, id: ESSAI }, window.
 export default function EssaiBar() {
   const [open, setOpen] = useState(true);
   useEffect(() => { if (!ESSAI) return undefined; const k = (e) => { if (e.key === "Escape") setOpen(false); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
-  if (!ESSAI) return null; const I = INFO[ESSAI];
+  if (!ESSAI || ESSAI === "alex") return null; const I = INFO[ESSAI]; // Alexandrie a sa propre page d'essai (pages/AlexTrial.js)
   return (<>
     {open && <div className="nx-essai-ov" onClick={() => setOpen(false)}>
       <section className="nx-essai-card" role="dialog" aria-label={`Essai de ${I.n}`} onClick={(e) => e.stopPropagation()} data-testid="essai-card">
@@ -37,7 +37,7 @@ export default function EssaiBar() {
         <p className="nx-essai-p">{I.p}</p>
         <p className="nx-essai-h">Ce que tu peux essayer</p>
         <ul>{I.d.map((x) => <li key={x}>{x}</li>)}</ul>
-        <p className="nx-essai-s">{I.s ? I.s + " " : ""}C'est le vrai {I.n}, dans un Atelier d'exemple : tout s'efface à la fermeture, ta Station n'est pas touchée.</p>
+        <p className="nx-essai-s">{I.s ? I.s + " " : ""}C'est le vrai {I.n} : tout s'efface à la fermeture, ta Station n'est pas touchée.</p>
         <div className="nx-essai-a"><button className="pri" onClick={() => setOpen(false)} data-testid="essai-start">Commencer l'essai</button><button onClick={() => say("essai-install")}>Installer</button><button onClick={() => say("essai-close")}>Fermer</button></div>
       </section>
     </div>}

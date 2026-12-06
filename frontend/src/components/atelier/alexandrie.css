@@ -968,3 +968,7 @@ button.ax-pd-file{background:none}
 .ax-book.single .ax-flipwrap .pl-face{box-shadow:none}
 .ax-book.single .ax-flipwrap .pl-seg.out>.pl-face.f{box-shadow:10px 0 26px -12px rgba(0,0,0,.45)}
 .fmt-livre .ax-book.single{perspective:1400px}
+/* fluidité : le feuillet et ses copies n'existent pour l'écran que pendant qu'une page tourne */
+.ax-flipwrap{display:none}
+.ax-flipwrap.on{display:block}
+.ax-flipwrap .pl-leaf{will-change:auto}

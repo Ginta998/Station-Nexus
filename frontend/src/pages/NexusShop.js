@@ -4,6 +4,7 @@ import { useApp } from "@/context/AppContext";
 import { holdAmbient } from "@/lib/ambient";
 import { useQueryClient } from "@tanstack/react-query";
 import { atelierApi } from "@/lib/atelier";
+import { alexCatalog } from "@/lib/alexLive";
 import { jouerEntree } from "@/lib/entree";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -28,6 +29,7 @@ export default function NexusShop() {
     let cfg = null; let pub = null; const fresh = []; // modules installés pendant la visite : Bunny les annonce au retour sur la Station
     // le Shop reçoit : ce qui est installé et si l'on est l'admin (config de l'Atelier), et pour tout le monde la vitrine réglée par l'admin (/api/shop)
     const reply = (src) => src?.postMessage({ nx: "shop-state", admin: !!cfg, installed: cfg?.modules || [], prices: { ...(pub?.prices || {}), ...(cfg?.shop_prices || {}) },
+      books: cfg ? (alexCatalog().books || []).map((b) => ({ id: b.id, t: String(b.title || "").slice(0, 60), r: b.room || "" })) : undefined,
       shop: cfg?.shop || pub || null, user: userR.current ? { name: String(userR.current.name || "").split(" ")[0].slice(0, 30) || "Créateur" } : null }, window.location.origin);
     const save = async (src, patch) => {
       try { cfg = await atelierApi.setConfig(patch); qc.setQueryData(["atelier"], (d) => (d ? { ...d, config: cfg } : d)); } catch (_) { /* hors ligne ou pas admin : le Shop retrouve l'état réel */ }

@@ -1,6 +1,23 @@
 {
- "version": "1.3.4",
+ "version": "1.3.5",
  "patches": [
+  {
+   "v": "1.3.5",
+   "date": "2026-12-07",
+   "title": "Un vrai essai d'Alexandrie, et la surface d'eau",
+   "groups": {
+    "Nouveau": [
+     "Essai d'Alexandrie à part de toute Station : ce qu'est la bibliothèque (captures des salles, des rayons, d'une fiche et de la lecture), trois livres à lire pour de vrai (lore, histoire, cinéma : Outer Wilds, La Commune de Paris, Kurosawa), puis ce que l'on aura avec l'artefact. Rien de ta Station n'y apparaît.",
+     "Gérer le Shop › Essai d'Alexandrie : l'admin choisit les trois livres de l'essai parmi toute sa bibliothèque.",
+     "Effet de souris « Surface d'eau » : le pointeur (ou le doigt) laisse des rides qui se propagent et se croisent sur le décor ; un clic fait tomber une goutte."
+    ],
+    "Amélioré": [
+     "Alexandrie est présentée pour ce qu'elle est : une bibliothèque de connaissances, rangée dans la Détente (fiche du Shop réécrite, retirée du Pack Écrivain).",
+     "L'Éditeur immersif quitte le Shop : c'est une amélioration de l'éditeur de base, pas un artefact.",
+     "Page qui tourne : le feuillet et ses copies ne sont dessinés que pendant qu'une page tourne (plus fluide)."
+    ]
+   }
+  },
   {
    "v": "1.3.4",
    "date": "2026-12-07",

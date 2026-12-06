@@ -774,7 +774,8 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const leafR = useRef(null);
   const prepLeaf = (dir, from, to) => {
     const w = flipR.current; if (!w || !flow.current) return null;
-    const g = geom(); const single = g.p === 1; const BW = w.clientWidth, BH = w.clientHeight; if (!BW || !BH) return null;
+    flipAnim.current && cancelAnimationFrame(flipAnim.current); w.classList.add("on"); // affiché seulement pendant qu'une page tourne (sinon rien n'est peint)
+    const g = geom(); const single = g.p === 1; const BW = w.clientWidth, BH = w.clientHeight; if (!BW || !BH) { w.classList.remove("on"); return null; }
     const under = w.querySelector(".pl-under"), leaf = w.querySelector(".pl-leaf"); const segIn = leaf.querySelector(".pl-seg.in"), segOut = leaf.querySelector(".pl-seg.out");
     const F = { inF: segIn.querySelector(":scope > .pl-face.f"), inB: segIn.querySelector(":scope > .pl-face.b"), outF: segOut.querySelector(".pl-face.f"), outB: segOut.querySelector(".pl-face.b") };
     const colh = flow.current.style.getPropertyValue("--colh");
@@ -787,8 +788,6 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     else { under.style.display = ""; under.style.clipPath = single ? "none" : dir > 0 ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)"; put(under, 0, from); }
     leaf.style.left = h + "px"; leaf.style.width = W + "px";
     const shades = [...leaf.querySelectorAll(".pl-shade")]; const cast = w.querySelector(".pl-cast");
-    flipAnim.current && cancelAnimationFrame(flipAnim.current);
-    w.classList.add("on");
     const L = { dir, from, to, single, W, h, p: dir > 0 ? 0 : 1, drag: false,
       set(p, extra = 0) { L.p = p; const curl = (Math.sin(p * Math.PI) * (L.drag ? 24 : single ? 26 : 16) + extra) * (dir < 0 ? -1 : 1);
         leaf.style.transform = `rotateY(${-180 * p}deg)`; segOut.style.transform = `rotateY(${-curl}deg)`;

@@ -11,3 +11,4 @@
 .mfx-ondes i::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1px solid var(--brand);animation:mfxRipple 1.2s .15s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes mfxRipple{from{transform:scale(1);opacity:.9}to{transform:scale(18);opacity:0}}
 .mfx-lucioles{width:100%;height:100%}
+.mfx-eau{width:100%;height:100%;image-rendering:auto;filter:blur(1.2px)}
