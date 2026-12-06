@@ -108,6 +108,14 @@ Avec les années, Amano s'est de plus en plus tourné vers la peinture. De grand
 
 Il a aussi dessiné pour le théâtre, pour l'opéra, pour des romans, pour des cartes à collectionner, pour d'autres jeux. Il a créé son propre univers de héros, ses propres personnages. Il continue de dessiner chaque jour, à plus de soixante-dix ans. On dit qu'il dessine très vite, d'un geste, sans hésiter, et qu'il travaille souvent la nuit.
 
+# Le rêve et le cauchemar
+
+On parle souvent de la grâce d'Amano, de ses brumes et de ses ors. On oublie qu'il a aussi un côté sombre. Ses vampires sont inquiétants, ses créatures sont parfois monstrueuses, ses paysages peuvent être désolés, peuplés de squelettes et de ruines. Le beau et l'effrayant cohabitent chez lui en permanence : une princesse au visage d'ange peut porter une robe faite d'ossements, un chevalier élégant peut avoir des griffes à la place des doigts.
+
+@art g 5
+
+C'est cette ambiguïté qui rend ses images si fortes. Elles attirent et elles troublent en même temps. Comme les rêves, justement, qui peuvent basculer à tout moment dans le cauchemar, sans que la beauté disparaisse.
+
 # Ce que t'apprend Amano
 
 Si tu dessines, Amano t'apprend que l'illustration n'a pas besoin de tout montrer. Au contraire. Laisse des zones floues, inachevées, où l'imagination du spectateur peut entrer. Le joueur des années 1980 voyait seize pixels à l'écran et un chevalier sublime dans sa tête : c'est le dessin d'Amano qui faisait le lien.
