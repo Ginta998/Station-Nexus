@@ -200,10 +200,19 @@ export default function CosmicBunny() {
     const onEntered = () => setEntered(true);
     const onPref = () => { setHidden(localStorage.getItem("sx_cb_hidden") === "1"); setTipsOff(localStorage.getItem("sx_cb_tips_off") === "1"); };
     const onCtx = (e) => setCtxKey(e.detail || null);
+    // une annonce de la Station (ex. un module installé depuis le Nexus Shop) : Bunny l'écrit dans sa bulle
+    const onSay = (e) => {
+      const d = e.detail || {}; if (!d.text) return;
+      if (localStorage.getItem("sx_cb_hidden") === "1") { toast.success(d.text); return; }
+      setGreet({ text: d.text, typing: true, cta: d.cta || null }); setOpen(true); setPose("excited"); try { sfx("select"); } catch (_) { /* rien */ }
+      setTimeout(() => setGreet((g) => g && { ...g, typing: false }), 900);
+    };
     window.addEventListener("sx-entered", onEntered);
     window.addEventListener("sx-cb-pref", onPref);
     window.addEventListener("sx-cb-context", onCtx);
+    window.addEventListener("sx-cb-say", onSay);
     return () => {
+      window.removeEventListener("sx-cb-say", onSay);
       window.removeEventListener("sx-entered", onEntered);
       window.removeEventListener("sx-cb-pref", onPref);
       window.removeEventListener("sx-cb-context", onCtx);
@@ -272,7 +281,10 @@ export default function CosmicBunny() {
             : <p className="cb-text cb-say" data-testid="cb-hello">{greet.text}</p>}
           {!greet.typing && (
             <div className="cb-actions">
-              {pendingTips
+              {greet.cta
+                ? <><button className="cb-next" onClick={() => { setGreet(null); setOpen(false); setPose("excited", 2000); try { sfx("select"); } catch (_) { /* rien */ } nav(greet.cta.to); }} data-testid="cb-say-go">{greet.cta.label} <IoArrowForward size={14} /></button>
+                  <button className="cb-mute" onClick={() => { setGreet(null); setOpen(false); }}>Plus tard</button></>
+                : pendingTips
                 ? <><button className="cb-next" onClick={() => afterGreet(true)} data-testid="cb-greet-tips">Tu me fais visiter ? <IoArrowForward size={14} /></button>
                   <button className="cb-mute" onClick={() => afterGreet(false)} data-testid="cb-greet-later">Plus tard</button></>
                 : <button className="cb-next" onClick={() => afterGreet(false)} data-testid="cb-greet-ok">Merci Bunny !</button>}

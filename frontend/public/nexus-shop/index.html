@@ -259,6 +259,20 @@ body.modal .cb{display:none}
 .card .cv .code{position:absolute;left:12px;top:10px}
 .card .tag{position:absolute;right:12px;top:26px;font:700 9px "JetBrains Mono",monospace;letter-spacing:.12em;background:var(--acc);color:#fff;padding:3px 7px}
 .card .tag.soon{background:var(--bg3);color:var(--ink2)}
+.trial{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:26px;border:1px solid var(--ink);background:linear-gradient(135deg,color-mix(in srgb,var(--mc) 14%,var(--bg2)),var(--bg2))}
+.trial h4{font:400 clamp(18px,2.6vw,24px)/1.2 Michroma,sans-serif;margin:8px 0 10px;letter-spacing:.04em}.trial p{margin:0 0 18px;color:var(--ink2);line-height:1.6}
+.trial .tv{display:grid;place-items:center;min-height:180px}.trial .tv .nx{transform:rotate(-6deg) scale(1.05)}
+@media (max-width:720px){.trial{grid-template-columns:1fr}.trial .tv{display:none}}
+.trial-ov{position:fixed;inset:0;z-index:2500;background:var(--bg,#0a0a0a);animation:trIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes trIn{from{clip-path:inset(48% 0 48% 0)}to{clip-path:inset(0 0 0 0)}}
+.trial-ov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s}
+.trial-ov.ready iframe{opacity:1}
+.trial-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:12px;align-items:center;color:var(--ink2)}
+.trial-load i{width:160px;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);background-size:200% 100%;animation:trLoad 1s linear infinite}
+@keyframes trLoad{to{background-position:-200% 0}}
+.trial-ov.ready .trial-load{display:none}
+body.trial-on .cb-root,body.trial-on #cb{display:none!important}
+.tag.nw{animation:nwTag 2.6s ease-in-out infinite}@keyframes nwTag{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}}
 .card .tag.on{background:transparent;color:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc2)}
 .card .cb2{padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card b.nm{font:400 15px/1.2 Michroma,sans-serif;letter-spacing:.04em;text-transform:uppercase}
@@ -678,19 +692,30 @@ body.clair .cosmic .comet{background:#0e0e0e;box-shadow:0 0 8px 1px rgba(14,14,1
 .vit .orb.o2{inset:-3%;animation-duration:44s;animation-direction:reverse}.vit .orb.o2 i{width:5px;height:5px;background:var(--acc);box-shadow:none;top:-2px}
 body:not(.espace) .vit .orb{display:none}
 /* ===== arrivée ===== */
-#boot{position:fixed;inset:0;z-index:2000;pointer-events:auto;cursor:pointer}
-#boot .h{position:absolute;left:0;right:0;height:50%;background:#0a0a0a;transition:transform .8s cubic-bezier(.7,0,.2,1)}
-#boot .h.t{top:0}#boot .h.b{bottom:0}
-#boot.out .h.t{transform:translateY(-100%)}#boot.out .h.b{transform:translateY(100%)}
-#boot .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#f1ebe0;transition:opacity .3s;width:min(520px,86vw)}
-#boot.out .c{opacity:0}
-#boot .c small{display:block;font:500 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:#9c968c}
-#boot .c b{display:block;font:400 clamp(26px,6vw,46px)/1 Michroma,sans-serif;letter-spacing:.14em;margin:16px 0}
-#boot .c b i{font-style:normal;color:#e2453a}
-#boot .ln{height:1px;background:#f1ebe0;transform:scaleX(0);animation:lnx .9s cubic-bezier(.7,0,.2,1) forwards}
-#boot .ln.r{background:#e2453a;animation-delay:.15s;margin-top:6px;height:2px}
+/* ===== entrée du Shop : les portes du hangar, aux couleurs de la palette choisie (--bbg, --bink, --bacc lues dans #k) ===== */
+#boot{position:fixed;inset:0;z-index:2000;pointer-events:auto;cursor:pointer;--bbg:#0a0a0a;--bink:#f1ebe0;--bink2:#9c968c;--bacc:#e2453a}
+#boot .h{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  repeating-linear-gradient(0deg,transparent 0 46px,color-mix(in srgb,var(--bink) 7%,transparent) 46px 47px,rgba(0,0,0,.25) 47px 49px),
+  linear-gradient(180deg,color-mix(in srgb,var(--bbg) 92%,var(--bink)),var(--bbg));transition:transform 1s cubic-bezier(.75,0,.2,1)}
+#boot .h.t{top:0;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--bink) 18%,transparent)}#boot .h.b{bottom:0;box-shadow:inset 0 1px 0 rgba(0,0,0,.6)}
+#boot .seam{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--bacc);box-shadow:0 0 18px 2px var(--bacc),0 0 60px 6px color-mix(in srgb,var(--bacc) 45%,transparent);transform:scaleX(0);animation:lnx 1.1s cubic-bezier(.7,0,.2,1) .2s forwards;transition:opacity .4s}
+#boot.out .h.t{transform:translateY(-100%)}#boot.out .h.b{transform:translateY(100%)}#boot.out .seam{opacity:0}
+#boot .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--bink);transition:opacity .3s,transform .5s;width:min(540px,88vw);z-index:2}
+#boot.out .c{opacity:0;transform:translate(-50%,-50%) scale(1.06)}
+#boot .c small{display:block;font:500 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--bink2)}
+#boot .c b{display:block;font:400 clamp(26px,6vw,46px)/1 Michroma,sans-serif;letter-spacing:.14em;margin:16px 0 18px;text-shadow:0 0 30px color-mix(in srgb,var(--bacc) 30%,transparent)}
+#boot .c b i{font-style:normal;color:var(--bacc)}
+#boot .slots{display:flex;justify-content:center;gap:10px;margin:0 0 16px}
+#boot .slots span{width:42px;height:54px;border-radius:4px;border:1px solid color-mix(in srgb,var(--bink) 22%,transparent);display:grid;place-items:center;font:900 20px "Zen Kaku Gothic New",sans-serif;color:color-mix(in srgb,var(--bink) 25%,transparent);background:color-mix(in srgb,var(--bink) 4%,transparent);transition:all .35s;position:relative}
+#boot .slots span::after{content:"";position:absolute;left:6px;right:6px;bottom:5px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--bink) 15%,transparent);transition:background .35s}
+#boot .slots span.on{color:var(--bink);border-color:var(--mc);box-shadow:0 0 0 1px var(--mc),0 10px 24px -10px var(--mc);transform:translateY(-3px)}
+#boot .slots span.on::after{background:var(--mc)}
+#boot .ln{height:1px;background:var(--bink);transform:scaleX(0);animation:lnx .9s cubic-bezier(.7,0,.2,1) forwards}
+#boot .ln.r{background:var(--bacc);animation-delay:.15s;margin-top:6px;height:2px}
 @keyframes lnx{to{transform:scaleX(1)}}
-#boot .row{display:flex;justify-content:space-between;margin-top:12px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.18em;color:#9c968c}
+#boot .row{display:flex;justify-content:space-between;margin-top:12px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--bink2)}
+@media (prefers-reduced-motion:reduce){#boot .h,#boot .c{transition:none}#boot .seam,#boot .ln{animation:none;transform:none}}
 .wipe{position:fixed;inset:0;z-index:1500;pointer-events:none;background:var(--acc);transform:scaleY(0)}
 .sec{position:relative;border-top:0!important}
 .sec::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform 1.1s cubic-bezier(.7,0,.2,1)}
@@ -902,7 +927,7 @@ const MD2={
   vis:"Tes carnets publiés apparaissent dans ton journal de bord et se feuillettent en plein écran sur ta Station.",
   gain:[["Audience","Montrer les coulisses crée un lien fort avec les fans."],["Soutien","Les pages réservées donnent une vraie raison de soutenir."],["Mémoire","Tes recherches, tes croquis et tes notes au même endroit."]],
   ex:["Les recherches de personnages d'une BD, partagées au fil de l'eau.","Un carnet de voyage dessiné, page après page.","Un storyboard avant un tournage, avec les pages modèles."],
-  try:"Dessine dans le cadre."},
+  try:"Dessine dans le cadre.",try2:"Feuillette les six carnets modèles et tourne leurs pages, dessine avec les pinceaux, écris à la main, colle une image, puis crée ton propre carnet : couverture, papier, reliure. À la fermeture, tout s’efface."},
  bd:{long:["Carnet BD te permet de composer tes planches case par case, d'y poser tes bulles et de les publier chapitre par chapitre.","Tes lecteurs feuillettent avec un vrai tourner de page, comme un album papier. Il est en préparation."],
   vis:"Une lecture page à page avec un tourner de page, en double page sur ordinateur et case par case sur téléphone.",
   gain:[["Revenus","Tes albums peuvent être proposés sur la marketplace."],["Audience","Une lecture agréable fait revenir les lecteurs à chaque chapitre."],["Image","Ta BD présentée comme un vrai album."]],
@@ -995,7 +1020,7 @@ const LOTD={
 
 const M=[
  {id:'alex',n:'Alexandrie',c:'#c0622b',k:'ecrire',j:'書',pr:6.99,hot:1},{id:'net',n:'Réseau narratif',c:'#6a45c9',k:'ecrire',j:'網',pr:4.99},{id:'tpl',n:'Templates',c:'#0b8f84',k:'ecrire',j:'型',pr:2.99},{id:'pen',n:'Éditeur immersif',c:'#5d6e85',k:'ecrire',j:'筆',pr:5.99,soon:1},
- {id:'carnet',n:'Carnet',c:'#d6286f',k:'image',j:'帳',pr:4.99,real:1,hot:1},
+ {id:'carnet',n:'Carnet',c:'#d6286f',k:'image',j:'帳',pr:4.99,real:1,trial:'../modules/carnet/index.html?mode=essai',hot:1,nw:'2026-12-06'},
  {id:'radio',n:'Radio',c:'#e5521a',k:'son',j:'音',pr:5.99,hot:1},{id:'cine',n:'Cinéma',c:'#cf2a37',k:'video',j:'映',pr:6.99,hot:1},{id:'yt',n:'YouTube & liens',c:'#d92e2e',k:'video',j:'動',pr:1.99},
  {id:'news',n:'Newsletter',c:'#2a63e8',k:'public',j:'便',pr:4.99},{id:'stats',n:'Chiffres',c:'#079c6f',k:'public',j:'数',pr:3.99},
  {id:'drive',n:'Drive',c:'#0a7fc0',k:'orga',j:'庫',pr:2.99},{id:'inbox',n:'Inbox',c:'#7b3ced',k:'orga',j:'信',pr:2.99},{id:'cock',n:'Cockpit',c:'#0b88aa',k:'orga',j:'務',pr:3.99},{id:'vis',n:'Vision',c:'#cf740b',k:'orga',j:'志',pr:1.99},{id:'focus',n:'Bureau & Focus',c:'#4f8513',k:'orga',j:'集',pr:2.99},
@@ -1006,7 +1031,7 @@ const PACKS=[
  {id:'japon',n:'Japon d’estampe',j:'江',d:'Hokusai, lanternes et étangs : quatre thèmes à l’encre et au papier.',t:['mo-edo','mo-estampe','mo-sakura','mo-soirs'],pr:9.99},
  {id:'neon',n:'Néon',j:'街',d:'Boulevards la nuit, bornes d’arcade et hologrammes.',t:['m-boulevard','mo-retro','mo-holo','mo-orbite'],pr:9.99},
  {id:'epoque',n:'Belle Époque',j:'華',d:'Vienne, Paris, les grands salons et les nuits de peintres.',t:['mo-belle','mo-vienne','mo-jardins','mo-grandtour','mo-nocturne'],pr:12.99},
- {id:'campus',n:'Campus',j:'学',d:'Chambre, lycée, rue du quartier : le quotidien en dessin.',t:['k-dorm','k-nuit','k-ecole','k-rue'],pr:7.99},
+ {id:'campus',n:'Campus',j:'学',d:'Chambre, lycée, rue du quartier : le quotidien en dessin.',t:['k-dorm','k-nuit','k-ecole','k-rue'],pr:7.99,nw:'2026-12-06'},
 ];
 const BUNDLES=[{id:'ecrivain',n:'Pack Écrivain',d:'Tout pour écrire, relier et publier tes livres.',m:['alex','net','tpl'],pr:9.99},{id:'musicien',n:'Pack Musicien',d:'Ta radio, tes vidéos et tes fans.',m:['radio','yt','news'],pr:8.99}];
 const KON={'k-dorm':{n:'Dortoir',img:'k-Modern-Dormroom1'},'k-nuit':{n:'Nuit blanche',img:'k-Modern-Dormroom3'},'k-ecole':{n:'Lycée',img:'k-Modern-School1'},'k-rue':{n:'Le quartier',img:'k-Modern-Street1'}};
@@ -1026,6 +1051,13 @@ let inst=new Set(['alex','net','news','drive','cock']);let lots=new Set();const 
 const st=m=>m.soon?'soon':inst.has(m.id)?'on':'off';
 // Les modules « réels » (real:1) s'installent vraiment dans la Station : le Shop demande à la page qui l'ouvre
 // (la Station) de l'enregistrer, et reçoit d'elle ce qui est installé, les prix réglés et si l'on est l'admin.
+// L'essai : la vraie application du module, en plein écran, avec ses modèles ; rien n'est enregistré.
+let trialEl=null;function openTrial(m){if(!m||!m.trial)return;SND.open&&SND.open();closeTrial();trialEl=document.createElement('div');trialEl.className='trial-ov';trialEl.innerHTML=`<div class="trial-load"><span class="lbl">Ouverture de l’essai · ${m.n}</span><i></i></div><iframe title="Essai de ${m.n}" src="${m.trial}" allow="fullscreen"></iframe>`;trialEl.dataset.id=m.id;(document.getElementById('k')||document.body).append(trialEl);const f=trialEl.querySelector('iframe');f.onload=()=>trialEl&&trialEl.classList.add('ready');document.body.classList.add('trial-on')}
+function closeTrial(){if(trialEl){trialEl.remove();trialEl=null;document.body.classList.remove('trial-on')}}
+addEventListener('message',e=>{if(!trialEl||e.origin!==location.origin)return;const f=trialEl.querySelector('iframe');if(e.source!==f.contentWindow)return;const d=e.data||{};const id=trialEl.dataset.id;
+  if(d.nx==='essai-close'){closeTrial();return}
+  if(d.nx==='essai-install'){closeTrial();const m=byId(id);if(st(m)==='on'){bunny.say('thumbs',`${m.n} est déjà dans ta Station.`);return}openSheet(id);setTimeout(()=>{const b=document.querySelector(`.sh [data-ins="${id}"]`);b&&b.click()},500)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&trialEl)closeTrial()});
 const HOST=window.parent!==window?window.parent:null;const REAL={admin:false,ready:false};let unAsk=null;
 const toHost=d=>{try{HOST&&HOST.postMessage(d,location.origin)}catch(e){}};
 addEventListener('message',e=>{if(!HOST||e.source!==HOST||e.origin!==location.origin)return;const d=e.data||{};if(d.nx!=='shop-state')return;
@@ -1091,7 +1123,7 @@ async function makeLabel(m){if(LBL[m.id])return LBL[m.id];const W=420,H=470,cv=d
  for(let i=0;i<2200;i++){x.fillStyle=`rgba(241,235,224,${Math.random()*.35})`;x.fillRect(Math.random()*W,Math.random()*H,1.2,1.2)}
  LBL[m.id]=cv.toDataURL();return LBL[m.id]}
 
-TIPS.splice(0,TIPS.length,['Tu écris ? Commence par Alexandrie : tes livres auront une vraie couverture.','alex'],['Une histoire qui grandit ? Le Réseau narratif t’évite de perdre le fil.','net'],['Tes fans veulent de tes nouvelles. La Newsletter, c’est direct, sans algorithme.','news'],['Musicien ? La Radio garde ta musique allumée pendant que les visiteurs naviguent.','radio'],['Chaque fiche a un aperçu : essaie un module avant de l’installer.',null],['Fais tourner une cartouche avec ton doigt pour voir son dos.',null],['Un retrait ne supprime rien : tes données attendent sagement.',null]);
+TIPS.splice(0,TIPS.length,['Tu écris ? Commence par Alexandrie : tes livres auront une vraie couverture.','alex'],['Une histoire qui grandit ? Le Réseau narratif t’évite de perdre le fil.','net'],['Tes fans veulent de tes nouvelles. La Newsletter, c’est direct, sans algorithme.','news'],['Musicien ? La Radio garde ta musique allumée pendant que les visiteurs naviguent.','radio'],['Le Carnet s’essaie pour de vrai : ouvre sa fiche et touche « Essayer ».','carnet'],['Fais tourner une cartouche avec ton doigt pour voir son dos.',null],['Un retrait ne supprime rien : tes données attendent sagement.',null]);
 const AMB=[{"n": "Abandoned Outpost", "f": "music/01.mp3"}, {"n": "Entering the Void", "f": "music/02.mp3"}, {"n": "Approaching the Singularity", "f": "music/03.mp3"}, {"n": "Lost Signal", "f": "music/04.mp3"}, {"n": "Beyond the Star Gate", "f": "music/05.mp3"}, {"n": "Signal from Beyond", "f": "music/06.mp3"}, {"n": "Awakening the Relic", "f": "music/07.mp3"}, {"n": "Lost Star System", "f": "music/08.mp3"}, {"n": "Ruins of Tomorrow", "f": "music/09.mp3"}, {"n": "Edge of the Galaxy", "f": "music/10.mp3"}, {"n": "Awakening Station", "f": "music/11.mp3"}, {"n": "Before the Warp", "f": "music/12.mp3"}, {"n": "Echoes from the Station", "f": "music/13.mp3"}, {"n": "Beneath Alien Skies", "f": "music/14.mp3"}, {"n": "Collapse of the Core", "f": "music/15.mp3"}, {"n": "Fractured Space-Time", "f": "music/16.mp3"}, {"n": "The Long Jump", "f": "music/17.mp3"}, {"n": "Through the Wormhole", "f": "music/18.mp3"}, {"n": "Breach the Horizon", "f": "music/19.mp3"}, {"n": "Scanning the Unknown", "f": "music/20.mp3"}, {"n": "Breach of the Voidline", "f": "music/21.mp3"}, {"n": "Abandoned Mining Zone", "f": "music/22.mp3"}, {"n": "Crossing Dead Space", "f": "music/23.mp3"}, {"n": "Power Down Sequence", "f": "music/24.mp3"}, {"n": "Signals Across", "f": "music/25.mp3"}, {"n": "Lights of the Megacity", "f": "music/26.mp3"}, {"n": "After the Starfall", "f": "music/27.mp3"}, {"n": "Orbital Scan", "f": "music/28.mp3"}, {"n": "Cryo Chamber", "f": "music/29.mp3"}, {"n": "Stellar Rift", "f": "music/30.mp3"}];
 /* ---------- réglages d'apparence (gardés sur cet appareil) ---------- */
 const LAB=(()=>{let o={pal:'rouge',clair:false,on:true,vol:.35,espace:true};try{Object.assign(o,JSON.parse(localStorage.getItem('nx-app')||'{}'))}catch(e){}return{o,save(){try{localStorage.setItem('nx-app',JSON.stringify(o))}catch(e){}}}})();
@@ -1198,9 +1230,11 @@ const GLY='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#+';
 function scramble(el,ms=650){if(!el||el._scr)return;const nodes=[];const walk=n=>{n.childNodes.forEach(c=>{if(c.nodeType===3&&c.textContent.trim())nodes.push(c);else if(c.nodeType===1&&c.tagName!=='SMALL')walk(c)})};walk(el);if(!nodes.length)return;el._scr=1;
  const src=nodes.map(n=>n.textContent),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);nodes.forEach((n,i)=>{const s=src[i],L=s.length,cut=Math.floor(L*k);n.textContent=s.slice(0,cut)+[...s.slice(cut)].map(ch=>ch===' '?' ':GLY[Math.random()*GLY.length|0]).join('')});if(k<1)requestAnimationFrame(f)})(t0)}
 function scrAll(){$$('.chero h1,.imm h1').forEach(e=>scramble(e))}
-function boot(){try{if(sessionStorage.getItem('nx-boot'))return;sessionStorage.setItem('nx-boot','1')}catch(e){}const b=document.createElement('div');b.id='boot';b.innerHTML=`<div class="h t"></div><div class="h b"></div><div class="c"><small>STATION NEXUS · BOUTIQUE</small><b>NEXUS<i>/</i>SHOP</b><div class="ln"></div><div class="ln r"></div><div class="row"><span id="bt">CONNEXION</span><span id="bp">000</span></div></div>`;document.body.append(b);
+function boot(){try{if(sessionStorage.getItem('nx-boot'))return;sessionStorage.setItem('nx-boot','1')}catch(e){}const b=document.createElement('div');b.id='boot';const kc=getComputedStyle(document.getElementById('k')||document.body);for(const[v,k]of[['--bbg','--bg'],['--bink','--ink'],['--bink2','--ink2'],['--bacc','--acc']]){const x=kc.getPropertyValue(k).trim();if(x)b.style.setProperty(v,x)}
+ const SL=[...FEAT,'drive','news'].filter((x,k,a)=>byId(x)&&a.indexOf(x)===k).slice(0,5);
+ b.innerHTML=`<div class="h t"></div><div class="h b"></div><div class="seam"></div><div class="c"><small>STATION NEXUS · BOUTIQUE</small><b>NEXUS<i>/</i>SHOP</b><div class="slots">${SL.map(x=>`<span style="--mc:${byId(x).c}">${byId(x).j}</span>`).join('')}</div><div class="ln"></div><div class="ln r"></div><div class="row"><span id="bt">AMARRAGE</span><span id="bp">000</span></div></div>`;document.body.append(b);
  const tt=b.querySelector('b');tt.style.opacity=0;setTimeout(()=>{tt.style.transition='opacity .3s';tt.style.opacity=1;scramble(tt,1000)},250);
- const L=['CONNEXION','CATALOGUE','TES MODULES','PRÊT'];const T=1900,t0=performance.now();const iv=setInterval(()=>{const p=Math.min(100,Math.round((performance.now()-t0)/T*100));b.querySelector('#bp').textContent=String(p).padStart(3,'0');b.querySelector('#bt').textContent=L[Math.min(3,p/34|0)];if(p>=100){clearInterval(iv);setTimeout(end,350)}},40);
+ const L=['AMARRAGE','CATALOGUE','TES MODULES','OUVERTURE'];const sl=[...b.querySelectorAll('.slots span')];const T=1900,t0=performance.now();const iv=setInterval(()=>{const p=Math.min(100,Math.round((performance.now()-t0)/T*100));b.querySelector('#bp').textContent=String(p).padStart(3,'0');b.querySelector('#bt').textContent=L[Math.min(3,p/34|0)];sl.forEach((x,k)=>x.classList.toggle('on',p>=(k+1)*(100/(sl.length+1))));if(p>=100){clearInterval(iv);setTimeout(end,350)}},40);
  let done=false;const end=()=>{if(done)return;done=true;clearInterval(iv);b.classList.add('out');setTimeout(()=>{scrAll()},250);setTimeout(()=>b.remove(),900)};b.onclick=end}
 async function wipe(fn){const w=document.createElement('div');w.className='wipe';document.body.append(w);await w.animate([{transform:'scaleY(0)',transformOrigin:'50% 100%'},{transform:'scaleY(1)',transformOrigin:'50% 100%'}],{duration:220,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).finished;fn();await w.animate([{transform:'scaleY(1)',transformOrigin:'50% 0%'},{transform:'scaleY(0)',transformOrigin:'50% 0%'}],{duration:320,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).finished;w.remove()}
 
@@ -1328,7 +1362,7 @@ const thm=k=>MO[k]?{n:MO[k].n,t:MO[k].t,fd:MO[k].fd,fb:MO[k].fb,c:MO[k].c,hab:(M
 const HAB={washi:'Papier japonais, bords déchirés, sceau',verre:'Verre dépoli, transparences',borne:'Cadres de borne d’arcade, écran cathodique',holo:'Cartes holographiques, barre lumineuse',musee:'Or martelé, moulures, velours',papier:'Feuilles crème, grain d’imprimerie','':'Panneaux nets, aucune matière ajoutée'};
 const CATALL={k:'all',n:'Tous les modules',d:'Tout le catalogue, rangé par catégorie.'};
 const catAny=k=>k==='all'?CATALL:catOf(k);
-const V={app:false,v:'home',cat:'all',lot:null,sheet:null,f:0,open:0,menu:false,fs:null,slide:0,q:''};const FEAT=['cine','alex','radio'];
+const V={app:false,v:'home',cat:'all',lot:null,sheet:null,f:0,open:0,menu:false,fs:null,slide:0,q:''};const FEAT=['carnet','cine','alex','radio'];
 const cnt=()=>M.filter(m=>st(m)==='on').length;
 function btn(m,big,sm){const s=st(m),b=(big?' big':'')+(sm?' sm':'');return s==='on'?`<button class="get ok${b}" disabled>INSTALLÉ ✓</button>${m.real&&REAL.admin&&!sm?`<button class="get gh${b}" data-unins="${m.id}">${unAsk===m.id?'CONFIRMER LE RETRAIT':'RETIRER'}</button>`:''}`:s==='soon'?`<button class="get${b}" disabled>BIENTÔT</button>`:pend.has(m.id)?`<button class="get${b}" disabled>…</button>`:`<button class="get${b}" data-ins="${m.id}">OBTENIR</button>`}
 const priceTag=m=>st(m)==='off'?`<span class="price"><s>${eur(m.pr)}</s> · offert</span>`:'';
@@ -1336,11 +1370,12 @@ const priceTag=m=>st(m)==='off'?`<span class="price"><s>${eur(m.pr)}</s> · offe
 /* ---------- morceaux de page ---------- */
 function vit(m,big){return `<div class="vit"><span class="c1"></span><span class="c2"></span><span class="ax"></span><span class="orb"><i></i></span><span class="orb o2"><i></i></span>${big?`<div class="ro a">ÉCHANTILLON <b>${code(m)}</b><br>CATÉGORIE <b>${catOf(m.k).n.toUpperCase()}</b></div><div class="ro b">ÉTAT <b>${{on:'ACTIF',off:'DISPONIBLE',soon:'EN PRÉPARATION'}[st(m)]}</b><br>VERSION <b>1.0</b></div>`:''}<div class="spin">${cx(m)}</div><span class="hint lbl">↔ fais-la tourner</span></div>`}
 function hero(){const m=byId(FEAT[V.f]),d=MD[m.id];return `<section class="hero brk rv" id="hero" style="--fc:${m.c}"><span class="wm">${String(M.indexOf(m)+1).padStart(2,'0')}</span><span class="scan"></span><div class="meta2"><span class="lbl">Nexus Shop · <b>À la une</b></span><span class="lbl">Orbite basse · <b id="clk">T+00:00:00</b></span></div><div class="top"><div class="seg">${FEAT.map((x,i)=>`<button class="${i===V.f?'on':''}" data-f="${i}" aria-label="${byId(x).n}"><i></i></button>`).join('')}</div><div class="arr"><button data-fs="-1" aria-label="Précédent">${ico('l')}</button><button data-fs="1" aria-label="Suivant">${ico('r')}</button></div></div>
- <div class="txt"><div class="lbl">À la une · <b>${catOf(m.k).n}</b></div><h2>${m.n}</h2><p class="pitch">${d.p}</p><p class="why">${d.why}</p><div class="cta">${btn(m)}<button class="get gh" data-open="${m.id}">VOIR LA FICHE</button>${priceTag(m)}</div></div>${vit(m,1)}</section>`}
+ <div class="txt"><div class="lbl">À la une · <b>${catOf(m.k).n}</b></div><h2>${m.n}</h2><p class="pitch">${d.p}</p><p class="why">${d.why}</p><div class="cta">${btn(m)}${m.trial?`<button class="get gh" data-trial="${m.id}">ESSAYER</button>`:''}<button class="get gh" data-open="${m.id}">VOIR LA FICHE</button>${priceTag(m)}</div></div>${vit(m,1)}</section>`}
 function ticker(){const it=['NOUVEAU · <i>ALEXANDRIE</i> 1.0','<i>RADIO</i> · LA MUSIQUE SUIT TES VISITEURS','LOT <i>JAPON D’ESTAMPE</i> · 4 THÈMES','<i>NEWSLETTER</i> · SANS ALGORITHME','TOUT EST OFFERT PENDANT LA V0','<i>CINÉMA</i> · SAISONS ET ÉPISODES'];const s=it.map(x=>`<span>${x}</span><span>◆</span>`).join('');return `<div class="tick bleed" aria-hidden="true"><div>${s}${s}</div></div>`}
 function catTile(c,i){const ms=c.k==='all'?M:M.filter(m=>m.k===c.k),rd=ms.filter(m=>!m.soon).length,so=ms.length-rd;return `<div class="bt cat brk ${c.k==='all'?'all':''} rv" data-cat="${c.k}" style="--i:${i}">${ico(c.k)}<div class="stk">${ms.slice(0,3).map(m=>nx(m)).join('')}</div><div class="bd"><h3>${c.k==='all'?'Tout voir':c.n}</h3><span class="n">${rd?rd+' MODULE'+(rd>1?'S':''):'BIENTÔT'}${rd&&so?' +'+so:''}</span></div></div>`}
 function pack(b,i){const full=b.m.reduce((s,id)=>s+byId(id).pr,0);return `<div class="bt pack rv" data-pack="${b.id}" style="--i:${i}"><span class="lab lbl">Pack · −${Math.round((1-b.pr/full)*100)} %</span><div class="stk">${b.m.map(id=>nx(byId(id))).join('')}</div><div class="bd"><h3 style="font-size:20px">${b.n}</h3><p>${b.d}</p><div class="pr"><s>${eur(full)}</s>${eur(b.pr)}<em>OFFERT EN V0</em></div></div></div>`}
-function card(m,i){const s=st(m);return `<div class="card brk rv" data-open="${m.id}" style="--i:${i%8};--mc:${m.c}"><div class="cv"><span class="code lbl">${code(m)}</span><span class="ticks"><i></i><i></i><i></i></span><span class="mx"><span class="lbl">${catOf(m.k).n}</span><span class="lbl">V1.0</span></span>${s==='on'?'<span class="tag on">INSTALLÉ</span>':s==='soon'?'<span class="tag soon">BIENTÔT</span>':m.hot?'<span class="tag">POPULAIRE</span>':''}${nx(m)}</div><div class="cb2"><span class="lbl">${catOf(m.k).n}</span><b class="nm">${m.n}</b><p>${MD[m.id].p} ${MD2[m.id].long[0].split('. ')[0]}.</p><div class="ft">${priceTag(m)}<span class="fb">${btn(m,0,1)}<button class="get gh sm" data-open="${m.id}">VOIR LA FICHE</button></span></div></div></div>`}
+const fdate=d=>{const[y,mo,j]=String(d).split('-').map(Number);return `${j} ${['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][mo-1]} ${y}`};
+function card(m,i){const s=st(m);return `<div class="card brk rv" data-open="${m.id}" style="--i:${i%8};--mc:${m.c}"><div class="cv"><span class="code lbl">${code(m)}</span><span class="ticks"><i></i><i></i><i></i></span><span class="mx"><span class="lbl">${catOf(m.k).n}</span><span class="lbl">V1.0</span></span>${s==='on'?'<span class="tag on">INSTALLÉ</span>':s==='soon'?'<span class="tag soon">BIENTÔT</span>':m.nw?'<span class="tag nw">NOUVEAU</span>':m.hot?'<span class="tag">POPULAIRE</span>':''}${nx(m)}</div><div class="cb2"><span class="lbl">${catOf(m.k).n}</span><b class="nm">${m.n}</b><p>${MD[m.id].p} ${MD2[m.id].long[0].split('. ')[0]}.</p><div class="ft">${priceTag(m)}<span class="fb">${btn(m,0,1)}<button class="get gh sm" data-open="${m.id}">VOIR LA FICHE</button></span></div></div></div>`}
 function lotCard(p,i){const d=decImg(p.t[0]),L=LOTD[p.id];return `<div class="lotc brk rv" data-lotv="${p.id}" style="--i:${i}"><div class="ph"><span class="${d.px?'px':''}" style="background-image:url(${d.u})"></span><div class="strip">${p.t.slice(1,4).map(k=>`<i style="background-image:url(${decImg(k).u})"></i>`).join('')}</div></div><div class="tx2"><span class="lbl">Lot de thèmes · <b>${p.t.length} thèmes</b></span><h3>${p.n}</h3><p>${L.amb}</p><div class="mood">${L.mood.map(x=>`<span>${x}</span>`).join('')}</div><div class="pal">${p.t.map(k=>`<i style="background:${thm(k).c.brand}"></i>`).join('')}</div><div class="ft">${lots.has(p.id)?'<span class="price">Dans ta Station ✓</span>':`<span class="price"><s>${eur(p.pr)}</s> · offert en V0</span>`}<button class="get gh sm">DÉCOUVRIR →</button></div></div></div>`}
 function stMock(k){const t=thm(k),c=t.c;return `<div class="st" style="--tb:${c.bg};--tb2:${c.bg2};--tbr:${c.brand};--tt:${c.text};--tt2:${c.text2};--tfd:'${t.fd}';--tfb:'${t.fb}';--tr:${t.r}px"><div class="sb">Ta Station<i><s></s><s></s><s></s></i></div><div class="sh2">Mon univers<em>${t.t}</em></div><span class="bt2">Découvrir</span><div class="wk"><s></s><s></s><s></s><s></s></div></div>`}
 function scr(k,full){const d=decImg(k),c=thm(k).c;return `<div class="scr ${d.px?'px':''}" style="--ti:url(${d.u});--tb:${c.bg};--tb2:${c.bg2}">${stMock(k)}${full?`<button class="full" data-fsk="${k}">⤢ PLEIN ÉCRAN</button>`:''}</div>`}
@@ -1350,7 +1385,8 @@ function accItem(k,i){const t=thm(k),d=decImg(k);const open=V.open===i;return `<
 
 /* ---------- les vues ---------- */
 function vHome(){const hot=M.filter(m=>m.hot&&st(m)!=='soon').concat(M.filter(m=>!m.hot&&st(m)==='off')).slice(0,4);
- return hero()+ticker()+`<div class="sec"><h2><small>01</small>Catégories</h2><button data-cat="all">Tous les modules →</button></div><div class="bento">${[...CATS,CATALL].map(catTile).join('')}</div>
+ const nws=M.filter(m=>m.nw&&st(m)!=='soon').sort((a,b)=>b.nw.localeCompare(a.nw)),nwl=PACKS.filter(p=>p.nw).sort((a,b)=>b.nw.localeCompare(a.nw));
+ return hero()+ticker()+(nws.length||nwl.length?`<div class="sec"><h2><small>✦</small>Nouveautés</h2><span class="lbl">Arrivés le ${fdate((nws[0]||nwl[0]).nw)}</span></div><div class="grid">${nws.map(card).join('')}</div>${nwl.map(lotCard).join('')}`:'')+`<div class="sec"><h2><small>01</small>Catégories</h2><button data-cat="all">Tous les modules →</button></div><div class="bento">${[...CATS,CATALL].map(catTile).join('')}</div>
  <div class="sec"><h2><small>02</small>À découvrir</h2><button data-cat="all">Tout voir →</button></div><div class="grid">${hot.map(card).join('')}</div>
  <div class="sec"><h2><small>03</small>Packs</h2></div><div class="bento">${BUNDLES.map(pack).join('')}</div>
  <div class="sec"><h2><small>04</small>Lots de thèmes</h2><button data-v="themes">Tous les lots →</button></div>${PACKS.slice(0,2).map(lotCard).join('')}`}
@@ -1390,7 +1426,7 @@ function sheet(m){const d=MD[m.id],e=MD2[m.id],dm=DEMO[m.id];const w=(d.w||[]).f
  <div class="tp"><div><h2>${m.n}</h2><p class="pitch">${d.p}</p><div class="meta"><div><span class="lbl">Pour</span><b>${d.who.join(', ')}</b></div><div><span class="lbl">Version</span><b>1.0${m.soon?' · en préparation':''}</b></div><div><span class="lbl">Prix</span><b>${st(m)==='on'?'Installé':`<s style="opacity:.6">${eur(m.pr)}</s> offert en V0`}</b>${REAL.admin?`<label class="pr-ed"><span class="lbl">Ton prix</span><input type="number" min="0" max="999" step="0.01" value="${m.pr}" data-price="${m.id}" aria-label="Prix de ${m.n} en euros"> €<button data-psave="${m.id}">OK</button></label>`:''}</div></div></div>${vit(m)}</div>
  <div class="bdy">
  <section class="ss">${H('En bref')}<div class="long"><div>${e.long.map(p=>`<p>${p}</p>`).join('')}</div><div class="side2"><span class="lbl">Dans ton Atelier</span><p>${d.at}</p><span class="lbl">Sur ta Station</span><p>${d.st}</p></div></div></section>
- ${dm?`<section class="ss">${H('Essaie-le')}<div class="demo brk"><div class="dh"><span class="dot"><i></i><i></i><i></i></span><span class="lbl">Aperçu · simulation</span></div><div class="db" id="demo" style="--mc:${m.c}">${dm.h(m)}</div><div class="dtry"><b>À toi :</b> ${e.try} <span style="opacity:.7">Dans la vraie version, tu pourras l’essayer dans ta propre Station avant de l’installer.</span></div></div></section>`:''}
+ ${m.trial?`<section class="ss">${H('Essaie-le')}<div class="trial brk" style="--mc:${m.c}"><div class="tt"><span class="lbl">Version d’essai · rien n’est gardé</span><h4>Le vrai ${m.n}, dans ta Station</h4><p>${e.try2||'Ouvre la vraie application avec ses modèles et teste tout ce qu’elle fait.'}</p><button class="get big" data-trial="${m.id}">ESSAYER ${m.n.toUpperCase()}</button></div><div class="tv">${nx(m)}</div></div></section>`:dm?`<section class="ss">${H('Aperçu')}<div class="demo brk"><div class="dh"><span class="dot"><i></i><i></i><i></i></span><span class="lbl">Aperçu · simulation</span></div><div class="db" id="demo" style="--mc:${m.c}">${dm.h(m)}</div><div class="dtry"><b>À toi :</b> ${e.try} <span style="opacity:.7">Un avant-goût : l’essai complet arrive module par module.</span></div></div></section>`:''}
  <section class="ss">${H('Ce que ça t’apporte')}<div class="gains">${e.gain.map(([a,b],i)=>`<div><i>0${i+1}</i><b>${a}</b><span>${b}</span></div>`).join('')}</div></section>
  <section class="ss">${H('Ce que tu peux faire')}<div class="cando"><ol>${d.can.map(x=>`<li>${x}</li>`).join('')}</ol><div class="visit"><span class="lbl">Ce que vivent tes visiteurs</span><p>${e.vis}</p></div></div></section>
  <section class="ss">${H('Exemples')}<div class="exs">${e.ex.map((x,i)=>`<div><small class="lbl">Exemple ${i+1}</small>${x}</div>`).join('')}</div></section>
@@ -1468,10 +1504,11 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest('#k'))retur
  if(t.closest('#demo'))return;
  const ac=t.closest('[data-acc]');if(ac){SND.sel();const i=+ac.dataset.acc;V.open=V.open===i?-1:i;$$('.ai').forEach((el,k)=>{el.classList.toggle('open',k===V.open);el.querySelector('button').setAttribute('aria-expanded',k===V.open)});return}
  const sl=t.closest('[data-sl]');if(sl){SND.nav();setSlide(+sl.dataset.sl);startSlides();return}
+ const tr=t.closest('[data-trial]');if(tr){e.stopPropagation();openTrial(byId(tr.dataset.trial));return}
  const un=t.closest('[data-unins]');if(un){e.stopPropagation();const m=byId(un.dataset.unins);if(unAsk!==m.id){unAsk=m.id;render(1);return}unAsk=null;inst.delete(m.id);toHost({nx:'shop-uninstall',id:m.id});render(1);bunny.say('neutral',`${m.n} est retiré de ton Atelier. Ton travail reste enregistré : il revient si tu le réinstalles.`,7000);return}
  const ps=t.closest('[data-psave]');if(ps){e.stopPropagation();const id=ps.dataset.psave,inp=document.querySelector(`[data-price="${id}"]`),v=Math.round(parseFloat(String(inp&&inp.value||'').replace(',','.'))*100)/100;if(!(v>=0&&v<1000)){bunny.say('neutral','Ce prix ne marche pas : un nombre entre 0 et 999 €.');return}byId(id).pr=v;toHost({nx:'shop-price',id,pr:v});render(1);bunny.say('thumbs',`Prix enregistré : ${eur(v)}.`);return}
  const ins=t.closest('[data-ins]');if(ins){e.stopPropagation();const box=ins.closest('.card,.sh,.hero');const m=byId(ins.dataset.ins);if(st(m)!=='off'||pend.has(m.id))return;if(m.real&&HOST&&!REAL.admin){bunny.say('neutral',`Pour installer ${m.n}, connecte-toi avec le compte de ta Station.`,7000);return}pend.add(m.id);let src=box&&(box.querySelector('.spin')||box.querySelector('.nx'));if(src&&src.classList.contains('spin'))src.style.visibility='hidden';ins.disabled=true;ins.textContent='…';
-  INS.insert(m,src,()=>{pend.delete(m.id);inst.add(m.id);if(m.real)toHost({nx:'shop-install',id:m.id});render(1);bump();bunny.say('excited',`${m.n} est connecté à ta Station. Tu le retrouves dans ton Atelier.`,7000,['Ouvrir mon Atelier','mine'])});return}
+  INS.insert(m,src,()=>{pend.delete(m.id);inst.add(m.id);if(m.real)toHost({nx:'shop-install',id:m.id,n:m.n});render(1);bump();bunny.say('excited',`${m.n} est connecté à ta Station. Tu le retrouves dans ton Atelier.`,7000,['Ouvrir mon Atelier','mine'])});return}
  const l=t.closest('[data-lot]');if(l){const p=PACKS.find(x=>x.id===l.dataset.lot);TX.run(p,$('#lhd')||l,()=>{lots.add(p.id);render(1);bump();bunny.say('thumbs',`Le lot ${p.n} est dans ta Station : ${p.t.length} thèmes à choisir dans tes réglages.`)});return}
  const f=t.closest('[data-f]');if(f){V.f=+f.dataset.f;swapHero();return}
  const fs=t.closest('[data-fs]');if(fs){swapHero(+fs.dataset.fs);return}
@@ -1489,5 +1526,5 @@ document.addEventListener('keydown',e=>{const s=$('#srch');
  if(s&&s.classList.contains('open')){const it=$$('#res .it'),i=it.findIndex(x=>x.classList.contains('sel'));if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=Math.max(0,Math.min(it.length-1,i+(e.key==='ArrowDown'?1:-1)));it.forEach((x,k)=>x.classList.toggle('sel',k===j));it[j]?.scrollIntoView({block:'nearest'})}if(e.key==='Enter'&&it[i]){it[i].click()}if(e.key==='Escape')closeSearch();return}
  if(e.key==='Escape'){if(V.fs){V.fs=null;$('#fs').classList.remove('open');syncModal()}else if(V.sheet)closeSheet();else if(V.menu){V.menu=false;$('#menu').classList.remove('open')}}});
 (async()=>{bunny.acc('#e2453a');applyPal();boot();if(location.hash.length>1)fromHash();else{setHash('accueil');render()}try{await Promise.all([document.fonts.load('46px "Archivo Black"'),document.fonts.load('900 40px "Zen Kaku Gothic New"'),document.fonts.load('700 17px "JetBrains Mono"')])}catch(e){}
- for(const m of M){await makeLabel(m);fillLabels()}setTimeout(()=>bunny.say('wave','Bienvenue ! Chaque fiche a un aperçu à essayer. Touche-moi pour des conseils.',5000),2600)})();
+ for(const m of M){await makeLabel(m);fillLabels()}setTimeout(()=>bunny.say('wave','Bienvenue ! Nouveau : le Carnet s’essaie pour de vrai avant de l’installer. Touche-moi pour des conseils.',5000),2600)})();
 </script>

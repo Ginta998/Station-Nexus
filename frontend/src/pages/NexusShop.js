@@ -15,7 +15,7 @@ export default function NexusShop() {
   const qc = useQueryClient();
   useEffect(() => {
     enterMediaMode?.(); holdAmbient(true); document.body.classList.add("nx-shop-open");
-    let cfg = null;
+    let cfg = null; const fresh = []; // modules installés pendant la visite : Bunny les annonce au retour sur la Station
     const reply = (src) => src?.postMessage({ nx: "shop-state", admin: !!cfg, installed: cfg?.modules || [], prices: cfg?.shop_prices || {} }, window.location.origin);
     const save = async (src, patch) => {
       try { cfg = await atelierApi.setConfig(patch); qc.setQueryData(["atelier"], (d) => (d ? { ...d, config: cfg } : d)); } catch (_) { /* hors ligne ou pas admin : le Shop retrouve l'état réel */ }
@@ -28,12 +28,18 @@ export default function NexusShop() {
       if (d.nx === "shop-ready") { try { cfg = await atelierApi.config(); } catch (_) { cfg = null; } reply(e.source); return; }
       if (!cfg || typeof d.id !== "string" || !/^[a-z0-9-]{2,24}$/.test(d.id)) return;
       const mods = cfg.modules || [];
-      if (d.nx === "shop-install" && !mods.includes(d.id)) save(e.source, { modules: [...mods, d.id] });
+      if (d.nx === "shop-install" && !mods.includes(d.id)) { fresh.push(typeof d.n === "string" ? d.n.slice(0, 40) : d.id); save(e.source, { modules: [...mods, d.id] }); }
       if (d.nx === "shop-uninstall") save(e.source, { modules: mods.filter((m) => m !== d.id) });
       if (d.nx === "shop-price" && Number.isFinite(d.pr) && d.pr >= 0 && d.pr < 1000) save(e.source, { shop_prices: { ...(cfg.shop_prices || {}), [d.id]: Math.round(d.pr * 100) / 100 } });
     };
     window.addEventListener("message", onMsg);
-    return () => { exitMediaMode?.(); holdAmbient(false); document.body.classList.remove("nx-shop-open"); window.removeEventListener("message", onMsg); };
+    return () => {
+      exitMediaMode?.(); holdAmbient(false); document.body.classList.remove("nx-shop-open"); window.removeEventListener("message", onMsg);
+      if (fresh.length) {
+        const names = fresh.join(", "); const one = fresh.length === 1;
+        setTimeout(() => window.dispatchEvent(new CustomEvent("sx-cb-say", { detail: { text: `${names} ${one ? "est installé" : "sont installés"} dans ta Station ! Tu ${one ? "le" : "les"} retrouves dans ton Atelier.`, cta: { label: "Ouvrir mon Atelier", to: "/atelier" } } })), 900);
+      }
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const src = `${process.env.PUBLIC_URL || ""}/nexus-shop/index.html`;
   return (

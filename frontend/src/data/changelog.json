@@ -1,6 +1,27 @@
 {
- "version": "1.3.0",
+ "version": "1.3.1",
  "patches": [
+  {
+   "v": "1.3.1",
+   "date": "2026-12-06",
+   "title": "Le Carnet vit dans l'Atelier, et s'essaie pour de vrai",
+   "groups": {
+    "Nouveau": [
+     "Essayer le Carnet depuis le Nexus Shop ouvre la vraie application : les six modèles à feuilleter, les pinceaux, l'écriture, la création de ton propre carnet. Rien n'est gardé, et « Installer » est à portée de main.",
+     "Étagère des carnets façon Paper : les carnets défilent, celui du milieu s'ouvre en éventail sur ses pages, avec Feuilleter, Dessiner, Publier et Nouveau carnet.",
+     "Après une installation, Bunny l'annonce au retour sur la Station, puis une fois dans l'Atelier avec un bouton pour ouvrir le module.",
+     "Nexus Shop : le Carnet rejoint l'affiche « À la une », et une rangée « Nouveautés » montre les derniers modules et lots, avec un badge « Nouveau »."
+    ],
+    "Amélioré": [
+     "Le Carnet est une page de l'Atelier comme les autres : même en-tête, le décor de l'Atelier derrière, plus de bouton de thème ni de vues de démonstration. Dessiner et lire passent en plein écran.",
+     "Entrée du Nexus Shop refaite : portes de hangar texturées, faisceau lumineux, cases des modules qui s'allument. Elle suit la palette choisie dans le Shop au lieu de rester rouge.",
+     "Les fiches dont l'essai n'est pas encore complet disent « Aperçu » au lieu de promettre un essai."
+    ],
+    "Sécurité": [
+     "Passe d'attaque : 41/41."
+    ]
+   }
+  },
   {
    "v": "1.3.0",
    "date": "2026-12-06",
@@ -2653,6 +2674,12 @@
    "id": "n36",
    "t": "Podcasts dans la détente",
    "cat": "Détente",
+   "status": "todo"
+  },
+  {
+   "id": "n37",
+   "t": "Essai réel pour chaque module du Nexus Shop (comme le Carnet)",
+   "cat": "Nexus Shop",
    "status": "todo"
   }
  ]
