@@ -38,6 +38,16 @@ Amano mélange tout cela. Le trait occidental et le vide japonais. Le détail Ar
 
 En 1982, il quitte Tatsunoko pour travailler seul, comme illustrateur indépendant. Il a trente ans.
 
+# La main
+
+Comment dessine-t-on comme Amano ? Il faut imaginer sa table de travail. Des feuilles de papier, souvent du papier japonais fin ou du papier à aquarelle, des stylos à encre, des pinceaux, des tubes de couleurs. Il commence parfois par un visage, très précis, au stylo fin : les yeux, le nez, la bouche, quelques mèches de cheveux. Puis le trait se libère. Les lignes s'allongent, se multiplient, s'enroulent. Les vêtements deviennent des enchevêtrements de courbes, de motifs, d'ornements. Puis vient la couleur, posée à l'aquarelle, souvent en taches transparentes qui débordent du dessin, qui coulent, qui se mélangent.
+
+@art g 3
+
+Il laisse des zones vides, du papier blanc, sans honte. Une main peut n'être qu'un contour, une jambe peut disparaître dans le flou. Le regard du spectateur va vers ce qui est détaillé, le visage, l'arme, un bijou, et accepte que le reste se dissolve. C'est une manière très économique de dessiner, en réalité : il ne détaille que ce qui compte.
+
+Ceux qui l'ont vu travailler racontent qu'il dessine vite, avec une assurance stupéfiante, sans crayonné préalable ou presque. Des années d'animation lui ont appris à produire beaucoup, rapidement. La liberté de son trait vient de là : de milliers d'heures passées à dessiner des personnages simples pour la télévision, avant de pouvoir les rendre complexes.
+
 # Le chasseur
 
 L'année suivante, un jeune romancier, Hideyuki Kikuchi, publie le premier volume d'une série de romans d'horreur et de science-fiction : Vampire Hunter D. Dans un futur lointain, après une guerre nucléaire, le monde est retombé dans une sorte de Moyen Âge. Des vampires aristocrates règnent sur les humains depuis leurs châteaux. Un chasseur solitaire parcourt les terres désolées : D, un demi-vampire au visage d'une beauté surnaturelle, vêtu d'un long manteau et d'un immense chapeau, avec une main gauche qui parle.
@@ -79,6 +89,16 @@ En 1999, l'écrivain anglais Neil Gaiman, auteur de la célèbre série de bande
 @art g 3
 
 Le livre est un pont parfait entre l'Orient et l'Occident, entre la bande dessinée américaine et l'estampe japonaise. Il a été nommé pour plusieurs prix littéraires et reste l'un des plus beaux livres illustrés de son époque.
+
+# Les mondes des autres
+
+Amano a prêté sa main à une quantité d'univers. Les couvertures de la Guin Saga, une immense épopée d'heroic fantasy japonaise écrite par Kaoru Kurimoto, celle-là même qui a marqué Kentarō Miura. Des romans de science-fiction, de fantasy, d'horreur. Des jaquettes de disques, des affiches de films, des cartes de jeux. Il a dessiné pour des éditeurs de comics américains, des couvertures de super-héros dans son style aérien, à mille lieues des muscles habituels.
+
+@art g 5
+
+Chaque fois, il transforme l'univers des autres en quelque chose qui lui ressemble : plus fragile, plus rêveur, plus élégant. Les écrivains qui travaillent avec lui disent souvent qu'il leur rend leurs personnages plus beaux qu'ils ne les avaient imaginés, et un peu étrangers aussi, comme vus dans un rêve. C'est peut-être le plus beau compliment qu'on puisse faire à un illustrateur : il ne montre pas ce qu'on avait en tête, il montre ce qu'on aurait voulu y avoir.
+
+Les illustrations d'Amano pour Final Fantasy ont aussi formé des générations d'artistes de jeux vidéo, au Japon et ailleurs. Beaucoup de concepteurs de personnages racontent qu'ils ont commencé à dessiner en recopiant ses chevaliers et ses magiciennes, dans les livrets des jeux de leur enfance.
 
 # Le peintre
 
