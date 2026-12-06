@@ -895,7 +895,7 @@ async def delete_creation(cid: str, _admin=Depends(require_admin)):
 
 
 @api_router.post("/creations/{cid}/audio")
-async def upload_audio(cid: str, file: UploadFile = File(..., _admin=Depends(require_admin))):
+async def upload_audio(cid: str, file: UploadFile = File(...), _admin=Depends(require_admin)):
     if not await db.creations.find_one({"id": cid}):
         raise HTTPException(404, "Création introuvable")
     data = await file.read()
@@ -924,7 +924,7 @@ async def delete_audio(cid: str, _admin=Depends(require_admin)):
 
 
 @api_router.post("/creations/{cid}/video")
-async def upload_video(cid: str, kind: str = Form("film", _admin=Depends(require_admin)), file: UploadFile = File(...)):
+async def upload_video(cid: str, kind: str = Form("film"), file: UploadFile = File(...), _admin=Depends(require_admin)):
     if kind not in ("film", "trailer"):
         raise HTTPException(400, "Type de vidéo invalide")
     if not await db.creations.find_one({"id": cid}):
@@ -944,10 +944,20 @@ async def upload_video(cid: str, kind: str = Form("film", _admin=Depends(require
 
 
 @api_router.get("/creations/{cid}/video")
-async def stream_video(cid: str, request: Request, kind: str = "film"):
+async def stream_video(cid: str, request: Request, kind: str = "film", t: str = "", authorization: Optional[str] = Header(None)):
     rec = await db.film_media.find_one({"creation_id": cid, "kind": kind}, {"_id": 0})
     if not rec:
         raise HTTPException(404, "Aucune vidéo")
+    if kind == "film":
+        doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "free_chapters": 1})
+        if doc and doc.get("is_paid"):
+            uid = await _optional_uid(authorization or (f"Bearer {t}" if t else None))
+            ok = await _user_has_access(uid, doc)
+            if not ok and uid:
+                u = await db.users.find_one({"id": uid}, {"_id": 0, "is_admin": 1})
+                ok = bool(u and u.get("is_admin"))
+            if not ok:
+                raise HTTPException(403, "Débloque l'œuvre pour la regarder")
     content, ct = await _storage_get(rec["storage_path"])
     return ranged(request, content, rec.get("content_type", ct))
 
@@ -961,7 +971,7 @@ async def delete_video(cid: str, kind: str = "film", _admin=Depends(require_admi
 
 
 @api_router.post("/creations/{cid}/reading-audio")
-async def upload_reading_audio(cid: str, file: UploadFile = File(..., _admin=Depends(require_admin))):
+async def upload_reading_audio(cid: str, file: UploadFile = File(...), _admin=Depends(require_admin)):
     if not await db.creations.find_one({"id": cid}):
         raise HTTPException(404, "Création introuvable")
     data = await file.read()
@@ -1004,7 +1014,7 @@ async def _set_chapter_music(cid: str, chid: str, value: bool):
 
 
 @api_router.post("/creations/{cid}/chapters/{chid}/audio")
-async def upload_chapter_audio(cid: str, chid: str, file: UploadFile = File(..., _admin=Depends(require_admin))):
+async def upload_chapter_audio(cid: str, chid: str, file: UploadFile = File(...), _admin=Depends(require_admin)):
     data = await file.read()
     if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(413, "Fichier audio trop volumineux (max 12 Mo)")
@@ -1032,7 +1042,7 @@ async def delete_chapter_audio(cid: str, chid: str, _admin=Depends(require_admin
 
 # ---------------- Inline media assets (images + music cues placed in chapters) ----------------
 @api_router.post("/creations/{cid}/assets")
-async def upload_asset(cid: str, file: UploadFile = File(..., _admin=Depends(require_admin)), kind: str = Form("image"), name: str = Form("")):
+async def upload_asset(cid: str, file: UploadFile = File(...), _admin=Depends(require_admin), kind: str = Form("image"), name: str = Form("")):
     data = await file.read()
     if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(413, "Fichier trop volumineux (max 12 Mo)")
@@ -1121,9 +1131,16 @@ async def list_comments(cid: str):
 
 
 @api_router.post("/comments", response_model=Comment, status_code=201)
-async def create_comment(payload: CommentInput, authorization: Optional[str] = Header(None)):
+async def create_comment(payload: CommentInput, request: Request, authorization: Optional[str] = Header(None)):
+    rate_limit(request, "comment", 6, 60)
+    rate_limit(request, "comment-day", 80, 86400)
     if not payload.name.strip() or not payload.text.strip():
         raise HTTPException(400, "Nom et commentaire requis")
+    payload.name = payload.name.strip()[:60]
+    payload.text = payload.text.strip()[:4000]
+    payload.episode_label = (payload.episode_label or "")[:120]
+    if not await db.creations.find_one({"id": payload.creation_id}, {"_id": 0, "id": 1}):
+        raise HTTPException(404, "Création introuvable")
     user = await _optional_user(authorization)
     parent = None
     if payload.parent_id:
@@ -1269,7 +1286,7 @@ async def update_ambience(aid: str, payload: AmbienceInput, _admin=Depends(requi
 
 
 @api_router.post("/ambiences/{aid}/audio")
-async def upload_ambience_audio(aid: str, file: UploadFile = File(..., _admin=Depends(require_admin))):
+async def upload_ambience_audio(aid: str, file: UploadFile = File(...), _admin=Depends(require_admin)):
     if not await db.ambiences.find_one({"id": aid}):
         raise HTTPException(404, "Ambiance introuvable")
     data = await file.read()
@@ -1306,8 +1323,9 @@ async def list_subscribers(_admin=Depends(require_admin)):
 
 
 @api_router.post("/subscribers", response_model=Subscriber, status_code=201)
-async def add_subscriber(payload: SubscriberInput):
-    email = payload.email.strip().lower()
+async def add_subscriber(payload: SubscriberInput, request: Request):
+    rate_limit(request, "subscribe", 5, 3600)
+    email = payload.email.strip().lower()[:200]
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         raise HTTPException(400, "Adresse email invalide")
     existing = await db.subscribers.find_one({"email": email}, {"_id": 0})
@@ -1560,7 +1578,8 @@ async def send_newsletter(nid: str, background_tasks: BackgroundTasks, _admin=De
 
 # ---------------- Profiles (visitor social profiles) ----------------
 @api_router.post("/profiles", response_model=Profile)
-async def upsert_profile(payload: ProfileInput, authorization: Optional[str] = Header(None)):
+async def upsert_profile(payload: ProfileInput, request: Request, authorization: Optional[str] = Header(None)):
+    rate_limit(request, "profile", 30, 600)
     # Sécurité : un profil lié à un compte ne se modifie qu'avec ce compte, et on ne lie un profil qu'à son propre compte
     caller = await _optional_uid(authorization)
     if payload.account_id and payload.account_id != caller:
@@ -1773,7 +1792,7 @@ MAX_INTRO_BYTES = 10 * 1024 * 1024
 
 
 @api_router.post("/intro/video")
-async def upload_intro_video(file: UploadFile = File(..., _admin=Depends(require_admin))):
+async def upload_intro_video(file: UploadFile = File(...), _admin=Depends(require_admin)):
     data = await file.read()
     if len(data) > MAX_INTRO_BYTES:
         raise HTTPException(413, "Vidéo trop volumineuse (max 10 Mo)")
@@ -1889,10 +1908,15 @@ pwd = PasswordHash.recommended()
 _RL_HITS: Dict[str, List[float]] = {}
 
 
+_TRUSTED_HOPS = max(1, int(os.environ.get("TRUSTED_PROXY_HOPS", "1") or 1))
+
+
 def _client_ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for", "")
+    # Sécurité : le premier élément de X-Forwarded-For est écrit par le client (falsifiable).
+    # On ne lit que l'adresse ajoutée par notre propre proxy (en partant de la droite).
+    fwd = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
     if fwd:
-        return fwd.split(",")[0].strip()
+        return fwd[-min(_TRUSTED_HOPS, len(fwd))]
     return request.client.host if request.client else "?"
 
 
@@ -1905,6 +1929,9 @@ def rate_limit(request: Request, bucket: str, limit: int, window: int):
         raise HTTPException(429, "Trop de tentatives. Réessaie dans quelques minutes.")
     hits.append(now)
     _RL_HITS[key] = hits
+    if len(_RL_HITS) > 50000:  # mémoire bornée : on oublie les compteurs expirés
+        for k in [k for k, v in _RL_HITS.items() if not v or now - v[-1] > 3600]:
+            _RL_HITS.pop(k, None)
 
 
 class RegisterInput(BaseModel):
@@ -1946,7 +1973,8 @@ def _public_user(u: dict) -> dict:
     return {"id": u.get("id"), "email": u.get("email"), "name": u.get("name"),
             "avatar": u.get("avatar"), "favorites": u.get("favorites", []),
             "preferences": u.get("preferences", {}), "is_admin": bool(u.get("is_admin", False)),
-            "birthdate_set": bool(u.get("birthdate")), "is_minor": _bd_is_minor(u.get("birthdate"))}
+            "birthdate_set": bool(u.get("birthdate")), "is_minor": _bd_is_minor(u.get("birthdate")),
+            "email_verified": bool(u.get("email_verified", True))}
 
 
 async def _subscribe_email(email: str):
@@ -1990,6 +2018,44 @@ async def _ensure_profile_for_user(user: dict):
     )
 
 
+async def _send_verify_email(user: dict) -> bool:
+    tok = user.get("verify_token")
+    if not tok:
+        return False
+    link = f"{_site_url().rstrip('/')}/api/auth/verify?token={tok}"
+    html = (f"<p>Bienvenue sur Station Nexus.</p><p>Confirme ton adresse pour sécuriser ton compte :</p>"
+            f"<p><a href=\"{link}\">Confirmer mon adresse</a></p><p>Si tu n'as pas créé de compte, ignore ce message.</p>")
+    try:
+        return await _send_email(user["email"], "Confirme ton adresse · Station Nexus", html)
+    except Exception:  # l'inscription ne doit pas échouer si l'envoi tombe
+        return False
+
+
+@api_router.get("/auth/verify")
+async def auth_verify(token: str, request: Request):
+    rate_limit(request, "verify", 30, 3600)
+    if not token or len(token) > 100:
+        raise HTTPException(400, "Lien invalide")
+    u = await db.users.find_one({"verify_token": token}, {"_id": 0, "id": 1})
+    if not u:
+        raise HTTPException(400, "Lien invalide ou déjà utilisé")
+    await db.users.update_one({"id": u["id"]}, {"$set": {"email_verified": True}, "$unset": {"verify_token": ""}})
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(f"{_site_url().rstrip('/')}/?email=ok", status_code=302)
+
+
+@api_router.post("/auth/verify/resend")
+async def auth_verify_resend(request: Request, user=Depends(get_current_user)):
+    rate_limit(request, "verify-resend", 3, 3600)
+    u = await db.users.find_one({"id": user["id"]}, {"_id": 0})
+    if not u or u.get("email_verified") or not u.get("password_hash"):
+        return {"ok": True, "verified": True}
+    if not u.get("verify_token"):
+        u["verify_token"] = secrets.token_urlsafe(32)
+        await db.users.update_one({"id": u["id"]}, {"$set": {"verify_token": u["verify_token"]}})
+    return {"ok": await _send_verify_email(u)}
+
+
 @api_router.post("/auth/register")
 async def auth_register(data: RegisterInput, request: Request):
     rate_limit(request, "register", 5, 3600)
@@ -1999,6 +2065,10 @@ async def auth_register(data: RegisterInput, request: Request):
     if not data.birthdate:
         raise HTTPException(400, "Indique ta date de naissance")
     birthdate = check_birthdate(data.birthdate)
+    if len(data.password) < 8 or len(data.password) > 200:
+        raise HTTPException(400, "Le mot de passe doit faire au moins 8 caractères")
+    if len(email) > 200 or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        raise HTTPException(400, "Adresse email invalide")
     existing = await db.users.find_one({"email": email})
     if existing and existing.get("password_hash"):
         raise HTTPException(409, "Cet email a déjà un compte")
@@ -2010,9 +2080,11 @@ async def auth_register(data: RegisterInput, request: Request):
     if True:
         user = {"id": str(uuid.uuid4()), "email": email, "name": data.name or email.split("@")[0],
                 "avatar": None, "password_hash": pwd.hash(data.password), "favorites": [], "birthdate": birthdate,
-                "preferences": {}, "is_admin": False, "created_at": now, "updated_at": now}
+                "preferences": {}, "is_admin": False, "created_at": now, "updated_at": now,
+                "email_verified": False, "verify_token": secrets.token_urlsafe(32)}
         await db.users.insert_one(user)
         user = await db.users.find_one({"email": email}, {"_id": 0})
+        await _send_verify_email(user)
     if data.newsletter:
         await _subscribe_email(email)
     await _ensure_profile_for_user(user)
@@ -3319,7 +3391,8 @@ async def get_watch(cid: str, authorization: Optional[str] = Header(None)):
 
 
 @api_router.post("/creations/{cid}/watch")
-async def add_watch(cid: str, body: WatchIn, authorization: Optional[str] = Header(None)):
+async def add_watch(cid: str, body: WatchIn, request: Request, authorization: Optional[str] = Header(None)):
+    rate_limit(request, "watch", 20, 3600)
     if not await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1}):
         raise HTTPException(404, "Œuvre introuvable")
     user = await _optional_user(authorization)
@@ -3446,7 +3519,8 @@ class HitIn(BaseModel):
 
 
 @api_router.post("/stats/hit")
-async def stats_hit(h: HitIn, authorization: Optional[str] = Header(None)):
+async def stats_hit(h: HitIn, request: Request, authorization: Optional[str] = Header(None)):
+    rate_limit(request, "stats", 400, 600)
     if h.kind not in ("open", "read", "end", "play", "time", "visit"):
         return {"ok": False}
     uid = await _optional_uid(authorization)
@@ -3514,7 +3588,7 @@ async def backup(_admin=Depends(require_admin)):
     out = {"station": "Station Nexus", "version": 1, "exported_at": now_iso(), "collections": {}}
     for name in BACKUP_COLLECTIONS:
         out["collections"][name] = await db[name].find({}, {"_id": 0}).to_list(200000)
-    out["collections"]["users"] = await db.users.find({}, {"_id": 0, "password_hash": 0, "google_sub": 0}).to_list(200000)
+    out["collections"]["users"] = await db.users.find({}, {"_id": 0, "password_hash": 0, "google_sub": 0, "verify_token": 0}).to_list(200000)
     data = json.dumps(out, ensure_ascii=False, default=str).encode("utf-8")
     fname = f"station-nexus-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.json"
     return Response(content=data, media_type="application/json", headers={"Content-Disposition": f'attachment; filename="{fname}"'})
@@ -3531,7 +3605,12 @@ from atelier import yt_search_core  # noqa: E402
 
 
 @api_router.get("/yt-search")
-async def public_yt_search(q: str):
+async def public_yt_search(q: str, request: Request):
+    rate_limit(request, "yt", 20, 60)
+    rate_limit(request, "yt-day", 300, 86400)
+    q = (q or "").strip()[:100]
+    if not q:
+        raise HTTPException(400, "Recherche vide")
     return await yt_search_core(q)
 
 api_router.include_router(build_calendar_router(db, require_admin))

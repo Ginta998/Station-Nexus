@@ -53,7 +53,9 @@ export const uploadVideo = (id, kind, file, onProgress) => {
   }).then((r) => r.data);
 };
 export const deleteVideo = (id, kind) => api.delete(`/creations/${id}/video`, { params: { kind } }).then((r) => r.data);
-export const videoUrl = (id, kind, v) => `${API}/creations/${id}/video?kind=${kind}${v ? `&v=${encodeURIComponent(v)}` : ""}`;
+// le film payant se vérifie côté serveur : la balise vidéo ne peut pas envoyer d'en-tête, le jeton passe dans l'adresse
+const tokQ = () => { try { const t = localStorage.getItem("sx_token"); return t ? `&t=${encodeURIComponent(t)}` : ""; } catch (_) { return ""; } };
+export const videoUrl = (id, kind, v) => `${API}/creations/${id}/video?kind=${kind}${v ? `&v=${encodeURIComponent(v)}` : ""}${kind === "film" ? tokQ() : ""}`;
 
 export const uploadChapterAudio = (cid, chid, file) => {
   const fd = new FormData(); fd.append("file", file);
