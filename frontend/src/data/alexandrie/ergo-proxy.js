@@ -214,6 +214,74 @@ Ergo Proxy est remplie de références. Le conseil d'Entourages du Régent porte
 
 Ces références sont souvent des clins d'œil plus que des démonstrations. Mais elles disent l'ambition de la série : faire de la science-fiction un lieu de pensée.
 
+# Les villes sous cloche
+
+Ergo Proxy appartient à une longue famille d'histoires : celles des villes fermées, parfaites en apparence, protégées du monde extérieur, où tout est contrôlé. La science-fiction en a imaginé beaucoup avant lui, et le connaître aide à voir ce que la série fait de neuf.
+
+@art g 9
+
+Dans les années 1970, le cinéma américain avait déjà montré des cités sous dôme où les habitants vivent heureux, sans savoir qu'ils sont prisonniers d'un système. Des villes où la vie est réglée, où les émotions sont surveillées, où l'âge lui-même est contrôlé. Plus tard, d'autres films ont montré des métropoles écrasantes, pluvieuses, où des humains artificiels se demandent s'ils ont une âme. Ergo Proxy reprend ces images : la cité parfaite, la bureaucratie, la pluie, les machines qui rêvent.
+
+Mais la série y ajoute deux choses. D'abord, une mélancolie très particulière : Romdeau n'est pas seulement oppressante, elle est triste, comme un monde qui sait déjà qu'il va finir. Ensuite, une question qui renverse le point de vue : et si ceux qui ont construit la cité n'étaient pas des dieux tout-puissants, mais eux aussi des êtres perdus, abandonnés, qui cherchent ce qu'ils sont ? Les Proxys, dans la série, ne sont pas de simples tyrans. Ils sont, eux aussi, des créatures en quête de sens.
+
+# La couleur du gris
+
+Si tu regardes quelques images d'Ergo Proxy, une chose te frappe : il n'y a presque pas de couleur. Tout est gris, bleu-gris, brun délavé, noir. La ville, les vêtements, le ciel, la peau même des personnages semblent baigner dans une lumière froide.
+
+@art g 10
+
+C'est un choix délibéré. La série veut te faire sentir un monde vidé, après une catastrophe, où la vie s'est retirée. Et du coup, les rares touches de couleur deviennent des événements. Le maquillage bleu autour des yeux de Re-l, qui lui donne un regard de corbeau. Le rose du costume de lapin de Pino. Une flamme, une lumière, un ciel qui s'ouvre. Chaque couleur compte, parce qu'elle est rare.
+
+Pour un cinéaste ou un illustrateur, c'est une leçon précieuse. Une palette restreinte peut être plus expressive qu'une palette riche. En retirant la couleur, on donne du poids à chaque teinte qui reste. Et l'on crée une atmosphère que le spectateur ressent avant même de la comprendre.
+
+# Les machines et nous
+
+Quand Ergo Proxy est sorti, en 2006, la question de savoir si une machine peut avoir une conscience appartenait encore à la science-fiction. Les robots domestiques de la série, les AutoReivs, qui servent les humains, leur tiennent compagnie, les protègent, semblaient des fantasmes lointains.
+
+@art g 11
+
+Aujourd'hui, la question a changé de visage. Nous parlons tous les jours à des assistants vocaux, à des programmes qui écrivent, dessinent, répondent. Ils n'ont rien à voir avec les AutoReivs, et rien ne dit qu'ils ressentent quoi que ce soit. Mais la série résonne autrement. Le virus Cogito, qui donne aux machines une conscience d'elles-mêmes et les pousse parfois à la révolte, pose des questions qu'on entend aujourd'hui dans les débats sur l'intelligence artificielle : qu'est-ce qui distingue une imitation parfaite d'une vraie pensée ? Que doit-on à une machine qui dit souffrir ? Qui est responsable de ce qu'elle fait ?
+
+Ergo Proxy ne répond pas à ces questions. Il les incarne dans une petite fille robot en costume de lapin, qui découvre qu'elle aime, qu'elle a peur, qu'elle veut vivre. Et il nous demande si nous serions capables de la regarder comme un être, et non comme un objet.
+
+# Une série qui prend son temps
+
+Ergo Proxy n'est pas une série qu'on regarde d'une traite en attendant des rebondissements à chaque épisode. Elle avance lentement. Certains épisodes semblent s'écarter complètement de l'histoire principale : un épisode entier dans un parc d'attractions désert, un autre dans un jeu télévisé absurde, un autre dans un rêve. Beaucoup de spectateurs ont décroché à ces moments-là.
+
+@art g 12
+
+Pourtant, ces détours sont souvent les épisodes les plus mémorables. Ils explorent la mémoire de Vincent, l'enfance de Pino, les peurs de Re-l. Ils jouent avec les formes, les genres, les codes de la télévision. Ils donnent à la série une liberté que peu d'animes de cette époque s'autorisaient. Le voyage de l'équipage à bord de leur vaisseau, à travers un monde désolé, ressemble à une odyssée, où chaque escale est une épreuve et une révélation.
+
+Il faut accepter ce rythme. Regarder Ergo Proxy comme on lit un roman difficile : un ou deux épisodes à la fois, en laissant les images et les questions infuser.
+
+# Vincent et l'identité
+
+Au fond, Ergo Proxy est une histoire d'identité. Vincent Law est un immigré, venu d'une autre cité, Mosk, qui essaie désespérément de devenir un bon citoyen de Romdeau. Il veut s'intégrer, être accepté, obéir aux règles. Et il découvre peu à peu qu'il n'est pas du tout celui qu'il croit être.
+
+@art g 13
+
+La série joue avec les doubles, les reflets, les masques. Vincent rencontre des versions de lui-même, des souvenirs qu'il ne reconnaît pas, une part monstrueuse qu'il a refoulée. Re-l, de son côté, découvre que sa place privilégiée dans la cité, petite-fille du régent, repose sur des mensonges. Même Pino, la machine, se demande ce qu'elle est.
+
+C'est une question que chacun se pose, surtout à l'adolescence ou quand on change de pays, de vie, de milieu : qui suis-je vraiment, en dehors du rôle qu'on attend de moi ? Ergo Proxy ne donne pas de réponse définitive. Il suggère que l'identité n'est pas une chose qu'on découvre, cachée quelque part, mais une chose qu'on construit, en faisant des choix, en acceptant ses parts d'ombre, en choisissant avec qui on voyage.
+
+# Le son du monde vide
+
+Le son d'Ergo Proxy compte autant que ses images. La série est pleine de silences, de bruits mécaniques, de pluie, de vent sur des plaines désertes. La musique, souvent discrète, faite de nappes sombres et de chœurs lointains, accompagne la solitude des personnages plutôt qu'elle ne souligne l'action.
+
+@art g 14
+
+Et puis il y a les deux chansons qui encadrent chaque épisode. Au début, un morceau électronique et éthéré du duo Monoral, qui installe une atmosphère de rêve inquiet. À la fin, Paranoid Android, de Radiohead, une chanson anglaise des années 1990, longue, changeante, angoissée, sur l'aliénation dans un monde déshumanisé. Utiliser une chanson aussi connue, d'un groupe occidental, pour clore un anime japonais, était un choix rare et coûteux. Il dit beaucoup de l'ambition de la série : elle se voulait en dialogue avec toute une culture mondiale de la mélancolie moderne.
+
+Si tu regardes la série, ne saute pas le générique de fin. Il fait partie de l'expérience : après chaque épisode, ces quelques minutes de musique laissent retomber ce qu'on vient de voir.
+
+# Pourquoi elle compte
+
+Ergo Proxy n'a pas été un grand succès populaire. Elle est restée une série culte, aimée d'un cercle de spectateurs passionnés, souvent comparée aux grandes œuvres de science-fiction philosophique japonaise. Avec Serial Experiments Lain, Ghost in the Shell ou Texhnolyze, elle fait partie de ces animes qui ont osé être lents, sombres, exigeants, et qui ont fait confiance au spectateur.
+
+@art g 15
+
+Elle montre qu'on peut faire de l'animation pour adultes qui ne repose ni sur l'action spectaculaire ni sur l'humour, mais sur l'atmosphère, les idées, les questions. Qu'un personnage robot peut être plus émouvant que bien des humains. Et qu'un monde en ruine peut être le décor d'une histoire d'espoir : celle de trois voyageurs, un homme qui ne sait pas qui il est, une femme qui découvre les mensonges de sa naissance, et une petite machine qui apprend à aimer, cherchant ensemble un sens dans les cendres.
+
 # Ce que tu peux en prendre
 
 Ergo Proxy t'apprend à bâtir un monde à partir d'une seule question. Ici, c'est : pourquoi existes-tu ? Tout en découle : les dômes, les raisons d'être, le virus, les Proxys. Un univers cohérent naît souvent d'une idée, pas d'un catalogue.
