@@ -110,6 +110,14 @@ En 2017, son fils Malachi meurt, à quatorze ans. DOOM n'en parle presque pas pu
 
 Le 31 octobre 2020, Daniel Dumile meurt, à Londres. Il avait quarante-neuf ans. Personne ne le sait pendant deux mois. Le 31 décembre, sa femme, Jasmine, annonce sa mort sur Internet. Il est parti le soir d'Halloween, la nuit des masques.
 
+# Le visage
+
+Il existe très peu de photos de Daniel Dumile sans masque prises après 1997. Quelques images d'avant, du temps de KMD, le garçon souriant à la casquette. Quelques photos volées. Il a toujours refusé de transformer son visage en produit. Ses amis le décrivaient comme un homme drôle, chaleureux, attentif, très loin du méchant qu'il jouait, un père de famille qui aimait cuisiner, regarder des dessins animés et parler pendant des heures de mots et de musique.
+
+@art g 2
+
+C'est peut-être la plus belle ruse de DOOM. Le personnage du méchant lui a permis de dire sa douleur sans s'exposer, de rire de lui-même sans se trahir, et de vivre sa vie loin des projecteurs. Le masque prenait les coups à sa place.
+
 # Après
 
 Après sa mort, le monde du hip-hop a rendu hommage au méchant. Des rappeurs qui vendaient des millions de disques ont dit que DOOM était leur modèle. Des producteurs ont dit qu'ils avaient appris à faire de la musique en écoutant Madvillainy. Les ventes de ses albums ont explosé. Les jeunes générations découvrent son masque sur des t-shirts, dans des peintures murales, dans des mèmes, dans des jeux vidéo.
