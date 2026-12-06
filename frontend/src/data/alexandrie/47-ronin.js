@@ -83,6 +83,16 @@ Pendant près de deux mois, les rōnin sont gardés dans les résidences de plus
 
 Le 4 février 1703, quarante-six d'entre eux meurent ainsi. Le quarante-septième, Terasaka Kichiemon, le plus modeste du groupe, avait été envoyé avant la reddition pour porter la nouvelle à Akō, ou bien il s'était éclipsé : les récits divergent. Il a vécu jusqu'à plus de quatre-vingts ans. Les quarante-six sont enterrés à côté de leur seigneur, à Sengaku-ji. On y voit encore leurs tombes, alignées. Chaque année, le 14 décembre, des milliers de personnes viennent y déposer des bâtons d'encens.
 
+# Les visages
+
+On connaît les noms des quarante-sept, et on a gardé leurs âges. Le plus vieux, Horibe Yahei, avait soixante-seize ans. Le plus jeune, Ōishi Chikara, le fils d'Ōishi, en avait seize. Il y avait des hommes de rang élevé et de simples fantassins, des pères de famille et des célibataires, des lettrés et des guerriers. Certains avaient écrit des poèmes d'adieu, conservés aujourd'hui. Plusieurs ont laissé des lettres à leur famille, où ils parlent d'argent à rembourser, d'enfants à élever, de mères à consoler.
+
+@art g 3
+
+Il y a Horibe Yasubei, le meilleur sabreur du groupe, célèbre pour un duel de jeunesse, qui poussait sans cesse Ōishi à agir plus vite. Il y a Ōtaka Gengo, poète de haïkus, qui s'était déguisé en marchand de bambous pour espionner la maison de Kira. Il y a Kanzaki Yogorō, qui jouait les marchands de fruits. Il y a des pères et des fils, des frères, des oncles et des neveux, qui ont décidé ensemble.
+
+C'est cela, aussi, qui a rendu l'histoire si populaire : ce n'est pas un héros seul. C'est un groupe d'hommes ordinaires, avec leurs doutes, leurs familles, leurs faiblesses, qui ont tenu une promesse ensemble pendant deux ans. Chaque Japonais pouvait s'imaginer parmi eux.
+
 # Chūshingura
 
 Quelques semaines après leur mort, des pièces de théâtre racontent déjà leur histoire. Le shogunat interdit de représenter des événements récents impliquant des samouraïs. Alors les auteurs déplacent l'histoire au quatorzième siècle et changent les noms. Kira devient Kō no Moronao, Asano devient Enya Hangan, Ōishi Kuranosuke devient Ōboshi Yuranosuke. Tout le monde sait de qui il s'agit.
