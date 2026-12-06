@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { IoCheckboxOutline, IoSquareOutline, IoAdd, IoTrashOutline, IoCreateOutline, IoArrowUp, IoArrowDown, IoFlagOutline, IoPricetagOutline, IoSwapHorizontal } from "react-icons/io5";
 import data from "@/data/changelog.json";
 import guide from "@/data/guide.json";
+import StationMap from "@/components/atelier/StationMap";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 
@@ -70,9 +71,12 @@ export default function DevLogView({ at }) {
         <button className={tab === "patch" ? "on" : ""} onClick={() => setTab("patch")}>Patch notes<small>{data.patches.length}</small></button>
         <button className={tab === "backlog" ? "on" : ""} onClick={() => setTab("backlog")}>Backlog<small>{live.length - doneCount}</small></button>
         <button className={tab === "guide" ? "on" : ""} onClick={() => setTab("guide")} data-testid="devlog-tab-guide">Fonctionnement<small>{guide.sections.length}</small></button>
+        <button className={tab === "carte" ? "on" : ""} onClick={() => setTab("carte")} data-testid="devlog-tab-carte">Carte<small>{"\u25C8"}</small></button>
       </nav>
 
-      {tab === "guide" ? (
+      {tab === "carte" ? (
+        <StationMap />
+      ) : tab === "guide" ? (
         <div className="dl-patches" data-testid="devlog-guide">
           <p className="at-sub mono" style={{ margin: 0 }}>MIS À JOUR LE {guide.updated} · COMMENT LA STATION FONCTIONNE, QUI FAIT QUOI</p>
           {guide.sections.map((sec) => (

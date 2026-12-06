@@ -39,7 +39,6 @@ import GlobalSound from "@/components/GlobalSound";
 import SpectatorBadge from "@/components/SpectatorBadge";
 import YtMini from "@/components/YtMini";
 import PortalListener from "@/components/atelier/PortalListener";
-import QuitStation from "@/components/QuitStation";
 const Atelier = lazy(() => import("@/pages/Atelier"));
 const SharedDoc = lazy(() => import("@/pages/SharedDoc"));
 const Shelf = lazy(() => import("@/pages/Shelf"));
@@ -210,7 +209,6 @@ function App() {
           <SpectatorBadge />
           <YtMini />
           <PortalListener />
-          <QuitStation />
           <PushClickNav />
           <GuidedTour />
           <LiveBanner />

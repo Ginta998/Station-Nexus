@@ -3714,11 +3714,9 @@ html[data-clair][data-bg-busy] .at-main>.at-view>* :is(h1,h2,h3,h4,p,label,small
 .nx-shop-page iframe{display:block;width:100%;height:100%;border:0}
 body.nx-shop-open .cb-root,body.nx-shop-open .sx-global-sound,body.nx-shop-open .yt-mini,body.nx-shop-open .lg-foot{display:none !important}
 
-/* Bouton de test « Quitter la Station » (admin seulement) : volontairement différent du reste */
-.nx-quit{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2500;display:grid;grid-template-columns:auto;gap:1px;padding:8px 14px 9px;text-align:left;cursor:pointer;color:#111;border:0;border-radius:4px;
-  background:repeating-linear-gradient(-45deg,#ffd23f 0 10px,#ffdf6b 10px 20px);box-shadow:0 0 0 2px #111,0 0 0 4px #ffd23f,0 12px 28px rgba(0,0,0,.45);font-family:"Space Mono",ui-monospace,monospace;transition:transform .15s}
-.nx-quit:hover{transform:translateY(-2px)}
-.nx-quit .q-tag{font-size:8.5px;letter-spacing:.2em;font-weight:700;background:#111;color:#ffd23f;padding:2px 5px;justify-self:start}
-.nx-quit .q-t{font-size:13px;font-weight:700;letter-spacing:.04em}
-.nx-quit .q-s{font-size:10px;letter-spacing:.1em}
-@media(max-width:860px){.nx-quit{left:auto;right:10px;bottom:auto;top:calc(64px + env(safe-area-inset-top));padding:5px 9px 6px}.nx-quit .q-t{font-size:11.5px}.nx-quit .q-s{display:none}}
+.nx-mkt-prev{display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 40%,#1b1d22,#0a0a0a)}
+.nx-mkt-prev .mp-box{max-width:420px;display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid rgba(255,255,255,.14);background:#121316;color:#eee}
+.nx-mkt-prev .mp-box .mono{font-size:10px;letter-spacing:.2em;color:var(--brand)}
+.nx-mkt-prev .mp-box b{font-size:20px}.nx-mkt-prev .mp-box p{margin:0;color:#aaa;font-size:14px}
+.nx-mkt-prev .mp-go{display:block;text-align:center;padding:12px;background:var(--brand);color:#fff;font-weight:600;text-decoration:none}
+.nx-mkt-prev button{padding:10px;border:1px solid rgba(255,255,255,.2);background:none;color:#eee;cursor:pointer}

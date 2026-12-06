@@ -15,7 +15,14 @@
     ],
     "Nouveau": [
      "Marketplace en test, visible seulement par l'admin : bouton « Quitter la Station » et retour dans sa Station.",
-     "Entrée dans une Station : cinq matérialisations au choix de l'artiste (futuriste, peinture, cozy, fantasy, dark fantasy)."
+     "Entrée dans une Station : cinq matérialisations au choix de l'artiste (futuriste, peinture, cozy, fantasy, dark fantasy).",
+     "Carte de la Station (Dev › Carte) : tous les lieux reliés, à parcourir au doigt ou à la souris.",
+     "Guide Fonctionnement mis à jour : la carte, le Marketplace, l'entrée dans une Station, la sécurité.",
+     "Marketplace : accès rapide pour reprendre une œuvre sans entrer dans une Station ; les vrais objets de la Station, régénérés à chaque version."
+    ],
+    "Amélioré": [
+     "« Quitter la Station » passe dans le menu, comme « Portail · Atelier ».",
+     "Marketplace : la page des points est retirée."
     ]
    }
   },

@@ -464,3 +464,26 @@ html:is([data-theme="labo"],[data-theme="laboclair"]).in-atelier .at-root :is(in
 .at-root .at-editor{background:color-mix(in srgb,var(--bg-primary) 92%,transparent)}
 .at-root .at-ed-bar{border-bottom:1px solid var(--lab-hair)}
 .at-vol{display:grid;grid-template-columns:minmax(120px,190px) 1fr 36px auto;align-items:center;gap:10px;margin-top:10px}.at-vol input[type=range]{width:100%;accent-color:var(--brand)}@media (max-width:600px){.at-vol{grid-template-columns:1fr 36px auto}.at-vol span{grid-column:1/-1}}
+
+/* Carte de la Station (Dev › Carte) */
+.smap{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:8px}
+.smap-view{position:relative;height:min(72vh,680px);border:1px solid var(--line,rgba(255,255,255,.14));background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--brand) 6%,transparent),transparent 60%),color-mix(in srgb,var(--bg-primary) 92%,#000);overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.smap-view:active{cursor:grabbing}
+.smap-view svg{display:block}
+.smap-zl{font:700 13px "JetBrains Mono","Space Mono",monospace;letter-spacing:.22em}
+.smap-zs{font:12px var(--font-body,sans-serif);fill:var(--text-secondary,#aaa)}
+.smap-e{fill:none;stroke:color-mix(in srgb,var(--text-primary,#fff) 22%,transparent);stroke-width:1.4}
+.smap-e.on{stroke:var(--brand);stroke-width:2.6}
+.smap-n{cursor:pointer;transition:opacity .2s}
+.smap-n rect{transition:stroke-width .2s}
+.smap-n:hover rect,.smap-n.sel rect{stroke-width:3}
+.smap-n.dim{opacity:.28}
+.smap-nt{font:600 14px var(--font-body,sans-serif);fill:var(--text-primary,#eee)}
+.smap-tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.smap-tools button{width:36px;height:36px;border:1px solid var(--line,rgba(255,255,255,.2));background:color-mix(in srgb,var(--bg-primary) 85%,transparent);color:var(--text-primary);font-size:18px;cursor:pointer}
+.smap-hint{position:absolute;left:12px;bottom:10px;margin:0;font-size:9.5px;letter-spacing:.16em;color:var(--text-secondary);pointer-events:none}
+.smap-card{position:absolute;left:12px;top:12px;width:min(340px,calc(100% - 70px));padding:14px 16px;border:1px solid var(--line,rgba(255,255,255,.2));background:color-mix(in srgb,var(--bg-primary) 94%,transparent);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:6px;animation:aiOpen .3s ease both}
+.smap-card .mono{font-size:10px;letter-spacing:.18em}.smap-card b{font-size:18px}.smap-card p{margin:0;font-size:14px;line-height:1.5}
+.smap-card small{font-size:9.5px;letter-spacing:.08em;color:var(--text-secondary);line-height:1.6}
+.smap-acts{display:flex;gap:8px;margin-top:4px}.smap-acts button{padding:8px 12px;border:1px solid var(--line,rgba(255,255,255,.2));background:none;color:var(--text-primary);cursor:pointer}
+.smap-acts button:first-child{background:var(--brand);border-color:var(--brand);color:#fff}
