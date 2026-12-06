@@ -96,6 +96,7 @@ import roisDesOmbres from "./rois-des-ombres";
 import outlawStar from "./outlaw-star";
 import joeHisaishi from "./joe-hisaishi";
 import fullmetalAlchemist from "./fullmetal-alchemist";
+import odaNobunaga from "./oda-nobunaga";
 import wabiSabi from "./wabi-sabi";
 import ronin47 from "./47-ronin";
 import hiroshige from "./hiroshige";
@@ -125,7 +126,7 @@ import claymore from "./claymore";
 import manhunt from "./manhunt";
 
 export { ROOMS, TYPES, parseBook, readingTime } from "./meta";
-export const BOOKS = [nietzsche, hegel, stavisky, boulanger, robespierre, dreyfus, commune, cleopatre, tarkovski, bresson, kitano, hokusai, quatrevingtTreize, bushido, infini, bloodborne, eldenRing, dune, meridien, soma, psychoPass, signalis, hellraiser, deusEx, ff13, xenoblade, skyrim, airGear, darkSouls, hollowKnight, nier, berserk, outerWilds, evangelion, discoElysium, madeInAbyss, sekiro, pathologic, rainWorld, lain, limbo, inside, shadowColossus, silentHill2, akira, blame, hyperLight, kentucky, ergoProxy, planescape, darkwood, dorohedoro, texhnolyze, stalker, alien, bladeRunner, fearHunger, warhammer, twinPeaks, madMax, hordeContrevent, hyperion, gormenghast, annihilation, nouveauSoleil, fondation, nausicaa, lumumba, kimpaVita, kongo, ff12, ff14, toussaint, soundiata, saintJust, danton, rumbaCongolaise, meroe, musashi, ramanujan, spinoza, moebius, deadSpace, guru, roisDesOmbres, outlawStar, joeHisaishi, fullmetalAlchemist, wabiSabi, ronin47, hiroshige, mucha, kimJungGi, takehikoInoue, erikSatie, bach, ninaSimone, daftPunk, publicEnemy, mfDoom, jDilla, ryuichiSakamoto, felaKuti, wongKarWai, kubrick, ozu, hagakure, kentaroMiura, miyazaki, satoshiKon, kurosawa, katsuhiroOtomo, gantz, claymore, manhunt, rodriguez, wuTang, nwa, michaelJackson, mozart, debussy];
+export const BOOKS = [nietzsche, hegel, stavisky, boulanger, robespierre, dreyfus, commune, cleopatre, tarkovski, bresson, kitano, hokusai, quatrevingtTreize, bushido, infini, bloodborne, eldenRing, dune, meridien, soma, psychoPass, signalis, hellraiser, deusEx, ff13, xenoblade, skyrim, airGear, darkSouls, hollowKnight, nier, berserk, outerWilds, evangelion, discoElysium, madeInAbyss, sekiro, pathologic, rainWorld, lain, limbo, inside, shadowColossus, silentHill2, akira, blame, hyperLight, kentucky, ergoProxy, planescape, darkwood, dorohedoro, texhnolyze, stalker, alien, bladeRunner, fearHunger, warhammer, twinPeaks, madMax, hordeContrevent, hyperion, gormenghast, annihilation, nouveauSoleil, fondation, nausicaa, lumumba, kimpaVita, kongo, ff12, ff14, toussaint, soundiata, saintJust, danton, rumbaCongolaise, meroe, musashi, ramanujan, spinoza, moebius, deadSpace, guru, roisDesOmbres, outlawStar, joeHisaishi, fullmetalAlchemist, odaNobunaga, wabiSabi, ronin47, hiroshige, mucha, kimJungGi, takehikoInoue, erikSatie, bach, ninaSimone, daftPunk, publicEnemy, mfDoom, jDilla, ryuichiSakamoto, felaKuti, wongKarWai, kubrick, ozu, hagakure, kentaroMiura, miyazaki, satoshiKon, kurosawa, katsuhiroOtomo, gantz, claymore, manhunt, rodriguez, wuTang, nwa, michaelJackson, mozart, debussy];
 
 const up = (room, type, title, sub, format) => ({ id: "up-" + title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-"), room, type, title, sub, format: format || (room === "lore" ? "vhs" : room === "musique" ? "vinyle" : "livre") });
 export const UPCOMING = [
@@ -145,7 +146,7 @@ export const UPCOMING = [
   up("musique", "apprentissage", "L'échantillonnage", "Du breakbeat au sampler"),
   up("art", "recit", "Gustave Doré", "L'homme qui illustra tout"), up("art", "recit", "Yoshitaka Amano", "Les brumes"), up("art", "recit", "Caravage", "La lumière et le couteau"), up("art", "apprentissage", "La composition", "Où va l'œil"), up("art", "recit", "Franquin", "Le mouvement"), up("lettres", "recit", "Les Misérables", "Hugo et le peuple"), up("lettres", "recit", "Dostoïevski", "Crime et châtiment"), up("lettres", "recit", "Homère", "La colère d'Achille"),
   up("lettres", "recit", "Dante", "Descendre pour remonter"), up("lettres", "pensee", "Rilke", "Lettres à un jeune poète"), up("lettres", "recit", "Mishima", "La mer de la fertilité"),
-  up("japon", "recit", "Oda Nobunaga", "Le démon du sixième ciel"), up("japon", "apprentissage", "Le zen", "S'asseoir"),
+  up("japon", "apprentissage", "Le zen", "S'asseoir"),
   up("sciences", "apprentissage", "Gödel", "Ce qu'on ne peut pas prouver"), up("sciences", "apprentissage", "Le nombre d'or", "Mythe et géométrie"), up("sciences", "recit", "Évariste Galois", "Une nuit pour tout écrire"),
   up("sciences", "apprentissage", "La relativité", "Le temps n'est pas le même pour tous"), up("sciences", "apprentissage", "Les probabilités", "Penser le hasard"), 
   up("sciences", "apprentissage", "Les fractales", "La côte de Bretagne"), up("sciences", "recit", "Alan Turing", "La machine"),
