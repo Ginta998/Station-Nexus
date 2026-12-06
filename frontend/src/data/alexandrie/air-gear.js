@@ -53,6 +53,26 @@ Ikki enfile les patins, et il découvre qu'il a un don. Pas un talent ordinaire 
 
 L'équipe s'appelle Kogarasumaru.
 
+# Kogarasumaru
+
+L'équipe d'Ikki commence comme une bande de collégiens qui se prennent pour des héros. Elle devient, au fil du manga, une des équipes les plus redoutées du monde des Air Treks. Mais elle garde jusqu'au bout l'énergie d'un groupe d'amis qui roulent ensemble parce que c'est la chose la plus excitante qu'ils connaissent.
+
+@art g 5
+
+Il y a Kazu, le meilleur ami d'Ikki, longtemps dans son ombre, qui cherche sa propre voie et finit par la trouver dans la vitesse pure. Il y a Onigiri, le comique de la bande, grossier, obsédé, ridicule, et pourtant capable de coups de génie inattendus. Il y a Buccha, le colosse au grand cœur. Et il y a Akito, un garçon fragile qui porte en lui une autre personnalité, Agito, violente, sauvage, un des rois du monde des A.T. Les deux partagent le même corps, se disputent, se protègent, et leur duo est un des fils les plus étranges et les plus touchants du manga.
+
+Ce qui rend Kogarasumaru attachant, c'est qu'aucun de ses membres n'est parfait. Ils sont bruyants, vantards, souvent idiots. Ils perdent, ils se blessent, ils se trahissent parfois. Mais chaque fois que l'un d'eux tombe, les autres le relèvent. Air Gear parle de dépassement, de rois, de routes vers le ciel. Il parle surtout de bande, et de ce qu'on devient grâce à ceux qui roulent à côté de soi.
+
+# Le trait d'Oh! great
+
+Air Gear est d'abord un choc visuel. Oh! great, de son vrai nom Ōgure Ito, est un des dessinateurs les plus virtuoses de sa génération, et il le prouve à chaque page.
+
+@art g 6
+
+Ses personnages bougent comme personne. Les sauts, les vrilles, les chutes, les glissades sur les rampes, les courses sur les murs : tout est dessiné avec une précision anatomique et une énergie folle. Les corps sont tendus, tordus, propulsés, et les lignes de mouvement donnent l'impression que la page elle-même file à toute vitesse. Les décors urbains, les toits, les ponts, les tours, sont dessinés avec un soin qui rend la ville réelle, palpable, comme un terrain de jeu immense.
+
+Le trait d'Oh! great a aussi ses excès. Il aime dessiner les corps, et le manga regorge de scènes où les personnages féminins sont montrés avec une insistance qui a valu à la série bien des critiques. C'est une limite réelle, qu'on ne peut pas ignorer. Mais quand les patins roulent, quand Ikki s'envole au-dessus des toits, il est difficile de ne pas être emporté par la puissance de ce dessin.
+
 # Les routes et les rois
 
 Le monde des A.T. a une hiérarchie secrète. Au sommet, il y a les rois. Chaque roi maîtrise une route, une façon particulière de rouler, liée à un élément ou à une force. La route du Vent, la route des Flammes, la route des Crocs, la route des Épines, la route du Tonnerre, et d'autres.
@@ -146,6 +166,26 @@ Ringo, enfin, le rejoint pleinement. Pendant le combat final, c'est elle qui sau
 Ikki bat Sora.
 
 Ikki et Ringo deviennent un couple, après des années de non-dits. Un chapitre spécial, publié en 2015, raconte l'après.
+
+# La ville comme terrain de jeu
+
+Air Gear est né d'une culture bien réelle. Au tournant des années 2000, au Japon comme ailleurs, les rollers, le skate, le BMX et le parkour transforment la manière dont la jeunesse regarde la ville. Les rampes d'escalier deviennent des barres de glisse. Les murs deviennent des tremplins. Les toits deviennent des chemins. La ville n'est plus un décor qu'on traverse : c'est un terrain de jeu qu'on réinvente.
+
+@art g 7
+
+Le manga pousse cette idée jusqu'au fantastique. Avec les Air Treks, les jeunes ne glissent plus seulement sur la ville : ils la survolent. Ils en prennent possession, la nuit, quand les adultes dorment. Ils s'y disputent des territoires, comme les bandes de motards qui hantaient les rues japonaises des décennies plus tôt, mais avec des patins à la place des motos.
+
+C'est la même énergie que celle du jeu vidéo Jet Set Radio, sorti en 2000, où des bandes de patineurs couvraient Tokyo de graffitis au son de la musique. Air Gear et Jet Set Radio racontent la même chose : une jeunesse qui refuse la ville telle qu'on la lui donne, et qui la redessine à sa manière, à toute vitesse.
+
+# Le bruit des roues
+
+En 2006, le studio Toei Animation adapte Air Gear en anime de vingt-cinq épisodes. Il ne couvre qu'une petite partie du manga, environ un tiers, et s'arrête bien avant la tour et la guerre finale. Mais il a laissé des souvenirs forts à toute une génération de spectateurs.
+
+@art g 8
+
+Son générique, Chain, du groupe japonais Back-On, mêle rock et rap dans une énergie qui colle parfaitement à l'esprit de la série. Les combats de patins, en animation, prennent une dimension nouvelle : le bruit des roues sur le béton, le sifflement de l'air, la musique qui s'emballe. Plus tard, trois OVA reprendront certains combats du manga avec une animation plus soignée.
+
+Pour beaucoup, l'anime a été la porte d'entrée vers le manga, et vers une histoire beaucoup plus vaste, plus folle, plus ambitieuse que ce que les vingt-cinq épisodes laissaient deviner.
 
 # Ce qu'en dit le manga
 
