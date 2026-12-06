@@ -1121,6 +1121,17 @@ body.view-list.ticks-off .ocard::before{display:none}
 #sr8.ai-wrap{grid-template-columns:minmax(0,1fr)}
 .mcard .mb{min-width:0}
 .cv-steps>div{min-width:0}.cv-steps .btn{white-space:normal}
+/* menu : comme la Station — la liste défile, les cartes gardent leur hauteur, le son en bas */
+#side7 .sd-panel.sx-menu{display:flex;flex-direction:column;height:100%;overflow:hidden}
+#side7 .sx-menu-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 16px}
+#side7 .sx-menu-card{flex:0 0 auto;min-height:58px}
+#side7 .sx-menu-card .mc-t{font-size:15px;line-height:1.2}
+#side7 .sx-menu-card .mc-s{font-size:8px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side7 .sx-menu-profile{flex:0 0 auto}
+#side7 .sx-menu-profile .nm{font-size:16px}
+#side7 .sx-menu-foot{flex:0 0 auto}
+#side7 .sx-menu-snd{margin:0}
+#side7 .sx-menu-auth{font-size:13px;padding:10px 12px}
 
 /* ===== v9 ===== */
 /* Sliders horizontaux : on glisse au doigt */
@@ -2270,16 +2281,15 @@ if(window.NXSplash&&!NXSplash._snd){const _m=NXSplash.mount.bind(NXSplash);NXSpl
 /* --- Menu : celui de la Station (Bunny, système en ligne, cartes avec sous-titres) --- */
 function sideHTML(){const u=st.user,cr=u&&u.creator;
  const card=(ic,l,sub,go,i)=>`<button class="sx-menu-card" style="animation-delay:${.08+i*.045}s" data-go7="${go}"><span class="mc-ic">${ic}</span><span class="mc-tx"><span class="mc-t">${l}</span><span class="mc-s">// ${sub}</span></span></button>`;
- const L=[[IC6.commu,"Communauté","DISCUTE AVEC LES CRÉATEURS","community"],[IC6.creators,"Créateurs et Stations","LEURS UNIVERS","creators"],[IC8.pro,"Talents","PROS · MISSIONS · COMMANDES","pros"],[IC6.cur,"Curateurs","LEURS RECOMMANDATIONS","curators"],[IC6.cal,"Calendrier des sorties","CHAQUE CRÉATEUR À SON RYTHME","calendar"],[IC6.ws,"Atelier des fans","CRÉATIONS DE LA COMMUNAUTÉ","workshop/all"],[IC6.queue,"File de découverte","12 ŒUVRES PAR JOUR","@queue"],[IC8.conv,"Conventions","STANDS · RENCONTRES","@conv"],[IC6.station,"Animations d'entrée","LES 5 MATÉRIALISATIONS","@matgal"]];
+ const L=[[IC6.commu,"Communauté","DISCUTE AVEC LES CRÉATEURS","community"],[IC6.creators,"Créateurs et Stations","LEURS UNIVERS","creators"],[IC8.pro,"Talents","PROS · MISSIONS · COMMANDES","pros"],[IC6.cur,"Curateurs","LEURS RECOMMANDATIONS","curators"],[IC6.cal,"Calendrier des sorties","CHAQUE CRÉATEUR À SON RYTHME","calendar"],[IC6.ws,"Atelier des fans","CRÉATIONS DE LA COMMUNAUTÉ","workshop/all"],[IC6.queue,"File de découverte","12 ŒUVRES PAR JOUR","@queue"],[IC8.conv,"Conventions","STANDS · RENCONTRES","@conv"]];
  if(cr)L.unshift([IC6.station,hasStation(cr)?"Entrer dans ma Station":"Ma fiche",hasStation(cr)?SNAME[cr].toUpperCase():"TA PAGE CRÉATEUR",hasStation(cr)?"@mystation":"station/"+cr],[IC6.promo,"Promouvoir","VISUELS · CODES · SOLDES","@promo"],[IC6.gear,"Nexus Shop","MODULES · THÈMES","@nshop"]);
  L.push([IC6.gear,"Paramètres","COMPTE · SON · APPARENCE","@settings"]);
  return`<span class="sm-scan"></span><span class="sm-corner tl"></span><span class="sm-corner tr"></span><span class="sm-corner bl"></span><span class="sm-corner br"></span>
  <div class="sx-menu-top"><span class="sx-menu-wm"><span class="bun8">${$(".brand .mk")?$(".brand .mk").outerHTML:""}</span><b class="wm8">STATION<i>NEXUS</i></b></span><button class="sx-menu-x" data-x="side7close" aria-label="Fermer">${IC6.close}</button></div>
  <div class="sx-menu-sys"><i></i>SYSTÈME EN LIGNE<b>MAGASIN v1.1</b></div>
  <button class="sx-menu-profile" data-go7="${u?"profile":"@login"}">${u?`<span class="av" style="${bg(u.av)}"></span>`:`<span class="av av-ph">${IC6.creators}</span>`}<span class="pid"><span class="nm">${u?esc(u.n):"Se connecter"}</span><span class="lb">${u?"VOIR / MODIFIER":"CRÉER UN COMPTE · PUBLIC OU CRÉATEUR"}</span></span><span class="ar">→</span></button>
- <div class="sx-menu-snd"><span class="mc-s">// SON · <em id="nowp6">${esc(MUS6.title)}</em></span><span class="row"><button class="sm8 ${MUS6.playing?"on":""}" data-x="mus8">${MUS6.playing?IC6.sound:IC6.mute}<span>${MUS6.playing?"Musique":"Musique coupée"}</span></button><button class="sm8" data-x="next6" aria-label="Piste suivante">⏭</button><input type="range" min="0" max="1" step=".05" value="${APP6.o.vol}" id="vol7" aria-label="Volume"><button class="sm8 ${sfxOn?"on":""}" data-x="sfx8" aria-label="Sons de l'interface">${sfxOn?"FX":"FX ✕"}</button></span></div>
  <div class="sx-menu-list">${L.map((x,i)=>card(...x,i)).join("")}</div>
- <div class="sx-menu-foot">${u?`<button class="sx-menu-auth" data-x="logout">Se déconnecter</button>`:`<button class="sx-menu-auth" data-go7="@login">Se connecter / créer un compte</button>`}</div>`}
+ <div class="sx-menu-foot">${u?`<button class="sx-menu-auth" data-x="logout">Se déconnecter</button>`:`<button class="sx-menu-auth" data-go7="@login">Se connecter / créer un compte</button>`}<div class="sx-menu-snd"><span class="mc-s">// SON · <em id="nowp6">${esc(MUS6.title)}</em></span><span class="row"><button class="sm8 ${MUS6.playing?"on":""}" data-x="mus8">${MUS6.playing?IC6.sound:IC6.mute}<span>${MUS6.playing?"Musique":"Musique coupée"}</span></button><button class="sm8" data-x="next6" aria-label="Piste suivante">⏭</button><input type="range" min="0" max="1" step=".05" value="${APP6.o.vol}" id="vol7" aria-label="Volume"><button class="sm8 ${sfxOn?"on":""}" data-x="sfx8" aria-label="Sons de l'interface">${sfxOn?"FX":"FX ✕"}</button></span></div></div>`}
 side7=function(open){const s=$("#side7");if(!s)return;const o=open==null?s.hidden:open;if(o){const p=$(".sd-panel",s);p.className="sd-panel sx-menu";p.innerHTML=sideHTML();const v=$("#vol7");if(v)v.addEventListener("input",()=>MUS6.vol(+v.value))}s.hidden=!o;document.body.classList.toggle("side-open",o)};
 const IC8={pro:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>',conv:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg>',grid:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>',list:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3"/><rect x="3.5" y="10.5" width="3" height="3"/><rect x="3.5" y="16.5" width="3" height="3"/></svg>'};
 
@@ -2534,7 +2544,7 @@ window.NXMat=(()=>{
 /* ===== v10 : entrer dans une Station = matérialisation (style choisi par l'artiste) ; mode « site » (dans la Station réelle) ===== */
 const MATK="nx_mat_";
 const MATDEF={brichel:"futur",mira:"peinture",hana:"cozy",theo:"fantasy"};
-function matOf(k){try{return localStorage.getItem(MATK+k)||(S[k]&&S[k].mat)||MATDEF[k]||"futur"}catch(_){return MATDEF[k]||"futur"}}
+function matOf(k){if(S[k]&&S[k].real&&S[k].mat)return S[k].mat;try{return localStorage.getItem(MATK+k)||(S[k]&&S[k].mat)||MATDEF[k]||"futur"}catch(_){return MATDEF[k]||"futur"}}
 const IS_SITE=!!window.__NX_SITE;   /* vrai quand le magasin tourne dans le site de la Station */
 enterStation=function(k,tab="oeuvres"){const s=S[k];if(!s)return;
  try{MUS6.duck(true)}catch(_){}
@@ -2592,6 +2602,7 @@ const _vault11=vaultHTML;vaultHTML=function(L,mine=true){const h=_vault11(L,mine
  document.body.insertAdjacentHTML("afterbegin",`<div id="test11"><button data-x="mkt-back">↩ Revenir dans ma Station</button><span>Privé : toi seul vois le Marketplace pour l'instant</span></div>`);
  S.brichel.real=true;
  const FMT=c=>{const f=(c.object_format||"").toLowerCase();if(f)return f==="vinyle"?"vinyle":f==="vhs"?"vhs":"livre";const t=c.launch_type;return t==="film"||t==="episodes"?"vhs":"livre"};
+ if(API)fetch(API+"/settings").then(r=>r.ok?r.json():null).then(s=>{if(s&&/^(futur|peinture|cozy|fantasy|dark)$/.test(s.materialize||""))S.brichel.mat=s.materialize}).catch(()=>{});
  if(API)Promise.all([fetch(API+"/creations").then(r=>r.ok?r.json():[]),fetch(API+"/categories").then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([L,cats])=>{
   if(!Array.isArray(L)||!L.length)return;
   const lab=k=>(cats.find(c=>c.key===k)||{}).label||k||"Œuvre";

@@ -26,7 +26,7 @@ import {
   listSubscribers, deleteSubscriber, getSettings, updateSettings, api, API,
   uploadIntroVideo, deleteIntroVideo,
   listAnnouncements, createAnnouncement, deleteAnnouncement, listCreations, emailStatus,
-  getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl } from "@/lib/api";
+  getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl, bgUrl } from "@/lib/api";
 import { SpineDialog } from "@/components/atelier/AlexCore";
 import { kindOfCreation } from "@/lib/jaquette";
 import { CREDITS } from "@/data/credits";
@@ -335,6 +335,38 @@ function SubscribersManager() {
           </div>
         ))}
         {list.length === 0 && <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Aucun abonné pour l'instant.</p>}
+      </div>
+    </div>
+  );
+}
+
+/* Entrée de la Station : la matérialisation jouée quand on entre chez toi depuis le Marketplace.
+   (Les splashs de Bunny, eux, accueillent à l'entrée de Station Nexus.) */
+function MaterializeManager() {
+  const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const { data: works = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
+  const cur = settings?.materialize || "futur";
+  const w = works.find((c) => c.has_bg) || works.find((c) => c.has_poster);
+  const img = w ? (w.has_bg ? bgUrl(w.id, w.updated_at) : posterUrl(w.id, w.updated_at, 900)) : "";
+  const choose = async (v) => { await updateSettings({ ...settings, materialize: v }); toast.success("Entrée de la Station mise à jour"); refetch(); };
+  const play = (v) => { import("@/lib/materialize").then(({ default: M }) => M.play(v, { img, title: settings?.name || "Ma Station", sub: "APERÇU · " + M.STYLES[v].toUpperCase() })); };
+  const STY = [["futur", "Futuriste"], ["peinture", "Peinture"], ["cozy", "Cozy"], ["fantasy", "Fantasy"], ["dark", "Dark fantasy"]];
+  const DESC = { futur: "Une grille se dessine, des éclats convergent, ta Station apparaît.", peinture: "Des coups de pinceau peignent ta Station.", cozy: "Une bulle douce s'ouvre, des feuilles volent.", fantasy: "Un cercle de runes dorées ouvre le passage.", dark: "Braises, sceau rouge, l'obscurité se fissure." };
+  return (
+    <div data-testid="materialize-manager">
+      <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Ce que voient les visiteurs quand ils entrent dans ta Station depuis le Marketplace.</p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {STY.map(([k, l]) => (
+          <div key={k} data-testid={`mat-${k}`} className="p-4 border" style={{ borderColor: "var(--border-c)", borderRadius: "var(--radius-base)", background: "var(--bg-secondary)", outline: cur === k ? "2px solid var(--brand)" : "none" }}>
+            <span className="font-display text-lg block" style={{ color: "var(--text-primary)" }}>{l}</span>
+            <p className="text-[11px] mt-1" style={{ color: "var(--text-secondary)" }}>{DESC[k]}</p>
+            <div className="flex items-center gap-3 mt-3 flex-wrap">
+              <button data-testid={`mat-preview-${k}`} onClick={() => play(k)} className="text-xs" style={{ color: "var(--brand)" }}><IoPlay /> Aperçu</button>
+              {cur !== k ? <button data-testid={`mat-choose-${k}`} onClick={() => choose(k)} className="text-xs" style={{ color: "var(--text-secondary)" }}>Définir</button>
+                : <span className="text-xs flex items-center gap-1" style={{ color: "var(--brand)" }}><IoStar size={11} /> Ton entrée</span>}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -1239,7 +1271,11 @@ export default function Settings() {
           <SiteIdentity />
         </Section>
 
-        <Section title="Écran de démarrage" extra="— intro type PS2 / Steam">
+        <Section title="Entrée de ma Station" extra="— la matérialisation quand on entre chez toi">
+          <MaterializeManager />
+        </Section>
+
+        <Section title="Splashs de Bunny" extra="— l'accueil à l'entrée de Station Nexus">
           <IntroManager />
         </Section>
 

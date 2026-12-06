@@ -432,6 +432,7 @@ class SiteSettings(BaseModel):
     home_show_titles: bool = True             # afficher les titres sur les cartes
     home_shelves: List[str] = Field(default_factory=lambda: ["soutien", "membres", "nouveautes"])  # pages en bas (Big Picture)
     intro_type: str = "tengoku"   # animation key or "video"
+    materialize: str = "futur"    # entrée dans la Station depuis le Marketplace : futur | peinture | cozy | fantasy | dark
     intro_has_video: bool = False
     intro_hidden: List[str] = Field(default_factory=list)
     welcome_messages: List[str] = Field(default_factory=lambda: [
