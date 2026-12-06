@@ -346,7 +346,9 @@ function MaterializeManager() {
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const { data: works = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
   const cur = settings?.materialize || "futur";
-  const w = works.find((c) => c.has_bg) || works.find((c) => c.has_poster);
+  const withImg = works.filter((c) => c.has_bg || c.has_poster);
+  const w = withImg.find((c) => c.id === settings?.materialize_img) || withImg.find((c) => c.has_bg) || withImg[0];
+  const pickImg = async (id) => { await updateSettings({ ...settings, materialize_img: id }); toast.success("Image de l'entrée mise à jour"); refetch(); };
   const img = w ? (w.has_bg ? bgUrl(w.id, w.updated_at) : posterUrl(w.id, w.updated_at, 900)) : "";
   const choose = async (v) => { await updateSettings({ ...settings, materialize: v }); toast.success("Entrée de la Station mise à jour"); refetch(); };
   const play = (v) => { import("@/lib/materialize").then(({ default: M }) => M.play(v, { img, title: settings?.name || "Ma Station", sub: "APERÇU · " + M.STYLES[v].toUpperCase() })); };
@@ -355,6 +357,14 @@ function MaterializeManager() {
   return (
     <div data-testid="materialize-manager">
       <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Ce que voient les visiteurs quand ils entrent dans ta Station depuis le Marketplace.</p>
+      <p className="text-sm mb-2" style={{ color: "var(--text-primary)" }}>L'image qui se matérialise :</p>
+      <div className="flex gap-2 overflow-x-auto pb-2 mb-4" data-testid="mat-images">
+        {withImg.map((c) => (
+          <button key={c.id} type="button" onClick={() => pickImg(c.id)} title={c.title} aria-label={c.title}
+            style={{ flex: "0 0 auto", width: 92, height: 60, borderRadius: 6, border: w && w.id === c.id ? "2px solid var(--brand)" : "1px solid var(--border-c)", backgroundImage: `url(${c.has_bg ? bgUrl(c.id, c.updated_at) : posterUrl(c.id, c.updated_at, 300)})`, backgroundSize: "cover", backgroundPosition: "center", cursor: "pointer" }} />
+        ))}
+        {withImg.length === 0 && <span className="text-xs" style={{ color: "var(--text-secondary)" }}>Ajoute une image de fond à une œuvre pour l'utiliser ici.</span>}
+      </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {STY.map(([k, l]) => (
           <div key={k} data-testid={`mat-${k}`} className="p-4 border" style={{ borderColor: "var(--border-c)", borderRadius: "var(--radius-base)", background: "var(--bg-secondary)", outline: cur === k ? "2px solid var(--brand)" : "none" }}>

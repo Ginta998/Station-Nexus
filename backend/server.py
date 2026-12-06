@@ -433,6 +433,7 @@ class SiteSettings(BaseModel):
     home_shelves: List[str] = Field(default_factory=lambda: ["soutien", "membres", "nouveautes"])  # pages en bas (Big Picture)
     intro_type: str = "tengoku"   # animation key or "video"
     materialize: str = "futur"    # entrée dans la Station depuis le Marketplace : futur | peinture | cozy | fantasy | dark
+    materialize_img: str = ""     # œuvre dont l'image sert à l'entrée (vide : la première avec une image)
     intro_has_video: bool = False
     intro_hidden: List[str] = Field(default_factory=list)
     welcome_messages: List[str] = Field(default_factory=lambda: [
