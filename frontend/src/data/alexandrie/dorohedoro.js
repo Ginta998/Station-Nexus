@@ -79,6 +79,36 @@ En pense que Caiman est lié à une bande qui tue les sorciers, les Yeux en croi
 
 @yt ZRhsPMM4I18 | Dorohedoro, toute l'histoire expliquée (en anglais).
 
+# La saleté et la tendresse
+
+Dorohedoro ne ressemble à aucun autre manga. Le trait de Q Hayashida est sale, granuleux, griffé, couvert de hachures et de taches. Les pages ont l'air d'avoir été dessinées sur un mur d'usine, avec de l'encre, de la graisse et de la poussière. Les décors du Trou sont encombrés, délabrés, couverts de graffitis. Les personnages ont des corps lourds, des visages bizarres, des masques étranges.
+
+@art g 1
+
+Et au milieu de cette crasse, il y a une tendresse inattendue. Les personnages mangent ensemble, beaucoup. Des raviolis grillés, des champignons, des plats fumants qu'on partage autour d'une table. Ils se disputent, se réconcilient, se soignent les uns les autres. Ils forment des familles bizarres, choisies, fidèles. Même les méchants ont leurs moments de douceur, leurs amitiés, leurs plaisirs simples.
+
+C'est ce contraste qui fait le charme unique de Dorohedoro. Une violence extrême, des corps découpés, des têtes tranchées, et dans la page suivante, une scène de repas joyeuse, presque naïve. Q Hayashida refuse de choisir entre l'horreur et le réconfort. Elle les mêle, comme la vie les mêle, et on finit par aimer ce monde dégoûtant comme on aime un quartier mal famé où l'on a ses habitudes.
+
+# La magie comme une fumée
+
+Dans le monde des sorciers, la magie sort du corps sous la forme d'une fumée noire. Chaque sorcier a un organe spécial qui la produit, et il la souffle par les doigts ou par la bouche. Plus il en a, plus il est puissant.
+
+@art g 2
+
+Chaque sorcier a sa propre magie, une seule, qui lui est propre. L'un transforme les gens en champignons. Une autre soigne les blessures. Un autre découpe les corps. Un autre encore change les choses en autre chose. Cette magie définit leur place dans la société des sorciers, une société cruelle, hiérarchisée, où les plus forts dominent et où ceux qui ont peu de fumée sont méprisés.
+
+La fumée est une belle idée de manga : un pouvoir visible, presque sale, qui sort du corps comme une haleine. Elle dit que la magie, dans Dorohedoro, n'a rien de noble ou de mystérieux. C'est un pouvoir physique, qu'on monnaie, qu'on vole, qu'on vend au marché noir. Et les sorciers qui viennent au Trou pour s'entraîner sur les humains sont des touristes en quête de cibles, pas des mages.
+
+# Aimer les méchants
+
+Une des grandes forces de Dorohedoro est de faire aimer ses antagonistes. En et sa famille, les sorciers qui traquent Caiman, sont des tueurs, des puissants, des êtres sans pitié pour ceux qui ne sont pas des leurs. Et pourtant, on s'attache à eux autant qu'aux héros.
+
+@art g 3
+
+On les voit dans leur quotidien : leurs disputes de bureau, leurs problèmes d'argent, leurs amitiés, leurs amours, leurs maladresses. Shin et Noi, le duo de nettoyeurs, sont à la fois terrifiants et attachants, liés par une loyauté sans faille. Ebisu, la petite sorcière traumatisée, est à la fois pathétique et touchante. Fujita, le sous-fifre malchanceux, est une source inépuisable de comédie et de tendresse.
+
+Q Hayashida ne divise jamais son monde entre bons et méchants. Il y a des camps, des intérêts, des familles, et chacun a ses raisons. C'est ce qui rend Dorohedoro si humain, malgré ses monstres : tout le monde y est un peu monstre, et tout le monde y est un peu attachant.
+
 # La traque
 
 La première moitié du manga est une longue partie de chasse croisée. Caiman et Nikaido traquent les sorciers qui passent par le Trou, et la famille d'En traque Caiman. Shin et Noi débarquent au Trou, détruisent, découpent, repartent. Fujita, ridicule et têtu, s'accroche à leurs basques pour venger son ami Matsumura. Ebisu, défigurée, perd la mémoire et suit les uns puis les autres comme un petit animal.

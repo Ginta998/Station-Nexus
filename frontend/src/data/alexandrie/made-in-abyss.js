@@ -66,6 +66,36 @@ Puis, un jour, une relique remonte du fond par un ballon de messages : le siffle
 
 Elle décide de partir, avec lui, sans le dire à personne, en sachant qu'elle ne reviendra pas. La nuit du départ, ses amis de l'orphelinat l'aident à s'enfuir. Elle descend la première couche en pleurant de joie.
 
+# Des enfants ronds dans un monde cruel
+
+Made in Abyss commence comme un dessin animé pour enfants. Les personnages ont des visages ronds, de grands yeux, des corps tout petits. Les couleurs sont douces, les paysages magnifiques, la musique émerveillée. Riko et Reg ressemblent aux héros d'une aventure de Ghibli.
+
+@art g 1
+
+Puis l'Abysse montre ce qu'elle est. Les blessures sont horribles, les créatures impitoyables, la malédiction tord les corps, et certains adultes que l'on croise font des choses aux enfants que je ne te décrirai pas. Le contraste entre ce dessin doux et cette violence extrême est d'une brutalité qui laisse beaucoup de lecteurs sans voix.
+
+Ce contraste est voulu, et il est au cœur de l'œuvre. Akihito Tsukushi dessine des enfants qui ressemblent à des enfants, pour que leur souffrance nous touche comme celle d'enfants. Il refuse l'esthétique sombre qui préviendrait le lecteur. Mais il faut le dire honnêtement : son œuvre a aussi suscité de vives critiques, parce que certaines scènes s'attardent sur ces corps d'enfants d'une manière qui met mal à l'aise, au-delà de ce que l'histoire exige. Made in Abyss est une œuvre magnifique et dérangeante à la fois, et les deux sont vrais.
+
+# L'appel
+
+Pourquoi descendre ? Pourquoi aller plus bas, toujours plus bas, quand on sait qu'on ne pourra peut-être jamais remonter ?
+
+@art g 2
+
+C'est la question qui traverse tout Made in Abyss, et la réponse est simple et vertigineuse : parce que l'Abysse appelle. Les explorateurs parlent de la nostalgie des profondeurs, d'un désir qui ne les quitte jamais, d'une curiosité plus forte que la peur de mourir. Riko descend pour retrouver sa mère, mais aussi parce qu'elle a toujours voulu voir le fond. Les plus grands explorateurs ont tout sacrifié pour aller un peu plus loin, voir un paysage que personne n'a vu, toucher une relique que personne n'a touchée.
+
+Il y a là quelque chose de profondément humain, et de profondément beau. L'Abysse est une métaphore de toutes les passions qui nous dévorent : la connaissance, l'art, l'aventure, l'amour. On sait qu'elles nous coûteront tout. On y va quand même. Made in Abyss célèbre ce désir et en montre le prix, sans jamais trancher entre les deux.
+
+# La musique de Kevin Penkin
+
+L'anime de Made in Abyss doit une grande partie de son émotion à sa musique, composée par Kevin Penkin, un compositeur australien. C'est une musique d'une beauté rare, qui mêle orchestre, chœurs, instruments électroniques et sons étranges.
+
+@art g 3
+
+Elle sait être émerveillée, quand Riko et Reg découvrent un paysage immense, une forêt suspendue, une cascade sans fond. Elle sait être déchirante, quand la tragédie frappe. Elle sait être inquiétante, quand l'Abysse se fait menaçante. Certains morceaux, avec leurs voix aériennes et leurs harmonies mélancoliques, sont devenus célèbres bien au-delà des fans de la série.
+
+Penkin a été récompensé pour ce travail, et sa musique a beaucoup fait pour la réputation de l'anime. Elle donne à l'Abysse une âme : celle d'un lieu sublime et terrible, qu'on aime et qu'on craint en même temps.
+
 # La malédiction
 
 Il y a une raison pour laquelle personne ne revient du fond. L'Abysse est maudit. Descendre est facile. Remonter, non.

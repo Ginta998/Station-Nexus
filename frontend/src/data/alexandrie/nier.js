@@ -167,6 +167,28 @@ Pour l'obtenir, il faut traverser le générique de fin, devenu un jeu de tir im
 
 !! CE QUE LE JEU TE DEMANDE :: Automata parle d'êtres qui cherchent un sens après la disparition de leurs maîtres. Il finit par te demander d'en donner un, toi, de manière concrète : effacer ton propre travail pour qu'un inconnu, quelque part, puisse finir le sien.
 
+# Pascal
+
+Au milieu de la guerre entre androïdes et machines, NieR: Automata cache un village. Un village de machines, construit dans une forêt, où des robots ronds et maladroits ont décidé de ne plus se battre. Leur chef s'appelle Pascal.
+
+@art g 1
+
+Pascal est une machine pacifiste. Il lit les philosophes humains, il s'occupe des petites machines du village comme d'enfants, il leur apprend à lire, à jouer, à vivre ensemble. Il accueille 2B et 9S, les ennemis de son peuple, avec une gentillesse désarmante. Il veut la paix. Il croit qu'elle est possible.
+
+Pascal est un des personnages les plus aimés du jeu, et c'est précisément pour cela que son histoire est si cruelle. Car le jeu de Yoko Taro ne protège personne, et surtout pas les personnages qu'on aime. Ce qui arrive au village de Pascal, je ne te le raconterai pas en détail. Sache seulement que c'est un des moments les plus déchirants du jeu, et qu'il pose une question insupportable : que devient la bonté dans un monde qui ne la récompense jamais ?
+
+À travers Pascal, Automata montre que les machines, ces ennemis qu'on abat par centaines, peuvent avoir une vie intérieure, des rêves, des peurs, une morale. Elles imitent les humains disparus, maladroitement, parfois de manière absurde, parfois de manière bouleversante. Et en les imitant, elles deviennent peut-être plus humaines que leurs modèles.
+
+# Un jeu qui change de forme
+
+Les jeux NieR ont une particularité : ils ne restent jamais longtemps dans le même genre. On croit jouer à un jeu d'action, et soudain la caméra bascule, et l'on se retrouve dans un jeu de plateforme vu de côté. Puis dans un jeu de tir spatial, à bord d'un petit vaisseau, comme dans les bornes d'arcade des années quatre-vingt. Puis dans un jeu vu de dessus, où l'on esquive des pluies de projectiles.
+
+@art g 2
+
+Dans le premier NieR, il y a même un passage entier qui devient un roman. L'écran se couvre de texte, le décor disparaît, et l'on lit une histoire en choisissant parfois une réponse, comme dans un livre dont on serait le héros. Dans Automata, le piratage des machines par 9S prend la forme d'un petit jeu de tir abstrait, où l'on pénètre dans l'esprit de l'ennemi.
+
+Ces changements ne sont pas des gadgets. Ils disent quelque chose de la vision de Yoko Taro : un jeu vidéo n'est pas une forme figée, c'est un langage qui peut tout emprunter, tout mélanger, pour servir l'émotion du moment. Ils disent aussi l'ironie du créateur, qui s'amuse avec les codes du médium et rappelle sans cesse au joueur qu'il est en train de jouer. Jusqu'à la fin E, où le jeu tout entier devient un message.
+
 # Ce que le jeu pense
 
 NieR:Automata est un jeu sur l'existentialisme. Les machines portent des noms de philosophes : Pascal, Kierkegaard, Sartre, Beauvoir, Marx, Engels. Elles se posent les questions des humains : pourquoi vivre, pourquoi mourir, pourquoi aimer. Les androïdes, fabriqués pour servir, découvrent qu'il n'y a personne à servir.
