@@ -48,6 +48,24 @@ Les producteurs ont souvent détesté cette méthode. Mes tournages durent longt
 
 Je travaille depuis longtemps avec deux hommes sans qui mes films ne seraient pas ce qu'ils sont. William Chang, qui fait les décors, les costumes, et qui monte mes films. Et Christopher Doyle, un Australien qui a fait l'image de beaucoup de mes films, avec sa caméra à l'épaule, ses couleurs saturées, ses images qui bougent comme des souvenirs.
 
+# Les Cendres du temps
+
+Le film d'arts martiaux sur lequel je travaillais alors s'appelle Les Cendres du temps. On m'avait demandé d'adapter un célèbre roman de chevalerie chinoise, de Jin Yong, avec des épéistes, des duels, des vengeances. Les producteurs voulaient de l'action. J'ai pris quelques personnages du roman, je les ai imaginés avant le livre, dans leur jeunesse, et je les ai enfermés dans un désert.
+
+@art g 2
+
+Un homme vit seul dans une auberge, au milieu des dunes. Il est intermédiaire : il trouve des tueurs pour ceux qui veulent se venger, et il prend sa part. Des épéistes passent, l'un après l'autre. Un sabreur qui devient aveugle et veut revoir une dernière fois les fleurs de pêcher de son pays. Une femme qui se fait passer pour un homme, ou un homme pour une femme, et qui commande la mort de celui qu'elle aime. Chacun porte un amour perdu. Personne ne se bat vraiment pour l'argent. Ils se battent pour oublier.
+
+Il y a dans le film un vin magique, qui fait oublier le passé. Celui qui le boit ne se souvient plus de rien. Mais c'est un mensonge, et le film le sait : plus on veut oublier, plus on se souvient. Le tournage a été épuisant, le montage interminable, le film déroutant pour le public qui attendait des combats. Des années plus tard, j'ai retrouvé les bobines abîmées, dispersées, et j'ai refait le film, en le restaurant, sous le titre Ashes of Time Redux. J'aime retoucher mes films comme on retouche un souvenir.
+
+# Les Anges déchus
+
+Après Chungking Express, j'ai fait Les Anges déchus. Au départ, c'était une troisième histoire prévue pour Chungking, que je n'avais pas eu le temps de tourner. Un tueur à gages qui veut arrêter, et sa partenaire, qui nettoie son appartement en son absence et qui l'aime sans l'avoir vraiment rencontré. Un jeune muet qui entre la nuit dans les boutiques fermées et force les passants à acheter ses services.
+
+@art 1
+
+Nous avons tourné presque tout au grand-angle, très près des visages, pour que la ville paraisse immense et que les personnages soient déformés, coincés dans le cadre. La nuit, les néons, les couloirs du métro, les motos dans les tunnels. À la fin, une jeune femme est assise sur une moto, derrière un homme qu'elle connaît à peine, dans un tunnel éclairé. Elle dit qu'elle n'a pas ressenti autant de chaleur depuis longtemps, même si la route n'est pas longue et qu'elle sait qu'elle descendra bientôt. Je crois que c'est la plus belle chose qu'on puisse dire d'une rencontre.
+
 # Chungking Express
 
 En 1994, je travaillais depuis longtemps sur un film d'arts martiaux, Les Cendres du temps, un tournage interminable dans le désert. Pendant une pause du montage, j'ai eu besoin de respirer. J'ai tourné un petit film, très vite, en deux mois, dans les rues de Hong Kong, la nuit, presque sans autorisation. Il s'appelle Chungking Express.
