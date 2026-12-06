@@ -127,6 +127,28 @@ Elle n'est pas une petite fille comme les autres. Elle est née du Wired. Un êt
 
 Eiri dit l'avoir créée. Il veut qu'elle l'aide à effacer la frontière entre le réseau et le monde, à abandonner les corps, à faire de lui un dieu.
 
+# Les trois Lain
+
+Il n'y a pas une Lain. Il y en a au moins trois, et la série joue sans cesse de cette multiplication.
+
+Il y a la Lain du quotidien, celle de la maison et de l'école : timide, effacée, qui parle à peine et s'excuse d'exister. Il y a la Lain du Wired, assurée, joueuse, presque arrogante, qui sait des choses qu'elle ne devrait pas savoir et que tout le monde, dans le réseau, semble connaître. Et il y a une troisième Lain, inquiétante, malveillante, qui répand des rumeurs, révèle les secrets des autres, fait du mal à ceux qui l'entourent, et que la vraie Lain, si elle existe, ne reconnaît pas.
+
+@art g 10
+
+Laquelle est la vraie ? La série ne répond pas. Ou plutôt, elle suggère qu'aucune ne l'est plus qu'une autre. Chaque Lain existe dans le regard de ceux qui la voient, dans les souvenirs qu'ils ont d'elle, dans ce qu'on dit d'elle. Quand quelqu'un raconte qu'il a vu Lain faire quelque chose, elle l'a fait, même si elle ne s'en souvient pas.
+
+C'est une idée d'une modernité troublante. Sur les réseaux, aujourd'hui, nous avons tous plusieurs versions de nous-mêmes : celle de la vie réelle, celle de nos profils, celle que les autres construisent à partir de ce qu'ils voient de nous. Lain l'avait pressenti avant l'heure. Et elle en avait vu la part de vertige : quand les autres versions de toi agissent sans toi, qui es-tu encore ?
+
+# Ce que Lain dit de la mémoire
+
+La série pose une dernière question, plus profonde encore : si tout le monde oublie quelqu'un, existe-t-il encore ?
+
+@art g 11
+
+Dans le Wired, les souvenirs peuvent être modifiés. Lain découvre qu'elle peut effacer ce que les gens savent d'elle, ou ajouter des souvenirs, ou réécrire ce qui s'est passé. Et elle comprend que la réalité elle-même n'est peut-être qu'un ensemble de souvenirs partagés. Ce dont personne ne se souvient n'a pas eu lieu.
+
+C'est une pensée vertigineuse, et la série en tire une fin d'une tristesse immense, que je t'ai racontée plus haut. Mais elle dit aussi quelque chose de très simple, de très humain : nous existons par la mémoire des autres. Par ceux qui pensent à nous, qui se souviennent de notre visage, de notre voix. Lain, à la fin, choisit de disparaître des mémoires pour sauver le monde. Et c'est peut-être le plus grand sacrifice qu'on puisse imaginer : renoncer non pas à la vie, mais au souvenir.
+
 # Alice
 
 Au milieu de tout cela, il y a Alice Mizuki. La seule vraie amie de Lain. Une collégienne ordinaire, chaleureuse, qui la défend.
