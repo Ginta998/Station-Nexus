@@ -17,7 +17,7 @@ export const CREDITS = [
   { cat: "apparence", what: "Icônes · HUD (composées pour la Station)", pack: "Lucide (tracés) dans un viseur dessiné pour Station Nexus", by: "Lucide Contributors", license: "ISC", url: "https://lucide.dev" },
   { cat: "apparence", what: "Icônes · Hexa (composées pour la Station)", pack: "MingCute (glyphes) dans une cellule hexagonale dessinée pour Station Nexus", by: "MingCute Design", license: "Apache-2.0", url: "https://www.mingcute.com" },
   { cat: "apparence", what: "Icônes · 8-bit", pack: "Pixelarticons", by: "Gerrit Halfmann", license: "MIT", url: "https://pixelarticons.com" },
-  { cat: "apparence", what: "Icônes · Bloc", pack: "Pixel Icon Library", by: "HackerNoon", license: "MIT (paquet npm) · crédit demandé", url: "https://pixeliconlibrary.com" },
+  { cat: "apparence", what: "Icônes · Bloc (complétées par des Pixelarticons pour les outils du Carnet)", pack: "Pixel Icon Library", by: "HackerNoon", license: "MIT (paquet npm) · crédit demandé", url: "https://pixeliconlibrary.com" },
   { cat: "apparence", what: "Décors peints (été, hiver, villes, nuages, océans, icebergs)", pack: "Free Pixel Art Backgrounds", by: "CraftPix", license: "Licence CraftPix (gratuite)", url: "https://craftpix.net/file-licenses/" },
   { cat: "apparence", what: "Ciels et panoramas", pack: "Skyboxes", by: "Screaming Brain Studios", license: "CC0", url: "https://screamingbrainstudios.itch.io/" },
   { cat: "apparence", what: "Décors · Campus (dortoir, lycée, quartier)", pack: "Modern Background Set", by: "Konett (Angel Wareman)", license: "CC BY 4.0", url: "https://konett.itch.io/" },
