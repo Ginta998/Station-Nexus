@@ -3714,9 +3714,3 @@ html[data-clair][data-bg-busy] .at-main>.at-view>* :is(h1,h2,h3,h4,p,label,small
 .nx-shop-page iframe{display:block;width:100%;height:100%;border:0}
 body.nx-shop-open .cb-root,body.nx-shop-open .sx-global-sound,body.nx-shop-open .yt-mini,body.nx-shop-open .lg-foot{display:none !important}
 
-.nx-mkt-prev{display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 40%,#1b1d22,#0a0a0a)}
-.nx-mkt-prev .mp-box{max-width:420px;display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid rgba(255,255,255,.14);background:#121316;color:#eee}
-.nx-mkt-prev .mp-box .mono{font-size:10px;letter-spacing:.2em;color:var(--brand)}
-.nx-mkt-prev .mp-box b{font-size:20px}.nx-mkt-prev .mp-box p{margin:0;color:#aaa;font-size:14px}
-.nx-mkt-prev .mp-go{display:block;text-align:center;padding:12px;background:var(--brand);color:#fff;font-weight:600;text-decoration:none}
-.nx-mkt-prev button{padding:10px;border:1px solid rgba(255,255,255,.2);background:none;color:#eee;cursor:pointer}
