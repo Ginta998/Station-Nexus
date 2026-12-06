@@ -192,3 +192,139 @@ html[data-tablet] .ax-reader .ax-flow{padding-left:clamp(30px,6.5vw,70px);paddin
 .jq-pre i{display:grid;place-items:center;width:34px;height:44px;font-style:normal;font-size:14px;border-radius:2px}
 @media (max-width:760px){.jq-left{max-height:none;overflow:visible}}
 .jq-in{width:100%;margin-top:8px}
+
+/* ===================== Objets crédibles (1.3.2) =====================
+   Chaque objet a son propre dos, et la matière de sa vraie fabrication. */
+/* --- BD cartonnée : plats rigides et épais qui débordent des pages, dos toilé --- */
+.nx-box.f-bd{--th:18px;--bdb:color-mix(in srgb,var(--jq,hsl(var(--bh,220) 40% 30%)) 75%,#000);--cloth:var(--jq,hsl(var(--bh,220) 34% 22%))}
+.nx-box.f-bd .nx-box-side{background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),color-mix(in srgb,var(--cloth) 80%,#000)!important}
+.nx-box.f-bd .nx-box-side::before{background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.08) 50%,rgba(0,0,0,.45))}
+.nx-box.f-bd .nx-box-edge{background:linear-gradient(90deg,var(--bdb) 0 3px,transparent 3px calc(100% - 3px),var(--bdb) calc(100% - 3px)),linear-gradient(180deg,rgba(0,0,0,.5) 0 3px,transparent 3px calc(100% - 3px),rgba(0,0,0,.5) calc(100% - 3px)),repeating-linear-gradient(90deg,#f3ecdc 0 1px,#d9cdb2 1px 2px)!important}
+.nx-box.f-bd :is(.nx-box-top,.nx-box-bot){background:linear-gradient(180deg,var(--bdb) 0 3px,transparent 3px calc(100% - 3px),var(--bdb) calc(100% - 3px)),linear-gradient(90deg,transparent calc(100% - 3px),rgba(0,0,0,.5) calc(100% - 3px)),repeating-linear-gradient(180deg,#f3ecdc 0 1px,#d9cdb2 1px 2px)!important}
+.nx-box.f-bd .nx-box-front .ax-cover{border-radius:1px 4px 4px 1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),inset -1px -1px 0 rgba(255,255,255,.12)}
+.nx-box.f-bd .nx-box-front::after,.nx-box .nx-box-back.f-bd::after{content:"";position:absolute;top:0;bottom:0;width:7%;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),color-mix(in srgb,var(--cloth) 80%,#000)}
+.nx-box.f-bd .nx-box-front::after{left:0;box-shadow:2px 0 0 rgba(0,0,0,.35),4px 0 3px rgba(0,0,0,.25);border-radius:1px 0 0 1px}
+.nx-box .nx-box-back.f-bd::after{right:0;box-shadow:-2px 0 0 rgba(0,0,0,.35)}
+.nx-box .nx-box-back.f-bd{background:radial-gradient(120% 80% at 30% 20%,rgba(255,255,255,.08),transparent 60%),var(--jq,hsl(var(--bh,220) 38% 24%));color:#f4efe3}
+.nx-box .nx-box-back.f-bd .nx-bk-in{padding:9% 14% 8% 9%}
+.bd-vign{display:block;width:100%;aspect-ratio:4/3;background:center 30%/cover;border:.35em solid #f4efe3;box-shadow:0 .4em .8em rgba(0,0,0,.4);flex:none}
+.nx-box .nx-box-back.f-bd .nx-bk-t{font-family:var(--spf,"Bangers","Anton",sans-serif);text-transform:uppercase;letter-spacing:.04em}
+.bd-logo{display:flex;flex-direction:column;align-items:center;gap:.2em}
+.bd-logo i{font-style:normal;font-size:1.8em;line-height:1;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:50%;background:#f4efe3;color:#1a1712}
+.bd-logo small{font-family:"JetBrains Mono",monospace;font-size:.55em;letter-spacing:.2em;opacity:.8}
+/* --- Manga : dos blanc, bande de couleur, vignette ronde, deux codes-barres --- */
+.nx-box .nx-box-back.f-manga{background:#f6f3ec;color:#16130f;flex-direction:column}
+.mg-band{display:flex;align-items:baseline;justify-content:space-between;gap:.6em;padding:.8em 9% .7em;background:var(--jq,hsl(var(--bh,0) 70% 44%));color:#fff}
+.mg-band b{font-family:"Anton",sans-serif;font-size:1.5em;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-band span{font-size:.7em;letter-spacing:.12em;opacity:.9;white-space:nowrap}
+.nx-box .nx-box-back.f-manga .nx-bk-in{padding:7% 9% 7%;flex:1}
+.mg-vign{display:block;width:46%;aspect-ratio:1;margin:0 auto;border-radius:50%;background:center 25%/cover;border:.3em solid #16130f;flex:none}
+.nx-box .nx-box-back.f-manga .nx-bk-p{opacity:1;font-size:.9em;color:#2a251d}
+.mg-bars{display:flex;flex-direction:column;gap:.3em}
+.nx-bk-bar.s{width:3.4em;height:1.8em}
+.nx-box .nx-box-back.f-manga .nx-bk-bar{border-color:#fff;background-color:#fff}
+/* --- VHS : jaquette arrière, bande de couleur, trois images du film --- */
+.nx-box .nx-box-back.f-vhs .nx-bk-in{border-top:.55em solid var(--jq,hsl(var(--bh,0) 62% 46%))}
+.nx-box .nx-box-back.f-vhs .nx-bk-t{color:color-mix(in srgb,var(--jq,#f2e8d0) 40%,#f2e8d0)}
+.vhs-stills{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em}
+.vhs-stills i{display:block;aspect-ratio:4/3;background-size:320% auto;border:.15em solid rgba(255,255,255,.75);box-shadow:0 .2em .4em rgba(0,0,0,.6)}
+.vhs-info{font-family:"JetBrains Mono",monospace;font-size:.6em;letter-spacing:.14em;opacity:.75}
+.vhs-logo{font:900 1.2em/1 "Archivo Black","Anton",sans-serif;letter-spacing:.06em;padding:.15em .35em;border:.12em solid currentColor;border-radius:.2em}
+/* --- Vinyle : le verso de la pochette, faces A et B --- */
+.nx-box .nx-box-back.f-vinyle{background:#efe9dc;color:#1a1712}
+.nx-box .nx-box-back.f-vinyle .nx-bk-img{filter:blur(20px) saturate(.7) brightness(1.1);opacity:.35}
+.nx-box .nx-box-back.f-vinyle .nx-bk-t{font-size:1.9em}
+.vy-faces{display:grid;grid-template-columns:1fr 1fr;gap:1.2em;font-size:.95em}
+.vy-faces span{display:block;font-family:"JetBrains Mono",monospace;font-size:.7em;letter-spacing:.22em;margin-bottom:.4em;padding-bottom:.3em;border-bottom:1px solid rgba(0,0,0,.35)}
+.vy-faces ol{margin:0;padding-left:1.2em;line-height:1.55}
+.vy-faces li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-box .nx-box-back.f-vinyle .nx-bk-cote{opacity:.85}
+/* --- CD : le livret arrière sous le plastique, avec ses deux rabats --- */
+.nx-box .nx-box-back.f-cd{background:#16161a}
+.nx-box .nx-box-back.f-cd .nx-bk-in{margin:0 7%;width:86%;padding:9% 6% 7%}
+.cd-flap{position:absolute;top:0;bottom:0;width:6.5%;z-index:1;display:flex;justify-content:space-between;align-items:center;writing-mode:vertical-rl;padding:.6em 0;font-size:.62em;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.cd-flap b{font-weight:600;white-space:nowrap;overflow:hidden;max-height:70%}
+.cd-flap small{font-family:"JetBrains Mono",monospace;opacity:.7}
+.cd-flap.l{left:0}.cd-flap.r{right:0;transform:rotate(180deg)}
+.cd-tracks{list-style:none;margin:0;padding:0;font-size:.88em;line-height:1.6}
+.cd-tracks li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-tracks i{font-style:normal;font-family:"JetBrains Mono",monospace;opacity:.6;margin-right:.7em}
+.cd-glare{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(118deg,transparent 32%,rgba(255,255,255,.16) 42%,rgba(255,255,255,.04) 48%,transparent 56%)}
+
+/* --- Tableau : le support choisi (toile, caisse américaine, plexi, dibond, papier) --- */
+.ax-cover.f-tableau.tbs-caisse{background:#0b0907}
+.ax-cover.f-tableau.tbs-caisse .fx-tb-frame{border-width:11px;border-image:linear-gradient(135deg,#3b2f26,#17120e 45%,#2c231c 60%,#0d0a08) 1!important}
+.ax-cover.f-tableau.tbs-caisse .fx-tb-frame::before{inset:-11px;box-shadow:none;border-color:rgba(0,0,0,.7)}
+.ax-cover.f-tableau.tbs-caisse :is(.ax-cover-img,.fx-tb-canvas){inset:17px}
+.ax-cover.f-tableau:is(.tbs-plexi,.tbs-dibond) .fx-tb-frame{display:block;border:0;border-image:none!important;background:linear-gradient(118deg,transparent 30%,rgba(255,255,255,.26) 41%,rgba(255,255,255,.05) 47%,transparent 55%)}
+.ax-cover.f-tableau.tbs-dibond .fx-tb-frame{background:linear-gradient(118deg,transparent 35%,rgba(255,255,255,.08) 45%,transparent 55%)}
+.ax-cover.f-tableau:is(.tbs-plexi,.tbs-dibond) .fx-tb-frame::before{display:none}
+.ax-cover.f-tableau:is(.tbs-plexi,.tbs-dibond){background:transparent}
+.ax-cover.f-tableau:is(.tbs-plexi,.tbs-dibond) .ax-cover-img{inset:0}
+.ax-cover.f-tableau:is(.tbs-plexi,.tbs-dibond) .fx-tb-canvas{display:none}
+.ax-cover.f-tableau.tbs-papier{background:#f3efe6}
+.ax-cover.f-tableau.tbs-papier .fx-tb-frame{display:block;border-width:9px}
+.ax-cover.f-tableau.tbs-papier .fx-tb-frame::before{inset:-9px;box-shadow:none}
+.ax-cover.f-tableau.tbs-papier .ax-cover-img{inset:38px 34px 46px}
+.ax-cover.f-tableau.tbs-papier .fx-tb-canvas{inset:36px 32px 44px;mix-blend-mode:normal;background:none;box-shadow:0 0 0 2px #fbf9f4,0 0 0 3px rgba(0,0,0,.14),inset 0 0 5px rgba(0,0,0,.3)}
+/* l'épaisseur vient du support */
+.nx-box.f-tableau.tbs-toile.tb-aucun{--th:12px}
+.nx-box.f-tableau.tbs-toile.tb-aucun.tbc-4{--th:24px}
+.nx-box.f-tableau.tbs-toile.tbc-4:not(.tb-aucun){--th:34px}
+.nx-box.f-tableau.tbs-caisse{--th:30px}
+.nx-box.f-tableau.tbs-plexi{--th:9px}
+.nx-box.f-tableau.tbs-dibond{--th:4px}
+.nx-box.f-tableau.tbs-papier{--th:16px}
+/* les tranches suivent le cadre et le support */
+.nx-box.f-tableau.tb-noir :is(.nx-box-side,.nx-box-edge,.nx-box-top,.nx-box-bot){background:linear-gradient(90deg,#0b0b0d,#3a3a3e 45%,#111113)!important}
+.nx-box.f-tableau.tb-chene :is(.nx-box-side,.nx-box-edge,.nx-box-top,.nx-box-bot){background:repeating-linear-gradient(100deg,#8a6236 0 3px,#a87a48 3px 7px,#7a5430 7px 9px)!important}
+.nx-box.f-tableau.tb-blanc :is(.nx-box-side,.nx-box-edge,.nx-box-top,.nx-box-bot){background:linear-gradient(90deg,#d9d5cc,#f6f4ef 45%,#dedad1)!important}
+.nx-box.f-tableau.tbs-caisse :is(.nx-box-side,.nx-box-edge,.nx-box-top,.nx-box-bot){background:linear-gradient(90deg,#17120e,#2e251e 50%,#120e0b)!important}
+.nx-box.f-tableau.tbs-plexi :is(.nx-box-side,.nx-box-edge,.nx-box-top,.nx-box-bot){background:linear-gradient(90deg,#c2c6cc 0 22%,#222 22% 30%,rgba(205,230,245,.75) 30%,rgba(235,248,255,.9) 70%,rgba(190,220,240,.7))!important}
+.nx-box.f-tableau.tbs-dibond :is(.nx-box-side,.nx-box-edge,.nx-box-top,.nx-box-bot){background:linear-gradient(90deg,#8d9198,#e2e4e8 50%,#9ea2a9)!important}
+.nx-box.f-tableau:is(.tbs-caisse,.tbs-plexi,.tbs-dibond,.tbs-toile.tb-aucun) .nx-box-side::before{background:linear-gradient(90deg,rgba(0,0,0,.3),transparent 40%,rgba(0,0,0,.15))}
+/* toile nue : l'image continue sur les bords (pliée), en miroir, ou une couleur unie */
+.nx-box.f-tableau.tbs-toile.tb-aucun :is(.nx-box-side,.nx-box-edge,.nx-box-top,.nx-box-bot){background:var(--tbbc,#efeae0)!important;box-shadow:inset 0 0 5px rgba(0,0,0,.3)}
+.nx-box.f-tableau.tbs-toile.tb-aucun:not(.tbb-couleur) .nx-box-side{background:var(--tbimg) left center/var(--w) 100% no-repeat,#efeae0!important}
+.nx-box.f-tableau.tbs-toile.tb-aucun:not(.tbb-couleur) .nx-box-edge{background:var(--tbimg) right center/var(--w) 100% no-repeat,#efeae0!important}
+.nx-box.f-tableau.tbs-toile.tb-aucun:not(.tbb-couleur) .nx-box-top{background:var(--tbimg) center top/100% var(--h) no-repeat,#efeae0!important}
+.nx-box.f-tableau.tbs-toile.tb-aucun:not(.tbb-couleur) .nx-box-bot{background:var(--tbimg) center bottom/100% var(--h) no-repeat,#efeae0!important}
+.nx-box.f-tableau.tbs-toile.tb-aucun.tbb-miroir :is(.nx-box-side,.nx-box-edge){transform-style:flat}
+.nx-box.f-tableau.tbs-toile.tb-aucun.tbb-miroir .nx-box-side::after,.nx-box.f-tableau.tbs-toile.tb-aucun.tbb-miroir .nx-box-edge::after{content:"";position:absolute;inset:0;background:var(--tbimg) left center/var(--w) 100% no-repeat;transform:scaleX(-1)}
+.nx-box.f-tableau.tbs-toile.tb-aucun.tbb-miroir .nx-box-edge::after{background-position:right center}
+/* le dos : lin brut, châssis et clés, fil d'accrochage, étiquette */
+.nx-box .nx-box-back.f-tableau{color:#1a1712;font-size:calc(10px * var(--z,1))}
+.nx-box .nx-box-back.f-tableau .tb-in{position:absolute;inset:0;overflow:hidden}
+.nx-box .nx-box-back.tbk-toile{background:#d8cbb0}
+.nx-box .nx-box-back.tbk-toile.tbk-fr{background:repeating-linear-gradient(90deg,rgba(60,40,15,.18) 0 1px,transparent 1px 5px),linear-gradient(90deg,#8a6a3e,#b08a56 50%,#7c5c32)}
+.nx-box .nx-box-back.tbk-toile.tbk-fr .tb-in{inset:calc(19px * var(--z,1));box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.nx-box .nx-box-back.tbk-toile.tbk-caisse{background:#14110e}
+.nx-box .nx-box-back.tbk-toile.tbk-caisse .tb-in{inset:calc(7px * var(--z,1))}
+.tb-lin{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(90,70,40,.14) 0 1px,transparent 1px 2.5px),repeating-linear-gradient(90deg,rgba(90,70,40,.12) 0 1px,transparent 1px 2.5px),radial-gradient(120% 90% at 50% 50%,#e2d6bd,#cdbd9c)}
+.tb-bar{position:absolute;background:repeating-linear-gradient(90deg,rgba(110,75,30,.18) 0 1px,transparent 1px 6px),linear-gradient(180deg,#e3c592,#c9a46e 60%,#b8915a);box-shadow:0 .2em .45em rgba(0,0,0,.4)}
+.tb-bar.t,.tb-bar.b,.tb-bar.x{left:0;right:0;height:8%;background:repeating-linear-gradient(0deg,rgba(110,75,30,.18) 0 1px,transparent 1px 6px),linear-gradient(90deg,#e3c592,#c9a46e 60%,#b8915a)}
+.tb-bar.t{top:0}.tb-bar.b{bottom:0}.tb-bar.x{top:46%}
+.tb-bar.l,.tb-bar.r{top:0;bottom:0;width:9%}
+.tb-bar.l{left:0}.tb-bar.r{right:0}
+.tb-key{position:absolute;width:6%;aspect-ratio:1;background:linear-gradient(135deg,#ecd3a3,#a9824c);clip-path:polygon(0 0,100% 0,0 100%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.tb-key.k1{left:9%;top:8%}.tb-key.k2{left:9.5%;top:12%;transform:rotate(-15deg)}
+.tb-key.k3{right:9%;top:8%;transform:scaleX(-1)}.tb-key.k4{right:9.5%;top:12%;transform:scaleX(-1) rotate(-15deg)}
+.tb-key.k5{left:9%;bottom:8%;transform:scaleY(-1)}.tb-key.k6{left:9.5%;bottom:12%;transform:scaleY(-1) rotate(-15deg)}
+.tb-key.k7{right:9%;bottom:8%;transform:scale(-1)}.tb-key.k8{right:9.5%;bottom:12%;transform:scale(-1) rotate(-15deg)}
+.tb-wire{position:absolute;left:12%;right:12%;top:22%;height:10%;border-top:.18em solid #8e9196;border-radius:50% 50% 0 0/100% 100% 0 0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.tb-wire::before,.tb-wire::after{content:"";position:absolute;top:-.4em;width:.6em;height:.6em;border-radius:50%;border:.15em solid #b9bcc1;background:#6f7277}
+.tb-wire::before{left:-.3em}.tb-wire::after{right:-.3em}
+.tb-lab{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%) rotate(-1.5deg);width:56%;z-index:2;display:flex;flex-direction:column;gap:.25em;padding:.7em .8em;background:#fbf8f1;color:#1a1712;box-shadow:0 1px 3px rgba(0,0,0,.4);font-size:.82em}
+.tb-lab small{font-family:"JetBrains Mono",monospace;font-size:.62em;letter-spacing:.2em;opacity:.7}
+.tb-lab b{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.3em;line-height:1.1}
+.tb-lab em{font-family:"Cormorant Garamond",Georgia,serif;font-size:.9em;opacity:.85}
+.tb-lab span{font-family:"JetBrains Mono",monospace;font-size:.62em;letter-spacing:.14em;padding-top:.3em;border-top:1px solid rgba(0,0,0,.2)}
+.nx-box .nx-box-back.tbk-alu{background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),linear-gradient(135deg,#c9ccd1,#9a9ea6 50%,#d4d7dc)}
+.tb-rail{position:absolute;inset:15% 13%;border:calc(9px * var(--z,1)) solid #b2b6bd;box-shadow:0 .25em .5em rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.4)}
+.tb-rail.h{inset:auto;left:22%;right:22%;top:17%;height:4%;border:0;background:linear-gradient(#a3a7ae,#e0e2e6);box-shadow:0 .2em .3em rgba(0,0,0,.35)}
+.nx-box .nx-box-back.tbk-kraft{background:radial-gradient(rgba(0,0,0,.06) 1px,transparent 1px) 0 0/4px 4px,linear-gradient(135deg,#b48d5c,#a07a4a 60%,#b38c5b)}
+.tb-tape{position:absolute;background:rgba(236,224,196,.88);box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.tb-tape.t{left:0;right:0;top:0;height:6%}.tb-tape.b{left:0;right:0;bottom:0;height:6%}.tb-tape.l{top:0;bottom:0;left:0;width:6%}.tb-tape.r{top:0;bottom:0;right:0;width:6%}
+.tb-saw{position:absolute;left:43%;width:14%;top:10%;height:3%;background:linear-gradient(#cfd1d4,#8f9297);clip-path:polygon(0 100%,10% 0,20% 100%,30% 0,40% 100%,50% 0,60% 100%,70% 0,80% 100%,90% 0,100% 100%)}
+.nx-box .nx-box-back.f-tableau{box-shadow:inset 0 0 14px rgba(0,0,0,.35)}

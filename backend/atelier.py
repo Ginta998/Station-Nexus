@@ -81,7 +81,8 @@ class ConfigIn(BaseModel):
     radio: Optional[List[Dict[str, Any]]] = None
     modules: Optional[List[str]] = None  # les modules installés depuis le Nexus Shop (ex. "carnet")
     shop_prices: Optional[Dict[str, float]] = None  # les prix du Nexus Shop, réglés par l'admin
-    carnet_seeded: Optional[bool] = None  # les carnets modèles ont déjà été offerts (ils ne reviennent pas après suppression)
+    carnet_seeded: Optional[bool] = None
+    shop: Optional[Dict[str, Any]] = None  # le Nexus Shop réglé par l'admin : masqués, à la une, nouveautés, promos, articles ajoutés, essais  # les carnets modèles ont déjà été offerts (ils ne reviennent pas après suppression)
     alexandrie: Optional[Dict[str, Any]] = None
     arcade: Optional[Dict[str, Any]] = None  # sons d'allumage des consoles…
     backlog: Optional[List[Dict[str, Any]]] = None
@@ -622,6 +623,9 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
             raise HTTPException(400, "Le code doit contenir 3 à 8 chiffres")
         if "modules" in patch:  # identifiants courts, sans doublon
             patch["modules"] = list(dict.fromkeys(m for m in patch["modules"] if isinstance(m, str) and re.fullmatch(r"[a-z0-9-]{2,24}", m)))[:50]
+        if "shop" in patch:
+            from shop import clean_shop
+            patch["shop"] = clean_shop(patch["shop"])
         if "shop_prices" in patch:
             if len(patch["shop_prices"]) > 200 or any(not re.fullmatch(r"[a-z0-9-]{2,24}", k) or not (0 <= v < 1000) for k, v in patch["shop_prices"].items()):
                 raise HTTPException(400, "Prix invalide (entre 0 et 999 €)")

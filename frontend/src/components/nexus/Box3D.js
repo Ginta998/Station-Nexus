@@ -45,42 +45,136 @@ function Inside({ b, cover }) {
   );
 }
 
-// Le dos : une vraie quatrième de couverture (résumé, sommaire, code-barres), un dos de jaquette VHS, ou le dos d'une pochette
-function Back({ b, cover }) {
-  const it = b.it || {};
-  const list = (b.chapters || it.chapters || it.episodes || []).map((c) => c?.title || c?.name || "").filter(Boolean).slice(0, 6);
-  const text = (it.synopsis || b.about || b.sub || "").slice(0, 260);
-  const em = b.emblem || "核";
-  if (edOf(b)) return (
-    <div className={"nx-box-back is-ed" + edCls(b)}>
-      <span className="ed-cv" style={edVars(b.spine)}><span className="ed-pat" /><span className="nx-bk-emb">{em}</span><small className="nx-bk-house">{b.house || "STATION NEXUS"}</small><span className="ed-foil" /></span>
-    </div>
+// Le dos : propre à chaque objet. Une quatrième de couverture (livre), un plat cartonné avec sa vignette (BD),
+// le dos blanc d'un tankōbon et ses deux codes-barres (manga), une jaquette VHS avec ses images du film,
+// le verso d'une pochette avec ses faces A et B (vinyle), le livret arrière d'un boîtier et ses deux rabats (CD),
+// et pour un tableau : le lin brut, le châssis et ses clés, ou le dos alu, ou le kraft d'un cadre, selon le support.
+const TB_TECH = { "": "Impression sur toile · châssis bois", caisse: "Toile en caisse américaine", plexi: "Tirage sous plexiglas", dibond: "Tirage sur aluminium dibond", papier: "Tirage d'art sous passe-partout" };
+function TableauBack({ b, sp }) {
+  const sup = TB_TECH[sp.support || ""] !== undefined ? (sp.support || "") : "";
+  const kind = sup === "plexi" || sup === "dibond" ? "alu" : sup === "papier" ? "kraft" : "toile";
+  const framed = kind === "toile" && sup === "" && sp.cadre !== "aucun";
+  const label = (
+    <span className="tb-lab">
+      <small>{b.house || "STATION NEXUS"}</small>
+      <b>{b.title}</b>
+      <em>{TB_TECH[sup]}{sup === "" ? ` ${sp.chassis === "4" ? 4 : 2} cm` : ""}</em>
+      <span>{b.cote || "SN-000"}</span>
+    </span>
+  );
+  if (kind === "alu") return (
+    <div className={"nx-box-back f-tableau tbk-alu tbs-" + sup}><i className="tb-rail" /><i className="tb-rail h" />{label}</div>
+  );
+  if (kind === "kraft") return (
+    <div className="nx-box-back f-tableau tbk-kraft"><i className="tb-tape t" /><i className="tb-tape b" /><i className="tb-tape l" /><i className="tb-tape r" /><i className="tb-saw" />{label}</div>
   );
   return (
-    <div className={"nx-box-back f-" + b.format}>
+    <div className={"nx-box-back f-tableau tbk-toile" + (framed ? " tbk-fr" : "") + (sup === "caisse" ? " tbk-caisse" : "")}>
+      <div className="tb-in">
+        <i className="tb-lin" />
+        <i className="tb-bar t" /><i className="tb-bar b" /><i className="tb-bar l" /><i className="tb-bar r" /><i className="tb-bar x" />
+        {["k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8"].map((k) => <i key={k} className={"tb-key " + k} />)}
+        <i className="tb-wire" />
+        {label}
+      </div>
+    </div>
+  );
+}
+const Bar = ({ cls = "" }) => <i className={"nx-bk-bar " + cls} />;
+function Back({ b, cover }) {
+  const it = b.it || {};
+  const list = (b.chapters || it.chapters || it.episodes || []).map((c) => c?.title || c?.name || "").filter(Boolean).slice(0, 12);
+  const text = (it.synopsis || b.about || b.sub || "").slice(0, 260);
+  const more = text.length >= 260 ? "…" : "";
+  const em = b.emblem || "核";
+  const sp = b.spine || {};
+  const house = b.house || "STATION NEXUS"; const cote = b.cote || "SN-000";
+  if (edOf(b)) return (
+    <div className={"nx-box-back is-ed" + edCls(b)}>
+      <span className="ed-cv" style={edVars(b.spine)}><span className="ed-pat" /><span className="nx-bk-emb">{em}</span><small className="nx-bk-house">{house}</small><span className="ed-foil" /></span>
+    </div>
+  );
+  const f = b.format;
+  if (f === "tableau") return <TableauBack b={b} sp={sp} />;
+  if (f === "bd") return (
+    <div className="nx-box-back f-bd">
+      <div className="nx-bk-in">
+        {cover && <i className="bd-vign" style={{ backgroundImage: `url(${cover})` }} />}
+        <b className="nx-bk-t">{b.title}</b>
+        {text && <p className="nx-bk-p">{text}{more}</p>}
+        <div className="nx-bk-foot"><span className="bd-logo"><i>{em}</i><small>{house}</small></span><span className="nx-bk-cote">{cote}</span><Bar /></div>
+      </div>
+    </div>
+  );
+  if (f === "manga") return (
+    <div className="nx-box-back f-manga">
+      <div className="mg-band"><b>{b.title}</b><span>{b.sub || house}</span></div>
+      <div className="nx-bk-in">
+        {cover && <i className="mg-vign" style={{ backgroundImage: `url(${cover})` }} />}
+        {text && <p className="nx-bk-p">{text}{more}</p>}
+        <div className="nx-bk-foot"><span className="mg-bars"><Bar /><Bar cls="s" /></span><span className="nx-bk-cote">{cote}<br />{house}</span><span className="nx-bk-em">{em}</span></div>
+      </div>
+    </div>
+  );
+  if (f === "vhs") return (
+    <div className="nx-box-back f-vhs">
+      <div className="nx-bk-in">
+        <small className="nx-bk-house">{house}</small>
+        <b className="nx-bk-t">{b.title}</b>
+        {cover && <div className="vhs-stills">{["18% 30%", "50% 55%", "82% 40%"].map((pos) => <i key={pos} style={{ backgroundImage: `url(${cover})`, backgroundPosition: pos }} />)}</div>}
+        {text && <p className="nx-bk-p">{text}{more}</p>}
+        <span className="vhs-info">COULEUR · PAL · STÉRÉO · 1 CASSETTE</span>
+        <div className="nx-bk-foot"><span className="vhs-logo">VHS</span><span className="nx-bk-cote">{cote}</span><Bar /></div>
+      </div>
+    </div>
+  );
+  if (f === "vinyle" || f === "cd") {
+    const half = Math.ceil(list.length / 2); const a = list.slice(0, half); const bb = list.slice(half);
+    const tracks = f === "vinyle"
+      ? <div className="vy-faces"><div><span>FACE A</span><ol>{a.map((t, i) => <li key={i}>{t}</li>)}</ol></div>{bb.length > 0 && <div><span>FACE B</span><ol>{bb.map((t, i) => <li key={i}>{t}</li>)}</ol></div>}</div>
+      : list.length > 0 && <ol className="cd-tracks">{list.map((t, i) => <li key={i}><i>{String(i + 1).padStart(2, "0")}</i>{t}</li>)}</ol>;
+    return (
+      <div className={"nx-box-back f-" + f}>
+        {cover && <i className="nx-bk-img" style={{ backgroundImage: `url(${cover})` }} />}
+        {f === "cd" && <><span className="cd-flap l"><b>{b.title}</b><small>{cote}</small></span><span className="cd-flap r"><b>{b.title}</b><small>{cote}</small></span><i className="cd-glare" /></>}
+        <div className="nx-bk-in">
+          <b className="nx-bk-t">{b.title}</b>
+          {tracks || (text && <p className="nx-bk-p">{text}{more}</p>)}
+          <div className="nx-bk-foot"><span className="nx-bk-em">{em}</span><span className="nx-bk-cote">{f === "vinyle" ? "33 ⅓ TOURS · STÉRÉO" : "DISQUE COMPACT · AUDIO NUMÉRIQUE"}<br />{house} · {cote}</span><Bar /></div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={"nx-box-back f-" + f}>
       {cover && <i className="nx-bk-img" style={{ backgroundImage: `url(${cover})` }} />}
       <div className="nx-bk-in">
-        <small className="nx-bk-house">{b.house || "STATION NEXUS"}</small>
+        <small className="nx-bk-house">{house}</small>
         <b className="nx-bk-t">{b.title}</b>
-        {text && <p className="nx-bk-p">{text}{text.length >= 260 ? "…" : ""}</p>}
-        {list.length > 0 && <ol className="nx-bk-l">{list.map((t, i) => <li key={i}>{t}</li>)}</ol>}
-        <div className="nx-bk-foot"><span className="nx-bk-em">{em}</span><span className="nx-bk-cote">{b.cote || "SN-000"}</span><i className="nx-bk-bar" /></div>
+        {text && <p className="nx-bk-p">{text}{more}</p>}
+        {list.length > 0 && <ol className="nx-bk-l">{list.slice(0, 6).map((t, i) => <li key={i}>{t}</li>)}</ol>}
+        <div className="nx-bk-foot"><span className="nx-bk-em">{em}</span><span className="nx-bk-cote">{cote}</span><Bar /></div>
       </div>
     </div>
   );
 }
 
+// Le tableau : support, châssis, bord et cadre deviennent des classes ; l'image sert aussi aux bords d'une toile nue
+const tbCls = (b) => { if (b.format !== "tableau") return ""; const sp = b.spine || {}; const sup = TB_TECH[sp.support || ""] !== undefined ? (sp.support || "toile") : "toile"; return ` tbs-${sup} tb-${sp.cadre || "dore"} tbc-${sp.chassis === "4" ? 4 : 2} tbb-${sp.bord || "plie"}`; };
+const hueOf = (t = "") => [...String(t)].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+
 export default function Box3D({ b, cover, className = "", open = false, full = false }) {
   const front = <div className="nx-box-front"><Face b={b} cover={cover} /></div>;
   const lid = open && b.format !== "vinyle" && b.format !== "tableau";
   return (
-    <div className={`nx-box f-${b.format}${edOf(b) ? " is-ed" : ""} ${open ? "opening" : ""} ${className}`}>
+    <div className={`nx-box f-${b.format}${edOf(b) ? " is-ed" : ""}${tbCls(b)} ${open ? "opening" : ""} ${className}`}
+      style={{ "--bh": b.spine?.color ? undefined : hueOf(b.title), ...(b.spine?.color ? { "--jq": b.spine.color } : {}), ...(cover && b.format === "tableau" ? { "--tbimg": `url(${cover})` } : {}), ...(b.spine?.bordC ? { "--tbbc": b.spine.bordC } : {}) }}>
       <div className="nx-box-in">
         {open && <Inside b={b} cover={cover} />}
         {lid ? <div className="nx-box-lid">{front}<div className="nx-lid-in" /></div> : front}
         {edOf(b)
           ? <div className={"nx-box-side ed-side" + edCls(b)}><EditionSpine b={b} em={b.emblem || "書"}>{b.title}</EditionSpine></div>
-          : <div className="nx-box-side" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>
+          : <div className="nx-box-side" style={cover && b.format !== "tableau" ? { backgroundImage: `url(${cover})` } : undefined}>
             <span>{b.title}</span>
           </div>}
         <Back b={b} cover={cover} />

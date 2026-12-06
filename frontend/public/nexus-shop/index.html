@@ -827,6 +827,193 @@ body.clair .cb-b{background:color-mix(in srgb,#f8f4ec 96%,transparent);color:#0e
 .hd .shb{margin-right:-6px}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===================== vitrine de verre : boutique complète ===================== */
+#k{--glass:color-mix(in srgb,var(--bg2) 84%,transparent);--glass2:color-mix(in srgb,var(--bg2) 93%,transparent);--gedge:color-mix(in srgb,var(--ink) 16%,transparent);--ghi:color-mix(in srgb,#fff 12%,transparent)}
+body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
+#k .glass{background:linear-gradient(180deg,var(--glass),var(--glass2));-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);border:1px solid var(--gedge);box-shadow:inset 0 1px 0 var(--ghi),0 22px 44px -30px rgba(0,0,0,.7)}
+/* cartes : une vitre posée sur l'espace, assez opaque pour que le texte reste net */
+#k .card{background:linear-gradient(180deg,var(--glass),var(--glass2));-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);border:1px solid var(--gedge);box-shadow:inset 0 1px 0 var(--ghi),0 22px 44px -30px rgba(0,0,0,.7);border-radius:6px;overflow:hidden}
+#k .card .cv .glr{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(112deg,transparent 28%,color-mix(in srgb,#fff 9%,transparent) 42%,transparent 52%,transparent 70%,color-mix(in srgb,#fff 5%,transparent) 76%,transparent 82%);transform:translateX(-30%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#k .card:hover .cv .glr{transform:translateX(18%)}
+#k .card .cv .ped{position:absolute;left:14%;right:14%;bottom:8%;height:14%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--mc) 45%,transparent),transparent);filter:blur(6px);pointer-events:none}
+#k .card .tag.sl{background:var(--acc);color:var(--on-acc,#fff)}
+/* cœur et panier */
+#k .hrt{position:absolute;top:10px;right:10px;z-index:4;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--gedge);background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);cursor:pointer;transition:transform .25s cubic-bezier(.2,1.6,.4,1),color .2s,background .2s}
+#k .hrt .ico{width:19px;height:19px}
+#k .hrt:hover{transform:scale(1.08)}
+#k .hrt.on{color:#ff4f7a;border-color:color-mix(in srgb,#ff4f7a 55%,transparent)}
+#k .hrt.on .ico{fill:currentColor}
+#k .hrt.big{position:static;width:44px;height:44px;flex:none}
+#k .card .tag{z-index:4}
+#k .card .cv .tag{right:60px;top:20px}
+#k .cartb{display:inline-flex;align-items:center;gap:7px}
+#k .cartb .ico{width:15px;height:15px}
+#k .cartb.on{color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#k .card .ft{gap:10px}
+#k .card .fb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#k .price .sale{font-style:normal;background:var(--acc);color:var(--on-acc,#fff);padding:1px 5px;margin-right:2px}
+/* en-tête : envies, panier, gestion */
+#k .hd{background:color-mix(in srgb,var(--bg) 78%,transparent);box-shadow:inset 0 -1px 0 var(--ghi)}
+#k .hd .hw,#k .hd .cartic{position:relative;color:var(--ink)}
+#k .hd .hw .ico,#k .hd .cartic .ico,#k .hd .adm .ico{width:18px;height:18px}
+#k .hd .ct{position:absolute;top:-8px;right:-8px;min-width:19px;height:19px;padding:0 5px;background:var(--acc);color:var(--on-acc,#fff);font:700 10px/19px "JetBrains Mono",monospace;font-style:normal;text-align:center;border-radius:10px}
+#k .hd .ct:empty{display:none}
+#k .hd .hw.bump,#k .hd .cartic.bump,#k .tabs .tcart.bump{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
+#k .hd .adm.on{color:var(--acc);border-color:var(--acc)}
+/* rail des nouveautés : les flèches vivent dans l'en-tête, jamais sur le contenu */
+#k .ra2{display:flex;align-items:center;gap:10px;margin-left:auto}
+#k .ra2 .rail-a{position:static;width:44px;height:44px;border-radius:50%;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink);box-shadow:inset 0 1px 0 var(--ghi)}
+#k .ra2 .rail-a:disabled{opacity:.3;cursor:default;background:transparent}
+#k .ra2 .rail-a:not(:disabled):hover{background:var(--acc);color:var(--on-acc,#fff);border-color:var(--acc)}
+#k .rail-w{margin:0;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+#k .rail{padding:6px 2px 18px;gap:18px;scrollbar-width:none}
+#k .rail::-webkit-scrollbar{display:none}
+#k .rail>*{flex:0 0 min(320px,80vw)}
+#k .rail>.lotc{flex-basis:min(560px,86vw)}
+/* vitrine à la une : socle, cloche de verre, projecteur */
+#k .hero{background:radial-gradient(52% 72% at 74% 42%,color-mix(in srgb,var(--fc) 26%,transparent),transparent 70%),linear-gradient(180deg,var(--glass),var(--glass2));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--gedge);border-radius:8px;box-shadow:inset 0 1px 0 var(--ghi),0 30px 60px -40px rgba(0,0,0,.8)}
+#k .hero .txt{position:relative;z-index:3}
+#k .hero .pitch,#k .hero .why{text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 60%,transparent)}
+#k .vit .ped{position:absolute;left:14%;right:14%;bottom:1%;height:13%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--fc,var(--acc)) 50%,transparent),transparent);filter:blur(5px);z-index:1}
+#k .hero .vit .case{position:absolute;inset:4% 9% 9%;z-index:4;pointer-events:none;border-radius:6px;border:1px solid color-mix(in srgb,#fff 24%,transparent);background:linear-gradient(135deg,color-mix(in srgb,#fff 11%,transparent),transparent 34%,transparent 66%,color-mix(in srgb,#fff 6%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 5%,transparent),inset 0 50px 70px -50px color-mix(in srgb,#fff 22%,transparent)}
+#k .hero .vit .case::before{content:"";position:absolute;top:-40%;left:18%;right:18%;height:60%;background:radial-gradient(50% 100% at 50% 0,color-mix(in srgb,#fff 18%,transparent),transparent 70%);pointer-events:none}
+#k .hero .vit .case::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-14px;height:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 20%,transparent),color-mix(in srgb,var(--ink) 6%,transparent));border-radius:0 0 4px 4px}
+#k .vit:not(.hero .vit) .case{display:none}
+/* panier, envies */
+#k .ctabs{display:flex;gap:8px;margin:0 0 22px;flex-wrap:wrap}
+#k .ctabs button{display:flex;align-items:center;gap:9px;padding:11px 16px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink2);font:500 14px Lexend,sans-serif;cursor:pointer;border-radius:30px}
+#k .ctabs button .ico{width:17px;height:17px}
+#k .ctabs button i{font:700 11px "JetBrains Mono",monospace;font-style:normal;color:var(--acc)}
+#k .ctabs button.on{color:var(--ink);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#k .clay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+#k .clist{display:flex;flex-direction:column;gap:12px;min-width:0}
+#k .crow{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 14px;border-radius:6px}
+#k .crow .cth{border:0;background:none;padding:0;cursor:pointer}
+#k .crow .nx{--w:70px}
+#k .cin{display:flex;flex-direction:column;gap:4px;min-width:0}
+#k .cin b{font:400 15px/1.25 Michroma,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
+#k .cin .price{font-size:13px;color:var(--ink)}
+#k .cac{display:flex;gap:8px;align-items:center}
+#k .cac .hrt{position:static}
+#k .chint{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:6px;cursor:pointer;color:var(--ink);text-align:left;font:inherit;border-style:dashed}
+#k .chint .nx{--w:48px;flex:none}
+#k .chint span{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--ink2)}
+#k .chint b{color:var(--ink);font-weight:600}
+#k .ctot{position:sticky;top:84px;padding:20px;border-radius:8px;display:flex;flex-direction:column;gap:12px}
+#k .ctot .ln{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--ink)}
+#k .ctot .ln.ok span:last-child{color:var(--acc)}
+#k .ctot .ln.tt{padding-top:12px;border-top:1px solid var(--gedge);font-weight:600;font-size:17px}
+#k .ctot .ln.v0{font:600 13px "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--acc)}
+#k .ctot .nt{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+#k .ctot .get.big{width:100%;display:flex;gap:10px;justify-content:center;align-items:center}
+#k .pcode{display:flex;flex-direction:column;gap:6px}
+#k .pcode>div{display:flex;gap:8px}
+#k .pcode input,#k .aform input,#k .aform select,#k .aform textarea,#k .rvf textarea,#k .ap input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--gedge);background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--ink);font:500 15px Lexend,sans-serif;border-radius:4px}
+#k .pcode input{font-family:"JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+#k .pok{font:600 12px "JetBrains Mono",monospace;color:var(--acc)}
+#k .perr{font-size:13px;color:#ff6b6b}
+#k .cempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:44px 22px;border-radius:8px;margin-top:10px}
+#k .cempty .ico.big{width:42px;height:42px;color:var(--acc)}
+#k .cempty b{font:400 17px Michroma,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+#k .cempty p{margin:0 0 6px;max-width:44ch;color:var(--ink2);line-height:1.5}
+#k .wact{margin:0 0 16px}
+#k .wact .get{display:inline-flex;gap:9px;align-items:center}
+/* filtres */
+#k .fbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 20px}
+#k .fbar button{padding:9px 14px;border:1px solid var(--gedge);background:var(--glass2);color:var(--ink2);font:500 13.5px Lexend,sans-serif;border-radius:30px;cursor:pointer}
+#k .fbar button.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc,#fff)}
+/* fiche : versions, avis */
+#k .upd{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;border-left:2px solid var(--gedge);padding-left:18px}
+#k .upd li{position:relative}
+#k .upd li::before{content:"";position:absolute;left:-24px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--bg2);border:2px solid var(--gedge)}
+#k .upd li.cur::before{background:var(--acc);border-color:var(--acc)}
+#k .upd b{font:600 14px "JetBrains Mono",monospace;margin-right:10px}
+#k .upd p{margin:4px 0 0;color:var(--ink2);line-height:1.5}
+#k .stars{display:inline-flex;gap:2px;color:var(--acc)}
+#k .stars i{display:grid}
+#k .stars .ico{width:17px;height:17px}
+#k .stars i.on .ico{fill:currentColor}
+#k .stars.sm .ico{width:13px;height:13px}
+#k .rvh{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+#k .rvh .avg{font:400 30px Michroma,sans-serif}
+#k .rvn{color:var(--ink2);margin:0}
+#k .rvf{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:6px;margin-bottom:14px}
+#k .rvf p{margin:0;color:var(--ink)}
+#k .rvs{display:flex;gap:4px}
+#k .rvs button{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--ink2);cursor:pointer}
+#k .rvs button .ico{width:26px;height:26px}
+#k .rvs button.on{color:var(--acc)}
+#k .rvs button.on .ico{fill:currentColor}
+#k .rvb{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#k .rvl{display:flex;flex-direction:column;gap:10px}
+#k .rvi{padding:14px;border-radius:6px}
+#k .rvt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#k .rvi p{margin:8px 0 0;line-height:1.5;color:var(--ink)}
+#k .cimg{border-radius:8px;overflow:hidden;padding:14px}
+#k .cimg img{display:block;width:100%;height:auto;border-radius:4px}
+/* gestion du Shop */
+#k .ahelp{margin:0 0 14px;color:var(--ink2);line-height:1.5;max-width:70ch}
+#k .alist{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+#k .arow{display:grid;grid-template-columns:minmax(0,1.3fr) auto auto;gap:14px 18px;align-items:center;padding:12px 14px;border-radius:6px}
+#k .arow.sm{grid-template-columns:minmax(0,1fr) auto}
+#k .arow.off{opacity:.55}
+#k .arow .an{display:flex;gap:12px;align-items:center;min-width:0}
+#k .arow .an .nx{--w:44px;flex:none}
+#k .arow .an>.ico{width:22px;height:22px;color:var(--acc);flex:none}
+#k .arow .an div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#k .arow .an b{font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+#k .arow .lnk{overflow-wrap:anywhere;text-transform:none;letter-spacing:0}
+#k .arow .at{display:flex;gap:8px;flex-wrap:wrap}
+#k .tg{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--gedge);border-radius:30px;cursor:pointer;font-size:13.5px;color:var(--ink);user-select:none}
+#k .tg input{width:17px;height:17px;accent-color:var(--acc);margin:0}
+#k .tg:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+#k .arow .ap{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+#k .arow .ap label{display:flex;flex-direction:column;gap:4px}
+#k .arow .ap input{width:92px;flex:none;padding:8px 10px;font-size:14px}
+#k .aform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px;border-radius:8px;margin-bottom:10px}
+#k .aform label{display:flex;flex-direction:column;gap:6px;min-width:0}
+#k .aform .w2{grid-column:span 2}
+#k .aform .w3{grid-column:1/-1}
+#k .aform input[type=color]{padding:3px;height:44px}
+#k .aform .af{display:flex;align-items:flex-end}
+#k .aform .get{display:inline-flex;gap:8px;align-items:center}
+#k .asave{position:sticky;bottom:14px;z-index:20;display:flex;align-items:center;gap:12px;margin-top:28px;padding:12px 16px;border-radius:40px}
+#k .asave span{flex:1;font-size:14px;color:var(--ink2)}
+#k .asave.dirty{border-color:var(--acc)}
+#k .asave.dirty span{color:var(--ink)}
+#k .get:disabled{opacity:.45;cursor:default}
+@media (max-width:900px){
+ #k .clay{grid-template-columns:1fr}
+ #k .ctot{position:static}
+ #k .arow{grid-template-columns:1fr}
+ #k .aform{grid-template-columns:1fr 1fr}
+ #k .aform .w2{grid-column:1/-1}
+}
+@media (max-width:720px){
+ #k .hd .mus,#k .hd .cartic{display:none}
+ #k .tabs{grid-template-columns:repeat(5,1fr)}
+ #k .tabs button{font-size:10.5px}
+ /* dans le rail, une carte reste verticale et lisible : image en haut, texte dessous */
+ #k .rail .card{display:flex;flex-direction:column}
+ #k .rail .card .cv{height:176px;min-height:0;border-right:0;border-bottom:1px solid var(--hair2)}
+ #k .rail .card .cv .nx{--w:100px}
+ #k .rail .card .tag{left:10px;top:10px;font-size:9px}
+ #k .rail .card p{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ #k .ra2 .lbl{display:none}
+ #k .card .hrt{top:8px;right:8px;width:38px;height:38px}
+ #k .card .cv .tag{right:auto;left:8px;top:8px}
+ #k .card .ft .price{flex-basis:100%}
+ #k .cartb span{display:none}
+ #k .crow{grid-template-columns:60px minmax(0,1fr);gap:12px}
+ #k .crow .nx{--w:54px}
+ #k .crow .cac{grid-column:1/-1;justify-content:flex-end}
+ #k .aform{grid-template-columns:1fr;padding:14px}
+ #k .asave{bottom:calc(84px + env(safe-area-inset-bottom,0px));border-radius:10px;flex-wrap:wrap}
+ #k .asave span{flex-basis:100%}
+ #k .hero .vit .case{inset:6% 6% 10%}
+}
+@media (prefers-reduced-motion:reduce){#k .card .cv .glr{transition:none}}
 </style>
 
 <div class="grain" aria-hidden="true"></div>
@@ -1228,7 +1415,7 @@ function scramble(el,ms=650){if(!el||el._scr)return;const nodes=[];const walk=n=
  const src=nodes.map(n=>n.textContent),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);nodes.forEach((n,i)=>{const s=src[i],L=s.length,cut=Math.floor(L*k);n.textContent=s.slice(0,cut)+[...s.slice(cut)].map(ch=>ch===' '?' ':GLY[Math.random()*GLY.length|0]).join('')});if(k<1)requestAnimationFrame(f)})(t0)}
 function scrAll(){$$('.chero h1,.imm h1').forEach(e=>scramble(e))}
 // L'ouverture : pas d'écran d'attente, la boutique se matérialise directement (balayage de haut en bas)
-function boot(){const k=document.getElementById('k');if(!k)return;k.classList.add('mat');const fx=document.createElement('div');fx.className='mat-fx';fx.innerHTML='<div class="grid"></div><div class="noise"></div><div class="beam"></div>';fx.style.setProperty('--acc',getComputedStyle(k).getPropertyValue('--acc').trim()||'#e2453a');document.body.append(fx);
+function boot(){if(window.parent!==window){setTimeout(scrAll,300);return} /* dans la Station : c'est la matérialisation de l'entrée qui ouvre le Shop */ const k=document.getElementById('k');if(!k)return;k.classList.add('mat');const fx=document.createElement('div');fx.className='mat-fx';fx.innerHTML='<div class="grid"></div><div class="noise"></div><div class="beam"></div>';fx.style.setProperty('--acc',getComputedStyle(k).getPropertyValue('--acc').trim()||'#e2453a');document.body.append(fx);
  try{SND.horizon&&SND.horizon()}catch(e){}setTimeout(()=>{fx.remove();k.classList.remove('mat');scrAll()},1500)}
 async function wipe(fn){const w=document.createElement('div');w.className='wipe';document.body.append(w);await w.animate([{transform:'scaleY(0)',transformOrigin:'50% 100%'},{transform:'scaleY(1)',transformOrigin:'50% 100%'}],{duration:220,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).finished;fn();await w.animate([{transform:'scaleY(1)',transformOrigin:'50% 0%'},{transform:'scaleY(0)',transformOrigin:'50% 0%'}],{duration:320,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).finished;w.remove()}
 
@@ -1358,18 +1545,18 @@ const CATALL={k:'all',n:'Tous les artefacts',d:'Tout le catalogue, rangé par ca
 const catAny=k=>k==='all'?CATALL:catOf(k);
 const V={app:false,v:'home',cat:'all',lot:null,sheet:null,f:0,open:0,menu:false,fs:null,slide:0,q:''};const FEAT=['carnet','cine','alex','radio'];
 const cnt=()=>M.filter(m=>st(m)==='on').length;
-function btn(m,big,sm){const s=st(m),b=(big?' big':'')+(sm?' sm':'');return s==='on'?`<button class="get ok${b}" disabled>INSTALLÉ ✓</button>${m.real&&REAL.admin&&!sm?`<button class="get gh${b}" data-unins="${m.id}">${unAsk===m.id?'CONFIRMER LE RETRAIT':'RETIRER'}</button>`:''}`:s==='soon'?`<button class="get${b}" disabled>BIENTÔT</button>`:pend.has(m.id)?`<button class="get${b}" disabled>…</button>`:`<button class="get${b}" data-ins="${m.id}">OBTENIR</button>`}
-const priceTag=m=>st(m)==='off'?`<span class="price"><s>${eur(m.pr)}</s> · offert</span>`:'';
+function btn(m,big,sm){const s=st(m),b=(big?' big':'')+(sm?' sm':'');if(m.custom)return m.url?`<a class="get${b}" href="${m.url}" target="_blank" rel="noopener noreferrer">VOIR ↗</a>`:'';return s==='on'?`<button class="get ok${b}" disabled>DÉJÀ À TOI ✓</button>${m.real&&REAL.admin&&!sm?`<button class="get gh${b}" data-unins="${m.id}">${unAsk===m.id?'CONFIRMER LE RETRAIT':'RETIRER'}</button>`:''}`:s==='soon'?`<button class="get${b}" disabled>BIENTÔT</button>`:pend.has(m.id)?`<button class="get${b}" disabled>…</button>`:`<button class="get${b}" data-ins="${m.id}">OBTENIR</button>`}
+const priceTag=m=>{if(m.custom)return `<span class="price">${m.pr?eur(m.pr):'Gratuit'}</span>`;if(st(m)!=='off')return '';const sl=SHX.sale(m);return sl?`<span class="price"><em class="sale">−${sl} %</em> <s>${eur(m.pr)}</s> ${eur(SHX.net(m))} · offert</span>`:`<span class="price"><s>${eur(m.pr)}</s> · offert</span>`};
 
 /* ---------- morceaux de page ---------- */
-function vit(m,big){return `<div class="vit"><span class="c1"></span><span class="c2"></span><span class="ax"></span><span class="orb"><i></i></span><span class="orb o2"><i></i></span>${big?`<div class="ro a">ÉCHANTILLON <b>${code(m)}</b><br>CATÉGORIE <b>${catOf(m.k).n.toUpperCase()}</b></div><div class="ro b">ÉTAT <b>${{on:'ACTIF',off:'DISPONIBLE',soon:'EN PRÉPARATION'}[st(m)]}</b><br>VERSION <b>1.0</b></div>`:''}<div class="spin">${cx(m)}</div><span class="hint lbl">↔ fais-la tourner</span></div>`}
+function vit(m,big){return `<div class="vit"><span class="ped"></span><span class="case"></span><span class="c1"></span><span class="c2"></span><span class="ax"></span><span class="orb"><i></i></span><span class="orb o2"><i></i></span>${big?`<div class="ro a">ÉCHANTILLON <b>${code(m)}</b><br>CATÉGORIE <b>${catOf(m.k).n.toUpperCase()}</b></div><div class="ro b">ÉTAT <b>${{on:'ACTIF',off:'DISPONIBLE',soon:'EN PRÉPARATION'}[st(m)]}</b><br>VERSION <b>${SHX.ver(m)}</b></div>`:''}<div class="spin">${cx(m)}</div><span class="hint lbl">↔ fais-la tourner</span></div>`}
 function hero(){const m=byId(FEAT[V.f]),d=MD[m.id];return `<section class="hero brk rv" id="hero" style="--fc:${m.c}"><span class="wm">${String(M.indexOf(m)+1).padStart(2,'0')}</span><span class="scan"></span><div class="meta2"><span class="lbl">Nexus Shop · <b>À la une</b></span><span class="lbl">Orbite basse · <b id="clk">T+00:00:00</b></span></div><div class="top"><div class="seg">${FEAT.map((x,i)=>`<button class="${i===V.f?'on':''}" data-f="${i}" aria-label="${byId(x).n}"><i></i></button>`).join('')}</div><div class="arr"><button data-fs="-1" aria-label="Précédent">${ico('l')}</button><button data-fs="1" aria-label="Suivant">${ico('r')}</button></div></div>
  <div class="txt"><div class="lbl">À la une · <b>${catOf(m.k).n}</b></div><h2>${m.n}</h2><p class="pitch">${d.p}</p><p class="why">${d.why}</p><div class="cta">${btn(m)}${m.trial?`<button class="get gh" data-trial="${m.id}">ESSAYER</button>`:''}<button class="get gh" data-open="${m.id}">VOIR LA FICHE</button>${priceTag(m)}</div></div>${vit(m,1)}</section>`}
 function ticker(){const it=['NOUVEAU · <i>ALEXANDRIE</i> 1.0','<i>RADIO</i> · LA MUSIQUE SUIT TES VISITEURS','LOT <i>JAPON D’ESTAMPE</i> · 4 THÈMES','<i>NEWSLETTER</i> · SANS ALGORITHME','TOUT EST OFFERT PENDANT LA V0','<i>CINÉMA</i> · SAISONS ET ÉPISODES'];const s=it.map(x=>`<span>${x}</span><span>◆</span>`).join('');return `<div class="tick bleed" aria-hidden="true"><div>${s}${s}</div></div>`}
 function catTile(c,i){const ms=c.k==='all'?M:M.filter(m=>m.k===c.k),rd=ms.filter(m=>!m.soon).length,so=ms.length-rd;return `<div class="bt cat brk ${c.k==='all'?'all':''} rv" data-cat="${c.k}" style="--i:${i}">${ico(c.k)}<div class="stk">${ms.slice(0,3).map(m=>nx(m)).join('')}</div><div class="bd"><h3>${c.k==='all'?'Tout voir':c.n}</h3><span class="n">${rd?rd+' ARTEFACT'+(rd>1?'S':''):'BIENTÔT'}${rd&&so?' +'+so:''}</span></div></div>`}
 function pack(b,i){const full=b.m.reduce((s,id)=>s+byId(id).pr,0);return `<div class="bt pack rv" data-pack="${b.id}" style="--i:${i}"><span class="lab lbl">Pack · −${Math.round((1-b.pr/full)*100)} %</span><div class="stk">${b.m.map(id=>nx(byId(id))).join('')}</div><div class="bd"><h3 style="font-size:20px">${b.n}</h3><p>${b.d}</p><div class="pr"><s>${eur(full)}</s>${eur(b.pr)}<em>OFFERT EN V0</em></div></div></div>`}
 const fdate=d=>{const[y,mo,j]=String(d).split('-').map(Number);return `${j} ${['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][mo-1]} ${y}`};
-function card(m,i){const s=st(m);return `<div class="card brk rv" data-open="${m.id}" style="--i:${i%8};--mc:${m.c}"><div class="cv"><span class="code lbl">${code(m)}</span><span class="ticks"><i></i><i></i><i></i></span><span class="mx"><span class="lbl">${catOf(m.k).n}</span><span class="lbl">V1.0</span></span>${s==='on'?'<span class="tag on">INSTALLÉ</span>':s==='soon'?'<span class="tag soon">BIENTÔT</span>':m.nw?`<span class="tag nw">${m.up?'MIS À JOUR':'NOUVEAU'}</span>`:m.hot?'<span class="tag">POPULAIRE</span>':''}${nx(m)}</div><div class="cb2"><span class="lbl">${catOf(m.k).n}</span><b class="nm">${m.n}</b><p>${MD[m.id].p} ${MD2[m.id].long[0].split('. ')[0]}.</p><div class="ft">${priceTag(m)}<span class="fb">${btn(m,0,1)}<button class="get gh sm" data-open="${m.id}">VOIR LA FICHE</button></span></div></div></div>`}
+function card(m,i){const s=st(m);return `<div class="card brk rv" data-open="${m.id}" style="--i:${i%8};--mc:${m.c}"><div class="cv"><span class="glr"></span><span class="ped"></span>${SHX.heart(m)}<span class="code lbl">${code(m)}</span><span class="ticks"><i></i><i></i><i></i></span><span class="mx"><span class="lbl">${catOf(m.k).n}</span><span class="lbl">V${SHX.ver(m)}</span></span>${s==='on'?'<span class="tag on">DÉJÀ À TOI</span>':SHX.saleTag(m)?SHX.saleTag(m):s==='soon'?'<span class="tag soon">BIENTÔT</span>':m.nw?`<span class="tag nw">${m.up?'MIS À JOUR':'NOUVEAU'}</span>`:m.hot?'<span class="tag">POPULAIRE</span>':''}${nx(m)}</div><div class="cb2"><span class="lbl">${catOf(m.k).n}</span><b class="nm">${m.n}</b><p>${m.custom?m.d:MD[m.id].p+' '+MD2[m.id].long[0].split('. ')[0]+'.'}</p><div class="ft">${priceTag(m)}<span class="fb">${btn(m,0,1)}${SHX.cartBtn(m)}</span></div></div></div>`}
 function lotCard(p,i){const d=decImg(p.t[0]),L=LOTD[p.id];return `<div class="lotc brk rv" data-lotv="${p.id}" style="--i:${i}"><div class="ph"><span class="${d.px?'px':''}" style="background-image:url(${d.u})"></span><div class="strip">${p.t.slice(1,4).map(k=>`<i style="background-image:url(${decImg(k).u})"></i>`).join('')}</div></div><div class="tx2"><span class="lbl">Lot de thèmes · <b>${p.t.length} thèmes</b></span><h3>${p.n}</h3><p>${L.amb}</p><div class="mood">${L.mood.map(x=>`<span>${x}</span>`).join('')}</div><div class="pal">${p.t.map(k=>`<i style="background:${thm(k).c.brand}"></i>`).join('')}</div><div class="ft">${lots.has(p.id)?'<span class="price">Dans ta Station ✓</span>':`<span class="price"><s>${eur(p.pr)}</s> · offert en V0</span>`}<button class="get gh sm">DÉCOUVRIR →</button></div></div></div>`}
 function stMock(k){const t=thm(k),c=t.c;return `<div class="st" style="--tb:${c.bg};--tb2:${c.bg2};--tbr:${c.brand};--tt:${c.text};--tt2:${c.text2};--tfd:'${t.fd}';--tfb:'${t.fb}';--tr:${t.r}px"><div class="sb">Ta Station<i><s></s><s></s><s></s></i></div><div class="sh2">Mon univers<em>${t.t}</em></div><span class="bt2">Découvrir</span><div class="wk"><s></s><s></s><s></s><s></s></div></div>`}
 function scr(k,full){const d=decImg(k),c=thm(k).c;return `<div class="scr ${d.px?'px':''}" style="--ti:url(${d.u});--tb:${c.bg};--tb2:${c.bg2}">${stMock(k)}${full?`<button class="full" data-fsk="${k}">⤢ PLEIN ÉCRAN</button>`:''}</div>`}
@@ -1380,16 +1567,16 @@ function accItem(k,i){const t=thm(k),d=decImg(k);const open=V.open===i;return `<
 /* ---------- les vues ---------- */
 function vHome(){const hot=M.filter(m=>m.hot&&st(m)!=='soon').concat(M.filter(m=>!m.hot&&st(m)==='off')).slice(0,4);
  const nws=M.filter(m=>m.nw&&st(m)!=='soon').sort((a,b)=>b.nw.localeCompare(a.nw)||(a.up?1:0)-(b.up?1:0)),nwl=PACKS.filter(p=>p.nw).sort((a,b)=>b.nw.localeCompare(a.nw));
- return hero()+ticker()+(nws.length||nwl.length?`<div class="sec"><h2><small>✦</small>Nouveautés</h2><span class="lbl">Arrivés le ${fdate((nws[0]||nwl[0]).nw)}</span></div><div class="rail-w"><button class="rail-a l" data-rail="-1" aria-label="Nouveautés précédentes">${ico('l')}</button><div class="rail" id="nwRail">${nws.map(card).join('')}${nwl.map(lotCard).join('')}</div><button class="rail-a r" data-rail="1" aria-label="Nouveautés suivantes">${ico('r')}</button></div>`:'')+`<div class="sec"><h2><small>01</small>Catégories</h2><button data-cat="all">Tous les artefacts →</button></div><div class="bento">${[...CATS,CATALL].map(catTile).join('')}</div>
+ return hero()+ticker()+(nws.length||nwl.length?`<div class="sec"><h2><small>✦</small>Nouveautés</h2><div class="ra2"><span class="lbl">Arrivés le ${fdate((nws[0]||nwl[0]).nw)}</span><button class="rail-a" data-rail="-1" data-rt="nwRail" aria-label="Nouveautés précédentes">${ico('l')}</button><button class="rail-a" data-rail="1" data-rt="nwRail" aria-label="Nouveautés suivantes">${ico('r')}</button></div></div><div class="rail-w"><div class="rail" id="nwRail">${nws.map(card).join('')}${nwl.map(lotCard).join('')}</div></div>`:'')+`<div class="sec"><h2><small>01</small>Catégories</h2><button data-cat="all">Tous les artefacts →</button></div><div class="bento">${[...CATS,CATALL].map(catTile).join('')}</div>
  <div class="sec"><h2><small>02</small>À découvrir</h2><button data-cat="all">Tout voir →</button></div><div class="grid">${hot.map(card).join('')}</div>
  <div class="sec"><h2><small>03</small>Packs</h2></div><div class="bento">${BUNDLES.map(pack).join('')}</div>
  <div class="sec"><h2><small>04</small>Lots de thèmes</h2><button data-v="themes">Tous les lots →</button></div>${PACKS.slice(0,2).map(lotCard).join('')}`}
 function vMods(){const k=V.cat,c=catAny(k),list=k==='all'?CATS:[c];const all=[CATALL,...CATS];const ix=all.findIndex(x=>x.k===k),nxt=all[(ix+1)%all.length];const ms=k==='all'?M:M.filter(m=>m.k===k);const ready=ms.filter(m=>!m.soon).length;const fm=ms.find(m=>m.hot)||ms[0];
  const side=`<aside class="side"><span class="lbl">Catégories</span>${all.map(x=>{const n=x.k==='all'?M.length:M.filter(m=>m.k===x.k).length;return `<button class="${x.k===k?'on':''}" data-cat="${x.k}">${ico(x.k)}${x.k==='all'?'Tout':x.n}<span>${n}</span></button>`}).join('')}</aside>`;
- const body=list.map(cc=>{const mm=M.filter(m=>m.k===cc.k);return `${k==='all'?`<div class="gsub"><h3>${cc.n}</h3><i></i><button class="back" data-cat="${cc.k}">OUVRIR →</button></div>`:''}<div class="grid">${mm.map(card).join('')}</div>`}).join('');
+ const body=list.map(cc=>{const mm=SHX.fil(M.filter(m=>m.k===cc.k));if(!mm.length)return '';return `${k==='all'?`<div class="gsub"><h3>${cc.n}</h3><i></i><button class="back" data-cat="${cc.k}">OUVRIR →</button></div>`:''}<div class="grid">${mm.map(card).join('')}</div>`}).join('');
  return `<div class="mlay">${side}<div><button class="catsw" data-menu>${ico(k)}<span>${k==='all'?'Tous les artefacts':c.n}</span><em>CHANGER ▾</em></button>
  <header class="chero brk"><div class="bar"><span class="lbl">Catégorie · <b>${k==='all'?'TOUT':String(ix).padStart(2,'0')+' / '+String(CATS.length).padStart(2,'0')}</b></span><span class="lbl">${ready} disponible${ready>1?'s':''}${ms.length>ready?' · '+(ms.length-ready)+' bientôt':''}</span></div><div>${ico(k,'ico big')}<h1>${c.n}</h1><p>${c.d}</p></div><div class="stk">${ms.slice(0,3).map(m=>nx(m)).join('')}</div></header>
- ${body}<button class="nextc" data-cat="${nxt.k}"><div><span class="lbl">Catégorie suivante</span><b>${nxt.n}</b></div>${ico('arr')}</button></div></div>`}
+ ${SHX.filtBar()}${body||SHX.noRes()}<button class="nextc" data-cat="${nxt.k}"><div><span class="lbl">Catégorie suivante</span><b>${nxt.n}</b></div>${ico('arr')}</button></div></div>`}
 function vThemes(){return `<div class="chd">${ico('img')}<div><h1>Lots de thèmes</h1><p>Chaque lot ajoute plusieurs thèmes à ta Station : décor, couleurs, typographies, matière.</p></div></div>${PACKS.map(lotCard).join('')}`}
 function vLot(){const p=PACKS.find(x=>x.id===V.lot);const own=lots.has(p.id);const L=LOTD[p.id];const k=p.t[V.slide%p.t.length],t=thm(k);
  return `<section class="imm bleed" id="lhd"><div class="sls">${p.t.map((kk,i)=>{const d=decImg(kk);return `<span class="sl ${d.px?'px':''} ${i===V.slide?'on':''}" style="background-image:url(${d.u})"></span>`}).join('')}</div>
@@ -1414,10 +1601,10 @@ function vApp(){const TC=[['#0a0a0a','#f1ebe0','#e2453a'],['#f1ebe0','#0e0e0e','
  <div class="rw"><div><b>Musique</b><span>30 Sci-fi Space Tracks · AlkaKrab · une piste au hasard à chaque ouverture. En ce moment : <em id="nowp" style="font-style:normal;color:var(--ink)">${esc(MUS.title)}</em></span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg2"><button class="${MUS.playing?'on':''}" data-mtog="1">OUI</button><button class="${!MUS.playing?'on':''}" data-mtog="0">NON</button></div><button class="gh2" data-mnext>PISTE SUIVANTE ›</button></div></div>
  <div class="rw"><div><b>Volume de la musique</b></div><input type="range" min="0" max="1" step=".05" value="${LAB.o.vol}" data-lvol style="width:min(260px,100%);accent-color:var(--acc)"></div>
  <div class="rw"><div><b>Sons de l’interface</b><span>Pack Crépuscule · Atelier Magicae.</span></div><div class="seg2"><button class="${SND.on?'on':''}" data-snd="1">OUI</button><button class="${!SND.on?'on':''}" data-snd="0">NON</button></div></div></div>`}
-function vMine(){const mine=M.filter(m=>st(m)==='on');const sug=M.filter(m=>st(m)==='off').slice(0,4);return `<div class="chd">${ico('box')}<div><h1>Ton Atelier</h1><p>${mine.length} artefact${mine.length>1?'s':''} installé${mine.length>1?'s':''} · ${lots.size} lot${lots.size>1?'s':''} de thèmes</p></div></div><div class="grid">${mine.map(card).join('')}</div>${lots.size?`<div class="sec"><h2>Tes lots</h2></div>${[...lots].map((id,i)=>lotCard(PACKS.find(p=>p.id===id),i)).join('')}`:''}${sug.length?`<div class="sec"><h2><small>+</small>Pour aller plus loin</h2></div><div class="grid">${sug.map(card).join('')}</div>`:''}`}
-function sheet(m){const d=MD[m.id],e=MD2[m.id],dm=DEMO[m.id];const w=(d.w||[]).filter(byId);let n=0;const H=t=>`<h3><small>${String(++n).padStart(2,'0')}</small>${t}</h3>`;
+function vMine(){const mine=M.filter(m=>st(m)==='on');const sug=M.filter(m=>st(m)==='off').slice(0,4);return `<div class="chd">${ico('box')}<div><h1>Ton Atelier</h1><p>${mine.length} artefact${mine.length>1?'s':''} installé${mine.length>1?'s':''} · ${lots.size} lot${lots.size>1?'s':''} de thèmes</p></div></div>${REAL.admin?`<button class="get gh" data-v="gerer" style="display:inline-flex;gap:8px;align-items:center;margin:0 0 22px">${ico('gear')} GÉRER LE SHOP</button>`:''}<div class="grid">${mine.map(card).join('')}</div>${lots.size?`<div class="sec"><h2>Tes lots</h2></div>${[...lots].map((id,i)=>lotCard(PACKS.find(p=>p.id===id),i)).join('')}`:''}${sug.length?`<div class="sec"><h2><small>+</small>Pour aller plus loin</h2></div><div class="grid">${sug.map(card).join('')}</div>`:''}`}
+function sheet(m){if(m.custom)return SHX.cSheet(m);const d=MD[m.id],e=MD2[m.id],dm=DEMO[m.id];const w=(d.w||[]).filter(byId);let n=0;const H=t=>`<h3><small>${String(++n).padStart(2,'0')}</small>${t}</h3>`;
  return `<div class="sh" style="--fc:${m.c}"><div class="x"><span class="lbl">${code(m)} · <b>${catOf(m.k).n}</b></span><button data-xs>FERMER ✕</button></div>
- <div class="tp"><div><h2>${m.n}</h2><p class="pitch">${d.p}</p><div class="meta"><div><span class="lbl">Pour</span><b>${d.who.join(', ')}</b></div><div><span class="lbl">Version</span><b>1.0${m.soon?' · en préparation':''}</b></div><div><span class="lbl">Prix</span><b>${st(m)==='on'?'Installé':`<s style="opacity:.6">${eur(m.pr)}</s> offert en V0`}</b>${REAL.admin?`<label class="pr-ed"><span class="lbl">Ton prix</span><input type="number" min="0" max="999" step="0.01" value="${m.pr}" data-price="${m.id}" aria-label="Prix de ${m.n} en euros"> €<button data-psave="${m.id}">OK</button></label>`:''}</div></div></div>${vit(m)}</div>
+ <div class="tp"><div><h2>${m.n}</h2><p class="pitch">${d.p}</p><div class="meta"><div><span class="lbl">Pour</span><b>${d.who.join(', ')}</b></div><div><span class="lbl">Version</span><b>${SHX.ver(m)}${m.soon?' · en préparation':''}</b></div><div><span class="lbl">Prix</span><b>${st(m)==='on'?'Installé':`<s style="opacity:.6">${eur(m.pr)}</s> offert en V0`}</b>${REAL.admin?`<label class="pr-ed"><span class="lbl">Ton prix</span><input type="number" min="0" max="999" step="0.01" value="${m.pr}" data-price="${m.id}" aria-label="Prix de ${m.n} en euros"> €<button data-psave="${m.id}">OK</button></label>`:''}</div></div></div>${vit(m)}</div>
  <div class="bdy">
  <section class="ss">${H('En bref')}<div class="long"><div>${e.long.map(p=>`<p>${p}</p>`).join('')}</div><div class="side2"><span class="lbl">Dans ton Atelier</span><p>${d.at}</p><span class="lbl">Sur ta Station</span><p>${d.st}</p></div></div></section>
  ${m.trial?`<section class="ss">${H('Essaie-le')}<div class="trial brk" style="--mc:${m.c}"><div class="tt"><span class="lbl">Version d’essai · rien n’est gardé</span><h4>Le vrai ${m.n}, dans ta Station</h4><p>${e.try2||`Ouvre le vrai ${m.n} dans un Atelier d’exemple : un univers fictif, des fiches, des tâches, de quoi tout tester. Rien ne touche à ta Station, et tout s’efface à la fermeture.`}</p><button class="get big" data-trial="${m.id}">ESSAYER ${m.n.toUpperCase()}</button></div><div class="tv">${nx(m)}</div></div></section>`:dm?`<section class="ss">${H('Aperçu')}<div class="demo brk"><div class="dh"><span class="dot"><i></i><i></i><i></i></span><span class="lbl">Aperçu · simulation</span></div><div class="db" id="demo" style="--mc:${m.c}">${dm.h(m)}</div><div class="dtry"><b>À toi :</b> ${e.try} <span style="opacity:.7">Un avant-goût : l’essai complet arrive bientôt.</span></div></div></section>`:''}
@@ -1425,22 +1612,22 @@ function sheet(m){const d=MD[m.id],e=MD2[m.id],dm=DEMO[m.id];const w=(d.w||[]).f
  <section class="ss">${H('Ce que tu peux faire')}<div class="cando"><ol>${d.can.map(x=>`<li>${x}</li>`).join('')}</ol><div class="visit"><span class="lbl">Ce que vivent tes visiteurs</span><p>${e.vis}</p></div></div></section>
  <section class="ss">${H('Exemples')}<div class="exs">${e.ex.map((x,i)=>`<div><small class="lbl">Exemple ${i+1}</small>${x}</div>`).join('')}</div></section>
  ${w.length?`<section class="ss">${H('Va bien avec')}<div class="with">${w.map(id=>`<button data-open="${id}">${nx(byId(id))}<span>${esc(byId(id).n)}</span></button>`).join('')}</div></section>`:''}
- <div class="sbuy"><b>${m.n}</b><div class="r">${priceTag(m)}${btn(m)}</div></div></div></div>`}
+ ${SHX.extra(m)}<div class="sbuy"><b>${m.n}</b><div class="r">${priceTag(m)}${SHX.heart(m,1)}${SHX.cartBtn(m,1)}${btn(m)}</div></div></div></div>`}
 function fsView(k){const p=PACKS.find(x=>x.t.includes(k)),t=thm(k),d=decImg(k),i=p.t.indexOf(k);return `<span class="bg ${d.px?'px':''}" style="background-image:url(${d.u})"></span><div class="top2"><button data-xfs>✕ FERMER</button><div class="nv"><button data-fsn="-1">‹ PRÉCÉDENT</button><button data-fsn="1">SUIVANT ›</button></div></div>
  <div class="fi"><div><span class="lbl">${p.n} · thème ${i+1} / ${p.t.length}</span><h2 style="font-family:'${t.fd}',Lexend;color:${t.c.brand}">${t.n}</h2><p style="font-family:'${t.fb}',Lexend">${THD[k]}</p><div class="pal">${['bg','bg2','brand','brand2','text'].map(x=>`<i style="background:${t.c[x]};width:26px;height:26px"></i>`).join('')}</div></div>${scr(k)}</div>`}
 
 function render(keep){const K=$('#k');const y=scrollY;let h='';
- if(V.v==='home')h=vHome();else if(V.v==='mods')h=vMods();else if(V.v==='themes')h=vThemes();else if(V.v==='lot')h=vLot();else if(V.v==='apparence')h=vApp();else h=vMine();
+ if(V.v==='home')h=vHome();else if(V.v==='mods')h=vMods();else if(V.v==='themes')h=vThemes();else if(V.v==='lot')h=vLot();else if(V.v==='apparence')h=vApp();else if(SHX.views[V.v])h=SHX.views[V.v]();else h=vMine();
  const NAV=[['home','Accueil','home'],['mods','Artefacts','grid'],['themes','Thèmes','img'],['mine','Atelier','box']];const on=k=>V.v===k||(k==='themes'&&V.v==='lot');const clair=document.body.classList.contains('clair');
- K.innerHTML=`<header class="hd"><button class="ic shb" data-shopback aria-label="Retour à ta Station" title="Retour à ta Station">${ico('l')}<span>STATION</span></button><span class="lg" data-v="home"><b>NEXUS<i>/</i>SHOP</b><span>STATION NEXUS · BOUTIQUE</span></span><nav>${NAV.map(([k,t],i)=>`<button class="${on(k)?'on':''}" data-v="${k}"><small>0${i+1}</small>${t}</button>`).join('')}</nav><span class="sp"></span><button class="ic srb" data-search aria-label="Rechercher">${ico('search')}<span>RECHERCHER</span><kbd>⌘K</kbd></button><button class="ic mus ${MUS.playing?'on':''}" id="mus" aria-label="Musique d’ambiance"><b class="eqm"><i></i><i></i><i></i></b></button><button class="ic ${V.app?'on':''}" data-app aria-label="Apparence">${ico('pal')}<span>APPARENCE</span></button><button class="ic bag" data-v="mine">ATELIER<i>${cnt()}</i></button></header>
+ K.innerHTML=`<header class="hd"><button class="ic shb" data-shopback aria-label="Retour à ta Station" title="Retour à ta Station">${ico('l')}<span>STATION</span></button><span class="lg" data-v="home"><b>NEXUS<i>/</i>SHOP</b><span>STATION NEXUS · BOUTIQUE</span></span><nav>${NAV.map(([k,t],i)=>`<button class="${on(k)?'on':''}" data-v="${k}"><small>0${i+1}</small>${t}</button>`).join('')}</nav><span class="sp"></span><button class="ic srb" data-search aria-label="Rechercher">${ico('search')}<span>RECHERCHER</span><kbd>⌘K</kbd></button><button class="ic mus ${MUS.playing?'on':''}" id="mus" aria-label="Musique d’ambiance"><b class="eqm"><i></i><i></i><i></i></b></button><button class="ic ${V.app?'on':''}" data-app aria-label="Apparence">${ico('pal')}<span>APPARENCE</span></button>${REAL.admin?`<button class="ic adm ${V.v==='gerer'?'on':''}" data-v="gerer" aria-label="Gérer le Shop" title="Gérer le Shop">${ico('gear')}<span>GÉRER</span></button>`:''}<button class="ic hw" data-v="envies" aria-label="Mes envies" title="Mes envies">${ico('heart')}<i class="ct" data-wn>${SHX.wish.size||''}</i></button><button class="ic cartic" data-v="panier" aria-label="Panier" title="Panier">${ico('bag')}<i class="ct" data-cn>${SHX.cart.size||''}</i></button><button class="ic bag" data-v="mine">ATELIER<i>${cnt()}</i></button></header>
  <main class="main"><div class="view">${h}</div></main>
- <nav class="tabs">${NAV.map(([k,t,i])=>`<button class="${on(k)?'on':''}" data-v="${k}">${ico(i)}${t}${k==='mine'?`<i>${cnt()}</i>`:''}</button>`).join('')}</nav>
+ <nav class="tabs">${[...NAV.slice(0,3),['panier','Panier','bag'],NAV[3]].map(([k,t,i])=>`<button class="${on(k)||(k==='panier'&&V.v==='envies')?'on':''}${k==='panier'?' tcart':''}" data-v="${k}">${ico(i)}${t}${k==='mine'?`<i>${cnt()}</i>`:k==='panier'?`<i data-cn>${SHX.cart.size||''}</i>`:''}</button>`).join('')}</nav>
  <div class="menu ${V.menu?'open':''}" id="menu"><div class="box"><span class="lbl">Choisis une catégorie</span>${[CATALL,...CATS].map(c=>{const n=c.k==='all'?M.length:M.filter(m=>m.k===c.k).length;return `<button class="${c.k===V.cat?'on':''}" data-cat="${c.k}">${ico(c.k)}<b>${c.n}</b><span>${n} ARTEFACT${n>1?'S':''}</span></button>`}).join('')}</div></div>
  <div class="sheet ${V.sheet?'open':''}" id="sheet">${V.sheet?sheet(byId(V.sheet)):''}</div>
  <div class="fs ${V.fs?'open':''}" id="fs">${V.fs?fsView(V.fs):''}</div>
  <div class="appw" id="appw" ${V.app?'':'hidden'}>${V.app?appHTML():''}</div>
  <div class="srch" id="srch"><div class="sbx"><div class="sh3"><span class="lbl">Station / <b>Index</b></span><span class="lbl">Échap pour fermer</span></div><div class="ip">${ico('search')}<input id="q" placeholder="Un artefact, une catégorie, un thème…" autocomplete="off" spellcheck="false"></div><div class="res" id="res"></div></div></div>`;
- syncModal();fillLabels();spinAll();reveal();if(!document.getElementById('boot'))scrAll();if(V.sheet)initDemo();if(V.v==='lot'){startSlides();watchBuy()}if(keep)scrollTo(0,y)}
+ syncModal();fillLabels();spinAll();reveal();if(!document.getElementById('boot'))scrAll();if(V.sheet){initDemo();SHX.onSheet(V.sheet)}if(V.v==='lot'){startSlides();watchBuy()}if(keep)scrollTo(0,y);SHX.after()}
 function syncModal(){document.body.classList.toggle('modal',!!(V.sheet||V.fs))}
 function initDemo(){const r=$('#demo');if(r&&DEMO[V.sheet])DEMO[V.sheet].on(r);const s=$('#sheet .sh');s&&s.scrollTo(0,0)}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
@@ -1450,12 +1637,12 @@ let bio=null;function watchBuy(){bio&&bio.disconnect();const h=$('#lhd'),b=$('.l
 let slT=null;function startSlides(){clearInterval(slT);slT=setInterval(()=>{if(V.v!=='lot'||V.fs||document.visibilityState!=='visible')return;const p=PACKS.find(x=>x.id===V.lot);setSlide((V.slide+1)%p.t.length)},7000)}
 function setSlide(i){const p=PACKS.find(x=>x.id===V.lot);V.slide=i;$$('.imm .sl').forEach((s,j)=>s.classList.toggle('on',j===i));$$('.imm .thumbs button').forEach((b,j)=>{b.classList.toggle('on',j===i);if(j===i){const x=b.querySelector('i');x.replaceWith(x.cloneNode())}});const k=p.t[i],t=thm(k);$('#cur').innerHTML=`<small>THÈME ${String(i+1).padStart(2,'0')} / ${String(p.t.length).padStart(2,'0')}</small><b style="font-family:'${t.fd}',Lexend;color:${t.c.brand}">${t.n}</b><em style="font-family:'${t.fb}',Lexend">${t.t}</em>`;const pl=$('.imm [data-fsk]');pl&&(pl.dataset.fsk=k)}
 /* navigation par adresse : le bouton retour du téléphone marche */
-function hashFor(){if(V.v==='mods')return 'modules-'+V.cat;if(V.v==='themes')return 'themes';if(V.v==='lot')return 'lot-'+V.lot;if(V.v==='mine')return 'atelier';if(V.v==='apparence')return 'apparence';return 'accueil'}
+function hashFor(){if(SHX.views[V.v])return V.v;if(V.v==='mods')return 'modules-'+V.cat;if(V.v==='themes')return 'themes';if(V.v==='lot')return 'lot-'+V.lot;if(V.v==='mine')return 'atelier';if(V.v==='apparence')return 'apparence';return 'accueil'}
 let skipH=false;function setHash(h){if(location.hash.slice(1)!==h){skipH=true;try{location.hash=h}catch(e){skipH=false}}}
 function go(v,extra){const f=()=>{Object.assign(V,{v,sheet:null,menu:false,fs:null},extra||{});setHash(hashFor());render();scrollTo({top:0,behavior:'instant'})};SND.nav();if(v==='lot')wipe(f);else f()}
 function fromHash(){if(skipH){skipH=false;return}const h=location.hash.slice(1);if(h.startsWith('fiche-')){const id=h.slice(6);if(byId(id)){if(V.sheet!==id){V.sheet=id;render(1)}return}}
  const was=V.sheet;V.sheet=null;V.fs=null;
- if(h.startsWith('modules-')){const c=h.slice(8);V.v='mods';V.cat=c==='all'||catOf(c)?c:'all'}else if(h==='themes')V.v='themes';else if(h.startsWith('lot-')&&PACKS.find(p=>p.id===h.slice(4))){if(V.lot!==h.slice(4))V.slide=0;V.v='lot';V.lot=h.slice(4)}else if(h==='atelier')V.v='mine';else if(h==='apparence')V.v='apparence';else V.v='home';
+ if(h.startsWith('modules-')){const c=h.slice(8);V.v='mods';V.cat=c==='all'||catOf(c)?c:'all'}else if(h==='themes')V.v='themes';else if(h.startsWith('lot-')&&PACKS.find(p=>p.id===h.slice(4))){if(V.lot!==h.slice(4))V.slide=0;V.v='lot';V.lot=h.slice(4)}else if(h==='atelier')V.v='mine';else if(h==='apparence')V.v='apparence';else if(SHX.views[h])V.v=h;else V.v='home';
  render(!!was)}
 addEventListener('hashchange',fromHash);
 function openSheet(id){V.sheet=id;SND.open();setHash('fiche-'+id);render(1)}
@@ -1498,7 +1685,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest('#k'))retur
  if(t.closest('#demo'))return;
  const ac=t.closest('[data-acc]');if(ac){SND.sel();const i=+ac.dataset.acc;V.open=V.open===i?-1:i;$$('.ai').forEach((el,k)=>{el.classList.toggle('open',k===V.open);el.querySelector('button').setAttribute('aria-expanded',k===V.open)});return}
  const sl=t.closest('[data-sl]');if(sl){SND.nav();setSlide(+sl.dataset.sl);startSlides();return}
- const ra=t.closest('[data-rail]');if(ra){const r=ra.parentElement.querySelector('.rail');SND.nav&&SND.nav();r.scrollBy({left:(+ra.dataset.rail)*Math.max(260,r.clientWidth*.8),behavior:'smooth'});return}
+ const ra=t.closest('[data-rail]');if(ra){const r=ra.dataset.rt?document.getElementById(ra.dataset.rt):ra.parentElement.querySelector('.rail');if(!r)return;SND.nav&&SND.nav();r.scrollBy({left:(+ra.dataset.rail)*Math.max(260,r.clientWidth*.8),behavior:'smooth'});return}
  const tr=t.closest('[data-trial]');if(tr){e.stopPropagation();openTrial(byId(tr.dataset.trial));return}
  const un=t.closest('[data-unins]');if(un){e.stopPropagation();const m=byId(un.dataset.unins);if(unAsk!==m.id){unAsk=m.id;render(1);return}unAsk=null;inst.delete(m.id);toHost({nx:'shop-uninstall',id:m.id});render(1);bunny.say('neutral',`${m.n} est retiré de ton Atelier. Ton travail reste enregistré : il revient si tu le réinstalles.`,7000);return}
  const ps=t.closest('[data-psave]');if(ps){e.stopPropagation();const id=ps.dataset.psave,inp=document.querySelector(`[data-price="${id}"]`),v=Math.round(parseFloat(String(inp&&inp.value||'').replace(',','.'))*100)/100;if(!(v>=0&&v<1000)){bunny.say('neutral','Ce prix ne marche pas : un nombre entre 0 et 999 €.');return}byId(id).pr=v;toHost({nx:'shop-price',id,pr:v});render(1);bunny.say('thumbs',`Prix enregistré : ${eur(v)}.`);return}
@@ -1520,6 +1707,187 @@ document.addEventListener('keydown',e=>{const s=$('#srch');
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();return}
  if(s&&s.classList.contains('open')){const it=$$('#res .it'),i=it.findIndex(x=>x.classList.contains('sel'));if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=Math.max(0,Math.min(it.length-1,i+(e.key==='ArrowDown'?1:-1)));it.forEach((x,k)=>x.classList.toggle('sel',k===j));it[j]?.scrollIntoView({block:'nearest'})}if(e.key==='Enter'&&it[i]){it[i].click()}if(e.key==='Escape')closeSearch();return}
  if(e.key==='Escape'){if(V.fs){V.fs=null;$('#fs').classList.remove('open');syncModal()}else if(V.sheet)closeSheet();else if(V.menu){V.menu=false;$('#menu').classList.remove('open')}}});
+
+/* ===================== la boutique complète =====================
+   Panier, envies, achat rapide, promos, avis, filtres, historique des versions,
+   et pour l'admin : la gestion de la vitrine (ajouter, masquer, mettre à la une, prix, promos, playlists d'essai).
+   Les paiements restent « offerts en V0 » jusqu'à Stripe : le panier montre les vrais montants, puis 0 €. */
+Object.assign(CI,{
+ heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+ bag:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+ star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>',
+ trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ tag:'<path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8.5" r="1.4"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'});
+const SHX=(()=>{
+ const ld=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]}catch(e){return[]}};
+ const sv=(k,s)=>{try{localStorage.setItem(k,JSON.stringify([...s]))}catch(e){}};
+ const wish=new Set(ld('nx-shop-wish')),cart=new Set(ld('nx-shop-cart'));
+ const ALL=M.slice(),DEF_FEAT=FEAT.slice(),DEF_NW={};ALL.forEach(m=>{if(m.nw)DEF_NW[m.id]=m.nw});
+ const today=new Date().toISOString().slice(0,10);
+ let cfg={hidden:[],featured:[],nw:[],sale:{},items:[],promos:[],trial:{radio:[]}},customs=[],promo=null,user=null,D=null,rvDraft={r:0,t:''};
+ const F={f:'all'};const RV={};
+ /* ce qui a changé, version par version */
+ const UPD={
+  alex:[['1.1','2026-12-06','Tous les livres passent au format livre : la page se tourne vraiment, avec son ombre. Les lecteurs VHS et vinyle restent là.'],['1.0','2026-11-20','Première version : bibliothèque, éditions reliées, lecteur.']],
+  carnet:[['1.3','2026-12-06','Le Carnet suit le thème de ta Station, vit dans ton Atelier comme les autres, et l’essai est complet.'],['1.0','2026-12-01','Première version : pages, croquis, notes, lecture publique.']],
+  emu:[['1.1','2026-12-06','Un vrai jeu libre pour l’essai : Tobu Tobu Girl.'],['1.0','2026-11-25','Première version.']],
+  radio:[['1.1','2026-12-06','L’essai joue de vraies playlists YouTube, choisies par l’admin.'],['1.0','2026-11-18','Première version.']]};
+ const ver=m=>(UPD[m.id]&&UPD[m.id][0][0])||'1.0';
+ const sale=m=>(!m||m.custom)?0:(+cfg.sale[m.id]||0);
+ const net=m=>Math.round(m.pr*(100-sale(m)))/100;
+ /* un article ajouté par l'admin : tout ce qui s'affiche est échappé ici, une fois pour toutes */
+ function lblFor(it){const c=/^#[0-9a-f]{6}$/i.test(it.c)?it.c:'#7c5cff',j=esc(it.j||'✦'),n=esc(String(it.n||'').slice(0,22).toUpperCase());
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 470"><rect width="420" height="470" fill="#f1ece0"/><rect x="26" y="26" width="368" height="300" fill="${c}"/><text x="210" y="230" font-size="170" text-anchor="middle" fill="#f1ece0" font-family="serif">${j}</text><text x="30" y="380" font-size="30" font-family="monospace" fill="#111">${n}</text><text x="30" y="430" font-size="16" font-family="monospace" fill="#555">STATION NEXUS · AJOUT DE L’ADMIN</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+ function mkItem(it){const id=it.id,d=String(it.d||'');const cut=d.search(/[.!?](\s|$)/);const p=cut>0?d.slice(0,cut+1):d;
+  const m={id,n:esc(it.n||'Article'),c:/^#[0-9a-f]{6}$/i.test(it.c)?it.c:'#7c5cff',k:CATS.some(c=>c.k===it.k)?it.k:'autre',j:esc(it.j||'✦'),pr:+it.pr||0,custom:1,url:it.url?esc(it.url):'',img:it.img?esc(it.img):'',d:esc(d)};
+  MD[id]={p:esc(p),why:esc(d.slice(p.length).trim()),who:['Créateurs'],at:'',st:'',can:[],w:[]};MD2[id]={long:[esc(d)],gain:[],ex:[],vis:'',try:''};
+  LBL[id]=m.img||lblFor(it);return m}
+ function apply(c){if(!c||typeof c!=='object')return;
+  cfg={hidden:Array.isArray(c.hidden)?c.hidden:[],featured:Array.isArray(c.featured)?c.featured:[],nw:Array.isArray(c.nw)?c.nw:[],sale:c.sale&&typeof c.sale==='object'?c.sale:{},items:Array.isArray(c.items)?c.items:[],promos:Array.isArray(c.promos)?c.promos:[],trial:c.trial&&Array.isArray(c.trial.radio)?c.trial:{radio:[]}};
+  if(cfg.items.some(it=>!CATS.some(x=>x.k===it.k))&&!CATS.some(x=>x.k==='autre'))CATS.push({k:'autre',n:'En plus',j:'他',d:'Les créations et services ajoutés par l’admin.'});
+  customs=cfg.items.map(mkItem);const hid=new Set(cfg.hidden);
+  M.splice(0,M.length,...ALL.filter(m=>!hid.has(m.id)),...customs.filter(m=>!hid.has(m.id)));
+  const saved=cfg.featured.length>0;
+  if(saved)ALL.concat(customs).forEach(m=>{if(cfg.nw.includes(m.id))m.nw=DEF_NW[m.id]||m.nw||today;else{delete m.nw;delete m.up}});
+  let fe=(saved?cfg.featured:DEF_FEAT).filter(byId);if(!fe.length)fe=DEF_FEAT.filter(byId);if(!fe.length&&M[0])fe=[M[0].id];
+  FEAT.splice(0,FEAT.length,...fe);if(V.f>=FEAT.length)V.f=0;
+  [...cart].forEach(id=>{if(!byId(id))cart.delete(id)});
+  if(V.sheet&&!byId(V.sheet))V.sheet=null}
+ /* boutons */
+ const heart=(m,big)=>m.soon?'':`<button class="hrt${big?' big':''}${wish.has(m.id)?' on':''}" data-wish="${m.id}" aria-pressed="${wish.has(m.id)}" aria-label="${wish.has(m.id)?'Retirer de mes envies':'Garder pour plus tard'} : ${m.n}" title="${wish.has(m.id)?'Dans tes envies':'Garder pour plus tard'}">${ico('heart')}</button>`;
+ const cartBtn=(m,big)=>(m.custom||st(m)!=='off')?'':`<button class="get gh ${big?'':'sm'} cartb${cart.has(m.id)?' on':''}" data-cart="${m.id}" aria-label="${cart.has(m.id)?'Retirer du panier':'Ajouter au panier'} : ${m.n}" title="${cart.has(m.id)?'Dans ton panier':'Ajouter au panier'}">${ico('bag')}<span>${cart.has(m.id)?'DANS LE PANIER':'PANIER'}</span></button>`;
+ const saleTag=m=>sale(m)&&st(m)==='off'?`<span class="tag sl">−${sale(m)} %</span>`:'';
+ function counts(){$$('[data-wn]').forEach(e=>e.textContent=wish.size||'');$$('[data-cn]').forEach(e=>e.textContent=cart.size||'')}
+ function pop(sel){const b=$(sel);b&&(b.classList.remove('bump'),b.offsetWidth,b.classList.add('bump'))}
+ /* vues */
+ function cartRow(m){const s=sale(m);return `<div class="crow glass"><button class="cth" data-open="${m.id}" aria-label="Voir ${m.n}">${nx(m)}</button><div class="cin"><span class="lbl">${catOf(m.k).n}</span><b>${m.n}</b><span class="price">${s?`<em class="sale">−${s} %</em> <s>${eur(m.pr)}</s> ${eur(net(m))}`:eur(m.pr)}</span></div><div class="cac">${heart(m)}<button class="get gh sm" data-cartrm="${m.id}" aria-label="Retirer ${m.n} du panier">${ico('trash')}<span>RETIRER</span></button></div></div>`}
+ function tabs2(on){return `<div class="ctabs" role="tablist"><button role="tab" aria-selected="${on==='panier'}" class="${on==='panier'?'on':''}" data-v="panier">${ico('bag')}Panier<i>${cart.size}</i></button><button role="tab" aria-selected="${on==='envies'}" class="${on==='envies'?'on':''}" data-v="envies">${ico('heart')}Mes envies<i>${wish.size}</i></button></div>`}
+ function vCart(){const items=[...cart].map(byId).filter(m=>m&&st(m)==='off');const sub=items.reduce((a,m)=>a+net(m),0),full=items.reduce((a,m)=>a+m.pr,0);const rem=promo?Math.round(sub*promo.pct)/100:0;
+  const hint=BUNDLES.map(b=>{const miss=b.m.filter(id=>byId(id)&&st(byId(id))==='off'&&!cart.has(id));const inC=b.m.filter(id=>cart.has(id));return inC.length&&miss.length===1?{b,miss:byId(miss[0])}:null}).find(Boolean);
+  return `<div class="chd">${ico('bag')}<div><h1>Ton panier</h1><p>${items.length?`${items.length} artefact${items.length>1?'s':''} prêt${items.length>1?'s':''} à rejoindre ta Station.`:'Rien pour l’instant.'} Tout est offert pendant la V0.</p></div></div>${tabs2('panier')}
+  ${items.length?`<div class="clay"><div class="clist">${items.map(cartRow).join('')}${hint?`<button class="chint glass" data-cart="${hint.miss.id}">${nx(hint.miss)}<span><b>Complète le ${hint.b.n}</b>Il ne te manque que ${hint.miss.n}. Ajouter au panier →</span></button>`:''}</div>
+  <aside class="ctot glass"><span class="lbl">Récapitulatif</span>
+   <div class="ln"><span>Prix catalogue</span><span>${eur(full)}</span></div>${full>sub?`<div class="ln ok"><span>Promos en cours</span><span>−${eur(full-sub)}</span></div>`:''}
+   <form class="pcode" data-promo><label for="pc" class="lbl">Code promo</label><div><input id="pc" autocomplete="off" spellcheck="false" maxlength="24" placeholder="EX. NEXUS10" value="${promo?esc(promo.code):''}"><button class="get gh sm" type="submit">OK</button></div>${promo?`<span class="pok">${esc(promo.label||'Code accepté')} · −${promo.pct} %</span>`:''}<span class="perr" id="perr" hidden>Ce code ne marche pas ou n’est plus valable.</span></form>
+   ${rem?`<div class="ln ok"><span>Code promo</span><span>−${eur(rem)}</span></div>`:''}
+   <div class="ln tt"><span>Total</span><span>${eur(Math.max(0,sub-rem))}</span></div>
+   <div class="ln v0"><span>À payer aujourd’hui</span><span>0,00 €</span></div>
+   <p class="nt">Pendant la V0 tout est offert : tu ne paies rien, rien ne t’est demandé.</p>
+   <button class="get big" data-checkout>${ico('bag')} TOUT OBTENIR</button></aside></div>`
+  :`<div class="cempty glass">${ico('bag','ico big')}<b>Ton panier est vide</b><p>Ajoute des artefacts avec le bouton « Panier » sur leur fiche, puis obtiens-les tous d’un coup.</p><button class="get" data-cat="all">PARCOURIR LES ARTEFACTS</button>${wish.size?`<button class="get gh" data-v="envies">VOIR MES ENVIES (${wish.size})</button>`:''}</div>`}`}
+ function vWish(){const items=[...wish].map(byId).filter(Boolean);const can=items.filter(m=>st(m)==='off'&&!m.custom&&!cart.has(m.id));
+  return `<div class="chd">${ico('heart')}<div><h1>Mes envies</h1><p>Ce que tu gardes pour plus tard. Bunny te prévient quand l’un d’eux passe en promo.</p></div></div>${tabs2('envies')}
+  ${items.length?`${can.length?`<div class="wact"><button class="get" data-cartall>${ico('bag')} TOUT METTRE AU PANIER (${can.length})</button></div>`:''}<div class="grid">${items.map(card).join('')}</div>`
+  :`<div class="cempty glass">${ico('heart','ico big')}<b>Aucune envie pour l’instant</b><p>Touche le cœur d’un artefact pour le garder ici.</p><button class="get" data-cat="all">PARCOURIR LES ARTEFACTS</button></div>`}`}
+ /* filtres de la page Artefacts */
+ const FL=[['all','Tout'],['new','Nouveautés'],['sale','En promo'],['free','Gratuits'],['mine','Pas encore à moi'],['wish','Mes envies']];
+ const fil=list=>list.filter(m=>F.f==='all'||(F.f==='new'&&m.nw)||(F.f==='sale'&&sale(m))||(F.f==='free'&&!m.pr)||(F.f==='mine'&&st(m)==='off')||(F.f==='wish'&&wish.has(m.id)));
+ const filtBar=()=>`<div class="fbar" role="group" aria-label="Filtrer">${FL.map(([k,t])=>`<button class="${F.f===k?'on':''}" data-flt="${k}" aria-pressed="${F.f===k}">${t}</button>`).join('')}</div>`;
+ const noRes=()=>`<div class="cempty glass"><b>Rien ici avec ce filtre</b><p>Essaie un autre filtre, ou regarde tout le catalogue.</p><button class="get gh" data-flt="all">TOUT AFFICHER</button></div>`;
+ /* la fiche : versions, avis, ils ont aussi pris */
+ const stars=(n,cls='')=>`<span class="stars ${cls}" aria-label="${n} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(n)?'on':''}">${ico('star')}</i>`).join('')}</span>`;
+ function rvHTML(id){const r=RV[id];if(!HOST)return `<p class="rvn">Les avis des créateurs s’affichent quand le Shop est ouvert depuis ta Station.</p>`;if(!r)return `<p class="rvn">Chargement des avis…</p>`;
+  const L=r.list||[];const avg=L.length?L.reduce((a,x)=>a+(+x.rating||0),0)/L.length:0;
+  const form=user?`<form class="rvf glass" data-rvpost="${id}"><span class="lbl">Ton avis · ${esc(user.name)}</span><div class="rvs" role="radiogroup" aria-label="Ta note">${[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-checked="${rvDraft.r===i}" class="${i<=rvDraft.r?'on':''}" data-rvs="${i}" aria-label="${i} étoile${i>1?'s':''}">${ico('star')}</button>`).join('')}</div><textarea id="rvt" maxlength="600" rows="3" placeholder="Ce que ça a changé dans ton travail…">${esc(rvDraft.t)}</textarea><div class="rvb"><span class="lbl">Un avis par artefact · tu peux le modifier</span><button class="get sm" type="submit">PUBLIER</button></div>${r.posted===false?'<span class="perr">Ton avis n’a pas pu partir. Réessaie dans un moment.</span>':''}</form>`
+   :`<div class="rvf glass"><p>Connecte-toi pour donner ton avis sur cet artefact.</p><button class="get sm" data-rvlogin>ME CONNECTER</button></div>`;
+  return `<div class="rvh">${L.length?`<b class="avg">${avg.toFixed(1).replace('.',',')}</b>${stars(avg)}<span class="lbl">${L.length} avis</span>`:`<span class="rvn">Pas encore d’avis : sois le premier.</span>`}</div>${form}<div class="rvl">${L.slice(0,20).map(x=>`<div class="rvi glass"><div class="rvt"><b>${esc(x.name||'Créateur')}</b>${stars(+x.rating||0,'sm')}<span class="lbl">${x.created_at?fdate(String(x.created_at).slice(0,10)):''}</span></div>${x.text?`<p>${esc(x.text)}</p>`:''}</div>`).join('')}</div>`}
+ function extra(m){const w=new Set((MD[m.id].w||[]));const also=M.filter(x=>x.id!==m.id&&!x.soon&&!x.custom&&!w.has(x.id)&&(x.k===m.k||BUNDLES.some(b=>b.m.includes(m.id)&&b.m.includes(x.id)))).slice(0,4);const up=UPD[m.id]||[['1.0','','Première version.']];
+  return `${m.custom?'':`<section class="ss"><h3><small>V</small>Mises à jour</h3><ol class="upd">${up.map(([v,d,t],i)=>`<li class="${i?'':'cur'}"><b>${v}</b><span class="lbl">${d?fdate(d):''}${i?'':' · version actuelle'}</span><p>${t}</p></li>`).join('')}</ol></section>`}
+  <section class="ss"><h3><small>★</small>Avis des créateurs</h3><div id="rvbox" data-rv="${m.id}">${rvHTML(m.id)}</div></section>
+  ${also.length?`<section class="ss"><h3><small>+</small>Ils ont aussi pris</h3><div class="with">${also.map(x=>`<button data-open="${x.id}">${nx(x)}<span>${x.n}</span></button>`).join('')}</div></section>`:''}`}
+ function cSheet(m){return `<div class="sh" style="--fc:${m.c}"><div class="x"><span class="lbl">${code(m)} · <b>${catOf(m.k).n}</b></span><button data-xs>FERMER ✕</button></div>
+  <div class="tp"><div><h2>${m.n}</h2><p class="pitch">${MD[m.id].p}</p><div class="meta"><div><span class="lbl">Prix</span><b>${m.pr?eur(m.pr):'Gratuit'}</b></div><div><span class="lbl">Ajouté par</span><b>l’admin de la Station</b></div></div></div><div class="cimg glass"><img src="${LBL[m.id]}" alt=""></div></div>
+  <div class="bdy"><section class="ss"><h3><small>01</small>En bref</h3><div class="long"><div><p>${m.d}</p></div></div></section>${extra(m)}
+  <div class="sbuy"><b>${m.n}</b><div class="r">${priceTag(m)}${heart(m,1)}${btn(m)}</div></div></div></div>`}
+ function onSheet(id){if(!HOST||RV[id])return;toHost({nx:'shop-reviews',item:id})}
+ /* ---------- gestion du Shop (admin) ---------- */
+ function draft(){const pr={};ALL.forEach(m=>pr[m.id]=m.pr);return {hidden:new Set(cfg.hidden),featured:FEAT.slice(),nw:new Set(ALL.concat(customs).filter(m=>m.nw).map(m=>m.id)),sale:{...cfg.sale},items:cfg.items.map(x=>({...x})),promos:cfg.promos.map(x=>({...x})),radio:(cfg.trial.radio||[]).map(x=>({...x})),prices:pr,dirty:false}}
+ const tg=(on,attr,lab)=>`<label class="tg"><input type="checkbox" ${attr} ${on?'checked':''}><span>${lab}</span></label>`;
+ function admRow(m){const id=m.id;return `<div class="arow glass ${D.hidden.has(id)?'off':''}"><div class="an">${nx(m)}<div><b>${m.n}</b><span class="lbl">${m.custom?'Ajout de l’admin':catOf(m.k).n}${m.soon?' · bientôt':''}</span></div></div>
+  <div class="at">${tg(!D.hidden.has(id),`data-ad="vis" data-id="${id}"`,'Visible')}${tg(D.featured.includes(id),`data-ad="feat" data-id="${id}"`,'À la une')}${tg(D.nw.has(id),`data-ad="nw" data-id="${id}"`,'Nouveau')}</div>
+  <div class="ap">${m.custom?`<span class="lbl">Prix ${m.pr?eur(m.pr):'gratuit'}</span>`:`<label><span class="lbl">Prix €</span><input type="number" min="0" max="999" step="0.01" value="${D.prices[id]}" data-ad="pr" data-id="${id}"></label><label><span class="lbl">Promo %</span><input type="number" min="0" max="99" step="1" value="${D.sale[id]||''}" placeholder="0" data-ad="sale" data-id="${id}"></label>`}${m.custom?`<button class="get gh sm" data-addel="${id}">${ico('trash')}<span>SUPPRIMER</span></button>`:''}</div></div>`}
+ function vAdmin(){if(!REAL.admin)return `<div class="cempty glass">${ico('gear','ico big')}<b>Réservé à l’admin</b><p>Ouvre le Shop depuis ta Station, connecté avec le compte admin.</p></div>`;if(!D)D=draft();
+  const list=ALL.concat(customs);const opts=CATS.concat(CATS.some(c=>c.k==='autre')?[]:[{k:'autre',n:'En plus'}]).map(c=>`<option value="${c.k}">${c.n}</option>`).join('');
+  return `<div class="chd">${ico('gear')}<div><h1>Gérer le Shop</h1><p>Ce que voient tous les visiteurs : visibilité, à la une, nouveautés, prix, promos, articles en plus, playlists d’essai.</p></div></div>
+  <div class="sec"><h2><small>01</small>La vitrine</h2><span class="lbl">${list.length} articles · ${D.featured.length} à la une</span></div><p class="ahelp">« À la une » : le grand carrousel en haut de l’accueil, dans l’ordre où tu les coches. « Nouveau » : le rail des nouveautés. Décoche « Visible » pour masquer un article sans le perdre.</p>
+  <div class="alist">${list.map(admRow).join('')}</div>
+  <div class="sec"><h2><small>02</small>Ajouter un article</h2></div>
+  <form class="aform glass" data-adadd><label class="w2"><span class="lbl">Nom *</span><input name="n" maxlength="60" required placeholder="Ex. Tirage d’art signé"></label>
+   <label><span class="lbl">Catégorie</span><select name="k">${opts}</select></label><label><span class="lbl">Prix € (0 = gratuit)</span><input name="pr" type="number" min="0" max="999" step="0.01" value="0"></label>
+   <label class="w3"><span class="lbl">Description</span><textarea name="d" maxlength="600" rows="3" placeholder="Ce que c’est, pour qui, ce que ça apporte."></textarea></label>
+   <label class="w2"><span class="lbl">Lien (https://… ou /page)</span><input name="url" maxlength="500" placeholder="https://"></label><label><span class="lbl">Image (https://…)</span><input name="img" maxlength="500" placeholder="facultatif"></label>
+   <label><span class="lbl">Signe (1 caractère)</span><input name="j" maxlength="2" placeholder="✦"></label><label><span class="lbl">Couleur</span><input name="c" type="color" value="#7c5cff"></label>
+   <div class="w3 af"><button class="get" type="submit">${ico('plus')} AJOUTER À LA VITRINE</button></div></form>
+  <div class="sec"><h2><small>03</small>Codes promo</h2><span class="lbl">Le code n’est jamais affiché ni stocké en clair</span></div>
+  <div class="alist">${D.promos.map((p,i)=>`<div class="arow glass sm"><div class="an">${ico('tag')}<div><b>${p.code?esc(p.code):'•••• (enregistré)'}</b><span class="lbl">${esc(p.label||'Sans titre')} · −${p.pct} %${p.until?' · jusqu’au '+fdate(p.until):''}</span></div></div><div class="ap"><button class="get gh sm" data-pdel="${i}">${ico('trash')}<span>SUPPRIMER</span></button></div></div>`).join('')||'<p class="ahelp">Aucun code pour l’instant.</p>'}</div>
+  <form class="aform glass" data-padd><label><span class="lbl">Code *</span><input name="code" maxlength="24" required placeholder="NEXUS10" style="text-transform:uppercase"></label><label><span class="lbl">Remise % *</span><input name="pct" type="number" min="1" max="99" required value="10"></label><label><span class="lbl">Jusqu’au</span><input name="until" type="date"></label><label class="w2"><span class="lbl">Nom affiché</span><input name="label" maxlength="40" placeholder="Ex. Lancement de Noël"></label><div class="af"><button class="get gh" type="submit">${ico('plus')} AJOUTER LE CODE</button></div></form>
+  <div class="sec"><h2><small>04</small>Essai de la Radio</h2><span class="lbl">Les playlists YouTube jouées dans l’essai</span></div>
+  <div class="alist">${D.radio.map((r,i)=>`<div class="arow glass sm"><div class="an">${ico('son')}<div><b>${esc(r.title)}</b><span class="lbl lnk">${esc(r.url)}</span></div></div><div class="ap"><button class="get gh sm" data-rdel="${i}">${ico('trash')}<span>RETIRER</span></button></div></div>`).join('')||'<p class="ahelp">Aucune playlist : l’essai utilisera celles d’exemple.</p>'}</div>
+  <form class="aform glass" data-radd><label class="w2"><span class="lbl">Lien YouTube * (vidéo ou playlist)</span><input name="url" required maxlength="220" placeholder="https://www.youtube.com/playlist?list=…"></label><label><span class="lbl">Titre</span><input name="title" maxlength="60" placeholder="Ex. Lofi pour écrire"></label><div class="af"><button class="get gh" type="submit">${ico('plus')} AJOUTER</button></div></form>
+  <div class="asave glass ${D.dirty?'dirty':''}"><span>${D.dirty?'Modifications pas encore enregistrées':'Tout est enregistré'}</span><button class="get gh sm" data-adreset ${D.dirty?'':'disabled'}>ANNULER</button><button class="get" data-adsave ${D.dirty?'':'disabled'}>ENREGISTRER LE SHOP</button></div>`}
+ function dirty(){D.dirty=true;const s=$('.asave');if(s){s.classList.add('dirty');s.querySelector('span').textContent='Modifications pas encore enregistrées';s.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+ function saveAdmin(){const out={hidden:[...D.hidden],featured:D.featured.slice(0,12),nw:[...D.nw],sale:{},items:D.items,promos:D.promos.map(p=>p.code?{code:p.code,pct:p.pct,until:p.until,label:p.label}:{h:p.h,pct:p.pct,until:p.until,label:p.label}),trial:{radio:D.radio}};
+  Object.entries(D.sale).forEach(([k,v])=>{v=Math.round(+v);if(v>0&&v<100)out.sale[k]=v});if(!out.featured.length)out.featured=DEF_FEAT.slice();
+  const prices={};ALL.forEach(m=>{const v=Math.round(+D.prices[m.id]*100)/100;if(v>=0&&v<1000&&v!==m.pr)prices[m.id]=v});
+  if(!HOST){bunny.say('neutral','Ouvre le Shop depuis ta Station pour enregistrer.');return}
+  toHost({nx:'shop-config',shop:out,prices});Object.entries(prices).forEach(([k,v])=>{const m=byId(k)||ALL.find(x=>x.id===k);m&&(m.pr=v)});
+  apply({...out,promos:out.promos.filter(p=>p.h)});D=null;render(1);bunny.say('thumbs','Le Shop est enregistré : tes visiteurs voient la nouvelle vitrine.',6000)}
+ async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ const ytOK=u=>/^https:\/\/(www\.)?(youtube\.com\/(watch\?v=|playlist\?list=)|youtu\.be\/)[\w\-=&?]{6,200}$/.test(u);
+ /* ---------- les clics de la boutique (avant ceux du reste de la page) ---------- */
+ $('#k').addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-wish]')){e.stopPropagation();const id=b.dataset.wish,m=byId(id);if(wish.has(id))wish.delete(id);else{wish.add(id);if(wish.size===1)bunny.say('thumbs',`${m.n} est gardé dans tes envies. Je te préviens s’il passe en promo.`,6000,['Mes envies','envies'])}sv('nx-shop-wish',wish);SND.sel&&SND.sel();
+   $$(`[data-wish="${id}"]`).forEach(x=>{const on=wish.has(id);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});counts();pop('.hd .hw');if(V.v==='envies')render(1);return}
+  if(b=t.closest('[data-cart]')){e.stopPropagation();const id=b.dataset.cart,m=byId(id);if(!m||st(m)!=='off')return;if(cart.has(id)&&V.v!=='panier'){cart.delete(id)}else{cart.add(id);bunny.say('excited',`${m.n} est dans ton panier.`,5000,['Voir mon panier','panier'])}sv('nx-shop-cart',cart);SND.sel&&SND.sel();counts();pop('.hd .cartic');pop('.tabs .tcart');
+   if(V.v==='panier'||V.v==='envies'||V.sheet)render(1);else $$(`[data-cart="${id}"]`).forEach(x=>{const tmp=document.createElement('div');tmp.innerHTML=cartBtn(m,!x.classList.contains('sm'));x.replaceWith(tmp.firstElementChild)});return}
+  if(b=t.closest('[data-cartrm]')){e.stopPropagation();cart.delete(b.dataset.cartrm);sv('nx-shop-cart',cart);counts();render(1);return}
+  if(t.closest('[data-cartall]')){e.stopPropagation();[...wish].forEach(id=>{const m=byId(id);if(m&&!m.custom&&st(m)==='off')cart.add(id)});sv('nx-shop-cart',cart);counts();go('panier');return}
+  if(t.closest('[data-checkout]')){e.stopPropagation();const todo=[...cart].map(byId).filter(m=>m&&st(m)==='off'&&!pend.has(m.id));if(!todo.length)return;
+   if(HOST&&!REAL.admin&&todo.some(m=>m.real)){bunny.say('neutral','Pour installer ces artefacts, connecte-toi avec le compte de ta Station.',7000);return}
+   (async()=>{for(const m of todo){pend.add(m.id);await INS.insert(m,null,()=>{pend.delete(m.id);inst.add(m.id);cart.delete(m.id);if(m.real)toHost({nx:'shop-install',id:m.id,n:m.n});bump()})}sv('nx-shop-cart',cart);promo=null;render(1);counts();bunny.say('excited',`C’est fait : ${todo.map(m=>m.n).join(', ')} ${todo.length>1?'sont':'est'} dans ta Station.`,8000,['Ouvrir mon Atelier','mine'])})();return}
+  if(b=t.closest('[data-flt]')){e.stopPropagation();F.f=b.dataset.flt;SND.sel&&SND.sel();render(1);return}
+  if(b=t.closest('[data-rvs]')){e.stopPropagation();rvDraft.r=+b.dataset.rvs;const ta=$('#rvt');rvDraft.t=ta?ta.value:rvDraft.t;$$('[data-rvs]').forEach((x,i)=>{x.classList.toggle('on',i<rvDraft.r);x.setAttribute('aria-checked',i+1===rvDraft.r)});return}
+  if(t.closest('[data-rvlogin]')){e.stopPropagation();toHost({nx:'shop-login'});return}
+  if(b=t.closest('[data-addel]')){e.stopPropagation();const id=b.dataset.addel;D.items=D.items.filter(x=>x.id!==id);D.featured=D.featured.filter(x=>x!==id);D.nw.delete(id);D.hidden.delete(id);customs=customs.filter(x=>x.id!==id);dirty();render(1);return}
+  if(b=t.closest('[data-pdel]')){e.stopPropagation();D.promos.splice(+b.dataset.pdel,1);dirty();render(1);return}
+  if(b=t.closest('[data-rdel]')){e.stopPropagation();D.radio.splice(+b.dataset.rdel,1);dirty();render(1);return}
+  if(t.closest('[data-adreset]')){e.stopPropagation();D=null;apply(cfg);render(1);return}
+  if(t.closest('[data-adsave]')){e.stopPropagation();saveAdmin();return}
+  if(t.closest('.arow input,.arow label,.aform,.rvf,.pcode')){e.stopPropagation();return}});
+ $('#k').addEventListener('change',e=>{const t=e.target;if(!t.matches('[data-ad]')||!D)return;const id=t.dataset.id,k=t.dataset.ad;
+  if(k==='vis'){t.checked?D.hidden.delete(id):D.hidden.add(id);t.closest('.arow').classList.toggle('off',!t.checked)}
+  if(k==='feat'){if(t.checked){if(D.featured.length>=12){t.checked=false;bunny.say('neutral','Douze articles à la une au maximum.');return}D.featured.push(id)}else D.featured=D.featured.filter(x=>x!==id)}
+  if(k==='nw')t.checked?D.nw.add(id):D.nw.delete(id);
+  if(k==='pr'){const v=Math.round(parseFloat(t.value)*100)/100;if(v>=0&&v<1000)D.prices[id]=v}
+  if(k==='sale'){const v=Math.round(+t.value);if(v>0&&v<100)D.sale[id]=v;else delete D.sale[id]}
+  dirty()});
+ $('#k').addEventListener('input',e=>{if(e.target.id==='rvt')rvDraft.t=e.target.value});
+ $('#k').addEventListener('submit',async e=>{const f=e.target;e.preventDefault();e.stopPropagation();const v=n=>(f.elements[n]&&f.elements[n].value||'').trim();
+  if(f.matches('[data-promo]')){const c=v('pc').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,24);if(!c)return;let h='';try{h=await sha(c)}catch(_){}const p=cfg.promos.find(x=>x.h===h&&(!x.until||x.until>=today));if(p){promo={code:c,pct:p.pct,label:p.label};SND.sel&&SND.sel();render(1);bunny.say('excited',`Code accepté : −${p.pct} %.`,4000)}else{const er=$('#perr');er&&(er.hidden=false)}return}
+  if(f.matches('[data-rvpost]')){const id=f.dataset.rvpost;if(!rvDraft.r){bunny.say('neutral','Choisis d’abord une note, de 1 à 5 étoiles.');return}toHost({nx:'shop-review-post',item:id,rating:rvDraft.r,text:v('rvt').slice(0,600)});f.querySelector('[type=submit]').disabled=true;return}
+  if(!D)return;
+  if(f.matches('[data-adadd]')){const n=v('n');if(!n)return;const url=v('url'),img=v('img');if(url&&!/^(https?:\/\/[^\s<>"']{3,500}|\/[\w\-/?=&#.]{0,300})$/.test(url)){bunny.say('neutral','Le lien doit commencer par https:// ou par / (une page de ta Station).');return}if(img&&!/^https?:\/\/[^\s<>"']{3,500}$/.test(img)){bunny.say('neutral','L’image doit être un lien https://.');return}
+   const it={id:'x-'+Math.random().toString(36).slice(2,10),n:n.slice(0,60),d:v('d').slice(0,600),k:v('k'),pr:Math.max(0,Math.min(999,Math.round(parseFloat(v('pr')||'0')*100)/100||0)),url,img,j:v('j').slice(0,2),c:v('c')||'#7c5cff'};
+   D.items.push(it);customs.push(mkItem(it));D.nw.add(it.id);dirty();render(1);bunny.say('thumbs',`« ${esc(it.n)} » est ajouté. Pense à enregistrer le Shop.`,5000);return}
+  if(f.matches('[data-padd]')){const c=v('code').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,24),pct=Math.round(+v('pct'));if(!c||!(pct>0&&pct<100))return;D.promos.push({code:c,pct,until:v('until'),label:v('label').slice(0,40)});dirty();render(1);return}
+  if(f.matches('[data-radd]')){const u=v('url');if(!ytOK(u)){bunny.say('neutral','Colle un lien YouTube : une vidéo (youtube.com/watch?v=…, youtu.be/…) ou une playlist (youtube.com/playlist?list=…).',7000);return}if(D.radio.length>=12){bunny.say('neutral','Douze playlists au maximum.');return}D.radio.push({title:v('title').slice(0,60)||'Playlist',url:u});dirty();render(1);return}},true);
+ /* ce que la Station envoie : la vitrine, l'utilisateur, les avis */
+ addEventListener('message',e=>{if(!HOST||e.source!==HOST||e.origin!==location.origin)return;const d=e.data||{};
+  if(d.nx==='shop-state'){user=d.user&&typeof d.user.name==='string'?{name:d.user.name.slice(0,30)}:null;if(d.shop)apply(d.shop);D=null;try{render(1)}catch(_){}remind();return}
+  if(d.nx==='shop-reviews'&&typeof d.item==='string'){RV[d.item]={list:Array.isArray(d.list)?d.list:[],posted:d.posted};if(d.posted===true){rvDraft={r:0,t:''};bunny.say('thumbs','Merci ! Ton avis est publié.',5000)}const box=$(`#rvbox[data-rv="${d.item}"]`);box&&(box.innerHTML=rvHTML(d.item))}});
+ /* Bunny se souvient du panier et des envies */
+ let reminded=false;function remind(){if(reminded)return;reminded=true;let seen=false;try{seen=sessionStorage.getItem('nx-shop-rem')==='1';sessionStorage.setItem('nx-shop-rem','1')}catch(_){}if(seen)return;
+  const promoW=[...wish].map(byId).find(m=>m&&sale(m)&&st(m)==='off');const nC=[...cart].filter(id=>byId(id)&&st(byId(id))==='off').length;
+  setTimeout(()=>{if(V.sheet)return;if(promoW)bunny.say('excited',`${promoW.n}, dans tes envies, est en promo : −${sale(promoW)} %.`,9000,['Mes envies','envies']);else if(nC)bunny.say('neutral',`Ton panier t’attend : ${nC} artefact${nC>1?'s':''}. Tout est offert pendant la V0.`,9000,['Voir mon panier','panier'])},14000)}
+ if(!HOST)setTimeout(remind,0);
+ /* après chaque rendu : flèches du rail actives ou non */
+ function after(){$$('.rail').forEach(r=>{const upd=()=>{const a=$$(`[data-rt="${r.id}"]`);a.forEach(b=>{const d=+b.dataset.rail;b.disabled=d<0?r.scrollLeft<8:r.scrollLeft+r.clientWidth>=r.scrollWidth-8})};if(!r._w){r._w=1;r.addEventListener('scroll',upd,{passive:true})}upd()});counts()}
+ return {wish,cart,heart,cartBtn,saleTag,sale,net,ver,fil,filtBar,noRes,extra,cSheet,onSheet,after,views:{panier:vCart,envies:vWish,gerer:vAdmin},get cfg(){return cfg}}})();
+
 (async()=>{bunny.acc('#e2453a');applyPal();boot();if(location.hash.length>1)fromHash();else{setHash('accueil');render()}try{await Promise.all([document.fonts.load('46px "Archivo Black"'),document.fonts.load('900 40px "Zen Kaku Gothic New"'),document.fonts.load('700 17px "JetBrains Mono"')])}catch(e){}
  for(const m of M){await makeLabel(m);fillLabels()}setTimeout(()=>bunny.say('wave','Bienvenue ! Nouveau : chaque Artefact s’essaie pour de vrai avant de l’installer. Touche-moi pour des conseils.',5000),2600)})();
 </script>

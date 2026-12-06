@@ -29,7 +29,7 @@ const render = () => root.render(
   </QueryClientProvider>
 );
 // l'essai attend l'API d'exemple avant la première requête
-if (ESSAI) import("@/lib/essai/mock").then(render, render); else render();
+if (ESSAI) import("@/lib/essai/mock").then((m) => Promise.race([m.ready, new Promise((r) => setTimeout(r, 2500))])).then(render, render); else render();
 
 if (process.env.NODE_ENV === "production" && !ESSAI) {
   // Production uniquement : on active le service worker (mode hors-ligne / cache)

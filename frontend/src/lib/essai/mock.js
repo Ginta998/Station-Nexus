@@ -23,6 +23,11 @@ import base from "@/data/nexus-base.json";
 import { SAMPLE } from "./sample";
 
 try { localStorage.setItem("sx_token", "essai"); } catch (_) { /* rien : stockage en mémoire */ }
+// les playlists d'essai de la Radio : celles que l'admin a choisies dans le Shop (Gérer le Shop › Essais), sinon celles d'exemple
+export const ready = fetch(`${api.defaults.baseURL}/shop`).then((r) => r.json()).then((c) => {
+  const list = (c?.trial?.radio || []).filter((t) => t && /^https:\/\//.test(t.url));
+  if (list.length) db.config.radio = list.map((t, i) => ({ id: "ess-r" + i, title: t.title, url: t.url, cat: "Essai", color: ["#a35cff", "#ff3b5c", "#3f86ff", "#2ecc8f"][i % 4] }));
+}).catch(() => {});
 
 
 const NOW = () => new Date().toISOString();

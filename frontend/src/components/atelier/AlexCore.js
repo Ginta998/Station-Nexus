@@ -228,7 +228,7 @@ const spineVars = (sp) => (sp ? { ...(sp.color ? { "--bg": sp.color, "--art": sp
 // Un style ne vaut que pour son format : cuir, toile, poche (livres) ; boîtier, clamshell, location, collector (VHS)
 const BOOK_ONLY = new Set(["cuir", "toile", "poche"]); const VHS_ONLY = new Set(["boitier", "clamshell", "location", "collector"]);
 const styleFor = (st, fmt) => (!st ? "" : fmt === "vhs" ? (BOOK_ONLY.has(st) ? "" : st) : VHS_ONLY.has(st) ? "" : st);
-const spineCls = (sp, fmt) => { const st = fmt === "cd" || fmt === "tableau" ? "" : styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (sp?.font ? " sp-font" : "") + (fmt === "cd" ? ` cd-${sp?.boitier || "cristal"}${sp?.bande === "non" ? " cd-noband" : ""}` : "") + (fmt === "tableau" ? ` tb-${sp?.cadre || "dore"}${sp?.cartel === "non" ? " tb-nocartel" : ""}` : ""); };
+const spineCls = (sp, fmt) => { const st = fmt === "cd" || fmt === "tableau" ? "" : styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (sp?.font ? " sp-font" : "") + (fmt === "cd" ? ` cd-${sp?.boitier || "cristal"}${sp?.bande === "non" ? " cd-noband" : ""}` : "") + (fmt === "tableau" ? ` tb-${sp?.cadre || "dore"} tbs-${["caisse", "plexi", "dibond", "papier"].includes(sp?.support) ? sp.support : "toile"}${sp?.cartel === "non" ? " tb-nocartel" : ""}` : ""); };
 // Le boîtier de face (livre, cassette, pochette) : utilisé sur le rayon, dans la grille et dans la notice.
 // Étiquette discrète : lu, à lire, coup de cœur
 const StTag = ({ st }) => (st && (st.read || st.want || st.fav) ? <span className="ax-stag mono" aria-label={[st.read && "lu", st.want && "à lire", st.fav && "coup de cœur"].filter(Boolean).join(", ")}>{st.read ? "✓ LU" : st.want ? "À LIRE" : ""}{st.fav && <i>♥</i>}</span> : null);
@@ -1328,7 +1328,11 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false }) {
         {sp.disque === "encre" && colors("ink", ["#2b55b8", "#111111", "#b3261e", "#1f6b4a", "#6a3fa0"], "#2b55b8", "Bleu")}
       </G>}
       {fmt === "tableau" && <G n={num()} t="Le cadre" id="jq-g-tb">
-        {seg("cadre", [["", "Doré mouluré"], ["noir", "Noir laqué"], ["chene", "Chêne"], ["blanc", "Blanc de galerie"], ["aucun", "Toile nue"]], "jaq-tb-cadre")}
+        <p className="jq-l">Le support</p>{seg("support", [["", "Toile sur châssis"], ["caisse", "Caisse américaine"], ["plexi", "Sous plexiglas"], ["dibond", "Alu dibond"], ["papier", "Papier, passe-partout"]], "jaq-tb-support")}
+        {(!sp.support || sp.support === "papier") && <><p className="jq-l">{sp.support === "papier" ? "La baguette du cadre" : "Le cadre"}</p>{seg("cadre", [["", "Doré mouluré"], ["noir", "Noir laqué"], ["chene", "Chêne"], ["blanc", "Blanc de galerie"], ...(sp.support === "papier" ? [] : [["aucun", "Toile nue"]])], "jaq-tb-cadre")}</>}
+        {!sp.support && <><p className="jq-l">L'épaisseur du châssis</p>{seg("chassis", [["", "2 cm"], ["4", "4 cm (galerie)"]], "jaq-tb-chassis")}</>}
+        {!sp.support && sp.cadre === "aucun" && <><p className="jq-l">Le bord de la toile</p>{seg("bord", [["", "Image pliée"], ["miroir", "Effet miroir"], ["couleur", "Couleur unie"]], "jaq-tb-bord")}
+          {sp.bord === "couleur" && colors("bordC", ["#f2efe8", "#111111", "#7a5a3a", "#2b55b8"], "#f2efe8", "Blanc")}</>}
         <p className="jq-l">Le cartel</p>{seg("cartel", [["", "Avec"], ["non", "Sans"]], "jaq-tb-cartel")}
       </G>}
       {bookish && <G n={num()} t="La reliure" sub="Une édition de luxe : la couverture devient une reliure, la tranche porte ses médaillons." id="jq-g-rel">

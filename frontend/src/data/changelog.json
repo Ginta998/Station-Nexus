@@ -1,6 +1,35 @@
 {
- "version": "1.3.1",
+ "version": "1.3.2",
  "patches": [
+  {
+   "v": "1.3.2",
+   "date": "2026-12-06",
+   "title": "Le Nexus Shop devient une vraie boutique, et les objets ont un vrai dos",
+   "groups": {
+    "Nouveau": [
+     "Panier : ajoute des artefacts, puis « Tout obtenir » les installe d'un coup. Le récapitulatif montre le prix catalogue, les promos, le code promo et le total, puis 0 € à payer : tout reste offert pendant la V0.",
+     "Mes envies : un cœur sur chaque artefact pour le garder pour plus tard. Bunny te prévient quand l'un d'eux passe en promo, et te rappelle ton panier.",
+     "Codes promo et prix barrés : l'admin crée des codes (remise, date de fin, nom affiché) ; le code n'est jamais stocké ni affiché en clair.",
+     "Avis des créateurs sur chaque fiche : une note de 1 à 5 et un mot, un avis par personne et par artefact, avec un compte. Seul le prénom s'affiche.",
+     "Chaque fiche montre l'historique des mises à jour et « Ils ont aussi pris ».",
+     "Filtres sur la page Artefacts : Nouveautés, En promo, Gratuits, Pas encore à moi, Mes envies.",
+     "Gérer le Shop (admin) : masquer ou remontrer un article, choisir ce qui passe à la une et dans les nouveautés, régler prix et promos, ajouter tes propres articles (lien, image, couleur), créer des codes promo, et choisir les playlists YouTube jouées dans l'essai de la Radio.",
+     "Les objets ont chacun leur dos : BD cartonnée avec sa vignette, manga au dos blanc et ses deux codes-barres, jaquette VHS avec trois images du film, verso de pochette avec faces A et B, livret arrière du CD avec ses deux rabats.",
+     "Tableaux : choisis le support (toile sur châssis 2 ou 4 cm, caisse américaine, sous plexiglas, alu dibond, papier sous passe-partout) et, pour une toile nue, son bord (image pliée, miroir ou couleur). Le dos montre le lin brut, le châssis en bois et ses clés, le fil d'accrochage et l'étiquette, ou le dos alu et son rail, ou le kraft du cadre."
+    ],
+    "Amélioré": [
+     "Le Shop passe en vitrine de verre : cartes en verre lisibles, reflet au survol, socle lumineux, cloche de verre et projecteur sur l'article à la une.",
+     "Nouveautés : les flèches sont dans l'en-tête de la rangée, plus jamais sur les cartes ; sur téléphone, chaque carte reste verticale et lisible.",
+     "En ouvrant le Shop, la même matérialisation que l'entrée dans une Station.",
+     "La BD est rigide et épaisse : plats qui débordent des pages, dos toilé.",
+     "« Installé » devient « Déjà à toi »."
+    ],
+    "Sécurité": [
+     "La vitrine du Shop ne se règle qu'avec le compte admin ; tout ce qu'elle reçoit est nettoyé (liens https uniquement, aucun chevron ni HTML, couleurs vérifiées).",
+     "Les avis : compte obligatoire, limite d'envois, texte sans HTML, jamais d'e-mail ni d'identifiant exposé."
+    ]
+   }
+  },
   {
    "v": "1.3.1",
    "date": "2026-12-06",

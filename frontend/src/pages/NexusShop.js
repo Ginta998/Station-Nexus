@@ -1,9 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
 import { holdAmbient } from "@/lib/ambient";
 import { useQueryClient } from "@tanstack/react-query";
 import { atelierApi } from "@/lib/atelier";
+import { jouerEntree } from "@/lib/entree";
+import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 
 // Le Nexus Shop : une page à part entière (public/nexus-shop), ouverte en plein écran depuis la Station.
 // Il a sa propre musique, ses sons et son Bunny : la musique et l'ambiance de la Station se taisent pendant la visite.
@@ -13,10 +16,17 @@ export default function NexusShop() {
   const nav = useNavigate(); const loc = useLocation();
   const { enterMediaMode, exitMediaMode } = useApp();
   const qc = useQueryClient();
+  const { user, openAuth } = useAuth() || {};
+  const authR = useRef(openAuth); authR.current = openAuth;
+  const userR = useRef(user); userR.current = user;
   useEffect(() => {
     enterMediaMode?.(); holdAmbient(true); document.body.classList.add("nx-shop-open");
-    let cfg = null; const fresh = []; // modules installés pendant la visite : Bunny les annonce au retour sur la Station
-    const reply = (src) => src?.postMessage({ nx: "shop-state", admin: !!cfg, installed: cfg?.modules || [], prices: cfg?.shop_prices || {} }, window.location.origin);
+    // l'ouverture : la même matérialisation futuriste que l'entrée dans une Station, jouée par-dessus le vrai Shop qui se charge derrière
+    try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Nexus Shop", sub: "Artefacts · Thèmes · Nouveautés" }); } catch (_) { /* on entre sans cinématique */ }
+    let cfg = null; let pub = null; const fresh = []; // modules installés pendant la visite : Bunny les annonce au retour sur la Station
+    // le Shop reçoit : ce qui est installé et si l'on est l'admin (config de l'Atelier), et pour tout le monde la vitrine réglée par l'admin (/api/shop)
+    const reply = (src) => src?.postMessage({ nx: "shop-state", admin: !!cfg, installed: cfg?.modules || [], prices: { ...(pub?.prices || {}), ...(cfg?.shop_prices || {}) },
+      shop: cfg?.shop || pub || null, user: userR.current ? { name: String(userR.current.name || "").split(" ")[0].slice(0, 30) || "Créateur" } : null }, window.location.origin);
     const save = async (src, patch) => {
       try { cfg = await atelierApi.setConfig(patch); qc.setQueryData(["atelier"], (d) => (d ? { ...d, config: cfg } : d)); } catch (_) { /* hors ligne ou pas admin : le Shop retrouve l'état réel */ }
       reply(src);
@@ -25,7 +35,25 @@ export default function NexusShop() {
       if (e.origin !== window.location.origin) return;
       const d = e?.data || {};
       if (d.nx === "shop-back") { if (loc.key && loc.key !== "default") nav(-1); else nav("/"); return; }
-      if (d.nx === "shop-ready") { try { cfg = await atelierApi.config(); } catch (_) { cfg = null; } reply(e.source); return; }
+      if (d.nx === "shop-ready") { try { pub = (await api.get("/shop")).data; } catch (_) { pub = null; } try { cfg = await atelierApi.config(); } catch (_) { cfg = null; } reply(e.source); return; }
+      // les avis : lus par tous, écrits avec un compte (le serveur vérifie)
+      if (d.nx === "shop-reviews" && typeof d.item === "string" && /^[a-z0-9-]{2,24}$/.test(d.item)) {
+        try { const list = (await api.get("/shop/reviews", { params: { item: d.item } })).data; e.source?.postMessage({ nx: "shop-reviews", item: d.item, list }, window.location.origin); } catch (_) { /* rien */ }
+        return;
+      }
+      if (d.nx === "shop-review-post" && typeof d.item === "string") {
+        let ok = false; try { await api.post("/shop/reviews", { item: d.item, rating: Math.max(1, Math.min(5, Number(d.rating) || 5)), text: String(d.text || "").slice(0, 600) }); ok = true; } catch (_) { ok = false; }
+        let list = []; try { list = (await api.get("/shop/reviews", { params: { item: d.item } })).data; } catch (_) { /* rien */ }
+        e.source?.postMessage({ nx: "shop-reviews", item: d.item, list, posted: ok }, window.location.origin);
+        return;
+      }
+      if (d.nx === "shop-login") { try { authR.current?.("login"); } catch (_) { /* rien */ } return; }
+      if (d.nx === "shop-config" && cfg && d.shop && typeof d.shop === "object") {
+        // la vitrine et les prix partent ensemble : un seul enregistrement, pas de prix perdu entre deux envois
+        const pr = { ...(cfg.shop_prices || {}) };
+        Object.entries(d.prices && typeof d.prices === "object" ? d.prices : {}).forEach(([k, v]) => { if (/^[a-z0-9-]{2,24}$/.test(k) && Number.isFinite(v) && v >= 0 && v < 1000) pr[k] = Math.round(v * 100) / 100; });
+        save(e.source, { shop: d.shop, shop_prices: pr }); return;
+      }
       if (!cfg || typeof d.id !== "string" || !/^[a-z0-9-]{2,24}$/.test(d.id)) return;
       const mods = cfg.modules || [];
       if (d.nx === "shop-install" && !mods.includes(d.id)) { fresh.push(typeof d.n === "string" ? d.n.slice(0, 40) : d.id); save(e.source, { modules: [...mods, d.id] }); }

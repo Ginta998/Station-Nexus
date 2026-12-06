@@ -85,4 +85,28 @@ if atok:
     r=c.put("/api/atelier/config",json={"shop_prices":{"carnet":-5}},headers=A);chk(f"prix négatif refusé ({r.status_code})",r.status_code==400)
     r=c.put("/api/atelier/config",json={"shop_prices":{"../x":3}},headers=A);chk(f"identifiant de prix piégé refusé ({r.status_code})",r.status_code==400)
     r=c.put("/api/atelier/config",json={"modules":["carnet","<script>","carnet"]},headers=A);chk("modules nettoyés (pas de doublon ni de code)",r.status_code==200 and r.json().get("modules")==["carnet"])
+# 11 Nexus Shop public : les codes promo ne sortent jamais en clair ; les avis demandent un compte, sans HTML ni e-mail affiché
+if atok:
+    r=c.put("/api/atelier/config",json={"shop":{"hidden":["news","<x>"],"featured":["carnet"],"promos":[{"code":"BIENVENUE","pct":20}],"items":[{"id":"pack-x","n":"<b>Pack</b>","url":"javascript:alert(1)","img":"http://x/<y>","pr":3}],"trial":{"radio":[{"title":"Ok","url":"https://www.youtube.com/watch?v=jfKfPfyJRdk"},{"title":"Piège","url":"javascript:alert(1)"}]}}},headers=A)
+    chk(f"config du Shop enregistrée et nettoyée ({r.status_code})",r.status_code==200)
+    r=c.get("/api/shop");t=r.text;j=r.json()
+    chk("Shop public lisible sans compte",r.status_code==200)
+    chk("code promo jamais en clair","BIENVENUE" not in t and len(j["promos"])==1 and len(j["promos"][0]["h"])==64)
+    chk("article ajouté sans HTML ni lien piégé","<b>" not in t and "javascript" not in t and j["items"][0]["url"]=="" and j["items"][0]["img"]=="")
+    chk("identifiants piégés retirés",j["hidden"]==["news"] and len(j["trial"]["radio"])==1)
+# 12 un nom d'article laissé ouvert (« <img » sans « > ») ne doit pas pouvoir se refermer sur le HTML de la vitrine
+if atok:
+    r=c.put("/api/atelier/config",json={"shop":{"featured":["carnet"],"items":[{"id":"x-ouvert","n":"Tirage <img src=x onerror=alert(1) ","d":"<svg onload=alert(1)","url":"/atelier\"><x","pr":1}]}},headers=A)
+    j=c.get("/api/shop").json();it=(j.get("items") or [{}])[0]
+    chk("aucun chevron dans un article (nom, texte)","<" not in it.get("n","")+it.get("d","") and ">" not in it.get("n","")+it.get("d",""))
+    chk("lien interne piégé refusé",it.get("url","")=="")
+    r=c.put("/api/atelier/config",json={"shop":{"promos":[{"h":"z"*64,"pct":50},{"code":"A","pct":500}],"sale":{"carnet":150,"<x>":10}}},headers=A)
+    j=c.get("/api/shop").json();chk("empreinte promo invalide et remise absurde refusées",j["promos"]==[] and j["sale"]=={})
+r=c.post("/api/shop/reviews",json={"item":"carnet","rating":5,"text":"super"});chk(f"avis sans compte refusé ({r.status_code})",r.status_code==401)
+r=c.post("/api/shop/reviews",json={"item":"carnet","rating":5,"text":"<script>x</script>Top"},headers={"Authorization":f"Bearer {tok}"});chk(f"avis avec compte accepté ({r.status_code})",r.status_code==201 and "<script>" not in r.text)
+c.post("/api/shop/reviews",json={"item":"carnet","rating":3,"text":"bis"},headers={"Authorization":f"Bearer {tok}"})
+r=c.get("/api/shop/reviews?item=carnet");j=r.json();chk("un seul avis par personne, sans e-mail ni identifiant",len(j)==1 and "@" not in r.text and "user_id" not in r.text)
+r=c.post("/api/shop/reviews",json={"item":"../x","rating":9},headers={"Authorization":f"Bearer {tok}"});chk(f"avis piégé refusé ({r.status_code})",r.status_code in (400,422))
+rid=j[0]["id"] if j else "x"*10
+r=c.delete(f"/api/shop/reviews/{rid}");chk(f"supprimer un avis sans compte refusé ({r.status_code})",r.status_code==401)
 print("\n",sum(1 for _,x in res if x),"/",len(res))

@@ -17,6 +17,8 @@ if (ESSAI) {
   window.fetch = (input, init) => {
     const url = String(typeof input === "string" ? input : input?.url || "");
     const backend = String(process.env.REACT_APP_BACKEND_URL || window.__NX_BACKEND || "");
+    // seule la vitrine publique du Shop peut être lue (les liens d'essai choisis par l'admin, ex. les playlists de la Radio)
+    if (/\/api\/shop(\?|$)/.test(url) && String(init?.method || "GET").toUpperCase() === "GET") return realFetch(input, init);
     if (/\/api\//.test(url) && (url.startsWith("/") || (backend && url.startsWith(backend)) || url.startsWith(window.location.origin))) {
       const method = String(init?.method || (typeof input !== "string" && input?.method) || "GET").toUpperCase();
       return Promise.resolve(new Response(method === "GET" ? "[]" : '{"ok":true}', { status: 200, headers: { "Content-Type": "application/json" } }));

@@ -3624,6 +3624,8 @@ from carnets import build_carnets_router  # noqa: E402
 api_router.include_router(build_music_router(db, require_admin, _storage_put, _storage_get, ranged, OBJ_APP_NAME))
 api_router.include_router(build_arcade_router(db, require_admin, _storage_put, _storage_get, OBJ_APP_NAME))
 api_router.include_router(build_carnets_router(db, require_admin, _optional_user, _membership_active))
+from shop import build_shop_router  # noqa: E402
+api_router.include_router(build_shop_router(db, get_current_user, rate_limit))
 api_router.include_router(build_legal_router(db, get_current_user, require_admin, _send_email, _mail_html, _public_user,
                                              _subscribe_email, _cancel_subscription_now, rate_limit, _site_url))
 app.include_router(api_router)
