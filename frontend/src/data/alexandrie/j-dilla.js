@@ -50,6 +50,24 @@ Dilla jouait tout à la main, sur les pads de sa MPC3000, et il refusait que la 
 
 Il découpait aussi les samples d'une manière nouvelle. Il ne prenait pas toujours une boucle entière d'un disque. Il prenait une seconde de piano, un souffle de voix, une note de basse, et il les recomposait autrement, il les rejouait comme un instrument, jusqu'à rendre le morceau d'origine méconnaissable. Il fouillait dans des milliers de disques, dans les bacs des disquaires, dans les brocantes, et il trouvait des sons que personne n'avait remarqués.
 
+# Fantastic
+
+En 2000, Slum Village sort enfin un vrai album, chez une maison de disques : Fantastic, Vol. 2. Il circulait depuis des années en version pirate, de cassette en cassette, et les rappeurs de New York se le passaient comme un secret. Écoute Fall in Love : un sample de piano et de voix qui tourne, lent et mélancolique, et trois garçons de Detroit qui rappent par-dessus comme on parle à quelqu'un, tard, dans une voiture garée. Écoute Climax, avec ses claviers qui flottent et son rythme qui traîne. Il y a dans ces morceaux une douceur qui n'existait pas dans le hip-hop d'alors.
+
+@art g 4
+
+Les textes de Slum Village parlent souvent de filles, de fêtes, de choses légères. On leur a reproché cette légèreté. Mais la musique, elle, dit autre chose. Elle dit la tristesse des dimanches après-midi à Detroit, les rues vides, la chaleur de l'été, le désir de partir et l'impossibilité de partir. Dilla ne mettait pas ses sentiments dans les mots. Il les mettait dans les accords.
+
+# Les beat tapes
+
+Dilla produisait sans arrêt. Des dizaines de morceaux par semaine, parfois plus. Il les gravait sur des CD qu'il donnait à des rappeurs, à des amis, à des maisons de disques, sans titres, sans noms, juste des rythmes les uns après les autres. On appelait cela ses beat tapes. Beaucoup de ces disques ont circulé de main en main. Certains rythmes ont été utilisés des années plus tard. D'autres n'ont jamais été entendus que par quelques personnes.
+
+@art g 1
+
+Ses amis racontent qu'il pouvait refaire un rythme cent fois, en changeant un seul petit détail : une caisse claire décalée de quelques millisecondes, un sample coupé un quart de seconde plus tôt. Il était obsédé par la sensation exacte d'un morceau. Et il pouvait aussi en faire un en dix minutes, d'un seul geste, parce que quelque chose lui était venu. Il disait peu de choses sur sa méthode. Quand on lui demandait comment il faisait, il haussait les épaules. Il faisait, voilà tout.
+
+Il avait une collection de disques immense, rangée dans le sous-sol, puis dans sa maison de Los Angeles. Des vinyles de soul obscure, de rock progressif, de musique brésilienne, de bandes originales de films, de disques de démonstration. Il cherchait toujours le son que personne d'autre n'avait trouvé. Pour lui, un disque oublié dans un bac à un dollar pouvait contenir la seconde de musique la plus précieuse du monde.
+
 # Les Soulquarians
 
 À la fin des années 1990, Dilla rejoint un groupe d'artistes qui travaillent ensemble dans un studio de New York, Electric Lady, celui que Jimi Hendrix avait construit. Il y a là le batteur Questlove, du groupe The Roots, le chanteur D'Angelo, la chanteuse Erykah Badu, le rappeur Common, le bassiste et trompettiste Roy Hargrove, et d'autres. Ils s'appellent les Soulquarians.
@@ -79,6 +97,14 @@ Depuis son lit, il compose. Il fait des morceaux très courts, la plupart moins 
 Quand on écoute Donuts en sachant d'où il vient, on entend des choses étranges. Des phrases samplées qui parlent de partir, de ne pas oublier, de dire au revoir. Un morceau s'appelle Don't Cry. Un autre, Last Donut of the Night. L'album se termine par un morceau qui reprend exactement le début du premier : si tu écoutes en boucle, il ne s'arrête jamais. C'est un cercle. Un donut.
 
 L'album sort le 7 février 2006, le jour de ses trente-deux ans. Trois jours plus tard, le 10 février 2006, James Dewitt Yancey meurt chez lui, à Los Angeles, sa mère à ses côtés.
+
+# Après Donuts
+
+Dilla avait commencé un autre album avant de mourir. Il s'appelait The Shining. Son ami Karriem Riggins, batteur de jazz et producteur de Detroit, l'a terminé avec ce qui existait, et l'album est sorti quelques mois après sa mort, la même année. On y entend des rappeurs et des chanteurs qui l'admiraient, sur des rythmes qu'il avait laissés.
+
+@art g 3
+
+Puis sont venues d'autres sorties, des inédits, des beat tapes retrouvées, des hommages. Des musiciens de jazz ont fait des albums entiers de reprises de ses morceaux. Des orchestres symphoniques ont joué ses rythmes. Sa mère a passé le reste de sa vie à défendre son œuvre, à raconter qui il était, à rencontrer ses admirateurs dans le monde entier. On l'appelait Ma Dukes, comme il l'appelait lui-même. Elle disait qu'il lui avait dit, à l'hôpital, qu'il ne fallait pas pleurer, qu'il avait fait ce qu'il était venu faire.
 
 # Le temps de Dilla
 
