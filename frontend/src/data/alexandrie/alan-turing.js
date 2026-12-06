@@ -12,7 +12,7 @@ const book = {
   text: String.raw`
 # La pomme
 
-Le 8 juin 1954, à Wilmslow, une petite ville près de Manchester, une femme de ménage entre dans la maison d'un homme qui vit seul. Elle le trouve mort dans son lit. Sur la table de nuit, une pomme à moitié croquée. L'homme s'appelle Alan Turing. Il a quarante et un ans. L'enquête conclut à un suicide par empoisonnement. Sa mère a toujours cru à un accident, causé par les produits chimiques qu'il manipulait pour ses expériences. Les historiens en débattent encore.
+Le 8 juin 1954, à Wilmslow, une petite ville près de Manchester, une femme de ménage entre dans la maison d'un homme qui vit seul. Elle le trouve mort dans son lit. Sur la table de nuit, une pomme à moitié croquée. L'homme s'appelle Alan Turing. Il a quarante et un ans. L'enquête conclut à un suicide. Sa mère a toujours cru à un accident, lié aux produits chimiques qu'il manipulait pour ses expériences. Les historiens en débattent encore.
 
 @art g 3
 
