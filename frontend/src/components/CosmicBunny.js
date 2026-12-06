@@ -217,7 +217,7 @@ export default function CosmicBunny() {
       window.removeEventListener("sx-cb-pref", onPref);
       window.removeEventListener("sx-cb-context", onCtx);
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const markSeen = (k) => { const s = readSeen(); if (!s.includes(k)) localStorage.setItem("sx_cb_seen", JSON.stringify([...s, k])); };
 

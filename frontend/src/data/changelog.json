@@ -7,6 +7,7 @@
    "title": "Le Carnet vit dans l'Atelier, et s'essaie pour de vrai",
    "groups": {
     "Nouveau": [
+     "Format livre pour toutes les lectures (Alexandrie, chapitres et épisodes des œuvres, journal de bord) : la page tourne vraiment, comme dans le Carnet. On voit son recto, puis son verso qui retombe, avec l'ombre sur la page d'en face. Le livre a son épaisseur (les pages lues s'empilent à gauche) et un vrai ruban de signet.",
      "Essayer le Carnet depuis le Nexus Shop ouvre la vraie application : les six modèles à feuilleter, les pinceaux, l'écriture, la création de ton propre carnet. Rien n'est gardé, et « Installer » est à portée de main.",
      "Étagère des carnets façon Paper : les carnets défilent, celui du milieu s'ouvre en éventail sur ses pages, avec Feuilleter, Dessiner, Publier et Nouveau carnet.",
      "Après une installation, Bunny l'annonce au retour sur la Station, puis une fois dans l'Atelier avec un bouton pour ouvrir l'artefact.",
@@ -14,6 +15,7 @@
      "Le Nexus Shop s'ouvre depuis le menu de l'Atelier (icône dans les 12 packs)."
     ],
     "Amélioré": [
+     "Sur la Station en mode classique, les chapitres et les épisodes en texte s'ouvrent aussi dans le lecteur en livre, avec la musique, les images et les vidéos d'Alexandrie (l'ancien lecteur en défilement est retiré). La jaquette sur l'étagère garde sa forme (cassette, disque).",
      "Le Carnet est une page de l'Atelier comme les autres : même en-tête, le décor de l'Atelier derrière, plus de bouton de thème ni de vues de démonstration. Dessiner et lire passent en plein écran.",
      "Les fiches dont l'essai n'est pas encore complet disent « Aperçu » au lieu de promettre un essai.",
      "Les modules du Nexus Shop s'appellent désormais des Artefacts, partout dans la Station.",
@@ -2682,12 +2684,6 @@
    "id": "n37",
    "t": "Essai réel pour chaque Artefact du Nexus Shop (comme le Carnet)",
    "cat": "Nexus Shop",
-   "status": "todo"
-  },
-  {
-   "id": "n38",
-   "t": "Format livre (lecteur du Carnet) pour tous les livres : Alexandrie, œuvres, journal",
-   "cat": "Lecture",
    "status": "todo"
   }
  ]

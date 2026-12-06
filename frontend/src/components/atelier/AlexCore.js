@@ -1,4 +1,4 @@
-import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, famOf, FORMATS } from "@/lib/jaquette";
+import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS } from "@/lib/jaquette";
 import "@/components/atelier/formats.css";
 /*
   Les pièces d'Alexandrie partagées avec la station (face d'un livre, lecteur, rail, recherche d'artwork) :
@@ -755,11 +755,55 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   // Tourner les pages : au doigt (la page suit le doigt), en touchant le bord de la page, ou au clavier.
   const drag = useRef(null); const anim = useRef(0); const wheel = useRef({ x: 0, lock: 0 });
   const [turn, setTurn] = useState(null); const turnT = useRef(0);
-  const fmt = famOf(fmtOf(book)); const look = useMemo(() => lookOf(book), [book]);
+  // Format livre pour toutes les lectures (la jaquette sur l'étagère garde sa forme : cassette, disque…)
+  const fmt = "livre"; const look = useMemo(() => lookOf(book), [book]);
   const [turnSound, setTurnSound] = useState(() => read("nx-alex-turn-sound", true) !== false);
   const turnFx = (d) => { if (turnSound) playPageTurn(fmt, d); };
   const bookEl = useRef(null);
   useEffect(() => () => clearTimeout(turnT.current), []);
+  // ===== Format livre : la vraie page qui tourne (la technologie du Carnet) =====
+  // Trois copies fantômes du texte (inertes) servent de faces au feuillet : le recto (page qu'on quitte), le verso (page
+  // qui arrive) et le dessous (la page d'en face, gardée le temps que le feuillet retombe). Elles ne se montent qu'une fois.
+  const paper = fmt === "livre";
+  const [ghostOn, setGhostOn] = useState(false);
+  const flipR = useRef(null); const flipAnim = useRef(null);
+  useEffect(() => { if (!paper || ghostOn) return undefined; const t = setTimeout(() => setGhostOn(true), 1600); return () => clearTimeout(t); }, [paper, ghostOn]);
+  const runFlip = (dir, from, to) => {
+    const w = flipR.current; if (!w || !flow.current) return false;
+    const [under, leaf] = [w.querySelector(".pl-under"), w.querySelector(".pl-leaf")]; const [fr, bk] = leaf.querySelectorAll(".pl-face");
+    const gs = (el) => el.querySelector(".pl-ghost"); const g = geom(); const single = g.p === 1;
+    const colh = flow.current.style.getPropertyValue("--colh"); const at = (el, sp) => { const f = gs(el); if (colh) f.style.setProperty("--colh", colh); f.scrollLeft = Math.round(sp * g.step); };
+    flipAnim.current?.forEach((a) => a.cancel());
+    try { const bs = getComputedStyle(bookEl.current); [under, fr, bk].forEach((el) => { el.style.backgroundColor = bs.backgroundColor; el.style.backgroundImage = bs.backgroundImage; el.style.backgroundSize = bs.backgroundSize; el.style.color = bs.color; }); } catch (_) { /* rien */ }
+    w.classList.remove("on"); void w.offsetWidth;
+    const L = "inset(0 50% 0 0)", Rr = "inset(0 0 0 50%)", ALL = "none";
+    let kf, origin, shadeF, shadeB;
+    if (!single) {
+      at(under, from); under.style.clipPath = dir > 0 ? L : Rr; under.style.display = "";
+      at(fr, from); fr.style.clipPath = dir > 0 ? Rr : L;
+      at(bk, to); bk.style.clipPath = dir > 0 ? L : Rr; bk.style.display = "";
+      origin = "50% 50%"; kf = [{ transform: "rotateY(0deg)" }, { transform: `rotateY(${dir > 0 ? -180 : 180}deg)` }];
+    } else if (dir > 0) { // téléphone : la page s'envole vers la gauche et découvre la suivante
+      under.style.display = "none"; at(fr, from); fr.style.clipPath = ALL; bk.style.display = "none";
+      origin = "0 50%"; kf = [{ transform: "rotateY(0deg)", opacity: 1 }, { transform: "rotateY(-108deg)", opacity: 1, offset: .82 }, { transform: "rotateY(-118deg)", opacity: 0 }];
+    } else { // téléphone, retour : la page précédente revient se poser sur celle-ci
+      at(under, from); under.style.clipPath = ALL; under.style.display = ""; at(fr, to); fr.style.clipPath = ALL; bk.style.display = "none";
+      origin = "0 50%"; kf = [{ transform: "rotateY(-118deg)", opacity: 0 }, { transform: "rotateY(-108deg)", opacity: 1, offset: .18 }, { transform: "rotateY(0deg)", opacity: 1 }];
+    }
+    shadeF = single && dir < 0 ? [{ opacity: .45 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: .42 }];
+    shadeB = [{ opacity: .38 }, { opacity: 0 }];
+    leaf.style.transformOrigin = origin; w.classList.add("on");
+    const T = single ? 560 : 760; const ease = "cubic-bezier(.45,.05,.25,1)";
+    const cast = w.querySelector(".pl-cast"); cast.style.left = single || dir > 0 ? "50%" : "0"; cast.style.right = single || dir < 0 ? (single ? "0" : "50%") : "0"; if (single) cast.style.left = "0";
+    const anims = [leaf.animate(kf, { duration: T, easing: ease, fill: "forwards" }),
+      fr.querySelector(".pl-shade").animate(shadeF, { duration: T, easing: ease, fill: "forwards" }),
+      bk.querySelector(".pl-shade").animate(shadeB, { duration: T, easing: ease, fill: "forwards" }),
+      cast.animate([{ opacity: .5 }, { opacity: 0 }], { duration: T, easing: "ease-out", fill: "forwards" })];
+    flipAnim.current = anims;
+    anims[0].onfinish = () => { w.classList.remove("on"); anims.forEach((a) => a.cancel());
+      try { bookEl.current?.animate([{ transform: "translateY(0)" }, { transform: "translateY(1.5px)" }, { transform: "translateY(0)" }], { duration: 260, easing: "ease-out" }); } catch (_) { /* rien */ } };
+    return true;
+  };
   useEffect(() => { // polices de l'identité du livre qui ne sont pas embarquées
     if (!look) return;
     [look.d, look.r].filter((f) => WEB_FONTS.includes(f) || look.web?.includes(f)).forEach((f) => { const id = "axf-" + f.replace(/\W/g, ""); if (document.getElementById(id)) return; const l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; l.href = fontHref(f); document.head.appendChild(l); });
@@ -855,6 +899,11 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     // Téléphone : la page glisse sous le doigt, quel que soit le format. Pas d'effet par-dessus le texte
     // (les calques animés sur une colonne aussi large faisaient clignoter l'écran).
     const phone = per === 1;
+    if (paper && ghostOn && !reduce && !fixR.current && n !== spread) {
+      clearTimeout(anim.current); anim.current = 0; cancelAnimationFrame(glide.current);
+      const dir = n > spread ? 1 : -1; setPage(n); turnFx(dir); runFlip(dir, spread, n);
+      return;
+    }
     if (!phone && n !== spread) { // ordinateur, cassette, disque : la page change d'un coup, une courte animation l'accompagne
       clearTimeout(anim.current); anim.current = 0; setPage(n); turnFx(n > spread ? 1 : -1);
       if (!reduce) {
@@ -891,7 +940,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const onTouchMove = (e) => {
     const d = drag.current; if (!d || !flow.current) return; const t = e.touches[0]; const dx = t.clientX - d.x, dy = t.clientY - d.y;
     if (!d.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) d.on = true;
-    if (d.on) { const atEdge = (dx > 0 && spread === 0) || (dx < 0 && spread + per >= pages); flow.current.scrollLeft = d.base - dx * (atEdge ? 0.25 : 1); }
+    if (d.on && !(paper && ghostOn)) { const atEdge = (dx > 0 && spread === 0) || (dx < 0 && spread + per >= pages); flow.current.scrollLeft = d.base - dx * (atEdge ? 0.25 : 1); }
   };
   const onTouchEnd = (e) => {
     if (fixR.current) return;
@@ -1023,7 +1072,14 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
       <div className="ax-stage">
         <button className="ax-turn l" onClick={() => go(-1)} disabled={spread === 0} aria-label="Page précédente"><IoArrowBack size={20} /></button>
         <div ref={bookEl} className={"ax-book" + (per === 1 ? " single" : "") + (ready ? "" : " ax-pending")} onMouseDown={onMouseDown} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={() => { drag.current = null; go(0); }}>
-          {turn && <i key={turn.k} className={"ax-turnfx " + turn.dir} aria-hidden="true"><b /><em>{turn.dir === "next" ? "▶▶ FF" : "◀◀ REW"}</em></i>}
+          {turn && !(paper && ghostOn) && <i key={turn.k} className={"ax-turnfx " + turn.dir} aria-hidden="true"><b /><em>{turn.dir === "next" ? "▶▶ FF" : "◀◀ REW"}</em></i>}
+          {paper && <><i className="ax-stk l" aria-hidden="true" style={{ "--n": Math.min(1, spread / Math.max(1, pages - per)) }} /><i className="ax-stk r" aria-hidden="true" style={{ "--n": 1 - Math.min(1, spread / Math.max(1, pages - per)) }} />
+            <i className={"ax-ribbon" + (mark ? " on" : "")} aria-hidden="true" /></>}
+          {paper && ghostOn && <div className="ax-flipwrap" ref={flipR} aria-hidden="true" inert="">
+            <div className="pl-under"><div className="ax-flow pl-ghost">{body}</div></div>
+            <i className="pl-cast" />
+            <div className="pl-leaf"><div className="pl-face f"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div><div className="pl-face b"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div></div>
+          </div>}
           <div className={"ax-flow" + (fix ? " ax-fixing" : "")} ref={flow} onScroll={() => { try { if (drag.current?.on || anim.current) return; const g = geom(); const want = Math.round(spread * g.step); if (Math.abs(g.el.scrollLeft - want) > 2) g.el.scrollLeft = want; } catch (_) {} }}>
             <Fragment key={fixGen}>{body}</Fragment>
           </div>

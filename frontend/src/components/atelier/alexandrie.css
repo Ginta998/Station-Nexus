@@ -932,3 +932,27 @@ button.ax-pd-file{background:none}
 .ax-fix-link input{height:34px;width:min(280px,52vw);border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:inherit;padding:0 10px;font-size:13px}
 .ax-ch a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px}
 @media (max-width:700px){.ax-fixbar{width:calc(100% - 16px);gap:4px}.ax-fixbar .ax-fix-h{display:none}}
+
+/* ===== Format livre : la vraie page qui tourne, l'épaisseur du livre, le signet (technologie du Carnet) ===== */
+.fmt-livre .ax-book{perspective:2600px}
+.ax-flipwrap{position:absolute;inset:0;z-index:5;pointer-events:none;visibility:hidden;transform-style:preserve-3d}
+.ax-flipwrap.on{visibility:visible}
+.ax-flipwrap .pl-under,.ax-flipwrap .pl-face{position:absolute;inset:0;background:inherit;background:var(--paper);overflow:hidden}
+.ax-flipwrap .pl-ghost{position:absolute;inset:0;display:block;pointer-events:none;user-select:none}
+.ax-flipwrap .pl-ghost iframe{display:none}
+.pl-leaf{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.pl-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pl-face.b{transform:rotateY(180deg)}
+.pl-face .pl-shade{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(30,20,5,.0),rgba(30,20,5,.55) 50%,rgba(255,250,235,.25) 51%,rgba(30,20,5,.0))}
+.pl-cast{position:absolute;top:0;bottom:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 70%)}
+.ax-book.single .ax-flipwrap .pl-face{box-shadow:12px 0 30px -10px rgba(0,0,0,.45)}
+/* l'épaisseur : les pages lues s'empilent à gauche, celles qui restent à droite */
+.ax-stk{position:absolute;top:3px;bottom:3px;width:calc(3px + var(--n,0) * 9px);pointer-events:none;z-index:-1;
+  background:repeating-linear-gradient(90deg,var(--paper-2,#e8dcc3) 0 1px,var(--paper-3,#d6c7a8) 1px 2px);box-shadow:0 10px 20px -10px rgba(0,0,0,.6)}
+.ax-stk.l{right:100%;border-radius:3px 0 0 3px}.ax-stk.r{left:100%;border-radius:0 3px 3px 0}
+.ax-book.single .ax-stk.l{display:none}
+/* le signet : un ruban glissé dans le livre, plus long quand la page est marquée */
+.ax-ribbon{position:absolute;top:-6px;left:calc(50% + 26px);width:14px;height:54px;z-index:6;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 30%,rgba(255,255,255,.12) 60%,rgba(0,0,0,.2)),hsl(var(--h,8) 55% 36%);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);opacity:.55;transition:height .45s cubic-bezier(.2,1.2,.4,1),opacity .3s}
+.ax-ribbon.on{height:clamp(110px,22vh,190px);opacity:1}
+.ax-book.single .ax-ribbon{left:auto;right:28px}
+@media (prefers-reduced-motion:reduce){.ax-flipwrap{display:none}}

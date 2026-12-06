@@ -18,7 +18,6 @@ import MovixSelector from "@/components/MovixSelector";
 import CommentsSection from "@/components/CommentsSection";
 import { FicheSupport } from "@/components/SupportersWall";
 import LaunchGate from "@/components/LaunchGate";
-import ChapterReader from "@/components/ChapterReader";
 import CosmicBunnyGame from "@/components/CosmicBunnyGame";
 import CinemaPlayer from "@/components/CinemaPlayer";
 import ShareMenu from "@/components/ShareMenu";
@@ -86,14 +85,11 @@ export default function Detail() {
 
   const [readerOpen, setReaderOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
-  const [chaptersOpen, setChaptersOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
   const [cinemaKind, setCinemaKind] = useState(null); // "film" | "trailer" | null
   useEffect(() => { if (item?.id && cinemaKind === "film") { hit("play", { creation_id: item.id, unit_index: -1 }); markSeen(item.id); } }, [cinemaKind]); // eslint-disable-line react-hooks/exhaustive-deps
   const [epPlay, setEpPlay] = useState(null);
   const [jEntry, setJEntry] = useState(""); // une entrée du Making of, ouverte par-dessus (l'admin la modifie d'un seul bouton) // épisode lu dans le lecteur de la station (index)
-  const [readerStart, setReaderStart] = useState(null);
-  const [readerUnit, setReaderUnit] = useState("chapters");
   const [showEpisodes, setShowEpisodes] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [lightbox, setLightbox] = useState(null);
@@ -133,8 +129,8 @@ export default function Detail() {
   useEffect(() => {
     if (location.state?.resume && item && item.launch_type === "chapters") {
       // Nexus : on reprend dans le lecteur d'Alexandrie, le monde de l'œuvre derrière
-      if (nexus) { let sp = null; try { sp = JSON.parse(localStorage.getItem("sx_progress_" + item.id) || "null"); } catch (_) {} setWorkRead({ unitKey: "chapters", start: sp?.chapter ?? 0, resume: true }); }
-      else { setReaderStart(null); setChaptersOpen(true); }
+      // format livre partout : on reprend dans le lecteur commun (celui d'Alexandrie)
+      { let sp = null; try { sp = JSON.parse(localStorage.getItem("sx_progress_" + item.id) || "null"); } catch (_) {} setWorkRead({ unitKey: "chapters", start: sp?.chapter ?? 0, resume: true }); }
       nav(location.pathname, { replace: true, state: {} });
     }
     // eslint-disable-next-line
@@ -234,9 +230,9 @@ export default function Detail() {
       document.querySelector('[data-testid="detail-paywall"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    if (item.launch_type === "chapters") { setReaderUnit("chapters"); setReaderStart(null); setChaptersOpen(true); }
+    if (item.launch_type === "chapters") { sfx("select"); setWorkRead({ unitKey: "chapters", start: null }); }
     else if (item.launch_type === "game") setGameOpen(true);
-    else if (item.launch_type === "reader") setReaderOpen(true);
+    else if (item.launch_type === "reader") { if (item.launch_content) { sfx("select"); setWorkRead({ unitKey: null }); } else setReaderOpen(true); }
     else if (item.launch_type === "episodes") setShowEpisodes(true);
     else if (item.launch_type === "film") { stopAmbient(); setCinemaKind("film"); }
     else if (item.launch_type === "link") {
@@ -260,21 +256,21 @@ export default function Detail() {
       document.querySelector('[data-testid="detail-paywall"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    sfx("select"); setReaderUnit("chapters"); setReaderStart(i); setChaptersOpen(true);
+    sfx("select"); setWorkRead({ unitKey: "chapters", start: i });
   };
 
   const openEpisode = (i) => {
     const ep = item.episodes?.[i];
     if (!ep) return;
     try { localStorage.setItem("sx_eplast_" + item.id, String(i)); } catch (_) {}
-    if (ep.content) { sfx("select"); setReaderUnit("episodes"); setReaderStart(i); setChaptersOpen(true); }
+    if (ep.content) { sfx("select"); setWorkRead({ unitKey: "episodes", start: i }); }
     else if (canStationPlay(ep.url)) { sfx("select"); stopAmbient(); setEpPlay(i); }
     else if (ep.url) { sfx("select"); window.open(ep.url, "_blank", "noopener,noreferrer"); }
     else { toast.info("Aucun lien pour cet épisode."); }
   };
 
   const goToComments = () => {
-    setChaptersOpen(false);
+    setWorkRead(null);
     setTimeout(() => {
       const el = document.querySelector('[data-testid="comments-section"]');
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -300,7 +296,7 @@ export default function Detail() {
         locked={(i) => workRead.unitKey === "chapters" && chapterLocked(item, i)} onClose={() => setWorkRead(null)}
         next={nextWork} nextCover={nextWork ? (nextWork.has_poster ? posterUrl(nextWork.id, nextWork.updated_at, 360) : null) : null}
         onNext={(n) => { setWorkRead(null); stopAmbient(); nav(`/oeuvre/${n.id}`); }}
-        onComment={() => { setWorkRead(null); setToComments((n) => n + 1); }}
+        onComment={() => { if (!nexus) { goToComments(); return; } setWorkRead(null); setToComments((n) => n + 1); }}
         onEditUnit={isAdmin ? (i) => setQuickEdit({ key: workRead.unitKey || "chapters", i }) : undefined} noPdf={!isAdmin} />}
       {tape && <TapePlayer entry={tape} onClose={() => setTape(null)} />}
       {quickEdit && <ChapterQuickEdit creationId={item.id} unitKey={quickEdit.key} index={quickEdit.i} onClose={() => setQuickEdit(null)} onSaved={() => refetch()} />}
@@ -318,7 +314,6 @@ export default function Detail() {
         </div>
       )}
 
-      {chaptersOpen && <ChapterReader key={readerUnit} item={item} unitKey={readerUnit} startChapter={readerStart} onClose={() => setChaptersOpen(false)} onComment={goToComments} />}
 
       {cinemaKind && (() => {
         // le beau lecteur (YouTube caché derrière nos contrôles) dès que la source s'y prête ; sinon l'ancien lecteur (Vimeo, Dailymotion…)
