@@ -94,6 +94,16 @@ Paprika est le film où j'ai pu faire tout ce que l'animation permet. Une parade
 
 Certains spectateurs ont vu plus tard des ressemblances entre Paprika et un grand film américain sur les rêves. Je ne sais pas. Les rêves appartiennent à tout le monde.
 
+# Le storyboard
+
+Je n'ai jamais su laisser quelqu'un d'autre dessiner mes plans. Pour chacun de mes films, j'ai dessiné moi-même tout le storyboard, plan par plan, des milliers de cases, avec les mouvements des personnages, la place de la caméra, la durée de chaque image. Avant de devenir réalisateur, j'avais travaillé comme dessinateur de layouts, ces dessins qui fixent la composition exacte d'un plan, notamment pour Patlabor 2, de Mamoru Oshii, et j'avais fait du design pour Roujin Z, écrit par Ōtomo. J'avais appris là que le film se décide sur le papier, bien avant l'animation.
+
+@art g 2
+
+C'est dans le storyboard que je préparais mes raccords impossibles. Une main qui se lève dans une loge et se pose sur une table dans un appartement. Une porte qu'on ouvre dans un souvenir et qui donne sur un plateau de tournage. Si le raccord n'était pas parfait sur le papier, l'illusion ne marchait pas à l'écran. Il fallait que le spectateur passe d'un monde à l'autre sans sentir la coupe, comme on passe du réveil au rêve sans savoir à quel moment on s'est endormi.
+
+J'ai aussi laissé des mangas inachevés. Opus, au milieu des années 1990, racontait un mangaka qui tombe dans son propre manga, et dont les personnages découvrent qu'ils sont dessinés. Le magazine qui le publiait a cessé de paraître avant la fin. Les dernières pages ont été retrouvées et publiées après ma mort. Déjà, la même question : où s'arrête l'œuvre, où commence la vie ?
+
 # La machine à rêver
 
 Après Paprika, j'ai commencé un film pour enfants, The Dreaming Machine. Des robots, une route, un voyage. Je voulais faire quelque chose de lumineux, pour une fois, quelque chose qu'un enfant pourrait aimer.

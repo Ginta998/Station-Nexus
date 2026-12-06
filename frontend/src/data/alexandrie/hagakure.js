@@ -47,6 +47,18 @@ Il est venu souvent, pendant sept ans. Je parlais. Il écrivait. Je parlais de t
 
 Tashiro a tout rassemblé, en onze livres. Je lui ai demandé de brûler ce qu'il avait écrit. Ces propos n'étaient pas faits pour être lus par d'autres. C'étaient des paroles dites dans une cabane, à un ami. Il ne les a pas brûlés. Pendant longtemps, le manuscrit a circulé en secret, recopié à la main, dans notre fief seulement. Puis il est sorti.
 
+# Les quatre vœux
+
+Il y a une chose que je récitais chaque matin, et que j'ai transmise à Tashiro. Quatre vœux. Je les avais faits jeune homme, et je les ai gardés toute ma vie, même après être devenu moine.
+
+@art g 2
+
+Le premier : ne jamais être en retard sur la voie du samouraï. Le deuxième : être utile à mon seigneur. Le troisième : être fidèle et attentionné envers mes parents. Le quatrième : avoir une grande compassion, et agir pour le bien des autres.
+
+On remarque souvent le premier et le deuxième, parce qu'ils parlent de la voie du guerrier et du service. On oublie le quatrième. Pourtant, il compte autant que les autres. Un samouraï sans compassion n'est qu'une arme. Une arme peut servir n'importe quel maître, et n'importe quelle cause. La compassion est ce qui fait d'un guerrier un homme.
+
+Notre fief avait son histoire, et je la racontais beaucoup. Le clan Nabeshima avait pris le pouvoir à Saga après la chute du clan Ryūzōji, dont il était le vassal, au temps des guerres. Les premiers seigneurs Nabeshima, Naoshige et son fils Katsushige, étaient pour moi des modèles. Je racontais leurs paroles, leurs décisions, leurs colères. Certains, plus tard, ont surnommé mes propos les Entretiens de Nabeshima, comme on parle des Entretiens de Confucius. C'était trop d'honneur pour un vieux moine. Mais c'est vrai que je parlais surtout de notre petit pays, de ses hommes, de leur fierté. Je ne prétendais pas parler pour tout le Japon.
+
 # La voie
 
 Il y a une phrase que j'ai dite, et que tout le monde connaît aujourd'hui. Je l'ai dite au tout début des propos : la voie du samouraï, je l'ai trouvée dans la mort.

@@ -90,6 +90,16 @@ Je ne faisais pas cela par cruauté. Je cherchais quelque chose que je ne savais
 
 Shining a aussi été le premier grand film tourné avec le Steadicam, une caméra portée qui flotte sans trembler. Je l'ai utilisée pour suivre le petit Danny, sur son tricycle, dans les couloirs de l'hôtel Overlook. Le bruit des roues sur le parquet, puis le silence sur les tapis, puis le parquet encore. Et au détour d'un couloir, deux petites filles jumelles.
 
+# La musique
+
+Pour 2001, j'avais commandé une partition à un grand compositeur de Hollywood, Alex North. Pendant le montage, j'avais posé sur les images des musiques existantes, pour me guider : Le Beau Danube bleu de Johann Strauss, Ainsi parlait Zarathoustra de Richard Strauss, des œuvres étranges et vertigineuses de György Ligeti. Plus je les écoutais avec les images, plus je savais qu'aucune musique nouvelle ne ferait mieux. J'ai gardé les musiques existantes. North a découvert, dit-on, le jour de la projection, que sa partition n'était pas dans le film. Ce n'était pas élégant de ma part.
+
+@art 1
+
+Mais le résultat est là. Une station spatiale qui tourne lentement sur une valse viennoise, comme un couple dans une salle de bal. Les trois notes qui montent au lever du soleil sur la Terre, et que tout le monde connaît aujourd'hui. Le monolithe accompagné de voix humaines qui grincent comme une foule en prière, ou en panique. La musique ne décorait pas les images : elle leur donnait leur sens.
+
+Pour Orange mécanique, j'ai travaillé avec Wendy Carlos, qui jouait Beethoven et Purcell sur un synthétiseur Moog. Le contraste était parfait : la musique la plus noble de l'Occident, passée à travers une machine, pour un garçon qu'on transforme en machine. Pour Shining, j'ai repris Ligeti, Bartók, Penderecki. Je cherchais toujours la même chose : une musique qui existait avant mon film et qui avait l'air d'avoir été écrite pour lui.
+
 # Le dernier film
 
 Après Full Metal Jacket, en 1987, sur la guerre du Vietnam, que j'ai tourné entièrement en Angleterre, dans une usine à gaz désaffectée près de Londres et avec des palmiers importés, j'ai passé douze ans sans sortir de film. J'ai travaillé sur un film sur Napoléon, qui ne s'est jamais fait. J'ai travaillé sur une histoire de petit garçon robot qui voulait devenir humain. Je l'ai confiée à Steven Spielberg. Il l'a réalisée après moi.

@@ -93,6 +93,16 @@ Il y a, dans Berserk, une figure qui revient sans cesse : le Chevalier Squelette
 
 Il est l'ombre de ce que Guts pourrait devenir : un guerrier qui a continué de se battre si longtemps qu'il n'est plus que ce combat. Une silhouette sans chair, faite de volonté seule. Miura dessinait ce personnage avec un soin particulier, comme une image de la persévérance absolue. Il est difficile de ne pas y penser, en songeant à l'homme qui a dessiné pendant trente-deux ans.
 
+# L'ombre portée
+
+Berserk n'est pas resté dans les pages de Berserk. Sa noirceur, son épée trop grande, ses chevaliers en armure sombre ont nourri des générations d'auteurs et de créateurs de jeux. Hidetaka Miyazaki, le créateur de Dark Souls, de Bloodborne et d'Elden Ring, a souvent dit son admiration pour l'œuvre de Miura. On retrouve dans ses jeux des armures, des épées démesurées, des chevaliers déchus, une manière de raconter la ruine d'un monde par fragments. Des mangas aussi, Claymore et bien d'autres, portent la trace de Berserk.
+
+@art g 2
+
+Il y a eu des adaptations animées. Une série en 1997, qui racontait l'Âge d'or, avec la musique de Susumu Hirasawa, dont la chanson Forces est restée dans la mémoire de tous ceux qui l'ont entendue. Puis trois films, entre 2012 et 2013, qui racontaient de nouveau l'Âge d'or, et d'autres séries ensuite. Aucune n'a égalé le dessin de Miura. Comment l'auraient-elles pu ? Ce qui fait Berserk, c'est le temps passé sur chaque page, et aucun studio ne peut se payer ce temps-là.
+
+Miura lui-même jouait aux jeux vidéo, aimait les figurines, les grands récits épiques, la culture populaire de son époque. Il n'était pas un ermite. Il avait des amis, des assistants qu'il formait, une vie de mangaka ordinaire, faite de délais, de fatigue et de passions. C'est peut-être ce qui rend son œuvre si humaine : derrière les démons et les éclipses, il y a un homme qui aimait profondément raconter des histoires.
+
 # Le 6 mai 2021
 
 Le 6 mai 2021, Kentarō Miura est mort d'une dissection aortique. Il avait cinquante-quatre ans. La nouvelle a été annoncée quelques jours plus tard. Dans le monde entier, des lecteurs ont été bouleversés. Beaucoup ont dit qu'ils avaient grandi avec Guts, qu'ils avaient traversé leurs propres épreuves avec lui, que Berserk leur avait appris à continuer.
