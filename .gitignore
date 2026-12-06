@@ -109,3 +109,7 @@ frontend/node_modules/.cache/default-development/22.pack
 frontend/node_modules/.cache/default-development/3.pack
 frontend/node_modules/.cache/default-development/2.pack
 frontend/node_modules/.cache/default-development/14.pack
+
+# Décors sous licence « ne pas redistribuer » : jamais dans le dépôt public (voir leur README)
+frontend/src/assets/decors-prives/*
+!frontend/src/assets/decors-prives/README.md
