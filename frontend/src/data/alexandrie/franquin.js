@@ -54,6 +54,18 @@ Autour de lui, il y a Prunelle, son chef, qui hurle Rogntudju ! en s'arrachant l
 
 Gaston est paresseux, gaffeur, catastrophique. Mais il est aussi poète, inventeur, ami des animaux, ennemi de la bêtise, des chefs et des règlements absurdes. Il est la liberté qui s'installe au milieu du bureau. Des générations de lecteurs l'adorent pour cela.
 
+# Une page de Gaston
+
+Prenons un gag de Gaston, et regardons comment il est construit. Une seule page, souvent quatre bandes, une douzaine de cases. La première case pose la situation : Gaston arrive au bureau avec un objet mystérieux sous le bras, un collègue le regarde avec méfiance. Les cases suivantes font monter la tension : l'objet est un nouvel instrument, une nouvelle recette, une nouvelle invention, et quelque chose commence à mal tourner. Les personnages réagissent, de plus en plus inquiets.
+
+@art g 2
+
+Puis vient la catastrophe : une explosion, une inondation, une fuite d'animaux, un contrat déchiré, un bureau dévasté. Franquin la dessine avec une énergie folle, souvent dans une case plus grande. Et enfin la chute, la dernière case : un détail inattendu, une réplique, une expression qui fait rire. Souvent, c'est Gaston, au milieu des décombres, qui ne comprend pas pourquoi tout le monde est fâché, ou qui s'émerveille d'un détail que personne d'autre n'a remarqué.
+
+Franquin travaillait ses gags comme un horloger. Il cherchait le rythme exact, le nombre de cases juste, la place de chaque bulle. Il pouvait mettre une semaine sur une seule page. Il disait que le plus difficile n'était pas de dessiner, mais de trouver l'idée, et que les idées venaient rarement en cherchant.
+
+Il n'a pas travaillé seul. Pendant des années, un autre dessinateur, Jidéhem, l'a aidé pour les décors, les voitures, et certains scénarios. Ensemble, ils ont donné à Gaston ce monde de bureau si précis, avec ses classeurs, ses téléphones, ses machines à écrire, ses courants d'air.
+
 # Le dessin
 
 Comment Franquin dessinait-il ? Avec un pinceau souvent, plus qu'avec une plume, ce qui donne à son trait cette souplesse, ces pleins et ces déliés, ces lignes qui s'épaississent et s'affinent comme une respiration. Il crayonnait beaucoup, recommençait, cherchait la pose juste, l'expression juste.
