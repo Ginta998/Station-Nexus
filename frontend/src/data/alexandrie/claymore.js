@@ -62,6 +62,20 @@ C'est la grande peur de toutes les Claymores. Elles ne craignent pas tant la mor
 
 Dès le premier volume, on assiste à ce geste. Une Claymore à bout de forces demande à Clare de la tuer avant qu'il ne soit trop tard. Et Clare le fait. Sans un mot. C'est par là que Yagi nous fait entrer dans ce monde : par un meurtre qui est un acte d'amour.
 
+# Le métier
+
+Être une Claymore, c'est d'abord un métier. Un métier ingrat, solitaire, payé d'avance.
+
+Quand un village appelle l'Organisation, un homme en noir vient fixer le prix. Souvent, c'est toute l'épargne des habitants, parfois davantage. Puis la guerrière arrive, seule. Elle ne loge pas chez l'habitant. Elle ne mange pas avec eux. Elle ne demande rien. Elle trouve le yoma, le tue, et repart. On ne la remercie pas. On est soulagé quand elle s'en va. Dans certaines villes, on ne la laisse même pas entrer.
+
+Les guerrières mangent très peu. Leur corps n'en a presque pas besoin, et la nourriture leur rappelle trop ce que mangent les démons. Elles dorment peu. Elles voyagent à pied, d'une mission à l'autre, sans maison, sans famille, sans autre attache que l'Organisation qui les envoie. Certaines cachent leurs yeux sous des pilules qui leur rendent, pour quelques heures, un regard humain. Le temps de passer une porte, d'entrer dans une ville où l'on brûlerait une sorcière.
+
+@art 12
+
+Elles obéissent à une règle absolue : ne jamais tuer un humain. Quoi qu'il arrive. Même pour se défendre, même pour sauver quelqu'un. Celle qui tue un humain est exécutée. C'est la règle qui a perdu Teresa. Et c'est une règle d'une hypocrisie terrible, qu'on ne comprend qu'à la fin : l'Organisation qui interdit à ses guerrières de toucher aux humains est celle qui transforme des humains en monstres.
+
+Chaque guerrière a un homme en noir qui la suit, la surveille, lui transmet ses missions. On les voit apparaître au détour d'une route, toujours polis, toujours froids, toujours au courant de tout. Ils ne se battent jamais. Ils regardent. Ils notent. Ils font des rapports. Les guerrières se battent et meurent ; eux restent propres. C'est toute la structure du monde de Claymore : des femmes qui saignent, et des hommes qui comptent.
+
 # Clare et Raki
 
 L'héroïne s'appelle Clare. Elle est numéro quarante-sept. La plus faible de toutes.
@@ -170,6 +184,22 @@ C'est à Rabona que Galatea s'est réfugiée. L'ancienne numéro trois a désert
 
 Il y a quelque chose de très beau dans cette image : une guerrière aveugle, cachée dans une église, qui veille sur une ville qui la brûlerait si elle savait ce qu'elle est.
 
+# Les hommes de Claymore
+
+Dans ce monde de guerrières, les hommes occupent une place étrange. Ils sont les clients, les maîtres, les monstres, rarement les héros.
+
+Il y a Raki, bien sûr. Au début, il n'est qu'un poids pour Clare : un garçon qui cuisine, qui s'inquiète, qui se fait capturer. Pendant longtemps, on se demande à quoi il sert. Puis on comprend. Raki est le seul à voir Clare comme une femme, et pas comme une arme. Il est sa part d'humanité, celle qui lui rappelle pourquoi elle se bat et ce qu'elle risque de perdre. Quand il revient, sept ans plus tard, il a appris l'épée, il a vécu parmi les monstres, il chasse les yoma seul. Il est devenu capable de se tenir à côté d'elle. Pas devant, pas derrière. À côté.
+
+@art 13
+
+Il y a Isley, le Roi d'argent, le plus noble des monstres. Ancien guerrier de l'époque où l'Organisation utilisait encore des hommes, il s'est éveillé il y a longtemps et règne sur le Nord. Il élève Raki comme un disciple. Il protège Priscilla comme une fille. Il est peut-être le personnage le plus mélancolique du manga : un homme qui a perdu son humanité et qui essaie de la retrouver en prenant soin de deux enfants.
+
+Il y a Dauf, l'Éveillé massif et un peu simple qui suit Riful partout. Il est grotesque, brutal, et pourtant on finit par s'attacher à lui, à sa fidélité de chien, à sa manière de ne jamais comprendre ce qui se passe. Quand il retrouve, juste avant de mourir, les souvenirs de l'homme qu'il avait été, c'est un des moments les plus inattendus et les plus tristes de la série.
+
+Il y a Galk et Sid, les deux soldats de Rabona, qui découvrent ce qu'est une Claymore et décident de lui faire confiance malgré tout. Et il y a Rubel, l'homme en noir qui suit Clare depuis le premier volume, ironique, insaisissable, et dont on comprend tard qu'il jouait un double jeu.
+
+Yagi inverse ainsi les rôles habituels de la fantasy. Les femmes portent les épées, les hommes portent les secrets. Les guerrières se battent, les hommes attendent, observent, aiment de loin.
+
 # Le secret
 
 Et puis Miria découvre la vérité.
@@ -233,6 +263,18 @@ Clare redevient Clare. Et sur la route, après sept ans d'absence, il y a Raki, 
 @art g 9
 
 La fin de Claymore a divisé les lecteurs. Le combat final est long, les retournements nombreux, et certains ont trouvé que Priscilla ne mourait jamais tout à fait. Mais l'idée centrale est d'une grande beauté : la guerrière la plus faible portait en elle la plus forte, et ce qui l'a sauvée n'est pas son yōki, ni son épée, mais l'amour d'une femme morte depuis longtemps, qui ne l'avait jamais quittée.
+
+# Une galerie de monstres
+
+Chaque Éveillée de Claymore est une créature unique, et Yagi les dessine avec une imagination débordante. Ce ne sont pas des monstres interchangeables : chaque forme éveillée dit quelque chose de la femme qu'elle était.
+
+Ophelia, obsédée par la vengeance, devient un serpent, un long corps qui ondule et frappe, comme son esprit qui tournait sans fin autour d'une seule idée. Rigaldo, le lieutenant d'Isley, devient un lion d'argent, un fauve d'une vitesse foudroyante, l'image même de la force brute. Priscilla, qui voulait être la plus forte, devient un être ailé et cornu, presque un ange déchu, d'une beauté terrible. Les sœurs Luciela et Rafaela, déchirées l'une par l'autre, finissent fondues en une seule statue colossale, une sculpture de chair qui ne sait plus où commence l'une et où finit l'autre.
+
+@art 14
+
+Il y a dans ces métamorphoses quelque chose des grandes figures de la mythologie : la Gorgone, le Sphinx, les chimères des cathédrales. Yagi mêle le bestiaire médiéval à l'horreur du corps, et chaque éveil ressemble à une confession. On voit enfin, à nu, ce que la guerrière cachait sous son armure et son silence.
+
+C'est aussi ce qui rend l'éveil si effrayant pour les Claymores. Elles ne craignent pas seulement de devenir des monstres. Elles craignent de découvrir quel monstre elles portaient en elles depuis le début.
 
 # Norihiro Yagi
 
