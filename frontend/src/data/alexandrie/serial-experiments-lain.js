@@ -207,6 +207,56 @@ La même année, 1998, sort au Japon un jeu sur PlayStation, intitulé lui aussi
 
 Le jeu n'est jamais sorti hors du Japon. Il est devenu une légende pour les admirateurs de la série, qui l'ont traduit eux-mêmes et l'ont fait circuler en ligne, des années plus tard. Exactement comme Lain l'aurait voulu.
 
+# Internet en 1998
+
+Pour comprendre à quel point Lain était étrange à sa sortie, il faut se souvenir de ce qu'était Internet en 1998. Peu de foyers étaient connectés. On se branchait par la ligne téléphonique, avec un modem qui faisait un bruit de sifflements et de grésillements, et pendant ce temps, personne ne pouvait téléphoner dans la maison. Les pages mettaient de longues secondes à s'afficher. Les images arrivaient ligne par ligne.
+
+@art g 9
+
+Il n'y avait pas de réseaux sociaux comme aujourd'hui. On discutait sur des forums, dans des salons de discussion en texte, par courrier électronique. On se donnait des pseudonymes. On rencontrait des inconnus à l'autre bout du monde. Pour beaucoup, c'était un espace mystérieux, à la fois exaltant et inquiétant, dont on ne savait pas encore ce qu'il allait devenir.
+
+Lain prend cet espace naissant au sérieux, comme peu d'œuvres l'ont fait à l'époque. Là où d'autres films montraient Internet comme un décor de jeu vidéo en trois dimensions, avec des couloirs lumineux et des virus en forme de monstres, Lain montre quelque chose de plus subtil et de plus juste : un réseau qui se mêle peu à peu à la vie réelle, jusqu'à ce qu'on ne sache plus où l'un s'arrête et où l'autre commence.
+
+# La banlieue et non la mégapole
+
+Les grandes œuvres du cyberpunk japonais d'avant Lain se passaient dans des mégapoles gigantesques. Akira, en 1988, montrait un Néo-Tokyo reconstruit après une explosion, avec ses tours, ses gangs de motards, ses manifestations. Ghost in the Shell, en 1995, montrait une ville portuaire asiatique dense, pluvieuse, pleine de néons et de corps cybernétiques.
+
+@art g 10
+
+Lain, elle, se passe dans une banlieue tranquille. Des petites maisons, des rues résidentielles, des poteaux électriques, un collège ordinaire, une famille qui dîne en silence. Pas de néons, pas de robots, pas de policiers en armure. Le futur n'est pas dans un décor spectaculaire : il est déjà là, dans les fils qui passent au-dessus des maisons, dans l'ordinateur posé dans la chambre d'une collégienne.
+
+C'est un choix décisif. En plaçant la science-fiction dans le quotidien le plus banal, la série la rend beaucoup plus proche et beaucoup plus inquiétante. Le spectateur se dit que ce n'est pas un monde lointain. C'est sa propre rue, sa propre chambre.
+
+# La chambre qui se remplit
+
+Au début de la série, la chambre de Lain est une chambre d'enfant, avec des peluches, un lit, un vieil ordinateur à peine utilisé. Au fil des épisodes, elle se transforme. Des machines s'accumulent, des écrans, des câbles qui courent partout sur le sol, des systèmes de refroidissement qui fument, des ventilateurs, des boîtiers ouverts. La chambre devient une sorte de serre électronique, une jungle de fils.
+
+@art g 11
+
+C'est une des images les plus fortes de la série. Elle montre visuellement ce qui arrive au personnage : Lain s'enfonce dans le Wired, et le Wired envahit son espace. La petite fille aux peluches devient une silhouette assise au milieu des machines, éclairée par la lumière des écrans, dans la pénombre.
+
+Beaucoup de spectateurs y ont reconnu une réalité qui allait devenir courante : ces chambres d'adolescents, ou d'adultes, où l'on passe des journées entières devant les écrans, coupé du reste de la maison, de la famille, du dehors. La série ne juge pas. Elle montre la fascination, et la solitude.
+
+# Être quelqu'un en ligne
+
+La question centrale de Lain, c'est celle de l'identité en ligne. Dans le Wired, il existe une autre Lain. Elle est plus sûre d'elle, plus provocante, parfois cruelle. Elle fait des choses que la vraie Lain ne ferait jamais. Et les autres, dans la vraie vie, commencent à confondre les deux. On reproche à Lain ce qu'a fait l'autre Lain. Sa réputation lui échappe.
+
+@art g 12
+
+En 1998, c'était de la science-fiction. Aujourd'hui, c'est une expérience que beaucoup de gens connaissent. Le profil qu'on montre sur les réseaux n'est pas tout à fait soi. On y est plus drôle, plus beau, plus sûr de soi, ou au contraire plus agressif. Des inconnus se font une image de nous à partir de quelques publications. Des rumeurs naissent, circulent, se déforment. Une capture d'écran peut nous suivre pendant des années.
+
+Pour un créateur qui vit en partie de son image en ligne, Lain pose des questions concrètes. Qui es-tu, derrière ton compte ? Que reste-t-il de toi quand l'écran s'éteint ? Et qu'est-ce que les autres croient savoir de toi, que tu n'as jamais dit ? La série ne donne pas de mode d'emploi. Mais elle rappelle une chose simple : il y a des gens dans la vraie vie, comme Alice pour Lain, qui te connaissent autrement que par ton reflet en ligne. Garde-les près de toi.
+
+# Comment regarder Lain
+
+Lain ne se comprend pas en un seul visionnage. Personne ne la comprend entièrement la première fois. Les épisodes sont fragmentés, les scènes se répètent avec des variations, certaines informations sont données par des textes à l'écran, des voix off, des images qui passent très vite. La chronologie est floue, et la série joue avec la confusion du spectateur.
+
+@art g 13
+
+Voici une manière de faire. Regarde-la une première fois sans chercher à tout comprendre. Laisse-toi porter par l'atmosphère, le son, les images. Note seulement ce qui te frappe. Puis, si elle t'a marqué, regarde-la une deuxième fois, en sachant déjà où elle va. Tu verras des détails que tu n'avais pas remarqués, des répliques qui prennent un autre sens, des indices semés dès les premiers épisodes.
+
+Treize épisodes, c'est court. Cinq heures, à peu près. C'est une des raisons pour lesquelles la série a traversé le temps : elle tient dans un week-end, et pourtant elle laisse des questions pour des années.
+
 # Ce que tu peux en prendre
 
 Lain t'apprend la force de l'atmosphère. Le bourdonnement des câbles, les ombres rouges sur les trottoirs, les silences, les plans fixes. La série crée un malaise avec presque rien.
