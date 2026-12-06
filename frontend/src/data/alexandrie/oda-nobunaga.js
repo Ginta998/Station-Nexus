@@ -60,6 +60,14 @@ En 1571, il fait attaquer le mont Hiei, près de Kyoto, où se trouvaient depuis
 
 Il faut le dire clairement : Nobunaga n'est pas seulement un génie militaire et un modernisateur. Il est aussi l'un des hommes les plus brutaux de l'histoire du Japon. Dans une lettre, il aurait signé, en se moquant d'un ennemi qui se présentait comme un pieux défenseur de la foi, du titre de roi-démon du sixième ciel, une figure qui, dans la tradition bouddhiste, s'oppose à l'éveil. Ses ennemis l'appelaient ainsi. Il avait choisi d'en rire.
 
+# Le thé et le pouvoir
+
+Nobunaga aimait aussi les arts, à sa manière. Il collectionnait les ustensiles de thé, les bols, les boîtes à thé, les rouleaux de calligraphie. Il en confisquait aux marchands et aux seigneurs vaincus, il en offrait à ses généraux les plus méritants, à la place de terres. Un bol de thé de grande valeur pouvait valoir autant qu'une province. Il fallait sa permission pour organiser une cérémonie du thé. Le thé devint ainsi un instrument politique, une manière de récompenser, de hiérarchiser, de lier les hommes à lui.
+
+@art g 3
+
+C'est à son service que Sen no Rikyū, le grand maître du thé, commença à prendre de l'importance, avant de servir Hideyoshi. Nobunaga aimait aussi le théâtre nô, la danse, la lutte sumo, qu'il faisait organiser en grands tournois. Il aimait les objets venus d'Europe : une cape de velours, un chapeau, une horloge, une carte du monde. On raconte qu'il se fit expliquer que la Terre était ronde, et qu'il comprit aussitôt.
+
 # Les arquebuses
 
 Au milieu du seizième siècle, des marchands portugais ont débarqué au sud du Japon. Ils ont apporté des arquebuses, des armes à feu que les forgerons japonais ont aussitôt appris à copier. Beaucoup de seigneurs les méprisent : ce sont des armes de lâche, qui permettent à un paysan de tuer un samouraï de loin. Nobunaga, lui, comprend immédiatement leur importance.
