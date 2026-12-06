@@ -1,4 +1,5 @@
 import "./publicPath";
+import { ESSAI } from "@/lib/essai/boot"; // en premier : l'essai d'un Artefact isole le stockage et coupe le serveur
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -22,13 +23,15 @@ const queryClient = new QueryClient({
 });
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(
+const render = () => root.render(
   <QueryClientProvider client={queryClient}>
     <App />
   </QueryClientProvider>
 );
+// l'essai attend l'API d'exemple avant la première requête
+if (ESSAI) import("@/lib/essai/mock").then(render, render); else render();
 
-if (process.env.NODE_ENV === "production") {
+if (process.env.NODE_ENV === "production" && !ESSAI) {
   // Production uniquement : on active le service worker (mode hors-ligne / cache)
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

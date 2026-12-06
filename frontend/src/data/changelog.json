@@ -7,8 +7,8 @@
    "title": "Le Carnet vit dans l'Atelier, et s'essaie pour de vrai",
    "groups": {
     "Nouveau": [
+     "Chaque Artefact du Nexus Shop s'essaie pour de vrai. « Essayer » ouvre la vraie application dans un Atelier d'exemple (un univers fictif, des fiches, des tâches, des objectifs) : Alexandrie, Réseau narratif, Templates, Radio, Cinéma, YouTube & liens, Newsletter, Chiffres, Drive, Inbox, Cockpit, Vision, Bureau & Focus, Émulateur. Le Carnet, lui, s'essaie avec ses six modèles. Rien ne part vers le serveur et ta session n'est pas touchée : tout s'efface à la fermeture.",
      "Format livre pour toutes les lectures (Alexandrie, chapitres et épisodes des œuvres, journal de bord) : la page tourne vraiment, comme dans le Carnet. On voit son recto, puis son verso qui retombe, avec l'ombre sur la page d'en face. Le livre a son épaisseur (les pages lues s'empilent à gauche) et un vrai ruban de signet.",
-     "Essayer le Carnet depuis le Nexus Shop ouvre la vraie application : les six modèles à feuilleter, les pinceaux, l'écriture, la création de ton propre carnet. Rien n'est gardé, et « Installer » est à portée de main.",
      "Étagère des carnets façon Paper : les carnets défilent, celui du milieu s'ouvre en éventail sur ses pages, avec Feuilleter, Dessiner, Publier et Nouveau carnet.",
      "Après une installation, Bunny l'annonce au retour sur la Station, puis une fois dans l'Atelier avec un bouton pour ouvrir l'artefact.",
      "Nexus Shop : le Carnet rejoint l'affiche « À la une », et une rangée « Nouveautés » montre les derniers artefacts et lots, avec un badge « Nouveau ».",
@@ -22,6 +22,7 @@
      "Plus d'écran d'attente à l'ouverture du Nexus Shop : la boutique se matérialise directement, balayée de haut en bas par un faisceau."
     ],
     "Sécurité": [
+     "Pendant un essai, aucune écriture ne peut atteindre le serveur : les requêtes passent par une API d'exemple en mémoire, et le stockage du navigateur est une copie en mémoire.",
      "Passe d'attaque : 41/41."
     ]
    }
@@ -2678,12 +2679,6 @@
    "id": "n36",
    "t": "Podcasts dans la détente",
    "cat": "Détente",
-   "status": "todo"
-  },
-  {
-   "id": "n37",
-   "t": "Essai réel pour chaque Artefact du Nexus Shop (comme le Carnet)",
-   "cat": "Nexus Shop",
    "status": "todo"
   }
  ]

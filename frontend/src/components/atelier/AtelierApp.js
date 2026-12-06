@@ -49,6 +49,7 @@ import ArcadeView from "@/components/atelier/ArcadeView";
 import JournalView from "@/components/atelier/JournalView";
 import CarnetView from "@/components/atelier/CarnetView";
 import ModuleArrival from "@/components/atelier/ModuleArrival";
+import { ESSAI_PAGES } from "@/lib/essai/boot";
 import NewsletterView from "@/components/atelier/NewsletterView";
 import StatsView from "@/components/atelier/StatsView";
 import PublishView from "@/components/atelier/PublishView";
@@ -84,7 +85,7 @@ export default function AtelierApp({ onLeave }) {
   const at = useAtelier();
   useAtelierTheme(at.config?.at_theme);
   const atPack = useAtelierIconPack();
-  const [view, setView] = useState({ name: "home" });
+  const [view, setView] = useState(() => (window.__NX_ESSAI && ESSAI_PAGES[window.__NX_ESSAI] ? { name: ESSAI_PAGES[window.__NX_ESSAI] } : { name: "home" }));
   const [editing, setEditing] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [uForm, setUForm] = useState(null);

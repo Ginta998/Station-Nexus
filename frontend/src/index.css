@@ -3734,6 +3734,12 @@ html[data-clair][data-bg-busy] .at-main>.at-view>* :is(h1,h2,h3,h4,p,label,small
 /* le plein écran doit sortir de la page : aucun parent ne doit créer de repère (transform, filtre, contain) */
 body.at-carnet-full :has(.at-carnet-frame.full){z-index:auto!important;isolation:auto!important;transform:none!important;animation:none!important;filter:none!important;contain:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important}
 body.at-carnet-full .bn-fab,body.at-carnet-full .rd-bar,body.at-carnet-full .at-scbar,body.at-carnet-full .at-sc-tab{display:none !important}
+.nx-essai-bar{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;max-width:calc(100vw - 20px);
+  background:color-mix(in srgb,var(--bg-secondary,#111) 82%,transparent);border:1px solid var(--border-c,rgba(255,255,255,.15));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 30px -14px #000;color:var(--text-primary,#fff);font-size:13px;white-space:nowrap}
+.nx-essai-bar span{overflow:hidden;text-overflow:ellipsis}
+.nx-essai-bar button{border:1px solid var(--border-c,rgba(255,255,255,.2));background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.nx-essai-bar button.pri{background:var(--brand,#3f86ff);border-color:transparent;color:#fff}
+@media (max-width:560px){.nx-essai-bar span b+*{display:none}}
 .nx-carnet-page{position:fixed;inset:0;z-index:3000;background:var(--bg-primary,#111)}
 .nx-carnet-page iframe{display:block;width:100%;height:100%;border:0}
 body.nx-carnet-open .cb-root,body.nx-carnet-open .yt-mini,body.nx-carnet-open .lg-foot{display:none !important}

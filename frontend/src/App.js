@@ -55,6 +55,7 @@ import JaquetteHost from "@/components/nexus/JaquetteHost";
 import ObjectViewer from "@/components/nexus/ObjectViewer";
 import { ThemeLoader } from "@/components/ThemeStudio";
 import SiteMeta from "@/components/SiteMeta";
+import EssaiBar from "@/lib/essai/EssaiBar";
 import GuidedTour from "@/components/GuidedTour";
 import { getSettings, listCreations, listCategories, posterUrl, hit } from "@/lib/api";
 import { INTROS } from "@/lib/intro";
@@ -221,6 +222,7 @@ function App() {
         <IntroGate />
         <AuthDialog />
         <Toaster position="top-center" theme="dark" richColors />
+        <EssaiBar />
         </ChatProvider>
       </AppProvider>
       </AuthProvider>
