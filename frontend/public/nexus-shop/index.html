@@ -1134,7 +1134,8 @@ const MUS=(()=>{const a=new Audio();a.preload='none';let started=false,fade=null
  a.addEventListener('ended',()=>{load(rnd());a.volume=0;a.play().then(()=>ramp(target(),1500)).catch(()=>{})});
  a.addEventListener('play',refresh);a.addEventListener('pause',refresh);
  function start(){if(!LAB.o.on)return;if(!a.src)load(idx);a.volume=0;a.play().then(()=>{started=true;ramp(target(),2000)}).catch(()=>{})}
- addEventListener('pointerdown',()=>{if(!started)start()},{capture:true});
+ /* iOS ne compte que touchend / click / keydown comme un vrai geste : la musique part au premier vrai geste */
+ ['pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!started)start()},{capture:true}));
  return{get playing(){return !a.paused},get title(){return AMB[idx].n},
   toggle(on){const want=on==null?a.paused:on;LAB.o.on=want;LAB.save();if(want)start();else ramp(0,500);refresh()},
   next(){LAB.o.on=true;LAB.save();const go=()=>{load(rnd());a.volume=0;a.play().then(()=>{started=true;ramp(target())}).catch(()=>{})};if(!a.paused){ramp(0,300);setTimeout(go,320)}else go()},
