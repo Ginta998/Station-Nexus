@@ -79,6 +79,7 @@ const B = {
   "ergo-proxy": ["terminal", { d: "Bodoni Moda", p: "#121518", p2: "#0c0e10", ink: "#dfe3e6", ink2: "#8a939a", acc: "#8fb4cf", orn: "◐", tex: "grain" }],
   "planescape-torment": ["gothique", { d: "Cinzel", p: "#1a1410", p2: "#110d0a", acc: "#b5793a", orn: "✶" }],
   darkwood: ["ombre", { d: "IM Fell English", p: "#12140f", p2: "#0b0d09", p3: "#050604", ink: "#dcd8c6", ink2: "#878a78", acc: "#a3412c", orn: "✣", tex: "vignette" }],
+  manhunt: ["emprise", { acc: "#b3201b", orn: "◉", tex: "scan" }],
   claymore: ["gothique", { d: "Cinzel", p: "#131417", p2: "#0c0d0f", p3: "#050506", ink: "#e6e5e1", ink2: "#9a9ca3", acc: "#c3c9d4", orn: "✠", tex: "vignette" }],
   gantz: ["manga", { d: "Anton", p: "#0d0d0f", p2: "#08080a", p3: "#000000", ink: "#e8e6e1", ink2: "#8e8b85", acc: "#3ec2ff", orn: "●", tex: "screen" }],
   dorohedoro: ["manga", { d: "Anton", p: "#d9d2c0", p2: "#c8c0ac", p3: "#ada48d", ink: "#1b1a17", ink2: "#5f594c", acc: "#3f7d3a", orn: "✚", tex: "grain" }],
