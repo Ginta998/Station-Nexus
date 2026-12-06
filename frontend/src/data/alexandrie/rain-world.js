@@ -210,6 +210,68 @@ Puis, en 2025, une nouvelle extension, The Watcher, a ouvert encore d'autres ré
 
 Le monde se densifie, mais ne s'explique pas davantage. Il reste ce qu'il est : un écosystème, un mystère, et une question.
 
+# Des corps qui bougent tout seuls
+
+Une des grandes singularités de Rain World, c'est la manière dont ses créatures bougent. Dans la plupart des jeux, les mouvements des personnages sont des animations dessinées ou enregistrées à l'avance : une course, un saut, une attaque, qu'on rejoue à chaque fois. Dans Rain World, beaucoup de mouvements sont calculés en temps réel, selon le corps de la créature, le terrain, la situation. On parle d'animation procédurale.
+
+@art g 1
+
+Le résultat est saisissant. Les lézards ne marchent jamais deux fois de la même façon. Leurs pattes cherchent les prises sur les murs, leur queue se balance, leur corps se tord pour passer dans un tuyau. Le slugcat lui-même s'accroche, glisse, rampe, se faufile avec une souplesse qui le rend vivant. Quand une créature tombe, elle tombe vraiment, avec son poids, ses membres qui battent.
+
+Cette technique a un prix : les mouvements sont parfois imprévisibles, étranges, maladroits. Une créature peut se coincer, hésiter, faire quelque chose d'inattendu. Mais c'est justement ce qui donne au monde son étrangeté. On a l'impression d'observer des animaux, pas des personnages de jeu vidéo. Et on ne sait jamais tout à fait ce qu'ils vont faire.
+
+# Un monde qui vit sans toi
+
+Dans beaucoup de jeux, les ennemis attendent ton arrivée. Ils sont placés à un endroit, et ils s'animent quand tu entres dans la pièce. Rain World fonctionne autrement. Les créatures vivent leur vie, que tu sois là ou non. Elles chassent, mangent, se déplacent d'une zone à l'autre, se battent entre elles, dorment, fuient la pluie.
+
+@art g 2
+
+Tu peux arriver dans une salle et trouver un lézard en train de dévorer un autre animal. Tu peux voir deux prédateurs se disputer une proie, et en profiter pour passer. Tu peux être poursuivi par une créature qui finit par abandonner, parce qu'elle a trouvé quelque chose de plus facile à attraper. Les vautours tournent au-dessus des zones à ciel ouvert, cherchant n'importe quelle proie, y compris d'autres prédateurs.
+
+Ce monde vivant change tout. Tu n'es pas le centre de l'univers. Tu es un petit animal parmi d'autres, dans un écosystème qui fonctionnait avant toi et qui fonctionnera après. Ta survie dépend de ta capacité à l'observer, à le comprendre, à t'y glisser.
+
+# La patience comme compétence
+
+Rain World punit l'impatience. Si tu cours tête baissée, tu meurs. Si tu sautes sans regarder, tu tombes dans la gueule d'un lézard. Si tu ne fais pas attention à l'heure, la pluie t'écrase.
+
+@art g 3
+
+Le jeu t'apprend à attendre. À observer une salle avant d'y entrer. À écouter les bruits qui annoncent une créature. À te cacher dans un tuyau le temps qu'un prédateur passe. À calculer combien de temps il te reste avant la pluie, et si tu as le temps d'atteindre un abri. À accepter de rebrousser chemin plutôt que de prendre un risque inutile.
+
+Beaucoup de joueurs abandonnent au début, frustrés par les morts répétées, par l'impression d'injustice. Ceux qui persistent découvrent que le jeu n'est pas injuste : il a ses propres règles, qu'il faut apprendre, comme on apprend les règles d'une forêt ou d'une montagne. Et la satisfaction, quand on traverse enfin une zone qui nous terrifiait, est immense.
+
+C'est une qualité rare : un jeu qui transforme la patience en plaisir.
+
+# Les couleurs de la ruine
+
+Visuellement, Rain World ne ressemble à aucun autre jeu. Ses décors sont faits de couches superposées, comme des peintures, avec une profondeur saisissante pour un jeu en deux dimensions. Des structures industrielles immenses, rouillées, envahies par la végétation. Des tuyaux, des grilles, des machines dont on ne comprend pas la fonction. Des salles noyées, des cheminées, des tours qui se perdent dans la brume.
+
+@art g 4
+
+Chaque région a sa palette. Des verts pâles, des bruns rouillés, des bleus profonds, des rouges sombres. La lumière change avec l'heure : plus le cycle avance, plus le ciel s'assombrit, plus la pluie approche. Et quand elle tombe, tout devient gris, flou, violent.
+
+Ces ruines racontent une histoire sans un mot. Une civilisation immense a construit tout cela, puis a disparu. Ce qui reste, c'est un monde de machines abandonnées, où les animaux se sont installés, et où les seules intelligences encore éveillées sont des ordinateurs géants qui tournent depuis des millénaires, en essayant de résoudre un problème que leurs créateurs leur ont laissé.
+
+# Le jeu d'un tout petit studio
+
+Rain World a été créé par une équipe minuscule. Le cœur du projet, c'est Joar Jakobsson, un artiste suédois, rejoint par le compositeur James Primate. Le développement a pris des années, financé en partie par une campagne de financement participatif, puis soutenu par un éditeur américain. Pendant longtemps, le jeu a été le projet passionné de quelques personnes, qui inventaient leurs propres outils, leurs propres techniques, leur propre manière de faire un monde.
+
+@art g 5
+
+À sa sortie, en 2017, il a reçu des critiques mitigées. Beaucoup trouvaient le jeu trop dur, trop obscur, trop frustrant. Puis, peu à peu, une communauté s'est formée autour de lui. Des joueurs passionnés ont exploré chaque recoin, déchiffré son histoire, créé des modifications, des cartes, des théories. Le jeu est devenu culte. Les extensions sorties des années plus tard ont été accueillies avec enthousiasme.
+
+C'est une histoire qui ressemble à celle de beaucoup d'œuvres singulières : incomprises à leur sortie, portées ensuite par ceux qui les ont aimées. Une preuve qu'un petit studio, avec une vision forte et beaucoup de patience, peut créer un monde qui ne ressemble à rien d'autre.
+
+# La famille perdue
+
+Il y a, au tout début du jeu, une image qui donne le ton. Le slugcat avance avec sa famille, d'autres petits animaux comme lui, sous la pluie. Il glisse, il tombe, il est emporté loin d'eux. Il se retrouve seul, dans un monde immense et hostile.
+
+@art g 6
+
+Tout le reste du jeu peut se lire à partir de là. Un petit être séparé des siens, qui essaie de survivre, et qui, au fil de son voyage, rencontre des intelligences anciennes, des ruines, des mystères bien plus grands que lui. On peut jouer pour retrouver sa famille, pour comprendre le monde, ou simplement pour survivre une nuit de plus. Le jeu ne dit pas lequel est le bon but. Il laisse chaque joueur trouver le sien.
+
+Cette solitude, ce sentiment d'être minuscule face à un monde indifférent, est ce qui touche le plus les joueurs. Rain World n'est pas seulement un jeu difficile. C'est un jeu mélancolique, sur la fragilité et l'obstination de la vie.
+
 # Ce que tu peux en prendre
 
 Rain World t'apprend l'indifférence comme langage. Le monde ne réagit pas à toi. Il continue. Et cette indifférence crée une humilité rare : tu n'es pas le héros. Tu es une créature parmi d'autres, et c'est pour cela que chaque petite victoire compte.
