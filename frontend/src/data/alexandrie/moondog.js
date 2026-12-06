@@ -100,6 +100,8 @@ Les premiers mois sont difficiles. Il vit à nouveau dans la rue, à Recklinghau
 
 Pendant ses vingt-cinq dernières années, il compose énormément. Des centaines de canons, des madrigaux, des symphonies, des pièces pour orgue, pour piano, pour ensembles de cuivres. Il écrit en braille, puis dicte. Il donne des concerts en Europe. Il enregistre de nouveaux albums.
 
+On raconte qu'il marchait seul dans les rues de sa ville allemande, avec sa canne, connu de tous les commerçants, qui le saluaient. Le Viking de New York était devenu une figure familière d'une petite ville de Westphalie. Il donnait des interviews, recevait des musiciens venus de loin, et continuait à écrire, chaque jour, avec la même obstination qu'au coin de la 54e Rue.
+
 # Glass
 
 À la fin des années 1960, encore à New York, Moondog avait été hébergé quelque temps par un jeune compositeur qui n'était pas encore célèbre : Philip Glass. Glass et son ami Steve Reich admiraient sa musique : ses répétitions, ses motifs qui tournent, ses canons obstinés, ses rythmes réguliers. Ils allaient inventer ce qu'on appellera la musique minimaliste, faite de motifs répétés qui évoluent lentement.
