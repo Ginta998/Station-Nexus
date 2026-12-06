@@ -99,6 +99,16 @@ Au vingtième siècle, un écrivain japonais, Jun'ichirō Tanizaki, a écrit un 
 
 On n'est pas obligé d'être d'accord avec toutes ses idées. Mais son livre rappelle une chose précieuse : la beauté a besoin d'ombre, de silence, de retenue. Tout montrer, tout éclairer, tout polir, c'est parfois tout tuer.
 
+# Le jardin et la maison
+
+Le wabi-sabi ne vit pas seulement dans les bols. Il est dans les jardins japonais, où l'on laisse la mousse recouvrir les pierres pendant des siècles, où l'on balaie les allées mais où l'on secoue parfois un arbre pour que quelques feuilles tombent, naturellement, sur le chemin trop propre. Une histoire raconte que Rikyū, chargé de nettoyer un jardin, le rendit parfaitement net, puis secoua un érable pour que quelques feuilles rouges retombent sur la mousse. Le jardin était prêt.
+
+@art g 4
+
+Il est dans la maison traditionnelle : les poutres laissées brutes, le papier des cloisons qui filtre la lumière, les tatamis qui jaunissent avec les années, l'alcôve presque vide. Il est dans les vêtements raccommodés, les tissus teints à l'indigo qui pâlissent au lavage, et dans le boro, ces vêtements paysans rapiécés pendant des générations, couche après couche, qui sont devenus des pièces de musée.
+
+Il est enfin dans le rapport aux saisons. Au Japon, on change la fleur de l'alcôve, la calligraphie, les bols, selon le moment de l'année. On sert le thé différemment en hiver et en été. Rien n'est fixé une fois pour toutes. Tout bouge avec le temps, et c'est ce mouvement qu'on célèbre.
+
 # Ce que le wabi-sabi n'est pas
 
 Attention : le wabi-sabi est devenu à la mode. On l'utilise pour vendre des meubles, des céramiques, de la décoration. On l'a parfois réduit à un style : du bois brut, du lin froissé, des tons beiges. Ce n'est pas faux, mais c'est très incomplet.
