@@ -62,6 +62,18 @@ En 1863, il part en Espagne pour préparer les illustrations de Don Quichotte, l
 
 Un vieil hidalgo maigre comme un clou, qui a lu tant de romans de chevalerie qu'il en a perdu la raison, et qui part sur les routes avec son écuyer Sancho Panza pour défendre les faibles. Doré le montre assis dans sa bibliothèque, entouré de livres, pendant que surgissent autour de lui, comme des fantômes, les chevaliers, les dragons, les géants et les princesses de ses lectures. C'est peut-être l'une des plus belles images jamais faites sur ce que la lecture fait à un esprit. Il le montre chargeant les moulins à vent, ridicule et sublime.
 
+# Comment il composait
+
+Regarde plusieurs gravures de Doré à la suite, et tu verras revenir les mêmes recettes, utilisées avec une maîtrise étonnante.
+
+@art g 2
+
+D'abord, la diagonale. Un chemin, une falaise, un rayon de lumière, une file de personnages qui traverse l'image en biais, et entraîne l'œil vers le fond. Ensuite, le contre-jour : des silhouettes noires découpées sur un ciel clair, ou une source de lumière au fond d'une grotte, d'une forêt, d'une ruelle, qui attire le regard. Puis les plans successifs : un premier plan très sombre, un deuxième plan gris, un fond pâle et lointain, comme dans un décor de théâtre, ce qui donne une profondeur immense à de petites images.
+
+Il aime les verticales écrasantes : des arbres qui montent hors de l'image, des tours, des falaises, des escaliers qui semblent ne jamais finir. Il aime les points de vue plongeants, depuis le haut d'un précipice, et les points de vue en contre-plongée, depuis le fond d'un gouffre. Il aime les nuées : de nuages, de fumées, d'oiseaux, d'anges, de démons, de soldats.
+
+Et surtout, il sait doser le détail. Une gravure de Doré peut contenir des centaines de petites figures, mais l'œil sait toujours où regarder : vers le personnage principal, placé dans la lumière, au point où convergent toutes les lignes. C'est une leçon de mise en scène que les cinéastes ont retenue.
+
 # Tout illustrer
 
 Après Don Quichotte, Doré illustre tout. Les grands récits anciens et religieux, dans un livre qui se vend dans toute l'Europe. Le Paradis perdu de Milton, avec ses anges déchus tombant dans le chaos. Les Fables de La Fontaine, avec leurs animaux observés comme des personnages humains. Les Idylles du roi de Tennyson, sur la légende arthurienne. Les aventures du baron de Münchhausen, avec leurs exagérations folles. Le Roland furieux de l'Arioste.
