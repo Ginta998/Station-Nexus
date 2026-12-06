@@ -126,7 +126,7 @@ Nick Drake est mort en pensant que personne ne l'avait entendu. Il avait tort, m
 
 @art g 3
 
-Si tu crées et que personne ne semble remarquer ton travail, souviens-toi de lui. La valeur d'une œuvre ne se mesure pas aux ventes de la première année. Et souviens-toi aussi qu'il n'y a aucune honte à demander de l'aide quand le silence devient trop lourd. Les chansons de Nick Drake ont fini par trouver leur public. Il aurait mérité d'être là pour le voir.
+Si tu crées et que personne ne semble remarquer ton travail, souviens-toi de lui. La valeur d'une œuvre ne se mesure pas aux ventes de la première année. Et souviens-toi aussi qu'il n'y a aucune honte à demander de l'aide quand le silence devient trop lourd. Les chansons de Nick Drake ont fini par trouver leur public. Il aurait mérité d'être là pour le voir, et pour entendre, un soir, une salle entière se taire pour l'écouter.
 
 Ce livre parle de dépression et de la mort d'un artiste. Si tu traverses toi-même des moments difficiles, en parler à quelqu'un de confiance ou à un professionnel peut vraiment aider.
 `,
