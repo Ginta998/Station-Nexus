@@ -30,6 +30,12 @@ Doré dessine directement sur une petite planche de bois dur, coupée dans le se
 
 Doré dessine si vite qu'il fait travailler des dizaines de graveurs en même temps. Certains deviennent célèbres grâce à lui. Il dessine parfois plusieurs planches dans la journée, et on dit qu'il a réalisé, au cours de sa vie, plus de dix mille illustrations. Ce chiffre est difficile à vérifier, mais personne ne doute qu'il ait été l'un des dessinateurs les plus prolifiques de l'histoire.
 
+# Le rythme d'un prodige
+
+Doré travaillait le jour et souvent la nuit. Il avait une mémoire visuelle stupéfiante : il pouvait dessiner un paysage vu des semaines plus tôt, de tête, avec ses rochers et ses arbres. Il dessinait directement sur le bois, sans esquisse préalable sur papier, ce qui étonnait ses graveurs. Il chantait, faisait des acrobaties, jouait du violon, racontait des histoires. Ses amis le décrivaient comme un enfant joyeux et infatigable, qui ne savait pas s'arrêter.
+
+@art g 6
+
 # Rabelais et Balzac
 
 À vingt ans, Doré a déjà illustré plusieurs livres. En 1854, il illustre Rabelais : Gargantua et Pantagruel, les géants qui mangent des troupeaux entiers, boivent des rivières, et dont les aventures sont un festin de grotesque et de farce. Doré s'en donne à cœur joie. Puis il illustre les Contes drolatiques de Balzac, avec des centaines de petites vignettes pleines de moines ventrus, de chevaliers grotesques, de châteaux de travers.
