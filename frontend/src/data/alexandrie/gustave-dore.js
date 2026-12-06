@@ -118,6 +118,8 @@ Quelques années après sa mort, le cinéma naît. Et les cinéastes, souvent sa
 
 Des historiens du cinéma ont retrouvé son influence dans les premiers films fantastiques, dans les grands décors des épopées, dans les dessins animés, dans les films d'horreur. On cite souvent les dessinateurs de décors qui gardaient ses livres sur leur table, et les réalisateurs qui ont reproduit plan par plan certaines de ses compositions. Aujourd'hui encore, les illustrateurs de fantasy et les concepteurs de jeux vidéo regardent ses gravures pour apprendre à composer une scène immense.
 
+Ses livres se trouvent encore dans les greniers, les brocantes, les bibliothèques de famille, souvent dans ces grandes éditions reliées qu'on ouvrait le dimanche. Des générations d'enfants ont eu peur devant son loup et rêvé devant ses forêts.
+
 # Ce que t'apprend Doré
 
 Si tu dessines, Doré t'apprend l'échelle. Un personnage minuscule devant un paysage immense, et tout de suite, le spectateur ressent le vertige. Il t'apprend la foule : des centaines de petites figures, chacune avec son geste. Il t'apprend l'ombre, profonde, qui donne du mystère.
