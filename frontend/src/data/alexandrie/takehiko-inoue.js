@@ -78,6 +78,16 @@ Takezō devient Miyamoto Musashi. Il part sur les routes. Il défie les écoles 
 
 Parallèlement, Inoue raconte un autre personnage, son rival à venir : Sasaki Kojirō. Dans le roman, c'est un jeune homme brillant et arrogant. Dans Vagabond, Inoue en fait un garçon sourd, qui ne parle pas, qui vit dans le présent pur, et qui se bat comme un enfant joue. C'est l'une des plus belles inventions du manga.
 
+# Otsū, Matahachi, et les autres
+
+Vagabond n'est pas seulement l'histoire de Musashi. Autour de lui, Inoue dessine des personnages qui le reflètent. Matahachi, son ami d'enfance, parti avec lui à la guerre, qui choisit toujours la facilité, ment, se vante, vole l'identité de Kojirō, et que l'on suit avec une tendresse amusée, parce qu'il est faible, comme nous le sommes souvent. Otsū, la jeune fille qui attend Musashi, qui le suit, qui l'aime sans rien exiger, et qui représente une vie paisible qu'il ne sait pas accepter.
+
+@art g 2
+
+Il y a la grand-mère de Matahachi, Osugi, une vieille femme acariâtre qui jure de tuer Musashi pour laver l'honneur de sa famille, et qui le poursuit à travers le pays avec une obstination comique et terrible. Il y a les frères Yoshioka, héritiers d'une grande école de Kyoto, que Musashi humilie et qui finissent par lui tendre un piège à soixante-dix contre un. Ce combat, Inoue l'a dessiné sur plusieurs volumes, comme un cauchemar de boue, de sang et d'épuisement. Musashi y survit, mais il en ressort blessé, à la jambe et à l'âme.
+
+Après ce massacre, le manga change de rythme. Musashi ne veut plus tuer. Il cherche autre chose, sans savoir quoi. C'est peut-être la partie la plus difficile de Vagabond, et la plus courageuse : celle où le héros d'action pose son sabre et apprend à cultiver un champ de riz.
+
 # Real
 
 En 1999, en même temps que Vagabond, Inoue commence un autre manga : Real. Il revient au basket. Mais pas n'importe lequel : le basket en fauteuil roulant.
