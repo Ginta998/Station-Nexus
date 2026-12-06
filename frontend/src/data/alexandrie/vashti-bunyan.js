@@ -70,7 +70,7 @@ En 1969, Vashti revient à Londres pour enregistrer ses chansons. Elle rencontre
 
 Il réunit autour d'elle quelques musiciens délicats. Robert Kirby, l'arrangeur qui écrivait les cordes de Nick Drake, ajoute des flûtes, des violons, discrètement. Des membres de Fairport Convention et de l'Incredible String Band jouent du violon, de la mandoline, du banjo. Mais tout reste très léger, très dépouillé. Au centre, il y a la guitare acoustique et la voix de Vashti.
 
-Le disque s'appelle Just Another Diamond Day. Sur la pochette, un dessin de Vashti elle-même : une roulotte, un cheval, un paysage. Il sort fin 1970 chez Philips.
+Le disque s'appelle Just Another Diamond Day. Sur la pochette, un dessin simple, comme une illustration de livre d'enfant. Il sort fin 1970 chez Philips.
 
 # Le silence
 
@@ -112,7 +112,7 @@ Et Vashti recommence à écrire. Elle reprend sa guitare, après trente ans. Ell
 
 La voix de Vashti n'a presque pas changé. Toujours ce murmure, cette douceur. Mais les chansons parlent maintenant de ce qu'elle a vécu entre-temps : élever des enfants, les voir partir, vieillir, la peur de ne pas être à la hauteur, l'amour qui dure. Le titre, Lookaftering, est un mot inventé, à partir de l'expression anglaise to look after, prendre soin de. Prendre soin, c'est ce qu'elle a fait pendant trente ans.
 
-Le disque est accueilli avec émotion. Vashti donne des concerts, pour la première fois de sa vie, ou presque. Elle a le trac. Le public la reçoit avec une tendresse immense.
+Le disque est accueilli avec émotion. Les critiques remarquent que rien, dans sa manière de chanter, n'a cherché à suivre les modes des trente années écoulées. Elle n'a pas essayé de rattraper le temps perdu. Elle a repris exactement là où elle s'était arrêtée, avec plus de vie dans la voix, et cette fois, le monde était prêt à l'écouter. Vashti donne des concerts, pour la première fois de sa vie, ou presque. Elle a le trac. Le public la reçoit avec une tendresse immense.
 
 En 2014, elle publie un troisième album, Heartleap, enregistré seule chez elle, à Édimbourg, et elle annonce que ce sera le dernier. En 2022, elle publie ses mémoires, Wayward, l'histoire d'une vie qui n'a pas suivi le chemin prévu.
 
