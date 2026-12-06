@@ -56,6 +56,16 @@ Ma voix n'était pas belle comme celle des grandes chanteuses de l'époque. Elle
 
 Sur scène, j'exigeais le silence. Si quelqu'un parlait pendant que je jouais, je m'arrêtais. Je le regardais. Parfois je partais. On a dit que j'étais difficile, capricieuse, colérique. C'est vrai que j'étais en colère. Mais je demandais simplement ce qu'on aurait demandé à un pianiste blanc au Carnegie Hall : du respect pour la musique. J'ai fini par jouer au Carnegie Hall. Ce n'était pas en récital classique, comme je l'avais rêvé. Mais j'y étais.
 
+# Les chansons des autres
+
+J'ai écrit peu de chansons. La plupart de celles que j'ai chantées venaient d'ailleurs : de Broadway, du gospel, du folk, de la chanson française, des Beatles, de Bob Dylan, de Jacques Brel. Mais je ne les reprenais pas. Je les prenais. Je les démontais au piano et je les reconstruisais autrement, avec des harmonies de Bach, des silences, des accélérations. Une chanson légère pouvait devenir une prière. Un vieux spiritual pouvait devenir une transe de dix minutes, comme Sinnerman, où l'homme qui fuit cherche partout un endroit où se cacher et n'en trouve aucun.
+
+@art g 3
+
+Je chantais aussi Ne me quitte pas, de Brel, en français, avec mon accent. Je chantais Here Comes the Sun, de George Harrison, si lentement qu'elle devenait presque triste. Je chantais Feeling Good, une chanson de comédie musicale, comme un lever de soleil après une nuit de bataille. Je ne choisissais pas une chanson parce qu'elle était célèbre. Je la choisissais parce qu'elle me disait quelque chose de ma propre vie. Alors elle devenait la mienne.
+
+Les musiciens qui jouaient avec moi devaient être prêts à tout. Je changeais de tempo au milieu d'un morceau, je partais dans une improvisation au piano qui pouvait durer longtemps, je revenais au thème quand je le sentais. Je n'ai jamais joué deux fois la même chanson de la même manière. Un concert, pour moi, c'était une conversation avec la salle, et une conversation ne se répète pas.
+
 # Mississippi Goddam
 
 En 1963, tout a basculé. Au mois de juin, Medgar Evers, un militant des droits civiques, a été assassiné devant sa maison, dans le Mississippi. En septembre, à Birmingham, en Alabama, une bombe posée par des hommes du Ku Klux Klan a explosé dans une église baptiste noire, un dimanche matin. Quatre petites filles sont mortes.
