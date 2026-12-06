@@ -1,6 +1,38 @@
 {
- "version": "1.1.0",
+ "version": "1.1.1",
  "patches": [
+  {
+   "v": "1.1.1",
+   "date": "2026-12-06",
+   "title": "Alexandrie : 76 nouveaux volumes et 14 livres approfondis",
+   "groups": {
+    "Nouveaux volumes": [
+     "Cinéma : Kurosawa, Satoshi Kon, Miyazaki, Ozu, Kubrick, Wong Kar-wai, Bergman, Béla Tarr, le Nouvel Hollywood, la Nouvelle Vague, le montage.",
+     "Art : Katsuhiro Otomo, Kentaro Miura, Takehiko Inoue, Kim Jung Gi, Mucha, Hiroshige, Yoshitaka Amano, Caravage, Gustave Doré, Franquin, la composition.",
+     "Japon : Hagakure, les 47 rōnin, le wabi-sabi, Oda Nobunaga, le zen.",
+     "Musique : Fela Kuti, Ryuichi Sakamoto, J Dilla, MF DOOM, Public Enemy, Daft Punk, Nina Simone, Bach, Erik Satie, Lili Boulanger, Robert Johnson, Nick Drake, Moondog, l'échantillonnage, Arthur Russell, Midori Takada, Hiroshi Yoshimura, Vashti Bunyan, Hildegard von Bingen.",
+     "Philosophie : Marc Aurèle, Camus, Platon, Kierkegaard, Simone Weil, Bergson, Kant, Merleau-Ponty.",
+     "Histoire : Néron, Jules César, Alexandre le Grand, l'affaire du collier de la reine, le scandale de Panama, Napoléon et les Cent-Jours.",
+     "Lettres : Rilke, Homère, Dante, Dostoïevski, Les Misérables, Mishima.",
+     "Sciences : Évariste Galois, Alan Turing, Gödel, la relativité, les probabilités, les fractales, le nombre d'or.",
+     "Salle du lore : Gantz, Claymore, Manhunt.",
+     "Tous les volumes annoncés « à paraître » sont maintenant écrits."
+    ],
+    "Amélioré": [
+     "Quatorze livres approfondis, de nouveaux chapitres sans rien retirer : Darkwood, Rain World, Ergo Proxy, Serial Experiments Lain, Pathologic, Ramanujan, Air Gear, Inside, Planescape: Torment, Dorohedoro, NieR, Sekiro, Limbo et Made in Abyss passent tous au-dessus de 4 000 mots.",
+     "Manhunt dépasse 6 000 mots (les films derrière la cassette, sa place dans l'histoire de l'infiltration)."
+    ],
+    "Sécurité": [
+     "Comptes : impossible de créer un compte avec mot de passe sur l'e-mail d'un compte Google existant.",
+     "Envois : seules les images sont acceptées dans le chat, les autres fichiers sont téléchargés au lieu d'être affichés.",
+     "Profils : on ne peut plus modifier le profil d'un autre compte, et les e-mails ne sont plus visibles publiquement.",
+     "Pages partagées : le HTML est nettoyé (scripts et liens dangereux retirés)."
+    ],
+    "Corrigé": [
+     "La page Revenus ne plante plus quand certaines données manquent."
+    ]
+   }
+  },
   {
    "v": "1.1.0",
    "date": "2026-12-06",
