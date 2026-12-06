@@ -34,6 +34,18 @@ La voix se présente comme le Réalisateur. Elle explique à Cash qu'il a une se
 
 Cash n'a pas le choix. Il sort de la pièce. Et le film commence.
 
+# Cash
+
+On ne sait presque rien de James Earl Cash. C'est voulu.
+
+Son nom est un écho : celui de James Earl Ray, l'homme qui a assassiné Martin Luther King. Rockstar n'a jamais vraiment expliqué ce choix, mais il dit tout de suite à quel genre d'homme on a affaire. Cash est un condamné à mort. Les chasseurs, dans leurs insultes, laissent entendre qu'il a tué. Il ne s'en défend jamais. Il ne parle presque pas. Il n'a ni passé raconté, ni souvenirs, ni monologue intérieur.
+
+@art 11
+
+C'est un héros vide, et ce vide est le cœur du dispositif. Cash n'est pas un personnage à qui l'on s'identifie, comme un héros de GTA avec son ascension et ses rêves. Il est une silhouette qu'on dirige. Un acteur sans texte. Le Réalisateur le remplit de ses ordres, le joueur le remplit de ses choix. Lui reste muet, et c'est ce silence qui rend tout ce qu'il fait si inquiétant : on ne sait jamais s'il obéit par peur, par habitude, ou parce qu'il y prend goût.
+
+Pendant tout le jeu, il porte la même tenue de prisonnier, puis des vêtements récupérés. Il a le visage fermé, le regard las d'un homme qui n'attend plus rien. Il est l'inverse d'une vedette. Et pourtant, il est la vedette du film de Starkweather. C'est toute l'ironie : le meilleur acteur, pour un snuff movie, est celui qui n'a plus rien à jouer.
+
 # Le Réalisateur
 
 L'homme dans l'oreillette s'appelle Lionel Starkweather. On l'apprendra plus tard. C'est un ancien producteur de cinéma, déchu, qui a trouvé une autre manière de faire des films. Des films où les morts sont réelles. Des films qu'on vend sous le manteau à des gens très riches qui veulent voir ce qu'on ne montre nulle part.
@@ -70,6 +82,18 @@ Sur PlayStation 2 et sur Xbox, le jeu pouvait même utiliser un micro. Le joueur
 
 Les chasseurs, eux, parlent sans arrêt. Ils provoquent Cash, ils se racontent ce qu'ils vont lui faire, ils s'appellent entre eux. Leurs voix résonnent dans les couloirs vides. On apprend à les reconnaître, à deviner où ils sont, à sentir leur peur quand un de leurs camarades ne répond plus.
 
+# Les scènes
+
+Manhunt est découpé comme un film. Chaque niveau s'appelle une scène, avec son titre, comme sur un clap de tournage. Il y en a vingt, plus quelques scènes bonus qu'on débloque en jouant bien.
+
+À la fin de chaque scène, le jeu attribue une note, en étoiles. Elle dépend du temps mis, et surtout de la manière dont Cash a tué : plus les exécutions ont été cruelles, plus la note est haute. Les étoiles débloquent des bonus, des dessins préparatoires, des scènes supplémentaires. Le jeu récompense donc exactement ce que le Réalisateur réclame.
+
+@art g 9
+
+Même les niveaux de difficulté portent des noms qui appartiennent à ce monde : le mode normal et le mode difficile sont nommés comme des genres de films clandestins. Tout, jusqu'au menu, prolonge la fiction. Le joueur n'est pas devant un jeu vidéo : il est dans la salle de montage d'un homme qui vend la mort en cassettes.
+
+C'est une construction d'une cohérence glaçante. Les mécaniques du jeu, celles que tout le monde connaît, les notes, les bonus, les récompenses, deviennent ici des instruments de complicité. Ce qui, dans un autre jeu, serait un simple système de score, devient la preuve que le joueur fait le travail du Réalisateur.
+
 # Les exécutions
 
 Et puis il y a les exécutions. C'est ce qui a rendu Manhunt célèbre, et c'est ce qui l'a rendu infâme.
@@ -84,6 +108,40 @@ C'est là que tout se joue. Le jeu te récompense quand tu choisis le niveau le 
 
 Beaucoup de joueurs racontent la même chose : au début, ils choisissent les exécutions les plus spectaculaires, par curiosité. Puis, au fil des heures, ils se mettent à choisir les plus rapides. Pas par morale, au départ. Par lassitude, par écœurement. Le jeu a fini par leur faire ressentir ce qu'il voulait leur faire ressentir.
 
+# Les armes du pauvre
+
+Cash commence le jeu les mains vides. Il ramasse ce qu'il trouve : un sac en plastique, une batte, un pied-de-biche, un éclat de verre, un marteau. Des objets de la vie ordinaire, des choses qu'on trouve dans une cuisine ou un garage. Plus tard viendront des armes à feu, mais le cœur du jeu reste là, dans ces outils de fortune.
+
+Ce choix n'est pas anodin. Dans GTA, les armes sont des jouets, rangées dans une roue, achetées dans des magasins clinquants. Dans Manhunt, elles sont sales, bricolées, pathétiques. Elles rappellent sans cesse que la violence n'a rien d'héroïque : c'est un homme qui se défend avec ce qui traîne par terre.
+
+@art 12
+
+Cash se soigne avec des antidouleurs trouvés çà et là. Il s'essouffle quand il court trop longtemps. Il n'a rien d'une machine de guerre. Et quand les fusils arrivent, dans la seconde moitié, le jeu devient moins inquiétant, plus banal : la tension retombe dès qu'on peut tirer de loin. Beaucoup de critiques l'ont remarqué. Manhunt est meilleur quand Cash est faible.
+
+# Les chasseurs
+
+Les chasseurs ne sont pas des silhouettes muettes. Ils parlent, sans arrêt, et ce qu'ils disent est un des aspects les plus troublants du jeu.
+
+Ils s'encouragent, ils se vantent, ils racontent ce qu'ils vont faire à Cash quand ils l'auront trouvé. Ils l'insultent, ils le provoquent, ils l'appellent. Puis, quand un de leurs camarades ne répond plus, leur voix change. Ils appellent son nom. Ils s'inquiètent. Certains paniquent, crient qu'ils veulent rentrer, qu'on ne les avait pas prévenus. On entend la peur dans leurs voix.
+
+@art g 10
+
+Ces hommes sont des figurants. Starkweather les a payés, comme Cash, pour jouer leur rôle dans son film. Ce sont des voyous, des fanatiques, des malades, mais ce sont aussi des pauvres, ramassés dans les marges d'une ville morte, et envoyés à la mort pour quelques billets. Le jeu ne le dit jamais en toutes lettres. Il le laisse entendre, dans ces voix qui tremblent au fond d'un entrepôt.
+
+C'est ce qui rend Manhunt si différent d'un jeu d'action ordinaire. L'ennemi a peur, lui aussi. Et le joueur, caché dans l'ombre, l'entend.
+
+# Le corps du joueur
+
+Manhunt est un des jeux qui ont le plus travaillé le corps de celui qui joue.
+
+Il y a le micro, bien sûr : ce moment où le joueur comprend que sa propre toux, dans sa propre chambre, peut faire tourner la tête d'un chasseur. Il y a les longues minutes d'immobilité dans l'ombre, la manette serrée, le souffle court. Il y a la vibration qui accompagne chaque exécution, et ce bouton qu'il faut maintenir enfoncé pour aller plus loin, comme si le jeu demandait au joueur de s'engager physiquement dans ce qu'il fait faire à Cash.
+
+@art g 12
+
+Rien n'est laissé au hasard. Le jeu aurait pu déclencher les exécutions d'une simple pression. Il demande au contraire d'attendre, de tenir, de décider de prolonger. C'est une manière de rendre le joueur responsable, non par un discours, mais par un geste. On ne peut pas dire qu'on n'a pas voulu : on a gardé le doigt appuyé.
+
+C'est peut-être la leçon la plus fine de Manhunt pour qui s'intéresse au jeu vidéo comme langage. Une mécanique n'est jamais neutre. La durée d'un appui, le moment d'un choix, le silence qu'on impose au joueur : tout cela parle, et parfois plus fort que les mots.
+
 # Les gangs
 
 Starkweather a engagé plusieurs gangs pour chasser Cash, et chacun est un cauchemar différent.
@@ -95,6 +153,16 @@ Les premiers s'appellent les Hoods : des voyous de rue, mêlés à des policiers
 Au-dessus de tous, il y a les Cerberus, les mercenaires personnels de Starkweather, en uniforme noir, qui surveillent le tournage et interviennent quand les choses ne se passent pas comme prévu.
 
 Chaque gang a son territoire, son décor, sa façon de parler et de chasser. Rockstar North y a mis la même attention que pour les quartiers de ses GTA, mais dans un registre d'horreur pure. On passe d'un quartier à l'autre comme d'un film à l'autre, et chaque film est pire que le précédent.
+
+# Le mythe du snuff
+
+Le snuff movie, le film où une mort réelle est filmée pour être vendue, est une légende urbaine. On en parle depuis les années soixante-dix, on l'a cherché, on l'a craint, on a cru en trouver. Mais personne n'a jamais prouvé qu'il existait un commerce de ces films. C'est une peur plus qu'un fait : la peur que quelque part, quelqu'un paie pour voir mourir.
+
+@art 14
+
+Le cinéma s'est souvent emparé de ce mythe pour parler de lui-même. En 1960, Le Voyeur, de Michael Powell, suivait un opérateur qui filme ses victimes au moment de leur mort, et le film avait tant choqué qu'il avait presque brisé la carrière de son auteur. En 1983, Videodrome, de David Cronenberg, imaginait une émission clandestine de tortures qui transformait le corps de ceux qui la regardaient. En 1999, 8mm, de Joel Schumacher, envoyait un détective enquêter sur une bobine retrouvée chez un milliardaire mort.
+
+Manhunt appartient à cette famille. Il prend le mythe du snuff pour poser une question sur son propre médium. Le cinéma demandait : que regardes-tu ? Le jeu vidéo demande pire : que fais-tu ? Starkweather n'est pas qu'un méchant de série B. Il est l'incarnation de cette peur ancienne, et le jeu nous place exactement là où la légende situait le spectateur coupable.
 
 # La famille
 
@@ -178,6 +246,18 @@ Danny découvre peu à peu son passé. Il était un scientifique, engagé dans u
 
 Le grand secret du jeu, révélé à la fin, est que Leo n'existe pas. Il est une seconde personnalité, implantée dans l'esprit de Danny par l'expérience. L'homme qui le guidait, qui tuait avec lui, qui lui disait quoi faire, était une part de lui-même. Manhunt 2 reprend ainsi l'idée de la voix dans l'oreille, mais il la retourne vers l'intérieur. Le Réalisateur n'est plus un homme derrière des caméras. Il est dans la tête du héros.
 
+# La folie comme décor
+
+Manhunt 2 déplace l'horreur de la ville vers l'esprit. Le premier jeu montrait une ville malade. Le second montre un homme malade, et le monde à travers ses yeux.
+
+L'asile de Dixmor, au début, est un décor de cauchemar : des couloirs carrelés, des cellules capitonnées, des lumières qui clignotent, des patients qui hurlent ou chantent dans le noir. Puis, à mesure que Danny avance, la frontière entre ce qu'il vit et ce qu'il imagine devient floue. Des souvenirs surgissent, morcelés. Des visages reviennent. Des scènes se répètent avec des détails différents.
+
+@art 13
+
+Le jeu joue avec cette incertitude. Le joueur ne sait pas toujours si ce qu'il voit est réel. Et quand la vérité sur Leo éclate, tout ce qui précède change de sens : chaque conseil, chaque ordre, chaque meurtre commis à deux était l'œuvre d'un seul homme, divisé contre lui-même.
+
+C'est l'idée la plus forte de Manhunt 2, même si le jeu ne l'exploite pas toujours avec finesse. La voix qui guide, qui pousse à tuer, qui sait mieux que toi ce qu'il faut faire, peut venir de ta propre tête.
+
 # Le jeu qu'on ne voulait pas sortir
 
 La sortie de Manhunt 2 a été un combat.
@@ -189,6 +269,16 @@ Aux États-Unis, l'organisme de classification lui attribue d'abord la note rés
 Rockstar modifie le jeu. Les exécutions sont brouillées par un filtre qui les rend presque illisibles. Aux États-Unis, la nouvelle version obtient une note pour public mature et sort fin octobre 2007. Sur Wii, les exécutions se font en mimant les gestes avec la télécommande, ce qui ajoute au malaise. Au Royaume-Uni, la bataille juridique dure des mois, d'appel en révision, jusqu'à ce que le jeu obtienne enfin une classification. Il sort en octobre 2008, plus d'un an après les États-Unis.
 
 Manhunt 2 a été moins bien reçu que le premier. Beaucoup l'ont trouvé plus gratuit, moins maîtrisé. Mais son histoire de double et de mémoire volée a ses défenseurs, et sa mise en scène de la folie a des moments très forts.
+
+# Dans le catalogue de Rockstar
+
+Manhunt occupe une place à part dans l'histoire de Rockstar. Le studio s'est construit sur la provocation : les GTA, avec leur satire de l'Amérique et leur liberté de faire n'importe quoi, ont déclenché scandale après scandale. Rockstar en a fait une identité. Mais la provocation des GTA est joyeuse, ironique, pleine de musique et de soleil. Celle de Manhunt est sombre, sèche, sans humour.
+
+@art g 11
+
+Dans les mêmes années, Rockstar adapte Les Guerriers de la nuit, le film de gangs de Walter Hill, et prépare Bully, une chronique de pensionnat qui sera, elle aussi, attaquée avant même sa sortie. Manhunt est la pointe la plus noire de cette période, celle où le studio a poussé le plus loin la question de ce qu'un jeu peut montrer.
+
+Il est aussi l'un des rares jeux de Rockstar à ne pas avoir eu de descendance. GTA, Red Dead, Max Payne ont continué. Manhunt est resté une parenthèse, une cassette rangée au fond d'une étagère, qu'on ressort parfois avec précaution. Comme si le studio lui-même hésitait à la regarder à nouveau.
 
 # L'héritage
 
