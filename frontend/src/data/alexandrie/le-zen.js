@@ -51,6 +51,34 @@ Un autre kōan célèbre : un moine demande à un maître chinois si un chien po
 
 !! À RETENIR :: Un kōan n'est pas une devinette. C'est un outil pour sortir de la pensée habituelle. On ne le résout pas, on le traverse.
 
+# Va laver ton bol
+
+Les vieux recueils de kōans sont pleins de petites histoires, souvent drôles, qui disent beaucoup avec très peu.
+
+@art g 3
+
+Un moine arrive dans un monastère chinois et dit au maître Zhaozhou : je viens d'entrer ici, enseignez-moi, je vous prie. Le maître lui demande : as-tu mangé ton gruau ? Oui, répond le moine. Alors va laver ton bol, dit le maître. Le moine, dit-on, comprit à ce moment-là. L'éveil n'est pas ailleurs, dans des pensées sublimes. Il est dans le bol qu'on lave, maintenant, avec attention.
+
+Une autre histoire : un professeur savant rend visite à un maître pour apprendre le zen. Le maître lui sert du thé. Il verse, verse, la tasse est pleine, le thé déborde, il continue de verser. Le professeur s'écrie que la tasse est pleine, qu'il n'en rentrera plus. Le maître répond : comme cette tasse, tu es plein de tes opinions. Comment pourrais-je t'enseigner quoi que ce soit si tu ne vides pas d'abord ta tasse ?
+
+Ces histoires circulent depuis des siècles, sous des formes différentes. Leur vérité n'est pas historique. Elle est pratique : chacune est un petit choc qui t'oblige à regarder autrement.
+
+# Sept fois tomber
+
+Il existe au Japon un proverbe lié au daruma, la poupée ronde qui se relève toujours : tomber sept fois, se relever huit. On achète un daruma au début d'un projet difficile. Ses yeux sont blancs. On peint un œil quand on se fixe un but. On peint le second quand le but est atteint.
+
+@art g 3
+
+Ce proverbe dit bien l'esprit de la pratique zen : on ne réussit pas à méditer, on recommence. L'esprit s'égare, on revient. On s'égare encore, on revient encore. Ce n'est pas une performance, c'est un retour sans fin. Pour celui qui crée, c'est une leçon précieuse : l'œuvre ratée, l'idée qui ne vient pas, la journée perdue font partie du chemin. On se relève, on reprend le pinceau.
+
+# L'esprit qui ne s'arrête pas
+
+Au dix-septième siècle, un moine zen, Takuan Sōhō, écrivit des lettres à un grand maître de sabre, Yagyū Munenori, qui enseignait l'escrime au shogun. Il lui expliquait que le danger, pour un combattant, est que l'esprit s'arrête : sur le sabre de l'adversaire, sur sa propre peur, sur l'idée de gagner. Dès que l'esprit s'arrête sur une chose, il n'est plus libre pour le reste, et le corps réagit trop tard.
+
+@art g 1
+
+Il faut, disait-il, que l'esprit soit comme l'eau, qui ne s'arrête nulle part et remplit tout. Ces lettres ont marqué des générations de sabreurs, et bien au-delà. Un musicien qui pense à chaque note joue mal. Un dessinateur qui pense à chaque trait perd la vie de son dessin. Le travail, c'est de s'entraîner assez pour que l'esprit puisse ensuite cesser de s'arrêter.
+
 # Le jardin de pierres
 
 Le zen a laissé au Japon des jardins comme on n'en voit nulle part ailleurs. Le plus célèbre se trouve à Kyoto, dans le temple du Ryōan-ji. Un rectangle de gravier blanc, soigneusement ratissé en lignes parallèles. Quinze pierres, posées en cinq groupes, entourées de mousse. Un mur de terre. C'est tout.
