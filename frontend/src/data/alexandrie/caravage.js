@@ -58,6 +58,14 @@ Les peintres de la Renaissance cherchaient la beauté idéale, l'harmonie, la cl
 
 Certains commanditaires sont scandalisés. Des tableaux sont refusés : on trouve indigne de représenter des personnages sacrés avec des pieds sales, ou de prendre comme modèle une femme du peuple, voire une noyée repêchée dans le Tibre, disent certaines sources. Mais d'autres collectionneurs se battent pour acheter ces mêmes tableaux refusés. Le Caravage est à la fois le peintre le plus admiré et le plus contesté de Rome.
 
+# L'atelier sombre
+
+On peut imaginer l'atelier du Caravage à partir de ses tableaux et des témoignages de l'époque. Une pièce aux murs peints en noir, dit-on. Une seule ouverture en hauteur, ou une lampe placée haut, sur le côté. Les modèles posent, immobiles, pendant des heures, dans la position du tableau : un bras levé, une main tendue, un corps renversé. Le peintre travaille directement sur la toile, sans dessin préparatoire sur papier. Il incise parfois la préparation de la toile avec le manche du pinceau, pour marquer la place d'un bras ou d'une tête.
+
+@art g 5
+
+Ce n'était pas l'usage. Les peintres de son temps faisaient des dizaines de dessins, d'études, de cartons, avant de peindre. Le Caravage, lui, peignait d'après le modèle vivant, comme on prend une photographie. On le lui reprochait : il ne savait pas inventer, disaient ses rivaux, il ne savait que copier ce qu'il avait devant les yeux. Lui disait qu'il n'y avait pas de meilleur maître que la nature.
+
 # L'épée
 
 Il y a l'artiste, et il y a l'homme. Et l'homme est violent.
