@@ -62,6 +62,16 @@ Puis il y a les couleurs : des ocres, des verts tendres, des roses passés, des 
 
 Mucha a rassemblé toutes ses recettes dans un livre, en 1902, Documents décoratifs. Un catalogue de motifs, de figures, de bijoux, de meubles, d'alphabets, pour que les artisans puissent s'en servir. Il voulait que la beauté entre dans les objets de tous les jours.
 
+# L'atelier
+
+L'atelier de Mucha, rue du Val-de-Grâce, devient un lieu célèbre de Paris. Des tapis, des tentures, des objets venus de partout, un harmonium, des plantes, des costumes, des bijoux, des animaux empaillés. On y croise des peintres, des poètes, des acteurs, des musiciens. Mucha y donne des cours de dessin, notamment à de jeunes femmes venues d'Amérique et d'Angleterre, à une époque où les écoles d'art leur sont souvent fermées.
+
+@art g 5
+
+Mucha photographie beaucoup. Il fait poser ses modèles, ses amis, dans des costumes et des attitudes qu'il dessinera ensuite. Ces photographies, retrouvées plus tard, montrent l'envers du décor : de jeunes femmes en draperies, debout sur un tabouret dans un atelier encombré, qui deviendront sur l'affiche des déesses entourées d'or. On y voit aussi Gauguin, sans pantalon, jouant de l'harmonium dans l'atelier. Les photographies de Mucha sont un trésor pour comprendre comment il travaillait : d'abord regarder un vrai corps, une vraie lumière, puis transformer.
+
+Il dessine aussi des bijoux, avec le joaillier Georges Fouquet, pour qui il conçoit en 1901 une boutique entière, rue Royale, avec ses vitrines, ses meubles, ses mosaïques et un paon en bronze. La boutique a été démontée et reconstruite au musée Carnavalet, à Paris, où l'on peut encore la voir. Pour Mucha, il n'y avait pas d'art mineur. Une affiche, un bracelet, une vitrine, une toile de huit mètres : tout méritait le même soin.
+
 # L'exposition
 
 En 1900, Paris accueille l'Exposition universelle, une immense foire où le monde entier vient montrer ses inventions et ses arts. Mucha décore le pavillon de la Bosnie-Herzégovine, une province de l'empire austro-hongrois. Pour préparer ce travail, il voyage dans les Balkans. Il découvre la vie des peuples slaves du sud, leur histoire, leurs souffrances sous les empires successifs.
