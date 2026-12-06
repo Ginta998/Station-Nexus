@@ -692,30 +692,34 @@ body.clair .cosmic .comet{background:#0e0e0e;box-shadow:0 0 8px 1px rgba(14,14,1
 .vit .orb.o2{inset:-3%;animation-duration:44s;animation-direction:reverse}.vit .orb.o2 i{width:5px;height:5px;background:var(--acc);box-shadow:none;top:-2px}
 body:not(.espace) .vit .orb{display:none}
 /* ===== arrivée ===== */
-/* ===== entrée du Shop : les portes du hangar, aux couleurs de la palette choisie (--bbg, --bink, --bacc lues dans #k) ===== */
-#boot{position:fixed;inset:0;z-index:2000;pointer-events:auto;cursor:pointer;--bbg:#0a0a0a;--bink:#f1ebe0;--bink2:#9c968c;--bacc:#e2453a}
-#boot .h{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-  repeating-linear-gradient(0deg,transparent 0 46px,color-mix(in srgb,var(--bink) 7%,transparent) 46px 47px,rgba(0,0,0,.25) 47px 49px),
-  linear-gradient(180deg,color-mix(in srgb,var(--bbg) 92%,var(--bink)),var(--bbg));transition:transform 1s cubic-bezier(.75,0,.2,1)}
-#boot .h.t{top:0;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--bink) 18%,transparent)}#boot .h.b{bottom:0;box-shadow:inset 0 1px 0 rgba(0,0,0,.6)}
-#boot .seam{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--bacc);box-shadow:0 0 18px 2px var(--bacc),0 0 60px 6px color-mix(in srgb,var(--bacc) 45%,transparent);transform:scaleX(0);animation:lnx 1.1s cubic-bezier(.7,0,.2,1) .2s forwards;transition:opacity .4s}
-#boot.out .h.t{transform:translateY(-100%)}#boot.out .h.b{transform:translateY(100%)}#boot.out .seam{opacity:0}
-#boot .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--bink);transition:opacity .3s,transform .5s;width:min(540px,88vw);z-index:2}
-#boot.out .c{opacity:0;transform:translate(-50%,-50%) scale(1.06)}
-#boot .c small{display:block;font:500 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--bink2)}
-#boot .c b{display:block;font:400 clamp(26px,6vw,46px)/1 Michroma,sans-serif;letter-spacing:.14em;margin:16px 0 18px;text-shadow:0 0 30px color-mix(in srgb,var(--bacc) 30%,transparent)}
+/* ===== entrée du Shop : Bunny ouvre la boutique (couleurs de la palette choisie : --bbg, --bink, --bacc lues dans #k) ===== */
+#boot{position:fixed;inset:0;z-index:2000;pointer-events:auto;cursor:pointer;--bbg:#0a0a0a;--bink:#f1ebe0;--bink2:#9c968c;--bacc:#e2453a;
+  background:radial-gradient(60% 50% at 50% 46%,color-mix(in srgb,var(--bacc) 22%,transparent),transparent 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--bbg);
+  transition:clip-path .9s cubic-bezier(.7,0,.2,1);clip-path:circle(150% at 50% 44%)}
+#boot.out{clip-path:circle(0% at 50% 44%)}
+#boot .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--bink);opacity:.5;animation:bTw 3s ease-in-out infinite}
+@keyframes bTw{50%{opacity:.1}}
+#boot .stage{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(300px,62vw);aspect-ratio:1}
+#boot .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--bacc);box-shadow:0 0 30px color-mix(in srgb,var(--bacc) 55%,transparent),inset 0 0 40px color-mix(in srgb,var(--bacc) 30%,transparent);transform:scale(0);animation:bRing .7s cubic-bezier(.2,1.3,.4,1) .15s forwards}
+#boot .ring.b{inset:-14%;border-width:1px;border-style:dashed;opacity:.5;animation:bRing .8s cubic-bezier(.2,1.3,.4,1) .3s forwards,bSpin 18s linear infinite}
+@keyframes bRing{to{transform:scale(1)}}@keyframes bSpin{to{rotate:360deg}}
+#boot .hole{position:absolute;inset:6%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--bacc) 35%,var(--bbg)),var(--bbg) 72%);transform:scale(0);animation:bRing .6s cubic-bezier(.2,1.2,.4,1) .35s forwards}
+#boot .bun{position:absolute;left:50%;bottom:-6%;width:86%;transform:translate(-50%,110%);animation:bRise .9s cubic-bezier(.2,1.25,.4,1) .75s forwards;filter:drop-shadow(0 16px 20px rgba(0,0,0,.5))}
+#boot .bun img{display:block;width:100%;height:auto;animation:bFloat 2.6s ease-in-out 1.7s infinite}
+@keyframes bRise{to{transform:translate(-50%,0)}}@keyframes bFloat{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+#boot .say{position:absolute;left:calc(50% + min(150px,31vw) - 8px);top:calc(44% - min(150px,31vw));max-width:min(240px,46vw);padding:12px 14px;border-radius:14px 14px 14px 4px;background:var(--bink);color:var(--bbg);font:600 14px/1.35 Lexend,sans-serif;box-shadow:0 14px 30px -12px rgba(0,0,0,.6);opacity:0;transform:scale(.6);transform-origin:0 100%;animation:bSay .45s cubic-bezier(.2,1.4,.4,1) 1.5s forwards}
+#boot .say small{display:block;font:700 9px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--bacc);margin-bottom:4px}
+@keyframes bSay{to{opacity:1;transform:none}}
+@media (max-width:600px){#boot .say{left:50%;top:auto;bottom:calc(56% + min(150px,31vw));transform-origin:50% 100%;translate:-50% 0;border-radius:14px}}
+#boot .c{position:absolute;left:50%;top:calc(44% + min(150px,31vw) + 28px);translate:-50% 0;text-align:center;color:var(--bink);width:min(520px,88vw);opacity:0;animation:bSay .5s ease .9s forwards}
+#boot .c b{display:block;font:400 clamp(22px,4.6vw,34px)/1 Michroma,sans-serif;letter-spacing:.14em}
 #boot .c b i{font-style:normal;color:var(--bacc)}
-#boot .slots{display:flex;justify-content:center;gap:10px;margin:0 0 16px}
-#boot .slots span{width:42px;height:54px;border-radius:4px;border:1px solid color-mix(in srgb,var(--bink) 22%,transparent);display:grid;place-items:center;font:900 20px "Zen Kaku Gothic New",sans-serif;color:color-mix(in srgb,var(--bink) 25%,transparent);background:color-mix(in srgb,var(--bink) 4%,transparent);transition:all .35s;position:relative}
-#boot .slots span::after{content:"";position:absolute;left:6px;right:6px;bottom:5px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--bink) 15%,transparent);transition:background .35s}
-#boot .slots span.on{color:var(--bink);border-color:var(--mc);box-shadow:0 0 0 1px var(--mc),0 10px 24px -10px var(--mc);transform:translateY(-3px)}
-#boot .slots span.on::after{background:var(--mc)}
-#boot .ln{height:1px;background:var(--bink);transform:scaleX(0);animation:lnx .9s cubic-bezier(.7,0,.2,1) forwards}
-#boot .ln.r{background:var(--bacc);animation-delay:.15s;margin-top:6px;height:2px}
-@keyframes lnx{to{transform:scaleX(1)}}
-#boot .row{display:flex;justify-content:space-between;margin-top:12px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--bink2)}
-@media (prefers-reduced-motion:reduce){#boot .h,#boot .c{transition:none}#boot .seam,#boot .ln{animation:none;transform:none}}
+#boot .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--bink2)}
+#boot .bar{flex:1;height:2px;background:color-mix(in srgb,var(--bink) 14%,transparent);position:relative;overflow:hidden}
+#boot .bar i{position:absolute;inset:0;background:var(--bacc);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .2s}
+#boot .skip{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));font:500 10px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--bink2)}
+@media (prefers-reduced-motion:reduce){#boot *{animation-duration:.01s!important;animation-delay:0s!important}#boot{transition:none}}
 .wipe{position:fixed;inset:0;z-index:1500;pointer-events:none;background:var(--acc);transform:scaleY(0)}
 .sec{position:relative;border-top:0!important}
 .sec::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform 1.1s cubic-bezier(.7,0,.2,1)}
@@ -1230,12 +1234,14 @@ const GLY='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#+';
 function scramble(el,ms=650){if(!el||el._scr)return;const nodes=[];const walk=n=>{n.childNodes.forEach(c=>{if(c.nodeType===3&&c.textContent.trim())nodes.push(c);else if(c.nodeType===1&&c.tagName!=='SMALL')walk(c)})};walk(el);if(!nodes.length)return;el._scr=1;
  const src=nodes.map(n=>n.textContent),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);nodes.forEach((n,i)=>{const s=src[i],L=s.length,cut=Math.floor(L*k);n.textContent=s.slice(0,cut)+[...s.slice(cut)].map(ch=>ch===' '?' ':GLY[Math.random()*GLY.length|0]).join('')});if(k<1)requestAnimationFrame(f)})(t0)}
 function scrAll(){$$('.chero h1,.imm h1').forEach(e=>scramble(e))}
-function boot(){try{if(sessionStorage.getItem('nx-boot'))return;sessionStorage.setItem('nx-boot','1')}catch(e){}const b=document.createElement('div');b.id='boot';const kc=getComputedStyle(document.getElementById('k')||document.body);for(const[v,k]of[['--bbg','--bg'],['--bink','--ink'],['--bink2','--ink2'],['--bacc','--acc']]){const x=kc.getPropertyValue(k).trim();if(x)b.style.setProperty(v,x)}
- const SL=[...FEAT,'drive','news'].filter((x,k,a)=>byId(x)&&a.indexOf(x)===k).slice(0,5);
- b.innerHTML=`<div class="h t"></div><div class="h b"></div><div class="seam"></div><div class="c"><small>STATION NEXUS · BOUTIQUE</small><b>NEXUS<i>/</i>SHOP</b><div class="slots">${SL.map(x=>`<span style="--mc:${byId(x).c}">${byId(x).j}</span>`).join('')}</div><div class="ln"></div><div class="ln r"></div><div class="row"><span id="bt">AMARRAGE</span><span id="bp">000</span></div></div>`;document.body.append(b);
- const tt=b.querySelector('b');tt.style.opacity=0;setTimeout(()=>{tt.style.transition='opacity .3s';tt.style.opacity=1;scramble(tt,1000)},250);
- const L=['AMARRAGE','CATALOGUE','TES MODULES','OUVERTURE'];const sl=[...b.querySelectorAll('.slots span')];const T=1900,t0=performance.now();const iv=setInterval(()=>{const p=Math.min(100,Math.round((performance.now()-t0)/T*100));b.querySelector('#bp').textContent=String(p).padStart(3,'0');b.querySelector('#bt').textContent=L[Math.min(3,p/34|0)];sl.forEach((x,k)=>x.classList.toggle('on',p>=(k+1)*(100/(sl.length+1))));if(p>=100){clearInterval(iv);setTimeout(end,350)}},40);
- let done=false;const end=()=>{if(done)return;done=true;clearInterval(iv);b.classList.add('out');setTimeout(()=>{scrAll()},250);setTimeout(()=>b.remove(),900)};b.onclick=end}
+function boot(){try{if(sessionStorage.getItem('nx-boot'))return;sessionStorage.setItem('nx-boot','1')}catch(e){}const b=document.createElement('div');b.id='boot';
+ const kc=getComputedStyle(document.getElementById('k')||document.body);for(const[v,k]of[['--bbg','--bg'],['--bink','--ink'],['--bink2','--ink2'],['--bacc','--acc']]){const x=kc.getPropertyValue(k).trim();if(x)b.style.setProperty(v,x)}
+ const st=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:-${(Math.random()*3).toFixed(1)}s"></i>`).join('');
+ const nw=M.filter(m=>m.nw)[0];const hello=nw?`Nouveau : ${nw.n} est arrivé. Viens voir !`:'Bienvenue au Nexus Shop !';
+ b.innerHTML=`<div class="stars">${st}</div><div class="stage"><span class="ring b"></span><span class="ring"></span><div class="hole"><div class="bun"><img src="${CB.wave}" alt=""></div></div></div><p class="say"><small>COSMIC BUNNY</small>${hello}</p><div class="c"><b>NEXUS<i>/</i>SHOP</b><div class="row"><span id="bt">J’OUVRE</span><span class="bar"><i></i></span><span id="bp">000</span></div></div><span class="skip">TOUCHE POUR ENTRER</span>`;document.body.append(b);
+ const L=['J’OUVRE','LES RAYONS','TES MODULES','C’EST PRÊT'];const T=2600,t0=performance.now();const im=b.querySelector('.bun img');
+ const iv=setInterval(()=>{const p=Math.min(100,Math.round((performance.now()-t0)/T*100));b.querySelector('#bp').textContent=String(p).padStart(3,'0');b.querySelector('.bar').style.setProperty('--p',p/100);b.querySelector('#bt').textContent=L[Math.min(3,p/34|0)];if(p>=100){clearInterval(iv);im.src=CB.excited||CB.thumbs;setTimeout(end,550)}},40);
+ let done=false;const end=()=>{if(done)return;done=true;clearInterval(iv);b.classList.add('out');setTimeout(()=>{scrAll()},250);setTimeout(()=>b.remove(),950)};b.onclick=end}
 async function wipe(fn){const w=document.createElement('div');w.className='wipe';document.body.append(w);await w.animate([{transform:'scaleY(0)',transformOrigin:'50% 100%'},{transform:'scaleY(1)',transformOrigin:'50% 100%'}],{duration:220,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).finished;fn();await w.animate([{transform:'scaleY(1)',transformOrigin:'50% 0%'},{transform:'scaleY(0)',transformOrigin:'50% 0%'}],{duration:320,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).finished;w.remove()}
 
 /* ---------- Bunny : la même bulle que dans la Station (conseil suivant, moins de conseils) ---------- */

@@ -53,7 +53,7 @@ import NewsletterView from "@/components/atelier/NewsletterView";
 import StatsView from "@/components/atelier/StatsView";
 import PublishView from "@/components/atelier/PublishView";
 import NetworkView from "@/components/atelier/NetworkView";
-import { PublishHost, oeuvreOfCreation, oeuvreFromCreation } from "@/components/atelier/StationLink";
+import { PublishHost, oeuvreOfCreation, oeuvreFromCreation, goStation } from "@/components/atelier/StationLink";
 import { getCreation } from "@/lib/api";
 
 const Dock = ({ icon, label, sub, on, onClick, testid, color, kanji, badge, drop, menu }) => (
@@ -171,7 +171,7 @@ export default function AtelierApp({ onLeave }) {
   const [menuEd, setMenuEd] = useState(null);
   useEffect(() => { const h = (e) => setMenuEd(e.detail || {}); window.addEventListener("nx-menu-edit", h); return () => window.removeEventListener("nx-menu-edit", h); }, []);
   const menuFor = (p) => pageMenu({ at, menu, save: saveMenu, p, openEditor: setMenuEd });
-  const openPage = (p) => (p === "@focus" ? (sfx("select"), setFocusMode(true)) : p === "@bunny" ? (sfx("select"), setBunny((b) => !b)) : go({ name: p }));
+  const openPage = (p) => (p === "@focus" ? (sfx("select"), setFocusMode(true)) : p === "@bunny" ? (sfx("select"), setBunny((b) => !b)) : p === "@shop" ? (sfx("select"), goStation("/shop")) : go({ name: p }));
   const dockOf = (e) => { const p = e.pages[0]; const here = pageOf(view.name); return (
     <Dock key={e.id} icon={p === "@bunny" && e.pages.length === 1 && !e.icon && !menu.icons?.["@bunny"] ? <PiRabbit size={18} /> : <EntryIcon e={e} menu={menu} pack={atPack || undefined} />} label={entryLabel(e)} sub={entrySub(e)}
       badge={(e.pages.includes("inbox") ? inbox.length : 0) + (e.pages.includes("tasks") ? at.tasks.filter((t) => !t.done).length : 0)}

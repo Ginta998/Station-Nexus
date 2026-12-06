@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import {
   IoPlanetOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
-  IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline,
+  IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
@@ -16,7 +16,7 @@ import "@/components/atelier/groups.css";
 // Chaque page garde son adresse (go({ name: "stats" }) marche toujours). Le menu, lui, est une liste d'« espaces » :
 // un espace = une ou plusieurs pages ; à plusieurs, des onglets en haut passent de l'une à l'autre.
 // On peut séparer une page, la masquer, créer un espace, y ranger d'autres pages, renommer, réordonner.
-// "@focus" et "@bunny" ne sont pas des pages : ils ouvrent le mode Focus et Bunny.
+// "@focus", "@bunny" et "@shop" ne sont pas des pages : ils ouvrent le mode Focus, Bunny et le Nexus Shop.
 export const PAGES = {
   home: { label: "Pont", sub: "POSTE DE COMMANDEMENT", ic: "at-pont", Icon: IoPlanetOutline, kj: "艦" },
   universes: { label: "Nexus Drive", tab: "Mondes et fichiers", sub: "MONDES, ŒUVRES & FICHIERS", ic: "at-drive", Icon: IoGridOutline, kj: "界" },
@@ -26,6 +26,7 @@ export const PAGES = {
   vision: { label: "Vision", sub: "CAP · PISTES · CONSEILS", ic: "at-vision", Icon: IoTelescopeOutline, kj: "志" },
   bureau: { label: "Bureau", tab: "Outils", sub: "MES OUTILS À BORD", ic: "at-bureau", Icon: IoAppsOutline, kj: "机" },
   "@focus": { label: "Focus", sub: "ESPACE IMMERSIF", ic: "at-focus", Icon: IoMoonOutline, kj: "禅" },
+  "@shop": { label: "Nexus Shop", sub: "MODULES · THÈMES", ic: "at-shop", Icon: IoStorefrontOutline, kj: "店" },
   "@bunny": { label: "Bunny", sub: "MON COPILOTE", Icon: IoSparklesOutline, kj: "兎" },
   cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] },
   radio: { label: "Radio", sub: "MA RADIO NEXUS", ic: "at-radio", Icon: IoRadioOutline, kj: "音" },
@@ -56,6 +57,7 @@ export const DEFAULT_MENU = { v: 1, hidden: [], icons: {}, entries: [
   { id: "journal", pages: ["journal"] },
   { id: "carnet", pages: ["carnet"] },
   { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter", "network"] },
+  { id: "shop", pages: ["@shop"] },
   { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · DEV", pages: ["settings", "devlog"], foot: true },
 ] };
 
@@ -163,7 +165,7 @@ export function GroupTabs({ view, go, onFocus, onBunny, badges = {}, menu, menuF
   return (
     <nav className="at-gtabs" role="tablist" data-testid={`atelier-group-${e.id}`}>
       {e.pages.map((k) => (
-        <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? "on" : ""} onClick={() => (k === "@focus" ? onFocus() : k === "@bunny" ? onBunny() : go({ name: k }))} {...(menuFor ? pressMenu(menuFor(k)) : {})} data-testid={`atelier-gtab-${k.replace("@", "")}`}>
+        <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? "on" : ""} onClick={() => (k === "@focus" ? onFocus() : k === "@bunny" ? onBunny() : k === "@shop" ? window.dispatchEvent(new CustomEvent("at-station-go", { detail: { url: "/shop" } })) : go({ name: k }))} {...(menuFor ? pressMenu(menuFor(k)) : {})} data-testid={`atelier-gtab-${k.replace("@", "")}`}>
           <RefIcon r={pageIconRef(menu, k)} pack={pack} size={15} fallback={k} />{tabLabel(k)}{badges[k] ? <i>{badges[k]}</i> : null}
         </button>))}
     </nav>

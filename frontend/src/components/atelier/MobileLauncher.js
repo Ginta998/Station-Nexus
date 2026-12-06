@@ -1,3 +1,4 @@
+import { goStation } from "@/components/atelier/StationLink";
 import { useAtelierMenu, pageOf, entryIcon, entryLabel, pageMenu, PAGES, iconRefOf, RefIcon } from "@/components/atelier/groups";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { useEffect, useRef, useState } from "react";
@@ -37,13 +38,13 @@ export default function MobileLauncher({ ctx, view, onLeave, onBunny, onFocus, o
   const inbox = ctx.at.items.filter((i) => !i.universe_id && !i.fields?.template && !i.fields?.alexandrie && !i.fields?.vision).length;
   // Les espaces suivent le menu de l'Atelier (Réglages › Organiser le menu)
   const [menu, saveMenu] = useAtelierMenu(ctx.at);
-  const COL = { home: "#dcbd82", universes: "#64cad8", inbox: "#9ad0ff", templates: "#b98cff", tasks: "#6ad98c", bureau: "#ff9f68", "@focus": "#c9a86a", "@bunny": "#ffd36a", cinema: "#e0b15a", radio: "#5fb0d9", salon: "#ff6b9d", arcade: "#a58bff", alexandrie: "#d9b98c", journal: "#e9b04d", publish: "#7bd88f", stats: "#8ab4f8", newsletter: "#f28b82", network: "#8fd3ff", settings: "#c7b3ff", devlog: "#8ce0b0" };
+  const COL = { home: "#dcbd82", universes: "#64cad8", inbox: "#9ad0ff", templates: "#b98cff", tasks: "#6ad98c", bureau: "#ff9f68", "@focus": "#c9a86a", "@bunny": "#ffd36a", "@shop": "#e2453a", cinema: "#e0b15a", radio: "#5fb0d9", salon: "#ff6b9d", arcade: "#a58bff", alexandrie: "#d9b98c", journal: "#e9b04d", publish: "#7bd88f", stats: "#8ab4f8", newsletter: "#f28b82", network: "#8fd3ff", settings: "#c7b3ff", devlog: "#8ce0b0" };
   const cur = pageOf(view.name);
   const SPACES = menu.entries.map((e) => { const p = e.pages[0]; const P = entryIcon(e); return {
     k: e.id, ic: P.ic, r: iconRefOf(menu, e), label: e.label || (e.pages.length > 1 ? entryLabel(e) : PAGES[p]?.tab || entryLabel(e)), c: COL[e.icon || p] || "#9fb4ff", Icon: P.Icon,
     badge: e.pages.includes("inbox") ? inbox : 0, p,
     on: (focusMode && e.pages.includes("@focus")) || (bunny && e.pages.includes("@bunny")) || (!focusMode && !bunny && e.pages.includes(cur)),
-    act: p === "@bunny" ? onBunny : p === "@focus" ? onFocus : () => ctx.go({ name: p }) }; });
+    act: p === "@bunny" ? onBunny : p === "@focus" ? onFocus : p === "@shop" ? () => goStation("/shop") : () => ctx.go({ name: p }) }; });
 
   // Ouverture d'un espace : léger flash à la couleur de l'espace, puis navigation (court et fluide).
   const launch = (s) => {

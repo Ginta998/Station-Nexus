@@ -10,11 +10,12 @@
      "Essayer le Carnet depuis le Nexus Shop ouvre la vraie application : les six modèles à feuilleter, les pinceaux, l'écriture, la création de ton propre carnet. Rien n'est gardé, et « Installer » est à portée de main.",
      "Étagère des carnets façon Paper : les carnets défilent, celui du milieu s'ouvre en éventail sur ses pages, avec Feuilleter, Dessiner, Publier et Nouveau carnet.",
      "Après une installation, Bunny l'annonce au retour sur la Station, puis une fois dans l'Atelier avec un bouton pour ouvrir le module.",
-     "Nexus Shop : le Carnet rejoint l'affiche « À la une », et une rangée « Nouveautés » montre les derniers modules et lots, avec un badge « Nouveau »."
+     "Nexus Shop : le Carnet rejoint l'affiche « À la une », et une rangée « Nouveautés » montre les derniers modules et lots, avec un badge « Nouveau ».",
+     "Le Nexus Shop s'ouvre depuis le menu de l'Atelier (icône dans les 12 packs)."
     ],
     "Amélioré": [
      "Le Carnet est une page de l'Atelier comme les autres : même en-tête, le décor de l'Atelier derrière, plus de bouton de thème ni de vues de démonstration. Dessiner et lire passent en plein écran.",
-     "Entrée du Nexus Shop refaite : portes de hangar texturées, faisceau lumineux, cases des modules qui s'allument. Elle suit la palette choisie dans le Shop au lieu de rester rouge.",
+     "Entrée du Nexus Shop refaite avec Bunny : un portail s'ouvre, Bunny en sort, fait coucou et annonce la dernière nouveauté. Elle suit la palette choisie dans le Shop.",
      "Les fiches dont l'essai n'est pas encore complet disent « Aperçu » au lieu de promettre un essai."
     ],
     "Sécurité": [
@@ -2680,6 +2681,12 @@
    "id": "n37",
    "t": "Essai réel pour chaque module du Nexus Shop (comme le Carnet)",
    "cat": "Nexus Shop",
+   "status": "todo"
+  },
+  {
+   "id": "n38",
+   "t": "Format livre (lecteur du Carnet) pour tous les livres : Alexandrie, œuvres, journal",
+   "cat": "Lecture",
    "status": "todo"
   }
  ]

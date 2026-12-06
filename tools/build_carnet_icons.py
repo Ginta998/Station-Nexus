@@ -125,4 +125,21 @@ svg2png(HN + "/book-bookmark-solid.svg", f"{OUT}/bloc/at-carnet.png")
 body = re.search(r"<svg[^>]*>(.*)</svg>", open(f"{LU}/notebook-text.svg").read(), re.S).group(1).replace("currentColor", "#000")
 open("/tmp/ic/_c/hud_at-carnet.svg", "w").write(HUD % body); svg2png("/tmp/ic/_c/hud_at-carnet.svg", f"{OUT}/hud/at-carnet.png")
 open("/tmp/ic/_c/hexa_at-carnet.svg", "w").write(HEXA % MC["notebook-2-fill"]["body"].replace("currentColor", "#000")); svg2png("/tmp/ic/_c/hexa_at-carnet.svg", f"{OUT}/hexa/at-carnet.png")
-print("ok", len(NAMES) + 1, "icônes × 12 packs")
+
+# ---------- L'accès au Nexus Shop depuis l'Atelier (at-shop) ----------
+import glob as _g
+a = Image.open(_g.glob(GI + "*/shop.png")[0]).convert("RGBA").split()[3]; mask_save(trim_square(a), f"{OUT}/arrondi/at-shop.webp", 96, "webp")
+a = white_only(PX + "Map_Markers_Building_Shop_Storefront.png")
+for pk in ("pixel", "cyber"): mask_save(a, f"{OUT}/{pk}/at-shop.png", 64, "png")
+a = Image.open(HD + "stuff/Stall1.png").convert("L").point(lambda v: 0 if v < 60 else min(255, int((v - 60) * 1.4))); mask_save(trim_square(a, .08), f"{OUT}/carnet/at-shop.webp", 112, "webp")
+for pk, (lib, i) in {"pinceau": ("pinceau", 11), "craie": ("craie", 56), "aventure": ("rpg", 7), "objets": ("essentiel", 62)}.items():
+    m = meta[lib]; sheet = Image.open(os.path.join(LIB, lib + ".webp")).convert("RGBA"); cols = m.get("cols", 16)
+    a = sheet.crop(((i % cols) * 64, (i // cols) * 64, (i % cols) * 64 + 64, (i // cols) * 64 + 64)).resize((112, 112), Image.NEAREST if lib == "essentiel" else Image.LANCZOS).split()[3]
+    if lib == "essentiel": a = a.point(lambda v: 0 if v == 0 else min(255, v * 2 + 90))
+    mask_save(a, f"{OUT}/{pk}/at-shop.webp", 112, "webp")
+svg2png(f"{PA}/shopping-bag.svg", f"{OUT}/8bit/at-shop.png")
+svg2png(HN + "/shop-solid.svg", f"{OUT}/bloc/at-shop.png")
+body = re.search(r"<svg[^>]*>(.*)</svg>", open(f"{LU}/store.svg").read(), re.S).group(1).replace("currentColor", "#000")
+open("/tmp/ic/_c/hud_at-shop.svg", "w").write(HUD % body); svg2png("/tmp/ic/_c/hud_at-shop.svg", f"{OUT}/hud/at-shop.png")
+open("/tmp/ic/_c/hexa_at-shop.svg", "w").write(HEXA % MC["shop-fill"]["body"].replace("currentColor", "#000")); svg2png("/tmp/ic/_c/hexa_at-shop.svg", f"{OUT}/hexa/at-shop.png")
+print("ok", len(NAMES) + 2, "icônes × 12 packs")
