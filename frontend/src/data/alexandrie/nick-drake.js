@@ -12,7 +12,7 @@ const book = {
   text: String.raw`
 # Face A — Rangoon
 
-Pose l'aiguille sur le premier disque. Une guitare acoustique, jouée avec les doigts, des notes qui ruissellent comme de l'eau. Puis une voix, très douce, très proche, presque timide, qui chante comme si elle ne voulait réveiller personne. Puis des cordes, un violoncelle, des violons, qui entrent comme une brume. Les paroles parlent de feuilles, de rivières, de la lune, d'un homme qui ne sait pas où il va. Tu baisses le son de tout le reste. Tu écoutes.
+Pose l'aiguille sur le premier disque. Une guitare acoustique, jouée avec les doigts, des notes qui ruissellent comme de l'eau. Puis une voix, très douce, très proche, presque timide, qui chante comme si elle ne voulait réveiller personne. Puis des cordes, un violoncelle, des violons, qui entrent comme une brume. Les paroles parlent de feuilles, de rivières, de la lune, d'un homme qui ne sait pas où il va. Tu baisses le son de tout le reste. Tu éteins la lumière, peut-être. Tu écoutes.
 
 @art g 1
 
