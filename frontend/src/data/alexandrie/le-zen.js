@@ -109,6 +109,14 @@ Il y explique une idée essentielle : l'esprit de débutant. Dans l'esprit du d�
 
 Le zen occidental a parfois été mal compris, réduit à une mode, à un mot pour vendre des bougies ou des applications de relaxation. Le mot zen, en français, veut aujourd'hui dire calme, détendu. Ce n'est pas faux, mais c'est très loin de la rigueur des monastères, où l'on se lève à quatre heures du matin pour s'asseoir dans le froid pendant des heures.
 
+# Le visage de Hakuin
+
+Hakuin, le maître du kōan de la main unique, était aussi peintre. Mais pas un peintre sérieux et solennel. Il a peint, à l'encre, des centaines de figures drôles, presque des caricatures : des daruma aux yeux exorbités, des personnages ventrus et rieurs, des souris, des insectes, des calligraphies énormes et maladroites. Il les donnait aux paysans et aux gens simples qui venaient le voir.
+
+@art g 3
+
+Pour Hakuin, le zen n'était pas réservé aux moines savants. Il devait parler à tout le monde, avec humour. Ses peintures sont aujourd'hui exposées dans les musées du monde entier. Elles rappellent que la profondeur n'a pas besoin d'être grave.
+
 # Ce que le zen apporte à celui qui crée
 
 Tu n'as pas besoin de devenir bouddhiste pour tirer quelque chose du zen. Voici quelques exercices, pour celui qui crée.
