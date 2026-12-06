@@ -109,6 +109,14 @@ Un portrait posthume le montre en moine, la tête rasée, assis, paisible. Ses �
 
 Dix ans après sa mort, le Japon s'ouvre au monde. Des milliers d'estampes partent pour l'Europe, parfois utilisées comme papier d'emballage pour des porcelaines. Les artistes de Paris, de Londres, d'Amsterdam les découvrent avec stupeur. Les impressionnistes, Whistler, Van Gogh, Toulouse-Lautrec en tirent des leçons : les aplats de couleur, les cadrages audacieux, la vie quotidienne comme sujet digne de l'art. On appellera cela le japonisme.
 
+# Aujourd'hui
+
+On peut encore marcher sur le Tōkaidō. Une grande partie est devenue une autoroute et une ligne de train à grande vitesse, mais certains tronçons de l'ancienne route, pavés de pierres et bordés de cèdres, existent toujours. Des marcheurs les parcourent, une estampe de Hiroshige à la main, pour retrouver le point de vue exact.
+
+@art g 2
+
+Les musées du monde entier conservent ses estampes. Les premières impressions, rares et fragiles, se vendent très cher. Les autres continuent d'être reproduites partout, sur des affiches, des tasses, des carnets. Le pont sous la pluie est devenu l'une des images les plus connues du Japon. Pas mal pour une feuille vendue au prix d'un bol de nouilles.
+
 # Ce que t'apprend Hiroshige
 
 Si tu dessines, regarde le temps qu'il fait. Une même rue n'est pas la même sous la pluie, sous la neige, à l'aube, à minuit. Le temps donne l'émotion. Et mets toujours quelqu'un dans ton paysage, même tout petit, même de dos : c'est par lui que le spectateur entre.
