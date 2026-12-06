@@ -118,6 +118,8 @@ Si tu dessines, Kim Jung Gi peut te décourager : personne, ou presque, ne dessi
 @art g 1
 
 Observe tout, tout le temps. Dessine ce que tu vois, encore et encore, jusqu'à ce que ta main s'en souvienne. Remplis des carnets, même maladroits, même inutiles. Construis ta propre bibliothèque de formes. Et un jour, peut-être, tu pourras poser ton crayon sur une feuille blanche, sans savoir exactement ce qui va venir, et faire confiance à tout ce que tu as regardé pendant des années. Le dessin, à la fin, est une manière de se souvenir du monde.
+
+Et quand tu doutes, souviens-toi de cet homme souriant devant sa feuille blanche, qui commençait toujours par un seul petit détail, sans savoir où il allait, et qui finissait par y faire tenir le monde entier. Commence par une main. Le reste viendra.
 `,
 };
 export default book;
