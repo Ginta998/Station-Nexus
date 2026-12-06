@@ -83,6 +83,36 @@ Morte cache le pire : il vient du Pilier des Crânes, une colonne de têtes de m
 
 Chacun d'eux est le fruit d'une décision prise par une ancienne incarnation du Sans-Nom. Le jeu est, au fond, un procès : celui d'un homme qui doit répondre de tous les autres qu'il a été.
 
+# Morte, le crâne qui parle
+
+De tous les compagnons du Sans-Nom, il y en a un qu'on rencontre dès les premières secondes, et qu'on n'oublie jamais : Morte. Un crâne. Un crâne flottant, bavard, sarcastique, qui vole à côté de toi et commente tout.
+
+@art g 1
+
+Morte est le premier visage que voit le Sans-Nom en se réveillant sur sa table de la Morgue. Il lui explique où il est, lui donne quelques conseils, se moque de lui, drague tout ce qui passe, et ment, beaucoup. Il est drôle, et dans un jeu aussi sombre, cette drôlerie est un souffle d'air. Mais Morte a un secret, comme tous ceux qui entourent le Sans-Nom. Il sait des choses sur ses vies passées qu'il ne dit pas. Et sa présence aux côtés du héros n'est pas tout à fait un hasard.
+
+Il est l'exemple parfait de ce que Planescape fait de ses personnages : chacun commence comme une silhouette pittoresque, un crâne qui parle, une démone chaste, un githzerai silencieux, un homme en feu, et chacun se révèle, au fil des conversations, porteur d'une histoire profonde, souvent tragique, toujours liée à celle du Sans-Nom.
+
+# Un jeu fait de mots
+
+Planescape: Torment est un des jeux les plus écrits de l'histoire. Il contient une quantité de texte immense, plus que beaucoup de romans réunis. Les dialogues s'étendent sur des pages, avec des dizaines de réponses possibles, des branches, des souvenirs qui reviennent, des descriptions de gestes et de pensées.
+
+@art g 2
+
+Dans la plupart des jeux de rôle de son époque, on avance en se battant. Dans Planescape, on avance en parlant. Presque tous les problèmes peuvent se résoudre par la conversation, la ruse, la persuasion, la mémoire. Certains des moments les plus intenses du jeu sont de simples échanges, des dialogues où le Sans-Nom affronte ce qu'il a été, ce qu'il a fait, ceux qu'il a trahis.
+
+Et ces mots ont un poids. Ce que tu dis change qui tu es. Le jeu suit ton alignement, la nature morale de ton personnage, au fil de tes réponses. Mentir, promettre, trahir, consoler : chaque choix laisse une trace. C'est un jeu où le langage est l'action principale, et c'est pour cela que tant d'écrivains de jeux vidéo le citent comme une révélation.
+
+# Le moteur et l'époque
+
+Planescape: Torment sort en 1999, développé par Black Isle Studios, la division d'Interplay qui a aussi créé Fallout. Il utilise le moteur Infinity Engine, celui de Baldur's Gate : une vue isométrique, des décors peints à la main, des combats en temps réel qu'on peut mettre en pause.
+
+@art g 3
+
+Mais là où Baldur's Gate raconte une aventure de fantasy classique, avec ses elfes, ses dragons et ses donjons, Planescape prend tous les codes du genre pour les retourner. Le héros n'est pas un jeune élu, mais un immortel amnésique et couvert de cicatrices. L'épée magique n'est pas le meilleur trésor, et les combats ne sont pas le cœur du jeu. Le décor n'est pas une forêt enchantée, mais une ville impossible, à la croisée de tous les mondes.
+
+À sa sortie, il se vend modestement. Puis il devient une légende. En 2017, une réédition améliorée le rend à nouveau accessible, et une nouvelle génération de joueurs découvre pourquoi tant de créateurs le considèrent comme un des sommets de l'écriture dans le jeu vidéo.
+
 # Les anciennes vies
 
 Peu à peu, le Sans-Nom retrouve des fragments. Il découvre qu'il a été, selon les vies, un homme bon, un homme cruel, un homme calculateur, un homme paranoïaque.

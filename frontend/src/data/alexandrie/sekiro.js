@@ -73,6 +73,38 @@ C'est une nuit d'été. Des lanternes rouges dans les jardins, des ponts de bois
 
 Ce soir-là, le Loup a échoué. Il a été laissé pour mort, et Kuro a été emmené au château. C'est cette faute qu'il porte au fond du puits. Plus tard, en retournant dans ce souvenir avec ce qu'il a appris, il comprendra qui avait organisé l'attaque. Le domaine Hirata n'était pas un hasard : c'était un piège tendu pour s'emparer de l'enfant. Et celui qui l'avait tendu, c'était son propre père.
 
+# La posture
+
+Le cœur de Sekiro n'est pas la barre de vie de l'ennemi. C'est sa posture.
+
+Chaque combattant, le Loup comme ses adversaires, a une jauge d'équilibre. Chaque coup qu'il encaisse, chaque attaque qu'il bloque, chaque parade qu'il subit la fait monter. Quand elle est pleine, le combattant vacille, perd sa garde, et s'ouvre à un coup mortel, une exécution d'un seul geste. Même les ennemis les plus puissants peuvent tomber ainsi, sans avoir perdu toute leur vie, si l'on brise leur posture.
+
+@art g 1
+
+Cela change tout. Dans la plupart des jeux de FromSoftware, on esquive, on recule, on attend une ouverture. Dans Sekiro, on attaque, on pare, on reste au contact. Il faut dévier les coups au dernier moment, dans un éclat d'étincelles et un tintement d'acier, pour faire monter la posture de l'adversaire sans abîmer la sienne. Les combats deviennent un dialogue de lames, un rythme, presque une danse.
+
+Les grands duels de Sekiro, contre Genichiro au sommet du château, contre les moines, contre le maître d'épée, ressemblent à des scènes de films de sabre. Deux combattants face à face, le choc des lames, la tension qui monte, et soudain, l'ouverture, le coup unique qui décide de tout. Quand on finit par maîtriser ce rythme, on éprouve une sensation rare : celle d'avoir vraiment appris un art martial.
+
+# Le bras de shinobi
+
+Au début du jeu, le Loup perd son bras gauche, tranché par Genichiro. Il se réveille dans un temple délabré, et un vieil homme, le Sculpteur, lui a fixé à la place un bras artificiel. Une prothèse de bois et de métal, un outil de shinobi.
+
+@art g 2
+
+Ce bras est une boîte à outils. On peut y monter un grappin, qui permet de s'élancer sur les toits et les branches, et qui donne au jeu sa verticalité. On peut y installer des shurikens, une hache, une lance, une flamme, un parapluie qui sert de bouclier, des pétards qui effraient les bêtes. Chaque outil se trouve dans le monde, se fabrique, s'améliore, et répond à une situation précise.
+
+Le bras de shinobi dit beaucoup du personnage. Le Loup n'est pas un samouraï qui combat en face, avec honneur. Il est un shinobi, un homme de l'ombre, qui utilise tous les moyens. Il se cache, il saute sur ses ennemis par surprise, il les distrait, il les piège. Sekiro mélange ainsi deux plaisirs : celui du duel loyal et celui de l'infiltration rusée.
+
+# Mourir, et mourir encore
+
+Sekiro est réputé pour sa difficulté, et cette réputation est méritée. Il n'y a pas de mode facile. Les ennemis frappent fort, vite, sans prévenir. Les boss demandent des dizaines, parfois des centaines de tentatives. Beaucoup de joueurs ont abandonné.
+
+@art g 3
+
+Mais cette difficulté n'est pas gratuite. Elle fait partie de ce que le jeu raconte. Le Loup peut ressusciter après une mort, grâce au pouvoir de l'Héritier divin. Chaque mort est une leçon, chaque tentative rapproche de la maîtrise. Et le jeu en fait une épreuve d'apprentissage : on ne gagne pas en devenant plus fort grâce à l'expérience, comme dans d'autres jeux, mais en devenant meilleur, en comprenant les gestes de l'ennemi, en affinant les siens.
+
+C'est pour cela que la victoire contre un grand boss de Sekiro procure une joie si intense. On ne l'a pas obtenue par chance, ni par accumulation. On l'a obtenue parce qu'on a appris. En 2019, le jeu a reçu la plus haute récompense des Game Awards, le prix du jeu de l'année. Une reconnaissance rare pour une œuvre aussi exigeante.
+
 # Le prix de la résurrection
 
 L'immortalité du Loup a un coût, et c'est l'idée la plus forte du jeu.
