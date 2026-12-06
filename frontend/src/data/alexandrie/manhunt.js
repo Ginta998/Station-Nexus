@@ -204,6 +204,20 @@ La musique de Craig Conner y est pour beaucoup. Ce n'est pas une musique qu'on �
 
 Et il y a la voix de Brian Cox, qui revient toujours, au creux de l'oreille. Elle donne au jeu sa couleur la plus inquiétante : celle d'une intimité forcée avec quelqu'un qu'on méprise.
 
+# Les films derrière la cassette
+
+Manhunt ne sort pas de nulle part. Il recycle, consciemment, toute une mémoire du cinéma et de la vidéo des années 1980 et 1990, et le connaître aide à voir ce que le jeu fait de cet héritage.
+
+Il y a d'abord le récit du condamné qu'on force à jouer sa vie devant des caméras. C'est l'argument de Running Man, le film de 1987 avec Arnold Schwarzenegger, adapté d'un roman de Stephen King publié sous un pseudonyme : un prisonnier lâché dans une arène urbaine, traqué par des chasseurs costumés, pour le plaisir d'un public. Dans Running Man, le spectacle est une émission de télévision géante, avec un présentateur, des paillettes et des paris. Manhunt garde l'idée et retire les paillettes. Il n'y a plus de public visible, plus de studio, seulement un homme dans un manoir et des cassettes vendues sous le manteau.
+
+@art g 3
+
+Il y a ensuite la peur de l'image elle-même. Videodrome, de David Cronenberg, en 1983, racontait déjà l'histoire d'un homme fasciné par une chaîne pirate qui diffuse des scènes de torture, et qui finit dévoré par ce qu'il regarde. Le film 8 millimètres, en 1999, suivait un détective qui enquête sur une bobine présentée comme un vrai meurtre filmé, et qui s'enfonce dans les sous-sols de l'industrie de la pornographie. Manhunt reprend cette idée d'un enfer caché derrière l'écran, d'une marchandise interdite qui circule entre amateurs.
+
+Enfin, il y a l'esthétique de la vidéosurveillance, qui envahit les villes à la fin du siècle, et celle des émissions de télé-réalité, qui explosent au même moment. Big Brother, en 2000, filmait des gens vingt-quatre heures sur vingt-quatre pour le divertissement de millions de spectateurs. Manhunt sort trois ans plus tard, et pousse la logique jusqu'à son point le plus noir : que se passe-t-il quand on filme pour vendre, et que le produit, c'est la souffrance ?
+
+Ce qui distingue le jeu de ces films, c'est la place qu'il donne à celui qui regarde. Au cinéma, le spectateur reste dans son fauteuil. Dans Manhunt, c'est lui qui tient la manette, et la caméra filme ce qu'il fait faire. Le jeu emprunte les images de ces films, mais il les retourne contre le joueur.
+
 # Rockstar North, après Vice City
 
 Rockstar North avait commencé à travailler sur Manhunt en 2000, avec RenderWare, le moteur de ses GTA. Le jeu est annoncé au salon E3 en mai 2003, et sort en novembre sur PlayStation 2. Ses scénaristes s'appellent Alan Davidson, James Worrall et Christian Cantamessa, qui en est aussi le concepteur principal.
@@ -279,6 +293,20 @@ Manhunt occupe une place à part dans l'histoire de Rockstar. Le studio s'est co
 Dans les mêmes années, Rockstar adapte Les Guerriers de la nuit, le film de gangs de Walter Hill, et prépare Bully, une chronique de pensionnat qui sera, elle aussi, attaquée avant même sa sortie. Manhunt est la pointe la plus noire de cette période, celle où le studio a poussé le plus loin la question de ce qu'un jeu peut montrer.
 
 Il est aussi l'un des rares jeux de Rockstar à ne pas avoir eu de descendance. GTA, Red Dead, Max Payne ont continué. Manhunt est resté une parenthèse, une cassette rangée au fond d'une étagère, qu'on ressort parfois avec précaution. Comme si le studio lui-même hésitait à la regarder à nouveau.
+
+# Une place à part dans l'infiltration
+
+Pour mesurer ce que Manhunt a apporté, il faut le replacer dans l'histoire des jeux d'infiltration, qui connaissaient alors leur âge d'or.
+
+En 1998, deux jeux avaient fondé le genre moderne. Metal Gear Solid, de Hideo Kojima, avec son soldat d'élite qui se cache dans des cartons et évite les regards. Et Thief, où l'on incarnait un voleur dans une ville médiévale et sombre, en surveillant la lumière et le bruit de ses pas. En 2002, Splinter Cell avait ajouté les lunettes de vision nocturne et les ombres dynamiques. Dans tous ces jeux, le héros est un professionnel, entraîné, équipé, et l'idéal est souvent de passer sans être vu, parfois sans tuer personne.
+
+@art 8
+
+Manhunt prend les mêmes outils, l'ombre, le son, la patience, et en change le sens. Cash n'est pas un agent secret. Il n'a pas de gadgets, pas de mission noble, pas d'organisation derrière lui. Il est la proie, et non le chasseur. Et le jeu ne récompense pas la discrétion pour elle-même : il en fait l'antichambre de l'exécution. Se cacher, dans Manhunt, ce n'est pas éviter la violence. C'est la préparer.
+
+Cette inversion explique en partie le malaise du jeu. Les autres jeux d'infiltration offraient au joueur un fantasme de maîtrise : on est l'ombre, on contrôle la situation. Manhunt offre un fantasme de survie, sale, désespéré, où chaque victoire laisse un goût amer. Le joueur ne se sent jamais tout à fait le héros. Il se sent pris au piège avec Cash, et contraint de devenir ce que le Réalisateur attend.
+
+Plus tard, des jeux d'horreur comme Outlast, en 2013, reprendront l'idée du personnage sans défense, filmant lui-même ce qu'il voit avec une caméra à vision nocturne, et obligé de se cacher plutôt que de combattre. La caméra, qui chez Starkweather servait à exploiter la souffrance, devient chez eux le seul outil du héros. C'est une manière de répondre à Manhunt, en gardant la peur et en retirant le sadisme.
 
 # L'héritage
 
