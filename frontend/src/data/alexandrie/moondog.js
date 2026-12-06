@@ -48,6 +48,18 @@ Avec ces instruments, au coin de la rue, il joue des rythmes qui ne ressemblent 
 
 Il enregistre des disques, d'abord pour de petits labels. Le bruit de la rue, des voitures, des klaxons, entre parfois dans les enregistrements, faits à l'extérieur. Il ne s'en soucie pas. La ville fait partie de sa musique.
 
+# Le canon
+
+Pour comprendre la musique de Moondog, il faut comprendre sa forme préférée : le canon. Tu connais sans doute Frère Jacques, chanté par plusieurs groupes qui commencent l'un après l'autre. C'est un canon. Une seule mélodie, chantée par plusieurs voix décalées dans le temps, qui forment ensemble une harmonie. Chaque voix poursuit la précédente, comme dans une course.
+
+@art g 1
+
+Écrire un canon simple est facile. Écrire un canon riche, à quatre, six ou huit voix, où chaque note doit à la fois former une belle mélodie et s'accorder avec toutes les autres voix décalées, est un casse-tête redoutable. Bach en était le maître absolu. Moondog a passé sa vie à en écrire, des centaines, de toutes les formes : des canons qui se chantent à l'envers, des canons à la quinte, des canons sans fin qui reviennent toujours à leur début.
+
+Il les composait de tête, dans la rue, en marchant, en attendant. Il les retenait en mémoire, puis les écrivait en braille, mesure par mesure, voix par voix. Il disait que le contrepoint, l'art de faire chanter plusieurs voix ensemble, était la forme la plus haute de la musique, parce qu'elle donne à chaque voix sa liberté tout en les obligeant à vivre ensemble.
+
+Dans ses canons, il mettait ses rythmes en snaketime, ses mesures boiteuses, ses tambours de la plaine. Le résultat est étrange et envoûtant : une musique savante qui danse, une musique de rue qui pense.
+
 # Le procès
 
 En 1954, un célèbre animateur de radio, Alan Freed, l'homme qui a popularisé le mot rock and roll, anime une émission très écoutée qu'il appelle The Moondog Show, et utilise un enregistrement de Moondog comme indicatif. Il se fait appeler lui-même Moondog.
