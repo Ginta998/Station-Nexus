@@ -47,6 +47,18 @@ Il aimait particulièrement une perspective très déformée, comme vue à trave
 
 La plupart des dessinateurs, pour faire cela, tracent d'abord une grille de perspective, des lignes de fuite, des points, une construction géométrique. Lui la voyait, simplement. Comme un joueur d'échecs voit l'échiquier sans le regarder.
 
+# Le trait unique
+
+Regarde de près une de ses grandes images. Tu verras que les traits ne sont presque jamais repris. Une ligne part, elle dessine un contour, et elle s'arrête au bon endroit. Pas de hachures nerveuses, pas de traits superposés pour chercher la forme. Il dessinait directement le contour définitif, comme s'il suivait une ligne déjà là, invisible, sur le papier.
+
+@art g 2
+
+Il travaillait souvent avec des feutres à pointe fine pour les détails et des pinceaux à encre pour les grandes masses noires : une veste sombre, une ombre sous une voiture, une chevelure. Le contraste entre le noir plein et les lignes fines donnait à ses images leur force. Il ne coloriait presque jamais pendant ses démonstrations. Le noir et le blanc suffisaient.
+
+Il avait aussi une manière très particulière de construire les corps. Au lieu de partir d'un squelette ou de formes simples, comme on l'apprend dans les écoles d'art, il partait souvent d'un détail : un pied, un pli de pantalon, une oreille. Et il construisait le reste autour, de proche en proche, en sachant exactement où chaque partie du corps devait tomber. C'est la chose la plus difficile à faire, et la plus impressionnante à voir : un corps qui se forme à partir de ses bords.
+
+Ses élèves racontent qu'il leur demandait de dessiner beaucoup, très vite, sans se soucier du résultat, pour que la main apprenne avant que la tête ne juge. Il disait qu'il fallait aimer ce qu'on dessine, s'y intéresser vraiment, pour s'en souvenir. On ne se rappelle bien que ce qu'on a regardé avec curiosité.
+
 # Tiger the Long Tail
 
 Avant de devenir célèbre pour ses dessins en direct, Kim Jung Gi a été auteur de manhwa, la bande dessinée coréenne. Entre 2008 et 2010, il dessine Tiger the Long Tail, sur un scénario de Park Seung-jin, publié en ligne sur un grand portail coréen, puis en livres, six volumes. Une histoire d'action et de fantastique, avec des combats, des créatures, des poursuites.
