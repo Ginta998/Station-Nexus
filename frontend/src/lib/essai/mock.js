@@ -58,7 +58,7 @@ const db = {
   themes: (() => { try { return JSON.parse(localStorage.getItem("nx-preview-themes")) || []; } catch (_) { return []; } })(), // gardés entre deux visites de l'aperçu
   config: { code: "", music_url: "", music_title: "", radio: [
     { id: "p1", title: "Écrire la nuit", url: "https://www.youtube.com/watch?v=jfKfPfyJRdk", cat: "Écriture", color: "#a35cff" },
-    { id: "p2", title: "Combats épiques", url: "https://www.youtube.com/watch?v=5qap5aO4i9A", cat: "Épique", color: "#ff3b5c" },
+    { id: "p2", title: "Synthwave · jouer la nuit", url: "https://www.youtube.com/watch?v=4xDzrJKXOOY", cat: "Synthwave", color: "#ff3b5c" },
     { id: "p3", title: "Pluie sur Tokyo", url: "https://www.youtube.com/watch?v=rUxyKA_-grg", cat: "Calme", color: "#3f86ff" },
     { id: "p4", title: "Alkrab · Ambiances", url: "https://www.youtube.com/watch?v=DWcJFNfaw9c", cat: "Calme", color: "#2ecc8f" },
   ] },
@@ -121,6 +121,9 @@ const arc = {
     { game_id: "g1", kind: "state", slot: "1", rev: 1, device: "Ordinateur · Chrome", updated_at: "2026-11-20T18:00:00Z" },
   ],
 };
+// Essai de l'Émulateur : un vrai jeu à lancer, Tobu Tobu Girl (Tangram Games, code MIT, graphismes CC BY 4.0), posé dans public/essai
+arc.games = [{ id: "ess-tobu", title: "Tobu Tobu Girl", platform: "gb", file_name: "tobutobugirl.gb", file_format: "gb", file_size: 262144, chunks: 1, ready: true, cover: "", favorite: true, play_seconds: 0, play_count: 0, last_played_at: "", added_at: NOW(), prefs: {}, kind: "game" },
+  ...arc.games.filter((g) => g.kind === "wish")];
 function arcadeRoute(method, seg, params, body) {
   const [, b, c, d] = seg;
   if (b === "games" && !c) { if (method === "get") return arc.games.filter((g) => !g.deleted); const g = { ...body, id: nid("g"), ready: false, prefs: {}, play_seconds: 0, play_count: 0, last_played_at: "", favorite: false }; arc.games.push(g); return g; }
@@ -245,6 +248,8 @@ api.defaults.adapter = async (config) => {
   if (/\/music\/status/.test(config.url || "")) return { data: { configured: false, r2: false, prefix: "musique/", files: [...PREVIEW_MUSIC, ...UPLOADED] }, status: 200, statusText: "OK", headers: {}, config, request: {} };
   if (/\/music\/upload/.test(config.url || "")) { try { const k = config.data?.get?.("key"); if (k) UPLOADED.push(k); } catch (_) {} return { data: { ok: true }, status: 200, statusText: "OK", headers: {}, config, request: {} }; }
   if (/\/music\/urls/.test(config.url || "")) { const urls = {}; (body?.files || []).forEach((f) => { if (PREVIEW_MUSIC.includes(f)) urls[f] = "music/" + f; }); return { data: { urls, ttl: 3600 }, status: 200, statusText: "OK", headers: {}, config, request: {} }; }
+  // la cartouche d'essai : les vrais octets du jeu
+  if (/\/arcade\/games\/ess-tobu\/chunks\/0/.test(config.url || "")) { const buf = await (await fetch(`${process.env.PUBLIC_URL || ""}/essai/tobutobugirl.gb`)).arrayBuffer(); return { data: buf, status: 200, statusText: "OK", headers: {}, config, request: {} }; }
   try { out = route(method, config.url || "", config.params || {}, body || {}); }
   catch (e) { console.warn("[aperçu] route", config.url, e); out = method === "get" ? [] : { ok: true }; }
   await new Promise((r) => setTimeout(r, 30));

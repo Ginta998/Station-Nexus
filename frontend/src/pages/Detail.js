@@ -26,7 +26,6 @@ import { confirmCheckout } from "@/components/CheckoutConfirm";
 import CreationJournal from "@/components/journal/CreationJournal";
 import { useExperience, worldAmbientAuto } from "@/lib/experience";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
-import { famOf } from "@/lib/jaquette";
 import NexusWorld from "@/components/nexus/NexusWorld";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
 import ChapterQuickEdit, { deleteUnit } from "@/components/nexus/ChapterQuickEdit";
@@ -286,7 +285,8 @@ export default function Detail() {
 
   const btn = { borderColor: "color-mix(in srgb, var(--brand) 30%, var(--border-c))", borderRadius: "var(--radius-base)", color: "var(--on-media)", background: "color-mix(in srgb, var(--bg-primary) 42%, transparent)" };
 
-  const readerFormat = ["livre", "vhs", "vinyle"].includes(item.reader_format) ? item.reader_format : famOf(fmtOfCreation(item, catLabel));
+  // livre par défaut ; cassette ou disque seulement si l'œuvre l'a choisi
+  const readerFormat = ["livre", "vhs", "vinyle"].includes(item.reader_format) ? item.reader_format : "livre";
   // Œuvre suivante : la suivante du même rayon, sinon la suivante de la station
   const nextWork = (() => { const list = (allCreations || []).filter((c) => !c.coming_soon && c.id !== item.id).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     return list.find((c) => c.category === item.category && (c.order ?? 0) > (item.order ?? 0)) || list.find((c) => (c.order ?? 0) > (item.order ?? 0)) || list[0] || null; })();

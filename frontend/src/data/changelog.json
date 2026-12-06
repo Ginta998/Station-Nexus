@@ -15,11 +15,13 @@
      "Le Nexus Shop s'ouvre depuis le menu de l'Atelier (icône dans les 12 packs)."
     ],
     "Amélioré": [
-     "Sur la Station en mode classique, les chapitres et les épisodes en texte s'ouvrent aussi dans le lecteur en livre, avec la musique, les images et les vidéos d'Alexandrie (l'ancien lecteur en défilement est retiré). La jaquette sur l'étagère garde sa forme (cassette, disque).",
+     "Sur la Station en mode classique, les chapitres et les épisodes en texte s'ouvrent aussi dans le lecteur (l'ancien lecteur en défilement est retiré). Les livres se lisent en livre ; la lecture en cassette (VHS) ou en disque reste quand elle a été choisie pour l'œuvre ou le livre.",
      "Le Carnet est une page de l'Atelier comme les autres : même en-tête, le décor de l'Atelier derrière, plus de bouton de thème ni de vues de démonstration. Dessiner et lire passent en plein écran.",
      "Les fiches dont l'essai n'est pas encore complet disent « Aperçu » au lieu de promettre un essai.",
      "Les modules du Nexus Shop s'appellent désormais des Artefacts, partout dans la Station.",
-     "Plus d'écran d'attente à l'ouverture du Nexus Shop : la boutique se matérialise directement, balayée de haut en bas par un faisceau."
+     "Plus d'écran d'attente à l'ouverture du Nexus Shop : la boutique se matérialise directement, balayée de haut en bas par un faisceau.",
+     "Nexus Shop : les Nouveautés défilent de gauche à droite, au doigt ou avec les flèches.",
+     "Essais : la Radio a de vraies playlists YouTube et l'Émulateur un vrai jeu à lancer (Tobu Tobu Girl, jeu libre de Tangram Games)."
     ],
     "Sécurité": [
      "Pendant un essai, aucune écriture ne peut atteindre le serveur : les requêtes passent par une API d'exemple en mémoire, et le stockage du navigateur est une copie en mémoire.",
@@ -2679,6 +2681,54 @@
    "id": "n36",
    "t": "Podcasts dans la détente",
    "cat": "Détente",
+   "status": "todo"
+  },
+  {
+   "id": "n37",
+   "t": "Le Shop comme un vrai magasin : panier, liste d'envies, achat rapide, « déjà acheté », codes promo, avis, fiches de mise à jour",
+   "cat": "Nexus Shop",
+   "status": "todo"
+  },
+  {
+   "id": "n38",
+   "t": "Objets crédibles : un dos propre à chaque objet (livre, BD, manga, VHS, vinyle, CD), BD cartonnée et rigide, toiles (châssis 2 ou 4 cm, bordure pliée, étirée, miroir ou couleur, caisse américaine, plexi, dibond, papier sous passe-partout), dos de toile avec châssis et clés",
+   "cat": "Objets",
+   "status": "todo"
+  },
+  {
+   "id": "n39",
+   "t": "Paiement réel des Artefacts et des éditions du Carnet (aujourd'hui offerts en V0)",
+   "cat": "Paiement",
+   "status": "todo"
+  },
+  {
+   "id": "n40",
+   "t": "Timelapse du dessin en vidéo, à partager",
+   "cat": "Carnet",
+   "status": "todo"
+  },
+  {
+   "id": "n41",
+   "t": "Artefact Éditeur immersif (aujourd'hui « bientôt »)",
+   "cat": "Nexus Shop",
+   "status": "todo"
+  },
+  {
+   "id": "n42",
+   "t": "Double authentification pour les créateurs ; dépôt GitHub en privé ; Bunny gardien",
+   "cat": "Sécurité",
+   "status": "todo"
+  },
+  {
+   "id": "n43",
+   "t": "Musique de la Radio sur R2 (fichiers hors du dépôt)",
+   "cat": "Radio",
+   "status": "todo"
+  },
+  {
+   "id": "n44",
+   "t": "Catalogue de jeux libres pour l'Arcade (recherche à finir)",
+   "cat": "Arcade",
    "status": "todo"
   }
  ]

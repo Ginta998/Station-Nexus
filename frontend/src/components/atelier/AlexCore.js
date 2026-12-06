@@ -755,8 +755,8 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   // Tourner les pages : au doigt (la page suit le doigt), en touchant le bord de la page, ou au clavier.
   const drag = useRef(null); const anim = useRef(0); const wheel = useRef({ x: 0, lock: 0 });
   const [turn, setTurn] = useState(null); const turnT = useRef(0);
-  // Format livre pour toutes les lectures (la jaquette sur l'étagère garde sa forme : cassette, disque…)
-  const fmt = "livre"; const look = useMemo(() => lookOf(book), [book]);
+  // Les livres se lisent en livre ; la lecture en cassette (VHS) ou en disque reste quand elle a été choisie pour ce texte
+  const fmt = ["vhs", "vinyle"].includes(book.format) ? book.format : "livre"; const look = useMemo(() => lookOf(book), [book]);
   const [turnSound, setTurnSound] = useState(() => read("nx-alex-turn-sound", true) !== false);
   const turnFx = (d) => { if (turnSound) playPageTurn(fmt, d); };
   const bookEl = useRef(null);

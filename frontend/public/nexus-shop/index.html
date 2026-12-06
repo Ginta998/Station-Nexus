@@ -272,6 +272,14 @@ body.modal .cb{display:none}
 @keyframes trLoad{to{background-position:-200% 0}}
 .trial-ov.ready .trial-load{display:none}
 body.trial-on .cb-root,body.trial-on #cb{display:none!important}
+.rail-w{position:relative;margin:0 -4px 8px}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:4px;padding:4px 4px 14px;scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.rail>*{flex:0 0 min(330px,82vw);scroll-snap-align:start;margin:0!important}
+.rail>.lotc{flex-basis:min(560px,88vw)}
+.rail-a{position:absolute;top:calc(50% - 30px);z-index:3;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 8px 20px -10px #000;transition:background .2s,color .2s}
+.rail-a:hover{background:var(--acc);color:var(--on-acc,#fff);border-color:var(--acc)}
+.rail-a.l{left:-8px}.rail-a.r{right:-8px}
+.rail-a .ico{width:18px;height:18px}
 .tag.nw{animation:nwTag 2.6s ease-in-out infinite}@keyframes nwTag{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}}
 .card .tag.on{background:transparent;color:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc2)}
 .card .cb2{padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -1007,12 +1015,12 @@ const LOTD={
 };
 
 const M=[
- {id:'alex',n:'Alexandrie',c:'#c0622b',k:'ecrire',j:'書',pr:6.99,hot:1},{id:'net',n:'Réseau narratif',c:'#6a45c9',k:'ecrire',j:'網',pr:4.99},{id:'tpl',n:'Templates',c:'#0b8f84',k:'ecrire',j:'型',pr:2.99},{id:'pen',n:'Éditeur immersif',c:'#5d6e85',k:'ecrire',j:'筆',pr:5.99,soon:1},
+ {id:'alex',n:'Alexandrie',c:'#c0622b',k:'ecrire',j:'書',pr:6.99,hot:1,nw:'2026-12-06',up:1},{id:'net',n:'Réseau narratif',c:'#6a45c9',k:'ecrire',j:'網',pr:4.99},{id:'tpl',n:'Templates',c:'#0b8f84',k:'ecrire',j:'型',pr:2.99},{id:'pen',n:'Éditeur immersif',c:'#5d6e85',k:'ecrire',j:'筆',pr:5.99,soon:1},
  {id:'carnet',n:'Carnet',c:'#d6286f',k:'image',j:'帳',pr:4.99,real:1,trial:'../modules/carnet/index.html?mode=essai',hot:1,nw:'2026-12-06'},
  {id:'radio',n:'Radio',c:'#e5521a',k:'son',j:'音',pr:5.99,hot:1},{id:'cine',n:'Cinéma',c:'#cf2a37',k:'video',j:'映',pr:6.99,hot:1},{id:'yt',n:'YouTube & liens',c:'#d92e2e',k:'video',j:'動',pr:1.99},
  {id:'news',n:'Newsletter',c:'#2a63e8',k:'public',j:'便',pr:4.99},{id:'stats',n:'Chiffres',c:'#079c6f',k:'public',j:'数',pr:3.99},
  {id:'drive',n:'Drive',c:'#0a7fc0',k:'orga',j:'庫',pr:2.99},{id:'inbox',n:'Inbox',c:'#7b3ced',k:'orga',j:'信',pr:2.99},{id:'cock',n:'Cockpit',c:'#0b88aa',k:'orga',j:'務',pr:3.99},{id:'vis',n:'Vision',c:'#cf740b',k:'orga',j:'志',pr:1.99},{id:'focus',n:'Bureau & Focus',c:'#4f8513',k:'orga',j:'集',pr:2.99},
- {id:'emu',n:'Émulateur',c:'#9038ee',k:'detente',j:'遊',pr:3.99},
+ {id:'emu',n:'Émulateur',c:'#9038ee',k:'detente',j:'遊',pr:3.99,nw:'2026-12-06',up:1},
 ];
 const CATS=[{k:'ecrire',n:'Écriture',j:'書',d:'Écrire, structurer, relier tes livres.'},{k:'image',n:'Image',j:'絵',d:'Dessiner, encrer, raconter en planches.'},{k:'son',n:'Musique',j:'音',d:'Sortir tes morceaux et tes albums.'},{k:'video',n:'Vidéo',j:'映',d:'Diffuser tes films et tes séries.'},{k:'public',n:'Public',j:'衆',d:'Parler à tes fans, voir ce qui marche.'},{k:'orga',n:'Organisation',j:'整',d:'Ranger, planifier, garder le cap.'},{k:'detente',n:'Détente',j:'遊',d:'Souffler entre deux sessions.'}];
 const PACKS=[
@@ -1361,7 +1369,7 @@ function ticker(){const it=['NOUVEAU · <i>ALEXANDRIE</i> 1.0','<i>RADIO</i> · 
 function catTile(c,i){const ms=c.k==='all'?M:M.filter(m=>m.k===c.k),rd=ms.filter(m=>!m.soon).length,so=ms.length-rd;return `<div class="bt cat brk ${c.k==='all'?'all':''} rv" data-cat="${c.k}" style="--i:${i}">${ico(c.k)}<div class="stk">${ms.slice(0,3).map(m=>nx(m)).join('')}</div><div class="bd"><h3>${c.k==='all'?'Tout voir':c.n}</h3><span class="n">${rd?rd+' ARTEFACT'+(rd>1?'S':''):'BIENTÔT'}${rd&&so?' +'+so:''}</span></div></div>`}
 function pack(b,i){const full=b.m.reduce((s,id)=>s+byId(id).pr,0);return `<div class="bt pack rv" data-pack="${b.id}" style="--i:${i}"><span class="lab lbl">Pack · −${Math.round((1-b.pr/full)*100)} %</span><div class="stk">${b.m.map(id=>nx(byId(id))).join('')}</div><div class="bd"><h3 style="font-size:20px">${b.n}</h3><p>${b.d}</p><div class="pr"><s>${eur(full)}</s>${eur(b.pr)}<em>OFFERT EN V0</em></div></div></div>`}
 const fdate=d=>{const[y,mo,j]=String(d).split('-').map(Number);return `${j} ${['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][mo-1]} ${y}`};
-function card(m,i){const s=st(m);return `<div class="card brk rv" data-open="${m.id}" style="--i:${i%8};--mc:${m.c}"><div class="cv"><span class="code lbl">${code(m)}</span><span class="ticks"><i></i><i></i><i></i></span><span class="mx"><span class="lbl">${catOf(m.k).n}</span><span class="lbl">V1.0</span></span>${s==='on'?'<span class="tag on">INSTALLÉ</span>':s==='soon'?'<span class="tag soon">BIENTÔT</span>':m.nw?'<span class="tag nw">NOUVEAU</span>':m.hot?'<span class="tag">POPULAIRE</span>':''}${nx(m)}</div><div class="cb2"><span class="lbl">${catOf(m.k).n}</span><b class="nm">${m.n}</b><p>${MD[m.id].p} ${MD2[m.id].long[0].split('. ')[0]}.</p><div class="ft">${priceTag(m)}<span class="fb">${btn(m,0,1)}<button class="get gh sm" data-open="${m.id}">VOIR LA FICHE</button></span></div></div></div>`}
+function card(m,i){const s=st(m);return `<div class="card brk rv" data-open="${m.id}" style="--i:${i%8};--mc:${m.c}"><div class="cv"><span class="code lbl">${code(m)}</span><span class="ticks"><i></i><i></i><i></i></span><span class="mx"><span class="lbl">${catOf(m.k).n}</span><span class="lbl">V1.0</span></span>${s==='on'?'<span class="tag on">INSTALLÉ</span>':s==='soon'?'<span class="tag soon">BIENTÔT</span>':m.nw?`<span class="tag nw">${m.up?'MIS À JOUR':'NOUVEAU'}</span>`:m.hot?'<span class="tag">POPULAIRE</span>':''}${nx(m)}</div><div class="cb2"><span class="lbl">${catOf(m.k).n}</span><b class="nm">${m.n}</b><p>${MD[m.id].p} ${MD2[m.id].long[0].split('. ')[0]}.</p><div class="ft">${priceTag(m)}<span class="fb">${btn(m,0,1)}<button class="get gh sm" data-open="${m.id}">VOIR LA FICHE</button></span></div></div></div>`}
 function lotCard(p,i){const d=decImg(p.t[0]),L=LOTD[p.id];return `<div class="lotc brk rv" data-lotv="${p.id}" style="--i:${i}"><div class="ph"><span class="${d.px?'px':''}" style="background-image:url(${d.u})"></span><div class="strip">${p.t.slice(1,4).map(k=>`<i style="background-image:url(${decImg(k).u})"></i>`).join('')}</div></div><div class="tx2"><span class="lbl">Lot de thèmes · <b>${p.t.length} thèmes</b></span><h3>${p.n}</h3><p>${L.amb}</p><div class="mood">${L.mood.map(x=>`<span>${x}</span>`).join('')}</div><div class="pal">${p.t.map(k=>`<i style="background:${thm(k).c.brand}"></i>`).join('')}</div><div class="ft">${lots.has(p.id)?'<span class="price">Dans ta Station ✓</span>':`<span class="price"><s>${eur(p.pr)}</s> · offert en V0</span>`}<button class="get gh sm">DÉCOUVRIR →</button></div></div></div>`}
 function stMock(k){const t=thm(k),c=t.c;return `<div class="st" style="--tb:${c.bg};--tb2:${c.bg2};--tbr:${c.brand};--tt:${c.text};--tt2:${c.text2};--tfd:'${t.fd}';--tfb:'${t.fb}';--tr:${t.r}px"><div class="sb">Ta Station<i><s></s><s></s><s></s></i></div><div class="sh2">Mon univers<em>${t.t}</em></div><span class="bt2">Découvrir</span><div class="wk"><s></s><s></s><s></s><s></s></div></div>`}
 function scr(k,full){const d=decImg(k),c=thm(k).c;return `<div class="scr ${d.px?'px':''}" style="--ti:url(${d.u});--tb:${c.bg};--tb2:${c.bg2}">${stMock(k)}${full?`<button class="full" data-fsk="${k}">⤢ PLEIN ÉCRAN</button>`:''}</div>`}
@@ -1371,8 +1379,8 @@ function accItem(k,i){const t=thm(k),d=decImg(k);const open=V.open===i;return `<
 
 /* ---------- les vues ---------- */
 function vHome(){const hot=M.filter(m=>m.hot&&st(m)!=='soon').concat(M.filter(m=>!m.hot&&st(m)==='off')).slice(0,4);
- const nws=M.filter(m=>m.nw&&st(m)!=='soon').sort((a,b)=>b.nw.localeCompare(a.nw)),nwl=PACKS.filter(p=>p.nw).sort((a,b)=>b.nw.localeCompare(a.nw));
- return hero()+ticker()+(nws.length||nwl.length?`<div class="sec"><h2><small>✦</small>Nouveautés</h2><span class="lbl">Arrivés le ${fdate((nws[0]||nwl[0]).nw)}</span></div><div class="grid">${nws.map(card).join('')}</div>${nwl.map(lotCard).join('')}`:'')+`<div class="sec"><h2><small>01</small>Catégories</h2><button data-cat="all">Tous les artefacts →</button></div><div class="bento">${[...CATS,CATALL].map(catTile).join('')}</div>
+ const nws=M.filter(m=>m.nw&&st(m)!=='soon').sort((a,b)=>b.nw.localeCompare(a.nw)||(a.up?1:0)-(b.up?1:0)),nwl=PACKS.filter(p=>p.nw).sort((a,b)=>b.nw.localeCompare(a.nw));
+ return hero()+ticker()+(nws.length||nwl.length?`<div class="sec"><h2><small>✦</small>Nouveautés</h2><span class="lbl">Arrivés le ${fdate((nws[0]||nwl[0]).nw)}</span></div><div class="rail-w"><button class="rail-a l" data-rail="-1" aria-label="Nouveautés précédentes">${ico('l')}</button><div class="rail" id="nwRail">${nws.map(card).join('')}${nwl.map(lotCard).join('')}</div><button class="rail-a r" data-rail="1" aria-label="Nouveautés suivantes">${ico('r')}</button></div>`:'')+`<div class="sec"><h2><small>01</small>Catégories</h2><button data-cat="all">Tous les artefacts →</button></div><div class="bento">${[...CATS,CATALL].map(catTile).join('')}</div>
  <div class="sec"><h2><small>02</small>À découvrir</h2><button data-cat="all">Tout voir →</button></div><div class="grid">${hot.map(card).join('')}</div>
  <div class="sec"><h2><small>03</small>Packs</h2></div><div class="bento">${BUNDLES.map(pack).join('')}</div>
  <div class="sec"><h2><small>04</small>Lots de thèmes</h2><button data-v="themes">Tous les lots →</button></div>${PACKS.slice(0,2).map(lotCard).join('')}`}
@@ -1490,6 +1498,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest('#k'))retur
  if(t.closest('#demo'))return;
  const ac=t.closest('[data-acc]');if(ac){SND.sel();const i=+ac.dataset.acc;V.open=V.open===i?-1:i;$$('.ai').forEach((el,k)=>{el.classList.toggle('open',k===V.open);el.querySelector('button').setAttribute('aria-expanded',k===V.open)});return}
  const sl=t.closest('[data-sl]');if(sl){SND.nav();setSlide(+sl.dataset.sl);startSlides();return}
+ const ra=t.closest('[data-rail]');if(ra){const r=ra.parentElement.querySelector('.rail');SND.nav&&SND.nav();r.scrollBy({left:(+ra.dataset.rail)*Math.max(260,r.clientWidth*.8),behavior:'smooth'});return}
  const tr=t.closest('[data-trial]');if(tr){e.stopPropagation();openTrial(byId(tr.dataset.trial));return}
  const un=t.closest('[data-unins]');if(un){e.stopPropagation();const m=byId(un.dataset.unins);if(unAsk!==m.id){unAsk=m.id;render(1);return}unAsk=null;inst.delete(m.id);toHost({nx:'shop-uninstall',id:m.id});render(1);bunny.say('neutral',`${m.n} est retiré de ton Atelier. Ton travail reste enregistré : il revient si tu le réinstalles.`,7000);return}
  const ps=t.closest('[data-psave]');if(ps){e.stopPropagation();const id=ps.dataset.psave,inp=document.querySelector(`[data-price="${id}"]`),v=Math.round(parseFloat(String(inp&&inp.value||'').replace(',','.'))*100)/100;if(!(v>=0&&v<1000)){bunny.say('neutral','Ce prix ne marche pas : un nombre entre 0 et 999 €.');return}byId(id).pr=v;toHost({nx:'shop-price',id,pr:v});render(1);bunny.say('thumbs',`Prix enregistré : ${eur(v)}.`);return}
