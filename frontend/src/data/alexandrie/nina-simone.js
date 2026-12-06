@@ -104,6 +104,14 @@ Je me suis installée dans le sud de la France, près de Marseille, à Carry-le-
 
 En 2003, j'étais malade. Deux jours avant ma mort, le Curtis Institute, l'école qui m'avait refusée cinquante ans plus tôt, m'a décerné un diplôme honorifique. Je l'ai reçu dans mon lit. Je suis morte le 21 avril 2003, à soixante-dix ans. On a dispersé mes cendres dans plusieurs pays d'Afrique, comme je l'avais demandé.
 
+# Après moi
+
+Depuis ma mort, ma musique est partout. Des rappeurs samplent ma voix, des films reprennent mes chansons, des publicités aussi, encore. Des chanteuses de toutes les générations disent qu'elles ont appris avec moi qu'on pouvait être à la fois une artiste et une combattante. Ma maison d'enfance, à Tryon, a failli être détruite. Des artistes l'ont rachetée pour la sauver.
+
+@art g 3
+
+On me demande parfois si j'ai des regrets. Celui de n'avoir jamais été la pianiste de concert que je rêvais d'être, oui. Mais je crois que si cette porte s'était ouverte, je n'aurais jamais chanté Mississippi Goddam.
+
 # Ce que je voudrais te laisser
 
 J'ai dit un jour que le devoir d'un artiste, c'est de refléter son époque. Je ne vois pas comment on peut être un artiste et ne pas le faire. Je le pense toujours. Tu n'es pas obligé de crier. Mais tu n'as pas le droit de faire semblant de ne pas voir.
