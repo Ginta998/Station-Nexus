@@ -103,7 +103,7 @@ Un mois plus tard, le 14 juillet 1831, il défile dans Paris en uniforme de la G
 
 # Sainte-Pélagie
 
-En prison, Galois continue à faire des mathématiques. Mais il souffre. Il est seul, il boit, il déprime. Un soir, ivre, il tente de mettre fin à ses jours, et ses codétenus l'en empêchent. Le chimiste François-Vincent Raspail, emprisonné avec lui, a raconté cette période dans ses lettres : un jeune homme brillant, fragile, rongé de tristesse et de colère.
+En prison, Galois continue à faire des mathématiques. Mais il souffre. Il est seul, il traverse des moments très sombres, et ses codétenus veillent sur lui. Le chimiste François-Vincent Raspail, emprisonné avec lui, a raconté cette période dans ses lettres : un jeune homme brillant, fragile, rongé de tristesse et de colère.
 
 @art g 4
 
