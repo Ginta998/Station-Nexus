@@ -52,6 +52,16 @@ Et puis il y a la voix. DOOM ne rappe pas comme les autres. Il ne crie pas, il n
 
 Il dédie l'album à son frère.
 
+# Le carnet
+
+Comment écrit-on comme DOOM ? Il n'a jamais beaucoup expliqué sa méthode, mais ceux qui l'ont vu travailler racontent la même chose. Il écrivait sans cesse, dans des carnets, des mots, des expressions, des sons qui se ressemblent, des bouts de phrases entendus à la télévision ou dans la rue. Il collectionnait les mots comme Madlib collectionnait les disques.
+
+@art g 1
+
+Puis il assemblait. Une rime n'était pas seulement la dernière syllabe d'une ligne : elle pouvait être partout, au début, au milieu, enchaînée sur trois ou quatre mots qui sonnent pareil. Il faisait rimer des mots qui n'ont rien à voir, une marque de céréales avec un terme de chimie, un personnage de dessin animé avec un philosophe, et de ce choc naissait un sens inattendu. Il aimait les mots rares, les mots savants, les vieux mots d'argot, les mots inventés.
+
+Il écoutait aussi énormément. Les vieux disques de soul de ses parents, les albums de jazz, les bandes originales de séries policières des années 1970, les dessins animés de son enfance, qu'il enregistrait et samplait. Dans ses albums, entre deux couplets, on entend souvent la voix d'un personnage de dessin animé qui annonce le prochain morceau, comme dans une émission du samedi matin. Il avait gardé l'enfant qui regardait la télévision, et il l'avait mis au service d'un homme en colère. C'est ce mélange qui fait son style : la candeur et la rancune, la blague et le deuil, dans la même phrase.
+
 # Les autres masques
 
 DOOM ne se contente pas d'un seul personnage. Il en invente d'autres, chacun avec son histoire, sa voix, ses albums.
