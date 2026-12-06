@@ -112,6 +112,14 @@ Puis il traverse les océans. Au Japon, des générations de dessinateurs de man
 
 L'Épopée slave, longtemps oubliée, a été restaurée et montrée à nouveau, à Prague et ailleurs. Des foules viennent la voir.
 
+# Le Pater et les visions
+
+Mucha n'a jamais été seulement un affichiste. Il se passionnait pour l'occultisme, le spiritisme, les mystères, comme beaucoup d'artistes de son temps. Il a illustré des livres étranges, peint des visages qui surgissent de la brume, des figures prophétiques aux yeux immenses. Une part de son œuvre, moins connue, est sombre, inquiète, presque fantastique.
+
+@art g 6
+
+Ces images-là rappellent qu'il y a, derrière les jolies femmes des affiches, un homme habité par des questions graves : d'où vient un peuple, ce que devient l'âme, ce que l'art peut transmettre. Les deux faces de Mucha ne s'opposent pas. Elles forment un seul artiste.
+
 # Ce que t'apprend Mucha
 
 Si tu crées, Mucha t'apprend qu'une occasion se saisit. Un dessinateur inconnu, resté seul pendant les vacances, a dit oui. Il a donné à une commande pressée tout ce qu'il avait, et sa vie a changé.
