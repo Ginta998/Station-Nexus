@@ -7,6 +7,7 @@ const book = {
     { label: "Limbo (Playdead, 2010)", note: "Le premier jeu du studio, avec lequel Inside dialogue." },
     { label: "Martin Stig Andersen, création sonore", note: "Une partie des sons du jeu a été diffusée à travers un crâne humain pour obtenir leur texture." },
   ],
+  pics: ["sgdb:Inside"],
   text: String.raw`
 # Avant de commencer
 
@@ -89,6 +90,36 @@ Dans l'eau, il y a une créature. Une sorte de jeune fille aux longs cheveux bla
 Elle aussi sort d'un laboratoire. Elle est attachée à une chaîne au fond d'un bassin, comme une expérience qu'on aurait laissée là. Quand le garçon la libère, elle ne l'attaque plus : elle l'emporte, et il garde d'elle cette capacité de respirer dans l'eau. Beaucoup de joueurs y voient une première version de ce que les chercheurs essaient de faire : modifier des corps, leur donner des pouvoirs, les rendre utiles. Le garçon, lui, en profite sans comprendre. C'est le premier signe que lui aussi est en train de changer.
 
 Et au cœur du complexe, les chercheurs gardent leur expérience principale. Une masse.
+
+# Le rouge au milieu du gris
+
+Inside est presque sans couleur. Le monde y est gris, bleu-gris, vert-gris, beige délavé, comme une photo laissée au soleil ou un vieux film de science-fiction. Les forêts, les fermes, les usines, les laboratoires : tout baigne dans une lumière froide, diffuse, sans chaleur.
+
+@art g 1
+
+Au milieu de ce monde éteint, il n'y a qu'une tache vive : le pull rouge du garçon. Un petit point de couleur qui court, qui tombe, qui se cache. On ne le perd jamais des yeux. Il est la seule chose vivante, au sens fort, dans un monde où tout le reste semble mort ou endormi.
+
+C'est un choix d'une grande simplicité et d'une grande force. Le rouge dit au joueur où regarder. Il dit aussi qui est différent. Dans ce monde de gris, d'uniformes, de corps sans volonté, le garçon est le seul à porter une couleur, et donc le seul à avoir encore, peut-être, une volonté à lui. Jusqu'au moment où l'on se demande si c'est vrai.
+
+# Les casques
+
+Une des mécaniques les plus troublantes d'Inside, ce sont les casques. Dans certaines salles, le garçon trouve des appareils qu'il peut coiffer. Dès qu'il les met, il prend le contrôle de corps sans vie, des humains vides, au regard éteint, qui se mettent à bouger à sa place.
+
+@art g 2
+
+Le joueur s'en sert pour résoudre des énigmes : faire marcher une file de corps, les faire sauter, les faire tirer un câble, les faire tomber dans le vide. C'est ingénieux, et c'est profondément dérangeant. On manipule des êtres humains comme des pièces d'un mécanisme, sans y penser, parce que le jeu le demande.
+
+Et c'est là qu'Inside pose sa question la plus inquiétante. Le garçon contrôle des corps. Mais qui contrôle le garçon ? Le joueur, bien sûr, qui le dirige avec sa manette. Et peut-être autre chose. Le jeu ne répond jamais, mais il laisse cette idée grandir, salle après salle : la chaîne de contrôle ne s'arrête peut-être pas où l'on croit. Celui qui tient le casque est peut-être, lui aussi, quelqu'un qu'on manipule.
+
+# Un corps qui pèse
+
+Le garçon d'Inside ne bouge pas comme un héros de jeu vidéo. Il bouge comme un enfant. Il court les bras ballants, trébuche quand il atterrit d'une hauteur, se rattrape mal, hésite au bord d'un vide. Quand il se cache, il se fait tout petit. Quand il nage, il s'essouffle. Quand il meurt, et il meurt souvent, son corps tombe avec un poids qui serre le cœur.
+
+@art g 3
+
+Playdead a passé des années à travailler cette animation. Chaque mouvement est fluide, enchaîné, naturel, sans les coupures habituelles entre une action et une autre. Le résultat est une présence physique rare : on ne dirige pas un personnage, on accompagne un petit être fragile dans un monde trop grand pour lui.
+
+C'est cette fragilité qui rend Inside si angoissant. On n'a pas peur pour un héros. On a peur pour un enfant. Et quand, à la fin, ce corps fragile rejoint quelque chose d'immense et de monstrueux, le contraste devient vertigineux.
 
 # La masse
 

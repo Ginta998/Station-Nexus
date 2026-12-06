@@ -8,6 +8,7 @@ const book = {
     { label: "Martin Stig Andersen, création sonore", note: "Pas de musique au sens classique : des nappes, des grincements, des souffles." },
     { label: "Le cinéma expressionniste allemand", note: "Nosferatu, Le Cabinet du docteur Caligari : les ombres, les silhouettes, la peur sans visage." },
   ],
+  pics: ["sgdb:Limbo"],
   text: String.raw`
 # Avant de commencer
 
@@ -104,6 +105,36 @@ Puis le monde se dérègle. Un interrupteur, et le garçon tombe vers le plafond
 @art g 7
 
 Et le jeu, qui jusque-là ressemblait à un conte, ressemble maintenant à une horloge détraquée. Le garçon n'a plus peur de rien de vivant. Il a peur de se tromper d'une seconde.
+
+# Le noir et blanc
+
+Limbo est en noir et blanc, et ce choix est sa signature. Pas un noir et blanc net, contrasté, comme une gravure. Un noir et blanc flou, granuleux, enveloppé de brume, avec des bords d'image assombris comme ceux d'un vieux film qu'on projetterait dans une salle obscure.
+
+@art g 1
+
+Le garçon n'est qu'une silhouette noire, avec deux points blancs à la place des yeux. Les arbres, les pièges, les créatures sont des ombres découpées sur un fond gris. On ne voit jamais rien en détail. On devine. Et ce flou est essentiel : il laisse l'imagination remplir les trous, et l'imagination est toujours plus effrayante que ce qu'on montre.
+
+Ce style rappelle le cinéma muet, l'expressionnisme allemand, les films en noir et blanc des années vingt où les ombres jouaient un rôle aussi important que les acteurs. Il rappelle aussi les contes, ces histoires qu'on raconte aux enfants dans le noir. Limbo est un conte, et il en a la couleur : celle d'une nuit où l'on ne voit pas ce qui nous suit.
+
+# Mourir pour apprendre
+
+Dans Limbo, on meurt beaucoup. Le garçon tombe dans des fosses, se fait écraser, trancher, noyer, attraper. Les morts sont brutales, soudaines, parfois choquantes dans leur cruauté. Et pourtant, le jeu ne punit jamais vraiment.
+
+@art g 2
+
+Après chaque mort, le garçon réapparaît juste avant l'obstacle. Pas d'écran de défaite, pas de vies perdues, pas de longue attente. On recommence aussitôt. La mort devient une manière d'apprendre : on comprend le piège en y tombant, on trouve la solution en échouant. Chaque mort est une leçon, et le jeu en fait une forme de dialogue silencieux avec le joueur.
+
+Il y a quelque chose de cruel et de tendre à la fois dans cette façon de faire. Cruel, parce que les morts du garçon sont terribles à voir. Tendre, parce que le jeu nous laisse toujours une nouvelle chance, comme un parent patient qui relève un enfant tombé.
+
+# L'année où les indépendants ont changé le jeu
+
+Limbo sort en 2010, au cœur d'un mouvement qui a transformé le jeu vidéo. En quelques années, de petites équipes, parfois une seule personne, sortent des jeux qui rivalisent avec les grandes productions en émotion, en originalité, en ambition artistique. Braid, World of Goo, puis Limbo, puis d'autres encore.
+
+@art g 3
+
+Ces jeux sont courts, singuliers, personnels. Ils n'ont pas les moyens des grands studios, alors ils misent sur une idée forte, un style reconnaissable, une émotion précise. Les plateformes de téléchargement des consoles leur ouvrent un public immense. Et les joueurs découvrent qu'un jeu de quelques heures, fait par une poignée de personnes, peut les marquer plus durablement qu'un blockbuster.
+
+Limbo est un des emblèmes de cette vague. Il a prouvé qu'un jeu pouvait être une œuvre d'art sombre, silencieuse, mystérieuse, et rencontrer un immense succès. Beaucoup de créateurs indépendants racontent qu'il leur a donné envie de se lancer.
 
 # La fin
 
