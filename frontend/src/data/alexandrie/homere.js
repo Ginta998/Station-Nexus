@@ -138,7 +138,7 @@ Tout vient de là. Les tragédies grecques, l'Énéide de Virgile, Dante, Shakes
 
 @art g 4
 
-Le cheval de Troie est devenu le nom d'un virus informatique. L'odyssée, un mot pour tout long voyage plein d'aventures. Le talon d'Achille, le point faible de quelqu'un. Une mentor, celui qui conseille, vient du nom d'un personnage de l'Odyssée, Mentor, dont la déesse Athéna prend l'apparence pour guider le fils d'Ulysse.
+Le cheval de Troie est devenu le nom d'un virus informatique. L'odyssée, un mot pour tout long voyage plein d'aventures. Le talon d'Achille, le point faible de quelqu'un. Le mot mentor, celui qui conseille,, vient du nom d'un personnage de l'Odyssée, Mentor, dont la déesse Athéna prend l'apparence pour guider le fils d'Ulysse.
 
 Voici ce que tu peux garder. La colère est le début de toutes les histoires, et elle coûte toujours plus cher qu'on ne croit. Un grand récit ne choisit pas toujours son camp : il pleure aussi sur l'ennemi. La pitié peut naître au cœur même de la haine, comme sous la tente d'Achille, quand un vieux roi embrasse les mains qui ont tué son fils. Et le plus long voyage, c'est celui du retour, vers ceux qui nous attendent. Ces histoires ont été chantées au coin du feu il y a près de trois mille ans, par des voix dont nous ne savons rien. Elles sont encore là. Les grandes histoires ne meurent pas.
 `,
