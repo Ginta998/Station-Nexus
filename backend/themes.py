@@ -4,6 +4,50 @@ from typing import Any, Dict
 from fastapi import APIRouter, Depends, HTTPException
 
 
+
+# Sécurité : le texte modifié par un invité (lien « modification ») est ensuite affiché dans l'atelier de l'admin.
+# On retire tout ce qui peut exécuter du script : balises actives, attributs on*, liens javascript:.
+from html.parser import HTMLParser as _HP
+from html import escape as _esc
+
+_BAD_TAGS = {"script", "style", "iframe", "object", "embed", "link", "meta", "base", "form", "input", "button", "textarea", "select", "svg", "math", "frame", "frameset", "template", "noscript"}
+
+
+class _Clean(_HP):
+    def __init__(self):
+        super().__init__(convert_charrefs=True); self.out = []; self.skip = 0
+
+    def _attrs(self, attrs):
+        keep = []
+        for k, v in attrs:
+            k = (k or "").lower(); v = v or ""
+            if k.startswith("on") or k in ("srcdoc", "formaction"):
+                continue
+            if k in ("href", "src", "xlink:href", "action") and "".join(ch for ch in v if ch > " ").lower().startswith(("javascript:", "vbscript:", "data:text")):
+                continue
+            keep.append(f' {k}="{_esc(v, quote=True)}"')
+        return "".join(keep)
+
+    def handle_starttag(self, tag, attrs):
+        if tag in _BAD_TAGS:
+            self.skip += 1; return
+        if not self.skip: self.out.append(f"<{tag}{self._attrs(attrs)}>")
+
+    def handle_startendtag(self, tag, attrs):
+        if tag not in _BAD_TAGS and not self.skip: self.out.append(f"<{tag}{self._attrs(attrs)}/>")
+
+    def handle_endtag(self, tag):
+        if tag in _BAD_TAGS:
+            self.skip = max(0, self.skip - 1); return
+        if not self.skip: self.out.append(f"</{tag}>")
+
+    def handle_data(self, d):
+        if not self.skip: self.out.append(_esc(d, quote=False))
+
+
+def clean_html(h: str) -> str:
+    c = _Clean(); c.feed(h or ""); c.close(); return "".join(c.out)
+
 def build_themes_router(db, require_admin) -> APIRouter:
     r = APIRouter()
     col = db.themes
@@ -60,7 +104,7 @@ def build_themes_router(db, require_admin) -> APIRouter:
             raise HTTPException(403, "Modification non autorisée")
         old = {k: it.get(k) for k in ("title", "content", "fields", "image")}
         await db.atelier_versions.insert_one({"id": str(uuid.uuid4()), "item_id": it["id"], "at": datetime.now(timezone.utc).isoformat(), "data": old})
-        patch = {"content": str(body.get("content", it.get("content") or "")), "updated_at": datetime.now(timezone.utc).isoformat()}
+        patch = {"content": clean_html(str(body.get("content", it.get("content") or ""))[:2_000_000]), "updated_at": datetime.now(timezone.utc).isoformat()}
         if body.get("title"):
             patch["title"] = str(body["title"])[:200]
         await db.atelier_items.update_one({"share_token": token}, {"$set": patch})

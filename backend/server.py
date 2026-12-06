@@ -1051,12 +1051,20 @@ async def list_assets(cid: str):
     return [a async for a in cur]
 
 
+_SAFE_IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp", "image/avif"}
+
+
 @api_router.get("/assets/{aid}")
 async def get_asset(aid: str, request: Request, dl: int = 0):
     a = await db.media_assets.find_one({"id": aid}, {"_id": 0})
     if not a:
         raise HTTPException(404, "Média introuvable")
     headers = {"Cache-Control": "public, max-age=31536000, immutable"}
+    ct = (a.get("content_type") or "application/octet-stream").lower()
+    if not (ct in _SAFE_IMAGE_TYPES or ct.startswith(("audio/", "video/")) or ct == "application/pdf"):
+        # HTML, SVG, XML… servis sur notre domaine exécuteraient du script : on force le téléchargement
+        dl = 1
+        a = {**a, "content_type": "application/octet-stream"}
     if dl:
         safe = (a.get("name") or "dossier").replace('"', "")
         headers["Content-Disposition"] = f'attachment; filename="{safe}"'
@@ -1552,8 +1560,17 @@ async def send_newsletter(nid: str, background_tasks: BackgroundTasks, _admin=De
 
 # ---------------- Profiles (visitor social profiles) ----------------
 @api_router.post("/profiles", response_model=Profile)
-async def upsert_profile(payload: ProfileInput):
+async def upsert_profile(payload: ProfileInput, authorization: Optional[str] = Header(None)):
+    # Sécurité : un profil lié à un compte ne se modifie qu'avec ce compte, et on ne lie un profil qu'à son propre compte
+    caller = await _optional_uid(authorization)
+    if payload.account_id and payload.account_id != caller:
+        raise HTTPException(403, "Ce profil appartient à un autre compte")
+    cur = await db.profiles.find_one({"id": payload.id}, {"_id": 0, "account_id": 1})
+    if cur and cur.get("account_id") and cur.get("account_id") != caller:
+        raise HTTPException(403, "Ce profil appartient à un autre compte")
     data = payload.model_dump()
+    if not (data.get("email") or "").strip():
+        data.pop("email", None)  # la liste publique ne renvoie plus l'email : ne pas l'effacer en réenregistrant
     data["updated_at"] = now_iso()
     # only patch hide_tier when explicitly provided
     if data.get("hide_tier") is None:
@@ -1605,7 +1622,7 @@ async def list_profiles():
         mems[m.get("user_id")] = m.get("tier_id")
     out = []
     for d in docs:
-        p = Profile(**d)
+        p = Profile(**{**d, "email": ""})  # l'email des visiteurs ne sort jamais en public
         aid = d.get("account_id")
         if aid and not d.get("hide_tier") and aid in mems:
             p.tier_id = mems[aid] or ""
@@ -1619,7 +1636,7 @@ async def get_profile(pid: str):
     doc = await db.profiles.find_one({"id": pid}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Profil introuvable")
-    return Profile(**doc)
+    return Profile(**{**doc, "email": ""})
 
 
 @api_router.delete("/profiles/{pid}")
@@ -1985,13 +2002,12 @@ async def auth_register(data: RegisterInput, request: Request):
     existing = await db.users.find_one({"email": email})
     if existing and existing.get("password_hash"):
         raise HTTPException(409, "Cet email a déjà un compte")
-    now = datetime.now(timezone.utc).isoformat()
     if existing:
-        await db.users.update_one({"email": email}, {"$set": {
-            "name": data.name or existing.get("name"), "password_hash": pwd.hash(data.password),
-            "birthdate": birthdate, "updated_at": now}})
-        user = await db.users.find_one({"email": email}, {"_id": 0})
-    else:
+        # Sécurité : un compte créé par Google n'a pas de mot de passe. Sans vérification de l'email,
+        # poser un mot de passe ici permettrait à n'importe qui de prendre ce compte.
+        raise HTTPException(409, "Cet email a déjà un compte. Connecte-toi avec Google.")
+    now = datetime.now(timezone.utc).isoformat()
+    if True:
         user = {"id": str(uuid.uuid4()), "email": email, "name": data.name or email.split("@")[0],
                 "avatar": None, "password_hash": pwd.hash(data.password), "favorites": [], "birthdate": birthdate,
                 "preferences": {}, "is_admin": False, "created_at": now, "updated_at": now}
@@ -2542,6 +2558,8 @@ async def chat_upload(file: UploadFile = File(...), user=Depends(require_chat_re
     data = await file.read()
     if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(413, "Image trop lourde (max 12 Mo)")
+    if (file.content_type or "").lower() not in _SAFE_IMAGE_TYPES:
+        raise HTTPException(415, "Seules les images JPEG, PNG, GIF et WebP sont acceptées")
     aid = str(uuid.uuid4())
     b64 = base64.b64encode(data).decode("utf-8")
     doc = {"id": aid, "creation_id": "chat", "kind": "chat", "name": file.filename or "image",
