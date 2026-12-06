@@ -114,6 +114,8 @@ Pendant longtemps, malgré les efforts de Nadia, la musique de Lili est restée 
 
 Depuis quelques décennies, cela change. Les orchestres, les chœurs, les chanteurs redécouvrent ses œuvres. On enregistre Du fond de l'abîme, les Clairières dans le ciel, les deux pièces du soir et du matin. On découvre une musique d'une originalité étonnante, qui annonçait des choses que d'autres compositeurs n'ont faites que plus tard. Des musicologues pensent que si elle avait vécu, elle serait devenue l'une des voix majeures du vingtième siècle. Un astéroïde porte aujourd'hui son nom.
 
+Des festivals lui sont consacrés, des livres racontent sa vie, des compositrices d'aujourd'hui la citent comme une pionnière. Le prix de Rome qu'elle a ouvert aux femmes a été remporté, après elle, par bien d'autres. Elle a ouvert une porte, et elle n'a pas eu le temps de la franchir tout à fait.
+
 # Ce que t'apprend Lili
 
 Lili Boulanger a vécu vingt-quatre ans. Elle a passé presque toute cette vie malade. Elle a affronté un monde qui n'imaginait pas qu'une femme puisse être une grande compositrice. Et elle a laissé une œuvre que l'on redécouvre avec émerveillement plus d'un siècle après.
