@@ -3708,3 +3708,8 @@ html[data-clair][data-bg-busy] .at-main>.at-view>* :is(h1,h2,h3,h4,p,label,small
   .at-hero:has(.at-hero-bg img)::after{display:none}
   .at-hero:has(.at-hero-bg img) .at-hero-content{margin-top:-20px}
 }
+
+/* 1.1.0 · Nexus Shop : page plein écran (public/nexus-shop), la Station se met en retrait */
+.nx-shop-page{position:fixed;inset:0;z-index:3000;background:#0a0a0a}
+.nx-shop-page iframe{display:block;width:100%;height:100%;border:0}
+body.nx-shop-open .cb-root,body.nx-shop-open .sx-global-sound,body.nx-shop-open .yt-mini,body.nx-shop-open .lg-foot{display:none !important}

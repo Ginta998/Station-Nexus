@@ -9,6 +9,7 @@ import AuthDialog from "@/components/AuthDialog";
 import Home from "@/pages/Home";
 import Detail from "@/pages/Detail";
 const Settings = lazy(() => import("@/pages/Settings"));
+const NexusShop = lazy(() => import("@/pages/NexusShop"));
 const Partage = lazy(() => import("@/pages/Partage"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const Members = lazy(() => import("@/pages/Members"));
@@ -194,6 +195,7 @@ function App() {
             <Route path="/legal/:doc" element={<Legal />} />
             <Route path="/resiliation" element={<Resiliation />} />
             <Route path="/retractation" element={<Retractation />} />
+            <Route path="/shop" element={<NexusShop />} />
           </Routes>
           </Suspense>
           <LegalFooter />

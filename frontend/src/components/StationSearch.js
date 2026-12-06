@@ -10,7 +10,7 @@ import "@/components/atelier/labo.css";
 // La recherche de la station, comme l'index des archives de l'Atelier (esprit Rhine Lab) : on tape, on filtre, on ouvre au clavier.
 const TABS = [["all", "TOUT"], ["o", "ŒUVRES"], ["c", "CHAPITRES"], ["j", "JOURNAL"], ["p", "PAGES"]];
 const PAGES = [
-  ["Journal de bord", "/journal", "Coulisses et nouveautés"], ["Planning de sortie", "/planning", "Les prochaines sorties"], ["Salon", "/salon", "Discuter en direct"],
+  ["Journal de bord", "/journal", "Coulisses et nouveautés"], ["Planning de sortie", "/planning", "Les prochaines sorties"], ["Salon", "/salon", "Discuter en direct"], ["Nexus Shop", "/shop", "Modules et thèmes pour ta Station"],
   ["Membres", "/membres", "La communauté"], ["Soutien", "/soutien", "Faire grandir la station"], ["À propos", "/a-propos", "La station"], ["Paramètres", "/parametres", "Apparence, son, compte"],
 ];
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

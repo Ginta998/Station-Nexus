@@ -1,6 +1,22 @@
 {
- "version": "1.0.9",
+ "version": "1.1.0",
  "patches": [
+  {
+   "v": "1.1.0",
+   "date": "2026-12-06",
+   "title": "Le Nexus Shop ouvre",
+   "groups": {
+    "Nouveau": [
+     "Nexus Shop : la boutique de modules et de thèmes s'ouvre depuis le menu de la Station (« Nexus Shop ») ou la recherche. Elle a sa propre ambiance : la musique de la Station se tait le temps de la visite, et le bouton « Station » en haut à gauche te ramène.",
+     "Cartouches : chaque module est une cartouche en volume qui tourne lentement (fais-la tourner au doigt), avec une étiquette façon affiche tramée (œuvres du domaine public, décors de la Station).",
+     "Une vraie page par catégorie, une catégorie « Tout », la recherche « Station / Index », et une fiche détaillée par module avec un aperçu à essayer.",
+     "Lots de thèmes : une page immersive par lot, un accordéon avec la Station habillée, la typographie, les couleurs et la matière, et un plein écran pour plonger dans chaque thème.",
+     "Installation : la cartouche entre dans le lecteur, se verrouille, puis son affiche se révèle et file vers ton Atelier.",
+     "Apparence du Shop (icône palette) : six couleurs (rouge, noir et blanc, bleu, en sombre ou en clair), musique, sons, fond cosmique.",
+     "Cosmic Bunny du Shop : la même bulle que dans la Station (conseil suivant, moins de conseils)."
+    ]
+   }
+  },
   {
    "v": "1.0.9",
    "date": "2026-12-05",
