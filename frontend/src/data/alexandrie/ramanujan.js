@@ -8,6 +8,7 @@ const book = {
     { label: "George Andrews et Bruce Berndt, Ramanujan's Lost Notebook", note: "L'édition, en plusieurs volumes, du cahier retrouvé en 1976. Pour les courageux." },
     { label: "L'infini, dans cette même salle", note: "Le livre sur l'infini et ceux qui ont essayé de le compter." },
   ],
+  pics: ["commons:Srinivasa Ramanujan", "commons:Kumbakonam", "commons:Trinity College, Cambridge"],
   text: String.raw`
 # Kumbakonam, et la lettre
 
@@ -31,6 +32,8 @@ Hardy répond. Il demande des démonstrations. Ramanujan, qui n'en a jamais écr
 
 # Cambridge
 
+@art g 6
+
 Ramanujan arrive à Cambridge en avril 1914. Quelques mois plus tard, la guerre éclate. Les jeunes gens partent au front, les collèges se vident, les vivres manquent. Ramanujan est végétarien strict, il fait sa cuisine lui-même dans sa chambre, avec ce qu'il trouve, souvent mal. Il a froid. Il ne connaît personne. Il ne se plaint pas.
 
 Avec Hardy, il travaille. C'est l'une des plus étonnantes collaborations de l'histoire des sciences : un Anglais rigoureux, qui exige des preuves pour tout, et un Indien qui voit les résultats et ne sait pas comment il les voit. Hardy doit lui apprendre ce qu'est une démonstration, combler les trous de sa formation, sans briser ce qui fait son génie. Il dira qu'il a plus appris de Ramanujan que Ramanujan n'a appris de lui. Hardy aimait classer les mathématiciens sur une échelle de talent pur, de zéro à cent. Il se donnait vingt-cinq. Il donnait trente à Littlewood, quatre-vingts au grand Allemand David Hilbert. Il donnait cent à Ramanujan.
@@ -44,6 +47,66 @@ En 1918, il est élu membre de la Royal Society, l'académie des sciences britan
 Mais il est malade. Depuis 1917, il souffre, maigrit, tousse. Les médecins parlent de tuberculose. On pense aujourd'hui qu'il souffrait peut-être d'une infection parasitaire contractée en Inde. Il passe de sanatorium en sanatorium. Il fait une tentative de suicide, en se jetant devant une rame de métro à Londres ; le conducteur parvient à freiner.
 
 C'est pendant cette maladie qu'a lieu l'histoire la plus célèbre. Hardy vient le voir à l'hôpital, à Putney, en taxi. Il lui dit, pour engager la conversation, que le numéro du taxi était 1729, un nombre plutôt ennuyeux. Ramanujan répond aussitôt que non, que c'est au contraire un nombre très intéressant : c'est le plus petit nombre qui puisse s'écrire de deux manières différentes comme la somme de deux cubes. Un cube de 1 et un cube de 12, ou un cube de 9 et un cube de 10. Depuis, les mathématiciens appellent 1729 le nombre de Hardy-Ramanujan, et l'on appelle nombres taxis ceux qui ont cette propriété.
+
+# L'ardoise
+
+Ramanujan ne travaillait presque pas sur du papier. Le papier coûtait cher, et il était pauvre. Il travaillait sur une ardoise, avec une craie, qu'il effaçait du coude à mesure qu'il avançait. Quand il était sûr d'un résultat, il le recopiait dans un cahier. Seulement le résultat. Pas le chemin.
+
+@art g 1
+
+C'est pour cela que ses cahiers sont si déroutants. Ils alignent des centaines de formules, l'une après l'autre, sans démonstration, sans explication, comme des vers sans brouillon. On y trouve des identités vertigineuses, des séries infinies qui tombent juste, des fractions qui se déplient à l'infini. D'où venaient-elles ? Ramanujan lui-même avait du mal à le dire. Il parlait d'intuition, parfois de rêves, de la déesse de sa famille qui lui écrivait des formules pendant son sommeil.
+
+Les mathématiciens d'aujourd'hui pensent qu'il procédait par calculs immenses, par exemples, par essais, et qu'il voyait des régularités là où personne n'en voyait. Il manipulait les nombres comme un musicien manipule les notes, jusqu'à entendre l'harmonie. Puis il notait la mélodie, et passait à la suivante.
+
+C'est ce qui a d'abord déconcerté Hardy, puis l'a fasciné. Pour un mathématicien de Cambridge, une formule sans preuve n'est rien. Pour Ramanujan, la preuve était un détail : il savait que c'était vrai. Hardy a passé des années à lui apprendre la rigueur, et des décennies, après sa mort, d'autres ont passé leur vie à démontrer ce qu'il avait simplement vu.
+
+# Ce qu'est une partition
+
+Pour comprendre une des grandes découvertes de Ramanujan, il faut un petit détour, et il est très simple.
+
+Prends le nombre 4. De combien de façons peux-tu l'écrire comme une somme de nombres entiers, sans tenir compte de l'ordre ? Il y a 4 tout seul. Il y a 3 plus 1. Il y a 2 plus 2. Il y a 2 plus 1 plus 1. Et il y a 1 plus 1 plus 1 plus 1. Cela fait cinq façons. On dit que 4 a cinq partitions.
+
+@art g 2
+
+Pour 5, il y en a sept. Pour 10, quarante-deux. Et puis ça s'emballe. Pour 100, il y en a plus de cent quatre-vingt-dix millions. Pour 200, presque quatre mille milliards. Le nombre de partitions grandit à une vitesse folle, et pendant longtemps, personne ne savait le calculer autrement qu'en les comptant, une à une, ce qui devenait vite impossible.
+
+Avec Hardy, Ramanujan trouve une formule qui donne, directement, une valeur extraordinairement proche du nombre de partitions de n'importe quel nombre. Pour la vérifier, un officier de l'armée britannique passionné de calcul, le major MacMahon, passe des semaines à compter à la main les partitions des deux cents premiers nombres. La formule tombe juste, à une précision qui stupéfie tout le monde.
+
+Ramanujan découvre aussi, dans ces partitions, des régularités cachées. Par exemple, le nombre de partitions de 4, de 9, de 14, de 19, et ainsi de suite de cinq en cinq, est toujours divisible par 5. Personne ne l'avait remarqué. Lui l'a vu, en regardant une table de chiffres. C'est cela, le génie de Ramanujan : voir une musique dans une liste de nombres.
+
+# Pi
+
+Ramanujan avait une passion pour le nombre pi, ce rapport mystérieux entre le tour d'un cercle et son diamètre, dont les décimales ne s'arrêtent jamais.
+
+@art g 3
+
+En 1914, il publie une série de formules qui permettent de calculer pi avec une rapidité incroyable. Chaque nouveau terme de ses séries ajoute plusieurs décimales exactes, là où les méthodes connues avançaient péniblement. À l'époque, ces formules sont des curiosités. Personne n'a les moyens de calculer des millions de décimales.
+
+Soixante-dix ans plus tard, les ordinateurs arrivent. En 1985, un informaticien américain, Bill Gosper, utilise une des formules de Ramanujan pour calculer pi jusqu'à plus de dix-sept millions de décimales, un record pour l'époque. Puis deux frères mathématiciens, les Chudnovsky, s'inspirent de ses séries pour en créer de nouvelles, encore plus rapides, qui servent toujours aujourd'hui à battre les records.
+
+Il y a quelque chose de bouleversant dans cette histoire. Un jeune homme pauvre, sur une ardoise, dans une petite ville du sud de l'Inde, a écrit des formules qui attendaient, sans le savoir, des machines qui n'existaient pas encore.
+
+# Les fausses fonctions thêta
+
+La dernière lettre que Ramanujan envoie à Hardy, quelques mois avant de mourir, contient quelque chose de nouveau. Il est malade, épuisé, rentré en Inde. Et il annonce avoir découvert une nouvelle famille de fonctions, qu'il appelle des fonctions thêta fantômes, ou fausses fonctions thêta.
+
+@art g 4
+
+Il en donne des exemples, des propriétés, mais pas de définition générale. Il ne dit pas vraiment ce qu'elles sont. Pendant plus de quatre-vingts ans, les mathématiciens vont tourner autour de ces fonctions sans parvenir à les comprendre tout à fait. Elles ressemblent à des objets connus, elles en ont certaines propriétés, mais pas toutes. Comme des fantômes, justement.
+
+Il faut attendre 2002 pour qu'un jeune mathématicien néerlandais, Sander Zwegers, comprenne enfin leur nature dans sa thèse de doctorat. Et depuis, ces fonctions ont trouvé des applications inattendues, jusque dans la physique théorique, dans les calculs sur les trous noirs. La dernière idée d'un homme mourant est devenue un outil de la science du vingt et unième siècle.
+
+On ne sait pas d'où lui venaient ces fonctions. On sait seulement qu'il les a écrites dans la fièvre, qu'il savait qu'elles étaient importantes, et qu'il n'a pas eu le temps de les expliquer.
+
+# Un héritage vivant
+
+Ramanujan est mort en 1920, à trente-deux ans. Mais il n'a jamais cessé de travailler, d'une certaine manière : ses cahiers continuent de produire des découvertes.
+
+@art g 5
+
+Une revue scientifique entière porte son nom, consacrée aux domaines qu'il a touchés. Des prix récompensent chaque année de jeunes mathématiciens qui travaillent dans sa lignée. En Inde, le jour de sa naissance, le 22 décembre, est devenu la Journée nationale des mathématiques. Sa maison de Kumbakonam est devenue un lieu de mémoire.
+
+Et surtout, des chercheurs du monde entier continuent d'ouvrir ses cahiers, d'y trouver des formules non démontrées, et de passer des années à comprendre ce qu'il avait vu en une nuit. Cent ans après sa mort, Ramanujan pose encore des problèmes aux plus grands esprits de la planète.
 
 # Le dernier cahier, et ce qu'on peut en retenir
 
