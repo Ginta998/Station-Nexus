@@ -96,6 +96,7 @@ import roisDesOmbres from "./rois-des-ombres";
 import outlawStar from "./outlaw-star";
 import joeHisaishi from "./joe-hisaishi";
 import fullmetalAlchemist from "./fullmetal-alchemist";
+import miyazaki from "./miyazaki";
 import satoshiKon from "./satoshi-kon";
 import kurosawa from "./kurosawa";
 import katsuhiroOtomo from "./katsuhiro-otomo";
@@ -104,7 +105,7 @@ import claymore from "./claymore";
 import manhunt from "./manhunt";
 
 export { ROOMS, TYPES, parseBook, readingTime } from "./meta";
-export const BOOKS = [nietzsche, hegel, stavisky, boulanger, robespierre, dreyfus, commune, cleopatre, tarkovski, bresson, kitano, hokusai, quatrevingtTreize, bushido, infini, bloodborne, eldenRing, dune, meridien, soma, psychoPass, signalis, hellraiser, deusEx, ff13, xenoblade, skyrim, airGear, darkSouls, hollowKnight, nier, berserk, outerWilds, evangelion, discoElysium, madeInAbyss, sekiro, pathologic, rainWorld, lain, limbo, inside, shadowColossus, silentHill2, akira, blame, hyperLight, kentucky, ergoProxy, planescape, darkwood, dorohedoro, texhnolyze, stalker, alien, bladeRunner, fearHunger, warhammer, twinPeaks, madMax, hordeContrevent, hyperion, gormenghast, annihilation, nouveauSoleil, fondation, nausicaa, lumumba, kimpaVita, kongo, ff12, ff14, toussaint, soundiata, saintJust, danton, rumbaCongolaise, meroe, musashi, ramanujan, spinoza, moebius, deadSpace, guru, roisDesOmbres, outlawStar, joeHisaishi, fullmetalAlchemist, satoshiKon, kurosawa, katsuhiroOtomo, gantz, claymore, manhunt, rodriguez, wuTang, nwa, michaelJackson, mozart, debussy];
+export const BOOKS = [nietzsche, hegel, stavisky, boulanger, robespierre, dreyfus, commune, cleopatre, tarkovski, bresson, kitano, hokusai, quatrevingtTreize, bushido, infini, bloodborne, eldenRing, dune, meridien, soma, psychoPass, signalis, hellraiser, deusEx, ff13, xenoblade, skyrim, airGear, darkSouls, hollowKnight, nier, berserk, outerWilds, evangelion, discoElysium, madeInAbyss, sekiro, pathologic, rainWorld, lain, limbo, inside, shadowColossus, silentHill2, akira, blame, hyperLight, kentucky, ergoProxy, planescape, darkwood, dorohedoro, texhnolyze, stalker, alien, bladeRunner, fearHunger, warhammer, twinPeaks, madMax, hordeContrevent, hyperion, gormenghast, annihilation, nouveauSoleil, fondation, nausicaa, lumumba, kimpaVita, kongo, ff12, ff14, toussaint, soundiata, saintJust, danton, rumbaCongolaise, meroe, musashi, ramanujan, spinoza, moebius, deadSpace, guru, roisDesOmbres, outlawStar, joeHisaishi, fullmetalAlchemist, miyazaki, satoshiKon, kurosawa, katsuhiroOtomo, gantz, claymore, manhunt, rodriguez, wuTang, nwa, michaelJackson, mozart, debussy];
 
 const up = (room, type, title, sub, format) => ({ id: "up-" + title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-"), room, type, title, sub, format: format || (room === "lore" ? "vhs" : room === "musique" ? "vinyle" : "livre") });
 export const UPCOMING = [
@@ -116,7 +117,7 @@ export const UPCOMING = [
   up("histoire", "recit", "L'affaire du collier de la reine", "L'escroquerie qui fit tomber un trône"),   up("histoire", "recit", "Le scandale de Panama", "Les chéquards"), up("histoire", "recit", "Jules César", "Le Rubicon"),
   up("cinema", "recit", "Le Nouvel Hollywood", "Dix ans où les fous ont eu les clés"), up("cinema", "pensee", "Ozu", "La hauteur du tatami"),
   up("cinema", "recit", "La Nouvelle Vague", "Caméra à l'épaule"), up("cinema", "pensee", "Kubrick", "Le contrôle"), up("cinema", "pensee", "Bergman", "Les visages"),
-  up("cinema", "pensee", "Miyazaki", "Le vent se lève"), up("cinema", "apprentissage", "Le montage", "D'Eisenstein à Murch"),
+  up("cinema", "apprentissage", "Le montage", "D'Eisenstein à Murch"),
   up("cinema", "pensee", "Béla Tarr", "Le temps d'après"), up("cinema", "pensee", "Wong Kar-wai", "Le temps perdu"),
   // Musique : des plus connus aux plus cachés
   up("musique", "pensee", "Bach", "Le cantor de Leipzig"), up("musique", "pensee", "Nina Simone", "La colère et la grâce"), up("musique", "recit", "Public Enemy", "Le bruit qui dérange"),
