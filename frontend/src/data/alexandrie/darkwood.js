@@ -133,6 +133,88 @@ Après chaque fin, des textes racontent ce que sont devenus les habitants qu'on 
 
 !! CE QUE LE JEU RACONTE :: Une région isolée, des habitants qui survivent comme ils peuvent, des autorités absentes, un monde extérieur qu'on ne voit plus. Darkwood ne parle jamais directement de la Pologne des années 1980. Mais la forêt qui enferme tout le monde, et qui transforme les gens, a quelque chose d'un pays coupé du reste du monde.
 
+# La cachette
+
+Chaque région de la forêt a sa cachette : une maison, une ferme, une baraque, où l'Étranger s'installe. C'est son refuge, et c'est le seul endroit de la forêt qu'il peut un peu façonner.
+
+Dans la cachette, il y a l'établi, où l'on fabrique tout : les planches pour les fenêtres, les armes, les pièges, les outils. On l'améliore au fil des jours, avec des pièces récupérées, et chaque amélioration ouvre de nouvelles possibilités. Il y a le générateur, qui donne de la lumière la nuit, et qu'il faut nourrir d'essence. Il y a le poêle, où l'on cuisine, où l'on transforme les plantes et les champignons. Il y a les meubles, qu'on pousse devant les portes quand la nuit vient.
+
+@art 11
+
+Peu à peu, la cachette devient une maison. On connaît chaque fenêtre, chaque recoin, chaque endroit où se tenir quand on entend du bruit. On y laisse ses réserves, on y range ses trouvailles. Et c'est précisément pour cela que les nuits font si peur : ce n'est pas un lieu inconnu qu'on attaque, c'est chez soi.
+
+Il y a quelque chose de très humain dans ce geste de clouer des planches, de ranger des clous, de placer une armoire devant une porte. Ce sont des gestes de survie, mais aussi des gestes d'habitant. Darkwood fait de la maison une forteresse fragile, et de chaque nuit une question : ce que j'ai construit tiendra-t-il jusqu'à l'aube ?
+
+# Les nuits, une par une
+
+Aucune nuit ne ressemble à une autre, et c'est ce qui les rend insupportables.
+
+Certaines sont calmes. Il ne se passe presque rien. On reste assis dans le noir, à écouter, en attendant que ça commence, et ça ne commence pas. Ce sont presque les pires : on passe la nuit entière à redouter quelque chose qui ne vient pas.
+
+@art g 9
+
+D'autres nuits, quelque chose essaie d'entrer. On frappe aux portes, on secoue les fenêtres, les planches craquent. Il faut tenir, se battre si une créature passe, réparer ce qui cède. Parfois, ce sont des phénomènes plus étranges : des objets qui bougent tout seuls, des lumières qui s'éteignent, des présences qu'on devine sans les voir, des visiteurs qui ne devraient pas être là.
+
+Et puis le jour revient. La lumière grise passe sous les planches, les bruits s'arrêtent, et un soulagement immense envahit le joueur. Survivre à la nuit rapporte quelque chose : une réputation auprès des marchands, de quoi faire du troc le lendemain. Mais surtout, on a gagné un jour de plus. On ressort, on explore, on fouille, et déjà on regarde le ciel, parce qu'on sait que la nuit reviendra.
+
+Ce rythme, le jour pour respirer et la nuit pour trembler, est le battement de cœur du jeu. Il transforme une partie en une suite de petites victoires fragiles, toujours à recommencer.
+
+# Le cône de lumière
+
+Darkwood se joue vu de haut, mais il ne te montre pas tout ce qu'il y a sous la caméra. Il te montre ce que l'Étranger voit. Devant lui s'ouvre un cône, une sorte de lampe de poche invisible qui suit son regard. Dans ce cône, le monde est net. Hors du cône, il reste flou, grisé, figé, comme une photo ancienne. On voit les murs, les arbres, les meubles. On ne voit pas ce qui bouge.
+
+@art 8
+
+C'est une idée simple, et elle change tout. Dans la plupart des jeux vus de dessus, le joueur est un dieu qui domine la carte. Ici, il est aveugle sur trois côtés. Il entend un craquement à sa gauche, il tourne la tête, et le cône balaie une pièce vide. Ou presque vide. Il y a toujours ce doute, cette seconde où l'on se demande si l'on a vraiment vu quelque chose.
+
+Les graphismes renforcent cette sensation. Les couleurs sont éteintes, terreuses : des verts sales, des bruns, des gris. Le jour lui-même a l'air fatigué. La nuit, il ne reste presque rien : le halo d'une lampe, la lueur du générateur, et le reste du monde avalé par le noir. On a l'impression de regarder la forêt à travers une vitre sale, de très loin, et c'est exactement ce que voulaient ses créateurs : que tu ne sois jamais tout à fait sûr de ce que tu vois.
+
+# Le son des bois
+
+Si le cône de lumière te rend aveugle, le son te rend paranoïaque.
+
+Darkwood est un jeu qu'on écoute autant qu'on le regarde. Le vent dans les branches, le bois qui craque, un oiseau qui se tait d'un coup. Des pas, quelque part. Une respiration derrière un mur. Une radio qui grésille dans une maison vide. Des murmures, des chants lointains, des voix qui disent des choses qu'on ne comprend pas tout à fait.
+
+@art g 7
+
+La musique est rare. Quand elle vient, ce sont des nappes sourdes, des drones, des sons qui ressemblent à des instruments abîmés. Elle ne souligne pas l'action : elle installe une inquiétude, une pression, comme une migraine qui monte. Et souvent, c'est son absence qui fait le plus peur. Quand tout se tait, dans la cachette, au milieu de la nuit, on sait que quelque chose va arriver.
+
+Les nuits de Darkwood sont faites de sons. On ne voit presque rien, alors on écoute. On apprend à reconnaître les bruits qui annoncent un danger, et ceux qui ne sont que la forêt. Puis on découvre que la forêt, justement, est le danger.
+
+# L'horreur sans sursaut
+
+Les créateurs de Darkwood l'ont répété : ils n'aimaient pas les jeux qui font peur en faisant sursauter. Le monstre qui surgit avec un bruit violent, l'écran qui saute, le cri soudain. Ils trouvaient ça facile, et vite oublié. Ils voulaient une peur qui dure.
+
+Alors Darkwood fait peur autrement. Par l'attente. Par le temps qui passe trop lentement pendant les nuits. Par la vulnérabilité : l'Étranger est fragile, ses armes s'usent, ses ressources s'épuisent, chaque blessure compte. Par l'imagination surtout : le jeu montre peu, et laisse le joueur remplir le vide avec ses propres cauchemars.
+
+@art 9
+
+La mort elle-même a un poids. Quand l'Étranger meurt, il perd une partie de ce qu'il portait, qui reste là où il est tombé. Il faut retourner le chercher, dans l'endroit même où l'on vient de mourir. Et pour ceux qui veulent aller plus loin encore, le jeu propose un mode où la mort est définitive : une seule vie, une seule partie, une seule forêt.
+
+Le résultat est une angoisse très particulière, sourde, continue, qui s'installe dans le corps du joueur. On ne sursaute pas souvent dans Darkwood. On reste tendu pendant des heures.
+
+# Le folklore et la Pologne
+
+Darkwood ne dit jamais où il se passe exactement. Mais tout y respire la campagne polonaise : les maisons de bois, les fermes isolées, les champs, les forêts profondes, les petits villages aux noms qu'on ne prononce pas. Les créateurs sont polonais, et ils ont puisé dans les paysages de leur enfance, les maisons de leurs grands-parents, les étés à la campagne.
+
+Ils ont aussi puisé dans le folklore slave, ce vieux fonds de contes où la forêt est un monde à part, peuplé d'esprits. Dans ces histoires, on ne s'aventure pas dans les bois sans risque. Il y a l'esprit de la forêt qui égare les voyageurs, les femmes des eaux qui attirent les hommes au fond des rivières, la vieille femme des bois qui vit dans une cabane et mange les enfants perdus. Darkwood ne les nomme jamais. Mais on les reconnaît, déformés, dans ses créatures et ses personnages.
+
+@art g 8
+
+Et il y a l'époque. Les années quatre-vingt, la Pologne de la fin du régime communiste. Une société fermée, des pénuries, des files d'attente, du troc, des gens qui se débrouillent, et un pouvoir lointain qui ne vient plus. Le jeu ne fait pas de politique. Mais une région coupée du monde, où l'on échange des clous contre de l'essence, où personne ne vient vous chercher, où l'on soupçonne ses voisins, a forcément quelque chose de cette mémoire-là.
+
+C'est ce qui donne à Darkwood sa couleur unique. Ce n'est pas une forêt de film américain. C'est une forêt d'Europe de l'Est, avec ses légendes, son silence, et ses fantômes d'une époque grise.
+
+# Trois amis et une forêt
+
+L'histoire de sa fabrication fait partie de la légende du jeu. Trois amis, sans expérience, sans éditeur, sans studio, ont passé des années sur cette forêt. Ils ont financé le projet par une campagne en ligne, l'ont sorti en accès anticipé, et l'ont fait évoluer pendant trois ans avec les retours des joueurs.
+
+@art 10
+
+Cet accès anticipé n'a pas été simple. Les créateurs ont parfois tout remis en question, refait des pans entiers du jeu, retardé la sortie. Certains joueurs s'impatientaient. Eux ont tenu bon, parce qu'ils voulaient livrer le jeu qu'ils avaient en tête, pas une version pressée. Quand Darkwood est enfin sorti en version complète, en 2017, il a été salué comme l'un des grands jeux d'horreur de sa génération. Il est ensuite arrivé sur consoles, et sa réputation n'a cessé de grandir.
+
+C'est une belle leçon pour tous ceux qui créent seuls ou à quelques-uns. Darkwood n'a pas eu les moyens des grands studios. Il a eu le temps, l'obstination, et une vision. Et c'est souvent ce qui fait les œuvres qui durent.
+
 # Le jeu offert
 
 Le 25 août 2017, une semaine après la sortie, les créateurs ont fait un geste rare. Ils ont mis eux-mêmes leur jeu en partage sur des sites de téléchargement illégal, la version complète, sans protection. Ils voulaient que ceux qui n'avaient pas les moyens de l'acheter puissent y jouer, et protester contre la revente de clés de jeu par des sites qui ne reversaient rien aux studios.
