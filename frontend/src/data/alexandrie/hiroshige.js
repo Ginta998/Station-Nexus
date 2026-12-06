@@ -67,6 +67,18 @@ Il y a aussi une couleur. Un bleu profond, intense, qui va du ciel nocturne au f
 
 Ce bleu vient en partie d'un pigment nouveau, importé d'Europe par les marchands hollandais, les seuls Occidentaux autorisés à commercer avec le Japon à cette époque : le bleu de Prusse. Plus stable et plus intense que les bleus végétaux utilisés jusque-là, il permet des dégradés magnifiques. Hokusai l'a utilisé dans sa Grande Vague. Hiroshige en fait la couleur de ses nuits, de ses fleuves, de ses ciels d'hiver.
 
+# Les autres routes
+
+Après le Tōkaidō, Hiroshige n'a jamais cessé de voyager, sur le papier. Il a dessiné l'autre grande route du Japon, le Kisokaidō, qui passe par les montagnes de l'intérieur, en partageant la série avec un autre artiste, Keisai Eisen. Là, les paysages deviennent plus rudes : des cols enneigés, des forêts de cèdres, des villages perchés, des rivières de montagne, des voyageurs perdus dans la brume.
+
+@art g 4
+
+Il a dessiné des vues célèbres de toutes les provinces du Japon, de la mer intérieure, des lacs, des cascades, souvent sans y être jamais allé, en s'aidant de guides illustrés et de récits de voyageurs. Il a composé de grands triptyques, trois feuilles côte à côte qui forment une seule image : la neige sur une vallée de montagne, la lune sur des rapides, des cerisiers en fleurs. Neige, lune, fleurs : les trois beautés de la tradition japonaise.
+
+Il a aussi dessiné des oiseaux et des fleurs, sur des feuilles étroites et hautes : un martin-pêcheur au-dessus d'un iris, des moineaux dans la neige, un faisan sous les cerisiers, une hirondelle et des glycines. Souvent, un court poème accompagne l'image, écrit en calligraphie dans un coin. Ces petites estampes sont parmi les plus délicates qu'il ait faites. On y retrouve le même amour des saisons que dans ses paysages, réduit à une branche et un oiseau.
+
+En tout, Hiroshige a dessiné des milliers d'estampes, peut-être plus de cinq mille. Beaucoup ont été réimprimées si souvent que les planches se sont usées, et que les couleurs des derniers tirages n'ont plus rien à voir avec les premiers. C'est pourquoi les collectionneurs cherchent toujours les premières impressions, celles où le bleu est encore profond et où les dégradés du ciel sont encore doux.
+
 # Hokusai
 
 On compare toujours Hiroshige et Hokusai. Ils sont les deux géants du paysage japonais, et ils ont publié leurs grandes séries presque en même temps : Hokusai ses Trente-six Vues du mont Fuji vers 1830-1832, Hiroshige son Tōkaidō juste après.
