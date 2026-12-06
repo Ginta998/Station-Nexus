@@ -4,7 +4,7 @@ import MAN from "@/assets/decors/decors.json";
 // Chaque calque est une petite image ; la Station les agrandit nettement et les fait bouger en profondeur.
 const ctx = require.context("@/assets/decors", true, /\.webp$/);
 const url = (p) => { try { const m = ctx(`./${p}`); return m.default || m; } catch (_) { return ""; } };
-export const FAMILLES = [["anime", "Animés"], ["ete", "Été"], ["nuages", "Nuages"], ["ocean", "Océan"], ["hiver", "Hiver"], ["ville", "Ville"], ["peint", "Peints"], ["tableaux", "Tableaux"], ["interieurs", "Intérieurs"], ["academie", "Académie"]];
+export const FAMILLES = [["anime", "Animés"], ["ete", "Été"], ["nuages", "Nuages"], ["ocean", "Océan"], ["hiver", "Hiver"], ["ville", "Ville"], ["peint", "Peints"], ["tableaux", "Tableaux"], ["interieurs", "Intérieurs"]];
 // Décors réservés (licence « ne pas redistribuer ») : hors du dépôt public, présents seulement là où le site est construit
 const ctxP = require.context("@/assets/decors-prives", true, /\.(webp|json)$/);
 const PRIV = ctxP.keys().includes("./prives.json") ? (ctxP("./prives.json").default || ctxP("./prives.json")) : [];

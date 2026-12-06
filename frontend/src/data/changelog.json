@@ -22,11 +22,12 @@
      "Étoiles filantes de Cosmos et Fantasy alignées dans le même sens."
     ],
     "Retiré": [
-     "Le choix d'image de l'entrée, devenu inutile."
+     "Le choix d'image de l'entrée, devenu inutile.",
+     "Les décors faits par IA (salle de classe, académie) et la Chambre d'étudiant : trop répétitifs, ça se voyait."
     ],
     "Nouveau": [
      "Trois nouvelles entrées de Station : Cosmos (hyperespace, étoiles filantes, portail), Sakura (pétales, soleil vermillon, coup de pinceau à l'encre) et Rétro (le vieux téléviseur qui s'allume), chacune avec ses sons enregistrés.",
-     "13 nouveaux modèles Nexus OS : Campus (Dortoir, Nuit blanche, Lycée, Le quartier), trois chambres qui suivent l'heure (Chambre bleue, Studio vert, Chambre d'étudiant), la salle de classe (Après les cours, Saisons de classe) et l'Académie (Académie des arcanes, Bibliothèque des sortilèges, Nuit des arcanes, Serre enchantée).",
+     "6 nouveaux modèles Nexus OS, chacun avec son album : Campus (Dortoir, Nuit blanche, Lycée, Le quartier) et deux chambres qui suivent l'heure (Chambre bleue, Studio vert).",
      "Deux familles de décors : Intérieurs et Académie, avec les artistes crédités."
     ]
    }
@@ -2602,6 +2603,30 @@
    "id": "n30",
    "t": "Catégories modifiables (renommer / ajouter ses propres types de fiches)",
    "cat": "Atelier",
+   "status": "todo"
+  },
+  {
+   "id": "n33",
+   "t": "Pont avec le Tengoku Dōjō : passer de l'un à l'autre, formations et bibliothèque côté Dōjō",
+   "cat": "Écosystème",
+   "status": "todo"
+  },
+  {
+   "id": "n34",
+   "t": "Bunny aide beaucoup plus, même sans IA",
+   "cat": "Bunny",
+   "status": "todo"
+  },
+  {
+   "id": "n35",
+   "t": "Choisir son compagnon à la place de Bunny (ours, chat…), même mission, autre personnalité",
+   "cat": "Bunny",
+   "status": "todo"
+  },
+  {
+   "id": "n36",
+   "t": "Podcasts dans la détente",
+   "cat": "Détente",
    "status": "todo"
   }
  ]
