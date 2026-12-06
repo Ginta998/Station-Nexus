@@ -94,6 +94,14 @@ Franquin était aussi un homme engagé. Il était pacifiste, antimilitariste, d�
 
 Il défendait aussi les dessinateurs, leurs droits, leur liberté, face aux éditeurs. Avec d'autres, il s'est battu pour que les auteurs gardent la propriété de leurs personnages, comme lui l'avait fait avec le Marsupilami.
 
+# Le design
+
+Franquin adorait les objets de son époque. Dans les années 1950, il dessine pour le journal Tintin une série, Modeste et Pompon, où les meubles, les lampes, les voitures, les maisons sont dessinés avec un goût extraordinaire pour le design moderne : des courbes, des pieds fins, des couleurs vives, des formes nouvelles. On parle parfois du style atome pour désigner cette esthétique de la bande dessinée belge de ces années-là.
+
+@art g 4
+
+Ses voitures, en particulier, sont célèbres : la Turbot de Spirou, avec ses ailerons, la vieille Fiat 509 bricolée de Gaston, qui fume, qui tousse, et qui fait sauter les parcmètres. Il les dessinait avec la précision d'un ingénieur et la tendresse d'un collectionneur.
+
 # La fin
 
 Franquin meurt le 5 janvier 1997, à Saint-Laurent-du-Var, dans le sud de la France, d'une crise cardiaque. Il avait soixante-treize ans.
