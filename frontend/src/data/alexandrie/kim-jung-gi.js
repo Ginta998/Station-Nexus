@@ -57,7 +57,9 @@ Il travaillait souvent avec des feutres à pointe fine pour les détails et des 
 
 Il avait aussi une manière très particulière de construire les corps. Au lieu de partir d'un squelette ou de formes simples, comme on l'apprend dans les écoles d'art, il partait souvent d'un détail : un pied, un pli de pantalon, une oreille. Et il construisait le reste autour, de proche en proche, en sachant exactement où chaque partie du corps devait tomber. C'est la chose la plus difficile à faire, et la plus impressionnante à voir : un corps qui se forme à partir de ses bords.
 
-Ses élèves racontent qu'il leur demandait de dessiner beaucoup, très vite, sans se soucier du résultat, pour que la main apprenne avant que la tête ne juge. Il disait qu'il fallait aimer ce qu'on dessine, s'y intéresser vraiment, pour s'en souvenir. On ne se rappelle bien que ce qu'on a regardé avec curiosité.
+Ce que montrent ses carnets, c'est une main qui a beaucoup dessiné, très vite, sans se soucier du résultat. Des pages entières de pieds, de mains, de casques, de véhicules, de chats, de passants vus de dos. Rien de précieux, rien de fini. Des exercices, répétés pendant des années, jusqu'à ce que la main apprenne avant que la tête ne juge.
+
+On ne se souvient bien que de ce qu'on a regardé avec curiosité. Ses images sont pleines de choses qu'il aimait : les motos, les machines anciennes, les soldats d'autrefois, les animaux, les vieux quartiers, les gens ordinaires dans la rue. Il ne dessinait pas seulement ce qui impressionne. Il dessinait ce qui l'intéressait, et c'est pour cela qu'il s'en souvenait.
 
 # Tiger the Long Tail
 
