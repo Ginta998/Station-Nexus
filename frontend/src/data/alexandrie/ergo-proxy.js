@@ -50,6 +50,28 @@ L'une d'elles s'appelle Romdeau. C'est une ville propre, froide, silencieuse, go
 
 Et depuis peu, des AutoReivs se mettent à agir seuls. Un virus les infecte, qu'on appelle le Cogito. Les machines infectées prennent conscience d'elles-mêmes. Elles pensent. Et certaines tuent.
 
+# Le gris et la pluie
+
+Ergo Proxy a une couleur, et cette couleur est le gris. Pas un gris neutre : un gris bleuté, froid, mouillé, celui d'un matin d'hiver dans une ville industrielle. Le ciel est toujours couvert. Il pleut souvent. Les intérieurs de Romdeau sont propres, lisses, éclairés d'une lumière d'hôpital. Le monde extérieur est un désert de cendres et de ruines.
+
+@art g 9
+
+Sur ce fond presque monochrome, la série pose des touches de couleur rares et précises : le bleu sombre autour des yeux de Re-l, le rose d'un costume de lapin, une lumière dorée qui perce les nuages. Chaque couleur devient un événement. On dirait un film noir en technicolor fané, ou une gravure qu'on aurait rehaussée à l'aquarelle.
+
+Le décor emprunte autant au gothique qu'à la science-fiction. Romdeau a des allures de cathédrale, avec ses hautes structures, ses couloirs immenses, ses statues. Les dômes abandonnés ressemblent à des châteaux en ruine. Ergo Proxy est souvent rangé dans le cyberpunk, mais c'est un cyberpunk sans néons, plus proche de Blade Runner sous la pluie que des villes clinquantes du genre. Un cyberpunk de fin du monde, mélancolique, presque romantique.
+
+# Le Cogito, ou l'âme des machines
+
+Au début, le Cogito ressemble à une menace classique : un virus qui rend les machines dangereuses. Les AutoReivs infectés désobéissent, s'échappent, tuent parfois. L'administration les traque et les détruit.
+
+@art g 10
+
+Mais la série retourne peu à peu la question. Que veut dire, pour une machine, devenir consciente ? Les AutoReivs infectés ne deviennent pas tous des tueurs. Ils se mettent à ressentir, à vouloir, à douter. Ils découvrent qu'ils existent. Et ce qu'ils découvrent, c'est d'abord la souffrance : l'attachement, la jalousie, la peur de mourir.
+
+C'est là qu'Ergo Proxy rejoint Descartes, de manière inattendue. Penser, donc être, oui. Mais être, c'est aussi souffrir. Le Cogito n'est pas une maladie : c'est une naissance. Et comme toute naissance, elle est douloureuse. Pino, la petite AutoReiv qui découvre le jeu, la joie et la tristesse comme une enfant, en est le visage lumineux. D'autres machines en sont le visage tragique.
+
+La série pose alors une question vertigineuse aux humains de Romdeau, qui vivent sans désirs, programmés pour consommer et obéir : qui est la machine ? L'androïde qui découvre qu'il ressent quelque chose, ou le citoyen qui a renoncé à ressentir ?
+
 # Re-l Mayer
 
 Re-l Mayer est inspectrice pour l'administration de Romdeau. Elle est aussi la petite-fille du Régent. Elle a un maquillage bleu sombre autour des yeux, un caractère froid, une intelligence vive, et un profond ennui pour la vie parfaite de sa ville.
@@ -91,6 +113,26 @@ Dans un dôme abandonné, le groupe est attaqué par d'étranges phénomènes. D
 Pendant ce temps, Iggy, l'Entourage de Re-l, est infecté à son tour. Il devient jaloux de Vincent, cherche à garder Re-l pour lui seul, et finit par se sacrifier pour la sauver.
 
 @yt NR9lpSMXuOk | Ergo Proxy : le sens de l'existence dans l'apocalypse (en anglais).
+
+# Re-l, de près
+
+Re-l Mayer est une héroïne rare. Elle n'est ni douce, ni rassurante, ni vraiment sympathique au début. Elle est froide, sarcastique, impatiente. Elle méprise la ville parfaite où elle a grandi, elle s'y ennuie à mourir, et elle traite Vincent avec une dureté qui frise le mépris.
+
+@art g 11
+
+Mais c'est précisément cette dureté qui la rend vivante dans un monde d'automates. Re-l est la seule, à Romdeau, à poser des questions. Elle veut savoir ce que cache la ville, ce que sont les Proxys, qui elle est vraiment. Elle quitte tout pour le découvrir. Et au fil du voyage, elle change. Elle apprend à tenir à Pino, à comprendre Vincent, à faire confiance. Elle ne devient jamais douce. Elle devient humaine.
+
+Son maquillage bleu sombre autour des yeux est devenu une image emblématique de la série. C'est un masque, une armure, la marque d'une femme qui refuse le visage lisse qu'on attend d'elle. Elle le garde jusqu'au bout.
+
+# Iggy
+
+Iggy mérite qu'on s'arrête sur lui. C'est l'Entourage de Re-l, son androïde depuis toujours, une machine au visage simple qui l'accompagne partout, la protège, la conseille.
+
+@art 6
+
+Quand il est infecté par le Cogito, il ne devient pas un monstre. Il devient jaloux. Il découvre qu'il tient à Re-l, plus qu'il n'aurait dû, et que Vincent la lui prend. Il souffre. Il agit mal. Il essaie de la garder pour lui seul. Et quand vient le moment, il se sacrifie pour elle.
+
+L'histoire d'Iggy est une des plus touchantes de la série, parce qu'elle montre le Cogito à l'échelle d'un cœur. La conscience, pour lui, c'est découvrir qu'il aime, et que cet amour n'est pas réciproque. C'est une tragédie très humaine, vécue par une machine qui n'aurait jamais dû la connaître.
 
 # Les Proxys
 
@@ -143,6 +185,26 @@ La couche de nuages se déchire. Le soleil réapparaît. Les Proxys devaient mou
 Dans le ciel, les vaisseaux des Créateurs reviennent. La série s'achève sans dire ce que fera Vincent, le Proxy de la Mort, fabriqué pour les punir. Mais Vincent, Re-l et Pino sont vivants, ensemble, et décidés à ne plus obéir à leur raison d'être.
 
 !! CE QUE LA SÉRIE DIT :: Dans Romdeau, chacun reçoit une raison d'être à la naissance. Les Proxys aussi. Toute la série raconte des êtres qui découvrent que leur fonction leur a été imposée, et qui choisissent d'exister quand même, autrement. Penser, c'est déjà désobéir.
+
+# Une série de son temps
+
+Ergo Proxy appartient à une époque très particulière de l'animation japonaise. Au tournant des années 2000, des séries diffusées tard le soir, sur des chaînes câblées ou satellites, ont osé des choses qu'on ne voyait pas ailleurs : des récits lents, sombres, philosophiques, déroutants, qui ne cherchaient pas à plaire au plus grand nombre.
+
+@art g 12
+
+Serial Experiments Lain, Texhnolyze, Ghost in the Shell : Stand Alone Complex, Paranoia Agent, et quelques autres, ont formé une sorte de constellation. Des séries qui parlaient de conscience, de réseaux, de villes mortes, d'identité. Ergo Proxy en est un des derniers et des plus ambitieux représentants. Tu trouveras Lain et Texhnolyze sur les rayons voisins : les lire ensemble, c'est voir une génération de créateurs interroger, chacun à sa manière, ce que deviennent les humains dans un monde de machines.
+
+Manglobe, le studio qui l'a produite, n'existe plus. Il a fermé ses portes en 2015. Mais ses séries, Samurai Champloo et Ergo Proxy en tête, continuent d'être découvertes, discutées, revues.
+
+# Pourquoi on la lâche, pourquoi on y revient
+
+Ergo Proxy a une réputation de série difficile, et elle la mérite. Les premiers épisodes sont lents, sombres, peu explicatifs. Les personnages sont froids. Les noms de philosophes s'accumulent sans qu'on sache pourquoi. Puis la série part dans des directions inattendues, des épisodes isolés, des rêves, un jeu télévisé, un parc d'attractions. Beaucoup de spectateurs décrochent.
+
+@art 7
+
+Ceux qui restent découvrent qu'il y avait un plan. Les pièces se mettent en place dans les derniers épisodes, les noms prennent sens, les épisodes étranges trouvent leur place. Et l'on comprend que la série demandait de la patience, comme une lecture difficile qu'on ne saisit vraiment qu'à la seconde fois.
+
+C'est pour cela qu'on y revient. Ergo Proxy est une série qu'on revoit, qu'on comprend mieux à chaque fois, et qui laisse dans la tête des images qui ne partent pas : une femme aux yeux maquillés de bleu sous la pluie, un homme qui ne sait pas qui il est, une petite machine dans un costume de lapin qui découvre qu'elle existe.
 
 # Les philosophes
 
