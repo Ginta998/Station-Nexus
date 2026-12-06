@@ -60,6 +60,14 @@ C'est une blague, évidemment. Mais à partir de ce moment, Thomas et Guy-Manuel
 
 Le paradoxe est magnifique. Deux hommes qui se cachent derrière des machines pour faire la musique la plus humaine, la plus émotive, la plus nostalgique qui soit.
 
+# Les casques
+
+Les casques ont évolué avec le temps, comme des personnages qu'on redessine. Celui de Thomas, argenté, avec sa visière noire lisse comme un écran éteint. Celui de Guy-Manuel, doré, avec un écran où défilent des lignes de lumière, des mots, des motifs, qui lui donnent une sorte d'expression. On a dit que l'un était le robot froid et l'autre le robot sentimental. Ils n'ont jamais confirmé.
+
+@art g 2
+
+Derrière l'image, il y a une idée simple et très moderne : séparer la personne et le personnage. Le personnage peut être partout, sur les affiches, les écrans, les t-shirts, les jouets. La personne, elle, reste libre. Daft Punk a inventé, bien avant les avatars des réseaux sociaux, une manière d'exister en public sans s'y perdre. Beaucoup d'artistes, après eux, ont adopté des masques, des casques, des personnages. Peu ont tenu aussi longtemps sans jamais se trahir.
+
 # Discovery
 
 L'album sort en 2001. Il s'appelle Discovery. Les deux robots disent qu'ils l'ont fait en se souvenant de leur enfance, de la musique qu'ils écoutaient à dix ans, avant d'avoir des goûts, avant de juger. Le disco, le rock des stades, la pop sucrée, les synthétiseurs des années 1980. Tout ce qu'un adolescent cool était censé détester.
