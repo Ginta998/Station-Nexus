@@ -104,6 +104,8 @@ Nadia Boulanger a vécu plus de soixante ans après la mort de sa sœur. Elle es
 
 Nadia a cessé de composer elle-même après la mort de Lili. Elle disait que sa sœur était la vraie compositrice de la famille. Pendant toute sa vie, elle a fait jouer la musique de Lili, l'a fait publier, enregistrer, l'a défendue. Chaque année, à la date de sa mort, elle faisait célébrer sa mémoire avec ses élèves.
 
+Dans les photos de cette époque, on voit souvent les deux sœurs ensemble : Nadia, grande, sévère, vêtue de sombre ; Lili, plus petite, plus douce, le regard un peu absent. Deux caractères très différents, liés par une affection immense. Nadia a gardé toute sa vie, dans son appartement de la rue Ballu, à Paris, le souvenir de sa sœur, ses portraits, ses partitions, comme un sanctuaire discret.
+
 # La redécouverte
 
 Pendant longtemps, malgré les efforts de Nadia, la musique de Lili est restée peu jouée. On parlait d'elle comme d'une curiosité : la première femme prix de Rome, la jeune fille morte jeune. Pas comme d'une grande compositrice.
