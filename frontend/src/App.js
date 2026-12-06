@@ -10,6 +10,7 @@ import Home from "@/pages/Home";
 import Detail from "@/pages/Detail";
 const Settings = lazy(() => import("@/pages/Settings"));
 const NexusShop = lazy(() => import("@/pages/NexusShop"));
+const Marketplace = lazy(() => import("@/pages/Marketplace"));
 const Partage = lazy(() => import("@/pages/Partage"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const Members = lazy(() => import("@/pages/Members"));
@@ -38,6 +39,7 @@ import GlobalSound from "@/components/GlobalSound";
 import SpectatorBadge from "@/components/SpectatorBadge";
 import YtMini from "@/components/YtMini";
 import PortalListener from "@/components/atelier/PortalListener";
+import QuitStation from "@/components/QuitStation";
 const Atelier = lazy(() => import("@/pages/Atelier"));
 const SharedDoc = lazy(() => import("@/pages/SharedDoc"));
 const Shelf = lazy(() => import("@/pages/Shelf"));
@@ -196,6 +198,7 @@ function App() {
             <Route path="/resiliation" element={<Resiliation />} />
             <Route path="/retractation" element={<Retractation />} />
             <Route path="/shop" element={<NexusShop />} />
+            <Route path="/marketplace" element={<Marketplace />} />
           </Routes>
           </Suspense>
           <LegalFooter />
@@ -207,6 +210,7 @@ function App() {
           <SpectatorBadge />
           <YtMini />
           <PortalListener />
+          <QuitStation />
           <PushClickNav />
           <GuidedTour />
           <LiveBanner />

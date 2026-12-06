@@ -1,6 +1,24 @@
 {
- "version": "1.1.1",
+ "version": "1.2.0",
  "patches": [
+  {
+   "v": "1.2.0",
+   "date": "2026-12-06",
+   "title": "Sécurité renforcée et Marketplace en test",
+   "groups": {
+    "Sécurité": [
+     "Les envois de fichiers (audio, vidéo, musiques, médias, ambiances, intro) sont réservés à l'admin : ils étaient ouverts.",
+     "Un film payant ne se regarde plus sans avoir l'œuvre.",
+     "Les limites anti-abus ne se contournent plus en trafiquant l'adresse IP.",
+     "Limites de débit sur les commentaires, la newsletter, les suivis de sortie, les statistiques, les profils et la recherche musicale.",
+     "Inscription : mot de passe de 8 caractères minimum et e-mail à confirmer."
+    ],
+    "Nouveau": [
+     "Marketplace en test, visible seulement par l'admin : bouton « Quitter la Station » et retour dans sa Station.",
+     "Entrée dans une Station : cinq matérialisations au choix de l'artiste (futuriste, peinture, cozy, fantasy, dark fantasy)."
+    ]
+   }
+  },
   {
    "v": "1.1.1",
    "date": "2026-12-06",
