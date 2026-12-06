@@ -186,6 +186,90 @@ Aucune de ces lectures n'est fausse, et le jeu se garde bien d'en choisir une. C
 
 !! CE QUE LE JEU REFUSE :: Limbo ne te dit jamais si tu as réussi. Il te fait traverser des horreurs pour retrouver quelqu'un, et il coupe au moment du regard. C'est un récit de deuil qui ne prononce jamais le mot.
 
+# Les peurs de l'enfance
+
+Revois la liste des dangers de Limbo : une forêt sombre, une araignée géante, de l'eau profonde, des enfants hostiles, des pièges cachés, une ville industrielle qui écrase tout. Ce ne sont pas des monstres inventés. Ce sont les peurs les plus anciennes, celles des contes et des cauchemars d'enfant.
+
+@art g 2
+
+La forêt, c'est celle du Petit Poucet et du Petit Chaperon rouge, où l'on se perd et où quelque chose rôde. L'araignée, c'est la peur viscérale de ce qui a trop de pattes et surgit de l'ombre. L'eau, c'est la peur de couler, de ne pas savoir nager, du fond qu'on ne voit pas. Les autres enfants, ce sont les grands de la cour de récréation, ceux qui tendent des pièges et rient quand on tombe.
+
+Limbo met en scène ces peurs sans les expliquer, sans les nommer. Il les fait revivre. C'est pour cela que le jeu touche autant de gens, même ceux qui ne jouent jamais : il parle une langue que tout le monde a parlée, enfant, la nuit, dans le noir.
+
+# Le cinéma expressionniste
+
+L'image de Limbo doit beaucoup au cinéma. Le noir et blanc profond, les silhouettes découpées sur un fond brumeux, les contrastes violents entre l'ombre et la lumière, les angles inquiétants : tout cela rappelle le cinéma expressionniste allemand des années 1920, ces films où les décors eux-mêmes semblaient déformés par l'angoisse des personnages.
+
+@art g 3
+
+On y retrouve aussi quelque chose du film noir américain des années 1940, avec ses rues mouillées et ses ombres portées, et des vieux films muets, avec leur grain, leurs taches, leur image qui tremble légèrement. Limbo ajoute un léger grain sur l'image, des bords assombris, un flou au loin, comme si l'on regardait une vieille pellicule abîmée.
+
+Ces choix ne sont pas décoratifs. Ils créent une distance étrange, comme si le jeu était un souvenir, ou un rêve. On ne sait jamais très bien si ce qu'on voit est réel. Et c'est exactement le sentiment qu'évoque le titre : les limbes, cet entre-deux, ni la vie ni la mort.
+
+# Le son du vide
+
+Comme Inside plus tard, Limbo a été sonorisé par Martin Stig Andersen. Il n'y a pas de mélodie qui accompagne le joueur. Il y a des nappes, des bourdonnements, des grincements, des souffles, des bruits de pas dans la boue, l'eau, les insectes, les machines au loin.
+
+@art g 4
+
+Andersen venait de la musique électroacoustique, une tradition où l'on compose avec des sons enregistrés plutôt qu'avec des notes. Il a construit l'univers sonore de Limbo comme une composition abstraite, où les bruits du monde se fondent et se transforment. Parfois, on ne sait plus si on entend le vent ou un instrument, une machine ou une voix.
+
+Le silence aussi est travaillé. Les moments de calme, où l'on n'entend presque rien, rendent les bruits soudains terrifiants. Et l'absence de musique héroïque empêche le joueur de se sentir protégé. Il n'y a personne pour lui dire que tout va bien se passer.
+
+# La mort sans fard
+
+Limbo est célèbre pour ses morts. Le garçon peut être empalé, écrasé, noyé, décapité par un piège, attrapé par l'araignée. Et le jeu montre ces morts sans détour, en silhouette, avec un réalisme qui a choqué beaucoup de joueurs.
+
+@art g 5
+
+Pourquoi tant de cruauté ? Parce que le jeu repose sur l'apprentissage par l'échec. On ne peut pas deviner la plupart des pièges : il faut tomber dedans une première fois pour comprendre. Chaque mort est une leçon. Et pour que la leçon marque, il faut qu'elle fasse mal, qu'elle choque un peu. Le joueur ne veut pas revoir le garçon mourir de cette manière. Alors il réfléchit, il observe, il trouve une autre solution.
+
+Et la mort n'est jamais punitive au sens où beaucoup de jeux l'entendent. Le garçon réapparaît juste avant l'endroit où il est tombé. Pas de longue route à refaire, pas de vies à perdre. La mort est un outil, pas une sanction. C'est un équilibre délicat : faire peur, sans décourager.
+
+# Une sœur quelque part
+
+L'histoire de Limbo tient en une phrase, que le jeu ne prononce même pas à l'écran : un garçon, incertain du sort de sa sœur, entre dans les limbes. C'est tout. Le reste, c'est au joueur de l'imaginer.
+
+@art g 6
+
+Ce minimalisme ouvre la porte à toutes les interprétations. Certains pensent que le garçon et sa sœur sont morts, et qu'il la cherche dans l'au-delà. D'autres voient dans le jeu une métaphore du deuil, de la culpabilité, d'un accident. D'autres encore relient la fin du jeu à son écran de démarrage, en remarquant des détails qui suggèrent une boucle. Les créateurs n'ont jamais tranché.
+
+C'est une force. Une histoire trop expliquée se referme. Une histoire à peine esquissée continue de vivre dans la tête de ceux qui l'ont traversée. Pour un conteur, la question est toujours de savoir ce qu'on montre, et ce qu'on laisse au public. Limbo pousse ce choix très loin, et il le fait avec une confiance totale dans son joueur.
+
+# Court et dense
+
+Limbo se termine en trois ou quatre heures. Certains l'ont trouvé trop court pour son prix, à sa sortie. Mais c'est aussi ce qui le rend si fort. Il n'y a pas de remplissage, pas de répétition inutile, pas de zone qu'on traverse en s'ennuyant. Chaque écran a une idée, chaque idée est utilisée juste assez, puis abandonnée pour la suivante.
+
+@art g 7
+
+Beaucoup de créateurs ont du mal à couper. On veut tout garder, tout montrer, tout prolonger. Limbo montre la valeur de l'inverse : une œuvre resserrée, où chaque minute compte, laisse un souvenir plus fort qu'une œuvre étirée. C'est vrai pour un jeu, un court métrage, un clip, une bande dessinée. La densité est souvent plus mémorable que la durée.
+
+# Jouer sans savoir jouer
+
+Limbo n'utilise presque que deux actions : sauter et attraper. Avec un joystick pour se déplacer, c'est tout. N'importe qui peut prendre la manette et commencer à jouer en quelques secondes, sans tutoriel.
+
+@art g 8
+
+Cette simplicité a ouvert le jeu à un public bien plus large que celui des joueurs habituels. Des parents, des amis, des gens qui n'avaient jamais touché une console ont pu traverser Limbo. Et ils y ont trouvé une expérience aussi riche qu'un film. C'est l'une des raisons de son succès, et l'une des leçons qu'il a laissées à toute une génération de créateurs indépendants : la profondeur ne vient pas de la complexité des commandes, mais de ce qu'on fait avec des gestes simples.
+
+# La lumière au bout
+
+Malgré son noir et blanc, Limbo n'est pas uniformément sombre. Il y a des moments de lumière. Un rayon qui traverse les arbres, une lueur derrière une colline, un ciel qui pâlit au loin. Le jeu joue sur ces variations avec une grande finesse : plus on avance, plus les décors changent de texture, de la forêt organique à la ville mécanique, de la brume douce aux néons crus.
+
+@art g 9
+
+Et ces lumières donnent un sens au voyage. Elles sont comme des promesses. Le garçon avance vers quelque chose, même si on ne sait pas quoi. Dans un jeu où presque tout veut le tuer, ces éclats rappellent qu'il y a peut-être une issue, un ailleurs, quelqu'un qui l'attend.
+
+Pour un illustrateur ou un cinéaste, c'est une belle leçon de valeurs : en noir et blanc, tout passe par la lumière. Où se trouve la zone la plus claire de l'image, celle vers laquelle l'œil va d'abord ? Limbo place souvent cette zone exactement là où le garçon doit aller. La lumière devient une indication, sans un mot.
+
+# Le corps qui hésite
+
+Il y a un détail qu'on remarque à peine en jouant, et qui fait pourtant beaucoup. Le garçon de Limbo bouge comme un vrai enfant. Il trottine, il glisse dans la boue, il se rattrape au bord d'un rebord en battant des jambes, il pousse une caisse en s'arc-boutant de tout son petit poids. Quand il tombe de haut, il met un instant à se relever.
+
+@art g 1
+
+Ces animations donnent au personnage une fragilité immédiate. On ne contrôle pas un héros, on accompagne un enfant. Et chaque danger paraît plus menaçant, parce qu'on sent dans ses gestes à quel point il est petit et vulnérable.
+
 # Ce que tu peux en prendre
 
 Limbo t'apprend que le silence est un langage. Pas de texte, pas de dialogue, pas d'explication, et pourtant tout le monde a compris qu'il s'agissait d'un frère qui cherche sa sœur. L'image et le son suffisent.
