@@ -221,6 +221,54 @@ Le 25 août 2017, une semaine après la sortie, les créateurs ont fait un geste
 
 @art 3 | Le jeu offert.
 
+# La vue d'en haut
+
+Il y a une idée reçue dans le jeu vidéo d'horreur : pour faire peur, il faudrait voir le monde à travers les yeux du personnage, à la première personne, ou juste derrière son épaule. Être au plus près, ne voir que ce qu'il voit, sursauter avec lui. Darkwood fait le choix inverse. On regarde la scène d'en haut, comme sur une carte, comme dans un vieux jeu d'aventure.
+
+@art g 3
+
+On pourrait croire que cette distance tue la peur. C'est l'inverse. Parce que le personnage ne voit que ce qui se trouve dans son champ de vision, et que tout le reste de l'écran est plongé dans le flou ou l'obscurité, le joueur voit la forêt autour, mais sans pouvoir la lire. Il devine des formes, des mouvements, des silhouettes à la lisière du cône de lumière. Il sait que quelque chose est là, mais pas quoi.
+
+La vue d'en haut crée aussi une sorte d'impuissance. On voit son personnage tout petit, au milieu d'une immensité sombre. On se sent responsable de lui, comme on le serait d'un être fragile qu'on observe de loin. Les créateurs ont prouvé qu'on peut faire de l'horreur avec n'importe quel point de vue, à condition de bien gérer ce qu'on montre et ce qu'on cache.
+
+# Des choix sans bonne réponse
+
+Darkwood est plein de rencontres. Des personnages étranges, à moitié fous, à moitié transformés par la forêt, qui proposent des marchés, demandent des services, racontent des histoires. Et presque toujours, il faut choisir. Aider quelqu'un ou le trahir. Donner ce qu'il demande ou le garder pour soi. Croire son récit ou s'en méfier.
+
+@art g 5
+
+Ces choix ne sont presque jamais clairs. Le jeu ne t'indique pas quelle option est bonne ou mauvaise. Il n'y a pas de jauge de morale, pas de récompense évidente. Parfois, une bonne action se retourne contre toi. Parfois, un acte cruel ouvre une porte. Et les conséquences peuvent apparaître bien plus tard, quand tu as oublié ce que tu avais décidé.
+
+Cela donne au jeu une épaisseur rare. La forêt n'est pas seulement un lieu de monstres. C'est un lieu où des gens essaient de survivre, avec leurs mensonges, leurs folies, leurs espoirs. Et toi, tu deviens l'un d'eux, avec tes propres compromis. Plusieurs fins existent, selon ce que tu as fait. Aucune n'est vraiment heureuse.
+
+# Bricoler pour vivre
+
+La survie, dans Darkwood, passe par les mains. Tu ramasses tout ce que tu trouves : des planches, des clous, des chiffons, des pièces de métal, des bouteilles, des plantes, des morceaux de viande. Et sur un établi, dans ta cachette, tu fabriques. Des armes de fortune, des bandages, des pièges, des barricades pour les fenêtres, des cocktails incendiaires, du carburant pour le générateur.
+
+@art g 7
+
+Chaque objet compte, parce que tout est rare. Tu dois choisir : une planche pour renforcer une porte, ou pour réparer une arme ? Une bouteille d'alcool pour soigner une blessure, ou pour l'échanger contre autre chose ? Le jeu te force à penser comme quelqu'un qui n'a presque rien, et qui doit tirer parti de chaque débris.
+
+Et l'établi peut être amélioré, au fil des jours, pour fabriquer des choses plus élaborées. C'est un petit plaisir rassurant, dans un monde terrifiant : voir sa cachette se renforcer, ses outils s'améliorer, sentir qu'on construit quelque chose, même au milieu du chaos.
+
+# Une forêt qui change
+
+La forêt de Darkwood n'est pas toujours la même. Une partie de la carte est générée différemment à chaque partie : l'emplacement de certains lieux, de certaines ressources, de certaines rencontres change. Les grandes étapes de l'histoire restent, mais le chemin pour y arriver varie.
+
+@art g 9
+
+Cela veut dire qu'on ne peut pas tout apprendre par cœur. Chaque nouvelle partie oblige à explorer à nouveau, à redécouvrir les dangers, à retrouver ses repères. La forêt garde son mystère. Et le joueur, même expérimenté, n'est jamais tout à fait en sécurité.
+
+C'est un choix cohérent avec le thème du jeu. La forêt est vivante, elle bouge, elle se transforme, elle avale les chemins. Personne ne peut la cartographier entièrement. On ne la maîtrise pas : on la traverse, en espérant en sortir.
+
+# Le matin
+
+Il y a un moment que tous les joueurs de Darkwood connaissent, et qui vaut à lui seul le voyage. Après une nuit entière enfermé dans ta cachette, à écouter les bruits dehors, à surveiller les portes, à prier pour que le générateur ne s'arrête pas, la lumière revient. Le jour se lève. Les bruits s'éteignent. Tu as survécu.
+
+@art g 10
+
+Ce soulagement est immense, presque physique. Et il ne dure pas : le jour est court, il faut repartir chercher des ressources, explorer, avant que la nuit revienne. Mais pendant quelques secondes, tu respires. C'est tout l'art du jeu : te faire tellement redouter la nuit que la simple arrivée du matin devient une victoire.
+
 # Ce que tu peux en prendre
 
 Darkwood t'apprend que la peur vient de ce qu'on ne voit pas. Un cône de lumière, un son derrière un mur, une porte qui grince. Le monstre qu'on imagine est toujours pire que celui qu'on montre.
