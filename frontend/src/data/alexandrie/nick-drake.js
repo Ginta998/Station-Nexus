@@ -30,6 +30,18 @@ Vers seize ans, il découvre la guitare. Et la guitare devient une obsession. Il
 
 En 1967, il passe quelques mois à Aix-en-Provence, dans le sud de la France, pour étudier. Il y joue de la guitare dans les rues, il découvre la liberté, peut-être les drogues. Puis il entre à l'université de Cambridge, pour étudier la littérature anglaise. Il lit les poètes romantiques, Blake, Keats. Il sèche les cours. Il écrit des chansons.
 
+# Les accordages
+
+Il faut s'arrêter un moment sur la guitare de Nick Drake, parce que c'est là que se cache une grande partie de son mystère. Une guitare normale est accordée d'une certaine manière, toujours la même : mi, la, ré, sol, si, mi. Tous les guitaristes du monde apprennent les accords dans cet accordage.
+
+@art g 3
+
+Nick, lui, changeait l'accord de ses cordes pour presque chaque chanson. Il descendait une corde, en montait une autre, cherchait des combinaisons où les cordes jouées à vide formaient déjà un accord riche, sonnant, avec des notes qui frottent doucement. Ainsi, en posant à peine les doigts, il obtenait des harmonies impossibles à jouer dans l'accordage normal. Les cordes graves pouvaient résonner en continu pendant que la mélodie dansait au-dessus.
+
+C'est pour cela que ses chansons sont si difficiles à rejouer, et que pendant des années, les guitaristes ont cherché, en écoutant ses disques, à percer ses secrets. Avec cette technique, il jouait avec le pouce une ligne de basse régulière, comme une horloge, pendant que ses autres doigts faisaient tomber les notes comme de la pluie. Le jeu est d'une précision redoutable, et pourtant il semble facile, léger, naturel.
+
+Et puis il y a la voix. Nick chantait très près du micro, presque sans forcer, avec un timbre grave et doux, un peu voilé. Il ne cherchait jamais l'effet. Il racontait, comme on raconte à une seule personne, tard le soir.
+
 # Joe Boyd
 
 En 1968, Nick joue dans un concert à Londres, en première partie. Un musicien du groupe Fairport Convention, Ashley Hutchings, le remarque. Il parle de lui à un jeune producteur américain installé à Londres, Joe Boyd, qui produit les groupes les plus inventifs du folk anglais. Nick vient le voir avec une cassette.
@@ -77,6 +89,14 @@ En 1971, un soir, il appelle l'ingénieur du son qui avait enregistré ses album
 L'album s'appelle Pink Moon. La légende raconte qu'il a déposé les bandes à l'accueil de la maison de disques, sans un mot, et qu'il est reparti. Les témoins de l'époque ont nuancé cette histoire, mais elle est restée, parce qu'elle lui ressemble.
 
 Pink Moon est un disque d'une nudité totale. Des chansons très courtes, très simples, très tristes, mais jamais plaintives. Une lune rose qui arrive et qui va tous nous emporter. Un homme qui demande à être là, qui regarde les choses passer. Un piano qui joue quelques notes, une seule fois. C'est comme une lettre écrite par quelqu'un qui s'éloigne.
+
+# Les mots
+
+Les textes de Nick Drake sont courts, simples en apparence, pleins d'images de la nature : la lune, le soleil, les étoiles, les arbres, la rivière, le vent, les saisons. Il parle rarement de lui directement. Il parle d'un homme qui regarde, qui attend, qui voudrait se joindre aux autres et n'y arrive pas. D'un monde qui tourne sans lui. D'un amour qui pourrait le sauver.
+
+@art g 4
+
+On y entend les poètes qu'il lisait à Cambridge, Blake, Keats, les symbolistes français. Mais sa langue reste sobre, sans effets. Quelques mots suffisent, répétés, comme une incantation. Il laisse beaucoup de place au silence, et c'est dans ce silence que l'auditeur entre.
 
 # La fin
 
