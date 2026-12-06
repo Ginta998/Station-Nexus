@@ -112,7 +112,7 @@ Puis il traverse les océans. Au Japon, des générations de dessinateurs de man
 
 L'Épopée slave, longtemps oubliée, a été restaurée et montrée à nouveau, à Prague et ailleurs. Des foules viennent la voir.
 
-# Le Pater et les visions
+# Les visions
 
 Mucha n'a jamais été seulement un affichiste. Il se passionnait pour l'occultisme, le spiritisme, les mystères, comme beaucoup d'artistes de son temps. Il a illustré des livres étranges, peint des visages qui surgissent de la brume, des figures prophétiques aux yeux immenses. Une part de son œuvre, moins connue, est sombre, inquiète, presque fantastique.
 
