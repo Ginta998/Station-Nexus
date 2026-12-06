@@ -637,6 +637,17 @@ body.pal-mono .vit::before{background:transparent;border:1px solid var(--ink);bo
 /* ===== cartouche : un noyau plein pour fermer tous les trous ===== */
 .cx-k{position:absolute;inset:.04em;background:#141518;clip-path:polygon(0 0,calc(100% - 1.7em) 0,100% 1.7em,100% 100%,0 100%)}
 .cx-k.a{transform:translateZ(.26em)}.cx-k.b{transform:translateZ(-.26em)}.cx-k.c{transform:translateZ(0)}
+.cx-b .nx{--cut:polygon(1.7em 0,100% 0,100% 100%,0 100%,0 1.7em)}
+.cx-b .nx-bd,.cx-b .nx-bk{clip-path:var(--cut)}
+.rd-burst{position:fixed;z-index:2000;width:0;height:0;pointer-events:none}
+.rd-burst .rb-ring{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:2px solid var(--acc,#e2453a);box-shadow:0 0 24px var(--acc,#e2453a);animation:rbRing .9s cubic-bezier(.2,.8,.2,1) forwards}
+.rd-burst .rb-ring.r2{animation-delay:.12s;border-color:#fff;box-shadow:0 0 18px #fff}
+.rd-burst .rb-rays{position:absolute;left:-110px;top:-110px;width:220px;height:220px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0 4deg,transparent 4deg 22deg);-webkit-mask:radial-gradient(closest-side,transparent 30%,#000 32%,transparent 70%);mask:radial-gradient(closest-side,transparent 30%,#000 32%,transparent 70%);animation:rbRays 1s ease-out forwards}
+.rd-burst .rb-stamp{position:absolute;left:0;top:-150px;transform:translateX(-50%);font:700 12px 'JetBrains Mono',monospace;letter-spacing:.3em;color:#fff;background:var(--acc,#e2453a);padding:7px 12px;white-space:nowrap;animation:rbStamp 1.5s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes rbRing{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.4);opacity:0}}
+@keyframes rbRays{0%{transform:scale(.3) rotate(0);opacity:0}25%{opacity:1}100%{transform:scale(1.6) rotate(40deg);opacity:0}}
+@keyframes rbStamp{0%{transform:translateX(-50%) scale(1.8);opacity:0}18%{transform:translateX(-50%) scale(1);opacity:1}80%{opacity:1}100%{transform:translateX(-50%) translateY(-14px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rd-burst{display:none}}
 .cx-e.b{background:linear-gradient(#1b1c20,#111215)!important}
 .cx-e.l,.cx-e.r{width:1.04em!important;left:4.48em!important}
 /* ===== espace : le fond cosmique de Nexus OS ===== */
@@ -1089,6 +1100,7 @@ const SND=(()=>{let on=true,ctx=null,verb=null;const buf={};
   const o2=c.createOscillator();o2.type='triangle';o2.frequency.setValueAtTime(2100,t+.03);const g2=c.createGain();g2.gain.setValueAtTime(.0001,t+.03);g2.gain.exponentialRampToValueAtTime(.08,t+.032);g2.gain.exponentialRampToValueAtTime(.0001,t+.07);o2.connect(g2).connect(c.destination);o2.start(t+.03);o2.stop(t+.08)};
  const whoosh=(c,t,d=.6,v=.07)=>{const len=c.sampleRate*d|0,b=c.createBuffer(1,len,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1);const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(2400,t+d*.7);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.5);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(c.destination);s.start(t)};
  return{get on(){return on},set on(v){on=v},
+  aurore(){if(!on||!ac())return;const t=ctx.currentTime;[N(64),N(68),N(71),N(76)].forEach((f,i)=>bell(ctx,t+i*.085,f,.085,1.3+i*.15));note(ctx,t+.26,N(52),{type:'triangle',v:.06,d:1.4,a:.25});bell(ctx,t+.5,N(88),.03,2.2)},
   tick(){if(!on||!ac())return;note(ctx,ctx.currentTime,N(84),{v:.02,d:.08,a:.004,wet:false})},
   sel(){play(P('select0'),.3)},open(){play(P('open0'),.32)},close(){play(P('close0'),.28)},nav(){play(P(Math.random()<.5?'nav0':'nav1'),.3)},back(){play(P('back0'),.28)},
   lift(){if(!on||!ac())return;whoosh(ctx,ctx.currentTime,.7,.06)},
@@ -1154,7 +1166,7 @@ const INS=(()=>{let q=Promise.resolve();
   const L=['VÉRIFICATION','LECTURE DES DONNÉES','LIAISON À TA STATION','MODULE ACTIF'];$i('#inss').textContent='TRANSFERT';
   for(let p=0;p<=100;p+=4){const n=Math.round(p/100*bars.length);bars.forEach((b,i)=>b.classList.toggle('on',i<n));$i('#inspct').textContent=p+'%';$i('#inslog').textContent=L[Math.min(3,p/34|0)];if(p%25===0&&p&&p<100)SND.tick();await wait(36)}
   /* l'affiche du module se révèle : c'est le moment fort */
-  el.classList.add('done');$i('#inss').textContent='';$i('#inspct').textContent='OK';SND.grant();LOCK.swell();
+  el.classList.add('done');$i('#inss').textContent='MODULE ACTIF';$i('#inspct').textContent='OK';SND.grant();setTimeout(()=>SND.aurore(),140);LOCK.swell();insBurst(mr.left+mr.width/2,mr.top+mr.height*.45,mr.bottom);await wait(380);
   c.animate([{transform:`translateY(${inn}px)`},{transform:`translateY(${mr.height+10}px)`}],{duration:700,delay:200,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'});
   el.classList.add('post');await wait(1900);
   /* elle file vers l'Atelier */
@@ -1206,12 +1218,17 @@ const LABEL_ACC=()=>({rouge:'#e2453a',bleu:'#2f5fd0',mono:'#cfc7b9'})[LAB.o.pal|
 function applyPal(){document.body.classList.remove('pal-rouge','pal-mono','pal-bleu');document.body.classList.add('pal-'+(LAB.o.pal||'rouge'));document.body.classList.toggle('clair',!!LAB.o.clair);document.body.classList.toggle('espace',!!LAB.o.espace)}
 async function regenLabels(){for(const k in LBL)delete LBL[k];for(const m of M){await makeLabel(m);$$(`.nx[data-nx="${m.id}"] .nx-lb`).forEach(l=>l.innerHTML=`<img src="${LBL[m.id]}" alt="" draggable="false">`)}}
 
+/* le moment où le module devient actif : anneaux, rayons, étincelles, tampon et le son Aurore */
+function insBurst(x,y,bot){const b=document.createElement('div');b.className='rd-burst';b.style.left=x+'px';b.style.top=y+'px';b.innerHTML='<i class="rb-ring"></i><i class="rb-ring r2"></i><i class="rb-rays"></i><b class="rb-stamp">MODULE ACTIF</b>';document.body.append(b);setTimeout(()=>b.remove(),1700);
+ const sp=(yy)=>{for(let i=0;i<18;i++){const s=document.createElement('i');s.className='spark';s.style.left=x+'px';s.style.top=yy+'px';s.style.zIndex=2001;document.body.append(s);const a=Math.PI*(1.05+Math.random()*.9),d=30+Math.random()*70;s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(45deg)`,opacity:0}],{duration:500+Math.random()*350,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>s.remove()}};
+ sp(bot||y);setTimeout(()=>sp(bot||y),150);try{navigator.vibrate&&navigator.vibrate([12,40,18])}catch(e){}}
 /* ---------- installation d'un module : le lecteur monte, la cartouche s'enfonce ---------- */
 const R=(()=>{const W=$('#rdw'),root=$('#rd'),mouth=$('.rd-mouth',root),txt=$('#rdt'),pct=$('#rdp'),bars=$$('.rd-bar i',root),log=$('#rdl');let q=Promise.resolve();
  const D=()=>{const w=mouth.clientWidth-4,h=w*1.25,H=mouth.clientHeight;return{w,h,H,above:H-h-4,inn:H-h*.3,sunk:H+10}};
  const setBar=p=>{const n=Math.round(p*bars.length);bars.forEach((b,i)=>b.classList.toggle('on',i<n))};
  const mk=(m,cls='')=>{const t=document.createElement('div');t.innerHTML=nx(m);const c=t.firstElementChild;if(cls)c.classList.add(cls);return c};
  function sparks(x,y){for(let i=0;i<16;i++){const s=document.createElement('i');s.className='spark';s.style.left=x+'px';s.style.top=y+'px';document.body.append(s);const a=Math.PI*(1.1+Math.random()*.8),d=26+Math.random()*50;s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(45deg)`,opacity:0}],{duration:450+Math.random()*300,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>s.remove()}}
+ function done(mr){insBurst(mr.left+mr.width/2,mr.top+mr.height*.55,mr.bottom);$('.rd-body',root).animate([{transform:'none'},{transform:'scale(1.04)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1.4)'})}
  async function ins(m,src,cb){root.classList.remove('done');setBar(0);txt.textContent=m.n.toUpperCase();pct.textContent='';log.textContent='EN ATTENTE';$('#dim').classList.add('on');W.classList.add('show');SND.open();await wait(420);
   const d=D(),mr=mouth.getBoundingClientRect(),tx=mr.left+2,ty=mr.top+d.above;
   if(src){const r=src.getBoundingClientRect();src.style.visibility='hidden';const f=mk(m,'fly');f.style.left=r.left+'px';f.style.top=r.top+'px';f.style.setProperty('--w',r.width+'px');document.body.append(f);const s=d.w/r.width,dx=tx-r.left,dy=ty-r.top;SND.lift();
@@ -1220,7 +1237,7 @@ const R=(()=>{const W=$('#rdw'),root=$('#rd'),mouth=$('.rd-mouth',root),txt=$('#
   await c.animate([{transform:`translateY(${d.above}px)`},{transform:`translateY(${d.above-8}px)`,offset:.3},{transform:`translateY(${d.inn+4}px)`,offset:.85},{transform:`translateY(${d.inn}px)`}],{duration:540,easing:'cubic-bezier(.6,0,.3,1)',fill:'forwards'}).finished;
   SND.click();sparks(mr.left+mr.width/2,mr.bottom);$('.rd-body',root).animate([{transform:'none'},{transform:'translateY(3px)'},{transform:'none'}],{duration:200});
   const L=['VÉRIFICATION','COPIE DES DONNÉES','LIAISON À TON ATELIER','PRÊT'];for(let p=0;p<=100;p+=5){setBar(p/100);pct.textContent=p+'%';log.textContent=L[Math.min(3,p/34|0)];if(p%25===0&&p)SND.tick();await wait(36)}
-  root.classList.add('done');SND.cle();pct.textContent='OK';log.textContent='MODULE ACTIF';
+  root.classList.add('done');SND.aurore();pct.textContent='OK';log.textContent='MODULE ACTIF';done(mr);await wait(520);
   await c.animate([{transform:`translateY(${d.inn}px)`},{transform:`translateY(${d.inn-6}px)`,offset:.3},{transform:`translateY(${d.sunk}px)`}],{duration:420,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'}).finished;
   c.remove();cb&&cb();await wait(600);W.classList.remove('show');$('#dim').classList.remove('on');src&&(src.style.visibility='');await wait(500)}
  return{insert:(m,el,cb)=>{q=q.then(()=>ins(m,el,cb));return q}}})();
