@@ -108,6 +108,68 @@ Une revue scientifique entière porte son nom, consacrée aux domaines qu'il a t
 
 Et surtout, des chercheurs du monde entier continuent d'ouvrir ses cahiers, d'y trouver des formules non démontrées, et de passer des années à comprendre ce qu'il avait vu en une nuit. Cent ans après sa mort, Ramanujan pose encore des problèmes aux plus grands esprits de la planète.
 
+# Les formules qu'on n'aurait pas pu inventer
+
+Quand Hardy a ouvert la première lettre de Ramanujan, en 1913, il a d'abord cru à une plaisanterie, ou à l'œuvre d'un fou. Il y avait des pages de formules, sans démonstrations, écrites dans une notation un peu personnelle. Certaines étaient déjà connues. D'autres paraissaient fausses. Et quelques-unes étaient si étranges que Hardy ne savait pas par où les prendre.
+
+@art g 2
+
+Parmi elles, il y avait des fractions continues : des fractions dont le dénominateur contient une autre fraction, dont le dénominateur contient une autre fraction, et ainsi de suite, à l'infini, comme un escalier qui descend sans fin. Ramanujan donnait leur valeur exacte, avec des nombres comme pi ou e, la base des logarithmes, mêlés de manière inattendue. Hardy a raconté plus tard, en substance, que ces formules le terrassaient : il n'avait jamais rien vu de semblable, et elles devaient être vraies, parce que personne n'aurait eu assez d'imagination pour les inventer si elles étaient fausses.
+
+C'est un compliment extraordinaire de la part d'un des plus grands mathématiciens de son temps. Hardy, avec son collègue Littlewood, a passé la soirée à vérifier ce qu'il pouvait. Le lendemain, il savait qu'il avait affaire à un génie.
+
+# La somme impossible
+
+Dans une de ses lettres, Ramanujan écrivait une chose qui ressemble à une provocation. La somme de tous les nombres entiers, un plus deux plus trois plus quatre, et ainsi de suite à l'infini, serait égale à moins un douzième. Un nombre négatif, et une fraction, pour une somme de nombres positifs qui grandit sans fin.
+
+@art g 4
+
+Évidemment, si l'on additionne ces nombres de la manière habituelle, la somme ne vaut rien de fini : elle devient de plus en plus grande. Ramanujan le savait. Il avait même ajouté, dans sa lettre, qu'il craignait qu'on le prenne pour un fou en lisant cela. Ce qu'il voulait dire, c'est qu'il existe des manières plus subtiles d'attribuer une valeur à certaines sommes infinies, quand la méthode ordinaire échoue. Avec ces méthodes, que les mathématiciens appellent des procédés de sommation, cette somme impossible se voit associer la valeur moins un douzième.
+
+Ce n'est pas un tour de passe-passe. Ce même nombre, moins un douzième, apparaît réellement en physique, dans certains calculs de la théorie des cordes et dans l'étude de forces entre des plaques métalliques très proches. Ramanujan, seul dans son bureau de Madras, avait retrouvé par intuition une idée que des mathématiciens européens avaient déjà approchée, et qui allait servir bien plus tard. C'était typique de lui : il arrivait à des résultats justes par des chemins que personne ne comprenait.
+
+# L'intuition et la preuve
+
+C'est le cœur du malentendu entre Ramanujan et les mathématiques de Cambridge. Pour un mathématicien professionnel, un résultat n'existe pas tant qu'il n'est pas démontré, pas à pas, de manière que n'importe quel spécialiste puisse vérifier chaque étape. Ramanujan, lui, voyait les résultats. Il les écrivait. Les démonstrations l'intéressaient peu.
+
+@art g 1
+
+Il avait appris presque seul, avec un vieux manuel anglais, le recueil de Carr, qui donnait des milliers de formules avec des démonstrations très brèves. Il en avait pris l'habitude : noter le résultat, passer au suivant. Il remplissait des cahiers entiers, et faisait ses calculs sur une ardoise qu'il effaçait avec son coude, pour économiser le papier, trop cher.
+
+Hardy a passé des années à lui apprendre la rigueur, sans vouloir éteindre son intuition. C'était un équilibre délicat. Trop de rigueur, et Ramanujan risquait de perdre ce qui faisait sa force. Pas assez, et ses résultats ne seraient jamais acceptés. Hardy disait que ce qui lui manquait en éducation était compensé par une imagination prodigieuse, mais qu'il avait parfois tort, et qu'il fallait trier.
+
+Car Ramanujan se trompait aussi. Certaines de ses formules sur les nombres premiers étaient fausses, et Littlewood a dû le montrer. Le génie n'est pas l'infaillibilité.
+
+# Deux hommes que tout opposait
+
+Il est difficile d'imaginer deux personnes plus différentes. Godfrey Harold Hardy était un professeur anglais, issu de la bonne bourgeoisie, élève des meilleures écoles, athée déclaré, passionné de cricket, timide, qui détestait qu'on le photographie et refusait de se regarder dans un miroir. Srinivasa Ramanujan était un brahmane du sud de l'Inde, profondément religieux, végétarien strict, qui priait sa déesse familiale et disait qu'elle lui inspirait ses formules en rêve.
+
+@art g 3
+
+Ils ne se comprenaient pas toujours. Hardy n'a sans doute jamais mesuré à quel point Ramanujan souffrait à Cambridge : le froid, la nourriture impossible à trouver pendant la guerre, la solitude, l'éloignement de sa femme et de sa mère, les lettres qui n'arrivaient pas. Ramanujan, par pudeur, ne se plaignait pas.
+
+Et pourtant, leur collaboration a été l'une des plus fécondes de l'histoire des mathématiques. Ils ont écrit ensemble des articles fondamentaux, notamment sur les partitions des nombres. Selon une anecdote racontée par Paul Erdős, Hardy aimait noter les mathématiciens sur une échelle de génie naturel allant jusqu'à cent : il se donnait vingt-cinq, Littlewood trente, le grand David Hilbert quatre-vingts, et Ramanujan cent. Il a dit aussi que sa collaboration avec Ramanujan était le seul épisode romantique de sa vie.
+
+# Les cahiers perdus
+
+Après la mort de Ramanujan, en 1920, ses cahiers ont circulé entre les mathématiciens. Des milliers de formules, la plupart sans démonstration. Il a fallu des décennies pour les vérifier, les démontrer, les comprendre. Un mathématicien américain, Bruce Berndt, a consacré une grande partie de sa carrière à cette tâche, en publiant plusieurs volumes de commentaires.
+
+@art g 5
+
+Et puis, en 1976, il s'est passé quelque chose d'extraordinaire. Un autre mathématicien américain, George Andrews, fouillait des archives à la bibliothèque du Trinity College de Cambridge. Dans une boîte, parmi des papiers d'un mathématicien mort, il a trouvé une centaine de pages couvertes de l'écriture de Ramanujan, datant de sa dernière année, en Inde, quand il était déjà mourant. On l'a appelé le cahier perdu.
+
+Ces pages contenaient de nouvelles idées, notamment sur ces fameuses fausses fonctions thêta, que Ramanujan avait décrites dans sa dernière lettre à Hardy. Andrews a comparé sa trouvaille à la découverte d'une symphonie inédite de Beethoven. Le travail de compréhension de ces pages continue encore aujourd'hui.
+
+# L'Inde et son mathématicien
+
+En Inde, Ramanujan est un héros national. En 2012, pour le cent vingt-cinquième anniversaire de sa naissance, le gouvernement indien a fait du 22 décembre, jour de sa naissance, la Journée nationale des mathématiques. Ce jour-là, des écoles organisent des concours, des expositions, des conférences. Sa maison de Kumbakonam, une petite maison de brique dans une rue étroite, est devenue un musée.
+
+@art g 6
+
+Son histoire est racontée aux enfants comme une leçon : on peut venir d'une petite ville, d'une famille modeste, avoir échoué à l'université, et devenir l'un des plus grands esprits du monde. Mais elle est aussi racontée avec une pointe d'amertume. Combien d'autres Ramanujan, en Inde et ailleurs, ne sont jamais tombés sur un Hardy pour lire leur lettre ? Combien ont fini employés de bureau, sans que personne ne voie ce qu'ils portaient en eux ?
+
+Ramanujan a eu de la chance, au milieu de sa malchance. Une lettre envoyée à trois mathématiciens anglais : deux n'ont pas répondu, le troisième a compris. Sa vie entière a tenu à ce troisième.
+
 # Le dernier cahier, et ce qu'on peut en retenir
 
 En 1919, Ramanujan rentre en Inde, très affaibli. Il retrouve sa femme, Janaki, qui le soigne. Il continue à travailler, couché, jusqu'à ses dernières semaines. Il écrit à Hardy, en janvier 1920, une dernière lettre, où il annonce avoir découvert des fonctions nouvelles, qu'il appelle les fonctions thêta simulées, et en donne des exemples, sans définition précise. Il meurt le 26 avril 1920, à Kumbakonam. Il a trente-deux ans.
