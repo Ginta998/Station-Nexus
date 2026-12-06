@@ -60,6 +60,30 @@ Un jour, une maladie apparaît. La Peste des sables. Elle vient du sol. Elle inf
 
 La ville est mise en quarantaine. Personne ne peut sortir. Les prix explosent. Le pain devient rare. Les gens se battent pour un morceau de viande. Les voleurs envahissent les rues la nuit. Les malades sont enfermés dans des bâtiments réquisitionnés, et le nombre de morts monte chaque jour.
 
+# Survivre
+
+Pathologic n'est pas un jeu où l'on sauve le monde en accomplissant des quêtes. C'est un jeu où l'on essaie de ne pas mourir de faim pendant qu'on essaie de sauver le monde.
+
+Le personnage a faim. Il se fatigue. Il tombe malade. Il s'épuise à marcher d'un bout à l'autre de la ville, et la ville est grande, et les journées sont courtes. Il faut manger, dormir, se soigner, et chaque chose coûte. Le pain, la viande, les médicaments, les bandages : tout se paie, et les prix montent à mesure que la peste s'étend. Une miche de pain qui coûtait une somme modeste le premier jour devient hors de prix au huitième.
+
+@art 6
+
+Alors on fait des choix sordides. On fouille les poubelles. On troque des objets inutiles contre de la nourriture avec les enfants de la ville, qui font du commerce. On vend ce qu'on a de plus précieux. On renonce à aider quelqu'un parce qu'il faudrait lui donner le dernier remède qu'on gardait pour soi. On vole, parfois. Et la ville se souvient de ce qu'on fait : ta réputation monte ou s'effondre, et avec elle la confiance des habitants.
+
+Beaucoup de joueurs détestent cela. Le jeu est épuisant, frustrant, impitoyable. Mais c'est précisément ce que Dybovskiy voulait faire ressentir : ce que c'est que de vivre dans une ville en quarantaine, quand tout manque, et que chaque geste de générosité se paie de sa propre survie. On ne joue pas un héros. On joue quelqu'un qui essaie de rester décent quand la décence devient un luxe.
+
+# Les trois familles
+
+La ville est tenue par trois familles, et chacune incarne une manière de gouverner.
+
+Les Olgimsky possèdent les abattoirs, le bétail, la viande : la richesse matérielle de la ville, le pouvoir de ceux qui nourrissent. Les Saburov tiennent l'administration, l'ordre, la loi : le pouvoir de ceux qui commandent. Les Kain, enfin, sont la famille la plus mystérieuse, la plus ancienne, celle des visionnaires. Ce sont eux qui ont voulu le Polyèdre, eux qui rêvent d'une ville parfaite, d'une utopie qui s'élèverait au-dessus de la terre.
+
+@art g 3
+
+Pendant les douze jours de la peste, ces trois familles s'affrontent, s'allient, se trahissent. Chacune a ses secrets, ses intérêts, ses enfants. Et le joueur doit naviguer entre elles, obtenir leur aide, leur argent, leur protection, sans jamais savoir tout à fait ce qu'elles veulent vraiment.
+
+À travers elles, le jeu dessine une ville entière, avec sa politique, ses rivalités, ses classes sociales. Ce n'est pas un décor pour une aventure : c'est une société, avec ses rapports de force, que la catastrophe met à nu.
+
 # Les trois guérisseurs
 
 Trois personnes arrivent, ou reviennent, au moment où tout commence. Chacune peut être jouée. Chacune voit la ville autrement.
@@ -121,6 +145,30 @@ Selon le Haruspice, la ville et la tour blessent la Terre. La peste vient de là
 Selon le Bachelier, il faut sauver le Polyèdre, l'utopie, quitte à sacrifier une partie de la ville. Le progrès contre la tradition. La tour contre la terre.
 
 Il existe d'autres issues. Laisser les canons faire leur travail. Ou découvrir, dans une fin secrète, que toute cette ville, ses familles, sa tour, sa peste, n'est peut-être que le jeu d'enfants qui ont construit le monde avec leurs jouets.
+
+# Les traductions et la légende
+
+L'histoire de Pathologic hors de Russie est presque aussi étrange que le jeu lui-même.
+
+Quand il sort en 2005, il est traduit en anglais de manière désastreuse. Les phrases sont maladroites, parfois incompréhensibles, les dialogues déjà obscurs en russe deviennent de véritables énigmes. Le jeu est techniquement fragile, visuellement daté dès sa sortie. Il passe presque inaperçu à l'étranger.
+
+@art 7
+
+Et pourtant, il ne disparaît pas. Quelques joueurs s'y accrochent, en parlent, écrivent sur lui. Des critiques publient de longues analyses qui le présentent comme une des œuvres les plus singulières du jeu vidéo. Une petite communauté se forme autour de ce jeu impossible, qui ne ressemble à rien et que presque personne n'a terminé.
+
+En 2015, une version retravaillée, Pathologic Classic HD, offre enfin une traduction digne de ce nom. Puis Ice-Pick Lodge se lance dans une refonte complète, financée par les joueurs, qui deviendra Pathologic 2. Le jeu maudit est devenu un jeu culte, puis une série.
+
+C'est une belle histoire pour tous ceux qui créent des œuvres exigeantes. Pathologic n'a pas trouvé son public tout de suite. Il l'a trouvé lentement, par le bouche-à-oreille, par la passion de quelques-uns. Une œuvre singulière peut mettre des années à être comprise. Mais si elle est assez forte, elle finit par l'être.
+
+# Le rêve de Dybovskiy
+
+Nikolay Dybovskiy a une manière très particulière de parler de ses jeux. Il ne les décrit pas comme des produits, mais comme des expériences, presque des épreuves. Il a défendu l'idée que le jeu vidéo peut être un art à part entière, au même titre que le théâtre ou la littérature, et qu'il a le droit d'être difficile, inconfortable, déplaisant même, si c'est ce que l'œuvre exige.
+
+@art g 4
+
+Cette vision traverse tout Pathologic. Le jeu refuse la plupart des conforts habituels. Il ne te guide pas. Il ne te félicite pas. Il ne te laisse pas tout faire. Il t'impose un temps limité, des ressources rares, des choix douloureux, et il assume que tu échoueras. C'est une forme de respect : il te traite comme un spectateur adulte, capable de supporter une œuvre qui ne cherche pas à te plaire.
+
+On peut trouver cette posture prétentieuse. On peut aussi y voir une des propositions les plus radicales et les plus cohérentes de l'histoire du jeu vidéo. Pathologic est un jeu qui croit profondément à ce qu'il fait, et cette conviction se sent à chaque minute.
 
 # Pathologic 2
 
