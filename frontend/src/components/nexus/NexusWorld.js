@@ -296,7 +296,17 @@ export default function NexusWorld(p) {
   </>);
   // l'écran d'accueil : une mise en page par thème, la même fenêtre partout
   const Home = (c) => {
-    const phoneResume = <div className="nw-quickwrap">{Resume()}</div>;
+    // les épisodes (ou chapitres) en accès direct, sous le menu : on choisit celui qu'on veut sans passer par « Regarder »
+    const eRail = isUnits && units.length > 1 && ws !== "panorama" && ws !== "sommaire" && (
+      <div className="nw-erail" data-testid="nw-erail">
+        <p className="nw-erail-k">{unitsLabel} · accès direct</p>
+        <div className="nw-erail-s" role="list">{units.map((u, i) => (
+          <button key={u.id || i} role="listitem" className={"nw-eu" + (i === current ? " cur" : "") + (unitLocked(i) ? " lock" : "")} onClick={() => openUnit(i)} data-testid={`nw-erail-u${i}`}>
+            <span className="nw-eu-img" style={{ backgroundImage: `url(${u.image || cover || bg || ""})` }}><i>{String(i + 1).padStart(2, "0")}</i>{unitLocked(i) && <IoLockClosed className="nw-eu-lk" />}</span>
+            <span className="nw-eu-t"><b>{u.title || `${unitWord[0].toUpperCase() + unitWord.slice(1)} ${i + 1}`}</b>{i === current && <small>EN COURS</small>}</span>
+          </button>))}</div>
+      </div>);
+    const phoneResume = <div className="nw-quickwrap">{Resume()}{eRail}</div>;
     switch (ws) {
       // ---- Dock : comme une application, l'image en grand et les rubriques en barre fixe en bas (voir plus bas)
       case "dock": return (

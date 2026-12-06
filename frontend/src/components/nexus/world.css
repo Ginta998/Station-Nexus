@@ -1642,3 +1642,18 @@ body:has(.ax-reader) [data-testid="page-writer"],body:has(.nw) [data-testid="pag
 .nw-ubands button.on{opacity:1;background:color-mix(in srgb,var(--hl) 24%,transparent);border-color:var(--hl)}
 .nw-ubands button.cur{box-shadow:inset 0 -2px 0 var(--hl)}
 .nw-unone{padding:16px 0}
+/* 1.3.3 · les épisodes en accès direct sur l'accueil d'une œuvre : on choisit l'épisode sans passer par « Regarder » */
+.nw-erail{margin-top:18px;width:100%;min-width:0}
+.nw-erail-k{margin:0 0 8px;font:500 10px/1 var(--lab-mono,"JetBrains Mono",monospace);letter-spacing:.24em;text-transform:uppercase;opacity:.75}
+.nw-erail-s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.nw-eu{flex:0 0 156px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nw-eu-img{position:relative;display:block;aspect-ratio:16/9;border-radius:6px;background:rgba(255,255,255,.06) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:box-shadow .2s,transform .2s}
+.nw-eu-img i{position:absolute;left:6px;bottom:6px;font:600 11px/1 var(--lab-mono,"JetBrains Mono",monospace);font-style:normal;padding:3px 5px;border-radius:3px;background:rgba(0,0,0,.72);color:#fff}
+.nw-eu-lk{position:absolute;right:6px;top:6px;color:#fff;filter:drop-shadow(0 1px 2px #000)}
+.nw-eu:hover .nw-eu-img,.nw-eu:focus-visible .nw-eu-img{transform:translateY(-2px);box-shadow:inset 0 0 0 2px var(--brand,#fff)}
+.nw-eu.cur .nw-eu-img{box-shadow:inset 0 0 0 2px var(--brand,#fff)}
+.nw-eu.lock .nw-eu-img{filter:grayscale(.7) brightness(.7)}
+.nw-eu-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nw-eu-t b{font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nw-eu-t small{font:600 9px/1 var(--lab-mono,"JetBrains Mono",monospace);letter-spacing:.16em;color:var(--brand,currentColor)}
+@media (max-width:760px){.nw-eu{flex-basis:138px}}

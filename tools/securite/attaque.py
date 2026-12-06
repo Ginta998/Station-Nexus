@@ -107,6 +107,7 @@ r=c.post("/api/shop/reviews",json={"item":"carnet","rating":5,"text":"<script>x<
 c.post("/api/shop/reviews",json={"item":"carnet","rating":3,"text":"bis"},headers={"Authorization":f"Bearer {tok}"})
 r=c.get("/api/shop/reviews?item=carnet");j=r.json();chk("un seul avis par personne, sans e-mail ni identifiant",len(j)==1 and "@" not in r.text and "user_id" not in r.text)
 r=c.post("/api/shop/reviews",json={"item":"../x","rating":9},headers={"Authorization":f"Bearer {tok}"});chk(f"avis piégé refusé ({r.status_code})",r.status_code in (400,422))
+r=c.get("/api/shop/reviews/summary");chk("résumé des avis public sans e-mail ni identifiant",r.status_code==200 and "@" not in r.text and "user_id" not in r.text and "<script>" not in r.text)
 rid=j[0]["id"] if j else "x"*10
 r=c.delete(f"/api/shop/reviews/{rid}");chk(f"supprimer un avis sans compte refusé ({r.status_code})",r.status_code==401)
 print("\n",sum(1 for _,x in res if x),"/",len(res))

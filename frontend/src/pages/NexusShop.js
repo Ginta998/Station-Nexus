@@ -22,7 +22,9 @@ export default function NexusShop() {
   useEffect(() => {
     enterMediaMode?.(); holdAmbient(true); document.body.classList.add("nx-shop-open");
     // l'ouverture : la même matérialisation futuriste que l'entrée dans une Station, jouée par-dessus le vrai Shop qui se charge derrière
-    try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Nexus Shop", sub: "Artefacts · Thèmes · Nouveautés" }); } catch (_) { /* on entre sans cinématique */ }
+    // le voile ne s'ouvre qu'une fois le Shop prêt derrière (sinon on verrait la page se construire après la cinématique)
+    let shopReady = null; const ready = new Promise((r) => { shopReady = r; });
+    try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Nexus Shop", sub: "Artefacts · Thèmes · Nouveautés", wait: ready }); } catch (_) { /* on entre sans cinématique */ }
     let cfg = null; let pub = null; const fresh = []; // modules installés pendant la visite : Bunny les annonce au retour sur la Station
     // le Shop reçoit : ce qui est installé et si l'on est l'admin (config de l'Atelier), et pour tout le monde la vitrine réglée par l'admin (/api/shop)
     const reply = (src) => src?.postMessage({ nx: "shop-state", admin: !!cfg, installed: cfg?.modules || [], prices: { ...(pub?.prices || {}), ...(cfg?.shop_prices || {}) },
@@ -35,7 +37,7 @@ export default function NexusShop() {
       if (e.origin !== window.location.origin) return;
       const d = e?.data || {};
       if (d.nx === "shop-back") { if (loc.key && loc.key !== "default") nav(-1); else nav("/"); return; }
-      if (d.nx === "shop-ready") { try { pub = (await api.get("/shop")).data; } catch (_) { pub = null; } try { cfg = await atelierApi.config(); } catch (_) { cfg = null; } reply(e.source); return; }
+      if (d.nx === "shop-ready") { setTimeout(() => shopReady?.(), 350); try { pub = (await api.get("/shop")).data; } catch (_) { pub = null; } try { cfg = await atelierApi.config(); } catch (_) { cfg = null; } reply(e.source); return; }
       // les avis : lus par tous, écrits avec un compte (le serveur vérifie)
       if (d.nx === "shop-reviews" && typeof d.item === "string" && /^[a-z0-9-]{2,24}$/.test(d.item)) {
         try { const list = (await api.get("/shop/reviews", { params: { item: d.item } })).data; e.source?.postMessage({ nx: "shop-reviews", item: d.item, list }, window.location.origin); } catch (_) { /* rien */ }
@@ -45,6 +47,10 @@ export default function NexusShop() {
         let ok = false; try { await api.post("/shop/reviews", { item: d.item, rating: Math.max(1, Math.min(5, Number(d.rating) || 5)), text: String(d.text || "").slice(0, 600) }); ok = true; } catch (_) { ok = false; }
         let list = []; try { list = (await api.get("/shop/reviews", { params: { item: d.item } })).data; } catch (_) { /* rien */ }
         e.source?.postMessage({ nx: "shop-reviews", item: d.item, list, posted: ok }, window.location.origin);
+        return;
+      }
+      if (d.nx === "shop-reviews-sum") {
+        try { const sum = (await api.get("/shop/reviews/summary")).data; e.source?.postMessage({ nx: "shop-reviews-sum", sum }, window.location.origin); } catch (_) { /* rien */ }
         return;
       }
       if (d.nx === "shop-login") { try { authR.current?.("login"); } catch (_) { /* rien */ } return; }

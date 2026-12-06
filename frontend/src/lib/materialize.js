@@ -72,8 +72,8 @@ const NXMat=window.NXMat=(()=>{
      if(t>2.5){c.fillStyle=`rgba(255,255,255,${ease(cl(t,2.5,2.9))})`;c.fillRect(0,0,W,H)}},
     deco(t){const cx=W/2,cy=H*.45,R0=Math.min(W,H)*.2;const ring=cl(t,.15,1.1)*(1-cl(t,1.2,1.7));
      if(ring>0){x.save();x.translate(cx,cy);x.shadowColor=`rgba(${BL},.9)`;x.shadowBlur=14*dp;
-      [[1,.9,2],[1.25,.55,1],[.78,.7,1.5],[1.5,.35,1]].forEach(([rr,ln,w],j)=>{const rot=t*(j%2?-1.1:.8)+j;const draw=ease(cl(t,.15+j*.1,.9+j*.1));x.strokeStyle=`rgba(${j===2?"255,255,255":"${BL}"},${.85*ring})`;x.lineWidth=w*dp;x.beginPath();x.arc(0,0,R0*rr,rot,rot+Math.PI*2*ln*draw);x.stroke()});
-      for(let q=0;q<24;q++){const an=q/24*Math.PI*2+t*.3;x.fillStyle=`rgba(${BL},${.7*ring})`;x.fillRect(Math.cos(an)*R0*1.12-dp,Math.sin(an)*R0*1.12-dp,2*dp,(q%6?3:9)*dp)}
+      [[1,1,2],[1.25,.55,1],[.78,1,1.5],[1.5,.35,1]].forEach(([rr,ln,w],j)=>{const rot=t*(j%2?-1.1:.8)+j;const draw=ease(cl(t,.15+j*.1,.9+j*.1));x.strokeStyle=`rgba(${j===2?"255,255,255":"${BL}"},${.85*ring})`;x.lineWidth=w*dp;x.beginPath();x.arc(0,0,R0*rr,rot,rot+Math.PI*2*ln*draw);x.stroke()});
+      const lk=cl(t,1.0,1.6);if(lk>0&&lk<1){x.strokeStyle=`rgba(${BXL},${.9*(1-lk)})`;x.lineWidth=(3-2*lk)*dp;x.beginPath();x.arc(0,0,R0*(1+lk*1.4),0,6.29);x.stroke()}for(let q=0;q<24;q++){const an=q/24*Math.PI*2+t*.3;x.fillStyle=`rgba(${BL},${.7*ring})`;x.fillRect(Math.cos(an)*R0*1.12-dp,Math.sin(an)*R0*1.12-dp,2*dp,(q%6?3:9)*dp)}
       x.restore()}
      const fl=cl(t,.95,1.15)*(1-cl(t,1.15,1.6));if(fl>0){const g=x.createRadialGradient(cx,cy,0,cx,cy,R0*2.4);g.addColorStop(0,`rgba(${BXL},${.9*fl})`);g.addColorStop(.3,`rgba(${BL},${.35*fl})`);g.addColorStop(1,`rgba(${BL},0)`);x.fillStyle=g;x.fillRect(0,0,W,H)}
      const bk=cl(t,1.15,2.45);if(bk>0&&bk<1){const by=H*1.15*inout(bk)-H*.08;const g=x.createLinearGradient(0,by-90*dp,0,by+10*dp);g.addColorStop(0,`rgba(${BL},0)`);g.addColorStop(.85,`rgba(${BL},.35)`);g.addColorStop(1,`rgba(${BXL},.95)`);x.fillStyle=g;x.fillRect(0,by-90*dp,W,100*dp);
@@ -126,11 +126,13 @@ const NXMat=window.NXMat=(()=>{
    S.deco(t)}
   try{if(o.sound)o.sound(style);else SND[style]()}catch(_){}
   let t0=performance.now();let raf=0,ended=false,capped=false;
+  /* « wait » : la page derrière n'est pas encore prête (le Shop qui se charge) ; l'anneau tourne au ralenti avant d'ouvrir le voile, 4 s au plus */
+  let waiting=!!o.wait,tv=0,lastN=null;if(o.wait){Promise.resolve(o.wait).then(()=>{waiting=false},()=>{waiting=false});setTimeout(()=>{waiting=false},4000)}
   /* en mode live, le voile attend que la Station derrière soit dessinée (deux images calmes, 900 ms au plus) avant de lancer l'horloge */
   let hold=o.live?performance.now():0,calm=0,last=performance.now();
   (function loop(){const now=performance.now();if(hold){calm=now-last<40?calm+1:0;last=now;if(calm>=2&&now-hold>250||now-hold>900){hold=0;t0=now}else t0=now}
-   const t=window.__NXMAT_T!=null?window.__NXMAT_T:(now-t0)/1000;x.save();x.clearRect(0,0,W,H);try{frame(t)}catch(_){}x.restore();finish(t);if(!capped&&t>1.9){capped=true;el.classList.add("cap-on")}if(o.live&&window.__NXMAT_T==null){if(t>3&&!el.classList.contains("thru"))el.classList.add("thru");if(t>4.1)el.classList.add("cap-off");if(t>5.1){end();return}}if(!ended)raf=requestAnimationFrame(loop)})();
+   const dt=lastN==null||hold?0:Math.min(.1,(now-lastN)/1000);lastN=now;tv+=dt*(waiting&&tv>.95?.08:1);const t=window.__NXMAT_T!=null?window.__NXMAT_T:tv;x.save();x.clearRect(0,0,W,H);try{frame(t)}catch(_){}x.restore();finish(t);if(!capped&&t>1.9){capped=true;el.classList.add("cap-on")}if(o.live&&window.__NXMAT_T==null){if(t>3&&!el.classList.contains("thru"))el.classList.add("thru");if(t>4.1)el.classList.add("cap-off");if(t>5.1){end();return}}if(!ended)raf=requestAnimationFrame(loop)})();
   const end=()=>{if(ended)return;ended=true;el.classList.add("out");setTimeout(()=>{cancelAnimationFrame(raf);el.remove();done&&done()},600)};
-  el.addEventListener("click",end);addEventListener("resize",R,{once:true});setTimeout(end,matchMedia("(prefers-reduced-motion: reduce)").matches?500:DUR+(o.live?4500:900));return end}
+  el.addEventListener("click",end);addEventListener("resize",R,{once:true});setTimeout(end,matchMedia("(prefers-reduced-motion: reduce)").matches?500:DUR+(o.live?4500:900)+(o.wait?4000:0));return end}
  return{STYLES,DESC,play}})();
 export default NXMat;

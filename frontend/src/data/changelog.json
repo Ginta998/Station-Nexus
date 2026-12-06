@@ -1,6 +1,26 @@
 {
- "version": "1.3.2",
+ "version": "1.3.3",
  "patches": [
+  {
+   "v": "1.3.3",
+   "date": "2026-12-06",
+   "title": "Les épisodes en accès direct, une vraie salle obscure, et le Shop en vitrines",
+   "groups": {
+    "Nouveau": [
+     "Sur l'accueil d'une série (ou d'une œuvre à chapitres), les épisodes s'affichent directement : on choisit celui qu'on veut sans passer par « Regarder ».",
+     "Dans le Cinéma, la fiche d'une série montre ses épisodes juste sous les boutons.",
+     "Nexus Shop : chaque artefact se présente dans une petite vitrine (lampe, verre, étagère, l'objet qui tourne), comme les vitrines de la Station.",
+     "Commentaires sur les artefacts : la note et le dernier commentaire s'affichent sur la carte, pour donner envie aux autres créateurs."
+    ],
+    "Amélioré": [
+     "Salle de cinéma : les rideaux s'écartent davantage de l'écran ; « Tamisée » est vraiment sombre, rideaux et fauteuils compris.",
+     "La lumière du film éclaire les murs, le sol et les rideaux, et suit le film du début à la fin (vignettes YouTube à 25, 50 et 75 %, ou l'image en direct pour un fichier).",
+     "Cartes du Shop : bouton « Fiche », boutons juste sous le texte, moins de cadres, cœur jamais coupé ; tous les boutons du haut tiennent sur un petit téléphone.",
+     "Le bouton « Gérer » a une icône de réglages (plus de soleil).",
+     "Matérialisation : l'anneau se referme vraiment et « verrouille » ; le voile ne s'ouvre qu'une fois le Shop prêt derrière, sans à-coup."
+    ]
+   }
+  },
   {
    "v": "1.3.2",
    "date": "2026-12-06",

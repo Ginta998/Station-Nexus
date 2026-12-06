@@ -105,6 +105,22 @@ def build_shop_router(db, get_current_user, rate_limit) -> APIRouter:
                 "promos": [{"h": p["h"], "pct": p["pct"], "until": p.get("until", ""), "label": p.get("label", "")} for p in s.get("promos", [])],
                 "trial": s.get("trial", {"radio": []})}
 
+    @r.get("/shop/reviews/summary")
+    async def reviews_summary():
+        # pour les cartes du Shop : la note moyenne, le nombre d'avis et le dernier mot laissé (prénom seulement)
+        out: Dict[str, Any] = {}
+        docs = await db.shop_reviews.find({}, {"_id": 0, "item": 1, "rating": 1, "text": 1, "name": 1, "created_at": 1}).sort("created_at", -1).to_list(2000)
+        for d in docs:
+            it = d.get("item")
+            if not isinstance(it, str) or not ITEM_RE.match(it):
+                continue
+            o = out.setdefault(it, {"n": 0, "sum": 0, "last": None})
+            o["n"] += 1
+            o["sum"] += int(d.get("rating") or 0)
+            if o["last"] is None and d.get("text"):
+                o["last"] = {"name": d.get("name") or "Créateur", "text": str(d.get("text"))[:160]}
+        return {k: {"n": v["n"], "avg": round(v["sum"] / v["n"], 2), "last": v["last"]} for k, v in out.items()}
+
     @r.get("/shop/reviews")
     async def reviews(item: str):
         if not ITEM_RE.match(item or ""):

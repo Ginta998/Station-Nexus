@@ -97,26 +97,45 @@ export default function Cinema({ url, title, queue, qi = 0, goTo, mini, onMini, 
     window.addEventListener("keydown", on); return () => window.removeEventListener("keydown", on);
   });
 
-  // Lumière d'ambiance (comme l'Ambilight) : les couleurs des bords de l'image débordent autour de l'écran.
-  // Fichier vidéo : lue en direct ; YouTube : l'image n'est pas lisible (sécurité du navigateur), on prend sa miniature.
+  // La lumière de l'image (comme l'Ambilight) : les couleurs des bords de l'image débordent sur les murs, le sol et les rideaux.
+  // Fichier vidéo : lue en direct, cinq fois par seconde. YouTube : l'image n'est pas lisible (sécurité du navigateur), alors on lit
+  // ses quatre vignettes officielles (à 25 %, 50 % et 75 % du film, plus celle de couverture) et on passe de l'une à l'autre au fil du film.
+  const pal = useRef([]);
+  const setAmb = (c) => { const el = box.current; if (!el || !c) return; el.style.setProperty("--amb-l", c.l); el.style.setProperty("--amb-r", c.r); el.style.setProperty("--amb-t", c.t); el.style.setProperty("--amb-b", c.b); el.classList.add("amb-on"); };
   useEffect(() => {
-    if (mini || room !== "ambiance") return undefined;
+    pal.current = [];
+    if (mini || room === "ecran") return undefined;
     const el = box.current; if (!el) return undefined;
     const cv = document.createElement("canvas"); cv.width = 16; cv.height = 9; const g = cv.getContext("2d", { willReadFrequently: true });
-    const paint = (src) => { try { g.drawImage(src, 0, 0, 16, 9); const d = g.getImageData(0, 0, 16, 9).data;
-      const avg = (x0, y0, x1, y1) => { let r = 0, gg = 0, b = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = (y * 16 + x) * 4; r += d[k]; gg += d[k + 1]; b += d[k + 2]; n++; } return `rgb(${Math.round(r / n)},${Math.round(gg / n)},${Math.round(b / n)})`; };
-      el.style.setProperty("--amb-l", avg(0, 0, 4, 9)); el.style.setProperty("--amb-r", avg(12, 0, 16, 9)); el.style.setProperty("--amb-t", avg(0, 0, 16, 3)); el.style.setProperty("--amb-b", avg(0, 6, 16, 9)); el.classList.add("amb-on");
-    } catch (_) { el.classList.remove("amb-on"); } };
-    if (vr.current) { const t = setInterval(() => { const v = vr.current; if (v && v.readyState >= 2) paint(v); }, 200); return () => clearInterval(t); }
+    const read = (src) => { try { g.drawImage(src, 0, 0, 16, 9); const d = g.getImageData(0, 0, 16, 9).data;
+      const avg = (x0, y0, x1, y1) => { let r = 0, gg = 0, b = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = (y * 16 + x) * 4; r += d[k]; gg += d[k + 1]; b += d[k + 2]; n++; } return [r / n, gg / n, b / n]; };
+      return { l: avg(0, 0, 4, 9), r: avg(12, 0, 16, 9), t: avg(0, 0, 16, 3), b: avg(0, 6, 16, 9) };
+    } catch (_) { return null; } };
+    const css = (c) => { const f = (v) => `rgb(${v.map(Math.round).join(",")})`; return { l: f(c.l), r: f(c.r), t: f(c.t), b: f(c.b) }; };
+    if (vr.current) { const t = setInterval(() => { const v = vr.current; if (v && v.readyState >= 2) { const c = read(v); if (c) setAmb(css(c)); } }, 200); return () => clearInterval(t); }
     const v = vidOf(url); if (!v) return undefined;
-    const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => paint(im); im.src = `https://i.ytimg.com/vi/${v}/hqdefault.jpg`;
-    return undefined;
+    let dead = false;
+    ["hq1", "hq2", "hq3", "hqdefault"].forEach((q, k) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { if (dead) return; const c = read(im); if (c) { pal.current[k] = c; if (k === 3 && !pal.current[0]) setAmb(css(c)); } }; im.src = `https://i.ytimg.com/vi/${v}/${q}.jpg`; });
+    return () => { dead = true; };
   }, [room, mini, url, fileSrc]); // eslint-disable-line react-hooks/exhaustive-deps
+  // au fil du film : on glisse d'une vignette à la suivante selon l'avancée (25 %, 50 %, 75 %)
+  useEffect(() => {
+    if (fileSrc || mini || room === "ecran") return;
+    const P = pal.current; const fr3 = [P[0], P[1], P[2]]; if (!fr3[0] && !P[3]) return;
+    const f = s.d ? Math.max(0, Math.min(1, s.t / s.d)) : 0;
+    const pos = [0.25, 0.5, 0.75]; const have = fr3.map((c, i) => c && { c, p: pos[i] }).filter(Boolean);
+    if (!have.length) { const c = P[3]; const q = (x) => `rgb(${x.map(Math.round).join(",")})`; setAmb({ l: q(c.l), r: q(c.r), t: q(c.t), b: q(c.b) }); return; }
+    let A = have[0], B = have[have.length - 1];
+    for (let i = 0; i < have.length - 1; i++) if (f >= have[i].p && f <= have[i + 1].p) { A = have[i]; B = have[i + 1]; }
+    const k = f <= A.p ? 0 : f >= B.p ? 1 : (f - A.p) / ((B.p - A.p) || 1);
+    const mix = (a, b) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(",")})`;
+    setAmb({ l: mix(A.c.l, B.c.l), r: mix(A.c.r, B.c.r), t: mix(A.c.t, B.c.t), b: mix(A.c.b, B.c.b) });
+  }, [Math.floor(s.t / 2), s.d, room, mini, fileSrc]); // eslint-disable-line react-hooks/exhaustive-deps
   const show = !mini && (ui || !playing || panel);
   const name = s.vt || title;
   return (
     <div ref={box} className={"cine" + (mini ? " mini" : "") + (show ? " ui" : "") + (salle && !mini && !full ? ` salle room-${room} lum-${lum}` : "")} onMouseMove={poke} onTouchStart={poke} data-testid="cinema-player" style={vidOf(url) ? { "--glow": `url(https://i.ytimg.com/vi/${vidOf(url)}/hqdefault.jpg)` } : undefined}>
-      {salle && !mini && !full && <div className="cine-room" aria-hidden="true"><i className="cr-glow" /><i className="cr-amb" />{room === "cinema" && <><i className="cr-curt l" /><i className="cr-curt r" /><i className="cr-seats" /></>}</div>}
+      {salle && !mini && !full && <div className="cine-room" aria-hidden="true"><i className="cr-glow" /><i className="cr-amb" /><i className="cr-wall" />{room === "cinema" && <><i className="cr-curt l" /><i className="cr-curt r" /><i className="cr-seats" /></>}{room === "ambiance" && <i className="cr-floor" />}</div>}
       {fileSrc
         ? <video ref={vr} src={fileSrc} autoPlay playsInline onPlaying={onV} onPause={onV} onWaiting={onV} onEnded={onV} onTimeUpdate={onV} onLoadedMetadata={onV} onProgress={onV} onVolumeChange={onV} onRateChange={onV} />
         : window.__NX_PREVIEW

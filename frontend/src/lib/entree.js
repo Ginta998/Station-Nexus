@@ -89,10 +89,10 @@ function sonsDe(style) {
   return () => {};
 }
 
-export function jouerEntree(style, { title, sub } = {}, fini) {
+export function jouerEntree(style, { title, sub, wait } = {}, fini) {
   return import("@/lib/materialize").then(({ default: M }) => {
     let stop = () => {};
-    M.play(style, { live: true, title, sub, sound: (s) => { stop = sonsDe(s); } }, () => { stop(); fini && fini(); });
+    M.play(style, { live: true, title, sub, wait, sound: (s) => { stop = sonsDe(s); } }, () => { stop(); fini && fini(); });
   });
 }
 const enHaut = () => { try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (_) { window.scrollTo(0, 0); } };
