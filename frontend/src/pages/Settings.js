@@ -3,7 +3,7 @@ import { LAUNCH_SOUNDS, LAUNCH_FORMATS, getLaunchSound, setStationLaunchSounds, 
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { MyData, ReportsAdmin, LegalInfoAdmin } from "@/components/PrivacyTools";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { demanderEntree } from "@/lib/entree";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoCodeSlashOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoArrowUp, IoArrowDown, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline , IoDocumentTextOutline } from "react-icons/io5";
@@ -347,11 +347,11 @@ function MaterializeManager() {
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const cur = settings?.materialize || "futur";
   const choose = async (v) => { await updateSettings({ ...settings, materialize: v }); toast.success("Entrée de la Station mise à jour"); refetch(); };
-  const nav = useNavigate();
+  const nav = useNavigate(); const loc = useLocation();
   // l'aperçu se joue sur la vraie Station : on part sur l'accueil et le voile se perce par-dessus
-  const play = (v) => demanderEntree(nav, v, { title: settings?.name || "Ma Station", sub: "APERÇU" });
+  const play = (v) => demanderEntree(nav, v, { title: settings?.name || "Ma Station", sub: "APERÇU" }, { path: loc.pathname, y: window.scrollY });
   const STY = [["futur", "Futuriste"], ["peinture", "Peinture"], ["cozy", "Cozy"], ["fantasy", "Fantasy"], ["dark", "Dark fantasy"]];
-  const DESC = { futur: "Ta Station se résout en mosaïque, tuile par tuile. Sons Sci-fi.", peinture: "Une aquarelle s'étend et révèle ta Station. Sons Piano.", cozy: "Une bulle feutrée s'ouvre sur ta Station. Sons Cristal.", fantasy: "Des lucioles convergent, une fente de lumière s'ouvre. Sons Héros céleste.", dark: "Dans le noir, une flamme éclaire peu à peu ta Station. Sons Âmes." };
+  const DESC = { futur: "Ta Station se résout en mosaïque, tuile par tuile. Sons Sci-fi.", peinture: "Une aquarelle s'étend et révèle ta Station. Sons Piano.", cozy: "Une bulle feutrée s'ouvre sur ta Station. Sons Bois et Cristal, feutrés.", fantasy: "Des lucioles convergent, une fente de lumière s'ouvre. Sons Héros céleste.", dark: "Dans le noir, une flamme éclaire peu à peu ta Station. Sons Âmes." };
   return (
     <div data-testid="materialize-manager">
       <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Ce que voient les visiteurs quand ils entrent dans ta Station depuis le Marketplace : ta vraie Station apparaît derrière l'effet. Aperçu t'emmène sur ton accueil pour le voir en vrai.</p>
@@ -1040,7 +1040,9 @@ export default function Settings() {
   const TEXT_SCALES = UI_SCALES.map((t) => ({ ...t, label: `${t.label} · ${t.pct}`, pct: "A" }));
   const TEXT_SCALE_SIZE = { petit: 12, normal: 15, grand: 17, xl: 20, max: 23, ultra: 27 };
 
-  const [tab, setTab] = useState("apparence");
+  // l'onglet ouvert survit à un aller-retour (ex. l'aperçu d'une entrée sur l'accueil)
+  const [tab, setTabRaw] = useState(() => { try { return sessionStorage.getItem("nx_set_tab") || "apparence"; } catch (_) { return "apparence"; } });
+  const setTab = (t) => { setTabRaw(t); try { sessionStorage.setItem("nx_set_tab", t); } catch (_) { /* rien */ } };
   const [setDark, setSetDark] = useState(() => { try { return localStorage.getItem("sx_atelier_dark") !== "0"; } catch (_) { return true; } });
   const toggleSetDark = () => setSetDark((d) => { try { localStorage.setItem("sx_atelier_dark", d ? "0" : "1"); } catch (_) {} return !d; });
   const experience = useExperience();
@@ -1055,6 +1057,7 @@ export default function Settings() {
     { key: "dev", label: "Dev", icon: <IoCodeSlashOutline size={15} />, admin: true },
   ];
   const tabs = TABS.filter((t) => !t.admin || isAdmin);
+  useEffect(() => { if (!tabs.some((t) => t.key === tab)) setTabRaw("apparence"); }, [isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   const ti = Math.max(0, tabs.findIndex((t) => t.key === tab));
   return (
     // Les paramètres de la station, rangés comme l'atelier de l'œuvre (esprit Rhine Lab) : sections numérotées à gauche

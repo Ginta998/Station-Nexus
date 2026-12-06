@@ -303,7 +303,37 @@ const sfxGet = (c, u) => {
   if (!sfxProm.has(u)) sfxProm.set(u, fetch(u).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { sfxBufs.set(u, b); return b; }).catch(() => { sfxProm.delete(u); return null; }));
   return sfxProm.get(u);
 };
-const WARM = {};
+const WARM = {}; const FILES = {};
+// une salle (réverbération) partagée pour les sons « mis en scène »
+let hall = null;
+const getHall = (c) => {
+  if (hall) return hall;
+  const len = Math.floor(c.sampleRate * 2.8); const b = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  hall = c.createConvolver(); hall.buffer = b; hall.connect(out(c)); return hall;
+};
+/* Joue un son enregistré mis en scène : vitesse (plus lent = plus grave et ample), filtre, réverbération, panoramique, départ différé.
+   Sert aux entrées de Station, où l'on superpose plusieurs prises comme en sound design. */
+export function playSfx(pack, ev, { rate = 1, gain = 1, lp = 0, hp = 0, verb = 0, pan = 0, at = 0, idx } = {}) {
+  if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
+  const c = getCtx(); const l = FILES[pack]?.[ev]; if (!c || !l || !l.length) return;
+  const u = l[idx != null ? idx % l.length : Math.floor(Math.random() * l.length)];
+  const when = c.currentTime + Math.max(0, at);
+  sfxGet(c, u).then((b) => {
+    if (!b) return;
+    const src = c.createBufferSource(); src.buffer = b; src.playbackRate.value = rate;
+    let node = src;
+    if (lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = lp; node.connect(f); node = f; }
+    if (hp) { const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = hp; node.connect(f); node = f; }
+    const g = c.createGain(); g.gain.value = 0.42 * gain; node.connect(g);
+    let last = g;
+    if (pan && c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = pan; g.connect(pn); last = pn; }
+    last.connect(out(c));
+    if (verb) { const w = c.createGain(); w.gain.value = verb; last.connect(w); w.connect(getHall(c)); }
+    if (c.currentTime - when > 0.25) return; // arrivé trop tard : mieux vaut se taire qu'être à contretemps
+    src.start(Math.max(when, c.currentTime));
+  });
+}
 // précharge un pack enregistré (pour qu'un son joué juste après parte à l'heure)
 export const warmPack = (key) => { const c = getCtx(); if (c && WARM[key]) WARM[key](c); };
 const SFX_GAIN = { hover: 0.12, nav: 0.3, select: 0.4, back: 0.34, open: 0.4, close: 0.34, grant: 0.45, oops: 0.36, chirp: 0.3 };
@@ -311,6 +341,7 @@ const SFX_FALLBACK = { close: "back", open: "select", grant: "select", chirp: "n
 SFX_MAN.forEach((p) => {
   const files = Object.fromEntries(Object.entries(p.ev).map(([e, l]) => [e, l.map((f) => sfxUrl(`${p.key}/${f}`)).filter(Boolean)]));
   let warmed = false;
+  FILES["s-" + p.key] = files;
   WARM["s-" + p.key] = (c) => { if (!warmed) { warmed = true; Object.values(files).flat().forEach((u) => sfxGet(c, u)); } };
   PACKS["s-" + p.key] = {
     label: p.label, hint: p.hint + " · enregistré", recorded: true,
