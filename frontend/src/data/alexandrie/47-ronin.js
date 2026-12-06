@@ -89,7 +89,7 @@ On connaît les noms des quarante-sept, et on a gardé leurs âges. Le plus vieu
 
 @art g 3
 
-Il y a Horibe Yasubei, le meilleur sabreur du groupe, célèbre pour un duel de jeunesse, qui poussait sans cesse Ōishi à agir plus vite. Il y a Ōtaka Gengo, poète de haïkus, qui s'était déguisé en marchand de bambous pour espionner la maison de Kira. Il y a Kanzaki Yogorō, qui jouait les marchands de fruits. Il y a des pères et des fils, des frères, des oncles et des neveux, qui ont décidé ensemble.
+Il y a Horibe Yasubei, le meilleur sabreur du groupe, célèbre pour un duel de jeunesse, qui poussait sans cesse Ōishi à agir plus vite. Il y a Ōtaka Gengo, poète de haïkus, qui s'était déguisé en marchand de bambous pour espionner la maison de Kira. Il y a Kanzaki Yogorō, qui vivait près de la maison de Kira en se faisant passer pour un marchand. Il y a des pères et des fils, des frères, des oncles et des neveux, qui ont décidé ensemble.
 
 C'est cela, aussi, qui a rendu l'histoire si populaire : ce n'est pas un héros seul. C'est un groupe d'hommes ordinaires, avec leurs doutes, leurs familles, leurs faiblesses, qui ont tenu une promesse ensemble pendant deux ans. Chaque Japonais pouvait s'imaginer parmi eux.
 
