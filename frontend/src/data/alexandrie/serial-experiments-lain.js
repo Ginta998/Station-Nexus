@@ -257,6 +257,16 @@ Voici une manière de faire. Regarde-la une première fois sans chercher à tout
 
 Treize épisodes, c'est court. Cinq heures, à peu près. C'est une des raisons pour lesquelles la série a traversé le temps : elle tient dans un week-end, et pourtant elle laisse des questions pour des années.
 
+# Le silence comme mise en scène
+
+Une des choses qui frappent le plus dans Lain, c'est le peu de choses qui s'y passent à l'écran, par moments. Des plans fixes qui durent. Une rue vide, où l'on n'entend que le bourdonnement des câbles. Une famille à table, où personne ne parle. Lain qui marche vers l'école, longtemps, sans rien dire.
+
+@art g 14
+
+Ce n'est pas de la paresse. Avec un budget de série télévisée, l'équipe a transformé la contrainte en style. Moins d'animation, mais des cadres très composés, des ombres travaillées, un son omniprésent. Le silence et l'immobilité créent une tension que l'action n'aurait pas produite. Le spectateur attend, guette, s'inquiète.
+
+C'est une leçon pour quiconque fait des images avec peu de moyens. On n'a pas toujours besoin de faire bouger les choses pour captiver. Un plan qui dure, un son bien choisi, un silence placé au bon moment peuvent dire plus qu'une séquence spectaculaire.
+
 # Ce que tu peux en prendre
 
 Lain t'apprend la force de l'atmosphère. Le bourdonnement des câbles, les ombres rouges sur les trottoirs, les silences, les plans fixes. La série crée un malaise avec presque rien.
