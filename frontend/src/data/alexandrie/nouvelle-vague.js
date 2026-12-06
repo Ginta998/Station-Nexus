@@ -60,6 +60,16 @@ Ce qui compte, c'est la manière. Godard tourne sans scénario terminé, en écr
 
 Belmondo passe son pouce sur ses lèvres, imitant Humphrey Bogart. Seberg, avec ses cheveux courts et son t-shirt, devient une icône. Le film fait l'effet d'une décharge électrique. Il donne l'impression que le cinéma vient d'être inventé de nouveau, ce matin, dans la rue.
 
+# La grammaire cassée
+
+Pour comprendre ce que ces films ont de neuf, il faut savoir ce qu'était la grammaire du cinéma classique. Un film bien fait ne devait jamais montrer qu'il était un film. Les raccords devaient être invisibles : un personnage qui sort à droite d'un plan devait entrer par la gauche du suivant. Les acteurs ne regardaient jamais la caméra. La lumière était parfaite, les décors propres, le son enregistré en studio. Tout était fait pour que le spectateur oublie qu'il regardait une fabrication.
+
+@art g 3
+
+La Nouvelle Vague casse ces règles, une à une, et souvent exprès. Les acteurs regardent la caméra, parlent au public. Les raccords sautent. La caméra tremble, court, se cogne. On entend les bruits de la rue, les voitures, les conversations des passants. Des cartons de texte interrompent le récit. Les personnages citent des livres, des tableaux, d'autres films. Un film peut s'arrêter au milieu pour une chanson, une digression, une blague.
+
+Le spectateur ne peut plus oublier qu'il est au cinéma. Et c'est justement ce qui rend ces films si vivants : on sent la main de celui qui les a faits, son humeur du jour, ses doutes, son plaisir. Le cinéma devient une écriture personnelle, comme un journal intime ou une lettre. C'est ce que les critiques des Cahiers appelaient la caméra-stylo, d'après une formule d'un autre critique, Alexandre Astruc : filmer comme on écrit.
+
 # La rive gauche
 
 À côté de la bande des Cahiers, il y a d'autres cinéastes, un peu plus âgés, plus littéraires, qu'on a parfois appelés le groupe de la Rive gauche. Agnès Varda, photographe, qui avait tourné dès 1955 un film étrange et libre, La Pointe Courte, dans un village de pêcheurs de Sète, sans aucune expérience du cinéma. On la considère parfois comme la mère de la Nouvelle Vague. Alain Resnais, qui tourne en 1959 Hiroshima mon amour, sur un texte de Marguerite Duras : une actrice française et un architecte japonais s'aiment le temps d'une nuit à Hiroshima, et les souvenirs de la guerre remontent.
