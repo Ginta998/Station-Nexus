@@ -18,6 +18,8 @@ Regarde une illustration de Yoshitaka Amano, et essaie de dire où s'arrête le 
 
 Tout semble sur le point de s'évaporer. C'est cela, le style Amano : une précision extrême qui se dissout dans le flou, comme un rêve qu'on essaie de retenir au réveil, et qui s'effiloche.
 
+Beaucoup de gens connaissent ses images sans connaître son nom. Elles étaient sur la boîte d'un jeu acheté à Noël, sur la couverture d'un roman trouvé en bibliothèque, sur l'affiche d'un film d'animation vu tard le soir. Elles sont entrées dans des millions d'imaginations par la petite porte, sans prévenir. Ce livre raconte l'homme derrière ces brumes : comment un adolescent de province est devenu l'un des illustrateurs les plus reconnaissables du monde, et comment il a gardé, pendant plus de cinquante ans, la même main légère.
+
 # Quinze ans
 
 Yoshitaka Amano naît en 1952, à Shizuoka, au Japon. Enfant, il dessine sans cesse, sur les murs, sur les cahiers, sur le sol. Il regarde les dessins animés, il lit les mangas, il copie tout.
