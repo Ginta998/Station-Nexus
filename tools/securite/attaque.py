@@ -53,4 +53,36 @@ chk("le jeton de vérification n'est pas renvoyé","verify_token" not in str(j) 
 # 8 routes admin sans jeton
 for m,p in [("put","/api/settings"),("post","/api/creations"),("delete","/api/creations/free1")]:
     r=getattr(c,m)(p,json={}) if m!="delete" else c.delete(p);chk(f"{m.upper()} {p} refusé sans admin ({r.status_code})",r.status_code in (401,403,422))
+# 9 carnets : une page privée ne sort jamais, une page soutiens ne sort pas sans soutien, l'Atelier est fermé
+async def seed_carnet():
+    await db.carnets.insert_one({"id":"cpub1","title":"Public","pages":["pa1","pa2","pa3"],"pub":{"on":True}})
+    await db.carnets.insert_one({"id":"cpriv1","title":"Privé","pages":["pb1"],"pub":{"on":False}})
+    await db.carnet_pages.insert_many([{"id":"pa1","vis":"public","layers":[{"items":[{"type":"text","text":"bonjour"}]}]},
+        {"id":"pa2","vis":"prive","layers":[{"items":[{"type":"text","text":"SECRETPRIVE"}]}]},
+        {"id":"pa3","vis":"soutien","layers":[{"items":[{"type":"text","text":"SECRETSOUTIEN"}]}]},
+        {"id":"pb1","vis":"public","layers":[{"items":[{"type":"text","text":"BROUILLON"}]}]}])
+anyio.run(seed_carnet)
+r=c.get("/api/carnets/cpub1");t=r.text
+chk(f"carnet publié lisible ({r.status_code})",r.status_code==200 and "bonjour" in t)
+chk("page privée jamais envoyée","SECRETPRIVE" not in t and "pa2" not in t)
+chk("page soutiens verrouillée sans soutien","SECRETSOUTIEN" not in t and '"locked":true' in t.replace(" ",""))
+r=c.get("/api/carnets/cpub1",headers={"Authorization":f"Bearer {tok}"});chk("page soutiens verrouillée pour un compte sans abonnement","SECRETSOUTIEN" not in r.text)
+r=c.get("/api/carnets/cpriv1");chk(f"carnet non publié introuvable ({r.status_code})",r.status_code==404 and "BROUILLON" not in r.text)
+r=c.get("/api/carnets");chk("la liste publique ne montre pas les carnets privés","cpriv1" not in r.text and "BROUILLON" not in r.text)
+for m,p in [("get","/api/atelier-carnets"),("get","/api/atelier-carnets/cpub1/pages"),("put","/api/atelier-carnets/cx1"),("put","/api/atelier-carnet-pages/px1"),("delete","/api/atelier-carnets/cpub1")]:
+    r=getattr(c,m)(p,json={}) if m=="put" else getattr(c,m)(p);chk(f"{m.upper()} {p} refusé sans admin ({r.status_code})",r.status_code in (401,403))
+    r=getattr(c,m)(p,json={},headers={"Authorization":f"Bearer {tok}"}) if m=="put" else getattr(c,m)(p,headers={"Authorization":f"Bearer {tok}"});chk(f"{m.upper()} {p} refusé à un compte non admin ({r.status_code})",r.status_code==403)
+r=c.get("/api/carnets/..%2F..%2Fx");chk(f"identifiant de carnet piégé refusé ({r.status_code})",r.status_code in (400,404))
+# 10 Nexus Shop : installer un module ou changer un prix est réservé à l'admin ; un prix piégé est refusé
+r=c.put("/api/atelier/config",json={"modules":["carnet"]});chk(f"installer un module sans compte refusé ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/atelier/config",json={"shop_prices":{"carnet":0}},headers={"Authorization":f"Bearer {tok}"});chk(f"changer un prix sans être admin refusé ({r.status_code})",r.status_code==403)
+r=c.get("/api/atelier/config",headers={"Authorization":f"Bearer {tok}"});chk(f"la config de l'Atelier (code compris) reste fermée ({r.status_code})",r.status_code==403)
+async def mkadm(): await db.users.insert_one({"id":"adm1","email":"adm@b.fr","is_admin":True})
+anyio.run(mkadm)
+atok=server._mint_token("adm1","adm@b.fr")
+if atok:
+    A={"Authorization":f"Bearer {atok}"}
+    r=c.put("/api/atelier/config",json={"shop_prices":{"carnet":-5}},headers=A);chk(f"prix négatif refusé ({r.status_code})",r.status_code==400)
+    r=c.put("/api/atelier/config",json={"shop_prices":{"../x":3}},headers=A);chk(f"identifiant de prix piégé refusé ({r.status_code})",r.status_code==400)
+    r=c.put("/api/atelier/config",json={"modules":["carnet","<script>","carnet"]},headers=A);chk("modules nettoyés (pas de doublon ni de code)",r.status_code==200 and r.json().get("modules")==["carnet"])
 print("\n",sum(1 for _,x in res if x),"/",len(res))

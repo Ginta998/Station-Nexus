@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import {
   IoPlanetOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
-  IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline,
+  IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
@@ -32,6 +32,7 @@ export const PAGES = {
   salon: { label: "YouTube", tab: "YouTube et liens", sub: "VIDÉOS, PLAYLISTS, SITES", ic: "at-salon", Icon: IoLogoYoutube, kj: "画" },
   arcade: { label: "Arcade", sub: "MA LUDOTHÈQUE", ic: "at-arcade", Icon: IoGameControllerOutline, kj: "遊" },
   alexandrie: { label: "Alexandrie", sub: "MA BIBLIOTHÈQUE", ic: "at-alexandrie", Icon: IoBookOutline, kj: "書", subs: ROOMS.map((r) => [r.key, r.label]) },
+  carnet: { label: "Carnets", sub: "DESSINER · ÉCRIRE · PUBLIER", ic: "at-carnet", Icon: IoBrushOutline, kj: "帳", module: "carnet" },
   journal: { label: "Journal de bord", tab: "Journal", sub: "MES COULISSES PUBLIQUES", ic: "at-journal", Icon: IoJournalOutline, kj: "誌" },
   publish: { label: "Publication", sub: "ATELIER → STATION", ic: "at-publication", Icon: IoCloudUploadOutline, kj: "発" },
   stats: { label: "Tes chiffres", tab: "Chiffres", sub: "CE QUI MARCHE", ic: "at-stats", Icon: IoStatsChartOutline, kj: "数" },
@@ -53,18 +54,22 @@ export const DEFAULT_MENU = { v: 1, hidden: [], icons: {}, entries: [
   { id: "bunny", pages: ["@bunny"] },
   { id: "salon", label: "Salon", sub: "CINÉMA · RADIO · JEUX · LIVRES", icon: "cinema", pages: ["cinema", "radio", "salon", "arcade", "alexandrie"] },
   { id: "journal", pages: ["journal"] },
+  { id: "carnet", pages: ["carnet"] },
   { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter", "network"] },
   { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · DEV", pages: ["settings", "devlog"], foot: true },
 ] };
 
 // Un menu toujours complet : chaque page apparaît une seule fois (dans un espace ou parmi les masquées) ;
 // une page nouvelle, inconnue du menu enregistré, prend sa propre place.
-export function normMenu(m) {
-  if (!m || !Array.isArray(m.entries)) return DEFAULT_MENU;
+// Une page venue du Nexus Shop (module) n'existe que si le module est installé.
+export const pageOn = (p, mods) => !!PAGES[p] && (!PAGES[p].module || (mods || []).includes(PAGES[p].module));
+export function normMenu(m, mods) {
+  if (!m || !Array.isArray(m.entries)) m = DEFAULT_MENU;
+  const ok = (p) => pageOn(p, mods);
   const seen = new Set();
-  const entries = m.entries.map((e) => ({ ...e, pages: (e.pages || []).filter((p) => PAGES[p] && !seen.has(p) && seen.add(p)) })).filter((e) => e.pages.length);
-  const hidden = (m.hidden || []).filter((p) => PAGES[p] && !seen.has(p) && seen.add(p));
-  PAGE_KEYS.forEach((p) => { if (!seen.has(p)) entries.push({ id: "p-" + p, pages: [p] }); });
+  const entries = m.entries.map((e) => ({ ...e, pages: (e.pages || []).filter((p) => ok(p) && !seen.has(p) && seen.add(p)) })).filter((e) => e.pages.length);
+  const hidden = (m.hidden || []).filter((p) => ok(p) && !seen.has(p) && seen.add(p));
+  PAGE_KEYS.forEach((p) => { if (ok(p) && !seen.has(p)) entries.push({ id: "p-" + p, pages: [p] }); });
   const icons = Object.fromEntries(Object.entries(m.icons || {}).filter(([p, r]) => PAGES[p] && r));
   return { v: 1, entries, hidden, icons };
 }
@@ -76,9 +81,10 @@ const readLocal = () => { try { return JSON.parse(localStorage.getItem(LS) || "n
 export function useAtelierMenu(at) {
   const [, tick] = useState(0);
   useEffect(() => { const f = () => tick((n) => n + 1); subs.add(f); return () => subs.delete(f); }, []);
-  const menu = normMenu(at?.config?.menu || readLocal());
+  const mods = at?.config?.modules || [];
+  const menu = normMenu(at?.config?.menu || readLocal(), mods);
   const save = async (m) => {
-    const n = m ? normMenu(m) : null;
+    const n = m ? normMenu(m, mods) : null;
     try { if (n) localStorage.setItem(LS, JSON.stringify(n)); else localStorage.removeItem(LS); } catch (_) {}
     subs.forEach((f) => f());
     try { await at.saveConfig({ menu: n || DEFAULT_MENU }); } catch (_) { /* le serveur ne connaît pas encore ce réglage : la copie locale suffit */ }

@@ -1500,6 +1500,18 @@ html[data-theme="olympia"] .sx-exp .pcap .pcat,html[data-theme="bunny"] .sx-exp 
 .jr-quote{margin:2em 0;padding:6px 0 6px 26px;border-left:3px solid var(--brand);font-family:var(--font-display);font-size:clamp(1.3rem,2.6vw,1.75rem);line-height:1.35}
 .jr-quote cite{display:block;margin-top:10px;font-family:var(--font-body);font-size:14px;font-style:normal;color:var(--text-secondary)}
 .jr-fig,.jr-gal,.jr-yt,.jr-sketch{margin:2.2em 0}
+/* un carnet publié depuis l'Atelier : un petit livre relié qu'on ouvre */
+.jr-carnet{margin:2.2em 0}
+.jr-carnet a{display:flex;align-items:center;gap:22px;padding:18px 22px;border:1px solid var(--border-c,rgba(127,127,127,.25));border-radius:var(--radius-base,12px);color:inherit;text-decoration:none;
+  background:repeating-linear-gradient(0deg,transparent 0 23px,color-mix(in srgb,var(--text-primary,#222) 7%,transparent) 23px 24px),color-mix(in srgb,var(--bg-secondary,#f3eee4) 88%,transparent);transition:transform .25s,box-shadow .25s}
+.jr-carnet a:hover{transform:translateY(-2px);box-shadow:0 18px 36px -22px #000}
+.jr-carnet-book{position:relative;flex:none;width:62px;height:84px;border-radius:3px 6px 6px 3px;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.18),transparent 60%),repeating-linear-gradient(45deg,rgba(0,0,0,.08) 0 2px,transparent 2px 5px),var(--brand,#1856a8);box-shadow:inset 6px 0 0 rgba(0,0,0,.28),inset 7px 0 0 rgba(255,255,255,.12),4px 5px 0 -1px #f2ecdd,4px 5px 0 0 rgba(0,0,0,.2),0 10px 18px -10px #000;transform:rotate(-4deg);transition:transform .3s}
+.jr-carnet-book i{position:absolute;top:0;bottom:0;right:12px;width:4px;background:rgba(0,0,0,.35)}
+.jr-carnet a:hover .jr-carnet-book{transform:rotate(-1deg) scale(1.04)}
+.jr-carnet-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.jr-carnet-txt small{letter-spacing:.18em;opacity:.6;font-size:11px}
+.jr-carnet-txt b{font-family:var(--font-display,inherit);font-size:1.25em;line-height:1.2}
+.jr-carnet-txt em{font-style:normal;color:var(--brand,#1856a8);font-weight:600;font-size:.92em}
 .jr-fig img{width:100%;border-radius:var(--card-r,10px);cursor:zoom-in;display:block}
 .jr-fig.wide{margin-left:calc(50% - min(48vw,560px));margin-right:calc(50% - min(48vw,560px))}
 figcaption{margin-top:10px;font-size:13px;color:var(--text-secondary);text-align:center;font-style:italic}
@@ -3712,5 +3724,8 @@ html[data-clair][data-bg-busy] .at-main>.at-view>* :is(h1,h2,h3,h4,p,label,small
 /* 1.1.0 · Nexus Shop : page plein écran (public/nexus-shop), la Station se met en retrait */
 .nx-shop-page{position:fixed;inset:0;z-index:3000;background:#0a0a0a}
 .nx-shop-page iframe{display:block;width:100%;height:100%;border:0}
+.nx-carnet-page{position:fixed;inset:0;z-index:3000;background:var(--bg-primary,#111)}
+.nx-carnet-page iframe{display:block;width:100%;height:100%;border:0}
+body.nx-carnet-open .cb-root,body.nx-carnet-open .yt-mini,body.nx-carnet-open .lg-foot{display:none !important}
 body.nx-shop-open .cb-root,body.nx-shop-open .sx-global-sound,body.nx-shop-open .yt-mini,body.nx-shop-open .lg-foot{display:none !important}
 

@@ -1,6 +1,7 @@
 import TapeObject from "@/components/journal/TapeObject";
 import { mediaUrl } from "@/lib/api";
 import { inlineMd } from "@/lib/blocks";
+import { Link } from "react-router-dom";
 import { IoMusicalNotes, IoPause } from "react-icons/io5";
 
 export const MOIS_LONG = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -63,6 +64,10 @@ export function JournalBlocks({ blocks = [], onImage, onMusic, playingUrl }) {
       ) : null;
       case "youtube": { const id = youtubeId(b.url); return id ? (
         <figure key={i} className="jr-yt"><div className="r"><iframe src={`https://www.youtube.com/embed/${id}`} title={b.caption || "Vidéo"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen loading="lazy" /></div>{cap}</figure>
+      ) : null; }
+      case "carnet": { const m = /^\/carnet\/([A-Za-z0-9_-]{4,40})$/.exec(b.url || ""); return m ? (
+        <figure key={i} className="jr-carnet"><Link to={b.url} data-testid={`journal-carnet-${i}`}><span className="jr-carnet-book" aria-hidden="true"><i /></span>
+          <span className="jr-carnet-txt"><small className="mono">CARNET</small><b>{b.text || "Carnet"}</b><em>Feuilleter le carnet →</em></span></Link>{cap}</figure>
       ) : null; }
       default: return null;
     }

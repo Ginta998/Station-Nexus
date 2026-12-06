@@ -113,3 +113,5 @@ frontend/node_modules/.cache/default-development/14.pack
 # Décors sous licence « ne pas redistribuer » : jamais dans le dépôt public (voir leur README)
 frontend/src/assets/decors-prives/*
 !frontend/src/assets/decors-prives/README.md
+# Carnet : les images tirées des décors privés (PersonalRooms, pas de redistribution) restent hors du dépôt public
+frontend/public/modules/carnet/img/ch-*

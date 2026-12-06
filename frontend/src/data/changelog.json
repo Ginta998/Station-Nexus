@@ -1,6 +1,32 @@
 {
- "version": "1.2.1",
+ "version": "1.3.0",
  "patches": [
+  {
+   "v": "1.3.0",
+   "date": "2026-12-06",
+   "title": "Le Carnet arrive dans le Nexus Shop",
+   "groups": {
+    "Nouveau": [
+     "Carnet, premier vrai module du Nexus Shop (4,99 €, offert en V0) : on l'installe depuis le Shop, il apparaît dans le menu de l'Atelier (« Carnets ») et on le retire du même endroit.",
+     "Les carnets sont enregistrés sur le serveur de ta Station : tu les retrouves sur tous tes appareils.",
+     "Six carnets modèles sont offerts à l'installation ; supprimés, ils ne reviennent pas.",
+     "Le Carnet prend le thème de ton Atelier : couleurs, polices, arrondis, habillage et pack d'icônes, et il suit tes changements en direct.",
+     "Le Nexus Drive du Carnet montre tes vraies images, rangées par univers. Les images collées ou importées sont envoyées dans tes fichiers.",
+     "Publier un carnet avec « Journal de bord » coché crée l'entrée du journal ; tes lecteurs ouvrent le carnet depuis l'entrée et le feuillettent en plein écran (adresse /carnet/…).",
+     "Dans le Nexus Shop, l'admin règle le prix de chaque module depuis sa fiche.",
+     "Icône « Carnets » dessinée dans les 12 packs d'icônes."
+    ],
+    "Retiré": [
+     "Le module « Carnet BD » du Shop : le Carnet le remplace (pages modèles storyboard et BD)."
+    ],
+    "Sécurité": [
+     "Un visiteur ne reçoit que les pages publiques d'un carnet ; les pages réservées aux soutiens restent sur le serveur tant qu'il ne soutient pas la Station, les pages privées ne sortent jamais.",
+     "L'achat d'édition reste désactivé côté visiteur tant que la vente n'est pas branchée : aucun fac-similé ne peut être tiré gratuitement.",
+     "Installer un module ou changer un prix est réservé à l'admin ; les prix et les noms de modules piégés sont refusés.",
+     "Passe d'attaque : 41/41."
+    ]
+   }
+  },
   {
    "v": "1.2.1",
    "date": "2026-12-06",

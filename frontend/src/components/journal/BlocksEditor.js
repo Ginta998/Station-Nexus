@@ -79,6 +79,7 @@ function BlockFields({ b, set, uploadImage, uploadAudio, page }) {
     case "heading": return <input className="jr-in jr-in-h" placeholder="Intertitre" value={b.text || ""} onChange={(e) => set({ text: e.target.value })} />;
     case "quote": return <><textarea className="jr-in" rows={3} placeholder="Citation" value={b.text || ""} onChange={(e) => set({ text: e.target.value })} /><input className="jr-in" placeholder="Auteur (facultatif)" value={b.author || ""} onChange={(e) => set({ author: e.target.value })} /></>;
     case "youtube": return <><YtFind placeholder="Chercher une vidéo ou coller un lien" onPick={(v) => set({ url: `https://www.youtube.com/watch?v=${v.id}`, caption: b.caption || v.title || "" })} /><input className="jr-in" placeholder="Lien YouTube" value={b.url || ""} onChange={(e) => set({ url: e.target.value })} />{b.url && !ytId(b.url) && <small className="jr-warn">Lien YouTube non reconnu</small>}{cap}</>;
+    case "carnet": return <p className="jr-warn" style={{ opacity: .8 }}>Le carnet « {b.text || "sans titre"} » se publie depuis l'Atelier › Carnets. {cap}</p>;
     case "music": return <MusicFields b={b} set={set} uploadAudio={uploadAudio} />;
     case "gallery": return (
       <>

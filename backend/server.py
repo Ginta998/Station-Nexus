@@ -3012,7 +3012,7 @@ async def push_test(user=Depends(get_current_user)):
 
 # ---------------- Journal de bord ----------------
 DEFAULT_JOURNAL_CATEGORIES = [("Nouveautés", "#3f86ff"), ("Coulisses", "#e8524a"), ("Making-of", "#d9a62e"), ("Croquis", "#8fd9a8"), ("Annonces", "#c4b5fd")]
-JOURNAL_BLOCK_TYPES = {"text", "heading", "image", "gallery", "sketch", "youtube", "quote", "music"}
+JOURNAL_BLOCK_TYPES = {"text", "heading", "image", "gallery", "sketch", "youtube", "quote", "music", "carnet"}
 
 
 class JournalCategory(BaseModel):
@@ -3620,8 +3620,10 @@ from live_site import build_live_router  # noqa: E402
 api_router.include_router(build_live_router(db, require_admin, get_current_user))
 from music import build_music_router
 from arcade import build_arcade_router  # noqa: E402
+from carnets import build_carnets_router  # noqa: E402
 api_router.include_router(build_music_router(db, require_admin, _storage_put, _storage_get, ranged, OBJ_APP_NAME))
 api_router.include_router(build_arcade_router(db, require_admin, _storage_put, _storage_get, OBJ_APP_NAME))
+api_router.include_router(build_carnets_router(db, require_admin, _optional_user, _membership_active))
 api_router.include_router(build_legal_router(db, get_current_user, require_admin, _send_email, _mail_html, _public_user,
                                              _subscribe_email, _cancel_subscription_now, rate_limit, _site_url))
 app.include_router(api_router)

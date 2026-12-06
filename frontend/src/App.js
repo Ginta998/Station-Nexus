@@ -11,6 +11,7 @@ import Home from "@/pages/Home";
 import Detail from "@/pages/Detail";
 const Settings = lazy(() => import("@/pages/Settings"));
 const NexusShop = lazy(() => import("@/pages/NexusShop"));
+const CarnetPage = lazy(() => import("@/pages/CarnetPage"));
 const Marketplace = lazy(() => import("@/pages/Marketplace"));
 const Partage = lazy(() => import("@/pages/Partage"));
 const Contact = lazy(() => import("@/pages/Contact"));
@@ -199,6 +200,7 @@ function App() {
             <Route path="/resiliation" element={<Resiliation />} />
             <Route path="/retractation" element={<Retractation />} />
             <Route path="/shop" element={<NexusShop />} />
+            <Route path="/carnet/:id" element={<CarnetPage />} />
             <Route path="/marketplace" element={<Marketplace />} />
           </Routes>
           </Suspense>

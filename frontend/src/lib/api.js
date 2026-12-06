@@ -3,6 +3,8 @@ import axios from "axios";
 // le lanceur (public/index.html) donne l'adresse du serveur : une version publiée depuis GitHub n'a pas la sienne
 const BACKEND_URL = typeof window !== "undefined" && typeof window.__NX_BACKEND === "string" ? window.__NX_BACKEND : process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
+// les modules ouverts dans la Station (ex. le Carnet) lisent ici l'adresse du serveur, jamais dans leur URL
+if (typeof window !== "undefined") window.__NX_API = API;
 export const api = axios.create({ baseURL: API, timeout: 20000 });
 
 // attach auth token if present

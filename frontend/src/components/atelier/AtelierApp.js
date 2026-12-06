@@ -47,6 +47,7 @@ import { LabDialogHost } from "@/components/atelier/LabDialog";
 import Alexandrie from "@/components/atelier/Alexandrie";
 import ArcadeView from "@/components/atelier/ArcadeView";
 import JournalView from "@/components/atelier/JournalView";
+import CarnetView from "@/components/atelier/CarnetView";
 import NewsletterView from "@/components/atelier/NewsletterView";
 import StatsView from "@/components/atelier/StatsView";
 import PublishView from "@/components/atelier/PublishView";
@@ -175,7 +176,7 @@ export default function AtelierApp({ onLeave }) {
       badge={(e.pages.includes("inbox") ? inbox.length : 0) + (e.pages.includes("tasks") ? at.tasks.filter((t) => !t.done).length : 0)}
       on={(e.pages.includes("@focus") && focusMode) || (e.pages.includes("@bunny") && bunny) || (!focusMode && e.pages.includes(here))}
       onClick={() => openPage(p)} testid={`atelier-nav-${p.replace("@", "")}`} drop={e.pages.includes("universes") || e.pages.includes("inbox") ? dropToUniverse(at, null) : undefined} menu={menuFor(p)} />); };
-  const crumb = { home: "PONT DE COMMANDEMENT", universes: "NEXUS DRIVE", templates: "BIBLIOTHÈQUE", inbox: "INBOX", tasks: "COCKPIT", settings: "RÉGLAGES", bureau: "BUREAU NUMÉRIQUE", salon: "SALON", cinema: "CINÉMA", radio: "RADIO NEXUS", alexandrie: "ALEXANDRIE", arcade: "NEXUS ARCADE", oeuvre: "ŒUVRE", devlog: "DEV & PATCH NOTES" }[view.name] || (cur?.name || "").toUpperCase();
+  const crumb = { home: "PONT DE COMMANDEMENT", universes: "NEXUS DRIVE", templates: "BIBLIOTHÈQUE", inbox: "INBOX", tasks: "COCKPIT", settings: "RÉGLAGES", bureau: "BUREAU NUMÉRIQUE", salon: "SALON", cinema: "CINÉMA", radio: "RADIO NEXUS", alexandrie: "ALEXANDRIE", arcade: "NEXUS ARCADE", oeuvre: "ŒUVRE", carnet: "CARNETS", devlog: "DEV & PATCH NOTES" }[view.name] || (cur?.name || "").toUpperCase();
 
   useLabFx(view.name + (view.id || ""), sfx);
 
@@ -243,6 +244,7 @@ export default function AtelierApp({ onLeave }) {
           {view.name === "newsletter" && <NewsletterView />}
           {view.name === "stats" && <StatsView />}
           {view.name === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
+          {view.name === "carnet" && (at.config?.modules || []).includes("carnet") && <CarnetView />}
           {view.name === "publish" && <PublishView {...ctx} />}
           {view.name === "network" && <NetworkView {...ctx} />}
           {view.name === "devlog" && <DevLogView at={at} />}
