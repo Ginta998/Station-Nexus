@@ -61,6 +61,26 @@ Son père lui offre un nouvel ordinateur, un Navi. Elle l'améliore, encore et e
 
 Il y a plusieurs Lain.
 
+# Les ombres tachées de rouge
+
+Lain a une image qu'on n'oublie pas : ses ombres. Dans les rues, sur les murs, sous les personnages, les ombres ne sont pas noires et pleines. Elles sont parsemées de petites taches rouges, comme des grains de sang, ou de lumière, ou de bruit électrique. Personne n'explique pourquoi. C'est le monde qui est légèrement malade, légèrement faux, comme une image dont le signal serait parasité.
+
+@art g 6
+
+Toute la série est faite de ce genre de détails. Des plans fixes qui durent trop longtemps. Des feux rouges qui clignotent sans fin. Des silences pesants, seulement troublés par le bourdonnement des câbles. Des visages filmés en gros plan, immobiles. Des couleurs délavées, puis soudain saturées. Lain ne cherche pas à être agréable à regarder. Elle cherche à installer un malaise, une sensation de décalage, comme si la réalité elle-même était une connexion instable.
+
+Ce style a fait école. Beaucoup d'œuvres qui ont suivi, dans l'animation comme dans le jeu vidéo ou la musique, ont repris cette esthétique du signal brouillé, du quotidien inquiétant, de la ville saturée de câbles. Lain a inventé une manière de montrer le monde connecté qui ressemble moins à la science-fiction qu'à un rêve fiévreux.
+
+# La famille qui n'en est pas une
+
+La famille de Lain est l'un des éléments les plus inquiétants de la série. Son père parle d'ordinateurs avec passion et la regarde à peine. Sa mère est froide, absente, comme une figurante. Sa sœur aînée, Mika, est une adolescente ordinaire, un peu méprisante, qui ne s'intéresse pas à elle.
+
+@art g 7
+
+Puis, peu à peu, quelque chose craque. Mika commence à voir des choses, à recevoir des messages, à être poursuivie par quelque chose qu'elle ne comprend pas. Elle s'effondre. Elle devient une coquille vide, qui erre dans la maison sans plus rien dire. Les parents, eux, finissent par partir, sans explication, comme des acteurs à la fin d'une pièce. On comprend que cette famille n'était peut-être pas vraiment une famille. Qu'elle était là pour surveiller Lain, ou pour lui donner l'illusion d'une vie normale.
+
+C'est une des idées les plus cruelles de la série : la petite fille timide qui ne se sentait chez elle nulle part avait raison. Elle n'avait pas de maison. On lui en avait joué une.
+
 # Le Wired
 
 Le Wired n'est pas Internet tel qu'on le connaît. C'est un réseau plus vaste, qui relie les ordinateurs, les téléphones, les jeux, et, peut-être, les esprits.
@@ -128,6 +148,26 @@ Puis elle fait un choix. Elle efface tout. Elle remet le monde à zéro, avant q
 Dans la dernière couche, Lain parle avec elle-même, puis retrouve, dans un lieu blanc et calme, l'homme qui jouait son père. Il lui parle avec douceur, comme un vrai père. Elle n'a plus de corps, plus de famille, plus personne qui se souvienne d'elle, et pourtant elle semble apaisée. Elle a choisi d'exister sans être vue, pour que les autres puissent vivre sans elle.
 
 Dans la dernière scène, Alice, devenue adulte, croise une petite fille dans la rue. Elle a l'impression de la connaître. Elle ne sait pas d'où.
+
+# Les fantômes de l'histoire
+
+Au milieu de la série, un épisode entier quitte presque l'histoire de Lain pour faire un détour par l'histoire réelle. On y voit, comme dans un documentaire, des figures et des événements du vingtième siècle : l'ingénieur américain Vannevar Bush, qui avait imaginé dès 1945 une machine capable de relier entre eux tous les savoirs, le Memex ; Ted Nelson et son projet Xanadu, un rêve d'hypertexte universel antérieur au web ; l'incident de Roswell et ses légendes d'extraterrestres ; le scientifique John C. Lilly et ses expériences sur la conscience dans des caissons d'isolation.
+
+@art g 8
+
+La série y ajoute les résonances de Schumann, ces ondes électromagnétiques très basses qui entourent la Terre, et elle imagine qu'on pourrait s'en servir pour relier toutes les consciences humaines entre elles. Tout cela est mêlé, réel et inventé, sans prévenir le spectateur. C'est déroutant, et c'est voulu.
+
+Chiaki J. Konaka, le scénariste, était passionné par ces histoires de pionniers de l'informatique et de théories marginales. Il en a fait le soubassement de Lain. La série dit, en somme : le réseau n'est pas né de nulle part. Il a été rêvé, depuis longtemps, par des ingénieurs, des visionnaires et des illuminés. Et ce rêve contenait déjà, dès le départ, l'idée d'un esprit collectif, d'une conscience partagée, d'un dieu fait de connexions.
+
+# Le culte
+
+À sa sortie, Lain était une série confidentielle, diffusée tard, regardée par peu de monde, et souvent mal comprise. Elle est devenue, avec les années, une œuvre culte.
+
+@art g 9
+
+Les premières générations d'internautes se la sont passée sur des forums, en cassettes, en fichiers. Elle a été disséquée, commentée, théorisée. Puis, dans les années 2020, elle a connu une seconde vie, auprès de jeunes gens qui n'étaient pas nés à sa sortie. Sur les réseaux sociaux, la chanson du générique, Duvet, de Bôa, a refait surface et touché des millions de personnes. L'image de Lain, avec sa mèche et son pyjama d'ourson, est devenue une icône de toute une culture d'Internet.
+
+Il y a une ironie magnifique dans ce retour. Une série qui annonçait un monde où le réseau dissoudrait les frontières entre le réel et le virtuel, où les identités se multiplieraient, où l'on vivrait de plus en plus en ligne, est redécouverte précisément par ceux qui vivent dans ce monde-là. Lain ne parle plus du futur. Elle parle d'eux.
 
 # Ce que la série annonçait
 
