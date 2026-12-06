@@ -138,7 +138,7 @@ Le grand mal de notre époque, c'est le déracinement. Les ouvriers arrachés à
 
 Je suis morte le 24 août 1943. J'avais trente-quatre ans. Le médecin légiste a écrit des mots durs dans son rapport. Je ne veux pas t'en parler. Je veux te dire autre chose : que je n'ai jamais pensé que mourir fût une manière de témoigner. J'ai seulement été incapable, toute ma vie, de mettre une distance entre moi et le malheur des autres. C'était ma faiblesse autant que mon chemin. N'en fais pas un modèle.
 
-Presque personne ne me connaissait. Huit personnes à mon enterrement, dit-on. Le prêtre qui devait venir s'est trompé de train. Mes livres ont paru après ma mort, l'un après l'autre. Albert Camus, qui dirigeait une collection chez Gallimard, en a publié plusieurs. Il disait que j'étais le seul grand esprit de notre temps.
+Presque personne ne me connaissait. Huit personnes à mon enterrement, dit-on. Le prêtre qui devait venir s'est trompé de train. Mes livres ont paru après ma mort, l'un après l'autre. Albert Camus, qui dirigeait une collection chez Gallimard, en a publié plusieurs. On rapporte qu'il voyait en moi l'un des seuls grands esprits de son temps.
 
 # Faire attention
 
