@@ -8,7 +8,7 @@ const book = {
     { label: "Waterloo, de Serguei Bondartchouk (1970)", note: "Le film, avec ses milliers de figurants." },
     { label: "Las Cases, Le Mémorial de Sainte-Hélène (1823)", note: "Les conversations de l'exil, où Napoléon réécrit sa légende." },
   ],
-  pics: ["commons:Napoleon in his study David", "commons:Napoleon return from Elba", "commons:Battle of Waterloo 1815", "commons:Saint Helena Longwood"],
+  pics: ["commons:Napoleon in his study David", "commons:Route Napoléon Alpes", "commons:Butte du Lion Waterloo", "commons:Saint Helena Longwood"],
   text: String.raw`
 # L'île
 
