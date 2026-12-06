@@ -38,6 +38,30 @@ Tu es un slugcat. Une sorte de chat-limace blanc, souple, aux grands yeux noirs.
 
 Tu dois survivre. Manger. Te cacher. Et surtout, trouver un abri avant la pluie.
 
+# Le corps du slugcat
+
+Le héros de Rain World est un slugcat, mot inventé qui veut dire quelque chose comme limace-chat. Une petite créature blanche, souple, au corps allongé, avec deux yeux noirs et une démarche hésitante. Elle n'a rien d'un guerrier. Elle grimpe, elle se faufile, elle saute, elle s'accroche aux perches, elle se glisse dans les tuyaux. Elle peut ramasser des pierres et des lances, et les lancer. C'est à peu près tout.
+
+@art 8
+
+Ce qui frappe, dès les premières secondes, c'est la manière dont elle bouge. Le slugcat n'est pas animé image par image, comme la plupart des héros de jeux en deux dimensions. Son corps est simulé : chaque membre, chaque partie de son corps réagit à la gravité, aux appuis, aux chocs. Il se tortille, il glisse, il rate une prise et se rattrape d'une patte. Joar Jakobsson, le créateur du jeu, a passé des années sur ce système, et le résultat est unique : le slugcat a l'air vivant, maladroit, fragile, comme un vrai petit animal.
+
+Les créatures du monde sont animées de la même façon. Les lézards ondulent, les vautours battent des ailes avec poids, les charognards se déplacent en grappes nerveuses. Rien n'est figé. C'est pour cela que ce monde paraît si réel, et si indifférent : il bouge selon ses propres lois, pas pour te faire plaisir.
+
+Cette souplesse a un prix. Les commandes de Rain World sont difficiles à maîtriser. Le slugcat ne répond pas toujours comme on voudrait, il glisse, il hésite, il tombe. Beaucoup de joueurs ont abandonné dans les premières heures, frustrés. Ceux qui restent apprennent à bouger comme lui. Et un jour, sans s'en rendre compte, ils courent sur les perches, sautent de tuyau en tuyau, échappent aux lézards au millimètre. Le corps du slugcat est devenu le leur.
+
+# Le karma et les abris
+
+Rain World a une règle simple et cruelle : chaque cycle, la pluie revient. Une pluie torrentielle, mortelle, qui inonde tout et écrase ce qui reste dehors. Pour y survivre, il faut avoir trouvé un abri avant qu'elle n'arrive, et avoir mangé assez pour pouvoir hiberner.
+
+@art g 8
+
+Manger, c'est trouver de petites créatures, des fruits bleus accrochés aux plantes, des chauves-souris, des insectes. Chaque bouchée remplit un peu la jauge de nourriture. Si elle est pleine quand le slugcat entre dans un abri, il dort jusqu'au cycle suivant, et le monde se remet en mouvement. Si elle ne l'est pas, il dort mal, affamé, et repart affaibli.
+
+Au-dessus de la jauge, il y a le symbole du karma. Chaque hibernation réussie le fait monter d'un cran. Chaque mort le fait descendre. Et pour passer certaines portes, celles qui séparent les grandes régions du monde, il faut un karma suffisant. On peut le protéger en mangeant une fleur rare, qui garde son niveau même si l'on meurt.
+
+C'est un système qui donne à chaque mort un poids réel. Mourir dans Rain World, ce n'est pas seulement recommencer : c'est reculer, perdre ce qu'on avait patiemment accumulé, voir s'éloigner la porte qu'on voulait franchir. Le jeu ne cherche pas à te punir pour le plaisir. Il te fait sentir ce que veut dire survivre dans un monde où l'on peut tout perdre en un instant.
+
 # La pluie
 
 Le monde de Rain World vit en cycles. Pendant un moment, tout est calme. Puis le ciel se couvre, et la pluie tombe. Pas une pluie ordinaire : un déluge, des trombes d'eau qui écrasent tout ce qui est dehors, qui noient les tunnels, qui tuent.
@@ -107,6 +131,48 @@ Dans certaines régions, au milieu de la pluie et des ruines, tu croises des éc
 @art 7
 
 Chaque rencontre te change. Ton karma monte, une notion que le jeu emprunte au bouddhisme. Il mesure, à sa façon, ton détachement du cycle.
+
+# Les perles
+
+Dans les ruines, on trouve parfois des perles. De petites billes lumineuses, de couleurs différentes, qui roulent au fond des pièces abandonnées ou que les charognards collectionnent. On peut les ramasser, les porter, les offrir.
+
+@art 9
+
+Elles ne servent à rien, en apparence. Puis, si l'on parvient à les apporter à Looks to the Moon, l'itérateur brisé, elle les lit. Car ces perles sont des mémoires : des fragments de données laissés par les Anciens, des archives, des lettres, des rapports, des pensées. Moon les déchiffre, une à une, et raconte ce qu'elles contiennent.
+
+C'est par les perles que le joueur découvre l'histoire de ce monde, morceau par morceau. Une note sur un projet scientifique. Un souvenir intime. Une querelle entre itérateurs. Un poème. Rien n'est donné dans l'ordre, rien n'est complet. On reconstitue soi-même une civilisation disparue, comme un archéologue qui lirait des tablettes brisées.
+
+C'est aussi un geste d'une grande tendresse. Le slugcat, petite créature affamée, traverse un monde hostile pour porter un caillou lumineux à une machine mourante, et la machine, en échange, lui raconte une histoire. Dans ce monde sans pitié, c'est un des rares moments de douceur.
+
+# Les charognards
+
+Parmi toutes les créatures de Rain World, les charognards sont les plus troublants. Ils sont intelligents. Ils vivent en groupes, portent des lances et des pierres, décorent leurs repaires, et ont une forme de société. Ils ont des règles.
+
+@art g 9
+
+Ils tiennent des postes de péage à certains passages : pour franchir, il faut leur donner une perle, ou risquer leur colère. Ils commercent. Ils se souviennent de la manière dont on les a traités. Si le slugcat les aide, leur offre des objets, les laisse en paix, ils deviennent amicaux, voire protecteurs. S'il les attaque ou les vole, ils le pourchassent à travers tout le monde.
+
+Ils posent une question que le jeu laisse ouverte : qui sont-ils ? Des animaux qui ont appris ? Des descendants de quelque chose ? Ils vivent dans les ruines des Anciens, collectionnent leurs perles sans pouvoir les lire, et semblent prendre le monde tel qu'il est, sans chercher à en sortir. Ils sont, peut-être, ce que deviennent ceux qui restent.
+
+# La musique de James Primate
+
+L'autre moitié de Videocult, le petit studio derrière Rain World, s'appelle James Primate. C'est lui qui a composé la musique, et elle est une des grandes réussites du jeu.
+
+@art 10
+
+Elle n'est pas là tout le temps. La plupart du temps, on n'entend que le monde : la pluie lointaine, le vent dans les structures, les cris des créatures, le grondement des machines. Puis, à certains moments, quand on entre dans une région ou qu'on découvre un lieu, une musique se lève. Des nappes électroniques, des percussions sourdes, des mélodies mélancoliques, parfois presque religieuses. Elle accompagne une ascension, une découverte, un paysage. Puis elle se retire.
+
+Cette rareté lui donne une force immense. Chaque morceau devient un événement. On se souvient de l'endroit où on l'a entendu, de ce qu'on faisait, de la lumière qu'il y avait. La musique de Rain World ne décore pas le jeu : elle en marque les moments sacrés.
+
+# Un jeu qui ne t'explique rien
+
+Rain World refuse presque tout ce que les jeux font d'habitude pour aider le joueur. Il n'y a pas de didacticiel, ou si peu. Pas de carte claire au début. Pas d'objectif affiché. Pas de dialogue pour expliquer l'histoire. Une petite créature guide, parfois, qui montre une direction avec des images. Le reste, il faut le comprendre seul.
+
+@art g 10
+
+Beaucoup l'ont trouvé injuste, et ils n'ont pas tort. Rain World est dur, parfois cruel, parfois confus. On meurt sans comprendre pourquoi. On tourne en rond. On se fait dévorer par un lézard qu'on n'avait pas vu. Mais ce refus d'expliquer est aussi ce qui rend le jeu si fort. On n'apprend pas Rain World : on l'apprivoise. On découvre ses lois par l'expérience, comme un animal découvre son territoire. Et chaque chose qu'on comprend, on l'a gagnée.
+
+C'est un pari risqué, et Rain World l'assume entièrement. Il ne veut pas plaire à tout le monde. Il veut que ceux qui restent vivent quelque chose qu'aucun autre jeu ne leur fera vivre : la sensation d'être vraiment petit, dans un monde vraiment grand, qui n'a pas été fait pour eux.
 
 # La descente
 
