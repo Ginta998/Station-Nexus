@@ -16,7 +16,7 @@ export default function ModuleArrival({ modules = [], go }) {
   return (
     <div className="at-arrive" role="status" data-testid="module-arrival">
       <div className="cb-bubble cb-greet">
-        <p className="cb-name"><span>COSMIC BUNNY</span><i>NOUVEAU MODULE</i></p>
+        <p className="cb-name"><span>COSMIC BUNNY</span><i>NOUVEL ARTEFACT</i></p>
         <p className="cb-text cb-say"><b>{M.n}</b> · {M.text}</p>
         <div className="cb-actions">
           <button className="cb-next" onClick={() => close(true)} data-testid="module-arrival-open">Ouvrir {M.n === "Carnet" ? "les Carnets" : M.n}</button>

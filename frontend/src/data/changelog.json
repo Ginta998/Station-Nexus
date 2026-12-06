@@ -9,14 +9,15 @@
     "Nouveau": [
      "Essayer le Carnet depuis le Nexus Shop ouvre la vraie application : les six modèles à feuilleter, les pinceaux, l'écriture, la création de ton propre carnet. Rien n'est gardé, et « Installer » est à portée de main.",
      "Étagère des carnets façon Paper : les carnets défilent, celui du milieu s'ouvre en éventail sur ses pages, avec Feuilleter, Dessiner, Publier et Nouveau carnet.",
-     "Après une installation, Bunny l'annonce au retour sur la Station, puis une fois dans l'Atelier avec un bouton pour ouvrir le module.",
-     "Nexus Shop : le Carnet rejoint l'affiche « À la une », et une rangée « Nouveautés » montre les derniers modules et lots, avec un badge « Nouveau ».",
+     "Après une installation, Bunny l'annonce au retour sur la Station, puis une fois dans l'Atelier avec un bouton pour ouvrir l'artefact.",
+     "Nexus Shop : le Carnet rejoint l'affiche « À la une », et une rangée « Nouveautés » montre les derniers artefacts et lots, avec un badge « Nouveau ».",
      "Le Nexus Shop s'ouvre depuis le menu de l'Atelier (icône dans les 12 packs)."
     ],
     "Amélioré": [
      "Le Carnet est une page de l'Atelier comme les autres : même en-tête, le décor de l'Atelier derrière, plus de bouton de thème ni de vues de démonstration. Dessiner et lire passent en plein écran.",
-     "Entrée du Nexus Shop refaite avec Bunny : un portail s'ouvre, Bunny en sort, fait coucou et annonce la dernière nouveauté. Elle suit la palette choisie dans le Shop.",
-     "Les fiches dont l'essai n'est pas encore complet disent « Aperçu » au lieu de promettre un essai."
+     "Les fiches dont l'essai n'est pas encore complet disent « Aperçu » au lieu de promettre un essai.",
+     "Les modules du Nexus Shop s'appellent désormais des Artefacts, partout dans la Station.",
+     "Plus d'écran d'attente à l'ouverture du Nexus Shop : la boutique se matérialise directement, balayée de haut en bas par un faisceau."
     ],
     "Sécurité": [
      "Passe d'attaque : 41/41."
@@ -29,22 +30,22 @@
    "title": "Le Carnet arrive dans le Nexus Shop",
    "groups": {
     "Nouveau": [
-     "Carnet, premier vrai module du Nexus Shop (4,99 €, offert en V0) : on l'installe depuis le Shop, il apparaît dans le menu de l'Atelier (« Carnets ») et on le retire du même endroit.",
+     "Carnet, premier vrai artefact du Nexus Shop (4,99 €, offert en V0) : on l'installe depuis le Shop, il apparaît dans le menu de l'Atelier (« Carnets ») et on le retire du même endroit.",
      "Les carnets sont enregistrés sur le serveur de ta Station : tu les retrouves sur tous tes appareils.",
      "Six carnets modèles sont offerts à l'installation ; supprimés, ils ne reviennent pas.",
      "Le Carnet prend le thème de ton Atelier : couleurs, polices, arrondis, habillage et pack d'icônes, et il suit tes changements en direct.",
      "Le Nexus Drive du Carnet montre tes vraies images, rangées par univers. Les images collées ou importées sont envoyées dans tes fichiers.",
      "Publier un carnet avec « Journal de bord » coché crée l'entrée du journal ; tes lecteurs ouvrent le carnet depuis l'entrée et le feuillettent en plein écran (adresse /carnet/…).",
-     "Dans le Nexus Shop, l'admin règle le prix de chaque module depuis sa fiche.",
+     "Dans le Nexus Shop, l'admin règle le prix de chaque artefact depuis sa fiche.",
      "Icône « Carnets » dessinée dans les 12 packs d'icônes."
     ],
     "Retiré": [
-     "Le module « Carnet BD » du Shop : le Carnet le remplace (pages modèles storyboard et BD)."
+     "L'artefact « Carnet BD » du Shop : le Carnet le remplace (pages modèles storyboard et BD)."
     ],
     "Sécurité": [
      "Un visiteur ne reçoit que les pages publiques d'un carnet ; les pages réservées aux soutiens restent sur le serveur tant qu'il ne soutient pas la Station, les pages privées ne sortent jamais.",
      "L'achat d'édition reste désactivé côté visiteur tant que la vente n'est pas branchée : aucun fac-similé ne peut être tiré gratuitement.",
-     "Installer un module ou changer un prix est réservé à l'admin ; les prix et les noms de modules piégés sont refusés.",
+     "Installer un artefact ou changer un prix est réservé à l'admin ; les prix et les noms de artefacts piégés sont refusés.",
      "Passe d'attaque : 41/41."
     ]
    }
@@ -2679,7 +2680,7 @@
   },
   {
    "id": "n37",
-   "t": "Essai réel pour chaque module du Nexus Shop (comme le Carnet)",
+   "t": "Essai réel pour chaque Artefact du Nexus Shop (comme le Carnet)",
    "cat": "Nexus Shop",
    "status": "todo"
   },

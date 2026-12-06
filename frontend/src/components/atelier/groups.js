@@ -26,7 +26,7 @@ export const PAGES = {
   vision: { label: "Vision", sub: "CAP · PISTES · CONSEILS", ic: "at-vision", Icon: IoTelescopeOutline, kj: "志" },
   bureau: { label: "Bureau", tab: "Outils", sub: "MES OUTILS À BORD", ic: "at-bureau", Icon: IoAppsOutline, kj: "机" },
   "@focus": { label: "Focus", sub: "ESPACE IMMERSIF", ic: "at-focus", Icon: IoMoonOutline, kj: "禅" },
-  "@shop": { label: "Nexus Shop", sub: "MODULES · THÈMES", ic: "at-shop", Icon: IoStorefrontOutline, kj: "店" },
+  "@shop": { label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", ic: "at-shop", Icon: IoStorefrontOutline, kj: "店" },
   "@bunny": { label: "Bunny", sub: "MON COPILOTE", Icon: IoSparklesOutline, kj: "兎" },
   cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] },
   radio: { label: "Radio", sub: "MA RADIO NEXUS", ic: "at-radio", Icon: IoRadioOutline, kj: "音" },

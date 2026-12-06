@@ -16,7 +16,7 @@ const fadeOut = (a, ms, done) => {
   const step = (t) => { const k = Math.min(1, (t - t0) / ms); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(step); else { a.pause(); done(); } };
   requestAnimationFrame(step);
 };
-const STEPS = ["Identification", "Synchronisation des archives", "Assemblage des modules", "Chargement des visuels", "Ouverture du pont"];
+const STEPS = ["Identification", "Synchronisation des archives", "Assemblage des artefacts", "Chargement des visuels", "Ouverture du pont"];
 const MIN_TRAVEL = 5200;
 
 // Vrai chargement façon voyage : données, code et images prêts avant d'entrer ; la musique du voyage s'estompe à l'arrivée
