@@ -122,7 +122,7 @@ Lili Boulanger a vécu vingt-quatre ans. Elle a passé presque toute cette vie m
 
 @art g 1
 
-Si tu crées, Lili t'apprend l'urgence. Ne remets pas à plus tard ce que tu as à dire. Le temps n'est garanti à personne. Elle t'apprend aussi que la fragilité n'empêche pas la puissance : de ce corps épuisé sont sortis des chœurs immenses. Et son histoire avec Nadia te rappelle une chose précieuse : une œuvre survit aussi grâce à ceux qui l'aiment et la portent après nous. Entoure-toi de ceux qui croient en ton travail. Et sois, pour les autres, une Nadia.
+Si tu crées, Lili t'apprend l'urgence. Ne remets pas à plus tard ce que tu as à dire. Le temps n'est garanti à personne. Elle t'apprend aussi que la fragilité n'empêche pas la puissance : de ce corps épuisé sont sortis des chœurs immenses. Et son histoire avec Nadia te rappelle une chose précieuse : une œuvre survit aussi grâce à ceux qui l'aiment et la portent après nous. Entoure-toi de ceux qui croient en ton travail. Et sois, pour les autres, une Nadia : celle ou celui qui fait vivre l'œuvre d'un ami quand il ne peut plus le faire lui-même.
 `,
 };
 export default book;
