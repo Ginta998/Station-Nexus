@@ -350,8 +350,8 @@ function MaterializeManager() {
   const nav = useNavigate(); const loc = useLocation();
   // l'aperçu se joue sur la vraie Station : on part sur l'accueil et le voile se perce par-dessus
   const play = (v) => demanderEntree(nav, v, { title: settings?.name || "Ma Station", sub: "APERÇU" }, { path: loc.pathname, y: window.scrollY });
-  const STY = [["futur", "Futuriste"], ["peinture", "Peinture"], ["cozy", "Cozy"], ["fantasy", "Fantasy"], ["dark", "Dark fantasy"]];
-  const DESC = { futur: "Ta Station se résout en mosaïque, tuile par tuile. Sons Sci-fi.", peinture: "Une aquarelle s'étend et révèle ta Station. Sons Piano.", cozy: "Une bulle feutrée s'ouvre sur ta Station. Sons Bois et Cristal, feutrés.", fantasy: "Des lucioles convergent, une fente de lumière s'ouvre. Sons Héros céleste.", dark: "Dans le noir, une flamme éclaire peu à peu ta Station. Sons Âmes." };
+  const STY = [["futur", "Futuriste"], ["cosmos", "Cosmos"], ["sakura", "Sakura"], ["retro", "Rétro"], ["peinture", "Peinture"], ["cozy", "Cozy"], ["fantasy", "Fantasy"], ["dark", "Dark fantasy"]];
+  const DESC = { futur: "Un anneau holographique s'assemble, un faisceau allume ta Station tuile par tuile. Sons Sci-fi.", cosmos: "Saut en hyperespace, étoiles filantes, un portail s'ouvre sur ta Station. Sons Crépuscule.", sakura: "Pétales de cerisier, un coup de pinceau à l'encre révèle ta Station. Sons Sirène et Bois.", retro: "Le vieux téléviseur s'allume sur ta Station. Sons Rétro.", peinture: "Une aquarelle s'étend et révèle ta Station. Sons Piano.", cozy: "Une bulle feutrée s'ouvre, des feuilles tombent. Sons Bois et Cristal, feutrés.", fantasy: "Étoiles filantes, lucioles, une fente de lumière s'ouvre. Sons Héros céleste.", dark: "Dans le noir, une flamme éclaire peu à peu ta Station. Sons Âmes." };
   return (
     <div data-testid="materialize-manager">
       <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Ce que voient les visiteurs quand ils entrent dans ta Station depuis le Marketplace : ta vraie Station apparaît derrière l'effet. Aperçu t'emmène sur ton accueil pour le voir en vrai.</p>

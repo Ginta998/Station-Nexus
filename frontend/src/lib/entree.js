@@ -9,8 +9,8 @@ import { playSfx, warmPack } from "@/lib/sound";
 
 const KEY = "nx_entree";
 // le pack enregistré qui accompagne chaque style (préchargé avant l'entrée)
-export const MAT_PACK = { futur: "s-scifi", peinture: "s-piano", cozy: "s-bois", fantasy: "s-heros", dark: "s-ames" };
-const EXTRA = { futur: ["s-moderne"], cozy: ["s-cristal"], peinture: [], fantasy: ["s-grimoire"], dark: ["s-sacre"] };
+export const MAT_PACK = { futur: "s-scifi", cosmos: "s-crepuscule", sakura: "s-sirene", retro: "s-retro", peinture: "s-piano", cozy: "s-bois", fantasy: "s-heros", dark: "s-ames" };
+const EXTRA = { futur: ["s-moderne"], cosmos: ["s-scifi", "s-cristal"], sakura: ["s-bois", "s-crepuscule"], retro: ["s-minimal", "s-moderne"], cozy: ["s-cristal"], peinture: [], fantasy: ["s-grimoire"], dark: ["s-sacre"] };
 
 /* Les partitions : chaque entrée superpose plusieurs prises enregistrées, ralenties ou filtrées, calées sur l'image.
    Repères de l'image : le voile commence à s'ouvrir vers 0,9 s, la Station est révélée vers 2,4 s. */
@@ -24,6 +24,33 @@ const SCORE = {
     S("s-scifi", "select", { at: 1.7, rate: 0.7, gain: 0.8, verb: 0.4 });
     S("s-scifi", "grant", { at: 2.35, gain: 1.1, verb: 0.5 });
     S("s-scifi", "grant", { at: 2.35, rate: 0.5, lp: 900, gain: 1.2, verb: 0.9 });
+  },
+  cosmos(S) {
+    // un souffle grave qui accélère (le saut), des étoiles filantes en clochettes, l'éclair, puis le portail en cloches
+    S("s-scifi", "open", { rate: 0.4, lp: 600, gain: 1.5, verb: 0.9 });
+    S("s-crepuscule", "open", { at: 0.2, rate: 0.6, gain: 0.8, verb: 1 });
+    [0.25, 0.75, 1.6, 2.15].forEach((t, i) => S("s-cristal", "hover", { at: t, rate: 1.2 + i * 0.1, gain: 0.4, verb: 0.8, pan: i % 2 ? 0.6 : -0.6 }));
+    S("s-scifi", "select", { at: 1.1, rate: 0.6, gain: 0.9, verb: 0.8 });
+    S("s-crepuscule", "grant", { at: 2.3, gain: 1.1, verb: 0.9 });
+    S("s-crepuscule", "grant", { at: 2.3, rate: 0.5, lp: 1000, gain: 0.9, verb: 1 });
+  },
+  sakura(S) {
+    // l'eau et le vent, le pinceau qui glisse (bois), des clochettes feutrées
+    S("s-sirene", "open", { rate: 0.8, gain: 0.9, verb: 0.9 });
+    S("s-bois", "nav", { at: 0.6, rate: 0.7, lp: 2000, gain: 0.7, verb: 0.5 });
+    S("s-bois", "select", { at: 1.4, rate: 0.8, lp: 2200, gain: 0.7, verb: 0.5 });
+    [0.9, 1.5, 2.0].forEach((t, i) => S("s-crepuscule", "hover", { at: t, rate: 1 + i * 0.12, lp: 2500, gain: 0.45, verb: 0.8, pan: [-0.4, 0.4, 0][i] }));
+    S("s-sirene", "grant", { at: 2.3, gain: 1, verb: 1 });
+    S("s-crepuscule", "grant", { at: 2.32, rate: 0.75, lp: 1800, gain: 0.7, verb: 1 });
+  },
+  retro(S) {
+    // le claquement de l'allumage, le sifflement du tube, le bip de chaîne puis « lecture »
+    S("s-minimal", "select", { rate: 0.5, lp: 900, gain: 1.4 });
+    S("s-retro", "open", { at: 0.45, rate: 0.7, lp: 2500, gain: 0.6, verb: 0.3 });
+    S("s-retro", "nav", { at: 1.2, gain: 0.6, lp: 3000 });
+    S("s-moderne", "open", { at: 1.0, rate: 0.6, lp: 1400, gain: 0.7, verb: 0.5 });
+    S("s-retro", "grant", { at: 2.2, rate: 0.9, lp: 3500, gain: 0.8, verb: 0.4 });
+    S("s-moderne", "grant", { at: 2.25, rate: 0.5, lp: 1200, gain: 0.8, verb: 0.8 });
   },
   peinture(S) {
     S("s-piano", "open", { rate: 0.75, gain: 0.9, verb: 0.7 });

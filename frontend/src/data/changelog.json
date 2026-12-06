@@ -13,11 +13,15 @@
      "Carte de la Station refaite : quatre lieux lus de haut en bas, ce qui circule entre eux, un endroit touché donne son rôle et un lien pour y aller.",
      "L'aperçu d'une entrée te ramène là où tu étais dans les Paramètres, au même endroit.",
      "L'entrée arrive toujours en haut de la Station (le ciel, pas le bas de page).",
-     "Futuriste plus profond : anneau d'allumage, ligne de scan, tuiles qui s'allument en cyan, impact grave et cliquetis qui accélèrent.",
-     "Cozy plus doux : sons de bois et clochettes feutrées au lieu de sons aigus."
+     "Cozy plus doux : sons de bois et clochettes feutrées au lieu de sons aigus.",
+     "Futuriste refait : nuit bleue, grille hexagonale, pluie de données, anneau holographique qui s'assemble, faisceau qui allume la Station tuile par tuile, reflet final.",
+     "Étoiles filantes dans Fantasy, feuilles qui tombent dans Cozy, pigments qui flottent dans Peinture."
     ],
     "Retiré": [
      "Le choix d'image de l'entrée, devenu inutile."
+    ],
+    "Nouveau": [
+     "Trois nouvelles entrées de Station : Cosmos (hyperespace, étoiles filantes, portail), Sakura (pétales, soleil vermillon, coup de pinceau à l'encre) et Rétro (le vieux téléviseur qui s'allume), chacune avec ses sons enregistrés."
     ]
    }
   },
