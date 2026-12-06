@@ -188,6 +188,86 @@ On y retrouve la même ville, la même steppe, la même peste et les mêmes douz
 
 Le Bachelier et le Haruspice ont maintenant chacun leur jeu. Ensemble, ils racontent la même catastrophe depuis deux rives : la science contre la terre, le progrès contre la tradition, la capitale contre la steppe. Aucun des deux n'a tout à fait raison.
 
+# L'Abattoir et le Polyèdre
+
+Deux bâtiments dominent la ville, et ils racontent à eux seuls toute la tension du jeu.
+
+Le premier est l'Abattoir. Un immense complexe de briques, au bord de la steppe, où l'on tue les taureaux. Pour les habitants de la ville, c'est une usine, la source de leur richesse. Pour le peuple de la steppe, c'est autre chose : un lieu sacré, presque un temple, où le sang des bêtes nourrit la Terre. Les ouvriers de l'Abattoir, les bouchers, vivent selon des règles anciennes que les gens de la ville ne comprennent pas. Au cœur du complexe, il y a des galeries souterraines, une sorte de ventre, où l'on dit que la Terre elle-même respire.
+
+@art 4
+
+Le second est le Polyèdre. Une tour impossible, faite d'escaliers et de facettes, qui se tient en équilibre sur une seule pointe au-dessus du sol, comme une toupie figée. Elle a été construite par deux frères architectes venus de la capitale, les Stamatine, Piotr et Andreï, à la demande de la famille Kain. Les enfants de la ville y montent et y vivent comme dans un château de rêve. Les adultes n'y entrent presque jamais. Pour les uns, c'est un miracle, la preuve que l'esprit humain peut défier les lois de la nature. Pour les autres, c'est une blessure plantée dans la chair de la Terre.
+
+Entre l'Abattoir et le Polyèdre, il y a tout le conflit de Pathologic : la Terre et le ciel, le sang et l'utopie, l'ancien et le nouveau. Le titre russe du jeu, d'ailleurs, est double : Mor, qui veut dire « la peste », et Outopia, l'utopie. La ville est un rêve d'ingénieurs posé sur une terre qui ne l'a pas demandé.
+
+# Les herbes et les fiancées
+
+Dans la steppe, autour de la ville, poussent des herbes. Elles ont des noms étranges, que le jeu ne traduit qu'à moitié. La plus importante, la twyre, ne pousse que dans certaines conditions et sert à préparer des teintures, des remèdes, des potions. Le Haruspice les ramasse, les mélange, les distille. Toute la médecine de la steppe passe par elles.
+
+@art g 5
+
+Et la nuit, dans les herbes hautes, on aperçoit des silhouettes de femmes qui dansent. On les appelle les fiancées des herbes. Elles semblent faire pousser les plantes par leur danse, ou leur parler. Elles ne répondent presque jamais aux étrangers. Elles appartiennent au monde de la steppe, comme les Odonghs, des êtres à la peau grise, à la fois hommes et racines, qui vivent près de l'Abattoir et servent ceux qui connaissent les anciennes lignes.
+
+Le jeu ne t'explique jamais vraiment qui ils sont. Il te laisse les croiser, les écouter, deviner. C'est une manière de te mettre à la place du Bachelier, l'homme de science, qui ne comprend rien à ce monde-là, ou de te faire sentir que même le Haruspice, qui en vient, a perdu une partie de ses clés en partant étudier.
+
+# Ceux qu'on doit sauver
+
+Chaque guérisseur a, dans la ville, une poignée de personnes qui comptent plus que les autres. Le jeu les appelle des proches, des liés, selon les traductions. Ce sont des amis, des alliés, des enfants, des notables. Chacun a son histoire, ses secrets, son rôle dans le dénouement.
+
+@art 7
+
+Et chaque jour, l'un d'eux peut tomber malade. S'il n'est pas soigné à temps, il meurt. Définitivement. Le jeu ne te laisse pas recommencer la journée pour réparer ton erreur, du moins pas sans tricher avec ta propre sauvegarde. Il te prévient, il te demande de vivre avec.
+
+Or les remèdes sont rares. L'antibiotique qui pourrait sauver un enfant pourrait aussi sauver un adulte important pour la fin. Le vaccin, la panacée, n'existe d'abord qu'en quelques doses. Tu ne peux pas sauver tout le monde. Tu dois choisir. Et le jeu te fait payer chaque choix, non par une punition spectaculaire, mais par un silence : une maison vide, un personnage qui n'est plus là pour te parler le lendemain.
+
+C'est peut-être le cœur du jeu. Pas la peste elle-même, mais ce qu'elle t'oblige à faire : trier les vies.
+
+# L'Inquisitrice et le Général
+
+Au bout de quelques jours, la capitale réagit. Deux personnages arrivent en ville, envoyés par le pouvoir central. Une Inquisitrice, Aglaïa Lilitch, chargée d'enquêter, de juger, et de trouver les responsables de la catastrophe. Puis un militaire, le général Block, à la tête de troupes, qui encercle la ville.
+
+@art g 6
+
+Leur arrivée change l'atmosphère. Jusque-là, la ville était livrée à elle-même, à ses familles rivales, à ses rumeurs. Désormais, il y a un regard extérieur, une autorité qui peut tout décider. L'Inquisitrice interroge, soupçonne, manipule. Le général, lui, prépare une solution radicale : si la peste ne peut pas être vaincue, il faudra peut-être détruire la ville pour l'empêcher de s'étendre.
+
+Ces deux figures posent la question politique du jeu. Face à une épidémie, qui décide ? Les médecins, les familles qui ont fondé la ville, les gens de la steppe, ou l'État venu de loin, avec ses canons ? Pathologic ne donne pas de réponse simple. Il te place au milieu, et c'est à toi, à la fin, de faire pencher la balance.
+
+# Le temps comme ennemi
+
+Pathologic a une règle que presque aucun autre jeu de son époque n'osait appliquer : le temps passe, que tu agisses ou non. Chaque journée a ses événements, ses rendez-vous, ses quêtes. Si tu n'es pas au bon endroit au bon moment, la quête disparaît. Tu ne sauras jamais ce qui se serait passé.
+
+@art 8
+
+Il est impossible de tout faire en une seule partie. Impossible. Tu manqueras des conversations, des révélations, des personnages. La ville continue de vivre sans toi. Les rumeurs circulent, les quartiers tombent malades, les prix montent, les cadavres s'entassent. Le jeu te le rappelle chaque matin, quand tu te réveilles et que la carte montre les nouveaux quartiers infectés.
+
+C'est une décision de conception audacieuse. Elle frustre les joueurs habitués à explorer tranquillement, à tout cocher. Mais elle donne au jeu une tension unique, et une vérité : dans une crise, on ne peut pas être partout. On fait ce qu'on peut, avec le temps qu'on a, et on vit avec ce qu'on a manqué.
+
+# Jouer la peste aujourd'hui
+
+On a souvent rapproché Pathologic de la pandémie de Covid-19, qui a frappé le monde à partir de 2020, quelques mois après la sortie de Pathologic 2. Les rues vides, la peur de la contagion, les rumeurs, les remèdes miracles, les prix qui flambent, les soignants épuisés, les autorités qui hésitent entre plusieurs stratégies, la colère contre ceux qui imposent la quarantaine : beaucoup de joueurs ont eu l'impression étrange de revivre dans la réalité ce que le jeu leur avait fait éprouver.
+
+@art g 1
+
+Ce n'est pas que le jeu ait prédit quoi que ce soit. Les épidémies se ressemblent à travers les siècles, et les auteurs de Pathologic connaissaient bien les grandes pestes de l'histoire et leurs récits, de la peste noire au roman d'Albert Camus. Mais le jeu avait compris une chose que peu d'œuvres montrent : une épidémie n'est pas seulement une maladie. C'est un révélateur. Elle montre ce qu'une société a dans le ventre, ses solidarités et ses égoïsmes, ses croyances et ses peurs, la manière dont elle traite les plus faibles.
+
+# Une ville à écouter
+
+Pathologic est un jeu où l'on parle énormément. Les dialogues sont longs, étranges, souvent poétiques, parfois incompréhensibles. Les personnages ne répondent pas toujours à tes questions. Ils parlent par images, par allusions, par paraboles. Un enfant te propose un échange en te parlant comme un vieux sage. Un notable se lance dans un monologue sur la nature de la ville. Une femme de la steppe te répond par une énigme.
+
+@art g 2
+
+Cette écriture déroute. Elle vient en partie du théâtre russe, où les personnages parlent souvent à côté les uns des autres, chacun enfermé dans ses propres pensées. Elle vient aussi de la volonté de Dybovskiy de ne pas tout expliquer, de laisser le joueur dans l'incertitude, comme les habitants eux-mêmes, qui ne comprennent pas ce qui leur arrive.
+
+Pour l'apprécier, il faut changer de rythme. Lire lentement, accepter de ne pas tout saisir, revenir parler aux mêmes personnes le lendemain, quand la situation a changé. Peu à peu, les pièces s'assemblent. La ville devient un organisme dont tu connais les organes, les humeurs, les maladies. Et tu te surprends à t'attacher à des personnages qui, au début, te semblaient incompréhensibles.
+
+# Comment l'aborder
+
+Si tu veux essayer Pathologic, voici quelques conseils. Commence par Pathologic 2, plus accessible, plus beau, mieux traduit. Joue le Haruspice, qui connaît la ville et la steppe : c'est le meilleur guide pour entrer dans ce monde. Accepte de rater des choses : c'est voulu. Ne cherche pas à tout optimiser dès la première partie. Laisse-toi porter par la journée, par ce que la ville te demande, par ce que tu as envie de faire.
+
+@art 5
+
+Et si tu trouves le jeu trop dur, n'aie pas honte de régler la difficulté. Les créateurs ont prévu cette option, en te prévenant que le jeu est pensé pour être éprouvant, mais en te laissant libre. L'important, c'est d'aller jusqu'au bout des douze jours, pour voir la ville finir, d'une manière ou d'une autre. Et peut-être, ensuite, de recommencer avec un autre regard.
+
 # Ce que tu peux en prendre
 
 Pathologic t'apprend qu'un jeu peut faire de l'inconfort une forme d'art. Le manque, la fatigue, l'injustice du temps ne sont pas des défauts : ce sont le sujet. Le joueur ressent ce que vivent les personnages.
