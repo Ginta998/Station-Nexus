@@ -124,7 +124,7 @@ Si tu crées, Moondog t'apprend que rien n'empêche de faire de l'art : ni la c�
 
 @art g 1
 
-Il t'apprend aussi à assumer ta singularité. Il s'habillait en Viking au milieu de Manhattan. On se moquait de lui. Il a continué. Et il t'apprend que la tradition et l'invention ne s'opposent pas : il aimait Bach plus que tout, et il a inventé des rythmes que personne n'avait jamais entendus. Tiens-toi debout à ton coin de rue, avec ta lance. Ceux qui doivent t'entendre finiront par passer.
+Il t'apprend aussi à assumer ta singularité. Il s'habillait en Viking au milieu de Manhattan. On se moquait de lui. Il a continué. Et il t'apprend que la tradition et l'invention ne s'opposent pas : il aimait Bach plus que tout, et il a inventé des rythmes que personne n'avait jamais entendus. Tiens-toi debout à ton coin de rue, avec ta lance, même quand personne ne s'arrête. Ceux qui doivent t'entendre finiront par passer.
 `,
 };
 export default book;
