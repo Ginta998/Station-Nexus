@@ -169,6 +169,102 @@ Ce qui rend Dorohedoro unique, c'est la place qu'il donne à la vie de tous les 
 
 Les personnages ont des amitiés, des routines, des petits plaisirs. Ils sont monstrueux, et ils sont humains. C'est ce mélange qui fait qu'on s'attache à tout le monde, y compris à ceux qui tuent.
 
+# Manger ensemble
+
+Dans Dorohedoro, on mange tout le temps. Des gyozas au Hungry Bug, le petit restaurant de Nikaido, des plats préparés par les uns pour les autres, des repas improvisés au milieu des combats, des pique-niques dans les ruines. La nourriture revient à chaque chapitre, presque autant que la violence.
+
+@art g 1
+
+Ce n'est pas un détail. Dans un monde aussi sale, aussi brutal, où l'on peut perdre la tête au coin d'une rue, le repas est le moment où les personnages se retrouvent. Où ils parlent d'autre chose, où ils rient, où ils prennent soin les uns des autres. Nikaido nourrit Caiman. Les membres de la famille d'En partagent des plats extravagants. Même les pires assassins s'arrêtent pour manger.
+
+Cuisiner pour quelqu'un, c'est une manière de dire qu'on tient à lui. Le manga ne le dit jamais en ces termes, mais il le montre sans cesse. Au milieu du chaos, une assiette de gyozas devient une promesse : on est encore là, ensemble.
+
+# Le corps comme jouet
+
+Dans Dorohedoro, les corps sont maltraités de toutes les manières possibles. On les coupe, on les transforme, on les recoud, on leur change la tête. Des sorciers transforment leurs victimes en champignons, en insectes, en monstres. Un homme vit avec une tête de lézard. Des personnages meurent puis reviennent, parfois en morceaux.
+
+@art g 2
+
+Tout cela pourrait être insoutenable. Et pourtant, le manga le traite souvent avec une légèreté déconcertante. Les personnages râlent, plaisantent, se plaignent d'avoir mal, puis continuent leur journée. Un médecin recoud tout le monde sans poser de questions.
+
+Ce mélange d'horreur corporelle et d'humour est la marque du manga. Il désamorce la violence sans la nier. Il montre un monde où l'on a tellement l'habitude de la souffrance qu'on en rit. C'est grinçant, parfois dérangeant, souvent très drôle.
+
+# Une fable sur l'injustice
+
+Sous ses airs de délire, Dorohedoro raconte une histoire d'injustice. Il y a deux mondes. Celui des sorciers, qui ont la magie, le pouvoir, la richesse. Et celui du Trou, une ville misérable où vivent des gens sans magie. Les sorciers passent dans le Trou par des portes, pour s'entraîner, s'amuser, et utiliser ses habitants comme cobayes pour leurs sortilèges.
+
+@art g 3
+
+Les habitants du Trou n'ont aucun recours. Ils subissent. Ils sont transformés, mutilés, tués, sans que les sorciers s'en soucient. Et pourtant, le manga ne fait pas des sorciers de simples monstres. Beaucoup sont attachants, drôles, loyaux entre eux. Ils vivent dans un monde où ils trouvent normal de traiter les autres comme des objets, parce qu'ils ne les voient pas.
+
+C'est une manière très fine de parler des rapports de domination. Les dominants ne se pensent pas méchants. Ils vivent dans leur monde, avec leurs règles, leurs amitiés, leurs soucis. Et la souffrance des autres reste pour eux un décor lointain. Dorohedoro force le lecteur à aimer des personnages qui participent à ce système. Et à se demander ce qu'il ferait à leur place.
+
+# Toujours à deux
+
+Une chose frappe dans Dorohedoro : presque tout le monde marche par deux. Caiman et Nikaido. Shin et Noi, les nettoyeurs d'En, inséparables. Ebisu et Fujita, la maladroite et le dévoué. Des duos de tueurs, des duos d'amis, des duos de rivaux.
+
+@art g 4
+
+Le manga est plein de partenariats. Les personnages se battent ensemble, se sauvent, se disputent, se réconcilient. Et ces liens sont souvent plus forts que les loyautés officielles, envers une famille, un clan, un chef. On trahit son camp pour son partenaire, jamais l'inverse.
+
+C'est peut-être le cœur affectif du manga. Dans un monde violent et absurde, on ne survit pas seul. On a besoin de quelqu'un qui vous recoud, qui vous nourrit, qui vous attend, qui vous connaît. La fidélité entre deux personnes est la seule chose stable dans un univers où tout change, même les têtes.
+
+# Dessiner la crasse
+
+Le dessin de Q Hayashida est d'une densité rare. Chaque case est pleine de détails : des murs fissurés, couverts de graffitis et d'affiches déchirées, des tuyaux, des déchets, des taches, des textures de bois, de métal rouillé, de tissu usé. Le Trou n'est pas un décor vague. C'est une ville qu'on pourrait presque sentir.
+
+@art g 5
+
+Et au milieu de cette crasse, des personnages dessinés avec une énergie folle. Des corps massifs, musclés, en mouvement. Des combats d'une lisibilité parfaite malgré le chaos. Des masques étranges, des costumes improbables, des créatures inventées. Hayashida aime dessiner ce qui est sale, abîmé, bizarre, et elle le fait avec une précision et une tendresse évidentes.
+
+Si tu dessines, regarde comment elle remplit l'espace sans jamais le rendre illisible. Comment elle place des zones de calme, des grandes surfaces blanches ou noires, au milieu de la profusion. Comment chaque objet raconte quelque chose sur le monde. C'est une leçon de décor : un lieu bien dessiné est un personnage à part entière.
+
+# Un monde sans mode d'emploi
+
+Dorohedoro ne t'explique presque rien. Les règles de la magie, la géographie des mondes, l'histoire du Trou, la nature des démons : tout est découvert au fil de l'histoire, souvent par fragments, parfois jamais vraiment. Le lecteur est jeté dans cet univers comme Caiman, sans savoir qui il est ni comment les choses fonctionnent.
+
+@art g 6
+
+Cela peut dérouter. Mais c'est aussi ce qui rend le manga si vivant. On a l'impression d'un monde qui existe en dehors de l'histoire, qui a ses habitudes, ses traditions, ses absurdités, et que les personnages connaissent mieux que nous. On les regarde vivre, et on apprend en même temps qu'eux, ou un peu après.
+
+Pour un créateur d'univers, c'est une approche courageuse. Plutôt que de tout poser au début, on laisse le monde se révéler par l'action, les détails, les dialogues. Le lecteur fait confiance, parce qu'il sent que l'auteur sait où il va, même s'il ne le dit pas.
+
+# Les masques
+
+Les sorciers de Dorohedoro portent souvent des masques quand ils passent dans le Trou. Des masques étranges, inventifs, inquiétants : des crânes, des visages de bois, des têtes d'animaux, des formes géométriques, des créations de cauchemar. Chaque personnage a le sien, et il dit quelque chose de sa personnalité.
+
+@art g 7
+
+Le masque protège de la fumée et cache l'identité. Mais il fait aussi des sorciers des figures presque mythologiques, des démons de carnaval. Quand ils les retirent, on découvre des visages ordinaires, souvent jeunes, parfois touchants. Le contraste est l'un des ressorts du manga : derrière le monstre, une personne. Derrière la personne, parfois, un monstre.
+
+Pour un dessinateur, ces masques sont un terrain de jeu immense. Hayashida en invente des dizaines, sans jamais se répéter. C'est une bonne idée d'exercice : dessiner le masque de chacun de tes personnages, et voir ce qu'il révèle d'eux.
+
+# Lire Dorohedoro
+
+Dorohedoro compte vingt-trois volumes, publiés de 2000 à 2018. Dix-huit ans de travail. On sent l'évolution du dessin, de plus en plus maîtrisé, et celle de l'histoire, qui s'étend, se complique, puis se resserre vers la fin.
+
+@art g 8
+
+Si tu commences, sache que les premiers volumes sont un peu bruts, épisodiques, comme une série de petites aventures absurdes. Puis l'histoire prend de l'ampleur, les mystères s'accumulent, les personnages se révèlent. La fin, très dense, ne répond pas à toutes les questions, mais elle donne à chacun une conclusion qui lui ressemble.
+
+Et si tu préfères commencer par l'anime, sache qu'il ne couvre qu'une partie de l'histoire. Il donne une bonne idée de l'atmosphère, de l'humour et de la folie du manga. Mais pour vraiment connaître le Trou, il faut ouvrir les livres.
+
+# La tendresse dans la boue
+
+Le titre du manga mêle des mots japonais qui évoquent la boue et la saleté. Et c'est vrai : tout est sale dans Dorohedoro. Les rues, les vêtements, les corps, les mœurs. Mais au fil des pages, on découvre que ce monde crasseux est peuplé de gens capables de loyauté, d'amitié, d'amour, d'humour.
+
+@art g 9
+
+C'est peut-être la plus belle chose du manga. Il ne nettoie pas le monde pour le rendre aimable. Il nous fait aimer le monde tel qu'il est, avec sa boue, son sang, ses gyozas, ses masques et ses amis. Il dit qu'on peut trouver de la beauté et de la tendresse partout, même dans le Trou.
+
+# Une autrice discrète
+
+Q Hayashida se montre peu. On sait qu'elle est une femme, qu'elle aime les films d'horreur, le métal, les jeux vidéo et la nourriture, ce qui se sent à chaque page. Mais elle laisse surtout parler son travail.
+
+@art g 10
+
+Dorohedoro a souvent surpris les lecteurs qui découvraient qu'une femme dessinait des corps aussi massifs, des combats aussi violents, un humour aussi noir. C'est une surprise qui en dit plus sur nos préjugés que sur le manga. Hayashida a imposé un univers d'une originalité totale, qui ne ressemble à celui d'aucun autre auteur, et qui n'a jamais cherché à plaire à un public précis.
+
 # Ce que tu peux en prendre
 
 Dorohedoro t'apprend qu'un monde violent peut être chaleureux. L'horreur et la tendresse ne s'annulent pas : elles se renforcent. Un repas entre amis, au milieu des cadavres, devient un moment précieux.
