@@ -58,6 +58,16 @@ Chuck D parle de racisme, de violence policière, de drogue dans les quartiers, 
 
 L'album est un choc. Les critiques le classent parmi les plus grands disques de l'année, puis de la décennie, puis de l'histoire du hip-hop. Les jeunes du monde entier l'écoutent. En France, en Angleterre, au Japon, des adolescents découvrent qu'on peut faire de la musique pour dire ce qui ne va pas.
 
+# Sur scène
+
+Un concert de Public Enemy, à la fin des années 1980, ne ressemble à aucun autre concert de rap. Avant que le groupe n'arrive, les S1W montent sur scène, en uniforme, au pas, et se figent face au public, les bras croisés, comme des statues. Le silence se fait. Puis la sirène retentit, Terminator X lance le premier disque, et Chuck D surgit, en marchant d'un bout à l'autre de la scène, sans jamais s'arrêter de rapper.
+
+@art g 2
+
+Flavor Flav court partout, saute, grimace, interpelle la foule, montre son horloge. Les S1W bougent à peine, ou font des mouvements de parade militaire, synchronisés, pendant que la musique explose. Le contraste est total : la discipline et le chaos, l'ordre et la fête. Chuck D s'arrête entre les morceaux pour parler, comme un orateur. Il demande au public s'il sait ce qui se passe dans le pays, il cite des noms, des chiffres, des événements.
+
+Le groupe part en tournée avec les Beastie Boys, avec LL Cool J, puis seul, dans le monde entier. En Europe, il remplit les salles. Pour beaucoup de jeunes qui ne comprennent pas tous les mots, la puissance du son et l'image du groupe suffisent. Ils comprennent qu'il se passe quelque chose de grave, et qu'on peut y répondre en se tenant debout, ensemble, en faisant du bruit.
+
 # Fight the Power
 
 En 1989, le cinéaste Spike Lee prépare un film, Do the Right Thing. L'histoire d'une journée de canicule à Brooklyn, dans un quartier où vivent des Noirs, des Italiens, des Portoricains, des Coréens. La tension monte toute la journée, autour d'une pizzeria, et finit en émeute après la mort d'un jeune homme noir étouffé par la police.
