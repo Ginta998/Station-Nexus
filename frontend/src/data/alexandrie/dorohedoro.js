@@ -259,7 +259,7 @@ C'est peut-être la plus belle chose du manga. Il ne nettoie pas le monde pour l
 
 # Une autrice discrète
 
-Q Hayashida se montre peu. On sait qu'elle est une femme, qu'elle aime les films d'horreur, le métal, les jeux vidéo et la nourriture, ce qui se sent à chaque page. Mais elle laisse surtout parler son travail.
+Q Hayashida se montre peu, donne peu d'interviews, et laisse surtout parler son travail. Ses goûts se devinent à chaque page : la nourriture, les films d'horreur, les corps puissants, les décors abîmés, l'humour qui grince.
 
 @art g 10
 
