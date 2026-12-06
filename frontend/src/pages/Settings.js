@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { MyData, ReportsAdmin, LegalInfoAdmin } from "@/components/PrivacyTools";
 import { useNavigate } from "react-router-dom";
+import { demanderEntree } from "@/lib/entree";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoCodeSlashOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoArrowUp, IoArrowDown, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline , IoDocumentTextOutline } from "react-icons/io5";
 import { toast } from "sonner";
@@ -26,7 +27,7 @@ import {
   listSubscribers, deleteSubscriber, getSettings, updateSettings, api, API,
   uploadIntroVideo, deleteIntroVideo,
   listAnnouncements, createAnnouncement, deleteAnnouncement, listCreations, emailStatus,
-  getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl, bgUrl } from "@/lib/api";
+  getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl } from "@/lib/api";
 import { SpineDialog } from "@/components/atelier/AlexCore";
 import { kindOfCreation } from "@/lib/jaquette";
 import { CREDITS } from "@/data/credits";
@@ -344,27 +345,16 @@ function SubscribersManager() {
    (Les splashs de Bunny, eux, accueillent à l'entrée de Station Nexus.) */
 function MaterializeManager() {
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
-  const { data: works = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
   const cur = settings?.materialize || "futur";
-  const withImg = works.filter((c) => c.has_bg || c.has_poster);
-  const w = withImg.find((c) => c.id === settings?.materialize_img) || withImg.find((c) => c.has_bg) || withImg[0];
-  const pickImg = async (id) => { await updateSettings({ ...settings, materialize_img: id }); toast.success("Image de l'entrée mise à jour"); refetch(); };
-  const img = w ? (w.has_bg ? bgUrl(w.id, w.updated_at) : posterUrl(w.id, w.updated_at, 900)) : "";
   const choose = async (v) => { await updateSettings({ ...settings, materialize: v }); toast.success("Entrée de la Station mise à jour"); refetch(); };
-  const play = (v) => { import("@/lib/materialize").then(({ default: M }) => M.play(v, { img, title: settings?.name || "Ma Station", sub: "APERÇU · " + M.STYLES[v].toUpperCase() })); };
+  const nav = useNavigate();
+  // l'aperçu se joue sur la vraie Station : on part sur l'accueil et le voile se perce par-dessus
+  const play = (v) => demanderEntree(nav, v, { title: settings?.name || "Ma Station", sub: "APERÇU" });
   const STY = [["futur", "Futuriste"], ["peinture", "Peinture"], ["cozy", "Cozy"], ["fantasy", "Fantasy"], ["dark", "Dark fantasy"]];
-  const DESC = { futur: "Une grille se dessine, des éclats convergent, ta Station apparaît.", peinture: "Des coups de pinceau peignent ta Station.", cozy: "Une bulle douce s'ouvre, des feuilles volent.", fantasy: "Un cercle de runes dorées ouvre le passage.", dark: "Braises, sceau rouge, l'obscurité se fissure." };
+  const DESC = { futur: "Ta Station se résout en mosaïque, tuile par tuile. Sons Sci-fi.", peinture: "Une aquarelle s'étend et révèle ta Station. Sons Piano.", cozy: "Une bulle feutrée s'ouvre sur ta Station. Sons Cristal.", fantasy: "Des lucioles convergent, une fente de lumière s'ouvre. Sons Héros céleste.", dark: "Dans le noir, une flamme éclaire peu à peu ta Station. Sons Âmes." };
   return (
     <div data-testid="materialize-manager">
-      <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Ce que voient les visiteurs quand ils entrent dans ta Station depuis le Marketplace.</p>
-      <p className="text-sm mb-2" style={{ color: "var(--text-primary)" }}>L'image qui se matérialise :</p>
-      <div className="flex gap-2 overflow-x-auto pb-2 mb-4" data-testid="mat-images">
-        {withImg.map((c) => (
-          <button key={c.id} type="button" onClick={() => pickImg(c.id)} title={c.title} aria-label={c.title}
-            style={{ flex: "0 0 auto", width: 92, height: 60, borderRadius: 6, border: w && w.id === c.id ? "2px solid var(--brand)" : "1px solid var(--border-c)", backgroundImage: `url(${c.has_bg ? bgUrl(c.id, c.updated_at) : posterUrl(c.id, c.updated_at, 300)})`, backgroundSize: "cover", backgroundPosition: "center", cursor: "pointer" }} />
-        ))}
-        {withImg.length === 0 && <span className="text-xs" style={{ color: "var(--text-secondary)" }}>Ajoute une image de fond à une œuvre pour l'utiliser ici.</span>}
-      </div>
+      <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Ce que voient les visiteurs quand ils entrent dans ta Station depuis le Marketplace : ta vraie Station apparaît derrière l'effet. Aperçu t'emmène sur ton accueil pour le voir en vrai.</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {STY.map(([k, l]) => (
           <div key={k} data-testid={`mat-${k}`} className="p-4 border" style={{ borderColor: "var(--border-c)", borderRadius: "var(--radius-base)", background: "var(--bg-secondary)", outline: cur === k ? "2px solid var(--brand)" : "none" }}>

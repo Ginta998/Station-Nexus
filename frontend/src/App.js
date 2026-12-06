@@ -1,6 +1,7 @@
 import "@/App.css";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { EntreeStation } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AppProvider } from "@/context/AppContext";
@@ -168,6 +169,7 @@ function App() {
           <SiteMeta />
           <VisitHit />
           <StartupRedirect />
+          <EntreeStation />
           <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/" element={<Home />} />

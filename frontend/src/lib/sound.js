@@ -303,11 +303,15 @@ const sfxGet = (c, u) => {
   if (!sfxProm.has(u)) sfxProm.set(u, fetch(u).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { sfxBufs.set(u, b); return b; }).catch(() => { sfxProm.delete(u); return null; }));
   return sfxProm.get(u);
 };
+const WARM = {};
+// précharge un pack enregistré (pour qu'un son joué juste après parte à l'heure)
+export const warmPack = (key) => { const c = getCtx(); if (c && WARM[key]) WARM[key](c); };
 const SFX_GAIN = { hover: 0.12, nav: 0.3, select: 0.4, back: 0.34, open: 0.4, close: 0.34, grant: 0.45, oops: 0.36, chirp: 0.3 };
 const SFX_FALLBACK = { close: "back", open: "select", grant: "select", chirp: "nav", oops: "back", hover: null };
 SFX_MAN.forEach((p) => {
   const files = Object.fromEntries(Object.entries(p.ev).map(([e, l]) => [e, l.map((f) => sfxUrl(`${p.key}/${f}`)).filter(Boolean)]));
   let warmed = false;
+  WARM["s-" + p.key] = (c) => { if (!warmed) { warmed = true; Object.values(files).flat().forEach((u) => sfxGet(c, u)); } };
   PACKS["s-" + p.key] = {
     label: p.label, hint: p.hint + " · enregistré", recorded: true,
     play(c, ev) {

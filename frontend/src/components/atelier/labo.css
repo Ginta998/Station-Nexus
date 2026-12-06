@@ -466,24 +466,28 @@ html:is([data-theme="labo"],[data-theme="laboclair"]).in-atelier .at-root :is(in
 .at-vol{display:grid;grid-template-columns:minmax(120px,190px) 1fr 36px auto;align-items:center;gap:10px;margin-top:10px}.at-vol input[type=range]{width:100%;accent-color:var(--brand)}@media (max-width:600px){.at-vol{grid-template-columns:1fr 36px auto}.at-vol span{grid-column:1/-1}}
 
 /* Carte de la Station (Dev › Carte) */
-.smap{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:8px}
-.smap-view{position:relative;height:min(72vh,680px);border:1px solid var(--line,rgba(255,255,255,.14));background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--brand) 6%,transparent),transparent 60%),color-mix(in srgb,var(--bg-primary) 92%,#000);overflow:hidden;touch-action:none;cursor:grab;user-select:none}
-.smap-view:active{cursor:grabbing}
-.smap-view svg{display:block}
-.smap-zl{font:700 13px "JetBrains Mono","Space Mono",monospace;letter-spacing:.22em}
-.smap-zs{font:12px var(--font-body,sans-serif);fill:var(--text-secondary,#aaa)}
-.smap-e{fill:none;stroke:color-mix(in srgb,var(--text-primary,#fff) 22%,transparent);stroke-width:1.4}
-.smap-e.on{stroke:var(--brand);stroke-width:2.6}
-.smap-n{cursor:pointer;transition:opacity .2s}
-.smap-n rect{transition:stroke-width .2s}
-.smap-n:hover rect,.smap-n.sel rect{stroke-width:3}
-.smap-n.dim{opacity:.28}
-.smap-nt{font:600 14px var(--font-body,sans-serif);fill:var(--text-primary,#eee)}
-.smap-tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
-.smap-tools button{width:36px;height:36px;border:1px solid var(--line,rgba(255,255,255,.2));background:color-mix(in srgb,var(--bg-primary) 85%,transparent);color:var(--text-primary);font-size:18px;cursor:pointer}
-.smap-hint{position:absolute;left:12px;bottom:10px;margin:0;font-size:9.5px;letter-spacing:.16em;color:var(--text-secondary);pointer-events:none}
-.smap-card{position:absolute;left:12px;top:12px;width:min(340px,calc(100% - 70px));padding:14px 16px;border:1px solid var(--line,rgba(255,255,255,.2));background:color-mix(in srgb,var(--bg-primary) 94%,transparent);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:6px;animation:aiOpen .3s ease both}
-.smap-card .mono{font-size:10px;letter-spacing:.18em}.smap-card b{font-size:18px}.smap-card p{margin:0;font-size:14px;line-height:1.5}
-.smap-card small{font-size:9.5px;letter-spacing:.08em;color:var(--text-secondary);line-height:1.6}
-.smap-acts{display:flex;gap:8px;margin-top:4px}.smap-acts button{padding:8px 12px;border:1px solid var(--line,rgba(255,255,255,.2));background:none;color:var(--text-primary);cursor:pointer}
-.smap-acts button:first-child{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* Carte de la Station : un parcours lisible, de haut en bas. 4 lieux, ce qui circule entre eux, on touche un endroit pour savoir ce qu'il fait. */
+.smap{max-width:760px;margin:10px auto 0;display:flex;flex-direction:column;gap:0}
+.smap-intro{font-size:14px;line-height:1.55;color:var(--text-secondary);margin:0 0 18px}
+.smap-intro b{color:var(--text-primary);font-weight:600}
+.smap-room{position:relative;border:1px solid var(--border-c,rgba(255,255,255,.14));border-left:4px solid var(--zc);background:color-mix(in srgb,var(--zc) 6%,var(--bg-secondary,transparent));border-radius:var(--radius-base,10px);padding:16px 16px 14px}
+.smap-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.smap-num{font:600 12px/1 "Space Mono",monospace;color:var(--zc);letter-spacing:.08em}
+.smap-name{font-family:var(--font-display,inherit);font-size:20px;color:var(--text-primary);margin:0}
+.smap-who{font-size:12px;color:var(--text-secondary)}
+.smap-what{font-size:13.5px;line-height:1.5;color:var(--text-secondary);margin:6px 0 12px}
+.smap-places{display:flex;flex-wrap:wrap;gap:8px}
+.smap-place{font-size:13px;padding:8px 12px;min-height:38px;border-radius:999px;border:1px solid color-mix(in srgb,var(--zc) 45%,transparent);background:transparent;color:var(--text-primary);cursor:pointer;transition:background .15s,border-color .15s}
+.smap-place:hover{background:color-mix(in srgb,var(--zc) 14%,transparent)}
+.smap-place.on{background:var(--zc);border-color:var(--zc);color:#111}
+.smap-card{margin-top:12px;padding:12px 14px;border-radius:8px;background:color-mix(in srgb,var(--bg-primary) 70%,transparent);border:1px solid var(--border-c,rgba(255,255,255,.12))}
+.smap-card h4{margin:0 0 4px;font-size:15px;color:var(--text-primary)}
+.smap-card p{margin:0;font-size:13.5px;line-height:1.5;color:var(--text-secondary)}
+.smap-card button{margin-top:10px;font-size:13px;padding:7px 14px;border-radius:999px;border:0;background:var(--zc);color:#111;cursor:pointer}
+.smap-flow{display:flex;align-items:center;gap:12px;padding:10px 0 10px 22px;min-height:54px}
+.smap-flow i{display:block;width:2px;align-self:stretch;background:linear-gradient(var(--a),var(--b));position:relative;flex:0 0 2px}
+.smap-flow i::after{content:"";position:absolute;left:-5px;bottom:-2px;border:6px solid transparent;border-top:8px solid var(--b);border-bottom:0}
+.smap-flow span{font-size:13px;color:var(--text-primary)}
+.smap-flow small{display:block;font-size:12px;color:var(--text-secondary)}
+.smap-loop{margin-top:16px;font-size:13px;line-height:1.5;color:var(--text-secondary);border-top:1px dashed var(--border-c,rgba(255,255,255,.18));padding-top:12px}

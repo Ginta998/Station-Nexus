@@ -1,6 +1,22 @@
 {
- "version": "1.2.0",
+ "version": "1.2.1",
  "patches": [
+  {
+   "v": "1.2.1",
+   "date": "2026-12-06",
+   "title": "Entrée sur la vraie Station et carte lisible",
+   "groups": {
+    "Amélioré": [
+     "L'entrée dans une Station révèle ta vraie Station derrière l'effet, au lieu d'une image.",
+     "Les cinq entrées utilisent nos sons enregistrés (Sci-fi, Piano, Cristal, Héros céleste, Âmes) au lieu de sons fabriqués.",
+     "L'aperçu d'une entrée se joue sur ton accueil, pour la voir comme tes visiteurs.",
+     "Carte de la Station refaite : quatre lieux lus de haut en bas, ce qui circule entre eux, un endroit touché donne son rôle et un lien pour y aller."
+    ],
+    "Retiré": [
+     "Le choix d'image de l'entrée, devenu inutile."
+    ]
+   }
+  },
   {
    "v": "1.2.0",
    "date": "2026-12-06",

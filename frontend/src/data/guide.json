@@ -29,7 +29,7 @@
    "rows": [
     [
      "Où la trouver",
-     "Onglet « Carte », à côté de celui-ci : tous les lieux de la Station, reliés entre eux. On glisse pour se déplacer, on zoome à la molette ou à deux doigts, on touche un lieu pour savoir ce qu'il fait et à quoi il est relié."
+     "Onglet « Carte », à côté de celui-ci : la Station en quatre lieux, de haut en bas. L'Atelier (tu crées), ta Station (le public découvre), le soutien et les achats (tu vis de ton art), le coffre (tout est gardé et vérifié). Touche un endroit pour savoir ce qu'il fait et y aller."
     ],
     [
      "Les quatre zones",
@@ -65,7 +65,7 @@
    "rows": [
     [
      "La matérialisation",
-     "Quand on entre dans une Station, elle se matérialise. L'artiste choisit le style : futuriste, peinture, cozy, fantasy ou dark fantasy."
+     "Quand on entre dans ta Station depuis le Marketplace, ta vraie Station apparaît derrière l'effet : mosaïque (futuriste), aquarelle (peinture), bulle (cozy), fente de lumière (fantasy) ou flamme (dark fantasy), avec les sons enregistrés qui vont avec. Réglage : Paramètres › Admin › Entrée de ma Station, « Aperçu » pour le voir sur ton accueil."
     ],
     [
      "Les splashs de Bunny",
