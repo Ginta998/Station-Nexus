@@ -45,7 +45,7 @@ Deuxièmement, que ce système est complet, c'est-à-dire que toute affirmation 
 
 Hilbert était plein d'optimisme. En 1930, dans un discours célèbre, il a prononcé une phrase qui est gravée sur sa tombe et qu'on traduit par : nous devons savoir, nous saurons. Il ne croyait pas qu'il puisse exister des questions mathématiques sans réponse.
 
-Le lendemain, ou presque, à quelques kilomètres de là, dans la même ville, un jeune homme de vingt-quatre ans annonçait discrètement, lors d'un congrès, qu'il avait démontré le contraire.
+Ironie de l'histoire : la veille, dans la même ville, Königsberg, lors d'un congrès, un jeune homme de vingt-quatre ans avait annoncé discrètement, en quelques phrases que presque personne n'avait remarquées, qu'il avait démontré le contraire.
 
 !! À RETENIR :: Hilbert voulait un système mathématique cohérent, sans contradiction, et complet, où toute vérité serait démontrable. Il pensait que c'était possible.
 
