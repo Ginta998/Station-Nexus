@@ -162,7 +162,7 @@ Ces pages contenaient de nouvelles idées, notamment sur ces fameuses fausses fo
 
 # L'Inde et son mathématicien
 
-En Inde, Ramanujan est un héros national. En 2012, pour le cent vingt-cinquième anniversaire de sa naissance, le gouvernement indien a fait du 22 décembre, jour de sa naissance, la Journée nationale des mathématiques. Ce jour-là, des écoles organisent des concours, des expositions, des conférences. Sa maison de Kumbakonam, une petite maison de brique dans une rue étroite, est devenue un musée.
+En Inde, Ramanujan est un héros national. Son visage est sur des timbres, son nom sur des écoles, des instituts, des rues. Sa maison de Kumbakonam, une petite maison dans une rue étroite, se visite comme un lieu de mémoire.
 
 @art g 6
 
