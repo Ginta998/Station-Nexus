@@ -36,6 +36,16 @@ Nous avons pris des synthétiseurs, des boîtes à rythmes, des ordinateurs qui 
 
 J'ai écrit pour le groupe un morceau qui s'appelle Technopolis, sur Tokyo, la ville de la technologie. Un autre, Behind the Mask, a été repris par Michael Jackson, qui voulait le mettre sur un album, et finalement par Eric Clapton. J'étais à la fois fier et un peu mal à l'aise d'être une pop star. Au fond de moi, je restais un étudiant en composition qui rêvait de Debussy.
 
+# Mille couteaux
+
+Pendant les années du groupe, je faisais aussi mes propres disques, seul. Le premier, en 1978, s'appelait Thousand Knives, Mille couteaux. Le titre venait d'un poème d'Henri Michaux, qui décrivait l'effet d'une drogue sur sa perception. Je jouais tout aux synthétiseurs, avec des mélodies inspirées de la musique chinoise et des rythmes de musique de danse. Je cherchais à mélanger ce qu'on m'avait appris à séparer : le savant et le populaire, l'Orient et l'Occident, le passé et le futur.
+
+@art g 2
+
+En 1980, j'ai fait un disque encore plus étrange, B-2 Unit. Des sons durs, cassés, des rythmes mécaniques, des dub de studio, des bruits. Il y avait dessus un morceau qui s'appelle Riot in Lagos, Émeute à Lagos. Une boucle de boîte à rythmes, des sons de synthétiseur qui claquent comme des coups de fouet. Des années plus tard, des DJ et des producteurs d'électro, à New York et ailleurs, m'ont dit que ce morceau les avait marqués, qu'il annonçait quelque chose de la musique électronique qui allait venir. Je ne le savais pas en le faisant. Je jouais.
+
+À la fin des années 1980, je suis allé chercher des voix du côté d'Okinawa, l'archipel du sud du Japon, qui a sa propre langue, ses propres chants, son propre instrument, le sanshin, une sorte de luth tendu de peau de serpent. J'ai enregistré avec des chanteuses d'Okinawa, avec des musiciens africains, avec des musiciens de pop occidentale. Je voulais une musique sans frontières, mais pas une musique sans racines. Chaque son vient de quelque part, et il faut respecter l'endroit d'où il vient.
+
 # Furyo
 
 En 1982, le cinéaste Nagisa Ōshima m'a proposé de jouer dans son film. Je n'étais pas acteur. J'ai accepté, à condition de pouvoir aussi composer la musique. Je n'avais jamais écrit de musique de film.
@@ -65,6 +75,14 @@ Au début des années 1990, je suis parti vivre à New York. J'y ai vécu le res
 J'ai aussi fait de la musique pour le grand public, des chansons, des albums, des publicités. Un petit morceau de piano que j'avais écrit pour une publicité, Energy Flow, est devenu un énorme succès au Japon à la fin des années 1990. Les gens disaient qu'il les apaisait. C'était l'époque où le Japon traversait une longue crise économique. J'ai compris que la musique la plus simple pouvait parfois faire beaucoup de bien.
 
 Et j'ai commencé à m'engager. Contre le nucléaire, surtout après la catastrophe de Fukushima, en 2011. Pour les forêts. J'ai fondé une association pour planter des arbres. Je ne pensais pas qu'un musicien devait se taire sur le monde. Le monde était aussi la source de mes sons.
+
+# Le silence
+
+Il y a une chose que j'ai apprise avec l'âge : le silence fait partie de la musique. Ce n'est pas un vide entre les notes. C'est une matière. Quand je jouais du piano à la fin de ma vie, je laissais chaque note s'éteindre complètement avant de jouer la suivante. J'écoutais la résonance s'en aller, se mélanger au bruit de la salle, à la respiration du public, au ronronnement de la climatisation. Puis seulement, je jouais la note suivante.
+
+@art g 4
+
+John Cage, le compositeur américain, avait écrit une pièce où le pianiste ne joue aucune note pendant quatre minutes et trente-trois secondes. Les gens riaient ou se fâchaient. Mais ce que la pièce faisait entendre, c'était tout le reste : les toux, les chaises, la pluie dehors, le cœur qui bat. J'ai compris tard que Cage avait raison. Le monde fait déjà de la musique, tout le temps. Le travail du musicien est peut-être, d'abord, de nous apprendre à l'entendre.
 
 # Le piano noyé
 
