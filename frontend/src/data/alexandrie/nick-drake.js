@@ -108,6 +108,8 @@ Dans la nuit du 25 novembre 1974, Nick Drake meurt dans sa chambre, chez ses par
 
 Il est enterré dans le petit cimetière de Tanworth-in-Arden, sous un chêne. Sur sa pierre tombale, on a gravé un vers d'une chanson de Pink Moon, qui dit qu'on s'élève et qu'on est partout.
 
+Sa sœur, Gabrielle Drake, devenue actrice, a passé une grande partie de sa vie à protéger et à faire connaître l'œuvre de son frère, avec patience et pudeur.
+
 # Le fruit mûr
 
 Pendant les années qui suivent, ses trois albums restent introuvables, presque oubliés. Mais des musiciens les écoutent, se les passent, les recommandent. Un culte discret se forme. Dans les années 1980 et 1990, des groupes et des chanteurs citent Nick Drake comme une influence majeure : Robert Smith de The Cure, Paul Weller, Elliott Smith, et tant d'autres.
