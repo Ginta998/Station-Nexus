@@ -94,7 +94,7 @@ Elle termine deux petites pièces pour orchestre, qui sont comme les deux faces 
 
 Au début de 1918, alors que Paris est bombardé par les canons allemands, on la transporte dans une maison à Mézy, près de Paris. Elle a vingt-quatre ans. Elle dicte à Nadia, note par note, sa dernière œuvre : une courte pièce pour voix, quatuor à cordes, harpe et orgue. Une prière douce, très simple, très calme, qui demande le repos.
 
-Lili Boulanger meurt le 15 mars 1918. Elle avait vingt-quatre ans et sept mois.
+Lili Boulanger meurt le 15 mars 1918, au petit matin, avec Nadia à ses côtés. Elle avait vingt-quatre ans et sept mois.
 
 # Nadia
 
