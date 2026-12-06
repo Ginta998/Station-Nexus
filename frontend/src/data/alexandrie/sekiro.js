@@ -269,6 +269,14 @@ Dans le temple délabré qui sert de refuge au Loup, un vieil homme, le Sculpteu
 
 Ses statues, de plus en plus nombreuses, évoquent la mémoire de ceux qu'il a perdus, et peut-être une manière d'apaiser une colère enfouie. Le temple, rempli de ces figures silencieuses, devient un lieu étrange, à la fois apaisant et inquiétant. Comme beaucoup d'éléments de Sekiro, il raconte une histoire sans l'expliquer.
 
+# Le son des lames
+
+Le son de Sekiro est une part essentielle du combat. Chaque déviation réussie produit un tintement métallique précis, clair, satisfaisant. Chaque coup encaissé produit un bruit sourd. Avec l'habitude, le joueur réagit autant à l'oreille qu'à l'œil : il entend venir l'attaque, il entend s'il a dévié parfaitement ou un peu trop tard.
+
+@art g 9
+
+Les grands duels deviennent alors une véritable musique de métal : une série rapide de tintements, comme des cloches, ponctuée par le souffle des combattants. Ce retour sonore est une des raisons pour lesquelles le jeu est si gratifiant. Le joueur ne voit pas seulement qu'il progresse : il l'entend.
+
 # Ce que tu peux en prendre
 
 Sekiro t'apprend à faire peser la mécanique sur la morale. La Pourriture du dragon transforme un système de résurrection, une simple règle de jeu, en culpabilité. Chaque échec du joueur a un visage.
