@@ -112,7 +112,7 @@ Si tu veux créer, la Nouvelle Vague t'apprend d'abord ceci : regarde énorméme
 
 @art g 3
 
-Elle t'apprend ensuite que le manque de moyens peut être une force. Pas de studio ? La rue. Pas de star ? Un inconnu. Pas de grand budget ? Une caméra légère, une petite équipe, une idée forte. Et elle t'apprend que la critique peut devenir création : ceux qui écrivent sur l'art peuvent un jour le faire. Écris, regarde, discute, puis prends ta caméra. Le monde est ton décor.
+Elle t'apprend ensuite que le manque de moyens peut être une force. Pas de studio ? La rue. Pas de star ? Un inconnu. Pas de grand budget ? Une caméra légère, une petite équipe, une idée forte. Et elle t'apprend que la critique peut devenir création : ceux qui écrivent sur l'art peuvent un jour le faire. Écris, regarde, discute, puis prends ta caméra. Le monde est ton décor. Et si quelqu'un te dit que ce n'est pas comme ça qu'on fait un film, souris : c'est exactement ce qu'on a dit à Truffaut et à Godard.
 `,
 };
 export default book;
