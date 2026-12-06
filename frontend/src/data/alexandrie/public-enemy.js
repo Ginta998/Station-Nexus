@@ -104,6 +104,14 @@ Puis le son de l'époque change. Le gangsta rap de la côte Ouest domine les rad
 
 Chuck D devient une voix publique : il écrit des livres, donne des conférences, défend très tôt la musique sur Internet, contre les grandes maisons de disques. Flavor Flav devient une vedette de la télévision réalité, avec son horloge toujours autour du cou. Le groupe connaît des disputes, des séparations, des réconciliations. En 2013, Public Enemy entre au Rock and Roll Hall of Fame.
 
+# La pochette
+
+Chuck D avait étudié le graphisme, et cela se voit. C'est lui qui dessine le logo du groupe : la silhouette d'un jeune homme noir, en casquette, pris dans la croix d'un viseur, comme une cible. L'ennemi public vu par ceux qui le visent. Le logo est simple, noir et blanc, reconnaissable de loin. Il a été imprimé sur des millions de t-shirts.
+
+@art g 4
+
+Les pochettes des albums ont la même force : les membres du groupe photographiés en noir et blanc derrière des barreaux, ou devant une planète noire qui éclipse la Terre. Le groupe avait compris avant beaucoup d'autres qu'un message passe aussi par une image, et qu'une image forte voyage plus loin que les mots.
+
 # L'écho
 
 Écoute aujourd'hui les rappeurs qui parlent de violence policière, de racisme, d'injustice. Ils marchent dans les traces de Public Enemy. Écoute les producteurs qui font de la musique avec du bruit, des couches saturées, des sons qui agressent. Ils doivent beaucoup au Bomb Squad. Écoute les groupes de rock qui mélangent leur musique avec le rap. Ils ont eu un précédent.
