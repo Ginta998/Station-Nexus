@@ -34,6 +34,88 @@ La voix se présente comme le Réalisateur. Elle explique à Cash qu'il a une se
 
 Cash n'a pas le choix. Il sort de la pièce. Et le film commence.
 
+# La nuit de Cash, scène par scène
+
+Avant de parler du jeu, de sa mise en scène et de ce qu'il dit, je veux te faire traverser la nuit de Cash dans l'ordre, sans sauter d'étape. Le jeu est découpé en vingt « scènes », comme un tournage. Je ne te les raconterai pas une par une, mais je vais te faire suivre le chemin, du réveil jusqu'au manoir, comme si tu marchais derrière lui.
+
+@art g 1
+
+# Le premier pas dehors
+
+Cash sort de la pièce où il s'est réveillé. Dehors, c'est un quartier abandonné de Carcer City : des immeubles éventrés, des cours encombrées de carcasses, des lampadaires qui grésillent. Il fait nuit, et il fera nuit pendant presque tout le jeu. Il n'a rien dans les mains.
+
+La voix lui parle à l'oreille. Elle lui apprend à marcher sans bruit, à se coller aux murs, à attendre dans l'ombre que quelqu'un passe. Elle lui montre les caméras de surveillance accrochées aux façades : c'est par elles qu'on le regarde. Chaque coin de rue est un plateau, chaque caméra un objectif. Cash comprend vite la règle. S'il court, on l'entend. S'il entre dans la lumière, on le voit. Pour survivre, il doit devenir une ombre.
+
+# Les Hoods
+
+Les premiers chasseurs s'appellent les Hoods. Une bande de voyous du quartier, avec parmi eux des policiers corrompus. Ils patrouillent en petits groupes, lampe à la main, en se lançant des insultes et des provocations. Ils savent que quelqu'un est là. Ils ne savent pas où.
+
+@art g 2
+
+Cash les observe, un à un. Il apprend leurs trajets, leurs pauses, le moment où l'un d'eux se retrouve seul au bout d'une ruelle. Le jeu installe ici son rythme, qui ne changera plus : l'attente, la tension, le geste, puis l'attente encore. Dans l'oreillette, la voix commente, encourage, s'impatiente. Elle veut des images. Elle veut que ce soit beau, au sens où elle l'entend.
+
+Quand les Hoods sont tombés, Cash croit peut-être avoir gagné sa liberté. Il n'en est rien. Des hommes en noir surgissent, des professionnels armés et masqués : les Cerberus, la garde personnelle du Réalisateur. Ils l'emmènent de force ailleurs. Le film ne fait que commencer.
+
+# De quartier en quartier
+
+Les Cerberus déposent Cash dans un autre coin de la ville. Puis dans un autre encore. À chaque fois, un territoire abandonné, une nouvelle bande, de nouvelles règles. La ville entière semble avoir été vidée de ses habitants ordinaires, comme si seuls restaient les chasseurs, la proie et les caméras.
+
+@art g 3
+
+Il y a les Skinz, une bande de skinheads qui revendiquent la suprématie blanche, dans des entrepôts et des terrains vagues. Il y a les Wardogs, un groupe paramilitaire sadique, organisé comme une unité de l'armée, avec ses ordres, ses tactiques, ses éclaireurs. Il y a les Innocentz, divisés en deux clans plus inquiétants encore, des occultistes masqués et des meurtriers déguisés en poupons. Il y a les Smileys, d'anciens patients d'un asile, livrés à eux-mêmes dans des lieux où plus personne ne vient.
+
+Chaque bande a sa manière de parler, de chasser, de provoquer. Le jeu ne les rend jamais sympathiques. Il en fait les figurants d'un cauchemar urbain, chacun incarnant une forme de haine ou de folie. Et Cash, de scène en scène, s'enfonce plus loin dans la ville et dans la violence, toujours guidé par la voix.
+
+# La trahison
+
+Puis vient le tournant. Le Réalisateur fait enlever la famille de Cash. Pendant un temps, c'est un moyen de pression : obéis, et ils vivront. Puis il donne l'ordre de les tuer. Et pour l'apothéose de son film, il prépare la mort de Cash lui-même. Le héros doit mourir à la fin, c'est plus fort, c'est ce que le public veut voir.
+
+@art g 4
+
+Cash survit au piège. Il s'échappe. Et à cet instant, quelque chose change dans le jeu comme dans le personnage. Jusqu'ici, il tuait pour être libre. Désormais, il veut atteindre celui qui parle dans son oreille. La voix, qui était un guide, devient une cible. Le joueur le sent : la peur laisse place à une colère froide.
+
+# Ramirez
+
+Le Réalisateur ne lâche pas sa proie. Il envoie les derniers Wardogs, menés par son bras droit, Ramirez. Commence alors une longue partie de cache-cache. Ramirez et ses hommes ratissent les lieux méthodiquement, Cash se glisse entre leurs lignes, recule, contourne, attend. C'est une des séquences où le jeu ressemble le plus à une traque animale : le chasseur et la proie, chacun cherchant à surprendre l'autre.
+
+@art g 5
+
+À la fin de cette traque, Ramirez tombe, et ses hommes avec lui. La garde rapprochée du Réalisateur se réduit. Mais Cash ne sait toujours pas qui il est.
+
+# La journaliste
+
+C'est une journaliste qui lui donne la réponse. Elle le retrouve, alors que tout le monde le croit mort. Elle enquête depuis longtemps sur l'homme qui tire les ficelles, et elle lui donne un nom : Lionel Starkweather, un ancien producteur de cinéma de Los Santos, tombé dans la fabrication de films clandestins où la mort est réelle.
+
+Elle a des preuves capables de le faire condamner. Mais elles sont chez elle, dans son appartement, et elle ne peut pas y aller seule. Cash accepte de l'escorter. Pour la première fois, il protège quelqu'un.
+
+@art g 6
+
+Starkweather l'apprend. Il tient la police de la ville : il fait chanter son chef, Gary Schaffer. Des policiers corrompus sont envoyés pour les abattre tous les deux. La traversée de la ville devient une fuite, de rue en rue, d'escalier en escalier. Ils échappent à l'attaque. Les preuves sont récupérées. Cash demande à la journaliste de quitter la ville, et repart seul. Il sait maintenant où aller.
+
+# Le métro et la gare de triage
+
+La police le poursuit dans le métro, puis dans les rues. Les tunnels résonnent, les rames passent, les lampes torches balaient les quais. Cash avance, toujours plus traqué, toujours plus seul. Il finit acculé dans une gare de triage, au milieu des wagons, cerné par une unité d'intervention. On va l'exécuter sur place.
+
+@art g 7
+
+C'est alors que les Cerberus interviennent. Pas pour le sauver : ils abattent les policiers parce que Starkweather veut tuer Cash lui-même, chez lui, devant ses caméras. On emmène Cash au manoir.
+
+# Le grenier
+
+Au manoir, Starkweather garde un secret. Dans le grenier, enchaîné, il y a un homme qu'on appelle Piggsy, un fou armé d'une tronçonneuse, le visage caché sous une tête de cochon. Pendant que les Cerberus s'apprêtent à exécuter Cash, Piggsy brise ses chaînes. Le chaos qui suit offre à Cash sa chance : il s'échappe.
+
+@art g 8
+
+Commence la dernière poursuite, dans les combles obscurs, au son du moteur de la tronçonneuse qui approche et s'éloigne. Cash ne peut pas l'affronter de face. Il l'attire sur un plancher de grilles fragile, qui cède sous son poids. Piggsy tombe, perd son arme. Cash la ramasse. Le combat finit là.
+
+# Le bureau
+
+Il reste les derniers Cerberus, dans les couloirs et les salons du manoir. Puis il reste Starkweather, dans son bureau, au milieu de ses écrans, de ses archives, de son film. L'homme qui parlait dans l'oreille depuis le début apparaît enfin, et il n'est qu'un homme. Cash le tue.
+
+@art g 9
+
+Au petit jour, les médias et la police arrivent. La journaliste révèle le réseau de films et la complicité de la police. Schaffer est poursuivi. Et Cash a disparu. Personne ne sait où il est allé. Le jeu se termine sur cette absence, comme un film qui coupe avant l'épilogue.
+
 # Cash
 
 On ne sait presque rien de James Earl Cash. C'est voulu.
@@ -164,33 +246,15 @@ Le cinéma s'est souvent emparé de ce mythe pour parler de lui-même. En 1960, 
 
 Manhunt appartient à cette famille. Il prend le mythe du snuff pour poser une question sur son propre médium. Le cinéma demandait : que regardes-tu ? Le jeu vidéo demande pire : que fais-tu ? Starkweather n'est pas qu'un méchant de série B. Il est l'incarnation de cette peur ancienne, et le jeu nous place exactement là où la légende situait le spectateur coupable.
 
-# La famille
-
-Au milieu du jeu, Starkweather trahit Cash.
-
-Il avait fait enlever sa famille, pour s'assurer de sa coopération. Il ordonne qu'on l'exécute. Puis il tente de faire tuer Cash lui-même, pour offrir à son film une fin spectaculaire : la mort du héros. Cash survit. Et à partir de ce moment, le jeu change de nature. Cash n'est plus un acteur qui obéit pour être libre. Il est un homme qui veut se venger.
-
-@art g 3
-
-C'est un tournant important. Pendant la première moitié du jeu, Cash est une marionnette, et le joueur avec lui. Dans la seconde, il se retourne contre celui qui tire les fils. La voix dans l'oreillette n'est plus un guide : elle est la cible.
-
-# La journaliste
-
-Une journaliste entre alors en scène. Elle enquête sur Starkweather depuis longtemps. Elle sait qu'il dirige un réseau de films clandestins, qu'il tient la police de la ville en faisant chanter son chef. Elle a besoin de preuves, et elle a besoin de Cash pour les récupérer.
-
-Cash l'escorte à travers la ville, poursuivi par les policiers corrompus et les forces spéciales. C'est un des rares moments du jeu où il protège quelqu'un au lieu de tuer pour survivre. La journaliste repart avec les preuves. Cash, lui, est cerné dans une gare de triage. Et ce sont les Cerberus qui viennent le chercher, pour l'emmener là où tout doit finir : le manoir de Starkweather.
-
 # Le manoir
 
-Le dernier acte se passe dans la maison du Réalisateur, et c'est le passage le plus cauchemardesque du jeu.
+Le dernier acte, je te l'ai raconté plus haut. Mais il vaut la peine de s'arrêter sur ce qu'il signifie.
 
 @art 6
 
-Starkweather garde dans son grenier une créature : un homme énorme, enchaîné, qui porte une tête de cochon sur la sienne et se déplace avec une tronçonneuse. On l'appelle Piggsy. Il est la dernière vedette du Réalisateur, l'acteur qu'on garde pour la fin. Quand il se libère, Cash doit fuir à travers le grenier, dans le noir, en l'entendant gronder et la tronçonneuse rugir. Il finit par le piéger et le tuer.
+Le manoir est le seul lieu du jeu qui ne soit pas une ruine. Tout le reste de Carcer City est abandonné, sale, en morceaux. La maison de Starkweather est riche, meublée, entretenue. C'est là que vit celui qui regarde, pendant que les autres meurent dans les décors. Le jeu oppose ainsi deux mondes : la ville détruite, où l'on se bat pour survivre, et la demeure confortable, où l'on consomme cette survie comme un spectacle.
 
-Puis Cash descend, étage par étage, jusqu'au bureau de Starkweather. Et il le tue.
-
-La police et la presse arrivent. Le chef de la police corrompu est inculpé. Le réseau est révélé. Et Cash disparaît. On ne sait pas où il va. On ne sait même pas vraiment qui il était, ni pourquoi il était condamné à mort. Il était un homme qu'on avait choisi pour tuer devant une caméra, et quand la caméra s'éteint, il n'existe plus.
+Piggsy, enchaîné dans le grenier, est la dernière vedette du Réalisateur, l'acteur qu'on garde pour la fin. Il dit quelque chose de terrible sur Starkweather : même chez lui, il garde un être humain enfermé comme une bête, pour son usage. Et quand Cash disparaît à la fin, on ne sait même pas vraiment qui il était, ni pourquoi il avait été condamné. Il était un homme qu'on avait choisi pour tuer devant une caméra. Quand la caméra s'éteint, il n'existe plus.
 
 # Le grain de la cassette
 
@@ -252,13 +316,65 @@ Manhunt ne répond pas à cette question par un manifeste. Il y répond par sa f
 
 En 2007, Rockstar sort une suite. Manhunt 2 n'a aucun lien avec l'histoire du premier jeu. Il est développé principalement par Rockstar London, et sort sur PlayStation 2, PC, PSP et Wii.
 
-Cette fois, tout commence dans un asile. L'asile de Dixmor, pour criminels aliénés. Une nuit d'orage, la foudre coupe l'électricité, les portes des cellules s'ouvrent, et les patients se déchaînent. Un homme profite du chaos pour s'échapper : Daniel Lamb, un patient qui a perdu la mémoire. Il ne sait plus qui il est. Il est guidé par un autre détenu, Leo Kasper, calme, efficace, qui semble tout savoir.
+Je te raconte cette nuit-là dans l'ordre, elle aussi.
 
 @art g 6
 
-Danny découvre peu à peu son passé. Il était un scientifique, engagé dans un programme secret, le projet Pickman, qui expérimentait sur l'esprit humain. Et le projet veut maintenant le faire taire. Danny et Leo fuient à travers une ville nocturne, des boîtes de nuit louches, des quartiers malfamés, des demeures cossues, poursuivis par ceux qui veulent effacer les traces de l'expérience.
+# Dixmor, la nuit de l'orage
 
-Le grand secret du jeu, révélé à la fin, est que Leo n'existe pas. Il est une seconde personnalité, implantée dans l'esprit de Danny par l'expérience. L'homme qui le guidait, qui tuait avec lui, qui lui disait quoi faire, était une part de lui-même. Manhunt 2 reprend ainsi l'idée de la voix dans l'oreille, mais il la retourne vers l'intérieur. Le Réalisateur n'est plus un homme derrière des caméras. Il est dans la tête du héros.
+L'asile de Dixmor accueille des criminels jugés aliénés. Une nuit, un orage d'une violence rare s'abat sur le bâtiment. La foudre frappe, le système de sécurité tombe en panne, les portes des cellules s'ouvrent toutes en même temps. Dans les couloirs, c'est le chaos : des patients errent, crient, se battent, des gardiens paniquent.
+
+@art g 10
+
+Dans une cellule, un homme se réveille sans savoir qui il est. Il s'appelle Daniel Lamb, Danny, mais il a perdu une grande partie de sa mémoire. Un autre détenu vient le chercher, Leo Kasper, lucide, calme, sûr de lui. Leo connaît le chemin. Il dit à Danny de le suivre. Ensemble, ils traversent l'asile en ruine, sous les éclairs, et sortent dans la nuit.
+
+# La maison en ruine
+
+Leo emmène Danny dans un lieu que Danny ne reconnaît pas d'abord : les restes de sa propre maison. Elle a brûlé. Dans les décombres, Danny trouve des médicaments. Leo lui explique qu'il les a laissés là pour lui, au cas où il oublierait son passé.
+
+@art g 11
+
+Les médicaments éclaircissent l'esprit de Danny. Des fragments de souvenirs remontent, par éclairs : une femme, un laboratoire, un programme dont il faisait partie. Il comprend qu'on lui a pris quelque chose, et qu'il doit savoir quoi.
+
+# Cottonmouth
+
+Leo et Danny partent à la recherche d'une femme, le docteur Whyte, une chercheuse qui a travaillé avec Danny. Leur route traverse Cottonmouth, une ville imaginaire inspirée de La Nouvelle-Orléans : des rues humides, des bars de nuit, des quartiers délabrés, des demeures de riches où l'on cache des secrets.
+
+@art g 12
+
+Partout, on les traque. Des chasseurs de primes veulent les livrer. Des agents d'une organisation qu'on appelle simplement « le Projet » cherchent à les faire disparaître. Comme dans le premier jeu, Danny doit se cacher, attendre, frapper au moment où on ne l'attend pas. Et Leo est toujours là, à côté de lui, pour lui dire quoi faire. Il donne les ordres. Danny obéit.
+
+Juste avant d'atteindre Whyte, ils tombent dans une embuscade. On les endort.
+
+# Ce que Whyte raconte
+
+Danny se réveille auprès du docteur Whyte. Et elle lui raconte tout.
+
+@art g 13
+
+Le projet Pickman était un programme d'armement secret du gouvernement. Il cherchait à fabriquer des assassins grâce au conditionnement mental et à un implant dans le cerveau, qu'on appelait le pont Pickman. L'implant devait créer une seconde personnalité, un tueur, qu'on pourrait activer à distance. Six ans plus tôt, alors que le financement du projet était menacé, Danny s'était porté volontaire pour tester l'implant, afin de rembourser les dettes de sa famille.
+
+L'expérience a mal tourné. L'implant a déréglé son esprit et l'a divisé. Leo n'est pas un autre détenu. Leo est la personnalité implantée, que Danny voit comme une personne réelle.
+
+# Ce que Leo a fait
+
+Whyte continue. Après la défaillance de l'implant, Leo a pris le contrôle. Il a tué des policiers et des membres du Projet, il a détruit les archives du programme. Et il a tué la femme de Danny, chez eux.
+
+@art g 14
+
+Le Projet a rattrapé Danny après ce meurtre. On a effacé sa mémoire, brûlé sa maison, et on l'a enfermé à Dixmor, en essayant de réparer l'implant. Sans y parvenir. La nuit de l'orage, ce n'est pas un ami qui l'a libéré. C'est la part de lui-même qui avait tout détruit.
+
+# Le combat intérieur
+
+La fin se joue dans la tête de Danny. Plongé dans un état d'hypnose profonde, il affronte Leo à l'intérieur de son propre esprit. Pour gagner, il doit accepter ce qu'il ne voulait pas voir : la mort de sa femme, et sa culpabilité. C'est en lâchant cette culpabilité qu'il peut détruire Leo et reprendre le contrôle de lui-même.
+
+Danny se réveille sur une route déserte. Sa mémoire a encore été effacée. Une enveloppe lui donne un nouveau nom, David Joiner, et une adresse dans une rue appelée Hope Street, la rue de l'espoir. Il hésite. Puis il s'éloigne à pied.
+
+Il existe une autre fin, plus sombre, qu'on obtient dans le mode le plus difficile ou si l'on a tué trop de civils. Le dernier combat est vu du côté de Leo, et c'est Leo qui gagne. Quand Whyte demande si tout va bien, il répond qu'il veut reprendre le travail sur le pont Pickman. Dans le miroir, c'est son propre reflet qui le regarde.
+
+# Ce que Manhunt 2 change
+
+Manhunt 2 reprend ainsi l'idée de la voix dans l'oreille, mais il la retourne vers l'intérieur. Dans le premier jeu, le Réalisateur était un homme bien réel, caché derrière ses caméras. Ici, celui qui donne les ordres est dans la tête du héros. La question n'est plus « qui me manipule ? », mais « suis-je celui qui fait ces choses ? ».
 
 # La folie comme décor
 
