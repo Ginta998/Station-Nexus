@@ -78,6 +78,24 @@ Puis un cirque arrive en ville. Il transporte, dans une immense remorque de tôl
 
 On m'a dit que c'était un film sur le fascisme, sur la peur, sur la foule. Peut-être. Moi, j'ai filmé une baleine, une foule, un vieil homme nu. C'est assez.
 
+# L'homme de Londres
+
+Entre la baleine et le cheval, j'ai fait un film plus difficile, plus malheureux, d'après un roman de Georges Simenon : L'Homme de Londres, en 2007. Un aiguilleur de chemin de fer, dans une petite ville portuaire, travaille la nuit dans sa cabine vitrée, au-dessus des quais. Une nuit, il voit un meurtre, et une valise pleine d'argent tomber dans l'eau. Il la repêche. Et sa vie bascule.
+
+@art g 5
+
+Le tournage a été un cauchemar. Le producteur français est mort pendant le tournage, l'argent a manqué, tout s'est arrêté, puis a repris. Le film est sorti, il a été présenté à Cannes, mais je garde de ce temps le souvenir d'une lutte épuisante. Le cinéma que je fais coûte peu, mais il demande du temps, et le temps, pour les financiers, coûte cher.
+
+Il y a dans ce film des plans que j'aime beaucoup : la cabine de l'aiguilleur, ses vitres, la lumière des quais la nuit, un bar où un vieil homme joue de l'accordéon pendant que les gens dansent, lentement, sans un mot. Toujours la même chose : des gens, un lieu, le temps.
+
+# Le vent et la boue
+
+On m'a souvent demandé comment je faisais pleuvoir et souffler le vent dans mes films. Parfois, c'était la vraie météo, et nous attendions des jours qu'elle soit là. Le plus souvent, nous la fabriquions. Des camions de pompiers pour la pluie. D'immenses ventilateurs, des moteurs d'avion, pour le vent. Des tonnes de feuilles mortes et de papiers jetés devant les machines. Pour Le Cheval de Turin, le vent devait souffler pendant tout le film : les acteurs avaient du mal à tenir debout, les poussières les aveuglaient.
+
+@art g 4
+
+Je ne cherchais pas des effets. Je voulais que le spectateur sente, physiquement, ce que vivent les personnages. Le froid, l'humidité, la boue aux chaussures, le vent dans les yeux. Le cinéma n'est pas seulement une histoire. C'est une expérience du corps.
+
 # Le cheval
 
 Mon dernier film s'appelle Le Cheval de Turin, en 2011. Il commence par une histoire : en 1889, à Turin, le philosophe Friedrich Nietzsche aurait vu un cocher frapper son cheval qui refusait d'avancer. Il se serait jeté au cou du cheval en pleurant, puis il aurait sombré dans la folie, et ne serait jamais revenu à lui. Personne ne sait ce qu'est devenu le cheval.
