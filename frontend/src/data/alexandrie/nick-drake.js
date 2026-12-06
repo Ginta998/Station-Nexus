@@ -58,7 +58,7 @@ Le premier album sort en 1969. Il s'appelle Five Leaves Left, plus que cinq feui
 
 Les chansons sont d'une beauté rare. River Man, avec ses cordes arrangées par un autre musicien, Harry Robinson, d'une étrangeté mélancolique. Way to Blue. Day Is Done. Time Has Told Me. Fruit Tree, qui dit que la célébrité n'arrive souvent qu'après la mort, comme le fruit qui ne mûrit que lorsque l'arbre est tombé. Une chanson qui semble aujourd'hui prophétique.
 
-Les critiques sont plutôt bons. Mais l'album se vend très peu. Quelques milliers d'exemplaires. La maison de disques, Island, ne sait pas comment le vendre. Nick ne fait presque pas de concerts, presque pas d'interviews. Il ne veut pas. Il ne peut pas.
+Les critiques sont plutôt bons. Mais l'album se vend très peu. Quelques milliers d'exemplaires. La maison de disques, Island, ne sait pas comment le vendre. Nick ne fait presque pas de concerts, presque pas d'interviews. Il ne veut pas. Il ne peut pas. Sa timidité est plus forte que tout.
 
 # La scène
 
