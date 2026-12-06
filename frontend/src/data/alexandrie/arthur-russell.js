@@ -60,13 +60,13 @@ Le morceau dure plus de treize minutes. Il est étrange : des cordes, des voix, 
 
 # Loose Joints
 
-En 1980, avec le DJ Steve D'Acquisto, il monte un projet appelé Loose Joints. Ils réunissent dans un studio des amis, des musiciens de jazz, des chanteurs amateurs, des gens rencontrés dans les clubs. Ils enregistrent pendant des heures, en improvisant, souvent un peu défoncés. Le résultat est chaotique, libre, sale.
+En 1980, avec le DJ Steve D'Acquisto, il monte un projet appelé Loose Joints. Ils réunissent dans un studio des amis, des musiciens de jazz, des chanteurs amateurs, des gens rencontrés dans les clubs. Ils enregistrent pendant des heures, en improvisant, dans une ambiance de fête. Le résultat est chaotique, libre, sale.
 
 @art g 2
 
 Is It All Over My Face? sort la même année. Une ligne de basse obsédante, des percussions, et des voix d'hommes qui chantent faux, un peu à côté, avec une sensualité étrange. Le DJ Larry Levan, le grand prêtre du club Paradise Garage, en fait un remix avec la voix d'une femme, qui devient un classique de la piste de danse. Ce morceau a influencé, des années plus tard, la house de Chicago. Les DJ de Chicago le passaient en boucle.
 
-L'année suivante, sous le nom de Dinosaur L, il sort un album, 24→24 Music. Puis, en 1983, avec une chanteuse, un morceau qui devient un énorme succès dans les clubs, Go Bang!. François Kevorkian, un DJ français installé à New York, en fait un remix qui tourne partout. Le refrain, avec sa promesse joyeuse de faire exploser les choses, est devenu un hymne.
+L'année suivante, sous le nom de Dinosaur L, il sort un album, 24→24 Music. Dessus, il y a un morceau, Go Bang!. En 1982, François Kevorkian, un DJ français installé à New York, en fait un remix qui tourne dans tous les clubs. Le refrain, avec sa promesse joyeuse de faire exploser les choses, est devenu un hymne.
 
 # Le compositeur sérieux
 
@@ -104,7 +104,7 @@ Au milieu des années 1980, une épidémie frappe New York. Le sida. Une maladie
 
 @art g 2
 
-Arthur apprend qu'il est malade en 1986. Il continue de travailler, plus intensément encore. Il enregistre sans relâche. Il garde sa maladie presque secrète, même vis-à-vis de certains proches. Il s'affaiblit. Il continue à marcher dans New York avec son baladeur, à écouter ses bandes.
+Arthur apprend qu'il est malade vers le milieu des années 1980. Il continue de travailler, plus intensément encore. Il enregistre sans relâche. Il garde sa maladie presque secrète, même vis-à-vis de certains proches. Il s'affaiblit. Il continue à marcher dans New York avec son baladeur, à écouter ses bandes.
 
 Il meurt le 4 avril 1992, à quarante ans, dans son appartement. Il laisse derrière lui plus d'un millier de bandes, la plupart inédites, inachevées, mal étiquetées. Des morceaux de disco, des chansons pop, des pièces pour orchestre, des enregistrements de violoncelle, des expériences sonores.
 
