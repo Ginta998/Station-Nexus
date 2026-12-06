@@ -136,6 +136,18 @@ Il y a Irene, une ancienne numéro deux, qui a survécu au massacre de Teresa et
 
 Il y a Jean, la numéro neuf, qui doit la vie à Clare et lui jure fidélité. Elle combat avec une épée qui tourne sur elle-même comme une vrille. Elle finira par donner sa vie pour ramener Clare du bord de l'éveil.
 
+# Les numéros
+
+Le classement des quarante-sept n'est pas qu'une hiérarchie. C'est une manière de penser, imposée dès l'enfance, qui structure toute la vie des guerrières.
+
+Une Claymore n'a pas vraiment de nom pour l'Organisation. Elle a un numéro et une marque. Son numéro dit ce qu'elle vaut, et il peut changer : on monte quand les plus fortes meurent, on descend quand une nouvelle arrivée vous dépasse. Les guerrières se mesurent sans cesse les unes aux autres, se jaugent, se jalousent parfois. Priscilla ne supporte pas d'être deuxième. Ophelia rêve de grimper. Clare, elle, accepte d'être la dernière, parce que le numéro ne l'intéresse pas : seule compte la tête qu'elle doit trancher.
+
+@art 15
+
+Le classement révèle aussi le passage du temps. Il y a eu des générations de numéros un, des légendes dont on se souvient à voix basse : Isley, Riful, Luciela, puis Teresa, puis d'autres. Chaque génération a ses héroïnes et ses monstres, et les monstres d'aujourd'hui sont souvent les héroïnes d'hier. Après le saut de sept ans, une nouvelle génération apparaît, avec ses propres figures, comme les jumelles Alicia et Beth, numéros un et deux, que l'Organisation a façonnées pour combattre ensemble, comme une seule arme à deux corps.
+
+Ce système dit la cruauté tranquille de l'Organisation. Les guerrières sont remplaçables. Quand l'une meurt, une autre prend son numéro, et la machine continue. Ce que les Sept de Pieta refusent, au fond, c'est cela : être un rang dans une liste. Elles décident d'être des personnes, avec des prénoms, et de se battre pour celles qui sont à côté d'elles plutôt que pour la place qu'on leur a donnée.
+
 # Les Abyssaux
 
 Au-dessus des Éveillés ordinaires, il y a des êtres plus terribles encore. Trois anciennes numéro une, qui se sont éveillées il y a longtemps et règnent désormais chacune sur une partie de l'île. On les appelle les Abyssaux.
