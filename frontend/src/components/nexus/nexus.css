@@ -185,3 +185,13 @@ body:has(.nx-launchfx) :is(.cb-root,.nx-tools,.bn-fab){display:none}
 /* Ma liste : la pastille des nouvelles du journal de bord */
 .nx-wish-new{position:absolute;top:6px;left:6px;z-index:3;padding:3px 6px;font-style:normal;font-size:8.5px;letter-spacing:.14em;color:#fff;background:var(--brand);border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.5);animation:nxPulse 2.4s ease-in-out infinite}
 @keyframes nxPulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 30%,transparent)}}
+/* La licence d'une œuvre (Générique) */
+.nx-lic{width:min(100%,460px);margin-top:10px;padding:16px 18px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);text-align:left;display:flex;flex-direction:column;gap:6px}
+.nx-lic-k{margin:0;font-size:10px;letter-spacing:.24em;opacity:.7}
+.nx-lic-n{margin:0;font-size:17px;font-weight:600}
+.nx-lic-n b{display:inline-block;min-width:30px;padding:2px 6px;margin-right:6px;border-radius:5px;border:1px solid currentColor;font:700 11px/1.4 "JetBrains Mono",monospace;text-align:center}
+.nx-lic-d{margin:0;font-size:14px;line-height:1.5;opacity:.88}
+.nx-lic ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
+.nx-lic li i{font-style:normal;margin-right:6px;font-weight:700}
+.nx-lic li.n{opacity:.6}
+.nx-lic a{font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px}

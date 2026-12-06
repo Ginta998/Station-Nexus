@@ -9,6 +9,7 @@ import ReleaseNext from "@/components/nexus/ReleaseNext";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
 import { IoShareSocialOutline, IoSearch, IoClose } from "react-icons/io5";
 import { IoChatbubbleOutline, IoFilmOutline, IoImagesOutline, IoJournalOutline, IoPlanetOutline, IoLockOpenOutline } from "react-icons/io5";
+import { licenseOf } from "@/lib/licenses";
 import { IoArrowBack, IoHeart, IoHeartOutline, IoCreateOutline, IoLockClosed, IoChevronBack, IoChevronForward, IoDownloadOutline, IoOpenOutline, IoLinkOutline, IoPlay, IoHomeOutline, IoExitOutline, IoChevronDown, IoGridOutline, IoListOutline, IoEllipsisHorizontal, IoDiscOutline, IoAdd, IoTrashOutline, IoPencil } from "react-icons/io5";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
@@ -134,7 +135,7 @@ export default function NexusWorld(p) {
     making.length > 0 && { k: "making", label: "Making of", desc: `${plural(making.length, "entrée", "entrées")} du journal de bord : les coulisses, les intentions, la fabrication.`, img: making.find((e) => e.cover)?.cover ? mediaUrl(making.find((e) => e.cover).cover) : null },
     item.embeds?.length > 0 && { k: "embeds", label: "Réseaux", desc: `${plural(item.embeds.length, "lien", "liens")} vers l'œuvre ailleurs.` },
     neighbors.length > 0 && { k: "neighbors", label: "Autres mondes", desc: "Passer directement dans l'univers d'une autre œuvre.", img: coverOf(neighbors[0]) },
-    creditsOf(item).length > 0 && { k: "credits", label: "Générique", desc: creditsOf(item).slice(0, 3).map((c) => `${c.role ? c.role + " : " : ""}${c.name}`).join(" · "), img: cover || bg },
+    { k: "credits", label: creditsOf(item).length ? "Générique" : "Licence", desc: creditsOf(item).length ? creditsOf(item).slice(0, 3).map((c) => `${c.role ? c.role + " : " : ""}${c.name}`).join(" · ") : `${licenseOf(item).n} : ${licenseOf(item).d}`, img: cover || bg },
     relOf(legacyRel(item.jaquette)) && { k: "collector", label: "Édition collector", desc: "L'objet relié : sa couverture, sa tranche à médaillons, son étui. Fais-le tourner.", img: cover || bg },
     { k: "support", label: "Soutenir", desc: "Faire vivre la station : les paliers, ce qu'ils donnent, et qui soutient déjà." },
   ].filter(Boolean), [item, making, trailer, neighbors, bg, cover]); // eslint-disable-line

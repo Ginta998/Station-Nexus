@@ -3734,12 +3734,24 @@ html[data-clair][data-bg-busy] .at-main>.at-view>* :is(h1,h2,h3,h4,p,label,small
 /* le plein écran doit sortir de la page : aucun parent ne doit créer de repère (transform, filtre, contain) */
 body.at-carnet-full :has(.at-carnet-frame.full){z-index:auto!important;isolation:auto!important;transform:none!important;animation:none!important;filter:none!important;contain:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important}
 body.at-carnet-full .bn-fab,body.at-carnet-full .rd-bar,body.at-carnet-full .at-scbar,body.at-carnet-full .at-sc-tab{display:none !important}
-.nx-essai-bar{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;max-width:calc(100vw - 20px);
-  background:color-mix(in srgb,var(--bg-secondary,#111) 82%,transparent);border:1px solid var(--border-c,rgba(255,255,255,.15));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 30px -14px #000;color:var(--text-primary,#fff);font-size:13px;white-space:nowrap}
-.nx-essai-bar span{overflow:hidden;text-overflow:ellipsis}
-.nx-essai-bar button{border:1px solid var(--border-c,rgba(255,255,255,.2));background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
-.nx-essai-bar button.pri{background:var(--brand,#3f86ff);border-color:transparent;color:#fff}
-@media (max-width:560px){.nx-essai-bar span b+*{display:none}}
+/* l'essai : une carte au début (ce que c'est, ce qu'on peut faire), puis une pastille en bas à droite qui ne couvre rien d'important */
+.nx-essai-ov{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg-primary,#000) 55%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:essIn .35s ease both}
+@keyframes essIn{from{opacity:0}to{opacity:1}}
+.nx-essai-card{width:min(520px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:26px 26px 22px;border-radius:16px;background:color-mix(in srgb,var(--bg-secondary,#111) 94%,transparent);border:1px solid var(--border-c,rgba(255,255,255,.15));box-shadow:0 30px 70px -30px #000;color:var(--text-primary,#fff)}
+.nx-essai-k{margin:0 0 10px;font:600 10.5px/1.2 "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--brand,#3f86ff)}
+.nx-essai-card h2{margin:0 0 8px;font-family:var(--font-display,inherit);font-size:clamp(26px,6vw,34px);line-height:1.05}
+.nx-essai-p{margin:0 0 18px;font-size:16px;line-height:1.5;color:var(--text-secondary,#ccc)}
+.nx-essai-h{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.nx-essai-card ul{margin:0 0 16px;padding-left:20px;list-style:disc;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5}
+.nx-essai-s{margin:0 0 18px;font-size:13.5px;line-height:1.5;color:var(--text-secondary,#bbb)}
+.nx-essai-a{display:flex;flex-wrap:wrap;gap:10px}
+.nx-essai-a button,.nx-essai-bar button{border:1px solid var(--border-c,rgba(255,255,255,.2));background:transparent;color:inherit;border-radius:999px;padding:10px 16px;font:inherit;font-size:14px;cursor:pointer}
+.nx-essai-a button.pri,.nx-essai-bar button.pri{background:var(--brand,#3f86ff);border-color:transparent;color:var(--on-brand,#fff);font-weight:600}
+.nx-essai-bar{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:6px;padding:5px;border-radius:999px;
+  background:color-mix(in srgb,var(--bg-secondary,#111) 88%,transparent);border:1px solid var(--border-c,rgba(255,255,255,.15));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 30px -14px #000;color:var(--text-primary,#fff);font-size:13px}
+.nx-essai-bar button{padding:7px 12px;font-size:12.5px}
+.nx-essai-bar .nx-essai-chip{border:0;display:flex;align-items:center;gap:7px;max-width:42vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nx-essai-chip i{font:700 9.5px/1 "JetBrains Mono",monospace;font-style:normal;letter-spacing:.16em;padding:4px 6px;border-radius:5px;background:var(--brand,#3f86ff);color:var(--on-brand,#fff)}
 .nx-carnet-page{position:fixed;inset:0;z-index:3000;background:var(--bg-primary,#111)}
 .nx-carnet-page iframe{display:block;width:100%;height:100%;border:0}
 body.nx-carnet-open .cb-root,body.nx-carnet-open .yt-mini,body.nx-carnet-open .lg-foot{display:none !important}

@@ -1,6 +1,23 @@
 {
- "version": "1.3.3",
+ "version": "1.3.4",
  "patches": [
+  {
+   "v": "1.3.4",
+   "date": "2026-12-07",
+   "title": "La page qui tourne comme dans le Carnet, des essais expliqués, et la licence de chaque œuvre",
+   "groups": {
+    "Nouveau": [
+     "Licence et droits d'auteur pour chaque œuvre, façon itch.io : Tous droits réservés (par défaut), Usage personnel, les Creative Commons (BY, BY-SA, BY-NC, BY-NC-SA, BY-ND, BY-NC-ND, CC0) ou Licence commerciale sur demande. Le choix se fait dans « Crédits et licence », avec une précision libre ; le monde de l'œuvre l'affiche en clair (partager, modifier, usage commercial) avec le lien vers le texte officiel.",
+     "Chaque essai s'ouvre sur une carte : ce qu'est l'artefact, ce qu'on peut y essayer, et que rien n'est gardé. Ensuite, une petite pastille « ESSAI » en bas à droite rouvre la carte, installe ou ferme, sans jamais couvrir les boutons de l'appli."
+    ],
+    "Amélioré": [
+     "Format livre : le feuillet tourne comme dans le Carnet. Il se courbe pendant qu'il tourne, une ombre court sur la page d'en face, il suit le doigt ou la souris, puis il se pose et le papier frémit un instant.",
+     "L'essai d'Alexandrie ne range que quelques livres de salles différentes : plus léger, plus clair.",
+     "Nexus Shop : les Nouveautés gardent leur description ; les lots de thèmes se présentent eux aussi en vitrine, à la même taille (plus de grand vide sous les cartes) ; « Fais-la tourner » est détaché de la cartouche ; plus d'air partout ; lumière des vitrines neutre.",
+     "Matérialisation : l'onde et le halo autour de l'anneau sont retirés."
+    ]
+   }
+  },
   {
    "v": "1.3.3",
    "date": "2026-12-06",

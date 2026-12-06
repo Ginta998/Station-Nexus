@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { BOOKS as BUNDLED } from "@/data/alexandrie";
 import VERSIONS_BUNDLED from "@/data/alexandrie/versions.json";
+import { ESSAI } from "@/lib/essai/boot";
 
 // Alexandrie à jour sans republier la Station : « Actualiser la bibliothèque » va chercher les livres
 // sur GitHub (branche main, fichier frontend/public/alexandrie/livres.json écrit par tools/dates_livres.py)
@@ -20,15 +21,18 @@ const idb = (mode, fn) => new Promise((res, rej) => {
   } catch (e) { rej(e); }
 });
 
+// l'essai d'Alexandrie : quelques livres seulement, de salles différentes (plus léger, plus clair)
+const ESSAI_LIVRES = ["nietzsche", "hokusai", "dune", "outer-wilds", "miyazaki", "kurosawa", "bach", "evangelion"];
+const BASE = ESSAI ? BUNDLED.filter((b) => ESSAI_LIVRES.includes(b.id)) : BUNDLED;
 let LIVE = null; // { at, sha, versions, books }
 const subs = new Set(); const emit = () => subs.forEach((f) => f());
-idb("readonly", (s) => s.get(KEY)).then((v) => { if (v?.books) { LIVE = v; emit(); } }).catch(() => {});
+if (!ESSAI) idb("readonly", (s) => s.get(KEY)).then((v) => { if (v?.books) { LIVE = v; emit(); } }).catch(() => {});
 
 // Le catalogue : les livres de la Station, remplacés par leur version de GitHub quand elle est différente, puis les nouveaux
-let cache = { live: undefined, books: BUNDLED, versions: VERSIONS_BUNDLED };
+let cache = { live: undefined, books: BASE, versions: VERSIONS_BUNDLED };
 const compute = () => {
   if (cache.live === LIVE) return cache;
-  if (!LIVE) { cache = { live: LIVE, books: BUNDLED, versions: VERSIONS_BUNDLED }; return cache; }
+  if (!LIVE) { cache = { live: LIVE, books: BASE, versions: VERSIONS_BUNDLED }; return cache; }
   const byId = new Map(LIVE.books.map((b) => [b.id, b]));
   const books = BUNDLED.map((b) => byId.get(b.id) || b);
   const known = new Set(BUNDLED.map((b) => b.id));

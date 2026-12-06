@@ -11,7 +11,7 @@ import re
 import asyncio
 import resend
 from pathlib import Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional, Dict, Any
 import uuid
 from datetime import datetime, timezone, timedelta
@@ -222,12 +222,18 @@ class Creation(BaseModel):
     intention_images: List[str] = Field(default_factory=list)  # base64 making-of images
     intention_file_id: str = ""          # media_assets id of a downloadable dossier
     intention_file_name: str = ""
+    # licence de l'œuvre (droits d'auteur), façon itch.io : une licence par défaut, jamais à chercher
+    license: Optional[str] = ""        # "" = celle de la Station (par défaut : tous droits réservés)
+    license_note: Optional[str] = ""   # précision de l'artiste (ex. « usage en classe autorisé »)
     has_intention: bool = False          # computed for list responses
     locked: bool = False                # computed for the requesting user: no access to paid content
     owned: bool = False                 # computed: current user owns this creation (unit purchase)
     next_release: Optional[Dict[str, Any]] = None  # calculé : la prochaine sortie programmée (compte à rebours)
     created_at: str = Field(default_factory=now_iso)
     updated_at: str = Field(default_factory=now_iso)
+
+
+LICENSES = {"tous-droits", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa", "cc-by-nd", "cc-by-nc-nd", "cc0", "perso", "commerciale"}
 
 
 class CreationInput(BaseModel):
@@ -284,6 +290,19 @@ class CreationInput(BaseModel):
     intention_images: List[str] = Field(default_factory=list)
     intention_file_id: str = ""
     intention_file_name: str = ""
+    # licence de l'œuvre (droits d'auteur), façon itch.io : une licence par défaut, jamais à chercher
+    license: Optional[str] = ""        # "" = celle de la Station (par défaut : tous droits réservés)
+    license_note: Optional[str] = ""   # précision de l'artiste (ex. « usage en classe autorisé »)
+
+    @field_validator("license")
+    @classmethod
+    def _lic(cls, v):
+        return v if v in LICENSES else ""
+
+    @field_validator("license_note")
+    @classmethod
+    def _lic_note(cls, v):
+        return re.sub(r"[<>]", "", re.sub(r"<[^>]*>", "", str(v or ""))).strip()[:300]
 
 
 class Category(BaseModel):

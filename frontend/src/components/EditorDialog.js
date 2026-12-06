@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LICENSES, DEFAULT_LICENSE } from "@/lib/licenses";
 import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
 import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline } from "react-icons/io5";
@@ -27,7 +28,7 @@ import "@/components/editor.css";
 const empty = {
   univers: "",
   title: "", kanji: "", category: "livres", tagline: "", synopsis: "",
-  poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [],
+  poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [], license: "", license_note: "",
   launch_type: "reader", launch_label: "Lancer",
   launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, status: "",
   intention_enabled: false, intention_title: "Intentions de l'auteur", intention_text: "", intention_images: [], intention_file_id: "", intention_file_name: "",
@@ -53,7 +54,7 @@ const LAUNCH = [
   ["info", "Info", "Présentation seulement", IoInformationCircleOutline],
 ];
 const SECTIONS = [
-  ["id", "Identité"], ["world", "Monde"], ["themes", "Thèmes"], ["content", "Contenu"], ["objet", "Objet et reliure"], ["media", "Médias"], ["credits", "Crédits"], ["sound", "Son"], ["publish", "Publication"],
+  ["id", "Identité"], ["world", "Monde"], ["themes", "Thèmes"], ["content", "Contenu"], ["objet", "Objet et reliure"], ["media", "Médias"], ["credits", "Crédits et licence"], ["sound", "Son"], ["publish", "Publication"],
 ];
 export const CREDIT_ROLES = ["Illustrations", "Écriture", "Couverture", "Musique", "Montage", "Voix", "Animation", "Avec l'aimable autorisation de", "Réalisation", "Scénario", "Couleurs", "Lettrage", "Traduction", "Correction", "Image", "Son", "Inspiration"];
 const SWATCHES = ["#e8473f", "#f99e1a", "#e3c48d", "#3fbf7f", "#2bb3c0", "#4d8dff", "#9b6bff", "#f2f2f2"];
@@ -625,6 +626,12 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           </div>
         ))}
         <button type="button" className="rl-btn" onClick={() => addCredit("")} data-testid="editor-credit-add"><IoAddOutline /> Ajouter une personne</button>
+        <p className="rl-sub" style={{ marginTop: 26 }}><b>Licence et droits d'auteur</b><span>Ce que le public a le droit de faire de ton œuvre. Sans choix, c'est « Tous droits réservés ». Elle s'affiche dans le Générique.</span></p>
+        <div className="rl-lic" role="radiogroup" aria-label="Licence">{LICENSES.map((l) => (
+          <button type="button" key={l.k} role="radio" aria-checked={(form.license || DEFAULT_LICENSE) === l.k} className={"rl-lic-o" + ((form.license || DEFAULT_LICENSE) === l.k ? " on" : "")} onClick={() => set("license", l.k === DEFAULT_LICENSE ? "" : l.k)} data-testid={`editor-license-${l.k}`}>
+            <b><i>{l.s}</i>{l.n}</b><span>{l.d}</span>
+          </button>))}</div>
+        <input className="rl-in" value={form.license_note || ""} onChange={(e) => set("license_note", e.target.value.slice(0, 300))} placeholder="Une précision (facultatif) : « usage en classe autorisé », « contacte-moi pour une licence »…" data-testid="editor-license-note" />
       </>
     ),
     sound: (

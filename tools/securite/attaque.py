@@ -102,6 +102,13 @@ if atok:
     chk("lien interne piégé refusé",it.get("url","")=="")
     r=c.put("/api/atelier/config",json={"shop":{"promos":[{"h":"z"*64,"pct":50},{"code":"A","pct":500}],"sale":{"carnet":150,"<x>":10}}},headers=A)
     j=c.get("/api/shop").json();chk("empreinte promo invalide et remise absurde refusées",j["promos"]==[] and j["sale"]=={})
+# 13 la licence d'une œuvre : seule une licence connue passe, la précision sans HTML
+if atok:
+    r=c.post("/api/creations",json={"title":"Test licence","category":"films","license":"<script>","license_note":"<b>usage</b> <img src=x onerror=alert(1) libre"},headers=A)
+    j=r.json() if r.status_code<300 else {}
+    chk(f"licence inconnue refusée, précision nettoyée ({r.status_code})",r.status_code<300 and j.get("license")=="" and "<" not in (j.get("license_note") or "") and ">" not in (j.get("license_note") or ""))
+    r=c.post("/api/creations",json={"title":"Test licence 2","category":"films","license":"cc-by-nc"},headers=A)
+    chk("licence Creative Commons acceptée",r.status_code<300 and r.json().get("license")=="cc-by-nc")
 r=c.post("/api/shop/reviews",json={"item":"carnet","rating":5,"text":"super"});chk(f"avis sans compte refusé ({r.status_code})",r.status_code==401)
 r=c.post("/api/shop/reviews",json={"item":"carnet","rating":5,"text":"<script>x</script>Top"},headers={"Authorization":f"Bearer {tok}"});chk(f"avis avec compte accepté ({r.status_code})",r.status_code==201 and "<script>" not in r.text)
 c.post("/api/shop/reviews",json={"item":"carnet","rating":3,"text":"bis"},headers={"Authorization":f"Bearer {tok}"})

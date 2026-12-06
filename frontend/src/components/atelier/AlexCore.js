@@ -768,42 +768,51 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const [ghostOn, setGhostOn] = useState(false);
   const flipR = useRef(null); const flipAnim = useRef(null);
   useEffect(() => { if (!paper || ghostOn) return undefined; const t = setTimeout(() => setGhostOn(true), 1600); return () => clearTimeout(t); }, [paper, ghostOn]);
-  const runFlip = (dir, from, to) => {
-    const w = flipR.current; if (!w || !flow.current) return false;
-    const [under, leaf] = [w.querySelector(".pl-under"), w.querySelector(".pl-leaf")]; const [fr, bk] = leaf.querySelectorAll(".pl-face");
-    const gs = (el) => el.querySelector(".pl-ghost"); const g = geom(); const single = g.p === 1;
-    const colh = flow.current.style.getPropertyValue("--colh"); const at = (el, sp) => { const f = gs(el); if (colh) f.style.setProperty("--colh", colh); f.scrollLeft = Math.round(sp * g.step); };
-    flipAnim.current?.forEach((a) => a.cancel());
-    try { const bs = getComputedStyle(bookEl.current); [under, fr, bk].forEach((el) => { el.style.backgroundColor = bs.backgroundColor; el.style.backgroundImage = bs.backgroundImage; el.style.backgroundSize = bs.backgroundSize; el.style.color = bs.color; }); } catch (_) { /* rien */ }
-    w.classList.remove("on"); void w.offsetWidth;
-    const L = "inset(0 50% 0 0)", Rr = "inset(0 0 0 50%)", ALL = "none";
-    let kf, origin, shadeF, shadeB;
-    if (!single) {
-      at(under, from); under.style.clipPath = dir > 0 ? L : Rr; under.style.display = "";
-      at(fr, from); fr.style.clipPath = dir > 0 ? Rr : L;
-      at(bk, to); bk.style.clipPath = dir > 0 ? L : Rr; bk.style.display = "";
-      origin = "50% 50%"; kf = [{ transform: "rotateY(0deg)" }, { transform: `rotateY(${dir > 0 ? -180 : 180}deg)` }];
-    } else if (dir > 0) { // téléphone : la page s'envole vers la gauche et découvre la suivante
-      under.style.display = "none"; at(fr, from); fr.style.clipPath = ALL; bk.style.display = "none";
-      origin = "0 50%"; kf = [{ transform: "rotateY(0deg)", opacity: 1 }, { transform: "rotateY(-108deg)", opacity: 1, offset: .82 }, { transform: "rotateY(-118deg)", opacity: 0 }];
-    } else { // téléphone, retour : la page précédente revient se poser sur celle-ci
-      at(under, from); under.style.clipPath = ALL; under.style.display = ""; at(fr, to); fr.style.clipPath = ALL; bk.style.display = "none";
-      origin = "0 50%"; kf = [{ transform: "rotateY(-118deg)", opacity: 0 }, { transform: "rotateY(-108deg)", opacity: 1, offset: .18 }, { transform: "rotateY(0deg)", opacity: 1 }];
-    }
-    shadeF = single && dir < 0 ? [{ opacity: .45 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: .42 }];
-    shadeB = [{ opacity: .38 }, { opacity: 0 }];
-    leaf.style.transformOrigin = origin; w.classList.add("on");
-    const T = single ? 560 : 760; const ease = "cubic-bezier(.45,.05,.25,1)";
-    const cast = w.querySelector(".pl-cast"); cast.style.left = single || dir > 0 ? "50%" : "0"; cast.style.right = single || dir < 0 ? (single ? "0" : "50%") : "0"; if (single) cast.style.left = "0";
-    const anims = [leaf.animate(kf, { duration: T, easing: ease, fill: "forwards" }),
-      fr.querySelector(".pl-shade").animate(shadeF, { duration: T, easing: ease, fill: "forwards" }),
-      bk.querySelector(".pl-shade").animate(shadeB, { duration: T, easing: ease, fill: "forwards" }),
-      cast.animate([{ opacity: .5 }, { opacity: 0 }], { duration: T, easing: "ease-out", fill: "forwards" })];
-    flipAnim.current = anims;
-    anims[0].onfinish = () => { w.classList.remove("on"); anims.forEach((a) => a.cancel());
-      try { bookEl.current?.animate([{ transform: "translateY(0)" }, { transform: "translateY(1.5px)" }, { transform: "translateY(0)" }], { duration: 260, easing: "ease-out" }); } catch (_) { /* rien */ } };
-    return true;
+  // Le feuillet, comme dans le Carnet : il est en deux segments (près du dos, puis le bord) ; le bord se courbe pendant qu'il
+  // tourne, une ombre court sur la page d'en face, il suit le doigt, puis il se pose et le papier frémit un instant.
+  // Faces : quatre copies inertes du texte (recto et verso de chaque segment) et une cinquième pour la page qu'on quitte.
+  const leafR = useRef(null);
+  const prepLeaf = (dir, from, to) => {
+    const w = flipR.current; if (!w || !flow.current) return null;
+    const g = geom(); const single = g.p === 1; const BW = w.clientWidth, BH = w.clientHeight; if (!BW || !BH) return null;
+    const under = w.querySelector(".pl-under"), leaf = w.querySelector(".pl-leaf"); const segIn = leaf.querySelector(".pl-seg.in"), segOut = leaf.querySelector(".pl-seg.out");
+    const F = { inF: segIn.querySelector(":scope > .pl-face.f"), inB: segIn.querySelector(":scope > .pl-face.b"), outF: segOut.querySelector(".pl-face.f"), outB: segOut.querySelector(".pl-face.b") };
+    const colh = flow.current.style.getPropertyValue("--colh");
+    const h = single ? 0 : BW / 2, W = single ? BW : BW / 2;
+    try { const bs = getComputedStyle(bookEl.current); [under, ...Object.values(F)].forEach((el) => { el.style.backgroundColor = bs.backgroundColor; el.style.backgroundImage = bs.backgroundImage; el.style.backgroundSize = `${BW}px ${BH}px`; el.style.color = bs.color; }); } catch (_) { /* rien */ }
+    const put = (face, X, sp) => { const gh = face.querySelector(".pl-ghost"); gh.style.left = -X + "px"; gh.style.width = BW + "px"; gh.style.height = BH + "px"; if (colh) gh.style.setProperty("--colh", colh); gh.scrollLeft = Math.round(sp * g.step); face.style.backgroundPosition = `${-X}px 0`; };
+    const fr = dir > 0 ? from : to, bk = dir > 0 ? to : from;
+    put(F.inF, h, fr); put(F.outF, h + W / 2, fr); put(F.inB, h - W / 2, bk); put(F.outB, h - W, bk);
+    if (single && dir > 0) under.style.display = "none";
+    else { under.style.display = ""; under.style.clipPath = single ? "none" : dir > 0 ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)"; put(under, 0, from); }
+    leaf.style.left = h + "px"; leaf.style.width = W + "px";
+    const shades = [...leaf.querySelectorAll(".pl-shade")]; const cast = w.querySelector(".pl-cast");
+    flipAnim.current && cancelAnimationFrame(flipAnim.current);
+    w.classList.add("on");
+    const L = { dir, from, to, single, W, h, p: dir > 0 ? 0 : 1, drag: false,
+      set(p, extra = 0) { L.p = p; const curl = (Math.sin(p * Math.PI) * (L.drag ? 24 : single ? 26 : 16) + extra) * (dir < 0 ? -1 : 1);
+        leaf.style.transform = `rotateY(${-180 * p}deg)`; segOut.style.transform = `rotateY(${-curl}deg)`;
+        leaf.style.opacity = single ? (p > 0.72 ? Math.max(0, (1 - p) / 0.28) : 1).toFixed(3) : "";
+        const sn = Math.sin(p * Math.PI); shades.forEach((x) => { x.style.opacity = (sn * 0.7).toFixed(3); });
+        if (sn < 0.01) { cast.style.opacity = 0; return; }
+        const toLeft = p > 0.5; const cw = Math.abs(Math.cos(p * Math.PI)) * W; cast.style.left = (toLeft ? h - W : h) + "px"; cast.style.width = W + "px"; cast.style.right = "auto";
+        cast.style.background = toLeft ? `linear-gradient(270deg,rgba(0,0,0,0) 0,rgba(0,0,0,.3) ${Math.max(1, (W - cw) / W * 100 - 1)}%,rgba(0,0,0,0) ${Math.min(100, (W - cw) / W * 100 + 18)}%)` : `linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,.3) ${Math.max(1, cw / W * 100 - 1)}%,rgba(0,0,0,0) ${Math.min(100, cw / W * 100 + 18)}%)`;
+        cast.style.opacity = (sn * 0.9).toFixed(3); },
+      end() { w.classList.remove("on"); cast.style.opacity = 0; leaf.style.opacity = ""; leafR.current = null;
+        try { bookEl.current?.animate([{ transform: "translateY(0)" }, { transform: "translateY(1.2px)" }, { transform: "translateY(0)" }], { duration: 240, easing: "ease-out" }); } catch (_) { /* rien */ } } };
+    L.set(L.p); leafR.current = L; return L;
   };
+  // la page tombe avec son poids, puis le papier frémit (même minutage que le Carnet)
+  const animLeaf = (L, to, done) => {
+    const from = L.p; const dur = L.single ? (320 + 640 * Math.abs(to - from)) : (240 + 480 * Math.abs(to - from)); const t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur); const e = L.single ? (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 2.4); L.set(from + (to - from) * e);
+      if (k < 1) { flipAnim.current = requestAnimationFrame(step); return; }
+      L.drag = false; const t1 = performance.now(); const amp = 5.5 * (to ? 1 : -1);
+      const wob = (n2) => { const t = (n2 - t1) / 1000; if (t > 0.42) { L.set(to); L.end(); done && done(); return; } L.set(to, amp * Math.sin(t * 26) * Math.exp(-t * 9)); flipAnim.current = requestAnimationFrame(wob); };
+      flipAnim.current = requestAnimationFrame(wob); };
+    flipAnim.current = requestAnimationFrame(step);
+  };
+  const runFlip = (dir, from, to) => { const L = prepLeaf(dir, from, to); if (!L) return false; animLeaf(L, dir > 0 ? 1 : 0); return true; };
   useEffect(() => { // polices de l'identité du livre qui ne sont pas embarquées
     if (!look) return;
     [look.d, look.r].filter((f) => WEB_FONTS.includes(f) || look.web?.includes(f)).forEach((f) => { const id = "axf-" + f.replace(/\W/g, ""); if (document.getElementById(id)) return; const l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; l.href = fontHref(f); document.head.appendChild(l); });
@@ -919,6 +928,20 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
         if (fmt !== "livre") setTimeout(() => { const fl = flow.current; try { fl?.animate?.(fmt === "vhs" ? VHS_KF : VINYL_KF, fmt === "vhs" ? { duration: 340, easing: "linear" } : { duration: 520, easing: "cubic-bezier(.25,.7,.3,1)" }); } catch (_) {} }, 200);
       }
     } else if (flow.current) { const g = geom(); flow.current.scrollTo({ left: Math.round(spread * g.step), behavior: "smooth" }); anim.current = setTimeout(() => { anim.current = 0; }, 420); } };
+  // Au doigt ou à la souris, en format livre : on attrape le feuillet et il suit, comme dans le Carnet
+  const paperDrag = () => paper && ghostOn && !fixR.current && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const leafMove = (d, dx) => {
+    if (!d.leaf) { const dir = dx < 0 ? 1 : -1; const n = Math.max(0, Math.min(pages - 1, spread + dir * per)); if (n === spread) return; clearTimeout(anim.current); anim.current = 0;
+      const L = prepLeaf(dir, spread, n); if (!L) return; L.drag = true; d.leaf = L; setPage(n); }
+    const L = d.leaf; const span = (flipR.current?.clientWidth || 600) * (L.single ? 0.75 : 0.5);
+    const pr = Math.max(0, Math.min(1, (L.dir > 0 ? -dx : dx) / span)); const target = L.dir > 0 ? pr : 1 - pr; L.drag = true; L.set(L.p + (target - L.p) * 0.6);
+  };
+  const leafEnd = (d, dx, dt) => {
+    const L = d.leaf; const v = dx / Math.max(1, dt); let done = L.dir > 0 ? L.p > 0.5 : L.p < 0.5;
+    if (L.dir > 0 && v < -0.35) done = true; if (L.dir < 0 && v > 0.35) done = true; if (L.dir > 0 && v > 0.35) done = false; if (L.dir < 0 && v < -0.35) done = false;
+    if (done) { turnFx(L.dir); animLeaf(L, L.dir > 0 ? 1 : 0); }
+    else animLeaf(L, L.dir > 0 ? 0 : 1, () => setPage(L.from));
+  };
   // À la souris : on attrape la page et on la fait glisser, comme au doigt. Au pavé tactile : un glissement horizontal à deux doigts.
   const onMouseDown = (e) => {
     if (fixR.current) return;
@@ -926,9 +949,10 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     drag.current = { x: e.clientX, y: e.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false };
     const move = (ev) => { const d = drag.current; if (!d || !flow.current) return; const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
       if (!d.on && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { d.on = true; document.body.classList.add("ax-grabbing"); window.getSelection?.()?.removeAllRanges(); }
-      if (d.on) ev.preventDefault(); };
+      if (d.on) { ev.preventDefault(); if (paperDrag()) leafMove(d, dx); } };
     const up = (ev) => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); document.body.classList.remove("ax-grabbing");
       const d = drag.current; drag.current = null; if (!d?.on) return; const dx = ev.clientX - d.x, dt = Date.now() - d.t; const fast = Math.abs(dx) / Math.max(1, dt) > 0.35;
+      if (d.leaf) { leafEnd(d, dx, dt); return; } if (paperDrag()) return;
       if (Math.abs(dx) > 50 || (fast && Math.abs(dx) > 25)) go(dx < 0 ? 1 : -1); };
     window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
   };
@@ -936,15 +960,18 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; const w = wheel.current; const now = Date.now();
     if (now < w.lock) return; w.x += e.deltaX; if (Math.abs(w.x) > 70) { go(w.x > 0 ? 1 : -1); w.x = 0; w.lock = now + 550; }
   };
-  const onTouchStart = (e) => { if (fixR.current) return; cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
+  const onTouchStart = (e) => { if (fixR.current) return; if (leafR.current && !leafR.current.drag) return; cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
   const onTouchMove = (e) => {
     const d = drag.current; if (!d || !flow.current) return; const t = e.touches[0]; const dx = t.clientX - d.x, dy = t.clientY - d.y;
     if (!d.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) d.on = true;
+    if (d.on && paperDrag()) { leafMove(d, dx); return; }
     if (d.on && !(paper && ghostOn)) { const atEdge = (dx > 0 && spread === 0) || (dx < 0 && spread + per >= pages); flow.current.scrollLeft = d.base - dx * (atEdge ? 0.25 : 1); }
   };
   const onTouchEnd = (e) => {
     if (fixR.current) return;
     const d = drag.current; drag.current = null; if (!d) return; const t = e.changedTouches[0]; const dx = t.clientX - d.x, dt = Date.now() - d.t;
+    if (d.leaf) { leafEnd(d, dx, dt); return; }
+    if (d.on && paperDrag()) return;
     if (d.on) { const fast = Math.abs(dx) / Math.max(1, dt) > 0.35; go(Math.abs(dx) > (flow.current?.clientWidth || 300) * 0.22 || (fast && Math.abs(dx) > 30) ? (dx < 0 ? 1 : -1) : 0); return; }
     // toucher les bords de la page la tourne (sauf sur un lien, une vidéo, une image)
     if (Math.abs(dx) < 8 && dt < 400 && !e.target.closest?.("a,button,iframe,input,textarea,figure,.ax-yt-ed")) { const r = e.currentTarget.getBoundingClientRect(); const x = (t.clientX - r.left) / r.width; if (x > 0.66) go(1); else if (x < 0.34) go(-1); }
@@ -1078,7 +1105,10 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
           {paper && ghostOn && <div className="ax-flipwrap" ref={flipR} aria-hidden="true" inert="">
             <div className="pl-under"><div className="ax-flow pl-ghost">{body}</div></div>
             <i className="pl-cast" />
-            <div className="pl-leaf"><div className="pl-face f"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div><div className="pl-face b"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div></div>
+            <div className="pl-leaf"><div className="pl-seg in">
+              <div className="pl-face f"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div><div className="pl-face b"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div>
+              <div className="pl-seg out"><div className="pl-face f"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div><div className="pl-face b"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div></div>
+            </div></div>
           </div>}
           <div className={"ax-flow" + (fix ? " ax-fixing" : "")} ref={flow} onScroll={() => { try { if (drag.current?.on || anim.current) return; const g = geom(); const want = Math.round(spread * g.step); if (Math.abs(g.el.scrollLeft - want) > 2) g.el.scrollLeft = want; } catch (_) {} }}>
             <Fragment key={fixGen}>{body}</Fragment>

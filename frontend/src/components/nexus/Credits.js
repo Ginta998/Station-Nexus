@@ -1,4 +1,5 @@
 import "@/components/nexus/nexus.css";
+import { licenseOf, DEFAULT_LICENSE } from "@/lib/licenses";
 // Les crédits d'une œuvre : qui a travaillé dessus, ou l'artiste dont elle utilise le travail.
 // Gardés dans la création : credits = [{ name, role, link }]
 export const creditsOf = (it) => (it?.credits || []).filter((c) => (c?.name || "").trim());
@@ -28,6 +29,22 @@ export function CreditsRoll({ it }) {
       {g.map(([r, cs]) => (
         <div key={r} className="nx-roll-g"><p className="mono">{r}</p>{cs.map((c, j) => <b key={j}><Name c={c} /></b>)}</div>
       ))}
+      <LicenseBox it={it} />
+    </div>
+  );
+}
+
+// La licence de l'œuvre : ce que le public a le droit d'en faire, en clair (jamais à chercher)
+export function LicenseBox({ it, compact = false }) {
+  const L = licenseOf(it); const Y = (ok, t) => <li className={ok ? "y" : "n"}><i aria-hidden="true">{ok ? "✓" : "✕"}</i>{t}</li>;
+  return (
+    <div className={"nx-lic" + (compact ? " c" : "")} data-testid="license-box">
+      <p className="mono nx-lic-k">LICENCE{!it?.license || it.license === DEFAULT_LICENSE ? " · PAR DÉFAUT" : ""}</p>
+      <p className="nx-lic-n"><b>{L.s}</b> {L.n}</p>
+      <p className="nx-lic-d">{L.d}</p>
+      {!compact && <ul>{Y(L.ok.partage, "Partager")}{Y(L.ok.modif, "Modifier, adapter")}{Y(L.ok.commerce, "Usage commercial")}</ul>}
+      {it?.license_note && <p className="nx-lic-d"><em>{it.license_note}</em></p>}
+      {L.url && <a href={L.url} target="_blank" rel="noopener noreferrer">Lire le texte officiel</a>}
     </div>
   );
 }
