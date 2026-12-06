@@ -118,6 +118,16 @@ En 2017, le label Empire of Signs réédite Music for Nine Postcards. Puis Green
 
 Il y a quelque chose de touchant dans ce retour. Une musique conçue pour être discrète, presque invisible, pour des musées, des maisons témoins, des produits de beauté, est devenue l'objet d'un culte. Des jeunes du monde entier l'écoutent pour étudier, pour travailler, pour se calmer, pour s'endormir. Elle remplit exactement le rôle que Yoshimura avait imaginé : rendre l'environnement plus doux. Mais à l'échelle de la planète.
 
+# Comment l'écouter
+
+On écoute mal cette musique si on l'écoute comme une chanson. Si tu attends un refrain, une montée, un moment fort, tu vas t'ennuyer et passer au morceau suivant. Il faut faire autrement.
+
+@art g 4
+
+Mets un album de Yoshimura en fond, pas trop fort, pendant que tu fais autre chose : dessiner, lire, ranger ta chambre, regarder par la fenêtre. Ne t'en occupe pas. Laisse-le faire. Au bout d'un moment, tu remarqueras que la pièce a changé. Que la lumière semble plus douce, que tes gestes sont plus lents, que tes pensées se sont calmées. Puis, un peu plus tard, une mélodie t'attrapera au passage, et tu t'arrêteras quelques secondes pour l'écouter vraiment, avant de reprendre ce que tu faisais.
+
+C'est exactement ce que Yoshimura voulait : une musique qui ne s'impose pas, qui accompagne, et qui, de temps en temps, se laisse découvrir. Comme un ami silencieux assis dans la même pièce que toi.
+
 # Ce que Yoshimura raconte
 
 Voici ce que tu peux garder de cet homme discret.
