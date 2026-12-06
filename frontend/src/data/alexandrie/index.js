@@ -96,6 +96,7 @@ import roisDesOmbres from "./rois-des-ombres";
 import outlawStar from "./outlaw-star";
 import joeHisaishi from "./joe-hisaishi";
 import fullmetalAlchemist from "./fullmetal-alchemist";
+import daftPunk from "./daft-punk";
 import publicEnemy from "./public-enemy";
 import mfDoom from "./mf-doom";
 import jDilla from "./j-dilla";
@@ -115,7 +116,7 @@ import claymore from "./claymore";
 import manhunt from "./manhunt";
 
 export { ROOMS, TYPES, parseBook, readingTime } from "./meta";
-export const BOOKS = [nietzsche, hegel, stavisky, boulanger, robespierre, dreyfus, commune, cleopatre, tarkovski, bresson, kitano, hokusai, quatrevingtTreize, bushido, infini, bloodborne, eldenRing, dune, meridien, soma, psychoPass, signalis, hellraiser, deusEx, ff13, xenoblade, skyrim, airGear, darkSouls, hollowKnight, nier, berserk, outerWilds, evangelion, discoElysium, madeInAbyss, sekiro, pathologic, rainWorld, lain, limbo, inside, shadowColossus, silentHill2, akira, blame, hyperLight, kentucky, ergoProxy, planescape, darkwood, dorohedoro, texhnolyze, stalker, alien, bladeRunner, fearHunger, warhammer, twinPeaks, madMax, hordeContrevent, hyperion, gormenghast, annihilation, nouveauSoleil, fondation, nausicaa, lumumba, kimpaVita, kongo, ff12, ff14, toussaint, soundiata, saintJust, danton, rumbaCongolaise, meroe, musashi, ramanujan, spinoza, moebius, deadSpace, guru, roisDesOmbres, outlawStar, joeHisaishi, fullmetalAlchemist, publicEnemy, mfDoom, jDilla, ryuichiSakamoto, felaKuti, wongKarWai, kubrick, ozu, hagakure, kentaroMiura, miyazaki, satoshiKon, kurosawa, katsuhiroOtomo, gantz, claymore, manhunt, rodriguez, wuTang, nwa, michaelJackson, mozart, debussy];
+export const BOOKS = [nietzsche, hegel, stavisky, boulanger, robespierre, dreyfus, commune, cleopatre, tarkovski, bresson, kitano, hokusai, quatrevingtTreize, bushido, infini, bloodborne, eldenRing, dune, meridien, soma, psychoPass, signalis, hellraiser, deusEx, ff13, xenoblade, skyrim, airGear, darkSouls, hollowKnight, nier, berserk, outerWilds, evangelion, discoElysium, madeInAbyss, sekiro, pathologic, rainWorld, lain, limbo, inside, shadowColossus, silentHill2, akira, blame, hyperLight, kentucky, ergoProxy, planescape, darkwood, dorohedoro, texhnolyze, stalker, alien, bladeRunner, fearHunger, warhammer, twinPeaks, madMax, hordeContrevent, hyperion, gormenghast, annihilation, nouveauSoleil, fondation, nausicaa, lumumba, kimpaVita, kongo, ff12, ff14, toussaint, soundiata, saintJust, danton, rumbaCongolaise, meroe, musashi, ramanujan, spinoza, moebius, deadSpace, guru, roisDesOmbres, outlawStar, joeHisaishi, fullmetalAlchemist, daftPunk, publicEnemy, mfDoom, jDilla, ryuichiSakamoto, felaKuti, wongKarWai, kubrick, ozu, hagakure, kentaroMiura, miyazaki, satoshiKon, kurosawa, katsuhiroOtomo, gantz, claymore, manhunt, rodriguez, wuTang, nwa, michaelJackson, mozart, debussy];
 
 const up = (room, type, title, sub, format) => ({ id: "up-" + title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-"), room, type, title, sub, format: format || (room === "lore" ? "vhs" : room === "musique" ? "vinyle" : "livre") });
 export const UPCOMING = [
@@ -128,7 +129,7 @@ export const UPCOMING = [
   up("cinema", "recit", "Le Nouvel Hollywood", "Dix ans où les fous ont eu les clés"), up("cinema", "recit", "La Nouvelle Vague", "Caméra à l'épaule"), up("cinema", "pensee", "Bergman", "Les visages"),
   up("cinema", "apprentissage", "Le montage", "D'Eisenstein à Murch"),
   up("cinema", "pensee", "Béla Tarr", "Le temps d'après"), // Musique : des plus connus aux plus cachés
-  up("musique", "pensee", "Bach", "Le cantor de Leipzig"), up("musique", "pensee", "Nina Simone", "La colère et la grâce"), up("musique", "recit", "Daft Punk", "Les robots de Paris"), up("musique", "pensee", "Erik Satie", "Le velours et l'ennui"), up("musique", "recit", "Robert Johnson", "Le carrefour"),
+  up("musique", "pensee", "Bach", "Le cantor de Leipzig"), up("musique", "pensee", "Nina Simone", "La colère et la grâce"), up("musique", "pensee", "Erik Satie", "Le velours et l'ennui"), up("musique", "recit", "Robert Johnson", "Le carrefour"),
   up("musique", "recit", "Nick Drake", "Trois albums dans le silence"), up("musique", "recit", "Moondog", "Le Viking de la 6e Avenue"),
   up("musique", "recit", "Lili Boulanger", "Vingt-quatre ans pour tout écrire"), up("musique", "pensee", "Hildegard von Bingen", "La lumière vivante"), up("musique", "recit", "Arthur Russell", "Le violoncelle et la boule à facettes"),
   up("musique", "recit", "Vashti Bunyan", "Trente ans de silence"), up("musique", "recit", "Midori Takada", "À travers le miroir"), up("musique", "recit", "Hiroshi Yoshimura", "La musique d'environnement"),
