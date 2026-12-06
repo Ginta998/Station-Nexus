@@ -118,7 +118,7 @@ Si tu dessines, Franquin t'apprend le mouvement. Ne dessine pas un personnage, d
 
 @art g 2
 
-Il t'apprend aussi qu'on peut faire rire et dire des choses graves. Que le héros le plus aimé peut être un paresseux qui ne fait rien de ce qu'on attend de lui. Que la colère contre le monde peut devenir de l'art, même noir. Et il t'apprend, avec le Marsupilami, une leçon très concrète : garde les droits de ce que tu inventes. Ton personnage, c'est toi.
+Il t'apprend aussi qu'on peut faire rire et dire des choses graves. Que le héros le plus aimé peut être un paresseux qui ne fait rien de ce qu'on attend de lui. Que la colère contre le monde peut devenir de l'art, même noir. Et il t'apprend, avec le Marsupilami, une leçon très concrète : garde les droits de ce que tu inventes. Ton personnage, c'est toi. Et le jour où tu seras épuisé, rappelle-toi que même le plus grand a dû poser le crayon pour respirer, avant de revenir.
 `,
 };
 export default book;
