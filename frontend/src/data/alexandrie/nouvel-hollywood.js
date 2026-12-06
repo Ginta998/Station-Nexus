@@ -100,6 +100,8 @@ Cimino est perfectionniste jusqu'à la folie. Il fait des dizaines de prises pou
 
 Le message est reçu par tout Hollywood : on ne donnera plus jamais les clés aux fous. Les années 1980 seront celles des producteurs, des suites, des films calibrés, des affiches et des jouets.
 
+Au même moment, une partie des cinéastes de la décennie se retrouvent sans travail, ou condamnés à des projets de commande. D'autres, comme Spielberg et Lucas, deviennent les rois du nouveau système. L'époque des auteurs fous se referme aussi vite qu'elle s'était ouverte.
+
 # Ce qui reste
 
 Le Nouvel Hollywood a duré une douzaine d'années. Assez pour laisser une liste de chefs-d'œuvre que les cinéphiles du monde entier connaissent par cœur. Assez pour former des réalisateurs qui ont continué à travailler pendant des décennies, Scorsese, Spielberg, Coppola, Lucas. Assez pour montrer qu'un système industriel peut, pendant un moment, laisser la place à des artistes.
