@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import {
   IoAdd, IoArrowBack, IoBookOutline, IoChevronBack, IoChevronDown, IoChevronForward, IoChevronUp, IoClose, IoCreateOutline, IoEyeOutline, IoImageOutline,
   IoListOutline, IoLogoYoutube, IoMusicalNotesOutline, IoPlaySkipBackOutline, IoScanOutline, IoShareOutline, IoTextOutline, IoTrashOutline, IoDocumentTextOutline,
-  IoCheckmark, IoDocumentOutline, IoChatbubblesOutline, IoArrowUndo, IoArrowRedo, IoSparklesOutline, IoSwapHorizontal, IoRainyOutline, IoFlameOutline, IoCloudyOutline, IoColorPaletteOutline,
+  IoCheckmark, IoDocumentOutline, IoChatbubblesOutline, IoGitNetworkOutline, IoArrowUndo, IoArrowRedo, IoSparklesOutline, IoSwapHorizontal, IoRainyOutline, IoFlameOutline, IoCloudyOutline, IoColorPaletteOutline,
 } from "react-icons/io5";
 import { Reader, Rail, CoverDialog, ReaderMusic, JaquetteFields, JaqPreview, Face, jaqClean, htmlToAlexBlocks, useSpineFont } from "@/components/atelier/AlexCore";
 import { labConfirm } from "@/components/atelier/LabDialog";
@@ -16,6 +16,7 @@ import { ambiance, AMBIANCES } from "@/lib/ambiance";
 import { uploadJournalImage, betaRead, betaPost } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import { RetoursPanel } from "@/components/atelier/ManuscritBeta";
+import { StoryBoard, storyScenes, causeIssues } from "@/components/atelier/ManuscritRecit";
 import { PrintStudio } from "@/components/atelier/ManuscritPrint";
 import { PRINT_FORMATS, DEF_PRINT, fmtOfPrint, marginsFor, printHtml } from "@/lib/impression";
 import { SC_EL, SC_KEYS, NEXT_ON_ENTER, NEXT_ON_TAB, PAGE_SIZES, SC_MARGINS, LANGS, pasteScript, cleanScript, scriptOutline, markContinued, toFountain, scriptPrintCss, charName } from "@/lib/scenario";
@@ -592,6 +593,13 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   const newPage = (atEnd = false) => { const fl = R.flow.current; if (!fl || read) return; const hr = document.createElement("hr"); const p = document.createElement("p"); p.innerHTML = "<br>";
     let at = atEnd ? null : curBlock() || (lastBlock.current && fl.contains(lastBlock.current) ? lastBlock.current : null); if (at && at.matches && at.matches("h1.ms-ch")) at = at.nextElementSibling || at;
     if (at) at.after(hr, p); else fl.append(hr, p); fl.focus(); caretIn(p, false); markDirty(); W.current.paginate(); setTimeout(() => { const w = W.current; if (atEnd) w.jump(Math.max(0, w.S.pc - 1)); w.follow(); }, 60); setWriting(true); };
+  // le récit : les scènes (ou les séquences) dans l'ordre, pour la grille des personnages et des causes
+  const storyList = () => storyScenes({ ms: msR.current, scenes: store.scenes, chaptersOf, normPlan, scriptHtml: scr ? cleanScript(R.flow.current?.innerHTML || "") : "" });
+  const goScene = async (sc) => { setPicker(null);
+    if (scr) { const [head, n] = [sc.title.toLocaleUpperCase("fr").replace(/\s+/g, " "), +(sc.key.split("#").pop() || 1)]; let k = 0; const h = [...R.flow.current.querySelectorAll("p.sh")].find((p) => p.textContent.trim().toLocaleUpperCase("fr").replace(/\s+/g, " ") === head && ++k === n); if (h) setTimeout(() => W.current.reveal(h), 80); return; }
+    if (sc.ch !== ciR.current) { await goCh(sc.ch); await new Promise((r) => setTimeout(r, 380)); }
+    const h = R.flow.current.querySelector(`h2.ms-sc[data-sc="${CSS.escape(sc.key)}"]`); if (h) W.current.reveal(h); };
+  const checkCauses = () => { const iss = causeIssues(msR.current.fields.manuscrit.story || {}, storyList()); if (iss.length) toast.warning(`Attention : la scène ${iss[0].i + 1} découle maintenant de la ${iss[0].j + 1}, qui vient après elle. Le tableau du récit le montre.`); };
   // aller à un passage (une note, un retour) : le bon chapitre, puis la citation dans le texte, sélectionnée
   const goTo = async (ci2, quote) => { if (ci2 != null && ci2 !== ciR.current && ci2 < chs.length) { await goCh(ci2); await new Promise((r) => setTimeout(r, 380)); }
     const q = String(quote || "").replace(/\s+/g, " ").trim().slice(0, 60).toLocaleLowerCase("fr"); if (!q) return; const fl = R.flow.current; const tw = document.createTreeWalker(fl, NodeFilter.SHOW_TEXT); let nd;
@@ -697,6 +705,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
         {!scr && railBtn("papier", "Papier", IoDocumentTextOutline, () => openPanel("papier"), panel === "papier")}
         {railBtn("texte", "Texte", IoTextOutline, () => openPanel("texte"), panel === "texte")}
         {railBtn("musique", "Musique", IoMusicalNotesOutline, () => openPanel("musique"), panel === "musique")}
+        {railBtn("recit", "Récit", IoGitNetworkOutline, async () => { await flush(); setPanel(null); setWriting(false); setPicker("recit"); }, picker === "recit")}
         {railBtn("retours", "Retours", IoChatbubblesOutline, () => openPanel("retours"), panel === "retours")}
         {!read && !scr && railBtn("images", "Images", IoImageOutline, () => openPanel("images"), panel === "images")}
         {railBtn("publier", scr ? "Exporter" : "Publier", IoShareOutline, () => openPanel("publier"), panel === "publier")}
@@ -742,7 +751,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
           {scr && panel === "plan" && <ScriptPlan flow={R.flow} W={W} pc={pgS.pc} mode={mode} tick={saved} />}
           {scr && panel === "texte" && <ScriptText SC={SC} saveSc={(o) => saveMs({ script: { ...SC, ...o } })} zoom={ui.zoom || 1} setZoom={(z) => setU("zoom", z)} mode={mode} setMode={(m) => { flush(); setU("mode", m); }} txt={txt} saveText={(o) => saveMs({ text: { ...txtR.current, ...o } })} sound={sound} setSound={(v) => { setSound(v); try { localStorage.setItem("nx-ms-son", v ? "1" : "0"); } catch (_) { /* rien */ } }} />}
           {scr && panel === "publier" && <ScriptExport ms={msR.current} SC={SC} flow={R.flow} flush={flush} />}
-          {!scr && panel === "plan" && <PlanPanel ms={msR.current} chs={chs} ci={ci} counts={counts} scenes={store.scenes} read={read} flow={R.flow} goCh={goCh} W={W} addCh={addCh} saveMs={saveMs} store={store} flush={flush} onLoad={() => loadCh(ciR.current, 0)} close={() => setPanel(null)} />}
+          {!scr && panel === "plan" && <PlanPanel checkCauses={checkCauses} ms={msR.current} chs={chs} ci={ci} counts={counts} scenes={store.scenes} read={read} flow={R.flow} goCh={goCh} W={W} addCh={addCh} saveMs={saveMs} store={store} flush={flush} onLoad={() => loadCh(ciR.current, 0)} close={() => setPanel(null)} />}
           {panel === "papier" && <><button className="msx-pri msx-wide" style={{ marginTop: 0 }} onClick={() => setPicker("relier")} data-testid="ms-open-relier"><IoColorPaletteOutline size={16} /> L'atelier du livre : reliure, couverture, papier</button><PaperFields M={M} set={(o) => saveMs(o)} /></>}
           {!scr && panel === "texte" && <TextPanel PR={PR} fmtP={fmtP} setPt={(pt) => saveMs({ print: { ...PR, pt } })} zoom={ui.zoom || 1} setZoom={(z) => setU("zoom", z)} openPrint={() => setPicker("print")} txt={txt} mode={mode} setMode={(m) => { flush(); setU("mode", m); }} saveText={(o) => saveMs({ text: { ...txtR.current, ...o } })} sound={sound} setSound={(v) => { setSound(v); try { localStorage.setItem("nx-ms-son", v ? "1" : "0"); } catch (_) { /* rien */ } }} fixAll={() => fix(true)} read={read} />}
           {panel === "musique" && <MusicPanel radio={radio} />}
@@ -754,6 +763,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
       {picker === "img" && <CoverDialog b={msBook(msR.current, store.scenes)} current="" onClose={() => setPicker(null)} onSave={(u) => { setPicker(null); insertImg(u); }} />}
       {picker?.swap && <CoverDialog b={msBook(msR.current, store.scenes)} current={picker.swap.querySelector("img")?.getAttribute("src") || ""} onClose={() => setPicker(null)} onSave={(u) => { const im = picker.swap.querySelector("img"); setPicker(null); if (u && im) { im.src = u; markDirty(); W.current.paginate(true); toast("Image remplacée"); } }} />}
       {picker === "print" && <PrintStudio ms={msR.current} chapters={printChapters(msR.current, store.scenes)} saveMs={saveMs} onClose={() => { setPicker(null); relayout(); }} />}
+      {picker === "recit" && <StoryBoard ms={msR.current} list={storyList()} saveMs={saveMs} scr={scr} onClose={() => setPicker(null)} onGo={goScene} />}
       {picker === "relier" && <BookAtelier store={store} ms={msR.current} onClose={() => setPicker(null)} onDone={() => setPicker(null)} />}
     </div>, document.querySelector(".at-root") || document.body);
 }
@@ -831,7 +841,7 @@ function FigBar({ f, onSize, onCap, onSwap, onRemove }) {
 const Lab = ({ children }) => <p className="mono msx-lab">{children}</p>;
 const Chip = ({ on, onClick, children, tid }) => <button className={"msx-chip" + (on ? " on" : "")} onClick={onClick} data-testid={tid}>{children}</button>;
 
-function PlanPanel({ ms, chs, ci, counts, scenes, read, flow, goCh, W, addCh, saveMs, store, flush, onLoad, close }) {
+function PlanPanel({ checkCauses, ms, chs, ci, counts, scenes, read, flow, goCh, W, addCh, saveMs, store, flush, onLoad, close }) {
   const [q, setQ] = useState(""); const [hits, setHits] = useState([]); const [del, setDel] = useState(null);
   const M = ms.fields.manuscrit; const wOf = (c) => c.scenes.reduce((a, n) => a + words(scenes.get(n.id)?.content), 0); const tot = chs.reduce((a, c) => a + wOf(c), 0); const day = (M.stats || {})[today()] || 0;
   useEffect(() => { const t = setTimeout(() => { const s = q.trim().toLocaleLowerCase("fr"); if (s.length < 2) { setHits([]); return; } const out = [];
@@ -840,7 +850,7 @@ function PlanPanel({ ms, chs, ci, counts, scenes, read, flow, goCh, W, addCh, sa
     while ((nd = tw.nextNode())) { if (nd.parentElement.closest("h1.ms-ch,h2.ms-sc,figure")) continue; const tl = nd.data.toLocaleLowerCase("fr"); let j = tl.indexOf(ql); while (j >= 0) { if (k++ === h.n) { const r = document.createRange(); r.setStart(nd, j); r.setEnd(nd, j + ql.length); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); if (window.innerWidth < 760) close(); W.current.reveal(r); return; } j = tl.indexOf(ql, j + 1); } } };
   const move = async (i, d) => { await flush(); const p = normPlan(M.plan); const blocks = []; let cur = null; const head = []; for (const n of p) { if (n.type === "chapter") { cur = [n]; blocks.push(cur); } else if (cur && n.type === "scene") cur.push(n); else if (!cur) head.push(n); else blocks.push([n]); }
     const chIdx = blocks.map((b, k) => (b[0].type === "chapter" ? k : -1)).filter((k) => k >= 0); const a = chIdx[i]; const b = chIdx[i + d]; if (a == null || b == null) return; [blocks[a], blocks[b]] = [blocks[b], blocks[a]];
-    await saveMs({ plan: [...head, ...blocks.flat()] }); if (i === ci) goCh(i + d); else if (i + d === ci) onLoad(); };
+    await saveMs({ plan: [...head, ...blocks.flat()] }); if (i === ci) goCh(i + d); else if (i + d === ci) onLoad(); setTimeout(() => checkCauses && checkCauses(), 60); };
   const remove = async (i) => { await flush(); const c = chs[i]; const p = normPlan(M.plan).filter((n) => n.id !== c.node.id && !c.scenes.some((s) => s.id === n.id)); c.scenes.forEach((n) => { const sc = scenes.get(n.id); if (sc) store.removeScene(sc).catch(() => {}); }); setDel(null); await saveMs({ plan: p }); if (i <= ci) setTimeout(() => goCh(Math.max(0, ci - 1)), 50); toast("Chapitre supprimé"); };
   const parts = (M.plan || []).filter((n) => n.type === "part");
   return (

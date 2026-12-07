@@ -1,6 +1,19 @@
 {
- "version": "1.4.19",
+ "version": "1.4.20",
  "patches": [
+  {
+   "v": "1.4.20",
+   "date": "2026-12-07",
+   "title": "Manuscrit : le tableau du récit",
+   "groups": {
+    "Nouveau": [
+     "« Récit » dans le manuscrit et le scénario : la grille des scènes (ou des séquences) et des personnages, comme les tableaux des scénaristes. Les présences se trouvent seules : dans un scénario, ceux qui parlent ou qu'on nomme ; dans un livre, les personnages dont le nom (ou un surnom) apparaît dans la scène. Une case touchée corrige.",
+     "Les intrigues (A, B, C…) se posent scène par scène, avec leur bande dans le récit ; chaque scène peut recevoir son temps fort (ouverture, incident déclencheur, milieu, climax…).",
+     "Les causes : une scène découle d'une autre. Si elle passe avant ce qui la cause, le tableau le signale, et déplacer un chapitre qui crée ce problème prévient tout de suite.",
+     "« Les chiffres » : pour chaque personnage, ses scènes, sa part du récit, sa première et sa dernière apparition, sa plus longue absence (et ses répliques dans un scénario)."
+    ]
+   }
+  },
   {
    "v": "1.4.19",
    "date": "2026-12-07",
