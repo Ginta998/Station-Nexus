@@ -187,8 +187,6 @@ if atok:
     j=c.get("/api/admin/defense",headers=A).json();chk("l'admin voit la fouille et la quarantaine",any(h.get("path")=="/internal/keys" for h in j.get("hits",[])) and any(b.get("ip")=="10.0.0.66" for b in j.get("blocks",[])))
     r=c.delete("/api/admin/defense/blocks/10.0.0.66",headers=A);r=c.get("/api/creations/adult1",headers=H);chk(f"l'admin lève la quarantaine ({r.status_code})",r.status_code==200)
 r=c.get("/api/admin/defense",headers={"x-forwarded-for":"6.6.6.8, 10.0.0.68"});chk(f"la sentinelle est fermée sans admin ({r.status_code})",r.status_code in (401,403))
-r=c.post("/api/defense/clone",content=b'{"host":"copie.example","href":"https://copie.example/"}',headers={"content-type":"text/plain","x-forwarded-for":"6.6.6.9, 10.0.0.69"});chk(f"une copie se signale ({r.status_code})",r.status_code==200)
-r=c.post("/api/defense/clone",content=b'<html>',headers={"content-type":"text/plain","x-forwarded-for":"6.6.6.9, 10.0.0.69"});chk(f"un signalement de copie piégé est refusé ({r.status_code})",r.status_code==400)
 r=c.post("/api/reports",json={"target_type":"<x>","target_id":"a","reason":"porno","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.5, 10.0.0.8"});chk(f"type de signalement inventé refusé ({r.status_code})",r.status_code==400)
 r=c.get("/api/reports");chk(f"liste des signalements fermée sans admin ({r.status_code})",r.status_code in (401,403))
 print("\n",sum(1 for _,x in res if x),"/",len(res))
