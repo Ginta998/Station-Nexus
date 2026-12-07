@@ -189,14 +189,14 @@ function Shelf({ store, onOpen, onRead }) {
     <section className="at-view ax-view msx-shelf" data-testid="ms-shelf">
       <header className="ax-top msx-shead">
         <div className="ax-top-t">
-          <p className="at-eyebrow mono">// MANUSCRIT · 稿 · {livres.length} LIVRE{livres.length > 1 ? "S" : ""}{scens.length ? ` · ${scens.length} SCÉNARIO${scens.length > 1 ? "S" : ""}` : ""}</p>
+          <p className="at-eyebrow mono">// MANUSCRIT · {livres.length} LIVRE{livres.length > 1 ? "S" : ""}{scens.length ? ` · ${scens.length} SCÉNARIO${scens.length > 1 ? "S" : ""}` : ""}</p>
           <h1>Tes manuscrits</h1>
           <p className="msx-sub">Un livre ou un scénario, écrit directement à son vrai format. Tout reste privé jusqu'à ce que tu le publies.</p>
         </div>
         <button className="msx-pri" onClick={() => setNeu("livre")} data-testid="ms-new"><IoAdd size={16} /> Nouveau manuscrit</button>
       </header>
       {!books.length && <button className="msx-empty" onClick={() => setNeu("livre")}><IoAdd size={26} /><b>Ton premier manuscrit</b><small>Un livre ou un scénario : à toi de choisir</small></button>}
-      {livres.length > 0 && <>{scens.length > 0 && <p className="mono msx-sect">LIVRES</p>}{rail("MS", "EN COURS D'ÉCRITURE", livres, "稿")}</>}
+      {livres.length > 0 && <>{scens.length > 0 && <p className="mono msx-sect">LIVRES</p>}{rail("MS", "EN COURS D'ÉCRITURE", livres, "")}</>}
       {scens.length > 0 && <><p className="mono msx-sect" data-testid="ms-sect-scenarios">SCÉNARIOS</p>
         <div className="msx-scrow">{scens.map((x) => { const m = store.list.find((y) => y.id === x.msId); const MM = m.fields.manuscrit; return (
           <button key={x.id} className={"msx-scit" + (b?.id === x.id ? " on" : "")} onClick={() => (b?.id === x.id ? onOpen(m.id) : setSel(x.id))} aria-label={`${m.title} : ${b?.id === x.id ? "écrire" : "choisir"}`} data-testid={`ms-sc-${m.id}`}>
@@ -393,7 +393,7 @@ function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
     <div className={"msb hudx st-" + step + (scr ? " is-sc" : "")} role="dialog" aria-modal="true" aria-label="L'atelier du livre" data-testid="ms-atelier">
       <header className="msb-top">
         <button className="ax-rb msx-ib" onClick={back} aria-label={!ms && step > 0 ? "Revenir" : "Fermer"} data-testid="ms-atelier-back"><IoArrowBack size={16} /></button>
-        <div className="msx-tt"><span className="mono">{step === 0 ? "NOUVEAU MANUSCRIT · 稿" : ms ? (scr ? "LA PAGE DE TITRE · 表紙" : "RELIER · 装丁") : scr ? "NOUVEAU SCÉNARIO · 脚本" : "NOUVEAU LIVRE · 本"}</span><b>{step === 0 ? "Qu'est-ce que tu écris ?" : scr ? "L'atelier du scénario" : "L'atelier du livre"}</b></div>
+        <div className="msx-tt"><span className="mono">{step === 0 ? "NOUVEAU MANUSCRIT" : ms ? (scr ? "LA PAGE DE TITRE" : "RELIER") : scr ? "NOUVEAU SCÉNARIO" : "NOUVEAU LIVRE"}</span><b>{step === 0 ? "Qu'est-ce que tu écris ?" : scr ? "L'atelier du scénario" : "L'atelier du livre"}</b></div>
         <span className="grow" />
         {step > 0 && <button className="msx-pri" onClick={save} disabled={busy} data-testid="ms-create">{busy ? "…" : ms ? "Enregistrer" : "Commencer à écrire"}</button>}
       </header>

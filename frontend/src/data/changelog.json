@@ -1,6 +1,22 @@
 {
- "version": "1.4.25",
+ "version": "1.4.26",
  "patches": [
+  {
+   "v": "1.4.26",
+   "date": "2026-12-07",
+   "title": "Publication : témoins de vaisseau, œuvres reliées, journal de bord",
+   "groups": {
+    "Amélioré": [
+     "Les voyants deviennent de vrais témoins de vaisseau : bague de métal, verre bombé, ampoule allumée ou éteinte, plaque gravée dessous. La console a ses vis, son métal patiné et ses rayures ; tout suit les couleurs du thème.",
+     "Chaque création est posée dans sa niche, son témoin vissé sur une platine.",
+     "Sous chaque création, son œuvre du Drive. Une création sans œuvre propose « Relier une œuvre » (ou de la créer) ; quand une œuvre porte le même titre, la relier se fait en un geste.",
+     "Les œuvres du Drive pas encore reliées s'ouvrent ou se relient à une création depuis leur étiquette.",
+     "Le journal de bord devient un registre : date tamponnée, petit objet ou couverture, témoin publiée ou brouillon, Lire et Modifier à portée de main. Les titres de section ne se cassent plus au téléphone.",
+     "La page Publication tient seule : elle ne suppose plus de pages regroupées.",
+     "Plus de kanji dans la Publication ni dans le Manuscrit : une icône de format ou l'initiale à la place."
+    ]
+   }
+  },
   {
    "v": "1.4.25",
    "date": "2026-12-07",

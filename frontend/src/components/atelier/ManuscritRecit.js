@@ -73,7 +73,7 @@ export function StoryBoard({ ms, list, saveMs, scr, onClose, onGo }) {
     <div className="rc" role="dialog" aria-modal="true" aria-label="Le récit" data-testid="rc">
       <header className="rc-top">
         <button className="rc-ib" onClick={onClose} aria-label="Revenir au texte"><IoArrowBack size={16} /></button>
-        <div className="rc-tt"><span className="mono">LE RÉCIT · 筋 · {list.length} {scr ? "SÉQUENCES" : "SCÈNES"} · {chars.length} PERSONNAGES</span><b>{ms.title}</b></div>
+        <div className="rc-tt"><span className="mono">LE RÉCIT · {list.length} {scr ? "SÉQUENCES" : "SCÈNES"} · {chars.length} PERSONNAGES</span><b>{ms.title}</b></div>
         <span className="grow" />
         <nav className="rc-tabs">{[["grille", "La grille"], ["chiffres", "Les chiffres"]].map(([k, n]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`rc-tab-${k}`}>{n}</button>)}</nav>
       </header>
