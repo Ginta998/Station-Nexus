@@ -1092,6 +1092,13 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 #k .d-zp{font-family:"Special Elite","Courier Prime","Courier New",monospace!important;letter-spacing:.015em}
 /* 1.4.1 · fiche sur ordinateur : la cartouche à gauche, le texte à droite */
 @media (min-width:721px){#k .sh .tp{grid-template-columns:300px minmax(0,1fr)}#k .sh .tp>.vit{order:-1}}
+/* « déjà à toi » n'apparaît qu'une fois : sur le bouton */
+#k .vc .tag.on{display:none}
+@media (max-width:720px){
+ /* la cartouche centrée dans sa vitrine, à hauteur du texte */
+ #k .grid .vc .stg{top:0;bottom:0;align-items:center}
+ #k .grid .vc .tag{top:auto;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap}
+}
 </style>
 
 <div class="grain" aria-hidden="true"></div>

@@ -270,8 +270,8 @@ body.plein .vw-body{padding-top:env(safe-area-inset-top,0px)}
 .pp{flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;padding:10px max(12px,env(safe-area-inset-right,0px)) 18px max(12px,env(safe-area-inset-left,0px));color:var(--ink);user-select:none;-webkit-user-select:none;overflow:hidden}
 .pp-head{text-align:center;padding:8px 0 0;min-height:64px;position:relative;width:100%;max-width:900px}
 .pp-head h2{margin:0;padding:0 46px;font:600 clamp(20px,3.4vw,28px)/1.15 var(--fd);letter-spacing:.01em;text-wrap:balance}
-.pp-head small{display:inline-flex;gap:6px;align-items:center;margin-top:6px;font:500 12px var(--fm,ui-monospace),monospace;letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
-.pp-head .pp-pub{padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand)}
+.pp-head small{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;align-items:center;padding:0 12px;margin-top:6px;font:500 12px var(--fm,ui-monospace),monospace;letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
+.pp-head small>*{white-space:nowrap}.pp-head .pp-pub{padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand)}
 .pp-guide{position:absolute;right:0;top:6px}
 .pp-stage{position:relative;flex:1;width:100%;min-height:260px;max-height:560px;perspective:1600px;touch-action:pan-y;cursor:grab}
 .pp-stage:active{cursor:grabbing}
@@ -786,7 +786,7 @@ async function seedModels(){
 const PP={i:0,open:false,thumbs:new Map()};
 async function pageThumb(cn,pid,h){const pg=await getPage(pid);const k=pid+":"+(pg.rev||0)+":"+h;if(PP.thumbs.has(k))return PP.thumbs.get(k);const F=FORMATS[cn.format];const c=pg.locked?lockedPage(cn,h/F.h):await composite(cn,pg,h/F.h);PP.thumbs.set(k,c);return c}
 function renderPaper(){const root=$("#pp");root.hidden=false;root.innerHTML="";const n=carnets.length;PP.i=clamp(PP.i,0,Math.max(0,n-1));const c=carnets[PP.i];
-  const head=el("div",{class:"pp-head"},el("h2",{},c?c.title:"Ton premier carnet"),el("small",{},c?[`${c.pages.length} pages · ${PTYPES[c.paper.type||"standard"].n}`,el("span",{class:"pp-pub"+(c.pub&&c.pub.on?"":" priv")},c.pub&&c.pub.on?"sur ta Station":"privé"),c.updated?el("span",{class:"pp-when"},"modifié "+new Date(c.updated).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})):null]:"Couverture, papier, reliure : à toi de choisir"),
+  const head=el("div",{class:"pp-head"},el("h2",{},c?c.title:"Ton premier carnet"),el("small",{},c?[el("span",{},`${c.pages.length} pages · ${PTYPES[c.paper.type||"standard"].n}`),el("span",{class:"pp-pub"+(c.pub&&c.pub.on?"":" priv")},c.pub&&c.pub.on?"sur ta Station":"privé"),c.updated?el("span",{class:"pp-when"},"modifié "+new Date(c.updated).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})):null]:"Couverture, papier, reliure : à toi de choisir"),
     el("button",{class:"ico pp-guide",title:"Guide du Carnet","aria-label":"Guide du Carnet",onclick:()=>openGuide&&openGuide()}));head.querySelector(".pp-guide").innerHTML=ico("apropos");
   const stage=el("div",{class:"pp-stage"});const W=()=>Math.min(260,stage.clientWidth*.42,stage.clientHeight*.62);
   root.append(head,stage);
