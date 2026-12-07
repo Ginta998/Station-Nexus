@@ -28,7 +28,7 @@ const say = (nx) => { try { window.parent.postMessage({ nx, id: ESSAI }, window.
 export default function EssaiBar() {
   const [open, setOpen] = useState(true);
   useEffect(() => { if (!ESSAI) return undefined; const k = (e) => { if (e.key === "Escape") setOpen(false); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
-  if (!ESSAI || ESSAI === "alex") return null; const I = INFO[ESSAI]; // Alexandrie a sa propre page d'essai (pages/AlexTrial.js)
+  if (!ESSAI || ESSAI === "alex" || ESSAI === "pen") return null; const I = INFO[ESSAI]; // Alexandrie a sa propre page d'essai (pages/AlexTrial.js)
   return (<>
     {open && <div className="nx-essai-ov" onClick={() => setOpen(false)}>
       <section className="nx-essai-card" role="dialog" aria-label={`Essai de ${I.n}`} onClick={(e) => e.stopPropagation()} data-testid="essai-card">

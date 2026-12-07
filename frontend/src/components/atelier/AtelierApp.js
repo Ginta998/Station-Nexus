@@ -9,6 +9,7 @@ import ProfileDialog from "@/components/ProfileDialog";
 import { useAtelierTheme } from "@/lib/atTheme";
 import { SoundBtn, ThemeBtn } from "@/components/StationMenu";
 import QuartierView from "@/components/atelier/QuartierView";
+import ManuscritView from "@/components/atelier/Manuscrit";
 import UniverseView from "@/components/atelier/UniverseView";
 import UniversesHub from "@/components/atelier/UniversesHub";
 import TemplatesPage from "@/components/atelier/TemplatesPage";
@@ -246,6 +247,7 @@ export default function AtelierApp({ onLeave }) {
           {view.name === "newsletter" && <NewsletterView />}
           {view.name === "stats" && <StatsView />}
           {view.name === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
+          {view.name === "manuscrit" && (at.config?.modules || []).includes("pen") && <ManuscritView at={at} />}
           {view.name === "carnet" && (at.config?.modules || []).includes("carnet") && <CarnetView />}
           {view.name === "publish" && <PublishView {...ctx} />}
           {view.name === "network" && <NetworkView {...ctx} />}

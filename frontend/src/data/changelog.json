@@ -1,6 +1,23 @@
 {
- "version": "1.3.8",
+ "version": "1.4.0",
  "patches": [
+  {
+   "v": "1.4.0",
+   "date": "2026-12-07",
+   "title": "Manuscrit : écrire un roman, jusqu'à la machine à écrire",
+   "groups": {
+    "Nouveau": [
+     "Manuscrit, un nouvel artefact (Écriture) : ton roman a un plan en parties, chapitres et scènes, que tu réorganises quand tu veux. Chaque scène a son état (idée, brouillon, relu, fini), son point de vue et son résumé.",
+     "Des structures de départ : trois actes, voyage du héros, kishōtenketsu, ou une page blanche.",
+     "Trois façons d'écrire : la page ; l'immersion (plein écran, seul le paragraphe en cours reste éclairé, une pluie douce si tu veux) ; la machine à écrire (le bruit des touches, le retour du chariot, la cloche en bout de ligne, le ruban noir ou rouge, et « sans retour » pour un premier jet).",
+     "Le compteur : les mots du jour, de tout le livre, ton mois d'écriture. Un jour sans écrire est un jour neutre.",
+     "Le tableau : toutes les scènes en cartes, chapitre par chapitre, à déplacer d'un geste.",
+     "« Lire » ouvre ton manuscrit comme un livre, avec le feuilleteur du Carnet.",
+     "Chaque scène s'enregistre seule une seconde après la dernière frappe ; seule la scène modifiée repart au serveur.",
+     "Un vrai essai dans le Nexus Shop, avec un roman d'exemple : on écrit, on passe à la machine à écrire, on lit, rien n'est gardé."
+    ]
+   }
+  },
   {
    "v": "1.3.8",
    "date": "2026-12-07",

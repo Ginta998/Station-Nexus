@@ -1,12 +1,12 @@
 // Essai d'un Artefact (/?essai=alex) : chargé avant tout le reste de l'application.
 // Le stockage du navigateur devient une copie en mémoire (l'essai ne touche pas à la vraie session),
 // et aucune requête vers le serveur de la Station ne part : l'API d'exemple répond à la place (voir mock.js).
-export const ESSAI_PAGES = { alex: "alexandrie", net: "network", tpl: "templates", radio: "radio", cine: "cinema", yt: "salon", news: "newsletter", stats: "stats", drive: "universes", inbox: "inbox", cock: "tasks", vis: "vision", focus: "bureau", emu: "arcade" };
+export const ESSAI_PAGES = { pen: "manuscrit", alex: "alexandrie", net: "network", tpl: "templates", radio: "radio", cine: "cinema", yt: "salon", news: "newsletter", stats: "stats", drive: "universes", inbox: "inbox", cock: "tasks", vis: "vision", focus: "bureau", emu: "arcade" };
 const id = (() => { try { return new URLSearchParams(window.location.search).get("essai") || ""; } catch (_) { return ""; } })();
 export const ESSAI = ESSAI_PAGES[id] ? id : "";
 if (ESSAI) {
   try { document.documentElement.classList.add("nx-essai", "nx-essai-" + ESSAI); } catch (_) { /* rien */ }
-  window.__NX_ESSAI = ESSAI; window.__NX_START = ESSAI === "alex" ? "/essai/alexandrie" : "/atelier?essai=" + ESSAI + "&direct=1"; // (l’aperçu claude.ai part de cette adresse)
+  window.__NX_ESSAI = ESSAI; window.__NX_START = ESSAI === "alex" ? "/essai/alexandrie" : ESSAI === "pen" ? "/essai/manuscrit" : "/atelier?essai=" + ESSAI + "&direct=1"; // (l’aperçu claude.ai part de cette adresse)
   // une copie en mémoire du stockage : le thème et les réglages visuels suivent, rien n'est écrit pour de vrai
   const mem = (src) => { const m = new Map(); try { for (let i = 0; i < src.length; i++) { const k = src.key(i); if (k && k !== "sx_token") m.set(k, src.getItem(k)); } } catch (_) { /* rien */ }
     return { get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: (k) => { m.delete(String(k)); }, clear: () => m.clear() }; };
