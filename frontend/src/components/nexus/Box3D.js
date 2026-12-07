@@ -1,4 +1,4 @@
-import { Face, cxCls } from "@/components/atelier/AlexCore";
+import { Face, cxCls, sizeOf } from "@/components/atelier/AlexCore";
 import { cxTex, CODEX_TEX } from "@/lib/jaquette";
 import { EditionSpine, edOf, edCls, edVars } from "@/components/atelier/AlexEdition";
 
@@ -185,7 +185,7 @@ export default function Box3D({ b, cover, className = "", open = false, full = f
   const front = <div className="nx-box-front"><Face b={b} cover={cover} /></div>;
   const lid = open && b.format !== "vinyle" && b.format !== "tableau";
   return (
-    <div className={`nx-box f-${b.format}${edOf(b) ? " is-ed" : ""}${tbCls(b)}${b.format === "codex" ? cxCls(b.spine) : ""} ${open ? "opening" : ""} ${className}`}
+    <div className={`nx-box f-${b.format}${edOf(b) ? " is-ed" : ""}${tbCls(b)}${b.format === "codex" ? cxCls(b.spine) : ""} sz-${sizeOf(b)} ${open ? "opening" : ""} ${className}`}
       style={{ "--bh": b.spine?.color ? undefined : hueOf(b.title), ...(b.spine?.color ? { "--jq": b.spine.color } : {}), ...(cover && b.format === "tableau" ? { "--tbimg": `url(${cover})` } : {}), ...(b.spine?.bordC ? { "--tbbc": b.spine.bordC } : {}) }}>
       <div className="nx-box-in">
         {open && <Inside b={b} cover={cover} />}

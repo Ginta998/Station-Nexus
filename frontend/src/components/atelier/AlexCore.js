@@ -203,11 +203,13 @@ const mdOf = (el) => {
 // Un volume sur le rayonnage : tranche (illustration, titre vertical, étiquette de cote) ou, s'il est choisi, boîtier de face.
 const TONES = ["ink", "color", "paper", "color", "ink", "deep", "color"];
 const fmtOf = (b) => b.format || (b.room === "lore" ? "codex" : b.room === "musique" ? "vinyle" : "livre");
+// Trois épaisseurs, selon la longueur du texte : fin (moins de 4 000 mots), moyen, gros (plus de 10 000 mots)
+export const sizeOf = (b) => { const w = b.words || 0; return !w ? "m" : w < 4000 ? "s" : w > 10000 ? "l" : "m"; };
 const volLook = (b, upcoming) => {
-  const r = hue(b.title + "r"); const fmt = fmtOf(b);
+  const r = hue(b.title + "r"); const fmt = fmtOf(b); const sz = sizeOf(b);
   // BD : album fin et grand ; manga : petit volume épais ; tableau : la tranche d'un cadre ; CD : la charnière d'un boîtier
-  const w = fmt === "codex" ? 30 + (r % 3) * 3 : fmt === "vhs" ? 62 : fmt === "vinyle" ? 30 + (r % 3) * 4 : fmt === "bd" ? 30 + (r % 3) * 3 : fmt === "manga" ? 36 + (r % 4) * 3 : fmt === "tableau" ? 44 : fmt === "cd" ? 24 : upcoming ? 54 + (r % 22) : 54 + Math.min(28, Math.round((b.words || 1500) / 280));
-  const hgt = fmt === "codex" ? 316 : fmt === "vhs" ? 336 : fmt === "vinyle" ? 318 : fmt === "bd" ? 340 : fmt === "manga" ? 262 : fmt === "tableau" ? 300 : fmt === "cd" ? 236 : 312 + (r % 5) * 7;
+  const w = fmt === "codex" ? { s: 24, m: 30, l: 38 }[sz] + (r % 2) * 2 : fmt === "vhs" ? 62 : fmt === "vinyle" ? 30 + (r % 3) * 4 : fmt === "bd" ? 30 + (r % 3) * 3 : fmt === "manga" ? 36 + (r % 4) * 3 : fmt === "tableau" ? 44 : fmt === "cd" ? 24 : { s: 34, m: 42, l: 50 }[sz] + (r % 3) * 2;
+  const hgt = fmt === "codex" ? { s: 296, m: 316, l: 334 }[sz] : fmt === "vhs" ? 336 : fmt === "vinyle" ? 318 : fmt === "bd" ? 340 : fmt === "manga" ? 262 : fmt === "tableau" ? 300 : fmt === "cd" ? 236 : { s: 296, m: 314, l: 332 }[sz] + (r % 3) * 4;
   return { r, fmt, w, hgt, tone: (fmt === "vhs" ? ["color", "deep", "ink", "color", "deep"] : TONES)[hue(b.title + "t") % (fmt === "vhs" ? 5 : TONES.length)], lean: ((r % 9) - 4) * 0.12 };
 };
 // Habillage choisi pour un livre (Habiller la tranche) : couleur, encre, police, style. Gardé avec la bibliothèque.
@@ -316,7 +318,6 @@ export function CodexCover({ b, cover, em, upcoming, wished }) {
     <u className="cxc-en mono" aria-hidden="true">CODEX · {cote} · {house}</u>
   </>) : (<>
     {art || <span className="cxc-big" aria-hidden="true">{String(b.title).replace(/^(Le |La |Les |L')/i, "").slice(0, 3).toUpperCase()}</span>}
-    <span className="cxc-bar" aria-hidden="true" />
     <span className="cxc-cd mono">{cote}</span>
     <span className="cxc-ttl"><b>{b.title}</b><small className="mono">{(b.sub || house).slice(0, 48)}</small></span>
     {tag}
@@ -954,7 +955,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
       lbPages.current = { starts, cache: new Map() }; fb.setCount(starts.length); fb.layout(keep);
       setPer(1); setPages(starts.length); setPage((x) => Math.min(x, starts.length - 1));
     };
-    fb = createFeuilleteur({ host, count: 1, single: () => onePageR.current, geometry: lbGeometry, page: lbPage, cover: lbCover, back: lbBack, sound: turnSoundR.current, forward: lbForward,
+    fb = createFeuilleteur({ host, count: 1, single: () => onePageR.current, geometry: lbGeometry, page: lbPage, cover: lbCover, back: lbBack, sound: turnSoundR.current, material: cxT ? "glass" : "paper", forward: lbForward,
       onResize: () => build(),
       onChange: (info) => { setLbInfo(info); if (info.first != null && info.first !== pageR.current) { lbFromR.current = info.first; pageR.current = info.first; setPage(info.first); } } });
     lbR.current = fb; lbBuildR.current = () => build(); fb.setAmb(read("nx-alex-amb", "station"));
