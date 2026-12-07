@@ -1267,7 +1267,7 @@ export default function Settings() {
         <Section title="Signalements" extra="— contenus signalés par les membres">
           <ReportsAdmin />
         </Section>
-        <Section title="Sentinelle" extra="— fouilles repérées, quarantaine">
+        <Section title="Sentinelle" extra="— visites suspectes, niveau de suspicion, blocage sur décision">
           <DefenseAdmin />
         </Section>
         <Section title="Informations légales" extra="— SIRET, contact, médiateur, TVA…">

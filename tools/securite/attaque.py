@@ -178,15 +178,21 @@ if mj:
     j=c.get("/api/creations/adult1?media=1",headers={"Authorization":f"Bearer {mj}"}).json()
     chk("18+ : un compte majeur reçoit le texte",any(ch.get("content")=="texte adulte" for ch in j.get("chapters",[])))
 else: chk("compte majeur créé pour le test",False)
-# 18 Sentinelle : toucher une adresse piège met en quarantaine ; l'admin voit la fouille et lève la quarantaine ; une copie se signale
+# 18 Sentinelle : une adresse piège est notée avec un niveau, sans bloquer ; l'admin bloque, lève, classe ; il ne peut pas bloquer sa propre adresse
 H={"x-forwarded-for":"6.6.6.6, 10.0.0.66"}
 r=c.get("/api/internal/keys",headers=H);chk(f"adresse piège : rien à voir ({r.status_code})",r.status_code==404)
-r=c.get("/api/creations/adult1",headers=H);chk(f"adresse piège : la fouille est mise en quarantaine ({r.status_code})",r.status_code==403)
-r=c.get("/api/creations/adult1",headers={"x-forwarded-for":"6.6.6.7, 10.0.0.67"});chk(f"un autre visiteur n'est pas touché ({r.status_code})",r.status_code==200)
+r=c.get("/api/creations/adult1",headers=H);chk(f"adresse piège : personne n'est bloqué sans décision ({r.status_code})",r.status_code==200)
+c.get("/api/debug/env",headers={**H,"user-agent":"curl/8.4"})
 if atok:
-    j=c.get("/api/admin/defense",headers=A).json();chk("l'admin voit la fouille et la quarantaine",any(h.get("path")=="/internal/keys" for h in j.get("hits",[])) and any(b.get("ip")=="10.0.0.66" for b in j.get("blocks",[])))
-    r=c.delete("/api/admin/defense/blocks/10.0.0.66",headers=A);r=c.get("/api/creations/adult1",headers=H);chk(f"l'admin lève la quarantaine ({r.status_code})",r.status_code==200)
+    j=c.get("/api/admin/defense",headers=A).json();s1=[x for x in j.get("suspects",[]) if x.get("ip")=="10.0.0.66"]
+    chk("l'admin voit la fouille, au niveau Fouille (deux adresses dont un outil)",bool(s1) and s1[0].get("level")>=2)
+    r=c.post("/api/admin/defense/blocks",json={"ip":"10.0.0.66","hours":6},headers=A);r=c.get("/api/creations/adult1",headers=H);chk(f"l'admin bloque sur décision ({r.status_code})",r.status_code==403)
+    r=c.get("/api/creations/adult1",headers={"x-forwarded-for":"6.6.6.7, 10.0.0.67"});chk(f"un autre visiteur n'est pas touché ({r.status_code})",r.status_code==200)
+    r=c.delete("/api/admin/defense/blocks/10.0.0.66",headers=A);r=c.get("/api/creations/adult1",headers=H);chk(f"l'admin lève le blocage ({r.status_code})",r.status_code==200)
+    r=c.post("/api/admin/defense/blocks",json={"ip":"testclient","hours":6},headers=A);chk(f"l'admin ne peut pas bloquer sa propre adresse ({r.status_code})",r.status_code==400)
+    r=c.post("/api/admin/defense/blocks",json={"ip":"1.2.3.4","hours":99999},headers=A);chk(f"une durée de blocage absurde est refusée ({r.status_code})",r.status_code==422)
 r=c.get("/api/admin/defense",headers={"x-forwarded-for":"6.6.6.8, 10.0.0.68"});chk(f"la sentinelle est fermée sans admin ({r.status_code})",r.status_code in (401,403))
+r=c.post("/api/admin/defense/blocks",json={"ip":"1.2.3.4","hours":6},headers={"x-forwarded-for":"6.6.6.8, 10.0.0.68"});chk(f"bloquer est réservé à l'admin ({r.status_code})",r.status_code in (401,403))
 r=c.post("/api/reports",json={"target_type":"<x>","target_id":"a","reason":"porno","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.5, 10.0.0.8"});chk(f"type de signalement inventé refusé ({r.status_code})",r.status_code==400)
 r=c.get("/api/reports");chk(f"liste des signalements fermée sans admin ({r.status_code})",r.status_code in (401,403))
 print("\n",sum(1 for _,x in res if x),"/",len(res))

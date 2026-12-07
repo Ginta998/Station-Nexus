@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoDownloadOutline, IoTrashOutline } from "react-icons/io5";
 import { useAuth } from "@/context/AuthContext";
-import { exportMyData, deleteMyAccount, listReports, decideReport, getLegalInfo, saveLegalInfo, getDefense, unblockIp } from "@/lib/api";
+import { exportMyData, deleteMyAccount, listReports, decideReport, getLegalInfo, saveLegalInfo, getDefense, unblockIp, blockIp, dismissIp } from "@/lib/api";
 import { LEGAL, LEGAL_FIELDS } from "@/lib/legal";
 import { REASONS } from "@/components/ReportDialog";
 
@@ -46,17 +46,32 @@ export function MyData() {
 
 // Paramètres → Admin : traitement des signalements (décision motivée, envoyée par email)
 const ST = { ouvert: "Ouvert", en_cours: "En cours", retire: "Retiré", rejete: "Rejeté" };
-// La sentinelle : les fouilles prises la main dans le sac, les adresses en quarantaine
+// La sentinelle : les visites suspectes avec leur niveau ; c'est l'admin qui décide de bloquer
+const LVC = { 1: "#d9a441", 2: "#e8742f", 3: "#e2452b" };
 export function DefenseAdmin() {
   const { data, refetch, error } = useQuery({ queryKey: ["defense"], queryFn: getDefense, retry: 0 });
   if (error) return <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Sentinelle indisponible (le serveur doit être redéployé).</p>;
-  const d = data || { hits: [], blocks: [] }; const t = (x) => new Date(typeof x === "number" ? x * 1000 : x).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const free = async (ip) => { try { await unblockIp(ip); toast.success("Quarantaine levée"); refetch(); } catch (_) { toast.error("Erreur"); } };
+  const d = { suspects: data?.suspects || [], blocks: data?.blocks || [] };
+  const t = (x) => new Date(typeof x === "number" ? x * 1000 : x).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const act = async (fn, ok) => { try { await fn(); toast.success(ok); refetch(); } catch (e) { toast.error(e?.response?.data?.detail || "Erreur"); } };
   return (
     <div data-testid="defense-admin" className="space-y-4 text-sm">
-      <p style={{ color: "var(--text-secondary)" }}>Des adresses que personne n'a de raison d'appeler sont posées dans la Station. Qui les touche fouille : son adresse est mise en quarantaine 6 heures.</p>
-      <div><b>En quarantaine ({d.blocks.length})</b>{d.blocks.length === 0 ? <p style={{ color: "var(--text-secondary)" }}>Personne.</p> : d.blocks.map((b) => <div key={b.ip} className="flex items-center gap-2 mt-1"><span className="font-mono text-xs">{b.ip} · {b.path} · jusqu'au {t(b.until)}</span><button onClick={() => free(b.ip)} className="px-2 py-0.5 text-xs" style={btn}>Lever</button></div>)}</div>
-      <div><b>Dernières fouilles ({d.hits.length})</b>{d.hits.slice(0, 30).map((h) => <p key={h.id} className="font-mono text-xs mt-1" style={{ color: "var(--text-secondary)" }}>{t(h.at)} · {h.ip} · {h.method} {h.path}</p>)}</div>
+      <p style={{ color: "var(--text-secondary)" }}>Des adresses que personne n'a de raison d'appeler sont posées dans la Station. Qui les touche est noté ici avec un niveau de suspicion : <b style={{ color: LVC[1] }}>Curieux</b> (une adresse, depuis un navigateur), <b style={{ color: LVC[2] }}>Fouille</b> (plusieurs adresses, ou un outil), <b style={{ color: LVC[3] }}>Attaque</b> (beaucoup d'adresses, ou un outil de scan). Personne n'est bloqué sans ta décision.</p>
+      <div><b>Visites suspectes ({d.suspects.length})</b>
+        {d.suspects.length === 0 && <p style={{ color: "var(--text-secondary)" }}>Aucune.</p>}
+        {d.suspects.map((s) => (
+          <div key={s.ip} className="p-3 mt-2" style={{ ...btn, background: "var(--bg-secondary)", borderLeft: `3px solid ${LVC[s.level]}` }} data-testid={`suspect-${s.ip}`}>
+            <div className="flex flex-wrap items-center gap-2"><b style={{ color: LVC[s.level] }}>{s.label}</b><span className="font-mono text-xs">{s.ip}</span>{s.mine && <span className="text-xs px-2" style={{ ...btn, borderColor: LVC[3] }}>c'est ton adresse actuelle</span>}{s.blocked && <span className="text-xs">· bloquée</span>}</div>
+            <p className="font-mono text-xs mt-1" style={{ color: "var(--text-secondary)" }}>{s.count} visite{s.count > 1 ? "s" : ""} · {s.paths.join(", ")} · du {t(s.first)} au {t(s.last)}</p>
+            {s.ua && <p className="font-mono text-xs" style={{ color: "var(--text-secondary)", overflowWrap: "anywhere" }}>{s.ua}</p>}
+            <div className="flex flex-wrap gap-2 mt-2">
+              {!s.mine && !s.blocked && <><button onClick={() => act(() => blockIp(s.ip, 6), "Bloquée 6 heures")} className="px-2 py-1 text-xs" style={btn}>Bloquer 6 h</button><button onClick={() => act(() => blockIp(s.ip, 24 * 7), "Bloquée 7 jours")} className="px-2 py-1 text-xs" style={btn}>Bloquer 7 jours</button></>}
+              <button onClick={() => act(() => dismissIp(s.ip), "Classée sans suite")} className="px-2 py-1 text-xs" style={btn}>Classer sans suite</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div><b>Bloquées ({d.blocks.length})</b>{d.blocks.length === 0 ? <p style={{ color: "var(--text-secondary)" }}>Personne.</p> : d.blocks.map((b) => <div key={b.ip} className="flex items-center gap-2 mt-1"><span className="font-mono text-xs">{b.ip} · jusqu'au {t(b.until)}</span><button onClick={() => act(() => unblockIp(b.ip), "Blocage levé")} className="px-2 py-0.5 text-xs" style={btn}>Lever</button></div>)}</div>
     </div>
   );
 }

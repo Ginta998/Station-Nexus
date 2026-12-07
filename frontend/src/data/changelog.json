@@ -1,6 +1,23 @@
 {
- "version": "1.4.29",
+ "version": "1.4.30",
  "patches": [
+  {
+   "v": "1.4.30",
+   "date": "2026-12-08",
+   "title": "La sentinelle donne des niveaux de suspicion ; c'est toi qui bloques",
+   "groups": {
+    "Amélioré": [
+     "La sentinelle ne bloque plus personne d'elle-même : chaque visite suspecte reçoit un niveau (Curieux, Fouille, Attaque) selon le nombre d'adresses pièges touchées et l'outil utilisé. Dans Réglages › Admin › Sentinelle, tu bloques 6 heures ou 7 jours, tu lèves un blocage, ou tu classes sans suite.",
+     "La sentinelle refuse de bloquer ta propre adresse et te prévient quand une visite suspecte vient de la même adresse que toi."
+    ],
+    "Retiré": [
+     "Le verrou de domaine."
+    ],
+    "Sécurité": [
+     "Passe d'attaque : 97/97 (10 tests de la sentinelle)."
+    ]
+   }
+  },
   {
    "v": "1.4.29",
    "date": "2026-12-08",
@@ -9,7 +26,7 @@
     "Nouveau": [
      "La fiche d'une œuvre reliée a un bouton « Voir sur la Station », qui prévient qu'on quitte l'atelier.",
      "La sentinelle : des adresses que personne n'a de raison d'appeler sont posées dans la Station. Qui les touche fouille : son adresse est mise en quarantaine 6 heures. Réglages › Admin › Sentinelle montre les fouilles et la quarantaine (levable).",
-          "La signature de la Station : un marqueur unique posé dans la page, les styles et les réponses du serveur, pour prouver d'où vient une copie."
+     "La signature de la Station : un marqueur unique posé dans la page, les styles et les réponses du serveur, pour prouver d'où vient une copie."
     ],
     "Amélioré": [
      "Plus de kanji sur la fiche d'une œuvre : l'initiale du titre remplace le caractère par défaut."

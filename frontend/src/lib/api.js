@@ -196,6 +196,8 @@ export const deleteMyAccount = (confirm) => api.delete("/me", { data: { confirm 
 export const reportContent = (p) => api.post("/reports", p).then((r) => r.data);
 export const listReports = () => api.get("/reports").then((r) => r.data);
 export const getDefense = () => api.get("/admin/defense").then((r) => r.data);
+export const blockIp = (ip, hours) => api.post("/admin/defense/blocks", { ip, hours }).then((r) => r.data);
+export const dismissIp = (ip) => api.post(`/admin/defense/dismiss/${encodeURIComponent(ip)}`).then((r) => r.data);
 export const unblockIp = (ip) => api.delete(`/admin/defense/blocks/${encodeURIComponent(ip)}`).then((r) => r.data);
 export const decideReport = (id, p) => api.put(`/reports/${id}`, p).then((r) => r.data);
 export const getLegalInfo = () => api.get("/legal-info").then((r) => r.data);
