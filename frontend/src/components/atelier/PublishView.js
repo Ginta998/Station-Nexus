@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoCloudUploadOutline, IoJournalOutline, IoEyeOutline, IoOpenOutline, IoRefresh, IoDownloadOutline, IoLinkOutline } from "react-icons/io5";
-import { getCreation, getJournalEntry, posterUrl, listJournal } from "@/lib/api";
+import { IoCloudUploadOutline, IoJournalOutline, IoEyeOutline, IoOpenOutline, IoRefresh, IoDownloadOutline } from "react-icons/io5";
+import { getCreation, getJournalEntry, listJournal, listCreations, listCategories } from "@/lib/api";
+import { Face } from "@/components/atelier/AlexCore";
+import { useObjs } from "@/components/nexus/HomeBlocs";
 import ChapterQuickEdit from "@/components/nexus/ChapterQuickEdit";
 import JournalOverlay from "@/components/journal/JournalOverlay";
 import { isOeuvre, stripHtml } from "@/lib/atelier";
@@ -12,6 +14,7 @@ import { canPublish } from "@/components/atelier/itemActions";
 import { relLabel, syncState, SYNC_LABEL, republish, pullRemote, stationUrl, linkFromChapter, linkFromEntry } from "@/lib/publish";
 import { msChapters, msSaveNode } from "@/components/atelier/Manuscrit";
 import "@/components/atelier/station.css";
+import "@/components/atelier/publishView.css";
 
 /*
   Le panneau de publication : tout ce qui relie l'atelier à la station, au même endroit.
@@ -21,6 +24,12 @@ import "@/components/atelier/station.css";
   - Prêts à partir : les documents des œuvres reliées qui ne sont pas encore en ligne.
 */
 const pubsOf = (it) => [it.fields?.published && { it, p: it.fields.published }, it.fields?.published_j && { it, p: it.fields.published_j }].filter(Boolean);
+// le voyant : l'état d'un coup d'œil (vert à jour, ambre à traiter, rouge en conflit, bleu programmé, gris rien d'ici, éteint pas reliée)
+const LV = { ok: "À jour", todo: "À traiter", alert: "Conflit", sched: "Programmé", idle: "Rien parti d'ici", off: "Pas reliée", wait: "Lecture…" };
+const lvOfRow = (x) => (x.st === "?" ? "wait" : x.st === "local" ? "todo" : ["remote", "both", "gone"].includes(x.st) ? "alert" : x.p.release_at && new Date(x.p.release_at) > new Date() ? "sched" : "ok");
+const lvOfRows = (rs) => (!rs.length ? "idle" : ["alert", "todo", "wait", "sched"].find((l) => rs.some((x) => lvOfRow(x) === l)) || "ok");
+const Led = ({ l, big }) => <i className={"pbx-led l-" + l + (big ? " big" : "")} aria-hidden="true" />;
+const OEF = { serie: "vhs", film: "vhs", court: "vhs", livre: "livre", bd: "livre", autre: "livre" };
 const where = (p, cTitle) => (p.target === "journal" ? "JOURNAL DE BORD" : `${p.unit === "episodes" ? "ÉP." : "CH."} ${(p.index ?? 0) + 1}${cTitle ? ` · ${cTitle.toUpperCase()}` : ""}${p.release_at && new Date(p.release_at) > new Date() ? ` · SORTIE ${relLabel(p.release_at).toUpperCase()}` : ""}`);
 
 export default function PublishView({ at, go, open }) {
@@ -77,6 +86,21 @@ export default function PublishView({ at, go, open }) {
     { id: "forget", label: "Oublier le lien (garder en ligne)", danger: true, onClick: () => forget(x) },
   ] });
   const cTitle = (id) => R.c[id]?.title || "";
+  // l'étagère : chaque création de la Station reliée à l'atelier, sous la forme de son objet, avec son voyant
+  const { data: allC = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
+  const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
+  const objs = useObjs(allC, cats); const objOf = (cid) => objs.find((o) => o.id === cid);
+  const ORD = { alert: 0, todo: 1, wait: 2, sched: 3, ok: 4, idle: 5 };
+  const shelf = useMemo(() => [...new Set([...allC.map((c) => c.id), ...cids])].map((cid) => {
+    const rs = rows.filter((x) => x.p.target === "chapter" && x.p.creation_id === cid); const o = oeuvres.find((w) => w.fields?.creation_id === cid); const c = R.c[cid]; const lc = allC.find((x) => x.id === cid);
+    const linkedHere = !!o || rs.length > 0;
+    const lv = c === null ? "alert" : !linkedHere ? "idle" : isFetching && c === undefined ? "wait" : lvOfRows(rs);
+    return { k: cid, cid, o, b: objOf(cid) || { id: cid, title: c?.title || lc?.title || o?.title || "…", format: "livre", emblem: o?.fields?.kanji || "作", house: "STATION NEXUS" }, lv, n: rs.length, linkedHere,
+      total: c ? (c.chapters || []).length + (c.episodes || []).length : lc ? lc.chapters_count ?? null : null };
+  }).sort((x, y) => ORD[x.lv] - ORD[y.lv] || (y.linkedHere ? 1 : 0) - (x.linkedHere ? 1 : 0)), [allC, cids, rows, oeuvres, R, isFetching, objs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const loose = oeuvres.filter((o) => !o.fields?.creation_id);
+  const lvN = (l) => shelf.filter((x) => x.lv === l).length;
+  const goCard = (x) => { if (x.n) return document.getElementById("pb-g-" + x.cid)?.scrollIntoView({ behavior: "smooth", block: "start" }); if (x.o) return go({ name: "oeuvre", id: x.o.id }); goStation(`/oeuvre/${x.cid}`); };
 
   // ---- écrit directement sur la station (pas parti de l'atelier) : modifiable ici sans copie, ou ramené dans l'atelier si on veut
   const { data: jall = [] } = useQuery({ queryKey: ["journal", "atelier"], queryFn: () => listJournal({ limit: 500 }) });
@@ -106,7 +130,7 @@ export default function PublishView({ at, go, open }) {
       <button className="pb-main" onClick={() => openIt(x.it)}>
         <span className="pb-ic">{x.p.target === "journal" ? <IoJournalOutline size={15} /> : <IoCloudUploadOutline size={15} />}</span>
         <span className="pb-txt"><b>{x.it.title || "Sans titre"}</b><small className="mono">{isMs(x.it) ? `MANUSCRIT « ${(x.it.ms.title || "").toUpperCase()} » · ` : ""}{where(x.p, x.p.target === "chapter" ? cTitle(x.p.creation_id) : "")} · {new Date(x.p.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small></span>
-        <em className={"pb-st mono s-" + x.st}>{x.st === "?" ? "…" : SYNC_LABEL[x.st]}</em>
+        <em className={"pb-st pbx-st mono l-" + lvOfRow(x)}><Led l={lvOfRow(x)} />{x.st === "?" ? "…" : lvOfRow(x) === "sched" ? "Programmé" : SYNC_LABEL[x.st]}</em>
       </button>
       {actions && <span className="pb-acts">
         {(x.st === "local" || x.st === "gone") && <button className="at-btn" disabled={!!busy} onClick={() => doRepublish(x)} data-testid={`pub-update-${x.it.id}`}><IoRefresh size={14} /> {x.st === "gone" ? "Recréer" : "Mettre à jour"}</button>}
@@ -125,42 +149,45 @@ export default function PublishView({ at, go, open }) {
 
   return (
     <section className="at-view pb" data-testid="atelier-publish">
-      <header className="at-head">
-        <p className="at-eyebrow mono">// ATELIER → STATION</p>
+      <header className="at-head pbx-head">
+        <p className="at-eyebrow mono">// DIFFUSION · 発信 · ATELIER → STATION</p>
         <h1>Publication</h1>
-        <p className="at-sub">Tout ce qui part de l'atelier vers la station : ce qui est en ligne, ce qui a bougé, ce qui est prêt. Clic droit (appui long) sur une ligne pour le reste.</p>
+        <p className="at-sub">Tes créations sur la Station, leur objet et leur voyant. Vert : à jour. Ambre : retouché ici. Rouge : modifié en ligne. Bleu : sortie programmée.</p>
       </header>
-      <div className="pb-stats">
-        <div><b>{linked.length}<small>/{oeuvres.length}</small></b><span className="mono">ŒUVRES RELIÉES</span></div>
-        <div><b>{rows.length}</b><span className="mono">EN LIGNE</span></div>
-        <div className={todo.length ? "hot" : ""}><b>{todo.length}</b><span className="mono">À TRAITER</span></div>
-        <div><b>{ready.length}</b><span className="mono">PRÊTS À PARTIR</span></div>
-        <button className="pb-sync" onClick={() => refetch()} disabled={isFetching} title="Relire la station"><IoRefresh size={15} className={isFetching ? "spin" : ""} /></button>
+      <div className="pbx-console" role="group" aria-label="État de la diffusion">
+        <div><Led l={linked.length ? "ok" : "off"} /><b>{linked.length}<small>/{oeuvres.length}</small></b><span className="mono">RELIÉES</span></div>
+        <div><Led l={rows.length ? "ok" : "idle"} /><b>{rows.length}</b><span className="mono">EN LIGNE</span></div>
+        <div className={todo.length ? "hot" : ""}><Led l={todo.some((x) => lvOfRow(x) === "alert") ? "alert" : todo.length ? "todo" : "idle"} /><b>{todo.length}</b><span className="mono">À TRAITER</span></div>
+        <div><Led l={ready.length ? "sched" : "idle"} /><b>{ready.length}</b><span className="mono">PRÊTS</span></div>
+        <button className="pb-sync" onClick={() => refetch()} disabled={isFetching} title="Relire la station" aria-label="Relire la station"><IoRefresh size={15} className={isFetching ? "spin" : ""} /></button>
       </div>
 
-      {todo.length > 0 && <>
-        <p className="ar-sec mono"><b>01</b> À TRAITER <i>· ce qui a bougé depuis la publication</i></p>
-        <div className="pb-list">{todo.map((x) => <Row key={x.it.id + x.p.target} x={x} />)}</div>
-      </>}
-
-      <p className="ar-sec mono"><b>{todo.length ? "02" : "01"}</b> ŒUVRES <i>· {linked.length} reliée{linked.length > 1 ? "s" : ""} à la station</i></p>
-      {oeuvres.length === 0 ? <p className="st-note">Aucune œuvre dans l'atelier pour l'instant.</p> : (
-        <div className="pb-works">
-          {oeuvres.map((o) => {
-            const cid = o.fields?.creation_id; const c = cid ? R.c[cid] : null;
-            const n = cid ? pubs.filter((x) => x.p.target === "chapter" && x.p.creation_id === cid).length : 0;
-            return (
-              <button key={o.id} className={"pb-work" + (cid ? "" : " off")} onClick={() => go({ name: "oeuvre", id: o.id })} data-testid={`pub-work-${o.id}`}>
-                {cid ? <img src={posterUrl(cid, c?.updated_at, 200)} alt="" /> : <span className="pb-k" style={{ color: o.fields?.color }}>{o.fields?.kanji || "作"}</span>}
-                <span className="pb-wt"><b>{o.title}</b>
-                  {cid ? <small className="mono">{c?.title ? `→ ${c.title.toUpperCase()}` : "→ …"} · {(c?.chapters || []).length} CH. EN LIGNE{n ? ` · ${n} PUBLIÉ${n > 1 ? "S" : ""} D'ICI` : ""}</small>
-                    : <small className="mono pb-link"><IoLinkOutline size={12} /> PAS ENCORE RELIÉE — RELIER</small>}
-                </span>
-              </button>
-            );
-          })}
+      <p className="ar-sec mono"><b>01</b> TES CRÉATIONS <i>· {shelf.length} sur la Station{lvN("todo") + lvN("alert") ? ` · ${lvN("todo") + lvN("alert")} à regarder` : ""}</i></p>
+      {shelf.length === 0 ? <p className="st-note">Aucune création sur ta Station pour l'instant.</p> : (
+        <div className="pbx-shelf" data-testid="pub-shelf">
+          {shelf.map((x) => (
+            <button key={x.k} className={"pbx-card l-" + x.lv} onClick={() => goCard(x)} title={LV[x.lv]} data-testid={`pub-card-${x.cid}`}>
+              <span className="pbx-stage"><span className="pbx-obj"><Face b={x.b} cover={x.b.cover} /></span><i className="pbx-floor" /></span>
+              <Led l={x.lv} big />
+              <span className="pbx-meta">
+                <b>{x.b.title}</b>
+                <small className="mono"><em className={"l-" + x.lv}>{x.lv === "idle" ? "Pas dans l'atelier" : LV[x.lv]}</em></small>
+                <small className="mono">{x.total == null ? "…" : x.total} EN LIGNE{x.n ? ` · ${x.n} D'ICI` : ""}</small>
+              </span>
+            </button>
+          ))}
         </div>
       )}
+
+      {loose.length > 0 && <div className="pbx-loose" data-testid="pub-loose">
+        <p className="mono"><Led l="off" /> {loose.length} ŒUVRE{loose.length > 1 ? "S" : ""} DE L'ATELIER PAS ENCORE RELIÉE{loose.length > 1 ? "S" : ""} À LA STATION</p>
+        <div>{loose.map((o) => <button key={o.id} onClick={() => go({ name: "oeuvre", id: o.id })} style={{ "--u": o.fields?.color }} data-testid={`pub-work-${o.id}`}><span className="k">{o.fields?.kanji || "作"}</span>{o.title || "Sans titre"}</button>)}</div>
+      </div>}
+
+      {todo.length > 0 && <>
+        <p className="ar-sec mono"><b>02</b> À TRAITER <i>· ce qui a bougé depuis la publication</i></p>
+        <div className="pb-list pbx-todo">{todo.map((x) => <Row key={x.it.id + x.p.target} x={x} />)}</div>
+      </>}
 
       {ready.length > 0 && <>
         <p className="ar-sec mono"><b>{todo.length ? "03" : "02"}</b> PRÊTS À PARTIR <i>· documents des œuvres reliées, pas encore en ligne</i></p>
@@ -183,8 +210,8 @@ export default function PublishView({ at, go, open }) {
       <p className="ar-sec mono"><b>{["01", "02", "03", "04"][(todo.length ? 1 : 0) + (ready.length ? 1 : 0) + 1]}</b> EN LIGNE <i>· {rows.length} élément{rows.length > 1 ? "s" : ""} publié{rows.length > 1 ? "s" : ""} depuis l'atelier</i></p>
       {rows.length === 0 ? <p className="st-note">Rien n'est encore parti de l'atelier. Clic droit sur un document → « Publier comme chapitre… » ou « Mettre dans le journal de bord… ».</p> : <>
         {groups.map((cid) => (
-          <div key={cid} className="pb-group">
-            <p className="pb-gt mono">{(cTitle(cid) || "Création").toUpperCase()}</p>
+          <div key={cid} className="pb-group" id={"pb-g-" + cid}>
+            <p className="pb-gt mono"><Led l={lvOfRows(rows.filter((x) => x.p.target === "chapter" && x.p.creation_id === cid))} />{(cTitle(cid) || "Création").toUpperCase()}</p>
             <div className="pb-list">{rows.filter((x) => x.p.target === "chapter" && x.p.creation_id === cid).sort((a, b) => (a.p.index ?? 0) - (b.p.index ?? 0)).map((x) => <Row key={x.it.id + "c"} x={x} actions={!todo.includes(x)} />)}</div>
           </div>
         ))}
@@ -216,7 +243,7 @@ export default function PublishView({ at, go, open }) {
               <button className="pb-main" onClick={() => setReadJ(e.id)}>
                 <span className="pb-ic"><IoJournalOutline size={15} /></span>
                 <span className="pb-txt"><b>{e.title}</b><small className="mono">{(e.format || "livre").toUpperCase()} · {new Date(e.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}</small></span>
-                <em className={"pb-st mono " + (e.published ? "s-ok" : "")}>{e.published ? "Publiée" : "Brouillon"}</em>
+                <em className={"pb-st pbx-st mono l-" + (e.published ? "ok" : "idle")}><Led l={e.published ? "ok" : "idle"} />{e.published ? "Publiée" : "Brouillon"}</em>
               </button>
               <span className="pb-acts"><MoreBtn m={jMenu(e)} /></span>
             </div>

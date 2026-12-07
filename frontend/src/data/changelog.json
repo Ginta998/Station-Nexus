@@ -1,6 +1,20 @@
 {
- "version": "1.4.24",
+ "version": "1.4.25",
  "patches": [
+  {
+   "v": "1.4.25",
+   "date": "2026-12-07",
+   "title": "Diffusion : l'étagère des créations et leurs voyants",
+   "groups": {
+    "Amélioré": [
+     "Diffusion › Publication montre tes créations de la Station sous la forme de leur objet (livre, VHS, vinyle, codex…), avec un voyant pour voir leur état d'un coup d'œil : vert à jour, ambre retouché dans l'atelier, rouge modifié en ligne, bleu sortie programmée, gris rien parti de l'atelier.",
+     "Les créations qui demandent ton attention passent en tête de l'étagère.",
+     "La console du haut (reliées, en ligne, à traiter, prêts) a ses voyants et tient sur une ligne au téléphone.",
+     "Les œuvres de l'atelier pas encore reliées à la Station sont regroupées en petites étiquettes, au lieu d'occuper toute la page.",
+     "Chaque ligne publiée et chaque entrée du journal porte son voyant à la place de l'ancienne pastille."
+    ]
+   }
+  },
   {
    "v": "1.4.24",
    "date": "2026-12-07",
