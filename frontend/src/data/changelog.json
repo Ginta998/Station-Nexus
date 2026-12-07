@@ -1,6 +1,27 @@
 {
- "version": "1.4.21",
+ "version": "1.4.22",
  "patches": [
+  {
+   "v": "1.4.22",
+   "date": "2026-12-07",
+   "title": "Classification des œuvres ; la machine à écrire aux couleurs de la Station",
+   "groups": {
+    "Nouveau": [
+     "La classification : Tous publics, 10+, 12+, 16+ ou 18+, avec ce qui la justifie (violence, sexualité suggérée, langage cru, drogues, peur, thèmes sensibles). Elle se choisit pour chaque œuvre (fiche de l'œuvre, onglet des crédits et de la licence) et pour chaque manuscrit (Publier).",
+     "Le pictogramme du classement apparaît sur la couverture des livres. Une œuvre ou un livre 18+ demande au visiteur de confirmer son âge avant d'entrer (une fois par session).",
+     "Le flou de la couverture n'existe que pour le 18+, et seulement si l'artiste le demande : elle reste floue tant que le visiteur n'a pas confirmé son âge.",
+     "Règle de la Station : aucun contenu pornographique, sous aucune forme, même classé 18+. Elle est rappelée à côté de chaque classement ; avant de publier son premier chapitre, l'auteur choisit la classification et confirme la règle.",
+     "« Signaler cette œuvre » sur chaque œuvre, avec deux nouveaux motifs : contenu pornographique, et mal classé. Le signalement suit la procédure déjà en place (référence, e-mail, décision dans Paramètres › Admin › Signalements).",
+     "La machine à écrire suit le thème de la Station : la feuille du livre (son papier, son encre), un rouleau usiné à la couleur d'accent avec son repère, et un pupitre de verre (mots, ligne, objectif du jour, ruban, sans retour, son, retour au livre). Le bandeau du manuscrit reste en haut."
+    ],
+    "Retiré": [
+     "Le mode immersion."
+    ],
+    "Sécurité": [
+     "Classement et thèmes vérifiés sur le serveur (une valeur inventée est refusée, pas de flou hors 18+) ; signaler une œuvre inexistante ou d'un type inventé est refusé. 6 nouvelles attaques dans la passe de sécurité."
+    ]
+   }
+  },
   {
    "v": "1.4.21",
    "date": "2026-12-07",

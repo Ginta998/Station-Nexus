@@ -530,3 +530,4 @@
 .msx-modepop button.on{border-color:var(--lab-acc)}
 .msx-modepop b{font-size:14px}.msx-modepop small{font-size:12px;color:var(--lab-mute);white-space:normal}
 
+.msx-rulechk{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;margin:4px 0}

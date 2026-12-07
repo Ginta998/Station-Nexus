@@ -1,5 +1,6 @@
 import "@/components/nexus/nexus.css";
 import { licenseOf, DEFAULT_LICENSE } from "@/lib/licenses";
+import { RatingNote } from "@/components/Classement";
 // Les crédits d'une œuvre : qui a travaillé dessus, ou l'artiste dont elle utilise le travail.
 // Gardés dans la création : credits = [{ name, role, link }]
 export const creditsOf = (it) => (it?.credits || []).filter((c) => (c?.name || "").trim());
@@ -30,6 +31,7 @@ export function CreditsRoll({ it }) {
         <div key={r} className="nx-roll-g"><p className="mono">{r}</p>{cs.map((c, j) => <b key={j}><Name c={c} /></b>)}</div>
       ))}
       <LicenseBox it={it} />
+      {it?.id && <RatingNote it={it} />}
     </div>
   );
 }

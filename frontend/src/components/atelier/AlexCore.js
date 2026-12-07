@@ -32,6 +32,7 @@ import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
 import { playLaunch, getLaunchSound, useLaunchSync } from "@/lib/launchSound";
 import "@/components/nexus/nexus.css";
+import { RatingBadge, AgeGate, adultOk } from "@/components/Classement";
 import "@/components/atelier/alexandrie.css";
 
 // ALEXANDRIE — la bibliothèque de l'Atelier. Des salles, des rayonnages, des livres qui s'ouvrent.
@@ -394,8 +395,9 @@ export function Face({ b, cover, upcoming, wished, st }) {
   const cfs = Math.max(17, Math.min(40, Math.floor((fmt === "vhs" ? 168 : 190) / (longest * 0.8)), len > 22 ? 22 : 40));
   return (
     <span className={`ax-face f-${fmt}`} aria-hidden="true">
-      <span className={`ax-cover t-${L.tone} f-${fmt}` + (upcoming ? " up" : "") + (cover ? " img" : "") + spineCls(b.spine, fmt) + edCls(b)} style={{ "--h": b.color ?? hue(b.title), "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) }}>
+      <span className={`ax-cover t-${L.tone} f-${fmt}` + (upcoming ? " up" : "") + (cover ? " img" : "") + spineCls(b.spine, fmt) + edCls(b) + (b.rating === "18" && b.ratingBlur ? " rate-blur" : "")} style={{ "--h": b.color ?? hue(b.title), "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) }}>
         <CoverInner b={b} cover={cover} upcoming={upcoming} wished={wished} fmt={fmt} R={R} em={em} cfs={cfs} st={st} />
+        {b.rating && b.rating !== "tp" && <RatingBadge r={b.rating} />}
       </span>
     </span>
   );
@@ -422,8 +424,9 @@ export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, 
   const longest = Math.max(...b.title.split(/[\s-]+/).map((w) => w.length)); const cfs = Math.max(17, Math.min(40, Math.floor((fmt === "vhs" ? 168 : 190) / (longest * 0.8)), len > 22 ? 22 : 40));
   const vars = { "--h": h, "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) };
   if (sel) return (
-    <button className={"ax-cover" + cls + (cover ? " img" : "")} style={vars} onClick={onOpen} data-testid={`alex-cover-${b.id}`} aria-label={`${b.title} : ${upcoming ? "à paraître" : "ouvrir"}`} {...ctx}>
+    <button className={"ax-cover" + cls + (cover ? " img" : "") + (b.rating === "18" && b.ratingBlur ? " rate-blur" : "")} style={vars} onClick={onOpen} data-testid={`alex-cover-${b.id}`} aria-label={`${b.title} : ${upcoming ? "à paraître" : "ouvrir"}`} {...ctx}>
       <CoverInner b={b} cover={cover} upcoming={upcoming} wished={wished} fmt={fmt} R={R} em={em} cfs={cfs} st={st} />
+      {b.rating && b.rating !== "tp" && <RatingBadge r={b.rating} />}
     </button>
   );
   return (
@@ -774,7 +777,13 @@ function YtFig({ b, onSwap, onRemove, si }) {
   );
 }
 
-export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix }) {
+// un livre 18+ s'ouvre seulement après la confirmation de l'âge (une fois par session)
+export function Reader(props) {
+  const [ok, setOk] = useState(() => props.book?.rating !== "18" || adultOk());
+  if (!ok) return <AgeGate title={props.book.title} onOk={() => setOk(true)} onBack={props.onClose} />;
+  return <ReaderInner {...props} />;
+}
+function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix }) {
   const ed = edition?.style || "";
   // Corriger : le texte du livre devient modifiable sur place (gras, italique, souligné, lien), puis on enregistre
   const [fix, setFix] = useState(false); const fixR = useRef(false); fixR.current = fix;

@@ -11,7 +11,7 @@ import re
 import asyncio
 import resend
 from pathlib import Path
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import List, Optional, Dict, Any
 import uuid
 from datetime import datetime, timezone, timedelta
@@ -225,6 +225,10 @@ class Creation(BaseModel):
     # licence de l'œuvre (droits d'auteur), façon itch.io : une licence par défaut, jamais à chercher
     license: Optional[str] = ""        # "" = celle de la Station (par défaut : tous droits réservés)
     license_note: Optional[str] = ""   # précision de l'artiste (ex. « usage en classe autorisé »)
+    # la classification par âge (tp, 10, 12, 16, 18) et ce qui la justifie ; le flou de la couverture, pour le 18+ seulement
+    rating: Optional[str] = ""
+    rating_topics: List[str] = Field(default_factory=list)
+    rating_blur: bool = False
     has_intention: bool = False          # computed for list responses
     locked: bool = False                # computed for the requesting user: no access to paid content
     owned: bool = False                 # computed: current user owns this creation (unit purchase)
@@ -233,6 +237,8 @@ class Creation(BaseModel):
     updated_at: str = Field(default_factory=now_iso)
 
 
+RATINGS = {"tp", "10", "12", "16", "18"}
+RATING_TOPICS = {"violence", "sexe", "langage", "drogue", "peur", "sensible"}
 LICENSES = {"tous-droits", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa", "cc-by-nd", "cc-by-nc-nd", "cc0", "perso", "commerciale"}
 
 
@@ -293,6 +299,26 @@ class CreationInput(BaseModel):
     # licence de l'œuvre (droits d'auteur), façon itch.io : une licence par défaut, jamais à chercher
     license: Optional[str] = ""        # "" = celle de la Station (par défaut : tous droits réservés)
     license_note: Optional[str] = ""   # précision de l'artiste (ex. « usage en classe autorisé »)
+    rating: Optional[str] = ""
+    rating_topics: List[str] = Field(default_factory=list)
+    rating_blur: bool = False
+
+    @field_validator("rating")
+    @classmethod
+    def _rating(cls, v):
+        return v if v in RATINGS else ""
+
+    @field_validator("rating_topics")
+    @classmethod
+    def _rtopics(cls, v):
+        return [t for t in dict.fromkeys(v or []) if t in RATING_TOPICS][:8]
+
+    @model_validator(mode="after")
+    def _blur18(self):
+        # le flou n'existe que pour le 18+, et seulement si l'artiste le demande
+        if self.rating != "18":
+            self.rating_blur = False
+        return self
 
     @field_validator("license")
     @classmethod

@@ -152,4 +152,16 @@ if atok:
     r=c.get(f"/api/beta/{T}");chk(f"lien révoqué refusé ({r.status_code})",r.status_code==404)
     r=c.post(f"/api/beta/{T}/retours",json={"text":"x"});chk(f"retour sur lien révoqué refusé ({r.status_code})",r.status_code==404)
     r=c.put("/api/atelier/beta/ms1/retours/x",json={"status":"<x>"},headers=A);chk(f"statut de retour inventé refusé ({r.status_code})",r.status_code==400)
+# 16 Classification et signalements
+if atok:
+    r=c.post("/api/creations",json={"title":"Classée","category":"films","rating":"<x>","rating_topics":["violence","<script>","violence"],"rating_blur":True},headers=A);j=r.json() if r.status_code<300 else {}
+    chk(f"classement inventé refusé, thèmes nettoyés, pas de flou hors 18+ ({r.status_code})",r.status_code<300 and j.get("rating")=="" and j.get("rating_topics")==["violence"] and j.get("rating_blur") is False)
+    r=c.post("/api/creations",json={"title":"Adulte","category":"films","rating":"18","rating_blur":True},headers=A);j=r.json() if r.status_code<300 else {}
+    chk("18+ flouté sur demande",j.get("rating")=="18" and j.get("rating_blur") is True)
+    rid_c=j.get("id","x")
+    r=c.post("/api/reports",json={"target_type":"oeuvre","target_id":rid_c,"reason":"porno","details":"<script>alert(1)</script>contenu","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.4, 10.0.0.7"})
+    chk(f"signaler une œuvre (contenu pornographique) ({r.status_code})",r.status_code==200 and "ref" in r.json())
+    r=c.get("/api/reports",headers=A);chk("le signalement d'œuvre arrive à l'admin, avec le titre de l'œuvre",any(x.get("target_type")=="oeuvre" and "Adulte" in str(x.get("snapshot")) for x in r.json()))
+r=c.post("/api/reports",json={"target_type":"<x>","target_id":"a","reason":"porno","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.5, 10.0.0.8"});chk(f"type de signalement inventé refusé ({r.status_code})",r.status_code==400)
+r=c.get("/api/reports");chk(f"liste des signalements fermée sans admin ({r.status_code})",r.status_code in (401,403))
 print("\n",sum(1 for _,x in res if x),"/",len(res))

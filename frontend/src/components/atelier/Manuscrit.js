@@ -18,6 +18,7 @@ import { atelierApi } from "@/lib/atelier";
 import { RetoursPanel } from "@/components/atelier/ManuscritBeta";
 import { StoryBoard, storyScenes, causeIssues } from "@/components/atelier/ManuscritRecit";
 import { FocusWriter } from "@/components/atelier/ManuscritFocus";
+import { RatingFields, RatingBadge, RULE } from "@/components/Classement";
 import { PrintStudio } from "@/components/atelier/ManuscritPrint";
 import { PRINT_FORMATS, DEF_PRINT, fmtOfPrint, marginsFor, printHtml } from "@/lib/impression";
 import { SC_EL, SC_KEYS, NEXT_ON_ENTER, NEXT_ON_TAB, PAGE_SIZES, SC_MARGINS, LANGS, pasteScript, cleanScript, scriptOutline, markContinued, toFountain, scriptPrintCss, charName } from "@/lib/scenario";
@@ -131,11 +132,11 @@ export function msBook(ms, scenes) {
   const M = ms.fields.manuscrit; const jaq = M.jaq || {};
   // un manuscrit en cours n'est pas « à compléter » : c'est un livre qui s'écrit
   return { id: "ms:" + ms.id, msId: ms.id, mine: true, title: ms.title || "Sans titre", sub: M.sub || "", author: M.author || "", room: "atelier", roomLabel: "Manuscrit", type: "recit", cote: "MS", house: "STATION NEXUS", kind: (M.genre || "Roman").toUpperCase(),
-    n: msWords(ms, scenes), words: Math.max(2001, msWords(ms, scenes)), format: jaq.format === "codex" ? "codex" : "livre", spine: jaq, color: M.hue ?? 12, ...(paperSpec(M) ? { look: paperSpec(M) } : {}) };
+    n: msWords(ms, scenes), words: Math.max(2001, msWords(ms, scenes)), rating: M.rating || "", ratingBlur: !!M.ratingBlur, rating_topics: M.ratingTopics || [], format: jaq.format === "codex" ? "codex" : "livre", spine: jaq, color: M.hue ?? 12, ...(paperSpec(M) ? { look: paperSpec(M) } : {}) };
 }
 // une vidéo posée dans le texte devient un lien que le lecteur d'Alexandrie sait lire
 const forReader = (html) => String(html || "").replace(/<figure[^>]*data-yt="([\w-]{11})"[^>]*>[\s\S]*?(?:<figcaption>([\s\S]*?)<\/figcaption>)?[\s\S]*?<\/figure>/g, (m, id, cap) => `<p><a href="https://youtu.be/${id}">https://youtu.be/${id}</a> ${cap || ""}</p>`);
-const readBook = (ms, scenes, cover) => { const sc = new Map([...scenes].map(([k, v]) => [k, { ...v, content: forReader(v.content) }])); const b = toBook(ms, sc, htmlToAlexBlocks); const base = msBook(ms, scenes); return { ...b, words: Math.max(2001, b.words || 0), id: base.id, format: base.format, spine: base.spine, look: base.look, coverUrl: cover }; };
+const readBook = (ms, scenes, cover) => { const sc = new Map([...scenes].map(([k, v]) => [k, { ...v, content: forReader(v.content) }])); const b = toBook(ms, sc, htmlToAlexBlocks); const base = msBook(ms, scenes); return { ...b, words: Math.max(2001, b.words || 0), rating: base.rating, ratingBlur: base.ratingBlur, id: base.id, format: base.format, spine: base.spine, look: base.look, coverUrl: cover }; };
 
 // les chapitres tels qu'ils seront imprimés (le texte des scènes, avec ✦ entre deux scènes)
 export function printChapters(ms, scenes) { return chaptersOf(normPlan(ms.fields.manuscrit.plan)).map((c) => ({ title: c.node.title || "", html: c.scenes.map((n) => cleanHtml(scenes.get(n.id)?.content || "")).filter((h) => h.replace(/<[^>]+>/g, "").trim() || /<img/.test(h)).join('<p class="ms-sep">✦</p>') })); }
@@ -940,18 +941,27 @@ function ImagesPanel({ flow, pick, yt, reveal, swap, remove }) {
 }
 
 function PublishPanel({ ms, chs, saveMs, words: nw, onRead, openPrint }) {
-  const [ask, setAsk] = useState(false); const M = ms.fields.manuscrit;
+  const [ask, setAsk] = useState(false); const M = ms.fields.manuscrit; const [rule, setRule] = useState(null); const [ruleOk, setRuleOk] = useState(false); const clRef = useRef(null);
+  // avant de publier : la classification choisie, et la règle de la Station lue et acceptée (une fois)
+  const gate = (go) => { if (!M.rating) { toast("Choisis d'abord la classification du livre, juste en dessous"); clRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } if (!M.ruleOk) { setRuleOk(false); setRule(() => go); setTimeout(() => document.querySelector("[data-testid=ms-rule]")?.scrollIntoView({ block: "start", behavior: "smooth" }), 60); return; } go(); };
+  const setState0 = (c, k) => (k === "brouillon" ? setState(c, k) : gate(() => setState(c, k)));
   const setState = (c, k) => { const p = normPlan(M.plan).map((n) => (n.id === c.node.id ? { ...n, state: k, ...(k !== "brouillon" && !n.at ? { at: Date.now() } : {}) } : n)); saveMs({ plan: p }); toast(k === "brouillon" ? "Chapitre repassé en brouillon" : k === "station" ? "Chapitre publié sur ta Station" : "Chapitre réservé à tes soutiens"); };
   const pub = chs.filter((c) => c.node.state && c.node.state !== "brouillon").length; const dr = chs.length - pub;
   const out = () => { const p = normPlan(M.plan).map((n) => (n.type === "chapter" && (!n.state || n.state === "brouillon") ? { ...n, state: "station", at: Date.now() } : n)); saveMs({ plan: p, out: Date.now() }); setAsk(false); toast("Ton livre est sorti : il est dans Alexandrie"); };
   return (
     <>
+{rule && <div className="msx-confirm" data-testid="ms-rule"><p><b>Avant ta première publication</b></p><p>{RULE}</p>
+        <label className="msx-rulechk"><input type="checkbox" checked={ruleOk} onChange={(e) => setRuleOk(e.target.checked)} data-testid="ms-rule-ok" /> Je confirme : mon livre ne contient aucun contenu pornographique.</label>
+        <div className="msx-rowb"><button className="ax-ghost" onClick={() => setRule(null)}>Pas encore</button><button className="msx-pri" disabled={!ruleOk} onClick={async () => { await saveMs({ ruleOk: Date.now() }); const go = rule; setRule(null); setTimeout(go, 50); }} data-testid="ms-rule-go">Publier</button></div></div>}
       <p className="msx-m">Publie ton histoire chapitre après chapitre, pendant que tu l'écris. Tes lecteurs la suivent sur ta Station ; les brouillons restent à toi.</p>
-      {chs.map((c, i) => <div key={c.node.id} className="msx-pubrow"><b>{i + 1}. {c.node.title}</b><div className="jq-seg">{STATES.map(([k, n]) => <button key={k} className={(c.node.state || "brouillon") === k ? "on" : ""} onClick={() => setState(c, k)} data-testid={`ms-pub-${i}-${k}`}>{n}</button>)}</div></div>)}
+      {chs.map((c, i) => <div key={c.node.id} className="msx-pubrow"><b>{i + 1}. {c.node.title}</b><div className="jq-seg">{STATES.map(([k, n]) => <button key={k} className={(c.node.state || "brouillon") === k ? "on" : ""} onClick={() => setState0(c, k)} data-testid={`ms-pub-${i}-${k}`}>{n}</button>)}</div></div>)}
+      <div ref={clRef}><Lab>LA CLASSIFICATION {M.rating ? <RatingBadge r={M.rating} /> : null}</Lab></div>
+      <RatingFields compact rating={M.rating || ""} topics={M.ratingTopics || []} blur={!!M.ratingBlur} set={(o) => saveMs({ ...(o.rating !== undefined ? { rating: o.rating } : {}), ...(o.topics ? { ratingTopics: o.topics } : {}), ...(o.blur !== undefined ? { ratingBlur: o.blur } : {}) })} />
+
       <Lab>SORTIR LE LIVRE</Lab>
       {M.out ? <p className="msx-m">Sorti le {new Date(M.out).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}, dans Alexandrie, avec sa reliure et sa couverture.</p>
         : <><p className="msx-m">Quand l'histoire est finie : tous les chapitres deviennent un livre, rangé dans Alexandrie sur ta Station. {pub}/{chs.length} chapitre{chs.length > 1 ? "s" : ""} déjà publié{pub > 1 ? "s" : ""}.</p>
-          <button className="msx-pri msx-wide" onClick={() => setAsk(true)} data-testid="ms-out"><IoBookOutline size={16} /> Sortir le livre</button>
+          <button className="msx-pri msx-wide" onClick={() => gate(() => setAsk(true))} data-testid="ms-out"><IoBookOutline size={16} /> Sortir le livre</button>
           {ask && <div className="msx-confirm"><p>Sortir « {ms.title} » : {chs.length} chapitre{chs.length > 1 ? "s" : ""}, {fmtN(nw)} mots.{dr ? ` Les ${dr} brouillon${dr > 1 ? "s" : ""} seront publiés aussi.` : ""}</p><div className="msx-rowb"><button className="ax-ghost" onClick={() => setAsk(false)}>Pas encore</button><button className="msx-pri" onClick={out}>Sortir le livre</button></div></div>}</>}
       <button className="ax-ghost msx-wide" onClick={onRead}><IoEyeOutline size={15} /> Le voir comme un lecteur</button>
       <Lab>IMPRIMER</Lab>

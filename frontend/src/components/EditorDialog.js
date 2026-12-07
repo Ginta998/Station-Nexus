@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LICENSES, DEFAULT_LICENSE } from "@/lib/licenses";
+import { RatingFields } from "@/components/Classement";
 import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
 import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline } from "react-icons/io5";
@@ -30,7 +31,7 @@ const readerSeg = (v) => (v === "vhs" ? "codex" : v === "vinyle" ? "livre" : v |
 const empty = {
   univers: "",
   title: "", kanji: "", category: "livres", tagline: "", synopsis: "",
-  poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [], license: "", license_note: "",
+  poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [], license: "", license_note: "", rating: "", rating_topics: [], rating_blur: false,
   launch_type: "reader", launch_label: "Lancer",
   launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, status: "",
   intention_enabled: false, intention_title: "Intentions de l'auteur", intention_text: "", intention_images: [], intention_file_id: "", intention_file_name: "",
@@ -634,6 +635,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <b><i>{l.s}</i>{l.n}</b><span>{l.d}</span>
           </button>))}</div>
         <input className="rl-in" value={form.license_note || ""} onChange={(e) => set("license_note", e.target.value.slice(0, 300))} placeholder="Une précision (facultatif) : « usage en classe autorisé », « contacte-moi pour une licence »…" data-testid="editor-license-note" />
+        <p className="rl-sub" style={{ marginTop: 26 }}><b>Classification</b><span>À partir de quel âge on peut la voir, et pourquoi. Elle s'affiche sur la fiche et sur l'objet ; un 18+ demande au visiteur de confirmer son âge.</span></p>
+        <RatingFields rating={form.rating || ""} topics={form.rating_topics || []} blur={!!form.rating_blur} set={(o) => { if (o.rating !== undefined) set("rating", o.rating); if (o.topics) set("rating_topics", o.topics); if (o.blur !== undefined) set("rating_blur", o.blur); }} />
       </>
     ),
     sound: (

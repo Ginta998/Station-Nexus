@@ -10,6 +10,7 @@ import { reportContent } from "@/lib/api";
 export const openReport = (target) => window.dispatchEvent(new CustomEvent("nx-report", { detail: target }));
 
 export const REASONS = [
+  ["porno", "Contenu pornographique (interdit sur la Station)"], ["classement", "Mal classé (trop jeune pour ce contenu)"],
   ["harcelement", "Harcèlement ou insultes"], ["haine", "Haine, discrimination ou menaces"], ["sexuel", "Contenu sexuel"],
   ["mineur", "Danger pour un mineur"], ["violence", "Violence ou contenu choquant"], ["spam", "Spam, arnaque ou lien douteux"],
   ["droits", "Atteinte aux droits d'auteur"], ["illegal", "Autre contenu illégal"], ["autre", "Autre"],

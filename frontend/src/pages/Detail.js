@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
+import { AgeGate, adultOk } from "@/components/Classement";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { openInAtelier } from "@/lib/publish";
 import { useQuery } from "@tanstack/react-query";
@@ -148,6 +149,7 @@ export default function Detail() {
     // eslint-disable-next-line
   }, [location.state?.trailer, item?.id]);
 
+  const [ok18, setOk18] = useState(() => adultOk());
   const recommendations = useMemo(() => {
     const others = allCreations.filter((c) => c.id !== id);
     for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
@@ -158,6 +160,8 @@ export default function Detail() {
     return <div className="h-screen flex items-center justify-center" style={{ color: "var(--text-secondary)" }}>Chargement…</div>;
   }
 
+  // une œuvre 18+ : le visiteur confirme son âge avant d'entrer
+  if (item.rating === "18" && !ok18) return <AgeGate title={item.title} onOk={() => setOk18(true)} onBack={() => nav(-1)} />;
   const hasImg = item.has_poster || (item.poster && item.poster.length > 4);
   const posterSrc = item.poster && item.poster.length > 4 ? item.poster : posterUrl(item.id, item.updated_at);
   const bgSrc = item.has_bg ? bgUrl(item.id, item.updated_at) : (hasImg ? posterSrc : null);
@@ -430,7 +434,7 @@ export default function Detail() {
             style={{ borderColor: "var(--card-bd, color-mix(in srgb, var(--brand) 40%, var(--border-c)))", borderRadius: "var(--card-r, calc(var(--radius-base)*1.3))", boxShadow: "0 30px 80px rgba(0,0,0,0.6), var(--card-sh, 0 0 60px -14px color-mix(in srgb, var(--brand) 55%, transparent))" }} data-testid="detail-poster">
             <span className="poster-scan" aria-hidden="true" />
             {hasImg ? (
-              <img src={posterSrc} alt={item.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src={posterSrc} alt={item.title} className={"absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" + (item.rating === "18" && item.rating_blur ? " rate-blur-img" : "")} />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ background: "linear-gradient(160deg, var(--bg-secondary), var(--bg-primary))" }}>
                 <span className="font-display text-8xl" style={{ color: "var(--brand)" }}>{item.kanji || item.title[0]}</span>

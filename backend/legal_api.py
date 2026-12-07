@@ -18,6 +18,8 @@ AGE_MIN = 15
 REPORT_REASONS = {
     "harcelement": "Harcèlement ou insultes",
     "haine": "Haine, discrimination ou menaces",
+    "porno": "Contenu pornographique (interdit sur la Station)",
+    "classement": "Mal classé (trop jeune pour ce contenu)",
     "sexuel": "Contenu sexuel",
     "mineur": "Danger pour un mineur",
     "violence": "Violence ou contenu choquant",
@@ -244,7 +246,7 @@ def build_legal_router(
         rate_limit(request, "report", 20, 3600)
         if data.reason not in REPORT_REASONS:
             raise HTTPException(400, "Motif de signalement inconnu")
-        if data.target_type not in {"chat", "dm", "comment", "profile", "autre"}:
+        if data.target_type not in {"chat", "dm", "comment", "profile", "oeuvre", "livre", "autre"}:
             raise HTTPException(400, "Type de contenu inconnu")
         email = ((user or {}).get("email") or data.email or "").strip().lower()
         # Identité obligatoire sauf pour les contenus mettant en danger un mineur (art. 16 § 2 c DSA)
@@ -259,6 +261,10 @@ def build_legal_router(
             snapshot = await db.chat_dms.find_one({"id": data.target_id}, {"_id": 0, "id": 1, "from_id": 1, "from_name": 1, "text": 1, "created_at": 1})
         elif data.target_type == "comment" and data.target_id:
             snapshot = await db.comments.find_one({"id": data.target_id}, {"_id": 0})
+        elif data.target_type == "oeuvre" and data.target_id:
+            snapshot = await db.creations.find_one({"id": data.target_id}, {"_id": 0, "id": 1, "title": 1, "rating": 1})
+            if snapshot:
+                snapshot["text"] = f"Œuvre : {snapshot.get('title', '')} (classement : {snapshot.get('rating') or 'aucun'})"
         ref = _ref("SIG")
         doc = {"id": str(uuid.uuid4()), "ref": ref, "created_at": _now(), "status": "ouvert",
                "target_type": data.target_type, "target_id": data.target_id[:80], "reason": data.reason,
