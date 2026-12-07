@@ -1,0 +1,57 @@
+/* l'immersion et la machine à écrire : par-dessus toute la Station */
+.fw{position:fixed;inset:0;z-index:1500;display:flex;flex-direction:column;--fw-mono:"JetBrains Mono","Space Mono",ui-monospace,monospace}
+.fw .mono{font-family:var(--fw-mono);letter-spacing:.16em}
+.fw-bar{display:flex;align-items:center;gap:8px;padding:10px max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));opacity:.4;transition:opacity .4s;position:relative;z-index:4;flex-wrap:wrap}
+.fw-bar:hover,.fw-bar:focus-within{opacity:1}
+.fw-bar>span{font-size:9.5px}
+.fw-grow{flex:1}
+.fw-bar button{height:34px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-family:Inter,system-ui,sans-serif;font-size:12.5px;cursor:pointer;opacity:.75}
+.fw-bar button.on{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+.fw-stage{position:relative;flex:1;min-height:0}
+.fw-scroll{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
+.fw-scroll::-webkit-scrollbar{display:none}
+.fw-paper{margin:0 auto;max-width:680px}
+.fw-kick{margin:0 0 .6em;font-size:11px;letter-spacing:.3em}
+.fw-ed{outline:none;word-wrap:break-word;min-height:30vh}
+.fw-ed p{margin:0}.fw-ed p+p{text-indent:1.4em}
+.fw-ed h1{font:500 clamp(34px,5vw,46px)/1.15 "Cormorant Garamond",Georgia,serif;margin:0 0 .3em;text-indent:0}
+.fw-ed h1::before{display:none}
+.fw-ed h2{font:500 10px/1.4 var(--fw-mono);letter-spacing:.24em;text-transform:uppercase;margin:2em 0 .8em;text-indent:0;opacity:.7}
+.fw-ed h2::after{content:"";display:block;width:56px;height:1px;margin-top:10px;background:currentColor;opacity:.4}
+.fw-ed h3{font:600 1.15em/1.3 "Cormorant Garamond",Georgia,serif;margin:1.4em 0 .5em;text-indent:0}
+.fw-ed h4{font:italic 600 1em/1.3 "Cormorant Garamond",Georgia,serif;margin:1em 0 .4em;text-indent:0}
+.fw-ed blockquote{margin:1em 0;padding:.1em 0 .1em 1em;border-left:2px solid #9a5b2a;font-style:italic}
+.fw-ed .ms-sep{text-align:center;text-indent:0;margin:1.1em 0;letter-spacing:.4em}
+.fw-ed figure{margin:1em auto;opacity:.6;text-align:center}.fw-ed figure img{max-width:100%;max-height:40vh}.fw-ed .ms-yt{display:none}
+
+/* l'immersion : la nuit, seul le paragraphe où l'on écrit est éclairé */
+.fw-immersif{background:radial-gradient(80% 70% at 50% 42%,#1b1712 0,#0b0a08 60%,#050404 100%);color:#e9e2d0}
+.fw-immersif .fw-scroll{padding:45vh 22px 50vh}
+.fw-immersif .fw-kick{color:#c08a55;opacity:.6}
+.fw-immersif .fw-ed{font:400 20px/1.85 Spectral,Georgia,serif;text-align:left;caret-color:#f0b46a;color:#ebe3cf}
+.fw-immersif .fw-ed>*{opacity:.24;transition:opacity .5s ease}
+.fw-immersif .fw-ed>.fw-cur,.fw-immersif .fw-ed>h1{opacity:1}
+.fw-immersif .fw-ed>h1{opacity:.45}
+.fw-immersif .fw-ed h2{color:#c08a55}
+
+/* la machine à écrire : une feuille dans le chariot, la ligne frappée reste au même endroit */
+.fw-machine{background:radial-gradient(70% 60% at 50% 40%,#2a241c 0,#14110d 60%,#0a0806 100%);color:#d9cfb9}
+.fw-machine .fw-scroll{padding:42vh 12px 58vh}
+.fw-machine .fw-paper{max-width:700px;padding:56px clamp(26px,7vw,84px) 80px;background:linear-gradient(90deg,rgba(0,0,0,.05),transparent 6%,transparent 94%,rgba(0,0,0,.05)),#f2ecdf;box-shadow:0 40px 80px -40px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.08);color:#1e1b17}
+.fw-machine .fw-kick{font-family:"Courier Prime",monospace;letter-spacing:.2em;color:#6d5a44}
+.fw-machine .fw-ed{font:400 19px/1.9 "Special Elite","Courier Prime","Courier New",monospace;text-align:left;hyphens:manual;letter-spacing:.015em;color:#1e1b17;text-shadow:0 0 .7px rgba(20,16,12,.55),.25px .2px 0 rgba(20,16,12,.25);caret-color:#9a1b14}
+.fw-machine .fw-ed h1{font:400 26px/1.3 "Special Elite","Courier Prime",monospace;letter-spacing:.02em}
+.fw-machine .fw-ed h2{font-family:"Courier Prime",monospace;color:#6d5a44}
+.fw-machine.ruban-rouge .fw-ed{color:#9a1b14;text-shadow:0 0 .7px rgba(154,27,20,.55),.25px .2px 0 rgba(154,27,20,.25)}
+.fw-machine .fw-ed p+p{text-indent:2.2em}
+.fw-machine .fw-ed blockquote{border-left-color:#6d5a44}
+.fw-platen{position:absolute;left:0;right:0;top:calc(42% + 2.7em);bottom:0;pointer-events:none;z-index:2;font-size:19px}
+.fw-roll{position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(180deg,#050505 0,#2b2b2b 30%,#141414 55%,#030303 100%);box-shadow:0 -6px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.fw-guide{position:absolute;left:50%;top:-7px;width:min(700px,92%);transform:translateX(-50%);height:14px;background:linear-gradient(180deg,#c9c3b6,#8a857b);clip-path:polygon(0 100%,3% 0,97% 0,100% 100%);opacity:.85}
+.fw-guide b{position:absolute;left:50%;top:-6px;width:2px;height:10px;margin-left:-1px;background:#9a1b14}
+.fw-body{position:absolute;left:0;right:0;top:46px;bottom:0;background:linear-gradient(180deg,#24201a 0,#16130f 40%,#0c0a08 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.fw-body::before{content:"";position:absolute;left:50%;top:18px;width:min(520px,70%);height:42%;transform:translateX(-50%);border-radius:50% 50% 0 0/30% 30% 0 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 13px);opacity:.6;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+.fw-body span{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:9px;letter-spacing:.4em;color:rgba(217,207,185,.35)}
+.fw-rub{display:inline-block;width:14px;height:8px;background:linear-gradient(#1e1b17 50%,#9a1b14 50%);border-radius:1px}
+@media (max-width:640px){.fw-ed{font-size:17px!important}.fw-machine .fw-paper{padding:36px 22px 60px}}
+@media (prefers-reduced-motion:reduce){.fw-immersif .fw-ed>*{transition:none}}

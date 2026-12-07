@@ -17,6 +17,7 @@ import { uploadJournalImage, betaRead, betaPost } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import { RetoursPanel } from "@/components/atelier/ManuscritBeta";
 import { StoryBoard, storyScenes, causeIssues } from "@/components/atelier/ManuscritRecit";
+import { FocusWriter } from "@/components/atelier/ManuscritFocus";
 import { PrintStudio } from "@/components/atelier/ManuscritPrint";
 import { PRINT_FORMATS, DEF_PRINT, fmtOfPrint, marginsFor, printHtml } from "@/lib/impression";
 import { SC_EL, SC_KEYS, NEXT_ON_ENTER, NEXT_ON_TAB, PAGE_SIZES, SC_MARGINS, LANGS, pasteScript, cleanScript, scriptOutline, markContinued, toFountain, scriptPrintCss, charName } from "@/lib/scenario";
@@ -32,10 +33,11 @@ import "@/components/atelier/manuscrit.css";
 const FONTS_ID = "ms-fonts";
 function useFonts() {
   useEffect(() => { if (document.getElementById(FONTS_ID)) return; const l = document.createElement("link"); l.id = FONTS_ID; l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap"; document.head.appendChild(l); }, []);
+    l.href = "https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap"; document.head.appendChild(l); }, []);
 }
 const TFONTS = { livre: ["Celle du livre", "La police de lecture de son intérieur", ""], literata: ["Littéraire", "Literata, faite pour les longs textes", '"Literata",Georgia,serif'], garamond: ["Garamond", "Le classique des romans", '"EB Garamond",Garamond,Georgia,serif'], moderne: ["Moderne", "Sans empattement, nette", "Inter,system-ui,sans-serif"], machine: ["Machine à écrire", "Chaque lettre frappée", '"Courier Prime","Special Elite",monospace'] };
-const MODES = [["livre", "Livre", "Les pages tournent toutes seules"], ["machine", "Machine à écrire", "La feuille sort du rouleau, les touches frappent"]];
+const MODES = [["livre", "Livre", "Les pages tournent toutes seules"]];
+const FOCUS = [["immersif", "Immersion", "La nuit, seul le paragraphe où tu écris est éclairé"], ["machine", "Machine à écrire", "La feuille dans le chariot, les touches, la cloche, le ruban"]];
 const STATES = [["brouillon", "Brouillon"], ["station", "Sur ta Station"], ["soutien", "Soutiens"]];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ytId = (u) => (String(u || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/) || [])[1] || null;
@@ -502,7 +504,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   const [sound, setSound] = useState(() => { try { return localStorage.getItem("nx-ms-son") !== "0"; } catch (_) { return true; } }); const soundR = useRef(sound); soundR.current = sound;
   const [counts, setCounts] = useState({});
   const R = { root: useRef(null), body: useRef(null), stage: useRef(null), book: useRef(null), clip: useRef(null), inner: useRef(null), papers: useRef(null), flow: useRef(null), measure: useRef(null), top: useRef(null), fmt: useRef(null) };
-  const W = useRef(null); const lastRange = useRef(null); const lastBlock = useRef(null); const twRef = useRef(null);
+  const W = useRef(null); const lastRange = useRef(null); const lastBlock = useRef(null);
 
   /* --- enregistrer : le manuscrit (plan, titres, réglages) et les scènes touchées --- */
   const saveMs = useCallback((patch) => { const m = msR.current; const n = { ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...patch } } }; msR.current = n; return store.saveMs(n).catch(() => toast.error("Le manuscrit n'a pas pu être enregistré")); }, [store]);
@@ -561,6 +563,10 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   const addCh = async () => { await flush(); const p = normPlan(msR.current.fields.manuscrit.plan); const n = chaptersOf(p).length + 1; p.push({ id: uid(), type: "chapter", title: "Chapitre " + n, state: "brouillon" }); await saveMs({ plan: p }); toast("Nouveau chapitre : son titre s'écrit sur sa première page"); };
   const prevLen = useRef(chs.length); useEffect(() => { if (chs.length > prevLen.current) { const i = chs.length - 1; setCi(i); ciR.current = i; loadCh(i, 0); measureAll(); } prevLen.current = chs.length; }, [chs.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* --- l'immersion et la machine à écrire : le chapitre en cours, par-dessus tout --- */
+  const [focus, setFocus] = useState(null);
+  const openFocus = async (k) => { await flush(); setPanel(null); setWriting(false); setFocus(k); };
+  const fromFocus = (html, done) => { const fl = R.flow.current; if (!fl) return; fl.innerHTML = html; fl.querySelectorAll(".fw-cur").forEach((x) => x.classList.remove("fw-cur")); decorate(); markDirty(); if (done) { W.current.paginate(true); setFocus(null); setTimeout(() => W.current.follow(), 60); } };
   /* --- la barre d'écriture, la bulle, les images --- */
   const placeFmt = () => { const bar = R.fmt.current; if (!bar) return; if (window.innerWidth < 760) { const vv = window.visualViewport; bar.style.top = ((vv ? vv.offsetTop + vv.height : window.innerHeight) - bar.offsetHeight) + "px"; bar.style.bottom = "auto"; } else { bar.style.top = ""; bar.style.bottom = ""; } };
   useLayoutEffect(placeFmt);
@@ -633,8 +639,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   useEffect(() => {
     const fl = R.flow.current;
     const onInput = () => { if (scr) scAuto(); markDirty(); W.current.follow(); if (!read) setWriting(true); };
-    const onKey = (e) => { if (scr && !e.isComposing && scKey(e)) { if (mode === "machine") twPress(twRef.current, e.key); if (txtR.current.typing && mode === "machine" && soundR.current && e.key === "Enter") typewriter.ret(0.8); return; } if (e.key === "PageDown") { e.preventDefault(); turn(1); return; } if (e.key === "PageUp") { e.preventDefault(); turn(-1); return; }
-      if (mode === "machine") twPress(twRef.current, e.key);
+    const onKey = (e) => { if (scr && !e.isComposing && scKey(e)) { if (txtR.current.typing && mode === "machine" && soundR.current && e.key === "Enter") typewriter.ret(0.8); return; } if (e.key === "PageDown") { e.preventDefault(); turn(1); return; } if (e.key === "PageUp") { e.preventDefault(); turn(-1); return; }
       if (!txtR.current.typing || mode !== "machine" || !soundR.current) return; if (e.key === "Enter") typewriter.ret(0.8); else if (e.key === " ") typewriter.space(0.8); else if (e.key === "Backspace") typewriter.back(0.8); else if (e.key.length === 1) typewriter.key(0.8); };
     const onPaste = (e) => { e.preventDefault(); const cd = e.clipboardData || window.clipboardData; pasteIn(cd.getData("text/html") || "", cd.getData("text/plain") || ""); };
     const onDrop = (e) => e.preventDefault();
@@ -688,7 +693,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
           <div ref={R.book} className="msx-book">
             <div ref={R.clip} className="msx-clip"><div ref={R.inner} className="msx-inner"><div ref={R.papers} className="msx-papers" /><div ref={R.flow} className="msx-flow" contentEditable={!read} suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Le texte du chapitre" data-testid="ms-flow" /></div></div>
             <div className="msx-gutter" aria-hidden="true" />
-            {mode === "machine" && <Typewriter twRef={twRef} />}
+
             <div className="msx-tabs" role="tablist" aria-label="Chapitres">
               {chs.map((c, i) => <button key={c.node.id} role="tab" aria-selected={i === ci} className={"msx-tab" + (i === ci ? " on" : "")} data-t={c.node.title} aria-label={`Chapitre ${i + 1} : ${c.node.title}`} onClick={() => goCh(i)} data-testid={`ms-tab-${i}`}>{i + 1}</button>)}
               {!read && <button className="msx-tab add" title="Nouveau chapitre" aria-label="Nouveau chapitre" onClick={addCh} data-testid="ms-addch">+</button>}
@@ -713,7 +718,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
       </nav>
       {writing && !read && !panel && (
         <div ref={R.fmt} className="msx-fmt" role="toolbar" aria-label="Mise en forme" data-testid="ms-fmt" onMouseDown={(e) => { if (!e.target.closest("input")) e.preventDefault(); }}>
-          <ModeChip mode={mode} setMode={(m) => { flush(); setU("mode", m); }} />
+          {!scr && <ModeChip mode="livre" setMode={(m) => { if (m !== "livre") openFocus(m); }} />}
           <button onClick={() => exec("undo")} title="Annuler" aria-label="Annuler"><IoArrowUndo size={17} /></button>
           <button onClick={() => exec("redo")} title="Rétablir" aria-label="Rétablir"><IoArrowRedo size={17} /></button><i />
           <button onClick={() => exec("bold")} title="Gras" aria-label="Gras"><b>B</b></button>
@@ -753,7 +758,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
           {scr && panel === "publier" && <ScriptExport ms={msR.current} SC={SC} flow={R.flow} flush={flush} />}
           {!scr && panel === "plan" && <PlanPanel checkCauses={checkCauses} ms={msR.current} chs={chs} ci={ci} counts={counts} scenes={store.scenes} read={read} flow={R.flow} goCh={goCh} W={W} addCh={addCh} saveMs={saveMs} store={store} flush={flush} onLoad={() => loadCh(ciR.current, 0)} close={() => setPanel(null)} />}
           {panel === "papier" && <><button className="msx-pri msx-wide" style={{ marginTop: 0 }} onClick={() => setPicker("relier")} data-testid="ms-open-relier"><IoColorPaletteOutline size={16} /> L'atelier du livre : reliure, couverture, papier</button><PaperFields M={M} set={(o) => saveMs(o)} /></>}
-          {!scr && panel === "texte" && <TextPanel PR={PR} fmtP={fmtP} setPt={(pt) => saveMs({ print: { ...PR, pt } })} zoom={ui.zoom || 1} setZoom={(z) => setU("zoom", z)} openPrint={() => setPicker("print")} txt={txt} mode={mode} setMode={(m) => { flush(); setU("mode", m); }} saveText={(o) => saveMs({ text: { ...txtR.current, ...o } })} sound={sound} setSound={(v) => { setSound(v); try { localStorage.setItem("nx-ms-son", v ? "1" : "0"); } catch (_) { /* rien */ } }} fixAll={() => fix(true)} read={read} />}
+          {!scr && panel === "texte" && <TextPanel PR={PR} fmtP={fmtP} setPt={(pt) => saveMs({ print: { ...PR, pt } })} zoom={ui.zoom || 1} setZoom={(z) => setU("zoom", z)} openPrint={() => setPicker("print")} txt={txt} mode={mode} setMode={(m) => { if (m === "livre") { flush(); setU("mode", m); } else openFocus(m); }} saveText={(o) => saveMs({ text: { ...txtR.current, ...o } })} sound={sound} setSound={(v) => { setSound(v); try { localStorage.setItem("nx-ms-son", v ? "1" : "0"); } catch (_) { /* rien */ } }} fixAll={() => fix(true)} read={read} />}
           {panel === "musique" && <MusicPanel radio={radio} />}
           {panel === "images" && <ImagesPanel flow={R.flow} pick={() => setPicker("img")} yt={insertYt} reveal={(f) => W.current.reveal(f)} swap={(f) => setPicker({ swap: f })} remove={(f) => removeFig(f)} />}
           {!scr && panel === "publier" && <PublishPanel ms={msR.current} chs={chs} saveMs={saveMs} words={chs.reduce((a, c) => a + c.scenes.reduce((x, n) => x + words(store.scenes.get(n.id)?.content), 0), 0)} onRead={async () => { await flush(); onRead(); }} openPrint={async () => { await flush(); setPicker("print"); }} />}
@@ -763,40 +768,22 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
       {picker === "img" && <CoverDialog b={msBook(msR.current, store.scenes)} current="" onClose={() => setPicker(null)} onSave={(u) => { setPicker(null); insertImg(u); }} />}
       {picker?.swap && <CoverDialog b={msBook(msR.current, store.scenes)} current={picker.swap.querySelector("img")?.getAttribute("src") || ""} onClose={() => setPicker(null)} onSave={(u) => { const im = picker.swap.querySelector("img"); setPicker(null); if (u && im) { im.src = u; markDirty(); W.current.paginate(true); toast("Image remplacée"); } }} />}
       {picker === "print" && <PrintStudio ms={msR.current} chapters={printChapters(msR.current, store.scenes)} saveMs={saveMs} onClose={() => { setPicker(null); relayout(); }} />}
+      {focus && <FocusWriter mode={focus} html={R.flow.current?.innerHTML || ""} kicker={`CHAPITRE ${ci + 1}`} daily={M.daily || 0} dayBase={(M.stats || {})[today()] || 0} onChange={(h) => fromFocus(h, false)} onExit={(h) => fromFocus(h, true)} />}
       {picker === "recit" && <StoryBoard ms={msR.current} list={storyList()} saveMs={saveMs} scr={scr} onClose={() => setPicker(null)} onGo={goScene} />}
       {picker === "relier" && <BookAtelier store={store} ms={msR.current} onClose={() => setPicker(null)} onDone={() => setPicker(null)} />}
     </div>, document.querySelector(".at-root") || document.body);
 }
 
-/* ---------- La machine à écrire : le rouleau, le guide-papier, les touches rondes et la barre d'espace ---------- */
-const TW_ROWS = ["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN,;:!"];
-function twPress(root, key) { if (!root) return; const k = key === " " ? "SP" : key === "Enter" ? "RET" : key === "Backspace" ? "BK" : String(key || "").length === 1 ? key.toLocaleUpperCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "") : "";
-  const el = k && (root.querySelector(`[data-k="${CSS.escape(k)}"]`) || (k.length === 1 ? root.querySelector(`[data-k="${TW_ROWS[1][Math.abs(k.charCodeAt(0)) % 10]}"]`) : null)); if (!el) return;
-  el.classList.remove("dn"); void el.offsetWidth; el.classList.add("dn"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("dn"), 120);
-  if (k === "RET") { root.classList.remove("ret"); void root.offsetWidth; root.classList.add("ret"); } }
-function Typewriter({ twRef }) {
-  return (
-    <div className="msx-tw" ref={twRef} aria-hidden="true">
-      <div className="tw-bail"><i /><i /></div>
-      <div className="tw-roll"><b className="l" /><b className="r" /></div>
-      <div className="tw-body">
-        <div className="tw-guide"><span>NEXUS · 稿</span></div>
-        {TW_ROWS.map((r, i) => <div key={i} className="tw-row" style={{ paddingLeft: i * 14 }}>{[...r].map((c) => <span key={c} className="tw-k" data-k={c}>{c}</span>)}{i === 0 && <span className="tw-k wide" data-k="BK">⌫</span>}{i === 1 && <span className="tw-k wide" data-k="RET">↵</span>}</div>)}
-        <div className="tw-row"><span className="tw-space" data-k="SP" /></div>
-      </div>
-    </div>
-  );
-}
 // l'alignement : quatre petits paragraphes de traits
 const AlIc = ({ k }) => <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">{[[3, 15], k === "justify" ? [3, 15] : k === "center" ? [5, 13] : k === "right" ? [7, 15] : [3, 11], [3, 15], k === "justify" ? [3, 15] : k === "center" ? [6, 12] : k === "right" ? [8, 15] : [3, 10]].map(([a, b], i) => <path key={i} d={`M${a} ${4 + i * 3.4}H${b}`} />)}</svg>;
 // la façon d'écrire, toujours sous la main : livre, machine à écrire, fluide
 function ModeChip({ mode, setMode }) {
-  const [open, setOpen] = useState(null); const cur = MODES.find((m) => m[0] === mode) || MODES[0];
+  const [open, setOpen] = useState(null); const ALL = [...MODES, ...FOCUS]; const cur = ALL.find((m) => m[0] === mode) || MODES[0];
   const host = typeof document !== "undefined" ? document.querySelector("[data-testid=ms-writer]") : null;
   return (
     <span className="msx-mode">
       <button className="msx-modeb" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOpen(open ? null : { left: Math.max(8, Math.min(window.innerWidth - 308, r.left)), bottom: window.innerHeight - r.top + 6 }); }} aria-expanded={!!open} title="La façon d'écrire" data-testid="ms-mode-chip"><span>{cur[1]}</span><IoChevronDown size={13} /></button>
-      {open && host && createPortal(<span className="msx-modepop" role="menu" style={open} onMouseDown={(e) => e.preventDefault()}>{MODES.map(([k, n, d]) => <button key={k} role="menuitem" className={k === mode ? "on" : ""} onClick={() => { setOpen(null); setMode(k); }} data-testid={`ms-modepick-${k}`}><b>{n}</b><small>{d}</small></button>)}</span>, host)}
+      {open && host && createPortal(<span className="msx-modepop" role="menu" style={open} onMouseDown={(e) => e.preventDefault()}>{ALL.map(([k, n, d]) => <button key={k} role="menuitem" className={k === mode ? "on" : ""} onClick={() => { setOpen(null); setMode(k); }} data-testid={`ms-modepick-${k}`}><b>{n}</b><small>{d}</small></button>)}</span>, host)}
     </span>
   );
 }
@@ -887,7 +874,7 @@ function TextPanel({ PR, fmtP, setPt, zoom, setZoom, openPrint, txt, mode, setMo
   return (
     <>
       <Lab>FAÇON D'ÉCRIRE</Lab>
-      {MODES.map(([k, n, d]) => <button key={k} className={"msx-opt" + (mode === k ? " on" : "")} onClick={() => setMode(k)} data-testid={`ms-mode-${k}`}><b>{n}</b><small>{d}</small></button>)}
+      {[...MODES, ...FOCUS].map(([k, n, d]) => <button key={k} className={"msx-opt" + (mode === k ? " on" : "")} onClick={() => setMode(k)} data-testid={`ms-mode-${k}`}><b>{n}</b><small>{d}</small></button>)}
       {mode === "livre" ? <>
         <Lab>TAILLE À L'ÉCRAN</Lab>
         <div className="msx-big"><button className="ax-rb msx-ib msx-a" style={{ fontSize: 12 }} onClick={() => setZoom(Math.max(1, +(zoom - 0.25).toFixed(2)))} aria-label="Plus petit">A</button>

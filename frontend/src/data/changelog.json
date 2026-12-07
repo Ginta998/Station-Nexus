@@ -1,6 +1,21 @@
 {
- "version": "1.4.20",
+ "version": "1.4.21",
  "patches": [
+  {
+   "v": "1.4.21",
+   "date": "2026-12-07",
+   "title": "Manuscrit : l'immersion et la machine à écrire reviennent",
+   "groups": {
+    "Nouveau": [
+     "L'immersion revient, par-dessus toute la Station : la nuit, seul le paragraphe où tu écris est éclairé, la ligne reste au milieu de l'écran, une pluie douce si tu veux.",
+     "La machine à écrire d'origine revient : une feuille dans le chariot, en caractères frappés, la ligne qui reste juste au-dessus du rouleau, le guide et sa marque rouge, le corps de la machine (« NEXUS · TYPE 07 »), le bruit des touches, le retour du chariot, la cloche en bout de ligne, le ruban noir ou rouge et « Sans retour » pour un premier jet.",
+     "Les deux s'ouvrent sur le chapitre en cours, depuis le premier bouton de la barre d'écriture ou le panneau Texte ; « Sortir » (ou Échap) ramène au livre, au bon endroit, et tout est enregistré en chemin."
+    ],
+    "Retiré": [
+     "La machine à écrire à touches rondes de la version d'avant."
+    ]
+   }
+  },
   {
    "v": "1.4.20",
    "date": "2026-12-07",

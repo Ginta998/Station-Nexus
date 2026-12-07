@@ -530,25 +530,3 @@
 .msx-modepop button.on{border-color:var(--lab-acc)}
 .msx-modepop b{font-size:14px}.msx-modepop small{font-size:12px;color:var(--lab-mute);white-space:normal}
 
-/* ---------- La machine à écrire ---------- */
-.msx.m-machine .msx-flow{text-align:left;hyphens:none;-webkit-hyphens:none}
-.msx.m-machine .msx-clip{-webkit-mask:linear-gradient(transparent 0,#000 12%,#000 100%);mask:linear-gradient(transparent 0,#000 12%,#000 100%)}
-.msx-tw{position:absolute;left:-34px;right:-34px;top:60%;bottom:-40px;z-index:8;pointer-events:none;display:flex;flex-direction:column;align-items:stretch}
-.tw-bail{position:relative;height:8px;margin:0 22px -2px;border-radius:4px;background:linear-gradient(180deg,#f1f1f3,#9a9aa0 60%,#5c5c62);box-shadow:0 2px 4px rgba(0,0,0,.35);z-index:2}
-.tw-bail i{position:absolute;top:-3px;width:22px;height:14px;border-radius:7px;background:linear-gradient(180deg,#2b2b2e,#0c0c0d)}
-.tw-bail i:first-child{left:28%}.tw-bail i:last-child{right:28%}
-.tw-roll{position:relative;height:40px;border-radius:20px;background:linear-gradient(180deg,#46464b 0,#151517 38%,#050506 55%,#2a2a2e 100%);box-shadow:0 10px 18px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.12)}
-.tw-roll b{position:absolute;top:6px;width:26px;height:28px;border-radius:8px;background:radial-gradient(circle at 40% 35%,#e9e9ec,#8d8d93 55%,#46464b)}
-.tw-roll b.l{left:-14px}.tw-roll b.r{right:-14px}
-.msx.ret .tw-roll,.msx-tw.ret .tw-roll{animation:twRet .32s cubic-bezier(.3,1.4,.5,1)}
-@keyframes twRet{0%{transform:translateX(0)}35%{transform:translateX(-18px)}100%{transform:translateX(0)}}
-.tw-body{flex:1;margin:-6px 10px 0;padding:22px 26px 30px;border-radius:14px 14px 26px 26px;background:linear-gradient(180deg,#2c2f33,#17191c 60%,#0e0f11);box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden}
-.tw-guide{width:46%;height:16px;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#c7a86a,#8c6f3a);margin:-22px 0 6px;display:grid;place-items:center}
-.tw-guide span{font:600 8px/1 var(--lab-mono);letter-spacing:.3em;color:#2a1f0e}
-.tw-row{display:flex;gap:7px}
-.tw-k{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 11px/1 "Courier Prime","Courier New",monospace;color:#f1ead8;background:radial-gradient(circle at 38% 32%,#3d3f44,#101113 70%);border:2px solid #b9b9bf;box-shadow:0 4px 0 #050506,0 6px 8px rgba(0,0,0,.5);transition:transform .06s,box-shadow .06s}
-.tw-k.wide{width:44px;border-radius:15px}
-.tw-k.dn,.tw-space.dn{transform:translateY(3px);box-shadow:0 1px 0 #050506,0 2px 3px rgba(0,0,0,.5)}
-.tw-space{width:min(320px,60%);height:20px;border-radius:10px;background:linear-gradient(180deg,#3d3f44,#141517);border:2px solid #b9b9bf;box-shadow:0 4px 0 #050506,0 6px 8px rgba(0,0,0,.5);transition:transform .06s,box-shadow .06s;margin-top:4px}
-@media (max-width:759px){.msx-tw{left:-6px;right:-6px}.tw-k{width:22px;height:22px;font-size:9px;border-width:1.5px}.tw-k.wide{width:30px}.tw-row{gap:4px}.tw-body{padding:18px 10px 24px}.tw-space{height:16px}}
-.tw-row:has(.tw-space){width:100%;justify-content:center}
