@@ -9,6 +9,9 @@ import "@/themes-new.css";
 import "@/themes-labo.css";
 import "@/themes-laboclair-atelier.css";
 import App from "@/App";
+import { guardHost } from "@/lib/defense";
+
+guardHost();
 
 const queryClient = new QueryClient({
   defaultOptions: {

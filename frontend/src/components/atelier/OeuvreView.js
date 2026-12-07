@@ -1,9 +1,9 @@
-import { IoArrowBack, IoCreateOutline, IoDocumentTextOutline, IoDownloadOutline, IoMusicalNotes } from "react-icons/io5";
+import { IoArrowBack, IoCreateOutline, IoDocumentTextOutline, IoDownloadOutline, IoMusicalNotes, IoOpenOutline } from "react-icons/io5";
 import { isOeuvre, isFolder, oeuvreFmt, imgSrc } from "@/lib/atelier";
 import { toEmbed, popOut } from "@/lib/embed";
 import { exportOeuvre } from "@/lib/exportPdf";
 import DriveSpace from "@/components/atelier/DriveSpace";
-import { OeuvreStation } from "@/components/atelier/StationLink";
+import { OeuvreStation, goStation } from "@/components/atelier/StationLink";
 import { archiveCodes, uniCode, words, fmtDate } from "@/lib/archive";
 
 // L'espace d'une Œuvre : affiche, pitch, scénario + son Nexus Drive (dossiers & éléments dédiés).
@@ -15,7 +15,7 @@ export default function OeuvreView({ at, open, go, launch, mini, id, importDocs,
   const fmt = oeuvreFmt(o);
   const u = at.universes.find((x) => x.id === o.universe_id);
   const col = o.fields?.color || u?.color || "var(--brand)";
-  const kanji = o.fields?.kanji || fmt.kanji;
+  const kanji = o.fields?.kanji || (o.title || "·").trim()[0].toUpperCase();
   const els = at.items.filter((i) => i.fields?.oeuvre_id === id && !isFolder(i));
   const code = archiveCodes(at.items)[o.id] || "O-000";
   const status = (o.fields?.status || "En cours").toUpperCase();
@@ -31,7 +31,7 @@ export default function OeuvreView({ at, open, go, launch, mini, id, importDocs,
           <span className="ar-cap mono">PLANCHE 01 · AFFICHE</span>
         </div>
         <div className="ar-body">
-          <p className="ar-path mono"><span>ARCHIVES</span> / <span>ŒUVRES</span> / <b>{code}</b><i>記録</i></p>
+          <p className="ar-path mono"><span>ARCHIVES</span> / <span>ŒUVRES</span> / <b>{code}</b></p>
           <h1 data-testid="atelier-oeuvre-name">{o.title || "Œuvre sans titre"}</h1>
           {o.fields?.desc && <p className="ar-desc">{o.fields.desc}</p>}
           <span className="ar-stamp mono" aria-label={`Statut : ${status}`}>{status}</span>
@@ -50,6 +50,7 @@ export default function OeuvreView({ at, open, go, launch, mini, id, importDocs,
             {o.fields?.playlist && <button className="at-btn ghost" onClick={() => { const em = toEmbed(o.fields.playlist); if (em?.blocked) return popOut(o.fields.playlist); (mini || launch)?.({ title: `Playlist · ${o.title}`, url: o.fields.playlist }); }} data-testid="atelier-oeuvre-playlist"><IoMusicalNotes size={15} /> Playlist</button>}
             <button className="at-btn ghost" onClick={() => exportOeuvre(o, els, u)} data-testid="atelier-oeuvre-pdf"><IoDownloadOutline size={15} /> Exporter PDF</button>
             <button className="at-btn ghost" onClick={() => editOeuvre(o)} data-testid="atelier-oeuvre-edit"><IoCreateOutline size={15} /> Modifier</button>
+            {o.fields?.creation_id && <button className="at-btn ghost" onClick={() => goStation(`/oeuvre/${o.fields.creation_id}`)} title="Ouvre la page publique : tu quittes l'atelier" data-testid="atelier-oeuvre-station"><IoOpenOutline size={15} /> Voir sur la Station <small style={{ opacity: 0.6, fontSize: 11 }}>· quitte l'atelier</small></button>}
           </div>
         </div>
       </header>

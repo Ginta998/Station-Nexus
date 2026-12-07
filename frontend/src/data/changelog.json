@@ -1,6 +1,25 @@
 {
- "version": "1.4.28",
+ "version": "1.4.29",
  "patches": [
+  {
+   "v": "1.4.29",
+   "date": "2026-12-08",
+   "title": "La sentinelle ; « Voir sur la Station » sur la fiche d'une œuvre",
+   "groups": {
+    "Nouveau": [
+     "La fiche d'une œuvre reliée a un bouton « Voir sur la Station », qui prévient qu'on quitte l'atelier.",
+     "La sentinelle : des adresses que personne n'a de raison d'appeler sont posées dans la Station. Qui les touche fouille : son adresse est mise en quarantaine 6 heures. Réglages › Admin › Sentinelle montre les fouilles, la quarantaine (levable) et les copies du site repérées.",
+     "Le verrou de domaine : une copie de la Station servie ailleurs que sur ses domaines se signale à la Sentinelle et affiche « Copie non autorisée » avec l'adresse de la vraie Station.",
+     "La signature de la Station : un marqueur unique posé dans la page, les styles et les réponses du serveur, pour prouver d'où vient une copie."
+    ],
+    "Amélioré": [
+     "Plus de kanji sur la fiche d'une œuvre : l'initiale du titre remplace le caractère par défaut."
+    ],
+    "Sécurité": [
+     "Passe d'attaque : 95/95 (8 tests de la sentinelle)."
+    ]
+   }
+  },
   {
    "v": "1.4.28",
    "date": "2026-12-08",

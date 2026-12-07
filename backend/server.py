@@ -22,6 +22,7 @@ import json
 import secrets
 import html as _html
 from pwdlib import PasswordHash
+from sentinelle import build_sentinel
 from legal_api import build_legal_router, check_birthdate, is_minor as _bd_is_minor
 from pywebpush import webpush, WebPushException
 
@@ -3705,6 +3706,16 @@ from shop import build_shop_router  # noqa: E402
 api_router.include_router(build_shop_router(db, get_current_user, rate_limit))
 api_router.include_router(build_legal_router(db, get_current_user, require_admin, _send_email, _mail_html, _public_user,
                                              _subscribe_email, _cancel_subscription_now, rate_limit, _site_url))
+async def _is_admin_auth(authorization: Optional[str]) -> bool:
+    if not authorization:
+        return False
+    try:
+        return bool((await get_current_user(authorization)).get("is_admin"))
+    except Exception:
+        return False
+
+
+api_router.include_router(build_sentinel(app, db, require_admin, rate_limit, _client_ip, _is_admin_auth))
 app.include_router(api_router)
 
 # CORS : origines explicites (plus de "*" avec credentials). En prod, définir CORS_ORIGINS
@@ -3726,6 +3737,7 @@ async def _security_headers(request: Request, call_next):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("X-Station", "SN-fb22a57412e6")  # la signature de la Station
     return resp
 
 

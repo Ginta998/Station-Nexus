@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoDownloadOutline, IoTrashOutline } from "react-icons/io5";
 import { useAuth } from "@/context/AuthContext";
-import { exportMyData, deleteMyAccount, listReports, decideReport, getLegalInfo, saveLegalInfo } from "@/lib/api";
+import { exportMyData, deleteMyAccount, listReports, decideReport, getLegalInfo, saveLegalInfo, getDefense, unblockIp } from "@/lib/api";
 import { LEGAL, LEGAL_FIELDS } from "@/lib/legal";
 import { REASONS } from "@/components/ReportDialog";
 
@@ -46,6 +46,22 @@ export function MyData() {
 
 // Paramètres → Admin : traitement des signalements (décision motivée, envoyée par email)
 const ST = { ouvert: "Ouvert", en_cours: "En cours", retire: "Retiré", rejete: "Rejeté" };
+// La sentinelle : les fouilles prises la main dans le sac, les adresses en quarantaine, les copies du site repérées ailleurs
+export function DefenseAdmin() {
+  const { data, refetch, error } = useQuery({ queryKey: ["defense"], queryFn: getDefense, retry: 0 });
+  if (error) return <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Sentinelle indisponible (le serveur doit être redéployé).</p>;
+  const d = data || { hits: [], blocks: [], clones: [] }; const t = (x) => new Date(typeof x === "number" ? x * 1000 : x).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const free = async (ip) => { try { await unblockIp(ip); toast.success("Quarantaine levée"); refetch(); } catch (_) { toast.error("Erreur"); } };
+  return (
+    <div data-testid="defense-admin" className="space-y-4 text-sm">
+      <p style={{ color: "var(--text-secondary)" }}>Des adresses que personne n'a de raison d'appeler sont posées dans la Station. Qui les touche fouille : son adresse est mise en quarantaine 6 heures. Les copies du site hors de tes domaines se signalent ici.</p>
+      <div><b>Copies repérées ({d.clones.length})</b>{d.clones.length === 0 ? <p style={{ color: "var(--text-secondary)" }}>Aucune.</p> : d.clones.map((c) => <p key={c.host} className="font-mono text-xs mt-1">{c.host} · {c.count} visite{c.count > 1 ? "s" : ""} · vue le {t(c.last)}</p>)}</div>
+      <div><b>En quarantaine ({d.blocks.length})</b>{d.blocks.length === 0 ? <p style={{ color: "var(--text-secondary)" }}>Personne.</p> : d.blocks.map((b) => <div key={b.ip} className="flex items-center gap-2 mt-1"><span className="font-mono text-xs">{b.ip} · {b.path} · jusqu'au {t(b.until)}</span><button onClick={() => free(b.ip)} className="px-2 py-0.5 text-xs" style={btn}>Lever</button></div>)}</div>
+      <div><b>Dernières fouilles ({d.hits.length})</b>{d.hits.slice(0, 30).map((h) => <p key={h.id} className="font-mono text-xs mt-1" style={{ color: "var(--text-secondary)" }}>{t(h.at)} · {h.ip} · {h.method} {h.path}</p>)}</div>
+    </div>
+  );
+}
+
 export function ReportsAdmin() {
   const { data: list = [], refetch, error } = useQuery({ queryKey: ["reports"], queryFn: listReports, retry: 0 });
   const [f, setF] = useState("ouvert");

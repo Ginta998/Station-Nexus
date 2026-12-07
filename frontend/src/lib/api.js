@@ -195,6 +195,8 @@ export const exportMyData = () => api.get("/me/export", { responseType: "blob" }
 export const deleteMyAccount = (confirm) => api.delete("/me", { data: { confirm } }).then((r) => r.data);
 export const reportContent = (p) => api.post("/reports", p).then((r) => r.data);
 export const listReports = () => api.get("/reports").then((r) => r.data);
+export const getDefense = () => api.get("/admin/defense").then((r) => r.data);
+export const unblockIp = (ip) => api.delete(`/admin/defense/blocks/${encodeURIComponent(ip)}`).then((r) => r.data);
 export const decideReport = (id, p) => api.put(`/reports/${id}`, p).then((r) => r.data);
 export const getLegalInfo = () => api.get("/legal-info").then((r) => r.data);
 export const saveLegalInfo = (p) => api.put("/legal-info", p).then((r) => r.data);
