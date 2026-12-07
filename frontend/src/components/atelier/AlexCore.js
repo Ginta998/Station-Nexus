@@ -8,7 +8,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { playPageTurn } from "@/lib/sound";
 import { createFeuilleteur } from "@/lib/feuilleteur";
 import { paginer, pageNode } from "@/lib/paginer";
-import { IoBulbOutline } from "react-icons/io5";
+import { IoBulbOutline, IoBookOutline, IoTabletPortraitOutline } from "react-icons/io5";
 import { createPortal } from "react-dom";
 import { IoArrowBack, IoArrowForward, IoClose, IoAdd, IoBookmark, IoBookmarkOutline, IoList, IoSearch, IoStar, IoStarOutline, IoOpenOutline, IoImageOutline, IoMusicalNotes, IoPlay, IoPause, IoLogoYoutube, IoCreateOutline, IoTrashOutline, IoCloudUploadOutline, IoHeart, IoHeartOutline, IoExpandOutline, IoContractOutline, IoImagesOutline } from "react-icons/io5";
 import { toast } from "sonner";
@@ -776,11 +776,14 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const lbPages = useRef({ starts: [], cache: new Map() }); const lbFromR = useRef(-1); const lbBuildR = useRef(null); const lbT = useRef(0);
   const [lbInfo, setLbInfo] = useState(null); const [ytOpen, setYtOpen] = useState(null);
   const [amb, setAmb] = useState(() => read("nx-alex-amb", "station"));
+  // à l'ordinateur : une page à la fois (comme au téléphone) ou le livre ouvert sur deux pages
+  const [onePage, setOnePage] = useState(() => read("nx-alex-onepage", false) === true); const onePageR = useRef(onePage); onePageR.current = onePage;
   const cfR = useRef(cf); cfR.current = cf; const pageR = useRef(0); const lbOpenedR = useRef(false);
   const turnSoundR = useRef(true);
   const lbGeometry = (W, H, narrow) => {
-    const maxW = narrow ? W - 30 : (W - 100) / 2; const maxH = H - (narrow ? 40 : 80);
-    const ratio = Math.max(1.3, Math.min(1.62, maxH / Math.max(1, maxW))); const pw = Math.max(200, Math.floor(Math.min(maxW, maxH / ratio))); const ph = Math.floor(pw * ratio);
+    const maxW = narrow ? Math.min(W - 30, 760) : (W - 100) / 2; const maxH = H - (narrow ? 40 : 80);
+    // les proportions d'un vrai livre (celles de sa couverture) ; au téléphone, la page s'allonge un peu pour l'écran
+    const ratio = window.innerWidth < 820 ? Math.max(1.42, Math.min(1.62, maxH / Math.max(1, maxW))) : 336 / 226; const pw = Math.max(200, Math.floor(Math.min(maxW, maxH / ratio))); const ph = Math.floor(pw * ratio);
     const px = Math.round(pw * ({ s: 0.075, l: 0.13 }[cfR.current.mg] || 0.1)); const py = Math.round(ph * 0.072); const pb = py + 20;
     lbGeo.current = { pw, ph, px, py, pb, fs: Math.max(13.5, Math.min(20, pw * 0.043)) }; return { pw, ph };
   };
@@ -801,7 +804,11 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     return t.cloneNode(true);
   };
   const lbCover = () => { const g = lbGeo.current; const w = document.createElement("div"); w.className = "lb-cov"; w.style.cssText = `width:${g.pw}px;height:${g.ph}px`;
-    const f = coverSrc.current?.firstElementChild?.cloneNode(true); if (f) { f.style.setProperty("--z", String(Math.min(g.pw / 226, g.ph / 344))); w.append(f); } return w; };
+    // la couverture à plat, à la taille de la page (pas l'objet posé sur l'étagère, avec son ombre et son épaisseur)
+    const c = coverSrc.current?.querySelector(".ax-cover")?.cloneNode(true);
+    if (c) { const z = Math.max(g.pw / 226, g.ph / 336); const set = (k, v) => c.style.setProperty(k, v, "important");
+      set("position", "absolute"); set("left", "50%"); set("top", "50%"); set("margin", "0"); set("animation", "none"); set("box-shadow", "none"); set("transform-origin", "50% 50%"); set("transform", `translate(-50%,-50%) scale(${z})`); set("pointer-events", "none"); w.append(c); }
+    return w; };
   const lbBack = () => { const w = document.createElement("div"); w.className = "lb-backc"; return w; };
   // un bouton de la page (musique, vidéo, image) : le clic part vers le vrai bouton du livre
   const lbForward = (k) => {
@@ -906,7 +913,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
       lbPages.current = { starts, cache: new Map() }; fb.setCount(starts.length); fb.layout(keep);
       setPer(1); setPages(starts.length); setPage((x) => Math.min(x, starts.length - 1));
     };
-    fb = createFeuilleteur({ host, count: 1, geometry: lbGeometry, page: lbPage, cover: lbCover, back: lbBack, sound: turnSoundR.current, forward: lbForward,
+    fb = createFeuilleteur({ host, count: 1, single: () => onePageR.current, geometry: lbGeometry, page: lbPage, cover: lbCover, back: lbBack, sound: turnSoundR.current, forward: lbForward,
       onResize: () => build(),
       onChange: (info) => { setLbInfo(info); if (info.first != null && info.first !== pageR.current) { lbFromR.current = info.first; pageR.current = info.first; setPage(info.first); } } });
     lbR.current = fb; lbBuildR.current = () => build(); fb.setAmb(read("nx-alex-amb", "station"));
@@ -926,6 +933,8 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   useEffect(() => { pageR.current = page; if (pagePrevR.current === page) return; pagePrevR.current = page; const fb = lbR.current; if (!fb) return; if (lbFromR.current === page) { lbFromR.current = -1; return; } if (!fb.busy() && fb.current() !== page) fb.goTo(page); }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { turnSoundR.current = turnSound; lbR.current?.setSound(turnSound); }, [turnSound]);
   useEffect(() => { write("nx-alex-amb", amb); lbR.current?.setAmb(amb); }, [amb]);
+  const onePageFirst = useRef(true);
+  useEffect(() => { write("nx-alex-onepage", onePage); if (onePageFirst.current) { onePageFirst.current = false; return; } lbBuildR.current?.(); }, [onePage]);
   const fsFirst = useRef(true);
   useEffect(() => {
     if (fsFirst.current) { fsFirst.current = false; return; }
@@ -1171,6 +1180,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
         {!noPdf && <button className="ax-rb" onClick={() => exportBook(book, cover, bookNotes(at, book.id, pages))} title="Exporter le livre en PDF, avec tes notes" data-testid="alex-pdf"><IoPrintOutline size={15} /> <span>PDF</span></button>}
         {onFix && !fix && <button className="ax-rb" onClick={() => { sfx?.("select"); setFix(true); setToc(false); setNotes(false); setMusic(false); setVid(false); }} title="Corriger le texte directement dans le livre" data-testid="alex-fix"><IoPencil size={14} /> <span>Corriger</span></button>}
         {onEditChapter && <button className="ax-rb" onClick={() => onEditChapter(chIdxAt())} title="Modifier ce chapitre ici même" data-testid="alex-edit-chapter"><IoCreateOutline size={15} /> <span>Modifier</span></button>}
+        {lbOn && window.innerWidth >= 820 && <button className={"ax-rb ax-rb-sq" + (onePage ? " on" : "")} onClick={() => setOnePage((v) => !v)} title={onePage ? "Voir le livre ouvert sur deux pages" : "Une page à la fois"} aria-pressed={onePage} data-testid="alex-onepage">{onePage ? <IoTabletPortraitOutline size={15} /> : <IoBookOutline size={15} />}</button>}
         {lbOn && <button className={"ax-rb ax-rb-sq" + (amb !== "station" ? " on" : "")} onClick={() => setAmb((a) => AMBS[(AMBS.findIndex((x) => x[0] === a) + 1) % AMBS.length][0])} title={`Ambiance de lecture : ${AMBS.find((x) => x[0] === amb)?.[1]}`} data-testid="alex-amb"><IoBulbOutline size={15} /></button>}
         <span className="ax-aa-wrap">
           <button className={"ax-rb ax-rb-sq ax-aa-b" + (aa ? " on" : "")} onClick={() => setAa((v) => !v)} aria-expanded={aa} title="Confort de lecture : taille, interligne, police, page" data-testid="alex-aa">Aa</button>

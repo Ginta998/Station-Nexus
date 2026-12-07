@@ -67,16 +67,16 @@ const NXMat=window.NXMat=(()=>{
      const s=34*dp,hh=s*Math.sqrt(3)/2,k=ease(cl(t,.05,1));x.lineWidth=dp;
      for(let r=-1,ry=0;ry<H+s;r++,ry=r*hh){for(let c=-1;c*s*1.5<W+s;c++){const cx=c*s*1.5,cy=ry+(c&1?hh/2:0),d=Math.hypot(cx-W/2,cy-H*.45)/Math.max(W,H);const a=Math.max(0,k*1.25-d)*.22*(1-cl(t,2.2,2.8));if(a<=.004)continue;x.strokeStyle=`rgba(${BL},${a})`;x.beginPath();for(let i=0;i<6;i++){const an=i*Math.PI/3;x[i?"lineTo":"moveTo"](cx+Math.cos(an)*s*.5,cy+Math.sin(an)*s*.5)}x.closePath();x.stroke()}}
      P.forEach((p,i)=>{if(i%2)return;const sp=(.25+p.s*.7)*H,yy=H-((t*sp+p.y*H)%(H*1.2)),L=(20+p.r*90)*dp;const lg=x.createLinearGradient(0,yy,0,yy+L);lg.addColorStop(0,`rgba(${BL},${.55*(1-cl(t,2.3,2.8))})`);lg.addColorStop(1,`rgba(${BL},0)`);x.fillStyle=lg;x.fillRect(p.x*W,yy,1.2*dp,L)})},
-    mask(c,t){edge.length=0;const s=64*dp,cols=Math.ceil(W/s)+1,rows=Math.ceil(H/s)+1;const by=H*1.15*inout(cl(t,1.15,2.45))-H*.08;c.fillStyle="#fff";let i=0;
+    mask(c,t){edge.length=0;const s=64*dp,cols=Math.ceil(W/s)+1,rows=Math.ceil(H/s)+1;const by=H*1.5*inout(cl(t,1.15,2.3))-H*.08;c.fillStyle="#fff";let i=0;
      for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const cx=a*s,cy=b*s;const th=cy+tiles[i++%tiles.length]*s*2.2;const p=cl(by-th,0,s*1.6);if(p>0){const m=s*Math.min(1,p*1.1);c.globalAlpha=Math.min(1,p*1.5);c.fillRect(cx+(s-m)/2,cy+(s-m)/2,m,m)}if(p>0&&p<1)edge.push([cx,cy,s,p])}c.globalAlpha=1;
-     if(t>2.5){c.fillStyle=`rgba(255,255,255,${ease(cl(t,2.5,2.9))})`;c.fillRect(0,0,W,H)}},
+     if(t>2.15){c.fillStyle=`rgba(255,255,255,${ease(cl(t,2.15,2.45))})`;c.fillRect(0,0,W,H)}},
     deco(t){const cx=W/2,cy=H*.45,R0=Math.min(W,H)*.2;const ring=0; // plus d'anneau holographique : la matérialisation seule
      if(ring>0){x.save();x.translate(cx,cy);x.shadowColor=`rgba(${BL},.9)`;x.shadowBlur=3*dp;
       [[1,1,2],[1.25,.55,1],[.78,1,1.5],[1.5,.35,1]].forEach(([rr,ln,w],j)=>{const rot=t*(j%2?-1.1:.8)+j;const draw=ease(cl(t,.15+j*.1,.9+j*.1));x.strokeStyle=`rgba(${j===2?"255,255,255":"${BL}"},${.85*ring})`;x.lineWidth=w*dp;x.beginPath();x.arc(0,0,R0*rr,rot,rot+Math.PI*2*ln*draw);x.stroke()});
       for(let q=0;q<24;q++){const an=q/24*Math.PI*2+t*.3;x.fillStyle=`rgba(${BL},${.7*ring})`;x.fillRect(Math.cos(an)*R0*1.12-dp,Math.sin(an)*R0*1.12-dp,2*dp,(q%6?3:9)*dp)}
       x.restore()}
      const fl=cl(t,.95,1.15)*(1-cl(t,1.15,1.6));if(fl>0){const g=x.createRadialGradient(cx,cy,0,cx,cy,R0*2.4);g.addColorStop(0,`rgba(${BXL},${.9*fl})`);g.addColorStop(.3,`rgba(${BL},${.35*fl})`);g.addColorStop(1,`rgba(${BL},0)`);x.fillStyle=g;x.fillRect(0,0,W,H)}
-     const bk=cl(t,1.15,2.45);if(bk>0&&bk<1){const by=H*1.15*inout(bk)-H*.08;const g=x.createLinearGradient(0,by-90*dp,0,by+10*dp);g.addColorStop(0,`rgba(${BL},0)`);g.addColorStop(.85,`rgba(${BL},.35)`);g.addColorStop(1,`rgba(${BXL},.95)`);x.fillStyle=g;x.fillRect(0,by-90*dp,W,100*dp);
+     const bk=cl(t,1.15,2.3);if(bk>0&&bk<1){const by=H*1.5*inout(bk)-H*.08;const g=x.createLinearGradient(0,by-90*dp,0,by+10*dp);g.addColorStop(0,`rgba(${BL},0)`);g.addColorStop(.85,`rgba(${BL},.35)`);g.addColorStop(1,`rgba(${BXL},.95)`);x.fillStyle=g;x.fillRect(0,by-90*dp,W,100*dp);
       const fx=W*(.5+.35*Math.sin(t*2.2));const fg=x.createRadialGradient(fx,by,0,fx,by,160*dp);fg.addColorStop(0,"rgba(255,255,255,.9)");fg.addColorStop(.15,`rgba(${BL},.4)`);fg.addColorStop(1,`rgba(${BL},0)`);x.fillStyle=fg;x.fillRect(fx-160*dp,by-160*dp,320*dp,320*dp);
       x.fillStyle=`rgba(${BXL},.5)`;x.fillRect(0,by-.5*dp,W,1.2*dp)}
      edge.forEach(([cx2,cy2,s,p])=>{const a=Math.sin(p*Math.PI);x.strokeStyle=`rgba(${BL},${.95*a})`;x.lineWidth=1.5*dp;x.strokeRect(cx2+1,cy2+1,s-2,s-2);x.fillStyle=`rgba(${BL},${.3*a})`;x.fillRect(cx2,cy2,s,s)});
@@ -131,7 +131,7 @@ const NXMat=window.NXMat=(()=>{
   /* en mode live, le voile attend que la Station derrière soit dessinée (deux images calmes, 900 ms au plus) avant de lancer l'horloge */
   let hold=o.live?performance.now():0,calm=0,last=performance.now();
   (function loop(){const now=performance.now();if(hold){calm=now-last<40?calm+1:0;last=now;if(calm>=2&&now-hold>250||now-hold>900){hold=0;t0=now}else t0=now}
-   const dt=lastN==null||hold?0:Math.min(.1,(now-lastN)/1000);lastN=now;tv+=dt*(waiting&&tv>.95?.08:1);const t=window.__NXMAT_T!=null?window.__NXMAT_T:tv;x.save();x.clearRect(0,0,W,H);try{frame(t)}catch(_){}x.restore();finish(t);if(!capped&&t>1.9){capped=true;el.classList.add("cap-on")}if(o.live&&window.__NXMAT_T==null){if(t>3&&!el.classList.contains("thru"))el.classList.add("thru");if(t>4.1)el.classList.add("cap-off");if(t>5.1){end();return}}if(!ended)raf=requestAnimationFrame(loop)})();
+   const dt=lastN==null||hold?0:Math.min(.1,(now-lastN)/1000);lastN=now;tv=waiting&&tv>=.95?Math.min(1.1,tv+dt*.08):tv+dt;const t=window.__NXMAT_T!=null?window.__NXMAT_T:tv;x.save();x.clearRect(0,0,W,H);try{frame(t)}catch(_){}x.restore();finish(t);if(!capped&&t>1.9){capped=true;el.classList.add("cap-on")}if(o.live&&window.__NXMAT_T==null){if(t>3&&!el.classList.contains("thru"))el.classList.add("thru");if(t>4.1)el.classList.add("cap-off");if(t>5.1){end();return}}if(!ended)raf=requestAnimationFrame(loop)})();
   const end=()=>{if(ended)return;ended=true;el.classList.add("out");setTimeout(()=>{cancelAnimationFrame(raf);el.remove();done&&done()},600)};
   el.addEventListener("click",end);addEventListener("resize",R,{once:true});setTimeout(end,matchMedia("(prefers-reduced-motion: reduce)").matches?500:DUR+(o.live?4500:900)+(o.wait?4000:0));return end}
  return{STYLES,DESC,play}})();

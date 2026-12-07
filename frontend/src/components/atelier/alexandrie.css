@@ -998,13 +998,13 @@ button.ax-pd-file{background:none}
 .lb-book.dragging{transition:none}
 .lb-leaf{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
 .lb-seg{position:absolute;top:0;height:100%;width:50%;transform-style:preserve-3d;transform-origin:0 50%}.lb-seg.out{left:calc(100% - 2px);width:calc(100% + 2px)}
-.lb-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;color:var(--ink);
+.lb-face{position:absolute;top:0;bottom:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;color:var(--ink);
   background:radial-gradient(45% 30% at 88% 6%,rgba(120,85,30,.09),transparent),radial-gradient(40% 28% at 8% 96%,rgba(120,85,30,.08),transparent),var(--ax-grain-soft,none),var(--paper);background-size:var(--pw) var(--ph)}
 .ax-reader.has-look .lb-face{background:var(--bk-bg,var(--paper))}
 .ax-reader.cf-bg-clair .lb-face{background:#fbfaf6;color:#1d1c1a}.ax-reader.cf-bg-sepia .lb-face{background:#f1e4c8;color:#3b2d1c}.ax-reader.cf-bg-nuit .lb-face{background:#16171b;color:#d9d6cf}
 .lb-face.b{transform:rotateY(180deg)}
-.lb-in{position:absolute;top:0;left:0;width:var(--pw);height:var(--ph)}
-.lb-sh{position:absolute;inset:0;pointer-events:none;opacity:0}
+.lb-in{position:absolute;top:0;left:0;width:var(--pw);height:var(--ph);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.lb-sh{position:absolute;top:0;bottom:0;pointer-events:none;opacity:0}
 .lb-seg.in .lb-face.f .lb-sh{background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,0) 60%)}
 .lb-seg.out .lb-face.f .lb-sh{background:linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,.24) 80%,rgba(255,255,255,.22))}
 .lb-seg.in .lb-face.b .lb-sh{background:linear-gradient(270deg,rgba(0,0,0,.42),rgba(0,0,0,0) 60%)}
@@ -1018,8 +1018,15 @@ button.ax-pd-file{background:none}
 .lb-backc{width:var(--pw);height:var(--ph);background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 8%),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 7px)}
 .lb-crease{position:absolute;top:0;bottom:0;width:70px;margin-left:-35px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.14) 46%,rgba(0,0,0,.3) 50%,rgba(0,0,0,.12) 54%,rgba(0,0,0,0));z-index:500}
 .lb-cast{position:absolute;top:0;height:100%;pointer-events:none;opacity:0;z-index:400}
-.lb-stack{position:absolute;top:3px;bottom:-3px;pointer-events:none;border-radius:0 3px 3px 0;z-index:0;transition:width .3s;background:repeating-linear-gradient(90deg,var(--paper) 0 1px,rgba(0,0,0,.14) 1px 1.6px)}
-.lb-shadow{position:absolute;left:1%;right:1%;bottom:-26px;height:34px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
+/* l'épaisseur des pages : la tranche du papier, fine et douce, plus sombre vers l'extérieur */
+.lb-stack{position:absolute;top:2px;bottom:2px;pointer-events:none;z-index:0;transition:width .35s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(0,0,0,0) 40%,rgba(0,0,0,.22)),repeating-linear-gradient(90deg,color-mix(in srgb,color-mix(in srgb,var(--paper) 45%,#efe7d6) 85%,#fff) 0 1px,color-mix(in srgb,color-mix(in srgb,var(--paper) 45%,#efe7d6) 80%,#000) 1px 2px)}
+.lb-stack.r{border-radius:0 3px 3px 0;box-shadow:2px 0 3px rgba(0,0,0,.25)}.lb-stack.l{border-radius:3px 0 0 3px;box-shadow:-2px 0 3px rgba(0,0,0,.25)}
+.lb-book.narrow .lb-stack{display:none}
+/* le bloc du livre posé sur la table : une ombre de contact et une ombre portée, sous les pages visibles seulement */
+.lb-base{position:absolute;top:0;bottom:0;z-index:0;pointer-events:none;border-radius:3px;box-shadow:0 1px 1px rgba(0,0,0,.25),0 6px 10px -2px rgba(0,0,0,.28),0 28px 46px -18px rgba(0,0,0,.55);transition:left .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1)}
+.lb-shadow{position:absolute;left:1%;right:1%;bottom:-26px;height:34px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.38),rgba(0,0,0,0) 70%)}
+.lb-shadow{display:none}
 /* la page : le texte du livre, découpé en vraies pages */
 .lb-pg{position:relative;box-sizing:border-box;overflow:hidden}
 .lb-pg .ax-flow.lb-flow{position:static!important;height:auto!important;width:auto!important;padding:0!important;columns:auto!important;column-count:auto!important;overflow:visible!important;visibility:visible!important;opacity:1!important;transform:none!important}

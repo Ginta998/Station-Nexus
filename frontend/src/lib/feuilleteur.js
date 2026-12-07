@@ -22,7 +22,7 @@ export function createFeuilleteur(o) {
   const lamp = el("div", "lb-amb-lamp"); const hint = el("div", "lb-hint"); hint.textContent = "Touche la couverture ou glisse pour l'ouvrir";
   const resume = el("button", "lb-resume"); resume.type = "button"; resume.hidden = true;
   body.append(dark, wrap, lamp, resume, hint);
-  let cast = null; let stackL = null; let stackR = null;
+  let cast = null; let stackL = null; let stackR = null; let base = null; let crease = null;
 
   /* --- son --- */
   const sfx = {
@@ -53,9 +53,13 @@ export function createFeuilleteur(o) {
   function paintFace(face, fill) {
     const it = face._it; const pw = V.pw;
     face.className = "lb-face " + face._side + " k-" + it.kind;
-    // quelle part de la page montre cette face (le verso est retourné : la moitié près du dos est la moitié droite)
-    const inner = face._inner; inner.style.left = face._side === "f" ? (face._half === "in" ? "0px" : `-${pw / 2 - 2}px`) : (face._half === "in" ? `-${pw / 2}px` : "0px");
-    if (it.kind === "cover" || it.kind === "back") face.style.borderRadius = it.kind === "cover" ? (face._half === "out" ? "0 6px 6px 0" : "0") : (face._half === "out" ? "6px 0 0 6px" : "0");
+    // chaque face est une page entière, posée sans débordement ; un masque (clip-path) n'en montre que la moitié
+    // (le verso est retourné : la moitié près du dos est la moitié droite de la page). Safari ne perd plus de moitié de page.
+    const inner = face._inner; const h = pw / 2; const off = face._half === "out" ? h - 2 : 0; face.style.left = -off + "px"; face.style.width = pw + "px"; inner.style.left = "0px";
+    const cov = it.kind === "cover" ? " round 0 6px 6px 0" : it.kind === "back" ? " round 6px 0 0 6px" : "";
+    const clip = face._side === "f" ? (face._half === "in" ? `inset(0 ${h}px 0 0)` : `inset(0 0 0 ${off}px${cov})`) : (face._half === "in" ? `inset(0 0 0 ${h}px)` : `inset(0 ${off}px 0 0${cov})`);
+    face.style.clipPath = clip; face.style.webkitClipPath = clip;
+    const sh = face._sh; if (sh) { if (face._side === "f") { sh.style.left = (face._half === "in" ? 0 : off) + "px"; sh.style.width = (face._half === "in" ? h : pw - off) + "px"; } else { sh.style.left = (face._half === "in" ? h : 0) + "px"; sh.style.width = (face._half === "in" ? h : pw - off) + "px"; } }
     const want = fill ? it.kind + ":" + (it.i ?? "") : "";
     if (face._has === want) return; face._has = want; inner.textContent = "";
     if (!fill) return;
@@ -100,6 +104,9 @@ export function createFeuilleteur(o) {
     const left = V.flipped <= 0 || V.flipped >= n ? 0 : Math.min(16, Math.max(1, (V.flipped - 1) * PT.th * 2.2));
     const right = V.flipped <= 0 || V.flipped >= n ? Math.min(16, inner * PT.th * 2.2) : Math.min(16, Math.max(1, (n - 1 - V.flipped) * PT.th * 2.2));
     stackR.style.width = right + "px"; stackL.style.width = left + "px"; const sx = V.spineX;
+    // le bloc du livre (son ombre, son épaisseur) : sous les pages visibles seulement
+    if (crease) crease.style.opacity = V.flipped <= 0 || V.flipped >= n ? "0" : "";
+    if (base) { const a = V.flipped <= 0 ? sx : sx - V.pw; const b = V.flipped >= n ? sx : sx + V.pw; base.style.left = a + "px"; base.style.width = (b - a) + "px"; }
     if (V.flipped >= n) { stackR.style.width = "0px"; stackL.style.left = (sx - V.pw - Math.min(16, inner * PT.th * 2.2)) + "px"; stackL.style.width = Math.min(16, inner * PT.th * 2.2) + "px"; }
     else { stackR.style.left = (sx + V.pw) + "px"; stackL.style.left = (sx - V.pw - left) + "px"; }
   }
@@ -148,17 +155,20 @@ export function createFeuilleteur(o) {
   function layout(start) {
     const r = body.getBoundingClientRect(); if (!r.width || !r.height) return; queued = 0;
     const keep = start != null ? start : V.leaves.length ? (V.flipped <= 0 ? -1 : currentPage()) : -1;
-    const narrow = r.width < 820; V.narrow = narrow; resetZoom(true);
+    const narrow = r.width < 820 || !!(o.single && o.single()); V.narrow = narrow; resetZoom(true);
     const g = o.geometry(r.width, r.height, narrow); V.pw = g.pw; V.ph = g.ph;
     buildItems(); book.textContent = ""; book.style.width = V.pw * 2 + "px"; book.style.height = V.ph + "px"; V.spineX = V.pw; book.style.setProperty("--pw", V.pw + "px"); book.style.setProperty("--ph", V.ph + "px");
-    book.append(el("div", "lb-shadow")); stackL = el("div", "lb-stack"); stackR = el("div", "lb-stack"); book.append(stackL, stackR);
+    book.append(el("div", "lb-shadow")); base = el("div", "lb-base"); book.append(base); stackL = el("div", "lb-stack l"); stackR = el("div", "lb-stack r"); book.append(stackL, stackR); book.classList.toggle("narrow", narrow);
+    // une page à la fois sur un grand écran : seule la page lue reste visible (comme l'écran d'un téléphone)
+    wrap.style.justifySelf = narrow ? "start" : ""; // une page : le livre part du bord gauche et glisse pour centrer la page lue
+    { const W = r.width; const l = W / 2 - V.pw / 2 - 4; const rr = 2 * V.pw - (W / 2 + V.pw / 2 + 4); wrap.style.clipPath = narrow && W > V.pw + 60 ? `inset(-80px ${rr}px -80px ${l}px)` : ""; }
     V.leaves.forEach((lf) => {
       const leaf = el("div", "lb-leaf", `left:${V.spineX}px;width:${V.pw}px`); lf.faces = [];
-      const mk = (side, half) => { const face = el("div", "lb-face " + side); face._it = side === "f" ? lf.f : lf.b; face._side = side; face._half = half; face._inner = el("div", "lb-in"); face.append(face._inner, el("div", "lb-sh")); face._has = null; lf.faces.push(face); paintFace(face, false); return face; };
+      const mk = (side, half) => { const face = el("div", "lb-face " + side); face._it = side === "f" ? lf.f : lf.b; face._side = side; face._half = half; face._inner = el("div", "lb-in"); face._sh = el("div", "lb-sh"); face.append(face._inner, face._sh); face._has = null; lf.faces.push(face); paintFace(face, false); return face; };
       const sIn = el("div", "lb-seg in"); sIn.append(mk("f", "in"), mk("b", "in")); const sOut = el("div", "lb-seg out"); sOut.append(mk("f", "out"), mk("b", "out")); sIn.append(sOut); leaf.append(sIn);
       lf.el = leaf; lf.segOut = sOut; lf.shades = [...leaf.querySelectorAll(".lb-sh")]; book.append(leaf);
     });
-    book.append(el("div", "lb-crease", `left:${V.spineX}px`)); cast = el("div", "lb-cast"); book.append(cast);
+    crease = el("div", "lb-crease", `left:${V.spineX}px`); book.append(crease); cast = el("div", "lb-cast"); book.append(cast);
     if (keep != null && keep >= 0) { V.flipped = clamp(leafForPage(keep), 0, V.leaves.length); const L = sideItem(V.flipped, "L"); V.focus = usable(L) && L.i === keep ? "L" : "R"; } else { V.flipped = 0; V.focus = "L"; }
     V.leaves.forEach((lf, i) => setLeaf(lf, i < V.flipped ? 1 : 0)); restShift(); updateZ(); report(); fillNear(); requestAnimationFrame(lampFollow);
   }
@@ -187,7 +197,7 @@ export function createFeuilleteur(o) {
   const NOGRAB = "a[href],button,input,textarea,select,iframe,[data-nxk],.lb-resume";
   const onDown = (e) => {
     if (V.busy || e.button > 0 || e.target.closest?.(NOGRAB)) return; const now = performance.now();
-    if (V.lastTap && now - V.lastTap.t < 320 && Math.hypot(e.clientX - V.lastTap.x, e.clientY - V.lastTap.y) < 40) { clearTimeout(V.tapT); V.lastTap = null; toggleZoom(e.clientX, e.clientY); return; }
+    void now; void toggleZoom; // pas de zoom au double toucher sur du texte : la taille se règle avec « Aa », et une page touchée tourne aussitôt
     if (V.z.s > 1) { body.setPointerCapture?.(e.pointerId); V.pan = { pid: e.pointerId, x: e.clientX, y: e.clientY, zx: V.z.x, zy: V.z.y, moved: false }; return; }
     const br = book.getBoundingClientRect(); const x = e.clientX - br.left; const spine = V.spineX; const pw = V.pw; let dir = 0;
     if (V.narrow) { const r = body.getBoundingClientRect(); const side = e.clientX > r.left + r.width / 2 ? 1 : -1; const n = V.leaves.length; const mid = V.flipped > 0 && V.flipped < n;
@@ -210,10 +220,10 @@ export function createFeuilleteur(o) {
     const now = performance.now(); d.hist.push([e.clientX, now]); while (d.hist.length > 6) d.hist.shift(); const h0 = d.hist[0]; sfx.set(Math.min(1, Math.abs((e.clientX - h0[0]) / Math.max(1, now - h0[1])) * 1.6));
   };
   const onUp = (e) => {
-    if (V.tapNav && V.tapNav.pid === e.pointerId) { const T = V.tapNav; V.tapNav = null; if (!T.done) { V.lastTap = { t: performance.now(), x: e.clientX, y: e.clientY }; V.tapT = setTimeout(() => (T.side > 0 ? readNext : readPrev)(), 300); } return; }
+    if (V.tapNav && V.tapNav.pid === e.pointerId) { const T = V.tapNav; V.tapNav = null; if (!T.done) { (T.side > 0 ? readNext : readPrev)(); } return; }
     if (V.pan && V.pan.pid === e.pointerId) { if (!V.pan.moved) V.lastTap = { t: performance.now(), x: e.clientX, y: e.clientY }; V.pan = null; return; }
     const d = V.drag; if (!d || d.pid !== e.pointerId) return; V.drag = null; sfx.stop();
-    if (!d.moved) { d.lf.drag = false; setLeaf(d.lf, d.start); cast.style.opacity = 0; updateZ(); restShift(); V.lastTap = { t: performance.now(), x: e.clientX, y: e.clientY }; V.tapT = setTimeout(() => (d.dir > 0 ? readNext : readPrev)(), 300); return; }
+    if (!d.moved) { d.lf.drag = false; setLeaf(d.lf, d.start); cast.style.opacity = 0; updateZ(); restShift(); (d.dir > 0 ? readNext : readPrev)(); return; }
     const h = d.hist; const v = h.length > 1 ? (h[h.length - 1][0] - h[0][0]) / Math.max(1, h[h.length - 1][1] - h[0][1]) : 0; let toEnd = d.p > 0.5; if (v < -0.35) toEnd = true; if (v > 0.35) toEnd = false;
     const target = toEnd ? 1 : 0; V.busy = true;
     animateTo(d.lf, d.p, target, d.dir, () => { if (target === 1 && d.start === 0) V.flipped++; if (target === 0 && d.start === 1) V.flipped--; V.focus = focusAfter(V.flipped, target === 1); afterTurn(target === 1, target !== d.start); });

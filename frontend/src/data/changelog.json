@@ -1,6 +1,25 @@
 {
- "version": "1.4.0",
+ "version": "1.4.1",
  "patches": [
+  {
+   "v": "1.4.1",
+   "date": "2026-12-07",
+   "title": "Alexandrie mieux posée sur ordinateur, et la moitié de page qui disparaissait sur iPhone",
+   "groups": {
+    "Corrigé": [
+     "iPhone : la moitié gauche ou droite d'une page pouvait rester vide. Chaque moitié de feuillet est maintenant une page entière masquée, ce que Safari affiche correctement.",
+     "Toucher deux fois une page zoomait le texte sans moyen de revenir : le zoom au double toucher est retiré (la taille se règle avec « Aa »), et une page touchée tourne aussitôt, sans attente.",
+     "La couverture remplit toute la page, sans bande noire autour ; l'ombre et la pliure ne débordent plus quand le livre est fermé.",
+     "Nexus Shop : à l'ouverture, les tuiles de la matérialisation ne traînent plus pendant que la boutique se charge."
+    ],
+    "Amélioré": [
+     "Ordinateur : les pages ont les proportions d'un vrai livre (celles de sa couverture), et un bouton « Une page à la fois » montre une seule page, comme sur téléphone.",
+     "Le livre est posé sur la table : une ombre de contact sous les pages visibles, une tranche de papier fine et douce qui s'épaissit au fil de la lecture.",
+     "Fiche d'un artefact sur ordinateur : la cartouche à gauche, le texte à droite.",
+     "Manuscrit, Carnet et Alexandrie arrivent installés sur ta Station."
+    ]
+   }
+  },
   {
    "v": "1.4.0",
    "date": "2026-12-07",

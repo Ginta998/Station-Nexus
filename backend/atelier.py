@@ -490,6 +490,7 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
 
     # Les applis de l'Atelier deviennent des artefacts (1.3.7) : une Station déjà construite les garde toutes installées.
     ARTEFACTS_V2 = ["alex", "net", "tpl", "radio", "cine", "yt", "news", "stats", "drive", "inbox", "cock", "vis", "focus", "emu"]
+    ARTEFACTS_V3 = ["pen", "carnet", "alex"]
 
     async def get_config():
         c = await db.atelier_config.find_one({"_id": "main"}, {"_id": 0})
@@ -498,6 +499,11 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
             mods = list(dict.fromkeys([*(c.get("modules") or []), *ARTEFACTS_V2]))
             await db.atelier_config.update_one({"_id": "main"}, {"$set": {"modules": mods, "modules_v2": True}}, upsert=True)
             c = {**c, "modules": mods, "modules_v2": True}
+        # 1.4.1 : les nouveaux artefacts (Manuscrit, Carnet, Alexandrie) arrivent installés sur la Station
+        if not c.get("modules_v3"):
+            mods = list(dict.fromkeys([*(c.get("modules") or []), *ARTEFACTS_V3]))
+            await db.atelier_config.update_one({"_id": "main"}, {"$set": {"modules": mods, "modules_v3": True}}, upsert=True)
+            c = {**c, "modules": mods, "modules_v3": True}
         return c
 
     @r.get("/config")

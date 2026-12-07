@@ -1090,6 +1090,8 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 @media (max-width:620px){#k .pt-v b{font-size:17px}}
 /* Manuscrit : la page de l'essai sur la fiche se tape à la machine */
 #k .d-zp{font-family:"Special Elite","Courier Prime","Courier New",monospace!important;letter-spacing:.015em}
+/* 1.4.1 · fiche sur ordinateur : la cartouche à gauche, le texte à droite */
+@media (min-width:721px){#k .sh .tp{grid-template-columns:300px minmax(0,1fr)}#k .sh .tp>.vit{order:-1}}
 </style>
 
 <div class="grain" aria-hidden="true"></div>
