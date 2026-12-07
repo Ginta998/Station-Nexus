@@ -1,6 +1,17 @@
 {
- "version": "1.4.27",
+ "version": "1.4.28",
  "patches": [
+  {
+   "v": "1.4.28",
+   "date": "2026-12-08",
+   "title": "Publication : toucher une création ouvre la fiche de l'œuvre",
+   "groups": {
+    "Amélioré": [
+     "Toucher une création ouvre toujours la fiche détaillée de son œuvre (la création, ses infos, les documents et les notes du Drive). Sans œuvre reliée : celle de l'œuvre du même titre, ou bien sa fiche se crée après accord, puis s'ouvre.",
+     "Toucher une œuvre pas encore reliée ouvre sa fiche ; un appui long propose de la relier à une création."
+    ]
+   }
+  },
   {
    "v": "1.4.27",
    "date": "2026-12-07",
