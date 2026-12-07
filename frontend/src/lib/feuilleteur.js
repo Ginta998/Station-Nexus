@@ -161,7 +161,7 @@ export function createFeuilleteur(o) {
     book.append(el("div", "lb-shadow")); base = el("div", "lb-base"); book.append(base); stackL = el("div", "lb-stack l"); stackR = el("div", "lb-stack r"); book.append(stackL, stackR); book.classList.toggle("narrow", narrow);
     // une page à la fois sur un grand écran : seule la page lue reste visible (comme l'écran d'un téléphone)
     wrap.style.justifySelf = narrow ? "start" : ""; // une page : le livre part du bord gauche et glisse pour centrer la page lue
-    { const W = r.width; const l = W / 2 - V.pw / 2 - 4; const rr = 2 * V.pw - (W / 2 + V.pw / 2 + 4); wrap.style.clipPath = narrow && W > V.pw + 60 ? `inset(-80px ${rr}px -80px ${l}px)` : ""; }
+    { const W = r.width; const l = W / 2 - V.pw / 2 - 4; const rr = 2 * V.pw - (W / 2 + V.pw / 2 + 4); wrap.style.clipPath = narrow ? `inset(-80px ${rr}px -80px ${l}px)` : ""; }
     V.leaves.forEach((lf) => {
       const leaf = el("div", "lb-leaf", `left:${V.spineX}px;width:${V.pw}px`); lf.faces = [];
       const mk = (side, half) => { const face = el("div", "lb-face " + side); face._it = side === "f" ? lf.f : lf.b; face._side = side; face._half = half; face._inner = el("div", "lb-in"); face._sh = el("div", "lb-sh"); face.append(face._inner, face._sh); face._has = null; lf.faces.push(face); paintFace(face, false); return face; };
