@@ -1,6 +1,20 @@
 {
- "version": "1.4.2",
+ "version": "1.4.3",
  "patches": [
+  {
+   "v": "1.4.3",
+   "date": "2026-12-07",
+   "title": "Carnets : une vraie page, comme l'Arcade et Alexandrie",
+   "groups": {
+    "Amélioré": [
+     "La page Carnets est refaite : un en-tête avec « Nouveau carnet » et le guide, une carte « Reprendre » sur le dernier carnet touché, une recherche, des filtres (privés, sur ta Station) et un tri.",
+     "Tous tes carnets s'affichent en couvertures, en grand, avec leur nombre de pages, leur papier, leur état et leur date.",
+     "Toucher un carnet ouvre sa fiche, avec toutes les actions écrites en toutes lettres : Feuilleter, Dessiner, Personnaliser, Publier, Où il vit, Dupliquer, Supprimer.",
+     "La page prend toute la hauteur : un seul défilement, et la fiche passe au-dessus de la barre du bas sur téléphone.",
+     "Nexus Shop : « Déjà à toi » n'apparaît qu'une fois, et la cartouche est centrée dans sa vitrine sur téléphone."
+    ]
+   }
+  },
   {
    "v": "1.4.2",
    "date": "2026-12-07",

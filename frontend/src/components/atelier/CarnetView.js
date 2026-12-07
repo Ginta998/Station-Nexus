@@ -16,10 +16,15 @@ export default function CarnetView() {
     window.addEventListener("message", on); return () => window.removeEventListener("message", on);
   }, []);
   useEffect(() => { document.body.classList.toggle("at-carnet-full", full); return () => document.body.classList.remove("at-carnet-full"); }, [full]);
+  // la table des carnets prend toute la hauteur sous la barre de l'Atelier : un seul défilement, celui de la page
+  const box = useRef(null);
+  useEffect(() => {
+    const fit = () => { const el = box.current; if (!el || full) return; const top = el.getBoundingClientRect().top + window.scrollY; el.style.height = Math.max(420, window.innerHeight - Math.max(0, top - window.scrollY) - (window.innerWidth > 760 ? 12 : 0)) + "px"; };
+    fit(); const t = setTimeout(fit, 300); window.addEventListener("resize", fit); return () => { clearTimeout(t); window.removeEventListener("resize", fit); };
+  }, [full]);
   return (
     <section className="at-view at-carnet" data-testid="atelier-carnet">
-      <header className="at-head"><p className="at-eyebrow mono">// DESSINER · ÉCRIRE · PUBLIER</p><h1>Carnets</h1><p className="at-sub">Fais défiler tes carnets, touche celui du milieu pour l'ouvrir. Tes pages restent privées tant que tu ne les publies pas.</p></header>
-      <div className={"at-carnet-frame" + (full ? " full" : "")}>
+      <div ref={box} className={"at-carnet-frame" + (full ? " full" : "")}>
         <iframe ref={ref} title="Carnets" src={carnetSrc("atelier")} allow="fullscreen" />
       </div>
     </section>

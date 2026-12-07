@@ -3727,10 +3727,10 @@ html[data-clair][data-bg-busy] .at-main>.at-view>* :is(h1,h2,h3,h4,p,label,small
 .at-arrive{position:fixed;right:22px;bottom:128px;z-index:70;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .at-arrive .cb-bubble::after{left:auto;right:26px}
 @media (max-width:640px){.at-arrive{right:10px;left:10px;bottom:96px}}
-.at-carnet-frame{position:relative;height:max(480px,calc(100vh - 290px));margin:0 -8px}
-@media (max-width:640px){.at-carnet-frame{height:max(440px,calc(100dvh - 330px));margin:0 -8px 96px}}
+.at-carnet-frame{position:relative;height:calc(100dvh - 110px);margin:-6px -8px 0}
+@media (max-width:640px){.at-carnet-frame{height:calc(100dvh - 80px);margin:-6px -12px 0}}
 .at-carnet-frame iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:normal}
-.at-carnet-frame.full{position:fixed;inset:0;z-index:5000;margin:0;height:auto;background:var(--bg-primary)}
+.at-carnet-frame.full{position:fixed;inset:0;z-index:5000;margin:0;height:auto!important;background:var(--bg-primary)}
 /* le plein écran doit sortir de la page : aucun parent ne doit créer de repère (transform, filtre, contain) */
 body.at-carnet-full :has(.at-carnet-frame.full){z-index:auto!important;isolation:auto!important;transform:none!important;animation:none!important;filter:none!important;contain:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important}
 body.at-carnet-full .bn-fab,body.at-carnet-full .rd-bar,body.at-carnet-full .at-scbar,body.at-carnet-full .at-sc-tab{display:none !important}
