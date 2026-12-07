@@ -38,17 +38,19 @@ export default function ManuTrial() {
       <section className="axt-hero">
         <p className="axt-k">NX-07 · ARTEFACT · ÉCRITURE</p>
         <h1>Manuscrit</h1>
-        <p className="axt-lead">Ton bureau pour écrire un roman. Un plan en parties, chapitres et scènes, trois façons d'écrire (la page, l'immersion, la machine à écrire), un compteur sans culpabilité, et ton texte qui se lit comme un vrai livre.</p>
+        <p className="axt-lead">Ton bureau pour écrire un livre ou un scénario. Tu écris directement au format final : les pages du livre imprimé, ou celles d'un scénario aux normes du cinéma. Avec la musique, les versions, et les fichiers pour l'imprimeur.</p>
       </section>
       <section className="axt-sec">
         <h2><i>01</i>Le bureau</h2>
-        <p className="axt-p">Deux livres d'exemple sont sur l'étagère. Ouvre-en un : tu écris directement dans ses pages, la page tourne toute seule. « Relier » change la jaquette, la reliure ou le Codex ; « Texte » passe à la machine à écrire ou au mode fluide.</p>
+        <p className="axt-p">Deux livres d'exemple sont sur l'étagère. Ouvre-en un : tu écris directement dans ses pages, la page tourne toute seule. « Relier » change la jaquette, la reliure ou le Codex ; « Texte » passe à la machine à écrire ou au mode fluide. « Nouveau manuscrit » propose aussi un scénario.</p>
         <div className="mst-win hud"><ManuscritStudio store={store} /></div>
       </section>
       <section className="axt-sec axt-end glass hud">
         <h2><i>02</i>Avec Manuscrit</h2>
         <ul>
-          <li><b>Des structures de départ</b> : trois actes, voyage du héros, kishōtenketsu, ou une page blanche.</li>
+          <li><b>Le livre imprimé</b> : formats officiels (CoolLibri, KDP, poche, A5…), marges et corps réels, couverture complète en 3D, PDF pour l'imprimeur.</li>
+          <li><b>Le scénario aux normes</b> : Courier 12, Entrée et Tab comme dans les logiciels pro, (SUITE), numéros de séquence, PDF et Fountain. Un scénario collé depuis Google Docs garde sa mise en page.</li>
+          <li><b>Les versions</b> : V1, V2, V3… une copie complète pour réécrire après une relecture, sans rien perdre.</li>
           <li><b>La machine à écrire</b> : le bruit des touches, le retour du chariot, la cloche, le ruban noir ou rouge, et le mode « sans retour » pour un premier jet.</li>
           <li><b>Le compteur</b> : tes mots du jour et de tout le livre, ton mois d'écriture ; un jour sans écrire est un jour neutre.</li>
           <li><b>Lire comme un livre</b> : ton manuscrit s'ouvre avec le feuilleteur du Carnet, page après page.</li>

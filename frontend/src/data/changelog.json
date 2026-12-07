@@ -1,6 +1,28 @@
 {
- "version": "1.4.13",
+ "version": "1.4.14",
  "patches": [
+  {
+   "v": "1.4.14",
+   "date": "2026-12-07",
+   "title": "Manuscrit : le livre imprimé, le scénario, les versions",
+   "groups": {
+    "Nouveau": [
+     "Le livre imprimé : 16 formats officiels (CoolLibri 11×17, A5, 16×24, BoD, Amazon KDP, Lulu, poche, beau livre) ou un format libre. On écrit directement au vrai format : corps en points, marges miroir, petit fond calculé selon le nombre de pages, comme chez KDP.",
+     "« Taille à l'écran » grossit la page pour mieux voir, sans rien changer au livre ; la taille dans le livre imprimé est un réglage à part, avec un avertissement quand elle sort de l'habitude (10 à 12 pt).",
+     "La couverture complète : 1re avec image, dos calculé selon le papier et le nombre de pages (texte sur le dos à partir de 80 pages), 4e avec résumé, bio, prix et la zone du code-barres, fond perdu. On la voit en 3D, à plat avec les repères de l'imprimeur, ou page par page.",
+     "Les pages de début (titre, mentions, ISBN, dépôt légal, dédicace, sommaire), les chapitres en belle page avec les blancs calculés, les folios. Export : l'intérieur en PDF, la couverture en PDF, et un gabarit pour un illustrateur.",
+     "Le scénario : « Nouveau manuscrit » propose un livre ou un scénario. Un scénario s'écrit aux normes du cinéma : Courier 12, marge de 1,5\" à gauche, personnage, parenthèse et dialogue à leur place, transition à droite, une page ≈ une minute, en US Letter ou en A4.",
+     "Comme dans les logiciels pro : Entrée passe à l'élément suivant (personnage → dialogue → action), Tab change l'élément de la ligne, « INT. » ou « EXT. » au début d'une ligne devient une séquence, les noms déjà utilisés se proposent, (SUITE) ou (CONT'D) quand un personnage reprend la parole, numéros de séquence des deux côtés.",
+     "« Séquences » liste les séquences et compte les personnages (séquences, répliques, mots). « Exporter » sort le PDF avec la page de titre (auteur, contact) et le fichier Fountain qu'ouvrent Final Draft, Fade In, Highland et WriterDuet.",
+     "L'étagère de Manuscrit range les livres, puis une section Scénarios dès qu'il y en a un.",
+     "Les versions : V1, V2, V3… « Dupliquer en V2 » recopie tout le manuscrit ou le scénario pour le réécrire après une relecture ; la V1 reste telle quelle. On passe d'une version à l'autre en haut de la page ou sur l'étagère, on les renomme, on en supprime une.",
+     "Coller garde la mise en page : un scénario copié depuis Google Docs ou Word retrouve ses éléments (grâce aux retraits), du texte brut ou du Fountain aussi ; dans un livre, le gras, l'italique, le souligné, les titres et l'alignement restent."
+    ],
+    "Sécurité": [
+     "Ce qui est collé est toujours analysé dans un document inerte et réduit à une courte liste de balises : ni script, ni image piégée, ni style d'une autre page."
+    ]
+   }
+  },
   {
    "v": "1.4.13",
    "date": "2026-12-07",

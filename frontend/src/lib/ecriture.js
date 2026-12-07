@@ -39,20 +39,28 @@ export function createWriter(el, o) {
 
   function layout(cfg) {
     Object.assign(S, cfg); const phone = window.innerWidth < 760; S.nv = scroll() || phone ? 1 : 2;
+    const pr = !scroll() && cfg.print ? cfg.print : null; const zoom = Math.max(1, cfg.zoom || 1);
     S.lh = Math.max(10, Math.round(S.size * (cfg.lhr || S.lhr || 1.6))); S.lhr = cfg.lhr || S.lhr || 1.6;
     el.root.style.setProperty("--msz", S.size + "px"); el.root.style.setProperty("--lh", S.lh + "px");
     el.root.classList.toggle("ms-one", S.nv === 1); el.root.classList.toggle("ms-scroll", scroll()); el.root.classList.toggle("ms-machine", S.mode === "machine");
     const cs = getComputedStyle(el.body); const W = el.body.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0); const H = el.body.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
-    const tabw = phone ? 20 : 28; el.root.style.setProperty("--tabw", tabw + "px"); const ratio = cfg.ratio || S.ratio || 4 / 3; S.ratio = ratio;
+    const tabw = phone ? 20 : 28; el.root.style.setProperty("--tabw", tabw + "px"); const ratio = pr ? pr.h / pr.w : cfg.ratio || S.ratio || 4 / 3; S.ratio = ratio;
     let pw; let ph;
     if (scroll()) { pw = Math.min(phone ? W - 14 - tabw : 760, W - 2 * tabw - 20); ph = H - (phone ? 0 : 16); }
     else if (phone) { pw = W - 14 - tabw; ph = Math.min(H - 16, pw * 1.9); }
+    else if (pr && phone) { pw = W - 14 - tabw; ph = pw * ratio; if (ph > H - 16) { ph = H - 16; pw = ph / ratio; } }
     else { const aw = W - 2 * 58 - tabw; const ah = H - 28; pw = Math.min(aw / 2, ah / ratio); ph = pw * ratio; }
+    if (pr) { pw *= zoom; ph *= zoom; }
     pw = Math.floor(pw); ph = Math.floor(ph); S.pw = pw; S.ph = ph;
-    const mx = Math.round(pw * (phone ? 0.085 : scroll() ? 0.09 : 0.105)); const mt = Math.round(Math.max(30, (scroll() ? 760 * 1.33 : ph) * 0.075)); const mb = Math.round(Math.max(32, ph * 0.08));
+    el.root.classList.toggle("ms-zoom", !!pr && zoom > 1);
+    // le livre imprimé : la page à l'échelle, le corps en points, les marges en millimètres
+    if (pr) { const k = pw / pr.w; S.size = pr.pt * 0.3527778 * k; S.lh = S.size * pr.lead; el.root.style.setProperty("--msz", S.size + "px"); el.root.style.setProperty("--lh", S.lh + "px"); S.k = k; }
+    let mx = Math.round(pw * (phone ? 0.085 : scroll() ? 0.09 : 0.105)); let mt = Math.round(Math.max(30, (scroll() ? 760 * 1.33 : ph) * 0.075)); let mb = Math.round(Math.max(32, ph * 0.08));
+    let ml = mx; let mr = mx;
+    if (pr) { mx = ((pr.m.inner + pr.m.outer) / 2) * S.k; mt = pr.m.top * S.k; mb = pr.m.bottom * S.k; ml = pr.m.left != null ? pr.m.left * S.k : mx; mr = pr.m.right != null ? pr.m.right * S.k : mx; }
     el.root.style.setProperty("--pw", pw + "px"); el.root.style.setProperty("--ph", ph + "px");
     el.book.style.width = pw * S.nv + "px"; el.book.style.height = ph + "px";
-    const fl = el.flow; S.tw = pw - 2 * mx;
+    const fl = el.flow; S.tw = pw - ml - mr;
     if (scroll()) {
       S.m = { l: mx, r: mx, t: mt, b: mb }; S.th = 0;
       const pad = S.mode === "machine" ? Math.round(ph * 0.42) : mt;
@@ -60,12 +68,12 @@ export function createWriter(el, o) {
       el.inner.style.transform = ""; el.inner.style.width = pw + "px"; el.inner.style.paddingBottom = (S.mode === "machine" ? Math.round(ph * 0.5) : mb) + "px";
       el.root.style.setProperty("--th", Math.round(ph * 0.8) + "px");
     } else {
-      const lines = Math.max(3, Math.floor((ph - mt - mb) / S.lh)); const th = lines * S.lh; const extra = ph - mt - mb - th;
-      S.m = { l: mx, r: mx, t: mt + Math.floor(extra / 2), b: mb + Math.ceil(extra / 2) }; S.th = th; el.root.style.setProperty("--th", th + "px");
-      Object.assign(fl.style, { left: mx + "px", top: S.m.t + "px", width: S.tw + "px", height: th + "px", columnGap: 2 * mx + "px" });
+      const lines = Math.max(3, Math.floor((ph - mt - mb) / S.lh + 0.001)); const th = lines * S.lh; const extra = ph - mt - mb - th;
+      S.m = pr ? { l: ml, r: mr, t: mt, b: mb + extra } : { l: ml, r: mr, t: mt + Math.floor(extra / 2), b: mb + Math.ceil(extra / 2) }; S.th = th; el.root.style.setProperty("--th", th + "px");
+      Object.assign(fl.style, { left: ml + "px", top: S.m.t + "px", width: S.tw + "px", height: th + "px", columnGap: ml + mr + "px" });
       el.inner.style.paddingBottom = "";
     }
-    if (el.measure) Object.assign(el.measure.style, { left: mx + "px", width: S.tw + "px", height: S.th + "px", columnGap: 2 * mx + "px" });
+    if (el.measure) Object.assign(el.measure.style, { left: ml + "px", width: S.tw + "px", height: S.th + "px", columnGap: ml + mr + "px" });
     paginate(true);
   }
   // le nombre de pages : la fin du texte, colonne par colonne

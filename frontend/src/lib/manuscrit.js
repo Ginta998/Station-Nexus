@@ -41,13 +41,21 @@ export function cleanHtml(html) {
       walk(c);
       if (c.tagName === "DIV") { const p = doc.createElement("p"); p.append(...c.childNodes); c.replaceWith(p); return; }
       if (c.tagName === "H1" || c.tagName === "H2") { const p = doc.createElement("h3"); p.append(...c.childNodes); c.replaceWith(p); return; }
+      // ce que Google Docs et Word expriment en style : gras, italique, souligné, centré (le reste du style est oublié)
+      { const st = c.getAttribute("style") || "";
+        if (/^(B|STRONG)$/.test(c.tagName) && /font-weight:\s*(normal|[1-5]00)/.test(st)) { c.replaceWith(...c.childNodes); return; }
+        if (c.tagName === "SPAN" && !/background-color/.test(st) && !/font-size/.test(st)) { let w = null; const wrap = (tag) => { const e = doc.createElement(tag); if (w) { e.append(...w.childNodes); w.append(e); } else { e.append(...c.childNodes); w = e; } };
+          if (/font-weight:\s*(bold|[6-9]00)/.test(st)) wrap("strong"); if (/font-style:\s*italic/.test(st)) wrap("em"); if (/text-decoration[^;]*underline/.test(st)) wrap("u");
+          if (w) { let top = w; while (top.parentNode) top = top.parentNode; c.replaceWith(w); return; } }
+        if (c.tagName === "P" && /text-align:\s*(center|right)/.test(st)) c.setAttribute("data-al", st.match(/text-align:\s*(center|right)/)[1]); }
       if (!OK.has(c.tagName)) { c.replaceWith(...c.childNodes); return; }
       const href = c.tagName === "A" ? c.getAttribute("href") || "" : ""; const cls = c.getAttribute("class") || ""; const src = c.getAttribute("src") || "";
       const fs = parseFloat((c.getAttribute("style") || "").match(/font-size:\s*([\d.]+)px/)?.[1] || ""); const bg = /background-color/.test(c.getAttribute("style") || "");
-      const yt = c.getAttribute("data-yt") || ""; const ds = c.getAttribute("data-src") || "";
+      const yt = c.getAttribute("data-yt") || ""; const ds = c.getAttribute("data-src") || ""; const al = /^(center|right)$/.test(c.getAttribute("data-al") || "") ? c.getAttribute("data-al") : (c.getAttribute("style") || "").match(/text-align:\s*(center|right)/)?.[1] || "";
       [...c.attributes].forEach((a) => c.removeAttribute(a.name));
       if (c.tagName === "A") { if (/^https?:\/\//i.test(href)) { c.setAttribute("href", href); c.setAttribute("target", "_blank"); c.setAttribute("rel", "noopener noreferrer"); } else c.replaceWith(...c.childNodes); }
       if (c.tagName === "P" && /\bms-sep\b/.test(cls)) c.className = "ms-sep";
+      if (c.tagName === "P" && al) c.setAttribute("style", `text-align:${al};text-indent:0`);
       if (c.tagName === "SPAN") { if (bg) { const m = doc.createElement("mark"); m.append(...c.childNodes); c.replaceWith(m); } else if (fs >= 8 && fs <= 96) c.setAttribute("style", `font-size:${Math.round(fs)}px`); else c.replaceWith(...c.childNodes); }
       if (c.tagName === "IMG") { const u = safeImg(ds) ? ds : src; if (safeImg(u)) { c.setAttribute("src", u); c.setAttribute("alt", ""); } else c.remove(); }
       if (c.tagName === "FIGURE") { const k = (cls.match(/\b(s|m|l)\b/) || [])[1] || "m"; c.className = k + (/^[\w-]{11}$/.test(yt) ? " ms-ytf" : ""); if (/^[\w-]{11}$/.test(yt)) c.setAttribute("data-yt", yt); else if (!c.querySelector("img")) c.remove(); }
