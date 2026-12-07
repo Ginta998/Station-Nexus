@@ -28,5 +28,6 @@ if (ESSAI) {
   };
   try { navigator.sendBeacon = () => true; } catch (_) { /* rien */ }
   // l'essai s'ouvre directement sur la page de l'Artefact, dans l'Atelier
+  try { window.__NX_ROOT = new URL(".", window.location.href).href; } catch (_) { /* rien */ }
   try { window.history.replaceState(null, "", window.__NX_START); } catch (_) { /* rien */ }
 }

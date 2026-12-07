@@ -774,7 +774,9 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const leafR = useRef(null);
   const prepLeaf = (dir, from, to) => {
     const w = flipR.current; if (!w || !flow.current) return null;
-    flipAnim.current && cancelAnimationFrame(flipAnim.current); w.classList.add("on"); // affiché seulement pendant qu'une page tourne (sinon rien n'est peint)
+    flipAnim.current && cancelAnimationFrame(flipAnim.current); w.classList.add("on");
+    // téléphone : le feuillet tourne à plat (sans 3D), sinon certains téléphones peignent les copies du texte en noir
+    w.classList.toggle("flat", window.innerWidth < 900); // affiché seulement pendant qu'une page tourne (sinon rien n'est peint)
     const g = geom(); const single = g.p === 1; const BW = w.clientWidth, BH = w.clientHeight; if (!BW || !BH) { w.classList.remove("on"); return null; }
     const under = w.querySelector(".pl-under"), leaf = w.querySelector(".pl-leaf"); const segIn = leaf.querySelector(".pl-seg.in"), segOut = leaf.querySelector(".pl-seg.out");
     const F = { inF: segIn.querySelector(":scope > .pl-face.f"), inB: segIn.querySelector(":scope > .pl-face.b"), outF: segOut.querySelector(".pl-face.f"), outB: segOut.querySelector(".pl-face.b") };
@@ -790,8 +792,11 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     const shades = [...leaf.querySelectorAll(".pl-shade")]; const cast = w.querySelector(".pl-cast");
     const L = { dir, from, to, single, W, h, p: dir > 0 ? 0 : 1, drag: false,
       set(p, extra = 0) { L.p = p; const curl = (Math.sin(p * Math.PI) * (L.drag ? 24 : single ? 26 : 16) + extra) * (dir < 0 ? -1 : 1);
-        leaf.style.transform = `rotateY(${-180 * p}deg)`; segOut.style.transform = `rotateY(${-curl}deg)`;
-        leaf.style.opacity = single ? (p > 0.72 ? Math.max(0, (1 - p) / 0.28) : 1).toFixed(3) : "";
+        if (single) { // à plat : la page se replie vers la tranche gauche ; le bord se replie plus vite, comme une page qui se courbe
+          const c = Math.cos(Math.min(p, 0.5) * Math.PI); const bend = Math.sin(p * Math.PI) * (L.drag ? 0.42 : 0.34) + Math.abs(extra) / 60;
+          leaf.style.transform = `scaleX(${Math.max(0.001, c).toFixed(4)}) skewY(${(-(1 - c) * 3).toFixed(2)}deg)`; segOut.style.transform = `scaleX(${Math.max(0.05, 1 - bend).toFixed(4)})`;
+          leaf.style.opacity = p >= 0.5 ? "0" : "1";
+        } else { leaf.style.transform = `rotateY(${-180 * p}deg)`; segOut.style.transform = `rotateY(${-curl}deg)`; leaf.style.opacity = ""; }
         const sn = Math.sin(p * Math.PI); shades.forEach((x) => { x.style.opacity = (sn * 0.7).toFixed(3); });
         if (sn < 0.01) { cast.style.opacity = 0; return; }
         const toLeft = p > 0.5; const cw = Math.abs(Math.cos(p * Math.PI)) * W; cast.style.left = (toLeft ? h - W : h) + "px"; cast.style.width = W + "px"; cast.style.right = "auto";

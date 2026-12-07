@@ -972,3 +972,8 @@ button.ax-pd-file{background:none}
 .ax-flipwrap{display:none}
 .ax-flipwrap.on{display:block}
 .ax-flipwrap .pl-leaf{will-change:auto}
+/* téléphone : le feuillet à plat (aucune 3D : plus d'écran noir), le bord qui se replie fait la courbe */
+.ax-flipwrap.flat,.ax-flipwrap.flat .pl-leaf,.ax-flipwrap.flat .pl-seg{transform-style:flat}
+.ax-flipwrap.flat .pl-face{backface-visibility:visible;-webkit-backface-visibility:visible}
+.ax-flipwrap.flat .pl-face.b{display:none}
+.ax-flipwrap.flat .pl-seg.out .pl-face .pl-shade{background:linear-gradient(90deg,rgba(30,20,5,.05),rgba(255,250,235,.25) 30%,rgba(30,20,5,.5))}

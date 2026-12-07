@@ -70,7 +70,7 @@ const NXMat=window.NXMat=(()=>{
     mask(c,t){edge.length=0;const s=64*dp,cols=Math.ceil(W/s)+1,rows=Math.ceil(H/s)+1;const by=H*1.15*inout(cl(t,1.15,2.45))-H*.08;c.fillStyle="#fff";let i=0;
      for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const cx=a*s,cy=b*s;const th=cy+tiles[i++%tiles.length]*s*2.2;const p=cl(by-th,0,s*1.6);if(p>0){const m=s*Math.min(1,p*1.1);c.globalAlpha=Math.min(1,p*1.5);c.fillRect(cx+(s-m)/2,cy+(s-m)/2,m,m)}if(p>0&&p<1)edge.push([cx,cy,s,p])}c.globalAlpha=1;
      if(t>2.5){c.fillStyle=`rgba(255,255,255,${ease(cl(t,2.5,2.9))})`;c.fillRect(0,0,W,H)}},
-    deco(t){const cx=W/2,cy=H*.45,R0=Math.min(W,H)*.2;const ring=cl(t,.15,1.1)*(1-cl(t,1.2,1.7));
+    deco(t){const cx=W/2,cy=H*.45,R0=Math.min(W,H)*.2;const ring=0; // plus d'anneau holographique : la matérialisation seule
      if(ring>0){x.save();x.translate(cx,cy);x.shadowColor=`rgba(${BL},.9)`;x.shadowBlur=3*dp;
       [[1,1,2],[1.25,.55,1],[.78,1,1.5],[1.5,.35,1]].forEach(([rr,ln,w],j)=>{const rot=t*(j%2?-1.1:.8)+j;const draw=ease(cl(t,.15+j*.1,.9+j*.1));x.strokeStyle=`rgba(${j===2?"255,255,255":"${BL}"},${.85*ring})`;x.lineWidth=w*dp;x.beginPath();x.arc(0,0,R0*rr,rot,rot+Math.PI*2*ln*draw);x.stroke()});
       for(let q=0;q<24;q++){const an=q/24*Math.PI*2+t*.3;x.fillStyle=`rgba(${BL},${.7*ring})`;x.fillRect(Math.cos(an)*R0*1.12-dp,Math.sin(an)*R0*1.12-dp,2*dp,(q%6?3:9)*dp)}

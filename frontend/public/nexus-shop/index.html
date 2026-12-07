@@ -1061,6 +1061,23 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 #k .sh .tp .vit{margin-bottom:38px}
 #k .rail{gap:22px;padding-bottom:22px}
 #k .sec{margin-top:64px}
+
+/* 1.3.6 · bloc d'achat façon Steam (prix et bouton bien visibles), plus de halo coloré sous l'objet à la une */
+#k .buybox{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 18px;margin-top:22px;padding:16px 18px;border-radius:10px;background:color-mix(in srgb,var(--bg) 55%,var(--bg2));border:1px solid var(--gedge);box-shadow:inset 0 1px 0 var(--ghi)}
+#k .bb-t{font:500 17px Lexend,sans-serif;color:var(--ink)}
+#k .bb-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#k .bb-sale{font:700 18px "JetBrains Mono",monospace;padding:8px 10px;background:var(--acc);color:var(--on-acc,#fff);border-radius:4px}
+#k .bb-p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+#k .bb-p s{font:500 13px "JetBrains Mono",monospace;color:var(--ink2)}
+#k .bb-p b{font:600 17px Lexend,sans-serif;color:var(--ink)}
+#k .buybox .get.big{padding:15px 26px;font-size:13.5px}
+#k .sbuy{padding-top:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#k .sbuy b{font-size:15px}
+#k .sbuy .price{font-size:14px;color:var(--ink)}
+#k .sbuy .get{padding:13px 20px;font-size:12.5px}
+#k .hero{background:linear-gradient(180deg,var(--glass),var(--glass2))!important}
+#k .vit .ped{display:none}
+@media (max-width:720px){#k .bb-r{width:100%;justify-content:space-between}#k .bb-p{align-items:flex-start}}
 </style>
 
 <div class="grain" aria-hidden="true"></div>
@@ -1651,7 +1668,7 @@ function vApp(){const TC=[['#0a0a0a','#f1ebe0','#e2453a'],['#f1ebe0','#0e0e0e','
 function vMine(){const mine=M.filter(m=>st(m)==='on');const sug=M.filter(m=>st(m)==='off').slice(0,4);return `<div class="chd">${ico('box')}<div><h1>Ton Atelier</h1><p>${mine.length} artefact${mine.length>1?'s':''} installé${mine.length>1?'s':''} · ${lots.size} lot${lots.size>1?'s':''} de thèmes</p></div></div>${REAL.admin?`<button class="get gh" data-v="gerer" style="display:inline-flex;gap:8px;align-items:center;margin:0 0 22px">${ico('gear')} GÉRER LE SHOP</button>`:''}<div class="grid">${mine.map(card).join('')}</div>${lots.size?`<div class="sec"><h2>Tes lots</h2></div>${[...lots].map((id,i)=>lotCard(PACKS.find(p=>p.id===id),i)).join('')}`:''}${sug.length?`<div class="sec"><h2><small>+</small>Pour aller plus loin</h2></div><div class="grid">${sug.map(card).join('')}</div>`:''}`}
 function sheet(m){if(m.custom)return SHX.cSheet(m);const d=MD[m.id],e=MD2[m.id],dm=DEMO[m.id];const w=(d.w||[]).filter(byId);let n=0;const H=t=>`<h3><small>${String(++n).padStart(2,'0')}</small>${t}</h3>`;
  return `<div class="sh" style="--fc:${m.c}"><div class="x"><span class="lbl">${code(m)} · <b>${catOf(m.k).n}</b></span><button data-xs>FERMER ✕</button></div>
- <div class="tp"><div><h2>${m.n}</h2><p class="pitch">${d.p}</p><div class="meta"><div><span class="lbl">Pour</span><b>${d.who.join(', ')}</b></div><div><span class="lbl">Version</span><b>${SHX.ver(m)}${m.soon?' · en préparation':''}</b></div><div><span class="lbl">Prix</span><b>${st(m)==='on'?'Installé':`<s style="opacity:.6">${eur(m.pr)}</s> offert en V0`}</b>${REAL.admin?`<label class="pr-ed"><span class="lbl">Ton prix</span><input type="number" min="0" max="999" step="0.01" value="${m.pr}" data-price="${m.id}" aria-label="Prix de ${m.n} en euros"> €<button data-psave="${m.id}">OK</button></label>`:''}</div></div></div>${vit(m)}</div>
+ <div class="tp"><div><h2>${m.n}</h2><p class="pitch">${d.p}</p><div class="meta"><div><span class="lbl">Pour</span><b>${d.who.join(', ')}</b></div><div><span class="lbl">Version</span><b>${SHX.ver(m)}${m.soon?' · en préparation':''}</b></div></div>${SHX.buyBox(m)}</div>${vit(m)}</div>
  <div class="bdy">
  <section class="ss">${H('En bref')}<div class="long"><div>${e.long.map(p=>`<p>${p}</p>`).join('')}</div><div class="side2"><span class="lbl">Dans ton Atelier</span><p>${d.at}</p><span class="lbl">Sur ta Station</span><p>${d.st}</p></div></div></section>
  ${m.trial?`<section class="ss">${H('Essaie-le')}<div class="trial brk" style="--mc:${m.c}"><div class="tt"><span class="lbl">Version d’essai · rien n’est gardé</span><h4>Le vrai ${m.n}, dans ta Station</h4><p>${e.try2||`Ouvre le vrai ${m.n} dans un Atelier d’exemple : un univers fictif, des fiches, des tâches, de quoi tout tester. Rien ne touche à ta Station, et tout s’efface à la fermeture.`}</p><button class="get big" data-trial="${m.id}">ESSAYER ${m.n.toUpperCase()}</button></div><div class="tv">${nx(m)}</div></div></section>`:dm?`<section class="ss">${H('Aperçu')}<div class="demo brk"><div class="dh"><span class="dot"><i></i><i></i><i></i></span><span class="lbl">Aperçu · simulation</span></div><div class="db" id="demo" style="--mc:${m.c}">${dm.h(m)}</div><div class="dtry"><b>À toi :</b> ${e.try} <span style="opacity:.7">Un avant-goût : l’essai complet arrive bientôt.</span></div></div></section>`:''}
@@ -1821,6 +1838,9 @@ const SHX=(()=>{
  function lotV(p,i){const d=decImg(p.t[0]),L=LOTD[p.id],own=lots.has(p.id);return `<article class="card vc lotv rv" data-lotv="${p.id}" style="--i:${i%8};--mc:${thm(p.t[0]).c.brand}"><div class="cv"><span class="lamp"></span><span class="cone"></span>${p.nw?'<span class="tag nw">NOUVEAU</span>':''}<div class="stg"><span class="frm ${d.px?'px':''}" style="background-image:url(${d.u})"></span></div><span class="shelf"></span><span class="glr"></span><span class="num lbl">LOT · ${p.t.length} THÈMES</span></div>
   <div class="cb2"><span class="lbl">Lot de thèmes · ${p.t.length} thèmes</span><b class="nm">${p.n}</b><p>${L.amb}</p><div class="pal2">${p.t.map(k=>`<i style="background:${thm(k).c.brand}"></i>`).join('')}</div>
   <div class="pr2">${own?'<span class="price">Dans ta Station ✓</span>':`<span class="price"><s>${eur(p.pr)}</s> · offert en V0</span>`}</div><div class="ft"><button class="get sm" data-lotv="${p.id}">DÉCOUVRIR LE LOT →</button></div></div></article>`}
+ /* le bloc d'achat de la fiche, façon Steam : gros prix, remise lisible, gros bouton */
+ function buyBox(m){const s=st(m),sl=sale(m);if(m.soon)return `<div class="buybox"><span class="bb-t">${m.n} arrive bientôt</span><div class="bb-r"><button class="get big" disabled>BIENTÔT</button></div></div>`;
+  return `<div class="buybox"><span class="bb-t">${s==='on'?'Déjà dans ta Station':'Obtenir '+m.n}</span><div class="bb-r">${s==='on'?'':`${sl?`<span class="bb-sale">−${sl} %</span>`:''}<span class="bb-p"><s>${eur(m.pr)}</s><b>${sl?eur(net(m))+' · ':''}Offert en V0</b></span>`}${btn(m,1)}${s==='off'?cartBtn(m,1):''}</div></div>`}
  /* vues */
  function cartRow(m){const s=sale(m);return `<div class="crow glass"><button class="cth" data-open="${m.id}" aria-label="Voir ${m.n}">${nx(m)}</button><div class="cin"><span class="lbl">${catOf(m.k).n}</span><b>${m.n}</b><span class="price">${s?`<em class="sale">−${s} %</em> <s>${eur(m.pr)}</s> ${eur(net(m))}`:eur(m.pr)}</span></div><div class="cac">${heart(m)}<button class="get gh sm" data-cartrm="${m.id}" aria-label="Retirer ${m.n} du panier">${ico('trash')}<span>RETIRER</span></button></div></div>`}
  function tabs2(on){return `<div class="ctabs" role="tablist"><button role="tab" aria-selected="${on==='panier'}" class="${on==='panier'?'on':''}" data-v="panier">${ico('bag')}Panier<i>${cart.size}</i></button><button role="tab" aria-selected="${on==='envies'}" class="${on==='envies'?'on':''}" data-v="envies">${ico('heart')}Mes envies<i>${wish.size}</i></button></div>`}
@@ -1952,7 +1972,7 @@ const SHX=(()=>{
  if(!HOST)setTimeout(remind,0);
  /* après chaque rendu : flèches du rail actives ou non */
  function after(){$$('.rail').forEach(r=>{const upd=()=>{const a=$$(`[data-rt="${r.id}"]`);a.forEach(b=>{const d=+b.dataset.rail;b.disabled=d<0?r.scrollLeft<8:r.scrollLeft+r.clientWidth>=r.scrollWidth-8})};if(!r._w){r._w=1;r.addEventListener('scroll',upd,{passive:true})}upd()});counts()}
- return {card:vcard,lotV,wish,cart,heart,cartBtn,saleTag,sale,net,ver,fil,filtBar,noRes,extra,cSheet,onSheet,after,views:{panier:vCart,envies:vWish,gerer:vAdmin},get cfg(){return cfg}}})();
+ return {card:vcard,lotV,buyBox,wish,cart,heart,cartBtn,saleTag,sale,net,ver,fil,filtBar,noRes,extra,cSheet,onSheet,after,views:{panier:vCart,envies:vWish,gerer:vAdmin},get cfg(){return cfg}}})();
 
 (async()=>{bunny.acc('#e2453a');applyPal();boot();if(location.hash.length>1)fromHash();else{setHash('accueil');render()}try{await Promise.all([document.fonts.load('46px "Archivo Black"'),document.fonts.load('900 40px "Zen Kaku Gothic New"'),document.fonts.load('700 17px "JetBrains Mono"')])}catch(e){}
  for(const m of M){await makeLabel(m);fillLabels()}setTimeout(()=>bunny.say('wave','Bienvenue ! Nouveau : chaque Artefact s’essaie pour de vrai avant de l’installer. Touche-moi pour des conseils.',5000),2600)})();
