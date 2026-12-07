@@ -1,6 +1,21 @@
 {
- "version": "1.4.15",
+ "version": "1.4.16",
  "patches": [
+  {
+   "v": "1.4.16",
+   "date": "2026-12-07",
+   "title": "Manuscrit : l'atelier du livre refait autour de l'objet Nexus",
+   "groups": {
+    "Nouveau": [
+     "L'atelier du livre montre le vrai objet de la Station, en volume : on le fait tourner au doigt ou à la souris (couverture, trois quarts, tranche, 4e), avec sa matière, sa reliure et son ruban.",
+     "Tous les réglages sont là d'un coup, en onglets : Modèles (les anciens et les nouveaux), Couverture (image, mise en page de la 1re, couleurs, titre), Jaquette et reliure (tout ce qu'offre une création d'Alexandrie), Papier (couleur, texture, âge, réglure, avec l'aperçu des pages) et Format.",
+     "Le titre se règle enfin : sa taille au curseur, ses lettres (comme tu l'écris ou en majuscules), sa police et sa couleur. Sous-titre, nom d'auteur et genre (roman, récit, nouvelles, essai, poésie…) s'écrivent sur la couverture.",
+     "L'emblème de la couverture se choisit : le symbole de la salle, une lettrine (la première lettre du titre) ou aucun. Un livre neuf commence relié de toile, avec sa lettrine.",
+     "Ces réglages du titre et de l'emblème sont aussi dans la jaquette de chaque création d'Alexandrie.",
+     "Le choix « un livre ou un scénario » montre les deux objets en grand, aussi au téléphone."
+    ]
+   }
+  },
   {
    "v": "1.4.15",
    "date": "2026-12-07",

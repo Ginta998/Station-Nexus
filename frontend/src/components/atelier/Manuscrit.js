@@ -8,7 +8,7 @@ import {
 } from "react-icons/io5";
 import { Reader, Rail, CoverDialog, ReaderMusic, JaquetteFields, JaqPreview, Face, jaqClean, htmlToAlexBlocks, useSpineFont } from "@/components/atelier/AlexCore";
 import { labConfirm } from "@/components/atelier/LabDialog";
-import { JAQ_PRESETS, RELIURES, CODEX_TEX, cxTex, cxFam } from "@/lib/jaquette";
+import { JAQ_PRESETS, RELIURES, CODEX_TEX, COUVS, cxTex, cxFam } from "@/lib/jaquette";
 import { THEMES as LOOKS, THEME_INFO as LOOK_INFO, lookFrom, WEB_FONTS, fontHref } from "@/data/alexandrie/looks";
 import { STRUCTURES, cleanHtml, fmtN, textToHtml, toBook, today, typewriter, uid, words } from "@/lib/manuscrit";
 import { createWriter, makeSound, typoFr } from "@/lib/ecriture";
@@ -17,6 +17,8 @@ import { uploadJournalImage } from "@/lib/api";
 import { PrintStudio } from "@/components/atelier/ManuscritPrint";
 import { PRINT_FORMATS, DEF_PRINT, fmtOfPrint, marginsFor, printHtml } from "@/lib/impression";
 import { SC_EL, SC_KEYS, NEXT_ON_ENTER, NEXT_ON_TAB, PAGE_SIZES, SC_MARGINS, LANGS, pasteScript, cleanScript, scriptOutline, markContinued, toFountain, scriptPrintCss, charName } from "@/lib/scenario";
+import Box3D from "@/components/nexus/Box3D";
+import "@/components/nexus/launch.css";
 import "@/components/atelier/manuscrit.css";
 
 // ============ MANUSCRIT — écrire un livre ============
@@ -102,7 +104,7 @@ const msWords = (ms, scenes) => (ms.fields.manuscrit.plan || []).reduce((a, n) =
 export function msBook(ms, scenes) {
   const M = ms.fields.manuscrit; const jaq = M.jaq || {};
   // un manuscrit en cours n'est pas « à compléter » : c'est un livre qui s'écrit
-  return { id: "ms:" + ms.id, msId: ms.id, mine: true, title: ms.title || "Sans titre", sub: M.sub || "", room: "atelier", type: "recit", cote: "MS", house: "MANUSCRIT", kind: "ROMAN",
+  return { id: "ms:" + ms.id, msId: ms.id, mine: true, title: ms.title || "Sans titre", sub: M.sub || "", author: M.author || "", room: "atelier", roomLabel: "Manuscrit", type: "recit", cote: "MS", house: "STATION NEXUS", kind: (M.genre || "Roman").toUpperCase(),
     n: msWords(ms, scenes), words: Math.max(2001, msWords(ms, scenes)), format: jaq.format === "codex" ? "codex" : "livre", spine: jaq, color: M.hue ?? 12, ...(paperSpec(M) ? { look: paperSpec(M) } : {}) };
 }
 // une vidéo posée dans le texte devient un lien que le lecteur d'Alexandrie sait lire
@@ -302,79 +304,102 @@ function SheetFields({ sh, set, onLogo }) {
 // la jaquette d'un scénario : du papier de photocopie, une reliure à attaches, le titre tapé à la machine
 const SC_JAQ = { format: "livre", style: "moderne", color: "#ece8dc", ink: "#1a1a1a", font: "Courier Prime", bande: "non", titre: "haut", titreFond: "aucun", titreC: "#1a1a1a" };
 export const DEF_SCRIPT = { size: "letter", lang: "fr", numbers: true, author: "", contact: "" };
+// un livre neuf : une reliure de toile, la lettrine du titre, le titre tel qu'on l'écrit
+const DEF_JAQ = { format: "livre", reliure: "toile", color: "#2f4a3a", ink: "#e9dcc0", embl: "lettre", casse: "libre" };
+const GENRES = ["Roman", "Récit", "Nouvelles", "Essai", "Poésie", "Théâtre", "Jeunesse", "Conte"];
+// l'objet en volume (le même que dans la Station) : on le fait tourner au doigt ou à la souris
+function TurnStage({ children, label = "OBJET" }) {
+  const [rot, setRot] = useState({ x: -8, y: 26 }); const drag = useRef(null);
+  const down = (e) => { if (e.target.closest("button")) return; drag.current = { x: e.clientX, y: e.clientY, r: rot }; e.currentTarget.setPointerCapture?.(e.pointerId); };
+  const move = (e) => { const d = drag.current; if (!d) return; setRot({ y: d.r.y + (e.clientX - d.x) * 0.6, x: Math.max(-50, Math.min(50, d.r.x - (e.clientY - d.y) * 0.4)) }); };
+  const up = () => { drag.current = null; };
+  return (
+    <div className="msb-turn" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <span className="msb-hud mono" aria-hidden="true">{label} · {Math.round(((rot.y % 360) + 360) % 360)}°</span>
+      <div className="nx-ov-obj msb-obj3" style={{ "--rx": rot.x + "deg", "--ry": rot.y + "deg" }}>{children}</div>
+      <div className="msb-rot">{[["Couverture", 0], ["Trois quarts", 26], ["Tranche", 90], ["4e", 180]].map(([l, y]) => <button key={l} onClick={() => setRot({ x: y === 26 ? -8 : 0, y })}>{l}</button>)}</div>
+    </div>
+  );
+}
 function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
   const M0 = ms?.fields.manuscrit || {};
-  const [d, setD] = useState(() => ({ kind: M0.kind || kind0, script: { ...DEF_SCRIPT, ...(M0.script || {}) }, sheet: { ...DEF_SHEET, ...(M0.sheet || {}) }, title: ms?.title || "", jaq: M0.jaq || { format: "livre", ...JAQ_PRESETS[0].v }, look: M0.look || "", paper: M0.paper || {}, lines: M0.lines || "", cover: M0.cover || "", goal: M0.goal ?? 80000, print: M0.print || { fmt: "a5" } }));
-  // un nouveau manuscrit se fait en trois pas (ce que c'est, le titre, l'allure) ; « Personnaliser » ouvre tous les réglages
-  const [step, setStep] = useState(ms ? 3 : 0);
-  const [open, setOpen] = useState(ms ? (M0.kind === "scenario" ? "sheet" : "papier") : "titre"); const [view, setView] = useState(ms ? "page" : "livre"); const [busy, setBusy] = useState(false); const [coverDlg, setCoverDlg] = useState(false);
+  const [d, setD] = useState(() => ({ kind: M0.kind || kind0, script: { ...DEF_SCRIPT, ...(M0.script || {}) }, sheet: { ...DEF_SHEET, ...(M0.sheet || {}) }, title: ms?.title || "", sub: M0.sub || "", author: M0.author || "", genre: M0.genre || "Roman",
+    jaq: M0.jaq || { ...DEF_JAQ }, look: M0.look || "", paper: M0.paper || {}, lines: M0.lines || "", cover: M0.cover || "", goal: M0.goal ?? 80000, print: M0.print || { fmt: "a5" } }));
+  // un nouveau manuscrit : d'abord ce que c'est (un livre ou un scénario), puis l'atelier complet
+  const [step, setStep] = useState(ms ? 1 : 0);
+  const [tab, setTab] = useState(M0.kind === "scenario" ? "sheet" : "modeles"); const [view, setView] = useState("objet"); const [busy, setBusy] = useState(false); const [coverDlg, setCoverDlg] = useState(false);
   const set = (o) => setD((x) => ({ ...x, ...o }));
   const setSp = (f) => setD((x) => ({ ...x, jaq: typeof f === "function" ? f(x.jaq) : f }));
   const setSh = (o) => setD((x) => ({ ...x, sheet: { ...x.sheet, ...o } }));
   useSpineFont(d.jaq.font);
   const scr = d.kind === "scenario";
-  const b = { id: ms ? "ms:" + ms.id : "ms:new", title: d.title.trim() || (scr ? "Ton scénario" : "Ton livre"), room: "atelier", mine: true, kind: "ROMAN", house: "MANUSCRIT", format: d.jaq.format === "codex" ? "codex" : "livre", spine: d.jaq, words: 6000, cote: "MS" };
+  const b = { id: ms ? "ms:" + ms.id : "ms:new", title: d.title.trim() || (scr ? "Ton scénario" : "Ton livre"), sub: d.sub.trim(), author: d.author.trim(), room: "atelier", roomLabel: "Manuscrit", mine: true, kind: d.genre.toUpperCase(), house: "STATION NEXUS", format: d.jaq.format === "codex" ? "codex" : "livre", spine: d.jaq, words: 60000, cote: "MS" };
   const Mv = { jaq: d.jaq, look: d.look, paper: d.paper, lines: d.lines };
-  const sec = (k, label, sum, body, v) => (
-    <div className={"msb-sec" + (open === k ? " open" : "")} key={k}>
-      <button className="msb-h" onClick={() => { setOpen(open === k ? null : k); if (v) setView(v); }} data-testid={`ms-sec-${k}`}><b>{label}</b><span>{sum}</span><IoChevronDown size={16} /></button>
-      {open === k && <div className="msb-b">{body}</div>}
-    </div>);
-  const tone = PTONES.find((x) => x[0] === d.paper.tone); const tex = PTEX.find((x) => x[0] === d.paper.tex);
-  const setKind = (k) => { if (k !== d.kind) set(k === "scenario" ? { kind: k, jaq: { ...SC_JAQ }, paper: { tone: "blanc" }, look: "", lines: "" } : { kind: k, jaq: { format: "livre", ...JAQ_PRESETS[0].v }, paper: {} }); setStep(1); };
-  const save = async () => { if (busy) return; setBusy(true); const title = d.title.trim() || "Sans titre"; const jaq = jaqClean(d.jaq) || { format: "livre" };
+  const setKind = (k) => { set(k === "scenario" ? { kind: k, jaq: { ...SC_JAQ }, paper: { tone: "blanc" }, look: "", lines: "" } : { kind: k, jaq: { ...DEF_JAQ }, paper: {} }); setTab(k === "scenario" ? "sheet" : "modeles"); setStep(1); };
+  const save = async () => { if (busy) return; setBusy(true); const title = d.title.trim() || "Sans titre"; const jaq = jaqClean(d.jaq) || { format: "livre" }; const meta = { sub: d.sub.trim(), author: d.author.trim(), genre: d.genre };
     try {
-      if (ms) { await store.saveMs({ ...ms, title, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, jaq, look: d.look, paper: d.paper, lines: d.lines, cover: d.cover, ...(scr ? { script: d.script, sheet: d.sheet } : {}), print: { ...(ms.fields.manuscrit.print || {}), ...d.print } } } }); toast(scr ? "Page de titre enregistrée" : "Livre relié à neuf"); onDone && onDone(ms); }
+      if (ms) { await store.saveMs({ ...ms, title, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, ...meta, jaq, look: d.look, paper: d.paper, lines: d.lines, cover: d.cover, ...(scr ? { script: d.script, sheet: d.sheet } : {}), print: { ...(ms.fields.manuscrit.print || {}), ...d.print } } } }); toast(scr ? "Page de titre enregistrée" : "Livre relié à neuf"); onDone && onDone(ms); }
       else if (scr) { const m = await store.createMs({ title, goal: 0, daily: 0, jaq, look: "", paper: d.paper, lines: "", kind: "scenario", script: d.script, first: { chapter: title, scene: "Scénario", content: '<p class="sh"><br></p>' } }); const m2 = await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, sheet: d.sheet } } }); onDone && onDone(m2 || m); }
-      else { const m = await store.createMs({ title, goal: Math.max(0, Math.min(2000000, Number(d.goal) || 0)), daily: 500, jaq, look: d.look, paper: d.paper, lines: d.lines }); await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, cover: d.cover || "", print: { ...DEF_PRINT, ...d.print } } } }); onDone && onDone(m); }
+      else { const m = await store.createMs({ title, goal: Math.max(0, Math.min(2000000, Number(d.goal) || 0)), daily: 500, jaq, look: d.look, paper: d.paper, lines: d.lines }); await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, cover: d.cover || "", print: { ...DEF_PRINT, ...d.print } } } }); onDone && onDone(m); }
     } catch (_) { toast.error("Le manuscrit n'a pas pu être enregistré"); setBusy(false); } };
-  const back = () => (!ms && step > 0 ? setStep(step === 3 ? 2 : step - 1) : onClose());
+  const back = () => (!ms && step > 0 ? setStep(0) : onClose());
   const date = frDate(ms?.updated_at);
-  const sheetPrev = <ScriptCover title={d.title.trim() || "Ton scénario"} S={d.script} sheet={d.sheet} vlabel={M0.vlabel} date={date} big />;
-  const onModel = (x) => setSp(x.v.format === "codex" ? { format: "codex", codex: x.v.codex } : x.v.reliure ? { format: "livre", reliure: x.v.reliure } : x.v);
+  const onModel = (x) => setSp((j) => { const keep = { embl: j.embl, casse: j.casse, titreS: j.titreS, font: x.v.font || j.font }; return x.v.format === "codex" ? { format: "codex", codex: x.v.codex } : x.v.reliure ? { ...keep, format: "livre", reliure: x.v.reliure, color: RELIURES.find((r) => r.k === x.v.reliure)?.sw } : { ...keep, ...x.v, font: x.v.font }; });
+  const isOn = (x) => (x.v.format === "codex" ? d.jaq.format === "codex" && d.jaq.codex === x.v.codex : x.v.reliure ? d.jaq.reliure === x.v.reliure : !d.jaq.reliure || d.jaq.reliure === "aucune" ? Object.entries(x.v).every(([kk, v]) => (d.jaq[kk] || "") === v) : false);
+  const TABS = scr ? [["sheet", "Page de titre"], ["script", "La page du scénario"]] : [["modeles", "Modèles"], ["couv", "Couverture"], ["jaq", "Jaquette et reliure"], ["papier", "Papier"], ["format", "Format"]];
+  const goTab = (k) => { setTab(k); if (!scr) setView(k === "papier" ? "pages" : "objet"); };
+  const objB = { ...b, format: b.format };
   return createPortal(
-    <div className={"msb st-" + step} role="dialog" aria-modal="true" aria-label="L'atelier du livre" data-testid="ms-atelier">
+    <div className={"msb hudx st-" + step + (scr ? " is-sc" : "")} role="dialog" aria-modal="true" aria-label="L'atelier du livre" data-testid="ms-atelier">
       <header className="msb-top">
         <button className="ax-rb msx-ib" onClick={back} aria-label={!ms && step > 0 ? "Revenir" : "Fermer"} data-testid="ms-atelier-back"><IoArrowBack size={16} /></button>
-        <div className="msx-tt"><span className="mono">{ms ? (scr ? "LA PAGE DE TITRE · 表紙" : "RELIER · 装丁") : step === 0 ? "NOUVEAU MANUSCRIT · 稿" : `${scr ? "SCÉNARIO" : "LIVRE"} · ${Math.min(step, 2) + 1} / 3`}</span><b>{step === 0 ? "Qu'est-ce que tu écris ?" : step === 1 ? "Son titre" : step === 2 ? (scr ? "Sa page de titre" : "Son allure") : scr ? "Le scénario" : "L'atelier du livre"}</b></div>
+        <div className="msx-tt"><span className="mono">{step === 0 ? "NOUVEAU MANUSCRIT · 稿" : ms ? (scr ? "LA PAGE DE TITRE · 表紙" : "RELIER · 装丁") : scr ? "NOUVEAU SCÉNARIO · 脚本" : "NOUVEAU LIVRE · 本"}</span><b>{step === 0 ? "Qu'est-ce que tu écris ?" : scr ? "L'atelier du scénario" : "L'atelier du livre"}</b></div>
         <span className="grow" />
         {step > 0 && <button className="msx-pri" onClick={save} disabled={busy} data-testid="ms-create">{busy ? "…" : ms ? "Enregistrer" : "Commencer à écrire"}</button>}
       </header>
       {step === 0 ? (
         <div className="msb-pick">
-          <button onClick={() => setKind("livre")} data-testid="ms-kind-livre"><span className="msb-obj"><span className="msb-fz msb-fz-pick"><Face b={{ ...b, title: "Ton livre", spine: { format: "livre", ...JAQ_PRESETS[0].v } }} /></span></span><b>Un livre</b><small>Roman, récit, essai, poésie. Écrit dans ses pages, au format du livre imprimé.</small></button>
-          <button onClick={() => setKind("scenario")} data-testid="ms-kind-scenario"><span className="msb-obj"><span className="msb-scv"><ScriptCover title="Ton scénario" S={d.script} sheet={DEF_SHEET} date={frDate()} /></span></span><b>Un scénario</b><small>Film, série, court métrage. Aux normes du cinéma : Courier 12, une page ≈ une minute.</small></button>
+          <button onClick={() => setKind("livre")} data-testid="ms-kind-livre"><span className="msb-obj"><span className="nx-ov-obj msb-pick3" style={{ "--rx": "-8deg", "--ry": "24deg" }}><Box3D b={{ ...b, title: "Ton livre", sub: "", author: "", spine: { ...DEF_JAQ } }} /></span></span><span className="msb-pt"><b>Un livre</b><small>Roman, récit, essai, poésie. Écrit dans ses pages, au format du livre imprimé.</small></span></button>
+          <button onClick={() => setKind("scenario")} data-testid="ms-kind-scenario"><span className="msb-obj"><span className="msb-scv"><ScriptCover title="Ton scénario" S={d.script} sheet={DEF_SHEET} date={frDate()} /></span></span><span className="msb-pt"><b>Un scénario</b><small>Film, série, court métrage. Aux normes du cinéma : Courier 12, une page ≈ une minute.</small></span></button>
         </div>
       ) : (<>
       <div className="msb-prev">
-        {!scr && step === 3 && <div className="msb-seg" role="tablist"><button className={view === "livre" ? "on" : ""} onClick={() => setView("livre")} data-testid="ms-view-livre">Le livre</button><button className={view === "page" ? "on" : ""} onClick={() => setView("page")} data-testid="ms-view-page">Les pages</button></div>}
-        <div className="msb-stage">{scr ? sheetPrev : view === "livre" || step < 3 ? <JaqPreview b={b} sp={d.jaq} cover={d.cover} big /> : <PagePreview M={Mv} title={d.title.trim()} two={window.innerWidth >= 760} />}</div>
+        {!scr && <div className="msb-seg" role="tablist"><button className={view === "objet" ? "on" : ""} onClick={() => setView("objet")} data-testid="ms-view-livre">Le livre</button><button className={view === "pages" ? "on" : ""} onClick={() => setView("pages")} data-testid="ms-view-page">Les pages</button></div>}
+        <div className="msb-stage">
+          {scr ? <div className="msb-scbig"><ScriptCover title={d.title.trim() || "Ton scénario"} S={d.script} sheet={d.sheet} vlabel={M0.vlabel} date={date} big /></div>
+            : view === "objet" ? <TurnStage label={d.jaq.format === "codex" ? "CODEX" : d.jaq.reliure && d.jaq.reliure !== "aucune" ? "RELIURE" : "LIVRE"}><Box3D b={objB} cover={d.cover} full /></TurnStage>
+            : <PagePreview M={Mv} title={d.title.trim()} two={window.innerWidth >= 760} />}
+        </div>
       </div>
-      {step === 1 && <div className="msb-step">
-        <input className="msb-bigin" autoFocus value={d.title} maxLength={160} onChange={(e) => set({ title: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") setStep(2); }} placeholder={scr ? "Le titre du scénario" : "Le titre de ton livre"} data-testid="ms-title" />
-        <p className="msx-m">Il s'écrit sur la {scr ? "page de titre" : "couverture"} pendant que tu tapes. Tu pourras le changer quand tu veux.</p>
-        <div className="msx-rowb"><span className="grow" /><button className="msx-pri" onClick={() => setStep(2)} data-testid="ms-next-step">Suivant</button></div>
-      </div>}
-      {step === 2 && <div className="msb-step">
-        {scr ? <SheetFields sh={d.sheet} set={setSh} onLogo={() => setCoverDlg(true)} /> : <>
-          <p className="mono msx-lab" style={{ marginTop: 0 }}>CHOISIS UN MODÈLE · {QUICK.length}</p>
-          <div className="msb-gal">{QUICK.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (d.jaq[kk] || "") === v); const sp = x.v.format === "codex" ? { format: "codex", codex: x.v.codex } : x.v.reliure ? { format: "livre", reliure: x.v.reliure } : x.v;
-            return <button key={x.k} className={on ? "on" : ""} onClick={() => onModel(x)} data-testid={`ms-model-${x.k}`}><span className="msb-fz" style={{ "--z": 0.36 }}><Face b={{ ...b, format: sp.format === "codex" ? "codex" : "livre", spine: sp }} cover={d.cover} /></span><b>{x.n}</b></button>; })}</div>
-        </>}
-        <div className="msx-rowb"><button className="ax-ghost" onClick={() => setStep(3)} data-testid="ms-perso">Personnaliser</button><span className="grow" /><button className="msx-pri" onClick={save} disabled={busy}>{busy ? "…" : "Commencer à écrire"}</button></div>
-      </div>}
-      {step === 3 && <div className="msb-opts">
-        {sec("titre", "Le titre", d.title.trim() || "—", <input className="ax-in msx-wide" value={d.title} maxLength={160} onChange={(e) => set({ title: e.target.value })} placeholder={scr ? "Le titre du scénario" : "Le titre de ton livre"} data-testid="ms-title3" />, "livre")}
-        {scr && sec("sheet", "La page de titre et la liasse", `${(SHEET_BINDS.find((x) => x[0] === d.sheet.bind) || SHEET_BINDS[0])[1]} · papier ${(SHEET_PAPERS.find((x) => x[0] === d.sheet.paper) || SHEET_PAPERS[0])[1].toLowerCase()}`, <SheetFields sh={d.sheet} set={setSh} onLogo={() => setCoverDlg(true)} />)}
-        {scr && sec("script", "La page du scénario", `${PAGE_SIZES[d.script.size].n} · ${d.script.lang === "en" ? "anglais" : "français"}`, <ScriptFields S={d.script} set={(o) => set({ script: { ...d.script, ...o } })} />)}
-        {!scr && sec("modele", "Modèles prêts", `${QUICK.length} livres`, <div className="msb-gal">{QUICK.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (d.jaq[kk] || "") === v); const sp = x.v.format === "codex" ? { format: "codex", codex: x.v.codex } : x.v.reliure ? { format: "livre", reliure: x.v.reliure } : x.v;
-          return <button key={x.k} className={on ? "on" : ""} onClick={() => onModel(x)} data-testid={`ms-model3-${x.k}`}><span className="msb-fz" style={{ "--z": 0.36 }}><Face b={{ ...b, format: sp.format === "codex" ? "codex" : "livre", spine: sp }} cover={d.cover} /></span><b>{x.n}</b></button>; })}</div>, "livre")}
-        {!scr && sec("jaq", "Jaquette, couverture, reliure, Codex", d.jaq.format === "codex" ? "Codex" : d.jaq.reliure && d.jaq.reliure !== "aucune" ? "Reliure " + (RELIURES.find((r) => r.k === d.jaq.reliure)?.label || "") : "Jaquette", <JaquetteFields b={b} sp={d.jaq} setSp={setSp} formats={["livre", "codex"]} />, "livre")}
-        {!scr && sec("cover", "L'image de couverture", d.cover ? "Choisie" : "Aucune", <><p className="msx-m">Une image de ton Drive, de ton ordinateur ou d'un lien : elle habille la jaquette et la tranche.</p><button className="ax-ghost msx-wide" onClick={() => setCoverDlg(true)}><IoImageOutline size={15} /> {d.cover ? "Changer l'image" : "Choisir une image"}</button>{d.cover && <button className="ax-ghost msx-wide" onClick={() => set({ cover: "" })}><IoTrashOutline size={15} /> Retirer l'image</button>}</>, "livre")}
-        {!scr && sec("papier", "Le papier", d.jaq.format === "codex" ? "Pages de verre" : [tone?.[1] || "Auto", tex?.[1] || "", ["Neuf", "Jauni", "Ancien"][d.paper.age || 0], d.look ? d.look[0].toUpperCase() + d.look.slice(1) : ""].filter(Boolean).join(" · "), <PaperFields M={Mv} set={set} />, "page")}
-        {!scr && sec("print", "Le format d'impression", fmtOfPrint(d.print).n, <><p className="msx-m">Tu écris directement au format du livre imprimé. Il se change ensuite dans « Le livre imprimé ».</p><div className="pr-fmts">{PRINT_FORMATS.map((x) => <button key={x.k} className={(d.print?.fmt || "a5") === x.k ? "on" : ""} onClick={() => set({ print: { ...(d.print || {}), fmt: x.k } })} data-testid={`ms-pfmt-${x.k}`}><i style={{ width: x.w / 6, height: x.h / 6 }} /><b>{x.n}</b><small>{x.d}</small></button>)}</div></>, "page")}
-        {!ms && !scr && sec("goal", "Objectif", d.goal ? fmtN(d.goal) + " mots" : "Aucun", <label className="msx-f"><span className="mono">MOTS POUR TOUT LE LIVRE (0 : SANS OBJECTIF)</span><input className="ax-in" type="number" min="0" step="1000" value={d.goal} onChange={(e) => set({ goal: e.target.value })} /></label>)}
-      </div>}
+      <div className="msb-side">
+        <div className="msb-titles">
+          <input className="msb-bigin" value={d.title} maxLength={160} onChange={(e) => set({ title: e.target.value })} placeholder={scr ? "Le titre du scénario" : "Le titre de ton livre"} autoFocus={!ms} data-testid="ms-title" />
+          {!scr && <div className="msb-meta"><input className="ax-in" value={d.sub} maxLength={120} onChange={(e) => set({ sub: e.target.value })} placeholder="Sous-titre" data-testid="ms-sub" /><input className="ax-in" value={d.author} maxLength={80} onChange={(e) => set({ author: e.target.value })} placeholder="Nom d'auteur" data-testid="ms-author" />
+            <select className="ax-in" value={d.genre} onChange={(e) => set({ genre: e.target.value })} aria-label="Genre">{GENRES.map((g) => <option key={g}>{g}</option>)}</select></div>}
+        </div>
+        <nav className="msb-tabs" role="tablist">{TABS.map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => goTab(k)} data-testid={`ms-tab-${k}`}>{n}</button>)}</nav>
+        <div className="msb-body">
+          {tab === "sheet" && <SheetFields sh={d.sheet} set={setSh} onLogo={() => setCoverDlg(true)} />}
+          {tab === "script" && <ScriptFields S={d.script} set={(o) => set({ script: { ...d.script, ...o } })} />}
+          {tab === "modeles" && <><p className="msx-m">Un modèle pose la jaquette, la reliure ou le Codex d'un geste. Tout s'affine ensuite dans « Couverture » et « Jaquette et reliure ».</p>
+            <div className="msb-gal">{QUICK.map((x) => { const sp = x.v.format === "codex" ? { format: "codex", codex: x.v.codex } : x.v.reliure ? { format: "livre", reliure: x.v.reliure, embl: d.jaq.embl, casse: d.jaq.casse } : { ...x.v, embl: d.jaq.embl, casse: d.jaq.casse };
+              return <button key={x.k} className={isOn(x) ? "on" : ""} onClick={() => onModel(x)} data-testid={`ms-model-${x.k}`}><span className="msb-fz" style={{ "--z": 0.36 }}><Face b={{ ...b, format: sp.format === "codex" ? "codex" : "livre", spine: sp }} cover={d.cover} /></span><b>{x.n}</b></button>; })}</div></>}
+          {tab === "couv" && <>
+            <p className="mono msx-lab" style={{ marginTop: 0 }}>L'IMAGE DE COUVERTURE</p>
+            <div className="msb-coverpick">{d.cover ? <img src={d.cover} alt="" /> : <span className="mono">AUCUNE IMAGE</span>}
+              <div><button className="msx-pri" onClick={() => setCoverDlg(true)} data-testid="ms-cover-pick"><IoImageOutline size={15} /> {d.cover ? "Changer" : "Choisir une image"}</button>{d.cover && <button className="ax-ghost" onClick={() => set({ cover: "" })}><IoTrashOutline size={14} /> Retirer</button>}
+              <small>De ton ordinateur, de ton Drive ou d'un lien. Elle habille la couverture, la tranche et la 4e.</small></div></div>
+            {d.jaq.format !== "codex" && (!d.jaq.reliure || d.jaq.reliure === "aucune") && <><p className="mono msx-lab">LA MISE EN PAGE DE LA 1RE</p>
+              <div className="msx-chips">{COUVS.map(([k, n]) => <button key={k || "c"} className={"msx-chip" + ((d.jaq.couv || "") === k ? " on" : "")} onClick={() => setSp((j) => ({ ...j, couv: k, ...(k ? { bande: "non" } : {}) }))} data-testid={`ms-couv-${k || "classique"}`}>{n}</button>)}</div>
+              {d.jaq.couv === "obi" && <input className="ax-in msx-wide" value={d.jaq.obiT || ""} maxLength={60} onChange={(e) => setSp((j) => ({ ...j, obiT: e.target.value }))} placeholder="L'accroche de la bande" />}</>}
+            <JaquetteFields b={b} sp={d.jaq} setSp={setSp} formats={["livre", "codex"]} only="col,titre" />
+          </>}
+          {tab === "jaq" && <JaquetteFields b={b} sp={d.jaq} setSp={setSp} formats={["livre", "codex"]} />}
+          {tab === "papier" && (d.jaq.format === "codex" ? <p className="msx-m">Un Codex a des pages de verre : sa matière se choisit dans « Jaquette et reliure ».</p> : <PaperFields M={Mv} set={set} />)}
+          {tab === "format" && <><p className="msx-m">Tu écris directement au format du livre imprimé. Il se change ensuite dans « Le livre imprimé ».</p><div className="pr-fmts">{PRINT_FORMATS.map((x) => <button key={x.k} className={(d.print?.fmt || "a5") === x.k ? "on" : ""} onClick={() => set({ print: { ...(d.print || {}), fmt: x.k } })} data-testid={`ms-pfmt-${x.k}`}><i style={{ width: x.w / 6, height: x.h / 6 }} /><b>{x.n}</b><small>{x.d}</small></button>)}</div>
+            {!ms && <label className="msx-f" style={{ marginTop: 14 }}><span className="mono">OBJECTIF : MOTS POUR TOUT LE LIVRE (0 : AUCUN)</span><input className="ax-in" type="number" min="0" step="1000" value={d.goal} onChange={(e) => set({ goal: e.target.value })} /></label>}</>}
+        </div>
+      </div>
       </>)}
       {coverDlg && <CoverDialog b={b} current={scr ? d.sheet.logo : d.cover} onClose={() => setCoverDlg(false)} onSave={(u) => { setCoverDlg(false); if (scr) setSh({ logo: u || "" }); else set({ cover: u || "" }); }} />}
     </div>, document.querySelector(".at-root") || document.body);
