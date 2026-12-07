@@ -1,6 +1,19 @@
 {
- "version": "1.4.18",
+ "version": "1.4.19",
  "patches": [
+  {
+   "v": "1.4.19",
+   "date": "2026-12-07",
+   "title": "Manuscrit : une vraie machine à écrire",
+   "groups": {
+    "Nouveau": [
+     "La machine à écrire est une vraie machine : le rouleau et son guide-papier, les touches rondes cerclées de métal et la barre d'espace, qui s'enfoncent quand tu tapes ; le chariot revient à chaque retour à la ligne. La ligne tapée reste juste au-dessus du rouleau, la feuille déjà écrite remonte, et une page neuve commence par du blanc au-dessus du rouleau. Le texte y est aligné à gauche, comme sur une vraie machine."
+    ],
+    "Retiré": [
+     "Le mode Fluide : il reste deux façons d'écrire, le livre et la machine à écrire."
+    ]
+   }
+  },
   {
    "v": "1.4.18",
    "date": "2026-12-07",

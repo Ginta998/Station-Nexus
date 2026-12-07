@@ -32,6 +32,8 @@ export function makeSound(isGlass, isOn) {
 /* --- le moteur --- */
 // el : { root, body, stage, book, clip, inner, papers, flow, measure }
 // o  : { onChange(state), onDirty(), sound, heads(i) -> [haut, bas] }
+// la machine à écrire : la ligne qu'on tape reste juste au-dessus du rouleau, posé aux 3/5 de la page ; la feuille déjà tapée remonte
+export const TW_AT = 0.6;
 export function createWriter(el, o) {
   const S = { mode: "livre", nv: 2, pw: 0, ph: 0, m: { l: 0, r: 0, t: 0, b: 0 }, tw: 0, th: 0, lh: 28, size: 19, pg: 0, pc: 1, leaf: null, lift: 0, raf: 0, lines: "", read: false };
   const scroll = () => S.mode !== "livre";
@@ -63,9 +65,9 @@ export function createWriter(el, o) {
     const fl = el.flow; S.tw = pw - ml - mr;
     if (scroll()) {
       S.m = { l: mx, r: mx, t: mt, b: mb }; S.th = 0;
-      const pad = S.mode === "machine" ? Math.round(ph * 0.42) : mt;
+      const pad = S.mode === "machine" ? Math.round(ph * TW_AT - S.lh * 1.2) : mt;
       Object.assign(fl.style, { left: mx + "px", top: pad + "px", width: S.tw + "px", height: "auto", columnGap: "normal" });
-      el.inner.style.transform = ""; el.inner.style.width = pw + "px"; el.inner.style.paddingBottom = (S.mode === "machine" ? Math.round(ph * 0.5) : mb) + "px";
+      el.inner.style.transform = ""; el.inner.style.width = pw + "px"; el.inner.style.paddingBottom = (S.mode === "machine" ? Math.round(ph * (1 - TW_AT) + S.lh) : mb) + "px";
       el.root.style.setProperty("--th", Math.round(ph * 0.8) + "px");
     } else {
       const lines = Math.max(3, Math.floor((ph - mt - mb) / S.lh + 0.001)); const th = lines * S.lh; const extra = ph - mt - mb - th;
@@ -126,7 +128,7 @@ export function createWriter(el, o) {
     if (scroll()) { const cr = el.clip.getBoundingClientRect(); el.clip.scrollTo({ top: el.clip.scrollTop + rc.top - cr.top - cr.height * 0.35, behavior: "smooth" }); return; }
     const L = el.inner.getBoundingClientRect().left; jump(Math.floor((rc.left + 1 - L) / S.pw)); }
   function follow() { cancelAnimationFrame(S.raf); S.raf = requestAnimationFrame(() => { if (S.leaf) return; paginate(); const rc = caretRect(); if (!rc) return;
-    if (S.mode === "machine") { const cr = el.clip.getBoundingClientRect(); const want = cr.top + cr.height * 0.42; const d = rc.top + rc.height / 2 - want; if (Math.abs(d) > 2) el.clip.scrollTop += d; liftCheck(); return; }
+    if (S.mode === "machine") { const cr = el.clip.getBoundingClientRect(); const want = cr.top + cr.height * TW_AT - S.lh * 0.7; const d = rc.top + rc.height / 2 - want; if (Math.abs(d) > 2) el.clip.scrollTop += d; liftCheck(); return; }
     if (S.mode === "fluide") { const cr = el.clip.getBoundingClientRect(); if (rc.bottom > cr.bottom - 40 || rc.top < cr.top + 20) el.clip.scrollTop += rc.top - cr.top - cr.height * 0.45; liftCheck(); return; }
     const L = el.inner.getBoundingClientRect().left; const pg = Math.floor((rc.left + 1 - L) / S.pw);
     if (pg < S.pg || pg >= S.pg + S.nv) { const d = Math.floor(pg / S.nv) * S.nv - S.pg; if (Math.abs(d) === S.nv) turn(Math.sign(d)); else jump(pg); }

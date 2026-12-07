@@ -34,7 +34,7 @@ function useFonts() {
     l.href = "https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap"; document.head.appendChild(l); }, []);
 }
 const TFONTS = { livre: ["Celle du livre", "La police de lecture de son intérieur", ""], literata: ["Littéraire", "Literata, faite pour les longs textes", '"Literata",Georgia,serif'], garamond: ["Garamond", "Le classique des romans", '"EB Garamond",Garamond,Georgia,serif'], moderne: ["Moderne", "Sans empattement, nette", "Inter,system-ui,sans-serif"], machine: ["Machine à écrire", "Chaque lettre frappée", '"Courier Prime","Special Elite",monospace'] };
-const MODES = [["livre", "Livre", "Les pages tournent toutes seules"], ["machine", "Machine à écrire", "La feuille remonte, la ligne reste là"], ["fluide", "Fluide", "Le texte continue, sans pages"]];
+const MODES = [["livre", "Livre", "Les pages tournent toutes seules"], ["machine", "Machine à écrire", "La feuille sort du rouleau, les touches frappent"]];
 const STATES = [["brouillon", "Brouillon"], ["station", "Sur ta Station"], ["soutien", "Soutiens"]];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ytId = (u) => (String(u || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/) || [])[1] || null;
@@ -482,7 +482,7 @@ function splitFlow(flow) {
 }
 
 /* ---------- Le bureau : écrire dans le livre ---------- */
-const readUi = () => { try { return { mode: "livre", ...JSON.parse(localStorage.getItem("nx-ms-ui") || "{}") }; } catch (_) { return { mode: "livre" }; } };
+const readUi = () => { try { const u = { mode: "livre", ...JSON.parse(localStorage.getItem("nx-ms-ui") || "{}") }; if (!MODES.some((m) => m[0] === u.mode)) u.mode = "livre"; return u; } catch (_) { return { mode: "livre" }; } };
 function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) {
   const msR = useRef(ms); msR.current = ms; const M = ms.fields.manuscrit; const storeR = useRef(store); storeR.current = store;
   const scr = M.kind === "scenario"; const SC = { ...DEF_SCRIPT, ...(M.script || {}) };
@@ -501,7 +501,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   const [sound, setSound] = useState(() => { try { return localStorage.getItem("nx-ms-son") !== "0"; } catch (_) { return true; } }); const soundR = useRef(sound); soundR.current = sound;
   const [counts, setCounts] = useState({});
   const R = { root: useRef(null), body: useRef(null), stage: useRef(null), book: useRef(null), clip: useRef(null), inner: useRef(null), papers: useRef(null), flow: useRef(null), measure: useRef(null), top: useRef(null), fmt: useRef(null) };
-  const W = useRef(null); const lastRange = useRef(null); const lastBlock = useRef(null);
+  const W = useRef(null); const lastRange = useRef(null); const lastBlock = useRef(null); const twRef = useRef(null);
 
   /* --- enregistrer : le manuscrit (plan, titres, réglages) et les scènes touchées --- */
   const saveMs = useCallback((patch) => { const m = msR.current; const n = { ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...patch } } }; msR.current = n; return store.saveMs(n).catch(() => toast.error("Le manuscrit n'a pas pu être enregistré")); }, [store]);
@@ -625,7 +625,8 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   useEffect(() => {
     const fl = R.flow.current;
     const onInput = () => { if (scr) scAuto(); markDirty(); W.current.follow(); if (!read) setWriting(true); };
-    const onKey = (e) => { if (scr && !e.isComposing && scKey(e)) { if (txtR.current.typing && mode === "machine" && soundR.current && e.key === "Enter") typewriter.ret(0.8); return; } if (e.key === "PageDown") { e.preventDefault(); turn(1); return; } if (e.key === "PageUp") { e.preventDefault(); turn(-1); return; }
+    const onKey = (e) => { if (scr && !e.isComposing && scKey(e)) { if (mode === "machine") twPress(twRef.current, e.key); if (txtR.current.typing && mode === "machine" && soundR.current && e.key === "Enter") typewriter.ret(0.8); return; } if (e.key === "PageDown") { e.preventDefault(); turn(1); return; } if (e.key === "PageUp") { e.preventDefault(); turn(-1); return; }
+      if (mode === "machine") twPress(twRef.current, e.key);
       if (!txtR.current.typing || mode !== "machine" || !soundR.current) return; if (e.key === "Enter") typewriter.ret(0.8); else if (e.key === " ") typewriter.space(0.8); else if (e.key === "Backspace") typewriter.back(0.8); else if (e.key.length === 1) typewriter.key(0.8); };
     const onPaste = (e) => { e.preventDefault(); const cd = e.clipboardData || window.clipboardData; pasteIn(cd.getData("text/html") || "", cd.getData("text/plain") || ""); };
     const onDrop = (e) => e.preventDefault();
@@ -679,7 +680,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
           <div ref={R.book} className="msx-book">
             <div ref={R.clip} className="msx-clip"><div ref={R.inner} className="msx-inner"><div ref={R.papers} className="msx-papers" /><div ref={R.flow} className="msx-flow" contentEditable={!read} suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Le texte du chapitre" data-testid="ms-flow" /></div></div>
             <div className="msx-gutter" aria-hidden="true" />
-            {mode === "machine" && <div className="msx-roller" aria-hidden="true"><i /><u /></div>}
+            {mode === "machine" && <Typewriter twRef={twRef} />}
             <div className="msx-tabs" role="tablist" aria-label="Chapitres">
               {chs.map((c, i) => <button key={c.node.id} role="tab" aria-selected={i === ci} className={"msx-tab" + (i === ci ? " on" : "")} data-t={c.node.title} aria-label={`Chapitre ${i + 1} : ${c.node.title}`} onClick={() => goCh(i)} data-testid={`ms-tab-${i}`}>{i + 1}</button>)}
               {!read && <button className="msx-tab add" title="Nouveau chapitre" aria-label="Nouveau chapitre" onClick={addCh} data-testid="ms-addch">+</button>}
@@ -757,6 +758,25 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
     </div>, document.querySelector(".at-root") || document.body);
 }
 
+/* ---------- La machine à écrire : le rouleau, le guide-papier, les touches rondes et la barre d'espace ---------- */
+const TW_ROWS = ["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN,;:!"];
+function twPress(root, key) { if (!root) return; const k = key === " " ? "SP" : key === "Enter" ? "RET" : key === "Backspace" ? "BK" : String(key || "").length === 1 ? key.toLocaleUpperCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "") : "";
+  const el = k && (root.querySelector(`[data-k="${CSS.escape(k)}"]`) || (k.length === 1 ? root.querySelector(`[data-k="${TW_ROWS[1][Math.abs(k.charCodeAt(0)) % 10]}"]`) : null)); if (!el) return;
+  el.classList.remove("dn"); void el.offsetWidth; el.classList.add("dn"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("dn"), 120);
+  if (k === "RET") { root.classList.remove("ret"); void root.offsetWidth; root.classList.add("ret"); } }
+function Typewriter({ twRef }) {
+  return (
+    <div className="msx-tw" ref={twRef} aria-hidden="true">
+      <div className="tw-bail"><i /><i /></div>
+      <div className="tw-roll"><b className="l" /><b className="r" /></div>
+      <div className="tw-body">
+        <div className="tw-guide"><span>NEXUS · 稿</span></div>
+        {TW_ROWS.map((r, i) => <div key={i} className="tw-row" style={{ paddingLeft: i * 14 }}>{[...r].map((c) => <span key={c} className="tw-k" data-k={c}>{c}</span>)}{i === 0 && <span className="tw-k wide" data-k="BK">⌫</span>}{i === 1 && <span className="tw-k wide" data-k="RET">↵</span>}</div>)}
+        <div className="tw-row"><span className="tw-space" data-k="SP" /></div>
+      </div>
+    </div>
+  );
+}
 // l'alignement : quatre petits paragraphes de traits
 const AlIc = ({ k }) => <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">{[[3, 15], k === "justify" ? [3, 15] : k === "center" ? [5, 13] : k === "right" ? [7, 15] : [3, 11], [3, 15], k === "justify" ? [3, 15] : k === "center" ? [6, 12] : k === "right" ? [8, 15] : [3, 10]].map(([a, b], i) => <path key={i} d={`M${a} ${4 + i * 3.4}H${b}`} />)}</svg>;
 // la façon d'écrire, toujours sous la main : livre, machine à écrire, fluide
