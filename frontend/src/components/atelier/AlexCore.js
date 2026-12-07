@@ -1503,7 +1503,8 @@ export function JaqPreview({ b, sp, cover, big = false }) {
     </div>
   );
 }
-export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = null, only = "" }) {
+export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = null, only = "", hide = "" }) {
+  const hid = (k) => hide.split(",").includes(k);
   const set = (k, v) => setSp((x) => ({ ...x, [k]: v, ...(k === "color" && !x.inkSet ? { ink: v ? inkFor(v) : "" } : {}) }));
   useSpineFont(sp.font);
   const fmt = sp.format || b.format || "livre"; const bookish = isBookish(fmt); const rel = jaqRel(sp, fmt); const isVhs = fmt === "vhs";
@@ -1523,7 +1524,7 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
         <div className="jq-fmt">{FORMATS.filter(([f]) => !formats || formats.includes(f)).map(([f, l]) => <button type="button" key={f} className={fmt === f ? "on" : ""} onClick={() => setSp((x) => ({ ...x, format: f }))} data-testid={`jaq-fmt-${f}`}><i className={"fmt-ic fi-" + f} />{l.replace("Cassette ", "")}</button>)}</div>
       </G>}
       {!only && fmt === "codex" && <G n={num()} t="La matière du Codex" sub="Un écrin usiné et des pages de verre. Lames : le texte vit dans un cœur mat, serti de verre. Strates : du verre fumé opaque, imprimé comme un tirage technique." id="jq-g-cx">
-        {[["lames", "Lames · verre au cœur mat"], ["strates", "Strates · verre fumé, tirage technique"]].map(([fam, lab]) => <div key={fam}><p className="jq-l">{lab}</p>
+        {!hid("cards") && [["lames", "Lames · verre au cœur mat"], ["strates", "Strates · verre fumé, tirage technique"]].map(([fam, lab]) => <div key={fam}><p className="jq-l">{lab}</p>
           <div className="jq-cards">{CODEX_TEX.filter((x) => x.fam === fam).map((x) => <button type="button" key={x.k} className={cxTex(sp) === x.k ? "on" : ""} onClick={() => set("codex", x.k)} data-testid={`jaq-cx-${x.k}`}><i style={{ background: x.sw }} /><b>{x.label}</b><small>{x.hint}</small></button>)}</div></div>)}
       </G>}
       {!only && fmt === "cd" && <G n={num()} t="Le boîtier et le disque" id="jq-g-cd">
@@ -1542,10 +1543,10 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
         <p className="jq-l">Le cartel</p>{seg("cartel", [["", "Avec"], ["non", "Sans"]], "jaq-tb-cartel")}
       </G>}
       {!only && bookish && <G n={num()} t="La reliure" sub="Une édition de luxe : la couverture devient une reliure, la tranche porte ses médaillons." id="jq-g-rel">
-        <div className="jq-cards">
+        {!hid("cards") && <div className="jq-cards">
           <button type="button" className={!rel ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: "aucune", etui: "", reflet: "" }))} data-testid="jaq-rel-none"><i className="none" /><b>Aucune</b><small>La jaquette illustrée</small></button>
           {RELIURES.map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><i style={{ background: r.sw }} /><b>{r.label}</b><small>{r.hint}</small></button>)}
-        </div>
+        </div>}
         {rel && <>
           <p className="jq-l">Reflet</p>{seg("reflet", [["", "Qui suit le geste"], ["non", "Sans reflet"]])}
           <p className="jq-l">Étui</p>
@@ -1558,17 +1559,17 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
         <p className="jq-l">Dorure de l'étui</p>{colors("etuiI", ["#d9b25a", "#c9c9c9", "#b87333", "#f1e7d2", "#16130f"], "#d9b25a", "Or")}
       </G>}
       {!only && !rel && (bookish || isVhs) && <G n={num()} t="Le modèle et le style" sub="Un modèle pose tout d'un clic ; on affine ensuite." id="jq-g-style">
-        <div className="jq-pre">{PRESETS.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (sp[kk] || "") === v); return (
+        {!hid("cards") && <div className="jq-pre">{PRESETS.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (sp[kk] || "") === v); return (
           <button type="button" key={x.k} className={on ? "on" : ""} onClick={() => setSp((y) => ({ format: y.format, ...x.v, inkSet: true }))} title={x.hint} data-testid={`jaq-preset-${x.k}`}>
             <i style={{ background: x.v.color, color: x.v.ink, fontFamily: `"${x.v.font}"`, borderTop: x.v.bande === "oui" ? `5px solid ${x.v.bandeC}` : "5px solid transparent" }}>Aa</i><b>{x.label}</b>
-          </button>); })}</div>
+          </button>); })}</div>}
         {fmt === "livre" && <><p className="jq-l">La couverture</p>{seg("couv", COUVS, "jaq-couv")}
           {sp.couv === "obi" && <input className="ax-in jq-in" value={sp.obiT || ""} onChange={(e) => set("obiT", e.target.value.slice(0, 60))} placeholder="L'accroche de la bande (« Le roman de l'année »…)" data-testid="jaq-obi-t" />}
           {sp.couv && <p className="jq-l" style={{ opacity: .75 }}>La couleur de la bande du haut colore les filets, les bandes et le bandeau.</p>}</>}
         <p className="jq-l">Style de la tranche</p>
         <div className="jq-cards sm">{STYLES.map((x) => <button type="button" key={x.k} className={(sp.style || "") === x.k ? "on" : ""} onClick={() => set("style", x.k)} data-testid={`alex-spine-style-${x.k || "classique"}`}><b>{x.label}</b><small>{x.hint}</small></button>)}</div>
       </G>}
-      <G n={num()} t={fmt === "codex" ? "La couleur" : "Les couleurs"} id="jq-g-col">
+      {!hid("col") && <G n={num()} t={fmt === "codex" ? "La couleur" : "Les couleurs"} id="jq-g-col">
         {fmt !== "codex" && <><p className="jq-l">{rel ? "La matière (cuir, toile, papier)" : fmt === "cd" ? "Le fond du livret" : "La couleur"}</p>
         {colors("color", SWATCHES, "#5a1a1a", "Auto", (c) => setSp((x) => ({ ...x, color: c, ...(x.inkSet ? {} : { ink: c ? inkFor(c) : "" }) })))}</>}
         {fmt !== "codex" && !(fmt === "cd" && sp.disque === "encre") && <><p className="jq-l">{rel ? "Les dorures et le titre" : "L'encre du titre"}</p>
@@ -1577,8 +1578,8 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
         {!rel && !["cd", "bd", "manga", "codex"].includes(fmt) && seg("bande", [["", "Auto"], ["oui", "Toujours"], ["non", "Jamais"]], "jaq-bande")}
         {colors("bandeC", SWATCHES, "#c4472f", "Thème")}
         {fmt === "bd" && <input className="ax-in jq-in" value={sp.bandeT || ""} onChange={(e) => set("bandeT", e.target.value.slice(0, 22))} placeholder="Le texte du logo (sinon : Nexus)" />}</>}
-      </G>
-      <G n={num()} t="Le titre" id="jq-g-titre">
+      </G>}
+      {!hid("titre") && <G n={num()} t="Le titre" id="jq-g-titre">
         <p className="jq-l">Police</p>
         <select className="ax-in" value={sp.font || ""} onChange={(e) => set("font", e.target.value)} data-testid="alex-spine-font">
           {SPINE_FONTS.map((f) => <option key={f || "auto"} value={f} style={f ? { fontFamily: `"${f}"` } : undefined}>{f || "Celle de la bibliothèque"}</option>)}
@@ -1594,7 +1595,7 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
         {!rel && fmt !== "codex" && <><p className="jq-l">Sur l'image de couverture</p>
         {seg("titre", [["", "Non"], ["auto", "Auto (lisible)"], ["haut", "En haut"], ["milieu", "Au milieu"], ["bas", "En bas"]], "jaq-titre")}
         {sp.titre && <>{seg("titreFond", [["", "Auto"], ["ombre", "Ombre"], ["bande", "Bandeau"], ["aucun", "Rien"]])}{colors("titreC", ["#fbf6ec", "#d9b45a", "#16130f", "#7a1414", "#9fd8ff"], "#fbf6ec")}</>}</>}
-      </G>
+      </G>}
     </div>
   );
 }

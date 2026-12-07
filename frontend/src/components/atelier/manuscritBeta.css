@@ -1,0 +1,68 @@
+/* ---------- Le panneau Notes et retours ---------- */
+.btp{display:flex;flex-direction:column;gap:10px}
+.btp-tabs{display:flex;gap:0;border-bottom:1px solid var(--lab-hair);margin:-4px 0 4px}
+.btp-tabs button{flex:1;height:36px;background:none;border:0;border-bottom:2px solid transparent;color:var(--lab-mute);font:500 10px/1 var(--lab-mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.btp-tabs button.on{color:var(--lab-ink);border-bottom-color:var(--lab-acc)}
+.btp-ta{width:100%;resize:vertical;min-height:72px;font:inherit;font-size:14px}
+.btp-q{margin:0;padding:6px 10px;border-left:2px solid var(--lab-acc);font-style:italic;font-size:13px;line-height:1.45;color:var(--lab-mute);background:color-mix(in srgb,var(--lab-acc) 6%,transparent)}
+.btp-card{display:grid;gap:6px;padding:10px;border:1px solid var(--lab-hair)}
+.btp-card.done{opacity:.55}
+.btp-card small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:9.5px;letter-spacing:.12em;color:var(--lab-mute)}
+.btp-card p{margin:0;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.btp-card.k-aime{border-color:color-mix(in srgb,#e0457b 45%,var(--lab-hair))}
+.btp-card.k-question{border-color:color-mix(in srgb,#3d8bfd 45%,var(--lab-hair))}
+.btp-acts{display:flex;flex-wrap:wrap;gap:4px}
+.btp-acts button{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 8px;background:none;border:1px solid var(--lab-hair);color:var(--lab-ink);font:inherit;font-size:12px;cursor:pointer}
+.btp-acts button.on{border-color:var(--lab-acc);background:color-mix(in srgb,var(--lab-acc) 12%,transparent)}
+.btp-sec{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;font-size:12.5px;line-height:1.45;border:1px dashed var(--lab-hair-2);color:var(--lab-mute)}
+.btp-sec svg{flex:0 0 auto;margin-top:2px;color:var(--lab-acc)}
+.btp-row{display:flex;gap:6px}.btp-row .ax-in{flex:1;min-width:0}
+
+/* ---------- La lecture du bêta-lecteur : une page de papier, son nom en filigrane, rien à copier ---------- */
+.btr{position:fixed;inset:0;z-index:1400;overflow:auto;background:#1b1a18;color:#211c15;-webkit-touch-callout:none;--acc:#b3271f;font-family:Inter,system-ui,sans-serif}
+.btr-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));background:rgba(20,19,17,.92);backdrop-filter:blur(8px);color:#f1ebdf;border-bottom:1px solid rgba(255,255,255,.08)}
+.btr-top .grow{flex:1}
+.btr-tt{display:grid;gap:2px;min-width:0}.btr-tt span{font-size:9.5px;letter-spacing:.18em;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btr-tt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btr-ib{width:34px;height:34px;display:grid;place-items:center;background:none;border:1px solid rgba(255,255,255,.18);color:inherit;cursor:pointer}
+.btr-ib:disabled{opacity:.3}
+.btr-nav{display:flex;align-items:center;gap:6px;font-size:12px}
+.btr-pv{margin:0;padding:6px 14px;font-size:9.5px;letter-spacing:.16em;text-align:center;background:#b3271f;color:#fff}
+.btr-wm{position:fixed;inset:0;z-index:3;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);align-content:space-around;overflow:hidden;opacity:.07;transform:rotate(-24deg) scale(1.35)}
+.btr-wm span{font:600 15px/1 Inter,system-ui,sans-serif;color:#000;white-space:nowrap;text-align:center;padding:38px 0;letter-spacing:.06em}
+.btr-page{position:relative;z-index:2;max-width:680px;margin:24px auto 60px;padding:clamp(28px,6vw,64px) clamp(22px,6vw,72px);background:#f4ecdc;box-shadow:0 20px 50px rgba(0,0,0,.45);font:18px/1.65 Spectral,Georgia,serif;-webkit-user-select:text;user-select:text}
+.btr-page ::selection{background:rgba(179,39,31,.22)}
+.btr-head{text-align:center;margin-bottom:34px}.btr-head h1{font:600 30px/1.15 "Cormorant Garamond",Georgia,serif;margin:0 0 6px}.btr-head p{margin:0;font-style:italic}.btr-head small{display:block;margin-top:14px;font-size:10px;letter-spacing:.14em;opacity:.55}
+.btr-ch{font:600 26px/1.2 "Cormorant Garamond",Georgia,serif;text-align:center;margin:10px 0 24px}
+.btr-txt p{margin:0;text-align:justify;hyphens:auto}.btr-txt p+p{text-indent:1.5em}
+.btr-txt p.ms-sep{text-align:center;text-indent:0;margin:.8em 0;color:var(--acc)}
+.btr-txt h3{font-size:1.1em;margin:1em 0 .4em}.btr-txt blockquote{margin:.6em 0 .6em 1.2em;font-style:italic}
+.btr-txt img{max-width:100%;display:block;margin:12px auto;pointer-events:none}
+.btr-end{margin-top:44px;padding-top:20px;border-top:1px solid rgba(0,0,0,.15);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btr-end p{flex-basis:100%;margin:0;font-size:10px;letter-spacing:.16em;opacity:.6}
+.btr-end small{flex-basis:100%;font-size:10px;letter-spacing:.12em;color:var(--acc)}
+.btr-pri,.btr-gh{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;font:500 14px/1 Inter,system-ui,sans-serif;cursor:pointer;border:1px solid #211c15}
+.btr-pri{background:#211c15;color:#f4ecdc}.btr-gh{background:none;color:#211c15}
+.btr-pri:disabled{opacity:.45}
+.btr-bub{position:fixed;z-index:8;transform:translateX(-50%);display:flex;gap:2px;padding:4px;background:#211c15;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.btr-bub button{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;background:none;border:0;color:#f4ecdc;font:500 13px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.btr-form{position:fixed;z-index:9;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:grid;gap:10px;padding:14px;background:#f8f2e6;color:#211c15;border:1px solid rgba(0,0,0,.15);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.btr-fk{display:flex;gap:4px;flex-wrap:wrap}
+.btr-fk button{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;background:none;border:1px solid rgba(0,0,0,.2);color:inherit;font:13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.btr-fk button.on{background:#211c15;color:#f8f2e6}
+.btr-form blockquote{margin:0;padding:6px 10px;border-left:2px solid var(--acc);font:italic 14px/1.45 Spectral,Georgia,serif;opacity:.8}
+.btr-form textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#211c15;font:15px/1.5 Inter,system-ui,sans-serif;resize:vertical}
+.btr-fa{display:flex;justify-content:flex-end;gap:8px}
+.btr-msg{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:#1b1a18;color:#f1ebdf;font-size:15px;padding:20px}
+.btr-msg span{opacity:.7}
+/* le scénario : Courier, ses retraits */
+.btr.is-sc .btr-page{font:15px/1.2 "Courier Prime","Courier New",monospace;background:#fbfaf6}
+.btr.is-sc .btr-txt p{text-align:left;text-indent:0!important;margin:0}
+.btr.is-sc .btr-txt p.sh,.btr.is-sc .btr-txt p.sa,.btr.is-sc .btr-txt p.sc,.btr.is-sc .btr-txt p.st,.btr.is-sc .btr-txt p.ss,.btr.is-sc .btr-txt p.sx{margin-top:1.2em}
+.btr.is-sc .btr-txt p.sh{font-weight:700;text-transform:uppercase}
+.btr.is-sc .btr-txt p.sc{margin-left:37%;text-transform:uppercase}
+.btr.is-sc .btr-txt p.sp{margin-left:27%;margin-right:30%}
+.btr.is-sc .btr-txt p.sd{margin-left:17%;margin-right:25%}
+.btr.is-sc .btr-txt p.st{text-align:right;text-transform:uppercase}
+.btr.is-sc .btr-txt p.sx{text-align:center}
+@media print{.btr{display:none!important}}
+@media (max-width:640px){.btr-page{margin:0 0 40px;font-size:17px}.btr.is-sc .btr-page{font-size:12.5px}}

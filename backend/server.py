@@ -3621,6 +3621,9 @@ from bunny import build_bunny_router  # noqa: E402
 api_router.include_router(build_bunny_router(db, require_admin))
 from themes import build_themes_router  # noqa: E402
 api_router.include_router(build_themes_router(db, require_admin))
+from beta import build_beta_routers  # noqa: E402
+for _r in build_beta_routers(db, require_admin):
+    api_router.include_router(_r)
 from calendar_api import build_calendar_router  # noqa: E402
 from atelier import yt_search_core  # noqa: E402
 

@@ -1,6 +1,27 @@
 {
- "version": "1.4.16",
+ "version": "1.4.17",
  "patches": [
+  {
+   "v": "1.4.17",
+   "date": "2026-12-07",
+   "title": "Manuscrit : notes, bêta-lecture et retours",
+   "groups": {
+    "Nouveau": [
+     "« Retours » dans le manuscrit et le scénario : tes notes de travail, privées, accrochées au passage sélectionné ; « Aller au passage » y ramène.",
+     "La bêta-lecture : invite tes lecteurs un par un, chacun reçoit son propre lien privé pour la version en cours. Tu vois s'il l'a ouvert, et tu peux couper son lien à tout moment. « Voir comme lui » montre exactement sa page.",
+     "Le bêta-lecteur lit sur ta Station, sans compte : il sélectionne un passage pour laisser une remarque, une question ou un « j'aime », et donne son avis à la fin de chaque chapitre.",
+     "Les retours arrivent dans le manuscrit avec un statut (à traiter, corrigé, gardé tel quel) ; ceux des autres versions portent leur nom (V1, V2…), pour réécrire après une relecture sans rien perdre.",
+     "L'atelier du livre : « L'objet » réunit le choix (livre à jaquette, livre relié, Codex), ses modèles et ses réglages, qui changent selon l'objet. Les lames du Codex se choisissent aussi dans « Papier ». Plus de place pour personnaliser au téléphone."
+    ],
+    "Sécurité": [
+     "Le lien d'un bêta-lecteur (32 caractères aléatoires) ne donne que la lecture de cette version ; il se coupe d'un geste. Le texte qu'il reçoit est nettoyé sur le serveur puis encore dans la page ; pas de copie, pas de clic droit, pas d'impression, son nom en filigrane sur les pages.",
+     "Le nom d'un retour est celui donné à l'invitation, jamais celui envoyé par le lecteur ; les retours sont du texte brut, limités en taille, en nombre et en cadence. 14 nouvelles attaques dans la passe de sécurité."
+    ],
+    "Corrigé": [
+     "Plus d'ombre noire sur le texte des scénarios de l'étagère."
+    ]
+   }
+  },
   {
    "v": "1.4.16",
    "date": "2026-12-07",

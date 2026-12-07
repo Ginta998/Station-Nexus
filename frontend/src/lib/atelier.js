@@ -22,6 +22,12 @@ const pollJob = async (start) => {
 
 export const atelierApi = {
   bootstrap: () => get("/atelier/bootstrap"),
+  // la bêta-lecture d'un manuscrit : les lecteurs invités et leurs retours
+  betaList: (msId) => get(`/atelier/beta/${encodeURIComponent(msId)}`),
+  betaInvite: (msId, name) => send("post", `/atelier/beta/${encodeURIComponent(msId)}`, { name }),
+  betaRevoke: (msId, id) => send("delete", `/atelier/beta/${encodeURIComponent(msId)}/${encodeURIComponent(id)}`),
+  retourSet: (msId, id, status) => send("put", `/atelier/beta/${encodeURIComponent(msId)}/retours/${encodeURIComponent(id)}`, { status }),
+  retourDel: (msId, id) => send("delete", `/atelier/beta/${encodeURIComponent(msId)}/retours/${encodeURIComponent(id)}`),
   config: () => get("/atelier/config"),
   ytTitles: (ids) => get(`/atelier/yt-titles?ids=${ids}`),
   ytPlaylist: (l) => get(`/atelier/yt-playlist?list=${l}`),

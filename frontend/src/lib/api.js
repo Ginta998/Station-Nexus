@@ -181,6 +181,9 @@ export const listJournalCategories = () => api.get("/journal/categories").then((
 export const createJournalCategory = (p) => api.post("/journal/categories", p).then((r) => r.data);
 export const updateJournalCategory = (id, p) => api.put(`/journal/categories/${id}`, p).then((r) => r.data);
 export const deleteJournalCategory = (id) => api.delete(`/journal/categories/${id}`).then((r) => r.data);
+// la bêta-lecture côté lecteur : un lien privé (32 caractères), rien d'autre
+export const betaRead = (token) => api.get(`/beta/${encodeURIComponent(token)}`).then((r) => r.data);
+export const betaPost = (token, body) => api.post(`/beta/${encodeURIComponent(token)}/retours`, body).then((r) => r.data);
 export const uploadJournalImage = (file) => { const fd = new FormData(); fd.append("file", file); return api.post("/journal-files", fd, { timeout: 120000 }).then((r) => r.data); };
 // les URLs d'images du journal sont relatives (/api/...) : on les rend absolues
 export const mediaUrl = (u) => (u && u.startsWith("/api/") ? `${BACKEND_URL}${u}` : u || "");

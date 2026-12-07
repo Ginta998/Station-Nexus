@@ -50,6 +50,7 @@ export default function ManuTrial() {
         <ul>
           <li><b>Le livre imprimé</b> : formats officiels (CoolLibri, KDP, poche, A5…), marges et corps réels, couverture complète en 3D, PDF pour l'imprimeur.</li>
           <li><b>Le scénario aux normes</b> : Courier 12, Entrée et Tab comme dans les logiciels pro, (SUITE), numéros de séquence, PDF et Fountain. Un scénario collé depuis Google Docs garde sa mise en page.</li>
+          <li><b>Notes et bêta-lecture</b> : tes notes accrochées au texte, des lecteurs invités par lien privé, leurs remarques sur chaque passage et leur statut.</li>
           <li><b>Les versions</b> : V1, V2, V3… une copie complète pour réécrire après une relecture, sans rien perdre.</li>
           <li><b>La machine à écrire</b> : le bruit des touches, le retour du chariot, la cloche, le ruban noir ou rouge, et le mode « sans retour » pour un premier jet.</li>
           <li><b>Le compteur</b> : tes mots du jour et de tout le livre, ton mois d'écriture ; un jour sans écrire est un jour neutre.</li>

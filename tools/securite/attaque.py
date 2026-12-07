@@ -126,4 +126,30 @@ if atok:
     r=c.post("/api/atelier/tasks",json={"title":"x","dur":100000},headers=A);chk(f"durée absurde refusée ({r.status_code})",r.status_code==422)
     r=c.patch("/api/atelier/calendar/events/..%2F..%2Fx",json={"title":"x","start":"2026-01-01","end":"2026-01-02","allDay":True},headers=A);chk(f"événement Google piégé refusé ({r.status_code})",r.status_code in (400,404,409))
 r=c.delete("/api/atelier/calendar/events/abc");chk(f"événement Google sans compte refusé ({r.status_code})",r.status_code in (401,403))
+# 15 Bêta-lecture : un lien par lecteur, révocable ; le texte sort nettoyé ; le nom n'est jamais celui du lecteur
+async def seed_ms():
+    await db.atelier_items.insert_one({"id":"ms1","kind":"document","title":"Mon livre","fields":{"manuscrit":{"plan":[{"id":"c1","type":"chapter","title":"Un"},{"id":"s1","type":"scene"}],"vlabel":"V2"}}})
+    await db.atelier_items.insert_one({"id":"s1","kind":"scene","content":'<p onclick="x()">Bonjour <script>alert(1)</script><img src="javascript:alert(1)"><img src=x onerror=alert(1)><a href="javascript:x">lien</a><iframe src="//evil"></iframe></p><p class="sh evil">INT.</p>'})
+    await db.atelier_items.insert_one({"id":"doc2","kind":"document","title":"Pas un manuscrit","fields":{}})
+anyio.run(seed_ms)
+r=c.post("/api/atelier/beta/ms1",json={"name":"Étienne"});chk(f"inviter un bêta-lecteur sans compte refusé ({r.status_code})",r.status_code in (401,403))
+r=c.get("/api/atelier/beta/ms1",headers={"Authorization":f"Bearer {tok}"});chk(f"liste des retours refusée à un compte non admin ({r.status_code})",r.status_code==403)
+if atok:
+    r=c.post("/api/atelier/beta/doc2",json={"name":"x"},headers=A);chk(f"inviter sur autre chose qu'un manuscrit refusé ({r.status_code})",r.status_code==404)
+    r=c.post("/api/atelier/beta/ms1",json={"name":"<b>Étienne</b>"},headers=A);inv=r.json()
+    chk("lien privé long et aléatoire",r.status_code==200 and len(inv.get("token",""))==32)
+    T=inv.get("token","");r=c.get(f"/api/beta/{T}");t=r.text
+    chk(f"le bêta-lecteur lit le manuscrit ({r.status_code})",r.status_code==200 and "Bonjour" in t)
+    chk("texte nettoyé : ni script, ni événement, ni lien piégé, ni iframe","<script" not in t and "onclick" not in t and "onerror" not in t and "javascript" not in t and "iframe" not in t and "evil" not in t)
+    chk("classes de scénario gardées, inventées retirées",'class=\\"sh\\"' in t or 'class="sh"' in r.json()["chapters"][0]["html"])
+    r=c.post(f"/api/beta/{T}/retours",json={"text":"<img src=x onerror=alert(1)>Trop long ici","quote":"Bonjour","who":"Admin","kind":"<x>","ci":"9e99"})
+    j=r.json() if r.status_code==200 else {}
+    chk(f"retour accepté, nom imposé par l'invitation ({r.status_code})",r.status_code==200 and j.get("who")=="<b>Étienne</b>" and j.get("kind")=="note" and j.get("ci")==0)
+    r=c.post(f"/api/beta/{T}/retours",json={"text":"encore"});chk(f"retours en rafale freinés ({r.status_code})",r.status_code==429)
+    r=c.get("/api/beta/"+"0"*32);chk(f"lien inventé refusé ({r.status_code})",r.status_code==404)
+    r=c.get("/api/beta/..%2F..%2Fatelier");chk(f"lien piégé refusé ({r.status_code})",r.status_code==404)
+    c.delete(f"/api/atelier/beta/ms1/{inv.get('id')}",headers=A)
+    r=c.get(f"/api/beta/{T}");chk(f"lien révoqué refusé ({r.status_code})",r.status_code==404)
+    r=c.post(f"/api/beta/{T}/retours",json={"text":"x"});chk(f"retour sur lien révoqué refusé ({r.status_code})",r.status_code==404)
+    r=c.put("/api/atelier/beta/ms1/retours/x",json={"status":"<x>"},headers=A);chk(f"statut de retour inventé refusé ({r.status_code})",r.status_code==400)
 print("\n",sum(1 for _,x in res if x),"/",len(res))

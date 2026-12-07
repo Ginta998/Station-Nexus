@@ -45,6 +45,7 @@ import YtMini from "@/components/YtMini";
 import PortalListener from "@/components/atelier/PortalListener";
 const Atelier = lazy(() => import("@/pages/Atelier"));
 const SharedDoc = lazy(() => import("@/pages/SharedDoc"));
+const BetaRoute = lazy(() => import("@/pages/BetaRoute"));
 const Shelf = lazy(() => import("@/pages/Shelf"));
 const Univers = lazy(() => import("@/pages/Univers"));
 const SharePage = lazy(() => import("@/pages/SharePage"));
@@ -204,6 +205,7 @@ function App() {
             <Route path="/a-propos" element={<About />} />
             <Route path="/atelier" element={<Atelier />} />
             <Route path="/d/:token" element={<SharedDoc />} />
+            <Route path="/beta/:token" element={<BetaRoute />} />
             <Route path="/revenus" element={<Revenue />} />
             <Route path="/salon" element={<Chat />} />
             <Route path="/partage" element={<Partage />} />
