@@ -390,7 +390,7 @@ function FitTitle({ fs, text }) {
   }, [fs, text]);
   return <span className="ax-vol-t" ref={r} style={{ fontSize: fs }}>{text}</span>;
 }
-function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
+export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
   const pm = menu ? pressMenu(menu) : {};
   const ctx = menu ? { ...pm, onContextMenu: (e) => { if (!sel) onPick?.(); pm.onContextMenu(e); } } : {};
   const h = b.color ?? hue(b.title); const L = volLook(b, upcoming); const fmt = L.fmt;
@@ -508,7 +508,7 @@ function NowPlaying({ r }) {
 }
 // Musique pendant la lecture : recherche YouTube, lecture par la Radio de l'Atelier.
 // Un résultat lancé devient une file : les autres résultats suivent, on peut passer au suivant.
-function ReaderMusic({ radio, onClose }) {
+export function ReaderMusic({ radio, onClose }) {
   const [q, setQ] = useState(""); const [res, setRes] = useState(null); const [busy, setBusy] = useState(false);
   const go = async (e) => { e.preventDefault(); if (!q.trim()) return; setBusy(true); try { setRes(await api.get("/yt-search", { params: { q: q.trim() } }).then((r) => r.data)); } catch (_) { toast.error("Recherche impossible"); } setBusy(false); };
   const play = (v) => { const ids = res.map((x) => x.id); const k = ids.indexOf(v.id); const vids = [...ids.slice(k), ...ids.slice(0, k)];
@@ -1482,7 +1482,7 @@ export function JaqPreview({ b, sp, cover, big = false }) {
     </div>
   );
 }
-export function JaquetteFields({ b, sp, setSp, lockFormat = false }) {
+export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = null }) {
   const set = (k, v) => setSp((x) => ({ ...x, [k]: v, ...(k === "color" && !x.inkSet ? { ink: v ? inkFor(v) : "" } : {}) }));
   useSpineFont(sp.font);
   const fmt = sp.format || b.format || "livre"; const bookish = isBookish(fmt); const rel = jaqRel(sp, fmt); const isVhs = fmt === "vhs";
@@ -1499,7 +1499,7 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false }) {
   return (
     <div className="jq-fields">
       {!lockFormat && <G n={num()} t="L'objet" sub="Chaque objet a ses propres réglages : un CD n'a pas de reliure, un tableau a un cadre." id="jq-g-format">
-        <div className="jq-fmt">{FORMATS.map(([f, l]) => <button type="button" key={f} className={fmt === f ? "on" : ""} onClick={() => setSp((x) => ({ ...x, format: f }))} data-testid={`jaq-fmt-${f}`}><i className={"fmt-ic fi-" + f} />{l.replace("Cassette ", "")}</button>)}</div>
+        <div className="jq-fmt">{FORMATS.filter(([f]) => !formats || formats.includes(f)).map(([f, l]) => <button type="button" key={f} className={fmt === f ? "on" : ""} onClick={() => setSp((x) => ({ ...x, format: f }))} data-testid={`jaq-fmt-${f}`}><i className={"fmt-ic fi-" + f} />{l.replace("Cassette ", "")}</button>)}</div>
       </G>}
       {fmt === "codex" && <G n={num()} t="La matière du Codex" sub="Un écrin usiné et des pages de verre. Lames : le texte vit dans un cœur mat, serti de verre. Strates : du verre fumé opaque, imprimé comme un tirage technique." id="jq-g-cx">
         {[["lames", "Lames · verre au cœur mat"], ["strates", "Strates · verre fumé, tirage technique"]].map(([fam, lab]) => <div key={fam}><p className="jq-l">{lab}</p>
@@ -1573,7 +1573,7 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false }) {
 // ce qu'on enregistre : rien de vide, sauf les choix « aucune » qui comptent
 export const jaqClean = (sp) => { const { inkSet, ...v } = sp; const keep = Object.fromEntries(Object.entries(v).filter(([, x]) => x)); return Object.keys(keep).length ? keep : null; };
 
-export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE · 装丁", note, resetLabel = "Tranche d'origine", onFull }) {
+export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE · 装丁", note, resetLabel = "Tranche d'origine", onFull, formats = null }) {
   const [sp, setSp] = useState(() => ({ ...(current || {}) }));
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>
@@ -1582,7 +1582,7 @@ export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQ
         <div className="jq-layout">
           <div className="jq-left"><JaqPreview b={b} sp={sp} cover={cover} /><h3>{b.title}</h3>{note && <p className="jq-sub">{note}</p>}
             {onFull && <button type="button" className="ax-ghost" onClick={() => onFull(sp)} data-testid="jaq-open-full">Ouvrir la page complète ›</button>}</div>
-          <div className="jq-right"><JaquetteFields b={b} sp={sp} setSp={setSp} /></div>
+          <div className="jq-right"><JaquetteFields b={b} sp={sp} setSp={setSp} formats={formats} /></div>
         </div>
         <div className="ax-acts">
           <button className="at-btn" type="button" onClick={() => onSave(jaqClean(sp))} data-testid="alex-spine-save">Enregistrer</button>

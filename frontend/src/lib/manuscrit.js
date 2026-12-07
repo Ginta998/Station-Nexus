@@ -24,27 +24,38 @@ export const STRUCTURES = [
   { k: "kishotenketsu", n: "Kishōtenketsu", d: "La structure en quatre temps des récits japonais : pas de conflit obligatoire, un retournement.", plan: [["part", "Ki · L'introduction"], ["ch", "Ki"], ["sc", "Le décor et les personnages"], ["part", "Shō · Le développement"], ["ch", "Shō"], ["sc", "Ce qui se déploie"], ["part", "Ten · Le retournement"], ["ch", "Ten"], ["sc", "L'imprévu"], ["part", "Ketsu · La conclusion"], ["ch", "Ketsu"], ["sc", "Tout se relie"]] },
 ];
 
-// Le texte d'une scène reste sobre et sûr : paragraphes, intertitres, citations, gras, italique, souligné, liens, séparateurs
-const OK = new Set(["P", "BR", "H3", "BLOCKQUOTE", "STRONG", "B", "EM", "I", "U", "A"]);
+// Le texte d'une scène reste sobre et sûr : paragraphes, intertitres, citations, listes, gras, italique, souligné, surligné,
+// une taille de texte (en pixels), liens, séparateurs, images et vidéos YouTube posées entre deux paragraphes.
+// Analysé dans un document inerte (DOMParser) : rien ne se charge ni ne s'exécute pendant le nettoyage.
+const OK = new Set(["P", "BR", "H3", "BLOCKQUOTE", "STRONG", "B", "EM", "I", "U", "A", "UL", "OL", "LI", "HR", "MARK", "SPAN", "FIGURE", "FIGCAPTION", "IMG"]);
+export const safeImg = (u) => /^(https:\/\/[^\s"'<>]+|\/api\/[\w\-./?=&%]+|data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+)$/i.test(String(u || ""));
 export function cleanHtml(html) {
-  const box = document.createElement("div"); box.innerHTML = String(html || "");
+  const box = new DOMParser().parseFromString(`<div>${String(html || "")}</div>`, "text/html").body.firstChild;
+  if (!box) return "";
+  const doc = box.ownerDocument;
   const walk = (n) => {
     [...n.childNodes].forEach((c) => {
       if (c.nodeType === 3) return;
       if (c.nodeType !== 1) { c.remove(); return; }
-      if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|MATH|TEMPLATE|LINK|META)$/.test(c.tagName)) { c.remove(); return; }
+      if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|MATH|TEMPLATE|LINK|META|BASE|FORM|INPUT|BUTTON|TEXTAREA|SELECT|VIDEO|AUDIO|SOURCE|PICTURE)$/.test(c.tagName)) { c.remove(); return; }
       walk(c);
-      if (c.tagName === "DIV") { const p = document.createElement("p"); p.append(...c.childNodes); c.replaceWith(p); return; }
+      if (c.tagName === "DIV") { const p = doc.createElement("p"); p.append(...c.childNodes); c.replaceWith(p); return; }
+      if (c.tagName === "H1" || c.tagName === "H2") { const p = doc.createElement("h3"); p.append(...c.childNodes); c.replaceWith(p); return; }
       if (!OK.has(c.tagName)) { c.replaceWith(...c.childNodes); return; }
-      const href = c.tagName === "A" ? c.getAttribute("href") || "" : ""; const cls = c.getAttribute("class") || "";
+      const href = c.tagName === "A" ? c.getAttribute("href") || "" : ""; const cls = c.getAttribute("class") || ""; const src = c.getAttribute("src") || "";
+      const fs = parseFloat((c.getAttribute("style") || "").match(/font-size:\s*([\d.]+)px/)?.[1] || ""); const bg = /background-color/.test(c.getAttribute("style") || "");
+      const yt = c.getAttribute("data-yt") || ""; const ds = c.getAttribute("data-src") || "";
       [...c.attributes].forEach((a) => c.removeAttribute(a.name));
       if (c.tagName === "A") { if (/^https?:\/\//i.test(href)) { c.setAttribute("href", href); c.setAttribute("target", "_blank"); c.setAttribute("rel", "noopener noreferrer"); } else c.replaceWith(...c.childNodes); }
       if (c.tagName === "P" && /\bms-sep\b/.test(cls)) c.className = "ms-sep";
+      if (c.tagName === "SPAN") { if (bg) { const m = doc.createElement("mark"); m.append(...c.childNodes); c.replaceWith(m); } else if (fs >= 8 && fs <= 96) c.setAttribute("style", `font-size:${Math.round(fs)}px`); else c.replaceWith(...c.childNodes); }
+      if (c.tagName === "IMG") { const u = safeImg(ds) ? ds : src; if (safeImg(u)) { c.setAttribute("src", u); c.setAttribute("alt", ""); } else c.remove(); }
+      if (c.tagName === "FIGURE") { const k = (cls.match(/\b(s|m|l)\b/) || [])[1] || "m"; c.className = k + (/^[\w-]{11}$/.test(yt) ? " ms-ytf" : ""); if (/^[\w-]{11}$/.test(yt)) c.setAttribute("data-yt", yt); else if (!c.querySelector("img")) c.remove(); }
     });
   };
   walk(box);
   // du texte posé à nu (sans paragraphe) devient un paragraphe
-  [...box.childNodes].forEach((c) => { if (c.nodeType === 3 && c.data.trim()) { const p = document.createElement("p"); c.replaceWith(p); p.append(c); } else if (c.nodeType === 1 && /^(STRONG|B|EM|I|U|A|BR)$/.test(c.tagName)) { const p = document.createElement("p"); c.replaceWith(p); p.append(c); } });
+  [...box.childNodes].forEach((c) => { if (c.nodeType === 3 && c.data.trim()) { const p = doc.createElement("p"); c.replaceWith(p); p.append(c); } else if (c.nodeType === 1 && /^(STRONG|B|EM|I|U|A|BR|SPAN|MARK)$/.test(c.tagName)) { const p = doc.createElement("p"); c.replaceWith(p); p.append(c); } });
   return box.innerHTML;
 }
 // un texte collé : des paragraphes simples, sans les styles d'ailleurs

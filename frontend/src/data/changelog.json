@@ -1,6 +1,27 @@
 {
- "version": "1.4.12",
+ "version": "1.4.13",
  "patches": [
+  {
+   "v": "1.4.13",
+   "date": "2026-12-07",
+   "title": "Manuscrit : on écrit dans un livre",
+   "groups": {
+    "Nouveau": [
+     "Manuscrit est refait : un manuscrit est un livre d'Alexandrie. Il a sa jaquette, sa reliure (Dorée, Cuir de nuit, Grimoire…) ou devient un Codex. On le choisit en le créant, et « Relier » ouvre l'atelier complet quand on veut.",
+     "On écrit directement dans les pages : une page au téléphone, une double page à l'ordinateur. Quand la page est pleine, elle tourne toute seule, avec son bruit ; au doigt, la feuille suit le geste.",
+     "Trois façons d'écrire : Livre (les pages), Machine à écrire (la feuille sort du rouleau et remonte, la ligne tapée reste à la même hauteur, avec le bruit des touches) et Fluide (le texte continue sans pages).",
+     "Les chapitres sont des onglets au bord des pages. Un seul bandeau en haut, un rail de boutons nommés (Plan, Papier, Texte, Musique, Images, Publier, Lire), une barre d'écriture seulement pendant qu'on écrit, et une bulle sur la sélection.",
+     "La taille du texte se règle de 10 à 48 px pour tout le livre, et de 8 à 96 px pour un passage sélectionné, au pixel près.",
+     "Papier : l'intérieur du livre se choisit parmi les identités d'Alexandrie (papier, encre, polices), avec une réglure (ligné, quadrillé, pointillé) qui suit la taille du texte.",
+     "Musique : des ambiances (pluie, feu de bois, vent), la Radio de la Station et la recherche YouTube ; la musique continue en écrivant et en tournant les pages.",
+     "Images : ajouter, remplacer, redimensionner ou retirer une image en deux gestes, Illustrer depuis la sélection, insérer une vidéo YouTube. Corriger remet la typographie française d'aplomb.",
+     "Publier chapitre par chapitre (Brouillon, Sur ta Station, Soutiens), puis « Sortir le livre ». « Lire » ouvre le manuscrit dans le lecteur d'Alexandrie."
+    ],
+    "Sécurité": [
+     "Le texte d'un manuscrit est nettoyé dans un document inerte : rien ne se charge ni ne s'exécute pendant le nettoyage, et seules des images sûres sont gardées. Coller n'apporte que du texte."
+    ]
+   }
+  },
   {
    "v": "1.4.12",
    "date": "2026-12-07",
