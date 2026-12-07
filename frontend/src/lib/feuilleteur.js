@@ -16,7 +16,7 @@ function noiseBuf(c) { if (nb) return nb; const n = c.sampleRate * 1.5; const b 
 const S = { f: 2600, g: 1, q: 0.7 };
 
 export function createFeuilleteur(o) {
-  const V = { leaves: [], items: [], flipped: 0, focus: "L", pw: 0, ph: 0, anim: 0, drag: null, busy: false, narrow: false, spineX: 0, z: { s: 1, x: 0, y: 0 }, dead: false, rus: null, sound: o.sound !== false };
+  const V = { gen: 0, leaves: [], items: [], flipped: 0, focus: "L", pw: 0, ph: 0, anim: 0, drag: null, busy: false, narrow: false, spineX: 0, z: { s: 1, x: 0, y: 0 }, dead: false, rus: null, sound: o.sound !== false };
   const body = o.host; body.classList.add("lb-body");
   const dark = el("div", "lb-amb-dark"); const wrap = el("div", "lb-bwrap"); const book = el("div", "lb-book"); wrap.append(book);
   const lamp = el("div", "lb-amb-lamp"); const hint = el("div", "lb-hint"); hint.textContent = "Touche la couverture ou glisse pour l'ouvrir";
@@ -124,7 +124,7 @@ export function createFeuilleteur(o) {
       setLeaf(lf, p, dir); castShadow(lf, p); if (k < 1) V.anim = requestAnimationFrame(step); else { lf.drag = false; setLeaf(lf, to, dir); cast.style.opacity = 0; settle(lf, to, dir); done && done(); } };
     V.anim = requestAnimationFrame(step);
   }
-  function settle(lf, to, dir) { const amp = 1.5; const t0 = performance.now(); const step = (now) => { if (V.dead) return; const t = (now - t0) / 1000; if (t > 0.45 || lf.drag) { setLeaf(lf, lf.p, dir); return; } setLeaf(lf, to, dir, amp * Math.sin(t * 26) * Math.exp(-t * 9) * (to ? 1 : -1)); requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  function settle(lf, to, dir) { const amp = 1.5; const t0 = performance.now(); const g = V.gen; const step = (now) => { if (V.dead || V.gen !== g) return; const t = (now - t0) / 1000; if (t > 0.45 || lf.drag) { setLeaf(lf, lf.p, dir); return; } setLeaf(lf, to, dir, amp * Math.sin(t * 26) * Math.exp(-t * 9) * (to ? 1 : -1)); requestAnimationFrame(step); }; requestAnimationFrame(step); }
   // une page tapée pendant qu'une autre tourne : la première se pose aussitôt, la suivante part
   let queued = 0;
   function afterTurn(fwd, landed) { V.busy = false; book.classList.remove("dragging"); restShift(); updateZ(); report(); if (landed) pageLand(); lampFollow(); fillSoon();
@@ -142,7 +142,7 @@ export function createFeuilleteur(o) {
     if (V.narrow && V.flipped > 0 && V.flipped < n && V.focus === "L" && usable(sideItem(V.flipped, "R"))) { V.focus = "R"; restShift(true); report(); sfx.rustle(0.25); lampFollow(); return; } flip(1); }
   function readPrev() { resetZoom(); const n = V.leaves.length; if (V.busy) { flip(-1); return; }
     if (V.narrow && V.flipped > 0 && V.flipped < n && V.focus === "R" && usable(sideItem(V.flipped, "L"))) { V.focus = "L"; restShift(true); report(); sfx.rustle(0.25); lampFollow(); return; } flip(-1); }
-  function goToPage(p, quiet) { V.flipped = clamp(leafForPage(p), 0, V.leaves.length); const L = sideItem(V.flipped, "L"); V.focus = usable(L) && L.i === p ? "L" : "R";
+  function goToPage(p, quiet) { V.gen++; cancelAnimationFrame(V.anim); V.busy = false; queued = 0; if (cast) cast.style.opacity = 0; book.classList.remove("dragging"); V.flipped = clamp(leafForPage(p), 0, V.leaves.length); const L = sideItem(V.flipped, "L"); V.focus = usable(L) && L.i === p ? "L" : "R";
     V.leaves.forEach((lf, i) => setLeaf(lf, i < V.flipped ? 1 : 0)); restShift(); updateZ(); report(); if (!quiet) pageLand(); fillNear(); }
   function report() {
     updateStacks(); const vis = visibleItems().filter(Boolean); let pg = vis.filter((v) => v.kind === "page").map((v) => v.i);

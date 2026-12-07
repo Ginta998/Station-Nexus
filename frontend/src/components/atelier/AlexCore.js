@@ -8,7 +8,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { playPageTurn } from "@/lib/sound";
 import { createFeuilleteur } from "@/lib/feuilleteur";
 import { paginer, pageNode } from "@/lib/paginer";
-import { IoBulbOutline, IoBookOutline, IoTabletPortraitOutline, IoChatboxEllipsesOutline, IoTextOutline, IoColorWandOutline, IoDocumentTextOutline } from "react-icons/io5";
+import { IoBulbOutline, IoBookOutline, IoTabletPortraitOutline, IoChatboxEllipsesOutline, IoCheckmarkDoneOutline, IoColorWandOutline, IoDocumentTextOutline } from "react-icons/io5";
 import { createPortal } from "react-dom";
 import { IoArrowBack, IoArrowForward, IoClose, IoAdd, IoBookmark, IoBookmarkOutline, IoList, IoSearch, IoStar, IoStarOutline, IoOpenOutline, IoImageOutline, IoMusicalNotes, IoPlay, IoPause, IoLogoYoutube, IoCreateOutline, IoTrashOutline, IoCloudUploadOutline, IoHeart, IoHeartOutline, IoExpandOutline, IoContractOutline, IoImagesOutline } from "react-icons/io5";
 import { toast } from "sonner";
@@ -22,6 +22,8 @@ import { Controls, Progress, Queue, thumb as ytThumb, coverOf } from "@/componen
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 // le PDF ne se charge qu'au moment de l'export
+// l'icône « au début » : une barre et un chevron, la même que dans le Carnet (aucune autre icône de la Station ne lui ressemble)
+const ToStart = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6" /></svg>;
 export const exportBook = (...a) => import("@/lib/exportPdf").then((m) => m.exportBook(...a));
 import { ROOMS, TYPES, parseBook, readingTime, figPrefix } from "@/data/alexandrie/meta";
 import { EditionCover, EditionSpine, edOf, edCls, Etui as EtuiPrev } from "@/components/atelier/AlexEdition";
@@ -1178,8 +1180,9 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
         {radio?.pl && !radio.pub && <button className="ax-rb ax-rb-sq" onClick={radio.next} title="Morceau suivant" data-testid="alex-music-next"><IoPlaySkipForward size={15} /></button>}
         {onAddVideo && <button className={"ax-rb" + (vid ? " on" : "")} onClick={() => { setVid((v) => !v); setToc(false); setMusic(false); setNotes(false); }} aria-expanded={vid} title="Ajouter une vidéo YouTube à cette page" data-testid="alex-addvid"><IoLogoYoutube size={15} /> <span>Vidéo</span></button>}
         {!noPdf && <button className="ax-rb" onClick={() => exportBook(book, cover, bookNotes(at, book.id, pages))} title="Exporter le livre en PDF, avec tes notes" data-testid="alex-pdf"><IoPrintOutline size={15} /> <span>PDF</span></button>}
-        {onFix && !fix && <button className="ax-rb" onClick={() => { sfx?.("select"); setFix(true); setToc(false); setNotes(false); setMusic(false); setVid(false); }} title="Corriger le texte directement dans le livre" data-testid="alex-fix"><IoTextOutline size={15} /> <span>Corriger</span></button>}
+        {onFix && !fix && <button className="ax-rb" onClick={() => { sfx?.("select"); setFix(true); setToc(false); setNotes(false); setMusic(false); setVid(false); }} title="Corriger le texte directement dans le livre" data-testid="alex-fix"><IoCheckmarkDoneOutline size={15} /> <span>Corriger</span></button>}
         {onEditChapter && <button className="ax-rb" onClick={() => onEditChapter(chIdxAt())} title="Modifier ce chapitre ici même" data-testid="alex-edit-chapter"><IoDocumentTextOutline size={15} /> <span>Modifier</span></button>}
+        <button className="ax-rb ax-rb-sq" onClick={() => { sfx?.("select"); if (lbR.current) lbR.current.goTo(0); else setPage(0); }} disabled={lbOn ? !!lbInfo?.atStart || lbInfo?.first === 0 : page === 0} title="Revenir au début du livre" aria-label="Revenir au début du livre" data-testid="alex-start"><ToStart /></button>
         {lbOn && window.innerWidth >= 820 && <button className={"ax-rb ax-rb-sq" + (onePage ? " on" : "")} onClick={() => setOnePage((v) => !v)} title={onePage ? "Voir le livre ouvert sur deux pages" : "Une page à la fois"} aria-pressed={onePage} data-testid="alex-onepage">{onePage ? <IoTabletPortraitOutline size={15} /> : <IoBookOutline size={15} />}</button>}
         {lbOn && <button className={"ax-rb ax-rb-sq" + (amb !== "station" ? " on" : "")} onClick={() => setAmb((a) => AMBS[(AMBS.findIndex((x) => x[0] === a) + 1) % AMBS.length][0])} title={`Ambiance de lecture : ${AMBS.find((x) => x[0] === amb)?.[1]}`} data-testid="alex-amb"><IoBulbOutline size={15} /></button>}
         <span className="ax-aa-wrap">

@@ -1,6 +1,20 @@
 {
- "version": "1.4.4",
+ "version": "1.4.5",
  "patches": [
+  {
+   "v": "1.4.5",
+   "date": "2026-12-07",
+   "title": "Revenir au début d'un livre ou d'un carnet, d'un geste",
+   "groups": {
+    "Nouveau": [
+     "Un bouton « Revenir au début » dans Alexandrie et dans le Carnet : la première page, d'un geste, sans tourner toutes les pages."
+    ],
+    "Corrigé": [
+     "Aller directement à une page pendant qu'une autre finissait de se poser pouvait laisser une ancienne page affichée à gauche.",
+     "Alexandrie : le bouton « Corriger » avait la même icône que « Confort de lecture » ; il a maintenant la sienne."
+    ]
+   }
+  },
   {
    "v": "1.4.4",
    "date": "2026-12-07",
