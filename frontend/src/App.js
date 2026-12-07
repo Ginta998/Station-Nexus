@@ -82,17 +82,24 @@ function PushClickNav() {
   return null;
 }
 
+const FLASHY = new Set(["hud", "warp", "eclipse", "kanji", "pulse", "towers", "slash", "hanabi"]);
 function IntroGate() {
   const [show, setShow] = useState(false);
   const [config, setConfig] = useState(null);
   const qc = useQueryClient();
 
   useEffect(() => {
+    // Un seul écran d'ouverture par entrée : l'intro ne se joue qu'une fois par visite, seulement sur l'accueil,
+    // jamais quand l'Atelier (qui a son splash) ou une entrée de Station (sa matérialisation) prend le relais.
+    const skip = () => { try { sessionStorage.setItem("sx_intro_shown", "1"); } catch (_) { /* rien */ } markEntered(); };
     if (sessionStorage.getItem("sx_intro_shown") === "1") { markEntered(); return; }
-    // L'Atelier a son propre splash : jamais l'intro publique par-dessus
-    if (window.location.pathname.startsWith("/atelier")) { markEntered(); return; }
-    if (localStorage.getItem("sx_intro_off") === "1") { markEntered(); return; }
-    if (startTarget() === "atelier" && window.location.pathname === "/" && !sessionStorage.getItem("sx_start_done")) { markEntered(); return; }
+    if (window.location.pathname !== "/") { skip(); return; }
+    if (localStorage.getItem("sx_intro_off") === "1") { skip(); return; }
+    if (sessionStorage.getItem("nx_entree")) { skip(); return; }
+    if (startTarget() === "atelier" && !sessionStorage.getItem("sx_start_done")) { skip(); return; }
+    // une entrée demandée pendant l'intro l'interrompt (jamais deux ouvertures l'une après l'autre)
+    const stop = () => { skip(); setShow(false); };
+    window.addEventListener("nx-entree", stop);
 
     // Prefetch the Home data + warm poster images while the intro animation plays,
     // so the launcher appears instantly (no loading spinner) once the intro ends.
@@ -106,9 +113,11 @@ function IntroGate() {
       .then((s) => {
         let type = s.intro_type || "tengoku";
         const hasVideo = !!s.intro_has_video;
+        // les anciennes intros à éclairs (tempête, onde, colonnes, sabre, explosion, hyperespace…) ne sont plus tirées au sort :
+        // elles clignotaient trop fort. Choisies une par une dans les réglages, elles restent possibles.
         if (type === "random") {
           const hidden = s.intro_hidden || [];
-          const pool = INTROS.filter((i) => !hidden.includes(i.key)).map((i) => i.key);
+          const pool = INTROS.filter((i) => !hidden.includes(i.key) && !FLASHY.has(i.key)).map((i) => i.key);
           if (hasVideo) pool.push("video");
           type = pool.length ? pool[Math.floor(Math.random() * pool.length)] : "tengoku";
         }
@@ -116,6 +125,7 @@ function IntroGate() {
         setShow(true);
       })
       .catch(() => {});
+    return () => window.removeEventListener("nx-entree", stop);
     // eslint-disable-next-line
   }, []);
 

@@ -6,7 +6,7 @@ import {
   IoListOutline, IoLogoYoutube, IoMusicalNotesOutline, IoPlaySkipBackOutline, IoScanOutline, IoShareOutline, IoTextOutline, IoTrashOutline, IoDocumentTextOutline,
   IoCheckmark, IoArrowUndo, IoArrowRedo, IoSparklesOutline, IoSwapHorizontal, IoRainyOutline, IoFlameOutline, IoCloudyOutline, IoColorPaletteOutline,
 } from "react-icons/io5";
-import { Reader, Rail, Face, SpineDialog, CoverDialog, ReaderMusic, htmlToAlexBlocks, useSpineFont } from "@/components/atelier/AlexCore";
+import { Reader, Rail, CoverDialog, ReaderMusic, JaquetteFields, JaqPreview, jaqClean, htmlToAlexBlocks, useSpineFont } from "@/components/atelier/AlexCore";
 import { labConfirm } from "@/components/atelier/LabDialog";
 import { JAQ_PRESETS, RELIURES, CODEX_TEX, cxTex, cxFam } from "@/lib/jaquette";
 import { THEMES as LOOKS, THEME_INFO as LOOK_INFO, lookFrom, WEB_FONTS, fontHref } from "@/data/alexandrie/looks";
@@ -39,9 +39,9 @@ export function useAtelierStore(at) {
   const scenes = useMemo(() => new Map((at.items || []).filter((i) => i.kind === "scene" && i.fields?.ms).map((i) => [i.id, i])), [at.items]);
   return {
     list, scenes, universes: at.universes || [],
-    async createMs({ title, structure, goal, daily, universe_id, jaq, look }) {
-      const st = STRUCTURES.find((s) => s.k === structure) || STRUCTURES[0];
-      const ms = await at.createItem({ kind: "document", title, universe_id: universe_id || null, fields: { manuscrit: { v: 2, plan: [], goal, daily, stats: {}, hue: Math.floor(Math.random() * 360), jaq: jaq || null, look: look || "" } } });
+    async createMs({ title, goal, daily, universe_id, jaq, look, paper, lines }) {
+      const st = STRUCTURES[0];
+      const ms = await at.createItem({ kind: "document", title, universe_id: universe_id || null, fields: { manuscrit: { v: 2, plan: [], goal, daily, stats: {}, hue: Math.floor(Math.random() * 360), jaq: jaq || null, look: look || "", paper: paper || {}, lines: lines || "" } } });
       const plan = [];
       for (const [t, x] of st.plan) {
         if (t === "sc") { const sc = await at.createItem({ kind: "scene", title: x, content: "<p></p>", universe_id: universe_id || null, fields: { ms: ms.id } }); plan.push({ id: sc.id, type: "scene", title: x, status: "idee" }); }
@@ -63,10 +63,10 @@ export function useMemoryStore(seed) {
   const put = (fn) => setState((s) => { const n = fn(s); ref.current = n; return n; });
   return {
     list: state.list, scenes: state.scenes, universes: [], demo: true,
-    async createMs({ title, structure, goal, daily, jaq, look }) {
-      const st = STRUCTURES.find((s) => s.k === structure) || STRUCTURES[0]; const sc = new Map(ref.current.scenes); const plan = [];
+    async createMs({ title, goal, daily, jaq, look, paper, lines }) {
+      const st = STRUCTURES[0]; const sc = new Map(ref.current.scenes); const plan = [];
       for (const [t, x] of st.plan) { if (t === "sc") { const id = uid(); sc.set(id, { id, kind: "scene", title: x, content: "<p></p>", fields: { ms: "" } }); plan.push({ id, type: "scene", title: x, status: "idee" }); } else plan.push({ id: uid(), type: t === "part" ? "part" : "chapter", title: x }); }
-      const ms = { id: uid(), kind: "document", title, updated_at: new Date().toISOString(), fields: { manuscrit: { v: 2, plan, goal, daily, stats: {}, hue: 200, jaq: jaq || null, look: look || "" } } };
+      const ms = { id: uid(), kind: "document", title, updated_at: new Date().toISOString(), fields: { manuscrit: { v: 2, plan, goal, daily, stats: {}, hue: 200, jaq: jaq || null, look: look || "", paper: paper || {}, lines: lines || "" } } };
       put((s) => ({ list: [ms, ...s.list], scenes: sc })); return ms;
     },
     async saveMs(ms) { const m = { ...ms, updated_at: new Date().toISOString() }; put((s) => ({ ...s, list: s.list.map((x) => (x.id === m.id ? m : x)) })); return m; },
@@ -85,7 +85,7 @@ export function msBook(ms, scenes) {
   const M = ms.fields.manuscrit; const jaq = M.jaq || {};
   // un manuscrit en cours n'est pas « à compléter » : c'est un livre qui s'écrit
   return { id: "ms:" + ms.id, msId: ms.id, mine: true, title: ms.title || "Sans titre", sub: M.sub || "", room: "atelier", type: "recit", cote: "MS", house: "MANUSCRIT", kind: "ROMAN",
-    n: msWords(ms, scenes), words: Math.max(2001, msWords(ms, scenes)), format: jaq.format === "codex" ? "codex" : "livre", spine: jaq, color: M.hue ?? 12, ...(M.look ? { look: { theme: M.look } } : {}) };
+    n: msWords(ms, scenes), words: Math.max(2001, msWords(ms, scenes)), format: jaq.format === "codex" ? "codex" : "livre", spine: jaq, color: M.hue ?? 12, ...(paperSpec(M) ? { look: paperSpec(M) } : {}) };
 }
 // une vidéo posée dans le texte devient un lien que le lecteur d'Alexandrie sait lire
 const forReader = (html) => String(html || "").replace(/<figure[^>]*data-yt="([\w-]{11})"[^>]*>[\s\S]*?(?:<figcaption>([\s\S]*?)<\/figcaption>)?[\s\S]*?<\/figure>/g, (m, id, cap) => `<p><a href="https://youtu.be/${id}">https://youtu.be/${id}</a> ${cap || ""}</p>`);
@@ -115,12 +115,11 @@ export function ManuscritStudio({ store, radio = null, startId = null }) {
 
 /* ---------- L'étagère : des livres, comme dans Alexandrie ---------- */
 function Shelf({ store, onOpen, onRead }) {
-  const [neu, setNeu] = useState(false); const [relier, setRelier] = useState(null); const [cover, setCover] = useState(null);
+  const [neu, setNeu] = useState(false); const [relier, setRelier] = useState(null);
   const books = useMemo(() => store.list.map((m) => msBook(m, store.scenes)), [store.list, store.scenes]);
   const covers = useMemo(() => Object.fromEntries(store.list.map((m) => [msBook(m, store.scenes).id, m.fields.manuscrit.cover || ""])), [store.list]); // eslint-disable-line react-hooks/exhaustive-deps
   const [sel, setSel] = useState(() => books[0]?.id || null);
   const b = books.find((x) => x.id === sel) || books[0] || null; const ms = b ? store.list.find((m) => m.id === b.msId) : null;
-  const save = (m, patch) => store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...patch } } }).catch(() => toast.error("Le manuscrit n'a pas pu être enregistré"));
   const del = async () => { if (!ms) return; if (!(await labConfirm(`Supprimer « ${ms.title} » et ses ${fmtN(b.n)} mots ?`))) return; await store.removeMs(ms); setSel(null); toast("Manuscrit supprimé"); };
   const M = ms?.fields.manuscrit; const chs = M ? (M.plan || []).filter((x) => x.type === "chapter") : []; const pub = chs.filter((c) => c.state && c.state !== "brouillon").length;
   return (
@@ -144,56 +143,126 @@ function Shelf({ store, onOpen, onRead }) {
             <div className="msx-acts">
               <button className="msx-pri" onClick={() => onOpen(ms.id)} data-testid="ms-write"><IoCreateOutline size={16} /> Écrire</button>
               <button className="ax-ghost" onClick={() => onRead(ms.id)}><IoBookOutline size={15} /> Lire</button>
-              <button className="ax-ghost" onClick={() => setRelier(ms)} data-testid="ms-relier"><IoColorPaletteOutline size={15} /> Relier</button>
-              <button className="ax-ghost" onClick={() => setCover(ms)}><IoImageOutline size={15} /> Couverture</button>
+              <button className="ax-ghost" onClick={() => setRelier(ms)} data-testid="ms-relier"><IoColorPaletteOutline size={15} /> Relier : livre et papier</button>
               <button className="ax-ghost" onClick={del}><IoTrashOutline size={15} /> Supprimer</button>
             </div>
           </div>
         </div>
       )}
-      {neu && <NewMs store={store} onClose={() => setNeu(false)} onDone={(m) => { setNeu(false); onOpen(m.id); }} />}
-      {relier && <SpineDialog b={msBook(relier, store.scenes)} current={relier.fields.manuscrit.jaq} cover={relier.fields.manuscrit.cover} formats={["livre", "codex"]} heading="RELIER LE MANUSCRIT · 装丁" resetLabel="Reliure d'origine"
-        onClose={() => setRelier(null)} onSave={(sp) => { save(relier, { jaq: sp }); setRelier(null); toast("Manuscrit relié"); }} />}
-      {cover && <CoverDialog b={msBook(cover, store.scenes)} current={cover.fields.manuscrit.cover || ""} onClose={() => setCover(null)} onSave={(u) => { save(cover, { cover: u || "" }); setCover(null); }} />}
+      {neu && <BookAtelier store={store} onClose={() => setNeu(false)} onDone={(m) => { setNeu(false); onOpen(m.id); }} />}
+      {relier && <BookAtelier store={store} ms={relier} onClose={() => setRelier(null)} onDone={() => setRelier(null)} />}
     </section>
   );
 }
 
-function NewMs({ store, onClose, onDone }) {
-  const [title, setTitle] = useState(""); const [st, setSt] = useState("actes"); const [goal, setGoal] = useState(80000); const [daily, setDaily] = useState(500);
-  const [uni, setUni] = useState(""); const [busy, setBusy] = useState(false); const [jaq, setJaq] = useState(() => ({ format: "livre", ...JAQ_PRESETS[0].v }));
-  const go = async (e) => { e.preventDefault(); if (busy) return; setBusy(true);
-    try { const m = await store.createMs({ title: title.trim() || "Sans titre", structure: st, goal: Math.max(0, Math.min(2000000, Number(goal) || 0)), daily: Math.max(0, Math.min(20000, Number(daily) || 0)), universe_id: uni, jaq }); onDone(m); }
-    catch (_) { toast.error("Le manuscrit n'a pas pu être créé"); setBusy(false); } };
-  const b = { id: "ms:new", title: title.trim() || "Ton livre", room: "atelier", mine: true, kind: "ROMAN", house: "MANUSCRIT", format: jaq.format, spine: jaq, words: 6000, cote: "MS" };
-  useSpineFont(jaq.font);
-  const model = (k, label, hint, v, sw) => { const on = Object.entries(v).every(([kk, x]) => (jaq[kk] || "") === x); return <button type="button" key={k} className={on ? "on" : ""} onClick={() => setJaq(v)} title={hint} data-testid={`ms-model-${k}`}><i style={sw} /><b>{label}</b><small>{hint}</small></button>; };
+/* ---------- Le papier : tout ce qu'on a (couleurs, textures d'Alexandrie, âge, réglure, identités) ---------- */
+export const PTONES = [["blanc", "Blanc", "#fbfaf6"], ["creme", "Crème", "#f3ecdd"], ["ivoire", "Ivoire", "#efe6cf"], ["vieilli", "Vieilli", "#ead9b8"], ["sepia", "Sépia", "#e3cfa8"], ["kraft", "Kraft", "#c9a77c"],
+  ["gris", "Gris perle", "#dcd9d2"], ["bleu", "Bleuté", "#e3e9ee"], ["rose", "Rosé", "#f1e2dc"], ["vert", "Vert d'eau", "#e2e8da"], ["ardoise", "Ardoise", "#2b2f35"], ["nuit", "Encre de nuit", "#16130f"], ["noir", "Noir", "#1c1b1d"]];
+export const PTEX = [["plain", "Lisse"], ["grain", "Grain"], ["laid", "Vergé"], ["fiber", "Fibres"], ["canvas", "Toile"], ["washi", "Washi"], ["frost", "Glacé"], ["watercolor", "Aquarelle"], ["sand", "Sable"], ["news", "Journal"],
+  ["fog", "Brume"], ["vignette", "Bords sombres"], ["candle", "Bougie"], ["film", "Pellicule"], ["screen", "Trame"], ["scan", "Écran"], ["stars", "Étoiles"], ["nebula", "Nébuleuse"], ["deco", "Art déco"], ["rig", "Plaque"], ["circle", "Cercle"]];
+export const PAGES_AGE = [[0, "Neuf"], [1, "Un peu jauni"], [2, "Ancien"]];
+const lumOf = (h) => { const n = parseInt(String(h).slice(1), 16); return ((n >> 16 & 255) * 0.299 + (n >> 8 & 255) * 0.587 + (n & 255) * 0.114) / 255; };
+const mix = (h, k) => { const n = parseInt(String(h).slice(1), 16); const f = (v) => Math.round(Math.max(0, Math.min(255, k < 0 ? v * (1 + k) : v + (255 - v) * k))).toString(16).padStart(2, "0"); return "#" + f(n >> 16 & 255) + f(n >> 8 & 255) + f(n & 255); };
+// l'identité de la page (celle du lecteur d'Alexandrie) : une identité choisie, retouchée par le papier
+export function paperSpec(M) {
+  const P = M.paper || {}; const over = {}; const t = PTONES.find((x) => x[0] === P.tone);
+  if (t) { const dark = lumOf(t[2]) < 0.4; Object.assign(over, { p: t[2], p2: mix(t[2], dark ? 0.06 : -0.06), p3: mix(t[2], dark ? 0.12 : -0.15), ink: dark ? "#ece6d9" : "#211c15", ink2: dark ? "#a9a294" : "#6a5f4e" }); }
+  if (P.tex) over.tex = P.tex;
+  if (!M.look && !Object.keys(over).length) return null;
+  if (!M.look) Object.assign(over, { d: "Cormorant Garamond", r: "Spectral" });
+  return { theme: M.look || undefined, over };
+}
+const sampleHtml = (title) => `<p class="k">CHAPITRE 1</p><h4>${esc(title || "Ton livre")}</h4><p>La pluie tombait depuis trois jours sur la ville basse. Les néons des enseignes se dédoublaient dans les flaques, et personne ne levait plus les yeux.</p><p>Elle avait appris à se méfier des choses qui étaient en approche.</p>`;
+
+// la page telle qu'elle sera : papier, texture, âge, réglure, encre et polices
+function PagePreview({ M, title, two = true }) {
+  const look = lookFrom(paperSpec(M) || { theme: "", over: {} }); const codex = M.jaq?.format === "codex"; const cxT = codex ? cxTex(M.jaq) : "";
+  const st = look ? { "--paper": look.p, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"` } : {};
+  const page = (k) => <div key={k} className={"msb-pg" + (look ? ` tex-${look.tex}` : "") + (codex ? ` cx cxt-${cxT}` : "") + ` age-${(M.paper || {}).age || 0}` + (M.lines ? ` ln-${M.lines}` : "") + (k ? " r" : " l")} style={st} dangerouslySetInnerHTML={{ __html: k ? `<p>Il éteignit sa lampe. Dans le noir, les phares de la rame ne faisaient aucune ombre.</p><p>— Qui est là ? demanda-t-il.</p><i class="n">2</i>` : sampleHtml(title) + '<i class="n">1</i>' }} />;
+  return <div className={"msb-book" + (two ? "" : " one")}>{page(0)}{two && page(1)}</div>;
+}
+
+// le papier, choisi comme dans le Carnet (sert dans l'atelier du livre et dans le panneau « Papier »)
+function PaperFields({ M, set }) {
+  const P = M.paper || {}; const codex = M.jaq?.format === "codex"; const look = lookFrom(paperSpec(M) || { theme: "", over: {} });
+  const setP = (k, v) => set({ paper: { ...P, [k]: v } });
+  if (codex) return <><p className="msx-m">Un Codex a des pages de verre : leur matière (Lames, Cristal, Strates, Circuit…) se choisit dans « Le livre ».</p>
+    <Lab>LA RÉGLURE</Lab><div className="msx-chips">{[["", "Uni"], ["ligne", "Ligné"], ["quadrille", "Quadrillé"], ["points", "Pointillé"]].map(([k, n]) => <Chip key={k || "u"} on={(M.lines || "") === k} onClick={() => set({ lines: k })}>{n}</Chip>)}</div></>;
+  const base = look?.p || "#f3ecdd";
+  return (
+    <>
+      <Lab>LA COULEUR DU PAPIER</Lab>
+      <div className="msb-tones">
+        <button className={!P.tone ? "on" : ""} onClick={() => setP("tone", "")} title="Celle de l'intérieur choisi"><i style={{ background: M.look ? (LOOKS[M.look]?.p || base) : "#f3ecdd" }} /><span>Auto</span></button>
+        {PTONES.map(([k, n, c]) => <button key={k} className={P.tone === k ? "on" : ""} onClick={() => setP("tone", k)} data-testid={`ms-tone-${k}`}><i style={{ background: c }} /><span>{n}</span></button>)}
+      </div>
+      <Lab>LA TEXTURE</Lab>
+      <div className="msb-texs">
+        <button className={!P.tex ? "on" : ""} onClick={() => setP("tex", "")}><i className={"tex-" + (M.look ? LOOKS[M.look]?.tex || "plain" : "plain")} style={{ "--paper": base }} /><span>Auto</span></button>
+        {PTEX.map(([k, n]) => <button key={k} className={P.tex === k ? "on" : ""} onClick={() => setP("tex", k)} data-testid={`ms-tex-${k}`}><i className={"tex-" + k} style={{ "--paper": base, "--acc": look?.acc || "#7a1a1a" }} /><span>{n}</span></button>)}
+      </div>
+      <Lab>L'ÂGE DU PAPIER</Lab>
+      <div className="msx-chips">{PAGES_AGE.map(([k, n]) => <Chip key={k} on={(P.age || 0) === k} onClick={() => setP("age", k)} tid={`ms-age-${k}`}>{n}</Chip>)}</div>
+      <Lab>LA RÉGLURE</Lab>
+      <div className="msx-chips">{[["", "Uni"], ["ligne", "Ligné"], ["quadrille", "Quadrillé"], ["points", "Pointillé"]].map(([k, n]) => <Chip key={k || "u"} on={(M.lines || "") === k} onClick={() => set({ lines: k })} tid={`ms-lines-${k || "uni"}`}>{n}</Chip>)}</div>
+      <p className="msx-m">Les lignes suivent la taille de ton texte.</p>
+      <Lab>L'INTÉRIEUR · POLICES, ENCRE, ORNEMENTS</Lab>
+      <p className="msx-m">Les identités des livres d'Alexandrie. Choisir une identité reprend son papier ; tu peux ensuite en changer la couleur et la texture.</p>
+      <div className="msx-looks">
+        <button className={!M.look ? "on" : ""} onClick={() => set({ look: "", paper: { age: P.age || 0 } })} data-testid="ms-look-none"><i style={{ background: "#f3ecdd", color: "#211c15" }}>Aa</i><b>Classique</b><small>Papier crème, Spectral</small></button>
+        {Object.entries(LOOKS).map(([k, L]) => <button key={k} className={M.look === k ? "on" : ""} onClick={() => set({ look: k, paper: { age: P.age || 0 } })} data-testid={`ms-look-${k}`}><i style={{ background: L.p, color: L.ink, fontFamily: `"${L.d}"`, borderBottom: `3px solid ${L.acc}` }}>Aa</i><b>{k[0].toUpperCase() + k.slice(1)}</b><small>{LOOK_INFO[k] || ""}</small></button>)}
+      </div>
+    </>
+  );
+}
+
+/* ---------- L'atelier du livre : créer un manuscrit, ou le relier à neuf, en le voyant ---------- */
+const QUICK = [
+  ...JAQ_PRESETS.filter((x) => x.k !== "cassette").map((x) => ({ k: x.k, n: x.label, h: x.hint, v: { format: "livre", ...x.v }, sw: { background: x.v.color, borderTop: x.v.bande === "oui" ? `5px solid ${x.v.bandeC}` : undefined } })),
+  ...RELIURES.map((r) => ({ k: "rel-" + r.k, n: r.label, h: r.hint, v: { format: "livre", reliure: r.k }, sw: { background: r.sw } })),
+  ...CODEX_TEX.map((x) => ({ k: "cx-" + x.k, n: "Codex · " + x.label, h: x.hint, v: { format: "codex", codex: x.k }, sw: { background: x.sw } })),
+];
+function BookAtelier({ store, ms = null, onClose, onDone }) {
+  const M0 = ms?.fields.manuscrit || {};
+  const [d, setD] = useState(() => ({ title: ms?.title || "", jaq: M0.jaq || { format: "livre", ...JAQ_PRESETS[0].v }, look: M0.look || "", paper: M0.paper || {}, lines: M0.lines || "", cover: M0.cover || "", goal: M0.goal ?? 80000 }));
+  const [open, setOpen] = useState(ms ? "papier" : "titre"); const [view, setView] = useState(ms ? "page" : "livre"); const [busy, setBusy] = useState(false); const [coverDlg, setCoverDlg] = useState(false);
+  const set = (o) => setD((x) => ({ ...x, ...o }));
+  const setSp = (f) => setD((x) => ({ ...x, jaq: typeof f === "function" ? f(x.jaq) : f }));
+  useSpineFont(d.jaq.font);
+  const b = { id: ms ? "ms:" + ms.id : "ms:new", title: d.title.trim() || "Ton livre", room: "atelier", mine: true, kind: "ROMAN", house: "MANUSCRIT", format: d.jaq.format === "codex" ? "codex" : "livre", spine: d.jaq, words: 6000, cote: "MS" };
+  const Mv = { jaq: d.jaq, look: d.look, paper: d.paper, lines: d.lines };
+  const sec = (k, label, sum, body, v) => (
+    <div className={"msb-sec" + (open === k ? " open" : "")} key={k}>
+      <button className="msb-h" onClick={() => { setOpen(open === k ? null : k); if (v) setView(v); }} data-testid={`ms-sec-${k}`}><b>{label}</b><span>{sum}</span><IoChevronDown size={16} /></button>
+      {open === k && <div className="msb-b">{body}</div>}
+    </div>);
+  const tone = PTONES.find((x) => x[0] === d.paper.tone); const tex = PTEX.find((x) => x[0] === d.paper.tex);
+  const save = async () => { if (busy) return; setBusy(true); const title = d.title.trim() || "Sans titre"; const jaq = jaqClean(d.jaq) || { format: "livre" };
+    try {
+      if (ms) { await store.saveMs({ ...ms, title, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, jaq, look: d.look, paper: d.paper, lines: d.lines, cover: d.cover } } }); toast("Livre relié à neuf"); onDone && onDone(ms); }
+      else { const m = await store.createMs({ title, goal: Math.max(0, Math.min(2000000, Number(d.goal) || 0)), daily: 500, jaq, look: d.look, paper: d.paper, lines: d.lines }); if (d.cover) await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, cover: d.cover } } }); onDone && onDone(m); }
+    } catch (_) { toast.error("Le manuscrit n'a pas pu être enregistré"); setBusy(false); } };
   return createPortal(
-    <div className="ax-fiche-wrap sx-pal msx-dlg-bg" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="ax-fiche msx-dlg" onSubmit={go} data-testid="ms-newdlg">
-        <p className="mono ax-fiche-top"><span>NOUVEAU MANUSCRIT · 稿</span><button type="button" onClick={onClose} aria-label="Fermer"><IoClose size={15} /></button></p>
-        <div className="msx-dl">
-          <div className="msx-dprev"><Face b={b} /><small className="mono">{jaq.format === "codex" ? "CODEX" : "LIVRE"}</small></div>
-          <div className="msx-dr">
-            <label className="msx-f"><span className="mono">TITRE</span><input className="ax-in" autoFocus value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} placeholder="Le titre de ton livre" data-testid="ms-title" /></label>
-            <span className="mono msx-fl">LE LIVRE</span>
-            <div className="jq-cards msx-models">
-              {JAQ_PRESETS.filter((x) => !["cassette"].includes(x.k)).map((x) => model(x.k, x.label, x.hint, { format: "livre", ...x.v }, { background: x.v.color, borderTop: x.v.bande === "oui" ? `5px solid ${x.v.bandeC}` : undefined }))}
-              {RELIURES.slice(0, 6).map((r) => model("rel-" + r.k, r.label, r.hint, { format: "livre", reliure: r.k }, { background: r.sw }))}
-              {CODEX_TEX.map((x) => model("cx-" + x.k, "Codex · " + x.label, x.hint, { format: "codex", codex: x.k }, { background: x.sw }))}
-            </div>
-            <p className="msx-hint">Tout se change ensuite : « Relier » ouvre l'atelier complet (jaquette, reliures, étuis, Codex, couverture).</p>
-            <span className="mono msx-fl">STRUCTURE DE DÉPART</span>
-            <div className="msx-structs">{STRUCTURES.map((s) => <button type="button" key={s.k} className={st === s.k ? "on" : ""} onClick={() => setSt(s.k)}><b>{s.n}</b><small>{s.d}</small></button>)}</div>
-            <div className="msx-row">
-              <label className="msx-f"><span className="mono">OBJECTIF (MOTS)</span><input className="ax-in" type="number" min="0" step="1000" value={goal} onChange={(e) => setGoal(e.target.value)} /></label>
-              <label className="msx-f"><span className="mono">PAR JOUR</span><input className="ax-in" type="number" min="0" step="50" value={daily} onChange={(e) => setDaily(e.target.value)} /></label>
-            </div>
-            {store.universes.length > 0 && <label className="msx-f"><span className="mono">UNIVERS</span><select className="ax-in" value={uni} onChange={(e) => setUni(e.target.value)}><option value="">Aucun</option>{store.universes.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>}
-          </div>
-        </div>
-        <div className="ax-acts"><button className="msx-pri" disabled={busy} data-testid="ms-create">{busy ? "…" : "Commencer à écrire"}</button><button type="button" className="ax-ghost" onClick={onClose}>Annuler</button></div>
-      </form>
+    <div className="msb" role="dialog" aria-modal="true" aria-label="L'atelier du livre" data-testid="ms-atelier">
+      <header className="msb-top">
+        <button className="ax-rb msx-ib" onClick={onClose} aria-label="Fermer"><IoArrowBack size={16} /></button>
+        <div className="msx-tt"><span className="mono">{ms ? "RELIER · 装丁" : "NOUVEAU MANUSCRIT · 稿"}</span><b>L'atelier du livre</b></div>
+        <span className="grow" />
+        <button className="msx-pri" onClick={save} disabled={busy} data-testid="ms-create">{busy ? "…" : ms ? "Enregistrer" : "Commencer à écrire"}</button>
+      </header>
+      <div className="msb-prev">
+        <div className="msb-seg" role="tablist"><button className={view === "livre" ? "on" : ""} onClick={() => setView("livre")} data-testid="ms-view-livre">Le livre</button><button className={view === "page" ? "on" : ""} onClick={() => setView("page")} data-testid="ms-view-page">Les pages</button></div>
+        <div className="msb-stage">{view === "livre" ? <JaqPreview b={b} sp={d.jaq} cover={d.cover} big /> : <PagePreview M={Mv} title={d.title.trim()} two={window.innerWidth >= 760} />}</div>
+      </div>
+      <div className="msb-opts">
+        {sec("titre", "Le titre", d.title.trim() || "—", <input className="ax-in msx-wide" autoFocus={!ms} value={d.title} maxLength={160} onChange={(e) => set({ title: e.target.value })} placeholder="Le titre de ton livre" data-testid="ms-title" />, "livre")}
+        {sec("modele", "Modèles prêts", `${QUICK.length} livres`, <div className="jq-cards msx-models">{QUICK.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (d.jaq[kk] || "") === v); return <button type="button" key={x.k} className={on ? "on" : ""} onClick={() => setSp(x.v)} data-testid={`ms-model-${x.k}`}><i style={x.sw} /><b>{x.n}</b><small>{x.h}</small></button>; })}</div>, "livre")}
+        {sec("jaq", "Jaquette, reliure, Codex", d.jaq.format === "codex" ? "Codex" : d.jaq.reliure && d.jaq.reliure !== "aucune" ? "Reliure " + (RELIURES.find((r) => r.k === d.jaq.reliure)?.label || "") : "Jaquette", <JaquetteFields b={b} sp={d.jaq} setSp={setSp} formats={["livre", "codex"]} />, "livre")}
+        {sec("cover", "L'image de couverture", d.cover ? "Choisie" : "Aucune", <><p className="msx-m">Une image de ton Drive, de ton ordinateur ou d'un lien : elle habille la jaquette et la tranche.</p><button className="ax-ghost msx-wide" onClick={() => setCoverDlg(true)}><IoImageOutline size={15} /> {d.cover ? "Changer l'image" : "Choisir une image"}</button>{d.cover && <button className="ax-ghost msx-wide" onClick={() => set({ cover: "" })}><IoTrashOutline size={15} /> Retirer l'image</button>}</>, "livre")}
+        {sec("papier", "Le papier", d.jaq.format === "codex" ? "Pages de verre" : [tone?.[1] || "Auto", tex?.[1] || "", ["Neuf", "Jauni", "Ancien"][d.paper.age || 0], d.look ? d.look[0].toUpperCase() + d.look.slice(1) : ""].filter(Boolean).join(" · "), <PaperFields M={Mv} set={set} />, "page")}
+        {!ms && sec("goal", "Objectif", d.goal ? fmtN(d.goal) + " mots" : "Aucun", <label className="msx-f"><span className="mono">MOTS POUR TOUT LE LIVRE (0 : SANS OBJECTIF)</span><input className="ax-in" type="number" min="0" step="1000" value={d.goal} onChange={(e) => set({ goal: e.target.value })} /></label>)}
+      </div>
+      {coverDlg && <CoverDialog b={b} current={d.cover} onClose={() => setCoverDlg(false)} onSave={(u) => { setCoverDlg(false); set({ cover: u || "" }); }} />}
     </div>, document.querySelector(".at-root") || document.body);
 }
 
@@ -231,7 +300,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead }) {
   const chs = useMemo(() => chaptersOf(plan), [plan]);
   const txt = { ...DEF_TEXT, ...(M.text || {}) }; const txtR = useRef(txt); txtR.current = txt;
   const jaq = M.jaq || {}; const codex = jaq.format === "codex"; const cxT = codex ? cxTex(jaq) : ""; const cxF = cxT ? cxFam(cxT) : "";
-  const look = useMemo(() => (M.look ? lookFrom({ theme: M.look }) : null), [M.look]);
+  const look = useMemo(() => { const sp = paperSpec(M); return sp ? lookFrom(sp) : null; }, [M.look, M.paper]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { [look?.d, look?.r].filter((f) => f && WEB_FONTS.includes(f)).forEach((f) => { const id = "ms-wf-" + f.replace(/ /g, "-"); if (document.getElementById(id)) return; const l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; l.href = fontHref(f); document.head.appendChild(l); }); }, [look]);
   const [ui, setUi] = useState(readUi); const setU = (k, v) => setUi((u) => { const n = { ...u, [k]: v }; try { localStorage.setItem("nx-ms-ui", JSON.stringify(n)); } catch (_) { /* rien */ } return n; });
   const mode = ui.mode;
@@ -348,7 +417,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead }) {
   const phone = typeof window !== "undefined" && window.innerWidth < 760;
   const numTxt = mode !== "livre" ? `Ch. ${ci + 1} / ${chs.length}` : (pgS.nv === 2 && pb > pa ? `p. ${pa}–${pb}` : `p. ${pa}`) + ` / ${total || "…"}`;
   const fontF = TFONTS[mode === "machine" ? "machine" : txt.font]?.[2] || "";
-  const cls = "ax-reader lb msx" + (codex ? ` cx-r cxt-${cxT} cxf-${cxF}` : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "") + (imm ? " imm" : "") + (hidden ? " msx-hidden" : "") + (writing && !read ? " writing" : "") + (read ? " ms-read" : "") + (txt.indent ? " ms-indent" : "") + " m-" + mode + (pgS.nv === 1 || mode !== "livre" ? " ms-one" : "") + (mode !== "livre" ? " ms-scroll" : "") + (mode === "machine" ? " ms-machine" : "");
+  const cls = "ax-reader lb msx" + (codex ? ` cx-r cxt-${cxT} cxf-${cxF}` : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "") + (imm ? " imm" : "") + (hidden ? " msx-hidden" : "") + (codex ? "" : ` age-${(M.paper || {}).age || 0}`) + (writing && !read ? " writing" : "") + (read ? " ms-read" : "") + (txt.indent ? " ms-indent" : "") + " m-" + mode + (pgS.nv === 1 || mode !== "livre" ? " ms-one" : "") + (mode !== "livre" ? " ms-scroll" : "") + (mode === "machine" ? " ms-machine" : "");
   const style = { "--h": M.hue ?? 12, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}), "--mf": fontF || "var(--bk-r, var(--ax-read, Spectral)), var(--ax-read, Georgia), serif", "--malign": txt.align === "left" ? "left" : "justify" };
   const atStart = pgS.pg === 0 && ci === 0; const atEnd = pgS.pg + pgS.nv >= pgS.pc && ci === chs.length - 1;
   const railBtn = (k, label, Icon, fn, on) => <button key={k} className={on ? "on" : ""} onClick={fn} data-testid={`ms-rail-${k}`}><Icon size={20} /><span>{label}</span></button>;
@@ -417,7 +486,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead }) {
         <div className="msx-ph"><h3>{{ plan: "Plan du manuscrit", papier: "Papier et reliure", texte: "Texte", musique: "Musique", images: "Images et vidéos", publier: "Publier" }[panel]}</h3><button className="ax-rb msx-ib" onClick={() => setPanel(null)} aria-label="Fermer"><IoClose size={16} /></button></div>
         <div className="msx-pb">
           {panel === "plan" && <PlanPanel ms={msR.current} chs={chs} ci={ci} counts={counts} scenes={store.scenes} read={read} flow={R.flow} goCh={goCh} W={W} addCh={addCh} saveMs={saveMs} store={store} flush={flush} onLoad={() => loadCh(ciR.current, 0)} close={() => setPanel(null)} />}
-          {panel === "papier" && <PaperPanel M={M} look={look} saveMs={saveMs} codex={codex} relier={() => setPicker("relier")} cover={() => setPicker("cover")} />}
+          {panel === "papier" && <><button className="msx-pri msx-wide" style={{ marginTop: 0 }} onClick={() => setPicker("relier")} data-testid="ms-open-relier"><IoColorPaletteOutline size={16} /> L'atelier du livre : reliure, couverture, papier</button><PaperFields M={M} set={(o) => saveMs(o)} /></>}
           {panel === "texte" && <TextPanel txt={txt} mode={mode} setMode={(m) => { flush(); setU("mode", m); }} saveText={(o) => saveMs({ text: { ...txtR.current, ...o } })} sound={sound} setSound={(v) => { setSound(v); try { localStorage.setItem("nx-ms-son", v ? "1" : "0"); } catch (_) { /* rien */ } }} fixAll={() => fix(true)} read={read} />}
           {panel === "musique" && <MusicPanel radio={radio} />}
           {panel === "images" && <ImagesPanel flow={R.flow} pick={() => setPicker("img")} yt={insertYt} reveal={(f) => W.current.reveal(f)} swap={(f) => setPicker({ swap: f })} remove={(f) => removeFig(f)} />}
@@ -427,8 +496,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead }) {
       <button className="msx-immout" onClick={() => setImm(false)} title="Quitter l'immersion" aria-label="Quitter l'immersion"><IoClose size={18} /></button>
       {picker === "img" && <CoverDialog b={msBook(msR.current, store.scenes)} current="" onClose={() => setPicker(null)} onSave={(u) => { setPicker(null); insertImg(u); }} />}
       {picker?.swap && <CoverDialog b={msBook(msR.current, store.scenes)} current={picker.swap.querySelector("img")?.getAttribute("src") || ""} onClose={() => setPicker(null)} onSave={(u) => { const im = picker.swap.querySelector("img"); setPicker(null); if (u && im) { im.src = u; markDirty(); W.current.paginate(true); toast("Image remplacée"); } }} />}
-      {picker === "cover" && <CoverDialog b={msBook(msR.current, store.scenes)} current={M.cover || ""} onClose={() => setPicker(null)} onSave={(u) => { setPicker(null); saveMs({ cover: u || "" }); }} />}
-      {picker === "relier" && <SpineDialog b={msBook(msR.current, store.scenes)} current={M.jaq} cover={M.cover} formats={["livre", "codex"]} heading="RELIER LE MANUSCRIT · 装丁" resetLabel="Reliure d'origine" onClose={() => setPicker(null)} onSave={(sp) => { setPicker(null); saveMs({ jaq: sp }); toast("Manuscrit relié"); }} />}
+      {picker === "relier" && <BookAtelier store={store} ms={msR.current} onClose={() => setPicker(null)} onDone={() => setPicker(null)} />}
     </div>, document.querySelector(".at-root") || document.body);
 }
 
@@ -508,27 +576,6 @@ function PlanPanel({ ms, chs, ci, counts, scenes, read, flow, goCh, W, addCh, sa
           </div>); })}
       {!read && <button className="ax-ghost msx-wide" onClick={() => { close(); addCh(); }} data-testid="ms-plan-add"><IoAdd size={15} /> Nouveau chapitre</button>}
       <p className="msx-m">Le titre d'un chapitre s'écrit sur sa première page ; une scène commence avec le bouton « Scène » de la barre d'écriture.</p>
-    </>
-  );
-}
-
-function PaperPanel({ M, look, saveMs, codex, relier, cover }) {
-  const set = (k, v) => saveMs({ [k]: v });
-  return (
-    <>
-      <p className="msx-m">L'intérieur de ton livre : le papier, l'encre et les polices, comme dans Alexandrie. Tout se change quand tu veux, le texte reste à sa place.</p>
-      {!codex && <><Lab>L'INTÉRIEUR</Lab>
-        <div className="msx-looks">
-          <button className={!M.look ? "on" : ""} onClick={() => set("look", "")} data-testid="ms-look-none"><i style={{ background: "#f3ecdd", color: "#211c15" }}>Aa</i><b>Classique</b><small>Papier crème, Spectral</small></button>
-          {Object.entries(LOOKS).map(([k, L]) => <button key={k} className={M.look === k ? "on" : ""} onClick={() => set("look", k)} data-testid={`ms-look-${k}`}><i style={{ background: L.p, color: L.ink, fontFamily: `"${L.d}"`, borderBottom: `3px solid ${L.acc}` }}>Aa</i><b>{k[0].toUpperCase() + k.slice(1)}</b><small>{LOOK_INFO[k] || ""}</small></button>)}
-        </div></>}
-      {codex && <p className="msx-m">Un Codex a des pages de verre : leur matière se choisit dans « Relier ».</p>}
-      <Lab>LA RÉGLURE</Lab>
-      <div className="msx-chips">{[["", "Uni"], ["ligne", "Ligné"], ["quadrille", "Quadrillé"], ["points", "Pointillé"]].map(([k, n]) => <Chip key={k || "u"} on={(M.lines || "") === k} onClick={() => set("lines", k)} tid={`ms-lines-${k || "uni"}`}>{n}</Chip>)}</div>
-      <p className="msx-m">Les lignes suivent la taille de ton texte.</p>
-      <Lab>LE LIVRE</Lab>
-      <button className="msx-pri msx-wide" onClick={relier} data-testid="ms-open-relier"><IoColorPaletteOutline size={16} /> Relier : jaquette, reliure, Codex</button>
-      <button className="ax-ghost msx-wide" onClick={cover}><IoImageOutline size={15} /> Changer la couverture</button>
     </>
   );
 }

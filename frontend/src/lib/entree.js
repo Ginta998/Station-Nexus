@@ -103,6 +103,7 @@ const retourSur = (r) => r && typeof r.path === "string" && /^\/(?!\/)[\w\-/]*$/
 // Avec retour (un aperçu), on revient ensuite exactement où l'on était.
 export function demanderEntree(nav, style, info = {}, retour = null) {
   try { sessionStorage.setItem(KEY, JSON.stringify({ style, ...info, retour })); } catch (_) { /* stockage bloqué : on entre sans cinématique */ }
+  try { window.dispatchEvent(new Event("nx-entree")); } catch (_) { /* rien */ }
   prechauffer(style);
   enHaut();
   nav("/");
