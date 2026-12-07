@@ -30,7 +30,7 @@ export const PAGES = {
   "@bunny": { label: "Bunny", sub: "MON COPILOTE", Icon: IoSparklesOutline, kj: "兎" },
   cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] , module: "cine" },
   radio: { label: "Radio", sub: "MA RADIO NEXUS", ic: "at-radio", Icon: IoRadioOutline, kj: "音" , module: "radio" },
-  salon: { label: "YouTube", tab: "YouTube et liens", sub: "VIDÉOS, PLAYLISTS, SITES", ic: "at-salon", Icon: IoLogoYoutube, kj: "画" , module: "yt" },
+  salon: { label: "YouTube", tab: "YouTube", sub: "VIDÉOS, PLAYLISTS, SITES", ic: "at-salon", Icon: IoLogoYoutube, kj: "画" , module: "yt" },
   arcade: { label: "Arcade", sub: "MA LUDOTHÈQUE", ic: "at-arcade", Icon: IoGameControllerOutline, kj: "遊" , module: "emu" },
   alexandrie: { label: "Alexandrie", sub: "MA BIBLIOTHÈQUE", ic: "at-alexandrie", Icon: IoBookOutline, kj: "書", subs: ROOMS.map((r) => [r.key, r.label]) , module: "alex" },
   manuscrit: { label: "Manuscrit", sub: "ÉCRIRE UN ROMAN", ic: "at-manuscrit", Icon: IoCreateOutline, kj: "稿", module: "pen" },

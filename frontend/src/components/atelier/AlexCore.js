@@ -304,16 +304,18 @@ function FmtDress({ b, fmt, cover, em }) {
 export function CodexCover({ b, cover, em, upcoming, wished }) {
   const t = cxTex(b.spine); const fam = cxFam(t); const cote = b.cote || "SN-000"; const house = b.house || "STATION NEXUS";
   const tag = upcoming ? <span className="cxc-tag mono">{wished ? "★ DEMANDÉ" : "À PARAÎTRE"}</span> : null;
+  // une image : elle prend tout le plat (comme une jaquette de VHS), sous le verre ; le titre reste lisible sur sa plaque
+  const art = cover ? <span className="cxc-full" style={{ backgroundImage: `url(${cover})` }} aria-hidden="true" /> : null;
   return fam === "lames" ? (<>
-    {cover ? <span className="cxc-win" style={{ backgroundImage: `url(${cover})` }} /> : <span className="cxc-em">{em}</span>}
-    <span className="cxc-vent" aria-hidden="true" />
+    {art || <span className="cxc-em">{em}</span>}
+    {!cover && <span className="cxc-vent" aria-hidden="true" />}
     <span className="cxc-k a" aria-hidden="true" /><span className="cxc-k b" aria-hidden="true" /><span className="cxc-k c" aria-hidden="true" /><span className="cxc-k d" aria-hidden="true" />
     <span className="cxc-plate"><b>{b.title}</b><small className="mono">{cote} · {(b.sub || house).slice(0, 36)}</small></span>
     {tag}
     <u className="cxc-rf" aria-hidden="true" /><u className="cxc-cf" aria-hidden="true" /><u className="cxc-rim" aria-hidden="true" />
     <u className="cxc-en mono" aria-hidden="true">CODEX · {cote} · {house}</u>
   </>) : (<>
-    {cover ? <span className="cxc-win" style={{ backgroundImage: `url(${cover})` }} /> : <span className="cxc-big" aria-hidden="true">{String(b.title).replace(/^(Le |La |Les |L')/i, "").slice(0, 3).toUpperCase()}</span>}
+    {art || <span className="cxc-big" aria-hidden="true">{String(b.title).replace(/^(Le |La |Les |L')/i, "").slice(0, 3).toUpperCase()}</span>}
     <span className="cxc-bar" aria-hidden="true" />
     <span className="cxc-cd mono">{cote}</span>
     <span className="cxc-ttl"><b>{b.title}</b><small className="mono">{(b.sub || house).slice(0, 48)}</small></span>
@@ -393,7 +395,7 @@ function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
   const h = b.color ?? hue(b.title); const L = volLook(b, upcoming); const fmt = L.fmt;
   const R = ROOMS.find((r) => r.key === b.room); const em = b.emblem || (upcoming ? b.title.replace(/^(Le |La |Les |L')/, "")[0].toUpperCase() : R?.kanji || "書");
   useSpineFont(b.spine?.font);
-  const cls = ` t-${L.tone} f-${fmt}` + (upcoming ? " up" : "") + (b.mine ? " mine" : "") + spineCls(b.spine, fmt) + edCls(b);
+  const cls = ` t-${L.tone} f-${fmt}` + (upcoming ? " up" : "") + (b.mine ? " mine" : "") + spineCls(b.spine, fmt) + edCls(b) + (fmt === "codex" && cover ? " cx-img" : "");
   const len = b.title.length; const fs = Math.max(11.5, Math.min(21, Math.floor(196 / (len * 0.66))));
   const longest = Math.max(...b.title.split(/[\s-]+/).map((w) => w.length)); const cfs = Math.max(17, Math.min(40, Math.floor((fmt === "vhs" ? 168 : 190) / (longest * 0.8)), len > 22 ? 22 : 40));
   const vars = { "--h": h, "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) };
@@ -408,6 +410,7 @@ function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
       {fmt === "manga" && <span className="fx-vmg-no" aria-hidden="true">{volNo(b)}</span>}
       {fmt === "cd" && <span className="fx-vcd" aria-hidden="true" />}
       {fmt === "tableau" && <span className="fx-vtb" aria-hidden="true" />}
+      {fmt === "codex" && cover && <span className="fx-vcx-art" style={{ backgroundImage: `url(${cover})` }} aria-hidden="true" />}
       {fmt === "codex" && <span className="fx-vcx" aria-hidden="true"><u className="j" /><u className="v a" /><u className="v b" /><u className="rim" /><em /></span>}
       {fmt === "livre" && <span className="ax-vol-hd mono" aria-hidden="true">{b.kind ? b.kind.slice(0, 6) : (b.house || "ALEXANDRIE").slice(0, 4)}<i>{(b.roomLabel || R?.label || "").slice(0, 3).toUpperCase()}</i></span>}
       {fmt !== "codex" && <span className="ax-vol-art" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>{!cover && <i>{em}</i>}</span>}

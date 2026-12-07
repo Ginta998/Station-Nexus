@@ -1,6 +1,21 @@
 {
- "version": "1.4.7",
+ "version": "1.4.8",
  "patches": [
+  {
+   "v": "1.4.8",
+   "date": "2026-12-07",
+   "title": "Codex illustrés de bout en bout ; des icônes justes, jamais en double",
+   "groups": {
+    "Amélioré": [
+     "Codex : une image prend tout le plat, comme une jaquette de VHS, sous le verre (le cadre, les coins et la plaque du titre restent par-dessus). La tranche aussi : l'image la couvre entière, le titre est posé sur un bandeau sombre, toujours lisible.",
+     "Le menu affiche « YouTube » en entier."
+    ],
+    "Corrigé": [
+     "Icônes revues dans les douze packs : Alexandrie est une bibliothèque (jamais la plume du Manuscrit), YouTube un écran qui joue (plus de lampe).",
+     "Plus aucun dessin en double dans le menu d'un même pack : Bureau et Shop, Journal et Manuscrit, Carnets et Journal, Cinéma et YouTube, Modèles et Alexandrie ont chacun le leur."
+    ]
+   }
+  },
   {
    "v": "1.4.7",
    "date": "2026-12-07",

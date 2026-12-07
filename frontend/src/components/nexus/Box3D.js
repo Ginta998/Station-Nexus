@@ -193,7 +193,7 @@ export default function Box3D({ b, cover, className = "", open = false, full = f
         {edOf(b)
           ? <div className={"nx-box-side ed-side" + edCls(b)}><EditionSpine b={b} em={b.emblem || "書"}>{b.title}</EditionSpine></div>
           : b.format === "codex"
-            ? <div className="nx-box-side cx-side"><u className="j" /><u className="v a" /><u className="v b" /><u className="rim" /><em /><span>{b.title}</span><small>{b.cote || "SN"}</small></div>
+            ? <div className={"nx-box-side cx-side" + (cover ? " cx-img" : "")}>{cover && <i className="cx-side-art" style={{ backgroundImage: `url(${cover})` }} />}<u className="j" /><u className="v a" /><u className="v b" /><u className="rim" /><em /><span>{b.title}</span><small>{b.cote || "SN"}</small></div>
             : <div className="nx-box-side" style={cover && b.format !== "tableau" ? { backgroundImage: `url(${cover})` } : undefined}>
               <span>{b.title}</span>
             </div>}
