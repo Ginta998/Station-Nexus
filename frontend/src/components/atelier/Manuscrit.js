@@ -37,7 +37,7 @@ function useFonts() {
 }
 const TFONTS = { livre: ["Celle du livre", "La police de lecture de son intérieur", ""], literata: ["Littéraire", "Literata, faite pour les longs textes", '"Literata",Georgia,serif'], garamond: ["Garamond", "Le classique des romans", '"EB Garamond",Garamond,Georgia,serif'], moderne: ["Moderne", "Sans empattement, nette", "Inter,system-ui,sans-serif"], machine: ["Machine à écrire", "Chaque lettre frappée", '"Courier Prime","Special Elite",monospace'] };
 const MODES = [["livre", "Livre", "Les pages tournent toutes seules"]];
-const FOCUS = [["immersif", "Immersion", "La nuit, seul le paragraphe où tu écris est éclairé"], ["machine", "Machine à écrire", "La feuille dans le chariot, les touches, la cloche, le ruban"]];
+const FOCUS = [["machine", "Machine à écrire", "La feuille dans le chariot, les touches, la cloche, le ruban"]];
 const STATES = [["brouillon", "Brouillon"], ["station", "Sur ta Station"], ["soutien", "Soutiens"]];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ytId = (u) => (String(u || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/) || [])[1] || null;
@@ -768,7 +768,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
       {picker === "img" && <CoverDialog b={msBook(msR.current, store.scenes)} current="" onClose={() => setPicker(null)} onSave={(u) => { setPicker(null); insertImg(u); }} />}
       {picker?.swap && <CoverDialog b={msBook(msR.current, store.scenes)} current={picker.swap.querySelector("img")?.getAttribute("src") || ""} onClose={() => setPicker(null)} onSave={(u) => { const im = picker.swap.querySelector("img"); setPicker(null); if (u && im) { im.src = u; markDirty(); W.current.paginate(true); toast("Image remplacée"); } }} />}
       {picker === "print" && <PrintStudio ms={msR.current} chapters={printChapters(msR.current, store.scenes)} saveMs={saveMs} onClose={() => { setPicker(null); relayout(); }} />}
-      {focus && <FocusWriter mode={focus} html={R.flow.current?.innerHTML || ""} kicker={`CHAPITRE ${ci + 1}`} daily={M.daily || 0} dayBase={(M.stats || {})[today()] || 0} onChange={(h) => fromFocus(h, false)} onExit={(h) => fromFocus(h, true)} />}
+      {focus && <FocusWriter top={R.top.current?.offsetHeight || 56} html={R.flow.current?.innerHTML || ""} kicker={`CHAPITRE ${ci + 1}`} daily={M.daily || 0} dayBase={(M.stats || {})[today()] || 0} onChange={(h) => fromFocus(h, false)} onExit={(h) => fromFocus(h, true)} />}
       {picker === "recit" && <StoryBoard ms={msR.current} list={storyList()} saveMs={saveMs} scr={scr} onClose={() => setPicker(null)} onGo={goScene} />}
       {picker === "relier" && <BookAtelier store={store} ms={msR.current} onClose={() => setPicker(null)} onDone={() => setPicker(null)} />}
     </div>, document.querySelector(".at-root") || document.body);
