@@ -148,12 +148,12 @@ const readBook = (ms, scenes, cover) => { const sc = new Map([...scenes].map(([k
 export function printChapters(ms, scenes) { return chaptersOf(normPlan(ms.fields.manuscrit.plan)).map((c) => ({ title: c.node.title || "", html: c.scenes.map((n) => cleanHtml(scenes.get(n.id)?.content || "")).filter((h) => h.replace(/<[^>]+>/g, "").trim() || /<img/.test(h)).join('<p class="ms-sep">✦</p>') })); }
 
 /* ---------- L'artefact ---------- */
-export default function ManuscritView({ at, radio, startId = null }) {
+export default function ManuscritView({ at, radio, startId = null, startCh = null }) {
   const store = useAtelierStore(at);
-  return <ManuscritStudio key={startId || ""} store={store} radio={radio} startId={startId} />;
+  return <ManuscritStudio key={(startId || "") + (startCh || "")} store={store} radio={radio} startId={startId} startCh={startCh} />;
 }
 
-export function ManuscritStudio({ store, radio = null, startId = null }) {
+export function ManuscritStudio({ store, radio = null, startId = null, startCh = null }) {
   useFonts();
   const [openId, setOpenId] = useState(startId); const [readId, setReadId] = useState(null);
   const ms = store.list.find((m) => m.id === openId) || null;
@@ -162,7 +162,7 @@ export function ManuscritStudio({ store, radio = null, startId = null }) {
   const book = useMemo(() => (reading ? readBook(reading, store.scenes, reading.fields.manuscrit.cover) : null), [reading]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      {ms ? <Writer key={ms.id} store={store} ms={ms} radio={radio} hidden={!!book} onBack={() => setOpenId(null)} onRead={() => setReadId(ms.id)} onSwitch={setOpenId} />
+      {ms ? <Writer key={ms.id} store={store} ms={ms} startCh={ms.id === startId ? startCh : null} radio={radio} hidden={!!book} onBack={() => setOpenId(null)} onRead={() => setReadId(ms.id)} onSwitch={setOpenId} />
         : <Shelf store={store} onOpen={setOpenId} onRead={setReadId} />}
       {book && <Reader key={book.id} book={book} at={null} radio={radio} cover={book.coverUrl} backLabel="Revenir au manuscrit" onClose={() => setReadId(null)} />}
     </>
@@ -495,7 +495,7 @@ function splitFlow(flow) {
 
 /* ---------- Le bureau : écrire dans le livre ---------- */
 const readUi = () => { try { const u = { mode: "livre", ...JSON.parse(localStorage.getItem("nx-ms-ui") || "{}") }; if (!MODES.some((m) => m[0] === u.mode)) u.mode = "livre"; return u; } catch (_) { return { mode: "livre" }; } };
-function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) {
+function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRead, onSwitch }) {
   const msR = useRef(ms); msR.current = ms; const M = ms.fields.manuscrit; const storeR = useRef(store); storeR.current = store;
   const scr = M.kind === "scenario"; const SC = { ...DEF_SCRIPT, ...(M.script || {}) };
   const plan = useMemo(() => normPlan(M.plan), [M.plan]);
@@ -506,7 +506,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   useEffect(() => { [look?.d, look?.r].filter((f) => f && WEB_FONTS.includes(f)).forEach((f) => { const id = "ms-wf-" + f.replace(/ /g, "-"); if (document.getElementById(id)) return; const l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; l.href = fontHref(f); document.head.appendChild(l); }); }, [look]);
   const [ui, setUi] = useState(readUi); const setU = (k, v) => setUi((u) => { const n = { ...u, [k]: v }; try { localStorage.setItem("nx-ms-ui", JSON.stringify(n)); } catch (_) { /* rien */ } return n; });
   const mode = ui.mode;
-  const [ci, setCi] = useState(() => Math.min(Math.max(0, M.last?.ci || 0), Math.max(0, chs.length - 1)));
+  const [ci, setCi] = useState(() => { const k = startCh ? chs.findIndex((c) => c.node.id === startCh) : -1; return k >= 0 ? k : Math.min(Math.max(0, M.last?.ci || 0), Math.max(0, chs.length - 1)); });
   const ciR = useRef(ci); ciR.current = ci;
   const [read, setRead] = useState(false); const [imm, setImm] = useState(false); const [panel, setPanel] = useState(null); const [pgS, setPgS] = useState({ pg: 0, pc: 1, nv: 2 });
   const [writing, setWriting] = useState(false); const [bub, setBub] = useState(null); const [fig, setFig] = useState(null); const [saved, setSaved] = useState(""); const [picker, setPicker] = useState(null);
@@ -560,7 +560,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   const decorate = () => { const fl = R.flow.current; if (scr) { markContinued(fl); return; } const h = fl.querySelector("h1.ms-ch"); if (h) h.dataset.kick = "Chapitre " + (ciR.current + 1);
     fl.querySelectorAll("figure").forEach((f) => { f.contentEditable = "false"; const yt = f.dataset.yt; if (yt && !f.querySelector(".ms-yt")) f.insertAdjacentHTML("afterbegin", ytCard(yt)); let cap = f.querySelector("figcaption"); if (!cap) { cap = document.createElement("figcaption"); f.append(cap); } cap.contentEditable = read ? "false" : "true"; }); };
   const loadCh = (i, pg = 0) => { const w = W.current; const ch = chs[i]; if (!w || !ch) return; ciR.current = i; w.load(htmlOf(ch), pg); decorate(); w.paginate(true); if (pg) w.setPg(pg); wordsR.current = ch.scenes.reduce((a, n) => a + words(store.scenes.get(n.id)?.content), 0); };
-  useLayoutEffect(() => { const w = W.current; if (!w) return; w.layout(cfg()); loadCh(ci, M.last?.ci === ci ? M.last?.pg || 0 : 0); measureAll(); }, [mode, read]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { const w = W.current; if (!w) return; w.layout(cfg()); loadCh(ci, M.last?.ci === ci && !startCh ? M.last?.pg || 0 : 0); measureAll(); }, [mode, read]); // eslint-disable-line react-hooks/exhaustive-deps
   // un manuscrit tout neuf : le curseur attend déjà dans la première scène
   useEffect(() => { const t = setTimeout(() => { if (wordsR.current || read) return; const fl = R.flow.current; const p = fl && [...fl.querySelectorAll("p")].pop(); if (!p) return; const r = document.createRange(); r.selectNodeContents(p); r.collapse(false); fl.focus(); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }, 400); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { relayout(); }, [txt.size, txt.lh, M.lines, JSON.stringify(M.print || {}), SC.size, ui.zoom]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -952,7 +952,16 @@ function ImagesPanel({ flow, pick, yt, reveal, swap, remove }) {
 // l'état d'un chapitre : ce qu'il est devenu sur la Station (noté sur le chapitre par la fenêtre « Publier » de l'Atelier)
 const chState = (n) => { const p = n.published; if (!p) return ["brouillon", "Brouillon"]; const sch = p.release_at && new Date(p.release_at) > new Date(); return [sch ? "soutien" : "station", `${sch ? "Programmé" : "En ligne"} · ch. ${(p.index ?? 0) + 1}`]; };
 // le chapitre tel qu'il part : son texte de lecture (sans les titres de scène), sous la forme d'un élément que la fenêtre « Publier » sait envoyer
-const chItem = (ms, ch, scenes) => ({ id: "msch-" + ch.node.id, kind: "document", title: ch.node.title || "Chapitre", universe_id: ms.universe_id || null, content: chapterHtml(ch, scenes, true).replace(/^<h1 class="ms-ch">[\s\S]*?<\/h1>/, ""), fields: { published: ch.node.published || null, published_j: ch.node.published_j || null } });
+export const chItem = (ms, ch, scenes) => ({ id: "msch-" + ch.node.id, kind: "document", title: ch.node.title || "Chapitre", universe_id: ms.universe_id || null, content: chapterHtml(ch, scenes, true).replace(/^<h1 class="ms-ch">[\s\S]*?<\/h1>/, ""), fields: { published: ch.node.published || null, published_j: ch.node.published_j || null } });
+
+// pour Diffusion : les chapitres d'un manuscrit, chacun sous la forme qu'il a quand il part (le même texte, le même état)
+export function msChapters(ms, scenes) { return chaptersOf(normPlan(ms.fields.manuscrit.plan)).map((ch) => ({ ch, it: { ...chItem(ms, ch, scenes), ms } })); }
+// noter sur le chapitre ce qu'il est devenu en ligne (depuis Diffusion, sans ouvrir le Manuscrit)
+export const msSaveNode = (at, msId) => async (v) => {
+  const ms = at.items.find((x) => x.id === msId); if (!ms) return v; const M = ms.fields.manuscrit; const nid = String(v.id).replace(/^msch-/, "");
+  const plan = normPlan(M.plan).map((n) => (n.id === nid ? { ...n, published: v.fields.published || null, published_j: v.fields.published_j || null } : n));
+  await at.saveItem({ ...ms, fields: { ...ms.fields, manuscrit: { ...M, plan, ...(v.fields.published?.creation_id ? { creation_id: v.fields.published.creation_id } : {}) } } }); return v;
+};
 
 function PublishPanel({ ms, chs, store, saveMs, getMs, flush, words: nw, onRead, openPrint }) {
   const [ask, setAsk] = useState(false); const M = ms.fields.manuscrit;

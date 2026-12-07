@@ -177,11 +177,11 @@ export async function publishJournal(it, { entry_id, title, creation_id, categor
 }
 
 // ---- republier en un geste, avec les mêmes réglages qu'à la dernière fois
-export async function republish(at, it, p) {
+export async function republish(at, it, p, save) {
   const np = p.target === "journal"
     ? await publishJournal(it, { entry_id: p.entry_id, title: p.title || it.title, creation_id: p.creation_id, category_id: p.category_id, format: p.format, published: p.published, show_home: p.show_home })
     : await publishChapter(it, { creation_id: p.creation_id, mode: "replace", chapter_id: p.chapter_id, title: p.title || it.title, unit: p.unit || "chapters" });
-  return at.saveItem({ ...it, fields: { ...(it.fields || {}), [p.target === "journal" ? "published_j" : "published"]: np } });
+  return (save || at.saveItem)({ ...it, fields: { ...(it.fields || {}), [p.target === "journal" ? "published_j" : "published"]: np } });
 }
 
 // ---- « écrit sur la station » → ramené dans l'atelier comme brouillon déjà relié (republier mettra à jour au même endroit)

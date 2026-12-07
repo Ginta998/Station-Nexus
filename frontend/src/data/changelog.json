@@ -1,6 +1,21 @@
 {
- "version": "1.4.23",
+ "version": "1.4.24",
  "patches": [
+  {
+   "v": "1.4.24",
+   "date": "2026-12-07",
+   "title": "Les chapitres du Manuscrit se pilotent dans Diffusion",
+   "groups": {
+    "Amélioré": [
+     "Diffusion › Publier suit aussi les chapitres du Manuscrit, rangés sous leur création comme les autres : à jour, modifié dans l'atelier, modifié en ligne, programmé.",
+     "Un chapitre retouché dans le Manuscrit arrive dans « À traiter » : « Mettre à jour » le republie au même endroit, sans ouvrir le Manuscrit.",
+     "Les chapitres pas encore partis d'un livre déjà publié attendent dans « Prêts à partir ».",
+     "Cliquer sur un chapitre ouvre le Manuscrit directement à ce chapitre.",
+     "Diffusion ne propose plus de « ramener dans l'atelier » un chapitre parti du Manuscrit (il y est déjà) : plus de doublon possible.",
+     "Le décompte des œuvres reliées compte aussi les chapitres partis du Manuscrit."
+    ]
+   }
+  },
   {
    "v": "1.4.23",
    "date": "2026-12-07",
