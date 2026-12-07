@@ -1,6 +1,20 @@
 {
- "version": "1.4.11",
+ "version": "1.4.12",
  "patches": [
+  {
+   "v": "1.4.12",
+   "date": "2026-12-07",
+   "title": "Le Carnet en Codex ; un vrai son de verre",
+   "groups": {
+    "Nouveau": [
+     "Le Carnet a son format Codex : trois styles prêts (Lames, Strates, Circuit) et les sept matières dans l'atelier de reliure. Les pages sont des lames de verre au cœur mat (Lames) ou du verre fumé (Strates) ; on y dessine, écrit et colle comme dans un carnet.",
+     "Deux carnets modèles en Codex pour les nouveaux carnets : « Journal de bord · Codex » et « Circuit · repérages »."
+    ],
+    "Amélioré": [
+     "Le son du Codex ne ressemble plus au papier : un souffle d'air lisse et une note de synthé qui glisse quand la lame passe ; elle se pose comme une plaque aimantée."
+    ]
+   }
+  },
   {
    "v": "1.4.11",
    "date": "2026-12-07",
