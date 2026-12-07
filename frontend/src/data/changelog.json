@@ -1,6 +1,25 @@
 {
- "version": "1.3.7",
+ "version": "1.3.8",
  "patches": [
+  {
+   "v": "1.3.8",
+   "date": "2026-12-07",
+   "title": "Les livres d'Alexandrie se lisent exactement comme un Carnet",
+   "groups": {
+    "Nouveau": [
+     "Alexandrie (et son essai) utilise maintenant le moteur de lecture du Carnet : le livre se pose sur la table, la couverture se soulève, on l'ouvre au doigt ou en touchant le bord, les feuillets se courbent, leur ombre court sur la page d'en face, l'épaisseur des pages suit la lecture, le papier fait son bruit.",
+     "Chaque livre est découpé en vraies pages numérotées, avec le trait d'union quand un mot passe à la page suivante.",
+     "« Reprendre à la page… » à l'ouverture, double toucher pour lire de près, et l'ambiance de lecture du Carnet (la Station, fond éteint, petite lampe).",
+     "Une vidéo d'un livre s'ouvre en grand par-dessus la page."
+    ],
+    "Amélioré": [
+     "La lecture est aussi fluide que le Carnet, testée sur des livres entiers, page par page, au téléphone et à l'ordinateur : seuls les feuillets autour de la page ouverte sont animés, et ce qui est sous le livre n'est plus repeint.",
+     "La barre du lecteur reprend celle du Carnet : boutons ronds, le titre du livre, « Pages 4–5 » en bas.",
+     "Corriger un livre garde toujours la page où l'on était.",
+     "Nexus Shop : les prix sont lisibles (ancien prix barré, prix à payer en grand, remise en pastille) ; la barre sous les artefacts en verre disparaît."
+    ]
+   }
+  },
   {
    "v": "1.3.7",
    "date": "2026-12-07",

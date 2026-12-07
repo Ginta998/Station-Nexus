@@ -6,6 +6,9 @@ import "@/components/atelier/formats.css";
 */
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { playPageTurn } from "@/lib/sound";
+import { createFeuilleteur } from "@/lib/feuilleteur";
+import { paginer, pageNode } from "@/lib/paginer";
+import { IoBulbOutline } from "react-icons/io5";
 import { createPortal } from "react-dom";
 import { IoArrowBack, IoArrowForward, IoClose, IoAdd, IoBookmark, IoBookmarkOutline, IoList, IoSearch, IoStar, IoStarOutline, IoOpenOutline, IoImageOutline, IoMusicalNotes, IoPlay, IoPause, IoLogoYoutube, IoCreateOutline, IoTrashOutline, IoCloudUploadOutline, IoHeart, IoHeartOutline, IoExpandOutline, IoContractOutline, IoImagesOutline } from "react-icons/io5";
 import { toast } from "sonner";
@@ -716,6 +719,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const [fixGen, setFixGen] = useState(0); const [fixBusy, setFixBusy] = useState(false);
   const { sfx } = useApp();
   const flow = useRef(null);
+  const lbOnR = useRef(false); // format livre : le feuilleteur du Carnet est en place
   const spreadR = useRef(0); const stepR = useRef(0); const glide = useRef(0);
   // Taille du texte (Aa) : gardée pour toutes les lectures de ce navigateur
   const [fs, setFs] = useState(() => { const v = Number(read("nx-alex-fs", 1)); return v >= 0.8 && v <= 1.6 ? v : 1; });
@@ -748,7 +752,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const geom = () => {
     const el = flow.current; const cs = getComputedStyle(el);
     const pad = parseFloat(cs.paddingLeft) || 0; const gap = parseFloat(cs.columnGap) || 0;
-    const p = window.innerWidth < 900 ? 1 : 2;
+    const p = lbOnR.current ? 1 : window.innerWidth < 900 ? 1 : 2;
     const colW = (el.clientWidth - pad * 2 - gap * (p - 1)) / p;
     return { el, pad, gap, p, step: colW + gap };
   };
@@ -765,6 +769,46 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   // Trois copies fantômes du texte (inertes) servent de faces au feuillet : le recto (page qu'on quitte), le verso (page
   // qui arrive) et le dessous (la page d'en face, gardée le temps que le feuillet retombe). Elles ne se montent qu'une fois.
   const paper = fmt === "livre";
+  // ===== Le livre se lit exactement comme un Carnet : le même feuilleteur (couverture, feuillets, ombre, son, zoom) =====
+  // Le texte est d'abord mis en page, caché, en colonnes de la taille d'une page ; chaque colonne devient une vraie page.
+  const lbOn = paper && !fix; lbOnR.current = lbOn;
+  const lbR = useRef(null); const lbHost = useRef(null); const coverSrc = useRef(null); const lbGeo = useRef(null);
+  const lbPages = useRef({ starts: [], cache: new Map() }); const lbFromR = useRef(-1); const lbBuildR = useRef(null); const lbT = useRef(0);
+  const [lbInfo, setLbInfo] = useState(null); const [ytOpen, setYtOpen] = useState(null);
+  const [amb, setAmb] = useState(() => read("nx-alex-amb", "station"));
+  const cfR = useRef(cf); cfR.current = cf; const pageR = useRef(0); const lbOpenedR = useRef(false);
+  const turnSoundR = useRef(true);
+  const lbGeometry = (W, H, narrow) => {
+    const maxW = narrow ? W - 30 : (W - 100) / 2; const maxH = H - (narrow ? 40 : 80);
+    const ratio = Math.max(1.3, Math.min(1.62, maxH / Math.max(1, maxW))); const pw = Math.max(200, Math.floor(Math.min(maxW, maxH / ratio))); const ph = Math.floor(pw * ratio);
+    const px = Math.round(pw * ({ s: 0.075, l: 0.13 }[cfR.current.mg] || 0.1)); const py = Math.round(ph * 0.072); const pb = py + 20;
+    lbGeo.current = { pw, ph, px, py, pb, fs: Math.max(13.5, Math.min(20, pw * 0.043)) }; return { pw, ph };
+  };
+  const LBP = ["position", "left", "top", "width", "max-width", "height", "padding", "column-count", "column-gap", "visibility", "pointer-events", "z-index", "font-size"];
+  const lbApply = (on) => {
+    const f = flow.current; const bk = bookEl.current; if (!f || !bk) return;
+    if (!on) { LBP.forEach((k) => f.style.removeProperty(k)); bk.style.removeProperty("--lb-fs"); return; }
+    const g = lbGeo.current; if (!g) return; const set = (k, v) => f.style.setProperty(k, v, "important");
+    set("position", "absolute"); set("left", "0px"); set("top", "0px"); set("width", g.pw + "px"); set("max-width", "none"); set("height", g.ph + "px");
+    set("padding", `${g.py}px ${g.px}px ${g.pb}px`); set("column-count", "1"); set("column-gap", 2 * g.px + "px"); set("visibility", "hidden"); set("pointer-events", "none"); set("z-index", "-1");
+    bk.style.setProperty("--lb-fs", g.fs + "px"); const colh = g.ph - g.py - g.pb - 2 + "px"; f.style.setProperty("--colh", colh); bk.style.setProperty("--colh", colh);
+  };
+  const lbPage = (i) => {
+    const C = lbPages.current; let t = C.cache.get(i);
+    if (!t) { const g = lbGeo.current; t = document.createElement("div"); t.className = "lb-pg"; t.style.cssText = `width:${g.pw}px;height:${g.ph}px;padding:${g.py}px ${g.px}px ${g.pb}px`;
+      try { const inner = pageNode(flow.current, C.starts, i, { cls: "ax-flow lb-flow" }); if (inner) t.append(inner); } catch (_) { /* page vide */ }
+      const num = document.createElement("span"); num.className = "lb-num mono"; num.textContent = String(i + 1); t.append(num); C.cache.set(i, t); }
+    return t.cloneNode(true);
+  };
+  const lbCover = () => { const g = lbGeo.current; const w = document.createElement("div"); w.className = "lb-cov"; w.style.cssText = `width:${g.pw}px;height:${g.ph}px`;
+    const f = coverSrc.current?.firstElementChild?.cloneNode(true); if (f) { f.style.setProperty("--z", String(Math.min(g.pw / 226, g.ph / 344))); w.append(f); } return w; };
+  const lbBack = () => { const w = document.createElement("div"); w.className = "lb-backc"; return w; };
+  // un bouton de la page (musique, vidéo, image) : le clic part vers le vrai bouton du livre
+  const lbForward = (k) => {
+    const o = flow.current?.querySelector(`[data-nxk="${k}"]`); if (!o) return;
+    const yt = o.closest(".ax-yt"); if (yt && !o.closest("figcaption")) { const m = (yt.querySelector('a[href*="watch?v="]')?.getAttribute("href") || "").match(/v=([\w-]{11})/); if (m) setYtOpen(m[1]); return; }
+    o.click();
+  };
   const [ghostOn, setGhostOn] = useState(false);
   const flipR = useRef(null); const flipAnim = useRef(null);
   useEffect(() => { if (!paper || ghostOn) return undefined; const t = setTimeout(() => setGhostOn(true), 450); return () => clearTimeout(t); }, [paper, ghostOn]);
@@ -823,6 +867,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   }, [look]);
   const measure = () => {
     if (!flow.current) return;
+    if (lbOnR.current) { clearTimeout(lbT.current); lbT.current = setTimeout(() => lbBuildR.current?.(), 140); return; }
     const g = geom(); setPer(g.p);
     // hauteur d'une page (pour les illustrations en pleine page)
     try { const cs = getComputedStyle(g.el); g.el.style.setProperty("--colh", Math.floor(g.el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2) + "px"); } catch (_) { /* rien */ }
@@ -840,6 +885,47 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     requestAnimationFrame(run); setTimeout(run, 380);
   };
   relayoutRef.current = () => relayout();
+  // le feuilleteur : monté une fois par livre, reconstruit quand la mise en page change (taille du texte, polices, images, fenêtre)
+  useEffect(() => {
+    if (!lbOn) { if (lbOpenedR.current) { lbApply(false); requestAnimationFrame(() => { measure(); const g = geom(); if (flow.current) flow.current.scrollLeft = Math.round(Math.floor(pageR.current / g.p) * g.p * g.step); }); } return undefined; }
+    const host = lbHost.current; const f = flow.current; if (!host || !f) return undefined;
+    const back = lbOpenedR.current; lbOpenedR.current = true; // retour de « Corriger » : on rouvre à la même page, sans l'arrivée du livre
+    f.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = "eager"; });
+    const saved = read(LS.prog, {})[book.id]?.page || 0; const toCh = !startedR.current;
+    let fb = null;
+    const build = (keep) => {
+      // jamais pendant qu'une page tourne : on refait la mise en page juste après
+      if (fb.busy()) { clearTimeout(lbT.current); lbT.current = setTimeout(() => build(keep), 250); return; }
+      const r = host.getBoundingClientRect(); if (!r.width || !r.height || !flow.current) return;
+      lbGeometry(r.width, r.height, r.width < 820); lbApply(true); const g = lbGeo.current; const fl = flow.current;
+      fl.querySelectorAll("button").forEach((b, i) => { b.dataset.nxk = String(i); });
+      const n0 = Math.max(1, Math.round(fl.scrollWidth / g.pw) + 1);
+      const P = paginer(fl, { pw: g.pw, padX: g.px }); const starts = [];
+      for (let k = 0; k < n0; k++) { const st = P.startOf(k); if (!st) break; const pr = starts[k - 1]; if (pr && pr.node === st.node && pr.offset === st.offset && pr.before === st.before) break; starts.push(st); }
+      if (!starts.length) starts.push({ node: fl, offset: 0 });
+      lbPages.current = { starts, cache: new Map() }; fb.setCount(starts.length); fb.layout(keep);
+      setPer(1); setPages(starts.length); setPage((x) => Math.min(x, starts.length - 1));
+    };
+    fb = createFeuilleteur({ host, count: 1, geometry: lbGeometry, page: lbPage, cover: lbCover, back: lbBack, sound: turnSoundR.current, forward: lbForward,
+      onResize: () => build(),
+      onChange: (info) => { setLbInfo(info); if (info.first != null && info.first !== pageR.current) { lbFromR.current = info.first; pageR.current = info.first; setPage(info.first); } } });
+    lbR.current = fb; lbBuildR.current = () => build(); fb.setAmb(read("nx-alex-amb", "station"));
+    if (back) build(pageR.current); else { build(toCh ? 0 : -1); if (!toCh) fb.arrive(saved); }
+    document.fonts?.ready?.then(() => { if (lbR.current === fb) build(); }).catch(() => {});
+    return () => { clearTimeout(lbT.current); fb.destroy(); if (lbR.current === fb) lbR.current = null; lbBuildR.current = null; lbApply(false); };
+  }, [lbOn, book]); // eslint-disable-line react-hooks/exhaustive-deps
+  // une page choisie ailleurs (sommaire, notes, recherche) : le livre s'ouvre à cette page
+  // pendant la lecture, ce qui est sous le livre n'est plus peint (sinon chaque image du feuillet le recompose)
+  const readerEl = useRef(null);
+  useEffect(() => { const h = document.documentElement; h.classList.add("ax-reading");
+    // ce qui était déjà ouvert sous le lecteur (l'Atelier, la page d'essai) n'est plus peint ; les fenêtres ouvertes ensuite restent visibles
+    const me = readerEl.current; const under = me?.parentElement ? [...me.parentElement.children].filter((c) => c !== me && !c.hasAttribute("data-ax-under") && c.style.visibility !== "hidden" && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName)) : [];
+    under.forEach((c) => { c.setAttribute("data-ax-under", ""); c.style.visibility = "hidden"; });
+    return () => { h.classList.remove("ax-reading"); under.forEach((c) => { c.removeAttribute("data-ax-under"); c.style.visibility = ""; }); }; }, []);
+  const pagePrevR = useRef(page);
+  useEffect(() => { pageR.current = page; if (pagePrevR.current === page) return; pagePrevR.current = page; const fb = lbR.current; if (!fb) return; if (lbFromR.current === page) { lbFromR.current = -1; return; } if (!fb.busy() && fb.current() !== page) fb.goTo(page); }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { turnSoundR.current = turnSound; lbR.current?.setSound(turnSound); }, [turnSound]);
+  useEffect(() => { write("nx-alex-amb", amb); lbR.current?.setAmb(amb); }, [amb]);
   const fsFirst = useRef(true);
   useEffect(() => {
     if (fsFirst.current) { fsFirst.current = false; return; }
@@ -905,8 +991,9 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const cueR = useRef(onCue); cueR.current = onCue;
   useEffect(() => { const t = setTimeout(() => window.dispatchEvent(new Event("resize")), 30); return () => clearTimeout(t); }, [!!musicBar, !!musicMini]); // eslint-disable-line react-hooks/exhaustive-deps
   const doneR = useRef(false); // arrivé à la dernière page : le livre passe dans « Lus »
-  useEffect(() => { if (!doneR.current && pages > 2 && page + per >= pages && onDone) { doneR.current = true; onDone(); } }, [page, pages, per]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!doneR.current && pages > 2 && page + (lbOnR.current ? (lbInfo?.pages?.length || 1) : per) >= pages && onDone) { doneR.current = true; onDone(); } }, [page, pages, per]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (d) => {
+    if (lbR.current) { if (d > 0) lbR.current.next(); else if (d < 0) lbR.current.prev(); return; }
     const n = Math.max(0, Math.min(pages - 1, spread + d * per));
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     // Téléphone : la page glisse sous le doigt, quel que soit le format. Pas d'effet par-dessus le texte
@@ -950,7 +1037,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   };
   // À la souris : on attrape la page et on la fait glisser, comme au doigt. Au pavé tactile : un glissement horizontal à deux doigts.
   const onMouseDown = (e) => {
-    if (fixR.current) return;
+    if (fixR.current || lbR.current) return;
     if (e.button !== 0 || e.target.closest?.("a,button,iframe,input,textarea,figure,.ax-yt-ed")) return;
     drag.current = { x: e.clientX, y: e.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false };
     const move = (ev) => { const d = drag.current; if (!d || !flow.current) return; const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
@@ -963,11 +1050,12 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
   };
   const onWheel = (e) => {
+    if (lbR.current) return;
     if (paper) { const w = wheel.current; const now = Date.now(); if (now < w.lock || leafR.current) return; const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; w.x += v; if (Math.abs(w.x) > 60) { go(w.x > 0 ? 1 : -1); w.x = 0; w.lock = now + 700; } return; }
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; const w = wheel.current; const now = Date.now();
     if (now < w.lock) return; w.x += e.deltaX; if (Math.abs(w.x) > 70) { go(w.x > 0 ? 1 : -1); w.x = 0; w.lock = now + 550; }
   };
-  const onTouchStart = (e) => { if (fixR.current) return; if (leafR.current) return; cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
+  const onTouchStart = (e) => { if (fixR.current || lbR.current) return; if (leafR.current) return; cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
   const onTouchMove = (e) => {
     const d = drag.current; if (!d || !flow.current) return; const t = e.touches[0]; const dx = t.clientX - d.x, dy = t.clientY - d.y;
     if (!d.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) d.on = true;
@@ -975,7 +1063,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     if (d.on && !paper) { const atEdge = (dx > 0 && spread === 0) || (dx < 0 && spread + per >= pages); flow.current.scrollLeft = d.base - dx * (atEdge ? 0.25 : 1); }
   };
   const onTouchEnd = (e) => {
-    if (fixR.current) return;
+    if (fixR.current || lbR.current) return;
     const d = drag.current; drag.current = null; if (!d) return; const t = e.changedTouches[0]; const dx = t.clientX - d.x, dt = Date.now() - d.t;
     if (d.leaf) { leafEnd(d, dx, dt); return; }
     if (d.on && paper) { if (!paperDrag()) go(dx < 0 ? 1 : -1); return; }
@@ -1060,12 +1148,16 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
             )}
   </>), [book, fmt, cover, swapS, imgS, plan, ed]); // eslint-disable-line react-hooks/exhaustive-deps
   const noteMarks = notesOf(notesItemOf(at, book.id)).map((n) => ({ id: n.id, t: n.t, at: Math.max(0, Math.min(pages - 1, n.n ? Math.round((n.p / n.n) * pages) : n.p)) }));
+  const lbVis = lbInfo?.pages || [];
+  const lbLabel = !lbInfo ? "" : lbInfo.cover ? "COUVERTURE" : lbInfo.back ? "DOS" : lbVis.length ? `${lbVis.length > 1 ? `PAGES ${lbVis[0] + 1}–${lbVis[1] + 1}` : `PAGE ${lbVis[0] + 1}`} / ${pages}` : "INTÉRIEUR";
+  const AMBS = [["station", "Station"], ["nuit", "Fond éteint"], ["lampe", "Petite lampe"]];
   return createPortal(
-    <div onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + cf.bg : "") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
+    <div ref={readerEl} onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + (lbOn ? " lb amb-" + amb : "") + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + cf.bg : "") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
       <header className="ax-rbar">
-        <button className="ax-rb" onClick={onClose} data-testid="alex-close"><IoArrowBack size={15} /> <span>{backLabel}</span></button>
+        <button className="ax-rb" onClick={onClose} title={backLabel} aria-label={backLabel} data-testid="alex-close"><IoArrowBack size={15} /> <span>{backLabel}</span></button>
         {musicMini}
-        <p className="mono ax-rpath">{path || <>ALEXANDRIE / {(R?.label || "MES LIVRES").toUpperCase()} / <b>{book.cote}</b></>}</p>
+        {lbOn ? <div className="lb-tt"><span className="mono">LIRE · {(R?.label || "ALEXANDRIE").toUpperCase()}</span><b>{book.title}</b></div>
+          : <p className="mono ax-rpath">{path || <>ALEXANDRIE / {(R?.label || "MES LIVRES").toUpperCase()} / <b>{book.cote}</b></>}</p>}
         <span className="grow" />
         {!onModify && book.mine && !book.src ? onEdit && <button className="ax-rb" onClick={() => onEdit(book.itemId)}><IoCreateOutline size={15} /> <span>Écrire</span></button>
           : onModify && <button className="ax-rb" onClick={onModify} title="Modifier le texte, les images, les vidéos" data-testid="alex-modify"><IoCreateOutline size={15} /> <span>Modifier</span></button>}
@@ -1079,6 +1171,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
         {!noPdf && <button className="ax-rb" onClick={() => exportBook(book, cover, bookNotes(at, book.id, pages))} title="Exporter le livre en PDF, avec tes notes" data-testid="alex-pdf"><IoPrintOutline size={15} /> <span>PDF</span></button>}
         {onFix && !fix && <button className="ax-rb" onClick={() => { sfx?.("select"); setFix(true); setToc(false); setNotes(false); setMusic(false); setVid(false); }} title="Corriger le texte directement dans le livre" data-testid="alex-fix"><IoPencil size={14} /> <span>Corriger</span></button>}
         {onEditChapter && <button className="ax-rb" onClick={() => onEditChapter(chIdxAt())} title="Modifier ce chapitre ici même" data-testid="alex-edit-chapter"><IoCreateOutline size={15} /> <span>Modifier</span></button>}
+        {lbOn && <button className={"ax-rb ax-rb-sq" + (amb !== "station" ? " on" : "")} onClick={() => setAmb((a) => AMBS[(AMBS.findIndex((x) => x[0] === a) + 1) % AMBS.length][0])} title={`Ambiance de lecture : ${AMBS.find((x) => x[0] === amb)?.[1]}`} data-testid="alex-amb"><IoBulbOutline size={15} /></button>}
         <span className="ax-aa-wrap">
           <button className={"ax-rb ax-rb-sq ax-aa-b" + (aa ? " on" : "")} onClick={() => setAa((v) => !v)} aria-expanded={aa} title="Confort de lecture : taille, interligne, police, page" data-testid="alex-aa">Aa</button>
           {aa && createPortal(<>
@@ -1099,24 +1192,18 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
         </span>
         {onCover && <button className="ax-rb" onClick={onCover} title="Changer l'artwork du livre" data-testid="alex-reader-cover"><IoImageOutline size={15} /> <span>Artwork</span></button>}
         <button className={"ax-rb ax-rb-sq" + (full ? " on" : "")} onClick={toggleFull} title={full ? "Quitter le plein écran" : "Plein écran : le livre prend tout l'écran"} aria-pressed={full} data-testid="alex-fullscreen">{full ? <IoContractOutline size={15} /> : <IoExpandOutline size={15} />}</button>
-        <button className="ax-rb" onClick={() => { setToc((t) => !t); setMusic(false); setVid(false); }} aria-expanded={toc} data-testid="alex-toc"><IoList size={16} /> <span>Sommaire</span></button>
+        <button className="ax-rb" onClick={() => { setToc((t) => !t); setMusic(false); setVid(false); }} aria-expanded={toc} title="Sommaire" data-testid="alex-toc"><IoList size={16} /> <span>Sommaire</span></button>
         <button className="ax-rb" onClick={() => { const v = !turnSound; setTurnSound(v); write("nx-alex-turn-sound", v); if (v) playPageTurn(fmt, 1); }} aria-pressed={!turnSound} title={turnSound ? "Couper le bruit des pages" : "Remettre le bruit des pages"} data-testid="alex-turn-sound">{turnSound ? <IoVolumeHighOutline size={16} /> : <IoVolumeMuteOutline size={16} />}</button>
         <button className={"ax-rb" + (mark ? " on" : "")} onClick={() => { setMark((m) => !m); sfx?.("select"); }} aria-pressed={mark} title="Marque-page">{mark ? <IoBookmark size={16} /> : <IoBookmarkOutline size={16} />}</button>
       </header>
       <div className="ax-stage">
         <button className="ax-turn l" onClick={() => go(-1)} disabled={spread === 0} aria-label="Page précédente"><IoArrowBack size={20} /></button>
-        <div ref={bookEl} className={"ax-book" + (per === 1 ? " single" : "") + (ready ? "" : " ax-pending")} onMouseDown={onMouseDown} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={() => { drag.current = null; go(0); }}>
-          {turn && !(paper && ghostOn) && <i key={turn.k} className={"ax-turnfx " + turn.dir} aria-hidden="true"><b /><em>{turn.dir === "next" ? "▶▶ FF" : "◀◀ REW"}</em></i>}
-          {paper && <><i className="ax-stk l" aria-hidden="true" style={{ "--n": Math.min(1, spread / Math.max(1, pages - per)) }} /><i className="ax-stk r" aria-hidden="true" style={{ "--n": 1 - Math.min(1, spread / Math.max(1, pages - per)) }} />
+        <div ref={bookEl} className={"ax-book" + (per === 1 ? " single" : "") + (ready ? "" : " ax-pending") + (lbOn ? " lb-on" : "")} onMouseDown={onMouseDown} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={() => { drag.current = null; go(0); }}>
+          {turn && !paper && <i key={turn.k} className={"ax-turnfx " + turn.dir} aria-hidden="true"><b /><em>{turn.dir === "next" ? "▶▶ FF" : "◀◀ REW"}</em></i>}
+          {paper && <div className="lb-host" ref={lbHost} data-testid="alex-book" />}
+          {paper && !lbOn && <><i className="ax-stk l" aria-hidden="true" style={{ "--n": Math.min(1, spread / Math.max(1, pages - per)) }} /><i className="ax-stk r" aria-hidden="true" style={{ "--n": 1 - Math.min(1, spread / Math.max(1, pages - per)) }} />
             <i className={"ax-ribbon" + (mark ? " on" : "")} aria-hidden="true" /></>}
-          {paper && ghostOn && <div className="ax-flipwrap" ref={flipR} aria-hidden="true" inert="">
-            <div className="pl-under"><div className="ax-flow pl-ghost">{body}</div></div>
-            <i className="pl-cast" />
-            <div className="pl-leaf"><div className="pl-seg in">
-              <div className="pl-face f"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div><div className="pl-face b"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div>
-              <div className="pl-seg out"><div className="pl-face f"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div><div className="pl-face b"><div className="ax-flow pl-ghost">{body}</div><i className="pl-shade" /></div></div>
-            </div></div>
-          </div>}
+          
           <div className={"ax-flow" + (fix ? " ax-fixing" : "")} ref={flow} onScroll={() => { try { if (drag.current?.on || anim.current) return; const g = geom(); const want = Math.round(spread * g.step); if (Math.abs(g.el.scrollLeft - want) > 2) g.el.scrollLeft = want; } catch (_) {} }}>
             <Fragment key={fixGen}>{body}</Fragment>
           </div>
@@ -1134,8 +1221,10 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
         <button className="ax-fix-no" onClick={() => { endFix(); sfx?.("close"); }} disabled={fixBusy}>Annuler</button>
         <button className="ax-fix-ok" onClick={saveFix} disabled={fixBusy} data-testid="alex-fix-save">{fixBusy ? "…" : "Enregistrer"}</button>
       </div>}
+      {paper && <div className="lb-cover-src" ref={coverSrc} aria-hidden="true"><Face b={book} cover={cover} /></div>}
+      {ytOpen && <div className="lb-video" onClick={() => setYtOpen(null)} role="dialog" aria-label="Vidéo"><iframe src={`https://www.youtube-nocookie.com/embed/${ytOpen}?autoplay=1&rel=0`} title="Vidéo" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /><button type="button" aria-label="Fermer" onClick={() => setYtOpen(null)}><IoClose size={20} /></button></div>}
       {musicBar}
-      <footer className="ax-rfoot mono"><button className="ax-fturn" onClick={() => go(-1)} disabled={spread === 0} aria-label="Page précédente" data-testid="alex-prev"><IoArrowBack size={18} /></button><span>{book.title.toUpperCase()}</span><span className="ax-prog"><i style={{ width: `${Math.min(100, ((spread + per) / pages) * 100)}%` }} />{noteMarks.map((n) => <button key={n.id} className="ax-pmark" style={{ left: `${(n.at / Math.max(1, pages - 1)) * 100}%` }} onClick={() => { setPage(n.at); setNotes(true); }} title={`Note page ${n.at + 1} : ${n.t.slice(0, 80)}`} aria-label={`Note page ${n.at + 1}`} />)}</span><span>{fmt === "vinyle" ? (spread < pages / 2 ? "FACE A · " : "FACE B · ") : ""}PAGE {Math.min(pages, spread + 1)}{per === 2 && spread + 2 <= pages ? `–${spread + 2}` : ""} / {pages}</span><button className="ax-fturn" onClick={() => go(1)} disabled={spread + per >= pages} aria-label="Page suivante" data-testid="alex-next"><IoArrowForward size={18} /></button></footer>
+      <footer className="ax-rfoot mono"><button className="ax-fturn" onClick={() => go(-1)} disabled={lbOn ? !!lbInfo?.atStart : spread === 0} aria-label="Page précédente" data-testid="alex-prev"><IoArrowBack size={18} /></button><span>{book.title.toUpperCase()}</span><span className="ax-prog"><i style={{ width: `${Math.min(100, ((lbOn ? (lbInfo?.cover ? 0 : lbInfo?.back ? pages : spread + (lbInfo?.pages?.length || 1)) : spread + per) / pages) * 100)}%` }} />{noteMarks.map((n) => <button key={n.id} className="ax-pmark" style={{ left: `${(n.at / Math.max(1, pages - 1)) * 100}%` }} onClick={() => { setPage(n.at); setNotes(true); }} title={`Note page ${n.at + 1} : ${n.t.slice(0, 80)}`} aria-label={`Note page ${n.at + 1}`} />)}</span><span className="ax-pnum">{lbOn ? lbLabel : <>{fmt === "vinyle" ? (spread < pages / 2 ? "FACE A · " : "FACE B · ") : ""}PAGE {Math.min(pages, spread + 1)}{per === 2 && spread + 2 <= pages ? `–${spread + 2}` : ""} / {pages}</>}</span><button className="ax-fturn" onClick={() => go(1)} disabled={lbOn ? !!lbInfo?.atEnd : spread + per >= pages} aria-label="Page suivante" data-testid="alex-next"><IoArrowForward size={18} /></button></footer>
       {vid && onAddVideo && <VideoAdd book={book} page={spread + 1} onClose={() => setVid(false)} onAdd={async (id, cap) => { if (await onAddVideo(hereSi(), id, cap)) setVid(false); }} />}
       {music && radio && <ReaderMusic radio={radio} onClose={() => setMusic(false)} />}
       {notes && at && <ReaderNotes at={at} book={book} page={spread} pages={pages} chapter={chapterAt()} onClose={() => setNotes(false)} onJump={(p) => { setPage(Math.max(0, Math.min(pages - 1, p))); sfx?.("nav"); }} />}

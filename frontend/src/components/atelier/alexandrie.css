@@ -980,3 +980,90 @@ button.ax-pd-file{background:none}
 .ax-flipwrap.flat .pl-face{backface-visibility:visible;-webkit-backface-visibility:visible}
 .ax-flipwrap.flat .pl-face.b{display:none}
 .ax-flipwrap.flat .pl-seg.out .pl-face .pl-shade{background:linear-gradient(90deg,rgba(30,20,5,.05),rgba(255,250,235,.25) 30%,rgba(30,20,5,.5))}
+
+/* ===== Le feuilleteur : les livres se lisent exactement comme un Carnet (même livre posé, mêmes feuillets) ===== */
+.ax-reader.lb .ax-turn{display:none}
+.ax-reader.lb .ax-stage{padding:0;gap:0;position:relative}
+.ax-reader.ax-view .ax-book.lb-on{background:transparent!important;box-shadow:none!important;max-width:none!important;max-height:none!important;width:100%;height:100%;border-radius:0;contain:none;isolation:auto;cursor:default;overflow:hidden;animation:none}
+.ax-reader.ax-view .ax-book.lb-on::before,.ax-reader.ax-view .ax-book.lb-on::after{display:none!important}
+.lb-host{display:none}
+.ax-book.lb-on .lb-host{display:grid;position:absolute;inset:0;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:1}
+.ax-reader.ax-view .ax-book.lb-on .ax-flow{font-size:calc(var(--lb-fs,16px) * var(--ax-fs,1))!important}
+.lb-bwrap{position:relative;will-change:transform;z-index:1}
+.lb-bwrap.drop{animation:lbDrop .78s cubic-bezier(.3,.1,.3,1) both}
+@keyframes lbDrop{0%{transform:translateY(-62vh) rotateZ(-11deg) scale(1.12);opacity:0}12%{opacity:1}66%{transform:translateY(0) rotateZ(1.6deg) scale(1)}78%{transform:translateY(-12px) rotateZ(-.6deg)}90%{transform:translateY(0) rotateZ(.2deg)}100%{transform:none}}
+.lb-bwrap.drop .lb-shadow{animation:lbDshadow .78s cubic-bezier(.3,.1,.3,1) both}
+@keyframes lbDshadow{0%{opacity:0;transform:scale(.4)}66%{opacity:1;transform:scale(1)}78%{opacity:.75}100%{opacity:1;transform:none}}
+.lb-book{position:relative;perspective:2400px;perspective-origin:50% 45%;will-change:transform;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.lb-book.dragging{transition:none}
+.lb-leaf{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
+.lb-seg{position:absolute;top:0;height:100%;width:50%;transform-style:preserve-3d;transform-origin:0 50%}.lb-seg.out{left:calc(100% - 2px);width:calc(100% + 2px)}
+.lb-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;color:var(--ink);
+  background:radial-gradient(45% 30% at 88% 6%,rgba(120,85,30,.09),transparent),radial-gradient(40% 28% at 8% 96%,rgba(120,85,30,.08),transparent),var(--ax-grain-soft,none),var(--paper);background-size:var(--pw) var(--ph)}
+.ax-reader.has-look .lb-face{background:var(--bk-bg,var(--paper))}
+.ax-reader.cf-bg-clair .lb-face{background:#fbfaf6;color:#1d1c1a}.ax-reader.cf-bg-sepia .lb-face{background:#f1e4c8;color:#3b2d1c}.ax-reader.cf-bg-nuit .lb-face{background:#16171b;color:#d9d6cf}
+.lb-face.b{transform:rotateY(180deg)}
+.lb-in{position:absolute;top:0;left:0;width:var(--pw);height:var(--ph)}
+.lb-sh{position:absolute;inset:0;pointer-events:none;opacity:0}
+.lb-seg.in .lb-face.f .lb-sh{background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,0) 60%)}
+.lb-seg.out .lb-face.f .lb-sh{background:linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,.24) 80%,rgba(255,255,255,.22))}
+.lb-seg.in .lb-face.b .lb-sh{background:linear-gradient(270deg,rgba(0,0,0,.42),rgba(0,0,0,0) 60%)}
+.lb-seg.out .lb-face.b .lb-sh{background:linear-gradient(270deg,rgba(0,0,0,0),rgba(0,0,0,.2) 80%,rgba(255,255,255,.16))}
+/* la reliure : couverture, revers et dos */
+.lb-face.k-cover,.lb-face.k-back{background:var(--acc,hsl(var(--h,25) 38% 30%))}
+.lb-face.k-inside{background:color-mix(in srgb,var(--acc,hsl(var(--h,25) 38% 30%)) 72%,#000)}
+.lb-face.k-inside::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 7px)}
+.lb-cov{position:relative;overflow:hidden;display:grid;place-items:center}
+.lb-cov .ax-face{position:relative}
+.lb-backc{width:var(--pw);height:var(--ph);background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 8%),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 7px)}
+.lb-crease{position:absolute;top:0;bottom:0;width:70px;margin-left:-35px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.14) 46%,rgba(0,0,0,.3) 50%,rgba(0,0,0,.12) 54%,rgba(0,0,0,0));z-index:500}
+.lb-cast{position:absolute;top:0;height:100%;pointer-events:none;opacity:0;z-index:400}
+.lb-stack{position:absolute;top:3px;bottom:-3px;pointer-events:none;border-radius:0 3px 3px 0;z-index:0;transition:width .3s;background:repeating-linear-gradient(90deg,var(--paper) 0 1px,rgba(0,0,0,.14) 1px 1.6px)}
+.lb-shadow{position:absolute;left:1%;right:1%;bottom:-26px;height:34px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
+/* la page : le texte du livre, découpé en vraies pages */
+.lb-pg{position:relative;box-sizing:border-box;overflow:hidden}
+.lb-pg .ax-flow.lb-flow{position:static!important;height:auto!important;width:auto!important;padding:0!important;columns:auto!important;column-count:auto!important;overflow:visible!important;visibility:visible!important;opacity:1!important;transform:none!important}
+.lb-flow>:first-child,.lb-flow>:first-child>:first-child,.lb-flow>:first-child>:first-child>:first-child{margin-top:0!important}
+.lb-flow p.lb-cont{text-indent:0!important}
+.lb-flow p.lb-cont::first-letter{float:none!important;font-size:inherit!important;padding:0!important;color:inherit!important;font-family:inherit!important;font-weight:inherit!important;line-height:inherit!important}
+.lb-flow .lb-cut{text-align-last:justify}
+.lb-flow figure>a{pointer-events:none}
+.lb-flow .ax-yt-sw,.lb-flow .ax-yt-ed{display:none!important}
+.lb-flow .lb-vid{aspect-ratio:16/9;background:#000}
+.lb-num{position:absolute;left:0;right:0;bottom:calc(var(--lb-pb,14px));text-align:center;font-size:10px;letter-spacing:.14em;opacity:.55}
+.lb-pg .lb-num{bottom:14px}
+/* l'ambiance : la Station autour, le fond éteint, ou une petite lampe qui suit le doigt */
+.lb-amb-dark{position:absolute;inset:0;background:#060608;opacity:0;transition:opacity .6s;pointer-events:none;z-index:0}
+.lb-amb-lamp{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;z-index:3;background:radial-gradient(circle at var(--lx,50%) var(--ly,45%),rgba(255,214,150,.16) 0,rgba(255,200,130,.06) 16%,rgba(8,6,4,.55) 36%,rgba(4,3,2,.93) 62%)}
+.lb-body[data-amb="nuit"] .lb-amb-dark,.lb-body[data-amb="lampe"] .lb-amb-dark{opacity:.94}
+.lb-body[data-amb="lampe"] .lb-amb-lamp{opacity:1}
+.lb-body[data-amb="nuit"] .lb-book{filter:drop-shadow(0 0 40px rgba(255,255,255,.06))}
+.lb-hint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:12px var(--lab-mono);color:var(--lab-ink);background:var(--lab-panel);border:1px solid var(--lab-hair-2);padding:7px 14px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap;z-index:20}.lb-hint.on{opacity:1}
+.lb-resume{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);height:42px;padding:0 18px;border-radius:999px;font:600 14px inherit;color:var(--lab-ink);background:var(--lab-panel);border:1px solid var(--lab-acc);z-index:20;white-space:nowrap;cursor:pointer}
+.lb-resume[hidden]{display:none}
+.lb-cover-src{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none}
+.lb-video{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.86)}
+.lb-video iframe{width:min(960px,100%);aspect-ratio:16/9;border:0;background:#000}
+.lb-video button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;cursor:pointer}
+/* la barre du haut et le pied de page, comme le Carnet */
+.ax-reader.lb .ax-rbar{background:var(--lab-panel);min-height:58px;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));gap:8px}
+.ax-reader.lb .ax-rb{border-radius:999px;background:color-mix(in srgb,var(--bg-primary) 70%,transparent);height:38px}
+.ax-reader.lb .ax-rb-sq{width:38px;padding:0!important;justify-content:center}
+.lb-tt{display:flex;flex-direction:column;gap:5px;min-width:0;flex:0 1 auto;margin-left:4px}
+.lb-tt span{font-size:10.5px;letter-spacing:.16em;color:var(--lab-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-tt b{font:600 17px/1.1 var(--font-display,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--lab-ink)}
+.ax-reader.lb .ax-rfoot{position:relative;justify-content:center;gap:10px;padding:10px max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--lab-hair);background:var(--lab-panel)}
+.ax-reader.lb .ax-rfoot>span:not(.ax-prog):not(.ax-pnum){display:none}
+.ax-reader.lb .ax-prog{position:absolute;left:0;right:0;top:-1px;flex:none;height:2px;background:transparent}.ax-reader.lb .ax-prog i{height:2px}
+.ax-reader.lb .ax-pnum{min-width:150px;text-align:center;font-size:11.5px;letter-spacing:.12em;color:var(--lab-ink)}
+.ax-reader.lb .ax-fturn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:0 0 auto;background:color-mix(in srgb,var(--bg-primary) 70%,transparent);border:1px solid var(--lab-hair-2);color:var(--lab-ink);cursor:pointer}
+.ax-reader.lb .ax-fturn:disabled{opacity:.35;cursor:default}
+@media (max-width:720px){.lb-tt b{font-size:15px}.ax-reader.lb .ax-rbar{gap:6px}.ax-reader.lb .ax-rb-sq{width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){.lb-bwrap.drop{animation:none}}
+html.ax-reading [data-ax-under] [data-sonner-toaster]{visibility:visible}
+/* comme le Carnet : des boutons ronds, sans texte (le titre de chaque bouton reste au survol) */
+.ax-reader.lb .ax-rb>span:not(.ax-rb-now){display:none}
+.ax-reader.lb .ax-rb{width:38px;padding:0!important;justify-content:center;flex:0 0 auto}
+.ax-reader.lb .ax-rbar{overflow-x:auto;scrollbar-width:none}.ax-reader.lb .ax-rbar::-webkit-scrollbar{display:none}
+.ax-reader.lb .ax-rbar .grow{flex:1 1 0;min-width:8px}
+.ax-reader.lb .lb-tt{flex:0 1 auto;min-width:90px}

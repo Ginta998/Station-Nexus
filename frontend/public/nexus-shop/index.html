@@ -1078,6 +1078,16 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 #k .hero{background:linear-gradient(180deg,var(--glass),var(--glass2))!important}
 #k .vit .ped{display:none}
 @media (max-width:720px){#k .bb-r{width:100%;justify-content:space-between}#k .bb-p{align-items:flex-start}}
+/* 1.3.8 · des prix lisibles (ancien prix barré, prix à payer en grand, remise en pastille) ; plus de barre sous les artefacts */
+#k .price.pt{display:inline-flex;align-items:center;gap:10px;letter-spacing:0;white-space:nowrap;vertical-align:middle}
+#k .pt .sale{font:700 14px/1 "JetBrains Mono",monospace;padding:8px 9px;margin:0;background:var(--acc);color:var(--on-acc,#fff);font-style:normal}
+#k .pt-v{display:flex;flex-direction:column;gap:3px;line-height:1}
+#k .pt-v s{font:500 12px/1 "JetBrains Mono",monospace;color:var(--ink2);text-decoration-thickness:1px}
+#k .pt-v b{font:400 20px/1 Michroma,sans-serif;letter-spacing:.04em;color:var(--ink);text-transform:uppercase}
+#k .imm .pt-v b{color:#fff}#k .imm .pt-v s{color:rgba(255,255,255,.7)}
+#k .vc .pr2{padding-top:14px}
+#k .vc .shelf,#k .vit .case::after{display:none}
+@media (max-width:620px){#k .pt-v b{font-size:17px}}
 </style>
 
 <div class="grain" aria-hidden="true"></div>
@@ -1610,7 +1620,7 @@ const catAny=k=>k==='all'?CATALL:catOf(k);
 const V={app:false,v:'home',cat:'all',lot:null,sheet:null,f:0,open:0,menu:false,fs:null,slide:0,q:''};const FEAT=['carnet','cine','alex','radio'];
 const cnt=()=>M.filter(m=>st(m)==='on').length;
 function btn(m,big,sm){const s=st(m),b=(big?' big':'')+(sm?' sm':'');if(m.custom)return m.url?`<a class="get${b}" href="${m.url}" target="_blank" rel="noopener noreferrer">VOIR ↗</a>`:'';return s==='on'?`<button class="get ok${b}" disabled>DÉJÀ À TOI ✓</button>${m.real&&REAL.admin&&!sm?`<button class="get gh${b}" data-unins="${m.id}">${unAsk===m.id?'CONFIRMER LE RETRAIT':'RETIRER'}</button>`:''}`:s==='soon'?`<button class="get${b}" disabled>BIENTÔT</button>`:pend.has(m.id)?`<button class="get${b}" disabled>…</button>`:`<button class="get${b}" data-ins="${m.id}">OBTENIR</button>`}
-const priceTag=m=>{if(m.custom)return `<span class="price">${m.pr?eur(m.pr):'Gratuit'}</span>`;if(st(m)!=='off')return '';const sl=SHX.sale(m);return sl?`<span class="price"><em class="sale">−${sl} %</em> <s>${eur(m.pr)}</s> ${eur(SHX.net(m))} · offert</span>`:`<span class="price"><s>${eur(m.pr)}</s> · offert</span>`};
+const priceTag=m=>{if(m.custom)return SHX.pt('',m.pr?eur(m.pr):'Gratuit');if(st(m)!=='off')return '';const sl=SHX.sale(m);return sl?SHX.pt(eur(m.pr),'Offert',sl,eur(SHX.net(m))):SHX.pt(eur(m.pr),'Offert')};
 
 /* ---------- morceaux de page ---------- */
 function vit(m,big){return `<div class="vit"><span class="ped"></span><span class="case"></span><span class="c1"></span><span class="c2"></span><span class="ax"></span><span class="orb"><i></i></span><span class="orb o2"><i></i></span>${big?`<div class="ro a">ÉCHANTILLON <b>${code(m)}</b><br>CATÉGORIE <b>${catOf(m.k).n.toUpperCase()}</b></div><div class="ro b">ÉTAT <b>${{on:'ACTIF',off:'DISPONIBLE',soon:'EN PRÉPARATION'}[st(m)]}</b><br>VERSION <b>${SHX.ver(m)}</b></div>`:''}<div class="spin">${cx(m)}</div><span class="hint lbl">↔ fais-la tourner</span></div>`}
@@ -1646,11 +1656,11 @@ function vLot(){const p=PACKS.find(x=>x.id===V.lot);const own=lots.has(p.id);con
  return `<section class="imm bleed" id="lhd"><div class="sls">${p.t.map((kk,i)=>{const d=decImg(kk);return `<span class="sl ${d.px?'px':''} ${i===V.slide?'on':''}" style="background-image:url(${d.u})"></span>`}).join('')}</div>
  <div class="in2"><button class="back" data-v="themes">${ico('l')} TOUS LES LOTS</button><div class="cur" id="cur"><small>THÈME ${String(V.slide+1).padStart(2,'0')} / ${String(p.t.length).padStart(2,'0')}</small><b style="font-family:'${t.fd}',Lexend;color:${t.c.brand}">${t.n}</b><em style="font-family:'${t.fb}',Lexend">${t.t}</em></div>
  <span class="lbl">Lot de thèmes · ${p.t.length} thèmes</span><h1>${p.n}</h1><p class="amb">${L.amb}</p><div class="mood">${L.mood.map(x=>`<span>${x}</span>`).join('')}</div><p class="for">Pour : ${L.for}</p>
- <div class="ctas">${own?'<button class="get ok" disabled>DANS TA STATION ✓</button>':`<button class="get big" data-lot="${p.id}">INSTALLER LE LOT</button><span class="price"><s>${eur(p.pr)}</s> · offert en V0</span>`}<button class="get gh" data-fsk="${k}">⤢ PLONGER DANS CE THÈME</button></div>
+ <div class="ctas">${own?'<button class="get ok" disabled>DANS TA STATION ✓</button>':`<button class="get big" data-lot="${p.id}">INSTALLER LE LOT</button>${SHX.pt(eur(p.pr),'Offert')}`}<button class="get gh" data-fsk="${k}">⤢ PLONGER DANS CE THÈME</button></div>
  <div class="thumbs">${p.t.map((kk,i)=>{const d=decImg(kk);return `<button class="${d.px?'px':''} ${i===V.slide?'on':''}" data-sl="${i}" style="background-image:url(${d.u})" aria-label="${esc(thm(kk).n)}"><i></i></button>`}).join('')}</div></div></section>
  <div class="sec" style="margin-top:40px"><h2><small>${String(p.t.length).padStart(2,'0')}</small>Dans ce lot</h2><span class="lbl">Ouvre un thème pour voir ta Station</span></div>
  <div class="acc">${p.t.map(accItem).join('')}</div>
- <div class="lbuy"><b>${p.n}</b><div class="r">${own?'':`<span class="price"><s>${eur(p.pr)}</s> · offert en V0</span>`}${own?'<button class="get ok" disabled>DANS TA STATION ✓</button>':`<button class="get" data-lot="${p.id}">INSTALLER LE LOT</button>`}</div></div>`}
+ <div class="lbuy"><b>${p.n}</b><div class="r">${own?'':SHX.pt(eur(p.pr),'Offert')}${own?'<button class="get ok" disabled>DANS TA STATION ✓</button>':`<button class="get" data-lot="${p.id}">INSTALLER LE LOT</button>`}</div></div>`}
 function appHTML(){const TC=[['#0a0a0a','#f1ebe0','#e2453a'],['#f1ebe0','#0e0e0e','#d42b1e'],['#0a0a0a','#f1ebe0','#f1ebe0'],['#f1ebe0','#0e0e0e','#0e0e0e'],['#0a0a0a','#f1ebe0','#3b6fe0'],['#f1ebe0','#0e0e0e','#1856a8']];const cur=PALS.findIndex(p=>p[0]===LAB.o.pal&&p[2]===!!LAB.o.clair);
  return `<div class="aph"><span class="lbl">Apparence · <b>ton Shop</b></span><button data-app aria-label="Fermer">✕</button></div>
  <h4 class="lbl">Couleurs</h4><div class="apc">${PALS.map((p,i)=>`<button class="${i===cur?'on':''}" data-theme="${i}" title="${p[1]} ${p[2]?'clair':'sombre'}"><span style="background:${TC[i][0]}"><i style="background:${TC[i][1]}"></i><i style="background:${TC[i][2]}"></i></span><small>${p[1]}<br>${p[2]?'clair':'sombre'}</small></button>`).join('')}</div>
@@ -1837,7 +1847,9 @@ const SHX=(()=>{
   <div class="pr2">${pt}</div><div class="ft">${btn(m,0,1)}${cartBtn(m)}<button class="get gh sm fiche" data-open="${m.id}">FICHE</button></div></div></article>`}
  function lotV(p,i){const d=decImg(p.t[0]),L=LOTD[p.id],own=lots.has(p.id);return `<article class="card vc lotv rv" data-lotv="${p.id}" style="--i:${i%8};--mc:${thm(p.t[0]).c.brand}"><div class="cv"><span class="lamp"></span><span class="cone"></span>${p.nw?'<span class="tag nw">NOUVEAU</span>':''}<div class="stg"><span class="frm ${d.px?'px':''}" style="background-image:url(${d.u})"></span></div><span class="shelf"></span><span class="glr"></span><span class="num lbl">LOT · ${p.t.length} THÈMES</span></div>
   <div class="cb2"><span class="lbl">Lot de thèmes · ${p.t.length} thèmes</span><b class="nm">${p.n}</b><p>${L.amb}</p><div class="pal2">${p.t.map(k=>`<i style="background:${thm(k).c.brand}"></i>`).join('')}</div>
-  <div class="pr2">${own?'<span class="price">Dans ta Station ✓</span>':`<span class="price"><s>${eur(p.pr)}</s> · offert en V0</span>`}</div><div class="ft"><button class="get sm" data-lotv="${p.id}">DÉCOUVRIR LE LOT →</button></div></div></article>`}
+  <div class="pr2">${own?'<span class="price">Dans ta Station ✓</span>':`${pt(eur(p.pr),'Offert')}`}</div><div class="ft"><button class="get sm" data-lotv="${p.id}">DÉCOUVRIR LE LOT →</button></div></div></article>`}
+ /* le prix, lisible : l'ancien prix barré au-dessus, le prix à payer en grand, la remise en pastille */
+ function pt(old,now,sl,mid){return `<span class="price pt">${sl?`<em class="sale">−${sl} %</em>`:''}<span class="pt-v">${old?`<s>${old}${mid?' · '+mid:''}</s>`:''}<b>${now}</b></span></span>`}
  /* le bloc d'achat de la fiche, façon Steam : gros prix, remise lisible, gros bouton */
  function buyBox(m){const s=st(m),sl=sale(m);if(m.soon)return `<div class="buybox"><span class="bb-t">${m.n} arrive bientôt</span><div class="bb-r"><button class="get big" disabled>BIENTÔT</button></div></div>`;
   return `<div class="buybox"><span class="bb-t">${s==='on'?'Déjà dans ta Station':'Obtenir '+m.n}</span><div class="bb-r">${s==='on'?'':`${sl?`<span class="bb-sale">−${sl} %</span>`:''}<span class="bb-p"><s>${eur(m.pr)}</s><b>${sl?eur(net(m))+' · ':''}Offert en V0</b></span>`}${btn(m,1)}${s==='off'?cartBtn(m,1):''}</div></div>`}
@@ -1972,7 +1984,7 @@ const SHX=(()=>{
  if(!HOST)setTimeout(remind,0);
  /* après chaque rendu : flèches du rail actives ou non */
  function after(){$$('.rail').forEach(r=>{const upd=()=>{const a=$$(`[data-rt="${r.id}"]`);a.forEach(b=>{const d=+b.dataset.rail;b.disabled=d<0?r.scrollLeft<8:r.scrollLeft+r.clientWidth>=r.scrollWidth-8})};if(!r._w){r._w=1;r.addEventListener('scroll',upd,{passive:true})}upd()});counts()}
- return {card:vcard,lotV,buyBox,wish,cart,heart,cartBtn,saleTag,sale,net,ver,fil,filtBar,noRes,extra,cSheet,onSheet,after,views:{panier:vCart,envies:vWish,gerer:vAdmin},get cfg(){return cfg}}})();
+ return {card:vcard,lotV,buyBox,pt,wish,cart,heart,cartBtn,saleTag,sale,net,ver,fil,filtBar,noRes,extra,cSheet,onSheet,after,views:{panier:vCart,envies:vWish,gerer:vAdmin},get cfg(){return cfg}}})();
 
 (async()=>{bunny.acc('#e2453a');applyPal();boot();if(location.hash.length>1)fromHash();else{setHash('accueil');render()}try{await Promise.all([document.fonts.load('46px "Archivo Black"'),document.fonts.load('900 40px "Zen Kaku Gothic New"'),document.fonts.load('700 17px "JetBrains Mono"')])}catch(e){}
  for(const m of M){await makeLabel(m);fillLabels()}setTimeout(()=>bunny.say('wave','Bienvenue ! Nouveau : chaque Artefact s’essaie pour de vrai avant de l’installer. Touche-moi pour des conseils.',5000),2600)})();
