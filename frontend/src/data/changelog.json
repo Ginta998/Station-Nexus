@@ -1,6 +1,19 @@
 {
- "version": "1.4.9",
+ "version": "1.4.10",
  "patches": [
+  {
+   "v": "1.4.10",
+   "date": "2026-12-07",
+   "title": "Un son de Codex naturel ; l'aide ne cache plus la couverture",
+   "groups": {
+    "Amélioré": [
+     "Le Codex tourne ses pages avec un son aussi naturel qu'un livre : le même geste, plus feutré, sans tintement."
+    ],
+    "Corrigé": [
+     "À l'ouverture d'un livre, « Touche la couverture ou glisse pour l'ouvrir » et « Reprendre » ne se posent plus sur la couverture : sous le livre, sinon au-dessus ; sans place, l'aide ne s'affiche pas."
+    ]
+   }
+  },
   {
    "v": "1.4.9",
    "date": "2026-12-07",

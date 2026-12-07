@@ -25,10 +25,9 @@ export function createFeuilleteur(o) {
   let cast = null; let stackL = null; let stackR = null; let base = null; let crease = null;
 
   /* --- son --- */
-  // le papier (livre, carnet) ou le verre (Codex) : une lame qui glisse sur la suivante, puis un petit tintement quand elle se pose
-  const GLASS = o.material === "glass"; const SS = GLASS ? { f: 5200, g: 0.55, q: 1.8 } : S;
-  const ting = (k = 1) => { if (!V.sound || !GLASS) return; const c = ac(); if (!c) return; const t = c.currentTime;
-    [[2637, 0.022, 0.5], [3951, 0.012, 0.32], [5274, 0.006, 0.22]].forEach(([f, v, d]) => { const os = c.createOscillator(); os.type = "sine"; os.frequency.value = f * (0.995 + Math.random() * 0.01); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * k, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d); os.connect(g).connect(c.destination); os.start(t); os.stop(t + d + 0.05); }); };
+  // le papier (livre, carnet) ou le verre (Codex) : le même geste, aussi naturel qu'un livre. Le verre glisse un peu plus doux
+  // et plus feutré (moins d'aigus, pas de froissement), et la lame se pose avec un son plus mat, sans tintement.
+  const GLASS = o.material === "glass"; const SS = GLASS ? { f: 1700, g: 0.75, q: 0.55 } : S;
   const sfx = {
     start() { if (!V.sound) return; const c = ac(); if (!c) return; sfx.stop(); const s = c.createBufferSource(); s.buffer = noiseBuf(c); s.loop = true; const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = SS.f; bp.Q.value = SS.q; const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 600; const g = c.createGain(); g.gain.value = 0; s.connect(bp).connect(hp).connect(g).connect(c.destination); s.start(); V.rus = { s, g, bp }; },
     set(v) { if (!V.rus || !AC) return; const t = AC.currentTime; V.rus.g.gain.setTargetAtTime((0.05 * v * v + 0.004) * SS.g, t, 0.04); V.rus.bp.frequency.setTargetAtTime(SS.f * 0.7 + SS.f * 0.9 * v, t, 0.05); },
@@ -37,7 +36,7 @@ export function createFeuilleteur(o) {
     thump(k = 1, desk) { if (!V.sound) return; const c = ac(); if (!c) return; const t = c.currentTime; const s = c.createBufferSource(); s.buffer = noiseBuf(c); const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = desk ? 380 : 520; const g = c.createGain(); g.gain.setValueAtTime(0.06 * k, t); g.gain.exponentialRampToValueAtTime(0.0005, t + (desk ? 0.22 : 0.12)); s.connect(lp).connect(g).connect(c.destination); s.start(t); s.stop(t + 0.3);
       if (desk) { const os = c.createOscillator(); os.type = "sine"; os.frequency.setValueAtTime(95, t); os.frequency.exponentialRampToValueAtTime(48, t + 0.18); const og = c.createGain(); og.gain.setValueAtTime(0.12 * k, t); og.gain.exponentialRampToValueAtTime(0.0005, t + 0.25); os.connect(og).connect(c.destination); os.start(t); os.stop(t + 0.3); } },
   };
-  const pageLand = () => { if (GLASS) { sfx.thump(0.45); ting(1); } else sfx.thump(1); };
+  const pageLand = () => sfx.thump(GLASS ? 0.8 : 1);
 
   /* --- les feuillets --- */
   // couverture, revers, pages (et une blanche si besoin), revers, dos : deux par feuillet, comme un vrai livre
@@ -178,11 +177,20 @@ export function createFeuilleteur(o) {
   }
 
   // l'arrivée : le livre tombe sur la table, puis la couverture se soulève un peu ; « Reprendre » si on avait une page
+  // l'aide et « Reprendre » ne se posent jamais sur la couverture : sous le livre s'il y a la place, sinon au-dessus ;
+  // sans place, l'aide ne s'affiche pas (le pied de page dit déjà COUVERTURE et la flèche ouvre le livre)
+  function place(elm, must) {
+    elm.style.top = ""; elm.style.bottom = "";
+    const br = book.getBoundingClientRect(), hr = body.getBoundingClientRect(); const h = (elm.offsetHeight || 42) + 14;
+    if (hr.bottom - br.bottom >= h) { elm.style.top = (br.bottom - hr.top + 8) + "px"; elm.style.bottom = "auto"; return true; }
+    if (br.top - hr.top >= h) { elm.style.top = (br.top - hr.top - h + 6) + "px"; elm.style.bottom = "auto"; return true; }
+    return must;
+  }
   function arrive(resumeAt) {
     wrap.classList.remove("drop"); void wrap.offsetWidth; wrap.classList.add("drop"); setTimeout(() => sfx.thump(1.2, true), 510);
     setTimeout(() => { wrap.classList.remove("drop"); if (V.dead || V.flipped !== 0) return;
-      if (resumeAt != null && resumeAt > 0 && resumeAt < o.count) { resume.textContent = `Reprendre à la page ${resumeAt + 1}`; resume.hidden = false; resume.onclick = () => { resume.hidden = true; sfx.rustle(0.8); goToPage(resumeAt); }; }
-      else hint.classList.add("on");
+      if (resumeAt != null && resumeAt > 0 && resumeAt < o.count) { resume.textContent = `Reprendre à la page ${resumeAt + 1}`; resume.hidden = false; resume.onclick = () => { resume.hidden = true; sfx.rustle(0.8); goToPage(resumeAt); }; place(resume, true); }
+      else if (place(hint, false)) hint.classList.add("on");
       nudgeCover(); }, 820);
   }
   function nudgeCover() { const lf = V.leaves[0]; if (!lf || V.flipped !== 0) return; const t0 = performance.now(); const step = (now) => { const k = (now - t0) / 700; if (k >= 1 || V.flipped !== 0 || V.drag) { if (V.flipped === 0 && !V.drag) setLeaf(lf, 0); return; } setLeaf(lf, Math.sin(k * Math.PI) * 0.06); requestAnimationFrame(step); }; requestAnimationFrame(step); }
