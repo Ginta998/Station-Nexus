@@ -1,6 +1,22 @@
 {
- "version": "1.4.26",
+ "version": "1.4.27",
  "patches": [
+  {
+   "v": "1.4.27",
+   "date": "2026-12-07",
+   "title": "Publication : on reste dans l'atelier ; étiquettes plus fines",
+   "groups": {
+    "Corrigé": [
+     "Toucher une création dans la Publication n'emmène plus sur la Station sans prévenir : une création reliée ouvre la fiche de son œuvre (la création, ses infos, les documents du Drive) ; une création pas encore reliée ouvre une fiche dans l'atelier, d'où la relier ou créer son œuvre, puis ouvrir sa fiche. « Voir sur la Station » dit qu'on quitte l'atelier."
+    ],
+    "Amélioré": [
+     "Les plaques rivetées deviennent des étiquettes de verre aux coins taillés, avec un segment lumineux de l'état ; le témoin des créations est posé dans une capsule de verre."
+    ],
+    "Sécurité": [
+     "Le site publié ne livre plus les cartes des sources (le code d'origine avec ses commentaires)."
+    ]
+   }
+  },
   {
    "v": "1.4.26",
    "date": "2026-12-07",

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoCloudUploadOutline, IoJournalOutline, IoEyeOutline, IoOpenOutline, IoRefresh, IoDownloadOutline, IoLinkOutline, IoBookOutline, IoFilmOutline, IoImageOutline, IoSparklesOutline, IoCreateOutline, IoDiscOutline, IoAdd } from "react-icons/io5";
@@ -37,6 +38,11 @@ const JIC = { vhs: IoFilmOutline, cassette: IoFilmOutline, vinyle: IoDiscOutline
 const norm = (t) => String(t || "").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const OEF = { serie: "vhs", film: "vhs", court: "vhs", livre: "livre", bd: "livre", autre: "livre" };
 const where = (p, cTitle) => (p.target === "journal" ? "JOURNAL DE BORD" : `${p.unit === "episodes" ? "ÉP." : "CH."} ${(p.index ?? 0) + 1}${cTitle ? ` · ${cTitle.toUpperCase()}` : ""}${p.release_at && new Date(p.release_at) > new Date() ? ` · SORTIE ${relLabel(p.release_at).toUpperCase()}` : ""}`);
+
+function Fiche({ children, onClose }) {
+  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
+  return createPortal(<div className="st-dlg-wrap" onClick={onClose} data-testid="pub-fiche"><div className="pbx-fiche" role="dialog" aria-label="Fiche de la création" onClick={(e) => e.stopPropagation()}><button className="at-icon pbx-fx" onClick={onClose} aria-label="Fermer">×</button>{children}</div></div>, document.querySelector(".at-root") || document.body);
+}
 
 export default function PublishView({ at, go, open }) {
   const qc = useQueryClient();
@@ -85,7 +91,7 @@ export default function PublishView({ at, go, open }) {
   const forget = (x) => (isMs(x.it) ? msSaveNode(at, x.it.ms.id) : at.saveItem)({ ...x.it, fields: { ...x.it.fields, [x.p.target === "journal" ? "published_j" : "published"]: null } }).then(() => toast.success("Lien oublié (rien n'a changé en ligne)"));
   const rowMenu = (x) => ({ title: x.it.title, entries: [
     { id: "open", label: isMs(x.it) ? "Ouvrir dans le Manuscrit" : "Ouvrir le brouillon", icon: <IoOpenOutline size={14} />, onClick: () => openIt(x.it) },
-    { id: "see", label: "Voir sur la station", icon: <IoEyeOutline size={14} />, onClick: () => goStation(stationUrl(x.p)) },
+    { id: "see", label: "Voir sur la Station (quitte l’atelier)", icon: <IoEyeOutline size={14} />, onClick: () => goStation(stationUrl(x.p)) },
     { id: "re", label: x.p.target === "journal" ? "Republier dans le journal…" : "Republier le chapitre…", icon: <IoCloudUploadOutline size={14} />, onClick: () => ask(x.it, x.p.target) },
     ...((x.st === "remote" || x.st === "both") && !isMs(x.it) ? [{ id: "pull", label: "Récupérer la version en ligne", icon: <IoDownloadOutline size={14} />, onClick: () => doPull(x) }] : []),
     "-",
@@ -108,15 +114,17 @@ export default function PublishView({ at, go, open }) {
   // relier une œuvre du Drive à une création (un seul lien, dans les deux sens)
   const link = async (o, cid, title) => { await at.saveItem({ ...o, fields: { ...o.fields, creation_id: cid } }); toast.success(`« ${o.title} » reliée à « ${title} »`); reload(); };
   const twinOf = (x) => loose.find((o) => norm(o.title) && norm(o.title) === norm(x.b.title));
-  const relMenu = (x, ev) => { const r = ev.currentTarget.getBoundingClientRect(); const c = allC.find((y) => y.id === x.cid) || { id: x.cid, title: x.b.title };
-    showMenu(r.left, r.bottom + 4, [...loose.map((o) => ({ id: o.id, label: o.title || "Sans titre", icon: <IoLinkOutline size={14} />, onClick: () => link(o, x.cid, x.b.title) })), ...(loose.length ? ["-"] : []),
-      { id: "new", label: "Créer l'œuvre dans le Drive", icon: <IoAdd size={14} />, onClick: () => oeuvreFromCreation(at, c).then(reload) }], `Relier « ${x.b.title} »`); };
+  const relMenu = (x, ev, then) => { const done = (o) => { if (then && o?.id) { setFiche(null); go({ name: "oeuvre", id: o.id }); } }; const r = ev.currentTarget.getBoundingClientRect(); const c = allC.find((y) => y.id === x.cid) || { id: x.cid, title: x.b.title };
+    showMenu(r.left, r.bottom + 4, [...loose.map((o) => ({ id: o.id, label: o.title || "Sans titre", icon: <IoLinkOutline size={14} />, onClick: () => link(o, x.cid, x.b.title).then(() => done(o)) })), ...(loose.length ? ["-"] : []),
+      { id: "new", label: "Créer l'œuvre dans le Drive", icon: <IoAdd size={14} />, onClick: () => oeuvreFromCreation(at, c).then((d) => { reload(); done(d); }) }], `Relier « ${x.b.title} »`); };
   const freeC = shelf.filter((x) => !x.o);
   const looseMenu = (o, ev) => { const r = ev.currentTarget.getBoundingClientRect();
     showMenu(r.left, r.bottom + 4, [{ id: "open", label: "Ouvrir l'œuvre", icon: <IoOpenOutline size={14} />, onClick: () => go({ name: "oeuvre", id: o.id }) }, ...(freeC.length ? ["-"] : []),
       ...freeC.map((x) => ({ id: x.cid, label: `Relier à « ${x.b.title} »`, icon: <IoLinkOutline size={14} />, onClick: () => link(o, x.cid, x.b.title) }))], o.title); };
   const lvN = (l) => shelf.filter((x) => x.lv === l).length;
-  const goCard = (x) => { if (x.n) return document.getElementById("pb-g-" + x.cid)?.scrollIntoView({ behavior: "smooth", block: "start" }); if (x.o) return go({ name: "oeuvre", id: x.o.id }); goStation(`/oeuvre/${x.cid}`); };
+  // toucher une création ouvre sa fiche dans l'atelier : celle de son œuvre du Drive si elle en a une, sinon la fiche de la création ici ; on ne quitte jamais l'atelier sans le demander
+  const [fiche, setFiche] = useState(null);
+  const goCard = (x) => (x.o ? go({ name: "oeuvre", id: x.o.id }) : setFiche(x.cid));
 
   // ---- écrit directement sur la station (pas parti de l'atelier) : modifiable ici sans copie, ou ramené dans l'atelier si on veut
   const { data: jall = [] } = useQuery({ queryKey: ["journal", "atelier"], queryFn: () => listJournal({ limit: 500 }) });
@@ -130,13 +138,13 @@ export default function PublishView({ at, go, open }) {
     await at.createItem({ kind: "document", title: full.title, universe_id: o?.universe_id || null, image: full.cover || "", content: html, fields: { ...(o ? { oeuvre_id: o.id } : {}), published_j: link } }); toast.success(o ? `Ramenée dans l'œuvre « ${o.title} », déjà reliée` : "Ramenée dans l'Inbox de l'atelier, déjà reliée"); };
   const chMenu = (x) => ({ title: x.ch.title || `Chapitre ${x.i + 1}`, entries: [
     { id: "edit", label: "Modifier le chapitre", icon: <IoOpenOutline size={14} />, onClick: () => setEdCh({ cid: x.cid, index: x.i, unit: x.unit }) },
-    { id: "see", label: "Voir sur la station", icon: <IoEyeOutline size={14} />, onClick: () => goStation(`/oeuvre/${x.cid}`) },
+    { id: "see", label: "Voir sur la Station (quitte l’atelier)", icon: <IoEyeOutline size={14} />, onClick: () => goStation(`/oeuvre/${x.cid}`) },
     { id: "bring", label: "Ramener dans l'atelier (brouillon relié)", icon: <IoDownloadOutline size={14} />, onClick: () => bringCh(x) },
   ] });
   const jMenu = (e) => ({ title: e.title, entries: [
     { id: "read", label: "Consulter", icon: <IoEyeOutline size={14} />, onClick: () => setReadJ(e.id) },
     { id: "edit", label: "Modifier", icon: <IoOpenOutline size={14} />, onClick: () => go({ name: "journal", edit: e.id }) },
-    { id: "see", label: "Voir sur la station", icon: <IoEyeOutline size={14} />, onClick: () => goStation(`/journal/${e.id}`) },
+    { id: "see", label: "Voir sur la Station (quitte l’atelier)", icon: <IoEyeOutline size={14} />, onClick: () => goStation(`/journal/${e.id}`) },
     { id: "bring", label: "Ramener dans l'atelier (brouillon relié)", icon: <IoDownloadOutline size={14} />, onClick: () => bringJ(e) },
   ] });
   const MoreBtn = ({ m }) => <button className="pb-more" aria-label="Plus d'actions" onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); showMenu(r.left, r.bottom + 4, m.entries, m.title); }}>⋯</button>;
@@ -268,6 +276,23 @@ export default function PublishView({ at, go, open }) {
           {stJ.length > 8 && <button className="at-link pb-all" onClick={() => setAllJ(!allJ)}>{allJ ? "Réduire" : `Afficher les ${stJ.length} entrées`}</button>}
         </div>}
       </>}
+      {fiche && (() => { const x = shelf.find((y) => y.cid === fiche); if (!x) return null; const tw = twinOf(x); const rs = rows.filter((r) => r.p.target === "chapter" && r.p.creation_id === x.cid); return (
+        <Fiche onClose={() => setFiche(null)}>
+          <div className="pbx-fstage"><span className="pbx-obj big"><Face b={x.b} cover={x.b.cover} /></span><i className="pbx-floor" /></div>
+          <div className="pbx-fbody">
+            <p className="mono pbx-fk">CRÉATION DE LA STATION</p>
+            <h2>{x.b.title}</h2>
+            <p className="pbx-fst"><Led l={x.lv} big /><Plate l={x.lv}>{LV[x.lv]}</Plate><small className="mono">{x.total == null ? "…" : x.total} en ligne{x.n ? ` · ${x.n} d'ici` : ""}</small></p>
+            <p className="pbx-fnote">Cette création n'a pas encore de fiche dans l'atelier. Relie-la à une œuvre du Drive, ou crée l'œuvre : sa fiche s'ouvre aussitôt, avec la création, ses infos et les documents du Drive.</p>
+            {rs.length > 0 && <div className="pb-list">{rs.map((r) => <Row key={r.it.id + "f"} x={r} />)}</div>}
+            <div className="pbx-facts">
+              {tw ? <button className="at-btn" onClick={() => link(tw, x.cid, x.b.title).then(() => { setFiche(null); go({ name: "oeuvre", id: tw.id }); })}><IoLinkOutline size={14} /> Relier « {tw.title} »</button>
+                : <button className="at-btn" onClick={(ev) => relMenu(x, ev, true)}><IoLinkOutline size={14} /> Relier une œuvre</button>}
+              <button className="at-btn ghost" onClick={() => { const c = allC.find((y) => y.id === x.cid) || { id: x.cid, title: x.b.title }; oeuvreFromCreation(at, c).then((d) => { reload(); setFiche(null); if (d?.id) go({ name: "oeuvre", id: d.id }); }); }}><IoAdd size={14} /> Créer l'œuvre dans le Drive</button>
+              <button className="at-btn ghost pbx-out" onClick={() => goStation(`/oeuvre/${x.cid}`)} title="Ouvre la page publique : tu quittes l'atelier"><IoOpenOutline size={14} /> Voir sur la Station <small>· quitte l'atelier</small></button>
+            </div>
+          </div>
+        </Fiche>); })()}
       {edCh && <ChapterQuickEdit creationId={edCh.cid} unitKey={edCh.unit || "chapters"} index={edCh.index} onClose={() => setEdCh(null)} onSaved={reload} />}
       {readJ && <JournalOverlay id={readJ} onClose={() => setReadJ("")} onEdit={() => { const id = readJ; setReadJ(""); go({ name: "journal", edit: id }); }} />}
     </section>
