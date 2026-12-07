@@ -1,6 +1,20 @@
 {
- "version": "1.4.6",
+ "version": "1.4.7",
  "patches": [
+  {
+   "v": "1.4.7",
+   "date": "2026-12-07",
+   "title": "Chaque Artefact à sa place ; la barre du bas complète",
+   "groups": {
+    "Corrigé": [
+     "Installer Alexandrie n'apporte plus qu'Alexandrie : Cinéma, Radio, YouTube, Arcade et Alexandrie ne sont plus rangés d'office dans un même « Salon ». Chacun a sa place dans le menu.",
+     "Téléphone : la barre du bas retrouve le son et les réglages ; le bouton de toutes les applis est au centre, puis le Pont et Bunny. Le thème reste en haut."
+    ],
+    "Nouveau": [
+     "Bunny propose une fois de ranger tes modules de détente dans un Salon (un onglet chacun). Tu peux dire non, et les séparer plus tard depuis le menu."
+    ]
+   }
+  },
   {
    "v": "1.4.6",
    "date": "2026-12-07",

@@ -260,7 +260,7 @@ export default function AtelierApp({ onLeave }) {
       {dragging && <div className="at-dropzone" data-testid="atelier-dropzone"><div><b>工</b><p>Dépose ici — tu choisiras où le ranger</p><small className="mono">PDF · WORD · EXCEL · IMAGES · MUSIQUES · VIDÉOS · LIENS · TOUT FICHIER</small></div></div>}
       {drop && <DropDialog at={at} drop={drop} defaults={drop.defaults} open={open} onClose={() => setDrop(null)} />}
       {screen && <Player screen={screen} onClose={() => setScreen(null)} onNavigate={setScreen} />}
-      <ModuleArrival modules={at.config?.modules || []} go={go} />
+      <ModuleArrival modules={at.config?.modules || []} go={go} menu={menu} saveMenu={saveMenu} />
       <RadioEngine radio={radio} />
       {!focusMode && !radioMini && <RadioBar radio={radio} onOpen={() => go({ name: "radio" })} onMini={() => setRadioSmall(true)} />}
       {palette && <CommandPalette {...ctx} onClose={() => setPalette(false)} newUniverse={() => { setPalette(false); setUForm({}); }} />}

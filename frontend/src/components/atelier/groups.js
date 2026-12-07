@@ -47,14 +47,17 @@ export const PAGE_KEYS = Object.keys(PAGES);
 export const pageLabel = (k) => PAGES[k]?.label || k;
 export const tabLabel = (k) => PAGES[k]?.tab || PAGES[k]?.label || k;
 
-export const DEFAULT_MENU = { v: 1, hidden: [], icons: {}, entries: [
+// Chaque Artefact est un module indépendant, avec sa propre place : installer Alexandrie n'apporte qu'Alexandrie.
+// Le Salon (plusieurs modules dans un même espace, un onglet chacun) n'est qu'une façon de les ranger : Bunny le propose.
+export const SALON_PAGES = ["cinema", "radio", "salon", "arcade", "alexandrie"];
+export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "home", pages: ["home"] },
   { id: "drive", label: "Nexus Drive", sub: "MONDES · INBOX · TEMPLATES", pages: ["universes", "inbox", "templates"] },
   { id: "tasks", pages: ["tasks"] },
   { id: "vision", pages: ["vision"] },
   { id: "bureau", label: "Bureau", sub: "OUTILS · FOCUS", pages: ["bureau", "@focus"] },
   { id: "bunny", pages: ["@bunny"] },
-  { id: "salon", label: "Salon", sub: "CINÉMA · RADIO · JEUX · LIVRES", icon: "cinema", pages: ["cinema", "radio", "salon", "arcade", "alexandrie"] },
+  ...SALON_PAGES.map((p) => ({ id: "p-" + p, pages: [p] })),
   { id: "journal", pages: ["journal"] },
   { id: "carnet", pages: ["carnet"] },
   { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter", "network"] },
@@ -68,13 +71,15 @@ export const DEFAULT_MENU = { v: 1, hidden: [], icons: {}, entries: [
 export const pageOn = (p, mods) => !!PAGES[p] && (!PAGES[p].module || (mods || []).includes(PAGES[p].module));
 export function normMenu(m, mods) {
   if (!m || !Array.isArray(m.entries)) m = DEFAULT_MENU;
+  // ancien menu : le Salon d'origine regroupait d'office tous ces modules ; on le défait une fois (un Salon choisi ensuite reste)
+  if ((m.v || 1) < 2) m = { ...m, entries: m.entries.flatMap((e) => (e.id === "salon" && !e.grouped ? e.pages.map((p) => ({ id: "p-" + p, pages: [p] })) : [e])) };
   const ok = (p) => pageOn(p, mods);
   const seen = new Set();
   const entries = m.entries.map((e) => ({ ...e, pages: (e.pages || []).filter((p) => ok(p) && !seen.has(p) && seen.add(p)) })).filter((e) => e.pages.length);
   const hidden = (m.hidden || []).filter((p) => ok(p) && !seen.has(p) && seen.add(p));
   PAGE_KEYS.forEach((p) => { if (ok(p) && !seen.has(p)) entries.push({ id: "p-" + p, pages: [p] }); });
   const icons = Object.fromEntries(Object.entries(m.icons || {}).filter(([p, r]) => PAGES[p] && r));
-  return { v: 1, entries, hidden, icons };
+  return { v: 2, entries, hidden, icons };
 }
 
 // Où vit le menu : la config de l'Atelier (suit le compte) ; une copie sur l'appareil en attendant le serveur
@@ -117,6 +122,10 @@ export function EntryIcon({ e, menu, pack, size = 18 }) { return <RefIcon r={ico
 // ===== Modifier le menu =====
 const uid = () => "e" + Math.random().toString(36).slice(2, 8);
 export const menuOps = {
+  // le Salon : les modules de détente installés, rangés ensemble (un onglet chacun), à la place du premier
+  salon: (m, pages) => { const i = m.entries.findIndex((e) => e.pages.some((p) => pages.includes(p))); if (i < 0) return m;
+    const entries = []; m.entries.forEach((e, k) => { if (k === i) entries.push({ id: "salon", label: "Salon", grouped: true, icon: pages[0], pages }); const left = e.pages.filter((p) => !pages.includes(p)); if (left.length) entries.push({ ...e, pages: left }); });
+    return { ...m, hidden: m.hidden.filter((p) => !pages.includes(p)), entries }; },
   // sortir une page de son espace : elle devient une entrée à part, juste après
   separate: (m, p) => { const i = m.entries.findIndex((e) => e.pages.includes(p)); if (i < 0) return { ...m, hidden: m.hidden.filter((x) => x !== p), entries: [...m.entries, { id: uid(), pages: [p] }] };
     const e = m.entries[i]; if (e.pages.length === 1) return m;
