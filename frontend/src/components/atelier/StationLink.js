@@ -238,7 +238,7 @@ function PublishDialog({ at, it, onClose, initialDest }) {
           <div className="st-row">
             <label>Rattachée à<select value={jc} onChange={(e) => setJc(e.target.value)} data-testid="publish-j-creation"><option value="">Aucune (nouveauté)</option>{creations.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
             <label>Catégorie<select value={cat} onChange={(e) => setCat(e.target.value)}><option value="">Sans catégorie</option>{cats.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-            <label>Format<select value={fmt} onChange={(e) => setFmt(e.target.value)}><option value="livre">Livre</option><option value="vhs">VHS</option><option value="vinyle">Vinyle</option></select></label>
+            <label>Format<select value={fmt} onChange={(e) => setFmt(e.target.value)}><option value="livre">Livre</option><option value="codex">Codex</option><option value="vhs">VHS</option><option value="vinyle">Vinyle</option></select></label>
           </div>
           <div className="st-checks">
             <label className="st-ck"><input type="checkbox" checked={pub} onChange={(e) => setPub(e.target.checked)} data-testid="publish-j-published" /> Publiée (sinon brouillon)</label>

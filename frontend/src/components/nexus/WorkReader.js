@@ -24,7 +24,7 @@ const YT = /(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/;
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const unitHtml = (u) => (u.rich ? u.content || "" : String(u.content || "").split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p>${esc(p).replace(/\n/g, "<br/>")}</p>`).join(""));
 const words = (chs) => chs.reduce((n, c) => n + c.blocks.reduce((m, b) => m + String(b.x || "").split(/\s+/).filter(Boolean).length, 0), 0);
-export const READER_FORMATS = [["livre", "Livre"], ["vhs", "VHS"], ["vinyle", "Vinyle"]];
+export { READ_FORMATS as READER_FORMATS } from "@/lib/jaquette";
 // Le thème de page vient des ambiances d'Alexandrie ; par défaut, celle qui va avec le thème du monde
 export const LOOK_OF_WORLD = { cinema: "ombre", vhs: "terminal", arcade: "neon", yorha: "didone", eve: "cosmos", hero: "manga", cathedrale: "gothique", couronne: "cendre", trait: "manga", sengoku: "washi", survivance: "brume", cristal: "givre" };
 
@@ -43,7 +43,7 @@ export function bookOfCreation(item, { unitKey, catLabel, format, locked, look }
   return {
     map,
     book: { id: `sn:${item.id}:${unitKey || "texte"}`, title: item.title, sub: item.tagline || "", room: "station", roomLabel: catLabel || "Station", type: "recit", about: item.synopsis || "",
-      cote: `SN-${String((item.order ?? 0) + 1).padStart(3, "0")}`, format, house: "STATION NEXUS", chapters, words: words(chapters), links: item.buy_url ? [{ label: "Commander le livre", url: item.buy_url, note: "chez l'éditeur ou le vendeur" }] : [], ...(look ? { look: { theme: look } } : {}) },
+      cote: `SN-${String((item.order ?? 0) + 1).padStart(3, "0")}`, format, ...(format === "codex" && item.jaquette?.codex ? { spine: { codex: item.jaquette.codex } } : {}), house: "STATION NEXUS", chapters, words: words(chapters), links: item.buy_url ? [{ label: "Commander le livre", url: item.buy_url, note: "chez l'éditeur ou le vendeur" }] : [], ...(look ? { look: { theme: look } } : {}) },
   };
 }
 // Entrée du journal de bord → livre d'Alexandrie

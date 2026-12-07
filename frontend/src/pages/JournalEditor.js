@@ -17,6 +17,7 @@ import LabHead from "@/components/LabHead";
 // Le format de l'entrée, choisi en voyant l'objet : livre, VHS, vinyle (on la lit) ou cassette audio (on l'écoute).
 const FORMATS = [
   { k: "livre", t: "Livre", d: "Des pages qu'on tourne" },
+  { k: "codex", t: "Codex", d: "Des pages de verre, un écrin usiné" },
   { k: "vhs", t: "VHS", d: "Une bande vidéo, écran cathodique" },
   { k: "vinyle", t: "Vinyle", d: "Un disque, sa pochette" },
   { k: "cassette", t: "Enregistreur", d: "Une cassette audio à écouter" },

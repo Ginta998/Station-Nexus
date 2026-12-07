@@ -24,7 +24,7 @@ export const fmtOfCreation = (it, catLabel = "") => {
   if (["episodes", "film", "game"].includes(it.launch_type)) return "vhs";
   return "livre";
 };
-const FMT_LABEL = { livre: "LIVRE", vhs: "CASSETTE", vinyle: "DISQUE", bd: "BD", manga: "MANGA", tableau: "TABLEAU", cd: "CD" };
+const FMT_LABEL = { livre: "LIVRE", codex: "CODEX", vhs: "CASSETTE", vinyle: "DISQUE", bd: "BD", manga: "MANGA", tableau: "TABLEAU", cd: "CD" };
 const UNIT = { chapters: "chapitre", episodes: "épisode" };
 const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 

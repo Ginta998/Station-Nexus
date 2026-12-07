@@ -1,6 +1,25 @@
 {
- "version": "1.4.5",
+ "version": "1.4.6",
  "patches": [
+  {
+   "v": "1.4.6",
+   "date": "2026-12-07",
+   "title": "Le Codex : un nouveau format de livre, de verre et de métal",
+   "groups": {
+    "Nouveau": [
+     "Le Codex rejoint les objets de la Station (livre, BD, manga, tableau, VHS, vinyle, CD) : un écrin usiné, des pages de verre. On le choisit dans « L'objet », pour un livre d'Alexandrie comme pour une création.",
+     "Sept matières en deux familles. Lames, Lames fumées et Cristal : le texte vit dans un cœur mat serti de verre. Strates, Céramique, Holo et Circuit : du verre fumé opaque, imprimé comme un tirage technique.",
+     "Un Codex a sa tranche (coiffes de métal, vis, titre gravé), sa couverture, son objet en volume (le bloc de lames sur la tranche, une fiche technique au dos) et son arrivée : il pivote face à toi, s'ouvre sur sa première lame, dans la lueur de sa matière, avec le son « Prisme ».",
+     "Dans le lecteur, chaque matière a ses pages ; le texte garde la typographie du livre et reste net et contrasté. En Strates, un onglet par chapitre sous le livre.",
+     "La couleur d'accent et la police de la jaquette s'appliquent au Codex. Le son de lancement du Codex se choisit dans les paramètres, comme les autres."
+    ],
+    "Amélioré": [
+     "La VHS est pour les films : les livres de la salle Lore & mondes deviennent des Codex (rien n'est perdu : un livre peut toujours être rangé en cassette depuis sa jaquette).",
+     "Lecture d'une œuvre : Auto, Livre ou Codex. La lecture en VHS se fait désormais en Codex, la lecture en vinyle en livre.",
+     "Le modèle à coller « Codex » remplace le modèle VHS dans Alexandrie ; le journal de bord propose aussi le Codex."
+    ]
+   }
+  },
   {
    "v": "1.4.5",
    "date": "2026-12-07",

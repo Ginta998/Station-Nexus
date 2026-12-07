@@ -1,4 +1,5 @@
-import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS } from "@/lib/jaquette";
+import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, cxTex, cxFam, readFmtOf } from "@/lib/jaquette";
+import "@/components/atelier/codex.css";
 import "@/components/atelier/formats.css";
 /*
   Les pièces d'Alexandrie partagées avec la station (face d'un livre, lecteur, rail, recherche d'artwork) :
@@ -201,12 +202,12 @@ const mdOf = (el) => {
 
 // Un volume sur le rayonnage : tranche (illustration, titre vertical, étiquette de cote) ou, s'il est choisi, boîtier de face.
 const TONES = ["ink", "color", "paper", "color", "ink", "deep", "color"];
-const fmtOf = (b) => b.format || (b.room === "lore" ? "vhs" : b.room === "musique" ? "vinyle" : "livre");
+const fmtOf = (b) => b.format || (b.room === "lore" ? "codex" : b.room === "musique" ? "vinyle" : "livre");
 const volLook = (b, upcoming) => {
   const r = hue(b.title + "r"); const fmt = fmtOf(b);
   // BD : album fin et grand ; manga : petit volume épais ; tableau : la tranche d'un cadre ; CD : la charnière d'un boîtier
-  const w = fmt === "vhs" ? 62 : fmt === "vinyle" ? 30 + (r % 3) * 4 : fmt === "bd" ? 30 + (r % 3) * 3 : fmt === "manga" ? 36 + (r % 4) * 3 : fmt === "tableau" ? 44 : fmt === "cd" ? 24 : upcoming ? 54 + (r % 22) : 54 + Math.min(28, Math.round((b.words || 1500) / 280));
-  const hgt = fmt === "vhs" ? 336 : fmt === "vinyle" ? 318 : fmt === "bd" ? 340 : fmt === "manga" ? 262 : fmt === "tableau" ? 300 : fmt === "cd" ? 236 : 312 + (r % 5) * 7;
+  const w = fmt === "codex" ? 30 + (r % 3) * 3 : fmt === "vhs" ? 62 : fmt === "vinyle" ? 30 + (r % 3) * 4 : fmt === "bd" ? 30 + (r % 3) * 3 : fmt === "manga" ? 36 + (r % 4) * 3 : fmt === "tableau" ? 44 : fmt === "cd" ? 24 : upcoming ? 54 + (r % 22) : 54 + Math.min(28, Math.round((b.words || 1500) / 280));
+  const hgt = fmt === "codex" ? 316 : fmt === "vhs" ? 336 : fmt === "vinyle" ? 318 : fmt === "bd" ? 340 : fmt === "manga" ? 262 : fmt === "tableau" ? 300 : fmt === "cd" ? 236 : 312 + (r % 5) * 7;
   return { r, fmt, w, hgt, tone: (fmt === "vhs" ? ["color", "deep", "ink", "color", "deep"] : TONES)[hue(b.title + "t") % (fmt === "vhs" ? 5 : TONES.length)], lean: ((r % 9) - 4) * 0.12 };
 };
 // Habillage choisi pour un livre (Habiller la tranche) : couleur, encre, police, style. Gardé avec la bibliothèque.
@@ -233,7 +234,9 @@ const spineVars = (sp) => (sp ? { ...(sp.color ? { "--bg": sp.color, "--art": sp
 // Un style ne vaut que pour son format : cuir, toile, poche (livres) ; boîtier, clamshell, location, collector (VHS)
 const BOOK_ONLY = new Set(["cuir", "toile", "poche"]); const VHS_ONLY = new Set(["boitier", "clamshell", "location", "collector"]);
 const styleFor = (st, fmt) => (!st ? "" : fmt === "vhs" ? (BOOK_ONLY.has(st) ? "" : st) : VHS_ONLY.has(st) ? "" : st);
-const spineCls = (sp, fmt) => { const st = fmt === "cd" || fmt === "tableau" ? "" : styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (sp?.font ? " sp-font" : "") + (fmt === "cd" ? ` cd-${sp?.boitier || "cristal"}${sp?.bande === "non" ? " cd-noband" : ""}` : "") + (fmt === "tableau" ? ` tb-${sp?.cadre || "dore"} tbs-${["caisse", "plexi", "dibond", "papier"].includes(sp?.support) ? sp.support : "toile"}${sp?.cartel === "non" ? " tb-nocartel" : ""}` : ""); };
+// Le Codex : sa matière (cxt-*) et sa famille (cxf-lames : verre au cœur mat ; cxf-strates : verre fumé, tirage technique)
+export const cxCls = (sp) => { const t = cxTex(sp); return ` cxt-${t} cxf-${cxFam(t)}`; };
+const spineCls = (sp, fmt) => { const st = fmt === "cd" || fmt === "tableau" || fmt === "codex" ? "" : styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (fmt === "codex" ? cxCls(sp) : "") + (sp?.font ? " sp-font" : "") + (fmt === "cd" ? ` cd-${sp?.boitier || "cristal"}${sp?.bande === "non" ? " cd-noband" : ""}` : "") + (fmt === "tableau" ? ` tb-${sp?.cadre || "dore"} tbs-${["caisse", "plexi", "dibond", "papier"].includes(sp?.support) ? sp.support : "toile"}${sp?.cartel === "non" ? " tb-nocartel" : ""}` : ""); };
 // Le boîtier de face (livre, cassette, pochette) : utilisé sur le rayon, dans la grille et dans la notice.
 // Étiquette discrète : lu, à lire, coup de cœur
 const StTag = ({ st }) => (st && (st.read || st.want || st.fav) ? <span className="ax-stag mono" aria-label={[st.read && "lu", st.want && "à lire", st.fav && "coup de cœur"].filter(Boolean).join(", ")}>{st.read ? "✓ LU" : st.want ? "À LIRE" : ""}{st.fav && <i>♥</i>}</span> : null);
@@ -295,7 +298,38 @@ function FmtDress({ b, fmt, cover, em }) {
   </>); }
   return null;
 }
+// La couverture d'un Codex : un plat usiné. Lames : coins de métal, grille, emblème en relief, plaque gravée.
+// Strates : un tirage technique (grandes lettres en contour, un aplat de couleur, la cote). Pas d'usure : de la précision,
+// un reflet de studio qui glisse, un chanfrein poli, un contre-jour froid, une gravure minuscule au pied.
+export function CodexCover({ b, cover, em, upcoming, wished }) {
+  const t = cxTex(b.spine); const fam = cxFam(t); const cote = b.cote || "SN-000"; const house = b.house || "STATION NEXUS";
+  const tag = upcoming ? <span className="cxc-tag mono">{wished ? "★ DEMANDÉ" : "À PARAÎTRE"}</span> : null;
+  return fam === "lames" ? (<>
+    {cover ? <span className="cxc-win" style={{ backgroundImage: `url(${cover})` }} /> : <span className="cxc-em">{em}</span>}
+    <span className="cxc-vent" aria-hidden="true" />
+    <span className="cxc-k a" aria-hidden="true" /><span className="cxc-k b" aria-hidden="true" /><span className="cxc-k c" aria-hidden="true" /><span className="cxc-k d" aria-hidden="true" />
+    <span className="cxc-plate"><b>{b.title}</b><small className="mono">{cote} · {(b.sub || house).slice(0, 36)}</small></span>
+    {tag}
+    <u className="cxc-rf" aria-hidden="true" /><u className="cxc-cf" aria-hidden="true" /><u className="cxc-rim" aria-hidden="true" />
+    <u className="cxc-en mono" aria-hidden="true">CODEX · {cote} · {house}</u>
+  </>) : (<>
+    {cover ? <span className="cxc-win" style={{ backgroundImage: `url(${cover})` }} /> : <span className="cxc-big" aria-hidden="true">{String(b.title).replace(/^(Le |La |Les |L')/i, "").slice(0, 3).toUpperCase()}</span>}
+    <span className="cxc-bar" aria-hidden="true" />
+    <span className="cxc-cd mono">{cote}</span>
+    <span className="cxc-ttl"><b>{b.title}</b><small className="mono">{(b.sub || house).slice(0, 48)}</small></span>
+    {tag}
+    <u className="cxc-rf" aria-hidden="true" /><u className="cxc-cf" aria-hidden="true" /><u className="cxc-rim" aria-hidden="true" />
+  </>);
+}
 function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
+  if (fmt === "codex" && !edOf(b)) return (
+    <>
+      {!upcoming && isShort(b) && <span className="ax-todo mono" title={`${b.words} mots : ce livre n'est pas encore complet`} data-testid={`alex-todo-${b.id}`}>À COMPLÉTER</span>}
+      {!upcoming && b.fresh && <span className="ax-new mono" title="Une version plus récente de ce livre est arrivée" data-testid={`alex-new-${b.id}`}>NOUVELLE VERSION</span>}
+      <CodexCover b={b} cover={cover} em={em} upcoming={upcoming} wished={wished} />
+      <StTag st={st} />
+    </>
+  );
   if (edOf(b)) return (
     <>
       {!upcoming && isShort(b) && <span className="ax-todo mono" title={`${b.words} mots : ce livre n'est pas encore complet`}>À COMPLÉTER</span>}
@@ -374,8 +408,9 @@ function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
       {fmt === "manga" && <span className="fx-vmg-no" aria-hidden="true">{volNo(b)}</span>}
       {fmt === "cd" && <span className="fx-vcd" aria-hidden="true" />}
       {fmt === "tableau" && <span className="fx-vtb" aria-hidden="true" />}
+      {fmt === "codex" && <span className="fx-vcx" aria-hidden="true"><u className="j" /><u className="v a" /><u className="v b" /><u className="rim" /><em /></span>}
       {fmt === "livre" && <span className="ax-vol-hd mono" aria-hidden="true">{b.kind ? b.kind.slice(0, 6) : (b.house || "ALEXANDRIE").slice(0, 4)}<i>{(b.roomLabel || R?.label || "").slice(0, 3).toUpperCase()}</i></span>}
-      <span className="ax-vol-art" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>{!cover && <i>{em}</i>}</span>
+      {fmt !== "codex" && <span className="ax-vol-art" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>{!cover && <i>{em}</i>}</span>}
       {!upcoming && isShort(b) && <span className="ax-vtodo" title="À compléter" aria-hidden="true" />}
       {!upcoming && b.fresh && <span className="ax-vnew" title="Nouvelle version" aria-hidden="true" />}
       {st && (st.read || st.want || st.fav) && <span className="ax-vmark mono" aria-hidden="true">{st.read ? "✓" : st.want ? "◷" : ""}{st.fav ? "♥" : ""}</span>}
@@ -383,7 +418,7 @@ function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
       {fmt === "vhs"
         ? <span className="ax-vol-f"><em className="ax-dot" />{upcoming && <small className="ax-soon">{wished ? "★" : "BIENTÔT"}</small>}<b className="ax-vhs">VHS</b></span>
         : <span className="ax-vol-f"><small className="ax-cote mono">{upcoming ? (wished ? "★" : "···") : (b.cote || "").replace("-", "\n")}</small></span>}
-      <span className="ax-wear" aria-hidden="true" />
+      {fmt !== "codex" && <span className="ax-wear" aria-hidden="true" />}
     </button>
   );
 }
@@ -761,8 +796,9 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   // Tourner les pages : au doigt (la page suit le doigt), en touchant le bord de la page, ou au clavier.
   const drag = useRef(null); const anim = useRef(0); const wheel = useRef({ x: 0, lock: 0 });
   const [turn, setTurn] = useState(null); const turnT = useRef(0);
-  // Les livres se lisent en livre ; la lecture en cassette (VHS) ou en disque reste quand elle a été choisie pour ce texte
-  const fmt = ["vhs", "vinyle"].includes(book.format) ? book.format : "livre"; const look = useMemo(() => lookOf(book), [book]);
+  // Un texte se lit en livre (papier) ou en Codex (pages de verre) ; un texte rangé en cassette se lit en Codex
+  const fmt = readFmtOf(fmtOf(book)); const look = useMemo(() => lookOf(book), [book]);
+  const cxT = fmt === "codex" ? cxTex(book.spine) : ""; const cxF = cxT ? cxFam(cxT) : "";
   const [turnSound, setTurnSound] = useState(() => read("nx-alex-turn-sound", true) !== false);
   const turnFx = (d) => { if (turnSound) playPageTurn(fmt, d); };
   const bookEl = useRef(null);
@@ -770,7 +806,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   // ===== Format livre : la vraie page qui tourne (la technologie du Carnet) =====
   // Trois copies fantômes du texte (inertes) servent de faces au feuillet : le recto (page qu'on quitte), le verso (page
   // qui arrive) et le dessous (la page d'en face, gardée le temps que le feuillet retombe). Elles ne se montent qu'une fois.
-  const paper = fmt === "livre";
+  const paper = fmt === "livre" || fmt === "codex";
   // ===== Le livre se lit exactement comme un Carnet : le même feuilleteur (couverture, feuillets, ombre, son, zoom) =====
   // Le texte est d'abord mis en page, caché, en colonnes de la taille d'une page ; chaque colonne devient une vraie page.
   const lbOn = paper && !fix; lbOnR.current = lbOn;
@@ -785,7 +821,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const lbGeometry = (W, H, narrow) => {
     const maxW = narrow ? Math.min(W - 30, 760) : (W - 100) / 2; const maxH = H - (narrow ? 40 : 80);
     // les proportions d'un vrai livre (celles de sa couverture) ; au téléphone, la page s'allonge un peu pour l'écran
-    const ratio = window.innerWidth < 820 ? Math.max(1.42, Math.min(1.62, maxH / Math.max(1, maxW))) : 336 / 226; const pw = Math.max(200, Math.floor(Math.min(maxW, maxH / ratio))); const ph = Math.floor(pw * ratio);
+    const ratio = window.innerWidth < 820 ? Math.max(1.42, Math.min(1.62, maxH / Math.max(1, maxW))) : (cxT ? 324 : 336) / 226; const pw = Math.max(200, Math.floor(Math.min(maxW, maxH / ratio))); const ph = Math.floor(pw * ratio);
     const px = Math.round(pw * ({ s: 0.075, l: 0.13 }[cfR.current.mg] || 0.1)); const py = Math.round(ph * 0.072); const pb = py + 20;
     lbGeo.current = { pw, ph, px, py, pb, fs: Math.max(13.5, Math.min(20, pw * 0.043)) }; return { pw, ph };
   };
@@ -807,8 +843,8 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   };
   const lbCover = () => { const g = lbGeo.current; const w = document.createElement("div"); w.className = "lb-cov"; w.style.cssText = `width:${g.pw}px;height:${g.ph}px`;
     // la couverture à plat, à la taille de la page (pas l'objet posé sur l'étagère, avec son ombre et son épaisseur)
-    const c = coverSrc.current?.querySelector(".ax-cover")?.cloneNode(true);
-    if (c) { const z = Math.max(g.pw / 226, g.ph / 336); const set = (k, v) => c.style.setProperty(k, v, "important");
+    const src = coverSrc.current?.querySelector(".ax-cover"); const c = src?.cloneNode(true);
+    if (c) { const z = Math.max(g.pw / (src.offsetWidth || 226), g.ph / (src.offsetHeight || 336)); const set = (k, v) => c.style.setProperty(k, v, "important");
       set("position", "absolute"); set("left", "50%"); set("top", "50%"); set("margin", "0"); set("animation", "none"); set("box-shadow", "none"); set("transform-origin", "50% 50%"); set("transform", `translate(-50%,-50%) scale(${z})`); set("pointer-events", "none"); w.append(c); }
     return w; };
   const lbBack = () => { const w = document.createElement("div"); w.className = "lb-backc"; return w; };
@@ -1163,7 +1199,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const lbLabel = !lbInfo ? "" : lbInfo.cover ? "COUVERTURE" : lbInfo.back ? "DOS" : lbVis.length ? `${lbVis.length > 1 ? `PAGES ${lbVis[0] + 1}–${lbVis[1] + 1}` : `PAGE ${lbVis[0] + 1}`} / ${pages}` : "INTÉRIEUR";
   const AMBS = [["station", "Station"], ["nuit", "Fond éteint"], ["lampe", "Petite lampe"]];
   return createPortal(
-    <div ref={readerEl} onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + (lbOn ? " lb amb-" + amb : "") + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + cf.bg : "") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
+    <div ref={readerEl} onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + (lbOn ? " lb amb-" + amb : "") + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + cf.bg : "") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (cxT ? ` cx-r cxt-${cxT} cxf-${cxF}` : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
       <header className="ax-rbar">
         <button className="ax-rb" onClick={onClose} title={backLabel} aria-label={backLabel} data-testid="alex-close"><IoArrowBack size={15} /> <span>{backLabel}</span></button>
         {musicMini}
@@ -1237,6 +1273,8 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
       {paper && <div className="lb-cover-src" ref={coverSrc} aria-hidden="true"><Face b={book} cover={cover} /></div>}
       {ytOpen && <div className="lb-video" onClick={() => setYtOpen(null)} role="dialog" aria-label="Vidéo"><iframe src={`https://www.youtube-nocookie.com/embed/${ytOpen}?autoplay=1&rel=0`} title="Vidéo" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /><button type="button" aria-label="Fermer" onClick={() => setYtOpen(null)}><IoClose size={20} /></button></div>}
       {musicBar}
+      {cxF === "strates" && lbOn && book.chapters.length > 1 && (() => { const cur = chIdxAt(); return (
+        <nav className="cx-tabs mono" aria-label="Chapitres" data-testid="cx-tabs">{book.chapters.map((c, i) => <button key={i} type="button" className={i === cur ? "on" : ""} onClick={() => jump(i)} title={c.title || `Chapitre ${i + 1}`} aria-current={i === cur ? "true" : undefined}>{String(i + 1).padStart(2, "0")}<span>{c.title}</span></button>)}</nav>); })()}
       <footer className="ax-rfoot mono"><button className="ax-fturn" onClick={() => go(-1)} disabled={lbOn ? !!lbInfo?.atStart : spread === 0} aria-label="Page précédente" data-testid="alex-prev"><IoArrowBack size={18} /></button><span>{book.title.toUpperCase()}</span><span className="ax-prog"><i style={{ width: `${Math.min(100, ((lbOn ? (lbInfo?.cover ? 0 : lbInfo?.back ? pages : spread + (lbInfo?.pages?.length || 1)) : spread + per) / pages) * 100)}%` }} />{noteMarks.map((n) => <button key={n.id} className="ax-pmark" style={{ left: `${(n.at / Math.max(1, pages - 1)) * 100}%` }} onClick={() => { setPage(n.at); setNotes(true); }} title={`Note page ${n.at + 1} : ${n.t.slice(0, 80)}`} aria-label={`Note page ${n.at + 1}`} />)}</span><span className="ax-pnum">{lbOn ? lbLabel : <>{fmt === "vinyle" ? (spread < pages / 2 ? "FACE A · " : "FACE B · ") : ""}PAGE {Math.min(pages, spread + 1)}{per === 2 && spread + 2 <= pages ? `–${spread + 2}` : ""} / {pages}</>}</span><button className="ax-fturn" onClick={() => go(1)} disabled={lbOn ? !!lbInfo?.atEnd : spread + per >= pages} aria-label="Page suivante" data-testid="alex-next"><IoArrowForward size={18} /></button></footer>
       {vid && onAddVideo && <VideoAdd book={book} page={spread + 1} onClose={() => setVid(false)} onAdd={async (id, cap) => { if (await onAddVideo(hereSi(), id, cap)) setVid(false); }} />}
       {music && radio && <ReaderMusic radio={radio} onClose={() => setMusic(false)} />}
@@ -1373,7 +1411,7 @@ function Room({ r, n, here, up, selId, onSel, covers, wish, prog, onRead, onWish
           {isUp && <p className="ab">Pas encore écrit. Écris-le toi-même, marque-le d'une étoile pour qu'il passe en premier, ou retire-le des rayons.</p>}
           <div className="ax-acts">
             {isUp ? <button className="at-btn" onClick={() => onWish(cur.id)} data-testid="alex-wish">{wish.includes(cur.id) ? <><IoStar size={15} /> Demandé</> : <><IoStarOutline size={15} /> Je veux le lire</>}</button>
-              : <button className="at-btn" onClick={() => onRead(cur)} data-testid="alex-read"><IoPlay size={14} /> {pg && pg.page > 0 ? `Reprendre page ${pg.page + 1}` : fmt === "vhs" ? "Lancer" : "Lire"}</button>}
+              : <button className="at-btn" onClick={() => onRead(cur)} data-testid="alex-read"><IoPlay size={14} /> {pg && pg.page > 0 ? `Reprendre page ${pg.page + 1}` : "Lire"}</button>}
             {isUp && <button className="ax-ghost" onClick={() => onWriteUp(cur)} data-testid="alex-up-write"><IoCreateOutline size={15} /> Écrire ce livre</button>}
             {isUp && <button className="ax-ghost" onClick={() => onHideUp(cur)} data-testid="alex-up-hide"><IoTrashOutline size={15} /> Retirer</button>}
             {!isUp && noteCount(cur.id) > 0 && <button className="ax-ghost" onClick={() => onNotes(cur)} data-testid="alex-notes-notice"><IoPencil size={14} /> Mes notes · {noteCount(cur.id)}</button>}
@@ -1383,7 +1421,7 @@ function Room({ r, n, here, up, selId, onSel, covers, wish, prog, onRead, onWish
             </>; })()}
             {!isUp && <button className={"ax-ghost" + (favs.includes(cur.id) ? " on" : "")} onClick={() => onFav(cur.id)} aria-pressed={favs.includes(cur.id)} data-testid="alex-fav">{favs.includes(cur.id) ? <IoHeart size={15} /> : <IoHeartOutline size={15} />} Coup de cœur</button>}
             {!isUp && <button className="ax-ghost" onClick={() => onModify(cur)} data-testid="alex-modify-notice"><IoCreateOutline size={15} /> Modifier</button>}
-            {!isUp && fmt === "livre" && onSpine && <button className="ax-ghost" onClick={() => onSpine(cur)} data-testid="alex-spine-edit"><IoColorPaletteOutline size={15} /> Tranche</button>}
+            {!isUp && (fmt === "livre" || fmt === "codex") && onSpine && <button className="ax-ghost" onClick={() => onSpine(cur)} data-testid="alex-spine-edit"><IoColorPaletteOutline size={15} /> Tranche</button>}
             <button className="ax-ghost" onClick={() => onCover(cur)} data-testid="alex-cover-edit"><IoImageOutline size={15} /> {covers[cur.id] ? "Changer l'artwork" : "Mettre un artwork"}</button>
           </div>
         </div>
@@ -1453,11 +1491,15 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false }) {
       <label className="jq-pick"><input type="color" value={sp[k] || def} onChange={(e) => (onPick ? onPick(e.target.value) : set(k, e.target.value))} />Autre</label>
     </div>);
   let k = 0; const num = () => String(++k).padStart(2, "0");
-  const bandLabel = rel ? "Le cartouche de la tranche" : fmt === "cd" ? "La bande du côté" : fmt === "manga" ? "Les bandes et le numéro" : fmt === "bd" ? "Le dos toilé et le logo" : "La bande du haut";
+  const bandLabel = rel ? "Le cartouche de la tranche" : fmt === "codex" ? "L'accent (aplat, diodes, onglets)" : fmt === "cd" ? "La bande du côté" : fmt === "manga" ? "Les bandes et le numéro" : fmt === "bd" ? "Le dos toilé et le logo" : "La bande du haut";
   return (
     <div className="jq-fields">
       {!lockFormat && <G n={num()} t="L'objet" sub="Chaque objet a ses propres réglages : un CD n'a pas de reliure, un tableau a un cadre." id="jq-g-format">
         <div className="jq-fmt">{FORMATS.map(([f, l]) => <button type="button" key={f} className={fmt === f ? "on" : ""} onClick={() => setSp((x) => ({ ...x, format: f }))} data-testid={`jaq-fmt-${f}`}><i className={"fmt-ic fi-" + f} />{l.replace("Cassette ", "")}</button>)}</div>
+      </G>}
+      {fmt === "codex" && <G n={num()} t="La matière du Codex" sub="Un écrin usiné et des pages de verre. Lames : le texte vit dans un cœur mat, serti de verre. Strates : du verre fumé opaque, imprimé comme un tirage technique." id="jq-g-cx">
+        {[["lames", "Lames · verre au cœur mat"], ["strates", "Strates · verre fumé, tirage technique"]].map(([fam, lab]) => <div key={fam}><p className="jq-l">{lab}</p>
+          <div className="jq-cards">{CODEX_TEX.filter((x) => x.fam === fam).map((x) => <button type="button" key={x.k} className={cxTex(sp) === x.k ? "on" : ""} onClick={() => set("codex", x.k)} data-testid={`jaq-cx-${x.k}`}><i style={{ background: x.sw }} /><b>{x.label}</b><small>{x.hint}</small></button>)}</div></div>)}
       </G>}
       {fmt === "cd" && <G n={num()} t="Le boîtier et le disque" id="jq-g-cd">
         <p className="jq-l">Boîtier</p>{seg("boitier", [["", "Cristal (transparent)"], ["noir", "Plateau noir"], ["digipack", "Digipack carton"]], "jaq-cd-boitier")}
@@ -1498,13 +1540,13 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false }) {
         <p className="jq-l">Style de la tranche</p>
         <div className="jq-cards sm">{STYLES.map((x) => <button type="button" key={x.k} className={(sp.style || "") === x.k ? "on" : ""} onClick={() => set("style", x.k)} data-testid={`alex-spine-style-${x.k || "classique"}`}><b>{x.label}</b><small>{x.hint}</small></button>)}</div>
       </G>}
-      <G n={num()} t="Les couleurs" id="jq-g-col">
-        <p className="jq-l">{rel ? "La matière (cuir, toile, papier)" : fmt === "cd" ? "Le fond du livret" : "La couleur"}</p>
-        {colors("color", SWATCHES, "#5a1a1a", "Auto", (c) => setSp((x) => ({ ...x, color: c, ...(x.inkSet ? {} : { ink: c ? inkFor(c) : "" }) })))}
-        {!(fmt === "cd" && sp.disque === "encre") && <><p className="jq-l">{rel ? "Les dorures et le titre" : "L'encre du titre"}</p>
+      <G n={num()} t={fmt === "codex" ? "La couleur" : "Les couleurs"} id="jq-g-col">
+        {fmt !== "codex" && <><p className="jq-l">{rel ? "La matière (cuir, toile, papier)" : fmt === "cd" ? "Le fond du livret" : "La couleur"}</p>
+        {colors("color", SWATCHES, "#5a1a1a", "Auto", (c) => setSp((x) => ({ ...x, color: c, ...(x.inkSet ? {} : { ink: c ? inkFor(c) : "" }) })))}</>}
+        {fmt !== "codex" && !(fmt === "cd" && sp.disque === "encre") && <><p className="jq-l">{rel ? "Les dorures et le titre" : "L'encre du titre"}</p>
         {colors("ink", ["#f1e7d2", "#d9b45a", "#c9c9c9", "#211c16", "#7a1414"], "#f1e7d2", "Auto", (c) => setSp((x) => ({ ...x, ink: c, inkSet: !!c })))}</>}
         {fmt !== "tableau" && <><p className="jq-l">{bandLabel}</p>
-        {!rel && !["cd", "bd", "manga"].includes(fmt) && seg("bande", [["", "Auto"], ["oui", "Toujours"], ["non", "Jamais"]], "jaq-bande")}
+        {!rel && !["cd", "bd", "manga", "codex"].includes(fmt) && seg("bande", [["", "Auto"], ["oui", "Toujours"], ["non", "Jamais"]], "jaq-bande")}
         {colors("bandeC", SWATCHES, "#c4472f", "Thème")}
         {fmt === "bd" && <input className="ax-in jq-in" value={sp.bandeT || ""} onChange={(e) => set("bandeT", e.target.value.slice(0, 22))} placeholder="Le texte du logo (sinon : Nexus)" />}</>}
       </G>
@@ -1517,7 +1559,7 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false }) {
         {seg("edTitre", [["", "Titre affiché"], ["non", "Sans titre"]], "jaq-ed-titre")}
         {sp.edTitre !== "non" && <><input className="ax-in jq-in" value={sp.edTitreT || ""} onChange={(e) => set("edTitreT", e.target.value.slice(0, 40))} placeholder={`Le texte du titre (sinon : ${b.title || "le titre"})`} data-testid="jaq-ed-titre-t" />
         <p className="jq-l">Sous-titre</p>{seg("edSous", [["", "Affiché"], ["non", "Masqué"]], "jaq-ed-sous")}</>}</>}
-        {!rel && <><p className="jq-l">Sur l'image de couverture</p>
+        {!rel && fmt !== "codex" && <><p className="jq-l">Sur l'image de couverture</p>
         {seg("titre", [["", "Non"], ["auto", "Auto (lisible)"], ["haut", "En haut"], ["milieu", "Au milieu"], ["bas", "En bas"]], "jaq-titre")}
         {sp.titre && <>{seg("titreFond", [["", "Auto"], ["ombre", "Ombre"], ["bande", "Bandeau"], ["aucun", "Rien"]])}{colors("titreC", ["#fbf6ec", "#d9b45a", "#16130f", "#7a1414", "#9fd8ff"], "#fbf6ec")}</>}</>}
       </G>

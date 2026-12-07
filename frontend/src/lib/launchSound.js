@@ -74,12 +74,12 @@ const PLAY = {
 
 // un son par format : le livre, la VHS et le vinyle ont chacun le leur.
 // C'est l'admin qui choisit, dans les paramètres de la station ; tous les visiteurs entendent ce choix.
-export const LAUNCH_FORMATS = [["livre", "Livre"], ["vhs", "VHS"], ["vinyle", "Vinyle"]];
-const DEF = { livre: "aurore", vhs: "elan", vinyle: "velours" };
+export const LAUNCH_FORMATS = [["livre", "Livre"], ["codex", "Codex"], ["vhs", "VHS"], ["vinyle", "Vinyle"]];
+const DEF = { livre: "aurore", codex: "prisme", vhs: "elan", vinyle: "velours" };
 let STATION = {};
 export const setStationLaunchSounds = (m) => { STATION = m || {}; };
 export const getLaunchSound = (fmt = "livre") => STATION[fmt] || DEF[fmt] || "halo";
-export const launchFormatOf = (f) => (f === "vhs" ? "vhs" : f === "vinyle" || f === "cd" ? "vinyle" : "livre");
+export const launchFormatOf = (f) => (f === "codex" ? "codex" : f === "vhs" ? "vhs" : f === "vinyle" || f === "cd" ? "vinyle" : "livre");
 // à appeler là où une œuvre peut se lancer : garde le choix de la station à jour
 export function useLaunchSync() {
   const { data } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60000 });

@@ -368,7 +368,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   const saveSpine = (id, v, msg) => { const sp = { ...spines }; if (v) sp[id] = v; else delete sp[id]; const ed = { ...editions }; delete ed[id]; at.saveConfig({ alexandrie: { ...(at.config?.alexandrie || {}), spines: sp, editions: ed } }).then(() => { toast.success(msg || (v ? "Tranche habillée" : "Tranche d'origine remise")); sfx?.("select"); }, () => toast.error("La tranche n'a pas pu être enregistrée")); setSpineFor(null); };
   // Un titre à paraître disparaît quand il est retiré, ou quand un de tes livres porte le même titre.
   // Titres à paraître ajoutés à la main (titre + sous-titre), gardés sur le serveur avec la bibliothèque
-  const customUp = useMemo(() => (at.config?.alexandrie?.customUp || []).map((u) => ({ ...u, type: u.type || "recit", format: u.format || (u.room === "lore" ? "vhs" : u.room === "musique" ? "vinyle" : "livre") })), [at.config]);
+  const customUp = useMemo(() => (at.config?.alexandrie?.customUp || []).map((u) => ({ ...u, type: u.type || "recit", format: u.format || (u.room === "lore" ? "codex" : u.room === "musique" ? "vinyle" : "livre") })), [at.config]);
   const upcoming = useMemo(() => { const own = new Set([...mine, ...BOOKS].map((b) => normT(b.title))); return [...customUp, ...UPCOMING].filter((u) => !hidUp.includes(u.id) && !own.has(normT(u.title))); }, [hidUp, mine, customUp]);
   const addUp = async (room) => {
     const title = (await labPrompt("Titre du livre à paraître"))?.trim(); if (!title) return;
@@ -406,8 +406,8 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
   // Habiller une salle : pour chaque cassette sans artwork choisi par toi, prend le mieux noté sur SteamGridDB.
   const [dressing, setDressing] = useState(false);
   const dressRoom = async (list) => {
-    const todo = list.filter((b) => fmtOf(b) === "vhs" && !rawCovers[b.id]);
-    if (!todo.length) { toast("Toutes les cassettes de cette salle ont déjà un artwork choisi."); return; }
+    const todo = list.filter((b) => ["vhs", "codex"].includes(fmtOf(b)) && !rawCovers[b.id]);
+    if (!todo.length) { toast("Tous les volumes de cette salle ont déjà un artwork choisi."); return; }
     setDressing(true); const t = toast.loading(`Artworks : 0 / ${todo.length}`); const found = {}; let miss = 0;
     for (let i = 0; i < todo.length; i++) {
       try { const r = await atelierApi.sgdbSearch(sgdbTerm(todo[i])); if (r?.items?.[0]) found[todo[i].id] = r.items[0].url; else miss++; }
@@ -523,7 +523,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
                 <button className={view === "rayon" ? "on" : ""} aria-pressed={view === "rayon"} onClick={() => pickView("rayon")} data-testid="alex-view-rayon"><IoLibraryOutline size={14} /> Rayon</button>
                 <button className={view === "grille" ? "on" : ""} aria-pressed={view === "grille"} onClick={() => pickView("grille")} data-testid="alex-view-grille"><IoGridOutline size={14} /> Grille</button>
               </div>
-              {R.format === "vhs" && <button className="ax-ghost" onClick={() => dressRoom([...inRoom(R.key).here, ...inRoom(R.key).up])} disabled={dressing} data-testid="alex-dress"><IoImageOutline size={15} /> {dressing ? "Recherche…" : "Habiller la salle"}</button>}
+              {["vhs", "codex"].includes(R.format) && <button className="ax-ghost" onClick={() => dressRoom([...inRoom(R.key).here, ...inRoom(R.key).up])} disabled={dressing} data-testid="alex-dress"><IoImageOutline size={15} /> {dressing ? "Recherche…" : "Habiller la salle"}</button>}
               <button className="ax-ghost" onClick={() => addUp(R.key)} data-testid="alex-up-add"><IoTimeOutline size={15} /> À paraître</button>
               <button className="ax-ghost" onClick={() => setPaste({ text: "" })} data-testid="alex-paste-open"><IoClipboardOutline size={15} /> Coller</button>
               <button className="at-btn" onClick={() => addBook(R.key)} data-testid="alex-add"><IoAdd size={16} /> Écrire</button>
@@ -547,7 +547,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
               ? <EtuiLaunch b={launching} em={launching.emblem || "書"} cover={covers[launching.id]}><Face b={launching} cover={covers[launching.id]} /></EtuiLaunch>
               : <Box3D b={{ ...launching, format: volLook(launching).fmt, house: "ALEXANDRIE" }} cover={covers[launching.id]} open />}
           </div>
-          <p className="nx-lf-t"><span className="mono">{volLook(launching).fmt === "vhs" ? "▶ PLAY" : volLook(launching).fmt === "vinyle" ? "◉ FACE A" : "OUVERTURE"}</span>{launching.title}</p>
+          <p className="nx-lf-t"><span className="mono">{volLook(launching).fmt === "vhs" ? "▶ PLAY" : volLook(launching).fmt === "vinyle" ? "◉ FACE A" : volLook(launching).fmt === "codex" ? "◈ CODEX" : "OUVERTURE"}</span>{launching.title}</p>
           <small className="mono nx-lf-skip">TOUCHE OU CLIC POUR PASSER</small>
         </div>, document.body)}
       {readingBook && (readingBook.preview

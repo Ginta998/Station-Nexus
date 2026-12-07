@@ -20,7 +20,7 @@ import "@/components/nexus/launch.css";
 // N'importe quel endroit demande l'entrée avec l'événement nx-start { id, quick }.
 const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 const resumable = (it) => (it.launch_type === "chapters" && it.chapters?.length && readJ("sx_progress_" + it.id)) || (it.launch_type === "episodes" && it.episodes?.length && readJ("sx_eplast_" + it.id) != null);
-const CTA = { vhs: "▶ PLAY", vinyle: "◉ FACE A", livre: "OUVERTURE" };
+const CTA = { vhs: "▶ PLAY", vinyle: "◉ FACE A", codex: "◈ CODEX", livre: "OUVERTURE" };
 
 export default function LaunchHost() {
   const nav = useNavigate();

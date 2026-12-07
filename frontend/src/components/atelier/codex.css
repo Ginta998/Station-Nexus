@@ -1,0 +1,230 @@
+/* ================= LE CODEX : un écrin usiné, des pages de verre ou de strates =================
+   Un format de livre à part, partagé par toute la Station (Alexandrie, créations, Nexus, journal).
+   Deux familles : Lames (le texte vit dans un cœur mat serti de verre) et Strates (verre fumé opaque, tirage technique).
+   Pas d'usure : un objet usiné se lit à sa lumière. Un reflet de studio qui glisse, des chanfreins polis, un joint fin
+   entre les plats et le bloc, des lames régulières qui conduisent la lumière, des gravures minuscules.
+   Les matières (cxt-*) ne posent que des variables : la couverture, la tranche, l'objet 3D et le lecteur s'en servent. */
+
+/* ---------- les matières ---------- */
+.cxt-lames{--case:#3f454d;--cap:#c3c9d1;--ink-sp:#e4e7ec;--cxa:#9c5b18;--cxt:#8fd3bf;--bevel:rgba(235,240,245,.55);--lam-hi:rgba(200,255,235,.55);--lam-glow:rgba(170,240,215,.28);
+  --leaf:linear-gradient(90deg,rgba(70,104,96,.95),rgba(96,140,128,.95) 50%,rgba(64,96,88,.95));--leafh:linear-gradient(0deg,rgba(70,104,96,.95),rgba(96,140,128,.95) 50%,rgba(64,96,88,.95));
+  --cxbg:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 2px,rgba(0,0,0,.04) 2px 3px),radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.16),transparent 60%),linear-gradient(165deg,#50565f,#2b2f35 45%,#1a1d21)}
+.cxt-fume{--case:#17181d;--cap:#aeb6c4;--ink-sp:#cfc6e6;--cxa:#6a4d8c;--cxt:#b0a6d8;--bevel:rgba(210,215,235,.42);--lam-hi:rgba(210,215,235,.4);--lam-glow:rgba(190,195,225,.2);
+  --leaf:linear-gradient(90deg,#24252d,#3a3c46 50%,#202128);--leafh:linear-gradient(0deg,#24252d,#3a3c46 50%,#202128);
+  --cxbg:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 2px,rgba(0,0,0,.05) 2px 3px),radial-gradient(120% 70% at 25% 0%,rgba(190,200,230,.14),transparent 60%),linear-gradient(165deg,#2a2c33,#131418 50%,#08090b)}
+.cxt-cristal{--case:#1d2836;--cap:#dbe7f5;--ink-sp:#eaf2fb;--cxa:#2f6db3;--cxt:#9cc8f2;--bevel:rgba(255,255,255,.6);--lam-hi:rgba(240,250,255,.75);--lam-glow:rgba(210,232,255,.42);
+  --leaf:linear-gradient(90deg,#7f97b3,#b3c8de 50%,#7a90aa);--leafh:linear-gradient(0deg,#7f97b3,#b3c8de 50%,#7a90aa);
+  --cxbg:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.10) 22%,transparent 27%,transparent 58%,rgba(255,255,255,.06) 62%,transparent 66%),radial-gradient(90% 60% at 30% 10%,rgba(190,220,255,.22),transparent 60%),linear-gradient(170deg,#2a3746,#111821 55%,#080b10)}
+.cxt-strates{--case:#16191e;--cap:#3a3f48;--ink-sp:#e4e7ec;--cxa:#e07a3c;--cxt:#e07a3c;--bevel:rgba(255,255,255,.3);--lam-hi:rgba(255,255,255,.35);--lam-glow:rgba(255,255,255,.18);
+  --leaf:linear-gradient(180deg,transparent 30%,var(--spc,#e07a3c) 30% 31%,transparent 31% 62%,#7fb2d6 62% 63%,transparent 63%),linear-gradient(90deg,#1d2128,#2b313a 50%,#1a1e24);--leafh:linear-gradient(0deg,#1d2128,#2b313a 50%,#1a1e24);
+  --cxbg:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 4px),radial-gradient(100% 60% at 70% 0%,rgba(255,255,255,.08),transparent 60%),#15181d}
+.cxt-ceram{--case:#2f4a46;--cap:#d9d2c4;--ink-sp:#f4efe6;--cxa:#c2643d;--cxt:#c2643d;--bevel:rgba(255,255,255,.35);--lam-hi:rgba(255,255,255,.6);--lam-glow:rgba(255,255,255,.25);
+  --leaf:linear-gradient(180deg,transparent 30%,var(--spc,#c2643d) 30% 31%,transparent 31% 62%,#6f9c8c 62% 63%,transparent 63%),linear-gradient(90deg,#d9d1c3,#ece6db 50%,#d4ccbe);--leafh:linear-gradient(0deg,#d9d1c3,#ece6db 50%,#d4ccbe);
+  --cxbg:radial-gradient(70% 45% at 30% 12%,rgba(255,255,255,.22),transparent 60%),radial-gradient(120% 90% at 70% 100%,rgba(0,0,0,.35),transparent 60%),#2f4a46}
+.cxt-holo{--case:#15161b;--cap:#4a4f5a;--ink-sp:#e4e7ec;--cxa:#b9a6ff;--cxt:#b9a6ff;--bevel:rgba(220,210,255,.35);--lam-hi:rgba(220,210,255,.45);--lam-glow:rgba(185,166,255,.3);
+  --holo:linear-gradient(115deg,rgba(255,255,255,.35),transparent 30%,rgba(255,255,255,.18) 55%,transparent 75%),linear-gradient(100deg,#b9a6ff,#7fe0d6 30%,#ffd58a 55%,#ffb3c7 80%,#b9a6ff);
+  --leaf:linear-gradient(180deg,transparent 30%,#b9a6ff 30% 31%,transparent 31% 62%,#7fe0d6 62% 63%,transparent 63%),linear-gradient(90deg,#1e2026,#2e3139 50%,#1b1d22);--leafh:linear-gradient(0deg,#1e2026,#2e3139 50%,#1b1d22);
+  --cxbg:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.3) 0 2px,transparent 2px 4px),radial-gradient(100% 60% at 70% 0%,rgba(255,255,255,.08),transparent 60%),#121318}
+.cxt-circuit{--case:#0b111b;--cap:#1d2a3a;--ink-sp:#c6ecff;--cxa:#38d6ff;--cxt:#38d6ff;--bevel:rgba(56,214,255,.45);--lam-hi:rgba(56,214,255,.5);--lam-glow:rgba(56,214,255,.35);
+  --leaf:linear-gradient(180deg,transparent 30%,var(--spc,#38d6ff) 30% 31%,transparent 31% 62%,#7dffb0 62% 63%,transparent 63%),linear-gradient(90deg,#0e1a2a,#173048 50%,#0c1726);--leafh:linear-gradient(0deg,#0e1a2a,#173048 50%,#0c1726);
+  --cxbg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%2338d6ff' stroke-width='1' stroke-opacity='.22'%3E%3Cpath d='M0 22h30l10 10h44l8-8h28M0 76h20l12 12h52M60 0v20l10 10v34l-8 8v48M104 120V92l-12-12V46'/%3E%3C/svg%3E") 0 0/120px 120px,radial-gradient(100% 60% at 70% 0%,rgba(56,214,255,.10),transparent 60%),#0a1019}
+/* l'accent choisi (jaquette › la couleur) remplace celui de la matière */
+[class*="cxt-"][style*="--spc"]{--cxa:var(--spc)}
+
+/* ---------- la couverture ---------- */
+.ax-cover.f-codex{width:226px;height:324px;padding:0;gap:0;display:block;border-radius:3px 6px 6px 3px;background:var(--cxbg);color:#eef1f6;
+  box-shadow:0 26px 40px -18px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.3),inset -2px 0 3px rgba(0,0,0,.35)}
+.ax-face.f-codex{--fh:calc(324px * var(--z))}
+.ax-cover.f-codex>*{position:absolute}
+.ax-cover.f-codex u{inset:0;pointer-events:none;text-decoration:none;border-radius:inherit}
+/* Lames : un plat d'aluminium, un cadre usiné à 10 px, quatre coins de métal poli, une grille, l'emblème en relief, une plaque gravée */
+.cxf-lames.ax-cover.f-codex::before{content:"";position:absolute;inset:7px;border-radius:2px;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.45)}
+.cxc-k{width:30px;height:30px;background:linear-gradient(135deg,#d9dde3,#8a9099 45%,#3a3e45);clip-path:polygon(0 0,100% 0,100% 22%,22% 22%,22% 100%,0 100%)}
+.cxc-k.a{top:0;left:0}.cxc-k.b{top:0;right:0;transform:scaleX(-1)}.cxc-k.c{bottom:0;left:0;transform:scaleY(-1)}.cxc-k.d{bottom:0;right:0;transform:scale(-1)}
+.cxt-fume .cxc-k{background:linear-gradient(135deg,#dfe5ee,#8a93a3 45%,#363b45)}
+.cxt-cristal .cxc-k,.cxt-cristal .cxc-vent{display:none}
+.cxc-vent{left:50%;top:7.5%;width:30%;height:7px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,#0b0c0f 0 2px,transparent 2px 5px);opacity:.7}
+.cxc-em{left:0;right:0;top:19%;text-align:center;font:700 92px/1 var(--spf,"Noto Serif JP","Hiragino Mincho ProN",serif);color:#2a2e34;text-shadow:0 1px 0 rgba(255,255,255,.14),0 -1px 1px rgba(0,0,0,.8)}
+.cxt-fume .cxc-em{color:#141519;text-shadow:0 1px 0 rgba(190,200,230,.12),0 -1px 1px #000}
+.cxt-cristal .cxc-em{color:rgba(225,238,252,.5);text-shadow:0 0 1px rgba(255,255,255,.8),0 1px 0 rgba(0,0,0,.5)}
+/* une image : posée sous une fenêtre de verre sertie dans le plat */
+.cxf-lames .cxc-win{left:12%;right:12%;top:13%;bottom:33%;border-radius:2px;background:center/cover no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 0 3px var(--case),0 0 0 4px rgba(255,255,255,.28)}
+.cxf-lames .cxc-win::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.18),transparent 32%,transparent 70%,rgba(255,255,255,.08))}
+.cxc-plate{left:14%;right:14%;bottom:14%;padding:9px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;border-radius:2px;background:linear-gradient(180deg,#1a1d22,#111317);box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
+.cxc-plate b{max-width:100%;font:600 11px/1.25 var(--spf,"Chakra Petch","Space Grotesk",sans-serif);letter-spacing:.2em;text-transform:uppercase;color:var(--fg,#d3d7dd);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.cxc-plate small{max-width:100%;font-size:6px;letter-spacing:.2em;color:#7d838c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.cxt-fume .cxc-plate b{color:var(--fg,#c9c1e0)}
+.cxt-cristal .cxc-plate{background:rgba(220,235,250,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.cxt-cristal .cxc-plate b{color:var(--fg,#e8f1fb)}
+.cxt-cristal.ax-cover.f-codex{box-shadow:0 26px 40px -18px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.35),inset 0 0 0 6px rgba(180,210,240,.08),inset 0 0 40px rgba(150,190,240,.15)}
+.cxc-en{top:auto!important;bottom:4px!important;height:auto;z-index:7;text-align:center;font-size:4px;line-height:1;letter-spacing:.22em;color:rgba(255,255,255,.3);text-shadow:0 -1px 0 rgba(0,0,0,.5);white-space:nowrap;overflow:hidden}
+/* Strates : un tirage technique. Les trois premières lettres en contour, un aplat de couleur, la cote, le titre en bas */
+.cxc-big{left:-4%;top:5%;font:700 118px/.85 var(--spf,"Chakra Petch","Space Grotesk",sans-serif);color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.13);letter-spacing:-.04em;white-space:nowrap}
+.cxt-ceram .cxc-big{-webkit-text-stroke-color:rgba(255,255,255,.18)}
+.cxt-circuit .cxc-big{-webkit-text-stroke-color:rgba(56,214,255,.2)}
+.cxf-strates .cxc-win{left:0;right:0;top:0;height:57%;background:center/cover no-repeat}
+.cxf-strates .cxc-win::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.5)),repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
+.cxc-bar{left:0;top:57%;width:64%;height:34px;background:var(--cxa);clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+.cxt-holo .cxc-bar{background:var(--holo)}
+.cxt-circuit .cxc-bar{box-shadow:0 0 18px color-mix(in srgb,var(--cxa) 60%,transparent)}
+.cxt-ceram .cxc-bar{background:linear-gradient(170deg,rgba(255,255,255,.28),transparent 40%),var(--cxa)}
+.cxc-cd{top:12px;right:12px;font-size:7.5px;letter-spacing:.2em;color:#8b93a0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.cxc-ttl{left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.cxc-ttl b{font:700 21px/1.02 var(--spf,"Chakra Petch","Space Grotesk",sans-serif);letter-spacing:.02em;color:var(--fg,#f1f3f6);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.cxc-ttl small{font-size:6.5px;letter-spacing:.22em;text-transform:uppercase;color:#8b93a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxt-ceram :is(.cxc-ttl small,.cxc-cd){color:#a8c0b9}
+.cxt-circuit :is(.cxc-ttl small,.cxc-cd){color:#7fb3d6}
+.cxc-tag{right:10px;bottom:auto;top:10px;padding:3px 6px;font-size:6.5px;letter-spacing:.16em;color:#0d0f13;background:var(--cxt);border-radius:2px;z-index:8}
+.cxf-lames .cxc-tag{top:auto;bottom:6%;right:50%;transform:translateX(50%)}
+.cxf-strates .cxc-tag{top:30px}
+/* la précision : le reflet d'une fenêtre de studio qui glisse quand l'objet bouge, le chanfrein poli, le contre-jour froid */
+.cxc-rf{z-index:6;background:linear-gradient(104deg,transparent 18%,rgba(255,255,255,.10) 26%,rgba(255,255,255,.16) 31%,rgba(255,255,255,.07) 36%,transparent 46%),linear-gradient(180deg,rgba(255,255,255,.05),transparent 40%,rgba(0,0,0,.18));
+  background-size:240% 100%,100% 100%;background-position:90% 0,0 0;transition:background-position 1s cubic-bezier(.2,.8,.2,1)}
+:is(.ax-cover:hover,.ax-cover:focus-visible,.ax-gc:hover,.ax-gc:focus-visible,.nx-lf-obj,.jq-prev) .cxc-rf{background-position:20% 0,0 0}
+.cxc-cf{z-index:7;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 2px var(--bevel),inset 0 0 0 3px rgba(0,0,0,.25)}
+.cxc-rim{z-index:7;background:linear-gradient(270deg,rgba(156,196,255,.32),rgba(156,196,255,.08) 3px,transparent 10px),linear-gradient(0deg,rgba(0,0,0,.28),transparent 30%)}
+/* une petite cote sur le plat : les autres étiquettes de la Station (statut, à compléter) restent lisibles par-dessus */
+.ax-cover.f-codex :is(.ax-todo,.ax-new,.ax-stag){z-index:9}
+.ax-cover.f-codex.ed :is(.cxc-k){display:none}
+
+/* ---------- la tranche sur l'étagère : un dos bombé, deux coiffes de métal, deux vis, le titre gravé ---------- */
+.ax-vol.f-codex{background-color:var(--case);color:var(--ink-sp);border-radius:4px;justify-content:space-between;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),5px 0 8px -4px rgba(0,0,0,.6)}
+.ax-vol.f-codex::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.10) 38%,rgba(255,255,255,.16) 50%,rgba(0,0,0,.05) 64%,rgba(0,0,0,.6))}
+.ax-vol.f-codex::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(var(--cap),var(--cap)) top/100% 6px no-repeat,linear-gradient(var(--cap),var(--cap)) bottom/100% 6px no-repeat;opacity:.9}
+.fx-vcx{position:absolute;inset:0;z-index:3;pointer-events:none}
+.fx-vcx u{position:absolute;inset:0;text-decoration:none}
+.fx-vcx u.j{background:linear-gradient(180deg,transparent 6px,rgba(0,0,0,.7) 6px 7px,transparent 7px calc(100% - 7px),rgba(0,0,0,.7) calc(100% - 7px) calc(100% - 6px),transparent calc(100% - 6px))}
+.fx-vcx u.v{inset:auto;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eef0f3,#6b7079 70%);box-shadow:0 0 0 .5px rgba(0,0,0,.6)}
+.fx-vcx u.v.a{top:11px}.fx-vcx u.v.b{bottom:11px}
+.fx-vcx u.rim{background:linear-gradient(180deg,rgba(255,244,230,.16),transparent 25%)}
+.fx-vcx em{position:absolute;left:50%;top:24px;width:52%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0f2f5,#8d939c 55%,#3a3e45);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.cxt-fume .fx-vcx em{background:radial-gradient(circle at 35% 30%,#eef2f8,#8a93a3 55%,#363b45)}
+.cxt-cristal .fx-vcx em{background:radial-gradient(circle,rgba(230,242,255,.85),rgba(120,160,210,.25));box-shadow:0 0 8px rgba(190,220,255,.5)}
+.cxf-strates .fx-vcx em{top:22px;width:100%;aspect-ratio:auto;height:16px;border-radius:1px;background:var(--cxa);box-shadow:none}
+.cxt-holo .fx-vcx em{background:linear-gradient(180deg,#b9a6ff,#7fe0d6,#ffd58a,#ffb3c7)}
+.cxt-circuit .fx-vcx em{width:56%;height:4px;top:28px;border-radius:2px;box-shadow:0 0 10px var(--cxa)}
+.ax-vol.f-codex.cxt-lames{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
+.ax-vol.f-codex.cxt-cristal{background-image:linear-gradient(180deg,transparent 18%,rgba(255,255,255,.14) 24%,transparent 32%,transparent 64%,rgba(255,255,255,.08) 70%,transparent 76%)}
+.ax-vol.f-codex.cxf-strates{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px)}
+.ax-vol.f-codex.cxt-ceram{background-image:radial-gradient(60% 24% at 40% 18%,rgba(255,255,255,.3),transparent 70%)}
+.ax-vol.f-codex.cxt-circuit{background-image:linear-gradient(90deg,transparent 47%,color-mix(in srgb,var(--cxa) 85%,transparent) 47% 53%,transparent 53%)}
+.ax-vol.f-codex .ax-vol-t{position:relative;z-index:3;margin:48px 0 4px;padding:0;transform:rotate(180deg);font:600 13px/1 var(--spf,"Chakra Petch","Space Grotesk",sans-serif);letter-spacing:.16em;color:var(--ink-sp);text-shadow:0 -1px 0 rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.18)}
+.ax-vol.f-codex.cxt-circuit .ax-vol-t{background:var(--case);padding:6px 1px}
+.ax-vol.f-codex .ax-vol-f{z-index:3;padding-bottom:20px}
+.ax-vol.f-codex .ax-cote{min-width:0;padding:0;background:none;box-shadow:none;color:var(--ink-sp);opacity:.7;font-size:6px;letter-spacing:.1em}
+.ax-vol.f-codex :is(.ax-vtodo,.ax-vnew,.ax-vmark){z-index:4}
+
+/* ---------- l'objet en 3D (lancement, vitrine) : un écrin fin, le bloc de lames sur la tranche ---------- */
+.nx-box.f-codex{--th:24px;--w:calc(226px * var(--z));--h:calc(324px * var(--z))}
+.nx-box.f-codex .nx-box-front .ax-face{--fh:var(--h)}
+.nx-box-side.cx-side{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(18px * var(--z,1)) 0 calc(12px * var(--z,1));border-radius:5px;background:var(--case)!important;box-shadow:none}
+.nx-box-side.cx-side::before{background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.10) 38%,rgba(255,255,255,.16) 50%,rgba(0,0,0,.05) 64%,rgba(0,0,0,.6))}
+.nx-box-side.cx-side::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--cap),var(--cap)) top/100% 6px no-repeat,linear-gradient(var(--cap),var(--cap)) bottom/100% 6px no-repeat;opacity:.9}
+.nx-box-side.cx-side u{position:absolute;inset:0;pointer-events:none;text-decoration:none}
+.nx-box-side.cx-side u.j{background:linear-gradient(180deg,transparent 6px,rgba(0,0,0,.7) 6px 7px,transparent 7px calc(100% - 7px),rgba(0,0,0,.7) calc(100% - 7px) calc(100% - 6px),transparent calc(100% - 6px))}
+.nx-box-side.cx-side u.v{inset:auto;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eef0f3,#6b7079 70%)}
+.nx-box-side.cx-side u.v.a{top:10px}.nx-box-side.cx-side u.v.b{bottom:10px}
+.nx-box-side.cx-side u.rim{background:linear-gradient(180deg,rgba(255,244,230,.16),transparent 25%)}
+.nx-box-side.cx-side em{position:relative;width:52%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0f2f5,#8d939c 55%,#3a3e45)}
+.cxf-strates .nx-box-side.cx-side em{width:100%;aspect-ratio:auto;height:16px;border-radius:1px;background:var(--cxa)}
+.cxt-holo .nx-box-side.cx-side em{background:linear-gradient(180deg,#b9a6ff,#7fe0d6,#ffd58a,#ffb3c7)}
+.nx-box-side.cx-side span{transform:rotate(180deg);max-height:64%;font:600 calc(var(--th) * .4)/1 var(--spf,"Chakra Petch","Space Grotesk",sans-serif);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-sp);text-shadow:0 -1px 0 rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.18)}
+.nx-box-side.cx-side small{position:relative;writing-mode:vertical-rl;transform:rotate(180deg);font:500 calc(var(--th) * .26)/1 "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--ink-sp);opacity:.7}
+/* la tranche : le bloc de lames en retrait entre les deux plats ; chaque lame conduit un peu de lumière */
+.nx-box.f-codex .nx-box-edge{top:3px;height:calc(100% - 6px);background:var(--leaf);box-shadow:inset 2px 0 2px rgba(0,0,0,.6),inset -2px 0 2px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.4)}
+.nx-box.f-codex .nx-box-top{left:3px;width:calc(100% - 6px);background:var(--leafh);box-shadow:inset 0 2px 3px rgba(0,0,0,.5),inset 0 -2px 3px rgba(0,0,0,.5)}
+.nx-box.f-codex .nx-box-bot{left:3px;width:calc(100% - 6px);background:#05060a}
+.nx-box.f-codex :is(.nx-box-edge,.nx-box-top) u{position:absolute;inset:0 2px;pointer-events:none;text-decoration:none}
+.nx-box.f-codex .nx-box-edge u.lm{background:repeating-linear-gradient(90deg,var(--lam-hi) 0 .6px,transparent .6px 2.4px,rgba(0,0,0,.35) 2.4px 3px)}
+.nx-box.f-codex .nx-box-top u.lm{inset:2px 0;background:repeating-linear-gradient(0deg,var(--lam-hi) 0 .6px,transparent .6px 2.4px,rgba(0,0,0,.35) 2.4px 3px)}
+.nx-box.f-codex .nx-box-edge u.lg{background:linear-gradient(180deg,transparent 8%,var(--lam-glow) 20%,transparent 34%,transparent 66%,var(--lam-glow) 78%,transparent 90%);background-size:100% 200%;background-position:0 0;transition:background-position 1.1s cubic-bezier(.2,.8,.2,1)}
+.nx-lf-obj .nx-box.f-codex .nx-box-edge u.lg{animation:cxGlow 1.4s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cxGlow{to{background-position:0 100%}}
+.nx-box.f-codex .nx-box-edge u.jt{inset:0;background:linear-gradient(90deg,#000 0 .6px,transparent .6px calc(100% - .6px),#000 calc(100% - .6px))}
+.nx-box.f-codex .nx-box-lid .nx-lid-in{border-radius:6px 3px 3px 6px;background:var(--cxbg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 0 0 8px rgba(0,0,0,.25),inset -10px 0 18px rgba(0,0,0,.35)}
+/* le dedans : la première lame. Lames : un cœur mat serti de verre ; Strates : du verre fumé, imprimé */
+.nx-box-inner.in-codex{border-radius:3px 6px 6px 3px;background:var(--leaf);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+.nx-cxpage{position:absolute;inset:3% 4% 3% 2%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12%;text-align:center;border-radius:2px}
+.cxf-lames .nx-cxpage{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 2.5%),linear-gradient(90deg,rgba(150,205,185,.42),rgba(110,165,150,.22) 3%,rgba(110,165,150,.16) 97%,rgba(150,205,185,.42)),#121a1a;color:#17191d;box-shadow:inset 0 0 0 1px rgba(200,245,230,.35)}
+.cxf-lames .nx-cxpage::before{content:"";position:absolute;inset:calc(8px * var(--z,1));z-index:-1;background:var(--cx-core,#e7e4dd)}
+.cxf-lames .nx-cxpage{isolation:isolate}
+.cxt-fume{--cx-core:#f1ebdf}.cxt-cristal{--cx-core:#f3f6f9}
+.cxf-strates .nx-cxpage{background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 1.5%),linear-gradient(170deg,#1b212a,#12161c 60%,#0e1116);color:#e9edf3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cxt-ceram .nx-cxpage{background:radial-gradient(90% 60% at 20% 0%,rgba(255,255,255,.55),transparent 60%),#ebe6dd;color:#1c1d20}
+.cxt-circuit .nx-cxpage{background:linear-gradient(165deg,#0f1a2b,#0b1422 60%,#09101b);color:#e7eef7}
+.nx-cxpage small{font:500 calc(7px * var(--z,1)) "JetBrains Mono",monospace;letter-spacing:.3em;opacity:.6}
+.nx-cxpage b{font:600 calc(22px * var(--z,1))/1.1 var(--spf,"Chakra Petch","Space Grotesk",sans-serif);overflow-wrap:anywhere}
+.nx-cxpage em{font:italic calc(11px * var(--z,1))/1.3 Inter,sans-serif;opacity:.75}
+.nx-cxpage i{font:normal 500 calc(7px * var(--z,1)) "JetBrains Mono",monospace;letter-spacing:.2em;padding:3px 8px;color:#0d0f13;background:var(--cxa)}
+/* le dos : l'écrin, une fiche technique gravée */
+.nx-box-back.f-codex{background:var(--cxbg);color:var(--ink-sp);border-radius:6px 3px 3px 6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 0 0 2px rgba(0,0,0,.5)}
+.nx-box-back.f-codex .nx-bk-in{margin:8%;padding:9% 8%;width:84%;background:rgba(5,7,10,.45);box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.1)}
+.nx-box-back.f-codex .nx-bk-t{font-family:var(--spf,"Chakra Petch","Space Grotesk",sans-serif);letter-spacing:.04em}
+.nx-box-back.f-codex .cx-spec{flex:1;font:500 .72em/1.5 "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--cxt)}
+/* le lancement : la lueur prend la teinte de la matière, et le reflet du studio passe sur le plat */
+.nx-launchfx:has(.nx-box.f-codex){--brand:var(--cxt-l,#8fd3bf)}
+.nx-launchfx:has(.cxt-fume){--cxt-l:#b0a6d8}.nx-launchfx:has(.cxt-cristal){--cxt-l:#9cc8f2}.nx-launchfx:has(.cxt-strates){--cxt-l:#e07a3c}
+.nx-launchfx:has(.cxt-ceram){--cxt-l:#c2643d}.nx-launchfx:has(.cxt-holo){--cxt-l:#b9a6ff}.nx-launchfx:has(.cxt-circuit){--cxt-l:#38d6ff}
+.nx-launchfx:has(.nx-box.f-codex) .nx-lf-t{font-family:var(--spf,"Chakra Petch","Space Grotesk",sans-serif)}
+.nx-launchfx:has(.nx-box.f-codex) .nx-lf-t span{color:var(--brand)}
+
+/* ---------- le lecteur : les pages de verre ---------- */
+.ax-reader.cx-r>*{--acc:var(--cxa)}
+/* les couleurs du texte ne changent que dans le livre de verre (pas dans « Corriger », qui garde le papier) */
+/* Lames : la lame (une bordure de verre épais, la tranche verte du verre flotté, un reflet en haut) et un cœur mat imprimé où vit le texte */
+.ax-reader.lb.cxf-lames>*{--ink:#17191d;--ink-2:#4b4f57;--rule:rgba(20,22,26,.25);--cx-core:#e7e4dd}
+.ax-reader.lb.cxt-fume>*{--ink:#1b1915;--ink-2:#5a5650;--rule:rgba(27,25,21,.3);--cx-core:#f1ebdf}
+.ax-reader.lb.cxt-cristal>*{--ink:#141a22;--ink-2:#56606e;--rule:rgba(20,26,34,.18);--cx-core:linear-gradient(180deg,#f6f8fa,#eef2f6)}
+.ax-reader.cx-r .lb-face:not(.k-cover):not(.k-back):not(.k-inside){color:var(--ink)}
+.ax-reader.cxt-lames .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 2.5%),linear-gradient(90deg,rgba(150,205,185,.42),rgba(110,165,150,.22) 3%,rgba(110,165,150,.16) 97%,rgba(150,205,185,.42)),#121a1a;box-shadow:inset 0 0 0 1px rgba(200,245,230,.35),inset 0 0 0 2px rgba(0,0,0,.55)}
+.ax-reader.cxt-fume .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 2.5%),linear-gradient(90deg,rgba(150,155,175,.6),rgba(46,48,58,.55) 3%,rgba(40,42,52,.5) 97%,rgba(150,155,175,.6)),#0c0d11;box-shadow:inset 0 0 0 1px rgba(210,215,235,.32),inset 0 0 0 2px #000}
+.ax-reader.cxt-cristal .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 3%),linear-gradient(90deg,rgba(255,120,120,.18),rgba(255,230,120,.14) 1%,rgba(120,255,200,.12) 2%,rgba(120,170,255,.16) 3%,transparent 5%,transparent 95%,rgba(120,170,255,.16) 97%,rgba(255,120,200,.16) 99%),linear-gradient(160deg,rgba(225,238,250,.42),rgba(150,175,200,.26)),#1a2330;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 0 0 2px rgba(20,30,45,.6),inset 0 0 14px rgba(200,225,255,.25)}
+.ax-reader.cxf-lames .lb-pg{isolation:isolate}
+.ax-reader.cxf-lames .lb-pg::before{content:"";position:absolute;inset:9px;z-index:-1;background:var(--cx-core);box-shadow:0 0 0 1px rgba(0,0,0,.4),inset 0 0 18px rgba(80,70,50,.10)}
+.ax-reader.cxt-cristal .lb-pg::before{inset:12px;box-shadow:0 0 0 1px rgba(30,40,55,.35),0 2px 10px rgba(0,0,0,.25),inset 0 1px 0 #fff}
+/* Strates : du verre fumé opaque ; Céramique : de la porcelaine mate ; Holo : du métal gravé ; Circuit : des pistes dans les marges */
+.ax-reader.lb.cxf-strates>*{--ink:#e9edf3;--ink-2:#9aa4b4;--rule:rgba(255,255,255,.14)}
+.ax-reader.lb.cxt-ceram>*{--ink:#1c1d20;--ink-2:#5e5a53;--rule:rgba(28,29,32,.16)}
+.ax-reader.lb.cxt-circuit>*{--ink:#e7eef7;--ink-2:#8fb7d8;--rule:rgba(110,190,255,.18)}
+.ax-reader.cxt-strates .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 1.5%),linear-gradient(90deg,rgba(255,255,255,.05),transparent 8%,transparent 92%,rgba(255,255,255,.04)),linear-gradient(170deg,#1b212a,#12161c 60%,#0e1116);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ax-reader.cxt-ceram .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:radial-gradient(90% 60% at 20% 0%,rgba(255,255,255,.55),transparent 60%),linear-gradient(90deg,rgba(0,0,0,.05),transparent 6%,transparent 94%,rgba(0,0,0,.06)),#ebe6dd;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 0 0 2px rgba(120,110,95,.25)}
+.ax-reader.cxt-holo .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),linear-gradient(180deg,rgba(255,255,255,.12),transparent 1.5%),linear-gradient(165deg,#24272e,#191b20 55%,#131418);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.ax-reader.cxt-circuit .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 1.5%),linear-gradient(165deg,#0f1a2b,#0b1422 60%,#09101b);box-shadow:inset 0 0 0 1px rgba(110,190,255,.14)}
+/* les pistes du circuit : seulement dans la marge (un cadre de 14 px), jamais sous le texte */
+.ax-reader.cxt-circuit .lb-pg::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;padding:14px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%2338d6ff' stroke-width='1' stroke-opacity='.45'%3E%3Cpath d='M0 20h30l10 10h40l8-8h32M0 60h18l12 12h50M60 0v18l10 10v30l-8 8v54M100 120V90l-12-12V40M20 120v-20l10-10h30'/%3E%3Cg fill='%2338d6ff' fill-opacity='.7' stroke='none'%3E%3Ccircle cx='30' cy='20' r='2'/%3E%3Ccircle cx='80' cy='30' r='2'/%3E%3Ccircle cx='60' cy='18' r='2'/%3E%3Ccircle cx='88' cy='40' r='2'/%3E%3Ccircle cx='60' cy='90' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0/120px 120px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* le texte garde la typographie du livre ; les titres et les encadrés prennent l'accent de la matière */
+.ax-reader.cx-r .lb-flow :is(h2,h3){color:var(--ink)}
+.ax-reader.cx-r .lb-flow :is(blockquote){border-left-color:var(--cxa)}
+.ax-reader.cx-r .lb-flow .ax-box{border-color:color-mix(in srgb,var(--cxa) 55%,transparent);background:color-mix(in srgb,var(--cxa) 8%,transparent)}
+.ax-reader.cxt-holo .lb-flow .ax-ch>header .mono{background:var(--holo);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ax-reader.cx-r .lb-num{color:var(--ink-2);opacity:.8}
+/* l'écrin autour : couverture, revers et dos dans la matière ; l'épaisseur, une pile de lames */
+.ax-reader.cx-r .lb-face.k-cover,.ax-reader.cx-r .lb-face.k-back{background:var(--case)}
+.ax-reader.cx-r .lb-face.k-inside{background:linear-gradient(160deg,color-mix(in srgb,var(--case) 94%,#fff),color-mix(in srgb,var(--case) 70%,#000))}
+.ax-reader.cx-r .lb-face.k-inside::after{background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.ax-reader.cx-r .lb-backc{background:var(--cxbg)}
+.ax-reader.cx-r .lb-stack{background:repeating-linear-gradient(90deg,var(--lam-hi) 0 1px,color-mix(in srgb,var(--case) 70%,#000) 1px 2px)}
+.ax-reader.cxt-cristal .lb-stack{box-shadow:0 0 10px rgba(190,220,255,.25)}
+.ax-reader.cxt-circuit .lb-stack{box-shadow:0 0 8px rgba(56,214,255,.15)}
+.ax-reader.cx-r .lb-crease{background:linear-gradient(90deg,transparent,rgba(0,0,0,.25) 46%,rgba(0,0,0,.55) 50%,rgba(0,0,0,.22) 54%,transparent)}
+/* les réglages de confort gardent la main : la couleur choisie devient celle du cœur (Lames) ou de la page (Strates) */
+.ax-reader.lb.cx-r.cf-bg-clair>*{--cx-core:#fbfaf6;--ink:#1d1c1a}.ax-reader.lb.cx-r.cf-bg-sepia>*{--cx-core:#f1e4c8;--ink:#3b2d1c}.ax-reader.lb.cx-r.cf-bg-nuit>*{--cx-core:#16171b;--ink:#d9d6cf}
+.ax-reader.cxf-strates.cf-bg-clair .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:#fbfaf6}
+.ax-reader.cxf-strates.cf-bg-sepia .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:#f1e4c8}
+.ax-reader.cxf-strates.cf-bg-nuit .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:#16171b}
+/* Strates : un onglet par chapitre, à toucher pour y aller */
+.cx-tabs{display:flex;gap:4px;justify-content:center;padding:2px 16px 0;overflow-x:auto;scrollbar-width:none}
+.cx-tabs button{flex:none;display:flex;align-items:center;gap:8px;height:26px;padding:0 10px;border:0;border-radius:5px;background:var(--cxa);color:#0d0f13;font:600 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.62;cursor:pointer;transition:transform .2s,opacity .2s}
+.cx-tabs button span{font-weight:500;letter-spacing:.06em;max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .25s}
+.cx-tabs button:hover,.cx-tabs button.on{opacity:1;transform:translateY(-3px)}
+.cx-tabs button.on span,.cx-tabs button:hover span{max-width:180px}
+.cxt-holo .cx-tabs button{background:var(--holo)}
+.cxt-ceram .cx-tabs button{color:#fbf8f2}
+.cxt-circuit .cx-tabs button{background:#0d2036;color:var(--cxa);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cxa) 55%,transparent),0 0 10px -3px var(--cxa)}
+@media (max-width:640px){.cx-tabs{justify-content:flex-start}.cx-tabs button span{display:none}}
+
+/* ---------- l'icône du format (éditeur de jaquette) : un bloc de lames ---------- */
+.fi-codex{width:22px;border-radius:3px;background:linear-gradient(90deg,currentColor 0 22%,transparent 22% 30%,currentColor 30% 34%,transparent 34% 42%,currentColor 42% 46%,transparent 46% 54%,currentColor 54%)!important}

@@ -11,13 +11,15 @@ import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexa
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import { CoverDialog, SpineDialog, JaquetteFields, JaqPreview } from "@/components/atelier/AlexCore";
-import { kindOfCreation, mergeJaq, useJaqDefault, FORMATS, famOf } from "@/lib/jaquette";
+import { kindOfCreation, mergeJaq, useJaqDefault, FORMATS, readFmtOf } from "@/lib/jaquette";
 import { jaqPreview as jaqPreviewB } from "@/components/atelier/AlexCore";
 import { atelierApi } from "@/lib/atelier";
 import { labPrompt } from "@/components/atelier/LabDialog";
 import { useWorldThemes, deleteWorldTheme } from "@/lib/worldThemes";
 import WorldThemeLab from "@/components/nexus/WorldThemeLab";
 import "@/components/editor.css";
+// la lecture : livre ou Codex (les anciens choix « VHS » se lisent en Codex, « vinyle » en livre)
+const readerSeg = (v) => (v === "vhs" ? "codex" : v === "vinyle" ? "livre" : v || "");
 
 /*
   L'atelier d'une œuvre : un seul éditeur pour créer et modifier chaque aspect,
@@ -528,7 +530,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         <Field label="Objet et reliure" hint="Le format (livre, BD, manga, tableau, VHS, vinyle, CD), la reliure, l'étui, les couleurs : tout est sur sa page.">
           <button type="button" className="rl-btn" onClick={() => setSec("objet")} data-testid="editor-jaquette">{form.jaquette && Object.keys(form.jaquette).length ? "Objet personnalisé · modifier" : "Habiller l'objet"} ›</button>
         </Field>
-        <Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : un livre peut se lire comme une VHS. Auto : comme l'objet."><Seg value={form.reader_format || ""} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["vhs", "VHS"], ["vinyle", "Vinyle"]]} testid="editor-reader-format" /></Field>
+        <Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : en livre (papier) ou en Codex (pages de verre). Auto : un Codex ou une cassette se lisent en Codex, le reste en livre."><Seg value={readerSeg(form.reader_format)} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["codex", "Codex"]]} testid="editor-reader-format" /></Field>
         {(units || form.launch_type === "reader") && (
           <div className="rl-f wide">
             <span className="rl-lbl">Page du lecteur · ambiances d'Alexandrie</span>
@@ -602,7 +604,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           </div>
           <div className="rl-objet-f">
             <JaquetteFields b={jb} sp={sp} setSp={setSp} />
-            <Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : un manga peut se lire comme un livre, un CD comme un vinyle."><Seg value={form.reader_format || ""} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["vhs", "VHS"], ["vinyle", "Vinyle"]]} testid="editor-reader-format-2" /></Field>
+            <Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : un manga peut se lire comme un livre, un livre comme un Codex."><Seg value={readerSeg(form.reader_format)} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["codex", "Codex"]]} testid="editor-reader-format-2" /></Field>
           </div>
         </div>
       );
@@ -755,7 +757,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         cover={cover} current={form.jaquette && Object.keys(form.jaquette).length ? form.jaquette : null} heading="JAQUETTE DE L'ŒUVRE" note="Ce que tu changes ici ne vaut que pour cette œuvre ; le reste suit le style commun de la Station." resetLabel="Revenir au style de la Station"
         onSave={(v) => { set("jaquette", v || {}); setJaqOpen(false); }} onClose={() => setJaqOpen(false)} />}
       {lecteur && (() => {
-        const fmt = ["livre", "vhs", "vinyle"].includes(form.reader_format) ? form.reader_format : famOf(fmtOfCreation(form, catLabel));
+        const fmt = readFmtOf(form.reader_format || fmtOfCreation(form, catLabel));
         return <div style={{ position: "fixed", inset: 0, zIndex: 4000 }} data-testid="editor-reader"><WorkReader key={lecteur.key + ":" + lecteur.start} item={{ ...form, id: "apercu-" + (form.id || "nouveau") }} unitKey={lecteur.key} catLabel={catLabel} format={fmt}
           look={form.reader_look || LOOK_OF_WORLD[worldStyleOf(form, catLabel)] || "didone"} cover={cover} startUnit={lecteur.start} onClose={() => setLecteur(null)} /></div>;
       })()}
