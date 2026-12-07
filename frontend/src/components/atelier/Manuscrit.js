@@ -565,6 +565,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   useLayoutEffect(placeFmt);
   const exec = (cmd, val) => { R.flow.current.focus(); if (lastRange.current && !R.flow.current.contains(window.getSelection().anchorNode)) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(lastRange.current); } try { document.execCommand("styleWithCSS", false, cmd === "hiliteColor"); } catch (_) { /* rien */ } document.execCommand(cmd, false, val); markDirty(); W.current.follow(); };
   const block = (tag) => { const s = window.getSelection(); if (!s.rangeCount) return; let n = s.anchorNode; const fl = R.flow.current; while (n && n.parentNode !== fl) n = n.parentNode; if (n && n.matches && n.matches("h1.ms-ch")) return; exec("formatBlock", n && n.tagName === tag.toUpperCase() ? "P" : tag); };
+  const align = (k) => exec({ left: "justifyLeft", center: "justifyCenter", right: "justifyRight", justify: "justifyFull" }[k]);
   const sceneBreak = () => { R.flow.current.focus(); document.execCommand("insertHTML", false, `<h2 class="ms-sc">Nouvelle scène</h2><p><br></p>`); markDirty(); W.current.follow(); };
   /* --- le scénario : chaque paragraphe est un élément (séquence, action, personnage…) --- */
   const [scEl, setScEl] = useState("sh");
@@ -590,7 +591,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   // une nouvelle page : un saut de page (<hr>) après le paragraphe du curseur, ou à la fin du livre ; le curseur l'attend en haut
   const newPage = (atEnd = false) => { const fl = R.flow.current; if (!fl || read) return; const hr = document.createElement("hr"); const p = document.createElement("p"); p.innerHTML = "<br>";
     let at = atEnd ? null : curBlock() || (lastBlock.current && fl.contains(lastBlock.current) ? lastBlock.current : null); if (at && at.matches && at.matches("h1.ms-ch")) at = at.nextElementSibling || at;
-    if (at) at.after(hr, p); else fl.append(hr, p); fl.focus(); caretIn(p, false); markDirty(); W.current.paginate(); setTimeout(() => { W.current.follow(); if (atEnd) W.current.jump(1e6); }, 40); setWriting(true); };
+    if (at) at.after(hr, p); else fl.append(hr, p); fl.focus(); caretIn(p, false); markDirty(); W.current.paginate(); setTimeout(() => { const w = W.current; if (atEnd) w.jump(Math.max(0, w.S.pc - 1)); w.follow(); }, 60); setWriting(true); };
   // aller à un passage (une note, un retour) : le bon chapitre, puis la citation dans le texte, sélectionnée
   const goTo = async (ci2, quote) => { if (ci2 != null && ci2 !== ciR.current && ci2 < chs.length) { await goCh(ci2); await new Promise((r) => setTimeout(r, 380)); }
     const q = String(quote || "").replace(/\s+/g, " ").trim().slice(0, 60).toLocaleLowerCase("fr"); if (!q) return; const fl = R.flow.current; const tw = document.createTreeWalker(fl, NodeFilter.SHOW_TEXT); let nd;
@@ -608,7 +609,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   const setSize = (px) => { px = Math.max(8, Math.min(96, Math.round(px))); const fl = R.flow.current; const s = window.getSelection(); if ((!s.rangeCount || !fl.contains(s.anchorNode)) && lastRange.current) { s.removeAllRanges(); s.addRange(lastRange.current); } if (!s.rangeCount) return; fl.focus();
     if (s.isCollapsed) { let n = s.anchorNode; while (n && n.parentNode !== fl) n = n.parentNode; if (!n || n.nodeType !== 1) return; const r = document.createRange(); r.selectNodeContents(n); s.removeAllRanges(); s.addRange(r); }
     try { document.execCommand("styleWithCSS", false, false); } catch (_) { /* rien */ } document.execCommand("fontSize", false, "7"); const made = [];
-    fl.querySelectorAll('font[size="7"]').forEach((f) => { const sp = document.createElement("span"); sp.style.fontSize = px + "px"; while (f.firstChild) sp.append(f.firstChild); f.replaceWith(sp); made.push(sp); sp.querySelectorAll("span[style*='font-size']").forEach((x) => { x.style.fontSize = ""; if (!x.getAttribute("style")) x.replaceWith(...x.childNodes); }); });
+    fl.querySelectorAll('font[size="7"], span[style*="xxx-large"]').forEach((f) => { const sp = document.createElement("span"); sp.style.fontSize = px + "px"; while (f.firstChild) sp.append(f.firstChild); f.replaceWith(sp); made.push(sp); sp.querySelectorAll("span[style*='font-size']").forEach((x) => { x.style.fontSize = ""; if (!x.getAttribute("style")) x.replaceWith(...x.childNodes); }); });
     if (made.length) { const r = document.createRange(); r.setStartBefore(made[0]); r.setEndAfter(made[made.length - 1]); s.removeAllRanges(); s.addRange(r); lastRange.current = r.cloneRange(); }
     markDirty(); W.current.follow(); setBub((b) => (b ? { ...b, n: (b.n || 0) + 1 } : b)); };
   const fix = (all) => { const fl = R.flow.current; const s = window.getSelection(); const rng = !all && s.rangeCount && !s.isCollapsed ? s.getRangeAt(0) : null; const tw = document.createTreeWalker(fl, NodeFilter.SHOW_TEXT); let tot = 0; let nd;
@@ -702,6 +703,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
       </nav>
       {writing && !read && !panel && (
         <div ref={R.fmt} className="msx-fmt" role="toolbar" aria-label="Mise en forme" data-testid="ms-fmt" onMouseDown={(e) => { if (!e.target.closest("input")) e.preventDefault(); }}>
+          <ModeChip mode={mode} setMode={(m) => { flush(); setU("mode", m); }} />
           <button onClick={() => exec("undo")} title="Annuler" aria-label="Annuler"><IoArrowUndo size={17} /></button>
           <button onClick={() => exec("redo")} title="Rétablir" aria-label="Rétablir"><IoArrowRedo size={17} /></button><i />
           <button onClick={() => exec("bold")} title="Gras" aria-label="Gras"><b>B</b></button>
@@ -712,12 +714,18 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
             {scEl === "sc" && scNames().slice(0, 6).map((n) => <button key={n} className="msx-name" onClick={() => putName(n)}>{n}</button>)}
           </> : <>
           <SizeCtl get={curSize} set={setSize} /><i />
-          <button onClick={() => newPage()} title="Nouvelle page : la suite commence en haut de la page suivante" data-testid="ms-page"><IoDocumentOutline size={16} />{!phone && <span>Page</span>}</button>
-          <button onClick={sceneBreak} title="Nouvelle scène" data-testid="ms-scene"><IoAdd size={16} />{!phone && <span>Scène</span>}</button>
-          <button onClick={() => { R.flow.current.focus(); document.execCommand("insertHTML", false, '<p class="ms-sep">✦</p><p><br></p>'); markDirty(); }} title="Un blanc dans la scène ✦" aria-label="Séparateur">✦</button>
-          <button onClick={() => block("blockquote")} title="Citation" aria-label="Citation">«»</button>
-          <button onClick={() => exec("insertUnorderedList")} title="Liste" aria-label="Liste"><IoListOutline size={17} /></button><i />
-          <button onClick={() => setPicker("img")} title="Image" aria-label="Image"><IoImageOutline size={17} /></button>
+          <button onClick={() => block("h3")} title="Un titre dans le texte" data-testid="ms-h3"><b style={{ fontFamily: "serif", fontSize: 16 }}>T</b><span>Titre</span></button>
+          <button onClick={() => block("h4")} title="Un sous-titre" data-testid="ms-h4"><b style={{ fontFamily: "serif", fontSize: 13 }}>T</b><span>Sous-titre</span></button><i />
+          <button onClick={() => align("left")} title="Aligner à gauche" aria-label="Aligner à gauche"><AlIc k="left" /></button>
+          <button onClick={() => align("center")} title="Centrer" aria-label="Centrer"><AlIc k="center" /></button>
+          <button onClick={() => align("right")} title="Aligner à droite" aria-label="Aligner à droite"><AlIc k="right" /></button>
+          <button onClick={() => align("justify")} title="Justifier" aria-label="Justifier"><AlIc k="justify" /></button><i />
+          <button onClick={() => newPage()} title="Nouvelle page : la suite commence en haut de la page suivante" data-testid="ms-page"><IoDocumentOutline size={16} /><span>Page</span></button>
+          <button onClick={sceneBreak} title="Nouvelle scène" data-testid="ms-scene"><IoAdd size={16} /><span>Scène</span></button>
+          <button onClick={() => { R.flow.current.focus(); document.execCommand("insertHTML", false, '<p class="ms-sep">✦</p><p><br></p>'); markDirty(); }} title="Un blanc dans la scène ✦" aria-label="Séparateur">✦<span>Pause</span></button>
+          <button onClick={() => block("blockquote")} title="Citation" aria-label="Citation">«»<span>Citation</span></button>
+          <button onClick={() => exec("insertUnorderedList")} title="Liste" aria-label="Liste"><IoListOutline size={17} /><span>Liste</span></button><i />
+          <button onClick={() => setPicker("img")} title="Image" aria-label="Image"><IoImageOutline size={17} /><span>Image</span></button>
           </>}
           <button className="msx-done" onClick={() => { R.flow.current.blur(); window.getSelection().removeAllRanges(); setWriting(false); }}><IoCheckmark size={16} /><span>Terminé</span></button>
         </div>
@@ -749,6 +757,19 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
     </div>, document.querySelector(".at-root") || document.body);
 }
 
+// l'alignement : quatre petits paragraphes de traits
+const AlIc = ({ k }) => <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">{[[3, 15], k === "justify" ? [3, 15] : k === "center" ? [5, 13] : k === "right" ? [7, 15] : [3, 11], [3, 15], k === "justify" ? [3, 15] : k === "center" ? [6, 12] : k === "right" ? [8, 15] : [3, 10]].map(([a, b], i) => <path key={i} d={`M${a} ${4 + i * 3.4}H${b}`} />)}</svg>;
+// la façon d'écrire, toujours sous la main : livre, machine à écrire, fluide
+function ModeChip({ mode, setMode }) {
+  const [open, setOpen] = useState(null); const cur = MODES.find((m) => m[0] === mode) || MODES[0];
+  const host = typeof document !== "undefined" ? document.querySelector("[data-testid=ms-writer]") : null;
+  return (
+    <span className="msx-mode">
+      <button className="msx-modeb" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOpen(open ? null : { left: Math.max(8, Math.min(window.innerWidth - 308, r.left)), bottom: window.innerHeight - r.top + 6 }); }} aria-expanded={!!open} title="La façon d'écrire" data-testid="ms-mode-chip"><span>{cur[1]}</span><IoChevronDown size={13} /></button>
+      {open && host && createPortal(<span className="msx-modepop" role="menu" style={open} onMouseDown={(e) => e.preventDefault()}>{MODES.map(([k, n, d]) => <button key={k} role="menuitem" className={k === mode ? "on" : ""} onClick={() => { setOpen(null); setMode(k); }} data-testid={`ms-modepick-${k}`}><b>{n}</b><small>{d}</small></button>)}</span>, host)}
+    </span>
+  );
+}
 function SizeCtl({ get, set }) {
   const [v, setV] = useState(() => get());
   useEffect(() => { const on = () => { if (!document.activeElement?.classList?.contains("msx-szv")) setV(get()); }; document.addEventListener("selectionchange", on); return () => document.removeEventListener("selectionchange", on); }, [get]);

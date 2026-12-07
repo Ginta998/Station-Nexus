@@ -516,3 +516,16 @@
   .msb-objs button small{display:none}
   .msb-tabs button{height:36px;padding:0 11px}
 }
+
+/* ---------- La barre d'écriture : des libellés, les titres, l'alignement, la façon d'écrire ---------- */
+.msx-fmt button span{font-size:12px}
+@media (max-width:759px){.msx-fmt button:has(>span){flex-direction:column;gap:2px;height:44px;min-width:46px;padding:0 6px}.msx-fmt button>span{font-size:9.5px;line-height:1}}
+.msx-flow h3{font-size:1.3em;line-height:calc(var(--lh)*1.4);font-weight:600;text-indent:0!important;margin:var(--lh) 0 0;break-after:avoid;font-family:var(--bk-d,inherit)}
+.msx-flow h4{font-size:1.06em;line-height:var(--lh);font-weight:600;font-style:italic;text-indent:0!important;margin:var(--lh) 0 0;break-after:avoid}
+.msx-mode{position:relative;flex:0 0 auto}
+.msx-fmt .msx-modeb{border:1px solid var(--lab-hair-2)!important;gap:4px!important;flex-direction:row!important}
+.msx-fmt .msx-modeb span{font-size:12px!important;font-weight:600}
+.msx-modepop{position:fixed;z-index:1300;width:min(300px,calc(100vw - 16px));display:grid;gap:4px;padding:8px;background:var(--bg-primary);border:1px solid var(--lab-hair-2);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.msx-modepop button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;text-align:left;background:none;border:1px solid transparent;color:var(--lab-ink);font:inherit;cursor:pointer}
+.msx-modepop button.on{border-color:var(--lab-acc)}
+.msx-modepop b{font-size:14px}.msx-modepop small{font-size:12px;color:var(--lab-mute);white-space:normal}

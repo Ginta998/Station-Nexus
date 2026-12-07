@@ -1,6 +1,22 @@
 {
- "version": "1.4.17",
+ "version": "1.4.18",
  "patches": [
+  {
+   "v": "1.4.18",
+   "date": "2026-12-07",
+   "title": "Manuscrit : titres, alignement, façon d'écrire à portée de main",
+   "groups": {
+    "Nouveau": [
+     "Dans la barre d'écriture : Titre et Sous-titre dans le texte, et l'alignement (à gauche, centré, à droite, justifié), gardés jusque dans le livre imprimé et le texte collé depuis Google Docs ou Word.",
+     "La façon d'écrire (Livre, Machine à écrire, Fluide) se choisit au début de la barre d'écriture, avec ce que fait chacune.",
+     "Au téléphone, chaque bouton de la barre a son nom (Page, Scène, Pause, Citation, Liste, Image)."
+    ],
+    "Corrigé": [
+     "Sur iPhone et iPad, « A− » agrandissait le texte au lieu de le réduire : la taille suit maintenant le bouton, dans les deux sens.",
+     "« + Page » au bout du livre menait à un écran vide (page 1000001) : il ouvre la nouvelle page."
+    ]
+   }
+  },
   {
    "v": "1.4.17",
    "date": "2026-12-07",
