@@ -28,15 +28,23 @@ export function createFeuilleteur(o) {
   // le papier (livre, carnet) ou le verre (Codex) : le même geste, aussi naturel qu'un livre. Le verre glisse un peu plus doux
   // et plus feutré (moins d'aigus, pas de froissement), et la lame se pose avec un son plus mat, sans tintement.
   const GLASS = o.material === "glass"; const SS = GLASS ? { f: 1700, g: 0.75, q: 0.55 } : S;
+  // la touche futuriste, très douce : une note qui monte à peine pendant que la lame passe, un souffle qui se pose avec elle
+  const hum = (f0, f1, d, v) => { if (!V.sound || !GLASS) return; const c = ac(); if (!c) return; const t = c.currentTime;
+    const os = c.createOscillator(); os.type = "sine"; os.frequency.setValueAtTime(f0, t); os.frequency.exponentialRampToValueAtTime(f1, t + d);
+    const o2 = c.createOscillator(); o2.type = "sine"; o2.frequency.setValueAtTime(f0 * 1.5, t); o2.frequency.exponentialRampToValueAtTime(f1 * 1.5, t + d);
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400; const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + d * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    const g2 = c.createGain(); g2.gain.value = 0.35; os.connect(g); o2.connect(g2).connect(g); g.connect(lp).connect(c.destination);
+    os.start(t); o2.start(t); os.stop(t + d + 0.05); o2.stop(t + d + 0.05); };
   const sfx = {
     start() { if (!V.sound) return; const c = ac(); if (!c) return; sfx.stop(); const s = c.createBufferSource(); s.buffer = noiseBuf(c); s.loop = true; const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = SS.f; bp.Q.value = SS.q; const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 600; const g = c.createGain(); g.gain.value = 0; s.connect(bp).connect(hp).connect(g).connect(c.destination); s.start(); V.rus = { s, g, bp }; },
     set(v) { if (!V.rus || !AC) return; const t = AC.currentTime; V.rus.g.gain.setTargetAtTime((0.05 * v * v + 0.004) * SS.g, t, 0.04); V.rus.bp.frequency.setTargetAtTime(SS.f * 0.7 + SS.f * 0.9 * v, t, 0.05); },
     stop() { if (!V.rus || !AC) return; const r = V.rus; V.rus = null; r.g.gain.setTargetAtTime(0, AC.currentTime, 0.05); setTimeout(() => { try { r.s.stop(); } catch (_) { /* déjà arrêté */ } }, 300); },
-    rustle(k) { if (!V.sound) return; const c = ac(); if (!c) return; const s = c.createBufferSource(); s.buffer = noiseBuf(c); const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = SS.q; const g = c.createGain(); const t = c.currentTime; bp.frequency.setValueAtTime(SS.f * 0.6, t); bp.frequency.exponentialRampToValueAtTime(SS.f * 1.6, t + 0.18); bp.frequency.exponentialRampToValueAtTime(SS.f * 0.75, t + 0.42); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.035 * k * SS.g, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.45); s.connect(bp).connect(g).connect(c.destination); s.start(t); s.stop(t + 0.5); },
+    rustle(k) { if (!V.sound) return; hum(330, 495, 0.38, 0.009 * k); const c = ac(); if (!c) return; const s = c.createBufferSource(); s.buffer = noiseBuf(c); const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = SS.q; const g = c.createGain(); const t = c.currentTime; bp.frequency.setValueAtTime(SS.f * 0.6, t); bp.frequency.exponentialRampToValueAtTime(SS.f * 1.6, t + 0.18); bp.frequency.exponentialRampToValueAtTime(SS.f * 0.75, t + 0.42); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.035 * k * SS.g, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.45); s.connect(bp).connect(g).connect(c.destination); s.start(t); s.stop(t + 0.5); },
     thump(k = 1, desk) { if (!V.sound) return; const c = ac(); if (!c) return; const t = c.currentTime; const s = c.createBufferSource(); s.buffer = noiseBuf(c); const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = desk ? 380 : 520; const g = c.createGain(); g.gain.setValueAtTime(0.06 * k, t); g.gain.exponentialRampToValueAtTime(0.0005, t + (desk ? 0.22 : 0.12)); s.connect(lp).connect(g).connect(c.destination); s.start(t); s.stop(t + 0.3);
       if (desk) { const os = c.createOscillator(); os.type = "sine"; os.frequency.setValueAtTime(95, t); os.frequency.exponentialRampToValueAtTime(48, t + 0.18); const og = c.createGain(); og.gain.setValueAtTime(0.12 * k, t); og.gain.exponentialRampToValueAtTime(0.0005, t + 0.25); os.connect(og).connect(c.destination); os.start(t); os.stop(t + 0.3); } },
   };
-  const pageLand = () => sfx.thump(GLASS ? 0.8 : 1);
+  const pageLand = () => { sfx.thump(GLASS ? 0.8 : 1); hum(220, 165, 0.42, 0.016); };
 
   /* --- les feuillets --- */
   // couverture, revers, pages (et une blanche si besoin), revers, dos : deux par feuillet, comme un vrai livre

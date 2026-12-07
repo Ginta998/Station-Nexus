@@ -1,6 +1,19 @@
 {
- "version": "1.4.10",
+ "version": "1.4.11",
  "patches": [
+  {
+   "v": "1.4.11",
+   "date": "2026-12-07",
+   "title": "Ouverture nette, son du Codex légèrement futuriste",
+   "groups": {
+    "Amélioré": [
+     "Le Codex garde un son de page naturel, avec une touche futuriste très douce : une note qui monte à peine quand la lame passe, un souffle quand elle se pose."
+    ],
+    "Corrigé": [
+     "Juste avant qu'un livre ou un Codex s'ouvre, on voyait un instant l'ancienne mise en page en colonnes : elle n'apparaît plus."
+    ]
+   }
+  },
   {
    "v": "1.4.10",
    "date": "2026-12-07",

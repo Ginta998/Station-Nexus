@@ -1074,3 +1074,6 @@ html.ax-reading [data-ax-under] [data-sonner-toaster]{visibility:visible}
 .ax-reader.lb .ax-rbar{overflow-x:auto;scrollbar-width:none}.ax-reader.lb .ax-rbar::-webkit-scrollbar{display:none}
 .ax-reader.lb .ax-rbar .grow{flex:1 1 0;min-width:8px}
 .ax-reader.lb .lb-tt{flex:0 1 auto;min-width:90px}
+/* 1.4.11 · le texte d'origine ne sert qu'à mettre en page : jamais visible, même à la toute première image avant que le livre soit monté
+   (sinon on voyait un instant l'ancienne mise en page en colonnes avant le livre ou le Codex) */
+.ax-book.lb-on>.ax-flow{visibility:hidden!important;pointer-events:none!important}
