@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useAuth } from "@/context/AuthContext";
 import { IoFlagOutline, IoWarningOutline } from "react-icons/io5";
 import { openReport } from "@/components/ReportDialog";
 import "@/components/classement.css";
@@ -17,9 +19,22 @@ export const adultOk = () => { try { return sessionStorage.getItem(K) === "1"; }
 export const setAdultOk = () => { try { sessionStorage.setItem(K, "1"); } catch (_) { /* rien */ } document.documentElement.classList.add(K); };
 if (typeof document !== "undefined" && adultOk()) document.documentElement.classList.add(K);
 
-export function RatingBadge({ r, className = "" }) {
-  if (!r || !RATINGS.some((x) => x[0] === r)) return null;
-  return <span className={`nx-rate r-${r} ${className}`} title={RATINGS.find((x) => x[0] === r)[2]} aria-label={RATINGS.find((x) => x[0] === r)[2]}>{r === "tp" ? "TP" : r}</span>;
+// l'icône : un hublot sombre, l'âge au centre, une jauge qui se remplit avec l'âge (vert, jaune, orange, rouge, rouge sombre)
+const RC = { tp: ["#2fb35a", 1], 10: ["#f2c230", 0.2], 12: ["#f08c2e", 0.4], 16: ["#e2452b", 0.75], 18: ["#c0141f", 1] };
+export function RatingBadge({ r, size = 24, className = "" }) {
+  if (!r || !RC[r]) return null;
+  const [c, f] = RC[r]; const R = 21; const L = 2 * Math.PI * R; const lab = RATINGS.find((x) => x[0] === r)[2];
+  return (
+    <span className={`nx-rate r-${r} ${className}`} style={{ width: size, height: size }} title={lab} role="img" aria-label={lab}>
+      <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+        <circle cx="24" cy="24" r="23.5" fill="#101217" />
+        <circle cx="24" cy="24" r={R} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="4" />
+        <circle cx="24" cy="24" r={R} fill="none" stroke={c} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${L * f} ${L}`} transform="rotate(-90 24 24)" />
+        {r === "18" && <circle cx="24" cy="24" r="15" fill="none" stroke={c} strokeWidth="1.2" />}
+        <text x="24" y={r === "tp" ? 28.5 : 30} textAnchor="middle" fill="#fff" fontFamily="Inter,system-ui,sans-serif" fontWeight="800" fontSize={r === "tp" ? 13 : 17} letterSpacing="-.5">{r === "tp" ? "TP" : r}</text>
+      </svg>
+    </span>
+  );
 }
 
 // le choix du classement : le niveau, ce qui le justifie, le flou (18+), la règle
@@ -40,10 +55,18 @@ export function RatingFields({ rating = "", topics = [], blur = false, set, comp
 
 // l'entrée d'une œuvre 18+ : on confirme son âge, ou on revient
 export function AgeGate({ title, onOk, onBack }) {
+  // un compte majeur passe sans question (sa date de naissance est connue) ; un compte mineur ne passe pas
+  const { user } = useAuth() || {}; const adult = !!user && user.is_minor === false; const minor = !!user && user.is_minor === true;
+  useEffect(() => { if (adult) { setAdultOk(); onOk(); } }, [adult]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (adult) return null;
+  if (minor) return createPortal(
+    <div className="cl-gate" role="dialog" aria-modal="true" aria-label="Œuvre réservée aux adultes" data-testid="age-gate">
+      <div className="cl-gbox"><RatingBadge r="18" size={64} /><h2>{title}</h2><p>Cette œuvre est réservée aux adultes : elle n'est pas accessible depuis ton compte.</p><div className="cl-gact"><button className="cl-pri" onClick={onBack}>Revenir</button></div></div>
+    </div>, document.body);
   return createPortal(
     <div className="cl-gate" role="dialog" aria-modal="true" aria-label="Œuvre réservée aux adultes" data-testid="age-gate">
       <div className="cl-gbox">
-        <RatingBadge r="18" className="big" />
+        <RatingBadge r="18" size={64} />
         <h2>{title}</h2>
         <p>Cette œuvre est réservée aux adultes. En continuant, tu confirmes avoir 18 ans ou plus.</p>
         <div className="cl-gact"><button className="cl-gh" onClick={onBack}>Revenir</button><button className="cl-pri" onClick={() => { setAdultOk(); onOk(); }} data-testid="age-ok">J'ai 18 ans, continuer</button></div>

@@ -395,9 +395,9 @@ export function Face({ b, cover, upcoming, wished, st }) {
   const cfs = Math.max(17, Math.min(40, Math.floor((fmt === "vhs" ? 168 : 190) / (longest * 0.8)), len > 22 ? 22 : 40));
   return (
     <span className={`ax-face f-${fmt}`} aria-hidden="true">
-      <span className={`ax-cover t-${L.tone} f-${fmt}` + (upcoming ? " up" : "") + (cover ? " img" : "") + spineCls(b.spine, fmt) + edCls(b) + (b.rating === "18" && b.ratingBlur ? " rate-blur" : "")} style={{ "--h": b.color ?? hue(b.title), "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) }}>
+      <span className={`ax-cover t-${L.tone} f-${fmt}` + (upcoming ? " up" : "") + (cover ? " img" : "") + spineCls(b.spine, fmt) + edCls(b) + (blurOf(b) ? " rate-blur" : "")} style={{ "--h": b.color ?? hue(b.title), "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) }}>
         <CoverInner b={b} cover={cover} upcoming={upcoming} wished={wished} fmt={fmt} R={R} em={em} cfs={cfs} st={st} />
-        {b.rating && b.rating !== "tp" && <RatingBadge r={b.rating} />}
+        {rtOf(b) && rtOf(b) !== "tp" && <RatingBadge r={rtOf(b)} />}
       </span>
     </span>
   );
@@ -424,9 +424,9 @@ export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, 
   const longest = Math.max(...b.title.split(/[\s-]+/).map((w) => w.length)); const cfs = Math.max(17, Math.min(40, Math.floor((fmt === "vhs" ? 168 : 190) / (longest * 0.8)), len > 22 ? 22 : 40));
   const vars = { "--h": h, "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) };
   if (sel) return (
-    <button className={"ax-cover" + cls + (cover ? " img" : "") + (b.rating === "18" && b.ratingBlur ? " rate-blur" : "")} style={vars} onClick={onOpen} data-testid={`alex-cover-${b.id}`} aria-label={`${b.title} : ${upcoming ? "à paraître" : "ouvrir"}`} {...ctx}>
+    <button className={"ax-cover" + cls + (cover ? " img" : "") + (blurOf(b) ? " rate-blur" : "")} style={vars} onClick={onOpen} data-testid={`alex-cover-${b.id}`} aria-label={`${b.title} : ${upcoming ? "à paraître" : "ouvrir"}`} {...ctx}>
       <CoverInner b={b} cover={cover} upcoming={upcoming} wished={wished} fmt={fmt} R={R} em={em} cfs={cfs} st={st} />
-      {b.rating && b.rating !== "tp" && <RatingBadge r={b.rating} />}
+      {rtOf(b) && rtOf(b) !== "tp" && <RatingBadge r={rtOf(b)} />}
     </button>
   );
   return (
@@ -777,9 +777,12 @@ function YtFig({ b, onSwap, onRemove, si }) {
   );
 }
 
+// la classification d'un objet : la sienne, ou celle de l'œuvre (création de la Station, élément du Drive) qu'il montre
+export const rtOf = (b) => b?.rating || b?.it?.rating || b?.it?.fields?.rating || "";
+const blurOf = (b) => rtOf(b) === "18" && !!(b?.ratingBlur || b?.it?.rating_blur || b?.it?.fields?.rating_blur);
 // un livre 18+ s'ouvre seulement après la confirmation de l'âge (une fois par session)
 export function Reader(props) {
-  const [ok, setOk] = useState(() => props.book?.rating !== "18" || adultOk());
+  const [ok, setOk] = useState(() => rtOf(props.book) !== "18" || adultOk());
   if (!ok) return <AgeGate title={props.book.title} onOk={() => setOk(true)} onBack={props.onClose} />;
   return <ReaderInner {...props} />;
 }

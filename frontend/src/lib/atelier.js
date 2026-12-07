@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, mediaUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
@@ -215,11 +215,13 @@ export function useAtelier() {
   const { data } = useQuery({ queryKey: ["atelier"], queryFn: atelierApi.bootstrap, staleTime: Infinity });
   const patch = (fn) => qc.setQueryData(["atelier"], (d) => (d ? fn(d) : d));
   const up = (list, doc) => (list.some((x) => x.id === doc.id) ? list.map((x) => (x.id === doc.id ? doc : x)) : [doc, ...list]);
+  // les scènes d'un manuscrit vivent dans le Manuscrit : le Drive montre le manuscrit comme un seul objet
+  const all = data?.items; const items = useMemo(() => (all || []).filter((i) => !(i.kind === "scene" && i.fields?.ms)), [all]);
 
   return {
     data,
     universes: data?.universes || [],
-    items: data?.items || [],
+    items, allItems: all || [],
     tasks: data?.tasks || [],
     config: data?.config || {},
     async saveUniverse(u) {

@@ -128,7 +128,9 @@ export default function AtelierApp({ onLeave }) {
     const on = (e) => { setMenuOpen(false); setView(e.state?.atView || { name: "home" }); };
     window.addEventListener("popstate", on); return () => window.removeEventListener("popstate", on);
   }, []);
-  const open = (id, kind) => { sfx("select"); setPalette(false); if ((kind || at.items.find((x) => x.id === id)?.kind) === "file") setViewing(id); else setEditing(id); };
+  const open = (id, kind) => { sfx("select"); setPalette(false); const x = at.items.find((i) => i.id === id);
+    if (x?.fields?.manuscrit && (at.config?.modules || []).includes("pen")) return go({ name: "manuscrit", id }); // un manuscrit s'ouvre dans le Manuscrit, avec ses pages et ses versions
+    if ((kind || x?.kind) === "file") setViewing(id); else setEditing(id); };
   const inbox = at.items.filter((i) => !i.universe_id && !i.fields?.template && !i.fields?.alexandrie && !i.fields?.vision);
   const pinned = at.universes.filter((u) => u.pinned);
   const cur = view.name === "universe" ? at.universes.find((u) => u.id === view.id) : null;
@@ -247,7 +249,7 @@ export default function AtelierApp({ onLeave }) {
           {view.name === "newsletter" && <NewsletterView />}
           {view.name === "stats" && <StatsView />}
           {view.name === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
-          {view.name === "manuscrit" && (at.config?.modules || []).includes("pen") && <ManuscritView at={at} radio={radio} />}
+          {view.name === "manuscrit" && (at.config?.modules || []).includes("pen") && <ManuscritView at={at} radio={radio} startId={view.id || null} />}
           {view.name === "carnet" && (at.config?.modules || []).includes("carnet") && <CarnetView />}
           {view.name === "publish" && <PublishView {...ctx} />}
           {view.name === "network" && <NetworkView {...ctx} />}

@@ -162,6 +162,22 @@ if atok:
     r=c.post("/api/reports",json={"target_type":"oeuvre","target_id":rid_c,"reason":"porno","details":"<script>alert(1)</script>contenu","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.4, 10.0.0.7"})
     chk(f"signaler une œuvre (contenu pornographique) ({r.status_code})",r.status_code==200 and "ref" in r.json())
     r=c.get("/api/reports",headers=A);chk("le signalement d'œuvre arrive à l'admin, avec le titre de l'œuvre",any(x.get("target_type")=="oeuvre" and "Adulte" in str(x.get("snapshot")) for x in r.json()))
+# 17 une œuvre 18+ ne sort jamais vers un compte mineur (ni texte, ni film), même en appelant l'API directement
+async def seed18():
+    await db.creations.insert_one({"id":"adult1","title":"Adulte","category":"livres","rating":"18","is_paid":False,"order":9,"launch_type":"chapters","film_url":"https://x.y/film","chapters":[{"id":"c1","title":"Un","content":"texte adulte"}]})
+    await db.film_media.insert_one({"creation_id":"adult1","kind":"film","storage_path":"y","content_type":"video/mp4"})
+anyio.run(seed18)
+r=c.post("/api/auth/register",json={"email":"mineur@b.fr","password":"Mot2passe!long","birthdate":"2010-01-01"},headers={"x-forwarded-for":"5.5.5.1, 10.0.0.9"});mt=r.json().get("token")
+r=c.post("/api/auth/register",json={"email":"majeur@b.fr","password":"Mot2passe!long","birthdate":"1990-01-01"},headers={"x-forwarded-for":"5.5.5.2, 10.0.0.9"});mj=r.json().get("token")
+if mt:
+    j=c.get("/api/creations/adult1?media=1",headers={"Authorization":f"Bearer {mt}"}).json()
+    chk("18+ : un compte mineur ne reçoit ni le texte ni le lien du film",all(not ch.get("content") for ch in j.get("chapters",[])) and not j.get("film_url"))
+    r=c.get(f"/api/creations/adult1/video?kind=film&t={mt}");chk(f"18+ : le film est refusé à un compte mineur ({r.status_code})",r.status_code==403)
+else: chk("compte mineur créé pour le test",False)
+if mj:
+    j=c.get("/api/creations/adult1?media=1",headers={"Authorization":f"Bearer {mj}"}).json()
+    chk("18+ : un compte majeur reçoit le texte",any(ch.get("content")=="texte adulte" for ch in j.get("chapters",[])))
+else: chk("compte majeur créé pour le test",False)
 r=c.post("/api/reports",json={"target_type":"<x>","target_id":"a","reason":"porno","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.5, 10.0.0.8"});chk(f"type de signalement inventé refusé ({r.status_code})",r.status_code==400)
 r=c.get("/api/reports");chk(f"liste des signalements fermée sans admin ({r.status_code})",r.status_code in (401,403))
 print("\n",sum(1 for _,x in res if x),"/",len(res))

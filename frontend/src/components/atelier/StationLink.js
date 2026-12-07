@@ -10,6 +10,7 @@ import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import ChapterQuickEdit, { deleteUnit } from "@/components/nexus/ChapterQuickEdit";
 import { publishBatch, publishChapter, publishJournal, publishedOf, publishedLabel, stationUrl, fetchRemote, syncState, pullRemote, SYNC_LABEL, videoOf, nextSunday, localToIso, relLabel, isScheduled } from "@/lib/publish";
+import { RatingFields, RatingBadge } from "@/components/Classement";
 import "@/components/atelier/station.css";
 
 /*
@@ -128,7 +129,8 @@ export function OeuvreStation({ at, o }) {
 }
 
 // ---------------------------------------------------------------- Publier un élément (fenêtre)
-export const askPublish = (id, dest) => window.dispatchEvent(new CustomEvent("at-publish", { detail: { id, dest } }));
+// virt : un élément qui n'est pas un élément du Drive (un chapitre du Manuscrit) : { it, save, rating } ; même fenêtre, même chemin
+export const askPublish = (id, dest, virt) => window.dispatchEvent(new CustomEvent("at-publish", { detail: { id, dest, virt } }));
 export const askBatch = (ids) => window.dispatchEvent(new CustomEvent("at-publish-batch", { detail: { ids } }));
 export const goStation = (url) => window.dispatchEvent(new CustomEvent("at-station-go", { detail: { url } }));
 export function PublishHost({ at }) {
@@ -140,15 +142,15 @@ export function PublishHost({ at }) {
     return () => { window.removeEventListener("at-publish-batch", ob); window.removeEventListener("at-publish", on); window.removeEventListener("at-station-go", go); };
   }, [nav]);
   if (batch) return <BatchDialog at={at} ids={batch} onClose={() => setBatch(null)} />;
-  const it = req && at.items.find((x) => x.id === req.id);
+  const it = req && (req.virt?.it || at.items.find((x) => x.id === req.id));
   if (!it) return null;
-  return <PublishDialog key={req.id + (req.dest || "")} at={at} it={it} initialDest={req.dest} onClose={() => setReq(null)} />;
+  return <PublishDialog key={req.id + (req.dest || "")} at={at} it={it} virt={req.virt} initialDest={req.dest} onClose={() => setReq(null)} />;
 }
 
-function PublishDialog({ at, it, onClose, initialDest }) {
+function PublishDialog({ at, it, virt, onClose, initialDest }) {
   const nav = useNavigate(); const qc = useQueryClient();
   const prevC = publishedOf(it, "chapter"); const prevJ = publishedOf(it, "journal");
-  const linkedCid = creationOfItem(at, it);
+  const linkedCid = virt ? virt.creation_id || "" : creationOfItem(at, it);
   const { data: creations = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
   const { data: cats = [] } = useQuery({ queryKey: ["journal-cats"], queryFn: listJournalCategories });
   const vid = videoOf(it);
@@ -180,20 +182,28 @@ function PublishDialog({ at, it, onClose, initialDest }) {
   const chapters = c?.[unit] || [];
   const repl = chapters.find((x) => x.id === chId);
   const empty = dest === "episode" ? !vid : !stripHtml(it.content || "").trim();
+  // la classification : une création sans classification ne reçoit rien tant qu'on n'a pas dit pour qui elle est (et accepté la règle)
+  const rOf = (f) => (f?.rating ? { rating: f.rating, topics: f.rating_topics || [], blur: !!f.rating_blur } : null);
+  const base = virt?.rating || rOf(it.fields) || rOf(at.items.find((x) => x.id === it.fields?.oeuvre_id)?.fields) || null;
+  const [rt, setRt] = useState(() => ({ rating: base?.rating || "", topics: base?.topics || [], blur: !!base?.blur }));
+  const [ruleOk, setRuleOk] = useState(false);
+  const needRt = isUnit && !!c && !c.rating;
   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
 
   const go = async () => {
     if (isUnit && !cid) return toast.error("Choisis la création");
     if (isUnit && mode === "replace" && !repl) return toast.error(`Choisis le ${word} à remplacer`);
     if (isUnit && when === "later" && !relAt) return toast.error("Choisis la date de sortie");
+    if (needRt && !rt.rating) return toast.error("Dis d'abord pour qui est cette création");
+    if (needRt && !ruleOk) return toast.error("Confirme la règle de la Station");
     setBusy(true);
     try {
       const p = isUnit
-        ? await publishChapter(it, { creation_id: cid, mode, chapter_id: chId, title: title.trim(), unit, release_at: when === "later" ? localToIso(relAt) : "", early })
+        ? await publishChapter(it, { creation_id: cid, mode, chapter_id: chId, title: title.trim(), unit, release_at: when === "later" ? localToIso(relAt) : "", early, extra: needRt ? { rating: rt.rating, rating_topics: rt.rating === "tp" ? [] : rt.topics, rating_blur: rt.rating === "18" && rt.blur } : null })
         : await publishJournal(it, { entry_id: prevJ?.entry_id || "", title: title.trim(), creation_id: jc, category_id: cat, format: fmt, published: pub, show_home: home });
       let fields = { ...(it.fields || {}), [isUnit ? "published" : "published_j"]: p };
-      if (after === "folder") fields = { ...fields, folder_id: (await publishedFolder(at, it)).id };
-      await at.saveItem({ ...it, fields });
+      if (!virt && after === "folder") fields = { ...fields, folder_id: (await publishedFolder(at, it)).id };
+      if (virt) await virt.save({ ...it, fields }, needRt ? rt : null); else await at.saveItem({ ...it, fields });
       qc.invalidateQueries({ queryKey: ["creation-atelier"] }); qc.invalidateQueries({ queryKey: ["creations"] }); qc.invalidateQueries({ queryKey: ["journal"] });
       toast.success(isUnit ? (when === "later" ? `${word[0].toUpperCase() + word.slice(1)} ${p.index + 1} programmé · ${relLabel(p.release_at)}` : `${mode === "replace" ? `${word[0].toUpperCase() + word.slice(1)} remplacé` : `Nouvel ${word === "épisode" ? "épisode" : "chapitre"} en ligne`} · ${word} ${p.index + 1}`) : pub ? "Entrée du journal publiée" : "Brouillon du journal enregistré", { action: { label: "Voir", onClick: () => nav(stationUrl(p)) } });
       onClose();
@@ -207,7 +217,7 @@ function PublishDialog({ at, it, onClose, initialDest }) {
         {prev && <p className={"st-prev mono s-" + st} data-testid="publish-state">{publishedLabel(prev, creations)} · le {new Date(prev.date).toLocaleDateString("fr-FR")}{st !== "?" && st !== "none" ? ` · ${SYNC_LABEL[st].toUpperCase()}` : ""}</p>}
         {(st === "remote" || st === "both") && <div className="st-warn st-conflict" data-testid="publish-conflict">
           <p>{prev.target === "journal" ? "L'entrée du journal" : `Ce ${word}`} a été modifié{prev.target === "journal" ? "e" : ""} sur la station depuis ta dernière publication{st === "both" ? ", et le brouillon aussi" : ""}. Publier maintenant écraserait la version en ligne.</p>
-          {prev.unit !== "episodes" && <div><button className="at-btn ghost" onClick={pull} disabled={busy} data-testid="publish-pull">Récupérer la version en ligne dans le brouillon</button></div>}
+          {prev.unit !== "episodes" && !virt && <div><button className="at-btn ghost" onClick={pull} disabled={busy} data-testid="publish-pull">Récupérer la version en ligne dans le brouillon</button></div>}
         </div>}
         {st === "gone" && <p className="st-warn">{prev.target === "journal" ? "L'entrée du journal n'existe plus" : `Ce ${word} n'existe plus`} en ligne : publier en recrée {prev.target === "journal" ? "une" : "un"}.</p>}
         {st === "ok" && <p className="st-note">Rien n'a changé depuis la dernière publication.</p>}
@@ -233,6 +243,10 @@ function PublishDialog({ at, it, onClose, initialDest }) {
           </select></label>}
           {mode === "replace" && repl && <p className="st-warn">{word === "épisode" ? "La vidéo et le résumé" : "Le texte"} en ligne de « {repl.title} » {word === "épisode" ? "seront remplacés" : "sera remplacé"} par ceux de ce document.</p>}
           {dest === "episode" && vid && <p className="st-note">Vidéo : {vid.replace(/^https?:\/\/(www\.)?/, "")}. Le texte de l'élément sert de résumé.</p>}
+          {c?.rating && <p className="st-note st-rt"><RatingBadge r={c.rating} size={20} /> Classée par toi : la classification se change dans la fiche de la création.</p>}
+          {needRt && <div className="st-rate" data-testid="publish-rating"><p className="mono st-k">POUR QUI ? · « {c.title} » n'est pas encore classée</p>
+            <RatingFields compact rating={rt.rating} topics={rt.topics} blur={rt.blur} set={(o) => setRt((r) => ({ ...r, ...o }))} />
+            <label className="st-ck"><input type="checkbox" checked={ruleOk} onChange={(e) => setRuleOk(e.target.checked)} data-testid="publish-rule" /> Je confirme : rien de pornographique, et la classification est juste.</label></div>}
           <Release when={when} setWhen={setWhen} relAt={relAt} setRelAt={setRelAt} early={early} setEarly={setEarly} />
         </> : <>
           <div className="st-row">
@@ -246,14 +260,14 @@ function PublishDialog({ at, it, onClose, initialDest }) {
           </div>
           <p className="st-note">Le texte est découpé en blocs du journal : titres, paragraphes, images, citations, vidéos YouTube et musiques.</p>
         </>}
-        <div className="st-seg sm st-after">
+        {!virt && <div className="st-seg sm st-after">
           <span className="mono">ENSUITE, LE BROUILLON :</span>
           <button className={after === "keep" ? "on" : ""} onClick={() => setAfter("keep")}>Le garder ici</button>
           <button className={after === "folder" ? "on" : ""} onClick={() => setAfter("folder")} data-testid="publish-after-folder">Le ranger dans « Publiés »</button>
-        </div>
+        </div>}
         <footer>
           <button className="at-btn ghost" onClick={onClose}>Annuler</button>
-          <button className="at-btn" onClick={go} disabled={busy || empty} data-testid="publish-go"><IoCloudUploadOutline size={15} /> {busy ? "Publication…" : isUnit && when === "later" ? "Programmer" : st === "remote" || st === "both" ? "Écraser la version en ligne" : prev && st !== "gone" ? "Mettre à jour en ligne" : "Publier"}</button>
+          <button className="at-btn" onClick={go} disabled={busy || empty || (needRt && (!rt.rating || !ruleOk))} data-testid="publish-go"><IoCloudUploadOutline size={15} /> {busy ? "Publication…" : isUnit && when === "later" ? "Programmer" : st === "remote" || st === "both" ? "Écraser la version en ligne" : prev && st !== "gone" ? "Mettre à jour en ligne" : "Publier"}</button>
         </footer>
       </div>
     </div>,

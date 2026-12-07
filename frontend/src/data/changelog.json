@@ -1,6 +1,28 @@
 {
- "version": "1.4.22",
+ "version": "1.4.23",
  "patches": [
+  {
+   "v": "1.4.23",
+   "date": "2026-12-07",
+   "title": "Une seule manière de publier ; le Manuscrit branché au Drive ; « Pour qui ? » partout",
+   "groups": {
+    "Nouveau": [
+     "« Pour qui ? » dès la création : chaque livre, scénario et œuvre de l'Atelier choisit sa classification en naissant (Tous publics par défaut).",
+     "Le nouveau pictogramme du classement : un hublot sombre et sa jauge qui se remplit avec l'âge (vert, jaune, orange, rouge ; un second anneau pour le 18+). Il apparaît sur les couvertures, les affiches de la Station et dans les fiches.",
+     "L'historique du Manuscrit, comme dans le Drive : une copie de chaque scène toutes les 5 minutes d'écriture, à retrouver dans le menu des versions (V1, V2…) et à restaurer en un geste. La version remplacée reste gardée."
+    ],
+    "Amélioré": [
+     "Publier un chapitre du Manuscrit ouvre la même fenêtre « Publier » que tout l'Atelier : choix de la création, nouveau chapitre ou remplacement, sortie programmée, accès anticipé des soutiens, et l'état (à jour, modifié dans l'atelier, modifié en ligne). Il n'y a plus qu'une manière de publier sur sa Station.",
+     "Une création encore sans classification demande « Pour qui ? » et la règle de la Station avant de recevoir son premier chapitre ; la classification du livre est reprise toute seule.",
+     "Dans le Drive, un manuscrit est un seul objet : ses scènes n'encombrent plus les listes, et l'ouvrir lance le Manuscrit.",
+     "Un compte majeur entre directement dans une œuvre 18+ (sa date de naissance est connue) ; un compte mineur n'y entre pas."
+    ],
+    "Sécurité": [
+     "Une œuvre 18+ ne part jamais vers un compte mineur, même en appelant le serveur directement : ni le texte, ni le film, ni ses liens.",
+     "Passe d'attaque : 87/87."
+    ]
+   }
+  },
   {
    "v": "1.4.22",
    "date": "2026-12-07",

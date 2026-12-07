@@ -5,7 +5,7 @@ import {
   IoAdd, IoArrowBack, IoBookOutline, IoChevronBack, IoChevronDown, IoChevronForward, IoChevronUp, IoClose, IoCreateOutline, IoEyeOutline, IoImageOutline,
   IoListOutline, IoLogoYoutube, IoMusicalNotesOutline, IoPlaySkipBackOutline, IoScanOutline, IoShareOutline, IoTextOutline, IoTrashOutline, IoDocumentTextOutline,
   IoCheckmark, IoDocumentOutline, IoChatbubblesOutline, IoGitNetworkOutline, IoArrowUndo, IoArrowRedo, IoSparklesOutline, IoSwapHorizontal, IoRainyOutline, IoFlameOutline, IoCloudyOutline, IoColorPaletteOutline,
-} from "react-icons/io5";
+  IoCloudUploadOutline } from "react-icons/io5";
 import { Reader, Rail, CoverDialog, ReaderMusic, JaquetteFields, JaqPreview, Face, jaqClean, htmlToAlexBlocks, useSpineFont } from "@/components/atelier/AlexCore";
 import { labConfirm } from "@/components/atelier/LabDialog";
 import { JAQ_PRESETS, RELIURES, CODEX_TEX, COUVS, cxTex, cxFam } from "@/lib/jaquette";
@@ -18,7 +18,8 @@ import { atelierApi } from "@/lib/atelier";
 import { RetoursPanel } from "@/components/atelier/ManuscritBeta";
 import { StoryBoard, storyScenes, causeIssues } from "@/components/atelier/ManuscritRecit";
 import { FocusWriter } from "@/components/atelier/ManuscritFocus";
-import { RatingFields, RatingBadge, RULE } from "@/components/Classement";
+import { RatingFields, RatingBadge } from "@/components/Classement";
+import { askPublish } from "@/components/atelier/StationLink";
 import { PrintStudio } from "@/components/atelier/ManuscritPrint";
 import { PRINT_FORMATS, DEF_PRINT, fmtOfPrint, marginsFor, printHtml } from "@/lib/impression";
 import { SC_EL, SC_KEYS, NEXT_ON_ENTER, NEXT_ON_TAB, PAGE_SIZES, SC_MARGINS, LANGS, pasteScript, cleanScript, scriptOutline, markContinued, toFountain, scriptPrintCss, charName } from "@/lib/scenario";
@@ -39,15 +40,15 @@ function useFonts() {
 const TFONTS = { livre: ["Celle du livre", "La police de lecture de son intérieur", ""], literata: ["Littéraire", "Literata, faite pour les longs textes", '"Literata",Georgia,serif'], garamond: ["Garamond", "Le classique des romans", '"EB Garamond",Garamond,Georgia,serif'], moderne: ["Moderne", "Sans empattement, nette", "Inter,system-ui,sans-serif"], machine: ["Machine à écrire", "Chaque lettre frappée", '"Courier Prime","Special Elite",monospace'] };
 const MODES = [["livre", "Livre", "Les pages tournent toutes seules"]];
 const FOCUS = [["machine", "Machine à écrire", "La feuille dans le chariot, les touches, la cloche, le ruban"]];
-const STATES = [["brouillon", "Brouillon"], ["station", "Sur ta Station"], ["soutien", "Soutiens"]];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ytId = (u) => (String(u || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/) || [])[1] || null;
 const DEF_TEXT = { size: 19, font: "livre", lh: 1.6, align: "justify", indent: true, typing: true };
 
 /* ---------- Le stockage : l'Atelier (pour de vrai) ou la mémoire (l'essai, rien n'est gardé) ---------- */
 export function useAtelierStore(at) {
+  const all = at.allItems || at.items;
   const list = useMemo(() => (at.items || []).filter((i) => i.kind === "document" && i.fields?.manuscrit).sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || ""))), [at.items]);
-  const scenes = useMemo(() => new Map((at.items || []).filter((i) => i.kind === "scene" && i.fields?.ms).map((i) => [i.id, i])), [at.items]);
+  const scenes = useMemo(() => new Map((all || []).filter((i) => i.kind === "scene" && i.fields?.ms).map((i) => [i.id, i])), [all]);
   return {
     list, scenes, universes: at.universes || [],
     async createMs({ title, goal, daily, universe_id, jaq, look, paper, lines, kind, script, first }) {
@@ -75,6 +76,11 @@ export function useAtelierStore(at) {
     saveScene: (sc) => at.saveItem(sc),
     removeScene: (sc) => at.removeItem(sc.id),
     upload: async (file) => (await uploadJournalImage(file)).url,
+    // l'historique automatique du Drive : une copie de chaque scène toutes les 5 minutes d'écriture, restaurable
+    hist: {
+      list: (id) => atelierApi.versions(id),
+      restore: async (id, vid) => { const doc = await atelierApi.restore(id, vid); await at.saveItem(doc); return doc; },
+    },
     // la bêta-lecture : des lecteurs invités par lien privé, leurs retours (le serveur garde tout)
     beta: {
       list: (ms) => atelierApi.betaList(ms.id), invite: (ms, name) => atelierApi.betaInvite(ms.id, name), revoke: (ms, id) => atelierApi.betaRevoke(ms.id, id),
@@ -142,9 +148,9 @@ const readBook = (ms, scenes, cover) => { const sc = new Map([...scenes].map(([k
 export function printChapters(ms, scenes) { return chaptersOf(normPlan(ms.fields.manuscrit.plan)).map((c) => ({ title: c.node.title || "", html: c.scenes.map((n) => cleanHtml(scenes.get(n.id)?.content || "")).filter((h) => h.replace(/<[^>]+>/g, "").trim() || /<img/.test(h)).join('<p class="ms-sep">✦</p>') })); }
 
 /* ---------- L'artefact ---------- */
-export default function ManuscritView({ at, radio }) {
+export default function ManuscritView({ at, radio, startId = null }) {
   const store = useAtelierStore(at);
-  return <ManuscritStudio store={store} radio={radio} />;
+  return <ManuscritStudio key={startId || ""} store={store} radio={radio} startId={startId} />;
 }
 
 export function ManuscritStudio({ store, radio = null, startId = null }) {
@@ -176,7 +182,7 @@ function Shelf({ store, onOpen, onRead }) {
   const [sel, setSel] = useState(() => books[0]?.id || null);
   const b = books.find((x) => x.id === sel) || books[0] || null; const ms = b ? store.list.find((m) => m.id === b.msId) : null;
   const del = async () => { if (!ms) return; const vs = versionsOf(store.list, ms); if (!(await labConfirm(vs.length > 1 ? `Supprimer « ${ms.title} » et ses ${vs.length} versions ?` : `Supprimer « ${ms.title} » et ses ${fmtN(b.n)} mots ?`))) return; for (const v of vs) await store.removeMs(v); setSel(null); toast("Manuscrit supprimé"); };
-  const M = ms?.fields.manuscrit; const sc = M?.kind === "scenario"; const chs = M ? (M.plan || []).filter((x) => x.type === "chapter") : []; const pub = chs.filter((c) => c.state && c.state !== "brouillon").length;
+  const M = ms?.fields.manuscrit; const sc = M?.kind === "scenario"; const chs = M ? (M.plan || []).filter((x) => x.type === "chapter") : []; const pub = chs.filter((c) => c.published).length;
   const vs = ms ? versionsOf(store.list, ms) : [];
   const rail = (code, label, list, kanji) => <Rail code={code} label={label} list={list} upFrom={list.length} selId={b?.id} onSel={setSel} covers={covers} wish={[]} kanji={kanji} onOpen={(x) => onOpen(x.msId)} />;
   return (
@@ -350,7 +356,7 @@ function TurnStage({ children, label = "OBJET" }) {
 }
 function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
   const M0 = ms?.fields.manuscrit || {};
-  const [d, setD] = useState(() => ({ kind: M0.kind || kind0, script: { ...DEF_SCRIPT, ...(M0.script || {}) }, sheet: { ...DEF_SHEET, ...(M0.sheet || {}) }, title: ms?.title || "", sub: M0.sub || "", author: M0.author || "", genre: M0.genre || "Roman",
+  const [d, setD] = useState(() => ({ kind: M0.kind || kind0, script: { ...DEF_SCRIPT, ...(M0.script || {}) }, sheet: { ...DEF_SHEET, ...(M0.sheet || {}) }, title: ms?.title || "", sub: M0.sub || "", author: M0.author || "", genre: M0.genre || "Roman", rating: M0.rating || "tp", ratingTopics: M0.ratingTopics || [], ratingBlur: !!M0.ratingBlur,
     jaq: M0.jaq || { ...DEF_JAQ }, look: M0.look || "", paper: M0.paper || {}, lines: M0.lines || "", cover: M0.cover || "", goal: M0.goal ?? 80000, print: M0.print || { fmt: "a5" } }));
   // un nouveau manuscrit : d'abord ce que c'est (un livre ou un scénario), puis l'atelier complet
   const [step, setStep] = useState(ms ? 1 : 0);
@@ -363,17 +369,17 @@ function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
   const b = { id: ms ? "ms:" + ms.id : "ms:new", title: d.title.trim() || (scr ? "Ton scénario" : "Ton livre"), sub: d.sub.trim(), author: d.author.trim(), room: "atelier", roomLabel: "Manuscrit", mine: true, kind: d.genre.toUpperCase(), house: "STATION NEXUS", format: d.jaq.format === "codex" ? "codex" : "livre", spine: d.jaq, words: 60000, cote: "MS" };
   const Mv = { jaq: d.jaq, look: d.look, paper: d.paper, lines: d.lines };
   const setKind = (k) => { set(k === "scenario" ? { kind: k, jaq: { ...SC_JAQ }, paper: { tone: "blanc" }, look: "", lines: "" } : { kind: k, jaq: { ...DEF_JAQ }, paper: {} }); setTab(k === "scenario" ? "sheet" : "objet"); setStep(1); };
-  const save = async () => { if (busy) return; setBusy(true); const title = d.title.trim() || "Sans titre"; const jaq = jaqClean(d.jaq) || { format: "livre" }; const meta = { sub: d.sub.trim(), author: d.author.trim(), genre: d.genre };
+  const save = async () => { if (busy) return; setBusy(true); const title = d.title.trim() || "Sans titre"; const jaq = jaqClean(d.jaq) || { format: "livre" }; const meta = { sub: d.sub.trim(), author: d.author.trim(), genre: d.genre, rating: d.rating, ratingTopics: d.rating === "tp" ? [] : d.ratingTopics, ratingBlur: d.rating === "18" && d.ratingBlur };
     try {
       if (ms) { await store.saveMs({ ...ms, title, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, ...meta, jaq, look: d.look, paper: d.paper, lines: d.lines, cover: d.cover, ...(scr ? { script: d.script, sheet: d.sheet } : {}), print: { ...(ms.fields.manuscrit.print || {}), ...d.print } } } }); toast(scr ? "Page de titre enregistrée" : "Livre relié à neuf"); onDone && onDone(ms); }
-      else if (scr) { const m = await store.createMs({ title, goal: 0, daily: 0, jaq, look: "", paper: d.paper, lines: "", kind: "scenario", script: d.script, first: { chapter: title, scene: "Scénario", content: '<p class="sh"><br></p>' } }); const m2 = await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, sheet: d.sheet } } }); onDone && onDone(m2 || m); }
+      else if (scr) { const m = await store.createMs({ title, goal: 0, daily: 0, jaq, look: "", paper: d.paper, lines: "", kind: "scenario", script: d.script, first: { chapter: title, scene: "Scénario", content: '<p class="sh"><br></p>' } }); const m2 = await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, sheet: d.sheet } } }); onDone && onDone(m2 || m); }
       else { const m = await store.createMs({ title, goal: Math.max(0, Math.min(2000000, Number(d.goal) || 0)), daily: 500, jaq, look: d.look, paper: d.paper, lines: d.lines }); await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, cover: d.cover || "", print: { ...DEF_PRINT, ...d.print } } } }); onDone && onDone(m); }
     } catch (_) { toast.error("Le manuscrit n'a pas pu être enregistré"); setBusy(false); } };
   const back = () => (!ms && step > 0 ? setStep(0) : onClose());
   const date = frDate(ms?.updated_at);
   const onModel = (x) => setSp((j) => { const keep = { embl: j.embl, casse: j.casse, titreS: j.titreS, font: x.v.font || j.font }; return x.v.format === "codex" ? { format: "codex", codex: x.v.codex } : x.v.reliure ? { ...keep, format: "livre", reliure: x.v.reliure, color: RELIURES.find((r) => r.k === x.v.reliure)?.sw } : { ...keep, ...x.v, font: x.v.font }; });
   const isOn = (x) => (x.v.format === "codex" ? d.jaq.format === "codex" && d.jaq.codex === x.v.codex : x.v.reliure ? d.jaq.reliure === x.v.reliure : !d.jaq.reliure || d.jaq.reliure === "aucune" ? Object.entries(x.v).every(([kk, v]) => (d.jaq[kk] || "") === v) : false);
-  const TABS = scr ? [["sheet", "Page de titre"], ["script", "La page du scénario"]] : [["objet", "L'objet"], ["couv", "Couverture"], ["papier", d.jaq.format === "codex" ? "Les lames" : "Papier"], ["format", "Format"]];
+  const TABS = scr ? [["sheet", "Page de titre"], ["script", "La page du scénario"], ["qui", "Pour qui ?"]] : [["objet", "L'objet"], ["couv", "Couverture"], ["papier", d.jaq.format === "codex" ? "Les lames" : "Papier"], ["format", "Format"], ["qui", "Pour qui ?"]];
   // l'objet : un livre à jaquette, un livre relié ou un Codex ; les modèles et les réglages suivent
   const obj = d.jaq.format === "codex" ? "codex" : d.jaq.reliure && d.jaq.reliure !== "aucune" ? "relie" : "jaquette";
   const setObj = (k) => { if (k === obj) return; const keep = { embl: d.jaq.embl, casse: d.jaq.casse, titreS: d.jaq.titreS };
@@ -413,6 +419,8 @@ function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
         <nav className="msb-tabs" role="tablist">{TABS.map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => goTab(k)} data-testid={`ms-tab-${k}`}>{n}</button>)}</nav>
         <div className="msb-body">
           {tab === "sheet" && <SheetFields sh={d.sheet} set={setSh} onLogo={() => setCoverDlg(true)} />}
+          {tab === "qui" && <><p className="msx-m">À qui s'adresse {scr ? "ce scénario" : "ce livre"} ? Tous publics par défaut. La classification suit l'œuvre partout : sur ta Station, dans Alexandrie, en bêta-lecture.</p>
+            <RatingFields rating={d.rating} topics={d.ratingTopics} blur={d.ratingBlur} set={(o) => set({ ...(o.rating !== undefined ? { rating: o.rating } : {}), ...(o.topics ? { ratingTopics: o.topics } : {}), ...(o.blur !== undefined ? { ratingBlur: o.blur } : {}) })} /></>}
           {tab === "script" && <ScriptFields S={d.script} set={(o) => set({ script: { ...d.script, ...o } })} />}
           {tab === "objet" && <>
             <div className="msb-objs" role="radiogroup" aria-label="L'objet">{[["jaquette", "Livre à jaquette", "Broché ou poche, la couverture illustrée"], ["relie", "Livre relié", "Cuir, toile, dorures, étui"], ["codex", "Codex", "Un écrin usiné, des pages de verre"]].map(([k, n, h]) => <button key={k} role="radio" aria-checked={obj === k} className={obj === k ? "on" : ""} onClick={() => setObj(k)} data-testid={`ms-obj-${k}`}><b>{n}</b><small>{h}</small></button>)}</div>
@@ -503,7 +511,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   const [read, setRead] = useState(false); const [imm, setImm] = useState(false); const [panel, setPanel] = useState(null); const [pgS, setPgS] = useState({ pg: 0, pc: 1, nv: 2 });
   const [writing, setWriting] = useState(false); const [bub, setBub] = useState(null); const [fig, setFig] = useState(null); const [saved, setSaved] = useState(""); const [picker, setPicker] = useState(null);
   const [sound, setSound] = useState(() => { try { return localStorage.getItem("nx-ms-son") !== "0"; } catch (_) { return true; } }); const soundR = useRef(sound); soundR.current = sound;
-  const [counts, setCounts] = useState({});
+  const [counts, setCounts] = useState({}); const [reTick, setReTick] = useState(0);
   const R = { root: useRef(null), body: useRef(null), stage: useRef(null), book: useRef(null), clip: useRef(null), inner: useRef(null), papers: useRef(null), flow: useRef(null), measure: useRef(null), top: useRef(null), fmt: useRef(null) };
   const W = useRef(null); const lastRange = useRef(null); const lastBlock = useRef(null);
 
@@ -562,6 +570,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
   const goCh = async (i, end = false) => { if (i < 0 || i >= chs.length || i === ciR.current) return; await flush(); const b = R.book.current; b.classList.add("fade"); sfx.rustle(0.8); setTimeout(() => { setCi(i); ciR.current = i; loadCh(i, end ? 1e6 : 0); b.classList.remove("fade"); setTimeout(() => sfx.land(), 150); }, 200); };
   const turn = (d) => { const w = W.current; if (!w) return; if (!w.turn(d)) goCh(ciR.current + d, d < 0); };
   const addCh = async () => { await flush(); const p = normPlan(msR.current.fields.manuscrit.plan); const n = chaptersOf(p).length + 1; p.push({ id: uid(), type: "chapter", title: "Chapitre " + n, state: "brouillon" }); await saveMs({ plan: p }); toast("Nouveau chapitre : son titre s'écrit sur sa première page"); };
+  useEffect(() => { if (reTick) { loadCh(ciR.current, 0); measureAll(); } }, [reTick]); // eslint-disable-line react-hooks/exhaustive-deps
   const prevLen = useRef(chs.length); useEffect(() => { if (chs.length > prevLen.current) { const i = chs.length - 1; setCi(i); ciR.current = i; loadCh(i, 0); measureAll(); } prevLen.current = chs.length; }, [chs.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* --- l'immersion et la machine à écrire : le chapitre en cours, par-dessus tout --- */
@@ -674,7 +683,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
       <header ref={R.top} className="msx-top">
         <button className="ax-rb msx-ib" onClick={back} title="Ranger le manuscrit" aria-label="Retour à tes manuscrits" data-testid="ms-back"><IoArrowBack size={16} /></button>
         <div className="msx-tt"><span className="mono">{read ? "LECTURE" : scr ? "SCÉNARIO" : "MANUSCRIT"} · {scr ? (mode === "livre" ? `≈ ${pgS.pc} MIN` : "COURIER 12") : phone ? `CH. ${ci + 1}/${chs.length}` : `CHAPITRE ${ci + 1} / ${chs.length}`}</span><b>{ms.title}</b></div>
-        {!read && <VersionChip store={store} getMs={() => msR.current} getStore={() => storeR.current} flush={flush} onSwitch={onSwitch} saveMs={saveMs} />}
+        {!read && <VersionChip store={store} getMs={() => msR.current} getStore={() => storeR.current} flush={flush} onSwitch={onSwitch} saveMs={saveMs} chScenes={() => chs[ciR.current]?.scenes || []} chTitle={() => chs[ciR.current]?.node.title || ""} onRestored={() => setReTick((t) => t + 1)} />}
         <span className="grow" />
         <div className="msx-wl" role="tablist" aria-label="Écrire ou lire">
           <button role="tab" aria-selected={!read} className={!read ? "on" : ""} onClick={() => { if (read) setRead(false); }} data-testid="ms-wl-write"><IoCreateOutline size={14} />{!phone && <span>Écrire</span>}</button>
@@ -762,7 +771,7 @@ function Writer({ store, ms, radio, hidden = false, onBack, onRead, onSwitch }) 
           {!scr && panel === "texte" && <TextPanel PR={PR} fmtP={fmtP} setPt={(pt) => saveMs({ print: { ...PR, pt } })} zoom={ui.zoom || 1} setZoom={(z) => setU("zoom", z)} openPrint={() => setPicker("print")} txt={txt} mode={mode} setMode={(m) => { if (m === "livre") { flush(); setU("mode", m); } else openFocus(m); }} saveText={(o) => saveMs({ text: { ...txtR.current, ...o } })} sound={sound} setSound={(v) => { setSound(v); try { localStorage.setItem("nx-ms-son", v ? "1" : "0"); } catch (_) { /* rien */ } }} fixAll={() => fix(true)} read={read} />}
           {panel === "musique" && <MusicPanel radio={radio} />}
           {panel === "images" && <ImagesPanel flow={R.flow} pick={() => setPicker("img")} yt={insertYt} reveal={(f) => W.current.reveal(f)} swap={(f) => setPicker({ swap: f })} remove={(f) => removeFig(f)} />}
-          {!scr && panel === "publier" && <PublishPanel ms={msR.current} chs={chs} saveMs={saveMs} words={chs.reduce((a, c) => a + c.scenes.reduce((x, n) => x + words(store.scenes.get(n.id)?.content), 0), 0)} onRead={async () => { await flush(); onRead(); }} openPrint={async () => { await flush(); setPicker("print"); }} />}
+          {!scr && panel === "publier" && <PublishPanel ms={msR.current} chs={chs} store={store} saveMs={saveMs} getMs={() => msR.current} flush={flush} words={chs.reduce((a, c) => a + c.scenes.reduce((x, n) => x + words(store.scenes.get(n.id)?.content), 0), 0)} onRead={async () => { await flush(); onRead(); }} openPrint={async () => { await flush(); setPicker("print"); }} />}
         </div>
       </aside>}
       <button className="msx-immout" onClick={() => setImm(false)} title="Quitter l'immersion" aria-label="Quitter l'immersion"><IoClose size={18} /></button>
@@ -853,7 +862,7 @@ function PlanPanel({ checkCauses, ms, chs, ci, counts, scenes, read, flow, goCh,
             {prevParts.map((p) => <p key={p.id} className="mono msx-part">{p.title}</p>)}
             <div className={"msx-chrow" + (i === ci ? " on" : "")} onClick={(e) => { if (e.target.closest(".acts")) return; if (i !== ci) goCh(i); else W.current.jump(0); }} data-testid={`ms-plan-ch-${i}`}>
               <span className="n mono">{i + 1}</span>
-              <span className="t"><b>{c.node.title}</b><small>{fmtN(wOf(c))} mots · {counts[c.node.id] || 1} p. <em className={"msx-st " + (c.node.state || "brouillon")}>{(STATES.find((s) => s[0] === (c.node.state || "brouillon")) || STATES[0])[1]}</em></small></span>
+              <span className="t"><b>{c.node.title}</b><small>{fmtN(wOf(c))} mots · {counts[c.node.id] || 1} p. <em className={"msx-st " + chState(c.node)[0]}>{chState(c.node)[1]}</em></small></span>
               {!read && <span className="acts">
                 <button disabled={i === 0} onClick={() => move(i, -1)} aria-label="Monter"><IoChevronUp size={15} /></button>
                 <button disabled={i === chs.length - 1} onClick={() => move(i, 1)} aria-label="Descendre"><IoChevronDown size={15} /></button>
@@ -940,29 +949,40 @@ function ImagesPanel({ flow, pick, yt, reveal, swap, remove }) {
   );
 }
 
-function PublishPanel({ ms, chs, saveMs, words: nw, onRead, openPrint }) {
-  const [ask, setAsk] = useState(false); const M = ms.fields.manuscrit; const [rule, setRule] = useState(null); const [ruleOk, setRuleOk] = useState(false); const clRef = useRef(null);
-  // avant de publier : la classification choisie, et la règle de la Station lue et acceptée (une fois)
-  const gate = (go) => { if (!M.rating) { toast("Choisis d'abord la classification du livre, juste en dessous"); clRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } if (!M.ruleOk) { setRuleOk(false); setRule(() => go); setTimeout(() => document.querySelector("[data-testid=ms-rule]")?.scrollIntoView({ block: "start", behavior: "smooth" }), 60); return; } go(); };
-  const setState0 = (c, k) => (k === "brouillon" ? setState(c, k) : gate(() => setState(c, k)));
-  const setState = (c, k) => { const p = normPlan(M.plan).map((n) => (n.id === c.node.id ? { ...n, state: k, ...(k !== "brouillon" && !n.at ? { at: Date.now() } : {}) } : n)); saveMs({ plan: p }); toast(k === "brouillon" ? "Chapitre repassé en brouillon" : k === "station" ? "Chapitre publié sur ta Station" : "Chapitre réservé à tes soutiens"); };
-  const pub = chs.filter((c) => c.node.state && c.node.state !== "brouillon").length; const dr = chs.length - pub;
-  const out = () => { const p = normPlan(M.plan).map((n) => (n.type === "chapter" && (!n.state || n.state === "brouillon") ? { ...n, state: "station", at: Date.now() } : n)); saveMs({ plan: p, out: Date.now() }); setAsk(false); toast("Ton livre est sorti : il est dans Alexandrie"); };
+// l'état d'un chapitre : ce qu'il est devenu sur la Station (noté sur le chapitre par la fenêtre « Publier » de l'Atelier)
+const chState = (n) => { const p = n.published; if (!p) return ["brouillon", "Brouillon"]; const sch = p.release_at && new Date(p.release_at) > new Date(); return [sch ? "soutien" : "station", `${sch ? "Programmé" : "En ligne"} · ch. ${(p.index ?? 0) + 1}`]; };
+// le chapitre tel qu'il part : son texte de lecture (sans les titres de scène), sous la forme d'un élément que la fenêtre « Publier » sait envoyer
+const chItem = (ms, ch, scenes) => ({ id: "msch-" + ch.node.id, kind: "document", title: ch.node.title || "Chapitre", universe_id: ms.universe_id || null, content: chapterHtml(ch, scenes, true).replace(/^<h1 class="ms-ch">[\s\S]*?<\/h1>/, ""), fields: { published: ch.node.published || null, published_j: ch.node.published_j || null } });
+
+function PublishPanel({ ms, chs, store, saveMs, getMs, flush, words: nw, onRead, openPrint }) {
+  const [ask, setAsk] = useState(false); const M = ms.fields.manuscrit;
+  const pub = chs.filter((c) => c.node.published).length;
+  // une seule manière de publier sur sa Station : la même fenêtre que pour tout l'Atelier (chapitre, épisode, journal ; sortie programmée ; accès anticipé des soutiens)
+  const send = async (c) => {
+    if (store.demo) { toast("Dans l'essai rien ne part : sur ta Station, la fenêtre « Publier » de l'Atelier s'ouvre ici, la même que pour tout le reste."); return; }
+    await flush(); await new Promise((r) => setTimeout(r, 40));
+    const cur = getMs(); const CM = cur.fields.manuscrit; const node = normPlan(CM.plan).find((n) => n.id === c.node.id) || c.node;
+    const ch = { ...c, node };
+    const save = async (v, rt) => { const now = getMs(); const NM = now.fields.manuscrit; const plan = normPlan(NM.plan).map((n) => (n.id === node.id ? { ...n, published: v.fields.published || null, published_j: v.fields.published_j || null } : n)); await saveMs({ plan, ...(v.fields.published?.creation_id ? { creation_id: v.fields.published.creation_id } : {}), ...(rt?.rating ? { rating: rt.rating, ratingTopics: rt.topics || [], ratingBlur: !!rt.blur } : {}) }); return v; };
+    askPublish("msch-" + node.id, "chapter", { it: chItem(cur, ch, store.scenes), save, creation_id: CM.creation_id || "", rating: CM.rating ? { rating: CM.rating, topics: CM.ratingTopics || [], blur: !!CM.ratingBlur } : null });
+  };
+  const out = () => { saveMs({ out: Date.now() }); setAsk(false); toast("Ton livre est marqué comme terminé"); };
   return (
     <>
-{rule && <div className="msx-confirm" data-testid="ms-rule"><p><b>Avant ta première publication</b></p><p>{RULE}</p>
-        <label className="msx-rulechk"><input type="checkbox" checked={ruleOk} onChange={(e) => setRuleOk(e.target.checked)} data-testid="ms-rule-ok" /> Je confirme : mon livre ne contient aucun contenu pornographique.</label>
-        <div className="msx-rowb"><button className="ax-ghost" onClick={() => setRule(null)}>Pas encore</button><button className="msx-pri" disabled={!ruleOk} onClick={async () => { await saveMs({ ruleOk: Date.now() }); const go = rule; setRule(null); setTimeout(go, 50); }} data-testid="ms-rule-go">Publier</button></div></div>}
-      <p className="msx-m">Publie ton histoire chapitre après chapitre, pendant que tu l'écris. Tes lecteurs la suivent sur ta Station ; les brouillons restent à toi.</p>
-      {chs.map((c, i) => <div key={c.node.id} className="msx-pubrow"><b>{i + 1}. {c.node.title}</b><div className="jq-seg">{STATES.map(([k, n]) => <button key={k} className={(c.node.state || "brouillon") === k ? "on" : ""} onClick={() => setState0(c, k)} data-testid={`ms-pub-${i}-${k}`}>{n}</button>)}</div></div>)}
-      <div ref={clRef}><Lab>LA CLASSIFICATION {M.rating ? <RatingBadge r={M.rating} /> : null}</Lab></div>
+      <p className="msx-m">Publie ton histoire chapitre après chapitre, pendant que tu l'écris. Chaque chapitre part par la fenêtre « Publier » de l'Atelier : la même partout, avec la sortie programmée et l'accès anticipé de tes soutiens.</p>
+      {chs.map((c, i) => { const [k, lab] = chState(c.node); return (
+        <div key={c.node.id} className="msx-pubrow"><b>{i + 1}. {c.node.title}</b>
+          <div className="msx-pubact"><em className={"msx-st " + k}>{lab}</em><button className={c.node.published ? "ax-ghost" : "msx-pri"} onClick={() => send(c)} data-testid={`ms-pub-${i}`}><IoCloudUploadOutline size={14} /> {c.node.published ? "Mettre à jour" : "Publier"}</button></div>
+        </div>); })}
+      <Lab>POUR QUI ? {M.rating ? <RatingBadge r={M.rating} /> : null}</Lab>
+      <p className="msx-m">La classification du livre. Elle est reprise par la création de ta Station à la première publication.</p>
       <RatingFields compact rating={M.rating || ""} topics={M.ratingTopics || []} blur={!!M.ratingBlur} set={(o) => saveMs({ ...(o.rating !== undefined ? { rating: o.rating } : {}), ...(o.topics ? { ratingTopics: o.topics } : {}), ...(o.blur !== undefined ? { ratingBlur: o.blur } : {}) })} />
 
-      <Lab>SORTIR LE LIVRE</Lab>
-      {M.out ? <p className="msx-m">Sorti le {new Date(M.out).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}, dans Alexandrie, avec sa reliure et sa couverture.</p>
-        : <><p className="msx-m">Quand l'histoire est finie : tous les chapitres deviennent un livre, rangé dans Alexandrie sur ta Station. {pub}/{chs.length} chapitre{chs.length > 1 ? "s" : ""} déjà publié{pub > 1 ? "s" : ""}.</p>
-          <button className="msx-pri msx-wide" onClick={() => gate(() => setAsk(true))} data-testid="ms-out"><IoBookOutline size={16} /> Sortir le livre</button>
-          {ask && <div className="msx-confirm"><p>Sortir « {ms.title} » : {chs.length} chapitre{chs.length > 1 ? "s" : ""}, {fmtN(nw)} mots.{dr ? ` Les ${dr} brouillon${dr > 1 ? "s" : ""} seront publiés aussi.` : ""}</p><div className="msx-rowb"><button className="ax-ghost" onClick={() => setAsk(false)}>Pas encore</button><button className="msx-pri" onClick={out}>Sortir le livre</button></div></div>}</>}
+      <Lab>LE LIVRE TERMINÉ</Lab>
+      {M.out ? <p className="msx-m">Terminé le {new Date(M.out).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.</p>
+        : <><p className="msx-m">{pub}/{chs.length} chapitre{chs.length > 1 ? "s" : ""} en ligne. Quand l'histoire est finie et tous ses chapitres publiés, marque-la comme terminée.</p>
+          <button className="msx-pri msx-wide" onClick={() => setAsk(true)} disabled={!chs.length || pub < chs.length} data-testid="ms-out"><IoBookOutline size={16} /> Le livre est terminé</button>
+          {ask && <div className="msx-confirm"><p>« {ms.title} » : {chs.length} chapitre{chs.length > 1 ? "s" : ""}, {fmtN(nw)} mots.</p><div className="msx-rowb"><button className="ax-ghost" onClick={() => setAsk(false)}>Pas encore</button><button className="msx-pri" onClick={out}>C'est terminé</button></div></div>}</>}
       <button className="ax-ghost msx-wide" onClick={onRead}><IoEyeOutline size={15} /> Le voir comme un lecteur</button>
       <Lab>IMPRIMER</Lab>
       <button className="msx-pri msx-wide" onClick={openPrint} data-testid="ms-pub-print"><IoBookOutline size={16} /> Le livre imprimé : couverture, 3D, PDF</button>
@@ -972,7 +992,7 @@ function PublishPanel({ ms, chs, saveMs, words: nw, onRead, openPrint }) {
 }
 
 /* ---------- Les versions : V1, V2, V3… (après relecture, pour essayer autre chose sans rien perdre) ---------- */
-function VersionChip({ store, getMs, getStore, flush, onSwitch, saveMs }) {
+function VersionChip({ store, getMs, getStore, flush, onSwitch, saveMs, chScenes, chTitle, onRestored }) {
   const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [ren, setRen] = useState(null); const [del, setDel] = useState(false);
   const ms = getMs(); const vs = versionsOf(store.list, ms); const cur = ms.fields.manuscrit.vlabel || "V1";
   const next = () => "V" + (Math.max(1, ...vs.map((v) => parseInt(String(v.fields.manuscrit.vlabel || "V1").replace(/\D/g, ""), 10) || 1)) + 1);
@@ -996,9 +1016,35 @@ function VersionChip({ store, getMs, getStore, flush, onSwitch, saveMs }) {
           </div>); })}
         <button className="msx-pri msx-wide" onClick={dup} disabled={busy} data-testid="ms-ver-dup"><IoAdd size={15} /> {busy ? "…" : `Dupliquer en ${next()}`}</button>
         <p className="msx-m">Une copie complète, pour réécrire après une relecture. La {cur} ne bouge plus si tu travailles sur la nouvelle.</p>
+        <History store={store} flush={flush} chScenes={chScenes} chTitle={chTitle} onRestored={() => { setOpen(false); onRestored && onRestored(); }} />
         {vs.length > 1 && (del ? <div className="msx-confirm"><p>Supprimer la {cur} ? Les autres versions restent.</p><div className="msx-rowb"><button className="ax-ghost" onClick={() => setDel(false)}>Garder</button><button className="msx-pri" onClick={remove}>Supprimer</button></div></div>
           : <button className="ax-ghost msx-wide" onClick={() => setDel(true)}><IoTrashOutline size={14} /> Supprimer cette version</button>)}
       </div>}
+    </div>
+  );
+}
+
+// les copies automatiques du chapitre ouvert (celles du Drive : une toutes les 5 minutes d'écriture, par scène)
+function History({ store, flush, chScenes, chTitle, onRestored }) {
+  const [list, setList] = useState(null); const [busy, setBusy] = useState(false); const [ask, setAsk] = useState(null);
+  const load = async () => { if (!store.hist) { setList([]); return; } setList("…");
+    const sc = chScenes(); const all = await Promise.all(sc.map((n) => store.hist.list(n.id).then((vs) => vs.map((v) => ({ ...v, sid: n.id, st: n.title || v.data?.title || "Scène" }))).catch(() => [])));
+    setList(all.flat().sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 30)); };
+  const restore = async (v) => { if (busy) return; setBusy(true);
+    try { await flush(); await store.hist.restore(v.sid, v.id); setAsk(null); toast.success("Scène restaurée : la version d'avant est gardée dans l'historique"); onRestored(); }
+    catch (_) { toast.error("La restauration n'a pas pu se faire"); } setBusy(false); };
+  return (
+    <div className="msx-hist" data-testid="ms-hist">
+      <p className="mono msx-lab">L'HISTORIQUE · {String(chTitle() || "ce chapitre").toLocaleUpperCase("fr")}</p>
+      {list === null ? <button className="ax-ghost msx-wide" onClick={load} data-testid="ms-hist-open">Voir les copies automatiques</button>
+        : list === "…" ? <p className="msx-m">Chargement…</p>
+        : !list.length ? <p className="msx-m">{store.demo ? "Dans l'essai, rien n'est gardé : sur ta Station, une copie de chaque scène est faite toutes les 5 minutes d'écriture, comme dans le Drive." : "Pas encore de copie : elle se fait toute seule, toutes les 5 minutes d'écriture."}</p>
+        : list.map((v) => (
+          <div key={v.id} className="msx-hrow">
+            <span><b>{new Date(v.at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</b><small>{v.st} · {fmtN(words(v.data?.content))} mots</small></span>
+            {ask === v.id ? <span className="msx-rowb"><button className="ax-ghost" onClick={() => setAsk(null)}>Non</button><button className="msx-pri" onClick={() => restore(v)} disabled={busy} data-testid="ms-hist-go">Restaurer</button></span>
+              : <button className="msx-vmini" onClick={() => setAsk(v.id)} data-testid={`ms-hist-${v.id}`}>Revenir à celle-ci</button>}
+          </div>))}
     </div>
   );
 }

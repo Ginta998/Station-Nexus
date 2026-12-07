@@ -1,8 +1,6 @@
 /* la signalétique : un rond, son âge (les couleurs suivent la signalétique française : blanc sur noir, cerclé de couleur) */
-.nx-rate{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:50%;font:800 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#fff;background:#111;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);vertical-align:middle;flex:0 0 auto}
-.nx-rate.r-tp{background:#2a9d4a;font-size:9px}
-.nx-rate.r-10{border-color:#f2c230}.nx-rate.r-12{border-color:#f08c2e}.nx-rate.r-16{border-color:#d9452b}.nx-rate.r-18{border-color:#b8141f;background:#000}
-.nx-rate.big{min-width:56px;height:56px;font-size:24px;border-width:4px}
+.nx-rate{display:inline-block;line-height:0;vertical-align:middle;flex:0 0 auto;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.nx-rate svg{display:block}
 /* sur une couverture : en haut à droite ; le flou (18+ demandé) tant que l'âge n'est pas confirmé */
 .ax-cover>.nx-rate{position:absolute;right:8px;top:8px;z-index:9}
 html:not(.nx-18ok) .ax-cover.rate-blur>*:not(.nx-rate){filter:blur(14px)}

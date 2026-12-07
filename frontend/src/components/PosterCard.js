@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { IoHeart, IoHeartOutline, IoPlay, IoStar } from "react-icons/io5";
 import { posterUrl } from "@/lib/api";
+import { RatingBadge } from "@/components/Classement";
 
 const PosterCard = forwardRef(function PosterCard(
   { item, focused, onFocus, onClick, onResume, onTrailer, catLabel, isFav, onToggleFav, hideTitle, featured },
@@ -40,7 +41,7 @@ const PosterCard = forwardRef(function PosterCard(
       className={`sx-poster ${focused ? "is-focused" : ""} relative flex-shrink-0 aspect-[2/3] overflow-hidden border-brand duration-300 ease-out outline-none group`}
     >
       {hasImg ? (
-        <img src={src} alt={item.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+        <img src={src} alt={item.title} loading="lazy" className={"absolute inset-0 w-full h-full object-cover" + (item.rating === "18" && item.rating_blur ? " rate-blur-img" : "")} />
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center"
           style={{ background: "linear-gradient(160deg, var(--bg-secondary), var(--bg-primary))" }}>
@@ -65,6 +66,7 @@ const PosterCard = forwardRef(function PosterCard(
             {catLabel}
           </span>
         )}
+        {item.rating && item.rating !== "tp" && <span data-testid="poster-rating"><RatingBadge r={item.rating} size={26} /></span>}
       </div>
 
       <span

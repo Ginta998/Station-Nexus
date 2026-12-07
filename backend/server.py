@@ -762,6 +762,29 @@ def _gate_creation(doc: dict, has_access: bool, owned: bool) -> dict:
     return doc
 
 
+async def _viewer_minor(uid: Optional[str]) -> bool:
+    """Un compte dont la date de naissance dit moins de 18 ans (les visiteurs anonymes passent par la confirmation d'âge)."""
+    if not uid:
+        return False
+    u = await db.users.find_one({"id": uid}, {"_id": 0, "birthdate": 1})
+    return _bd_is_minor((u or {}).get("birthdate"))
+
+
+def _strip_adult(doc: dict) -> dict:
+    """Une œuvre 18+ vue par un compte mineur : rien de son contenu ne part (ni texte, ni vidéo, ni lien)."""
+    for ch in (doc.get("chapters") or []):
+        ch["content"] = ""; ch["image"] = ""; ch["locked"] = True
+    for ep in (doc.get("episodes") or []):
+        for k in ("url", "content", "description", "image"):
+            if k in ep:
+                ep[k] = ""
+    for k in ("film_url", "launch_url", "trailer_url", "intention_text"):
+        if doc.get(k):
+            doc[k] = ""
+    doc["gallery"] = []; doc["has_film"] = False; doc["locked"] = True
+    return doc
+
+
 _HEAVY = ["poster", "bg_image", "gallery", "chapters", "episodes", "intention_images", "intention_text"]
 
 
@@ -807,6 +830,8 @@ async def get_creation(cid: str, media: bool = False, authorization: Optional[st
         has_access = True
     if not is_admin:
         doc = _hide_unreleased(doc, await _member_tier(uid), await _site_tiers())
+    if not is_admin and doc.get("rating") == "18" and await _viewer_minor(uid):
+        doc = _strip_adult(doc)
     owned = await _user_owns(uid, cid)
     if media:
         doc["has_poster"] = bool(doc.get("poster"))
@@ -996,7 +1021,11 @@ async def stream_video(cid: str, request: Request, kind: str = "film", t: str = 
     if not rec:
         raise HTTPException(404, "Aucune vidéo")
     if kind == "film":
-        doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "free_chapters": 1})
+        doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "free_chapters": 1, "rating": 1})
+        if doc and doc.get("rating") == "18":
+            vid = await _optional_uid(authorization or (f"Bearer {t}" if t else None))
+            if await _viewer_minor(vid):
+                raise HTTPException(403, "Œuvre réservée aux adultes")
         if doc and doc.get("is_paid"):
             uid = await _optional_uid(authorization or (f"Bearer {t}" if t else None))
             ok = await _user_has_access(uid, doc)
