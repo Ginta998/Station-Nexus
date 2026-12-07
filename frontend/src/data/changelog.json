@@ -1,6 +1,20 @@
 {
- "version": "1.4.3",
+ "version": "1.4.4",
  "patches": [
+  {
+   "v": "1.4.4",
+   "date": "2026-12-07",
+   "title": "Carnets : s'y retrouver même avec beaucoup de carnets",
+   "groups": {
+    "Amélioré": [
+     "« Continuer à créer » et « Créer dedans » remplacent « dessiner » : un carnet sert aussi à écrire, coller, organiser.",
+     "« Nouveau carnet » est dans la barre de recherche, qui reste en haut quand on fait défiler : toujours à portée de main.",
+     "Deux affichages : Grille (les couvertures) et Liste (une ligne par carnet, avec Créer et Feuilleter directement).",
+     "Épingler un carnet le garde en haut. Au-delà de huit carnets, des repères les rangent par mois (récents) ou par lettre (A → Z).",
+     "Téléphone : la barre du bas ne répète plus le son, le thème et les réglages, déjà dans la barre du haut."
+    ]
+   }
+  },
   {
    "v": "1.4.3",
    "date": "2026-12-07",

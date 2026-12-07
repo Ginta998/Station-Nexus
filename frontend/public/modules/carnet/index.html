@@ -353,6 +353,27 @@ body.in-station .kick-demo{display:none}
 .dk-new:hover{border-color:var(--brand);color:var(--brand)}
 .dk-hint{margin:6px 0 0;color:var(--ink2);font-size:13px}
 .dk-empty{padding:40px 10px;text-align:center;color:var(--ink2)}
+
+.dk-bar{position:sticky;top:-14px;z-index:5;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb,var(--panel) 88%,transparent)}
+.dk-vw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
+.dk-vw button{height:32px;padding:0 12px;border-radius:999px;font-size:13px;color:var(--ink2)}.dk-vw button.on{background:var(--ink);color:var(--bg)}
+.dk .btn.dk-nb{height:38px;margin-left:auto}
+.dk-g{grid-column:1/-1;margin:10px 0 -6px;font:500 11px/1 var(--fm,ui-monospace),monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--brand);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.dk-grid.list{grid-template-columns:1fr;gap:0}
+.dk-grid.list .dk-g{margin:18px 0 4px}
+.dk-row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.dk-row:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.dk-rc canvas{display:block;width:54px;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.dk-rt{min-width:0;display:flex;flex-direction:column;gap:4px}.dk-rt b{font:600 15px/1.25 var(--fb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-ra{display:flex;gap:6px}.dk-ra .btn{height:36px;padding:0 12px;font-size:13px}
+.dk-meta{gap:4px 6px}
+@media (max-width:600px){
+ .dk-hero .kj{display:none}.dk-hero h1{font-size:28px}.dk-hero p{font-size:13.5px}.dk-k{letter-spacing:.14em;font-size:10px}
+ .dk-bar{top:-8px;gap:6px;padding:8px}.dk-q{flex-basis:100%}.dk-chip{height:32px;padding:0 11px;font-size:12.5px}.dk-sort{height:34px}
+ .dk .btn.dk-nb{height:34px;padding:0 12px}
+ .dk-meta{font-size:10.5px;letter-spacing:.04em}
+ .dk-ra .btn span{display:none}.dk-ra .btn{width:38px;padding:0;justify-content:center}
+ .dk-res .dk-act .btn{height:38px;font-size:13px}}
 /* la fiche d'un carnet : grande couverture, puis toutes les actions écrites en toutes lettres */
 .dk-f{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:start}
 .dk-f canvas{width:100%;height:auto;filter:drop-shadow(0 14px 16px rgba(0,0,0,.3))}
@@ -864,14 +885,15 @@ function renderPaper(){const root=$("#pp");root.hidden=false;root.innerHTML="";c
   if(!renderPaper.ro){renderPaper.ro=new ResizeObserver(()=>{clearTimeout(renderPaper.t);renderPaper.t=setTimeout(()=>{if(!$("#pp").hidden&&!$("#vLib").hidden)renderPaper()},150)});renderPaper.ro.observe(root)}}
 
 /* ===== la table des carnets dans l'Atelier ===== */
-const DK={q:"",f:"tout",sort:LS.get("dksort","recent")};
+const DK={q:"",f:"tout",sort:LS.get("dksort","recent"),view:LS.get("dkview","grille")};
 function dkWhere(c){if(c.pub&&c.pub.on){try{parent.postMessage({nx:"carnet-nav",to:"/carnet/"+c.id},location.origin)}catch(_){}}else openWhere()}
 function dkMeta(c,withDate=true){return el("div",{class:"dk-meta"},el("span",{},`${c.pages.length} pages · ${PTYPES[c.paper.type||"standard"].n}`),el("span",{class:"dk-st"+(c.pub&&c.pub.on?" pub":"")},c.pub&&c.pub.on?"Sur ta Station":"Privé"),withDate&&c.updated?el("span",{},new Date(c.updated).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})):null)}
 function dkBtn(icon,label,fn,cls=""){const b=el("button",{class:"btn "+cls,onclick:fn});b.innerHTML=(typeof icon==="string"?ico(icon):"")+`<span>${label}</span>`;if(typeof icon!=="string"&&icon)b.prepend(icon);return b}
 function dkFiche(c){sheet(s=>{const F=FORMATS[c.format];
   const a=el("div",{class:"dk-fa"},
     dkBtn("c-lire","Feuilleter",()=>{closeSheet();openViewer(c,null,{drop:true})},"pri"),
-    dkBtn("c-dessiner","Dessiner",()=>{closeSheet();openEditor(c,0)}),
+    dkBtn("c-dessiner","Créer dedans",()=>{closeSheet();openEditor(c,0)}),
+    dkBtn(svgEl('<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8-4.2-4.1 5.8-.8z"/>'),c.pin?"Désépingler":"Épingler en haut",async()=>{c.pin=!c.pin;closeSheet();await saveCarnet(c);renderDesk()}),
     dkBtn(svgEl(IC.gear),"Personnaliser",()=>{closeSheet();openCustom(c)}),
     dkBtn("partager",c.pub&&c.pub.on?"Gérer la publication":"Publier sur ma Station",()=>{closeSheet();openPublish(c)}),
     dkBtn("voir",c.pub&&c.pub.on?"Où il vit sur ta Station":"Où il vivra une fois publié",()=>{closeSheet();dkWhere(c)}),
@@ -882,31 +904,42 @@ function renderDesk(){const root=$("#dk");root.hidden=false;$("#pp").hidden=true
   const tot=carnets.reduce((n,c)=>n+c.pages.length,0),pub=carnets.filter(c=>c.pub&&c.pub.on).length;
   const hero=el("div",{class:"dk-hero"},el("span",{class:"kj","aria-hidden":"true"},"帳"),
     el("div",{},el("p",{class:"dk-k"},`${carnets.length} carnet${carnets.length>1?"s":""} · ${tot} pages · ${pub} publié${pub>1?"s":""}`),el("h1",{},"Tes carnets"),el("p",{},"Dessine, écris, colle. Tes pages restent privées tant que tu ne les publies pas.")),
-    el("div",{class:"dk-act"},dkBtn("creer","Nouveau carnet",()=>openCustom(null),"pri"),dkBtn("apropos","Guide",()=>openGuide&&openGuide())));
+    el("div",{class:"dk-act"},dkBtn("apropos","Guide",()=>openGuide&&openGuide())));
   const wrap=el("div",{class:"dk-in"},hero);root.append(wrap);
   if(!carnets.length){wrap.append(el("div",{class:"dk-empty"},el("p",{},"Aucun carnet pour l'instant."),dkBtn("creer","Créer ton premier carnet",()=>openCustom(null),"pri")));return}
   // reprendre : le dernier carnet touché
   const last=[...carnets].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
   const res=el("div",{class:"dk-res",role:"button",tabindex:"0","aria-label":"Reprendre "+last.title,onclick:e=>{if(e.target.closest("button"))return;openEditor(last,0)}},notebookCanvas(last,.4),
-    el("div",{},el("p",{class:"dk-k"},"Reprendre"),el("h2",{},last.title),dkMeta(last),el("div",{class:"dk-act"},dkBtn("c-dessiner","Continuer à dessiner",()=>openEditor(last,0),"pri"),dkBtn("c-lire","Feuilleter",()=>openViewer(last,null,{drop:true})))));
+    el("div",{},el("p",{class:"dk-k"},"Reprendre"),el("h2",{},last.title),dkMeta(last),el("div",{class:"dk-act"},dkBtn("c-dessiner","Continuer à créer",()=>openEditor(last,0),"pri"),dkBtn("c-lire","Feuilleter",()=>openViewer(last,null,{drop:true})))));
   wrap.append(res);
   // chercher, filtrer, trier
   const q=el("input",{class:"dk-q",type:"search",placeholder:"Chercher un carnet",value:DK.q,"aria-label":"Chercher un carnet"});
   const chips=[["tout","Tout"],["prive","Privés"],["pub","Sur ta Station"]].map(([k,n])=>el("button",{class:"dk-chip"+(DK.f===k?" on":""),onclick:()=>{DK.f=k;renderDesk()}},n));
   const sort=el("select",{class:"dk-sort","aria-label":"Trier"},...[["recent","Récents"],["az","A → Z"],["pages","Le plus de pages"]].map(([k,n])=>{const o=el("option",{value:k},n);if(DK.sort===k)o.selected=true;return o}));
   sort.onchange=()=>{DK.sort=sort.value;LS.set("dksort",DK.sort);fill()};
-  wrap.append(el("div",{class:"dk-bar"},q,...chips,sort));
-  const grid=el("div",{class:"dk-grid"});wrap.append(grid,el("p",{class:"dk-hint"},"Touche un carnet pour l'ouvrir : feuilleter, dessiner, publier. Clic droit ou appui long pour aller plus vite."));
+  const vw=el("div",{class:"dk-vw",role:"group","aria-label":"Affichage"},...[["grille","Grille"],["liste","Liste"]].map(([k,n])=>el("button",{class:DK.view===k?"on":"","aria-pressed":String(DK.view===k),onclick:()=>{DK.view=k;LS.set("dkview",k);renderDesk()}},n)));
+  const nb=dkBtn("creer","Nouveau carnet",()=>openCustom(null),"pri dk-nb");
+  wrap.append(el("div",{class:"dk-bar"},q,...chips,sort,vw,nb));
+  const grid=el("div",{class:"dk-grid"});wrap.append(grid,el("p",{class:"dk-hint"},"Touche un carnet pour l'ouvrir : feuilleter, créer, publier. Clic droit ou appui long pour aller plus vite."));
   let qt;q.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{DK.q=q.value;fill()},120)};
   function fill(){grid.innerHTML="";const t=DK.q.trim().toLowerCase();
     let list=carnets.filter(c=>(DK.f==="tout"||(DK.f==="pub")===!!(c.pub&&c.pub.on))&&(!t||c.title.toLowerCase().includes(t)));
     list=list.sort(DK.sort==="az"?(a,b)=>a.title.localeCompare(b.title,"fr"):DK.sort==="pages"?(a,b)=>b.pages.length-a.pages.length:(a,b)=>(b.updated||0)-(a.updated||0));
-    for(const c of list){const it=el("button",{class:"dk-it","aria-label":c.title,onclick:()=>dkFiche(c)},el("span",{class:"dk-cv"},notebookCanvas(c,.62)),el("b",{},c.title),dkMeta(c));
+    grid.className="dk-grid"+(DK.view==="liste"?" list":"");
+    const pins=list.filter(c=>c.pin);if(pins.length&&!t)list=[...pins,...list.filter(c=>!c.pin)];
+    let lastGroup="";
+    for(const c of list){
+      // des repères pour s'y retrouver quand il y a beaucoup de carnets : épinglés, puis par mois (tri récent) ou par lettre (A → Z)
+      const g=c.pin&&!t?"Épinglés":DK.sort==="recent"&&c.updated?new Date(c.updated).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}):DK.sort==="az"?(c.title[0]||"#").toUpperCase():"";
+      if(list.length>8&&g&&g!==lastGroup){grid.append(el("p",{class:"dk-g"},g));lastGroup=g}
+      const it=DK.view==="liste"
+        ?el("div",{class:"dk-row",role:"button",tabindex:"0","aria-label":c.title,onclick:e=>{if(e.target.closest("button"))return;dkFiche(c)},onkeydown:e=>{if(e.key==="Enter")dkFiche(c)}},el("span",{class:"dk-rc"},notebookCanvas(c,.22)),el("span",{class:"dk-rt"},el("b",{},(c.pin?"★ ":"")+c.title),dkMeta(c)),el("span",{class:"dk-ra"},dkBtn("c-dessiner","Créer",()=>openEditor(c,0)),dkBtn("c-lire","Feuilleter",()=>openViewer(c,null,{drop:true}))))
+        :el("button",{class:"dk-it","aria-label":c.title,onclick:()=>dkFiche(c)},el("span",{class:"dk-cv"},notebookCanvas(c,.62)),el("b",{},(c.pin?"★ ":"")+c.title),dkMeta(c));
       it.addEventListener("contextmenu",e=>{e.preventDefault();ctxMenu(c,e.clientX,e.clientY)});
       let lp;it.addEventListener("touchstart",e=>{lp=setTimeout(()=>{const tc=e.touches[0];ctxMenu(c,tc.clientX,tc.clientY)},550)},{passive:true});it.addEventListener("touchend",()=>clearTimeout(lp));it.addEventListener("touchmove",()=>clearTimeout(lp),{passive:true});
       grid.append(it)}
     if(!list.length)grid.append(el("p",{class:"dk-empty",style:"grid-column:1/-1"},"Aucun carnet ne correspond."));
-    if(DK.f==="tout"&&!t)grid.append(el("button",{class:"dk-new",onclick:()=>openCustom(null)},el("span",{},svgEl(IC.plus,28),el("span",{style:"display:block;margin-top:6px"},"Nouveau carnet"))))}
+}
   fill()}
 function renderShelf(){if(MODE==="atelier")return renderDesk();if(EMB)return renderPaper();const s=$("#shelf");s.innerHTML="";s.append(el("div",{},el("button",{class:"nb-new",onclick:()=>openCustom(null)},el("div",{},svgEl(IC.plus,28),el("b",{},"Nouveau carnet"),el("div",{style:"font-size:12px;margin-top:4px"},"Couverture, reliure, papier")))));
   for(const c of carnets){const n=el("div",{class:"nb",tabindex:"0",role:"button","aria-label":`Feuilleter ${c.title}`});const R=seeded(c.id);const cv=notebookCanvas(c,1);n.style.setProperty("--r",((R()-.5)*7).toFixed(2)+"deg");
@@ -915,7 +948,7 @@ function renderShelf(){if(MODE==="atelier")return renderDesk();if(EMB)return ren
     n.addEventListener("click",go);n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});n.addEventListener("contextmenu",e=>{e.preventDefault();ctxMenu(c,e.clientX,e.clientY)});
     let lp;n.addEventListener("touchstart",e=>{lp=setTimeout(()=>{const t=e.touches[0];ctxMenu(c,t.clientX,t.clientY)},550)},{passive:true});n.addEventListener("touchend",()=>clearTimeout(lp));n.addEventListener("touchmove",()=>clearTimeout(lp),{passive:true});s.append(n)}}
 let ctxOpen=null;const closeCtx=()=>{if(ctxOpen){ctxOpen.remove();ctxOpen=null}};
-function ctxMenu(c,x,y){closeCtx();const m=el("div",{class:"ctx",role:"menu"},el("button",{onclick:()=>{closeCtx();openViewer(c,null,{drop:true})}},svgEl(IC.book),"Lire"),el("button",{onclick:()=>{closeCtx();openEditor(c,0)}},svgEl(IC.pen),"Dessiner"),el("button",{onclick:()=>{closeCtx();openCustom(c)}},svgEl(IC.gear),"Personnaliser"),el("button",{onclick:()=>{closeCtx();openPublish(c)}},svgEl(IC.globe),"Publier sur ma Station"),el("button",{onclick:()=>{closeCtx();duplicate(c)}},svgEl(IC.copy),"Dupliquer"),el("button",{class:"danger",onclick:()=>{closeCtx();confirmDelete(c)}},svgEl(IC.trash),"Supprimer"));
+function ctxMenu(c,x,y){closeCtx();const m=el("div",{class:"ctx",role:"menu"},el("button",{onclick:()=>{closeCtx();openViewer(c,null,{drop:true})}},svgEl(IC.book),"Lire"),el("button",{onclick:()=>{closeCtx();openEditor(c,0)}},svgEl(IC.pen),"Créer"),el("button",{onclick:()=>{closeCtx();openCustom(c)}},svgEl(IC.gear),"Personnaliser"),el("button",{onclick:()=>{closeCtx();openPublish(c)}},svgEl(IC.globe),"Publier sur ma Station"),el("button",{onclick:()=>{closeCtx();duplicate(c)}},svgEl(IC.copy),"Dupliquer"),el("button",{class:"danger",onclick:()=>{closeCtx();confirmDelete(c)}},svgEl(IC.trash),"Supprimer"));
   document.body.append(m);const r=m.getBoundingClientRect();m.style.left=clamp(x,8,innerWidth-r.width-8)+"px";m.style.top=clamp(y,8,innerHeight-r.height-8)+"px";ctxOpen=m}
 addEventListener("pointerdown",e=>{if(ctxOpen&&!ctxOpen.contains(e.target))closeCtx()});addEventListener("keydown",e=>{if(e.key==="Escape")closeCtx()});
 async function duplicate(c){const ids=[];for(const pid of c.pages){const p=clean(await getPage(pid));p.id=uid();pages.set(p.id,p);await savePage(p);ids.push(p.id)}const d=JSON.parse(JSON.stringify(c));d.id=uid();d.title=c.title+" (copie)";d.pages=ids;d.pub={...d.pub,on:false};await saveCarnet(d);carnets.unshift(d);renderShelf();toast("Carnet dupliqué")}

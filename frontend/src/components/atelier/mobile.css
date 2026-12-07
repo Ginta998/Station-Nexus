@@ -152,3 +152,5 @@
 .at-brand-av{cursor:pointer}
 /* En-tête téléphone : le portrait s'il existe, sinon le lapin ; jamais les deux, jamais par-dessus la recherche */
 @media (max-width:640px){.at-brand{flex:none}.at-brand:has(.at-brand-av) .at-mark{display:none}.at-top .at-search{flex:0 1 auto;min-width:0}}
+/* la barre du bas : menu, Pont, Bunny, répartis sur toute la largeur (le son, le thème et les réglages sont en haut) */
+.at-root .nx-tools{justify-content:space-evenly}

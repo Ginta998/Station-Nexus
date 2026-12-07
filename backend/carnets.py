@@ -12,7 +12,7 @@ ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,40}$")
 MAX_PAGE = 3_000_000      # une page (calques, traits, textes) ; les images sont des fichiers à part
 MAX_CARNET = 200_000
 VIS = {"prive", "public", "soutien"}
-CARNET_KEYS = ("title", "format", "cover", "paper", "pages", "pub", "sale", "created", "updated")
+CARNET_KEYS = ("title", "format", "cover", "paper", "pages", "pub", "sale", "created", "updated", "pin")
 PAGE_KEYS = ("vis", "tpl", "rev", "layers")
 
 
@@ -47,6 +47,8 @@ def build_carnets_router(db, require_admin, optional_user, membership_active) ->
     async def save_carnet(cid: str, body: Dict[str, Any]):
         _check_id(cid)
         doc = {k: body.get(k) for k in CARNET_KEYS if k in body}
+        if "pin" in doc:
+            doc["pin"] = bool(doc["pin"])  # épinglé en haut de la table : un oui ou un non, rien d'autre
         if len(json.dumps(doc, default=str)) > MAX_CARNET:
             raise HTTPException(413, "Carnet trop lourd")
         pages = doc.get("pages")
