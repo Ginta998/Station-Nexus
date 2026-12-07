@@ -24,7 +24,7 @@ export function measurePrintDetail({ chapters, P, font, front }) {
     box.lang = "fr"; document.body.append(box); const colW = tw * MM; let total = 0; const blanks = [];
     const fm = front || {}; total += (fm.titlePage !== false ? 1 : 0) + (fm.copyright !== false ? 1 : 0) + (fm.dedication ? 1 : 0) + (fm.toc ? Math.max(1, Math.ceil(chapters.length / 22)) : 0);
     for (const c of chapters) {
-      box.innerHTML = `<div style="height:${th * 0.22}mm"></div><div style="font-size:1.75em;line-height:1.2;text-align:center;margin-bottom:2.2em">${esc(c.title)}</div>` + c.html.replace(/<p>/g, '<p style="margin:0;text-indent:1.5em">');
+      box.innerHTML = `<div style="height:${th * 0.22}mm"></div><div style="font-size:1.75em;line-height:1.2;text-align:center;margin-bottom:2.2em">${esc(c.title)}</div>` + c.html.replace(/<p>/g, '<p style="margin:0;text-indent:1.5em">').replace(/<hr\s*\/?>/g, '<hr style="break-after:column;border:0;height:0;margin:0">');
       const r = document.createRange(); r.selectNodeContents(box); const b = r.getBoundingClientRect(); const L = box.getBoundingClientRect().left;
       const n = Math.max(1, Math.floor((b.right - 1 - L) / colW) + 1);
       const bl = !!(p.recto && total % 2 === 1); blanks.push(bl); if (bl) total += 1; // le chapitre commence en page de droite

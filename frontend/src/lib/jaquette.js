@@ -27,6 +27,8 @@ export const CODEX_TEX = [
 export const cxTex = (sp) => (CODEX_TEX.some((t) => t.k === sp?.codex) ? sp.codex : "lames");
 export const cxFam = (t) => (CODEX_TEX.find((x) => x.k === t)?.fam || "lames");
 export const cxTint = (t) => CODEX_TEX.find((x) => x.k === t)?.tint || "#8fd3bf";
+// les mises en page de couverture (la 1re d'un livre) : composées, avec ou sans image
+export const COUVS = [["", "Classique"], ["typo", "Typographique"], ["bandes", "Trois bandes"], ["bandeau", "Bandeau en bas"], ["etroit", "Titre en haut, image en bas"], ["obi", "Bande d'accroche"]];
 export const KIND = { chapters: "LIVRE", episodes: "SÉRIE", film: "FILM", game: "JEU", reader: "LECTURE", link: "LIEN" };
 export const kindOfCreation = (it, fmt) => (it?.jaquette?.kind || KIND[it?.launch_type] || ({ vhs: "VHS", vinyle: "ALBUM", codex: "CODEX" })[fmt] || "ŒUVRE");
 // Reliures : une famille de jaquettes. La reliure se garde dans la jaquette (reliure, etui « oui », reflet « non »)
@@ -71,6 +73,12 @@ export const JAQ_PRESETS = [
   { k: "cuir", label: "Reliure cuir", hint: "Cuir bordeaux, titre doré", v: { style: "cuir", color: "#4a1d14", ink: "#d9b45a", font: "Cinzel", bande: "non", titre: "milieu", titreFond: "ombre", titreC: "#d9b45a" } },
   { k: "minimal", label: "Minimal", hint: "Aplat clair, la couverture parle seule", v: { style: "moderne", color: "#f4f1ea", ink: "#222222", font: "Space Grotesk", bande: "non", titre: "" } },
   { k: "neon", label: "Néon", hint: "Nuit, encre cyan, bande rose", v: { style: "moderne", color: "#0b0b16", ink: "#3fe0ff", font: "Michroma", bande: "oui", bandeC: "#ff4fa3", titre: "auto", titreFond: "ombre", titreC: "#9fe9ff" } },
+  // des couvertures composées (couv) : la mise en page de la 1re, avec ou sans image
+  { k: "typo", label: "Typographique", hint: "Crème, double filet, titre en couleur", v: { style: "", color: "#f1e8d4", ink: "#222222", font: "Playfair Display", bande: "non", bandeC: "#b3271f", couv: "typo" } },
+  { k: "imgbande", label: "Poche à image", hint: "L'image en grand, le titre sur un bandeau", v: { style: "poche", color: "#2b3a4a", ink: "#f4efe4", font: "Playfair Display", bande: "non", bandeC: "#f4efe4", couv: "bandeau" } },
+  { k: "bandes", label: "Trois bandes", hint: "Deux bandes de couleur, le titre au milieu", v: { style: "", color: "#f3efe6", ink: "#1b1b1b", font: "Playfair Display", bande: "non", bandeC: "#c8642c", couv: "bandes" } },
+  { k: "etroit", label: "Grand format", hint: "Titre en haut, image en bas", v: { style: "moderne", color: "#ebe6dc", ink: "#1b1b1b", font: "Cormorant Garamond", bande: "non", bandeC: "#8a9a7b", couv: "etroit" } },
+  { k: "obi", label: "Bunko à bande", hint: "Une bande de papier et son accroche", v: { style: "moderne", color: "#9fb3c8", ink: "#1b1b1b", font: "Shippori Mincho", bande: "non", bandeC: "#d7262f", couv: "obi" } },
   { k: "cassette", label: "Cassette", hint: "Plastique noir, bande orange, étiquette", v: { style: "moderne", color: "#1a1a1a", ink: "#f1e7d2", font: "Rajdhani", bande: "oui", bandeC: "#e2a23a", titre: "bas", titreFond: "bande", titreC: "#fbf6ec" } },
 ];
 

@@ -77,7 +77,7 @@ p{margin:0}p+p{text-indent:1.5em}
 .cp{display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-size:.82em;text-align:left;line-height:1.5}.cp p+p{text-indent:0;margin-top:.5em}
 .dd{padding-top:35%;font-style:italic}
 .toc{text-align:left}.toc h2{font:600 1.3em/1.3 ${font};text-align:center;margin:3em 0 2em}.toc div{display:flex;gap:.5em}.toc span{flex:1;border-bottom:1px dotted #999;transform:translateY(-.3em)}
-.ch{break-before:page}.blank{break-before:page;page:nofolio;height:10mm}
+.ch{break-before:page}hr{break-after:page;border:0;height:0;margin:0}.blank{break-before:page;page:nofolio;height:10mm}
 .ch h1{font:600 1.75em/1.2 ${font};text-align:center;margin:22% 0 2.2em;hyphens:none}
 .ch h1 small{display:block;font:500 .42em/1 ${font};letter-spacing:.3em;text-transform:uppercase;margin-bottom:1.2em;color:#555}
 .ch h3{font-size:1.05em;margin:1.2em 0 .4em;text-indent:0}

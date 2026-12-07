@@ -390,3 +390,64 @@
 .msx-fmt .msx-els button{height:34px;min-width:0;padding:0 8px;font-size:12px;border:1px solid transparent}
 .msx-fmt .msx-els button.on{background:color-mix(in srgb,var(--lab-acc) 18%,transparent);border-color:var(--lab-acc)}
 .msx-fmt .msx-name{font:700 12px/1 "Courier Prime","Courier New",monospace;border:1px dashed var(--lab-hair-2)!important;height:32px!important}
+
+/* ---------- Nouveau manuscrit en trois pas ---------- */
+.msb-pick{grid-column:1/-1;grid-row:2/-1;display:grid;grid-template-columns:repeat(2,minmax(0,300px));justify-content:center;align-content:center;gap:clamp(14px,4vw,48px);padding:20px;overflow:auto}
+.msb-pick>button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 14px 20px;background:none;border:1px solid var(--lab-hair);color:inherit;font:inherit;cursor:pointer;text-align:center;transition:border-color .2s,transform .2s}
+.msb-pick>button:hover{border-color:var(--lab-acc);transform:translateY(-3px)}
+.msb-pick b{font-size:19px;font-weight:600}.msb-pick small{font-size:13px;line-height:1.45;color:var(--lab-mute);max-width:30ch}
+.msb-obj{height:clamp(170px,34vh,300px);display:grid;place-items:center}
+.msb-fz{display:inline-block}.msb-fz-pick{--z:.62}
+.msb-fz .ax-face{--z:inherit}
+.msb-scv{width:clamp(130px,26vh,220px)}
+.msb-step{min-height:0;overflow:auto;padding:16px 18px 40px;display:flex;flex-direction:column;gap:12px}
+.msb-bigin{width:100%;font:600 clamp(22px,3vw,30px)/1.2 var(--ax-serif,Georgia),serif;padding:12px 2px;background:none;border:0;border-bottom:2px solid var(--lab-acc);color:var(--lab-ink);outline:none}
+.msb-step .msx-rowb{margin-top:auto;padding-top:10px}
+.msb-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 10px}
+.msb-gal>button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;background:none;border:1px solid transparent;color:inherit;font:inherit;cursor:pointer}
+.msb-gal>button:hover{border-color:var(--lab-hair-2)}
+.msb-gal>button.on{border-color:var(--lab-acc);background:color-mix(in srgb,var(--lab-acc) 9%,transparent)}
+.msb-gal b{font-size:11.5px;font-weight:500;line-height:1.25;text-align:center}
+.msb-binds{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.msb-binds button{display:flex;align-items:center;gap:9px;padding:9px;background:none;border:1px solid var(--lab-hair);color:inherit;font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
+.msb-binds button.on{border-color:var(--lab-acc);background:color-mix(in srgb,var(--lab-acc) 10%,transparent)}
+.msb-binds i{width:16px;height:16px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 35% 30%,#f4dc95,#b8913a 55%,#6f5218)}
+.msb-binds i.bd-argent{background:radial-gradient(circle at 35% 30%,#fff,#b9bcc2 55%,#6c7077)}
+.msb-binds i.bd-noir{background:radial-gradient(circle at 35% 30%,#6a6a6a,#1a1a1a 60%)}
+.msb-binds i.bd-anneaux{background:none;border:3px solid #1a1a1a;border-radius:50%}
+.msb-binds i.bd-aucune{background:none;border:1px dashed var(--lab-hair-2)}
+.msb.st-1 .msb-stage .scv,.msb.st-2 .msb-stage .scv,.msb.st-3 .msb-stage .scv{width:min(360px,62vw,calc((100vh - 170px) * .74))}
+@media (max-width:759px){.msb-pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:14px;align-content:start}.msb-obj{height:180px}.msb-fz-pick{--z:.48}.msb-scv{width:124px}.msb.st-1 .msb-stage .scv,.msb.st-2 .msb-stage .scv,.msb.st-3 .msb-stage .scv{width:min(250px,calc((44vh - 40px) * .74))}}
+
+/* ---------- Le scénario comme objet : feuilles perforées, attaches, page de titre ---------- */
+.scv{container-type:inline-size;width:100%;position:relative;font-family:"Courier Prime","Courier New",Courier,monospace;color:#141414}
+.scv-pg{position:relative;aspect-ratio:8.5/11;background:var(--sp,#fbfaf6);border-radius:1px;box-shadow:1px 1px 0 color-mix(in srgb,var(--sp) 92%,#000),2px 2px 0 color-mix(in srgb,var(--sp) 86%,#000),3px 3px 0 color-mix(in srgb,var(--sp) 92%,#000),4px 4px 0 color-mix(in srgb,var(--sp) 80%,#000),0 14px 28px rgba(0,0,0,.28)}
+.scv.a4 .scv-pg{aspect-ratio:210/297}
+.scv-h{position:absolute;left:5.2cqw;width:4.2cqw;height:4.2cqw;border-radius:50%;background:color-mix(in srgb,var(--sp) 70%,#000);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+.scv-h.a{top:9%}.scv-h.b{top:calc(50% - 2.1cqw)}.scv-h.c{bottom:9%}
+.scv.b-laiton .scv-h.a,.scv.b-laiton .scv-h.c,.scv.b-argent .scv-h.a,.scv.b-argent .scv-h.c,.scv.b-noir .scv-h.a,.scv.b-noir .scv-h.c{width:6.4cqw;height:6.4cqw;margin:-1.1cqw;background:radial-gradient(circle at 34% 30%,#f7e3a2,#c09a3f 48%,#7a5a1c 78%);box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.scv.b-argent .scv-h.a,.scv.b-argent .scv-h.c{background:radial-gradient(circle at 34% 30%,#fff,#c3c6cc 48%,#6c7077 80%)}
+.scv.b-noir .scv-h.a,.scv.b-noir .scv-h.c{background:radial-gradient(circle at 34% 30%,#777,#262626 50%,#0d0d0d 80%)}
+.scv.b-anneaux .scv-h{background:color-mix(in srgb,var(--sp) 60%,#000)}
+.scv.b-anneaux .scv-h::after{content:"";position:absolute;left:-7.4cqw;top:-.9cqw;width:9.6cqw;height:6cqw;border:1.3cqw solid #161616;border-radius:3.2cqw;box-sizing:border-box;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.scv-tt{position:absolute;left:12%;right:8%;top:30%;text-align:center}
+.scv-tt b{font-weight:700;font-size:6.2cqw;line-height:1.15;letter-spacing:.06em;text-transform:uppercase;text-decoration:underline;text-underline-offset:.18em;overflow-wrap:break-word}
+.scv-tt img{max-width:78%;max-height:26cqw;object-fit:contain;display:block;margin:0 auto}
+.scv-by{position:absolute;left:12%;right:8%;top:52%;margin:0;text-align:center;font-size:3.6cqw;line-height:1.5}
+.scv-bl{position:absolute;left:14%;bottom:6%;margin:0;font-size:2.8cqw;line-height:1.35;white-space:pre-line;max-width:46%;overflow:hidden}
+.scv-br{position:absolute;right:7%;bottom:6%;margin:0;font-size:2.8cqw}
+.msx-scrow{display:flex;gap:22px;overflow-x:auto;padding:10px 4px 18px;scrollbar-width:thin}
+.msx-scit{flex:0 0 auto;width:150px;padding:0;background:none;border:0;cursor:pointer;transition:transform .2s;outline-offset:6px}
+.msx-scit:hover{transform:translateY(-4px)}
+.msx-scit.on{outline:2px solid var(--lab-acc,var(--brand))}
+
+/* ---------- Saut de page, ajouter une page, Écrire | Lire ---------- */
+.msx-flow hr{break-after:column;border:0;height:0;margin:0;padding:0}
+.msx.ms-scroll .msx-flow hr{height:0;border-top:1px dashed color-mix(in srgb,var(--ink) 35%,transparent);margin:var(--lh) 0;position:relative;overflow:visible}
+.msx.ms-scroll .msx-flow hr::after{content:"nouvelle page";position:absolute;left:50%;top:-.7em;transform:translateX(-50%);padding:0 .6em;background:var(--paper,#f3ecdd);font:10px/1.4 var(--lab-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.msx-edge.msx-addpg{opacity:1;color:var(--lab-ink);width:56px;height:76px;margin-top:-38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px dashed var(--lab-hair-2);background:color-mix(in srgb,var(--bg-primary) 70%,transparent)}
+.msx-edge.msx-addpg small{font-size:11px}
+.msx-wl{display:inline-flex;border:1px solid var(--lab-hair-2);flex:0 0 auto}
+.msx-wl button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:none;border:0;color:var(--lab-ink);font:inherit;font-size:13px;cursor:pointer}
+.msx-wl button.on{background:var(--lab-acc);color:#fff}
+@media (max-width:759px){.msx-wl button{padding:0 9px}}

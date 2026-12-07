@@ -1,4 +1,4 @@
-import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, cxTex, cxFam, readFmtOf } from "@/lib/jaquette";
+import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, COUVS, cxTex, cxFam, readFmtOf } from "@/lib/jaquette";
 import "@/components/atelier/codex.css";
 import "@/components/atelier/formats.css";
 /*
@@ -238,6 +238,20 @@ const BOOK_ONLY = new Set(["cuir", "toile", "poche"]); const VHS_ONLY = new Set(
 const styleFor = (st, fmt) => (!st ? "" : fmt === "vhs" ? (BOOK_ONLY.has(st) ? "" : st) : VHS_ONLY.has(st) ? "" : st);
 // Le Codex : sa matière (cxt-*) et sa famille (cxf-lames : verre au cœur mat ; cxf-strates : verre fumé, tirage technique)
 export const cxCls = (sp) => { const t = cxTex(sp); return ` cxt-${t} cxf-${cxFam(t)}`; };
+const COUV_K = new Set(COUVS.map(([k]) => k).filter(Boolean));
+const couvOf = (b, fmt) => (fmt === "livre" && COUV_K.has(b?.spine?.couv) ? b.spine.couv : "");
+// une couverture composée : des emplacements (image, filets ou bandes, auteur, titre, sous-titre, genre, accroche) que la mise en page place
+function CouvLayout({ b, cover, em, c }) {
+  const sp = b.spine || {}; const k = sp.bandeC || "#b3271f";
+  return (
+    <span className={`cv cv-${c}` + (cover ? " has-img" : "")} style={{ "--cvc": k, "--cvk": inkFor(k) }} aria-hidden="true">
+      <span className="cv-img" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>{!cover && <i>{em}</i>}</span>
+      <i className="cv-b1" /><i className="cv-b2" />
+      <span className="cv-txt">{b.author && <span className="cv-au">{b.author}</span>}<span className="cv-t">{b.title}</span>{b.sub && <span className="cv-s">{b.sub}</span>}</span>
+      <span className="cv-k">{c === "obi" ? sp.obiT || (b.kind || "").toLowerCase() : (b.kind || "").toLowerCase()}</span>
+    </span>
+  );
+}
 const spineCls = (sp, fmt) => { const st = fmt === "cd" || fmt === "tableau" || fmt === "codex" ? "" : styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (fmt === "codex" ? cxCls(sp) : "") + (sp?.font ? " sp-font" : "") + (fmt === "cd" ? ` cd-${sp?.boitier || "cristal"}${sp?.bande === "non" ? " cd-noband" : ""}` : "") + (fmt === "tableau" ? ` tb-${sp?.cadre || "dore"} tbs-${["caisse", "plexi", "dibond", "papier"].includes(sp?.support) ? sp.support : "toile"}${sp?.cartel === "non" ? " tb-nocartel" : ""}` : ""); };
 // Le boîtier de face (livre, cassette, pochette) : utilisé sur le rayon, dans la grille et dans la notice.
 // Étiquette discrète : lu, à lire, coup de cœur
@@ -325,6 +339,7 @@ export function CodexCover({ b, cover, em, upcoming, wished }) {
   </>);
 }
 function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
+  const cv = couvOf(b, fmt); const kb = !cv && fmt !== "vhs" && ((b.kind && b.spine?.bande !== "non") || b.spine?.bande === "oui");
   if (fmt === "codex" && !edOf(b)) return (
     <>
       {!upcoming && isShort(b) && <span className="ax-todo mono" title={`${b.words} mots : ce livre n'est pas encore complet`} data-testid={`alex-todo-${b.id}`}>À COMPLÉTER</span>}
@@ -346,14 +361,15 @@ function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
       {!upcoming && isShort(b) && <span className="ax-todo mono" title={`${b.words} mots : ce livre n'est pas encore complet`} data-testid={`alex-todo-${b.id}`}>À COMPLÉTER</span>}
       {!upcoming && b.fresh && <span className="ax-new mono" title="Une version plus récente de ce livre est arrivée" data-testid={`alex-new-${b.id}`}>NOUVELLE VERSION</span>}
       {fmt === "vinyle" && <span className="ax-disc" aria-hidden="true"><i /></span>}
-      {cover && <span className="ax-cover-img" style={{ backgroundImage: `url(${cover})` }} />}
+      {cv && <CouvLayout b={b} cover={cover} em={em} c={cv} />}
+      {cover && !cv && <span className="ax-cover-img" style={{ backgroundImage: `url(${cover})` }} />}
       <FmtDress b={b} fmt={fmt} cover={cover} em={em} />
       {fmt === "vhs" && b.spine?.bande !== "non" && <span className="ax-cover-band mono" style={b.spine?.bandeC ? { background: b.spine.bandeC, color: inkFor(b.spine.bandeC) } : undefined}><b>VHS</b><span>{(b.kind && b.kind !== "VHS" ? b.kind : b.roomLabel || R?.label || "LORE").toUpperCase()}</span><i>{b.cote || "À PARAÎTRE"}</i></span>}
-      {fmt !== "vhs" && ((b.kind && b.spine?.bande !== "non") || b.spine?.bande === "oui") && <span className="ax-cover-kind mono" style={b.spine?.bandeC ? { "--kb": b.spine.bandeC, "--kf": inkFor(b.spine.bandeC) } : undefined}><b>{b.kind || "LIVRE"}</b><span>{(() => { const r = (b.roomLabel || R?.label || "").toUpperCase(); return r.startsWith((b.kind || "LIVRE").slice(0, 4)) ? "" : r; })()}</span><i>{b.cote || ""}</i></span>}
-      {cover && b.spine?.titre && <CoverTitle b={b} cover={cover} />}
-      {!cover && (
+      {kb && <span className="ax-cover-kind mono" style={b.spine?.bandeC ? { "--kb": b.spine.bandeC, "--kf": inkFor(b.spine.bandeC) } : undefined}><b>{b.kind || "LIVRE"}</b><span>{(() => { const r = (b.roomLabel || R?.label || "").toUpperCase(); return r.startsWith((b.kind || "LIVRE").slice(0, 4)) ? "" : r; })()}</span><i>{b.cote || ""}</i></span>}
+      {cover && !cv && b.spine?.titre && <CoverTitle b={b} cover={cover} />}
+      {!cover && !cv && (
         <>
-          {fmt === "livre" && <span className="ax-cover-top mono">{b.house || "ALEXANDRIE"} · {(b.roomLabel || R?.label || "MES LIVRES").toUpperCase()}</span>}
+          {fmt === "livre" && <span className="ax-cover-top mono" style={kb ? { visibility: "hidden" } : undefined}>{b.house || "ALEXANDRIE"} · {(b.roomLabel || R?.label || "MES LIVRES").toUpperCase()}</span>}
           <span className="ax-cover-t" style={{ "--fs": cfs }}>{b.title}</span>
           <span className="ax-cover-sun"><i>{em}</i></span>
           {b.sub && <span className="ax-cover-sub">{b.sub}</span>}
@@ -1541,6 +1557,9 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
           <button type="button" key={x.k} className={on ? "on" : ""} onClick={() => setSp((y) => ({ format: y.format, ...x.v, inkSet: true }))} title={x.hint} data-testid={`jaq-preset-${x.k}`}>
             <i style={{ background: x.v.color, color: x.v.ink, fontFamily: `"${x.v.font}"`, borderTop: x.v.bande === "oui" ? `5px solid ${x.v.bandeC}` : "5px solid transparent" }}>Aa</i><b>{x.label}</b>
           </button>); })}</div>
+        {fmt === "livre" && <><p className="jq-l">La couverture</p>{seg("couv", COUVS, "jaq-couv")}
+          {sp.couv === "obi" && <input className="ax-in jq-in" value={sp.obiT || ""} onChange={(e) => set("obiT", e.target.value.slice(0, 60))} placeholder="L'accroche de la bande (« Le roman de l'année »…)" data-testid="jaq-obi-t" />}
+          {sp.couv && <p className="jq-l" style={{ opacity: .75 }}>La couleur de la bande du haut colore les filets, les bandes et le bandeau.</p>}</>}
         <p className="jq-l">Style de la tranche</p>
         <div className="jq-cards sm">{STYLES.map((x) => <button type="button" key={x.k} className={(sp.style || "") === x.k ? "on" : ""} onClick={() => set("style", x.k)} data-testid={`alex-spine-style-${x.k || "classique"}`}><b>{x.label}</b><small>{x.hint}</small></button>)}</div>
       </G>}

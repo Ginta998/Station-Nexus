@@ -1,6 +1,25 @@
 {
- "version": "1.4.14",
+ "version": "1.4.15",
  "patches": [
+  {
+   "v": "1.4.15",
+   "date": "2026-12-07",
+   "title": "Manuscrit : le scénario devient un vrai scénario, nouveaux modèles de livres",
+   "groups": {
+    "Nouveau": [
+     "Nouveau manuscrit en trois pas : ce que tu écris (un livre ou un scénario, montrés comme des objets), le titre, puis l'allure. « Personnaliser » ouvre tous les réglages.",
+     "Le scénario est une liasse de feuilles perforées, avec sa page de titre : le titre (ou un logo à sa place, dans la police de ton choix), « Écrit par », le studio et le contact en bas à gauche, la version et la date en bas à droite. Attaches laiton, argent ou noires, anneaux noirs, ou sans reliure.",
+     "Le papier du scénario suit les couleurs des révisions de tournage (blanc, bleu, rose, jaune, vert, chamois, saumon, cerise) : en dupliquant une version, la suivante sort sur la couleur d'après. Sur l'étagère, les scénarios sont des liasses, plus des livres.",
+     "Cinq nouveaux modèles de livres, aussi dans la jaquette de chaque création d'Alexandrie : Typographique (double filet, titre en couleur), Poche à image, Trois bandes, Grand format (titre en haut, image en bas) et Bunko à bande (avec son accroche). Un nouveau réglage « La couverture » permet de composer la 1re avec ou sans image.",
+     "« Nouvelle page » dans la barre d'écriture (la suite commence en haut de la page suivante, et dans le livre imprimé), et « + Page » au bout du livre.",
+     "En haut de la page, « Écrire | Lire » : Lire montre le livre tel que le verront tes lecteurs (ou le scénario sans pouvoir le modifier)."
+    ],
+    "Corrigé": [
+     "Le bandeau du haut d'une couverture ne chevauche plus le titre ni la mention de la bibliothèque.",
+     "Le nombre total de pages se met à jour dès qu'une page s'ajoute."
+    ]
+   }
+  },
   {
    "v": "1.4.14",
    "date": "2026-12-07",
