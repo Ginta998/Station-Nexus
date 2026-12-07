@@ -117,4 +117,13 @@ r=c.post("/api/shop/reviews",json={"item":"../x","rating":9},headers={"Authoriza
 r=c.get("/api/shop/reviews/summary");chk("résumé des avis public sans e-mail ni identifiant",r.status_code==200 and "@" not in r.text and "user_id" not in r.text and "<script>" not in r.text)
 rid=j[0]["id"] if j else "x"*10
 r=c.delete(f"/api/shop/reviews/{rid}");chk(f"supprimer un avis sans compte refusé ({r.status_code})",r.status_code==401)
+# 14 Cockpit : tâches (heure, sous-tâches, lien Google) et événements Google
+r=c.post("/api/atelier/tasks",json={"title":"x"});chk(f"tâche sans compte refusée ({r.status_code})",r.status_code in (401,403))
+if atok:
+    r=c.post("/api/atelier/tasks",json={"title":"x","time":"25:99"},headers=A);chk(f"heure absurde refusée ({r.status_code})",r.status_code==422)
+    r=c.post("/api/atelier/tasks",json={"title":"x","gcal":"../../calendars/primary"},headers=A);chk(f"lien Google piégé refusé ({r.status_code})",r.status_code==422)
+    r=c.post("/api/atelier/tasks",json={"title":"x","subs":[{"t":"a"}]*41},headers=A);chk(f"trop de sous-tâches refusées ({r.status_code})",r.status_code==422)
+    r=c.post("/api/atelier/tasks",json={"title":"x","dur":100000},headers=A);chk(f"durée absurde refusée ({r.status_code})",r.status_code==422)
+    r=c.patch("/api/atelier/calendar/events/..%2F..%2Fx",json={"title":"x","start":"2026-01-01","end":"2026-01-02","allDay":True},headers=A);chk(f"événement Google piégé refusé ({r.status_code})",r.status_code in (400,404,409))
+r=c.delete("/api/atelier/calendar/events/abc");chk(f"événement Google sans compte refusé ({r.status_code})",r.status_code in (401,403))
 print("\n",sum(1 for _,x in res if x),"/",len(res))

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "@/lib/api"; // pose window.__NX_API, que le module lit
+import { useNavigate } from "react-router-dom";
 
 // Le module Carnet (installé depuis le Nexus Shop) : une page de l'Atelier comme les autres.
 // L'en-tête est celui de l'Atelier ; l'étagère vient du module, qui lit le thème, le pack d'icônes et l'adresse du serveur
@@ -7,9 +8,11 @@ import "@/lib/api"; // pose window.__NX_API, que le module lit
 export const carnetSrc = (mode, extra = "") => `${process.env.PUBLIC_URL || ""}/modules/carnet/index.html?mode=${mode}${extra}`;
 
 export default function CarnetView() {
-  const ref = useRef(null); const [full, setFull] = useState(false);
+  const ref = useRef(null); const [full, setFull] = useState(false); const nav = useNavigate();
   useEffect(() => {
-    const on = (e) => { if (e.origin !== window.location.origin || e.source !== ref.current?.contentWindow) return; if (e.data?.nx === "carnet-full") setFull(!!e.data.on); };
+    const on = (e) => { if (e.origin !== window.location.origin || e.source !== ref.current?.contentWindow) return; if (e.data?.nx === "carnet-full") setFull(!!e.data.on);
+      // « Où il vit » : la page publique du carnet sur la Station
+      if (e.data?.nx === "carnet-nav" && typeof e.data.to === "string" && /^\/carnet\/[\w-]{1,60}$/.test(e.data.to)) nav(e.data.to); };
     window.addEventListener("message", on); return () => window.removeEventListener("message", on);
   }, []);
   useEffect(() => { document.body.classList.toggle("at-carnet-full", full); return () => document.body.classList.remove("at-carnet-full"); }, [full]);

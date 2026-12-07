@@ -1,4 +1,5 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Carnet</title><style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Carnet</title><style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.pp-pub.priv{background:none;border:1px dashed var(--line);color:var(--ink2)}.pp-when{margin-left:8px;opacity:.75}
+</style></head><body>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Michroma&family=Lexend:wght@400;500;600&family=Fredoka:wght@500;600&family=Cormorant+Garamond:wght@600;700&family=Fraunces:wght@600&family=Outfit:wght@500;600&family=Sora:wght@600&family=Manrope:wght@400;600&family=Playfair+Display:wght@600&family=Shippori+Mincho:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500&family=Cormorant:wght@600&family=Spectral:wght@400;500&family=Space+Mono&family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Permanent+Marker&family=Special+Elite&family=Cinzel:wght@600&display=swap">
@@ -432,8 +433,10 @@ const freeCanvas=c=>{if(c){c.width=0;c.height=0}};
 // Sécurité : l'adresse du serveur n'est jamais lue dans l'URL (sinon un lien piégé ferait partir le jeton de connexion ailleurs).
 // Le module ne parle au serveur que s'il est ouvert DANS la Station (même origine), qui lui donne l'adresse.
 const Q=new URLSearchParams(location.search);const API=(()=>{try{return parent!==window&&parent.location.origin===location.origin&&typeof parent.__NX_API==="string"&&/^(https?:\/\/[^/?#]+)?\/api$/.test(parent.__NX_API)?parent.__NX_API:""}catch(_){return""}})();const TOPW=(()=>{try{return top!==window&&top.location.origin===location.origin?top:null}catch(_){return null}})();
-const ESSAI=!!TOPW&&Q.get("mode")==="essai";
-const MODE=ESSAI?"essai":API?(Q.get("mode")||"atelier"):TOPW?"station":"apercu";
+// ouvert par une page de la Station (même origine, y compris dans l'aperçu) : jamais le chrome de démonstration ni le choix du thème
+const PARW=(()=>{try{return parent!==window&&parent.location.origin===location.origin?parent:null}catch(_){return null}})();
+const ESSAI=!!(TOPW||PARW)&&Q.get("mode")==="essai";
+const MODE=ESSAI?"essai":API?(Q.get("mode")||"atelier"):PARW&&/^(atelier|lecteur)$/.test(Q.get("mode")||"")?Q.get("mode"):TOPW?"station":"apercu";
 const EMB=MODE!=="apercu"; // ouvert dans la Station : pas de chrome de démonstration, le thème est celui de la Stationconst BASE=API.replace(/\/api\/?$/,"");
 const resolveSrc=u=>typeof u==="string"&&u.startsWith("/api/")?BASE+u:u;
 const authH=()=>{try{const t=localStorage.getItem("sx_token");return t?{Authorization:"Bearer "+t}:{}}catch(_){return{}}};
@@ -783,13 +786,15 @@ async function seedModels(){
 const PP={i:0,open:false,thumbs:new Map()};
 async function pageThumb(cn,pid,h){const pg=await getPage(pid);const k=pid+":"+(pg.rev||0)+":"+h;if(PP.thumbs.has(k))return PP.thumbs.get(k);const F=FORMATS[cn.format];const c=pg.locked?lockedPage(cn,h/F.h):await composite(cn,pg,h/F.h);PP.thumbs.set(k,c);return c}
 function renderPaper(){const root=$("#pp");root.hidden=false;root.innerHTML="";const n=carnets.length;PP.i=clamp(PP.i,0,Math.max(0,n-1));const c=carnets[PP.i];
-  const head=el("div",{class:"pp-head"},el("h2",{},c?c.title:"Ton premier carnet"),el("small",{},c?[`${c.pages.length} pages · ${PTYPES[c.paper.type||"standard"].n}`,c.pub&&c.pub.on?el("span",{class:"pp-pub"},"publié"):null]:"Couverture, papier, reliure : à toi de choisir"),
+  const head=el("div",{class:"pp-head"},el("h2",{},c?c.title:"Ton premier carnet"),el("small",{},c?[`${c.pages.length} pages · ${PTYPES[c.paper.type||"standard"].n}`,el("span",{class:"pp-pub"+(c.pub&&c.pub.on?"":" priv")},c.pub&&c.pub.on?"sur ta Station":"privé"),c.updated?el("span",{class:"pp-when"},"modifié "+new Date(c.updated).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})):null]:"Couverture, papier, reliure : à toi de choisir"),
     el("button",{class:"ico pp-guide",title:"Guide du Carnet","aria-label":"Guide du Carnet",onclick:()=>openGuide&&openGuide()}));head.querySelector(".pp-guide").innerHTML=ico("apropos");
   const stage=el("div",{class:"pp-stage"});const W=()=>Math.min(260,stage.clientWidth*.42,stage.clientHeight*.62);
   root.append(head,stage);
   const go=el("div",{class:"pp-go"});const bar=el("div",{class:"pp-bar"});const dots=el("div",{class:"pp-dots"},carnets.map((_,k)=>el("i",{class:k===PP.i?"on":""})));root.append(go,bar,dots);
   const b=(icon,label,fn,txt)=>{const x=el("button",{title:label,"aria-label":label,onclick:fn});if(txt)x.append(el("span",{class:"dots"},txt));else x.innerHTML=ico(icon);return x};
-  if(c){bar.append(b(null,"Plus d'options",e=>{const r=e.currentTarget.getBoundingClientRect();ctxMenu(c,r.left,r.top-10)},"···"),b("partager","Publier sur ma Station",()=>openPublish(c)),b("creer","Nouveau carnet",()=>openCustom(null)))}
+  // « Où il vit » : la vraie page de la Station où le carnet apparaît (s'il est publié), sinon ce qu'il deviendra une fois publié
+  const where=()=>{if(c.pub&&c.pub.on&&MODE==="atelier"){try{parent.postMessage({nx:"carnet-nav",to:"/carnet/"+c.id},location.origin)}catch(_){}}else openWhere()};
+  if(c){bar.append(b(null,"Plus d'options",e=>{const r=e.currentTarget.getBoundingClientRect();ctxMenu(c,r.left,r.top-10)},"···"),b("partager","Publier sur ma Station",()=>openPublish(c)),b("voir",c.pub&&c.pub.on?"Où il vit : sa page sur ta Station":"Où il vivra sur ta Station",where),b("creer","Nouveau carnet",()=>openCustom(null)))}
   else bar.append(b("creer","Nouveau carnet",()=>openCustom(null)));
   if(!n){stage.append(el("button",{class:"pp-new",style:"--w:220px",onclick:()=>openCustom(null)},el("div",{},svgEl(IC.plus,30),el("b",{style:"display:block;margin-top:8px"},"Nouveau carnet"))));return}
   const items=carnets.map((cn,k)=>{const it=el("div",{class:"pp-it",role:"button",tabindex:k===PP.i?"0":"-1","aria-label":cn.title});it.append(notebookCanvas(cn,1));

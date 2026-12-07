@@ -3818,3 +3818,5 @@ body.nx-alex-trial :is(.cb-root,.sx-global-sound,.yt-mini,.lg-foot,.nx-launcher,
 .axt.mst .ms-desk.ms-imm{--brand:var(--acc)}
 .axt.mst .ms-dlg{--brand:var(--acc)}
 @media (max-width:720px){.axt.mst .mst-win{height:78vh;margin:0 -8px}}
+/* un carnet ouvert en plein écran, ou un livre ouvert : rien de la Station ne passe par-dessus (HUD du thème, bulles) */
+body.at-carnet-full .sx-cyber,html.ax-reading .sx-cyber,body.at-carnet-full .cb-root{display:none!important}

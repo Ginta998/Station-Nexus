@@ -1,6 +1,30 @@
 {
- "version": "1.4.1",
+ "version": "1.4.2",
  "patches": [
+  {
+   "v": "1.4.2",
+   "date": "2026-12-07",
+   "title": "Un Cockpit qui s'adapte à ta façon de travailler, et des Carnets vraiment chez eux",
+   "groups": {
+    "Nouveau": [
+     "Cockpit : au premier passage, il te demande comment tu avances. « Tout en même temps » ouvre un tableau par univers, « Par échéances » une frise des dates avec les sorties au-dessus, « Par sessions » une semaine en heures. Tu changes quand tu veux avec « Ma façon de travailler ».",
+     "Calendrier en trois vues : Mois, Semaine (créneaux d'une heure, on glisse une tâche dans un créneau pour lui donner une heure, double-clic pour créer une session) et Agenda (jour par jour).",
+     "Les tâches ont une heure, une durée et des sous-tâches. Les cartes montrent l'avancement.",
+     "Couleurs par univers ou par catégorie, partout dans le Cockpit.",
+     "Google Agenda dans les deux sens : tes événements Google apparaissent dans le Cockpit et se déplacent en les glissant ; une tâche datée peut partir dans ton agenda Google et y reste à jour.",
+     "Carnets : chaque carnet montre s'il est privé ou sur ta Station, et sa dernière modification. Le bouton « Où il vit » t'emmène sur sa vraie page."
+    ],
+    "Amélioré": [
+     "La bande « Aujourd'hui » reste épinglée en haut de chaque vue des tâches : ce qui est prévu, et ce qui est à reprendre.",
+     "Ce qui a glissé n'est plus en rouge : c'est « à reprendre », en pointillés, sans pression.",
+     "Carnet : il suit le thème et les icônes de ta Station, sans sélecteur à part ; le cadre du thème ne passe plus par-dessus un carnet ou un livre en plein écran.",
+     "Alexandrie : plus aucune icône en double dans la barre du lecteur."
+    ],
+    "Sécurité": [
+     "Heures, durées, sous-tâches et liens Google des tâches sont vérifiés par le serveur ; un identifiant d'événement Google piégé est refusé."
+    ]
+   }
+  },
   {
    "v": "1.4.1",
    "date": "2026-12-07",

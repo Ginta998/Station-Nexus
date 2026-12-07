@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoAdd, IoCheckmark, IoTrashOutline, IoChevronBack, IoChevronForward, IoClose } from "react-icons/io5";
-import { todayStr, isOeuvre, stripHtml } from "@/lib/atelier";
+import { todayStr, isOeuvre, stripHtml, TASK_CATS, taskCat, setTaskCat } from "@/lib/atelier";
+import { TaskCard, CalWeek, CalAgenda, useGcal, saveTaskSync, moveGEvent, ckConf, saveCk, colorOf, subsOf } from "@/components/atelier/CockpitPlan";
 import { listJournal } from "@/lib/api";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
@@ -69,7 +70,7 @@ function useSignals(at) {
 // trois choses, pas quarante : en retard d'abord, puis aujourd'hui, puis ce qui prépare la prochaine sortie, puis ce qui est prêt
 function picks(sg) {
   const out = [];
-  sg.late.slice(0, 2).forEach((t) => out.push({ k: "task", t, why: `En retard depuis ${fday(t.due)}` }));
+  sg.late.slice(0, 2).forEach((t) => out.push({ k: "task", t, why: `À reprendre · prévu ${fday(t.due)}` }));
   sg.now.forEach((t) => out.length < 3 && out.push({ k: "task", t, why: "Prévu aujourd'hui" }));
   sg.doing.forEach((t) => out.length < 3 && !out.some((x) => x.t?.id === t.id) && out.push({ k: "task", t, why: "En cours" }));
   if (out.length < 3 && sg.ready.length) out.push({ k: "ready", it: sg.ready[0], why: `${sg.ready.length} document${sg.ready.length > 1 ? "s" : ""} prêt${sg.ready.length > 1 ? "s" : ""} à partir` });
@@ -97,7 +98,7 @@ export function CockpitToday({ at, open, go, setTab }) {
       <div className="ck-picks">
         {ps.length === 0 && <div className="ck-pick calm"><b>Rien d'imposé aujourd'hui.</b><small>Lance un modèle, ou écris sans objectif.</small><button className="at-btn ghost" onClick={() => setTab("templates")}>Voir les modèles</button></div>}
         {ps.map((x, i) => (
-          <div key={i} className={"ck-pick" + (x.k === "task" && x.t.due < sg.today ? " late" : "")} data-testid={`cockpit-pick-${i}`}>
+          <div key={i} className={"ck-pick" + (x.k === "task" && x.t.due < sg.today ? " soft" : "")} data-testid={`cockpit-pick-${i}`}>
             <small className="mono">{x.why.toUpperCase()}</small>
             {x.k === "task" && <><b>{x.t.title}</b>{x.t.group && <em>{x.t.group}</em>}<button className="at-btn" onClick={() => toggle(x.t)}><IoCheckmark size={15} /> C'est fait</button></>}
             {x.k === "ready" && <><b>{x.it.title}</b><em>Prêt à partir sur la station</em><button className="at-btn" onClick={() => go({ name: "publish" })}>Ouvrir Publication</button></>}
@@ -128,7 +129,7 @@ export function CockpitToday({ at, open, go, setTab }) {
   );
 }
 
-function TaskCard({ at, t, onEdit }) {
+function BoardCard({ at, t, onEdit }) {
   const menu = () => ({ title: t.title, entries: [
     { id: "doing", label: "En cours", onClick: () => at.saveTask({ ...t, status: "doing", done: false }) },
     { id: "done", label: "Fait", onClick: () => at.saveTask({ ...t, status: "done", done: true }) },
@@ -136,12 +137,7 @@ function TaskCard({ at, t, onEdit }) {
     { id: "edit", label: "Modifier…", onClick: () => onEdit(t) },
     "-", { id: "del", label: "Supprimer", danger: true, onClick: async () => (await labConfirm(`Supprimer « ${t.title} » ?`)) && at.removeTask(t.id) },
   ] });
-  return (
-    <div className={"ck-card" + (t.due && t.due < todayStr() && !t.done ? " late" : "")} draggable onDragStart={(e) => e.dataTransfer.setData("text/ck-task", t.id)} {...pressMenu(menu)} onClick={() => onEdit(t)} data-testid={`cockpit-card-${t.id}`}>
-      <b>{t.title}</b>
-      <small className="mono">{[t.group, t.due && fday(t.due)].filter(Boolean).join(" · ")}</small>
-    </div>
-  );
+  return <TaskCard at={at} t={t} onEdit={onEdit} menu={pressMenu(menu)} />;
 }
 
 export function CockpitBoard({ at, onEdit }) {
@@ -152,7 +148,7 @@ export function CockpitBoard({ at, onEdit }) {
       {cols.map(([st, label]) => { const ts = at.tasks.filter((t) => statusOf(t) === st).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")); const shown = st === "done" ? ts.slice(-20).reverse() : ts; return (
         <div key={st} className={"ck-col c-" + st} onDragOver={(e) => e.preventDefault()} onDrop={drop(st)}>
           <p className="mono">{label.toUpperCase()} <i>{ts.length}</i></p>
-          {shown.map((t) => <TaskCard key={t.id} at={at} t={t} onEdit={onEdit} />)}
+          {shown.map((t) => <BoardCard key={t.id} at={at} t={t} onEdit={onEdit} />)}
           {st === "todo" && <button className="ck-add" onClick={() => onEdit({ title: "", due: "", status: "todo" })} data-testid="cockpit-add"><IoAdd /> Ajouter</button>}
         </div>); })}
     </div>
@@ -160,23 +156,43 @@ export function CockpitBoard({ at, onEdit }) {
 }
 
 export function CockpitCalendar({ at, onEdit }) {
+  const [view, setView] = useState(() => ckConf(at).calView || (ckConf(at).profile === "sessions" ? "week" : "month"));
+  const [anchor, setAnchor] = useState(todayStr);
+  const pickView = (v) => { setView(v); saveCk(at, { calView: v }); };
+  const by = ckConf(at).colorBy || "univers";
+  const bar = (
+    <div className="ck-calbar">
+      <div className="ck-seg" role="tablist">{[["month", "Mois"], ["week", "Semaine"], ["agenda", "Agenda"]].map(([k, l]) => <button key={k} className={view === k ? "on" : ""} onClick={() => pickView(k)} data-testid={`cockpit-cal-${k}`}>{l}</button>)}</div>
+      <div className="ck-seg">{[["univers", "Couleur : univers"], ["cat", "Couleur : catégorie"]].map(([k, l]) => <button key={k} className={by === k ? "on" : ""} onClick={() => saveCk(at, { colorBy: k })}>{l}</button>)}</div>
+    </div>
+  );
+  if (view === "week") return <div className="ck-cal" data-testid="cockpit-calendar">{bar}<CalWeek at={at} onEdit={onEdit} anchor={anchor} setAnchor={setAnchor} /></div>;
+  if (view === "agenda") return <div className="ck-cal" data-testid="cockpit-calendar">{bar}<CalAgenda at={at} onEdit={onEdit} /></div>;
+  return <CalMonth at={at} onEdit={onEdit} bar={bar} />;
+}
+
+function CalMonth({ at, onEdit, bar }) {
   const [m, setM] = useState(() => todayStr().slice(0, 7));
+  const qc = useQueryClient();
+  const { evs } = useGcal(addDays(m + "-01", -7), addDays(m + "-01", 42));
   const first = new Date(m + "-01T12:00:00"); const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
   const days = Array.from({ length: 42 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return iso(d); });
   const rels = at.items.flatMap((it) => [it.fields?.published].filter((p) => p?.release_at).map((p) => ({ it, d: iso(new Date(p.release_at)) })));
   const shift = (n) => { const d = new Date(m + "-01T12:00:00"); d.setMonth(d.getMonth() + n); setM(iso(d).slice(0, 7)); };
   return (
     <div className="ck-cal" data-testid="cockpit-calendar">
+      {bar}
       <div className="ck-cal-h"><button className="at-icon" onClick={() => shift(-1)}><IoChevronBack /></button><b>{first.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</b><button className="at-icon" onClick={() => shift(1)}><IoChevronForward /></button></div>
       <div className="ck-grid">
         {["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map((d) => <p key={d} className="mono">{d.toUpperCase()}</p>)}
         {days.map((d) => { const ts = at.tasks.filter((t) => t.due === d); const rs = rels.filter((r) => r.d === d); const ev = at.records.filter((r) => r.rk === "events" && r.date === d); return (
           <div key={d} className={"ck-cell" + (d.slice(0, 7) !== m ? " out" : "") + (d === todayStr() ? " now" : "")} onDoubleClick={() => onEdit({ title: "", due: d, status: "todo" })}
-            onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const t = at.tasks.find((x) => x.id === e.dataTransfer.getData("text/ck-task")); if (t) at.saveTask({ ...t, due: d }); }}>
+            onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const gid = e.dataTransfer.getData("text/ck-gev"); if (gid) { const ev = evs.find((x) => x.id === gid); if (ev) moveGEvent(qc, ev, d, ev.allDay ? null : new Date(ev.start).getHours() * 60 + new Date(ev.start).getMinutes()); return; } const t = at.tasks.find((x) => x.id === e.dataTransfer.getData("text/ck-task")); if (t) saveTaskSync(at, { ...t, due: d }); }}>
             <span className="mono n">{+d.slice(8)}</span>
             {rs.map((r) => <span key={r.it.id} className="ck-rel">▶ {r.it.title}</span>)}
             {ev.map((e) => <span key={e.id} className="ck-ev">{e.title}</span>)}
-            {ts.slice(0, 3).map((t) => <button key={t.id} className={"ck-t" + (t.done ? " done" : "")} draggable onDragStart={(e) => e.dataTransfer.setData("text/ck-task", t.id)} onClick={() => onEdit(t)}>{t.title}</button>)}
+            {evs.filter((e) => e.start.slice(0, 10) === d).map((e) => <span key={e.id} className="ck-gev" draggable onDragStart={(x) => x.dataTransfer.setData("text/ck-gev", e.id)} title="Google Agenda">{e.title}</span>)}
+            {ts.slice(0, 3).map((t) => <button key={t.id} className={"ck-t" + (t.done ? " done" : "")} style={colorOf(at, t) ? { "--c": colorOf(at, t) } : undefined} draggable onDragStart={(e) => e.dataTransfer.setData("text/ck-task", t.id)} onClick={() => onEdit(t)}>{t.title}</button>)}
             {ts.length > 3 && <small>+{ts.length - 3}</small>}
           </div>); })}
       </div>
@@ -200,7 +216,7 @@ export function CockpitList({ at, onEdit }) {
       </div>
       {Object.entries(groups).map(([g, xs]) => (
         <div key={g} className="ck-lg"><p className="mono">{g.toUpperCase()} <i>{xs.filter((t) => t.done).length}/{xs.length}</i></p>
-          {xs.map((t) => <div key={t.id} className={"ck-row" + (t.done ? " done" : "") + (t.due && t.due < todayStr() && !t.done ? " late" : "")} {...pressMenu(() => ({ title: t.title, entries: [{ id: "edit", label: "Modifier…", onClick: () => onEdit(t) }, { id: "del", label: "Supprimer", danger: true, onClick: () => at.removeTask(t.id) }] }))}>
+          {xs.map((t) => <div key={t.id} className={"ck-row" + (t.done ? " done" : "") + (t.due && t.due < todayStr() && !t.done ? " soft" : "")} {...pressMenu(() => ({ title: t.title, entries: [{ id: "edit", label: "Modifier…", onClick: () => onEdit(t) }, { id: "del", label: "Supprimer", danger: true, onClick: () => at.removeTask(t.id) }] }))}>
             <button className="ck-cb" onClick={() => at.saveTask({ ...t, done: !t.done, status: t.done ? "todo" : "done" })} aria-label="Fait">{t.done && <IoCheckmark />}</button>
             <button className="ck-rt" onClick={() => onEdit(t)}><b>{t.title}</b>{t.status === "doing" && !t.done && <em>EN COURS</em>}</button>
             <small className="mono">{fday(t.due)}</small>
@@ -253,19 +269,47 @@ export function CockpitTemplates({ at }) {
 
 // une tâche : titre, date, état, lot, notes (rien d'obligatoire à part le titre)
 export function TaskEditor({ at, t, onClose }) {
-  const [v, setV] = useState({ ...t, status: statusOf(t) });
-  const save = async () => { if (!v.title.trim()) return toast.error("Un titre"); await at.saveTask({ ...v, done: v.status === "done" }); onClose(); };
+  const [v, setV] = useState({ ...t, status: statusOf(t), subs: subsOf(t).map((x) => ({ ...x })), dur: t.dur || 60 });
+  const [cat, setCat] = useState(taskCat(t));
+  const [sub, setSub] = useState("");
+  const { on } = useGcal(todayStr(), todayStr());
+  const [toG, setToG] = useState(!!t.gcal);
+  const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
+  const addSub = () => { const x = sub.trim(); if (!x) return; setV({ ...v, subs: [...v.subs, { t: x.slice(0, 200), d: false }].slice(0, 40) }); setSub(""); };
+  const save = async () => {
+    if (!v.title.trim()) return toast.error("Un titre");
+    const body = { ...v, notes: setTaskCat(v.notes, cat), done: v.status === "done", dur: Math.max(15, Math.min(720, +v.dur || 60)), time: v.due ? v.time || "" : "" };
+    await (on ? saveTaskSync(at, body, toG && !!v.due) : at.saveTask(body)); onClose();
+  };
+  const notes = (v.notes || "").replace(/^cat:\w+\n?/, "");
   return (
     <div className="st-dlg-wrap" onClick={onClose}>
       <div className="st-dlg ck-ed" onClick={(e) => e.stopPropagation()} data-testid="cockpit-task-editor">
-        <header><p className="mono st-k">{t.id ? "TÂCHE" : "NOUVELLE TÂCHE"}</p><input className="ck-ed-t" value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} placeholder="Ce qu'il faut faire" autoFocus data-testid="cockpit-task-title" /></header>
+        <header><p className="mono st-k">{t.id ? "TÂCHE" : "NOUVELLE TÂCHE"}</p><input className="ck-ed-t" value={v.title} onChange={set("title")} placeholder="Ce qu'il faut faire" autoFocus data-testid="cockpit-task-title" /></header>
         <div className="st-row">
-          <label>Date<input type="date" value={v.due || ""} onChange={(e) => setV({ ...v, due: e.target.value })} /></label>
-          <label>État<select value={v.status} onChange={(e) => setV({ ...v, status: e.target.value })}><option value="todo">À faire</option><option value="doing">En cours</option><option value="done">Fait</option></select></label>
-          <label>Lot<input value={v.group || ""} onChange={(e) => setV({ ...v, group: e.target.value })} placeholder="ex. Épisode 4" /></label>
+          <label>Date<input type="date" value={v.due || ""} onChange={set("due")} /></label>
+          <label>Heure<input type="time" value={v.time || ""} onChange={set("time")} disabled={!v.due} data-testid="cockpit-task-time" /></label>
+          <label>Durée<select value={v.dur} onChange={set("dur")}>{[15, 30, 45, 60, 90, 120, 180, 240].map((m) => <option key={m} value={m}>{m < 60 ? m + " min" : m / 60 + " h"}</option>)}</select></label>
         </div>
-        <label>Notes<textarea rows={3} value={v.notes || ""} onChange={(e) => setV({ ...v, notes: e.target.value })} /></label>
-        <footer>{t.id && <button className="at-btn ghost" onClick={async () => { if (await labConfirm("Supprimer cette tâche ?")) { await at.removeTask(t.id); onClose(); } }}><IoTrashOutline /> Supprimer</button>}<span style={{ flex: 1 }} /><button className="at-btn ghost" onClick={onClose}>Annuler</button><button className="at-btn" onClick={save} data-testid="cockpit-task-save">Enregistrer</button></footer>
+        <div className="st-row">
+          <label>État<select value={v.status} onChange={set("status")}><option value="todo">À faire</option><option value="doing">En cours</option><option value="done">Fait</option></select></label>
+          <label>Univers<select value={v.universe_id || ""} onChange={(e) => setV({ ...v, universe_id: e.target.value || null })}><option value="">—</option>{at.universes.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label>Catégorie<select value={cat} onChange={(e) => setCat(e.target.value)}><option value="">—</option>{Object.entries(TASK_CATS).map(([k, c]) => <option key={k} value={k}>{c.label}</option>)}</select></label>
+        </div>
+        <label>Lot<input value={v.group || ""} onChange={set("group")} placeholder="ex. Épisode 4" /></label>
+        <div className="ck-subs" data-testid="cockpit-subs">
+          <p className="mono">SOUS-TÂCHES {v.subs.length > 0 && <i>{v.subs.filter((x) => x.d).length}/{v.subs.length}</i>}</p>
+          {v.subs.map((x, i) => (
+            <div key={i} className={"ck-sub" + (x.d ? " done" : "")}>
+              <button className="ck-cb" onClick={() => setV({ ...v, subs: v.subs.map((y, j) => (j === i ? { ...y, d: !y.d } : y)) })} aria-label="Fait">{x.d && <IoCheckmark />}</button>
+              <span>{x.t}</span>
+              <button className="at-icon" onClick={() => setV({ ...v, subs: v.subs.filter((_, j) => j !== i) })} aria-label="Retirer"><IoClose /></button>
+            </div>))}
+          <div className="ck-sub add"><input value={sub} onChange={(e) => setSub(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSub())} placeholder="Ajouter une étape, puis Entrée" maxLength={200} data-testid="cockpit-sub-input" /></div>
+        </div>
+        <label>Notes<textarea rows={3} value={notes} onChange={(e) => setV({ ...v, notes: e.target.value })} /></label>
+        {on && <label className="at-check ck-g"><input type="checkbox" checked={toG} disabled={!v.due} onChange={(e) => setToG(e.target.checked)} data-testid="cockpit-task-gcal" /> Aussi dans Google Agenda{!v.due ? " (donne-lui une date)" : ""}</label>}
+        <footer>{t.id && <button className="at-btn ghost" onClick={async () => { if (await labConfirm("Supprimer cette tâche ?")) { if (t.gcal) await saveTaskSync(at, t, false).catch(() => {}); await at.removeTask(t.id); onClose(); } }}><IoTrashOutline /> Supprimer</button>}<span style={{ flex: 1 }} /><button className="at-btn ghost" onClick={onClose}>Annuler</button><button className="at-btn" onClick={save} data-testid="cockpit-task-save">Enregistrer</button></footer>
       </div>
     </div>
   );

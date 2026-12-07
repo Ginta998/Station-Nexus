@@ -43,6 +43,11 @@ class ItemIn(BaseModel):
     media: List[Dict[str, Any]] = []
 
 
+class SubIn(BaseModel):
+    t: str = Field("", max_length=200)
+    d: bool = False
+
+
 class TaskIn(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     universe_id: Optional[str] = None
@@ -54,6 +59,10 @@ class TaskIn(BaseModel):
     status: str = "todo"   # todo | doing | done (Cockpit : vue Tableau)
     group: str = ""        # le lot dont la tâche fait partie (ex. « Sortie du dimanche · Épisode 4 »)
     order: int = 0
+    time: str = Field("", pattern=r"^$|^([01]\d|2[0-3]):[0-5]\d$")  # l'heure (Cockpit : vue Semaine)
+    dur: int = Field(60, ge=15, le=720)                               # la durée en minutes
+    subs: List[SubIn] = Field(default_factory=list, max_length=40)    # les sous-tâches
+    gcal: str = Field("", pattern=r"^[A-Za-z0-9_\-]{0,200}$")         # l'événement Google Agenda lié
 
 
 class LinkIn(BaseModel):
@@ -90,6 +99,7 @@ class ConfigIn(BaseModel):
     portal_ambience: Optional[str] = None
     portal_key: Optional[str] = None
     meteo: Optional[Dict[str, Any]] = None
+    cockpit: Optional[Dict[str, Any]] = None  # le Cockpit : façon de travailler (profil), vue du calendrier, couleurs
 
 
 def _esc(t: str) -> str:

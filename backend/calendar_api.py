@@ -1,3 +1,4 @@
+import re
 import os
 import secrets
 from datetime import datetime, timezone, timedelta
@@ -97,12 +98,19 @@ def build_calendar_router(db, require_admin) -> APIRouter:
     async def create(b: Dict[str, Any]):
         return await call("POST", API, json=body(b))
 
+    def safe(eid: str) -> str:
+        if not re.fullmatch(r"[A-Za-z0-9_\-]{1,200}", eid or ""):
+            raise HTTPException(400, "Événement inconnu")
+        return eid
+
     @r.patch("/atelier/calendar/events/{eid}", dependencies=[Depends(require_admin)])
     async def update(eid: str, b: Dict[str, Any]):
+        safe(eid)
         return await call("PATCH", f"{API}/{eid}", json=body(b))
 
     @r.delete("/atelier/calendar/events/{eid}", dependencies=[Depends(require_admin)])
     async def remove(eid: str):
+        safe(eid)
         return await call("DELETE", f"{API}/{eid}")
 
     return r
