@@ -968,10 +968,13 @@ button.ax-pd-file{background:none}
 .ax-book.single .ax-flipwrap .pl-face{box-shadow:none}
 .ax-book.single .ax-flipwrap .pl-seg.out>.pl-face.f{box-shadow:10px 0 26px -12px rgba(0,0,0,.45)}
 .fmt-livre .ax-book.single{perspective:1400px}
-/* fluidité : le feuillet et ses copies n'existent pour l'écran que pendant qu'une page tourne */
-.ax-flipwrap{display:none}
-.ax-flipwrap.on{display:block}
+/* fluidité : les copies du livre restent mises en page (cachées) ; tourner une page ne recalcule rien */
+.ax-flipwrap{visibility:hidden;contain:layout paint}
+.ax-flipwrap.on{visibility:visible}
 .ax-flipwrap .pl-leaf{will-change:auto}
+/* format livre : comme le Carnet, rien ne défile, le doigt tourne la page */
+.ax-reader.fmt-livre .ax-book,.ax-reader.fmt-livre .ax-flow{touch-action:none;overscroll-behavior:contain}
+@media (pointer:coarse){.ax-reader.fmt-livre .ax-flow{-webkit-user-select:none;user-select:none}}
 /* téléphone : le feuillet à plat (aucune 3D : plus d'écran noir), le bord qui se replie fait la courbe */
 .ax-flipwrap.flat,.ax-flipwrap.flat .pl-leaf,.ax-flipwrap.flat .pl-seg{transform-style:flat}
 .ax-flipwrap.flat .pl-face{backface-visibility:visible;-webkit-backface-visibility:visible}

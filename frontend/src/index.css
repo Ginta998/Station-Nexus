@@ -3757,36 +3757,56 @@ body.at-carnet-full .bn-fab,body.at-carnet-full .rd-bar,body.at-carnet-full .at-
 body.nx-carnet-open .cb-root,body.nx-carnet-open .yt-mini,body.nx-carnet-open .lg-foot{display:none !important}
 body.nx-shop-open .cb-root,body.nx-shop-open .sx-global-sound,body.nx-shop-open .yt-mini,body.nx-shop-open .lg-foot{display:none !important}
 
-/* ===== l'essai d'Alexandrie : une page à part, rien d'autre de la Station autour ===== */
+/* ===== l'essai d'Alexandrie : la même boutique que le Nexus Shop (sa palette, ses polices, sa grille, son verre) ===== */
 body.nx-alex-trial :is(.cb-root,.sx-global-sound,.yt-mini,.lg-foot,.nx-launcher,.nx-hub-btn){display:none!important}
-.axt{position:fixed;inset:0;z-index:3000;overflow-y:auto;background:var(--bg-primary,#f3eee4);color:var(--text-primary,#16130f);-webkit-overflow-scrolling:touch}
-.axt-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px max(18px,env(safe-area-inset-right,0px)) 12px max(18px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg-primary,#f3eee4) 92%,transparent);border-bottom:1px solid var(--border-c,rgba(0,0,0,.12));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.axt{--bg:#0a0a0a;--bg2:#121212;--ink:#f1ebe0;--ink2:#9c968c;--acc:#e2453a;--on-acc:#fff;--hair:rgba(241,235,224,.09);--hair2:rgba(241,235,224,.24);
+  position:fixed;inset:0;z-index:3000;overflow-y:auto;background:var(--bg);color:var(--ink);font-family:Lexend,sans-serif;-webkit-overflow-scrolling:touch;isolation:isolate}
+.axt.clair{--bg:#f1ebe0;--bg2:#f8f4ec;--ink:#0e0e0e;--ink2:#5a564e;--acc:#d42b1e;--hair:rgba(14,14,14,.12);--hair2:rgba(14,14,14,.3)}
+.axt.pal-bleu{--acc:#3b6fe0}.axt.pal-bleu.clair{--acc:#1856a8}.axt.pal-mono{--acc:#f1ebe0;--on-acc:#0a0a0a}.axt.pal-mono.clair{--acc:#0e0e0e;--on-acc:#f1ebe0}
+.axt::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--hair) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--hair) 1px,transparent 1px) 0 0/28px 28px;-webkit-mask:radial-gradient(120% 90% at 50% 0,#000 30%,transparent 85%);mask:radial-gradient(120% 90% at 50% 0,#000 30%,transparent 85%)}
+.axt .glass{background:linear-gradient(180deg,color-mix(in srgb,var(--bg2) 84%,transparent),color-mix(in srgb,var(--bg2) 94%,transparent));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--hair2);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent)}
+/* coins de visée façon HUD : la Station est une simulation */
+.axt .hud{position:relative}
+.axt .hud::after{content:"";position:absolute;inset:-5px;pointer-events:none;background:linear-gradient(var(--acc),var(--acc)) 0 0/14px 1.5px no-repeat,linear-gradient(var(--acc),var(--acc)) 0 0/1.5px 14px no-repeat,linear-gradient(var(--acc),var(--acc)) 100% 100%/14px 1.5px no-repeat,linear-gradient(var(--acc),var(--acc)) 100% 100%/1.5px 14px no-repeat;opacity:.85}
+.axt-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:12px max(18px,env(safe-area-inset-right,0px)) 12px max(18px,env(safe-area-inset-left,0px));border-width:0 0 1px}
+.axt-logo{font:400 15px Michroma,sans-serif;letter-spacing:.14em}
+.axt-logo i{font-style:normal;color:var(--acc)}
 .axt-top .grow{flex:1}
 .axt button{font:inherit}
-.axt-top button,.axt-cta button{border:1px solid var(--border-c,rgba(0,0,0,.2));background:transparent;color:inherit;border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer}
-.axt-top button.pri,.axt-cta button.pri{background:var(--brand,#1856a8);border-color:transparent;color:var(--on-brand,#fff);font-weight:600}
-.axt-k{font:600 10.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--brand,#1856a8)}
-.axt-hero,.axt-sec{max-width:1080px;margin:0 auto;padding:40px max(20px,env(safe-area-inset-left,0px)) 0}
-.axt-hero h1{margin:10px 0 14px;font-family:var(--font-display,Georgia,serif);font-size:clamp(40px,8vw,72px);line-height:1}
-.axt-lead{margin:0;max-width:62ch;font-size:clamp(16px,2vw,18.5px);line-height:1.6;color:var(--text-secondary,#4a443b)}
-.axt-sec h2{display:flex;align-items:baseline;gap:12px;margin:24px 0 16px;padding-top:16px;border-top:1px solid var(--border-c,rgba(0,0,0,.15));font-family:var(--font-display,Georgia,serif);font-size:clamp(22px,3vw,28px)}
-.axt-sec h2 i{font:600 11px "JetBrains Mono",monospace;font-style:normal;color:var(--brand,#1856a8)}
-.axt-p{margin:0 0 22px;max-width:62ch;font-size:16px;line-height:1.55;color:var(--text-secondary,#4a443b)}
-.axt-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px}
-.axt-shot{display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:zoom-in}
-.axt-shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:10px;box-shadow:0 0 0 1px var(--border-c,rgba(0,0,0,.12)),0 16px 30px -18px rgba(0,0,0,.5)}
-.axt-shot span{font-size:14px;line-height:1.45;color:var(--text-secondary,#4a443b)}
-.axt-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:26px}
-.axt-book{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:18px;border-radius:14px;border:1px solid var(--border-c,rgba(0,0,0,.12));background:color-mix(in srgb,var(--bg-secondary,#fff) 70%,transparent);color:inherit;text-align:left;cursor:pointer;transition:transform .3s,box-shadow .3s}
-.axt-book:hover{transform:translateY(-4px);box-shadow:0 24px 40px -26px rgba(0,0,0,.55)}
-.axt-face{display:block;align-self:center;margin-bottom:14px;--z:.72;transform:scale(.72);transform-origin:top center;height:calc(344px * .72)}
-.axt-book small{font:600 10px/1 "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--brand,#1856a8)}
-.axt-book b{font-family:var(--font-display,Georgia,serif);font-size:21px;line-height:1.2}
-.axt-book em{font-size:14.5px;color:var(--text-secondary,#4a443b)}
-.axt-go{margin-top:10px;font-weight:600;font-size:14.5px;color:var(--brand,#1856a8)}
-.axt-end ul{margin:0 0 24px;padding-left:20px;list-style:disc;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.55;max-width:66ch}
-.axt-cta{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:64px}
-.axt-big{position:fixed;inset:0;z-index:3100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.82);cursor:zoom-out}
-.axt-big img{max-width:100%;max-height:100%;border-radius:10px}
+.axt-top button,.axt-cta button{border:0;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair2);font:600 11.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;padding:13px 18px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+.axt-top button.pri,.axt-cta button.pri{background:var(--acc);color:var(--on-acc);box-shadow:none}
+.axt-k{font:500 10px/1.4 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+.axt-hero .axt-k{color:var(--acc)}
+.axt-hero,.axt-sec{max-width:1120px;margin:0 auto;padding:48px max(20px,env(safe-area-inset-left,0px)) 0;animation:axtIn .7s cubic-bezier(.2,.8,.2,1) both}
+.axt-sec:nth-of-type(2){animation-delay:.08s}.axt-sec:nth-of-type(3){animation-delay:.16s}
+@keyframes axtIn{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.axt-hero h1{margin:12px 0 16px;font:400 clamp(36px,7vw,72px)/1 Michroma,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.axt-lead{margin:0;max-width:62ch;font-size:clamp(16px,2vw,18.5px);line-height:1.65;color:var(--ink)}
+.axt-sec h2{display:flex;align-items:baseline;gap:14px;margin:30px 0 10px;padding-top:18px;border-top:1px solid var(--ink);font:400 clamp(18px,2.6vw,22px)/1.1 Michroma,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.axt-sec h2 i{font:500 10px "JetBrains Mono",monospace;font-style:normal;color:var(--acc);letter-spacing:.1em}
+.axt-p{margin:0 0 22px;max-width:64ch;font-size:15.5px;line-height:1.6;color:var(--ink2)}
+.axt-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px}
+.axt-shot{display:flex;flex-direction:column;gap:10px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:zoom-in}
+.axt-shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;background:#0a0a0a;box-shadow:0 0 0 1px var(--hair2),0 18px 34px -20px rgba(0,0,0,.7)}
+.axt.clair .axt-shot img{box-shadow:0 0 0 6px #0a0a0a,0 0 0 7px var(--hair2),0 18px 34px -20px rgba(0,0,0,.5)}
+.axt-shot span{font-size:14px;line-height:1.45;color:var(--ink2)}
+.axt-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:26px}
+.axt-book{background:var(--bg2);border:1px solid var(--hair2);display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px;color:inherit;text-align:left;cursor:pointer;transition:transform .3s,box-shadow .3s}
+.axt-book:hover{transform:translateY(-4px)}
+.axt-face{display:block;align-self:center;margin:6px 0 16px;filter:drop-shadow(0 18px 22px rgba(0,0,0,.45))}
+.axt-face .ax-face{--z:.72;--zv:.72}
+.axt-book small{font:500 10px/1 "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--acc)}
+.axt-book b{font:400 17px/1.25 Michroma,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.axt-book em{font-size:14.5px;color:var(--ink2);font-style:normal}
+.axt-go{margin-top:12px;font:600 11px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.axt-end{margin-top:50px;padding:6px 26px 0}
+.axt-end h2{border-top:0}
+.axt-end ul{margin:0 0 24px;padding-left:20px;list-style:square;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.55;max-width:66ch}
+.axt-end li::marker{color:var(--acc)}
+.axt-cta{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:30px}
+.axt>.axt-end{margin-bottom:80px}
+.axt-big{position:fixed;inset:0;z-index:3100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.86);cursor:zoom-out}
+.axt-big img{max-width:100%;max-height:100%}
 .axt-reader{position:fixed;inset:0;z-index:3200}
-@media (max-width:560px){.axt-top .axt-k{display:none}.axt-top button{padding:9px 13px;font-size:13.5px}}
+@media (max-width:720px){.axt-top .axt-k{display:none}.axt-top button{padding:11px 12px;font-size:10.5px}.axt-logo{font-size:12px}.axt-end{padding:4px 16px 0}}
+@media (prefers-reduced-motion:reduce){.axt-hero,.axt-sec{animation:none}}

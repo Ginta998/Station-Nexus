@@ -767,7 +767,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const paper = fmt === "livre";
   const [ghostOn, setGhostOn] = useState(false);
   const flipR = useRef(null); const flipAnim = useRef(null);
-  useEffect(() => { if (!paper || ghostOn) return undefined; const t = setTimeout(() => setGhostOn(true), 1600); return () => clearTimeout(t); }, [paper, ghostOn]);
+  useEffect(() => { if (!paper || ghostOn) return undefined; const t = setTimeout(() => setGhostOn(true), 450); return () => clearTimeout(t); }, [paper, ghostOn]);
   // Le feuillet, comme dans le Carnet : il est en deux segments (près du dos, puis le bord) ; le bord se courbe pendant qu'il
   // tourne, une ombre court sur la page d'en face, il suit le doigt, puis il se pose et le papier frémit un instant.
   // Faces : quatre copies inertes du texte (recto et verso de chaque segment) et une cinquième pour la page qu'on quitte.
@@ -808,11 +808,11 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   };
   // la page tombe avec son poids, puis le papier frémit (même minutage que le Carnet)
   const animLeaf = (L, to, done) => {
-    const from = L.p; const dur = L.single ? (320 + 640 * Math.abs(to - from)) : (240 + 480 * Math.abs(to - from)); const t0 = performance.now();
+    const from = L.p; const dur = L.single ? (260 + 520 * Math.abs(to - from)) : (240 + 480 * Math.abs(to - from)); const t0 = performance.now();
     const step = (now) => { const k = Math.min(1, (now - t0) / dur); const e = L.single ? (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 2.4); L.set(from + (to - from) * e);
       if (k < 1) { flipAnim.current = requestAnimationFrame(step); return; }
       L.drag = false; const t1 = performance.now(); const amp = 5.5 * (to ? 1 : -1);
-      const wob = (n2) => { const t = (n2 - t1) / 1000; if (t > 0.42) { L.set(to); L.end(); done && done(); return; } L.set(to, amp * Math.sin(t * 26) * Math.exp(-t * 9)); flipAnim.current = requestAnimationFrame(wob); };
+      const wob = (n2) => { const t = (n2 - t1) / 1000; if (t > 0.32) { L.set(to); L.end(); done && done(); return; } L.set(to, amp * Math.sin(t * 26) * Math.exp(-t * 9)); flipAnim.current = requestAnimationFrame(wob); };
       flipAnim.current = requestAnimationFrame(wob); };
     flipAnim.current = requestAnimationFrame(step);
   };
@@ -912,9 +912,11 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     // Téléphone : la page glisse sous le doigt, quel que soit le format. Pas d'effet par-dessus le texte
     // (les calques animés sur une colonne aussi large faisaient clignoter l'écran).
     const phone = per === 1;
-    if (paper && ghostOn && !reduce && !fixR.current && n !== spread) {
+    if (paper && !fixR.current) { // format livre : comme le Carnet, seul le feuillet bouge ; le texte ne défile jamais
+      if (n === spread) return;
+      if (leafR.current) { if (leafR.current.drag) return; const L0 = leafR.current; cancelAnimationFrame(flipAnim.current); L0.set(L0.dir > 0 ? 1 : 0); L0.end(); } // on tape vite : la page en cours se pose aussitôt, la suivante part
       clearTimeout(anim.current); anim.current = 0; cancelAnimationFrame(glide.current);
-      const dir = n > spread ? 1 : -1; setPage(n); turnFx(dir); runFlip(dir, spread, n);
+      const dir = n > spread ? 1 : -1; setPage(n); turnFx(dir); if (ghostOn && !reduce) runFlip(dir, spread, n);
       return;
     }
     if (!phone && n !== spread) { // ordinateur, cassette, disque : la page change d'un coup, une courte animation l'accompagne
@@ -956,26 +958,27 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
       if (d.on) { ev.preventDefault(); if (paperDrag()) leafMove(d, dx); } };
     const up = (ev) => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); document.body.classList.remove("ax-grabbing");
       const d = drag.current; drag.current = null; if (!d?.on) return; const dx = ev.clientX - d.x, dt = Date.now() - d.t; const fast = Math.abs(dx) / Math.max(1, dt) > 0.35;
-      if (d.leaf) { leafEnd(d, dx, dt); return; } if (paperDrag()) return;
+      if (d.leaf) { leafEnd(d, dx, dt); return; } if (paper) { if (!paperDrag() && Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); return; }
       if (Math.abs(dx) > 50 || (fast && Math.abs(dx) > 25)) go(dx < 0 ? 1 : -1); };
     window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
   };
   const onWheel = (e) => {
+    if (paper) { const w = wheel.current; const now = Date.now(); if (now < w.lock || leafR.current) return; const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; w.x += v; if (Math.abs(w.x) > 60) { go(w.x > 0 ? 1 : -1); w.x = 0; w.lock = now + 700; } return; }
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; const w = wheel.current; const now = Date.now();
     if (now < w.lock) return; w.x += e.deltaX; if (Math.abs(w.x) > 70) { go(w.x > 0 ? 1 : -1); w.x = 0; w.lock = now + 550; }
   };
-  const onTouchStart = (e) => { if (fixR.current) return; if (leafR.current && !leafR.current.drag) return; cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
+  const onTouchStart = (e) => { if (fixR.current) return; if (leafR.current) return; cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
   const onTouchMove = (e) => {
     const d = drag.current; if (!d || !flow.current) return; const t = e.touches[0]; const dx = t.clientX - d.x, dy = t.clientY - d.y;
     if (!d.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) d.on = true;
     if (d.on && paperDrag()) { leafMove(d, dx); return; }
-    if (d.on && !(paper && ghostOn)) { const atEdge = (dx > 0 && spread === 0) || (dx < 0 && spread + per >= pages); flow.current.scrollLeft = d.base - dx * (atEdge ? 0.25 : 1); }
+    if (d.on && !paper) { const atEdge = (dx > 0 && spread === 0) || (dx < 0 && spread + per >= pages); flow.current.scrollLeft = d.base - dx * (atEdge ? 0.25 : 1); }
   };
   const onTouchEnd = (e) => {
     if (fixR.current) return;
     const d = drag.current; drag.current = null; if (!d) return; const t = e.changedTouches[0]; const dx = t.clientX - d.x, dt = Date.now() - d.t;
     if (d.leaf) { leafEnd(d, dx, dt); return; }
-    if (d.on && paperDrag()) return;
+    if (d.on && paper) { if (!paperDrag()) go(dx < 0 ? 1 : -1); return; }
     if (d.on) { const fast = Math.abs(dx) / Math.max(1, dt) > 0.35; go(Math.abs(dx) > (flow.current?.clientWidth || 300) * 0.22 || (fast && Math.abs(dx) > 30) ? (dx < 0 ? 1 : -1) : 0); return; }
     // toucher les bords de la page la tourne (sauf sur un lien, une vidéo, une image)
     if (Math.abs(dx) < 8 && dt < 400 && !e.target.closest?.("a,button,iframe,input,textarea,figure,.ax-yt-ed")) { const r = e.currentTarget.getBoundingClientRect(); const x = (t.clientX - r.left) / r.width; if (x > 0.66) go(1); else if (x < 0.34) go(-1); }

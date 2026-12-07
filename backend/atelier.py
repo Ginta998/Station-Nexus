@@ -488,9 +488,17 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         return Response(content=buf.getvalue(), media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
                         headers={"Content-Disposition": f'attachment; filename="{fname}.pptx"'})
 
+    # Les applis de l'Atelier deviennent des artefacts (1.3.7) : une Station déjà construite les garde toutes installées.
+    ARTEFACTS_V2 = ["alex", "net", "tpl", "radio", "cine", "yt", "news", "stats", "drive", "inbox", "cock", "vis", "focus", "emu"]
+
     async def get_config():
         c = await db.atelier_config.find_one({"_id": "main"}, {"_id": 0})
-        return c or {"code": "0874", "music_url": "", "music_title": ""}
+        c = c or {"code": "0874", "music_url": "", "music_title": ""}
+        if not c.get("modules_v2"):
+            mods = list(dict.fromkeys([*(c.get("modules") or []), *ARTEFACTS_V2]))
+            await db.atelier_config.update_one({"_id": "main"}, {"$set": {"modules": mods, "modules_v2": True}}, upsert=True)
+            c = {**c, "modules": mods, "modules_v2": True}
+        return c
 
     @r.get("/config")
     async def config():

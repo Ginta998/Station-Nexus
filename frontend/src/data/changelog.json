@@ -1,6 +1,25 @@
 {
- "version": "1.3.6",
+ "version": "1.3.7",
  "patches": [
+  {
+   "v": "1.3.7",
+   "date": "2026-12-07",
+   "title": "Les livres tournent comme le Carnet, et tes applis deviennent des artefacts",
+   "groups": {
+    "Corrigé": [
+     "Livres d'Alexandrie (essai compris) : la page ne défile plus jamais. Seul le feuillet tourne, comme dans le Carnet, au doigt, à la souris, à la molette ou aux flèches.",
+     "Tourner vite ne bloque plus : un nouveau tour termine aussitôt le feuillet en cours et lance le suivant. Lecture testée page par page sur des livres entiers, téléphone et ordinateur."
+    ],
+    "Amélioré": [
+     "Essai d'Alexandrie : la page garde le design du Nexus Shop (sa palette, son mode clair ou sombre, ses polices, sa grille), avec un cadre de simulation.",
+     "Les captures de l'essai sont refaites aux couleurs de la boutique.",
+     "Le feuillet tourne plus vite et plus souplement."
+    ],
+    "Nouveau": [
+     "Tes applis de l'Atelier sont maintenant des artefacts : Alexandrie, Réseau narratif, Templates, Radio, Cinéma, Vidéothèque YouTube, Newsletter, Chiffres, Drive, Inbox, Cockpit, Vision, Focus et Émulateur. Ta Station les garde installés ; tu peux les retirer ou les réinstaller depuis le Nexus Shop."
+    ]
+   }
+  },
   {
    "v": "1.3.6",
    "date": "2026-12-07",
