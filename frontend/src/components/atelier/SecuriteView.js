@@ -8,6 +8,7 @@ import { atelierApi } from "@/lib/atelier";
 import Dialogue from "@/components/equipe/Dialogue";
 import { EQUIPE, RULE_EQUIPE } from "@/data/equipe";
 import { SAYURI_PAGE } from "@/data/equipe/sayuri";
+import { useQuest } from "@/components/equipe/memoire";
 import "@/components/atelier/securite.css";
 import { DoubleCleReglage, Journal, Filigrane, useDoubleCle } from "@/components/atelier/SecuriteOutils";
 
@@ -79,7 +80,7 @@ export default function SecuriteView({ onClose }) {
   const state = ctx.max >= 3 ? "alert" : ctx.n ? "watch" : "calm";
   const go = (a) => document.getElementById("sec-" + a)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const tick = (k, v) => at.saveConfig({ securite: { ...sec, [k]: v } });
-  const m = EQUIPE.sayuri; const [talk, setTalk] = useState(true); const [open, setOpen] = useState("");
+  const m = EQUIPE.sayuri; const [talk, setTalk] = useState(true); const quest = useQuest("sayuri", "securite", true, talk); const [open, setOpen] = useState("");
   const on = DEFENSES.filter((d) => d.on).length;
   return (
     <section className="at-view sec" data-testid="atelier-securite">
@@ -101,7 +102,7 @@ export default function SecuriteView({ onClose }) {
       </header>
 
       {createPortal(talk ? <div className="eq-float" data-testid="sec-float"><Dialogue who="sayuri" script={SAYURI_PAGE} ctx={ctx} place="securite" creator onAction={go} onClose={() => setTalk(false)} key={data ? "ok" : "wait"} testid="sec-sayuri" /></div>
-        : <button className="eq-chip" style={{ "--eq": m.couleur }} onClick={() => setTalk(true)} aria-label="Parler à Sayuri" data-testid="sec-chip"><img src={m.portrait} alt="" /></button>, document.body)}
+        : <button className="eq-chip" style={{ "--eq": m.couleur }} onClick={() => setTalk(true)} aria-label="Parler à Sayuri" data-testid="sec-chip"><img src={m.portrait} alt="" />{quest && <span className="eq-quest" aria-label="Une quête">!</span>}</button>, document.body)}
 
       <h2 className="sec-h" id="sec-rapport"><span className="mono">01</span>Le rapport<small>Les visites suspectes et tes décisions. Personne n'est bloqué sans toi.</small></h2>
       <Rapport data={data} refetch={refetch} />

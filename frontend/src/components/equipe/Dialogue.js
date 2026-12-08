@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
-import { markSeen, compose } from "@/components/equipe/memoire";
+import { markSeen, compose, eqAct } from "@/components/equipe/memoire";
 import { IoClose, IoPlaySkipBack, IoPause, IoPlay, IoPlaySkipForward } from "react-icons/io5";
 import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
@@ -46,7 +46,7 @@ export default function Dialogue({ who, script: base, ctx, inline = false, onAct
   // qui parle : la personne de la bulle, ou une autre de l'Équipe qui passe (events croisés, scènes à plusieurs)
   const spk = (typeof N.who === "function" ? N.who(ctx) : N.who) || who;
   const m = EQUIPE[spk] || EQUIPE[who];
-  const act = (a) => { if (!a) return; if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); return; } onAction && onAction(a); };
+  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); return; } if (/^(quest|eq):/.test(String(a))) { eqAct(a); return; } onAction && onAction(a); };
   const [shown, done, skip] = useType(me ? "" : line);
   const [meShown, meDone, meSkip] = useType(me ? me.text : "", 12);
   const box = useRef(null);

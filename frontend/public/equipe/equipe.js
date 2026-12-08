@@ -84,6 +84,7 @@
     return Object.assign({}, base, { nodes: nodes });
   }
   function compose(who, base, ctx, place, creator) {
+    if (window.NXEQ_APP) base = window.NXEQ_APP.ajouterAppels(who, base, !!creator); // les appels : « J'ai une question… »
     var H = window.NXEQ_HIST || { secrets: [], events: [] };
     var m0 = mem(); var before = { last: (m0.last || {})[who] || 0, talks: (m0.talks || {})[who] || 0 };
     var m = mem(); var now = Date.now(); m.last = m.last || {}; if (!(now - (m.last[who] || 0) < 5000)) m.talks[who] = (m.talks[who] || 0) + 1; m.last[who] = now; saveMem(m);

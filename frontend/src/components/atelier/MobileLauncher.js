@@ -1,3 +1,4 @@
+import { useQuest } from "@/components/equipe/memoire";
 import { faceUrl } from "@/data/equipe";
 import { goStation } from "@/components/atelier/StationLink";
 import { useAtelierMenu, pageOf, entryIcon, entryLabel, pageMenu, PAGES, iconRefOf, RefIcon } from "@/components/atelier/groups";
@@ -17,6 +18,7 @@ export const HUB_SKINS = ["glossy", "glass", "neon", "aurore", "encre", "prisme"
 // Un hub mobile = une couche de navigation par-dessus les vues existantes.
 // Rien n'est reconstruit : chaque tuile appelle la navigation go() déjà en place.
 export default function MobileLauncher({ ctx, view, onLeave, onBunny, onFocus, onSearch, bunny, focusMode }) {
+  const quest = useQuest("rei", "atelier", true, bunny);
   const { sfx } = useApp();
   const atPack = useAtelierIconPack(); // "" : le pack du thème
   const [open, setOpen] = useState(false);
@@ -182,7 +184,7 @@ export default function MobileLauncher({ ctx, view, onLeave, onBunny, onFocus, o
         <button onClick={() => { sfx("nav"); setOpen(false); ctx.go({ name: "settings" }); }} aria-label="Paramètres" data-testid="mobile-settings"><NxIcon pack={atPack || undefined} name="at-reglages" size={21}><IoSettingsOutline size={20} /></NxIcon></button>
         <button className={"nx-menu" + (open ? " on" : "")} onClick={() => (open ? closeMenu() : openMenu())} aria-label={open ? "Fermer le menu" : "Menu"} data-testid="mobile-menu-toggle">{open ? <IoClose size={22} /> : <IoAppsSharp size={22} />}</button>
         <button onClick={() => { setOpen(false); ctx.go({ name: "home" }); }} aria-label="Retour au Pont" data-testid="mobile-home"><NxIcon pack={atPack || undefined} name="at-pont" size={21}><IoPlanetOutline size={20} /></NxIcon></button>
-        <button onClick={() => { setOpen(false); onBunny(); }} aria-label="Rei, ingénieure de bord" data-testid="mobile-bunny"><img className="eq-mini" src={faceUrl("rei", "sourire")} alt="" draggable="false" /></button>
+        <button onClick={() => { setOpen(false); onBunny(); }} aria-label="Rei, ingénieure de bord" data-testid="mobile-bunny"><img className="eq-mini" src={faceUrl("rei", "sourire")} alt="" draggable="false" />{quest && <span className="eq-quest" aria-label="Une quête">!</span>}</button>
       </div>
     </div>
   );

@@ -1,6 +1,23 @@
 {
- "version": "1.5.2",
+ "version": "1.5.3",
  "patches": [
+  {
+   "v": "1.5.3",
+   "date": "2026-12-08",
+   "title": "Elles s'appellent, elles ont leurs défauts, et parfois elles ont besoin de toi",
+   "groups": {
+    "Nouveau": [
+     "Les quêtes : un « ! » apparaît sur celle qui a besoin de toi. Une dispute entre sœurs, une vitrine refaite onze fois, une porte qui s'ouvre à 3 h 12… La quête t'envoie de l'une à l'autre, et tes choix comptent. Une à la fois ; la suivante attend au moins une nuit.",
+     "Les appels : « J'ai une question… ». Si ce n'est pas son domaine, elle appelle celle qui sait, qui répond dans la même bulle. Sayuri raccroche sans dire au revoir, Rei fait tomber quelque chose, Inès finit sa ligne avant de décrocher.",
+     "Le carnet de Rei : elle écrit des poèmes. Personne ne le sait. Il faut du temps et sa confiance pour qu'elle te les lise, puis un de plus toutes les trois conversations.",
+     "Les accueils : chacune te dit bonjour autrement selon le jour, l'heure, la date et le temps passé depuis ta dernière visite. Parfois, pas toujours, elle te demande si tu vas bien.",
+     "Dix nouveaux events : les défauts de chacune. Inès qui veut que tout soit parfait, Mina trop directe avec un artiste, Rei qui branche le mauvais câble, Sayuri qui ne vient jamais au thé du jeudi."
+    ],
+    "Amélioré": [
+     "Tour de contrôle › Équipe : les quêtes (chaque étape à rejouer) et le carnet de Rei."
+    ]
+   }
+  },
   {
    "v": "1.5.2",
    "date": "2026-12-08",

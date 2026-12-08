@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import Dialogue from "@/components/equipe/Dialogue";
 import Visage from "@/components/equipe/Visage";
+import { useQuest } from "@/components/equipe/memoire";
 import { EQUIPE } from "@/data/equipe";
 import { REI_ATELIER } from "@/data/equipe/rei";
 import "@/components/equipe/equipe.css";
@@ -16,6 +17,7 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
     taches: (at?.tasks || []).filter((t) => !t.done).length,
     inbox: (at?.inbox || []).length, ms,
   }), [at, pseudo, ms]);
+  const quest = useQuest("rei", "atelier", true, open);
   const close = () => { setOpen(false); setMood({ expr: "neutre", talking: false }); };
   return (
     <div className={"eqh eqa" + (docked && !open ? " docked" : "")} data-testid="equipe-atelier" style={{ "--eq": m.couleur }}>
@@ -23,6 +25,7 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => (open ? close() : setOpen(true))} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} title={`${m.nom} · ${m.role}`} data-testid="bunny-open">
         <Visage who="rei" expr={open ? mood.expr : "sourire"} talking={open && mood.talking} />
         {!open && <span className="eqh-dot" aria-hidden="true" />}
+        {!open && quest && <span className="eq-quest" title="Elle a besoin de toi" aria-label="Une quête">!</span>}
       </button>
     </div>
   );

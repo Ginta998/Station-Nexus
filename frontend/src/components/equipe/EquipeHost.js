@@ -5,6 +5,7 @@ import { getSettings, listCreations } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import Dialogue from "@/components/equipe/Dialogue";
 import Visage from "@/components/equipe/Visage";
+import { useQuest } from "@/components/equipe/memoire";
 import { EQUIPE } from "@/data/equipe";
 import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
 import CHANGELOG from "@/data/changelog.json";
@@ -33,6 +34,7 @@ export default function EquipeHost() {
   }, [sfx]);
   const who = whoOf(pathname, ctxKey); const m = EQUIPE[who];
   const creator = !!isAdmin;
+  const quest = useQuest(who, "station", creator, open);
   const id = (pathname.match(/^\/oeuvre\/([^/?#]+)/) || [])[1]; const cur = id ? all.find((x) => x.id === id) : null;
   const ctx = useMemo(() => ({
     h: new Date().getHours(), station: settings?.name || "", nom: profile?.name || "", version: CHANGELOG.version,
@@ -59,6 +61,7 @@ export default function EquipeHost() {
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } open ? close() : setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
         <Visage who={who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} />
         {!open && <span className="eqh-dot" aria-hidden="true" />}
+        {!open && quest && <span className="eq-quest" title="Elle a besoin de toi" aria-label="Une quête">!</span>}
       </button>
     </div>
   );

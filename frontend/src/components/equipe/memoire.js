@@ -1,7 +1,9 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SECRETS } from "@/data/equipe/secrets";
 import { EVENTS } from "@/data/equipe/events";
 import { choisirAccueil } from "@/data/equipe/accueil";
+import { ajouterAppels } from "@/data/equipe/appels";
+import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
 
 // La mémoire de l'Équipe : combien de fois on a parlé à chacune, les secrets déjà vus, le dernier event.
 // Elle suit le compte d'un appareil à l'autre (clé synchronisée avec les préférences du compte).
@@ -43,9 +45,62 @@ export function withAccueil(who, s, ctx, before) {
   return { ...s, nodes, start: () => "acc_q" };
 }
 
-export function compose(who, base, ctx, place, creator) {
+// ---- les quêtes : une à la fois ; la suivante attend au moins une nuit après la précédente ----
+export function questNow(m = mem(), creator = true) {
+  if (!creator) return null; const q = m.q || {};
+  const on = QUETES.find((x) => typeof q[x.id] === "number");
+  if (on) return { q: on, i: q[on.id], step: on.steps[q[on.id]] };
+  if (Date.now() - (m.qd || 0) < 20 * 36e5) return null;
+  const nx = QUETES.find((x) => q[x.id] == null && x.need(m));
+  return nx ? { q: nx, i: 0, step: nx.steps[0] } : null;
+}
+// le « ! » au-dessus de celle qui a besoin de toi
+export function hasQuest(who, place, creator) { const x = questNow(mem(), creator); return !!(x && x.step.who === who && x.step.where.includes(place)); }
+export function useQuest(who, place, creator, dep) {
+  const [q, setQ] = useState(() => hasQuest(who, place, creator));
+  useEffect(() => { const f = () => setQ(hasQuest(who, place, creator)); f(); window.addEventListener("nx-eq-quest", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nx-eq-quest", f); window.removeEventListener("storage", f); }; }, [who, place, creator, dep]);
+  return q;
+}
+function questAdvance(id, i) { const m = mem(); m.q = m.q || {}; const Q = QUETES.find((x) => x.id === id); if (!Q) return; const cur = m.q[id] == null ? 0 : m.q[id]; if (cur !== i) return;
+  if (i + 1 >= Q.steps.length) { m.q[id] = "fin"; m.qd = Date.now(); } else m.q[id] = i + 1; save(m); try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } }
+// les actions de mémoire venues d'une réplique : quest:id:i (une étape franchie), eq:q:id:valeur (un choix retenu), eq:poeme (un poème lu)
+export function eqAct(a) {
+  const p = String(a).split(":");
+  if (p[0] === "quest") return questAdvance(p[1], +p[2]);
+  const m = mem();
+  if (p[1] === "q") { m.qc = m.qc || {}; m.qc[p[2]] = p[3]; }
+  if (p[1] === "poeme") m.rp = (m.rp || 1) + 1;
+  save(m);
+}
+function questScript(base, x, ctx) {
+  const pre = `q_${x.q.id}_${x.i}_`;
+  const nodes = Object.fromEntries(Object.entries(x.step.nodes).map(([k, n]) => [k, { ...n,
+    say: typeof n.say === "function" ? (c) => n.say(c, mem()) : n.say,
+    act: n.fin ? [n.act, `quest:${x.q.id}:${x.i}`].filter(Boolean) : n.act }]));
+  const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + "a", _quete: x.q.id };
+}
+// les poèmes de Rei, après « Le carnet noir » : un de plus toutes les trois conversations
+function avecPoemes(s, m) {
+  if (!m.seen.carnet || !s.nodes.menu) return s;
+  const talks = (m.talks || {}).rei || 0; if (m.rpAt == null) { m.rpAt = talks; save(m); }
+  const avail = Math.min(POEMES_REI.length, 1 + Math.floor((talks - m.rpAt) / 3)), read = Math.max(1, m.rp || 1);
+  const neuf = read < avail; const P = neuf ? POEMES_REI[read] : POEMES_REI[Math.floor(Math.random() * read)];
+  const nodes = { ...s.nodes,
+    po: { expr: "rougit", say: neuf ? "*Rei sort le carnet noir de sa poche de poitrine. Elle vérifie que Sayuri n'est pas là.*\nOk. Un nouveau. Ne ris pas." : "*Elle feuillette le carnet.*\nPas de nouveau, j'en écris un. Il me faut du temps. Tiens, je te relis celui-là.", next: "po2" },
+    po2: { act: neuf ? "eq:poeme" : undefined, expr: "neutre", say: `« ${P.titre} »\n\n${P.vers}`, next: P.note ? "po3" : "po4" },
+    po3: { expr: "rougit", say: P.note || "", next: "po4" },
+    po4: { expr: "sourire", say: ["*Elle referme le carnet.* Voilà.", "*Elle range le carnet, très vite.* Bon. On bosse ?"], choices: [{ me: "Merci, Rei.", go: "menu" }] },
+    menu: { ...s.nodes.menu, choices: [...s.nodes.menu.choices.slice(0, -1), { me: "Tu me lis un poème ?", go: "po" }, ...s.nodes.menu.choices.slice(-1)] } };
+  return { ...s, nodes };
+}
+
+export function compose(who, base0, ctx, place, creator) {
   const m0 = mem(); const before = { last: (m0.last || {})[who] || 0, talks: (m0.talks || {})[who] || 0 };
   const m = bump(who);
+  let base = ajouterAppels(who, base0, creator); // « J'ai une question… » : celle qui ne sait pas appelle celle qui sait
+  if (who === "rei") base = avecPoemes(base, m);
+  const qx = questNow(m, creator);
+  if (qx && qx.step.who === who && qx.step.where.includes(place)) return questScript(base, qx, ctx);
   const due = SECRETS.find((x) => x.who === who && !m.seen[x.id] && (!x.createur || creator) && x.need(m, ctx));
   if (due) {
     const s = merge(base, { nodes: { hook: { who, expr: due.hookExpr || "neutre", say: due.hook, choices: [{ me: due.oui || "Oui. Je t'écoute.", act: "seen:" + due.id, go: due.start }, { me: "Plus tard.", go: "@start" }] }, ...due.nodes } }, `sec_${due.id}_`, ctx);

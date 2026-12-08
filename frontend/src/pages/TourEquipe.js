@@ -11,6 +11,7 @@ import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
 import { SAYURI_PAGE, SAYURI_PUBLIC, SAYURI_TOUR } from "@/data/equipe/sayuri";
 import { SECRETS } from "@/data/equipe/secrets";
 import { EVENTS } from "@/data/equipe/events";
+import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
 import { mem } from "@/components/equipe/memoire";
 import "@/components/equipe/equipe.css";
 
@@ -129,6 +130,24 @@ export default function TourEquipe() {
           <em>{x.if ? "selon la situation" : x.visiteur ? "visiteurs" : x.createur ? "créateur" : "tout le monde"}</em>
           <button onClick={() => setPlay({ who: x.host, nodes: x.nodes, start: x.start || "a", kp: `ev_${x.id}` })}>Jouer</button>
         </div>); })}</div>
+
+      <h3 className="tq-h">Les quêtes</h3>
+      <p className="tq-sub">Un « ! » apparaît sur celle qui a besoin de toi. Une quête à la fois ; la suivante attend au moins une nuit. Chaque étape se joue chez une autre.</p>
+      <div className="tq-list">{QUETES.map((q) => { const st = (m.q || {})[q.id]; return (
+        <div key={q.id} className={"tq-row" + (st === "fin" ? " vu" : "")} style={{ "--eq": EQUIPE[q.steps[0].who]?.couleur }}>
+          <span className="tq-dot" /><b>{q.titre}</b><small>{q.resume}</small>
+          <em>{st === "fin" ? "finie" : typeof st === "number" ? `étape ${st + 1}/${q.steps.length}` : "pas commencée"}</em>
+          <span className="tq-steps">{q.steps.map((s, i) => <button key={i} title={`Étape ${i + 1} · chez ${EQUIPE[s.who]?.nom.split(" ")[0]}`} onClick={() => setPlay({ who: s.who, nodes: s.nodes, start: "a", kp: `q_${q.id}_${i}` })}>{i + 1}</button>)}</span>
+        </div>); })}</div>
+
+      <h3 className="tq-h">Le carnet de Rei</h3>
+      <p className="tq-sub">Ses poèmes. Verrouillés au début : il faut une vraie relation avec elle, et la quête « Le carnet noir ». Ensuite, un de plus toutes les trois conversations. {m.seen.carnet ? `${Math.max(1, m.rp || 1)} lu${(m.rp || 1) > 1 ? "s" : ""} sur ${POEMES_REI.length}.` : "Pas encore ouvert."}</p>
+      <div className="tq-list">{POEMES_REI.map((p, i) => (
+        <div key={p.titre} className={"tq-row" + (m.seen.carnet && i < (m.rp || 1) ? " vu" : "")} style={{ "--eq": EQUIPE.rei.couleur }}>
+          <span className="tq-dot" /><b>{p.titre}</b><small>{p.vers.split("\n")[0]}…</small>
+          <em>{m.seen.carnet && i < (m.rp || 1) ? "lu" : "verrouillé"}</em>
+          <button onClick={() => setPlay({ who: "rei", nodes: { a: { expr: "neutre", say: `« ${p.titre} »\n\n${p.vers}`, next: p.note ? "b" : null }, ...(p.note ? { b: { expr: "rougit", say: p.note, next: null } } : {}) }, start: "a", kp: `poeme_${i}` })}>Lire</button>
+        </div>))}</div>
 
       <h3 className="tq-h">L'atelier d'écriture</h3>
       <p className="tq-sub">Réécris n'importe quelle réplique. Sépare les variantes par « | » (une est tirée au hasard). Les gestes s'écrivent entre astérisques : *pose sa tasse*. Les retours à la ligne sont des coupes. Vide le champ pour revenir au texte d'origine.</p>
