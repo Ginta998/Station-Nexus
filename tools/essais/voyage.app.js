@@ -13,8 +13,16 @@ function son(k, { at = 0, rate = 1, gain = 0.5, lp } = {}) {
   decode(k).then((buf) => { const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate; const g = c.createGain(); g.gain.value = gain; let n = src;
     if (lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = lp; n.connect(f); n = f; } n.connect(g); g.connect(c.destination); src.start(Math.max(c.currentTime, t0 + at)); }).catch(() => {});
 }
-// au premier geste, on décode tout : les sons partent ensuite à l'heure
-addEventListener("pointerdown", () => { if (actx()) Object.keys(SONS).forEach(decode); }, { once: true });
+// le navigateur n'autorise le son qu'après un vrai geste (un toucher relâché, un clic, une touche) :
+// à ce moment-là on réveille l'audio avec un son muet, et on décode tout pour que les sons partent à l'heure
+const GESTES = ["click", "touchend", "pointerup", "keydown"];
+function debloquer() {
+  const c = actx(); if (!c) return;
+  try { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } catch (_) { /* rien */ }
+  Object.keys(SONS).forEach(decode);
+  if (c.state === "running") GESTES.forEach((g) => removeEventListener(g, debloquer, true));
+}
+GESTES.forEach((g) => addEventListener(g, debloquer, true));
 // le faisceau : des tics qui montent pendant le balayage, puis la validation
 const sonScan = (dur, fin = dur) => { for (let i = 0; i < 7; i++) son("hover", { at: (dur * i) / 7, rate: 1.3 + i * 0.09, gain: 0.16, lp: 3200 }); son("grant", { at: fin, gain: 0.55 }); };
 const ARRSON = { futuriste: [0.5, 1200], pinceau: [0.75, 2200], cozy: [0.9, 2600], fantasy: [0.65, 1800], dark: [0.4, 900] };
@@ -281,8 +289,7 @@ function visite({ id, o, arrive }) {
   $("#vue").innerHTML = `<div class="row retour"><button class="btn ghost sm" data-go="voyager">← Revenir au terminal</button><button class="btn ghost sm visa-btn${voirVisa ? " on" : ""}" data-a="visa" aria-expanded="${voirVisa}">${ic("tampon")}Visa ${NOMV[v.niveau]} · ${mot(reste(v))}</button></div>${voirVisa ? resumeVisa(s, v) : ""}
     <article class="visite" data-th="${s.th}"><div class="ban" style="background-image:url(${img(s.ban)})"></div><div class="tete">${avs(s)}<div><p class="k">${arrive ? "Bienvenue sur" : "Tu visites"}</p><h2>${esc(s.nom)}</h2><small class="muted">${esc(s.art)} · ${esc(s.genre)}</small></div></div>
     <nav class="onglets">${ONG.map((x) => `<button class="og${x[0] === o ? " on" : ""}${r >= x[3] ? "" : " ferme"}" data-o="${x[0]}">${ic(r >= x[3] ? x[2] : "cadenas")}<span>${x[1]}${r >= x[3] ? "" : `<small>Visa ${NOMV[NIV[x[3]][0]]}</small>`}</span></button>`).join("")}</nav><div class="corps">${corps}</div></article>`;
-  const fermesV = ONG.filter((x) => r < x[3]).map((x) => "« " + x[1] + " »");
-  dire(arrive ? `Bienvenue chez ${s.art} ! Ton visa ${NOMV[v.niveau]} t'ouvre ${ONG.filter((x) => r >= x[3]).map((x) => "« " + x[1] + " »").join(" et ")}.${fermesV.length ? ` Pour ${fermesV.join(" et ")}, il faut un visa plus grand.` : ""}` : ouvert ? { oeuvres: `Ce que ${s.art} montre aux visiteurs.`, ecrire: `Ta note arrive dans la boîte de ${s.art}.`, coulisses: "Ce qui n'est pas encore sorti. Motus !", ensemble: "Ce que vous préparez ensemble." }[o] : `Fermé pour ton visa. Je peux demander plus d'accès à ${s.art}.`, arrive ? "heureuse" : ouvert ? "sourire" : "serieuse");
+  dire(arrive ? `Bienvenue chez ${s.art.split(" ")[0]} ! Voici ton visa.` : ouvert ? { oeuvres: `Ce que ${s.art} montre aux visiteurs.`, ecrire: `Ta note arrive dans la boîte de ${s.art}.`, coulisses: "Ce qui n'est pas encore sorti. Motus !", ensemble: "Ce que vous préparez ensemble." }[o] : `Fermé pour ton visa. Je peux demander plus d'accès à ${s.art}.`, arrive ? "heureuse" : ouvert ? "sourire" : "serieuse");
   $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.o) return visite({ id, o: b.dataset.o });
     const a = b.dataset.a;
