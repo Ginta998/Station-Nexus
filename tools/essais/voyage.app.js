@@ -1,7 +1,23 @@
 (() => {
 const REI = { sourire: "__REI_SOURIRE__", heureuse: "__REI_HEUREUSE__", surprise: "__REI_SURPRISE__", serieuse: "__REI_SERIEUSE__", neutre: "__REI_NEUTRE__" }, MINA = "__MINA__";
 const POSTERS = __POSTERS__;
-const I = { tampon: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18"/>', ok: '<path d="m5 12 5 5 9-10"/>', non: '<path d="M6 6l12 12M18 6 6 18"/>', maison: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', arrivee: '<path d="M3 19h18"/><path d="M4 9l3 1 2-4 2 1-1 4 6 2c1.5.5 2 2 1 3l-15-4z"/>', reglage: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>', oeil: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', plume: '<path d="M20 4c-6 0-12 5-13 13l-3 3"/><path d="M7 17c5-1 9-4 11-9"/>', rideau: '<path d="M4 3h16"/><path d="M6 3c0 6 2 10 5 18"/><path d="M18 3c0 6-2 10-5 18"/>', mains: '<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5"/><path d="M10 10V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7s-5-2-6.5-4.5L2.8 14a1.5 1.5 0 0 1 2.4-1.8L7 14"/>', cadenas: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', avion: '<path d="M2 16l20-8-20-8 4 8-4 8z" transform="translate(0 4)"/>', lettre: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', etoile: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', boite: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>', monde: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', lien: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', livre: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/>' };
+const I = { son: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>', muet: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>', tampon: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18"/>', ok: '<path d="m5 12 5 5 9-10"/>', non: '<path d="M6 6l12 12M18 6 6 18"/>', maison: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', arrivee: '<path d="M3 19h18"/><path d="M4 9l3 1 2-4 2 1-1 4 6 2c1.5.5 2 2 1 3l-15-4z"/>', reglage: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>', oeil: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', plume: '<path d="M20 4c-6 0-12 5-13 13l-3 3"/><path d="M7 17c5-1 9-4 11-9"/>', rideau: '<path d="M4 3h16"/><path d="M6 3c0 6 2 10 5 18"/><path d="M18 3c0 6-2 10-5 18"/>', mains: '<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5"/><path d="M10 10V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7s-5-2-6.5-4.5L2.8 14a1.5 1.5 0 0 1 2.4-1.8L7 14"/>', cadenas: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', avion: '<path d="M2 16l20-8-20-8 4 8-4 8z" transform="translate(0 4)"/>', lettre: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', etoile: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', boite: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>', monde: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', lien: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', livre: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/>' };
+/* ---- les sons : le pack Crépuscule (Atelier Magicae), joués en Web Audio, coupables ---- */
+const SONS = __SONS__;
+let AC = null, muet = false; const BUF = {};
+try { muet = localStorage.getItem("nx-voyage-muet") === "1"; } catch (_) { /* rien */ }
+const actx = () => { if (!AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; AC = new A(); } if (AC.state === "suspended") AC.resume().catch(() => {}); return AC; };
+const decode = (k) => BUF[k] || (BUF[k] = new Promise((ok, ko) => { const c = actx(), b = Uint8Array.from(atob(SONS[k].split(",")[1]), (x) => x.charCodeAt(0)).buffer; c.decodeAudioData(b, ok, ko); }));
+function son(k, { at = 0, rate = 1, gain = 0.5, lp } = {}) {
+  if (muet || !SONS[k]) return; const c = actx(); if (!c) return; const t0 = c.currentTime;
+  decode(k).then((buf) => { const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate; const g = c.createGain(); g.gain.value = gain; let n = src;
+    if (lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = lp; n.connect(f); n = f; } n.connect(g); g.connect(c.destination); src.start(Math.max(c.currentTime, t0 + at)); }).catch(() => {});
+}
+// au premier geste, on décode tout : les sons partent ensuite à l'heure
+addEventListener("pointerdown", () => { if (actx()) Object.keys(SONS).forEach(decode); }, { once: true });
+// le faisceau : des tics qui montent pendant le balayage, puis la validation
+const sonScan = (dur, fin = dur) => { for (let i = 0; i < 7; i++) son("hover", { at: (dur * i) / 7, rate: 1.3 + i * 0.09, gain: 0.16, lp: 3200 }); son("grant", { at: fin, gain: 0.55 }); };
+const ARRSON = { futuriste: [0.5, 1200], pinceau: [0.75, 2200], cozy: [0.9, 2600], fantasy: [0.65, 1800], dark: [0.4, 900] };
 const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const TH = { neon: ["Ville néon", "#04060d", "#3f86ff"], lanterne: ["Lanterne", "#231a13", "#e2a45c"], large: ["Grand Large", "#bfe3f2", "#cf4f36"], akatsuki: ["Akatsuki", "#08070a", "#c0302f"], cozy: ["Cozy", "#fbefdc", "#d9785a"], holo: ["Holo", "#020b0c", "#2ff0c8"], hotaru: ["Hotaru", "#030906", "#3ddc84"] };
@@ -42,6 +58,8 @@ const nPass = () => "NX-" + (hash("toi") % 9000 + 1000) + "-" + (hash("passeport
 
 /* ---- Rei parle (le texte s'écrit) ---- */
 let tape = 0;
+function boutonSon() { let b = $("#sonBtn"); if (!b) { b = el("button", { id: "sonBtn", className: "btn ghost sm" }); $(".top").append(b); b.onclick = () => { muet = !muet; try { localStorage.setItem("nx-voyage-muet", muet ? "1" : "0"); } catch (_) { /* rien */ } boutonSon(); if (!muet) son("select", { gain: 0.4 }); }; }
+  b.innerHTML = ic(muet ? "muet" : "son") + (muet ? "Sons coupés" : "Sons"); b.setAttribute("aria-pressed", String(!muet)); }
 function dire(t, e = "sourire") { $("#reiImg").src = REI[e] || REI.sourire; clearInterval(tape); const p = $("#reiTxt"), brut = t.replace(/\*([^*]+)\*/g, "$1"), fin = esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>"); let i = 0;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { p.innerHTML = fin; return; }
   tape = setInterval(() => { i += 2; p.textContent = brut.slice(0, i); if (i >= brut.length) { clearInterval(tape); p.innerHTML = fin; } }, 14); }
@@ -76,7 +94,7 @@ const flaps = (txt, n, cls = "", st = "", k = "") => `<span class="flaps ${cls}"
 function animerFlaps(root) {
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mem = P.vuTab || (P.vuTab = {}); let row = 0;
-  $$(".flaps", root).forEach((f) => { const T = f.dataset.t, k = f.dataset.k, pareil = k && mem[k] === T; if (k) mem[k] = T; if (!pareil) row++;
+  $$(".flaps", root).forEach((f) => { const T = f.dataset.t, k = f.dataset.k, pareil = k && mem[k] === T; if (k) mem[k] = T; if (!pareil) { row++; if (row <= 6 && !calme) for (let j = 0; j < 4; j++) son("hover", { at: row * 0.11 + j * 0.07, rate: 2 + (j % 2) * 0.3, gain: 0.07, lp: 2600 }); }
     $$(".fl", f).forEach((c, i) => { const cible = T[i] || " ";
     if (calme || pareil || cible === " ") { c.textContent = cible; return; }
     let k = 0; const n = 3 + ((i * 7 + row * 3) % 6); const pas = () => { c.classList.remove("go"); void c.offsetWidth; c.classList.add("go"); c.textContent = k < n ? ABC[hash(i + ":" + k + ":" + row) % 36] : cible; if (k++ < n) setTimeout(pas, 65); }; setTimeout(pas, row * 110 + i * 16); }); });
@@ -152,8 +170,8 @@ const cv = { niveau: "regard", duree: "7j", mot: "" };
 function fiche(id) {
   const s = sOf(id), v = P.visas[id], suivi = P.suivis.includes(id); let corps = "";
   if (actif(s)) { const m = reste(v);
-    corps = `${carteEmb(s, v, "Carte d'embarquement", "sort")}${m < 1728e5 ? `<div class="etat alerte"><span style="flex:1">Ton visa expire dans ${mot(m)}.</span><button class="btn sm" data-a="prolonger">Demander une prolongation</button></div>` : ""}
-      <div class="row"><button class="btn" data-a="entrer">${ic("avion")}Embarquer porte ${s.porte}</button>${rg(v.niveau) < 3 ? `<button class="btn ghost" data-a="plus">Demander plus d'accès</button>` : ""}</div>`;
+    corps = `${carteEmb(s, v, "Carte d'embarquement", "sort")}${m < 1728e5 ? `<div class="etat alerte"><span>Ton visa expire dans ${mot(m)}.</span><button class="btn sm" data-a="prolonger">Demander une prolongation</button></div>` : ""}
+      <div class="row"><button class="btn" data-a="entrer">${ic("avion")}Embarquer porte ${s.porte}</button>${rg(v.niveau) < 3 ? `<button class="btn ghost" data-a="plus">Demander plus d'accès</button>` : ""}</div>${(P.visitees || []).includes(id) ? `<p class="rejouer"><button class="lien-btn" data-a="rejouer">Revoir l'embarquement en entier</button></p>` : ""}`;
     dire(m < 1728e5 ? `Ton visa expire bientôt. Je peux demander à ${s.art} de le prolonger.` : `Ta carte d'embarquement pour ${s.nom}. Porte ${s.porte}, on y va ?`, "heureuse"); }
   else if (v && v.statut === "demande") {
     corps = `${visaCodex({ cote: "voy", titre: "Demande de visa · " + s.nom, champs: [["Titulaire", "Toi"], ["Hôte", s.art], ["Envoyée", v.d ? "il y a " + mot(now() - v.d) : "à l'instant"]], niveau: v.niveau, duree: v.duree, qui: "Tu", bas: '<div class="casetamp"><span>En attente de validation</span></div>' })}
@@ -179,7 +197,8 @@ function fiche(id) {
     if (a === "non") { P.visas[id] = { ...P.visas[id], statut: "refuse" }; save(); fiche(id); }
     if (a === "prolonger") { P.visas[id] = { ...P.visas[id], statut: "demande", d: now() }; save(); toast("Demande de prolongation envoyée"); fiche(id); }
     if (a === "plus") { cv.niveau = NIV[rg(P.visas[id].niveau) + 1][0]; cv.duree = P.visas[id].duree; delete P.visas[id]; save(); fiche(id); }
-    if (a === "entrer") { $("#carte").classList.add("dechire"); setTimeout(() => embarquer(s), 550); }
+    if (a === "rejouer") { P.visitees = (P.visitees || []).filter((x) => x !== id); save(); }
+    if (a === "entrer" || a === "rejouer") { son("close", { rate: 1.4, gain: 0.3 }); $("#carte").classList.add("dechire"); setTimeout(() => embarquer(s), 550); }
   };
 }
 // le sceau : le passeport s'ouvre sur la page des sceaux et le nouveau tombe dessus
@@ -194,8 +213,8 @@ function embarquer(s) {
   const t = el("div", { className: "trip", style: `background-image:url(${img(s.ban)})` }); document.body.append(t);
   let tm = 0, etape = 0;
   const suite = () => { clearTimeout(tm); etape++;
-    if (etape === 1) { t.innerHTML = `<div class="controle"><p class="k">Contrôle des passeports · porte ${s.porte}</p><div class="scanpp">${passObj()}<i class="faisceau"></i></div><p class="ctl-ok"><span class="mini-sc">${tampon(s, now(), v.niveau, 46, true)}</span>Visa ${NOMV[v.niveau]} valide · ${v.fin ? "jusqu'au " + new Date(v.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "résident"}</p></div>`; tm = setTimeout(suite, calme ? 900 : 2000); }
-    else if (etape === 2) { t.innerHTML = `<div class="card glass"><img src="${MINA}" alt="Mina"><div><b class="k">Mina · au micro</b><p style="margin-top:4px">Porte ${s.porte}, embarquement terminé. Cap sur ${esc(s.nom)}.</p></div><span class="barre"><i></i></span></div>`; tm = setTimeout(suite, calme ? 900 : 1900); }
+    if (etape === 1) { t.innerHTML = `<div class="controle"><p class="k">Contrôle des passeports · porte ${s.porte}</p><div class="scanpp">${passObj()}<i class="faisceau"></i></div><p class="ctl-ok"><span class="mini-sc">${tampon(s, now(), v.niveau, 46, true)}</span>Visa ${NOMV[v.niveau]} valide · ${v.fin ? "jusqu'au " + new Date(v.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "résident"}</p></div>`; son("open", { rate: 0.6, lp: 1500, gain: 0.35 }); sonScan(1.1, 1.25); tm = setTimeout(suite, calme ? 900 : 2000); }
+    else if (etape === 2) { t.innerHTML = `<div class="card glass"><img src="${MINA}" alt="Mina"><div><b class="k">Mina · au micro</b><p style="margin-top:4px">Porte ${s.porte}, embarquement terminé. Cap sur ${esc(s.nom)}.</p></div><span class="barre"><i></i></span></div>`; son("select", { gain: 0.5 }); son("select", { at: 0.32, rate: 0.75, gain: 0.5 }); tm = setTimeout(suite, calme ? 900 : 1900); }
     else if (etape === 3) { t.remove(); arriveeFx(s, () => { P.route.unshift({ id: s.id, d: now(), t: "ses œuvres" }); save(); aller("visite", { id: s.id, o: "oeuvres", arrive: 1 }); }); }
   };
   // déjà venu : on saute le contrôle et l'annonce, seule l'arrivée se joue
@@ -210,7 +229,8 @@ function arriveeFx(s, fin) {
   const couches = st === "pinceau" ? Array.from({ length: 6 }, (_, i) => `<i class="trait" style="${bg};--i:${i}"></i>`).join("") : st === "futuriste" ? Array.from({ length: 9 }, (_, i) => `<i class="tranche" style="${bg};--i:${i}"></i>`).join("") + '<i class="grille"></i>' : `<i class="fond" style="${bg}"></i>`;
   const poussiere = st === "cozy" || st === "fantasy" ? Array.from({ length: 22 }, (_, i) => `<b style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 0.12}s;--y:${60 + ((i * 13) % 40)}%"></b>`).join("") : "";
   const f = el("div", { className: `arr-fx arr-${st}`, "data-th": s.th, html: `${couches}${poussiere}<div class="arr-t"><small>Arrivée · ${ARR[st]}</small><h2 style="font-family:var(--fd)">${esc(s.nom)}</h2><p>${esc(s.art)}</p></div>` });
-  document.body.append(f); let fait = false; const ok = () => { if (fait) return; fait = true; f.classList.add("sort"); setTimeout(() => f.remove(), 400); fin(); };
+  document.body.append(f); { const [r, lp] = ARRSON[st]; son("open", { rate: r, lp, gain: 0.55 }); son("grant", { at: 1.45, rate: r + 0.2, gain: 0.5 }); }
+  let fait = false; const ok = () => { if (fait) return; fait = true; f.classList.add("sort"); setTimeout(() => f.remove(), 400); fin(); };
   f.onclick = ok; setTimeout(ok, matchMedia("(prefers-reduced-motion: reduce)").matches ? 600 : 2300);
 }
 const ONG = [["oeuvres", "Sa Station", "oeil", 0], ["ecrire", "Lui écrire", "plume", 1], ["coulisses", "Ses coulisses", "rideau", 2], ["ensemble", "Créer ensemble", "mains", 3]];
@@ -302,6 +322,7 @@ function passeport(opt = {}) {
     <div class="row" style="justify-content:center;margin-top:8px"><button class="btn ghost sm" data-a="perso">${ic("reglage")}Personnaliser mon passeport</button></div>
     <section><h2>Carnet de route</h2><ol class="route">${P.route.map((r) => `<li><b>${esc(sOf(r.id).nom)}</b> · <small>${quand(r.d)}</small><br><small>${esc(r.t)}</small></li>`).join("") || '<li class="muted">Le carnet se remplit à chaque voyage.</li>'}</ol></section>
     <details class="essai-d"><summary>Outils d'essai</summary><div class="row"><button class="btn ghost sm" data-a="av">Avancer de 6 jours</button><button class="btn ghost sm" data-a="mt">Revenir à aujourd'hui</button><button class="btn ghost sm" data-a="raz">Tout remettre au départ</button>${P.dec ? `<span class="muted small">+${Math.round(P.dec / 864e5)} jours</span>` : ""}</div></details>`;
+  if (opt.neuf) { son("hover", { rate: 1.6, gain: 0.2 }); son("grant", { at: 0.35, gain: 0.55 }); }
   P.tps.forEach((t) => delete t.neuf); save();
   $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
     const a = b.dataset.a; if (!a) return;
@@ -333,7 +354,7 @@ function guichetTampon(i) {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.n) { c.niveau = b.dataset.n; return rendu(); } if (b.dataset.d) { c.duree = b.dataset.d; return rendu(); }
     if (b.dataset.a === "poser") { b.disabled = true;
-      const z = $("#caseT"); z.classList.add("scanne"); z.innerHTML = '<span>Scan en cours…</span>';
+      const z = $("#caseT"); z.classList.add("scanne"); z.innerHTML = '<span>Scan en cours…</span>'; sonScan(0.9);
       setTimeout(() => { z.innerHTML = tampon({ id: "ta-station", nom: "Ta Station", art: "Toi", th: "neon" }, now(), c.niveau, 112, true); }, 900);
       setTimeout(() => { P.file.splice(i, 1); accueillir(x.nom, x.id, c.niveau, c.duree); P.venus.at(-1).vu.push({ d: now(), t: "est entré·e dans ta Station" }); if (rg(c.niveau) >= 1) P.recues.unshift({ de: x.nom, d: now(), t: "Merci pour le visa ! J'ai hâte de découvrir ta Station." }); save(); f.remove(); toast(`Scan validé : ${x.nom} : ${NOMV[c.niveau]}, ${COURT[c.duree]}`); mini(); inviter(); }, 2300); }
   };
@@ -347,5 +368,5 @@ function personnaliser() {
   rendu(); document.body.append(f);
   f.onclick = (e) => { if (e.target === f || e.target.closest("[data-x]")) { f.remove(); return passeport(); } const b = e.target.closest("[data-cx]"); if (b) { P.cx = b.dataset.cx; save(); mini(); rendu(); } };
 }
-aller("accueil");
+boutonSon(); aller("accueil");
 })();
