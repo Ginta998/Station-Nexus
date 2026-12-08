@@ -18,6 +18,7 @@ export const EQUIPE = {
 // leurs visages : 7 humeurs, et pour chacune la bouche ouverte (_p, quand elle parle) et les yeux fermés (_b, quand elle cligne)
 export const HUMEURS = ["neutre", "sourire", "heureuse", "serieuse", "inquiete", "surprise", "rougit"];
 const BASE = typeof window !== "undefined" && window.__NX_PREVIEW ? "" : "/";
-export const faceUrl = (who, expr = "neutre", v = "") => `${BASE}portraits/equipe/${who}/${HUMEURS.includes(expr) ? expr : "neutre"}${v}.png`;
+// (l'aperçu hors ligne peut fournir les visages déjà chargés dans window.__NX_FACES ; sinon, le fichier)
+export const faceUrl = (who, expr = "neutre", v = "") => { const k = `portraits/equipe/${who}/${HUMEURS.includes(expr) ? expr : "neutre"}${v}.png`; return (typeof window !== "undefined" && window.__NX_FACES && window.__NX_FACES[k]) || BASE + k; };
 export const DEF_HUMEUR = { sayuri: "neutre", rei: "sourire", elise: "sourire", ines: "neutre", mina: "sourire" };
 export const RULE_EQUIPE = "L'Équipe Nexus ne te demandera jamais ton mot de passe ni un code reçu par message. Et elle ne te fera jamais payer dans une conversation : on ne paie que sur la page de paiement de la Station.";
