@@ -109,13 +109,14 @@ var ECOUTE = {
 function pickA(a) { return Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a; }
 
 // ajoute « J'ai une question… » au menu de celle qui parle, et les nœuds des questions (préfixe ap_)
-function ajouterAppels(who, s, creator) {
+function ajouterAppels(who, s, creator, seul) {
   var back = s.nodes.menu ? "menu" : s.nodes.hub ? "hub" : s.nodes.bonjour ? "bonjour" : null;
   if (!back || !APPELLE[who]) return s;
   var nodes = {}; Object.keys(s.nodes).forEach(function (k) { nodes[k] = s.nodes[k]; });
   var aud = creator ? "c" : "v";
   var qs = QUESTIONS.filter(function (q) { return q.aud.indexOf(aud) >= 0; });
-  qs = qs.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5);
+  if (seul) qs = QUESTIONS.filter(function (q) { return q.id === seul; }); // une question précise (le bloc « Une question ? » d'une page)
+  else qs = qs.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5);
   nodes.ap_q = { expr: "sourire", say: ECOUTE[who], choices: qs.map(function (q) { return { me: q.q, go: "ap_" + q.id }; }).concat([{ me: "Non, rien. Merci.", go: back }]) };
   qs.forEach(function (q) {
     var o = q.owner, P = "ap_" + q.id, seq = [];
@@ -138,8 +139,8 @@ function ajouterAppels(who, s, creator) {
   });
   var add = function (k) { var n = nodes[k]; if (!n || !n.choices) return; var cs = n.choices.slice(); cs.splice(Math.max(0, cs.length - 1), 0, { me: "J'ai une question…", go: "ap_q" }); nodes[k] = Object.assign({}, n, { choices: cs }); };
   add(back); if (back !== "bonjour") add("bonjour");
-  var out = {}; Object.keys(s).forEach(function (k) { out[k] = s[k]; }); out.nodes = nodes; return out;
+  var out = {}; Object.keys(s).forEach(function (k) { out[k] = s[k]; }); out.nodes = nodes; if (seul && nodes["ap_" + seul]) out.start = function () { return "ap_" + seul; }; return out;
 }
 
-window.NXEQ_APP = { ajouterAppels: ajouterAppels };
+window.NXEQ_APP = { ajouterAppels: ajouterAppels, QUESTIONS: QUESTIONS };
 })();

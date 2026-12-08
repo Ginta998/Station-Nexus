@@ -22,6 +22,8 @@ import "@/components/equipe/equipe.css";
 const HIDE = ["/salon", "/atelier", "/marketplace", "/essai", "/beta/", "/tour"];
 const whoOf = () => "ines"; // Inès, la conservatrice, accueille sur toute la Station (Rei travaille dans l'Atelier)
 
+// Paramètres › Équipe : « Elles parlent d'elles-mêmes ». Coupé, la bulle ne s'ouvre plus seule (bonjour, annonces) ; le bouton marche toujours.
+export const parleSeule = () => { try { return localStorage.getItem("sx_eq_auto") !== "off"; } catch (_) { return true; } };
 export default function EquipeHost() {
   const { pathname } = useLocation(); const nav = useNavigate();
   const { isAdmin, profile, sfx } = useApp();
@@ -36,7 +38,7 @@ export default function EquipeHost() {
   useEffect(() => {
     const e = () => setEntered(true); const c = (ev) => setCtxKey(ev.detail || null); const p = () => setHidden(localStorage.getItem("sx_cb_hidden") === "1");
     // une annonce de la Station (ex. un module installé) : la personne du lieu la dit dans sa bulle
-    const s = (ev) => { const d = ev.detail || {}; if (!d.text) return; setSay(d); setOpen(true); try { sfx("select"); } catch (_) { /* rien */ } };
+    const s = (ev) => { const d = ev.detail || {}; if (!d.text || !parleSeule()) return; setSay(d); setOpen(true); try { sfx("select"); } catch (_) { /* rien */ } };
     const o = () => { setSay(null); setOuv((k) => k + 1); setOpen(true); }; // l'onglet Nouveautés de la tour (et l'essai d'incursion) ouvre la bulle d'Inès
     window.addEventListener("sx-entered", e); window.addEventListener("sx-cb-context", c); window.addEventListener("sx-cb-pref", p); window.addEventListener("sx-cb-say", s); window.addEventListener("nx-eq-ouvrir", o);
     return () => { window.removeEventListener("nx-eq-ouvrir", o); window.removeEventListener("sx-entered", e); window.removeEventListener("sx-cb-context", c); window.removeEventListener("sx-cb-pref", p); window.removeEventListener("sx-cb-say", s); };
@@ -66,6 +68,7 @@ export default function EquipeHost() {
   // un bonjour, une fois par visite, juste après l'entrée
   useEffect(() => {
     if (!entered || hidden || settings?.cosmic_bunny_enabled === false || (!isAdmin && !sortiesLues)) return undefined; // elle attend de savoir s'il y a du nouveau
+    if (!parleSeule()) return undefined;
     try { if (sessionStorage.getItem("nx-eq-hello") === "1" || !localStorage.getItem("sx_tour_done")) return undefined; sessionStorage.setItem("nx-eq-hello", "1"); } catch (_) { return undefined; }
     const t = setTimeout(() => setOpen(true), 900); return () => clearTimeout(t);
   }, [entered, hidden, !!settings, sortiesLues]); // eslint-disable-line react-hooks/exhaustive-deps

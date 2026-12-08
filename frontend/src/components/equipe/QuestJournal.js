@@ -10,6 +10,7 @@ import { recompenseDe, nomDe, SORTES } from "@/lib/recompenses";
 import { EQUIPE } from "@/data/equipe";
 import { INCURSIONS } from "@/data/equipe/incursions";
 import { emprise, empriseMot, intervalleJours, gestesPourChasser } from "@/lib/vitalite";
+import { lienDe, losanges } from "@/lib/lien";
 import "@/components/equipe/quetes.css";
 
 // Le journal des quêtes (façon FF14) : les quêtes en cours (où aller, l'avancée, la récompense qui attend),
@@ -33,6 +34,12 @@ export default function QuestJournal() {
           <p className="qj-mina">*Mina, à l'oreillette :* « Chaque quête porte sa couleur. Ainsi, vous savez toujours ce que vous acceptez. »</p>
           <ul>{Object.entries(TYPES_QUETE).map(([k, t]) => <li key={k} style={{ "--qt": t.couleur }}><i className="qj-type">{t.nom}</i>{t.desc}</li>)}</ul>
         </details>
+        <h3>LES LIENS</h3>
+        <div className="qj-liens" data-testid="qj-liens">{["mina", "ines", "rei", "elise", "sayuri"].map((w) => { const L = lienDe(m, w); return (
+          <div key={w} className="qj-lien" style={{ "--qt": EQUIPE[w]?.couleur }}><b>{EQUIPE[w]?.nom.split(" ")[0]}</b><span className="mono">{losanges(L.n)} {L.nom}</span>
+            <div className="qj-bar"><i style={{ width: `${Math.round(L.part * 100)}%` }} /></div>
+            <small>{L.suivant ? `Encore ${L.prochain - L.points} avant « ${L.suivant} »` : "Le lien le plus fort"}</small></div>); })}</div>
+        <p className="qj-empty">Le lien grandit avec les conversations, les secrets et les quêtes finies avec elle. Plus il est fort, plus elle se confie.</p>
         <h3>EN COURS ({ec.length}/{MAX_EN_COURS})</h3>
         {!ec.length && <p className="qj-empty">Aucune quête en cours.</p>}
         {ec.map((x) => { const st = x.steps[q[x.id]]; const pa = !!p[x.id]; return (

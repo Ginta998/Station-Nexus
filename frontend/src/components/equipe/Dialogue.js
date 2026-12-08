@@ -13,6 +13,16 @@ import { IoClose, IoPlaySkipBack, IoPause, IoPlay, IoPlaySkipForward } from "rea
 import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
 import "@/components/equipe/equipe.css";
+import { lienDe, noterLien, losanges } from "@/lib/lien";
+
+// le niveau de lien, dans l'en-tête de la bulle (pas pour Punk ni pour le Black Gate)
+const lienVu = (m) => m && m.id && !m.ennemi && !m.robot;
+function LienBadge({ who }) {
+  const m0 = mem(); if (noterLien(m0, who)) memSave(m0);
+  const L = lienDe(m0, who);
+  const t = L.suivant ? `Votre lien : ${L.nom}. Encore ${L.prochain - L.points} pour « ${L.suivant} » (conversations, secrets, quêtes).` : `Votre lien : ${L.nom}. Le plus haut.`;
+  return <> · <span className="eq-lien" title={t} data-testid={`eq-lien-${who}`}>{losanges(L.n)} {L.nom.toUpperCase()}</span></>;
+}
 
 /*
   La bulle de l'Équipe Nexus, à la manière d'un visual novel (ou d'un Fallout) : elle parle, sa réplique s'écrit ;
@@ -102,7 +112,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
     <div className={"eq-bulle" + (inline ? " inline" : "") + (spk !== who ? " guest" : "") + (radio ? " radio" : "") + (m.ennemi ? " ennemi" : "") + (inv && creator && !EQUIPE[who]?.ennemi ? " envahie st" + inv.stade : "")} style={{ "--eq": m.couleur }} role="dialog" aria-label={`${m.nom}, ${m.role}`} data-testid={testid}>
       <div className="eq-head">
         <span className="eq-face" key={spk}><Visage who={spk} expr={expr} talking={!me && !done} /></span>
-        <div className="eq-id"><b>{m.nom}</b><small className="mono">{m.ennemi ? <span className="eq-inconnu">{m.role.toUpperCase()} · HORS ÉQUIPE</span> : radio ? <span className="eq-radio" title="Elle est à son poste, ailleurs dans le vaisseau : elle parle dans l'oreillette">◉ À L'OREILLETTE · {LIEU[spk] || ""}</span> : <>{m.role.toUpperCase()} · <span className="eq-badge" title="Un membre de l'Équipe Nexus : seule la Station peut l'afficher">ÉQUIPE NEXUS</span></>}</small></div>
+        <div className="eq-id"><b>{m.nom}</b><small className="mono">{m.ennemi ? <span className="eq-inconnu">{m.role.toUpperCase()} · HORS ÉQUIPE</span> : radio ? <span className="eq-radio" title="Elle est à son poste, ailleurs dans le vaisseau : elle parle dans l'oreillette">◉ À L'OREILLETTE · {LIEU[spk] || ""}</span> : <>{m.role.toUpperCase()} · <span className="eq-badge" title="Un membre de l'Équipe Nexus : seule la Station peut l'afficher">ÉQUIPE NEXUS</span>{lienVu(m) && <LienBadge who={m.id} />}</>}</small></div>
         {onClose && <button className="eq-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>}
       </div>
       <div className="eq-log" ref={box} aria-live="polite">

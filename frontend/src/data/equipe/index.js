@@ -17,7 +17,8 @@ export const EQUIPE = {
     voix: "La meneuse : lumineuse, professionnelle, impeccable. Elle vouvoie toujours et veut que tout soit parfait." },
   // Punk : le petit robot coursier que Sayuri a construit. Il roule d'un secteur à l'autre du vaisseau et porte les objets
   // (les cinq restent à leur poste pendant le service : elles se parlent à l'oreillette, Punk fait le reste). Il ne dit que « bip ».
-  punk: { id: "punk", nom: "Punk", role: "Le robot de Sayuri : coursier et vigie. Il ne dit que « bip » ; Sayuri, elle, comprend des phrases entières", section: "Partout", couleur: "#8fa3b8", portrait: portraitUrl("mono", "r-default"), robot: true,
+  // Punk ne dit que « bip » ; Sayuri, elle, comprend des phrases entières (comme Groot) et traduit.
+  punk: { id: "punk", nom: "Punk", role: "Le robot de Sayuri : coursier et vigie", section: "Partout", couleur: "#8fa3b8", portrait: portraitUrl("mono", "r-default"), robot: true,
     voix: "Des bips. Un bip court pour oui, deux pour non, trois quand il est content. Il clignote." },
 };
 // Les antagonistes : les Effaceurs du lore (voir la Bible : l'Effacement, les Vidés, les Effaceurs).

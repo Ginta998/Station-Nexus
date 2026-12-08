@@ -30,9 +30,18 @@ window.NXEQ_MINA = {
         { me: "Qui a dessiné l'Équipe ?", go: "credits" },
         { me: "Je me balade, merci.", go: "fin" },
       ] },
+    // « Votre famille ? » : la réponse dépend du lien. Inconnu, elle esquive ; proche, elle parle de l'Équipe ; famille, elle vous y met.
+    famille: { expr: function () { var n = (window.NXEq && NXEq.lien) ? NXEq.lien("mina").n : 0; return n < 2 ? "sourire" : n < 3 ? "serieuse" : n < 5 ? "rougit" : "heureuse"; },
+      say: function () { var n = (window.NXEq && NXEq.lien) ? NXEq.lien("mina").n : 0;
+        if (n < 2) return "*Un sourire parfait, très poli.* Une façon de parler. *elle tourne la page de son carnet* Revenons à vos œuvres, voulez-vous ?";
+        if (n < 3) return "*Elle redresse une étiquette qui n'en avait pas besoin.* J'en ai eu une. Le Grand Noir a mélangé beaucoup de choses. *un temps* Je n'en parle pas au comptoir. Revenez me voir.";
+        if (n < 5) return "Ma famille ? *Elle regarde vers le fond du hall, là où l'oreillette grésille.* Elle travaille ici. Une ingénieure qui laisse traîner ses clés, une Sentinelle qui ne dort pas, une chercheuse qui oublie son thé. Et Inès. *plus bas* Ne leur répétez surtout pas.";
+        return "*Elle referme son carnet. Pour une fois, elle ne range rien.* Elles travaillent ici, toutes les quatre. *un temps* Et vous, un peu, maintenant. Vous revenez. Chez moi, c'est comme ça qu'on entre dans la famille. *elle se racle la gorge* De la tenue. Nous avons des visiteurs."; },
+      next: "menu" },
     decouvre: { expr: "heureuse", say: "Avec plaisir. Ma file de découverte : douze œuvres par jour, choisies une par une. *elle sourit* Je ne laisse rien passer que je n'aurais pas recommandé à ma propre famille.",
       choices: [
         { me: "Montrez-moi votre file.", act: "go:@queue", go: "ok" },
+        { me: "Votre famille ?", go: "famille" },
         { me: "Plutôt des créateurs.", act: "go:creators", go: "ok" },
         { me: "Les sorties qui arrivent ?", act: "go:calendar", go: "ok" },
         { me: "Une autre fois.", go: "menu" },
@@ -63,7 +72,7 @@ window.NXEQ_MINA = {
     eq_elise: { expr: "heureuse", say: "Élise Maren, la chercheuse. Elle invente les artefacts dans son labo et les présente au Nexus Shop : le Carnet, le Manuscrit, la Radio… Elle est douce comme un thé au jasmin, et elle sait des choses qu'elle ne dit pas. *Elle touche son oreillette.* « Élise, un mot pour notre invité ? »", next: "eq_elise_o" },
     eq_elise_o: { who: "elise", expr: "sourire", say: "*Une tasse qu'on pose.* Bonjour. Prends ton temps, rien ne presse. Viens voir mes artefacts au Shop un de ces jours.", next: "equipe" },
     credits: { expr: "sourire", say: "*Mina ouvre son carnet à la lettre C.* Toujours citer les artistes, c'est la première règle du Nexus. Les portraits de l\'Équipe Nexus : The Spec-Tacular Pack, par Fritzenko. Les visages des Effaceurs : Noir 1-bit Portraits et Pixel Portraits (Game Boy), par JJ99. Punk : Robot Lowbit Animated Pixel Art Portraits, par Digx7. Merci à eux.", next: "menu" },
-    vision: { expr: "heureuse", say: "Avec plaisir. D'où nous venons, ce que nous construisons, et ce qui arrive. *elle ouvre une porte, au fond du hall* Par ici, j'ai préparé une salle exprès.", choices: [{ me: "Je vous suis.", act: "go:vision", go: "ok" }, { me: "Une autre fois.", go: "menu" }] },
+    vision: { expr: "heureuse", say: "Avec plaisir. Ce que fait Station Nexus, pour qui, et pourquoi. *elle ouvre une porte, au fond du hall* Par ici : j'ai préparé une salle exprès. Et si une question vous vient en route, posez-la-moi.", choices: [{ me: "Je vous suis.", act: "go:mission", go: "ok" }, { me: "Une autre fois.", go: "menu" }] },
     quetes: { expr: "serieuse", say: "Les quêtes, ce sont les histoires de l'Équipe que vous vivez avec nous. Chacune porte une couleur : rouge, l'Histoire, la grande ; bleu, les secondaires ; or, la Forge, quand Élise fabrique un artefact pour vous ; turquoise, Apprendre ; violet, les temporaires, qui ne restent que quelques jours. *elle referme son carnet* Une à la fois, de préférence. Et rien ne presse, sauf les violettes.", next: "menu" },
     perso: { expr: "sourire", say: "La guide du Marketplace. *elle ajuste sa veste* Et, d'après Rei, « la cheffe ». Je n'ai rien demandé. Quelqu'un devait s'assurer que tout soit en ordre.",
       choices: [

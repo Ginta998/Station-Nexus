@@ -4,6 +4,9 @@ import { useLocation } from "react-router-dom";
 import { mem, memSave, adapt } from "@/components/equipe/memoire";
 import { INCURSIONS, GESTES, BESOIN, dansFenetre } from "@/data/equipe/incursions";
 import { ABSENCE, RAPPEL } from "@/data/equipe/rature";
+// Punk ne dit que « bip », et Sayuri le comprend toujours. Quand le Black Gate approche, ses bips se brouillent.
+const PUNK_BROUILLE = ["*Punk s'arrête net. Ses voyants clignotent dans le désordre.*\n« Bip… b-krr… biiiiip… zzt. »", "*Punk recule de deux roues.*\n« Bi… bi-bi-bi… krrrr. Bip ? »", "*Punk tourne sur lui-même, une fois.*\n« Bzzt. B… bip. Biiiiii— »"];
+const SAYURI_PERDUE = ["*Dans l'oreillette, la voix de Sayuri, plus basse :*\n« Punk ? Répète. … Je ne te comprends plus. »\n*Un temps.*\n« Ils sont là. »", "*Sayuri, à l'oreillette :*\n« Ce n'est pas une panne. Il me parle, et je n'entends que du bruit. »\n« Ça ne m'arrive jamais. Ils sont entrés. »"];
 import { BLACKGATE_URL } from "@/data/equipe/blackgate";
 import { setIncursion, modeEssai, essaiRapide } from "@/lib/incursionEtat";
 import { peutVenir, gestesPourChasser, cedes } from "@/lib/vitalite";
@@ -87,7 +90,11 @@ export default function Incursion() {
       setX(i); setN(g); setFin(false); setOuvert(true);
       t0.current = Date.now(); setStade(0);
       const abs = m.incJ && m.incJ.id === i.id && m.incJ.abs;
-      setLigne(abs ? { who: i.ennemi, say: ABSENCE.replace("{j}", abs) } : cedes(m, i.ennemi) && RAPPEL[i.ennemi] ? { who: i.ennemi, say: RAPPEL[i.ennemi] } : { who: i.arrive.who, say: adapt(i.arrive.say, i.arrive.who, m), radio: true });
+      const premiere = abs ? { who: i.ennemi, say: ABSENCE.replace("{j}", abs) } : cedes(m, i.ennemi) && RAPPEL[i.ennemi] ? { who: i.ennemi, say: RAPPEL[i.ennemi] } : { who: i.arrive.who, say: adapt(i.arrive.say, i.arrive.who, m), radio: true };
+      // l'alarme, c'est Punk : ses bips se brouillent, et Sayuri, qui le comprend toujours, ne le comprend plus
+      setLigne({ who: "punk", say: PUNK_BROUILLE[Math.floor(Math.random() * PUNK_BROUILLE.length)], radio: true });
+      setTimeout(() => { if (xr.current?.id === i.id) setLigne({ who: "sayuri", say: SAYURI_PERDUE[Math.floor(Math.random() * SAYURI_PERDUE.length)], radio: true }); }, 2600);
+      setTimeout(() => { if (xr.current?.id === i.id) setLigne((l) => (l && (l.who === "sayuri" || l.who === "punk") ? premiere : l)); }, 6200);
       playVoix(i.arrive.who, "blip", "", true); setTimeout(() => playVoix(i.ennemi, "aspire"), 900);
       // s'il y a une bulle de l'Équipe ouverte (ou si l'essai le demande), il y entre
       let ouvrir = !!document.querySelector(".eq-bulle"); try { if (sessionStorage.getItem("nx-inc-ouvrir") === "1") { sessionStorage.removeItem("nx-inc-ouvrir"); ouvrir = true; } } catch (_) { /* rien */ }

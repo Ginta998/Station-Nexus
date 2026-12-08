@@ -1,6 +1,21 @@
 {
- "version": "1.6.5",
+ "version": "1.6.6",
  "patches": [
+  {
+   "v": "1.6.6",
+   "date": "2026-12-08",
+   "title": "Notre mission, le niveau de lien, et Punk qui se brouille",
+   "groups": {
+    "Nouveau": [
+     "La page publique « Vision » devient « Notre mission » (la tour garde sa Vision) et se refait en grand : un mur d'œuvres qui défile, des titres en Yuji Syuku qui apparaissent mot à mot, des sections qui se révèlent au défilement, les cinq héroïnes, et un bloc « Une question ? » : un clic, et Mina répond ou appelle celle qui sait.",
+     "Le niveau de lien avec chacune (Inconnu·e, De passage, Habitué·e, Proche, Confident·e, Famille) : il grandit avec les conversations, les secrets et les quêtes finies. Il s'affiche dans l'en-tête de leur bulle et dans le journal des quêtes, avec ce qu'il reste avant le suivant.",
+     "« Votre famille ? » chez Mina : sa réponse dépend du lien. Elle esquive, puis se livre un peu, puis parle de l'Équipe, puis vous y met.",
+     "Quand le Black Gate entre, l'alarme, c'est Punk : ses bips se brouillent, et Sayuri, qui le comprend toujours, ne le comprend plus.",
+     "Mina annonce les sorties des Stations que vous suivez, une fois par sortie.",
+     "Paramètres › Équipe › « Elles parlent d'elles-mêmes » : coupé, aucune bulle ne s'ouvre seule (bonjour, annonces, Mina, Élise) ; leur portrait marche toujours."
+    ]
+   }
+  },
   {
    "v": "1.6.5",
    "date": "2026-12-08",

@@ -167,14 +167,14 @@
   // La bulle : sa réplique s'écrit, la suite vient seule (toucher accélère), on répond en choisissant
   function dialogue(who, script, ctx, o) {
     var m = EQ[who]; var b = document.createElement("div"); b.className = "nxq-b"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", m.nom + ", " + m.role);
-    b.innerHTML = '<div class="nxq-h"><span class="nxq-f"></span><div class="nxq-id"><b>' + esc(m.nom) + '</b><small>' + esc(m.role) + ' · <i>Équipe Nexus</i></small></div><button class="nxq-x" aria-label="Fermer">✕</button></div><div class="nxq-log" aria-live="polite"></div><div class="nxq-ch"></div>';
+    b.innerHTML = '<div class="nxq-h"><span class="nxq-f"></span><div class="nxq-id"><b>' + esc(m.nom) + '</b><small>' + esc(m.role) + ' · <i>Équipe Nexus</i>' + lienHTML(who) + '</small></div><button class="nxq-x" aria-label="Fermer">✕</button></div><div class="nxq-log" aria-live="polite"></div><div class="nxq-ch"></div>';
     var V = visage(who), curSpk = who; b.querySelector(".nxq-f").appendChild(V.el);
     // le vaisseau est grand : une autre qui intervient est à son poste et parle dans l'oreillette (sauf scène « ici »)
     var LIEUX = { mina: "Marketplace", ines: "Anneau des Stations", elise: "Labo d'Élise", rei: "Atelier", sayuri: "Tour de contrôle" }, hereNow = false;
     function speaker(spk) {
       if (spk === curSpk) return; curSpk = spk; var mm = EQ[spk] || m; V.stop();
       var f = b.querySelector(".nxq-f"); f.innerHTML = ""; V = visage(spk); f.appendChild(V.el); f.style.animation = "none"; void f.offsetWidth; f.style.animation = "";
-      b.querySelector(".nxq-id b").textContent = mm.nom; var enn = !!(EQ[spk] && EQ[spk].mono); b.classList.toggle("ennemi", enn); b.querySelector(".nxq-id small").innerHTML = enn ? esc(mm.role) + " · <i>Black Gate</i>" : spk !== who && !hereNow && spk !== "punk" ? "◉ À l'oreillette · " + esc(LIEUX[spk] || "") : esc(mm.role) + " · <i>Équipe Nexus</i>"; b.classList.toggle("radio", spk !== who && !hereNow && spk !== "punk"); b.style.setProperty("--nxq-c", mm.c);
+      b.querySelector(".nxq-id b").textContent = mm.nom; var enn = !!(EQ[spk] && EQ[spk].mono); b.classList.toggle("ennemi", enn); b.querySelector(".nxq-id small").innerHTML = enn ? esc(mm.role) + " · <i>Black Gate</i>" : spk !== who && !hereNow && spk !== "punk" ? "◉ À l'oreillette · " + esc(LIEUX[spk] || "") : esc(mm.role) + " · <i>Équipe Nexus</i>" + lienHTML(spk); b.classList.toggle("radio", spk !== who && !hereNow && spk !== "punk"); b.style.setProperty("--nxq-c", mm.c);
     }
     var act = function (a) { if (!a) return; if (String(a).indexOf("seen:") === 0) { markSeen(String(a).slice(5)); return; } o.onAction && o.onAction(a); };
     var log = b.querySelector(".nxq-log"), ch = b.querySelector(".nxq-ch"), timers = [];
@@ -265,7 +265,15 @@
       var prev = o.onAction; o.onAction = function (a) { if (a === "cta" && opt.cta) opt.cta[1](); else if (prev) prev(a); };
       open(s, {}); o.onAction = prev; }
     V.set("sourire", false);
-    return { open: open, close: close, say: say, get isOpen() { return !!cur; }, el: root };
+    // Paramètres › Équipe › « Elles parlent d'elles-mêmes » : coupé, elles n'ouvrent plus leur bulle seules (le bouton, lui, marche toujours)
+    function auto() { try { return localStorage.getItem("sx_eq_auto") !== "off"; } catch (e) { return true; } }
+    return { open: function (s, c) { if (auto()) open(s, c); }, ouvrir: open, close: close, say: function (t, op) { if (auto() || (op && op.force)) say(t, op); }, get isOpen() { return !!cur; }, el: root };
   }
-  window.NXEq = { fab: fab, face: face, EQ: EQ, mem: mem };
+  function lienHTML(w) { if (!EQ[w] || EQ[w].mono || w === "punk") return ""; var L = lien(w);
+    return ' · <span class="nxq-lien" title="Votre lien' + (L.suivant ? " (encore " + (L.prochain - L.points) + " avant « " + L.suivant + " »)" : "") + '">' + "◆◆◆◆◆".slice(0, L.n) + "◇◇◇◇◇".slice(0, 5 - L.n) + " " + esc(L.nom.toUpperCase()) + "</span>"; }
+  // le niveau de lien (même règle que src/lib/lien.js ; la Station y recopie ses points dans m.lienP)
+  var NIV = [[0, "Inconnu·e"], [3, "De passage"], [8, "Habitué·e"], [16, "Proche"], [28, "Confident·e"], [45, "Famille"]];
+  function lien(who) { var m = mem(); var p = Math.max((m.talks || {})[who] || 0, (m.lienP || {})[who] || 0), n = 0;
+    NIV.forEach(function (x, i) { if (p >= x[0]) n = i; }); return { n: n, nom: NIV[n][1], points: p, suivant: NIV[n + 1] ? NIV[n + 1][1] : null, prochain: NIV[n + 1] ? NIV[n + 1][0] : null }; }
+  window.NXEq = { fab: fab, face: face, EQ: EQ, mem: mem, lien: lien };
 })();
