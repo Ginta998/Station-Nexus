@@ -479,3 +479,41 @@ export function playPageTurn(kind = "livre", dir = 1) {
   for (let i = 0; i < 3; i++) noise(c, d, { at: 0.1 + r() * 0.15, dur: 0.012 + r() * 0.008, gain: 0.006 + r() * 0.006, f: 1800 + r() * 1200, q: 1.4, attack: 0.004 });
   tone(c, d, { f: 140, f2: 70, at: 0.25, dur: 0.07, gain: 0.022, attack: 0.008, lp: 400 });
 }
+
+/* ---- La voix de l'Équipe (sound design des dialogues) ----
+   Un petit son doux pendant qu'elle parle (une syllabe toutes les trois lettres, jamais dans les gestes entre astérisques),
+   une couleur par personne, un accent selon l'expression (surprise, joie, inquiétude, gêne), un tic quand tu réponds,
+   une clochette quand une quête avance ou qu'un secret s'ouvre. Très bas, filtré, sans aigus : ça accompagne, ça ne fatigue pas.
+   Suit le volume et le silence de la Station ; se règle à part dans les réglages (« sx_voix » : 0 = coupée). */
+const VOIX = {
+  sayuri: { f: 196, type: "sine", lp: 900, k: 0.9 },      // grave, brève
+  rei: { f: 330, type: "triangle", lp: 1500, k: 1 },      // vive, un peu cabossée
+  elise: { f: 262, type: "sine", lp: 1200, k: 0.9 },      // ronde, chaude
+  ines: { f: 247, type: "triangle", lp: 1100, k: 0.85 },  // nette
+  mina: { f: 294, type: "sine", lp: 1700, k: 0.95 },      // claire, lumineuse
+};
+const voixNiveau = () => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : Math.max(0, Math.min(1.5, +v)); } catch (_) { return 1; } };
+let lastBlip = 0;
+export function playVoix(who, ev = "blip", ch = "") {
+  if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
+  const lvl = voixNiveau(); if (!lvl) return;
+  const c = getCtx(); if (!c) return;
+  const v = VOIX[who] || VOIX.ines; const d = out(c); const k = v.k * lvl;
+  if (ev === "blip") {
+    const now = performance.now(); if (now - lastBlip < 55) return; lastBlip = now;
+    // la hauteur suit un peu la lettre : les voyelles chantent, les consonnes tapent
+    const voy = /[aeiouyàâéèêëîïôöùûü]/i.test(ch); const off = ((ch.toLowerCase().charCodeAt(0) || 97) % 5) * 0.03;
+    tone(c, d, { type: v.type, f: jitter(v.f * (voy ? 1.12 + off : 1 + off), 0.05), dur: voy ? 0.055 : 0.035, gain: 0.03 * k, attack: 0.004, lp: v.lp });
+    return;
+  }
+  if (ev === "surprise") { tone(c, d, { type: "sine", f: v.f * 1.5, f2: v.f * 2.2, dur: 0.16, gain: 0.04 * k, attack: 0.006, lp: 2200 }); return; }
+  if (ev === "heureuse" || ev === "sourire") { tone(c, d, { f: v.f * 2, dur: 0.18, gain: 0.025 * k, attack: 0.01, lp: 2400 }); tone(c, d, { f: v.f * 2.52, at: 0.07, dur: 0.22, gain: 0.022 * k, attack: 0.01, lp: 2400 }); return; }
+  if (ev === "inquiete") { tone(c, d, { type: "sine", f: v.f * 1.2, f2: v.f * 0.9, dur: 0.24, gain: 0.03 * k, attack: 0.02, lp: 1200 }); return; }
+  if (ev === "rougit") { tone(c, d, { type: "triangle", f: v.f * 1.6, dur: 0.05, gain: 0.022 * k, lp: 1600 }); tone(c, d, { type: "triangle", f: v.f * 1.7, at: 0.08, dur: 0.05, gain: 0.018 * k, lp: 1600 }); return; }
+  if (ev === "choix") { tone(c, d, { type: "triangle", f: 880, f2: 660, dur: 0.06, gain: 0.025 * lvl, attack: 0.003, lp: 2000 }); noise(c, d, { dur: 0.015, gain: 0.02 * lvl, f: 2400, q: 2 }); return; }
+  if (ev === "entre") { sweep(c, d, { dur: 0.3, gain: 0.02 * lvl, from: 400, to: 1400, q: 0.8 }); tone(c, d, { f: v.f * 2, at: 0.16, dur: 0.24, gain: 0.02 * k, attack: 0.02, lp: 2000 }); return; }
+  if (ev === "quete" || ev === "secret") {
+    [1, 1.26, 1.5, 2].forEach((m, i) => tone(c, d, { f: 523.25 * m, at: i * 0.08, dur: 0.9, gain: 0.018 * lvl, attack: 0.02, lp: 2600 }));
+    if (ev === "secret") tone(c, d, { f: 130.8, dur: 1, gain: 0.04 * lvl, attack: 0.06, lp: 300 });
+  }
+}

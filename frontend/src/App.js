@@ -66,6 +66,7 @@ import { getSettings, listCreations, listCategories, posterUrl, hit } from "@/li
 import { INTROS } from "@/lib/intro";
 import { StartupRedirect, startTarget } from "@/components/Startup";
 import { useQueryClient } from "@tanstack/react-query";
+import TourCode from "@/components/TourCode";
 
 const markEntered = () => { sessionStorage.setItem("sx_entered", "1"); window.dispatchEvent(new Event("sx-entered")); };
 
@@ -187,6 +188,7 @@ function App() {
           <VisitHit />
           <StartupRedirect />
           <EntreeStation />
+          <TourCode />
           <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/" element={<Home />} />

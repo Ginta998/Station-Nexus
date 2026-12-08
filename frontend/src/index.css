@@ -3830,3 +3830,20 @@ body.at-carnet-full .sx-cyber,html.ax-reading .sx-cyber,body.at-carnet-full .cb-
 .nx-sec-ov .sec-console h1{font-size:clamp(28px,5vw,40px)}
 .nx-sec-wait{position:fixed;inset:0;display:grid;place-items:center;letter-spacing:.3em;color:var(--brand)}
 body:has(.eqa [data-testid=eqa-bulle]) .at-arrive{display:none}
+/* Rei à la place de Bunny dans le terminal de bord */
+.bn-rei{display:inline-block;flex-shrink:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--brand) 28%,transparent),var(--surface,#111) 72%);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 40%,transparent)}
+.bn-rei .eq-visage{width:100%;height:100%;object-fit:cover;object-position:50% 8%;transform:scale(1.35);transform-origin:50% 0}
+.bn-av.bn-av-rei{background:none;box-shadow:none;padding:0}
+/* le clavier de la tour de contrôle (admin) */
+.tcode{position:fixed;inset:0;z-index:9990;display:grid;place-items:center;background:rgba(4,6,12,.72);backdrop-filter:blur(6px);padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
+.tcode-box{width:min(300px,100%);padding:22px 20px 16px;border-radius:18px;background:linear-gradient(180deg,rgba(20,24,38,.96),rgba(10,12,20,.98));border:1px solid color-mix(in srgb,var(--brand,#7cf) 40%,transparent);box-shadow:0 0 40px -10px var(--brand,#7cf);text-align:center;color:#e9eefc}
+.tcode-box.err{animation:tcodeNo .4s}
+@keyframes tcodeNo{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.tcode-k{font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.18em;opacity:.7;margin:0 0 14px}
+.tcode-dots{display:flex;justify-content:center;gap:14px;margin-bottom:18px}
+.tcode-dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--brand,#7cf) 70%,#fff)}
+.tcode-dots i.on{background:var(--brand,#7cf);box-shadow:0 0 10px var(--brand,#7cf)}
+.tcode-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tcode-pad button{height:54px;border-radius:12px;font-size:20px;font-family:var(--font-mono,monospace);color:inherit;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.tcode-pad button:active{background:color-mix(in srgb,var(--brand,#7cf) 30%,transparent)}
+.tcode-x{margin-top:12px;background:none;border:0;color:inherit;opacity:.65;font-size:13px;padding:8px}

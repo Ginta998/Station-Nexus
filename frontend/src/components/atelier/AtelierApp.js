@@ -36,6 +36,7 @@ import { ContextMenuHost, itemDrop } from "@/components/atelier/ContextMenu";
 import { dropToUniverse } from "@/components/atelier/itemActions";
 import { ShortcutBar, runShortcut } from "@/components/atelier/Shortcuts";
 import BunnyBrains from "@/components/atelier/BunnyBrains";
+import BunnyPanel from "@/components/atelier/BunnyPanel";
 import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
 import OeuvreView from "@/components/atelier/OeuvreView";
@@ -106,6 +107,7 @@ export default function AtelierApp({ onLeave }) {
     document.addEventListener("scroll", on, { capture: true, passive: true }); return () => document.removeEventListener("scroll", on, { capture: true });
   }, [bnMode]);
   const [brains, setBrains] = useState(false);
+  const [ia, setIa] = useState(false); // le terminal de Rei (l'IA de l'Atelier, ex-Bunny)
   const [focusMode, setFocusMode] = useState(() => window.location.hash === "#focus");
   const radio = useRadio(at);
   const [radioMini, setRadioMini] = useState(() => { try { return localStorage.getItem("nx-radio-mini") === "1"; } catch { return false; } });
@@ -270,7 +272,8 @@ export default function AtelierApp({ onLeave }) {
       {!focusMode && !radioMini && <RadioBar radio={radio} onOpen={() => go({ name: "radio" })} onMini={() => setRadioSmall(true)} />}
       {palette && <CommandPalette {...ctx} onClose={() => setPalette(false)} newUniverse={() => { setPalette(false); setUForm({}); }} />}
       {/* Rei, l'ingénieure de bord, à la place de Bunny : elle connaît ton pseudo, te dit ce qui t'attend, t'emmène où tu veux */}
-      <EquipeAtelier docked={!!navHub} at={at} open={bunny} setOpen={setBunny} pseudo={profile?.name || ""} onAction={(a) => { if (!a) return; if (a === "securite") window.dispatchEvent(new Event("nx-securite")); else if (a === "focus") { sfx("select"); setFocusMode(true); setBunny(false); } else if (a === "search") { setPalette(true); setBunny(false); } else if (a.startsWith("go:")) go({ name: a.slice(3) }); }} />
+      {!ia && <EquipeAtelier docked={!!navHub} at={at} open={bunny} setOpen={setBunny} pseudo={profile?.name || ""} onAction={(a) => { if (!a) return; if (a === "securite") window.dispatchEvent(new Event("nx-securite")); else if (a === "focus") { sfx("select"); setFocusMode(true); setBunny(false); } else if (a === "search") { setPalette(true); setBunny(false); } else if (a === "ia") { setBunny(false); setIa(true); } else if (a.startsWith("go:")) go({ name: a.slice(3) }); }} />}
+      {ia && <BunnyPanel at={at} universeId={view.name === "universe" ? view.id : null} onClose={() => setIa(false)} openBrains={() => setBrains(true)} />}
       {brains && <BunnyBrains onClose={() => setBrains(false)} />}
       {focusMode && <FocusView at={at} onClose={() => setFocusMode(false)} />}
       {navHub && !bunny && !brains && <MobileLauncher ctx={ctx} view={view} onLeave={onLeave} onBunny={() => { sfx("select"); setBunny(true); }} onFocus={() => { sfx("select"); setFocusMode(true); }} onSearch={() => setPalette(true)} bunny={bunny} focusMode={focusMode} />}

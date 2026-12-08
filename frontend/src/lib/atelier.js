@@ -11,13 +11,13 @@ const pollJob = async (start) => {
   for (let i = 0; i < 150; i++) {
     await new Promise((r) => setTimeout(r, 1600));
     const j = await get(`/atelier/bunny/jobs/${id}`).catch((e) => {
-      if (e?.response?.status === 404) return { status: "error", error: "Bunny a été interrompue par un redémarrage de la station. Réessaie !" };
+      if (e?.response?.status === 404) return { status: "error", error: "Rei a été interrompue par un redémarrage de la station. Réessaie !" };
       throw e;
     });
     if (j.status === "done") return j.result;
     if (j.status === "error") throw Object.assign(new Error(j.error), { response: { data: { detail: j.error } } });
   }
-  throw Object.assign(new Error("timeout"), { response: { data: { detail: "Bunny met trop de temps à répondre, réessaie dans un instant." } } });
+  throw Object.assign(new Error("timeout"), { response: { data: { detail: "Rei met trop de temps à répondre, réessaie dans un instant." } } });
 };
 
 export const atelierApi = {

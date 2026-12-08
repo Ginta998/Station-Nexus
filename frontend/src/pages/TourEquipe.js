@@ -132,10 +132,10 @@ export default function TourEquipe() {
         </div>); })}</div>
 
       <h3 className="tq-h">Les quêtes</h3>
-      <p className="tq-sub">Un « ! » apparaît sur celle qui a besoin de toi. Une quête à la fois ; la suivante attend au moins une nuit. Chaque étape se joue chez une autre. Les plus longues demandent des choix : ils changent la suite, et on t'en reparle plus tard.</p>
+      <p className="tq-sub">Un « ! » apparaît sur celle qui a besoin de toi. Une quête à la fois ; la suivante attend au moins une nuit. Chaque étape se joue chez une autre. Les plus longues demandent des choix : ils changent la suite, et on t'en reparle plus tard. Chaque quête finie donne une récompense (un ticket dans l'album, parfois un titre ou un thème qui apparaît dans tes thèmes). Toutes demandent d'être le créateur de la Station ; Rei tient le journal (« Mon journal de quêtes ? »).</p>
       <div className="tq-list">{QUETES.map((q) => { const st = (m.q || {})[q.id]; return (
         <div key={q.id} className={"tq-row" + (st === "fin" ? " vu" : "")} style={{ "--eq": EQUIPE[q.steps[0].who]?.couleur }}>
-          <span className="tq-dot" /><b>{q.titre}</b><small>{q.resume}</small>
+          <span className="tq-dot" /><b>{q.titre}{q.type === "secondaire" && <i className="tq-sec"> · secondaire</i>}</b><small>{q.resume}<br /><span className="tq-quand">Quand : {q.quand || "—"}{q.recompense && <> · Récompense : {[q.recompense.ticket && `ticket « ${q.recompense.ticket} »`, q.recompense.titre && `titre « ${q.recompense.titre} »`, q.recompense.theme && `thème ${q.recompense.theme}`].filter(Boolean).join(", ")}</>}</span></small>
           <em>{st === "fin" ? "finie" : typeof st === "number" ? `étape ${st + 1}/${q.steps.length}` : "pas commencée"}</em>
           <span className="tq-steps">{q.steps.map((s, i) => <button key={i} title={`Étape ${i + 1} · chez ${EQUIPE[s.who]?.nom.split(" ")[0]}`} onClick={() => setPlay({ who: s.who, nodes: s.nodes, start: "a", kp: `q_${q.id}_${i}` })}>{i + 1}</button>)}</span>
         </div>); })}</div>

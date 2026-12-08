@@ -20,6 +20,20 @@
   function rich(t) { var x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return esc(x).replace(/\*([^*]*)\*/g, function (_, g) { return g ? '<em class="nxq-act">' + g + "</em>" : ""; }); }
   // tu ou vous (⟨tu¦vous⟩) : selon la préférence enregistrée, sinon l'habitude de chacune
   var DEF_ADR = { sayuri: "tu", rei: "tu", elise: "tu", ines: "vous", mina: "vous" };
+  // la voix (comme dans la Station) : un petit son doux toutes les trois lettres, jamais dans les gestes ; « sx_voix » = 0 la coupe
+  var VX = { sayuri: [196, "sine", 900], rei: [330, "triangle", 1500], elise: [262, "sine", 1200], ines: [247, "triangle", 1100], mina: [294, "sine", 1700] }, AC = null, lastV = 0;
+  function voix(who, ch) {
+    try {
+      var lv = localStorage.getItem("sx_voix"); lv = lv == null ? 1 : +lv; if (!lv) return;
+      var now = Date.now(); if (now - lastV < 55) return; lastV = now;
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+      var v = VX[who] || VX.ines, voy = /[aeiouyàâéèêëîïôöùûü]/i.test(ch), t0 = AC.currentTime;
+      var o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
+      o.type = v[1]; o.frequency.value = v[0] * (voy ? 1.12 : 1) * (1 + (Math.random() - 0.5) * 0.05); f.type = "lowpass"; f.frequency.value = v[2];
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.045 * lv, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (voy ? 0.055 : 0.035));
+      o.connect(f); f.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + 0.08);
+    } catch (e) { /* sans son */ }
+  }
   function adapt(t, who) { if (!t || String(t).indexOf("⟨") < 0) return t; var a; try { a = (JSON.parse(localStorage.getItem("sx_eq_mem") || "{}").adr || {})[who]; } catch (e) { a = null; } var tu = (a || DEF_ADR[who] || "tu") === "tu"; return String(t).replace(/⟨([^¦⟩]*)¦([^⟩]*)⟩/g, function (_, x, y) { return tu ? x : y; }); }
   var pick = function (v, ctx) { var x = typeof v === "function" ? v(ctx) : v; return Array.isArray(x) ? x[Math.floor(Math.random() * x.length)] : x || ""; };
   var fn = function (v, ctx) { return typeof v === "function" ? v(ctx) : v; };
@@ -148,9 +162,12 @@
     var later = function (f, ms) { var t = setTimeout(f, ms); timers.push(t); return t; };
     b.querySelector(".nxq-x").onclick = function () { o.onClose && o.onClose(); };
     function trim() { var ps = [].slice.call(log.children); ps.slice(0, -3).forEach(function (x) { x.remove(); }); ps.slice(-3, -1).forEach(function (x) { x.classList.add("old"); }); }
-    function type(p, t, speed, html, done) {
+    var curSpk = null;
+    function typeV(p, t, speed, html, done) { type(p, t, speed, html, done, curSpk); }
+    function type(p, t, speed, html, done, who) {
       if (calm()) { p.innerHTML = html(t); done(); return; }
-      var i = 0, k = setInterval(function () { i++; p.innerHTML = html(t.slice(0, i)) + '<i class="nxq-car"></i>'; log.scrollTop = 1e6; if (i >= t.length) { clearInterval(k); p.innerHTML = html(t); done(); } }, speed);
+      var star = false, nb = 0;
+      var i = 0, k = setInterval(function () { i++; if (who) { var c1 = t.charAt(i - 1); if (c1 === "*") star = !star; else if (!star && /[A-Za-zÀ-ÿ0-9]/.test(c1) && (nb++ % 3 === 0)) voix(who, c1); } p.innerHTML = html(t.slice(0, i)) + '<i class="nxq-car"></i>'; log.scrollTop = 1e6; if (i >= t.length) { clearInterval(k); p.innerHTML = html(t); done(); } }, speed);
       p.onclick = function () { if (i < t.length) { clearInterval(k); i = t.length; p.innerHTML = html(t); done(); } };
     }
     var PAUSE = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>', PLAY = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>';
@@ -176,7 +193,8 @@
       if (spk !== who) p.innerHTML = ""; p.dataset.who = spk;
       V.set(expr, true); o.onMood && o.onMood(spk === who ? expr : "surprise", spk === who);
       var tag = spk !== who ? '<span class="nxq-who" style="color:' + (EQ[spk] || m).c + '">' + esc((EQ[spk] || m).nom.split(" ")[0].toUpperCase()) + "</span>" : "";
-      type(p, line, 17, function (s) { return tag + rich(s); }, function () {
+      curSpk = spk;
+      typeV(p, line, 17, function (s) { return tag + rich(s); }, function () {
         V.set(expr, false); o.onMood && o.onMood(spk === who ? expr : "sourire", false);
         var cs = (N.choices || []).filter(function (c) { return !c.if || c.if(ctx); });
         if (cs.length && hist.length > 1) ch.appendChild(ctlRow());

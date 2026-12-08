@@ -161,6 +161,7 @@ function route(method, path, params, body) {
     if (b === "me" || b === "login" || b === "register" || b === "google" || b === "claim-admin") return { user: USER, token: "preview" };
     if (b === "sync") return { ok: true };
   }
+  if (a === "sorties") { const c = db.creations[0]; const t = new Date(Date.now() - 864e5).toISOString(); return { recent: c ? [{ id: c.id, titre: c.title || "Œuvre", unit: "chapter", index: 3, title: "La porte ronde", at: t }] : [], next: c ? { id: c.id, titre: c.title || "Œuvre", unit: "chapter", index: 4, title: "", at: new Date(Date.now() + 5 * 864e5).toISOString() } : null }; }
   if (a === "creations") {
     if (!b) {
       if (get) { const cat = params && params.category; return db.creations.filter((x) => !cat || x.category === cat).sort((x, y) => (x.order || 0) - (y.order || 0)); }
@@ -210,7 +211,7 @@ function route(method, path, params, body) {
     if (b === "bunny") {
       if (c === "mind") return { profile: "", memories: [], proposals: [] };
       if (c === "briefing") return get ? { text: "", created_at: "" } : { job_id: "j" };
-      if (c === "jobs") return { status: "done", result: { reply: "Bunny n'est pas branchée dans l'aperçu.", text: "Bunny n'est pas branchée dans l'aperçu." } };
+      if (c === "jobs") return { status: "done", result: { reply: "Le terminal de Rei n'est pas branché dans l'aperçu.", text: "Le terminal de Rei n'est pas branché dans l'aperçu." } };
       if (c === "chat") return { job_id: "j" };
       return get ? [] : { ok: true };
     }

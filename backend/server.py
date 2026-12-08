@@ -841,6 +841,33 @@ async def list_creations(category: Optional[str] = None):
     return await _light_creations(q)
 
 
+@api_router.get("/sorties")
+async def recent_releases(days: int = 30):
+    """Ce qui vient de sortir (pour qu'Inès l'annonce aux visiteurs) : les chapitres et épisodes dont la sortie programmée
+    est passée depuis moins de `days` jours, les œuvres ajoutées récemment, et la prochaine sortie à venir.
+    Lecture seule, rien d'autre que des titres et des dates publiques."""
+    now = datetime.now(timezone.utc); since = now - timedelta(days=max(1, min(int(days or 30), 90)))
+    proj = {"_id": 0, "id": 1, "title": 1, "created_at": 1, "chapters.id": 1, "chapters.title": 1, "chapters.release_at": 1,
+            "episodes.id": 1, "episodes.title": 1, "episodes.release_at": 1}
+    out, nxt = [], None
+    async for d in db.creations.find({}, proj):
+        for key, unit in (("chapters", "chapter"), ("episodes", "episode")):
+            for i, u in enumerate(d.get(key) or []):
+                t = _parse_iso(u.get("release_at"))
+                if not t:
+                    continue
+                item = {"id": d["id"], "titre": d.get("title") or "", "unit": unit, "index": i + 1, "title": (u.get("title") or "")[:120], "at": t.isoformat()}
+                if since <= t <= now:
+                    out.append(item)
+                elif t > now and (not nxt or t < _parse_iso(nxt["at"])):
+                    nxt = item
+        c = _parse_iso(d.get("created_at"))
+        if c and c >= since:
+            out.append({"id": d["id"], "titre": d.get("title") or "", "unit": "oeuvre", "index": 0, "title": "", "at": c.isoformat()})
+    out.sort(key=lambda x: x["at"], reverse=True)
+    return {"recent": out[:12], "next": nxt}
+
+
 @api_router.get("/creations/{cid}", response_model=Creation)
 async def get_creation(cid: str, request: Request, media: bool = False, authorization: Optional[str] = Header(None)):
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
@@ -3808,6 +3835,8 @@ _remparts_router, REMPARTS = build_remparts(app, db, require_admin, get_current_
 api_router.include_router(_remparts_router)
 _tour_router, TOUR_RUN_DUE, _tour_loop = build_tour(db, require_admin, REMPARTS["note"], _client_ip)
 api_router.include_router(_tour_router)
+from licences import build_licences_router  # noqa: E402
+api_router.include_router(build_licences_router(db, require_admin))  # le registre des licences (preuves des termes d'origine)
 app.include_router(api_router)
 
 # CORS : origines explicites (plus de "*" avec credentials). En prod, définir CORS_ORIGINS

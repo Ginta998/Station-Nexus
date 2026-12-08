@@ -484,6 +484,8 @@ export async function loadThemes(admin) {
   } catch (_) {}
 }
 export const saveTheme = async (t) => { const d = (await api.put(`/admin/themes/${t.key}`, t)).data; emit({ docs: [...state.docs.filter((x) => x.key !== t.key), d] }); return d; };
+// une récompense de quête : un thème d'origine (masqué par défaut) apparaît dans la liste, sans toucher au reste de son réglage
+export const debloquerTheme = async (key) => { const d = state.docs.find((x) => x.key === key); if (d && d.enabled === true && !d.deleted) return d; return saveTheme({ ...(d || { key }), enabled: true, deleted: false }); };
 export const deleteTheme = async (key) => { await api.delete(`/admin/themes/${key}`); emit({ docs: state.docs.filter((x) => x.key !== key) }); };
 export const isCustomKey = (k) => typeof k === "string" && k.startsWith("c-");
 export const themeDef = (key, s = state) => {

@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { jouerEntree } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoTrashOutline, IoSparklesOutline } from "react-icons/io5";
+import { IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { getTour, getTourComptes, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
@@ -12,6 +13,7 @@ import { Journal, useDoubleCle } from "@/components/atelier/SecuriteOutils";
 import Dialogue from "@/components/equipe/Dialogue";
 import { SAYURI_TOUR } from "@/data/equipe/sayuri";
 import TourEquipe from "@/pages/TourEquipe";
+import TourLicences from "@/pages/TourLicences";
 import "@/pages/tour.css";
 
 // La tour de contrôle : diriger toute la Station d'un seul endroit (comptes, modération, sécurité, données).
@@ -19,7 +21,7 @@ import "@/pages/tour.css";
 const ONGLETS = [
   { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
   { k: "comptes", t: "Comptes", I: IoPeopleOutline }, { k: "moderation", t: "Modération", I: IoFlagOutline },
-  { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
+  { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "licences", t: "Licences", I: IoRibbonOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
 ];
 const when = (x) => (x ? new Date(x).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
@@ -90,6 +92,15 @@ export default function TourControle() {
   const { realAdmin } = useApp(); const nav = useNavigate();
   const [tab, setTab] = useState("vue");
   const { data } = useQuery({ queryKey: ["tour"], queryFn: getTour, enabled: !!realAdmin, refetchInterval: 60000 });
+  // l'entrée : la même matérialisation que le Nexus Shop. La tour fait partie de la Station ; le voile s'ouvre quand elle est prête derrière.
+  const pret = useRef(null);
+  useEffect(() => {
+    if (!realAdmin) return undefined;
+    const wait = new Promise((r) => { pret.current = r; }); const t = setTimeout(() => pret.current?.(), 2600);
+    try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Tour de contrôle", sub: "Sécurité · Comptes · Équipe", wait }); } catch (_) { /* on entre sans cinématique */ }
+    return () => clearTimeout(t);
+  }, [realAdmin]);
+  useEffect(() => { if (data) setTimeout(() => pret.current?.(), 300); }, [data]);
   const ctx = useMemo(() => ({ nb: data?.oeuvres || 0, h: new Date().getHours(), comptes: data?.comptes || 0, sem: data?.comptes_7j || 0, sig: data?.signalements || 0, sus: data?.suspects || 0, nuke: !!data?.nuke }), [data]);
   if (!realAdmin) return <main className="tc tc-closed"><p>La tour de contrôle est réservée à l'administration de la Station.</p><button className="tc-btn" onClick={() => nav("/")}>Revenir à la Station</button></main>;
   return (
@@ -107,6 +118,7 @@ export default function TourControle() {
         {tab === "donnees" && <Donnees />}
         {tab === "journal" && <Journal />}
         {tab === "equipe" && <TourEquipe />}
+        {tab === "licences" && <TourLicences />}
       </div>
     </main>
   );

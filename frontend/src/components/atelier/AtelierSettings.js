@@ -172,8 +172,8 @@ export default function AtelierSettings({ at, openBrains }) {
         <ShortcutsManager at={at} />
       </div>
       <div className="at-panel">
-        <div className="at-panel-h"><h2>兎 Bunny sur téléphone</h2></div>
-        <p className="at-sub">Où Bunny se place sur cet appareil.</p>
+        <div className="at-panel-h"><h2>Rei sur téléphone</h2></div>
+        <p className="at-sub">Où Rei se place sur cet appareil.</p>
         <BunnyMobileSetting />
       </div>
       <div className="at-panel">
@@ -182,9 +182,9 @@ export default function AtelierSettings({ at, openBrains }) {
         <StartupSetting />
       </div>
       <div className="at-panel">
-        <div className="at-panel-h"><h2>兎 Cerveaux de Bunny</h2></div>
-        <p className="at-sub">Vois sur quelles IA Bunny tourne, ce qu'elle lit de ton lore, et ajoute des clés ou de nouveaux cerveaux quand tu veux.</p>
-        <button className="at-btn" onClick={openBrains} data-testid="atelier-settings-brains">Ouvrir les cerveaux de Bunny</button>
+        <div className="at-panel-h"><h2>Les cerveaux du terminal de Rei</h2></div>
+        <p className="at-sub">Vois sur quelles IA tourne le terminal de Rei, ce qu'elle lit de ton lore, et ajoute des clés ou de nouveaux cerveaux quand tu veux.</p>
+        <button className="at-btn" onClick={openBrains} data-testid="atelier-settings-brains">Ouvrir les cerveaux du terminal</button>
       </div>
       <div className="at-panel">
         <div className="at-panel-h"><h2><IoDownloadOutline size={16} /> Sauvegarde complète</h2></div>

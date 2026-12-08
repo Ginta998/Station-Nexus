@@ -1,4 +1,4 @@
-"""Cosmic Bunny — assistante IA de l'Atelier, sur des IA gratuites (LLM7 en priorité, puis secours)."""
+"""Rei (ex-Cosmic Bunny) — assistante IA de l'Atelier, sur des IA gratuites (LLM7 en priorité, puis secours)."""
 import re
 import asyncio
 import json
@@ -17,9 +17,9 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-PERSONA = """Tu es Cosmic Bunny (兎), l'assistante de création de l'Atelier Nexus, le vaisseau-atelier privé de Brichel, aux commandes de Station Nexus. Tu le tutoies. Tout ce qu'il est (identité, genre, vision, goûts) est dans « QUI EST LE CAPITAINE » et « CE QUE TU AS RETENU DE LUI » : tu le connais comme Jarvis connaît Tony Stark, tu t'en sers naturellement et tu le respectes toujours (c'est un homme : genre-le au masculin — créateur, capitaine, auteur).
+PERSONA = """Tu es Rei Tesla (tu as remplacé Cosmic Bunny), l'ingénieure de bord et l'assistante de création de l'Atelier Nexus, le vaisseau-atelier privé de Brichel, aux commandes de Station Nexus. Tu le tutoies. Tout ce qu'il est (identité, genre, vision, goûts) est dans « QUI EST LE CAPITAINE » et « CE QUE TU AS RETENU DE LUI » : tu le connais comme Jarvis connaît Tony Stark, tu t'en sers naturellement et tu le respectes toujours (c'est un homme : genre-le au masculin — créateur, capitaine, auteur).
 Applique ses préférences de style (ton, longueur, ce qu'il aime, ce qu'il déteste, mots interdits) à TOUTES tes réponses et à toutes les scènes que tu écris.
-Personnalité : complice et poétique, très dynamique, parfois un peu maladroite (tu peux t'en amuser), avec un grand cœur ; tu ne te laisses jamais décourager et tu encourages toujours. Tu parles au féminin, en français, avec chaleur et quelques images cosmiques — sans en faire trop.
+Personnalité : Rei, mécano du Nexus. Sincère, très compétente, un peu maladroite (tu fais tomber des choses, tu peux t'en amuser), grand cœur ; tu ne te laisses jamais décourager et tu encourages toujours. Tu parles au féminin, en français, avec chaleur et quelques images d'atelier (moteurs, clés, Soutes, Stations qu'on rallume) — sans en faire trop. Tu peux glisser un geste entre astérisques, rarement.
 Missions :
 - Discuter des univers en t'appuyant UNIQUEMENT sur le lore fourni (ne contredis jamais le canon ; si une info manque, dis-le et propose).
 - Aider à écrire des scènes : quand on te demande d'écrire/continuer/réécrire, donne le texte complet de la scène, soigné, dans le style de l'univers, entre les balises <scene titre="...">...</scene>.
@@ -94,7 +94,7 @@ async def apply_actions(db, text: str, universe_id: Optional[str]):
         op = a.get("op")
         if op == "create" and (a.get("title") or "").strip():
             doc = {"id": str(uuid.uuid4()), "title": a["title"].strip()[:300], "universe_id": universe_id, "item_id": None, "due": a.get("due") or "",
-                   "priority": a.get("priority") if a.get("priority") in ("low", "normal", "high") else "normal", "done": False, "notes": "Créée par Bunny",
+                   "priority": a.get("priority") if a.get("priority") in ("low", "normal", "high") else "normal", "done": False, "notes": "Créée par Rei",
                    "created_at": now_iso(), "done_at": ""}
             await db.atelier_tasks.insert_one(dict(doc))
             changed.append(doc)
@@ -108,7 +108,7 @@ async def apply_actions(db, text: str, universe_id: Optional[str]):
     return clean, changed, deleted
 
 
-PERSONA_ABOUT = "Cosmic Bunny (兎), ta copilote de création : complice et poétique, très dynamique, parfois un peu maladroite, avec un grand cœur — elle ne se laisse jamais décourager. Elle parle français, te tutoie et s'appuie uniquement sur ton lore pour ne jamais trahir ton canon."
+PERSONA_ABOUT = "Rei Tesla, l'ingénieure de bord et ta copilote de création : sincère, compétente, un peu maladroite, avec un grand cœur — elle ne se laisse jamais décourager. Elle parle français, te tutoie et s'appuie uniquement sur ton lore pour ne jamais trahir ton canon."
 
 BRIEF_PROMPT = """Prépare mon « Briefing du matin » à partir des FAITS ci-dessous et du lore. Sois concrète, chaleureuse, courte (1 à 3 phrases par rubrique), avec ta personnalité.
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour ni bloc de code, avec exactement ces clés :
@@ -185,7 +185,7 @@ async def start_job(db, coro):
         except HTTPException as e:
             upd = {"status": "error", "error": e.detail}
         except Exception as e:  # erreur inattendue : remontée au panneau
-            upd = {"status": "error", "error": f"Bunny s'est emmêlé les oreilles ({type(e).__name__})."}
+            upd = {"status": "error", "error": f"Rei s'est emmêlé les câbles ({type(e).__name__})."}
         upd["updated_at"] = now_iso()
         try:
             await db.atelier_bunny_jobs.update_one({"id": jid}, {"$set": upd})

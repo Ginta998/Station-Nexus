@@ -3,19 +3,19 @@ import { IoRefresh, IoSparkles } from "react-icons/io5";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { atelierApi } from "@/lib/atelier";
 import { playUiSound } from "@/lib/sound";
-import BunnySprite from "@/components/atelier/BunnySprite";
+import ReiFace from "@/components/atelier/ReiFace";
 
 const SECTIONS = [["avance", "進", "Ce qui avance"], ["bloque", "障", "Ce qui bloque"], ["echeance", "期", "Prochaine échéance"], ["idee", "想", "Une idée"], ["conseil", "助", "Le conseil du jour"]];
 const fdt = (iso) => new Date(iso).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
-// Briefing du matin : préparé par Bunny uniquement quand on le demande
+// Briefing du matin : préparé par Rei uniquement quand on le demande
 export default function BunnyBriefing() {
   const qc = useQueryClient();
   const { data: b } = useQuery({ queryKey: ["bunny-briefing"], queryFn: atelierApi.bunnyBriefing, staleTime: Infinity });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [pose, setPose] = useState("neutral");
-  const [hop, setHop] = useState(0);
+  const [, setHop] = useState(0);
   const has = b?.sections;
   const isToday = has && new Date(b.at).toDateString() === new Date().toDateString();
 
@@ -24,21 +24,21 @@ export default function BunnyBriefing() {
     try {
       const doc = await atelierApi.bunnyMakeBriefing();
       qc.setQueryData(["bunny-briefing"], doc); setPose("excited"); setHop((h) => h + 1); playUiSound("chirp", "bunny");
-    } catch (e) { setErr(e?.response?.data?.detail || "Bunny a renversé son café cosmique… réessaie !"); setPose("sad"); playUiSound("oops", "bunny"); }
+    } catch (e) { setErr(e?.response?.data?.detail || "Rei a renversé son café sur le terminal… réessaie !"); setPose("sad"); playUiSound("oops", "bunny"); }
     finally { setBusy(false); }
   };
 
   return (
     <div className={"at-panel bn-brief" + (busy ? " busy" : "")} data-testid="bunny-briefing">
       <div className="bn-brief-h">
-        <BunnySprite pose={busy ? "thumbs" : pose} hop={hop} size={64} />
+        <ReiFace pose={busy ? "thumbs" : pose} size={64} talking={busy} />
         <div className="grow">
           <p className="at-eyebrow mono">// BRIEFING DU MATIN · REI</p>
           <h2>{has ? b.sections.salut || "Ton briefing est prêt !" : "On fait le point ensemble ?"}</h2>
-          <small className="mono" data-testid="bunny-briefing-date">{has ? `${isToday ? "AUJOURD'HUI" : "PRÉPARÉ"} · ${fdt(b.at).toUpperCase()} · VIA ${b.via.toUpperCase()}` : "BUNNY LIT TES TÂCHES, ÉCHÉANCES ET UNIVERS"}</small>
+          <small className="mono" data-testid="bunny-briefing-date">{has ? `${isToday ? "AUJOURD'HUI" : "PRÉPARÉ"} · ${fdt(b.at).toUpperCase()} · VIA ${b.via.toUpperCase()}` : "REI LIT TES TÂCHES, ÉCHÉANCES ET UNIVERS"}</small>
         </div>
         <button className="at-btn" onClick={make} disabled={busy} data-testid="bunny-briefing-btn">
-          {busy ? <><span className="bn-spin" />Bunny prépare…</> : has ? <><IoRefresh size={15} />Refaire le briefing</> : <><IoSparkles size={15} />Briefing du matin</>}
+          {busy ? <><span className="bn-spin" />Rei prépare…</> : has ? <><IoRefresh size={15} />Refaire le briefing</> : <><IoSparkles size={15} />Briefing du matin</>}
         </button>
       </div>
       {err && <p className="bn-err" data-testid="bunny-briefing-error">{err}</p>}

@@ -1,7 +1,7 @@
 // Inès Kjoran, la conservatrice : le côté public d'une Station et ses œuvres (accueil, visite, fiches, lecture).
 // Franche jusqu'à la rudesse, cultivée, et entièrement du côté des artistes : elle se battrait pour n'importe lequel.
 // Elle vouvoie par respect, mais propose vite le « tu » (voir connaitre.js) ; avec l'Équipe, elle tutoie tout le monde.
-// Ce qui l'agace : la tenue de Mina, qui soigne les apparences, étiquette tout et veut des vitrines parfaites.
+// Ce qui l'agace chez Mina : elle veut tout commander, tout surveiller, étiqueter tout et des vitrines parfaites. (Elles portent la même tenue : ce n'est pas la question.)
 // Lore : ancienne archiviste d'Alexandrie, la grande bibliothèque du Nexus. Dix ans à restaurer des œuvres sans nom.
 // Elle prête des livres à Rei ; elle prend le thé avec Élise le jeudi ; elle écrit des poèmes qu'elle signe « Anonyme ».
 // Au visiteur : accueillir, faire visiter, guider vers l'œuvre ; jamais un reproche. Au créateur : la vérité sur ses fiches, sans détour.
@@ -10,9 +10,15 @@ const s = (n) => (n > 1 ? "s" : "");
 const nomSt = (c) => (c.station ? `« ${c.station} »` : "cette Station");
 
 // ctx : { h, station, nom (du visiteur), titre, rating, pick: { id, titre, accroche } | null }
+// les sorties : « Le chapitre 4 de X vient de sortir », une fois chacune, et elle y emmène
+const UNITE = { chapter: "chapitre", episode: "épisode" };
+const quoiSorti = (x) => (x.unit === "oeuvre" ? `une nouvelle œuvre, « ${x.titre} »` : `le ${UNITE[x.unit]} ${x.index} de « ${x.titre} »${x.title ? `, « ${x.title} »` : ""}`);
+const quand = (iso) => { const d = Math.floor((Date.now() - new Date(iso)) / 864e5); return d <= 0 ? "depuis aujourd'hui" : d === 1 ? "depuis hier" : `depuis ${d} jours`; };
+const bientot = (iso) => new Date(iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+
 export const INES_VISITEUR = {
   id: "ines_visiteur",
-  start: () => "bonjour",
+  start: (c) => (c.sortie && !c.titre ? "sortie" : "bonjour"),
   nodes: {
     bonjour: { expr: "sourire",
       say: (c) => (c.titre ? [`Bonjour${c.nom ? " " + c.nom : ""}. ⟨Tu¦Vous⟩ ⟨es¦êtes⟩ devant « ${c.titre} ». Bon choix.`, `Bonjour. « ${c.titre} » ⟨t'intéresse¦vous intéresse⟩ ? Je peux ⟨t'en¦vous en⟩ dire un mot.`]
@@ -110,9 +116,26 @@ export const INES_VISITEUR = {
     l_sayuri: { expr: "serieuse", say: "Deux gardiennes. Elle protège les portes, moi les noms.\nNous ne sommes pas toujours d'accord. Elle voudrait masquer d'abord ; je voudrais prévenir d'abord. Nous finissons par trouver. Longtemps après.", next: "l_sayuri2" },
     l_sayuri2: { expr: "neutre", say: "Elle ne dort pas assez. Je le lui ai dit une fois. Elle m'a répondu « j'ai entendu, Inès », depuis l'autre bout de la salle.\nJe crois que c'était un merci.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Merci, Inès.", go: "menu" }] },
 
+    sortie: { expr: "heureuse",
+      say: (c) => [`*Inès lève la tête de son registre avant même que ⟨tu sois¦vous soyez⟩ entré.* Bonjour${c.nom ? " " + c.nom : ""}. Avant tout, une nouveauté : ${quoiSorti(c.sortie)}. En ligne ${quand(c.sortie.at)}. Je l'ai inscrite moi-même au registre.`,
+        `Bienvenue. *elle tapote une ligne fraîche de son registre* Du nouveau : ${quoiSorti(c.sortie)}. En ligne ${quand(c.sortie.at)}. Les premiers lecteurs sont déjà passés.`],
+      choices: [
+        { me: "⟨Emmène-moi¦Emmenez-moi⟩ là-bas.", act: (c) => ["eq:ann:" + c.sortie.k, "nav:/oeuvre/" + c.sortie.id], go: null },
+        { me: "Autre chose de nouveau ?", act: (c) => "eq:ann:" + c.sortie.k, go: "neuf" },
+        { me: "Plus tard. ⟨Fais-moi¦Faites-moi⟩ visiter.", act: (c) => "eq:ann:" + c.sortie.k, go: "visite" },
+      ] },
+    neuf: { expr: "neutre",
+      say: (c) => (c.sorties.length ? `*Elle suit les lignes du doigt.* ${c.sorties.map((x) => `${quoiSorti(x)} (en ligne ${quand(x.at)})`).join(" ; ")}.${c.prochaine ? `\nEt la suite : le ${UNITE[c.prochaine.unit] || "prochain"} ${c.prochaine.index} de « ${c.prochaine.titre} », ${bientot(c.prochaine.at)}.` : ""}`
+        : c.prochaine ? `Rien de neuf ce mois-ci. Mais le ${UNITE[c.prochaine.unit] || "prochain"} ${c.prochaine.index} de « ${c.prochaine.titre} » sort ${bientot(c.prochaine.at)}. ⟨Reviens¦Revenez⟩ ce jour-là.`
+        : "Rien de neuf ce mois-ci. Les artistes travaillent. C'est bon signe, en général."),
+      choices: [
+        { me: "Le plus récent, alors.", act: (c) => (c.sorties[0] ? "nav:/oeuvre/" + c.sorties[0].id : null), go: null, if: (c) => c.sorties.length > 0 },
+        { me: "Merci.", go: "menu" },
+      ] },
     menu: { expr: "neutre",
       say: ["Autre chose ?", "Je ⟨t'écoute.¦vous écoute.⟩", "Je ⟨t'en¦vous en⟩ prie, ⟨demande.¦demandez.⟩"],
       choices: [
+        { me: "Quoi de neuf ?", go: "neuf", if: (c) => !c.titre && (c.sorties.length > 0 || !!c.prochaine) },
         { me: "⟨Fais-moi¦Faites-moi⟩ visiter.", go: "visite", if: (c) => !c.titre },
         { me: "Que me ⟨conseilles-tu¦conseillez-vous⟩ ?", go: "conseille", if: (c) => !c.titre },
         { me: "Comment je lance l'œuvre ?", go: "lancer", if: (c) => !!c.titre },

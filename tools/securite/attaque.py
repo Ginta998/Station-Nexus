@@ -287,6 +287,22 @@ if tok:
     chk("le Salon renvoie les derniers messages, dans l'ordre",[m.get("text") for m in j]==["msg1","msg2"])
 r=c.get("/api/chat/messages?channel=general");chk(f"le Salon est fermé sans compte ({r.status_code})",r.status_code==401)
 
+# 31 le registre des licences : réservé à l'admin, liens en https, preuves limitées aux images et PDF, avec empreinte, et gardées après « retirer »
+r=c.get("/api/admin/licences");chk(f"le registre des licences est fermé sans compte ({r.status_code})",r.status_code in (401,403))
+if tok:
+    r=c.get("/api/admin/licences",headers={"Authorization":f"Bearer {tok}"});chk(f"le registre des licences est réservé à l'admin ({r.status_code})",r.status_code in (401,403))
+if atok:
+    r=c.post("/api/admin/licences",json={"asset":"Pack","lien":"javascript:alert(1)"},headers=A);chk(f"lien piégé refusé dans le registre ({r.status_code})",r.status_code==400)
+    r=c.post("/api/admin/licences",json={"asset":"Pack","lien":"https://x.itch.io/pack","termes":"Commercial use OK"},headers=A);lid=r.json().get("id")
+    import base64 as _b
+    r=c.post(f"/api/admin/licences/{lid}/preuves",json={"nom":"x.html","data":_b.b64encode(b"<html><script>x</script>").decode()},headers=A);chk(f"preuve qui n'est ni image ni PDF refusée ({r.status_code})",r.status_code==415)
+    r=c.post(f"/api/admin/licences/{lid}/preuves",json={"nom":"cap.png","sorte":"capture","data":_b.b64encode(b"\x89PNG\r\n\x1a\n"+b"0"*40).decode()},headers=A);j=r.json()
+    chk(f"preuve PNG gardée avec son empreinte ({r.status_code})",r.status_code==200 and len(j.get("sha256",""))==64 and "data" not in j)
+    c.put(f"/api/admin/licences/{lid}",json={"asset":"Pack","lien":"https://x.itch.io/pack","termes":"Personal use only"},headers=A)
+    c.delete(f"/api/admin/licences/{lid}",headers=A);ex=c.get("/api/admin/licences/export",headers=A).json()
+    f=[x for x in ex.get("fiches",[]) if x.get("id")==lid]
+    chk("fiche retirée gardée avec l'historique des termes d'origine et ses preuves",bool(f) and f[0].get("retire") is True and any(h.get("avant")=="Commercial use OK" for h in f[0].get("historique",[])) and len(f[0].get("preuves",[]))==1)
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

@@ -7,14 +7,14 @@ import { TaskCard, CalWeek, CalAgenda, useGcal, saveTaskSync, moveGEvent, ckConf
 import { listJournal } from "@/lib/api";
 import { pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
-import BunnySprite from "@/components/atelier/BunnySprite";
+import ReiFace from "@/components/atelier/ReiFace";
 import { relLabel, nextSunday } from "@/lib/publish";
 import "@/components/atelier/station.css";
 import "@/components/atelier/cockpit.css";
 
 /*
   Le Cockpit qui se remplit tout seul : rien à paramétrer.
-  - Aujourd'hui : Bunny dit ce qui compte, trois choses à faire, la semaine, ce qui sort bientôt.
+  - Aujourd'hui : Rei dit ce qui compte, trois choses à faire, la semaine, ce qui sort bientôt.
   - Tableau (À faire / En cours / Fait), Calendrier (le mois), Liste (tout, filtrable).
   - Modèles : de belles cartes ; un clic, une date de sortie, et les étapes se créent avec leurs dates comptées à rebours.
 */
@@ -93,7 +93,7 @@ export function CockpitToday({ at, open, go, setTab }) {
   const toggle = (t) => at.saveTask({ ...t, done: !t.done, status: t.done ? "todo" : "done" });
   return (
     <div className="ck" data-testid="cockpit-today">
-      <div className="ck-bunny"><BunnySprite pose={sg.late.length ? "sad" : sg.releases.length ? "excited" : "wave"} size={74} /><p data-testid="cockpit-bunny">{bunnyLine(sg)}</p></div>
+      <div className="ck-bunny"><ReiFace pose={sg.late.length ? "sad" : sg.releases.length ? "excited" : "wave"} size={74} /><p data-testid="cockpit-bunny">{bunnyLine(sg)}</p></div>
       <p className="ck-k mono">AUJOURD'HUI · TROIS CHOSES</p>
       <div className="ck-picks">
         {ps.length === 0 && <div className="ck-pick calm"><b>Rien d'imposé aujourd'hui.</b><small>Lance un modèle, ou écris sans objectif.</small><button className="at-btn ghost" onClick={() => setTab("templates")}>Voir les modèles</button></div>}

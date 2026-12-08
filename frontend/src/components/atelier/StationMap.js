@@ -39,6 +39,7 @@ const ROOMS = [
       ["Achats", "Acheter une œuvre ou un chapitre. Le paiement passe par Stripe, aucune carte n'est gardée chez nous.", null],
       ["Partager", "Visuels et messages prêts à publier pour faire venir du monde.", "/partager"],
       ["Nexus Shop", "Les outils et thèmes que tu installes dans ton Atelier.", "/shop"],
+      ["Tour de contrôle", "Diriger toute la Station : comptes, modération, sécurité, Équipe. Partout dans la Station, le code l'ouvre (au téléphone : appui long en haut de l'écran).", "/tour"],
       ["Marketplace (en test)", "Le magasin de toutes les Stations. Pour l'instant toi seul le vois, via « Quitter la Station » dans le menu.", "/marketplace"],
     ],
   },

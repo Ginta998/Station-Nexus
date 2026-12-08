@@ -1,6 +1,28 @@
 {
- "version": "1.5.4",
+ "version": "1.5.5",
  "patches": [
+  {
+   "v": "1.5.5",
+   "date": "2026-12-08",
+   "title": "Rei au terminal, la tour qui se matérialise, et un registre pour protéger tes licences",
+   "groups": {
+    "Nouveau": [
+     "Le registre des licences (tour de contrôle › Licences) : pour chaque asset, les termes copiés le jour où tu l'as pris, des captures et reçus joints (gardés avec leur date et leur empreinte, jamais modifiables), un bouton pour archiver la page sur la Wayback Machine, et une note de protection sur six. Chaque changement laisse une trace, rien ne s'efface, et la suppression totale de la Station garde le registre. Export en un clic.",
+     "Le code de la tour de contrôle : où que tu sois dans la Station, tape le code au clavier (ou, au téléphone, un appui long en haut de l'écran) et la tour s'ouvre. Réservé à l'admin ; le code n'est jamais écrit en clair.",
+     "La tour de contrôle fait partie de la Station : elle apparaît avec la même matérialisation que le Nexus Shop.",
+     "Rei remplace Bunny comme IA de l'Atelier : « On parle de mes univers ? » ouvre son terminal de bord (lire ton lore, écrire une scène, résumer, ranger les tâches). Le briefing du matin et le Cockpit passent aussi par elle.",
+     "Inès annonce les sorties aux visiteurs : un nouveau chapitre, un nouvel épisode, une nouvelle œuvre, une fois chacun, et elle les y emmène. « Quoi de neuf ? » donne aussi la prochaine sortie.",
+     "La voix de l'Équipe : un petit son doux pendant qu'elles parlent (une couleur par personne), un accent quand elles sont surprises, contentes ou gênées, un tic quand tu réponds, une clochette quand une quête avance. Réglable dans Paramètres › Équipe.",
+     "Trois nouvelles quêtes, inspirées de Final Fantasy XIV : « Le colis sans adresse » (secondaire, de main en main), « Les masques blancs » (un ennemi ancien, et le passé d'Élise) et « Les Héritiers de la Station ».",
+     "Les récompenses de quête : un ticket dans l'album des quêtes, parfois un titre, parfois un thème qui apparaît dans tes thèmes (Glacier, Néant, Elysium, Singularité, Neptune, Monolithe, Tengoku).",
+     "Le journal des quêtes, chez Rei : la quête en cours et où aller, sinon la prochaine et ce qu'il faut pour qu'elle arrive."
+    ],
+    "Amélioré": [
+     "Inès et Mina : ce qui agace Inès, c'est que Mina veuille tout commander et tout surveiller (elles portent la même tenue).",
+     "Tour de contrôle › Équipe : chaque quête affiche quand elle arrive et ce qu'elle rapporte."
+    ]
+   }
+  },
   {
    "v": "1.5.4",
    "date": "2026-12-08",

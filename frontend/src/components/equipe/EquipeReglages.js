@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getSettings, updateSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
+import { playVoix } from "@/lib/sound";
 import { EQUIPE } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
 import "@/components/equipe/equipe.css";
@@ -15,6 +16,8 @@ export default function EquipeReglages() {
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const [hidden, setHidden] = useState(() => { try { return localStorage.getItem("sx_cb_hidden") === "1"; } catch (_) { return false; } });
   const setPref = (v) => { try { localStorage.setItem("sx_cb_hidden", v ? "1" : "0"); } catch (_) { /* rien */ } setHidden(v); window.dispatchEvent(new Event("sx-cb-pref")); };
+  const [voix, setVoixV] = useState(() => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : +v; } catch (_) { return 1; } });
+  const setVoix = (v) => { try { localStorage.setItem("sx_voix", String(v)); } catch (_) { /* rien */ } setVoixV(v); playVoix("rei", "heureuse"); };
   const on = settings ? settings.cosmic_bunny_enabled !== false : true;
   const setGlobal = async (v) => { await updateSettings({ ...settings, cosmic_bunny_enabled: v }); refetch(); toast.success(v ? "L'Équipe accueille de nouveau tes visiteurs" : "L'Équipe ne s'affiche plus pour tes visiteurs"); };
   return (
@@ -29,6 +32,8 @@ export default function EquipeReglages() {
       </div>
       <label className="eqr-row"><span>Afficher l'Équipe <small>Son icône reste en bas de l'écran ; on la touche pour lui parler.</small></span>
         <input type="checkbox" checked={!hidden} onChange={(e) => setPref(!e.target.checked)} data-testid="eqr-show" /></label>
+      <label className="eqr-row"><span>Leur voix <small>Un petit son doux pendant qu'elles parlent, et quand elles sont surprises ou contentes. Suit le volume de la Station.</small></span>
+        <select value={String(voix)} onChange={(e) => setVoix(+e.target.value)} data-testid="eqr-voix"><option value="0">Coupée</option><option value="0.6">Discrète</option><option value="1">Normale</option><option value="1.4">Plus présente</option></select></label>
       {isAdmin && <label className="eqr-row"><span>L'Équipe pour mes visiteurs <small>Désactivée, elle n'apparaît plus pour personne sur ta Station.</small></span>
         <input type="checkbox" checked={on} onChange={(e) => setGlobal(e.target.checked)} data-testid="eqr-global" /></label>}
     </div>

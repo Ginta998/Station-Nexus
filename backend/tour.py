@@ -14,7 +14,8 @@ from pydantic import BaseModel, Field
 GRACE_DAYS = 7
 # ce que la loi ou la sécurité imposent de garder, même après la suppression de la Station
 KEEP = {"users", "payment_transactions", "purchases", "memberships", "withdrawals", "cancellations", "deleted_accounts",
-        "admin_journal", "admin_devices", "defense_hits", "defense_blocks", "station_nuke", "filigranes"}
+        "admin_journal", "admin_devices", "defense_hits", "defense_blocks", "station_nuke", "filigranes",
+        "licences", "licences_preuves"}  # les preuves de licence : ce qui protège la Station, même après
 
 
 def _now():

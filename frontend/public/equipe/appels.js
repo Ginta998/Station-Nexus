@@ -3,7 +3,7 @@
 // Les appels de l'Équipe : quand on pose une question qui n'est pas de son domaine, celle qui écoute appelle celle qui sait.
 // L'autre décroche dans la même bulle, répond, raccroche (ou pas), et la conversation reprend.
 // C'est aussi là que se voient leurs défauts : Sayuri raccroche sans dire au revoir, Rei fait tomber quelque chose,
-// Inès répond sans formes, Mina reprend tout le monde sur la tenue et vouvoie ses collègues devant un invité.
+// Inès répond sans formes, Mina veut tout diriger, reprend tout le monde et vouvoie ses collègues devant un invité.
 // Entre elles, on se tutoie (sauf Mina, quand il y a du monde). Les répliques d'Inès vers toi portent ⟨tu¦vous⟩.
 // Source unique : tools/gen_accueil.py en tire aussi public/equipe/appels.js (Nexus Shop, Marketplace). JavaScript simple.
 
@@ -64,7 +64,7 @@ var DECROCHE = {
 };
 // juste avant la réponse, selon qui appelle qui (« celle qui répond < celle qui appelle »)
 var AVANT = {
-  "ines<mina": [{ who: "mina", expr: "serieuse", say: "Inès, nous avons une invitée. De la tenue, je vous prie." }, { who: "ines", expr: "neutre", say: "Je t'ai connue en salopette, Mina. Je réponds." }],
+  "ines<mina": [{ who: "mina", expr: "serieuse", say: "Inès, nous avons une invitée. De la tenue, je vous prie." }, { who: "ines", expr: "neutre", say: "Tu n'es pas ma cheffe, Mina. Et arrête de surveiller mes appels. Je réponds." }],
   "mina<ines": [{ who: "mina", expr: "serieuse", say: "Inès. Vous pourriez au moins dire bonjour." }, { who: "ines", expr: "neutre", say: "Bonjour. Réponds." }],
   "sayuri<rei": [{ who: "sayuri", expr: "serieuse", say: "Tu es où ? Tu n'es pas dans les Soutes ?" }, { who: "rei", expr: "rougit", say: "À l'Atelier ! Promis ! Juste… réponds à la question." }],
   "rei<sayuri": [{ who: "rei", expr: "surprise", say: "Tu m'appelles, toi ? Il s'est passé quoi ? Quelqu'un est blessé ?" }, { who: "sayuri", expr: "neutre", say: "Une question. Rien d'autre." }],

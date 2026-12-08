@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { getSettings, listCreations } from "@/lib/api";
+import { api, getSettings, listCreations } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import Dialogue from "@/components/equipe/Dialogue";
 import Visage from "@/components/equipe/Visage";
-import { useQuest } from "@/components/equipe/memoire";
+import { useQuest, mem } from "@/components/equipe/memoire";
 import { EQUIPE } from "@/data/equipe";
 import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
 import CHANGELOG from "@/data/changelog.json";
@@ -22,6 +22,8 @@ export default function EquipeHost() {
   const { isAdmin, profile, sfx } = useApp();
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const { data: all = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
+  // ce qui vient de sortir : Inès le dit aux visiteurs (une fois chaque sortie) et les y emmène
+  const { data: sorties, isFetched: sortiesLues } = useQuery({ queryKey: ["sorties"], queryFn: () => api.get("/sorties").then((r) => r.data), staleTime: 5 * 60e3, retry: 0, enabled: !isAdmin });
   const [ctxKey, setCtxKey] = useState(null); const [open, setOpen] = useState(false); const [say, setSay] = useState(null); const [mood, setMood] = useState({ expr: "neutre", talking: false });
   const [entered, setEntered] = useState(() => { try { return sessionStorage.getItem("sx_entered") === "1"; } catch { return true; } });
   const [hidden, setHidden] = useState(() => { try { return localStorage.getItem("sx_cb_hidden") === "1"; } catch { return false; } });
@@ -40,17 +42,19 @@ export default function EquipeHost() {
     h: new Date().getHours(), station: settings?.name || "", nom: profile?.name || "", version: CHANGELOG.version,
     nb: all.length, sansAffiche: all.filter((x) => !x.has_poster && !(x.poster && x.poster.length > 4)).length, sansResume: all.filter((x) => !String(x.tagline || x.synopsis || "").trim()).length, sansClasse: all.filter((x) => !x.rating).length,
     titre: cur?.title || "", rating: cur?.rating || "",
+    ...(() => { const ann = mem().ann || []; const rec = (sorties?.recent || []).map((x) => ({ ...x, k: `${x.id}:${x.unit}:${x.index}` }));
+      return { sorties: rec.slice(0, 3), sortie: rec.find((x) => !ann.includes(x.k)) || null, prochaine: sorties?.next || null }; })(),
     pick: (() => { const l = all.filter((x) => x.id !== id && x.title); if (!l.length) return null; const x = l[Math.floor(Math.random() * l.length)]; return { id: x.id, titre: x.title, accroche: String(x.tagline || "").slice(0, 140) }; })(),
     manque: cur ? [!(cur.has_poster || (cur.poster && cur.poster.length > 4)) && "une affiche", !String(cur.tagline || cur.synopsis || "").trim() && "un résumé", !cur.rating && "une classification"].filter(Boolean) : [],
-  }), [settings, profile, all, cur]);
+  }), [settings, profile, all, cur, sorties]);
   const script = say ? { start: () => "a", nodes: { a: { say: say.text, choices: [...(say.cta ? [{ me: say.cta.label, act: "cta", go: null }] : []), { me: say.cta ? "Plus tard." : "Merci !", go: null }] } } }
     : (creator ? INES_CREATEUR : INES_VISITEUR);
   // un bonjour, une fois par visite, juste après l'entrée
   useEffect(() => {
-    if (!entered || hidden || settings?.cosmic_bunny_enabled === false) return undefined;
+    if (!entered || hidden || settings?.cosmic_bunny_enabled === false || (!isAdmin && !sortiesLues)) return undefined; // elle attend de savoir s'il y a du nouveau
     try { if (sessionStorage.getItem("nx-eq-hello") === "1" || !localStorage.getItem("sx_tour_done")) return undefined; sessionStorage.setItem("nx-eq-hello", "1"); } catch (_) { return undefined; }
     const t = setTimeout(() => setOpen(true), 900); return () => clearTimeout(t);
-  }, [entered, hidden, !!settings]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [entered, hidden, !!settings, sortiesLues]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setOpen(false); setSay(null); }, [who]);
   if (!entered || hidden || settings?.cosmic_bunny_enabled === false || HIDE.some((p) => pathname.startsWith(p)) || !m) return null;
   const close = () => { setOpen(false); setSay(null); };

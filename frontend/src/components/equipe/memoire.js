@@ -5,6 +5,8 @@ import { choisirAccueil } from "@/data/equipe/accueil";
 import { ajouterAppels } from "@/data/equipe/appels";
 import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
 import { CONNAITRE } from "@/data/equipe/connaitre";
+import { THEMES } from "@/lib/themes";
+import { toast } from "sonner";
 
 // La mémoire de l'Équipe : combien de fois on a parlé à chacune, les secrets déjà vus, le dernier event.
 // Elle suit le compte d'un appareil à l'autre (clé synchronisée avec les préférences du compte).
@@ -70,7 +72,14 @@ export function useQuest(who, place, creator, dep) {
   return q;
 }
 function questAdvance(id, i) { const m = mem(); m.q = m.q || {}; const Q = QUETES.find((x) => x.id === id); if (!Q) return; const cur = m.q[id] == null ? 0 : m.q[id]; if (cur !== i) return;
-  if (i + 1 >= Q.steps.length) { m.q[id] = "fin"; m.qd = Date.now(); } else m.q[id] = i + 1; save(m); try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } }
+  const fin = i + 1 >= Q.steps.length;
+  if (fin) { m.q[id] = "fin"; m.qd = Date.now(); m.rec = [...new Set([...(m.rec || []), id])]; } else m.q[id] = i + 1; save(m); try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } if (fin) recompenser(Q); }
+// la récompense d'une quête finie : un ticket dans l'album des quêtes, parfois un titre, parfois un thème qui apparaît dans la liste des thèmes
+function recompenser(Q) {
+  const r = Q.recompense || {}; const bits = [r.ticket && `le ticket « ${r.ticket} »`, r.titre && `le titre « ${r.titre} »`, r.theme && `un nouveau thème, ${(THEMES.find((x) => x.key === r.theme) || {}).name || r.theme}`].filter(Boolean);
+  if (r.theme) import("@/lib/themeStore").then(({ debloquerTheme }) => debloquerTheme(r.theme)).catch(() => { /* hors ligne : il reste activable à la main dans les thèmes */ });
+  if (bits.length) { try { toast.success(`Quête finie : ${Q.titre}`, { description: `Récompense : ${bits.join(", ")}.`, duration: 9000 }); } catch (_) { /* rien */ } }
+}
 // les actions de mémoire venues d'une réplique : quest:id:i (une étape franchie), eq:q:id:valeur (un choix retenu), eq:qfin:id (une quête qui s'arrête là), eq:poeme (un poème lu)
 export function eqAct(a) {
   const p = String(a).split(":");
@@ -79,6 +88,7 @@ export function eqAct(a) {
   if (p[1] === "q") { m.qc = m.qc || {}; m.qc[p[2]] = p[3]; }
   if (p[1] === "qfin") { m.q = m.q || {}; m.q[p[2]] = "fin"; m.qd = Date.now(); save(m); try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } return; }
   if (p[1] === "poeme") m.rp = (m.rp || 1) + 1;
+  if (p[1] === "ann") { m.ann = [...(m.ann || []).filter((x) => x !== p.slice(2).join(":")), p.slice(2).join(":")].slice(-60); } // une sortie déjà annoncée par Inès
   if (p[1] === "adr") { m.adr = m.adr || {}; m.adr[p[2]] = p[3]; }
   if (p[1] === "civ") m.civ = p[2] === "-" ? "" : p[2];
   if (p[1] === "kn") { m.kn = m.kn || {}; m.kn[p[2]] = m.kn[p[2]] || {}; m.kn[p[2]][p[3]] = p[4]; }
@@ -107,11 +117,32 @@ function avecPoemes(s, m) {
   return { ...s, nodes };
 }
 
+// le journal des quêtes, chez Rei : la quête en cours et où aller, sinon la prochaine et ce qu'il faut pour qu'elle arrive
+const OU_Q = { atelier: "ici, à l'Atelier", station: "dans la Station publique, sur n'importe quelle page", securite: "à la Sécurité ou à la tour de contrôle", tour: "à la tour de contrôle", parametres: "dans les Paramètres" };
+const NOM_Q = { rei: "moi", ines: "Inès", sayuri: "Sayuri", mina: "Mina", elise: "Élise" };
+function journal(m, creator) {
+  const x = questNow(m, creator); const q = m.q || {}; const rec = (m.rec || []).length;
+  const album = rec ? `\nDans ⟨ton¦votre⟩ album des quêtes : ${rec} ticket${rec > 1 ? "s" : ""}.` : "";
+  if (x) return `*Rei sort un carnet à spirale, couvert de flèches.* En cours : « ${x.q.titre} », étape ${x.i + 1} sur ${x.q.steps.length}. Il faut aller voir ${NOM_Q[x.step.who] || x.step.who}, ${OU_Q[x.step.where[0]] || "dans la Station"}. Le « ! » ⟨te¦vous⟩ montre où.${album}`;
+  const on = QUETES.find((y) => typeof q[y.id] === "number");
+  if (!on && Date.now() - (m.qd || 0) < 20 * 36e5 && QUETES.some((y) => q[y.id] == null && y.need(m))) return `Une quête vient de finir. La suivante attend demain : une à la fois, c'est la règle.${album}`;
+  const nx = QUETES.find((y) => q[y.id] == null);
+  if (!nx) return `*Elle feuillette le carnet jusqu'à la dernière page.* Tout est fait. Toutes. ⟨Tu te rends compte¦Vous vous rendez compte⟩ ?${album}`;
+  return `*Rei tourne le carnet vers ⟨toi¦vous⟩.* Rien en cours. La prochaine, c'est « ${nx.titre} ». Elle arrivera quand : ${nx.quand || "plus tard"}.${album}`;
+}
+function avecJournal(s, m, creator) {
+  if (!creator || !s.nodes.menu) return s;
+  const nodes = { ...s.nodes, journal_q: { expr: "sourire", say: journal(m, creator), choices: [{ me: "Merci, Rei.", go: "menu" }] },
+    menu: { ...s.nodes.menu, choices: [...s.nodes.menu.choices.slice(0, -1), { me: "Mon journal de quêtes ?", go: "journal_q" }, ...s.nodes.menu.choices.slice(-1)] } };
+  if (nodes.bonjour?.choices && questNow(m, creator)) nodes.bonjour = { ...nodes.bonjour, choices: [...nodes.bonjour.choices.slice(0, -1), { me: "Mon journal de quêtes ?", go: "journal_q" }, ...nodes.bonjour.choices.slice(-1)] };
+  return { ...s, nodes };
+}
+
 export function compose(who, base0, ctx, place, creator) {
   const m0 = mem(); const before = { last: (m0.last || {})[who] || 0, talks: (m0.talks || {})[who] || 0 };
   const m = bump(who);
   let base = ajouterAppels(who, base0, creator); // « J'ai une question… » : celle qui ne sait pas appelle celle qui sait
-  if (who === "rei") base = avecPoemes(base, m);
+  if (who === "rei") base = avecJournal(avecPoemes(base, m), m, creator);
   const qx = questNow(m, creator);
   // faire connaissance : tu ou vous, comment t'appeler, puis quelques questions, une à la fois (jamais pendant une quête)
   const K = CONNAITRE[who];

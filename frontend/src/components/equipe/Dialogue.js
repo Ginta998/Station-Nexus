@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
+import { playVoix } from "@/lib/sound";
 import { markSeen, compose, eqAct, adapt, appel } from "@/components/equipe/memoire";
 import { IoClose, IoPlaySkipBack, IoPause, IoPlay, IoPlaySkipForward } from "react-icons/io5";
 import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
@@ -48,15 +49,23 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // qui parle : la personne de la bulle, ou une autre de l'Équipe qui passe (events croisés, scènes à plusieurs)
   const spk = (typeof N.who === "function" ? N.who(ctx) : N.who) || who;
   const m = EQUIPE[spk] || EQUIPE[who];
-  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); return; } if (/^(quest|eq):/.test(String(a))) { eqAct(a); return; } onAction && onAction(a); };
+  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
   const [shown, done, skip] = useType(me ? "" : line);
+  // la voix : un petit son toutes les trois lettres pendant qu'elle parle (pas dans les gestes), un accent selon l'expression
+  const vx = useRef({ n: 0, star: false, node: null });
+  useEffect(() => {
+    if (me || !shown) { vx.current.n = 0; vx.current.star = false; return; }
+    const ch = shown[shown.length - 1]; if (ch === "*") { vx.current.star = !vx.current.star; return; }
+    if (vx.current.star || !/[\p{L}\p{N}]/u.test(ch)) return;
+    vx.current.n += 1; if (vx.current.n % 3 === 1) playVoix(spk, "blip", ch);
+  }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
   const [meShown, meDone, meSkip] = useType(me ? me.text : "", 12);
   const box = useRef(null);
   const backing = useRef(false);
   useEffect(() => { if (backing.current) { backing.current = false; return; } if (N.act) act(fn(N.act)); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } hist.current.push({ n: node, log: me.prev }); setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
-  const choose = (c) => { setPaused(false); if (c.act) act(fn(c.act)); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
+  const choose = (c) => { setPaused(false); playVoix(who, "choix"); if (c.act) act(fn(c.act)); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
   const hist = useRef([]); // les répliques passées, pour revenir en arrière
   const [paused, setPaused] = useState(false); const [run, setRun] = useState(0);
@@ -69,6 +78,9 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   useEffect(() => { if (!auto || paused) return undefined; const t = setTimeout(more, wait); return () => clearTimeout(t); }, [auto, node, paused, run]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = () => { if (paused) { setPaused(false); setRun((r) => r + 1); } else setPaused(true); };
   const expr = fn(N.expr) || DEF_HUMEUR[spk] || "neutre";
+  // l'accent d'une nouvelle réplique : une autre qui entre dans la bulle, une surprise, un sourire, une inquiétude, de la gêne
+  const prevSpk = useRef(who);
+  useEffect(() => { if (me) return; if (spk !== prevSpk.current) { prevSpk.current = spk; playVoix(spk, "entre"); return; } if (["surprise", "heureuse", "inquiete", "rougit"].includes(expr)) playVoix(spk, expr); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (spk === who) onMood && onMood(expr, !me && !done); else onMood && onMood("surprise", false); }, [expr, me, done, spk]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return null;
   return (
