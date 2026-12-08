@@ -1,10 +1,14 @@
 import { faceUrl } from "@/data/equipe";
+import Visage from "@/components/equipe/Visage";
 import { useEffect, useState } from "react";
 import { SALON_PAGES, pageOn, pageLabel, menuOps } from "@/components/atelier/groups";
 
-// Un module installé depuis le Nexus Shop : à la première ouverture de l'Atelier qui suit, Bunny l'annonce une fois
-// (sa bulle s'ouvre au-dessus du lapin de l'Atelier, en bas à droite).
-export const MODULES = { carnet: { n: "Carnet", page: "carnet", text: "Ton Carnet est arrivé dans l'Atelier. Six carnets modèles t'attendent pour voir ce qu'on peut faire." } };
+// Un module installé depuis le Nexus Shop : à la première ouverture de l'Atelier qui suit, Rei dit qu'elle l'a installé et vérifié,
+// et propose de l'essayer (sa bulle s'ouvre au-dessus de son icône, en bas à droite).
+export const MODULES = {
+  carnet: { n: "Carnet", page: "carnet", text: "Six carnets modèles t'attendent pour voir ce qu'on peut en faire.", try: "On l'essaie ?" },
+  pen: { n: "Manuscrit", page: "manuscrit", text: "Ton livre ou ton scénario s'écrit directement à son vrai format.", try: "On l'essaie ?" },
+};
 const KEY = "nx-at-mods-seen";
 const seen = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) { return []; } };
 const mark = (id) => { try { localStorage.setItem(KEY, JSON.stringify([...new Set([...seen(), id])])); } catch (_) { /* rien */ } };
@@ -43,10 +47,10 @@ export default function ModuleArrival({ modules = [], go, menu, saveMenu }) {
   return (
     <div className="at-arrive" role="status" data-testid="module-arrival">
       <div className="cb-bubble cb-greet">
-        <p className="cb-name"><span><img className="eq-mini" src={faceUrl("rei", "sourire")} alt="" draggable="false" />REI · INGÉNIEURE DE BORD</span><i>NOUVEL ARTEFACT</i></p>
-        <p className="cb-text cb-say"><b>{M.n}</b> · {M.text}</p>
+        <p className="cb-name"><span><span className="eq-mini rei-live"><Visage who="rei" expr="heureuse" /></span>REI · INGÉNIEURE DE BORD</span><i>ARTEFACT INSTALLÉ</i></p>
+        <p className="cb-text cb-say"><i className="eq-act">range sa clé à molette</i> C'est installé : <b>{M.n}</b>. J'ai tout vérifié, ça tourne. {M.text}</p>
         <div className="cb-actions">
-          <button className="cb-next" onClick={() => close(true)} data-testid="module-arrival-open">Ouvrir {M.n === "Carnet" ? "les Carnets" : M.n}</button>
+          <button className="cb-next" onClick={() => close(true)} data-testid="module-arrival-open">{M.try}</button>
           <button className="cb-mute" onClick={() => close(false)}>Plus tard</button>
         </div>
       </div>

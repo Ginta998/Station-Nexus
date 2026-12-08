@@ -1,6 +1,22 @@
 {
- "version": "1.4.35",
+ "version": "1.4.36",
  "patches": [
+  {
+   "v": "1.4.36",
+   "date": "2026-12-08",
+   "title": "Élise au Nexus Shop, Mina au Marketplace ; l'Équipe regarde autour d'elle ; Rei se détend",
+   "groups": {
+    "Nouveau": [
+     "Élise, la chercheuse, remplace Bunny dans le Nexus Shop : elle te conseille un artefact que tu n'as pas encore, explique comment ça marche, l'essai avant l'installation, fait le bilan de ta Station et parle de son métier. Quand tu installes un artefact, elle le confie à Rei.",
+     "Rei annonce elle-même chaque artefact arrivé dans l'Atelier : « C'est installé, j'ai tout vérifié, ça tourne. » et te propose de l'essayer tout de suite.",
+     "Mina, la guide, remplace Bunny dans le Marketplace : elle fait découvrir (file du jour, créateurs, sorties), explique le Marketplace, donne le conseil de la page, aide les créateurs à se faire connaître.",
+     "Toute l'Équipe a le même visage vivant, partout : elle respire, cligne des yeux, regarde parfois de côté en tournant un peu la tête, hoche la tête quand elle parle."
+    ],
+    "Amélioré": [
+     "Rei a l'air plus détendue : bouche normale, plus de rouge sous les yeux. Elle ne rougit que quand elle est vraiment gênée."
+    ]
+   }
+  },
   {
    "v": "1.4.35",
    "date": "2026-12-08",

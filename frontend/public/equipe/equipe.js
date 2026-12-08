@@ -1,0 +1,138 @@
+/* L'Équipe Nexus pour les pages hors de l'application (Nexus Shop, Marketplace) : le même dialogue que dans la Station,
+   sans IA, avec le même visage vivant (respire, cligne, regarde de côté, bouge les lèvres et la tête).
+   Un script : { start(ctx) → id, nodes: { id: { say, expr?, choices?: [{ me, go, if?, act? }], next?, act? } } } */
+(function () {
+  "use strict";
+  if (window.NXEq) return;
+  var BASE = window.NX_EQ_BASE || "../";
+  var EQ = {
+    sayuri: { nom: "Sayuri Tesla", role: "La Sentinelle", c: "#c0392b" },
+    rei: { nom: "Rei Tesla", role: "L'ingénieure de bord", c: "#2bb3a3" },
+    elise: { nom: "Élise Maren", role: "La chercheuse", c: "#e2574c" },
+    ines: { nom: "Inès Kjoran", role: "La conservatrice", c: "#e8892f" },
+    mina: { nom: "Mina Akami", role: "La guide", c: "#5aa83a" },
+  };
+  var HUM = ["neutre", "sourire", "heureuse", "serieuse", "inquiete", "surprise", "rougit"];
+  var DEF = { sayuri: "neutre", rei: "sourire", elise: "sourire", ines: "sourire", mina: "sourire" };
+  var calm = function () { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  function face(who, e, v) { var k = "portraits/equipe/" + who + "/" + (HUM.indexOf(e) >= 0 ? e : "neutre") + (v || "") + ".png"; return (window.__NX_FACES && window.__NX_FACES[k]) || BASE + k; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function rich(t) { return esc(t).replace(/\*([^*]+)\*/g, '<em class="nxq-act">$1</em>'); }
+  var pick = function (v, ctx) { var x = typeof v === "function" ? v(ctx) : v; return Array.isArray(x) ? x[Math.floor(Math.random() * x.length)] : x || ""; };
+  var fn = function (v, ctx) { return typeof v === "function" ? v(ctx) : v; };
+
+  var CSS = '\
+.nxq{--nxq-t:var(--nxq-acc,var(--nxq-c));position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nxq-b,18px) + env(safe-area-inset-bottom,0px));z-index:2400;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}\
+.nxq>*{pointer-events:auto}\
+.nxq-btn{position:relative;width:62px;height:62px;padding:0;border:2px solid var(--nxq-t);background:var(--nxq-bg,#111);cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);overflow:hidden;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);transition:transform .2s}\
+.nxq-btn:hover{transform:translateY(-2px)}\
+.nxq-dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--nxq-c);box-shadow:0 0 0 2px var(--nxq-bg,#111)}\
+.nxq-v{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 17%;image-rendering:pixelated;transform-origin:50% 92%;animation:nxqlive 7.4s ease-in-out infinite;transition:translate .4s ease,rotate .4s ease}\
+.nxq-v.talk{animation:nxqtalk 1.1s ease-in-out infinite}.nxq-v.bump{animation:nxqbump .28s ease-out,nxqlive 7.4s ease-in-out .28s infinite}.nxq-v.look{translate:-3% 0;rotate:-2.2deg}\
+@keyframes nxqlive{0%,100%{transform:none}22%{transform:translate(-1%,-1%) rotate(-1.4deg)}50%{transform:translateY(-1.6%) scale(1.012)}76%{transform:translate(1%,-.6%) rotate(1.3deg)}}\
+@keyframes nxqtalk{0%,100%{transform:none}30%{transform:translateY(-1.4%) rotate(.8deg)}65%{transform:translateY(.4%) rotate(-.6deg)}}\
+@keyframes nxqbump{40%{transform:translateY(-6%) scale(1.04)}}\
+.nxq-b{position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:min(380px,calc(100vw - 24px));max-height:min(54vh,470px);background:var(--nxq-bg,#121419);color:var(--nxq-ink,#eee);border:1px solid color-mix(in srgb,var(--nxq-t) 42%,rgba(127,127,127,.3));box-shadow:0 18px 44px rgba(0,0,0,.4);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);font-size:14px;animation:nxqin .25s ease-out;text-align:left}\
+@keyframes nxqin{from{opacity:0;transform:translateY(10px)}}\
+.nxq-b::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--nxq-c);opacity:.85}\
+.nxq-h{display:flex;align-items:center;gap:10px;padding:10px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--nxq-t) 18%,transparent)}\
+.nxq-f{width:58px;height:58px;flex:none;overflow:hidden;background:color-mix(in srgb,var(--nxq-c) 25%,transparent);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}\
+.nxq-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.nxq-id b{font-size:14.5px;font-weight:600}\
+.nxq-id small{font-size:9px;letter-spacing:.16em;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}.nxq-id small i{font-style:normal;color:var(--nxq-c);opacity:1}\
+.nxq-x{flex:none;width:28px;height:28px;display:grid;place-items:center;background:none;border:0;color:inherit;opacity:.65;cursor:pointer;font-size:14px}\
+.nxq-log{flex:1;min-height:0;overflow:auto;padding:12px 14px 6px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}\
+.nxq-say{margin:0;line-height:1.55;font-size:14.5px;white-space:pre-line}\
+.nxq-me{align-self:flex-end;max-width:88%;margin:0;padding:6px 10px;line-height:1.45;font-size:13.5px;border:1px solid color-mix(in srgb,var(--nxq-t) 30%,transparent);background:color-mix(in srgb,var(--nxq-t) 8%,transparent)}\
+.nxq-me span{display:block;font-size:8.5px;letter-spacing:.2em;color:var(--nxq-t);margin-bottom:2px}\
+.nxq-log .old{opacity:.5;font-size:13px}\
+.nxq-act{font-style:italic;color:var(--nxq-t)}\
+.nxq-car{display:inline-block;width:7px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--nxq-t);animation:nxqcar .8s steps(1) infinite}@keyframes nxqcar{50%{opacity:0}}\
+.nxq-wait{display:block;height:2px;width:0;margin-top:8px;background:var(--nxq-t);opacity:.55;animation:nxqwait 2s linear forwards}@keyframes nxqwait{to{width:100%}}\
+.nxq-ch{display:flex;flex-direction:column;gap:4px;padding:6px 10px 10px}\
+.nxq-ch button{display:flex;align-items:baseline;gap:8px;width:100%;padding:8px 10px;text-align:left;background:none;border:1px solid transparent;color:inherit;font:inherit;font-size:13.5px;line-height:1.35;cursor:pointer}\
+.nxq-ch button span{color:var(--nxq-t);flex:none}\
+.nxq-ch button:hover,.nxq-ch button:focus-visible{border-color:color-mix(in srgb,var(--nxq-t) 45%,transparent);background:color-mix(in srgb,var(--nxq-t) 9%,transparent)}\
+.nxq.left{right:auto;left:max(16px,env(safe-area-inset-left,0px));align-items:flex-start}\
+@media (max-width:760px){.nxq.left{left:12px;right:auto}.nxq{right:12px;bottom:calc(var(--nxq-bm,84px) + env(safe-area-inset-bottom,0px))}.nxq-b{width:calc(100vw - 24px);max-height:46vh}}\
+@media (prefers-reduced-motion:reduce){.nxq-v,.nxq-car{animation:none!important}}';
+  function style() { if (document.getElementById("nxq-css")) return; var s = document.createElement("style"); s.id = "nxq-css"; s.textContent = CSS; document.head.appendChild(s); }
+
+  // Le visage vivant : respire, cligne, regarde parfois de côté (la tête suit), bouge les lèvres quand elle parle
+  function visage(who) {
+    var img = document.createElement("img"); img.className = "nxq-v"; img.alt = ""; img.draggable = false;
+    var expr = DEF[who], talking = false, v = "", tLip = 0, t1 = 0, t2 = 0;
+    HUM.forEach(function (e) { ["", "_p", "_b", "_g"].forEach(function (x) { if ((x === "_p" && e === "surprise") || ((x === "_b" || x === "_g") && e === "heureuse")) return; var i = new Image(); i.src = face(who, e, x); }); });
+    function draw() { img.src = face(who, expr, v); img.classList.toggle("talk", talking); img.classList.toggle("look", v === "_g"); }
+    function eyes() { clearTimeout(t1); clearTimeout(t2); if (talking || calm() || expr === "heureuse") return;
+      t1 = setTimeout(function () { var look = Math.random() < 0.3; v = look ? "_g" : "_b"; draw(); t2 = setTimeout(function () { v = ""; draw(); eyes(); }, look ? 900 + Math.random() * 1100 : 120); }, 2000 + Math.random() * 3000); }
+    function lips() { clearInterval(tLip); if (!talking || calm() || expr === "surprise") return; tLip = setInterval(function () { v = v === "_p" ? "" : "_p"; draw(); }, 140); }
+    function set(e, t) { var changed = e && e !== expr; if (e) expr = e; talking = !!t; v = ""; draw(); lips(); eyes();
+      if (changed && !calm()) { img.classList.remove("bump"); void img.offsetWidth; img.classList.add("bump"); } }
+    set(expr, false);
+    return { el: img, set: set, stop: function () { clearInterval(tLip); clearTimeout(t1); clearTimeout(t2); } };
+  }
+
+  // La bulle : sa réplique s'écrit, la suite vient seule (toucher accélère), on répond en choisissant
+  function dialogue(who, script, ctx, o) {
+    var m = EQ[who]; var b = document.createElement("div"); b.className = "nxq-b"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", m.nom + ", " + m.role);
+    b.innerHTML = '<div class="nxq-h"><span class="nxq-f"></span><div class="nxq-id"><b>' + esc(m.nom) + '</b><small>' + esc(m.role) + ' · <i>Équipe Nexus</i></small></div><button class="nxq-x" aria-label="Fermer">✕</button></div><div class="nxq-log" aria-live="polite"></div><div class="nxq-ch"></div>';
+    var V = visage(who); b.querySelector(".nxq-f").appendChild(V.el);
+    var log = b.querySelector(".nxq-log"), ch = b.querySelector(".nxq-ch"), timers = [];
+    var later = function (f, ms) { var t = setTimeout(f, ms); timers.push(t); return t; };
+    b.querySelector(".nxq-x").onclick = function () { o.onClose && o.onClose(); };
+    function trim() { var ps = [].slice.call(log.children); ps.slice(0, -3).forEach(function (x) { x.remove(); }); ps.slice(-3, -1).forEach(function (x) { x.classList.add("old"); }); }
+    function type(p, t, speed, html, done) {
+      if (calm()) { p.innerHTML = html(t); done(); return; }
+      var i = 0, k = setInterval(function () { i++; p.innerHTML = html(t.slice(0, i)) + '<i class="nxq-car"></i>'; log.scrollTop = 1e6; if (i >= t.length) { clearInterval(k); p.innerHTML = html(t); done(); } }, speed);
+      p.onclick = function () { if (i < t.length) { clearInterval(k); i = t.length; p.innerHTML = html(t); done(); } };
+    }
+    function show(id) {
+      var N = script.nodes[id]; if (!N) { o.onClose && o.onClose(); return; }
+      if (N.act && o.onAction) o.onAction(fn(N.act, ctx));
+      var line = pick(N.say, ctx), expr = fn(N.expr, ctx) || DEF[who];
+      var p = document.createElement("p"); p.className = "nxq-say"; log.appendChild(p); trim(); ch.innerHTML = "";
+      V.set(expr, true); o.onMood && o.onMood(expr, true);
+      type(p, line, 17, function (s) { return rich(s); }, function () {
+        V.set(expr, false); o.onMood && o.onMood(expr, false);
+        var cs = (N.choices || []).filter(function (c) { return !c.if || c.if(ctx); });
+        if (cs.length) cs.forEach(function (c) {
+          var bt = document.createElement("button"); bt.innerHTML = "<span>▸</span>" + esc(fn(c.me, ctx));
+          bt.onclick = function () { if (c.act && o.onAction) o.onAction(fn(c.act, ctx)); ch.innerHTML = "";
+            var q = document.createElement("p"); q.className = "nxq-me"; log.appendChild(q); trim(); var me = fn(c.me, ctx), go = fn(c.go, ctx);
+            type(q, me, 12, function (s) { return "<span>TOI</span>" + esc(s); }, function () { later(function () { if (go == null) o.onClose && o.onClose(); else show(go); }, 260); }); };
+          ch.appendChild(bt);
+        });
+        else if (N.next) { var wait = 1200 + Math.min(4200, line.length * 28); var w = document.createElement("i"); w.className = "nxq-wait"; w.style.animationDuration = wait + "ms"; p.appendChild(w);
+          var nx = fn(N.next, ctx), t = later(function () { show(nx); }, wait); p.onclick = function () { clearTimeout(t); p.onclick = null; show(nx); }; }
+      });
+    }
+    show(script.start(ctx));
+    b._stop = function () { timers.forEach(clearTimeout); V.stop(); };
+    return b;
+  }
+
+  // L'icône en bas à droite (à la place de Bunny) et sa bulle au-dessus
+  function fab(o) {
+    style(); var who = o.who, m = EQ[who];
+    var root = document.createElement("div"); root.className = "nxq"; root.dataset.testid = "nxq-" + who; root.style.setProperty("--nxq-c", m.c);
+    if (o.left) root.classList.add("left"); if (o.bottom) root.style.setProperty("--nxq-b", o.bottom); if (o.bottomMobile) root.style.setProperty("--nxq-bm", o.bottomMobile);
+    var btn = document.createElement("button"); btn.className = "nxq-btn"; btn.setAttribute("aria-label", m.nom + ", " + m.role); btn.title = m.nom + " · " + m.role;
+    var V = visage(who); btn.appendChild(V.el); var dot = document.createElement("span"); dot.className = "nxq-dot"; btn.appendChild(dot);
+    root.appendChild(btn); document.body.appendChild(root);
+    var cur = null;
+    function theme() { try { var a = o.accent && o.accent(); if (a) root.style.setProperty("--nxq-acc", a); var bg = o.bg && o.bg(); if (bg) root.style.setProperty("--nxq-bg", bg); var ink = o.ink && o.ink(); if (ink) root.style.setProperty("--nxq-ink", ink); } catch (e) { /* rien */ } }
+    function close() { if (cur) { cur._stop(); cur.remove(); cur = null; } dot.hidden = false; btn.setAttribute("aria-expanded", "false"); V.set("sourire", false); }
+    function open(script, ctx) { close(); theme(); dot.hidden = true; btn.setAttribute("aria-expanded", "true");
+      cur = dialogue(who, script || o.script, ctx || (o.ctx ? o.ctx() : {}), { onAction: o.onAction, onClose: close, onMood: function (e, t) { V.set(e, t); } });
+      root.insertBefore(cur, btn); }
+    btn.onclick = function () { if (cur) close(); else open(); };
+    // une annonce : une réplique, et éventuellement un bouton pour agir
+    function say(text, opt) { opt = opt || {}; var acts = {};
+      var s = { start: function () { return "a"; }, nodes: { a: { say: text, expr: opt.expr, choices: (opt.cta ? [{ me: opt.cta[0], act: "cta", go: null }] : []).concat([{ me: opt.cta ? (opt.later || "Plus tard.") : (opt.ok || "Merci !"), go: null }]) } } };
+      var prev = o.onAction; o.onAction = function (a) { if (a === "cta" && opt.cta) opt.cta[1](); else if (prev) prev(a); };
+      open(s, {}); o.onAction = prev; }
+    V.set("sourire", false);
+    return { open: open, close: close, say: say, get isOpen() { return !!cur; }, el: root };
+  }
+  window.NXEq = { fab: fab, face: face, EQ: EQ };
+})();

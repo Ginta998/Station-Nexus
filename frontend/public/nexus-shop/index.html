@@ -195,7 +195,7 @@ body.clair .cx-sh{background:radial-gradient(closest-side,rgba(22,35,61,.3),tran
 .vit{position:relative;aspect-ratio:1;display:grid;place-items:center;z-index:2;cursor:grab}
 .vit:active{cursor:grabbing}
 .vit{touch-action:pan-y;user-select:none;-webkit-user-select:none}
-body.modal .cb{display:none}
+body.modal .cb{display:none}body.modal .nxq,body.trial-on .nxq{display:none!important}
 .vit .c1,.vit .c2{position:absolute;border-radius:50%;border:1px solid var(--hair2);pointer-events:none}
 .vit::before{content:"";position:absolute;inset:17%;border-radius:50%;background:var(--acc);pointer-events:none}
 .vit .c1{inset:4%}.vit .c2{inset:15%;border-style:dashed;animation:rot 60s linear infinite}
@@ -1881,7 +1881,7 @@ const SHX=(()=>{
    <button class="get big" data-checkout>${ico('bag')} TOUT OBTENIR</button></aside></div>`
   :`<div class="cempty glass">${ico('bag','ico big')}<b>Ton panier est vide</b><p>Ajoute des artefacts avec le bouton « Panier » sur leur fiche, puis obtiens-les tous d’un coup.</p><button class="get" data-cat="all">PARCOURIR LES ARTEFACTS</button>${wish.size?`<button class="get gh" data-v="envies">VOIR MES ENVIES (${wish.size})</button>`:''}</div>`}`}
  function vWish(){const items=[...wish].map(byId).filter(Boolean);const can=items.filter(m=>st(m)==='off'&&!m.custom&&!cart.has(m.id));
-  return `<div class="chd">${ico('heart')}<div><h1>Mes envies</h1><p>Ce que tu gardes pour plus tard. Bunny te prévient quand l’un d’eux passe en promo.</p></div></div>${tabs2('envies')}
+  return `<div class="chd">${ico('heart')}<div><h1>Mes envies</h1><p>Ce que tu gardes pour plus tard. Élise te prévient quand l’un d’eux passe en promo.</p></div></div>${tabs2('envies')}
   ${items.length?`${can.length?`<div class="wact"><button class="get" data-cartall>${ico('bag')} TOUT METTRE AU PANIER (${can.length})</button></div>`:''}<div class="grid">${items.map(card).join('')}</div>`
   :`<div class="cempty glass">${ico('heart','ico big')}<b>Aucune envie pour l’instant</b><p>Touche le cœur d’un artefact pour le garder ici.</p><button class="get" data-cat="all">PARCOURIR LES ARTEFACTS</button></div>`}`}
  /* filtres de la page Artefacts */
@@ -1999,4 +1999,24 @@ const SHX=(()=>{
 
 (async()=>{bunny.acc('#e2453a');applyPal();boot();if(location.hash.length>1)fromHash();else{setHash('accueil');render()}try{await Promise.all([document.fonts.load('46px "Archivo Black"'),document.fonts.load('900 40px "Zen Kaku Gothic New"'),document.fonts.load('700 17px "JetBrains Mono"')])}catch(e){}
  for(const m of M){await makeLabel(m);fillLabels()}setTimeout(()=>bunny.say('wave','Bienvenue ! Nouveau : chaque Artefact s’essaie pour de vrai avant de l’installer. Touche-moi pour des conseils.',5000),2600)})();
+</script>
+<script src="../equipe/equipe.js"></script><script src="../equipe/elise.js"></script>
+<script>
+/* Élise, la chercheuse, remplace Bunny dans le Shop : même place, mêmes annonces, et une vraie conversation (sans IA) */
+(function(){if(!window.NXEq||!window.NXEQ_ELISE)return;var old=document.getElementById('cb');if(old)old.style.display='none';
+ var ld=function(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
+ var EX={wave:'heureuse',thumbs:'sourire',excited:'heureuse',neutral:'neutre'};
+ var E=NXEq.fab({who:'elise',left:true,bottom:'70px',bottomMobile:'84px',script:NXEQ_ELISE,
+  accent:function(){return LABEL_ACC()},
+  ctx:function(){var off=M.filter(function(m){return st(m)==='off'});var tip=TIPS.map(function(t){return t[1]}).filter(function(id){return id&&byId(id)&&st(byId(id))==='off'})[0];var sg=tip?byId(tip):off[0];
+   var who='';try{who=(JSON.parse(localStorage.getItem('sx_profile')||'null')||{}).name||''}catch(e){}
+   return{h:new Date().getHours(),nom:who,admin:!!(REAL.admin||!HOST),inst:M.filter(function(m){return st(m)==='on'}).length,dispo:off.length,envies:ld('nx-shop-wish').length,panier:ld('nx-shop-cart').length,sugg:sg?{id:sg.id,n:sg.n,p:(MD[sg.id]&&MD[sg.id].p)||''}:null}},
+  onAction:function(a){if(!a)return;if(a.indexOf('open:')===0)openSheet(a.slice(5));else if(a.indexOf('go:')===0)go(a.slice(3))}});
+ document.body.classList.add('nxq-on');
+ bunny.say=function(p,t,ms,act){if(bunny.quiet&&!act)return;var txt=String(t);
+  var m=/^(.+) est connecté à ta Station\. Tu le retrouves dans ton Atelier\.$/.exec(txt);
+  if(m)txt='*sourit* « '+m[1]+' » est parti chez Rei. Elle l’installe dans ton Atelier et vérifie que tout tourne. Elle te fera signe quand ce sera prêt.';
+  if(/^Bienvenue ! Nouveau/.test(txt)){try{if(sessionStorage.getItem('nx-elise-hello'))return;sessionStorage.setItem('nx-elise-hello','1')}catch(e){}E.open();return}
+  E.say(txt,{expr:EX[p]||'sourire',cta:act?[act[0],function(){go(act[1])}]:null})};
+})();
 </script>
