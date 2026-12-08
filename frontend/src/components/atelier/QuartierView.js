@@ -180,7 +180,7 @@ export default function QuartierView({ at, go, open, launch }) {
       {/* Téléphone : liste « Archives » façon répertoire (dernières fiches touchées) */}
       {mobRecent.length > 0 && (
         <section className="ar-mob" aria-labelledby="ar-mob-h">
-          <div className="ar-mob-h"><h2 id="ar-mob-h">ARCHIVES <small>記録</small></h2><button className="mono" onClick={() => go({ name: "universes" })}>TOUT VOIR ↗</button></div>
+          <div className="ar-mob-h"><h2 id="ar-mob-h">ARCHIVES</h2><button className="mono" onClick={() => go({ name: "universes" })}>TOUT VOIR ↗</button></div>
           {mobRecent.map((i) => (
             <button key={i.id} className="ar-mob-r" onClick={() => open(i.id)}>
               <span className="mono">{arCodes[i.id]}</span>

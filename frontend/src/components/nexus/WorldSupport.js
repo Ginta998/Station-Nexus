@@ -12,7 +12,7 @@ import { useAuth } from "@/context/AuthContext";
   Les paliers (réglés sur la page Soutien), les autres façons d'aider, et le mur de ceux qui soutiennent déjà.
   L'habillage suit le monde (ses couleurs, ses polices) : chaque monde a sa version de la page.
 */
-const WS_KICK = { dock: "SOUTIEN · 応援", panorama: "RAVITAILLEMENT DE LA STATION", sommaire: "Appel aux lecteurs", vhs: "▶ SOUTIEN · SP", arcade: "CONTINUE ?", yorha: "SOUTIEN // ARCHIVES", sengoku: "応援", cinema: "Entracte · Soutien" };
+const WS_KICK = { dock: "SOUTIEN", panorama: "RAVITAILLEMENT DE LA STATION", sommaire: "Appel aux lecteurs", vhs: "▶ SOUTIEN · SP", arcade: "CONTINUE ?", yorha: "SOUTIEN // ARCHIVES", sengoku: "応援", cinema: "Entracte · Soutien" };
 
 export default function WorldSupport({ item, ws, isAdmin, unlock, onComments, onShare, onFav, fav, sfx = () => {} }) {
   const nav = useNavigate();

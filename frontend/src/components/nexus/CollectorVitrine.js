@@ -63,7 +63,7 @@ export default function CollectorVitrine({ b, cover, onSupport, units = [], onOp
         <i className="cv-floor" aria-hidden="true" />
       </div>}
       <div className="cv-txt">
-        <p className="mono cv-k">ÉDITION COLLECTOR · 装丁</p>
+        <p className="mono cv-k">ÉDITION COLLECTOR</p>
         <h2>{b.title}</h2>
         {b.sub && <p className="cv-sub">{b.sub}</p>}
         <ul className="cv-specs">

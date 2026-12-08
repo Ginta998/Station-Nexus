@@ -3829,3 +3829,4 @@ body.at-carnet-full .sx-cyber,html.ax-reading .sx-cyber,body.at-carnet-full .cb-
 .nx-sec-ov .at-eyebrow{font:11px var(--lab-mono);letter-spacing:.2em;color:var(--brand);margin:0}
 .nx-sec-ov .sec-console h1{font-size:clamp(28px,5vw,40px)}
 .nx-sec-wait{position:fixed;inset:0;display:grid;place-items:center;letter-spacing:.3em;color:var(--brand)}
+body:has(.eqa [data-testid=eqa-bulle]) .at-arrive{display:none}

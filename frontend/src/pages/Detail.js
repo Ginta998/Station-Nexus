@@ -451,7 +451,7 @@ export default function Detail() {
             <span style={{ position: "absolute", bottom: 10, right: 10, width: 18, height: 18, borderBottom: "1.5px solid var(--brand)", borderRight: "1.5px solid var(--brand)", opacity: 0.85, zIndex: 2, pointerEvents: "none" }} />
             <div className="absolute inset-x-0 bottom-0 p-4" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.92), transparent)", zIndex: 1 }}>
               <p className="font-display text-2xl" style={{ color: "#fff" }}>{item.title}</p>
-              <p className="text-[10px] tracking-[0.2em]" style={{ color: "rgba(255,255,255,0.72)", fontFamily: "var(--font-mono, monospace)" }}>// STATION NEXUS · 天</p>
+              <p className="text-[10px] tracking-[0.2em]" style={{ color: "rgba(255,255,255,0.72)", fontFamily: "var(--font-mono, monospace)" }}>// STATION NEXUS</p>
             </div>
           </div>
           )}

@@ -436,7 +436,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
         <>
           <header className="ax-top">
             <div className="ax-top-t">
-              <p className="at-eyebrow mono">// ALEXANDRIE · 図書館 · {all.length} VOLUMES · {upcoming.length} À PARAÎTRE</p>
+              <p className="at-eyebrow mono">// ALEXANDRIE · {all.length} VOLUMES · {upcoming.length} À PARAÎTRE</p>
               <h1>La bibliothèque</h1>
               <p className="ax-top-ab">Nérodus tient les rayonnages. Pousse une porte.</p>
             </div>
@@ -456,7 +456,7 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
           )}
           {recentMaj.length > 0 && (
             <div className="ax-maj" data-testid="alex-maj">
-              <p className="mono ax-plan-t"><span>MIS À JOUR RÉCEMMENT · 更新</span><i /></p>
+              <p className="mono ax-plan-t"><span>MIS À JOUR RÉCEMMENT</span><i /></p>
               <div className="ax-maj-row">
                 {recentMaj.map((b) => { const V = VERSIONS[b.id]; const unseen = isFreshMaj(b.id); const L = volLook(b);
                   return (
@@ -483,12 +483,12 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
             const k = mineTab || (shelf.want.length ? "want" : shelf.read.length ? "read" : "fav"); const list = shelf[k].map((id) => all.find((b) => b.id === id)).filter(Boolean);
             return (
               <div className="ax-mine" data-testid="alex-mine">
-                <p className="mono ax-plan-t"><span>MES LECTURES · 読書</span><i /></p>
+                <p className="mono ax-plan-t"><span>MES LECTURES</span><i /></p>
                 <div className="ax-types" role="tablist" aria-label="Mes lectures">{[["want", "À lire"], ["read", "Lus"], ["fav", "Coups de cœur"]].map(([v, l]) => <button key={v} role="tab" aria-selected={k === v} className={k === v ? "on" : ""} onClick={() => setMineTab(v)} data-testid={`alex-mine-${v}`}>{l} · {shelf[v].filter((id) => all.some((b) => b.id === id)).length}</button>)}</div>
                 {list.length ? <Grid list={list} upFrom={list.length} selId={null} onSel={(id) => { const b = all.find((x) => x.id === id); if (b) { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); } }} covers={covers} onOpen={(b) => openBook(b)} menuFor={menuFor} stOf={stOf} /> : <p className="ax-empty">Rien ici pour l'instant.</p>}
               </div>
             ); })()}
-          <p className="mono ax-plan-t"><span>PLAN DES SALLES · 館内図</span><i /></p>
+          <p className="mono ax-plan-t"><span>PLAN DES SALLES</span><i /></p>
           <div className="ax-plan" data-testid="alex-plan">
             {ROOMS.map((r, i) => { const { here, up } = inRoom(r.key); const strip = [...here, ...up];
               return (

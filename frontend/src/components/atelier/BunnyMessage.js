@@ -16,7 +16,7 @@ function SceneCard({ title, body, onInsert, idx, dest }) {
   const insert = async () => { setState("busy"); await onInsert(title, body); setState("inserted"); };
   return (
     <div className="bn-scene" data-testid={`bunny-scene-${idx}`}>
-      <div className="bn-scene-h mono"><span>場 SCÈNE</span><b>{title}</b></div>
+      <div className="bn-scene-h mono"><span>SCÈNE</span><b>{title}</b></div>
       <div className="bn-scene-b"><Prose text={body.trim()} /></div>
       <div className="bn-scene-a">
         <button onClick={copy} data-testid={`bunny-scene-copy-${idx}`}><IoCopyOutline size={14} />{state === "copied" ? "Copié" : "Copier"}</button>

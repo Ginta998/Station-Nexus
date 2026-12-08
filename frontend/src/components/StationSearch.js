@@ -58,7 +58,7 @@ export default function StationSearch({ onClose }) {
     <div className="ai-wrap sx-pal" onClick={close} data-testid="station-search">
       <div className="ai" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="sx-pal-t">
         <div className="ai-top"><span>STATION / INDEX</span><button onClick={close} aria-label="Fermer">FERMER <IoClose size={13} /></button></div>
-        <h2 id="sx-pal-t" className="ai-title">RECHERCHE <small>検索</small></h2>
+        <h2 id="sx-pal-t" className="ai-title">RECHERCHE</h2>
         <label className="ai-in">
           <IoSearch size={17} aria-hidden="true" />
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Une œuvre, un chapitre, une entrée du journal, une page…" aria-label="Rechercher dans la station" data-testid="station-search-input" />

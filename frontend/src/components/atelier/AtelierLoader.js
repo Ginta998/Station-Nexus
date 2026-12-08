@@ -62,7 +62,7 @@ export default function AtelierLoader({ progress, label, steps = [], step = 0, g
   useEffect(() => {
     if (error) return undefined;
     const hex = () => Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, "0");
-    const tags = ["SYNC", "記録", "AUTH", "MOD", "IMG", "許可", "NET", "研究"];
+    const tags = ["SYNC", "LOG", "AUTH", "MOD", "IMG", "KEY", "NET", "LAB"];
     let n = 0;
     const id = setInterval(() => setFeed((f) => [...f.slice(-9), { id: n++, t: `0x${hex()} · ${tags[Math.floor(Math.random() * tags.length)]} · ${Math.random() > 0.15 ? "OK" : "…"}` }]), 170);
     return () => clearInterval(id);

@@ -1361,7 +1361,7 @@ export function AlexSearch({ books, upcoming = [], onClose, onOpen, onGoto }) {
     <div className="ai-wrap ax-search" onClick={close} data-testid="alex-search">
       <div className="ai" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="axs-t">
         <div className="ai-top"><span>ALEXANDRIE / RÉPERTOIRE DES RAYONNAGES</span><button onClick={close} aria-label="Fermer">FERMER <IoClose size={13} /></button></div>
-        <h2 id="axs-t" className="ai-title">INDEX DE LA BIBLIOTHÈQUE <small>蔵書検索</small></h2>
+        <h2 id="axs-t" className="ai-title">INDEX DE LA BIBLIOTHÈQUE</h2>
         <label className="ai-in"><IoSearch size={17} aria-hidden="true" /><input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Titre, nom, idée, ou un mot à l'intérieur d'un livre…" aria-label="Chercher dans la bibliothèque" data-testid="alex-search-input" /><kbd>ÉCHAP</kbd></label>
         <div className="ai-tabs" role="tablist" aria-label="Filtrer">{STABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { setTab(k); sfx?.("nav"); input.current?.focus(); }}>{l}</button>)}</div>
         <div className="ai-head" aria-hidden="true"><span>COTE</span><span>TITRE / 題名</span><span>GENRE</span><span>SALLE</span><span>DURÉE</span></div>
@@ -1614,7 +1614,7 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = nul
 // ce qu'on enregistre : rien de vide, sauf les choix « aucune » qui comptent
 export const jaqClean = (sp) => { const { inkSet, ...v } = sp; const keep = Object.fromEntries(Object.entries(v).filter(([, x]) => x)); return Object.keys(keep).length ? keep : null; };
 
-export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE · 装丁", note, resetLabel = "Tranche d'origine", onFull, formats = null }) {
+export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE", note, resetLabel = "Tranche d'origine", onFull, formats = null }) {
   const [sp, setSp] = useState(() => ({ ...(current || {}) }));
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>
@@ -1664,7 +1664,7 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>
       <form className="ax-fiche ax-coverdlg" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); onSave(url.trim()); }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f && multi) sendMany(e.dataTransfer.files); else if (f) send(f); else { const u = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain"); if (/^https?:/.test(u)) setUrl(u.trim()); } }} role="dialog" aria-modal="true" aria-label="Artwork">
-        <p className="mono ax-fiche-top"><span>ARTWORK · 表紙</span><button type="button" onClick={onClose} aria-label="Fermer"><IoClose size={15} /></button></p>
+        <p className="mono ax-fiche-top"><span>ARTWORK</span><button type="button" onClick={onClose} aria-label="Fermer"><IoClose size={15} /></button></p>
         <div className="ax-cd">
           <span className="ax-cd-prev" style={url ? { backgroundImage: `url(${url})` } : undefined}>{!url && <i>Glisse une image ici</i>}</span>
           <div>

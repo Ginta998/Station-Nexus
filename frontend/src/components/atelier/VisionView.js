@@ -189,7 +189,7 @@ function Boussole({ cap, setV }) {
   return (
     <details className="vi-bous" data-testid="vision-boussole" open={open} onToggle={(e) => tog(e.currentTarget.open)} {...pressMenu(menu)}>
       <summary data-testid="vision-boussole-toggle">
-        <span className="vi-bous-k mono">LE BUT DE LA STATION · 羅針</span>
+        <span className="vi-bous-k mono">LE BUT DE LA STATION</span>
         <b className="vi-bous-t">{titre}</b>
         <span className="vi-bous-s">{(corps[0] || "").replace(/\*\*/g, "")}</span>
         <IoChevronDown className="vi-bous-chev" size={16} aria-hidden="true" />
