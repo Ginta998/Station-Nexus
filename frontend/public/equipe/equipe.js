@@ -22,6 +22,7 @@
   var fn = function (v, ctx) { return typeof v === "function" ? v(ctx) : v; };
 
   var CSS = '\
+.nxq-btn,.nxq-f{background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),radial-gradient(70% 55% at 50% 30%,color-mix(in srgb,var(--nxq-t) 70%,#fff 10%) 0%,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--nxq-t) 45%,var(--nxq-bg,#101218)) 0%,color-mix(in srgb,var(--nxq-t) 30%,var(--nxq-bg,#101218)) 62%,color-mix(in srgb,var(--nxq-t) 10%,var(--nxq-bg,#101218)) 100%)!important}\
 .nxq{--nxq-t:var(--nxq-acc,var(--nxq-c));position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nxq-b,18px) + env(safe-area-inset-bottom,0px));z-index:2400;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}\
 .nxq>*{pointer-events:auto}\
 .nxq-btn{position:relative;width:62px;height:62px;padding:0;border:2px solid var(--nxq-t);background:color-mix(in srgb,var(--nxq-t) 16%,var(--nxq-bg,#1a1c22));cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);overflow:hidden;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);transition:transform .2s}\

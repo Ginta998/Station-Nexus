@@ -1,6 +1,17 @@
 {
- "version": "1.4.37",
+ "version": "1.4.38",
  "patches": [
+  {
+   "v": "1.4.38",
+   "date": "2026-12-08",
+   "title": "Derrière l'Équipe, une petite scène aux couleurs du thème",
+   "groups": {
+    "Amélioré": [
+     "Derrière chaque portrait, une petite scène lumineuse faite des couleurs du thème (sa lumière, son ombre, de fines lignes d'écran) remplace le fond uni : elle change à chaque thème, comme le décor de Bunny autrefois.",
+     "Le cadre de l'icône et de la bulle prend la couleur principale du thème."
+    ]
+   }
+  },
   {
    "v": "1.4.37",
    "date": "2026-12-08",

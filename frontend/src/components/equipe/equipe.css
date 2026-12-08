@@ -1,5 +1,5 @@
 /* Le cadre suit le thème (--accent) ; le portrait, le liseré du haut, le nom et le témoin gardent la couleur de chacune. */
-.eq-bulle,.eqh,.eq-chip,.eq-float{--eqt:var(--accent,var(--eq))}
+.eq-bulle,.eqh,.eq-chip,.eq-float{--eqt:var(--brand,var(--accent,var(--eq)))}
 /* La bulle de l'Équipe Nexus : compacte, aux couleurs du thème, l'accent de la personne qui parle */
 .eq-bulle{--eq:var(--brand);position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:min(380px,calc(100vw - 24px));max-height:min(52vh,460px);
   background:var(--bg-primary,#121419);color:var(--text-primary,var(--lab-ink,#eee));border:1px solid color-mix(in srgb,var(--eqt) 40%,var(--border-c,rgba(127,127,127,.3)));
@@ -61,3 +61,11 @@
 .eq-log{min-height:4.8em}
 .eq-choices{flex:none;max-height:42%;overflow:auto}
 @media (max-width:760px){.eq-bulle{max-height:62vh}.eq-log .old{display:none}.eq-log .old:last-of-type{display:block}}
+
+/* Le fond des portraits : une petite scène aux couleurs du thème (lumière de l'accent, ombre du fond, fines lignes d'écran).
+   Elle change avec chaque thème, comme le décor de Bunny autrefois. Aucune image : que des dégradés. */
+.eq-face,.eqh-btn,.eq-chip{--eq-a:var(--brand,var(--eqt));--eq-a2:var(--brand-2,var(--eq-a));--eq-g:var(--bg-primary,#101218);
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),
+    radial-gradient(70% 55% at 50% 30%,color-mix(in srgb,var(--eq-a) 70%,#fff 10%) 0%,transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--eq-a) 45%,var(--eq-g)) 0%,color-mix(in srgb,var(--eq-a2) 35%,var(--eq-g)) 62%,color-mix(in srgb,var(--eq-a2) 12%,var(--eq-g)) 100%) !important}
