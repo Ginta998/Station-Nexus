@@ -665,6 +665,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             {form.launch_type === "chapters" && <Field label="Chapitres gratuits"><input className="rl-in mono" type="number" min="0" step="1" data-testid="editor-free-chapters" value={form.free_chapters} onChange={(e) => set("free_chapters", Number(e.target.value))} /></Field>}
           </div>
         )}
+        {form.is_paid && <Toggle on={!!form.filigrane_visible} onChange={(v) => set("filigrane_visible", v)} testid="editor-filigrane">Filigrane visible pendant la lecture (le pseudo du lecteur, très discret) : une capture d'écran dit d'où elle vient</Toggle>}
         {form.is_paid && <p className="rl-hint">{form.launch_type === "chapters" ? `Les ${form.free_chapters || 0} premiers chapitres restent libres, la suite après achat ou avec l'abonnement.` : "Le contenu se débloque après achat ou avec l'abonnement."}</p>}
         <div className="rl-row">
           <Field label="Lien d'achat externe" hint="Optionnel : boutique, éditeur…"><input className="rl-in" data-testid="editor-buy-url" value={form.buy_url} onChange={(e) => set("buy_url", e.target.value)} placeholder="https://…" /></Field>

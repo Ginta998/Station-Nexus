@@ -5,6 +5,7 @@ import { openInAtelier } from "@/lib/publish";
 import { useQuery } from "@tanstack/react-query";
 import { IoArrowBack, IoHome, IoPlay, IoPause, IoClose, IoCart, IoCreateOutline, IoTrashOutline, IoMusicalNotes, IoOpenOutline, IoBookOutline, IoLogoYoutube, IoHeart, IoHeartOutline, IoFilmOutline, IoLockClosed, IoDownloadOutline, IoSparklesOutline } from "react-icons/io5";
 import { toast } from "sonner";
+import useVideoLink from "@/lib/useVideoLink";
 import { getCreation, deleteCreation, listCategories, listCreations, posterUrl, bgUrl, videoUrl, startCheckout, getMembershipPlan, assetDownloadUrl, getSettings, hit } from "@/lib/api";
 import { markSeen } from "@/lib/shelf";
 import { useApp } from "@/context/AppContext";
@@ -88,6 +89,7 @@ export default function Detail() {
   const [gateOpen, setGateOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
   const [cinemaKind, setCinemaKind] = useState(null); // "film" | "trailer" | null
+  const filmSrc = useVideoLink(item, "film", cinemaKind === "film" && !!item?.has_film); // le film : par un lien éphémère
   useEffect(() => { if (item?.id && cinemaKind === "film") { hit("play", { creation_id: item.id, unit_index: -1 }); markSeen(item.id); } }, [cinemaKind]); // eslint-disable-line react-hooks/exhaustive-deps
   const [epPlay, setEpPlay] = useState(null);
   const [jEntry, setJEntry] = useState(""); // une entrée du Making of, ouverte par-dessus (l'admin la modifie d'un seul bouton) // épisode lu dans le lecteur de la station (index)
@@ -324,7 +326,8 @@ export default function Detail() {
         // le beau lecteur (YouTube caché derrière nos contrôles) dès que la source s'y prête ; sinon l'ancien lecteur (Vimeo, Dailymotion…)
         const link = ((cinemaKind === "film" ? item.film_url : item.trailer_url) || "").trim();
         const up = cinemaKind === "film" ? item.has_film : item.has_trailer;
-        const src = link || (up ? videoUrl(item.id, cinemaKind, item.updated_at) : "");
+        const src = link || (up ? (cinemaKind === "film" ? filmSrc : videoUrl(item.id, cinemaKind, item.updated_at)) : "");
+        if (!link && up && cinemaKind === "film" && !filmSrc) return null; // le lien éphémère arrive
         if (canStationPlay(src) || (!link && up)) return <StationCinema queue={[{ url: src, title: cinemaKind === "trailer" ? `${item.title} · bande-annonce` : item.title }]} vertical={item.video_ratio === "9:16" ? true : undefined} onClose={() => setCinemaKind(null)} />;
         return <CinemaPlayer item={item} kind={cinemaKind} onClose={() => setCinemaKind(null)} />;
       })()}

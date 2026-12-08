@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { IoClose, IoBulbOutline, IoBulb, IoExpandOutline, IoContractOutline, IoFilmOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
-import { videoUrl } from "@/lib/api";
+import useVideoLink from "@/lib/useVideoLink";
 import { resolveVideoEmbed } from "@/lib/video";
 
 // Immersive cinema-mode player. kind = "film" | "trailer"
@@ -19,9 +19,10 @@ export default function CinemaPlayer({ item, kind = "film", onClose }) {
 
   const hasUpload = kind === "film" ? item.has_film : item.has_trailer;
   const link = kind === "film" ? item.film_url : item.trailer_url;
+  const upSrc = useVideoLink(item, kind, !!hasUpload && !(link && link.trim()));
   const source = (link && link.trim())
     ? resolveVideoEmbed(link)
-    : (hasUpload ? { type: "video", src: videoUrl(item.id, kind, item.updated_at) } : null);
+    : (hasUpload && upSrc ? { type: "video", src: upSrc } : null);
 
   const label = kind === "trailer" ? "Bande-annonce" : (item.launch_label || "Film");
 

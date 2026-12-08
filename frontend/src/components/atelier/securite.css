@@ -93,3 +93,21 @@
 }
 .sec-close{position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;background:color-mix(in srgb,#000 20%,transparent);border:1px solid var(--lab-hair,rgba(127,127,127,.4));color:var(--lab-ink,#eee);font-size:16px;cursor:pointer;z-index:2}
 .sec-hero{position:relative}
+/* les outils : double clé, journal, filigrane */
+.sec-tool{padding:16px;margin-bottom:8px;border:1px solid color-mix(in srgb,var(--brand) 22%,var(--border-c,transparent));background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 7%,var(--bg-secondary,transparent)),var(--bg-secondary,transparent));border-radius:var(--radius-base,0);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.sec-tool.ok{border-color:color-mix(in srgb,#5fd38d 45%,transparent)}
+.sec-tool p{margin:0;font-size:14px;line-height:1.55;color:var(--text-secondary)}.sec-tool p b{color:var(--text-primary)}
+.sec-tool input,.sec-tool textarea{width:100%;box-sizing:border-box;padding:10px;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-c);border-radius:var(--radius-base,0);font:inherit}
+.sec-row{display:flex;flex-wrap:wrap;gap:8px;width:100%}.sec-row input{flex:1 1 160px;width:auto}
+.sec-secret{font-size:17px;letter-spacing:.12em;padding:10px 12px;background:var(--bg-primary);border:1px dashed var(--brand);color:var(--text-primary)!important;word-break:break-all}
+.sec-small{font-size:12px!important}
+.sec-codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;width:100%}.sec-codes span{padding:8px;text-align:center;background:var(--bg-primary);border:1px solid var(--border-c);color:var(--text-primary)}
+.sec-sub{font-size:10px!important;letter-spacing:.2em;color:var(--brand)!important}
+.sec-devs{display:flex;flex-direction:column;gap:6px;width:100%}
+.sec-dev{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg-primary);border:1px solid var(--border-c)}.sec-dev b{font-size:13.5px;color:var(--text-primary)}.sec-dev small{flex:1;font-size:12px;color:var(--text-secondary)}
+.sec-dev button{background:none;border:1px solid var(--border-c);color:var(--text-secondary);padding:4px 10px;cursor:pointer}
+.sec-log{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:4px}
+.sec-log li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:7px 10px;background:var(--bg-primary);border-left:2px solid var(--border-c);font-size:13px}
+.sec-log li.warn{border-left-color:#ff9f43}
+.sec-log li span{grid-row:span 2;font-size:11px;color:var(--text-secondary);padding-top:2px}.sec-log li b{color:var(--text-primary);font-weight:600;word-break:break-word}.sec-log li small{color:var(--text-secondary);font-size:11.5px}
+.at-btn.ghost{background:none}

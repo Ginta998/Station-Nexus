@@ -102,3 +102,13 @@
 .secv-card b{display:block;margin:8px 0 4px;font-size:15px;color:var(--text-primary);font-family:var(--font-display,inherit)}
 .secv-card p{margin:0;font-size:13px;line-height:1.5;color:var(--text-secondary)}
 .secv-ic{display:inline-grid;place-items:center;width:34px;height:34px;color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,transparent);border-radius:min(var(--radius-base,0px),8px)}
+/* la double clé */
+.dc-ov{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
+.dc{width:min(400px,100%);padding:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 12%,var(--bg-secondary,#15171d)),var(--bg-primary,#101218));border:1px solid color-mix(in srgb,var(--brand) 50%,transparent);border-radius:var(--radius-base,0);color:var(--text-primary,#eee)}
+.dc-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}.dc-h img{width:52px;height:52px;object-fit:cover;object-position:50% 18%;image-rendering:pixelated;background:color-mix(in srgb,var(--brand) 25%,var(--bg-primary,#000))}
+.dc-h b{display:block;font-size:16px}.dc-h small{font-size:10px;letter-spacing:.16em;color:#c0392b}
+.dc p{font-size:14px;line-height:1.5;color:var(--text-secondary,#aaa);margin:0 0 12px}
+.dc input{width:100%;box-sizing:border-box;padding:12px;font-size:22px;letter-spacing:.3em;text-align:center;background:var(--bg-primary,#000);color:var(--text-primary,#fff);border:1px solid var(--border-c,#444);border-radius:var(--radius-base,0)}
+.dc .dc-err{color:#ff8fa3;margin:8px 0 0}
+.dc-a{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.dc-a button{padding:9px 16px;border:1px solid var(--border-c,#444);background:none;color:inherit;border-radius:var(--radius-base,0);cursor:pointer}
+.dc-a .on{background:var(--brand);border-color:var(--brand);color:var(--bg-primary,#000);font-weight:600}.dc-a .on:disabled{opacity:.5}

@@ -18,6 +18,15 @@ api.interceptors.request.use((config) => {
 export const authRegister = (p) => api.post("/auth/register", p).then((r) => r.data);
 export const authLogin = (p) => api.post("/auth/login", p).then((r) => r.data);
 export const authGoogleSession = (session_id) => api.post("/auth/google/session", { session_id }).then((r) => r.data);
+export const auth2faVerify = (ticket, code) => api.post("/auth/2fa/verify", { ticket, code }).then((r) => r.data);
+export const get2fa = () => api.get("/auth/2fa").then((r) => r.data);
+export const setup2fa = () => api.post("/auth/2fa/setup").then((r) => r.data);
+export const enable2fa = (code) => api.post("/auth/2fa/enable", { code }).then((r) => r.data);
+export const disable2fa = (code) => api.post("/auth/2fa/disable", { code }).then((r) => r.data);
+export const getAdminJournal = () => api.get("/admin/journal").then((r) => r.data);
+export const forgetDevice = (fp) => api.delete(`/admin/journal/devices/${encodeURIComponent(fp)}`).then((r) => r.data);
+export const decodeFiligrane = (text) => api.post("/admin/filigrane/decode", { text }).then((r) => r.data);
+export const videoLink = (id, kind = "film") => api.post(`/creations/${id}/video/link`, null, { params: { kind } }).then((r) => `${API}${r.data.url.replace(/^\/api/, "")}`);
 export const authMe = () => api.get("/auth/me").then((r) => r.data);
 export const authSync = (p) => api.put("/auth/sync", p).then((r) => r.data);
 export const authClaimAdmin = (pin) => api.post("/auth/claim-admin", { pin }).then((r) => r.data);

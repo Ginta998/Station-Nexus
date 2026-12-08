@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { toast } from "sonner";
-import { authRegister, authLogin, authGoogleSession, authMe, authSync, authClaimAdmin, upsertProfile, listProfiles } from "@/lib/api";
+import { authRegister, authLogin, authGoogleSession, authMe, authSync, authClaimAdmin, upsertProfile, listProfiles, auth2faVerify } from "@/lib/api";
+import DoubleCle from "@/components/DoubleCle";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -33,6 +34,7 @@ export function AuthProvider({ children }) {
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const lastSync = useRef("");
+  const [twoFa, setTwoFa] = useState(null); // { ticket, greet, resolve } : la double clé attend son code
 
   const setToken = (t) => { if (t) localStorage.setItem("sx_token", t); else localStorage.removeItem("sx_token"); };
 
@@ -48,6 +50,8 @@ export function AuthProvider({ children }) {
   };
 
   const finishAuth = useCallback(async (res, greet) => {
+    // double clé : le serveur demande le code avant de donner le jeton
+    if (res && res.need_2fa) { setAuthOpen(false); return new Promise((resolve) => setTwoFa({ ticket: res.ticket, greet, resolve })); }
     setToken(res.token);
     const u = res.user;
     const empty = !(u.preferences && Object.keys(u.preferences).length) && !(u.favorites && u.favorites.length);
@@ -173,6 +177,8 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={{ user, ready, authOpen, authMode, openAuth: (m) => { setAuthMode(m === "register" ? "register" : "login"); setAuthOpen(true); }, closeAuth: () => setAuthOpen(false), updateUser: setUser, register, login, startGoogle, logout, claimAdmin }}>
+      {twoFa && <DoubleCle onCancel={() => { twoFa.resolve(); setTwoFa(null); }} onCode={async (code) => {
+        const res = await auth2faVerify(twoFa.ticket, code); const t = twoFa; setTwoFa(null); await finishAuth(res, t.greet); t.resolve(); }} />}
       {children}
     </AuthContext.Provider>
   );

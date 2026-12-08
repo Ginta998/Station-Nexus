@@ -23,6 +23,7 @@ import secrets
 import html as _html
 from pwdlib import PasswordHash
 from sentinelle import build_sentinel
+from remparts import build_remparts, sign_link, check_link, watermark_html
 from legal_api import build_legal_router, check_birthdate, is_minor as _bd_is_minor
 from pywebpush import webpush, WebPushException
 
@@ -230,6 +231,7 @@ class Creation(BaseModel):
     rating: Optional[str] = ""
     rating_topics: List[str] = Field(default_factory=list)
     rating_blur: bool = False
+    filigrane_visible: bool = False      # une marque visible discrète (le pseudo du lecteur) sur la lecture d'une œuvre payante
     has_intention: bool = False          # computed for list responses
     locked: bool = False                # computed for the requesting user: no access to paid content
     owned: bool = False                 # computed: current user owns this creation (unit purchase)
@@ -303,6 +305,7 @@ class CreationInput(BaseModel):
     rating: Optional[str] = ""
     rating_topics: List[str] = Field(default_factory=list)
     rating_blur: bool = False
+    filigrane_visible: bool = False
 
     @field_validator("rating")
     @classmethod
@@ -417,7 +420,7 @@ class Profile(BaseModel):
 
 
 # les portraits de l'Équipe Nexus ne sont qu'à elle : personne ne peut se faire passer pour l'une d'elles
-_TEAM_PORTRAIT = re.compile(r"portraits/retro/s-", re.I)
+_TEAM_PORTRAIT = re.compile(r"portraits/(retro/s-|equipe/)", re.I)
 
 
 def _no_team_portrait(v):
@@ -827,7 +830,7 @@ async def list_creations(category: Optional[str] = None):
 
 
 @api_router.get("/creations/{cid}", response_model=Creation)
-async def get_creation(cid: str, media: bool = False, authorization: Optional[str] = Header(None)):
+async def get_creation(cid: str, request: Request, media: bool = False, authorization: Optional[str] = Header(None)):
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Création introuvable")
@@ -851,9 +854,27 @@ async def get_creation(cid: str, media: bool = False, authorization: Optional[st
         doc["has_bg"] = bool(doc.get("bg_image"))
         doc["chapters_count"] = len(doc.get("chapters") or [])
         doc = _gate_creation(doc, has_access, owned)
+        if not is_admin:
+            doc = await _filigrane(doc, uid, request, cid)
         return Creation(**doc)
     doc = _gate_creation(_lighten(doc, keep_gallery_chapters=True), has_access, owned)
+    if not is_admin:
+        doc = await _filigrane(doc, uid, request, cid)
     return Creation(**doc)
+
+
+async def _filigrane(doc: dict, uid: Optional[str], request: Request, cid: str) -> dict:
+    """Le filigrane invisible : chaque lecteur reçoit le texte avec sa propre marque (invisible, elle suit le copier-coller)."""
+    parts = [x for x in (doc.get("chapters") or []) + (doc.get("episodes") or []) if isinstance(x, dict) and (x.get("content") or "").strip()]
+    if not parts:
+        return doc
+    try:
+        code = await REMPARTS["reader_mark"](uid, request, cid)
+        for x in parts:
+            x["content"] = watermark_html(x["content"], code)
+    except Exception as e:  # noqa: BLE001 — le filigrane ne doit jamais empêcher de lire
+        logger.error("filigrane: %s", e)
+    return doc
 
 
 _THUMBS: Dict[str, bytes] = {}
@@ -1029,10 +1050,15 @@ async def upload_video(cid: str, kind: str = Form("film"), file: UploadFile = Fi
 
 
 @api_router.get("/creations/{cid}/video")
-async def stream_video(cid: str, request: Request, kind: str = "film", t: str = "", authorization: Optional[str] = Header(None)):
+async def stream_video(cid: str, request: Request, kind: str = "film", t: str = "", l: str = "", authorization: Optional[str] = Header(None)):
     rec = await db.film_media.find_one({"creation_id": cid, "kind": kind}, {"_id": 0})
     if not rec:
         raise HTTPException(404, "Aucune vidéo")
+    if l:  # un lien éphémère : signé par le serveur pour ce compte et ce film, il expire après la séance
+        luid = check_link(cid, kind, l)
+        if not luid:
+            raise HTTPException(403, "Ce lien a expiré : rouvre le film depuis la Station.")
+        authorization = f"Bearer {_mint_token(luid, '')}"; t = ""
     if kind == "film":
         doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "free_chapters": 1, "rating": 1})
         if doc and doc.get("rating") == "18":
@@ -1049,6 +1075,26 @@ async def stream_video(cid: str, request: Request, kind: str = "film", t: str = 
                 raise HTTPException(403, "Débloque l'œuvre pour la regarder")
     content, ct = await _storage_get(rec["storage_path"])
     return ranged(request, content, rec.get("content_type", ct))
+
+
+@api_router.post("/creations/{cid}/video/link")
+async def video_link(cid: str, request: Request, kind: str = "film", authorization: Optional[str] = Header(None)):
+    """Un lien éphémère pour lire le film : mêmes vérifications que la lecture, sans jeton de compte dans l'adresse."""
+    rec = await db.film_media.find_one({"creation_id": cid, "kind": kind}, {"_id": 0, "creation_id": 1})
+    if not rec:
+        raise HTTPException(404, "Aucune vidéo")
+    uid = await _optional_uid(authorization)
+    doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "free_chapters": 1, "rating": 1})
+    if doc and doc.get("rating") == "18" and await _viewer_minor(uid):
+        raise HTTPException(403, "Œuvre réservée aux adultes")
+    if doc and doc.get("is_paid") and kind == "film":
+        ok = await _user_has_access(uid, doc)
+        if not ok and uid:
+            u = await db.users.find_one({"id": uid}, {"_id": 0, "is_admin": 1})
+            ok = bool(u and u.get("is_admin"))
+        if not ok:
+            raise HTTPException(403, "Débloque l'œuvre pour la regarder")
+    return {"url": f"/api/creations/{cid}/video?kind={kind}&l={sign_link(cid, kind, uid or 'anon')}"}
 
 
 @api_router.delete("/creations/{cid}/video")
@@ -2188,8 +2234,12 @@ async def auth_login(data: LoginInput, request: Request):
     email = data.email.strip().lower()
     user = await db.users.find_one({"email": email})
     if not user or not user.get("password_hash") or not pwd.verify(data.password, user["password_hash"]):
+        await REMPARTS["login_failed"](email, request)
         raise HTTPException(401, "Email ou mot de passe incorrect")
     await _ensure_profile_for_user(user)
+    step = await REMPARTS["after_password"](user, request)  # double clé : le jeton ne vient qu'après le code
+    if step:
+        return step
     return {"token": _mint_token(user["id"], email), "user": _public_user(user)}
 
 
@@ -2218,6 +2268,9 @@ async def auth_google_session(data: GoogleSessionInput, request: Request):
         await db.users.insert_one(user)
     user = await db.users.find_one({"email": email}, {"_id": 0})
     await _ensure_profile_for_user(user)
+    step = await REMPARTS["after_password"](user, request)
+    if step:
+        return step
     return {"token": _mint_token(user["id"], email), "user": _public_user(user)}
 
 
@@ -3730,6 +3783,8 @@ async def _is_admin_auth(authorization: Optional[str]) -> bool:
 
 
 api_router.include_router(build_sentinel(app, db, require_admin, rate_limit, _client_ip, _is_admin_auth))
+_remparts_router, REMPARTS = build_remparts(app, db, require_admin, get_current_user, _client_ip, _is_admin_auth, _mint_token, rate_limit, _public_user)
+api_router.include_router(_remparts_router)
 app.include_router(api_router)
 
 # CORS : origines explicites (plus de "*" avec credentials). En prod, définir CORS_ORIGINS

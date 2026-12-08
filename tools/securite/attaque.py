@@ -176,7 +176,9 @@ if mt:
 else: chk("compte mineur créé pour le test",False)
 if mj:
     j=c.get("/api/creations/adult1?media=1",headers={"Authorization":f"Bearer {mj}"}).json()
-    chk("18+ : un compte majeur reçoit le texte",any(ch.get("content")=="texte adulte" for ch in j.get("chapters",[])))
+    import re as _re
+    chk("18+ : un compte majeur reçoit le texte",any(_re.sub("[\u200b\u200c\u2060]","",ch.get("content") or "")=="texte adulte" for ch in j.get("chapters",[])))
+    chk("filigrane : le texte du lecteur porte une marque invisible",any("\u2060" in (ch.get("content") or "") for ch in j.get("chapters",[])))
 else: chk("compte majeur créé pour le test",False)
 # 18 Sentinelle : une adresse piège est notée avec un niveau, sans bloquer ; l'admin bloque, lève, classe ; il ne peut pas bloquer sa propre adresse
 H={"x-forwarded-for":"6.6.6.6, 10.0.0.66"}
@@ -201,4 +203,55 @@ if tok:
     r=c.put("/api/auth/sync",json={"avatar":"/portraits/retro/h-01.png"},headers={"Authorization":f"Bearer {tok}"});chk(f"un portrait ordinaire passe ({r.status_code})",r.status_code==200)
 r=c.post("/api/reports",json={"target_type":"<x>","target_id":"a","reason":"porno","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.5, 10.0.0.8"});chk(f"type de signalement inventé refusé ({r.status_code})",r.status_code==400)
 r=c.get("/api/reports");chk(f"liste des signalements fermée sans admin ({r.status_code})",r.status_code in (401,403))
+
+# 20 le bouclier du navigateur : en-têtes sur les réponses de l'API
+r=c.get("/api/creations/film1",headers={"x-forwarded-for":"3.3.3.1, 10.0.1.1"});h=r.headers
+chk("en-têtes du bouclier (HSTS, permissions, CSP sur le JSON)","max-age" in h.get("strict-transport-security","") and "camera=()" in h.get("permissions-policy","") and "default-src 'none'" in h.get("content-security-policy",""))
+# 21 l'aspiration : un outil qui enchaîne les pages est ralenti, puis signalé à la Sentinelle
+codes=[c.get("/api/creations/film1",headers={"x-forwarded-for":"3.3.3.2, 10.0.1.2","user-agent":"python-requests/2.31"}).status_code for _ in range(45)]
+chk(f"aspiration par un outil ralentie ({codes[-1]})",codes[-1]==429)
+r=c.get("/api/creations/film1",headers={"x-forwarded-for":"3.3.3.3, 10.0.1.3"});chk(f"un lecteur ordinaire n'est pas touché ({r.status_code})",r.status_code==200)
+if atok:
+    j=c.get("/api/admin/defense",headers=A).json();chk("l'aspiration apparaît dans le rapport de la Sentinelle",any(x.get("ip")=="10.0.1.2" and any("aspiration" in p for p in x.get("paths",[])) for x in j.get("suspects",[])))
+# 22 le journal : les actions de l'admin sont notées ; il est fermé aux autres
+if atok:
+    c.put("/api/atelier/config",json={"modules":["carnet"]},headers=A)
+    j=c.get("/api/admin/journal",headers=A).json();chk("le journal note les modifications de l'admin",any(x.get("path")=="/api/atelier/config" and x.get("method")=="PUT" for x in j.get("items",[])))
+r=c.get("/api/admin/journal",headers={"Authorization":f"Bearer {tok}"});chk(f"le journal est fermé à un compte non admin ({r.status_code})",r.status_code==403)
+# 23 la double clé : sans le code, pas de jeton ; un code faux est refusé ; un code de secours ne sert qu'une fois
+import remparts
+async def mkadm2():
+    await db.users.insert_one({"id":"adm2","email":"adm2@b.fr","is_admin":True,"password_hash":server.pwd.hash("Mot2passe!long")})
+anyio.run(mkadm2)
+r=c.post("/api/auth/login",json={"email":"adm2@b.fr","password":"Mot2passe!long"},headers={"x-forwarded-for":"3.3.4.1, 10.0.2.1"});a2=r.json().get("token")
+A2={"Authorization":f"Bearer {a2}"}
+r=c.post("/api/auth/2fa/setup",headers=A2);sec=r.json().get("secret","")
+r=c.post("/api/auth/2fa/enable",json={"code":"000000" if remparts.totp_now(sec)!="000000" else "111111"},headers=A2);chk(f"activer la double clé avec un faux code refusé ({r.status_code})",r.status_code==400)
+r=c.post("/api/auth/2fa/enable",json={"code":remparts.totp_now(sec)},headers=A2);bk=r.json().get("backup",[])
+chk(f"double clé activée, dix codes de secours ({r.status_code})",r.status_code==200 and len(bk)==10)
+r=c.post("/api/auth/login",json={"email":"adm2@b.fr","password":"Mot2passe!long"},headers={"x-forwarded-for":"3.3.4.2, 10.0.2.2"});j=r.json()
+chk("avec la double clé, le mot de passe seul ne donne pas de jeton",j.get("need_2fa") is True and "token" not in j)
+tk=j.get("ticket","")
+r=c.post("/api/auth/2fa/verify",json={"ticket":tk,"code":"123456" if remparts.totp_now(sec)!="123456" else "654321"},headers={"x-forwarded-for":"3.3.4.3, 10.0.2.3"});chk(f"code faux refusé ({r.status_code})",r.status_code==401)
+r=c.post("/api/auth/2fa/verify",json={"ticket":tk+"x","code":remparts.totp_now(sec)},headers={"x-forwarded-for":"3.3.4.4, 10.0.2.4"});chk(f"ticket falsifié refusé ({r.status_code})",r.status_code==401)
+r=c.post("/api/auth/2fa/verify",json={"ticket":tk,"code":bk[0]},headers={"x-forwarded-for":"3.3.4.5, 10.0.2.5"});chk(f"un code de secours ouvre la porte ({r.status_code})",r.status_code==200 and r.json().get("token"))
+r=c.post("/api/auth/2fa/verify",json={"ticket":tk,"code":bk[0]},headers={"x-forwarded-for":"3.3.4.6, 10.0.2.6"});chk(f"le même code de secours ne sert qu'une fois ({r.status_code})",r.status_code==401)
+j=c.get("/api/admin/journal",headers=A2).json();chk("le journal note les connexions de l'admin",any(x.get("kind") in ("nouvel_appareil","connexion") for x in j.get("items",[])))
+# 24 les liens éphémères : le film se lit par un lien signé ; falsifié ou expiré, il ne sert à rien
+r=c.post("/api/creations/film1/video/link",headers={"x-forwarded-for":"3.3.5.1, 10.0.3.1"});chk(f"lien de film payant refusé sans compte ({r.status_code})",r.status_code==403)
+r=c.post("/api/creations/film1/video/link",headers={**A2,"x-forwarded-for":"3.3.5.2, 10.0.3.2"});u=r.json().get("url","")
+chk("lien éphémère sans jeton de compte dans l'adresse",r.status_code==200 and "&l=" in u and "t=" not in u.split("?")[1].replace("&l=","&"))
+r=c.get(u,headers={"x-forwarded-for":"3.3.5.3, 10.0.3.3"});chk(f"le lien éphémère ouvre le film ({r.status_code})",r.status_code in (200,206))
+r=c.get(u[:-3]+"abc",headers={"x-forwarded-for":"3.3.5.4, 10.0.3.4"});chk(f"lien falsifié refusé ({r.status_code})",r.status_code==403)
+old=remparts.sign_link("film1","film","adm2",ttl=-10);r=c.get(f"/api/creations/film1/video?kind=film&l={old}",headers={"x-forwarded-for":"3.3.5.5, 10.0.3.5"});chk(f"lien expiré refusé ({r.status_code})",r.status_code==403)
+r=c.get(u.replace("film1","free1"),headers={"x-forwarded-for":"3.3.5.6, 10.0.3.6"});chk(f"un lien ne sert que pour son film ({r.status_code})",r.status_code in (403,404))
+# 25 le filigrane se retrouve : l'admin colle un texte, il sait à qui il a été servi
+if mj and atok:
+    j=c.get("/api/creations/adult1?media=1",headers={"Authorization":f"Bearer {mj}"}).json();txt=" ".join(ch.get("content") or "" for ch in j.get("chapters",[]))
+    r=c.post("/api/admin/filigrane/decode",json={"text":"copié ailleurs : "+txt},headers=A);m=r.json().get("marks",[])
+    chk("le filigrane désigne le lecteur à qui le texte a été servi",r.status_code==200 and len(m)==1 and m[0].get("cid")=="adult1" and not m[0].get("inconnu"))
+r=c.post("/api/admin/filigrane/decode",json={"text":"x"},headers={"Authorization":f"Bearer {tok}"});chk(f"la recherche de filigrane est réservée à l'admin ({r.status_code})",r.status_code==403)
+# 26 les nouveaux portraits de l'Équipe ne se prennent pas non plus
+if tok:
+    r=c.put("/api/auth/sync",json={"avatar":"/portraits/equipe/sayuri/neutre.png"},headers={"Authorization":f"Bearer {tok}"});chk(f"portrait détouré de l'Équipe refusé ({r.status_code})",r.status_code==422)
 print("\n",sum(1 for _,x in res if x),"/",len(res))

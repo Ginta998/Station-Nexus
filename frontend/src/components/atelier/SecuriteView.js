@@ -9,6 +9,7 @@ import Dialogue from "@/components/equipe/Dialogue";
 import { EQUIPE, RULE_EQUIPE } from "@/data/equipe";
 import { SAYURI_PAGE } from "@/data/equipe/sayuri";
 import "@/components/atelier/securite.css";
+import { DoubleCleReglage, Journal, Filigrane, useDoubleCle } from "@/components/atelier/SecuriteOutils";
 
 // La page Sécurité : celle de Sayuri, la Sentinelle. Visible seulement par l'admin (dans l'Atelier).
 // Elle ne fait qu'expliquer et régler : les défenses tournent même si la page est fermée ou masquée.
@@ -21,12 +22,12 @@ const DEFENSES = [
   { k: "mineurs", I: IoLockClosedOutline, on: true, t: "Les mineurs et le 18+", fait: "Un compte de moins de 18 ans ne reçoit rien d'une œuvre 18+ (texte, film, liens). Un adulte connecté passe sans redire son âge.", pas: "Un visiteur sans compte confirme son âge lui-même : c'est une déclaration, pas une vérification d'identité." },
   { k: "limites", I: IoSpeedometerOutline, on: true, t: "Les limites anti-abus", fait: "Tentatives de connexion, commentaires, retours de bêta-lecture : au-delà d'un certain rythme, le serveur ralentit l'expéditeur.", pas: "Elles ne distinguent pas une personne pressée d'un robot lent." },
   { k: "equipe", I: IoIdCardOutline, on: true, t: "Les portraits de l'Équipe", fait: "Personne ne peut prendre le portrait d'un membre de l'Équipe Nexus : le serveur le refuse.", pas: "Quelqu'un peut toujours écrire « je suis Sayuri » dans un message. " + RULE_EQUIPE },
-  { k: "filigrane", I: IoWaterOutline, on: false, t: "Le filigrane", fait: "Une marque invisible sur chaque lecture ; une marque visible très discrète sur les extraits et les essais ; visible sur les créations payantes si l'artiste le veut.", pas: "Il n'empêche pas une capture d'écran : il permet de savoir d'où elle vient." },
-  { k: "aspiration", I: IoCloudDownloadOutline, on: false, t: "La détection d'aspiration", fait: "Un compte ou une adresse qui ouvre des dizaines de chapitres en quelques secondes est ralenti, puis signalé ici.", pas: "Elle ne bloque pas un lecteur qui lit vite : seulement les rythmes impossibles pour un humain." },
-  { k: "2fa", I: IoKeyOutline, on: false, t: "La double clé", fait: "Un code en plus du mot de passe pour entrer en admin, et une alerte à chaque connexion depuis un nouvel appareil.", pas: "Elle ne protège pas un appareil déjà ouvert et laissé sans surveillance." },
-  { k: "journal", I: IoListOutline, on: false, t: "Le journal des actions", fait: "Qui a supprimé, changé un prix, exporté, et quand.", pas: "Il raconte, il n'empêche pas." },
-  { k: "liens", I: IoTimerOutline, on: false, t: "Les liens éphémères", fait: "Les vidéos et les sons servis par des liens qui expirent en quelques minutes.", pas: "Ils n'empêchent pas d'enregistrer l'écran pendant la lecture." },
-  { k: "csp", I: IoShieldOutline, on: false, t: "Le bouclier du navigateur", fait: "Le navigateur refuse tout script qui ne vient pas de la Station.", pas: "Il ne protège pas d'un appareil déjà infecté." },
+  { k: "filigrane", I: IoWaterOutline, on: true, t: "Le filigrane", fait: "Une marque invisible dans chaque texte servi, propre au lecteur : collée ailleurs, elle te dit à qui le texte a été servi (outil plus bas). Une trame visible très pâle sur les extraits des œuvres payantes ; le pseudo du lecteur sur une œuvre payante si l'artiste coche « Filigrane visible ».", pas: "Il n'empêche pas une capture d'écran : il permet de savoir d'où elle vient." },
+  { k: "aspiration", I: IoCloudDownloadOutline, on: true, t: "La détection d'aspiration", fait: "Une adresse qui enchaîne les pages de contenu à un rythme impossible pour un humain, ou un outil de copie connu, est ralentie une minute, puis signalée ici avec le niveau Fouille.", pas: "Elle ne bloque pas un lecteur qui lit vite : seulement les rythmes impossibles pour un humain." },
+  { k: "2fa", I: IoKeyOutline, on: true, t: "La double clé", fait: "Un code de ton téléphone en plus du mot de passe pour entrer en admin (et dix codes de secours). Chaque connexion depuis un nouvel appareil est signalée dans le journal.", pas: "Elle ne protège pas un appareil déjà ouvert et laissé sans surveillance." },
+  { k: "journal", I: IoListOutline, on: true, t: "Le journal des actions", fait: "Chaque modification faite en admin (créer, modifier, supprimer, exporter), chaque connexion et chaque code refusé, avec l'appareil et l'adresse.", pas: "Il raconte, il n'empêche pas." },
+  { k: "liens", I: IoTimerOutline, on: true, t: "Les liens éphémères", fait: "Tes films se lisent par un lien signé pour ce spectateur et ce film, qui meurt après la séance (trois heures). Copié ailleurs, il ne sert à rien ; et plus aucun jeton de compte ne voyage dans les adresses.", pas: "Ils n'empêchent pas d'enregistrer l'écran pendant la lecture." },
+  { k: "csp", I: IoShieldOutline, on: true, t: "Le bouclier du navigateur", fait: "Des consignes strictes pour le navigateur : connexion chiffrée imposée, ni plugins ni redirection de la page, l'API impossible à intégrer dans un autre site, caméra et micro jamais demandés.", pas: "Il ne bloque pas encore tous les scripts extérieurs (la Station lit des vidéos et des polices de services connus). Et il ne protège pas d'un appareil déjà infecté." },
 ];
 const LVL = { 1: "Curieux", 2: "Fouille", 3: "Attaque" };
 const when = (x) => new Date(typeof x === "number" ? x * 1000 : x).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -71,7 +72,8 @@ export default function SecuriteView({ onClose }) {
   const nBlocks = Array.isArray(data?.blocks) ? data.blocks.length : 0;
   const sec = at.config?.securite || {};
   const fresh = sec.backup && Date.now() - new Date(sec.backup).getTime() < 30 * 864e5;
-  const todo = (sec.repo ? 0 : 1) + (fresh ? 0 : 1);
+  const { data: dc } = useDoubleCle();
+  const todo = (sec.repo ? 0 : 1) + (fresh ? 0 : 1) + (dc && !dc.on ? 1 : 0);
   const ctx = useMemo(() => ({ h: new Date().getHours(), n: sus.length, max: sus.reduce((a, x) => Math.max(a, x.level || 0), 0), att: sus.filter((x) => x.level >= 3).length, top: sus[0], todo, repo: !!sec.repo, backup: fresh }), [data, sec.repo, sec.backup]); // eslint-disable-line react-hooks/exhaustive-deps
   const state = ctx.max >= 3 ? "alert" : ctx.n ? "watch" : "calm";
   const go = (a) => document.getElementById("sec-" + a)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -117,6 +119,15 @@ export default function SecuriteView({ onClose }) {
             {o && <div className="sec-def-b"><p><b>Ce qu'elle fait</b>{d.fait}</p><p className="pas"><b>Ce qu'elle ne fait pas</b>{d.pas}</p></div>}
           </article>); })}
       </div>
+
+      <h2 className="sec-h" id="sec-cle"><span className="mono">04</span>La double clé<small>Un code de ton téléphone en plus du mot de passe.</small></h2>
+      <DoubleCleReglage />
+
+      <h2 className="sec-h" id="sec-journal"><span className="mono">05</span>Le journal<small>Ce qui a été fait en admin, et depuis quels appareils.</small></h2>
+      <Journal />
+
+      <h2 className="sec-h" id="sec-filigrane"><span className="mono">06</span>Retrouver un filigrane<small>D'où vient un texte copié ?</small></h2>
+      <Filigrane />
     </section>
   );
 }

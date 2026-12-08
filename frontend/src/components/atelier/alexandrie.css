@@ -1128,3 +1128,9 @@ html.ax-reading [data-ax-under] [data-sonner-toaster]{visibility:visible}
 .em-non .ax-cover-sun{opacity:0}
 .em-lettre .ax-cover-sun i,.em-lettre .ax-vol-art>i,.em-lettre .ed-emb{font-family:var(--spf,var(--ax-serif,serif));font-style:normal}
 .jq-range{display:flex;align-items:center;gap:10px}.jq-range input{flex:1}
+/* le filigrane visible : une trame de texte très pâle, en biais, qui ne gêne pas la lecture et ne capte aucun clic */
+.wr-wm{position:fixed;inset:-20%;z-index:2147483000;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;gap:90px 120px;transform:rotate(-24deg);opacity:.05;
+  font:600 13px/1 var(--font-mono,monospace);letter-spacing:.3em;color:currentColor;mix-blend-mode:difference;user-select:none}
+.wr-wm span{white-space:nowrap;color:#fff}
+.wr-wm.ex{opacity:.035}
+@media print{.wr-wm{opacity:.25}}

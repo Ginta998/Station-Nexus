@@ -89,6 +89,7 @@ function useAudioClock(a, on) {
   useEffect(() => { if (!on || !a) return undefined; const f = () => tick((x) => x + 1); a.addEventListener("timeupdate", f); a.addEventListener("loadedmetadata", f); a.addEventListener("pause", f); a.addEventListener("play", f); return () => { ["timeupdate", "loadedmetadata", "pause", "play"].forEach((e) => a.removeEventListener(e, f)); }; }, [a, on]);
 }
 
+const filigraneName = () => { try { const p = JSON.parse(localStorage.getItem("sx_profile") || "null"); return (p?.name || "LECTEUR").toUpperCase().slice(0, 24); } catch (_) { return "LECTEUR"; } };
 export default function WorkReader({ item, entry, unitKey = "chapters", catLabel, format = "livre", look, cover, startUnit = null, resume = false, locked, onClose, next, nextCover, onNext, onComment, onEditUnit, noPdf = true }) {
   const [ended, setEnded] = useState(false); // fin de l'œuvre : écran de fin et œuvre suivante
   const { playReadingUrl, toggleReadingUrl, pauseReading, resumeReading, endReading, isPlaying, playingId, getReadingAudio, musicVolume, setMusicVolume } = useApp();
@@ -176,8 +177,12 @@ export default function WorkReader({ item, entry, unitKey = "chapters", catLabel
       </div>
     </div>, document.body);
   const curUnit = !entry && item && unitKey ? item[unitKey]?.[map[ci]] : null;
+  // le filigrane visible : très discret sur un extrait (la suite est verrouillée) ; le pseudo du lecteur si l'artiste l'a voulu
+  const extrait = !entry && item?.is_paid && (item[unitKey] || []).some((u) => u && u.locked);
+  const wm = !entry && item?.is_paid && (extrait || item.filigrane_visible) && createPortal(
+    <div className={"wr-wm" + (extrait ? " ex" : "")} aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <span key={i}>{extrait ? "EXTRAIT · STATION NEXUS" : `${filigraneName()} · STATION NEXUS`}</span>)}</div>, document.body);
   return (<>
-    {endCard}
+    {endCard}{wm}
     <RadioEngine radio={radio} />
     {curUnit && <PassageLayer item={item} unit={curUnit} unitIndex={map[ci]} unitLabel={`${unitKey === "episodes" ? "Épisode" : "Chapitre"} ${map[ci] + 1}`} />}
     <Reader book={book} cover={cover || (entry?.cover ? mediaUrl(entry.cover) : null)} onClose={onClose} backLabel={entry ? "Retour" : "Retour au monde"} path={where}
