@@ -120,6 +120,18 @@ details.mot[open] summary{margin-bottom:8px}
 .sous{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin-bottom:14px}.sous button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}@media(max-width:620px){.sous{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sousvue{animation:entre .3s ease-out}
 .vide{color:#9aa1ab;padding:12px 0;margin:0}
+/* tamponner : les conditions, puis le visa en Codex */
+.conds{display:grid;gap:8px}.conds.deux{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cond{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 40%,transparent);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.cond>.ic{width:26px;height:26px;color:var(--acc2)}.cond span{flex:1;min-width:0}.cond b{display:block;font:600 16px var(--fd)}.cond small{display:block;color:var(--ink2);font-size:13px;line-height:1.35;margin-top:2px}
+.cond em.tag{font-style:normal;margin-left:6px;vertical-align:middle;font-size:10px;padding:2px 7px}
+.cond .coche{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--hair);flex:none}.cond .coche .ic{width:14px;height:14px;opacity:0}
+.cond.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.cond.on .coche{background:var(--acc);border-color:var(--acc);color:var(--on)}.cond.on .coche .ic{opacity:1}
+.lm.visa .coeur{min-height:0}
+.vdl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:14.5px}.vdl dt{font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.6;padding-top:4px}.vdl dd{margin:0;font-weight:700}
+.acces{list-style:none;margin:0;padding:0;display:grid;gap:4px}.acces li{display:flex;align-items:center;gap:8px;font-weight:600}.acces .ic{width:16px;height:16px}.acces li.non{opacity:.4;text-decoration:line-through}
+.casetamp{display:grid;place-items:center;min-height:130px;margin-top:14px;border:1.5px dashed rgba(127,127,127,.4);border-radius:4px;font:500 11px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.casetamp span{opacity:.5}
 /* la personnalisation du passeport : une fenêtre à part */
 .voile{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
 .feuille{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;animation:entre .3s ease-out}
