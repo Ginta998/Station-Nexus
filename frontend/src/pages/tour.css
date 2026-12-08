@@ -118,3 +118,53 @@
 .tr-row select{padding:7px;background:var(--bg-primary);border:1px solid var(--border-c);color:var(--text-primary);font:inherit;font-size:13px;min-width:0;max-width:100%}
 .tr-row em{grid-column:1/-1;font-style:normal;font-size:11.5px;color:var(--text-secondary)}.tr-row em.warn{color:#f5c76a}
 @media (max-width:640px){.tr-row{grid-template-columns:1fr}}
+
+/* ===== La tour de contrôle prend le design du Nexus Shop (même vaisseau, même signalétique) =====
+   Fond noir étoilé et quadrillé, encre crème, un seul rouge d'accent, lignes fines, coins coupés ;
+   capitales Michroma pour les titres, Lexend pour le texte, JetBrains Mono pour les étiquettes. */
+.tc{--bg-primary:#0a0a0a;--bg-secondary:#121212;--text-primary:#f1ebe0;--text-secondary:#9c968c;--brand:#e2453a;--border-c:rgba(241,235,224,.14);
+  --font-display:"Michroma","Lexend",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace;--radius-base:0px;
+  --tc-hair:rgba(241,235,224,.09);--tc-cut:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);
+  position:fixed;inset:0;z-index:60;overflow-y:auto;max-width:none;margin:0;color:var(--text-primary);font-family:"Lexend",system-ui,sans-serif;
+  background:radial-gradient(1px 1px at 12% 18%,rgba(241,235,224,.5),transparent 60%),radial-gradient(1px 1px at 72% 34%,rgba(241,235,224,.35),transparent 60%),radial-gradient(1px 1px at 38% 78%,rgba(241,235,224,.4),transparent 60%),radial-gradient(1px 1px at 88% 82%,rgba(241,235,224,.3),transparent 60%),
+    linear-gradient(var(--tc-hair) 1px,transparent 1px) 0 0/120px 120px,linear-gradient(90deg,var(--tc-hair) 1px,transparent 1px) 0 0/120px 120px,#0a0a0a}
+.tc > *{max-width:1180px;margin-left:auto;margin-right:auto}
+.tc-top,.tc-tabs,.tc-h{backdrop-filter:none;-webkit-backdrop-filter:none}
+.tc-top{background:none;padding:6px 0 14px;border-bottom:1px solid rgba(241,235,224,.24);border-radius:0}
+.tc-top h1{font-family:var(--font-display);font-size:clamp(20px,3.6vw,30px);letter-spacing:.04em;text-transform:uppercase;font-weight:400}
+.tc-top h1 i{font-style:normal;color:var(--brand)}
+.tc-eyebrow{font-family:var(--font-mono);color:var(--text-secondary)}.tc-eyebrow b{color:var(--brand);font-weight:inherit}
+.tc-back{background:none;border:1px solid rgba(241,235,224,.24);border-radius:0;color:var(--text-primary)}
+.tc-tabs{background:none;border:0;border-bottom:1px solid var(--tc-hair);border-radius:0;padding:0;gap:0}
+.tc-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:14px 14px 12px;font-size:13.5px;color:var(--text-secondary)}
+.tc-tabs button i{font-style:normal;font-family:var(--font-mono);font-size:10px;opacity:.6;margin-right:2px}
+.tc-tabs button.on{background:none;border-color:transparent;border-bottom-color:var(--brand);color:var(--text-primary)}
+.tc-tile,.tc-card,.tc-row,.tl-fiche,.tr-row,.tq-card,.tq-hero{background:#121212;border:1px solid rgba(241,235,224,.14);border-radius:0;clip-path:var(--tc-cut)}
+.tc-tile{background:linear-gradient(180deg,#151515,#0f0f0f)}
+.tc-tile b{font-family:var(--font-display);font-weight:400;font-size:26px}
+.tc-tile.warn{border-color:var(--brand);color:var(--brand)}
+.tc-h{background:none;padding:0;font-family:var(--font-display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:400;border-left:3px solid var(--brand);padding-left:10px}
+.tc-last li{background:#121212;border-left-color:var(--brand)}
+.tc-btn{border-radius:0;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:transparent;border-color:rgba(241,235,224,.3)}
+.tc-btn.pri{background:var(--brand);border-color:var(--brand);color:#fff;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.tc input,.tc textarea,.tc select{border-radius:0}
+.tc .tq-k,.tc .tq-role{font-family:var(--font-mono)}
+.tc .tq-hero h2,.tc .tq-info h3,.tc .tq-h{font-family:var(--font-display);font-weight:400;letter-spacing:.03em}
+@media (max-width:640px){.tc-tabs button{padding:12px 10px 10px}}
+/* Tour › Fonctionnement (Rei) */
+.tf-hero{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;padding:18px;margin-bottom:16px;background:#121212;border:1px solid rgba(241,235,224,.14);clip-path:var(--tc-cut)}
+.tf-face{width:120px;height:120px;overflow:hidden;background:radial-gradient(circle at 50% 40%,rgba(43,179,163,.35),#0a0a0a 70%);border:1px solid rgba(43,179,163,.5)}
+.tf-face .eq-visage{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.tf-hero h2{margin:6px 0;font-family:var(--font-display);font-weight:400;font-size:clamp(18px,3vw,26px);text-transform:uppercase;letter-spacing:.04em}
+.tf-lead{margin:0;color:var(--text-secondary);font-size:14px;line-height:1.6;max-width:62ch}
+.tf-vues{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tf-vues button{padding:8px 12px;background:none;border:1px solid rgba(241,235,224,.24);color:var(--text-secondary);font:500 11.5px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.tf-vues button.on{border-color:#2bb3a3;color:#f1ebe0;background:rgba(43,179,163,.14)}
+.tf-secs{display:flex;flex-direction:column;gap:10px}
+.tf-sec{padding:14px 16px;background:#121212;border:1px solid rgba(241,235,224,.12);clip-path:var(--tc-cut);scroll-margin-top:20px;transition:border-color .3s}
+.tf-sec.on{border-color:#2bb3a3}
+.tf-sec header{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.tf-sec header span{font:500 11px var(--font-mono);color:#2bb3a3}
+.tf-sec header b{font-family:var(--font-display);font-weight:400;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.tf-row{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;padding:7px 0;border-top:1px solid rgba(241,235,224,.07)}
+.tf-row em{font-style:normal;font:500 11.5px/1.5 var(--font-mono);color:var(--text-secondary)}.tf-row p{margin:0;font-size:14px;line-height:1.6}
+@media (max-width:640px){.tf-hero{grid-template-columns:72px 1fr}.tf-face{width:72px;height:72px}.tf-row{grid-template-columns:1fr}}
+.tf-dev .at-view{padding:0}

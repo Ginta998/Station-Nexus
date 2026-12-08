@@ -147,3 +147,14 @@
 .eq-bulle.guest.radio .eq-face img{filter:saturate(.85) contrast(1.05)}
 .eq-bulle.guest.radio .eq-face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);pointer-events:none;mix-blend-mode:multiply}
 .eq-face img[src*="r-default"]{image-rendering:pixelated;background:#0d0f12;object-fit:contain}
+/* le Cercle Monochrome : des visages 1-bit, vides, qui respirent et qui regardent */
+.eq-bulle.ennemi{--eq:#d6d6d6}
+.eq-inconnu{color:#9a9a9a;letter-spacing:.12em}
+.eq-bulle.ennemi .eq-face{position:relative;background:#050505;overflow:hidden}
+.eq-bulle.ennemi .eq-face img{image-rendering:pixelated;object-fit:contain;filter:grayscale(1) contrast(1.2);animation:eqRespire 4.2s ease-in-out infinite,eqRegard 7s steps(1,end) infinite;transform-origin:50% 70%}
+.eq-bulle.ennemi .eq-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);animation:eqGrain .9s steps(2,end) infinite}
+@keyframes eqRespire{0%,100%{transform:scale(1)}50%{transform:scale(1.035) translateY(-1px)}}
+/* le regard : il ne bouge presque jamais, puis il glisse d'un pixel et revient, et une fois sur sept il « cligne » (l'image s'éteint une fraction de seconde) */
+@keyframes eqRegard{0%,61%,64%,86%,88%,100%{translate:0 0;opacity:1}62%{translate:-2px 0}63%{translate:-2px 0}87%{opacity:.08}}
+@keyframes eqGrain{0%{opacity:.6}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.eq-bulle.ennemi .eq-face img,.eq-bulle.ennemi .eq-face::after{animation:none}}

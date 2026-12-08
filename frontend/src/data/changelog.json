@@ -1,6 +1,27 @@
 {
- "version": "1.5.5",
+ "version": "1.5.6",
  "patches": [
+  {
+   "v": "1.5.6",
+   "date": "2026-12-08",
+   "title": "Le vaisseau en espaces, des quêtes à accepter, et le Cercle Monochrome",
+   "groups": {
+    "Nouveau": [
+     "Les quêtes se proposent et s'acceptent : une carte montre le titre, le résumé et la récompense ; « Quête acceptée » s'affiche avec un petit accord, « Quête terminée » montre la récompense. Le journal des quêtes (menu) suit celles en cours : trois au plus, pause et reprise quand tu veux.",
+     "Une récompense par quête (un artefact, un thème, un fond animé ou un album), réglable dans la tour de contrôle › Équipe. Tant qu'elle n'est pas gagnée, elle reste cachée, et un artefact promis n'est plus en vente au Nexus Shop (un compteur veille à ne pas vider le Shop).",
+     "Le vaisseau en espaces : chacune reste à son poste pendant le service et parle à l'oreillette (la bulle l'indique, la voix passe par une petite radio). Rei et Sayuri se déplacent. Punk, le robot de Sayuri, porte les objets d'un secteur à l'autre.",
+     "Le Cercle Monochrome, les antagonistes : d'anciens artistes qui ont renoncé à la couleur et à leur nom. Visages 1-bit qui respirent. Trois quêtes : « La collectionneuse », « L'Archiviste » (le passé d'Élise, et un secret sur Tesla), « Le garçon sans couleur ».",
+     "Les secrets s'ouvrent avec les quêtes, et ce sont désormais des confidences à la première personne.",
+     "Punk vérifie que tu n'es pas un robot : une garde invisible (petite preuve de calcul, délai, champ piège) protège l'inscription, la connexion, les commentaires, la newsletter et les signalements. Rien à cocher, rien de pisté.",
+     "Tour de contrôle › Fonctionnement : Rei explique comment la Station tourne (guide à jour, patch notes, backlog, carte)."
+    ],
+    "Amélioré": [
+     "La tour de contrôle prend le design du Nexus Shop : fond noir étoilé, lignes fines, coins coupés, onglets numérotés.",
+     "Inès ne parle de remarques que s'il y en a, et les donne œuvre par œuvre, avec un bouton pour aller corriger.",
+     "Plus de 45 scènes de l'Équipe réécrites pour respecter les espaces du vaisseau."
+    ]
+   }
+  },
   {
    "v": "1.5.5",
    "date": "2026-12-08",

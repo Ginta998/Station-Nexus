@@ -3,7 +3,7 @@ import { jouerEntree } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline } from "react-icons/io5";
+import { IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { getTour, getTourComptes, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
@@ -14,6 +14,7 @@ import Dialogue from "@/components/equipe/Dialogue";
 import { SAYURI_TOUR } from "@/data/equipe/sayuri";
 import TourEquipe from "@/pages/TourEquipe";
 import TourLicences from "@/pages/TourLicences";
+import TourFonctionnement from "@/pages/TourFonctionnement";
 import "@/pages/tour.css";
 
 // La tour de contrôle : diriger toute la Station d'un seul endroit (comptes, modération, sécurité, données).
@@ -21,7 +22,7 @@ import "@/pages/tour.css";
 const ONGLETS = [
   { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
   { k: "comptes", t: "Comptes", I: IoPeopleOutline }, { k: "moderation", t: "Modération", I: IoFlagOutline },
-  { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "licences", t: "Licences", I: IoRibbonOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
+  { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "licences", t: "Licences", I: IoRibbonOutline }, { k: "fonctionnement", t: "Fonctionnement", I: IoConstructOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
 ];
 const when = (x) => (x ? new Date(x).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
@@ -93,6 +94,14 @@ export default function TourControle() {
   const [tab, setTab] = useState("vue");
   const { data } = useQuery({ queryKey: ["tour"], queryFn: getTour, enabled: !!realAdmin, refetchInterval: 60000 });
   // l'entrée : la même matérialisation que le Nexus Shop. La tour fait partie de la Station ; le voile s'ouvre quand elle est prête derrière.
+  // comme le Nexus Shop : la tour prend tout l'écran (le décor et le menu de la Station s'effacent), avec ses polices à elle
+  const { enterMediaMode, exitMediaMode } = useApp();
+  useEffect(() => {
+    if (!realAdmin) return undefined;
+    enterMediaMode?.();
+    let l = document.getElementById("tc-fonts"); if (!l) { l = document.createElement("link"); l.id = "tc-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Michroma&family=Lexend:wght@300;400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"; document.head.appendChild(l); }
+    return () => exitMediaMode?.();
+  }, [realAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   const pret = useRef(null);
   useEffect(() => {
     if (!realAdmin) return undefined;
@@ -107,9 +116,9 @@ export default function TourControle() {
     <main className="tc" data-testid="tour-controle">
       <header className="tc-top">
         <button className="tc-back" onClick={() => nav(-1)} aria-label="Retour"><IoArrowBack /></button>
-        <div><p className="tc-eyebrow">// TOUR DE CONTRÔLE · {String(data?.station || "Station Nexus").toUpperCase()}</p><h1>Tour de contrôle</h1></div>
+        <div><h1>Tour<i>/</i>de contrôle</h1><p className="tc-eyebrow">{String(data?.station || "Station Nexus").toUpperCase()} · <b>SALLE DE COMMANDE</b> · SAYURI TESLA</p></div>
       </header>
-      <nav className="tc-tabs" role="tablist">{ONGLETS.map(({ k, t, I }) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`tc-tab-${k}`}><I size={16} />{t}</button>)}</nav>
+      <nav className="tc-tabs" role="tablist">{ONGLETS.map(({ k, t, I }, n) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`tc-tab-${k}`}><i>{String(n + 1).padStart(2, "0")}</i><I size={16} />{t}</button>)}</nav>
       <div className="tc-body">
         {tab === "vue" && <div className="tc-split"><div><Vue d={data} go={setTab} /></div><aside className="tc-say"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} place="tour" creator inline onAction={(a) => setTab(a)} testid="tc-sayuri" key={data ? "ok" : "w"} /></aside></div>}
         {tab === "sentinelle" && <SecuriteView />}
@@ -119,6 +128,7 @@ export default function TourControle() {
         {tab === "journal" && <Journal />}
         {tab === "equipe" && <TourEquipe />}
         {tab === "licences" && <TourLicences />}
+        {tab === "fonctionnement" && <TourFonctionnement />}
       </div>
     </main>
   );

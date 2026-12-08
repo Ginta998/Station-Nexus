@@ -1,4 +1,4 @@
-# La garde anti-robot : invisible, hébergée chez nous, sans service extérieur ni pistage.
+# La garde anti-robot (dans le lore : Punk, le robot de surveillance de Sayuri) : invisible, hébergée chez nous, sans service extérieur ni pistage.
 # Avant d'envoyer un formulaire sensible (inscription, connexion, commentaire, abonnement, signalement), le navigateur :
 #  1. demande un défi signé (GET /api/garde/defi) : un sel, une date d'émission, une difficulté, une signature HMAC ;
 #  2. résout une petite preuve de travail en silence (trouver un nombre dont l'empreinte SHA-256 commence par N bits à zéro :

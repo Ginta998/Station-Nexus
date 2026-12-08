@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-08",
  "sections": [
   {
    "k": "全",
@@ -68,7 +68,7 @@
      "Quand on entre dans ta Station depuis le Marketplace, ta vraie Station apparaît derrière l'effet : faisceau holographique (futuriste), hyperespace (cosmos), pinceau et pétales (sakura), téléviseur qui s'allume (rétro), aquarelle (peinture), bulle (cozy), fente de lumière (fantasy) ou flamme (dark fantasy), avec les sons enregistrés qui vont avec. Réglage : Paramètres › Admin › Entrée de ma Station, « Aperçu » pour le voir sur ton accueil."
     ],
     [
-     "Les splashs de Bunny",
+     "Les splashs",
      "Ils accueillent à l'entrée de Station Nexus elle-même, pas dans les Stations des créateurs."
     ]
    ]
@@ -92,6 +92,62 @@
     [
      "À venir",
      "Bunny gardienne (question secrète en cas de connexion suspecte), double authentification obligatoire pour les créateurs, fichiers payants servis par liens temporaires."
+    ],
+    [
+     "La garde anti-robot (Punk)",
+     "Punk, le robot de Sayuri, vérifie en silence que les formulaires sensibles (inscription, connexion, commentaires, newsletter, signalements) viennent d'un humain : une petite preuve de calcul résolue par le navigateur, un délai minimum, un champ piège invisible, une preuve à usage unique. Rien à cocher, aucun service extérieur, rien n'est pisté. Interrupteur d'urgence : GARDE=off sur le serveur."
+    ],
+    [
+     "Le registre des licences",
+     "Tour de contrôle › Licences : pour chaque asset, les termes copiés le jour où on l'a pris, des captures et reçus datés avec leur empreinte, l'archive Wayback Machine. Chaque modification laisse une trace, rien ne s'efface, la suppression totale de la Station le garde."
+    ]
+   ]
+  },
+  {
+   "k": "塔",
+   "title": "La tour de contrôle",
+   "rows": [
+    [
+     "Ce que c'est",
+     "Un espace à part du vaisseau, comme le Nexus Shop, avec le même design. On y dirige toute la Station : comptes, modération, sécurité (Sayuri), l'Équipe, les licences, les données, le journal, et ce guide (Rei)."
+    ],
+    [
+     "Y entrer",
+     "Le menu (admin), ou le code : tapé au clavier n'importe où dans la Station, ou par un appui long en haut de l'écran au téléphone. Le code n'est jamais écrit en clair ; les données restent protégées par le serveur."
+    ],
+    [
+     "Les onglets",
+     "Vue d'ensemble, Sentinelle, Comptes, Modération, Équipe (secrets, events, quêtes, récompenses, atelier d'écriture), Licences, Fonctionnement, Données, Journal."
+    ]
+   ]
+  },
+  {
+   "k": "隊",
+   "title": "L'Équipe Nexus",
+   "rows": [
+    [
+     "Le vaisseau en espaces",
+     "Chacune a son poste : Mina au Marketplace, Inès dans l'anneau des Stations, Élise dans son labo (et la vitrine du Shop), Rei à l'Atelier, Sayuri à la tour. Pendant le service, elles se parlent à l'oreillette (la bulle l'affiche). Rei et Sayuri se déplacent. Punk porte les objets d'un secteur à l'autre."
+    ],
+    [
+     "Tu ou vous",
+     "Les cinq se tutoient entre elles ; Mina vouvoie toujours. Rei et Inès te demandent comment tu préfères qu'on te parle. Dans l'atelier d'écriture : ⟨tu viens¦vous venez⟩."
+    ],
+    [
+     "Les quêtes",
+     "Proposées par un « ! », acceptées (bannière et son), suivies dans le journal (menu) : trois en cours au plus, pause et reprise. Une récompense par quête (artefact, thème, fond ou album), réglable dans la tour ; tant qu'elle n'est pas gagnée, elle est cachée et retirée de la vente."
+    ],
+    [
+     "Les secrets",
+     "Des confidences à la première personne, ouvertes par les quêtes."
+    ],
+    [
+     "Le Cercle Monochrome",
+     "Les antagonistes : d'anciens artistes qui ont renoncé à la couleur et à leur nom. Visages 1-bit qui respirent. Ils viennent en personne, jamais à l'oreillette."
+    ],
+    [
+     "Où c'est écrit",
+     "src/data/equipe (React) et public/equipe (Shop, Marketplace) ; la Bible de l'Équipe et ses compléments, dans le projet."
     ]
    ]
   },
@@ -292,8 +348,8 @@
      "La musique de l'Atelier (réductible en haut de l'écran) et les séances de travail minutées."
     ],
     [
-     "Bunny",
-     "Le copilote IA (cerveaux réglables)."
+     "Rei (le terminal)",
+     "L'IA de l'Atelier, à la place de Bunny : chez Rei, « On parle de mes univers ? » ouvre son terminal de bord. Elle lit ton lore, écrit une scène, résume un document, range les tâches du Cockpit et prépare le briefing du matin. Ses « cerveaux » (les IA sur lesquelles elle tourne) se règlent dans les Réglages de l'Atelier. C'est la seule IA de la Station : toutes les autres répliques de l'Équipe sont écrites à la main."
     ],
     [
      "Dev, Réglages",

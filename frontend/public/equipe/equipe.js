@@ -11,7 +11,7 @@
     elise: { nom: "Élise Maren", role: "La chercheuse", c: "#e2574c" },
     ines: { nom: "Inès Kjoran", role: "La conservatrice", c: "#e8892f" },
     mina: { nom: "Mina Akami", role: "L'hôtesse", c: "#5aa83a" },
-    punk: { nom: "Punk", role: "Le coursier de Sayuri", c: "#8fa3b8" },
+    punk: { nom: "Punk", role: "Le robot de Sayuri : coursier et vigie", c: "#8fa3b8" },
   };
   var HUM = ["neutre", "sourire", "heureuse", "serieuse", "inquiete", "surprise", "rougit"];
   var DEF = { sayuri: "neutre", rei: "sourire", elise: "sourire", ines: "sourire", mina: "sourire", punk: "neutre" };
