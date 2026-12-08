@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Voyage · banc d'essai</title>
+<meta name="claude:search" content="Banc d'essai du Voyage de Station Nexus : un spatioport où l'on cherche une Station, voit sa destination à ses couleurs, demande un visa, traverse un tunnel d'étoiles et collectionne des tampons dans un passeport. Côté hôte, un guichet pour tamponner les visas, un tableau des arrivées et des endroits masqués.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* VOICE: un spatioport la nuit, calme et précis, un brin de magie.
+   IDEA: le terminal d'un port spatial : panneau des départs, guichet, passeport à tampons.
+   PICTURE: la destination aux couleurs de la Station visée, le tunnel d'étoiles, les tampons.
+   COLOUR/TYPE: nuit bleue profonde, or des panneaux, la couleur de chaque Station en accent ; Chakra Petch + Inter.
+   LAYOUT: recherche et destination à gauche, passeport à droite ; une colonne sur téléphone. */
+:root{color-scheme:dark;--bg:#070a14;--bg2:#0d1222;--card:#121a30;--line:#24304f;--ink:#eef1f8;--mute:#9aa6c2;--or:#f3c74a;--acc:#ff5a6e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:"Chakra Petch",sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+button,input,select,textarea{font:inherit}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--d1,var(--acc));border-color:var(--d1,var(--acc));color:var(--d0,#fff);font-weight:600}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;color:var(--or)}
+.wrap{max-width:1180px;margin:0 auto}
+#ciel{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="ciel" aria-hidden="true"></canvas>
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:28px 0 18px}
+.top h1{font-size:clamp(34px,6vw,56px)}.top p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.ong{display:flex;gap:6px;background:var(--bg2);padding:5px;border-radius:999px;border:1px solid var(--line)}
+.ong button{min-height:40px;padding:8px 16px;border-radius:999px;border:0;background:none;color:var(--mute);cursor:pointer}.ong button.on{background:var(--or);color:#1a1405;font-weight:600}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px}
+</style>
+<div class="wrap">
+<header class="top"><div><span class="mono">STATION NEXUS · ARTEFACT EN DÉVELOPPEMENT</span><h1>Le Voyage, à l'essai</h1><p>Hors de ta Station tant que tu ne l'as pas validé. Joue le parcours avec cinq Stations d'essai, côté voyageur et côté hôte.</p></div>
+<nav class="ong" aria-label="Côté"><button id="o-voy" class="on">Je voyage</button><button id="o-hote">J'accueille</button></nav></header>
+<p class="note">Stations, artistes et demandes de cet essai sont imaginaires ; tout reste dans ce navigateur.</p>
+
+<style>
+.voy{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:860px){.voy{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:14px}
+.cherche{display:flex;align-items:center;gap:10px;padding:0 16px;border:1px solid var(--line);background:var(--bg2);border-radius:999px;min-height:52px}
+.cherche:focus-within{border-color:var(--or)}.cherche input{flex:1;background:none;border:0;outline:0;color:var(--ink);font-size:16px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.st{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .2s,border-color .2s}
+.st:hover,.st.on{transform:translateY(-2px);border-color:var(--c)}
+.st i{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;font-style:normal;font-weight:700;background:var(--b);color:var(--c);border:1px solid var(--c)}
+.st b{display:block}.st small{color:var(--mute);font-size:13px}
+.dest{position:relative;overflow:hidden;border-radius:18px;border:1px solid color-mix(in srgb,var(--d1) 50%,transparent);background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--d1) 45%,transparent),transparent 60%),radial-gradient(80% 90% at 0% 100%,color-mix(in srgb,var(--d2) 28%,transparent),transparent 60%),var(--d0);animation:entre .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes entre{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.dest-in{padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:14px}
+.dest .k{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;color:var(--d2)}
+.dest .nom{display:flex;gap:14px;align-items:center}.dest h2{font-size:clamp(28px,4.4vw,44px)}.dest p{margin:4px 0 0;opacity:.85}
+.emb{display:grid;place-items:center;width:64px;height:64px;flex:none;border-radius:16px;font:700 30px "Chakra Petch";color:var(--d0);background:linear-gradient(135deg,var(--d1),var(--d2))}
+.sw{display:flex;gap:6px}.sw i{width:30px;height:10px;border-radius:3px;border:1px solid #ffffff33}
+.box{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:rgba(0,0,0,.35)}
+.niv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.niv button{text-align:left;padding:12px;border-radius:10px;border:1px solid #ffffff2a;background:rgba(0,0,0,.3);color:#fff;cursor:pointer}.niv button small{display:block;color:#ffffffaa;font-size:13px;margin-top:4px}.niv button.on{border-color:var(--d1);box-shadow:inset 0 0 0 1px var(--d1)}
+select{min-height:44px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.4);color:#fff;border:1px solid #ffffff33;font-size:16px}
+.sim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:10px;border-top:1px dashed #ffffff33}
+.alerte{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:rgba(243,199,74,.14);border:1px solid var(--or);color:#ffe9a8;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(243,199,74,.2)}}
+.qui{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:#f6efe6;color:#2b241d}
+.qui img{width:60px;height:60px;image-rendering:pixelated;border-radius:8px;flex:none}.qui b{font-size:14px}.qui p{margin:4px 0 0;line-height:1.5}.qui em{color:#b3382c}
+.mondes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.mondes article{padding:12px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid #ffffff22}.mondes p{font-size:14px;margin:4px 0 0;opacity:.8}
+.pass{position:sticky;top:12px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#1d2a4a,#11182c);border:1px solid #2c3d66;color:#e9e2cf}
+.pass-h{display:flex;justify-content:space-between;padding-bottom:8px;margin-bottom:10px;border-bottom:1px dashed #ffffff33}
+.tps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;justify-items:center;min-height:120px}
+.tps svg{animation:tampon .5s both}@keyframes tampon{0%{transform:scale(1.8);opacity:0}70%{transform:scale(.92);opacity:1}100%{transform:none}}
+.temps{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed #ffffff33}
+.vide{color:var(--mute);font-size:14px}
+</style>
+<section id="voy" class="voy">
+ <div class="col" id="gauche"></div>
+ <aside class="pass" aria-label="Passeport"><div class="pass-h"><b class="mono">PASSEPORT</b><span id="nbt"></span></div><div class="tps" id="tps"></div>
+  <div class="temps"><span class="mono">ESSAI · LE TEMPS</span><button class="btn" id="avancer">Avancer de 6 jours</button><button class="btn" id="maint">Revenir à aujourd'hui</button><button class="btn" id="vider">Vider le passeport</button></div></aside>
+</section>
+
+<style>
+.tun{position:fixed;inset:0;z-index:20;background:#020308;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;padding:20px 16px max(28px,env(safe-area-inset-bottom,0px))}
+.tun canvas{position:absolute;inset:0;width:100%;height:100%}
+.micro{position:relative;display:flex;gap:12px;align-items:center;max-width:640px;width:100%;padding:12px 14px;border-radius:12px;background:rgba(10,12,20,.8);border:1px solid #ffffff22}
+.micro img{width:56px;height:56px;image-rendering:pixelated;border-radius:8px;flex:none}.micro b{font:500 12px "JetBrains Mono";letter-spacing:.14em;color:#ff8a7a}.micro p{margin:4px 0 0;animation:entre .5s both}.micro em{color:#ffb4a8}
+.tun .btn{position:relative}
+</style>
+<div class="tun" id="tun" hidden><canvas id="tcv" aria-hidden="true"></canvas><div class="micro"><img id="minaf" alt=""><div><b>MINA · AU MICRO</b><p id="mtx"></p></div></div><button class="btn" id="passer">Passer le trajet</button></div>
+
+<style>
+.hote{display:flex;flex-direction:column;gap:14px}
+.essai{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px dashed var(--or);border-radius:12px;background:rgba(243,199,74,.07)}.essai span{flex:1 1 240px;color:var(--mute)}
+.dem{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border-radius:12px;border:1px solid var(--line);border-left:3px solid var(--or);background:var(--card)}.dem small{color:var(--mute)}.dem p{margin:6px 0 0;font-style:italic;color:var(--mute)}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ctl select{background:var(--bg2)}
+.board{border:1px solid #2a2a2e;border-radius:8px;background:#0a0a0c;color:var(--or);font-family:"JetBrains Mono",monospace;overflow-x:auto}
+.row{display:grid;grid-template-columns:60px minmax(120px,1fr) 180px 160px 160px 96px;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid #222;min-width:820px}.row.h{border:0;color:#8a8a8a;font-size:11px;letter-spacing:.14em}
+.flap{display:inline-block;padding:3px 6px;background:#151518;border-radius:3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:flap .6s calc(var(--i,0)*.12s) both}.flap.ok{color:#7be38f}
+@keyframes flap{0%{transform:rotateX(90deg);opacity:0}60%{transform:rotateX(-12deg);opacity:1}100%{transform:none}}
+.row select,.row .btn{background:#151518;color:var(--or);border-color:#333;min-height:38px;font-size:14px}
+.mask{display:flex;gap:8px;flex-wrap:wrap}.mask button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.mask button.on{opacity:.55;text-decoration:line-through}
+.h3{font:500 12px "JetBrains Mono";letter-spacing:.14em;color:var(--or);margin:6px 0 0}
+</style>
+<section id="hote" class="hote" hidden></section>
+</div>
+
+<script>
+{
+const MINA="__MINA__",INES="__INES__";
+const ST=[
+ {slug:"mira-okonkwo",nom:"Station Okonkwo",artiste:"Mira Okonkwo",theme:"Hélios",c:["#0a0806","#d9a62e","#e8524a"],emb:"M",acc:"BD, romans, feuilletons",g:"BD Roman"},
+ {slug:"hana-sato",nom:"Station Sakura",artiste:"Hana Sato",theme:"TENGOKU",c:["#0a0609","#ff2f5f","#ffc4d4"],emb:"H",acc:"Manga et animation",g:"Manga Animation"},
+ {slug:"theo-marchal",nom:"L'Atelier Marchal",artiste:"Théo Marchal",theme:"Mégapole",c:["#0a0c10","#ffa94d","#5ad1ff"],emb:"T",acc:"Bande dessinée, affiches",g:"BD Affiche"},
+ {slug:"collectif-brume",nom:"Brume",artiste:"Collectif Brume",theme:"Neptune",c:["#02080e","#1f9fe0","#4fe0e0"],emb:"B",acc:"Musique ambiante",g:"Musique"},
+ {slug:"atelier-sauvage",nom:"Atelier Sauvage",artiste:"Atelier Sauvage",theme:"Glacier",c:["#070d12","#8fd4f0","#d6f2ff"],emb:"S",acc:"Illustration",g:"Illustration"}];
+const NIV=[["regard","Voir l'Atelier","Ses mondes et ses fiches, en lecture seule, sans les endroits masqués."],["notes","Laisser des notes","Le regard, et des notes laissées à l'hôte."],["coulisses","Les coulisses","Tout, plus les brouillons et les manuscrits."],["ensemble","Créer à plusieurs","Tout, et la table commune."]];
+const DUR=[["24h","24 heures",864e5],["7j","7 jours",6048e5],["30j","30 jours",2592e6],["resident","Carte de résident",null]];
+const nomN=k=>(NIV.find(n=>n[0]===k)||[k,k])[1],nomD=k=>(DUR.find(d=>d[0]===k)||[k,k])[1],ms=k=>(DUR.find(d=>d[0]===k)||[])[2];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const K="nx-voyage-banc";let P={};try{P=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
+P.visas=P.visas||{};P.tps=P.tps||[];P.dec=P.dec||0;P.h=P.h||null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
+const now=()=>Date.now()+P.dec;
+let sel=null,q="",etape="depart",d={niveau:"regard",duree:"7j"};
+const reste=v=>v.fin?v.fin-now():Infinity;
+const mot=m=>m===Infinity?"carte de résident":m<=0?"expiré":m<1728e5?"encore "+Math.max(1,Math.round(m/36e5))+" h":"encore "+Math.round(m/864e5)+" jours";
+const geste=t=>esc(t).replace(/\*([^*]+)\*/g,"<em>$1</em>");
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function tampon(s,date){const h=hash(s.slug),f=h%4,c=s.c[1],r=(h>>4)%30-15,id="p"+h.toString(36);
+ const poly=(n,R,o=0)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+o;return(50+R*Math.cos(a)).toFixed(1)+","+(50+R*Math.sin(a)).toFixed(1)}).join(" ");
+ const bord=f===0?'<circle cx="50" cy="50" r="46"/>':f===1?`<polygon points="${poly(8,47,Math.PI/8)}"/>`:f===2?`<polygon points="${poly(6,47)}"/>`:`<polygon points="${Array.from({length:48},(_,i)=>{const a=i/48*Math.PI*2,R=i%2?43:48;return(50+R*Math.cos(a)).toFixed(1)+","+(50+R*Math.sin(a)).toFixed(1)}).join(" ")}"/>`;
+ return`<svg viewBox="0 0 100 100" width="104" height="104" style="color:${c};rotate:${r}deg" role="img" aria-label="Tampon de ${esc(s.nom)}"><defs><path id="${id}" d="M50,50 m-34,0 a34,34 0 1,1 68,0 a34,34 0 1,1 -68,0"/></defs><g fill="none" stroke="currentColor" stroke-width="2.4">${bord}<circle cx="50" cy="50" r="38" stroke-width="1" stroke-dasharray="${h%3?"2 2":"0"}"/></g><text font-size="7.4" fill="currentColor" letter-spacing="1.2" font-family="monospace"><textPath href="#${id}" startOffset="2%">${esc(s.nom.toUpperCase().slice(0,26))} · NEXUS ·</textPath></text><text x="50" y="57" text-anchor="middle" font-size="22" fill="currentColor" font-weight="700" font-family="serif">${esc(s.emb)}</text><text x="50" y="70" text-anchor="middle" font-size="6" fill="currentColor" font-family="monospace">${new Date(date).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</text></svg>`}
+const vars=s=>`--d0:${s.c[0]};--d1:${s.c[1]};--d2:${s.c[2]}`;
+function destination(s,inner){return`<div class="dest" style="${vars(s)}"><div class="dest-in"><span class="k">DESTINATION · THÈME PAR DÉFAUT : ${esc(s.theme.toUpperCase())}</span><div class="nom"><span class="emb">${esc(s.emb)}</span><div><h2>${esc(s.nom)}</h2><p>${esc(s.artiste)} · ${esc(s.acc)}</p></div></div><div class="sw">${s.c.map(c=>`<i style="background:${c}"></i>`).join("")}</div>${inner}</div></div>`}
+function ines(s,v){const n=(P.vu||[]).length,vu=!!s._deja;let t;
+ if(vu&&n>2)t="*Elle lève les yeux, et sourit tout de suite.* Vous. Le voyageur qui revient toujours. Je vous ai gardé une ligne au registre.";
+ else if(vu)t="*Elle tourne le registre et tapote une ligne de la plume.* Je vous reconnais. Vous êtes déjà venu·e. Le registre ne ment pas.";
+ else t="Un passeport ? *Elle ouvre le registre des voyageurs.* Bienvenue à "+s.nom+". Ici, on ne visite un Atelier qu'avec un tampon de son artiste.";
+ t+=v.duree==="resident"?" Carte de résident. Faites comme chez vous.":" Visa « "+nomN(v.niveau)+" », "+mot(reste(v))+".";
+ return`<div class="qui"><img src="${INES}" alt=""><div><b>Inès Kjoran · la conservatrice</b><p>${geste(t)}</p></div></div>`}
+function gauche(){
+ const v=sel&&P.visas[sel.slug],m=v?reste(v):0,actif=v&&v.statut==="actif"&&m>0,bientot=actif&&m<1728e5;
+ if(etape==="arrivee"&&sel&&v){$("gauche").innerHTML=destination(sel,`<span class="k">ARRIVÉE · ${esc(nomN(v.niveau).toUpperCase())} · ${esc(mot(m).toUpperCase())}</span>${bientot?`<div class="alerte" role="alert">Ton visa expire bientôt (${mot(m)}).<button class="btn pri" data-a="prolonger">Demander une prolongation</button></div>`:""}${ines(sel,v)}<div class="mondes">${[["Le monde de "+sel.artiste.split(" ")[0],"Personnages, lieux, chronologie : en lecture seule."],["Les esquisses","Les brouillons que l'hôte a laissés visibles."],["Le carnet de route","Les notes de voyage de l'artiste."]].map(x=>`<article><b>${esc(x[0])}</b><p>${esc(x[1])}</p></article>`).join("")}</div><button class="btn" data-a="navette">Reprendre la navette</button>`);return}
+ const t=q.trim().toLowerCase(),L=ST.filter(s=>!t||[s.nom,s.artiste,s.acc,s.theme,s.g].join(" ").toLowerCase().includes(t));
+ let h=`<label class="cherche"><span aria-hidden="true">⌕</span><input id="q" value="${esc(q)}" placeholder="Chercher une Station : un nom, un artiste, un genre, un thème" aria-label="Chercher une Station"></label><div class="liste">${L.map(s=>`<button class="st${sel&&sel.slug===s.slug?" on":""}" data-s="${s.slug}" style="--b:${s.c[0]};--c:${s.c[1]}"><i>${esc(s.emb)}</i><span><b>${esc(s.nom)}</b><small>${esc(s.artiste)} · ${esc(s.theme)}</small></span></button>`).join("")||`<p class="vide">Aucune Station ne répond à « ${esc(q)} ».</p>`}</div>`;
+ if(sel){let inner;
+  if(!v||v.statut==="refuse")inner=`<div class="box">${v?'<p>L\'hôte a refusé la dernière demande. Tu peux en refaire une.</p>':""}<div class="niv">${NIV.map(n=>`<button class="${d.niveau===n[0]?"on":""}" data-n="${n[0]}"><b>${n[1]}</b><small>${n[2]}</small></button>`).join("")}</div><select id="dur" aria-label="Durée">${DUR.map(x=>`<option value="${x[0]}"${d.duree===x[0]?" selected":""}>${x[1]}</option>`).join("")}</select><button class="btn pri" data-a="demander">Demander un visa</button></div>`;
+  else if(v.statut==="demande")inner=`<div class="box"><p>${v.prol?"Prolongation demandée":"Demande déposée"} : « ${esc(nomN(v.niveau))} », ${esc(nomD(v.duree))}. L'hôte n'a pas encore répondu.</p><div class="sim"><span class="mono">ESSAI · LA RÉPONSE DE L'HÔTE</span><button class="btn pri" data-a="ok">Il tamponne</button><button class="btn" data-a="non">Il refuse</button></div><p class="vide">La demande apparaît aussi côté « J'accueille ».</p></div>`;
+  else inner=`<div class="box"><p>Visa « ${esc(nomN(v.niveau))} » · ${mot(m)}.</p>${bientot?`<div class="alerte" role="alert">Ton visa expire bientôt.<button class="btn pri" data-a="prolonger">Demander une prolongation</button></div>`:""}${m>0?'<button class="btn pri" data-a="partir">Embarquer</button>':'<button class="btn pri" data-a="prolonger">Redemander un visa</button>'}</div>`;
+  h+=destination(sel,inner)}
+ $("gauche").innerHTML=h;const i=$("q");if(i&&document.activeElement&&document.activeElement.id!=="q"&&q){}}
+function passeport(){$("nbt").textContent=P.tps.length+" tampon"+(P.tps.length>1?"s":"");$("tps").innerHTML=P.tps.map(t=>tampon(ST.find(s=>s.slug===t.slug)||ST[0],t.date)).join("")||'<p class="vide">Chaque Station visitée y laisse son tampon, unique.</p>'}
+function rendre(){gauche();passeport();if(!$("hote").hidden)hote()}
+function repondre(slug,ok,niv,dur){const v=P.visas[slug];if(!v)return;if(!ok){P.visas[slug]={...v,statut:"refuse"}}else{const w={...v,niveau:niv||v.niveau,duree:dur||v.duree,statut:"actif",debut:now()};w.fin=ms(w.duree)?now()+ms(w.duree):null;w.prol=false;P.visas[slug]=w;if(!P.tps.some(t=>t.slug===slug))P.tps.push({slug,date:now()})}save();rendre()}
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const pos=e.target.selectionStart;gauche();const i=$("q");i.focus();i.setSelectionRange(pos,pos)}});
+document.addEventListener("change",e=>{if(e.target.id==="dur")d.duree=e.target.value;if(e.target.dataset.hn)P.h.dn[e.target.dataset.hn]=e.target.value;if(e.target.dataset.hd)P.h.dd[e.target.dataset.hd]=e.target.value;if(e.target.dataset.vn){P.h.arr[e.target.dataset.vn].niveau=e.target.value;save();hote()}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.s){sel=ST.find(s=>s.slug===b.dataset.s);etape="depart";gauche();return}
+ if(b.dataset.n){d.niveau=b.dataset.n;gauche();return}
+ const a=b.dataset.a;if(!a)return;
+ if(a==="demander"){P.visas[sel.slug]={niveau:d.niveau,duree:d.duree,statut:"demande",cree:now()};save();rendre()}
+ if(a==="ok"||a==="non")repondre(sel.slug,a==="ok");
+ if(a==="prolonger"){P.visas[sel.slug]={...P.visas[sel.slug],statut:"demande",prol:true,cree:now()};save();etape="depart";rendre()}
+ if(a==="partir")tunnel();
+ if(a==="navette"){etape="depart";gauche()}
+ if(a==="hok"||a==="hnon"){const s=b.dataset.k;repondre(s,a==="hok",P.h.dn[s],P.h.dd[s])}
+ if(a==="garde"){const i=+b.dataset.k;P.h.dem[i].statut=b.dataset.v;if(b.dataset.v==="actif")P.h.arr.push({nom:P.h.dem[i].nom,niveau:P.h.dn["d"+i]||P.h.dem[i].niveau,duree:P.h.dd["d"+i]||P.h.dem[i].duree,fin:ms(P.h.dd["d"+i]||P.h.dem[i].duree)?now()+ms(P.h.dd["d"+i]||P.h.dem[i].duree):null});save();hote()}
+ if(a==="retirer"){P.h.arr.splice(+b.dataset.k,1);save();hote()}
+ if(a==="masque"){const k=b.dataset.k,L=P.h.mask;const i=L.indexOf(k);i<0?L.push(k):L.splice(i,1);save();hote()}
+ if(a==="ouvrir"){P.h.ouvert=!P.h.ouvert;save();hote()}
+});
+$("avancer").onclick=()=>{P.dec+=6*864e5;save();rendre()};$("maint").onclick=()=>{P.dec=0;save();rendre()};$("vider").onclick=()=>{P.visas={};P.tps=[];P.vu=[];P.dec=0;save();etape="depart";rendre()};
+// le côté hôte : ton guichet, avec des demandes d'essai
+function hote(){if(!P.h)P.h={ouvert:false,mask:["inbox"],dem:[{nom:"Hana Sato",niveau:"coulisses",duree:"7j",msg:"Je prépare un manga dans le même monde que le tien.",statut:"demande"},{nom:"Collectif Brume",niveau:"notes",duree:"24h",msg:"On aimerait composer pour ta série.",statut:"demande"}],arr:[{nom:"Théo Marchal",niveau:"notes",duree:"30j",fin:Date.now()+28*864e5},{nom:"Mira Okonkwo",niveau:"ensemble",duree:"resident",fin:null}],dn:{},dd:{}};
+ const H=P.h,mine=Object.entries(P.visas).filter(([,v])=>v.statut==="demande").map(([slug,v])=>({slug,v,s:ST.find(x=>x.slug===slug)}));
+ const opt=(L,c)=>L.map(x=>`<option value="${x[0]}"${x[0]===c?" selected":""}>${x[1]}</option>`).join("");
+ $("hote").innerHTML=`<div class="essai"><b>${H.ouvert?"Guichet ouvert pour l'essai":"Guichet fermé"}</b><span>${H.ouvert?"Les artistes avec un compte sur ta Station peuvent demander un visa.":"Tant que tu ne l'ouvres pas, personne ne peut demander de visa."}</span><button class="btn${H.ouvert?"":" pri"}" data-a="ouvrir">${H.ouvert?"Fermer le guichet":"Ouvrir pour l'essai"}</button></div>
+ <span class="h3">AU GUICHET</span>
+ ${mine.map(({slug,v,s})=>`<div class="dem"><div><b>Toi (voyageur d'essai) → ${esc(s?s.nom:slug)}</b><br><small>${v.prol?"demande une prolongation":"demande"} « ${esc(nomN(v.niveau))} » pour ${esc(nomD(v.duree))}</small></div><div class="ctl"><select data-hn="${slug}" aria-label="Niveau">${opt(NIV,H.dn[slug]||v.niveau)}</select><select data-hd="${slug}" aria-label="Durée">${opt(DUR,H.dd[slug]||v.duree)}</select><button class="btn pri" style="--d1:var(--or);--d0:#1a1405" data-a="hok" data-k="${slug}">Tamponner</button><button class="btn" data-a="hnon" data-k="${slug}">Refuser</button></div></div>`).join("")}
+ ${H.dem.map((x,i)=>x.statut!=="demande"?"":`<div class="dem"><div><b>${esc(x.nom)}</b><br><small>demande « ${esc(nomN(x.niveau))} » pour ${esc(nomD(x.duree))}</small><p>« ${esc(x.msg)} »</p></div><div class="ctl"><select data-hn="d${i}" aria-label="Niveau">${opt(NIV,H.dn["d"+i]||x.niveau)}</select><select data-hd="d${i}" aria-label="Durée">${opt(DUR,H.dd["d"+i]||x.duree)}</select><button class="btn pri" style="--d1:var(--or);--d0:#1a1405" data-a="garde" data-k="${i}" data-v="actif">Tamponner</button><button class="btn" data-a="garde" data-k="${i}" data-v="refuse">Refuser</button></div></div>`).join("")}
+ ${!mine.length&&!H.dem.some(x=>x.statut==="demande")?'<p class="vide">Personne au guichet.</p>':""}
+ <span class="h3">TABLEAU DES ARRIVÉES</span>
+ <div class="board" role="table" aria-label="Visas en cours"><div class="row h" role="row"><span>PORTE</span><span>VOYAGEUR</span><span>NIVEAU</span><span>DURÉE</span><span>STATUT</span><span></span></div>
+ ${H.arr.map((x,i)=>`<div class="row" role="row" style="--i:${i}"><span class="flap">P${String(hash(x.nom)%40+1).padStart(2,"0")}</span><span class="flap">${esc(x.nom)}</span><span><select data-vn="${i}" aria-label="Niveau">${opt(NIV,x.niveau)}</select></span><span class="flap">${esc(nomD(x.duree))}</span><span class="flap ok">${x.fin?esc(mot(x.fin-now()).toUpperCase()):"RÉSIDENT"}</span><span><button class="btn" data-a="retirer" data-k="${i}">Retirer</button></span></div>`).join("")||'<div class="row"><span class="flap">—</span><span class="flap">AUCUNE ARRIVÉE</span></div>'}</div>
+ <span class="h3">ENDROITS MASQUÉS</span><div class="mask">${[["born","Born X Burn"],["sam","S.A.M"],["fdm","Les Fonctionnaires de la Mort"],["inbox","Inbox"],["manu","Manuscrits"]].map(([k,n])=>`<button class="${H.mask.includes(k)?"on":""}" data-a="masque" data-k="${k}" aria-pressed="${H.mask.includes(k)}">${esc(n)}</button>`).join("")}</div>`}
+$("o-voy").onclick=()=>{$("o-voy").classList.add("on");$("o-hote").classList.remove("on");$("voy").hidden=false;$("hote").hidden=true;rendre()};
+$("o-hote").onclick=()=>{$("o-hote").classList.add("on");$("o-voy").classList.remove("on");$("voy").hidden=true;$("hote").hidden=false;hote()};
+// le tunnel d'étoiles, Mina au micro
+let raf=0,tms=[];
+function tunnel(){const s=sel,c=$("tcv"),x=c.getContext("2d");$("tun").hidden=false;$("minaf").src=MINA;
+ const L=["*Grésillement.* Ici Mina, au micro. Destination : "+s.nom+". Durée du trajet : le temps d'un soupir.","Thème de bord à l'arrivée : "+s.theme+". Gardez votre passeport à portée de main, je vous prie.","Les Stations voyagent plus vite que les nouvelles. *un temps* Arrivée imminente. Merci d'avoir voyagé avec le Nexus."];
+ const dire=i=>{$("mtx").innerHTML=geste(L[i]);$("mtx").style.animation="none";void $("mtx").offsetWidth;$("mtx").style.animation=""};dire(0);
+ const S=Array.from({length:420},()=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random()})),t0=performance.now(),red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const tic=t=>{const w=c.width=c.clientWidth*devicePixelRatio,h=c.height=c.clientHeight*devicePixelRatio,v=red?.002:.004+Math.min(.03,(t-t0)/160000);x.fillStyle="rgba(2,3,8,.35)";x.fillRect(0,0,w,h);
+  for(const p of S){const pz=p.z;p.z-=v;if(p.z<=.01){p.x=(Math.random()-.5)*2;p.y=(Math.random()-.5)*2;p.z=1;continue}const sx=w/2+p.x/p.z*w*.4,sy=h/2+p.y/p.z*h*.4,ox=w/2+p.x/pz*w*.4,oy=h/2+p.y/pz*h*.4;x.strokeStyle=p.z<.3?s.c[2]:"#fff";x.globalAlpha=Math.min(1,1.2-p.z);x.lineWidth=(1-p.z)*2.6*devicePixelRatio;x.beginPath();x.moveTo(ox,oy);x.lineTo(sx,sy);x.stroke()}x.globalAlpha=1;raf=requestAnimationFrame(tic)};
+ raf=requestAnimationFrame(tic);tms=[setTimeout(()=>dire(1),2400),setTimeout(()=>dire(2),4800),setTimeout(fin,7400)]}
+function fin(){cancelAnimationFrame(raf);tms.forEach(clearTimeout);P.vu=P.vu||[];sel._deja=P.vu.includes(sel.slug);if(!sel._deja)P.vu.push(sel.slug);save();$("tun").hidden=true;etape="arrivee";gauche();scrollTo({top:0})}
+$("passer").onclick=fin;
+// le ciel du terminal, qui dérive doucement
+const cv=$("ciel"),cx=cv.getContext("2d");const E=Array.from({length:160},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.3+.2,v:Math.random()*.00006+.00002}));
+function ciel(){const w=cv.width=innerWidth*devicePixelRatio,h=cv.height=innerHeight*devicePixelRatio;const g=cx.createRadialGradient(w*.8,h*1.1,0,w*.8,h*1.1,h);g.addColorStop(0,"#1c2550");g.addColorStop(1,"#070a14");cx.fillStyle=g;cx.fillRect(0,0,w,h);cx.fillStyle="#fff";for(const s of E){s.x=(s.x+s.v)%1;cx.globalAlpha=.4+s.r/3;cx.beginPath();cx.arc(s.x*w,s.y*h,s.r*devicePixelRatio,0,7);cx.fill()}cx.globalAlpha=1;if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(ciel)}
+ciel();
+rendre();
+}
+</script>
+</body></html>

@@ -94,8 +94,8 @@ export default function TourNouveautes({ go }) {
       </section>
 
       <section className="tn-sec" data-testid="tn-voyage"><h3><span>✈</span>Le Voyage · banc d'essai</h3>
-        <p className="tn-lead">L'artefact Voyage reste hors de ta Station jusqu'à ta validation. Ici : chercher une Station, la destination avec son thème, le tunnel avec Mina, les tampons, l'expiration et la prolongation, et ton guichet d'hôte. Avec d'autres Stations d'essai.</p>
-        <div className="tc-acts"><button className="tc-btn pri" onClick={() => nav("/essai/voyage")} data-testid="tn-voyage-ouvrir">Ouvrir le banc d'essai</button></div>
+        <p className="tn-lead">L'artefact Voyage reste hors de ta Station jusqu'à ta validation. Son banc d'essai vit dans un artefact à part (« Voyage · banc d'essai ») : chercher une Station, la destination avec son thème, le tunnel avec Mina, les tampons, l'expiration et la prolongation, et le guichet de l'hôte, avec d'autres Stations d'essai.</p>
+        <div className="tc-acts"><a className="tc-btn pri" href="https://claude.ai/artifact/UreLKg3gvrXUBoqPQgCj7S" target="_blank" rel="noopener noreferrer">Ouvrir le banc d'essai</a></div>
       </section>
 
       <section className="tn-sec" data-testid="tn-punk"><h3><span>★</span>Punk et Sayuri : ce que disent les bips</h3>
