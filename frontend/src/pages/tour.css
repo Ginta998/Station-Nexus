@@ -275,3 +275,13 @@
 .tvi-ed{width:100%;min-height:60vh;box-sizing:border-box;padding:12px;background:var(--bg-primary);border:1px solid var(--border-c);color:var(--text-primary);font-family:var(--font-mono,monospace);font-size:13px;line-height:1.55}
 .tvi-vide{color:var(--text-secondary)}
 .tvi-md ul{list-style:disc;padding-left:22px;margin:6px 0 12px}.tvi-md ol{list-style:decimal;padding-left:24px;margin:6px 0 12px}.tvi-md li{margin:3px 0}.tvi-md p{margin:0 0 10px}
+
+/* la pesée de la Station */
+.tc-stock-tot{font-size:15px;margin:0 0 12px}.tc-stock-tot b{font-size:26px;margin-right:6px}
+.tc-stock-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.tc-stock-f span{position:relative;overflow:hidden;padding:10px 12px;border-radius:10px;border:1px solid var(--tc-line,#ffffff22);font-size:13px}
+.tc-stock-f span i{position:absolute;left:0;top:0;bottom:0;background:currentColor;opacity:.12}
+.tc-stock-f span.ok{color:#5fd08a}.tc-stock-f span.non{color:#ff6b6b}.tc-stock-f b{position:relative;margin-right:4px}
+.tc-stock-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tc-stock-l li{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.tc-stock-l li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tc-stock-l li i{height:8px;border-radius:4px;background:currentColor;opacity:.5}

@@ -1,6 +1,24 @@
 {
- "version": "1.7.2",
+ "version": "1.7.3",
  "patches": [
+  {
+   "v": "1.7.3",
+   "date": "2026-12-08",
+   "title": "Ce que pèse la Station",
+   "groups": {
+    "Nouveau": [
+     "La tour de contrôle (Données) pèse la Station : son poids total, ce qui pèse le plus, et où elle se situe par rapport aux formules Découverte (500 Mo), Artiste (2 Go) et Studio (10 Go).",
+     "Les vidéos envoyées gardent désormais leur poids, pour être comptées.",
+     "La Vision (Héberger toutes les Stations) contient le schéma économique : Stripe Connect, la TVA de la plateforme, le stockage, les tâches automatiques, et ce qu'on pourra faire ensuite."
+    ],
+    "Banc d'essai": [
+     "Le Voyage devient un terminal : Rei au comptoir demande ce que tu veux faire, et on répond en touchant une réponse. Sur téléphone, les réponses passent sous sa bulle, et Rei reste visible."
+    ],
+    "Sécurité": [
+     "La pesée est réservée à l'administration et ne montre aucun contenu : 206 attaques sur 206 repoussées."
+    ]
+   }
+  },
   {
    "v": "1.7.2",
    "date": "2026-12-08",

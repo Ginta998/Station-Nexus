@@ -261,6 +261,7 @@ if tok:
 
 # 27 la tour de contrôle : fermée aux autres ; la suppression totale exige le nom exact, se programme avec un délai et s'annule
 r=c.get("/api/admin/tour",headers={"Authorization":f"Bearer {tok}"});chk(f"la tour de contrôle est fermée à un compte non admin ({r.status_code})",r.status_code==403)
+r=c.get("/api/admin/tour/stockage",headers={"Authorization":f"Bearer {tok}"});chk(f"la pesée de la Station est fermée à un compte non admin ({r.status_code})",r.status_code==403)
 r=c.get("/api/admin/tour/comptes");chk(f"la liste des comptes est fermée sans compte ({r.status_code})",r.status_code in (401,403))
 r=c.get("/api/admin/vision/docs",headers={"Authorization":f"Bearer {tok}"});chk(f"les documents de la Vision sont fermés à un compte non admin ({r.status_code})",r.status_code==403)
 r=c.get("/api/admin/vision/docs");chk(f"les documents de la Vision sont fermés sans compte ({r.status_code})",r.status_code in (401,403))
@@ -270,6 +271,7 @@ if atok:
     r=c.put("/api/admin/vision/docs/..%2Fserver",json={"texte":"x"},headers=A);chk(f"un document inconnu (chemin piégé) est refusé ({r.status_code})",r.status_code==404)
     j=c.get("/api/admin/tour",headers=A).json();chk("la tour de contrôle donne le tableau de bord",j.get("comptes",0)>=1 and "oeuvres" in j)
     j=c.get("/api/admin/tour/comptes?q=majeur",headers=A).json();chk("recherche de comptes, sans mot de passe ni secret",j.get("total")==1 and "password" not in str(j) and "totp_secret" not in str(j))
+    j=c.get("/api/admin/tour/stockage",headers=A).json();chk("la pesée de la Station donne un total et ne montre aucun contenu",j.get("total",0)>0 and all(set(l)=={"nom","cle","docs","octets"} for l in j.get("lignes",[])) and "users" not in [l["cle"] for l in j["lignes"]])
     r=c.post("/api/admin/station/nuke",json={"station":"Mauvais nom","phrase":"SUPPRIMER TOUT"},headers=A);chk(f"suppression totale refusée si le nom ne correspond pas ({r.status_code})",r.status_code==400)
     st=c.get("/api/admin/station/nuke",headers=A).json().get("station","")
     r=c.post("/api/admin/station/nuke",json={"station":st,"phrase":"oui"},headers=A);chk(f"suppression totale refusée sans la phrase ({r.status_code})",r.status_code==400)

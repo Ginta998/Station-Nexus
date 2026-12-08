@@ -64,6 +64,7 @@ export const retirerLicence = (id) => api.delete(`/admin/licences/${id}`).then((
 export const addPreuve = (id, p) => api.post(`/admin/licences/${id}/preuves`, p).then((r) => r.data);
 export const getPreuve = (pid) => api.get(`/admin/licences/preuves/${pid}`, { responseType: "blob" }).then((r) => r.data);
 export const exportLicences = () => api.get("/admin/licences/export").then((r) => r.data);
+export const getTourStockage = () => api.get("/admin/tour/stockage").then((r) => r.data);
 export const getTourComptes = (q = "", skip = 0) => api.get("/admin/tour/comptes", { params: { q, skip } }).then((r) => r.data);
 export const getNuke = () => api.get("/admin/station/nuke").then((r) => r.data);
 export const askNuke = (station, phrase, code) => api.post("/admin/station/nuke", { station, phrase, code: code || null }).then((r) => r.data);

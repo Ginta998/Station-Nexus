@@ -1208,7 +1208,7 @@ async def upload_video(cid: str, kind: str = Form("film"), file: UploadFile = Fi
     ct = file.content_type or "video/mp4"
     result = await _storage_put(path, data, ct)
     await db.film_media.update_one({"creation_id": cid, "kind": kind},
-        {"$set": {"creation_id": cid, "kind": kind, "storage_path": result["path"], "content_type": ct}}, upsert=True)
+        {"$set": {"creation_id": cid, "kind": kind, "storage_path": result["path"], "content_type": ct, "size": len(data)}}, upsert=True)
     field = "has_film" if kind == "film" else "has_trailer"
     await db.creations.update_one({"id": cid}, {"$set": {field: True, "updated_at": now_iso()}})
     return {"ok": True}

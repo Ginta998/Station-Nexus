@@ -23,9 +23,40 @@ Aujourd'hui, le code est fait pour **une** Station : une base de données, un r�
 1. **Les tâches de fond par Station** : envois programmés, rappels et nettoyages tournent aujourd'hui pour la première Station seulement.
 2. **Le DNS en joker** (`*.stationexus.store`) et son certificat, chez l'hébergeur ; puis l'ouverture d'une Station depuis la tour.
 3. **Le passeport visible** : sur quelles Stations on est membre, abonné ou invité, depuis son compte.
-4. **Les paiements par Station** : chaque artiste reçoit ce qui lui revient (Stripe Connect ou équivalent), la plateforme prend sa part.
-5. **Les quotas de stockage** par Station.
+4. **Les paiements par Station** : Stripe Connect (validé), voir le schéma plus bas.
+5. **Les quotas de stockage** par Station, calés sur la pesée (voir plus bas).
 6. **L'ouverture** : d'abord sur invitation (Tengoku Dōjō, conventions), puis plus large quand le tri est prêt (voir « L'IA et Station Nexus »).
+
+## Le schéma économique (décidé le 8 décembre 2026, soir)
+
+### Payer les artistes : Stripe Connect
+- **Validé par Brichel.** Chaque artiste ouvre son compte de paiement depuis son Atelier (« Recevoir mes paiements ») : Stripe lui demande son identité et son IBAN dans son propre formulaire. La plateforme ne voit jamais ses papiers ni sa banque.
+- **À chaque vente**, l'argent se partage tout seul : la part de l'artiste sur son compte, la commission sur celui de la plateforme.
+- **Les virements** partent automatiquement vers l'artiste (par exemple chaque semaine).
+- **La commission** : pas encore décidée.
+
+### La TVA, et pourquoi elle retombe sur la plateforme
+- **L'artiste auto-entrepreneur** reste tranquille : sous 37 500 € de chiffre d'affaires (41 250 € en seuil majoré) pour les services, il est en franchise de TVA. La baisse à 25 000 € prévue en 2025 a été abandonnée.
+- **La plateforme, elle, est « présumée vendeuse »** des contenus numériques vendus chez elle (article 9 bis du règlement européen 282/2011, confirmé par la Cour de justice de l'Union européenne dans l'affaire OnlyFans, 2023). Pour le fisc, c'est Station Nexus qui vend au lecteur ; l'artiste vend à Station Nexus.
+- **La conséquence** : tout le prix de vente compte dans le chiffre d'affaires de la plateforme, pas seulement la commission. 10 artistes à 4 000 € de ventes, c'est 40 000 € pour la plateforme : le seuil de TVA est dépassé, et le plafond de la micro-entreprise (83 600 € pour les services) vite approché.
+- **Donc** : démarrer petit en micro-entreprise, puis passer en société (SASU) avec un expert-comptable dès que les ventes décollent. Stripe peut calculer la TVA du pays de chaque acheteur. À faire valider par un expert-comptable avant d'ouvrir les ventes des autres artistes.
+
+### Le stockage
+- **Pas de vidéos envoyées** : les films et bandes-annonces passent par des liens YouTube, que le lecteur sait déjà lire.
+- **Les formules proposées** : Découverte 500 Mo, Artiste 2 Go, Studio 10 Go (musique, gros catalogue). Un manga de 200 pages bien compressé pèse environ 60 Mo, un album environ 100 Mo.
+- **La pesée** : la tour de contrôle (onglet Données) montre ce que la Station pèse vraiment, ligne par ligne, et où elle se situe par rapport à chaque formule. Les chiffres seront recalés sur cette pesée.
+
+### Les tâches automatiques
+- Aujourd'hui, une boucle fait les rappels, les sorties programmées et le ménage pour la première Station. Il suffit qu'elle fasse le tour de toutes les Stations, une par une, dans le cloisonnement existant. Petit changement, quelques secondes la nuit même avec des centaines de Stations. Le vrai travail est de le tester, avec les tests d'isolement déjà en place.
+
+## Ce qu'on pourra faire, une fois tout ça en place
+- **La bibliothèque façon Steam** : sur le Marketplace, les artistes qu'on suit, avec leurs nouveautés visibles.
+- **Le Voyage entre Stations** : visas, coulisses partagées, création à plusieurs (banc d'essai : le terminal avec Rei).
+- **La liseuse de planches** : mangas de droite à gauche, BD de gauche à droite, webtoons en défilement, double page sur grand écran (banc d'essai à venir).
+- **Les ventes croisées** : un lecteur d'une Station découvre les œuvres d'une autre, et l'artiste qui l'a amené peut toucher une part (à décider).
+- **Un seul compte, un seul passeport** : abonnements, achats et visas réunis, quelle que soit la Station.
+- **Les collaborations payées** : une œuvre créée à plusieurs partage automatiquement ses ventes entre ses auteurs (Stripe Connect le permet).
+- **L'ouverture par vagues** : sur invitation d'abord (Tengoku Dōjō, conventions), puis plus largement.
 
 ## Ce que ça change pour le Voyage
 - Le spatioport cherche dans le registre central, et la destination affiche le thème par défaut et le nom de la Station.

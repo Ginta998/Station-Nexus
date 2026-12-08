@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoCompassOutline, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
-import { getTour, getTourComptes, getNuke, askNuke, cancelNuke } from "@/lib/api";
+import { getTour, getTourComptes, getTourStockage, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
 import { BackupBox } from "@/pages/Settings";
 import SecuriteView from "@/components/atelier/SecuriteView";
@@ -84,12 +84,28 @@ function Comptes() {
   </>);
 }
 
+const mo = (o) => (o >= 2 ** 30 ? (o / 2 ** 30).toFixed(1).replace(".", ",") + " Go" : o >= 2 ** 20 ? Math.round(o / 2 ** 20) + " Mo" : Math.max(1, Math.round(o / 1024)) + " Ko");
+// Ce que la Station pèse vraiment : la base pour fixer les quotas
+function Stockage() {
+  const { data: s } = useQuery({ queryKey: ["tour-stockage"], queryFn: getTourStockage });
+  if (!s) return <div className="tc-card"><p className="tc-muted">Pesée de la Station…</p></div>;
+  const max = Math.max(...s.lignes.map((l) => l.octets), 1);
+  return (<div className="tc-card tc-stock">
+    <p className="tc-stock-tot"><b>{mo(s.total)}</b> en tout{s.fichiers ? <> · dont {mo(s.fichiers)} de fichiers lourds</> : null}</p>
+    <div className="tc-stock-f">{s.formules.map((f) => <span key={f.nom} className={s.total <= f.octets ? "ok" : "non"}><i style={{ width: Math.min(100, (s.total / f.octets) * 100) + "%" }} /><b>{f.nom}</b> {mo(f.octets)}</span>)}</div>
+    <ul className="tc-stock-l">{s.lignes.map((l) => <li key={l.cle}><span>{l.nom}</span><i style={{ width: (l.octets / max) * 100 + "%" }} /><b>{mo(l.octets)}</b></li>)}</ul>
+    {s.videos_sans_taille > 0 && <p className="tc-muted">{s.videos_sans_taille} vidéo{s.videos_sans_taille > 1 ? "s" : ""} envoyée{s.videos_sans_taille > 1 ? "s" : ""} avant la pesée : leur poids n'est pas compté. Les nouvelles le seront.</p>}
+  </div>);
+}
+
 function Donnees() {
   const { data, refetch } = useQuery({ queryKey: ["nuke"], queryFn: getNuke });
   const [open, setOpen] = useState(false); const [name, setName] = useState(""); const [phrase, setPhrase] = useState(""); const [code, setCode] = useState("");
   const { data: dc } = useDoubleCle();
   const n = data?.nuke;
   return (<>
+    <h2 className="tc-h">Ce que pèse la Station</h2>
+    <Stockage />
     <h2 className="tc-h">Télécharger toute la Station</h2>
     <div className="tc-card"><BackupBox /></div>
     <h2 className="tc-h danger">Tout supprimer</h2>

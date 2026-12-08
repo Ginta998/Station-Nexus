@@ -11,6 +11,8 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from tenancy import GLOBALES
+
 GRACE_DAYS = 7
 # ce que la loi ou la sécurité imposent de garder, même après la suppression de la Station
 KEEP = {"users", "payment_transactions", "purchases", "memberships", "withdrawals", "cancellations", "deleted_accounts",
@@ -109,6 +111,42 @@ def build_tour(db, require_admin, note, client_ip):
         if res.deleted_count:
             await note("suppression_annulee", request, uid=user.get("id"))
         return {"ok": True}
+
+    # Ce que pèse la Station : de quoi caler les quotas sur des chiffres réels, pas sur une estimation.
+    NOMS = {"media": "Musiques d'ambiance", "media_assets": "Images importées", "creations": "Œuvres (textes, couvertures)",
+            "journal_entries": "Journal de bord", "journal_files": "Fichiers du journal", "settings": "Réglages et décors",
+            "atelier": "Atelier", "film_media": "Vidéos (fiches)"}
+
+    async def poids(nom):
+        c = db[nom]
+        try:
+            g = await c.aggregate([{"$group": {"_id": None, "n": {"$sum": 1}, "o": {"$sum": {"$bsonSize": "$$ROOT"}}}}]).to_list(1)
+            return (g[0]["n"], g[0]["o"]) if g else (0, 0)
+        except Exception:  # noqa: BLE001  (base sans $bsonSize : on compte à la main, avec une limite)
+            import bson
+            n = o = 0
+            async for d in c.find({}, {"_id": 0}).limit(20000):
+                n += 1
+                o += len(bson.encode(d))
+            return n, o
+
+    @r.get("/admin/tour/stockage")
+    async def stockage(_a=Depends(require_admin)):
+        lignes, total = [], 0
+        for nom in sorted(await db.list_collection_names()):
+            if nom.startswith("system.") or nom in GLOBALES:
+                continue
+            n, o = await poids(nom)
+            if n:
+                lignes.append({"nom": NOMS.get(nom, nom), "cle": nom, "docs": n, "octets": o})
+                total += o
+        lignes.sort(key=lambda x: -x["octets"])
+        fichiers = sum([int(f.get("size") or 0) async for f in db.journal_files.find({}, {"_id": 0, "size": 1})])
+        videos = [v async for v in db.film_media.find({}, {"_id": 0, "size": 1})]
+        vo = sum(int(v.get("size") or 0) for v in videos)
+        return {"base": total, "fichiers": fichiers + vo, "total": total + fichiers + vo, "videos": len(videos),
+                "videos_sans_taille": sum(1 for v in videos if not v.get("size")), "lignes": lignes[:10],
+                "formules": [{"nom": "Découverte", "octets": 500 * 2**20}, {"nom": "Artiste", "octets": 2 * 2**30}, {"nom": "Studio", "octets": 10 * 2**30}]}
 
     async def run_due():
         """Exécute une suppression arrivée à échéance. Garde les comptes, les preuves d'achat et le journal."""
