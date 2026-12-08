@@ -6,6 +6,7 @@ import { useJournal, questPause, questOffre, MAX_EN_COURS } from "@/components/e
 import { QUETES } from "@/data/equipe/quetes";
 import { recompenseDe, nomDe, SORTES } from "@/lib/recompenses";
 import { EQUIPE } from "@/data/equipe";
+import { INCURSIONS } from "@/data/equipe/incursions";
 import "@/components/equipe/quetes.css";
 
 // Le journal des quêtes (façon FF14) : les quêtes en cours (où aller, l'avancée, la récompense qui attend),
@@ -39,6 +40,9 @@ export default function QuestJournal() {
         <h3>TERMINÉES</h3>
         {!fin.length && <p className="qj-empty">Pas encore.</p>}
         {fin.map((x) => <div key={x.id} className="qj-q"><b>{x.titre}</b><div className="qj-row">{rec(x)}{x.recompense?.souvenir && <small>« {x.recompense.souvenir} »</small>}</div></div>)}
+        {INCURSIONS.some((i) => i.besoin(m)) && <><h3>LES EFFACEURS</h3>
+          {INCURSIONS.filter((i) => i.besoin(m)).map((i) => { const k = (m.incN || {})[i.id] || 0; return (
+            <div key={i.id} className="qj-q" data-testid={`qj-inc-${i.id}`}><b>{EQUIPE[i.ennemi]?.nom}</b><p>{i.elle ? "Elle" : "Il"} vient {i.horaire}. {i.faiblesse}</p><div className="qj-row"><small>{k ? `Repoussé${i.elle ? "e" : ""} ${k} fois` : "Jamais repoussé" + (i.elle ? "e" : "")}</small></div></div>); })}</>}
       </div>
     </div>
   );

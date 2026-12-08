@@ -45,6 +45,8 @@ export default function TourCode() {
     return () => { clearTimeout(t); window.removeEventListener("touchstart", down); window.removeEventListener("touchmove", move); window.removeEventListener("touchend", up); window.removeEventListener("touchcancel", up); };
   }, [realAdmin]);
 
+  // l'Atelier envoie vers la tour (la page Dev y a déménagé)
+  useEffect(() => { const f = () => realAdmin && nav("/tour"); window.addEventListener("nx-go-tour", f); return () => window.removeEventListener("nx-go-tour", f); }, [realAdmin, nav]);
   // ouvrable aussi par un évènement (menu, raccourci)
   useEffect(() => { const f = () => realAdmin && setPad(true); window.addEventListener("nx-tour-code", f); return () => window.removeEventListener("nx-tour-code", f); }, [realAdmin]);
 

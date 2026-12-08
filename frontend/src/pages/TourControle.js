@@ -17,12 +17,32 @@ import TourLicences from "@/pages/TourLicences";
 import TourFonctionnement from "@/pages/TourFonctionnement";
 import "@/pages/tour.css";
 
+// Apparence : les six couleurs du Nexus Shop et de la Marketplace. Le choix est partagé (clé nx-app) : changé ici, il change là-bas aussi.
+const PALS = [["rouge", "Rouge", false], ["rouge", "Rouge", true], ["mono", "Noir & blanc", false], ["mono", "Blanc & noir", true], ["bleu", "Bleu", false], ["bleu", "Bleu", true]];
+const TC = [["#0a0a0a", "#f1ebe0", "#e2453a"], ["#f1ebe0", "#0e0e0e", "#d42b1e"], ["#0a0a0a", "#f1ebe0", "#f1ebe0"], ["#f1ebe0", "#0e0e0e", "#0e0e0e"], ["#0a0a0a", "#f1ebe0", "#3b6fe0"], ["#f1ebe0", "#0e0e0e", "#1856a8"]];
+const lireApp = () => { try { return { pal: "rouge", clair: false, ...JSON.parse(localStorage.getItem("nx-app") || "{}") }; } catch (_) { return { pal: "rouge", clair: false }; } };
+function Apparence({ app, setApp }) {
+  const [open, setOpen] = useState(false);
+  const cur = PALS.findIndex((p) => p[0] === app.pal && p[2] === !!app.clair);
+  const choisir = (i) => { const n = { ...lireApp(), pal: PALS[i][0], clair: PALS[i][2] }; try { localStorage.setItem("nx-app", JSON.stringify(n)); } catch (_) { /* rien */ } setApp(n); };
+  return (
+    <div className="tc-app">
+      <button className="tc-appb" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="tc-app"><span /><b>Apparence</b></button>
+      {open && <div className="tc-appp" role="dialog" aria-label="Apparence de la tour">
+        <h4>Couleurs</h4>
+        <div className="tc-apc">{PALS.map((p, i) => <button key={i} className={i === cur ? "on" : ""} onClick={() => choisir(i)} title={`${p[1]} ${p[2] ? "clair" : "sombre"}`} data-testid={`tc-pal-${i}`}><span style={{ background: TC[i][0] }}><i style={{ background: TC[i][1] }} /><i style={{ background: TC[i][2] }} /></span><small>{p[1]}<br />{p[2] ? "clair" : "sombre"}</small></button>)}</div>
+        <p>Les mêmes couleurs que le Nexus Shop et la Marketplace : ton choix vaut pour les trois.</p>
+      </div>}
+    </div>
+  );
+}
+
 // La tour de contrôle : diriger toute la Station d'un seul endroit (comptes, modération, sécurité, données).
 // La Station de l'artiste, elle, reste un lieu de création : la gestion de la plateforme se fait ici.
 const ONGLETS = [
   { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
   { k: "comptes", t: "Comptes", I: IoPeopleOutline }, { k: "moderation", t: "Modération", I: IoFlagOutline },
-  { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "licences", t: "Licences", I: IoRibbonOutline }, { k: "fonctionnement", t: "Fonctionnement", I: IoConstructOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
+  { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "licences", t: "Licences", I: IoRibbonOutline }, { k: "dev", t: "Dev", I: IoConstructOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
 ];
 const when = (x) => (x ? new Date(x).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
@@ -91,7 +111,9 @@ function Donnees() {
 
 export default function TourControle() {
   const { realAdmin } = useApp(); const nav = useNavigate();
-  const [tab, setTab] = useState("vue");
+  const [tab, setTab] = useState(() => { try { const o = new URLSearchParams(window.location.search).get("onglet"); return ONGLETS.some((x) => x.k === o) ? o : (sessionStorage.getItem("nx-tour-onglet") || "vue"); } catch (_) { return "vue"; } });
+  useEffect(() => { try { sessionStorage.removeItem("nx-tour-onglet"); } catch (_) { /* rien */ } }, []);
+  const [app, setApp] = useState(lireApp);
   const { data } = useQuery({ queryKey: ["tour"], queryFn: getTour, enabled: !!realAdmin, refetchInterval: 60000 });
   // l'entrée : la même matérialisation que le Nexus Shop. La tour fait partie de la Station ; le voile s'ouvre quand elle est prête derrière.
   // comme le Nexus Shop : la tour prend tout l'écran (le décor et le menu de la Station s'effacent), avec ses polices à elle
@@ -113,10 +135,11 @@ export default function TourControle() {
   const ctx = useMemo(() => ({ nb: data?.oeuvres || 0, h: new Date().getHours(), comptes: data?.comptes || 0, sem: data?.comptes_7j || 0, sig: data?.signalements || 0, sus: data?.suspects || 0, nuke: !!data?.nuke }), [data]);
   if (!realAdmin) return <main className="tc tc-closed"><p>La tour de contrôle est réservée à l'administration de la Station.</p><button className="tc-btn" onClick={() => nav("/")}>Revenir à la Station</button></main>;
   return (
-    <main className="tc" data-testid="tour-controle">
+    <main className={`tc pal-${app.pal || "rouge"}${app.clair ? " clair" : ""}`} data-testid="tour-controle">
       <header className="tc-top">
         <button className="tc-back" onClick={() => nav(-1)} aria-label="Retour"><IoArrowBack /></button>
         <div><h1>Tour<i>/</i>de contrôle</h1><p className="tc-eyebrow">{String(data?.station || "Station Nexus").toUpperCase()} · <b>SALLE DE COMMANDE</b> · SAYURI TESLA</p></div>
+        <Apparence app={app} setApp={setApp} />
       </header>
       <nav className="tc-tabs" role="tablist">{ONGLETS.map(({ k, t, I }, n) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`tc-tab-${k}`}><i>{String(n + 1).padStart(2, "0")}</i><I size={16} />{t}</button>)}</nav>
       <div className="tc-body">
@@ -128,7 +151,7 @@ export default function TourControle() {
         {tab === "journal" && <Journal />}
         {tab === "equipe" && <TourEquipe />}
         {tab === "licences" && <TourLicences />}
-        {tab === "fonctionnement" && <TourFonctionnement />}
+        {tab === "dev" && <TourFonctionnement />}
       </div>
     </main>
   );

@@ -6,7 +6,8 @@ import Visage from "@/components/equipe/Visage";
 import DevLogView from "@/components/atelier/DevLogView";
 import { useAtelier } from "@/lib/atelier";
 
-/* Tour de contrôle › Fonctionnement : comment la Station marche, expliqué par Rei (l'ingénieure de bord).
+/* Tour de contrôle › Dev (autrefois la page Dev de l'Atelier, qui a déménagé ici : la tour, ce sont les paramètres ultimes).
+   Comment la Station marche, expliqué par Rei (l'ingénieure de bord), les patch notes, le backlog et la carte.
    À gauche, le guide (sections numérotées, la carte, les patch notes, le backlog : la même source que la page Dev de l'Atelier) ;
    à droite, Rei, qui résume chaque partie à sa façon et y emmène. Une seule source : src/data/guide.json. */
 const intro = (sec) => sec.rows[0]?.[1] || "";
@@ -23,7 +24,7 @@ function script() {
   });
   return { id: "rei_guide", start: () => "bonjour", nodes };
 }
-const VUES = [["guide", "Fonctionnement"], ["dev", "Patch notes, backlog et carte"]];
+const VUES = [["guide", "Fonctionnement"], ["patch", "Patch notes"], ["backlog", "Backlog"], ["carte", "Carte"]];
 export default function TourFonctionnement() {
   const at = useAtelier(); const [vue, setVue] = useState("guide"); const [on, setOn] = useState(-1);
   const refs = useRef({}); const s = useMemo(script, []);
@@ -32,13 +33,13 @@ export default function TourFonctionnement() {
     <div className="tf" data-testid="tour-fonctionnement">
       <div className="tf-hero">
         <span className="tf-face"><Visage who="rei" expr="heureuse" /></span>
-        <div><p className="tq-k">// FONCTIONNEMENT · VERSION {data.version} · GUIDE DU {guide.updated.split("-").reverse().join(".")}</p>
+        <div><p className="tq-k">// DEV · VERSION {data.version} · GUIDE DU {guide.updated.split("-").reverse().join(".")}</p>
           <h2>Comment la Station tourne</h2>
           <p className="tf-lead">Rei, l'ingénieure de bord, t'explique la machine : qui fait quoi, où sont les choses, comment une idée devient une version en ligne, et quoi faire quand ça coince.</p>
           <div className="tf-vues">{VUES.map(([k, t]) => <button key={k} className={vue === k ? "on" : ""} onClick={() => setVue(k)}>{t}</button>)}</div></div>
       </div>
       <div className="tc-split">
-        <div>{vue === "dev" ? <div className="tf-dev"><DevLogView at={at} /></div> : (
+        <div>{vue !== "guide" ? <div className="tf-dev"><DevLogView at={at} only={vue} /></div> : (
           <div className="tf-secs">{guide.sections.map((sec, i) => (
             <article key={sec.title} ref={(el) => { refs.current[i] = el; }} className={"tf-sec" + (on === i ? " on" : "")} onClick={() => setOn(i)}>
               <header><span>{String(i + 1).padStart(2, "0")}</span><b>{sec.title}</b></header>

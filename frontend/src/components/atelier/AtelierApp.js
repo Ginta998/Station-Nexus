@@ -41,7 +41,12 @@ import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
 import OeuvreView from "@/components/atelier/OeuvreView";
 import OeuvreForm from "@/components/atelier/OeuvreForm";
-import DevLogView from "@/components/atelier/DevLogView";
+// la page Dev a déménagé dans la tour de contrôle (les paramètres ultimes) : un panneau y renvoie
+function DevDemenage() {
+  const go = () => { try { sessionStorage.setItem("nx-tour-onglet", "dev"); } catch (_) { /* rien */ } window.dispatchEvent(new CustomEvent("nx-go-tour")); };
+  return (<section className="at-view"><header className="at-head"><p className="at-eyebrow mono">// DEV</p><h1>La page Dev a déménagé</h1><p className="at-sub">Fonctionnement, patch notes, backlog et carte sont maintenant dans la tour de contrôle, avec Rei pour expliquer. La tour, ce sont les paramètres ultimes de la Station.</p></header>
+    <button className="at-btn" onClick={go} data-testid="dev-vers-tour">Ouvrir la tour de contrôle › Dev</button></section>);
+}
 import MobileLauncher from "@/components/atelier/MobileLauncher";
 import { useLabFx } from "@/components/atelier/labFx";
 import { TextSizeButton } from "@/components/TextSizeButton";
@@ -257,7 +262,7 @@ export default function AtelierApp({ onLeave }) {
           {view.name === "carnet" && (at.config?.modules || []).includes("carnet") && <CarnetView />}
           {view.name === "publish" && <PublishView {...ctx} />}
           {view.name === "network" && <NetworkView {...ctx} />}
-          {view.name === "devlog" && <DevLogView at={at} />}
+          {view.name === "devlog" && <DevDemenage />}
           {view.name === "securite" && <SecuriteView at={at} />}
         </main>
       </div>

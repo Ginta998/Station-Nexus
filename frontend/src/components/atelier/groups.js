@@ -64,7 +64,7 @@ export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "carnet", pages: ["carnet"] },
   { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter", "network"] },
   { id: "shop", pages: ["@shop"] },
-  { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · SÉCURITÉ · DEV", pages: ["settings", "securite", "devlog"], foot: true },
+  { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · SÉCURITÉ", pages: ["settings", "securite"], foot: true },
 ] };
 
 // Un menu toujours complet : chaque page apparaît une seule fois (dans un espace ou parmi les masquées) ;

@@ -15,6 +15,7 @@ export function mem() {
   try { const m = JSON.parse(localStorage.getItem(KEY) || "{}"); return { talks: {}, seen: {}, ev: [], ...m }; } catch (_) { return { talks: {}, seen: {}, ev: [] }; }
 }
 function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (_) { /* rien */ } }
+export const memSave = (m) => save(m);
 // une conversation = une ouverture (deux ouvertures à quelques secondes d'intervalle, c'est la même)
 export function bump(who) { const m = mem(); const now = Date.now(); m.last = m.last || {}; if (!(now - (m.last[who] || 0) < 5000)) m.talks[who] = (m.talks[who] || 0) + 1; m.last[who] = now; save(m); return m; }
 // tu ou vous, et comment t'appeler : chacune a son habitude (Sayuri, Rei, Élise tutoient ; Inès et Mina vouvoient),

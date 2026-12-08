@@ -26,11 +26,12 @@ const seed = () => {
 const withNew = (list) => { const ids = new Set(list.map((x) => x.id)); return [...list, ...data.backlog.filter((b) => !ids.has(b.id)).map((b) => ({ ...b, prio: b.prio || "p3" }))]; };
 
 // Page Dev : patch notes datés (façon Overwatch) + backlog éditable, priorisé
-export default function DevLogView({ at }) {
+// Dans la tour de contrôle : only = "patch" | "backlog" | "carte" affiche une seule partie, sans l'en-tête ni les onglets de l'Atelier
+export default function DevLogView({ at, only }) {
   const server = at?.config?.backlog;
   const [list, setList] = useState(() => withNew(Array.isArray(server) ? server : (Array.isArray(read(LKEY, null)) ? read(LKEY, null) : seed())));
   const [nt, setNt] = useState(""); const [np, setNp] = useState("p3");
-  const [tab, setTab] = useState("patch");
+  const [tab0, setTab] = useState("patch"); const tab = only || tab0;
   const [edit, setEdit] = useState(null);
   useEffect(() => { if (Array.isArray(server)) setList(withNew(server)); }, [server]);
 
@@ -66,13 +67,13 @@ export default function DevLogView({ at }) {
 
   return (
     <section className="at-view" data-testid="atelier-devlog">
-      <header className="at-head"><p className="at-eyebrow mono">// JOURNAL DE DÉVELOPPEMENT · v{data.version}</p><h1>Dev & Patch notes</h1><p className="at-sub">Tout ce qu'on a fait et ce qui reste. {doneCount}/{live.length} au backlog.</p></header>
-      <nav className="at-tabs">
+      {!only && <header className="at-head"><p className="at-eyebrow mono">// JOURNAL DE DÉVELOPPEMENT · v{data.version}</p><h1>Dev & Patch notes</h1><p className="at-sub">Tout ce qu'on a fait et ce qui reste. {doneCount}/{live.length} au backlog.</p></header>}
+      {!only && <nav className="at-tabs">
         <button className={tab === "patch" ? "on" : ""} onClick={() => setTab("patch")}>Patch notes<small>{data.patches.length}</small></button>
         <button className={tab === "backlog" ? "on" : ""} onClick={() => setTab("backlog")}>Backlog<small>{live.length - doneCount}</small></button>
         <button className={tab === "guide" ? "on" : ""} onClick={() => setTab("guide")} data-testid="devlog-tab-guide">Fonctionnement<small>{guide.sections.length}</small></button>
         <button className={tab === "carte" ? "on" : ""} onClick={() => setTab("carte")} data-testid="devlog-tab-carte">Carte<small>{"\u25C8"}</small></button>
-      </nav>
+      </nav>}
 
       {tab === "carte" ? (
         <StationMap />

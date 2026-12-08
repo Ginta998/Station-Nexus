@@ -57,7 +57,7 @@ export const SECRETS = [
       a: { expr: "neutre", say: "Une porte ronde, rouillée, au fond des Soutes. La clé force, et puis ça cède. Les néons s'allument par à-coups, un par un. Je l'ai fait cent fois, et ça me fait toujours le même effet.", next: "b" },
       b: { expr: "serieuse", say: "Les murs sont couverts de dessins. Des Stations, des coursives, des visages. Au crayon, à l'encre, à la craie. Certains ont pâli. D'autres, on dirait qu'ils ont été faits hier.", next: "c" },
       c: { expr: "inquiete", say: "Dans un coin, près du sol, il y a une signature. Grattée. On devine encore deux lettres. *Elle pose le doigt sur l'établi, comme si elle y était.* T. E.", next: "d" },
-      d: { expr: "neutre", say: "Tesla. Mon père dessinait les Stations avant qu'elles existent. Les Effaceurs ont gratté son nom. Lui, il a fini par oublier qu'il dessinait.", next: "e" },
+      d: { expr: "neutre", say: "Tesla. Mon père dessinait les Stations avant qu'elles existent. Les Effaceurs ont avalé son nom. Avec, ses couleurs, et les années qu'il avait passées à dessiner. Lui, il a fini par oublier qu'il dessinait.", next: "e" },
       e: { expr: "rougit", say: "Sayuri ne sait pas. Elle croit qu'il est parti, c'est tout. Moi, je garde sa Station allumée une heure par semaine. C'est tout ce que je peux faire.",
         choices: [{ me: "⟨Tu¦Vous⟩ ⟨devrais¦devriez⟩ le dire à Sayuri.", go: "f" }, { me: "Je garderai le secret.", go: "g" }] },
       f: { expr: "inquiete", say: "*Elle serre la clé dans son poing.*\nElle a déjà une porte à tenir. Je ne veux pas lui en donner une deuxième.", next: null },

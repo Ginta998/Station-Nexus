@@ -1,16 +1,33 @@
 {
- "version": "1.5.6",
+ "version": "1.5.7",
  "patches": [
+  {
+   "v": "1.5.7",
+   "date": "2026-12-08",
+   "title": "Les Effaceurs ont faim",
+   "groups": {
+    "Nouveau": [
+     "Les incursions des Effaceurs : après la quête où tu as rencontré l'un d'eux, il revient à son heure (la Collectionneuse le week-end, l'Archiviste le lundi et le mercredi soir, l'homme au chapeau la nuit, le Relieur le jeudi pendant le thé, l'Homme sans signature le premier du mois). Ta Station se décolore ; trois gestes de création du bon genre le chassent. Toi seul le vois : tes visiteurs voient ta Station normale.",
+     "Chaque Effaceur craint un geste : un brouillon, un nom écrit, une œuvre signée, un dessin, une lettre ou une page de journal. Le journal des quêtes montre leurs heures et combien de fois tu les as repoussés. On peut les couper dans Paramètres › Équipe.",
+     "La tour de contrôle prend les six couleurs du Nexus Shop et de la Marketplace (bouton Apparence). Le choix vaut pour les trois.",
+     "La page Dev de l'Atelier déménage dans la tour de contrôle, onglet Dev : Rei y explique la Station, avec les notes de version, le backlog et la carte."
+    ],
+    "Amélioré": [
+     "Le lore des Effaceurs : d'anciens artistes qui ont donné leur nom pour ne plus avoir mal. Ils aspirent les noms, la couleur et le temps des autres, rient et pleurent en même temps, et ceux qu'ils vident deviennent comme eux. Répliques et quêtes réécrites dans ce sens.",
+     "Les Effaceurs ont leur propre son (un chuchotement soufflé, un grave qui bat, une inspiration froide) et ne suivent pas les règles de la Station : leur bulle penche, déborde et ignore le thème, leurs mots sont aspirés."
+    ]
+   }
+  },
   {
    "v": "1.5.6",
    "date": "2026-12-08",
-   "title": "Le vaisseau en espaces, des quêtes à accepter, et le Cercle Monochrome",
+   "title": "Le vaisseau en espaces, des quêtes à accepter, et les Effaceurs en personne",
    "groups": {
     "Nouveau": [
      "Les quêtes se proposent et s'acceptent : une carte montre le titre, le résumé et la récompense ; « Quête acceptée » s'affiche avec un petit accord, « Quête terminée » montre la récompense. Le journal des quêtes (menu) suit celles en cours : trois au plus, pause et reprise quand tu veux.",
      "Une récompense par quête (un artefact, un thème, un fond animé ou un album), réglable dans la tour de contrôle › Équipe. Tant qu'elle n'est pas gagnée, elle reste cachée, et un artefact promis n'est plus en vente au Nexus Shop (un compteur veille à ne pas vider le Shop).",
      "Le vaisseau en espaces : chacune reste à son poste pendant le service et parle à l'oreillette (la bulle l'indique, la voix passe par une petite radio). Rei et Sayuri se déplacent. Punk, le robot de Sayuri, porte les objets d'un secteur à l'autre.",
-     "Le Cercle Monochrome, les antagonistes : d'anciens artistes qui ont renoncé à la couleur et à leur nom. Visages 1-bit qui respirent. Trois quêtes : « La collectionneuse », « L'Archiviste » (le passé d'Élise, et un secret sur Tesla), « Le garçon sans couleur ».",
+     "Les Effaceurs du lore entrent en scène : des Vidés qui ont eu faim d'un nom et grattent ceux des autres. Chacun est lié à une personne de l'Équipe. Visages 1-bit qui respirent ; ils viennent en personne. Trois quêtes : « La collectionneuse », « L'Archiviste » (le passé d'Élise, et un secret sur Tesla), « Le garçon sans couleur ».",
      "Les secrets s'ouvrent avec les quêtes, et ce sont désormais des confidences à la première personne.",
      "Punk vérifie que tu n'es pas un robot : une garde invisible (petite preuve de calcul, délai, champ piège) protège l'inscription, la connexion, les commentaires, la newsletter et les signalements. Rien à cocher, rien de pisté.",
      "Tour de contrôle › Fonctionnement : Rei explique comment la Station tourne (guide à jour, patch notes, backlog, carte)."

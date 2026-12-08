@@ -393,8 +393,9 @@ export const QUETES = [
       } },
     ] },
 
-  // ================= LE CERCLE MONOCHROME (les antagonistes) =================
-  // D'anciens artistes qui ont renoncé à la couleur et à leur nom pour ne plus souffrir d'être copiés, et qui veulent que tout le monde y renonce.
+  // ================= LES EFFACEURS (les antagonistes du lore) =================
+  // Les Effaceurs : d'anciens artistes qui ont donné leur nom pour ne plus avoir mal. Ce qui reste a faim : ils aspirent les noms,
+  // la couleur et le temps des autres, rient et pleurent en même temps, et tous ceux qu'ils vident finissent comme eux.
   // Visages 1-bit, vides. Ils viennent en personne : pas d'oreillette pour eux.
 
   // ================= 12. La collectionneuse =================
@@ -403,10 +404,10 @@ export const QUETES = [
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès parle sans bouger les lèvres.*\n⟨Ne te retourne¦Ne vous retournez⟩ pas tout de suite. La femme près de la troisième salle. C'est la collectionneuse. Celle pour qui Mina a fait refaire la vitrine onze fois.", next: "b" },
-        b: { who: "collectionneuse", expr: "neutre", say: "*Elle est déjà là, à côté de vous. Vous ne l'avez pas entendue arriver. Son visage est noir et blanc, comme une photocopie de visage.*\nBonjour. Je voudrais acquérir le fonds complet de cette Station. Toutes les œuvres. Pour les mettre à l'abri, dans une archive où rien ne s'efface.", next: "c" },
+        b: { who: "collectionneuse", expr: "neutre", say: "*Elle est déjà là, à côté de vous. Vous ne l'avez pas entendue arriver. Son visage est noir et blanc, comme une photocopie de visage.*\nBonjour. Je voudrais acquérir le fonds complet de cette Station. Toutes les œuvres. Pour les mettre à l'abri, dans une archive où rien ne s'efface. *Elle inspire, longuement. Sur le mur, la couleur de l'affiche la plus proche baisse d'un ton.*", next: "c" },
         c: { who: "mina", expr: "heureuse", say: "*Dans l'oreillette d'Inès, la voix de Mina, qui suit tout depuis le Marketplace :*\nUne acquisition entière ! Inès, vous vous rendez compte ? La Station serait cataloguée, conservée, citée…", next: "d" },
         d: { expr: "serieuse", say: "*Inès coupe l'oreillette d'un geste.*\nElle n'a pas regardé une seule œuvre. Elle les a comptées. *à la femme :* Revenez demain. *plus bas, à ⟨toi¦vous⟩ :* ⟨Va¦Allez⟩ voir Sayuri. Tout de suite.", next: "e" },
-        e: { fin: true, who: "collectionneuse", expr: "neutre", say: "*Elle sourit. Le sourire n'atteint rien.*\nDemain. Bien sûr. Nous avons tout le temps. C'est même la seule chose que nous ayons.", next: "@start" },
+        e: { fin: true, who: "collectionneuse", expr: "neutre", say: "*Elle sourit. Le sourire n'atteint rien.*\nDemain. Bien sûr. Nous avons tout le temps. *un temps* Le vôtre, surtout.\n*En partant, elle rit tout bas. Ou elle pleure. Inès ne saura jamais dire lequel.*", next: "@start" },
       } },
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "serieuse", say: "*Sayuri a déjà sa fiche à l'écran.*\nChaque visiteur a une couleur de lecture : la teinte des œuvres qu'il regarde le plus. Toi, c'est un orange. Rei, un vert d'eau. Elle… *Elle zoome.* Zéro. Aucune couleur. Comme les masques.", next: "b" },
@@ -422,9 +423,9 @@ export const QUETES = [
         a: { who: "collectionneuse", expr: "neutre", say: (c, m) => (qc(m, "collectionneuse") === "face"
           ? "*Le lendemain. Sayuri est là, en armure, devant la porte. La collectionneuse la regarde sans surprise.*\nUne Sentinelle. Je croyais qu'il n'en restait plus. *Elle se tourne vers vous.* Nous ne volons rien. Nous libérons. Une œuvre sans nom ne fait plus mal à personne. Ni à celui qui l'a faite."
           : "*Le lendemain. Dans l'oreillette, Mina négocie, parfaite. La collectionneuse écoute, signe un papier, s'en va. Punk la suit à distance, LED éteinte.*\nUne heure plus tard, la voix de Sayuri : « Secteur zéro. Une Station entièrement blanche. Pas une couleur. Il y en a d'autres, dedans. Beaucoup. »"), next: "b" },
-        b: { expr: "serieuse", say: "*Sur le comptoir, quelqu'un a laissé une carte. Noire et blanche. Une seule ligne, en lettres parfaites :*\n« Le Cercle Monochrome vous remercie de votre visite. »\n*Inès la retourne. Au dos, un masque blanc, imprimé. Le même que devant les œuvres effacées.*", next: "c" },
+        b: { expr: "serieuse", say: "*Sur le comptoir, quelqu'un a laissé une carte. Noire et blanche. Une seule ligne, en lettres parfaites :*\n« Merci pour la visite. Nous gardons tout. Les noms aussi. »\n*Inès la retourne. Au dos, un masque blanc, imprimé. Le même que devant les œuvres effacées.*", next: "c" },
         c: { fin: true, expr: "neutre", say: (c, m) => (qc(m, "collectionneuse") === "face"
-          ? "Elle est partie. Elle reviendra. Ceux qui ont renoncé à tout ont beaucoup de patience. *Elle range la carte dans son registre. Colonne de gauche.*"
+          ? "Elle est partie. Elle reviendra. Les Effaceurs ont beaucoup de patience, et toujours faim. Le temps qu'ils prennent aux autres, c'est tout ce qui les tient debout. *Elle range la carte dans son registre. Colonne de gauche.*"
           : "On sait où ils vivent, maintenant. Eux ne savent pas qu'on sait. *Elle range la carte dans son registre.* Mina a demandé si elle pouvait l'étiqueter. J'ai dit non."), next: "@start" },
       } },
     ] },
@@ -434,7 +435,7 @@ export const QUETES = [
     titre: "L'Archiviste", resume: "L'ancien patron d'Élise propose un marché : rendre des milliers de noms effacés, en échange des dessins de Tesla. Les plans de toutes les portes du Nexus.", need: (m) => fini(m, "collectionneuse") && fini(m, "rallumer"),
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
-        a: { who: "elise", expr: "inquiete", say: "*L'oreillette de Rei grésille. La voix d'Élise, qui tremble, ce qui n'arrive jamais.*\nRei. J'ai reçu un message. De mon ancien directeur, aux réseaux. Il se fait appeler l'Archiviste, maintenant. Il est avec eux. Le Cercle.", next: "b" },
+        a: { who: "elise", expr: "inquiete", say: "*L'oreillette de Rei grésille. La voix d'Élise, qui tremble, ce qui n'arrive jamais.*\nRei. J'ai reçu un message. De mon ancien directeur, aux réseaux. Il se fait appeler l'Archiviste, maintenant. Il est avec eux, maintenant. Les Effaceurs.", next: "b" },
         b: { who: "elise", expr: "serieuse", say: "Il propose de rendre les noms. Tous ceux que mes machines ont perdus. Une liste. Des milliers. *un temps* En échange, il veut les dessins de ton père.", next: "c" },
         c: { expr: "inquiete", say: "*Rei pose sa clé à molette. Très doucement.*\nLes dessins de papa, c'est les plans. Toutes les Stations, toutes les coursives, toutes les portes. Même celles qu'on a oubliées. Avec ça, ils entrent partout.", next: "d" },
         d: { fin: true, expr: "serieuse", say: "Il faut le dire à Sayuri. *Elle ⟨te¦vous⟩ regarde.* Et c'est ⟨toi¦vous⟩ qui le lui ⟨dis¦dites⟩. Moi, elle va me demander pourquoi j'ai gardé les dessins dans un tiroir qui ferme même pas.", next: "@start" },
@@ -451,7 +452,7 @@ export const QUETES = [
       { ensemble: true, who: "rei", where: ["atelier"], nodes: {
         a: { who: "archiviste", expr: "neutre", say: "*Le soir. Il est déjà dans l'Atelier quand vous arrivez. Personne ne l'a vu passer. Un vieil homme, en noir et blanc, une clé à la main. Une clé avec un ruban. Gris.*\nBonsoir, mesdemoiselles Tesla.", next: "b" },
         b: { who: "sayuri", expr: "serieuse", say: "*Sayuri est entre lui et Rei avant que quiconque ait bougé.*\nComment vous êtes entré ?", next: "c" },
-        c: { who: "archiviste", expr: "neutre", say: "Avec la clé que votre père m'a donnée. *un temps* C'est moi qui ai gratté son nom. Il me l'a demandé. Les chasseurs du Flux cherchaient l'homme qui dessinait les portes. Sans nom, il devenait introuvable. Et ses filles aussi.", next: "d" },
+        c: { who: "archiviste", expr: "neutre", say: "Avec la clé que votre père m'a donnée. *un temps* C'est moi qui ai avalé son nom. Il me l'a demandé. *Sa voix se casse, rit, se recolle.* Il avait bon goût. Les chasseurs du Flux cherchaient l'homme qui dessinait les portes. Sans nom, il devenait introuvable. Et ses filles aussi.", next: "d" },
         d: { expr: "surprise", say: "*Rei recule. Une boîte d'outils tombe. Personne ne la ramasse.*\n…Il a voulu disparaître ? Pour nous ?", next: "e" },
         e: { who: "archiviste", expr: "neutre", say: (c, m) => ({
           refus: "Vous refusez. C'est ce qu'il aurait fait. *Il pose la liste sur l'établi quand même.* Un nom, en cadeau. Pas plus. Celui de votre amie, Sentinelle. Nao. *Il repart par la porte. La clé, il la garde.*",
@@ -466,16 +467,16 @@ export const QUETES = [
 
   // ================= 14. Le garçon sans couleur =================
   { id: "sans_couleur", type: "histoire", quand: "Après « L'Archiviste »", recompense: { type: "theme", id: "supernova", souvenir: "Un trait de crayon bleu" },
-    titre: "Le garçon sans couleur", resume: "Punk a arrêté quelqu'un dans les Soutes. Un garçon du Cercle Monochrome. Il ne volait rien : il dessinait. En couleur.", need: (m) => fini(m, "archiviste"),
+    titre: "Le garçon sans couleur", resume: "Punk a arrêté quelqu'un dans les Soutes. Un garçon, un Vidé à qui on apprenait à avoir faim. Il n'avalait rien : il dessinait. En couleur.", need: (m) => fini(m, "archiviste"),
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { who: "punk", expr: "neutre", say: "*Punk entre dans la tour en marche arrière, LED rouge. Derrière lui, un garçon, les mains levées. Son visage est noir et blanc. Ses doigts, eux, sont tachés de bleu.*\nBip. Bip. Bip.", next: "b" },
-        b: { expr: "serieuse", say: "Punk l'a trouvé dans les Soutes, secteur sept. Il ne volait rien. Il dessinait sur les murs. Au crayon de couleur. *Elle se tourne vers lui.* Tu es du Cercle.", next: "c" },
-        c: { who: "sans_couleur", expr: "neutre", say: "J'étais. *Sa voix est plate, mais quelque chose tremble dessous.* Chez nous, la couleur est interdite. Elle fait mal. On dit qu'elle fait mal. Moi, je veux revenir. Je ne sais pas comment on revient.", next: "d" },
+        b: { expr: "serieuse", say: "Punk l'a trouvé dans les Soutes, secteur sept. Il ne volait rien. Il dessinait sur les murs. Au crayon de couleur. *Elle se tourne vers lui.* Tu es avec eux. Les Effaceurs.", next: "c" },
+        c: { who: "sans_couleur", expr: "neutre", say: "Presque. *Sa voix est plate, mais quelque chose tremble dessous.* Chez eux, on aspire les noms pour se remplir. Les noms, la couleur, les heures des autres. Ça ne remplit jamais. La nuit, ils rient et ils pleurent en même temps, et on finit par ne plus savoir lequel on fait. Et la couleur, on dit qu'elle fait mal. Moi, je veux revenir. Je ne sais pas comment on revient.", next: "d" },
         d: { fin: true, expr: "neutre", say: "*Sayuri le regarde longtemps. Punk aussi.*\nOn ne revient pas tout seul. Il faut quelqu'un qui signe pour toi. *à toi :* Emmène-le chez Inès. Elle sait ce que vaut une signature.", next: "@start" },
       } },
       { who: "ines", where: ["station"], nodes: {
-        a: { expr: "serieuse", say: "*Inès regarde les doigts bleus du garçon. Puis son visage, sans couleur.*\nUn artiste qui a renoncé à son nom ne le retrouve pas en le demandant. Il faut que quelqu'un réponde de lui. Qu'il signe à côté, la première fois.", next: "b" },
+        a: { expr: "serieuse", say: "*Inès regarde les doigts bleus du garçon. Puis son visage, sans couleur.*\nUn Vidé ne retrouve pas son nom en le demandant. Il faut que quelqu'un réponde de lui. Qu'il signe à côté, la première fois.", next: "b" },
         b: { who: "sans_couleur", expr: "neutre", say: "Personne ne me connaît ici.", choices: [
           { me: "Moi, je signe pour lui.", act: "eq:q:sans_couleur:moi", go: "c" },
           { me: "Inès, toi. Tu sais ce que vaut une signature.", act: "eq:q:sans_couleur:ines", go: "c" },

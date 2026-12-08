@@ -492,9 +492,9 @@ const VOIX = {
   ines: { f: 247, type: "triangle", lp: 1100, k: 0.85 },  // nette
   mina: { f: 294, type: "sine", lp: 1700, k: 0.95 },      // claire, lumineuse
   punk: { f: 880, type: "square", lp: 2600, k: 0.45 },    // Punk, le robot : des bips
-  // le Cercle Monochrome : des voix basses, sans couleur
-  collectionneuse: { f: 165, type: "square", lp: 700, k: 0.55 }, archiviste: { f: 110, type: "square", lp: 600, k: 0.55 },
-  chapeau: { f: 98, type: "square", lp: 520, k: 0.5 }, premier: { f: 82, type: "sawtooth", lp: 480, k: 0.5 }, sans_couleur: { f: 196, type: "triangle", lp: 900, k: 0.6 },
+  // les Effaceurs : des voix basses, sans couleur
+  collectionneuse: { eff: true, f: 165, type: "square", lp: 700, k: 0.55 }, archiviste: { eff: true, f: 110, type: "square", lp: 600, k: 0.55 },
+  chapeau: { eff: true, f: 98, type: "square", lp: 520, k: 0.5 }, sans_signature: { eff: true, f: 82, type: "sawtooth", lp: 480, k: 0.5 }, relieur: { eff: true, f: 123, type: "square", lp: 560, k: 0.5 }, sans_couleur: { eff: true, f: 196, type: "triangle", lp: 900, k: 0.6 },
 };
 const voixNiveau = () => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : Math.max(0, Math.min(1.5, +v)); } catch (_) { return 1; } };
 let lastBlip = 0;
@@ -503,6 +503,13 @@ export function playVoix(who, ev = "blip", ch = "", radio = false) {
   const lvl = voixNiveau(); if (!lvl) return;
   const c = getCtx(); if (!c) return;
   const v = VOIX[who] || VOIX.ines; const d = out(c); const k = v.k * lvl;
+  if (v.eff && ev === "blip") { // les Effaceurs ne « parlent » pas comme l'Équipe : un chuchotement soufflé, sans note, et parfois le grave qui tire
+    const now = performance.now(); if (now - lastBlip < 70) return; lastBlip = now;
+    const voy = /[aeiouyàâéèêëîïôöùûü]/i.test(ch);
+    noise(c, d, { dur: voy ? 0.09 : 0.05, gain: 0.02 * k, f: jitter(voy ? v.f * 9 : v.f * 18, 0.3), q: voy ? 4 : 1.2, attack: 0.02 });
+    if (Math.random() < 0.08) tone(c, d, { type: "sine", f: v.f * 0.5, f2: v.f * 0.35, dur: 0.5, gain: 0.03 * k, attack: 0.12, lp: 260 });
+    return;
+  }
   if (ev === "blip") {
     const now = performance.now(); if (now - lastBlip < 55) return; lastBlip = now;
     // la hauteur suit un peu la lettre : les voyelles chantent, les consonnes tapent
@@ -526,8 +533,30 @@ export function playVoix(who, ev = "blip", ch = "", radio = false) {
     [1, 1.26, 1.5, 2].forEach((m, i) => tone(c, d, { f: 392 * m, at: i * 0.09, dur: 1.4, gain: 0.024 * lvl, attack: 0.02, lp: 2600 }));
     tone(c, d, { f: 98, dur: 1.4, gain: 0.05 * lvl, attack: 0.05, lp: 300 }); tone(c, d, { f: 1568, at: 0.45, dur: 0.9, gain: 0.012 * lvl, attack: 0.005, lp: 4000 }); return;
   }
+  // les Effaceurs : une longue inspiration froide (ils aspirent), et, si on tend l'oreille, un rire et un sanglot en même temps
+  if (ev === "aspire") { sweep(c, d, { dur: 1.6, gain: 0.03 * lvl, from: 300, to: 2400, q: 1.4 }); noise(c, d, { dur: 1.4, gain: 0.012 * lvl, f: 900, q: 0.5 }); tone(c, d, { type: "sine", f: v.f * 0.5, f2: v.f * 0.42, dur: 1.6, gain: 0.03 * k, attack: 0.4, lp: 400 }); return; }
+  if (ev === "rit_pleure") {
+    [0, 0.13, 0.26, 0.39, 0.52].forEach((t, i) => tone(c, d, { type: "triangle", f: v.f * (2.1 + i * 0.07), f2: v.f * 1.8, at: t, dur: 0.09, gain: 0.014 * k, attack: 0.005, lp: 1500 }));
+    [0.05, 0.6].forEach((t) => tone(c, d, { type: "sine", f: v.f * 1.6, f2: v.f * 1.05, at: t, dur: 0.55, gain: 0.018 * k, attack: 0.06, lp: 900 }));
+    noise(c, d, { at: 0.05, dur: 1.1, gain: 0.006 * lvl, f: 1200, q: 0.6 }); return;
+  }
   if (ev === "quete" || ev === "secret") {
     [1, 1.26, 1.5, 2].forEach((m, i) => tone(c, d, { f: 523.25 * m, at: i * 0.08, dur: 0.9, gain: 0.018 * lvl, attack: 0.02, lp: 2600 }));
     if (ev === "secret") tone(c, d, { f: 130.8, dur: 1, gain: 0.04 * lvl, attack: 0.06, lp: 300 });
   }
+}
+
+// La présence d'un Effaceur (pendant une incursion) : un grave qui bat très lentement, deux voix désaccordées qui ne s'accordent jamais,
+// et un souffle qui inspire toutes les sept secondes. Rien de mélodique : ça ne suit aucune règle de la Station.
+export function presenceEffaceur(who) {
+  if (settings.muted || (settings.volume ?? 0.7) <= 0) return () => {};
+  const c = getCtx(); if (!c) return () => {};
+  const v = VOIX[who] || { f: 100 }; const d = out(c); const t = c.currentTime;
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * voixNiveau(), t + 4); g.connect(d);
+  const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 320; lp.connect(g);
+  const os = [v.f * 0.5, v.f * 0.5 * 1.031].map((f) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.connect(lp); o.start(t); return o; });
+  const lfo = c.createOscillator(); lfo.frequency.value = 0.09; const lg = c.createGain(); lg.gain.value = 140; lfo.connect(lg); lg.connect(lp.frequency); lfo.start(t);
+  const souffle = () => sweep(c, d, { dur: 2.4, gain: 0.018 * voixNiveau(), from: 200, to: 1600, q: 2.5 });
+  souffle(); const iv = setInterval(souffle, 7000);
+  return () => { clearInterval(iv); const n = c.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.exponentialRampToValueAtTime(0.0001, n + 2.5); [...os, lfo].forEach((o) => o.stop(n + 2.6)); };
 }

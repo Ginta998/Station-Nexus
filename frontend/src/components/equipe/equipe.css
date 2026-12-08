@@ -158,3 +158,15 @@
 @keyframes eqRegard{0%,61%,64%,86%,88%,100%{translate:0 0;opacity:1}62%{translate:-2px 0}63%{translate:-2px 0}87%{opacity:.08}}
 @keyframes eqGrain{0%{opacity:.6}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.eq-bulle.ennemi .eq-face img,.eq-bulle.ennemi .eq-face::after{animation:none}}
+/* Quand un Effaceur parle, la bulle ne suit plus les règles de la Station : elle perd le thème (noir, gris, une police à lui),
+   penche, laisse le visage déborder du cadre, et le nom sort de la bulle. Le froid suinte autour. */
+.eq-bulle.ennemi{--eqt:#d6d6d6;background:#070707!important;color:#e6e6e6;border-color:rgba(255,255,255,.18)!important;font-family:"JetBrains Mono",ui-monospace,monospace;rotate:-.8deg;overflow:visible;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 90px 30px rgba(0,0,0,.6)!important;animation:eqEffSouffle 7s ease-in-out infinite}
+.eq-bulle.ennemi::before{background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 11px)!important;opacity:.5}
+.eq-bulle.ennemi .eq-head{overflow:visible}
+.eq-bulle.ennemi .eq-face{width:64px;height:64px;margin:-22px 0 0 -18px;outline:1px solid rgba(255,255,255,.14);outline-offset:5px}
+.eq-bulle.ennemi .eq-id b{font-size:18px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;margin-right:-60px;mix-blend-mode:difference;color:#fff}
+.eq-bulle.ennemi .eq-say{color:#dcdcdc;letter-spacing:.01em}
+.eq-bulle.ennemi .eq-choices button,.eq-bulle.ennemi .eq-ctl button{background:#0e0e0e!important;color:#cfcfcf!important;border-color:rgba(255,255,255,.2)!important}
+@keyframes eqEffSouffle{0%,100%{scale:1}45%{scale:1.012}}
+@media (prefers-reduced-motion:reduce){.eq-bulle.ennemi{animation:none}}

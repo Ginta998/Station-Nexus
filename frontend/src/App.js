@@ -69,6 +69,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import TourCode from "@/components/TourCode";
 import QuestJournal from "@/components/equipe/QuestJournal";
 import QuestBanner from "@/components/equipe/QuestBanner";
+import Incursion from "@/components/equipe/Incursion";
 
 const markEntered = () => { sessionStorage.setItem("sx_entered", "1"); window.dispatchEvent(new Event("sx-entered")); };
 
@@ -193,6 +194,7 @@ function App() {
           <TourCode />
           <QuestJournal />
           <QuestBanner />
+          <Incursion />
           <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/" element={<Home />} />

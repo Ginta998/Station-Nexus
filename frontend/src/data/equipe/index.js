@@ -19,15 +19,18 @@ export const EQUIPE = {
   punk: { id: "punk", nom: "Punk", role: "Le robot de Sayuri : coursier et vigie", section: "Partout", couleur: "#8fa3b8", portrait: portraitUrl("mono", "r-default"), robot: true,
     voix: "Des bips. Un bip court pour oui, deux pour non, trois quand il est content. Il clignote." },
 };
-// Les antagonistes : le Cercle Monochrome. D'anciens artistes qui ont renoncé à la couleur (et à leur nom) pour ne plus souffrir d'être copiés,
-// et qui veulent maintenant que tout le monde y renonce. Visages 1-bit, vides ; ils respirent, ils regardent (equipe.css : .eq-ennemi).
-// Ils ne font pas partie de l'Équipe : pas de badge, jamais d'oreillette (quand ils sont là, ils sont vraiment là).
+// Les antagonistes : les Effaceurs du lore (voir la Bible : l'Effacement, les Vidés, les Effaceurs).
+// D'anciens artistes qui ont donné leur nom pour ne plus avoir mal. Ce qui reste a faim : ils aspirent les noms, la couleur et le temps
+// des autres (sans manger, ils s'effaceraient). Ça ne remplit jamais. Ils rient et pleurent en même temps, et ceux qu'ils vident deviennent comme eux.
+// Ils ont perdu leur couleur : visages 1-bit, vides, qui respirent (equipe.css : .eq-ennemi). Ils viennent en personne, jamais à l'oreillette.
+// Chacun est lié aux autres, et à une personne de l'Équipe (voir le doc « Les Effaceurs » du projet).
 export const ENNEMIS = {
-  collectionneuse: { id: "collectionneuse", nom: "La Collectionneuse", role: "Le Cercle Monochrome", couleur: "#d8d8d8", mono: "n02", ennemi: true },
-  archiviste: { id: "archiviste", nom: "L'Archiviste", role: "Le Cercle Monochrome", couleur: "#bdbdbd", mono: "n08", ennemi: true },
-  chapeau: { id: "chapeau", nom: "L'homme au chapeau", role: "Le Cercle Monochrome", couleur: "#9e9e9e", mono: "n07", ennemi: true },
-  premier: { id: "premier", nom: "Le Premier Masque", role: "Le Cercle Monochrome", couleur: "#f2f2f2", mono: "n10", ennemi: true },
-  sans_couleur: { id: "sans_couleur", nom: "Le garçon sans couleur", role: "Le Cercle Monochrome, peut-être plus", couleur: "#c9c9c9", mono: "n12", ennemi: true },
+  sans_signature: { id: "sans_signature", nom: "L'Homme sans signature", role: "Effaceur · le premier", couleur: "#f2f2f2", mono: "n10", ennemi: true },
+  collectionneuse: { id: "collectionneuse", nom: "La Collectionneuse", role: "Effaceuse", couleur: "#d8d8d8", mono: "n02", ennemi: true },
+  archiviste: { id: "archiviste", nom: "L'Archiviste", role: "Effaceur", couleur: "#bdbdbd", mono: "n08", ennemi: true },
+  chapeau: { id: "chapeau", nom: "L'homme au chapeau", role: "Effaceur", couleur: "#9e9e9e", mono: "n07", ennemi: true },
+  relieur: { id: "relieur", nom: "Le Relieur", role: "Effaceur", couleur: "#cfcfcf", mono: "n05", ennemi: true },
+  sans_couleur: { id: "sans_couleur", nom: "Le garçon sans couleur", role: "Vidé, presque Effaceur", couleur: "#c9c9c9", mono: "n12", ennemi: true },
 };
 Object.assign(EQUIPE, ENNEMIS);
 // leurs visages : 7 humeurs, et pour chacune la bouche ouverte (_p, quand elle parle) et les yeux fermés (_b, quand elle cligne)
@@ -35,7 +38,7 @@ export const HUMEURS = ["neutre", "sourire", "heureuse", "serieuse", "inquiete",
 const BASE = typeof window !== "undefined" && window.__NX_PREVIEW ? "" : "/";
 // (l'aperçu hors ligne peut fournir les visages déjà chargés dans window.__NX_FACES ; sinon, le fichier)
 export const faceUrl = (who, expr = "neutre", v = "") => { if (who === "punk") return portraitUrl("mono", "r-default"); if (ENNEMIS[who]) return portraitUrl("mono", ENNEMIS[who].mono); const k = `portraits/equipe/${who}/${HUMEURS.includes(expr) ? expr : "neutre"}${v}.png`; return (typeof window !== "undefined" && window.__NX_FACES && window.__NX_FACES[k]) || BASE + k; };
-export const DEF_HUMEUR = { sayuri: "neutre", rei: "sourire", elise: "sourire", ines: "sourire", mina: "sourire", punk: "neutre", collectionneuse: "neutre", archiviste: "neutre", chapeau: "neutre", premier: "neutre", sans_couleur: "neutre" };
+export const DEF_HUMEUR = { sayuri: "neutre", rei: "sourire", elise: "sourire", ines: "sourire", mina: "sourire", punk: "neutre", collectionneuse: "neutre", archiviste: "neutre", chapeau: "neutre", sans_signature: "neutre", relieur: "neutre", sans_couleur: "neutre" };
 export const RULE_EQUIPE = "L'Équipe Nexus ne te demandera jamais ton mot de passe ni un code reçu par message. Et elle ne te fera jamais payer dans une conversation : on ne paie que sur la page de paiement de la Station.";
 // leurs portraits détourés (le fond suit le thème de la page)
 Object.values(EQUIPE).forEach((m) => { m.portrait = faceUrl(m.id, "neutre"); });

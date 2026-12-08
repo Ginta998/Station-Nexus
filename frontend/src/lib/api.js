@@ -22,6 +22,23 @@ api.interceptors.request.use(async (config) => {
   }
   return config;
 });
+// les gestes de création : quand un enregistrement réussit, on le dit à la Station (les incursions des Effaceurs écoutent)
+const NOMS = /^(character|place|lore)$/;
+function gestes(c) {
+  const m = (c.method || "").toLowerCase(); if (m !== "post" && m !== "put") return [];
+  const u = String(c.url || "").split("?")[0]; let b = c.data;
+  if (typeof b === "string") { try { b = JSON.parse(b); } catch (_) { b = null; } }
+  if (/^\/atelier\/items(\/[^/]+)?$/.test(u)) { const g = ["brouillon"]; if (b && NOMS.test(b.kind || "")) g.push("nom"); if (b && (b.image || (b.media && b.media.length))) g.push("image"); return g; }
+  if (/^\/atelier\/universes(\/[^/]+)?$/.test(u)) return ["nom"];
+  if (u === "/atelier/files") { const f = b && typeof b.get === "function" ? b.get("file") : null; return f && /^image\//.test(f.type || "") ? ["image"] : []; }
+  if (/^\/creations(\/[^/]+)?$/.test(u)) return b && (b.cover || b.image) ? ["oeuvre", "image"] : ["oeuvre"];
+  if (/^\/(newsletters|announcements|journal)(\/[^/]+)?$/.test(u)) return ["porte"];
+  return [];
+}
+api.interceptors.response.use((r) => {
+  try { const g = gestes(r.config || {}); if (g.length && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("nx-geste", { detail: { g } })); } catch (_) { /* rien */ }
+  return r;
+});
 // on prépare la première preuve tôt, en silence, quand la page est calme
 if (typeof window !== "undefined") setTimeout(() => { try { (window.requestIdleCallback || setTimeout)(() => prepareGarde(defiGarde).catch(() => {})); } catch (_) { /* rien */ } }, 4000);
 
