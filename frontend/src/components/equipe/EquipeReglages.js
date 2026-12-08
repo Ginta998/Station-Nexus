@@ -1,0 +1,36 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { getSettings, updateSettings } from "@/lib/api";
+import { useApp } from "@/context/AppContext";
+import { EQUIPE } from "@/data/equipe";
+import Visage from "@/components/equipe/Visage";
+import "@/components/equipe/equipe.css";
+
+// Paramètres › Équipe : qui fait quoi, et la possibilité de la faire taire (pour soi, ou pour tous si on est le créateur).
+const ORDRE = ["ines", "rei", "elise", "mina", "sayuri"];
+const OU = { ines: "Dans la Station, sur chaque œuvre", rei: "Dans l'Atelier", elise: "Au Nexus Shop", mina: "Au Marketplace", sayuri: "À la sécurité, partout" };
+export default function EquipeReglages() {
+  const { isAdmin } = useApp();
+  const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem("sx_cb_hidden") === "1"; } catch (_) { return false; } });
+  const setPref = (v) => { try { localStorage.setItem("sx_cb_hidden", v ? "1" : "0"); } catch (_) { /* rien */ } setHidden(v); window.dispatchEvent(new Event("sx-cb-pref")); };
+  const on = settings ? settings.cosmic_bunny_enabled !== false : true;
+  const setGlobal = async (v) => { await updateSettings({ ...settings, cosmic_bunny_enabled: v }); refetch(); toast.success(v ? "L'Équipe accueille de nouveau tes visiteurs" : "L'Équipe ne s'affiche plus pour tes visiteurs"); };
+  return (
+    <div className="eqr" data-testid="equipe-reglages">
+      <p className="eqr-intro">Cinq personnes, chacune son domaine. Elles parlent sans IA : tout ce qu'elles disent a été écrit pour la Station, et suit ce qui s'y passe vraiment.</p>
+      <div className="eqr-grid">
+        {ORDRE.map((id) => { const m = EQUIPE[id]; return (
+          <div key={id} className="eqr-card" style={{ "--eq": m.couleur }}>
+            <span className="eq-face eqr-face"><Visage who={id} expr="sourire" /></span>
+            <div><b>{m.nom}</b><small>{m.role}</small><p>{OU[id]}</p></div>
+          </div>); })}
+      </div>
+      <label className="eqr-row"><span>Afficher l'Équipe <small>Son icône reste en bas de l'écran ; on la touche pour lui parler.</small></span>
+        <input type="checkbox" checked={!hidden} onChange={(e) => setPref(!e.target.checked)} data-testid="eqr-show" /></label>
+      {isAdmin && <label className="eqr-row"><span>L'Équipe pour mes visiteurs <small>Désactivée, elle n'apparaît plus pour personne sur ta Station.</small></span>
+        <input type="checkbox" checked={on} onChange={(e) => setGlobal(e.target.checked)} data-testid="eqr-global" /></label>}
+    </div>
+  );
+}

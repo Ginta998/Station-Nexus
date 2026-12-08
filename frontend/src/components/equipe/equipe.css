@@ -69,3 +69,36 @@
     repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),
     radial-gradient(70% 55% at 50% 30%,color-mix(in srgb,var(--eq-a) 70%,#fff 10%) 0%,transparent 70%),
     linear-gradient(180deg,color-mix(in srgb,var(--eq-a) 45%,var(--eq-g)) 0%,color-mix(in srgb,var(--eq-a2) 35%,var(--eq-g)) 62%,color-mix(in srgb,var(--eq-a2) 12%,var(--eq-g)) 100%) !important}
+
+/* La bulle épouse le thème : son fond est teinté de la couleur du thème, l'en-tête s'éclaire de son accent,
+   les polices et les arrondis sont ceux du thème, les choix ont un vrai cadre. */
+.eq-bulle{background:linear-gradient(180deg,color-mix(in srgb,var(--eqt) 12%,var(--bg-secondary,var(--bg-primary,#121419))) 0%,color-mix(in srgb,var(--eqt) 5%,var(--bg-primary,#121419)) 100%);
+  border:1px solid color-mix(in srgb,var(--eqt) 55%,transparent);font-family:var(--font-body,inherit);
+  box-shadow:0 18px 44px rgba(0,0,0,.35),0 0 0 1px color-mix(in srgb,var(--eqt) 12%,transparent),0 0 28px color-mix(in srgb,var(--eqt) 18%,transparent)}
+.eq-bulle::before{height:3px;background:linear-gradient(90deg,var(--eq) 0 22%,var(--eqt) 22% 100%)}
+.eq-head{background:linear-gradient(90deg,color-mix(in srgb,var(--eqt) 22%,transparent),transparent 85%);border-bottom-color:color-mix(in srgb,var(--eqt) 30%,transparent)}
+.eq-id b{font-family:var(--font-display,inherit);color:var(--text-primary,#eee)}
+.eq-id small{color:color-mix(in srgb,var(--eqt) 55%,var(--text-secondary,#999))}
+.eq-say{color:var(--text-primary,#eee)}
+.eq-choices{border-top:1px solid color-mix(in srgb,var(--eqt) 16%,transparent)}
+.eq-choices button{border:1px solid color-mix(in srgb,var(--eqt) 18%,transparent);background:color-mix(in srgb,var(--eqt) 5%,transparent);border-radius:min(var(--radius-base,0px),6px);font-family:var(--font-body,inherit)}
+.eq-choices button:hover,.eq-choices button:focus-visible{border-color:var(--eqt);background:color-mix(in srgb,var(--eqt) 16%,transparent)}
+.eq-x{color:var(--eqt)}
+/* Paramètres › Équipe */
+.eqr-intro{font-size:14px;color:var(--text-secondary);margin:0 0 14px;max-width:62ch}
+.eqr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:16px}
+.eqr-card{--eqt:var(--brand,var(--eq));display:flex;gap:12px;align-items:center;padding:10px;border:1px solid color-mix(in srgb,var(--eqt) 30%,var(--border-c,transparent));background:color-mix(in srgb,var(--eqt) 6%,var(--bg-secondary,transparent));border-radius:var(--radius-base,0)}
+.eqr-card .eqr-face{width:56px;height:56px;flex:none}
+.eqr-card b{display:block;font-size:14px;color:var(--text-primary)}
+.eqr-card small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--eq)}
+.eqr-card p{margin:3px 0 0;font-size:12.5px;color:var(--text-secondary)}
+.eqr-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--border-c);background:var(--bg-secondary);border-radius:var(--radius-base,0);margin-bottom:8px;cursor:pointer;color:var(--text-primary);font-size:14px}
+.eqr-row small{display:block;font-size:12px;color:var(--text-secondary)}
+.eqr-row input{width:18px;height:18px;accent-color:var(--brand)}
+/* Paramètres › Sécurité : les cartes pour tout le monde */
+.secv{margin-top:18px}
+.secv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:10px}
+.secv-card{padding:14px;border:1px solid color-mix(in srgb,var(--brand) 26%,var(--border-c,transparent));background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 9%,var(--bg-secondary,transparent)),var(--bg-secondary,transparent));border-radius:var(--radius-base,0)}
+.secv-card b{display:block;margin:8px 0 4px;font-size:15px;color:var(--text-primary);font-family:var(--font-display,inherit)}
+.secv-card p{margin:0;font-size:13px;line-height:1.5;color:var(--text-secondary)}
+.secv-ic{display:inline-grid;place-items:center;width:34px;height:34px;color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,transparent);border-radius:min(var(--radius-base,0px),8px)}

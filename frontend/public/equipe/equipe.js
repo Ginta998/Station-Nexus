@@ -22,6 +22,14 @@
   var fn = function (v, ctx) { return typeof v === "function" ? v(ctx) : v; };
 
   var CSS = '\
+.nxq-b{background:linear-gradient(180deg,color-mix(in srgb,var(--nxq-t) 12%,var(--nxq-bg,#121419)) 0%,color-mix(in srgb,var(--nxq-t) 5%,var(--nxq-bg,#121419)) 100%)!important;border-color:color-mix(in srgb,var(--nxq-t) 55%,transparent)!important;box-shadow:0 18px 44px rgba(0,0,0,.35),0 0 28px color-mix(in srgb,var(--nxq-t) 18%,transparent)!important}\
+.nxq-b::before{height:3px!important;background:linear-gradient(90deg,var(--nxq-c) 0 22%,var(--nxq-t) 22% 100%)!important}\
+.nxq-h{background:linear-gradient(90deg,color-mix(in srgb,var(--nxq-t) 22%,transparent),transparent 85%);border-bottom-color:color-mix(in srgb,var(--nxq-t) 30%,transparent)!important}\
+.nxq-id small{color:color-mix(in srgb,var(--nxq-t) 60%,currentColor);opacity:1!important}\
+.nxq-ch{border-top:1px solid color-mix(in srgb,var(--nxq-t) 16%,transparent)}\
+.nxq-ch button{border:1px solid color-mix(in srgb,var(--nxq-t) 18%,transparent)!important;background:color-mix(in srgb,var(--nxq-t) 5%,transparent)!important}\
+.nxq-ch button:hover,.nxq-ch button:focus-visible{border-color:var(--nxq-t)!important;background:color-mix(in srgb,var(--nxq-t) 16%,transparent)!important}\
+.nxq-x{color:var(--nxq-t)!important;opacity:1!important}\
 .nxq-btn,.nxq-f{background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),radial-gradient(70% 55% at 50% 30%,color-mix(in srgb,var(--nxq-t) 70%,#fff 10%) 0%,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--nxq-t) 45%,var(--nxq-bg,#101218)) 0%,color-mix(in srgb,var(--nxq-t) 30%,var(--nxq-bg,#101218)) 62%,color-mix(in srgb,var(--nxq-t) 10%,var(--nxq-bg,#101218)) 100%)!important}\
 .nxq{--nxq-t:var(--nxq-acc,var(--nxq-c));position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nxq-b,18px) + env(safe-area-inset-bottom,0px));z-index:2400;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}\
 .nxq>*{pointer-events:auto}\

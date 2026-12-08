@@ -15,6 +15,8 @@ import { meteoDe, meteoOf } from "@/lib/meteo";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { useApp } from "@/context/AppContext";
 import { isPortrait } from "@/lib/portraits";
+// les lettres des titres plutôt que des kanji (tout le monde ne les lit pas)
+const initiale = (t) => (String(t || "").trim().charAt(0).toUpperCase() || "•");
 
 const greet = (h) => (h < 5 ? "Bonne nuit" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir");
 const ytId = (u = "") => (u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1];
@@ -67,7 +69,7 @@ function ItemBig({ it, at, onClick, testid }) {
   const oe = isOeuvre(it);
   const un = at.universes.find((x) => x.id === it.universe_id);
   const col = it.fields?.color || un?.color || "var(--brand)";
-  const kanji = oe ? (it.fields?.kanji || oeuvreFmt(it).kanji) : (KINDS[it.kind]?.kanji || "作");
+  const kanji = initiale(it.title); // plus de kanji : l'initiale du titre
   const sub = oe ? oeuvreFmt(it).label.toUpperCase() : (KINDS[it.kind]?.label || "").toUpperCase();
   return (
     <button className="at-uni-big" onClick={onClick} style={{ "--u": col }} data-testid={testid}>
@@ -93,7 +95,7 @@ function PontHero({ at, active, last, lastU, open, go, stats, subTxt }) {
       <div className="at-hero-bg" key={feat?.id || "none"}>
         {feat?.cover
           ? <img src={imgSrc(feat.cover)} alt="" />
-          : <span className="at-hero-glow"><b>{feat?.kanji || "天"}</b></span>}
+          : <span className="at-hero-glow"><b>{initiale(feat?.name)}</b></span>}
       </div>
       <span className="at-hero-grain" aria-hidden="true" />
       <div className="at-hero-content">
@@ -191,7 +193,7 @@ export default function QuartierView({ at, go, open, launch }) {
 
       {last && (
         <button className="at-resume" onClick={() => open(last.id)} style={{ "--u": lastU?.color || "var(--brand)" }} data-testid="atelier-resume">
-          {last.image ? <img src={imgSrc(last.image)} alt="" /> : <span className="k">{KINDS[last.kind]?.kanji}</span>}
+          {last.image ? <img src={imgSrc(last.image)} alt="" /> : <span className="k">{initiale(last.title)}</span>}
           <span className="tx">
             <small className="mono">REPRENDRE · {KINDS[last.kind]?.label.toUpperCase()}{lastU ? ` · ${lastU.name.toUpperCase()}` : ""}</small>
             <b>{last.title || "Sans titre"}</b>
@@ -207,7 +209,7 @@ export default function QuartierView({ at, go, open, launch }) {
           <div className="at-unis-big">
             {pinnedUnis.map((u) => (
               <button key={u.id} className="at-uni-big" onClick={() => go({ name: "universe", id: u.id })} style={{ "--u": u.color || "var(--brand)" }} data-testid={`atelier-home-universe-${u.id}`}>
-                <span className="cov">{u.cover ? <img src={imgSrc(u.cover)} alt="" loading="lazy" /> : <span className="k">{u.kanji || u.name[0]}</span>}</span>
+                <span className="cov">{u.cover ? <img src={imgSrc(u.cover)} alt="" loading="lazy" /> : <span className="k">{initiale(u.name)}</span>}</span>
                 <span className="t"><b>{u.name}</b><small>{at.items.filter((i) => i.universe_id === u.id).length} ÉLÉMENTS</small></span>
               </button>
             ))}

@@ -3,6 +3,8 @@ import { LAUNCH_SOUNDS, LAUNCH_FORMATS, getLaunchSound, setStationLaunchSounds, 
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { MyData, ReportsAdmin, LegalInfoAdmin } from "@/components/PrivacyTools";
+import EquipeReglages from "@/components/equipe/EquipeReglages";
+import SecuriteVisiteur from "@/components/equipe/SecuriteVisiteur";
 import Dialogue from "@/components/equipe/Dialogue";
 import { SAYURI_PUBLIC } from "@/data/equipe/sayuri";
 import { RULE_EQUIPE } from "@/data/equipe";
@@ -23,7 +25,6 @@ import BootIntro from "@/components/BootIntro";
 import MobileMenu from "@/components/MobileMenu";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
-import { CB_PAGES, CB_PAGE_LABELS, CB_DEFAULT_TIPS, CB_TARGETS, normalizeTip } from "@/components/CosmicBunny";
 import {
   listAmbiences, createAmbience, updateAmbience, uploadAmbienceAudio, deleteAmbience, ambienceUrl,
   listCategories, createCategory, updateCategory, deleteCategory,
@@ -542,121 +543,7 @@ function AccountManager() {
   );
 }
 
-function CosmicBunnyManager() {
-  const { isAdmin } = useApp();
-  const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
-  const [hidden, setHidden] = useState(() => localStorage.getItem("sx_cb_hidden") === "1");
-  const [tipsOff, setTipsOff] = useState(() => localStorage.getItem("sx_cb_tips_off") === "1");
-  const [draft, setDraft] = useState(null);
 
-  const notify = () => window.dispatchEvent(new Event("sx-cb-pref"));
-  const setHiddenPref = (v) => { localStorage.setItem("sx_cb_hidden", v ? "1" : "0"); setHidden(v); notify(); };
-  const setTipsOffPref = (v) => { localStorage.setItem("sx_cb_tips_off", v ? "1" : "0"); setTipsOff(v); notify(); };
-  const replay = () => { localStorage.removeItem("sx_cb_seen"); notify(); toast.success("Conseils réinitialisés — Cosmic Bunny va revenir te guider ! 🐰"); };
-
-  const enabledGlobal = settings ? settings.cosmic_bunny_enabled !== false : true;
-  const toggleGlobal = async (v) => { await updateSettings({ ...settings, cosmic_bunny_enabled: v }); refetch(); toast.success(v ? "Cosmic Bunny activée" : "Cosmic Bunny désactivée pour tous"); };
-
-  const mascotSrc = (settings && settings.cosmic_bunny_image) || "/cosmic-bunny/wave.png";
-  const setImage = (file) => {
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) return toast.error("Image trop lourde (max 2 Mo)");
-    const r = new FileReader();
-    r.onload = async () => { await updateSettings({ ...settings, cosmic_bunny_image: r.result }); toast.success("Image de Cosmic Bunny mise à jour"); refetch(); };
-    r.readAsDataURL(file);
-  };
-  const resetImage = async () => { await updateSettings({ ...settings, cosmic_bunny_image: "" }); toast.success("Image par défaut restaurée"); refetch(); };
-
-  const baseMap = () => {
-    const src = (settings?.cosmic_bunny_tips && Object.keys(settings.cosmic_bunny_tips).length) ? settings.cosmic_bunny_tips : CB_DEFAULT_TIPS;
-    const m = {}; CB_PAGES.forEach((p) => { m[p] = (src[p] || []).map(normalizeTip); }); return m;
-  };
-  const tipsMap = draft ?? baseMap();
-  const update = (page, list) => setDraft({ ...tipsMap, [page]: list });
-  const setField = (page, i, field, val) => update(page, tipsMap[page].map((t, x) => (x === i ? { ...t, [field]: val } : t)));
-  const addTip = (page) => update(page, [...(tipsMap[page] || []), { text: "", button_label: "", button_target: "" }]);
-  const removeTip = (page, i) => update(page, tipsMap[page].filter((_, x) => x !== i));
-  const move = (page, i, dir) => { const list = [...tipsMap[page]]; const j = i + dir; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; update(page, list); };
-  const savePhrases = async () => {
-    const clean = {};
-    CB_PAGES.forEach((p) => {
-      clean[p] = (tipsMap[p] || []).map((t) => ({ text: (t.text || "").trim(), button_label: (t.button_label || "").trim(), button_target: (t.button_target || "").trim() })).filter((t) => t.text);
-    });
-    await updateSettings({ ...settings, cosmic_bunny_tips: clean });
-    toast.success("Phrases de Cosmic Bunny enregistrées"); refetch(); setDraft(null);
-  };
-
-  return (
-    <div data-testid="cosmic-bunny-manager">
-      <div className="flex items-center gap-3 mb-4">
-        <img src={mascotSrc} alt="" className="w-14 h-14 rounded-full object-contain" style={{ background: "var(--bg-secondary)", border: "2px solid var(--brand)" }} />
-        <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Cosmic Bunny t'accueille et te glisse des petits conseils sur chaque page. Sans IA, juste plein d'entrain ! 🐰</p>
-      </div>
-      <div className="space-y-3">
-        <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="cb-toggle-show">
-          <span className="text-sm" style={{ color: "var(--text-primary)" }}>Afficher Cosmic Bunny <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Sa bulle reste en bas à gauche, prête à aider.</span></span>
-          <input type="checkbox" checked={!hidden} onChange={(e) => setHiddenPref(!e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
-        </label>
-        <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="cb-toggle-auto">
-          <span className="text-sm" style={{ color: "var(--text-primary)" }}>Conseils automatiques <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Elle parle d'elle-même à la 1ʳᵉ visite d'une page.</span></span>
-          <input type="checkbox" checked={!tipsOff} onChange={(e) => setTipsOffPref(!e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
-        </label>
-        <button data-testid="cb-replay" onClick={replay} className="px-5 py-2.5 border font-medium" style={fs}>Revoir tous les conseils</button>
-      </div>
-
-      {isAdmin && (
-        <div className="mt-6 pt-5 border-t" style={{ borderColor: "var(--border-c)" }}>
-          <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer mb-5" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="cb-toggle-global">
-            <span className="text-sm" style={{ color: "var(--text-primary)" }}>Activer Cosmic Bunny pour tous les visiteurs</span>
-            <input type="checkbox" checked={enabledGlobal} onChange={(e) => toggleGlobal(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
-          </label>
-
-          <p className="text-xs uppercase tracking-widest mb-2" style={{ color: "var(--text-secondary)" }}>Image de Cosmic Bunny</p>
-          <div className="flex items-center gap-3 mb-2">
-            <img src={mascotSrc} alt="" className="w-16 h-16 rounded-full object-contain" style={{ background: "var(--bg-secondary)", border: "2px solid var(--brand)" }} />
-            <label data-testid="cb-image-upload" className="flex items-center gap-2 px-4 py-2.5 border cursor-pointer text-sm" style={fs}><IoImageOutline /> Changer l'image
-              <input type="file" accept="image/*" hidden onChange={(e) => setImage(e.target.files?.[0])} />
-            </label>
-            {settings?.cosmic_bunny_image ? <button data-testid="cb-image-reset" onClick={resetImage} className="px-4 py-2.5 border text-sm" style={fs}>Réinitialiser</button> : null}
-          </div>
-          <p className="text-xs mb-5" style={{ color: "var(--text-secondary)" }}>PNG transparent conseillé, max 2 Mo.</p>
-
-          <p className="text-xs uppercase tracking-widest mb-3" style={{ color: "var(--text-secondary)" }}>Modifier ses phrases (texte, bouton, ordre) — par page</p>
-          <div className="space-y-6">
-            {CB_PAGES.map((page) => (
-              <div key={page} data-testid={`cb-page-${page}`}>
-                <p className="text-sm font-display mb-2" style={{ color: "var(--brand)" }}>{CB_PAGE_LABELS[page]}</p>
-                <div className="space-y-3">
-                  {(tipsMap[page] || []).map((t, i, arr) => (
-                    <div key={i} className="p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid={`cb-tip-${page}-${i}`}>
-                      <div className="flex items-start gap-2">
-                        <textarea data-testid={`cb-tiptext-${page}-${i}`} value={t.text} onChange={(e) => setField(page, i, "text", e.target.value)} rows={2} className="flex-1 px-3 py-2 border outline-none text-sm resize-y" style={fs} placeholder="Phrase de Cosmic Bunny" />
-                        <div className="flex flex-col gap-1">
-                          <button data-testid={`cb-tip-up-${page}-${i}`} onClick={() => move(page, i, -1)} disabled={i === 0} className="p-1.5 border" style={{ ...fs, opacity: i === 0 ? 0.4 : 1 }} title="Monter"><IoArrowUp size={14} /></button>
-                          <button data-testid={`cb-tip-down-${page}-${i}`} onClick={() => move(page, i, 1)} disabled={i === arr.length - 1} className="p-1.5 border" style={{ ...fs, opacity: i === arr.length - 1 ? 0.4 : 1 }} title="Descendre"><IoArrowDown size={14} /></button>
-                          <button data-testid={`cb-tip-remove-${page}-${i}`} onClick={() => removeTip(page, i)} className="p-1.5 border" style={fs} title="Supprimer"><IoTrashOutline size={14} /></button>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 mt-2">
-                        <span className="text-[11px] uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Bouton</span>
-                        <input data-testid={`cb-tipbtn-${page}-${i}`} value={t.button_label} onChange={(e) => setField(page, i, "button_label", e.target.value)} placeholder="Libellé (ex: Personnaliser ⚙️)" className="flex-1 min-w-[150px] px-3 py-1.5 border outline-none text-xs" style={fs} />
-                        <select data-testid={`cb-tiptarget-${page}-${i}`} value={t.button_target} onChange={(e) => setField(page, i, "button_target", e.target.value)} className="px-2 py-1.5 border outline-none text-xs" style={fs}>
-                          {CB_TARGETS.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
-                        </select>
-                      </div>
-                    </div>
-                  ))}
-                  <button data-testid={`cb-tip-add-${page}`} onClick={() => addTip(page)} className="flex items-center gap-1.5 px-3 py-1.5 border text-xs" style={fs}><IoAddOutline /> Ajouter un conseil</button>
-                </div>
-              </div>
-            ))}
-          </div>
-          <button onClick={savePhrases} data-testid="cb-save-phrases" className="mt-5 px-5 py-2.5 font-semibold" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>Enregistrer les phrases</button>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function AnnouncementsManager() {
   const { data: list = [], refetch } = useQuery({ queryKey: ["announcements"], queryFn: listAnnouncements });
@@ -1052,7 +939,7 @@ export default function Settings() {
   const TABS = [
     { key: "apparence", label: "Apparence", icon: <IoColorPaletteOutline size={15} /> },
     { key: "son", label: "Son", icon: <IoMusicalNotes size={15} /> },
-    { key: "bunny", label: "Bunny", icon: <IoSparkles size={15} /> },
+    { key: "bunny", label: "Équipe", icon: <IoSparkles size={15} /> },
     { key: "compte", label: "Compte", icon: <IoPersonOutline size={15} /> },
     { key: "securite", label: "Sécurité", icon: <IoShieldHalfOutline size={15} /> },
     { key: "legal", label: "Légal", icon: <IoDocumentTextOutline size={15} /> },
@@ -1200,7 +1087,7 @@ export default function Settings() {
           <div style={{ maxWidth: 560 }}><Dialogue who="sayuri" script={SAYURI_PUBLIC} ctx={{ h: new Date().getHours(), admin: !!isAdmin }} inline testid="set-sayuri"
             onAction={(a) => { if (a === "page-securite") window.dispatchEvent(new Event("nx-securite")); }} /></div>
           {isAdmin && <button className="text-sm px-4 py-2 border mt-3" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }} onClick={() => window.dispatchEvent(new Event("nx-securite"))} data-testid="set-open-securite">Ouvrir ma page Sécurité</button>}
-          <p className="text-xs mt-3" style={{ color: "var(--text-secondary)" }}>{RULE_EQUIPE}</p>
+          <SecuriteVisiteur />
         </Section>)}
         {tab === "compte" && (<>
         <Section title="Mon compte" extra="— sauvegarde partout">
@@ -1247,11 +1134,11 @@ export default function Settings() {
         </>)}
 
         {tab === "bunny" && (<>
-        <Section title="Cosmic Bunny" extra="— ton guide 🐰">
-          <CosmicBunnyManager />
+        <Section title="L'Équipe Nexus" extra="— tes guides">
+          <EquipeReglages />
         </Section>
 
-        <Section title="Visite guidée" extra="— avec Cosmic Bunny 🐰">
+        <Section title="Visite guidée" extra="— la Station page par page">
           <p className="text-sm mb-4" style={{ color: "var(--text-secondary)" }}>Redécouvre toute la station page par page, avec la personnalisation en direct.</p>
           <button data-testid="restart-tour" onClick={() => { localStorage.removeItem("sx_tour_done"); window.dispatchEvent(new Event("sx-start-tour")); nav("/"); }} className="flex items-center gap-2 px-5 py-3 font-semibold" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>
             <IoPlay /> Refaire la visite guidée

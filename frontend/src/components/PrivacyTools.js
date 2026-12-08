@@ -12,7 +12,7 @@ const btn = { border: "1px solid var(--border-c)", borderRadius: "var(--radius-b
 // Paramètres → Compte : droits RGPD en libre-service (export, suppression)
 export function MyData() {
   const { user, logout } = useAuth();
-  const [busy, setBusy] = useState("");
+  const [busy, setBusy] = useState(""); const [ask, setAsk] = useState(false); const [word, setWord] = useState("");
   if (!user) return <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Connecte-toi pour gérer tes données.</p>;
   const doExport = async () => {
     setBusy("export");
@@ -24,22 +24,29 @@ export function MyData() {
     } catch (e) { toast.error(e?.response?.status === 404 ? "Fonction pas encore active sur le serveur" : "Export impossible"); }
     setBusy("");
   };
+  // supprimer : une vraie étape de confirmation dans la page (taper SUPPRIMER), plus de fenêtre système
   const doDelete = async () => {
-    const v = window.prompt("Supprimer définitivement ton compte ?\n\nTon profil, tes messages et ton inscription à la newsletter seront effacés, et un abonnement en cours sera arrêté immédiatement. Seules les preuves d'achat que la loi impose de garder sont conservées.\n\nTape SUPPRIMER pour confirmer :");
-    if (v === null) return;
-    if (v.trim().toUpperCase() !== "SUPPRIMER") return toast.error("Suppression annulée : il fallait taper SUPPRIMER");
+    if (word.trim().toUpperCase() !== "SUPPRIMER") return toast.error("Tape SUPPRIMER pour confirmer");
     setBusy("delete");
     try { await deleteMyAccount("SUPPRIMER"); toast.success("Ton compte a été supprimé. À bientôt peut-être !"); logout(); }
     catch (e) { toast.error(e?.response?.data?.detail || "Suppression impossible"); }
-    setBusy("");
+    setBusy(""); setAsk(false); setWord("");
   };
   return (
     <div data-testid="my-data">
       <p className="text-sm mb-4" style={{ color: "var(--text-secondary)" }}>Récupère une copie de toutes tes données, ou supprime ton compte. <a href="/legal/confidentialite" className="underline">Tes droits</a></p>
       <div className="flex flex-wrap gap-2">
         <button onClick={doExport} disabled={!!busy} className="flex items-center gap-2 px-4 py-2 text-sm" style={btn} data-testid="my-data-export"><IoDownloadOutline /> {busy === "export" ? "…" : "Télécharger mes données"}</button>
-        <button onClick={doDelete} disabled={!!busy} className="flex items-center gap-2 px-4 py-2 text-sm" style={{ ...btn, color: "#ff8fa3", borderColor: "color-mix(in srgb, #ff8fa3 45%, transparent)" }} data-testid="my-data-delete"><IoTrashOutline /> {busy === "delete" ? "…" : "Supprimer mon compte"}</button>
+        <button onClick={() => setAsk((a) => !a)} disabled={!!busy} className="flex items-center gap-2 px-4 py-2 text-sm" style={{ ...btn, color: "#ff8fa3", borderColor: "color-mix(in srgb, #ff8fa3 45%, transparent)" }} data-testid="my-data-delete"><IoTrashOutline /> {busy === "delete" ? "…" : "Supprimer mon compte"}</button>
       </div>
+      {ask && <div className="mt-3 p-3" style={{ border: "1px solid color-mix(in srgb, #ff8fa3 45%, transparent)", borderRadius: "var(--radius-base)", background: "color-mix(in srgb, #ff8fa3 7%, transparent)" }} data-testid="my-data-confirm">
+        <p className="text-sm mb-2" style={{ color: "var(--text-primary)" }}>Ton profil, tes messages et ton inscription à la newsletter seront effacés, et un abonnement en cours sera arrêté immédiatement. Seules les preuves d'achat que la loi impose de garder sont conservées. Pense à télécharger tes données avant.</p>
+        <div className="flex flex-wrap gap-2 items-center">
+          <input value={word} onChange={(e) => setWord(e.target.value)} placeholder="Tape SUPPRIMER" className="px-3 py-2 text-sm" style={{ ...btn, minWidth: 0, flex: "1 1 160px" }} data-testid="my-data-word" />
+          <button onClick={doDelete} disabled={!!busy || word.trim().toUpperCase() !== "SUPPRIMER"} className="px-4 py-2 text-sm" style={{ ...btn, color: "#ff8fa3", borderColor: "#ff8fa3", opacity: word.trim().toUpperCase() === "SUPPRIMER" ? 1 : 0.5 }} data-testid="my-data-go">Supprimer définitivement</button>
+          <button onClick={() => { setAsk(false); setWord(""); }} className="px-4 py-2 text-sm" style={btn}>Annuler</button>
+        </div>
+      </div>}
     </div>
   );
 }
