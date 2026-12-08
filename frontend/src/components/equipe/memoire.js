@@ -13,7 +13,7 @@ function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (
 export function bump(who) { const m = mem(); const now = Date.now(); m.last = m.last || {}; if (!(now - (m.last[who] || 0) < 5000)) m.talks[who] = (m.talks[who] || 0) + 1; m.last[who] = now; save(m); return m; }
 export function markSeen(id) { const m = mem(); m.seen[id] = new Date().toISOString().slice(0, 10); save(m); }
 // les secrets d'Élise et de Mina vivent dans le Nexus Shop et le Marketplace (public/equipe) : la mémoire est la même
-export const SECRETS_AILLEURS = ["ciel", "reseaux", "ticket_noir", "trois"];
+export const SECRETS_AILLEURS = ["ciel", "reseaux", "ticket_noir", "trois", "lettre", "course"];
 export const allSecretsSeen = (m) => SECRETS.filter((x) => x.id !== "ensemble").every((x) => m.seen[x.id]) && SECRETS_AILLEURS.every((id) => m.seen[id]);
 
 // fusionne un secret ou un event dans le script de base : ses nœuds sont préfixés, « @start » renvoie au début normal

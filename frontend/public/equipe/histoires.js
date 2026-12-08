@@ -42,6 +42,27 @@
           c: { expr: "rougit", say: "Elle hésite. Tourne une page de l'album. Une page vide, avec juste un nom écrit au crayon, en haut.\nTon nom.", next: "d" },
           d: { expr: "heureuse", say: "« La troisième, elle n'a pas encore son ticket. Elle est en train de se construire. »\n*Elle referme l'album d'un coup.* « Voilà ! Personne ! Juré ! »", next: null },
         } },
+      // ---------------- deuxième fournée (8 décembre 2026) ----------------
+      { id: "lettre", quand: "10 conversations avec Élise", who: "elise", titre: "La lettre jamais envoyée", need: function (m) { return t(m, "elise") >= 10 && m.seen.ciel; },
+        hookExpr: "inquiete", hook: "*Élise tient une enveloppe. Elle la retourne. La retourne encore.* Tu sais garder une lettre sans l'ouvrir ?", oui: "Je sais.", start: "a",
+        nodes: {
+          a: { expr: "neutre", say: "*Une enveloppe épaisse, cornée aux angles. Pas de timbre. Sur le devant, une seule lettre, à l'encre bleue : « S. »*\nLe papier a été plié et déplié tant de fois qu'il est devenu doux.", next: "b" },
+          b: { expr: "serieuse", say: "« Je l'ai écrite la première semaine. Quand Sayuri m'a regardée entrer au Nexus. Elle savait qui j'étais. Ce que j'avais construit. »\n*Elle pose l'enveloppe à plat.*\n« Elle n'a rien dit. Pas un mot. Depuis quatre ans. »", next: "c" },
+          c: { expr: "inquiete", say: "« Dedans, il y a tout. Les machines. Les noms qu'elles ont perdus. Et une phrase que je n'arrive pas à dire à voix haute. »\n*Ses doigts se crispent sur le coin du papier.*", next: "d" },
+          d: { expr: "neutre", say: "« Chaque soir, je me dis : demain. Chaque matin, je lui apporte un artefact à vérifier, à la place. »",
+            choices: [{ me: "Elle la lirait, je crois.", go: "e" }, { me: "Tes artefacts parlent déjà pour toi.", go: "f" }] },
+          e: { expr: "rougit", say: "*Elle range l'enveloppe dans la poche de sa blouse. Contre le pinceau sec.*\n« Peut-être. Il faudrait que je la lui donne de la main à la main. Et que je reste pendant qu'elle lit. C'est ça, le plus dur. Rester. »", next: null },
+          f: { expr: "sourire", say: "*Un temps. Elle sourit, les yeux brillants.*\n« Tu es gentil. Mais une machine, ça ne demande pardon à personne. »\n*Elle range l'enveloppe. Pas au fond du tiroir. Dessus.*", next: null },
+        } },
+      { id: "course", quand: "12 conversations avec Mina", who: "mina", titre: "La première course", need: function (m) { return t(m, "mina") >= 12 && m.seen.ticket_noir; },
+        hookExpr: "sourire", hook: "*Mina tire de son album un ticket tout petit, jauni, plus ancien que les autres* Tu veux voir le premier ? Le tout premier ?", oui: "Montre !", start: "a",
+        nodes: {
+          a: { expr: "heureuse", say: "*Un ticket minuscule, découpé dans du carton de boîte à chaussures. Dessus, au feutre, d'une écriture d'enfant : « STATION 9 — LIVRÉ ».*", next: "b" },
+          b: { expr: "neutre", say: "« J'avais onze ans. Le Grand Noir venait de commencer. Un vieux monsieur m'a donné un rouleau de dessins et m'a dit : « Station Neuf. Ne t'arrête pas. Ne le montre à personne. » »", next: "c" },
+          c: { expr: "serieuse", say: "« Les coursives étaient noires. J'ai couru. J'ai compté mes pas pour ne pas avoir peur. Quatre mille trois cent douze. »\n*Elle ralentit. Pour une fois, elle ne finit pas sa phrase en riant.*", next: "d" },
+          d: { expr: "sourire", say: "« La Station Neuf avait une lampe allumée. Une seule. Une dame a pris le rouleau, l'a ouvert, et s'est mise à pleurer. C'étaient ses dessins. Elle les croyait perdus. »", next: "e" },
+          e: { expr: "heureuse", say: "*Elle range le petit ticket tout devant, avant tous les autres.*\n« Depuis, je cours. Je ne sais pas faire autrement. Et quand je t'emmène quelque part trop vite, c'est un peu à cause de ce monsieur. »", next: null },
+        } },
     ],
     events: [
       // ---------------- au Nexus Shop (Élise) ----------------
@@ -83,6 +104,39 @@
       { id: "mina_nuit", titre: "Les Stations la nuit", host: "mina", where: ["mkt"], if: function (c) { return c.h < 6; }, nodes: {
         a: { who: "mina", expr: "neutre", say: "*Mina est assise sur une caisse, l'album fermé sur les genoux. Elle ne court pas.*\n« La nuit, les Stations sont plus belles. On voit lesquelles sont encore allumées. »", next: "b" },
         b: { who: "mina", expr: "sourire", say: "*Elle se relève d'un bond.*\n« Allez ! Une découverte de nuit ? »", next: "@start" },
+      } },
+      // ---------------- deuxième fournée : plus de frictions ----------------
+      { id: "sayuri_garde", titre: "Qu'est-ce qu'il garde ?", host: "elise", where: ["shop"], nodes: {
+        a: { who: "sayuri", expr: "serieuse", say: "*Sayuri prend le nouvel artefact sur le comptoir. Le retourne. Ouvre le capot du bout de l'ongle.*\n« Qu'est-ce qu'il garde, celui-là ? »", next: "b" },
+        b: { who: "elise", expr: "inquiete", say: "« Rien. Il oublie tout quand on ferme la page. »\n*Ses mains se joignent. Se séparent. Se rejoignent.*", next: "c" },
+        c: { who: "sayuri", expr: "neutre", say: "*Long silence. Sayuri referme le capot. Repose l'artefact. Exactement à sa place.*\n« Bien. »\nElle repart.", next: "d" },
+        d: { who: "elise", expr: "neutre", say: "*Élise expire. Longtemps.*\n*à toi :* « Quatre ans qu'elle vérifie. Quatre ans que j'attends qu'elle dise autre chose que « bien ». »\n*Un temps.* « Elle l'a dit deux fois cette semaine. Je compte. »", next: "@start" },
+      } },
+      { id: "ines_coquilles", titre: "Trois coquilles", host: "elise", where: ["shop"], nodes: {
+        a: { who: "ines", expr: "serieuse", say: "*Inès pose une fiche d'artefact sur le comptoir. Trois mots entourés à l'encre rouge.*\n« Trois coquilles. Et « accéssible » ne prend pas d'accent. »", next: "b" },
+        b: { who: "elise", expr: "rougit", say: "« Inès, c'est une notice, pas un poème. »\n« Tout ce qui est lu mérite d'être juste. »", next: "c" },
+        c: { who: "elise", expr: "sourire", say: "*Élise corrige. Inès attend. Vérifie. Hoche la tête.*\n*à toi :* « Elle relit tout ce qui sort d'ici. Je fais semblant d'être agacée. Ça lui fait plaisir. »", next: "@start" },
+      } },
+      { id: "rei_ressort2", titre: "Quatorze ressorts", host: "elise", where: ["shop"], nodes: {
+        a: { who: "rei", expr: "serieuse", say: "*Rei pose une caisse sur le comptoir. Dedans, quatorze petits ressorts, alignés.*\n« Je les ai tous retirés. L'artefact marche mieux sans. »", next: "b" },
+        b: { who: "elise", expr: "inquiete", say: "« Tous ? Même le bleu ? »\n« Surtout le bleu. »", next: "c" },
+        c: { who: "elise", expr: "neutre", say: "*Élise prend le ressort bleu. Le fait rouler dans sa paume. Le glisse dans sa poche de poitrine, à côté du pinceau.*\n« Il était joli, quand même. »\n*Rei lève les yeux au ciel. Mais elle sourit.*", next: "@start" },
+      } },
+      { id: "ines_vitesse", titre: "Laisse-le regarder", host: "mina", where: ["mkt"], nodes: {
+        a: { who: "ines", expr: "serieuse", say: "*Inès apparaît derrière Mina, son registre sous le bras.*\n« Mina. Il ne t'écoute plus. Il regarde une affiche depuis tout à l'heure. Laisse-le regarder. »", next: "b" },
+        b: { who: "mina", expr: "rougit", say: "« Je l'aidais ! »\n« Tu l'aidais à ne pas choisir. »", next: "c" },
+        c: { who: "mina", expr: "neutre", say: "*Mina ouvre la bouche. La referme. Serre son album.*\nInès repart, sans un mot de plus.", next: "d" },
+        d: { who: "mina", expr: "sourire", say: "*à toi, plus bas, plus lentement :* « …Bon. Prends ton temps. Celle qui t'attire, c'est la bonne. Je reste là si tu veux un ticket. »", next: "@start" },
+      } },
+      { id: "elise_cherche", titre: "Celles qui ont mes outils", host: "mina", where: ["mkt"], nodes: {
+        a: { who: "elise", expr: "neutre", say: "*Élise, une tasse à la main, regarde par-dessus l'épaule de Mina.*\n« Lesquelles utilisent le Manuscrit ? Tu sais, toi ? »", next: "b" },
+        b: { who: "mina", expr: "heureuse", say: "« Toutes celles avec un livre sur la porte ! Il y en a une avec un phare, une avec des marionnettes… »\n*Élise sourit. Ne boit pas son thé.*", next: "c" },
+        c: { who: "elise", expr: "sourire", say: "*à toi :* « J'aime savoir qu'une petite machine a aidé quelqu'un à finir quelque chose. C'est la seule statistique qui m'intéresse. »", next: "@start" },
+      } },
+      { id: "rei_chemin", titre: "Le chemin le plus court", host: "mina", where: ["mkt"], nodes: {
+        a: { who: "rei", expr: "neutre", say: "*Rei, sa caisse à outils à la main.*\n« Mina. La Station aux lanternes. Elle clignote. C'est par où, le plus court ? »", next: "b" },
+        b: { who: "mina", expr: "heureuse", say: "« Coursive douze, l'ascenseur qui grince, à gauche après le distributeur cassé, et tu sautes la marche quatre. »\n*Rei note sur sa main au feutre.*", next: "c" },
+        c: { who: "mina", expr: "sourire", say: "*à toi :* « Je connais tous les chemins. À force de courir. C'est le seul truc que je sais mieux que tout le monde. »", next: "@start" },
       } },
     ],
   };

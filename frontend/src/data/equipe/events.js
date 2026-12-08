@@ -3,7 +3,9 @@
 // visiteur / createur : seulement pour l'un ou l'autre. if(ctx) : seulement si la situation s'y prête.
 // Style : gestes et détails filmables, au présent, le quotidien d'abord ; le monde de l'Effacement seulement effleuré.
 
-export const EVENTS = [
+import { EVENTS2 } from "@/data/equipe/events2";
+
+const EVENTS1 = [
   // ---------------- dans la Station publique (Inès) ----------------
   { id: "mina_visiteurs", titre: "Mina amène des visiteurs", host: "ines", where: ["station"], visiteur: true, nodes: {
     a: { who: "mina", expr: "heureuse", say: "*La porte s'ouvre en grand. Mina, essoufflée, un ticket entre les dents.*\n« Inès ! Je t'en amène un ! Enfin… une ! Enfin, quelqu'un ! »", next: "b" },
@@ -129,3 +131,4 @@ export const EVENTS = [
     c: { who: "mina", expr: "heureuse", say: "« C'est plus que la semaine dernière ! » *Elle repart en courant le dire à quelqu'un.*\n*Sayuri, à toi :* « Elle compte chaque visiteur comme une Station sauvée. »", next: "@start" },
   } },
 ];
+export const EVENTS = [...EVENTS1, ...EVENTS2];

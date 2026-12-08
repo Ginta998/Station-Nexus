@@ -2,6 +2,7 @@
 // need(m, ctx) : m = mémoire (m.talks[who] = conversations, m.seen = secrets vus). Voir la Bible de l'Équipe Nexus.
 // Style : seulement ce qui se filme ; au présent ; les retours à la ligne sont des coupes ; le sombre est suggéré.
 import { allSecretsSeen } from "@/components/equipe/memoire";
+import { SECRETS2 } from "@/data/equipe/secrets2";
 
 const t = (m, who) => m.talks[who] || 0;
 
@@ -97,6 +98,9 @@ export const SECRETS = [
       b: { expr: "serieuse", say: "« Une Station qui publie souvent, ça se voit d'ici. Les Effaceurs la voient aussi. »\nUn temps.\n« C'est pour ça que je suis là. »", next: "c" },
       c: { expr: "sourire", say: "Elle ne quitte pas le point des yeux.\n« Continue. Moi, je tiens la porte. »", next: "@start" },
     } },
+
+  // ---------------- la deuxième fournée (secrets2.js) ----------------
+  ...SECRETS2,
 
   // ---------------- toutes ensemble ----------------
   { id: "ensemble", who: "rei", titre: "Toutes ensemble", quand: "Tous les autres secrets vus", need: (m) => allSecretsSeen(m),
