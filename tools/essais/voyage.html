@@ -30,16 +30,16 @@ section{margin-top:22px}section>h2{margin-bottom:12px}
 .depart{padding:16px;border-radius:var(--r);background:#07080b;border:1px solid #22252c;box-shadow:inset 0 0 0 1px #000,0 18px 40px -20px #000;color:#eef1f4;overflow-x:auto}
 .depart .t{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.24em;color:#ffcf4a}
 .depart .t span{color:#9aa1ab;letter-spacing:.12em;font-weight:500}
-.dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:5px 0;border:0;border-top:1px solid #15171c;cursor:pointer;background:none;width:100%;text-align:left;color:inherit;font:inherit}
+.dl{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border:0;border-top:1px solid #15171c;cursor:pointer;background:none;width:100%;text-align:left;color:inherit;font:inherit}
 .dl:hover .fl{background:#1d2028}
 .flaps{display:flex;gap:2px}
 .fl{position:relative;display:inline-grid;place-items:center;width:15px;height:24px;border-radius:2px;background:#14161b;font:700 14px "Space Mono",monospace;font-style:normal;color:#f2f2ee;box-shadow:inset 0 -1px 0 rgba(255,255,255,.04),0 1px 0 #000;overflow:hidden}
 .fl::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#000}
 .fl.go{animation:volet .09s linear}
 @keyframes volet{0%{transform:scaleY(1)}50%{transform:scaleY(.1)}100%{transform:scaleY(1)}}
-.dl .porteN{font:700 12px "JetBrains Mono",monospace;color:#9aa1ab;letter-spacing:.1em}
+.dl .porteN{display:block;font:700 11px "JetBrains Mono",monospace;color:#9aa1ab;letter-spacing:.1em;margin-bottom:3px}.dl .vig{width:46px;height:46px;border-radius:6px;background:center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.dl .nm{min-width:0}.dl .nm small{display:block;margin-top:4px;color:#9aa1ab;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dl .flaps:not(.stat){overflow:hidden}
 .flaps.stat .fl{color:var(--ec,#7fe3a0)}
-@media(max-width:560px){.fl{width:11px;height:19px;font-size:11px}.dl{gap:8px}}
+@media(max-width:560px){.fl{width:11px;height:19px;font-size:11px}.dl{gap:8px;grid-template-columns:40px minmax(0,1fr) auto}.dl .vig{width:40px;height:40px}.flaps.stat .fl{width:9px}}
 /* le passeport Nexus : un Codex (les matières des tablettes) */
 .pp{--w:190px;--h:270px;position:relative;display:block;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateY(-18deg) rotateX(6deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .porte:hover .pp{transform:rotateY(-6deg) rotateX(2deg)}
@@ -93,6 +93,37 @@ section{margin-top:22px}section>h2{margin-bottom:12px}
 .tamp{display:block;max-width:100%}
 .tamp.pose{animation:pose .6s .35s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes pose{0%{transform:scale(2.6) rotate(-24deg);opacity:0}60%{transform:scale(.94) rotate(var(--rot));opacity:1}100%{transform:scale(1) rotate(var(--rot))}}
+/* la signalétique : quatre panneaux, toujours au même endroit */
+.panneaux{position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px;padding:6px;border-radius:calc(var(--r) + 6px);background:var(--glass2);border:1px solid var(--hair);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+.pn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;padding:8px 4px;border:0;border-radius:var(--r);background:none;color:var(--ink2);font:700 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.pn .ic{width:24px;height:24px}.pn .pp.mini{--w:20px;--h:28px}
+.pn.on{background:var(--acc);color:var(--on);box-shadow:var(--glow)}
+.pn .pastille{position:absolute;top:6px;right:calc(50% - 26px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--acc2);color:var(--on);font-size:11px;letter-spacing:0;display:grid;place-items:center}
+.pn.on .pastille{background:var(--on);color:var(--acc)}
+@media(max-width:420px){.pn{font-size:10px;letter-spacing:.06em}}
+/* choisir un visa : de grandes tuiles, une ligne de durées */
+.etape{display:flex;align-items:center;gap:10px;font:700 13px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.etape b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--on);letter-spacing:0}
+.tuiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.tuiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tuile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 40%,transparent);color:var(--ink);font:inherit;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s}
+.tuile .ic{width:34px;height:34px;color:var(--acc2)}.tuile b{font:600 17px var(--fd)}.tuile small{font-size:12.5px;color:var(--ink2);line-height:1.3}
+.tuile.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent);box-shadow:var(--glow)}.tuile.on .ic{color:var(--acc)}
+.tuile:hover{transform:translateY(-2px)}
+.durees{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+.durees button{padding:12px 4px;white-space:nowrap;justify-content:center}
+details.mot summary,details.essai-d summary{cursor:pointer;color:var(--ink2);font-weight:600;padding:4px 0}
+details.mot[open] summary{margin-bottom:8px}
+.bv{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);font-weight:700;font-size:14px}
+.bv .ic{width:18px;height:18px}
+.change{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--hair)}
+.sous{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin-bottom:14px}.sous button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}@media(max-width:620px){.sous{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sousvue{animation:entre .3s ease-out}
+.vide{color:#9aa1ab;padding:12px 0;margin:0}
+/* la personnalisation du passeport : une fenêtre à part */
+.voile{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+.feuille{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;animation:entre .3s ease-out}
+.apercu{display:grid;place-items:center;padding:10px 0 20px;perspective:900px}
 /* les destinations */
 .cherche{display:flex;gap:10px;align-items:center;margin-bottom:12px}.cherche .in{flex:1}
 .filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -184,8 +215,8 @@ section{margin-top:22px}section>h2{margin-bottom:12px}
 <div class="wrap">
   <div class="top">
     <div class="titre"><p class="k">Artefact · Voyage · Terminal du Nexus</p><h1 id="titre">Le <em>terminal</em></h1></div>
-    <button class="btn ghost sm" id="mesPapiers"><span class="pp mini" id="ppMini"></span>Mon passeport</button>
   </div>
+  <nav class="panneaux" id="panneaux" aria-label="Se repérer dans le terminal"></nav>
   <div class="rei glass" id="rei"><img id="reiImg" alt="Rei"><div><b>Rei</b><p id="reiTxt"></p></div></div>
   <div id="vue"></div>
   <p class="foot">Essai indépendant de ta Station : les Stations, visas et notes sont des exemples, gardés dans ce navigateur. Le passeport reprend les matières du Codex. Portraits de l'Équipe : pack Rétro de <b>Fritzenko</b>. Le sélecteur en bas à gauche montre l'artefact dans chaque thème de Station.</p>
