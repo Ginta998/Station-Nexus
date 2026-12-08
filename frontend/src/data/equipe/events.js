@@ -93,4 +93,39 @@ export const EVENTS = [
     b: { who: "sayuri", expr: "sourire", say: "« Merci, Inès. »\n*Elle ouvre le dossier. Tout est parfait. Elle le referme.*\n« Tu aurais fait une bonne Sentinelle. »", next: "c" },
     c: { who: "ines", expr: "rougit", say: "« Je préfère les livres. Ils ne mentent pas sur leur âge. »", next: "@start" },
   } },
+  // ---------------- encore (nuit du 8 décembre) ----------------
+  { id: "mina_ticket_station", titre: "Le ticket de cette Station", host: "ines", where: ["station"], visiteur: true, nodes: {
+    a: { who: "mina", expr: "heureuse", say: "*Mina passe la tête par la porte, l'album déjà ouvert.*\n« Inès ! Tu as un tampon ? Il me manque le ticket de cette Station ! »", next: "b" },
+    b: { who: "ines", expr: "neutre", say: "*Inès ouvre un tiroir. Sort un tampon. Le pose sur le comptoir sans un mot.*\nMina tamponne un ticket. Souffle dessus. Le colle dans l'album.", next: "c" },
+    c: { who: "mina", expr: "heureuse", say: "*à toi, en repartant :* « Tu vois ? Celle-là, elle est allumée. Profites-en. »", next: "@start" },
+  } },
+  { id: "rei_fuite", titre: "La fuite de la salle trois", host: "ines", where: ["station"], nodes: {
+    a: { who: "rei", expr: "inquiete", say: "*Rei traverse la salle avec un seau. Une goutte tombe du plafond, à côté d'une vitrine.*\nElle pose le seau dessous. Pile au bon endroit.", next: "b" },
+    b: { who: "ines", expr: "serieuse", say: "« Rei. La vitrine. »\n« Je sais. Les œuvres d'abord. » *Elle pousse la vitrine de vingt centimètres. Remonte sur son escabeau.*", next: "c" },
+    c: { who: "ines", expr: "sourire", say: "*à toi :* « Elle a raison. Les œuvres d'abord. C'est la seule règle sur laquelle nous sommes toutes d'accord. »", next: "@start" },
+  } },
+  { id: "mina_coulisses", titre: "Cinq minutes dans les coulisses", host: "rei", where: ["atelier"], nodes: {
+    a: { who: "mina", expr: "heureuse", say: "*Mina, collée à la porte vitrée de l'Atelier, les deux mains en visière.*\n« Rei ! On peut visiter les coulisses ? »", next: "b" },
+    b: { who: "rei", expr: "neutre", say: "« Non. »\n« Juste cinq minutes. »\n« C'est l'atelier du capitaine. On n'entre pas sans y être invité. »", next: "c" },
+    c: { who: "mina", expr: "rougit", say: "*Mina recule. Fait un petit salut. Disparaît dans la coursive.*", next: "d" },
+    d: { who: "rei", expr: "sourire", say: "*à toi :* « Ici, c'est à toi. Personne ne voit rien tant que tu ne publies pas. Même pas Mina. Surtout pas Mina. »", next: "@start" },
+  } },
+  { id: "elise_nouvelle", titre: "Une petite machine qui tourne", host: "rei", where: ["atelier"], createur: true, nodes: {
+    a: { who: "elise", expr: "sourire", say: "*Élise, sur le seuil, sa tasse à la main. Elle regarde l'Atelier tourner.*\n« Tout fonctionne ? Mes petites machines ne te gênent pas ? »", next: "b" },
+    b: { who: "rei", expr: "heureuse", say: "« Elles tournent. J'ai juste retiré le ressort facultatif. »\n*Élise fait semblant de ne pas avoir entendu.*", next: "c" },
+    c: { who: "elise", expr: "heureuse", say: "*à toi :* « Si l'une d'elles te prend du temps au lieu de t'en rendre, dis-le-moi. Je la répare. Ou je la jette. »", next: "@start" },
+  } },
+  { id: "ines_aa", titre: "Le bouton Aa", host: "sayuri", where: ["parametres"], nodes: {
+    a: { who: "ines", expr: "neutre", say: "*Inès passe derrière Sayuri, s'arrête, se penche vers l'écran.*\n« Le texte est trop petit. Le bouton Aa, en haut. Lire ne doit jamais fatiguer. »", next: "b" },
+    b: { who: "sayuri", expr: "sourire", say: "*Sayuri agrandit le texte, sans discuter.*\n« Elle a raison. Elle a toujours raison sur les lettres. »", next: "@start" },
+  } },
+  { id: "rei_reglage", titre: "Le voyant du compte", host: "sayuri", where: ["parametres", "securite"], nodes: {
+    a: { who: "rei", expr: "neutre", say: "*Deux coups à la porte. Rei, un tournevis derrière l'oreille.*\n« Sayuri, le voyant « compte » clignote dans le couloir. C'est toi ? »", next: "b" },
+    b: { who: "sayuri", expr: "serieuse", say: "« C'est quelqu'un qui a tapé trois fois le mauvais mot de passe. Le serveur ralentit. Tout va bien. »\n*Rei repart en sifflant faux.*", next: "@start" },
+  } },
+  { id: "mina_visiteurs_tour", titre: "Combien aujourd'hui ?", host: "sayuri", where: ["tour"], nodes: {
+    a: { who: "mina", expr: "heureuse", say: "*Mina s'assoit sur le bord de la console. Sayuri la regarde. Mina se relève.*\n« Combien de visiteurs, aujourd'hui ? Dis, dis, dis. »", next: "b" },
+    b: { who: "sayuri", expr: "neutre", say: "*Sayuri tourne un écran vers elle, sans un mot.*\nMina lit. Ses épaules montent d'un coup.", next: "c" },
+    c: { who: "mina", expr: "heureuse", say: "« C'est plus que la semaine dernière ! » *Elle repart en courant le dire à quelqu'un.*\n*Sayuri, à toi :* « Elle compte chaque visiteur comme une Station sauvée. »", next: "@start" },
+  } },
 ];

@@ -141,6 +141,8 @@ if atok:
     T=inv.get("token","");r=c.get(f"/api/beta/{T}");t=r.text
     chk(f"le bêta-lecteur lit le manuscrit ({r.status_code})",r.status_code==200 and "Bonjour" in t)
     chk("texte nettoyé : ni script, ni événement, ni lien piégé, ni iframe","<script" not in t and "onclick" not in t and "onerror" not in t and "javascript" not in t and "iframe" not in t and "evil" not in t)
+    import beta as _b; _p=_b._Strict(); _p.feed('<blockquote class="ms-box evil" onclick="x()"><p>À retenir</p></blockquote>'); _o="".join(_p.out)
+    chk("l'encadré « À retenir » garde sa classe chez le bêta-lecteur, sans rien d'autre",'class="ms-box"' in _o and "evil" not in _o and "onclick" not in _o)
     chk("classes de scénario gardées, inventées retirées",'class=\\"sh\\"' in t or 'class="sh"' in r.json()["chapters"][0]["html"])
     r=c.post(f"/api/beta/{T}/retours",json={"text":"<img src=x onerror=alert(1)>Trop long ici","quote":"Bonjour","who":"Admin","kind":"<x>","ci":"9e99"})
     j=r.json() if r.status_code==200 else {}

@@ -79,6 +79,10 @@
 .msx-flow h3{font-size:1.1em;line-height:calc(var(--lh)*2);font-weight:600;text-indent:0;margin:0;break-after:avoid}
 .msx-flow p.ms-sep{text-align:center;text-indent:0!important;color:var(--acc,var(--ink-2));line-height:calc(var(--lh)*2)}
 .msx-flow blockquote{margin:0 0 0 1.4em;padding-left:.8em;border-left:2px solid var(--acc,var(--rule));font-style:italic;text-indent:0}
+/* l'encadré « À retenir » : un cadre fin, un fond très léger, pas d'italique */
+.msx-flow blockquote.ms-box,.pr-txt blockquote.ms-box{margin:.6em 0;padding:.6em .9em;border:1px solid color-mix(in srgb,var(--acc,#8a3b2e) 55%,transparent);border-left-width:3px;background:color-mix(in srgb,var(--acc,#8a3b2e) 7%,transparent);font-style:normal}
+.msx-flow blockquote.ms-box p,.pr-txt blockquote.ms-box p{text-indent:0!important}
+.msx-flow blockquote.ms-box p:first-child b,.pr-txt blockquote.ms-box p:first-child b{font-size:.78em;letter-spacing:.14em;text-transform:uppercase;color:var(--acc,#8a3b2e)}
 .msx-flow ul,.msx-flow ol{margin:0;padding-left:1.4em;text-align:left}
 .msx-flow a{color:inherit}
 .msx-flow mark,.msx-flow span[style*="background-color"]{background:rgba(242,200,75,.5);color:inherit;border-radius:2px;padding:0 .05em}

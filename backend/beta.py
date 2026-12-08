@@ -21,7 +21,7 @@ from fastapi import APIRouter, Depends, HTTPException
 TOKEN_RE = re.compile(r"^[a-f0-9]{32}$")
 STATUSES = {"a_traiter", "corrige", "garde"}
 KINDS = {"note", "aime", "question", "chapitre"}
-SC_CLASSES = {"sh", "sa", "sc", "sp", "sd", "st", "ss", "sx", "cont", "ms-sep"}
+SC_CLASSES = {"sh", "sa", "sc", "sp", "sd", "st", "ss", "sx", "cont", "ms-sep", "ms-box"}
 MAX_INVITES = 60
 MAX_RETOURS_PER_INVITE = 400
 _last_post: Dict[str, float] = {}
@@ -50,7 +50,7 @@ class _Strict(HTMLParser):
             return
         a = dict(attrs)
         extra = ""
-        if tag in ("p", "figure"):
+        if tag in ("p", "figure", "blockquote"):
             cls = [c for c in (a.get("class") or "").split() if c in SC_CLASSES or c in ("s", "m", "l")]
             if cls:
                 extra = ' class="%s"' % " ".join(cls)

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import {
   IoAdd, IoArrowBack, IoBookOutline, IoChevronBack, IoChevronDown, IoChevronForward, IoChevronUp, IoClose, IoCreateOutline, IoEyeOutline, IoImageOutline,
-  IoListOutline, IoLogoYoutube, IoMusicalNotesOutline, IoPlaySkipBackOutline, IoScanOutline, IoShareOutline, IoTextOutline, IoTrashOutline, IoDocumentTextOutline,
+  IoListOutline, IoSquareOutline, IoLogoYoutube, IoMusicalNotesOutline, IoPlaySkipBackOutline, IoScanOutline, IoShareOutline, IoTextOutline, IoTrashOutline, IoDocumentTextOutline,
   IoCheckmark, IoDocumentOutline, IoChatbubblesOutline, IoGitNetworkOutline, IoArrowUndo, IoArrowRedo, IoSparklesOutline, IoSwapHorizontal, IoRainyOutline, IoFlameOutline, IoCloudyOutline, IoColorPaletteOutline,
   IoCloudUploadOutline } from "react-icons/io5";
 import { Reader, Rail, CoverDialog, ReaderMusic, JaquetteFields, JaqPreview, Face, jaqClean, htmlToAlexBlocks, useSpineFont } from "@/components/atelier/AlexCore";
@@ -749,6 +749,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
           <button onClick={sceneBreak} title="Nouvelle scène" data-testid="ms-scene"><IoAdd size={16} /><span>Scène</span></button>
           <button onClick={() => { R.flow.current.focus(); document.execCommand("insertHTML", false, '<p class="ms-sep">✦</p><p><br></p>'); markDirty(); }} title="Un blanc dans la scène ✦" aria-label="Séparateur">✦<span>Pause</span></button>
           <button onClick={() => block("blockquote")} title="Citation" aria-label="Citation">«»<span>Citation</span></button>
+          <button onClick={() => { R.flow.current.focus(); document.execCommand("insertHTML", false, '<blockquote class="ms-box"><p><b>À retenir</b></p><p>Ce que le lecteur doit garder en tête.</p></blockquote><p><br></p>'); markDirty(); W.current.follow(); }} title="Un encadré « À retenir »" aria-label="Encadré À retenir" data-testid="ms-box"><IoSquareOutline size={16} /><span>À retenir</span></button>
           <button onClick={() => exec("insertUnorderedList")} title="Liste" aria-label="Liste"><IoListOutline size={17} /><span>Liste</span></button><i />
           <button onClick={() => setPicker("img")} title="Image" aria-label="Image"><IoImageOutline size={17} /><span>Image</span></button>
           </>}
