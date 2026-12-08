@@ -42,6 +42,7 @@ window.NXEQ_MINA = {
       choices: [
         { me: "Ta Station préférée ?", go: "pref" },
         { me: "C'est quoi, cet album ?", go: "album" },
+        { me: "C'était comment, le Grand Noir ?", go: "noir" },
         { me: "Et Inès ?", go: "ines" },
         { me: "Tu connais les autres de l'Équipe ?", go: "equipe" },
         { me: "On reprend ?", go: "menu" },
@@ -72,6 +73,8 @@ window.NXEQ_MINA = {
       choices: [{ me: "Ma bibliothèque.", act: "go:lib", go: "ok" }, { me: "Mes envies.", act: "go:lib/envies", go: "ok" }, { me: "Autre chose.", go: "quoi" }] },
     q_soutien: { expr: "serieuse", say: "Débloque une œuvre, abonne-toi à une Station, ou parle de ce que tu aimes autour de toi. Ça compte vraiment. Et le paiement se fait toujours sur la page de paiement, jamais ailleurs.", next: "quoi" },
     album: { expr: "heureuse", say: "*sort un album qui déborde de tickets* Un ticket par Station visitée ! Celui-ci vient d'une Station où tout est dessiné à la craie. Celui-là, d'une Station sous-marine, la musique y est incroyable. Et celui-ci… *sourit* c'est le tien, si tu en crées une.", next: "menu" },
+    noir: { expr: "neutre", say: "*Mina s'arrête de marcher. Pour une fois.*\nNoir.\n*elle serre l'album contre elle, l'élastique tendu*", next: "noir2" },
+    noir2: { expr: "heureuse", say: "*repart d'un bond*\nAllez, viens ! Je te montre un truc plus gai. Il y a une Station qui s'est rallumée cette semaine !", next: "menu" },
     ines: { expr: "rougit", say: "Inès ? Elle dit que je parle trop vite. *parle très vite* C'est faux. Elle me prête des livres et je les lui rends avec des tickets dedans. Elle fait semblant d'être fâchée. Elle les garde tous.", next: "menu" },
     menu: { expr: "sourire",
       say: ["Autre chose ?", "Je t'écoute !", "On continue ?"],
