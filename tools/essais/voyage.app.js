@@ -198,6 +198,9 @@ function embarquer(s) {
     else if (etape === 2) { t.innerHTML = `<div class="card glass"><img src="${MINA}" alt="Mina"><div><b class="k">Mina · au micro</b><p style="margin-top:4px">Porte ${s.porte}, embarquement terminé. Cap sur ${esc(s.nom)}.</p></div><span class="barre"><i></i></span></div>`; tm = setTimeout(suite, calme ? 900 : 1900); }
     else if (etape === 3) { t.remove(); arriveeFx(s, () => { P.route.unshift({ id: s.id, d: now(), t: "ses œuvres" }); save(); aller("visite", { id: s.id, o: "oeuvres", arrive: 1 }); }); }
   };
+  // déjà venu : on saute le contrôle et l'annonce, seule l'arrivée se joue
+  const deja = (P.visitees || []).includes(s.id); P.visitees = [...new Set([...(P.visitees || []), s.id])]; save();
+  if (deja) { etape = 2; }
   t.onclick = suite; suite();
 }
 // l'arrivée : l'animation que l'artiste a choisie pour sa Station (futuriste, pinceau, cozy, fantasy, dark fantasy)
