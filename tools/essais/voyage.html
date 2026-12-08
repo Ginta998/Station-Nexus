@@ -1,385 +1,252 @@
-<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Voyage · banc d'essai</title>
-<meta name="claude:search" content="Banc d'essai du Voyage de Station Nexus : le terminal du Nexus, Rei au guichet des visas. On lui dit ce qu'on veut (voyager, recevoir des visiteurs, voir son passeport), on choisit une Station, on demande un visa, l'artiste tamponne, on embarque et on visite la Station selon son visa : œuvres, notes, coulisses, table commune.">
+<title>Voyage · essai</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=Cinzel:wght@600&family=Shippori+Mincho:wght@700&family=Bebas+Neue&family=Cormorant+Garamond:wght@600&family=Space+Mono&display=swap">
+<!--FONTS2-->
 <style>
-/* VOICE: un terminal de départ dans l'espace, calme et lumineux ; Rei au guichet te parle, tu réponds en touchant.
-   PICTURE: une grande baie sur une planète géante, un tableau des départs suspendu, un guichet vitré, le comptoir, un sol qui reflète la lumière.
-   COLOUR: tout vient du thème de la Station (--fond, --accent…) ; chaque Station visitée prête ses couleurs à son hall. */
-:root{color-scheme:dark;--fond:#04060d;--fond2:#0b1222;--carte:#131d33;--trait:#26365a;--encre:#eaf1ff;--doux:#8fa0bf;--accent:#3f86ff;--accent2:#4fd6ff;--surAccent:#fff;--bulle:#eef2fa;--bEncre:#1d2840}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{background:var(--fond);height:100%}
-body{margin:0;color:var(--encre);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
-h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.15}
-button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
-svg.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-.app{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;background:var(--fond)}
-.haut{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
-.marque{font:600 14px Sora;display:flex;gap:8px;align-items:center}.marque small{font:400 12px Inter;color:var(--doux)}
-.themes{display:flex;gap:6px}.themes button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;background:var(--c)}.themes button.on{border-color:var(--encre)}
-.stage{position:relative;flex:1;min-height:0;overflow:hidden}
-#decor{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#decor .rei-g{transition:opacity .2s}
-#decor .rei-g.hop{animation:hop .35s}
-@keyframes hop{40%{transform:translateY(-6px)}}
-#decor .tamp-g{transition:transform .12s}
-#decor .tamp-g.clac{transform:translateY(16px)}
-.scint{animation:scint 3s ease-in-out infinite}
-@keyframes scint{50%{opacity:.15}}
-.vaisseau{animation:vol 70s linear infinite}
-@keyframes vol{from{transform:translateX(-1400px)}to{transform:translateX(1400px)}}
-.app.ouvert #decor .rei-g{opacity:0}
-
-/* la bulle de Rei et les réponses */
-.bas{position:relative;z-index:8;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
-.dialogue{position:relative;width:min(900px,100%);min-height:112px;padding:26px 28px 18px;border-radius:30px;background:var(--bulle);color:var(--bEncre);box-shadow:0 18px 40px -16px #000;cursor:pointer}
-.mrei{display:none;position:absolute;left:14px;bottom:0;height:92px;image-rendering:pixelated;clip-path:inset(0 0 0 0)}
-.app.ouvert .mrei{display:block}.app.ouvert .dialogue{padding-left:104px}.app.ouvert .dialogue .nom{left:104px}
-.dialogue .nom{position:absolute;left:28px;top:-15px;padding:4px 16px;border-radius:999px;background:var(--accent);color:var(--surAccent);font:700 15px Sora;transform:rotate(-3deg)}
-.dialogue p{margin:0;font:600 clamp(16px,1.7vw,21px)/1.45 Sora;min-height:2.9em}
-.dialogue p em{font:italic 500 .86em Inter;opacity:.7}
-.dialogue .suite{position:absolute;right:30px;bottom:12px;width:0;height:0;border:9px solid transparent;border-top-color:var(--accent);animation:suite 1s infinite}
-@keyframes suite{50%{transform:translateY(4px)}}
-.choix{display:flex;flex-direction:column;gap:2px;width:min(900px,100%);padding:8px;border-radius:24px;background:var(--bulle);box-shadow:0 18px 40px -16px #000;animation:pop .25s both}
-@media(min-width:900px){.choix{position:absolute;right:max(14px,calc(50% - 450px));bottom:calc(100% - 8px);width:auto;min-width:290px;max-width:400px;padding:14px 16px;border-radius:30px}}
-@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
-.choix button{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;min-height:44px;padding:6px 14px 6px 34px;border:0;border-radius:14px;background:none;color:var(--bEncre);font:600 17px Sora;text-align:left;position:relative}
-.choix button::before{content:"";position:absolute;left:8px;top:50%;width:16px;height:12px;margin-top:-6px;border-radius:2px 8px 8px 2px;background:var(--accent);opacity:0;transform:translateX(-6px);transition:.15s}
-.choix button:first-child::before{opacity:.45;transform:none}
-.choix button:hover,.choix button:focus-visible{background:color-mix(in srgb,var(--accent) 14%,transparent);outline:0}
-.choix button:hover::before,.choix button:focus-visible::before{opacity:1;transform:none}
-.choix button small{font:500 13px Inter;opacity:.65}
-.choix button.essai{font:500 14px Inter;opacity:.75}
-
-/* panneaux au-dessus de la scène */
-.panneau{position:absolute;z-index:7;left:50%;top:0;max-height:calc(100% - 10px);transform:translateX(-50%);width:min(1000px,calc(100% - 28px));overflow:auto;padding:16px;border-radius:24px;background:color-mix(in srgb,var(--fond) 90%,transparent);backdrop-filter:blur(12px);border:1px solid var(--trait);animation:pop .3s both}
-.chercher{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:999px;background:var(--carte);border:1px solid var(--trait);margin-bottom:14px}
-.chercher input{flex:1;background:none;border:0;outline:0;font-size:16px}
-.dest{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.st{position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;border:2px solid transparent;background:var(--p0);color:#fff;text-align:left;padding:0;transition:transform .2s,border-color .2s}
-.st:hover,.st:focus-visible{transform:translateY(-3px);border-color:var(--p2);outline:0}
-.st .ban{height:84px;background:radial-gradient(80% 140% at 80% 0%,var(--p1),transparent 70%),var(--p0)}
-.av{display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--p2),var(--p1) 62%);font:700 26px var(--pf);color:#fff;flex:none}
-.st .av{position:absolute;left:16px;top:50px;width:64px;height:64px;border:3px solid var(--p0)}
-.st .tx{padding:38px 16px 16px}.st h3{font:700 20px var(--pf)}.st p{margin:2px 0 0;font-size:14px;opacity:.75}
-.st .vz{position:absolute;right:10px;top:10px;padding:4px 10px;border-radius:999px;background:#000b;font:600 12px Inter}
-@media(max-width:640px){.dest{grid-template-columns:1fr;gap:8px}.st{flex-direction:row;align-items:center;gap:12px;padding:10px;background:radial-gradient(90% 160% at 100% 0%,color-mix(in srgb,var(--p1) 45%,transparent),transparent 70%),var(--p0)}.st .ban{display:none}.st .av{position:static;width:52px;height:52px;font-size:22px}.st .tx{padding:0}.st h3{font-size:18px}.st .vz{top:auto;bottom:8px}}
-.vide{color:var(--doux);padding:20px;text-align:center}
-
+/*BASE2*/
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:30px 0 14px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg button{display:inline-flex;align-items:center;gap:8px}
+.nav .seg{max-width:100%}@media(max-width:560px){.nav .seg{width:100%}.nav .seg button{flex:1;justify-content:center;padding:10px 6px;font-size:13.5px;gap:5px}.nav .seg .ic{width:17px;height:17px}}
+.seg .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--acc2) 30%,transparent);font-size:12px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Rei, la guide de l'Atelier : une ligne pour dire quoi faire */
+.rei{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:12px 16px;margin-bottom:18px}
+.rei img{width:64px;height:76px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:var(--r)}
+.rei b{font:700 12px var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--acc2)}
+.rei p{font-size:16.5px}
+.rei p em{color:var(--ink2)}
+/* les destinations */
+.cherche{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.cherche .in{flex:1}
+.st{display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;border:1px solid var(--hair);background:var(--glass2);color:var(--ink);text-align:left;padding:0;font:inherit;cursor:pointer;transition:transform .2s,border-color .2s}
+.st:hover,.st:focus-visible{transform:translateY(-3px);border-color:var(--acc);outline:0}
+.st .ban{position:relative;height:130px;background:center 25%/cover}
+.st .ban::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.6))}
+.st .ban .tag{position:absolute;right:10px;top:10px;z-index:1;background:rgba(0,0,0,.55);color:#fff;border-color:rgba(255,255,255,.3)}
+.st .corps{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px 14px;margin-top:-26px;position:relative;z-index:1}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 20px var(--fd);color:#fff;background:linear-gradient(135deg,var(--a),var(--b));border:3px solid var(--bg2);flex:none}
+.st h3{font-size:18px}.st small{display:block;color:var(--ink2);font-size:13.5px}
+.th{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);margin-top:4px}
+.th i{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+/* la fiche d'une Station */
+.fiche{overflow:hidden}
+.fiche .ban{height:190px;background:center 25%/cover;position:relative}
+.fiche .ban::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--glass2))}
+.fiche .tete{display:flex;gap:14px;align-items:flex-end;padding:0 20px;margin-top:-40px;position:relative;z-index:1}
+.fiche .tete .av{width:72px;height:72px;font-size:28px}
+.fiche .tete h2{font-size:clamp(24px,4vw,34px)}
+.fiche .pad{padding:18px 20px 22px;display:flex;flex-direction:column;gap:16px}
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.opt{display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 40%,transparent);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.opt b{display:block}.opt small{color:var(--ink2);font-size:13px}
+.opt.on{border-color:var(--acc);box-shadow:var(--glow);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.etat{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 40%,transparent)}
+.etat .tag{flex:none}
+.alerte{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+/* la visite : la Station visitée garde SON thème */
+.visite{border-radius:var(--r);overflow:hidden;border:1px solid var(--hair);background:var(--bg);color:var(--ink);font-family:var(--fb)}
+.visite .ban{height:220px;background:center 25%/cover;position:relative}
+.visite .ban::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),var(--bg))}
+.visite .tete{display:flex;gap:14px;align-items:flex-end;padding:0 20px;margin-top:-56px;position:relative;z-index:1}
+.visite .tete .av{width:76px;height:76px;font-size:30px}
+.visite .tete h2{font-size:clamp(26px,4.4vw,40px)}
+.visite .onglets{display:flex;gap:8px;overflow-x:auto;padding:16px 20px 4px}
+.visite .onglets .chip{display:inline-flex;align-items:center;gap:6px;flex:none}
+.visite .onglets .chip.ferme{opacity:.5}
+.visite .corps{padding:16px 20px 22px}
+.oeuvres{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.oeuvres .o{display:flex;flex-direction:column;gap:6px}
+.oeuvres .o i{aspect-ratio:3/4;border-radius:var(--r);background:center/cover;box-shadow:0 12px 24px -12px #000}
+.oeuvres .o b{font-family:var(--fd)}.oeuvres .o small{color:var(--ink2)}
+.verrou{display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px 16px;text-align:center;border:1px dashed var(--hair);border-radius:var(--r)}
+.verrou .ic{width:30px;height:30px;color:var(--ink2)}
+.ligne{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);border:1px solid var(--hair);background:var(--glass2);margin-bottom:8px}
+.ligne span{flex:1}.ligne .tag{flex:none}.ligne .av{flex:none;width:44px;height:44px;font-size:17px}
+.postits{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.postit{padding:14px;border-radius:var(--r);background:var(--glass2);border:1px solid var(--hair)}
+.postit.moi{border-color:var(--acc)}
+.postit b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2);margin-bottom:4px}
+/* accueillir */
+.dem{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:16px;margin-bottom:12px}
+.dem q{display:block;color:var(--ink2);font-style:italic;margin:4px 0 10px}
+.dem .row{margin-top:8px}
+.zone{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:8px;border-radius:var(--r);border:1px solid var(--hair);background:var(--glass2);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.zone span{flex:1}.zone em{font-style:normal;font-size:13px;color:var(--ink2)}.zone.ferme{opacity:.55}
 /* le passeport */
-.pass{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;max-width:820px;margin:0 auto;padding:10px;border-radius:16px;background:#4a1420}
-@media(max-width:700px){.pass{grid-template-columns:1fr}}
-.pg{min-height:240px;padding:18px;border-radius:8px;color:#3a2e22;background:repeating-radial-gradient(circle at 30% 40%,#f3ead6 0 6px,#efe4cc 6px 7px)}
-@media(max-width:700px){.pg{min-height:0}}
-.pg h3{font:600 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:#7a2a35;margin-bottom:12px}
-.ident{display:flex;gap:14px;align-items:center}.ident .ph{width:74px;height:92px;border-radius:6px;background:var(--accent);display:grid;place-items:center;color:var(--surAccent);font:700 32px Sora}
-.ident b{display:block;font:700 20px Sora}.ident small{color:#6b5d4d}
-.case{display:grid;place-items:center;min-height:140px;margin-top:12px;border-radius:10px;border:2px dashed #3a2e2240;color:#6b5d4d;font-size:14px;text-align:center;padding:8px}
-.case svg[role=img]{animation:tampe .55s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes tampe{0%{transform:scale(2.4) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
-.ligne{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #3a2e2230;font-size:15px}.ligne span{color:#6b5d4d}
-.tps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;justify-items:center}
-.essai-t{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:13px;color:var(--doux)}
-.essai-t button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--trait);background:var(--carte)}
-
-/* le guichet côté hôte */
-.invite{display:flex;gap:16px;align-items:center;max-width:640px;margin:0 auto;padding:16px;border-radius:20px;background:var(--p0);color:#fff;border:2px solid var(--p1)}
-.invite .av{width:60px;height:60px}.invite q{display:block;margin-top:6px;opacity:.85;font-style:italic}
-.zones,.notes{display:grid;gap:8px;max-width:640px;margin:0 auto}
-.zone{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:14px;border:1px solid var(--trait);background:var(--carte);text-align:left}
-.zone span{flex:1}.zone em{font-style:normal;font-size:13px;color:var(--doux)}.zone.ferme{opacity:.5}
-.note{padding:14px 16px;border-radius:14px;background:var(--carte);border:1px solid var(--trait)}.note b{font:600 14px Sora}.note p{margin:4px 0 0}.note small{color:var(--doux)}
-
-/* le saut */
-.saut{position:fixed;inset:0;z-index:20;background:#010104}
-.saut canvas{position:absolute;inset:0;width:100%;height:100%}
-
-/* la Station visitée */
-.visite{position:absolute;inset:0 max(14px,3%) 10px;z-index:7;border-radius:24px;overflow:auto;background:var(--p0);color:#fff;animation:pop .5s both}
-.v-hero{padding:clamp(22px,4vw,40px);background:radial-gradient(80% 120% at 90% 0%,var(--p1),transparent 62%),radial-gradient(60% 90% at 0% 100%,color-mix(in srgb,var(--p2) 35%,transparent),transparent 60%)}
-.v-hero .qui{display:flex;gap:14px;align-items:center}.v-hero .av{width:64px;height:64px}
-.v-hero small{font:600 12px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--p2)}
-.v-hero h2{font:700 clamp(30px,5vw,58px)/1.02 var(--pf);margin:4px 0}
-.v-hero p{margin:0;opacity:.8}
-.v-onglets{position:sticky;top:0;z-index:2;display:flex;gap:6px;padding:10px clamp(14px,3vw,30px);overflow-x:auto;background:color-mix(in srgb,var(--p0) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid #ffffff1a}
-.v-onglets button{flex:none;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid #ffffff2a;background:none;color:#fff;white-space:nowrap;font-weight:600}
-.v-onglets button.on{background:var(--p1);border-color:var(--p1)}
-.v-onglets button.ferme{opacity:.45}
-.v-corps{padding:18px clamp(14px,3vw,30px) 26px}
-.couvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
-.couv{display:flex;flex-direction:column;gap:6px;border:0;background:none;color:#fff;text-align:left;padding:0}
-.couv img{width:100%;aspect-ratio:2/3;border-radius:10px;box-shadow:0 14px 26px -12px #000}
-.couv b{font:600 15px Sora}.couv small{opacity:.7}
-.verrou{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 16px;text-align:center;border-radius:18px;border:1px dashed #ffffff33}
-.verrou .ic{width:34px;height:34px;opacity:.7}
-.brouillon{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;background:#0004;border:1px solid #ffffff1a;margin-bottom:8px}
-.brouillon i{font-style:normal;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--p1)}
-.ecrire textarea{width:100%;min-height:110px;padding:14px;border-radius:14px;border:1px solid #ffffff33;background:#0005;resize:vertical}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-weight:600;margin-top:10px}
-.btn.p{background:var(--p1);border-color:var(--p1)}
-.table{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.post{min-height:110px;padding:14px;border-radius:6px;background:#fff6c7;color:#2b2416;transform:rotate(var(--r));box-shadow:0 8px 16px -8px #000}
-.post.moi{background:#cfeffd}.post b{display:block;font:600 12px Inter;opacity:.7;margin-bottom:4px}
-.cache-n{margin-top:14px;font-size:13px;opacity:.6;display:flex;gap:6px;align-items:center}
-</style></head><body>
-<div class="app" id="app">
- <header class="haut"><span class="marque">Terminal du Nexus <small>banc d'essai</small></span><span class="themes" id="themes"></span></header>
- <div class="stage" id="stage">
-  <svg id="decor" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-  <section class="panneau" id="panneau" hidden></section>
-  <section class="visite" id="visite" hidden></section>
- </div>
- <div class="bas"><div class="dialogue" id="dialogue" role="status" aria-live="polite"><img class="mrei" id="mrei" alt=""><span class="nom">Rei</span><p id="txt"></p><i class="suite" id="suite" hidden></i></div>
- <div class="choix" id="choix" hidden></div></div>
+.pass{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;padding:20px;border-radius:var(--r);background:#efe6d2;color:#3a2f22}
+.tamp{aspect-ratio:1;border-radius:50%;border:3px double var(--c);color:var(--c);display:grid;place-content:center;text-align:center;font:700 10.5px/1.15 var(--fb);text-transform:uppercase;letter-spacing:.06em;transform:rotate(var(--r2));padding:10px;opacity:.88}
+.tamp b{font:600 20px var(--fd)}
+.tamp.neuf{animation:clac .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes clac{from{transform:scale(2.2) rotate(-20deg);opacity:0}}
+.tamp.vide{border-color:rgba(58,47,34,.2);color:rgba(58,47,34,.3)}
+/* l'embarquement */
+.trip{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:center/cover;padding:20px}
+.trip::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(14px)}
+.trip .card{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;max-width:560px;padding:16px 18px;animation:land .6s ease-out}
+.trip .card img{width:64px;height:76px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:var(--r)}
+@keyframes land{from{opacity:0;transform:translateY(12px)}}
+section{margin-top:22px}section>h2{margin-bottom:12px}
+</style>
+<div class="wrap">
+  <div class="top">
+    <div><p class="k">Artefact · Voyage</p><h1 style="margin-top:8px">Voyager entre les <em>Stations</em></h1></div>
+    <span class="essai">Essai · Stations d'exemple</span>
+  </div>
+  <div class="nav">
+    <div class="seg glass" role="tablist" id="onglets"></div>
+  </div>
+  <div class="rei glass" id="rei"><img id="reiImg" alt="Rei"><div><b>Rei</b><p id="reiTxt"></p></div></div>
+  <div id="vue"></div>
+  <p class="foot">Essai indépendant de ta Station : les Stations, visas et notes sont des exemples, gardés dans ce navigateur. Portraits de l'Équipe : pack Rétro de <b>Fritzenko</b>. Le sélecteur en bas à gauche montre l'artefact dans chaque thème de Station.</p>
 </div>
-<div class="saut" id="saut" hidden><canvas id="tcv" aria-hidden="true"></canvas></div>
-
 <script>
-{
-const REI={neutre:"__REI_NEUTRE__",sourire:"__REI_SOURIRE__",heureuse:"__REI_HEUREUSE__",surprise:"__REI_SURPRISE__",serieuse:"__REI_SERIEUSE__"};
-const IC={oeil:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',plume:'<path d="M20 4c-6 0-12 5-13 13l-3 3"/><path d="M7 17c5-1 9-4 11-9"/>',rideau:'<path d="M4 3h16"/><path d="M6 3c0 6 2 10 5 18"/><path d="M18 3c0 6-2 10-5 18"/>',mains:'<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5"/><path d="M10 10V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7s-5-2-6.5-4.5L2.8 14a1.5 1.5 0 0 1 2.4-1.8L7 14"/>',chercher:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',monde:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',boite:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>',livre:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/>',cadenas:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
-const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const THEMES=[["Abysse",["#04060d","#0b1222","#131d33","#26365a","#eaf1ff","#8fa0bf","#3f86ff","#4fd6ff","#ffffff","#eef2fa","#1d2840"]],["Akira",["#0b0809","#1a1113","#241618","#43262b","#f5e9e6","#b39a96","#e5241f","#ff8a7a","#ffffff","#f6ece8","#3a1d1b"]],["TENGOKU",["#0a0609","#180d14","#24131d","#45233a","#fbeef3","#c4a3b2","#ff2f5f","#ffc4d4","#ffffff","#fbeff3","#3d1b28"]],["Albâtre",["#e8e3d7","#f3efe6","#ffffff","#d6cfc0","#1f1c18","#6d665c","#3a5bd9","#5b78f0","#ffffff","#ffffff","#2a2620"]]];
-const VAR=["--fond","--fond2","--carte","--trait","--encre","--doux","--accent","--accent2","--surAccent","--bulle","--bEncre"];
-const NIV=[["regard","Juste regarder ses œuvres","regarder ses œuvres","oeil"],["notes","Lui laisser des notes","laisser des notes","plume"],["coulisses","Voir ses coulisses","voir les coulisses","rideau"],["ensemble","Créer ensemble","créer ensemble","mains"]];
-const DUR=[["24h","Une journée","une journée",864e5],["7j","Une semaine","une semaine",6048e5],["30j","Un mois","un mois",2592e6],["resident","Pour toujours","pour toujours (résident)",null]];
-const nv=k=>NIV.find(n=>n[0]===k)||NIV[0],du=k=>DUR.find(n=>n[0]===k)||DUR[1],rang=k=>NIV.findIndex(n=>n[0]===k);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const $=id=>document.getElementById(id);
-function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+/*BASE2JS*/
+(() => {
+const REI = { sourire: "__REI_SOURIRE__", heureuse: "__REI_HEUREUSE__", surprise: "__REI_SURPRISE__", serieuse: "__REI_SERIEUSE__", neutre: "__REI_NEUTRE__" }, MINA = "__MINA__";
+const POSTERS = __POSTERS__;
+const I = { oeil: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', plume: '<path d="M20 4c-6 0-12 5-13 13l-3 3"/><path d="M7 17c5-1 9-4 11-9"/>', rideau: '<path d="M4 3h16"/><path d="M6 3c0 6 2 10 5 18"/><path d="M18 3c0 6-2 10-5 18"/>', mains: '<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5"/><path d="M10 10V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7s-5-2-6.5-4.5L2.8 14a1.5 1.5 0 0 1 2.4-1.8L7 14"/>', cadenas: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', avion: '<path d="M2 16l20-8-20-8 4 8-4 8z" transform="translate(0 4)"/>', guichet: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 15h6"/>', livret: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>', chercher: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', boite: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>', monde: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>' };
+const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// les thèmes réels de la Station (base des essais) : chaque Station de test a le sien par défaut
+const TH = { neon: ["Ville néon", "#04060d", "#3f86ff"], lanterne: ["Lanterne", "#231a13", "#e2a45c"], large: ["Grand Large", "#bfe3f2", "#cf4f36"], akatsuki: ["Akatsuki", "#08070a", "#c0302f"], cozy: ["Cozy", "#fbefdc", "#d9785a"], holo: ["Holo", "#020b0c", "#2ff0c8"], hotaru: ["Hotaru", "#030906", "#3ddc84"] };
+const img = (i) => POSTERS[i % POSTERS.length].img;
+const ST = [
+  { id: "sakura", nom: "Station Sakura", art: "Hana Sato", genre: "Manga, animation", th: "akatsuki", ban: 0, oe: [["Lame de brume", "Manga · tome 1", 0], ["Les Cerisiers de fer", "Manga", 2], ["Kitsune Express", "Court métrage", 3]], co: ["Lame de brume, tome 2 : storyboard", "Recherches de personnages"], table: [["Hana", "Une scène où nos deux mondes se croisent dans un train de nuit ?"]], cache: 1 },
+  { id: "okonkwo", nom: "Station Okonkwo", art: "Mira Okonkwo", genre: "BD, romans", th: "lanterne", ban: 1, oe: [["Le Fleuve d'or", "BD · intégrale", 1], ["Les Masques", "Roman", 4]], co: ["Soleil noir, tome 2 : découpage"], table: [["Mira", "Je cherche une coloriste pour Soleil noir."]], cache: 2 },
+  { id: "marchal", nom: "L'Atelier Marchal", art: "Théo Marchal", genre: "BD, affiches", th: "neon", ban: 2, oe: [["Les Veilleurs", "BD · tome 1", 2], ["Néon Paris", "Artbook", 0]], co: ["Les Veilleurs, tome 2 : couverture", "Carnet de croquis"], table: [], cache: 0 },
+  { id: "brume", nom: "Brume", art: "Collectif Brume", genre: "Musique", th: "holo", ban: 3, oe: [["Courant d'air", "Album", 3], ["Live au Phare", "Concert", 1]], co: ["Maquettes du prochain album"], table: [["Brume", "On a un thème qui irait bien avec ta série."]], cache: 1 },
+  { id: "sauvage", nom: "Atelier Sauvage", art: "Atelier Sauvage", genre: "Illustration", th: "large", ban: 4, oe: [["Bestiaire du Nord", "Illustration", 4], ["Les Glaces", "Estampes", 2]], co: ["Bestiaire, planche 12"], table: [], cache: 0 },
+  { id: "tsubame", nom: "Tsubame", art: "Kaito Mori", genre: "Manga, jeu vidéo", th: "hotaru", ban: 0, oe: [["Ronin 2099", "Manga", 0], ["Tsubame : le jeu", "Jeu vidéo", 3]], co: ["Ronin 2099 : chapitre 7"], table: [], cache: 1 },
+  { id: "lumen", nom: "Atelier Lumen", art: "Lina Duarte", genre: "Photographie", th: "cozy", ban: 1, oe: [["Lisbonne, 5 h du matin", "Série photo", 1]], co: ["Tirages à choisir"], table: [], cache: 0 },
+];
+const NIV = [["regard", "Regarder", "ses œuvres, en lecture", "oeil"], ["notes", "Écrire", "lui laisser des notes", "plume"], ["coulisses", "Coulisses", "brouillons, travaux en cours", "rideau"], ["ensemble", "Ensemble", "créer à plusieurs", "mains"]];
+const DUR = [["24h", "24 heures", 864e5], ["7j", "7 jours", 6048e5], ["30j", "30 jours", 2592e6], ["resident", "Résident", null]];
+const nv = (k) => NIV.find((n) => n[0] === k) || NIV[0], du = (k) => DUR.find((n) => n[0] === k) || DUR[1], rg = (k) => NIV.findIndex((n) => n[0] === k);
+const sOf = (id) => ST.find((s) => s.id === id);
 
-/* ---- les Stations de test, avec de quoi visiter pour de vrai ---- */
-const ST=[
- {slug:"hana-sato",nom:"Station Sakura",artiste:"Hana Sato",acc:"Manga, animation",theme:"TENGOKU",c:["#1a0a12","#ff2f5f","#ffc4d4"],emb:"H",fd:"Shippori Mincho",
-  oeuvres:[["Lame de brume","Manga · tome 1"],["Les Cerisiers de fer","Manga · en cours"],["Kitsune Express","Court métrage"]],coulisses:[["Lame de brume, tome 2 : storyboard","Brouillon"],["Recherches de personnages : Aoi","Esquisses"]],table:[["Hana","Idée : une scène où nos deux mondes se croisent dans un train de nuit."]],cache:1},
- {slug:"mira-okonkwo",nom:"Station Okonkwo",artiste:"Mira Okonkwo",acc:"BD, romans",theme:"Hélios",c:["#17110a","#d9a62e","#ffd27a"],emb:"M",fd:"Cinzel",
-  oeuvres:[["Le Fleuve d'or","BD · intégrale"],["Les Masques de Lagos","Roman"],["Soleil noir","BD · tome 1"]],coulisses:[["Soleil noir, tome 2 : découpage","Brouillon"]],table:[["Mira","Je cherche une coloriste pour Soleil noir."]],cache:2},
- {slug:"theo-marchal",nom:"L'Atelier Marchal",artiste:"Théo Marchal",acc:"BD, affiches",theme:"Mégapole",c:["#121418","#ff8a2a","#ffe0b0"],emb:"T",fd:"Bebas Neue",
-  oeuvres:[["Les Veilleurs","BD · tome 1"],["Affiches de la Biennale","Affiches"],["Néon Paris","Artbook"]],coulisses:[["Les Veilleurs, tome 2 : couverture","Brouillon"],["Carnet de croquis, mars","Croquis"]],table:[],cache:0},
- {slug:"collectif-brume",nom:"Brume",artiste:"Collectif Brume",acc:"Musique",theme:"Neptune",c:["#061420","#1f9fe0","#9ff0f0"],emb:"B",fd:"Sora",
-  oeuvres:[["Courant d'air","Album"],["Marées basses","EP"],["Live au Phare","Concert"]],coulisses:[["Maquettes du prochain album","Maquettes"]],table:[["Brume","On a un thème qui irait bien avec ta série."]],cache:1},
- {slug:"atelier-sauvage",nom:"Atelier Sauvage",artiste:"Atelier Sauvage",acc:"Illustration",theme:"Glacier",c:["#0b1820","#5fb4d8","#eef9ff"],emb:"S",fd:"Cormorant Garamond",
-  oeuvres:[["Bestiaire du Nord","Illustration"],["Les Glaces","Estampes"]],coulisses:[["Bestiaire, planche 12","En cours"]],table:[],cache:0},
- {slug:"kaito-mori",nom:"Tsubame",artiste:"Kaito Mori",acc:"Manga, jeu vidéo",theme:"Akira",c:["#120607","#e5241f","#ff9b8f"],emb:"K",fd:"Bebas Neue",
-  oeuvres:[["Ronin 2099","Manga"],["Tsubame : le jeu","Jeu vidéo"]],coulisses:[["Ronin 2099 : chapitre 7","Brouillon"]],table:[],cache:1},
- {slug:"lina-duarte",nom:"Atelier Lumen",artiste:"Lina Duarte",acc:"Photographie",theme:"Albâtre",c:["#1b1813","#c9a227","#f6ead0"],emb:"L",fd:"Cormorant Garamond",
-  oeuvres:[["Lisbonne, 5 h du matin","Série photo"],["Visages du marché","Série photo"]],coulisses:[["Tirages à choisir","Sélection"]],table:[],cache:0},
- {slug:"studio-ombre",nom:"Studio Ombre",artiste:"Studio Ombre",acc:"Animation",theme:"Nocturne",c:["#0b0716","#8a5cff","#d9c8ff"],emb:"O",fd:"Sora",
-  oeuvres:[["La Dernière Lanterne","Court métrage"],["Papiers découpés","Série"]],coulisses:[["Animatique : La Dernière Lanterne 2","Animatique"]],table:[["Studio Ombre","Qui veut écrire un épisode de Papiers découpés ?"]],cache:2}];
-function couverture(s,t,sous,i){const h=hash(s.slug+t),W=400,H=600,a=s.c[1],b=s.c[2],f=h%3;
- const forme=f===0?`<circle cx="${200+(h%120)-60}" cy="250" r="${150+(h%40)}" fill="${a}" opacity=".9"/>`:f===1?`<polygon points="0,600 200,${180+(h%80)} 400,600" fill="${a}" opacity=".9"/>`:`<rect x="60" y="${120+(h%60)}" width="280" height="280" rx="140" fill="none" stroke="${a}" stroke-width="26"/>`;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${s.c[0]}"/>${forme}<circle cx="${(h%300)+50}" cy="${(h%200)+80}" r="40" fill="${b}" opacity=".35"/><rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="${b}" stroke-opacity=".25" stroke-width="10"/></svg>`;
- return"data:image/svg+xml,"+encodeURIComponent(svg)}
+// la mémoire de l'essai : des visas déjà dans tous les états, pour tout tester
+const K = "nx-voyage-essai3"; let P = null; try { P = JSON.parse(localStorage.getItem(K) || "null"); } catch (_) { /* rien */ }
+function semer() { const n = Date.now(); P = { dec: 0, tps: [{ id: "okonkwo", d: n - 6 * 864e5 }, { id: "lumen", d: n - 40 * 864e5 }],
+  visas: { okonkwo: { niveau: "notes", duree: "7j", statut: "actif", debut: n - 6 * 864e5, fin: n + 20 * 36e5 }, lumen: { niveau: "regard", duree: "resident", statut: "actif", debut: n - 40 * 864e5, fin: null }, marchal: { niveau: "coulisses", duree: "30j", statut: "demande" } },
+  file: [{ nom: "Hana Sato", id: "sakura", niveau: "coulisses", duree: "7j", msg: "Je prépare un manga dans le même monde que le tien." }, { nom: "Collectif Brume", id: "brume", niveau: "notes", duree: "24h", msg: "On aimerait composer pour ta série." }],
+  venus: ["Théo Marchal"], mask: ["inbox"], recues: [{ de: "Théo Marchal", d: n - 2 * 864e5, t: "Ta planche d'ouverture de Born X Burn m'a mis une claque." }], envoyees: [], table: {} }; save(); }
+const save = () => { try { localStorage.setItem(K, JSON.stringify(P)); } catch (_) { /* rien */ } };
+if (!P || !P.visas) semer();
+const now = () => Date.now() + P.dec, reste = (v) => (v && v.fin ? v.fin - now() : Infinity);
+const mot = (m) => (m === Infinity ? "sans limite" : m <= 0 ? "expiré" : m < 1728e5 ? Math.max(1, Math.round(m / 36e5)) + " h" : Math.round(m / 864e5) + " jours");
+const actif = (s) => { const v = P.visas[s.id]; return v && v.statut === "actif" && reste(v) > 0; };
+const quand = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+const avs = (s, cl = "av") => `<span class="${cl}" style="--a:${TH[s.th][1]};--b:${TH[s.th][2]}">${esc(s.art[0])}</span>`;
+const etatTag = (s) => { const v = P.visas[s.id]; if (actif(s)) return reste(v) < 1728e5 ? `<span class="tag">Visa · ${mot(reste(v))}</span>` : `<span class="tag" style="--c:#3ddc84">Visa ${esc(nv(v.niveau)[1])}</span>`; if (v && v.statut === "demande") return `<span class="tag" style="--c:#e2a45c">En attente</span>`; if (v && v.statut === "refuse") return `<span class="tag" style="--c:#9b8f88">Refusé</span>`; return ""; };
 
-/* ---- la mémoire de l'essai : des visas déjà dans tous les états, pour tout tester ---- */
-const K="nx-voyage-banc6";let P={};try{P=JSON.parse(localStorage.getItem(K)||"null")||{}}catch(e){}
-function semer(){const n=Date.now();P={dec:0,theme:P.theme||0,tps:[{slug:"mira-okonkwo",date:n-5*864e5},{slug:"lina-duarte",date:n-40*864e5}],
- visas:{"mira-okonkwo":{niveau:"notes",duree:"7j",statut:"actif",debut:n-6*864e5,fin:n+20*36e5},"lina-duarte":{niveau:"regard",duree:"resident",statut:"actif",debut:n-40*864e5,fin:null},"theo-marchal":{niveau:"coulisses",duree:"30j",statut:"demande"}},
- file:[{nom:"Hana Sato",slug:"hana-sato",niveau:"coulisses",duree:"7j",msg:"Je prépare un manga dans le même monde que le tien."},{nom:"Collectif Brume",slug:"collectif-brume",niveau:"notes",duree:"24h",msg:"On aimerait composer pour ta série."}],
- venus:["Théo Marchal"],mask:["inbox"],recues:[{de:"Théo Marchal",date:n-2*864e5,t:"Ta planche d'ouverture de Born X Burn m'a mis une claque. Le cadrage en contre-plongée, c'est fou."}],envoyees:[],table:{}};save()}
-if(!P.visas)semer();
-function save(){try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}}
-const now=()=>Date.now()+P.dec,reste=v=>v&&v.fin?v.fin-now():Infinity;
-const mot=m=>m===Infinity?"sans limite":m<=0?"expiré":m<1728e5?Math.max(1,Math.round(m/36e5))+" h":Math.round(m/864e5)+" jours";
-const pv=s=>`--p0:${s.c[0]};--p1:${s.c[1]};--p2:${s.c[2]};--pf:'${s.fd}',serif`;
-const actif=s=>{const v=P.visas[s.slug];return v&&v.statut==="actif"&&reste(v)>0};
-const quand=d=>new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+function dire(t, e = "sourire") { $("#reiImg").src = REI[e] || REI.sourire; $("#reiTxt").innerHTML = esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>"); }
+let vue = "voyager", q = "";
+function onglets() { $("#onglets").innerHTML = [["voyager", "Voyager", "avion"], ["accueillir", "Accueillir", "guichet", P.file.length], ["passeport", "Passeport", "livret"]].map(([k, t, i, n]) => `<button role="tab" class="${vue === k ? "on" : ""}" data-v="${k}">${ic(i)}${t}${n ? `<span class="n">${n}</span>` : ""}</button>`).join(""); }
+$("#onglets").onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) aller(b.dataset.v); };
+function aller(v, arg) { vue = v; onglets(); ({ voyager, accueillir, passeport, fiche, visite })[v](arg); scrollTo({ top: 0, behavior: "smooth" }); }
 
-function theme(i){P.theme=i;save();THEMES[i][1].forEach((c,k)=>document.documentElement.style.setProperty(VAR[k],c));document.documentElement.style.colorScheme=i===3?"light":"dark";
- $("themes").innerHTML=THEMES.map((t,k)=>`<button style="--c:linear-gradient(135deg,${t[1][0]} 50%,${t[1][6]} 50%)" class="${k===i?"on":""}" data-th="${k}" aria-label="Thème ${t[0]}" title="Thème ${t[0]}"></button>`).join("")}
-
-/* ---- le décor : une vraie salle, dessinée en vectoriel, aux couleurs du thème ---- */
-function decor(){const R=s=>{let x=hash(s);return()=>((x=Math.imul(x^x>>>15,2246822507)>>>0)%1e4)/1e4};const r=R("etoiles");
- let et="";for(let i=0;i<110;i++){const x=-1400+r()*3800,y=44+r()*250,a=.25+r()*.6,s=r()<.08;et+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r()*1.1+.4).toFixed(1)}" fill="#fff" opacity="${a.toFixed(2)}"${s?` class="scint" style="animation-delay:${(r()*3).toFixed(1)}s"`:""}/>`}
- let mont="";for(let x=-1500;x<=2500;x+=230)mont+=`<rect x="${x}" y="36" width="10" height="310" fill="var(--carte)"/><rect x="${x+2}" y="36" width="2" height="310" fill="var(--trait)"/>`;
- let lampes="";for(let x=-1300;x<=2300;x+=460)lampes+=`<polygon points="${x-14},0 ${x+14},0 ${x+150},470 ${x-150},470" fill="url(#cone)"/><rect x="${x-20}" y="0" width="40" height="6" rx="3" fill="var(--accent2)" opacity=".8"/>`;
- $("decor").innerHTML=`<defs>
-  <linearGradient id="mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fond2)"/><stop offset="1" stop-color="var(--fond)"/></linearGradient>
-  <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#01020a"/><stop offset=".7" stop-color="#050a1c"/><stop offset="1" stop-color="color-mix(in srgb,var(--accent) 35%,#050a1c)"/></linearGradient>
-  <radialGradient id="planete" cx=".42" cy=".08" r=".75"><stop offset="0" stop-color="var(--accent2)"/><stop offset=".25" stop-color="var(--accent)"/><stop offset=".75" stop-color="color-mix(in srgb,var(--accent) 30%,#03040a)"/><stop offset="1" stop-color="#03040a"/></radialGradient>
-  <linearGradient id="bandes" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent2)" stop-opacity=".14"/><stop offset="1" stop-color="var(--accent2)" stop-opacity="0"/></linearGradient>
-  <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--carte)"/><stop offset="1" stop-color="var(--fond)"/></linearGradient>
-  <linearGradient id="reflet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
-  <linearGradient id="vitre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".06"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="comptoir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--carte)"/><stop offset="1" stop-color="var(--fond2)"/></linearGradient>
-  <linearGradient id="fondGuichet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in srgb,var(--accent) 18%,var(--fond2))"/><stop offset="1" stop-color="var(--fond2)"/></linearGradient>
-  <clipPath id="baie"><rect x="-1500" y="36" width="4000" height="310"/></clipPath>
-  <clipPath id="ouverture"><rect x="396" y="232" width="208" height="214" rx="10"/></clipPath>
- </defs>
- <rect x="-1500" y="-200" width="4000" height="1100" fill="url(#mur)"/>
- <g clip-path="url(#baie)">
-  <rect x="-1500" y="36" width="4000" height="310" fill="url(#ciel)"/>${et}
-  <circle cx="820" cy="96" r="22" fill="color-mix(in srgb,var(--accent2) 40%,#cfd8e6)" opacity=".55"/><circle cx="828" cy="90" r="22" fill="#050a1c" opacity=".55"/>
-  <ellipse cx="500" cy="1030" rx="1300" ry="760" fill="url(#planete)"/>
-  <ellipse cx="500" cy="1030" rx="1300" ry="760" fill="none" stroke="var(--accent2)" stroke-width="5" opacity=".55"/>
-  <ellipse cx="500" cy="1030" rx="1312" ry="772" fill="none" stroke="var(--accent2)" stroke-width="16" opacity=".12"/>
-  <ellipse cx="500" cy="300" rx="1500" ry="26" fill="url(#bandes)"/>
-  <ellipse cx="500" cy="236" rx="1650" ry="40" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
-  <g class="vaisseau"><g transform="translate(300 122)" fill="color-mix(in srgb,var(--encre) 70%,transparent)"><path d="M0 6 L46 0 L60 6 L46 12 Z"/><rect x="10" y="-3" width="16" height="4" rx="2"/><circle cx="62" cy="6" r="2.4" fill="var(--accent2)" class="scint"/></g></g>
- </g>
- ${mont}
- <rect x="-1500" y="28" width="4000" height="10" fill="var(--carte)"/><rect x="-1500" y="344" width="4000" height="12" fill="var(--carte)"/><rect x="-1500" y="344" width="4000" height="2" fill="var(--accent2)" opacity=".45"/>
- ${lampes}
- <rect x="-1500" y="470" width="4000" height="500" fill="url(#sol)"/>
- <rect x="-1500" y="470" width="4000" height="2" fill="var(--trait)"/>
- <rect x="-1500" y="472" width="4000" height="140" fill="url(#reflet)" opacity=".7"/>
- <ellipse cx="500" cy="540" rx="300" ry="34" fill="#000" opacity=".35"/>
- <g id="tableau" transform="translate(350 70)"><rect x="40" y="-120" width="4" height="122" fill="var(--trait)"/><rect x="256" y="-120" width="4" height="122" fill="var(--trait)"/>
-  <rect x="0" y="0" width="300" height="106" rx="10" fill="#05070c" stroke="var(--trait)" stroke-width="3"/>
-  <text x="16" y="24" font-family="Sora,sans-serif" font-weight="700" font-size="13" letter-spacing="3" fill="var(--accent2)">DÉPARTS</text>
-  <g id="lignesTab" font-family="'Space Mono',monospace" font-size="12.5"></g></g>
- <g id="poteaux" fill="var(--trait)"><rect x="216" y="418" width="8" height="70" rx="3"/><rect x="776" y="418" width="8" height="70" rx="3"/><rect x="206" y="484" width="28" height="6" rx="3"/><rect x="766" y="484" width="28" height="6" rx="3"/><path d="M224 428 Q 260 452 300 440" stroke="var(--accent)" stroke-width="5" fill="none"/><path d="M776 428 Q 740 452 700 440" stroke="var(--accent)" stroke-width="5" fill="none"/></g>
- <g id="guichet">
-  <rect x="362" y="196" width="276" height="270" rx="16" fill="var(--carte)" stroke="var(--trait)" stroke-width="3"/>
-  <rect x="396" y="232" width="208" height="214" rx="10" fill="url(#fondGuichet)"/>
-  <g clip-path="url(#ouverture)"><rect x="396" y="390" width="208" height="60" fill="#000" opacity=".2"/><g class="rei-g" id="reiG"><image id="reiImg" x="396" y="238" width="208" height="250" style="image-rendering:pixelated"/></g></g>
-  <rect x="396" y="232" width="208" height="214" rx="10" fill="url(#vitre)"/>
-  <rect x="396" y="232" width="208" height="214" rx="10" fill="none" stroke="var(--trait)" stroke-width="6"/>
-  <rect x="420" y="174" width="160" height="36" rx="10" fill="#05070c" stroke="var(--accent)" stroke-width="2"/>
-  <text x="500" y="198" text-anchor="middle" font-family="Sora,sans-serif" font-weight="700" font-size="16" letter-spacing="5" fill="var(--accent2)">VISAS</text>
- </g>
- <g id="comptoir">
-  <rect x="296" y="430" width="408" height="16" rx="6" fill="color-mix(in srgb,var(--accent) 55%,var(--carte))"/>
-  <rect x="296" y="430" width="408" height="3" rx="1.5" fill="var(--accent2)" opacity=".8"/>
-  <rect x="306" y="446" width="388" height="78" fill="url(#comptoir)"/>
-  <rect x="306" y="446" width="388" height="78" fill="none" stroke="var(--trait)" stroke-width="2"/>
-  <rect x="440" y="474" width="120" height="3" rx="1.5" fill="var(--accent)"/>
-  <text x="500" y="500" text-anchor="middle" font-family="Sora,sans-serif" font-size="10" letter-spacing="4" fill="var(--doux)">NEXUS · ACCUEIL</text>
-  <g transform="translate(322 410)"><rect width="58" height="22" rx="2" fill="#f3efe6" transform="rotate(-4)"/><rect x="3" y="-4" width="58" height="22" rx="2" fill="#fbf8f1" transform="rotate(3)"/><rect x="12" y="2" width="30" height="2" fill="#999"/><rect x="12" y="8" width="22" height="2" fill="#999"/></g>
-  <g class="tamp-g" id="tampG"><rect x="624" y="380" width="10" height="26" rx="4" fill="var(--doux)"/><circle cx="629" cy="378" r="9" fill="var(--doux)"/><rect x="610" y="404" width="38" height="18" rx="4" fill="var(--accent)"/><rect x="608" y="420" width="42" height="8" rx="2" fill="#05070c"/></g>
- </g>`;
- tableau();cadrer()}
-function tableau(){const L=ST.slice(0,4).map(s=>{const v=P.visas[s.slug];return[s.nom.toUpperCase().slice(0,18),actif(s)?["VISA OK","#7fe3a0"]:v&&v.statut==="demande"?["ATTENTE","#ffd27a"]:["OUVERT","var(--doux)"]]});
- const g=document.getElementById("lignesTab");if(g)g.innerHTML=L.map((l,i)=>`<text x="16" y="${48+i*17}" fill="#dfe8ff">${esc(l[0])}</text><text x="284" y="${48+i*17}" text-anchor="end" fill="${l[1][1]}">${l[1][0]}</text>`).join("")}
-// téléphone : on recadre sur le guichet ; grand écran : on montre toute la salle
-function cadrer(){const st=$("stage").getBoundingClientRect(),ratio=st.width/st.height,d=$("decor");
- // grand écran : toute la salle, le guichet un peu à gauche pour laisser la place aux réponses ; téléphone : on s'approche du guichet
- if(ratio>1000/620){d.setAttribute("viewBox",innerWidth>=900?"110 0 1000 620":"0 0 1000 620");d.setAttribute("preserveAspectRatio","xMidYMax meet")}
- else if(ratio<.9){d.setAttribute("viewBox","250 40 500 520");d.setAttribute("preserveAspectRatio","xMidYMid slice")}
- else{d.setAttribute("viewBox","0 0 1000 620");d.setAttribute("preserveAspectRatio","xMidYMid slice")}couvre()}
-addEventListener("resize",cadrer);
-
-/* ---- Rei parle ---- */
-let tape=0,plein="",fin=null;
-function dire(t,expr="sourire",choix=null){clearInterval(tape);const src=REI[expr]||REI.neutre;$("reiImg").setAttribute("href",src);$("mrei").src=src;
- const g=$("reiG");g.classList.remove("hop");void g.getBBox();requestAnimationFrame(()=>g.classList.add("hop"));
- $("choix").hidden=true;$("suite").hidden=true;plein=t.replace(/\*([^*]+)\*/g,"<em>$1</em>");fin=choix;
- const brut=t.replace(/\*([^*]+)\*/g,"$1");let i=0;const p=$("txt");
- if(matchMedia("(prefers-reduced-motion: reduce)").matches)return montrer();
- tape=setInterval(()=>{i+=2;p.textContent=brut.slice(0,i);if(i>=brut.length)montrer()},16)}
-function montrer(){clearInterval(tape);tape=0;$("txt").innerHTML=plein;const c=fin;if(!c)return;
- $("choix").innerHTML=c.map((x,i)=>`<button data-c="${i}" class="${x.essai?"essai":""}">${x.t}${x.s?` <small>${x.s}</small>`:""}</button>`).join("");$("choix").hidden=false;couvre()}
-$("dialogue").onclick=()=>{if(tape)montrer()};
-$("choix").onclick=e=>{const b=e.target.closest("[data-c]");if(b)fin[+b.dataset.c].f()};
-
-// quand un panneau cache Rei au guichet, elle passe dans la bulle
-function couvre(){const p=$("panneau"),v=$("visite"),ri=$("reiImg");if(!ri)return;const r=ri.getBoundingClientRect();
- const cache=!v.hidden||(!p.hidden&&p.getBoundingClientRect().bottom>r.top+r.height*.3);$("app").classList.toggle("ouvert",cache)}
-const panneau=h=>{const p=$("panneau");if(h==null){p.hidden=true;p.innerHTML="";couvre();return p}p.innerHTML=h;p.hidden=false;p.scrollTop=0;couvre();return p};
-function clac(){const t=$("tampG");t.classList.add("clac");setTimeout(()=>t.classList.remove("clac"),180)}
-
-/* ---- le guichet ---- */
-function accueil(bonjour){panneau(null);$("visite").hidden=true;couvre();tableau();
- const exp=ST.find(s=>actif(s)&&reste(P.visas[s.slug])<1728e5);
- const C=[{t:"Je veux voyager.",f:voyager},{t:"Recevoir des visiteurs.",s:P.file.length?`(${P.file.length})`:"",f:guichet},{t:"Mon passeport.",f:passeport}];
- if(exp)C.unshift({t:"Prolonger mon visa.",s:exp.nom,f:()=>prolonger(exp)});
- C.push({t:"Laisse tomber.",f:()=>dire("*Elle retourne à son tournevis.* OK ! Je bouge pas d'ici.","neutre",[{t:"En fait, si…",f:()=>accueil(false)}])});
- dire(exp?`Au fait : ton visa pour ${exp.nom} expire dans ${mot(reste(P.visas[exp.slug]))}. Qu'est-ce que je peux faire pour toi ?`:bonjour===false?"Autre chose ?":"Bienvenue au terminal ! Qu'est-ce que je peux faire pour toi ?","sourire",C)}
-
-/* ---- voyager ---- */
-let q="";
-function carteSt(s){const v=P.visas[s.slug];const vz=actif(s)?"Visa OK":v&&v.statut==="demande"?"En attente":v&&v.statut==="refuse"?"Refusé":"";
- return`<button class="st" data-st="${s.slug}" style="${pv(s)}"><span class="ban"></span><span class="av">${esc(s.emb)}</span>${vz?`<span class="vz">${vz}</span>`:""}<span class="tx"><h3>${esc(s.nom)}</h3><p>${esc(s.artiste)} · ${esc(s.acc)}</p></span></button>`}
-function liste(){const t=q.trim().toLowerCase(),L=ST.filter(s=>!t||[s.nom,s.artiste,s.acc,s.theme].join(" ").toLowerCase().includes(t));
- return L.length?L.map(carteSt).join(""):`<p class="vide">Aucune Station ne répond à « ${esc(q)} ».</p>`}
-function voyager(){const p=panneau(`<label class="chercher">${ic("chercher")}<input id="q" value="${esc(q)}" placeholder="Chercher une Station, un artiste, un genre" aria-label="Chercher une Station"></label><div class="dest" id="dest">${liste()}</div>`);
- p.querySelector("#q").oninput=e=>{q=e.target.value;$("dest").innerHTML=liste()};
- dire("Où tu veux aller ? Touche une Station.","sourire",[{t:"Retour.",f:()=>accueil(false)}])}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b)destination(ST.find(s=>s.slug===b.dataset.st));const t=e.target.closest("[data-th]");if(t){theme(+t.dataset.th)}});
-function destination(s){const v=P.visas[s.slug];
- if(actif(s))return dire(`T'as déjà un visa pour ${s.nom} : ${nv(v.niveau)[2]}, encore ${mot(reste(v))}. On embarque ?`,"heureuse",[{t:"Embarquer !",f:()=>embarquer(s)},{t:"Autre destination.",f:voyager}]);
- if(v&&v.statut==="demande")return attente(s);
- panneau(`<div class="dest" style="max-width:340px;margin:0 auto">${carteSt(s)}</div>`);
- const d={};const intro=v&&v.statut==="refuse"?`${s.artiste} avait refusé ta dernière demande. Tu peux réessayer. Qu'est-ce que tu veux y faire ?`:`${s.nom}, la Station de ${s.artiste} ! Qu'est-ce que tu veux y faire ?`;
- dire(intro,"surprise",[...NIV.map(n=>({t:n[1]+".",f:()=>{d.niveau=n[0];duree()}})),{t:"Autre destination.",f:voyager}]);
- function duree(){dire("Et tu restes combien de temps ?","sourire",[...DUR.map(n=>({t:n[1]+".",f:()=>{d.duree=n[0];recap()}})),{t:"Retour.",f:()=>destination(s)}])}
- function recap(){visa(s,d,false);dire(`Je résume : ${nv(d.niveau)[2]}, ${du(d.duree)[2]}. J'envoie ta demande à ${s.artiste} ? C'est l'artiste qui tamponne.`,"neutre",[{t:"Envoyer la demande.",f:()=>{P.visas[s.slug]={...d,statut:"demande"};save();tableau();attente(s,true)}},{t:"Changer.",f:()=>destination(s)}])}}
-function attente(s,neuf){visa(s,P.visas[s.slug],false);
- dire(neuf?`C'est parti ! Ta demande est chez ${s.artiste}. Je te préviens dès qu'il y a le tampon.`:`Ta demande pour ${s.nom} attend encore le tampon de ${s.artiste}.`,neuf?"heureuse":"neutre",
- [{t:"Essai : l'artiste tamponne",essai:1,f:()=>tamponner(s)},{t:"Essai : l'artiste refuse",essai:1,f:()=>{P.visas[s.slug]={...P.visas[s.slug],statut:"refuse"};save();tableau();panneau(null);dire(`${s.artiste} a dit non, cette fois. Ça arrive ! Tu pourras redemander plus tard.`,"serieuse",[{t:"Autre destination.",f:voyager},{t:"Revenir au guichet.",f:()=>accueil(false)}])}},{t:"Revenir au guichet.",f:()=>accueil(false)}])}
-function tamponner(s){const v=P.visas[s.slug],w={...v,statut:"actif",debut:now()};delete w.prol;w.fin=du(w.duree)[3]?now()+du(w.duree)[3]:null;P.visas[s.slug]=w;
- if(!P.tps.some(t=>t.slug===s.slug))P.tps.push({slug:s.slug,date:now()});save();tableau();clac();visa(s,w,true);
- dire(`*Clac !* Tamponné ! ${s.artiste} t'ouvre sa Station. On embarque ?`,"heureuse",[{t:"Embarquer !",f:()=>embarquer(s)},{t:"Plus tard.",f:()=>accueil(false)}])}
-function prolonger(s){P.visas[s.slug]={...P.visas[s.slug],statut:"demande",prol:1};save();tableau();visa(s,P.visas[s.slug],false);
- dire(`Je demande à ${s.artiste} de prolonger. En attendant, ton visa actuel reste valable.`,"sourire",[{t:"Essai : l'artiste prolonge",essai:1,f:()=>tamponner(s)},{t:"Revenir au guichet.",f:()=>accueil(false)}])}
-function plusAcces(s,niv){P.visas[s.slug]={...P.visas[s.slug],niveau:niv,statut:"demande"};save();tableau();$("visite").hidden=true;visa(s,P.visas[s.slug],false);
- dire(`J'envoie à ${s.artiste} ta demande pour ${nv(niv)[2]}. Ton visa actuel tient jusqu'à sa réponse.`,"sourire",[{t:"Essai : l'artiste tamponne",essai:1,f:()=>tamponner(s)},{t:"Revenir au guichet.",f:()=>accueil(false)}])}
-
-/* ---- visa, tampons, passeport ---- */
-function tamponSvg(s,date,t=140){const h=hash(s.slug),f=h%4,r=(h>>4)%30-15,id="p"+h.toString(36)+t;
- const pt=(a,R)=>(50+R*Math.cos(a)).toFixed(1)+","+(50+R*Math.sin(a)).toFixed(1),poly=(n,R,o=0)=>Array.from({length:n},(_,i)=>pt(i/n*Math.PI*2+o,R)).join(" ");
- const bord=f===0?'<circle cx="50" cy="50" r="46"/>':f===1?`<polygon points="${poly(8,47,Math.PI/8)}"/>`:f===2?`<polygon points="${poly(6,47)}"/>`:`<polygon points="${Array.from({length:48},(_,i)=>pt(i/48*Math.PI*2,i%2?43:48)).join(" ")}"/>`;
- return`<svg viewBox="0 0 100 100" width="${t}" height="${t}" style="color:${s.c[1]};rotate:${r}deg" role="img" aria-label="Tampon de ${esc(s.nom)}"><defs><path id="${id}" d="M50,50 m-34,0 a34,34 0 1,1 68,0 a34,34 0 1,1 -68,0"/></defs><g fill="none" stroke="currentColor" stroke-width="2.6">${bord}<circle cx="50" cy="50" r="38" stroke-width="1"/></g><text font-size="7.4" fill="currentColor" letter-spacing="1.2" font-family="monospace"><textPath href="#${id}" startOffset="2%">${esc(s.nom.toUpperCase().slice(0,26))} · NEXUS ·</textPath></text><text x="50" y="57" text-anchor="middle" font-size="22" fill="currentColor" font-weight="700" font-family="serif">${esc(s.emb)}</text><text x="50" y="70" text-anchor="middle" font-size="6" fill="currentColor" font-family="monospace">${quand(date)}</text></svg>`}
-const ident=`<div class="ident"><span class="ph">T</span><div><b>Toi</b><small>Station de départ : la tienne</small></div></div>`;
-function visa(s,v,tamp){panneau(`<div class="pass"><div class="pg"><h3>Passeport · Nexus</h3>${ident}</div><div class="pg" style="${pv(s)}"><h3>Visa · ${esc(s.nom)}</h3>
- <div class="ligne"><span>Artiste</span><b>${esc(s.artiste)}</b></div><div class="ligne"><span>Pour</span><b>${esc(nv(v.niveau)[2])}</b></div><div class="ligne"><span>Durée</span><b>${esc(du(v.duree)[2])}</b></div>
- <div class="case">${tamp?tamponSvg(s,v.debut||now()):"Ici, le tampon de l'artiste"}</div></div></div>`)}
-function passeport(){const n=P.tps.length,A=ST.filter(actif);
- panneau(`<div class="pass"><div class="pg"><h3>Passeport · Nexus</h3>${ident}<div style="margin-top:12px">${A.map(s=>`<div class="ligne"><span>${esc(s.nom)} · ${esc(nv(P.visas[s.slug].niveau)[2])}</span><b>${mot(reste(P.visas[s.slug]))}</b></div>`).join("")||'<div class="ligne"><span>Aucun visa en cours</span></div>'}</div></div>
- <div class="pg"><h3>Tampons</h3><div class="tps">${P.tps.map(t=>tamponSvg(ST.find(s=>s.slug===t.slug)||ST[0],t.date,92)).join("")||"<p>Pas encore de tampon.</p>"}</div></div></div>
- <div class="essai-t">Essai :<button data-e="av">Avancer de 6 jours</button><button data-e="mt">Revenir à aujourd'hui</button><button data-e="vd">Tout remettre au départ</button>${P.dec?`<span>+${Math.round(P.dec/864e5)} jours</span>`:""}</div>`).onclick=e=>{const b=e.target.closest("[data-e]");if(!b)return;
-  if(b.dataset.e==="av")P.dec+=6*864e5;if(b.dataset.e==="mt")P.dec=0;if(b.dataset.e==="vd"){semer();tableau();return accueil()}save();tableau();passeport()};
- dire(n?`${n} tampon${n>1?"s":""}, ${A.length} visa${A.length>1?"s":""} en cours. ${n>2?"Tu voyages beaucoup, toi !":"Ça commence à ressembler à quelque chose."}`:"Il est tout neuf ! Ton premier tampon, ce sera pour quelle Station ?","heureuse",[{t:"Je veux voyager.",f:voyager},{t:"Retour.",f:()=>accueil(false)}])}
-
-/* ---- recevoir des visiteurs ---- */
-const MOI={slug:"ta-station",nom:"Ta Station",emb:"✓",c:["#000","#3f86ff","#fff"]};
-function guichet(){const x=P.file[0];
- if(!x){panneau(null);return dire(`Personne au guichet pour l'instant.${P.venus.length?" En visite chez toi : "+P.venus.join(", ")+".":""}`,"neutre",[{t:"Mes notes reçues.",s:P.recues.length?`(${P.recues.length})`:"",f:notes},{t:"Ce que je cache.",f:cacher},{t:"Retour.",f:()=>accueil(false)}])}
- const s=ST.find(y=>y.slug===x.slug)||ST[0];
- panneau(`<div class="invite" style="${pv(s)}"><span class="av">${esc(s.emb)}</span><div><h3>${esc(x.nom)}</h3><span style="opacity:.75">${esc(s.nom)}</span><q>${esc(x.msg)}</q></div></div>`);
- const ok=niv=>{P.file.shift();P.venus.push(x.nom);if(rang(niv)>=1)P.recues.unshift({de:x.nom,date:now(),t:x.slug==="hana-sato"?"Merci pour le visa ! J'ai laissé deux idées sur la table commune.":"Merci de nous ouvrir ta Station."});save();clac();
-  panneau(`<div style="display:grid;place-items:center">${tamponSvg({...MOI,c:["",getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),""]},now(),140)}</div>`);
-  dire(`*Clac !* ${x.nom} peut venir : ${nv(niv)[2]}, ${du(x.duree)[2]}.`,"heureuse",P.file.length?[{t:"Suivant.",f:guichet},{t:"Retour.",f:()=>accueil(false)}]:[{t:"Mes notes reçues.",f:notes},{t:"Retour.",f:()=>accueil(false)}])};
- const C=[{t:"Tamponner.",f:()=>ok(x.niveau)}];if(x.niveau!=="regard")C.push({t:"Seulement regarder.",s:"moins d'accès",f:()=>ok("regard")});
- C.push({t:"Refuser.",f:()=>{P.file.shift();save();dire(`Je lui dis non, gentiment. ${x.nom} ne saura pas pourquoi.`,"serieuse",[{t:P.file.length?"Suivant.":"OK.",f:guichet}])}});
- dire(`${x.nom} veut venir chez toi. Demande : ${nv(x.niveau)[2]}, ${du(x.duree)[2]}.`,"surprise",C)}
-function notes(){panneau(`<div class="notes">${P.recues.map(n=>`<div class="note"><b>${esc(n.de)}</b> <small>· ${quand(n.date)}</small><p>${esc(n.t)}</p></div>`).join("")||'<p class="vide">Pas encore de note.</p>'}</div>`);
- dire(P.recues.length?`${P.recues.length} note${P.recues.length>1?"s":""} laissée${P.recues.length>1?"s":""} par tes visiteurs.`:"Personne n'a encore écrit.","sourire",[{t:"Retour.",f:()=>accueil(false)}])}
-function cacher(){const Z=[["born","Born X Burn","monde"],["sam","S.A.M","monde"],["fdm","Les Fonctionnaires de la Mort","monde"],["inbox","Mes brouillons","boite"],["manu","Mes manuscrits","livre"]];
- const r=()=>panneau(`<div class="zones">${Z.map(([k,n,i])=>`<button class="zone${P.mask.includes(k)?" ferme":""}" data-z="${k}" aria-pressed="${P.mask.includes(k)}">${ic(i)}<span>${esc(n)}</span><em>${P.mask.includes(k)?"Fermé":"Ouvert"}</em></button>`).join("")}</div>`).onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const i=P.mask.indexOf(b.dataset.z);i<0?P.mask.push(b.dataset.z):P.mask.splice(i,1);save();r()};
- r();dire("Touche ce que tu veux garder fermé. Même avec un visa, personne n'y entre.","serieuse",[{t:"C'est bon.",f:()=>accueil(false)}])}
-
-/* ---- embarquer, puis visiter ---- */
-function embarquer(s){panneau(null);const c=$("tcv"),x=c.getContext("2d");$("saut").hidden=false;$("choix").hidden=true;
- const S=Array.from({length:420},()=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random()})),t0=performance.now();let raf;
- const tic=t=>{const w=c.width=c.clientWidth*devicePixelRatio,h=c.height=c.clientHeight*devicePixelRatio,v=.004+Math.min(.03,(t-t0)/90000);x.fillStyle="rgba(1,1,4,.3)";x.fillRect(0,0,w,h);
-  for(const p of S){const pz=p.z;p.z-=v;if(p.z<=.01){p.x=(Math.random()-.5)*2;p.y=(Math.random()-.5)*2;p.z=1;continue}x.strokeStyle=p.z<.35?s.c[1]:"#fff";x.globalAlpha=Math.min(1,1.2-p.z);x.lineWidth=(1-p.z)*2.6*devicePixelRatio;x.beginPath();x.moveTo(w/2+p.x/pz*w*.4,h/2+p.y/pz*h*.4);x.lineTo(w/2+p.x/p.z*w*.4,h/2+p.y/p.z*h*.4);x.stroke()}x.globalAlpha=1;raf=requestAnimationFrame(tic)};
- raf=requestAnimationFrame(tic);const fini=()=>{cancelAnimationFrame(raf);clearTimeout(tm);$("saut").hidden=true;c.onclick=null;visiter(s,"oeuvres",true)};const tm=setTimeout(fini,2400);c.onclick=fini}
-const ONG=[["oeuvres","Ses œuvres","oeil",0],["ecrire","Lui écrire","plume",1],["coulisses","Coulisses","rideau",2],["ensemble","Table commune","mains",3]];
-function visiter(s,o,arrive){const v=P.visas[s.slug],r=rang(v.niveau),O=ONG.find(x=>x[0]===o),ouvert=r>=O[3];
- let corps="";
- if(!ouvert)corps=`<div class="verrou">${ic("cadenas")}<b>Ton visa n'ouvre pas cette porte</b><span style="opacity:.7">Il te faut « ${esc(NIV[O[3]][2])} ». Rei peut le demander pour toi.</span></div>`;
- else if(o==="oeuvres")corps=`<div class="couvs">${s.oeuvres.map((w,i)=>`<button class="couv"><img src="${couverture(s,w[0],w[1],i)}" alt=""><b>${esc(w[0])}</b><small>${esc(w[1])}</small></button>`).join("")}</div>${s.cache?`<p class="cache-n">${ic("cadenas")}${s.cache} endroit${s.cache>1?"s":""} fermé${s.cache>1?"s":""} par l'artiste, même aux visiteurs.</p>`:""}`;
- else if(o==="ecrire"){const mes=P.envoyees.filter(n=>n.slug===s.slug);corps=`<form class="ecrire" id="fNote"><textarea id="tNote" maxlength="600" placeholder="Un mot pour ${esc(s.artiste)} : ce qui t'a touché, une idée, une question…"></textarea><button class="btn p">Déposer la note</button></form>${mes.map(n=>`<div class="note" style="margin-top:10px;background:#0004;border-color:#ffffff22"><small>Déposée le ${quand(n.date)}</small><p>${esc(n.t)}</p></div>`).join("")}`}
- else if(o==="coulisses")corps=s.coulisses.map(c=>`<div class="brouillon">${ic("rideau")}<span style="flex:1"><b>${esc(c[0])}</b></span><i>${esc(c[1])}</i></div>`).join("");
- else{const T=[...s.table,...(P.table[s.slug]||[]).map(t=>["Toi",t,1])];corps=`<div class="table">${T.map((t,i)=>`<div class="post${t[2]?" moi":""}" style="--r:${(hash(t[1])%7)-3}deg"><b>${esc(t[0])}</b>${esc(t[1])}</div>`).join("")||'<p style="opacity:.7">La table est vide. Lance la première idée !</p>'}</div><form class="ecrire" id="fTable" style="margin-top:14px"><textarea id="tTable" maxlength="300" placeholder="Une idée à poser sur la table…" style="min-height:70px"></textarea><button class="btn p">Poser sur la table</button></form>`}
- const V=$("visite");V.style.cssText=pv(s);V.hidden=false;couvre();
- V.innerHTML=`<div class="v-hero"><small>${arrive?"Bienvenue sur":"Tu visites"}</small><div class="qui"><span class="av">${esc(s.emb)}</span><div><h2>${esc(s.nom)}</h2><p>${esc(s.artiste)} · ${esc(s.acc)}</p></div></div></div>
- <nav class="v-onglets">${ONG.map(x=>`<button data-v="${x[0]}" class="${x[0]===o?"on":""}${r>=x[3]?"":" ferme"}">${ic(r>=x[3]?x[2]:"cadenas")}${x[1]}</button>`).join("")}</nav><div class="v-corps">${corps}</div>`;
- V.querySelector(".v-onglets").onclick=e=>{const b=e.target.closest("[data-v]");if(b)visiter(s,b.dataset.v)};
- const fN=$("fNote");if(fN)fN.onsubmit=e=>{e.preventDefault();const t=$("tNote").value.trim();if(!t)return;P.envoyees.unshift({slug:s.slug,date:now(),t});save();visiter(s,"ecrire");dire(`Note déposée dans la boîte de ${s.artiste}. Elle la lira à son retour dans l'Atelier.`,"heureuse",fin)};
- const fT=$("fTable");if(fT)fT.onsubmit=e=>{e.preventDefault();const t=$("tTable").value.trim();if(!t)return;(P.table[s.slug]=P.table[s.slug]||[]).push(t);save();visiter(s,"ensemble")};
- const C=[{t:"Revenir au terminal.",f:()=>accueil(false)}];if(!ouvert)C.unshift({t:`Demander « ${NIV[O[3]][2]} ».`,f:()=>plusAcces(s,NIV[O[3]][0])});
- const msg=arrive?`*Dans l'oreillette.* T'es arrivé·e ! Ton visa : ${nv(v.niveau)[2]}, encore ${mot(reste(v))}. Les portes avec un cadenas, il ne les ouvre pas.`:!ouvert?`Fermé pour ton visa. Je peux demander plus d'accès à ${s.artiste}.`:{oeuvres:`Ses œuvres. Tout ce que ${s.artiste} montre au public, et à toi.`,ecrire:`Ce que tu écris ici arrive dans la boîte de ${s.artiste}.`,coulisses:"Les coulisses : ce qui n'est pas encore sorti. Motus !",ensemble:"La table commune : ce que vous préparez ensemble."}[o];
- dire(msg,arrive?"heureuse":ouvert?"sourire":"serieuse",C)}
-
-theme(P.theme||0);decor();accueil();
+/* ---- voyager : chercher une Station ---- */
+function liste() { const t = q.trim().toLowerCase(), L = ST.filter((s) => !t || [s.nom, s.art, s.genre, TH[s.th][0]].join(" ").toLowerCase().includes(t));
+  return L.length ? L.map((s) => `<button class="st" data-s="${s.id}"><span class="ban" style="background-image:url(${img(s.ban)})">${etatTag(s)}</span><span class="corps">${avs(s)}<span><h3>${esc(s.nom)}</h3><small>${esc(s.art)} · ${esc(s.genre)}</small><span class="th"><i style="--a:${TH[s.th][1]};--b:${TH[s.th][2]}"></i>Thème ${TH[s.th][0]}</span></span></span></button>`).join("") : `<p class="note">Aucune Station ne répond à « ${esc(q)} ».</p>`; }
+function voyager() {
+  const exp = ST.find((s) => actif(s) && reste(P.visas[s.id]) < 1728e5);
+  dire(exp ? `Ton visa pour ${exp.nom} expire dans ${mot(reste(P.visas[exp.id]))}. Ouvre sa fiche pour le prolonger.` : "Où tu veux aller ? Touche une Station pour voir sa fiche et demander un visa.", exp ? "serieuse" : "sourire");
+  $("#vue").innerHTML = `<div class="cherche"><input class="in" id="q" value="${esc(q)}" placeholder="Chercher une Station, un artiste, un genre" aria-label="Chercher une Station"></div><div class="grid g3" id="liste">${liste()}</div>`;
+  $("#vue").onclick = null; $("#q").oninput = (e) => { q = e.target.value; $("#liste").innerHTML = liste(); };
 }
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (b) aller("fiche", b.dataset.s); });
+
+/* ---- la fiche d'une Station : demander, attendre, prolonger, entrer ---- */
+const choixVisa = { niveau: "regard", duree: "7j" };
+function fiche(id) {
+  const s = sOf(id), v = P.visas[id]; let corps = "";
+  if (actif(s)) { const m = reste(v);
+    corps = `<div class="etat${m < 1728e5 ? " alerte" : ""}">${etatTag(s)}<span style="flex:1">${esc(nv(v.niveau)[1])} · ${v.duree === "resident" ? "carte de résident" : "encore " + mot(m)}</span>${m < 1728e5 ? `<button class="btn ghost sm" data-a="prolonger">Demander une prolongation</button>` : ""}</div>
+      <div class="row"><button class="btn" data-a="entrer">${ic("avion")}Entrer dans la Station</button>${rg(v.niveau) < 3 ? `<button class="btn ghost" data-a="plus">Demander plus d'accès</button>` : ""}</div>`;
+    dire(m < 1728e5 ? `Ton visa expire bientôt. Tu peux demander à ${s.art} de le prolonger.` : `T'as un visa pour ${s.nom}. On y va ?`, "heureuse"); }
+  else if (v && v.statut === "demande") {
+    corps = `<div class="etat"><span class="tag" style="--c:#e2a45c">En attente</span><span style="flex:1">Ta demande (${esc(nv(v.niveau)[1])}, ${esc(du(v.duree)[1])}) est chez ${esc(s.art)}.</span></div>
+      <div class="row"><span class="essai">Essai :</span><button class="btn sm" data-a="ok">L'artiste tamponne</button><button class="btn ghost sm" data-a="non">L'artiste refuse</button></div>`;
+    dire(`Ta demande attend le tampon de ${s.art}. Je te préviens dès qu'il arrive.`, "neutre"); }
+  else {
+    corps = `${v && v.statut === "refuse" ? `<p class="note">${esc(s.art)} avait refusé ta dernière demande. Tu peux réessayer.</p>` : ""}
+      <label class="f">Ce que tu veux faire</label><div class="choix">${NIV.map((n) => `<button class="opt${choixVisa.niveau === n[0] ? " on" : ""}" data-n="${n[0]}">${ic(n[3])}<span><b>${n[1]}</b><small>${n[2]}</small></span></button>`).join("")}</div>
+      <label class="f">Combien de temps</label><div class="row">${DUR.map((d) => `<button class="chip${choixVisa.duree === d[0] ? " on" : ""}" data-d="${d[0]}">${d[1]}</button>`).join("")}</div>
+      <label class="f">Un mot pour ${esc(s.art)} (facultatif)<textarea class="in" id="mot" maxlength="300" placeholder="Pourquoi tu aimerais venir"></textarea></label>
+      <div class="row"><button class="btn" data-a="demander">Demander un visa</button></div>`;
+    dire(`${s.nom}, la Station de ${s.art}. Choisis ce que tu veux y faire : c'est ${s.art} qui décide.`, "surprise"); }
+  $("#vue").innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn ghost sm" data-a="retour">← Toutes les Stations</button></div>
+    <article class="panel fiche"><div class="ban" style="background-image:url(${img(s.ban)})"></div><div class="tete">${avs(s)}<div><h2>${esc(s.nom)}</h2><small class="muted">${esc(s.art)} · ${esc(s.genre)} · thème ${TH[s.th][0]}</small></div></div><div class="pad">${corps}</div></article>`;
+  $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.n) { choixVisa.niveau = b.dataset.n; return fiche(id); } if (b.dataset.d) { choixVisa.duree = b.dataset.d; return fiche(id); }
+    const a = b.dataset.a;
+    if (a === "retour") aller("voyager");
+    if (a === "demander") { P.visas[id] = { ...choixVisa, statut: "demande" }; save(); toast(`Demande envoyée à ${s.art}`); fiche(id); }
+    if (a === "ok") { const w = { ...P.visas[id], statut: "actif", debut: now() }; w.fin = du(w.duree)[2] ? now() + du(w.duree)[2] : null; P.visas[id] = w; if (!P.tps.some((t) => t.id === id)) P.tps.push({ id, d: now(), neuf: 1 }); save(); toast("Clac ! Visa tamponné"); fiche(id); }
+    if (a === "non") { P.visas[id] = { ...P.visas[id], statut: "refuse" }; save(); fiche(id); }
+    if (a === "prolonger") { P.visas[id] = { ...P.visas[id], statut: "demande" }; save(); toast("Demande de prolongation envoyée"); fiche(id); }
+    if (a === "plus") { choixVisa.niveau = NIV[rg(P.visas[id].niveau) + 1][0]; choixVisa.duree = P.visas[id].duree; delete P.visas[id]; save(); fiche(id); }
+    if (a === "entrer") embarquer(s);
+  };
+}
+
+/* ---- l'embarquement, puis la visite dans le thème de la Station ---- */
+function embarquer(s) {
+  const t = el("div", { className: "trip", style: `background-image:url(${img(s.ban)})` }, el("div", { className: "card glass", html: `<img src="${MINA}" alt="Mina"><div><b class="k">Mina · au micro</b><p style="margin-top:4px">Cap sur ${esc(s.nom)}. À l'arrivée, la Station vous accueille dans son thème : ${TH[s.th][0]}.</p></div>` }));
+  document.body.append(t); const fin = () => { t.remove(); aller("visite", { id: s.id, o: "oeuvres", arrive: 1 }); }; const tm = setTimeout(fin, 1900); t.onclick = () => { clearTimeout(tm); fin(); };
+}
+const ONG = [["oeuvres", "Ses œuvres", "oeil", 0], ["ecrire", "Lui écrire", "plume", 1], ["coulisses", "Coulisses", "rideau", 2], ["ensemble", "Table commune", "mains", 3]];
+function visite({ id, o, arrive }) {
+  const s = sOf(id), v = P.visas[id], r = rg(v.niveau), O = ONG.find((x) => x[0] === o), ouvert = r >= O[3];
+  let corps;
+  if (!ouvert) corps = `<div class="verrou">${ic("cadenas")}<b>Ton visa n'ouvre pas cette porte</b><span class="muted">Il faut le niveau « ${esc(NIV[O[3]][1])} ».</span><button class="btn sm" data-a="plus">Demander plus d'accès</button></div>`;
+  else if (o === "oeuvres") corps = `<div class="oeuvres">${s.oe.map(([t, g, i]) => `<div class="o"><i style="background-image:url(${img(i)})"></i><b>${esc(t)}</b><small>${esc(g)}</small></div>`).join("")}</div>${s.cache ? `<p class="small muted" style="margin-top:14px;display:flex;gap:8px;align-items:center">${ic("cadenas")}${s.cache} endroit${s.cache > 1 ? "s" : ""} gardé${s.cache > 1 ? "s" : ""} fermé${s.cache > 1 ? "s" : ""} par l'artiste.</p>` : ""}`;
+  else if (o === "ecrire") corps = `<label class="f">Une note pour ${esc(s.art)}<textarea class="in" id="tn" maxlength="600" placeholder="Ce qui t'a touché, une idée, une question…"></textarea></label><div class="row" style="margin-top:10px"><button class="btn" data-a="note">Déposer la note</button></div>${P.envoyees.filter((n) => n.id === id).map((n) => `<div class="ligne" style="margin-top:10px"><span>${esc(n.t)}</span><small class="muted">${quand(n.d)}</small></div>`).join("")}`;
+  else if (o === "coulisses") corps = s.co.map((c) => `<div class="ligne">${ic("rideau")}<span>${esc(c)}</span><span class="tag">En cours</span></div>`).join("");
+  else { const T = [...s.table, ...(P.table[id] || []).map((t) => ["Toi", t, 1])]; corps = `<div class="postits">${T.map((t) => `<div class="postit${t[2] ? " moi" : ""}"><b>${esc(t[0])}</b>${esc(t[1])}</div>`).join("") || '<p class="muted">La table est vide.</p>'}</div><label class="f" style="margin-top:14px">Une idée à poser sur la table<textarea class="in" id="tt" maxlength="300" style="min-height:70px"></textarea></label><div class="row" style="margin-top:10px"><button class="btn" data-a="poser">Poser sur la table</button></div>`; }
+  $("#vue").innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn ghost sm" data-a="partir">← Revenir</button><span class="small muted">Visa ${esc(nv(v.niveau)[1])} · ${mot(reste(v))}</span></div>
+    <article class="visite" data-th="${s.th}"><div class="ban" style="background-image:url(${img(s.ban)})"></div><div class="tete">${avs(s)}<div><p class="k">${arrive ? "Bienvenue sur" : "Tu visites"}</p><h2>${esc(s.nom)}</h2><small class="muted">${esc(s.art)} · ${esc(s.genre)}</small></div></div>
+    <nav class="onglets">${ONG.map((x) => `<button class="chip${x[0] === o ? " on" : ""}${r >= x[3] ? "" : " ferme"}" data-o="${x[0]}">${ic(r >= x[3] ? x[2] : "cadenas")}${x[1]}</button>`).join("")}</nav><div class="corps">${corps}</div></article>`;
+  dire(arrive ? `T'es arrivé·e ! La Station s'affiche dans son propre thème. Les portes avec un cadenas, ton visa ne les ouvre pas.` : ouvert ? { oeuvres: `Ce que ${s.art} montre aux visiteurs.`, ecrire: `Ta note arrive dans la boîte de ${s.art}.`, coulisses: "Ce qui n'est pas encore sorti. Motus !", ensemble: "Ce que vous préparez ensemble." }[o] : `Fermé pour ton visa. Je peux demander plus d'accès à ${s.art}.`, arrive ? "heureuse" : ouvert ? "sourire" : "serieuse");
+  $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.o) return visite({ id, o: b.dataset.o });
+    const a = b.dataset.a;
+    if (a === "partir") aller("voyager");
+    if (a === "plus") { choixVisa.niveau = NIV[O[3]][0]; choixVisa.duree = v.duree; delete P.visas[id]; save(); aller("fiche", id); }
+    if (a === "note") { const t = $("#tn").value.trim(); if (!t) return; P.envoyees.unshift({ id, d: now(), t }); save(); toast(`Note déposée chez ${s.art}`); visite({ id, o }); }
+    if (a === "poser") { const t = $("#tt").value.trim(); if (!t) return; (P.table[id] = P.table[id] || []).push(t); save(); visite({ id, o }); }
+  };
+}
+
+/* ---- accueillir : tamponner, refuser, lire ses notes, fermer des endroits ---- */
+function accueillir() {
+  const Z = [["born", "Born X Burn", "monde"], ["sam", "S.A.M", "monde"], ["inbox", "Mes brouillons", "boite"], ["manu", "Mes manuscrits", "livret"]];
+  dire(P.file.length ? `${P.file.length} artiste${P.file.length > 1 ? "s" : ""} attend${P.file.length > 1 ? "ent" : ""} ton tampon. Tu peux changer ce qu'ils pourront faire avant de tamponner.` : "Personne au guichet pour l'instant.", P.file.length ? "surprise" : "neutre");
+  $("#vue").innerHTML = `<section style="margin-top:0"><h2>Demandes de visa</h2>${P.file.map((x, i) => { const s = sOf(x.id); return `<article class="panel dem">${avs(s)}<div><h3>${esc(x.nom)} <small class="muted">· ${esc(s.nom)}</small></h3><q>${esc(x.msg)}</q>
+      <div class="row">${NIV.map((n) => `<button class="chip${x.niveau === n[0] ? " on" : ""}" data-i="${i}" data-hn="${n[0]}">${n[1]}</button>`).join("")}</div>
+      <div class="row">${DUR.map((d) => `<button class="chip${x.duree === d[0] ? " on" : ""}" data-i="${i}" data-hd="${d[0]}">${d[1]}</button>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><button class="btn" data-i="${i}" data-a="tamp">Tamponner</button><button class="btn ghost" data-i="${i}" data-a="refus">Refuser</button></div></div></article>`; }).join("") || '<p class="note">Aucune demande en attente.</p>'}</section>
+    <section><h2>En visite chez toi</h2><div class="row">${P.venus.map((n) => `<span class="tag">${esc(n)}</span>`).join("") || '<span class="muted">Personne.</span>'}</div></section>
+    <section><h2>Notes reçues</h2>${P.recues.map((n) => `<div class="ligne">${ic("plume")}<span><b>${esc(n.de)}</b><br>${esc(n.t)}</span><small class="muted">${quand(n.d)}</small></div>`).join("") || '<p class="muted">Pas encore de note.</p>'}</section>
+    <section><h2>Ce que personne ne voit</h2><p class="muted small" style="margin-bottom:10px">Même avec un visa, ces endroits restent fermés.</p>${Z.map(([k, n, i]) => `<button class="zone${P.mask.includes(k) ? " ferme" : ""}" data-z="${k}" aria-pressed="${P.mask.includes(k)}">${ic(i)}<span>${esc(n)}</span><em>${P.mask.includes(k) ? "Fermé" : "Ouvert"}</em></button>`).join("")}</section>`;
+  $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const x = P.file[+b.dataset.i];
+    if (b.dataset.hn) { x.niveau = b.dataset.hn; save(); return accueillir(); } if (b.dataset.hd) { x.duree = b.dataset.hd; save(); return accueillir(); }
+    if (b.dataset.z) { const L = P.mask, i = L.indexOf(b.dataset.z); i < 0 ? L.push(b.dataset.z) : L.splice(i, 1); save(); return accueillir(); }
+    if (b.dataset.a === "tamp") { P.file.splice(+b.dataset.i, 1); P.venus.push(x.nom); if (rg(x.niveau) >= 1) P.recues.unshift({ de: x.nom, d: now(), t: "Merci pour le visa ! J'ai hâte de découvrir ta Station." }); save(); toast(`Clac ! ${x.nom} peut venir`); onglets(); accueillir(); }
+    if (b.dataset.a === "refus") { P.file.splice(+b.dataset.i, 1); save(); toast("Demande refusée, gentiment"); onglets(); accueillir(); }
+  };
+}
+
+/* ---- le passeport ---- */
+function passeport() {
+  const A = ST.filter(actif);
+  dire(`${P.tps.length} tampon${P.tps.length > 1 ? "s" : ""}, ${A.length} visa${A.length > 1 ? "s" : ""} en cours.`, "heureuse");
+  $("#vue").innerHTML = `<div class="pass">${P.tps.map((t, i) => { const s = sOf(t.id); return `<div class="tamp${t.neuf ? " neuf" : ""}" style="--c:${TH[s.th][2]};--r2:${(i * 37) % 24 - 12}deg"><span>${esc(s.nom)}</span><b>${esc(s.art[0])}</b><span>${quand(t.d)}</span></div>`; }).join("")}${Array.from({ length: Math.max(0, 6 - P.tps.length) }, () => '<div class="tamp vide"><b>·</b></div>').join("")}</div>
+    <section><h2>Visas en cours</h2>${A.map((s) => `<div class="ligne">${avs(s)}<span><b>${esc(s.nom)}</b><br><small class="muted">${esc(nv(P.visas[s.id].niveau)[1])}</small></span><span class="tag">${mot(reste(P.visas[s.id]))}</span></div>`).join("") || '<p class="muted">Aucun.</p>'}</section>
+    <section><h2>Essai</h2><div class="row"><button class="btn ghost sm" data-a="av">Avancer de 6 jours</button><button class="btn ghost sm" data-a="mt">Revenir à aujourd'hui</button><button class="btn ghost sm" data-a="raz">Tout remettre au départ</button>${P.dec ? `<span class="muted small">+${Math.round(P.dec / 864e5)} jours</span>` : ""}</div></section>`;
+  P.tps.forEach((t) => delete t.neuf); save();
+  $("#vue").onclick = (e) => { const a = e.target.closest("button")?.dataset.a; if (!a) return; if (a === "av") P.dec += 6 * 864e5; if (a === "mt") P.dec = 0; if (a === "raz") semer(); save(); onglets(); passeport(); };
+}
+aller("voyager");
+})();
 </script>
-</body></html>
