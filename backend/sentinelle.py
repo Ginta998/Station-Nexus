@@ -33,9 +33,12 @@ def level_of(hits: list) -> int:
     return 1
 
 
+FOREVER = 100 * 365 * 24 * 3600  # « jusqu'à nouvel ordre » : jusqu'à ce que l'admin lève le blocage
+
+
 class BlockIn(BaseModel):
     ip: str = Field(min_length=1, max_length=64)
-    hours: int = Field(6, ge=1, le=24 * 30)
+    hours: int = Field(6, ge=0, le=24 * 30)  # 0 = jusqu'à nouvel ordre
 
 
 def build_sentinel(app, db, require_admin, rate_limit, client_ip, admin_of):
@@ -96,9 +99,9 @@ def build_sentinel(app, db, require_admin, rate_limit, client_ip, admin_of):
     async def block(body: BlockIn, request: Request, _a=Depends(require_admin)):
         if body.ip == client_ip(request):
             raise HTTPException(400, "C'est ton adresse actuelle : la bloquer couperait aussi tes visiteurs si elle est partagée.")
-        until = time.time() + body.hours * 3600
+        until = time.time() + (body.hours * 3600 if body.hours else FOREVER)
         blocked[body.ip] = until
-        await db.defense_blocks.update_one({"ip": body.ip}, {"$set": {"ip": body.ip, "until": until, "at": _now(), "hours": body.hours}}, upsert=True)
+        await db.defense_blocks.update_one({"ip": body.ip}, {"$set": {"ip": body.ip, "until": until, "at": _now(), "hours": body.hours, "forever": not body.hours}}, upsert=True)
         return {"ok": True, "until": until}
 
     @r.delete("/admin/defense/blocks/{ip}")

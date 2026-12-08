@@ -189,6 +189,8 @@ if atok:
     r=c.post("/api/admin/defense/blocks",json={"ip":"10.0.0.66","hours":6},headers=A);r=c.get("/api/creations/adult1",headers=H);chk(f"l'admin bloque sur décision ({r.status_code})",r.status_code==403)
     r=c.get("/api/creations/adult1",headers={"x-forwarded-for":"6.6.6.7, 10.0.0.67"});chk(f"un autre visiteur n'est pas touché ({r.status_code})",r.status_code==200)
     r=c.delete("/api/admin/defense/blocks/10.0.0.66",headers=A);r=c.get("/api/creations/adult1",headers=H);chk(f"l'admin lève le blocage ({r.status_code})",r.status_code==200)
+    r=c.post("/api/admin/defense/blocks",json={"ip":"10.0.0.70","hours":0},headers=A);r2=c.get("/api/creations/adult1",headers={"x-forwarded-for":"6.6.6.70, 10.0.0.70"});j=c.get("/api/admin/defense",headers=A).json();chk(f"bloquer jusqu'à nouvel ordre ({r2.status_code})",r2.status_code==403 and any(b.get("forever") for b in j.get("blocks",[])))
+    c.delete("/api/admin/defense/blocks/10.0.0.70",headers=A)
     r=c.post("/api/admin/defense/blocks",json={"ip":"testclient","hours":6},headers=A);chk(f"l'admin ne peut pas bloquer sa propre adresse ({r.status_code})",r.status_code==400)
     r=c.post("/api/admin/defense/blocks",json={"ip":"1.2.3.4","hours":99999},headers=A);chk(f"une durée de blocage absurde est refusée ({r.status_code})",r.status_code==422)
 r=c.get("/api/admin/defense",headers={"x-forwarded-for":"6.6.6.8, 10.0.0.68"});chk(f"la sentinelle est fermée sans admin ({r.status_code})",r.status_code in (401,403))

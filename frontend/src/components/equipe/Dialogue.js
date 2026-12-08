@@ -35,9 +35,10 @@ export default function Dialogue({ who, script, ctx, inline = false, onAction, o
   useEffect(() => { if (N.act && onAction) onAction(N.act); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
-  const choose = (c) => { setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setMe({ text: c.me, go: c.go }); };
+  const fn = (v) => (typeof v === "function" ? v(ctx) : v);
+  const choose = (c) => { setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setMe({ text: fn(c.me), go: fn(c.go) }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
-  const more = () => { setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setNode(N.next); };
+  const more = () => { setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setNode(fn(N.next)); };
   if (!m) return null;
   return (
     <div className={"eq-bulle" + (inline ? " inline" : "")} style={{ "--eq": m.couleur }} role="dialog" aria-label={`${m.nom}, ${m.role}`} data-testid={testid}>
@@ -52,7 +53,7 @@ export default function Dialogue({ who, script, ctx, inline = false, onAction, o
           : <p className="eq-say" onClick={skip}>{shown}{!done && <i className="eq-caret" />}</p>}
       </div>
       {!me && done && (choices.length > 0 || N.next) && <div className="eq-choices">
-        {choices.map((c, i) => <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{c.me}</button>)}
+        {choices.map((c, i) => <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{fn(c.me)}</button>)}
         {!choices.length && N.next && <button className="more" onClick={more} data-testid={`${testid}-more`} aria-label="Continuer">…</button>}
       </div>}
     </div>

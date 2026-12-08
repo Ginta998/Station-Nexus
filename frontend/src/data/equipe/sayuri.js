@@ -7,13 +7,28 @@ const when = (iso) => { const d = new Date(iso); if (isNaN(d)) return ""; const 
   return days <= 0 ? `à ${h}` : days === 1 ? `hier à ${h}` : `le ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`; };
 
 export const SAYURI_PAGE = {
-  start: (c) => (c.max >= 3 ? "alerte" : c.n > 0 ? "aexaminer" : "calme"),
+  // elle commence toujours par dire bonjour, comme une personne ; le travail vient après
+  start: () => "bonjour",
   nodes: {
+    bonjour: {
+      say: (c) => (c.h < 6 ? ["Tu es encore debout ?… Moi aussi, remarque.", "Il est tard. Tu ne dors pas non plus, hein."]
+        : c.h < 12 ? ["Bonjour. Tu as pris un café ? Moi, j'en suis au troisième.", "Bonjour. Bien dormi ?"]
+        : c.h < 18 ? ["Te voilà. Assieds-toi, je t'en prie.", "Salut. J'espère que ta journée est plus calme que mes écrans."]
+        : ["Bonsoir. Longue journée ?", "Bonsoir. Contente de te voir."]),
+      choices: [
+        { me: (c) => (c.h < 6 ? "Je n'arrive pas à dormir." : c.h < 12 ? "Bonjour, Sayuri. Un seul café, moi." : c.h < 18 ? "Merci. Ça va, toi ?" : "Assez longue, oui."), go: "petitmot" },
+        { me: "Salut, Sayuri. Quoi de neuf ?", go: (c) => (c.max >= 3 ? "alerte" : c.n > 0 ? "aexaminer" : "calme") },
+      ],
+    },
+    petitmot: {
+      say: (c) => (c.h < 6 ? "Alors on veille ensemble. Je te fais le point, ça occupe."
+        : c.h < 12 ? "Un seul… Tu es plus raisonnable que moi. Rei dit que je finirai en machine à café."
+        : c.h < 18 ? "Ça va. Merci de demander. Peu de gens le font."
+        : "Alors je fais court. Tu as mérité de souffler."),
+      next: (c) => (c.max >= 3 ? "alerte" : c.n > 0 ? "aexaminer" : "calme"),
+    },
     calme: {
-      say: (c) => (c.h < 6 ? ["Tu es encore debout. Moi aussi. Rien à signaler : la Station dort tranquille.", "Trois heures du matin, ou presque. Les portes sont fermées. Va dormir, je reste."]
-        : c.h < 12 ? ["Bonjour. Nuit calme. Personne n'a touché aux portes.", "Bonjour. Rien cette nuit. C'est comme ça que je les aime."]
-        : c.h < 18 ? ["Rien à signaler. Les portes sont fermées, les pièges en place.", "Tout est calme. Je garde un œil ouvert quand même."]
-        : ["Bonsoir. Journée calme. Je reste de garde.", "Bonsoir. Rien d'anormal aujourd'hui. Tu peux souffler."]),
+      say: ["Côté Station : rien à signaler. Les portes sont fermées, les pièges en place.", "Tout est calme. C'est comme ça que je les aime.", "Rien cette nuit. Ni cette journée. Je garde un œil ouvert quand même."],
       choices: [
         { me: "Fais-moi le rapport.", go: "rapport" },
         { me: "Qu'est-ce que je dois régler ?", go: "controle" },
@@ -30,7 +45,7 @@ export const SAYURI_PAGE = {
       ],
     },
     alerte: {
-      say: (c) => `Attention. ${c.att} visite${s(c.att)} de niveau Attaque. Rien n'est sorti, mais je veux ton avis.`,
+      say: (c) => [`Je ne vais pas tourner autour : ${c.att} visite${s(c.att)} de niveau Attaque. Rien n'est sorti. Mais je veux ton avis.`, `Il faut que je te montre quelque chose. ${c.att} visite${s(c.att)} de niveau Attaque. Rassure-toi : les portes ont tenu.`],
       choices: [
         { me: "Montre-moi.", go: "rapport" },
         { me: "C'est grave ?", go: "alerte_grave" },
@@ -137,5 +152,57 @@ export const SAYURI_PAGE = {
       ],
     },
     fin: { say: ["Bonne création. Je veille.", "Entendu. Je reste là.", "Va. Les portes sont fermées."], choices: [{ me: "Une dernière chose…", go: "hub" }] },
+  },
+};
+
+// Sayuri pour tout le monde (Paramètres de la Station, Marketplace) : comment la Station protège, sans rien révéler de ses pièges.
+// ctx : { h, admin (le créateur de la Station), connecte }
+export const SAYURI_PUBLIC = {
+  start: () => "bonjour",
+  nodes: {
+    bonjour: {
+      say: (c) => (c.admin ? ["Ah, c'est toi. Bonjour. Tout va bien de mon côté.", "Bonjour. Je passais vérifier tes réglages, par habitude."]
+        : c.h < 6 ? ["Bonsoir… ou bonjour, à cette heure-ci. Je suis Sayuri. Je veille sur la Station.", "Tu ne dors pas ? Moi non plus. Je suis Sayuri, je garde la Station."]
+        : ["Bonjour. Je suis Sayuri Tesla. Je veille sur la Station : sur les œuvres, et sur toi.", "Salut. Sayuri, de l'Équipe Nexus. C'est moi qui garde les portes."]),
+      choices: [
+        { me: "Ma page Sécurité, s'il te plaît.", go: "page", if: (c) => c.admin },
+        { me: "Comment tu protèges les créateurs ?", go: "createurs" },
+        { me: "Et mon compte, il est protégé ?", go: "compte" },
+        { me: "Comment je te reconnais, toi ?", go: "reconnaitre" },
+        { me: "Merci, c'est tout.", go: "fin" },
+      ],
+    },
+    page: { say: "Elle est dans l'Atelier : Réglages, puis Sécurité. Le rapport t'attend.", act: "page-securite", next: "menu" },
+    createurs: {
+      say: ["Une œuvre ne sort jamais du coffre sans y avoir droit. Chaque chapitre, chaque film, chaque accès est vérifié à chaque fois. Pas par la page : par le serveur.", "Ce qui est réservé reste réservé. Payant, privé, adulte : c'est vérifié à chaque fois, pas seulement à l'entrée."],
+      next: "createurs2",
+    },
+    createurs2: {
+      say: "Et je garde les portes. Ceux qui cherchent les failles, je les vois passer. Je ne t'en dirai pas plus : un garde qui raconte ses rondes n'est plus un garde.",
+      next: "menu",
+    },
+    compte: {
+      say: "Ton mot de passe ne voyage jamais en clair. Trop de tentatives, et le serveur ralentit. Et un compte de moins de dix-huit ans n'a pas accès aux œuvres adultes, même en insistant.",
+      next: "compte2",
+    },
+    compte2: {
+      say: "De ton côté : un mot de passe que tu n'utilises nulle part ailleurs. Et ne le donne à personne. Pas même à moi.",
+      next: "menu",
+    },
+    reconnaitre: {
+      say: "Mon portrait n'appartient qu'à moi : personne ne peut le prendre sur la Station. Et retiens bien ceci : l'Équipe Nexus ne te demandera jamais de mot de passe, de code ni de paiement. Si quelqu'un le fait en mon nom, ce n'est pas moi. Signale-le.",
+      next: "menu",
+    },
+    menu: {
+      say: ["Autre chose ?", "Je t'écoute."],
+      choices: [
+        { me: "Ma page Sécurité.", go: "page", if: (c) => c.admin },
+        { me: "Les créateurs, comment ils sont protégés ?", go: "createurs" },
+        { me: "Et mon compte ?", go: "compte" },
+        { me: "Comment je te reconnais ?", go: "reconnaitre" },
+        { me: "C'est tout, merci.", go: "fin" },
+      ],
+    },
+    fin: { say: ["Bonne visite. Je reste là.", "À bientôt. Les portes sont fermées."], choices: [{ me: "Une question encore…", go: "menu" }] },
   },
 };

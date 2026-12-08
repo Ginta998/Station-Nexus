@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { useQuery } from "@tanstack/react-query";
-import { getDefense } from "@/lib/api";
-import { DefenseAdmin } from "@/components/PrivacyTools";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { IoServerOutline, IoWarningOutline, IoBanOutline, IoFingerPrintOutline, IoCodeSlashOutline, IoLockClosedOutline, IoSpeedometerOutline, IoIdCardOutline, IoWaterOutline, IoCloudDownloadOutline, IoKeyOutline, IoListOutline, IoTimerOutline, IoShieldOutline, IoCheckmark, IoChevronDown } from "react-icons/io5";
+import { getDefense, blockIp, unblockIp, dismissIp } from "@/lib/api";
 import Dialogue from "@/components/equipe/Dialogue";
 import { EQUIPE, RULE_EQUIPE } from "@/data/equipe";
 import { SAYURI_PAGE } from "@/data/equipe/sayuri";
@@ -11,41 +12,81 @@ import "@/components/atelier/securite.css";
 // La page Sécurité : celle de Sayuri, la Sentinelle. Visible seulement par l'admin (dans l'Atelier).
 // Elle ne fait qu'expliquer et régler : les défenses tournent même si la page est fermée ou masquée.
 const DEFENSES = [
-  { k: "serveur", on: true, t: "Le serveur décide de tout", fait: "Chapitres payants, bêta-lecture privée, œuvres 18+, liens de lecteurs : chaque accès est vérifié par le serveur, à chaque fois.", pas: "Il n'empêche pas une personne autorisée de lire, puis de recopier à la main ce qu'elle a lu." },
-  { k: "pieges", on: true, t: "Les adresses pièges", fait: "Des adresses que personne n'a de raison d'appeler. Chaque visite y est notée avec un niveau : Curieux, Fouille, Attaque.", pas: "Elles ne bloquent personne d'elles-mêmes : c'est toi qui décides, dans le rapport." },
-  { k: "blocage", on: true, t: "Le blocage sur décision", fait: "Tu bloques une adresse 6 heures ou 7 jours, tu lèves un blocage, ou tu classes sans suite. Ta propre adresse ne peut pas être bloquée.", pas: "Une adresse peut être partagée (opérateur mobile, école) : bloquer une adresse, c'est parfois bloquer plusieurs personnes." },
-  { k: "signature", on: true, t: "La signature de la Station", fait: "Un marqueur unique posé dans la page, les styles et les réponses du serveur. Une copie de la Station le porte : c'est une preuve.", pas: "Elle n'empêche pas la copie ; elle permet de la prouver." },
-  { k: "sources", on: true, t: "Les cartes des sources coupées", fait: "Le site publié ne livre plus le code d'origine, avec ses commentaires, à qui le demande.", pas: "Le code qui tourne dans le navigateur reste lisible, en version compactée : c'est le cas de tous les sites." },
-  { k: "mineurs", on: true, t: "Les mineurs et le 18+", fait: "Un compte de moins de 18 ans ne reçoit rien d'une œuvre 18+ (texte, film, liens). Un adulte connecté passe sans redire son âge.", pas: "Un visiteur sans compte confirme son âge lui-même : c'est une déclaration, pas une vérification d'identité." },
-  { k: "limites", on: true, t: "Les limites anti-abus", fait: "Tentatives de connexion, commentaires, retours de bêta-lecture : au-delà d'un certain rythme, le serveur ralentit l'expéditeur.", pas: "Elles ne distinguent pas une personne pressée d'un robot lent." },
-  { k: "equipe", on: true, t: "Les portraits de l'Équipe Nexus", fait: "Personne ne peut prendre le portrait d'un membre de l'Équipe : le serveur le refuse. Personne ne peut se faire passer pour elles.", pas: "Quelqu'un peut toujours écrire « je suis Sayuri » dans un message. " + RULE_EQUIPE },
-  { k: "filigrane", on: false, t: "Le filigrane", fait: "Une marque invisible sur chaque lecture ; une marque visible très discrète sur les extraits et les essais ; visible sur les créations payantes si l'artiste le veut.", pas: "Il n'empêche pas une capture d'écran : il permet de savoir d'où elle vient." },
-  { k: "aspiration", on: false, t: "La détection d'aspiration", fait: "Un compte ou une adresse qui ouvre des dizaines de chapitres en quelques secondes est ralenti, puis signalé ici.", pas: "Elle ne bloque pas un lecteur qui lit vite : seulement les rythmes impossibles pour un humain." },
-  { k: "2fa", on: false, t: "La double clé de ton compte", fait: "Un code en plus du mot de passe pour entrer en admin, et une alerte à chaque connexion depuis un nouvel appareil.", pas: "Elle ne protège pas un appareil déjà ouvert et laissé sans surveillance." },
-  { k: "journal", on: false, t: "Le journal des actions sensibles", fait: "Qui a supprimé, changé un prix, exporté, et quand.", pas: "Il raconte, il n'empêche pas." },
-  { k: "liens", on: false, t: "Les liens médias éphémères", fait: "Les vidéos et les sons servis par des liens qui expirent en quelques minutes.", pas: "Ils n'empêchent pas d'enregistrer l'écran pendant la lecture." },
-  { k: "csp", on: false, t: "La politique de sécurité du navigateur", fait: "Le navigateur refuse tout script qui ne vient pas de la Station.", pas: "Elle ne protège pas d'un appareil déjà infecté." },
+  { k: "serveur", I: IoServerOutline, on: true, t: "Le serveur décide de tout", fait: "Chapitres payants, bêta-lecture privée, œuvres 18+, liens de lecteurs : chaque accès est vérifié par le serveur, à chaque fois.", pas: "Il n'empêche pas une personne autorisée de lire, puis de recopier à la main ce qu'elle a lu." },
+  { k: "pieges", I: IoWarningOutline, on: true, t: "Les adresses pièges", fait: "Des adresses que personne n'a de raison d'appeler. Chaque visite y est notée avec un niveau : Curieux, Fouille, Attaque.", pas: "Elles ne bloquent personne d'elles-mêmes : c'est toi qui décides, dans le rapport." },
+  { k: "blocage", I: IoBanOutline, on: true, t: "Le blocage sur décision", fait: "6 heures, 7 jours ou jusqu'à nouvel ordre ; tu lèves un blocage quand tu veux. Ta propre adresse ne peut pas être bloquée.", pas: "Une adresse peut être partagée (opérateur mobile, école) : bloquer une adresse, c'est parfois bloquer plusieurs personnes." },
+  { k: "signature", I: IoFingerPrintOutline, on: true, t: "La signature", fait: "Un marqueur unique posé dans la page, les styles et les réponses du serveur. Une copie de la Station le porte : c'est une preuve.", pas: "Elle n'empêche pas la copie ; elle permet de la prouver." },
+  { k: "sources", I: IoCodeSlashOutline, on: true, t: "Les sources cachées", fait: "Le site publié ne livre plus le code d'origine, avec ses commentaires, à qui le demande.", pas: "Le code qui tourne dans le navigateur reste lisible, en version compactée : c'est le cas de tous les sites." },
+  { k: "mineurs", I: IoLockClosedOutline, on: true, t: "Les mineurs et le 18+", fait: "Un compte de moins de 18 ans ne reçoit rien d'une œuvre 18+ (texte, film, liens). Un adulte connecté passe sans redire son âge.", pas: "Un visiteur sans compte confirme son âge lui-même : c'est une déclaration, pas une vérification d'identité." },
+  { k: "limites", I: IoSpeedometerOutline, on: true, t: "Les limites anti-abus", fait: "Tentatives de connexion, commentaires, retours de bêta-lecture : au-delà d'un certain rythme, le serveur ralentit l'expéditeur.", pas: "Elles ne distinguent pas une personne pressée d'un robot lent." },
+  { k: "equipe", I: IoIdCardOutline, on: true, t: "Les portraits de l'Équipe", fait: "Personne ne peut prendre le portrait d'un membre de l'Équipe Nexus : le serveur le refuse.", pas: "Quelqu'un peut toujours écrire « je suis Sayuri » dans un message. " + RULE_EQUIPE },
+  { k: "filigrane", I: IoWaterOutline, on: false, t: "Le filigrane", fait: "Une marque invisible sur chaque lecture ; une marque visible très discrète sur les extraits et les essais ; visible sur les créations payantes si l'artiste le veut.", pas: "Il n'empêche pas une capture d'écran : il permet de savoir d'où elle vient." },
+  { k: "aspiration", I: IoCloudDownloadOutline, on: false, t: "La détection d'aspiration", fait: "Un compte ou une adresse qui ouvre des dizaines de chapitres en quelques secondes est ralenti, puis signalé ici.", pas: "Elle ne bloque pas un lecteur qui lit vite : seulement les rythmes impossibles pour un humain." },
+  { k: "2fa", I: IoKeyOutline, on: false, t: "La double clé", fait: "Un code en plus du mot de passe pour entrer en admin, et une alerte à chaque connexion depuis un nouvel appareil.", pas: "Elle ne protège pas un appareil déjà ouvert et laissé sans surveillance." },
+  { k: "journal", I: IoListOutline, on: false, t: "Le journal des actions", fait: "Qui a supprimé, changé un prix, exporté, et quand.", pas: "Il raconte, il n'empêche pas." },
+  { k: "liens", I: IoTimerOutline, on: false, t: "Les liens éphémères", fait: "Les vidéos et les sons servis par des liens qui expirent en quelques minutes.", pas: "Ils n'empêchent pas d'enregistrer l'écran pendant la lecture." },
+  { k: "csp", I: IoShieldOutline, on: false, t: "Le bouclier du navigateur", fait: "Le navigateur refuse tout script qui ne vient pas de la Station.", pas: "Il ne protège pas d'un appareil déjà infecté." },
 ];
+const LVL = { 1: "Curieux", 2: "Fouille", 3: "Attaque" };
+const when = (x) => new Date(typeof x === "number" ? x * 1000 : x).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+// Le rapport : chaque adresse suspecte, son niveau, et la décision (toujours la tienne)
+function Rapport({ data, refetch }) {
+  const qc = useQueryClient();
+  const act = async (fn, ok) => { try { await fn(); toast.success(ok); refetch(); qc.invalidateQueries({ queryKey: ["defense"] }); } catch (e) { toast.error(e?.response?.data?.detail || "Erreur"); } };
+  const sus = Array.isArray(data?.suspects) ? data.suspects : []; const blocks = Array.isArray(data?.blocks) ? data.blocks : [];
+  return (
+    <div className="sec-rep">
+      {sus.length === 0 ? <p className="sec-empty">Aucune visite suspecte. Les pièges n'ont pas bougé.</p> : sus.map((s) => (
+        <article key={s.ip} className={"sec-sus l" + s.level} data-testid={`suspect-${s.ip}`}>
+          <div className="sec-lv" aria-label={`Niveau ${LVL[s.level]}`}><i /><i /><i /><b>{LVL[s.level]}</b></div>
+          <div className="sec-sus-b">
+            <p className="sec-ip mono">{s.ip}{s.mine && <span className="sec-mine">ton adresse actuelle</span>}{s.blocked && <span className="sec-mine b">bloquée</span>}</p>
+            <p className="sec-meta">{s.count} visite{s.count > 1 ? "s" : ""} · {s.count > 1 ? `du ${when(s.first)} au ${when(s.last)}` : when(s.last)}</p>
+            <div className="sec-paths">{s.paths.map((p) => <span key={p} className="mono">{p}</span>)}</div>
+            {s.ua && <p className="sec-ua mono">{s.ua}</p>}
+            <div className="sec-acts">
+              {!s.mine && !s.blocked && <>
+                <button onClick={() => act(() => blockIp(s.ip, 6), "Bloquée 6 heures")}>Bloquer 6 h</button>
+                <button onClick={() => act(() => blockIp(s.ip, 24 * 7), "Bloquée 7 jours")}>7 jours</button>
+                <button className="hard" onClick={() => act(() => blockIp(s.ip, 0), "Bloquée jusqu'à nouvel ordre")} data-testid={`ban-${s.ip}`}>Jusqu'à nouvel ordre</button></>}
+              <button className="soft" onClick={() => act(() => dismissIp(s.ip), "Ignorée : retirée de la liste, sans blocage")} title="La retire de la liste, sans la bloquer. Si elle revient, elle réapparaît.">Ignorer</button>
+            </div>
+          </div>
+        </article>
+      ))}
+      {blocks.length > 0 && <div className="sec-blocks"><p className="mono">BLOQUÉES</p>{blocks.map((b) => <div key={b.ip} className="sec-blk"><span className="mono">{b.ip}</span><small>{b.forever ? "jusqu'à nouvel ordre" : `jusqu'au ${when(b.until)}`}</small><button onClick={() => act(() => unblockIp(b.ip), "Blocage levé")}>Lever</button></div>)}</div>}
+    </div>
+  );
+}
 
 export default function SecuriteView({ at }) {
-  const { data } = useQuery({ queryKey: ["defense"], queryFn: getDefense, retry: 0, refetchInterval: 60000 });
+  const { data, refetch } = useQuery({ queryKey: ["defense"], queryFn: getDefense, retry: 0, refetchInterval: 60000 });
   const sus = Array.isArray(data?.suspects) ? data.suspects : [];
+  const nBlocks = Array.isArray(data?.blocks) ? data.blocks.length : 0;
   const sec = at.config?.securite || {};
   const fresh = sec.backup && Date.now() - new Date(sec.backup).getTime() < 30 * 864e5;
   const todo = (sec.repo ? 0 : 1) + (fresh ? 0 : 1);
   const ctx = useMemo(() => ({ h: new Date().getHours(), n: sus.length, max: sus.reduce((a, x) => Math.max(a, x.level || 0), 0), att: sus.filter((x) => x.level >= 3).length, top: sus[0], todo, repo: !!sec.repo, backup: fresh }), [data, sec.repo, sec.backup]); // eslint-disable-line react-hooks/exhaustive-deps
   const state = ctx.max >= 3 ? "alert" : ctx.n ? "watch" : "calm";
-  const go = (a) => { const el = document.getElementById("sec-" + a); el?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const go = (a) => document.getElementById("sec-" + a)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const tick = (k, v) => at.saveConfig({ securite: { ...sec, [k]: v } });
-  const m = EQUIPE.sayuri; const [talk, setTalk] = useState(true);
+  const m = EQUIPE.sayuri; const [talk, setTalk] = useState(true); const [open, setOpen] = useState("");
+  const on = DEFENSES.filter((d) => d.on).length;
   return (
     <section className="at-view sec" data-testid="atelier-securite">
-      <header className={"sec-head s-" + state}>
-        <div className="sec-por"><img src={m.portrait} alt={m.nom} draggable="false" /><span className="sec-ring" aria-hidden="true" /></div>
-        <div className="sec-talk">
-          <p className="at-eyebrow mono">// SÉCURITÉ · TA PAGE, ET LA SIENNE</p>
+      <header className={"sec-hero s-" + state}>
+        <div className="sec-por"><img src={m.portrait} alt={m.nom} draggable="false" /><span className="sec-ring" aria-hidden="true" /><span className="sec-tag mono">{m.nom.toUpperCase()} · {m.role.toUpperCase()}</span></div>
+        <div className="sec-console">
+          <p className="at-eyebrow mono">// SÉCURITÉ · TOI SEUL VOIS CETTE PAGE</p>
           <h1>Sécurité</h1>
-          <p className="sec-lead">{m.voix} Elle te parle dans sa bulle : le rapport, ce qu'il reste à régler, et chaque défense expliquée. Toi seul vois cette page.</p>
+          <div className="sec-state"><i className="sec-led" /><b>{state === "alert" ? "Alerte" : state === "watch" ? "À examiner" : "Calme"}</b><span>{state === "alert" ? "une visite de niveau Attaque" : state === "watch" ? "des visites à regarder" : "rien à signaler"}</span></div>
+          <div className="sec-nums">
+            <button onClick={() => go("rapport")}><b>{sus.length}</b><span>suspecte{sus.length > 1 ? "s" : ""}</span></button>
+            <button onClick={() => go("rapport")}><b>{nBlocks}</b><span>bloquée{nBlocks > 1 ? "s" : ""}</span></button>
+            <button onClick={() => go("controle")} className={todo ? "warn" : ""}><b>{todo}</b><span>à régler</span></button>
+            <button onClick={() => go("defenses")}><b>{on}</b><span>défenses</span></button>
+          </div>
           {!talk && <button className="at-btn" onClick={() => setTalk(true)} data-testid="sec-talk">Parler à Sayuri</button>}
         </div>
       </header>
@@ -53,26 +94,22 @@ export default function SecuriteView({ at }) {
       {createPortal(talk ? <div className="eq-float" data-testid="sec-float"><Dialogue who="sayuri" script={SAYURI_PAGE} ctx={ctx} onAction={go} onClose={() => setTalk(false)} key={data ? "ok" : "wait"} testid="sec-sayuri" /></div>
         : <button className="eq-chip" style={{ "--eq": m.couleur }} onClick={() => setTalk(true)} aria-label="Parler à Sayuri" data-testid="sec-chip"><img src={m.portrait} alt="" /></button>, document.body)}
 
-      <p className="ar-sec mono" id="sec-rapport"><b>01</b> LE RAPPORT <i>visites suspectes et blocages</i></p>
-      <div className="sec-box"><DefenseAdmin /></div>
+      <h2 className="sec-h" id="sec-rapport"><span className="mono">01</span>Le rapport<small>Les visites suspectes et tes décisions. Personne n'est bloqué sans toi.</small></h2>
+      <Rapport data={data} refetch={refetch} />
 
-      <p className="ar-sec mono" id="sec-controle"><b>02</b> LA LISTE DE CONTRÔLE <i>{todo ? `${todo} point${todo > 1 ? "s" : ""} à régler` : "tout est vert"}</i></p>
+      <h2 className="sec-h" id="sec-controle"><span className="mono">02</span>La liste de contrôle<small>{todo ? `${todo} point${todo > 1 ? "s" : ""} dépend${todo > 1 ? "ent" : ""} de toi.` : "Tout est vert."}</small></h2>
       <div className="sec-checks">
-        <label className={"sec-chk" + (sec.repo ? " ok" : "")}><input type="checkbox" checked={!!sec.repo} onChange={(e) => tick("repo", e.target.checked)} data-testid="sec-repo" /><span><b>Le dépôt GitHub est privé</b><small>Tant qu'il est public, tout le code s'y lit. GitHub › Settings › Danger Zone › Change visibility. Avant, vérifie que le site sait toujours se mettre à jour.</small></span></label>
-        <label className={"sec-chk" + (fresh ? " ok" : "")}><input type="checkbox" checked={!!fresh} onChange={(e) => tick("backup", e.target.checked ? new Date().toISOString() : "")} data-testid="sec-backup" /><span><b>Une sauvegarde de moins d'un mois</b><small>{sec.backup ? `Dernière cochée le ${new Date(sec.backup).toLocaleDateString("fr-FR")}. ` : ""}Réglages › Admin › Sauvegarde, puis coche ici.</small></span></label>
-        {DEFENSES.filter((d) => d.on).map((d) => <div key={d.k} className="sec-chk ok auto"><i aria-hidden="true">✓</i><span><b>{d.t}</b><small>En place.</small></span></div>)}
+        <label className={"sec-chk" + (sec.repo ? " ok" : "")}><input type="checkbox" checked={!!sec.repo} onChange={(e) => tick("repo", e.target.checked)} data-testid="sec-repo" /><i className="sec-box">{sec.repo && <IoCheckmark />}</i><span><b>Dépôt GitHub privé</b><small>GitHub › Settings › Danger Zone › Change visibility. Avant, vérifie que le site sait toujours se mettre à jour.</small></span></label>
+        <label className={"sec-chk" + (fresh ? " ok" : "")}><input type="checkbox" checked={!!fresh} onChange={(e) => tick("backup", e.target.checked ? new Date().toISOString() : "")} data-testid="sec-backup" /><i className="sec-box">{fresh && <IoCheckmark />}</i><span><b>Sauvegarde de moins d'un mois</b><small>{sec.backup ? `Cochée le ${new Date(sec.backup).toLocaleDateString("fr-FR")}. ` : ""}Réglages › Admin › Sauvegarde, puis coche ici.</small></span></label>
       </div>
 
-      <p className="ar-sec mono" id="sec-defenses"><b>03</b> LES DÉFENSES <i>{DEFENSES.filter((d) => d.on).length} en place · {DEFENSES.filter((d) => !d.on).length} à venir</i></p>
+      <h2 className="sec-h" id="sec-defenses"><span className="mono">03</span>Les défenses<small>{on} en place · {DEFENSES.length - on} à venir. Touche une défense pour savoir ce qu'elle fait, et ce qu'elle ne fait pas.</small></h2>
       <div className="sec-defs">
-        {DEFENSES.map((d) => (
-          <article key={d.k} className={"sec-def" + (d.on ? " on" : "")} data-testid={`sec-def-${d.k}`}>
-            <p className="mono sec-st">{d.on ? "EN PLACE" : "À VENIR"}</p>
-            <h3>{d.t}</h3>
-            <p><b>Ce qu'elle fait.</b> {d.fait}</p>
-            <p className="pas"><b>Ce qu'elle ne fait pas.</b> {d.pas}</p>
-          </article>
-        ))}
+        {DEFENSES.map((d) => { const o = open === d.k; return (
+          <article key={d.k} className={"sec-def" + (d.on ? " on" : "") + (o ? " open" : "")} data-testid={`sec-def-${d.k}`}>
+            <button className="sec-def-h" onClick={() => setOpen(o ? "" : d.k)} aria-expanded={o}><span className="sec-ic"><d.I size={20} /></span><span className="sec-dt"><b>{d.t}</b><small className="mono">{d.on ? "EN PLACE" : "À VENIR"}</small></span><IoChevronDown className="sec-chev" size={16} /></button>
+            {o && <div className="sec-def-b"><p><b>Ce qu'elle fait</b>{d.fait}</p><p className="pas"><b>Ce qu'elle ne fait pas</b>{d.pas}</p></div>}
+          </article>); })}
       </div>
     </section>
   );

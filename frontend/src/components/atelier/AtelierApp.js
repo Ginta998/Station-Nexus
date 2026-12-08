@@ -87,7 +87,9 @@ export default function AtelierApp({ onLeave }) {
   const at = useAtelier();
   useAtelierTheme(at.config?.at_theme);
   const atPack = useAtelierIconPack();
-  const [view, setView] = useState(() => (window.__NX_ESSAI && ESSAI_PAGES[window.__NX_ESSAI] ? { name: ESSAI_PAGES[window.__NX_ESSAI] } : { name: "home" }));
+  // une page demandée depuis ailleurs (ex. Sayuri, dans les Paramètres : « ta page Sécurité »)
+  const [view, setView] = useState(() => { if (window.__NX_ESSAI && ESSAI_PAGES[window.__NX_ESSAI]) return { name: ESSAI_PAGES[window.__NX_ESSAI] };
+    try { const v = sessionStorage.getItem("nx-at-view"); if (v) { sessionStorage.removeItem("nx-at-view"); return { name: v }; } } catch (_) { /* rien */ } return { name: "home" }; });
   const [editing, setEditing] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [uForm, setUForm] = useState(null);

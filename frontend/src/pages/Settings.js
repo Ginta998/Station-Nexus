@@ -3,6 +3,9 @@ import { LAUNCH_SOUNDS, LAUNCH_FORMATS, getLaunchSound, setStationLaunchSounds, 
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { MyData, ReportsAdmin, LegalInfoAdmin } from "@/components/PrivacyTools";
+import Dialogue from "@/components/equipe/Dialogue";
+import { SAYURI_PUBLIC } from "@/data/equipe/sayuri";
+import { RULE_EQUIPE } from "@/data/equipe";
 import { useNavigate, useLocation } from "react-router-dom";
 import { demanderEntree } from "@/lib/entree";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -1051,6 +1054,7 @@ export default function Settings() {
     { key: "son", label: "Son", icon: <IoMusicalNotes size={15} /> },
     { key: "bunny", label: "Bunny", icon: <IoSparkles size={15} /> },
     { key: "compte", label: "Compte", icon: <IoPersonOutline size={15} /> },
+    { key: "securite", label: "Sécurité", icon: <IoShieldHalfOutline size={15} /> },
     { key: "legal", label: "Légal", icon: <IoDocumentTextOutline size={15} /> },
     { key: "admin", label: "Admin", icon: <IoShieldHalfOutline size={15} />, admin: true },
     { key: "maj", label: "Mises à jour", icon: <IoCloudUploadOutline size={15} />, admin: true },
@@ -1191,6 +1195,12 @@ export default function Settings() {
         </Section>
         </>)}
 
+        {tab === "securite" && (
+        <Section title="Sécurité" extra="— Sayuri, de l'Équipe Nexus">
+          <div style={{ maxWidth: 560 }}><Dialogue who="sayuri" script={SAYURI_PUBLIC} ctx={{ h: new Date().getHours(), admin: !!isAdmin }} inline testid="set-sayuri"
+            onAction={(a) => { if (a === "page-securite") { try { sessionStorage.setItem("nx-at-view", "securite"); } catch (_) { /* rien */ } nav("/atelier"); } }} /></div>
+          <p className="text-xs mt-3" style={{ color: "var(--text-secondary)" }}>{RULE_EQUIPE}</p>
+        </Section>)}
         {tab === "compte" && (<>
         <Section title="Mon compte" extra="— sauvegarde partout">
           <AccountManager />

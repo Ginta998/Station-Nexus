@@ -1,6 +1,28 @@
 {
- "version": "1.4.31",
+ "version": "1.4.32",
  "patches": [
+  {
+   "v": "1.4.32",
+   "date": "2026-12-08",
+   "title": "Sayuri dit bonjour ; la page Sécurité refaite ; Sayuri dans les Paramètres et le Marketplace",
+   "groups": {
+    "Nouveau": [
+     "Bloquer jusqu'à nouvel ordre : une adresse reste bloquée tant que tu ne lèves pas le blocage.",
+     "Sayuri dans les Paramètres de chaque Station (onglet Sécurité) et dans le menu du Marketplace : elle explique à tout le monde comment la Station protège les créateurs et les comptes, sans rien révéler de ses pièges. Au créateur, elle propose sa page Sécurité."
+    ],
+    "Amélioré": [
+     "Sayuri commence toujours par dire bonjour, selon l'heure, et on peut lui répondre avant de parler sécurité. Une alerte arrive ensuite, avec des mots humains.",
+     "La page Sécurité refaite pour être lisible : une console d'état (calme, à examiner, alerte) avec les chiffres, des cartes de visites suspectes avec leur niveau, une liste de contrôle à cocher, et les défenses en tuiles qui s'ouvrent au toucher.",
+     "« Classer sans suite » devient « Ignorer » : la visite sort de la liste, sans blocage ; si elle revient, elle réapparaît."
+    ],
+    "Corrigé": [
+     "Le menu du Marketplace : les cartes ne s'écrasent plus quand la liste dépasse l'écran ; elle défile, comme le menu d'une Station."
+    ],
+    "Sécurité": [
+     "Passe d'attaque : 100/100."
+    ]
+   }
+  },
   {
    "v": "1.4.31",
    "date": "2026-12-08",
