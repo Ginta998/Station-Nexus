@@ -84,7 +84,7 @@
   }
   function compose(who, base, ctx, place, creator) {
     var H = window.NXEQ_HIST || { secrets: [], events: [] };
-    var m = mem(); m.talks[who] = (m.talks[who] || 0) + 1; saveMem(m);
+    var m = mem(); var now = Date.now(); m.last = m.last || {}; if (!(now - (m.last[who] || 0) < 5000)) m.talks[who] = (m.talks[who] || 0) + 1; m.last[who] = now; saveMem(m);
     var due = (H.secrets || []).filter(function (x) { return x.who === who && !m.seen[x.id] && (!x.createur || creator) && x.need(m, ctx); })[0];
     if (due) {
       var extra = { nodes: Object.assign({ hook: { who: who, expr: due.hookExpr || "neutre", say: due.hook, choices: [{ me: due.oui || "Oui. Je t'écoute.", act: "seen:" + due.id, go: due.start }, { me: "Plus tard.", go: "@start" }] } }, due.nodes) };

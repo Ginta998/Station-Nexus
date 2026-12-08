@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoTrashOutline } from "react-icons/io5";
+import { IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoTrashOutline, IoSparklesOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { getTour, getTourComptes, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
@@ -11,6 +11,7 @@ import SecuriteView from "@/components/atelier/SecuriteView";
 import { Journal, useDoubleCle } from "@/components/atelier/SecuriteOutils";
 import Dialogue from "@/components/equipe/Dialogue";
 import { SAYURI_TOUR } from "@/data/equipe/sayuri";
+import TourEquipe from "@/pages/TourEquipe";
 import "@/pages/tour.css";
 
 // La tour de contrôle : diriger toute la Station d'un seul endroit (comptes, modération, sécurité, données).
@@ -18,7 +19,7 @@ import "@/pages/tour.css";
 const ONGLETS = [
   { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
   { k: "comptes", t: "Comptes", I: IoPeopleOutline }, { k: "moderation", t: "Modération", I: IoFlagOutline },
-  { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
+  { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
 ];
 const when = (x) => (x ? new Date(x).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
@@ -105,6 +106,7 @@ export default function TourControle() {
         {tab === "moderation" && <div className="tc-card"><ReportsAdmin /></div>}
         {tab === "donnees" && <Donnees />}
         {tab === "journal" && <Journal />}
+        {tab === "equipe" && <TourEquipe />}
       </div>
     </main>
   );
