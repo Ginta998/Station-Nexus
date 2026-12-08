@@ -491,6 +491,7 @@ const VOIX = {
   elise: { f: 262, type: "sine", lp: 1200, k: 0.9 },      // ronde, chaude
   ines: { f: 247, type: "triangle", lp: 1100, k: 0.85 },  // nette
   mina: { f: 294, type: "sine", lp: 1700, k: 0.95 },      // claire, lumineuse
+  punk: { f: 880, type: "square", lp: 2600, k: 0.45 },    // Punk, le robot : des bips
 };
 const voixNiveau = () => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : Math.max(0, Math.min(1.5, +v)); } catch (_) { return 1; } };
 let lastBlip = 0;

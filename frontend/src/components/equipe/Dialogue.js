@@ -52,7 +52,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // qui parle : la personne de la bulle, ou une autre de l'Équipe qui passe (events croisés, scènes à plusieurs)
   const spk = (typeof N.who === "function" ? N.who(ctx) : N.who) || who;
   // le vaisseau est grand : une autre qui intervient est à son poste et parle dans l'oreillette (sauf scène où elles sont ensemble : ici)
-  const radio = spk !== who && !N.ici;
+  const radio = spk !== who && !N.ici && spk !== "punk"; // Punk, lui, roule jusqu'ici
   const m = EQUIPE[spk] || EQUIPE[who];
   const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (a === "journal") { try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
   const [shown, done, skip] = useType(me ? "" : line);

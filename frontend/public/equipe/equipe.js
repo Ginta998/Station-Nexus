@@ -10,18 +10,19 @@
     rei: { nom: "Rei Tesla", role: "L'ingénieure de bord", c: "#2bb3a3" },
     elise: { nom: "Élise Maren", role: "La chercheuse", c: "#e2574c" },
     ines: { nom: "Inès Kjoran", role: "La conservatrice", c: "#e8892f" },
-    mina: { nom: "Mina Akami", role: "La guide", c: "#5aa83a" },
+    mina: { nom: "Mina Akami", role: "L'hôtesse", c: "#5aa83a" },
+    punk: { nom: "Punk", role: "Le coursier de Sayuri", c: "#8fa3b8" },
   };
   var HUM = ["neutre", "sourire", "heureuse", "serieuse", "inquiete", "surprise", "rougit"];
-  var DEF = { sayuri: "neutre", rei: "sourire", elise: "sourire", ines: "sourire", mina: "sourire" };
+  var DEF = { sayuri: "neutre", rei: "sourire", elise: "sourire", ines: "sourire", mina: "sourire", punk: "neutre" };
   var calm = function () { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
-  function face(who, e, v) { var k = "portraits/equipe/" + who + "/" + (HUM.indexOf(e) >= 0 ? e : "neutre") + (v || "") + ".png"; return (window.__NX_FACES && window.__NX_FACES[k]) || BASE + k; }
+  function face(who, e, v) { if (who === "punk") { var kp = "portraits/mono/r-default.webp"; return (window.__NX_FACES && window.__NX_FACES[kp]) || BASE + kp; } var k = "portraits/equipe/" + who + "/" + (HUM.indexOf(e) >= 0 ? e : "neutre") + (v || "") + ".png"; return (window.__NX_FACES && window.__NX_FACES[k]) || BASE + k; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function rich(t) { var x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return esc(x).replace(/\*([^*]*)\*/g, function (_, g) { return g ? '<em class="nxq-act">' + g + "</em>" : ""; }); }
   // tu ou vous (⟨tu¦vous⟩) : selon la préférence enregistrée, sinon l'habitude de chacune
   var DEF_ADR = { sayuri: "tu", rei: "tu", elise: "tu", ines: "vous", mina: "vous" };
   // la voix (comme dans la Station) : un petit son doux toutes les trois lettres, jamais dans les gestes ; « sx_voix » = 0 la coupe
-  var VX = { sayuri: [196, "sine", 900], rei: [330, "triangle", 1500], elise: [262, "sine", 1200], ines: [247, "triangle", 1100], mina: [294, "sine", 1700] }, AC = null, lastV = 0;
+  var VX = { sayuri: [196, "sine", 900], rei: [330, "triangle", 1500], elise: [262, "sine", 1200], ines: [247, "triangle", 1100], mina: [294, "sine", 1700], punk: [880, "square", 2600] }, AC = null, lastV = 0;
   function voix(who, ch) {
     try {
       var lv = localStorage.getItem("sx_voix"); lv = lv == null ? 1 : +lv; if (!lv) return;
@@ -157,7 +158,7 @@
     function speaker(spk) {
       if (spk === curSpk) return; curSpk = spk; var mm = EQ[spk] || m; V.stop();
       var f = b.querySelector(".nxq-f"); f.innerHTML = ""; V = visage(spk); f.appendChild(V.el); f.style.animation = "none"; void f.offsetWidth; f.style.animation = "";
-      b.querySelector(".nxq-id b").textContent = mm.nom; b.querySelector(".nxq-id small").innerHTML = spk !== who && !hereNow ? "◉ À l'oreillette · " + esc(LIEUX[spk] || "") : esc(mm.role) + " · <i>Équipe Nexus</i>"; b.classList.toggle("radio", spk !== who && !hereNow); b.style.setProperty("--nxq-c", mm.c);
+      b.querySelector(".nxq-id b").textContent = mm.nom; b.querySelector(".nxq-id small").innerHTML = spk !== who && !hereNow && spk !== "punk" ? "◉ À l'oreillette · " + esc(LIEUX[spk] || "") : esc(mm.role) + " · <i>Équipe Nexus</i>"; b.classList.toggle("radio", spk !== who && !hereNow && spk !== "punk"); b.style.setProperty("--nxq-c", mm.c);
     }
     var act = function (a) { if (!a) return; if (String(a).indexOf("seen:") === 0) { markSeen(String(a).slice(5)); return; } o.onAction && o.onAction(a); };
     var log = b.querySelector(".nxq-log"), ch = b.querySelector(".nxq-ch"), timers = [];

@@ -68,39 +68,40 @@
     events: [
       // ---------------- au Nexus Shop (Élise) ----------------
       { id: "rei_plans", titre: "L'escalier de la page sept", host: "elise", where: ["shop"], nodes: {
-        a: { who: "rei", expr: "inquiete", say: "*Rei entre, un rouleau de plans sous le bras. Elle le déroule sur le comptoir. Il est long. Très long.*\n« Élise. Page sept. Pourquoi il y a un escalier dans un artefact de calendrier ? »", next: "b" },
+        a: { ici: true, who: "rei", expr: "inquiete", say: "*Rei entre, un rouleau de plans sous le bras. Elle le déroule sur le comptoir. Il est long. Très long.*\n« Élise. Page sept. Pourquoi il y a un escalier dans un artefact de calendrier ? »", next: "b" },
         b: { who: "elise", expr: "sourire", say: "« Pour que les tâches puissent monter. »\n*Rei la fixe. Élise lui tend une tasse de thé.*", next: "c" },
-        c: { who: "rei", expr: "heureuse", say: "*Rei boit. Soupire. Enroule les plans.*\n« Je trouverai. Je trouve toujours. »", next: "@start" },
+        c: { ici: true, who: "rei", expr: "heureuse", say: "*Rei boit. Soupire. Enroule les plans.*\n« Je trouverai. Je trouve toujours. »", next: "@start" },
       } },
       { id: "ines_jeudi_shop", titre: "Seize heures, jeudi", host: "elise", where: ["shop"], if: function () { return new Date().getDay() === 4; }, nodes: {
-        a: { who: "ines", expr: "neutre", say: "*Inès, à la porte du labo, son registre contre la poitrine.*\n« Élise. Il est seize heures. »", next: "b" },
-        b: { who: "elise", expr: "heureuse", say: "« J'arrive ! » *Elle cherche deux tasses. En trouve une. La rince.*\n*à toi :* « Le jeudi, c'est sacré. Elle a sûrement un poème. »", next: "c" },
-        c: { who: "ines", expr: "rougit", say: "« Je n'ai pas de poème. »\n*Une feuille pliée dépasse du registre.*", next: "@start" },
+        a: { who: "ines", expr: "neutre", say: "*L'oreillette d'Élise grésille. La voix d'Inès, depuis l'anneau des Stations :*\n« Élise. Il est seize heures. Ce soir, après la fermeture, chez toi. »", next: "b" },
+        b: { who: "elise", expr: "heureuse", say: "« J'y serai ! » *Elle cherche deux tasses. En trouve une. La rince quand même.*\n*à toi :* « Le jeudi, c'est sacré. Elle a sûrement un poème. »", next: "c" },
+        c: { who: "ines", expr: "rougit", say: "« Je n'ai pas de poème. »\n*On entend une feuille qu'on plie, très vite, à l'autre bout du vaisseau.*", next: "@start" },
       } },
       { id: "mina_test", titre: "La meilleure testeuse", host: "elise", where: ["shop"], nodes: {
-        a: { who: "mina", expr: "serieuse", say: "*Mina entre, un dossier relié sous le bras. Elle le pose sur le comptoir, bien droit.*\n« Mon rapport sur votre dernier artefact, Élise. Quatorze remarques. Classées par gravité. »", next: "b" },
-        b: { who: "elise", expr: "sourire", say: "« Tu peux me tutoyer, tu sais. On se connaît depuis dix ans. »\n« Pas pendant le service. » *Mina repart, impeccable.*", next: "c" },
-        c: { who: "elise", expr: "heureuse", say: "*à toi, en ouvrant le dossier :* « C'est ma meilleure testeuse. Treize remarques sur quatorze sont justes. La quatorzième, c'est la couleur du bouton. Elle a raison aussi, en fait. »", next: "@start" },
+        a: { who: "punk", expr: "neutre", say: "*Punk dépose un dossier relié sur le comptoir, bien droit. Un bip.*", next: "b" },
+        b: { who: "mina", expr: "serieuse", say: "*La voix de Mina, dans l'oreillette d'Élise :*\n« Mon rapport sur votre dernier artefact, Élise. Quatorze remarques. Classées par gravité. »", next: "c" },
+        c: { who: "elise", expr: "sourire", say: "« Tu peux me tutoyer, tu sais. On se connaît depuis dix ans. »\n« Pas pendant le service. » *Clic.*", next: "d" },
+        d: { who: "elise", expr: "heureuse", say: "*à toi, en ouvrant le dossier :* « C'est ma meilleure testeuse. Treize remarques sur quatorze sont justes. La quatorzième, c'est la couleur du bouton. Elle a raison aussi, en fait. »", next: "@start" },
       } },
       { id: "sayuri_verif", titre: "Il est propre", host: "elise", where: ["shop"], nodes: {
-        a: { who: "sayuri", expr: "serieuse", say: "*Une silhouette rouge sur le seuil. Elle n'entre pas.*\n« Ton dernier artefact. Je l'ai vérifié. Il est propre. »", next: "b" },
+        a: { ici: true, who: "sayuri", expr: "serieuse", say: "*Une silhouette rouge sur le seuil. Elle n'entre pas.*\n« Ton dernier artefact. Je l'ai vérifié. Il est propre. »", next: "b" },
         b: { who: "elise", expr: "neutre", say: "*Élise pose ses outils. Se redresse.*\n« Merci, Sayuri. »\nSayuri hoche la tête. Une fois. Repart.", next: "c" },
         c: { who: "elise", expr: "sourire", say: "*à toi, plus doucement :* « Elle vérifie tout ce que je fais. Je ne m'en plains pas. »", next: "@start" },
       } },
       // ---------------- au Marketplace (Mina) ----------------
       { id: "ines_course", titre: "La réserve ré-étiquetée", host: "mina", where: ["mkt"], nodes: {
-        a: { who: "ines", expr: "serieuse", say: "*Inès arrive, un carnet d'artiste dans chaque main.*\n« Mina. Tu as ré-étiqueté ma réserve. »", next: "b" },
-        b: { who: "mina", expr: "sourire", say: "« Par siècle, puis par auteur. Vous me remercierez. »\n« Les artistes rangeaient leurs carnets par couleur. C'était leur ordre. Pas le tien. »", next: "c" },
-        c: { who: "mina", expr: "neutre", say: "*Mina ouvre la bouche. La referme. Son sourire tient, mais il lui coûte.*\n« …Je remets l'ordre des couleurs. »\n*Un temps.* « Avec des étiquettes. »", next: "d" },
-        d: { who: "ines", expr: "sourire", say: "*Inès repart. Sur le seuil, sans se retourner :*\n« Des petites. »", next: "@start" },
+        a: { who: "ines", expr: "serieuse", say: "*L'oreillette de Mina grésille. Inès, sans bonjour :*\n« Mina. Tu as ré-étiqueté ma réserve. Par Punk. Pendant la nuit. »", next: "b" },
+        b: { who: "mina", expr: "sourire", say: "« Par siècle, puis par auteur. Vous me remercierez. »\n« Les artistes rangeaient leurs carnets par couleur. C'était leur ordre. Pas le tien. Et ce n'est pas ton secteur. »", next: "c" },
+        c: { who: "mina", expr: "neutre", say: "*Mina ouvre la bouche. La referme. Son sourire tient, mais il lui coûte.*\n« …Je fais remettre l'ordre des couleurs. »\n*Un temps.* « Avec des étiquettes. »", next: "d" },
+        d: { who: "ines", expr: "sourire", say: "« Des petites. » *Clic.*", next: "@start" },
       } },
       { id: "sayuri_faux", titre: "Deux x", host: "mina", where: ["mkt"], nodes: {
         a: { who: "mina", expr: "serieuse", say: "*Mina tend une fiche imprimée à Sayuri, une adresse soulignée deux fois.*\n« Trois visiteurs ont reçu ce lien ce matin. Station Nexxus, avec deux x. J'ai préparé un message d'avertissement. J'attends votre validation. »", next: "b" },
-        b: { who: "sayuri", expr: "neutre", say: "*Sayuri lit. Hoche la tête.*\n« Validé. Enlève les trois points d'exclamation. »\n« Deux. »\n« Un. »", next: "c" },
+        b: { ici: true, who: "sayuri", expr: "neutre", say: "*Sayuri lit. Hoche la tête.*\n« Validé. Enlève les trois points d'exclamation. »\n« Deux. »\n« Un. »", next: "c" },
         c: { who: "mina", expr: "sourire", say: "*à vous :* « C'est Sayuri qui m'a appris à les repérer. Les vrais liens ne vous pressent jamais. Les faux, toujours. »\n*Sayuri, en partant :* « Elle les voit avant moi, maintenant. Ne le lui dites pas. »", next: "@start" },
       } },
       { id: "rei_helice", titre: "La boîte étiquetée", host: "mina", where: ["mkt"], nodes: {
-        a: { who: "rei", expr: "neutre", say: "*Rei tend la main, paume ouverte.*\n« L'hélice. Tu me l'avais promise. »", next: "b" },
+        a: { ici: true, who: "rei", expr: "neutre", say: "*Rei tend la main, paume ouverte.*\n« L'hélice. Tu me l'avais promise. »", next: "b" },
         b: { who: "mina", expr: "sourire", say: "*Mina lui tend une boîte. Dedans, l'hélice, trois vis et un ressort, chacun dans son compartiment, chacun étiqueté.*\n« Tri par diamètre. Vous me remercierez. »\n*Rei vide la boîte dans sa poche, d'un coup. Mina ferme les yeux une seconde.*", next: "@start" },
       } },
       { id: "mina_nuit", titre: "Les Stations la nuit", host: "mina", where: ["mkt"], if: function (c) { return c.h < 6; }, nodes: {
@@ -109,34 +110,35 @@
       } },
       // ---------------- deuxième fournée : plus de frictions ----------------
       { id: "sayuri_garde", titre: "Qu'est-ce qu'il garde ?", host: "elise", where: ["shop"], nodes: {
-        a: { who: "sayuri", expr: "serieuse", say: "*Sayuri prend le nouvel artefact sur le comptoir. Le retourne. Ouvre le capot du bout de l'ongle.*\n« Qu'est-ce qu'il garde, celui-là ? »", next: "b" },
+        a: { ici: true, who: "sayuri", expr: "serieuse", say: "*Sayuri prend le nouvel artefact sur le comptoir. Le retourne. Ouvre le capot du bout de l'ongle.*\n« Qu'est-ce qu'il garde, celui-là ? »", next: "b" },
         b: { who: "elise", expr: "inquiete", say: "« Rien. Il oublie tout quand on ferme la page. »\n*Ses mains se joignent. Se séparent. Se rejoignent.*", next: "c" },
-        c: { who: "sayuri", expr: "neutre", say: "*Long silence. Sayuri referme le capot. Repose l'artefact. Exactement à sa place.*\n« Bien. »\nElle repart.", next: "d" },
+        c: { ici: true, who: "sayuri", expr: "neutre", say: "*Long silence. Sayuri referme le capot. Repose l'artefact. Exactement à sa place.*\n« Bien. »\nElle repart.", next: "d" },
         d: { who: "elise", expr: "neutre", say: "*Élise expire. Longtemps.*\n*à toi :* « Quatre ans qu'elle vérifie. Quatre ans que j'attends qu'elle dise autre chose que « bien ». »\n*Un temps.* « Elle l'a dit deux fois cette semaine. Je compte. »", next: "@start" },
       } },
       { id: "ines_coquilles", titre: "Trois coquilles", host: "elise", where: ["shop"], nodes: {
-        a: { who: "ines", expr: "serieuse", say: "*Inès pose une fiche d'artefact sur le comptoir. Trois mots entourés à l'encre rouge.*\n« Trois coquilles. Et « accéssible » ne prend pas d'accent. »", next: "b" },
-        b: { who: "elise", expr: "rougit", say: "« Inès, c'est une notice, pas un poème. »\n« Tout ce qui est lu mérite d'être juste. »", next: "c" },
-        c: { who: "elise", expr: "sourire", say: "*Élise corrige. Inès attend. Vérifie. Hoche la tête.*\n*à toi :* « Elle relit tout ce qui sort d'ici. Je fais semblant d'être agacée. Ça lui fait plaisir. »", next: "@start" },
+        a: { who: "punk", expr: "neutre", say: "*Punk dépose une fiche d'artefact sur le comptoir. Trois mots entourés à l'encre rouge.*", next: "b" },
+        b: { who: "ines", expr: "serieuse", say: "*Dans l'oreillette, Inès :*\n« Trois coquilles. Et « accéssible » ne prend pas d'accent. »", next: "c" },
+        c: { who: "elise", expr: "rougit", say: "« Inès, c'est une notice, pas un poème. »\n« Tout ce qui est lu mérite d'être juste. »", next: "d" },
+        d: { who: "elise", expr: "sourire", say: "*Élise corrige. Renvoie la fiche par Punk. Un bip de validation revient, trois minutes plus tard.*\n*à toi :* « Elle relit tout ce qui sort d'ici. Je fais semblant d'être agacée. Ça lui fait plaisir. »", next: "@start" },
       } },
       { id: "rei_ressort2", titre: "Quatorze ressorts", host: "elise", where: ["shop"], nodes: {
-        a: { who: "rei", expr: "serieuse", say: "*Rei pose une caisse sur le comptoir. Dedans, quatorze petits ressorts, alignés.*\n« Je les ai tous retirés. L'artefact marche mieux sans. »", next: "b" },
+        a: { ici: true, who: "rei", expr: "serieuse", say: "*Rei pose une caisse sur le comptoir. Dedans, quatorze petits ressorts, alignés.*\n« Je les ai tous retirés. L'artefact marche mieux sans. »", next: "b" },
         b: { who: "elise", expr: "inquiete", say: "« Tous ? Même le bleu ? »\n« Surtout le bleu. »", next: "c" },
         c: { who: "elise", expr: "neutre", say: "*Élise prend le ressort bleu. Le fait rouler dans sa paume. Le glisse dans sa poche de poitrine, à côté du pinceau.*\n« Il était joli, quand même. »\n*Rei lève les yeux au ciel. Mais elle sourit.*", next: "@start" },
       } },
       { id: "ines_vitesse", titre: "Laisse-le regarder", host: "mina", where: ["mkt"], nodes: {
-        a: { who: "ines", expr: "serieuse", say: "*Inès apparaît derrière Mina, son registre sous le bras.*\n« Mina. Il ne t'écoute plus. Il regarde une affiche depuis tout à l'heure. Laisse-le regarder. »", next: "b" },
+        a: { who: "ines", expr: "serieuse", say: "*L'oreillette de Mina était restée ouverte sur le canal de l'Équipe. La voix d'Inès, sèche :*\n« Mina. Ça fait trois minutes que tu parles. Il ne t'écoute plus. Laisse-le regarder. »", next: "b" },
         b: { who: "mina", expr: "neutre", say: "« Je présentais l'itinéraire. »\n« Tu présentais trop. Un itinéraire, c'est pour toi. Une œuvre, c'est pour lui. »", next: "c" },
-        c: { who: "mina", expr: "neutre", say: "*Mina referme son carnet. Ses doigts restent posés dessus, bien à plat.*\nInès repart sans un mot de plus.", next: "d" },
+        c: { who: "mina", expr: "neutre", say: "*Mina referme son carnet. Ses doigts restent posés dessus, bien à plat. Elle coupe le canal.*", next: "d" },
         d: { who: "mina", expr: "sourire", say: "*à vous, plus bas :* « …Prenez votre temps. Celle qui vous attire est la bonne. *un temps* Elle a raison. Je ne le lui dirai pas. »", next: "@start" },
       } },
       { id: "elise_cherche", titre: "Celles qui ont mes outils", host: "mina", where: ["mkt"], nodes: {
-        a: { who: "elise", expr: "neutre", say: "*Élise, une tasse à la main, regarde par-dessus l'épaule de Mina.*\n« Lesquelles utilisent le Manuscrit ? Tu sais, toi ? »", next: "b" },
-        b: { who: "mina", expr: "sourire", say: "*Mina ouvre son carnet à la bonne page, sans chercher.*\n« Quarante et une. Dont la Station du phare et celle des marionnettes. La liste est à jour depuis ce matin. »\n*Élise sourit. Ne boit pas son thé.*", next: "c" },
-        c: { who: "elise", expr: "sourire", say: "*à toi :* « J'aime savoir qu'un de mes artefacts a aidé quelqu'un à finir quelque chose. C'est la seule statistique qui m'intéresse. »", next: "@start" },
+        a: { who: "elise", expr: "neutre", say: "*Dans l'oreillette de Mina, Élise, une cuillère qui tinte dans une tasse :*\n« Lesquelles utilisent le Manuscrit ? Tu sais, toi ? »", next: "b" },
+        b: { who: "mina", expr: "sourire", say: "*Mina ouvre son carnet à la bonne page, sans chercher.*\n« Quarante et une. Dont la Station du phare et celle des marionnettes. La liste est à jour depuis ce matin. »", next: "c" },
+        c: { who: "elise", expr: "sourire", say: "*Un silence heureux sur la ligne.*\n« J'aime savoir qu'un de mes artefacts a aidé quelqu'un à finir quelque chose. C'est la seule statistique qui m'intéresse. »", next: "@start" },
       } },
       { id: "rei_chemin", titre: "Le chemin le plus court", host: "mina", where: ["mkt"], nodes: {
-        a: { who: "rei", expr: "neutre", say: "*Rei, sa caisse à outils à la main.*\n« Mina. La Station aux lanternes. Elle clignote. C'est par où, le plus court ? »", next: "b" },
+        a: { ici: true, who: "rei", expr: "neutre", say: "*Rei, sa caisse à outils à la main.*\n« Mina. La Station aux lanternes. Elle clignote. C'est par où, le plus court ? »", next: "b" },
         b: { who: "mina", expr: "serieuse", say: "« Coursive douze, l'ascenseur qui grince, à gauche après le distributeur cassé. Attention à la marche quatre. Six minutes. »\n*Elle lui tend un plan, déjà imprimé.*", next: "c" },
         c: { who: "mina", expr: "sourire", say: "*à vous :* « Je connais tous les chemins. Je les ai parcourus pendant le Grand Noir, et je les ai tous notés depuis. On ne se perd plus, ici. Je m'en assure. »", next: "@start" },
       } },

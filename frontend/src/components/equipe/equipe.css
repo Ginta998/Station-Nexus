@@ -146,3 +146,4 @@
 .eq-bulle.guest .eq-face{position:relative}
 .eq-bulle.guest.radio .eq-face img{filter:saturate(.85) contrast(1.05)}
 .eq-bulle.guest.radio .eq-face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);pointer-events:none;mix-blend-mode:multiply}
+.eq-face img[src*="r-default"]{image-rendering:pixelated;background:#0d0f12;object-fit:contain}
