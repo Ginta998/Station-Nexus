@@ -1,6 +1,23 @@
 {
- "version": "1.4.36",
+ "version": "1.4.37",
  "patches": [
+  {
+   "v": "1.4.37",
+   "date": "2026-12-08",
+   "title": "L'Équipe épouse le thème et se lit mieux ; le lapin du logo se calme",
+   "groups": {
+    "Amélioré": [
+     "Les portraits de l'Équipe sont détourés : leur fond prend la couleur du thème, au lieu de l'orange, du rouge ou du vert d'origine.",
+     "Dans le Nexus Shop et le Marketplace, la bulle prend les couleurs du thème choisi (fond, texte, accent), en clair comme en sombre.",
+     "Sur téléphone, la réplique en cours reste toujours visible : les choix défilent s'il y en a beaucoup, et les anciennes lignes s'effacent.",
+     "Le visage ne bouge plus dans son cadre (fini les bandes sur les bords) : seuls les yeux et la bouche vivent.",
+     "Le lapin du logo reste immobile ; il ne réagit que quand on le touche."
+    ],
+    "Corrigé": [
+     "Le petit rond sur le coin des portraits est retiré."
+    ]
+   }
+  },
   {
    "v": "1.4.36",
    "date": "2026-12-08",

@@ -22,3 +22,5 @@ const BASE = typeof window !== "undefined" && window.__NX_PREVIEW ? "" : "/";
 export const faceUrl = (who, expr = "neutre", v = "") => { const k = `portraits/equipe/${who}/${HUMEURS.includes(expr) ? expr : "neutre"}${v}.png`; return (typeof window !== "undefined" && window.__NX_FACES && window.__NX_FACES[k]) || BASE + k; };
 export const DEF_HUMEUR = { sayuri: "neutre", rei: "sourire", elise: "sourire", ines: "sourire", mina: "sourire" };
 export const RULE_EQUIPE = "L'Équipe Nexus ne te demandera jamais ton mot de passe ni un code reçu par message. Et elle ne te fera jamais payer dans une conversation : on ne paie que sur la page de paiement de la Station.";
+// leurs portraits détourés (le fond suit le thème de la page)
+Object.values(EQUIPE).forEach((m) => { m.portrait = faceUrl(m.id, "neutre"); });

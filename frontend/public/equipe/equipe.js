@@ -24,19 +24,15 @@
   var CSS = '\
 .nxq{--nxq-t:var(--nxq-acc,var(--nxq-c));position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nxq-b,18px) + env(safe-area-inset-bottom,0px));z-index:2400;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}\
 .nxq>*{pointer-events:auto}\
-.nxq-btn{position:relative;width:62px;height:62px;padding:0;border:2px solid var(--nxq-t);background:var(--nxq-bg,#111);cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);overflow:hidden;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);transition:transform .2s}\
+.nxq-btn{position:relative;width:62px;height:62px;padding:0;border:2px solid var(--nxq-t);background:color-mix(in srgb,var(--nxq-t) 16%,var(--nxq-bg,#1a1c22));cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);overflow:hidden;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);transition:transform .2s}\
 .nxq-btn:hover{transform:translateY(-2px)}\
-.nxq-dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--nxq-c);box-shadow:0 0 0 2px var(--nxq-bg,#111)}\
-.nxq-v{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 17%;image-rendering:pixelated;transform-origin:50% 92%;animation:nxqlive 7.4s ease-in-out infinite;transition:translate .4s ease,rotate .4s ease}\
-.nxq-v.talk{animation:nxqtalk 1.1s ease-in-out infinite}.nxq-v.bump{animation:nxqbump .28s ease-out,nxqlive 7.4s ease-in-out .28s infinite}.nxq-v.look{translate:-3% 0;rotate:-2.2deg}\
-@keyframes nxqlive{0%,100%{transform:none}22%{transform:translate(-1%,-1%) rotate(-1.4deg)}50%{transform:translateY(-1.6%) scale(1.012)}76%{transform:translate(1%,-.6%) rotate(1.3deg)}}\
-@keyframes nxqtalk{0%,100%{transform:none}30%{transform:translateY(-1.4%) rotate(.8deg)}65%{transform:translateY(.4%) rotate(-.6deg)}}\
-@keyframes nxqbump{40%{transform:translateY(-6%) scale(1.04)}}\
+.nxq-dot{display:none}\
+.nxq-v{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 17%;image-rendering:pixelated}\
 .nxq-b{position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:min(380px,calc(100vw - 24px));max-height:min(54vh,470px);background:var(--nxq-bg,#121419);color:var(--nxq-ink,#eee);border:1px solid color-mix(in srgb,var(--nxq-t) 42%,rgba(127,127,127,.3));box-shadow:0 18px 44px rgba(0,0,0,.4);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);font-size:14px;animation:nxqin .25s ease-out;text-align:left}\
 @keyframes nxqin{from{opacity:0;transform:translateY(10px)}}\
 .nxq-b::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--nxq-c);opacity:.85}\
 .nxq-h{display:flex;align-items:center;gap:10px;padding:10px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--nxq-t) 18%,transparent)}\
-.nxq-f{width:58px;height:58px;flex:none;overflow:hidden;background:color-mix(in srgb,var(--nxq-c) 25%,transparent);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}\
+.nxq-f{width:58px;height:58px;flex:none;overflow:hidden;background:color-mix(in srgb,var(--nxq-t) 16%,var(--nxq-bg,#1a1c22));clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}\
 .nxq-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.nxq-id b{font-size:14.5px;font-weight:600}\
 .nxq-id small{font-size:9px;letter-spacing:.16em;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}.nxq-id small i{font-style:normal;color:var(--nxq-c);opacity:1}\
 .nxq-x{flex:none;width:28px;height:28px;display:grid;place-items:center;background:none;border:0;color:inherit;opacity:.65;cursor:pointer;font-size:14px}\
@@ -48,12 +44,12 @@
 .nxq-act{font-style:italic;color:var(--nxq-t)}\
 .nxq-car{display:inline-block;width:7px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--nxq-t);animation:nxqcar .8s steps(1) infinite}@keyframes nxqcar{50%{opacity:0}}\
 .nxq-wait{display:block;height:2px;width:0;margin-top:8px;background:var(--nxq-t);opacity:.55;animation:nxqwait 2s linear forwards}@keyframes nxqwait{to{width:100%}}\
-.nxq-ch{display:flex;flex-direction:column;gap:4px;padding:6px 10px 10px}\
+.nxq-ch{display:flex;flex-direction:column;gap:4px;padding:6px 10px 10px;flex:none;max-height:42%;overflow:auto}.nxq-log{min-height:4.8em}\
 .nxq-ch button{display:flex;align-items:baseline;gap:8px;width:100%;padding:8px 10px;text-align:left;background:none;border:1px solid transparent;color:inherit;font:inherit;font-size:13.5px;line-height:1.35;cursor:pointer}\
 .nxq-ch button span{color:var(--nxq-t);flex:none}\
 .nxq-ch button:hover,.nxq-ch button:focus-visible{border-color:color-mix(in srgb,var(--nxq-t) 45%,transparent);background:color-mix(in srgb,var(--nxq-t) 9%,transparent)}\
 .nxq.left{right:auto;left:max(16px,env(safe-area-inset-left,0px));align-items:flex-start}\
-@media (max-width:760px){.nxq.left{left:12px;right:auto}.nxq{right:12px;bottom:calc(var(--nxq-bm,84px) + env(safe-area-inset-bottom,0px))}.nxq-b{width:calc(100vw - 24px);max-height:46vh}}\
+@media (max-width:760px){.nxq-b{max-height:62vh}.nxq-log .old{display:none}.nxq-log .old:last-of-type{display:block}.nxq.left{left:12px;right:auto}.nxq{right:12px;bottom:calc(var(--nxq-bm,84px) + env(safe-area-inset-bottom,0px))}.nxq-b{width:calc(100vw - 24px)}}\
 @media (prefers-reduced-motion:reduce){.nxq-v,.nxq-car{animation:none!important}}';
   function style() { if (document.getElementById("nxq-css")) return; var s = document.createElement("style"); s.id = "nxq-css"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -62,12 +58,12 @@
     var img = document.createElement("img"); img.className = "nxq-v"; img.alt = ""; img.draggable = false;
     var expr = DEF[who], talking = false, v = "", tLip = 0, t1 = 0, t2 = 0;
     HUM.forEach(function (e) { ["", "_p", "_b", "_g"].forEach(function (x) { if ((x === "_p" && e === "surprise") || ((x === "_b" || x === "_g") && e === "heureuse")) return; var i = new Image(); i.src = face(who, e, x); }); });
-    function draw() { img.src = face(who, expr, v); img.classList.toggle("talk", talking); img.classList.toggle("look", v === "_g"); }
+    function draw() { img.src = face(who, expr, v);  }
     function eyes() { clearTimeout(t1); clearTimeout(t2); if (talking || calm() || expr === "heureuse") return;
       t1 = setTimeout(function () { var look = Math.random() < 0.3; v = look ? "_g" : "_b"; draw(); t2 = setTimeout(function () { v = ""; draw(); eyes(); }, look ? 900 + Math.random() * 1100 : 120); }, 2000 + Math.random() * 3000); }
     function lips() { clearInterval(tLip); if (!talking || calm() || expr === "surprise") return; tLip = setInterval(function () { v = v === "_p" ? "" : "_p"; draw(); }, 140); }
-    function set(e, t) { var changed = e && e !== expr; if (e) expr = e; talking = !!t; v = ""; draw(); lips(); eyes();
-      if (changed && !calm()) { img.classList.remove("bump"); void img.offsetWidth; img.classList.add("bump"); } }
+    function set(e, t) { if (e) expr = e; talking = !!t; v = ""; draw(); lips(); eyes();
+    }
     set(expr, false);
     return { el: img, set: set, stop: function () { clearInterval(tLip); clearTimeout(t1); clearTimeout(t2); } };
   }
