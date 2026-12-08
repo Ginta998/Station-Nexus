@@ -205,3 +205,6 @@
 .tn-txt small{font:500 10.5px/1.4 var(--font-mono);color:var(--text-secondary)}.tn-txt em{font-style:normal;font-size:12.5px;color:var(--text-secondary)}
 .tn-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.tn-acts .tc-btn{padding:8px 10px;font-size:10.5px}
 .tn-notes{margin:10px 0}.tn-notes b{font:500 11px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}.tn-notes ul{margin:6px 0;padding-left:18px;font-size:14px;line-height:1.6}
+.tn-evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:6px;margin:12px 0}
+.tn-ev{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg-secondary);border:1px solid rgba(var(--tc-ink-rgb),.14)}
+.tn-ev div{display:flex;flex-direction:column;gap:2px;min-width:0}.tn-ev b{font-size:14px}.tn-ev small{font:500 10px/1.4 var(--font-mono);letter-spacing:.1em;color:var(--text-secondary)}

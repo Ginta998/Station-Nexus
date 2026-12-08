@@ -4,8 +4,8 @@
 //
 // Leur but commun : l'Œuvre Grise. Avaler toutes les œuvres du Nexus et n'en faire qu'une, infinie, que personne n'a faite,
 // qui parle avec toutes les voix et n'en a aucune. Qui la regarde se vide un peu. Chacun, au fond, en veut autre chose :
-//   Blanc-Seing veut y retrouver son nom ; Sous-Verre, que plus rien ne se perde ; La Fente, un ordre parfait ;
-//   Le Creux, une porte qui tienne enfin ; Bouche-Cousue, que plus personne n'ait mal ; Petit-Gris, sortir.
+//   Blanc-Seing veut y retrouver son nom ; Vesper, que plus rien ne se perde ; Nemor, un ordre parfait ;
+//   Lazare, une porte qui tienne enfin ; Silence, que plus personne n'ait mal ; Petit-Gris, sortir.
 //
 // Écriture : ils parlent bas, au présent, sans point d'exclamation. Ils ne menacent jamais directement : ils proposent.
 // Elles, chacune avec son passé : Sayuri tient les portes (sa mère), Rei protège (son père), Élise se sent responsable (les réseaux),
@@ -20,7 +20,7 @@ export const ENVAHIT = {
   archiviste: "*Les lettres de la bulle se mettent en rang, puis disparaissent une à une dans une fente, avec un bruit de tampon.*\nNom. Nom. Nom. Classé. *un souffle* Ne vous dérangez pas pour moi.",
   chapeau: "*La bulle s'assombrit par un coin, comme une porte qu'on entrouvre sur rien. Un bord de chapeau. Pas de visage.*\n…",
   relieur: "*Un fil gris traverse la bulle, d'un bord à l'autre. Il recoud la dernière réplique. Elle ne se lit plus.*\nChut. Ça ira mieux sans.",
-  sans_signature: "*Toute la bulle pâlit. Les noms qu'elle contenait se décollent et montent vers lui, comme de la fumée.*\nPas celui-là. Pas celui-là. *Il s'arrête sur un nom. Il le goûte.* …Non plus.",
+  sans_signature: "*Toute la bulle pâlit. Un long voile blanc entre par le bord, empesé, immobile. Les noms que la bulle contenait se décollent et montent vers elle, comme de la fumée.*\nPas celui-là. Pas celui-là. *Elle s'arrête sur un nom. Elle le goûte.* …Non plus.",
 };
 
 // ce qu'elle lui répond (ou lui fait), selon qui elle est et ce qu'elle a vécu. Sinon, sa réaction habituelle.
@@ -28,11 +28,11 @@ export const AFFRONTE = {
   sayuri: {
     _: (x) => `*Sayuri se lève. Elle se met entre toi et lui, sans y penser, comme sa mère.*\nTu n'as rien à faire ici, ${x.surnom}. Cette porte est gardée.`,
     chapeau: "*Sayuri ne bouge pas. Sa main serre la plaque de l'armure, là où il y a la marque.*\nJe sais qui tu es. Tu étais devant Lumen. Elle a tenu trois jours. *un temps* Moi, je tiens aussi longtemps qu'il faut.",
-    sans_signature: "*Sayuri le regarde longtemps. Quelque chose dans la façon dont il penche la tête.*\n…Qui es-tu. *Elle n'attend pas la réponse.* Peu importe. Dehors.",
+    sans_signature: "*Sayuri la regarde longtemps. Quelque chose dans la façon dont elle penche la tête, sous le voile.*\n…Qui es-tu. *Elle n'attend pas la réponse.* Peu importe. Dehors.",
   },
   rei: {
     _: (x) => `*Rei attrape sa clé à molette. Ses mains tremblent un peu. Elle se met quand même devant toi.*\nNon non non. Pas dans mon Atelier. ${x.surnom}, tu repars par où t'es venu.`,
-    sans_signature: "*La clé tombe des mains de Rei. Elle ne la ramasse pas.*\nCe trait… sur tes doigts. C'est de l'encre de… *Elle s'arrête. Elle a peur de finir la phrase.*",
+    sans_signature: "*La clé tombe des mains de Rei. Elle ne la ramasse pas.*\nCe trait… sur tes mains. C'est de l'encre de… *Elle s'arrête. Elle a peur de finir la phrase.*",
     sans_couleur: "*Rei pose sa main sur son épaule, doucement.*\nHé. Toi, t'as le droit de rester. Mais tu manges rien ici, d'accord ? Tu dessines.",
   },
   elise: {
@@ -55,7 +55,7 @@ export const RIPOSTE = {
   archiviste: { _: "Un nom est une cible. Sans nom, personne ne vous copie. Je vous rends service.", elise: "Élise. Vous construisiez les plus belles machines. Revenez. On a tant à classer." },
   chapeau: { _: "*Un rire très bas, mouillé, qui finit en sanglot. Puis rien.*", sayuri: "*Il penche la tête, comme pour mieux voir l'armure.* Elle est trop grande pour toi. Elle l'était pour elle aussi." },
   relieur: { _: "Je prends la peine. Seulement la peine. *un temps* La joie vient avec. Je n'y peux rien.", ines: "Tu as gardé mes gestes, petite. Tu tournes encore les pages par le coin." },
-  sans_signature: { _: "Je cherche un nom. Juste un. Le mien. Laissez-moi regarder les vôtres.", rei: "*Il regarde Rei, très longtemps. Il ne la reconnaît pas. Il pleure quand même.*", sayuri: "*Il regarde Sayuri. Il ne la reconnaît pas. Il rit, et quelque chose se brise dans le rire.*" },
+  sans_signature: { _: "Je cherche un nom. Juste un. Le mien. Laissez-moi regarder les vôtres.", rei: "*Elle regarde Rei, très longtemps, à travers le voile. Elle ne la reconnaît pas. Elle pleure quand même.*", sayuri: "*Elle regarde Sayuri. Elle ne la reconnaît pas. Elle rit, et quelque chose se brise dans le rire.*" },
 };
 
 // la consigne qu'elle te donne pour contre-attaquer, dans sa façon de parler
@@ -76,5 +76,5 @@ export const CRAINT_COURT = {
   sans_signature: "un dessin signé, une œuvre enregistrée",
 };
 
-// quand on délaisse sa Station : Sous-Verre mange les heures qu'on n'y a pas passées
+// quand on délaisse sa Station : Vesper mange les heures qu'on n'y a pas passées
 export const ABSENCE = "{j} jours sans vous, ici. Toutes ces heures, personne ne les a prises. *Elle soulève une cloche de verre. Dessous, une heure de vous, qui ne bouge plus.* Alors je les ai gardées.";

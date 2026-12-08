@@ -26,7 +26,7 @@ const coupe = () => { try { return localStorage.getItem("sx_incursions") === "of
 const force = () => { try { return sessionStorage.getItem("nx-inc-force") || ""; } catch (_) { return ""; } };
 const hors = () => /^\/(tour|nexus-shop)/.test(window.location.pathname);
 
-// les jours sans venir : au-delà d'une semaine, Sous-Verre (ou un autre Effaceur déjà rencontré) vient, quelle que soit l'heure
+// les jours sans venir : au-delà d'une semaine, Vesper (ou un autre Effaceur déjà rencontré) vient, quelle que soit l'heure
 const jours = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 function choisir(m) {
   const auj = jour(); const f = force();

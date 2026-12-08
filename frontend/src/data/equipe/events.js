@@ -5,6 +5,7 @@
 
 import { EVENTS2 } from "@/data/equipe/events2";
 import { EVENTS3 } from "@/data/equipe/events3";
+import { EVENTS_RATURE } from "@/data/equipe/events_rature";
 
 const EVENTS1 = [
   // ---------------- dans la Station publique (Inès) ----------------
@@ -139,4 +140,4 @@ const EVENTS1 = [
     d: { who: "sayuri", expr: "sourire", say: "*à toi :* « Elle compte chaque visiteur comme une Station sauvée. »", next: "@start" },
   } },
 ];
-export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3];
+export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3, ...EVENTS_RATURE];

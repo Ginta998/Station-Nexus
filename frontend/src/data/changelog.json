@@ -1,6 +1,23 @@
 {
- "version": "1.5.8",
+ "version": "1.5.9",
  "patches": [
+  {
+   "v": "1.5.9",
+   "date": "2026-12-08",
+   "title": "Les noms de l'Ordre, leurs passages, et le poids du papier",
+   "groups": {
+    "Nouveau": [
+     "Les events avec les Effaceurs. Pour l'artiste : les horloges arrêtées par Vesper, le registre d'Inès qui s'efface sous Nemor, Lazare qui teste les portes la nuit pendant que Sayuri tient, le fil de Silence sur les lèvres d'Inès, le voile de Blanc-Seing derrière la vitre de l'Atelier, ce qui rit dans les Soutes. Chacun pousse à agir (créer, ouvrir une porte, écrire un nom), et certains font venir l'Effaceur pour de bon.",
+     "Pour le public : un courant froid devant une œuvre, le registre des visiteurs où l'on peut écrire son nom, Petit-Gris qui dessine au crayon bleu. Le visiteur peut aider.",
+     "Tour › Nouveautés : chaque event se joue tout de suite, comme l'artiste ou comme un visiteur.",
+     "Le Carnet : le grammage. De la pelure (40 g), qui se courbe et vole, au presque carton (400 g), qui se soulève d'un bloc, tombe et claque en se posant."
+    ],
+    "Amélioré": [
+     "Les noms canoniques de l'Ordre de la Rature : Blanc-Seing (la première, la femme sans signature), Vesper (la Collectionneuse), Nemor (l'Archiviste), Lazare (l'ancienne Sentinelle), Silence (le Relieur), Petit-Gris (le premier à revenir).",
+     "Couper les Effaceurs (Paramètres › Équipe) coupe aussi leurs events."
+    ]
+   }
+  },
   {
    "v": "1.5.8",
    "date": "2026-12-08",
@@ -8,12 +25,12 @@
    "groups": {
     "Nouveau": [
      "Tour de contrôle › Nouveautés : chaque nouveauté s'essaie tout de suite, comme l'artiste ou comme un visiteur, sans attendre son heure. Pour les incursions : vivre l'arrivée, l'accéléré jusqu'au trou noir, l'Effaceur dans la bulle d'Inès, la vue visiteur, dix jours d'absence simulés, et la remise à zéro.",
-     "Les Effaceurs entrent dans les bulles de l'Équipe : la bulle se tord, un trou noir s'y ouvre. Elle lui fait face selon son passé (Sayuri devant Le Creux, Inès devant son ancien maître, Mina devant Opale…), il riposte, puis elle te dit comment contre-attaquer.",
+     "Les Effaceurs entrent dans les bulles de l'Équipe : la bulle se tord, un trou noir s'y ouvre. Elle lui fait face selon son passé (Sayuri devant Lazare, Inès devant son ancien maître, Mina devant Opale…), il riposte, puis elle te dit comment contre-attaquer.",
      "L'incursion monte si personne ne réagit, façon SOMA : le froid, puis l'image se déchire, puis un trou noir s'ouvre et grandit. Chaque bon geste la fait redescendre.",
-     "Une semaine sans venir sur ta Station, et Sous-Verre vient chercher les heures que tu n'y as pas passées."
+     "Une semaine sans venir sur ta Station, et Vesper vient chercher les heures que tu n'y as pas passées."
     ],
     "Amélioré": [
-     "Les Effaceurs ont leurs noms d'Ordre : Blanc-Seing, Sous-Verre, La Fente, Le Creux, Bouche-Cousue, Petit-Gris. Leur but commun : l'Œuvre Grise, une seule œuvre infinie faite de toutes les autres, que personne n'a faite. Chacun en veut autre chose.",
+     "Les Effaceurs ont leurs noms d'Ordre : Blanc-Seing, Vesper, Nemor, Lazare, Silence, Petit-Gris. Leur but commun : l'Œuvre Grise, une seule œuvre infinie faite de toutes les autres, que personne n'a faite. Chacun en veut autre chose.",
      "Un visiteur (ou le mode spectateur) ne voit jamais une incursion."
     ]
    }

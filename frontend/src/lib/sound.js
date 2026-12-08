@@ -494,7 +494,7 @@ const VOIX = {
   punk: { f: 880, type: "square", lp: 2600, k: 0.45 },    // Punk, le robot : des bips
   // les Effaceurs : des voix basses, sans couleur
   collectionneuse: { eff: true, f: 165, type: "square", lp: 700, k: 0.55 }, archiviste: { eff: true, f: 110, type: "square", lp: 600, k: 0.55 },
-  chapeau: { eff: true, f: 98, type: "square", lp: 520, k: 0.5 }, sans_signature: { eff: true, f: 82, type: "sawtooth", lp: 480, k: 0.5 }, relieur: { eff: true, f: 123, type: "square", lp: 560, k: 0.5 }, sans_couleur: { eff: true, f: 196, type: "triangle", lp: 900, k: 0.6 },
+  chapeau: { eff: true, f: 98, type: "square", lp: 520, k: 0.5 }, sans_signature: { eff: true, f: 147, type: "sine", lp: 700, k: 0.5 }, relieur: { eff: true, f: 123, type: "square", lp: 560, k: 0.5 }, sans_couleur: { eff: true, f: 196, type: "triangle", lp: 900, k: 0.6 },
 };
 const voixNiveau = () => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : Math.max(0, Math.min(1.5, +v)); } catch (_) { return 1; } };
 let lastBlip = 0;

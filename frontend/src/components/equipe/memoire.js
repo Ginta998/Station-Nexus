@@ -174,6 +174,14 @@ export function compose(who, base0, ctx, place, creator) {
   const m = bump(who);
   let base = ajouterAppels(who, base0, creator); // « J'ai une question… » : celle qui ne sait pas appelle celle qui sait
   if (who === "rei") base = avecJournal(avecPoemes(base, m), m, creator);
+  // un event forcé depuis la tour (onglet Nouveautés) : il passe devant tout (quêtes comprises), une fois
+  let force = ""; try { force = sessionStorage.getItem("nx-ev-force") || ""; } catch (_) { /* rien */ }
+  const fe = force && EVENTS.find((e) => e.id === force && e.host === who);
+  if (fe) {
+    try { sessionStorage.removeItem("nx-ev-force"); } catch (_) { /* rien */ }
+    const s = merge(base, fe.ensemble ? { ...fe, nodes: Object.fromEntries(Object.entries(fe.nodes).map(([k, n]) => [k, { ...n, ici: true }])) } : fe, `ev_${fe.id}_`, ctx);
+    return { ...s, start: () => `ev_${fe.id}_${fe.start || "a"}`, _event: fe.id };
+  }
   const qx = questNow(m, creator, who, place);
   // faire connaissance : tu ou vous, comment t'appeler, puis quelques questions, une à la fois (jamais pendant une quête)
   const K = CONNAITRE[who];
@@ -188,7 +196,9 @@ export function compose(who, base0, ctx, place, creator) {
     const s = merge(base, { nodes: { hook: { who, expr: due.hookExpr || "neutre", say: due.hook, choices: [{ me: due.oui || "Oui. Je t'écoute.", act: "seen:" + due.id, go: due.start }, { me: "Plus tard.", go: "@start" }] }, ...due.nodes } }, `sec_${due.id}_`, ctx);
     return { ...s, start: () => `sec_${due.id}_hook`, _secret: due.id };
   }
-  const pool = EVENTS.filter((e) => e.host === who && e.where.includes(place) && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && !(m.ev || []).includes(e.id));
+  // les Effaceurs : jamais si l'artiste les a coupés ; pour l'artiste, seulement après les avoir rencontrés
+  let sansEff = false; try { sansEff = localStorage.getItem("sx_incursions") === "off"; } catch (_) { /* rien */ }
+  const pool = EVENTS.filter((e) => e.host === who && e.where.includes(place) && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && (!e.need || e.need(m)) && !(e.ton && sansEff) && !(m.ev || []).includes(e.id));
   if (pool.length && Math.random() < (place === "station" ? 0.28 : 0.2)) {
     const e = pool[Math.floor(Math.random() * pool.length)];
     const mm = mem(); mm.ev = [e.id, ...(mm.ev || [])].slice(0, 6); save(mm);

@@ -103,6 +103,10 @@ export default function AtelierApp({ onLeave }) {
   const [drop, setDrop] = useState(null);
   const [screen, setScreen] = useState(null);
   const [bunny, setBunny] = useState(false);
+  // la tour (Nouveautés) peut ouvrir la bulle de Rei pour jouer un event
+  useEffect(() => { const f = () => { setBunny(false); setTimeout(() => setBunny(true), 60); }; window.addEventListener("nx-eq-ouvrir-rei", f);
+    let t = 0; try { if (sessionStorage.getItem("nx-ouvrir-rei") === "1") { sessionStorage.removeItem("nx-ouvrir-rei"); t = setTimeout(f, 4500); } } catch (_) { /* rien */ }
+    return () => clearTimeout(t) || window.removeEventListener("nx-eq-ouvrir-rei", f); }, []);
   const [bnMode, setBnMode] = useState(() => localStorage.getItem("nexus-bunny-m") || "bar");
   const [scrolling, setScrolling] = useState(false);
   useEffect(() => { const on = () => setBnMode(localStorage.getItem("nexus-bunny-m") || "bar"); window.addEventListener("nexus-bunny-m", on); return () => window.removeEventListener("nexus-bunny-m", on); }, []);
