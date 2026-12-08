@@ -13,6 +13,7 @@ import { SECRETS } from "@/data/equipe/secrets";
 import { EVENTS } from "@/data/equipe/events";
 import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
 import { mem } from "@/components/equipe/memoire";
+import TourRecompenses from "@/pages/TourRecompenses";
 import "@/components/equipe/equipe.css";
 
 // Tour de contrôle › Équipe : la présentation des cinq, leurs secrets et leurs events, et l'atelier d'écriture
@@ -23,7 +24,7 @@ const FICHE = {
   rei: { lieu: "L'Atelier", ligne: "« *frappe deux coups sur la cloison* Bonjour ! Tout est prêt. Le café aussi. »", trait: "Une clé par Station rallumée. Une clé au ruban rouge qu'elle ne met jamais sur le trousseau." },
   elise: { lieu: "Nexus Shop", ligne: "« Prends ton temps, rien ne presse ici. »", trait: "Un pinceau sec dans la poche de poitrine. Un ciel inachevé sous une bâche, au fond du labo." },
   ines: { lieu: "La Station et ses œuvres", ligne: "« Bienvenue. Je vous fais visiter ? »", trait: "Le registre ouvert, la plume. Elle tourne les pages par le coin, jamais par le milieu." },
-  mina: { lieu: "Marketplace", ligne: "« Tu veux que je te montre les coins secrets ? »", trait: "Un album de tickets qui déborde, tenu par un élastique. Un ticket noir, au milieu." },
+  mina: { lieu: "Marketplace", ligne: "« Bienvenue au Marketplace. Je vous guide ? »", trait: "Un album de tickets parfaitement rangé, tenu par un élastique. Un ticket noir, au milieu." },
 };
 const BASE = typeof process !== "undefined" ? process.env.PUBLIC_URL || "" : "";
 
@@ -132,13 +133,16 @@ export default function TourEquipe() {
         </div>); })}</div>
 
       <h3 className="tq-h">Les quêtes</h3>
-      <p className="tq-sub">Un « ! » apparaît sur celle qui a besoin de toi. Une quête à la fois ; la suivante attend au moins une nuit. Chaque étape se joue chez une autre. Les plus longues demandent des choix : ils changent la suite, et on t'en reparle plus tard. Chaque quête finie donne une récompense (un ticket dans l'album, parfois un titre ou un thème qui apparaît dans tes thèmes). Toutes demandent d'être le créateur de la Station ; Rei tient le journal (« Mon journal de quêtes ? »).</p>
+      <p className="tq-sub">Un « ! » apparaît sur celle qui a besoin de toi. Une quête à la fois ; la suivante attend au moins une nuit. Chaque étape se joue chez une autre. Les plus longues demandent des choix : ils changent la suite, et on t'en reparle plus tard. Chaque quête est d'abord proposée (sa carte montre la récompense), puis acceptée ; on peut en mener trois à la fois, en pause ou non, et les suivre dans le journal des quêtes (menu). Toutes demandent d'être le créateur de la Station ; Rei tient le journal (« Mon journal de quêtes ? »).</p>
       <div className="tq-list">{QUETES.map((q) => { const st = (m.q || {})[q.id]; return (
         <div key={q.id} className={"tq-row" + (st === "fin" ? " vu" : "")} style={{ "--eq": EQUIPE[q.steps[0].who]?.couleur }}>
           <span className="tq-dot" /><b>{q.titre}{q.type === "secondaire" && <i className="tq-sec"> · secondaire</i>}</b><small>{q.resume}<br /><span className="tq-quand">Quand : {q.quand || "—"}{q.recompense && <> · Récompense : {[q.recompense.ticket && `ticket « ${q.recompense.ticket} »`, q.recompense.titre && `titre « ${q.recompense.titre} »`, q.recompense.theme && `thème ${q.recompense.theme}`].filter(Boolean).join(", ")}</>}</span></small>
           <em>{st === "fin" ? "finie" : typeof st === "number" ? `étape ${st + 1}/${q.steps.length}` : "pas commencée"}</em>
           <span className="tq-steps">{q.steps.map((s, i) => <button key={i} title={`Étape ${i + 1} · chez ${EQUIPE[s.who]?.nom.split(" ")[0]}`} onClick={() => setPlay({ who: s.who, nodes: s.nodes, start: "a", kp: `q_${q.id}_${i}` })}>{i + 1}</button>)}</span>
         </div>); })}</div>
+
+      <h3 className="tq-h">Les récompenses des quêtes</h3>
+      <TourRecompenses />
 
       <h3 className="tq-h">Le carnet de Rei</h3>
       <p className="tq-sub">Ses poèmes. Verrouillés au début : il faut une vraie relation avec elle, et la quête « Le carnet noir ». Ensuite, un de plus toutes les trois conversations. {m.seen.carnet ? `${Math.max(1, m.rp || 1)} lu${(m.rp || 1) > 1 ? "s" : ""} sur ${POEMES_REI.length}.` : "Pas encore ouvert."}</p>

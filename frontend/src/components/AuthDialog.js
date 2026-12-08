@@ -3,6 +3,7 @@ import { IoClose, IoLogoGoogle, IoMailOutline, IoHeart, IoNotifications } from "
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import Piege from "@/components/Piege";
 
 export default function AuthDialog() {
   const { authOpen, authMode, closeAuth, register, login, startGoogle } = useAuth();
@@ -55,6 +56,7 @@ export default function AuthDialog() {
         </div>
 
         <form onSubmit={submit} className="space-y-3">
+          <Piege />
           {mode === "register" && (
             <input data-testid="auth-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ton nom / pseudo" className="w-full px-4 py-3 text-sm outline-none" style={fld} />
           )}

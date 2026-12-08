@@ -259,6 +259,7 @@ body.modal .cb{display:none}body.modal .nxq,body.trial-on .nxq{display:none!impo
 .card .cv .code{position:absolute;left:12px;top:10px}
 .card .tag{position:absolute;right:12px;top:26px;font:700 9px "JetBrains Mono",monospace;letter-spacing:.12em;background:var(--acc);color:#fff;padding:3px 7px}
 .card .tag.soon{background:var(--bg3);color:var(--ink2)}
+.card .tag.q{background:#f5c76a;color:#2a1d05}.get.q{background:transparent;border-color:#c99428;color:#c99428;cursor:default}
 .trial{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:26px;border:1px solid var(--ink);background:linear-gradient(135deg,color-mix(in srgb,var(--mc) 14%,var(--bg2)),var(--bg2))}
 .trial h4{font:400 clamp(18px,2.6vw,24px)/1.2 Michroma,sans-serif;margin:8px 0 10px;letter-spacing:.04em}.trial p{margin:0 0 18px;color:var(--ink2);line-height:1.6}
 .trial .tv{display:grid;place-items:center;min-height:180px}.trial .tv .nx{transform:rotate(-6deg) scale(1.05)}
@@ -1316,7 +1317,8 @@ const code=m=>'NX-'+String(M.indexOf(m)+1).padStart(2,'0');
 
 /* état partagé */
 let inst=new Set(['alex','net','news','drive','cock']);let lots=new Set();const pend=new Set();
-const st=m=>m.soon?'soon':inst.has(m.id)?'on':'off';
+// 'quest' : promis comme récompense d'une quête pas encore finie (réglé dans la tour de contrôle) : pas en vente, on le gagne
+const st=m=>m.soon?'soon':inst.has(m.id)?'on':m.quete?'quest':'off';
 // Les modules « réels » (real:1) s'installent vraiment dans la Station : le Shop demande à la page qui l'ouvre
 // (la Station) de l'enregistrer, et reçoit d'elle ce qui est installé, les prix réglés et si l'on est l'admin.
 // L'essai : la vraie application du module, en plein écran, avec ses modèles ; rien n'est enregistré.
@@ -1330,7 +1332,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&trialEl)closeTrial()});
 const HOST=window.parent!==window?window.parent:null;const REAL={admin:false,ready:false};let unAsk=null;
 const toHost=d=>{try{HOST&&HOST.postMessage(d,location.origin)}catch(e){}};
 addEventListener('message',e=>{if(!HOST||e.source!==HOST||e.origin!==location.origin)return;const d=e.data||{};if(d.nx!=='shop-state')return;
-  REAL.admin=!!d.admin;REAL.ready=true;const on=new Set(Array.isArray(d.installed)?d.installed:[]);M.forEach(m=>{if(m.real){on.has(m.id)?inst.add(m.id):inst.delete(m.id)}const v=d.prices&&+d.prices[m.id];if(v>0&&v<1000)m.pr=Math.round(v*100)/100});try{render(1)}catch(_){}});
+  REAL.admin=!!d.admin;REAL.ready=true;const qu=d.quetes&&typeof d.quetes==='object'?d.quetes:{};M.forEach(m=>{m.quete=typeof qu[m.id]==='string'?qu[m.id].slice(0,80):''});const on=new Set(Array.isArray(d.installed)?d.installed:[]);M.forEach(m=>{if(m.real){on.has(m.id)?inst.add(m.id):inst.delete(m.id)}const v=d.prices&&+d.prices[m.id];if(v>0&&v<1000)m.pr=Math.round(v*100)/100});try{render(1)}catch(_){}});
 setTimeout(()=>toHost({nx:'shop-ready'}),0);
 
 /* étiquettes risographie, au format portrait */
@@ -1630,7 +1632,7 @@ const CATALL={k:'all',n:'Tous les artefacts',d:'Tout le catalogue, rangé par ca
 const catAny=k=>k==='all'?CATALL:catOf(k);
 const V={app:false,v:'home',cat:'all',lot:null,sheet:null,f:0,open:0,menu:false,fs:null,slide:0,q:''};const FEAT=['carnet','cine','alex','radio'];
 const cnt=()=>M.filter(m=>st(m)==='on').length;
-function btn(m,big,sm){const s=st(m),b=(big?' big':'')+(sm?' sm':'');if(m.custom)return m.url?`<a class="get${b}" href="${m.url}" target="_blank" rel="noopener noreferrer">VOIR ↗</a>`:'';return s==='on'?`<button class="get ok${b}" disabled>DÉJÀ À TOI ✓</button>${m.real&&REAL.admin&&!sm?`<button class="get gh${b}" data-unins="${m.id}">${unAsk===m.id?'CONFIRMER LE RETRAIT':'RETIRER'}</button>`:''}`:s==='soon'?`<button class="get${b}" disabled>BIENTÔT</button>`:pend.has(m.id)?`<button class="get${b}" disabled>…</button>`:`<button class="get${b}" data-ins="${m.id}">OBTENIR</button>`}
+function btn(m,big,sm){const s=st(m),b=(big?' big':'')+(sm?' sm':'');if(m.custom)return m.url?`<a class="get${b}" href="${m.url}" target="_blank" rel="noopener noreferrer">VOIR ↗</a>`:'';return s==='on'?`<button class="get ok${b}" disabled>DÉJÀ À TOI ✓</button>${m.real&&REAL.admin&&!sm?`<button class="get gh${b}" data-unins="${m.id}">${unAsk===m.id?'CONFIRMER LE RETRAIT':'RETIRER'}</button>`:''}`:s==='soon'?`<button class="get${b}" disabled>BIENTÔT</button>`:s==='quest'?`<button class="get q${b}" disabled title="Récompense de la quête « ${esc(m.quete)} »">RÉCOMPENSE DE QUÊTE</button>`:pend.has(m.id)?`<button class="get${b}" disabled>…</button>`:`<button class="get${b}" data-ins="${m.id}">OBTENIR</button>`}
 const priceTag=m=>{if(m.custom)return SHX.pt('',m.pr?eur(m.pr):'Gratuit');if(st(m)!=='off')return '';const sl=SHX.sale(m);return sl?SHX.pt(eur(m.pr),'Offert',sl,eur(SHX.net(m))):SHX.pt(eur(m.pr),'Offert')};
 
 /* ---------- morceaux de page ---------- */
@@ -1851,7 +1853,7 @@ const SHX=(()=>{
  function counts(){$$('[data-wn]').forEach(e=>e.textContent=wish.size||'');$$('[data-cn]').forEach(e=>e.textContent=cart.size||'')}
  function pop(sel){const b=$(sel);b&&(b.classList.remove('bump'),b.offsetWidth,b.classList.add('bump'))}
  /* la carte : une petite vitrine (lampe, verre, étagère), puis l'essentiel et les boutons tout de suite dessous */
- function vcard(m,i){const s=st(m),sl=sale(m);const tag=s==='on'?'<span class="tag on">DÉJÀ À TOI</span>':s==='soon'?'<span class="tag soon">BIENTÔT</span>':sl&&s==='off'?`<span class="tag sl">−${sl} %</span>`:m.nw?`<span class="tag nw">${m.up?'MIS À JOUR':'NOUVEAU'}</span>`:m.hot?'<span class="tag">POPULAIRE</span>':'';
+ function vcard(m,i){const s=st(m),sl=sale(m);const tag=s==='on'?'<span class="tag on">DÉJÀ À TOI</span>':s==='quest'?'<span class="tag q">QUÊTE</span>':s==='soon'?'<span class="tag soon">BIENTÔT</span>':sl&&s==='off'?`<span class="tag sl">−${sl} %</span>`:m.nw?`<span class="tag nw">${m.up?'MIS À JOUR':'NOUVEAU'}</span>`:m.hot?'<span class="tag">POPULAIRE</span>':'';
   const r=rvSum(m.id);const pt=priceTag(m);
   return `<article class="card vc rv" data-open="${m.id}" style="--i:${i%8};--mc:${m.c}"><div class="cv"><span class="lamp"></span><span class="cone"></span>${tag}${heart(m)}<div class="stg">${nx(m)}</div><span class="shelf"></span><span class="glr"></span><span class="num lbl">${code(m)}</span></div>
   <div class="cb2"><span class="lbl">${catOf(m.k).n} · V${ver(m)}</span><b class="nm">${m.n}</b><p>${m.custom?m.d:MD[m.id].p+' '+MD2[m.id].long[0].split('. ')[0]+'.'}</p>${r?`<span class="rvc">${stars(r.avg,'sm')}<b>${r.avg.toFixed(1).replace('.',',')}</b><span>${r.n} avis</span></span>${r.last?`<q class="rvq">${esc(r.last.text)} <em>— ${esc(r.last.name)}</em></q>`:''}`:''}
@@ -1863,7 +1865,7 @@ const SHX=(()=>{
  function pt(old,now,sl,mid){return `<span class="price pt">${sl?`<em class="sale">−${sl} %</em>`:''}<span class="pt-v">${old?`<s>${old}${mid?' · '+mid:''}</s>`:''}<b>${now}</b></span></span>`}
  /* le bloc d'achat de la fiche, façon Steam : gros prix, remise lisible, gros bouton */
  function buyBox(m){const s=st(m),sl=sale(m);if(m.soon)return `<div class="buybox"><span class="bb-t">${m.n} arrive bientôt</span><div class="bb-r"><button class="get big" disabled>BIENTÔT</button></div></div>`;
-  return `<div class="buybox"><span class="bb-t">${s==='on'?'Déjà dans ta Station':'Obtenir '+m.n}</span><div class="bb-r">${s==='on'?'':`${sl?`<span class="bb-sale">−${sl} %</span>`:''}<span class="bb-p"><s>${eur(m.pr)}</s><b>${sl?eur(net(m))+' · ':''}Offert en V0</b></span>`}${btn(m,1)}${s==='off'?cartBtn(m,1):''}</div></div>`}
+  return `<div class="buybox"><span class="bb-t">${s==='on'?'Déjà dans ta Station':s==='quest'?`Se gagne avec la quête « ${esc(m.quete)} » : Élise te le construira`:'Obtenir '+m.n}</span><div class="bb-r">${s==='on'||s==='quest'?'':`${sl?`<span class="bb-sale">−${sl} %</span>`:''}<span class="bb-p"><s>${eur(m.pr)}</s><b>${sl?eur(net(m))+' · ':''}Offert en V0</b></span>`}${btn(m,1)}${s==='off'?cartBtn(m,1):''}</div></div>`}
  /* vues */
  function cartRow(m){const s=sale(m);return `<div class="crow glass"><button class="cth" data-open="${m.id}" aria-label="Voir ${m.n}">${nx(m)}</button><div class="cin"><span class="lbl">${catOf(m.k).n}</span><b>${m.n}</b><span class="price">${s?`<em class="sale">−${s} %</em> <s>${eur(m.pr)}</s> ${eur(net(m))}`:eur(m.pr)}</span></div><div class="cac">${heart(m)}<button class="get gh sm" data-cartrm="${m.id}" aria-label="Retirer ${m.n} du panier">${ico('trash')}<span>RETIRER</span></button></div></div>`}
  function tabs2(on){return `<div class="ctabs" role="tablist"><button role="tab" aria-selected="${on==='panier'}" class="${on==='panier'?'on':''}" data-v="panier">${ico('bag')}Panier<i>${cart.size}</i></button><button role="tab" aria-selected="${on==='envies'}" class="${on==='envies'?'on':''}" data-v="envies">${ico('heart')}Mes envies<i>${wish.size}</i></button></div>`}

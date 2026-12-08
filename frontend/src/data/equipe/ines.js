@@ -158,8 +158,9 @@ export const INES_CREATEUR = {
     bonjour: { expr: "sourire",
       say: (c) => (c.titre ? [`Bonjour. « ${c.titre} ». Je l'ai relue, si je puis dire.`, `Ah, ⟨te¦vous⟩ voilà. J'étais justement devant « ${c.titre} ».`]
         : c.h < 6 ? ["⟨Tu¦Vous⟩ ne ⟨dors¦dormez⟩ pas non plus. *pose sa plume* Bien. ⟨Tes¦Vos⟩ salles sont calmes, à cette heure."]
-        : ["Bonjour. Je viens de faire le tour de ⟨tes¦vos⟩ salles.", "Ah, ⟨te¦vous⟩ voilà. ⟨Tes¦Vos⟩ œuvres sont en ordre ? Voyons cela ensemble.", "Bonjour. *referme un dossier* J'ai deux ou trois remarques. Rien de grave."]),
+        : ["Bonjour. Je viens de faire le tour de ⟨tes¦vos⟩ salles.", "Ah, ⟨te¦vous⟩ voilà. ⟨Tes¦Vos⟩ œuvres sont en ordre ? Voyons cela ensemble.", ...(inv(c).length ? ["Bonjour. *referme un dossier* J'ai deux ou trois remarques. Rien de grave.", "Bonjour. *pose un doigt sur une ligne de son registre* Avant tout : quelques œuvres ne sont pas tout à fait prêtes."] : [])]),
       choices: [
+        { me: "Des remarques ?", go: "remarques", if: (c) => !c.titre && (c.manquants || []).length > 0 },
         { me: "⟨Fais¦Faites⟩ l'inventaire.", go: "inventaire", if: (c) => !c.titre },
         { me: "Il manque quelque chose ?", go: "verif", if: (c) => !!c.titre },
         { me: "Comment écrire une bonne fiche ?", go: "fiche" },
@@ -169,6 +170,10 @@ export const INES_CREATEUR = {
         { me: "Merci, Inès.", go: "fin" },
       ],
     },
+    // les remarques, œuvre par œuvre, et l'emmener corriger
+    remarques: { expr: "serieuse",
+      say: (c) => `*Elle tourne son registre vers ⟨toi¦vous⟩.* ${(c.manquants || []).map((x) => `« ${x.titre} » : il manque ${x.manque.join(", ")}`).join(". ")}.${(c.sansAffiche + c.sansResume + c.sansClasse) > (c.manquants || []).reduce((n, x) => n + x.manque.length, 0) ? " Et quelques autres, je ⟨te¦vous⟩ les montrerai ensuite." : ""}\nUne œuvre mérite qu'on la présente correctement.`,
+      choices: [{ me: (c) => `⟨Emmène-moi¦Emmenez-moi⟩ à « ${c.manquants[0].titre.slice(0, 40)} ».`, act: (c) => "nav:/oeuvre/" + c.manquants[0].id, go: null, if: (c) => (c.manquants || []).length > 0 }, { me: (c) => `⟨Emmène-moi¦Emmenez-moi⟩ à « ${c.manquants[1].titre.slice(0, 40)} ».`, act: (c) => "nav:/oeuvre/" + c.manquants[1].id, go: null, if: (c) => (c.manquants || []).length > 1 }, { me: (c) => `⟨Emmène-moi¦Emmenez-moi⟩ à « ${c.manquants[2].titre.slice(0, 40)} ».`, act: (c) => "nav:/oeuvre/" + c.manquants[2].id, go: null, if: (c) => (c.manquants || []).length > 2 }, { me: "Pourquoi c'est important ?", go: "inventaire2" }, { me: "Plus tard.", go: "menu" }] },
     inventaire: { expr: (c) => (inv(c).length ? "serieuse" : "heureuse"),
       say: (c) => (!c.nb ? "⟨Tes¦Vos⟩ salles sont encore vides : aucune œuvre en ligne. Le jour où ⟨tu¦vous⟩ en ⟨publies¦publiez⟩ une, je l'examine." : inv(c).length ? `J'ai examiné ⟨tes¦vos⟩ ${c.nb} œuvre${s(c.nb)} : ${inv(c).join(", ")}.` : `${c.nb} œuvre${s(c.nb)}, toutes avec affiche, résumé et classification. *sourit* C'est assez rare pour que je le note.`),
       next: (c) => (inv(c).length ? "inventaire2" : "menu") },

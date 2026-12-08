@@ -1,7 +1,7 @@
 # Passe d attaque du backend : base simulée (mongomock), aucune donnée réelle touchée.
 # Lancer : pip install mongomock-motor ; python3 tools/securite/attaque.py
 import os,sys,asyncio
-os.environ.update(MONGO_URL="mongodb://x",DB_NAME="t",JWT_SECRET="s"*32,ADMIN_PIN="9999")
+os.environ.update(MONGO_URL="mongodb://x",DB_NAME="t",JWT_SECRET="s"*32,ADMIN_PIN="9999",GARDE="off")  # la garde anti-robot est testée à part (section 32)
 import mongomock_motor, motor.motor_asyncio
 motor.motor_asyncio.AsyncIOMotorClient=mongomock_motor.AsyncMongoMockClient
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","backend"))
@@ -302,6 +302,25 @@ if atok:
     c.delete(f"/api/admin/licences/{lid}",headers=A);ex=c.get("/api/admin/licences/export",headers=A).json()
     f=[x for x in ex.get("fiches",[]) if x.get("id")==lid]
     chk("fiche retirée gardée avec l'historique des termes d'origine et ses preuves",bool(f) and f[0].get("retire") is True and any(h.get("avant")=="Commercial use OK" for h in f[0].get("historique",[])) and len(f[0].get("preuves",[]))==1)
+
+# 32 la garde anti-robot : sans preuve, trop rapide, preuve fausse, champ piège, preuve réutilisée → refusé ; preuve juste → accepté
+import garde as _g, hashlib as _h, json as _j, base64 as _b64, time as _t
+_g.ACTIF=True
+def _sol(d,hp="",age=3):
+    d=dict(d);d["at"]=d["at"]-age;d["sig"]=_g._sig(d["salt"],d["at"],d["diff"]);n=0
+    while _g._zeros(_h.sha256(f"{d['salt']}{n}".encode()).digest())<d["diff"]: n+=1
+    d["nonce"]=str(n);d["hp"]=hp;return _b64.b64encode(_j.dumps(d).encode()).decode()
+H5={"x-forwarded-for":"5.5.5.5, 10.0.5.5"}
+r=c.post("/api/subscribers",json={"email":"robot@x.fr"},headers=H5);chk(f"garde : sans preuve, refusé ({r.status_code})",r.status_code==403)
+d=c.get("/api/garde/defi").json()
+r=c.post("/api/subscribers",json={"email":"robot@x.fr"},headers={**H5,"x-garde":_sol(d,age=0)});chk(f"garde : trop rapide, refusé ({r.status_code})",r.status_code==403)
+bad=_j.loads(_b64.b64decode(_sol(c.get("/api/garde/defi").json())));bad["nonce"]="0" if bad["nonce"]!="0" else "1"
+r=c.post("/api/subscribers",json={"email":"robot@x.fr"},headers={**H5,"x-garde":_b64.b64encode(_j.dumps(bad).encode()).decode()});chk(f"garde : preuve fausse, refusée ({r.status_code})",r.status_code==403)
+r=c.post("/api/subscribers",json={"email":"robot@x.fr"},headers={**H5,"x-garde":_sol(c.get("/api/garde/defi").json(),hp="http://spam")});chk(f"garde : champ piège rempli, refusé ({r.status_code})",r.status_code==403)
+ok=_sol(c.get("/api/garde/defi").json())
+r=c.post("/api/subscribers",json={"email":"humain@x.fr"},headers={**H5,"x-garde":ok});chk(f"garde : preuve juste, acceptée ({r.status_code})",r.status_code<300)
+r=c.post("/api/subscribers",json={"email":"humain2@x.fr"},headers={"x-forwarded-for":"5.5.5.6, 10.0.5.6","x-garde":ok});chk(f"garde : une preuve ne sert qu'une fois ({r.status_code})",r.status_code==403)
+_g.ACTIF=False
 
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():

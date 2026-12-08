@@ -9,6 +9,7 @@
 // - say, next et les if des réponses peuvent lire la mémoire : (c, m) => … (m.qc[<quête>] = le choix retenu) ;
 // - ⟨tu¦vous⟩ : Rei et Inès te parlent comme tu l'as choisi ; Mina vouvoie toujours ; Sayuri et Élise tutoient ;
 //   entre elles, elles se tutoient (Mina vouvoie ses collègues devant un invité, pour la tenue).
+// Récompense (une seule, FF14) : { type: artefact|theme|fond|album, id, souvenir } ; l'admin la change dans la tour (lib/recompenses.js).
 // Les défauts (Bible, compléments 2) : Mina veut que tout soit parfait et contrôle ; Inès est rude mais vit pour les artistes ;
 // Rei est maladroite ; Sayuri se tient à l'écart.
 const t = (m, who) => (m.talks || {})[who] || 0;
@@ -18,7 +19,7 @@ const SAY_LIEUX = ["securite", "tour", "parametres"];
 
 export const QUETES = [
   // ================= 1. une dispute =================
-  { id: "cafe", type: "histoire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { ticket: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
+  { id: "cafe", type: "histoire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "chill-cat", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei visse le même boulon depuis tout à l'heure. Il est vissé. Elle continue.*\n⟨Tu as¦Vous avez⟩ deux minutes ? C'est pas pour l'Atelier. C'est pour… Sayuri.", choices: [{ me: "Qu'est-ce qui se passe ?", go: "b" }, { me: "Pas maintenant, Rei.", go: "@start" }] },
@@ -47,7 +48,7 @@ export const QUETES = [
     ] },
 
   // ================= 2. un problème dans la Station =================
-  { id: "trois_heures", type: "histoire", quand: "4 conversations avec Sayuri, après « Le café trop sucré »", recompense: { ticket: "La porte de 3 h 12" }, titre: "La lumière de trois heures", resume: "Chaque nuit, à 3 h 12, une porte s'ouvre de l'intérieur. Sayuri te demande de vérifier.", need: (m) => t(m, "sayuri") >= 4 && fini(m, "cafe"),
+  { id: "trois_heures", type: "histoire", quand: "4 conversations avec Sayuri, après « Le café trop sucré »", recompense: { type: "fond", id: "anim-tour-nuit", souvenir: "La porte de 3 h 12" }, titre: "La lumière de trois heures", resume: "Chaque nuit, à 3 h 12, une porte s'ouvre de l'intérieur. Sayuri te demande de vérifier.", need: (m) => t(m, "sayuri") >= 4 && fini(m, "cafe"),
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "serieuse", say: "*Sayuri t'attend. Elle a déjà affiché un journal à l'écran.*\nTrois heures douze. Chaque nuit, depuis une semaine. Une porte de service s'ouvre. De l'intérieur.", choices: [{ me: "Quelqu'un est entré ?", go: "b" }, { me: "Plus tard, Sayuri.", go: "@start" }] },
@@ -69,7 +70,7 @@ export const QUETES = [
     ] },
 
   // ================= 3. la vitrine parfaite (Mina, et Inès qui ne supporte plus) =================
-  { id: "vitrine", type: "histoire", quand: "5 conversations avec Inès", recompense: { ticket: "Le vide de travers", theme: "glacier" }, titre: "La vitrine parfaite", resume: "Mina a refait la vitrine onze fois cette nuit. Inès n'en peut plus, et Mina voudrait ton avis.", need: (m) => t(m, "ines") >= 5,
+  { id: "vitrine", type: "histoire", quand: "5 conversations avec Inès", recompense: { type: "theme", id: "glacier", souvenir: "Le vide de travers" }, titre: "La vitrine parfaite", resume: "Mina a refait la vitrine onze fois cette nuit. Inès n'en peut plus, et Mina voudrait ton avis.", need: (m) => t(m, "ines") >= 5,
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès a les bras croisés. Derrière elle, Mina dispose trois livres dans la vitrine. Les déplace d'un centimètre. Recule.*\nOnze fois. Elle l'a refaite onze fois depuis hier soir. Je compte.", choices: [{ me: "Pourquoi ?", go: "b" }, { me: "⟨Laisse¦Laissez⟩-la faire, Inès.", go: "b" }] },
@@ -94,7 +95,7 @@ export const QUETES = [
     ] },
 
   // ================= 4. le carnet noir (ouvre les poèmes de Rei) =================
-  { id: "carnet", type: "histoire", quand: "15 conversations avec Rei, 4 avec Inès, après les deux premières quêtes", recompense: { ticket: "Objet trouvé n° 212", titre: "Lecteur du carnet" }, titre: "Le carnet noir", resume: "Rei a perdu un petit carnet. Il y a « des trucs dedans ». Et Mina range tout ce qui traîne…", need: (m) => t(m, "rei") >= 15 && t(m, "ines") >= 4 && fini(m, "cafe") && fini(m, "trois_heures"),
+  { id: "carnet", type: "histoire", quand: "15 conversations avec Rei, 4 avec Inès, après les deux premières quêtes", recompense: { type: "fond", id: "anim-pluie", souvenir: "Objet trouvé n° 212" }, titre: "Le carnet noir", resume: "Rei a perdu un petit carnet. Il y a « des trucs dedans ». Et Mina range tout ce qui traîne…", need: (m) => t(m, "rei") >= 15 && t(m, "ines") >= 4 && fini(m, "cafe") && fini(m, "trois_heures"),
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "surprise", say: "*Rei a vidé tous ses tiroirs par terre. Elle est à quatre pattes dedans.*\n⟨T'as¦Vous avez⟩ pas vu un carnet ? Petit, noir, taché d'huile. Il était là. Il est toujours là.", choices: [{ me: "Qu'est-ce qu'il y a dedans ?", go: "b" }, { me: "Je ⟨t'aide¦vous aide⟩ à chercher.", go: "c" }] },
@@ -119,7 +120,7 @@ export const QUETES = [
     ] },
 
   // ================= 5. Le nom gratté (une enquête) =================
-  { id: "nom_gratte", type: "histoire", quand: "8 conversations avec Inès, 6 avec Sayuri, après « La lumière de trois heures »", recompense: { ticket: "Un nom rendu", theme: "neant" }, titre: "Le nom gratté", resume: "Une œuvre de Lou circule ailleurs, signée d'un autre nom. Inès veut savoir qui. L'enquête mène aux Soutes, et à un choix.", need: (m) => t(m, "ines") >= 8 && t(m, "sayuri") >= 6 && fini(m, "trois_heures"),
+  { id: "nom_gratte", type: "histoire", quand: "8 conversations avec Inès, 6 avec Sayuri, après « La lumière de trois heures »", recompense: { type: "theme", id: "neant", souvenir: "Un nom rendu" }, titre: "Le nom gratté", resume: "Une œuvre de Lou circule ailleurs, signée d'un autre nom. Inès veut savoir qui. L'enquête mène aux Soutes, et à un choix.", need: (m) => t(m, "ines") >= 8 && t(m, "sayuri") >= 6 && fini(m, "trois_heures"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès a posé deux images côte à côte sur le comptoir. La même illustration : une femme sous un parapluie de papier. Sur la première, en bas à droite, « Lou ». Sur la seconde, le coin est propre. Trop propre.*\nOn a gratté son nom. Et on a signé à sa place.", choices: [{ me: "Qui a fait ça ?", go: "b" }, { me: "Lou le sait ?", go: "b2" }] },
@@ -168,7 +169,7 @@ export const QUETES = [
     ] },
 
   // ================= 6. L'inspection (Mina contre Inès, et toi au milieu) =================
-  { id: "inspection", type: "histoire", quand: "10 conversations avec Inès, après « La vitrine parfaite »", recompense: { ticket: "Le rapport du Conseil", titre: "Arbitre de la Station" }, titre: "L'inspection", resume: "Le Conseil du Nexus inspecte la Station demain. Mina veut retirer des esquisses « qui font désordre ». Inès refuse. Elles te demandent d'arbitrer.", need: (m) => t(m, "ines") >= 10 && fini(m, "vitrine"),
+  { id: "inspection", type: "histoire", quand: "10 conversations avec Inès, après « La vitrine parfaite »", recompense: { type: "album", id: "orient", souvenir: "Le rapport du Conseil" }, titre: "L'inspection", resume: "Le Conseil du Nexus inspecte la Station demain. Mina veut retirer des esquisses « qui font désordre ». Inès refuse. Elles te demandent d'arbitrer.", need: (m) => t(m, "ines") >= 10 && fini(m, "vitrine"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès est plantée devant une vitrine pleine d'esquisses : des pages raturées, des mains redessinées six fois, une tache de café.*\nMina veut retirer ça avant l'inspection de demain. « Ça fait désordre. » C'est le travail d'un artiste, pas du désordre.", choices: [{ me: "Quelle inspection ?", go: "b" }, { me: "Je vais lui parler.", go: "c" }] },
@@ -208,7 +209,7 @@ export const QUETES = [
     ] },
 
   // ================= 7. La Station Opale (Mina, et ce qu'il reste de son ticket noir) =================
-  { id: "opale", type: "histoire", quand: "18 conversations avec Rei, après « Le nom gratté » et le secret de Mina « Le ticket noir »", recompense: { ticket: "OPALE — pas trop tard", theme: "olympe" }, titre: "La Station Opale", resume: "Dans les Soutes, Rei a trouvé une porte marquée « Opale ». La Station que Mina n'a pas atteinte à temps. Faut-il le lui dire ?", need: (m) => t(m, "rei") >= 18 && fini(m, "nom_gratte") && !!(m.seen || {}).ticket_noir,
+  { id: "opale", type: "histoire", quand: "18 conversations avec Rei, après « Le nom gratté » et le secret de Mina « Le ticket noir »", recompense: { type: "theme", id: "olympe", souvenir: "OPALE — pas trop tard" }, titre: "La Station Opale", resume: "Dans les Soutes, Rei a trouvé une porte marquée « Opale ». La Station que Mina n'a pas atteinte à temps. Faut-il le lui dire ?", need: (m) => t(m, "rei") >= 18 && fini(m, "nom_gratte") && !!(m.seen || {}).ticket_noir,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei tient une plaque de métal tordue. Gravé dessus, à moitié effacé : « OPALE ».*\nJe l'ai trouvée en bas, secteur onze. Sur une porte. ⟨Tu sais¦Vous savez⟩ ce que c'est ?", choices: [{ me: "La Station que Mina n'a pas atteinte à temps.", go: "b" }, { me: "Non. ⟨Raconte¦Racontez⟩.", go: "b" }] },
@@ -242,7 +243,7 @@ export const QUETES = [
     ] },
 
   // ================= 8. Rallumer la Station du père (Rei et Sayuri) =================
-  { id: "rallumer", type: "histoire", quand: "22 conversations avec Rei, après « Le carnet noir » et le secret « La Station du père »", recompense: { ticket: "La porte ronde, ouverte", theme: "singularite" }, titre: "Rallumer la Station du père", resume: "Rei veut rallumer, pour de bon, la Station de leur père. Il faut une pièce, un artefact d'Élise, et que Sayuri sache.", need: (m) => t(m, "rei") >= 22 && fini(m, "trois_heures") && fini(m, "carnet") && !!(m.seen || {}).pere,
+  { id: "rallumer", type: "histoire", quand: "22 conversations avec Rei, après « Le carnet noir » et le secret « La Station du père »", recompense: { type: "theme", id: "singularite", souvenir: "La porte ronde, ouverte" }, titre: "Rallumer la Station du père", resume: "Rei veut rallumer, pour de bon, la Station de leur père. Il faut une pièce, un artefact d'Élise, et que Sayuri sache.", need: (m) => t(m, "rei") >= 22 && fini(m, "trois_heures") && fini(m, "carnet") && !!(m.seen || {}).pere,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "serieuse", say: "*Rei a étalé sur l'établi un plan dessiné à la main. Pas le sien : l'écriture est plus ancienne, plus fine. Celle de son père.*\nJe veux la rallumer. Pas une ampoule par-ci par-là. Pour de vrai. Toutes les lumières. Les dessins aux murs, éclairés comme il les avait prévus.", next: "b" },
@@ -290,7 +291,7 @@ export const QUETES = [
       } },
     ] },
   // ================= 9. Le colis sans adresse (quête secondaire, à la façon des livraisons de FF14 : on passe de main en main) =================
-  { id: "colis", type: "secondaire", quand: "6 conversations avec Inès, après « Le café trop sucré »", recompense: { ticket: "Une boîte de thé au jasmin", theme: "neptune" },
+  { id: "colis", type: "secondaire", quand: "6 conversations avec Inès, après « Le café trop sucré »", recompense: { type: "theme", id: "neptune", souvenir: "Une boîte de thé au jasmin" },
     titre: "Le colis sans adresse", resume: "Un colis est arrivé sans adresse : « Pour celle qui en a le plus besoin. » Mina l'a déjà étiqueté. Personne n'ose l'ouvrir.", need: (m) => t(m, "ines") >= 6 && fini(m, "cafe"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
@@ -324,7 +325,7 @@ export const QUETES = [
     ] },
 
   // ================= 10. Les masques blancs (à la façon des Ascians de FF14 : un ennemi ancien, et le passé d'Élise) =================
-  { id: "masques", type: "histoire", quand: "10 conversations avec Sayuri, après « Le nom gratté »", recompense: { ticket: "Un masque fêlé", theme: "monolithe" },
+  { id: "masques", type: "histoire", quand: "10 conversations avec Sayuri, après « Le nom gratté »", recompense: { type: "theme", id: "monolithe", souvenir: "Un masque fêlé" },
     titre: "Les masques blancs", resume: "Devant des œuvres effacées, quelqu'un laisse des masques blancs sans visage. Sayuri a reconnu le dessin. C'est celui d'Élise.", need: (m) => t(m, "sayuri") >= 10 && fini(m, "nom_gratte"),
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
@@ -367,7 +368,7 @@ export const QUETES = [
     ] },
 
   // ================= 11. Les Héritiers de la Station (à la façon des Héritiers de l'Aube de FF14 : l'Équipe te reconnaît) =================
-  { id: "heritiers", type: "histoire", quand: "après « Rallumer la Station du père », « La Station Opale » et « Les masques blancs »", recompense: { ticket: "La table des cartes", titre: "Héritier·e de la Station", theme: "tengoku" },
+  { id: "heritiers", type: "histoire", quand: "après « Rallumer la Station du père », « La Station Opale » et « Les masques blancs »", recompense: { type: "theme", id: "tengoku", souvenir: "La table des cartes" },
     titre: "Les Héritiers de la Station", resume: "Mina vous convoque, toi et les quatre autres, dans la salle des cartes. « Tenue correcte. Pour une fois, je plaisante. »", need: (m) => fini(m, "rallumer") && fini(m, "opale") && fini(m, "masques"),
     steps: [
       { who: "ines", where: ["station"], nodes: {

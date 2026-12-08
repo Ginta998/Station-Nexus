@@ -1,0 +1,45 @@
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getSettings } from "@/lib/api";
+import { useApp } from "@/context/AppContext";
+import { useJournal, questPause, questOffre, MAX_EN_COURS } from "@/components/equipe/memoire";
+import { QUETES } from "@/data/equipe/quetes";
+import { recompenseDe, nomDe, SORTES } from "@/lib/recompenses";
+import { EQUIPE } from "@/data/equipe";
+import "@/components/equipe/quetes.css";
+
+// Le journal des quêtes (façon FF14) : les quêtes en cours (où aller, l'avancée, la récompense qui attend),
+// la pause et la reprise, la quête proposée, et celles qui sont finies. S'ouvre depuis le menu, ou chez Rei.
+const OU = { atelier: "à l'Atelier", station: "dans ta Station (n'importe quelle page)", securite: "à la Sécurité", tour: "à la tour de contrôle", parametres: "dans les Paramètres" };
+export default function QuestJournal() {
+  const { realAdmin } = useApp(); const [open, setOpen] = useState(false); const m = useJournal();
+  const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings, enabled: !!realAdmin });
+  useEffect(() => { const f = () => setOpen(true); window.addEventListener("nx-journal", f); return () => window.removeEventListener("nx-journal", f); }, []);
+  if (!realAdmin || !open) return null;
+  const q = m.q || {}; const p = m.qp || {};
+  const ec = QUETES.filter((x) => typeof q[x.id] === "number"); const fin = QUETES.filter((x) => q[x.id] === "fin"); const of = questOffre(m, true);
+  const rec = (x) => { const r = recompenseDe(x, settings); return r && r.type !== "aucune" ? <span className="qj-rec">{SORTES[r.type]} · {nomDe(r)}</span> : <span />; };
+  const nom = (w) => EQUIPE[w]?.nom.split(" ")[0] || w;
+  return (
+    <div className="qj" role="dialog" aria-label="Journal des quêtes" onClick={(e) => e.target === e.currentTarget && setOpen(false)} data-testid="quest-journal">
+      <div className="qj-box">
+        <div className="qj-h"><div><small>// JOURNAL DES QUÊTES</small><h2>{ec.length} en cours · {fin.length} finie{fin.length > 1 ? "s" : ""}</h2></div><button onClick={() => setOpen(false)} aria-label="Fermer">×</button></div>
+        <h3>EN COURS ({ec.length}/{MAX_EN_COURS})</h3>
+        {!ec.length && <p className="qj-empty">Aucune quête en cours.</p>}
+        {ec.map((x) => { const st = x.steps[q[x.id]]; const pa = !!p[x.id]; return (
+          <div key={x.id} className={"qj-q" + (pa ? " pause" : "")} data-testid={`qj-${x.id}`}>
+            <b>{x.titre}{x.type === "secondaire" ? " · secondaire" : ""}</b>
+            <p>{pa ? "En pause. Elle t'attend : reprends-la quand tu veux." : `Prochaine étape : aller voir ${nom(st.who)}, ${OU[st.where[0]] || "dans la Station"}.`}</p>
+            <div className="qj-bar"><i style={{ width: `${Math.round((q[x.id] / x.steps.length) * 100)}%` }} /></div>
+            <div className="qj-row">{rec(x)}<button onClick={() => questPause(x.id, !pa)} data-testid={`qj-pause-${x.id}`}>{pa ? "Reprendre" : "Mettre en pause"}</button></div>
+          </div>); })}
+        <h3>PROPOSÉE</h3>
+        {of ? <div className="qj-q"><b>{of.titre}</b><p>{nom(of.steps[0].who)} a quelque chose pour toi : cherche le « ! » {OU[of.steps[0].where[0]] || ""}.</p><div className="qj-row">{rec(of)}</div></div>
+          : <p className="qj-empty">{ec.length >= MAX_EN_COURS ? "Termine ou mets en pause une quête : trois à la fois, au plus." : "Rien pour l'instant. Une nouvelle quête arrive au plus une fois par jour."}</p>}
+        <h3>TERMINÉES</h3>
+        {!fin.length && <p className="qj-empty">Pas encore.</p>}
+        {fin.map((x) => <div key={x.id} className="qj-q"><b>{x.titre}</b><div className="qj-row">{rec(x)}{x.recompense?.souvenir && <small>« {x.recompense.souvenir} »</small>}</div></div>)}
+      </div>
+    </div>
+  );
+}

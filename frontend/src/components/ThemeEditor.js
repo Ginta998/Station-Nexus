@@ -17,6 +17,10 @@ import { useAlbumsMeta } from "@/components/AlbumBrowser";
 import { setDraft, HABILLAGES, applyHabillage, FONTS, FX, CURSORS, KEY_SOUNDS, PALETTES, GRADIENTS, keySound, fontHref } from "@/lib/themeStore";
 import { WT_CURSORS } from "@/lib/worldThemes";
 import { useHiddenLib, isHidden, hiddenCount, hideItem, showItem } from "@/lib/hiddenLib";
+import { useQuery } from "@tanstack/react-query";
+import { getSettings } from "@/lib/api";
+import { verrouilles } from "@/lib/recompenses";
+import { useJournal } from "@/components/equipe/memoire";
 
 // Lit les valeurs réelles d'un thème d'origine pour pouvoir le retoucher
 export function readBuiltin(key) {
@@ -238,12 +242,14 @@ function ComposeEditor({ L, put }) {
   const sky = L.ciel || DEFAULT_LAYERS.ciel;
   const [fam, setFam] = useState(() => DECORS.find((d) => d.id === L.decor)?.fam || "ete");
   const coll = decorList(L);
+  const { data: stR } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); const jm = useJournal();
+  const fermes = verrouilles("fond", stR, jm); // les fonds promis à une quête pas encore finie : on les voit après la récompense
   const toggleCol = (id) => { const cur = (L.decors || []).filter((x) => x !== L.decor); put({ decors: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] }); };
   return (<>
     <p className="ts-hint">Un décor peint à la main, en calques qui bougent en profondeur, ou un simple ciel en dégradé. Par-dessus : un astre et l'atmosphère. Les particules se règlent dans l'onglet Effets.</p>
     <h4 className="ts-sub">Décor</h4>
     <Seg2 o={[...FAMILLES, ["", "Ciel seul"]]} value={L.decor ? fam : ""} onPick={(v) => { if (!v) put({ decor: "" }); else { setFam(v); if (!L.decor || DECORS.find((d) => d.id === L.decor)?.fam !== v) put({ decor: DECORS.find((d) => d.fam === v)?.id || "" }); } }} tid="theme-decor-fam" />
-    {L.decor && <div className="ts-decors">{DECORS.filter((d) => d.fam === fam).map((d) => { const inCol = coll.includes(d.id); return (
+    {L.decor && <div className="ts-decors">{DECORS.filter((d) => d.fam === fam && (!fermes.has(d.id) || d.id === L.decor)).map((d) => { const inCol = coll.includes(d.id); return (
       <div key={d.id} className={"ts-decor" + (L.decor === d.id ? " on" : "") + (inCol ? " col" : "")}>
         <button onClick={() => put({ decor: d.id })} title={d.label} data-testid={`theme-decor-${d.id}`} {...pressMenu(() => ({ title: d.label, entries: [{ label: "Décor principal", onClick: () => put({ decor: d.id }) }, { label: inCol ? "Retirer de la collection" : "Ajouter à la collection", onClick: () => toggleCol(d.id) }] }))}>
           <img src={d.thumb} alt="" /><span>{d.label.split(" · ")[1] || d.label}</span>

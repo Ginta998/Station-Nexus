@@ -1,4 +1,5 @@
 import axios from "axios";
+import { preuveGarde, prepareGarde, GARDE_URLS } from "@/lib/garde";
 
 // le lanceur (public/index.html) donne l'adresse du serveur : une version publiée depuis GitHub n'a pas la sienne
 const BACKEND_URL = typeof window !== "undefined" && typeof window.__NX_BACKEND === "string" ? window.__NX_BACKEND : process.env.REACT_APP_BACKEND_URL;
@@ -13,6 +14,16 @@ api.interceptors.request.use((config) => {
   if (t) config.headers.Authorization = `Bearer ${t}`;
   return config;
 });
+// la garde anti-robot : les formulaires sensibles portent une preuve résolue en silence (lib/garde.js)
+const defiGarde = () => axios.get(`${API}/garde/defi`, { timeout: 10000 }).then((r) => r.data);
+api.interceptors.request.use(async (config) => {
+  if ((config.method || "").toLowerCase() === "post" && GARDE_URLS.test(String(config.url || "").split("?")[0])) {
+    try { config.headers["X-Garde"] = await preuveGarde(defiGarde); } catch (_) { /* sans preuve : le serveur répondra, et on réessaiera */ }
+  }
+  return config;
+});
+// on prépare la première preuve tôt, en silence, quand la page est calme
+if (typeof window !== "undefined") setTimeout(() => { try { (window.requestIdleCallback || setTimeout)(() => prepareGarde(defiGarde).catch(() => {})); } catch (_) { /* rien */ } }, 4000);
 
 // auth
 export const authRegister = (p) => api.post("/auth/register", p).then((r) => r.data);

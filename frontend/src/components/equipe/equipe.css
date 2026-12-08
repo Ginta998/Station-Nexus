@@ -132,3 +132,17 @@
 .eq-quest{position:absolute;top:-6px;right:-6px;z-index:2;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#ffcf3f;color:#2a1c00;font:800 14px/1 system-ui,sans-serif;box-shadow:0 0 0 2px var(--bg-primary,#000),0 0 12px rgba(255,207,63,.7);animation:eqq 1.6s ease-in-out infinite;pointer-events:none}
 @keyframes eqq{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.eq-quest{animation:none}}
+/* la carte d'une quête proposée (titre, résumé, récompense), façon FF14 */
+.eq-qcard{margin:4px 10px 6px;padding:10px 12px;border:1px solid color-mix(in srgb,#f5c76a 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,#f5c76a 14%,transparent),transparent);border-radius:8px;animation:eqQc .45s cubic-bezier(.2,.8,.2,1)}
+.eq-qcard small{display:block;font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.16em;color:#c99428}
+.eq-qcard b{display:block;font-size:15px;margin:2px 0 4px}
+.eq-qcard p{margin:0;font-size:13px;line-height:1.45;opacity:.85}
+.eq-qrec{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed color-mix(in srgb,#f5c76a 50%,transparent);font-size:12.5px}
+.eq-qrec span{font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.14em;color:#c99428}.eq-qrec em{font-style:normal;opacity:.7}.eq-qrec strong{font-weight:600}
+@keyframes eqQc{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.eq-qcard{animation:none}}
+/* une autre de l'Équipe, à son poste ailleurs dans le vaisseau : elle parle dans l'oreillette */
+.eq-radio{color:var(--eq);letter-spacing:.08em}
+.eq-bulle.guest .eq-face{position:relative}
+.eq-bulle.guest.radio .eq-face img{filter:saturate(.85) contrast(1.05)}
+.eq-bulle.guest.radio .eq-face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);pointer-events:none;mix-blend-mode:multiply}

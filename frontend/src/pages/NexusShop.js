@@ -6,7 +6,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { atelierApi } from "@/lib/atelier";
 import { alexCatalog } from "@/lib/alexLive";
 import { jouerEntree } from "@/lib/entree";
-import { api } from "@/lib/api";
+import { api, getSettings } from "@/lib/api";
+import { QUETES } from "@/data/equipe/quetes";
+import { recompenseDe } from "@/lib/recompenses";
+import { mem } from "@/components/equipe/memoire";
 import { useAuth } from "@/context/AuthContext";
 
 // Le Nexus Shop : une page à part entière (public/nexus-shop), ouverte en plein écran depuis la Station.
@@ -28,7 +31,9 @@ export default function NexusShop() {
     try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Nexus Shop", sub: "Artefacts · Thèmes · Nouveautés", wait: ready }); } catch (_) { /* on entre sans cinématique */ }
     let cfg = null; let pub = null; const fresh = []; // modules installés pendant la visite : Bunny les annonce au retour sur la Station
     // le Shop reçoit : ce qui est installé et si l'on est l'admin (config de l'Atelier), et pour tout le monde la vitrine réglée par l'admin (/api/shop)
-    const reply = (src) => src?.postMessage({ nx: "shop-state", admin: !!cfg, installed: cfg?.modules || [], prices: { ...(pub?.prices || {}), ...(cfg?.shop_prices || {}) },
+    let quetes = {}; // les artefacts promis à une quête pas encore finie : le Shop les montre « récompense de quête », pas en vente
+    const lireQuetes = async () => { try { const st = await getSettings(); const m = mem(); quetes = {}; QUETES.forEach((Q) => { const r = recompenseDe(Q, st); if (r && r.type === "artefact" && (m.q || {})[Q.id] !== "fin") quetes[r.id] = Q.titre; }); } catch (_) { quetes = {}; } };
+    const reply = (src) => src?.postMessage({ nx: "shop-state", quetes, admin: !!cfg, installed: cfg?.modules || [], prices: { ...(pub?.prices || {}), ...(cfg?.shop_prices || {}) },
       books: cfg ? (alexCatalog().books || []).map((b) => ({ id: b.id, t: String(b.title || "").slice(0, 60), r: b.room || "" })) : undefined,
       shop: cfg?.shop || pub || null, user: userR.current ? { name: String(userR.current.name || "").split(" ")[0].slice(0, 30) || "Créateur" } : null }, window.location.origin);
     const save = async (src, patch) => {
@@ -39,7 +44,7 @@ export default function NexusShop() {
       if (e.origin !== window.location.origin) return;
       const d = e?.data || {};
       if (d.nx === "shop-back") { if (loc.key && loc.key !== "default") nav(-1); else nav("/"); return; }
-      if (d.nx === "shop-ready") { setTimeout(() => shopReady?.(), 350); try { pub = (await api.get("/shop")).data; } catch (_) { pub = null; } try { cfg = await atelierApi.config(); } catch (_) { cfg = null; } reply(e.source); return; }
+      if (d.nx === "shop-ready") { setTimeout(() => shopReady?.(), 350); await lireQuetes(); try { pub = (await api.get("/shop")).data; } catch (_) { pub = null; } try { cfg = await atelierApi.config(); } catch (_) { cfg = null; } reply(e.source); return; }
       // les avis : lus par tous, écrits avec un compte (le serveur vérifie)
       if (d.nx === "shop-reviews" && typeof d.item === "string" && /^[a-z0-9-]{2,24}$/.test(d.item)) {
         try { const list = (await api.get("/shop/reviews", { params: { item: d.item } })).data; e.source?.postMessage({ nx: "shop-reviews", item: d.item, list }, window.location.origin); } catch (_) { /* rien */ }

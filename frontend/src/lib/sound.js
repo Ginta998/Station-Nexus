@@ -494,7 +494,7 @@ const VOIX = {
 };
 const voixNiveau = () => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : Math.max(0, Math.min(1.5, +v)); } catch (_) { return 1; } };
 let lastBlip = 0;
-export function playVoix(who, ev = "blip", ch = "") {
+export function playVoix(who, ev = "blip", ch = "", radio = false) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
   const lvl = voixNiveau(); if (!lvl) return;
   const c = getCtx(); if (!c) return;
@@ -503,7 +503,9 @@ export function playVoix(who, ev = "blip", ch = "") {
     const now = performance.now(); if (now - lastBlip < 55) return; lastBlip = now;
     // la hauteur suit un peu la lettre : les voyelles chantent, les consonnes tapent
     const voy = /[aeiouyàâéèêëîïôöùûü]/i.test(ch); const off = ((ch.toLowerCase().charCodeAt(0) || 97) % 5) * 0.03;
-    tone(c, d, { type: v.type, f: jitter(v.f * (voy ? 1.12 + off : 1 + off), 0.05), dur: voy ? 0.055 : 0.035, gain: 0.03 * k, attack: 0.004, lp: v.lp });
+    // à l'oreillette : la voix passe par une petite radio (plus fine, un souffle)
+    tone(c, d, { type: radio ? "square" : v.type, f: jitter(v.f * (voy ? 1.12 + off : 1 + off), 0.05), dur: voy ? 0.055 : 0.035, gain: (radio ? 0.012 : 0.03) * k, attack: 0.004, lp: radio ? 1900 : v.lp });
+    if (radio) noise(c, d, { dur: 0.03, gain: 0.006 * k, f: 2200, q: 0.8 });
     return;
   }
   if (ev === "surprise") { tone(c, d, { type: "sine", f: v.f * 1.5, f2: v.f * 2.2, dur: 0.16, gain: 0.04 * k, attack: 0.006, lp: 2200 }); return; }
@@ -512,6 +514,14 @@ export function playVoix(who, ev = "blip", ch = "") {
   if (ev === "rougit") { tone(c, d, { type: "triangle", f: v.f * 1.6, dur: 0.05, gain: 0.022 * k, lp: 1600 }); tone(c, d, { type: "triangle", f: v.f * 1.7, at: 0.08, dur: 0.05, gain: 0.018 * k, lp: 1600 }); return; }
   if (ev === "choix") { tone(c, d, { type: "triangle", f: 880, f2: 660, dur: 0.06, gain: 0.025 * lvl, attack: 0.003, lp: 2000 }); noise(c, d, { dur: 0.015, gain: 0.02 * lvl, f: 2400, q: 2 }); return; }
   if (ev === "entre") { sweep(c, d, { dur: 0.3, gain: 0.02 * lvl, from: 400, to: 1400, q: 0.8 }); tone(c, d, { f: v.f * 2, at: 0.16, dur: 0.24, gain: 0.02 * k, attack: 0.02, lp: 2000 }); return; }
+  if (ev === "quete_accepte") { // un trait de lumière : trois notes qui montent, une nappe douce
+    [1, 1.25, 1.5].forEach((m, i) => tone(c, d, { type: "triangle", f: 392 * m, at: i * 0.07, dur: 0.5, gain: 0.03 * lvl, attack: 0.01, lp: 2400 }));
+    tone(c, d, { f: 784, at: 0.22, dur: 1.1, gain: 0.02 * lvl, attack: 0.06, lp: 2600 }); sweep(c, d, { dur: 0.5, gain: 0.012 * lvl, from: 600, to: 3000, q: 0.7 }); return;
+  }
+  if (ev === "quete_fin") { // la fin : un accord plein, une basse, une petite cloche
+    [1, 1.26, 1.5, 2].forEach((m, i) => tone(c, d, { f: 392 * m, at: i * 0.09, dur: 1.4, gain: 0.024 * lvl, attack: 0.02, lp: 2600 }));
+    tone(c, d, { f: 98, dur: 1.4, gain: 0.05 * lvl, attack: 0.05, lp: 300 }); tone(c, d, { f: 1568, at: 0.45, dur: 0.9, gain: 0.012 * lvl, attack: 0.005, lp: 4000 }); return;
+  }
   if (ev === "quete" || ev === "secret") {
     [1, 1.26, 1.5, 2].forEach((m, i) => tone(c, d, { f: 523.25 * m, at: i * 0.08, dur: 0.9, gain: 0.018 * lvl, attack: 0.02, lp: 2600 }));
     if (ev === "secret") tone(c, d, { f: 130.8, dur: 1, gain: 0.04 * lvl, attack: 0.06, lp: 300 });

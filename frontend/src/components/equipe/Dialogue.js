@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
 import { playVoix } from "@/lib/sound";
-import { markSeen, compose, eqAct, adapt, appel } from "@/components/equipe/memoire";
+import { markSeen, compose, eqAct, adapt, appel, setReglagesQuetes } from "@/components/equipe/memoire";
+import { nomDe, SORTES } from "@/lib/recompenses";
+const LIEU = { mina: "MARKETPLACE", ines: "ANNEAU DES STATIONS", elise: "LABO D'ÉLISE", rei: "ATELIER", sayuri: "TOUR DE CONTRÔLE" };
 import { IoClose, IoPlaySkipBack, IoPause, IoPlay, IoPlaySkipForward } from "react-icons/io5";
 import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
@@ -39,6 +41,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   const [script] = useState(() => (place ? compose(who, base, ctx, place, creator) : base));
   const fn = (v) => (typeof v === "function" ? v(ctx) : v);
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 300000 });
+  setReglagesQuetes(settings);
   const over = settings?.equipe_textes || {}; // les répliques réécrites par l'admin (tour de contrôle › Équipe)
   const [node, setNode] = useState(() => script.start(ctx));
   const [log, setLog] = useState([]); // les deux derniers échanges, en léger retrait
@@ -48,8 +51,10 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   const line = useMemo(() => adapt(over[key] ? pick(over[key].split("|").map((x) => x.trim()).filter(Boolean), ctx) : pick(N.say, ctx), (typeof N.who === "function" ? N.who(ctx) : N.who) || who), [node, over[key]]); // eslint-disable-line react-hooks/exhaustive-deps
   // qui parle : la personne de la bulle, ou une autre de l'Équipe qui passe (events croisés, scènes à plusieurs)
   const spk = (typeof N.who === "function" ? N.who(ctx) : N.who) || who;
+  // le vaisseau est grand : une autre qui intervient est à son poste et parle dans l'oreillette (sauf scène où elles sont ensemble : ici)
+  const radio = spk !== who && !N.ici;
   const m = EQUIPE[spk] || EQUIPE[who];
-  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
+  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (a === "journal") { try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
   const [shown, done, skip] = useType(me ? "" : line);
   // la voix : un petit son toutes les trois lettres pendant qu'elle parle (pas dans les gestes), un accent selon l'expression
   const vx = useRef({ n: 0, star: false, node: null });
@@ -57,7 +62,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
     if (me || !shown) { vx.current.n = 0; vx.current.star = false; return; }
     const ch = shown[shown.length - 1]; if (ch === "*") { vx.current.star = !vx.current.star; return; }
     if (vx.current.star || !/[\p{L}\p{N}]/u.test(ch)) return;
-    vx.current.n += 1; if (vx.current.n % 3 === 1) playVoix(spk, "blip", ch);
+    vx.current.n += 1; if (vx.current.n % 3 === 1) playVoix(spk, "blip", ch, radio);
   }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
   const [meShown, meDone, meSkip] = useType(me ? me.text : "", 12);
   const box = useRef(null);
@@ -84,10 +89,10 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   useEffect(() => { if (spk === who) onMood && onMood(expr, !me && !done); else onMood && onMood("surprise", false); }, [expr, me, done, spk]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return null;
   return (
-    <div className={"eq-bulle" + (inline ? " inline" : "") + (spk !== who ? " guest" : "")} style={{ "--eq": m.couleur }} role="dialog" aria-label={`${m.nom}, ${m.role}`} data-testid={testid}>
+    <div className={"eq-bulle" + (inline ? " inline" : "") + (spk !== who ? " guest" : "") + (radio ? " radio" : "")} style={{ "--eq": m.couleur }} role="dialog" aria-label={`${m.nom}, ${m.role}`} data-testid={testid}>
       <div className="eq-head">
         <span className="eq-face" key={spk}><Visage who={spk} expr={expr} talking={!me && !done} /></span>
-        <div className="eq-id"><b>{m.nom}</b><small className="mono">{m.role.toUpperCase()} · <span className="eq-badge" title="Un membre de l'Équipe Nexus : seule la Station peut l'afficher">ÉQUIPE NEXUS</span></small></div>
+        <div className="eq-id"><b>{m.nom}</b><small className="mono">{radio ? <span className="eq-radio" title="Elle est à son poste, ailleurs dans le vaisseau : elle parle dans l'oreillette">◉ À L'OREILLETTE · {LIEU[spk] || ""}</span> : <>{m.role.toUpperCase()} · <span className="eq-badge" title="Un membre de l'Équipe Nexus : seule la Station peut l'afficher">ÉQUIPE NEXUS</span></>}</small></div>
         {onClose && <button className="eq-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>}
       </div>
       <div className="eq-log" ref={box} aria-live="polite">
@@ -100,6 +105,10 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
         {auto && <button onClick={toggle} aria-label={paused ? "Reprendre" : "Pause"} title={paused ? "Reprendre" : "Pause : prends ton temps"} data-testid={`${testid}-pause`}>{paused ? <IoPlay size={13} /> : <IoPause size={13} />}</button>}
         {auto && <button onClick={more} aria-label="Réplique suivante" title="Réplique suivante"><IoPlaySkipForward size={13} /></button>}
         {auto && paused && <span className="mono">EN PAUSE</span>}
+      </div>}
+      {!me && done && N.carte && <div className="eq-qcard" data-testid="eq-qcard">
+        <small>{N.carte.type === "secondaire" ? "QUÊTE SECONDAIRE" : "QUÊTE"}</small><b>{N.carte.titre}</b><p>{N.carte.resume}</p>
+        {N.carte.recompense && N.carte.recompense.type !== "aucune" && <div className="eq-qrec"><span>RÉCOMPENSE</span><em>{SORTES[N.carte.recompense.type]}</em><strong>{nomDe(N.carte.recompense)}</strong></div>}
       </div>}
       {!me && done && choices.length > 0 && <div className="eq-choices">
         {choices.map((c, i) => <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{adapt(fn(c.me), who)}</button>)}

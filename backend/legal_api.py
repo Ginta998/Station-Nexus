@@ -244,6 +244,7 @@ def build_legal_router(
     @r.post("/reports")
     async def create_report(data: ReportInput, request: Request, user=Depends(optional_user)):
         rate_limit(request, "report", 20, 3600)
+        __import__("garde").verifier(request)
         if data.reason not in REPORT_REASONS:
             raise HTTPException(400, "Motif de signalement inconnu")
         if data.target_type not in {"chat", "dm", "comment", "profile", "oeuvre", "livre", "autre"}:

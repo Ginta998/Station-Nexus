@@ -25,6 +25,7 @@ from pwdlib import PasswordHash
 from sentinelle import build_sentinel
 from remparts import build_remparts, sign_link, check_link, watermark_html
 from tour import build_tour
+import garde
 from legal_api import build_legal_router, check_birthdate, is_minor as _bd_is_minor
 from pywebpush import webpush, WebPushException
 
@@ -589,6 +590,18 @@ class SiteSettings(BaseModel):
             if re.fullmatch(r"[a-z0-9_]{1,40}\.[a-z0-9_]{1,60}", str(k)) and isinstance(t, str) and t.strip():
                 out[k] = re.sub(r"[<>]", "", t)[:1500]
         return out
+    # la récompense de chaque quête, réglée par l'admin (tour de contrôle › Équipe) : « quête » → {type, id}
+    quetes_recompenses: Dict[str, Dict[str, str]] = Field(default_factory=dict)
+
+    @field_validator("quetes_recompenses")
+    @classmethod
+    def _q_rec(cls, v):
+        out = {}
+        for k, r in list((v or {}).items())[:200]:
+            if re.fullmatch(r"[a-z0-9_]{1,40}", str(k)) and isinstance(r, dict) and r.get("type") in ("artefact", "theme", "fond", "album", "aucune") \
+                    and re.fullmatch(r"[a-z0-9_\-]{0,80}", str(r.get("id") or "")):
+                out[k] = {"type": r["type"], "id": str(r.get("id") or "")}
+        return out
     cosmic_bunny_tips: Dict[str, List[Dict[str, str]]] = Field(default_factory=lambda: {
         "home": [
             {"text": "Coucou toi ! Moi c'est Cosmic Bunny 🐰, ta copilote de l'espace. Je te fais le tour du vaisseau ?", "button_label": "Personnaliser la station ⚙️", "button_target": "/parametres"},
@@ -839,6 +852,13 @@ async def _light_creations(q: dict) -> list:
 async def list_creations(category: Optional[str] = None):
     q = {"category": category} if category else {}
     return await _light_creations(q)
+
+
+@api_router.get("/garde/defi")
+async def garde_defi(request: Request):
+    """Un défi anti-robot signé (voir garde.py)."""
+    rate_limit(request, "garde", 120, 600)
+    return garde.defi()
 
 
 @api_router.get("/sorties")
@@ -1307,6 +1327,7 @@ async def list_comments(cid: str):
 @api_router.post("/comments", response_model=Comment, status_code=201)
 async def create_comment(payload: CommentInput, request: Request, authorization: Optional[str] = Header(None)):
     rate_limit(request, "comment", 6, 60)
+    garde.verifier(request)
     rate_limit(request, "comment-day", 80, 86400)
     if not payload.name.strip() or not payload.text.strip():
         raise HTTPException(400, "Nom et commentaire requis")
@@ -1499,6 +1520,7 @@ async def list_subscribers(_admin=Depends(require_admin)):
 @api_router.post("/subscribers", response_model=Subscriber, status_code=201)
 async def add_subscriber(payload: SubscriberInput, request: Request):
     rate_limit(request, "subscribe", 5, 3600)
+    garde.verifier(request)
     email = payload.email.strip().lower()[:200]
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         raise HTTPException(400, "Adresse email invalide")
@@ -2235,6 +2257,7 @@ async def auth_verify_resend(request: Request, user=Depends(get_current_user)):
 @api_router.post("/auth/register")
 async def auth_register(data: RegisterInput, request: Request):
     rate_limit(request, "register", 5, 3600)
+    garde.verifier(request)
     email = data.email.strip().lower()
     if not email or not data.password:
         raise HTTPException(400, "Email et mot de passe requis")
@@ -2270,6 +2293,7 @@ async def auth_register(data: RegisterInput, request: Request):
 @api_router.post("/auth/login")
 async def auth_login(data: LoginInput, request: Request):
     rate_limit(request, "login", 10, 300)
+    garde.verifier(request)
     email = data.email.strip().lower()
     user = await db.users.find_one({"email": email})
     if not user or not user.get("password_hash") or not pwd.verify(data.password, user["password_hash"]):

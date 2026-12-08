@@ -5,7 +5,7 @@ import { choisirAccueil } from "@/data/equipe/accueil";
 import { ajouterAppels } from "@/data/equipe/appels";
 import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
 import { CONNAITRE } from "@/data/equipe/connaitre";
-import { THEMES } from "@/lib/themes";
+import { recompenseDe, donner } from "@/lib/recompenses";
 import { toast } from "sonner";
 
 // La mémoire de l'Équipe : combien de fois on a parlé à chacune, les secrets déjà vus, le dernier event.
@@ -55,30 +55,54 @@ export function withAccueil(who, s, ctx, before) {
   return { ...s, nodes, start: () => "acc_q" };
 }
 
-// ---- les quêtes : une à la fois ; la suivante attend au moins une nuit après la précédente ----
-export function questNow(m = mem(), creator = true) {
-  if (!creator) return null; const q = m.q || {};
-  const on = QUETES.find((x) => typeof q[x.id] === "number");
-  if (on) return { q: on, i: q[on.id], step: on.steps[q[on.id]] };
-  if (Date.now() - (m.qd || 0) < 20 * 36e5) return null;
-  const nx = QUETES.find((x) => q[x.id] == null && x.need(m));
-  return nx ? { q: nx, i: 0, step: nx.steps[0] } : null;
+// ---- les quêtes (façon FF14) ----
+// Une quête est d'abord PROPOSÉE (le « ! » sur celle qui la donne) : une carte montre son titre, son résumé et sa récompense.
+// Acceptée, elle entre au journal : on peut en mener plusieurs (trois au plus), en mettre une en pause, la reprendre quand on veut.
+// Une nouvelle proposition attend au moins une nuit après la dernière acceptée ou finie.
+export const MAX_EN_COURS = 3;
+const enCours = (m) => QUETES.filter((x) => typeof (m.q || {})[x.id] === "number");
+export function questOffre(m = mem(), creator = true) {
+  if (!creator || enCours(m).length >= MAX_EN_COURS || Date.now() - (m.qd || 0) < 20 * 36e5) return null;
+  const q = m.q || {}; return QUETES.find((x) => q[x.id] == null && x.need(m)) || null;
+}
+// ce que la personne a pour toi, ici : une étape d'une quête en cours (pas en pause), sinon une proposition
+export function questNow(m = mem(), creator = true, who = null, place = null) {
+  if (!creator) return null; const q = m.q || {}; const p = m.qp || {};
+  const ok = (st) => !who || (st.who === who && (!place || st.where.includes(place)));
+  const on = enCours(m).filter((x) => !p[x.id]).map((x) => ({ q: x, i: q[x.id], step: x.steps[q[x.id]] })).find((x) => x.step && ok(x.step));
+  if (on) return on;
+  const o = questOffre(m, creator); return o && ok(o.steps[0]) ? { q: o, i: 0, step: o.steps[0], offre: true } : null;
 }
 // le « ! » au-dessus de celle qui a besoin de toi
-export function hasQuest(who, place, creator) { const x = questNow(mem(), creator); return !!(x && x.step.who === who && x.step.where.includes(place)); }
+export function hasQuest(who, place, creator) { return !!questNow(mem(), creator, who, place); }
 export function useQuest(who, place, creator, dep) {
   const [q, setQ] = useState(() => hasQuest(who, place, creator));
   useEffect(() => { const f = () => setQ(hasQuest(who, place, creator)); f(); window.addEventListener("nx-eq-quest", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nx-eq-quest", f); window.removeEventListener("storage", f); }; }, [who, place, creator, dep]);
   return q;
 }
+export function useJournal() {
+  const [m, setM] = useState(() => mem());
+  useEffect(() => { const f = () => setM(mem()); window.addEventListener("nx-eq-quest", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nx-eq-quest", f); window.removeEventListener("storage", f); }; }, []);
+  return m;
+}
+const tick = () => { try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } };
+const banniere = (d) => { try { window.dispatchEvent(new CustomEvent("nx-quest-banner", { detail: d })); } catch (_) { /* rien */ } };
+let reglages = null; // les récompenses réglées par l'admin (lues avec les réglages de la Station)
+export const setReglagesQuetes = (st) => { reglages = st || null; };
+export function questAccept(id) {
+  const m = mem(); const Q = QUETES.find((x) => x.id === id); if (!Q || (m.q || {})[id] != null) return;
+  m.q = { ...(m.q || {}), [id]: 0 }; m.qa = { ...(m.qa || {}), [id]: Date.now() }; m.qd = Date.now(); save(m); tick();
+  banniere({ sorte: "accepte", titre: Q.titre, recompense: recompenseDe(Q, reglages) });
+}
+export function questPause(id, on) { const m = mem(); m.qp = { ...(m.qp || {}) }; if (on) m.qp[id] = true; else delete m.qp[id]; save(m); tick(); }
 function questAdvance(id, i) { const m = mem(); m.q = m.q || {}; const Q = QUETES.find((x) => x.id === id); if (!Q) return; const cur = m.q[id] == null ? 0 : m.q[id]; if (cur !== i) return;
   const fin = i + 1 >= Q.steps.length;
-  if (fin) { m.q[id] = "fin"; m.qd = Date.now(); m.rec = [...new Set([...(m.rec || []), id])]; } else m.q[id] = i + 1; save(m); try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } if (fin) recompenser(Q); }
-// la récompense d'une quête finie : un ticket dans l'album des quêtes, parfois un titre, parfois un thème qui apparaît dans la liste des thèmes
+  if (fin) { m.q[id] = "fin"; m.qd = Date.now(); m.rec = [...new Set([...(m.rec || []), id])]; if (m.qp) delete m.qp[id]; } else m.q[id] = i + 1; save(m); tick(); if (fin) recompenser(Q); }
+// la fin d'une quête : la bannière « Quête terminée » montre la récompense, qui est donnée aussitôt
 function recompenser(Q) {
-  const r = Q.recompense || {}; const bits = [r.ticket && `le ticket « ${r.ticket} »`, r.titre && `le titre « ${r.titre} »`, r.theme && `un nouveau thème, ${(THEMES.find((x) => x.key === r.theme) || {}).name || r.theme}`].filter(Boolean);
-  if (r.theme) import("@/lib/themeStore").then(({ debloquerTheme }) => debloquerTheme(r.theme)).catch(() => { /* hors ligne : il reste activable à la main dans les thèmes */ });
-  if (bits.length) { try { toast.success(`Quête finie : ${Q.titre}`, { description: `Récompense : ${bits.join(", ")}.`, duration: 9000 }); } catch (_) { /* rien */ } }
+  const r = recompenseDe(Q, reglages);
+  banniere({ sorte: "fin", titre: Q.titre, recompense: r, souvenir: (Q.recompense || {}).souvenir });
+  donner(r).catch(() => { try { toast.error("La récompense n'a pas pu être posée : elle le sera à la prochaine visite."); } catch (_) { /* rien */ } });
 }
 // les actions de mémoire venues d'une réplique : quest:id:i (une étape franchie), eq:q:id:valeur (un choix retenu), eq:qfin:id (une quête qui s'arrête là), eq:poeme (un poème lu)
 export function eqAct(a) {
@@ -86,7 +110,8 @@ export function eqAct(a) {
   if (p[0] === "quest") return questAdvance(p[1], +p[2]);
   const m = mem();
   if (p[1] === "q") { m.qc = m.qc || {}; m.qc[p[2]] = p[3]; }
-  if (p[1] === "qfin") { m.q = m.q || {}; m.q[p[2]] = "fin"; m.qd = Date.now(); save(m); try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } return; }
+  if (p[1] === "qfin") { m.q = m.q || {}; m.q[p[2]] = "fin"; m.qd = Date.now(); save(m); tick(); return; }
+  if (p[1] === "accept") return questAccept(p[2]);
   if (p[1] === "poeme") m.rp = (m.rp || 1) + 1;
   if (p[1] === "ann") { m.ann = [...(m.ann || []).filter((x) => x !== p.slice(2).join(":")), p.slice(2).join(":")].slice(-60); } // une sortie déjà annoncée par Inès
   if (p[1] === "adr") { m.adr = m.adr || {}; m.adr[p[2]] = p[3]; }
@@ -96,11 +121,15 @@ export function eqAct(a) {
 }
 function questScript(base, x, ctx) {
   const pre = `q_${x.q.id}_${x.i}_`;
-  const nodes = Object.fromEntries(Object.entries(x.step.nodes).map(([k, n]) => [k, { ...n,
+  const nodes = Object.fromEntries(Object.entries(x.step.nodes).map(([k, n]) => [k, { ...n, ...(x.step.ensemble ? { ici: true } : {}),
     say: typeof n.say === "function" ? (c) => n.say(c, mem()) : n.say,
     next: typeof n.next === "function" ? (c) => n.next(c, mem()) : n.next,
     act: n.fin ? [n.act, `quest:${x.q.id}:${x.i}`].filter(Boolean) : n.act }]));
-  const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + "a", _quete: x.q.id };
+  // une quête proposée : d'abord sa carte (titre, résumé, récompense), on accepte ou on remet à plus tard
+  if (x.offre) nodes.offre = { expr: "sourire", carte: { titre: x.q.titre, resume: x.q.resume, type: x.q.type, recompense: recompenseDe(x.q, reglages) },
+    say: (x.q.offre || "*Elle ⟨te¦vous⟩ fait signe d'approcher.* J'ai besoin de ⟨toi¦vous⟩. Enfin, si ⟨tu as¦vous avez⟩ le temps."),
+    choices: [{ me: "J'accepte.", act: `eq:accept:${x.q.id}`, go: "a" }, { me: "Pas maintenant.", go: "@start" }] };
+  const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + (x.offre ? "offre" : "a"), _quete: x.q.id };
 }
 // les poèmes de Rei, après « Le carnet noir » : un de plus toutes les trois conversations
 function avecPoemes(s, m) {
@@ -121,20 +150,21 @@ function avecPoemes(s, m) {
 const OU_Q = { atelier: "ici, à l'Atelier", station: "dans la Station publique, sur n'importe quelle page", securite: "à la Sécurité ou à la tour de contrôle", tour: "à la tour de contrôle", parametres: "dans les Paramètres" };
 const NOM_Q = { rei: "moi", ines: "Inès", sayuri: "Sayuri", mina: "Mina", elise: "Élise" };
 function journal(m, creator) {
-  const x = questNow(m, creator); const q = m.q || {}; const rec = (m.rec || []).length;
-  const album = rec ? `\nDans ⟨ton¦votre⟩ album des quêtes : ${rec} ticket${rec > 1 ? "s" : ""}.` : "";
-  if (x) return `*Rei sort un carnet à spirale, couvert de flèches.* En cours : « ${x.q.titre} », étape ${x.i + 1} sur ${x.q.steps.length}. Il faut aller voir ${NOM_Q[x.step.who] || x.step.who}, ${OU_Q[x.step.where[0]] || "dans la Station"}. Le « ! » ⟨te¦vous⟩ montre où.${album}`;
-  const on = QUETES.find((y) => typeof q[y.id] === "number");
-  if (!on && Date.now() - (m.qd || 0) < 20 * 36e5 && QUETES.some((y) => q[y.id] == null && y.need(m))) return `Une quête vient de finir. La suivante attend demain : une à la fois, c'est la règle.${album}`;
+  const q = m.q || {}; const p = m.qp || {}; const ec = enCours(m); const rec = (m.rec || []).length;
+  const album = rec ? `\n${rec} quête${rec > 1 ? "s" : ""} finie${rec > 1 ? "s" : ""}, ${rec} récompense${rec > 1 ? "s" : ""}.` : "";
+  if (ec.length) return `*Rei sort un carnet à spirale, couvert de flèches.* ${ec.map((x) => { const st = x.steps[q[x.id]]; return `« ${x.titre} »${p[x.id] ? " (en pause)" : ""} : aller voir ${NOM_Q[st.who] || st.who}, ${OU_Q[st.where[0]] || "dans la Station"}`; }).join(". ")}. Le « ! » ⟨te¦vous⟩ montre où. Le journal complet est dans le menu.${album}`;
+  const o = questOffre(m, creator);
+  if (o) return `Rien en cours. Mais ${NOM_Q[o.steps[0].who] === "moi" ? "j'ai" : `${NOM_Q[o.steps[0].who]} a`} quelque chose pour ⟨toi¦vous⟩ : cherche le « ! ».${album}`;
   const nx = QUETES.find((y) => q[y.id] == null);
   if (!nx) return `*Elle feuillette le carnet jusqu'à la dernière page.* Tout est fait. Toutes. ⟨Tu te rends compte¦Vous vous rendez compte⟩ ?${album}`;
+  if (Date.now() - (m.qd || 0) < 20 * 36e5 && nx.need(m)) return `La prochaine arrive demain. Une nuit entre deux, c'est la règle.${album}`;
   return `*Rei tourne le carnet vers ⟨toi¦vous⟩.* Rien en cours. La prochaine, c'est « ${nx.titre} ». Elle arrivera quand : ${nx.quand || "plus tard"}.${album}`;
 }
 function avecJournal(s, m, creator) {
   if (!creator || !s.nodes.menu) return s;
-  const nodes = { ...s.nodes, journal_q: { expr: "sourire", say: journal(m, creator), choices: [{ me: "Merci, Rei.", go: "menu" }] },
+  const nodes = { ...s.nodes, journal_q: { expr: "sourire", say: journal(m, creator), choices: [{ me: "Ouvre le journal.", act: "journal", go: null }, { me: "Merci, Rei.", go: "menu" }] },
     menu: { ...s.nodes.menu, choices: [...s.nodes.menu.choices.slice(0, -1), { me: "Mon journal de quêtes ?", go: "journal_q" }, ...s.nodes.menu.choices.slice(-1)] } };
-  if (nodes.bonjour?.choices && questNow(m, creator)) nodes.bonjour = { ...nodes.bonjour, choices: [...nodes.bonjour.choices.slice(0, -1), { me: "Mon journal de quêtes ?", go: "journal_q" }, ...nodes.bonjour.choices.slice(-1)] };
+  if (nodes.bonjour?.choices && enCours(m).length) nodes.bonjour = { ...nodes.bonjour, choices: [...nodes.bonjour.choices.slice(0, -1), { me: "Mon journal de quêtes ?", go: "journal_q" }, ...nodes.bonjour.choices.slice(-1)] };
   return { ...s, nodes };
 }
 
@@ -143,15 +173,15 @@ export function compose(who, base0, ctx, place, creator) {
   const m = bump(who);
   let base = ajouterAppels(who, base0, creator); // « J'ai une question… » : celle qui ne sait pas appelle celle qui sait
   if (who === "rei") base = avecJournal(avecPoemes(base, m), m, creator);
-  const qx = questNow(m, creator);
+  const qx = questNow(m, creator, who, place);
   // faire connaissance : tu ou vous, comment t'appeler, puis quelques questions, une à la fois (jamais pendant une quête)
   const K = CONNAITRE[who];
-  if (K && !(qx && qx.step.who === who) && base.start(ctx) === "bonjour" && !ctx.titre && (m.talks[who] || 0) >= 3) {
+  if (K && !qx && base.start(ctx) === "bonjour" && !ctx.titre && (m.talks[who] || 0) >= 3) {
     const kn = (m.kn || {})[who] || {};
     const q = !(m.adr || {})[who] ? K.adr : K.q.find((x) => !kn[x.id] && (m.talks[who] || 0) >= x.apres);
     if (q && Math.random() < (q === K.adr ? 0.5 : 0.25)) { const s = merge(base, { nodes: q.nodes }, `kn_${who}_`, ctx); return { ...s, start: () => `kn_${who}_a` }; }
   }
-  if (qx && qx.step.who === who && qx.step.where.includes(place)) return questScript(base, qx, ctx);
+  if (qx) return questScript(base, qx, ctx);
   const due = SECRETS.find((x) => x.who === who && !m.seen[x.id] && (!x.createur || creator) && x.need(m, ctx));
   if (due) {
     const s = merge(base, { nodes: { hook: { who, expr: due.hookExpr || "neutre", say: due.hook, choices: [{ me: due.oui || "Oui. Je t'écoute.", act: "seen:" + due.id, go: due.start }, { me: "Plus tard.", go: "@start" }] }, ...due.nodes } }, `sec_${due.id}_`, ctx);
@@ -161,7 +191,8 @@ export function compose(who, base0, ctx, place, creator) {
   if (pool.length && Math.random() < (place === "station" ? 0.28 : 0.2)) {
     const e = pool[Math.floor(Math.random() * pool.length)];
     const mm = mem(); mm.ev = [e.id, ...(mm.ev || [])].slice(0, 6); save(mm);
-    const s = merge(base, e, `ev_${e.id}_`, ctx);
+    // une autre de l'Équipe qui intervient parle à l'oreillette, sauf si l'event dit qu'elles sont ensemble (ensemble: true)
+    const s = merge(base, e.ensemble ? { ...e, nodes: Object.fromEntries(Object.entries(e.nodes).map(([k, n]) => [k, { ...n, ici: true }])) } : e, `ev_${e.id}_`, ctx);
     return { ...s, start: () => `ev_${e.id}_${e.start || "a"}`, _event: e.id };
   }
   return withAccueil(who, { ...base, nodes: Object.fromEntries(Object.entries(base.nodes).map(([k, n]) => [k, { ...n, _k: base.id ? `${base.id}.${k}` : undefined }])) }, ctx, before);

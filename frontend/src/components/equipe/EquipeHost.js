@@ -42,6 +42,8 @@ export default function EquipeHost() {
     h: new Date().getHours(), station: settings?.name || "", nom: profile?.name || "", version: CHANGELOG.version,
     nb: all.length, sansAffiche: all.filter((x) => !x.has_poster && !(x.poster && x.poster.length > 4)).length, sansResume: all.filter((x) => !String(x.tagline || x.synopsis || "").trim()).length, sansClasse: all.filter((x) => !x.rating).length,
     titre: cur?.title || "", rating: cur?.rating || "",
+    // les remarques d'Inès au créateur : œuvre par œuvre, ce qui manque (pour l'emmener corriger)
+    manquants: all.map((x) => ({ id: x.id, titre: x.title || "Sans titre", manque: [!(x.has_poster || (x.poster && x.poster.length > 4)) && "l'affiche", !String(x.tagline || x.synopsis || "").trim() && "le résumé", !x.rating && "la classification"].filter(Boolean) })).filter((x) => x.manque.length).slice(0, 4),
     ...(() => { const ann = mem().ann || []; const rec = (sorties?.recent || []).map((x) => ({ ...x, k: `${x.id}:${x.unit}:${x.index}` }));
       return { sorties: rec.slice(0, 3), sortie: rec.find((x) => !ann.includes(x.k)) || null, prochaine: sorties?.next || null }; })(),
     pick: (() => { const l = all.filter((x) => x.id !== id && x.title); if (!l.length) return null; const x = l[Math.floor(Math.random() * l.length)]; return { id: x.id, titre: x.title, accroche: String(x.tagline || "").slice(0, 140) }; })(),
