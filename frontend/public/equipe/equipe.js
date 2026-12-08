@@ -18,6 +18,9 @@
   function face(who, e, v) { var k = "portraits/equipe/" + who + "/" + (HUM.indexOf(e) >= 0 ? e : "neutre") + (v || "") + ".png"; return (window.__NX_FACES && window.__NX_FACES[k]) || BASE + k; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function rich(t) { var x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return esc(x).replace(/\*([^*]*)\*/g, function (_, g) { return g ? '<em class="nxq-act">' + g + "</em>" : ""; }); }
+  // tu ou vous (⟨tu¦vous⟩) : selon la préférence enregistrée, sinon l'habitude de chacune
+  var DEF_ADR = { sayuri: "tu", rei: "tu", elise: "tu", ines: "vous", mina: "vous" };
+  function adapt(t, who) { if (!t || String(t).indexOf("⟨") < 0) return t; var a; try { a = (JSON.parse(localStorage.getItem("sx_eq_mem") || "{}").adr || {})[who]; } catch (e) { a = null; } var tu = (a || DEF_ADR[who] || "tu") === "tu"; return String(t).replace(/⟨([^¦⟩]*)¦([^⟩]*)⟩/g, function (_, x, y) { return tu ? x : y; }); }
   var pick = function (v, ctx) { var x = typeof v === "function" ? v(ctx) : v; return Array.isArray(x) ? x[Math.floor(Math.random() * x.length)] : x || ""; };
   var fn = function (v, ctx) { return typeof v === "function" ? v(ctx) : v; };
 
@@ -165,7 +168,7 @@
       var N = script.nodes[id]; if (!N) { o.onClose && o.onClose(); return; }
       hist.push({ id: id, html: log.innerHTML });
       if (N.act && !backing) act(fn(N.act, ctx));
-      var spk = fn(N.who, ctx) || who; speaker(spk);
+      var spk = fn(N.who, ctx) || who; speaker(spk); line = adapt(line, spk);
       var key = N._k || (script.id ? script.id + "." + id : ""), ov = OVER[key];
       var line = ov ? pick(ov.split("|").map(function (x) { return x.trim(); }).filter(Boolean), ctx) : pick(N.say, ctx), expr = fn(N.expr, ctx) || DEF[spk];
       if (spk !== who && log.lastElementChild) { /* rien */ }
@@ -178,9 +181,9 @@
         var cs = (N.choices || []).filter(function (c) { return !c.if || c.if(ctx); });
         if (cs.length && hist.length > 1) ch.appendChild(ctlRow());
         if (cs.length) cs.forEach(function (c) {
-          var bt = document.createElement("button"); bt.innerHTML = "<span>▸</span>" + esc(fn(c.me, ctx));
+          var bt = document.createElement("button"); bt.innerHTML = "<span>▸</span>" + esc(adapt(fn(c.me, ctx), who));
           bt.onclick = function () { if (c.act) act(fn(c.act, ctx)); ch.innerHTML = "";
-            var q = document.createElement("p"); q.className = "nxq-me"; log.appendChild(q); trim(); var me = fn(c.me, ctx), go = fn(c.go, ctx);
+            var q = document.createElement("p"); q.className = "nxq-me"; log.appendChild(q); trim(); var me = adapt(fn(c.me, ctx), who), go = fn(c.go, ctx);
             type(q, me, 12, function (s) { return "<span>TOI</span>" + esc(s); }, function () { later(function () { if (go == null) o.onClose && o.onClose(); else show(go); }, 260); }); };
           ch.appendChild(bt);
         });

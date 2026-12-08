@@ -2,8 +2,9 @@
 (function () {
 // Les appels de l'Équipe : quand on pose une question qui n'est pas de son domaine, celle qui écoute appelle celle qui sait.
 // L'autre décroche dans la même bulle, répond, raccroche (ou pas), et la conversation reprend.
-// C'est aussi là que se voient leurs petits défauts : Sayuri raccroche sans dire au revoir, Rei fait tomber quelque chose,
-// Mina va trop vite et Inès la reprend, Inès finit sa ligne avant de décrocher.
+// C'est aussi là que se voient leurs défauts : Sayuri raccroche sans dire au revoir, Rei fait tomber quelque chose,
+// Inès répond sans formes, Mina reprend tout le monde sur la tenue et vouvoie ses collègues devant un invité.
+// Entre elles, on se tutoie (sauf Mina, quand il y a du monde). Les répliques d'Inès vers toi portent ⟨tu¦vous⟩.
 // Source unique : tools/gen_accueil.py en tire aussi public/equipe/appels.js (Nexus Shop, Marketplace). JavaScript simple.
 
 var NOMS = { sayuri: "Sayuri", rei: "Rei", elise: "Élise", ines: "Inès", mina: "Mina" };
@@ -20,84 +21,89 @@ var QUESTIONS = [
     { expr: "serieuse", say: "On ne paie que sur la page de paiement. Jamais dans une conversation. Jamais par un lien reçu." },
     { expr: "neutre", say: "Si quelqu'un te demande de payer ailleurs : ce n'est pas la Station. Tu fermes. Tu me préviens." }] },
   { id: "artefact", aud: "c", owner: "elise", q: "C'est quoi, un artefact ? Le Nexus Shop ?", rep: [
-    { expr: "heureuse", say: "Un artefact, c'est une petite machine que j'ai fabriquée pour toi. Écrire un roman, tenir tes comptes, ranger tes idées…\nTu l'installes depuis le Nexus Shop, et tu la retires quand tu veux. Rien n'est obligatoire." },
-    { expr: "sourire", say: "Je les confie à Rei, elle les branche dans ton Atelier. Elle râle contre mes plans, mais elle les branche.\nPasse me voir au Nexus Shop, j'en ai plein à te montrer. Il y a du thé. Froid, mais du thé." }] },
+    { expr: "heureuse", say: "Un artefact, c'est un outil que j'invente dans mon labo, et que tu branches à ta Station. Selon ce que tu fais, tu ne branches pas les mêmes : un Carnet si tu dessines, un Manuscrit si tu écris un roman ou un scénario, une Radio si tu composes…" },
+    { expr: "neutre", say: "Certains t'aident à créer. D'autres à faire grandir ton art. D'autres à tenir ta vie d'artiste : tes sorties, tes commandes, tes comptes, tes salons.\nTu les installes depuis le Nexus Shop, tu les retires quand tu veux, et Rei les branche dans ton Atelier." },
+    { expr: "sourire", say: "Et mon labo ne s'arrête jamais : il y a toujours un nouvel artefact sur l'établi, pensé pour un peintre, un musicien, une autrice…\nPasse me voir, je te montre. Il y a du thé. Froid, mais du thé." }] },
   { id: "trouver", aud: "c", owner: "mina", q: "Comment les gens trouvent ma Station ?", rep: [
-    { expr: "heureuse", say: "Par le Marketplace ! C'est la grande rue : chaque Station a sa vitrine, rangée par univers, par humeur, par nouveauté." },
-    { expr: "sourire", say: "Mon conseil : une affiche qui claque, une phrase qui donne envie. Le reste, c'est moi. Je fais visiter, je raconte, je traîne les gens par la manche." }] },
+    { expr: "heureuse", say: "Par le Marketplace. C'est la grande rue du Nexus : chaque Station y a sa vitrine, rangée par univers, par humeur, par nouveauté. Je les entretiens toutes." },
+    { expr: "sourire", say: "Mon conseil de professionnelle : une affiche nette, une phrase qui donne envie, une vitrine propre. Le reste, c'est mon travail : je fais visiter, je présente, j'accompagne." }] },
   { id: "flaner", aud: "v", owner: "mina", q: "Comment je trouve d'autres Stations ?", rep: [
-    { expr: "heureuse", say: "Le Marketplace ! Toutes les Stations, rangées par univers. Tu entres, tu flânes, tu repars avec un coup de cœur." },
-    { expr: "sourire", say: "Et si tu ne sais pas quoi choisir, tu me demandes. J'ai toujours une adresse dans ma poche. Souvent trois." }] },
+    { expr: "heureuse", say: "Par le Marketplace. Toutes les Stations, rangées par univers. Vous entrez, vous flânez, vous repartez avec un coup de cœur." },
+    { expr: "sourire", say: "Et si vous hésitez, demandez-moi. J'ai toujours une adresse à recommander. Classée, vérifiée, et souvent trois." }] },
   { id: "valeur", aud: "c", owner: "ines", q: "Comment mettre mes œuvres en valeur ?", rep: [
-    { expr: "serieuse", say: "Une affiche, un résumé, une classification. Ce sont les trois choses qu'un visiteur regarde avant de décider." },
-    { expr: "sourire", say: "Et une seule œuvre mise en avant à la fois. Quand on montre tout, on ne montre rien." }] },
+    { expr: "serieuse", say: "Une affiche, un résumé, une classification. C'est ce qu'un visiteur regarde avant de décider. Le reste, c'est du vent." },
+    { expr: "neutre", say: "Et une seule œuvre mise en avant à la fois. Quand on montre tout, on ne montre rien.\nMina ⟨te¦vous⟩ dira de soigner la vitrine. Moi je ⟨te¦vous⟩ dis : ⟨soigne¦soignez⟩ l'œuvre. La vitrine suivra." }] },
   { id: "droits", aud: "v", owner: "ines", q: "Ce que j'achète, il est à moi ?", rep: [
-    { expr: "serieuse", say: "Ce que vous achetez, vous pouvez le lire, le regarder, le garder dans votre bibliothèque." },
-    { expr: "sourire", say: "L'œuvre, elle, reste à son auteur, et son nom ne disparaît jamais. C'est ce qui protège tout le monde. Vous aussi." }] },
+    { expr: "serieuse", say: "Ce que ⟨tu achètes, tu peux¦vous achetez, vous pouvez⟩ le lire, le regarder, le garder dans ⟨ta¦votre⟩ bibliothèque." },
+    { expr: "neutre", say: "L'œuvre, elle, reste à son auteur, et son nom ne disparaît jamais. Ça protège tout le monde. ⟨Toi¦Vous⟩ aussi." }] },
   { id: "publier", aud: "c", owner: "rei", q: "Comment je publie une œuvre ?", rep: [
-    { expr: "heureuse", say: "Facile ! Dans l'Atelier, tu crées l'œuvre, tu lui poses une affiche, un résumé, un prix." },
-    { expr: "sourire", say: "Tu la gardes en brouillon aussi longtemps que tu veux. Et le jour où tu appuies sur « publier », elle apparaît dans ta Station. Pas avant. C'est toi qui tiens l'interrupteur." }] },
+    { expr: "heureuse", say: "Facile ! Dans l'Atelier, ⟨tu crées¦vous créez⟩ l'œuvre, ⟨tu lui poses¦vous lui posez⟩ une affiche, un résumé, un prix." },
+    { expr: "sourire", say: "⟨Tu la gardes¦Vous la gardez⟩ en brouillon aussi longtemps que ⟨tu veux¦vous voulez⟩. Et le jour où ⟨tu appuies¦vous appuyez⟩ sur « publier », elle apparaît dans ⟨ta¦votre⟩ Station. Pas avant. C'est ⟨toi¦vous⟩ qui ⟨tiens¦tenez⟩ l'interrupteur." }] },
 ];
 
-// celle qui appelle (sa façon de faire, ses défauts)
+// celle qui appelle (sa façon de faire, ses défauts) ; entre collègues, on se tutoie, sauf Mina devant un invité
 var APPELLE = {
-  ines: ["*Inès pose sa plume à plat, bien parallèle au registre. Elle touche son oreillette.*\nCe n'est pas mon domaine, et je préfère ne pas vous dire une approximation. Un instant. {nom} ?",
-    "*Elle se redresse, lisse son col, comme si on allait la voir.*\nJe vous passe la personne qui sait. {nom}, vous avez une minute ?"],
+  ines: ["*Inès pose sa plume, sans douceur.* Pas mon rayon. Je ne vais pas ⟨te¦vous⟩ raconter n'importe quoi.\n*Elle tape sur son oreillette.* {nom} ? C'est Inès. Quelqu'un a une question. Réponds.",
+    "Ça, je ne sais pas. *Elle le dit sans gêne aucune.* Je connais quelqu'un qui sait. {nom} ? Inès. Une question pour toi."],
   rei: ["*Rei tapote son oreillette. Rien. Elle la retourne : elle était à l'envers.*\nBon. {nom} ? C'est Rei. Non, rien n'a explosé.",
     "Ça, c'est pas mon rayon ! J'appelle {nom}. *Elle compose. Se trompe. Raccroche. Recompose.* Voilà. Ça sonne."],
   sayuri: ["Pas mon secteur. *Elle appuie sur sa console sans te quitter des yeux.*\n{nom}. Une question. Réponds.",
     "*Un soupir, très court.* Je transfère. {nom}, canal deux."],
   elise: ["*Élise pose sa tasse.* Oh, ça, c'est {nom} qui sait. Je l'appelle, ne bouge pas.\n{nom} ? Tu as une minute, ma belle ?",
     "Je pourrais te répondre à moitié. Je préfère que tu aies la vraie réponse. *Elle appelle.* {nom} ?"],
-  mina: ["Ça, c'est pas moi, c'est {nom} ! Bouge pas, deux secondes. *Elle compose avant d'avoir fini sa phrase.*",
-    "Attends, attends, je connais quelqu'un ! *Elle appelle en marchant.* {nom} ! C'est moi ! Oui, encore."],
+  mina: ["*Mina sort un petit carnet, vérifie un nom.* Cette question mérite la bonne personne. Un instant, je vous prie.\n{nom} ? Mina. J'ai une invitée avec moi : soyez à la hauteur, s'il vous plaît.",
+    "Je préfère vous donner une réponse exacte qu'une réponse rapide. *Elle appelle, droite comme un i.* {nom} ? Ici Mina. Avez-vous un instant pour un visiteur ?"],
 };
 // celle qui décroche
 var DECROCHE = {
   sayuri: ["Tesla. J'écoute.", "*Un souffle.* Sayuri. Vite."],
   rei: ["*Un fracas métallique dans l'oreillette.* C'est rien ! C'est voulu ! Rei, j'écoute !", "*La voix arrive la bouche pleine.* Mmh. Rei. Pardon. J'écoute."],
   elise: ["*Un bruit de tasse posée.* Élise. Je t'écoute, prends ton temps.", "Oui ? *On entend un petit moteur qui ronronne, puis qui s'arrête.* Je suis toute à toi."],
-  ines: ["*Un temps. Une page qu'on tourne.* Un instant, je termine cette ligne.\n… Voilà. Inès Kjoran, je vous écoute.", "*Elle décroche à la première sonnerie.* Inès. Dites-moi."],
-  mina: ["Ouiii ? Mina ! Vas-y, vas-y, je cours, mais j'écoute !", "*Du vent, des pas, une porte.* Mina ! J'arrive ! Enfin non, je reste là. Dis !"],
+  ines: ["*Une page qu'on tourne trop fort.* Inès. Quoi ?", "*Un grognement.* Oui. Inès. J'écoute."],
+  mina: ["*Une voix parfaitement posée.* Mina Akami, je vous écoute.", "Bonjour, ici Mina. *On l'entend redresser quelque chose.* En quoi puis-je aider ?"],
 };
 // juste avant la réponse, selon qui appelle qui (« celle qui répond < celle qui appelle »)
 var AVANT = {
-  "ines<mina": [{ who: "mina", expr: "heureuse", say: "Inès, version courte, s'il te plaît !" }, { who: "ines", expr: "serieuse", say: "Il n'y a pas de version courte, Mina." }],
+  "ines<mina": [{ who: "mina", expr: "serieuse", say: "Inès, nous avons une invitée. De la tenue, je vous prie." }, { who: "ines", expr: "neutre", say: "Je t'ai connue en salopette, Mina. Je réponds." }],
+  "mina<ines": [{ who: "mina", expr: "serieuse", say: "Inès. Vous pourriez au moins dire bonjour." }, { who: "ines", expr: "neutre", say: "Bonjour. Réponds." }],
   "sayuri<rei": [{ who: "sayuri", expr: "serieuse", say: "Tu es où ? Tu n'es pas dans les Soutes ?" }, { who: "rei", expr: "rougit", say: "À l'Atelier ! Promis ! Juste… réponds à la question." }],
   "rei<sayuri": [{ who: "rei", expr: "surprise", say: "Tu m'appelles, toi ? Il s'est passé quoi ? Quelqu'un est blessé ?" }, { who: "sayuri", expr: "neutre", say: "Une question. Rien d'autre." }],
+  "rei<mina": [{ who: "rei", expr: "rougit", say: "Mina ? Tu me vouvoies, là ? Il y a quelqu'un avec toi ?" }, { who: "mina", expr: "sourire", say: "Exactement. Tenez-vous droite, Rei." }],
 };
 // juste après la réponse
 var APRES = {
-  "mina<ines": [{ who: "ines", expr: "serieuse", say: "Mina. Plus lentement. Et ne promettez rien à sa place." }, { who: "mina", expr: "rougit", say: "Je promets rien ! Je dis juste que ça marche !" }],
-  "mina<sayuri": [{ who: "sayuri", expr: "serieuse", say: "Et pas de lien envoyé à des inconnus, Mina." }, { who: "mina", expr: "neutre", say: "Oui, chef. *On l'entend gonfler les joues.*" }],
-  "ines<mina": [{ who: "mina", expr: "neutre", say: "*Elle mime un bâillement, hors de vue d'Inès.*" }],
+  "mina<ines": [{ who: "ines", expr: "neutre", say: "Tu pouvais faire plus court." }, { who: "mina", expr: "sourire", say: "Je pouvais faire plus juste. C'est ce que j'ai fait." }],
+  "ines<mina": [{ who: "mina", expr: "serieuse", say: "*à voix basse :* Merci, Inès. C'était… direct." }],
+  "mina<sayuri": [{ who: "sayuri", expr: "serieuse", say: "Et pas de lien envoyé à des inconnus, Mina." }, { who: "mina", expr: "neutre", say: "Jamais. J'ai une procédure, Sayuri. Écrite." }],
 };
 // la fin de l'appel, côté de celle qui a répondu
 var RACCROCHE = {
   sayuri: "*Clic. Elle a raccroché.*",
   rei: "Bon, je retourne à mon moteur. Il fume un peu. C'est normal. Je crois. *Clic.*",
   elise: "Rappelle-moi quand tu veux. Vraiment. *Elle raccroche doucement.*",
-  ines: "Rappelez-moi si quelque chose n'est pas clair. Je préfère que tout soit exact. *Elle raccroche.*",
-  mina: "Bisous, je file ! *Clic. Puis, presque aussitôt, la voix revient :* Non, rien, je voulais juste dire bisous. *Clic.*",
+  ines: "Voilà. *Clic.*",
+  mina: "Je reste à votre disposition. Excellente journée. *Elle attend poliment qu'on raccroche d'abord.*",
 };
 // et ce que dit celle qui a appelé, après (sur Sayuri, qui ne dit jamais au revoir, tout le monde a un avis)
 var RETOUR = {
-  ines: { sayuri: "Elle ne dit jamais au revoir. Rei dit que c'est de la pudeur. Je dis que c'est de l'impolitesse. Nous avons sans doute raison toutes les deux.",
-    "*": ["Voilà. Je préfère cela à une réponse approximative.", "*Elle reprend sa plume.* Vous avez votre réponse. Autre chose ?"] },
+  ines: { sayuri: "Elle a raccroché. Elle a raison : les au revoir, c'est pour les gens qui ont le temps.",
+    mina: "*Inès lève les yeux au ciel.* Elle a attendu que je raccroche d'abord. Elle fait ça à tout le monde. Bref : ⟨tu as ta¦vous avez votre⟩ réponse.",
+    "*": ["Voilà. Elle sait mieux que moi.", "*Elle reprend sa plume.* ⟨Tu as ta¦Vous avez votre⟩ réponse. Autre chose ?"] },
   rei: { sayuri: "Elle a raccroché ? Elle raccroche toujours. Un jour, je lui apprends à dire « salut ».",
     "*": ["Et voilà ! Je savais que quelqu'un savait.", "*Elle range l'oreillette dans sa poche. Elle tombe. Elle la ramasse.* Ça va, ça va."] },
   sayuri: { "*": ["Réponse obtenue.", "*Elle revient à ses écrans.* Voilà."] },
   elise: { sayuri: "Elle a raccroché… Elle est comme ça. Elle a quand même répondu en premier, tu as vu ?",
     "*": ["Tu vois ? Ici, on a toujours quelqu'un à appeler.", "*Elle reprend sa tasse. Elle est froide.* Voilà. Autre chose, mon cœur ?"] },
-  mina: { sayuri: "Elle a raccroché. Classique. Un bisou, ça la tuerait.",
-    "*": ["Et voilà ! Je connais tout le monde, moi.", "Tu vois, j'ai pas tout dans la tête, mais j'ai tout dans mon téléphone !"] },
+  mina: { sayuri: "Elle a raccroché sans dire au revoir. *Mina note quelque chose dans son carnet.* Je lui ai pourtant fait une note à ce sujet.",
+    ines: "*Mina garde son sourire, très droit.* Inès est… franche. C'est une grande qualité. Parfois.",
+    "*": ["Voilà. La bonne réponse, par la bonne personne.", "Je tenais à ce que vous ayez une réponse exacte. C'est fait."] },
 };
 var ECOUTE = {
-  ines: ["Je vous écoute. Si ce n'est pas mon domaine, je connais la bonne personne.", "Demandez. Je ne sais pas tout, mais je sais qui sait."],
-  rei: ["Vas-y ! Et si je sais pas, j'appelle quelqu'un.", "Pose ! Au pire, j'ai le numéro de tout le monde."],
+  ines: ["⟨Vas-y¦Allez-y⟩. Si ce n'est pas mon domaine, je connais quelqu'un. Je n'invente pas.", "⟨Demande¦Demandez⟩. Je ne sais pas tout, et je ne fais pas semblant."],
+  rei: ["⟨Vas-y¦Allez-y⟩ ! Et si je sais pas, j'appelle quelqu'un.", "⟨Pose¦Posez⟩ ! Au pire, j'ai le numéro de tout le monde."],
   sayuri: ["Pose ta question.", "J'écoute. Si ce n'est pas pour moi, je transfère."],
   elise: ["Bien sûr. Demande-moi tout, et si je ne sais pas, on appelle.", "Je t'écoute, mon cœur."],
-  mina: ["Vas-y ! Et si je sais pas, je connais quelqu'un qui sait !", "Pose ! J'ai réponse à tout. Ou presque. Ou un numéro."],
+  mina: ["Je vous écoute. Et si je n'ai pas la réponse, j'ai la bonne personne.", "Demandez. Je tiens un annuaire impeccable."],
 };
 
 function pickA(a) { return Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a; }

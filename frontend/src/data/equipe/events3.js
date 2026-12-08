@@ -1,6 +1,7 @@
 // Les events croisés, troisième fournée (8 décembre 2026) : les défauts. Chacune a les siens, et les autres le lui disent.
-//   Inès : accueillante, mais elle veut que tout soit parfait, s'inquiète du regard des autres et contrôle un peu trop. Ça énerve Mina.
-//   Mina : parfois sèche, abrupte avec les artistes. Inès la reprend.
+//   Mina : la leader. Avenante, lumineuse, professionnelle ; elle veut que tout soit propre et parfait, se soucie du regard des autres,
+//          contrôle un peu trop (étiquettes, cadres, vitrines) et vouvoie même ses collègues devant un invité. Ça agace Inès.
+//   Inès : franche jusqu'à la rudesse, parfois abrupte avec les artistes ; mais personne ne les défend comme elle. Mina la reprend.
 //   Rei : maladroite, un peu gourde. On l'aime comme ça ; elle, pas toujours.
 //   Sayuri : sèche, à l'écart, apathique. On lui reproche de ne jamais venir. Elle répond que ça lui est égal.
 // Même règle que les autres : une dispute se règle par un geste, pas par un discours.
@@ -8,29 +9,30 @@
 export const EVENTS3 = [
   // ---------------- Inès ----------------
   { id: "ines_etiquettes", titre: "Les étiquettes de Mina", host: "ines", where: ["station"], nodes: {
-    a: { who: "mina", expr: "heureuse", say: "*Mina entre en coup de vent, colle trois petites étiquettes fluo sur la vitrine.* « COUP DE CŒUR ! » « À LIRE ! » « TROP BIEN ! »\nElle ressort avant que quiconque ait pu parler.", next: "b" },
-    b: { who: "ines", expr: "serieuse", say: "*Inès les décolle. Une par une. Avec l'ongle. Elle essuie la trace de colle avec un mouchoir.*\n« Une vitrine n'est pas un marché. »", next: "c" },
-    c: { who: "mina", expr: "neutre", say: "*Mina repasse la tête par la porte.*\n« Tu les as enlevées ? Les gens adorent ! Tu peux pas tout contrôler, Inès ! »", next: "d" },
-    d: { who: "ines", expr: "rougit", say: "« Je ne contrôle pas. Je veille. »\n*Mina est déjà partie.*\n*Inès regarde les trois étiquettes dans sa main. Elle les range dans le registre. Elles ne finissent pas à la poubelle.*", next: "@start" },
+    a: { who: "mina", expr: "sourire", say: "*Mina passe devant les vitrines avec une petite étiqueteuse. Elle colle, sous chaque cartel écrit à la main par les artistes, une étiquette imprimée, bien droite.*", next: "b" },
+    b: { who: "ines", expr: "serieuse", say: "*Inès les décolle. Une par une. Avec l'ongle.*\n« Les artistes ont écrit ces cartels eux-mêmes. »\n« Ils sont illisibles, Inès. »\n« Ils sont à eux. »", next: "c" },
+    c: { who: "mina", expr: "neutre", say: "*Mina regarde la pile d'étiquettes dans la main d'Inès. Son sourire ne bouge pas. Sa mâchoire, si.*\n« Vous ne pouvez pas tout laisser au hasard. Les visiteurs nous jugent sur ces détails. »", next: "d" },
+    d: { who: "ines", expr: "rougit", say: "« Et les artistes nous jugent sur le respect. »\n*Mina repart. Le lendemain, sous chaque cartel, il y a une toute petite étiquette, presque invisible, avec la transcription.*\n*Inès la laisse. Elle ne dit rien. C'est un accord.*", next: "@start" },
   } },
   { id: "ines_regard", titre: "Ce que pensent les visiteurs", host: "ines", where: ["station"], createur: true, nodes: {
-    a: { expr: "inquiete", say: "*Inès relit la présentation de votre Station. Pour la cinquième fois. Ses lèvres bougent.*\nPardon. Je me demandais… si cela ne paraît pas prétentieux. Vu de l'extérieur.", choices: [{ me: "Non, c'est très bien.", go: "b" }, { me: "Ça vous inquiète beaucoup, ce que pensent les gens.", go: "c" }] },
-    b: { expr: "neutre", say: "Vous avez raison. Sans doute.\n*Elle déplace une virgule. La remet où elle était.*", next: "d" },
-    c: { expr: "rougit", say: "*Elle pose sa plume.*\nBeaucoup trop. Élise me le dit le jeudi. Rei me le dit avec ses yeux. Mina me le crie dans le couloir.", next: "d" },
-    d: { expr: "sourire", say: "Une Station, c'est une maison. On ne range pas sa maison pour les voisins. On la range pour y vivre.\n*Un temps.*\nJe devrais m'écouter plus souvent.", next: "@start" },
+    a: { who: "mina", expr: "inquiete", say: "*Mina relit la présentation de votre Station. Pour la cinquième fois. Ses lèvres bougent.*\n« Pardonnez-moi. Je me demandais si cela ne paraît pas un peu… prétentieux. Vu de l'extérieur. Les visiteurs sont sensibles à ces choses. »", choices: [{ me: "Non, c'est très bien.", go: "b" }, { me: "Ça vous inquiète beaucoup, ce que pensent les gens.", go: "c" }] },
+    b: { who: "mina", expr: "neutre", say: "« Vous avez raison. Sans doute. »\n*Elle déplace une virgule. La remet où elle était.*", next: "d" },
+    c: { who: "mina", expr: "rougit", say: "*Elle pose son carnet.*\n« Beaucoup trop. Élise me le dit le jeudi. Rei me le dit avec ses yeux. Inès me le crie dans le couloir. »", next: "d" },
+    d: { who: "ines", expr: "neutre", say: "*Inès, sans lever les yeux :*\n« Mina. C'est sa Station, pas ta vitrine. On ne range pas sa maison pour les voisins. On la range pour y vivre. »\n*Mina referme son carnet. Pour une fois, elle ne répond pas.*", next: "@start" },
   } },
   { id: "ines_couleurs", titre: "Le cadre penché", host: "ines", where: ["station"], nodes: {
-    a: { expr: "sourire", say: "*Inès vous accueille, très chaleureuse, et s'arrête au milieu de sa phrase. Un cadre, au fond, penche d'un millimètre.*\nBienvenue, vraiment, je suis ravie de… un instant.", next: "b" },
-    b: { expr: "rougit", say: "*Elle traverse la salle. Redresse. Recule. Redresse encore. Revient.*\n… de vous voir. Où en étais-je ? Ah oui. Bienvenue.", next: "@start" },
+    a: { who: "mina", expr: "sourire", say: "*Mina vous accueille, très chaleureuse, et s'arrête au milieu de sa phrase. Un cadre, au fond, penche d'un millimètre.*\n« Bienvenue, vraiment, je suis ravie de… un instant. »", next: "b" },
+    b: { who: "mina", expr: "rougit", say: "*Elle traverse la salle. Redresse. Recule. Redresse encore. Revient.*\n« … de vous voir. Où en étais-je ? Ah oui. Bienvenue. »", next: "c" },
+    c: { who: "ines", expr: "neutre", say: "*Inès, derrière son registre :* « Il était droit. »\n« Il ne l'était pas. »\n« Il l'est encore moins maintenant. »", next: "@start" },
   } },
 
   // ---------------- Mina ----------------
   { id: "mina_abrupte", titre: "La couverture illisible", host: "ines", where: ["station"], createur: true, nodes: {
-    a: { who: "mina", expr: "neutre", say: "*Mina regarde une affiche de votre Station, la tête penchée.*\n« Ton titre, on le lit pas à trois mètres. Personne s'arrête devant une affiche qu'on lit pas. Change-la. »", next: "b" },
-    b: { who: "ines", expr: "serieuse", say: "« Mina. »\n*Inès n'a pas élevé la voix. Elle n'en a pas besoin.*\n« On ne parle pas ainsi d'une œuvre. Pas devant son auteur. Pas comme ça. »", next: "c" },
-    c: { who: "mina", expr: "rougit", say: "« Je dis ce qui marche ! J'ai pas le temps de mettre des gants, il y a mille Stations dehors ! »", next: "d" },
-    d: { who: "ines", expr: "neutre", say: "*à vous :*\n« Ce qu'elle veut dire : le titre gagnerait à être plus grand, pour qu'on le lise de loin. C'est un bon conseil. Il méritait d'être donné mieux. »", next: "e" },
-    e: { who: "mina", expr: "inquiete", say: "*Mina se gratte la tête. Gonfle les joues.*\n« … Pardon. C'est beau, ton affiche. Vraiment. Juste… le titre plus gros. S'il te plaît. »\n*Elle te fait un clin d'œil, puis tire la langue à Inès en partant.*", next: "@start" },
+    a: { who: "ines", expr: "serieuse", say: "*Inès regarde une affiche de votre Station, la tête penchée.*\n« Le titre, on ne le lit pas à trois mètres. Personne ne s'arrête devant une affiche qu'on ne lit pas. ⟨Change-la¦Changez-la⟩. »", next: "b" },
+    b: { who: "mina", expr: "serieuse", say: "« Inès. »\n*Mina n'a pas élevé la voix. Elle n'en a pas besoin.*\n« On ne parle pas ainsi d'une œuvre. Pas devant son auteur. Pas comme ça. »", next: "c" },
+    c: { who: "ines", expr: "neutre", say: "« Je dis la vérité. Il préfère l'entendre de moi que du silence des visiteurs. »", next: "d" },
+    d: { who: "mina", expr: "sourire", say: "*à vous, avec un sourire parfait :*\n« Ce qu'Inès veut dire : votre affiche est très belle, et le titre gagnerait à être plus grand, pour qu'on le lise de loin. C'est un excellent conseil. Il méritait d'être mieux présenté. »", next: "e" },
+    e: { who: "ines", expr: "rougit", say: "*Inès se gratte la tempe, du bout de sa plume.*\n« … Pardon. Elle est belle, ⟨ton¦votre⟩ affiche. Vraiment. *un temps* Le titre plus gros quand même. »\n*Mina lève les yeux au ciel, très discrètement. C'est sa version d'un fou rire.*", next: "@start" },
   } },
 
   // ---------------- Rei ----------------
@@ -41,10 +43,10 @@ export const EVENTS3 = [
     d: { expr: "rougit", say: "*Les lumières reviennent. Rei a le câble rouge dans la main et un regard de chat pris en faute.*\n« C'était voulu. Pour tester les fusibles. »\n*Personne n'y croit. Elle non plus.*", next: "@start" },
   } },
   { id: "rei_nom", titre: "Madame la conservatrice", host: "rei", where: ["atelier"], nodes: {
-    a: { who: "ines", expr: "sourire", say: "*Inès passe la tête à la porte de l'Atelier.*\n« Rei, vous auriez un tournevis fin ? »", next: "b" },
+    a: { who: "ines", expr: "sourire", say: "*Inès passe la tête à la porte de l'Atelier.*\n« Rei. T'aurais un tournevis fin ? »", next: "b" },
     b: { expr: "surprise", say: "*Rei se lève d'un bond, se cogne dans l'étagère, rattrape un pot de vis, en fait tomber un autre.*\n« Oui ! Madame la conservatrice ! Euh. Inès. Oui. »", next: "c" },
-    c: { who: "ines", expr: "sourire", say: "*Inès ramasse trois vis à ses pieds, les pose sur l'établi, bien alignées.*\n« Le tournevis, Rei. Pas tout l'Atelier. »", next: "d" },
-    d: { expr: "rougit", say: "*à toi, quand Inès est partie, la tête dans les mains :*\n« Madame la conservatrice. J'ai dit madame la conservatrice. Je vais déménager dans les Soutes. »", next: "@start" },
+    c: { who: "ines", expr: "sourire", say: "*Inès enjambe les vis sans les regarder.*\n« Le tournevis, Rei. Pas tout l'Atelier. »", next: "d" },
+    d: { expr: "rougit", say: "*à ⟨toi,¦vous,⟩ quand Inès est partie, la tête dans les mains :*\n« Madame la conservatrice. J'ai dit madame la conservatrice. Je vais déménager dans les Soutes. »", next: "@start" },
   } },
 
   // ---------------- Sayuri ----------------
@@ -63,9 +65,9 @@ export const EVENTS3 = [
     e: { who: "sayuri", expr: "neutre", say: "*à toi :* « Je vérifie tout ce qu'elle fait. Toujours. Je ne le lui dis pas. »\n« Ça ne sert à rien de le dire. »", next: "@start" },
   } },
   { id: "sayuri_apathie", titre: "Rien à signaler", host: "sayuri", where: ["securite", "parametres", "tour"], createur: true, nodes: {
-    a: { who: "mina", expr: "heureuse", say: "*Mina déboule.* « Sayuri ! On a passé les cent visiteurs ! Cent ! Tu dis rien ? »", next: "b" },
+    a: { who: "mina", expr: "heureuse", say: "*Mina entre, son carnet ouvert à une page soulignée en vert.*\n« Sayuri. Nous avons passé les cent visiteurs. Cent. Je tenais à vous l'annoncer moi-même. »", next: "b" },
     b: { who: "sayuri", expr: "neutre", say: "« Rien à signaler. »", next: "c" },
-    c: { who: "mina", expr: "inquiete", say: "*Mina reste plantée là.* « T'es vraiment un frigo, des fois. »\n*Elle repart, un peu moins vite que d'habitude.*", next: "d" },
-    d: { who: "sayuri", expr: "neutre", say: "*Sayuri ouvre un fichier. Ajoute une ligne : « 100 visiteurs. Bien. » Le referme.*\n*à toi :* « Quoi ? Je l'ai noté. C'est pareil. »", next: "@start" },
+    c: { who: "mina", expr: "inquiete", say: "*Mina reste là, très droite.*\n« Un « bravo » serait apprécié. Pour le moral de l'équipe. »\n*Silence. Elle repart, un peu moins vite que d'habitude.*", next: "d" },
+    d: { who: "sayuri", expr: "neutre", say: "*Sayuri ouvre un fichier. Ajoute une ligne : « 100 visiteurs. Bien. » Le referme.*\n*à toi :* « Quoi ? Je l'ai noté. C'est pareil. »\n*Le soir, sur le bureau de Mina, il y a un café. Froid. Sans mot. Mina le boit quand même.*", next: "@start" },
   } },
 ];

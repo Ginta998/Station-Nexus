@@ -4,6 +4,7 @@ import { EVENTS } from "@/data/equipe/events";
 import { choisirAccueil } from "@/data/equipe/accueil";
 import { ajouterAppels } from "@/data/equipe/appels";
 import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
+import { CONNAITRE } from "@/data/equipe/connaitre";
 
 // La mémoire de l'Équipe : combien de fois on a parlé à chacune, les secrets déjà vus, le dernier event.
 // Elle suit le compte d'un appareil à l'autre (clé synchronisée avec les préférences du compte).
@@ -14,6 +15,13 @@ export function mem() {
 function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (_) { /* rien */ } }
 // une conversation = une ouverture (deux ouvertures à quelques secondes d'intervalle, c'est la même)
 export function bump(who) { const m = mem(); const now = Date.now(); m.last = m.last || {}; if (!(now - (m.last[who] || 0) < 5000)) m.talks[who] = (m.talks[who] || 0) + 1; m.last[who] = now; save(m); return m; }
+// tu ou vous, et comment t'appeler : chacune a son habitude (Sayuri, Rei, Élise tutoient ; Inès et Mina vouvoient),
+// Inès et Rei te demandent ce que tu préfères. Les textes portent ⟨forme tu¦forme vous⟩.
+export const DEF_ADR = { sayuri: "tu", rei: "tu", elise: "tu", ines: "vous", mina: "vous" };
+export const adresse = (who, m = mem()) => ((m.adr || {})[who] || DEF_ADR[who] || "tu");
+export function adapt(t, who, m) { if (!t || String(t).indexOf("⟨") < 0) return t; const tu = adresse(who, m || mem()) === "tu"; return String(t).replace(/⟨([^¦⟩]*)¦([^⟩]*)⟩/g, (_, a, b) => (tu ? a : b)); }
+// le nom : « Monsieur Brichel » si on se vouvoie et qu'on l'a demandé, sinon le pseudo
+export function appel(who, nom, m = mem()) { if (!nom) return nom; const civ = m.civ; return adresse(who, m) === "vous" && civ ? `${civ === "F" ? "Madame" : "Monsieur"} ${nom}` : nom; }
 export function markSeen(id) { const m = mem(); m.seen[id] = new Date().toISOString().slice(0, 10); save(m); }
 // les secrets d'Élise et de Mina vivent dans le Nexus Shop et le Marketplace (public/equipe) : la mémoire est la même
 export const SECRETS_AILLEURS = ["ciel", "reseaux", "ticket_noir", "trois", "lettre", "course"];
@@ -63,19 +71,24 @@ export function useQuest(who, place, creator, dep) {
 }
 function questAdvance(id, i) { const m = mem(); m.q = m.q || {}; const Q = QUETES.find((x) => x.id === id); if (!Q) return; const cur = m.q[id] == null ? 0 : m.q[id]; if (cur !== i) return;
   if (i + 1 >= Q.steps.length) { m.q[id] = "fin"; m.qd = Date.now(); } else m.q[id] = i + 1; save(m); try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } }
-// les actions de mémoire venues d'une réplique : quest:id:i (une étape franchie), eq:q:id:valeur (un choix retenu), eq:poeme (un poème lu)
+// les actions de mémoire venues d'une réplique : quest:id:i (une étape franchie), eq:q:id:valeur (un choix retenu), eq:qfin:id (une quête qui s'arrête là), eq:poeme (un poème lu)
 export function eqAct(a) {
   const p = String(a).split(":");
   if (p[0] === "quest") return questAdvance(p[1], +p[2]);
   const m = mem();
   if (p[1] === "q") { m.qc = m.qc || {}; m.qc[p[2]] = p[3]; }
+  if (p[1] === "qfin") { m.q = m.q || {}; m.q[p[2]] = "fin"; m.qd = Date.now(); save(m); try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } return; }
   if (p[1] === "poeme") m.rp = (m.rp || 1) + 1;
+  if (p[1] === "adr") { m.adr = m.adr || {}; m.adr[p[2]] = p[3]; }
+  if (p[1] === "civ") m.civ = p[2] === "-" ? "" : p[2];
+  if (p[1] === "kn") { m.kn = m.kn || {}; m.kn[p[2]] = m.kn[p[2]] || {}; m.kn[p[2]][p[3]] = p[4]; }
   save(m);
 }
 function questScript(base, x, ctx) {
   const pre = `q_${x.q.id}_${x.i}_`;
   const nodes = Object.fromEntries(Object.entries(x.step.nodes).map(([k, n]) => [k, { ...n,
     say: typeof n.say === "function" ? (c) => n.say(c, mem()) : n.say,
+    next: typeof n.next === "function" ? (c) => n.next(c, mem()) : n.next,
     act: n.fin ? [n.act, `quest:${x.q.id}:${x.i}`].filter(Boolean) : n.act }]));
   const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + "a", _quete: x.q.id };
 }
@@ -100,6 +113,13 @@ export function compose(who, base0, ctx, place, creator) {
   let base = ajouterAppels(who, base0, creator); // « J'ai une question… » : celle qui ne sait pas appelle celle qui sait
   if (who === "rei") base = avecPoemes(base, m);
   const qx = questNow(m, creator);
+  // faire connaissance : tu ou vous, comment t'appeler, puis quelques questions, une à la fois (jamais pendant une quête)
+  const K = CONNAITRE[who];
+  if (K && !(qx && qx.step.who === who) && base.start(ctx) === "bonjour" && !ctx.titre && (m.talks[who] || 0) >= 3) {
+    const kn = (m.kn || {})[who] || {};
+    const q = !(m.adr || {})[who] ? K.adr : K.q.find((x) => !kn[x.id] && (m.talks[who] || 0) >= x.apres);
+    if (q && Math.random() < (q === K.adr ? 0.5 : 0.25)) { const s = merge(base, { nodes: q.nodes }, `kn_${who}_`, ctx); return { ...s, start: () => `kn_${who}_a` }; }
+  }
   if (qx && qx.step.who === who && qx.step.where.includes(place)) return questScript(base, qx, ctx);
   const due = SECRETS.find((x) => x.who === who && !m.seen[x.id] && (!x.createur || creator) && x.need(m, ctx));
   if (due) {

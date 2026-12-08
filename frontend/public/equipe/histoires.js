@@ -27,20 +27,21 @@
         } },
       // ---------------- Mina ----------------
       { id: "ticket_noir", quand: "8 conversations avec Mina", who: "mina", titre: "Le ticket noir", need: function (m) { return t(m, "mina") >= 8; },
-        hookExpr: "neutre", hook: "*Mina feuillette son album, plus lentement que d'habitude* Tu m'as jamais demandé pourquoi je cours tout le temps.", oui: "Pourquoi ?", start: "a",
+        hookExpr: "neutre", hook: "*Mina redresse un panneau du Marketplace. Puis un deuxième. Ils étaient droits.* Vous ne m'avez jamais demandé pourquoi tout doit être parfait, avec moi.", oui: "Pourquoi ?", start: "a",
         nodes: {
-          a: { expr: "neutre", say: "L'album s'ouvre au milieu. Là où on ne tombe jamais en feuilletant vite.\nEntre deux tickets colorés, un ticket noir. Le carton est gondolé, comme s'il avait pris l'eau.", next: "b" },
-          b: { expr: "serieuse", say: "« Pendant le Grand Noir, je passais les œuvres d'une Station à l'autre. À pied. Par les coursives coupées. »\nElle parle lentement. Mina ne parle jamais lentement.", next: "c" },
-          c: { expr: "inquiete", say: "« Celle-là, la Station Opale, j'y suis arrivée avec deux jours de retard. Les lumières étaient encore allumées. Personne ne répondait. »\nSon pouce passe sur le ticket noir. Ne s'arrête pas.", next: "d" },
-          d: { expr: "neutre", say: "« Depuis, je cours. »\nElle referme l'album. L'élastique claque.\n*Un sourire revient, un peu trop vite.* « Bon ! Je te montre ma file du jour ? »", next: "@start" },
+          a: { expr: "neutre", say: "*Elle ouvre son album. Les tickets sont alignés, étiquetés, impeccables. Au milieu, là où l'on ne tombe jamais en feuilletant vite : un ticket noir.*\nLe carton est gondolé, comme s'il avait pris l'eau. C'est le seul qui ne soit pas droit.", next: "b" },
+          b: { expr: "serieuse", say: "« Pendant le Grand Noir, je passais les œuvres d'une Station à l'autre. À pied. Par les coursives coupées. J'avais un itinéraire, des horaires. Je les tenais. »\nSa voix perd sa tenue d'hôtesse. Juste un peu.", next: "c" },
+          c: { expr: "inquiete", say: "« La Station Opale, j'y suis arrivée avec deux jours de retard. Une coursive effondrée, un détour. Les lumières étaient encore allumées. Personne ne répondait. »\nSon pouce passe sur le ticket noir. Ne s'arrête pas.", next: "d" },
+          d: { expr: "neutre", say: "« Depuis, rien n'arrive en retard. Rien ne traîne. Rien n'est de travers. »\n*Elle referme l'album. Remet l'élastique bien au centre.*\n« Inès appelle ça du contrôle. Elle a raison. Je n'ai pas trouvé d'autre façon de ne plus arriver trop tard. »", next: "e" },
+          e: { expr: "sourire", say: "*Le sourire d'accueil revient, presque parfait.*\n« Pardon. Ce n'était pas un sujet pour une visite. Je vous montre ma sélection du jour ? »", next: "@start" },
         } },
       { id: "trois", quand: "20 conversations avec Mina", who: "mina", titre: "Les trois Stations", need: function (m) { return t(m, "mina") >= 20 && m.seen.ticket_noir; },
-        hookExpr: "rougit", hook: "*se penche vers toi, à voix basse* Si je te dis mes trois Stations préférées, tu le répètes à personne ? Surtout pas à Inès.", oui: "Juré.", start: "a",
+        hookExpr: "rougit", hook: "*Elle baisse la voix, ce qu'elle ne fait jamais en service* Une guide n'a pas de préférée. C'est la règle. Si je vous dis les miennes, vous ne le répétez pas ? Surtout pas à Inès.", oui: "Juré.", start: "a",
         nodes: {
-          a: { expr: "heureuse", say: "« La première : une Station où tout est dessiné à la craie. Quand il pleut dehors, ça coule un peu. L'artiste redessine tout, chaque matin. »", next: "b" },
-          b: { expr: "sourire", say: "« La deuxième : une Station sous-marine. Pas de mots, que de la musique. Je m'y endors toujours. »", next: "c" },
-          c: { expr: "rougit", say: "Elle hésite. Tourne une page de l'album. Une page vide, avec juste un nom écrit au crayon, en haut.\nTon nom.", next: "d" },
-          d: { expr: "heureuse", say: "« La troisième, elle n'a pas encore son ticket. Elle est en train de se construire. »\n*Elle referme l'album d'un coup.* « Voilà ! Personne ! Juré ! »", next: null },
+          a: { expr: "heureuse", say: "« La première : une Station où tout est dessiné à la craie. Quand il pleut dehors, ça coule un peu. L'artiste redessine tout, chaque matin. C'est la seule Station en désordre que j'aime. »", next: "b" },
+          b: { expr: "sourire", say: "« La deuxième : une Station sous-marine. Pas de mots, que de la musique. Je m'y assois et, pendant une heure, je ne range rien. »", next: "c" },
+          c: { expr: "rougit", say: "Elle tourne une page de l'album. Une page vide, avec juste une étiquette en haut, écrite à la main.\nVotre nom.", next: "d" },
+          d: { expr: "heureuse", say: "« La troisième n'a pas encore son ticket. Elle est en train de se construire. »\n*Elle referme l'album, très droite.* « Voilà. Ce n'est pas professionnel du tout. Oubliez. »", next: null },
         } },
       // ---------------- deuxième fournée (8 décembre 2026) ----------------
       { id: "lettre", quand: "10 conversations avec Élise", who: "elise", titre: "La lettre jamais envoyée", need: function (m) { return t(m, "elise") >= 10 && m.seen.ciel; },
@@ -55,13 +56,13 @@
           f: { expr: "sourire", say: "*Un temps. Elle sourit, les yeux brillants.*\n« Tu es gentil. Mais une machine, ça ne demande pardon à personne. »\n*Elle range l'enveloppe. Pas au fond du tiroir. Dessus.*", next: null },
         } },
       { id: "course", quand: "12 conversations avec Mina", who: "mina", titre: "La première course", need: function (m) { return t(m, "mina") >= 12 && m.seen.ticket_noir; },
-        hookExpr: "sourire", hook: "*Mina tire de son album un ticket tout petit, jauni, plus ancien que les autres* Tu veux voir le premier ? Le tout premier ?", oui: "Montre !", start: "a",
+        hookExpr: "sourire", hook: "*Mina tire de son album un ticket tout petit, jauni, le seul sans étiquette* Vous voulez voir le premier ? Le tout premier ?", oui: "Montrez-moi.", start: "a",
         nodes: {
           a: { expr: "heureuse", say: "*Un ticket minuscule, découpé dans du carton de boîte à chaussures. Dessus, au feutre, d'une écriture d'enfant : « STATION 9 — LIVRÉ ».*", next: "b" },
           b: { expr: "neutre", say: "« J'avais onze ans. Le Grand Noir venait de commencer. Un vieux monsieur m'a donné un rouleau de dessins et m'a dit : « Station Neuf. Ne t'arrête pas. Ne le montre à personne. » »", next: "c" },
-          c: { expr: "serieuse", say: "« Les coursives étaient noires. J'ai couru. J'ai compté mes pas pour ne pas avoir peur. Quatre mille trois cent douze. »\n*Elle ralentit. Pour une fois, elle ne finit pas sa phrase en riant.*", next: "d" },
+          c: { expr: "serieuse", say: "« Les coursives étaient noires. J'ai compté mes pas pour ne pas avoir peur. Quatre mille trois cent douze. Je les ai notés, en arrivant. C'est la première liste que j'ai faite de ma vie. »", next: "d" },
           d: { expr: "sourire", say: "« La Station Neuf avait une lampe allumée. Une seule. Une dame a pris le rouleau, l'a ouvert, et s'est mise à pleurer. C'étaient ses dessins. Elle les croyait perdus. »", next: "e" },
-          e: { expr: "heureuse", say: "*Elle range le petit ticket tout devant, avant tous les autres.*\n« Depuis, je cours. Je ne sais pas faire autrement. Et quand je t'emmène quelque part trop vite, c'est un peu à cause de ce monsieur. »", next: null },
+          e: { expr: "heureuse", say: "*Elle range le petit ticket tout devant, avant tous les autres. Sans étiquette. Exprès.*\n« Quand je vous accueille, quand je redresse un cadre, quand je vérifie trois fois qu'une vitrine est prête, c'est pour elle. Pour que chaque artiste ait sa lampe allumée. »", next: null },
         } },
     ],
     events: [
@@ -77,9 +78,9 @@
         c: { who: "ines", expr: "rougit", say: "« Je n'ai pas de poème. »\n*Une feuille pliée dépasse du registre.*", next: "@start" },
       } },
       { id: "mina_test", titre: "La meilleure testeuse", host: "elise", where: ["shop"], nodes: {
-        a: { who: "mina", expr: "heureuse", say: "*Mina passe en courant, s'arrête, revient en arrière.*\n« C'est le nouveau ? Je peux l'essayer ? Je peux l'essayer ! »", next: "b" },
-        b: { who: "elise", expr: "sourire", say: "« Tu l'as déjà cassé deux fois. »\n« Trois. » *Mina repart avec le prototype sous le bras.*", next: "c" },
-        c: { who: "elise", expr: "heureuse", say: "*à toi :* « C'est ma meilleure testeuse. Si ça survit à Mina, ça survit à tout. »", next: "@start" },
+        a: { who: "mina", expr: "serieuse", say: "*Mina entre, un dossier relié sous le bras. Elle le pose sur le comptoir, bien droit.*\n« Mon rapport sur votre dernier artefact, Élise. Quatorze remarques. Classées par gravité. »", next: "b" },
+        b: { who: "elise", expr: "sourire", say: "« Tu peux me tutoyer, tu sais. On se connaît depuis dix ans. »\n« Pas pendant le service. » *Mina repart, impeccable.*", next: "c" },
+        c: { who: "elise", expr: "heureuse", say: "*à toi, en ouvrant le dossier :* « C'est ma meilleure testeuse. Treize remarques sur quatorze sont justes. La quatorzième, c'est la couleur du bouton. Elle a raison aussi, en fait. »", next: "@start" },
       } },
       { id: "sayuri_verif", titre: "Il est propre", host: "elise", where: ["shop"], nodes: {
         a: { who: "sayuri", expr: "serieuse", say: "*Une silhouette rouge sur le seuil. Elle n'entre pas.*\n« Ton dernier artefact. Je l'ai vérifié. Il est propre. »", next: "b" },
@@ -87,23 +88,24 @@
         c: { who: "elise", expr: "sourire", say: "*à toi, plus doucement :* « Elle vérifie tout ce que je fais. Je ne m'en plains pas. »", next: "@start" },
       } },
       // ---------------- au Marketplace (Mina) ----------------
-      { id: "ines_course", titre: "Un ticket de 4019", host: "mina", where: ["mkt"], nodes: {
-        a: { who: "ines", expr: "serieuse", say: "*Inès, essoufflée, tient un livre.*\n« Mina. Vous avez encore laissé un ticket dans un volume de la réserve. »", next: "b" },
-        b: { who: "mina", expr: "rougit", say: "« Ah ! C'était un marque-page ! »\n« C'était un ticket de 4019. » *Inès le lui rend. Mina le range dans l'album.*", next: "c" },
-        c: { who: "ines", expr: "sourire", say: "*Inès repart. Puis, sans se retourner :* « Il était à la bonne page. »", next: "@start" },
+      { id: "ines_course", titre: "La réserve ré-étiquetée", host: "mina", where: ["mkt"], nodes: {
+        a: { who: "ines", expr: "serieuse", say: "*Inès arrive, un carnet d'artiste dans chaque main.*\n« Mina. Tu as ré-étiqueté ma réserve. »", next: "b" },
+        b: { who: "mina", expr: "sourire", say: "« Par siècle, puis par auteur. Vous me remercierez. »\n« Les artistes rangeaient leurs carnets par couleur. C'était leur ordre. Pas le tien. »", next: "c" },
+        c: { who: "mina", expr: "neutre", say: "*Mina ouvre la bouche. La referme. Son sourire tient, mais il lui coûte.*\n« …Je remets l'ordre des couleurs. »\n*Un temps.* « Avec des étiquettes. »", next: "d" },
+        d: { who: "ines", expr: "sourire", say: "*Inès repart. Sur le seuil, sans se retourner :*\n« Des petites. »", next: "@start" },
       } },
       { id: "sayuri_faux", titre: "Deux x", host: "mina", where: ["mkt"], nodes: {
-        a: { who: "sayuri", expr: "serieuse", say: "*Sayuri, derrière Mina, regarde par-dessus son épaule.*\n« Ce lien. Regarde l'adresse. »", next: "b" },
-        b: { who: "mina", expr: "surprise", say: "« Stationexus avec deux x… Ah. »\n*Elle ferme la page. Sayuri ne dit rien de plus.*", next: "c" },
-        c: { who: "mina", expr: "heureuse", say: "*à toi :* « Elle m'a appris ça. Les vrais liens ne te pressent jamais. Les faux, toujours. »", next: "@start" },
+        a: { who: "mina", expr: "serieuse", say: "*Mina tend une fiche imprimée à Sayuri, une adresse soulignée deux fois.*\n« Trois visiteurs ont reçu ce lien ce matin. Station Nexxus, avec deux x. J'ai préparé un message d'avertissement. J'attends votre validation. »", next: "b" },
+        b: { who: "sayuri", expr: "neutre", say: "*Sayuri lit. Hoche la tête.*\n« Validé. Enlève les trois points d'exclamation. »\n« Deux. »\n« Un. »", next: "c" },
+        c: { who: "mina", expr: "sourire", say: "*à vous :* « C'est Sayuri qui m'a appris à les repérer. Les vrais liens ne vous pressent jamais. Les faux, toujours. »\n*Sayuri, en partant :* « Elle les voit avant moi, maintenant. Ne le lui dites pas. »", next: "@start" },
       } },
-      { id: "rei_helice", titre: "L'hélice promise", host: "mina", where: ["mkt"], nodes: {
+      { id: "rei_helice", titre: "La boîte étiquetée", host: "mina", where: ["mkt"], nodes: {
         a: { who: "rei", expr: "neutre", say: "*Rei tend la main, paume ouverte.*\n« L'hélice. Tu me l'avais promise. »", next: "b" },
-        b: { who: "mina", expr: "heureuse", say: "*Mina fouille ses poches. Un bouton, une vis, un ticket. L'hélice.*\n« Elle ne sert à rien, hein. »\n« Je sais. » *Rei la prend quand même.*", next: "@start" },
+        b: { who: "mina", expr: "sourire", say: "*Mina lui tend une boîte. Dedans, l'hélice, trois vis et un ressort, chacun dans son compartiment, chacun étiqueté.*\n« Tri par diamètre. Vous me remercierez. »\n*Rei vide la boîte dans sa poche, d'un coup. Mina ferme les yeux une seconde.*", next: "@start" },
       } },
       { id: "mina_nuit", titre: "Les Stations la nuit", host: "mina", where: ["mkt"], if: function (c) { return c.h < 6; }, nodes: {
-        a: { who: "mina", expr: "neutre", say: "*Mina est assise sur une caisse, l'album fermé sur les genoux. Elle ne court pas.*\n« La nuit, les Stations sont plus belles. On voit lesquelles sont encore allumées. »", next: "b" },
-        b: { who: "mina", expr: "sourire", say: "*Elle se relève d'un bond.*\n« Allez ! Une découverte de nuit ? »", next: "@start" },
+        a: { who: "mina", expr: "neutre", say: "*Mina est assise sur une caisse, l'album fermé sur les genoux. Sa veste est posée à côté d'elle, pliée. Elle ne range rien.*\n« La nuit, les Stations sont plus belles. On voit lesquelles sont encore allumées. Je les compte. »", next: "b" },
+        b: { who: "mina", expr: "sourire", say: "*Elle remet sa veste, d'un geste, et redevient la guide.*\n« Pardon. Une découverte de nuit ? J'en ai une toute prête. »", next: "@start" },
       } },
       // ---------------- deuxième fournée : plus de frictions ----------------
       { id: "sayuri_garde", titre: "Qu'est-ce qu'il garde ?", host: "elise", where: ["shop"], nodes: {
@@ -124,19 +126,19 @@
       } },
       { id: "ines_vitesse", titre: "Laisse-le regarder", host: "mina", where: ["mkt"], nodes: {
         a: { who: "ines", expr: "serieuse", say: "*Inès apparaît derrière Mina, son registre sous le bras.*\n« Mina. Il ne t'écoute plus. Il regarde une affiche depuis tout à l'heure. Laisse-le regarder. »", next: "b" },
-        b: { who: "mina", expr: "rougit", say: "« Je l'aidais ! »\n« Tu l'aidais à ne pas choisir. »", next: "c" },
-        c: { who: "mina", expr: "neutre", say: "*Mina ouvre la bouche. La referme. Serre son album.*\nInès repart, sans un mot de plus.", next: "d" },
-        d: { who: "mina", expr: "sourire", say: "*à toi, plus bas, plus lentement :* « …Bon. Prends ton temps. Celle qui t'attire, c'est la bonne. Je reste là si tu veux un ticket. »", next: "@start" },
+        b: { who: "mina", expr: "neutre", say: "« Je présentais l'itinéraire. »\n« Tu présentais trop. Un itinéraire, c'est pour toi. Une œuvre, c'est pour lui. »", next: "c" },
+        c: { who: "mina", expr: "neutre", say: "*Mina referme son carnet. Ses doigts restent posés dessus, bien à plat.*\nInès repart sans un mot de plus.", next: "d" },
+        d: { who: "mina", expr: "sourire", say: "*à vous, plus bas :* « …Prenez votre temps. Celle qui vous attire est la bonne. *un temps* Elle a raison. Je ne le lui dirai pas. »", next: "@start" },
       } },
       { id: "elise_cherche", titre: "Celles qui ont mes outils", host: "mina", where: ["mkt"], nodes: {
         a: { who: "elise", expr: "neutre", say: "*Élise, une tasse à la main, regarde par-dessus l'épaule de Mina.*\n« Lesquelles utilisent le Manuscrit ? Tu sais, toi ? »", next: "b" },
-        b: { who: "mina", expr: "heureuse", say: "« Toutes celles avec un livre sur la porte ! Il y en a une avec un phare, une avec des marionnettes… »\n*Élise sourit. Ne boit pas son thé.*", next: "c" },
-        c: { who: "elise", expr: "sourire", say: "*à toi :* « J'aime savoir qu'une petite machine a aidé quelqu'un à finir quelque chose. C'est la seule statistique qui m'intéresse. »", next: "@start" },
+        b: { who: "mina", expr: "sourire", say: "*Mina ouvre son carnet à la bonne page, sans chercher.*\n« Quarante et une. Dont la Station du phare et celle des marionnettes. La liste est à jour depuis ce matin. »\n*Élise sourit. Ne boit pas son thé.*", next: "c" },
+        c: { who: "elise", expr: "sourire", say: "*à toi :* « J'aime savoir qu'un de mes artefacts a aidé quelqu'un à finir quelque chose. C'est la seule statistique qui m'intéresse. »", next: "@start" },
       } },
       { id: "rei_chemin", titre: "Le chemin le plus court", host: "mina", where: ["mkt"], nodes: {
         a: { who: "rei", expr: "neutre", say: "*Rei, sa caisse à outils à la main.*\n« Mina. La Station aux lanternes. Elle clignote. C'est par où, le plus court ? »", next: "b" },
-        b: { who: "mina", expr: "heureuse", say: "« Coursive douze, l'ascenseur qui grince, à gauche après le distributeur cassé, et tu sautes la marche quatre. »\n*Rei note sur sa main au feutre.*", next: "c" },
-        c: { who: "mina", expr: "sourire", say: "*à toi :* « Je connais tous les chemins. À force de courir. C'est le seul truc que je sais mieux que tout le monde. »", next: "@start" },
+        b: { who: "mina", expr: "serieuse", say: "« Coursive douze, l'ascenseur qui grince, à gauche après le distributeur cassé. Attention à la marche quatre. Six minutes. »\n*Elle lui tend un plan, déjà imprimé.*", next: "c" },
+        c: { who: "mina", expr: "sourire", say: "*à vous :* « Je connais tous les chemins. Je les ai parcourus pendant le Grand Noir, et je les ai tous notés depuis. On ne se perd plus, ici. Je m'en assure. »", next: "@start" },
       } },
     ],
   };

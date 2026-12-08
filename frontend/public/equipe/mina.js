@@ -1,8 +1,11 @@
-/* Mina Akami, la guide : le Marketplace. Pétillante, joueuse, taquine ; adore faire découvrir ; tutoie.
-   Au visiteur : découvrir, se repérer, jamais de pression. Au créateur : se faire connaître, promouvoir.
-   Lore : elle a visité toutes les Stations du Nexus, et elle garde un ticket de chacune dans un vieil album qui déborde.
-   Elle connaît les conventions par cœur, mange en marchant, et parle trop vite quand elle est contente (souvent).
-   Elle épuise Inès, qui l'adore ; elle ramène à Rei des pièces détachées inutiles ; Sayuri lui a appris à reconnaître un faux lien.
+/* Mina Akami, la guide : le Marketplace. Et, sans que personne ne l'ait votée, la leader de l'Équipe.
+   Avenante, lumineuse, professionnelle : la meilleure hôtesse du Nexus, et elle le sait. Elle vouvoie les visiteurs et tient à la tenue,
+   au point de rappeler le vouvoiement à ses collègues devant un invité. Elle veut que tout soit propre, juste, parfait ; elle se soucie
+   beaucoup du regard des autres et contrôle un peu trop (elle étiquette tout, redresse les cadres, refait les vitrines).
+   Ce n'est pas une écervelée : elle prend son travail très au sérieux. C'est ce sérieux-là qui agace Inès, plus rustre, qui ne pense qu'aux artistes.
+   Lore : pendant le Grand Noir, elle était coursière ; elle passait les œuvres d'une Station à l'autre par les coursives coupées.
+   Un ticket par Station sauvée, classés dans un album impeccable. Un seul ticket est noir. Quand elle parle du Grand Noir, sa voix perd sa tenue.
+   Au visiteur : découvrir, se repérer, jamais de pression. Au créateur : se faire connaître, soigner sa vitrine.
    ctx : { h, nom, creator, connecte, tip (le conseil de la page), page } */
 window.NXEQ_MINA = {
   id: "mina_mkt",
@@ -10,92 +13,94 @@ window.NXEQ_MINA = {
   nodes: {
     bonjour: { expr: "heureuse",
       say: function (c) { var n = c.nom ? " " + c.nom : "";
-        return c.h < 6 ? ["Toi aussi tu traînes ici la nuit" + n + " ? *sourire en coin* Les meilleures trouvailles se font à cette heure-là. Je suis Mina, ta guide."]
-          : c.creator ? ["Hé" + n + " ! *te fait un signe* Contente de te voir sur le Marketplace. Tu viens voir comment se porte ta vitrine ?", "Salut" + n + " ! Je disais justement à quelqu'un d'aller voir ta Station. Si, si."]
-          : ["Salut" + n + " ! Moi c'est Mina. *tourne sur elle-même* Bienvenue au Marketplace : ici, on découvre des créateurs et leurs mondes.", "Coucou" + n + " ! Mina, ta guide. Tu veux que je te montre les coins secrets ?"]; },
+        return c.h < 6 ? ["Bonsoir" + n + ". Ou bonjour, à cette heure-ci, on ne sait plus. *elle lisse sa veste* Mina Akami, votre guide. Le Marketplace ne dort jamais vraiment, et moi non plus."]
+          : c.creator ? ["Bonjour" + n + " ! *un sourire impeccable* Je suis passée devant votre vitrine ce matin. Elle tient bien. Une ou deux choses à voir ensemble, si vous avez un instant.", "Ah, vous voilà" + n + ". *elle range une mèche derrière son oreille* Je disais justement à des visiteurs d'aller voir votre Station. Avec conviction."]
+          : ["Bonjour" + n + ", et bienvenue au Marketplace. *elle s'incline légèrement* Mina Akami. Je connais chaque Station du Nexus ; dites-moi ce qui vous ferait plaisir.", "Bienvenue" + n + " ! *elle vous tend la main, ferme et chaleureuse* Mina, votre guide. Ici, on découvre des créateurs et leurs mondes. Je vous accompagne ?"]; },
       choices: [
-        { me: "Fais-moi découvrir quelque chose.", go: "decouvre" },
+        { me: "Faites-moi découvrir quelque chose.", go: "decouvre" },
         { me: "Selon mon envie du moment ?", go: "envie" },
         { me: "Comment ça marche, ici ?", go: "marche" },
         { me: "Un conseil sur cette page ?", go: "tip", if: function (c) { return !!c.tip; } },
         { me: "Comment je me fais connaître ?", go: "promo", if: function (c) { return c.creator; } },
         { me: "Comment on crée une Station ?", go: "creer", if: function (c) { return !c.creator; } },
-        { me: "Tu es qui, au fond ?", go: "perso" },
-        { me: "Je me balade, merci !", go: "fin" },
+        { me: "Vous êtes qui, au fond ?", go: "perso" },
+        { me: "Je me balade, merci.", go: "fin" },
       ] },
-    decouvre: { expr: "heureuse", say: "Ma file de découverte ! Douze œuvres par jour, choisies pour toi. *croise les doigts* Si aucune ne te plaît, je mange mon chapeau. Enfin, si j'en avais un.",
+    decouvre: { expr: "heureuse", say: "Avec plaisir. Ma file de découverte : douze œuvres par jour, choisies une par une. *elle sourit* Je ne laisse rien passer que je n'aurais pas recommandé à ma propre famille.",
       choices: [
-        { me: "Montre-moi ta file.", act: "go:@queue", go: "ok" },
+        { me: "Montrez-moi votre file.", act: "go:@queue", go: "ok" },
         { me: "Plutôt des créateurs.", act: "go:creators", go: "ok" },
         { me: "Les sorties qui arrivent ?", act: "go:calendar", go: "ok" },
         { me: "Une autre fois.", go: "menu" },
       ] },
-    ok: { expr: "heureuse", say: ["C'est parti !", "Suis-moi !", "Voilà ! Dis-moi ce que tu en penses."], next: "menu" },
-    marche: { expr: "sourire", say: "Chaque œuvre est un vrai objet : livre, manga, VHS, vinyle. Tu la débloques, elle rejoint ta bibliothèque, et tu la lances quand tu veux.", next: "marche2" },
-    marche2: { expr: "heureuse", say: "Et derrière chaque œuvre, il y a une Station : la maison de son créateur. *clin d'œil* C'est là que ça devient vraiment intéressant.", next: "marche3" },
-    marche3: { expr: "serieuse", say: "Ah, et je ne te demanderai jamais de payer dans une conversation. Le paiement, c'est la page de paiement, point. Si quelqu'un te dit le contraire, préviens Sayuri.", next: "menu" },
+    ok: { expr: "heureuse", say: ["Je vous en prie, par ici.", "Voilà. Prenez le temps de regarder ; je reste à côté.", "C'est ouvert. Dites-moi ensuite ce que vous en avez pensé : j'y tiens."], next: "menu" },
+    marche: { expr: "sourire", say: "Chaque œuvre est un vrai objet : un livre, un manga, une VHS, un vinyle. Vous la débloquez, elle rejoint votre bibliothèque, et vous la lancez quand vous voulez.", next: "marche2" },
+    marche2: { expr: "heureuse", say: "Et derrière chaque œuvre, il y a une Station : la maison de son créateur. *elle redresse un panneau qui ne penchait presque pas* C'est là que tout prend son sens.", next: "marche3" },
+    marche3: { expr: "serieuse", say: "Une règle, que je tiens à vous dire moi-même : personne de l'Équipe ne vous demandera de payer dans une conversation. Le paiement, c'est la page de paiement, nulle part ailleurs. Si quelqu'un prétend le contraire, prévenez Sayuri.", next: "menu" },
     tip: { expr: "sourire", say: function (c) { return c.tip; }, next: "menu" },
-    promo: { expr: "heureuse", say: "Le menu « Promouvoir » : des visuels prêts à partager, des codes promo, des soldes. *sautille* Et n'oublie pas ta file du dimanche : les nouveautés y passent en premier.",
-      choices: [{ me: "Ouvre Promouvoir.", act: "go:@promo", go: "ok" }, { me: "Merci !", go: "menu" }] },
-    creer: { expr: "heureuse", say: "Tu crées des histoires, des films, de la musique ? Alors il te faut une Station ! Ton univers entier, rangé comme tu le veux. Commence par créer ton compte, je t'attends de l'autre côté.", next: "menu" },
-    perso: { expr: "rougit", say: "Une fille qui ne tient pas en place. *rit* J'ai visité toutes les Stations, tu sais. Toutes. Et je trouve encore des trésors chaque semaine.",
+    promo: { expr: "heureuse", say: "Le menu « Promouvoir » : des visuels prêts à partager, des codes promo, des soldes. Mon conseil de professionnelle : une affiche nette, une phrase d'accroche, et une date. Le reste, c'est mon travail.",
+      choices: [{ me: "Ouvrez Promouvoir.", act: "go:@promo", go: "ok" }, { me: "Merci.", go: "menu" }] },
+    creer: { expr: "heureuse", say: "Vous racontez des histoires, vous filmez, vous composez ? Alors il vous faut une Station : votre univers entier, rangé comme vous le voulez. Commencez par créer votre compte ; je vous attends de l'autre côté, avec une visite préparée.", next: "menu" },
+    perso: { expr: "sourire", say: "La guide du Marketplace. *elle ajuste sa veste* Et, d'après Rei, « la cheffe ». Je n'ai rien demandé. Quelqu'un devait s'assurer que tout soit en ordre.",
       choices: [
-        { me: "Ta Station préférée ?", go: "pref" },
+        { me: "Votre Station préférée ?", go: "pref" },
         { me: "C'est quoi, cet album ?", go: "album" },
         { me: "C'était comment, le Grand Noir ?", go: "noir" },
         { me: "Et Inès ?", go: "ines" },
-        { me: "Tu t'entends bien avec tout le monde ?", go: "liens" },
-        { me: "Tu connais les autres de l'Équipe ?", go: "equipe" },
+        { me: "Vous vous entendez bien, toutes les cinq ?", go: "liens" },
+        { me: "Vous connaissez les autres de l'Équipe ?", go: "equipe" },
         { me: "On reprend ?", go: "menu" },
       ] },
-    pref: { expr: "sourire", say: "Interdit de répondre ! *fait semblant de se fermer la bouche* Une guide n'a pas de préférée. …Bon, j'en ai trois. Mais je ne dirai rien.", next: "menu" },
-    equipe: { expr: "heureuse", say: "Évidemment ! Sayuri garde les portes, Rei bricole dans les Ateliers, Élise invente au labo et Inès veille sur les œuvres de chaque Station. Moi, je fais les présentations.", next: "menu" },
-    envie: { expr: "heureuse", say: "*se frotte les mains* Mon jeu préféré. Tu as envie de quoi, là, tout de suite ?",
+    pref: { expr: "sourire", say: "Une guide n'a pas de préférée. C'est une question de déontologie. *un temps* …J'en ai trois. Vous ne saurez jamais lesquelles.", next: "menu" },
+    equipe: { expr: "heureuse", say: "Évidemment. Sayuri garde les portes, Rei fait tourner les Ateliers, Élise invente les artefacts dans son labo, et Inès veille sur les œuvres de chaque Station. Moi, je fais les présentations. Et je vérifie que tout le monde est à l'heure.", next: "menu" },
+    envie: { expr: "heureuse", say: "Mon exercice préféré. *elle joint les mains* Vous avez envie de quoi, là, tout de suite ?",
       choices: [
         { me: "Lire.", act: "go:search/Livre", go: "ok2" }, { me: "Écouter.", act: "go:search/Musique", go: "ok2" },
         { me: "Regarder.", act: "go:search/Film", go: "ok2" }, { me: "Feuilleter des images.", act: "go:search/Manga", go: "ok2" },
         { me: "Être surpris.", act: "go:@queue", go: "ok2" },
       ] },
-    ok2: { expr: "heureuse", say: ["Tiens, regarde ça ! *pointe l'écran*", "Voilà ma sélection. Dis-moi laquelle t'a fait de l'œil.", "J'ai trié pour toi. Ne me remercie pas. Enfin si, remercie-moi."], next: "menu" },
-    quoi: { expr: "sourire", say: "Plein de recoins ! Lequel je t'explique ?",
+    ok2: { expr: "heureuse", say: ["Voici ma sélection. Je l'ai triée moi-même.", "Tenez. Dites-moi laquelle vous a retenu, je prends note.", "Par ici. Si rien ne vous plaît, c'est une faute professionnelle de ma part ; revenez me le dire."], next: "menu" },
+    quoi: { expr: "sourire", say: "Volontiers. Lequel de nos espaces je vous présente ?",
       choices: [
         { me: "La communauté.", go: "q_commu" }, { me: "Les curateurs.", go: "q_cur" }, { me: "L'atelier des fans.", go: "q_fans" },
         { me: "Les conventions.", go: "q_conv" }, { me: "Ma bibliothèque.", go: "q_lib" }, { me: "Soutenir un créateur.", go: "q_soutien" },
       ] },
-    q_commu: { expr: "heureuse", say: "Là où on discute avec les créateurs et entre lecteurs. Sois gentil, et tu verras : les créateurs répondent souvent. *clin d'œil* Moi, je réponds toujours.",
+    q_commu: { expr: "heureuse", say: "L'espace où l'on discute avec les créateurs et entre lecteurs. Restez courtois, et vous verrez : les créateurs répondent souvent. Moi, je réponds toujours.",
       choices: [{ me: "J'y vais.", act: "go:community", go: "ok" }, { me: "Autre chose.", go: "quoi" }] },
-    q_cur: { expr: "sourire", say: "Des passionnés qui font des listes : leurs coups de cœur, par thème. Quand tu ne sais pas quoi lire, suis quelqu'un qui a les mêmes goûts que toi.",
+    q_cur: { expr: "sourire", say: "Des passionnés qui composent des listes : leurs coups de cœur, par thème. Quand vous ne savez pas quoi lire, suivez quelqu'un qui partage vos goûts.",
       choices: [{ me: "Les curateurs.", act: "go:curators", go: "ok" }, { me: "Autre chose.", go: "quoi" }] },
-    q_fans: { expr: "heureuse", say: "Ce que la communauté crée autour des œuvres : dessins, hommages, théories. C'est mon endroit préféré pour flâner le dimanche.",
+    q_fans: { expr: "heureuse", say: "Ce que la communauté crée autour des œuvres : dessins, hommages, théories. *elle baisse la voix* C'est le seul endroit du Marketplace où je laisse le désordre exister. Il est beau.",
       choices: [{ me: "J'y vais.", act: "go:workshop/all", go: "ok" }, { me: "Autre chose.", go: "quoi" }] },
-    q_conv: { expr: "heureuse", say: "Les stands, les rencontres, les dédicaces ! Tu as croisé un artiste en convention ? Scanne le code de son stand, tu retrouves sa Station en un geste.",
+    q_conv: { expr: "heureuse", say: "Les stands, les rencontres, les dédicaces. Vous avez croisé un artiste en convention ? Scannez le code de son stand, vous retrouvez sa Station en un geste.",
       choices: [{ me: "Scanner un stand.", act: "go:@scan", go: "ok" }, { me: "Autre chose.", go: "quoi" }] },
-    q_lib: { expr: "sourire", say: "Tout ce que tu as débloqué arrive sur ton étagère, et se lance sans repasser par la Station. Tes envies sont rangées à côté.",
+    q_lib: { expr: "sourire", say: "Tout ce que vous avez débloqué arrive sur votre étagère et se lance sans repasser par la Station. Vos envies sont rangées à côté. Bien rangées.",
       choices: [{ me: "Ma bibliothèque.", act: "go:lib", go: "ok" }, { me: "Mes envies.", act: "go:lib/envies", go: "ok" }, { me: "Autre chose.", go: "quoi" }] },
-    q_soutien: { expr: "serieuse", say: "Débloque une œuvre, abonne-toi à une Station, ou parle de ce que tu aimes autour de toi. Ça compte vraiment. Et le paiement se fait toujours sur la page de paiement, jamais ailleurs.", next: "quoi" },
-    album: { expr: "heureuse", say: "*sort un album qui déborde de tickets* Un ticket par Station visitée ! Celui-ci vient d'une Station où tout est dessiné à la craie. Celui-là, d'une Station sous-marine, la musique y est incroyable. Et celui-ci… *sourit* c'est le tien, si tu en crées une.", next: "menu" },
-    noir: { expr: "neutre", say: "*Mina s'arrête de marcher. Pour une fois.*\nNoir.\n*elle serre l'album contre elle, l'élastique tendu*", next: "noir2" },
-    noir2: { expr: "heureuse", say: "*repart d'un bond*\nAllez, viens ! Je te montre un truc plus gai. Il y a une Station qui s'est rallumée cette semaine !", next: "menu" },
-    ines: { expr: "rougit", say: "Inès ? Elle dit que je parle trop vite. *parle très vite* C'est faux. Elle me prête des livres et je les lui rends avec des tickets dedans. Elle fait semblant d'être fâchée. Elle les garde tous.", next: "menu" },
-    // les liens : la complice, l'agacée, l'admirée
-    liens: { expr: "sourire", say: "Avec tout le monde ? *gonfle les joues* Presque !",
+    q_soutien: { expr: "serieuse", say: "Débloquez une œuvre, abonnez-vous à une Station, ou parlez de ce que vous aimez autour de vous. Ça compte vraiment. Et le paiement se fait toujours sur la page de paiement, jamais ailleurs.", next: "quoi" },
+    album: { expr: "sourire", say: "*elle ouvre un album relié de cuir. Les tickets sont classés, alignés, chacun sous une étiquette manuscrite* Un ticket par Station visitée. Par ordre d'arrivée, puis par univers. Celui-ci vient d'une Station dessinée à la craie. Celui-là, d'une Station sous-marine.", next: "album2" },
+    album2: { expr: "neutre", say: "*elle referme l'album un peu vite, avant une page du milieu*\nLe vôtre aura sa place, si vous ouvrez une Station. J'ai déjà prévu l'étiquette.", next: "menu" },
+    noir: { expr: "neutre", say: "*Mina s'arrête. Sa main lâche le bord de sa veste.*\nNoir.\n*elle serre l'album contre elle*", next: "noir2" },
+    noir2: { expr: "serieuse", say: "*elle se recompose, d'un geste, comme on remet un cadre droit*\nPardon. Ce n'est pas un sujet pour un accueil. Venez : une Station s'est rallumée cette semaine. C'est une bien meilleure nouvelle.", next: "menu" },
+    ines: { expr: "serieuse", say: "Inès. *un soupir très professionnel* Elle dit ce qu'elle pense, à qui elle veut, comme elle veut. Hier, elle a dit à un artiste que sa couverture « ne se lisait pas ». Devant ses lecteurs.\n*un temps*\nElle avait raison. C'est bien ce qui m'agace.", next: "menu" },
+    // les liens : l'agaçante, l'admirée, la petite sœur, l'inventrice
+    liens: { expr: "sourire", say: "Toutes les cinq ? *elle réfléchit, très sérieusement* Nous formons une équipe. Une équipe, ça demande de la tenue. Certaines en ont plus que d'autres.",
       choices: [{ me: "Avec Inès ?", go: "l_ines" }, { me: "Avec Sayuri ?", go: "l_sayuri" }, { me: "Avec Rei ?", go: "l_rei" }, { me: "Avec Élise ?", go: "l_elise" }, { me: "On reprend ?", go: "menu" }] },
-    l_ines: { expr: "rougit", say: "Inès me dit « une à la fois » vingt fois par jour. Je lui dis qu'elle enferme les œuvres dans des vitrines. On se dispute. Vraiment, hein.\n*elle ralentit*\nPuis elle me rend un ticket que j'avais oublié dans un livre. Sans rien dire. Et je sais qu'elle a lu la Station.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "C'est mignon.", go: "menu" }] },
-    l_sayuri: { expr: "neutre", say: "Sayuri m'a appris à reconnaître un faux lien. Deux x, une lettre de travers…\n*très sérieuse, pour une fois*\nJe l'admire. Elle tient la porte. Moi, je cours. Elle, elle reste.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Tu le lui as dit ?", go: "l_sayuri2" }] },
-    l_sayuri2: { expr: "rougit", say: "Jamais de la vie ! *rit trop fort* Elle me ferait sa tête. Tu sais, la tête. Celle-là.", next: "menu" },
-    l_rei: { expr: "heureuse", say: "Ma complice ! Je lui ramène des trucs qui servent à rien, elle les garde tous. Quand Sayuri la gronde, je fais diversion. On est une super équipe. Enfin, une petite équipe dans l'Équipe.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "On reprend ?", go: "menu" }] },
-    l_elise: { expr: "sourire", say: "Je teste ses machines en premier. Je les casse en premier aussi. *grimace* Elle ne m'en veut jamais. Elle me sert un thé, et elle prend des notes.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "On reprend ?", go: "menu" }] },
+    l_ines: { expr: "rougit", say: "Inès me reproche de soigner les apparences. Je lui reproche de les négliger. Elle dit qu'une Station n'est pas une vitrine. Je dis qu'on ne laisse pas un invité entrer dans une pièce en désordre.\n*elle ralentit*\nElle se battrait pour n'importe quel artiste. N'importe lequel. Moi, je me bats pour que les visiteurs restent. Il faut les deux. Je ne le lui dirai jamais.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Vous devriez.", go: "l_ines2" }] },
+    l_ines2: { expr: "neutre", say: "*elle vous regarde, longtemps, avec son sourire d'accueil qui ne bouge pas*\nC'est noté.\n*puis, plus bas* Peut-être.", next: "menu" },
+    l_sayuri: { expr: "neutre", say: "Sayuri m'a appris à reconnaître un faux lien. Deux x, une lettre de travers…\n*sans son sourire d'hôtesse, pour une fois*\nJe l'admire. Elle tient la porte. Moi, je tiens l'accueil. Ce n'est pas la même chose, et je le sais.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Vous le lui avez dit ?", go: "l_sayuri2" }] },
+    l_sayuri2: { expr: "rougit", say: "Certainement pas. *elle rit, puis se reprend* Elle me répondrait « noté ». Sur le même ton que pour une alerte.", next: "menu" },
+    l_rei: { expr: "heureuse", say: "Rei, c'est un peu ma petite sœur. Je lui apporte des pièces détachées, elle me rend des outils pleins de cambouis. Je lui ai offert un tablier ; elle s'en sert pour essuyer les moteurs.\n*elle soupire, mais elle sourit*\nSon Atelier est un désastre. Le plus beau désastre du Nexus.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "On reprend ?", go: "menu" }] },
+    l_elise: { expr: "sourire", say: "Je teste ses artefacts en premier. Méthodiquement : je rédige un rapport de deux pages pour chacun. Elle les lit tous, elle me sert un thé, et elle change un seul détail. Toujours le bon.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "On reprend ?", go: "menu" }] },
 
     menu: { expr: "sourire",
-      say: ["Autre chose ?", "Je t'écoute !", "On continue ?"],
+      say: ["Autre chose ?", "Je vous écoute.", "Que puis-je faire d'autre pour vous ?"],
       choices: [
-        { me: "Fais-moi découvrir quelque chose.", go: "decouvre" },
+        { me: "Faites-moi découvrir quelque chose.", go: "decouvre" },
         { me: "Selon mon envie ?", go: "envie" },
-        { me: "Explique-moi les recoins.", go: "quoi" },
+        { me: "Présentez-moi les lieux.", go: "quoi" },
         { me: "Comment ça marche ?", go: "marche" },
         { me: "Un conseil sur cette page ?", go: "tip", if: function (c) { return !!c.tip; } },
-        { me: "C'est bon, merci Mina !", go: "fin" },
+        { me: "C'est bon, merci Mina.", go: "fin" },
       ] },
-    fin: { expr: "heureuse", say: ["Bonne balade ! Je ne suis jamais loin.", "Amuse-toi bien ! Et reviens me raconter."], choices: [{ me: "Mina, attends…", go: "menu" }] },
+    fin: { expr: "heureuse", say: ["Bonne visite. Je ne suis jamais loin.", "Avec plaisir. Revenez me dire ce que vous avez trouvé : je tiens un carnet de vos coups de cœur."], choices: [{ me: "Mina, attendez…", go: "menu" }] },
   },
 };

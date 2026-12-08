@@ -132,7 +132,7 @@ export default function TourEquipe() {
         </div>); })}</div>
 
       <h3 className="tq-h">Les quêtes</h3>
-      <p className="tq-sub">Un « ! » apparaît sur celle qui a besoin de toi. Une quête à la fois ; la suivante attend au moins une nuit. Chaque étape se joue chez une autre.</p>
+      <p className="tq-sub">Un « ! » apparaît sur celle qui a besoin de toi. Une quête à la fois ; la suivante attend au moins une nuit. Chaque étape se joue chez une autre. Les plus longues demandent des choix : ils changent la suite, et on t'en reparle plus tard.</p>
       <div className="tq-list">{QUETES.map((q) => { const st = (m.q || {})[q.id]; return (
         <div key={q.id} className={"tq-row" + (st === "fin" ? " vu" : "")} style={{ "--eq": EQUIPE[q.steps[0].who]?.couleur }}>
           <span className="tq-dot" /><b>{q.titre}</b><small>{q.resume}</small>
@@ -150,7 +150,7 @@ export default function TourEquipe() {
         </div>))}</div>
 
       <h3 className="tq-h">L'atelier d'écriture</h3>
-      <p className="tq-sub">Réécris n'importe quelle réplique. Sépare les variantes par « | » (une est tirée au hasard). Les gestes s'écrivent entre astérisques : *pose sa tasse*. Les retours à la ligne sont des coupes. Vide le champ pour revenir au texte d'origine.</p>
+      <p className="tq-sub">Réécris n'importe quelle réplique. Sépare les variantes par « | » (une est tirée au hasard). Les gestes s'écrivent entre astérisques : *pose sa tasse*. Les retours à la ligne sont des coupes. Vide le champ pour revenir au texte d'origine. Tutoiement ou vouvoiement : écris ⟨tu viens¦vous venez⟩, la bonne forme s'affiche selon ce que la personne a choisi (Rei et Inès le demandent ; Mina vouvoie toujours).</p>
       <div className="tq-ed">
         <div className="tq-ed-bar">
           <select value={cur?.id} onChange={(e) => setCible(e.target.value)} data-testid="tq-cible">{scripts.map((x) => <option key={x.id} value={x.id}>{x.t}</option>)}</select>

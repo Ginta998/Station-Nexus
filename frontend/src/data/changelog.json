@@ -1,6 +1,24 @@
 {
- "version": "1.5.3",
+ "version": "1.5.4",
  "patches": [
+  {
+   "v": "1.5.4",
+   "date": "2026-12-08",
+   "title": "Tu ou vous, des quêtes qui pèsent, et Mina à sa vraie place",
+   "groups": {
+    "Nouveau": [
+     "Tu ou vous : après quelques conversations, Rei ou Inès te demandent comment tu préfères qu'on te parle, et comment t'appeler. Au vouvoiement, c'est « Monsieur » ou « Madame » suivi de ton nom. Mina, elle, vouvoie toujours : c'est sa façon d'être une hôtesse.",
+     "Faire connaissance : de temps en temps, Rei et Inès te posent une question sur toi (ton rythme, ton art, ce qui t'arrête). Elles s'en souviennent.",
+     "Quatre grandes quêtes, en plusieurs actes et avec des choix sans bonne réponse évidente : « Le nom gratté » (une enquête jusqu'aux Soutes), « L'inspection » (Mina contre Inès, et toi pour arbitrer), « La Station Opale » (ce qui reste du ticket noir de Mina) et « Rallumer la Station du père » (Rei et Sayuri). Tes choix reviennent plus tard dans les répliques.",
+     "Les artefacts, enfin clairs : Élise et Inès expliquent que ce sont des outils inventés dans le labo d'Élise, qu'on branche à sa Station selon qu'on est peintre, musicien ou autrice (le Carnet, le Manuscrit…), pour créer, faire grandir son art et gérer sa vie d'artiste."
+    ],
+    "Amélioré": [
+     "Mina et Inès retrouvent leur vrai caractère. Mina est la meneuse : lumineuse, professionnelle, la meilleure hôtesse possible, et elle veut que tout soit impeccable, quitte à tout contrôler. Inès est plus rude, mais elle se bat pour les artistes, et la tenue de Mina l'agace. Dialogues, events, secrets, appels et quêtes réécrits en conséquence.",
+     "Entre elles, les cinq se tutoient. Mina vouvoie ses collègues devant un invité, et se fait reprendre.",
+     "Tour de contrôle › Équipe : l'atelier d'écriture accepte ⟨tu viens¦vous venez⟩ pour écrire les deux formes d'une réplique."
+    ]
+   }
+  },
   {
    "v": "1.5.3",
    "date": "2026-12-08",

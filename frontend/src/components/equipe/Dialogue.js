@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
-import { markSeen, compose, eqAct } from "@/components/equipe/memoire";
+import { markSeen, compose, eqAct, adapt, appel } from "@/components/equipe/memoire";
 import { IoClose, IoPlaySkipBack, IoPause, IoPlay, IoPlaySkipForward } from "react-icons/io5";
 import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
@@ -31,7 +31,9 @@ function useType(text, speed = 17) {
   return [text.slice(0, n), n >= text.length, () => setN(text.length)];
 }
 
-export default function Dialogue({ who, script: base, ctx, inline = false, onAction, onClose, onMood, testid = "eq-bulle", place = "", creator = false }) {
+export default function Dialogue({ who, script: base, ctx: ctx0, inline = false, onAction, onClose, onMood, testid = "eq-bulle", place = "", creator = false }) {
+  // le nom, dit comme tu le préfères (« Monsieur … » si on se vouvoie et que tu l'as demandé)
+  const [ctx] = useState(() => ({ ...ctx0, pseudo: appel(who, ctx0?.pseudo), nom: appel(who, ctx0?.nom) }));
   // à chaque ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale
   const [script] = useState(() => (place ? compose(who, base, ctx, place, creator) : base));
   const fn = (v) => (typeof v === "function" ? v(ctx) : v);
@@ -42,7 +44,7 @@ export default function Dialogue({ who, script: base, ctx, inline = false, onAct
   const [me, setMe] = useState(null); // ta réponse, qui s'écrit avant qu'elle reprenne
   const N = script.nodes[node] || {};
   const key = N._k || (script.id ? `${script.id}.${node}` : "");
-  const line = useMemo(() => (over[key] ? pick(over[key].split("|").map((x) => x.trim()).filter(Boolean), ctx) : pick(N.say, ctx)), [node, over[key]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const line = useMemo(() => adapt(over[key] ? pick(over[key].split("|").map((x) => x.trim()).filter(Boolean), ctx) : pick(N.say, ctx), (typeof N.who === "function" ? N.who(ctx) : N.who) || who), [node, over[key]]); // eslint-disable-line react-hooks/exhaustive-deps
   // qui parle : la personne de la bulle, ou une autre de l'Équipe qui passe (events croisés, scènes à plusieurs)
   const spk = (typeof N.who === "function" ? N.who(ctx) : N.who) || who;
   const m = EQUIPE[spk] || EQUIPE[who];
@@ -54,7 +56,7 @@ export default function Dialogue({ who, script: base, ctx, inline = false, onAct
   useEffect(() => { if (backing.current) { backing.current = false; return; } if (N.act) act(fn(N.act)); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } hist.current.push({ n: node, log: me.prev }); setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
-  const choose = (c) => { setPaused(false); if (c.act) act(fn(c.act)); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: fn(c.me), go: fn(c.go), prev: log }); };
+  const choose = (c) => { setPaused(false); if (c.act) act(fn(c.act)); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
   const hist = useRef([]); // les répliques passées, pour revenir en arrière
   const [paused, setPaused] = useState(false); const [run, setRun] = useState(0);
@@ -88,7 +90,7 @@ export default function Dialogue({ who, script: base, ctx, inline = false, onAct
         {auto && paused && <span className="mono">EN PAUSE</span>}
       </div>}
       {!me && done && choices.length > 0 && <div className="eq-choices">
-        {choices.map((c, i) => <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{fn(c.me)}</button>)}
+        {choices.map((c, i) => <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{adapt(fn(c.me), who)}</button>)}
 
       </div>}
     </div>

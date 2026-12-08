@@ -1,9 +1,10 @@
 // Inès Kjoran, la conservatrice : le côté public d'une Station et ses œuvres (accueil, visite, fiches, lecture).
-// Exigeante, cultivée, rigoureuse ; la seule à vouvoyer ; un respect profond des œuvres. Elle sourit plus qu'on ne croit.
-// Lore : ancienne archiviste d'Alexandrie, la grande bibliothèque du Nexus. Elle a passé dix ans à restaurer des livres abîmés,
-// page par page. Elle prête des livres à Rei et lui fait réciter ; elle prend le thé avec Élise le jeudi ; Mina l'épuise et l'amuse.
-// Elle écrit des poèmes qu'elle ne montre à personne. Elle n'aime pas qu'on dise « contenu » pour parler d'une œuvre.
-// Au visiteur : accueillir, faire visiter, guider vers l'œuvre ; jamais un reproche. Au créateur : l'inventaire de la Station et la vérification d'une fiche.
+// Franche jusqu'à la rudesse, cultivée, et entièrement du côté des artistes : elle se battrait pour n'importe lequel.
+// Elle vouvoie par respect, mais propose vite le « tu » (voir connaitre.js) ; avec l'Équipe, elle tutoie tout le monde.
+// Ce qui l'agace : la tenue de Mina, qui soigne les apparences, étiquette tout et veut des vitrines parfaites.
+// Lore : ancienne archiviste d'Alexandrie, la grande bibliothèque du Nexus. Dix ans à restaurer des œuvres sans nom.
+// Elle prête des livres à Rei ; elle prend le thé avec Élise le jeudi ; elle écrit des poèmes qu'elle signe « Anonyme ».
+// Au visiteur : accueillir, faire visiter, guider vers l'œuvre ; jamais un reproche. Au créateur : la vérité sur ses fiches, sans détour.
 const R = { tp: "Tous publics", 10: "10+", 12: "12+", 16: "16+", 18: "18+" };
 const s = (n) => (n > 1 ? "s" : "");
 const nomSt = (c) => (c.station ? `« ${c.station} »` : "cette Station");
@@ -14,38 +15,38 @@ export const INES_VISITEUR = {
   start: () => "bonjour",
   nodes: {
     bonjour: { expr: "sourire",
-      say: (c) => (c.titre ? [`Bonjour${c.nom ? " " + c.nom : ""}. Vous êtes devant « ${c.titre} ». Bon choix.`, `Bonjour. « ${c.titre} » vous intéresse ? Je peux vous en dire un mot.`]
+      say: (c) => (c.titre ? [`Bonjour${c.nom ? " " + c.nom : ""}. ⟨Tu¦Vous⟩ ⟨es¦êtes⟩ devant « ${c.titre} ». Bon choix.`, `Bonjour. « ${c.titre} » ⟨t'intéresse¦vous intéresse⟩ ? Je peux ⟨t'en¦vous en⟩ dire un mot.`]
         : c.h < 6 ? [`*lève les yeux de son registre* Un visiteur, à cette heure-ci… Bienvenue. Je suis Inès, la conservatrice de ${nomSt(c)}.`]
-        : [`Bonjour${c.nom ? " " + c.nom : ""}, et bienvenue. Je suis Inès Kjoran, la conservatrice de ${nomSt(c)}. Je vous fais visiter ?`, `Bienvenue dans ${nomSt(c)}. Inès, conservatrice. *referme son registre* Je suis à vous.`, `Bonjour. *ajuste ses lunettes* Prenez votre temps : ici, rien ne presse.`]),
+        : [`Bonjour${c.nom ? " " + c.nom : ""}, et bienvenue. Je suis Inès Kjoran, la conservatrice de ${nomSt(c)}. Je ⟨te¦vous⟩ fais visiter ?`, `Bienvenue dans ${nomSt(c)}. Inès, conservatrice. *referme son registre* Je suis à ⟨toi.¦vous.⟩`, `Bonjour. *ajuste ses lunettes* ⟨Prends¦Prenez⟩ ⟨ton¦votre⟩ temps : ici, rien ne presse.`]),
       choices: [
-        { me: "Faites-moi visiter.", go: "visite", if: (c) => !c.titre },
-        { me: "Que me conseillez-vous ?", go: "conseille", if: (c) => !c.titre },
+        { me: "⟨Fais-moi¦Faites-moi⟩ visiter.", go: "visite", if: (c) => !c.titre },
+        { me: "Que me ⟨conseilles-tu¦conseillez-vous⟩ ?", go: "conseille", if: (c) => !c.titre },
         { me: "C'est quoi, une Station ?", go: "station", if: (c) => !c.titre },
         { me: "Comment je lance l'œuvre ?", go: "lancer", if: (c) => !!c.titre },
         { me: "Elle est pour quel public ?", go: "public", if: (c) => !!c.titre },
         { me: "Comment ça marche, ici ?", go: "aide" },
-        { me: "Qui êtes-vous ?", go: "perso" },
+        { me: "Qui ⟨es-tu¦êtes-vous⟩ ?", go: "perso" },
         { me: "Merci, ça ira.", go: "fin" },
       ],
     },
-    visite: { expr: "sourire", say: "Chaque affiche est une œuvre. Touchez-la : sa fiche s'ouvre, avec son résumé, son public, et le bouton pour la lancer.", next: "visite2" },
-    visite2: { expr: "neutre", say: "Le menu, c'est le plan des salles : le journal de bord de l'auteur, votre étagère, le salon, le planning des sorties. Et le bouton Aa agrandit le texte. Lire ne doit jamais fatiguer.", next: "visite3" },
+    visite: { expr: "sourire", say: "Chaque affiche est une œuvre. ⟨Touche-la¦Touchez-la⟩ : sa fiche s'ouvre, avec son résumé, son public, et le bouton pour la lancer.", next: "visite2" },
+    visite2: { expr: "neutre", say: "Le menu, c'est le plan des salles : le journal de bord de l'auteur, ⟨ton¦votre⟩ étagère, le salon, le planning des sorties. Et le bouton Aa agrandit le texte. Lire ne doit jamais fatiguer.", next: "visite3" },
     visite3: { expr: "sourire", say: "Dernière chose : le décor, la musique, les couleurs. Tout cela, l'auteur l'a choisi. Une Station se visite comme une maison, pas comme un catalogue.", next: "menu" },
     station: { expr: "sourire", say: "Une Station, c'est la maison d'un créateur. Pas une simple page : son univers entier, ses histoires, ses films, sa musique, rangés comme il l'a voulu. Moi, j'en suis la conservatrice : je veille à ce que tout y soit bien présenté.", next: "menu" },
     conseille: { expr: (c) => (c.pick ? "heureuse" : "sourire"),
-      say: (c) => (c.pick ? `Si je ne devais vous en montrer qu'une : « ${c.pick.titre} ».${c.pick.accroche ? " " + c.pick.accroche : ""} *pose la main sur l'affiche* Commencez par celle-ci.` : "Commencez par ce qui vous attire sur l'accueil : les affiches sont faites pour ça. Et si vous hésitez, regardez le public indiqué sur chaque fiche."),
+      say: (c) => (c.pick ? `Si je ne devais ⟨t'en¦vous en⟩ montrer qu'une : « ${c.pick.titre} ».${c.pick.accroche ? " " + c.pick.accroche : ""} *pose la main sur l'affiche* ⟨Commence¦Commencez⟩ par celle-ci.` : "⟨Commence¦Commencez⟩ par ce qui ⟨t'attire¦vous attire⟩ sur l'accueil : les affiches sont faites pour ça. Et si ⟨tu¦vous⟩ ⟨hésites,¦hésitez,⟩ ⟨regarde¦regardez⟩ le public indiqué sur chaque fiche."),
       choices: [
-        { me: "Montrez-la-moi.", act: (c) => (c.pick ? "nav:/oeuvre/" + c.pick.id : null), go: "montre", if: (c) => !!c.pick },
+        { me: "⟨Montre-la-moi.¦Montrez-la-moi.⟩", act: (c) => (c.pick ? "nav:/oeuvre/" + c.pick.id : null), go: "montre", if: (c) => !!c.pick },
         { me: "Une autre ?", go: "conseille2", if: (c) => !!c.pick },
         { me: "Merci.", go: "menu" },
       ] },
-    conseille2: { expr: "serieuse", say: "Je n'en recommande qu'une à la fois. Une œuvre mérite d'être lue seule, pas comparée. Revenez me voir quand vous l'aurez finie. *un sourire passe* Je saurai si vous trichez.", next: "menu" },
-    montre: { expr: "sourire", say: "Voilà sa fiche. Prenez votre temps.", next: "menu" },
-    lancer: { expr: "neutre", say: "Le bouton « Lancer », en haut de la fiche. Votre lecture se garde toute seule : vous reprendrez exactement où vous vous êtes arrêté.", next: "menu" },
-    public: { expr: "serieuse", say: (c) => (c.rating === "tp" ? "Tous publics. Vous pouvez la partager sans crainte."
-      : c.rating === "18" ? "Réservée aux adultes. Je vous demanderai de le confirmer avant d'entrer : c'est la règle, et je n'y déroge pas."
+    conseille2: { expr: "serieuse", say: "Je n'en recommande qu'une à la fois. Une œuvre mérite d'être lue seule, pas comparée. ⟨Reviens¦Revenez⟩ me voir quand ⟨tu¦vous⟩ ⟨l'auras¦l'aurez⟩ finie. *un sourire passe* Je saurai si ⟨tu¦vous⟩ ⟨triches.¦trichez.⟩", next: "menu" },
+    montre: { expr: "sourire", say: "Voilà sa fiche. ⟨Prends¦Prenez⟩ ⟨ton¦votre⟩ temps.", next: "menu" },
+    lancer: { expr: "neutre", say: "Le bouton « Lancer », en haut de la fiche. ⟨Ta¦Votre⟩ lecture se garde toute seule : ⟨tu¦vous⟩ ⟨reprendras¦reprendrez⟩ exactement où ⟨tu¦vous⟩ ⟨t'es¦vous êtes⟩ arrêté.", next: "menu" },
+    public: { expr: "serieuse", say: (c) => (c.rating === "tp" ? "Tous publics. ⟨Tu¦Vous⟩ ⟨peux¦pouvez⟩ la partager sans crainte."
+      : c.rating === "18" ? "Réservée aux adultes. Je ⟨te¦vous⟩ demanderai de le confirmer avant d'entrer : c'est la règle, et je n'y déroge pas."
       : R[c.rating] ? `Déconseillée aux moins de ${c.rating} ans. L'auteur indique pourquoi, sous la classification de la fiche.`
-      : "L'auteur n'a pas encore indiqué de classification. La fiche vous dira ce qu'elle contient."), next: "menu" },
+      : "L'auteur n'a pas encore indiqué de classification. La fiche ⟨te¦vous⟩ dira ce qu'elle contient."), next: "menu" },
 
     // comment ça marche
     aide: { expr: "neutre", say: "Volontiers. Sur quoi ?",
@@ -57,12 +58,12 @@ export const INES_VISITEUR = {
         { me: "Signaler un problème.", go: "signaler" },
         { me: "Mon compte, c'est utile ?", go: "compte" },
       ] },
-    garder: { expr: "sourire", say: "Le petit cœur ajoute une œuvre à vos favoris. Et ce que vous commencez rejoint votre étagère, dans le menu.", next: "aide2" },
-    reprendre: { expr: "neutre", say: "Rouvrez l'œuvre : elle vous propose de reprendre au chapitre où vous l'aviez laissée. Avec un compte, cela vous suit d'un appareil à l'autre.", next: "aide2" },
-    mot: { expr: "sourire", say: "À la fin de chaque œuvre, et sous les chapitres, vous pouvez laisser un mot. Les auteurs les lisent, croyez-moi. Un mot sincère vaut mieux que dix étoiles.", next: "aide2" },
+    garder: { expr: "sourire", say: "Le petit cœur ajoute une œuvre à ⟨tes¦vos⟩ favoris. Et ce que ⟨tu¦vous⟩ ⟨commences¦commencez⟩ rejoint ⟨ton¦votre⟩ étagère, dans le menu.", next: "aide2" },
+    reprendre: { expr: "neutre", say: "⟨Rouvre¦Rouvrez⟩ l'œuvre : elle ⟨te¦vous⟩ propose de reprendre au chapitre où ⟨tu¦vous⟩ ⟨l'avais¦l'aviez⟩ laissée. Avec un compte, cela ⟨te¦vous⟩ suit d'un appareil à l'autre.", next: "aide2" },
+    mot: { expr: "sourire", say: "À la fin de chaque œuvre, et sous les chapitres, ⟨tu¦vous⟩ ⟨peux¦pouvez⟩ laisser un mot. Les auteurs les lisent, ⟨crois-moi.¦croyez-moi.⟩ Un mot sincère vaut mieux que dix étoiles.", next: "aide2" },
     soutenir: { expr: "sourire", say: "Le bouton « Soutiens la Station ». Un soutien permet à l'auteur de continuer, et donne parfois accès aux pages réservées. Le paiement se fait uniquement sur la page de paiement, jamais dans une conversation.", next: "aide2" },
-    signaler: { expr: "serieuse", say: "Le menu « … » d'une œuvre propose « Signaler ». Une personne lit chaque signalement. N'hésitez pas : vous ne dérangez personne en protégeant les autres.", next: "aide2" },
-    compte: { expr: "neutre", say: "Sans compte, vous pouvez tout visiter. Avec un compte, vos favoris, votre étagère et vos lectures vous suivent partout, et l'auteur peut vous écrire quand une suite sort.", next: "aide2" },
+    signaler: { expr: "serieuse", say: "Le menu « … » d'une œuvre propose « Signaler ». Une personne lit chaque signalement. ⟨N'hésite¦N'hésitez⟩ pas : ⟨tu¦vous⟩ ne ⟨déranges¦dérangez⟩ personne en protégeant les autres.", next: "aide2" },
+    compte: { expr: "neutre", say: "Sans compte, ⟨tu¦vous⟩ ⟨peux¦pouvez⟩ tout visiter. Avec un compte, ⟨tes¦vos⟩ favoris, ⟨ton¦votre⟩ étagère et ⟨tes¦vos⟩ lectures ⟨te¦vous⟩ suivent partout, et l'auteur peut ⟨t'écrire¦vous écrire⟩ quand une suite sort.", next: "aide2" },
     aide2: { expr: "sourire", say: ["Autre chose ?", "Une autre question ?"],
       choices: [
         { me: "Garder une œuvre.", go: "garder" },
@@ -76,33 +77,33 @@ export const INES_VISITEUR = {
     perso: { expr: "serieuse",
       say: "Je classe, je protège, je présente. Chaque œuvre mérite d'être montrée correctement, et respectée par ceux qui la lisent.",
       choices: [
-        { me: "Vous êtes toujours aussi sérieuse ?", go: "severe" },
-        { me: "Vous faisiez quoi avant ?", go: "avant" },
+        { me: "⟨Tu¦Vous⟩ ⟨es¦êtes⟩ toujours aussi sérieuse ?", go: "severe" },
+        { me: "⟨Tu¦Vous⟩ ⟨faisais¦faisiez⟩ quoi avant ?", go: "avant" },
         { me: "C'est quoi, cette règle sur la porte ?", go: "effacement" },
         { me: "Et les autres, vous vous entendez bien ?", go: "liens" },
-        { me: "Vous êtes seule ici ?", go: "equipe" },
-        { me: "Votre livre préféré ?", go: "livre" },
+        { me: "⟨Tu¦Vous⟩ ⟨es¦êtes⟩ seule ici ?", go: "equipe" },
+        { me: "⟨Ton¦Votre⟩ livre préféré ?", go: "livre" },
         { me: "Je vois. Merci.", go: "menu" },
       ] },
-    severe: { expr: "rougit", say: "Exigeante. Ce n'est pas la même chose. *ajuste ses lunettes* Une œuvre, ce sont des mois, parfois des années de travail. Je ne laisse personne la traiter à la légère. Pas même moi.", next: "menu" },
+    severe: { expr: "rougit", say: "Sérieuse ? Non. Franche. *elle pose sa plume* Mina appelle ça « manquer de tenue ». Moi j'appelle ça ne pas mentir sur une œuvre.\nUne œuvre, ce sont des mois de travail, parfois des années. Je ne laisse personne la traiter à la légère. Pas même ⟨toi¦vous⟩. Pas même moi.", next: "menu" },
     avant: { expr: "neutre", say: "*tourne une page du registre, par le coin*\nJ'étais archiviste à Alexandrie, la grande bibliothèque du Nexus. Dix ans à restaurer des œuvres retrouvées dans le Flux.\nLa plupart n'avaient plus de nom.", next: "avant2" },
     avant2: { expr: "sourire", say: "Un jour, j'ai restauré un carnet de croquis. Des Stations dessinées avant qu'elles existent.\nPersonne ne connaissait son auteur.\n*elle referme le registre, doucement*\nC'est ce que je dis, en tout cas.", next: "menu" },
     effacement: { expr: "serieuse", say: "*pose sa plume*\nAvant les Stations, les œuvres voyageaient sans nom. Puis on a cessé de demander qui les avait faites.\nPuis il n'y a plus eu personne pour répondre.", next: "effacement2" },
     effacement2: { expr: "neutre", say: "*elle regarde la salle, les affiches, les noms écrits dessous*\nIci, chaque nom reste. C'est la règle, gravée au-dessus de la porte.\nC'est tout ce que je sais faire, et je le fais bien.",
       choices: [{ me: "Et les gens, dehors ?", go: "vides" }, { me: "Je comprends.", go: "menu" }] },
-    vides: { expr: "inquiete", say: "Vous en avez croisé, peut-être. Des gens qui regardent une affiche sans s'y arrêter. Qui disent « c'est bien » de tout, du même ton.\n*un temps*\nIls ne sont pas méchants. On leur a retiré quelque chose.", next: "vides2" },
+    vides: { expr: "inquiete", say: "⟨Tu¦Vous⟩ en ⟨as¦avez⟩ croisé, peut-être. Des gens qui regardent une affiche sans s'y arrêter. Qui disent « c'est bien » de tout, du même ton.\n*un temps*\nIls ne sont pas méchants. On leur a retiré quelque chose.", next: "vides2" },
     vides2: { expr: "sourire", say: "Parfois, l'un d'eux entre ici. Il reste longtemps devant une œuvre.\nEt en partant, il fredonne.\n*elle reprend sa plume*\nC'est pour ces jours-là que je reste.", next: "menu" },
     equipe: { expr: "sourire", say: "Non. Sayuri garde les portes, Rei fait tourner les machines, Élise invente les outils et Mina fait découvrir les Stations. Moi, je garde les œuvres. Chacune son étage.",
       choices: [{ me: "Et Mina ?", go: "mina" }, { me: "Et Rei ?", go: "rei" }, { me: "D'accord.", go: "menu" }] },
-    mina: { expr: "rougit", say: "Mina… *soupire* Elle court partout, elle parle trop vite, elle me ramène des visiteurs à toute heure. *un temps* Et sans elle, mes salles seraient vides. Ne le lui répétez pas.", next: "menu" },
+    mina: { expr: "serieuse", say: "Mina. *elle soupire* Elle étiquette mes étiquettes. Elle redresse un cadre au milieu d'une phrase. Elle vouvoie Rei, qu'elle connaît depuis l'enfance.\n*un temps*\nEt c'est elle qui fait venir les visiteurs jusqu'ici. Sans elle, mes salles seraient vides. Ne le lui ⟨répète¦répétez⟩ pas. Elle ferait encadrer la phrase.", next: "menu" },
     rei: { expr: "sourire", say: "Rei lit en cachette les œuvres de toutes les Stations. Elle croit que je ne le sais pas. Je lui prête des livres, et je fais semblant de la croire quand elle dit les avoir finis.", next: "menu" },
-    livre: { expr: "rougit", say: "*hésite* Celui que je n'ai pas encore lu. Mais si vous insistez : un recueil de poèmes, très court, très ancien. Je le relis chaque hiver. *se reprend* Et vous ne saurez pas lequel.", next: "menu" },
+    livre: { expr: "rougit", say: "*hésite* Celui que je n'ai pas encore lu. Mais si ⟨tu¦vous⟩ ⟨insistes¦insistez⟩ : un recueil de poèmes, très court, très ancien. Je le relis chaque hiver. *se reprend* Et ⟨tu¦vous⟩ ne ⟨sauras¦saurez⟩ pas lequel.", next: "menu" },
 
     // les liens : elle donne des faits, pas des confidences (et pourtant)
-    liens: { expr: "serieuse", say: "*referme le registre, la main posée dessus*\nVous voulez des confidences. Je vais vous donner des faits.",
+    liens: { expr: "serieuse", say: "*referme le registre, la main posée ⟨dessus*\nTu¦dessus*\nVous⟩ ⟨veux¦voulez⟩ des confidences. Je vais ⟨te¦vous⟩ donner des faits.",
       choices: [{ me: "Mina ?", go: "l_mina" }, { me: "Élise ?", go: "l_elise" }, { me: "Rei ?", go: "l_rei" }, { me: "Sayuri ?", go: "l_sayuri" }, { me: "Laissons cela.", go: "menu" }] },
-    l_mina: { expr: "neutre", say: "Mina laisse des tickets dans mes livres et appelle cela des marque-pages. Elle fait courir les visiteurs. Nous nous disputons souvent. Une œuvre à la fois : je le maintiens.", next: "l_mina2" },
-    l_mina2: { expr: "rougit", say: "*un temps*\nJe garde tous ses tickets. Dans une boîte, sous le comptoir. Et je lis toutes les Stations qu'elle recommande.\nNe le lui dites pas. Elle serait insupportable.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Promis.", go: "menu" }] },
+    l_mina: { expr: "neutre", say: "Mina veut que tout soit beau pour les visiteurs. Moi, je veux que tout soit juste pour les artistes. La plupart du temps, c'est la même chose. Le reste du temps, on se dispute dans le couloir, et elle me vouvoie pour me punir.", next: "l_mina2" },
+    l_mina2: { expr: "rougit", say: "*un temps*\nPendant le Grand Noir, elle a traversé des coursives sans lumière pour sauver des œuvres qu'elle n'avait même pas lues.\nAlors quand elle refait une vitrine pour la onzième fois, je me tais. Enfin. J'essaie.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "C'est beau.", go: "menu" }] },
     l_elise: { expr: "sourire", say: "Le jeudi. Le thé noir, très fort.\nC'est la seule à qui je montre ce que j'écris. Elle fait semblant de croire que ce n'est pas de moi. C'est une forme de délicatesse rare.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "C'est beau.", go: "menu" }] },
     l_rei: { expr: "sourire", say: "Rei ne finit jamais les livres que je lui prête. Elle huile mes vitrines sans demander, et jamais sur l'étiquette.\n*le coin de sa bouche bouge*\nElle est plus douée qu'elle ne le croit.", next: "l_rei2" },
     l_rei2: { expr: "inquiete", say: "*elle tourne une page par le coin, sans la lire*\nIl y a des choses que je sais sur sa famille. Je ne les dis pas.\nCe n'est pas à moi.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Je comprends.", go: "menu" }] },
@@ -110,17 +111,17 @@ export const INES_VISITEUR = {
     l_sayuri2: { expr: "neutre", say: "Elle ne dort pas assez. Je le lui ai dit une fois. Elle m'a répondu « j'ai entendu, Inès », depuis l'autre bout de la salle.\nJe crois que c'était un merci.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Merci, Inès.", go: "menu" }] },
 
     menu: { expr: "neutre",
-      say: ["Autre chose ?", "Je vous écoute.", "Je vous en prie, demandez."],
+      say: ["Autre chose ?", "Je ⟨t'écoute.¦vous écoute.⟩", "Je ⟨t'en¦vous en⟩ prie, ⟨demande.¦demandez.⟩"],
       choices: [
-        { me: "Faites-moi visiter.", go: "visite", if: (c) => !c.titre },
-        { me: "Que me conseillez-vous ?", go: "conseille", if: (c) => !c.titre },
+        { me: "⟨Fais-moi¦Faites-moi⟩ visiter.", go: "visite", if: (c) => !c.titre },
+        { me: "Que me ⟨conseilles-tu¦conseillez-vous⟩ ?", go: "conseille", if: (c) => !c.titre },
         { me: "Comment je lance l'œuvre ?", go: "lancer", if: (c) => !!c.titre },
         { me: "Pour quel public ?", go: "public", if: (c) => !!c.titre },
         { me: "Comment ça marche, ici ?", go: "aide" },
         { me: "Merci, Inès.", go: "fin" },
       ],
     },
-    fin: { expr: "sourire", say: (c) => (c.titre ? ["Bonne lecture.", "Je vous en prie. Prenez le temps de la lire."] : ["Bonne visite.", "Prenez votre temps. Les œuvres ne s'envolent pas.", "Au plaisir. *reprend son registre*"]), choices: [{ me: "Une question encore…", go: "menu" }] },
+    fin: { expr: "sourire", say: (c) => (c.titre ? ["Bonne lecture.", "Je ⟨t'en¦vous en⟩ prie. ⟨Prends¦Prenez⟩ le temps de la lire."] : ["Bonne visite.", "⟨Prends¦Prenez⟩ ⟨ton¦votre⟩ temps. Les œuvres ne s'envolent pas.", "Au plaisir. *reprend son registre*"]), choices: [{ me: "Une question encore…", go: "menu" }] },
   },
 };
 
@@ -132,11 +133,11 @@ export const INES_CREATEUR = {
   start: () => "bonjour",
   nodes: {
     bonjour: { expr: "sourire",
-      say: (c) => (c.titre ? [`Bonjour. « ${c.titre} ». Je l'ai relue, si je puis dire.`, `Ah, vous voilà. J'étais justement devant « ${c.titre} ».`]
-        : c.h < 6 ? ["Vous ne dormez pas non plus. *pose sa plume* Bien. Vos salles sont calmes, à cette heure."]
-        : ["Bonjour. Je viens de faire le tour de vos salles.", "Ah, vous voilà. Vos œuvres sont en ordre ? Voyons cela ensemble.", "Bonjour. *referme un dossier* J'ai deux ou trois remarques. Rien de grave."]),
+      say: (c) => (c.titre ? [`Bonjour. « ${c.titre} ». Je l'ai relue, si je puis dire.`, `Ah, ⟨te¦vous⟩ voilà. J'étais justement devant « ${c.titre} ».`]
+        : c.h < 6 ? ["⟨Tu¦Vous⟩ ne ⟨dors¦dormez⟩ pas non plus. *pose sa plume* Bien. ⟨Tes¦Vos⟩ salles sont calmes, à cette heure."]
+        : ["Bonjour. Je viens de faire le tour de ⟨tes¦vos⟩ salles.", "Ah, ⟨te¦vous⟩ voilà. ⟨Tes¦Vos⟩ œuvres sont en ordre ? Voyons cela ensemble.", "Bonjour. *referme un dossier* J'ai deux ou trois remarques. Rien de grave."]),
       choices: [
-        { me: "Faites l'inventaire.", go: "inventaire", if: (c) => !c.titre },
+        { me: "⟨Fais¦Faites⟩ l'inventaire.", go: "inventaire", if: (c) => !c.titre },
         { me: "Il manque quelque chose ?", go: "verif", if: (c) => !!c.titre },
         { me: "Comment écrire une bonne fiche ?", go: "fiche" },
         { me: "Comment les visiteurs la voient ?", go: "visiteur" },
@@ -146,48 +147,48 @@ export const INES_CREATEUR = {
       ],
     },
     inventaire: { expr: (c) => (inv(c).length ? "serieuse" : "heureuse"),
-      say: (c) => (!c.nb ? "Vos salles sont encore vides : aucune œuvre en ligne. Le jour où vous en publiez une, je l'examine." : inv(c).length ? `J'ai examiné vos ${c.nb} œuvre${s(c.nb)} : ${inv(c).join(", ")}.` : `${c.nb} œuvre${s(c.nb)}, toutes avec affiche, résumé et classification. *sourit* C'est assez rare pour que je le note.`),
+      say: (c) => (!c.nb ? "⟨Tes¦Vos⟩ salles sont encore vides : aucune œuvre en ligne. Le jour où ⟨tu¦vous⟩ en ⟨publies¦publiez⟩ une, je l'examine." : inv(c).length ? `J'ai examiné ⟨tes¦vos⟩ ${c.nb} œuvre${s(c.nb)} : ${inv(c).join(", ")}.` : `${c.nb} œuvre${s(c.nb)}, toutes avec affiche, résumé et classification. *sourit* C'est assez rare pour que je le note.`),
       next: (c) => (inv(c).length ? "inventaire2" : "menu") },
     inventaire2: { expr: "neutre", say: (c) => `${c.sansAffiche ? "Une œuvre sans affiche, c'est une salle sans enseigne : on passe devant sans entrer."
       : c.sansResume ? "Un résumé, c'est la première chose qu'on entend d'une œuvre. Sans lui, elle se tait."
       : "La classification dit à chacun si l'œuvre est pour lui. Sans elle, on hésite, et les plus jeunes ne sont pas protégés."} Le bouton Modifier, sur sa fiche, vous y mènera.`, next: "menu" },
-    verif: { expr: (c) => ((c.manque || []).length ? "serieuse" : "surprise"), say: (c) => ((c.manque || []).length ? `Il manque ${c.manque.join(", ")}. Une œuvre mérite qu'on la présente correctement. Le bouton Modifier, sur la fiche, vous y mènera.`
+    verif: { expr: (c) => ((c.manque || []).length ? "serieuse" : "surprise"), say: (c) => ((c.manque || []).length ? `Il manque ${c.manque.join(", ")}. Une œuvre mérite qu'on la présente correctement. Le bouton Modifier, sur la fiche, ⟨t'y¦vous y⟩ mènera.`
       : "Rien ne manque. Affiche, résumé, classification : tout est en ordre."), next: "menu" },
-    fiche: { expr: "neutre", say: "Une bonne fiche répond à trois questions, dans cet ordre : de quoi ça parle, pour qui c'est, et pourquoi maintenant. Laquelle voulez-vous travailler ?",
+    fiche: { expr: "neutre", say: "Une bonne fiche répond à trois questions, dans cet ordre : de quoi ça parle, pour qui c'est, et pourquoi maintenant. Laquelle ⟨veux-tu¦voulez-vous⟩ travailler ?",
       choices: [{ me: "Le résumé.", go: "f_resume" }, { me: "L'affiche.", go: "f_affiche" }, { me: "La classification.", go: "f_classe" }, { me: "La licence.", go: "f_licence" }] },
-    f_resume: { expr: "neutre", say: "Trois phrases. La première pose le personnage, la deuxième son problème, la troisième ce qu'il risque. Pas de fin, pas de liste de thèmes. Donnez envie, n'expliquez pas.", next: "fiche2" },
-    f_affiche: { expr: "neutre", say: "Une affiche doit se lire en petit. Regardez-la de loin, dans la grille : un visage, un objet, une couleur forte. Si on ne comprend rien à la taille d'un timbre, recommencez.", next: "fiche2" },
-    f_classe: { expr: "serieuse", say: "Soyez juste : ni plus, ni moins. Indiquez les thèmes délicats, même brièvement. Un lecteur prévenu reste ; un lecteur surpris s'en va, et parfois il a raison.", next: "fiche2" },
-    f_licence: { expr: "neutre", say: "Dites ce que l'on peut faire de votre travail : le lire, le partager, l'adapter, l'utiliser en classe. Une licence claire évite les malentendus, et elle protège votre nom.", next: "fiche2" },
+    f_resume: { expr: "neutre", say: "Trois phrases. La première pose le personnage, la deuxième son problème, la troisième ce qu'il risque. Pas de fin, pas de liste de thèmes. ⟨Donne¦Donnez⟩ envie, ⟨n'explique¦n'expliquez⟩ pas.", next: "fiche2" },
+    f_affiche: { expr: "neutre", say: "Une affiche doit se lire en petit. ⟨Regarde-la¦Regardez-la⟩ de loin, dans la grille : un visage, un objet, une couleur forte. Si on ne comprend rien à la taille d'un timbre, ⟨recommence.¦recommencez.⟩", next: "fiche2" },
+    f_classe: { expr: "serieuse", say: "⟨Sois¦Soyez⟩ juste : ni plus, ni moins. ⟨Indique¦Indiquez⟩ les thèmes délicats, même brièvement. Un lecteur prévenu reste ; un lecteur surpris s'en va, et parfois il a raison.", next: "fiche2" },
+    f_licence: { expr: "neutre", say: "⟨Dis¦Dites⟩ ce que l'on peut faire de ⟨ton¦votre⟩ travail : le lire, le partager, l'adapter, l'utiliser en classe. Une licence claire évite les malentendus, et elle protège ⟨ton¦votre⟩ nom.", next: "fiche2" },
     fiche2: { expr: "sourire", say: ["Une autre partie ?", "Nous continuons ?"],
       choices: [{ me: "Le résumé.", go: "f_resume" }, { me: "L'affiche.", go: "f_affiche" }, { me: "La classification.", go: "f_classe" }, { me: "La licence.", go: "f_licence" }, { me: "C'est noté.", go: "menu" }] },
-    visiteur: { expr: "sourire", say: "Passez par « Voir comme un visiteur », dans le menu. Vous verrez vos salles avec leurs yeux. C'est souvent instructif. Parfois cruel.", next: "menu" },
-    nouveau: { expr: "neutre", say: (c) => `La Station est en version ${c.version || "récente"}. Le détail est dans les Paramètres, onglet Mises à jour. Rei vous racontera la mécanique mieux que moi.`, next: "menu" },
+    visiteur: { expr: "sourire", say: "⟨Passe¦Passez⟩ par « Voir comme un visiteur », dans le menu. ⟨Tu¦Vous⟩ ⟨verras¦verrez⟩ ⟨tes¦vos⟩ salles avec leurs yeux. C'est souvent instructif. Parfois cruel.", next: "menu" },
+    nouveau: { expr: "neutre", say: (c) => `La Station est en version ${c.version || "récente"}. Le détail est dans les Paramètres, onglet Mises à jour. Rei ⟨te¦vous⟩ racontera la mécanique mieux que moi.`, next: "menu" },
     conseil: { expr: "neutre",
-      say: ["Un résumé de trois phrases vaut mieux qu'un résumé de trois paragraphes. Donnez envie, n'expliquez pas.",
-        "La classification protège vos lecteurs, et vous protège aussi. Soyez juste : ni plus, ni moins.",
-        "Une licence claire évite bien des malentendus. Dites ce que l'on peut faire de votre travail, et ce que l'on ne peut pas.",
-        "Le journal de bord, c'est votre voix. Trois lignes suffisent. Les lecteurs aiment savoir qu'il y a quelqu'un derrière les œuvres.",
+      say: ["Un résumé de trois phrases vaut mieux qu'un résumé de trois paragraphes. ⟨Donne¦Donnez⟩ envie, ⟨n'explique¦n'expliquez⟩ pas.",
+        "La classification protège ⟨tes¦vos⟩ lecteurs, et ⟨te¦vous⟩ protège aussi. ⟨Sois¦Soyez⟩ juste : ni plus, ni moins.",
+        "Une licence claire évite bien des malentendus. ⟨Dis¦Dites⟩ ce que l'on peut faire de ⟨ton¦votre⟩ travail, et ce que l'on ne peut pas.",
+        "Le journal de bord, c'est ⟨ta¦votre⟩ voix. Trois lignes suffisent. Les lecteurs aiment savoir qu'il y a quelqu'un derrière les œuvres.",
         "Une sortie régulière fidélise mieux qu'une sortie spectaculaire. Le planning est là pour ça.",
-        "Répondez aux mots de vos lecteurs. Même brièvement. Un lecteur à qui l'on a répondu revient.",
-        "Mettez une œuvre à la une, et changez-la de temps en temps. Une vitrine qui ne bouge pas, on ne la regarde plus.",
-        "Gardez vos premières versions. Un jour, quelqu'un voudra voir le chemin.",
-        "Cent lecteurs qui reviennent valent mieux que dix mille qui passent. Écrivez pour ceux qui reviennent.",
-        "Une lettre d'information, même rare, vous relie à vos lecteurs sans dépendre d'un réseau qui peut changer ses règles demain.",
-        "Proposez plusieurs façons de vous suivre : une œuvre à prix doux, une édition soignée, un geste de soutien. Chacun donne ce qu'il peut.",
-        "Une affiche soignée est la première page de votre œuvre. On juge un livre à sa couverture ; autant qu'elle dise vrai.",
-        "Annoncez une sortie un peu avant. Un compte à rebours donne aux lecteurs le temps de vous attendre.",
-        "Montrez votre atelier, de temps en temps : une esquisse, une page raturée. Les lecteurs aiment voir les mains derrière l'œuvre.",
-        "Une œuvre qu'on ne montre à personne n'existe pas encore tout à fait. Publiez. Même un fragment.",
-        "Remerciez par leur nom ceux qui vous soutiennent, s'ils le veulent bien. Un nom cité, c'est un lien qui tient.",
-        "Écrivez votre biographie à la troisième personne, en quatre lignes. Ce que vous faites, ce qui vous anime, où l'on vous trouve.",
-        "Fixez vos prix sans vous excuser. Une œuvre a de la valeur parce qu'elle a demandé du temps. Le vôtre.",
-        "Ne comparez pas vos chiffres à ceux des autres Stations. Comparez-les aux vôtres, le mois dernier.",
-        "Une Station se visite comme une maison : soignez l'entrée. Votre œuvre à la une, une phrase d'accueil, et c'est tout."],
+        "⟨Réponds¦Répondez⟩ aux mots de ⟨tes¦vos⟩ lecteurs. Même brièvement. Un lecteur à qui l'on a répondu revient.",
+        "⟨Mets¦Mettez⟩ une œuvre à la une, et ⟨change-la¦changez-la⟩ de temps en temps. Une vitrine qui ne bouge pas, on ne la regarde plus.",
+        "⟨Garde¦Gardez⟩ ⟨tes¦vos⟩ premières versions. Un jour, quelqu'un voudra voir le chemin.",
+        "Cent lecteurs qui reviennent valent mieux que dix mille qui passent. ⟨Écris¦Écrivez⟩ pour ceux qui reviennent.",
+        "Une lettre d'information, même rare, ⟨te¦vous⟩ relie à ⟨tes¦vos⟩ lecteurs sans dépendre d'un réseau qui peut changer ses règles demain.",
+        "⟨Propose¦Proposez⟩ plusieurs façons de ⟨te¦vous⟩ suivre : une œuvre à prix doux, une édition soignée, un geste de soutien. Chacun donne ce qu'il peut.",
+        "Une affiche soignée est la première page de ⟨ton¦votre⟩ œuvre. On juge un livre à sa couverture ; autant qu'elle dise vrai.",
+        "⟨Annonce¦Annoncez⟩ une sortie un peu avant. Un compte à rebours donne aux lecteurs le temps de ⟨t'attendre.¦vous attendre.⟩",
+        "⟨Montre¦Montrez⟩ ⟨ton¦votre⟩ atelier, de temps en temps : une esquisse, une page raturée. Les lecteurs aiment voir les mains derrière l'œuvre.",
+        "Une œuvre qu'on ne montre à personne n'existe pas encore tout à fait. ⟨Publie.¦Publiez.⟩ Même un fragment.",
+        "⟨Remercie¦Remerciez⟩ par leur nom ceux qui ⟨te¦vous⟩ soutiennent, s'ils le veulent bien. Un nom cité, c'est un lien qui tient.",
+        "⟨Écris¦Écrivez⟩ ⟨ta¦votre⟩ biographie à la troisième personne, en quatre lignes. Ce que ⟨tu¦vous⟩ ⟨fais,¦faites,⟩ ce qui ⟨t'anime,¦vous anime,⟩ où l'on ⟨te¦vous⟩ trouve.",
+        "⟨Fixe¦Fixez⟩ ⟨tes¦vos⟩ prix sans ⟨t'excuser.¦vous excuser.⟩ Une œuvre a de la valeur parce qu'elle a demandé du temps. Le ⟨tien.¦vôtre.⟩",
+        "Ne ⟨compare¦comparez⟩ pas ⟨tes¦vos⟩ chiffres à ceux des autres Stations. ⟨Compare-les¦Comparez-les⟩ aux ⟨tiens,¦vôtres,⟩ le mois dernier.",
+        "Une Station se visite comme une maison : ⟨soigne¦soignez⟩ l'entrée. ⟨Ton¦Votre⟩ œuvre à la une, une phrase d'accueil, et c'est tout."],
       choices: [{ me: "Un autre ?", go: "conseil" }, { me: "C'est noté.", go: "menu" }],
     },
     menu: { expr: "neutre",
-      say: ["Autre chose ?", "Je vous écoute."],
+      say: ["Autre chose ?", "Je ⟨t'écoute.¦vous écoute.⟩"],
       choices: [
         { me: "L'inventaire.", go: "inventaire", if: (c) => !c.titre },
         { me: "Il manque quelque chose ?", go: "verif", if: (c) => !!c.titre },
@@ -196,6 +197,6 @@ export const INES_CREATEUR = {
         { me: "C'est tout, merci.", go: "fin" },
       ],
     },
-    fin: { expr: "sourire", say: ["Je vous en prie. Au travail.", "Bien. Je retourne à mes rayonnages.", "*rouvre son registre* Je note tout. Vous le savez."], choices: [{ me: "Inès, encore une chose…", go: "menu" }] },
+    fin: { expr: "sourire", say: ["Je ⟨t'en¦vous en⟩ prie. Au travail.", "Bien. Je retourne à mes rayonnages.", "*rouvre son registre* Je note tout. ⟨Tu¦Vous⟩ le ⟨sais.¦savez.⟩"], choices: [{ me: "Inès, encore une chose…", go: "menu" }] },
   },
 };
