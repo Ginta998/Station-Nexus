@@ -581,6 +581,18 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:28px 0 110px;col
 .thread .thic{color:var(--acc);display:grid;place-items:center}.thread .thic .ic{width:24px;height:24px}
 
 /* La une : l'écran de la Station */
+.une7{margin:6px 0 14px}.une7-b{position:relative;min-height:clamp(200px,28vw,320px);padding:clamp(18px,3vw,34px);border-radius:7px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;color:#fff;cursor:pointer;overflow:hidden}
+.une7.page .une7-b{cursor:default}.une7-b h2{margin:0;font-size:clamp(24px,4vw,44px);line-height:1.05;max-width:20ch}.une7-b p{margin:0;max-width:60ch;opacity:.9}
+.une7-r{align-self:flex-start;padding:4px 10px;background:#e2453a;color:#fff;font-size:15px}.une7-b .btn{align-self:flex-start;margin-top:6px}
+.une7-d{position:absolute;right:16px;bottom:16px;display:flex;gap:6px}.une7-d i{width:22px;height:4px;background:rgba(255,255,255,.35);cursor:pointer}.une7-d i.on{background:#fff}
+.evt-texte{max-width:70ch;margin:18px 0;line-height:1.7}.evt-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.vis{max-width:860px}.vis-hero{padding:clamp(30px,6vw,70px) 0 20px}.vis-hero h1{font-size:clamp(28px,5vw,52px);line-height:1.08;margin:10px 0 14px;text-wrap:balance}.vis-hero p{font-size:17px;line-height:1.6;opacity:.85;max-width:60ch}
+.vis-s{padding:26px 0;border-top:1px solid var(--line)}.vis-s h2{font-size:clamp(22px,3vw,30px);margin:8px 0 12px}.vis-s p{line-height:1.7;max-width:68ch;opacity:.9}
+.vis-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.vis-g div{padding:14px;border:1px solid var(--line);border-radius:6px}.vis-g b{display:block;margin-bottom:6px}
+.vis-l{line-height:1.7;padding-left:20px}.vis-pacte ol{line-height:1.8;font-size:16px;padding-left:22px}
+.vis-mina{display:flex;gap:14px;align-items:flex-start;margin:22px 0;padding:14px;border:1px solid var(--line);border-left:3px solid #5aa83a;border-radius:6px;background:var(--card)}
+.vis-mina img{width:72px;height:72px;object-fit:cover;object-position:50% 15%;image-rendering:pixelated;border-radius:4px;flex:none}.vis-mina p{margin:6px 0 0;line-height:1.6}
+.vis-cta{display:flex;gap:10px;flex-wrap:wrap;padding:20px 0 40px}
 .une6{margin:14px 0 0;padding:14px;border:1px solid var(--line);border-radius:7px;background:var(--card)}
 .une6-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.une6-h small{opacity:.65;font-size:12px}
 .une6-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
@@ -1975,6 +1987,53 @@ const _home4=V.home;
 
 /* --- La deuxième une : celle du Nexus (les fêtes, les saisons, les rendez-vous, les promotions, les nouveautés du Nexus Shop).
    La première met en avant les artistes ; celle-ci, ce qui se passe dans le Nexus. --- */
+// les événements de la Station réglés dans la tour (settings.evenements_nexus) : actifs et dans leurs dates
+// (aperçu sans serveur : la tour garde une copie locale)
+if(!window._evts)try{const c=JSON.parse(localStorage.getItem("nx-evts-apercu")||"null");if(Array.isArray(c))window._evts=c}catch(_){}
+function evtsActifs(){const t=new Date().toISOString().slice(0,10);return(window._evts||[]).filter(e=>e.actif!==false&&(!e.du||e.du<=t)&&(!e.au||e.au>=t))}
+const EVT_NOM={promotion:"PROMOTION",festival:"FESTIVAL",annonce:"ANNONCE"};
+function evtBg(e){return e.image?`background-image:linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.15)),url('${e.image.replace(/'/g,"")}');background-size:cover;background-position:center`:`background:linear-gradient(120deg,${e.couleur||"#e2453a"},#0b0b0b 75%)`}
+function uneEvts(){const L=evtsActifs();if(!L.length)return"";const i=(st.ui.ev||0)%L.length,e=L[i];
+ return`<section class="une7" data-n="${L.length}" aria-label="Les événements du Nexus"><div class="une7-b" style="${evtBg(e)}" data-go="evenement/${e.id}" role="button" tabindex="0">
+  <span class="nxk">${EVT_NOM[e.type]||"ÉVÉNEMENT"} · NEXUS${e.au?` · JUSQU'AU ${new Date(e.au).toLocaleDateString("fr-FR",{day:"numeric",month:"long"}).toUpperCase()}`:""}</span>
+  <h2>${esc(e.titre)}</h2><p>${esc(e.accroche||"")}</p>${e.remise?`<b class="une7-r">jusqu'à −${e.remise} %</b>`:""}<span class="btn big">Voir l'événement</span>
+  ${L.length>1?`<div class="une7-d">${L.map((x,j)=>`<i class="${j===i?"on":""}" data-x="une7" data-i="${j}" role="button" aria-label="${esc(x.titre)}"></i>`).join("")}</div>`:""}</div></section>`}
+function une7go(j){const s=$(".une7");if(!s)return;const n=+s.dataset.n;st.ui.ev=(j+n)%n;s.outerHTML=uneEvts()}
+setInterval(()=>{const s=$(".une7");if(!s||document.hidden||!$("#modal").hidden||s.matches(":hover"))return;if(+s.dataset.n>1)une7go((st.ui.ev||0)+1)},8000);
+document.addEventListener("click",e=>{const d=e.target.closest('[data-x="une7"]');if(d){e.stopPropagation();une7go(+d.dataset.i)}},true);
+// la page d'un événement : son texte, ses dates, et les œuvres concernées (comme une page de festival ou de soldes sur Steam)
+V.evenement=a=>{const e=(window._evts||[]).find(x=>x.id===a);if(!e)return`<div class="wrap pagein">${hd("NX · ÉVÉNEMENT","Cet événement est terminé")}<p>Il n'est plus en ligne. <a href="#home">Revenir au Magasin</a></p></div>`;
+ const O=(e.oeuvres||[]).map(id=>W.find(w=>w.id===id)).filter(Boolean);const fin=e.au?new Date(e.au).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"";
+ return`<div class="wrap pagein"><section class="une7 page"><div class="une7-b" style="${evtBg(e)}"><span class="nxk">${EVT_NOM[e.type]||"ÉVÉNEMENT"} · NEXUS${e.du?` · DU ${new Date(e.du).toLocaleDateString("fr-FR",{day:"numeric",month:"long"}).toUpperCase()}`:""}${fin?` AU ${fin.toUpperCase()}`:""}</span><h2>${esc(e.titre)}</h2><p>${esc(e.accroche||"")}</p>${e.remise?`<b class="une7-r">jusqu'à −${e.remise} %</b>`:""}</div></section>
+ ${e.texte?`<div class="evt-texte">${esc(e.texte).split(/\n{2,}/).map(p=>`<p>${p.replace(/\n/g,"<br>")}</p>`).join("")}</div>`:""}
+ ${O.length?`${hd("NX · "+(EVT_NOM[e.type]||"ÉVÉNEMENT"),e.type==="promotion"?"Les œuvres en promotion":e.type==="festival"?"Les œuvres du festival":"Les œuvres concernées")}<div class="evt-grille">${O.map(ocard).join("")}</div>`:""}</div>`};
+ROUTES4.push("evenement");NXR.evenement="NX · ÉVÉNEMENT";
+/* --- La Vision : pourquoi Station Nexus existe, racontée par Mina (hors des Stations, au Marketplace) --- */
+const MINA_F=e=>"../portraits/equipe/mina/"+e+".png";
+function minaDit(e,t){return`<figure class="vis-mina"><img src="${MINA_F(e)}" alt="" onerror="this.style.display='none'"><figcaption><span class="nxk">MINA AKAMI · L'HÔTESSE</span><p>${t.replace(/\*([^*]+)\*/g,'<em>$1</em>')}</p></figcaption></figure>`}
+V.vision=()=>`<div class="wrap pagein vis">
+ <section class="vis-hero"><span class="nxk">NX · LA VISION</span><h1>Ici, une œuvre garde le nom<br>de celle ou celui qui l'a faite.</h1><p>Station Nexus, c'est le Steam de l'art : l'endroit où un artiste et son public se rencontrent, et où l'argent circule entre eux, sans personne au milieu.</p></section>
+ ${minaDit("sourire","Bienvenue. *elle lisse sa veste* Je vous raconte d'où nous venons, et où nous allons. Prenez votre temps : c'est la seule visite où je ne regarde pas l'heure.")}
+ <section class="vis-s"><span class="nxk">01 · LA NAISSANCE</span><h2>Avant, il y avait le Flux</h2>
+  <p>Dans notre histoire, les œuvres se sont mises à circuler sans leurs noms. Copiées, découpées, remontées, jusqu'à ce que plus personne ne sache qui les avait faites. On appelle ça l'Effacement. Les Stations sont nées après : des maisons-coffres où chaque œuvre garde son nom.</p>
+  <p>Dans la vraie vie, ce n'est pas si différent. Des artistes publient partout, et ne possèdent rien : ni leur public, ni leur vitrine, ni le lien avec ceux qui les aiment. Station Nexus est née de là, d'un créateur qui voulait une maison pour ses univers, et la même maison pour les autres.</p></section>
+ ${minaDit("serieuse","Pendant le Grand Noir, je passais les œuvres d'une Station à l'autre, à pied. Chaque ticket de mon album est une Station sauvée. *un temps* Ce site, c'est la même chose. En moins fatigant pour les jambes.")}
+ <section class="vis-s"><span class="nxk">02 · CE QU'ON CONSTRUIT</span><h2>Une Station, pas une page de profil</h2>
+  <div class="vis-g"><div><b>Une maison</b><p>Chaque artiste a sa Station : son univers entier, ses histoires, ses films, sa musique, rangés comme il le veut. On ne fait pas défiler des vignettes : on entre dans un monde.</p></div>
+  <div><b>Un lien direct</b><p>Acheter une œuvre, s'abonner à une Station, soutenir un projet : du public à l'artiste, en direct. Ce que vous achetez est à vous, dans votre bibliothèque, partout.</p></div>
+  <div><b>Une équipe</b><p>Sayuri garde les portes, Rei fait tourner l'Atelier, Élise invente les outils, Inès présente les œuvres, et moi, je fais venir le public. Nous sommes là pour l'artiste, pas l'inverse.</p></div></div></section>
+ ${minaDit("heureuse","Et vous, dans tout ça ? Vous êtes la partie la plus importante. Une Station qu'on visite reste allumée. *elle sourit, pour de vrai* C'est aussi simple que ça.")}
+ <section class="vis-s"><span class="nxk">03 · CE QUI ARRIVE</span><h2>La suite du voyage</h2>
+  <ul class="vis-l"><li><b>Le voyage entre les Stations</b> : un spatioport, des visas, des cartes de résident, et une Équipe qui vous reconnaît d'une Station à l'autre.</li>
+  <li><b>Les galeries</b> : des salles d'exposition en 2D, pour la peinture, l'illustration, la photo.</li>
+  <li><b>Les festivals du Nexus</b> : des semaines entières pour découvrir des artistes, comme les grands festivals de jeux.</li>
+  <li><b>Les chasses</b> : quand le Black Gate attaquera plusieurs Stations, on se défendra ensemble, en créant.</li></ul></section>
+ <section class="vis-s vis-pacte"><span class="nxk">04 · LE PACTE</span><h2>Trois promesses</h2>
+  <ol><li>Une œuvre garde toujours le nom de celle ou celui qui l'a faite.</li><li>Personne de l'Équipe ne vous demandera jamais de payer dans une conversation, ni votre mot de passe.</li><li>Ce qui compte ici, ce sont les œuvres. Tout le reste est là pour qu'on les trouve.</li></ol></section>
+ ${minaDit("sourire","Voilà. Vous savez tout. Ou presque : le reste, c'est à vous de l'écrire, avec les artistes. *elle referme son carnet* On commence par une Station ?")}
+ <div class="vis-cta"><button class="btn big" data-go="creators">Découvrir les Stations</button><button class="btn" data-go="home">Revenir au Magasin</button></div>
+</div>`;
+ROUTES4.push("vision");NXR.vision="NX · LA VISION";
 function une6(){const d=new Date(),md=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),dans=(a,b)=>a<=b?md>=a&&md<=b:md>=a||md<=b;
  const J=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5),fen=(per,du,dec)=>{const k=(J+dec)%per;return k<du?{ouvert:1,reste:du-k}:{ouvert:0,dans:per-k}};
  const fete=dans("12-31","01-02")?["Le nouvel an","Bonne année : des confettis dans toutes les Stations, et des résolutions à tirer chez Rei."]:dans("12-15","12-30")?["Les fêtes de fin d'année","La neige tombe sur le Nexus. Le réveillon de l'Équipe se prépare au Marketplace, et chaque décembre, le grand froid guette les Stations où rien ne se crée."]:dans("12-01","12-14")?["Le grand froid","Chaque décembre, le Black Gate refroidit les Stations où rien ne se crée. Créer trois jours de suite, c'est ce qui les garde au chaud."]:dans("10-25","11-01")?["Halloween","La nuit où le Black Gate sort. On se déguise en eux pour leur faire peur."]:dans("07-05","08-25")?["Les grandes vacances","Les visiteurs restent plus longtemps. La meilleure saison pour une œuvre."]:dans("09-01","09-08")?["La rentrée","Des cahiers neufs. Tout est neuf, rien n'est encore raté."]:dans("03-20","04-10")?["Le printemps","Des pétales sur le Nexus, et des œufs cachés près des œuvres."]:["Le Nexus","Les Stations s'allument une à une. Chaque visite en garde une allumée."];
@@ -1982,10 +2041,11 @@ function une6(){const d=new Date(),md=String(d.getMonth()+1).padStart(2,"0")+"-"
  const C=[["NX · ÉVÉNEMENT",fete[0],fete[1],""],
   ["NX · RENDEZ-VOUS","Le marché de minuit",mm.ouvert?`Ouvert encore ${mm.reste} nuit${mm.reste>1?"s":""} : des artistes de passage, des œuvres qu'on ne revoit jamais.`:`Une fois par mois, le Marketplace ouvre la nuit. Prochaine ouverture dans ${mm.dans} jours.`,""],
   ["NX · RENDEZ-VOUS","La nuit des lanternes",ln.ouvert?`Ce soir et encore ${ln.reste-1} nuit${ln.reste>2?"s":""} : une lanterne à chaque hublot.`:`Tout le Nexus allume des lanternes. Dans ${ln.dans} jours.`,""],
+  ["NX · LA VISION","Pourquoi Station Nexus existe","Mina raconte la naissance des Stations, ce qu'on construit, et ce qui arrive.",'data-go="vision"'],
   ["NX · NEXUS SHOP","Le Carnet a un poids","De la pelure qui vole au presque carton qui claque : choisis le grammage de tes pages.",'data-go7="@nshop"']];
  if(promo)C.splice(1,0,["NX · PROMOTIONS",`${promo} œuvre${promo>1?"s":""} en promotion`,"En ce moment, sur le Marketplace : le bon moment pour soutenir un artiste.",""]);
- return`<section class="une6" aria-label="La une du Nexus"><div class="une6-h"><span class="nxk">LA UNE DU NEXUS</span><small>Les fêtes, les rendez-vous, les nouveautés</small></div><div class="une6-g">${C.slice(0,4).map(c=>`<article class="une6-c" ${c[3]}${c[3]?' role="button" tabindex="0"':""}><span class="nxk">${c[0]}</span><b>${esc(c[1])}</b><p>${esc(c[2])}</p></article>`).join("")}</div></section>`}
-V.home=a=>_home4(a).replace(/<section class="hero4[\s\S]*?<\/section>/,une5()+une6());
+ return`<section class="une6" aria-label="La une du Nexus"><div class="une6-h"><span class="nxk">LA UNE DU NEXUS</span><small>Les fêtes, les rendez-vous, les nouveautés</small></div><div class="une6-g">${C.slice(0,5).map(c=>`<article class="une6-c" ${c[3]}${c[3]?' role="button" tabindex="0"':""}><span class="nxk">${c[0]}</span><b>${esc(c[1])}</b><p>${esc(c[2])}</p></article>`).join("")}</div></section>`}
+V.home=a=>_home4(a).replace(/<section class="hero4[\s\S]*?<\/section>/,uneEvts()+une5()+une6());
 
 /* --- Fiche : la jaquette, et l'objet 3D seulement sur demande --- */
 const _oeuvre4=V.oeuvre;
@@ -2653,7 +2713,7 @@ const _vault11=vaultHTML;vaultHTML=function(L,mine=true){const h=_vault11(L,mine
  document.body.insertAdjacentHTML("afterbegin",`<div id="test11"><button data-x="mkt-back">↩ Revenir dans ma Station</button><span>Privé : toi seul vois le Marketplace pour l'instant</span></div>`);
  S.brichel.real=true;
  const FMT=c=>{const f=(c.object_format||"").toLowerCase();if(f)return f==="vinyle"?"vinyle":f==="vhs"?"vhs":"livre";const t=c.launch_type;return t==="film"||t==="episodes"?"vhs":"livre"};
- if(API)fetch(API+"/settings").then(r=>r.ok?r.json():null).then(s=>{if(s&&/^(futur|peinture|cozy|fantasy|dark)$/.test(s.materialize||""))S.brichel.mat=s.materialize;if(s&&s.materialize_img)window._matImg=String(s.materialize_img)}).catch(()=>{});
+ if(API)fetch(API+"/settings").then(r=>r.ok?r.json():null).then(s=>{if(s&&/^(futur|peinture|cozy|fantasy|dark)$/.test(s.materialize||""))S.brichel.mat=s.materialize;if(s&&s.materialize_img)window._matImg=String(s.materialize_img);if(s&&Array.isArray(s.evenements_nexus)){window._evts=s.evenements_nexus;if(location.hash.slice(1)===""||location.hash==="#home")try{render()}catch(_){}}}).catch(()=>{});
  if(API)Promise.all([fetch(API+"/creations").then(r=>r.ok?r.json():[]),fetch(API+"/categories").then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([L,cats])=>{
   if(!Array.isArray(L)||!L.length)return;
   const lab=k=>(cats.find(c=>c.key===k)||{}).label||k||"Œuvre";

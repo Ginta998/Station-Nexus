@@ -9,14 +9,19 @@ export function convertir(p) {
     id: p.id, _perso: true, type: p.type || "secondaire", titre: p.titre, resume: p.resume, quand: p.quand || "", temp: p.temp || undefined,
     recompense: p.recompense && p.recompense.type !== "aucune" ? p.recompense : { type: "aucune", souvenir: (p.recompense || {}).souvenir || "" },
     need: (m) => (!c.who || ((m.talks || {})[c.who] || 0) >= (c.n || 0)) && (!c.apres || fini(m, c.apres)),
-    steps: (p.steps || []).map((st) => {
-      const L = st.lignes || []; const nodes = {};
+    steps: (p.steps || []).map((st, si) => {
+      const L = st.lignes || []; const nodes = {}; const R = (st.reponses || []).map((r) => (typeof r === "string" ? { me: r, say: "" } : r));
+      // une réplique peut changer selon un choix passé (si : { q: quête, c: réponse }) ; sinon, sa variante
+      const dit = (l) => (l.si && l.si.q ? (c, m) => ((((m || {}).qc || {})[l.si.q]) === String(l.si.c) ? l.say : (l.sinon || l.say)) : l.say);
       L.forEach((l, i) => {
         const k = "l" + i; const last = i === L.length - 1;
-        nodes[k] = { who: l.who || st.who, expr: l.expr || "neutre", say: l.say, ...(l.ici ? { ici: true } : {}) };
+        nodes[k] = { who: l.who || st.who, expr: l.expr || "neutre", say: dit(l), ...(l.ici ? { ici: true } : {}) };
         if (last) { nodes[k].fin = true; nodes[k].next = "@start"; }
-        else if (i === L.length - 2 && (st.reponses || []).length) nodes[k].choices = st.reponses.map((r) => ({ me: r, go: "l" + (i + 1) }));
-        else nodes[k].next = "l" + (i + 1);
+        else if (i === L.length - 2 && R.length) {
+          // chaque réponse est retenue (eq:q:<quête>:<n°>) et peut avoir sa propre réplique avant la dernière
+          nodes[k].choices = R.map((r, ri) => ({ me: r.me, act: `eq:q:${p.id}:${ri}`, go: r.say ? `r${ri}` : "l" + (i + 1) }));
+          R.forEach((r, ri) => { if (r.say) nodes[`r${ri}`] = { who: st.who, expr: l.expr || "neutre", say: r.say, next: "l" + (i + 1) }; });
+        } else nodes[k].next = "l" + (i + 1);
       });
       return { who: st.who, where: LIEUX_HOTE[st.who] || ["station"], nodes: { a: { ...nodes.l0 }, ...Object.fromEntries(Object.entries(nodes).filter(([k]) => k !== "l0")) } };
     }),

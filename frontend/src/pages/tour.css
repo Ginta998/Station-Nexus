@@ -231,3 +231,5 @@
 .tqe-rep{display:flex;gap:6px;align-items:center}.tqe-rep span{font:500 10px var(--font-mono);color:var(--brand)}.tqe-rep input{flex:1}
 .tqe-x{background:none;border:0;color:var(--text-secondary);cursor:pointer;font-size:14px;padding:6px}
 @media (max-width:720px){.tqe-ligne{grid-template-columns:1fr 1fr}.tqe-ligne textarea{grid-column:1/-1}}
+.tev-oeuvres{display:flex;flex-wrap:wrap;gap:5px;max-height:200px;overflow:auto}.tev-oeuvres button{padding:6px 10px;background:none;border:1px solid rgba(var(--tc-ink-rgb),.24);color:var(--text-secondary);font:400 13px "Lexend",system-ui,sans-serif;cursor:pointer}.tev-oeuvres button.on{border-color:var(--brand);color:var(--text-primary);background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.tqe-repb{display:flex;flex-direction:column;gap:4px;padding-left:14px;border-left:2px solid var(--brand)}.tqe-si{grid-column:1/-1;font-size:12px;color:var(--text-secondary)}.tqe-si summary{cursor:pointer}

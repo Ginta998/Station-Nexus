@@ -79,6 +79,9 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
   const choose = (c) => { setPaused(false); playVoix(who, "choix"); if (c.act) act(fn(c.act)); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
+  // trop de réponses cachent ce qu'elle dit : au-delà de cinq, les trois premières, « Autre chose… » et la dernière (pour partir)
+  const [deplie, setDeplie] = useState(false); const plie = choices.length > 5;
+  useEffect(() => { setDeplie(false); }, [node]);
   const hist = useRef([]); // les répliques passées, pour revenir en arrière
   const [paused, setPaused] = useState(false); const [run, setRun] = useState(0);
   const more = () => { setPaused(false); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); const nx = fn(N.next); if (nx == null) { onClose && onClose(); return; } hist.current.push({ n: node, log }); setNode(nx); };
@@ -119,7 +122,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
         {N.carte.recompense && N.carte.recompense.type !== "aucune" && <div className="eq-qrec"><span>RÉCOMPENSE</span><em>{SORTES[N.carte.recompense.type]}</em><strong>{nomDe(N.carte.recompense)}</strong></div>}
       </div>}
       {!me && done && choices.length > 0 && <div className="eq-choices">
-        {choices.map((c, i) => <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{adapt(fn(c.me), who)}</button>)}
+        {choices.map((c, i) => (plie && !deplie && i >= 3 && i < choices.length - 1) ? null : <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{adapt(fn(c.me), who)}</button>).flatMap((b, i) => (plie && !deplie && i === choices.length - 1 ? [<button key="autre" className="eq-autre" onClick={() => setDeplie(true)} data-testid={`${testid}-autre`}><span aria-hidden="true">▸</span>Autre chose…</button>, b] : [b]))}
 
       </div>}
     </div>

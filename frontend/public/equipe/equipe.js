@@ -217,13 +217,17 @@
         V.set(expr, false); o.onMood && o.onMood(spk === who ? expr : "sourire", false);
         var cs = (N.choices || []).filter(function (c) { return !c.if || c.if(ctx); });
         if (cs.length && hist.length > 1) ch.appendChild(ctlRow());
-        if (cs.length) cs.forEach(function (c) {
+        // trop de réponses cachent ce qu'elle dit : au-delà de cinq, les trois premières, « Autre chose… » (qui déplie le reste), et la dernière (pour partir)
+        var plie = cs.length > 5;
+        if (cs.length) cs.forEach(function (c, ci) {
           var bt = document.createElement("button"); bt.innerHTML = "<span>▸</span>" + esc(adapt(fn(c.me, ctx), who));
+          if (plie && ci >= 3 && ci < cs.length - 1) { bt.hidden = true; bt.className = "nxq-plus"; }
           bt.onclick = function () { if (c.act) act(fn(c.act, ctx)); ch.innerHTML = "";
             var q = document.createElement("p"); q.className = "nxq-me"; log.appendChild(q); trim(); var me = adapt(fn(c.me, ctx), who), go = fn(c.go, ctx);
             type(q, me, 12, function (s) { return "<span>TOI</span>" + esc(s); }, function () { later(function () { if (go == null) o.onClose && o.onClose(); else show(go); }, 260); }); };
           ch.appendChild(bt);
         });
+        if (plie) { var mo = document.createElement("button"); mo.className = "nxq-autre"; mo.innerHTML = "<span>▸</span>Autre chose…"; mo.onclick = function () { [].slice.call(ch.querySelectorAll(".nxq-plus")).forEach(function (x) { x.hidden = false; }); mo.remove(); }; ch.insertBefore(mo, ch.lastElementChild); }
         else if (N.next) {
           // la suite vient après le temps de lire ; toucher la réplique (ou ❚❚) met en pause, ◂◂ revient, ▸▸ passe
           var wait = readMs(line), nx = fn(N.next, ctx), t = null, paused = false, w = document.createElement("i"); w.className = "nxq-wait"; p.appendChild(w);

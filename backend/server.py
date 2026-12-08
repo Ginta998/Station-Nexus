@@ -607,6 +607,28 @@ class SiteSettings(BaseModel):
                     and re.fullmatch(r"[a-z0-9_\-]{0,80}", str(r.get("id") or "")):
                 out[k] = {"type": r["type"], "id": str(r.get("id") or "")}
         return out
+    # la une du Nexus (Marketplace) : les événements de la Station, façon Steam (promotions, festivals, annonces), réglés dans la tour
+    evenements_nexus: List[Dict[str, Any]] = Field(default_factory=list)
+
+    @field_validator("evenements_nexus")
+    @classmethod
+    def _evts(cls, v):
+        txt = lambda x, n: re.sub(r"[<>]", "", str(x or ""))[:n]
+        out = []
+        for e in list(v or [])[:40]:
+            if not isinstance(e, dict) or not re.fullmatch(r"ev_[a-z0-9_]{1,30}", str(e.get("id") or "")):
+                continue
+            img = str(e.get("image") or "")
+            out.append({"id": e["id"], "actif": bool(e.get("actif", True)),
+                        "type": e.get("type") if e.get("type") in ("promotion", "festival", "annonce") else "annonce",
+                        "titre": txt(e.get("titre"), 90) or "Sans titre", "accroche": txt(e.get("accroche"), 160), "texte": txt(e.get("texte"), 3000),
+                        "image": img if re.fullmatch(r"(https://[^\s\"'<>]{1,600}|/api/[^\s\"'<>]{1,300})", img) else "",
+                        "couleur": e.get("couleur") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(e.get("couleur") or "")) else "#e2453a",
+                        "du": e.get("du") if re.fullmatch(r"\d{4}-\d\d-\d\d", str(e.get("du") or "")) else "",
+                        "au": e.get("au") if re.fullmatch(r"\d{4}-\d\d-\d\d", str(e.get("au") or "")) else "",
+                        "remise": max(0, min(90, int(e.get("remise") or 0))),
+                        "oeuvres": [str(x)[:60] for x in list(e.get("oeuvres") or [])[:60] if re.fullmatch(r"[\w-]{1,60}", str(x))]})
+        return out
     # les quêtes créées par l'admin dans la tour de contrôle (même moteur que les autres) : on garde la forme, on borne tout, on retire le HTML
     quetes_perso: List[Dict[str, Any]] = Field(default_factory=list)
 
@@ -625,12 +647,21 @@ class SiteSettings(BaseModel):
             for st in list(q.get("steps") or [])[:8]:
                 if not isinstance(st, dict) or st.get("who") not in HOTES:
                     continue
+                def _si(x):  # une réplique qui change selon un choix passé : {q: quête, c: numéro de la réponse}
+                    if isinstance(x, dict) and re.fullmatch(r"[a-z0-9_]{1,40}", str(x.get("q") or "")):
+                        return {"q": x["q"], "c": str(x.get("c") or "0")[:4]}
+                    return None
                 lignes = [{"who": l.get("who") if l.get("who") in EQ else st["who"], "expr": l.get("expr") if l.get("expr") in EXPR else "neutre",
-                           "say": txt(l.get("say"), 1500), "ici": bool(l.get("ici"))}
+                           "say": txt(l.get("say"), 1500), "ici": bool(l.get("ici")), "si": _si(l.get("si")), "sinon": txt(l.get("sinon"), 1500)}
                           for l in list(st.get("lignes") or [])[:20] if isinstance(l, dict) and str(l.get("say") or "").strip()]
                 if not lignes:
                     continue
-                reps = [txt(r, 200) for r in list(st.get("reponses") or [])[:3] if str(r or "").strip()]
+                # les réponses : un texte (« TOI »), et la réplique qui y répond (facultative) ; le choix est retenu pour la suite
+                reps = []
+                for r in list(st.get("reponses") or [])[:3]:
+                    me, rs = (r.get("me"), r.get("say")) if isinstance(r, dict) else (r, "")
+                    if str(me or "").strip():
+                        reps.append({"me": txt(me, 200), "say": txt(rs, 1500)})
                 steps.append({"who": st["who"], "lignes": lignes, "reponses": reps})
             if not steps:
                 continue

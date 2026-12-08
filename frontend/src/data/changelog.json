@@ -1,6 +1,22 @@
 {
- "version": "1.6.3",
+ "version": "1.6.4",
  "patches": [
+  {
+   "v": "1.6.4",
+   "date": "2026-12-08",
+   "title": "La une des événements, la Vision, et des quêtes qui bifurquent",
+   "groups": {
+    "Nouveau": [
+     "La une du Nexus, comme sur Steam : les événements de la Station (promotions, festivals, annonces) passent en tête du Marketplace, avant les artistes à découvrir. Un clic ouvre leur page : le texte, les dates, les œuvres concernées. Ils se créent dans la tour › Une du Nexus et disparaissent seuls hors de leurs dates.",
+     "La Vision, au Marketplace : Mina raconte pourquoi Station Nexus existe (la naissance, ce qu'on construit, ce qui arrive, le pacte). Elle y mène depuis sa bulle (« Racontez-moi la Station ») et depuis la une.",
+     "L'éditeur de quêtes bifurque : chaque réponse peut avoir sa propre réplique, le choix est retenu, et une réplique plus loin (dans cette quête ou une autre) peut changer selon ce qu'on a répondu."
+    ],
+    "Amélioré": [
+     "Quand il y a trop de réponses, la bulle en montre trois, « Autre chose… » et la dernière : on voit enfin ce qu'elle dit.",
+     "Quand Mina présente l'Équipe, elle appelle chacune à l'oreillette pour qu'elle dise un mot."
+    ]
+   }
+  },
   {
    "v": "1.6.3",
    "date": "2026-12-08",
