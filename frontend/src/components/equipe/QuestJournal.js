@@ -29,7 +29,7 @@ export default function QuestJournal() {
         {!ec.length && <p className="qj-empty">Aucune quête en cours.</p>}
         {ec.map((x) => { const st = x.steps[q[x.id]]; const pa = !!p[x.id]; return (
           <div key={x.id} className={"qj-q" + (pa ? " pause" : "")} data-testid={`qj-${x.id}`}>
-            <b>{x.titre}{x.type === "secondaire" ? " · secondaire" : ""}</b>
+            <b>{x.titre}{x.type === "secondaire" ? " · secondaire" : x.type === "artefact" ? " · artefact d'Élise" : x.type === "tutoriel" ? " · apprendre" : ""}</b>
             <p>{pa ? "En pause. Elle t'attend : reprends-la quand tu veux." : `Prochaine étape : aller voir ${nom(st.who)}, ${OU[st.where[0]] || "dans la Station"}.`}</p>
             <div className="qj-bar"><i style={{ width: `${Math.round((q[x.id] / x.steps.length) * 100)}%` }} /></div>
             <div className="qj-row">{rec(x)}<button onClick={() => questPause(x.id, !pa)} data-testid={`qj-pause-${x.id}`}>{pa ? "Reprendre" : "Mettre en pause"}</button></div>

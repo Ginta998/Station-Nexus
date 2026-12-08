@@ -18,8 +18,8 @@ export default function EquipeReglages() {
   const setPref = (v) => { try { localStorage.setItem("sx_cb_hidden", v ? "1" : "0"); } catch (_) { /* rien */ } setHidden(v); window.dispatchEvent(new Event("sx-cb-pref")); };
   const [voix, setVoixV] = useState(() => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : +v; } catch (_) { return 1; } });
   const setVoix = (v) => { try { localStorage.setItem("sx_voix", String(v)); } catch (_) { /* rien */ } setVoixV(v); playVoix("rei", "heureuse"); };
-  const [inc, setIncV] = useState(() => { try { return localStorage.getItem("sx_incursions") !== "off"; } catch (_) { return true; } });
-  const setInc = (v) => { try { localStorage.setItem("sx_incursions", v ? "on" : "off"); } catch (_) { /* rien */ } setIncV(v); window.dispatchEvent(new Event("nx-incursion")); };
+  const [inc, setIncV] = useState(() => { try { return localStorage.getItem("sx_incursions") || "on"; } catch (_) { return "on"; } });
+  const setInc = (v) => { try { localStorage.setItem("sx_incursions", v); } catch (_) { /* rien */ } setIncV(v); window.dispatchEvent(new Event("nx-incursion")); };
   const on = settings ? settings.cosmic_bunny_enabled !== false : true;
   const setGlobal = async (v) => { await updateSettings({ ...settings, cosmic_bunny_enabled: v }); refetch(); toast.success(v ? "L'Équipe accueille de nouveau tes visiteurs" : "L'Équipe ne s'affiche plus pour tes visiteurs"); };
   return (
@@ -36,8 +36,8 @@ export default function EquipeReglages() {
         <input type="checkbox" checked={!hidden} onChange={(e) => setPref(!e.target.checked)} data-testid="eqr-show" /></label>
       <label className="eqr-row"><span>Leur voix <small>Un petit son doux pendant qu'elles parlent, et quand elles sont surprises ou contentes. Suit le volume de la Station.</small></span>
         <select value={String(voix)} onChange={(e) => setVoix(+e.target.value)} data-testid="eqr-voix"><option value="0">Coupée</option><option value="0.6">Discrète</option><option value="1">Normale</option><option value="1.4">Plus présente</option></select></label>
-      <label className="eqr-row"><span>Les incursions des Effaceurs <small>Après certaines quêtes, un Effaceur vient parfois, à son heure, vider ta Station de sa couleur. Trois gestes de création le chassent. Toi seul le vois : tes visiteurs voient ta Station normale.</small></span>
-        <select value={inc ? "on" : "off"} onChange={(e) => setInc(e.target.value === "on")} data-testid="eqr-incursions"><option value="on">Elles viennent</option><option value="off">Jamais</option></select></label>
+      <label className="eqr-row"><span>Les Effaceurs du Black Gate <small>Les antagonistes de la Station : leurs incursions (la couleur s'en va, la musique se retourne), leurs passages et leurs questions. Pour l'artiste comme pour le public. Tu peux garder l'histoire sans leurs visages, ou tout couper.</small></span>
+        <select value={inc} onChange={(e) => setInc(e.target.value)} data-testid="eqr-incursions"><option value="on">Ils viennent</option><option value="sans_visage">Ils viennent, sans leurs visages</option><option value="off">Jamais</option></select></label>
       {isAdmin && <label className="eqr-row"><span>L'Équipe pour mes visiteurs <small>Désactivée, elle n'apparaît plus pour personne sur ta Station.</small></span>
         <input type="checkbox" checked={on} onChange={(e) => setGlobal(e.target.checked)} data-testid="eqr-global" /></label>}
     </div>

@@ -1,6 +1,25 @@
 {
- "version": "1.5.9",
+ "version": "1.6.0",
  "patches": [
+  {
+   "v": "1.6.0",
+   "date": "2026-12-08",
+   "title": "Les quêtes d'Élise, et l'Ordre du Black Gate",
+   "groups": {
+    "Nouveau": [
+     "Les quêtes d'artefacts, façon quêtes de guilde : pour chaque artefact, une quête « Forge » (Élise le fabrique dans son labo et guide à l'oreillette, Rei l'installe à l'Atelier, la récompense est l'artefact) et une quête « Apprendre » (chaque étape avance quand tu l'as vraiment fait). Pour commencer : le Carnet (grammage, première page, publier) et le Manuscrit (première ligne, trois séances d'écriture).",
+     "Les Effaceurs te parlent directement : Vesper te dit que tu n'as pas le temps et propose de garder tes heures, Nemor défend la moyenne de toutes les œuvres, Silence promet d'arrêter la douleur, Lazare ne pose qu'une question, Blanc-Seing veut savoir ce que ça fait d'avoir un nom. L'Équipe intervient quand ça devient dangereux. Le public a aussi sa question (Nemor).",
+     "Silence coud la bouche de Rei : fais du bruit ou lis-lui un de ses poèmes pour défaire le fil.",
+     "Pendant une incursion qui monte, la musique de la Station passe à l'envers, ralentie et distordue, comme une bande qu'on rembobine. Elle revient quand l'Effaceur part.",
+     "Le logo du Black Gate, sur leurs incursions."
+    ],
+    "Amélioré": [
+     "Les Effaceurs forment l'Ordre du Black Gate : des antagonistes qui veulent reprendre la Station, en chasser l'Équipe et y installer leur ordre. Blanc-Seing, la Première, est la mère de Sayuri et Rei, et ne se souvient pas d'elles.",
+     "Paramètres › Équipe : « Ils viennent », « Ils viennent, sans leurs visages » (le logo à la place), ou « Jamais ». Pour l'artiste comme pour le public.",
+     "Tour › Nouveautés : chaque quête d'artefact se lance tout de suite ; les débats sont marqués."
+    ]
+   }
+  },
   {
    "v": "1.5.9",
    "date": "2026-12-08",

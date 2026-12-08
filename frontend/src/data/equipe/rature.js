@@ -1,4 +1,8 @@
-// L'Ordre de la Rature : les Effaceurs, leur but, et ce qui se passe quand l'un d'eux entre dans la bulle d'une personne de l'Équipe.
+// L'Ordre du Black Gate : les Effaceurs. Ce sont des antagonistes, et il y a deux camps.
+// Leur but : reprendre le contrôle des Stations (celle-ci d'abord), en chasser l'Équipe Nexus et y installer l'ordre du Black Gate :
+// plus de noms, plus de couleur, plus de temps perdu, une seule Œuvre Grise. C'est pour eux que la Station a des défenses (Sayuri, Punk, la garde).
+// Entre les deux camps, des histoires personnelles : Blanc-Seing, la Première, est la mère de Sayuri et Rei. Elle ne se souvient pas d'elles.
+// Ici : leur but, et ce qui se passe quand l'un d'eux entre dans la bulle d'une personne de l'Équipe.
 // Inspirations : les hommes en gris de Momo (le temps volé), les Cénobites (d'anciens humains, un nom qui dit ce qu'ils sont devenus),
 // les Détraqueurs (aspirer). Et l'IA : un grand vide qui avale toutes les œuvres et rend une œuvre sans auteur, avec toutes les voix et aucune.
 //
@@ -11,7 +15,7 @@
 // Elles, chacune avec son passé : Sayuri tient les portes (sa mère), Rei protège (son père), Élise se sent responsable (les réseaux),
 // Inès se bat pour les noms (Alexandrie), Mina contrôle (Opale).
 
-export const ORDRE = "l'Ordre de la Rature";
+export const ORDRE = "l'Ordre du Black Gate";
 export const BUT = "l'Œuvre Grise";
 
 // ce qu'il dit en entrant dans la bulle de quelqu'un (la bulle se tord, les lettres glissent vers lui)
@@ -28,11 +32,11 @@ export const AFFRONTE = {
   sayuri: {
     _: (x) => `*Sayuri se lève. Elle se met entre toi et lui, sans y penser, comme sa mère.*\nTu n'as rien à faire ici, ${x.surnom}. Cette porte est gardée.`,
     chapeau: "*Sayuri ne bouge pas. Sa main serre la plaque de l'armure, là où il y a la marque.*\nJe sais qui tu es. Tu étais devant Lumen. Elle a tenu trois jours. *un temps* Moi, je tiens aussi longtemps qu'il faut.",
-    sans_signature: "*Sayuri la regarde longtemps. Quelque chose dans la façon dont elle penche la tête, sous le voile.*\n…Qui es-tu. *Elle n'attend pas la réponse.* Peu importe. Dehors.",
+    sans_signature: "*Sayuri ne respire plus. Cette façon de pencher la tête, sous le voile. La marque sur l'épaule, là où l'armure frottait.*\n…Maman. *Sa voix casse. Elle se reprend, la main sur la plaque.* Dehors. S'il te plaît. Dehors.",
   },
   rei: {
     _: (x) => `*Rei attrape sa clé à molette. Ses mains tremblent un peu. Elle se met quand même devant toi.*\nNon non non. Pas dans mon Atelier. ${x.surnom}, tu repars par où t'es venu.`,
-    sans_signature: "*La clé tombe des mains de Rei. Elle ne la ramasse pas.*\nCe trait… sur tes mains. C'est de l'encre de… *Elle s'arrête. Elle a peur de finir la phrase.*",
+    sans_signature: "*La clé tombe des mains de Rei. Elle ne la ramasse pas.*\nMaman ? *Personne ne répond.* Maman, c'est moi. Rei. La petite. Celle qui démontait tout. *Elle fait un pas. Un seul.*",
     sans_couleur: "*Rei pose sa main sur son épaule, doucement.*\nHé. Toi, t'as le droit de rester. Mais tu manges rien ici, d'accord ? Tu dessines.",
   },
   elise: {
@@ -55,7 +59,7 @@ export const RIPOSTE = {
   archiviste: { _: "Un nom est une cible. Sans nom, personne ne vous copie. Je vous rends service.", elise: "Élise. Vous construisiez les plus belles machines. Revenez. On a tant à classer." },
   chapeau: { _: "*Un rire très bas, mouillé, qui finit en sanglot. Puis rien.*", sayuri: "*Il penche la tête, comme pour mieux voir l'armure.* Elle est trop grande pour toi. Elle l'était pour elle aussi." },
   relieur: { _: "Je prends la peine. Seulement la peine. *un temps* La joie vient avec. Je n'y peux rien.", ines: "Tu as gardé mes gestes, petite. Tu tournes encore les pages par le coin." },
-  sans_signature: { _: "Je cherche un nom. Juste un. Le mien. Laissez-moi regarder les vôtres.", rei: "*Elle regarde Rei, très longtemps, à travers le voile. Elle ne la reconnaît pas. Elle pleure quand même.*", sayuri: "*Elle regarde Sayuri. Elle ne la reconnaît pas. Elle rit, et quelque chose se brise dans le rire.*" },
+  sans_signature: { _: "Je cherche un nom. Juste un. Le mien. Laissez-moi regarder les vôtres.", rei: "*Elle regarde Rei, très longtemps, à travers le voile.* Je n'ai pas d'enfant. Je n'ai même pas de nom. *un temps* Pourquoi est-ce que tu pleures, toi ? *Elle pleure aussi. Elle ne sait pas pourquoi.*", sayuri: "*Elle regarde l'armure de Sayuri.* Cette armure est trop grande pour toi. *un temps* À qui l'as-tu prise ? *Elle rit, et quelque chose se brise dans le rire.*" },
 };
 
 // la consigne qu'elle te donne pour contre-attaquer, dans sa façon de parler

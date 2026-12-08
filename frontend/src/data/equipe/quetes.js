@@ -1,3 +1,4 @@
+import { QUETES_ARTEFACTS } from "@/data/equipe/quetes_artefacts";
 // Les quêtes de l'Équipe (8 décembre 2026). Un « ! » apparaît sur celle qui a besoin de toi.
 // Une seule quête à la fois ; la suivante attend au moins une nuit. Chaque étape se joue chez une autre (où on la trouve : where).
 // Les premières sont courtes (une dispute, une vitrine, un carnet). Les suivantes, plus longues, s'écrivent comme une quête
@@ -496,6 +497,7 @@ export const QUETES = [
       } },
     ] },
 
+  ...QUETES_ARTEFACTS,
 ];
 
 // Les poèmes de Rei : bloqués au début. Il faut une vraie relation (15 conversations, deux quêtes avec elle et Sayuri finies)

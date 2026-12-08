@@ -1,3 +1,4 @@
+import { setModules } from "@/lib/modulesEtat";
 import { useEffect, useRef, useState } from "react";
 import { IoSettingsOutline, IoExitOutline, IoSearch, IoExpandOutline, IoContractOutline } from "react-icons/io5";
 import { LiveBunny } from "@/components/StationLogo";
@@ -103,6 +104,7 @@ export default function AtelierApp({ onLeave }) {
   const [drop, setDrop] = useState(null);
   const [screen, setScreen] = useState(null);
   const [bunny, setBunny] = useState(false);
+  useEffect(() => { if (at.config) setModules(at.config.modules || []); }, [at.config]); // pour les quêtes d'artefacts d'Élise
   // la tour (Nouveautés) peut ouvrir la bulle de Rei pour jouer un event
   useEffect(() => { const f = () => { setBunny(false); setTimeout(() => setBunny(true), 60); }; window.addEventListener("nx-eq-ouvrir-rei", f);
     let t = 0; try { if (sessionStorage.getItem("nx-ouvrir-rei") === "1") { sessionStorage.removeItem("nx-ouvrir-rei"); t = setTimeout(f, 4500); } } catch (_) { /* rien */ }

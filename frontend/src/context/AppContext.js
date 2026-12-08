@@ -201,7 +201,7 @@ export function AppProvider({ children }) {
   const mediaActiveRef = useRef(false); // synchronous guard: immersive media (cinema) owns the audio
 
   if (!cardAudio.current && typeof Audio !== "undefined") { cardAudio.current = new Audio(); cardAudio.current.loop = true; }
-  if (!appAudio.current && typeof Audio !== "undefined") { appAudio.current = new Audio(); appAudio.current.loop = true; if (window.__NX_PREVIEW) window.__nxAppAudio = appAudio.current; }
+  if (!appAudio.current && typeof Audio !== "undefined") { appAudio.current = new Audio(); appAudio.current.loop = true; window.__nxAppAudio = appAudio.current; } // (les Effaceurs peuvent la retourner pendant une incursion)
 
   useEffect(() => { localStorage.removeItem(LS.pin); }, []);
   const tstate = useThemeState();

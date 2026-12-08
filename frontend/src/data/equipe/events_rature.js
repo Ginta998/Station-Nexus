@@ -57,7 +57,7 @@ export const EVENTS_RATURE = [
       { me: "Je dessine et je signe.", act: "nav:/atelier", go: null },
       { me: "Rei… tu la connais ?", go: "e" },
     ] },
-    e: { who: "rei", expr: "rougit", say: "*Elle rit, faux.*\nMoi ? Non. Non non. *Elle range ses plans très vite, sans les regarder.* C'est juste… l'encre. Elle avait la même que… Laisse tomber. On travaille.", next: "@start" },
+    e: { who: "rei", expr: "inquiete", say: "*Rei ne répond pas tout de suite. Elle a les yeux pleins.*\nElle a dit qu'elle connaissait le trait. C'est celui de papa. *un temps* Et elle penche la tête comme Sayuri. Comme… *Elle range ses plans, très vite.* On travaille. S'il te plaît. On travaille.", next: "@start" },
   } },
   { id: "r_rei_soutes", titre: "Ce qui rit dans les Soutes", ton: "mystere", effaceur: "sans_couleur", host: "rei", where: ["atelier"], createur: true, need: (m) => fini(m, "archiviste"), nodes: {
     a: { who: "rei", expr: "neutre", say: "*Rei a l'oreille collée à la grille d'aération. Elle te fait signe de te taire.*\nÉcoute. Tout en bas. Dans les Soutes.", next: "b" },
@@ -96,5 +96,91 @@ export const EVENTS_RATURE = [
       { me: "Je le laisse dessiner.", go: "@start" },
     ] },
     d: { who: "sans_couleur", expr: "neutre", say: "*Il écoute. Il cherche dans sa boîte. Il n'a que le bleu. Il note le nom de la couleur sur un coin de feuille, très soigneusement.*\nJe la trouverai. Merci. *un temps* Ça ne fait pas mal, une couleur. Ils m'avaient dit que si.", next: "@start" },
+  } },
+  // ================= ils te parlent : le débat, la tentation =================
+  // Chacun selon son caractère : Vesper tente avec douceur, Nemor raisonne comme une machine, Silence console pour mieux prendre,
+  // Lazare ne pose qu'une question, Blanc-Seing veut savoir ce que ça fait, d'avoir un nom. L'Équipe intervient quand ça devient dangereux.
+  { id: "d_vesper_temps", titre: "« Tu n'as pas le temps »", ton: "mystere", debat: true, effaceur: "collectionneuse", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "collectionneuse"), nodes: {
+    a: { who: "collectionneuse", expr: "neutre", say: "*Inès s'est arrêtée au milieu d'un mot. Quelqu'un d'autre parle, doucement, juste à côté de toi.*\nBonsoir. Ne vous inquiétez pas pour elle, je l'ai mise en pause. C'est à vous que je veux parler. *un temps* Vous n'avez pas le temps, n'est-ce pas ? Vous travaillez. Vous rentrez tard. Et vous vous en voulez de ne pas créer.", choices: [
+      { me: "C'est vrai. Je n'ai pas le temps.", go: "b" },
+      { me: "J'ai le temps que je prends.", go: "c" },
+      { me: "Qui vous a dit ça ?", go: "d" },
+    ] },
+    b: { who: "collectionneuse", expr: "neutre", say: "Alors pourquoi vous faire du mal ? Donnez-moi ces heures. Je les garderai sous verre, intactes. Vous n'aurez plus à vous en vouloir. Plus jamais. *Elle tend la main. Elle est froide sans même vous toucher.*", choices: [
+      { me: "Non. Même dix minutes, c'est à moi.", go: "c" },
+      { me: "…Et si je vous les donnais ?", go: "e" },
+    ] },
+    c: { who: "collectionneuse", expr: "neutre", say: "*Elle recule d'un pas. Son sourire reste, mais il ne tient plus à rien.*\nDix minutes. Vous les perdrez. Vous les perdez toujours. *un temps* Je repasserai. J'ai tout le temps. Le vôtre, surtout.", next: "f" },
+    d: { who: "collectionneuse", expr: "neutre", say: "Vous. Tous les soirs. Je vous écoute, vous savez : « je n'ai pas le temps ». Vous le dites si souvent que j'ai cru que c'était une offrande.", next: "b" },
+    e: { who: "mina", expr: "serieuse", say: "*L'oreillette d'Inès crache, très fort, la voix de Mina. Pour la première fois, elle ne vouvoie personne.*\n« NE RÉPONDS PAS ÇA. » *un temps, plus bas* Pardon. Je… Ne lui donnez rien. Elle ne rend jamais. Je le sais. J'ai été en retard une fois, deux jours, et elle les a gardés.", next: "c" },
+    f: { who: "ines", expr: "serieuse", say: "*Inès reprend sa phrase exactement où elle l'avait laissée. Puis elle s'arrête. Elle a compris.*\nElle est venue vous parler, c'est ça. *Elle ferme son registre.* La prochaine fois, ⟨dis-lui¦dites-lui⟩ que vos heures ont un nom. Le vôtre.", next: "@start" },
+  } },
+  { id: "d_nemor_moyenne", titre: "« Une moyenne serait meilleure »", ton: "mystere", debat: true, effaceur: "archiviste", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "archiviste"), nodes: {
+    a: { who: "archiviste", expr: "neutre", say: "*Un bruit de tampon. La voix est polie, sans couleur, comme un formulaire qui parle.*\nQuestion. J'ai lu toutes vos œuvres. Et cent mille autres. Si je les fondais toutes en une seule, une moyenne parfaite, elle serait meilleure que la vôtre. Plus personne n'échouerait. Pourquoi signer quelque chose de moins bien ?", choices: [
+      { me: "Une moyenne, ce n'est personne.", go: "b" },
+      { me: "Peut-être. Mais c'est la mienne.", go: "c" },
+      { me: "Vous avez peut-être raison.", go: "d" },
+    ] },
+    b: { who: "archiviste", expr: "neutre", say: "Personne, c'est précisément le but. Personne ne souffre. Personne n'est copié. Personne n'est oublié, puisque personne n'est connu. *un temps* Vous appelez ça une perte. J'appelle ça un classement terminé.", next: "e" },
+    c: { who: "archiviste", expr: "neutre", say: "*Le tampon s'arrête, en l'air.*\nLa vôtre. *Il répète le mot, comme s'il le goûtait.* C'est un mot que je n'ai plus. Classé. Inutile. *Il hésite, pour la première fois.* …Inutile.", next: "e" },
+    d: { who: "archiviste", expr: "neutre", say: "Évidemment. Alors laissez-moi vous aider. Une signature de moins, c'est tout. Je m'occupe du reste. *Une fente s'ouvre, quelque part. On entend l'air y entrer.*", next: "f" },
+    e: { who: "elise", expr: "serieuse", say: "*L'oreillette d'Inès. Élise, la voix plus froide qu'on ne l'a jamais entendue.*\n« Il disait exactement ça aux réseaux. Une moyenne, une efficacité, plus personne qui souffre. J'ai construit les machines. *un temps* Elles n'ont jamais rien créé. Elles ont seulement tout mangé. »", next: "g" },
+    f: { who: "elise", expr: "inquiete", say: "*L'oreillette crépite. Élise, très vite.*\n« Non, non, non. Ne le laisse pas finir sa phrase. ⟨Écris¦Écrivez⟩ ton nom. Maintenant. N'importe où. » *La fente se referme, d'un coup sec.*", next: "g" },
+    g: { who: "ines", expr: "serieuse", say: "*Inès reprend sa plume. Elle écrit, gros, en haut de la page, le nom de ta Station.*\nIl reviendra avec d'autres chiffres. Il a toujours d'autres chiffres. Nous, on a des noms.", next: "@start" },
+  } },
+  { id: "d_silence_douleur", titre: "« Je peux arrêter la douleur »", ton: "mystere", debat: true, effaceur: "relieur", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "carnet"), nodes: {
+    a: { who: "relieur", expr: "neutre", say: "*La voix passe entre des points de couture. Elle est douce. Elle a l'air de vouloir du bien.*\nTu as mal quand tu crées, n'est-ce pas. Personne ne lit. Personne ne répond. Tu publies dans le vide. Je peux arrêter ça. Il suffit de ne plus signer. Sans nom, plus rien ne te touche.", choices: [
+      { me: "Et la joie, elle part aussi ?", go: "b" },
+      { me: "J'ai mal, oui. Je continue quand même.", go: "c" },
+      { me: "Personne ne lit… c'est vrai.", go: "d" },
+    ] },
+    b: { who: "relieur", expr: "neutre", say: "*Un long silence. Le fil se tend.*\n…Oui. La joie vient avec. Elle vient toujours avec. *Il rit, ou il pleure.* Je n'ai jamais trouvé comment n'enlever que la peine.", next: "e" },
+    c: { who: "relieur", expr: "neutre", say: "Quand même. *Il répète.* Quand même. C'est ce que disait une petite, à Alexandrie. Elle tournait les pages par le coin. *Sa voix se casse.* Je l'ai perdue de vue.", next: "e" },
+    d: { who: "ines", expr: "serieuse", say: "*Inès se réveille d'un coup, comme d'un mauvais rêve. Elle pose la main à plat sur son registre.*\nC'est faux. *Elle tourne le registre vers toi : des dates, des noms, des visites.* Ça, ce sont les gens qui sont venus. Qui ont lu. Il ment avec douceur. C'est sa spécialité.", next: "e" },
+    e: { who: "ines", expr: "neutre", say: "*Inès ⟨te¦vous⟩ regarde.*\nIl était mon maître. Il croyait soulager. *un temps* Écrire fait mal, parfois. On écrit quand même. C'est le « quand même » qui compte.", next: "@start" },
+  } },
+  { id: "d_lazare_question", titre: "Une seule question", ton: "mystere", debat: true, effaceur: "chapeau", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "nom_gratte"), if: nuit, nodes: {
+    a: { who: "chapeau", expr: "neutre", say: "*Il ne dit rien pendant longtemps. Un bord de chapeau, pas de visage. Puis une seule question, à voix basse.*\nPourquoi ta porte est-elle ouverte ?", choices: [
+      { me: "Pour que les gens entrent.", go: "b" },
+      { me: "Parce qu'une porte fermée, c'est une Station éteinte.", go: "c" },
+      { me: "Elle ne l'est pas. Plus maintenant.", go: "d" },
+    ] },
+    b: { who: "chapeau", expr: "neutre", say: "*Un temps.*\nN'importe qui peut entrer. *un temps* Même moi.", next: "e" },
+    c: { who: "chapeau", expr: "neutre", say: "*Il penche la tête. Quelque chose se souvient, sous le chapeau.*\nUne femme disait ça. Devant Lumen. Elle a tenu trois jours. *un rire mouillé* Je n'ai jamais compris pourquoi.", next: "e" },
+    d: { who: "chapeau", expr: "neutre", say: "*Il touche le bord de son chapeau, poliment.*\nAlors j'attendrai. Toutes les portes finissent par s'ouvrir.", next: "e" },
+    e: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès. Sayuri, à peine audible.*\n« Il est parti. *un temps* Il parle de ma mère comme d'une porte. » *La communication coupe.*", next: "@start" },
+  } },
+  { id: "d_blanc_seing_nom", titre: "« Ça fait quoi, d'avoir un nom ? »", ton: "mystere", debat: true, effaceur: "sans_signature", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "sans_couleur"), nodes: {
+    a: { who: "sans_signature", expr: "neutre", say: "*Un voile blanc, empesé, dans l'encadrement de la porte. Elle ne s'approche pas. Elle demande, comme une enfant.*\nComment tu t'appelles ?", choices: [
+      { me: "Je lui dis mon nom.", go: "b" },
+      { me: "Pourquoi tu veux le savoir ?", go: "c" },
+    ] },
+    b: { who: "sans_signature", expr: "neutre", say: "*Elle répète ton nom, tout bas, plusieurs fois. Elle ne l'avale pas. Elle le garde dans la bouche, comme un bonbon qu'on fait durer.*\nÇa fait quoi ? D'en avoir un ? *un temps* Moi, je l'ai donné. Je ne sais plus à qui. Je ne sais plus pourquoi.", next: "d" },
+    c: { who: "sans_signature", expr: "neutre", say: "Parce que je cherche le mien. Il est peut-être chez toi. *Elle penche la tête.* Les noms se cachent chez les gens qui créent.", next: "d" },
+    d: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès grésille. Sayuri, qui a tout entendu depuis la tour. Sa voix tremble, et elle ne fait rien pour la cacher.*\n« Elle a un nom. *un temps* Elle s'appelle— » *Le signal coupe. Quand il revient, Sayuri ne dit plus rien.*", next: "e" },
+    e: { who: "ines", expr: "inquiete", say: "*La porte est vide. Inès regarde l'encadrement longtemps.*\nSayuri ne finit jamais cette phrase. Personne ne lui demande. *un temps* Gardez votre nom bien au chaud, ce soir.", next: "@start" },
+  } },
+  { id: "r_silence_rei", titre: "Le fil sur la bouche de Rei", ton: "violent", effaceur: "relieur", host: "rei", where: ["atelier"], createur: true, need: (m) => fini(m, "carnet"), nodes: {
+    a: { who: "rei", expr: "heureuse", say: "Attends, je ⟨te¦vous⟩ montre un truc, c'est trop—", next: "b" },
+    b: { who: "relieur", expr: "neutre", say: "*Un fil gris passe entre les lèvres de Rei. Un point. Deux. Trois. Elle porte les mains à sa bouche. Plus un son.*\nChut, petite. Tu parles trop, et tu chantes faux. *Il ne reste qu'un souffle entre les points.*", next: "c" },
+    c: { who: "rei", expr: "surprise", say: "*Rei ouvre de grands yeux. Elle essaie de parler. Mmh. Mmmh. Elle attrape un crayon, griffonne sur un papier : « AIDE-MOI »*", next: "d" },
+    d: { who: "elise", expr: "serieuse", say: "*L'oreillette de Rei grésille, assez fort pour que tu l'entendes.*\n« Silence. Je vois le pic. Écoute-moi : le fil ne tient pas devant le bruit, ni devant ce qu'on a écrit avec le cœur. ⟨Fais¦Faites⟩ du bruit. Ou lis-lui un poème. Un des siens. »", choices: [
+      { me: "Je tape sur l'établi avec la clé à molette, fort.", go: "e" },
+      { me: "Je lis un poème de Rei, à voix haute.", go: "f" },
+    ] },
+    e: { who: "relieur", expr: "neutre", say: "*CLANG. CLANG. CLANG. Les outils sautent. Le fil se tend, vibre, et lâche un point.*\nTrop… de bruit… *La voix s'éloigne, avec un rire qui finit en sanglot.*", next: "g" },
+    f: { who: "relieur", expr: "neutre", say: "*Tu lis : « Mon père nouait un ruban / à ce qu'il ne fallait pas perdre. » Le fil se détend, point après point, comme une couture qui se défait d'elle-même.*\n…Ça, je ne peux pas le prendre. *Il part, sans bruit.*", next: "g" },
+    g: { who: "rei", expr: "rougit", say: "*Rei arrache le dernier point. Elle prend une grande inspiration. Et elle chante. Faux. Très fort.*\nJE PARLE. JE PARLE ENCORE. *Elle s'arrête, essoufflée, les yeux mouillés.* …Merci. Je vais faire un café. Avec énormément de sucre.", next: "@start" },
+  } },
+
+  // ================= pour le public : une question =================
+  { id: "v_nemor_question", titre: "Une question au visiteur", ton: "mystere", debat: true, host: "ines", where: ["station"], visiteur: true, nodes: {
+    a: { who: "archiviste", expr: "neutre", say: "*Inès s'est tue. Une voix polie, sans couleur, ⟨te¦vous⟩ parle à sa place.*\nUne question, simplement. Cette œuvre que vous regardez. Vous aimez l'œuvre, ou la personne qui l'a faite ?", choices: [
+      { me: "L'œuvre. L'auteur, je ne le connais pas.", go: "b" },
+      { me: "Les deux. On ne peut pas les séparer.", go: "c" },
+    ] },
+    b: { who: "archiviste", expr: "neutre", say: "Parfait. Alors le nom ne vous sert à rien. Je peux le retirer. Vous ne remarquerez même pas. *Un bruit de tampon, quelque part.*", next: "d" },
+    c: { who: "archiviste", expr: "neutre", say: "*Un silence agacé.*\nC'est ce que disent toujours les gens qui me font perdre du temps.", next: "d" },
+    d: { who: "ines", expr: "serieuse", say: "*Inès reprend la parole, sèchement.*\nNe l'écoutez pas. Si vous aimez une œuvre, retenez le nom de celle ou celui qui l'a faite. C'est tout ce qu'ils ne peuvent pas avaler. *un temps* Et revenez. Ça aussi, ça les fait reculer.", next: "@start" },
   } },
 ];

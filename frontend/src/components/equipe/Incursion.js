@@ -4,9 +4,10 @@ import { useLocation } from "react-router-dom";
 import { mem, memSave, adapt } from "@/components/equipe/memoire";
 import { INCURSIONS, GESTES, BESOIN, dansFenetre } from "@/data/equipe/incursions";
 import { ABSENCE } from "@/data/equipe/rature";
+import { BLACKGATE_URL } from "@/data/equipe/blackgate";
 import { setIncursion, modeEssai, essaiRapide } from "@/lib/incursionEtat";
 import { EQUIPE, faceUrl } from "@/data/equipe";
-import { playVoix, presenceEffaceur } from "@/lib/sound";
+import { playVoix, presenceEffaceur, musiqueEnvers } from "@/lib/sound";
 import "@/components/equipe/equipe.css";
 import "@/components/equipe/quetes.css";
 
@@ -112,6 +113,9 @@ export default function Incursion() {
   }, [x, fin]);
   // leur présence : un grave qui bat, un souffle qui inspire, tant qu'ils sont là
   useEffect(() => { if (!x || fin) return undefined; const stop = presenceEffaceur(x.ennemi); return () => stop(); }, [x, fin]);
+  // dès que ça monte (ou dès l'arrivée en accéléré), la musique de la Station se retourne ; elle revient quand il part
+  useEffect(() => { if (x && !fin && (stade >= 1 || modeEssai())) musiqueEnvers(true); else musiqueEnvers(false); }, [x, fin, stade]);
+  useEffect(() => () => { musiqueEnvers(false); }, []);
   if (!realAdmin || !x) return null;
   const couleur = fin ? 1 : n / BESOIN;
   const plusTard = () => { const m = mem(); m.incS = Date.now() + 3600e3; memSave(m); try { ["nx-inc-force", "nx-inc-test", "nx-inc-vite"].forEach((k) => sessionStorage.removeItem(k)); } catch (_) { /* rien */ } setX(null); };
@@ -126,7 +130,7 @@ export default function Incursion() {
         <span className="inc-f"><img src={faceUrl(x.ennemi)} alt="" /></span>
       </button>
       {ouvert && <div className="inc-txt">
-        <small>{fin ? "INCURSION REPOUSSÉE" : "INCURSION · " + x.lieu.toUpperCase()}</small>
+        <small className="inc-k"><img src={BLACKGATE_URL} alt="" />{fin ? "INCURSION REPOUSSÉE" : "BLACK GATE · INCURSION · " + x.lieu.toUpperCase()}</small>
         <b>{EQUIPE[x.ennemi]?.nom}</b>
         {!fin && <span className="inc-parle">« {md(x.parle)} »</span>}
         {ligne && <p className={ligne.radio ? "radio" : ""}>{ligne.radio && <em>◉ À L'OREILLETTE · {qui?.nom.split(" ")[0].toUpperCase()}</em>}{md(ligne.say)}</p>}

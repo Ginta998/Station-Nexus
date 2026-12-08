@@ -16,6 +16,12 @@ export function mem() {
 }
 function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (_) { /* rien */ } }
 export const memSave = (m) => save(m);
+// ce que la personne fait avec ses artefacts (pour les quêtes-tutoriels) : m.art.<artefact>.<geste> = combien de fois
+if (typeof window !== "undefined") window.addEventListener("nx-geste", (e) => {
+  const g = (e.detail && e.detail.g) || []; const k = g.includes("manuscrit_cree") ? "cree" : g.includes("manuscrit") ? "ecrit" : "";
+  if (!k) return; const m = mem(); const a = (m.art || {}).pen || {}; m.art = { ...(m.art || {}), pen: { ...a, [k]: (a[k] || 0) + 1 } }; save(m);
+  try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ }
+});
 // une conversation = une ouverture (deux ouvertures à quelques secondes d'intervalle, c'est la même)
 export function bump(who) { const m = mem(); const now = Date.now(); m.last = m.last || {}; if (!(now - (m.last[who] || 0) < 5000)) m.talks[who] = (m.talks[who] || 0) + 1; m.last[who] = now; save(m); return m; }
 // tu ou vous, et comment t'appeler : chacune a son habitude (Sayuri, Rei, Élise tutoient ; Inès et Mina vouvoient),

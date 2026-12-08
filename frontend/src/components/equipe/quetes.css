@@ -94,3 +94,4 @@
 @keyframes eqEnvahie{0%,100%{filter:saturate(.55)}50%{filter:saturate(.2) contrast(1.1)}}
 @keyframes eqGlisse{0%,90%,100%{translate:0 0;filter:none}91%{translate:3px 0;filter:blur(.6px)}92%{translate:-2px 0}}
 @media (prefers-reduced-motion:reduce){.inc-voile::before,.inc-trou i,.eq-bulle.envahie,.eq-bulle.envahie::after,.eq-bulle.envahie .eq-say{animation:none!important}.inc-trou i{width:30vmin;height:30vmin}}
+.inc-k{display:flex;align-items:center;gap:6px}.inc-k img{width:14px;height:14px;image-rendering:pixelated}

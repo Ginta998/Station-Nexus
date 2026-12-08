@@ -560,3 +560,39 @@ export function presenceEffaceur(who) {
   souffle(); const iv = setInterval(souffle, 7000);
   return () => { clearInterval(iv); const n = c.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.exponentialRampToValueAtTime(0.0001, n + 2.5); [...os, lfo].forEach((o) => o.stop(n + 2.6)); };
 }
+
+// L'envahissement sonore : la musique de la Station passe à l'envers, ralentie et distordue, comme une bande qu'on rembobine.
+// Tout le fichier est retourné (pas l'ordre des morceaux). Si le fichier ne peut pas être lu (stockage sans CORS), on ralentit
+// et on désaccorde la musique elle-même. On ne lance jamais une musique qui ne jouait pas.
+let envers = null;
+export async function musiqueEnvers(on) {
+  const el = typeof window !== "undefined" ? window.__nxAppAudio : null;
+  if (!on) {
+    if (!envers) return; const e = envers; envers = null;
+    try { if (e.src) { const c = getCtx(); const n = c.currentTime; e.g.gain.setTargetAtTime(0.0001, n, 0.4); setTimeout(() => { try { e.src.stop(); } catch (_) { /* rien */ } }, 1500); } } catch (_) { /* rien */ }
+    if (e.el) { e.el.playbackRate = 1; e.el.preservesPitch = true; if (e.relance) e.el.play().catch(() => {}); }
+    return;
+  }
+  if (envers || settings.muted || !el || el.paused || !el.currentSrc) return;
+  envers = { el, relance: false };
+  try {
+    const r = await fetch(el.currentSrc, { mode: "cors" }); if (!r.ok) throw new Error("http");
+    const ab = await r.arrayBuffer(); if (ab.byteLength > 30e6) throw new Error("gros");
+    const c = getCtx(); const buf = await c.decodeAudioData(ab);
+    if (!envers) return; // l'incursion est déjà finie
+    for (let ch = 0; ch < buf.numberOfChannels; ch++) buf.getChannelData(ch).reverse();
+    const src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.playbackRate.value = 0.72;
+    // la bande qui pleure : la vitesse ondule lentement
+    const w = c.createOscillator(); w.frequency.value = 0.23; const wg = c.createGain(); wg.gain.value = 0.05; w.connect(wg); wg.connect(src.playbackRate); w.start();
+    const sh = c.createWaveShaper(); const cu = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; cu[i] = Math.tanh(x * 2.6); } sh.curve = cu;
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2200;
+    const g = c.createGain(); const vol = Math.min(1, el.volume || 0.6) * 0.55; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(vol, c.currentTime + 2.5);
+    src.connect(sh); sh.connect(lp); lp.connect(g); g.connect(c.destination);
+    // on démarre à l'endroit où en était la musique, retourné
+    const pos = Math.max(0, buf.duration - (el.currentTime || 0)); src.start(0, pos % buf.duration);
+    el.pause(); envers = { el, relance: true, src, g };
+  } catch (_) {
+    if (!envers) return;
+    el.preservesPitch = false; el.playbackRate = 0.6; envers = { el, relance: false };
+  }
+}

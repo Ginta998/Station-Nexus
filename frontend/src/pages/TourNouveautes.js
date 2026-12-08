@@ -4,7 +4,9 @@ import { useApp } from "@/context/AppContext";
 import { INCURSIONS } from "@/data/equipe/incursions";
 import { EVENTS_RATURE } from "@/data/equipe/events_rature";
 import { EQUIPE, faceUrl } from "@/data/equipe";
-import { mem, memSave } from "@/components/equipe/memoire";
+import { mem, memSave, questAccept } from "@/components/equipe/memoire";
+import { QUETES_ARTEFACTS } from "@/data/equipe/quetes_artefacts";
+import { BLACKGATE_URL } from "@/data/equipe/blackgate";
 import CHANGELOG from "@/data/changelog.json";
 
 // Tour › Nouveautés : essayer tout de suite ce qu'on vient d'ajouter, comme l'artiste ou comme un visiteur le vivra,
@@ -29,14 +31,27 @@ export default function TourNouveautes({ go }) {
     if (e.host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); }
     else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }
   };
+  // une quête d'artefact : elle démarre tout de suite chez Rei, à l'Atelier (Élise parle à l'oreillette)
+  const quete = (id) => { const m = mem(); if (m.q) delete m.q[id]; if (m.qp) delete m.qp[id]; m.qd = 0; memSave(m); questAccept(id); setSpectator?.(false); ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); };
+  const remiseQ = () => { const m = mem(); QUETES_ARTEFACTS.forEach((q) => { if (m.q) delete m.q[q.id]; if (m.qp) delete m.qp[q.id]; }); delete m.art; memSave(m); toast.success("Quêtes d'artefacts remises à zéro"); };
   const remise = () => { const m = mem(); ["inc", "incJ", "incG", "incS", "incB", "incN"].forEach((k) => delete m[k]); memSave(m); ss({ "nx-inc-force": null, "nx-inc-test": null, "nx-inc-vite": null, "nx-inc-absence": null, "nx-inc-ouvrir": null }); toast.success("Incursions remises à zéro"); };
   return (
     <div className="tn" data-testid="tour-nouveautes">
       <header className="tn-hero"><small>// NOUVEAUTÉS · VERSION {CHANGELOG.version}</small><h2>{p?.title || "Ce qui vient d'arriver"}</h2>
         <p>Chaque nouveauté s'essaie d'ici, telle que l'artiste ou un visiteur la vivra, sans attendre son heure. Les essais ne comptent pas dans tes quêtes.</p></header>
 
-      <section className="tn-sec"><h3><span>01</span>Les incursions des Effaceurs</h3>
-        <p className="tn-lead">L'Effaceur arrive dans ta Station. Le panneau d'essai (en pointillés) te permet de faire les gestes sans rien créer pour de vrai.</p>
+      <section className="tn-sec"><h3><span>01</span>Les quêtes d'artefacts d'Élise</h3>
+        <p className="tn-lead">Pour chaque artefact, deux quêtes. « Forge » : Élise le fabrique dans son labo, Rei l'installe à l'Atelier, et la récompense, c'est l'artefact (seulement s'il n'est pas encore installé). « Apprendre » : une fois installé, elles t'apprennent à t'en servir, et chaque étape avance quand tu l'as vraiment fait. Élise parle à l'oreillette, Rei est à côté de toi.</p>
+        <div className="tn-evs">{QUETES_ARTEFACTS.map((q) => (
+          <div key={q.id} className="tn-ev" data-testid={`tn-q-${q.id}`}>
+            <div><b>{q.titre}</b><small>{q.type === "artefact" ? "FORGE" : "APPRENDRE"} · {q.steps.length} ÉTAPES · {q.quand}</small></div>
+            <button className="tc-btn" onClick={() => quete(q.id)} data-testid={`tn-qgo-${q.id}`}>Lancer</button>
+          </div>))}</div>
+        <div className="tc-acts"><button className="tc-btn" onClick={remiseQ} data-testid="tn-qremise">Remettre ces quêtes à zéro</button></div>
+      </section>
+
+      <section className="tn-sec"><h3><span>02</span>Les incursions des Effaceurs</h3>
+        <p className="tn-lead">L'Effaceur arrive dans ta Station. Lance d'abord une musique : en montant, l'incursion la retourne (à l'envers, ralentie, distordue). Le panneau d'essai (en pointillés) te permet de faire les gestes sans rien créer pour de vrai.</p>
         <div className="tn-grid">{INCURSIONS.map((x) => (
           <div key={x.id} className="tn-card" data-testid={`tn-${x.id}`}>
             <div className="tn-face"><img src={faceUrl(x.ennemi)} alt="" /></div>
@@ -51,27 +66,27 @@ export default function TourNouveautes({ go }) {
         <div className="tc-acts"><button className="tc-btn" onClick={absence} data-testid="tn-absence">Simuler dix jours d'absence</button><button className="tc-btn" onClick={remise} data-testid="tn-remise">Remettre les incursions à zéro</button></div>
       </section>
 
-      <section className="tn-sec"><h3><span>02</span>Les events avec les Effaceurs</h3>
+      <section className="tn-sec"><h3><span>03</span><img src={BLACKGATE_URL} alt="" className="tn-logo" />Les Effaceurs du Black Gate : leurs passages et leurs questions</h3>
         <p className="tn-lead">Ils passent, et l'Équipe réagit selon son passé. Les events « artiste » viennent après la quête où on a rencontré l'Effaceur ; ceux du public sont des traces, et le visiteur peut aider. Ici, chacun se joue tout de suite.</p>
         <div className="tn-evs">{EVENTS_RATURE.map((e) => (
           <div key={e.id} className="tn-ev" data-testid={`tn-ev-${e.id}`}>
-            <div><b>{e.titre}</b><small>{e.visiteur ? "PUBLIC" : "ARTISTE"} · {e.ton === "violent" ? "VIOLENT" : "MYSTÈRE"} · {EQUIPE[e.host]?.nom.split(" ")[0]}{e.effaceur ? ` · ${EQUIPE[e.effaceur]?.nom}` : ""}</small></div>
+            <div><b>{e.titre}</b><small>{e.visiteur ? "PUBLIC" : "ARTISTE"} · {e.debat ? "DÉBAT" : e.ton === "violent" ? "VIOLENT" : "MYSTÈRE"} · {EQUIPE[e.host]?.nom.split(" ")[0]}{e.effaceur ? ` · ${EQUIPE[e.effaceur]?.nom}` : ""}</small></div>
             <button className="tc-btn" onClick={() => jouer(e)} data-testid={`tn-jouer-${e.id}`}>Jouer {e.visiteur ? "(visiteur)" : ""}</button>
           </div>))}</div>
       </section>
 
-      <section className="tn-sec"><h3><span>03</span>Le Carnet : le poids du papier</h3>
+      <section className="tn-sec"><h3><span>04</span>Le Carnet : le poids du papier</h3>
         <p className="tn-lead">Nouveau réglage « Grammage » dans la création d'un carnet (et dans ses réglages) : de la pelure (40 g), qui se courbe et vole, au presque carton (400 g), qui se soulève d'un bloc, tombe et claque. Le Cartonné et l'Aquarelle sont lourds par défaut.</p>
         <div className="tc-acts"><button className="tc-btn" onClick={() => { ss({ "nx-at-view": "carnet" }); setSpectator?.(false); nav("/atelier"); }} data-testid="tn-carnet">Ouvrir mes carnets</button></div></section>
 
-      <section className="tn-sec"><h3><span>04</span>La tour aux couleurs du Nexus Shop</h3>
+      <section className="tn-sec"><h3><span>05</span>La tour aux couleurs du Nexus Shop</h3>
         <p className="tn-lead">Le bouton Apparence, en haut à droite : les six couleurs du Shop et de la Marketplace. Le choix vaut pour les trois.</p></section>
 
-      <section className="tn-sec"><h3><span>05</span>La page Dev, ici</h3>
+      <section className="tn-sec"><h3><span>06</span>La page Dev, ici</h3>
         <p className="tn-lead">Rei explique la Station, avec les notes de version, le backlog et la carte.</p>
         <div className="tc-acts"><button className="tc-btn" onClick={() => go?.("dev")}>Ouvrir l'onglet Dev</button></div></section>
 
-      {p && <section className="tn-sec"><h3><span>06</span>Les notes de la version {p.v}</h3>
+      {p && <section className="tn-sec"><h3><span>07</span>Les notes de la version {p.v}</h3>
         {Object.entries(p.groups || {}).map(([g, l]) => <div key={g} className="tn-notes"><b>{g}</b><ul>{l.map((t, i) => <li key={i}>{t}</li>)}</ul></div>)}</section>}
     </div>
   );
