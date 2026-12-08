@@ -1,318 +1,313 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Voyage · banc d'essai</title>
-<meta name="claude:search" content="Banc d'essai du Voyage de Station Nexus, en terminal d'aéroport : un panneau des départs à volets qui liste les Stations, un comptoir où l'on demande un visa et reçoit une carte d'embarquement, une porte, un trajet dans les étoiles avec une annonce, un hall d'arrivée aux couleurs de la Station et un passeport en livret à tampons. Côté hôte, un poste de contrôle des visas.">
+<meta name="claude:search" content="Banc d'essai du Voyage de Station Nexus : une carte spatiale du Nexus où les Stations des artistes gravitent comme des planètes. On en choisit une, on demande un visa, l'artiste le tamponne, puis on voyage dans un tunnel d'étoiles jusqu'à un hall d'arrivée aux couleurs de la Station. Passeport à tampons, côté hôte un guichet pour tamponner. Les couleurs suivent le thème de la Station.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Cinzel:wght@600&family=Shippori+Mincho:wght@700&family=Bebas+Neue&family=Sora:wght@600&family=Cormorant+Garamond:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=Cinzel:wght@600&family=Shippori+Mincho:wght@700&family=Bebas+Neue&family=Cormorant+Garamond:wght@600&display=swap">
 <style>
-/* VOICE: un terminal d'aéroport la nuit : sérieux, net, signalétique ; la magie arrive seulement à l'arrivée.
-   IDEA: le parcours d'un passager : panneau des départs, comptoir, carte d'embarquement, porte, vol, hall d'arrivée, passeport.
-   PICTURE: le panneau à volets en tête, la carte d'embarquement imprimée, le hall aux couleurs de la Station.
-   COLOUR/TYPE: noir et graphite, le jaune de la signalétique, blanc ; la couleur de chaque Station réservée à sa destination. Barlow / Barlow Condensed, volets en mono.
-   LAYOUT: bandeau de signalétique, puis une scène à la fois ; passeport en livret. */
-:root{color-scheme:dark;--noir:#0a0a0b;--graph:#141416;--panneau:#1b1b1e;--trait:#2c2c31;--blanc:#f4f4f2;--gris:#9b9ba3;--jaune:#ffc61a;--vert:#36d27a;--ambre:#ffad33;--rouge:#ff5a52}
+/* VOICE: le Nexus, une station-monde dans l'espace : calme, lumineux, une seule chose à faire à la fois.
+   IDEA: une carte du ciel où les Stations gravitent ; le visa est un document qu'on fait tamponner ; le voyage, un saut dans les étoiles.
+   PICTURE: la carte orbitale en grand, puis le visa, puis le tunnel, puis le hall aux couleurs de la Station visitée.
+   COLOUR/TYPE: tout vient du thème de la Station hôte (--fond, --encre, --accent) ; la Station visitée prête ses couleurs à l'arrivée. Sora + Inter.
+   LAYOUT: une étape par écran, un fil d'étapes en pictos, une phrase, un bouton ; passeport flottant en bas. */
+:root{color-scheme:dark;--fond:#04060d;--fond2:#0b1222;--carte:#101a30;--trait:#22314f;--encre:#eaf1ff;--doux:#8fa0bf;--accent:#3f86ff;--accent2:#4fd6ff;--surAccent:#fff}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{background:var(--noir)}
-body{margin:0;color:var(--blanc);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding:0 0 max(32px,env(safe-area-inset-bottom,0px))}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;margin:0;line-height:1.02;text-wrap:balance;letter-spacing:.01em}
-button,input,select{font:inherit;color:inherit}
-.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:4px;border:1px solid var(--trait);background:var(--panneau);cursor:pointer;font-weight:600}
-.b.j{background:var(--jaune);border-color:var(--jaune);color:#141000}
-.b:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--jaune);outline-offset:2px}
-.m{font-family:"JetBrains Mono",monospace}
-.in{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+html,body{background:var(--fond)}
+body{margin:0;min-height:100vh;color:var(--encre);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 22px;border-radius:999px;border:1px solid var(--trait);background:var(--carte);cursor:pointer;font-weight:600}
+.b.p{background:var(--accent);border-color:var(--accent);color:var(--surAccent);box-shadow:0 10px 30px -10px var(--accent)}
+.b:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+svg.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ciel{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 110px max(16px,env(safe-area-inset-left,0px))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<canvas id="ciel" aria-hidden="true"></canvas>
+<div class="app">
 
 <style>
-.sig{position:sticky;top:0;z-index:10;background:var(--jaune);color:#141000;padding-top:env(safe-area-inset-top,0px)}
-.sig .in{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none}
-.sig button{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border:0;border-right:2px solid #141000;background:none;cursor:pointer;font:700 17px "Barlow Condensed";white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
-.sig button svg{width:22px;height:22px;flex:none}
-.sig button{flex:none}@media(max-width:600px){.sig .h{display:none}.sig button{padding:0 12px;font-size:15px}}
-.sig button.on{background:#141000;color:var(--jaune)}
-.sig .h{margin-left:auto;display:flex;align-items:center;padding:0 14px;font:700 20px "JetBrains Mono";white-space:nowrap}
-.tete{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-block:26px 18px;border-bottom:1px solid var(--trait)}
-.tete h1{font-size:clamp(34px,5.4vw,58px);text-transform:uppercase}.tete p{margin:6px 0 0;color:var(--gris);max-width:62ch}
-.etiq{display:inline-block;font:600 13px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;color:#141000;background:var(--jaune);padding:3px 8px;border-radius:2px}
-.essaiinfo{color:var(--gris);font-size:13px;margin:0}
+.haut{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.marque{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:600 15px Sora}.marque i{width:10px;height:10px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+.essai{font:400 12px Inter;color:var(--doux);padding:4px 10px;border:1px dashed var(--trait);border-radius:999px}
+.bascule{display:flex;padding:4px;border-radius:999px;background:var(--fond2);border:1px solid var(--trait)}
+.bascule button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:none;cursor:pointer;color:var(--doux);font-weight:600}.bascule button.on{background:var(--accent);color:var(--surAccent)}
+.themes{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--doux)}
+.themes button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;background:var(--c)}.themes button.on{border-color:var(--encre)}
+.fil{display:flex;align-items:center;gap:6px;margin:26px 0 10px;overflow-x:auto}
+.fil span{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;color:var(--doux);white-space:nowrap;font-size:14px}
+.fil span i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--trait);font-style:normal}
+.fil span i .ic{width:18px;height:18px}
+.fil span.on{color:var(--encre);background:color-mix(in srgb,var(--accent) 18%,transparent)}.fil span.on i{background:var(--accent);border-color:var(--accent);color:var(--surAccent)}
+.fil span.ok i{background:color-mix(in srgb,var(--accent2) 30%,transparent);border-color:var(--accent2);color:var(--accent2)}
+.fil span{flex:none}@media(max-width:640px){.fil span:not(.on){font-size:0;gap:0;padding:4px}.fil b{width:10px}}
+.fil b{flex:none;width:18px;height:1px;background:var(--trait)}
+.consigne h1{font-size:clamp(28px,4.6vw,46px)}.consigne p{margin:8px 0 0;color:var(--doux);font-size:17px;max-width:56ch}
 </style>
-<nav class="sig" aria-label="Signalétique du terminal"><div class="in">
- <button data-v="departs" class="on"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 19h19v2h-19zM22 9.6c-.2-.8-1.1-1.3-1.9-1l-5.3 1.4L8 3.6l-1.9.5 4.1 7.2-5 1.3-2-1.6-1.5.4 2.6 4.5 16.9-4.5c.8-.2 1.3-1.1 1-1.9z"/></svg>Départs</button>
- <button data-v="controle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5zm-1.2 14.5L7 12.7l1.4-1.4 2.4 2.4 4.8-4.8L17 10.3z"/></svg>Contrôle des visas</button>
- <button data-v="passeport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm6 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM8 17v2h8v-2z"/></svg>Passeport</button>
- <span class="h m" id="horloge">--:--</span></div></nav>
-<header class="in tete"><div><span class="etiq">Artefact en développement · hors de ta Station</span><h1>Terminal Nexus</h1><p>Le Voyage, à l'essai : choisis une Station au panneau, présente-toi au comptoir, embarque. Côté hôte, le contrôle des visas.</p></div>
-<p class="essaiinfo">Cinq Stations d'essai, imaginaires. Tout reste dans ce navigateur.</p></header>
+<header class="haut"><span class="marque"><i></i>Nexus · Voyage <span class="essai">banc d'essai, hors de ta Station</span></span>
+ <div class="bascule"><button id="m-voy" class="on">Je voyage</button><button id="m-hote">J'accueille</button></div>
+ <div class="themes"><span>Thème de ta Station</span><span id="themes" style="display:flex;gap:6px"></span></div></header>
 
-<style>
-.scene{padding-block:22px}
-.board{background:#050506;border:1px solid #232327;border-radius:6px;overflow:hidden;box-shadow:0 30px 60px -30px #000}
-.board-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;background:#0e0e10;border-bottom:1px solid #232327}
-.board-h h2{font-size:30px;color:var(--jaune);text-transform:uppercase;display:flex;gap:10px;align-items:center}
-.board-h h2 small{font:500 14px Barlow;color:var(--gris);text-transform:none}
-.cherche{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border:1px solid #2a2a2f;background:#000;border-radius:4px;flex:1 1 280px;max-width:440px}
-.cherche input{flex:1;background:none;border:0;outline:0;font-size:16px}
-.tab{overflow-x:auto}
-.lg{display:grid;grid-template-columns:76px minmax(200px,1.5fr) minmax(140px,1fr) 110px 72px 170px;gap:10px;align-items:center;padding:9px 16px;min-width:840px;border:0;border-top:1px solid #17171a;cursor:pointer;background:none;width:100%;text-align:left}
-.lg.t{cursor:default;color:#6f6f78;font:600 13px "Barlow Condensed";letter-spacing:.1em;text-transform:uppercase;border:0}
-.lg:not(.t):hover,.lg.on{background:#101013}.lg.on{box-shadow:inset 3px 0 0 var(--jaune)}
-.vol{display:flex;gap:2px;font:700 17px "JetBrains Mono";color:#f6e9b6}
-.vol i{display:inline-grid;place-items:center;min-width:.9em;height:1.55em;background:linear-gradient(#1c1c1f 49%,#000 50%,#141416 51%);border-radius:2px;font-style:normal;box-shadow:inset 0 0 0 1px #000}
-.vol i.f{animation:volet .09s linear}
-@keyframes volet{50%{transform:scaleY(.1)}}
-.stat{font:700 15px "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase}
-.stat.ok{color:var(--vert)}.stat.at{color:var(--ambre)}.stat.no{color:var(--rouge)}.stat.vi{color:var(--blanc)}.stat.cl{animation:clign 1.2s steps(2) infinite}
-@keyframes clign{50%{opacity:.25}}
-.pastille{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
-.vide{color:var(--gris);padding:16px;margin:0}
-</style>
-<main class="in">
-<section class="scene" id="s-departs">
- <div class="board" id="panneau" aria-label="Panneau des départs">
-  <div class="board-h"><h2><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 19h19v2h-19zM22 9.6c-.2-.8-1.1-1.3-1.9-1l-5.3 1.4L8 3.6l-1.9.5 4.1 7.2-5 1.3-2-1.6-1.5.4 2.6 4.5 16.9-4.5c.8-.2 1.3-1.1 1-1.9z"/></svg>Départs <small>Departures</small></h2>
-   <label class="cherche"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Station, artiste, genre, thème" aria-label="Chercher une Station"></label></div>
-  <div class="tab"><div class="lg t"><span>Heure</span><span>Destination</span><span>Artiste</span><span>Thème</span><span>Porte</span><span>Statut</span></div><div id="lignes"></div></div>
- </div>
- <div id="comptoir"></div>
+<section id="voyageur">
+ <nav class="fil" id="fil" aria-label="Étapes"></nav>
+ <div class="consigne"><h1 id="titre"></h1><p id="phrase"></p></div>
+ <div id="etape"></div>
 </section>
+<section id="hote" hidden></section>
 
 <style>
-.compt{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:18px;animation:monte .45s cubic-bezier(.2,.8,.2,1)}
-@media(max-width:860px){.compt{grid-template-columns:1fr}}
-@keyframes monte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.affiche{position:relative;min-height:340px;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:24px;background:radial-gradient(120% 80% at 80% 10%,color-mix(in srgb,var(--d1) 55%,transparent),transparent 60%),radial-gradient(90% 70% at 10% 100%,color-mix(in srgb,var(--d2) 35%,transparent),transparent 60%),var(--d0);border:1px solid color-mix(in srgb,var(--d1) 40%,#000)}
-.affiche .orb{position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;border:1px solid color-mix(in srgb,var(--d2) 50%,transparent);box-shadow:0 0 0 28px color-mix(in srgb,var(--d1) 10%,transparent),0 0 0 70px color-mix(in srgb,var(--d1) 6%,transparent)}
-.affiche .emb{position:absolute;right:28px;top:26px;font:700 96px/1 var(--fd);color:color-mix(in srgb,var(--d2) 80%,#fff);opacity:.9}
-.affiche small{font:600 13px "Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;color:var(--d2)}
-.affiche h2{font:700 clamp(34px,5vw,58px)/1 var(--fd);color:#fff;margin:6px 0}
-.affiche p{margin:0;color:#ffffffcc}
-.sw{display:flex;gap:6px;margin-top:14px}.sw i{width:34px;height:8px;border:1px solid #ffffff40}
-.guichet{background:var(--graph);border:1px solid var(--trait);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:14px}
-.guichet h3{font-size:26px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.guichet h3 .m{font-size:13px;color:var(--gris)}
-.niv{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:480px){.niv{grid-template-columns:1fr}}
-.niv button{text-align:left;padding:12px;border-radius:4px;border:1px solid var(--trait);background:var(--panneau);cursor:pointer}
-.niv button b{display:block;font:700 17px "Barlow Condensed";text-transform:uppercase;letter-spacing:.03em}.niv button small{color:var(--gris);font-size:13px;line-height:1.4}
-.niv button.on{border-color:var(--jaune);box-shadow:inset 0 0 0 1px var(--jaune)}
-.ch{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--gris)}
-select{min-height:46px;padding:0 12px;border-radius:4px;border:1px solid var(--trait);background:var(--panneau);font-size:16px}
-.attente{display:flex;gap:12px;align-items:center;padding:14px;border:1px dashed var(--ambre);border-radius:4px;color:#ffd99a}
-.attente .rond{width:14px;height:14px;border-radius:50%;background:var(--ambre);animation:clign 1.2s steps(2) infinite;flex:none}
-.sim{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:12px;border-top:1px solid var(--trait)}.sim .m{font-size:12px;color:var(--gris);letter-spacing:.08em}
-.alerte{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-radius:4px;background:#2a1d05;border:1px solid var(--ambre);color:#ffd99a}
-/* la carte d'embarquement */
-.fente{height:10px;border-radius:5px;background:#000;box-shadow:inset 0 2px 4px #000,0 1px 0 #2c2c31;margin-bottom:-4px;position:relative;z-index:2}
-.carte{display:grid;grid-template-columns:minmax(0,1fr) 150px;background:#f3f1ea;color:#16161a;border-radius:6px;overflow:hidden;animation:imprime 1.1s cubic-bezier(.3,.7,.2,1) both}
-@keyframes imprime{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
-@media(max-width:520px){.carte{grid-template-columns:1fr}.talon{border-left:0!important;border-top:2px dashed #b9b5a8}}
-.carte-h{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;background:var(--d0);color:#fff}
-.carte-h b{font:700 16px "Barlow Condensed";letter-spacing:.1em;text-transform:uppercase}.carte-h span{color:var(--d2);font:600 13px "JetBrains Mono"}
-.corps{padding:14px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
-.trajet{grid-column:1/-1;display:flex;align-items:center;gap:12px;font:700 clamp(24px,4vw,36px)/1 "Barlow Condensed";text-transform:uppercase}
-.trajet i{flex:1;height:2px;background:repeating-linear-gradient(90deg,#16161a 0 6px,transparent 6px 12px);position:relative}
-.chp small{display:block;font:600 11px "Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;color:#6c6a63}.chp b{font:700 17px "Barlow Condensed";text-transform:uppercase}
-.codebarre{grid-column:1/-1;width:100%;height:46px}
-.talon{border-left:2px dashed #b9b5a8;padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.carte-ciel{position:relative;margin-top:18px;aspect-ratio:16/10;max-height:620px;width:100%;border-radius:24px;overflow:hidden;background:radial-gradient(60% 60% at 50% 50%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%)}
+@media(max-width:640px){.carte-ciel{aspect-ratio:3/4}}
+.carte-ciel svg.orb{position:absolute;inset:0;width:100%;height:100%}
+.nexus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;align-content:center;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--accent2),var(--accent) 55%,color-mix(in srgb,var(--accent) 40%,#000));box-shadow:0 0 60px -6px var(--accent);text-align:center;font:600 14px Sora;color:var(--surAccent);animation:respire 5s ease-in-out infinite}
+@keyframes respire{50%{box-shadow:0 0 90px 0 var(--accent)}}
+.nexus small{display:block;font:500 11px Inter;opacity:.85}
+.planete{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;padding:6px;transition:transform .3s,opacity .3s}
+.planete:hover,.planete.on{transform:translate(-50%,-50%) scale(1.1)}
+.planete .globe{position:relative;width:var(--t);height:var(--t);border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--p2),var(--p1) 55%,var(--p0));box-shadow:0 0 34px -4px var(--p1),inset -8px -10px 20px #0007;display:grid;place-items:center;font:700 22px var(--pf);color:#fff}
+.planete .anneau{position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--accent2)}
+.planete .anneau.at{border-style:dashed;border-color:#ffb547;animation:tourne 6s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.planete b{font:600 14px Sora;white-space:nowrap;text-shadow:0 2px 10px #000;color:#fff}
+.planete small{font-size:12px;color:#ffffffaa;margin-top:-6px}
+.planete.dim{opacity:.2}
+.chercher{display:flex;align-items:center;gap:10px;margin-top:18px;max-width:460px;min-height:50px;padding:0 16px;border-radius:999px;background:color-mix(in srgb,var(--fond2) 85%,transparent);border:1px solid var(--trait)}
+.chercher input{flex:1;background:none;border:0;outline:0;font-size:16px}
+.fiche{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;margin-top:16px;padding:18px 20px;border-radius:20px;background:color-mix(in srgb,var(--fond2) 90%,transparent);border:1px solid var(--trait);animation:monte .4s both}
+@media(max-width:640px){.fiche{grid-template-columns:auto minmax(0,1fr)}.fiche .b{grid-column:1/-1}}
+@keyframes monte{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.mini{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--p2),var(--p1) 55%,var(--p0));box-shadow:0 0 24px -4px var(--p1);display:grid;place-items:center;font:700 26px var(--pf);color:#fff}
+.fiche h2{font:700 26px var(--pf)}.fiche p{margin:2px 0 0;color:var(--doux)}
+.nuancier{display:flex;gap:5px;margin-top:8px}.nuancier i{width:26px;height:8px;border-radius:4px}
+.etat-v{display:inline-flex;margin-top:8px;font-size:13px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent2) 16%,transparent);color:var(--accent2)}
+.etat-v.at{background:#ffb54722;color:#e0951f}
 </style>
 
 <style>
-/* le vol : la porte, le tunnel, l'annonce cabine */
-.vol-ecran{position:fixed;inset:0;z-index:30;background:#020203;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(18px,env(safe-area-inset-top,0px)) 16px max(24px,env(safe-area-inset-bottom,0px))}
-.vol-ecran canvas{position:absolute;inset:0;width:100%;height:100%}
-.porte{position:relative;display:flex;border-radius:4px;overflow:hidden;font:700 22px "Barlow Condensed";text-transform:uppercase;animation:monte .5s both}
-.porte span{padding:8px 14px;background:var(--jaune);color:#141000}.porte b{padding:8px 14px;background:#141000;color:var(--jaune)}
-.annonce{position:relative;display:flex;gap:14px;align-items:center;max-width:680px;width:100%;padding:14px 16px;border-radius:6px;background:rgba(14,14,16,.9);border:1px solid #2c2c31}
-.annonce img{width:58px;height:58px;image-rendering:pixelated;border-radius:4px;flex:none}
-.annonce b{display:flex;gap:8px;align-items:center;font:700 14px "Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;color:var(--jaune)}
-.annonce b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rouge);animation:clign 1s steps(2) infinite}
-.annonce p{margin:4px 0 0;animation:monte .4s both}.annonce em{color:#c9c9cf}
-.bas{position:relative;display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
+.visa{position:relative;margin-top:20px;max-width:780px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--p1) 22%,#f5f0e6),#f5f0e6 45%);color:#1e1a16;box-shadow:0 30px 70px -30px #000;animation:monte .45s both}
+.visa::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 80% 20%,transparent 0 9px,color-mix(in srgb,var(--p1) 12%,transparent) 9px 10px);pointer-events:none}
+.visa-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:20px;padding:22px}
+@media(max-width:640px){.visa-in{grid-template-columns:1fr}}
+.visa h3{font:600 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:#6b6157}
+.visa h2{font:700 30px var(--pf);margin:4px 0 14px}
+.choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choix button{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:14px;border:2px solid #1e1a1622;background:#fffdf8bb;cursor:pointer;color:#1e1a16}
+.choix button .ic{width:30px;height:30px}.choix button b{display:block;font:600 16px Sora}.choix button small{color:#5d554c;font-size:13px}
+.choix button.on{border-color:var(--p1);background:#fff;box-shadow:0 6px 18px -8px var(--p1)}
+.choix button:disabled{cursor:default}
+@media(max-width:480px){.choix{grid-template-columns:1fr}}
+.durees{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.durees button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #1e1a1622;background:#fffdf8bb;cursor:pointer;font-weight:600;color:#1e1a16}.durees button.on{border-color:var(--p1);background:#fff}
+.case{display:grid;place-items:center;min-height:200px;border-radius:14px;border:2px dashed #1e1a1640;color:#6b6157;text-align:center;font-size:14px;padding:10px}
+.case .ic{width:40px;height:40px;opacity:.5}
+.case svg[role=img]{animation:tampe .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes tampe{0%{transform:scale(2.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+.visa .pied{position:relative;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 22px;background:#1e1a160d;border-top:1px solid #1e1a161a}
+.attente{display:flex;align-items:center;gap:10px;color:#5d554c}.attente i{width:10px;height:10px;border-radius:50%;background:#e09a1a;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.2}}
+.alerte{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;max-width:780px;padding:14px 18px;border-radius:14px;background:#ffb5471c;border:1px solid #ffb547}
+.essai-b{font-size:13px;color:var(--doux);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
 </style>
 
 <style>
-/* le hall d'arrivée, habillé du thème de la Station */
-.hall{margin-top:0;border-radius:6px;overflow:hidden;background:var(--d0);color:#fff;border:1px solid color-mix(in srgb,var(--d1) 40%,#000);animation:monte .6s both}
-.hall-sig{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 18px;background:var(--d1);color:var(--d0);font:700 16px "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase}
-.hall-h{padding:clamp(28px,5vw,56px) 22px;background:radial-gradient(100% 120% at 100% 0%,color-mix(in srgb,var(--d1) 40%,transparent),transparent 60%),radial-gradient(70% 80% at 0% 100%,color-mix(in srgb,var(--d2) 25%,transparent),transparent 60%)}
-.hall-h small{font:600 14px "Barlow Condensed";letter-spacing:.14em;text-transform:uppercase;color:var(--d2)}
-.hall-h h2{font:700 clamp(40px,7vw,86px)/1 var(--fd);margin:8px 0;color:#fff}
-.hall-h p{margin:0;opacity:.85}
-.hall-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:0 22px 22px}
-@media(max-width:860px){.hall-c{grid-template-columns:1fr}}
-.desk{display:flex;gap:14px;padding:16px;border-radius:6px;background:#f4efe6;color:#2a231d;align-self:start}
-.desk img{width:64px;height:64px;image-rendering:pixelated;border-radius:4px;flex:none}.desk b{font:700 15px "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase}.desk p{margin:6px 0 0;line-height:1.5}.desk em{color:#a8352a}
-.acces{display:flex;flex-direction:column;gap:8px}
-.acces div{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:4px;background:rgba(0,0,0,.35);border:1px solid #ffffff1f}
-.acces div i{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:4px;font-style:normal;font-weight:700;background:var(--d1);color:var(--d0)}
-.acces div.non{opacity:.4}.acces div.non i{background:#555;color:#222}
-.acces b{display:block;font:700 17px "Barlow Condensed";text-transform:uppercase;letter-spacing:.03em}.acces small{opacity:.75}
+.saut{position:fixed;inset:0;z-index:20;background:#010104;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding:20px 16px max(28px,env(safe-area-inset-bottom,0px))}
+.saut canvas{position:absolute;inset:0;width:100%;height:100%}
+.micro{position:relative;display:flex;gap:14px;align-items:center;max-width:620px;width:100%;padding:14px 16px;border-radius:18px;background:rgba(8,10,18,.85);border:1px solid #ffffff1f;color:#eef}
+.micro img{width:56px;height:56px;image-rendering:pixelated;border-radius:12px;flex:none}.micro b{font:600 13px Sora;color:#9fd8ff}.micro p{margin:2px 0 0;animation:monte .4s both}.micro em{opacity:.7}
+.saut .b{position:relative;color:#fff;background:#ffffff14;border-color:#ffffff33}
+.arrivee{margin-top:18px;border-radius:24px;overflow:hidden;background:var(--p0);color:#fff;animation:monte .6s both}
+.arrivee .hero{padding:clamp(34px,6vw,70px) clamp(20px,4vw,40px);background:radial-gradient(90% 120% at 90% 0%,color-mix(in srgb,var(--p1) 55%,transparent),transparent 60%),radial-gradient(70% 90% at 0% 100%,color-mix(in srgb,var(--p2) 30%,transparent),transparent 60%)}
+.arrivee .hero small{font:600 13px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--p2)}
+.arrivee .hero h2{font:700 clamp(40px,7vw,84px)/1 var(--pf);margin:10px 0 8px}
+.arrivee .hero p{margin:0;opacity:.85}
+.arrivee .bas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:0 clamp(20px,4vw,40px) 18px}
+@media(max-width:760px){.arrivee .bas{grid-template-columns:1fr}}
+.accueil{display:flex;gap:14px;padding:16px;border-radius:18px;background:#f5f0e6;color:#2a231d;align-self:start}
+.accueil img{width:60px;height:60px;image-rendering:pixelated;border-radius:12px;flex:none}.accueil b{font:600 14px Sora}.accueil p{margin:4px 0 0}.accueil em{color:#8a3a2a}
+.portes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.portes div{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid #ffffff1c}
+.portes div .ic{width:30px;height:30px;color:var(--p2)}.portes b{font:600 15px Sora}
+.portes div.non{opacity:.28}
+.arrivee .b{color:#fff;background:#ffffff14;border-color:#ffffff33}
 </style>
 
 <style>
-/* le passeport en livret, et le carnet de route */
-.livret{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#4a1420;padding:10px;border-radius:10px;box-shadow:0 24px 50px -24px #000}
-@media(max-width:700px){.livret{grid-template-columns:1fr;gap:8px}}
-.page{min-height:360px;padding:18px;color:#3a2e22;background:repeating-radial-gradient(circle at 30% 40%,#f3ead6 0 6px,#efe4cc 6px 7px)}
-.page:first-child{border-radius:6px 0 0 6px;box-shadow:inset -12px 0 18px -14px #0006}.page:last-child{border-radius:0 6px 6px 0;box-shadow:inset 12px 0 18px -14px #0006}
-@media(max-width:700px){.page:first-child,.page:last-child{border-radius:6px}}
-.page h3{font:700 15px "Barlow Condensed";letter-spacing:.16em;text-transform:uppercase;color:#7a2a35;border-bottom:1px solid #7a2a3533;padding-bottom:6px;margin-bottom:12px}
-.tps{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;justify-items:center}
-.tps svg{animation:tamp .5s both}@keyframes tamp{0%{transform:scale(1.9);opacity:0}70%{transform:scale(.92);opacity:1}100%{transform:none}}
-.route{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.route li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding-bottom:8px;border-bottom:1px dotted #3a2e2244}
-.route .m{font-size:12px;color:#7a2a35}.route b{font:700 16px "Barlow Condensed";text-transform:uppercase}.route small{display:block;color:#6b5d4d}
-.horl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--trait);border-radius:6px;background:var(--graph)}.horl .m{font-size:12px;color:var(--gris)}
+.pass-b{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 20px 0 14px;border-radius:999px;border:1px solid #6a2030;background:#4a1420;color:#f3e6cf;cursor:pointer;font-weight:600;box-shadow:0 14px 30px -12px #000}
+.pass-b span{display:grid;place-items:center;min-width:26px;height:26px;border-radius:999px;background:#f3e6cf;color:#4a1420;font-size:13px}
+.tiroir{position:fixed;inset:auto 0 0 0;z-index:16;max-height:82vh;overflow:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#4a1420;border-radius:24px 24px 0 0;box-shadow:0 -20px 50px #000a;animation:tire .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes tire{from{transform:translateY(100%)}to{transform:none}}
+.tiroir-h{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto 12px;color:#f3e6cf}.tiroir-h h2{font-size:22px}
+.tiroir .b{color:#f3e6cf;background:none;border-color:#f3e6cf55}
+.livret{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:1100px;margin:0 auto}
+@media(max-width:700px){.livret{grid-template-columns:1fr}}
+.page{min-height:240px;padding:18px;border-radius:10px;color:#3a2e22;background:repeating-radial-gradient(circle at 30% 40%,#f3ead6 0 6px,#efe4cc 6px 7px)}
+.page h3{font:600 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:#7a2a35;margin-bottom:12px}
+.tps{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;justify-items:center}
+.route{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.route li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px}.route time{font-size:12px;color:#7a2a35;padding-top:2px}.route b{font:600 15px Sora}.route small{display:block;color:#6b5d4d}
+.temps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:1100px;margin:12px auto 0;color:#f3e6cfaa;font-size:13px}
+.temps button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #f3e6cf44;background:none;color:#f3e6cf;cursor:pointer}
 </style>
-<section class="scene" id="s-passeport" hidden>
- <div class="livret"><div class="page"><h3>Visas · tampons</h3><div class="tps" id="tps"></div></div><div class="page"><h3>Carnet de route</h3><ol class="route" id="route"></ol></div></div>
- <div class="horl"><span class="m">HORLOGE D'ESSAI</span><button class="b" id="avancer">Avancer de 6 jours</button><button class="b" id="maint">Revenir à aujourd'hui</button><button class="b" id="vider">Vider le passeport</button><span class="m" id="decal"></span></div>
-</section>
 
 <style>
-.poste{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-@media(max-width:900px){.poste{grid-template-columns:1fr}}
-.bloc{background:var(--graph);border:1px solid var(--trait);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.bloc h3{font-size:22px;text-transform:uppercase;display:flex;align-items:center;gap:10px}.bloc h3 .n{font:700 14px "JetBrains Mono";background:var(--jaune);color:#141000;padding:1px 8px;border-radius:2px}
-.etat{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:6px;border:1px solid var(--trait);background:var(--graph);margin-bottom:16px}
-.etat .feu{width:14px;height:14px;border-radius:50%;flex:none}.etat span{flex:1 1 220px;color:var(--gris)}
-.file{display:flex;flex-direction:column;gap:10px}
-.pax{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px;border-radius:4px;background:var(--panneau);border:1px solid var(--trait)}
-.pax .av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#2a2a30;font:700 18px "Barlow Condensed"}
-.pax b{font:700 18px "Barlow Condensed";text-transform:uppercase}.pax small{display:block;color:var(--gris)}.pax q{display:block;margin-top:4px;color:#c9c9cf;font-style:italic}
-.pax .ctl{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
-.tampon-b{background:var(--vert)!important;border-color:var(--vert)!important;color:#03140a!important}
-.zones{display:flex;flex-direction:column;gap:6px}
-.zone{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:4px;border:1px solid var(--trait);background:var(--panneau);cursor:pointer;text-align:left}
-.zone .z{font:700 13px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:2px;background:var(--vert);color:#03140a}
-.zone.on .z{background:var(--rouge);color:#200}
-.lg select{min-height:38px;background:#0e0e10;font-size:14px}
+.guichet{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:24px}
+@media(max-width:820px){.guichet{grid-template-columns:1fr}}
+.voyageur{position:relative;padding:22px;border-radius:24px;background:color-mix(in srgb,var(--fond2) 92%,transparent);border:1px solid var(--trait);display:flex;flex-direction:column;gap:16px;animation:monte .4s both}
+.voyageur .qui{display:flex;gap:14px;align-items:center}.voyageur .av{display:grid;place-items:center;width:60px;height:60px;flex:none;border-radius:50%;background:var(--accent);color:var(--surAccent);font:700 24px Sora}
+.voyageur h2{font-size:26px}.voyageur q{color:var(--doux);font-style:italic}
+.etiq{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--doux)}
+.reglage{display:flex;gap:8px;flex-wrap:wrap}.reglage button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border-radius:999px;border:1px solid var(--trait);background:none;cursor:pointer}.reglage button.on{background:var(--accent);border-color:var(--accent);color:var(--surAccent)}
+.reglage .ic{width:20px;height:20px}
+.tamponner{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.gros{display:grid;place-items:center;align-content:center;gap:4px;width:124px;height:124px;border-radius:50%;border:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--encre);cursor:pointer;font:700 14px Sora;text-transform:uppercase;transition:transform .15s}
+.gros:active{transform:scale(.92)}.gros .ic{width:34px;height:34px}
+.rang{color:var(--doux);font-size:14px}
+.posé{position:absolute;right:18px;top:18px;pointer-events:none}
+.zones{padding:22px;border-radius:24px;background:color-mix(in srgb,var(--fond2) 92%,transparent);border:1px solid var(--trait);display:flex;flex-direction:column;gap:10px}
+.zones h3{font-size:20px}.zones p{margin:0;color:var(--doux);font-size:14px}
+.zone{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:14px;border:1px solid var(--trait);background:var(--carte);cursor:pointer;text-align:left}
+.zone span{flex:1}.zone .ic{color:var(--accent2)}.zone.ferme{opacity:.5}.zone.ferme .ic{color:var(--doux)}
+.zone em{font-style:normal;font-size:13px;color:var(--doux)}
+.arrives{display:flex;gap:10px;flex-wrap:wrap}.arrives span{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--carte);border:1px solid var(--trait);font-size:14px}
+.arrives i{width:8px;height:8px;border-radius:50%;background:var(--accent2)}
 </style>
-<section class="scene" id="s-controle" hidden></section>
-</main>
-
-<div class="vol-ecran" id="vol" hidden><canvas id="tcv" aria-hidden="true"></canvas><div class="porte" id="porte"></div><div class="bas"><div class="annonce"><img id="minaf" alt=""><div><b>Annonce cabine · Mina</b><p id="mtx"></p></div></div><button class="b" id="passer">Passer le trajet</button></div></div>
+</div>
+<button class="pass-b" id="pass-b"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/></svg>Passeport <span id="nbt">0</span></button>
+<div class="tiroir" id="tiroir" hidden role="dialog" aria-label="Passeport"><div class="tiroir-h"><h2>Passeport</h2><button class="b" id="fermer">Fermer</button></div>
+ <div class="livret"><div class="page"><h3>Tampons</h3><div class="tps" id="tps"></div></div><div class="page"><h3>Carnet de route</h3><ol class="route" id="route"></ol></div></div>
+ <div class="temps">Essai · <button id="avancer">Avancer de 6 jours</button><button id="maint">Revenir à aujourd'hui</button><button id="vider">Tout effacer</button><span id="decal"></span></div></div>
+<div class="saut" id="saut" hidden><canvas id="tcv" aria-hidden="true"></canvas><div class="micro"><img id="minaf" alt=""><div><b>Mina · au micro</b><p id="mtx"></p></div></div><button class="b" id="passer">Passer</button></div>
 
 <script>
 {
 const MINA="__MINA__",INES="__INES__";
+// les icônes : un trait à la couleur du thème ; dans la Station, le pack d'icônes de l'artiste les remplace
+const IC={oeil:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',plume:'<path d="M20 4c-6 0-12 5-13 13l-3 3"/><path d="M7 17c5-1 9-4 11-9"/>',rideau:'<path d="M4 3h16"/><path d="M6 3c0 6 2 10 5 18"/><path d="M18 3c0 6-2 10-5 18"/>',mains:'<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5"/><path d="M10 10V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7s-5-2-6.5-4.5L2.8 14a1.5 1.5 0 0 1 2.4-1.8L7 14"/>',cible:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',visa:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5"/>',tampon:'<path d="M9 3h6v6l3 3v3H6v-3l3-3z"/><path d="M5 20h14"/>',fusee:'<path d="M12 2c4 3 5 8 3 13H9C7 10 8 5 12 2z"/><path d="M9 15l-3 4h3M15 15l3 4h-3"/><circle cx="12" cy="9" r="1.5"/>',monde:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',boite:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>',livre:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/>',chercher:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',ok:'<path d="m5 12 5 5 9-10"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const THEMES=[["Abysse",["#04060d","#0b1222","#101a30","#22314f","#eaf1ff","#8fa0bf","#3f86ff","#4fd6ff","#ffffff"]],["Akira",["#0b0809","#170f11","#211517","#3a2226","#f5e9e6","#b39a96","#e5241f","#ff8a7a","#ffffff"]],["TENGOKU",["#0a0609","#160c12","#21121b","#3b2030","#fbeef3","#c4a3b2","#ff2f5f","#ffc4d4","#ffffff"]],["Albâtre",["#f4f1ea","#ffffff","#ffffff","#ded8cc","#1f1c18","#6d665c","#3a5bd9","#5b78f0","#ffffff"]]];
+const VAR=["--fond","--fond2","--carte","--trait","--encre","--doux","--accent","--accent2","--surAccent"];
 const ST=[
- {slug:"mira-okonkwo",nom:"Station Okonkwo",artiste:"Mira Okonkwo",theme:"Hélios",c:["#0a0806","#d9a62e","#e8524a"],emb:"M",acc:"BD, romans, feuilletons",g:"BD Roman",fd:"Cinzel"},
- {slug:"hana-sato",nom:"Station Sakura",artiste:"Hana Sato",theme:"TENGOKU",c:["#0a0609","#ff2f5f","#ffc4d4"],emb:"H",acc:"Manga et animation",g:"Manga Animation",fd:"Shippori Mincho"},
- {slug:"theo-marchal",nom:"L'Atelier Marchal",artiste:"Théo Marchal",theme:"Mégapole",c:["#0a0c10","#ffa94d","#5ad1ff"],emb:"T",acc:"Bande dessinée, affiches",g:"BD Affiche",fd:"Bebas Neue"},
- {slug:"collectif-brume",nom:"Brume",artiste:"Collectif Brume",theme:"Neptune",c:["#02080e","#1f9fe0","#4fe0e0"],emb:"B",acc:"Musique ambiante",g:"Musique",fd:"Sora"},
- {slug:"atelier-sauvage",nom:"Atelier Sauvage",artiste:"Atelier Sauvage",theme:"Glacier",c:["#070d12","#8fd4f0","#d6f2ff"],emb:"S",acc:"Illustration",g:"Illustration",fd:"Cormorant Garamond"}];
-const NIV=[["regard","Voir l'Atelier","Ses mondes et ses fiches, en lecture seule."],["notes","Laisser des notes","Le regard, et des notes laissées à l'hôte."],["coulisses","Les coulisses","Tout, plus brouillons et manuscrits."],["ensemble","Créer à plusieurs","Tout, et la table commune."]];
-const DUR=[["24h","24 heures",864e5],["7j","7 jours",6048e5],["30j","30 jours",2592e6],["resident","Carte de résident",null]];
-const nomN=k=>(NIV.find(n=>n[0]===k)||[k,k])[1],nomD=k=>(DUR.find(x=>x[0]===k)||[k,k])[1],ms=k=>(DUR.find(x=>x[0]===k)||[])[2],rang=k=>NIV.findIndex(n=>n[0]===k);
+ {slug:"mira-okonkwo",nom:"Station Okonkwo",artiste:"Mira Okonkwo",theme:"Hélios",c:["#0a0806","#d9a62e","#ffd27a"],emb:"M",acc:"BD, romans",fd:"Cinzel",o:[.18,.26],t:70},
+ {slug:"hana-sato",nom:"Station Sakura",artiste:"Hana Sato",theme:"TENGOKU",c:["#0a0609","#ff2f5f","#ffc4d4"],emb:"H",acc:"Manga, animation",fd:"Shippori Mincho",o:[.80,.24],t:82},
+ {slug:"theo-marchal",nom:"L'Atelier Marchal",artiste:"Théo Marchal",theme:"Mégapole",c:["#0a0c10","#ffa94d","#ffe0b0"],emb:"T",acc:"BD, affiches",fd:"Bebas Neue",o:[.82,.74],t:66},
+ {slug:"collectif-brume",nom:"Brume",artiste:"Collectif Brume",theme:"Neptune",c:["#02080e","#1f9fe0","#9ff0f0"],emb:"B",acc:"Musique",fd:"Sora",o:[.18,.74],t:58},
+ {slug:"atelier-sauvage",nom:"Atelier Sauvage",artiste:"Atelier Sauvage",theme:"Glacier",c:["#070d12","#8fd4f0","#eef9ff"],emb:"S",acc:"Illustration",fd:"Cormorant Garamond",o:[.50,.10],t:54}];
+const NIV=[["regard","Voir","Son Atelier, en lecture","oeil"],["notes","Écrire","Lui laisser des notes","plume"],["coulisses","Coulisses","Brouillons, manuscrits","rideau"],["ensemble","Ensemble","Créer à plusieurs","mains"]];
+const DUR=[["24h","24 h",864e5],["7j","7 jours",6048e5],["30j","30 jours",2592e6],["resident","Résident",null]];
+const nomN=k=>(NIV.find(n=>n[0]===k)||[k,k])[1],nomD=k=>(DUR.find(x=>x[0]===k)||[k,k])[1],ms=k=>(DUR.find(x=>x[0]===k)||[])[2],rang=k=>NIV.findIndex(n=>n[0]===k),icN=k=>(NIV.find(n=>n[0]===k)||[0,0,0,"oeil"])[3];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id),geste=t=>esc(t).replace(/\*([^*]+)\*/g,"<em>$1</em>");
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
-const K="nx-voyage-banc2";let P={};try{P=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
-P.visas=P.visas||{};P.tps=P.tps||[];P.route=P.route||[];P.dec=P.dec||0;
+const K="nx-voyage-banc3";let P={};try{P=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
+P.visas=P.visas||{};P.tps=P.tps||[];P.route=P.route||[];P.dec=P.dec||0;P.theme=P.theme||0;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
 const now=()=>Date.now()+P.dec,reste=v=>v&&v.fin?v.fin-now():Infinity;
-const mot=m=>m===Infinity?"résident":m<=0?"expiré":m<1728e5?"encore "+Math.max(1,Math.round(m/36e5))+" h":"encore "+Math.round(m/864e5)+" jours";
-const porteDe=s=>"P"+String(hash(s.slug)%38+2).padStart(2,"0");
-const heureDe=i=>{const d=new Date(now());d.setMinutes(i%2?30:0);d.setHours(d.getHours()+1+Math.floor(i/2));return d.toTimeString().slice(0,5)};
-const vars=s=>`--d0:${s.c[0]};--d1:${s.c[1]};--d2:${s.c[2]};--fd:'${s.fd}',serif`;
-let sel=null,q="",d={niveau:"regard",duree:"7j"},arrive=null;
+const mot=m=>m===Infinity?"sans limite":m<=0?"expiré":m<1728e5?Math.max(1,Math.round(m/36e5))+" h":Math.round(m/864e5)+" jours";
+const pv=s=>`--p0:${s.c[0]};--p1:${s.c[1]};--p2:${s.c[2]};--pf:'${s.fd}',serif`;
+let sel=null,q="",d={niveau:"regard",duree:"7j"},arrive=null,hx=null;
 
-// le panneau à volets : chaque case tourne jusqu'à sa lettre
-const ALPHA=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:'-";
-function volets(el,txt,n){txt=String(txt).toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"").slice(0,n).padEnd(n," ");
- el.innerHTML=[...txt].map(()=>"<i> </i>").join("");const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
- [...el.children].forEach((c,i)=>{const fin=txt[i];if(red||fin===" "){c.textContent=fin;return}let k=0;const tours=4+((i*7)%9),p=Math.max(0,ALPHA.indexOf(fin));
-  const t=setInterval(()=>{c.classList.remove("f");void c.offsetWidth;c.classList.add("f");c.textContent=k>=tours?fin:ALPHA[(p-tours+k+ALPHA.length*2)%ALPHA.length];if(k++>=tours)clearInterval(t)},55)})}
-function statut(s){const v=P.visas[s.slug],m=reste(v);
- if(!v)return["Visa requis","vi"];if(v.statut==="demande")return[v.prol?"Prolongation":"Visa en attente","at cl"];if(v.statut==="refuse")return["Visa refusé","no"];
- if(m<=0)return["Visa expiré","no"];if(m<1728e5)return["Expire bientôt","at"];return["Embarquement","ok cl"]}
-function panneau(){const t=q.trim().toLowerCase(),L=ST.filter(s=>!t||[s.nom,s.artiste,s.acc,s.theme,s.g].join(" ").toLowerCase().includes(t));
- $("lignes").innerHTML=L.map((s,i)=>{const[st,c]=statut(s);return`<button class="lg${sel&&sel.slug===s.slug?" on":""}" data-s="${s.slug}" aria-label="${esc(s.nom)}, ${esc(st)}"><span class="vol" data-f="${heureDe(i)}" data-n="5"></span><span class="vol" data-f="${esc(s.nom)}" data-n="17"></span><span style="color:#d8d8dc"><span class="pastille" style="background:${s.c[1]}"></span>${esc(s.artiste)}</span><span style="color:#a6a6ad">${esc(s.theme)}</span><span class="vol" data-f="${porteDe(s)}" data-n="3"></span><span class="stat ${c}">${esc(st)}</span></button>`}).join("")||`<p class="vide">Aucun départ pour « ${esc(q)} ».</p>`;
- document.querySelectorAll("#lignes .vol").forEach(el=>volets(el,el.dataset.f,+el.dataset.n))}
+function theme(i){P.theme=i;save();THEMES[i][1].forEach((c,k)=>document.documentElement.style.setProperty(VAR[k],c));document.documentElement.style.colorScheme=i===3?"light":"dark";
+ $("themes").innerHTML=THEMES.map((t,k)=>`<button style="--c:linear-gradient(135deg,${t[1][0]} 50%,${t[1][6]} 50%)" class="${k===i?"on":""}" data-th="${k}" aria-label="Thème ${t[0]}" title="${t[0]}"></button>`).join("")}
 
-// la carte d'embarquement, et son code-barres tiré du visa
-function codebarre(txt){let h=hash(txt),x=0,r="";while(x<296){const w=1+(h&3);if((h>>2)&1)r+=`<rect x="${x}" y="0" width="${w}" height="46"/>`;x+=w+1;h=Math.imul(h^x,2654435761)>>>0}return`<svg class="codebarre" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true" fill="#16161a">${r}</svg>`}
-function carte(s,v){return`<div><div class="fente"></div><div class="carte" style="${vars(s)}" aria-label="Carte d'embarquement">
- <div class="carte-h"><b>Carte d'embarquement</b><span>NX ${porteDe(s)}${hash(s.slug)%900+100}</span></div>
- <div class="corps"><div class="trajet">Nexus<i></i>${esc(s.nom.split(" ").pop())}</div>
-  <div class="chp"><small>Passager</small><b>Voyageur d'essai</b></div><div class="chp"><small>Destination</small><b>${esc(s.nom)}</b></div><div class="chp"><small>Porte</small><b>${porteDe(s)}</b></div>
-  <div class="chp"><small>Visa</small><b>${esc(nomN(v.niveau))}</b></div><div class="chp"><small>Validité</small><b>${esc(v.duree==="resident"?"Résident":mot(reste(v)))}</b></div><div class="chp"><small>Thème à bord</small><b>${esc(s.theme)}</b></div>
-  ${codebarre(s.slug+v.debut)}</div>
- <div class="talon"><div class="chp"><small>Vers</small><b>${esc(s.nom)}</b></div><div class="chp"><small>Porte</small><b>${porteDe(s)}</b></div><div class="chp"><small>Embarquement</small><b>Maintenant</b></div></div></div></div>`}
-function comptoir(){if(!sel){$("comptoir").innerHTML="";return}const s=sel,v=P.visas[s.slug],m=reste(v),actif=v&&v.statut==="actif"&&m>0;
- let g;
- if(!v||v.statut==="refuse")g=`<h3>Comptoir des visas <span class="m">${porteDe(s)}</span></h3>${v?'<div class="alerte">L\'hôte a refusé la dernière demande. Tu peux en refaire une.</div>':""}<div class="niv">${NIV.map(n=>`<button class="${d.niveau===n[0]?"on":""}" data-n="${n[0]}"><b>${n[1]}</b><small>${n[2]}</small></button>`).join("")}</div><label class="ch">Durée du séjour<select id="dur">${DUR.map(x=>`<option value="${x[0]}"${d.duree===x[0]?" selected":""}>${x[1]}</option>`).join("")}</select></label><button class="b j" data-a="demander">Déposer la demande de visa</button>`;
- else if(v.statut==="demande")g=`<h3>Comptoir des visas <span class="m">${porteDe(s)}</span></h3><div class="attente"><span class="rond"></span><div><b>${v.prol?"Prolongation demandée":"Demande déposée"}</b><br>« ${esc(nomN(v.niveau))} », ${esc(nomD(v.duree))}. L'artiste n'a pas encore répondu.</div></div><div class="sim"><span class="m">ESSAI · RÉPONSE DE L'HÔTE</span><button class="b j" data-a="ok">Il tamponne</button><button class="b" data-a="non">Il refuse</button><span class="m">ou depuis « Contrôle des visas »</span></div>`;
- else g=`${carte(s,v)}${m>0&&m<1728e5?`<div class="alerte" role="alert"><span>Ton visa expire bientôt (${mot(m)}).</span><button class="b j" data-a="prolonger">Demander une prolongation</button></div>`:""}${actif?`<button class="b j" data-a="partir">Embarquer · porte ${porteDe(s)}</button>`:`<div class="alerte"><span>Visa expiré.</span><button class="b j" data-a="prolonger">Redemander un visa</button></div>`}`;
- $("comptoir").innerHTML=`<div class="compt"><div class="affiche" style="${vars(s)}"><div class="orb"></div><div class="emb">${esc(s.emb)}</div><small>Destination · thème par défaut : ${esc(s.theme)}</small><h2>${esc(s.nom)}</h2><p>${esc(s.artiste)} · ${esc(s.acc)}</p><div class="sw">${s.c.map(c=>`<i style="background:${c}"></i>`).join("")}</div></div><div class="guichet">${g}</div></div>`}
-function hall(){const s=arrive,v=P.visas[s.slug],r=rang(v.niveau),deja=P.route.filter(x=>x.slug===s.slug).length>1;
- const t=deja?"*Elle tourne le registre et tapote une ligne de la plume.* Je vous reconnais. Vous êtes déjà venu·e. Le registre ne ment pas.":"Un passeport ? *Elle ouvre le registre des voyageurs.* Bienvenue à "+s.nom+". Ici, on ne visite un Atelier qu'avec un tampon de son artiste.";
- const A=[["A","Les mondes et les fiches","En lecture seule",0],["N","Laisser une note à l'artiste","Il la lit et la range",1],["C","Les coulisses","Brouillons et manuscrits",2],["E","La table commune","Écrire à plusieurs",3]];
- $("comptoir").innerHTML=`<div class="hall" style="${vars(s)}"><div class="hall-sig"><span>Arrivées</span><span>Porte ${porteDe(s)} · ${esc(v.duree==="resident"?"Résident":mot(reste(v)))}</span></div>
- <div class="hall-h"><small>Bienvenue</small><h2>${esc(s.nom)}</h2><p>${esc(s.artiste)} · ${esc(s.acc)} · thème ${esc(s.theme)}</p></div>
- <div class="hall-c"><div class="desk"><img src="${INES}" alt=""><div><b>Inès Kjoran · contrôle des passeports</b><p>${geste(t)}</p></div></div>
- <div class="acces">${A.map(a=>`<div class="${r>=a[3]?"":"non"}"><i>${a[0]}</i><span><b>${a[1]}</b><small>${r>=a[3]?a[2]:"Pas avec ce visa"}</small></span></div>`).join("")}<button class="b" data-a="retour">Reprendre la navette</button></div></div></div>`}
-
-// le passeport : un tampon unique par Station, et le carnet de route
-function tampon(s,date){const h=hash(s.slug),f=h%4,r=(h>>4)%30-15,id="p"+h.toString(36);
+function etape(){if(arrive)return 4;if(!sel)return 0;const v=P.visas[sel.slug];if(!v||v.statut==="refuse")return 1;if(v.statut==="demande")return 2;return reste(v)>0?3:1}
+const ETAPES=[["Destination","cible"],["Visa","visa"],["Tampon","tampon"],["Voyage","fusee"]];
+function fil(n){$("fil").innerHTML=ETAPES.map((e,i)=>`${i?"<b></b>":""}<span class="${i===Math.min(n,3)&&n<4?"on":i<n?"ok":""}"><i>${i<n?ic("ok"):ic(e[1])}</i>${e[0]}</span>`).join("")}
+function rendre(){const n=etape();fil(n);
+ const T=[["Où veux-tu aller ?","Touche une Station sur la carte du Nexus."],["Demande ton visa","Choisis ce que tu veux voir et pour combien de temps. L'artiste décide."],["En attente du tampon","Ton visa est chez l'artiste. Dès qu'il le tamponne, tu peux partir."],["Prêt au départ","Ton visa est tamponné."],["Tu es arrivé·e","Tu visites la Station selon ton visa."]][n];
+ $("titre").textContent=T[0];$("phrase").textContent=T[1];
+ if(n===0)return carteCiel();if(n===4)return hall();visa(n)}
+function carteCiel(){const t=q.trim().toLowerCase(),ok=s=>!t||[s.nom,s.artiste,s.acc,s.theme].join(" ").toLowerCase().includes(t);
+ $("etape").innerHTML=`<label class="chercher">${ic("chercher")}<input id="q" value="${esc(q)}" placeholder="Chercher une Station, un artiste, un genre" aria-label="Chercher une Station"></label>
+ <div class="carte-ciel"><svg class="orb" aria-hidden="true">${ST.map(s=>`<line x1="50%" y1="50%" x2="${s.o[0]*100}%" y2="${s.o[1]*100}%" stroke="var(--trait)" stroke-dasharray="3 6"/>`).join("")}<circle cx="50%" cy="50%" r="26%" fill="none" stroke="var(--trait)"/><circle cx="50%" cy="50%" r="40%" fill="none" stroke="var(--trait)" opacity=".5"/></svg>
+ <div class="nexus">Nexus<small>ta Station</small></div>
+ ${ST.map(s=>{const v=P.visas[s.slug],m=reste(v),an=v&&v.statut==="actif"&&m>0?`<span class="anneau${m<1728e5?" at":""}"></span>`:v&&v.statut==="demande"?'<span class="anneau at"></span>':"";
+  return`<button class="planete${ok(s)?"":" dim"}${sel&&sel.slug===s.slug?" on":""}" data-s="${s.slug}" style="left:${s.o[0]*100}%;top:${s.o[1]*100}%;--t:${s.t}px;${pv(s)}" aria-label="${esc(s.nom)}"><span class="globe">${an}${esc(s.emb)}</span><b>${esc(s.nom)}</b><small>${esc(s.theme)}</small></button>`}).join("")}</div>`}
+function fiche(s){const v=P.visas[s.slug],m=reste(v);let et="",bt="Demander un visa";
+ if(v&&v.statut==="demande"){et='<span class="etat-v at">Visa en attente</span>';bt="Voir mon visa"}else if(v&&v.statut==="actif"&&m>0){et=`<span class="etat-v${m<1728e5?" at":""}">Visa ${esc(nomN(v.niveau))} · ${mot(m)}</span>`;bt="Embarquer"}
+ return`<div class="fiche" style="${pv(s)}"><div class="mini">${esc(s.emb)}</div><div><h2>${esc(s.nom)}</h2><p>${esc(s.artiste)} · ${esc(s.acc)}</p><div class="nuancier">${s.c.map(c=>`<i style="background:${c}"></i>`).join("")}</div>${et}</div><button class="b p" data-a="choisir">${bt} ${ic("fusee")}</button></div>`}
+function tamponSvg(s,date,t=150){const h=hash(s.slug),f=h%4,r=(h>>4)%30-15,id="p"+h.toString(36)+t;
  const pt=(a,R)=>(50+R*Math.cos(a)).toFixed(1)+","+(50+R*Math.sin(a)).toFixed(1),poly=(n,R,o=0)=>Array.from({length:n},(_,i)=>pt(i/n*Math.PI*2+o,R)).join(" ");
  const bord=f===0?'<circle cx="50" cy="50" r="46"/>':f===1?`<polygon points="${poly(8,47,Math.PI/8)}"/>`:f===2?`<polygon points="${poly(6,47)}"/>`:`<polygon points="${Array.from({length:48},(_,i)=>pt(i/48*Math.PI*2,i%2?43:48)).join(" ")}"/>`;
- return`<svg viewBox="0 0 100 100" width="112" height="112" style="color:${s.c[1]};rotate:${r}deg" role="img" aria-label="Tampon de ${esc(s.nom)}"><defs><path id="${id}" d="M50,50 m-34,0 a34,34 0 1,1 68,0 a34,34 0 1,1 -68,0"/></defs><g fill="none" stroke="currentColor" stroke-width="2.6" opacity=".85">${bord}<circle cx="50" cy="50" r="38" stroke-width="1" stroke-dasharray="${h%3?"2 2":"0"}"/></g><text font-size="7.4" fill="currentColor" letter-spacing="1.2" font-family="monospace"><textPath href="#${id}" startOffset="2%">${esc(s.nom.toUpperCase().slice(0,26))} · NEXUS ·</textPath></text><text x="50" y="57" text-anchor="middle" font-size="22" fill="currentColor" font-weight="700" font-family="serif">${esc(s.emb)}</text><text x="50" y="70" text-anchor="middle" font-size="6" fill="currentColor" font-family="monospace">${new Date(date).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</text></svg>`}
-function passeport(){$("tps").innerHTML=P.tps.map(t=>tampon(ST.find(s=>s.slug===t.slug)||ST[0],t.date)).join("")||'<p>Aucun tampon. Chaque Station visitée laisse le sien, unique.</p>';
- $("route").innerHTML=P.route.slice().reverse().map(x=>{const s=ST.find(y=>y.slug===x.slug)||ST[0];return`<li><span class="m">${new Date(x.date).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"})}</span><span><b>${esc(s.nom)}</b><small>Visa « ${esc(nomN(x.niveau))} » · vu : ${esc(x.vu)}</small></span></li>`}).join("")||"<li><span></span><span>Le carnet se remplit à chaque arrivée.</span></li>";
+ return`<svg viewBox="0 0 100 100" width="${t}" height="${t}" style="color:${s.c[1]};rotate:${r}deg" role="img" aria-label="Tampon de ${esc(s.nom)}"><defs><path id="${id}" d="M50,50 m-34,0 a34,34 0 1,1 68,0 a34,34 0 1,1 -68,0"/></defs><g fill="none" stroke="currentColor" stroke-width="2.6" opacity=".9">${bord}<circle cx="50" cy="50" r="38" stroke-width="1" stroke-dasharray="${h%3?"2 2":"0"}"/></g><text font-size="7.4" fill="currentColor" letter-spacing="1.2" font-family="monospace"><textPath href="#${id}" startOffset="2%">${esc(s.nom.toUpperCase().slice(0,26))} · NEXUS ·</textPath></text><text x="50" y="57" text-anchor="middle" font-size="22" fill="currentColor" font-weight="700" font-family="serif">${esc(s.emb)}</text><text x="50" y="70" text-anchor="middle" font-size="6" fill="currentColor" font-family="monospace">${new Date(date).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</text></svg>`}
+function visa(n){const s=sel,v=P.visas[s.slug],m=reste(v);
+ const corps=n===1?`<div class="choix">${NIV.map(x=>`<button class="${d.niveau===x[0]?"on":""}" data-n="${x[0]}">${ic(x[3])}<span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join("")}</div><div class="durees">${DUR.map(x=>`<button class="${d.duree===x[0]?"on":""}" data-d="${x[0]}">${x[1]}</button>`).join("")}</div>`
+  :`<div class="choix"><button class="on" disabled>${ic(icN(v.niveau))}<span><b>${esc(nomN(v.niveau))}</b><small>${esc(nomD(v.duree))}</small></span></button></div>`;
+ const caseT=n===3?tamponSvg(s,v.debut):`${ic("tampon")}<span>${n===2?"Le tampon de l'artiste ira ici":"Ici, le tampon de l'artiste"}</span>`;
+ const pied=n===1?`<span class="attente">${v&&v.statut==="refuse"?"L'artiste a refusé la dernière demande.":""}</span><button class="b p" data-a="demander">Envoyer la demande ${ic("visa")}</button>`
+  :n===2?`<span class="attente"><i></i>Chez l'artiste…</span><button class="b" data-a="carte">Retour à la carte</button>`
+  :`<span class="attente">${v.duree==="resident"?"Carte de résident":"Valable encore "+mot(m)}</span><button class="b p" data-a="partir">Embarquer ${ic("fusee")}</button>`;
+ $("etape").innerHTML=`<div class="visa" style="${pv(s)}"><div class="visa-in"><div><h3>Visa · Nexus</h3><h2>${esc(s.nom)}</h2>${corps}</div><div class="case">${caseT}</div></div><div class="pied">${pied}</div></div>
+ ${n===3&&m<1728e5?`<div class="alerte" role="alert"><span>Ton visa expire dans ${mot(m)}.</span><button class="b p" data-a="prolonger">Demander une prolongation</button></div>`:""}
+ ${n===2?`<p class="essai-b">Essai : <button class="b" data-a="ok">${ic("tampon")}Jouer l'artiste : tamponner</button><button class="b" data-a="non">Refuser</button></p>`:""}
+ ${n===1||n===3?'<p class="essai-b"><button class="b" data-a="carte">Retour à la carte</button></p>':""}`}
+function hall(){const s=arrive,v=P.visas[s.slug],r=rang(v.niveau),deja=P.route.filter(x=>x.slug===s.slug).length>1;
+ const t=deja?"*Elle tapote une ligne du registre.* Je vous reconnais. Vous êtes déjà venu·e.":"*Elle ouvre le registre des voyageurs.* Bienvenue. Votre tampon est en règle.";
+ const A=[["Ses mondes","monde",0],["Lui écrire","plume",1],["Les coulisses","rideau",2],["La table commune","mains",3]];
+ $("etape").innerHTML=`<div class="arrivee" style="${pv(s)}"><div class="hero"><small>Arrivée · thème ${esc(s.theme)}</small><h2>${esc(s.nom)}</h2><p>${esc(s.artiste)} · ${esc(s.acc)}</p></div>
+ <div class="bas"><div class="accueil"><img src="${INES}" alt=""><div><b>Inès · au registre</b><p>${geste(t)}</p></div></div>
+ <div class="portes">${A.map(a=>`<div class="${r>=a[2]?"":"non"}">${ic(a[1])}<b>${a[0]}</b></div>`).join("")}</div></div>
+ <div style="padding:0 clamp(20px,4vw,40px) 28px"><button class="b" data-a="retour">Revenir au Nexus</button></div></div>`}
+function passeport(){$("nbt").textContent=P.tps.length;$("tps").innerHTML=P.tps.map(t=>tamponSvg(ST.find(s=>s.slug===t.slug)||ST[0],t.date,104)).join("")||"<p>Pas encore de tampon.</p>";
+ $("route").innerHTML=P.route.slice().reverse().map(x=>{const s=ST.find(y=>y.slug===x.slug)||ST[0];return`<li><time>${new Date(x.date).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"})}</time><span><b>${esc(s.nom)}</b><small>${esc(x.vu)}</small></span></li>`}).join("")||"<li><span></span><span>Le carnet se remplit à chaque arrivée.</span></li>";
  $("decal").textContent=P.dec?"+"+Math.round(P.dec/864e5)+" jours":""}
 
-// le poste de contrôle des visas (côté hôte)
-function controle(){if(!P.h)P.h={ouvert:false,mask:["inbox"],dem:[{nom:"Hana Sato",niveau:"coulisses",duree:"7j",msg:"Je prépare un manga dans le même monde que le tien.",statut:"demande"},{nom:"Collectif Brume",niveau:"notes",duree:"24h",msg:"On aimerait composer pour ta série.",statut:"demande"}],arr:[{nom:"Théo Marchal",niveau:"notes",duree:"30j",fin:Date.now()+28*864e5},{nom:"Mira Okonkwo",niveau:"ensemble",duree:"resident",fin:null}]};
- const H=P.h,moi=Object.entries(P.visas).filter(([,v])=>v.statut==="demande").map(([slug,v])=>({slug,v,s:ST.find(x=>x.slug===slug)}));
- const opt=(L,c)=>L.map(x=>`<option value="${x[0]}"${x[0]===c?" selected":""}>${x[1]}</option>`).join("");
- const items=[...moi.map(({slug,v,s})=>`<div class="pax"><span class="av">TU</span><div><b>Voyageur d'essai</b><small>vers ${esc(s.nom)} · ${v.prol?"prolongation":"demande"} « ${esc(nomN(v.niveau))} », ${esc(nomD(v.duree))}</small></div><div class="ctl"><select data-mn="${slug}" aria-label="Niveau accordé">${opt(NIV,v.niveau)}</select><select data-md="${slug}" aria-label="Durée accordée">${opt(DUR,v.duree)}</select><button class="b tampon-b" data-a="mok" data-k="${slug}">Tamponner</button><button class="b" data-a="mnon" data-k="${slug}">Refuser</button></div></div>`),
-  ...H.dem.map((x,i)=>x.statut!=="demande"?"":`<div class="pax"><span class="av">${esc(x.nom[0])}</span><div><b>${esc(x.nom)}</b><small>demande « ${esc(nomN(x.niveau))} », ${esc(nomD(x.duree))}</small><q>${esc(x.msg)}</q></div><div class="ctl"><select data-hn="${i}" aria-label="Niveau accordé">${opt(NIV,x.niveau)}</select><select data-hd="${i}" aria-label="Durée accordée">${opt(DUR,x.duree)}</select><button class="b tampon-b" data-a="hok" data-k="${i}">Tamponner</button><button class="b" data-a="hnon" data-k="${i}">Refuser</button></div></div>`)].filter(Boolean);
- $("s-controle").innerHTML=`<div class="etat"><span class="feu" style="background:${H.ouvert?"var(--vert)":"var(--rouge)"}"></span><b>${H.ouvert?"Guichet ouvert pour l'essai":"Guichet fermé"}</b><span>${H.ouvert?"Les artistes inscrits sur ta Station peuvent demander un visa.":"Personne ne peut demander de visa tant que tu ne l'ouvres pas."}</span><button class="b${H.ouvert?"":" j"}" data-a="ouvrir">${H.ouvert?"Fermer le guichet":"Ouvrir pour l'essai"}</button></div>
- <div class="poste"><div class="bloc"><h3>File d'attente <span class="n">${items.length}</span></h3><div class="file">${items.join("")||'<p class="vide">Personne au guichet.</p>'}</div></div>
- <div class="bloc"><h3>Zones à accès restreint</h3><p style="margin:0;color:var(--gris)">Ce qui est fermé n'apparaît à aucun voyageur, quel que soit son visa.</p><div class="zones">${[["born","Monde · Born X Burn"],["sam","Monde · S.A.M"],["fdm","Monde · Les Fonctionnaires de la Mort"],["inbox","Coulisses · Inbox"],["manu","Coulisses · Manuscrits"]].map(([k,n])=>`<button class="zone${H.mask.includes(k)?" on":""}" data-a="zone" data-k="${k}" aria-pressed="${H.mask.includes(k)}"><span>${esc(n)}</span><span class="z">${H.mask.includes(k)?"Fermé":"Ouvert"}</span></button>`).join("")}</div></div></div>
- <div class="board" style="margin-top:16px"><div class="board-h"><h2>Arrivées <small>visas en cours</small></h2></div><div class="tab"><div class="lg t"><span>Porte</span><span>Voyageur</span><span>Niveau</span><span>Durée</span><span></span><span>Statut</span></div>
- ${H.arr.map((x,i)=>`<div class="lg" style="cursor:default"><span class="vol" data-f="P${String(hash(x.nom)%38+2).padStart(2,"0")}" data-n="3"></span><span class="vol" data-f="${esc(x.nom)}" data-n="15"></span><span><select data-an="${i}" aria-label="Niveau">${opt(NIV,x.niveau)}</select></span><span style="color:#d8d8dc">${esc(nomD(x.duree))}</span><span><button class="b" data-a="retirer" data-k="${i}">Retirer</button></span><span class="stat ${x.fin&&x.fin-now()<1728e5?"at":"ok"}">${x.fin?esc(mot(x.fin-now())):"Résident"}</span></div>`).join("")||'<p class="vide">Aucune arrivée.</p>'}</div></div>`;
- document.querySelectorAll("#s-controle .vol").forEach(el=>volets(el,el.dataset.f,+el.dataset.n))}
+function hote(){if(!P.h)P.h={mask:["inbox"],dem:[{nom:"Hana Sato",slug:"hana-sato",niveau:"coulisses",duree:"7j",msg:"Je prépare un manga dans le même monde que le tien."},{nom:"Collectif Brume",slug:"collectif-brume",niveau:"notes",duree:"24h",msg:"On aimerait composer pour ta série."}],arr:["Théo Marchal","Mira Okonkwo"],choix:{}};
+ const H=P.h,moi=Object.entries(P.visas).filter(([,v])=>v.statut==="demande").map(([slug,v])=>({moi:1,slug,nom:"Toi, voyageur d'essai",niveau:v.niveau,duree:v.duree,vers:ST.find(x=>x.slug===slug).nom}));
+ const file=[...moi,...H.dem],x=file[0];hx=x;
+ const Z=[["born","Born X Burn","monde"],["sam","S.A.M","monde"],["fdm","Les Fonctionnaires de la Mort","monde"],["inbox","Mes brouillons","boite"],["manu","Mes manuscrits","livre"]];
+ let g;
+ if(x){const c=H.choix[x.nom]||{niveau:x.niveau,duree:x.duree};g=`<div class="voyageur"><div class="qui"><span class="av">${esc(x.nom[0])}</span><div><h2>${esc(x.nom)}</h2>${x.msg?`<q>${esc(x.msg)}</q>`:`<span class="rang">vers ${esc(x.vers)}</span>`}</div></div>
+  <span class="etiq">Ce qu'il pourra faire</span><div class="reglage">${NIV.map(n=>`<button class="${c.niveau===n[0]?"on":""}" data-hn="${n[0]}">${ic(n[3])}${n[1]}</button>`).join("")}</div>
+  <span class="etiq">Combien de temps</span><div class="reglage">${DUR.map(n=>`<button class="${c.duree===n[0]?"on":""}" data-hd="${n[0]}">${n[1]}</button>`).join("")}</div>
+  <div class="tamponner"><button class="gros" data-a="htamp">${ic("tampon")}<span>Tamponner</span></button><button class="b" data-a="hrefus">Refuser</button><span class="rang">${file.length>1?"Encore "+(file.length-1)+" en attente":"Dernier de la file"}</span></div></div>`}
+ else g=`<div class="voyageur"><h2>Personne au guichet</h2><p class="rang">Les artistes qui voudront visiter ton Atelier apparaîtront ici, un par un.</p><span class="etiq">En visite</span><div class="arrives">${H.arr.map(n=>`<span><i></i>${esc(n)}</span>`).join("")}</div></div>`;
+ $("hote").innerHTML=`<div class="consigne" style="margin-top:26px"><h1>${x?"Un artiste veut entrer":"Ton guichet"}</h1><p>${x?"Choisis ce qu'il pourra voir, puis tamponne.":"Tes visiteurs, et ce que tu gardes fermé."}</p></div>
+ <div class="guichet">${g}<div class="zones"><h3>Ce que personne ne voit</h3><p>Touche pour fermer ou rouvrir.</p>${Z.map(([k,n,i])=>`<button class="zone${H.mask.includes(k)?" ferme":""}" data-z="${k}" aria-pressed="${H.mask.includes(k)}">${ic(i)}<span>${esc(n)}</span><em>${H.mask.includes(k)?"Fermé":"Ouvert"}</em></button>`).join("")}</div></div>`}
+function accorder(slug,ok,niv,dur){const v=P.visas[slug];if(!v)return;if(!ok)P.visas[slug]={...v,statut:"refuse"};else{const w={...v,niveau:niv||v.niveau,duree:dur||v.duree,statut:"actif",debut:now()};w.fin=ms(w.duree)?now()+ms(w.duree):null;P.visas[slug]=w}save()}
 
-function accorder(slug,ok,niv,dur){const v=P.visas[slug];if(!v)return;if(!ok)P.visas[slug]={...v,statut:"refuse"};else{const w={...v,niveau:niv||v.niveau,duree:dur||v.duree,statut:"actif",debut:now(),prol:false};w.fin=ms(w.duree)?now()+ms(w.duree):null;P.visas[slug]=w}save()}
-function montrer(v){document.querySelectorAll(".sig button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));["departs","controle","passeport"].forEach(k=>$("s-"+k).hidden=k!==v);if(v==="departs"){$("panneau").hidden=!!arrive;panneau();arrive?hall():comptoir()}if(v==="controle")controle();if(v==="passeport")passeport()}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.v)return montrer(b.dataset.v);
- if(b.dataset.s){sel=ST.find(s=>s.slug===b.dataset.s);arrive=null;panneau();comptoir();$("comptoir").scrollIntoView({behavior:"smooth",block:"nearest"});return}
- if(b.dataset.n){d.niveau=b.dataset.n;comptoir();return}
- const a=b.dataset.a,k=b.dataset.k;if(!a)return;
- if(a==="demander"){P.visas[sel.slug]={niveau:d.niveau,duree:d.duree,statut:"demande"};save();panneau();comptoir()}
- if(a==="ok"||a==="non"){accorder(sel.slug,a==="ok");panneau();comptoir()}
- if(a==="prolonger"){P.visas[sel.slug]={...P.visas[sel.slug],statut:"demande",prol:true};save();panneau();comptoir()}
+ if(b.dataset.th!=null){theme(+b.dataset.th);return}
+ if(b.dataset.s){sel=ST.find(s=>s.slug===b.dataset.s);arrive=null;document.querySelectorAll(".planete").forEach(p=>p.classList.toggle("on",p.dataset.s===sel.slug));const f=document.querySelector(".fiche");if(f)f.remove();$("etape").insertAdjacentHTML("beforeend",fiche(sel));document.querySelector(".fiche").scrollIntoView({behavior:"smooth",block:"nearest"});return}
+ if(b.dataset.n){d.niveau=b.dataset.n;rendre();return}
+ if(b.dataset.d){d.duree=b.dataset.d;rendre();return}
+ if(b.dataset.hn||b.dataset.hd){const c=P.h.choix[hx.nom]||{niveau:hx.niveau,duree:hx.duree};if(b.dataset.hn)c.niveau=b.dataset.hn;if(b.dataset.hd)c.duree=b.dataset.hd;P.h.choix[hx.nom]=c;save();hote();return}
+ if(b.dataset.z){const L=P.h.mask,i=L.indexOf(b.dataset.z);i<0?L.push(b.dataset.z):L.splice(i,1);save();hote();return}
+ const a=b.dataset.a;if(!a)return;
+ if(a==="choisir"){const v=P.visas[sel.slug];if(v&&v.statut==="actif"&&reste(v)>0)return voler();rendre();scrollTo({top:0,behavior:"smooth"})}
+ if(a==="demander"){P.visas[sel.slug]={niveau:d.niveau,duree:d.duree,statut:"demande"};save();rendre()}
+ if(a==="ok"||a==="non"){accorder(sel.slug,a==="ok");rendre()}
+ if(a==="prolonger"){P.visas[sel.slug]={...P.visas[sel.slug],statut:"demande",prol:true};save();rendre()}
+ if(a==="carte"){sel=null;rendre()}
  if(a==="partir")voler();
- if(a==="retour"){arrive=null;$("panneau").hidden=false;panneau();comptoir();scrollTo({top:0,behavior:"smooth"})}
- if(a==="mok"||a==="mnon"){const sn=document.querySelector(`[data-mn="${k}"]`),sd=document.querySelector(`[data-md="${k}"]`);accorder(k,a==="mok",sn&&sn.value,sd&&sd.value);controle()}
- if(a==="hok"||a==="hnon"){const x=P.h.dem[+k];x.statut=a==="hok"?"actif":"refuse";if(a==="hok"){const n=document.querySelector(`[data-hn="${k}"]`).value,du=document.querySelector(`[data-hd="${k}"]`).value;P.h.arr.push({nom:x.nom,niveau:n,duree:du,fin:ms(du)?now()+ms(du):null})}save();controle()}
- if(a==="retirer"){P.h.arr.splice(+k,1);save();controle()}
- if(a==="zone"){const i=P.h.mask.indexOf(k);i<0?P.h.mask.push(k):P.h.mask.splice(i,1);save();controle()}
- if(a==="ouvrir"){P.h.ouvert=!P.h.ouvert;save();controle()}
+ if(a==="retour"){arrive=null;sel=null;rendre();scrollTo({top:0,behavior:"smooth"})}
+ if(a==="htamp"||a==="hrefus"){const x=hx,c=P.h.choix[x.nom]||{niveau:x.niveau,duree:x.duree},ok=a==="htamp";
+  if(x.moi)accorder(x.slug,ok,c.niveau,c.duree);else{P.h.dem.shift();if(ok)P.h.arr.push(x.nom)}save();
+  if(ok){document.querySelector(".voyageur").insertAdjacentHTML("beforeend",`<div class="posé">${tamponSvg({slug:"ta-station",nom:"Ta Station",emb:"✓",c:["#000",getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#3f86ff","#fff"]},now(),130)}</div>`);setTimeout(hote,1100)}else hote()}
 });
-document.addEventListener("change",e=>{if(e.target.id==="dur")d.duree=e.target.value;if(e.target.dataset.an!=null){P.h.arr[+e.target.dataset.an].niveau=e.target.value;save()}});
-$("q").addEventListener("input",e=>{q=e.target.value;panneau()});
-$("avancer").onclick=()=>{P.dec+=6*864e5;save();passeport()};$("maint").onclick=()=>{P.dec=0;save();passeport()};$("vider").onclick=()=>{P.visas={};P.tps=[];P.route=[];P.dec=0;save();arrive=null;passeport()};
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const pos=e.target.selectionStart;carteCiel();const i=$("q");i.focus();i.setSelectionRange(pos,pos)}});
+$("m-voy").onclick=()=>{$("m-voy").classList.add("on");$("m-hote").classList.remove("on");$("voyageur").hidden=false;$("hote").hidden=true;rendre()};
+$("m-hote").onclick=()=>{$("m-hote").classList.add("on");$("m-voy").classList.remove("on");$("voyageur").hidden=true;$("hote").hidden=false;hote()};
+$("pass-b").onclick=()=>{passeport();$("tiroir").hidden=false};$("fermer").onclick=()=>{$("tiroir").hidden=true};
+$("avancer").onclick=()=>{P.dec+=6*864e5;save();passeport();rendre()};$("maint").onclick=()=>{P.dec=0;save();passeport();rendre()};$("vider").onclick=()=>{P.visas={};P.tps=[];P.route=[];P.dec=0;delete P.h;save();sel=null;arrive=null;passeport();rendre()};
 
-// le vol : la porte, le tunnel, Mina en annonce cabine
 let raf=0,tms=[];
-function voler(){const s=sel,c=$("tcv"),x=c.getContext("2d");$("vol").hidden=false;$("minaf").src=MINA;$("porte").innerHTML=`<span>Porte ${porteDe(s)}</span><b>Vers ${esc(s.nom)}</b>`;
- const L=["*Ding.* Mesdames et messieurs, ici Mina, votre hôtesse. Le vol à destination de "+s.nom+" est prêt au départ.","Thème de bord à l'arrivée : "+s.theme+". Gardez votre passeport à portée de main pour le contrôle, je vous prie.","*Ding.* Nous amorçons notre arrivée. Merci d'avoir voyagé avec le Nexus. De la tenue au débarquement, je vous prie."];
+function voler(){const s=sel,c=$("tcv"),x=c.getContext("2d");$("saut").hidden=false;$("minaf").src=MINA;
+ const L=["*Grésillement.* Ici Mina. Cap sur "+s.nom+". Le trajet dure le temps d'un soupir.","À l'arrivée, le thème de bord sera « "+s.theme+" ». Gardez votre passeport à portée de main, je vous prie.","Arrivée imminente. Merci d'avoir voyagé avec le Nexus."];
  const dire=i=>{$("mtx").innerHTML=geste(L[i]);$("mtx").style.animation="none";void $("mtx").offsetWidth;$("mtx").style.animation=""};dire(0);
  const S=Array.from({length:460},()=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random()})),t0=performance.now(),red=matchMedia("(prefers-reduced-motion: reduce)").matches;
- const tic=t=>{const w=c.width=c.clientWidth*devicePixelRatio,h=c.height=c.clientHeight*devicePixelRatio,v=red?.002:.003+Math.min(.032,(t-t0)/150000);x.fillStyle="rgba(2,2,3,.32)";x.fillRect(0,0,w,h);
-  for(const p of S){const pz=p.z;p.z-=v;if(p.z<=.01){p.x=(Math.random()-.5)*2;p.y=(Math.random()-.5)*2;p.z=1;continue}const sx=w/2+p.x/p.z*w*.4,sy=h/2+p.y/p.z*h*.4,ox=w/2+p.x/pz*w*.4,oy=h/2+p.y/pz*h*.4;x.strokeStyle=p.z<.3?s.c[2]:"#fff";x.globalAlpha=Math.min(1,1.2-p.z);x.lineWidth=(1-p.z)*2.6*devicePixelRatio;x.beginPath();x.moveTo(ox,oy);x.lineTo(sx,sy);x.stroke()}x.globalAlpha=1;raf=requestAnimationFrame(tic)};
- raf=requestAnimationFrame(tic);tms=[setTimeout(()=>dire(1),2600),setTimeout(()=>dire(2),5200),setTimeout(atterrir,7800)]}
-function atterrir(){cancelAnimationFrame(raf);tms.forEach(clearTimeout);$("vol").hidden=true;const s=sel,v=P.visas[s.slug];
+ const tic=t=>{const w=c.width=c.clientWidth*devicePixelRatio,h=c.height=c.clientHeight*devicePixelRatio,v=red?.002:.003+Math.min(.032,(t-t0)/150000);x.fillStyle="rgba(1,1,4,.32)";x.fillRect(0,0,w,h);
+  for(const p of S){const pz=p.z;p.z-=v;if(p.z<=.01){p.x=(Math.random()-.5)*2;p.y=(Math.random()-.5)*2;p.z=1;continue}const sx=w/2+p.x/p.z*w*.4,sy=h/2+p.y/p.z*h*.4,ox=w/2+p.x/pz*w*.4,oy=h/2+p.y/pz*h*.4;x.strokeStyle=p.z<.35?s.c[1]:"#fff";x.globalAlpha=Math.min(1,1.2-p.z);x.lineWidth=(1-p.z)*2.6*devicePixelRatio;x.beginPath();x.moveTo(ox,oy);x.lineTo(sx,sy);x.stroke()}x.globalAlpha=1;raf=requestAnimationFrame(tic)};
+ raf=requestAnimationFrame(tic);tms=[setTimeout(()=>dire(1),2600),setTimeout(()=>dire(2),5200),setTimeout(atterrir,7600)]}
+function atterrir(){cancelAnimationFrame(raf);tms.forEach(clearTimeout);$("saut").hidden=true;const s=sel,v=P.visas[s.slug];
  if(!P.tps.some(t=>t.slug===s.slug))P.tps.push({slug:s.slug,date:now()});
- P.route.push({slug:s.slug,date:now(),niveau:v.niveau,vu:["les mondes et les fiches","une note laissée","les coulisses","la table commune"].slice(0,rang(v.niveau)+1).join(", ")});save();
- arrive=s;montrer("departs");scrollTo({top:0})}
+ P.route.push({slug:s.slug,date:now(),vu:["ses mondes","ses mondes, une note","ses mondes, une note, ses coulisses","ses mondes, une note, ses coulisses, la table commune"][rang(v.niveau)]});save();
+ arrive=s;passeport();rendre();scrollTo({top:0})}
 $("passer").onclick=atterrir;
-const hor=()=>{$("horloge").textContent=new Date(now()).toTimeString().slice(0,5)};hor();setInterval(hor,15000);
-montrer("departs");
+
+const cv=$("ciel"),cx=cv.getContext("2d"),E=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.3+.2,v:Math.random()*.00005+.00001}));
+function ciel(){const w=cv.width=innerWidth*devicePixelRatio,h=cv.height=innerHeight*devicePixelRatio,col=getComputedStyle(document.documentElement).getPropertyValue("--encre").trim()||"#fff";cx.clearRect(0,0,w,h);cx.fillStyle=col;for(const s of E){s.x=(s.x+s.v)%1;cx.globalAlpha=(.25+s.r/3)*(P.theme===3?.3:1);cx.beginPath();cx.arc(s.x*w,s.y*h,s.r*devicePixelRatio,0,7);cx.fill()}cx.globalAlpha=1;if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(ciel)}
+theme(P.theme);ciel();passeport();rendre();
 }
 </script>
 </body></html>
