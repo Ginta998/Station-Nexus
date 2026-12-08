@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { SECRETS } from "@/data/equipe/secrets";
 import { EVENTS } from "@/data/equipe/events";
+import { choisirAccueil } from "@/data/equipe/accueil";
 
 // La mémoire de l'Équipe : combien de fois on a parlé à chacune, les secrets déjà vus, le dernier event.
 // Elle suit le compte d'un appareil à l'autre (clé synchronisée avec les préférences du compte).
@@ -30,7 +31,20 @@ function merge(base, extra, prefix, ctx) {
 }
 
 // Ce que dira la personne à l'ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale.
+// l'accueil : selon l'absence, la date, le jour ; parfois la question « ça va ? » (voir data/equipe/accueil.js)
+const EXPR_R = { bien: "sourire", bof: "inquiete", fatigue: "inquiete", passer: "neutre" };
+export function withAccueil(who, s, ctx, before) {
+  const b = s.nodes.bonjour; if (!b || s.start(ctx) !== "bonjour" || ctx.titre || ctx.nuke || ctx.sus || ctx.sig) return s;
+  const name = ctx.pseudo || ctx.nom; const a = choisirAccueil(who, { now: new Date(), last: before.last, talks: before.talks, qui: name ? ", " + name : "" });
+  if (!a) return s;
+  if (!a.ask) return { ...s, nodes: { ...s.nodes, bonjour: { ...b, say: a.say } } };
+  const nodes = { ...s.nodes, acc_q: { expr: b.expr, say: [a.say, a.ask.q].filter(Boolean).join("\n"), choices: a.ask.choix.map((c) => ({ me: c.me, go: "acc_" + c.k })) } };
+  a.ask.choix.forEach((c) => { nodes["acc_" + c.k] = { expr: EXPR_R[c.k], say: c.r, choices: b.choices }; });
+  return { ...s, nodes, start: () => "acc_q" };
+}
+
 export function compose(who, base, ctx, place, creator) {
+  const m0 = mem(); const before = { last: (m0.last || {})[who] || 0, talks: (m0.talks || {})[who] || 0 };
   const m = bump(who);
   const due = SECRETS.find((x) => x.who === who && !m.seen[x.id] && (!x.createur || creator) && x.need(m, ctx));
   if (due) {
@@ -44,7 +58,7 @@ export function compose(who, base, ctx, place, creator) {
     const s = merge(base, e, `ev_${e.id}_`, ctx);
     return { ...s, start: () => `ev_${e.id}_${e.start || "a"}`, _event: e.id };
   }
-  return { ...base, nodes: Object.fromEntries(Object.entries(base.nodes).map(([k, n]) => [k, { ...n, _k: base.id ? `${base.id}.${k}` : undefined }])) };
+  return withAccueil(who, { ...base, nodes: Object.fromEntries(Object.entries(base.nodes).map(([k, n]) => [k, { ...n, _k: base.id ? `${base.id}.${k}` : undefined }])) }, ctx, before);
 }
 
 // à l'ouverture d'une bulle : le script composé une fois (il ne change pas pendant la conversation)

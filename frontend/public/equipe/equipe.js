@@ -85,6 +85,7 @@
   }
   function compose(who, base, ctx, place, creator) {
     var H = window.NXEQ_HIST || { secrets: [], events: [] };
+    var m0 = mem(); var before = { last: (m0.last || {})[who] || 0, talks: (m0.talks || {})[who] || 0 };
     var m = mem(); var now = Date.now(); m.last = m.last || {}; if (!(now - (m.last[who] || 0) < 5000)) m.talks[who] = (m.talks[who] || 0) + 1; m.last[who] = now; saveMem(m);
     var due = (H.secrets || []).filter(function (x) { return x.who === who && !m.seen[x.id] && (!x.createur || creator) && x.need(m, ctx); })[0];
     if (due) {
@@ -96,7 +97,19 @@
       var e = pool[Math.floor(Math.random() * pool.length)]; var mm = mem(); mm.ev = [e.id].concat(mm.ev).slice(0, 6); saveMem(mm);
       var s2 = merge(base, e, "ev_" + e.id + "_", ctx); s2.start = function () { return "ev_" + e.id + "_" + (e.start || "a"); }; return s2;
     }
-    return merge(base, { nodes: {} }, "x_", ctx);
+    return withAccueil(who, merge(base, { nodes: {} }, "x_", ctx), ctx, before);
+  }
+  // l'accueil : selon l'absence, la date, le jour ; parfois « ça va ? » (source : src/data/equipe/accueil.js)
+  var EXPR_R = { bien: "sourire", bof: "inquiete", fatigue: "inquiete", passer: "neutre" };
+  function withAccueil(who, s, ctx, before) {
+    var b = s.nodes.bonjour, A = window.NXEQ_ACC; if (!A || !b || s.start(ctx) !== "bonjour") return s;
+    var a = A.choisirAccueil(who, { now: new Date(), last: before.last, talks: before.talks, qui: ctx.nom ? ", " + ctx.nom : "" });
+    if (!a) return s;
+    var nodes = Object.assign({}, s.nodes);
+    if (!a.ask) { nodes.bonjour = Object.assign({}, b, { say: a.say }); s.nodes = nodes; return s; }
+    nodes.acc_q = { expr: b.expr, say: [a.say, a.ask.q].filter(Boolean).join("\n"), choices: a.ask.choix.map(function (c) { return { me: c.me, go: "acc_" + c.k }; }) };
+    a.ask.choix.forEach(function (c) { nodes["acc_" + c.k] = { expr: EXPR_R[c.k], say: c.r, choices: b.choices }; });
+    s.nodes = nodes; s.start = function () { return "acc_q"; }; return s;
   }
   var OVER = {};
   try { fetch((window.NX_API || "/api") + "/settings").then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { OVER = (d && d.equipe_textes) || {}; }).catch(function () {}); } catch (e) { /* rien */ }
