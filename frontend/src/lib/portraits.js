@@ -9,8 +9,11 @@ export const PORTRAIT_FAMILLES = [
   { key: "aventure", label: "Aventuriers", hint: "Héros et voyageurs en pixel art", ext: "png" },
   { key: "bestiaire", label: "Bestiaire", hint: "Créatures, monstres et drôles de bêtes en pixel art", ext: "png" },
   { key: "retro", label: "Rétro", hint: "Visages 32 px", ext: "png" },
-  { key: "mono", label: "1-bit", hint: "Noir et blanc, Game Boy, et un robot qui bouge", ext: "webp" },
+  // réservé : les visages 1-bit sont ceux des Effaceurs du Black Gate et de Punk (et ceux des futurs personnages). Le public ne les choisit pas.
+  { key: "mono", label: "1-bit", hint: "Réservé aux personnages de la Station", ext: "webp", reserve: true },
 ];
+// les familles que le public peut choisir (sans les réservées)
+export const PORTRAIT_CHOIX = PORTRAIT_FAMILLES.filter((f) => !f.reserve);
 const FAMS = PORTRAIT_FAMILLES.map((f) => f.key).join("|");
 const BASE = typeof window !== "undefined" && window.__NX_PREVIEW ? "" : "/";
 export const portraitUrl = (fam, id) => `${BASE}portraits/${fam}/${id}.${PORTRAIT_FAMILLES.find((f) => f.key === fam)?.ext || "webp"}`;

@@ -5,6 +5,9 @@ import { choisirAccueil } from "@/data/equipe/accueil";
 import { ajouterAppels } from "@/data/equipe/appels";
 import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
 import { CONNAITRE } from "@/data/equipe/connaitre";
+import { RETICENCE } from "@/data/equipe/reticence";
+import { noterGeste, peutVenir } from "@/lib/vitalite";
+import { tempOuverte, tempMot } from "@/lib/tempQuetes";
 import { recompenseDe, donner } from "@/lib/recompenses";
 import { toast } from "sonner";
 
@@ -18,7 +21,10 @@ function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (
 export const memSave = (m) => save(m);
 // ce que la personne fait avec ses artefacts (pour les quêtes-tutoriels) : m.art.<artefact>.<geste> = combien de fois
 if (typeof window !== "undefined") window.addEventListener("nx-geste", (e) => {
-  const g = (e.detail && e.detail.g) || []; const k = g.includes("manuscrit_cree") ? "cree" : g.includes("manuscrit") ? "ecrit" : "";
+  const g = (e.detail && e.detail.g) || [];
+  // Silence a cousu la bouche de quelqu'un : seule une création défait le fil
+  if (g.length) { const mm = mem(); noterGeste(mm); if (mm.muet && !mm.muet.libre) mm.muet = { ...mm.muet, libre: Date.now() }; save(mm); try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } }
+  const k = g.includes("manuscrit_cree") ? "cree" : g.includes("manuscrit") ? "ecrit" : "";
   if (!k) return; const m = mem(); const a = (m.art || {}).pen || {}; m.art = { ...(m.art || {}), pen: { ...a, [k]: (a[k] || 0) + 1 } }; save(m);
   try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ }
 });
@@ -70,7 +76,9 @@ export const MAX_EN_COURS = 3;
 const enCours = (m) => QUETES.filter((x) => typeof (m.q || {})[x.id] === "number");
 export function questOffre(m = mem(), creator = true) {
   if (!creator || enCours(m).length >= MAX_EN_COURS || Date.now() - (m.qd || 0) < 20 * 36e5) return null;
-  const q = m.q || {}; return QUETES.find((x) => q[x.id] == null && x.need(m)) || null;
+  // les quêtes temporaires passent devant : elles partent bientôt
+  const q = m.q || {}; const ok = (x) => q[x.id] == null && tempOuverte(x.temp) && x.need(m);
+  return QUETES.find((x) => x.temp && ok(x)) || QUETES.find((x) => !x.temp && ok(x)) || null;
 }
 // ce que la personne a pour toi, ici : une étape d'une quête en cours (pas en pause), sinon une proposition
 export function questNow(m = mem(), creator = true, who = null, place = null) {
@@ -133,7 +141,7 @@ function questScript(base, x, ctx) {
     next: typeof n.next === "function" ? (c) => n.next(c, mem()) : n.next,
     act: n.fin ? [n.act, `quest:${x.q.id}:${x.i}`].filter(Boolean) : n.act }]));
   // une quête proposée : d'abord sa carte (titre, résumé, récompense), on accepte ou on remet à plus tard
-  if (x.offre) nodes.offre = { expr: "sourire", carte: { titre: x.q.titre, resume: x.q.resume, type: x.q.type, recompense: recompenseDe(x.q, reglages) },
+  if (x.offre) nodes.offre = { expr: "sourire", carte: { titre: x.q.titre, resume: x.q.resume, type: x.q.type, recompense: recompenseDe(x.q, reglages), temp: x.q.temp ? tempMot(x.q.temp) : "" },
     say: (x.q.offre || "*Elle ⟨te¦vous⟩ fait signe d'approcher.* J'ai besoin de ⟨toi¦vous⟩. Enfin, si ⟨tu as¦vous avez⟩ le temps."),
     choices: [{ me: "J'accepte.", act: `eq:accept:${x.q.id}`, go: "a" }, { me: "Pas maintenant.", go: "@start" }] };
   const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + (x.offre ? "offre" : "a"), _quete: x.q.id };
@@ -178,8 +186,19 @@ function avecJournal(s, m, creator) {
 export function compose(who, base0, ctx, place, creator) {
   const m0 = mem(); const before = { last: (m0.last || {})[who] || 0, talks: (m0.talks || {})[who] || 0 };
   const m = bump(who);
+  if (typeof ctx?.nb === "number" && creator) { m.nbo = ctx.nb; save(m); } // la vie de la Station (lib/vitalite.js)
   let base = ajouterAppels(who, base0, creator); // « J'ai une question… » : celle qui ne sait pas appelle celle qui sait
   if (who === "rei") base = avecJournal(avecPoemes(base, m), m, creator);
+  // trop tôt pour parler d'elle : elle le dit, à sa façon, et la conversation reprend
+  const R = RETICENCE[who]; if (R && base.nodes.perso && ((m.talks || {})[who] || 0) < R.seuil) {
+    const st = base.start(ctx); base = { ...base, nodes: { ...base.nodes, perso: { expr: R.expr, say: R.say, choices: [{ me: "D'accord. Une autre fois.", go: st }] } } };
+  }
+  // le fil de Silence : tant que rien n'a été créé, elle ne peut pas parler ; après, elle reparle (une fois, la libération)
+  if (m.muet && m.muet.who === who) {
+    if (!m.muet.libre) return { id: "muet", start: () => "a", nodes: { a: { expr: "inquiete", say: "*Rei a toujours le fil gris sur les lèvres. Elle ne peut pas parler. Elle te tend un crayon, montre l'établi, puis ton travail. Ses yeux disent : « crée quelque chose. Pour de vrai. »*", choices: [{ me: "J'y vais. Je crée.", go: null }] } } };
+    const mm = mem(); delete mm.muet; save(mm);
+    return { id: "muet", start: () => "a", nodes: { a: { expr: "rougit", say: "*Le fil s'est défait tout seul, point par point, au moment où tu as créé. Rei prend une grande inspiration. Et elle chante. Faux. Très fort.*\nJE PARLE. JE PARLE ENCORE. *Elle s'arrête, essoufflée, les yeux mouillés.* C'est ce que tu as fait qui l'a défait. Pas un outil. Ça. *un temps* Je vais faire un café. Avec énormément de sucre.", choices: [{ me: "Avec plaisir.", go: base.start(ctx) }] } } };
+  }
   // un event forcé depuis la tour (onglet Nouveautés) : il passe devant tout (quêtes comprises), une fois
   let force = ""; try { force = sessionStorage.getItem("nx-ev-force") || ""; } catch (_) { /* rien */ }
   const fe = force && EVENTS.find((e) => e.id === force && e.host === who);
@@ -204,10 +223,10 @@ export function compose(who, base0, ctx, place, creator) {
   }
   // les Effaceurs : jamais si l'artiste les a coupés ; pour l'artiste, seulement après les avoir rencontrés
   let sansEff = false; try { sansEff = localStorage.getItem("sx_incursions") === "off"; } catch (_) { /* rien */ }
-  const pool = EVENTS.filter((e) => e.host === who && e.where.includes(place) && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && (!e.need || e.need(m)) && !(e.ton && sansEff) && !(m.ev || []).includes(e.id));
+  const pool = EVENTS.filter((e) => e.host === who && e.where.includes(place) && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && (!e.need || e.need(m)) && !(e.ton && sansEff) && !(e.ton && e.effaceur && !peutVenir(m)) && !(m.ev || []).includes(e.id));
   if (pool.length && Math.random() < (place === "station" ? 0.28 : 0.2)) {
     const e = pool[Math.floor(Math.random() * pool.length)];
-    const mm = mem(); mm.ev = [e.id, ...(mm.ev || [])].slice(0, 6); save(mm);
+    const mm = mem(); mm.ev = [e.id, ...(mm.ev || [])].slice(0, 6); if (e.ton && e.effaceur) mm.effVu = Date.now(); save(mm);
     // une autre de l'Équipe qui intervient parle à l'oreillette, sauf si l'event dit qu'elles sont ensemble (ensemble: true)
     const s = merge(base, e.ensemble ? { ...e, nodes: Object.fromEntries(Object.entries(e.nodes).map(([k, n]) => [k, { ...n, ici: true }])) } : e, `ev_${e.id}_`, ctx);
     return { ...s, start: () => `ev_${e.id}_${e.start || "a"}`, _event: e.id };

@@ -2,6 +2,8 @@
 // Leur but : reprendre le contrôle des Stations (celle-ci d'abord), en chasser l'Équipe Nexus et y installer l'ordre du Black Gate :
 // plus de noms, plus de couleur, plus de temps perdu, une seule Œuvre Grise. C'est pour eux que la Station a des défenses (Sayuri, Punk, la garde).
 // Entre les deux camps, des histoires personnelles : Blanc-Seing, la Première, est la mère de Sayuri et Rei. Elle ne se souvient pas d'elles.
+// Elle est la plus douce et la pire : elle ne menace jamais, elle accueille ; elle commande aux autres sans élever la voix.
+// Leur pouvoir dépend de la vie de la Station (lib/vitalite.js) : plus elle est animée, soutenue, visitée, moins ils ont de prise.
 // Ici : leur but, et ce qui se passe quand l'un d'eux entre dans la bulle d'une personne de l'Équipe.
 // Inspirations : les hommes en gris de Momo (le temps volé), les Cénobites (d'anciens humains, un nom qui dit ce qu'ils sont devenus),
 // les Détraqueurs (aspirer). Et l'IA : un grand vide qui avale toutes les œuvres et rend une œuvre sans auteur, avec toutes les voix et aucune.

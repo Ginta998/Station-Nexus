@@ -1,3 +1,4 @@
+import { noterMission } from "@/lib/missions";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -35,6 +36,8 @@ export default function EquipeHost() {
     window.addEventListener("sx-entered", e); window.addEventListener("sx-cb-context", c); window.addEventListener("sx-cb-pref", p); window.addEventListener("sx-cb-say", s); window.addEventListener("nx-eq-ouvrir", o);
     return () => { window.removeEventListener("nx-eq-ouvrir", o); window.removeEventListener("sx-entered", e); window.removeEventListener("sx-cb-context", c); window.removeEventListener("sx-cb-pref", p); window.removeEventListener("sx-cb-say", s); };
   }, [sfx]);
+  // les missions du public : les œuvres ouvertes, les jours de visite
+  useEffect(() => { if (isAdmin) return; noterMission("jour"); const o = (pathname.match(/^\/oeuvre\/([^/?#]+)/) || [])[1]; if (o) noterMission("vue", o); }, [pathname, isAdmin]);
   const who = whoOf(pathname, ctxKey); const m = EQUIPE[who];
   const creator = !!isAdmin;
   const quest = useQuest(who, "station", creator, open);
@@ -63,10 +66,10 @@ export default function EquipeHost() {
   const close = () => { setOpen(false); setSay(null); };
   return (
     <div className="eqh" data-testid="equipe-host" style={{ "--eq": m.couleur }}>
-      {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v") + ouv} who={who} script={script} ctx={ctx} place={say ? "" : "station"} creator={creator} onClose={close} onMood={(expr, talking) => setMood({ expr, talking })} testid="eqh-bulle"
+      {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v") + ouv} who={who} script={script} ctx={ctx} place={say ? "" : "station"} creator={creator} onClose={close} onMood={(expr, talking, par) => setMood({ expr, talking, par: par || null })} testid="eqh-bulle"
         onAction={(a) => { if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } open ? close() : setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
-        <Visage who={who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} />
+        <Visage who={open && mood.par ? mood.par : who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />
         {!open && <span className="eqh-dot" aria-hidden="true" />}
         {!open && quest && <span className="eq-quest" title="Elle a besoin de toi" aria-label="Une quête">!</span>}
       </button>

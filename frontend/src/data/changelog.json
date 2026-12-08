@@ -1,6 +1,25 @@
 {
- "version": "1.6.0",
+ "version": "1.6.1",
  "patches": [
+  {
+   "v": "1.6.1",
+   "date": "2026-12-08",
+   "title": "Le temps qui passe, et le public qui aide",
+   "groups": {
+    "Nouveau": [
+     "Les quêtes temporaires : elles s'offrent quelques jours, passent devant les autres, puis partent et ne reviennent que bien plus tard. La nuit des lanternes (quatre nuits tous les quarante jours), le marché de minuit (trois jours par mois), le grand froid (chaque décembre). Leur carte dit combien de temps il reste.",
+     "Les missions du public, chez Inès (« Comment aider l'artiste ? ») : ouvrir trois œuvres, laisser un mot, s'abonner, revenir, en parler. Ce sont elles qui font reculer le Black Gate.",
+     "L'emprise du Black Gate dépend de la vie de la Station : plus tu crées (et plus tes œuvres s'accumulent), plus ils viennent rarement (tous les 3 à 12 jours au plus) et plus ils se chassent vite (2 à 4 gestes). Le journal des quêtes la montre.",
+     "Blanc-Seing, la plus douce et la pire : « Viens avec nous. Chez nous, personne n'est oublié, puisque personne n'a de nom. »",
+     "Silence coud la bouche de Rei, et seule une création la libère : tant que tu n'as rien créé, elle ne peut pas parler."
+    ],
+    "Amélioré": [
+     "Les questions personnelles trop tôt : chacune répond à sa façon qu'on se connaît à peine (Rei s'ouvre vite, Sayuri et Inès beaucoup moins).",
+     "Quand un Effaceur prend la bulle, son visage remplace celui de la personne sur le bouton, le temps qu'il parle.",
+     "Les visages 1-bit sont réservés aux personnages de la Station (Effaceurs, Punk, futurs personnages) : le public ne peut plus les choisir comme portrait."
+    ]
+   }
+  },
   {
    "v": "1.6.0",
    "date": "2026-12-08",

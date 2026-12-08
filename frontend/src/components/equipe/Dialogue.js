@@ -1,10 +1,11 @@
+import { noterMission } from "@/lib/missions";
 import { incursionActive } from "@/lib/incursionEtat";
 import { envahir } from "@/components/equipe/envahir";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
 import { playVoix } from "@/lib/sound";
-import { markSeen, compose, eqAct, adapt, appel, setReglagesQuetes } from "@/components/equipe/memoire";
+import { mem, memSave, markSeen, compose, eqAct, adapt, appel, setReglagesQuetes } from "@/components/equipe/memoire";
 import { nomDe, SORTES } from "@/lib/recompenses";
 const LIEU = { mina: "MARKETPLACE", ines: "ANNEAU DES STATIONS", elise: "LABO D'ÉLISE", rei: "ATELIER", sayuri: "TOUR DE CONTRÔLE" };
 import { IoClose, IoPlaySkipBack, IoPause, IoPlay, IoPlaySkipForward } from "react-icons/io5";
@@ -59,7 +60,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // le vaisseau est grand : une autre qui intervient est à son poste et parle dans l'oreillette (sauf scène où elles sont ensemble : ici)
   const radio = spk !== who && !N.ici && spk !== "punk" && !EQUIPE[spk]?.ennemi; // Punk, lui, roule jusqu'ici
   const m = EQUIPE[spk] || EQUIPE[who];
-  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (String(a).startsWith("inc:venir:")) { try { sessionStorage.setItem("nx-inc-force", String(a).slice(10)); window.dispatchEvent(new Event("nx-incursion")); } catch (_) { /* rien */ } return; } if (a === "inc:contre") { try { window.dispatchEvent(new Event("nx-inc-contre")); } catch (_) { /* rien */ } return; } if (a === "journal") { try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
+  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (String(a).startsWith("mission:")) { noterMission(String(a).slice(8)); return; } if (String(a).startsWith("muet:")) { const mm = mem(); mm.muet = { who: String(a).slice(5), at: Date.now() }; memSave(mm); return; } if (String(a).startsWith("inc:venir:")) { try { sessionStorage.setItem("nx-inc-force", String(a).slice(10)); window.dispatchEvent(new Event("nx-incursion")); } catch (_) { /* rien */ } return; } if (a === "inc:contre") { try { window.dispatchEvent(new Event("nx-inc-contre")); } catch (_) { /* rien */ } return; } if (a === "journal") { try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
   const [shown, done, skip] = useType(me ? "" : line);
   // la voix : un petit son toutes les trois lettres pendant qu'elle parle (pas dans les gestes), un accent selon l'expression
   const vx = useRef({ n: 0, star: false, node: null });
@@ -91,7 +92,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // l'accent d'une nouvelle réplique : une autre qui entre dans la bulle, une surprise, un sourire, une inquiétude, de la gêne
   const prevSpk = useRef(who);
   useEffect(() => { if (me) return; if (spk !== prevSpk.current) { prevSpk.current = spk; playVoix(spk, "entre"); return; } if (["surprise", "heureuse", "inquiete", "rougit"].includes(expr)) playVoix(spk, expr); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (spk === who) onMood && onMood(expr, !me && !done); else onMood && onMood("surprise", false); }, [expr, me, done, spk]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (spk === who) onMood && onMood(expr, !me && !done); else if (EQUIPE[spk]?.ennemi) onMood && onMood("neutre", false, spk); else onMood && onMood("surprise", false); }, [expr, me, done, spk]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return null;
   return (
     <div className={"eq-bulle" + (inline ? " inline" : "") + (spk !== who ? " guest" : "") + (radio ? " radio" : "") + (m.ennemi ? " ennemi" : "") + (inv && creator && !EQUIPE[who]?.ennemi ? " envahie st" + inv.stade : "")} style={{ "--eq": m.couleur }} role="dialog" aria-label={`${m.nom}, ${m.role}`} data-testid={testid}>
@@ -112,7 +113,8 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
         {auto && paused && <span className="mono">EN PAUSE</span>}
       </div>}
       {!me && done && N.carte && <div className="eq-qcard" data-testid="eq-qcard">
-        <small>{N.carte.type === "secondaire" ? "QUÊTE SECONDAIRE" : "QUÊTE"}</small><b>{N.carte.titre}</b><p>{N.carte.resume}</p>
+        <small>{N.carte.temp ? "QUÊTE TEMPORAIRE" : N.carte.type === "secondaire" ? "QUÊTE SECONDAIRE" : N.carte.type === "artefact" ? "QUÊTE D'ARTEFACT" : N.carte.type === "tutoriel" ? "APPRENDRE" : "QUÊTE"}</small><b>{N.carte.titre}</b><p>{N.carte.resume}</p>
+        {N.carte.temp && <p className="eq-qtemp">◷ {N.carte.temp}</p>}
         {N.carte.recompense && N.carte.recompense.type !== "aucune" && <div className="eq-qrec"><span>RÉCOMPENSE</span><em>{SORTES[N.carte.recompense.type]}</em><strong>{nomDe(N.carte.recompense)}</strong></div>}
       </div>}
       {!me && done && choices.length > 0 && <div className="eq-choices">

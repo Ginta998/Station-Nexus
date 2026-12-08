@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { PORTRAIT_FAMILLES, portraitsOf, portraitFam } from "@/lib/portraits";
+import { PORTRAIT_CHOIX as PORTRAIT_FAMILLES, portraitsOf, portraitFam } from "@/lib/portraits";
 
 // Choisir son portrait : une famille par onglet, tous les portraits d'un coup (pas de « voir plus » qu'on rate).
 // Un appui le choisit ; il remplace la photo.
 export default function PortraitPicker({ value, onPick }) {
-  const [fam, setFam] = useState(() => portraitFam(value) || PORTRAIT_FAMILLES[0].key);
+  const [fam, setFam] = useState(() => { const f = portraitFam(value); return f && PORTRAIT_FAMILLES.some((x) => x.key === f) ? f : PORTRAIT_FAMILLES[0].key; });
   const list = portraitsOf(fam);
   const cur = PORTRAIT_FAMILLES.find((f) => f.key === fam);
   return (

@@ -421,13 +421,18 @@ class Profile(BaseModel):
     tier_name: Optional[str] = ""    # computed
 
 
-# les portraits de l'Équipe Nexus ne sont qu'à elle : personne ne peut se faire passer pour l'une d'elles
+# les portraits de l'Équipe Nexus ne sont qu'à elle : personne ne peut se faire passer pour l'une d'elles.
+# Les visages 1-bit (mono/) sont réservés aux Effaceurs du Black Gate, à Punk et aux personnages à venir.
 _TEAM_PORTRAIT = re.compile(r"portraits/(retro/s-|equipe/)", re.I)
+_MONO_PORTRAIT = re.compile(r"portraits/mono/", re.I)
 
 
 def _no_team_portrait(v):
     if v and _TEAM_PORTRAIT.search(str(v)[:400]):
         raise ValueError("Ce portrait est réservé à l'Équipe Nexus")
+    # un ancien choix 1-bit (avant qu'ils soient réservés) : on le retire en silence, le compte garde son initiale
+    if v and _MONO_PORTRAIT.search(str(v)[:400]):
+        return ""
     return v
 
 

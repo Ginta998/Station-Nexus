@@ -6,6 +6,8 @@ import { EVENTS_RATURE } from "@/data/equipe/events_rature";
 import { EQUIPE, faceUrl } from "@/data/equipe";
 import { mem, memSave, questAccept } from "@/components/equipe/memoire";
 import { QUETES_ARTEFACTS } from "@/data/equipe/quetes_artefacts";
+import { QUETES_TEMP } from "@/data/equipe/quetes_temp";
+import { tempOuverte, tempReste, tempRevient } from "@/lib/tempQuetes";
 import { BLACKGATE_URL } from "@/data/equipe/blackgate";
 import CHANGELOG from "@/data/changelog.json";
 
@@ -32,7 +34,7 @@ export default function TourNouveautes({ go }) {
     else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }
   };
   // une quête d'artefact : elle démarre tout de suite chez Rei, à l'Atelier (Élise parle à l'oreillette)
-  const quete = (id) => { const m = mem(); if (m.q) delete m.q[id]; if (m.qp) delete m.qp[id]; m.qd = 0; memSave(m); questAccept(id); setSpectator?.(false); ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); };
+  const quete = (id) => { const host = [...QUETES_ARTEFACTS, ...QUETES_TEMP].find((q) => q.id === id)?.steps[0].who; const m = mem(); if (m.q) delete m.q[id]; if (m.qp) delete m.qp[id]; m.qd = 0; memSave(m); questAccept(id); setSpectator?.(false); if (host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); } else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); } };
   const remiseQ = () => { const m = mem(); QUETES_ARTEFACTS.forEach((q) => { if (m.q) delete m.q[q.id]; if (m.qp) delete m.qp[q.id]; }); delete m.art; memSave(m); toast.success("Quêtes d'artefacts remises à zéro"); };
   const remise = () => { const m = mem(); ["inc", "incJ", "incG", "incS", "incB", "incN"].forEach((k) => delete m[k]); memSave(m); ss({ "nx-inc-force": null, "nx-inc-test": null, "nx-inc-vite": null, "nx-inc-absence": null, "nx-inc-ouvrir": null }); toast.success("Incursions remises à zéro"); };
   return (
@@ -48,6 +50,17 @@ export default function TourNouveautes({ go }) {
             <button className="tc-btn" onClick={() => quete(q.id)} data-testid={`tn-qgo-${q.id}`}>Lancer</button>
           </div>))}</div>
         <div className="tc-acts"><button className="tc-btn" onClick={remiseQ} data-testid="tn-qremise">Remettre ces quêtes à zéro</button></div>
+      </section>
+
+      <section className="tn-sec"><h3><span>01b</span>Les quêtes temporaires et les missions du public</h3>
+        <p className="tn-lead">Les quêtes temporaires s'offrent quelques jours, puis partent et ne reviennent que bien plus tard : leur carte le dit (« Elle part dans 3 jours »), et elles passent devant les autres. Les missions du public sont chez Inès, côté visiteur : « Comment aider l'artiste ? » (ouvrir trois œuvres, commenter, s'abonner, revenir, en parler). Ce sont elles qui font reculer le Black Gate.</p>
+        <div className="tn-evs">{QUETES_TEMP.map((q) => { const o = tempOuverte(q.temp); return (
+          <div key={q.id} className="tn-ev" data-testid={`tn-q-${q.id}`}>
+            <div><b>{q.titre}</b><small>TEMPORAIRE · {o ? `OUVERTE ENCORE ${tempReste(q.temp) + 1} J` : `REVIENT DANS ${tempRevient(q.temp)} J`} · {q.quand}</small></div>
+            <button className="tc-btn" onClick={() => quete(q.id)} data-testid={`tn-qgo-${q.id}`}>Lancer</button>
+          </div>); })}
+          <div className="tn-ev"><div><b>Les missions du public</b><small>VISITEUR · CHEZ INÈS</small></div><button className="tc-btn" onClick={() => { setSpectator?.(true); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }} data-testid="tn-missions">Voir (visiteur)</button></div>
+        </div>
       </section>
 
       <section className="tn-sec"><h3><span>02</span>Les incursions des Effaceurs</h3>

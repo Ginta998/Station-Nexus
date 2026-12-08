@@ -1,3 +1,4 @@
+import { lireMissions, MISSIONS } from "@/lib/missions";
 // Inès Kjoran, la conservatrice : le côté public d'une Station et ses œuvres (accueil, visite, fiches, lecture).
 // Franche jusqu'à la rudesse, cultivée, et entièrement du côté des artistes : elle se battrait pour n'importe lequel.
 // Elle vouvoie par respect, mais propose vite le « tu » (voir connaitre.js) ; avec l'Équipe, elle tutoie tout le monde.
@@ -31,10 +32,21 @@ export const INES_VISITEUR = {
         { me: "Comment je lance l'œuvre ?", go: "lancer", if: (c) => !!c.titre },
         { me: "Elle est pour quel public ?", go: "public", if: (c) => !!c.titre },
         { me: "Comment ça marche, ici ?", go: "aide" },
+        { me: "Comment aider l'artiste ?", go: "missions" },
         { me: "Qui ⟨es-tu¦êtes-vous⟩ ?", go: "perso" },
         { me: "Merci, ça ira.", go: "fin" },
       ],
     },
+    // les missions du public (lib/missions.js) : aider l'artiste, c'est aussi ce qui fait reculer le Black Gate
+    missions: { expr: "serieuse", say: () => { const x = lireMissions(); const l = MISSIONS.map((q) => `${q.fait(x) ? "✓" : "·"} ${q.titre} : ${q.quoi}${q.compte && !q.fait(x) ? ` (${q.compte(x)})` : ""}`).join("\n"); const n = MISSIONS.filter((q) => q.fait(x)).length;
+      return `*Inès tourne son registre vers ⟨toi¦vous⟩. Une page à part : « Ceux qui aident ».*\nUne Station qu'on regarde, qu'on commente, qu'on suit et dont on parle, personne ne peut l'effacer. Voilà ce que ⟨tu peux¦vous pouvez⟩ faire :\n${l}${n === MISSIONS.length ? "\n*Elle a déjà écrit ⟨ton¦votre⟩ nom en haut de la page.* Tout est fait. Merci. Vraiment." : ""}`; },
+      choices: [
+        { me: "J'ai parlé de cette Station à quelqu'un.", act: "mission:partage", go: "missions_ok", if: () => !lireMissions().partage },
+        { me: "Pourquoi ça compte autant ?", go: "missions_pourquoi" },
+        { me: "Merci.", go: "menu" },
+      ] },
+    missions_ok: { expr: "sourire", say: "*Elle note, sans demander de preuve.* Je ⟨te¦vous⟩ crois. Le bouche-à-oreille, c'est ce qui allume les Stations. Rien d'autre ne marche aussi bien.", next: "missions" },
+    missions_pourquoi: { expr: "serieuse", say: "Il y a des gens qui avalent les noms, les couleurs, le temps des artistes. On les appelle les Effaceurs. *un temps* Ils ne prennent jamais une Station vivante. Chaque regard, chaque mot, chaque retour ⟨que tu donnes¦que vous donnez⟩, c'est une porte qu'ils ne peuvent plus forcer.", next: "missions" },
     visite: { expr: "sourire", say: "Chaque affiche est une œuvre. ⟨Touche-la¦Touchez-la⟩ : sa fiche s'ouvre, avec son résumé, son public, et le bouton pour la lancer.", next: "visite2" },
     visite2: { expr: "neutre", say: "Le menu, c'est le plan des salles : le journal de bord de l'auteur, ⟨ton¦votre⟩ étagère, le salon, le planning des sorties. Et le bouton Aa agrandit le texte. Lire ne doit jamais fatiguer.", next: "visite3" },
     visite3: { expr: "sourire", say: "Dernière chose : le décor, la musique, les couleurs. Tout cela, l'auteur l'a choisi. Une Station se visite comme une maison, pas comme un catalogue.", next: "menu" },

@@ -170,3 +170,8 @@
 .eq-bulle.ennemi .eq-choices button,.eq-bulle.ennemi .eq-ctl button{background:#0e0e0e!important;color:#cfcfcf!important;border-color:rgba(255,255,255,.2)!important}
 @keyframes eqEffSouffle{0%,100%{scale:1}45%{scale:1.012}}
 @media (prefers-reduced-motion:reduce){.eq-bulle.ennemi{animation:none}}
+/* un Effaceur a pris la bulle : son visage remplace celui de l'Équipe sur le bouton, un moment, comme s'il l'avait chassée */
+.eq-prise{filter:grayscale(1) contrast(1.25);image-rendering:pixelated;animation:eqRespire 4.2s ease-in-out infinite,eqRegard 7s steps(1,end) infinite}
+/* un Effaceur a pris la bulle : son visage remplace celui de l'Équipe sur le bouton, un moment, comme s'il l'avait chassée */
+.eq-prise{filter:grayscale(1) contrast(1.25);image-rendering:pixelated;animation:eqRespire 4.2s ease-in-out infinite,eqRegard 7s steps(1,end) infinite}
+.eq-qtemp{margin:4px 0 0!important;font:500 11px/1.4 "JetBrains Mono",monospace!important;color:#e2a23a!important;letter-spacing:.04em}

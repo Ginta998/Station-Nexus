@@ -1,0 +1,9 @@
+// Les questions personnelles trop tôt : si on leur demande de parler d'elles avant de les connaître un peu,
+// chacune répond selon son caractère (Rei s'ouvre vite, Sayuri et Inès beaucoup moins). seuil = conversations avant de se confier.
+export const RETICENCE = {
+  rei: { seuil: 2, expr: "rougit", say: "*Elle se gratte la nuque, toute rouge.* Euh… on vient de se rencontrer, non ? D'habitude je raconte ma vie à tout le monde, mais là… laisse-moi ⟨te¦vous⟩ connaître un peu d'abord !" },
+  elise: { seuil: 3, expr: "sourire", say: "*Elle sourit, doucement.* Ce sont de longues histoires, et on se connaît à peine. Prends un thé avec moi d'abord, un de ces jours. Après, je te raconterai." },
+  mina: { seuil: 4, expr: "sourire", say: "*Un sourire parfait, très poli.* Je suis l'hôtesse du Marketplace. C'est tout ce qu'il y a à savoir pour l'instant. Le reste… quand nous nous connaîtrons mieux. De la tenue, voyez-vous." },
+  ines: { seuil: 5, expr: "serieuse", say: "On se connaît à peine. Je ne raconte pas ma vie à quelqu'un que je viens de rencontrer. ⟨Reviens¦Revenez⟩ plus souvent. On verra." },
+  sayuri: { seuil: 6, expr: "neutre", say: "*Elle remonte ses lunettes du majeur.* On se connaît depuis cinq minutes. Je ne parle pas de moi à quelqu'un que je viens de rencontrer. Reviens. On verra." },
+};

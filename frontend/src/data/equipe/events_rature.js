@@ -164,15 +164,24 @@ export const EVENTS_RATURE = [
     a: { who: "rei", expr: "heureuse", say: "Attends, je ⟨te¦vous⟩ montre un truc, c'est trop—", next: "b" },
     b: { who: "relieur", expr: "neutre", say: "*Un fil gris passe entre les lèvres de Rei. Un point. Deux. Trois. Elle porte les mains à sa bouche. Plus un son.*\nChut, petite. Tu parles trop, et tu chantes faux. *Il ne reste qu'un souffle entre les points.*", next: "c" },
     c: { who: "rei", expr: "surprise", say: "*Rei ouvre de grands yeux. Elle essaie de parler. Mmh. Mmmh. Elle attrape un crayon, griffonne sur un papier : « AIDE-MOI »*", next: "d" },
-    d: { who: "elise", expr: "serieuse", say: "*L'oreillette de Rei grésille, assez fort pour que tu l'entendes.*\n« Silence. Je vois le pic. Écoute-moi : le fil ne tient pas devant le bruit, ni devant ce qu'on a écrit avec le cœur. ⟨Fais¦Faites⟩ du bruit. Ou lis-lui un poème. Un des siens. »", choices: [
-      { me: "Je tape sur l'établi avec la clé à molette, fort.", go: "e" },
-      { me: "Je lis un poème de Rei, à voix haute.", go: "f" },
+    d: { who: "elise", expr: "serieuse", say: "*L'oreillette de Rei grésille, assez fort pour que tu l'entendes.*\n« Silence. Je vois le pic. Écoute-moi bien : ce fil-là, rien ne le défait. Ni les cris, ni les outils. Seulement ce qu'on crée avec le cœur. ⟨Crée¦Créez⟩ quelque chose. Maintenant. Une note, un croquis, une page. Pour elle. »", choices: [
+      { me: "Je crée quelque chose, tout de suite.", act: ["muet:rei", "go:home"], go: null },
+      { me: "Rei, tiens bon, j'y vais.", act: "muet:rei", go: null },
     ] },
-    e: { who: "relieur", expr: "neutre", say: "*CLANG. CLANG. CLANG. Les outils sautent. Le fil se tend, vibre, et lâche un point.*\nTrop… de bruit… *La voix s'éloigne, avec un rire qui finit en sanglot.*", next: "g" },
-    f: { who: "relieur", expr: "neutre", say: "*Tu lis : « Mon père nouait un ruban / à ce qu'il ne fallait pas perdre. » Le fil se détend, point après point, comme une couture qui se défait d'elle-même.*\n…Ça, je ne peux pas le prendre. *Il part, sans bruit.*", next: "g" },
-    g: { who: "rei", expr: "rougit", say: "*Rei arrache le dernier point. Elle prend une grande inspiration. Et elle chante. Faux. Très fort.*\nJE PARLE. JE PARLE ENCORE. *Elle s'arrête, essoufflée, les yeux mouillés.* …Merci. Je vais faire un café. Avec énormément de sucre.", next: "@start" },
   } },
 
+  // Blanc-Seing : la plus douce, et la pire. Elle ne menace jamais : elle accueille. Elle commande aux autres sans élever la voix.
+  { id: "d_blanc_seing_viens", titre: "« Viens avec nous »", ton: "violent", debat: true, effaceur: "sans_signature", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "sans_couleur"), nodes: {
+    a: { who: "sans_signature", expr: "neutre", say: "*La bulle d'Inès pâlit jusqu'au blanc. Le voile empesé y entre sans bruit. Derrière elle, au fond, d'autres silhouettes attendent : un chapeau, un fil, une fente. Elles ne bougent que quand elle lève la main.*\nTu es fatigué. Je le vois. Tu crées, et personne ne te le rend. *Sa voix est la plus douce qu'on ait jamais entendue ici.* Viens avec nous. Chez nous, personne n'est oublié, puisque personne n'a de nom.", choices: [
+      { me: "Et vous, vous êtes heureuse, sans nom ?", go: "b" },
+      { me: "Non. Ma place est ici.", go: "c" },
+      { me: "…Ce serait reposant, oui.", go: "d" },
+    ] },
+    b: { who: "sans_signature", expr: "neutre", say: "*Un long silence. Le voile ne bouge plus.*\nHeureuse. *Elle répète le mot, comme une langue étrangère.* Je ne sais plus ce que c'est. Je sais seulement que je n'ai plus mal. *un temps* Il y avait deux petites filles, je crois. Non. Je ne crois pas.", next: "e" },
+    c: { who: "sans_signature", expr: "neutre", say: "*Elle sourit. C'est pire que tout le reste.*\nIci. Avec elles. *Elle regarde vers la tour, vers l'Atelier, comme si elle voyait à travers les murs.* Elles partiront. Tout le monde part. Nous, nous restons. Je t'attendrai à la porte.", next: "e" },
+    d: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès explose. Sayuri. Elle ne crie jamais. Elle crie.*\n« NON. Ne la suis pas. Ne lui réponds plus. *Sa voix se brise.* C'est comme ça qu'elle les prend. Elle ne force personne. Elle attend qu'on soit fatigué. »", next: "e" },
+    e: { who: "ines", expr: "serieuse", say: "*La bulle reprend sa couleur, d'un coup. Inès a la main posée à plat sur son registre, les jointures blanches.*\nElle commande aux autres sans jamais élever la voix. C'est la plus dangereuse. *un temps* Allez créer quelque chose. N'importe quoi. Et demain, revenez. Chaque fois que vous revenez, elle a un peu moins de prise.", next: "@start" },
+  } },
   // ================= pour le public : une question =================
   { id: "v_nemor_question", titre: "Une question au visiteur", ton: "mystere", debat: true, host: "ines", where: ["station"], visiteur: true, nodes: {
     a: { who: "archiviste", expr: "neutre", say: "*Inès s'est tue. Une voix polie, sans couleur, ⟨te¦vous⟩ parle à sa place.*\nUne question, simplement. Cette œuvre que vous regardez. Vous aimez l'œuvre, ou la personne qui l'a faite ?", choices: [

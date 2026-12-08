@@ -1,3 +1,4 @@
+import { noterMission } from "@/lib/missions";
 import axios from "axios";
 import { preuveGarde, prepareGarde, GARDE_URLS } from "@/lib/garde";
 
@@ -36,6 +37,8 @@ function gestes(c) {
   return [];
 }
 api.interceptors.response.use((r) => {
+  // les missions du public : un commentaire, un abonnement (lib/missions.js)
+  try { const u = String((r.config || {}).url || "").split("?")[0]; if ((r.config || {}).method === "post") { if (u === "/comments") noterMission("commente"); if (u === "/subscribers") noterMission("abonne"); } } catch (_) { /* rien */ }
   try { const g = gestes(r.config || {}); if (g.length && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("nx-geste", { detail: { g } })); } catch (_) { /* rien */ }
   return r;
 });

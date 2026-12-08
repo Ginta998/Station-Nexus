@@ -6,6 +6,7 @@ import { INCURSIONS, GESTES, BESOIN, dansFenetre } from "@/data/equipe/incursion
 import { ABSENCE } from "@/data/equipe/rature";
 import { BLACKGATE_URL } from "@/data/equipe/blackgate";
 import { setIncursion, modeEssai, essaiRapide } from "@/lib/incursionEtat";
+import { peutVenir, gestesPourChasser } from "@/lib/vitalite";
 import { EQUIPE, faceUrl } from "@/data/equipe";
 import { playVoix, presenceEffaceur, musiqueEnvers } from "@/lib/sound";
 import "@/components/equipe/equipe.css";
@@ -35,6 +36,8 @@ function choisir(m) {
   if ((m.incS || 0) > Date.now()) return null;
   // une seule incursion par jour en tout : celle qui est venue aujourd'hui, ou la première qui peut venir
   if (m.incJ && m.incJ.d === auj) { const x = INCURSIONS.find((i) => i.id === m.incJ.id); return x && (m.inc || {})[x.id] !== auj && (m.incJ.abs || dansFenetre(x.quand)) ? x : null; }
+  // la rareté : pas plus d'une apparition tous les 3 à 12 jours, selon la vie de la Station (lib/vitalite.js)
+  if (!peutVenir(m)) return null;
   return INCURSIONS.find((i) => i.besoin(m) && dansFenetre(i.quand)) || null;
 }
 // à la première visite du jour : combien de jours depuis la dernière ? (l'essai « absence » de la tour en simule dix)
@@ -78,7 +81,8 @@ export default function Incursion() {
       if (!i) { if (xr.current && !fin) setX(null); return; }
       if (xr.current?.id === i.id) return;
       const auj = jour();
-      if (!m.incJ || m.incJ.d !== auj) { m.incJ = { d: auj, id: i.id }; m.incG = { id: i.id, n: 0 }; memSave(m); }
+      if (!m.incJ || m.incJ.d !== auj) { m.incJ = { d: auj, id: i.id }; m.incG = { id: i.id, n: 0 }; }
+      if (!modeEssai()) m.effVu = Date.now(); m.incBesoin = gestesPourChasser(m); memSave(m);
       const g = m.incG && m.incG.id === i.id ? m.incG.n : 0;
       setX(i); setN(g); setFin(false); setOuvert(true);
       t0.current = Date.now(); setStade(0);
@@ -100,9 +104,9 @@ export default function Incursion() {
       const g = (e.detail && e.detail.g) || [];
       if (!g.some((k) => x.craint.includes(k))) { setLigne({ who: x.ennemi, say: "Ce geste-là ne lui fait rien. Ce qu'" + (x.elle ? "elle" : "il") + " craint : " + x.craint.map((k) => GESTES[k]).join(", ou ") + ".", aide: true }); return; }
       const now = Date.now(); if (now - last.current < 12000) return; last.current = now;
-      const m = mem(); const k = Math.min(BESOIN, ((m.incG && m.incG.id === x.id && m.incG.n) || 0) + 1);
+      const m = mem(); const B = m.incBesoin || BESOIN; const k = Math.min(B, ((m.incG && m.incG.id === x.id && m.incG.n) || 0) + 1);
       m.incG = { id: x.id, n: k }; t0.current = Math.max(t0.current, Date.now() - (essaiRapide() ? 4000 : 45000));
-      if (k >= BESOIN) {
+      if (k >= B) {
         m.inc = { ...(m.inc || {}), [x.id]: jour() }; m.incN = { ...(m.incN || {}), [x.id]: ((m.incN || {})[x.id] || 0) + 1 }; memSave(m);
         setN(k); setFin(true); setOuvert(true); setLigne({ who: x.repousse.who, say: adapt(x.repousse.say, x.repousse.who, m), radio: true });
         playVoix("rei", "quete_fin"); setTimeout(() => setX(null), 14000);
@@ -117,7 +121,8 @@ export default function Incursion() {
   useEffect(() => { if (x && !fin && (stade >= 1 || modeEssai())) musiqueEnvers(true); else musiqueEnvers(false); }, [x, fin, stade]);
   useEffect(() => () => { musiqueEnvers(false); }, []);
   if (!realAdmin || !x) return null;
-  const couleur = fin ? 1 : n / BESOIN;
+  const B = mem().incBesoin || BESOIN; // 2 à 4 gestes selon la vie de la Station
+  const couleur = fin ? 1 : n / B;
   const plusTard = () => { const m = mem(); m.incS = Date.now() + 3600e3; memSave(m); try { ["nx-inc-force", "nx-inc-test", "nx-inc-vite"].forEach((k) => sessionStorage.removeItem(k)); } catch (_) { /* rien */ } setX(null); };
   const ecouter = () => { playVoix(x.ennemi, "rit_pleure"); setLigne({ who: x.ennemi, say: "*Tu tends l'oreille. Sous le froid, quelqu'un rit. Quelqu'un pleure. C'est la même voix.* Ce qu'" + (x.elle ? "elle" : "il") + " avale ne reste pas. " + (x.elle ? "Elle" : "Il") + " a toujours faim. Et tous ceux qu'" + (x.elle ? "elle" : "il") + " vide finissent comme " + (x.elle ? "elle" : "lui") + "." }); };
   const qui = ligne && EQUIPE[ligne.who];
@@ -135,7 +140,7 @@ export default function Incursion() {
         {!fin && <span className="inc-parle">« {md(x.parle)} »</span>}
         {ligne && <p className={ligne.radio ? "radio" : ""}>{ligne.radio && <em>◉ À L'OREILLETTE · {qui?.nom.split(" ")[0].toUpperCase()}</em>}{md(ligne.say)}</p>}
         {!fin && !ligne?.aide && <p className="inc-faible"><span>Ce qui {x.elle ? "la" : "le"} chasse</span>{x.faiblesse}</p>}
-        <div className="inc-bar" aria-label={`Couleur rendue : ${Math.round(couleur * 100)} %`}><i style={{ width: `${couleur * 100}%` }} /><span>{fin ? "La couleur est revenue" : `${n} / ${BESOIN} gestes`}</span></div>
+        <div className="inc-bar" aria-label={`Couleur rendue : ${Math.round(couleur * 100)} %`}><i style={{ width: `${couleur * 100}%` }} /><span>{fin ? "La couleur est revenue" : `${n} / ${B} gestes`}</span></div>
         {!fin && modeEssai() && <div className="inc-essai"><small>ESSAI · TOUR DE CONTRÔLE</small>{Object.keys(GESTES).map((g) => <button key={g} onClick={() => { last.current = 0; window.dispatchEvent(new CustomEvent("nx-geste", { detail: { g: [g] } })); }} data-testid={`inc-g-${g}`}>{g}</button>)}<button onClick={() => window.dispatchEvent(new Event("nx-eq-ouvrir"))} data-testid="inc-ouvrir-ines">Ouvrir Inès</button></div>}
         {!fin && <div className="inc-acts"><button onClick={ecouter} data-testid="inc-ear">Tendre l'oreille</button><button onClick={plusTard} data-testid="inc-later">Pas maintenant</button><small>{x.elle ? "Elle" : "Il"} revient {x.horaire}.</small></div>}
       </div>}

@@ -256,6 +256,8 @@ r=c.post("/api/admin/filigrane/decode",json={"text":"x"},headers={"Authorization
 # 26 les nouveaux portraits de l'Équipe ne se prennent pas non plus
 if tok:
     r=c.put("/api/auth/sync",json={"avatar":"/portraits/equipe/sayuri/neutre.png"},headers={"Authorization":f"Bearer {tok}"});chk(f"portrait détouré de l'Équipe refusé ({r.status_code})",r.status_code==422)
+    # les visages 1-bit sont réservés aux Effaceurs et aux personnages : un compte ne peut pas en prendre un (il est retiré)
+    r=c.put("/api/auth/sync",json={"avatar":"/portraits/mono/n02.webp"},headers={"Authorization":f"Bearer {tok}"});chk(f"visage 1-bit des Effaceurs non gardé ({r.status_code})",r.status_code in (200,422) and "mono/" not in str((r.json() if r.status_code==200 else {}).get("avatar","")))
 
 # 27 la tour de contrôle : fermée aux autres ; la suppression totale exige le nom exact, se programme avec un délai et s'annule
 r=c.get("/api/admin/tour",headers={"Authorization":f"Bearer {tok}"});chk(f"la tour de contrôle est fermée à un compte non admin ({r.status_code})",r.status_code==403)

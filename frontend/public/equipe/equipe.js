@@ -106,6 +106,9 @@
     var H = window.NXEQ_HIST || { secrets: [], events: [] };
     var m0 = mem(); var before = { last: (m0.last || {})[who] || 0, talks: (m0.talks || {})[who] || 0 };
     var m = mem(); var now = Date.now(); m.last = m.last || {}; if (!(now - (m.last[who] || 0) < 5000)) m.talks[who] = (m.talks[who] || 0) + 1; m.last[who] = now; saveMem(m);
+    // trop tôt pour parler d'elle (même règle que la Station, data/equipe/reticence.js)
+    var RET = { elise: [3, "sourire", "*Elle sourit, doucement.* Ce sont de longues histoires, et on se connaît à peine. Prends un thé avec moi d'abord, un de ces jours. Après, je te raconterai."], mina: [4, "sourire", "*Un sourire parfait, très poli.* Je suis l'hôtesse du Marketplace. C'est tout ce qu'il y a à savoir pour l'instant. Le reste… quand nous nous connaîtrons mieux. De la tenue, voyez-vous."] }[who];
+    if (RET && base.nodes && base.nodes.perso && (m.talks[who] || 0) < RET[0]) { var st0 = base.start(ctx); var nn = {}; for (var k in base.nodes) nn[k] = base.nodes[k]; nn.perso = { expr: RET[1], say: RET[2], choices: [{ me: "D'accord. Une autre fois.", go: st0 }] }; base = { start: base.start, nodes: nn, id: base.id }; }
     var due = (H.secrets || []).filter(function (x) { return x.who === who && !m.seen[x.id] && (!x.createur || creator) && x.need(m, ctx); })[0];
     if (due) {
       var extra = { nodes: Object.assign({ hook: { who: who, expr: due.hookExpr || "neutre", say: due.hook, choices: [{ me: due.oui || "Oui. Je t'écoute.", act: "seen:" + due.id, go: due.start }, { me: "Plus tard.", go: "@start" }] } }, due.nodes) };
