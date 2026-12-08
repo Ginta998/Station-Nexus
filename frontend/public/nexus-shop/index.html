@@ -2000,14 +2000,14 @@ const SHX=(()=>{
 (async()=>{bunny.acc('#e2453a');applyPal();boot();if(location.hash.length>1)fromHash();else{setHash('accueil');render()}try{await Promise.all([document.fonts.load('46px "Archivo Black"'),document.fonts.load('900 40px "Zen Kaku Gothic New"'),document.fonts.load('700 17px "JetBrains Mono"')])}catch(e){}
  for(const m of M){await makeLabel(m);fillLabels()}setTimeout(()=>bunny.say('wave','Bienvenue ! Nouveau : chaque Artefact s’essaie pour de vrai avant de l’installer. Touche-moi pour des conseils.',5000),2600)})();
 </script>
-<script src="../equipe/equipe.js"></script><script src="../equipe/elise.js"></script>
+<script src="../equipe/equipe.js"></script><script src="../equipe/histoires.js"></script><script src="../equipe/elise.js"></script>
 <script>
 /* Élise, la chercheuse, remplace Bunny dans le Shop : même place, mêmes annonces, et une vraie conversation (sans IA) */
 (function(){if(!window.NXEq||!window.NXEQ_ELISE)return;var old=document.getElementById('cb');if(old)old.style.display='none';
  var kv=function(v){try{return getComputedStyle(document.getElementById('k')||document.body).getPropertyValue(v).trim()}catch(e){return''}};
  var ld=function(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
  var EX={wave:'heureuse',thumbs:'sourire',excited:'heureuse',neutral:'neutre'};
- var E=NXEq.fab({who:'elise',left:true,bottom:'70px',bottomMobile:'84px',script:NXEQ_ELISE,
+ var E=NXEq.fab({who:'elise',place:'shop',creator:function(){return !!(REAL.admin||!HOST)},left:true,bottom:'70px',bottomMobile:'84px',script:NXEQ_ELISE,
   accent:function(){return kv('--acc')||LABEL_ACC()},bg:function(){return kv('--bg2')||kv('--bg')},ink:function(){return kv('--ink')},
   ctx:function(){var off=M.filter(function(m){return st(m)==='off'});var tip=TIPS.map(function(t){return t[1]}).filter(function(id){return id&&byId(id)&&st(byId(id))==='off'})[0];var sg=tip?byId(tip):off[0];
    var who='';try{who=(JSON.parse(localStorage.getItem('sx_profile')||'null')||{}).name||''}catch(e){}

@@ -5,6 +5,7 @@
    et garde dans sa blouse un petit pinceau sec « pour se souvenir ». Elle appelle les artefacts « mes petites machines ».
    ctx : { h, nom, admin, inst, dispo, envies, panier, sugg: { id, n, p } | null } */
 window.NXEQ_ELISE = {
+  id: "elise_shop",
   start: function () { return "bonjour"; },
   nodes: {
     bonjour: { expr: "sourire",

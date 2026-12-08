@@ -48,6 +48,8 @@
 .nxq-log{flex:1;min-height:0;overflow:auto;padding:12px 14px 6px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}\
 .nxq-say{margin:0;line-height:1.55;font-size:14.5px;white-space:pre-line}\
 .nxq-me{align-self:flex-end;max-width:88%;margin:0;padding:6px 10px;line-height:1.45;font-size:13.5px;border:1px solid color-mix(in srgb,var(--nxq-t) 30%,transparent);background:color-mix(in srgb,var(--nxq-t) 8%,transparent)}\
+.nxq-who{display:block;font-size:8.5px;letter-spacing:.2em;margin-bottom:2px}\
+.nxq-f{animation:nxqfin .3s ease-out}@keyframes nxqfin{from{opacity:0;transform:translateX(-8px)}}\
 .nxq-me span{display:block;font-size:8.5px;letter-spacing:.2em;color:var(--nxq-t);margin-bottom:2px}\
 .nxq-log .old{opacity:.5;font-size:13px}\
 .nxq-act{font-style:italic;color:var(--nxq-t)}\
@@ -61,6 +63,42 @@
 @media (max-width:760px){.nxq-b{max-height:62vh}.nxq-log .old{display:none}.nxq-log .old:last-of-type{display:block}.nxq.left{left:12px;right:auto}.nxq{right:12px;bottom:calc(var(--nxq-bm,84px) + env(safe-area-inset-bottom,0px))}.nxq-b{width:calc(100vw - 24px)}}\
 @media (prefers-reduced-motion:reduce){.nxq-v,.nxq-car{animation:none!important}}';
   function style() { if (document.getElementById("nxq-css")) return; var s = document.createElement("style"); s.id = "nxq-css"; s.textContent = CSS; document.head.appendChild(s); }
+
+
+  // ---- mémoire partagée avec la Station (même clé) : conversations, secrets vus, derniers events ----
+  var MEMK = "sx_eq_mem";
+  function mem() { try { var m = JSON.parse(localStorage.getItem(MEMK) || "{}"); m.talks = m.talks || {}; m.seen = m.seen || {}; m.ev = m.ev || []; return m; } catch (e) { return { talks: {}, seen: {}, ev: [] }; } }
+  function saveMem(m) { try { localStorage.setItem(MEMK, JSON.stringify(m)); } catch (e) { /* rien */ } }
+  function markSeen(id) { var m = mem(); m.seen[id] = new Date().toISOString().slice(0, 10); saveMem(m); }
+  function merge(base, extra, prefix, ctx) {
+    var nodes = {};
+    Object.keys(base.nodes).forEach(function (k) { nodes[k] = Object.assign({}, base.nodes[k], { _k: base.id ? base.id + "." + k : "" }); });
+    var fix = function (go) { return go === "@start" ? base.start(ctx) : go == null ? go : prefix + go; };
+    var fixFn = function (go) { return typeof go === "function" ? function (c) { return fix(go(c)); } : fix(go); };
+    Object.keys(extra.nodes).forEach(function (k) {
+      var n = extra.nodes[k];
+      nodes[prefix + k] = Object.assign({}, n, { _k: prefix.replace(/_+$/, "") + "." + k, next: n.next !== undefined ? fixFn(n.next) : undefined,
+        choices: n.choices ? n.choices.map(function (c) { return Object.assign({}, c, { go: fixFn(c.go) }); }) : undefined });
+    });
+    return Object.assign({}, base, { nodes: nodes });
+  }
+  function compose(who, base, ctx, place, creator) {
+    var H = window.NXEQ_HIST || { secrets: [], events: [] };
+    var m = mem(); m.talks[who] = (m.talks[who] || 0) + 1; saveMem(m);
+    var due = (H.secrets || []).filter(function (x) { return x.who === who && !m.seen[x.id] && (!x.createur || creator) && x.need(m, ctx); })[0];
+    if (due) {
+      var extra = { nodes: Object.assign({ hook: { who: who, expr: due.hookExpr || "neutre", say: due.hook, choices: [{ me: due.oui || "Oui. Je t'écoute.", act: "seen:" + due.id, go: due.start }, { me: "Plus tard.", go: "@start" }] } }, due.nodes) };
+      var s = merge(base, extra, "sec_" + due.id + "_", ctx); s.start = function () { return "sec_" + due.id + "_hook"; }; return s;
+    }
+    var pool = (H.events || []).filter(function (e) { return e.host === who && e.where.indexOf(place) >= 0 && (!e.createur || creator) && (!e.if || e.if(ctx)) && m.ev.indexOf(e.id) < 0; });
+    if (pool.length && Math.random() < 0.22) {
+      var e = pool[Math.floor(Math.random() * pool.length)]; var mm = mem(); mm.ev = [e.id].concat(mm.ev).slice(0, 6); saveMem(mm);
+      var s2 = merge(base, e, "ev_" + e.id + "_", ctx); s2.start = function () { return "ev_" + e.id + "_" + (e.start || "a"); }; return s2;
+    }
+    return merge(base, { nodes: {} }, "x_", ctx);
+  }
+  var OVER = {};
+  try { fetch((window.NX_API || "/api") + "/settings").then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { OVER = (d && d.equipe_textes) || {}; }).catch(function () {}); } catch (e) { /* rien */ }
 
   // Le visage vivant : respire, cligne, regarde parfois de côté (la tête suit), bouge les lèvres quand elle parle
   function visage(who) {
@@ -81,7 +119,13 @@
   function dialogue(who, script, ctx, o) {
     var m = EQ[who]; var b = document.createElement("div"); b.className = "nxq-b"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", m.nom + ", " + m.role);
     b.innerHTML = '<div class="nxq-h"><span class="nxq-f"></span><div class="nxq-id"><b>' + esc(m.nom) + '</b><small>' + esc(m.role) + ' · <i>Équipe Nexus</i></small></div><button class="nxq-x" aria-label="Fermer">✕</button></div><div class="nxq-log" aria-live="polite"></div><div class="nxq-ch"></div>';
-    var V = visage(who); b.querySelector(".nxq-f").appendChild(V.el);
+    var V = visage(who), curSpk = who; b.querySelector(".nxq-f").appendChild(V.el);
+    function speaker(spk) {
+      if (spk === curSpk) return; curSpk = spk; var mm = EQ[spk] || m; V.stop();
+      var f = b.querySelector(".nxq-f"); f.innerHTML = ""; V = visage(spk); f.appendChild(V.el); f.style.animation = "none"; void f.offsetWidth; f.style.animation = "";
+      b.querySelector(".nxq-id b").textContent = mm.nom; b.querySelector(".nxq-id small").innerHTML = esc(mm.role) + " · <i>Équipe Nexus</i>"; b.style.setProperty("--nxq-c", mm.c);
+    }
+    var act = function (a) { if (!a) return; if (String(a).indexOf("seen:") === 0) { markSeen(String(a).slice(5)); return; } o.onAction && o.onAction(a); };
     var log = b.querySelector(".nxq-log"), ch = b.querySelector(".nxq-ch"), timers = [];
     var later = function (f, ms) { var t = setTimeout(f, ms); timers.push(t); return t; };
     b.querySelector(".nxq-x").onclick = function () { o.onClose && o.onClose(); };
@@ -93,22 +137,28 @@
     }
     function show(id) {
       var N = script.nodes[id]; if (!N) { o.onClose && o.onClose(); return; }
-      if (N.act && o.onAction) o.onAction(fn(N.act, ctx));
-      var line = pick(N.say, ctx), expr = fn(N.expr, ctx) || DEF[who];
+      if (N.act) act(fn(N.act, ctx));
+      var spk = fn(N.who, ctx) || who; speaker(spk);
+      var key = N._k || (script.id ? script.id + "." + id : ""), ov = OVER[key];
+      var line = ov ? pick(ov.split("|").map(function (x) { return x.trim(); }).filter(Boolean), ctx) : pick(N.say, ctx), expr = fn(N.expr, ctx) || DEF[spk];
+      if (spk !== who && log.lastElementChild) { /* rien */ }
       var p = document.createElement("p"); p.className = "nxq-say"; log.appendChild(p); trim(); ch.innerHTML = "";
-      V.set(expr, true); o.onMood && o.onMood(expr, true);
-      type(p, line, 17, function (s) { return rich(s); }, function () {
-        V.set(expr, false); o.onMood && o.onMood(expr, false);
+      if (spk !== who) p.innerHTML = ""; p.dataset.who = spk;
+      V.set(expr, true); o.onMood && o.onMood(spk === who ? expr : "surprise", spk === who);
+      var tag = spk !== who ? '<span class="nxq-who" style="color:' + (EQ[spk] || m).c + '">' + esc((EQ[spk] || m).nom.split(" ")[0].toUpperCase()) + "</span>" : "";
+      type(p, line, 17, function (s) { return tag + rich(s); }, function () {
+        V.set(expr, false); o.onMood && o.onMood(spk === who ? expr : "sourire", false);
         var cs = (N.choices || []).filter(function (c) { return !c.if || c.if(ctx); });
         if (cs.length) cs.forEach(function (c) {
           var bt = document.createElement("button"); bt.innerHTML = "<span>▸</span>" + esc(fn(c.me, ctx));
-          bt.onclick = function () { if (c.act && o.onAction) o.onAction(fn(c.act, ctx)); ch.innerHTML = "";
+          bt.onclick = function () { if (c.act) act(fn(c.act, ctx)); ch.innerHTML = "";
             var q = document.createElement("p"); q.className = "nxq-me"; log.appendChild(q); trim(); var me = fn(c.me, ctx), go = fn(c.go, ctx);
             type(q, me, 12, function (s) { return "<span>TOI</span>" + esc(s); }, function () { later(function () { if (go == null) o.onClose && o.onClose(); else show(go); }, 260); }); };
           ch.appendChild(bt);
         });
         else if (N.next) { var wait = 1200 + Math.min(4200, line.length * 28); var w = document.createElement("i"); w.className = "nxq-wait"; w.style.animationDuration = wait + "ms"; p.appendChild(w);
           var nx = fn(N.next, ctx), t = later(function () { show(nx); }, wait); p.onclick = function () { clearTimeout(t); p.onclick = null; show(nx); }; }
+        else if (N.next === null) { var t2 = later(function () { o.onClose && o.onClose(); }, 1600 + Math.min(4200, line.length * 28)); p.onclick = function () { clearTimeout(t2); o.onClose && o.onClose(); }; }
       });
     }
     show(script.start(ctx));
@@ -128,7 +178,8 @@
     function theme() { try { var a = o.accent && o.accent(); if (a) root.style.setProperty("--nxq-acc", a); var bg = o.bg && o.bg(); if (bg) root.style.setProperty("--nxq-bg", bg); var ink = o.ink && o.ink(); if (ink) root.style.setProperty("--nxq-ink", ink); } catch (e) { /* rien */ } }
     function close() { if (cur) { cur._stop(); cur.remove(); cur = null; } dot.hidden = false; btn.setAttribute("aria-expanded", "false"); V.set("sourire", false); }
     function open(script, ctx) { close(); theme(); dot.hidden = true; btn.setAttribute("aria-expanded", "true");
-      cur = dialogue(who, script || o.script, ctx || (o.ctx ? o.ctx() : {}), { onAction: o.onAction, onClose: close, onMood: function (e, t) { V.set(e, t); } });
+      var c0 = ctx || (o.ctx ? o.ctx() : {}); var sc = script || (o.place ? compose(who, o.script, c0, o.place, !!(o.creator && o.creator())) : o.script);
+      cur = dialogue(who, sc, c0, { onAction: o.onAction, onClose: close, onMood: function (e, t) { V.set(e, t); } });
       root.insertBefore(cur, btn); }
     btn.onclick = function () { if (cur) close(); else open(); };
     // une annonce : une réplique, et éventuellement un bouton pour agir
@@ -139,5 +190,5 @@
     V.set("sourire", false);
     return { open: open, close: close, say: say, get isOpen() { return !!cur; }, el: root };
   }
-  window.NXEq = { fab: fab, face: face, EQ: EQ };
+  window.NXEq = { fab: fab, face: face, EQ: EQ, mem: mem };
 })();

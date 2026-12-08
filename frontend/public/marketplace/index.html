@@ -2671,12 +2671,12 @@ const _sx=window.siteX;window.siteX=(t,e)=>{if(t.dataset.x==="splashset"){try{lo
  addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.nx!=="mkt-go")return;const g=String(e.data.go||"");if(g==="profile")return go7(st.user?"profile":"@login");go7(g)});
 })();
 </script>
-<script src="../equipe/equipe.js"></script><script src="../equipe/mina.js"></script>
+<script src="../equipe/equipe.js"></script><script src="../equipe/histoires.js"></script><script src="../equipe/mina.js"></script>
 <script>
 /* Mina, la guide, remplace Bunny dans le Marketplace : même place, et une vraie conversation (sans IA) */
 (function(){if(!window.NXEq||!window.NXEQ_MINA)return;var r=document.getElementById('cbroot');if(r)r.style.display='none';
  var css=function(v){try{return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}catch(e){return''}};
- var Mi=NXEq.fab({who:'mina',script:NXEQ_MINA,bottomMobile:'80px',accent:function(){return css('--acc')},bg:function(){return css('--bg2')||css('--bg')},ink:function(){return css('--ink')},
+ var Mi=NXEq.fab({who:'mina',place:'mkt',creator:function(){var u=(typeof st!=='undefined'&&st.user)||null;return !!(u&&u.creator)},script:NXEQ_MINA,bottomMobile:'80px',accent:function(){return css('--acc')},bg:function(){return css('--bg2')||css('--bg')},ink:function(){return css('--ink')},
   ctx:function(){var u=(typeof st!=='undefined'&&st.user)||null;var T=(typeof TIPS!=='undefined'&&(TIPS[route]||TIPS.home))||[];var t=T.length?T[Math.floor(Math.random()*T.length)]:null;
    return{h:new Date().getHours(),nom:u?u.n:'',creator:!!(u&&u.creator),connecte:!!u,page:typeof route!=='undefined'?route:'',tip:t?(typeof t==='string'?t:t.text):''}},
   onAction:function(a){if(a&&a.indexOf('go:')===0)go7(a.slice(3))}});

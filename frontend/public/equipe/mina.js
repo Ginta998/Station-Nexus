@@ -5,6 +5,7 @@
    Elle épuise Inès, qui l'adore ; elle ramène à Rei des pièces détachées inutiles ; Sayuri lui a appris à reconnaître un faux lien.
    ctx : { h, nom, creator, connecte, tip (le conseil de la page), page } */
 window.NXEQ_MINA = {
+  id: "mina_mkt",
   start: function () { return "bonjour"; },
   nodes: {
     bonjour: { expr: "heureuse",
