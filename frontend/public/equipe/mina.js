@@ -35,8 +35,8 @@ window.NXEQ_MINA = {
       say: function () { var n = (window.NXEq && NXEq.lien) ? NXEq.lien("mina").n : 0;
         if (n < 2) return "*Un sourire parfait, très poli.* Une façon de parler. *elle tourne la page de son carnet* Revenons à vos œuvres, voulez-vous ?";
         if (n < 3) return "*Elle redresse une étiquette qui n'en avait pas besoin.* J'en ai eu une. Le Grand Noir a mélangé beaucoup de choses. *un temps* Je n'en parle pas au comptoir. Revenez me voir.";
-        if (n < 5) return "Ma famille ? *Elle regarde vers le fond du hall, là où l'oreillette grésille.* Elle travaille ici. Une ingénieure qui laisse traîner ses clés, une Sentinelle qui ne dort pas, une chercheuse qui oublie son thé. Et Inès. *plus bas* Ne leur répétez surtout pas.";
-        return "*Elle referme son carnet. Pour une fois, elle ne range rien.* Elles travaillent ici, toutes les quatre. *un temps* Et vous, un peu, maintenant. Vous revenez. Chez moi, c'est comme ça qu'on entre dans la famille. *elle se racle la gorge* De la tenue. Nous avons des visiteurs."; },
+        if (n < 5) return "Ma famille ? *Elle regarde vers le fond du hall, là où l'oreillette grésille.* Ce sont les filles. Une ingénieure qui laisse traîner ses clés, une Sentinelle qui ne dort pas, une chercheuse qui oublie son thé. Et Inès. *plus bas* Elles, et la Station. Ne leur répétez surtout pas.";
+        return "*Elle referme son carnet. Pour une fois, elle ne range rien.* Ma famille, ce sont les filles. Toutes les quatre. Et la Station : elle compte plus que tout. *un temps* Et vous, un peu, maintenant. Vous revenez. Chez moi, c'est comme ça qu'on entre dans la famille. *elle se racle la gorge* De la tenue. Nous avons des visiteurs."; },
       next: "menu" },
     decouvre: { expr: "heureuse", say: "Avec plaisir. Ma file de découverte : douze œuvres par jour, choisies une par une. *elle sourit* Je ne laisse rien passer que je n'aurais pas recommandé à ma propre famille.",
       choices: [

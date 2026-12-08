@@ -110,3 +110,4 @@ De temps en temps, une autre membre de l'Équipe entre dans la bulle, et elles �
 
 ## 7. Punk
 Le petit robot noir et blanc de Sayuri, coursier et vigie. Il ne dit que « bip ». Sayuri, elle, entend des phrases complètes, comme Groot, et traduit sans s'étonner : « Il fait des phrases complètes. Ce sont les autres qui n'écoutent pas. » Les autres doivent l'appeler à l'oreillette pour savoir ce qu'il dit. (Events : « Ce que dit Punk », « Bip, bip, et la clé de dix », « Le robot qui a remarqué ».)
+- Mina : sa famille, ce sont les filles ; la Station compte plus que tout (décision de Brichel, 8 déc.).

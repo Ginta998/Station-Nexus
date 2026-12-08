@@ -1,6 +1,20 @@
 {
- "version": "1.6.6",
+ "version": "1.6.7",
  "patches": [
+  {
+   "v": "1.6.7",
+   "date": "2026-12-08",
+   "title": "Les scènes de lien",
+   "groups": {
+    "Nouveau": [
+     "Les scènes de lien, comme les conversations de soutien de Fire Emblem : quand le lien avec l'une des cinq passe un niveau, une courte scène se joue à la prochaine ouverture de sa bulle. Vingt-cinq scènes, une par niveau et par personne (l'étiquette « Habitué·e » de Mina, le crochet gravé de Rei, la tasse d'Élise, ton nom dans le registre d'Inès, ton initiale sur l'armure de Sayuri…)."
+    ],
+    "Amélioré": [
+     "Les réticences suivent le niveau de lien, plus le seul nombre de conversations : Rei et Élise se confient dès « De passage », Mina, Inès et Sayuri à « Habitué·e ».",
+     "Mina : sa famille, ce sont les filles, et la Station compte plus que tout."
+    ]
+   }
+  },
   {
    "v": "1.6.6",
    "date": "2026-12-08",

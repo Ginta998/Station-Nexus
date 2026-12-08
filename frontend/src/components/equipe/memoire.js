@@ -6,6 +6,8 @@ import { ajouterAppels } from "@/data/equipe/appels";
 import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
 import { CONNAITRE } from "@/data/equipe/connaitre";
 import { RETICENCE } from "@/data/equipe/reticence";
+import { SCENES_LIEN } from "@/data/equipe/liens";
+import { lienDe, NIVEAUX } from "@/lib/lien";
 import { noterGeste, peutVenir } from "@/lib/vitalite";
 import { tempOuverte, tempMot } from "@/lib/tempQuetes";
 import { typeDe } from "@/lib/questTypes";
@@ -195,7 +197,7 @@ export function compose(who, base0, ctx, place, creator) {
   let base = ajouterAppels(who, base0, creator); // « J'ai une question… » : celle qui ne sait pas appelle celle qui sait
   if (who === "rei") base = avecJournal(avecPoemes(base, m), m, creator);
   // trop tôt pour parler d'elle : elle le dit, à sa façon, et la conversation reprend
-  const R = RETICENCE[who]; if (R && base.nodes.perso && ((m.talks || {})[who] || 0) < R.seuil) {
+  const R = RETICENCE[who]; if (R && base.nodes.perso && lienDe(m, who).n < R.niveau) { // même règle que le lien (src/lib/lien.js)
     const st = base.start(ctx); base = { ...base, nodes: { ...base.nodes, perso: { expr: R.expr, say: R.say, choices: [{ me: "D'accord. Une autre fois.", go: st }] } } };
   }
   // le fil de Silence : tant que rien n'a été créé, elle ne peut pas parler ; après, elle reparle (une fois, la libération)
@@ -221,6 +223,14 @@ export function compose(who, base0, ctx, place, creator) {
     if (q && Math.random() < (q === K.adr ? 0.5 : 0.25)) { const s = merge(base, { nodes: q.nodes }, `kn_${who}_`, ctx); return { ...s, start: () => `kn_${who}_a` }; }
   }
   if (qx) return questScript(base, qx, ctx);
+  // le lien a passé un niveau : sa scène se joue d'abord (comme un soutien de Fire Emblem), une par niveau, dans l'ordre
+  const LN = lienDe(m, who); const vu = (m.lienVu || {})[who] || 0;
+  if (LN.n > vu && SCENES_LIEN[who]?.[vu + 1]) {
+    const lv = vu + 1; const sc = SCENES_LIEN[who][lv]; const mm = mem(); mm.lienVu = { ...(mm.lienVu || {}), [who]: lv }; save(mm);
+    const nodes = Object.fromEntries(sc.map((n, i) => [`l${i}`, { expr: n.expr, say: (i ? "" : `◆ Lien : ${NIVEAUX[lv][1]}\n`) + n.say, next: i < sc.length - 1 ? `l${i + 1}` : "@start" }]));
+    const s = merge(base, { nodes }, `lien_${who}_${lv}_`, ctx);
+    return { ...s, start: () => `lien_${who}_${lv}_l0`, _lien: lv };
+  }
   const due = SECRETS.find((x) => x.who === who && !m.seen[x.id] && (!x.createur || creator) && x.need(m, ctx));
   if (due) {
     const s = merge(base, { nodes: { hook: { who, expr: due.hookExpr || "neutre", say: due.hook, choices: [{ me: due.oui || "Oui. Je t'écoute.", act: "seen:" + due.id, go: due.start }, { me: "Plus tard.", go: "@start" }] }, ...due.nodes } }, `sec_${due.id}_`, ctx);
