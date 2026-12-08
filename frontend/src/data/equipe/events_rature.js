@@ -157,7 +157,7 @@ export const EVENTS_RATURE = [
       { me: "Je lui dis mon nom.", go: "b" },
       { me: "Pourquoi tu veux le savoir ?", go: "c" },
     ] },
-    b: { who: "sans_signature", expr: "neutre", say: "*Elle répète ton nom, tout bas, plusieurs fois. Elle ne l'avale pas. Elle le garde dans la bouche, comme un bonbon qu'on fait durer.*\nÇa fait quoi ? D'en avoir un ? *un temps* Moi, je l'ai donné. Je ne sais plus à qui. Je ne sais plus pourquoi.", next: "d" },
+    b: { who: "sans_signature", expr: "neutre", say: "*Elle répète ton nom, tout bas, plusieurs fois. Elle ne l'avale pas. Elle le garde dans la bouche, comme un bonbon qu'on fait durer.*\nÇa fait quoi ? D'en avoir un ? *un temps* Moi, je l'ai donné. Je ne sais plus à qui. C'est la meilleure chose que j'aie jamais faite. *un temps* Alors pourquoi je le cherche ?", next: "d" },
     c: { who: "sans_signature", expr: "neutre", say: "Parce que je cherche le mien. Il est peut-être chez toi. *Elle penche la tête.* Les noms se cachent chez les gens qui créent.", next: "d" },
     d: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès grésille. Sayuri, qui a tout entendu depuis la tour. Sa voix tremble, et elle ne fait rien pour la cacher.*\n« Elle a un nom. *un temps* Elle s'appelle— » *Le signal coupe. Quand il revient, Sayuri ne dit plus rien.*", next: "e" },
     e: { who: "ines", expr: "inquiete", say: "*La porte est vide. Inès regarde l'encadrement longtemps.*\nSayuri ne finit jamais cette phrase. Personne ne lui demande. *un temps* Gardez votre nom bien au chaud, ce soir.", next: "@start" },

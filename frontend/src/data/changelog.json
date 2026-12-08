@@ -1,6 +1,22 @@
 {
- "version": "1.6.2",
+ "version": "1.6.3",
  "patches": [
+  {
+   "v": "1.6.3",
+   "date": "2026-12-08",
+   "title": "Le poste de commande des quêtes, et les fêtes qui se voient",
+   "groups": {
+    "Nouveau": [
+     "Tour de contrôle › Quêtes : toutes les quêtes répertoriées par type et par couleur (filtres, recherche), chaque étape se lit, chaque quête se lance. Et l'éditeur : créer une quête (type, résumé, quand elle arrive, temporaire ou non, récompense, étapes, répliques, réponses), la modifier, la désactiver, la supprimer. Elle vit ensuite avec les autres, partout.",
+     "L'atelier d'écriture (tour › Équipe) réécrit aussi chaque réplique des quêtes d'origine.",
+     "Les décors de fête : à Noël, une guirlande de boules en haut de l'écran, un léger givre aux bords et la neige ; au nouvel an, une bannière « Bonne année » et des confettis ; à Halloween, des toiles d'araignée dans les coins et des lucioles.",
+     "Le Marketplace a deux unes : celle des artistes à découvrir, et la une du Nexus (la fête ou la saison du moment, le marché de minuit, la nuit des lanternes, les promotions, les nouveautés du Nexus Shop)."
+    ],
+    "Amélioré": [
+     "Blanc-Seing est la cheffe : elle cherche son nom, et pourtant elle croit que n'en avoir aucun est la meilleure chose qui soit. Maternelle malgré elle, et rien à voir avec Élise."
+    ]
+   }
+  },
   {
    "v": "1.6.2",
    "date": "2026-12-08",

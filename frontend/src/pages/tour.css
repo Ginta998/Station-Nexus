@@ -210,3 +210,24 @@
 .tn-ev div{display:flex;flex-direction:column;gap:2px;min-width:0}.tn-ev b{font-size:14px}.tn-ev small{font:500 10px/1.4 var(--font-mono);letter-spacing:.1em;color:var(--text-secondary)}
 .tn-logo{width:18px;height:18px;image-rendering:pixelated;margin-right:2px;align-self:center}
 .tn-types{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tn-types span{display:flex;align-items:center;gap:6px;font:500 12px var(--font-mono)}.tn-types i{width:12px;height:12px;border-radius:50%;background:var(--qt)}
+/* Tour › Quêtes */
+.tqq-filtres{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0}
+.tqq-filtres button{display:flex;align-items:center;gap:6px;padding:7px 10px;background:none;border:1px solid rgba(var(--tc-ink-rgb),.24);color:var(--text-secondary);font:500 11px var(--font-mono);letter-spacing:.06em;cursor:pointer}
+.tqq-filtres button.on{color:var(--text-primary);border-color:var(--qt,var(--brand))}.tqq-filtres button i{width:10px;height:10px;border-radius:50%;background:var(--qt)}
+.tqq-filtres input{flex:1;min-width:160px;padding:8px;background:var(--bg-secondary);border:1px solid rgba(var(--tc-ink-rgb),.2);color:var(--text-primary);font:inherit}
+.tqq-liste{display:flex;flex-direction:column;gap:6px}
+.tqq-q{padding:10px 12px;background:var(--bg-secondary);border:1px solid rgba(var(--tc-ink-rgb),.12);border-left:3px solid var(--qt)}
+.tqq-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tqq-t b{font-size:15px}.tqq-t em{font:500 10px var(--font-mono);color:var(--brand);font-style:normal}
+.tqq-q p{margin:4px 0;font-size:13.5px;color:var(--text-secondary);line-height:1.5}.tqq-q small{font:500 11px/1.5 var(--font-mono);color:var(--text-secondary)}
+.tqq-a{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.tqq-a button{padding:5px 9px;background:none;border:1px solid rgba(var(--tc-ink-rgb),.24);color:var(--text-primary);font:500 10.5px var(--font-mono);cursor:pointer}
+.tqe{padding:14px;margin:12px 0;background:var(--bg-secondary);border:1px solid var(--brand);display:flex;flex-direction:column;gap:10px}
+.tqe label{display:flex;flex-direction:column;gap:4px;font:500 10.5px var(--font-mono);letter-spacing:.06em;color:var(--text-secondary);text-transform:uppercase}
+.tqe input,.tqe select,.tqe textarea{padding:8px;background:var(--bg-primary);border:1px solid rgba(var(--tc-ink-rgb),.2);color:var(--text-primary);font:400 14px "Lexend",system-ui,sans-serif;text-transform:none;letter-spacing:0}
+.tqe-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.tqe-row label{flex:1;min-width:150px}
+.tqe-chk{flex-direction:row!important;align-items:center;gap:6px!important;min-width:0!important;flex:0!important}
+.tqe-aide{margin:0;font-size:12.5px;color:var(--text-secondary);line-height:1.5}
+.tqe-step{padding:10px;border:1px dashed rgba(var(--tc-ink-rgb),.25);display:flex;flex-direction:column;gap:8px}
+.tqe-ligne{display:grid;grid-template-columns:140px 110px auto 1fr auto;gap:6px;align-items:start}
+.tqe-rep{display:flex;gap:6px;align-items:center}.tqe-rep span{font:500 10px var(--font-mono);color:var(--brand)}.tqe-rep input{flex:1}
+.tqe-x{background:none;border:0;color:var(--text-secondary);cursor:pointer;font-size:14px;padding:6px}
+@media (max-width:720px){.tqe-ligne{grid-template-columns:1fr 1fr}.tqe-ligne textarea{grid-column:1/-1}}

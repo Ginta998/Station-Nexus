@@ -44,7 +44,7 @@ function useVanilla() {
 const DEMO = { h: 15, pseudo: "Brichel", nom: "", station: "Station Nexus", titre: "", taches: 3, inbox: 4, ms: "Mon livre", nb: 12, sansAffiche: 1, sansResume: 0, sansClasse: 2, n: 1, max: 2, att: 0, todo: 1, comptes: 120, sem: 4, sig: 1, sus: 1, inst: 5, dispo: 8, envies: 2, panier: 0, admin: true, creator: true, tip: "", pick: { id: "x", titre: "Born X Burn", accroche: "" } };
 const texte = (say) => { try { const v = typeof say === "function" ? say(DEMO) : say; return Array.isArray(v) ? v.join(" | ") : String(v || ""); } catch (_) { return ""; } };
 
-function Lecteur({ who, nodes, start = "a", kp = "", onClose }) {
+export function Lecteur({ who, nodes, start = "a", kp = "", onClose }) {
   // rejoue une scène (secret ou event) : « @start » ferme la bulle
   const script = useMemo(() => ({ start: () => start, nodes: Object.fromEntries(Object.entries(nodes).map(([k, n]) => [k, { ...n, _k: kp ? `${kp}.${k}` : undefined, next: n.next === "@start" ? null : n.next, choices: n.choices?.map((c) => ({ ...c, go: c.go === "@start" ? null : c.go, act: undefined })) }])) }), [nodes, start]);
   return createPortal(<div className="tq-ov" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}><div className="tq-play"><Dialogue who={who} script={script} ctx={DEMO} onClose={onClose} testid="tq-lecteur" /></div></div>, document.body);
@@ -56,7 +56,7 @@ export default function TourEquipe() {
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const [m, setM] = useState(mem);
   const [play, setPlay] = useState(null);
-  const [cible, setCible] = useState("rei_atelier");
+  const [cible, setCible] = useState(() => { try { const c = sessionStorage.getItem("nx-tq-cible"); if (c) { sessionStorage.removeItem("nx-tq-cible"); setTimeout(() => document.querySelector(".tq-ed")?.scrollIntoView({ behavior: "smooth" }), 400); return c; } } catch (_) { /* rien */ } return "rei_atelier"; });
   const [draft, setDraft] = useState({});
   const [filtre, setFiltre] = useState("");
   useEffect(() => { setM(mem()); }, [play]);
@@ -77,6 +77,8 @@ export default function TourEquipe() {
     H.secrets.forEach((x) => l.push({ id: `sec_${x.id}`, t: `Secret · ${x.titre}`, who: x.who, s: { nodes: x.nodes } }));
     EVENTS.forEach((x) => l.push({ id: `ev_${x.id}`, t: `Event · ${x.titre || x.id.replace(/_/g, " ")}`, who: x.host, s: { nodes: x.nodes } }));
     H.events.forEach((x) => l.push({ id: `ev_${x.id}`, t: `Event · ${x.titre || x.id.replace(/_/g, " ")}`, who: x.host, s: { nodes: x.nodes } }));
+    // les quêtes, étape par étape (les quêtes créées dans la tour se modifient dans l'onglet Quêtes)
+    QUETES.filter((q) => !q._perso).forEach((q) => q.steps.forEach((st, i) => l.push({ id: `q_${q.id}_${i}`, t: `Quête · ${q.titre} · étape ${i + 1}`, who: st.who, s: { nodes: st.nodes } })));
     return l;
   }, [vanilla]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -51,7 +51,7 @@ export default function TourNouveautes({ go }) {
         <div className="tn-evs">{EVENTS_CALENDRIER.map((e) => (
           <div key={e.id} className="tn-ev" data-testid={`tn-ev-${e.id}`}><div><b>{e.titre}</b><small>{e.id.startsWith("anniv") ? "ANNIVERSAIRE" : "FÊTE"} · {EQUIPE[e.host]?.nom.split(" ")[0]}</small></div>
             <button className="tc-btn" onClick={() => jouer(e)} data-testid={`tn-jouer-${e.id}`}>Jouer</button></div>))}</div>
-        <div className="tc-acts">{[["neige", "Neige (Noël)"], ["halloween", "Lucioles (Halloween)"], ["petales", "Pétales (printemps)"], ["aucune", "Sans décor"]].map(([k, l]) => <button key={k} className="tc-btn" onClick={() => { ss({ "nx-saison": k }); window.dispatchEvent(new Event("nx-saison")); setSpectator?.(false); nav("/"); }} data-testid={`tn-saison-${k}`}>{l}</button>)}</div>
+        <div className="tc-acts">{[["neige", "Noël (guirlande, givre, neige)"], ["nouvel_an", "Nouvel an (bannière)"], ["halloween", "Halloween (toiles, lucioles)"], ["petales", "Pétales (printemps)"], ["aucune", "Sans décor"]].map(([k, l]) => <button key={k} className="tc-btn" onClick={() => { ss({ "nx-saison": k }); window.dispatchEvent(new Event("nx-saison")); setSpectator?.(false); nav("/"); }} data-testid={`tn-saison-${k}`}>{l}</button>)}</div>
       </section>
 
       <section className="tn-sec"><h3><span>01</span>Les quêtes d'artefacts d'Élise</h3>

@@ -1,0 +1,115 @@
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { getSettings, updateSettings } from "@/lib/api";
+import { useApp } from "@/context/AppContext";
+import { EQUIPE } from "@/data/equipe";
+import { QUETES } from "@/data/equipe/quetes";
+import { mem, memSave, questAccept, setReglagesQuetes } from "@/components/equipe/memoire";
+import { TYPES_QUETE, typeDe } from "@/lib/questTypes";
+import { CATALOGUE, SORTES, nomDe, recompenseDe } from "@/lib/recompenses";
+import { Lecteur } from "@/pages/TourEquipe";
+
+// Tour › Quêtes : toutes les quêtes, répertoriées par type (et par couleur), et l'éditeur pour en créer ou en modifier.
+// Les quêtes d'origine se lisent et se lancent ici ; leurs répliques se réécrivent dans l'atelier d'écriture (onglet Équipe).
+// Les quêtes créées ici sont enregistrées dans les réglages (quetes_perso) et vivent avec les autres, partout.
+const HOTES = [["rei", "Rei (à l'Atelier)"], ["ines", "Inès (dans la Station)"], ["sayuri", "Sayuri (Sécurité, tour, Paramètres)"]];
+const PARLE = ["rei", "ines", "sayuri", "elise", "mina", "punk", "sans_signature", "collectionneuse", "archiviste", "chapeau", "relieur", "sans_couleur"];
+const EXPRS = ["neutre", "sourire", "heureuse", "serieuse", "inquiete", "surprise", "rougit"];
+const vide = () => ({ id: "perso_" + Date.now().toString(36), actif: true, type: "secondaire", titre: "", resume: "", quand: "", cond: { who: "rei", n: 0, apres: "" }, temp: null, recompense: { type: "aucune", id: "", souvenir: "" },
+  steps: [{ who: "rei", lignes: [{ who: "rei", expr: "sourire", say: "" }], reponses: [] }] });
+
+function Editeur({ q0, onSave, onCancel, onDelete }) {
+  const [q, setQ] = useState(() => JSON.parse(JSON.stringify(q0)));
+  const up = (f) => setQ((x) => { const y = JSON.parse(JSON.stringify(x)); f(y); return y; });
+  const tempMode = !q.temp ? "non" : q.temp.du ? "saison" : "periode";
+  return (
+    <div className="tqe" data-testid="tq-editeur">
+      <div className="tqe-row"><label>Titre<input value={q.titre} onChange={(e) => up((y) => { y.titre = e.target.value; })} maxLength={80} placeholder="Le titre de la quête" data-testid="tqe-titre" /></label>
+        <label>Type<select value={q.type} onChange={(e) => up((y) => { y.type = e.target.value; })}>{Object.entries(TYPES_QUETE).filter(([k]) => k !== "temporaire").map(([k, t]) => <option key={k} value={k}>{t.nom}</option>)}</select></label>
+        <label className="tqe-chk"><input type="checkbox" checked={q.actif} onChange={(e) => up((y) => { y.actif = e.target.checked; })} />Active</label></div>
+      <label>Résumé (sur la carte)<textarea value={q.resume} onChange={(e) => up((y) => { y.resume = e.target.value; })} rows={2} maxLength={400} /></label>
+      <div className="tqe-row">
+        <label>Elle arrive après…<select value={q.cond.who} onChange={(e) => up((y) => { y.cond.who = e.target.value; })}><option value="">(personne en particulier)</option>{["rei", "ines", "sayuri", "elise", "mina"].map((w) => <option key={w} value={w}>{EQUIPE[w].nom}</option>)}</select></label>
+        <label>conversations<input type="number" min={0} max={200} value={q.cond.n} onChange={(e) => up((y) => { y.cond.n = +e.target.value; })} /></label>
+        <label>et la quête<select value={q.cond.apres} onChange={(e) => up((y) => { y.cond.apres = e.target.value; })}><option value="">(aucune)</option>{QUETES.filter((x) => x.id !== q.id).map((x) => <option key={x.id} value={x.id}>{x.titre}</option>)}</select></label>
+      </div>
+      <div className="tqe-row">
+        <label>Temporaire ?<select value={tempMode} onChange={(e) => up((y) => { y.temp = e.target.value === "non" ? null : e.target.value === "saison" ? { du: "12-01", au: "12-31" } : { periode: 30, dure: 3, decal: 0 }; })}><option value="non">Non</option><option value="periode">Quelques jours, régulièrement</option><option value="saison">Une période de l'année</option></select></label>
+        {tempMode === "periode" && <><label>tous les (jours)<input type="number" min={2} max={400} value={q.temp.periode} onChange={(e) => up((y) => { y.temp.periode = +e.target.value; })} /></label><label>pendant (jours)<input type="number" min={1} max={60} value={q.temp.dure} onChange={(e) => up((y) => { y.temp.dure = +e.target.value; })} /></label></>}
+        {tempMode === "saison" && <><label>du (MM-JJ)<input value={q.temp.du} onChange={(e) => up((y) => { y.temp.du = e.target.value; })} maxLength={5} /></label><label>au (MM-JJ)<input value={q.temp.au} onChange={(e) => up((y) => { y.temp.au = e.target.value; })} maxLength={5} /></label></>}
+      </div>
+      <div className="tqe-row">
+        <label>Récompense<select value={q.recompense.type} onChange={(e) => up((y) => { y.recompense.type = e.target.value; y.recompense.id = ""; })}>{Object.entries(SORTES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+        {q.recompense.type !== "aucune" && <label>laquelle<select value={q.recompense.id} onChange={(e) => up((y) => { y.recompense.id = e.target.value; })}><option value="">(choisir)</option>{(CATALOGUE[q.recompense.type] || []).map((x) => <option key={x.id} value={x.id}>{x.nom}</option>)}</select></label>}
+        <label>Souvenir (journal)<input value={q.recompense.souvenir} onChange={(e) => up((y) => { y.recompense.souvenir = e.target.value; })} maxLength={80} placeholder="Une lanterne de papier" /></label>
+      </div>
+      <p className="tqe-aide">Chaque étape se joue chez une personne. Écris les répliques dans l'ordre ; la dernière termine l'étape. Les gestes entre astérisques (*pose sa tasse*), ⟨tu¦vous⟩ pour s'adapter au tutoiement. Si tu ajoutes des réponses, elles s'affichent juste avant la dernière réplique.</p>
+      {q.steps.map((st, si) => (
+        <div key={si} className="tqe-step">
+          <div className="tqe-row"><b>Étape {si + 1}</b><label>chez<select value={st.who} onChange={(e) => up((y) => { y.steps[si].who = e.target.value; })}>{HOTES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+            {q.steps.length > 1 && <button className="tc-btn" onClick={() => up((y) => { y.steps.splice(si, 1); })}>Retirer l'étape</button>}</div>
+          {st.lignes.map((l, li) => (
+            <div key={li} className="tqe-ligne">
+              <select value={l.who} onChange={(e) => up((y) => { y.steps[si].lignes[li].who = e.target.value; })}>{PARLE.map((w) => <option key={w} value={w}>{EQUIPE[w]?.nom || w}</option>)}</select>
+              <select value={l.expr} onChange={(e) => up((y) => { y.steps[si].lignes[li].expr = e.target.value; })}>{EXPRS.map((x) => <option key={x}>{x}</option>)}</select>
+              <label className="tqe-chk" title="Elles sont dans la même pièce (pas d'oreillette)"><input type="checkbox" checked={!!l.ici} onChange={(e) => up((y) => { y.steps[si].lignes[li].ici = e.target.checked; })} />ici</label>
+              <textarea value={l.say} onChange={(e) => up((y) => { y.steps[si].lignes[li].say = e.target.value; })} rows={2} maxLength={1500} placeholder={li === st.lignes.length - 1 ? "Dernière réplique (termine l'étape)" : "Réplique"} data-testid={`tqe-say-${si}-${li}`} />
+              {st.lignes.length > 1 && <button className="tqe-x" onClick={() => up((y) => { y.steps[si].lignes.splice(li, 1); })} aria-label="Retirer">✕</button>}
+            </div>))}
+          <div className="tqe-row"><button className="tc-btn" onClick={() => up((y) => { y.steps[si].lignes.push({ who: st.who, expr: "neutre", say: "" }); })}>+ Une réplique</button>
+            {st.reponses.length < 3 && <button className="tc-btn" onClick={() => up((y) => { y.steps[si].reponses.push(""); })}>+ Une réponse possible</button>}</div>
+          {st.reponses.map((r, ri) => <div key={ri} className="tqe-rep"><span>TOI ▸</span><input value={r} onChange={(e) => up((y) => { y.steps[si].reponses[ri] = e.target.value; })} maxLength={200} /><button className="tqe-x" onClick={() => up((y) => { y.steps[si].reponses.splice(ri, 1); })}>✕</button></div>)}
+        </div>))}
+      <div className="tqe-row"><button className="tc-btn" onClick={() => up((y) => { y.steps.push({ who: "rei", lignes: [{ who: "rei", expr: "neutre", say: "" }], reponses: [] }); })}>+ Une étape</button></div>
+      <div className="tc-acts"><button className="tc-btn pri" disabled={!q.titre.trim() || !q.steps.every((s) => s.lignes.some((l) => l.say.trim()))} onClick={() => onSave(q)} data-testid="tqe-save">Enregistrer la quête</button>
+        <button className="tc-btn" onClick={onCancel}>Annuler</button>{onDelete && <button className="tc-btn danger" onClick={onDelete}>Supprimer</button>}</div>
+    </div>
+  );
+}
+
+export default function TourQuetes({ go }) {
+  const qc = useQueryClient(); const nav = useNavigate(); const { setSpectator } = useApp();
+  const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  setReglagesQuetes(settings);
+  const [filtre, setFiltre] = useState(""); const [type, setType] = useState(""); const [edit, setEdit] = useState(null); const [play, setPlay] = useState(null);
+  const perso = settings?.quetes_perso || [];
+  const m = mem();
+  const liste = useMemo(() => QUETES.filter((q) => (!type || typeDe(q) === type) && (!filtre || (q.titre + " " + q.resume).toLowerCase().includes(filtre.toLowerCase()))), [type, filtre, settings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const enregistrer = async (q) => {
+    const next = [...perso.filter((x) => x.id !== q.id), q];
+    try { await updateSettings({ ...settings, quetes_perso: next }); await refetch(); qc.invalidateQueries({ queryKey: ["settings"] }); setEdit(null); toast.success("Quête enregistrée : elle vit avec les autres"); }
+    catch (e) { toast.error(e?.response?.data?.detail || "Enregistrement impossible"); }
+  };
+  const supprimer = async (id) => { try { await updateSettings({ ...settings, quetes_perso: perso.filter((x) => x.id !== id) }); await refetch(); setEdit(null); toast.success("Quête supprimée"); } catch (_) { toast.error("Suppression impossible"); } };
+  const lancer = (q) => { const mm = mem(); if (mm.q) delete mm.q[q.id]; if (mm.qp) delete mm.qp[q.id]; memSave(mm); questAccept(q.id); setSpectator?.(false); const who = q.steps[0].who;
+    if (who === "rei") { try { sessionStorage.setItem("nx-ouvrir-rei", "1"); } catch (_) { /* rien */ } nav("/atelier"); } else if (who === "ines") { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); } else go?.("vue"); };
+  const reecrire = (q) => { try { sessionStorage.setItem("nx-tq-cible", `q_${q.id}_0`); } catch (_) { /* rien */ } go?.("equipe"); };
+  const parType = Object.fromEntries(Object.keys(TYPES_QUETE).map((k) => [k, QUETES.filter((q) => typeDe(q) === k).length]));
+  return (
+    <div className="tqq" data-testid="tour-quetes">
+      <header className="tn-hero"><small>// LES QUÊTES · {QUETES.length} AU TOTAL · {perso.length} CRÉÉE{perso.length > 1 ? "S" : ""} ICI</small><h2>Toutes les quêtes, et les tiennes</h2>
+        <p>Répertoriées par type (chacun sa couleur). Celles d'origine se lisent, se lancent et se réécrivent dans l'atelier d'écriture. Les tiennes se créent et se modifient ici, et vivent avec les autres, partout.</p>
+        <div className="tc-acts"><button className="tc-btn pri" onClick={() => setEdit(vide())} data-testid="tq-creer">Créer une quête</button></div></header>
+      {edit && <Editeur q0={edit} onSave={enregistrer} onCancel={() => setEdit(null)} onDelete={perso.some((x) => x.id === edit.id) ? () => supprimer(edit.id) : null} />}
+      <div className="tqq-filtres">
+        <button className={!type ? "on" : ""} onClick={() => setType("")}>Toutes ({QUETES.length})</button>
+        {Object.entries(TYPES_QUETE).map(([k, t]) => <button key={k} className={type === k ? "on" : ""} style={{ "--qt": t.couleur }} onClick={() => setType(k)}><i />{t.nom} ({parType[k] || 0})</button>)}
+        <input value={filtre} onChange={(e) => setFiltre(e.target.value)} placeholder="Chercher une quête…" />
+      </div>
+      <div className="tqq-liste">{liste.map((q) => { const t = TYPES_QUETE[typeDe(q)]; const st = (m.q || {})[q.id]; const r = recompenseDe(q, settings); return (
+        <div key={q.id} className="tqq-q" style={{ "--qt": t.couleur }} data-testid={`tqq-${q.id}`}>
+          <div className="tqq-t"><i className="qj-type">{t.nom}</i><b>{q.titre}</b>{q._perso && <em>créée ici</em>}</div>
+          <p>{q.resume}</p>
+          <small>Chez {[...new Set(q.steps.map((s) => EQUIPE[s.who]?.nom.split(" ")[0]))].join(", ")} · {q.steps.length} étape{q.steps.length > 1 ? "s" : ""} · {q.quand || "—"}{r && r.type !== "aucune" ? ` · Récompense : ${SORTES[r.type]} ${nomDe(r)}` : ""} · {st === "fin" ? "finie" : typeof st === "number" ? `en cours (étape ${st + 1})` : "pas commencée"}</small>
+          <div className="tqq-a">
+            {q.steps.map((s, i) => <button key={i} onClick={() => setPlay({ who: s.who, nodes: s.nodes, start: "a", kp: `q_${q.id}_${i}` })} title={`Lire l'étape ${i + 1}`}>Étape {i + 1}</button>)}
+            <button onClick={() => lancer(q)} data-testid={`tqq-lancer-${q.id}`}>Lancer</button>
+            {q._perso ? <button onClick={() => setEdit(perso.find((x) => x.id === q.id))} data-testid={`tqq-edit-${q.id}`}>Modifier</button> : <button onClick={() => reecrire(q)}>Réécrire les répliques</button>}
+          </div>
+        </div>); })}</div>
+      {play && <Lecteur {...play} onClose={() => setPlay(null)} />}
+    </div>
+  );
+}

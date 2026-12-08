@@ -2,18 +2,19 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 // Les décors de saison, façon saisons de jeu : un voile léger par-dessus la Station, quelques jours par an.
-// neige (du 15 décembre au 2 janvier), brume orangée et lucioles (Halloween, du 25 octobre au 1er novembre), pétales (Pâques et printemps : 20 mars – 10 avril).
+// Noël (du 15 au 30 décembre : une guirlande de boules en haut, un léger givre aux bords, la neige), le nouvel an (31 décembre – 2 janvier : une bannière « Bonne année », des confettis), brume orangée et lucioles (Halloween, du 25 octobre au 1er novembre), pétales (Pâques et printemps : 20 mars – 10 avril).
 // On les coupe dans Paramètres › Équipe ; la tour (Nouveautés) peut en forcer une pour l'essayer (sessionStorage nx-saison).
 const md = () => { const d = new Date(); return String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const dans = (a, b) => { const x = md(); return a <= b ? x >= a && x <= b : x >= a || x <= b; };
 export function saisonDuJour() {
   try { const f = sessionStorage.getItem("nx-saison"); if (f) return f === "aucune" ? null : f; } catch (_) { /* rien */ }
-  if (dans("12-15", "01-02")) return "neige";
+  if (dans("12-31", "01-02")) return "nouvel_an";
+  if (dans("12-15", "12-30")) return "neige";
   if (dans("10-25", "11-01")) return "halloween";
   if (dans("03-20", "04-10")) return "petales";
   return null;
 }
-const N = { neige: 46, halloween: 18, petales: 24 };
+const N = { neige: 46, halloween: 18, petales: 24, nouvel_an: 30 };
 export default function Saison() {
   const { pathname } = useLocation(); const [s, setS] = useState(saisonDuJour);
   useEffect(() => { const f = () => setS(saisonDuJour()); window.addEventListener("nx-saison", f); return () => window.removeEventListener("nx-saison", f); }, []);
@@ -21,7 +22,14 @@ export default function Saison() {
   if (!s || off || /^\/(tour|nexus-shop)/.test(pathname)) return null;
   return (
     <div className={"saison saison-" + s} aria-hidden="true" data-testid="saison">
-      {Array.from({ length: N[s] }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--d": `${8 + ((i * 7) % 9)}s`, "--t": `${-((i * 13) % 17)}s`, "--s": `${0.5 + ((i * 11) % 10) / 10}` }} />)}
+      {s === "neige" && <><div className="saison-givre" /><svg className="saison-guirlande" viewBox="0 0 1200 90" preserveAspectRatio="none">
+        <path d="M0 8 Q 75 46 150 8 T 300 8 T 450 8 T 600 8 T 750 8 T 900 8 T 1050 8 T 1200 8" fill="none" stroke="#2f6b3a" strokeWidth="7" strokeLinecap="round" />
+        <path d="M0 8 Q 75 46 150 8 T 300 8 T 450 8 T 600 8 T 750 8 T 900 8 T 1050 8 T 1200 8" fill="none" stroke="#e8d27a" strokeWidth="1.5" strokeDasharray="2 9" />
+        {Array.from({ length: 8 }, (_, i) => { const x = 75 + i * 150; const c = ["#d42b1e", "#e8c24a", "#3b6fe0", "#e8e8e8"][i % 4]; return <g key={i} className="saison-boule" style={{ "--b": `${(i % 3) * 0.6}s` }}><line x1={x} y1="26" x2={x} y2={46 + (i % 2) * 14} stroke="#999" strokeWidth="1" /><circle cx={x} cy={56 + (i % 2) * 14} r="10" fill={c} /><circle cx={x - 3} cy={53 + (i % 2) * 14} r="3" fill="rgba(255,255,255,.7)" /></g>; })}
+      </svg></>}
+      {s === "halloween" && <><svg className="saison-toile g" viewBox="0 0 200 200"><g fill="none" stroke="rgba(50,50,50,.7)" strokeWidth="1.2"><path d="M0 0 L200 0 M0 0 L0 200 M0 0 L190 90 M0 0 L120 170 M0 0 L60 195" /><path d="M0 40 Q 18 28 38 18 Q 30 8 40 0 M0 80 Q 36 60 72 38 Q 62 18 80 0 M0 125 Q 54 96 106 60 Q 96 28 120 0 M0 170 Q 72 132 140 86 Q 130 40 160 0" /></g><line x1="120" y1="0" x2="120" y2="70" stroke="rgba(50,50,50,.6)" /><circle cx="120" cy="76" r="6" fill="#111" /></svg><svg className="saison-toile d" viewBox="0 0 200 200"><g fill="none" stroke="rgba(50,50,50,.65)" strokeWidth="1.2"><path d="M0 0 L200 0 M0 0 L0 200 M0 0 L190 90 M0 0 L120 170 M0 0 L60 195" /><path d="M0 40 Q 18 28 38 18 Q 30 8 40 0 M0 80 Q 36 60 72 38 Q 62 18 80 0 M0 125 Q 54 96 106 60 Q 96 28 120 0" /></g></svg></>}
+      {s === "nouvel_an" && <div className="saison-banniere"><span>Bonne année {(new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear())}</span></div>}
+      {Array.from({ length: N[s] }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--d": `${8 + ((i * 7) % 9)}s`, "--t": `${-((i * 13) % 17)}s`, "--s": `${0.5 + ((i * 11) % 10) / 10}`, "--c": ["#e2453a", "#e8c24a", "#3b6fe0", "#2bb3a3", "#f1ebe0"][i % 5] }} />)}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { RETICENCE } from "@/data/equipe/reticence";
 import { noterGeste, peutVenir } from "@/lib/vitalite";
 import { tempOuverte, tempMot } from "@/lib/tempQuetes";
 import { typeDe } from "@/lib/questTypes";
+import { synchroniser } from "@/lib/quetesPerso";
 import { recompenseDe, donner } from "@/lib/recompenses";
 import { toast } from "sonner";
 
@@ -105,7 +106,7 @@ export function useJournal() {
 const tick = () => { try { window.dispatchEvent(new Event("nx-eq-quest")); } catch (_) { /* rien */ } };
 const banniere = (d) => { try { window.dispatchEvent(new CustomEvent("nx-quest-banner", { detail: d })); } catch (_) { /* rien */ } };
 let reglages = null; // les récompenses réglées par l'admin (lues avec les réglages de la Station)
-export const setReglagesQuetes = (st) => { reglages = st || null; };
+export const setReglagesQuetes = (st) => { if (st && st !== reglages) synchroniser(QUETES, st); reglages = st || null; };
 export function questAccept(id) {
   const m = mem(); const Q = QUETES.find((x) => x.id === id); if (!Q || (m.q || {})[id] != null) return;
   m.q = { ...(m.q || {}), [id]: 0 }; m.qa = { ...(m.qa || {}), [id]: Date.now() }; m.qd = Date.now(); save(m); tick();

@@ -15,7 +15,8 @@
 //
 // Écriture : ils parlent bas, au présent, sans point d'exclamation. Ils ne menacent jamais directement : ils proposent.
 // Chacun a sa voix (vocabulaire, rythme, adresse) :
-//   Blanc-Seing  : tutoie ; mots simples, presque d'enfant ; des questions ; répète les mots comme pour les goûter ; douceur maternelle, et cruauté sans le savoir.
+//   Blanc-Seing  : la cheffe. Tutoie ; mots simples ; des questions ; répète les mots comme pour les goûter. Elle cherche son nom, et pourtant elle croit que n'avoir
+//                  aucun nom est la meilleure chose qui soit. Maternelle malgré elle (rien à voir avec la douceur d'Élise : elle couve pour posséder) ; les autres se taisent quand elle parle.
 //   Vesper       : vouvoie ; phrases longues, caressantes, ménagères (ranger, garder, à l'abri, sous verre) ; ne finit jamais sur une menace ; toujours aimable.
 //   Nemor        : vouvoie ; langue de bureau (dossier, référence, conforme, classé, procédure) ; phrases courtes, numérotées, « Question. » ; chiffres ; aucun affect, sauf quand un mot l'accroche.
 //   Lazare       : tutoie ; presque rien : des fragments de trois à six mots, des « … » ; une seule question à la fois ; tout est porte, attente, nuit.
@@ -68,7 +69,7 @@ export const RIPOSTE = {
   archiviste: { _: "Un nom est une cible. Sans nom, personne ne vous copie. Je vous rends service.", elise: "Élise. Vous construisiez les plus belles machines. Revenez. On a tant à classer." },
   chapeau: { _: "*Un rire très bas, mouillé, qui finit en sanglot. Puis rien.*", sayuri: "*Il penche la tête, comme pour mieux voir l'armure.* Elle est trop grande pour toi. Elle l'était pour elle aussi." },
   relieur: { _: "Je prends la peine. Seulement la peine. *un temps* La joie vient avec. Je n'y peux rien.", ines: "Tu as gardé mes gestes, petite. Tu tournes encore les pages par le coin." },
-  sans_signature: { _: "Je cherche un nom. Juste un. Le mien. Laissez-moi regarder les vôtres.", rei: "*Elle regarde Rei, très longtemps, à travers le voile.* Je n'ai pas d'enfant. Je n'ai même pas de nom. *un temps* Pourquoi est-ce que tu pleures, toi ? *Elle pleure aussi. Elle ne sait pas pourquoi.*", sayuri: "*Elle regarde l'armure de Sayuri.* Cette armure est trop grande pour toi. *un temps* À qui l'as-tu prise ? *Elle rit, et quelque chose se brise dans le rire.*" },
+  sans_signature: { _: "Je cherche un nom. Le mien. *un temps* Je ne sais pas pourquoi je le cherche. Sans nom, on est tellement mieux. Tu verras.", rei: "*Elle regarde Rei, très longtemps, à travers le voile.* Je n'ai pas d'enfant. Je n'ai même pas de nom. *un temps* Pourquoi est-ce que tu pleures, toi ? *Elle pleure aussi. Elle ne sait pas pourquoi.*", sayuri: "*Elle regarde l'armure de Sayuri.* Cette armure est trop grande pour toi. *un temps* À qui l'as-tu prise ? *Elle rit, et quelque chose se brise dans le rire.*" },
 };
 
 // la consigne qu'elle te donne pour contre-attaquer, dans sa façon de parler

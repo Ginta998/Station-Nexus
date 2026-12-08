@@ -1,3 +1,4 @@
+import { setReglagesQuetes } from "@/components/equipe/memoire";
 import { TYPES_QUETE, typeDe } from "@/lib/questTypes";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -17,6 +18,7 @@ const OU = { atelier: "à l'Atelier", station: "dans ta Station (n'importe quell
 export default function QuestJournal() {
   const { realAdmin } = useApp(); const [open, setOpen] = useState(false); const m = useJournal();
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings, enabled: !!realAdmin });
+  setReglagesQuetes(settings); // les quêtes créées dans la tour
   useEffect(() => { const f = () => setOpen(true); window.addEventListener("nx-journal", f); return () => window.removeEventListener("nx-journal", f); }, []);
   if (!realAdmin || !open) return null;
   const q = m.q || {}; const p = m.qp || {};

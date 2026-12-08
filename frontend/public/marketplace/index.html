@@ -581,6 +581,11 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:28px 0 110px;col
 .thread .thic{color:var(--acc);display:grid;place-items:center}.thread .thic .ic{width:24px;height:24px}
 
 /* La une : l'écran de la Station */
+.une6{margin:14px 0 0;padding:14px;border:1px solid var(--line);border-radius:7px;background:var(--card)}
+.une6-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.une6-h small{opacity:.65;font-size:12px}
+.une6-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.une6-c{padding:12px;border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.une6-c[role=button]{cursor:pointer}.une6-c b{font-size:15px;line-height:1.25}.une6-c p{margin:0;font-size:13px;line-height:1.5;opacity:.8}
 .une5{position:relative;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--card);margin:6px 0 0}
 .une5 .viewport{position:relative;aspect-ratio:16/11;overflow:hidden;cursor:pointer;background:#05070d}
 .une5 .vp-slot{position:absolute;inset:0;transition:opacity .9s ease}
@@ -1967,7 +1972,20 @@ function une5go(j){const s=$(".une5");if(!s)return;const n=+s.dataset.n;st.ui.h=
 setInterval(()=>{const s=$(".une5");if(!s||document.hidden||!$("#modal").hidden)return;if(s.matches(":hover"))return;if(+s.dataset.n>1)une5go((st.ui.h||0)+1)},7000);
 
 const _home4=V.home;
-V.home=a=>_home4(a).replace(/<section class="hero4[\s\S]*?<\/section>/,une5());
+
+/* --- La deuxième une : celle du Nexus (les fêtes, les saisons, les rendez-vous, les promotions, les nouveautés du Nexus Shop).
+   La première met en avant les artistes ; celle-ci, ce qui se passe dans le Nexus. --- */
+function une6(){const d=new Date(),md=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),dans=(a,b)=>a<=b?md>=a&&md<=b:md>=a||md<=b;
+ const J=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5),fen=(per,du,dec)=>{const k=(J+dec)%per;return k<du?{ouvert:1,reste:du-k}:{ouvert:0,dans:per-k}};
+ const fete=dans("12-31","01-02")?["Le nouvel an","Bonne année : des confettis dans toutes les Stations, et des résolutions à tirer chez Rei."]:dans("12-15","12-30")?["Les fêtes de fin d'année","La neige tombe sur le Nexus. Le réveillon de l'Équipe se prépare au Marketplace, et chaque décembre, le grand froid guette les Stations où rien ne se crée."]:dans("12-01","12-14")?["Le grand froid","Chaque décembre, le Black Gate refroidit les Stations où rien ne se crée. Créer trois jours de suite, c'est ce qui les garde au chaud."]:dans("10-25","11-01")?["Halloween","La nuit où le Black Gate sort. On se déguise en eux pour leur faire peur."]:dans("07-05","08-25")?["Les grandes vacances","Les visiteurs restent plus longtemps. La meilleure saison pour une œuvre."]:dans("09-01","09-08")?["La rentrée","Des cahiers neufs. Tout est neuf, rien n'est encore raté."]:dans("03-20","04-10")?["Le printemps","Des pétales sur le Nexus, et des œufs cachés près des œuvres."]:["Le Nexus","Les Stations s'allument une à une. Chaque visite en garde une allumée."];
+ const mm=fen(30,3,15),ln=fen(40,4,0);const promo=(W||[]).filter(w=>w.promo||w.oldPrice||w.solde).length;
+ const C=[["NX · ÉVÉNEMENT",fete[0],fete[1],""],
+  ["NX · RENDEZ-VOUS","Le marché de minuit",mm.ouvert?`Ouvert encore ${mm.reste} nuit${mm.reste>1?"s":""} : des artistes de passage, des œuvres qu'on ne revoit jamais.`:`Une fois par mois, le Marketplace ouvre la nuit. Prochaine ouverture dans ${mm.dans} jours.`,""],
+  ["NX · RENDEZ-VOUS","La nuit des lanternes",ln.ouvert?`Ce soir et encore ${ln.reste-1} nuit${ln.reste>2?"s":""} : une lanterne à chaque hublot.`:`Tout le Nexus allume des lanternes. Dans ${ln.dans} jours.`,""],
+  ["NX · NEXUS SHOP","Le Carnet a un poids","De la pelure qui vole au presque carton qui claque : choisis le grammage de tes pages.",'data-go7="@nshop"']];
+ if(promo)C.splice(1,0,["NX · PROMOTIONS",`${promo} œuvre${promo>1?"s":""} en promotion`,"En ce moment, sur le Marketplace : le bon moment pour soutenir un artiste.",""]);
+ return`<section class="une6" aria-label="La une du Nexus"><div class="une6-h"><span class="nxk">LA UNE DU NEXUS</span><small>Les fêtes, les rendez-vous, les nouveautés</small></div><div class="une6-g">${C.slice(0,4).map(c=>`<article class="une6-c" ${c[3]}${c[3]?' role="button" tabindex="0"':""}><span class="nxk">${c[0]}</span><b>${esc(c[1])}</b><p>${esc(c[2])}</p></article>`).join("")}</div></section>`}
+V.home=a=>_home4(a).replace(/<section class="hero4[\s\S]*?<\/section>/,une5()+une6());
 
 /* --- Fiche : la jaquette, et l'objet 3D seulement sur demande --- */
 const _oeuvre4=V.oeuvre;

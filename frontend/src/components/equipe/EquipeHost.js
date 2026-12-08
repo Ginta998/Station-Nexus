@@ -1,3 +1,4 @@
+import { setReglagesQuetes } from "@/components/equipe/memoire";
 import { getTour } from "@/lib/api";
 import { mem as memV, memSave as memSaveV } from "@/components/equipe/memoire";
 import { TYPES_QUETE } from "@/lib/questTypes";
@@ -25,6 +26,7 @@ export default function EquipeHost() {
   const { pathname } = useLocation(); const nav = useNavigate();
   const { isAdmin, profile, sfx } = useApp();
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  setReglagesQuetes(settings); // les quêtes créées dans la tour
   const { data: all = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
   // ce qui vient de sortir : Inès le dit aux visiteurs (une fois chaque sortie) et les y emmène
   const { data: sorties, isFetched: sortiesLues } = useQuery({ queryKey: ["sorties"], queryFn: () => api.get("/sorties").then((r) => r.data), staleTime: 5 * 60e3, retry: 0, enabled: !isAdmin });

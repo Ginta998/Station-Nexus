@@ -607,6 +607,49 @@ class SiteSettings(BaseModel):
                     and re.fullmatch(r"[a-z0-9_\-]{0,80}", str(r.get("id") or "")):
                 out[k] = {"type": r["type"], "id": str(r.get("id") or "")}
         return out
+    # les quêtes créées par l'admin dans la tour de contrôle (même moteur que les autres) : on garde la forme, on borne tout, on retire le HTML
+    quetes_perso: List[Dict[str, Any]] = Field(default_factory=list)
+
+    @field_validator("quetes_perso")
+    @classmethod
+    def _q_perso(cls, v):
+        EQ = ("sayuri", "rei", "elise", "ines", "mina", "punk", "sans_signature", "collectionneuse", "archiviste", "chapeau", "relieur", "sans_couleur")
+        HOTES = ("rei", "ines", "sayuri")
+        EXPR = ("neutre", "sourire", "heureuse", "serieuse", "inquiete", "surprise", "rougit")
+        txt = lambda x, n: re.sub(r"[<>]", "", str(x or ""))[:n]
+        out = []
+        for q in list(v or [])[:60]:
+            if not isinstance(q, dict) or not re.fullmatch(r"perso_[a-z0-9_]{1,30}", str(q.get("id") or "")):
+                continue
+            steps = []
+            for st in list(q.get("steps") or [])[:8]:
+                if not isinstance(st, dict) or st.get("who") not in HOTES:
+                    continue
+                lignes = [{"who": l.get("who") if l.get("who") in EQ else st["who"], "expr": l.get("expr") if l.get("expr") in EXPR else "neutre",
+                           "say": txt(l.get("say"), 1500), "ici": bool(l.get("ici"))}
+                          for l in list(st.get("lignes") or [])[:20] if isinstance(l, dict) and str(l.get("say") or "").strip()]
+                if not lignes:
+                    continue
+                reps = [txt(r, 200) for r in list(st.get("reponses") or [])[:3] if str(r or "").strip()]
+                steps.append({"who": st["who"], "lignes": lignes, "reponses": reps})
+            if not steps:
+                continue
+            c = q.get("cond") or {}
+            cond = {"who": c.get("who") if c.get("who") in EQ else "", "n": max(0, min(200, int(c.get("n") or 0))),
+                    "apres": str(c.get("apres") or "") if re.fullmatch(r"[a-z0-9_]{0,40}", str(c.get("apres") or "")) else ""}
+            t = q.get("temp") or {}
+            temp = None
+            if isinstance(t, dict) and re.fullmatch(r"\d\d-\d\d", str(t.get("du") or "")) and re.fullmatch(r"\d\d-\d\d", str(t.get("au") or "")):
+                temp = {"du": t["du"], "au": t["au"]}
+            elif isinstance(t, dict) and t.get("periode"):
+                temp = {"periode": max(2, min(400, int(t.get("periode") or 30))), "dure": max(1, min(60, int(t.get("dure") or 3))), "decal": max(0, min(400, int(t.get("decal") or 0)))}
+            r = q.get("recompense") or {}
+            rec = {"type": r.get("type") if r.get("type") in ("artefact", "theme", "fond", "album", "aucune") else "aucune",
+                   "id": str(r.get("id") or "") if re.fullmatch(r"[a-z0-9_\-]{0,80}", str(r.get("id") or "")) else "", "souvenir": txt(r.get("souvenir"), 80)}
+            out.append({"id": q["id"], "actif": bool(q.get("actif", True)), "type": q.get("type") if q.get("type") in ("histoire", "secondaire", "artefact", "tutoriel") else "secondaire",
+                        "titre": txt(q.get("titre"), 80) or "Sans titre", "resume": txt(q.get("resume"), 400), "quand": txt(q.get("quand"), 120),
+                        "cond": cond, "temp": temp, "recompense": rec, "steps": steps})
+        return out
     cosmic_bunny_tips: Dict[str, List[Dict[str, str]]] = Field(default_factory=lambda: {
         "home": [
             {"text": "Coucou toi ! Moi c'est Cosmic Bunny 🐰, ta copilote de l'espace. Je te fais le tour du vaisseau ?", "button_label": "Personnaliser la station ⚙️", "button_target": "/parametres"},
