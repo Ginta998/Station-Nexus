@@ -151,23 +151,15 @@ ASPI_TOOLS = ("python", "curl", "wget", "scrapy", "httrack", "go-http", "httpx",
 def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of, mint_token, rate_limit, public_user):
     seen: dict = {}
 
-    # 1) le bouclier du navigateur : en-têtes sur toutes les réponses de l'API
+    # Un seul passage pour les trois remparts (moins de couches = des requêtes plus rapides, le Salon en direct compris) :
+    #  1) l'aspiration : trop de pages de contenu en une minute (ou un outil de copie) → ralenti, et signalé à la Sentinelle ;
+    #  2) le bouclier du navigateur : en-têtes sur toutes les réponses de l'API ;
+    #  3) le journal : chaque modification faite en admin (méthode, adresse, résultat).
     @app.middleware("http")
-    async def _bouclier(request: Request, call_next):
-        resp = await call_next(request)
-        if request.url.path.startswith("/api/"):
-            h = resp.headers
-            h.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-            h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(self), usb=()")
-            h.setdefault("Cross-Origin-Opener-Policy", "same-origin")
-            if "json" in (h.get("content-type") or ""):
-                h.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
-        return resp
-
-    # 2) l'aspiration : trop de pages de contenu en une minute (ou un outil de copie) → ralenti, et signalé à la Sentinelle
-    @app.middleware("http")
-    async def _aspiration(request: Request, call_next):
+    async def _remparts(request: Request, call_next):
         p = request.url.path
+        if not p.startswith("/api/"):
+            return await call_next(request)
         if request.method == "GET" and p.startswith(ASPI_PATHS):
             ua = (request.headers.get("user-agent") or "").lower()
             tool = not ua.strip() or any(t in ua for t in ASPI_TOOLS)
@@ -185,14 +177,14 @@ def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of
                     await db.defense_hits.insert_one({"id": str(uuid.uuid4()), "ip": ip, "path": "aspiration · " + p[:80], "method": "GET",
                                                       "ua": (request.headers.get("user-agent") or "")[:240], "at": _now()})
                 return JSONResponse({"detail": "Doucement : trop de pages d'un coup. Réessaie dans une minute."}, status_code=429, headers={"Retry-After": "60"})
-        return await call_next(request)
-
-    # 3) le journal : chaque modification faite en admin (méthode, adresse, résultat), et les connexions
-    @app.middleware("http")
-    async def _journal(request: Request, call_next):
         resp = await call_next(request)
-        p = request.url.path
-        if request.method in ("POST", "PUT", "PATCH", "DELETE") and p.startswith("/api/") and not p.startswith(("/api/auth/", "/api/hit", "/api/admin/journal")):
+        h = resp.headers
+        h.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(self), usb=()")
+        h.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        if "json" in (h.get("content-type") or ""):
+            h.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+        if request.method in ("POST", "PUT", "PATCH", "DELETE") and not p.startswith(("/api/auth/", "/api/hit", "/api/admin/journal", "/api/chat/")):
             auth = request.headers.get("authorization")
             if auth and await admin_of(auth):
                 try:

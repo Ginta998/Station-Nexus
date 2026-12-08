@@ -277,6 +277,14 @@ if atok:
     chk(f"textes de l'Équipe enregistrés et nettoyés ({r.status_code})",r.status_code==200 and "<" not in j.get("rei_atelier.bonjour","x") and "../x" not in j and j.get("sayuri_page.fin")=="Va.")
 r=c.put("/api/settings",json={"equipe_textes":{"rei_atelier.bonjour":"pirate"}},headers={"Authorization":f"Bearer {tok}"});chk(f"réécrire l'Équipe est réservé à l'admin ({r.status_code})",r.status_code==403)
 
+# 30 le Salon : les derniers messages, dans l'ordre ; fermé sans compte
+if tok:
+    H2={"Authorization":f"Bearer {tok}","x-forwarded-for":"3.3.6.1, 10.0.4.1"}
+    for i in range(3): c.post("/api/chat/messages",json={"text":f"msg{i}","channel_id":"general"},headers=H2)
+    j=c.get("/api/chat/messages?channel=general&limit=2",headers=H2).json()
+    chk("le Salon renvoie les derniers messages, dans l'ordre",[m.get("text") for m in j]==["msg1","msg2"])
+r=c.get("/api/chat/messages?channel=general");chk(f"le Salon est fermé sans compte ({r.status_code})",r.status_code==401)
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

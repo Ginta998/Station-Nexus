@@ -2801,16 +2801,25 @@ async def chat_messages(since: Optional[str] = None, channel: str = "general", l
     q = {"channel_id": channel}
     if since:
         q["created_at"] = {"$gt": since}
-    cur = db.chat_messages.find(q, {"_id": 0}).sort("created_at", 1)
-    msgs = await cur.to_list(500)
-    if not since and len(msgs) > limit:
-        msgs = msgs[-limit:]
+    limit = max(1, min(limit, 200))
+    if since:
+        msgs = await db.chat_messages.find(q, {"_id": 0}).sort("created_at", 1).to_list(200)
+    else:  # l'ouverture du salon : seulement les derniers messages, lus du plus récent au plus ancien puis remis dans l'ordre
+        msgs = (await db.chat_messages.find(q, {"_id": 0}).sort("created_at", -1).limit(limit).to_list(limit))[::-1]
     return [_slim(m) for m in msgs]
 
 
 # Salon en direct : le navigateur garde une requête ouverte ; elle répond dès qu'un message arrive
 # (tout de suite sur le même serveur, au plus 1 s ailleurs), ou au bout de 25 s sans nouveauté.
 _CHAT_EVENTS: Dict[str, asyncio.Event] = {}
+_BG_TASKS: set = set()
+
+
+def _bg(coro):
+    """Lance une tâche à côté de la requête : la réponse part tout de suite, l'envoi (notifications) continue ensuite."""
+    t = asyncio.create_task(coro)
+    _BG_TASKS.add(t)
+    t.add_done_callback(_BG_TASKS.discard)
 
 
 def _chat_notify(channel: str):
@@ -2876,7 +2885,7 @@ async def chat_post(payload: ChatMessageInput, background_tasks: BackgroundTasks
     await db.chat_messages.insert_one(msg)
     msg.pop("_id", None)
     _chat_notify(msg["channel_id"])
-    background_tasks.add_task(_broadcast_chat_push, dict(msg))
+    _bg(_broadcast_chat_push(dict(msg)))  # les notifications partent à côté : la réponse n'attend jamais l'envoi
     return msg
 
 
@@ -3054,7 +3063,7 @@ async def dm_send(partner_id: str, payload: DMInput, background_tasks: Backgroun
           "image_id": payload.image_id or "", "read_by": [user["id"]], "created_at": now_iso()}
     await db.chat_dms.insert_one(dm)
     dm.pop("_id", None)
-    background_tasks.add_task(_dm_push, dict(dm))
+    _bg(_dm_push(dict(dm)))
     return dm
 
 
@@ -3853,6 +3862,9 @@ async def _chat_tune():
         await db.chat_messages.create_index([("pinned", 1), ("channel_id", 1)])
         await db.chat_dms.create_index([("from_id", 1), ("to_id", 1), ("created_at", 1)])
         await db.chat_dms.create_index([("to_id", 1), ("from_id", 1), ("created_at", 1)])
+        await db.users.create_index("id")              # chaque requête connectée retrouve son compte
+        await db.profiles.create_index("account_id")   # le nom et la photo de l'auteur d'un message
+        await db.chat_presence.create_index("user_id")
         for coll, key, uid_key in ((db.chat_messages, "author_avatar", "author_id"), (db.chat_dms, "from_avatar", "from_id")):
             for uid in await coll.distinct(uid_key, {key: {"$regex": "^data:"}}):
                 one = await coll.find_one({uid_key: uid, key: {"$regex": "^data:"}}, {"_id": 0, key: 1})
