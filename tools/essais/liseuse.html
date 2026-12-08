@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Liseuse de planches · banc d'essai</title>
+<meta name="claude:search" content="Banc d'essai de la liseuse de planches de Station Nexus : lire un manga de droite à gauche, une BD de gauche à droite, un webtoon en défilement vertical. Double page sur grand écran, gestes, clavier, zoom, reprise à la bonne page. Planches de test numérotées dans l'ordre de lecture.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: une liseuse qui s'efface : la planche d'abord, les commandes seulement quand on les demande.
+   PICTURE: la page en grand sur fond sombre ; une barre en haut et une glissière en bas qui apparaissent d'un toucher au centre.
+   COLOUR: thème de la Station (--fond, --accent) ; la planche n'est jamais recolorée. */
+:root{color-scheme:dark;--fond:#06070b;--carte:#12151f;--trait:#262b3a;--encre:#eef1f8;--doux:#9098ad;--accent:#3f86ff;--surAccent:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;background:var(--fond)}
+body{margin:0;color:var(--encre);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* le choix de l'œuvre */
+.accueil{position:fixed;inset:0;overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.accueil-in{max-width:900px;margin:0 auto}
+.accueil h1{font:700 clamp(26px,4vw,38px)/1.1 Sora;margin:10px 0 6px}.accueil p{color:var(--doux);margin:0 0 20px;max-width:60ch}
+.essai{display:inline-block;font-size:12px;color:var(--doux);padding:3px 10px;border:1px dashed var(--trait);border-radius:999px}
+.oeuvres{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.oeuvre{display:flex;flex-direction:column;gap:10px;padding:0;border:0;background:none;text-align:left}
+.oeuvre img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 16px 30px -14px #000;transition:transform .2s}
+.oeuvre:hover img{transform:translateY(-4px)}
+.oeuvre b{font:600 16px Sora}.oeuvre small{display:flex;align-items:center;gap:6px;color:var(--doux)}
+.oeuvre small i{font-style:normal;padding:2px 8px;border-radius:999px;background:var(--carte);border:1px solid var(--trait);color:var(--encre);font-size:12px}
+.themes{display:flex;gap:6px;margin-top:26px;align-items:center;color:var(--doux);font-size:13px}.themes button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;background:var(--c)}.themes button.on{border-color:var(--encre)}
+
+/* la liseuse */
+.liseuse{position:fixed;inset:0;background:#000;touch-action:none;user-select:none}
+.scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.planches{display:flex;height:100%;align-items:center;justify-content:center;transform-origin:0 0;will-change:transform}
+.planches img{height:100%;max-width:100vw;object-fit:contain;display:block;pointer-events:none}
+.planches.double img{max-width:50vw}
+.planches.anim{animation:entre .22s ease-out}
+@keyframes entre{from{opacity:.4;transform:translateX(var(--dx,0))}}
+.defile{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;background:#000}
+.defile img{display:block;width:min(800px,100%);margin:0 auto}
+.barre,.bas{position:absolute;left:0;right:0;z-index:3;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--fond) 88%,transparent);backdrop-filter:blur(10px);transition:transform .25s,opacity .25s}
+.barre{top:0;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px))}
+.bas{bottom:0;flex-direction:column;align-items:stretch;padding:12px max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.cache .barre{transform:translateY(-100%);opacity:0}.cache .bas{transform:translateY(100%);opacity:0}
+.barre b{flex:1;font:600 15px Sora;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rond{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--trait);background:var(--carte)}
+.sens{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--carte);border:1px solid var(--trait);font-size:13px;white-space:nowrap}
+.ligne{display:flex;align-items:center;gap:12px}
+.ligne span{font-variant-numeric:tabular-nums;color:var(--doux);font-size:13px;min-width:62px;text-align:center}
+input[type=range]{flex:1;accent-color:var(--accent);height:32px}
+.ligne.rtl input{direction:rtl}
+.reglages{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.reglages button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--trait);background:var(--carte);font-size:13px}
+.reglages button.on{background:var(--accent);border-color:var(--accent);color:var(--surAccent)}
+.indice{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 26px;border-radius:22px;background:color-mix(in srgb,var(--fond) 90%,transparent);border:1px solid var(--trait);text-align:center;pointer-events:none;animation:indice 3.2s forwards}
+.indice svg{width:110px;height:40px;color:var(--accent)}
+.indice b{font:600 18px Sora}.indice small{color:var(--doux)}
+@keyframes indice{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
+.fin{position:absolute;z-index:4;inset:0;display:grid;place-items:center;background:#000c}
+.fin div{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:24px;max-width:360px}
+.fin b{font:700 22px Sora}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--trait);background:var(--carte);font-weight:600}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--surAccent)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<section class="accueil" id="accueil">
+ <div class="accueil-in">
+  <span class="essai">Banc d'essai, hors de ta Station</span>
+  <h1>La liseuse de planches</h1>
+  <p>Chaque œuvre garde son sens de lecture. Les cases des planches de test sont numérotées : si tu lis 1, 2, 3… dans l'ordre, la liseuse fait bien son travail.</p>
+  <div class="oeuvres" id="oeuvres"></div>
+  <div class="themes"><span>Thème de la Station</span><span id="themes" style="display:flex;gap:6px"></span></div>
+ </div>
+</section>
+
+<section class="liseuse cache" id="liseuse" hidden aria-label="Liseuse">
+ <div class="scene" id="scene"><div class="planches" id="planches"></div></div>
+ <div class="defile" id="defile" hidden></div>
+ <header class="barre"><button class="rond" id="retour" aria-label="Fermer la liseuse"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><b id="titre"></b><span class="sens" id="sens"></span></header>
+ <footer class="bas">
+  <div class="ligne" id="ligne"><span id="pnum"></span><input type="range" id="glisse" min="0" value="0" aria-label="Aller à la page"><span id="ptot"></span></div>
+  <div class="reglages" id="reglages"></div>
+ </footer>
+ <div class="indice" id="indice" hidden></div>
+ <div class="fin" id="fin" hidden></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const THEMES=[["Abysse",["#06070b","#12151f","#262b3a","#eef1f8","#9098ad","#3f86ff","#fff"]],["Akira",["#0b0809","#211517","#3a2226","#f5e9e6","#b39a96","#e5241f","#fff"]],["TENGOKU",["#0a0609","#21121b","#3b2030","#fbeef3","#c4a3b2","#ff2f5f","#fff"]],["Albâtre",["#f4f1ea","#ffffff","#ded8cc","#1f1c18","#6d665c","#3a5bd9","#fff"]]];
+const VAR=["--fond","--carte","--trait","--encre","--doux","--accent","--surAccent"];
+const K="nx-liseuse-banc";let M={};try{M=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(M))}catch(e){}};
+function theme(i){M.theme=i;save();THEMES[i][1].forEach((c,k)=>document.documentElement.style.setProperty(VAR[k],c));document.documentElement.style.colorScheme=i===3?"light":"dark";
+ $("themes").innerHTML=THEMES.map((t,k)=>`<button style="--c:linear-gradient(135deg,${t[1][0]} 50%,${t[1][5]} 50%)" class="${k===i?"on":""}" data-th="${k}" aria-label="Thème ${t[0]}"></button>`).join("")}
+$("themes").onclick=e=>{const b=e.target.closest("[data-th]");if(b)theme(+b.dataset.th)};
+
+/* ---- les planches de test, dessinées ici : des cases numérotées dans l'ordre de lecture ---- */
+const GRILLES=[[[1],[.5,.5],[1]],[[.6,.4],[.4,.6],[.5,.5]],[[1],[.33,.34,.33],[.55,.45]],[[.5,.5],[1],[.4,.6]]];
+function planche(o,n){const W=800,H=1200,m=34,g=14,rtl=o.sens==="rtl",cA=o.c[0],cB=o.c[1];let s=`<rect width="${W}" height="${H}" fill="#fbf8f1"/>`;
+ if(n===0){s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="${cA}"/><circle cx="${W*.62}" cy="${H*.42}" r="300" fill="${cB}" opacity=".85"/><circle cx="${W*.3}" cy="${H*.7}" r="170" fill="#fff" opacity=".12"/>
+  <text x="${m+10}" y="${H-210}" font-family="Sora,sans-serif" font-weight="700" font-size="84" fill="#fff">${esc(o.titre)}</text><text x="${m+12}" y="${H-150}" font-family="Inter,sans-serif" font-size="30" fill="#ffffffcc">${esc(o.auteur)} · tome 1</text>
+  <text x="${m+12}" y="${H-60}" font-family="Inter,sans-serif" font-size="24" fill="#ffffff99">Couverture · ${rtl?"se lit de droite à gauche":"se lit de gauche à droite"}</text>`;
+  return"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${s}</svg>`)}
+ const G=GRILLES[n%GRILLES.length],rh=(H-2*m-g*(G.length-1)-40)/G.length;let k=0,y=m;
+ G.forEach(row=>{let cells=row.map((w,i)=>({w,i}));const tot=W-2*m-g*(row.length-1);let x=m;const pos=row.map(w=>{const p={x,w:w*tot};x+=w*tot+g;return p});
+  const ordre=rtl?pos.slice().reverse():pos;
+  ordre.forEach(p=>{k++;const cx=p.x+p.w/2,cy=y+rh/2,h=hashN(o.titre+n+k);
+   s+=`<rect x="${p.x}" y="${y}" width="${p.w}" height="${rh}" fill="#fff" stroke="#111" stroke-width="5"/>`;
+   s+=`<circle cx="${p.x+p.w*(.25+(h%50)/100)}" cy="${y+rh*.62}" r="${Math.min(p.w,rh)*.22}" fill="${k%2?cA:cB}" opacity=".18"/>`;
+   s+=`<text x="${cx}" y="${cy+40}" text-anchor="middle" font-family="Sora,sans-serif" font-weight="700" font-size="${Math.min(120,rh*.5)}" fill="#111">${k}</text>`;
+   const bx=rtl?p.x+p.w-20:p.x+20,anc=rtl?"end":"start";
+   s+=`<rect x="${rtl?bx-150:bx}" y="${y+18}" width="150" height="46" rx="23" fill="#fff" stroke="#111" stroke-width="3"/><text x="${rtl?bx-75:bx+75}" y="${y+49}" text-anchor="middle" font-family="Inter,sans-serif" font-size="20" fill="#111">${k===1?"Début…":"…ensuite"}</text>`});
+  y+=rh+g});
+ s+=`<text x="${W/2}" y="${H-14}" text-anchor="middle" font-family="Inter,sans-serif" font-size="22" fill="#666">${n+1}</text>`;
+ return"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${s}</svg>`)}
+function bande(o,n){const W=800,H=1600;let s=`<rect width="${W}" height="${H}" fill="${n%2?"#fbf8f1":"#f3efe6"}"/>`;
+ for(let i=0;i<3;i++){const y=60+i*520,x=i%2?160:60,w=580,k=n*3+i+1;s+=`<rect x="${x}" y="${y}" width="${w}" height="420" rx="6" fill="#fff" stroke="#111" stroke-width="5"/><circle cx="${x+w*.7}" cy="${y+260}" r="120" fill="${k%2?o.c[0]:o.c[1]}" opacity=".2"/><text x="${x+w/2}" y="${y+260}" text-anchor="middle" font-family="Sora,sans-serif" font-weight="700" font-size="140" fill="#111">${k}</text>`}
+ return"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${s}</svg>`)}
+function hashN(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+const OE=[
+ {id:"manga",titre:"Lame de brume",auteur:"Hana Sato",sens:"rtl",genre:"Manga",c:["#1a0a12","#ff2f5f"],pages:14},
+ {id:"bd",titre:"Les Veilleurs",auteur:"Théo Marchal",sens:"ltr",genre:"BD",c:["#121418","#ff8a2a"],pages:12},
+ {id:"webtoon",titre:"Courant d'air",auteur:"Collectif Brume",sens:"vertical",genre:"Webtoon",c:["#061420","#1f9fe0"],pages:8}];
+OE.forEach(o=>{o.src=Array.from({length:o.pages},(_,i)=>o.sens==="vertical"?bande(o,i):planche(o,i));o.couv=o.sens==="vertical"?planche({...o,sens:"ltr"},0):o.src[0]});
+const SENS={rtl:["De droite à gauche","M100 20H14M30 6 14 20l16 14"],ltr:["De gauche à droite","M10 20h86M80 6l16 14-16 14"],vertical:["De haut en bas","M55 4v32M43 24l12 12 12-12"]};
+$("oeuvres").innerHTML=OE.map(o=>`<button class="oeuvre" data-o="${o.id}"><img src="${o.couv}" alt=""><span><b>${esc(o.titre)}</b><small><i>${o.genre}</i>${SENS[o.sens][0].toLowerCase()}</small></span></button>`).join("");
+$("oeuvres").onclick=e=>{const b=e.target.closest("[data-o]");if(b)ouvrir(OE.find(o=>o.id===b.dataset.o))};
+
+/* ---- lire ---- */
+let O=null,p=0,mode="auto",zoom={s:1,x:0,y:0};
+const large=()=>innerWidth>innerHeight&&innerWidth>=900;
+const double=()=>O.sens!=="vertical"&&(mode==="double"||(mode==="auto"&&large()));
+// les pages affichées ensemble : la couverture seule, puis 1-2, 3-4…
+function vue(i){if(!double()||i===0)return[i];const a=i%2?i:i-1;return a+1<O.pages?[a,a+1]:[a]}
+function ouvrir(o){O=o;p=Math.min((M.pages||{})[o.id]||0,o.pages-1);$("accueil").hidden=true;$("liseuse").hidden=false;$("liseuse").classList.remove("cache");$("titre").textContent=o.titre;
+ $("sens").innerHTML=`<svg viewBox="0 0 110 40" width="44" height="16" style="fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round"><path d="${SENS[o.sens][1]}"/></svg>${SENS[o.sens][0]}`;
+ $("ligne").classList.toggle("rtl",o.sens==="rtl");$("glisse").max=o.pages-1;$("ptot").textContent=o.pages;
+ const v=o.sens==="vertical";$("scene").hidden=v;$("defile").hidden=!v;
+ $("reglages").innerHTML=v?"":`<button data-m="auto">Auto</button><button data-m="simple">Une page</button><button data-m="double">Double page</button>`;
+ $("indice").innerHTML=`<svg viewBox="0 0 110 40" style="fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round"><path d="${SENS[o.sens][1]}"/></svg><b>${SENS[o.sens][0]}</b><small>${v?"Fais défiler":"Touche le bord ou glisse le doigt"}</small>`;
+ $("indice").hidden=false;setTimeout(()=>$("indice").hidden=true,3300);
+ if(v){$("defile").innerHTML=o.src.map((s,i)=>`<img loading="lazy" src="${s}" alt="Bande ${i+1}" data-i="${i}">`).join("");requestAnimationFrame(()=>{const im=$("defile").children[p];if(im)$("defile").scrollTop=im.offsetTop});maj()}
+ else montrer(0);$("liseuse").focus?.()}
+function montrer(dir){const L=vue(p),ord=O.sens==="rtl"?L.slice().reverse():L,pl=$("planches");zoomReset();
+ pl.className="planches"+(L.length>1?" double":"");pl.innerHTML=ord.map(i=>`<img src="${O.src[i]}" alt="Page ${i+1}">`).join("");
+ if(dir){pl.style.setProperty("--dx",(dir>0===(O.sens!=="rtl")?40:-40)+"px");void pl.offsetWidth;pl.classList.add("anim")}
+ // charger d'avance les pages suivantes
+ [1,2,3].forEach(k=>{const j=p+k;if(j<O.pages){const im=new Image();im.src=O.src[j]}});maj()}
+function maj(){const L=O.sens==="vertical"?[p]:vue(p);$("pnum").textContent=L.length>1?`${L[0]+1}-${L[1]+1}`:L[0]+1;$("glisse").value=p;
+ (M.pages=M.pages||{})[O.id]=p;save();
+ document.querySelectorAll("#reglages [data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===mode))}
+function aller(d){$("liseuse").classList.add("cache");const L=vue(p);let n=d>0?L[L.length-1]+1:L[0]-1;if(n>=O.pages)return finir();if(n<0)return;p=n;p=vue(p)[0];montrer(d)}
+function finir(){$("fin").innerHTML=`<div><b>Fin du tome 1</b><span style="color:var(--doux)">Dans la vraie Station : le tome suivant, ou un mot à l'artiste.</span><button class="btn p" data-f="debut">Relire depuis le début</button><button class="btn" data-f="fermer">Fermer</button></div>`;$("fin").hidden=false}
+$("fin").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;$("fin").hidden=true;if(b.dataset.f==="debut"){p=0;montrer(0)}else fermer()};
+function fermer(){$("liseuse").hidden=true;$("liseuse").classList.add("cache");$("accueil").hidden=false;O=null}
+$("retour").onclick=fermer;
+$("glisse").oninput=e=>{p=vue(+e.target.value)[0];if(O.sens==="vertical"){const im=$("defile").children[+e.target.value];if(im)$("defile").scrollTop=im.offsetTop;p=+e.target.value;maj()}else montrer(0)};
+$("reglages").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;p=vue(p)[0];montrer(0)};
+$("defile").onscroll=()=>{const D=$("defile"),ims=[...D.children];let i=ims.findIndex(im=>im.offsetTop+im.offsetHeight>D.scrollTop+D.clientHeight/3);if(i<0)i=ims.length-1;if(i!==p){p=i;maj()}
+ if(D.scrollTop+D.clientHeight>=D.scrollHeight-4&&!$("liseuse").classList.contains("cache")===false){}};
+$("defile").onclick=e=>$("liseuse").classList.toggle("cache");
+
+/* ---- gestes : toucher les bords, glisser, double-toucher pour zoomer, pincer ---- */
+// dans un manga, le bord gauche avance (on lit vers la gauche) ; dans une BD, c'est le bord droit
+const suivant=x=>{const t=x/innerWidth;return O.sens==="rtl"?(t<.3?1:t>.7?-1:0):(t>.7?1:t<.3?-1:0)};
+const ptrs=new Map();let dep=null,pinch=null,dernierTap=0;
+function zoomReset(){zoom={s:1,x:0,y:0};appliquer()}
+function appliquer(){$("planches").style.transform=zoom.s===1?"":`translate(${zoom.x}px,${zoom.y}px) scale(${zoom.s})`}
+function borner(){const r=$("scene").getBoundingClientRect(),w=r.width*(zoom.s-1),h=r.height*(zoom.s-1);zoom.x=Math.min(0,Math.max(-w,zoom.x));zoom.y=Math.min(0,Math.max(-h,zoom.y))}
+const sc=$("scene");
+sc.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});sc.setPointerCapture(e.pointerId);
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:zoom.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,x:zoom.x,y:zoom.y};dep=null}
+ else dep={x:e.clientX,y:e.clientY,t:performance.now(),zx:zoom.x,zy:zoom.y}});
+sc.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],s=Math.min(4,Math.max(1,pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d)),k=s/pinch.s;zoom.s=s;zoom.x=pinch.cx-(pinch.cx-pinch.x)*k;zoom.y=pinch.cy-(pinch.cy-pinch.y)*k;borner();appliquer();return}
+ if(dep&&zoom.s>1){zoom.x=dep.zx+e.clientX-dep.x;zoom.y=dep.zy+e.clientY-dep.y;borner();appliquer()}});
+const fin=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2){pinch=null;if(zoom.s<1.05)zoomReset()}return}
+ if(!dep)return;const dx=e.clientX-dep.x,dy=e.clientY-dep.y,dt=performance.now()-dep.t;const d0=dep;dep=null;
+ if(zoom.s>1&&Math.hypot(dx,dy)>8)return;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<600){ // glisser : on tire la page comme une vraie feuille
+  aller(O.sens==="rtl"?(dx>0?1:-1):(dx<0?1:-1));return}
+ if(Math.hypot(dx,dy)>10)return;
+ const now=performance.now();if(now-dernierTap<300){dernierTap=0;if(zoom.s>1)zoomReset();else{const r=sc.getBoundingClientRect();zoom.s=2.2;zoom.x=-(e.clientX-r.left)*1.2;zoom.y=-(e.clientY-r.top)*1.2;borner();appliquer()}return}
+ dernierTap=now;setTimeout(()=>{if(dernierTap!==now||zoom.s>1)return;const s=suivant(d0.x);if(s)aller(s);else $("liseuse").classList.toggle("cache")},260)};
+sc.addEventListener("pointerup",fin);sc.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId);pinch=null;dep=null});
+sc.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();zoom.s=Math.min(4,Math.max(1,zoom.s*(e.deltaY<0?1.1:.9)));if(zoom.s===1)zoomReset();else{borner();appliquer()}},{passive:false});
+// clavier : les flèches suivent le sens de l'œuvre
+addEventListener("keydown",e=>{if(!O||O.sens==="vertical")return;if(e.key==="Escape")return fermer();
+ if(e.key==="ArrowRight")aller(O.sens==="rtl"?-1:1);if(e.key==="ArrowLeft")aller(O.sens==="rtl"?1:-1);if(e.key===" "||e.key==="PageDown")aller(1);if(e.key==="PageUp")aller(-1)});
+addEventListener("resize",()=>{if(O&&O.sens!=="vertical"){p=vue(p)[0];montrer(0)}});
+theme(M.theme||0);
+}
+</script>
+</body></html>
