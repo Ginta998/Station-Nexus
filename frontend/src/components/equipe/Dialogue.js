@@ -19,7 +19,8 @@ import "@/components/equipe/equipe.css";
 */
 const pick = (v, ctx) => { const x = typeof v === "function" ? v(ctx) : v; return Array.isArray(x) ? x[Math.floor(Math.random() * x.length)] : x || ""; };
 // les gestes entre astérisques (*tapote la cloison*) s'affichent en italique, à part
-const Txt = ({ t }) => String(t).split(/(\*[^*]+\*)/).map((p, i) => (/^\*[^*]+\*$/.test(p) ? <em key={i} className="eq-act">{p.slice(1, -1)}</em> : p));
+// un geste en train de s'écrire (astérisque ouvrant sans le fermant) s'affiche déjà en italique, sans astérisque visible
+const Txt = ({ t }) => { let x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return x.split(/(\*[^*]*\*)/).map((p, i) => (/^\*[^*]*\*$/.test(p) ? (p.length > 2 ? <em key={i} className="eq-act">{p.slice(1, -1)}</em> : null) : p)); };
 const calm = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
 
 function useType(text, speed = 17) {
