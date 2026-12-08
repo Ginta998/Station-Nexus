@@ -1,5 +1,7 @@
 # Stationexus — PRD
 
+> ⚠️ **Sécurité : avant toute modification du backend, de la connexion, des œuvres ou des médias, lire `memory/SECURITE.md`** (ce qu'il ne faut jamais casser). La passe `tools/securite/attaque.py` doit rester à 100 %.
+
 ## Problem Statement
 Application web pure (PWA installable) inspirée de ES-DE : un launcher cinématique et mono-utilisateur pour lancer les créations personnelles (livres, films, séries, Tengoku Dojo, à venir). Chaque fiche possède un bouton « Lancer ». Pas de comptes ; un mode Admin (Création) protégé par un PIN 4-6 chiffres stocké dans localStorage. Musique d'ambiance au lancement. 12 thèmes interchangeables (défaut : Tengoku). Esthétique japonaise sombre, poster roi, fond dynamique suivant la carte focalisée.
 
