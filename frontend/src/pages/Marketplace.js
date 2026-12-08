@@ -22,13 +22,20 @@ export default function Marketplace() {
     enterMediaMode?.(); holdAmbient(true); document.body.classList.add("nx-shop-open");
     const onMsg = (e) => { if (e.origin !== window.location.origin) return; const d = e?.data || {};
       if (d.nx === "mkt-enter") demanderEntree(nav, settingsRef.current?.materialize || "futur", { title: settingsRef.current?.name || "", sub: "ENTRÉE DANS LA STATION" });
-      if (d.nx === "mkt-menu") { const items = Array.isArray(d.items) ? d.items.slice(0, 30).map((x) => ({ label: String(x.label || "").slice(0, 60), sub: String(x.sub || "").slice(0, 60), ic: String(x.ic || ""), go: String(x.go || "") })) : [];
+      if (d.nx === "mkt-menu") { const pal = d.pal && typeof d.pal === "object" ? d.pal : null; const items = Array.isArray(d.items) ? d.items.slice(0, 30).map((x) => ({ label: String(x.label || "").slice(0, 60), sub: String(x.sub || "").slice(0, 60), ic: String(x.ic || ""), go: String(x.go || "") })) : [];
         const sec = { label: "Ma page Sécurité", sub: "SAYURI · LE RAPPORT", ic: "securite", go: "@securite" };
-        setMenu({ items: [...items.slice(0, -1), sec, ...items.slice(-1)], profile: d.profile && typeof d.profile === "object" ? { name: String(d.profile.name || "").slice(0, 60), avatar: "", go: "profile" } : null }); setTimeout(() => window.dispatchEvent(new Event("nx-open-menu")), 30); }
+        setMenu({ pal, items: [...items.slice(0, -1), sec, ...items.slice(-1)], profile: d.profile && typeof d.profile === "object" ? { name: String(d.profile.name || "").slice(0, 60), avatar: "", go: "profile" } : null }); setTimeout(() => window.dispatchEvent(new Event("nx-open-menu")), 30); }
       if (d.nx === "mkt-settings") nav("/parametres"); };
     window.addEventListener("message", onMsg);
     return () => { exitMediaMode?.(); holdAmbient(false); document.body.classList.remove("nx-shop-open"); window.removeEventListener("message", onMsg); };
   }, [realAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Hors de la Station, le tiroir n'a ni la matière ni les icônes du thème de la Station (Nexus OS) : on les met de côté, puis on les rend
+  useEffect(() => {
+    const A = ["data-tiroir", "data-tiroir-pos", "data-voile", "data-icones"]; const h = document.documentElement; const gard = {};
+    const ote = () => A.forEach((a) => { if (h.hasAttribute(a)) { gard[a] = h.getAttribute(a); h.removeAttribute(a); } });
+    ote(); const mo = new MutationObserver(ote); mo.observe(h, { attributes: true, attributeFilter: A });
+    return () => { mo.disconnect(); Object.entries(gard).forEach(([a, v]) => { if (v) h.setAttribute(a, v); }); };
+  }, []);
   if (!realAdmin) return <Navigate to="/" replace />;
   // Aperçu claude.ai : le magasin est publié à côté de la page (marketplace/index.html), dans le même artefact
   const preview = typeof window !== "undefined" && !!window.__NX_POSTER;
@@ -37,7 +44,7 @@ export default function Marketplace() {
   return (
     <div className="nx-shop-page" data-testid="marketplace">
       <iframe ref={frame} title="Marketplace Station Nexus" src={src} allow="autoplay; fullscreen" />
-      <StationMenu ext={{ items: menu?.items || [], profile: menu?.profile || null, onGo: toShop }} />
+      <StationMenu ext={{ items: menu?.items || [], profile: menu?.profile || null, pal: menu?.pal || null, onGo: toShop }} />
     </div>
   );
 }

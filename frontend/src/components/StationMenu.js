@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
 import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
-import { IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline } from "react-icons/io5";
+import { IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline } from "react-icons/io5";
 import { IoSettingsOutline, IoAddOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -211,7 +211,13 @@ function FsBtn({ style }) {
  *   onProfile : ouvre l'édition du profil — si absent, renvoie vers /parametres
  */
 // ext : le même menu, avec d'autres entrées (le Marketplace l'emprunte : { items: [{ label, sub, ic, go }], profile, onGo })
-const EXT_IC = { commu: IoChatbubbles, creators: IoPeople, pro: IoBriefcaseOutline, cur: IoStarOutline, cal: IoCalendarOutline, ws: IoBrushOutline, queue: IoAlbumsOutline, conv: IoStorefrontOutline, station: IoPlanetOutline, promo: IoMegaphone, nshop: IoStorefrontOutline, sayuri: IoShieldCheckmarkOutline, securite: IoShieldCheckmarkOutline, gear: IoSettingsOutline };
+const EXT_IC = { commu: IoChatbubbles, creators: IoPeople, pro: IoBriefcaseOutline, cur: IoStarOutline, cal: IoCalendarOutline, ws: IoBrushOutline, queue: IoAlbumsOutline, conv: IoStorefrontOutline, station: IoPlanetOutline, promo: IoMegaphone, nshop: IoStorefrontOutline, sayuri: IoShieldCheckmarkOutline, securite: IoShieldCheckmarkOutline, gear: IoSettingsOutline, vision: IoCompassOutline };
+// Hors de la Station (Marketplace) : le tiroir prend les couleurs du sélecteur du Marketplace, plus celles du thème de la Station
+const COUL = /^#[0-9a-fA-F]{3,8}$/;
+function extVars(p) {
+  const v = (k, d) => (p && COUL.test(p[k] || "") ? p[k] : d);
+  return { "--brand": v("acc", "#e2453a"), "--bg-primary": v("bg", "#0b0b0c"), "--bg-secondary": v("card", "#17171a"), "--border-c": v("line", "#2a2a2e"), "--text-primary": v("ink", "#f3eee5"), "--text-secondary": v("mute", "#a49d93"), "--on-media": v("ink", "#f3eee5"), "--on-media-2": v("mute", "#a49d93"), colorScheme: p && !p.dark ? "light" : "dark" };
+}
 export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
   const nav = useNavigate();
   const { isAdmin, realAdmin, spectator, setSpectator, sfx, profile, seenAnnouncements } = useApp();
@@ -266,7 +272,7 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
       )}
 
       {menuOpen && createPortal(
-        <div className="sx-menu-scrim" onClick={() => setMenuOpen(false)} data-testid="mobile-menu">
+        <div className={"sx-menu-scrim" + (ext ? " sx-menu-nx" : "")} style={ext ? extVars(ext.pal) : undefined} onClick={() => setMenuOpen(false)} data-testid="mobile-menu">
           <aside className="sx-menu" onClick={(e) => e.stopPropagation()}>
             {/* HUD : balayage scanline + coins d'encadrement */}
             <span className="sm-scan" />
