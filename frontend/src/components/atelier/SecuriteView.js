@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoServerOutline, IoWarningOutline, IoBanOutline, IoFingerPrintOutline, IoCodeSlashOutline, IoLockClosedOutline, IoSpeedometerOutline, IoIdCardOutline, IoWaterOutline, IoCloudDownloadOutline, IoKeyOutline, IoListOutline, IoTimerOutline, IoShieldOutline, IoCheckmark, IoChevronDown } from "react-icons/io5";
-import { getDefense, blockIp, unblockIp, dismissIp } from "@/lib/api";
+import { getDefense, blockIp, unblockIp, dismissIp, listCreations } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import Dialogue from "@/components/equipe/Dialogue";
 import { EQUIPE, RULE_EQUIPE } from "@/data/equipe";
@@ -73,8 +73,9 @@ export default function SecuriteView({ onClose }) {
   const sec = at.config?.securite || {};
   const fresh = sec.backup && Date.now() - new Date(sec.backup).getTime() < 30 * 864e5;
   const { data: dc } = useDoubleCle();
+  const { data: allC = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations(), staleTime: 300000 });
   const todo = (sec.repo ? 0 : 1) + (fresh ? 0 : 1) + (dc && !dc.on ? 1 : 0);
-  const ctx = useMemo(() => ({ dc: !!dc?.on, h: new Date().getHours(), n: sus.length, max: sus.reduce((a, x) => Math.max(a, x.level || 0), 0), att: sus.filter((x) => x.level >= 3).length, top: sus[0], todo, repo: !!sec.repo, backup: fresh }), [data, sec.repo, sec.backup, dc]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ctx = useMemo(() => ({ nb: allC.length, dc: !!dc?.on, h: new Date().getHours(), n: sus.length, max: sus.reduce((a, x) => Math.max(a, x.level || 0), 0), att: sus.filter((x) => x.level >= 3).length, top: sus[0], todo, repo: !!sec.repo, backup: fresh }), [data, sec.repo, sec.backup, dc, allC.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const state = ctx.max >= 3 ? "alert" : ctx.n ? "watch" : "calm";
   const go = (a) => document.getElementById("sec-" + a)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const tick = (k, v) => at.saveConfig({ securite: { ...sec, [k]: v } });

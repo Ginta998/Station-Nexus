@@ -90,7 +90,7 @@ export default function TourControle() {
   const { realAdmin } = useApp(); const nav = useNavigate();
   const [tab, setTab] = useState("vue");
   const { data } = useQuery({ queryKey: ["tour"], queryFn: getTour, enabled: !!realAdmin, refetchInterval: 60000 });
-  const ctx = useMemo(() => ({ h: new Date().getHours(), comptes: data?.comptes || 0, sem: data?.comptes_7j || 0, sig: data?.signalements || 0, sus: data?.suspects || 0, nuke: !!data?.nuke }), [data]);
+  const ctx = useMemo(() => ({ nb: data?.oeuvres || 0, h: new Date().getHours(), comptes: data?.comptes || 0, sem: data?.comptes_7j || 0, sig: data?.signalements || 0, sus: data?.suspects || 0, nuke: !!data?.nuke }), [data]);
   if (!realAdmin) return <main className="tc tc-closed"><p>La tour de contrôle est réservée à l'administration de la Station.</p><button className="tc-btn" onClick={() => nav("/")}>Revenir à la Station</button></main>;
   return (
     <main className="tc" data-testid="tour-controle">

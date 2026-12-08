@@ -82,6 +82,22 @@ export const SECRETS = [
       f: { expr: "sourire", say: "*un temps* « Vous parlez comme Élise. »\nVenant d'elle, c'est un compliment.", next: null },
     } },
 
+  // ---------------- des moments réels de ta Station ----------------
+  { id: "registre", who: "ines", titre: "Ton nom dans le registre", quand: "Ta première œuvre en ligne (créateur)", createur: true, need: (m, c) => (c.nb || 0) >= 1 && t(m, "ines") >= 3,
+    hookExpr: "sourire", hook: "*Inès vous tend son registre, ouvert* Approchez. Je voudrais que vous voyiez ceci.", oui: "Je regarde.", start: "a",
+    nodes: {
+      a: { expr: "neutre", say: "Une page neuve. Une écriture fine, régulière.\nLa date. Le titre de votre première œuvre.\nEt, dans la colonne « Auteur », la plume s'est arrêtée.", next: "b" },
+      b: { expr: "serieuse", say: "« À Alexandrie, j'écrivais « Anonyme » neuf fois sur dix. »\nElle trempe la plume. Écrit votre nom. Lettre par lettre. Sans se presser.", next: "c" },
+      c: { expr: "sourire", say: "Elle souffle sur l'encre.\n« Voilà. Celle-ci, personne ne vous la prendra. »\n*Elle referme le registre. Pose la main dessus, à plat, une seconde de plus que nécessaire.*", next: "@start" },
+    } },
+  { id: "carte", who: "sayuri", titre: "Une lumière sur la carte", quand: "Cinq œuvres en ligne", createur: true, need: (m, c) => (c.nb || 0) >= 5 && t(m, "sayuri") >= 4,
+    hookExpr: "neutre", hook: "*Sayuri tourne un écran vers toi. Pour une fois, elle ne dit pas « rapport ».* Regarde.", oui: "Je regarde.", start: "a",
+    nodes: {
+      a: { expr: "neutre", say: "Une carte du Nexus. Des milliers de points gris. Quelques-uns allumés, çà et là, comme des braises.\nElle zoome. Un point brille plus fort que les autres.", next: "b" },
+      b: { expr: "serieuse", say: "« Une Station qui publie souvent, ça se voit d'ici. Les Effaceurs la voient aussi. »\nUn temps.\n« C'est pour ça que je suis là. »", next: "c" },
+      c: { expr: "sourire", say: "Elle ne quitte pas le point des yeux.\n« Continue. Moi, je tiens la porte. »", next: "@start" },
+    } },
+
   // ---------------- toutes ensemble ----------------
   { id: "ensemble", who: "rei", titre: "Toutes ensemble", quand: "Tous les autres secrets vus", need: (m) => allSecretsSeen(m),
     hookExpr: "heureuse", hook: "*passe la tête par la porte* Hé. Ce soir, on se retrouve toutes au pont d'observation. Tu viens ?", oui: "J'arrive.", start: "a",
