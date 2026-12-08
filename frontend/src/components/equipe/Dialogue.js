@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
 import { markSeen, compose } from "@/components/equipe/memoire";
-import { IoClose } from "react-icons/io5";
+import { IoClose, IoPlaySkipBack, IoPause, IoPlay, IoPlaySkipForward } from "react-icons/io5";
 import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
 import "@/components/equipe/equipe.css";
@@ -21,6 +21,8 @@ const pick = (v, ctx) => { const x = typeof v === "function" ? v(ctx) : v; retur
 // les gestes entre astérisques (*tapote la cloison*) s'affichent en italique, à part
 // un geste en train de s'écrire (astérisque ouvrant sans le fermant) s'affiche déjà en italique, sans astérisque visible
 const Txt = ({ t }) => { let x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return x.split(/(\*[^*]*\*)/).map((p, i) => (/^\*[^*]*\*$/.test(p) ? (p.length > 2 ? <em key={i} className="eq-act">{p.slice(1, -1)}</em> : null) : p)); };
+// le temps de lire : environ 230 mots par minute, plus un temps pour se poser ; jamais moins de 3 s, jamais plus de 16 s
+export const readMs = (t) => { const w = String(t || "").replace(/\*[^*]*\*/g, " x ").trim().split(/\s+/).filter(Boolean).length; return Math.min(16000, Math.max(3000, 2200 + w * 260)); };
 const calm = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
 
 function useType(text, speed = 17) {
@@ -48,16 +50,22 @@ export default function Dialogue({ who, script: base, ctx, inline = false, onAct
   const [shown, done, skip] = useType(me ? "" : line);
   const [meShown, meDone, meSkip] = useType(me ? me.text : "", 12);
   const box = useRef(null);
-  useEffect(() => { if (N.act) act(fn(N.act)); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
+  const backing = useRef(false);
+  useEffect(() => { if (backing.current) { backing.current = false; return; } if (N.act) act(fn(N.act)); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } hist.current.push({ n: node, log: me.prev }); setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
-  const choose = (c) => { if (c.act) act(fn(c.act)); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: fn(c.me), go: fn(c.go) }); };
+  const choose = (c) => { setPaused(false); if (c.act) act(fn(c.act)); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: fn(c.me), go: fn(c.go), prev: log }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
-  const more = () => { setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); const nx = fn(N.next); if (nx == null) { onClose && onClose(); return; } setNode(nx); };
-  // la suite vient toute seule, après le temps de lire la réplique (toucher la réplique l'accélère)
+  const hist = useRef([]); // les répliques passées, pour revenir en arrière
+  const [paused, setPaused] = useState(false); const [run, setRun] = useState(0);
+  const more = () => { setPaused(false); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); const nx = fn(N.next); if (nx == null) { onClose && onClose(); return; } hist.current.push({ n: node, log }); setNode(nx); };
+  const back = () => { const pv = hist.current.pop(); if (!pv) return; backing.current = true; setPaused(true); setLog(pv.log); setNode(pv.n); };
+  // la suite vient toute seule, après le temps de lire la réplique. Toucher la réplique met en pause (et relance) ;
+  // les petits boutons permettent de revenir à la réplique d'avant ou de passer à la suivante.
   const auto = !me && done && !choices.length && N.next;
-  const wait = 1200 + Math.min(4200, line.length * 28);
-  useEffect(() => { if (!auto) return undefined; const t = setTimeout(more, wait); return () => clearTimeout(t); }, [auto, node]); // eslint-disable-line react-hooks/exhaustive-deps
+  const wait = readMs(line);
+  useEffect(() => { if (!auto || paused) return undefined; const t = setTimeout(more, wait); return () => clearTimeout(t); }, [auto, node, paused, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = () => { if (paused) { setPaused(false); setRun((r) => r + 1); } else setPaused(true); };
   const expr = fn(N.expr) || DEF_HUMEUR[spk] || "neutre";
   useEffect(() => { if (spk === who) onMood && onMood(expr, !me && !done); else onMood && onMood("surprise", false); }, [expr, me, done, spk]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return null;
@@ -71,8 +79,14 @@ export default function Dialogue({ who, script: base, ctx, inline = false, onAct
       <div className="eq-log" ref={box} aria-live="polite">
         {log.map((x, i) => <p key={i} className={x.from === "me" ? "eq-me old" : "eq-say old"}>{x.from === "me" ? <span className="mono">TOI</span> : x.spk && x.spk !== spk ? <span className="mono eq-who" style={{ color: EQUIPE[x.spk]?.couleur }}>{EQUIPE[x.spk]?.nom.split(" ")[0].toUpperCase()}</span> : null}<Txt t={x.text} /></p>)}
         {me ? <p className="eq-me" onClick={meSkip}><span className="mono">TOI</span>{meShown}<i className="eq-caret" /></p>
-          : <p className="eq-say" onClick={() => (done ? auto && more() : skip())}><Txt t={shown} />{!done && <i className="eq-caret" />}{auto && <i className="eq-wait" style={{ animationDuration: wait + "ms" }} aria-hidden="true" />}</p>}
+          : <p className="eq-say" onClick={() => (done ? auto && toggle() : skip())}><Txt t={shown} />{!done && <i className="eq-caret" />}{auto && <i key={node + ":" + run} className={"eq-wait" + (paused ? " paused" : "")} style={{ animationDuration: wait + "ms" }} aria-hidden="true" />}</p>}
       </div>
+      {!me && (auto || (done && hist.current.length > 0 && choices.length > 0)) && <div className="eq-ctl" data-testid={`${testid}-ctl`}>
+        <button onClick={back} disabled={!hist.current.length} aria-label="Réplique précédente" title="Réplique précédente"><IoPlaySkipBack size={13} /></button>
+        {auto && <button onClick={toggle} aria-label={paused ? "Reprendre" : "Pause"} title={paused ? "Reprendre" : "Pause : prends ton temps"} data-testid={`${testid}-pause`}>{paused ? <IoPlay size={13} /> : <IoPause size={13} />}</button>}
+        {auto && <button onClick={more} aria-label="Réplique suivante" title="Réplique suivante"><IoPlaySkipForward size={13} /></button>}
+        {auto && paused && <span className="mono">EN PAUSE</span>}
+      </div>}
       {!me && done && choices.length > 0 && <div className="eq-choices">
         {choices.map((c, i) => <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{fn(c.me)}</button>)}
 

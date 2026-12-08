@@ -56,6 +56,7 @@
 .nxq-car{display:inline-block;width:7px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--nxq-t);animation:nxqcar .8s steps(1) infinite}@keyframes nxqcar{50%{opacity:0}}\
 .nxq-wait{display:block;height:2px;width:0;margin-top:8px;background:var(--nxq-t);opacity:.55;animation:nxqwait 2s linear forwards}@keyframes nxqwait{to{width:100%}}\
 .nxq-ch{display:flex;flex-direction:column;gap:4px;padding:6px 10px 10px;flex:none;max-height:42%;overflow:auto}.nxq-log{min-height:4.8em}\
+.nxq-ctl{display:flex;align-items:center;gap:4px}.nxq-ctl button{width:32px!important;height:26px;display:grid!important;place-items:center;padding:0!important;font-size:10px!important;color:var(--nxq-t)!important;letter-spacing:-.1em}.nxq-ctl button:disabled{opacity:.3;cursor:default}.nxq-ctl span{font-size:8.5px;letter-spacing:.2em;opacity:.7;margin-left:6px}\
 .nxq-ch button{display:flex;align-items:baseline;gap:8px;width:100%;padding:8px 10px;text-align:left;background:none;border:1px solid transparent;color:inherit;font:inherit;font-size:13.5px;line-height:1.35;cursor:pointer}\
 .nxq-ch button span{color:var(--nxq-t);flex:none}\
 .nxq-ch button:hover,.nxq-ch button:focus-visible{border-color:color-mix(in srgb,var(--nxq-t) 45%,transparent);background:color-mix(in srgb,var(--nxq-t) 9%,transparent)}\
@@ -135,9 +136,20 @@
       var i = 0, k = setInterval(function () { i++; p.innerHTML = html(t.slice(0, i)) + '<i class="nxq-car"></i>'; log.scrollTop = 1e6; if (i >= t.length) { clearInterval(k); p.innerHTML = html(t); done(); } }, speed);
       p.onclick = function () { if (i < t.length) { clearInterval(k); i = t.length; p.innerHTML = html(t); done(); } };
     }
-    function show(id) {
+    var hist = []; // les répliques passées (et le fil tel qu'il était), pour revenir en arrière
+    function readMs(t) { var w = String(t || "").replace(/\*[^*]*\*/g, " x ").trim().split(/\s+/).filter(Boolean).length; return Math.min(16000, Math.max(3000, 2200 + w * 260)); }
+    function back() { if (hist.length < 2) return; timers.forEach(clearTimeout); hist.pop(); var pv = hist.pop(); log.innerHTML = pv.html; show(pv.id, true); }
+    function ctlRow(opts) {
+      var r = document.createElement("div"); r.className = "nxq-ctl";
+      var mk = function (lab, svg, f, dis) { var bt = document.createElement("button"); bt.type = "button"; bt.setAttribute("aria-label", lab); bt.title = lab; bt.innerHTML = svg; if (dis) bt.disabled = true; bt.onclick = f; r.appendChild(bt); return bt; };
+      mk("Réplique précédente", "◂◂", back, hist.length < 2);
+      if (opts && opts.pause) { var pb = mk("Pause : prends ton temps", "❚❚", opts.pause); r._pb = pb; mk("Réplique suivante", "▸▸", opts.next); var lab = document.createElement("span"); r.appendChild(lab); r._lab = lab; }
+      return r;
+    }
+    function show(id, backing) {
       var N = script.nodes[id]; if (!N) { o.onClose && o.onClose(); return; }
-      if (N.act) act(fn(N.act, ctx));
+      hist.push({ id: id, html: log.innerHTML });
+      if (N.act && !backing) act(fn(N.act, ctx));
       var spk = fn(N.who, ctx) || who; speaker(spk);
       var key = N._k || (script.id ? script.id + "." + id : ""), ov = OVER[key];
       var line = ov ? pick(ov.split("|").map(function (x) { return x.trim(); }).filter(Boolean), ctx) : pick(N.say, ctx), expr = fn(N.expr, ctx) || DEF[spk];
@@ -149,6 +161,7 @@
       type(p, line, 17, function (s) { return tag + rich(s); }, function () {
         V.set(expr, false); o.onMood && o.onMood(spk === who ? expr : "sourire", false);
         var cs = (N.choices || []).filter(function (c) { return !c.if || c.if(ctx); });
+        if (cs.length && hist.length > 1) ch.appendChild(ctlRow());
         if (cs.length) cs.forEach(function (c) {
           var bt = document.createElement("button"); bt.innerHTML = "<span>▸</span>" + esc(fn(c.me, ctx));
           bt.onclick = function () { if (c.act) act(fn(c.act, ctx)); ch.innerHTML = "";
@@ -156,9 +169,14 @@
             type(q, me, 12, function (s) { return "<span>TOI</span>" + esc(s); }, function () { later(function () { if (go == null) o.onClose && o.onClose(); else show(go); }, 260); }); };
           ch.appendChild(bt);
         });
-        else if (N.next) { var wait = 1200 + Math.min(4200, line.length * 28); var w = document.createElement("i"); w.className = "nxq-wait"; w.style.animationDuration = wait + "ms"; p.appendChild(w);
-          var nx = fn(N.next, ctx), t = later(function () { show(nx); }, wait); p.onclick = function () { clearTimeout(t); p.onclick = null; show(nx); }; }
-        else if (N.next === null) { var t2 = later(function () { o.onClose && o.onClose(); }, 1600 + Math.min(4200, line.length * 28)); p.onclick = function () { clearTimeout(t2); o.onClose && o.onClose(); }; }
+        else if (N.next) {
+          // la suite vient après le temps de lire ; toucher la réplique (ou ❚❚) met en pause, ◂◂ revient, ▸▸ passe
+          var wait = readMs(line), nx = fn(N.next, ctx), t = null, paused = false, w = document.createElement("i"); w.className = "nxq-wait"; p.appendChild(w);
+          var go = function () { clearTimeout(t); p.onclick = null; show(nx); };
+          var arm = function () { w.style.animation = "none"; void w.offsetWidth; w.style.animation = ""; w.style.animationDuration = wait + "ms"; w.style.animationPlayState = "running"; t = later(go, wait); };
+          var tog = function () { if (paused) { paused = false; row._pb.textContent = "❚❚"; row._lab.textContent = ""; arm(); } else { paused = true; clearTimeout(t); w.style.animationPlayState = "paused"; row._pb.textContent = "▶"; row._lab.textContent = "EN PAUSE"; } };
+          var row = ctlRow({ pause: tog, next: go }); ch.appendChild(row); p.onclick = tog; arm(); }
+        else if (hist.length > 1) ch.appendChild(ctlRow());
       });
     }
     show(script.start(ctx));

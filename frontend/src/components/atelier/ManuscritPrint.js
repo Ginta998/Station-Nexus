@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
-import { IoArrowBack, IoChevronDown, IoImageOutline, IoTrashOutline, IoPrintOutline, IoWarningOutline, IoCubeOutline, IoDocumentTextOutline, IoGridOutline } from "react-icons/io5";
+import { IoArrowBack, IoChevronDown, IoImageOutline, IoTrashOutline, IoPrintOutline, IoWarningOutline, IoCubeOutline, IoDocumentTextOutline, IoGridOutline, IoDownloadOutline, IoCheckmarkCircle, IoAlertCircle, IoClose } from "react-icons/io5";
+import { coverImages, toPngUrl, downloadUrl } from "@/lib/coverImage";
 import { CoverDialog, SPINE_FONTS } from "@/components/atelier/AlexCore";
 import { PRINT_FORMATS, PRINT_PAPERS, DEF_PRINT, fmtOfPrint, marginsFor, coverDims, gutterMin, printWarnings, interiorPdf, coverPdf, fmtMm, PT_MM, MM, BLEED } from "@/lib/impression";
 import { cleanHtml } from "@/lib/manuscrit";
@@ -36,7 +37,7 @@ export function measurePrintDetail({ chapters, P, font, front }) {
 }
 
 /* --- la couverture complète, dessinée en millimètres (la même pour l'écran, la 3D et le PDF) --- */
-export function CoverFlat({ C, jaq, dims, guides = false, part = null, title }) {
+export function CoverFlat({ C, jaq, dims, guides = false, part = null, title, noSpineText = false }) {
   const { w, h, spine: s, bleed: b, totalW, totalH } = dims; const bg = C.bg || jaq?.color || "#1d2433"; const ink = C.ink || jaq?.ink || "#f3ecdd"; const font = C.font || jaq?.font || "Cormorant Garamond";
   const T = C.title || title || "Sans titre"; const back = { left: 0, w: b + w }; const sp = { left: b + w, w: s }; const fr = { left: b + w + s, w: w + b };
   const off = part === "front" ? -(b + w + s) : part === "spine" ? -(b + w) : part === "back" ? -b : 0;
@@ -55,7 +56,7 @@ export function CoverFlat({ C, jaq, dims, guides = false, part = null, title }) 
       {titleBlock}
       {C.author && <div style={{ position: "absolute", left: `${fr.left + 10}mm`, width: `${w - 19.5}mm`, [C.pos === "bas" ? "top" : "bottom"]: `${b + 14}mm`, textAlign: "center", color: ink, fontSize: `${11 * (w / 148)}pt`, letterSpacing: ".12em", textTransform: "uppercase", textShadow: C.img ? "0 1px 6px rgba(0,0,0,.5)" : "none" }}>{C.author}</div>}
       {/* le dos */}
-      {dims.spineText && <div style={{ position: "absolute", left: `${sp.left}mm`, width: `${s}mm`, top: `${b + 8}mm`, height: `${h - 16}mm`, display: "flex", alignItems: "center", justifyContent: "space-between", writingMode: "vertical-rl", transform: C.spine === "fr" ? "rotate(180deg)" : "none", color: ink, fontSize: `${Math.min(11, s * 0.5 / PT_MM)}pt`, whiteSpace: "nowrap", overflow: "hidden", gap: "4mm" }}><b style={{ fontWeight: 600 }}>{T}</b><span style={{ fontSize: ".8em", letterSpacing: ".1em" }}>{C.author}</span></div>}
+      {dims.spineText && !noSpineText && <div style={{ position: "absolute", left: `${sp.left}mm`, width: `${s}mm`, top: `${b + 8}mm`, height: `${h - 16}mm`, display: "flex", alignItems: "center", justifyContent: "space-between", writingMode: "vertical-rl", transform: C.spine === "fr" ? "rotate(180deg)" : "none", color: ink, fontSize: `${Math.min(11, s * 0.5 / PT_MM)}pt`, whiteSpace: "nowrap", overflow: "hidden", gap: "4mm" }}><b style={{ fontWeight: 600 }}>{T}</b><span style={{ fontSize: ".8em", letterSpacing: ".1em" }}>{C.author}</span></div>}
       {/* la 4e */}
       <div style={{ position: "absolute", left: `${b + 10}mm`, width: `${w - 20}mm`, top: `${b + 16}mm`, color: ink, fontFamily: '"Spectral",Georgia,serif', fontSize: `${10 * Math.min(1.25, w / 148)}pt`, lineHeight: 1.45, textAlign: "justify" }}>
         {C.quote && <p style={{ fontStyle: "italic", textAlign: "center", margin: "0 0 5mm", fontSize: "1.1em" }}>{C.quote}</p>}
@@ -74,13 +75,17 @@ export function CoverFlat({ C, jaq, dims, guides = false, part = null, title }) 
 }
 
 // le livre en volume, à ses vraies proportions et sa vraie épaisseur ; il tourne au doigt
-function Book3D({ C, jaq, dims, title, paper }) {
-  const [ry, setRy] = useState(-28); const [rx, setRx] = useState(8); const drag = useRef(null);
-  const { w, h, spine: s } = dims; const k = Math.min(1, 400 / (h * MM), 300 / (w * MM)); const px = (mm) => mm * MM * k; const t = Math.max(px(s), 3);
+// À l'échelle : la même échelle pour tous les formats (celle d'un A4), pour qu'un poche paraisse vraiment plus petit qu'un grand format.
+// « Plein cadre » agrandit le livre pour voir les détails. Une règle de 5 cm donne la mesure.
+function Book3D({ C, jaq, dims, title, paper, onImage }) {
+  const [ry, setRy] = useState(-28); const [rx, setRx] = useState(8); const drag = useRef(null); const [scaled, setScaled] = useState(true);
+  const box = useRef(null); const [room, setRoom] = useState({ h: 400, w: 300 });
+  useLayoutEffect(() => { const el = box.current; if (!el) return; const fit = () => setRoom({ h: Math.max(160, Math.min(400, el.clientHeight - 96)), w: Math.max(140, Math.min(300, el.clientWidth * 0.5)) }); fit(); const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect(); }, []);
+  const { w, h, spine: s } = dims; const k = scaled ? Math.min(1, room.h / (297 * MM), room.w / (210 * MM)) : Math.min(1, room.h / (h * MM), room.w / (w * MM)); const px = (mm) => mm * MM * k; const t = Math.max(px(s), 3);
   const pcol = (PRINT_PAPERS.find((x) => x[0] === paper) || PRINT_PAPERS[0])[3];
   const face = (part, wid) => <div className="b3-clip" style={{ width: wid, height: px(h) }}><div style={{ transform: `scale(${k})`, transformOrigin: "0 0" }}><CoverFlat C={C} jaq={jaq} dims={dims} part={part} title={title} /></div></div>;
   return (
-    <div className="b3" onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, ry, rx }; e.currentTarget.setPointerCapture(e.pointerId); }}
+    <div className="b3" ref={box} onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, ry, rx }; e.currentTarget.setPointerCapture(e.pointerId); }}
       onPointerMove={(e) => { const d = drag.current; if (!d) return; setRy(d.ry + (e.clientX - d.x) * 0.5); setRx(Math.max(-30, Math.min(30, d.rx - (e.clientY - d.y) * 0.3))); }} onPointerUp={() => { drag.current = null; }} data-testid="ms-3d">
       <div className="b3-book" style={{ width: px(w), height: px(h), transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }}>
         <div className="b3-f front" style={{ transform: `translateZ(${t / 2}px)` }}>{face("front", px(w))}</div>
@@ -90,7 +95,10 @@ function Book3D({ C, jaq, dims, title, paper }) {
         <div className="b3-f top" style={{ width: px(w), height: t, background: `repeating-linear-gradient(0deg,${pcol},${pcol} 1px,#d9d0bc 1px,#d9d0bc 2px)`, transform: `rotateX(90deg) translateZ(${t / 2}px)`, top: 0 }} />
         <div className="b3-f bottom" style={{ width: px(w), height: t, background: `repeating-linear-gradient(0deg,${pcol},${pcol} 1px,#d9d0bc 1px,#d9d0bc 2px)`, transform: `rotateX(-90deg) translateZ(${px(h) - t / 2}px)`, top: 0 }} />
       </div>
-      <div className="b3-btns">{[["1re", -28], ["Dos", 62], ["4e", 152]].map(([n, a]) => <button key={n} onClick={(e) => { e.stopPropagation(); setRy(a); setRx(6); }}>{n}</button>)}</div>
+      <div className="b3-btns">{[["1re", -28], ["Dos", 62], ["4e", 152]].map(([n, a]) => <button key={n} onClick={(e) => { e.stopPropagation(); setRy(a); setRx(6); }}>{n}</button>)}
+        <button className={scaled ? "on" : ""} onClick={(e) => { e.stopPropagation(); setScaled(!scaled); }} title="À l'échelle : tous les formats à la même échelle, pour les comparer" data-testid="b3-scale">{scaled ? "À l'échelle" : "Plein cadre"}</button>
+        {onImage && <button onClick={(e) => { e.stopPropagation(); onImage(); }} title="Les images du livre (3D, 1re, 4e, à plat), à télécharger" data-testid="b3-img"><IoDownloadOutline size={13} /> Image</button>}</div>
+      <div className="b3-ruler" aria-hidden="true"><i style={{ width: px(50) }} /><span className="mono">5 cm{scaled ? "" : " (agrandi)"}</span></div>
     </div>);
 }
 
@@ -117,6 +125,17 @@ export function PrintStudio({ ms, chapters, author: authorDef, saveMs, onClose, 
       setTimeout(() => { const font2 = C.font || M.jaq?.font || "Cormorant Garamond"; coverPdf({ title: ms.title, dims, html: `<link rel="stylesheet" href="${coverFontHref(font2)}"><style>.pc-g{position:absolute;border:0.3mm dashed #e0245e;pointer-events:none}.pc-g.spine{border-color:#1e88e5}.pc-g.hinge{border:0;background:rgba(30,136,229,.06)}.pc-g.bar{background:#fff;border-color:#333}.pc-g.bar span{font:7pt Arial;position:absolute;left:2mm;top:2mm;color:#333}.pc-lab{position:absolute;bottom:1mm;transform:translateX(-50%);font:7pt Arial;color:#e0245e}</style>` + box.innerHTML });
         root.unmount(); box.remove(); }, 400); });
     toast(guides ? "Le gabarit : pour un illustrateur, avec les coupes, le dos et la place du code-barres" : "Choisis « Enregistrer au format PDF » dans la fenêtre d'impression"); };
+  // les images du livre (PNG) : la 3D, la 1re, la 4e, la couverture à plat
+  const [imgs, setImgs] = useState(null); const [imgSel, setImgSel] = useState("mock");
+  const makeImages = async () => { setImgs("…");
+    try { const font2 = C.font || M.jaq?.font || "Cormorant Garamond"; if (!document.getElementById("pc-font-" + font2.replace(/ /g, "-"))) { const l = document.createElement("link"); l.id = "pc-font-" + font2.replace(/ /g, "-"); l.rel = "stylesheet"; l.href = coverFontHref(font2); document.head.appendChild(l); }
+      const r = await coverImages({ element: <CoverFlat C={C} jaq={M.jaq} dims={dims} title={ms.title} noSpineText />, dims, title: C.title || ms.title || "Sans titre", author: C.author, font: font2, ink: C.ink || M.jaq?.ink || "#f3ecdd", bg: C.bg || M.jaq?.color || "#1d2433", dir: C.spine });
+      const out = {}; for (const k of ["mock", "front", "back", "flat"]) out[k] = await toPngUrl(r[k]); setImgs(out);
+    } catch (e) { setImgs(null); toast("L'image n'a pas pu être créée : " + (e?.message || "erreur")); } };
+  // l'image de couverture : sa taille réelle, pour vérifier les 300 dpi
+  const [imgPx, setImgPx] = useState(null);
+  useEffect(() => { if (!C.img) { setImgPx(null); return; } const im = new Image(); im.onload = () => setImgPx({ w: im.naturalWidth, h: im.naturalHeight }); im.onerror = () => setImgPx(null); im.src = C.img; }, [C.img]);
+  const [dest, setDest] = useState(P.dest || "kdp");
   const flatRef = useRef(null); const [flatK, setFlatK] = useState(0.5);
   useLayoutEffect(() => { const el = flatRef.current; if (!el) return; const fit = () => setFlatK(Math.min((el.clientWidth - 20) / (dims.totalW * MM), (el.clientHeight - 20) / (dims.totalH * MM))); fit(); const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect(); }, [dims.totalW, dims.totalH, tab]);
   return createPortal(
@@ -134,7 +153,7 @@ export function PrintStudio({ ms, chapters, author: authorDef, saveMs, onClose, 
           <button className={tab === "page" ? "on" : ""} onClick={() => setTab("page")} data-testid="pr-tab-page"><IoDocumentTextOutline size={14} /> Une page</button>
         </div>
         <div className="msb-stage" ref={flatRef}>
-          {tab === "3d" && <Book3D C={C} jaq={M.jaq} dims={dims} title={ms.title} paper={P.paper} />}
+          {tab === "3d" && <Book3D C={C} jaq={M.jaq} dims={dims} title={ms.title} paper={P.paper} onImage={makeImages} />}
           {tab === "flat" && <div style={{ width: dims.totalW * MM * flatK, height: dims.totalH * MM * flatK }}><div style={{ transform: `scale(${flatK})`, transformOrigin: "0 0" }}><CoverFlat C={C} jaq={M.jaq} dims={dims} title={ms.title} guides /></div></div>}
           {tab === "page" && <PagePrev P={P} m={m} f={f} font={font} ch={chs[0]} paper={P.paper} />}
         </div>
@@ -182,13 +201,25 @@ export function PrintStudio({ ms, chapters, author: authorDef, saveMs, onClose, 
           <p className="mono msx-lab">LE DOS</p><div className="msx-chips">{chip(C.spine === "fr", "Se lit de bas en haut (France)", () => setCk("spine", "fr"))}{chip(C.spine === "us", "De haut en bas (anglais)", () => setCk("spine", "us"))}</div>
           {!dims.spineText && <p className="msx-m">Moins de 80 pages : pas de texte sur le dos (règle KDP).</p>}
         </>, "flat")}
-        {sec("export", "Les fichiers", "PDF", <>
+        {sec("check", "Prêt pour l'imprimeur", DESTS[dest].n, <PrintCheck dest={dest} setDest={(d) => { setDest(d); setPk("dest", d); }} P={P} n={n} m={m} dims={dims} imgPx={imgPx} C={C} applyMargins={(mm) => setP((x) => ({ ...x, margins: { ...DEF_PRINT.margins, ...(x.margins || {}), ...mm } }))} />)}
+        {sec("export", "Les fichiers", "PDF et images", <>
+          <button className="ax-ghost msx-wide" onClick={makeImages} data-testid="pr-images"><IoDownloadOutline size={15} /> Les images : 3D, 1re, 4e, à plat (PNG)</button>
           <button className="msx-pri msx-wide" onClick={exportInterior}><IoPrintOutline size={16} /> L'intérieur en PDF</button>
           <button className="msx-pri msx-wide" onClick={() => exportCover(false)} data-testid="pr-export-cov"><IoPrintOutline size={16} /> La couverture en PDF</button>
           <button className="ax-ghost msx-wide" onClick={() => exportCover(true)} data-testid="pr-export-gab"><IoGridOutline size={15} /> Le gabarit pour un illustrateur</button>
           <p className="msx-m" style={{ marginTop: 10 }}>Le PDF passe par l'impression de ton navigateur : choisis « Enregistrer au format PDF », sans marges ni en-têtes. Le texte reste net et les polices sont intégrées. Le gabarit montre les coupes, le dos, la charnière et la place du code-barres, aux mesures exactes : c'est le fichier à envoyer à un illustrateur.</p>
         </>)}
       </div>
+      {imgs && <div className="pr-imgs" role="dialog" aria-modal="true" aria-label="Les images du livre" data-testid="pr-imgs" onClick={(e) => { if (e.target === e.currentTarget) setImgs(null); }}>
+        <div className="pr-imgs-box">
+          <header><b>Les images du livre</b><button className="ax-rb msx-ib" onClick={() => setImgs(null)} aria-label="Fermer"><IoClose size={16} /></button></header>
+          {imgs === "…" ? <p className="pr-imgs-wait mono">PHOTOGRAPHIE DE LA COUVERTURE…</p> : <>
+            <div className="msb-seg">{[["mock", "En 3D"], ["front", "La 1re"], ["back", "La 4e"], ["flat", "À plat"]].map(([k, l]) => <button key={k} className={imgSel === k ? "on" : ""} onClick={() => setImgSel(k)} data-testid={`pr-imgs-${k}`}>{l}</button>)}</div>
+            <div className="pr-imgs-view"><img src={imgs[imgSel]} alt={`${ms.title} : ${imgSel}`} /></div>
+            <div className="msx-row2"><button className="msx-pri" onClick={() => downloadUrl(imgs[imgSel], `${(ms.title || "livre").replace(/[^\p{L}\p{N}]+/gu, "-")}-${imgSel}.png`)} data-testid="pr-imgs-dl"><IoDownloadOutline size={16} /> Télécharger le PNG</button></div>
+            <p className="msx-m">Pour tes réseaux, ta Station ou un dossier de presse. Sur téléphone, un appui long sur l'image l'enregistre aussi. La 1re et la 4e sont à 300 dpi, aux mesures exactes du format.</p></>}
+        </div>
+      </div>}
       {imgDlg && <CoverDialog b={{ id: "ms:" + ms.id, title: ms.title, room: "atelier", format: "livre" }} current={C.img} onClose={() => setImgDlg(false)} onSave={(u) => { setImgDlg(false); setCk("img", u || ""); }} />}
     </div>, document.querySelector(".at-root") || document.body);
 }
@@ -201,4 +232,43 @@ function PagePrev({ P, m, f, font, ch, paper }) {
   const pg = (side, html) => <div className="pr-pg" style={{ width: `${f.w}mm`, height: `${f.h}mm`, background: pc, padding: `${m.top}mm ${side === "l" ? m.inner : m.outer}mm ${m.bottom}mm ${side === "l" ? m.outer : m.inner}mm`, font: `${P.pt}pt/${P.lead} ${font}` }}><div className="pr-txt" dangerouslySetInnerHTML={{ __html: html }} /><i className="pr-guide" style={{ inset: `${m.top}mm ${side === "l" ? m.inner : m.outer}mm ${m.bottom}mm ${side === "l" ? m.outer : m.inner}mm` }} /></div>;
   const html = ch ? ch.html : "<p>Ton texte</p>";
   return <div ref={ref} style={{ width: f.w * MM * 2 * k, height: f.h * MM * k }}><div className="pr-spread" style={{ transform: `scale(${k})`, transformOrigin: "0 0" }}>{pg("l", `<h1 class="pr-h1"><small>Chapitre 1</small>${esc(ch?.title || "")}</h1>` + html)}{pg("r", html)}</div></div>;
+}
+
+/* --- prêt pour l'imprimeur : les réglages et la liste de vérifications de chaque imprimeur ---
+   Sources (déc. 2026) : aide KDP (24 pages minimum, 828 maximum selon le format, texte sur le dos dès 80 pages,
+   fond perdu 3,2 mm, marges extérieures 6,4 mm ou 9,6 mm avec fond perdu, petit fond selon le nombre de pages) ;
+   IngramSpark (marges recommandées 13 mm de chaque côté, fond perdu 3 mm, rien d'important à moins de 6,4 mm du bord de la couverture,
+   épaisseur du dos selon leur calculateur). Pour les imprimeurs français, le gabarit de l'imprimeur fait foi. */
+export const DESTS = {
+  kdp: { n: "Amazon KDP", note: "Vend sur Amazon, impression à la demande. ISBN gratuit possible." },
+  ingram: { n: "IngramSpark", note: "Distribue aux librairies et bibliothèques. Marges plus larges recommandées." },
+  fr: { n: "Imprimeur français", note: "CoolLibri, BoD, Lulu, un imprimeur local : demande toujours son gabarit." },
+};
+function PrintCheck({ dest, setDest, P, n, m, dims, imgPx, C, applyMargins }) {
+  const out = P.bleed ? 9.6 : 6.4; const items = [];
+  const ok = (cond, good, bad, fix) => items.push({ ok: !!cond, t: cond ? good : bad, fix });
+  if (dest === "kdp") {
+    ok(n >= 24 && n <= 828, `${n} pages : dans les limites de KDP (24 à 828).`, `${n} pages : KDP imprime de 24 à 828 pages.`);
+    ok(m.inner >= gutterMin(n || 1), `Marge de reliure ${fmtMm(m.inner)} mm (KDP demande ${fmtMm(gutterMin(n || 1))} mm pour ${n} pages).`, `Marge de reliure trop petite : ${fmtMm(gutterMin(n || 1))} mm minimum.`);
+    ok(Math.min(m.top, m.bottom, m.outer) >= out, `Marges extérieures d'au moins ${fmtMm(out)} mm${P.bleed ? " (avec fond perdu)" : ""}.`, `Marges extérieures sous ${fmtMm(out)} mm.`);
+    ok(true, dims.spineText ? "Texte sur le dos : autorisé (80 pages et plus)." : "Moins de 80 pages : le dos reste sans texte, comme KDP le demande.");
+  } else if (dest === "ingram") {
+    const low = Math.min(m.top, m.bottom, m.outer, m.inner);
+    ok(low >= 13, "Marges d'au moins 13 mm de chaque côté, comme IngramSpark le recommande.", `Une marge fait ${fmtMm(low)} mm : IngramSpark recommande 13 mm de chaque côté.`, () => applyMargins({ top: Math.max(13, m.top), bottom: Math.max(13, m.bottom), outer: Math.max(13, m.outer), inner: Math.max(13, m.inner) }));
+    ok(n >= 24, `${n} pages.`, `${n} pages : c'est très court pour un livre broché ; vérifie le minimum dans leur calculateur.`);
+    ok(true, "L'épaisseur du dos dépend de leur papier : compare avec le calculateur de couverture IngramSpark avant d'envoyer.");
+  } else {
+    ok(Math.min(m.top, m.bottom, m.outer) >= 10, "Marges d'au moins 10 mm : confortable chez la plupart des imprimeurs.", "Des marges sous 10 mm : vérifie le gabarit de l'imprimeur.");
+    ok(true, "Fond perdu : 3 mm ici ; certains imprimeurs demandent 5 mm, regarde leur gabarit.");
+  }
+  // communs : l'image de couverture et la couverture elle-même
+  if (C.img) { const need = Math.round(((C.wrap ? dims.totalW : dims.w + dims.bleed) / 25.4) * 300);
+    ok(imgPx && imgPx.w >= need * 0.95, imgPx ? `Image de couverture : ${imgPx.w} px de large, assez pour 300 dpi (${need} px).` : "", imgPx ? `Image de couverture : ${imgPx.w} px de large ; il en faut environ ${need} pour 300 dpi, sinon elle sera floue.` : "Image de couverture : impossible de lire sa taille."); }
+  ok(true, "Couverture : fond perdu de 3,2 mm compris, une seule page (4e, dos, 1re), polices intégrées dans le PDF.");
+  ok(true, "Code-barres : la place de 50,8 × 30,5 mm reste libre en bas à droite de la 4e.");
+  return (<>
+    <div className="msx-chips">{Object.entries(DESTS).map(([k, d]) => <button key={k} className={"msx-chip" + (dest === k ? " on" : "")} onClick={() => setDest(k)} data-testid={`pr-dest-${k}`}>{d.n}</button>)}</div>
+    <p className="msx-m">{DESTS[dest].note}</p>
+    <ul className="pr-check" data-testid="pr-check">{items.filter((x) => x.t).map((x, i) => <li key={i} className={x.ok ? "ok" : "ko"}>{x.ok ? <IoCheckmarkCircle size={15} /> : <IoAlertCircle size={15} />}<span>{x.t}{!x.ok && x.fix && <button className="msx-chip" onClick={x.fix}>Corriger</button>}</span></li>)}</ul>
+  </>);
 }

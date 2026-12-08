@@ -117,3 +117,12 @@
 @keyframes eqfacein{from{opacity:0;transform:translateX(-8px)}}
 .eq-who{display:block;font-size:8.5px;letter-spacing:.2em;margin-bottom:2px}
 @media (prefers-reduced-motion:reduce){.eq-bulle .eq-face{animation:none}}
+
+/* prendre son temps : la pause (toucher la réplique), revenir en arrière, passer */
+.eq-wait.paused{animation-play-state:paused;opacity:.25}
+.eq-ctl{display:flex;align-items:center;gap:4px;padding:0 12px 8px;flex:none}
+.eq-ctl button{width:30px;height:26px;display:grid;place-items:center;background:none;border:1px solid color-mix(in srgb,var(--eqt) 28%,transparent);color:var(--eqt);cursor:pointer;padding:0}
+.eq-ctl button:disabled{opacity:.3;cursor:default}
+.eq-ctl button:hover:not(:disabled){background:color-mix(in srgb,var(--eqt) 12%,transparent)}
+.eq-ctl span{font-size:8.5px;letter-spacing:.2em;color:var(--text-secondary,#999);margin-left:6px}
+@media (max-width:760px){.eqa.docked .eqh-btn{display:none}}
