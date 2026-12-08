@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
 import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadVideo, deleteVideo, uploadAsset, assetUrl, createJournalEntry } from "@/lib/api";
+import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, assetUrl, createJournalEntry } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
 import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/components/nexus/world";
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
@@ -134,6 +134,33 @@ const FilePick = ({ icon, label, present, file, onPick, onRemove, accept, testid
     {(file || present) && onRemove && <button type="button" className="rl-ico" onClick={onRemove} data-testid={removeTestid} aria-label="Retirer"><IoTrashOutline /></button>}
   </div>
 );
+
+// Les planches d'un chapitre : le document (PDF, CBZ, ZIP ou images) part tout de suite et devient des pages
+function PlanchesPick({ cid, ch, i, onPages }) {
+  const [prog, setProg] = useState(null);
+  const n = ch.pages || 0;
+  const envoyer = async (files, mode) => {
+    if (!files?.length) return;
+    setProg(0);
+    try {
+      const r = await uploadPlanches(cid, ch.id, files, mode, (p) => setProg(p));
+      onPages(r.pages); toast.success(`${r.ajoutees} page${r.ajoutees > 1 ? "s" : ""} ajoutée${r.ajoutees > 1 ? "s" : ""} au chapitre ${i + 1}`);
+    } catch (e) { toast.error(e?.response?.data?.detail || "Envoi impossible"); }
+    setProg(null);
+  };
+  if (!cid || !ch.id) return <span className="rl-hint-s">Planches : enregistre d'abord l'œuvre, puis envoie le document du chapitre.</span>;
+  return (
+    <div className="rl-file" data-testid={`editor-chapter-planches-${i}`}>
+      <label className={"rl-btn ghost" + (n ? " set" : "")} title="PDF, CBZ, ZIP ou images">
+        <IoImageOutline /><span>{prog != null ? `Envoi… ${Math.round(prog * 100)} %` : n ? `Planches · ${n} page${n > 1 ? "s" : ""} — en ajouter` : "Planches (PDF, CBZ, images)"}</span>
+        <input type="file" multiple hidden disabled={prog != null} accept=".pdf,.cbz,.zip,image/*" onChange={(e) => { const f = [...(e.target.files || [])]; e.target.value = ""; envoyer(f, "ajouter"); }} />
+      </label>
+      {n > 0 && prog == null && <label className="rl-btn ghost" title="Remplacer toutes les pages du chapitre">Remplacer
+        <input type="file" multiple hidden accept=".pdf,.cbz,.zip,image/*" onChange={(e) => { const f = [...(e.target.files || [])]; e.target.value = ""; envoyer(f, "remplacer"); }} /></label>}
+      {n > 0 && prog == null && <button type="button" className="rl-ico" aria-label="Retirer les planches" onClick={async () => { try { await deletePlanches(cid, ch.id); onPages(0); toast.success("Planches retirées"); } catch (_) { toast.error("Impossible de retirer les planches"); } }}><IoTrashOutline /></button>}
+    </div>
+  );
+}
 
 // Les mondes d'origine qu'on a retirés de la liste (appui long › Retirer) : rangés avec les masqués
 const HID_KEY = "nx-ws-hidden";
@@ -381,6 +408,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
                 <button type="button" className="rl-btn" onClick={() => setWriting({ key: k, i })} data-testid={isCh ? `editor-chapter-write-${i}` : `editor-episode-write-${i}`}><IoCreateOutline /> {u.content ? "Modifier le texte" : "Rédiger"}</button>
                 {isCh && <FilePick icon={<IoMusicalNotes />} label="Musique du chapitre" present={u.has_music} file={chapterFiles[i]} accept="audio/*" testid={`editor-chapter-music-${i}`} removeTestid={`editor-chapter-music-remove-${i}`}
                   onPick={(f) => { setDirty(true); setChapterFiles((cf) => ({ ...cf, [i]: f })); }} onRemove={() => removeChapterMusic(i)} />}
+                {isCh && <PlanchesPick cid={isEdit ? initial.id : null} ch={u} i={i} onPages={(n) => setForm((f) => ({ ...f, chapters: f.chapters.map((c, x) => (x === i ? { ...c, pages: n } : c)) }))} />}
               </div>
             </div>
             <div className="rl-unit-side">
@@ -554,6 +582,12 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             {videoProg.film > 0 && videoProg.film < 100 && <p className="rl-prog"><i style={{ width: `${videoProg.film}%` }} />Envoi… {videoProg.film}%</p>}
           </div>
         )}
+        {form.launch_type === "chapters" && <Field label="Sens de lecture des planches">
+          <select className="rl-in" value={form.sens_lecture || ""} onChange={(e) => set("sens_lecture", e.target.value)} data-testid="editor-sens-lecture">
+            <option value="">BD : de gauche à droite (par défaut)</option>
+            <option value="rtl">Manga : de droite à gauche</option>
+            <option value="vertical">Webtoon : défilement de haut en bas</option>
+          </select></Field>}
         {form.launch_type === "chapters" && UnitList({ k: "chapters" })}
         {form.launch_type === "episodes" && UnitList({ k: "episodes" })}
         {(form.launch_type === "episodes" || form.launch_type === "film") && (

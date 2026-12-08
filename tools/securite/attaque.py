@@ -410,6 +410,35 @@ if atok:
         return await server.db_brute.creations.count_documents({"station":{"$exists":False}})
     chk("Plateforme : toute donnée porte sa Station",anyio.run(compte)==0)
 
+# 33 Planches : un manga envoyé en PDF ou en CBZ se lit page à page ; un chapitre payant ne laisse sortir aucune page
+if atok:
+    import io as _io,zipfile as _zf,pymupdf as _pm
+    from PIL import Image as _Im
+    async def mkpl():
+        await db.creations.insert_one({"id":"manga1","title":"Manga","category":"manga","is_paid":True,"free_chapters":1,"order":20,"launch_type":"chapters","sens_lecture":"rtl",
+            "chapters":[{"id":"m1","title":"Un","content":""},{"id":"m2","title":"Deux","content":""}]})
+    anyio.run(mkpl)
+    d=_pm.open();[d.new_page(width=400,height=600).insert_text((40,80),f"Page {i+1}",fontsize=30) for i in range(3)];pdf=d.tobytes()
+    r=c.post("/api/creations/manga1/chapters/m1/planches",files=[("files",("tome1.pdf",pdf,"application/pdf"))],headers=A);chk(f"Planches : un PDF devient 3 pages ({r.status_code})",r.status_code==200 and r.json().get("pages")==3)
+    zb=_io.BytesIO();z=_zf.ZipFile(zb,"w")
+    for n in ("p10.png","p2.png","p1.png"):
+        ib=_io.BytesIO();_Im.new("RGB",(300,450),(int(n[1:-4])*20,0,0)).save(ib,"PNG");z.writestr("chap/"+n,ib.getvalue())
+    z.writestr("__MACOSX/._p1.png",b"x");z.writestr("lisez-moi.txt",b"x");z.close()
+    r=c.post("/api/creations/manga1/chapters/m2/planches",files=[("files",("ch2.cbz",zb.getvalue(),"application/zip"))],headers=A);chk(f"Planches : une archive CBZ donne ses images seules, dans l'ordre naturel ({r.status_code})",r.status_code==200 and r.json().get("pages")==3)
+    r=c.post("/api/creations/manga1/chapters/m2/planches",files=[("files",("x.exe",b"MZ\x90\x00","application/octet-stream"))],headers=A);chk(f"Planches : un fichier qui n'est ni PDF, ni archive, ni image est refusé ({r.status_code})",r.status_code==400)
+    r=c.post("/api/creations/manga1/chapters/m1/planches",files=[("files",("t.pdf",pdf,"application/pdf"))],headers={"Authorization":f"Bearer {tok}"});chk(f"Planches : seul l'artiste envoie des pages ({r.status_code})",r.status_code==403)
+    j=c.post("/api/creations/manga1/chapters/m1/planches/lien").json();chk("Planches : le chapitre gratuit se lit sans compte, dans son sens",j.get("sens")=="rtl" and len(j.get("pages",[]))==3)
+    r=c.get(j["pages"][0]["url"]);chk(f"Planches : la page arrive en image légère ({r.status_code})",r.status_code==200 and r.headers.get("content-type")=="image/webp")
+    r=c.post("/api/creations/manga1/chapters/m2/planches/lien");chk(f"Planches : le chapitre payant reste fermé sans achat ({r.status_code})",r.status_code==403)
+    ja=c.post("/api/creations/manga1/chapters/m2/planches/lien",headers=A).json()
+    pid=ja["pages"][0]["url"].split("/planches/")[1].split("?")[0]
+    r=c.get(f"/api/creations/manga1/planches/{pid}");chk(f"Planches : une page payante sans lien signé est refusée ({r.status_code})",r.status_code==403)
+    r=c.get(f"/api/creations/manga1/planches/{pid}?"+j["pages"][0]["url"].split("?")[1]);chk(f"Planches : le lien d'un chapitre gratuit n'ouvre pas un chapitre payant ({r.status_code})",r.status_code==403)
+    g=c.get("/api/creations/manga1").json();chk("Planches : un chapitre verrouillé ne montre que son nombre de pages",g["chapters"][1]["planches"]==[] and g["chapters"][1]["pages"]==3)
+    full=c.get("/api/creations/manga1",headers=A).json();full["chapters"][0]["planches"]=["piege"];full["chapters"][1]["planches"]=[]
+    r=c.put("/api/creations/manga1",json=full,headers=A);g=c.get("/api/creations/manga1",headers=A).json()
+    chk(f"Planches : enregistrer l'œuvre ne touche jamais aux pages ({r.status_code})",r.status_code==200 and len(g["chapters"][0]["planches"])==3 and "piege" not in g["chapters"][0]["planches"] and len(g["chapters"][1]["planches"])==3)
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

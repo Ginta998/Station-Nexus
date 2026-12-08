@@ -52,7 +52,7 @@ Aujourd'hui, le code est fait pour **une** Station : une base de données, un r�
 ## Ce qu'on pourra faire, une fois tout ça en place
 - **La bibliothèque façon Steam** : sur le Marketplace, les artistes qu'on suit, avec leurs nouveautés visibles.
 - **Le Voyage entre Stations** : visas, coulisses partagées, création à plusieurs (banc d'essai : le terminal avec Rei).
-- **La liseuse de planches** : mangas de droite à gauche, BD de gauche à droite, webtoons en défilement, double page sur grand écran (banc d'essai à venir).
+- **La lecture des planches** (faite en 1.7.4) : l'artiste envoie le PDF, le CBZ ou les images d'un chapitre ; mangas de droite à gauche, BD de gauche à droite, webtoons en défilement, double page sur grand écran.
 - **Les ventes croisées** : un lecteur d'une Station découvre les œuvres d'une autre, et l'artiste qui l'a amené peut toucher une part (à décider).
 - **Un seul compte, un seul passeport** : abonnements, achats et visas réunis, quelle que soit la Station.
 - **Les collaborations payées** : une œuvre créée à plusieurs partage automatiquement ses ventes entre ses auteurs (Stripe Connect le permet).

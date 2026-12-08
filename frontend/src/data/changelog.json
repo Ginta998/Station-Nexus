@@ -1,6 +1,25 @@
 {
- "version": "1.7.3",
+ "version": "1.7.4",
  "patches": [
+  {
+   "v": "1.7.4",
+   "date": "2026-12-08",
+   "title": "Lire un manga comme un livre",
+   "groups": {
+    "Nouveau": [
+     "Les planches : dans l'éditeur, chaque chapitre accepte un document (PDF, CBZ, ZIP ou images). Chaque page devient une image légère, dans l'ordre naturel des fichiers.",
+     "Le sens de lecture de l'œuvre : BD de gauche à droite, manga de droite à gauche (le bord gauche avance, la double page commence à droite), webtoon en défilement.",
+     "La lecture des planches : double page sur grand écran, glisser le doigt ou toucher le bord pour tourner, double toucher et pincer pour zoomer, les flèches du clavier dans le sens de l'œuvre, les pages suivantes chargées d'avance, et la reprise à la bonne page.",
+     "La pesée de la Station compte aussi les planches."
+    ],
+    "Banc d'essai": [
+     "Le terminal du Voyage est redessiné : une baie sur une planète géante, le tableau des départs, le guichet vitré de Rei, et 8 Stations de test qu'on visite vraiment selon son visa (œuvres, notes, coulisses, table commune)."
+    ],
+    "Sécurité": [
+     "Une page d'un chapitre payant ne sort jamais sans les mêmes vérifications que le texte : liens signés pour le lecteur, qui expirent ; enregistrer l'œuvre ne peut pas modifier les pages ; seuls PDF, archives d'images et images sont acceptés. 217 attaques sur 217 repoussées."
+    ]
+   }
+  },
   {
    "v": "1.7.3",
    "date": "2026-12-08",

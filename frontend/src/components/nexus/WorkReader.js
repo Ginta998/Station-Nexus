@@ -6,6 +6,7 @@ import { useApp } from "@/context/AppContext";
 import { chapterAudioUrl, readingAudioUrl, mediaUrl, hit } from "@/lib/api";
 import { markDone } from "@/lib/shelf";
 import PassageLayer from "@/components/nexus/PassageLayer";
+import PlancheReader, { aPlanches } from "@/components/nexus/PlancheReader";
 import { blocksToHtml } from "@/lib/blocks";
 import { useRadio, RadioEngine, artOf } from "@/components/atelier/Radio";
 import { IoPause, IoPlay, IoPlaySkipForward, IoChevronUp, IoMusicalNotes } from "react-icons/io5";
@@ -90,7 +91,12 @@ function useAudioClock(a, on) {
 }
 
 const filigraneName = () => { try { const p = JSON.parse(localStorage.getItem("sx_profile") || "null"); return (p?.name || "LECTEUR").toUpperCase().slice(0, 24); } catch (_) { return "LECTEUR"; } };
-export default function WorkReader({ item, entry, unitKey = "chapters", catLabel, format = "livre", look, cover, startUnit = null, resume = false, locked, onClose, next, nextCover, onNext, onComment, onEditUnit, noPdf = true }) {
+// Un manga, une BD ou un webtoon envoyé en planches se lit page à page, dans son sens ; le reste, en livre
+export default function WorkReader(props) {
+  if (!props.entry && aPlanches(props.item)) return <PlancheReader {...props} />;
+  return <WorkReaderLivre {...props} />;
+}
+function WorkReaderLivre({ item, entry, unitKey = "chapters", catLabel, format = "livre", look, cover, startUnit = null, resume = false, locked, onClose, next, nextCover, onNext, onComment, onEditUnit, noPdf = true }) {
   const [ended, setEnded] = useState(false); // fin de l'œuvre : écran de fin et œuvre suivante
   const { playReadingUrl, toggleReadingUrl, pauseReading, resumeReading, endReading, isPlaying, playingId, getReadingAudio, musicVolume, setMusicVolume } = useApp();
   const built = useMemo(() => (entry ? { book: bookOfEntry(entry), map: [0] } : bookOfCreation(item, { unitKey, catLabel, format, locked, look })), [item, entry, unitKey, catLabel, format, look]); // eslint-disable-line react-hooks/exhaustive-deps

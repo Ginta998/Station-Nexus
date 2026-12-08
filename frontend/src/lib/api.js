@@ -117,6 +117,13 @@ export const uploadChapterAudio = (cid, chid, file) => {
   return api.post(`/creations/${cid}/chapters/${chid}/audio`, fd).then((r) => r.data);
 };
 export const deleteChapterAudio = (cid, chid) => api.delete(`/creations/${cid}/chapters/${chid}/audio`).then((r) => r.data);
+// Les planches d'un chapitre (manga, BD, webtoon) : envoi du document, liens de lecture signés
+export const uploadPlanches = (cid, chid, files, mode = "ajouter", onProg) => {
+  const fd = new FormData(); [...files].forEach((f) => fd.append("files", f)); fd.append("mode", mode);
+  return api.post(`/creations/${cid}/chapters/${chid}/planches`, fd, { timeout: 0, onUploadProgress: (e) => onProg?.(e.total ? e.loaded / e.total : 0) }).then((r) => r.data);
+};
+export const deletePlanches = (cid, chid) => api.delete(`/creations/${cid}/chapters/${chid}/planches`).then((r) => r.data);
+export const plancheLinks = (cid, chid) => api.post(`/creations/${cid}/chapters/${chid}/planches/lien`).then((r) => r.data);
 export const chapterAudioUrl = (cid, chid) => `${API}/creations/${cid}/chapters/${chid}/audio`;
 
 // inline media assets (images + music cues placed inside chapters)

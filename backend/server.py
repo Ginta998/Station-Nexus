@@ -23,6 +23,7 @@ import secrets
 import html as _html
 from pwdlib import PasswordHash
 from sentinelle import build_sentinel
+from planches import build_planches  # noqa: E402
 from remparts import build_remparts, sign_link, check_link, watermark_html
 from tour import build_tour
 import garde
@@ -184,6 +185,8 @@ class Chapter(BaseModel):
     early_tier: Optional[str] = ""  # palier minimum pour l'avant-première ("" = tout abonné actif)
     early: bool = False             # calculé : visible en avant-première pour ce visiteur
     locked: bool = False        # computed: chapter requires purchase/subscription (content stripped)
+    planches: List[str] = []    # les pages d'un manga, d'une BD ou d'un webtoon (planches.py) ; seul l'envoi les change
+    pages: int = 0              # leur nombre, visible même quand le chapitre est verrouillé
 
 
 class Embed(BaseModel):
@@ -197,6 +200,7 @@ class Creation(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     title: str
     kanji: Optional[str] = ""
+    sens_lecture: Optional[str] = ""  # planches : ltr (BD), rtl (manga), vertical (webtoon)
     category: str
     tagline: Optional[str] = ""
     synopsis: Optional[str] = ""
@@ -278,6 +282,7 @@ LICENSES = {"tous-droits", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa", "cc-b
 class CreationInput(BaseModel):
     title: str
     kanji: Optional[str] = ""
+    sens_lecture: Optional[str] = ""
     category: str
     tagline: Optional[str] = ""
     synopsis: Optional[str] = ""
@@ -903,6 +908,7 @@ def _gate_creation(doc: dict, has_access: bool, owned: bool) -> dict:
             ch["locked"] = True
             ch["content"] = ""
             ch["image"] = ""
+            ch["planches"] = []
     # Film/reader creations without free chapters are fully locked
     doc["locked"] = True
     if doc.get("launch_type") == "chapters" and free_n > 0:
@@ -921,7 +927,7 @@ async def _viewer_minor(uid: Optional[str]) -> bool:
 def _strip_adult(doc: dict) -> dict:
     """Une œuvre 18+ vue par un compte mineur : rien de son contenu ne part (ni texte, ni vidéo, ni lien)."""
     for ch in (doc.get("chapters") or []):
-        ch["content"] = ""; ch["image"] = ""; ch["locked"] = True
+        ch["content"] = ""; ch["image"] = ""; ch["locked"] = True; ch["planches"] = []
     for ep in (doc.get("episodes") or []):
         for k in ("url", "content", "description", "image"):
             if k in ep:
@@ -1093,6 +1099,8 @@ async def get_creation_bg(cid: str):
 @api_router.post("/creations", response_model=Creation, status_code=201)
 async def create_creation(payload: CreationInput, _admin=Depends(require_admin)):
     obj = Creation(**payload.model_dump())
+    for c in obj.chapters or []:  # une œuvre neuve n'a pas encore de planches : elles arrivent par leur envoi
+        c.planches, c.pages = [], 0
     await db.creations.insert_one(obj.model_dump())
     return obj
 
@@ -1145,6 +1153,11 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
         for k in PROTECTED_CONTENT_FIELDS:
             if not data.get(k) and old.get(k):
                 data[k] = old[k]
+    pl = {c.get("id"): (c.get("planches") or [], int(c.get("pages") or 0)) for c in (old.get("chapters") or [])}
+    for c in data.get("chapters") or []:  # les planches ne changent que par leur envoi (planches.py)
+        c["planches"], c["pages"] = pl.get(c.get("id"), ([], 0))
+    if data.get("sens_lecture") not in ("", "ltr", "rtl", "vertical"):
+        data["sens_lecture"] = ""
     data["updated_at"] = now_iso()
     await db.creations.update_one({"id": cid}, {"$set": data})
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
@@ -1161,6 +1174,7 @@ async def delete_creation(cid: str, _admin=Depends(require_admin)):
     await db.chapter_media.delete_many({"creation_id": cid})
     await db.media_assets.delete_many({"creation_id": cid})
     await db.film_media.delete_many({"creation_id": cid})
+    await db.planches.delete_many({"creation_id": cid})
     await db.comments.delete_many({"creation_id": cid})
     return {"ok": True}
 
@@ -3973,6 +3987,7 @@ from voyage import build_voyage  # noqa: E402
 api_router.include_router(build_voyage(db, require_admin, get_current_user))  # l'artefact Voyage : visas, cartes de résident, Atelier en visite  # la tour › Vision : les documents du projet (admin seul)  # le registre des licences (preuves des termes d'origine)
 from stations import build_stations  # noqa: E402
 api_router.include_router(build_stations(db, require_plateforme))  # le registre des Stations (recherche, destinations du Voyage)
+api_router.include_router(build_planches(db, require_admin, _optional_uid, _user_has_access, _admin_ici, _viewer_minor, _hide_unreleased, _member_tier, _site_tiers))  # lire un manga, une BD, un webtoon
 app.include_router(api_router)
 
 # CORS : origines explicites (plus de "*" avec credentials). En prod, définir CORS_ORIGINS

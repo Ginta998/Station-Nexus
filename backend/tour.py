@@ -115,7 +115,7 @@ def build_tour(db, require_admin, note, client_ip):
     # Ce que pèse la Station : de quoi caler les quotas sur des chiffres réels, pas sur une estimation.
     NOMS = {"media": "Musiques d'ambiance", "media_assets": "Images importées", "creations": "Œuvres (textes, couvertures)",
             "journal_entries": "Journal de bord", "journal_files": "Fichiers du journal", "settings": "Réglages et décors",
-            "atelier": "Atelier", "film_media": "Vidéos (fiches)"}
+            "atelier": "Atelier", "film_media": "Vidéos (fiches)", "planches": "Planches (mangas, BD, webtoons)"}
 
     async def poids(nom):
         c = db[nom]
