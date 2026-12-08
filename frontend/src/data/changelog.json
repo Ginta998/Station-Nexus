@@ -1,6 +1,27 @@
 {
- "version": "1.5.1",
+ "version": "1.5.2",
  "patches": [
+  {
+   "v": "1.5.2",
+   "date": "2026-12-08",
+   "title": "Le temps de lire, un Manuscrit prêt pour l'imprimeur, et une Équipe qui se dispute (un peu)",
+   "groups": {
+    "Nouveau": [
+     "Manuscrit : les images du livre en PNG (le livre en 3D, la 1re, la 4e et la couverture à plat), pour tes réseaux ou ton dossier de presse.",
+     "Manuscrit : « Prêt pour l'imprimeur », avec les réglages et la liste de vérifications d'Amazon KDP, d'IngramSpark ou d'un imprimeur français (marges, pages, image à 300 dpi, code-barres).",
+     "L'Équipe : dix-neuf nouveaux events, avec de vraies frictions (Sayuri et Rei sur les Soutes, Sayuri et Élise sur le passé, Inès et Mina sur la façon de découvrir) qui se réparent par des gestes, et six nouvelles scènes secrètes.",
+     "Trente nouveaux conseils : écriture, vente et communauté, sécurité."
+    ],
+    "Amélioré": [
+     "Les bulles laissent le temps de lire : la suite attend selon la longueur de la réplique, toucher la réplique met en pause, et deux petits boutons permettent de revenir en arrière ou de passer.",
+     "Le livre en 3D est maintenant à l'échelle : un poche paraît vraiment plus petit qu'un grand format (une règle de 5 cm donne la mesure). « Plein cadre » agrandit pour voir les détails.",
+     "L'annonce de Rei quand un artefact arrive utilise la même bulle que le reste de l'Équipe (nom et rôle lisibles) et ne cache plus son icône. Sur téléphone, Rei n'apparaît plus deux fois."
+    ],
+    "Corrigé": [
+     "Des kanji décoratifs retirés des titres et des étiquettes (recherche, archives, Focus, confirmations, Alexandrie)."
+    ]
+   }
+  },
   {
    "v": "1.5.1",
    "date": "2026-12-08",
