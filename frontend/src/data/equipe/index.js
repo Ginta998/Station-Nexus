@@ -23,14 +23,15 @@ export const EQUIPE = {
 // D'anciens artistes qui ont donné leur nom pour ne plus avoir mal. Ce qui reste a faim : ils aspirent les noms, la couleur et le temps
 // des autres (sans manger, ils s'effaceraient). Ça ne remplit jamais. Ils rient et pleurent en même temps, et ceux qu'ils vident deviennent comme eux.
 // Ils ont perdu leur couleur : visages 1-bit, vides, qui respirent (equipe.css : .eq-ennemi). Ils viennent en personne, jamais à l'oreillette.
+// L'Ordre de la Rature : leurs noms disent ce qu'ils sont devenus (comme les Cénobites). Le but commun : l'Œuvre Grise (voir rature.js).
 // Chacun est lié aux autres, et à une personne de l'Équipe (voir le doc « Les Effaceurs » du projet).
 export const ENNEMIS = {
-  sans_signature: { id: "sans_signature", nom: "L'Homme sans signature", role: "Effaceur · le premier", couleur: "#f2f2f2", mono: "n10", ennemi: true },
-  collectionneuse: { id: "collectionneuse", nom: "La Collectionneuse", role: "Effaceuse", couleur: "#d8d8d8", mono: "n02", ennemi: true },
-  archiviste: { id: "archiviste", nom: "L'Archiviste", role: "Effaceur", couleur: "#bdbdbd", mono: "n08", ennemi: true },
-  chapeau: { id: "chapeau", nom: "L'homme au chapeau", role: "Effaceur", couleur: "#9e9e9e", mono: "n07", ennemi: true },
-  relieur: { id: "relieur", nom: "Le Relieur", role: "Effaceur", couleur: "#cfcfcf", mono: "n05", ennemi: true },
-  sans_couleur: { id: "sans_couleur", nom: "Le garçon sans couleur", role: "Vidé, presque Effaceur", couleur: "#c9c9c9", mono: "n12", ennemi: true },
+  sans_signature: { id: "sans_signature", nom: "Blanc-Seing", role: "Effaceur · le premier · autrefois l'Homme sans signature", couleur: "#f2f2f2", mono: "n10", ennemi: true },
+  collectionneuse: { id: "collectionneuse", nom: "Sous-Verre", role: "Effaceuse · autrefois la Collectionneuse", couleur: "#d8d8d8", mono: "n02", ennemi: true },
+  archiviste: { id: "archiviste", nom: "La Fente", role: "Effaceur · autrefois l'Archiviste", couleur: "#bdbdbd", mono: "n08", ennemi: true },
+  chapeau: { id: "chapeau", nom: "Le Creux", role: "Effaceur · autrefois une Sentinelle", couleur: "#9e9e9e", mono: "n07", ennemi: true },
+  relieur: { id: "relieur", nom: "Bouche-Cousue", role: "Effaceur · autrefois le Relieur d'Alexandrie", couleur: "#cfcfcf", mono: "n05", ennemi: true },
+  sans_couleur: { id: "sans_couleur", nom: "Petit-Gris", role: "Vidé, presque Effaceur · le garçon sans couleur", couleur: "#c9c9c9", mono: "n12", ennemi: true },
 };
 Object.assign(EQUIPE, ENNEMIS);
 // leurs visages : 7 humeurs, et pour chacune la bouche ouverte (_p, quand elle parle) et les yeux fermés (_b, quand elle cligne)

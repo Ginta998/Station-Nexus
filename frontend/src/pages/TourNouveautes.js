@@ -1,0 +1,57 @@
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { useApp } from "@/context/AppContext";
+import { INCURSIONS } from "@/data/equipe/incursions";
+import { EQUIPE, faceUrl } from "@/data/equipe";
+import { mem, memSave } from "@/components/equipe/memoire";
+import CHANGELOG from "@/data/changelog.json";
+
+// Tour › Nouveautés : essayer tout de suite ce qu'on vient d'ajouter, comme l'artiste ou comme un visiteur le vivra,
+// sans attendre l'heure, le jour ou la quête qui le déclenche. Les essais ne comptent pas dans la progression.
+const ss = (o) => { try { Object.entries(o).forEach(([k, v]) => (v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v))); } catch (_) { /* rien */ } };
+
+export default function TourNouveautes({ go }) {
+  const nav = useNavigate(); const { setSpectator } = useApp();
+  const p = CHANGELOG.patches?.[0];
+  const vivre = (id, { vite = false, visiteur = false, ines = false } = {}) => {
+    ss({ "nx-inc-force": id, "nx-inc-test": "1", "nx-inc-vite": vite ? "1" : null, "nx-inc-ouvrir": ines ? "1" : null });
+    const m = mem(); if (m.inc) delete m.inc[id]; if (m.incB) m.incB = null; m.incS = 0; memSave(m);
+    setSpectator?.(visiteur);
+    nav("/");
+    if (visiteur) toast("Vue visiteur : la Station est normale, rien ne se décolore. Reviens en mode artiste depuis le menu.");
+  };
+  const absence = () => { ss({ "nx-inc-absence": "1", "nx-inc-test": "1", "nx-inc-force": null }); const m = mem(); m.incJ = null; m.incS = 0; memSave(m); setSpectator?.(false); nav("/"); };
+  const remise = () => { const m = mem(); ["inc", "incJ", "incG", "incS", "incB", "incN"].forEach((k) => delete m[k]); memSave(m); ss({ "nx-inc-force": null, "nx-inc-test": null, "nx-inc-vite": null, "nx-inc-absence": null, "nx-inc-ouvrir": null }); toast.success("Incursions remises à zéro"); };
+  return (
+    <div className="tn" data-testid="tour-nouveautes">
+      <header className="tn-hero"><small>// NOUVEAUTÉS · VERSION {CHANGELOG.version}</small><h2>{p?.title || "Ce qui vient d'arriver"}</h2>
+        <p>Chaque nouveauté s'essaie d'ici, telle que l'artiste ou un visiteur la vivra, sans attendre son heure. Les essais ne comptent pas dans tes quêtes.</p></header>
+
+      <section className="tn-sec"><h3><span>01</span>Les incursions des Effaceurs</h3>
+        <p className="tn-lead">L'Effaceur arrive dans ta Station. Le panneau d'essai (en pointillés) te permet de faire les gestes sans rien créer pour de vrai.</p>
+        <div className="tn-grid">{INCURSIONS.map((x) => (
+          <div key={x.id} className="tn-card" data-testid={`tn-${x.id}`}>
+            <div className="tn-face"><img src={faceUrl(x.ennemi)} alt="" /></div>
+            <div className="tn-txt"><b>{EQUIPE[x.ennemi]?.nom}</b><small>{EQUIPE[x.ennemi]?.role}</small><em>Vient {x.horaire}.</em></div>
+            <div className="tn-acts">
+              <button className="tc-btn pri" onClick={() => vivre(x.id)} data-testid={`tn-vivre-${x.id}`}>Vivre comme l'artiste</button>
+              <button className="tc-btn" onClick={() => vivre(x.id, { vite: true })} data-testid={`tn-vite-${x.id}`}>En accéléré (jusqu'au trou noir)</button>
+              <button className="tc-btn" onClick={() => vivre(x.id, { ines: true })} data-testid={`tn-ines-${x.id}`}>Il entre dans la bulle d'Inès</button>
+              <button className="tc-btn" onClick={() => vivre(x.id, { visiteur: true })} data-testid={`tn-visiteur-${x.id}`}>Voir comme un visiteur</button>
+            </div>
+          </div>))}</div>
+        <div className="tc-acts"><button className="tc-btn" onClick={absence} data-testid="tn-absence">Simuler dix jours d'absence</button><button className="tc-btn" onClick={remise} data-testid="tn-remise">Remettre les incursions à zéro</button></div>
+      </section>
+
+      <section className="tn-sec"><h3><span>02</span>La tour aux couleurs du Nexus Shop</h3>
+        <p className="tn-lead">Le bouton Apparence, en haut à droite : les six couleurs du Shop et de la Marketplace. Le choix vaut pour les trois.</p></section>
+
+      <section className="tn-sec"><h3><span>03</span>La page Dev, ici</h3>
+        <p className="tn-lead">Rei explique la Station, avec les notes de version, le backlog et la carte.</p>
+        <div className="tc-acts"><button className="tc-btn" onClick={() => go?.("dev")}>Ouvrir l'onglet Dev</button></div></section>
+
+      {p && <section className="tn-sec"><h3><span>04</span>Les notes de la version {p.v}</h3>
+        {Object.entries(p.groups || {}).map(([g, l]) => <div key={g} className="tn-notes"><b>{g}</b><ul>{l.map((t, i) => <li key={i}>{t}</li>)}</ul></div>)}</section>}
+    </div>
+  );
+}

@@ -191,3 +191,17 @@
 .tc-apc span i{width:10px;height:10px}.tc-apc span i:last-child{width:16px;height:16px;border-radius:50%}
 .tc-apc small{display:block;margin-top:5px;font:500 9px/1.35 var(--font-mono);letter-spacing:.06em;color:var(--text-secondary);text-transform:uppercase}
 @media (max-width:640px){.tc-appb b{display:none}}
+/* Tour › Nouveautés */
+.tn-hero{padding:18px;margin-bottom:14px;background:var(--bg-secondary);border:1px solid rgba(var(--tc-ink-rgb),.14);clip-path:var(--tc-cut)}
+.tn-hero small{font:500 10.5px/1 var(--font-mono);letter-spacing:.18em;color:var(--brand)}
+.tn-hero h2{margin:8px 0 6px;font-family:var(--font-display);font-weight:400;font-size:clamp(18px,3vw,26px);text-transform:uppercase;letter-spacing:.04em}
+.tn-hero p,.tn-lead{margin:0;color:var(--text-secondary);font-size:14px;line-height:1.6;max-width:70ch}
+.tn-sec{margin:18px 0 6px}.tn-sec h3{display:flex;gap:10px;align-items:baseline;margin:0 0 6px;font-family:var(--font-display);font-weight:400;font-size:14px;letter-spacing:.1em;text-transform:uppercase}
+.tn-sec h3 span{font:500 11px var(--font-mono);color:var(--brand)}
+.tn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:12px 0}
+.tn-card{display:grid;grid-template-columns:72px 1fr;gap:10px 12px;padding:12px;background:var(--bg-secondary);border:1px solid rgba(var(--tc-ink-rgb),.14);clip-path:var(--tc-cut)}
+.tn-face{width:72px;height:72px;background:#050505;overflow:hidden}.tn-face img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:grayscale(1) contrast(1.2);animation:eqRespire 4.2s ease-in-out infinite}
+.tn-txt{display:flex;flex-direction:column;gap:2px;min-width:0}.tn-txt b{font-family:var(--font-display);font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+.tn-txt small{font:500 10.5px/1.4 var(--font-mono);color:var(--text-secondary)}.tn-txt em{font-style:normal;font-size:12.5px;color:var(--text-secondary)}
+.tn-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.tn-acts .tc-btn{padding:8px 10px;font-size:10.5px}
+.tn-notes{margin:10px 0}.tn-notes b{font:500 11px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}.tn-notes ul{margin:6px 0;padding-left:18px;font-size:14px;line-height:1.6}

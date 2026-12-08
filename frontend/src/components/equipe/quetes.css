@@ -66,3 +66,31 @@
 @keyframes incFroid{0%,100%{opacity:.7}50%{opacity:1}}
 .inc-voile:not(.fin)::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 15% 85%,rgba(0,0,0,.35),transparent 55%);animation:incFroid 7s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.inc,.inc-voile,.inc-voile::after,.inc-f img,.inc-f::after,.inc::before,.inc-asp{animation:none!important}}
+/* l'escalade (façon SOMA) : st1, l'image se déchire par bandes ; st2, un trou noir s'ouvre et grandit, sans jamais tout couvrir */
+.inc-voile.st1::before,.inc-voile.st2::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 37px,rgba(0,0,0,.001) 37px 41px,transparent 41px 113px);
+  -webkit-backdrop-filter:invert(1) contrast(1.6);backdrop-filter:invert(1) contrast(1.6);
+  -webkit-mask:linear-gradient(transparent 0 30%,#000 30% 33%,transparent 33% 61%,#000 61% 62.5%,transparent 62.5% 84%,#000 84% 86%,transparent 86%);mask:linear-gradient(transparent 0 30%,#000 30% 33%,transparent 33% 61%,#000 61% 62.5%,transparent 62.5% 84%,#000 84% 86%,transparent 86%);
+  opacity:0;animation:incDechire 5.3s steps(1,end) infinite}
+.inc-voile.st2::before{animation-duration:2.9s}
+@keyframes incDechire{0%,80%,100%{opacity:0;translate:0 0}81%{opacity:1;translate:-14px 0}83%{opacity:1;translate:9px 0}85%{opacity:0}92%{opacity:1;translate:0 -6px}93%{opacity:0}}
+.inc-trou{position:fixed;left:min(34vw,420px);top:48vh;z-index:9989;width:0;height:0;pointer-events:none}
+.inc-trou i{position:absolute;left:0;top:0;width:var(--d,8vmin);height:var(--d,8vmin);translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(circle,#000 0 38%,rgba(0,0,0,.92) 46%,rgba(0,0,0,.35) 60%,transparent 70%);
+  -webkit-backdrop-filter:blur(3px) saturate(0);backdrop-filter:blur(3px) saturate(0);
+  box-shadow:0 0 60px 20px rgba(0,0,0,.45);animation:incTrou 50s cubic-bezier(.2,0,.1,1) forwards,incTourne 6s linear infinite}
+.inc-trou i::after{content:"";position:absolute;inset:-18%;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.08),transparent 30%,rgba(255,255,255,.05),transparent 60%);filter:blur(4px)}
+@keyframes incTrou{from{width:4vmin;height:4vmin}to{width:52vmin;height:52vmin}}
+@keyframes incTourne{to{rotate:360deg}}
+.inc.st1 .inc-f img{animation-duration:2.4s,3s}.inc.st2{rotate:-2.6deg}
+.inc-essai{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;border:1px dashed rgba(255,255,255,.25)}
+.inc-essai small{width:100%;font-size:9px!important}
+.inc-essai button{padding:4px 7px;background:none;border:1px solid rgba(255,255,255,.3);color:#ececec;font:500 10px/1 "JetBrains Mono",monospace;cursor:pointer}
+/* la bulle de l'Équipe quand un Effaceur est entré dedans */
+.eq-bulle.envahie{animation:eqEnvahie 7s ease-in-out infinite}
+.eq-bulle.envahie::after{content:"";position:absolute;right:18%;top:38%;width:46px;height:46px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#000 0 40%,rgba(0,0,0,.5) 55%,transparent 70%);box-shadow:0 0 30px 10px rgba(0,0,0,.35);animation:incTourne 5s linear infinite}
+.eq-bulle.envahie.st2::after{width:110px;height:110px}
+.eq-bulle.envahie .eq-say{animation:eqGlisse 9s steps(1,end) infinite}
+@keyframes eqEnvahie{0%,100%{filter:saturate(.55)}50%{filter:saturate(.2) contrast(1.1)}}
+@keyframes eqGlisse{0%,90%,100%{translate:0 0;filter:none}91%{translate:3px 0;filter:blur(.6px)}92%{translate:-2px 0}}
+@media (prefers-reduced-motion:reduce){.inc-voile::before,.inc-trou i,.eq-bulle.envahie,.eq-bulle.envahie::after,.eq-bulle.envahie .eq-say{animation:none!important}.inc-trou i{width:30vmin;height:30vmin}}

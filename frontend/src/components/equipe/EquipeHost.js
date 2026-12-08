@@ -24,15 +24,16 @@ export default function EquipeHost() {
   const { data: all = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
   // ce qui vient de sortir : Inès le dit aux visiteurs (une fois chaque sortie) et les y emmène
   const { data: sorties, isFetched: sortiesLues } = useQuery({ queryKey: ["sorties"], queryFn: () => api.get("/sorties").then((r) => r.data), staleTime: 5 * 60e3, retry: 0, enabled: !isAdmin });
-  const [ctxKey, setCtxKey] = useState(null); const [open, setOpen] = useState(false); const [say, setSay] = useState(null); const [mood, setMood] = useState({ expr: "neutre", talking: false });
+  const [ctxKey, setCtxKey] = useState(null); const [ouv, setOuv] = useState(0); const [open, setOpen] = useState(false); const [say, setSay] = useState(null); const [mood, setMood] = useState({ expr: "neutre", talking: false });
   const [entered, setEntered] = useState(() => { try { return sessionStorage.getItem("sx_entered") === "1"; } catch { return true; } });
   const [hidden, setHidden] = useState(() => { try { return localStorage.getItem("sx_cb_hidden") === "1"; } catch { return false; } });
   useEffect(() => {
     const e = () => setEntered(true); const c = (ev) => setCtxKey(ev.detail || null); const p = () => setHidden(localStorage.getItem("sx_cb_hidden") === "1");
     // une annonce de la Station (ex. un module installé) : la personne du lieu la dit dans sa bulle
     const s = (ev) => { const d = ev.detail || {}; if (!d.text) return; setSay(d); setOpen(true); try { sfx("select"); } catch (_) { /* rien */ } };
-    window.addEventListener("sx-entered", e); window.addEventListener("sx-cb-context", c); window.addEventListener("sx-cb-pref", p); window.addEventListener("sx-cb-say", s);
-    return () => { window.removeEventListener("sx-entered", e); window.removeEventListener("sx-cb-context", c); window.removeEventListener("sx-cb-pref", p); window.removeEventListener("sx-cb-say", s); };
+    const o = () => { setSay(null); setOuv((k) => k + 1); setOpen(true); }; // l'onglet Nouveautés de la tour (et l'essai d'incursion) ouvre la bulle d'Inès
+    window.addEventListener("sx-entered", e); window.addEventListener("sx-cb-context", c); window.addEventListener("sx-cb-pref", p); window.addEventListener("sx-cb-say", s); window.addEventListener("nx-eq-ouvrir", o);
+    return () => { window.removeEventListener("nx-eq-ouvrir", o); window.removeEventListener("sx-entered", e); window.removeEventListener("sx-cb-context", c); window.removeEventListener("sx-cb-pref", p); window.removeEventListener("sx-cb-say", s); };
   }, [sfx]);
   const who = whoOf(pathname, ctxKey); const m = EQUIPE[who];
   const creator = !!isAdmin;
@@ -62,7 +63,7 @@ export default function EquipeHost() {
   const close = () => { setOpen(false); setSay(null); };
   return (
     <div className="eqh" data-testid="equipe-host" style={{ "--eq": m.couleur }}>
-      {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v")} who={who} script={script} ctx={ctx} place={say ? "" : "station"} creator={creator} onClose={close} onMood={(expr, talking) => setMood({ expr, talking })} testid="eqh-bulle"
+      {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v") + ouv} who={who} script={script} ctx={ctx} place={say ? "" : "station"} creator={creator} onClose={close} onMood={(expr, talking) => setMood({ expr, talking })} testid="eqh-bulle"
         onAction={(a) => { if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } open ? close() : setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
         <Visage who={who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} />

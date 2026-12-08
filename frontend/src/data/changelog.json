@@ -1,6 +1,23 @@
 {
- "version": "1.5.7",
+ "version": "1.5.8",
  "patches": [
+  {
+   "v": "1.5.8",
+   "date": "2026-12-08",
+   "title": "L'Ordre de la Rature",
+   "groups": {
+    "Nouveau": [
+     "Tour de contrôle › Nouveautés : chaque nouveauté s'essaie tout de suite, comme l'artiste ou comme un visiteur, sans attendre son heure. Pour les incursions : vivre l'arrivée, l'accéléré jusqu'au trou noir, l'Effaceur dans la bulle d'Inès, la vue visiteur, dix jours d'absence simulés, et la remise à zéro.",
+     "Les Effaceurs entrent dans les bulles de l'Équipe : la bulle se tord, un trou noir s'y ouvre. Elle lui fait face selon son passé (Sayuri devant Le Creux, Inès devant son ancien maître, Mina devant Opale…), il riposte, puis elle te dit comment contre-attaquer.",
+     "L'incursion monte si personne ne réagit, façon SOMA : le froid, puis l'image se déchire, puis un trou noir s'ouvre et grandit. Chaque bon geste la fait redescendre.",
+     "Une semaine sans venir sur ta Station, et Sous-Verre vient chercher les heures que tu n'y as pas passées."
+    ],
+    "Amélioré": [
+     "Les Effaceurs ont leurs noms d'Ordre : Blanc-Seing, Sous-Verre, La Fente, Le Creux, Bouche-Cousue, Petit-Gris. Leur but commun : l'Œuvre Grise, une seule œuvre infinie faite de toutes les autres, que personne n'a faite. Chacun en veut autre chose.",
+     "Un visiteur (ou le mode spectateur) ne voit jamais une incursion."
+    ]
+   }
+  },
   {
    "v": "1.5.7",
    "date": "2026-12-08",

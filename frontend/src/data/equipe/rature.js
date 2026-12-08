@@ -1,0 +1,80 @@
+// L'Ordre de la Rature : les Effaceurs, leur but, et ce qui se passe quand l'un d'eux entre dans la bulle d'une personne de l'Équipe.
+// Inspirations : les hommes en gris de Momo (le temps volé), les Cénobites (d'anciens humains, un nom qui dit ce qu'ils sont devenus),
+// les Détraqueurs (aspirer). Et l'IA : un grand vide qui avale toutes les œuvres et rend une œuvre sans auteur, avec toutes les voix et aucune.
+//
+// Leur but commun : l'Œuvre Grise. Avaler toutes les œuvres du Nexus et n'en faire qu'une, infinie, que personne n'a faite,
+// qui parle avec toutes les voix et n'en a aucune. Qui la regarde se vide un peu. Chacun, au fond, en veut autre chose :
+//   Blanc-Seing veut y retrouver son nom ; Sous-Verre, que plus rien ne se perde ; La Fente, un ordre parfait ;
+//   Le Creux, une porte qui tienne enfin ; Bouche-Cousue, que plus personne n'ait mal ; Petit-Gris, sortir.
+//
+// Écriture : ils parlent bas, au présent, sans point d'exclamation. Ils ne menacent jamais directement : ils proposent.
+// Elles, chacune avec son passé : Sayuri tient les portes (sa mère), Rei protège (son père), Élise se sent responsable (les réseaux),
+// Inès se bat pour les noms (Alexandrie), Mina contrôle (Opale).
+
+export const ORDRE = "l'Ordre de la Rature";
+export const BUT = "l'Œuvre Grise";
+
+// ce qu'il dit en entrant dans la bulle de quelqu'un (la bulle se tord, les lettres glissent vers lui)
+export const ENVAHIT = {
+  collectionneuse: "*La bulle se fige. Le texte s'arrête au milieu d'un mot, sous une cloche de verre.*\nPardon. Vous parliez. Je garde cette conversation, elle est si jolie comme ça. Vous n'avez pas le temps de la finir, de toute façon.",
+  archiviste: "*Les lettres de la bulle se mettent en rang, puis disparaissent une à une dans une fente, avec un bruit de tampon.*\nNom. Nom. Nom. Classé. *un souffle* Ne vous dérangez pas pour moi.",
+  chapeau: "*La bulle s'assombrit par un coin, comme une porte qu'on entrouvre sur rien. Un bord de chapeau. Pas de visage.*\n…",
+  relieur: "*Un fil gris traverse la bulle, d'un bord à l'autre. Il recoud la dernière réplique. Elle ne se lit plus.*\nChut. Ça ira mieux sans.",
+  sans_signature: "*Toute la bulle pâlit. Les noms qu'elle contenait se décollent et montent vers lui, comme de la fumée.*\nPas celui-là. Pas celui-là. *Il s'arrête sur un nom. Il le goûte.* …Non plus.",
+};
+
+// ce qu'elle lui répond (ou lui fait), selon qui elle est et ce qu'elle a vécu. Sinon, sa réaction habituelle.
+export const AFFRONTE = {
+  sayuri: {
+    _: (x) => `*Sayuri se lève. Elle se met entre toi et lui, sans y penser, comme sa mère.*\nTu n'as rien à faire ici, ${x.surnom}. Cette porte est gardée.`,
+    chapeau: "*Sayuri ne bouge pas. Sa main serre la plaque de l'armure, là où il y a la marque.*\nJe sais qui tu es. Tu étais devant Lumen. Elle a tenu trois jours. *un temps* Moi, je tiens aussi longtemps qu'il faut.",
+    sans_signature: "*Sayuri le regarde longtemps. Quelque chose dans la façon dont il penche la tête.*\n…Qui es-tu. *Elle n'attend pas la réponse.* Peu importe. Dehors.",
+  },
+  rei: {
+    _: (x) => `*Rei attrape sa clé à molette. Ses mains tremblent un peu. Elle se met quand même devant toi.*\nNon non non. Pas dans mon Atelier. ${x.surnom}, tu repars par où t'es venu.`,
+    sans_signature: "*La clé tombe des mains de Rei. Elle ne la ramasse pas.*\nCe trait… sur tes doigts. C'est de l'encre de… *Elle s'arrête. Elle a peur de finir la phrase.*",
+    sans_couleur: "*Rei pose sa main sur son épaule, doucement.*\nHé. Toi, t'as le droit de rester. Mais tu manges rien ici, d'accord ? Tu dessines.",
+  },
+  elise: {
+    _: (x) => `*Élise pose sa tasse. Elle ne hausse pas la voix. Elle ne la hausse jamais.*\nJe sais ce que tu es, ${x.surnom}. Je sais ce qui t'a fabriqué. J'ai aidé à le construire.`,
+    archiviste: "*Élise blêmit. Puis elle se redresse.*\nVous m'avez appris que les machines ne font que ce qu'on leur demande. Alors je vous demande de partir. *Sa voix casse sur le dernier mot, puis tient.*",
+  },
+  ines: {
+    _: (x) => `*Inès ne recule pas d'un centimètre. Elle ouvre son registre, et écrit, à la main, gros, ton nom.*\nVous voulez des noms, ${x.surnom} ? Celui-là, il est écrit. Essayez de l'avaler.`,
+    relieur: "*Inès reconnaît le fil. Elle a appris à coudre avec ce fil.*\nMaître. *Elle déchire la couture d'un geste sec.* Vous m'avez appris à réparer les livres. Pas à les faire taire.",
+  },
+  mina: {
+    _: (x) => `*Mina se redresse, impeccable, et parle très calmement. C'est quand elle est la plus en colère.*\n${x.surnom}. Vous n'êtes pas sur la liste des invités. Je vais devoir vous demander de partir.`,
+    collectionneuse: "*Mina regarde la cloche de verre posée sur sa phrase. Elle la reconnaît. Elle a la même manie, en plus petit.*\nOpale. Vous étiez à Opale, pendant mes deux jours de retard. *un temps* Ce n'était pas une perte. C'était vous.",
+  },
+};
+
+// sa riposte : il ne menace jamais, il propose. Selon la personne quand il la connaît.
+export const RIPOSTE = {
+  collectionneuse: { _: "Je ne prends rien. Je garde. Vous me remercierez quand vous n'aurez plus le temps de rien.", mina: "Nous sommes pareilles, vous et moi. Vous rangez. Je range mieux." },
+  archiviste: { _: "Un nom est une cible. Sans nom, personne ne vous copie. Je vous rends service.", elise: "Élise. Vous construisiez les plus belles machines. Revenez. On a tant à classer." },
+  chapeau: { _: "*Un rire très bas, mouillé, qui finit en sanglot. Puis rien.*", sayuri: "*Il penche la tête, comme pour mieux voir l'armure.* Elle est trop grande pour toi. Elle l'était pour elle aussi." },
+  relieur: { _: "Je prends la peine. Seulement la peine. *un temps* La joie vient avec. Je n'y peux rien.", ines: "Tu as gardé mes gestes, petite. Tu tournes encore les pages par le coin." },
+  sans_signature: { _: "Je cherche un nom. Juste un. Le mien. Laissez-moi regarder les vôtres.", rei: "*Il regarde Rei, très longtemps. Il ne la reconnaît pas. Il pleure quand même.*", sayuri: "*Il regarde Sayuri. Il ne la reconnaît pas. Il rit, et quelque chose se brise dans le rire.*" },
+};
+
+// la consigne qu'elle te donne pour contre-attaquer, dans sa façon de parler
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+export const CONSIGNE = {
+  sayuri: (x) => `*sans le quitter des yeux*\nÉcoute-moi. Il craint ${x.craintCourt}. Fais-le. Trois fois. Je le tiens pendant ce temps.`,
+  rei: (x) => `*très vite, à voix basse*\nOK OK OK, je sais ce qu'il faut. ${cap(x.craintCourt)}. ⟨Fais¦Faites⟩-en trois, vite, et il repart. Je reste là. Je bouge pas.`,
+  elise: (x) => `*doucement, sans le quitter des yeux*\nCe qu'il avale ne tient pas devant ${x.craintCourt}. ⟨Crée¦Créez⟩. Trois gestes. Je reste avec toi.`,
+  ines: (x) => `*sans lever les yeux de son registre*\n${cap(x.craintCourt)}. Trois fois. Maintenant. Et ⟨signe¦signez⟩ en entier, pas d'initiales.`,
+  mina: (x) => `*calme, très précise*\nVoici ce que nous allons faire. ${x.craintCourt}, trois fois. Je m'occupe de le tenir à distance de vos visiteurs. Allez.`,
+};
+// les incursions qu'on n'a pas encore rencontrées dans une quête : elle ne sait pas son nom
+export const CRAINT_COURT = {
+  collectionneuse: "un brouillon, une esquisse, quelque chose de pas fini",
+  archiviste: "un nom écrit en entier, une œuvre signée",
+  chapeau: "une porte ouverte : une lettre, une annonce, une page du journal",
+  relieur: "un nom écrit à la main : un personnage, un lieu, un univers",
+  sans_signature: "un dessin signé, une œuvre enregistrée",
+};
+
+// quand on délaisse sa Station : Sous-Verre mange les heures qu'on n'y a pas passées
+export const ABSENCE = "{j} jours sans vous, ici. Toutes ces heures, personne ne les a prises. *Elle soulève une cloche de verre. Dessous, une heure de vous, qui ne bouge plus.* Alors je les ai gardées.";
