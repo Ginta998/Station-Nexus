@@ -19,46 +19,49 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outlin
 svg.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.scene{position:fixed;inset:0;overflow:hidden;background:linear-gradient(var(--fond2),var(--fond) 70%)}
-.haut{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.scene{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(var(--fond2),var(--fond) 70%)}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden}
+.haut{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
 .marque{font:600 14px Sora;display:flex;gap:8px;align-items:center}.marque small{font:400 12px Inter;color:var(--doux)}
 .themes{display:flex;gap:6px}.themes button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;background:var(--c)}.themes button.on{border-color:var(--encre)}
 
 /* la baie vitrée */
-.baie{position:absolute;left:4%;right:4%;top:56px;bottom:46%;border-radius:28px 28px 8px 8px;overflow:hidden;border:6px solid var(--carte);box-shadow:inset 0 0 60px #000a,0 0 0 1px var(--trait)}
+.baie{position:absolute;left:max(14px,4%);right:max(14px,4%);top:0;bottom:36%;border-radius:28px 28px 8px 8px;overflow:hidden;border:6px solid var(--carte);box-shadow:inset 0 0 60px #000a,0 0 0 1px var(--trait)}
 .baie canvas{position:absolute;inset:0;width:100%;height:100%}
 .baie::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 32.8%,var(--carte) 32.8% 33.6%,transparent 33.6% 66.4%,var(--carte) 66.4% 67.2%,transparent 67.2%)}
-.departs{position:absolute;z-index:2;right:6%;top:calc(56px + 18px);width:min(300px,44%);padding:10px 12px;border-radius:10px;background:#05070bdd;border:1px solid #ffffff1a;font:500 12px/1.9 ui-monospace,Menlo,monospace;color:#dfe8ff}
+.departs{position:absolute;z-index:2;right:calc(max(14px,4%) + 18px);top:18px;width:min(300px,44%);padding:10px 12px;border-radius:10px;background:#05070bdd;border:1px solid #ffffff1a;font:500 12px/1.9 ui-monospace,Menlo,monospace;color:#dfe8ff}
 .departs b{display:block;font:600 11px Sora;letter-spacing:.16em;color:var(--accent2);margin-bottom:2px}
 .departs div{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden}.departs i{font-style:normal;color:#8fe3a3}.departs i.at{color:#ffd27a}
-@media(max-width:640px){.departs{display:none}}
+@media(max-width:640px){.departs{display:none}.rei{left:50%}}
 
 /* le comptoir et Rei */
-.rei{position:absolute;z-index:3;left:50%;bottom:calc(30% - 4px);width:min(250px,46vw);transform:translateX(-50%);image-rendering:pixelated;transition:transform .25s}
+.rei{position:absolute;z-index:3;left:44%;bottom:calc(30% - 2px);height:min(300px,60%);width:auto;transform:translateX(-50%);image-rendering:pixelated;transition:transform .25s}
 .rei.hop{animation:hop .35s}
-.scene.ouvert .rei{left:max(20px,calc(50% - 470px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 110px);width:150px;z-index:9;transform:none;animation:none}
-@media(max-width:640px){.scene.ouvert .rei{width:96px;left:14px;bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 130px)}}
+
 @keyframes hop{40%{transform:translateX(-50%) translateY(-10px)}}
-.comptoir{position:absolute;z-index:4;left:12%;right:12%;bottom:22%;height:12%;min-height:70px;border-radius:14px 14px 0 0;background:linear-gradient(var(--accent) 0 10px,var(--carte) 10px);box-shadow:0 -1px 0 var(--accent2),0 30px 40px -20px #000}
+.comptoir{position:absolute;z-index:4;left:12%;right:12%;bottom:14%;height:16%;min-height:44px;border-radius:14px 14px 0 0;background:linear-gradient(var(--accent) 0 10px,var(--carte) 10px);box-shadow:0 -1px 0 var(--accent2),0 30px 40px -20px #000}
 @media(max-width:640px){.comptoir{left:4%;right:4%}}
 .comptoir .ecran{position:absolute;left:8%;top:-38px;width:56px;height:40px;border-radius:6px;background:var(--fond2);border:2px solid var(--trait);box-shadow:inset 0 0 12px color-mix(in srgb,var(--accent2) 40%,transparent)}
 .comptoir .tamp{position:absolute;right:10%;top:-22px;width:30px;height:24px;border-radius:6px 6px 3px 3px;background:var(--accent2)}
 .comptoir .tamp::before{content:"";position:absolute;left:50%;top:-14px;width:10px;height:16px;margin-left:-5px;border-radius:4px;background:var(--doux)}
 .comptoir span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:600 12px Sora;letter-spacing:.2em;color:var(--doux)}
-.sol{position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,transparent 0 79px,var(--trait) 79px 80px),linear-gradient(var(--fond2),var(--fond))}
+.sol{position:absolute;left:0;right:0;bottom:0;height:14%;background:repeating-linear-gradient(90deg,transparent 0 79px,var(--trait) 79px 80px),linear-gradient(var(--fond2),var(--fond))}
 
 /* la bulle de dialogue */
-.dialogue{position:absolute;z-index:8;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(860px,calc(100% - 28px));min-height:150px;padding:30px 30px 26px;border-radius:40px;background:var(--bulle);color:var(--bEncre);box-shadow:0 18px 40px -16px #000;cursor:pointer}
-.scene.ouvert .dialogue{padding-left:clamp(30px,14vw,150px)}.scene.ouvert .dialogue .nom{left:clamp(34px,14vw,150px)}
-@media(max-width:640px){.scene.ouvert .dialogue{padding-left:30px}.scene.ouvert .dialogue .nom{left:120px}}
-.dialogue .nom{position:absolute;left:34px;top:-18px;padding:6px 18px;border-radius:999px;background:var(--accent);color:var(--surAccent);font:700 16px Sora;transform:rotate(-3deg)}
-.dialogue p{margin:0;font:600 clamp(17px,2.4vw,22px)/1.45 Sora;min-height:2.9em}
+.bas{position:relative;z-index:8;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.dialogue{position:relative;width:min(860px,100%);min-height:118px;padding:28px 28px 20px;border-radius:32px;background:var(--bulle);color:var(--bEncre);box-shadow:0 18px 40px -16px #000;cursor:pointer}
+.mrei{display:none;position:absolute;left:12px;bottom:0;height:96px;image-rendering:pixelated}
+.scene.ouvert .mrei{display:block}.scene.ouvert .dialogue{padding-left:104px}.scene.ouvert .dialogue .nom{left:104px}
+.dialogue .nom{position:absolute;left:28px;top:-16px;padding:5px 16px;border-radius:999px;background:var(--accent);color:var(--surAccent);font:700 15px Sora;transform:rotate(-3deg)}
+.dialogue p{margin:0;font:600 clamp(16px,2.2vw,21px)/1.45 Sora;min-height:2.9em}
 .dialogue p em{font:italic 500 .85em Inter;opacity:.7}
 .dialogue .suite{position:absolute;right:34px;bottom:14px;width:0;height:0;border:9px solid transparent;border-top-color:var(--accent);animation:suite 1s infinite}
 @keyframes suite{50%{transform:translateY(4px)}}
-.choix{position:absolute;z-index:9;right:max(14px,calc(50% - 430px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 150px);display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:32px;background:var(--bulle);box-shadow:0 18px 40px -16px #000;max-width:calc(100% - 28px);animation:pop .25s both}
+.choix{display:flex;flex-direction:column;gap:2px;width:min(860px,100%);padding:8px;border-radius:24px;background:var(--bulle);box-shadow:0 18px 40px -16px #000;animation:pop .25s both}
+@media(min-width:900px){.choix{position:absolute;right:max(14px,calc(50% - 430px));bottom:calc(100% - 8px);width:auto;min-width:280px;max-width:380px;padding:14px 16px;border-radius:30px}}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
-.choix button{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 14px 6px 34px;border:0;border-radius:14px;background:none;color:var(--bEncre);font:600 18px Sora;text-align:left;position:relative}
+.choix button{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;min-height:44px;padding:6px 14px 6px 34px;border:0;border-radius:14px;background:none;color:var(--bEncre);font:600 17px Sora;text-align:left;position:relative}
+.choix button:first-child::before{opacity:.5;transform:none}
 .choix button::before{content:"";position:absolute;left:8px;top:50%;width:16px;height:12px;margin-top:-6px;border-radius:2px 8px 8px 2px;background:var(--accent);opacity:0;transform:translateX(-6px);transition:.15s}
 .choix button:hover,.choix button:focus-visible{background:color-mix(in srgb,var(--accent) 16%,transparent);outline:0}
 .choix button:hover::before,.choix button:focus-visible::before{opacity:1;transform:none}
@@ -66,7 +69,8 @@ svg.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .choix button.essai{font:500 14px Inter;opacity:.7}
 
 /* les panneaux qui s'ouvrent au-dessus de la scène */
-.panneau{position:absolute;z-index:7;left:50%;top:56px;transform:translateX(-50%);width:min(980px,calc(100% - 28px));max-height:calc(100% - 56px - 200px);overflow:auto;padding:18px;border-radius:24px;background:color-mix(in srgb,var(--fond) 88%,transparent);backdrop-filter:blur(10px);border:1px solid var(--trait);animation:pop .3s both}
+.scene.ouvert .rei{opacity:0}
+.panneau{position:absolute;z-index:7;left:50%;top:0;max-height:calc(100% - 10px);transform:translateX(-50%);width:min(980px,calc(100% - 28px));overflow:auto;padding:18px;border-radius:24px;background:color-mix(in srgb,var(--fond) 88%,transparent);backdrop-filter:blur(10px);border:1px solid var(--trait);animation:pop .3s both}
 .chercher{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:999px;background:var(--carte);border:1px solid var(--trait);margin-bottom:14px}
 .chercher input{flex:1;background:none;border:0;outline:0;font-size:16px}
 .dest{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
@@ -76,6 +80,7 @@ svg.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .st .av{position:absolute;left:16px;top:52px;width:64px;height:64px;border-radius:50%;border:3px solid var(--p0);background:radial-gradient(circle at 32% 28%,var(--p2),var(--p1) 60%);display:grid;place-items:center;font:700 26px var(--pf)}
 .st .tx{padding:38px 16px 16px}.st h3{font:700 20px var(--pf)}.st p{margin:2px 0 0;font-size:14px;opacity:.75}
 .st .vz{position:absolute;right:10px;top:10px;padding:4px 10px;border-radius:999px;background:#000a;font:600 12px Inter}
+@media(max-width:640px){.dest{grid-template-columns:1fr;gap:8px}.st{flex-direction:row;align-items:center;gap:12px;padding:10px;background:radial-gradient(90% 160% at 100% 0%,color-mix(in srgb,var(--p1) 45%,transparent),transparent 70%),var(--p0)}.st .ban{display:none}.st .av{position:static;width:52px;height:52px;font-size:22px;flex:none}.st .tx{padding:0}.st h3{font-size:18px}.st .vz{top:auto;bottom:8px}.pg{min-height:0}.case{min-height:130px}.invite{padding:14px;gap:12px}.invite .av{width:52px;height:52px}.arrivee h2{font-size:40px}}
 .vide{color:var(--doux);padding:20px;text-align:center}
 
 /* le passeport */
@@ -104,14 +109,16 @@ svg.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-wid
 /* le saut et l'arrivée */
 .saut{position:fixed;inset:0;z-index:20;background:#010104}
 .saut canvas{position:absolute;inset:0;width:100%;height:100%}
-.arrivee{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:center;padding:70px max(20px,6vw) 230px;background:radial-gradient(80% 90% at 85% 10%,var(--p1),transparent 60%),radial-gradient(60% 70% at 0% 100%,color-mix(in srgb,var(--p2) 40%,transparent),transparent 60%),var(--p0);color:#fff;animation:pop .6s both}
+.arrivee{position:absolute;inset:0 max(14px,4%) 10px;border-radius:24px;z-index:7;display:flex;flex-direction:column;justify-content:center;padding:24px max(20px,5vw);background:radial-gradient(80% 90% at 85% 10%,var(--p1),transparent 60%),radial-gradient(60% 70% at 0% 100%,color-mix(in srgb,var(--p2) 40%,transparent),transparent 60%),var(--p0);color:#fff;animation:pop .6s both}
 .arrivee small{font:600 13px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--p2)}
 .arrivee h2{font:700 clamp(40px,8vw,96px)/1 var(--pf);margin:10px 0}
 .arrivee .portes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .arrivee .portes span{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#0006;border:1px solid #ffffff2a;font-weight:600}.arrivee .portes span.non{opacity:.3}
+@media(max-width:640px){.pg{min-height:0}.case{min-height:120px}}
 </style></head><body>
 <div class="scene" id="scene">
  <header class="haut"><span class="marque">Terminal du Nexus <small>banc d'essai</small></span><span class="themes" id="themes"></span></header>
+ <div class="stage" id="stage">
  <div class="baie"><canvas id="ciel" aria-hidden="true"></canvas></div>
  <div class="departs" id="departs" aria-hidden="true"></div>
  <div class="sol"></div>
@@ -119,8 +126,9 @@ svg.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-wid
  <div class="comptoir" aria-hidden="true"><i class="ecran"></i><i class="tamp"></i><span>VISAS · DÉPARTS</span></div>
  <section class="panneau" id="panneau" hidden></section>
  <section class="arrivee" id="arrivee" hidden></section>
- <div class="dialogue" id="dialogue" role="status" aria-live="polite"><span class="nom" id="qui">Rei</span><p id="txt"></p><i class="suite" id="suite" hidden></i></div>
- <div class="choix" id="choix" hidden></div>
+ </div>
+ <div class="bas"><div class="dialogue" id="dialogue" role="status" aria-live="polite"><img class="mrei" id="mrei" alt=""><span class="nom" id="qui">Rei</span><p id="txt"></p><i class="suite" id="suite" hidden></i></div>
+ <div class="choix" id="choix" hidden></div></div>
 </div>
 <div class="saut" id="saut" hidden><canvas id="tcv" aria-hidden="true"></canvas></div>
 
@@ -159,7 +167,7 @@ function departs(){$("departs").innerHTML="<b>DÉPARTS</b>"+ST.slice(0,4).map(s=
 
 /* ---- Rei parle ---- */
 let tape=0,plein="",fin=null;
-function dire(t,expr="sourire",choix=null){clearInterval(tape);const r=$("rei");r.src=REI[expr]||REI.neutre;r.classList.remove("hop");void r.offsetWidth;r.classList.add("hop");
+function dire(t,expr="sourire",choix=null){clearInterval(tape);const r=$("rei");r.src=$("mrei").src=REI[expr]||REI.neutre;r.classList.remove("hop");void r.offsetWidth;r.classList.add("hop");
  $("choix").hidden=true;$("suite").hidden=true;plein=t.replace(/\*([^*]+)\*/g,"<em>$1</em>");fin=choix;
  const brut=t.replace(/\*([^*]+)\*/g,"$1");let i=0;const p=$("txt");
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return montrer();
@@ -170,7 +178,9 @@ function montrer(){clearInterval(tape);tape=0;$("txt").innerHTML=plein;const c=f
 $("dialogue").onclick=()=>{if(tape)return montrer();if(typeof fin==="function"){const f=fin;fin=null;f()}};
 $("choix").onclick=e=>{const b=e.target.closest("[data-c]");if(b)fin[+b.dataset.c].f()};
 
-const panneau=h=>{const p=$("panneau");$("scene").classList.toggle("ouvert",h!=null);if(h==null){p.hidden=true;p.innerHTML="";return p}p.innerHTML=h;p.hidden=false;p.scrollTop=0;return p};
+const couvre=()=>{const p=$("panneau"),r=$("rei").getBoundingClientRect();$("scene").classList.toggle("ouvert",!p.hidden&&p.getBoundingClientRect().bottom>r.top+r.height*.35)};
+const panneau=h=>{const p=$("panneau");if(h==null){p.hidden=true;p.innerHTML="";couvre();return p}p.innerHTML=h;p.hidden=false;p.scrollTop=0;couvre();return p};
+addEventListener("resize",couvre);
 
 /* ---- le comptoir ---- */
 function accueil(bonjour){panneau(null);$("arrivee").hidden=true;departs();
