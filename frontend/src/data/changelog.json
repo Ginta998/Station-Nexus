@@ -1,6 +1,35 @@
 {
- "version": "1.4.38",
+ "version": "1.5.0",
  "patches": [
+  {
+   "v": "1.5.0",
+   "date": "2026-12-08",
+   "title": "La tour de contrôle, toutes les défenses en place, et une Équipe bien plus bavarde",
+   "groups": {
+    "Nouveau": [
+     "La tour de contrôle (menu › Tour de contrôle) : diriger toute la Station d'un seul endroit, avec Sayuri. Vue d'ensemble, Sentinelle, comptes, modération, journal, et données : télécharger toute la Station, ou la supprimer (délai de grâce de 7 jours, nom exact, phrase de confirmation, et la double clé si elle est active).",
+     "La double clé : un code de ton téléphone en plus du mot de passe pour entrer en admin, dix codes de secours, et chaque connexion depuis un nouvel appareil notée.",
+     "Le journal : chaque modification faite en admin, chaque connexion, chaque code refusé, avec l'appareil et l'adresse.",
+     "Le filigrane : une marque invisible propre à chaque lecteur dans les textes ; un outil pour retrouver à qui un texte copié a été servi ; une trame très pâle sur les extraits d'œuvres payantes ; le pseudo du lecteur en filigrane si l'artiste coche « Filigrane visible ».",
+     "La détection d'aspiration : une adresse qui enchaîne les pages à un rythme impossible, ou un outil de copie, est ralentie puis signalée à la Sentinelle.",
+     "Les liens éphémères : les films se lisent par un lien signé qui meurt après la séance ; plus aucun jeton de compte dans les adresses.",
+     "Le bouclier du navigateur : connexion chiffrée imposée, pas de plugins, l'API impossible à intégrer ailleurs, ni caméra ni micro.",
+     "Paramètres › Sécurité pour tout le monde : quatre cartes claires (œuvres protégées, ton compte, reconnaître l'Équipe, signaler) et « Tes données » (télécharger, supprimer son compte avec une vraie confirmation dans la page).",
+     "Paramètres › Équipe remplace l'onglet Bunny : les cinq, leur domaine, et l'interrupteur pour les afficher ou non."
+    ],
+    "L'Équipe": [
+     "Rei : plus de 40 répliques. Des défis d'écriture quand la page reste blanche, la visite guidée de l'Atelier pièce par pièce, le mode Focus et la recherche en un mot, son histoire (les salles des machines, les clés, la porte aux dessins).",
+     "Inès : elle vous recommande une œuvre de la Station et vous y emmène, explique tout (garder, reprendre, laisser un mot, soutenir, signaler), aide le créateur à écrire une bonne fiche ; ancienne archiviste d'Alexandrie.",
+     "Sayuri : les nouvelles défenses une à une, que faire si une œuvre a été copiée, des conseils de sécurité, un message suspect, un compte piraté ; l'armure de sa mère, ses nuits.",
+     "Élise : « Quel artefact pour moi ? » selon ce que tu crées, les questions pratiques (retirer, lots, thèmes, prix, envies) ; elle peignait, autrefois.",
+     "Mina : « Selon mon envie », les recoins du Marketplace (communauté, curateurs, atelier des fans, conventions, bibliothèque, soutenir), son album de tickets.",
+     "La bulle épouse vraiment le thème : fond teinté, en-tête éclairé de son accent, polices et arrondis du thème."
+    ],
+    "Amélioré": [
+     "Plus de kanji à l'accueil de l'Atelier : l'initiale des titres à la place."
+    ]
+   }
+  },
   {
    "v": "1.4.38",
    "date": "2026-12-08",

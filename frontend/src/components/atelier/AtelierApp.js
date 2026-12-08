@@ -270,7 +270,7 @@ export default function AtelierApp({ onLeave }) {
       {!focusMode && !radioMini && <RadioBar radio={radio} onOpen={() => go({ name: "radio" })} onMini={() => setRadioSmall(true)} />}
       {palette && <CommandPalette {...ctx} onClose={() => setPalette(false)} newUniverse={() => { setPalette(false); setUForm({}); }} />}
       {/* Rei, l'ingénieure de bord, à la place de Bunny : elle connaît ton pseudo, te dit ce qui t'attend, t'emmène où tu veux */}
-      <EquipeAtelier at={at} open={bunny} setOpen={setBunny} pseudo={profile?.name || ""} onAction={(a) => { if (a === "securite") window.dispatchEvent(new Event("nx-securite")); else if (a.startsWith("go:")) go({ name: a.slice(3) }); }} />
+      <EquipeAtelier at={at} open={bunny} setOpen={setBunny} pseudo={profile?.name || ""} onAction={(a) => { if (!a) return; if (a === "securite") window.dispatchEvent(new Event("nx-securite")); else if (a === "focus") { sfx("select"); setFocusMode(true); setBunny(false); } else if (a === "search") { setPalette(true); setBunny(false); } else if (a.startsWith("go:")) go({ name: a.slice(3) }); }} />
       {brains && <BunnyBrains onClose={() => setBrains(false)} />}
       {focusMode && <FocusView at={at} onClose={() => setFocusMode(false)} />}
       {navHub && !bunny && !brains && <MobileLauncher ctx={ctx} view={view} onLeave={onLeave} onBunny={() => { sfx("select"); setBunny(true); }} onFocus={() => { sfx("select"); setFocusMode(true); }} onSearch={() => setPalette(true)} bunny={bunny} focusMode={focusMode} />}

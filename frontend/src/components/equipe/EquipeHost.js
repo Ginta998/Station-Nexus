@@ -38,6 +38,7 @@ export default function EquipeHost() {
     h: new Date().getHours(), station: settings?.name || "", nom: profile?.name || "", version: CHANGELOG.version,
     nb: all.length, sansAffiche: all.filter((x) => !x.has_poster && !(x.poster && x.poster.length > 4)).length, sansResume: all.filter((x) => !String(x.tagline || x.synopsis || "").trim()).length, sansClasse: all.filter((x) => !x.rating).length,
     titre: cur?.title || "", rating: cur?.rating || "",
+    pick: (() => { const l = all.filter((x) => x.id !== id && x.title); if (!l.length) return null; const x = l[Math.floor(Math.random() * l.length)]; return { id: x.id, titre: x.title, accroche: String(x.tagline || "").slice(0, 140) }; })(),
     manque: cur ? [!(cur.has_poster || (cur.poster && cur.poster.length > 4)) && "une affiche", !String(cur.tagline || cur.synopsis || "").trim() && "un résumé", !cur.rating && "une classification"].filter(Boolean) : [],
   }), [settings, profile, all, cur]);
   const script = say ? { start: () => "a", nodes: { a: { say: say.text, choices: [...(say.cta ? [{ me: say.cta.label, act: "cta", go: null }] : []), { me: say.cta ? "Plus tard." : "Merci !", go: null }] } } }
@@ -54,7 +55,7 @@ export default function EquipeHost() {
   return (
     <div className="eqh" data-testid="equipe-host" style={{ "--eq": m.couleur }}>
       {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v")} who={who} script={script} ctx={ctx} onClose={close} onMood={(expr, talking) => setMood({ expr, talking })} testid="eqh-bulle"
-        onAction={(a) => { if (a === "cta" && say?.cta?.to) nav(say.cta.to); }} />}
+        onAction={(a) => { if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } open ? close() : setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
         <Visage who={who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} />
         {!open && <span className="eqh-dot" aria-hidden="true" />}

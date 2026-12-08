@@ -74,7 +74,7 @@ export default function SecuriteView({ onClose }) {
   const fresh = sec.backup && Date.now() - new Date(sec.backup).getTime() < 30 * 864e5;
   const { data: dc } = useDoubleCle();
   const todo = (sec.repo ? 0 : 1) + (fresh ? 0 : 1) + (dc && !dc.on ? 1 : 0);
-  const ctx = useMemo(() => ({ h: new Date().getHours(), n: sus.length, max: sus.reduce((a, x) => Math.max(a, x.level || 0), 0), att: sus.filter((x) => x.level >= 3).length, top: sus[0], todo, repo: !!sec.repo, backup: fresh }), [data, sec.repo, sec.backup]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ctx = useMemo(() => ({ dc: !!dc?.on, h: new Date().getHours(), n: sus.length, max: sus.reduce((a, x) => Math.max(a, x.level || 0), 0), att: sus.filter((x) => x.level >= 3).length, top: sus[0], todo, repo: !!sec.repo, backup: fresh }), [data, sec.repo, sec.backup, dc]); // eslint-disable-line react-hooks/exhaustive-deps
   const state = ctx.max >= 3 ? "alert" : ctx.n ? "watch" : "calm";
   const go = (a) => document.getElementById("sec-" + a)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const tick = (k, v) => at.saveConfig({ securite: { ...sec, [k]: v } });

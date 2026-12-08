@@ -1,45 +1,95 @@
 // Inès Kjoran, la conservatrice : le côté public d'une Station et ses œuvres (accueil, visite, fiches, lecture).
 // Exigeante, cultivée, rigoureuse ; la seule à vouvoyer ; un respect profond des œuvres. Elle sourit plus qu'on ne croit.
+// Lore : ancienne archiviste d'Alexandrie, la grande bibliothèque du Nexus. Elle a passé dix ans à restaurer des livres abîmés,
+// page par page. Elle prête des livres à Rei et lui fait réciter ; elle prend le thé avec Élise le jeudi ; Mina l'épuise et l'amuse.
+// Elle écrit des poèmes qu'elle ne montre à personne. Elle n'aime pas qu'on dise « contenu » pour parler d'une œuvre.
 // Au visiteur : accueillir, faire visiter, guider vers l'œuvre ; jamais un reproche. Au créateur : l'inventaire de la Station et la vérification d'une fiche.
 const R = { tp: "Tous publics", 10: "10+", 12: "12+", 16: "16+", 18: "18+" };
 const s = (n) => (n > 1 ? "s" : "");
 const nomSt = (c) => (c.station ? `« ${c.station} »` : "cette Station");
 
-// ctx : { h, station, nom (du visiteur), titre, rating } ; titre vide = l'accueil de la Station
+// ctx : { h, station, nom (du visiteur), titre, rating, pick: { id, titre, accroche } | null }
 export const INES_VISITEUR = {
   start: () => "bonjour",
   nodes: {
     bonjour: { expr: "sourire",
       say: (c) => (c.titre ? [`Bonjour${c.nom ? " " + c.nom : ""}. Vous êtes devant « ${c.titre} ». Bon choix.`, `Bonjour. « ${c.titre} » vous intéresse ? Je peux vous en dire un mot.`]
         : c.h < 6 ? [`*lève les yeux de son registre* Un visiteur, à cette heure-ci… Bienvenue. Je suis Inès, la conservatrice de ${nomSt(c)}.`]
-        : [`Bonjour${c.nom ? " " + c.nom : ""}, et bienvenue. Je suis Inès Kjoran, la conservatrice de ${nomSt(c)}. Je vous fais visiter ?`, `Bienvenue dans ${nomSt(c)}. Inès, conservatrice. *referme son registre* Je suis à vous.`]),
+        : [`Bonjour${c.nom ? " " + c.nom : ""}, et bienvenue. Je suis Inès Kjoran, la conservatrice de ${nomSt(c)}. Je vous fais visiter ?`, `Bienvenue dans ${nomSt(c)}. Inès, conservatrice. *referme son registre* Je suis à vous.`, `Bonjour. *ajuste ses lunettes* Prenez votre temps : ici, rien ne presse.`]),
       choices: [
         { me: "Faites-moi visiter.", go: "visite", if: (c) => !c.titre },
-        { me: "C'est quoi, une Station ?", go: "station", if: (c) => !c.titre },
         { me: "Que me conseillez-vous ?", go: "conseille", if: (c) => !c.titre },
+        { me: "C'est quoi, une Station ?", go: "station", if: (c) => !c.titre },
         { me: "Comment je lance l'œuvre ?", go: "lancer", if: (c) => !!c.titre },
         { me: "Elle est pour quel public ?", go: "public", if: (c) => !!c.titre },
-        { me: "Je peux la garder pour plus tard ?", go: "garder" },
+        { me: "Comment ça marche, ici ?", go: "aide" },
         { me: "Qui êtes-vous ?", go: "perso" },
         { me: "Merci, ça ira.", go: "fin" },
       ],
     },
     visite: { expr: "sourire", say: "Chaque affiche est une œuvre. Touchez-la : sa fiche s'ouvre, avec son résumé, son public, et le bouton pour la lancer.", next: "visite2" },
-    visite2: { expr: "neutre", say: "Le menu, c'est le plan des salles : le journal de bord de l'auteur, votre étagère, le salon, le planning des sorties. Et le bouton Aa agrandit le texte. Lire ne doit jamais fatiguer.", next: "menu" },
+    visite2: { expr: "neutre", say: "Le menu, c'est le plan des salles : le journal de bord de l'auteur, votre étagère, le salon, le planning des sorties. Et le bouton Aa agrandit le texte. Lire ne doit jamais fatiguer.", next: "visite3" },
+    visite3: { expr: "sourire", say: "Dernière chose : le décor, la musique, les couleurs. Tout cela, l'auteur l'a choisi. Une Station se visite comme une maison, pas comme un catalogue.", next: "menu" },
     station: { expr: "sourire", say: "Une Station, c'est la maison d'un créateur. Pas une simple page : son univers entier, ses histoires, ses films, sa musique, rangés comme il l'a voulu. Moi, j'en suis la conservatrice : je veille à ce que tout y soit bien présenté.", next: "menu" },
-    conseille: { expr: "sourire", say: "Commencez par ce qui vous attire sur l'accueil : les affiches sont faites pour ça. Et si vous hésitez, regardez le public indiqué sur chaque fiche. Il vous dira si l'œuvre est pour vous.", next: "menu" },
+    conseille: { expr: (c) => (c.pick ? "heureuse" : "sourire"),
+      say: (c) => (c.pick ? `Si je ne devais vous en montrer qu'une : « ${c.pick.titre} ».${c.pick.accroche ? " " + c.pick.accroche : ""} *pose la main sur l'affiche* Commencez par celle-ci.` : "Commencez par ce qui vous attire sur l'accueil : les affiches sont faites pour ça. Et si vous hésitez, regardez le public indiqué sur chaque fiche."),
+      choices: [
+        { me: "Montrez-la-moi.", act: (c) => (c.pick ? "nav:/oeuvre/" + c.pick.id : null), go: "montre", if: (c) => !!c.pick },
+        { me: "Une autre ?", go: "conseille2", if: (c) => !!c.pick },
+        { me: "Merci.", go: "menu" },
+      ] },
+    conseille2: { expr: "serieuse", say: "Je n'en recommande qu'une à la fois. Une œuvre mérite d'être lue seule, pas comparée. Revenez me voir quand vous l'aurez finie. *un sourire passe* Je saurai si vous trichez.", next: "menu" },
+    montre: { expr: "sourire", say: "Voilà sa fiche. Prenez votre temps.", next: "menu" },
     lancer: { expr: "neutre", say: "Le bouton « Lancer », en haut de la fiche. Votre lecture se garde toute seule : vous reprendrez exactement où vous vous êtes arrêté.", next: "menu" },
     public: { expr: "serieuse", say: (c) => (c.rating === "tp" ? "Tous publics. Vous pouvez la partager sans crainte."
       : c.rating === "18" ? "Réservée aux adultes. Je vous demanderai de le confirmer avant d'entrer : c'est la règle, et je n'y déroge pas."
       : R[c.rating] ? `Déconseillée aux moins de ${c.rating} ans. L'auteur indique pourquoi, sous la classification de la fiche.`
       : "L'auteur n'a pas encore indiqué de classification. La fiche vous dira ce qu'elle contient."), next: "menu" },
-    garder: { expr: "sourire", say: "Le petit cœur ajoute une œuvre à vos favoris. Et ce que vous commencez rejoint votre étagère, dans le menu.", next: "menu" },
+
+    // comment ça marche
+    aide: { expr: "neutre", say: "Volontiers. Sur quoi ?",
+      choices: [
+        { me: "Garder une œuvre pour plus tard.", go: "garder" },
+        { me: "Reprendre ma lecture.", go: "reprendre" },
+        { me: "Laisser un mot à l'auteur.", go: "mot" },
+        { me: "Soutenir l'auteur.", go: "soutenir" },
+        { me: "Signaler un problème.", go: "signaler" },
+        { me: "Mon compte, c'est utile ?", go: "compte" },
+      ] },
+    garder: { expr: "sourire", say: "Le petit cœur ajoute une œuvre à vos favoris. Et ce que vous commencez rejoint votre étagère, dans le menu.", next: "aide2" },
+    reprendre: { expr: "neutre", say: "Rouvrez l'œuvre : elle vous propose de reprendre au chapitre où vous l'aviez laissée. Avec un compte, cela vous suit d'un appareil à l'autre.", next: "aide2" },
+    mot: { expr: "sourire", say: "À la fin de chaque œuvre, et sous les chapitres, vous pouvez laisser un mot. Les auteurs les lisent, croyez-moi. Un mot sincère vaut mieux que dix étoiles.", next: "aide2" },
+    soutenir: { expr: "sourire", say: "Le bouton « Soutiens la Station ». Un soutien permet à l'auteur de continuer, et donne parfois accès aux pages réservées. Le paiement se fait uniquement sur la page de paiement, jamais dans une conversation.", next: "aide2" },
+    signaler: { expr: "serieuse", say: "Le menu « … » d'une œuvre propose « Signaler ». Une personne lit chaque signalement. N'hésitez pas : vous ne dérangez personne en protégeant les autres.", next: "aide2" },
+    compte: { expr: "neutre", say: "Sans compte, vous pouvez tout visiter. Avec un compte, vos favoris, votre étagère et vos lectures vous suivent partout, et l'auteur peut vous écrire quand une suite sort.", next: "aide2" },
+    aide2: { expr: "sourire", say: ["Autre chose ?", "Une autre question ?"],
+      choices: [
+        { me: "Garder une œuvre.", go: "garder" },
+        { me: "Reprendre ma lecture.", go: "reprendre" },
+        { me: "Soutenir l'auteur.", go: "soutenir" },
+        { me: "Signaler un problème.", go: "signaler" },
+        { me: "C'est clair, merci.", go: "menu" },
+      ] },
+
+    // elle
     perso: { expr: "serieuse",
       say: "Je classe, je protège, je présente. Chaque œuvre mérite d'être montrée correctement, et respectée par ceux qui la lisent.",
-      choices: [{ me: "Vous êtes toujours aussi sérieuse ?", go: "severe" }, { me: "Vous êtes seule ici ?", go: "equipe" }, { me: "Je vois. Merci.", go: "menu" }],
-    },
+      choices: [
+        { me: "Vous êtes toujours aussi sérieuse ?", go: "severe" },
+        { me: "Vous faisiez quoi avant ?", go: "avant" },
+        { me: "Vous êtes seule ici ?", go: "equipe" },
+        { me: "Votre livre préféré ?", go: "livre" },
+        { me: "Je vois. Merci.", go: "menu" },
+      ] },
     severe: { expr: "rougit", say: "Exigeante. Ce n'est pas la même chose. *ajuste ses lunettes* Une œuvre, ce sont des mois, parfois des années de travail. Je ne laisse personne la traiter à la légère. Pas même moi.", next: "menu" },
-    equipe: { expr: "sourire", say: "Non. Sayuri garde les portes, Rei fait tourner les machines, Élise invente les outils et Mina fait découvrir les Stations. Moi, je garde les œuvres. Chacune son étage.", next: "menu" },
+    avant: { expr: "neutre", say: "J'étais archiviste à Alexandrie, la grande bibliothèque du Nexus. Dix ans à restaurer des livres abîmés, page par page. On apprend la patience. Et le respect.", next: "avant2" },
+    avant2: { expr: "sourire", say: "Un jour, j'ai restauré un carnet de croquis dont l'auteur était oublié. Personne ne savait son nom. Ses dessins étaient magnifiques. Depuis, je préfère veiller sur les œuvres des vivants. Pendant qu'il est encore temps de leur dire merci.", next: "menu" },
+    equipe: { expr: "sourire", say: "Non. Sayuri garde les portes, Rei fait tourner les machines, Élise invente les outils et Mina fait découvrir les Stations. Moi, je garde les œuvres. Chacune son étage.",
+      choices: [{ me: "Et Mina ?", go: "mina" }, { me: "Et Rei ?", go: "rei" }, { me: "D'accord.", go: "menu" }] },
+    mina: { expr: "rougit", say: "Mina… *soupire* Elle court partout, elle parle trop vite, elle me ramène des visiteurs à toute heure. *un temps* Et sans elle, mes salles seraient vides. Ne le lui répétez pas.", next: "menu" },
+    rei: { expr: "sourire", say: "Rei lit en cachette les œuvres de toutes les Stations. Elle croit que je ne le sais pas. Je lui prête des livres, et je fais semblant de la croire quand elle dit les avoir finis.", next: "menu" },
+    livre: { expr: "rougit", say: "*hésite* Celui que je n'ai pas encore lu. Mais si vous insistez : un recueil de poèmes, très court, très ancien. Je le relis chaque hiver. *se reprend* Et vous ne saurez pas lequel.", next: "menu" },
+
     menu: { expr: "neutre",
       say: ["Autre chose ?", "Je vous écoute.", "Je vous en prie, demandez."],
       choices: [
@@ -47,15 +97,15 @@ export const INES_VISITEUR = {
         { me: "Que me conseillez-vous ?", go: "conseille", if: (c) => !c.titre },
         { me: "Comment je lance l'œuvre ?", go: "lancer", if: (c) => !!c.titre },
         { me: "Pour quel public ?", go: "public", if: (c) => !!c.titre },
-        { me: "La garder pour plus tard ?", go: "garder" },
+        { me: "Comment ça marche, ici ?", go: "aide" },
         { me: "Merci, Inès.", go: "fin" },
       ],
     },
-    fin: { expr: "sourire", say: (c) => (c.titre ? ["Bonne lecture.", "Je vous en prie. Prenez le temps de la lire."] : ["Bonne visite.", "Prenez votre temps. Les œuvres ne s'envolent pas."]), choices: [{ me: "Une question encore…", go: "menu" }] },
+    fin: { expr: "sourire", say: (c) => (c.titre ? ["Bonne lecture.", "Je vous en prie. Prenez le temps de la lire."] : ["Bonne visite.", "Prenez votre temps. Les œuvres ne s'envolent pas.", "Au plaisir. *reprend son registre*"]), choices: [{ me: "Une question encore…", go: "menu" }] },
   },
 };
 
-// ctx : { h, titre, manque, nb, sansAffiche, sansResume, sansClasse, version }
+// ctx : { h, titre, manque, nb, sansAffiche, sansResume, sansClasse, version, pick }
 const nb = (k, n) => (k === n ? (n > 1 ? "toutes" : "elle") : String(k));
 const inv = (c) => [c.sansAffiche && `${nb(c.sansAffiche, c.nb)} sans affiche`, c.sansResume && `${nb(c.sansResume, c.nb)} sans résumé`, c.sansClasse && `${nb(c.sansClasse, c.nb)} sans classification`].filter(Boolean);
 export const INES_CREATEUR = {
@@ -64,10 +114,11 @@ export const INES_CREATEUR = {
     bonjour: { expr: "sourire",
       say: (c) => (c.titre ? [`Bonjour. « ${c.titre} ». Je l'ai relue, si je puis dire.`, `Ah, vous voilà. J'étais justement devant « ${c.titre} ».`]
         : c.h < 6 ? ["Vous ne dormez pas non plus. *pose sa plume* Bien. Vos salles sont calmes, à cette heure."]
-        : ["Bonjour. Je viens de faire le tour de vos salles.", "Ah, vous voilà. Vos œuvres sont en ordre ? Voyons cela ensemble."]),
+        : ["Bonjour. Je viens de faire le tour de vos salles.", "Ah, vous voilà. Vos œuvres sont en ordre ? Voyons cela ensemble.", "Bonjour. *referme un dossier* J'ai deux ou trois remarques. Rien de grave."]),
       choices: [
         { me: "Faites l'inventaire.", go: "inventaire", if: (c) => !c.titre },
         { me: "Il manque quelque chose ?", go: "verif", if: (c) => !!c.titre },
+        { me: "Comment écrire une bonne fiche ?", go: "fiche" },
         { me: "Comment les visiteurs la voient ?", go: "visiteur" },
         { me: "Quoi de neuf dans la Station ?", go: "nouveau" },
         { me: "Un conseil ?", go: "conseil" },
@@ -82,6 +133,14 @@ export const INES_CREATEUR = {
       : "La classification dit à chacun si l'œuvre est pour lui. Sans elle, on hésite, et les plus jeunes ne sont pas protégés."} Le bouton Modifier, sur sa fiche, vous y mènera.`, next: "menu" },
     verif: { expr: (c) => ((c.manque || []).length ? "serieuse" : "surprise"), say: (c) => ((c.manque || []).length ? `Il manque ${c.manque.join(", ")}. Une œuvre mérite qu'on la présente correctement. Le bouton Modifier, sur la fiche, vous y mènera.`
       : "Rien ne manque. Affiche, résumé, classification : tout est en ordre."), next: "menu" },
+    fiche: { expr: "neutre", say: "Une bonne fiche répond à trois questions, dans cet ordre : de quoi ça parle, pour qui c'est, et pourquoi maintenant. Laquelle voulez-vous travailler ?",
+      choices: [{ me: "Le résumé.", go: "f_resume" }, { me: "L'affiche.", go: "f_affiche" }, { me: "La classification.", go: "f_classe" }, { me: "La licence.", go: "f_licence" }] },
+    f_resume: { expr: "neutre", say: "Trois phrases. La première pose le personnage, la deuxième son problème, la troisième ce qu'il risque. Pas de fin, pas de liste de thèmes. Donnez envie, n'expliquez pas.", next: "fiche2" },
+    f_affiche: { expr: "neutre", say: "Une affiche doit se lire en petit. Regardez-la de loin, dans la grille : un visage, un objet, une couleur forte. Si on ne comprend rien à la taille d'un timbre, recommencez.", next: "fiche2" },
+    f_classe: { expr: "serieuse", say: "Soyez juste : ni plus, ni moins. Indiquez les thèmes délicats, même brièvement. Un lecteur prévenu reste ; un lecteur surpris s'en va, et parfois il a raison.", next: "fiche2" },
+    f_licence: { expr: "neutre", say: "Dites ce que l'on peut faire de votre travail : le lire, le partager, l'adapter, l'utiliser en classe. Une licence claire évite les malentendus, et elle protège votre nom.", next: "fiche2" },
+    fiche2: { expr: "sourire", say: ["Une autre partie ?", "Nous continuons ?"],
+      choices: [{ me: "Le résumé.", go: "f_resume" }, { me: "L'affiche.", go: "f_affiche" }, { me: "La classification.", go: "f_classe" }, { me: "La licence.", go: "f_licence" }, { me: "C'est noté.", go: "menu" }] },
     visiteur: { expr: "sourire", say: "Passez par « Voir comme un visiteur », dans le menu. Vous verrez vos salles avec leurs yeux. C'est souvent instructif. Parfois cruel.", next: "menu" },
     nouveau: { expr: "neutre", say: (c) => `La Station est en version ${c.version || "récente"}. Le détail est dans les Paramètres, onglet Mises à jour. Rei vous racontera la mécanique mieux que moi.`, next: "menu" },
     conseil: { expr: "neutre",
@@ -89,7 +148,10 @@ export const INES_CREATEUR = {
         "La classification protège vos lecteurs, et vous protège aussi. Soyez juste : ni plus, ni moins.",
         "Une licence claire évite bien des malentendus. Dites ce que l'on peut faire de votre travail, et ce que l'on ne peut pas.",
         "Le journal de bord, c'est votre voix. Trois lignes suffisent. Les lecteurs aiment savoir qu'il y a quelqu'un derrière les œuvres.",
-        "Une sortie régulière fidélise mieux qu'une sortie spectaculaire. Le planning est là pour ça."],
+        "Une sortie régulière fidélise mieux qu'une sortie spectaculaire. Le planning est là pour ça.",
+        "Répondez aux mots de vos lecteurs. Même brièvement. Un lecteur à qui l'on a répondu revient.",
+        "Mettez une œuvre à la une, et changez-la de temps en temps. Une vitrine qui ne bouge pas, on ne la regarde plus.",
+        "Gardez vos premières versions. Un jour, quelqu'un voudra voir le chemin."],
       choices: [{ me: "Un autre ?", go: "conseil" }, { me: "C'est noté.", go: "menu" }],
     },
     menu: { expr: "neutre",
@@ -97,10 +159,11 @@ export const INES_CREATEUR = {
       choices: [
         { me: "L'inventaire.", go: "inventaire", if: (c) => !c.titre },
         { me: "Il manque quelque chose ?", go: "verif", if: (c) => !!c.titre },
+        { me: "Une bonne fiche ?", go: "fiche" },
         { me: "Un conseil ?", go: "conseil" },
         { me: "C'est tout, merci.", go: "fin" },
       ],
     },
-    fin: { expr: "sourire", say: ["Je vous en prie. Au travail.", "Bien. Je retourne à mes rayonnages."], choices: [{ me: "Inès, encore une chose…", go: "menu" }] },
+    fin: { expr: "sourire", say: ["Je vous en prie. Au travail.", "Bien. Je retourne à mes rayonnages.", "*rouvre son registre* Je note tout. Vous le savez."], choices: [{ me: "Inès, encore une chose…", go: "menu" }] },
   },
 };
