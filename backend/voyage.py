@@ -94,6 +94,7 @@ def build_voyage(db, require_admin, get_current_user):
         return None
 
     async def exiger(u, niveau):
+        await exiger_porte()
         v = await visa_actif(u)
         if not v:
             raise HTTPException(403, "Pas de visa en cours pour cet Atelier")
@@ -105,22 +106,44 @@ def build_voyage(db, require_admin, get_current_user):
         c = await db.voyage_cfg.find_one({"id": "cfg"}, {"_id": 0}) or {}
         return {"univers": c.get("univers", []), "sections": c.get("sections", [])}
 
+    async def porte_ouverte():
+        """En essai : le guichet reste fermé tant que l'hôte ne l'a pas ouvert lui-même (banc d'essai de la tour)."""
+        c = await db.voyage_cfg.find_one({"id": "cfg"}, {"_id": 0, "essai_ouvert": 1}) or {}
+        return bool(c.get("essai_ouvert"))
+
+    async def exiger_porte():
+        if not await porte_ouverte():
+            raise HTTPException(403, "Le spatioport de cette Station est fermé")
+
     # ---------- côté artiste en visite ----------
     @r.get("/voyage/ouvert")
     async def ouvert():
         """Le guichet n'existe que si l'hôte a installé l'artefact Voyage (rien d'autre ne sort de la configuration)."""
-        c = await db.atelier_config.find_one({"_id": "main"}, {"_id": 0, "modules": 1}) or {}
-        return {"ouvert": "voyage" in (c.get("modules") or [])}
+        return {"ouvert": await porte_ouverte()}
 
     @r.post("/voyage/demande")
     async def demande(body: DemandeIn, u=Depends(get_current_user)):
-        _valide(body.niveau, body.duree)
+        await exiger_porte(); _valide(body.niveau, body.duree)
         if u.get("is_admin"):
             raise HTTPException(400, "C'est ta propre Station")
         if await db.visas.find_one({"user_id": u["id"], "statut": "demande"}):
             raise HTTPException(409, "Une demande attend déjà une réponse")
         v = {"id": uuid.uuid4().hex, "user_id": u["id"], "user_name": (u.get("name") or "Artiste")[:60], "niveau": body.niveau,
              "duree": body.duree, "origine": "demande", "message": body.message.strip(), "statut": "demande", "cree": _iso(_now()), "debut": None, "fin": None}
+        await db.visas.insert_one(dict(v))
+        return etat(v)
+
+    @r.post("/voyage/prolonger")
+    async def prolonger(body: DemandeIn, u=Depends(get_current_user)):
+        """Un visa qui expire bientôt (moins de 48 heures) ou vient d'expirer : on redemande, au même niveau par défaut."""
+        await exiger_porte(); _valide(body.niveau, body.duree)
+        if await db.visas.find_one({"user_id": u["id"], "statut": "demande"}):
+            raise HTTPException(409, "Une demande attend déjà une réponse")
+        der = await db.visas.find_one({"user_id": u["id"], "statut": "actif"}, {"_id": 0}, sort=[("cree", -1)])
+        if not der or not der.get("fin") or der["fin"] > _iso(_now() + timedelta(hours=48)):
+            raise HTTPException(409, "Ton visa n'arrive pas encore à expiration")
+        v = {"id": uuid.uuid4().hex, "user_id": u["id"], "user_name": (u.get("name") or "Artiste")[:60], "niveau": body.niveau, "duree": body.duree,
+             "origine": "prolongation", "message": body.message.strip(), "statut": "demande", "cree": _iso(_now()), "debut": None, "fin": None}
         await db.visas.insert_one(dict(v))
         return etat(v)
 
@@ -186,7 +209,7 @@ def build_voyage(db, require_admin, get_current_user):
         N = [n async for n in db.voyage_notes.find({}, {"_id": 0}).sort("cree", -1).limit(200)]
         C = [c async for c in db.voyage_commun.find({}, {"_id": 0}).sort("maj", -1).limit(200)]
         U = [x async for x in db.atelier_universes.find({}, {"_id": 0, "id": 1, "name": 1, "color": 1})]
-        return {"visas": V, "notes": N, "commun": C, "masques": await masques(), "univers": U}
+        return {"visas": V, "notes": N, "commun": C, "masques": await masques(), "univers": U, "essai_ouvert": await porte_ouverte()}
 
     async def un(vid):
         v = await db.visas.find_one({"id": vid}, {"_id": 0})
@@ -241,6 +264,11 @@ def build_voyage(db, require_admin, get_current_user):
             upd.update({"duree": d, **ouvrir(d)})
         await db.visas.update_one({"id": vid}, {"$set": upd})
         return etat(await un(vid))
+
+    @r.put("/admin/voyage-essai")
+    async def essai(body: dict, _a=Depends(require_admin)):
+        await db.voyage_cfg.update_one({"id": "cfg"}, {"$set": {"id": "cfg", "essai_ouvert": bool(body.get("ouvert"))}}, upsert=True)
+        return {"ouvert": await porte_ouverte()}
 
     @r.put("/admin/voyage-masques")
     async def regler_masques(body: MasquesIn, _a=Depends(require_admin)):

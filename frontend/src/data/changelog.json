@@ -1,6 +1,23 @@
 {
- "version": "1.7.0",
+ "version": "1.7.1",
  "patches": [
+  {
+   "v": "1.7.1",
+   "date": "2026-12-08",
+   "title": "Le Voyage passe au banc d'essai",
+   "groups": {
+    "Corrigé": [
+     "L'artefact Voyage sort de la Station : il n'est plus au Nexus Shop ni dans le menu, et le serveur garde le guichet fermé tant que tu ne l'ouvres pas toi-même. Il attend ta validation."
+    ],
+    "Nouveau": [
+     "Le banc d'essai du Voyage (tour › Nouveautés), avec d'autres Stations : une barre de recherche (nom, artiste, genre, thème), la destination avec le thème par défaut de la Station et son nom, le tunnel d'étoiles avec Mina au micro, l'arrivée chez Inès, un tampon unique par Station dans le passeport, l'alerte quand le visa expire et la demande de prolongation. Côté hôte, ton vrai guichet.",
+     "Le registre des Stations, première brique pour héberger toutes les Stations sur une même plateforme : une fiche publique par Station, la recherche, et cinq Stations d'essai qui s'ajoutent et se retirent d'un geste. Le plan complet est dans la tour › Vision › « Héberger toutes les Stations »."
+    ],
+    "Sécurité": [
+     "188 attaques simulées sur 188 repoussées, dont le guichet fermé, la prolongation et le registre (identifiant piégé, couleurs piégées, recherche piégée, rien de privé dans les fiches)."
+    ]
+   }
+  },
   {
    "v": "1.7.0",
    "date": "2026-12-08",

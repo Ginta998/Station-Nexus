@@ -266,7 +266,7 @@ r=c.get("/api/admin/vision/docs",headers={"Authorization":f"Bearer {tok}"});chk(
 r=c.get("/api/admin/vision/docs");chk(f"les documents de la Vision sont fermés sans compte ({r.status_code})",r.status_code in (401,403))
 r=c.put("/api/admin/vision/docs/bible",json={"texte":"x"},headers={"Authorization":f"Bearer {tok}"});chk(f"un document de la Vision ne se réécrit pas sans être admin ({r.status_code})",r.status_code==403)
 if atok:
-    j=c.get("/api/admin/vision/docs",headers=A).json();chk("la tour donne les quatorze documents de la Vision",isinstance(j,list) and len(j)==14 and all(d.get("texte") for d in j))
+    j=c.get("/api/admin/vision/docs",headers=A).json();chk("la tour donne les quinze documents de la Vision",isinstance(j,list) and len(j)==15 and all(d.get("texte") for d in j))
     r=c.put("/api/admin/vision/docs/..%2Fserver",json={"texte":"x"},headers=A);chk(f"un document inconnu (chemin piégé) est refusé ({r.status_code})",r.status_code==404)
     j=c.get("/api/admin/tour",headers=A).json();chk("la tour de contrôle donne le tableau de bord",j.get("comptes",0)>=1 and "oeuvres" in j)
     j=c.get("/api/admin/tour/comptes?q=majeur",headers=A).json();chk("recherche de comptes, sans mot de passe ni secret",j.get("total")==1 and "password" not in str(j) and "totp_secret" not in str(j))
@@ -338,6 +338,9 @@ anyio.run(mkvoy)
 vt=server._mint_token("v1","v@b.fr");V={"Authorization":f"Bearer {vt}"}
 r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : l'Atelier est fermé sans visa ({r.status_code})",r.status_code==403)
 r=c.get("/api/admin/voyage",headers=V);chk(f"Voyage : le guichet de l'hôte est fermé aux autres ({r.status_code})",r.status_code==403)
+r=c.post("/api/voyage/demande",json={"niveau":"regard","duree":"7j"},headers=V);chk(f"Voyage : guichet fermé tant que l'hôte ne l'a pas ouvert ({r.status_code})",r.status_code==403)
+r=c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=V);chk(f"Voyage : un invité n'ouvre pas le guichet ({r.status_code})",r.status_code==403)
+if atok: c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=A)
 r=c.post("/api/voyage/demande",json={"niveau":"dieu","duree":"7j"},headers=V);chk(f"Voyage : un niveau inventé est refusé ({r.status_code})",r.status_code==422)
 r=c.post("/api/voyage/demande",json={"niveau":"ensemble","duree":"30j","message":"Bonjour"},headers=V);vid=r.json().get("id");chk(f"Voyage : une demande de visa part ({r.status_code})",r.status_code==200 and r.json().get("statut")=="demande")
 r=c.post("/api/voyage/demande",json={"niveau":"regard","duree":"7j"},headers=V);chk(f"Voyage : une seule demande en attente ({r.status_code})",r.status_code==409)
@@ -362,6 +365,22 @@ if atok:
     async def vieillir(): await db.visas.update_one({"id":j.get("id")},{"$set":{"fin":"2000-01-01T00:00:00+00:00"}})
     anyio.run(vieillir)
     r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : un visa expiré ne sert plus ({r.status_code})",r.status_code==403)
+    c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"regard","duree":"30j"},headers=A)
+    r=c.post("/api/voyage/prolonger",json={"niveau":"regard","duree":"7j"},headers=V);chk(f"Voyage : on ne prolonge pas un visa loin de sa fin ({r.status_code})",r.status_code==409)
+    j=c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"notes","duree":"24h"},headers=A).json()
+    r=c.post("/api/voyage/prolonger",json={"niveau":"notes","duree":"7j"},headers=V);chk(f"Voyage : un visa qui expire se prolonge sur demande ({r.status_code})",r.status_code==200 and r.json().get("origine")=="prolongation")
+    c.put("/api/admin/voyage-essai",json={"ouvert":False},headers=A)
+    r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : guichet refermé, l'Atelier se ferme aussi ({r.status_code})",r.status_code==403)
+# 27c le registre des Stations : public, sans rien de privé ; seuls l'admin inscrit et retire
+r=c.post("/api/admin/stations/essais",headers=V);chk(f"Registre : un visiteur n'ajoute pas de Station ({r.status_code})",r.status_code==403)
+if atok:
+    c.post("/api/admin/stations/essais",headers=A)
+    r=c.put("/api/admin/stations/ici",json={"slug":"../brichel","nom":"x"},headers=A);chk(f"Registre : identifiant de Station piégé refusé ({r.status_code})",r.status_code==422)
+    r=c.put("/api/admin/stations/ici",json={"slug":"brichel","nom":"Station Brichel","couleurs":["#0a0609","javascript:x"],"email":"secret@x.fr"},headers=A);chk("Registre : couleurs piégées retirées",r.status_code==200 and r.json().get("couleurs")==["#0a0609"])
+    j=c.get("/api/stations?q=sakura").json();chk("Registre : la recherche trouve une Station par son nom",len(j)==1 and j[0]["slug"]=="hana-sato")
+    j=c.get("/api/stations").json();chk("Registre : rien de privé dans les fiches publiques","secret@x.fr" not in str(j) and "_id" not in str(j) and len(j)>=6)
+    r=c.get("/api/stations?q=.*");chk(f"Registre : une recherche piégée ne casse rien ({r.status_code})",r.status_code==200 and r.json()==[])
+    c.delete("/api/admin/stations/essais",headers=A);j=c.get("/api/stations").json();chk("Registre : les Stations d'essai se retirent d'un geste",len(j)==1)
 
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():

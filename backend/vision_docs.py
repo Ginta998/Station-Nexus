@@ -15,6 +15,7 @@ DOCS = [
     ("vision", "nexus-os", "Nexus OS — les lieux"),
     ("vision", "artefacts", "Artefacts à faire"),
     ("vision", "ia", "L'IA et Station Nexus — à décider"),
+    ("vision", "plateforme", "Héberger toutes les Stations — le plan"),
     ("recit", "trame", "La trame — l'histoire en actes"),
     ("recit", "bible", "Bible de l'Équipe Nexus"),
     ("recit", "bible-complements", "Bible — compléments"),

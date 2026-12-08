@@ -19,7 +19,7 @@ import "@/components/voyage/voyage.css";
 
 const ligne = (who, expr, say, fin = "Merci.") => ({ start: () => "a", nodes: { a: { who, expr, say, choices: [{ me: fin, go: null }] } } });
 
-function accueilInes(visa) {
+export function accueilInes(visa) {
   const m = mem(); const L = lienDe(m, "ines"); const cede = Object.values(m.deb || {}).some((x) => x === "cede");
   let say;
   if (L.n >= 3) say = "*Elle lève les yeux, et pour une fois elle sourit tout de suite.* ⟨Toi¦Vous⟩. L'artiste qui revient. Je ⟨t'¦vous ⟩ai gardé une ligne au registre des voyageurs.";
@@ -90,6 +90,8 @@ export default function Voyage() {
   const [d, setD] = useState({ niveau: "regard", duree: "7j", message: "" }); const [dedans, setDedans] = useState(false);
   const actif = moi?.actif; const attente = (moi?.visas || []).find((v) => v.statut === "demande");
   const ines = useMemo(() => accueilInes(actif), [actif?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bientot = !!(actif && actif.fin && new Date(actif.fin).getTime() - Date.now() < 48 * 36e5);
+  const prolonger = async () => { try { await api.post("/voyage/prolonger", { niveau: actif.niveau, duree: actif.duree, message: "" }); toast.success("Prolongation demandée"); refetch(); } catch (e) { toast.error(e?.response?.data?.detail || "Impossible"); } };
   const demander = async () => { try { await api.post("/voyage/demande", d); toast.success("Demande déposée au guichet"); refetch(); } catch (e) { toast.error(e?.response?.data?.detail || "Impossible"); } };
   return (
     <main className="vy vy-port" data-testid="voyage-guichet">
@@ -106,7 +108,9 @@ export default function Voyage() {
             <div className="vy-pass-h"><b>PASSEPORT</b><span>{user.name || "Artiste"}</span></div>
             <div className="vy-tampons">{(moi?.visas || []).slice(0, 8).map((v, i) => <span key={v.id} className={"vy-tampon st-" + v.statut} style={{ "--r": `${(i * 37) % 24 - 12}deg` }}><b>{porte(v.id)}</b>{nomNiveau(v.niveau)}<small>{STATUTS_VISA[v.statut]}</small></span>)}{!(moi?.visas || []).length && <p className="vy-vide">Aucun tampon pour l'instant.</p>}</div>
           </div>
-          {actif ? <div className="vy-card vy-go"><p>Visa « {nomNiveau(actif.niveau)} » {actif.duree === "resident" ? "· carte de résident" : `· ${reste(actif.fin)}`}.</p><button className="vy-btn pri big" onClick={() => setDedans(true)} data-testid="vy-entrer">Entrer dans l'Atelier</button></div>
+          {actif ? <div className="vy-card vy-go"><p>Visa « {nomNiveau(actif.niveau)} » {actif.duree === "resident" ? "· carte de résident" : `· ${reste(actif.fin)}`}.</p>
+            {bientot && !attente && <div className="vye-alerte" role="alert">Ton visa expire bientôt.<button className="vy-btn" onClick={prolonger}>Demander une prolongation</button></div>}
+            {bientot && attente && <p>Prolongation demandée : l'artiste te répond depuis son Atelier.</p>}<button className="vy-btn pri big" onClick={() => setDedans(true)} data-testid="vy-entrer">Entrer dans l'Atelier</button></div>
             : attente ? <div className="vy-card"><p>Ta demande « {nomNiveau(attente.niveau)} » pour {nomDuree(attente.duree)} attend un tampon. L'artiste te répond depuis son Atelier.</p></div>
               : (
                 <div className="vy-card">

@@ -3944,6 +3944,8 @@ from vision_docs import build_vision_docs  # noqa: E402
 api_router.include_router(build_vision_docs(db, require_admin))
 from voyage import build_voyage  # noqa: E402
 api_router.include_router(build_voyage(db, require_admin, get_current_user))  # l'artefact Voyage : visas, cartes de résident, Atelier en visite  # la tour › Vision : les documents du projet (admin seul)  # le registre des licences (preuves des termes d'origine)
+from stations import build_stations  # noqa: E402
+api_router.include_router(build_stations(db, require_admin))  # le registre des Stations (recherche, destinations du Voyage)
 app.include_router(api_router)
 
 # CORS : origines explicites (plus de "*" avec credentials). En prod, définir CORS_ORIGINS

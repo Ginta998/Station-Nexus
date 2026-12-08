@@ -22,7 +22,7 @@ function Tableau({ visas, agir }) {
       {!dem.length && <p className="vy-vide">Personne au guichet. Les artistes qui ont un compte sur ta Station peuvent demander un visa depuis le spatioport.</p>}
       {dem.map((v) => { const c = choix[v.id] || {}; return (
         <div key={v.id} className="vy-dem" data-testid={`vy-dem-${v.id}`}>
-          <div><b>{v.user_name}</b><small>demande « {nomNiveau(v.niveau)} » pour {nomDuree(v.duree)}</small>{v.message && <p>« {v.message} »</p>}</div>
+          <div><b>{v.user_name}</b><small>{v.origine === "prolongation" ? "demande une prolongation" : "demande"} « {nomNiveau(v.niveau)} » pour {nomDuree(v.duree)}</small>{v.message && <p>« {v.message} »</p>}</div>
           <div className="vy-ctl">
             <select value={c.niveau || v.niveau} onChange={(e) => ch(v.id, "niveau", e.target.value)} aria-label="Niveau accordé">{NIVEAUX_VISA.map((n) => <option key={n.k} value={n.k}>{n.nom}</option>)}</select>
             <select value={c.duree || v.duree} onChange={(e) => ch(v.id, "duree", e.target.value)} aria-label="Durée accordée">{DUREES_VISA.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
@@ -66,6 +66,8 @@ export default function VoyageView() {
         <h1>Voyage</h1>
         <p className="vy-sub">Les artistes de passage demandent un visa au guichet ; toi, tu tamponnes, tu choisis jusqu'où ils vont, et pour combien de temps. Tu peux aussi les inviter.</p>
       </header>
+      <div className="vy-essai" data-testid="vy-essai">{D.essai_ouvert ? <><b>Guichet ouvert pour l'essai</b><span>Les artistes qui ont un compte sur ta Station peuvent demander un visa.</span><button className="vy-btn" onClick={() => agir("/admin/voyage-essai", "put", { ouvert: false }, "Guichet fermé")}>Fermer le guichet</button></>
+        : <><b>Guichet fermé</b><span>L'artefact est en essai : personne ne peut demander de visa tant que tu ne l'ouvres pas.</span><button className="vy-btn pri" onClick={() => agir("/admin/voyage-essai", "put", { ouvert: true }, "Guichet ouvert pour l'essai")} data-testid="vy-ouvrir">Ouvrir pour l'essai</button></>}</div>
       {isError && <p className="vy-vide">Le spatioport ne répond pas. Réessaie dans un instant.</p>}
       <nav className="vy-ong">{ONG.map(([k, n]) => <button key={k} className={o === k ? "on" : ""} onClick={() => setO(k)} data-testid={`vy-ong-${k}`}>{n}{k === "arrivees" && dem ? <i>{dem}</i> : null}{k === "notes" && nonLues ? <i>{nonLues}</i> : null}</button>)}</nav>
       {o === "arrivees" && <Tableau visas={D.visas} agir={agir} />}

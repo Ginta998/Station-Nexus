@@ -93,6 +93,11 @@ export default function TourNouveautes({ go }) {
         <div className="tc-acts"><button className="tc-btn" onClick={absence} data-testid="tn-absence">Simuler dix jours d'absence</button><button className="tc-btn" onClick={remise} data-testid="tn-remise">Remettre les incursions à zéro</button></div>
       </section>
 
+      <section className="tn-sec" data-testid="tn-voyage"><h3><span>✈</span>Le Voyage · banc d'essai</h3>
+        <p className="tn-lead">L'artefact Voyage reste hors de ta Station jusqu'à ta validation. Ici : chercher une Station, la destination avec son thème, le tunnel avec Mina, les tampons, l'expiration et la prolongation, et ton guichet d'hôte. Avec d'autres Stations d'essai.</p>
+        <div className="tc-acts"><button className="tc-btn pri" onClick={() => nav("/essai/voyage")} data-testid="tn-voyage-ouvrir">Ouvrir le banc d'essai</button></div>
+      </section>
+
       <section className="tn-sec" data-testid="tn-punk"><h3><span>★</span>Punk et Sayuri : ce que disent les bips</h3>
         <p className="tn-lead">Punk ne dit que « bip ». Sayuri, elle, entend des phrases entières, comme Groot, et traduit sans s'étonner. Les autres l'appellent à l'oreillette.</p>
         <div className="tn-evs">{EVENTS.filter((e) => e.id.startsWith("punk_")).map((e) => (
