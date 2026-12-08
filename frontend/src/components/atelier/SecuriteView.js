@@ -99,7 +99,7 @@ export default function SecuriteView({ onClose }) {
         </div>
       </header>
 
-      {createPortal(talk ? <div className="eq-float" data-testid="sec-float"><Dialogue who="sayuri" script={SAYURI_PAGE} ctx={ctx} onAction={go} onClose={() => setTalk(false)} key={data ? "ok" : "wait"} testid="sec-sayuri" /></div>
+      {createPortal(talk ? <div className="eq-float" data-testid="sec-float"><Dialogue who="sayuri" script={SAYURI_PAGE} ctx={ctx} place="securite" creator onAction={go} onClose={() => setTalk(false)} key={data ? "ok" : "wait"} testid="sec-sayuri" /></div>
         : <button className="eq-chip" style={{ "--eq": m.couleur }} onClick={() => setTalk(true)} aria-label="Parler à Sayuri" data-testid="sec-chip"><img src={m.portrait} alt="" /></button>, document.body)}
 
       <h2 className="sec-h" id="sec-rapport"><span className="mono">01</span>Le rapport<small>Les visites suspectes et tes décisions. Personne n'est bloqué sans toi.</small></h2>

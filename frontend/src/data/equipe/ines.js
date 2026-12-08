@@ -10,6 +10,7 @@ const nomSt = (c) => (c.station ? `« ${c.station} »` : "cette Station");
 
 // ctx : { h, station, nom (du visiteur), titre, rating, pick: { id, titre, accroche } | null }
 export const INES_VISITEUR = {
+  id: "ines_visiteur",
   start: () => "bonjour",
   nodes: {
     bonjour: { expr: "sourire",
@@ -109,6 +110,7 @@ export const INES_VISITEUR = {
 const nb = (k, n) => (k === n ? (n > 1 ? "toutes" : "elle") : String(k));
 const inv = (c) => [c.sansAffiche && `${nb(c.sansAffiche, c.nb)} sans affiche`, c.sansResume && `${nb(c.sansResume, c.nb)} sans résumé`, c.sansClasse && `${nb(c.sansClasse, c.nb)} sans classification`].filter(Boolean);
 export const INES_CREATEUR = {
+  id: "ines_createur",
   start: () => "bonjour",
   nodes: {
     bonjour: { expr: "sourire",

@@ -7,6 +7,7 @@ const when = (iso) => { const d = new Date(iso); if (isNaN(d)) return ""; const 
   return days <= 0 ? `à ${h}` : days === 1 ? `hier à ${h}` : `le ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`; };
 
 export const SAYURI_PAGE = {
+  id: "sayuri_page",
   // elle commence toujours par dire bonjour, comme une personne ; le travail vient après
   start: () => "bonjour",
   nodes: {
@@ -197,6 +198,7 @@ export const SAYURI_PAGE = {
 // Sayuri pour tout le monde (Paramètres de la Station, Marketplace) : comment la Station protège, sans rien révéler de ses pièges.
 // ctx : { h, admin (le créateur de la Station), connecte }
 export const SAYURI_PUBLIC = {
+  id: "sayuri_public",
   start: () => "bonjour",
   nodes: {
     bonjour: { expr: "neutre",
@@ -268,6 +270,7 @@ export const SAYURI_PUBLIC = {
 // Sayuri dans la tour de contrôle : le point de la journée sur toute la Station, puis elle t'emmène où il faut.
 // ctx : { h, comptes, sem, sig, sus, nuke }
 export const SAYURI_TOUR = {
+  id: "sayuri_tour",
   start: () => "bonjour",
   nodes: {
     bonjour: { expr: (c) => (c.nuke ? "inquiete" : c.sus || c.sig ? "serieuse" : "sourire"),

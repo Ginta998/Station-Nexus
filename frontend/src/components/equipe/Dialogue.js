@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getSettings } from "@/lib/api";
+import { markSeen, compose } from "@/components/equipe/memoire";
 import { IoClose } from "react-icons/io5";
 import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
@@ -25,39 +28,47 @@ function useType(text, speed = 17) {
   return [text.slice(0, n), n >= text.length, () => setN(text.length)];
 }
 
-export default function Dialogue({ who, script, ctx, inline = false, onAction, onClose, onMood, testid = "eq-bulle" }) {
-  const m = EQUIPE[who];
+export default function Dialogue({ who, script: base, ctx, inline = false, onAction, onClose, onMood, testid = "eq-bulle", place = "", creator = false }) {
+  // à chaque ouverture : un secret arrivé à échéance, parfois un event croisé, sinon la conversation normale
+  const [script] = useState(() => (place ? compose(who, base, ctx, place, creator) : base));
+  const fn = (v) => (typeof v === "function" ? v(ctx) : v);
+  const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 300000 });
+  const over = settings?.equipe_textes || {}; // les répliques réécrites par l'admin (tour de contrôle › Équipe)
   const [node, setNode] = useState(() => script.start(ctx));
   const [log, setLog] = useState([]); // les deux derniers échanges, en léger retrait
   const [me, setMe] = useState(null); // ta réponse, qui s'écrit avant qu'elle reprenne
   const N = script.nodes[node] || {};
-  const line = useMemo(() => pick(N.say, ctx), [node]); // eslint-disable-line react-hooks/exhaustive-deps
+  const key = N._k || (script.id ? `${script.id}.${node}` : "");
+  const line = useMemo(() => (over[key] ? pick(over[key].split("|").map((x) => x.trim()).filter(Boolean), ctx) : pick(N.say, ctx)), [node, over[key]]); // eslint-disable-line react-hooks/exhaustive-deps
+  // qui parle : la personne de la bulle, ou une autre de l'Équipe qui passe (events croisés, scènes à plusieurs)
+  const spk = (typeof N.who === "function" ? N.who(ctx) : N.who) || who;
+  const m = EQUIPE[spk] || EQUIPE[who];
+  const act = (a) => { if (!a) return; if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); return; } onAction && onAction(a); };
   const [shown, done, skip] = useType(me ? "" : line);
   const [meShown, meDone, meSkip] = useType(me ? me.text : "", 12);
   const box = useRef(null);
-  useEffect(() => { if (N.act && onAction) onAction(N.act); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (N.act) act(fn(N.act)); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
-  const fn = (v) => (typeof v === "function" ? v(ctx) : v);
-  const choose = (c) => { if (c.act && onAction) onAction(fn(c.act)); setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setMe({ text: fn(c.me), go: fn(c.go) }); };
+  const choose = (c) => { if (c.act) act(fn(c.act)); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: fn(c.me), go: fn(c.go) }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
-  const more = () => { setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setNode(fn(N.next)); };
+  const more = () => { setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); const nx = fn(N.next); if (nx == null) { onClose && onClose(); return; } setNode(nx); };
   // la suite vient toute seule, après le temps de lire la réplique (toucher la réplique l'accélère)
   const auto = !me && done && !choices.length && N.next;
   const wait = 1200 + Math.min(4200, line.length * 28);
   useEffect(() => { if (!auto) return undefined; const t = setTimeout(more, wait); return () => clearTimeout(t); }, [auto, node]); // eslint-disable-line react-hooks/exhaustive-deps
-  const expr = fn(N.expr) || DEF_HUMEUR[who] || "neutre";
-  useEffect(() => { onMood && onMood(expr, !me && !done); }, [expr, me, done]); // eslint-disable-line react-hooks/exhaustive-deps
+  const expr = fn(N.expr) || DEF_HUMEUR[spk] || "neutre";
+  useEffect(() => { if (spk === who) onMood && onMood(expr, !me && !done); else onMood && onMood("surprise", false); }, [expr, me, done, spk]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return null;
   return (
-    <div className={"eq-bulle" + (inline ? " inline" : "")} style={{ "--eq": m.couleur }} role="dialog" aria-label={`${m.nom}, ${m.role}`} data-testid={testid}>
+    <div className={"eq-bulle" + (inline ? " inline" : "") + (spk !== who ? " guest" : "")} style={{ "--eq": m.couleur }} role="dialog" aria-label={`${m.nom}, ${m.role}`} data-testid={testid}>
       <div className="eq-head">
-        <span className="eq-face"><Visage who={who} expr={expr} talking={!me && !done} /></span>
+        <span className="eq-face" key={spk}><Visage who={spk} expr={expr} talking={!me && !done} /></span>
         <div className="eq-id"><b>{m.nom}</b><small className="mono">{m.role.toUpperCase()} · <span className="eq-badge" title="Un membre de l'Équipe Nexus : seule la Station peut l'afficher">ÉQUIPE NEXUS</span></small></div>
         {onClose && <button className="eq-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>}
       </div>
       <div className="eq-log" ref={box} aria-live="polite">
-        {log.map((x, i) => <p key={i} className={x.from === "me" ? "eq-me old" : "eq-say old"}>{x.from === "me" && <span className="mono">TOI</span>}<Txt t={x.text} /></p>)}
+        {log.map((x, i) => <p key={i} className={x.from === "me" ? "eq-me old" : "eq-say old"}>{x.from === "me" ? <span className="mono">TOI</span> : x.spk && x.spk !== spk ? <span className="mono eq-who" style={{ color: EQUIPE[x.spk]?.couleur }}>{EQUIPE[x.spk]?.nom.split(" ")[0].toUpperCase()}</span> : null}<Txt t={x.text} /></p>)}
         {me ? <p className="eq-me" onClick={meSkip}><span className="mono">TOI</span>{meShown}<i className="eq-caret" /></p>
           : <p className="eq-say" onClick={() => (done ? auto && more() : skip())}><Txt t={shown} />{!done && <i className="eq-caret" />}{auto && <i className="eq-wait" style={{ animationDuration: wait + "ms" }} aria-hidden="true" />}</p>}
       </div>

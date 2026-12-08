@@ -35,6 +35,7 @@ const DEFIS = [
 ];
 
 export const REI_ATELIER = {
+  id: "rei_atelier",
   start: () => "bonjour",
   nodes: {
     bonjour: { expr: "heureuse",

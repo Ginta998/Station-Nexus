@@ -270,6 +270,13 @@ if atok:
     r=c.delete("/api/admin/station/nuke",headers=A);j=c.get("/api/admin/station/nuke",headers=A).json();chk("la suppression programmée s'annule",j.get("nuke") is None)
 r=c.post("/api/admin/station/nuke",json={"station":"x","phrase":"SUPPRIMER TOUT"},headers={"Authorization":f"Bearer {tok}"});chk(f"suppression totale réservée à l'admin ({r.status_code})",r.status_code==403)
 
+# 29 les textes de l'Équipe réécrits par l'admin : réservés à l'admin, sans HTML, clés piégées refusées
+if atok:
+    st=c.get("/api/settings").json();st["equipe_textes"]={"rei_atelier.bonjour":"Salut <script>x</script>|Hé","../x":"piège","sayuri_page.fin":"Va."}
+    r=c.put("/api/settings",json=st,headers=A);j=c.get("/api/settings").json().get("equipe_textes",{})
+    chk(f"textes de l'Équipe enregistrés et nettoyés ({r.status_code})",r.status_code==200 and "<" not in j.get("rei_atelier.bonjour","x") and "../x" not in j and j.get("sayuri_page.fin")=="Va.")
+r=c.put("/api/settings",json={"equipe_textes":{"rei_atelier.bonjour":"pirate"}},headers={"Authorization":f"Bearer {tok}"});chk(f"réécrire l'Équipe est réservé à l'admin ({r.status_code})",r.status_code==403)
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

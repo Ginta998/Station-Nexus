@@ -112,3 +112,8 @@
 .dc .dc-err{color:#ff8fa3;margin:8px 0 0}
 .dc-a{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.dc-a button{padding:9px 16px;border:1px solid var(--border-c,#444);background:none;color:inherit;border-radius:var(--radius-base,0);cursor:pointer}
 .dc-a .on{background:var(--brand);border-color:var(--brand);color:var(--bg-primary,#000);font-weight:600}.dc-a .on:disabled{opacity:.5}
+/* une autre de l'Équipe entre dans la bulle : son visage glisse, son nom s'affiche au-dessus de ses anciennes répliques */
+.eq-bulle .eq-face{animation:eqfacein .3s ease-out}
+@keyframes eqfacein{from{opacity:0;transform:translateX(-8px)}}
+.eq-who{display:block;font-size:8.5px;letter-spacing:.2em;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){.eq-bulle .eq-face{animation:none}}

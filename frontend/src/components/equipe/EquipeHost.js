@@ -54,7 +54,7 @@ export default function EquipeHost() {
   const close = () => { setOpen(false); setSay(null); };
   return (
     <div className="eqh" data-testid="equipe-host" style={{ "--eq": m.couleur }}>
-      {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v")} who={who} script={script} ctx={ctx} onClose={close} onMood={(expr, talking) => setMood({ expr, talking })} testid="eqh-bulle"
+      {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v")} who={who} script={script} ctx={ctx} place={say ? "" : "station"} creator={creator} onClose={close} onMood={(expr, talking) => setMood({ expr, talking })} testid="eqh-bulle"
         onAction={(a) => { if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } open ? close() : setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
         <Visage who={who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} />

@@ -578,6 +578,17 @@ class SiteSettings(BaseModel):
     fiche_support_thanks_title: str = "Merci pour ton soutien 💛"
     fiche_support_thanks_body: str = "Grâce à toi, cette création et tout l'univers de la station peuvent exister. Tu es une étoile ✨"
     tour_texts: Dict[str, Any] = Field(default_factory=dict)
+    # les répliques de l'Équipe Nexus réécrites par l'admin (tour de contrôle › Équipe) : « script.noeud » → texte (variantes séparées par « | »)
+    equipe_textes: Dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("equipe_textes")
+    @classmethod
+    def _eq_textes(cls, v):
+        out = {}
+        for k, t in list((v or {}).items())[:800]:
+            if re.fullmatch(r"[a-z0-9_]{1,40}\.[a-z0-9_]{1,60}", str(k)) and isinstance(t, str) and t.strip():
+                out[k] = re.sub(r"[<>]", "", t)[:1500]
+        return out
     cosmic_bunny_tips: Dict[str, List[Dict[str, str]]] = Field(default_factory=lambda: {
         "home": [
             {"text": "Coucou toi ! Moi c'est Cosmic Bunny 🐰, ta copilote de l'espace. Je te fais le tour du vaisseau ?", "button_label": "Personnaliser la station ⚙️", "button_target": "/parametres"},

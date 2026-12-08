@@ -99,7 +99,7 @@ export default function TourControle() {
       </header>
       <nav className="tc-tabs" role="tablist">{ONGLETS.map(({ k, t, I }) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`tc-tab-${k}`}><I size={16} />{t}</button>)}</nav>
       <div className="tc-body">
-        {tab === "vue" && <div className="tc-split"><div><Vue d={data} go={setTab} /></div><aside className="tc-say"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} inline onAction={(a) => setTab(a)} testid="tc-sayuri" key={data ? "ok" : "w"} /></aside></div>}
+        {tab === "vue" && <div className="tc-split"><div><Vue d={data} go={setTab} /></div><aside className="tc-say"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} place="tour" creator inline onAction={(a) => setTab(a)} testid="tc-sayuri" key={data ? "ok" : "w"} /></aside></div>}
         {tab === "sentinelle" && <SecuriteView />}
         {tab === "comptes" && <Comptes />}
         {tab === "moderation" && <div className="tc-card"><ReportsAdmin /></div>}
