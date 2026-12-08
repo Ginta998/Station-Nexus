@@ -41,3 +41,18 @@
 .eqh-dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--eq);box-shadow:0 0 0 2px var(--bg-primary,#111)}
 @media (max-width:760px){.eqh{bottom:calc(84px + env(safe-area-inset-bottom,0px));right:12px}.eqh .eq-bulle{width:calc(100vw - 24px)}}
 .eq-act{font-style:italic;color:var(--eq);opacity:.9}
+/* le visage : il respire, sursaute quand l'humeur change */
+.eq-face{display:block;overflow:hidden}
+.eq-visage{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%;image-rendering:pixelated;animation:eqbreath 3.6s ease-in-out infinite}
+.eq-visage.bump{animation:eqbump .28s ease-out,eqbreath 3.6s ease-in-out .28s infinite}
+@keyframes eqbreath{50%{transform:translateY(-1.5%) scale(1.01)}}
+@keyframes eqbump{40%{transform:translateY(-6%) scale(1.04)}}
+.eq-head .eq-face{width:58px;height:58px}
+/* le temps de lire : un petit trait qui se remplit avant la suite */
+.eq-wait{display:block;height:2px;width:0;margin-top:8px;background:var(--eq);opacity:.55;animation:eqwait 2s linear forwards}
+@keyframes eqwait{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.eq-visage{animation:none!important}}
+/* Rei dans l'Atelier, et son petit visage dans les annonces / le dock */
+.eq-mini{width:22px;height:22px;object-fit:cover;object-position:50% 16%;image-rendering:pixelated;border-radius:3px;vertical-align:middle;margin-right:7px;border:1px solid rgba(255,255,255,.25)}
+.eq-mini.sm{width:18px;height:18px;margin:0}
+.eqh-btn .eq-visage{width:100%;height:100%;object-fit:cover;object-position:50% 16%;image-rendering:pixelated}

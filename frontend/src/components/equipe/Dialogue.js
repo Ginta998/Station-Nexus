@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IoClose } from "react-icons/io5";
-import { EQUIPE } from "@/data/equipe";
+import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
+import Visage from "@/components/equipe/Visage";
 import "@/components/equipe/equipe.css";
 
 /*
@@ -24,7 +25,7 @@ function useType(text, speed = 17) {
   return [text.slice(0, n), n >= text.length, () => setN(text.length)];
 }
 
-export default function Dialogue({ who, script, ctx, inline = false, onAction, onClose, testid = "eq-bulle" }) {
+export default function Dialogue({ who, script, ctx, inline = false, onAction, onClose, onMood, testid = "eq-bulle" }) {
   const m = EQUIPE[who];
   const [node, setNode] = useState(() => script.start(ctx));
   const [log, setLog] = useState([]); // les deux derniers échanges, en léger retrait
@@ -41,22 +42,28 @@ export default function Dialogue({ who, script, ctx, inline = false, onAction, o
   const choose = (c) => { if (c.act && onAction) onAction(fn(c.act)); setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setMe({ text: fn(c.me), go: fn(c.go) }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
   const more = () => { setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setNode(fn(N.next)); };
+  // la suite vient toute seule, après le temps de lire la réplique (toucher la réplique l'accélère)
+  const auto = !me && done && !choices.length && N.next;
+  const wait = 1200 + Math.min(4200, line.length * 28);
+  useEffect(() => { if (!auto) return undefined; const t = setTimeout(more, wait); return () => clearTimeout(t); }, [auto, node]); // eslint-disable-line react-hooks/exhaustive-deps
+  const expr = fn(N.expr) || DEF_HUMEUR[who] || "neutre";
+  useEffect(() => { onMood && onMood(expr, !me && !done); }, [expr, me, done]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return null;
   return (
     <div className={"eq-bulle" + (inline ? " inline" : "")} style={{ "--eq": m.couleur }} role="dialog" aria-label={`${m.nom}, ${m.role}`} data-testid={testid}>
       <div className="eq-head">
-        <img className="eq-face" src={m.portrait} alt="" draggable="false" />
+        <span className="eq-face"><Visage who={who} expr={expr} talking={!me && !done} /></span>
         <div className="eq-id"><b>{m.nom}</b><small className="mono">{m.role.toUpperCase()} · <span className="eq-badge" title="Un membre de l'Équipe Nexus : seule la Station peut l'afficher">ÉQUIPE NEXUS</span></small></div>
         {onClose && <button className="eq-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>}
       </div>
       <div className="eq-log" ref={box} aria-live="polite">
         {log.map((x, i) => <p key={i} className={x.from === "me" ? "eq-me old" : "eq-say old"}>{x.from === "me" && <span className="mono">TOI</span>}<Txt t={x.text} /></p>)}
         {me ? <p className="eq-me" onClick={meSkip}><span className="mono">TOI</span>{meShown}<i className="eq-caret" /></p>
-          : <p className="eq-say" onClick={skip}><Txt t={shown} />{!done && <i className="eq-caret" />}</p>}
+          : <p className="eq-say" onClick={() => (done ? auto && more() : skip())}><Txt t={shown} />{!done && <i className="eq-caret" />}{auto && <i className="eq-wait" style={{ animationDuration: wait + "ms" }} aria-hidden="true" />}</p>}
       </div>
-      {!me && done && (choices.length > 0 || N.next) && <div className="eq-choices">
+      {!me && done && choices.length > 0 && <div className="eq-choices">
         {choices.map((c, i) => <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{fn(c.me)}</button>)}
-        {!choices.length && N.next && <button className="more" onClick={more} data-testid={`${testid}-more`} aria-label="Continuer">…</button>}
+
       </div>}
     </div>
   );

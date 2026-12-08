@@ -33,7 +33,7 @@ export default function BunnyBriefing() {
       <div className="bn-brief-h">
         <BunnySprite pose={busy ? "thumbs" : pose} hop={hop} size={64} />
         <div className="grow">
-          <p className="at-eyebrow mono">// BRIEFING DU MATIN · COSMIC BUNNY</p>
+          <p className="at-eyebrow mono">// BRIEFING DU MATIN · REI</p>
           <h2>{has ? b.sections.salut || "Ton briefing est prêt !" : "On fait le point ensemble ?"}</h2>
           <small className="mono" data-testid="bunny-briefing-date">{has ? `${isToday ? "AUJOURD'HUI" : "PRÉPARÉ"} · ${fdt(b.at).toUpperCase()} · VIA ${b.via.toUpperCase()}` : "BUNNY LIT TES TÂCHES, ÉCHÉANCES ET UNIVERS"}</small>
         </div>

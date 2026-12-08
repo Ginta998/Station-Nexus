@@ -1,6 +1,22 @@
 {
- "version": "1.4.33",
+ "version": "1.4.34",
  "patches": [
+  {
+   "v": "1.4.34",
+   "date": "2026-12-08",
+   "title": "Rei remplace Bunny dans l'Atelier ; l'Équipe a des expressions",
+   "groups": {
+    "Nouveau": [
+     "Dans l'Atelier, Rei remplace Bunny : même place, en bas à droite. Elle t'appelle par ton pseudo, te dit ce qui t'attend (tâches du Cockpit, idées de l'Inbox, ton manuscrit) et t'emmène où tu veux : Drive, Manuscrit, Publication, page Sécurité, réglages. Pas d'IA : une vraie conversation écrite.",
+     "L'Équipe a sept expressions (neutre, sourire, heureuse, sérieuse, inquiète, surprise, rougit). Elle respire, cligne des yeux, bouge les lèvres quand elle parle, et son visage change avec ce qu'elle dit, jusque dans son icône.",
+     "Les annonces de l'Atelier (un nouvel artefact, l'idée du Salon, le briefing du matin) sont faites par Rei."
+    ],
+    "Amélioré": [
+     "Plus de « … » à toucher : sa réplique continue toute seule, avec une petite barre qui montre le temps de lecture. Toucher la bulle passe à la suite tout de suite.",
+     "Les gestes (*rallume une lampe*) s'affichent en italique, à part du texte."
+    ]
+   }
+  },
   {
    "v": "1.4.33",
    "date": "2026-12-08",

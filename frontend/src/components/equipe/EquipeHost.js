@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getSettings, listCreations } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import Dialogue from "@/components/equipe/Dialogue";
+import Visage from "@/components/equipe/Visage";
 import { EQUIPE } from "@/data/equipe";
 import { REI_VISITEUR, REI_CREATEUR } from "@/data/equipe/rei";
 import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
@@ -21,7 +22,7 @@ export default function EquipeHost() {
   const { isAdmin, profile, sfx } = useApp();
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const { data: all = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
-  const [ctxKey, setCtxKey] = useState(null); const [open, setOpen] = useState(false); const [say, setSay] = useState(null);
+  const [ctxKey, setCtxKey] = useState(null); const [open, setOpen] = useState(false); const [say, setSay] = useState(null); const [mood, setMood] = useState({ expr: "neutre", talking: false });
   const [entered, setEntered] = useState(() => { try { return sessionStorage.getItem("sx_entered") === "1"; } catch { return true; } });
   const [hidden, setHidden] = useState(() => { try { return localStorage.getItem("sx_cb_hidden") === "1"; } catch { return false; } });
   useEffect(() => {
@@ -53,10 +54,10 @@ export default function EquipeHost() {
   const close = () => { setOpen(false); setSay(null); };
   return (
     <div className="eqh" data-testid="equipe-host" style={{ "--eq": m.couleur }}>
-      {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v")} who={who} script={script} ctx={ctx} onClose={close} testid="eqh-bulle"
+      {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v")} who={who} script={script} ctx={ctx} onClose={close} onMood={(expr, talking) => setMood({ expr, talking })} testid="eqh-bulle"
         onAction={(a) => { if (a === "cta" && say?.cta?.to) nav(say.cta.to); }} />}
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } open ? close() : setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
-        <img src={m.portrait} alt="" draggable="false" />
+        <Visage who={who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} />
         {!open && <span className="eqh-dot" aria-hidden="true" />}
       </button>
     </div>

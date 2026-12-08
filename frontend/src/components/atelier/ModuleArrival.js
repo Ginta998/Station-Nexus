@@ -1,3 +1,4 @@
+import { faceUrl } from "@/data/equipe";
 import { useEffect, useState } from "react";
 import { SALON_PAGES, pageOn, pageLabel, menuOps } from "@/components/atelier/groups";
 
@@ -27,7 +28,7 @@ export default function ModuleArrival({ modules = [], go, menu, saveMenu }) {
     return (
       <div className="at-arrive" role="status" data-testid="salon-offer">
         <div className="cb-bubble cb-greet">
-          <p className="cb-name"><span>COSMIC BUNNY</span><i>UNE IDÉE</i></p>
+          <p className="cb-name"><span><img className="eq-mini" src={faceUrl("rei", "sourire")} alt="" draggable="false" />REI · INGÉNIEURE DE BORD</span><i>UNE IDÉE</i></p>
           <p className="cb-text cb-say">Tu as {pages.map(pageLabel).join(", ").replace(/, ([^,]*)$/, " et $1")}. Je peux les ranger ensemble dans un <b>Salon</b>, un onglet chacun. Tu pourras toujours les séparer.</p>
           <div className="cb-actions">
             <button className="cb-next" onClick={() => done(true)} data-testid="salon-offer-yes">Ranger dans un Salon</button>
@@ -42,7 +43,7 @@ export default function ModuleArrival({ modules = [], go, menu, saveMenu }) {
   return (
     <div className="at-arrive" role="status" data-testid="module-arrival">
       <div className="cb-bubble cb-greet">
-        <p className="cb-name"><span>COSMIC BUNNY</span><i>NOUVEL ARTEFACT</i></p>
+        <p className="cb-name"><span><img className="eq-mini" src={faceUrl("rei", "sourire")} alt="" draggable="false" />REI · INGÉNIEURE DE BORD</span><i>NOUVEL ARTEFACT</i></p>
         <p className="cb-text cb-say"><b>{M.n}</b> · {M.text}</p>
         <div className="cb-actions">
           <button className="cb-next" onClick={() => close(true)} data-testid="module-arrival-open">Ouvrir {M.n === "Carnet" ? "les Carnets" : M.n}</button>

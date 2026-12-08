@@ -1,3 +1,4 @@
+import { faceUrl } from "@/data/equipe";
 import { goStation } from "@/components/atelier/StationLink";
 import { useAtelierMenu, pageOf, entryIcon, entryLabel, pageMenu, PAGES, iconRefOf, RefIcon } from "@/components/atelier/groups";
 import { pressMenu } from "@/components/atelier/ContextMenu";
@@ -5,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   IoPlanetOutline, IoSettingsOutline, IoClose, IoCreateOutline,
   IoArrowForward, IoAddOutline, IoAppsSharp } from "react-icons/io5";
-import { PiRabbit } from "react-icons/pi";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import { SoundBtn } from "@/components/StationMenu";
@@ -32,7 +32,7 @@ export default function MobileLauncher({ ctx, view, onLeave, onBunny, onFocus, o
   const openMenu = () => { sfx("nav"); setOpen(true); };
   const closeMenu = () => { sfx("back"); setOpen(false); };
 
-  // L'app masque la barre radio / Bunny pendant que le hub est ouvert.
+  // L'app masque la barre radio / Rei pendant que le hub est ouvert.
   useEffect(() => { const el = document.querySelector(".at-app"); if (el) el.classList.toggle("nx-open", open); return () => { const e = document.querySelector(".at-app"); if (e) e.classList.remove("nx-open"); }; }, [open]);
 
   const inbox = ctx.at.items.filter((i) => !i.universe_id && !i.fields?.template && !i.fields?.alexandrie && !i.fields?.vision).length;
@@ -177,12 +177,12 @@ export default function MobileLauncher({ ctx, view, onLeave, onBunny, onFocus, o
       {warp && <div className="nx-warp go" key={warp.n} style={{ "--c": warp.c }} aria-hidden="true" />}
 
       <div className="nx-tools" data-testid="mobile-tools">
-        {/* le son et les réglages, puis toutes les applis au centre, puis le Pont et Bunny (le thème reste en haut) */}
+        {/* le son et les réglages, puis toutes les applis au centre, puis le Pont et Rei (le thème reste en haut) */}
         <SoundBtn up btn={{ borderColor: "transparent", background: "transparent", color: "var(--text-primary)" }} />
         <button onClick={() => { sfx("nav"); setOpen(false); ctx.go({ name: "settings" }); }} aria-label="Paramètres" data-testid="mobile-settings"><NxIcon pack={atPack || undefined} name="at-reglages" size={21}><IoSettingsOutline size={20} /></NxIcon></button>
         <button className={"nx-menu" + (open ? " on" : "")} onClick={() => (open ? closeMenu() : openMenu())} aria-label={open ? "Fermer le menu" : "Menu"} data-testid="mobile-menu-toggle">{open ? <IoClose size={22} /> : <IoAppsSharp size={22} />}</button>
         <button onClick={() => { setOpen(false); ctx.go({ name: "home" }); }} aria-label="Retour au Pont" data-testid="mobile-home"><NxIcon pack={atPack || undefined} name="at-pont" size={21}><IoPlanetOutline size={20} /></NxIcon></button>
-        <button onClick={() => { setOpen(false); onBunny(); }} aria-label="Cosmic Bunny" data-testid="mobile-bunny"><PiRabbit size={20} /></button>
+        <button onClick={() => { setOpen(false); onBunny(); }} aria-label="Rei, ingénieure de bord" data-testid="mobile-bunny"><img className="eq-mini" src={faceUrl("rei", "sourire")} alt="" draggable="false" /></button>
       </div>
     </div>
   );

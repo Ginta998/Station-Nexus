@@ -1,0 +1,28 @@
+import { useMemo, useState } from "react";
+import Dialogue from "@/components/equipe/Dialogue";
+import Visage from "@/components/equipe/Visage";
+import { EQUIPE } from "@/data/equipe";
+import { REI_ATELIER } from "@/data/equipe/rei";
+import "@/components/equipe/equipe.css";
+
+// Rei dans l'Atelier, à la place de Bunny. Pas d'IA : une vraie conversation écrite, qui connaît ton pseudo,
+// ce qui t'attend (tâches, Inbox, manuscrit) et t'emmène où tu veux.
+export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction }) {
+  const m = EQUIPE.rei; const [mood, setMood] = useState({ expr: "neutre", talking: false });
+  const ms = useMemo(() => (at?.docs || at?.items || []).filter((d) => d?.fields?.kind === "manuscrit" || d?.type === "manuscrit").map((d) => d.title).find(Boolean) || "", [at]);
+  const ctx = useMemo(() => ({
+    h: new Date().getHours(), pseudo,
+    taches: (at?.tasks || []).filter((t) => !t.done).length,
+    inbox: (at?.inbox || []).length, ms,
+  }), [at, pseudo, ms]);
+  const close = () => { setOpen(false); setMood({ expr: "neutre", talking: false }); };
+  return (
+    <div className="eqh eqa" data-testid="equipe-atelier" style={{ "--eq": m.couleur }}>
+      {open && <Dialogue who="rei" script={REI_ATELIER} ctx={ctx} onClose={close} onAction={onAction} onMood={(expr, talking) => setMood({ expr, talking })} testid="eqa-bulle" />}
+      <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => (open ? close() : setOpen(true))} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} title={`${m.nom} · ${m.role}`} data-testid="bunny-open">
+        <Visage who="rei" expr={open ? mood.expr : "sourire"} talking={open && mood.talking} />
+        {!open && <span className="eqh-dot" aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}

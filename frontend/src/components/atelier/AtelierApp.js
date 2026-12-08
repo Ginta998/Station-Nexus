@@ -29,16 +29,15 @@ import CinemaView from "@/components/atelier/CinemaView";
 import { GroupTabs, useAtelierMenu, entryLabel, entrySub, EntryIcon, pageOf, pageMenu } from "@/components/atelier/groups";
 import MenuEditor from "@/components/atelier/MenuEditor";
 import { pressMenu } from "@/components/atelier/ContextMenu";
-import BunnyPanel from "@/components/atelier/BunnyPanel";
+import { faceUrl } from "@/data/equipe";
+import EquipeAtelier from "@/components/equipe/EquipeAtelier";
 import FileViewer from "@/components/atelier/FileViewer";
 import { ContextMenuHost, itemDrop } from "@/components/atelier/ContextMenu";
 import { dropToUniverse } from "@/components/atelier/itemActions";
 import { ShortcutBar, runShortcut } from "@/components/atelier/Shortcuts";
 import BunnyBrains from "@/components/atelier/BunnyBrains";
-import BunnySprite from "@/components/atelier/BunnySprite";
 import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
-import { PiRabbit } from "react-icons/pi";
 import OeuvreView from "@/components/atelier/OeuvreView";
 import OeuvreForm from "@/components/atelier/OeuvreForm";
 import DevLogView from "@/components/atelier/DevLogView";
@@ -180,7 +179,7 @@ export default function AtelierApp({ onLeave }) {
   const menuFor = (p) => pageMenu({ at, menu, save: saveMenu, p, openEditor: setMenuEd });
   const openPage = (p) => (p === "@focus" ? (sfx("select"), setFocusMode(true)) : p === "@bunny" ? (sfx("select"), setBunny((b) => !b)) : p === "@shop" ? (sfx("select"), goStation("/shop")) : go({ name: p }));
   const dockOf = (e) => { const p = e.pages[0]; const here = pageOf(view.name); return (
-    <Dock key={e.id} icon={p === "@bunny" && e.pages.length === 1 && !e.icon && !menu.icons?.["@bunny"] ? <PiRabbit size={18} /> : <EntryIcon e={e} menu={menu} pack={atPack || undefined} />} label={entryLabel(e)} sub={entrySub(e)}
+    <Dock key={e.id} icon={p === "@bunny" && e.pages.length === 1 && !e.icon && !menu.icons?.["@bunny"] ? <img className="eq-mini sm" src={faceUrl("rei", "sourire")} alt="" draggable="false" /> : <EntryIcon e={e} menu={menu} pack={atPack || undefined} />} label={entryLabel(e)} sub={entrySub(e)}
       badge={(e.pages.includes("inbox") ? inbox.length : 0) + (e.pages.includes("tasks") ? at.tasks.filter((t) => !t.done).length : 0)}
       on={(e.pages.includes("@focus") && focusMode) || (e.pages.includes("@bunny") && bunny) || (!focusMode && e.pages.includes(here))}
       onClick={() => openPage(p)} testid={`atelier-nav-${p.replace("@", "")}`} drop={e.pages.includes("universes") || e.pages.includes("inbox") ? dropToUniverse(at, null) : undefined} menu={menuFor(p)} />); };
@@ -270,8 +269,8 @@ export default function AtelierApp({ onLeave }) {
       <RadioEngine radio={radio} />
       {!focusMode && !radioMini && <RadioBar radio={radio} onOpen={() => go({ name: "radio" })} onMini={() => setRadioSmall(true)} />}
       {palette && <CommandPalette {...ctx} onClose={() => setPalette(false)} newUniverse={() => { setPalette(false); setUForm({}); }} />}
-      {!bunny && <div className="bn-fab"><BunnySprite pose="neutral" size={74} className="cb-bounce" onClick={() => { sfx("select"); setBunny(true); }} title="Cosmic Bunny" testid="bunny-open" /></div>}
-      {bunny && <BunnyPanel at={at} universeId={view.name === "universe" ? view.id : null} onClose={() => setBunny(false)} openBrains={() => setBrains(true)} />}
+      {/* Rei, l'ingénieure de bord, à la place de Bunny : elle connaît ton pseudo, te dit ce qui t'attend, t'emmène où tu veux */}
+      <EquipeAtelier at={at} open={bunny} setOpen={setBunny} pseudo={profile?.name || ""} onAction={(a) => { if (a === "securite") window.dispatchEvent(new Event("nx-securite")); else if (a.startsWith("go:")) go({ name: a.slice(3) }); }} />
       {brains && <BunnyBrains onClose={() => setBrains(false)} />}
       {focusMode && <FocusView at={at} onClose={() => setFocusMode(false)} />}
       {navHub && !bunny && !brains && <MobileLauncher ctx={ctx} view={view} onLeave={onLeave} onBunny={() => { sfx("select"); setBunny(true); }} onFocus={() => { sfx("select"); setFocusMode(true); }} onSearch={() => setPalette(true)} bunny={bunny} focusMode={focusMode} />}
