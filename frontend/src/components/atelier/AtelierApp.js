@@ -61,6 +61,7 @@ import Alexandrie from "@/components/atelier/Alexandrie";
 import ArcadeView from "@/components/atelier/ArcadeView";
 import JournalView from "@/components/atelier/JournalView";
 import CarnetView from "@/components/atelier/CarnetView";
+import VoyageView from "@/components/atelier/VoyageView";
 import ModuleArrival from "@/components/atelier/ModuleArrival";
 import { ESSAI_PAGES } from "@/lib/essai/boot";
 import NewsletterView from "@/components/atelier/NewsletterView";
@@ -273,6 +274,7 @@ export default function AtelierApp({ onLeave }) {
           {view.name === "stats" && <StatsView />}
           {view.name === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
           {view.name === "manuscrit" && (at.config?.modules || []).includes("pen") && <ManuscritView at={at} radio={radio} startId={view.id || null} startCh={view.ch || null} />}
+          {view.name === "voyage" && (at.config?.modules || []).includes("voyage") && <VoyageView />}
           {view.name === "carnet" && (at.config?.modules || []).includes("carnet") && <CarnetView />}
           {view.name === "publish" && <PublishView {...ctx} />}
           {view.name === "network" && <NetworkView {...ctx} />}

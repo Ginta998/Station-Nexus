@@ -1,6 +1,23 @@
 {
- "version": "1.6.7",
+ "version": "1.7.0",
  "patches": [
+  {
+   "v": "1.7.0",
+   "date": "2026-12-08",
+   "title": "L'artefact Voyage : le spatioport",
+   "groups": {
+    "Nouveau": [
+     "L'artefact Voyage (Nexus Shop) : un spatioport pour ta Station. Les artistes demandent un visa au guichet, avec Inès, ou tu les invites. Tu tamponnes ou refuses, tu changes le niveau et la durée, tu retires un visa à tout moment.",
+     "Quatre niveaux : Regard (voir l'Atelier en lecture seule), Notes (laisser des notes à l'hôte), Coulisses (brouillons et manuscrits), Ensemble (la table commune, où l'on écrit à plusieurs). Durées : 24 heures, 7 jours, 30 jours, ou carte de résident.",
+     "Les endroits masqués : des mondes entiers, l'inbox ou les manuscrits restent cachés à tous les invités. Le serveur les retire avant même de répondre, et chaque accès est vérifié.",
+     "Dans ton Atelier › Voyage : le tableau des arrivées (à volets, comme dans une gare), le guichet, les invitations, les notes reçues, la table commune. Côté invité : un passeport à tampons, et Rei qui l'accueille à l'Atelier.",
+     "Inès et Rei reconnaissent l'artiste de passage selon votre lien ; Inès se souvient aussi s'il a cédé au Black Gate."
+    ],
+    "Sécurité": [
+     "Dix-huit nouvelles attaques simulées sur le Voyage (sans visa, niveau inventé, monde masqué, visa retiré ou expiré, invitation d'un compte inconnu) : 176 sur 176 repoussées."
+    ]
+   }
+  },
   {
    "v": "1.6.7",
    "date": "2026-12-08",

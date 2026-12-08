@@ -63,3 +63,10 @@ Nexus OS n'est pas un éditeur de thème : c'est la technologie qui permettra à
 - 08/12 · 1.4.23 → 1.4.38 : publication unifiée, Manuscrit ↔ Drive, défenses (Sentinelle…), l'Équipe Nexus remplace Bunny.
 - 07/12 · 1.4.0 → 1.4.6 : Manuscrit (lot 1), Codex, Cockpit, Carnets.
 - Avant : Nexus Arcade, Nexus OS, Alexandrie, jaquettes, portraits, packs d'icônes…
+
+
+## Décidé le 8 décembre 2026 (soir)
+- **Une plateforme qui héberge toutes les Stations** (comme Steam), avec un compte unique qui sert de passeport : le voyage d'une Station à l'autre en un clic, les visas reconnus partout.
+- **Stockage local au choix** : un réglage « Mon Atelier reste sur cet appareil » pour le travail en cours (brouillons, carnets, manuscrits), avec une sauvegarde en fichier ; ce qui est publié reste en ligne.
+- **Chiffrement de bout en bout**, à régler dans Sécurité : les données en ligne chiffrées avec une clé que seul l'artiste possède.
+- **Le Marketplace comme une bibliothèque Steam** : les artistes qu'on suit, leurs nouveautés bien visibles ; on entre dans leur Station en visiteur.

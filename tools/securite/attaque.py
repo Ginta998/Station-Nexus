@@ -329,6 +329,40 @@ r=c.post("/api/subscribers",json={"email":"humain@x.fr"},headers={**H5,"x-garde"
 r=c.post("/api/subscribers",json={"email":"humain2@x.fr"},headers={"x-forwarded-for":"5.5.5.6, 10.0.5.6","x-garde":ok});chk(f"garde : une preuve ne sert qu'une fois ({r.status_code})",r.status_code==403)
 _g.ACTIF=False
 
+# 27b le Voyage : sans visa, rien ne sort de l'Atelier ; les endroits masqués restent cachés ; chaque niveau a ses portes
+async def mkvoy():
+    await db.users.insert_one({"id":"v1","email":"v@b.fr","name":"Visiteuse"})
+    await db.atelier_universes.insert_many([{"id":"uv1","name":"Monde ouvert"},{"id":"uv2","name":"Monde secret"}])
+    await db.atelier_items.insert_many([{"id":"iv1","title":"Fiche ouverte","universe_id":"uv1","content":"<b>ok</b>","fields":{}},{"id":"iv2","title":"Fiche secrète","universe_id":"uv2","content":"x","fields":{}},{"id":"iv3","title":"Brouillon","universe_id":None,"content":"y","fields":{}}])
+anyio.run(mkvoy)
+vt=server._mint_token("v1","v@b.fr");V={"Authorization":f"Bearer {vt}"}
+r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : l'Atelier est fermé sans visa ({r.status_code})",r.status_code==403)
+r=c.get("/api/admin/voyage",headers=V);chk(f"Voyage : le guichet de l'hôte est fermé aux autres ({r.status_code})",r.status_code==403)
+r=c.post("/api/voyage/demande",json={"niveau":"dieu","duree":"7j"},headers=V);chk(f"Voyage : un niveau inventé est refusé ({r.status_code})",r.status_code==422)
+r=c.post("/api/voyage/demande",json={"niveau":"ensemble","duree":"30j","message":"Bonjour"},headers=V);vid=r.json().get("id");chk(f"Voyage : une demande de visa part ({r.status_code})",r.status_code==200 and r.json().get("statut")=="demande")
+r=c.post("/api/voyage/demande",json={"niveau":"regard","duree":"7j"},headers=V);chk(f"Voyage : une seule demande en attente ({r.status_code})",r.status_code==409)
+r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : une demande n'ouvre rien ({r.status_code})",r.status_code==403)
+if atok:
+    r=c.post(f"/api/admin/voyage/{vid}/accepter",json={"niveau":"regard","duree":"7j"},headers=A);chk("Voyage : l'hôte accepte, en baissant le niveau",r.status_code==200 and r.json().get("statut")=="actif" and r.json().get("niveau")=="regard")
+    c.put("/api/admin/voyage-masques",json={"univers":["uv2"],"sections":["inbox","<x>"]},headers=A)
+    j=c.get("/api/voyage/atelier",headers=V).json();ids=[f["id"] for f in j.get("fiches",[])];un=[u["id"] for u in j.get("univers",[])]
+    chk("Voyage : le monde masqué et ses fiches restent cachés",("iv1" in ids) and ("iv2" not in ids) and ("uv2" not in un))
+    chk("Voyage : au regard, ni brouillons ni manuscrits",("inbox" not in j) and ("manuscrits" not in j))
+    chk("Voyage : le texte des fiches sort sans HTML","<b>" not in str(j))
+    r=c.post("/api/voyage/notes",json={"texte":"Coucou"},headers=V);chk(f"Voyage : au regard, pas de note ({r.status_code})",r.status_code==403)
+    r=c.get("/api/voyage/commun",headers=V);chk(f"Voyage : au regard, pas de table commune ({r.status_code})",r.status_code==403)
+    c.put(f"/api/admin/voyage/{vid}",json={"niveau":"ensemble"},headers=A)
+    r=c.post("/api/voyage/notes",json={"texte":"Coucou"},headers=V);chk(f"Voyage : avec le bon niveau, la note part ({r.status_code})",r.status_code==200)
+    j=c.get("/api/voyage/atelier",headers=V).json();chk("Voyage : une section masquée reste cachée même en coulisses","inbox" not in j and "manuscrits" in j)
+    r=c.post("/api/voyage/commun",json={"titre":"Ensemble","texte":"a"},headers=V);chk(f"Voyage : la table commune s'écrit à plusieurs ({r.status_code})",r.status_code==200)
+    r=c.post("/api/admin/voyage/inviter",json={"email":"personne@x.fr","niveau":"regard","duree":"24h"},headers=A);chk(f"Voyage : on n'invite qu'un compte qui existe ({r.status_code})",r.status_code==404)
+    c.post(f"/api/admin/voyage/{vid}/retirer",headers=A)
+    r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : un visa retiré ferme l'Atelier aussitôt ({r.status_code})",r.status_code==403)
+    j=c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"regard","duree":"24h"},headers=A).json()
+    async def vieillir(): await db.visas.update_one({"id":j.get("id")},{"$set":{"fin":"2000-01-01T00:00:00+00:00"}})
+    anyio.run(vieillir)
+    r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : un visa expiré ne sert plus ({r.status_code})",r.status_code==403)
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

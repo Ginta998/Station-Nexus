@@ -6,9 +6,10 @@ import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
 import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
-import { IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline } from "react-icons/io5";
+import { IoRocketOutline, IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline } from "react-icons/io5";
 import { IoSettingsOutline, IoAddOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
+import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useChat } from "@/context/ChatContext";
 import { TextSizeButton } from "@/components/TextSizeButton";
@@ -232,6 +233,8 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
   // Nexus OS › Menu : « Ouvrir le menu pour voir » le tiroir avec ses réglages
   useEffect(() => { const o = () => setMenuOpen(true); window.addEventListener("nx-open-menu", o); return () => window.removeEventListener("nx-open-menu", o); }, []);
   const { data: journalAll = [] } = useQuery({ queryKey: ["journal", isAdmin], queryFn: () => listJournal() });
+  // le spatioport n'apparaît que si l'artiste a installé l'artefact Voyage
+  const { data: voy } = useQuery({ queryKey: ["voyage-ouvert"], queryFn: () => api.get("/voyage/ouvert").then((r) => r.data), staleTime: 5 * 60e3, retry: 0 }); const voyageOuvert = !!voy?.ouvert;
   const unread = journalAll.filter((e) => e.published).filter((a) => !seenAnnouncements.includes(a.id)).length;
   const go = (p) => { sfx("select"); setMenuOpen(false); nav(p); };
   // Échap referme le menu (et rien d'autre ne réagit derrière lui)
@@ -245,6 +248,7 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
     { label: "Planning de sortie", sub: "UNE SORTIE CHAQUE DIMANCHE", icon: <NxIcon name="planning"><IoCalendarOutline size={18} /></NxIcon>, onClick: () => go("/planning") },
     { label: "Salon", sub: "DISCUTE EN DIRECT", icon: <NxIcon name="salon"><IoChatbubbles size={18} /></NxIcon>, badge: salonUnread, onClick: () => go("/salon") },
     { label: "Membres", sub: "LA COMMUNAUTÉ", icon: <NxIcon name="membres"><IoPeople size={18} /></NxIcon>, onClick: () => go("/membres") },
+    ...(voyageOuvert && !isAdmin ? [{ label: "Spatioport", sub: "VISAS · VISITER L'ATELIER", icon: <NxIcon name="shop"><IoRocketOutline size={18} /></NxIcon>, onClick: () => go("/voyage") }] : []),
     { label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", icon: <NxIcon name="shop"><IoStorefrontOutline size={18} /></NxIcon>, onClick: () => go("/shop") },
     { label: "Soutien", sub: "FAIS GRANDIR LA STATION", icon: <NxIcon name="soutien"><IoSparklesOutline size={18} /></NxIcon>, onClick: () => go("/soutien") },
     { label: "À propos", sub: "LA STATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/a-propos") },
