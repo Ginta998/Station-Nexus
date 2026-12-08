@@ -3939,7 +3939,9 @@ api_router.include_router(_remparts_router)
 _tour_router, TOUR_RUN_DUE, _tour_loop = build_tour(db, require_admin, REMPARTS["note"], _client_ip)
 api_router.include_router(_tour_router)
 from licences import build_licences_router  # noqa: E402
-api_router.include_router(build_licences_router(db, require_admin))  # le registre des licences (preuves des termes d'origine)
+api_router.include_router(build_licences_router(db, require_admin))
+from vision_docs import build_vision_docs  # noqa: E402
+api_router.include_router(build_vision_docs(db, require_admin))  # la tour › Vision : les documents du projet (admin seul)  # le registre des licences (preuves des termes d'origine)
 app.include_router(api_router)
 
 # CORS : origines explicites (plus de "*" avec credentials). En prod, définir CORS_ORIGINS

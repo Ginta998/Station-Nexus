@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import { INCURSIONS } from "@/data/equipe/incursions";
+import { EVENTS } from "@/data/equipe/events";
 import { EVENTS_RATURE } from "@/data/equipe/events_rature";
 import { EVENTS_CALENDRIER } from "@/data/equipe/calendrier";
 import { TYPES_QUETE } from "@/lib/questTypes";
@@ -33,6 +34,7 @@ export default function TourNouveautes({ go }) {
     ss({ "nx-ev-force": e.id });
     setSpectator?.(!!e.visiteur);
     if (e.host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); }
+    else if (e.host === "sayuri" && (e.where || []).includes("tour")) go?.("vue"); // Sayuri est déjà là : dans la tour, sur la vue d'ensemble
     else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }
   };
   // une quête d'artefact : elle démarre tout de suite chez Rei, à l'Atelier (Élise parle à l'oreillette)
@@ -89,6 +91,14 @@ export default function TourNouveautes({ go }) {
             </div>
           </div>))}</div>
         <div className="tc-acts"><button className="tc-btn" onClick={absence} data-testid="tn-absence">Simuler dix jours d'absence</button><button className="tc-btn" onClick={remise} data-testid="tn-remise">Remettre les incursions à zéro</button></div>
+      </section>
+
+      <section className="tn-sec" data-testid="tn-punk"><h3><span>★</span>Punk et Sayuri : ce que disent les bips</h3>
+        <p className="tn-lead">Punk ne dit que « bip ». Sayuri, elle, entend des phrases entières, comme Groot, et traduit sans s'étonner. Les autres l'appellent à l'oreillette.</p>
+        <div className="tn-evs">{EVENTS.filter((e) => e.id.startsWith("punk_")).map((e) => (
+          <div key={e.id} className="tn-ev" data-testid={`tn-ev-${e.id}`}>
+            <div><b>{e.titre}</b><small>{e.visiteur ? "PUBLIC" : "ARTISTE"} · {EQUIPE[e.host]?.nom.split(" ")[0]}</small></div>
+            <button className="tc-btn" onClick={() => jouer(e)} data-testid={`tn-jouer-${e.id}`}>Jouer {e.visiteur ? "(visiteur)" : ""}</button></div>))}</div>
       </section>
 
       <section className="tn-sec"><h3><span>03</span><img src={BLACKGATE_URL} alt="" className="tn-logo" />Les Effaceurs du Black Gate : leurs passages et leurs questions</h3>

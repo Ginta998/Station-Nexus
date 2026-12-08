@@ -1,6 +1,23 @@
 {
- "version": "1.6.4",
+ "version": "1.6.5",
  "patches": [
+  {
+   "v": "1.6.5",
+   "date": "2026-12-08",
+   "title": "La Vision dans la tour, et un Marketplace à ses propres couleurs",
+   "groups": {
+    "Nouveau": [
+     "Tour de contrôle › Vision : la Boussole, ce qu'on a découvert en construisant (le Black Gate comme miroir de l'IA, la vie d'une Station qui la protège, la double une, le tri avant la vitrine, le voyage), les pistes, et les quatorze documents du projet, lisibles, cherchables et modifiables. Ils restent sur le serveur, jamais dans le site public.",
+     "La Vision entre dans le menu du Marketplace, en plus du chemin par Mina.",
+     "Punk ne dit que « bip », mais Sayuri comprend des phrases entières, comme Groot. Trois events : elle traduit à la Sécurité, Rei l'appelle à l'Atelier quand Punk lui parle, et Inès aussi, devant un visiteur."
+    ],
+    "Amélioré": [
+     "La page Vision du Marketplace est recentrée : surtout ce que fait Station Nexus (sa mission, ses trois lieux, ce qu'elle apporte aux créateurs et au public, ce qu'elle refuse de devenir), et un court passage sur le récit : l'Équipe et le Black Gate.",
+     "Hors de la Station, le tiroir du menu prend les couleurs du sélecteur du Marketplace, plus la matière ni les icônes du thème de ta Station.",
+     "La page Vision de l'Atelier renvoie à la tour ; une piste ouverte depuis la tour s'ouvre toujours dans l'éditeur de l'Atelier."
+    ]
+   }
+  },
   {
    "v": "1.6.4",
    "date": "2026-12-08",

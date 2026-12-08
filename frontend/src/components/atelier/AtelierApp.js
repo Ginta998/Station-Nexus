@@ -17,7 +17,6 @@ import UniversesHub from "@/components/atelier/UniversesHub";
 import TemplatesPage from "@/components/atelier/TemplatesPage";
 import ItemsGrid from "@/components/atelier/ItemsGrid";
 import CockpitView from "@/components/atelier/CockpitView";
-import VisionView from "@/components/atelier/VisionView";
 import AtelierSettings from "@/components/atelier/AtelierSettings";
 import ItemEditor from "@/components/atelier/ItemEditor";
 import UniverseForm from "@/components/atelier/UniverseForm";
@@ -42,6 +41,12 @@ import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
 import OeuvreView from "@/components/atelier/OeuvreView";
 import OeuvreForm from "@/components/atelier/OeuvreForm";
+// la page Vision est sortie de l'Atelier : elle vit dans la tour de contrôle, avec les documents du projet
+function VisionDemenage() {
+  const go = () => { try { sessionStorage.setItem("nx-tour-onglet", "vision"); } catch (_) { /* rien */ } window.dispatchEvent(new CustomEvent("nx-go-tour")); };
+  return (<section className="at-view"><header className="at-head"><p className="at-eyebrow mono">// VISION</p><h1>La Vision est dans la tour</h1><p className="at-sub">La Boussole, les pistes et tous les documents du projet (vision, récit, outils) sont maintenant réunis dans la tour de contrôle. Les pistes s'ouvrent toujours ici, dans l'éditeur.</p></header>
+    <button className="at-btn" onClick={go} data-testid="vision-vers-tour">Ouvrir la tour de contrôle › Vision</button></section>);
+}
 // la page Dev a déménagé dans la tour de contrôle (les paramètres ultimes) : un panneau y renvoie
 function DevDemenage() {
   const go = () => { try { sessionStorage.setItem("nx-tour-onglet", "dev"); } catch (_) { /* rien */ } window.dispatchEvent(new CustomEvent("nx-go-tour")); };
@@ -97,6 +102,9 @@ export default function AtelierApp({ onLeave }) {
   const [view, setView] = useState(() => { if (window.__NX_ESSAI && ESSAI_PAGES[window.__NX_ESSAI]) return { name: ESSAI_PAGES[window.__NX_ESSAI] };
     try { const v = sessionStorage.getItem("nx-at-view"); if (v) { sessionStorage.removeItem("nx-at-view"); return { name: v }; } } catch (_) { /* rien */ } return { name: "home" }; });
   const [editing, setEditing] = useState(null);
+  // une piste ouverte depuis la tour › Vision : l'éditeur s'ouvre dès que les fiches sont là
+  useEffect(() => { let id = null; try { id = sessionStorage.getItem("nx-at-edit"); } catch (_) { /* rien */ }
+    if (id && at.items?.some((i) => i.id === id)) { try { sessionStorage.removeItem("nx-at-edit"); } catch (_) { /* rien */ } setEditing(id); } }, [at.items]); // eslint-disable-line react-hooks/exhaustive-deps
   const [viewing, setViewing] = useState(null);
   const [uForm, setUForm] = useState(null);
   const [oForm, setOForm] = useState(null);
@@ -253,7 +261,7 @@ export default function AtelierApp({ onLeave }) {
             </section>
           )}
           {view.name === "tasks" && <CockpitView {...ctx} />}
-          {view.name === "vision" && <VisionView {...ctx} />}
+          {view.name === "vision" && <VisionDemenage />}
           {view.name === "settings" && <AtelierSettings {...ctx} />}
           {view.name === "bureau" && <BureauView {...ctx} launch={launch} />}
           {view.name === "salon" && <SalonView {...ctx} launch={launch} mini={(s) => setMini(s)} />}

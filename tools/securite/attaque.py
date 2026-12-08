@@ -262,7 +262,12 @@ if tok:
 # 27 la tour de contrôle : fermée aux autres ; la suppression totale exige le nom exact, se programme avec un délai et s'annule
 r=c.get("/api/admin/tour",headers={"Authorization":f"Bearer {tok}"});chk(f"la tour de contrôle est fermée à un compte non admin ({r.status_code})",r.status_code==403)
 r=c.get("/api/admin/tour/comptes");chk(f"la liste des comptes est fermée sans compte ({r.status_code})",r.status_code in (401,403))
+r=c.get("/api/admin/vision/docs",headers={"Authorization":f"Bearer {tok}"});chk(f"les documents de la Vision sont fermés à un compte non admin ({r.status_code})",r.status_code==403)
+r=c.get("/api/admin/vision/docs");chk(f"les documents de la Vision sont fermés sans compte ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/admin/vision/docs/bible",json={"texte":"x"},headers={"Authorization":f"Bearer {tok}"});chk(f"un document de la Vision ne se réécrit pas sans être admin ({r.status_code})",r.status_code==403)
 if atok:
+    j=c.get("/api/admin/vision/docs",headers=A).json();chk("la tour donne les quatorze documents de la Vision",isinstance(j,list) and len(j)==14 and all(d.get("texte") for d in j))
+    r=c.put("/api/admin/vision/docs/..%2Fserver",json={"texte":"x"},headers=A);chk(f"un document inconnu (chemin piégé) est refusé ({r.status_code})",r.status_code==404)
     j=c.get("/api/admin/tour",headers=A).json();chk("la tour de contrôle donne le tableau de bord",j.get("comptes",0)>=1 and "oeuvres" in j)
     j=c.get("/api/admin/tour/comptes?q=majeur",headers=A).json();chk("recherche de comptes, sans mot de passe ni secret",j.get("total")==1 and "password" not in str(j) and "totp_secret" not in str(j))
     r=c.post("/api/admin/station/nuke",json={"station":"Mauvais nom","phrase":"SUPPRIMER TOUT"},headers=A);chk(f"suppression totale refusée si le nom ne correspond pas ({r.status_code})",r.status_code==400)

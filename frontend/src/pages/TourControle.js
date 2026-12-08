@@ -3,7 +3,7 @@ import { jouerEntree } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
+import { IoCompassOutline, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { getTour, getTourComptes, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
@@ -16,6 +16,7 @@ import TourEquipe from "@/pages/TourEquipe";
 import TourLicences from "@/pages/TourLicences";
 import TourFonctionnement from "@/pages/TourFonctionnement";
 import TourNouveautes from "@/pages/TourNouveautes";
+import TourVision from "@/pages/TourVision";
 import TourQuetes from "@/pages/TourQuetes";
 import TourEvenements from "@/pages/TourEvenements";
 import "@/pages/tour.css";
@@ -43,7 +44,7 @@ function Apparence({ app, setApp }) {
 // La tour de contrôle : diriger toute la Station d'un seul endroit (comptes, modération, sécurité, données).
 // La Station de l'artiste, elle, reste un lieu de création : la gestion de la plateforme se fait ici.
 const ONGLETS = [
-  { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "nouveautes", t: "Nouveautés", I: IoFlashOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
+  { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "nouveautes", t: "Nouveautés", I: IoFlashOutline }, { k: "vision", t: "Vision", I: IoCompassOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
   { k: "comptes", t: "Comptes", I: IoPeopleOutline }, { k: "moderation", t: "Modération", I: IoFlagOutline },
   { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "quetes", t: "Quêtes", I: IoMapOutline }, { k: "une", t: "Une du Nexus", I: IoMegaphoneOutline }, { k: "licences", t: "Licences", I: IoRibbonOutline }, { k: "dev", t: "Dev", I: IoConstructOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
 ];
@@ -156,6 +157,7 @@ export default function TourControle() {
         {tab === "licences" && <TourLicences />}
         {tab === "dev" && <TourFonctionnement />}
         {tab === "nouveautes" && <TourNouveautes go={setTab} />}
+        {tab === "vision" && <TourVision />}
         {tab === "quetes" && <TourQuetes go={setTab} />}
         {tab === "une" && <TourEvenements />}
       </div>

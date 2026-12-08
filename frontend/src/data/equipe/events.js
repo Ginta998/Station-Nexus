@@ -140,5 +140,25 @@ const EVENTS1 = [
     c: { who: "mina", expr: "heureuse", say: "« Plus que la semaine dernière. Je le note en vert. » *Sa voix monte d'un ton, puis redescend. La tenue.*", next: "d" },
     d: { who: "sayuri", expr: "sourire", say: "*à toi :* « Elle compte chaque visiteur comme une Station sauvée. »", next: "@start" },
   } },
+  // Punk ne dit que « bip ». Sayuri, elle, entend des phrases complètes (comme Groot) : elle traduit sans s'étonner
+  { id: "punk_traduit", titre: "Ce que dit Punk", host: "sayuri", where: ["securite", "tour"], nodes: {
+    a: { who: "punk", expr: "neutre", say: "*Punk roule jusqu'au bureau. S'arrête. Clignote.*\n« Bip. Biiip. Bip-bip. Bip. »", next: "b" },
+    b: { who: "sayuri", expr: "neutre", say: "*Sans lever les yeux de l'écran :*\n« Il dit que le couloir trois sent le brûlé depuis mardi, que Rei le sait, et qu'elle lui a fait promettre de ne rien me dire. »", next: "c" },
+    c: { who: "punk", expr: "neutre", say: "« … Bip. »", next: "d" },
+    d: { who: "sayuri", expr: "sourire", say: "« Il s'excuse. Pas pour Rei : pour la promesse. Il n'aime pas en casser. »\n*Elle tapote deux fois la coque du robot. Punk repart, un peu plus droit.*", next: "e" },
+    e: { who: "sayuri", expr: "serieuse", say: "*à toi :*\n« Oui, je le comprends. Tout le monde me pose la question. Il fait des phrases complètes. Ce sont les autres qui n'écoutent pas. »", next: "@start" },
+  } },
+  { id: "punk_atelier_traduit", titre: "Bip, bip, et la clé de dix", host: "rei", where: ["atelier"], nodes: {
+    a: { who: "punk", expr: "neutre", say: "*Punk s'arrête au pied de l'établi. Une longue série de bips, de plus en plus aigus, puis un tout petit, à la fin.*", next: "b" },
+    b: { who: "rei", expr: "inquiete", say: "« … D'accord. Super. J'ai rien compris. »\n*Elle touche son oreillette.*\n« Sayu ? »", next: "c" },
+    c: { who: "sayuri", expr: "neutre", say: "*Dans l'oreillette, sans une hésitation :*\n« Ta clé de dix est sous ta chaise. La caisse de gauche est mal sanglée. Et tu chantes faux. Le dernier point vient de lui, pas de moi. »", next: "d" },
+    d: { who: "rei", expr: "rougit", say: "*Rei regarde sous sa chaise. La clé de dix.*\n« Traîtres. Tous les deux. »\n*Punk fait un petit demi-tour très satisfait.*", next: "@start" },
+  } },
+  { id: "punk_visiteur", titre: "Le robot qui a remarqué", host: "ines", where: ["station"], visiteur: true, nodes: {
+    a: { who: "punk", expr: "neutre", say: "*Un petit robot noir et blanc s'arrête à côté de vous. Il vous regarde. Puis regarde Inès.*\n« Bip-bip. Bip. »", next: "b" },
+    b: { who: "ines", expr: "neutre", say: "« Je ne parle pas robot, Punk. »\n*Elle touche son oreillette, agacée.*\n« Sayuri. Traduction. »", next: "c" },
+    c: { who: "sayuri", expr: "neutre", say: "*La voix de Sayuri, très calme :*\n« Il dit que votre invitée est revenue trois fois devant la même œuvre. Et qu'on devrait lui dire qui l'a faite. »", next: "d" },
+    d: { who: "ines", expr: "sourire", say: "*Inès vous regarde. Pour une fois, elle ne trouve rien de rude à dire.*\n« Il a raison. Venez, je vous présente l'artiste. »", next: "@start" },
+  } },
 ];
 export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3, ...EVENTS_RATURE, ...EVENTS_CALENDRIER];
