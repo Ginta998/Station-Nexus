@@ -10,7 +10,7 @@ const FAKE = [
   ["Inès Moreau", "retro/s-mina-akami.png", "mecene", "ines.mrx"], ["Théo", "aventure/c-rangerman.png", "mecene", ""], ["Sakura_92", "illustre/3-1.webp", "mecene", ""],
   ["Karim D.", "noir/06.webp", "mecene", "karimdraws"], ["Lou", "bestiaire/005.png", "soutien", ""], ["Awa", "retro/h-04.png", "soutien", ""],
   ["Nathan R.", "aventure/015.png", "soutien", ""], ["Chloé", "mono/n03.webp", "soutien", "chloe.reads"], ["Bastien", "bestiaire/027.png", "soutien", ""],
-  ["Fatou S.", "illustre/4-3.webp", "soutien", ""], ["Hugo", "mono/r-default.webp", "soutien", ""], ["Maëlys", "retro/s-sayuri-tesla.png", "soutien", ""],
+  ["Fatou S.", "illustre/4-3.webp", "soutien", ""], ["Hugo", "mono/r-default.webp", "soutien", ""], ["Maëlys", "retro/h-07.png", "soutien", ""],
   ["Rayan", "aventure/c-magelady.png", "", ""], ["Jade", "noir/04.webp", "", ""], ["Sami", "", "", ""],
 ];
 const FAKE_PROFILES = FAKE.map(([name, av, tier, ig], i) => ({ id: "fx" + i, name, avatar: av ? "portraits/" + av : "", instagram: ig, account_id: "acc-fx" + i, tier_id: tier, tier_name: (TIERS.find((t) => t.id === tier) || {}).name || "", created_at: "2026-11-0" + (1 + (i % 9)) + "T10:00:00Z" }));

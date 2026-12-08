@@ -99,6 +99,7 @@ class ConfigIn(BaseModel):
     portal_ambience: Optional[str] = None
     portal_key: Optional[str] = None
     meteo: Optional[Dict[str, Any]] = None
+    securite: Optional[Dict[str, Any]] = None  # la page Sécurité : ce que l'admin a coché (dépôt privé, dernière sauvegarde)
     cockpit: Optional[Dict[str, Any]] = None  # le Cockpit : façon de travailler (profil), vue du calendrier, couleurs
 
 

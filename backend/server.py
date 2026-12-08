@@ -416,10 +416,22 @@ class Profile(BaseModel):
     tier_name: Optional[str] = ""    # computed
 
 
+# les portraits de l'Équipe Nexus ne sont qu'à elle : personne ne peut se faire passer pour l'une d'elles
+_TEAM_PORTRAIT = re.compile(r"portraits/retro/s-", re.I)
+
+
+def _no_team_portrait(v):
+    if v and _TEAM_PORTRAIT.search(str(v)[:400]):
+        raise ValueError("Ce portrait est réservé à l'Équipe Nexus")
+    return v
+
+
 class ProfileInput(BaseModel):
     id: str
     name: str
     avatar: Optional[str] = ""
+
+    _team = field_validator("avatar")(classmethod(lambda cls, v: _no_team_portrait(v)))
     email: Optional[str] = ""
     instagram: Optional[str] = ""
     account_id: Optional[str] = ""
@@ -2031,6 +2043,8 @@ class GoogleSessionInput(BaseModel):
 class SyncInput(BaseModel):
     name: Optional[str] = None
     avatar: Optional[str] = None
+
+    _team = field_validator("avatar")(classmethod(lambda cls, v: _no_team_portrait(v)))
     favorites: Optional[List[str]] = None
     preferences: Optional[Dict] = None
 

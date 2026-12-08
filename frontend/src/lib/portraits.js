@@ -8,7 +8,7 @@ export const PORTRAIT_FAMILLES = [
   { key: "illustre", label: "Illustré", hint: "Pilotes et mercenaires en couleur", ext: "webp" },
   { key: "aventure", label: "Aventuriers", hint: "Héros et voyageurs en pixel art", ext: "png" },
   { key: "bestiaire", label: "Bestiaire", hint: "Créatures, monstres et drôles de bêtes en pixel art", ext: "png" },
-  { key: "retro", label: "Rétro", hint: "Visages 32 px et portraits à lunettes", ext: "png" },
+  { key: "retro", label: "Rétro", hint: "Visages 32 px", ext: "png" },
   { key: "mono", label: "1-bit", hint: "Noir et blanc, Game Boy, et un robot qui bouge", ext: "webp" },
 ];
 const FAMS = PORTRAIT_FAMILLES.map((f) => f.key).join("|");

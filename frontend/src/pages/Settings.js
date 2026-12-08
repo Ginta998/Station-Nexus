@@ -2,7 +2,7 @@ import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
 import { LAUNCH_SOUNDS, LAUNCH_FORMATS, getLaunchSound, setStationLaunchSounds, playLaunch, useLaunchSync } from "@/lib/launchSound";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
-import { MyData, ReportsAdmin, LegalInfoAdmin, DefenseAdmin } from "@/components/PrivacyTools";
+import { MyData, ReportsAdmin, LegalInfoAdmin } from "@/components/PrivacyTools";
 import { useNavigate, useLocation } from "react-router-dom";
 import { demanderEntree } from "@/lib/entree";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -1267,8 +1267,8 @@ export default function Settings() {
         <Section title="Signalements" extra="— contenus signalés par les membres">
           <ReportsAdmin />
         </Section>
-        <Section title="Sentinelle" extra="— visites suspectes, niveau de suspicion, blocage sur décision">
-          <DefenseAdmin />
+        <Section title="Sécurité" extra="— la page de Sayuri, la Sentinelle">
+          <p className="text-sm" style={{ color: "var(--text-secondary)" }}>La sécurité a sa page dans l'Atelier : Réglages › Sécurité. Sayuri y fait le rapport, la liste de contrôle et explique chaque défense.</p>
         </Section>
         <Section title="Informations légales" extra="— SIRET, contact, médiateur, TVA…">
           <LegalInfoAdmin />

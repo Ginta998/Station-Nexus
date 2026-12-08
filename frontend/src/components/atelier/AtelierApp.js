@@ -10,6 +10,7 @@ import { useAtelierTheme } from "@/lib/atTheme";
 import { SoundBtn, ThemeBtn } from "@/components/StationMenu";
 import QuartierView from "@/components/atelier/QuartierView";
 import ManuscritView from "@/components/atelier/Manuscrit";
+import SecuriteView from "@/components/atelier/SecuriteView";
 import UniverseView from "@/components/atelier/UniverseView";
 import UniversesHub from "@/components/atelier/UniversesHub";
 import TemplatesPage from "@/components/atelier/TemplatesPage";
@@ -181,7 +182,7 @@ export default function AtelierApp({ onLeave }) {
       badge={(e.pages.includes("inbox") ? inbox.length : 0) + (e.pages.includes("tasks") ? at.tasks.filter((t) => !t.done).length : 0)}
       on={(e.pages.includes("@focus") && focusMode) || (e.pages.includes("@bunny") && bunny) || (!focusMode && e.pages.includes(here))}
       onClick={() => openPage(p)} testid={`atelier-nav-${p.replace("@", "")}`} drop={e.pages.includes("universes") || e.pages.includes("inbox") ? dropToUniverse(at, null) : undefined} menu={menuFor(p)} />); };
-  const crumb = { home: "PONT DE COMMANDEMENT", universes: "NEXUS DRIVE", templates: "BIBLIOTHÈQUE", inbox: "INBOX", tasks: "COCKPIT", settings: "RÉGLAGES", bureau: "BUREAU NUMÉRIQUE", salon: "SALON", cinema: "CINÉMA", radio: "RADIO NEXUS", alexandrie: "ALEXANDRIE", arcade: "NEXUS ARCADE", oeuvre: "ŒUVRE", carnet: "CARNETS", devlog: "DEV & PATCH NOTES" }[view.name] || (cur?.name || "").toUpperCase();
+  const crumb = { home: "PONT DE COMMANDEMENT", universes: "NEXUS DRIVE", templates: "BIBLIOTHÈQUE", inbox: "INBOX", tasks: "COCKPIT", settings: "RÉGLAGES", bureau: "BUREAU NUMÉRIQUE", salon: "SALON", cinema: "CINÉMA", radio: "RADIO NEXUS", alexandrie: "ALEXANDRIE", arcade: "NEXUS ARCADE", oeuvre: "ŒUVRE", carnet: "CARNETS", devlog: "DEV & PATCH NOTES", securite: "SÉCURITÉ" }[view.name] || (cur?.name || "").toUpperCase();
 
   useLabFx(view.name + (view.id || ""), sfx);
 
@@ -254,6 +255,7 @@ export default function AtelierApp({ onLeave }) {
           {view.name === "publish" && <PublishView {...ctx} />}
           {view.name === "network" && <NetworkView {...ctx} />}
           {view.name === "devlog" && <DevLogView at={at} />}
+          {view.name === "securite" && <SecuriteView at={at} />}
         </main>
       </div>
 

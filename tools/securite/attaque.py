@@ -193,6 +193,10 @@ if atok:
     r=c.post("/api/admin/defense/blocks",json={"ip":"1.2.3.4","hours":99999},headers=A);chk(f"une durée de blocage absurde est refusée ({r.status_code})",r.status_code==422)
 r=c.get("/api/admin/defense",headers={"x-forwarded-for":"6.6.6.8, 10.0.0.68"});chk(f"la sentinelle est fermée sans admin ({r.status_code})",r.status_code in (401,403))
 r=c.post("/api/admin/defense/blocks",json={"ip":"1.2.3.4","hours":6},headers={"x-forwarded-for":"6.6.6.8, 10.0.0.68"});chk(f"bloquer est réservé à l'admin ({r.status_code})",r.status_code in (401,403))
+# 19 les portraits de l'Équipe Nexus ne se prennent pas (personne ne peut se faire passer pour elles)
+if tok:
+    r=c.put("/api/auth/sync",json={"avatar":"/portraits/retro/s-sayuri-tesla.png"},headers={"Authorization":f"Bearer {tok}"});chk(f"portrait de l'Équipe refusé comme avatar ({r.status_code})",r.status_code==422)
+    r=c.put("/api/auth/sync",json={"avatar":"/portraits/retro/h-01.png"},headers={"Authorization":f"Bearer {tok}"});chk(f"un portrait ordinaire passe ({r.status_code})",r.status_code==200)
 r=c.post("/api/reports",json={"target_type":"<x>","target_id":"a","reason":"porno","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.5, 10.0.0.8"});chk(f"type de signalement inventé refusé ({r.status_code})",r.status_code==400)
 r=c.get("/api/reports");chk(f"liste des signalements fermée sans admin ({r.status_code})",r.status_code in (401,403))
 print("\n",sum(1 for _,x in res if x),"/",len(res))

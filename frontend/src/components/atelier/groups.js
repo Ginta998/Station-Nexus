@@ -4,6 +4,7 @@ import {
   IoPlanetOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
   IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
+  IoShieldCheckmarkOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
@@ -42,6 +43,7 @@ export const PAGES = {
   network: { label: "Réseau narratif", tab: "Réseau", sub: "QUI EST RELIÉ À QUOI", ic: "at-reseau", Icon: IoGitNetworkOutline, kj: "網" , module: "net" },
   settings: { label: "Réglages", sub: "COMPTE · THÈME", ic: "at-reglages", Icon: IoSettingsOutline, kj: "設" },
   devlog: { label: "Dev", sub: "BACKLOG · PATCH NOTES", ic: "at-dev", Icon: IoCodeSlashOutline, kj: "開" },
+  securite: { label: "Sécurité", sub: "SAYURI · LA SENTINELLE", ic: "at-reglages", Icon: IoShieldCheckmarkOutline, kj: "" },
 };
 export const PAGE_KEYS = Object.keys(PAGES);
 export const pageLabel = (k) => PAGES[k]?.label || k;
@@ -62,7 +64,7 @@ export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "carnet", pages: ["carnet"] },
   { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter", "network"] },
   { id: "shop", pages: ["@shop"] },
-  { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · DEV", pages: ["settings", "devlog"], foot: true },
+  { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · SÉCURITÉ · DEV", pages: ["settings", "securite", "devlog"], foot: true },
 ] };
 
 // Un menu toujours complet : chaque page apparaît une seule fois (dans un espace ou parmi les masquées) ;

@@ -1,6 +1,22 @@
 {
- "version": "1.4.30",
+ "version": "1.4.31",
  "patches": [
+  {
+   "v": "1.4.31",
+   "date": "2026-12-08",
+   "title": "L'Équipe Nexus arrive : Sayuri et la page Sécurité",
+   "groups": {
+    "Nouveau": [
+     "L'Équipe Nexus : cinq personnes pour cinq sections de la Station. Sayuri (Sécurité), Rei (les Stations), Élise (Nexus Shop), Inès (les créations) et Mina (Marketplace). Chacune a sa façon de parler.",
+     "Leur bulle, façon visual novel : elle parle, sa réplique s'écrit ; tu choisis une réponse parmi celles proposées, ta réponse s'écrit à son tour, et elle enchaîne. Tout est écrit à l'avance, sans IA, et suit ce qui se passe vraiment dans la Station.",
+     "La page Sécurité (Atelier › Réglages › Sécurité), visible par toi seul : Sayuri, la Sentinelle, y fait le rapport des visites suspectes (avec son avis), la liste de contrôle (dépôt privé, sauvegarde) et explique chaque défense, ce qu'elle fait et ce qu'elle ne fait pas. Sa bulle suit la page ; on la referme en pastille."
+    ],
+    "Sécurité": [
+     "Les cinq portraits de l'Équipe ne sont plus proposés comme avatars, et le serveur refuse qu'on les prenne : personne ne peut se faire passer pour elles. L'Équipe ne demande jamais de mot de passe, de code ni de paiement.",
+     "Passe d'attaque : 99/99."
+    ]
+   }
+  },
   {
    "v": "1.4.30",
    "date": "2026-12-08",
