@@ -80,7 +80,7 @@ section{margin-top:22px}section>h2{margin-bottom:12px}
 .idt{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px}
 .idt .ph{width:84px;height:104px;border-radius:3px;display:grid;place-items:center;font:600 38px var(--fd);color:#fff;background:linear-gradient(160deg,var(--acc),var(--acc2));box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
 .idt dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}.idt dt{font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.16em;opacity:.6;padding-top:3px;text-transform:uppercase}.idt dd{margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}
-.mrz{margin-top:16px;padding-top:10px;border-top:1px dashed currentColor;opacity:.75;font:700 11px/1.5 "JetBrains Mono",monospace;letter-spacing:.04em;word-break:break-all}
+.mrz{margin-top:16px;padding-top:10px;border-top:1px dashed currentColor;opacity:.75;font:700 11px/1.6 "JetBrains Mono",monospace;letter-spacing:.04em;container-type:inline-size}.mrz span{display:block;white-space:nowrap;overflow:hidden;font-size:min(11px,calc(100cqw / 28.5))}
 .tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;justify-items:center;align-items:center}
 .tps .vide{width:78px;aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(0,0,0,.12)}
 :is(.cxt-strates,.cxt-holo,.cxt-circuit) .tps .vide{border-color:rgba(255,255,255,.1)}
@@ -351,6 +351,16 @@ button.pa:hover .arche{transform:translateY(-2px)}
 .dl{grid-template-columns:68px minmax(0,1fr) auto;gap:16px;padding:14px 0}
 .dl .vig{width:68px;height:68px;border-radius:8px}.dl .porteN{font-size:13px;margin-bottom:5px}.dl .nm small{font-size:14px;margin-top:6px}
 @media(max-width:560px){.depart{padding:14px 12px}.fl{width:15px;height:26px;font-size:15px}.flaps.stat .fl{width:15px}.dl{grid-template-columns:54px minmax(0,1fr);gap:12px;padding:12px 0}.dl .vig{width:54px;height:54px;align-self:start}.dl>.stat{grid-column:2}}
+
+/* recadrage */
+.cadre{position:relative;width:min(100%,320px);margin:0 auto;overflow:hidden;border-radius:6px;background:#000;touch-action:none;cursor:grab;box-shadow:0 0 0 2px var(--acc)}
+.cadre:active{cursor:grabbing}.cadre img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none}
+.zoom{display:flex;align-items:center;gap:10px;justify-content:center}.zoom input{width:min(100%,260px);accent-color:var(--acc)}
+.ci-v.moi{position:relative;color:#fff}.ci-v.moi span{position:absolute;inset:auto 0 0;padding:3px 0;font:700 10px var(--fb);background:rgba(0,0,0,.6);border-radius:0 0 9px 9px}
+/* résumé du visa à l'arrivée */
+.resume-w{margin:0 0 16px;animation:vient .4s ease-out}.resume .coeur{min-height:0}
+.portes4.petit{margin:6px 0 4px}.portes4.petit::before{top:22px}.portes4.petit .arche{width:36px;height:44px;border-radius:18px 18px 5px 5px}.portes4.petit .arche .ic{width:17px;height:17px}.portes4.petit b{font-size:11.5px}
+.visa-btn .ic{margin-right:6px}.visa-btn.on{border-color:var(--acc)}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="holo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9bcff"/><stop offset=".25" stop-color="#9ff0e4"/><stop offset=".5" stop-color="#ffe7a8"/><stop offset=".75" stop-color="#ffc6d6"/><stop offset="1" stop-color="#b6d4ff"/><animateTransform attributeName="gradientTransform" type="rotate" values="0 .5 .5;360 .5 .5" dur="14s" repeatCount="indefinite"/></linearGradient>
