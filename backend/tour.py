@@ -1,0 +1,131 @@
+# La tour de contrôle : diriger toute la Station d'un seul endroit (réservé à l'admin).
+#  - le tableau de bord (comptes, œuvres, signalements, Sentinelle, journal) ;
+#  - la liste des comptes ;
+#  - la suppression totale de la Station, avec un délai de grâce : rien ne disparaît sur un faux geste.
+import asyncio
+import re
+import time
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
+
+GRACE_DAYS = 7
+# ce que la loi ou la sécurité imposent de garder, même après la suppression de la Station
+KEEP = {"users", "payment_transactions", "purchases", "memberships", "withdrawals", "cancellations", "deleted_accounts",
+        "admin_journal", "admin_devices", "defense_hits", "defense_blocks", "station_nuke", "filigranes"}
+
+
+def _now():
+    return datetime.now(timezone.utc)
+
+
+class NukeIn(BaseModel):
+    station: str = Field(min_length=1, max_length=200)   # le nom de la Station, tapé à la main
+    phrase: str = Field(min_length=1, max_length=40)     # « SUPPRIMER TOUT »
+    code: Optional[str] = Field(None, max_length=24)     # le code de la double clé, si elle est active
+
+
+def build_tour(db, require_admin, note, client_ip):
+    r = APIRouter()
+
+    async def station_name() -> str:
+        s = await db.settings.find_one({}, {"_id": 0, "name": 1, "site_name": 1}) or {}
+        return (s.get("name") or s.get("site_name") or "Station Nexus").strip()
+
+    @r.get("/admin/tour")
+    async def overview(request: Request, _a=Depends(require_admin)):
+        week = (_now() - timedelta(days=7)).isoformat()
+        now = time.time()
+        users = await db.users.count_documents({})
+        return {
+            "station": await station_name(),
+            "comptes": users,
+            "comptes_7j": await db.users.count_documents({"created_at": {"$gte": week}}),
+            "admins": await db.users.count_documents({"is_admin": True}),
+            "oeuvres": await db.creations.count_documents({}),
+            "abonnes_news": await db.subscribers.count_documents({}),
+            "signalements": await db.reports.count_documents({"status": {"$in": ["ouvert", "en_cours", None]}}),
+            "suspects": len(await db.defense_hits.distinct("ip", {"dismissed": {"$ne": True}})),
+            "bloques": await db.defense_blocks.count_documents({"until": {"$gt": now}}),
+            "journal": await db.admin_journal.find({}, {"_id": 0}).sort("at", -1).to_list(6),
+            "nuke": await db.station_nuke.find_one({}, {"_id": 0}),
+        }
+
+    @r.get("/admin/tour/comptes")
+    async def comptes(q: str = "", skip: int = 0, _a=Depends(require_admin)):
+        f = {}
+        q = q.strip()[:80]
+        if q:
+            rx = {"$regex": re.escape(q), "$options": "i"}
+            f = {"$or": [{"email": rx}, {"name": rx}]}
+        skip = max(0, min(skip, 100000))
+        rows = await db.users.find(f, {"_id": 0, "id": 1, "email": 1, "name": 1, "created_at": 1, "is_admin": 1, "email_verified": 1, "birthdate": 1, "totp_on": 1}) \
+            .sort("created_at", -1).skip(skip).to_list(50)
+        out = []
+        for u in rows:
+            bd = u.pop("birthdate", None)
+            minor = False
+            if bd:
+                try:
+                    y, m, d = (int(x) for x in str(bd)[:10].split("-"))
+                    t = _now().date()
+                    minor = (t.year - y - ((t.month, t.day) < (m, d))) < 18
+                except Exception:  # noqa: BLE001
+                    minor = False
+            out.append({**u, "mineur": minor})
+        return {"total": await db.users.count_documents(f), "comptes": out}
+
+    # ---------------- la suppression totale, avec délai de grâce ----------------
+    @r.get("/admin/station/nuke")
+    async def nuke_status(_a=Depends(require_admin)):
+        return {"nuke": await db.station_nuke.find_one({}, {"_id": 0}), "grace_days": GRACE_DAYS, "station": await station_name()}
+
+    @r.post("/admin/station/nuke")
+    async def nuke(body: NukeIn, request: Request, user=Depends(require_admin)):
+        name = await station_name()
+        if body.station.strip().casefold() != name.casefold():
+            raise HTTPException(400, f"Le nom ne correspond pas. Tape exactement : {name}")
+        if body.phrase.strip().upper() != "SUPPRIMER TOUT":
+            raise HTTPException(400, "Tape SUPPRIMER TOUT pour confirmer.")
+        if user.get("totp_on"):
+            from remparts import totp_check
+            if totp_check(user.get("totp_secret", ""), body.code or "") is None:
+                raise HTTPException(400, "Le code de ta double clé est demandé pour une suppression totale.")
+        if await db.station_nuke.find_one({}):
+            raise HTTPException(400, "Une suppression est déjà programmée.")
+        at = _now() + timedelta(days=GRACE_DAYS)
+        rec = {"asked": _now().isoformat(), "at": at.isoformat(), "by": user.get("id"), "ip": client_ip(request)}
+        await db.station_nuke.insert_one(dict(rec))
+        await note("suppression_programmee", request, uid=user.get("id"), at_=rec["at"])
+        return {"nuke": rec}
+
+    @r.delete("/admin/station/nuke")
+    async def nuke_cancel(request: Request, user=Depends(require_admin)):
+        res = await db.station_nuke.delete_many({})
+        if res.deleted_count:
+            await note("suppression_annulee", request, uid=user.get("id"))
+        return {"ok": True}
+
+    async def run_due():
+        """Exécute une suppression arrivée à échéance. Garde les comptes, les preuves d'achat et le journal."""
+        rec = await db.station_nuke.find_one({}, {"_id": 0})
+        if not rec or rec.get("at", "") > _now().isoformat():
+            return False
+        for name in await db.list_collection_names():
+            if name not in KEEP and not name.startswith("system."):
+                await db[name].delete_many({})
+        await db.admin_journal.insert_one({"at": _now().isoformat(), "kind": "station_supprimee", "ip": rec.get("ip", "")})
+        await db.station_nuke.delete_many({})
+        return True
+
+    async def loop():
+        while True:
+            try:
+                await run_due()
+            except Exception:  # noqa: BLE001
+                pass
+            await asyncio.sleep(600)
+
+    return r, run_due, loop

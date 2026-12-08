@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
 import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
-import { IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
+import { IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline } from "react-icons/io5";
 import { IoSettingsOutline, IoAddOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -244,6 +244,7 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
     { label: "À propos", sub: "LA STATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/a-propos") },
     { label: "Paramètres", sub: "COMPTE · THÈME · AMBIANCE", icon: <NxIcon name="parametres"><IoSettingsOutline size={18} /></NxIcon>, onClick: () => go("/parametres") },
     ...(isAdmin && onAdd ? [{ label: "Créer une création", sub: "MODE CRÉATION", icon: <NxIcon name="creer"><IoAddOutline size={18} /></NxIcon>, onClick: () => { setMenuOpen(false); onAdd(); } }] : []),
+    ...(realAdmin ? [{ label: "Tour de contrôle", sub: "TOUTE LA STATION · COMPTES · DONNÉES", icon: <NxIcon name="parametres"><IoGridOutline size={18} /></NxIcon>, onClick: () => go("/tour") }] : []),
     ...(realAdmin ? [{ label: "Sécurité", sub: "SAYURI · TA PAGE SÉCURITÉ", icon: <NxIcon name="parametres"><IoShieldCheckmarkOutline size={18} /></NxIcon>, onClick: () => { sfx("select"); setMenuOpen(false); window.dispatchEvent(new Event("nx-securite")); } }] : []),
     ...(isAdmin ? [{ label: "Portail · Atelier", sub: "TON ESPACE DE CRÉATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/atelier") }] : []),
     ...(realAdmin ? [{ label: "Quitter la Station", sub: "MARKETPLACE · EN TEST, VISIBLE PAR TOI SEUL", icon: <NxIcon name="shop"><IoStorefrontOutline size={18} /></NxIcon>, onClick: () => go("/marketplace") }] : []),

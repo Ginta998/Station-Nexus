@@ -209,3 +209,39 @@ export const SAYURI_PUBLIC = {
     fin: { expr: "sourire", say: ["Bonne visite. Je reste là.", "À bientôt. Les portes sont fermées."], choices: [{ me: "Une question encore…", go: "menu" }] },
   },
 };
+
+// Sayuri dans la tour de contrôle : le point de la journée sur toute la Station, puis elle t'emmène où il faut.
+// ctx : { h, comptes, sem, sig, sus, nuke }
+export const SAYURI_TOUR = {
+  start: () => "bonjour",
+  nodes: {
+    bonjour: { expr: (c) => (c.nuke ? "inquiete" : c.sus || c.sig ? "serieuse" : "sourire"),
+      say: (c) => (c.nuke ? ["Bonjour. *ne lève pas les yeux de l'écran* Une suppression totale est programmée. Je préfère te le dire en premier."]
+        : c.h < 6 ? ["Toi aussi, à la tour à cette heure-ci. Bonjour. *tire une deuxième chaise* Assieds-toi."]
+        : ["Bonjour. Bienvenue dans la tour. D'ici, on voit toute la Station.", "Bonjour. J'ai allumé les écrans. Tout est là."]),
+      choices: [
+        { me: "Fais-moi le point.", go: "point" },
+        { me: "Qu'est-ce que je peux faire d'ici ?", go: "quoi" },
+        { me: "La suppression programmée ?", go: "nuke", if: (c) => c.nuke },
+        { me: "Pourquoi une tour à part ?", go: "pourquoi" },
+        { me: "Merci, Sayuri.", go: "fin" },
+      ] },
+    point: { expr: (c) => (c.sus || c.sig ? "serieuse" : "sourire"),
+      say: (c) => `${c.comptes} compte${c.comptes > 1 ? "s" : ""}${c.sem ? `, dont ${c.sem} cette semaine` : ""}. ${c.sig ? `${c.sig} signalement${c.sig > 1 ? "s" : ""} attend${c.sig > 1 ? "ent" : ""} une décision.` : "Aucun signalement en attente."} ${c.sus ? `Et ${c.sus} adresse${c.sus > 1 ? "s" : ""} suspecte${c.sus > 1 ? "s" : ""} dans mon rapport.` : "Les pièges n'ont pas bougé."}`,
+      choices: [
+        { me: "Les signalements.", act: "moderation", go: "va", if: (c) => c.sig > 0 },
+        { me: "Le rapport de la Sentinelle.", act: "sentinelle", go: "va", if: (c) => c.sus > 0 },
+        { me: "Les comptes.", act: "comptes", go: "va" },
+        { me: "D'accord.", go: "menu" },
+      ] },
+    va: { expr: "neutre", say: ["Voilà.", "C'est ouvert.", "Je te laisse regarder. Je reste là."], next: "menu" },
+    quoi: { expr: "neutre", say: "Les comptes, la modération, ma Sentinelle, le journal, les données. Télécharger toute la Station, ou la supprimer : avec un délai, toujours. Une Station ne disparaît jamais sur un faux geste.", next: "menu" },
+    pourquoi: { expr: "sourire", say: "Parce qu'une Station, c'est fait pour créer. La tienne doit rester un atelier, pas un bureau d'administration. Ici, tu gères ; là-bas, tu crées. Et les artistes qui viendront n'auront jamais accès à cette pièce.", next: "menu" },
+    nuke: { expr: "inquiete", say: "Tout le contenu sera effacé à la date prévue. D'ici là, rien n'a bougé, et tu peux annuler d'un geste dans « Données ». *te regarde enfin* Tu es sûr ? Je ne te jugerai pas. Mais je préfère demander.",
+      choices: [{ me: "Montre-moi.", act: "donnees", go: "va" }, { me: "Oui, j'en suis sûr.", go: "sur" }] },
+    sur: { expr: "neutre", say: "D'accord. Je garderai les comptes et les preuves d'achat, comme la loi le demande. Et le journal : quelqu'un doit se souvenir.", next: "menu" },
+    menu: { expr: "neutre", say: ["Autre chose ?", "Je t'écoute."],
+      choices: [{ me: "Le point.", go: "point" }, { me: "Ce que je peux faire d'ici.", go: "quoi" }, { me: "C'est tout.", go: "fin" }] },
+    fin: { expr: "sourire", say: ["Je garde les écrans allumés.", "Va. Je surveille."], choices: [{ me: "Sayuri…", go: "menu" }] },
+  },
+};

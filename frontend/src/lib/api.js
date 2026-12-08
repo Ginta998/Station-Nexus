@@ -25,6 +25,11 @@ export const enable2fa = (code) => api.post("/auth/2fa/enable", { code }).then((
 export const disable2fa = (code) => api.post("/auth/2fa/disable", { code }).then((r) => r.data);
 export const getAdminJournal = () => api.get("/admin/journal").then((r) => r.data);
 export const forgetDevice = (fp) => api.delete(`/admin/journal/devices/${encodeURIComponent(fp)}`).then((r) => r.data);
+export const getTour = () => api.get("/admin/tour").then((r) => r.data);
+export const getTourComptes = (q = "", skip = 0) => api.get("/admin/tour/comptes", { params: { q, skip } }).then((r) => r.data);
+export const getNuke = () => api.get("/admin/station/nuke").then((r) => r.data);
+export const askNuke = (station, phrase, code) => api.post("/admin/station/nuke", { station, phrase, code: code || null }).then((r) => r.data);
+export const cancelNuke = () => api.delete("/admin/station/nuke").then((r) => r.data);
 export const decodeFiligrane = (text) => api.post("/admin/filigrane/decode", { text }).then((r) => r.data);
 export const videoLink = (id, kind = "film") => api.post(`/creations/${id}/video/link`, null, { params: { kind } }).then((r) => `${API}${r.data.url.replace(/^\/api/, "")}`);
 export const authMe = () => api.get("/auth/me").then((r) => r.data);

@@ -17,6 +17,7 @@ const ManuTrial = lazy(() => import("@/pages/ManuTrial"));
 const Marketplace = lazy(() => import("@/pages/Marketplace"));
 const Partage = lazy(() => import("@/pages/Partage"));
 const Contact = lazy(() => import("@/pages/Contact"));
+const TourControle = lazy(() => import("@/pages/TourControle"));
 const Members = lazy(() => import("@/pages/Members"));
 const Journal = lazy(() => import("@/pages/Journal"));
 const JournalEntry = lazy(() => import("@/pages/JournalEntry"));
@@ -208,6 +209,7 @@ function App() {
             <Route path="/d/:token" element={<SharedDoc />} />
             <Route path="/beta/:token" element={<BetaRoute />} />
             <Route path="/revenus" element={<Revenue />} />
+            <Route path="/tour" element={<TourControle />} />
             <Route path="/salon" element={<Chat />} />
             <Route path="/partage" element={<Partage />} />
             <Route path="/payment/success" element={<PaymentResult mode="success" />} />

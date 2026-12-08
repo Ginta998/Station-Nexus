@@ -254,4 +254,28 @@ r=c.post("/api/admin/filigrane/decode",json={"text":"x"},headers={"Authorization
 # 26 les nouveaux portraits de l'Équipe ne se prennent pas non plus
 if tok:
     r=c.put("/api/auth/sync",json={"avatar":"/portraits/equipe/sayuri/neutre.png"},headers={"Authorization":f"Bearer {tok}"});chk(f"portrait détouré de l'Équipe refusé ({r.status_code})",r.status_code==422)
+
+# 27 la tour de contrôle : fermée aux autres ; la suppression totale exige le nom exact, se programme avec un délai et s'annule
+r=c.get("/api/admin/tour",headers={"Authorization":f"Bearer {tok}"});chk(f"la tour de contrôle est fermée à un compte non admin ({r.status_code})",r.status_code==403)
+r=c.get("/api/admin/tour/comptes");chk(f"la liste des comptes est fermée sans compte ({r.status_code})",r.status_code in (401,403))
+if atok:
+    j=c.get("/api/admin/tour",headers=A).json();chk("la tour de contrôle donne le tableau de bord",j.get("comptes",0)>=1 and "oeuvres" in j)
+    j=c.get("/api/admin/tour/comptes?q=majeur",headers=A).json();chk("recherche de comptes, sans mot de passe ni secret",j.get("total")==1 and "password" not in str(j) and "totp_secret" not in str(j))
+    r=c.post("/api/admin/station/nuke",json={"station":"Mauvais nom","phrase":"SUPPRIMER TOUT"},headers=A);chk(f"suppression totale refusée si le nom ne correspond pas ({r.status_code})",r.status_code==400)
+    st=c.get("/api/admin/station/nuke",headers=A).json().get("station","")
+    r=c.post("/api/admin/station/nuke",json={"station":st,"phrase":"oui"},headers=A);chk(f"suppression totale refusée sans la phrase ({r.status_code})",r.status_code==400)
+    r=c.post("/api/admin/station/nuke",json={"station":st,"phrase":"SUPPRIMER TOUT"},headers=A);chk(f"suppression totale programmée avec délai de grâce ({r.status_code})",r.status_code==200)
+    done=anyio.run(server.TOUR_RUN_DUE);n=anyio.run(lambda: db.creations.count_documents({}))
+    chk("rien n'est supprimé pendant le délai de grâce",done is False and n>0)
+    r=c.delete("/api/admin/station/nuke",headers=A);j=c.get("/api/admin/station/nuke",headers=A).json();chk("la suppression programmée s'annule",j.get("nuke") is None)
+r=c.post("/api/admin/station/nuke",json={"station":"x","phrase":"SUPPRIMER TOUT"},headers={"Authorization":f"Bearer {tok}"});chk(f"suppression totale réservée à l'admin ({r.status_code})",r.status_code==403)
+
+# 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
+async def due():
+    await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
+    nu=await db.users.count_documents({})
+    ok=await server.TOUR_RUN_DUE()
+    return ok,nu,await db.users.count_documents({}),await db.creations.count_documents({}),await db.admin_journal.count_documents({"kind":"station_supprimee"})
+ok,nu,nu2,nc,nj=anyio.run(due)
+chk("suppression échue : le contenu est effacé, les comptes et le journal restent",ok and nc==0 and nu==nu2 and nj==1)
 print("\n",sum(1 for _,x in res if x),"/",len(res))

@@ -24,6 +24,7 @@ import html as _html
 from pwdlib import PasswordHash
 from sentinelle import build_sentinel
 from remparts import build_remparts, sign_link, check_link, watermark_html
+from tour import build_tour
 from legal_api import build_legal_router, check_birthdate, is_minor as _bd_is_minor
 from pywebpush import webpush, WebPushException
 
@@ -3785,6 +3786,8 @@ async def _is_admin_auth(authorization: Optional[str]) -> bool:
 api_router.include_router(build_sentinel(app, db, require_admin, rate_limit, _client_ip, _is_admin_auth))
 _remparts_router, REMPARTS = build_remparts(app, db, require_admin, get_current_user, _client_ip, _is_admin_auth, _mint_token, rate_limit, _public_user)
 api_router.include_router(_remparts_router)
+_tour_router, TOUR_RUN_DUE, _tour_loop = build_tour(db, require_admin, REMPARTS["note"], _client_ip)
+api_router.include_router(_tour_router)
 app.include_router(api_router)
 
 # CORS : origines explicites (plus de "*" avec credentials). En prod, définir CORS_ORIGINS
@@ -3829,6 +3832,7 @@ async def startup():
     asyncio.create_task(_roadmap_reminder_loop())
     asyncio.create_task(_release_loop())
     asyncio.create_task(_chat_tune())
+    asyncio.create_task(_tour_loop())  # la suppression totale programmée (délai de grâce), si elle arrive à échéance
 
 
 async def _chat_tune():
