@@ -6,16 +6,15 @@ import { useApp } from "@/context/AppContext";
 import Dialogue from "@/components/equipe/Dialogue";
 import Visage from "@/components/equipe/Visage";
 import { EQUIPE } from "@/data/equipe";
-import { REI_VISITEUR, REI_CREATEUR } from "@/data/equipe/rei";
 import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
 import CHANGELOG from "@/data/changelog.json";
 import "@/components/equipe/equipe.css";
 
 // L'Équipe Nexus dans la Station, à la place de Bunny : la même icône en bas à droite ; on la touche, elle parle.
-// Qui parle dépend de l'endroit (Rei : la Station ; Inès : une œuvre) ; ce qu'elle dit dépend de qui écoute
+// Inès, la conservatrice, accueille partout dans la Station ; ce qu'elle dit dépend de qui écoute
 // (le créateur de la Station, ou un visiteur : jamais de reproche ni de conseil de gestion à un visiteur).
 const HIDE = ["/salon", "/atelier", "/marketplace", "/essai", "/beta/"];
-const whoOf = (path, ctxKey) => (ctxKey === "reader" || path.startsWith("/oeuvre/") || path.startsWith("/lire/") ? "ines" : "rei");
+const whoOf = () => "ines"; // Inès, la conservatrice, accueille sur toute la Station (Rei travaille dans l'Atelier)
 
 export default function EquipeHost() {
   const { pathname } = useLocation(); const nav = useNavigate();
@@ -42,7 +41,7 @@ export default function EquipeHost() {
     manque: cur ? [!(cur.has_poster || (cur.poster && cur.poster.length > 4)) && "une affiche", !String(cur.tagline || cur.synopsis || "").trim() && "un résumé", !cur.rating && "une classification"].filter(Boolean) : [],
   }), [settings, profile, all, cur]);
   const script = say ? { start: () => "a", nodes: { a: { say: say.text, choices: [...(say.cta ? [{ me: say.cta.label, act: "cta", go: null }] : []), { me: say.cta ? "Plus tard." : "Merci !", go: null }] } } }
-    : who === "ines" ? (creator ? INES_CREATEUR : INES_VISITEUR) : (creator ? REI_CREATEUR : REI_VISITEUR);
+    : (creator ? INES_CREATEUR : INES_VISITEUR);
   // un bonjour, une fois par visite, juste après l'entrée
   useEffect(() => {
     if (!entered || hidden || settings?.cosmic_bunny_enabled === false) return undefined;

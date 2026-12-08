@@ -1,6 +1,22 @@
 {
- "version": "1.4.34",
+ "version": "1.4.35",
  "patches": [
+  {
+   "v": "1.4.35",
+   "date": "2026-12-08",
+   "title": "Chacune son domaine : Inès accueille sur la Station, Rei travaille dans l'Atelier ; la bulle prend les couleurs du thème",
+   "groups": {
+    "Nouveau": [
+     "Inès, la conservatrice, accueille sur toute la Station, plus seulement sur la fiche d'une œuvre : elle fait visiter, conseille, explique le public d'une œuvre. Au créateur, elle fait l'inventaire de ses œuvres (affiches, résumés, classifications).",
+     "Rei se consacre à l'Atelier, en tête-à-tête avec le créateur.",
+     "Les deux sœurs se parlent : Rei peut t'emmener au poste de Sayuri (« Sayuri ? C'est moi. J'ai de la visite pour toi. »), et chacune a des choses à dire de l'autre."
+    ],
+    "Amélioré": [
+     "La bulle, sa bordure, ses choix et le cadre de l'icône prennent la couleur d'accent du thème. Les portraits ne changent pas ; un liseré, le nom et le témoin gardent la couleur de chacune, pour savoir qui parle.",
+     "Inès et Rei commencent souriantes."
+    ]
+   }
+  },
   {
    "v": "1.4.34",
    "date": "2026-12-08",

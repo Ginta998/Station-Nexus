@@ -128,6 +128,7 @@ export const SAYURI_PAGE = {
         "Ça va. Le café de la salle de contrôle est mauvais. C'est la seule faille que je n'arrive pas à corriger."],
       choices: [
         { me: "Pourquoi tu fais ce métier ?", go: "perso_pourquoi" },
+        { me: "Et Rei, ta sœur ?", go: "perso_rei" },
         { me: "Merci d'être là.", go: "perso_merci" },
         { me: "On reprend.", go: "hub" },
       ],
@@ -139,6 +140,8 @@ export const SAYURI_PAGE = {
         { me: "Je comprends mieux.", go: "perso_merci" },
       ],
     },
+    perso_rei: { expr: "rougit", say: "Rei… *soupire* Elle laisse ses clés à molette partout dans l'Atelier. Elle chante faux en réparant les moteurs. Elle frappe deux coups avant d'entrer, toujours.", next: "perso_rei2" },
+    perso_rei2: { expr: "sourire", say: "Elle construit, je protège. Sans elle, je n'aurais rien à garder. Ne lui répète pas ça : elle serait insupportable pendant une semaine.", next: "hub" },
     perso_amie: { expr: "neutre", say: "Elle dessine encore. Moins souvent. C'est pour des gens comme elle que je garde cette porte.", next: "hub" },
     perso_merci: { expr: "rougit", say: ["…De rien. Retourne créer. Je m'occupe du reste.", "C'est mon travail. Mais… merci de le dire."], next: "hub" },
     hub: { expr: "neutre",
