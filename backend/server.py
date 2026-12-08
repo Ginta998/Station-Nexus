@@ -35,7 +35,9 @@ load_dotenv(ROOT_DIR / '.env')
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+from tenancy import BaseCloisonnee, STATION, DEFAULT_STATION, station_de, migrer_station  # noqa: E402
+db_brute = client[os.environ['DB_NAME']]
+db = BaseCloisonnee(db_brute)  # chaque Station ne voit que ses données (tenancy.py) ; les comptes et le registre sont communs
 
 app = FastAPI(title="Stationexus API")
 api_router = APIRouter(prefix="/api")
@@ -67,6 +69,8 @@ async def _storage_init(force=False):
 
 
 async def _storage_put(path, data, content_type):
+    if STATION.get() != DEFAULT_STATION:
+        path = f"stations/{STATION.get()}/{path}"  # les fichiers de chaque Station dans son propre rayon
     key = await _storage_init()
     async with httpx.AsyncClient(timeout=600) as hc:
         r = await hc.put(f"{OBJ_STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": key, "Content-Type": content_type}, content=data)
@@ -121,11 +125,35 @@ def now_iso():
 
 
 async def require_admin(authorization: Optional[str] = Header(None)):
-    """Toute modification d'administration exige le compte admin connecté."""
+    """Toute modification d'administration exige l'artiste de cette Station (son propriétaire)."""
     user = await get_current_user(authorization)
     if not user.get("is_admin"):
         raise HTTPException(403, "Réservé à l'administrateur")
     return user
+
+
+async def require_plateforme(authorization: Optional[str] = Header(None)):
+    """La plateforme elle-même (tour de contrôle, défense, registre, documents) : son administrateur seul."""
+    user = await get_current_user(authorization)
+    if not user.get("plateforme"):
+        raise HTTPException(403, "Réservé à l'administrateur de la plateforme")
+    return user
+
+
+async def _proprietaire_ici(u: dict) -> bool:
+    """Le rôle dans la Station courante : dans la première, l'admin historique ; ailleurs, les propriétaires inscrits au registre."""
+    st = STATION.get()
+    if st == DEFAULT_STATION:
+        return bool(u.get("is_admin"))
+    fiche = await db.stations.find_one({"slug": st}, {"_id": 0, "proprietaires": 1}) or {}
+    return u.get("id") in (fiche.get("proprietaires") or [])
+
+
+async def _admin_ici(uid: Optional[str]) -> bool:
+    if not uid:
+        return False
+    u = await db.users.find_one({"id": uid}, {"_id": 0, "id": 1, "is_admin": 1})
+    return bool(u) and await _proprietaire_ici(u)
 
 
 # ---------------- Models ----------------
@@ -977,8 +1005,7 @@ async def get_creation(cid: str, request: Request, media: bool = False, authoriz
     has_access = await _user_has_access(uid, doc)
     is_admin = False
     if uid:
-        u = await db.users.find_one({"id": uid}, {"_id": 0, "is_admin": 1})
-        is_admin = bool(u and u.get("is_admin"))
+        is_admin = await _admin_ici(uid)
     if not has_access and is_admin:
         # admin must always receive full content, otherwise saving the editor would wipe locked chapters
         has_access = True
@@ -1207,8 +1234,7 @@ async def stream_video(cid: str, request: Request, kind: str = "film", t: str = 
             uid = await _optional_uid(authorization or (f"Bearer {t}" if t else None))
             ok = await _user_has_access(uid, doc)
             if not ok and uid:
-                u = await db.users.find_one({"id": uid}, {"_id": 0, "is_admin": 1})
-                ok = bool(u and u.get("is_admin"))
+                ok = await _admin_ici(uid)
             if not ok:
                 raise HTTPException(403, "Débloque l'œuvre pour la regarder")
     content, ct = await _storage_get(rec["storage_path"])
@@ -1228,8 +1254,7 @@ async def video_link(cid: str, request: Request, kind: str = "film", authorizati
     if doc and doc.get("is_paid") and kind == "film":
         ok = await _user_has_access(uid, doc)
         if not ok and uid:
-            u = await db.users.find_one({"id": uid}, {"_id": 0, "is_admin": 1})
-            ok = bool(u and u.get("is_admin"))
+            ok = await _admin_ici(uid)
         if not ok:
             raise HTTPException(403, "Débloque l'œuvre pour la regarder")
     return {"url": f"/api/creations/{cid}/video?kind={kind}&l={sign_link(cid, kind, uid or 'anon')}"}
@@ -2270,6 +2295,9 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
     u = await db.users.find_one({"id": payload["sub"]}, {"_id": 0})
     if not u:
         raise HTTPException(401, "Utilisateur introuvable")
+    # les rôles dépendent de la Station : « is_admin » = propriétaire de celle-ci ; « plateforme » = l'administrateur de toutes
+    u["plateforme"] = bool(u.get("is_admin"))
+    u["is_admin"] = await _proprietaire_ici({**u, "is_admin": u["plateforme"]})
     return u
 
 
@@ -3820,8 +3848,7 @@ async def stats_hit(h: HitIn, request: Request, authorization: Optional[str] = H
         return {"ok": False}
     uid = await _optional_uid(authorization)
     if uid:
-        u = await db.users.find_one({"id": uid}, {"_id": 0, "is_admin": 1})
-        if u and u.get("is_admin"):
+        if await _admin_ici(uid):
             return {"ok": True, "skipped": "admin"}  # tes propres visites ne comptent pas
     ref = (h.ref or "").lower().strip()[:120]
     ref = ref.split("//")[-1].split("/")[0].replace("www.", "") if ref else ""
@@ -3933,19 +3960,19 @@ async def _is_admin_auth(authorization: Optional[str]) -> bool:
         return False
 
 
-api_router.include_router(build_sentinel(app, db, require_admin, rate_limit, _client_ip, _is_admin_auth))
+api_router.include_router(build_sentinel(app, db, require_plateforme, rate_limit, _client_ip, _is_admin_auth))
 _remparts_router, REMPARTS = build_remparts(app, db, require_admin, get_current_user, _client_ip, _is_admin_auth, _mint_token, rate_limit, _public_user)
 api_router.include_router(_remparts_router)
-_tour_router, TOUR_RUN_DUE, _tour_loop = build_tour(db, require_admin, REMPARTS["note"], _client_ip)
+_tour_router, TOUR_RUN_DUE, _tour_loop = build_tour(db, require_plateforme, REMPARTS["note"], _client_ip)
 api_router.include_router(_tour_router)
 from licences import build_licences_router  # noqa: E402
-api_router.include_router(build_licences_router(db, require_admin))
+api_router.include_router(build_licences_router(db, require_plateforme))
 from vision_docs import build_vision_docs  # noqa: E402
-api_router.include_router(build_vision_docs(db, require_admin))
+api_router.include_router(build_vision_docs(db, require_plateforme))
 from voyage import build_voyage  # noqa: E402
 api_router.include_router(build_voyage(db, require_admin, get_current_user))  # l'artefact Voyage : visas, cartes de résident, Atelier en visite  # la tour › Vision : les documents du projet (admin seul)  # le registre des licences (preuves des termes d'origine)
 from stations import build_stations  # noqa: E402
-api_router.include_router(build_stations(db, require_admin))  # le registre des Stations (recherche, destinations du Voyage)
+api_router.include_router(build_stations(db, require_plateforme))  # le registre des Stations (recherche, destinations du Voyage)
 app.include_router(api_router)
 
 # CORS : origines explicites (plus de "*" avec credentials). En prod, définir CORS_ORIGINS
@@ -3958,6 +3985,19 @@ _cors_origins = [o.strip() for o in _cors_env.split(',') if o.strip()] if _cors_
 app.add_middleware(CORSMiddleware, allow_credentials=True,
                    allow_origins=_cors_origins,
                    allow_methods=["*"], allow_headers=["*"])
+
+
+# La Station de chaque requête (son adresse) : les données vues ensuite sont les siennes (tenancy.py)
+@app.middleware("http")
+async def _station_courante(request: Request, call_next):
+    st = station_de(request.headers.get("host", ""), request.headers.get("x-station", ""))
+    if st != DEFAULT_STATION and not await db.stations.find_one({"slug": st, "ouverte": True}, {"_id": 1}):
+        return JSONResponse({"detail": "Station inconnue"}, status_code=404)
+    jeton = STATION.set(st)
+    try:
+        return await call_next(request)
+    finally:
+        STATION.reset(jeton)
 
 
 # En-têtes de sécurité sur toutes les réponses API
@@ -3977,6 +4017,13 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def startup():
+    # la plateforme : les données d'avant (sans champ « station ») appartiennent à la première Station. Sans effacer, à chaque démarrage.
+    try:
+        faits = await migrer_station(db_brute)
+        if faits:
+            logger.info("plateforme : données rattachées à %s : %s", DEFAULT_STATION, faits)
+    except Exception as e:  # noqa: BLE001
+        logger.error("plateforme : migration impossible : %s", e)
     await ensure_seed()
     try:
         await _migrate_announcements_to_journal()

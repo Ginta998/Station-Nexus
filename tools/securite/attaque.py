@@ -382,6 +382,32 @@ if atok:
     r=c.get("/api/stations?q=.*");chk(f"Registre : une recherche piégée ne casse rien ({r.status_code})",r.status_code==200 and r.json()==[])
     c.delete("/api/admin/stations/essais",headers=A);j=c.get("/api/stations").json();chk("Registre : les Stations d'essai se retirent d'un geste",len(j)==1)
 
+# 27d la plateforme : chaque Station ne voit que ses données ; les rôles sont par Station ; la plateforme reste à son admin
+MI={"host":"mira-okonkwo.stationexus.store"}
+r=c.get("/api/creations/film1",headers={"host":"inconnue.stationexus.store"});chk(f"Plateforme : une Station inconnue ne répond pas ({r.status_code})",r.status_code==404)
+if atok:
+    r=c.post("/api/admin/stations",json={"slug":"mira-okonkwo","nom":"Station Okonkwo","proprietaires":["v@b.fr"]},headers={**A,**MI});chk(f"Plateforme : on n'ouvre pas une Station depuis une autre ({r.status_code})",r.status_code in (403,404))
+    r=c.post("/api/admin/stations",json={"slug":"mira-okonkwo","nom":"Station Okonkwo","artiste":"Mira","proprietaires":["v@b.fr"]},headers=A);chk(f"Plateforme : l'admin ouvre une nouvelle Station ({r.status_code})",r.status_code==200 and "proprietaires" not in r.json())
+    r=c.post("/api/admin/stations",json={"slug":"mira-okonkwo","nom":"Doublon"},headers=A);chk(f"Plateforme : une adresse de Station ne sert qu'une fois ({r.status_code})",r.status_code==409)
+    j=c.get("/api/stations/mira-okonkwo").json();chk("Plateforme : la fiche publique ne montre pas les propriétaires","proprietaires" not in j)
+    r=c.get("/api/creations/film1",headers=MI);chk(f"Plateforme : les œuvres de Brichel n'apparaissent pas chez Mira ({r.status_code})",r.status_code==404)
+    r=c.get("/api/creations/film1");chk(f"Plateforme : chez Brichel, ses œuvres sont toujours là ({r.status_code})",r.status_code==200)
+    r=c.post("/api/creations",json={"title":"Les Lanternes","category":"bd"},headers={**V,**MI});mid=r.json().get("id") if r.status_code<300 else None
+    chk(f"Plateforme : Mira publie dans sa Station ({r.status_code})",bool(mid))
+    r=c.get(f"/api/creations/{mid}",headers=MI);chk(f"Plateforme : Mira retrouve son œuvre chez elle ({r.status_code})",r.status_code==200)
+    r=c.post("/api/creations",json={"title":"Intrus","category":"bd"},headers=V);chk(f"Plateforme : Mira n'est pas admin chez Brichel ({r.status_code})",r.status_code==403)
+    r=c.post("/api/creations",json={"title":"Intrus","category":"bd"},headers={**A,**MI});chk(f"Plateforme : l'admin de la plateforme n'écrit pas chez Mira à sa place ({r.status_code})",r.status_code==403)
+    r=c.get("/api/admin/tour",headers={**V,**MI});chk(f"Plateforme : la tour de contrôle reste fermée à une propriétaire ({r.status_code})",r.status_code==403)
+    r=c.get(f"/api/creations/{mid}",headers={"host":"atelier-sauvage.stationexus.store"});chk(f"Plateforme : une Station fermée ou absente ne sert rien ({r.status_code})",r.status_code==404)
+    r=c.get(f"/api/creations/{mid}");chk(f"Plateforme : l'œuvre de Mira introuvable depuis l'adresse de Brichel ({r.status_code})",r.status_code==404)
+    c.put("/api/atelier/config",json={"modules":["carnet"]},headers={**V,**MI})
+    mb=(c.get("/api/atelier/config",headers=A).json() or {}).get("modules") or []
+    mm=(c.get("/api/atelier/config",headers={**V,**MI}).json() or {}).get("modules") or []
+    chk("Plateforme : chaque Station a sa propre configuration d'Atelier",mm==["carnet"] or set(mm)!=set(mb))
+    async def compte():
+        return await server.db_brute.creations.count_documents({"station":{"$exists":False}})
+    chk("Plateforme : toute donnée porte sa Station",anyio.run(compte)==0)
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

@@ -1,6 +1,21 @@
 {
- "version": "1.7.1",
+ "version": "1.7.2",
  "patches": [
+  {
+   "v": "1.7.2",
+   "date": "2026-12-08",
+   "title": "La plateforme : chaque Station chez elle",
+   "groups": {
+    "Nouveau": [
+     "Le serveur sait dans quelle Station il est, par son adresse (brichel.stationexus.store), et chaque Station ne voit que ses données : œuvres, Atelier, réglages, abonnés, visas… Les comptes, eux, sont communs : un compte, un passeport.",
+     "Les rôles par Station : on est administrateur de sa propre Station seulement. La tour de contrôle, la défense et le registre restent à l'administrateur de la plateforme.",
+     "Les données d'avant sont rattachées à ta Station au démarrage, sans rien effacer. Les fichiers des autres Stations sont rangés à part."
+    ],
+    "Sécurité": [
+     "16 nouvelles attaques simulées entre deux Stations (lire, écrire, se faire passer pour l'artiste, ouvrir la tour) : 204 sur 204 repoussées."
+    ]
+   }
+  },
   {
    "v": "1.7.1",
    "date": "2026-12-08",

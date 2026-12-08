@@ -72,6 +72,25 @@ def build_stations(db, require_admin):
         await db.stations.update_one({"slug": d["slug"]}, {"$set": d}, upsert=True)
         return {k: d[k] for k in d if k in PUBLIC}
 
+    class OuvrirIn(StationIn):
+        proprietaires: List[str] = Field(default_factory=list, max_length=10)  # les adresses des artistes propriétaires
+
+    @r.post("/admin/stations")
+    async def ouvrir(body: OuvrirIn, _a=Depends(require_admin)):
+        """Ouvre une nouvelle Station sur la plateforme : sa fiche, et ses propriétaires (des comptes qui existent déjà)."""
+        d = _propre(body)
+        if await db.stations.find_one({"slug": d["slug"]}):
+            raise HTTPException(409, "Cette adresse de Station est déjà prise")
+        ids = []
+        for e in body.proprietaires:
+            u = await db.users.find_one({"email": e.strip().lower()}, {"_id": 0, "id": 1})
+            if not u:
+                raise HTTPException(404, f"Aucun compte pour {e.strip()[:80]}")
+            ids.append(u["id"])
+        d.update({"proprietaires": ids, "cree": datetime.now(timezone.utc).isoformat()})
+        await db.stations.insert_one(dict(d))
+        return {k: d[k] for k in d if k in PUBLIC}
+
     @r.post("/admin/stations/essais")
     async def essais(_a=Depends(require_admin)):
         for e in ESSAIS:
