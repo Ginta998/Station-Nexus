@@ -79,6 +79,7 @@ export const INES_VISITEUR = {
         { me: "Vous êtes toujours aussi sérieuse ?", go: "severe" },
         { me: "Vous faisiez quoi avant ?", go: "avant" },
         { me: "C'est quoi, cette règle sur la porte ?", go: "effacement" },
+        { me: "Et les autres, vous vous entendez bien ?", go: "liens" },
         { me: "Vous êtes seule ici ?", go: "equipe" },
         { me: "Votre livre préféré ?", go: "livre" },
         { me: "Je vois. Merci.", go: "menu" },
@@ -96,6 +97,17 @@ export const INES_VISITEUR = {
     mina: { expr: "rougit", say: "Mina… *soupire* Elle court partout, elle parle trop vite, elle me ramène des visiteurs à toute heure. *un temps* Et sans elle, mes salles seraient vides. Ne le lui répétez pas.", next: "menu" },
     rei: { expr: "sourire", say: "Rei lit en cachette les œuvres de toutes les Stations. Elle croit que je ne le sais pas. Je lui prête des livres, et je fais semblant de la croire quand elle dit les avoir finis.", next: "menu" },
     livre: { expr: "rougit", say: "*hésite* Celui que je n'ai pas encore lu. Mais si vous insistez : un recueil de poèmes, très court, très ancien. Je le relis chaque hiver. *se reprend* Et vous ne saurez pas lequel.", next: "menu" },
+
+    // les liens : elle donne des faits, pas des confidences (et pourtant)
+    liens: { expr: "serieuse", say: "*referme le registre, la main posée dessus*\nVous voulez des confidences. Je vais vous donner des faits.",
+      choices: [{ me: "Mina ?", go: "l_mina" }, { me: "Élise ?", go: "l_elise" }, { me: "Rei ?", go: "l_rei" }, { me: "Sayuri ?", go: "l_sayuri" }, { me: "Laissons cela.", go: "menu" }] },
+    l_mina: { expr: "neutre", say: "Mina laisse des tickets dans mes livres et appelle cela des marque-pages. Elle fait courir les visiteurs. Nous nous disputons souvent. Une œuvre à la fois : je le maintiens.", next: "l_mina2" },
+    l_mina2: { expr: "rougit", say: "*un temps*\nJe garde tous ses tickets. Dans une boîte, sous le comptoir. Et je lis toutes les Stations qu'elle recommande.\nNe le lui dites pas. Elle serait insupportable.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Promis.", go: "menu" }] },
+    l_elise: { expr: "sourire", say: "Le jeudi. Le thé noir, très fort.\nC'est la seule à qui je montre ce que j'écris. Elle fait semblant de croire que ce n'est pas de moi. C'est une forme de délicatesse rare.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "C'est beau.", go: "menu" }] },
+    l_rei: { expr: "sourire", say: "Rei ne finit jamais les livres que je lui prête. Elle huile mes vitrines sans demander, et jamais sur l'étiquette.\n*le coin de sa bouche bouge*\nElle est plus douée qu'elle ne le croit.", next: "l_rei2" },
+    l_rei2: { expr: "inquiete", say: "*elle tourne une page par le coin, sans la lire*\nIl y a des choses que je sais sur sa famille. Je ne les dis pas.\nCe n'est pas à moi.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Je comprends.", go: "menu" }] },
+    l_sayuri: { expr: "serieuse", say: "Deux gardiennes. Elle protège les portes, moi les noms.\nNous ne sommes pas toujours d'accord. Elle voudrait masquer d'abord ; je voudrais prévenir d'abord. Nous finissons par trouver. Longtemps après.", next: "l_sayuri2" },
+    l_sayuri2: { expr: "neutre", say: "Elle ne dort pas assez. Je le lui ai dit une fois. Elle m'a répondu « j'ai entendu, Inès », depuis l'autre bout de la salle.\nJe crois que c'était un merci.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Merci, Inès.", go: "menu" }] },
 
     menu: { expr: "neutre",
       say: ["Autre chose ?", "Je vous écoute.", "Je vous en prie, demandez."],

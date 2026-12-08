@@ -157,6 +157,7 @@ export const REI_ATELIER = {
         { me: "D'où tu viens, Rei ?", go: "origine" },
         { me: "C'est quoi, une Station éteinte ?", go: "eteinte" },
         { me: "Et ta sœur, Sayuri ?", go: "soeur" },
+        { me: "Et avec les autres, ça se passe comment ?", go: "liens" },
         { me: "Parle-moi de l'Équipe.", go: "equipe" },
         { me: "Pourquoi tu te grattes toujours la tête ?", go: "tete" },
       ] },
@@ -181,6 +182,15 @@ export const REI_ATELIER = {
     mina: { expr: "heureuse", say: "Mina ne tient jamais en place. Elle a visité toutes les Stations, et elle me ramène des pièces détachées de partout. La moitié ne sert à rien. Je les garde toutes.", next: "menu" },
     tete: { expr: "rougit", say: "*s'arrête net, la main derrière la tête* …Je ne m'en rends même pas compte. Sayuri dit que je fais ça quand je réfléchis. Ou quand on me fait un compliment. *baisse la main* Voilà. Tu m'as eue.", next: "menu" },
     eteinte: { expr: "serieuse", say: "Une Station où plus personne ne crée.\nLes lumières restent allumées un moment. Puis elles baissent. Un ton. Puis un autre.\n*elle frappe deux coups sur l'établi, sans y penser*\nLa tienne, je la surveille. Elle est bien allumée.", next: "menu" },
+    // les liens : chaleureux, ou qui accrochent (voir la Bible, compléments)
+    liens: { expr: "neutre", say: "*elle compte sur ses doigts, s'arrête, recommence*\nAlors. Ça dépend des jours.",
+      choices: [{ me: "Avec Élise ?", go: "l_elise" }, { me: "Avec Inès ?", go: "l_ines" }, { me: "Avec Mina ?", go: "l_mina" }, { me: "Avec Sayuri ?", go: "soeur" }, { me: "On parle d'autre chose.", go: "menu" }] },
+    l_elise: { expr: "sourire", say: "On se dispute une fois par semaine. Ses plans font sept pages, et il y a toujours un ressort marqué « facultatif ».\n*elle sourit malgré elle*\nEt puis je l'installe, ça marche, et elle me regarde comme si j'avais réparé le ciel.", next: "l_elise2" },
+    l_elise2: { expr: "serieuse", say: "Une fois, j'ai refusé une de ses machines. Elle comptait trop de choses sur les gens.\nElle a dit merci. Juste merci.\n*elle repose sa clé*\nÇa m'a fait plus mal qu'une vraie dispute.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Merci, Rei.", go: "menu" }] },
+    l_ines: { expr: "rougit", say: "Elle me prête des livres et elle me fait réciter. *grimace* Je fais semblant de les avoir finis. Elle le sait. Elle me prête le suivant quand même.", next: "l_ines2" },
+    l_ines2: { expr: "inquiete", say: "*plus bas*\nDes fois, elle me regarde comme si elle savait un truc sur moi. Sur ma famille. Elle ne dit rien.\nÇa m'énerve un peu. Et ça me rassure aussi. Je sais pas.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Merci, Rei.", go: "menu" }] },
+    l_mina: { expr: "heureuse", say: "Ma complice ! Elle me ramène des pièces qui ne servent à rien, je les garde toutes. Quand Sayuri me gronde, c'est Mina qui fait diversion.\n*rire*\nElle court trop vite. Un jour, elle va se cogner dans une porte que j'ai pas encore réparée.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Merci, Rei.", go: "menu" }] },
+
     menu: { expr: "sourire", say: ["Autre chose ?", "Je t'écoute.", "On continue ?"],
       choices: [
         { me: "Qu'est-ce qui m'attend ?", go: "jour" },

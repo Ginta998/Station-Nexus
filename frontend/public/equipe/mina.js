@@ -44,6 +44,7 @@ window.NXEQ_MINA = {
         { me: "C'est quoi, cet album ?", go: "album" },
         { me: "C'était comment, le Grand Noir ?", go: "noir" },
         { me: "Et Inès ?", go: "ines" },
+        { me: "Tu t'entends bien avec tout le monde ?", go: "liens" },
         { me: "Tu connais les autres de l'Équipe ?", go: "equipe" },
         { me: "On reprend ?", go: "menu" },
       ] },
@@ -76,6 +77,15 @@ window.NXEQ_MINA = {
     noir: { expr: "neutre", say: "*Mina s'arrête de marcher. Pour une fois.*\nNoir.\n*elle serre l'album contre elle, l'élastique tendu*", next: "noir2" },
     noir2: { expr: "heureuse", say: "*repart d'un bond*\nAllez, viens ! Je te montre un truc plus gai. Il y a une Station qui s'est rallumée cette semaine !", next: "menu" },
     ines: { expr: "rougit", say: "Inès ? Elle dit que je parle trop vite. *parle très vite* C'est faux. Elle me prête des livres et je les lui rends avec des tickets dedans. Elle fait semblant d'être fâchée. Elle les garde tous.", next: "menu" },
+    // les liens : la complice, l'agacée, l'admirée
+    liens: { expr: "sourire", say: "Avec tout le monde ? *gonfle les joues* Presque !",
+      choices: [{ me: "Avec Inès ?", go: "l_ines" }, { me: "Avec Sayuri ?", go: "l_sayuri" }, { me: "Avec Rei ?", go: "l_rei" }, { me: "Avec Élise ?", go: "l_elise" }, { me: "On reprend ?", go: "menu" }] },
+    l_ines: { expr: "rougit", say: "Inès me dit « une à la fois » vingt fois par jour. Je lui dis qu'elle enferme les œuvres dans des vitrines. On se dispute. Vraiment, hein.\n*elle ralentit*\nPuis elle me rend un ticket que j'avais oublié dans un livre. Sans rien dire. Et je sais qu'elle a lu la Station.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "C'est mignon.", go: "menu" }] },
+    l_sayuri: { expr: "neutre", say: "Sayuri m'a appris à reconnaître un faux lien. Deux x, une lettre de travers…\n*très sérieuse, pour une fois*\nJe l'admire. Elle tient la porte. Moi, je cours. Elle, elle reste.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Tu le lui as dit ?", go: "l_sayuri2" }] },
+    l_sayuri2: { expr: "rougit", say: "Jamais de la vie ! *rit trop fort* Elle me ferait sa tête. Tu sais, la tête. Celle-là.", next: "menu" },
+    l_rei: { expr: "heureuse", say: "Ma complice ! Je lui ramène des trucs qui servent à rien, elle les garde tous. Quand Sayuri la gronde, je fais diversion. On est une super équipe. Enfin, une petite équipe dans l'Équipe.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "On reprend ?", go: "menu" }] },
+    l_elise: { expr: "sourire", say: "Je teste ses machines en premier. Je les casse en premier aussi. *grimace* Elle ne m'en veut jamais. Elle me sert un thé, et elle prend des notes.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "On reprend ?", go: "menu" }] },
+
     menu: { expr: "sourire",
       say: ["Autre chose ?", "Je t'écoute !", "On continue ?"],
       choices: [

@@ -50,6 +50,7 @@ window.NXEQ_ELISE = {
         { me: "Pourquoi les créateurs ?", go: "pourquoi" },
         { me: "Tu peignais, toi ?", go: "peindre" },
         { me: "Tu travailles avec Rei ?", go: "rei" },
+        { me: "Et avec Sayuri ? Mina ?", go: "liens" },
         { me: "Et les autres de l'Équipe ?", go: "jeudi" },
         { me: "C'est beau. Merci.", go: "menu" },
       ] },
@@ -88,6 +89,13 @@ window.NXEQ_ELISE = {
     peindre: { expr: "rougit", say: "*sort un petit pinceau sec de sa poche de poitrine, le fait tourner entre ses doigts*\n…Oui. Des ciels, surtout. De grands ciels.\nJ'ai arrêté un jour précis. Le jour où j'ai compris quelque chose sur mon ancien travail.", next: "peindre2" },
     peindre2: { expr: "neutre", say: "*range le pinceau, boutonne la poche*\nJe te le dirai peut-être. Pas aujourd'hui.\nAujourd'hui, on te trouve une petite machine.", next: "menu" },
     jeudi: { expr: "heureuse", say: "Le thé avec Inès ! Jasmin pour moi, un thé noir très fort pour elle. Elle me lit des poèmes qu'elle prétend ne pas avoir écrits. *chuchote* Elle les a écrits.", next: "menu" },
+    // les liens : la douceur, et ce qu'elle doit à Sayuri
+    liens: { expr: "neutre", say: "*elle tourne sa tasse d'un quart de tour, sans la boire*\nDemande. Je te réponds vrai.",
+      choices: [{ me: "Sayuri ?", go: "l_sayuri" }, { me: "Mina ?", go: "l_mina" }, { me: "Inès ?", go: "jeudi" }, { me: "Rei ?", go: "rei" }, { me: "Une autre fois.", go: "menu" }] },
+    l_sayuri: { expr: "inquiete", say: "Sayuri sait ce que je construisais, avant. Elle l'a toujours su.\nElle vérifie chacun de mes artefacts. Elle a raison de le faire.", next: "l_sayuri2" },
+    l_sayuri2: { expr: "neutre", say: "*elle pose la main sur la poche de sa blouse, comme pour vérifier qu'un papier est toujours là*\nJe lui dois une explication. Je ne l'ai jamais donnée.\nUn jour.", choices: [{ me: "Et Mina ?", go: "l_mina" }, { me: "Prends ton temps.", go: "menu" }] },
+    l_mina: { expr: "heureuse", say: "Ma meilleure testeuse. Elle a cassé chaque prototype au moins une fois.\n*rit doucement*\nSi un artefact survit à Mina, il survit à tout. Et quand il ne survit pas, elle revient avec les morceaux et une idée. Toujours une idée.", choices: [{ me: "Et Sayuri ?", go: "l_sayuri" }, { me: "Merci, Élise.", go: "menu" }] },
+
     menu: { expr: "sourire",
       say: ["Autre chose ?", "Je t'écoute.", "Prends ton temps."],
       choices: [

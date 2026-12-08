@@ -167,6 +167,7 @@ export const SAYURI_PAGE = {
         "Ça va. Le café de la salle de contrôle est mauvais. C'est la seule faille que je n'arrive pas à corriger."],
       choices: [
         { me: "Pourquoi tu fais ce métier ?", go: "perso_pourquoi" },
+        { me: "Et avec les autres ?", go: "liens" },
         { me: "Et Rei, ta sœur ?", go: "perso_rei" },
         { me: "Pourquoi l'armure ?", go: "perso_armure" },
         { me: "Les Effaceurs, ils existent vraiment ?", go: "perso_effaceurs" },
@@ -182,6 +183,15 @@ export const SAYURI_PAGE = {
         { me: "Je comprends mieux.", go: "perso_merci" },
       ],
     },
+    // les liens : un rapport, en apparence
+    liens: { expr: "neutre", say: "*remonte ses lunettes du majeur*\nUn rapport sur l'Équipe ? …D'accord.",
+      choices: [{ me: "Élise ?", go: "l_elise" }, { me: "Inès ?", go: "l_ines" }, { me: "Mina ?", go: "l_mina" }, { me: "Rei ?", go: "l_rei" }, { me: "On reprend.", go: "hub" }] },
+    l_elise: { expr: "serieuse", say: "Elle construisait les machines du Flux, avant. Je le sais depuis le premier jour.\nJe vérifie tout ce qu'elle fait.", next: "l_elise2" },
+    l_elise2: { expr: "neutre", say: "*un temps. Un écran clignote ; elle ne le regarde pas*\nElle me l'apporte avant que je demande. Chaque fois.\nÇa compte. Je ne le lui ai pas encore dit.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Tu devrais.", go: "hub" }] },
+    l_ines: { expr: "neutre", say: "Inès a toujours raison sur les lettres. Sur le reste, on discute. Longtemps.\nUne fois, on a mis une heure à décider pour une seule œuvre signalée. On a trouvé. Je la respecte.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Merci.", go: "hub" }] },
+    l_mina: { expr: "sourire", say: "Elle clique trop vite. Elle demande, maintenant, avant de cliquer. Elle progresse.\n*très bas*\nElle me fait rire, parfois. Ne le lui répète pas.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Promis.", go: "hub" }] },
+    l_rei: { expr: "rougit", say: "On s'est disputées. Elle est descendue seule dans les Soutes. Je lui ai dit de me prévenir. Elle m'a dit que je n'étais pas notre mère.\n*elle serre la sangle de l'épaulière*", next: "l_rei2" },
+    l_rei2: { expr: "sourire", say: "Le lendemain, elle m'a fait un café. Quatre sucres. Imbuvable.\nJe l'ai bu jusqu'au bout.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "C'est votre façon.", go: "hub" }] },
     perso_rei: { expr: "rougit", say: "Rei… *soupire* Elle laisse ses clés à molette partout dans l'Atelier. Elle chante faux en réparant les moteurs. Elle frappe deux coups avant d'entrer, toujours.", next: "perso_rei2" },
     perso_rei2: { expr: "sourire", say: "Elle construit, je protège. Sans elle, je n'aurais rien à garder. Ne lui répète pas ça : elle serait insupportable pendant une semaine.", next: "hub" },
     perso_armure: { expr: "neutre", say: "Elle était à ma mère. Elle gardait les portes avant moi. *passe la main sur l'épaulière* Elle est trop lourde, elle grince, et je ne m'en séparerai jamais.", next: "perso_armure2" },

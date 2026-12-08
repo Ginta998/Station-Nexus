@@ -130,7 +130,7 @@ export function PrintStudio({ ms, chapters, author: authorDef, saveMs, onClose, 
   const makeImages = async () => { setImgs("…");
     try { const font2 = C.font || M.jaq?.font || "Cormorant Garamond"; if (!document.getElementById("pc-font-" + font2.replace(/ /g, "-"))) { const l = document.createElement("link"); l.id = "pc-font-" + font2.replace(/ /g, "-"); l.rel = "stylesheet"; l.href = coverFontHref(font2); document.head.appendChild(l); }
       const r = await coverImages({ element: <CoverFlat C={C} jaq={M.jaq} dims={dims} title={ms.title} noSpineText />, dims, title: C.title || ms.title || "Sans titre", author: C.author, font: font2, ink: C.ink || M.jaq?.ink || "#f3ecdd", bg: C.bg || M.jaq?.color || "#1d2433", dir: C.spine });
-      const out = {}; for (const k of ["mock", "front", "back", "flat"]) out[k] = await toPngUrl(r[k]); setImgs(out);
+      const out = {}; for (const k of ["mock", "front", "back", "flat", "ebook"]) out[k] = await toPngUrl(r[k]); setImgs(out);
     } catch (e) { setImgs(null); toast("L'image n'a pas pu être créée : " + (e?.message || "erreur")); } };
   // l'image de couverture : sa taille réelle, pour vérifier les 300 dpi
   const [imgPx, setImgPx] = useState(null);
@@ -214,10 +214,10 @@ export function PrintStudio({ ms, chapters, author: authorDef, saveMs, onClose, 
         <div className="pr-imgs-box">
           <header><b>Les images du livre</b><button className="ax-rb msx-ib" onClick={() => setImgs(null)} aria-label="Fermer"><IoClose size={16} /></button></header>
           {imgs === "…" ? <p className="pr-imgs-wait mono">PHOTOGRAPHIE DE LA COUVERTURE…</p> : <>
-            <div className="msb-seg">{[["mock", "En 3D"], ["front", "La 1re"], ["back", "La 4e"], ["flat", "À plat"]].map(([k, l]) => <button key={k} className={imgSel === k ? "on" : ""} onClick={() => setImgSel(k)} data-testid={`pr-imgs-${k}`}>{l}</button>)}</div>
+            <div className="msb-seg">{[["mock", "En 3D"], ["front", "La 1re"], ["back", "La 4e"], ["flat", "À plat"], ["ebook", "Ebook"]].map(([k, l]) => <button key={k} className={imgSel === k ? "on" : ""} onClick={() => setImgSel(k)} data-testid={`pr-imgs-${k}`}>{l}</button>)}</div>
             <div className="pr-imgs-view"><img src={imgs[imgSel]} alt={`${ms.title} : ${imgSel}`} /></div>
             <div className="msx-row2"><button className="msx-pri" onClick={() => downloadUrl(imgs[imgSel], `${(ms.title || "livre").replace(/[^\p{L}\p{N}]+/gu, "-")}-${imgSel}.png`)} data-testid="pr-imgs-dl"><IoDownloadOutline size={16} /> Télécharger le PNG</button></div>
-            <p className="msx-m">Pour tes réseaux, ta Station ou un dossier de presse. Sur téléphone, un appui long sur l'image l'enregistre aussi. La 1re et la 4e sont à 300 dpi, aux mesures exactes du format.</p></>}
+            <p className="msx-m">Pour tes réseaux, ta Station ou un dossier de presse. Sur téléphone, un appui long sur l'image l'enregistre aussi. La 1re et la 4e sont à 300 dpi, aux mesures exactes du format. La couverture d'ebook fait 1600 × 2560 pixels, le format conseillé par Amazon KDP.</p></>}
         </div>
       </div>}
       {imgDlg && <CoverDialog b={{ id: "ms:" + ms.id, title: ms.title, room: "atelier", format: "livre" }} current={C.img} onClose={() => setImgDlg(false)} onSave={(u) => { setImgDlg(false); setCk("img", u || ""); }} />}

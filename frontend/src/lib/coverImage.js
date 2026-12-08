@@ -63,7 +63,9 @@ export async function coverImages({ element, dims, title, author, font, ink, bg,
   spineText(cv, pxmm, dims, { title, author, font, ink, dir });
   const { w, h, spine: s, bleed: b } = dims;
   const front = crop(cv, pxmm, b + w + s, b, w, h), back = crop(cv, pxmm, b, b, w, h), spine = crop(cv, pxmm, b + w, b, Math.max(s, 0.5), h);
-  return { front, back, flat: cv, mock: mockup(front, spine, dims, { bg }), pxmm };
+  // la couverture d'ebook : 1600 × 2560 px (le rapport 1,6 recommandé par Amazon KDP), la 1re recadrée au centre
+  const eb = document.createElement("canvas"); eb.width = 1600; eb.height = 2560; { const g = eb.getContext("2d"); const k = Math.max(1600 / front.width, 2560 / front.height); g.fillStyle = bg || "#1d2433"; g.fillRect(0, 0, 1600, 2560); g.drawImage(front, (1600 - front.width * k) / 2, (2560 - front.height * k) / 2, front.width * k, front.height * k); }
+  return { front, back, flat: cv, mock: mockup(front, spine, dims, { bg }), ebook: eb, pxmm };
 }
 
 // enregistrer un canevas en PNG (dans la Station) ; renvoie aussi l'URL pour l'afficher (appui long sur téléphone)
