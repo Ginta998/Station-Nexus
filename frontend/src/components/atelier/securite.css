@@ -91,3 +91,5 @@
   .sec-rep,.sec-checks{grid-template-columns:1fr}
   .sec-def-b{padding-left:14px}
 }
+.sec-close{position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;background:color-mix(in srgb,#000 20%,transparent);border:1px solid var(--lab-hair,rgba(127,127,127,.4));color:var(--lab-ink,#eee);font-size:16px;cursor:pointer;z-index:2}
+.sec-hero{position:relative}

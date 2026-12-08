@@ -1,0 +1,64 @@
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { getSettings, listCreations } from "@/lib/api";
+import { useApp } from "@/context/AppContext";
+import Dialogue from "@/components/equipe/Dialogue";
+import { EQUIPE } from "@/data/equipe";
+import { REI_VISITEUR, REI_CREATEUR } from "@/data/equipe/rei";
+import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
+import CHANGELOG from "@/data/changelog.json";
+import "@/components/equipe/equipe.css";
+
+// L'Équipe Nexus dans la Station, à la place de Bunny : la même icône en bas à droite ; on la touche, elle parle.
+// Qui parle dépend de l'endroit (Rei : la Station ; Inès : une œuvre) ; ce qu'elle dit dépend de qui écoute
+// (le créateur de la Station, ou un visiteur : jamais de reproche ni de conseil de gestion à un visiteur).
+const HIDE = ["/salon", "/atelier", "/marketplace", "/essai", "/beta/"];
+const whoOf = (path, ctxKey) => (ctxKey === "reader" || path.startsWith("/oeuvre/") || path.startsWith("/lire/") ? "ines" : "rei");
+
+export default function EquipeHost() {
+  const { pathname } = useLocation(); const nav = useNavigate();
+  const { isAdmin, profile, sfx } = useApp();
+  const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const { data: all = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
+  const [ctxKey, setCtxKey] = useState(null); const [open, setOpen] = useState(false); const [say, setSay] = useState(null);
+  const [entered, setEntered] = useState(() => { try { return sessionStorage.getItem("sx_entered") === "1"; } catch { return true; } });
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem("sx_cb_hidden") === "1"; } catch { return false; } });
+  useEffect(() => {
+    const e = () => setEntered(true); const c = (ev) => setCtxKey(ev.detail || null); const p = () => setHidden(localStorage.getItem("sx_cb_hidden") === "1");
+    // une annonce de la Station (ex. un module installé) : la personne du lieu la dit dans sa bulle
+    const s = (ev) => { const d = ev.detail || {}; if (!d.text) return; setSay(d); setOpen(true); try { sfx("select"); } catch (_) { /* rien */ } };
+    window.addEventListener("sx-entered", e); window.addEventListener("sx-cb-context", c); window.addEventListener("sx-cb-pref", p); window.addEventListener("sx-cb-say", s);
+    return () => { window.removeEventListener("sx-entered", e); window.removeEventListener("sx-cb-context", c); window.removeEventListener("sx-cb-pref", p); window.removeEventListener("sx-cb-say", s); };
+  }, [sfx]);
+  const who = whoOf(pathname, ctxKey); const m = EQUIPE[who];
+  const creator = !!isAdmin;
+  const id = (pathname.match(/^\/oeuvre\/([^/?#]+)/) || [])[1]; const cur = id ? all.find((x) => x.id === id) : null;
+  const ctx = useMemo(() => ({
+    h: new Date().getHours(), station: settings?.name || "", nom: profile?.name || "", version: CHANGELOG.version,
+    nb: all.length, sansAffiche: all.filter((x) => !x.has_poster && !(x.poster && x.poster.length > 4)).length, sansResume: all.filter((x) => !String(x.tagline || x.synopsis || "").trim()).length, sansClasse: all.filter((x) => !x.rating).length,
+    titre: cur?.title || "", rating: cur?.rating || "",
+    manque: cur ? [!(cur.has_poster || (cur.poster && cur.poster.length > 4)) && "une affiche", !String(cur.tagline || cur.synopsis || "").trim() && "un résumé", !cur.rating && "une classification"].filter(Boolean) : [],
+  }), [settings, profile, all, cur]);
+  const script = say ? { start: () => "a", nodes: { a: { say: say.text, choices: [...(say.cta ? [{ me: say.cta.label, act: "cta", go: null }] : []), { me: say.cta ? "Plus tard." : "Merci !", go: null }] } } }
+    : who === "ines" ? (creator ? INES_CREATEUR : INES_VISITEUR) : (creator ? REI_CREATEUR : REI_VISITEUR);
+  // un bonjour, une fois par visite, juste après l'entrée
+  useEffect(() => {
+    if (!entered || hidden || settings?.cosmic_bunny_enabled === false) return undefined;
+    try { if (sessionStorage.getItem("nx-eq-hello") === "1" || !localStorage.getItem("sx_tour_done")) return undefined; sessionStorage.setItem("nx-eq-hello", "1"); } catch (_) { return undefined; }
+    const t = setTimeout(() => setOpen(true), 900); return () => clearTimeout(t);
+  }, [entered, hidden, !!settings]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setOpen(false); setSay(null); }, [who]);
+  if (!entered || hidden || settings?.cosmic_bunny_enabled === false || HIDE.some((p) => pathname.startsWith(p)) || !m) return null;
+  const close = () => { setOpen(false); setSay(null); };
+  return (
+    <div className="eqh" data-testid="equipe-host" style={{ "--eq": m.couleur }}>
+      {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v")} who={who} script={script} ctx={ctx} onClose={close} testid="eqh-bulle"
+        onAction={(a) => { if (a === "cta" && say?.cta?.to) nav(say.cta.to); }} />}
+      <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } open ? close() : setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
+        <img src={m.portrait} alt="" draggable="false" />
+        {!open && <span className="eqh-dot" aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}

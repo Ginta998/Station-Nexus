@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
 import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
-import { IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline } from "react-icons/io5";
+import { IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
 import { IoSettingsOutline, IoAddOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -210,7 +210,9 @@ function FsBtn({ style }) {
  *   onAdd     : (admin) ouvre la création d'une œuvre — optionnel
  *   onProfile : ouvre l'édition du profil — si absent, renvoie vers /parametres
  */
-export default function StationMenu({ onAdd, onProfile, trigger }) {
+// ext : le même menu, avec d'autres entrées (le Marketplace l'emprunte : { items: [{ label, sub, ic, go }], profile, onGo })
+const EXT_IC = { commu: IoChatbubbles, creators: IoPeople, pro: IoBriefcaseOutline, cur: IoStarOutline, cal: IoCalendarOutline, ws: IoBrushOutline, queue: IoAlbumsOutline, conv: IoStorefrontOutline, station: IoPlanetOutline, promo: IoMegaphone, nshop: IoStorefrontOutline, sayuri: IoShieldCheckmarkOutline, securite: IoShieldCheckmarkOutline, gear: IoSettingsOutline };
+export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
   const nav = useNavigate();
   const { isAdmin, realAdmin, spectator, setSpectator, sfx, profile, seenAnnouncements } = useApp();
   const { user, openAuth, logout } = useAuth();
@@ -228,7 +230,7 @@ export default function StationMenu({ onAdd, onProfile, trigger }) {
   const go = (p) => { sfx("select"); setMenuOpen(false); nav(p); };
   // Échap referme le menu (et rien d'autre ne réagit derrière lui)
   useEffect(() => { if (!menuOpen) return undefined; const k = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); setMenuOpen(false); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [menuOpen]);
-  const openProfile = () => { setMenuOpen(false); if (onProfile) onProfile(); else nav("/parametres"); };
+  const openProfile = () => { setMenuOpen(false); if (ext) return ext.onGo(ext.profile?.go || "profile"); if (onProfile) onProfile(); else nav("/parametres"); };
 
   const menuItems = [
     { label: "Journal de bord", sub: "COULISSES & NOUVEAUTÉS", icon: <NxIcon name="journal"><IoMegaphone size={18} /></NxIcon>, badge: unread, onClick: () => go("/journal") },
@@ -242,14 +244,17 @@ export default function StationMenu({ onAdd, onProfile, trigger }) {
     { label: "À propos", sub: "LA STATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/a-propos") },
     { label: "Paramètres", sub: "COMPTE · THÈME · AMBIANCE", icon: <NxIcon name="parametres"><IoSettingsOutline size={18} /></NxIcon>, onClick: () => go("/parametres") },
     ...(isAdmin && onAdd ? [{ label: "Créer une création", sub: "MODE CRÉATION", icon: <NxIcon name="creer"><IoAddOutline size={18} /></NxIcon>, onClick: () => { setMenuOpen(false); onAdd(); } }] : []),
+    ...(realAdmin ? [{ label: "Sécurité", sub: "SAYURI · TA PAGE SÉCURITÉ", icon: <NxIcon name="parametres"><IoShieldCheckmarkOutline size={18} /></NxIcon>, onClick: () => { sfx("select"); setMenuOpen(false); window.dispatchEvent(new Event("nx-securite")); } }] : []),
     ...(isAdmin ? [{ label: "Portail · Atelier", sub: "TON ESPACE DE CRÉATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/atelier") }] : []),
     ...(realAdmin ? [{ label: "Quitter la Station", sub: "MARKETPLACE · EN TEST, VISIBLE PAR TOI SEUL", icon: <NxIcon name="shop"><IoStorefrontOutline size={18} /></NxIcon>, onClick: () => go("/marketplace") }] : []),
     ...(realAdmin ? [{ label: spectator ? "Revenir en admin" : "Voir comme un visiteur", sub: spectator ? "MODE SPECTATEUR ACTIF" : "MODE SPECTATEUR", icon: <NxIcon name="voir"><IoEyeOutline size={18} /></NxIcon>, onClick: () => { sfx("select"); setMenuOpen(false); setSpectator(!spectator); } }] : []),
   ];
 
+  const items = ext ? (ext.items || []).map((it) => { const I = EXT_IC[it.ic] || IoSparklesOutline; return { label: it.label, sub: it.sub, icon: <I size={18} />, onClick: () => { sfx("select"); setMenuOpen(false); ext.onGo(it.go); } }; }) : menuItems;
+  const prof = ext ? ext.profile || profile : profile; // le même compte : le profil de la Station vaut pour le Marketplace
   return (
     <>
-      {trigger ? trigger(() => { sfx("nav"); setMenuOpen(true); }, unread + salonUnread) : (
+      {ext ? null : trigger ? trigger(() => { sfx("nav"); setMenuOpen(true); }, unread + salonUnread) : (
       <button data-testid="mobile-menu-btn" onClick={() => { sfx("nav"); setMenuOpen(true); }}
           className="relative flex items-center gap-1.5 px-4 py-2.5 font-semibold text-sm transition-transform hover:scale-105 flex-shrink-0"
           style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>
@@ -273,18 +278,18 @@ export default function StationMenu({ onAdd, onProfile, trigger }) {
             <div className="sx-menu-sys mono"><i />SYSTÈME EN LIGNE<b>v2.0</b></div>
 
             <button data-testid="menu-profile" className="sx-menu-profile" onClick={openProfile}>
-              {profile?.avatar
-                ? <img src={profile.avatar} alt="" className="av" />
+              {prof?.avatar
+                ? <img src={prof.avatar} alt="" className="av" />
                 : <span className="av av-ph"><IoPersonCircle size={30} /></span>}
               <div className="pid">
-                <div className="nm">{profile?.name || "Créer mon profil"}</div>
-                <div className="lb mono">{profile ? "VOIR / MODIFIER" : "PERSONNALISE TON EXPÉRIENCE"}</div>
+                <div className="nm">{prof?.name || (ext ? "Se connecter" : "Créer mon profil")}</div>
+                <div className="lb mono">{prof ? "VOIR / MODIFIER" : ext ? "CRÉER UN COMPTE · PUBLIC OU CRÉATEUR" : "PERSONNALISE TON EXPÉRIENCE"}</div>
               </div>
               <span className="ar">→</span>
             </button>
 
             <div className="sx-menu-list" ref={listRef} onScroll={checkMore}>
-              {menuItems.map((m, i) => (
+              {items.map((m, i) => (
                 <button key={m.label} className="sx-menu-card" style={{ animationDelay: `${0.08 + i * 0.045}s` }} onClick={m.onClick}>
                   <span className="mc-ic">{m.icon}</span>
                   <span className="mc-tx">

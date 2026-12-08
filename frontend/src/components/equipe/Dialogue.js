@@ -14,6 +14,8 @@ import "@/components/equipe/equipe.css";
   - next : la suite automatique (un bouton « … » pour continuer) ; act : une action pour la page (aller à une section…)
 */
 const pick = (v, ctx) => { const x = typeof v === "function" ? v(ctx) : v; return Array.isArray(x) ? x[Math.floor(Math.random() * x.length)] : x || ""; };
+// les gestes entre astérisques (*tapote la cloison*) s'affichent en italique, à part
+const Txt = ({ t }) => String(t).split(/(\*[^*]+\*)/).map((p, i) => (/^\*[^*]+\*$/.test(p) ? <em key={i} className="eq-act">{p.slice(1, -1)}</em> : p));
 const calm = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
 
 function useType(text, speed = 17) {
@@ -36,7 +38,7 @@ export default function Dialogue({ who, script, ctx, inline = false, onAction, o
   useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
   const fn = (v) => (typeof v === "function" ? v(ctx) : v);
-  const choose = (c) => { setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setMe({ text: fn(c.me), go: fn(c.go) }); };
+  const choose = (c) => { if (c.act && onAction) onAction(fn(c.act)); setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setMe({ text: fn(c.me), go: fn(c.go) }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
   const more = () => { setLog((l) => [...l, { from: "her", text: line }].slice(-3)); setNode(fn(N.next)); };
   if (!m) return null;
@@ -48,9 +50,9 @@ export default function Dialogue({ who, script, ctx, inline = false, onAction, o
         {onClose && <button className="eq-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>}
       </div>
       <div className="eq-log" ref={box} aria-live="polite">
-        {log.map((x, i) => <p key={i} className={x.from === "me" ? "eq-me old" : "eq-say old"}>{x.from === "me" && <span className="mono">TOI</span>}{x.text}</p>)}
+        {log.map((x, i) => <p key={i} className={x.from === "me" ? "eq-me old" : "eq-say old"}>{x.from === "me" && <span className="mono">TOI</span>}<Txt t={x.text} /></p>)}
         {me ? <p className="eq-me" onClick={meSkip}><span className="mono">TOI</span>{meShown}<i className="eq-caret" /></p>
-          : <p className="eq-say" onClick={skip}>{shown}{!done && <i className="eq-caret" />}</p>}
+          : <p className="eq-say" onClick={skip}><Txt t={shown} />{!done && <i className="eq-caret" />}</p>}
       </div>
       {!me && done && (choices.length > 0 || N.next) && <div className="eq-choices">
         {choices.map((c, i) => <button key={i} onClick={() => choose(c)} data-testid={`${testid}-c${i}`}><span aria-hidden="true">▸</span>{fn(c.me)}</button>)}

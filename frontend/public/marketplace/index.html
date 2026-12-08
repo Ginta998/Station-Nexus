@@ -2305,7 +2305,7 @@ const SAY8={
  createurs2:{say:["Et je garde les portes. Ceux qui cherchent les failles, je les vois passer. Je ne t'en dirai pas plus : un garde qui raconte ses rondes n'est plus un garde."],next:"menu"},
  compte:{say:["Ce que tu achètes reste à toi, dans ta bibliothèque. Ton mot de passe ne voyage jamais en clair, et trop de tentatives ralentissent ceux qui essaient de deviner."],next:"compte2"},
  compte2:{say:["De ton côté : un mot de passe que tu n'utilises nulle part ailleurs. Et ne le donne à personne. Pas même à moi."],next:"menu"},
- reconnaitre:{say:["Mon portrait n'appartient qu'à moi : personne ne peut le prendre sur la Station. Et retiens ceci : l'Équipe Nexus ne te demandera jamais de mot de passe, de code ni de paiement. Si quelqu'un le fait en mon nom, ce n'est pas moi. Signale-le."],next:"menu"},
+ reconnaitre:{say:["Mon portrait n'appartient qu'à moi : personne ne peut le prendre sur la Station. Et retiens ceci : l'Équipe Nexus ne te demandera jamais ton mot de passe, ni un code reçu par message. Et on ne te fera jamais payer dans une conversation : on ne paie que sur la page de paiement de la Station. Si quelqu'un te demande ça en mon nom, ce n'est pas moi. Signale-le."],next:"menu"},
  menu:{say:["Autre chose ?","Je t'écoute."],ch:[["Les créateurs, comment ils sont protégés ?","createurs"],["Et mon compte ?","compte"],["Comment je te reconnais ?","reconnaitre"],["C'est tout, merci.","fin"]]},
  fin:{say:["Bonne visite. Je reste là.","À bientôt. Les portes sont fermées."],ch:[["Une question encore…","menu"]]}};
 function sayuri8(){let el=$("#eq8");if(el){el.remove();return}
@@ -2657,5 +2657,18 @@ function closeSplash(){const sp=$("#splash");if(sp.classList.contains("out"))ret
  const sp=$("#splash");if(seen||!window.NXSplash){sp.classList.add("out");setTimeout(()=>bunny(true),600)}else{let k="hasard";try{k=localStorage.getItem("nx_splash")||"hasard"}catch(_){}if(k==="hasard"||!NXSplash.keys.includes(k))k=NXSplash.keys[Math.floor(Math.random()*NXSplash.keys.length)];splashRoot=NXSplash.mount($("#nxs"),k,closeSplash)}
  $("#bimg").src=IMG["b-wave"];$("#cbstage").style.backgroundImage=`url(${IMG["b-alley"]})`;render()})();
 const _sx=window.siteX;window.siteX=(t,e)=>{if(t.dataset.x==="splashset"){try{localStorage.setItem("nx_splash",t.dataset.k)}catch(_){}try{sessionStorage.removeItem("nx_mA3")}catch(_){}toast("Écran d'accueil : "+NXSplash.names[t.dataset.k]+". Recharge la page pour le voir.");return}return _sx(t,e)};
+</script>
+<script>
+/* Dans la Station (cadre) : le menu et les paramètres sont ceux de la Station, le magasin lui envoie ses entrées */
+(function(){if(window.parent===window)return;
+ const P=m=>{try{parent.postMessage(m,location.origin)}catch(e){}};
+ const items=()=>{const u=st.user,cr=u&&u.creator;const L=[["commu","Communauté","DISCUTE AVEC LES CRÉATEURS","community"],["creators","Créateurs et Stations","LEURS UNIVERS","creators"],["pro","Talents","PROS · MISSIONS · COMMANDES","pros"],["cur","Curateurs","LEURS RECOMMANDATIONS","curators"],["cal","Calendrier des sorties","CHAQUE CRÉATEUR À SON RYTHME","calendar"],["ws","Atelier des fans","CRÉATIONS DE LA COMMUNAUTÉ","workshop/all"],["queue","File de découverte","12 ŒUVRES PAR JOUR","@queue"],["conv","Conventions","STANDS · RENCONTRES","@conv"]];
+  if(cr)L.unshift(["station",hasStation(cr)?"Entrer dans ma Station":"Ma fiche",hasStation(cr)?SNAME[cr].toUpperCase():"TA PAGE CRÉATEUR",hasStation(cr)?"@mystation":"station/"+cr],["promo","Promouvoir","VISUELS · CODES · SOLDES","@promo"],["nshop","Nexus Shop","MODULES · THÈMES","@nshop"]);
+  L.push(["sayuri","Sécurité","SAYURI · COMMENT ON TE PROTÈGE","@sayuri"]);L.push(["gear","Paramètres","COMPTE · SON · APPARENCE","@settings"]);
+  return L.map(([ic,label,sub,go])=>({ic,label,sub,go}))};
+ window.side7=function(open){if(open===false)return;P({nx:"mkt-menu",items:items(),profile:st.user?{name:st.user.name||"Mon profil"}:null})};
+ window.settings=function(){P({nx:"mkt-settings"})};
+ addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.nx!=="mkt-go")return;const g=String(e.data.go||"");if(g==="profile")return go7(st.user?"profile":"@login");go7(g)});
+})();
 </script>
 </body></html>

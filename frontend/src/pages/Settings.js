@@ -1198,7 +1198,8 @@ export default function Settings() {
         {tab === "securite" && (
         <Section title="Sécurité" extra="— Sayuri, de l'Équipe Nexus">
           <div style={{ maxWidth: 560 }}><Dialogue who="sayuri" script={SAYURI_PUBLIC} ctx={{ h: new Date().getHours(), admin: !!isAdmin }} inline testid="set-sayuri"
-            onAction={(a) => { if (a === "page-securite") { try { sessionStorage.setItem("nx-at-view", "securite"); } catch (_) { /* rien */ } nav("/atelier"); } }} /></div>
+            onAction={(a) => { if (a === "page-securite") window.dispatchEvent(new Event("nx-securite")); }} /></div>
+          {isAdmin && <button className="text-sm px-4 py-2 border mt-3" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }} onClick={() => window.dispatchEvent(new Event("nx-securite"))} data-testid="set-open-securite">Ouvrir ma page Sécurité</button>}
           <p className="text-xs mt-3" style={{ color: "var(--text-secondary)" }}>{RULE_EQUIPE}</p>
         </Section>)}
         {tab === "compte" && (<>

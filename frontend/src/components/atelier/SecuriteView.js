@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoServerOutline, IoWarningOutline, IoBanOutline, IoFingerPrintOutline, IoCodeSlashOutline, IoLockClosedOutline, IoSpeedometerOutline, IoIdCardOutline, IoWaterOutline, IoCloudDownloadOutline, IoKeyOutline, IoListOutline, IoTimerOutline, IoShieldOutline, IoCheckmark, IoChevronDown } from "react-icons/io5";
 import { getDefense, blockIp, unblockIp, dismissIp } from "@/lib/api";
+import { atelierApi } from "@/lib/atelier";
 import Dialogue from "@/components/equipe/Dialogue";
 import { EQUIPE, RULE_EQUIPE } from "@/data/equipe";
 import { SAYURI_PAGE } from "@/data/equipe/sayuri";
@@ -60,7 +61,11 @@ function Rapport({ data, refetch }) {
   );
 }
 
-export default function SecuriteView({ at }) {
+// utilisable partout (Atelier, ou en surimpression depuis la Station, les Paramètres ou le Marketplace) : elle lit la config elle-même
+export default function SecuriteView({ onClose }) {
+  const qc = useQueryClient();
+  const { data: cfg } = useQuery({ queryKey: ["atelier-config"], queryFn: atelierApi.config, staleTime: 60000 });
+  const at = { config: cfg || {}, saveConfig: async (b) => { const c = await atelierApi.setConfig(b); qc.setQueryData(["atelier-config"], c); qc.setQueryData(["atelier"], (d) => (d ? { ...d, config: c } : d)); return c; } };
   const { data, refetch } = useQuery({ queryKey: ["defense"], queryFn: getDefense, retry: 0, refetchInterval: 60000 });
   const sus = Array.isArray(data?.suspects) ? data.suspects : [];
   const nBlocks = Array.isArray(data?.blocks) ? data.blocks.length : 0;
@@ -79,6 +84,7 @@ export default function SecuriteView({ at }) {
         <div className="sec-por"><img src={m.portrait} alt={m.nom} draggable="false" /><span className="sec-ring" aria-hidden="true" /><span className="sec-tag mono">{m.nom.toUpperCase()} · {m.role.toUpperCase()}</span></div>
         <div className="sec-console">
           <p className="at-eyebrow mono">// SÉCURITÉ · TOI SEUL VOIS CETTE PAGE</p>
+          {onClose && <button className="sec-close" onClick={onClose} aria-label="Fermer la page Sécurité" data-testid="sec-close">✕</button>}
           <h1>Sécurité</h1>
           <div className="sec-state"><i className="sec-led" /><b>{state === "alert" ? "Alerte" : state === "watch" ? "À examiner" : "Calme"}</b><span>{state === "alert" ? "une visite de niveau Attaque" : state === "watch" ? "des visites à regarder" : "rien à signaler"}</span></div>
           <div className="sec-nums">

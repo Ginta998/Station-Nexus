@@ -1,6 +1,26 @@
 {
- "version": "1.4.32",
+ "version": "1.4.33",
  "patches": [
+  {
+   "v": "1.4.33",
+   "date": "2026-12-08",
+   "title": "L'Équipe remplace Bunny ; la page Sécurité s'ouvre de partout ; le Marketplace prend le menu de la Station",
+   "groups": {
+    "Nouveau": [
+     "L'Équipe Nexus remplace Bunny dans son icône, en bas à droite : on la touche, elle parle. Rei Tesla, l'ingénieure de bord, accueille sur la Station ; Inès Kjoran, la conservatrice, sur la fiche d'une œuvre et pendant la lecture.",
+     "Deux façons de parler : au visiteur, elles accueillent et guident (comment ça marche, quel public, reprendre plus tard), sans jamais un reproche. Au créateur, Rei fait le contrôle technique de la Station (œuvres sans affiche, sans résumé, sans classification) et Inès vérifie la fiche de l'œuvre.",
+     "La page Sécurité s'ouvre de partout, comme le Nexus Shop : depuis le menu de la Station, l'onglet Sécurité des Paramètres (bouton et Sayuri), et le menu du Marketplace."
+    ],
+    "Amélioré": [
+     "Le Marketplace utilise le menu de la Station : le même tiroir, du même côté, avec ses propres entrées. Ses Paramètres ouvrent ceux de la Station.",
+     "Les gestes des personnages (*tapote la cloison*) s'affichent en italique.",
+     "La règle de l'Équipe est précisée : elle ne demande jamais ton mot de passe ni un code reçu par message, et ne te fait jamais payer dans une conversation ; on ne paie que sur la page de paiement de la Station."
+    ],
+    "Corrigé": [
+     "« Ma page Sécurité » dans les Paramètres ouvre enfin la page."
+    ]
+   }
+  },
   {
    "v": "1.4.32",
    "date": "2026-12-08",

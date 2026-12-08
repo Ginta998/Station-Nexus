@@ -38,7 +38,8 @@ import { CheckoutConfirmHost } from "@/components/CheckoutConfirm";
 import AgeGate from "@/components/AgeGate";
 import { ReportHost } from "@/components/ReportDialog";
 import BootIntro from "@/components/BootIntro";
-import CosmicBunny from "@/components/CosmicBunny";
+import EquipeHost from "@/components/equipe/EquipeHost";
+import SecuriteHost from "@/components/SecuriteHost";
 import GlobalSound from "@/components/GlobalSound";
 import SpectatorBadge from "@/components/SpectatorBadge";
 import YtMini from "@/components/YtMini";
@@ -225,7 +226,8 @@ function App() {
           <CheckoutConfirmHost />
           <AgeGate />
           <ReportHost />
-          <CosmicBunny />
+          <EquipeHost />
+          <SecuriteHost />
           <GlobalSound />
           <SpectatorBadge />
           <YtMini />

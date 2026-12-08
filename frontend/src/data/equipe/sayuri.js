@@ -172,7 +172,7 @@ export const SAYURI_PUBLIC = {
         { me: "Merci, c'est tout.", go: "fin" },
       ],
     },
-    page: { say: "Elle est dans l'Atelier : Réglages, puis Sécurité. Le rapport t'attend.", act: "page-securite", next: "menu" },
+    page: { say: ["Je te l'ouvre. Le rapport t'attend.", "Voilà. Tout est dedans."], act: "page-securite", next: "menu" },
     createurs: {
       say: ["Une œuvre ne sort jamais du coffre sans y avoir droit. Chaque chapitre, chaque film, chaque accès est vérifié à chaque fois. Pas par la page : par le serveur.", "Ce qui est réservé reste réservé. Payant, privé, adulte : c'est vérifié à chaque fois, pas seulement à l'entrée."],
       next: "createurs2",
@@ -190,7 +190,7 @@ export const SAYURI_PUBLIC = {
       next: "menu",
     },
     reconnaitre: {
-      say: "Mon portrait n'appartient qu'à moi : personne ne peut le prendre sur la Station. Et retiens bien ceci : l'Équipe Nexus ne te demandera jamais de mot de passe, de code ni de paiement. Si quelqu'un le fait en mon nom, ce n'est pas moi. Signale-le.",
+      say: "Mon portrait n'appartient qu'à moi : personne ne peut le prendre sur la Station. Et retiens bien ceci : l'Équipe Nexus ne te demandera jamais ton mot de passe, ni un code reçu par message. Et on ne te fera jamais payer dans une conversation : on ne paie que sur la page de paiement de la Station. Si quelqu'un te demande ça en mon nom, ce n'est pas moi. Signale-le.",
       next: "menu",
     },
     menu: {

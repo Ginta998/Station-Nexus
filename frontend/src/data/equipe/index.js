@@ -2,7 +2,7 @@ import { portraitUrl } from "@/lib/portraits";
 
 // L'Équipe Nexus : cinq personnes, cinq sections de la Station, cinq façons de parler.
 // Leurs portraits leur sont réservés (personne d'autre ne peut les choisir, le serveur le refuse aussi).
-// Elles ne demandent jamais de mot de passe, de code ni de paiement.
+// Elles ne demandent jamais de mot de passe ni de code, et ne font jamais payer dans une conversation (on ne paie que sur la page de paiement).
 export const EQUIPE = {
   sayuri: { id: "sayuri", nom: "Sayuri Tesla", role: "La Sentinelle", section: "Sécurité", couleur: "#c0392b", portrait: portraitUrl("retro", "s-sayuri-tesla"),
     voix: "Brève, précise, protectrice. Des phrases courtes, des rapports. Sa chaleur passe par les actes." },
@@ -15,4 +15,4 @@ export const EQUIPE = {
   mina: { id: "mina", nom: "Mina Akami", role: "La guide", section: "Marketplace", couleur: "#5aa83a", portrait: portraitUrl("retro", "s-mina-akami"),
     voix: "Pétillante, joueuse, taquine. Des formules qui claquent ; elle adore faire découvrir." },
 };
-export const RULE_EQUIPE = "L'Équipe Nexus ne te demandera jamais de mot de passe, de code ni de paiement.";
+export const RULE_EQUIPE = "L'Équipe Nexus ne te demandera jamais ton mot de passe ni un code reçu par message. Et elle ne te fera jamais payer dans une conversation : on ne paie que sur la page de paiement de la Station.";

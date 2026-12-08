@@ -3821,3 +3821,11 @@ body.nx-alex-trial :is(.cb-root,.sx-global-sound,.yt-mini,.lg-foot,.nx-launcher,
 @media (max-width:720px){.axt.mst .mst-win{height:78vh;margin:0 -8px}}
 /* un carnet ouvert en plein écran, ou un livre ouvert : rien de la Station ne passe par-dessus (HUD du thème, bulles) */
 body.at-carnet-full .sx-cyber,html.ax-reading .sx-cyber,body.at-carnet-full .cb-root{display:none!important}
+/* la page Sécurité en surimpression (ouverte depuis la Station, les Paramètres ou le Marketplace) */
+.nx-sec-ov{position:fixed;inset:0;z-index:1200;overflow:auto;background:var(--bg-primary,#0d0f14);color:var(--text-primary,#eee);
+  --lab-ink:var(--text-primary,#eee);--lab-mute:var(--text-secondary,#999);--lab-hair:var(--border-c,rgba(127,127,127,.3));--lab-panel:var(--bg-secondary,#171a21);--lab-acc:var(--brand);--lab-mono:"Space Mono",ui-monospace,monospace;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+.nx-sec-ov>.sec{max-width:1080px;margin:0 auto}
+.nx-sec-ov .at-eyebrow{font:11px var(--lab-mono);letter-spacing:.2em;color:var(--brand);margin:0}
+.nx-sec-ov .sec-console h1{font-size:clamp(28px,5vw,40px)}
+.nx-sec-wait{position:fixed;inset:0;display:grid;place-items:center;letter-spacing:.3em;color:var(--brand)}
