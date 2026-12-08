@@ -1,38 +1,116 @@
 <title>Voyage · essai</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!--FONTS2-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Mono:wght@700&display=swap">
 <style>
 /*BASE2*/
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:30px 0 14px}
-.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.seg button{display:inline-flex;align-items:center;gap:8px}
-.nav .seg{max-width:100%}@media(max-width:560px){.nav .seg{width:100%}.nav .seg button{flex:1;justify-content:center;padding:10px 6px;font-size:13.5px;gap:5px}.nav .seg .ic{width:17px;height:17px}}
-.seg .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--acc2) 30%,transparent);font-size:12px}
+/*CODEXVARS*/
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-/* Rei, la guide de l'Atelier : une ligne pour dire quoi faire */
-.rei{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:12px 16px;margin-bottom:18px}
-.rei img{width:64px;height:76px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:var(--r)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:26px 0 14px}
+.top .titre{display:flex;flex-direction:column;gap:6px}
+.top h1{font-size:clamp(30px,5vw,52px)}
+.retour{margin-bottom:12px}
+section{margin-top:22px}section>h2{margin-bottom:12px}
+.vue{animation:entre .35s ease-out}
+@keyframes entre{from{opacity:0;transform:translateY(10px)}}
+.rei{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;padding:12px 16px;margin-bottom:18px}
+.rei img{width:60px;height:72px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:var(--r)}
 .rei b{font:700 12px var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--acc2)}
-.rei p{font-size:16.5px}
+.rei p{font-size:16.5px;min-height:1.5em}
 .rei p em{color:var(--ink2)}
+/* l'entrée, comme le Manuscrit : deux grands choix, chacun son objet */
+.portes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:720px){.portes{grid-template-columns:minmax(0,1fr)}}
+.porte{display:grid;grid-template-rows:auto 1fr;gap:16px;padding:22px;border-radius:var(--r);border:1px solid var(--hair);background:var(--glass2);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;backdrop-filter:blur(var(--blur))}
+.porte:hover,.porte:focus-visible{transform:translateY(-4px);border-color:var(--acc);box-shadow:var(--glow);outline:0}
+.porte .obj{display:grid;place-items:center;min-height:250px;perspective:900px}
+.porte b{font:600 clamp(22px,3vw,30px)/1.1 var(--fd)}.porte small{display:block;color:var(--ink2);margin-top:6px;font-size:15px}
+.porte .carte{transform:rotate(-4deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}.porte:hover .carte{transform:rotate(-1deg) translateY(-4px)}
+/* le tableau des départs : des volets qui basculent */
+.depart{padding:16px;border-radius:var(--r);background:#07080b;border:1px solid #22252c;box-shadow:inset 0 0 0 1px #000,0 18px 40px -20px #000;color:#eef1f4;overflow-x:auto}
+.depart .t{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.24em;color:#ffcf4a}
+.depart .t span{color:#9aa1ab;letter-spacing:.12em;font-weight:500}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:5px 0;border:0;border-top:1px solid #15171c;cursor:pointer;background:none;width:100%;text-align:left;color:inherit;font:inherit}
+.dl:hover .fl{background:#1d2028}
+.flaps{display:flex;gap:2px}
+.fl{position:relative;display:inline-grid;place-items:center;width:15px;height:24px;border-radius:2px;background:#14161b;font:700 14px "Space Mono",monospace;font-style:normal;color:#f2f2ee;box-shadow:inset 0 -1px 0 rgba(255,255,255,.04),0 1px 0 #000;overflow:hidden}
+.fl::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#000}
+.fl.go{animation:volet .09s linear}
+@keyframes volet{0%{transform:scaleY(1)}50%{transform:scaleY(.1)}100%{transform:scaleY(1)}}
+.dl .porteN{font:700 12px "JetBrains Mono",monospace;color:#9aa1ab;letter-spacing:.1em}
+.flaps.stat .fl{color:var(--ec,#7fe3a0)}
+@media(max-width:560px){.fl{width:11px;height:19px;font-size:11px}.dl{gap:8px}}
+/* le passeport Nexus : un Codex (les matières des tablettes) */
+.pp{--w:190px;--h:270px;position:relative;display:block;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateY(-18deg) rotateX(6deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.porte:hover .pp{transform:rotateY(-6deg) rotateX(2deg)}
+.pp .plat{position:absolute;inset:0;border-radius:3px 7px 7px 3px;background:var(--cxbg);overflow:hidden;box-shadow:0 30px 44px -20px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.3),inset -2px 0 3px rgba(0,0,0,.35)}
+.pp .plat::before{content:"";position:absolute;inset:7px;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.45);z-index:3}
+.pp .k{position:absolute;width:26px;height:26px;background:linear-gradient(135deg,#d9dde3,#8a9099 45%,#3a3e45);clip-path:polygon(0 0,100% 0,100% 22%,22% 22%,22% 100%,0 100%);z-index:4}
+.pp .k.a{top:0;left:0}.pp .k.b{top:0;right:0;transform:scaleX(-1)}.pp .k.c{bottom:0;left:0;transform:scaleY(-1)}.pp .k.d{bottom:0;right:0;transform:scale(-1)}
+.pp .vent{position:absolute;left:50%;top:8%;width:30%;height:6px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,#0b0c0f 0 2px,transparent 2px 5px);opacity:.7}
+.pp .em{position:absolute;left:50%;top:22%;width:46%;transform:translateX(-50%);color:rgba(14,16,20,.9);filter:drop-shadow(0 1px 0 rgba(255,255,255,.2)) drop-shadow(0 -1px 1px rgba(0,0,0,.7))}
+.pp .em svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:5}
+.pp.cxt-cristal .em{color:rgba(225,238,252,.55)}.pp.cxt-ceram .em{color:rgba(10,30,28,.7)}.pp.cxt-circuit .em{color:rgba(56,214,255,.4)}.pp.cxt-holo .em{color:rgba(185,166,255,.45)}
+.pp .plaque{position:absolute;left:13%;right:13%;bottom:13%;padding:9px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border-radius:2px;background:linear-gradient(180deg,#1a1d22,#111317);box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12);z-index:2}
+.pp .plaque b{font:600 12px/1.2 "Chakra Petch",sans-serif;letter-spacing:.32em;color:#d3d7dd}
+.pp .plaque small{font:500 6.5px "JetBrains Mono",monospace;letter-spacing:.24em;color:#7d838c}
+.pp .rf{position:absolute;inset:0;z-index:5;background:linear-gradient(104deg,transparent 18%,rgba(255,255,255,.10) 26%,rgba(255,255,255,.16) 31%,rgba(255,255,255,.07) 36%,transparent 46%);background-size:240% 100%;background-position:90% 0;transition:background-position 1s cubic-bezier(.2,.8,.2,1)}
+.porte:hover .pp .rf,.pp:hover .rf{background-position:20% 0}
+.pp .lame{position:absolute;top:3px;bottom:3px;left:100%;width:10px;background:var(--leaf);transform:rotateY(90deg);transform-origin:left;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+.pp .lame::after{content:"";position:absolute;inset:0 2px;background:repeating-linear-gradient(90deg,var(--lam-hi) 0 .6px,transparent .6px 2.4px,rgba(0,0,0,.35) 2.4px 3px)}
+.pp .fente{position:absolute;right:10px;top:44%;width:3px;height:16%;border-radius:2px;background:var(--cxt);box-shadow:0 0 8px color-mix(in srgb,var(--cxt) 70%,transparent);z-index:4}
+.pp.mini{--w:30px;--h:42px;transform:none;display:inline-block;vertical-align:middle}.pp.mini .plat{box-shadow:0 0 0 1px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.16)}.pp.mini .plat::before{inset:3px}.pp.mini .k{width:6px;height:6px}.pp.mini .em{top:20%;width:62%}
+/* le passeport ouvert : deux lames de verre, le texte dans un cœur mat */
+.ouvert{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:880px;margin:0 auto;padding:12px;border-radius:8px;background:var(--cxbg);box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px rgba(255,255,255,.14);perspective:1600px;animation:ouvre .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes ouvre{from{clip-path:inset(0 0 0 50%);opacity:.4}to{clip-path:inset(0);opacity:1}}
+@media(max-width:720px){.ouvert{grid-template-columns:minmax(0,1fr);gap:8px}}
+.lm{position:relative;padding:12px;border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 2.5%),linear-gradient(90deg,rgba(150,205,185,.42),rgba(110,165,150,.22) 3%,rgba(110,165,150,.16) 97%,rgba(150,205,185,.42)),#121a1a;box-shadow:inset 0 0 0 1px rgba(200,245,230,.35),inset 0 0 0 2px rgba(0,0,0,.55)}
+.cxt-fume .lm{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 2.5%),linear-gradient(90deg,rgba(150,155,175,.6),rgba(46,48,58,.55) 3%,rgba(40,42,52,.5) 97%,rgba(150,155,175,.6)),#0c0d11}
+.cxt-cristal .lm{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 3%),linear-gradient(160deg,rgba(225,238,250,.42),rgba(150,175,200,.26)),#1a2330;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 0 14px rgba(200,225,255,.25)}
+:is(.cxt-strates,.cxt-holo,.cxt-circuit,.cxt-ceram) .lm{background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 1.5%),linear-gradient(170deg,#1b212a,#12161c 60%,#0e1116);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.lm{display:flex;flex-direction:column}.lm .coeur{flex:1;position:relative;min-height:340px;padding:18px;border-radius:2px;background:var(--cx-core,#e7e4dd);color:#17191d;box-shadow:0 0 0 1px rgba(0,0,0,.4),inset 0 0 18px rgba(80,70,50,.10)}
+.cxt-fume{--cx-core:#f1ebdf}.cxt-cristal{--cx-core:#f3f6f9}.cxt-ceram{--cx-core:#ebe6dd}
+:is(.cxt-strates,.cxt-holo,.cxt-circuit) .lm .coeur{background:#10141a;color:#e9edf3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.lm .coeur::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;background:repeating-radial-gradient(circle at 80% 18%,currentColor 0 .6px,transparent .6px 7px),repeating-radial-gradient(circle at 10% 90%,currentColor 0 .6px,transparent .6px 9px)}
+.coeur>*{position:relative}
+.coeur h3{font:600 11px "JetBrains Mono",monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--cxa);margin-bottom:12px}
+.coeur .mono{font:500 11px "JetBrains Mono",monospace;letter-spacing:.12em}
+.idt{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px}
+.idt .ph{width:84px;height:104px;border-radius:3px;display:grid;place-items:center;font:600 38px var(--fd);color:#fff;background:linear-gradient(160deg,var(--acc),var(--acc2));box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.idt dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}.idt dt{font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.16em;opacity:.6;padding-top:3px;text-transform:uppercase}.idt dd{margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.mrz{margin-top:16px;padding-top:10px;border-top:1px dashed currentColor;opacity:.75;font:700 11px/1.5 "JetBrains Mono",monospace;letter-spacing:.04em;word-break:break-all}
+.tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;justify-items:center;align-items:center}
+.tps .vide{width:78px;aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(0,0,0,.12)}
+:is(.cxt-strates,.cxt-holo,.cxt-circuit) .tps .vide{border-color:rgba(255,255,255,.1)}
+.feuil{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.lm.tourne{animation:tourne .5s cubic-bezier(.3,.7,.3,1);transform-origin:left center}
+@keyframes tourne{0%{transform:rotateY(-80deg);opacity:.2}100%{transform:none;opacity:1}}
+.matieres{display:flex;gap:8px;flex-wrap:wrap}
+.matieres button{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--hair);background:var(--glass2);color:var(--ink);font:600 13.5px var(--fb);cursor:pointer}
+.matieres button i{width:26px;height:26px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.matieres button.on{border-color:var(--acc);box-shadow:var(--glow)}
+/* les tampons : encrés, chacun sa forme */
+.tamp{display:block;max-width:100%}
+.tamp.pose{animation:pose .6s .35s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pose{0%{transform:scale(2.6) rotate(-24deg);opacity:0}60%{transform:scale(.94) rotate(var(--rot));opacity:1}100%{transform:scale(1) rotate(var(--rot))}}
 /* les destinations */
-.cherche{display:flex;gap:10px;align-items:center;margin-bottom:14px}
-.cherche .in{flex:1}
+.cherche{display:flex;gap:10px;align-items:center;margin-bottom:12px}.cherche .in{flex:1}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .st{display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;border:1px solid var(--hair);background:var(--glass2);color:var(--ink);text-align:left;padding:0;font:inherit;cursor:pointer;transition:transform .2s,border-color .2s}
 .st:hover,.st:focus-visible{transform:translateY(-3px);border-color:var(--acc);outline:0}
 .st .ban{position:relative;height:130px;background:center 25%/cover}
 .st .ban::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.6))}
 .st .ban .tag{position:absolute;right:10px;top:10px;z-index:1;background:rgba(0,0,0,.55);color:#fff;border-color:rgba(255,255,255,.3)}
+.st .ban .suivi{position:absolute;left:10px;top:10px;z-index:1;color:#fff}
 .st .corps{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px 14px;margin-top:-26px;position:relative;z-index:1}
 .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 20px var(--fd);color:#fff;background:linear-gradient(135deg,var(--a),var(--b));border:3px solid var(--bg2);flex:none}
 .st h3{font-size:18px}.st small{display:block;color:var(--ink2);font-size:13.5px}
 .th{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);margin-top:4px}
 .th i{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
-/* la fiche d'une Station */
 .fiche{overflow:hidden}
-.fiche .ban{height:190px;background:center 25%/cover;position:relative}
+.fiche .ban{height:180px;background:center 25%/cover;position:relative}
 .fiche .ban::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--glass2))}
-.fiche .tete{display:flex;gap:14px;align-items:flex-end;padding:0 20px;margin-top:-40px;position:relative;z-index:1}
+.fiche .tete{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;padding:0 20px;margin-top:-40px;position:relative;z-index:1}
 .fiche .tete .av{width:72px;height:72px;font-size:28px}
 .fiche .tete h2{font-size:clamp(24px,4vw,34px)}
 .fiche .pad{padding:18px 20px 22px;display:flex;flex-direction:column;gap:16px}
@@ -41,10 +119,35 @@
 .opt b{display:block}.opt small{color:var(--ink2);font-size:13px}
 .opt.on{border-color:var(--acc);box-shadow:var(--glow);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .etat{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 40%,transparent)}
-.etat .tag{flex:none}
 .alerte{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
-/* la visite : la Station visitée garde SON thème */
-.visite{border-radius:var(--r);overflow:hidden;border:1px solid var(--hair);background:var(--bg);color:var(--ink);font-family:var(--fb)}
+/* la carte d'embarquement */
+.carte{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 140px;border-radius:12px;overflow:hidden;background:#f4f1ea;color:#1d1f24;box-shadow:0 20px 40px -22px #000;text-align:left}
+.carte.sort{animation:sort .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes sort{from{transform:translateY(-14px);clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.carte .g{padding:16px 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;min-width:0}
+.carte .g .w{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.carte .g .w b{font:600 21px/1.1 var(--fd)}
+.carte .g .av{border-color:#f4f1ea;width:44px;height:44px;font-size:17px}
+.carte small{display:block;font:500 9px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#6b6e76}
+.carte span{font-weight:700;overflow-wrap:anywhere}
+.carte.mini .g>div:nth-child(n+4){display:none}.carte.mini{grid-template-columns:minmax(0,1fr) 96px}.carte.mini .g{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:560px){.carte.mini{grid-template-columns:minmax(0,1fr) 84px}.carte.mini .souche{flex-direction:column;border-top:0;border-left:2px dashed #c9c3b5;align-items:stretch}}
+.carte .souche{position:relative;padding:16px 14px;border-left:2px dashed #c9c3b5;display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:#ece7dc}
+.carte .souche::before,.carte .souche::after{content:"";position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.carte .souche::before{top:-9px}.carte .souche::after{bottom:-9px}
+.code{height:46px;background:repeating-linear-gradient(90deg,#1d1f24 0 2px,transparent 2px 3px,#1d1f24 3px 4px,transparent 4px 7px,#1d1f24 7px 10px,transparent 10px 11px)}
+.carte.dechire .souche{animation:dech .6s ease-in forwards}
+@keyframes dech{to{transform:translate(40px,30px) rotate(14deg);opacity:0}}
+@media(max-width:560px){.carte{grid-template-columns:minmax(0,1fr)}.carte .g{grid-template-columns:repeat(2,minmax(0,1fr))}.carte .souche{border-left:0;border-top:2px dashed #c9c3b5;flex-direction:row;align-items:center}.carte .souche::before,.carte .souche::after{display:none}.code{flex:1}}
+/* l'embarquement */
+.trip{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:center/cover;padding:20px}
+.trip::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(16px)}
+.trip .card{position:relative;display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;max-width:560px;padding:16px 18px;animation:entre .5s ease-out}
+.trip .card img{width:60px;height:72px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:var(--r)}
+.trip .barre{position:relative;grid-column:1/-1;height:3px;border-radius:2px;background:var(--hair);overflow:hidden}
+.trip .barre i{position:absolute;inset:0;background:var(--acc);transform-origin:left;animation:charge 2s linear forwards}
+@keyframes charge{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* la visite, dans le thème de la Station visitée */
+.visite{border-radius:var(--r);overflow:hidden;border:1px solid var(--hair);background:var(--bg);color:var(--ink);font-family:var(--fb);animation:entre .5s ease-out}
 .visite .ban{height:220px;background:center 25%/cover;position:relative}
 .visite .ban::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),var(--bg))}
 .visite .tete{display:flex;gap:14px;align-items:flex-end;padding:0 20px;margin-top:-56px;position:relative;z-index:1}
@@ -61,192 +164,30 @@
 .verrou{display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px 16px;text-align:center;border:1px dashed var(--hair);border-radius:var(--r)}
 .verrou .ic{width:30px;height:30px;color:var(--ink2)}
 .ligne{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);border:1px solid var(--hair);background:var(--glass2);margin-bottom:8px}
-.ligne span{flex:1}.ligne .tag{flex:none}.ligne .av{flex:none;width:44px;height:44px;font-size:17px}
+.ligne>span{flex:1;min-width:0}.ligne .tag{flex:none}
 .postits{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .postit{padding:14px;border-radius:var(--r);background:var(--glass2);border:1px solid var(--hair)}
 .postit.moi{border-color:var(--acc)}
 .postit b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2);margin-bottom:4px}
-/* accueillir */
 .dem{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:16px;margin-bottom:12px}
 .dem q{display:block;color:var(--ink2);font-style:italic;margin:4px 0 10px}
 .dem .row{margin-top:8px}
 .zone{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:8px;border-radius:var(--r);border:1px solid var(--hair);background:var(--glass2);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
 .zone span{flex:1}.zone em{font-style:normal;font-size:13px;color:var(--ink2)}.zone.ferme{opacity:.55}
-/* le passeport */
-.pass{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;padding:20px;border-radius:var(--r);background:#efe6d2;color:#3a2f22}
-.tamp{aspect-ratio:1;border-radius:50%;border:3px double var(--c);color:var(--c);display:grid;place-content:center;text-align:center;font:700 10.5px/1.15 var(--fb);text-transform:uppercase;letter-spacing:.06em;transform:rotate(var(--r2));padding:10px;opacity:.88}
-.tamp b{font:600 20px var(--fd)}
-.tamp.neuf{animation:clac .5s cubic-bezier(.2,1.6,.4,1)}
-@keyframes clac{from{transform:scale(2.2) rotate(-20deg);opacity:0}}
-.tamp.vide{border-color:rgba(58,47,34,.2);color:rgba(58,47,34,.3)}
-/* l'embarquement */
-.trip{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:center/cover;padding:20px}
-.trip::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(14px)}
-.trip .card{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;max-width:560px;padding:16px 18px;animation:land .6s ease-out}
-.trip .card img{width:64px;height:76px;object-fit:cover;object-position:top;image-rendering:pixelated;border-radius:var(--r)}
-@keyframes land{from{opacity:0;transform:translateY(12px)}}
-section{margin-top:22px}section>h2{margin-bottom:12px}
+.route{list-style:none;margin:0 0 0 8px;padding:0;border-left:2px solid var(--hair)}
+.route li{position:relative;padding:0 0 14px 18px}.route li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:var(--glow)}
+.route small{color:var(--ink2)}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="encre" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.65" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="t"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="1" seed="9" result="d"/><feDisplacementMap in="t" in2="d" scale="2.2"/></filter>
+</defs></svg>
 <div class="wrap">
   <div class="top">
-    <div><p class="k">Artefact · Voyage</p><h1 style="margin-top:8px">Voyager entre les <em>Stations</em></h1></div>
-    <span class="essai">Essai · Stations d'exemple</span>
-  </div>
-  <div class="nav">
-    <div class="seg glass" role="tablist" id="onglets"></div>
+    <div class="titre"><p class="k">Artefact · Voyage · Terminal du Nexus</p><h1 id="titre">Le <em>terminal</em></h1></div>
+    <button class="btn ghost sm" id="mesPapiers"><span class="pp mini" id="ppMini"></span>Mon passeport</button>
   </div>
   <div class="rei glass" id="rei"><img id="reiImg" alt="Rei"><div><b>Rei</b><p id="reiTxt"></p></div></div>
   <div id="vue"></div>
-  <p class="foot">Essai indépendant de ta Station : les Stations, visas et notes sont des exemples, gardés dans ce navigateur. Portraits de l'Équipe : pack Rétro de <b>Fritzenko</b>. Le sélecteur en bas à gauche montre l'artefact dans chaque thème de Station.</p>
+  <p class="foot">Essai indépendant de ta Station : les Stations, visas et notes sont des exemples, gardés dans ce navigateur. Le passeport reprend les matières du Codex. Portraits de l'Équipe : pack Rétro de <b>Fritzenko</b>. Le sélecteur en bas à gauche montre l'artefact dans chaque thème de Station.</p>
 </div>
-<script>
-/*BASE2JS*/
-(() => {
-const REI = { sourire: "__REI_SOURIRE__", heureuse: "__REI_HEUREUSE__", surprise: "__REI_SURPRISE__", serieuse: "__REI_SERIEUSE__", neutre: "__REI_NEUTRE__" }, MINA = "__MINA__";
-const POSTERS = __POSTERS__;
-const I = { oeil: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', plume: '<path d="M20 4c-6 0-12 5-13 13l-3 3"/><path d="M7 17c5-1 9-4 11-9"/>', rideau: '<path d="M4 3h16"/><path d="M6 3c0 6 2 10 5 18"/><path d="M18 3c0 6-2 10-5 18"/>', mains: '<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5"/><path d="M10 10V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7s-5-2-6.5-4.5L2.8 14a1.5 1.5 0 0 1 2.4-1.8L7 14"/>', cadenas: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', avion: '<path d="M2 16l20-8-20-8 4 8-4 8z" transform="translate(0 4)"/>', guichet: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 15h6"/>', livret: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>', chercher: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', boite: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>', monde: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>' };
-const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-// les thèmes réels de la Station (base des essais) : chaque Station de test a le sien par défaut
-const TH = { neon: ["Ville néon", "#04060d", "#3f86ff"], lanterne: ["Lanterne", "#231a13", "#e2a45c"], large: ["Grand Large", "#bfe3f2", "#cf4f36"], akatsuki: ["Akatsuki", "#08070a", "#c0302f"], cozy: ["Cozy", "#fbefdc", "#d9785a"], holo: ["Holo", "#020b0c", "#2ff0c8"], hotaru: ["Hotaru", "#030906", "#3ddc84"] };
-const img = (i) => POSTERS[i % POSTERS.length].img;
-const ST = [
-  { id: "sakura", nom: "Station Sakura", art: "Hana Sato", genre: "Manga, animation", th: "akatsuki", ban: 0, oe: [["Lame de brume", "Manga · tome 1", 0], ["Les Cerisiers de fer", "Manga", 2], ["Kitsune Express", "Court métrage", 3]], co: ["Lame de brume, tome 2 : storyboard", "Recherches de personnages"], table: [["Hana", "Une scène où nos deux mondes se croisent dans un train de nuit ?"]], cache: 1 },
-  { id: "okonkwo", nom: "Station Okonkwo", art: "Mira Okonkwo", genre: "BD, romans", th: "lanterne", ban: 1, oe: [["Le Fleuve d'or", "BD · intégrale", 1], ["Les Masques", "Roman", 4]], co: ["Soleil noir, tome 2 : découpage"], table: [["Mira", "Je cherche une coloriste pour Soleil noir."]], cache: 2 },
-  { id: "marchal", nom: "L'Atelier Marchal", art: "Théo Marchal", genre: "BD, affiches", th: "neon", ban: 2, oe: [["Les Veilleurs", "BD · tome 1", 2], ["Néon Paris", "Artbook", 0]], co: ["Les Veilleurs, tome 2 : couverture", "Carnet de croquis"], table: [], cache: 0 },
-  { id: "brume", nom: "Brume", art: "Collectif Brume", genre: "Musique", th: "holo", ban: 3, oe: [["Courant d'air", "Album", 3], ["Live au Phare", "Concert", 1]], co: ["Maquettes du prochain album"], table: [["Brume", "On a un thème qui irait bien avec ta série."]], cache: 1 },
-  { id: "sauvage", nom: "Atelier Sauvage", art: "Atelier Sauvage", genre: "Illustration", th: "large", ban: 4, oe: [["Bestiaire du Nord", "Illustration", 4], ["Les Glaces", "Estampes", 2]], co: ["Bestiaire, planche 12"], table: [], cache: 0 },
-  { id: "tsubame", nom: "Tsubame", art: "Kaito Mori", genre: "Manga, jeu vidéo", th: "hotaru", ban: 0, oe: [["Ronin 2099", "Manga", 0], ["Tsubame : le jeu", "Jeu vidéo", 3]], co: ["Ronin 2099 : chapitre 7"], table: [], cache: 1 },
-  { id: "lumen", nom: "Atelier Lumen", art: "Lina Duarte", genre: "Photographie", th: "cozy", ban: 1, oe: [["Lisbonne, 5 h du matin", "Série photo", 1]], co: ["Tirages à choisir"], table: [], cache: 0 },
-];
-const NIV = [["regard", "Regarder", "ses œuvres, en lecture", "oeil"], ["notes", "Écrire", "lui laisser des notes", "plume"], ["coulisses", "Coulisses", "brouillons, travaux en cours", "rideau"], ["ensemble", "Ensemble", "créer à plusieurs", "mains"]];
-const DUR = [["24h", "24 heures", 864e5], ["7j", "7 jours", 6048e5], ["30j", "30 jours", 2592e6], ["resident", "Résident", null]];
-const nv = (k) => NIV.find((n) => n[0] === k) || NIV[0], du = (k) => DUR.find((n) => n[0] === k) || DUR[1], rg = (k) => NIV.findIndex((n) => n[0] === k);
-const sOf = (id) => ST.find((s) => s.id === id);
-
-// la mémoire de l'essai : des visas déjà dans tous les états, pour tout tester
-const K = "nx-voyage-essai3"; let P = null; try { P = JSON.parse(localStorage.getItem(K) || "null"); } catch (_) { /* rien */ }
-function semer() { const n = Date.now(); P = { dec: 0, tps: [{ id: "okonkwo", d: n - 6 * 864e5 }, { id: "lumen", d: n - 40 * 864e5 }],
-  visas: { okonkwo: { niveau: "notes", duree: "7j", statut: "actif", debut: n - 6 * 864e5, fin: n + 20 * 36e5 }, lumen: { niveau: "regard", duree: "resident", statut: "actif", debut: n - 40 * 864e5, fin: null }, marchal: { niveau: "coulisses", duree: "30j", statut: "demande" } },
-  file: [{ nom: "Hana Sato", id: "sakura", niveau: "coulisses", duree: "7j", msg: "Je prépare un manga dans le même monde que le tien." }, { nom: "Collectif Brume", id: "brume", niveau: "notes", duree: "24h", msg: "On aimerait composer pour ta série." }],
-  venus: ["Théo Marchal"], mask: ["inbox"], recues: [{ de: "Théo Marchal", d: n - 2 * 864e5, t: "Ta planche d'ouverture de Born X Burn m'a mis une claque." }], envoyees: [], table: {} }; save(); }
-const save = () => { try { localStorage.setItem(K, JSON.stringify(P)); } catch (_) { /* rien */ } };
-if (!P || !P.visas) semer();
-const now = () => Date.now() + P.dec, reste = (v) => (v && v.fin ? v.fin - now() : Infinity);
-const mot = (m) => (m === Infinity ? "sans limite" : m <= 0 ? "expiré" : m < 1728e5 ? Math.max(1, Math.round(m / 36e5)) + " h" : Math.round(m / 864e5) + " jours");
-const actif = (s) => { const v = P.visas[s.id]; return v && v.statut === "actif" && reste(v) > 0; };
-const quand = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-const avs = (s, cl = "av") => `<span class="${cl}" style="--a:${TH[s.th][1]};--b:${TH[s.th][2]}">${esc(s.art[0])}</span>`;
-const etatTag = (s) => { const v = P.visas[s.id]; if (actif(s)) return reste(v) < 1728e5 ? `<span class="tag">Visa · ${mot(reste(v))}</span>` : `<span class="tag" style="--c:#3ddc84">Visa ${esc(nv(v.niveau)[1])}</span>`; if (v && v.statut === "demande") return `<span class="tag" style="--c:#e2a45c">En attente</span>`; if (v && v.statut === "refuse") return `<span class="tag" style="--c:#9b8f88">Refusé</span>`; return ""; };
-
-function dire(t, e = "sourire") { $("#reiImg").src = REI[e] || REI.sourire; $("#reiTxt").innerHTML = esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>"); }
-let vue = "voyager", q = "";
-function onglets() { $("#onglets").innerHTML = [["voyager", "Voyager", "avion"], ["accueillir", "Accueillir", "guichet", P.file.length], ["passeport", "Passeport", "livret"]].map(([k, t, i, n]) => `<button role="tab" class="${vue === k ? "on" : ""}" data-v="${k}">${ic(i)}${t}${n ? `<span class="n">${n}</span>` : ""}</button>`).join(""); }
-$("#onglets").onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) aller(b.dataset.v); };
-function aller(v, arg) { vue = v; onglets(); ({ voyager, accueillir, passeport, fiche, visite })[v](arg); scrollTo({ top: 0, behavior: "smooth" }); }
-
-/* ---- voyager : chercher une Station ---- */
-function liste() { const t = q.trim().toLowerCase(), L = ST.filter((s) => !t || [s.nom, s.art, s.genre, TH[s.th][0]].join(" ").toLowerCase().includes(t));
-  return L.length ? L.map((s) => `<button class="st" data-s="${s.id}"><span class="ban" style="background-image:url(${img(s.ban)})">${etatTag(s)}</span><span class="corps">${avs(s)}<span><h3>${esc(s.nom)}</h3><small>${esc(s.art)} · ${esc(s.genre)}</small><span class="th"><i style="--a:${TH[s.th][1]};--b:${TH[s.th][2]}"></i>Thème ${TH[s.th][0]}</span></span></span></button>`).join("") : `<p class="note">Aucune Station ne répond à « ${esc(q)} ».</p>`; }
-function voyager() {
-  const exp = ST.find((s) => actif(s) && reste(P.visas[s.id]) < 1728e5);
-  dire(exp ? `Ton visa pour ${exp.nom} expire dans ${mot(reste(P.visas[exp.id]))}. Ouvre sa fiche pour le prolonger.` : "Où tu veux aller ? Touche une Station pour voir sa fiche et demander un visa.", exp ? "serieuse" : "sourire");
-  $("#vue").innerHTML = `<div class="cherche"><input class="in" id="q" value="${esc(q)}" placeholder="Chercher une Station, un artiste, un genre" aria-label="Chercher une Station"></div><div class="grid g3" id="liste">${liste()}</div>`;
-  $("#vue").onclick = null; $("#q").oninput = (e) => { q = e.target.value; $("#liste").innerHTML = liste(); };
-}
-document.addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (b) aller("fiche", b.dataset.s); });
-
-/* ---- la fiche d'une Station : demander, attendre, prolonger, entrer ---- */
-const choixVisa = { niveau: "regard", duree: "7j" };
-function fiche(id) {
-  const s = sOf(id), v = P.visas[id]; let corps = "";
-  if (actif(s)) { const m = reste(v);
-    corps = `<div class="etat${m < 1728e5 ? " alerte" : ""}">${etatTag(s)}<span style="flex:1">${esc(nv(v.niveau)[1])} · ${v.duree === "resident" ? "carte de résident" : "encore " + mot(m)}</span>${m < 1728e5 ? `<button class="btn ghost sm" data-a="prolonger">Demander une prolongation</button>` : ""}</div>
-      <div class="row"><button class="btn" data-a="entrer">${ic("avion")}Entrer dans la Station</button>${rg(v.niveau) < 3 ? `<button class="btn ghost" data-a="plus">Demander plus d'accès</button>` : ""}</div>`;
-    dire(m < 1728e5 ? `Ton visa expire bientôt. Tu peux demander à ${s.art} de le prolonger.` : `T'as un visa pour ${s.nom}. On y va ?`, "heureuse"); }
-  else if (v && v.statut === "demande") {
-    corps = `<div class="etat"><span class="tag" style="--c:#e2a45c">En attente</span><span style="flex:1">Ta demande (${esc(nv(v.niveau)[1])}, ${esc(du(v.duree)[1])}) est chez ${esc(s.art)}.</span></div>
-      <div class="row"><span class="essai">Essai :</span><button class="btn sm" data-a="ok">L'artiste tamponne</button><button class="btn ghost sm" data-a="non">L'artiste refuse</button></div>`;
-    dire(`Ta demande attend le tampon de ${s.art}. Je te préviens dès qu'il arrive.`, "neutre"); }
-  else {
-    corps = `${v && v.statut === "refuse" ? `<p class="note">${esc(s.art)} avait refusé ta dernière demande. Tu peux réessayer.</p>` : ""}
-      <label class="f">Ce que tu veux faire</label><div class="choix">${NIV.map((n) => `<button class="opt${choixVisa.niveau === n[0] ? " on" : ""}" data-n="${n[0]}">${ic(n[3])}<span><b>${n[1]}</b><small>${n[2]}</small></span></button>`).join("")}</div>
-      <label class="f">Combien de temps</label><div class="row">${DUR.map((d) => `<button class="chip${choixVisa.duree === d[0] ? " on" : ""}" data-d="${d[0]}">${d[1]}</button>`).join("")}</div>
-      <label class="f">Un mot pour ${esc(s.art)} (facultatif)<textarea class="in" id="mot" maxlength="300" placeholder="Pourquoi tu aimerais venir"></textarea></label>
-      <div class="row"><button class="btn" data-a="demander">Demander un visa</button></div>`;
-    dire(`${s.nom}, la Station de ${s.art}. Choisis ce que tu veux y faire : c'est ${s.art} qui décide.`, "surprise"); }
-  $("#vue").innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn ghost sm" data-a="retour">← Toutes les Stations</button></div>
-    <article class="panel fiche"><div class="ban" style="background-image:url(${img(s.ban)})"></div><div class="tete">${avs(s)}<div><h2>${esc(s.nom)}</h2><small class="muted">${esc(s.art)} · ${esc(s.genre)} · thème ${TH[s.th][0]}</small></div></div><div class="pad">${corps}</div></article>`;
-  $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.n) { choixVisa.niveau = b.dataset.n; return fiche(id); } if (b.dataset.d) { choixVisa.duree = b.dataset.d; return fiche(id); }
-    const a = b.dataset.a;
-    if (a === "retour") aller("voyager");
-    if (a === "demander") { P.visas[id] = { ...choixVisa, statut: "demande" }; save(); toast(`Demande envoyée à ${s.art}`); fiche(id); }
-    if (a === "ok") { const w = { ...P.visas[id], statut: "actif", debut: now() }; w.fin = du(w.duree)[2] ? now() + du(w.duree)[2] : null; P.visas[id] = w; if (!P.tps.some((t) => t.id === id)) P.tps.push({ id, d: now(), neuf: 1 }); save(); toast("Clac ! Visa tamponné"); fiche(id); }
-    if (a === "non") { P.visas[id] = { ...P.visas[id], statut: "refuse" }; save(); fiche(id); }
-    if (a === "prolonger") { P.visas[id] = { ...P.visas[id], statut: "demande" }; save(); toast("Demande de prolongation envoyée"); fiche(id); }
-    if (a === "plus") { choixVisa.niveau = NIV[rg(P.visas[id].niveau) + 1][0]; choixVisa.duree = P.visas[id].duree; delete P.visas[id]; save(); fiche(id); }
-    if (a === "entrer") embarquer(s);
-  };
-}
-
-/* ---- l'embarquement, puis la visite dans le thème de la Station ---- */
-function embarquer(s) {
-  const t = el("div", { className: "trip", style: `background-image:url(${img(s.ban)})` }, el("div", { className: "card glass", html: `<img src="${MINA}" alt="Mina"><div><b class="k">Mina · au micro</b><p style="margin-top:4px">Cap sur ${esc(s.nom)}. À l'arrivée, la Station vous accueille dans son thème : ${TH[s.th][0]}.</p></div>` }));
-  document.body.append(t); const fin = () => { t.remove(); aller("visite", { id: s.id, o: "oeuvres", arrive: 1 }); }; const tm = setTimeout(fin, 1900); t.onclick = () => { clearTimeout(tm); fin(); };
-}
-const ONG = [["oeuvres", "Ses œuvres", "oeil", 0], ["ecrire", "Lui écrire", "plume", 1], ["coulisses", "Coulisses", "rideau", 2], ["ensemble", "Table commune", "mains", 3]];
-function visite({ id, o, arrive }) {
-  const s = sOf(id), v = P.visas[id], r = rg(v.niveau), O = ONG.find((x) => x[0] === o), ouvert = r >= O[3];
-  let corps;
-  if (!ouvert) corps = `<div class="verrou">${ic("cadenas")}<b>Ton visa n'ouvre pas cette porte</b><span class="muted">Il faut le niveau « ${esc(NIV[O[3]][1])} ».</span><button class="btn sm" data-a="plus">Demander plus d'accès</button></div>`;
-  else if (o === "oeuvres") corps = `<div class="oeuvres">${s.oe.map(([t, g, i]) => `<div class="o"><i style="background-image:url(${img(i)})"></i><b>${esc(t)}</b><small>${esc(g)}</small></div>`).join("")}</div>${s.cache ? `<p class="small muted" style="margin-top:14px;display:flex;gap:8px;align-items:center">${ic("cadenas")}${s.cache} endroit${s.cache > 1 ? "s" : ""} gardé${s.cache > 1 ? "s" : ""} fermé${s.cache > 1 ? "s" : ""} par l'artiste.</p>` : ""}`;
-  else if (o === "ecrire") corps = `<label class="f">Une note pour ${esc(s.art)}<textarea class="in" id="tn" maxlength="600" placeholder="Ce qui t'a touché, une idée, une question…"></textarea></label><div class="row" style="margin-top:10px"><button class="btn" data-a="note">Déposer la note</button></div>${P.envoyees.filter((n) => n.id === id).map((n) => `<div class="ligne" style="margin-top:10px"><span>${esc(n.t)}</span><small class="muted">${quand(n.d)}</small></div>`).join("")}`;
-  else if (o === "coulisses") corps = s.co.map((c) => `<div class="ligne">${ic("rideau")}<span>${esc(c)}</span><span class="tag">En cours</span></div>`).join("");
-  else { const T = [...s.table, ...(P.table[id] || []).map((t) => ["Toi", t, 1])]; corps = `<div class="postits">${T.map((t) => `<div class="postit${t[2] ? " moi" : ""}"><b>${esc(t[0])}</b>${esc(t[1])}</div>`).join("") || '<p class="muted">La table est vide.</p>'}</div><label class="f" style="margin-top:14px">Une idée à poser sur la table<textarea class="in" id="tt" maxlength="300" style="min-height:70px"></textarea></label><div class="row" style="margin-top:10px"><button class="btn" data-a="poser">Poser sur la table</button></div>`; }
-  $("#vue").innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn ghost sm" data-a="partir">← Revenir</button><span class="small muted">Visa ${esc(nv(v.niveau)[1])} · ${mot(reste(v))}</span></div>
-    <article class="visite" data-th="${s.th}"><div class="ban" style="background-image:url(${img(s.ban)})"></div><div class="tete">${avs(s)}<div><p class="k">${arrive ? "Bienvenue sur" : "Tu visites"}</p><h2>${esc(s.nom)}</h2><small class="muted">${esc(s.art)} · ${esc(s.genre)}</small></div></div>
-    <nav class="onglets">${ONG.map((x) => `<button class="chip${x[0] === o ? " on" : ""}${r >= x[3] ? "" : " ferme"}" data-o="${x[0]}">${ic(r >= x[3] ? x[2] : "cadenas")}${x[1]}</button>`).join("")}</nav><div class="corps">${corps}</div></article>`;
-  dire(arrive ? `T'es arrivé·e ! La Station s'affiche dans son propre thème. Les portes avec un cadenas, ton visa ne les ouvre pas.` : ouvert ? { oeuvres: `Ce que ${s.art} montre aux visiteurs.`, ecrire: `Ta note arrive dans la boîte de ${s.art}.`, coulisses: "Ce qui n'est pas encore sorti. Motus !", ensemble: "Ce que vous préparez ensemble." }[o] : `Fermé pour ton visa. Je peux demander plus d'accès à ${s.art}.`, arrive ? "heureuse" : ouvert ? "sourire" : "serieuse");
-  $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.o) return visite({ id, o: b.dataset.o });
-    const a = b.dataset.a;
-    if (a === "partir") aller("voyager");
-    if (a === "plus") { choixVisa.niveau = NIV[O[3]][0]; choixVisa.duree = v.duree; delete P.visas[id]; save(); aller("fiche", id); }
-    if (a === "note") { const t = $("#tn").value.trim(); if (!t) return; P.envoyees.unshift({ id, d: now(), t }); save(); toast(`Note déposée chez ${s.art}`); visite({ id, o }); }
-    if (a === "poser") { const t = $("#tt").value.trim(); if (!t) return; (P.table[id] = P.table[id] || []).push(t); save(); visite({ id, o }); }
-  };
-}
-
-/* ---- accueillir : tamponner, refuser, lire ses notes, fermer des endroits ---- */
-function accueillir() {
-  const Z = [["born", "Born X Burn", "monde"], ["sam", "S.A.M", "monde"], ["inbox", "Mes brouillons", "boite"], ["manu", "Mes manuscrits", "livret"]];
-  dire(P.file.length ? `${P.file.length} artiste${P.file.length > 1 ? "s" : ""} attend${P.file.length > 1 ? "ent" : ""} ton tampon. Tu peux changer ce qu'ils pourront faire avant de tamponner.` : "Personne au guichet pour l'instant.", P.file.length ? "surprise" : "neutre");
-  $("#vue").innerHTML = `<section style="margin-top:0"><h2>Demandes de visa</h2>${P.file.map((x, i) => { const s = sOf(x.id); return `<article class="panel dem">${avs(s)}<div><h3>${esc(x.nom)} <small class="muted">· ${esc(s.nom)}</small></h3><q>${esc(x.msg)}</q>
-      <div class="row">${NIV.map((n) => `<button class="chip${x.niveau === n[0] ? " on" : ""}" data-i="${i}" data-hn="${n[0]}">${n[1]}</button>`).join("")}</div>
-      <div class="row">${DUR.map((d) => `<button class="chip${x.duree === d[0] ? " on" : ""}" data-i="${i}" data-hd="${d[0]}">${d[1]}</button>`).join("")}</div>
-      <div class="row" style="margin-top:12px"><button class="btn" data-i="${i}" data-a="tamp">Tamponner</button><button class="btn ghost" data-i="${i}" data-a="refus">Refuser</button></div></div></article>`; }).join("") || '<p class="note">Aucune demande en attente.</p>'}</section>
-    <section><h2>En visite chez toi</h2><div class="row">${P.venus.map((n) => `<span class="tag">${esc(n)}</span>`).join("") || '<span class="muted">Personne.</span>'}</div></section>
-    <section><h2>Notes reçues</h2>${P.recues.map((n) => `<div class="ligne">${ic("plume")}<span><b>${esc(n.de)}</b><br>${esc(n.t)}</span><small class="muted">${quand(n.d)}</small></div>`).join("") || '<p class="muted">Pas encore de note.</p>'}</section>
-    <section><h2>Ce que personne ne voit</h2><p class="muted small" style="margin-bottom:10px">Même avec un visa, ces endroits restent fermés.</p>${Z.map(([k, n, i]) => `<button class="zone${P.mask.includes(k) ? " ferme" : ""}" data-z="${k}" aria-pressed="${P.mask.includes(k)}">${ic(i)}<span>${esc(n)}</span><em>${P.mask.includes(k) ? "Fermé" : "Ouvert"}</em></button>`).join("")}</section>`;
-  $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const x = P.file[+b.dataset.i];
-    if (b.dataset.hn) { x.niveau = b.dataset.hn; save(); return accueillir(); } if (b.dataset.hd) { x.duree = b.dataset.hd; save(); return accueillir(); }
-    if (b.dataset.z) { const L = P.mask, i = L.indexOf(b.dataset.z); i < 0 ? L.push(b.dataset.z) : L.splice(i, 1); save(); return accueillir(); }
-    if (b.dataset.a === "tamp") { P.file.splice(+b.dataset.i, 1); P.venus.push(x.nom); if (rg(x.niveau) >= 1) P.recues.unshift({ de: x.nom, d: now(), t: "Merci pour le visa ! J'ai hâte de découvrir ta Station." }); save(); toast(`Clac ! ${x.nom} peut venir`); onglets(); accueillir(); }
-    if (b.dataset.a === "refus") { P.file.splice(+b.dataset.i, 1); save(); toast("Demande refusée, gentiment"); onglets(); accueillir(); }
-  };
-}
-
-/* ---- le passeport ---- */
-function passeport() {
-  const A = ST.filter(actif);
-  dire(`${P.tps.length} tampon${P.tps.length > 1 ? "s" : ""}, ${A.length} visa${A.length > 1 ? "s" : ""} en cours.`, "heureuse");
-  $("#vue").innerHTML = `<div class="pass">${P.tps.map((t, i) => { const s = sOf(t.id); return `<div class="tamp${t.neuf ? " neuf" : ""}" style="--c:${TH[s.th][2]};--r2:${(i * 37) % 24 - 12}deg"><span>${esc(s.nom)}</span><b>${esc(s.art[0])}</b><span>${quand(t.d)}</span></div>`; }).join("")}${Array.from({ length: Math.max(0, 6 - P.tps.length) }, () => '<div class="tamp vide"><b>·</b></div>').join("")}</div>
-    <section><h2>Visas en cours</h2>${A.map((s) => `<div class="ligne">${avs(s)}<span><b>${esc(s.nom)}</b><br><small class="muted">${esc(nv(P.visas[s.id].niveau)[1])}</small></span><span class="tag">${mot(reste(P.visas[s.id]))}</span></div>`).join("") || '<p class="muted">Aucun.</p>'}</section>
-    <section><h2>Essai</h2><div class="row"><button class="btn ghost sm" data-a="av">Avancer de 6 jours</button><button class="btn ghost sm" data-a="mt">Revenir à aujourd'hui</button><button class="btn ghost sm" data-a="raz">Tout remettre au départ</button>${P.dec ? `<span class="muted small">+${Math.round(P.dec / 864e5)} jours</span>` : ""}</div></section>`;
-  P.tps.forEach((t) => delete t.neuf); save();
-  $("#vue").onclick = (e) => { const a = e.target.closest("button")?.dataset.a; if (!a) return; if (a === "av") P.dec += 6 * 864e5; if (a === "mt") P.dec = 0; if (a === "raz") semer(); save(); onglets(); passeport(); };
-}
-aller("voyager");
-})();
-</script>
+<script src="voyage.js"></script>
