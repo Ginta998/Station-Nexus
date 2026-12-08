@@ -1,3 +1,4 @@
+import { TYPES_QUETE } from "@/lib/questTypes";
 import { useMemo, useState } from "react";
 import Dialogue from "@/components/equipe/Dialogue";
 import Visage from "@/components/equipe/Visage";
@@ -25,7 +26,7 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => (open ? close() : setOpen(true))} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} title={`${m.nom} · ${m.role}`} data-testid="bunny-open">
         <Visage who={open && mood.par ? mood.par : "rei"} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />
         {!open && <span className="eqh-dot" aria-hidden="true" />}
-        {!open && quest && <span className="eq-quest" title="Elle a besoin de toi" aria-label="Une quête">!</span>}
+        {!open && quest && <span className="eq-quest" style={{ "--qt": TYPES_QUETE[quest]?.couleur }} title={`Quête ${TYPES_QUETE[quest]?.nom.toLowerCase() || ""}`} aria-label={`Une quête : ${TYPES_QUETE[quest]?.nom || ""}`}>!</span>}
       </button>
     </div>
   );

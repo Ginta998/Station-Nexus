@@ -47,6 +47,7 @@ def build_tour(db, require_admin, note, client_ip):
             "admins": await db.users.count_documents({"is_admin": True}),
             "oeuvres": await db.creations.count_documents({}),
             "abonnes_news": await db.subscribers.count_documents({}),
+            "commentaires": await db.comments.count_documents({}),  # la vie de la Station (l'emprise du Black Gate, côté Équipe)
             "signalements": await db.reports.count_documents({"status": {"$in": ["ouvert", "en_cours", None]}}),
             "suspects": len(await db.defense_hits.distinct("ip", {"dismissed": {"$ne": True}})),
             "bloques": await db.defense_blocks.count_documents({"until": {"$gt": now}}),

@@ -3,10 +3,10 @@ import { useApp } from "@/context/AppContext";
 import { useLocation } from "react-router-dom";
 import { mem, memSave, adapt } from "@/components/equipe/memoire";
 import { INCURSIONS, GESTES, BESOIN, dansFenetre } from "@/data/equipe/incursions";
-import { ABSENCE } from "@/data/equipe/rature";
+import { ABSENCE, RAPPEL } from "@/data/equipe/rature";
 import { BLACKGATE_URL } from "@/data/equipe/blackgate";
 import { setIncursion, modeEssai, essaiRapide } from "@/lib/incursionEtat";
-import { peutVenir, gestesPourChasser } from "@/lib/vitalite";
+import { peutVenir, gestesPourChasser, cedes } from "@/lib/vitalite";
 import { EQUIPE, faceUrl } from "@/data/equipe";
 import { playVoix, presenceEffaceur, musiqueEnvers } from "@/lib/sound";
 import "@/components/equipe/equipe.css";
@@ -87,7 +87,7 @@ export default function Incursion() {
       setX(i); setN(g); setFin(false); setOuvert(true);
       t0.current = Date.now(); setStade(0);
       const abs = m.incJ && m.incJ.id === i.id && m.incJ.abs;
-      setLigne(abs ? { who: i.ennemi, say: ABSENCE.replace("{j}", abs) } : { who: i.arrive.who, say: adapt(i.arrive.say, i.arrive.who, m), radio: true });
+      setLigne(abs ? { who: i.ennemi, say: ABSENCE.replace("{j}", abs) } : cedes(m, i.ennemi) && RAPPEL[i.ennemi] ? { who: i.ennemi, say: RAPPEL[i.ennemi] } : { who: i.arrive.who, say: adapt(i.arrive.say, i.arrive.who, m), radio: true });
       playVoix(i.arrive.who, "blip", "", true); setTimeout(() => playVoix(i.ennemi, "aspire"), 900);
       // s'il y a une bulle de l'Équipe ouverte (ou si l'essai le demande), il y entre
       let ouvrir = !!document.querySelector(".eq-bulle"); try { if (sessionStorage.getItem("nx-inc-ouvrir") === "1") { sessionStorage.removeItem("nx-inc-ouvrir"); ouvrir = true; } } catch (_) { /* rien */ }

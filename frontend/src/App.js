@@ -70,6 +70,7 @@ import TourCode from "@/components/TourCode";
 import QuestJournal from "@/components/equipe/QuestJournal";
 import QuestBanner from "@/components/equipe/QuestBanner";
 import Incursion from "@/components/equipe/Incursion";
+import Saison from "@/components/Saison";
 
 const markEntered = () => { sessionStorage.setItem("sx_entered", "1"); window.dispatchEvent(new Event("sx-entered")); };
 
@@ -195,6 +196,7 @@ function App() {
           <QuestJournal />
           <QuestBanner />
           <Incursion />
+          <Saison />
           <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/" element={<Home />} />

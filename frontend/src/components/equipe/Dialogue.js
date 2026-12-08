@@ -1,3 +1,4 @@
+import { TYPES_QUETE } from "@/lib/questTypes";
 import { noterMission } from "@/lib/missions";
 import { incursionActive } from "@/lib/incursionEtat";
 import { envahir } from "@/components/equipe/envahir";
@@ -112,8 +113,8 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
         {auto && <button onClick={more} aria-label="Réplique suivante" title="Réplique suivante"><IoPlaySkipForward size={13} /></button>}
         {auto && paused && <span className="mono">EN PAUSE</span>}
       </div>}
-      {!me && done && N.carte && <div className="eq-qcard" data-testid="eq-qcard">
-        <small>{N.carte.temp ? "QUÊTE TEMPORAIRE" : N.carte.type === "secondaire" ? "QUÊTE SECONDAIRE" : N.carte.type === "artefact" ? "QUÊTE D'ARTEFACT" : N.carte.type === "tutoriel" ? "APPRENDRE" : "QUÊTE"}</small><b>{N.carte.titre}</b><p>{N.carte.resume}</p>
+      {!me && done && N.carte && <div className="eq-qcard" style={{ "--qt": TYPES_QUETE[N.carte.type]?.couleur }} data-testid="eq-qcard">
+        <small style={{ color: TYPES_QUETE[N.carte.type]?.couleur }}>◆ QUÊTE · {(TYPES_QUETE[N.carte.type]?.nom || "").toUpperCase()}</small><b>{N.carte.titre}</b><p>{N.carte.resume}</p>
         {N.carte.temp && <p className="eq-qtemp">◷ {N.carte.temp}</p>}
         {N.carte.recompense && N.carte.recompense.type !== "aucune" && <div className="eq-qrec"><span>RÉCOMPENSE</span><em>{SORTES[N.carte.recompense.type]}</em><strong>{nomDe(N.carte.recompense)}</strong></div>}
       </div>}

@@ -5,5 +5,5 @@ export const RETICENCE = {
   elise: { seuil: 3, expr: "sourire", say: "*Elle sourit, doucement.* Ce sont de longues histoires, et on se connaît à peine. Prends un thé avec moi d'abord, un de ces jours. Après, je te raconterai." },
   mina: { seuil: 4, expr: "sourire", say: "*Un sourire parfait, très poli.* Je suis l'hôtesse du Marketplace. C'est tout ce qu'il y a à savoir pour l'instant. Le reste… quand nous nous connaîtrons mieux. De la tenue, voyez-vous." },
   ines: { seuil: 5, expr: "serieuse", say: "On se connaît à peine. Je ne raconte pas ma vie à quelqu'un que je viens de rencontrer. ⟨Reviens¦Revenez⟩ plus souvent. On verra." },
-  sayuri: { seuil: 6, expr: "neutre", say: "*Elle remonte ses lunettes du majeur.* On se connaît depuis cinq minutes. Je ne parle pas de moi à quelqu'un que je viens de rencontrer. Reviens. On verra." },
+  sayuri: { seuil: 6, expr: "serieuse", say: ["*Elle remonte ses lunettes du majeur. Elle ne sourit pas.* Ces informations ne te sont pas nécessaires.", "*Elle ne lève même pas les yeux de l'écran.* Non. On ne se connaît pas.", "Accès refusé. *un temps* C'est une blague. À moitié. Reviens dans quelque temps."] },
 };

@@ -12,17 +12,27 @@
     ines: { nom: "Inès Kjoran", role: "La conservatrice", c: "#e8892f" },
     mina: { nom: "Mina Akami", role: "L'hôtesse", c: "#5aa83a" },
     punk: { nom: "Punk", role: "Le robot de Sayuri : coursier et vigie", c: "#8fa3b8" },
+    // les Effaceurs du Black Gate (mêmes clés que la Station, src/data/equipe/index.js)
+    sans_signature: { nom: "Blanc-Seing", role: "La Première du Black Gate", c: "#f2f2f2", mono: "n10" },
+    collectionneuse: { nom: "Vesper", role: "Effaceuse · la Collectionneuse", c: "#d8d8d8", mono: "n02" },
+    archiviste: { nom: "Nemor", role: "Effaceur · l'Archiviste", c: "#bdbdbd", mono: "n08" },
+    chapeau: { nom: "Lazare", role: "Effaceur · l'ancienne Sentinelle", c: "#9e9e9e", mono: "n07" },
+    relieur: { nom: "Silence", role: "Effaceur · le Relieur", c: "#cfcfcf", mono: "n05" },
+    sans_couleur: { nom: "Petit-Gris", role: "Le premier à revenir", c: "#c9c9c9", mono: "n12" },
   };
+  // couper les Effaceurs (Paramètres › Équipe) : « off » = jamais, « sans_visage » = le logo du Black Gate à la place
+  var effReglage = function () { try { return localStorage.getItem("sx_incursions") || "on"; } catch (e) { return "on"; } };
+  var BG_LOGO = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#050505"/><path d="M16 56V22a16 16 0 0 1 32 0v34z" fill="#000" stroke="#e8e8e8" stroke-width="2"/><rect x="31" y="14" width="2" height="42" fill="#e8e8e8"/><rect x="9" y="37" width="46" height="3" fill="#e8e8e8"/><rect x="12" y="56" width="40" height="2" fill="#e8e8e8"/></svg>');
   var HUM = ["neutre", "sourire", "heureuse", "serieuse", "inquiete", "surprise", "rougit"];
   var DEF = { sayuri: "neutre", rei: "sourire", elise: "sourire", ines: "sourire", mina: "sourire", punk: "neutre" };
   var calm = function () { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
-  function face(who, e, v) { if (who === "punk") { var kp = "portraits/mono/r-default.webp"; return (window.__NX_FACES && window.__NX_FACES[kp]) || BASE + kp; } var k = "portraits/equipe/" + who + "/" + (HUM.indexOf(e) >= 0 ? e : "neutre") + (v || "") + ".png"; return (window.__NX_FACES && window.__NX_FACES[k]) || BASE + k; }
+  function face(who, e, v) { if (EQ[who] && EQ[who].mono) { if (effReglage() === "sans_visage") return BG_LOGO; var km = "portraits/mono/" + EQ[who].mono + ".webp"; return (window.__NX_FACES && window.__NX_FACES[km]) || BASE + km; } if (who === "punk") { var kp = "portraits/mono/r-default.webp"; return (window.__NX_FACES && window.__NX_FACES[kp]) || BASE + kp; } var k = "portraits/equipe/" + who + "/" + (HUM.indexOf(e) >= 0 ? e : "neutre") + (v || "") + ".png"; return (window.__NX_FACES && window.__NX_FACES[k]) || BASE + k; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function rich(t) { var x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return esc(x).replace(/\*([^*]*)\*/g, function (_, g) { return g ? '<em class="nxq-act">' + g + "</em>" : ""; }); }
   // tu ou vous (⟨tu¦vous⟩) : selon la préférence enregistrée, sinon l'habitude de chacune
   var DEF_ADR = { sayuri: "tu", rei: "tu", elise: "tu", ines: "vous", mina: "vous" };
   // la voix (comme dans la Station) : un petit son doux toutes les trois lettres, jamais dans les gestes ; « sx_voix » = 0 la coupe
-  var VX = { sayuri: [196, "sine", 900], rei: [330, "triangle", 1500], elise: [262, "sine", 1200], ines: [247, "triangle", 1100], mina: [294, "sine", 1700], punk: [880, "square", 2600] }, AC = null, lastV = 0;
+  var VX = { sans_signature: [147, "sine", 700], collectionneuse: [165, "sine", 700], archiviste: [110, "square", 600], chapeau: [98, "square", 520], relieur: [123, "square", 560], sans_couleur: [196, "triangle", 900], sayuri: [196, "sine", 900], rei: [330, "triangle", 1500], elise: [262, "sine", 1200], ines: [247, "triangle", 1100], mina: [294, "sine", 1700], punk: [880, "square", 2600] }, AC = null, lastV = 0;
   function voix(who, ch) {
     try {
       var lv = localStorage.getItem("sx_voix"); lv = lv == null ? 1 : +lv; if (!lv) return;
@@ -41,6 +51,7 @@
 
   var CSS = '\
 .nxq-b{background:linear-gradient(180deg,color-mix(in srgb,var(--nxq-t) 12%,var(--nxq-bg,#121419)) 0%,color-mix(in srgb,var(--nxq-t) 5%,var(--nxq-bg,#121419)) 100%)!important;border-color:color-mix(in srgb,var(--nxq-t) 55%,transparent)!important;box-shadow:0 18px 44px rgba(0,0,0,.35),0 0 28px color-mix(in srgb,var(--nxq-t) 18%,transparent)!important}\
+.nxq-b.ennemi{background:#070707!important;color:#e6e6e6;border-color:rgba(255,255,255,.18)!important;rotate:-.8deg;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 90px 30px rgba(0,0,0,.6)!important}.nxq-b.ennemi .nxq-f img{filter:grayscale(1) contrast(1.2);image-rendering:pixelated}.nxq-b.ennemi .nxq-id b{letter-spacing:.14em;text-transform:uppercase}\
 .nxq-b::before{height:3px!important;background:linear-gradient(90deg,var(--nxq-c) 0 22%,var(--nxq-t) 22% 100%)!important}\
 .nxq-h{background:linear-gradient(90deg,color-mix(in srgb,var(--nxq-t) 22%,transparent),transparent 85%);border-bottom-color:color-mix(in srgb,var(--nxq-t) 30%,transparent)!important}\
 .nxq-id small{color:color-mix(in srgb,var(--nxq-t) 60%,currentColor);opacity:1!important}\
@@ -114,9 +125,11 @@
       var extra = { nodes: Object.assign({ hook: { who: who, expr: due.hookExpr || "neutre", say: due.hook, choices: [{ me: due.oui || "Oui. Je t'écoute.", act: "seen:" + due.id, go: due.start }, { me: "Plus tard.", go: "@start" }] } }, due.nodes) };
       var s = merge(base, extra, "sec_" + due.id + "_", ctx); s.start = function () { return "sec_" + due.id + "_hook"; }; return s;
     }
-    var pool = (H.events || []).filter(function (e) { return e.host === who && e.where.indexOf(place) >= 0 && (!e.createur || creator) && (!e.if || e.if(ctx)) && m.ev.indexOf(e.id) < 0; });
+    // les Effaceurs : jamais si on les a coupés, et rares (une fois par semaine au plus, ici)
+    var effOk = effReglage() !== "off" && !(m.effVu && Date.now() - m.effVu < 7 * 864e5);
+    var pool = (H.events || []).filter(function (e) { return e.host === who && e.where.indexOf(place) >= 0 && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && (!e.ton || effOk) && m.ev.indexOf(e.id) < 0; });
     if (pool.length && Math.random() < 0.22) {
-      var e = pool[Math.floor(Math.random() * pool.length)]; var mm = mem(); mm.ev = [e.id].concat(mm.ev).slice(0, 6); saveMem(mm);
+      var e = pool[Math.floor(Math.random() * pool.length)]; var mm = mem(); mm.ev = [e.id].concat(mm.ev).slice(0, 6); if (e.ton) mm.effVu = Date.now(); saveMem(mm);
       var s2 = merge(base, e, "ev_" + e.id + "_", ctx); s2.start = function () { return "ev_" + e.id + "_" + (e.start || "a"); }; return s2;
     }
     return withAccueil(who, merge(base, { nodes: {} }, "x_", ctx), ctx, before);
@@ -161,7 +174,7 @@
     function speaker(spk) {
       if (spk === curSpk) return; curSpk = spk; var mm = EQ[spk] || m; V.stop();
       var f = b.querySelector(".nxq-f"); f.innerHTML = ""; V = visage(spk); f.appendChild(V.el); f.style.animation = "none"; void f.offsetWidth; f.style.animation = "";
-      b.querySelector(".nxq-id b").textContent = mm.nom; b.querySelector(".nxq-id small").innerHTML = spk !== who && !hereNow && spk !== "punk" ? "◉ À l'oreillette · " + esc(LIEUX[spk] || "") : esc(mm.role) + " · <i>Équipe Nexus</i>"; b.classList.toggle("radio", spk !== who && !hereNow && spk !== "punk"); b.style.setProperty("--nxq-c", mm.c);
+      b.querySelector(".nxq-id b").textContent = mm.nom; var enn = !!(EQ[spk] && EQ[spk].mono); b.classList.toggle("ennemi", enn); b.querySelector(".nxq-id small").innerHTML = enn ? esc(mm.role) + " · <i>Black Gate</i>" : spk !== who && !hereNow && spk !== "punk" ? "◉ À l'oreillette · " + esc(LIEUX[spk] || "") : esc(mm.role) + " · <i>Équipe Nexus</i>"; b.classList.toggle("radio", spk !== who && !hereNow && spk !== "punk"); b.style.setProperty("--nxq-c", mm.c);
     }
     var act = function (a) { if (!a) return; if (String(a).indexOf("seen:") === 0) { markSeen(String(a).slice(5)); return; } o.onAction && o.onAction(a); };
     var log = b.querySelector(".nxq-log"), ch = b.querySelector(".nxq-ch"), timers = [];

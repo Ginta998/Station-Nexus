@@ -18,6 +18,8 @@ export default function EquipeReglages() {
   const setPref = (v) => { try { localStorage.setItem("sx_cb_hidden", v ? "1" : "0"); } catch (_) { /* rien */ } setHidden(v); window.dispatchEvent(new Event("sx-cb-pref")); };
   const [voix, setVoixV] = useState(() => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : +v; } catch (_) { return 1; } });
   const setVoix = (v) => { try { localStorage.setItem("sx_voix", String(v)); } catch (_) { /* rien */ } setVoixV(v); playVoix("rei", "heureuse"); };
+  const [saisons, setSaisonsV] = useState(() => { try { return localStorage.getItem("sx_saisons") || "on"; } catch (_) { return "on"; } });
+  const setSaisons = (v) => { try { localStorage.setItem("sx_saisons", v); } catch (_) { /* rien */ } setSaisonsV(v); window.dispatchEvent(new Event("nx-saison")); };
   const [inc, setIncV] = useState(() => { try { return localStorage.getItem("sx_incursions") || "on"; } catch (_) { return "on"; } });
   const setInc = (v) => { try { localStorage.setItem("sx_incursions", v); } catch (_) { /* rien */ } setIncV(v); window.dispatchEvent(new Event("nx-incursion")); };
   const on = settings ? settings.cosmic_bunny_enabled !== false : true;
@@ -38,6 +40,8 @@ export default function EquipeReglages() {
         <select value={String(voix)} onChange={(e) => setVoix(+e.target.value)} data-testid="eqr-voix"><option value="0">Coupée</option><option value="0.6">Discrète</option><option value="1">Normale</option><option value="1.4">Plus présente</option></select></label>
       <label className="eqr-row"><span>Les Effaceurs du Black Gate <small>Les antagonistes de la Station : leurs incursions (la couleur s'en va, la musique se retourne), leurs passages et leurs questions. Pour l'artiste comme pour le public. Tu peux garder l'histoire sans leurs visages, ou tout couper.</small></span>
         <select value={inc} onChange={(e) => setInc(e.target.value)} data-testid="eqr-incursions"><option value="on">Ils viennent</option><option value="sans_visage">Ils viennent, sans leurs visages</option><option value="off">Jamais</option></select></label>
+      <label className="eqr-row"><span>Les fêtes et les saisons <small>Noël, le nouvel an, Halloween, les anniversaires de l'Équipe : des scènes une fois par an, et un décor léger (neige, lucioles, pétales) quelques jours.</small></span>
+        <select value={saisons} onChange={(e) => setSaisons(e.target.value)} data-testid="eqr-saisons"><option value="on">Oui</option><option value="off">Pas de décor de saison</option></select></label>
       {isAdmin && <label className="eqr-row"><span>L'Équipe pour mes visiteurs <small>Désactivée, elle n'apparaît plus pour personne sur ta Station.</small></span>
         <input type="checkbox" checked={on} onChange={(e) => setGlobal(e.target.checked)} data-testid="eqr-global" /></label>}
     </div>

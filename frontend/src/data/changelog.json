@@ -1,6 +1,29 @@
 {
- "version": "1.6.1",
+ "version": "1.6.2",
  "patches": [
+  {
+   "v": "1.6.2",
+   "date": "2026-12-08",
+   "title": "Les couleurs des quêtes, les fêtes, et des choix qui comptent",
+   "groups": {
+    "Nouveau": [
+     "Chaque type de quête a sa couleur, sur le « ! », la carte et le journal : Histoire en rouge, Secondaire en bleu, Forge en or, Apprendre en turquoise, Temporaire en violet. Une légende dans le journal les explique.",
+     "Les fêtes et les anniversaires : Noël (le sapin s'appelle Gérard), le nouvel an, la Chandeleur, Pâques, les grandes vacances, la rentrée, Halloween, et l'anniversaire de chacune. Une scène par an, qui passe devant les autres ce jour-là.",
+     "Les décors de saison : la neige en décembre, des lucioles à Halloween, des pétales au printemps. On les coupe dans Paramètres › Équipe.",
+     "Mina, à la croisée de tout : au Marketplace, elle présente toute l'Équipe, explique les quêtes, accueille ceux qui veulent créer une Station et passe la main à Rei puis à Inès.",
+     "Les Effaceurs passent aussi au Marketplace (Vesper) et au Nexus Shop (Nemor, face à Élise), rarement.",
+     "Petit-Gris n'est pas inoffensif : quand il a faim, il mange les couleurs, et il faut lui en donner à dessiner.",
+     "Les crédits des portraits sont aussi chez Mina et Élise (« Qui a dessiné l'Équipe ? »)."
+    ],
+    "Amélioré": [
+     "Les débats laissent des traces : céder fait revenir l'Effaceur plus tôt, et il s'en souvient en revenant ; tenir l'éloigne.",
+     "L'emprise du Black Gate suit les vrais chiffres de la Station : abonnés, commentaires, nouveaux comptes.",
+     "Chaque Effaceur a sa voix : vocabulaire, rythme, tutoiement ou vouvoiement.",
+     "Sayuri est plus tranchante avec ceux qui posent des questions trop tôt.",
+     "Les quêtes de la vie de l'Équipe passent en Secondaire ; l'Histoire garde la trame."
+    ]
+   }
+  },
   {
    "v": "1.6.1",
    "date": "2026-12-08",

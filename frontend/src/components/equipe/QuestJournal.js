@@ -1,3 +1,4 @@
+import { TYPES_QUETE, typeDe } from "@/lib/questTypes";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
@@ -26,21 +27,25 @@ export default function QuestJournal() {
     <div className="qj" role="dialog" aria-label="Journal des quêtes" onClick={(e) => e.target === e.currentTarget && setOpen(false)} data-testid="quest-journal">
       <div className="qj-box">
         <div className="qj-h"><div><small>// JOURNAL DES QUÊTES</small><h2>{ec.length} en cours · {fin.length} finie{fin.length > 1 ? "s" : ""}</h2></div><button onClick={() => setOpen(false)} aria-label="Fermer">×</button></div>
+        <details className="qj-legende" data-testid="qj-legende"><summary>Les types de quêtes</summary>
+          <p className="qj-mina">*Mina, à l'oreillette :* « Chaque quête porte sa couleur. Ainsi, vous savez toujours ce que vous acceptez. »</p>
+          <ul>{Object.entries(TYPES_QUETE).map(([k, t]) => <li key={k} style={{ "--qt": t.couleur }}><i className="qj-type">{t.nom}</i>{t.desc}</li>)}</ul>
+        </details>
         <h3>EN COURS ({ec.length}/{MAX_EN_COURS})</h3>
         {!ec.length && <p className="qj-empty">Aucune quête en cours.</p>}
         {ec.map((x) => { const st = x.steps[q[x.id]]; const pa = !!p[x.id]; return (
-          <div key={x.id} className={"qj-q" + (pa ? " pause" : "")} data-testid={`qj-${x.id}`}>
-            <b>{x.titre}{x.type === "secondaire" ? " · secondaire" : x.type === "artefact" ? " · artefact d'Élise" : x.type === "tutoriel" ? " · apprendre" : ""}</b>
+          <div key={x.id} className={"qj-q" + (pa ? " pause" : "")} style={{ "--qt": TYPES_QUETE[typeDe(x)].couleur }} data-testid={`qj-${x.id}`}>
+            <b><i className="qj-type">{TYPES_QUETE[typeDe(x)].nom}</i>{x.titre}</b>
             <p>{pa ? "En pause. Elle t'attend : reprends-la quand tu veux." : `Prochaine étape : aller voir ${nom(st.who)}, ${OU[st.where[0]] || "dans la Station"}.`}</p>
             <div className="qj-bar"><i style={{ width: `${Math.round((q[x.id] / x.steps.length) * 100)}%` }} /></div>
             <div className="qj-row">{rec(x)}<button onClick={() => questPause(x.id, !pa)} data-testid={`qj-pause-${x.id}`}>{pa ? "Reprendre" : "Mettre en pause"}</button></div>
           </div>); })}
         <h3>PROPOSÉE</h3>
-        {of ? <div className="qj-q"><b>{of.titre}</b><p>{nom(of.steps[0].who)} a quelque chose pour toi : cherche le « ! » {OU[of.steps[0].where[0]] || ""}.</p><div className="qj-row">{rec(of)}</div></div>
+        {of ? <div className="qj-q" style={{ "--qt": TYPES_QUETE[typeDe(of)].couleur }}><b><i className="qj-type">{TYPES_QUETE[typeDe(of)].nom}</i>{of.titre}</b><p>{nom(of.steps[0].who)} a quelque chose pour toi : cherche le « ! » {OU[of.steps[0].where[0]] || ""}.</p><div className="qj-row">{rec(of)}</div></div>
           : <p className="qj-empty">{ec.length >= MAX_EN_COURS ? "Termine ou mets en pause une quête : trois à la fois, au plus." : "Rien pour l'instant. Une nouvelle quête arrive au plus une fois par jour."}</p>}
         <h3>TERMINÉES</h3>
         {!fin.length && <p className="qj-empty">Pas encore.</p>}
-        {fin.map((x) => <div key={x.id} className="qj-q"><b>{x.titre}</b><div className="qj-row">{rec(x)}{x.recompense?.souvenir && <small>« {x.recompense.souvenir} »</small>}</div></div>)}
+        {fin.map((x) => <div key={x.id} className="qj-q"><b><i className="qj-type">{TYPES_QUETE[typeDe(x)].nom}</i>{x.titre}</b><div className="qj-row">{rec(x)}{x.recompense?.souvenir && <small>« {x.recompense.souvenir} »</small>}</div></div>)}
         {INCURSIONS.some((i) => i.besoin(m)) && <><h3>LE BLACK GATE</h3>
           <div className="qj-q" data-testid="qj-emprise"><b>Leur emprise : {empriseMot(m)}</b><div className="qj-bar"><i style={{ width: `${Math.round(emprise(m) * 100)}%`, background: "#777" }} /></div>
             <p>Plus ta Station vit (tu crées, tu publies, tes œuvres s'accumulent, le public te soutient), moins ils ont de pouvoir : ils viennent plus rarement (en ce moment, au plus tous les {intervalleJours(m)} jours) et se chassent en {gestesPourChasser(m)} gestes.</p></div>

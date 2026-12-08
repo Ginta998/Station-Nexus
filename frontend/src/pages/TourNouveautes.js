@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import { INCURSIONS } from "@/data/equipe/incursions";
 import { EVENTS_RATURE } from "@/data/equipe/events_rature";
+import { EVENTS_CALENDRIER } from "@/data/equipe/calendrier";
+import { TYPES_QUETE } from "@/lib/questTypes";
 import { EQUIPE, faceUrl } from "@/data/equipe";
 import { mem, memSave, questAccept } from "@/components/equipe/memoire";
 import { QUETES_ARTEFACTS } from "@/data/equipe/quetes_artefacts";
@@ -41,6 +43,16 @@ export default function TourNouveautes({ go }) {
     <div className="tn" data-testid="tour-nouveautes">
       <header className="tn-hero"><small>// NOUVEAUTÉS · VERSION {CHANGELOG.version}</small><h2>{p?.title || "Ce qui vient d'arriver"}</h2>
         <p>Chaque nouveauté s'essaie d'ici, telle que l'artiste ou un visiteur la vivra, sans attendre son heure. Les essais ne comptent pas dans tes quêtes.</p></header>
+
+      <section className="tn-sec"><h3><span>00</span>Les types de quêtes, les fêtes et les saisons</h3>
+        <p className="tn-lead">Chaque quête porte sa couleur, sur le « ! », la carte et le journal (où une légende les explique). Mina les présente au Marketplace (« Les quêtes, comment ça marche ? ») et présente aussi toute l'Équipe.</p>
+        <div className="tn-types">{Object.entries(TYPES_QUETE).map(([k, t]) => <span key={k} style={{ "--qt": t.couleur }}><i />{t.nom}</span>)}</div>
+        <p className="tn-lead">Les fêtes et les anniversaires : une scène une fois par an, qui passe devant les autres ce jour-là. Joue-les ici :</p>
+        <div className="tn-evs">{EVENTS_CALENDRIER.map((e) => (
+          <div key={e.id} className="tn-ev" data-testid={`tn-ev-${e.id}`}><div><b>{e.titre}</b><small>{e.id.startsWith("anniv") ? "ANNIVERSAIRE" : "FÊTE"} · {EQUIPE[e.host]?.nom.split(" ")[0]}</small></div>
+            <button className="tc-btn" onClick={() => jouer(e)} data-testid={`tn-jouer-${e.id}`}>Jouer</button></div>))}</div>
+        <div className="tc-acts">{[["neige", "Neige (Noël)"], ["halloween", "Lucioles (Halloween)"], ["petales", "Pétales (printemps)"], ["aucune", "Sans décor"]].map(([k, l]) => <button key={k} className="tc-btn" onClick={() => { ss({ "nx-saison": k }); window.dispatchEvent(new Event("nx-saison")); setSpectator?.(false); nav("/"); }} data-testid={`tn-saison-${k}`}>{l}</button>)}</div>
+      </section>
 
       <section className="tn-sec"><h3><span>01</span>Les quêtes d'artefacts d'Élise</h3>
         <p className="tn-lead">Pour chaque artefact, deux quêtes. « Forge » : Élise le fabrique dans son labo, Rei l'installe à l'Atelier, et la récompense, c'est l'artefact (seulement s'il n'est pas encore installé). « Apprendre » : une fois installé, elles t'apprennent à t'en servir, et chaque étape avance quand tu l'as vraiment fait. Élise parle à l'oreillette, Rei est à côté de toi.</p>

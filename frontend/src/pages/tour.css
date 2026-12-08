@@ -209,3 +209,4 @@
 .tn-ev{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg-secondary);border:1px solid rgba(var(--tc-ink-rgb),.14)}
 .tn-ev div{display:flex;flex-direction:column;gap:2px;min-width:0}.tn-ev b{font-size:14px}.tn-ev small{font:500 10px/1.4 var(--font-mono);letter-spacing:.1em;color:var(--text-secondary)}
 .tn-logo{width:18px;height:18px;image-rendering:pixelated;margin-right:2px;align-self:center}
+.tn-types{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tn-types span{display:flex;align-items:center;gap:6px;font:500 12px var(--font-mono)}.tn-types i{width:12px;height:12px;border-radius:50%;background:var(--qt)}

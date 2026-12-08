@@ -95,3 +95,10 @@
 @keyframes eqGlisse{0%,90%,100%{translate:0 0;filter:none}91%{translate:3px 0;filter:blur(.6px)}92%{translate:-2px 0}}
 @media (prefers-reduced-motion:reduce){.inc-voile::before,.inc-trou i,.eq-bulle.envahie,.eq-bulle.envahie::after,.eq-bulle.envahie .eq-say{animation:none!important}.inc-trou i{width:30vmin;height:30vmin}}
 .inc-k{display:flex;align-items:center;gap:6px}.inc-k img{width:14px;height:14px;image-rendering:pixelated}
+/* les types de quêtes : une couleur chacun */
+.qj-q{border-left:3px solid var(--qt,transparent)}
+.qj-type{display:inline-block;margin-right:8px;padding:1px 7px;font:600 9.5px/1.6 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#0b0b0b;background:var(--qt,#999);vertical-align:2px}
+.qj-legende{margin:8px 0 12px;padding:8px 10px;border:1px solid rgba(128,128,128,.25)}
+.qj-legende summary{cursor:pointer;font:600 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.qj-legende ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5}
+.qj-mina{font-size:12.5px;opacity:.8;margin:6px 0 0}

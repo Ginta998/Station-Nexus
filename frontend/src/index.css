@@ -3848,3 +3848,13 @@ body:has(.eqa [data-testid=eqa-bulle]) .at-arrive{display:none}
 .tcode-pad button:active{background:color-mix(in srgb,var(--brand,#7cf) 30%,transparent)}
 .tcode-x{margin-top:12px;background:none;border:0;color:inherit;opacity:.65;font-size:13px;padding:8px}
 .piege-punk{display:flex;align-items:center;gap:8px;font-size:11.5px;opacity:.7;margin:0 0 4px}
+/* ===== Les décors de saison (components/Saison.js) ===== */
+.saison{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.saison i{position:absolute;top:-4vh;left:var(--x);width:calc(6px * var(--s));height:calc(6px * var(--s));border-radius:50%;animation:saisonTombe var(--d) linear var(--t) infinite}
+.saison-neige i{background:rgba(255,255,255,.9);box-shadow:0 0 6px rgba(255,255,255,.6)}
+.saison-petales i{width:calc(9px * var(--s));height:calc(6px * var(--s));border-radius:60% 0;background:#f4b6c8;opacity:.8;animation-name:saisonPetale}
+.saison-halloween{background:radial-gradient(ellipse at 50% 120%,rgba(226,122,40,.18),transparent 60%)}
+.saison-halloween i{top:auto;bottom:-4vh;background:#ffcf6a;box-shadow:0 0 10px #ffb33a;animation-name:saisonLuciole}
+@keyframes saisonTombe{to{transform:translate(calc(30px * var(--s)),110vh)}}
+@keyframes saisonPetale{50%{transform:translate(40px,55vh) rotate(180deg)}to{transform:translate(-20px,110vh) rotate(360deg)}}
+@keyframes saisonLuciole{0%{transform:translate(0,0);opacity:0}20%{opacity:1}50%{transform:translate(30px,-50vh)}100%{transform:translate(-20px,-105vh);opacity:0}}

@@ -21,6 +21,7 @@ window.NXEQ_ELISE = {
         { me: "Je peux essayer avant ?", go: "essai" },
         { me: "Ma Station, elle a quoi déjà ?", go: "bilan", if: function (c) { return c.admin; } },
         { me: "Tu fais quoi, ici ?", go: "perso" },
+        { me: "Qui a dessiné l'Équipe ?", go: "credits" },
         { me: "Je regarde seulement.", go: "fin" },
       ] },
     conseil: { expr: function (c) { return c.sugg ? "heureuse" : "sourire"; },
@@ -46,6 +47,7 @@ window.NXEQ_ELISE = {
         { me: "D'accord.", go: "menu" },
       ] },
     montre2: { expr: "sourire", say: "Les voilà. Tu as bon goût, tu sais.", next: "menu" },
+    credits: { expr: "sourire", say: "*Élise sourit.* On cite toujours les artistes. C'est même pour ça que j'existe. Les portraits de l\'Équipe Nexus : The Spec-Tacular Pack, par Fritzenko. Les visages des Effaceurs : Noir 1-bit Portraits et Pixel Portraits (Game Boy), par JJ99. Punk : Robot Lowbit Animated Pixel Art Portraits, par Digx7. Merci à eux.", next: "menu" },
     perso: { expr: "heureuse",
       say: "J'invente. *ajuste ses lunettes* Je regarde comment les créateurs travaillent, ce qui les fatigue, ce qui leur manque… et je fabrique l'outil qui les soulage. C'est ce que j'aime le plus au monde.",
       choices: [

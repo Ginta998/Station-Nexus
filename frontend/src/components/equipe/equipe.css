@@ -175,3 +175,5 @@
 /* un Effaceur a pris la bulle : son visage remplace celui de l'Équipe sur le bouton, un moment, comme s'il l'avait chassée */
 .eq-prise{filter:grayscale(1) contrast(1.25);image-rendering:pixelated;animation:eqRespire 4.2s ease-in-out infinite,eqRegard 7s steps(1,end) infinite}
 .eq-qtemp{margin:4px 0 0!important;font:500 11px/1.4 "JetBrains Mono",monospace!important;color:#e2a23a!important;letter-spacing:.04em}
+.eq-quest{background:var(--qt,#ffcf3f);box-shadow:0 0 0 2px var(--bg-primary,#000),0 0 12px var(--qt,rgba(255,207,63,.7))}
+.eq-qcard{border-left:3px solid var(--qt,transparent)}

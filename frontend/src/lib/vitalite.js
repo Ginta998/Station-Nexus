@@ -10,7 +10,11 @@ export function vitalite(m) {
 }
 export const emprise = (m) => 1 - vitalite(m);
 // tous les combien de jours un Effaceur peut se montrer (incursion ou passage) : 3 jours si la Station dort, 12 si elle vit
-export const intervalleJours = (m) => 3 + Math.round(9 * vitalite(m));
+// ce que tu as répondu dans les débats (30 derniers jours) : chaque fois qu'on cède, ils reviennent deux jours plus tôt ; chaque fois qu'on tient, un jour plus tard
+const debats = (m) => (m.deb || []).filter((x) => Date.now() - x.t < 30 * 864e5);
+export const cedes = (m, e) => debats(m).filter((x) => x.c === "cede" && (!e || x.e === e)).length;
+export const tenus = (m, e) => debats(m).filter((x) => x.c === "tient" && (!e || x.e === e)).length;
+export const intervalleJours = (m) => Math.max(2, Math.min(15, 3 + Math.round(9 * vitalite(m)) - 2 * cedes(m) + Math.min(3, tenus(m))));
 export const peutVenir = (m) => !m.effVu || Date.now() - m.effVu >= intervalleJours(m) * 864e5;
 // combien de gestes pour en chasser un
 export const gestesPourChasser = (m) => { const v = vitalite(m); return v > 0.7 ? 2 : v < 0.25 ? 4 : 3; };

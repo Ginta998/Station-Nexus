@@ -8,6 +8,7 @@ import { CONNAITRE } from "@/data/equipe/connaitre";
 import { RETICENCE } from "@/data/equipe/reticence";
 import { noterGeste, peutVenir } from "@/lib/vitalite";
 import { tempOuverte, tempMot } from "@/lib/tempQuetes";
+import { typeDe } from "@/lib/questTypes";
 import { recompenseDe, donner } from "@/lib/recompenses";
 import { toast } from "sonner";
 
@@ -89,7 +90,8 @@ export function questNow(m = mem(), creator = true, who = null, place = null) {
   const o = questOffre(m, creator); return o && ok(o.steps[0]) ? { q: o, i: 0, step: o.steps[0], offre: true } : null;
 }
 // le « ! » au-dessus de celle qui a besoin de toi
-export function hasQuest(who, place, creator) { return !!questNow(mem(), creator, who, place); }
+// ce que la personne a pour toi : rien (null), ou le type de la quête (sa couleur sur le « ! »)
+export function hasQuest(who, place, creator) { const x = questNow(mem(), creator, who, place); return x ? typeDe(x.q) : null; }
 export function useQuest(who, place, creator, dep) {
   const [q, setQ] = useState(() => hasQuest(who, place, creator));
   useEffect(() => { const f = () => setQ(hasQuest(who, place, creator)); f(); window.addEventListener("nx-eq-quest", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nx-eq-quest", f); window.removeEventListener("storage", f); }; }, [who, place, creator, dep]);
@@ -128,6 +130,8 @@ export function eqAct(a) {
   if (p[1] === "qfin") { m.q = m.q || {}; m.q[p[2]] = "fin"; m.qd = Date.now(); save(m); tick(); return; }
   if (p[1] === "accept") return questAccept(p[2]);
   if (p[1] === "poeme") m.rp = (m.rp || 1) + 1;
+  // les débats avec les Effaceurs laissent des traces : céder les fait revenir plus souvent, tenir les éloigne (lib/vitalite.js)
+  if (p[1] === "deb") { m.deb = [...(m.deb || []).filter((x) => Date.now() - x.t < 60 * 864e5), { e: p[2], c: p[3], t: Date.now() }].slice(-30); }
   if (p[1] === "ann") { m.ann = [...(m.ann || []).filter((x) => x !== p.slice(2).join(":")), p.slice(2).join(":")].slice(-60); } // une sortie déjà annoncée par Inès
   if (p[1] === "adr") { m.adr = m.adr || {}; m.adr[p[2]] = p[3]; }
   if (p[1] === "civ") m.civ = p[2] === "-" ? "" : p[2];
@@ -141,7 +145,7 @@ function questScript(base, x, ctx) {
     next: typeof n.next === "function" ? (c) => n.next(c, mem()) : n.next,
     act: n.fin ? [n.act, `quest:${x.q.id}:${x.i}`].filter(Boolean) : n.act }]));
   // une quête proposée : d'abord sa carte (titre, résumé, récompense), on accepte ou on remet à plus tard
-  if (x.offre) nodes.offre = { expr: "sourire", carte: { titre: x.q.titre, resume: x.q.resume, type: x.q.type, recompense: recompenseDe(x.q, reglages), temp: x.q.temp ? tempMot(x.q.temp) : "" },
+  if (x.offre) nodes.offre = { expr: "sourire", carte: { titre: x.q.titre, resume: x.q.resume, type: typeDe(x.q), recompense: recompenseDe(x.q, reglages), temp: x.q.temp ? tempMot(x.q.temp) : "" },
     say: (x.q.offre || "*Elle ⟨te¦vous⟩ fait signe d'approcher.* J'ai besoin de ⟨toi¦vous⟩. Enfin, si ⟨tu as¦vous avez⟩ le temps."),
     choices: [{ me: "J'accepte.", act: `eq:accept:${x.q.id}`, go: "a" }, { me: "Pas maintenant.", go: "@start" }] };
   const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + (x.offre ? "offre" : "a"), _quete: x.q.id };
@@ -223,10 +227,13 @@ export function compose(who, base0, ctx, place, creator) {
   }
   // les Effaceurs : jamais si l'artiste les a coupés ; pour l'artiste, seulement après les avoir rencontrés
   let sansEff = false; try { sansEff = localStorage.getItem("sx_incursions") === "off"; } catch (_) { /* rien */ }
-  const pool = EVENTS.filter((e) => e.host === who && e.where.includes(place) && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && (!e.need || e.need(m)) && !(e.ton && sansEff) && !(e.ton && e.effaceur && !peutVenir(m)) && !(m.ev || []).includes(e.id));
-  if (pool.length && Math.random() < (place === "station" ? 0.28 : 0.2)) {
+  const pool = EVENTS.filter((e) => e.host === who && e.where.includes(place) && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && (!e.need || e.need(m)) && !(e.ton && sansEff) && !(e.ton && e.effaceur && !peutVenir(m)) && !(m.ev || []).includes(e.id) && !(e.annuel && (m.evAn || {})[e.id] === new Date().getFullYear()));
+  // le jour d'une fête ou d'un anniversaire : il passe devant (presque toujours)
+  const fete = pool.filter((e) => e.date);
+  if (fete.length && Math.random() < 0.85) pool.splice(0, pool.length, ...fete);
+  if (pool.length && (fete.length || Math.random() < (place === "station" ? 0.28 : 0.2))) {
     const e = pool[Math.floor(Math.random() * pool.length)];
-    const mm = mem(); mm.ev = [e.id, ...(mm.ev || [])].slice(0, 6); if (e.ton && e.effaceur) mm.effVu = Date.now(); save(mm);
+    const mm = mem(); mm.ev = [e.id, ...(mm.ev || [])].slice(0, 6); if (e.ton && e.effaceur) mm.effVu = Date.now(); if (e.annuel) mm.evAn = { ...(mm.evAn || {}), [e.id]: new Date().getFullYear() }; save(mm);
     // une autre de l'Équipe qui intervient parle à l'oreillette, sauf si l'event dit qu'elles sont ensemble (ensemble: true)
     const s = merge(base, e.ensemble ? { ...e, nodes: Object.fromEntries(Object.entries(e.nodes).map(([k, n]) => [k, { ...n, ici: true }])) } : e, `ev_${e.id}_`, ctx);
     return { ...s, start: () => `ev_${e.id}_${e.start || "a"}`, _event: e.id };

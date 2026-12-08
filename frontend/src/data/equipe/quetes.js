@@ -21,7 +21,7 @@ const SAY_LIEUX = ["securite", "tour", "parametres"];
 
 export const QUETES = [
   // ================= 1. une dispute =================
-  { id: "cafe", type: "histoire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "chill-cat", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
+  { id: "cafe", type: "secondaire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "chill-cat", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei visse le même boulon depuis tout à l'heure. Il est vissé. Elle continue.*\n⟨Tu as¦Vous avez⟩ deux minutes ? C'est pas pour l'Atelier. C'est pour… Sayuri.", choices: [{ me: "Qu'est-ce qui se passe ?", go: "b" }, { me: "Pas maintenant, Rei.", go: "@start" }] },
@@ -72,7 +72,7 @@ export const QUETES = [
     ] },
 
   // ================= 3. la vitrine parfaite (Mina, et Inès qui ne supporte plus) =================
-  { id: "vitrine", type: "histoire", quand: "5 conversations avec Inès", recompense: { type: "theme", id: "glacier", souvenir: "Le vide de travers" }, titre: "La vitrine parfaite", resume: "Depuis le Marketplace, Mina a fait refaire la vitrine d'Inès onze fois à Punk. Inès n'en peut plus, et Mina voudrait ton avis.", need: (m) => t(m, "ines") >= 5,
+  { id: "vitrine", type: "secondaire", quand: "5 conversations avec Inès", recompense: { type: "theme", id: "glacier", souvenir: "Le vide de travers" }, titre: "La vitrine parfaite", resume: "Depuis le Marketplace, Mina a fait refaire la vitrine d'Inès onze fois à Punk. Inès n'en peut plus, et Mina voudrait ton avis.", need: (m) => t(m, "ines") >= 5,
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès a les bras croisés. Devant la vitrine, Punk déplace trois livres d'un centimètre, recule, attend. Son oreillette à elle grésille sans arrêt : la voix de Mina, depuis le Marketplace, qui suit tout sur la caméra.*\nOnze fois. Elle la lui a fait refaire onze fois depuis hier soir. Je compte.", choices: [{ me: "Pourquoi ?", go: "b" }, { me: "⟨Laisse¦Laissez⟩-la faire, Inès.", go: "b" }] },
@@ -97,7 +97,7 @@ export const QUETES = [
     ] },
 
   // ================= 4. le carnet noir (ouvre les poèmes de Rei) =================
-  { id: "carnet", type: "histoire", quand: "15 conversations avec Rei, 4 avec Inès, après les deux premières quêtes", recompense: { type: "fond", id: "anim-pluie", souvenir: "Objet trouvé n° 212" }, titre: "Le carnet noir", resume: "Rei a perdu un petit carnet. Il y a « des trucs dedans ». Et Mina range tout ce qui traîne…", need: (m) => t(m, "rei") >= 15 && t(m, "ines") >= 4 && fini(m, "cafe") && fini(m, "trois_heures"),
+  { id: "carnet", type: "secondaire", quand: "15 conversations avec Rei, 4 avec Inès, après les deux premières quêtes", recompense: { type: "fond", id: "anim-pluie", souvenir: "Objet trouvé n° 212" }, titre: "Le carnet noir", resume: "Rei a perdu un petit carnet. Il y a « des trucs dedans ». Et Mina range tout ce qui traîne…", need: (m) => t(m, "rei") >= 15 && t(m, "ines") >= 4 && fini(m, "cafe") && fini(m, "trois_heures"),
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "surprise", say: "*Rei a vidé tous ses tiroirs par terre. Elle est à quatre pattes dedans.*\n⟨T'as¦Vous avez⟩ pas vu un carnet ? Petit, noir, taché d'huile. Il était là. Il est toujours là.", choices: [{ me: "Qu'est-ce qu'il y a dedans ?", go: "b" }, { me: "Je ⟨t'aide¦vous aide⟩ à chercher.", go: "c" }] },
@@ -171,7 +171,7 @@ export const QUETES = [
     ] },
 
   // ================= 6. L'inspection (Mina contre Inès, et toi au milieu) =================
-  { id: "inspection", type: "histoire", quand: "10 conversations avec Inès, après « La vitrine parfaite »", recompense: { type: "album", id: "orient", souvenir: "Le rapport du Conseil" }, titre: "L'inspection", resume: "Le Conseil du Nexus inspecte la Station demain. Mina veut retirer des esquisses « qui font désordre ». Inès refuse. Elles te demandent d'arbitrer.", need: (m) => t(m, "ines") >= 10 && fini(m, "vitrine"),
+  { id: "inspection", type: "secondaire", quand: "10 conversations avec Inès, après « La vitrine parfaite »", recompense: { type: "album", id: "orient", souvenir: "Le rapport du Conseil" }, titre: "L'inspection", resume: "Le Conseil du Nexus inspecte la Station demain. Mina veut retirer des esquisses « qui font désordre ». Inès refuse. Elles te demandent d'arbitrer.", need: (m) => t(m, "ines") >= 10 && fini(m, "vitrine"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès est plantée devant une vitrine pleine d'esquisses : des pages raturées, des mains redessinées six fois, une tache de café.*\nMina veut retirer ça avant l'inspection de demain. « Ça fait désordre. » C'est le travail d'un artiste, pas du désordre.", choices: [{ me: "Quelle inspection ?", go: "b" }, { me: "Je vais lui parler.", go: "c" }] },

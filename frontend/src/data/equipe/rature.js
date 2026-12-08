@@ -14,6 +14,13 @@
 //   Lazare, une porte qui tienne enfin ; Silence, que plus personne n'ait mal ; Petit-Gris, sortir.
 //
 // Écriture : ils parlent bas, au présent, sans point d'exclamation. Ils ne menacent jamais directement : ils proposent.
+// Chacun a sa voix (vocabulaire, rythme, adresse) :
+//   Blanc-Seing  : tutoie ; mots simples, presque d'enfant ; des questions ; répète les mots comme pour les goûter ; douceur maternelle, et cruauté sans le savoir.
+//   Vesper       : vouvoie ; phrases longues, caressantes, ménagères (ranger, garder, à l'abri, sous verre) ; ne finit jamais sur une menace ; toujours aimable.
+//   Nemor        : vouvoie ; langue de bureau (dossier, référence, conforme, classé, procédure) ; phrases courtes, numérotées, « Question. » ; chiffres ; aucun affect, sauf quand un mot l'accroche.
+//   Lazare       : tutoie ; presque rien : des fragments de trois à six mots, des « … » ; une seule question à la fois ; tout est porte, attente, nuit.
+//   Silence      : tutoie, « petite », « petit » ; chuchote ; vocabulaire de reliure (fil, point, cahier, couture, dos) ; phrases qui s'arrêtent net, comme cousues ; croit soulager.
+//   Petit-Gris   : tutoie, « toi-là » ; parle comme un enfant qui joue (compter, cache-cache, « on joue ? ») ; rit au mauvais moment ; il a faim, et il ne sait pas s'arrêter. Il n'est pas inoffensif parce qu'il est petit.
 // Elles, chacune avec son passé : Sayuri tient les portes (sa mère), Rei protège (son père), Élise se sent responsable (les réseaux),
 // Inès se bat pour les noms (Alexandrie), Mina contrôle (Opale).
 
@@ -84,3 +91,12 @@ export const CRAINT_COURT = {
 
 // quand on délaisse sa Station : Vesper mange les heures qu'on n'y a pas passées
 export const ABSENCE = "{j} jours sans vous, ici. Toutes ces heures, personne ne les a prises. *Elle soulève une cloche de verre. Dessous, une heure de vous, qui ne bouge plus.* Alors je les ai gardées.";
+
+// quand on leur a cédé dans un débat, ils s'en souviennent en revenant (ils ne l'oublient jamais, eux)
+export const RAPPEL = {
+  collectionneuse: "Bonsoir. La dernière fois, vous m'avez presque donné vos heures. *Elle soulève une cloche de verre, vide.* Je vous ai gardé une place.",
+  archiviste: "Dossier rouvert. La dernière fois, vous m'avez donné raison. Procédons.",
+  chapeau: "… *Il touche le bord de son chapeau.* Ta porte. Tu l'avais fermée. Pour moi.",
+  relieur: "Tu m'as dit que personne ne te lisait. *Le fil se tend, doucement.* Je suis revenu t'en soulager.",
+  sans_signature: "Tu as dit que ce serait reposant. *Le voile s'incline.* Je suis venue te chercher.",
+};

@@ -144,6 +144,25 @@
         b: { who: "mina", expr: "serieuse", say: "« Coursive douze, l'ascenseur qui grince, à gauche après le distributeur cassé. Attention à la marche quatre. Six minutes. »\n*Elle lui tend un plan, déjà imprimé.*", next: "c" },
         c: { who: "mina", expr: "sourire", say: "*à vous :* « Je connais tous les chemins. Je les ai parcourus pendant le Grand Noir, et je les ai tous notés depuis. On ne se perd plus, ici. Je m'en assure. »", next: "@start" },
       } },
+      // ---------------- les Effaceurs du Black Gate, hors des Stations (rares ; coupés si « Jamais » dans Paramètres › Équipe) ----------------
+      { id: "bg_vesper_mkt", titre: "Toutes les Stations se ressemblent", ton: "mystere", host: "mina", where: ["mkt"], nodes: {
+        a: { who: "collectionneuse", expr: "neutre", say: "*La bulle de Mina se fige au milieu d'un mot. Une autre voix, douce, polie, prend sa place.*\nVous cherchez encore ? Toutes ces Stations… elles se ressemblent tellement. Vous n'avez pas le temps de toutes les voir. Laissez-moi choisir pour vous. Une seule. Toujours la même. Ce sera plus reposant.", choices: [
+          { me: "Non. Je veux choisir moi-même.", go: "b" },
+          { me: "C'est vrai que c'est beaucoup…", go: "c" },
+        ] },
+        b: { who: "collectionneuse", expr: "neutre", say: "*Un sourire qui ne tient à rien.*\nComme vous voudrez. Vous perdrez votre temps. Je le ramasserai.", next: "d" },
+        c: { who: "mina", expr: "serieuse", say: "*La voix de Mina revient d'un coup, très nette.*\n« Non. Ce n'est jamais trop. Une Station qu'on ne visite pas s'éteint, et c'est elle qui en profite. » *un temps* Pardon. Je vous montre trois Stations au hasard. Ce sera vous qui choisirez.", next: "d" },
+        d: { who: "mina", expr: "neutre", say: "*Mina redresse sa veste. Ses mains tremblent un tout petit peu.*\nVesper. La Collectionneuse. Elle range les gens comme moi je range les étiquettes. *un temps* Allez voir une Station que vous ne connaissez pas. C'est ce qu'elle déteste le plus.", next: "@start" },
+      } },
+      { id: "bg_nemor_shop", titre: "L'ancien directeur", ton: "mystere", host: "elise", where: ["shop"], nodes: {
+        a: { who: "archiviste", expr: "neutre", say: "*Un bruit de tampon sur le comptoir. Une voix d'employé, polie, sans couleur.*\nBonjour, Élise. Référence 4011-B. Vous fabriquez toujours des outils qui gardent les noms. Inefficace. Coûteux. Non conforme.", next: "b" },
+        b: { who: "elise", expr: "serieuse", say: "*Élise pose sa tasse. Elle ne hausse pas la voix.*\nNemor. Les machines qu'on a construites ensemble ont tout mangé et n'ont rien créé. Celles-ci rendent du temps. *à toi, sans le quitter des yeux :* Achète ce que tu veux, ou rien. Mais regarde-les bien : elles portent ton nom.", next: "c" },
+        c: { who: "archiviste", expr: "neutre", say: "Question pour le client. Ces outils vous aident à créer. Mais à créer quoi, que cent mille autres n'ont pas déjà fait ? *un temps* Classé.", choices: [
+          { me: "Quelque chose qui est à moi.", go: "d" },
+          { me: "Je ne sais pas encore. C'est justement pour ça.", go: "d" },
+        ] },
+        d: { who: "elise", expr: "sourire", say: "*Le tampon s'est tu. Élise respire.*\nIl part toujours quand on lui répond ça. Il ne sait pas classer « à moi ». *Elle te tend une tasse de jasmin.* Reste un peu. Il fait froid, après lui.", next: "@start" },
+      } },
     ],
   };
 })();

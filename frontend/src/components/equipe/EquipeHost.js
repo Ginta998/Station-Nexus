@@ -1,3 +1,6 @@
+import { getTour } from "@/lib/api";
+import { mem as memV, memSave as memSaveV } from "@/components/equipe/memoire";
+import { TYPES_QUETE } from "@/lib/questTypes";
 import { noterMission } from "@/lib/missions";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -38,6 +41,9 @@ export default function EquipeHost() {
   }, [sfx]);
   // les missions du public : les œuvres ouvertes, les jours de visite
   useEffect(() => { if (isAdmin) return; noterMission("jour"); const o = (pathname.match(/^\/oeuvre\/([^/?#]+)/) || [])[1]; if (o) noterMission("vue", o); }, [pathname, isAdmin]);
+  // la vie de la Station en vrai (abonnés, commentaires, nouveaux comptes) : elle fait reculer le Black Gate (lib/vitalite.js)
+  const { data: tourVie } = useQuery({ queryKey: ["tour"], queryFn: getTour, enabled: !!isAdmin, staleTime: 10 * 60e3, retry: 0 });
+  useEffect(() => { if (!tourVie) return; const mm = memV(); mm.sout = (tourVie.abonnes_news || 0) + (tourVie.commentaires || 0) + 2 * (tourVie.comptes_7j || 0); memSaveV(mm); }, [tourVie]);
   const who = whoOf(pathname, ctxKey); const m = EQUIPE[who];
   const creator = !!isAdmin;
   const quest = useQuest(who, "station", creator, open);
@@ -71,7 +77,7 @@ export default function EquipeHost() {
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } open ? close() : setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
         <Visage who={open && mood.par ? mood.par : who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />
         {!open && <span className="eqh-dot" aria-hidden="true" />}
-        {!open && quest && <span className="eq-quest" title="Elle a besoin de toi" aria-label="Une quête">!</span>}
+        {!open && quest && <span className="eq-quest" style={{ "--qt": TYPES_QUETE[quest]?.couleur }} title={`Quête ${TYPES_QUETE[quest]?.nom.toLowerCase() || ""}`} aria-label={`Une quête : ${TYPES_QUETE[quest]?.nom || ""}`}>!</span>}
       </button>
     </div>
   );
