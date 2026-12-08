@@ -1,6 +1,22 @@
 {
- "version": "1.5.0",
+ "version": "1.5.1",
  "patches": [
+  {
+   "v": "1.5.1",
+   "date": "2026-12-08",
+   "title": "Le monde de l'Effacement : l'Équipe a une histoire, des secrets, et elles se parlent",
+   "groups": {
+    "Nouveau": [
+     "L'Équipe vit dans le monde de l'Effacement : les artistes ont perdu leur nom, beaucoup de gens le goût de l'art, et les Stations sont devenues des sanctuaires où une œuvre garde le nom de celle ou celui qui l'a faite.",
+     "Douze scènes secrètes, écrites comme des plans de film, qui se débloquent avec le temps (la gravure dans l'armure, la clé au ruban rouge, le ciel sous la bâche, le ticket noir…). La progression suit ton compte d'un appareil à l'autre.",
+     "Les events croisés : de temps en temps, une autre de l'Équipe entre dans la bulle (Sayuri qui gronde Rei pour ses clés à molette, Mina qui amène des visiteurs à Inès, le thé du jeudi…). Vingt-cinq events, plus fréquents dans la Station publique.",
+     "Tour de contrôle › Équipe : la présentation des cinq, tous les secrets et events à lire ou rejouer, et l'atelier d'écriture : chaque réplique peut être réécrite, elle remplace l'originale partout."
+    ],
+    "Amélioré": [
+     "Les répliques des cinq réécrites en style sakuga : des gestes et des détails qui se filment, au présent, le sombre seulement suggéré."
+    ]
+   }
+  },
   {
    "v": "1.5.0",
    "date": "2026-12-08",
