@@ -1,7 +1,7 @@
 (() => {
 const REI = { sourire: "__REI_SOURIRE__", heureuse: "__REI_HEUREUSE__", surprise: "__REI_SURPRISE__", serieuse: "__REI_SERIEUSE__", neutre: "__REI_NEUTRE__" }, MINA = "__MINA__";
 const POSTERS = __POSTERS__;
-const I = { son: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>', muet: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>', tampon: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18"/>', ok: '<path d="m5 12 5 5 9-10"/>', non: '<path d="M6 6l12 12M18 6 6 18"/>', maison: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', arrivee: '<path d="M3 19h18"/><path d="M4 9l3 1 2-4 2 1-1 4 6 2c1.5.5 2 2 1 3l-15-4z"/>', reglage: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>', oeil: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', plume: '<path d="M20 4c-6 0-12 5-13 13l-3 3"/><path d="M7 17c5-1 9-4 11-9"/>', rideau: '<path d="M4 3h16"/><path d="M6 3c0 6 2 10 5 18"/><path d="M18 3c0 6-2 10-5 18"/>', mains: '<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5"/><path d="M10 10V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7s-5-2-6.5-4.5L2.8 14a1.5 1.5 0 0 1 2.4-1.8L7 14"/>', cadenas: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', avion: '<path d="M2 16l20-8-20-8 4 8-4 8z" transform="translate(0 4)"/>', lettre: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', etoile: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', boite: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>', monde: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', lien: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', livre: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/>' };
+const I = { plus: '<path d="M12 5v14M5 12h14"/>', son: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>', muet: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>', tampon: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18"/>', ok: '<path d="m5 12 5 5 9-10"/>', non: '<path d="M6 6l12 12M18 6 6 18"/>', maison: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', arrivee: '<path d="M3 19h18"/><path d="M4 9l3 1 2-4 2 1-1 4 6 2c1.5.5 2 2 1 3l-15-4z"/>', reglage: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>', oeil: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', plume: '<path d="M20 4c-6 0-12 5-13 13l-3 3"/><path d="M7 17c5-1 9-4 11-9"/>', rideau: '<path d="M4 3h16"/><path d="M6 3c0 6 2 10 5 18"/><path d="M18 3c0 6-2 10-5 18"/>', mains: '<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5"/><path d="M10 10V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7s-5-2-6.5-4.5L2.8 14a1.5 1.5 0 0 1 2.4-1.8L7 14"/>', cadenas: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', avion: '<path d="M2 16l20-8-20-8 4 8-4 8z" transform="translate(0 4)"/>', lettre: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', etoile: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', boite: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>', monde: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', lien: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', livre: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/>' };
 /* ---- les sons : le pack Crépuscule (Atelier Magicae), joués en Web Audio, coupables ---- */
 const SONS = __SONS__;
 let AC = null, muet = false; const BUF = {};
@@ -66,8 +66,15 @@ function dire(t, e = "sourire") { $("#reiImg").src = REI[e] || REI.sourire; clea
 
 /* ---- le passeport, objet Codex ---- */
 const EMB = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><ellipse cx="50" cy="50" rx="16" ry="40"/><path d="M10 50h80M16 30h68M16 70h68"/></svg>';
-const passObj = () => `<span class="pp cxt-${P.cx}"><span class="plat"><i class="k a"></i><i class="k b"></i><i class="k c"></i><i class="k d"></i><i class="vent"></i><span class="em">${EMB}</span><span class="plaque"><b>PASSEPORT</b><small>NEXUS · ${nPass()}</small></span><i class="fente"></i><i class="rf"></i></span><i class="lame"></i></span>`;
-const miniPP = () => `<span class="pp mini cxt-${P.cx}"><span class="plat"><i class="k a"></i><i class="k b"></i><i class="k c"></i><i class="k d"></i><span class="em">${EMB}</span></span></span>`;
+// la photo et l'image du passeport : un fichier importé (réduit et gardé dans ce navigateur) ou une image de la Station (« p:2 »)
+const srcImg = (v) => (!v ? "" : v.startsWith("p:") ? img(+v.slice(2)) : v);
+const couv = () => (P.couv ? `<i class="couv" style="background-image:url(${srcImg(P.couv)})"></i>` : "");
+const photo = () => (P.photo ? `<span class="ph" style="background-image:url(${srcImg(P.photo)})" role="img" aria-label="Ta photo"></span>` : `<span class="ph">T</span>`);
+function reduire(file, max, fin) {
+  const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); fin(c.toDataURL("image/jpeg", 0.82)); }; im.onerror = () => toast("Cette image ne s'ouvre pas"); im.src = r.result; }; r.readAsDataURL(file);
+}
+const passObj = () => `<span class="pp cxt-${P.cx}${P.couv ? " avec-couv" : ""}"><span class="plat">${couv()}<i class="k a"></i><i class="k b"></i><i class="k c"></i><i class="k d"></i><i class="vent"></i><span class="em">${EMB}</span><span class="plaque"><b>PASSEPORT</b><small>NEXUS · ${nPass()}</small></span><i class="fente"></i><i class="rf"></i></span><i class="lame"></i></span>`;
+const miniPP = () => `<span class="pp mini cxt-${P.cx}${P.couv ? " avec-couv" : ""}"><span class="plat">${couv()}<i class="k a"></i><i class="k b"></i><i class="k c"></i><i class="k d"></i><span class="em">${EMB}</span></span></span>`;
 // la signalétique : toujours les mêmes quatre panneaux, celui où l'on est s'allume
 function mini() { const ou = { accueil: "accueil", voyager: "voyager", fiche: "voyager", visite: "voyager", inviter: "inviter", passeport: "passeport" }[vue];
   $("#panneaux").innerHTML = [["accueil", "Terminal", ic("maison")], ["voyager", "Départs", ic("avion")], ["inviter", "Arrivées", ic("arrivee")], ["passeport", "Passeport", miniPP()]].map(([k, t, i]) => `<button class="pn${ou === k ? " on" : ""}" data-go="${k}" aria-current="${ou === k ? "page" : "false"}">${i}<span>${t}</span>${k === "inviter" && P.file.length ? `<b class="pastille">${P.file.length}</b>` : ""}</button>`).join(""); }
@@ -118,7 +125,7 @@ function carteEmb(s, v, titre = "Carte d'embarquement", cls = "") {
   return `<div class="carte ${cls}" id="carte"><div class="g"><div class="w">${avs(s)}<div><small>${esc(titre)}</small><b>${esc(s.nom)}</b></div></div>
     <div><small>Passager</small><span>Toi</span></div><div><small>Porte</small><span>${s.porte}</span></div><div><small>Visa</small><span>${NOMV[v.niveau]}</span></div>
     <div><small>Validité</small><span>${v.duree === "resident" ? "Résident" : v.fin ? mot(reste(v)) : esc(du(v.duree)[1])}</span></div><div><small>Hôte</small><span>${esc(s.art)}</span></div><div><small>Passeport</small><span style="font:700 11px JetBrains Mono,monospace">${nPass()}</span></div></div>
-    <div class="souche"><div><small>Embarquement</small><span style="font:700 22px var(--fd)">${s.porte}</span></div><div class="code"></div></div></div>`;
+    <div class="souche"><div><small>${cls.includes("mini") ? "Porte" : "Embarquement"}</small><span style="font:700 22px var(--fd)">${s.porte}</span></div><div class="code"></div></div></div>`;
 }
 
 /* ---- l'entrée : tu veux voyager ou inviter ? ---- */
@@ -127,7 +134,7 @@ function accueil() {
   dire(exp ? `Bienvenue au terminal ! Au fait, ton visa pour ${exp.nom} expire dans ${mot(reste(P.visas[exp.id]))}. Tu veux voyager, ou inviter quelqu'un ?` : att ? `Bienvenue au terminal ! ${att} artiste${att > 1 ? "s" : ""} attend${att > 1 ? "ent" : ""} à ton guichet. Tu veux voyager, ou inviter quelqu'un ?` : "Bienvenue au terminal ! Tu veux voyager, ou inviter quelqu'un ?", "sourire");
   $("#vue").innerHTML = `<div class="portes">
     <button class="porte" data-go="voyager"><span class="obj">${passObj()}</span><span><b>Je veux voyager</b><small>Visiter la Station d'un autre artiste : demander un visa, se faire valider, embarquer.</small></span></button>
-    <button class="porte" data-go="inviter"><span class="obj"><span style="width:min(100%,340px)">${carteEmb({ nom: "Ta Station", art: "Toi", porte: "A01", th: "neon", id: "toi" }, { niveau: "ensemble", duree: "30j" }, "Invitation", "mini")}</span></span><span><b>J'invite quelqu'un</b><small>Ouvrir ta Station à un artiste, valider les demandes, choisir ce que personne ne voit.${att ? ` <span class="tag">${att} en attente</span>` : ""}</small></span></button>
+    <button class="porte" data-go="inviter"><span class="obj"><span style="width:min(100%,340px)">${carteEmb({ nom: "Ta Station", art: "Toi", porte: "A01", th: "neon", id: "toi" }, { niveau: "regard", duree: "30j" }, "Invitation", "mini")}</span></span><span><b>J'invite quelqu'un</b><small>Ouvrir ta Station à un artiste, valider les demandes, choisir ce que personne ne voit.${att ? ` <span class="tag">${att} en attente</span>` : ""}</small></span></button>
   </div>`;
 }
 
@@ -151,6 +158,17 @@ const PORTES = { hote: ["Tes œuvres", "T'écrire", "Tes coulisses", "Créer ave
 const PIC = ["oeil", "plume", "rideau", "mains"];
 const COURT = { "24h": "24 h", "7j": "7 jours", "30j": "30 jours", resident: "Résident" };
 const finDe = (d, depuis = now()) => { const ms = du(d)[2]; return ms ? new Date(depuis + ms).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "sans limite"; };
+const phDuree = (d) => (d === "resident" ? "Sans limite, jusqu'à ce que le visa soit retiré." : "Jusqu'au " + finDe(d) + ".");
+// change le visa affiché sans rien recharger : les portes s'ouvrent ou se ferment, le texte suit
+function majVisa(w, o) {
+  if (!w) return; const r = rg(o.niveau);
+  $$(".pa", w).forEach((p, i) => { const ouv = i <= r, avant = p.classList.contains("ouverte"); p.classList.toggle("ouverte", ouv); p.setAttribute("aria-checked", String(i === r)); if (ouv !== avant) { $(".arche", p).innerHTML = ic(ouv ? PIC[i] : "cadenas"); p.classList.remove("bouge"); void p.offsetWidth; p.classList.add("bouge"); } });
+  $(".vnom", w).textContent = NOMV[o.niveau];
+  const ph = $$(".vph", w); ph[0].textContent = phrase(o.qui, o.niveau, o.cote); if (ph[1]) ph[1].textContent = phDuree(o.duree);
+  $$(".vd button", w).forEach((b) => b.classList.toggle("on", b.dataset.d === o.duree));
+  $$(".vdl dd", w).forEach((dd, i) => { if (o.champs[i]) dd.textContent = o.champs[i][1]; });
+  son("hover", { rate: 1 + r * 0.15, gain: 0.18 });
+}
 const phrase = (qui, niv, cote) => { const r = rg(niv), L = cote === "hote" ? ["voir tes œuvres", "te laisser des notes", "voir tes brouillons et travaux en cours", "créer avec toi sur la table commune"] : ["voir ses œuvres", "lui laisser des notes", "voir ses brouillons et travaux en cours", "créer avec elle ou lui sur la table commune"]; const t = L.slice(0, r + 1); return `${qui} ${qui === "Tu" ? "pourras" : "pourra"} ${t.length > 1 ? t.slice(0, -1).join(", ") + " et " + t.at(-1) : t[0]}.`; };
 // le visa, modifiable ou non : { cote: "hote"|"voy", titre, champs:[[k,v]], niveau, duree, edit, demande:{niveau,duree}, qui }
 function visaCodex(o) {
@@ -161,7 +179,7 @@ function visaCodex(o) {
     <div class="vt"><h3>${esc(o.titre)}</h3><span class="vnom">${NOMV[o.niveau]}</span></div>
     <dl class="vdl">${o.champs.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     <p class="vlab">Accès${o.edit ? " · touche une porte" : ""}</p>${portes}<p class="vph">${esc(phrase(o.qui, o.niveau, o.cote))}</p>
-    <p class="vlab">Durée</p>${durees}<p class="vph">${o.duree === "resident" ? "Sans limite, jusqu'à ce que le visa soit retiré." : "Jusqu'au " + finDe(o.duree) + "."}</p>
+    <p class="vlab">Durée</p>${durees}<p class="vph">${phDuree(o.duree)}</p>
     ${o.bas || ""}</div></div></div>`;
 }
 
@@ -180,15 +198,16 @@ function fiche(id) {
     dire(`Ta demande attend le sceau de ${s.art}. Je te préviens dès qu'il arrive.`, "neutre"); }
   else {
     corps = `${v && v.statut === "refuse" ? `<p class="note">${esc(s.art)} avait refusé ta dernière demande. Tu peux réessayer.</p>` : ""}
-      ${visaCodex({ cote: "voy", titre: "Demande de visa · " + s.nom, champs: [["Titulaire", "Toi"], ["Hôte", s.art]], niveau: cv.niveau, duree: cv.duree, edit: true, qui: "Tu",
-        bas: `<details class="mot"><summary>Ajouter un mot pour ${esc(s.art)}</summary><textarea class="in" id="mot" maxlength="300" placeholder="Pourquoi tu aimerais venir">${esc(cv.mot)}</textarea></details>` })}
+      <div id="vx">${visaCodex({ cote: "voy", titre: "Demande de visa · " + s.nom, champs: [["Titulaire", "Toi"], ["Hôte", s.art]], niveau: cv.niveau, duree: cv.duree, edit: true, qui: "Tu",
+        bas: `<details class="mot"><summary>Ajouter un mot pour ${esc(s.art)}</summary><textarea class="in" id="mot" maxlength="300" placeholder="Pourquoi tu aimerais venir">${esc(cv.mot)}</textarea></details>` })}</div>
       <div class="row" style="justify-content:flex-end"><button class="btn" data-a="demander">Envoyer la demande</button></div>`;
     dire(`Remplis ton visa pour ${s.nom} : chaque porte en ouvre une de plus. C'est ${s.art} qui valide.`, "surprise"); }
   $("#vue").innerHTML = `${retour("← Les départs", "voyager")}
     <article class="panel fiche"><div class="ban" style="background-image:url(${img(s.ban)})"></div><div class="tete">${avs(s)}<div style="flex:1;min-width:0"><h2>${esc(s.nom)}</h2><small class="muted">${esc(s.art)} · ${esc(s.genre)} · thème ${TH[s.th][0]}</small></div><button class="chip${suivi ? " on" : ""}" data-a="suivre" style="display:inline-flex;gap:6px;align-items:center">${ic("etoile")} ${suivi ? "Suivie" : "Suivre"}</button></div><div class="pad">${corps}</div></article>`;
   const m = $("#mot"); if (m) m.oninput = (e) => { cv.mot = e.target.value; };
   $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.n) { cv.niveau = b.dataset.n; return fiche(id); } if (b.dataset.d) { cv.duree = b.dataset.d; return fiche(id); }
+    const oV = () => ({ cote: "voy", champs: [["Titulaire", "Toi"], ["Hôte", s.art]], niveau: cv.niveau, duree: cv.duree, qui: "Tu" });
+    if (b.dataset.n) { cv.niveau = b.dataset.n; return majVisa($("#vx"), oV()); } if (b.dataset.d) { cv.duree = b.dataset.d; return majVisa($("#vx"), oV()); }
     const a = b.dataset.a;
     if (a === "suivre") { const i = P.suivis.indexOf(id); i < 0 ? P.suivis.push(id) : P.suivis.splice(i, 1); save(); toast(i < 0 ? `Tu suis ${s.nom} : ses nouveautés iront dans ta bibliothèque` : "Tu ne suis plus cette Station"); fiche(id); }
     if (a === "demander") { P.visas[id] = { niveau: cv.niveau, duree: cv.duree, statut: "demande", d: now() }; cv.mot = ""; save(); toast(`Demande envoyée à ${s.art}`); fiche(id); }
@@ -247,8 +266,9 @@ function visite({ id, o, arrive }) {
   else { const T = [...s.table, ...(P.table[id] || []).map((t) => ["Toi", t, 1])]; corps = `<div class="postits">${T.map((t) => `<div class="postit${t[2] ? " moi" : ""}"><b>${esc(t[0])}</b>${esc(t[1])}</div>`).join("") || '<p class="muted">La table est vide.</p>'}</div><label class="f" style="margin-top:14px">Une idée à poser sur la table<textarea class="in" id="tt" maxlength="300" style="min-height:70px"></textarea></label><div class="row" style="margin-top:10px"><button class="btn" data-a="poser">Poser sur la table</button></div>`; }
   $("#vue").innerHTML = `<div class="row retour"><button class="btn ghost sm" data-go="voyager">← Revenir au terminal</button><span class="small muted">Visa ${NOMV[v.niveau]} · ${mot(reste(v))}</span></div>
     <article class="visite" data-th="${s.th}"><div class="ban" style="background-image:url(${img(s.ban)})"></div><div class="tete">${avs(s)}<div><p class="k">${arrive ? "Bienvenue sur" : "Tu visites"}</p><h2>${esc(s.nom)}</h2><small class="muted">${esc(s.art)} · ${esc(s.genre)}</small></div></div>
-    <nav class="onglets">${ONG.map((x) => `<button class="chip${x[0] === o ? " on" : ""}${r >= x[3] ? "" : " ferme"}" data-o="${x[0]}">${ic(r >= x[3] ? x[2] : "cadenas")}${x[1]}</button>`).join("")}</nav><div class="corps">${corps}</div></article>`;
-  dire(arrive ? "T'es arrivé·e ! La Station s'affiche dans son propre thème. Les portes avec un cadenas, ton visa ne les ouvre pas." : ouvert ? { oeuvres: `Ce que ${s.art} montre aux visiteurs.`, ecrire: `Ta note arrive dans la boîte de ${s.art}.`, coulisses: "Ce qui n'est pas encore sorti. Motus !", ensemble: "Ce que vous préparez ensemble." }[o] : `Fermé pour ton visa. Je peux demander plus d'accès à ${s.art}.`, arrive ? "heureuse" : ouvert ? "sourire" : "serieuse");
+    <nav class="onglets">${ONG.map((x) => `<button class="og${x[0] === o ? " on" : ""}${r >= x[3] ? "" : " ferme"}" data-o="${x[0]}">${ic(r >= x[3] ? x[2] : "cadenas")}<span>${x[1]}${r >= x[3] ? "" : `<small>Visa ${NOMV[NIV[x[3]][0]]}</small>`}</span></button>`).join("")}</nav><div class="corps">${corps}</div></article>`;
+  const fermesV = ONG.filter((x) => r < x[3]).map((x) => "« " + x[1] + " »");
+  dire(arrive ? `Bienvenue chez ${s.art} ! Ton visa ${NOMV[v.niveau]} t'ouvre ${ONG.filter((x) => r >= x[3]).map((x) => "« " + x[1] + " »").join(" et ")}.${fermesV.length ? ` Pour ${fermesV.join(" et ")}, il faut un visa plus grand.` : ""}` : ouvert ? { oeuvres: `Ce que ${s.art} montre aux visiteurs.`, ecrire: `Ta note arrive dans la boîte de ${s.art}.`, coulisses: "Ce qui n'est pas encore sorti. Motus !", ensemble: "Ce que vous préparez ensemble." }[o] : `Fermé pour ton visa. Je peux demander plus d'accès à ${s.art}.`, arrive ? "heureuse" : ouvert ? "sourire" : "serieuse");
   $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.o) return visite({ id, o: b.dataset.o });
     const a = b.dataset.a;
@@ -260,45 +280,70 @@ function visite({ id, o, arrive }) {
 }
 
 /* ---- inviter : les arrivées ---- */
-const ci = { qui: "", niveau: "regard", duree: "7j" }; let sous = "guichet", journalDe = -1;
+const ci = { qui: "", niveau: "regard", duree: "7j" }; let journalDe = -1;
+const ZONES = [["born", "Born X Burn", "monde"], ["sam", "S.A.M", "monde"], ["inbox", "Mes brouillons", "boite"], ["manu", "Mes manuscrits", "livre"]];
+const mini4 = (niv) => `<span class="mini4">${PIC.map((p, k) => `<i class="${k <= rg(niv) ? "on" : ""}">${ic(p)}</i>`).join("")}</span>`;
+// les Arrivées : une seule page, de haut en bas : ce qui t'attend, qui est chez toi, le reste replié
 function inviter() {
-  const Z = [["born", "Born X Burn", "monde"], ["sam", "S.A.M", "monde"], ["inbox", "Mes brouillons", "boite"], ["manu", "Mes manuscrits", "livre"]];
-  const SO = [["guichet", "Au guichet", P.file.length], ["chez", "Chez toi", P.venus.length], ["inviter", "Inviter", 0], ["ferme", "Fermé à tous", 0]];
-  let corps = "";
-  if (sous === "guichet") { dire(P.file.length ? `${P.file.length} demande${P.file.length > 1 ? "s" : ""}. « Valider » ouvre le visa : tu le relis, tu ajustes, tu valides.` : "Personne au guichet.", P.file.length ? "surprise" : "neutre");
-    corps = P.file.map((x, i) => { const s = sOf(x.id), r = rg(x.niveau); return `<article class="dem">${avs(s, x.nom)}<div class="dem-c"><p><b>${esc(x.nom)}</b> <span class="muted">· ${esc(s.nom)}</span></p><q>${esc(x.msg)}</q>
-      <p class="dem-v"><span class="mini4">${PIC.map((p, k) => `<i class="${k <= r ? "on" : ""}">${ic(p)}</i>`).join("")}</span><span class="nw">${NOMV[x.niveau]} · ${COURT[x.duree]}</span></p>
-      <div class="row"><button class="btn" data-i="${i}" data-a="tamp">${ic("tampon")}Valider</button><button class="lien-btn" data-i="${i}" data-a="refus">Refuser</button></div></div></article>`; }).join("") || '<p class="note">Aucune demande en attente.</p>'; }
-  if (sous === "chez") { dire(P.venus.length ? "Qui est chez toi, ce qu'il peut faire, ce qu'il a consulté. Tu peux retirer un visa à tout moment." : "Personne chez toi pour l'instant.", "serieuse");
-    corps = P.venus.map((x, i) => { const s = sOf(x.id) || ST[2], r = rg(x.niveau); return `<article class="dem">${avs(s, x.nom)}<div class="dem-c"><p><b>${esc(x.nom)}</b> <span class="muted">· ${esc(s.nom)}</span></p>
-      <p class="dem-v"><span class="mini4">${PIC.map((p, k) => `<i class="${k <= r ? "on" : ""}">${ic(p)}</i>`).join("")}</span>${NOMV[x.niveau]} · ${x.fin ? "encore " + mot(x.fin - now()) : "résident"}</p>
+  const nf = P.file.length, nv = P.venus.length;
+  dire(nf ? `${nf} artiste${nf > 1 ? "s" : ""} attend${nf > 1 ? "ent" : ""} ta réponse. « Valider » ouvre son visa : tu le relis, tu ajustes, tu valides.` : nv ? `Personne n'attend. ${nv} artiste${nv > 1 ? "s sont" : " est"} chez toi en ce moment.` : "Personne n'attend et personne n'est chez toi. Tu peux inviter quelqu'un.", nf ? "surprise" : "sourire");
+  const attente = P.file.map((x, i) => { const s = sOf(x.id); return `<article class="dem">${avs(s, x.nom)}<div class="dem-c"><p><b>${esc(x.nom)}</b> <span class="muted">· ${esc(s.nom)}</span></p><q>${esc(x.msg)}</q>
+      <p class="dem-v">${mini4(x.niveau)}<span class="nw">Demande un visa ${NOMV[x.niveau]} · ${COURT[x.duree]}</span></p>
+      <div class="row"><button class="btn" data-i="${i}" data-a="tamp">${ic("tampon")}Valider</button><button class="lien-btn" data-i="${i}" data-a="refus">Refuser</button></div></div></article>`; }).join("");
+  const chez = P.venus.map((x, i) => { const s = sOf(x.id) || ST[2]; return `<article class="dem">${avs(s, x.nom)}<div class="dem-c"><p><b>${esc(x.nom)}</b> <span class="muted">· ${esc(s.nom)}</span></p>
+      <p class="dem-v">${mini4(x.niveau)}<span class="nw">Visa ${NOMV[x.niveau]} · ${x.fin ? "encore " + mot(x.fin - now()) : "résident"}</span></p>
       ${journalDe === i ? `<ol class="journal">${(x.vu || []).map((j) => `<li><small>${quand(j.d)}</small> ${esc(j.t)}</li>`).join("") || "<li>Rien consulté pour l'instant.</li>"}</ol>` : ""}
-      <div class="row"><button class="btn ghost sm" data-i="${i}" data-a="journal">${journalDe === i ? "Masquer" : "Ce qu'il a consulté"}</button><button class="btn sm" data-i="${i}" data-a="retirer">Retirer le visa</button><button class="lien-btn" data-i="${i}" data-a="bloquer">Bloquer</button></div></div></article>`; }).join("") || '<p class="note">Personne chez toi.</p>';
-    corps += `<h2 style="margin:22px 0 10px">Notes reçues</h2>${P.recues.map((n) => `<div class="ligne">${ic("plume")}<span><b>${esc(n.de)}</b><br>${esc(n.t)}</span><small class="muted">${quand(n.d)}</small></div>`).join("") || '<p class="muted">Pas encore de note.</p>'}`;
-    if (P.bloques.length) corps += `<h2 style="margin:22px 0 10px">Bloqués</h2>${P.bloques.map((n, i) => `<div class="ligne">${ic("non")}<span>${esc(n)}<br><small class="muted">Ses demandes ne t'arrivent plus.</small></span><button class="btn ghost sm" data-k="${i}" data-a="debloquer">Débloquer</button></div>`).join("")}`; }
-  if (sous === "inviter") { dire("Invite un artiste : écris son nom, ouvre les portes que tu veux, choisis la durée.", "sourire");
-    corps = `<input class="in" id="qui" list="amis" value="${esc(ci.qui)}" placeholder="Qui invites-tu ? (son nom ou sa Station)" style="margin-bottom:12px"><datalist id="amis">${AMIS.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
-      ${visaCodex({ cote: "hote", titre: "Invitation · Ta Station", champs: [["Pour", ci.qui.trim() || "…"]], niveau: ci.niveau, duree: ci.duree, edit: true, qui: ci.qui.trim() || "Ton invité" })}
-      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-a="lien">${ic("lien")}Copier un lien</button><button class="btn" data-a="inviter">${ic("lettre")}Envoyer l'invitation</button></div>
-      ${P.invits.map((x, i) => `<div class="ligne" style="margin-top:8px">${ic("lettre")}<span><b>${esc(x.nom)}</b><br><small class="muted">${NOMV[x.niveau]} · ${COURT[x.duree]} · ${x.statut === "acceptee" ? "a accepté" : "envoyée le " + quand(x.d)}</small></span>${x.statut === "envoyee" ? `<button class="btn sm ghost" data-j="${i}" data-a="accepte">Essai : accepte</button>` : '<span class="tag" style="--c:#3ddc84">Acceptée</span>'}</div>`).join("")}`; }
-  if (sous === "ferme") { dire("Ce que tu fermes ici reste fermé à tout le monde, même avec un visa Collaborateur.", "serieuse");
-    corps = Z.map(([k, n, i]) => `<button class="zone${P.mask.includes(k) ? " ferme" : ""}" data-z="${k}" aria-pressed="${P.mask.includes(k)}">${ic(i)}<span>${esc(n)}</span><em>${P.mask.includes(k) ? "Fermé" : "Ouvert"}</em></button>`).join(""); }
-  $("#vue").innerHTML = `<div class="seg glass sous" role="tablist">${SO.map(([k, t, n]) => `<button role="tab" class="${sous === k ? "on" : ""}" data-so="${k}">${t}${n ? `<span class="n">${n}</span>` : ""}</button>`).join("")}</div><div class="sousvue">${corps}</div>`;
-  const qi = $("#qui"); if (qi) qi.oninput = (e) => { ci.qui = e.target.value; const p = $$(".visa .vdl dd")[0], ph = $$(".visa .vph")[0]; if (p) p.textContent = ci.qui.trim() || "…"; if (ph) ph.textContent = phrase(ci.qui.trim() || "Ton invité", ci.niveau, "hote"); };
+      <div class="row"><button class="btn ghost sm" data-i="${i}" data-a="journal">${journalDe === i ? "Masquer" : "Ce qu'il a consulté"}</button><button class="btn ghost sm" data-i="${i}" data-a="retirer">Retirer le visa</button><button class="lien-btn" data-i="${i}" data-a="bloquer">Bloquer</button></div></div></article>`; }).join("");
+  const nZ = P.mask.length;
+  $("#vue").innerHTML = `<div class="actions-arr">
+      <button class="grand" data-a="nouvelle">${ic("lettre")}<span><b>Inviter quelqu'un</b><small>Tu choisis ce qu'il peut voir et pour combien de temps.</small></span></button>
+      <button class="grand ghost" data-a="fermes">${ic("cadenas")}<span><b>Fermé à tous</b><small>${nZ ? `${nZ} endroit${nZ > 1 ? "s" : ""} que personne ne voit` : "Choisir ce que personne ne voit"}</small></span></button></div>
+    <section class="bloc-arr"><h2>${ic("tampon")}À valider${nf ? ` <span class="n">${nf}</span>` : ""}</h2><p class="muted sous-t">Ils demandent un visa pour venir chez toi.</p>${attente || '<p class="note">Personne n\'attend au guichet.</p>'}</section>
+    <section class="bloc-arr"><h2>${ic("maison")}Chez toi${nv ? ` <span class="n">${nv}</span>` : ""}</h2><p class="muted sous-t">Ils ont un visa en cours. Tu peux le retirer à tout moment.</p>${chez || '<p class="note">Personne chez toi pour l\'instant.</p>'}</section>
+    ${P.invits.length ? `<details class="repli"><summary>Invitations envoyées <span class="n">${P.invits.length}</span></summary>${P.invits.map((x, i) => `<div class="ligne">${ic("lettre")}<span><b>${esc(x.nom)}</b><br><small class="muted">${NOMV[x.niveau]} · ${COURT[x.duree]} · ${x.statut === "acceptee" ? "a accepté" : "envoyée le " + quand(x.d)}</small></span>${x.statut === "envoyee" ? `<button class="btn sm ghost" data-j="${i}" data-a="accepte">Essai : accepte</button>` : '<span class="tag" style="--c:#3ddc84">Acceptée</span>'}</div>`).join("")}</details>` : ""}
+    <details class="repli"><summary>Notes reçues <span class="n">${P.recues.length}</span></summary>${P.recues.map((n) => `<div class="ligne">${ic("plume")}<span><b>${esc(n.de)}</b><br>${esc(n.t)}</span><small class="muted">${quand(n.d)}</small></div>`).join("") || '<p class="muted">Pas encore de note.</p>'}</details>
+    ${P.bloques.length ? `<details class="repli"><summary>Bloqués <span class="n">${P.bloques.length}</span></summary>${P.bloques.map((n, i) => `<div class="ligne">${ic("non")}<span>${esc(n)}<br><small class="muted">Ses demandes ne t'arrivent plus.</small></span><button class="btn ghost sm" data-k="${i}" data-a="debloquer">Débloquer</button></div>`).join("")}</details>` : ""}`;
   $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.so) { sous = b.dataset.so; journalDe = -1; return inviter(); }
-    if (b.dataset.n) { ci.niveau = b.dataset.n; return inviter(); } if (b.dataset.d) { ci.duree = b.dataset.d; return inviter(); }
-    if (b.dataset.z) { const L = P.mask, i = L.indexOf(b.dataset.z); i < 0 ? L.push(b.dataset.z) : L.splice(i, 1); save(); return inviter(); }
     const a = b.dataset.a, i = +b.dataset.i;
+    if (a === "nouvelle") return invitation();
+    if (a === "fermes") return fermes();
     if (a === "tamp") return guichetTampon(i);
     if (a === "refus") { P.file.splice(i, 1); save(); toast("Demande refusée, gentiment"); mini(); inviter(); }
     if (a === "journal") { journalDe = journalDe === i ? -1 : i; return inviter(); }
     if (a === "retirer") { const v = P.venus.splice(i, 1)[0]; save(); toast(`Visa de ${v.nom} retiré : il ne peut plus entrer`); journalDe = -1; return inviter(); }
     if (a === "bloquer") { const v = P.venus.splice(i, 1)[0]; P.bloques.push(v.nom); save(); toast(`${v.nom} est bloqué`); journalDe = -1; return inviter(); }
     if (a === "debloquer") { P.bloques.splice(+b.dataset.k, 1); save(); return inviter(); }
-    if (a === "inviter") { if (!ci.qui.trim()) return toast("Écris qui tu invites"); P.invits.unshift({ nom: ci.qui.trim(), niveau: ci.niveau, duree: ci.duree, statut: "envoyee", d: now() }); ci.qui = ""; save(); toast("Invitation envoyée"); inviter(); }
-    if (a === "lien") { const u = "stationexus.store/v/" + (hash(String(Date.now())) % 1e7).toString(36); try { navigator.clipboard.writeText("https://" + u).then(() => toast("Lien copié : " + u), () => toast(u)); } catch (_) { toast(u); } }
     if (a === "accepte") { const z = P.invits[+b.dataset.j]; z.statut = "acceptee"; accueillir(z.nom, "marchal", z.niveau, z.duree); save(); toast(`${z.nom} a accepté ton invitation`); inviter(); }
+  };
+}
+// inviter : une fenêtre, le visa se remplit sous tes yeux (rien ne se recharge)
+function invitation() {
+  const f = el("div", { className: "voile", role: "dialog", "aria-label": "Inviter quelqu'un" });
+  const o = () => ({ cote: "hote", titre: "Invitation · Ta Station", champs: [["Pour", ci.qui.trim() || "…"]], niveau: ci.niveau, duree: ci.duree, edit: true, qui: ci.qui.trim() || "Ton invité" });
+  f.innerHTML = `<div class="feuille"><div class="row" style="justify-content:space-between"><h2>Inviter quelqu'un</h2><button class="btn ghost sm" data-x="1">Fermer</button></div>
+    <input class="in" id="qui" list="amis" value="${esc(ci.qui)}" placeholder="Son nom ou sa Station"><datalist id="amis">${AMIS.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+    <div id="vx">${visaCodex(o())}</div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-a="lien">${ic("lien")}Copier un lien</button><button class="btn" data-a="inviter">${ic("lettre")}Envoyer l'invitation</button></div></div>`;
+  document.body.append(f);
+  dire("Écris son nom, touche les portes qu'il pourra ouvrir, puis la durée.", "sourire");
+  $("#qui", f).oninput = (e) => { ci.qui = e.target.value; majVisa($("#vx", f), o()); };
+  f.onclick = (e) => { if (e.target === f || e.target.closest("[data-x]")) { f.remove(); return inviter(); }
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.n) { ci.niveau = b.dataset.n; return majVisa($("#vx", f), o()); } if (b.dataset.d) { ci.duree = b.dataset.d; return majVisa($("#vx", f), o()); }
+    if (b.dataset.a === "inviter") { if (!ci.qui.trim()) { $("#qui", f).focus(); return toast("Écris qui tu invites"); } P.invits.unshift({ nom: ci.qui.trim(), niveau: ci.niveau, duree: ci.duree, statut: "envoyee", d: now() }); ci.qui = ""; save(); toast("Invitation envoyée"); f.remove(); inviter(); }
+    if (b.dataset.a === "lien") { const u = "stationexus.store/v/" + (hash(String(Date.now())) % 1e7).toString(36); try { navigator.clipboard.writeText("https://" + u).then(() => toast("Lien copié : " + u), () => toast(u)); } catch (_) { toast(u); } }
+  };
+}
+// fermé à tous : ce que tu fermes ici, personne ne le voit, même avec le plus grand visa
+function fermes() {
+  const f = el("div", { className: "voile", role: "dialog", "aria-label": "Fermé à tous" });
+  f.innerHTML = `<div class="feuille"><div class="row" style="justify-content:space-between"><h2>Fermé à tous</h2><button class="btn ghost sm" data-x="1">Fermer</button></div>
+    <p class="muted">Ce que tu fermes ici, personne ne le voit, même avec un visa Collaborateur. Touche pour ouvrir ou fermer.</p>
+    ${ZONES.map(([k, n, i]) => `<button class="zone${P.mask.includes(k) ? " ferme" : ""}" data-z="${k}" aria-pressed="${P.mask.includes(k)}">${ic(i)}<span>${esc(n)}</span><em>${P.mask.includes(k) ? "Fermé" : "Ouvert"}</em></button>`).join("")}</div>`;
+  document.body.append(f);
+  f.onclick = (e) => { if (e.target === f || e.target.closest("[data-x]")) { f.remove(); return inviter(); }
+    const b = e.target.closest("[data-z]"); if (!b) return; const L = P.mask, i = L.indexOf(b.dataset.z); i < 0 ? L.push(b.dataset.z) : L.splice(i, 1); save();
+    const ferme = L.includes(b.dataset.z); b.classList.toggle("ferme", ferme); b.setAttribute("aria-pressed", ferme); $("em", b).textContent = ferme ? "Fermé" : "Ouvert"; son("hover", { rate: ferme ? 0.8 : 1.2, gain: 0.2 });
   };
 }
 function accueillir(nom, id, niveau, duree) { const ms = du(duree)[2]; P.venus.push({ nom, id, niveau, duree, debut: now(), fin: ms ? now() + ms : null, vu: [] }); }
@@ -309,10 +354,10 @@ function passeport(opt = {}) {
   const A = ST.filter(actif), pages = Math.max(1, Math.ceil(P.tps.length / 6)); passPage = Math.max(0, Math.min(passPage, pages - 1));
   const T = P.tps.slice(passPage * 6, passPage * 6 + 6);
   const mrz1 = ("P<NXS<TOI<<" + nPass().replace(/-/g, "")).padEnd(44, "<"), mrz2 = ("TOI<<NEXUS<<" + P.tps.length + "<<" + A.length).padEnd(44, "<");
-  dire(opt.neuf ? `*Bip.* Validé. ${sOf(opt.puis).art} t'ouvre sa Station.` : `${P.tps.length} sceau${P.tps.length > 1 ? "x" : ""}, ${A.length} visa${A.length > 1 ? "s" : ""} en cours. Tu peux changer la matière de ton passeport.`, "heureuse");
+  dire(opt.neuf ? `*Bip.* Validé. ${sOf(opt.puis).art} t'ouvre sa Station.` : `${P.tps.length} sceau${P.tps.length > 1 ? "x" : ""}, ${A.length} visa${A.length > 1 ? "s" : ""} en cours. Tu peux mettre ta photo et une couverture sur ton passeport.`, "heureuse");
   $("#vue").innerHTML = `${retour()}
     <div class="cxt-${P.cx}"><div class="ouvert">
-      <div class="lm"><div class="coeur"><h3>Passeport · Nexus</h3><div class="idt"><span class="ph">T</span><dl><dt>Nom</dt><dd>Toi</dd><dt>Station</dt><dd>Ta Station</dd><dt>N°</dt><dd style="font:700 12px JetBrains Mono,monospace">${nPass()}</dd><dt>Délivré</dt><dd>${quand(Date.now() - 60 * 864e5)}</dd></dl></div>
+      <div class="lm"><div class="coeur"><h3>Passeport · Nexus</h3><div class="idt">${photo()}<dl><dt>Nom</dt><dd>Toi</dd><dt>Station</dt><dd>Ta Station</dd><dt>N°</dt><dd style="font:700 12px JetBrains Mono,monospace">${nPass()}</dd><dt>Délivré</dt><dd>${quand(Date.now() - 60 * 864e5)}</dd></dl></div>
         <h3 style="margin-top:18px">Visas en cours</h3>${A.map((s) => `<div class="mono" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(127,127,127,.35)"><span>${esc(s.nom.toUpperCase())}</span><span>${mot(reste(P.visas[s.id])).toUpperCase()}</span></div>`).join("") || '<p class="mono">AUCUN</p>'}
         <div class="mrz">${esc(mrz1)}<br>${esc(mrz2)}</div></div></div>
       <div class="lm${opt.neuf || opt.tourne ? " tourne" : ""}"><div class="coeur"><h3>Sceaux · page ${passPage + 1} / ${pages}</h3><div class="tps">${T.map((t) => tampon(sOf(t.id), t.d, t.niv || "regard", 92, !!t.neuf)).join("")}${'<i class="vide"></i>'.repeat(6 - T.length)}</div></div></div>
@@ -344,7 +389,8 @@ const TOUS = DIT.ensemble[2];
 function guichetTampon(i) {
   const x = P.file[i], s = sOf(x.id), c = { niveau: x.niveau, duree: x.duree };
   const f = el("div", { className: "voile", role: "dialog", "aria-label": "Valider le visa de " + x.nom });
-  const num = () => "V-" + (hash(x.nom + c.niveau + c.duree) % 90000 + 10000);
+  const num = () => "V-" + (hash(x.nom + x.id) % 90000 + 10000);
+  const oG = () => ({ cote: "hote", champs: [["Titulaire", x.nom], ["Venant de", s.nom], ["N°", num()]], niveau: c.niveau, duree: c.duree, qui: x.nom });
   const rendu = () => { f.innerHTML = `<div class="feuille">
     ${visaCodex({ cote: "hote", titre: "Visa · Ta Station", champs: [["Titulaire", x.nom], ["Venant de", s.nom], ["N°", num()]], niveau: c.niveau, duree: c.duree, edit: true, demande: x, qui: x.nom, bas: '<div class="casetamp" id="caseT"><span>Zone de scan</span></div>' })}
     <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-x="1">Annuler</button><button class="btn" data-a="poser">${ic("tampon")}Valider</button></div></div>`; };
@@ -352,7 +398,7 @@ function guichetTampon(i) {
   dire(`Le visa de ${x.nom}, tel qu'il est demandé. Ouvre ou ferme des portes si tu veux, puis valide.`, "sourire");
   f.onclick = (e) => { if (e.target === f || e.target.closest("[data-x]")) { f.remove(); return inviter(); }
     const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.n) { c.niveau = b.dataset.n; return rendu(); } if (b.dataset.d) { c.duree = b.dataset.d; return rendu(); }
+    if (b.dataset.n) { c.niveau = b.dataset.n; return majVisa($(".feuille", f), oG()); } if (b.dataset.d) { c.duree = b.dataset.d; return majVisa($(".feuille", f), oG()); }
     if (b.dataset.a === "poser") { b.disabled = true;
       const z = $("#caseT"); z.classList.add("scanne"); z.innerHTML = '<span>Scan en cours…</span>'; sonScan(0.9);
       setTimeout(() => { z.innerHTML = tampon({ id: "ta-station", nom: "Ta Station", art: "Toi", th: "neon" }, now(), c.niveau, 112, true); }, 900);
@@ -363,10 +409,23 @@ function guichetTampon(i) {
 // personnaliser : une fenêtre à part, avec le passeport fermé qui change sous tes yeux
 function personnaliser() {
   const f = el("div", { className: "voile", role: "dialog", "aria-label": "Personnaliser mon passeport" });
-  const rendu = () => { f.innerHTML = `<div class="feuille panel"><div class="row" style="justify-content:space-between"><h2>Mon passeport</h2><button class="btn ghost sm" data-x="1">Fermer</button></div>
-    <div class="apercu">${passObj()}</div><p class="etape"><b>·</b>La matière</p><div class="matieres">${CX.map(([k, n, sw]) => `<button class="${P.cx === k ? "on" : ""}" data-cx="${k}" style="--sw:${sw}"><i></i>${n}</button>`).join("")}</div></div>`; };
-  rendu(); document.body.append(f);
-  f.onclick = (e) => { if (e.target === f || e.target.closest("[data-x]")) { f.remove(); return passeport(); } const b = e.target.closest("[data-cx]"); if (b) { P.cx = b.dataset.cx; save(); mini(); rendu(); } };
+  const choix = (cle, max) => `<div class="choix-img" data-cle="${cle}">
+      <label class="ci-imp">${ic("plus")}<span>Importer</span><input type="file" accept="image/*" data-imp="${cle}" data-max="${max}" hidden></label>
+      ${P[cle] && !P[cle].startsWith("p:") ? `<span class="ci-v on" style="background-image:url(${P[cle]})" aria-label="Ton image"></span>` : ""}
+      ${POSTERS.map((_, i) => `<button class="ci-v${P[cle] === "p:" + i ? " on" : ""}" data-v="p:${i}" style="background-image:url(${img(i)})" aria-label="Image ${i + 1} de ta Station"></button>`).join("")}
+      <button class="ci-non${P[cle] ? "" : " on"}" data-v="">Aucune</button></div>`;
+  const corps = () => `<div class="apercu"><div class="ap-dbl">${passObj()}<div class="cxt-${P.cx}"><div class="lm mini-id"><div class="coeur"><div class="idt">${photo()}<dl><dt>Nom</dt><dd>Toi</dd><dt>N°</dt><dd style="font:700 11px JetBrains Mono,monospace">${nPass()}</dd></dl></div></div></div></div></div></div>
+    <p class="etape"><b>1</b>Ta photo<small>Ton portrait, ou une image qui te ressemble</small></p>${choix("photo", 360)}
+    <p class="etape"><b>2</b>L'image de couverture<small>Imprimée sur le dessus du passeport</small></p>${choix("couv", 560)}
+    <p class="etape"><b>3</b>La matière<small>Le cadre du passeport</small></p><div class="matieres">${CX.map(([k, n, sw]) => `<button class="${P.cx === k ? "on" : ""}" data-cx="${k}" style="--sw:${sw}"><i></i>${n}</button>`).join("")}</div>`;
+  f.innerHTML = `<div class="feuille panel"><div class="row" style="justify-content:space-between"><h2>Mon passeport</h2><button class="btn ghost sm" data-x="1">Fermer</button></div><div id="pz">${corps()}</div></div>`;
+  document.body.append(f);
+  const maj = () => { const fe = $(".feuille", f), y = fe.scrollTop; $("#pz", f).innerHTML = corps(); fe.scrollTop = y; mini(); son("hover", { rate: 1.2, gain: 0.18 }); };
+  f.onchange = (e) => { const inp = e.target.closest("[data-imp]"); if (!inp || !inp.files[0]) return; reduire(inp.files[0], +inp.dataset.max, (u) => { P[inp.dataset.imp] = u; save(); maj(); toast(inp.dataset.imp === "photo" ? "Photo posée sur ton passeport" : "Couverture posée"); }); };
+  f.onclick = (e) => { if (e.target === f || e.target.closest("[data-x]")) { f.remove(); return passeport(); }
+    const c = e.target.closest("[data-cx]"); if (c) { P.cx = c.dataset.cx; save(); return maj(); }
+    const v = e.target.closest("button[data-v]"); if (v) { P[v.closest("[data-cle]").dataset.cle] = v.dataset.v || null; save(); maj(); }
+  };
 }
 boutonSon(); aller("accueil");
 })();
