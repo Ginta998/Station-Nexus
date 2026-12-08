@@ -20,16 +20,12 @@ Aujourd'hui, le code est fait pour **une** Station : une base de données, un r�
 - **Les tests de fuite** : 16 attaques simulées entre deux Stations (lecture, écriture, rôles, tour, configuration d'Atelier, Station inconnue).
 
 ## Ce qu'il reste à faire, dans l'ordre
-1. ~~**L'identifiant de Station partout.**~~ Fait (voir plus haut). Reste : les tâches de fond (envois programmés, rappels) tournent pour la première Station seulement ; il faudra les faire passer sur chaque Station.
-0. **L'identifiant de Station partout.** Chaque document des collections propres à une Station reçoit un champ `station` (œuvres, Atelier, journal, réglages, membres, visas, notes, quêtes de l'Équipe côté serveur…). Une migration l'ajoute aux données de la première Station (Brichel), sans rien perdre. Chaque requête filtre sur la Station courante, dans une seule fonction partagée, pour qu'aucune route ne l'oublie.
-2. ~~**Trouver la Station courante.**~~ Fait côté serveur. Reste : le DNS en joker (`*.stationexus.store`) et le certificat, chez l'hébergeur.
-0. **Trouver la Station courante.** Par l'adresse : `brichel.stationexus.store` (sous-domaine) ou `stationexus.store/s/brichel`. Le serveur en déduit `station` à chaque appel, avant tout le reste.
-3. **Les comptes deviennent communs.** Fait pour les comptes et les rôles. Reste : le passeport visible (sur quelles Stations on est membre, abonné, invité).
-0. **Les comptes deviennent communs.** Un compte = un passeport, valable dans toutes les Stations. Les rôles deviennent par Station : propriétaire, invité (visa), membre (abonné). L'admin de la plateforme (Brichel) reste à part, avec la tour de contrôle.
+1. **Les tâches de fond par Station** : envois programmés, rappels et nettoyages tournent aujourd'hui pour la première Station seulement.
+2. **Le DNS en joker** (`*.stationexus.store`) et son certificat, chez l'hébergeur ; puis l'ouverture d'une Station depuis la tour.
+3. **Le passeport visible** : sur quelles Stations on est membre, abonné ou invité, depuis son compte.
 4. **Les paiements par Station** : chaque artiste reçoit ce qui lui revient (Stripe Connect ou équivalent), la plateforme prend sa part.
-5. **Le stockage des fichiers par Station** : un préfixe par Station dans le stockage (R2), et des quotas.
-6. **La sécurité** : l'outil d'attaque simulée (`tools/securite/attaque.py`) gagne une batterie « fuite entre Stations » : un artiste ne doit jamais lire, même par erreur, l'Atelier ou les données d'un autre sans visa.
-7. **L'ouverture** : d'abord sur invitation (Tengoku Dōjō, conventions), puis plus large quand le tri est prêt (voir « L'IA et Station Nexus »).
+5. **Les quotas de stockage** par Station.
+6. **L'ouverture** : d'abord sur invitation (Tengoku Dōjō, conventions), puis plus large quand le tri est prêt (voir « L'IA et Station Nexus »).
 
 ## Ce que ça change pour le Voyage
 - Le spatioport cherche dans le registre central, et la destination affiche le thème par défaut et le nom de la Station.
