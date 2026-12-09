@@ -1,6 +1,20 @@
 {
- "version": "1.8.2",
+ "version": "1.8.3",
  "patches": [
+  {
+   "v": "1.8.3",
+   "date": "2026-12-09",
+   "title": "Ce qu'ils veulent, dit clairement",
+   "groups": {
+    "Changé": [
+     "Dès la première incursion, on comprend ce que chaque Effaceur veut : Lazare te cache pour que personne ne te juge, Vesper prend ce qui n'est pas fini pour le garder figé, Nemor efface les noms pour tout ranger, Silence coud les voix pour qu'on n'ait plus mal, Blanc-Seing efface ton nom pour que personne ne sache que c'est toi.",
+     "Les filles disent quoi faire sans dire quoi créer : « signe », « même pas fini, et garde-le », « montre-toi », « dis qui tu es »."
+    ],
+    "Sécurité": [
+     "Rien de nouveau côté serveur. Passe d'attaque : 337 / 337."
+    ]
+   }
+  },
   {
    "v": "1.8.2",
    "date": "2026-12-09",

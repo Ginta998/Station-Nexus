@@ -9,6 +9,24 @@ Ce document prime sur les précédents pour le caractère des Effaceurs et la fa
 4. **Le mystère se dévoile par paliers.** Les incursions ne révèlent jamais le passé : seulement ce qu'ils font, puis des indices. Les vraies révélations sont réservées aux quêtes. Une incursion ne peut dire que ce que ses quêtes préalables ont déjà révélé.
 5. **Les filles sont des personnes, pas des tutoriels.** Dans l'urgence, elles parlent court et avec émotion (« Montre-la. Vite. »). C'est l'artefact qui montre quoi faire.
 
+## Ce qu'ils veulent, en une phrase (dès la première incursion)
+On ne dévoile pas leur passé, mais on comprend tout de suite ce qu'ils veulent et pourquoi ils croient bien faire :
+- **Lazare** : « Je te cache. Plus personne ne te verra. Plus personne ne te jugera. »
+- **Vesper** : « Vous ne le finirez jamais. Alors je le prends, et je le garde. Il ne se perdra plus. » (jamais « sous verre » seul : on dit ce que ça veut dire)
+- **Nemor** : « Un nom, c'est du désordre. Sans nom, tout se range. »
+- **Silence** : il coud les voix pour qu'on n'ait plus mal. Plus de mots, plus de mal, et plus personne ne dit qui il est.
+- **Blanc-Seing** : « Si ton nom n'est plus dessus, personne ne pourra rien te reprocher. Personne ne saura que c'est toi. »
+- **Petit-Gris** : « Je prends le bleu. J'en ai jamais eu, moi. »
+Ensuite, incursion après incursion, on comprend de mieux en mieux (les paliers, les questions qu'ils posent dans les bulles et les débats).
+
+## Ce qu'on crée pour les chasser
+- La zone de création est grande (presque tout l'écran) : on crée vraiment quelque chose, on ne coche pas une case.
+- On ne dit pas quoi créer. On dit seulement la condition : « signe ton nom » (Blanc-Seing, Nemor), « même pas fini, et garde-le » (Vesper), « montre-toi » (Lazare), « ta voix, dis qui tu es » (Silence), « donne-lui de la couleur » (Petit-Gris).
+
+## Le son
+- Pas de graves synthétiques (ils sonnaient comme des pets sur un téléphone) : de vrais sons des packs (Atelier Magicae, Nathan Gibson, JDSherbert), jamais dans GitHub.
+- L'arrivée d'un Effaceur : un murmure sombre (pack Âmes). Leur départ : un éclat de cristal et un accord.
+
 ## Le test de clarté (3 secondes)
 - **Qui c'est** : son visage 1-bit.
 - **Ce qu'il me prend en ce moment** : un compteur visible.
@@ -20,7 +38,7 @@ Ce document prime sur les précédents pour le caractère des Effaceurs et la fa
 - **Désir** : que plus personne ne souffre d'être vu. Il protège en cachant.
 - **Peur profonde** : le jugement, le regard des autres. Il a été brisé par un regard.
 - **Faille** : il ne supporte pas qu'on choisisse d'être vu. Un regard donné exprès le désarme. Et lui-même n'ose regarder personne : son visage reste sous le chapeau.
-- **Ce qu'il prend, sous tes yeux** : les regards. La Station devient grise, puis des **fils noirs**, comme Venom ou une toile d'araignée, partent des bords, s'épaississent et grignotent tout jusqu'au noir complet. Compteur : « Visiteurs 12 → 0 ».
+- **Ce qu'il prend, sous tes yeux** : les regards. La Station devient grise, puis un **noir vivant**, comme Venom, rampe depuis les bords en vrilles qui s'épaississent, luisent et grignotent tout jusqu'au noir complet. Compteur : « Visiteurs 12 → 0 ».
 - **L'arme** : Partager (une lettre, une annonce, une page de journal, un partage).
 - **Sa voix** : tutoie, fragments courts, très bas.
 - **Sa menace** : il sait qui t'a regardé. « Lou a regardé ta page trois secondes. Elle n'a rien dit. Tu sais ce que ça veut dire. »
