@@ -19,10 +19,10 @@
 - **Pas d'encarts d'aide** dans les pages. Tout passe par la bulle de la fille.
 
 ## Décision : un réglage général, pour toute l'Équipe
-- **La question est posée une seule fois**, par Mina, à la première arrivée : « Quand tu découvres une page, tu veux qu'on vienne t'expliquer ? » La réponse vaut pour toutes les filles :
-  - **« Oui, venez m'expliquer »** : la fille de la section vient à chaque page qu'on découvre ;
-  - **« Non, je vous appellerai »** : rien ne surgit ; un petit point sur son visage signale qu'il y a du nouveau ;
-  - **« Oui, mais en bref »** : une phrase, pas plus.
+- **La question est posée une seule fois**, par Mina, à la première arrivée : « Sur une nouvelle page, on vient t'expliquer ? (Pour toute l'Équipe.) »
+  - **« Oui »** : à chaque nouvelle page ;
+  - **« Oui, en bref »** : une phrase, pas plus ;
+  - **« Non »** : rien ne surgit ; un petit point sur son visage signale qu'il y a du nouveau.
 - Les filles peuvent ensuite **demander d'elles-mêmes** : la fréquence de leurs visites, si on aime parler, si on préfère les appeler.
 - Le réglage se change à tout moment, dans la bulle ou dans Paramètres › Équipe.
 
@@ -50,12 +50,12 @@ Toutes rassemblées dans l'essai « Cinématiques » : https://claude.ai/artifac
 | Cinématique | Ce qu'on voit |
 |---|---|
 | **Première œuvre publiée** | Rei pose la création, sous la forme de son objet (un livre pour un livre), seule sur l'étagère ; la lumière s'allume ; toute l'Équipe surgit pour la fêter (confettis, « Bravo ! ») ; puis elle prend sa place sur la carte. |
-| **Premier abonné** | Inès écrit le nom à la plume dans le registre, la page se tourne : « N° 001 ». |
+| **Premier abonné** | Inès écrit le nom dans le Codex de la Station, à l'encre de lumière, le stylet suivant le trait ; la plaque se tourne : « N° 001 ». |
 | **Premier artefact installé** | Le labo d'Élise : Rei enclenche doucement le module de l'artefact dans le socle (« Doucement, Rei, il est fragile »), les anneaux s'éveillent, l'artefact se synchronise et part vers l'Atelier. |
-| **Incursion repoussée** | L'Effaceur est là, tout est gris. La création part en onde, la zone se nettoie, la couleur revient : « Zone rétablie ». Puis son dernier mot. |
+| **Incursion repoussée** | Une par Effaceur (voir « Incursions — la suite ») : son portrait 1-bit, son décor, sa façon de parler, l'arme ouverte sur place, la couleur qui revient, son dernier mot. |
 | **Visa accordé** | Le tampon frappe, un éclair holographique, le passeport se referme. |
 | **Un achat** (une commande numérique) | La boîte arrive et s'ouvre, l'œuvre monte et rejoint la bibliothèque, Mina signe le reçu. |
-| **Retour après une longue absence** | La Station se rallume pièce par pièce, chaque fille dit un mot, puis « Bon retour · 47 jours ». |
+| **Retour après une longue absence** | Ta Station, éteinte et poussiéreuse, reprend vie : l'enseigne, l'affiche, les rayons, les salles ; chaque fille revient à sa place, puis « Bon retour · 47 jours ». |
 | **Le voyage classique** et **le téléporteur** | Voir plus haut. |
 
 - **Les autres moments passent par une cartouche** : un bandeau qui descend en haut de l'écran, puis repart. Par exemple : une sortie le jour J, la fin d'un tome, un palier de soutiens, une nouvelle commande, 1 000 lectures.

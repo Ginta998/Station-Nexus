@@ -132,3 +132,18 @@ Pendant les incursions, les quêtes et les events, la discussion n'est jamais la
 - Les créneaux horaires de l'ancien doc tiennent-ils encore, ou seulement le rythme de 3 à 12 jours ?
 - Le rembobinage devient-il la fin de toutes les incursions, ou seulement la marque de Vesper ?
 - À quel moment les mensonges sont-ils découverts, et par qui ?
+
+## Les six cinématiques d'incursion (essai « Cinématiques »)
+Chaque Effaceur a sa scène, avec son vrai portrait 1-bit, sa façon de parler, son décor et l'arme qui le chasse. La fille miroir donne la consigne, l'artefact s'ouvre sur place, la création est validée, la couleur revient, puis vient son dernier mot.
+
+| Effaceur | Fille | Décor | Arme | Son dernier mot |
+|---|---|---|---|---|
+| Lazare | Sayuri | des portes qui se referment | Partager : montrer son œuvre | « … La porte a tenu. Cette fois. » |
+| Vesper | Mina | des horloges arrêtées, une cloche de verre | le Carnet : un brouillon gardé | « Garde tes heures. Je repasserai les compter. » |
+| Nemor | Élise | des estampes « ARCHIVÉ » | le Manuscrit : les noms en entier | « Noté. » |
+| Silence | Inès | des fils qui cousent d'une œuvre à l'autre | le Magnéto : cinq secondes de voix | (il coupe un fil et s'en va) |
+| Blanc-Seing | Rei | un voile blanc | la Gribouille : un dessin signé | « Tu ne m'as rien dit. C'est une réponse aussi. » |
+| Petit-Gris | Rei | des gribouillis gris, la couleur aspirée | la Gribouille : trois couleurs | « C'est à moi, maintenant ? … Non. C'est à toi. Je rapporte. » |
+
+- Blanc-Seing pose une question sur l'Équipe (« Rei dessine encore, la nuit ? ») : vérité, mensonge ou silence ; le fil gris marque le souvenir gardé.
+- Petit-Gris n'est pas chassé : il repart avec un peu de couleur (« COULEUR PARTAGÉE »).
