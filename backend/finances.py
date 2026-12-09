@@ -27,7 +27,7 @@ SOURCES = {
 # Seuils 2026 vérifiés le 9 décembre 2026 (franchise de TVA, article 293 B du CGI ; plafonds du régime micro).
 # Modifiables dans la tour : ils changent par la loi de finances.
 DEFAUT = {
-    "commission_vente": 10.0, "commission_abonnement": 10.0, "part_shop": 100.0,
+    "commission_vente": 12.0, "commission_abonnement": 12.0, "part_shop": 100.0,
     "seuils": {"tva_services": 37500, "tva_services_majore": 41250, "micro_services": 83600,
                "tva_ventes": 85000, "tva_ventes_majore": 93500, "micro_ventes": 203100},
     "seuils_verifies": "9 décembre 2026",

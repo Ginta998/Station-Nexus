@@ -14,7 +14,7 @@ export const commissions = (seuils = { tva_services: 37500, micro_services: 8360
   id: "commissions",
   titre: "Les commissions",
   champs: [
-    { k: "com", g: "Les créateurs", l: "Commission", min: 0, max: 30, def: 10, suf: " %" },
+    { k: "com", g: "Les créateurs", l: "Commission", min: 0, max: 30, def: 12, suf: " %" },
     { k: "ab", l: "Soutiens par créateur", min: 0, max: 500, step: 5, def: 60 },
     { k: "pab", l: "Prix du soutien", type: "menu", def: 10, options: [[5, "5 €/mois"], [10, "10 €/mois"], [15, "15 €/mois"]] },
     { k: "ve", l: "Ventes par mois", min: 0, max: 500, step: 5, def: 40 },
@@ -56,7 +56,7 @@ export const vivre = () => ({
     { k: "perso", g: "Tes revenus Station", l: "Tes ventes et soutiens, par mois", min: 0, max: 5000, step: 50, def: 400, suf: " €" },
     { k: "nc", l: "Créateurs hébergés", min: 0, max: 300, def: 10 },
     { k: "vc", l: "Ventes d'un créateur, par mois", min: 50, max: 5000, step: 50, def: 800, suf: " €" },
-    { k: "com", l: "Ta commission", min: 0, max: 30, def: 10, suf: " %" },
+    { k: "com", l: "Ta commission", min: 0, max: 30, def: 12, suf: " %" },
     { k: "urssaf", g: "À garder de côté", l: "Pour l'Urssaf (environ un quart de ce que tu encaisses)", min: 0, max: 30, def: 25, suf: " %" },
   ],
   calcul: ({ loyer, energie, assurance, nourriture, transport, telephone, autres, perso, nc, vc, com, urssaf }) => {
