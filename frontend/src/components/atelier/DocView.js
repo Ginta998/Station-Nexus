@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { toast } from "sonner";
 import { imgSrc, atelierApi } from "@/lib/atelier";
 import { styleOf, styleVars, varsCss, sections, DOC_CSS, DOC_FORMATS, docFonts } from "@/lib/docStyles";
+import { urlIci } from "@/lib/station";
 
 const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const hashId = (s) => { let h = 0; const t = String(s || "d"); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return "dzt" + Math.abs(h).toString(36); };
@@ -80,8 +81,8 @@ export default function DocView({ it, eyebrow, onClose, shared, token, onEdit })
   const [link, setLink] = useState(it.share_token || "");
   const [mode, setMode] = useState(it.share_mode || "read");
   const [talk, setTalk] = useState(false);
-  const url = link && `${window.location.origin}/d/${link}`;
-  const share = async (m = mode) => { try { const { token: t } = await atelierApi.share(it.id, m); setLink(t); setMode(m); await navigator.clipboard?.writeText(`${window.location.origin}/d/${t}`).catch(() => {}); toast.success(`Lien copié · ${MODES[m]}`); } catch (_) { toast.error("Partage impossible"); } };
+  const url = link && `${urlIci()}/d/${link}`;
+  const share = async (m = mode) => { try { const { token: t } = await atelierApi.share(it.id, m); setLink(t); setMode(m); await navigator.clipboard?.writeText(`${urlIci()}/d/${t}`).catch(() => {}); toast.success(`Lien copié · ${MODES[m]}`); } catch (_) { toast.error("Partage impossible"); } };
   const unshare = async () => { await atelierApi.unshare(it.id).catch(() => {}); setLink(""); toast("Lien coupé"); };
   const [format, setFormat] = useState(doc.format || "a4");
   const [show, setShow] = useState(-1);

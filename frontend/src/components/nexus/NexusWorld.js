@@ -22,6 +22,7 @@ import "@/components/nexus/world.css";
 import CursorFx from "@/components/CursorFx";
 import TapeObject from "@/components/journal/TapeObject";
 import { wtLook } from "@/lib/worldThemes";
+import { urlIci } from "@/lib/station";
 
 /*
   Le monde d'une œuvre, en plein écran, comme le menu d'un jeu.
@@ -222,7 +223,7 @@ export default function NexusWorld(p) {
   }, [sel, top.n, top.k]);
 
   // ---------- menu contextuel ----------
-  const link = (hash = "") => { navigator.clipboard?.writeText(`${window.location.origin}/oeuvre/${item.id}${hash}`).catch(() => {}); toast.success("Lien copié"); };
+  const link = (hash = "") => { navigator.clipboard?.writeText(`${urlIci()}/oeuvre/${item.id}${hash}`).catch(() => {}); toast.success("Lien copié"); };
   const [card, setCard] = useState(null); // carte Instagram ouverte : { unit } (ou {} pour l'œuvre)
   const cardOf = (idx) => { const u = units[idx] || {}; return { unit: { kind: item.launch_type === "chapters" ? "chapter" : "episode", index: idx + 1, title: u.title || "", release_at: u.release_at || "" } }; };
   const menuFor = (it) => () => ({ title: it.label || titleOf(top), entries: [

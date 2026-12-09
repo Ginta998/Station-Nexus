@@ -10,6 +10,8 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from tenancy import RESERVES
+
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,39}$")
 COUL = re.compile(r"^#[0-9a-fA-F]{6}$")
 PUBLIC = {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "theme": 1, "couleurs": 1, "embleme": 1, "accroche": 1, "genres": 1, "essai": 1, "ici": 1}
@@ -39,6 +41,8 @@ class StationIn(BaseModel):
 def _propre(s: StationIn) -> dict:
     if not SLUG.match(s.slug):
         raise HTTPException(422, "Identifiant de Station invalide (minuscules, chiffres, tirets)")
+    if s.slug in RESERVES:
+        raise HTTPException(422, "Ce nom est déjà pris par une page de la plateforme : choisis-en un autre")
     return {"slug": s.slug, "nom": s.nom.strip(), "artiste": s.artiste.strip(), "theme": s.theme.strip(),
             "couleurs": [c for c in s.couleurs if COUL.match(c)][:3], "embleme": s.embleme.strip()[:4],
             "accroche": s.accroche.strip(), "genres": [g.strip()[:30] for g in s.genres if g.strip()][:6], "ouverte": bool(s.ouverte)}

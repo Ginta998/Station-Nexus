@@ -7,6 +7,7 @@ import { getUniPlaylist } from "@/lib/atelier";
 import { toEmbed, toScreen } from "@/lib/embed";
 import CosmicBackground from "@/components/CosmicBackground";
 import { SoundBtn } from "@/components/StationMenu";
+import { urlIci } from "@/lib/station";
 
 const DURS = [["25", 25], ["50", 50], ["90", 90], ["Libre", 0]];
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -148,7 +149,7 @@ export default function FocusView({ at, onClose }) {
           <button className={mode === "repos" ? "on" : ""} onClick={() => setMode("repos")}>Repos</button>
           <button className={mode === "immersion" ? "on" : ""} onClick={() => setMode("immersion")}>Immersion</button>
         </div>
-        <button className="fx-icon" onClick={() => { toScreen(window.location.origin + "/atelier#focus"); close(); }} title="Ouvrir le Focus sur l'autre écran" data-testid="atelier-focus-screen2"><IoDesktopOutline size={16} /></button>
+        <button className="fx-icon" onClick={() => { toScreen(urlIci("/atelier#focus")); close(); }} title="Ouvrir le Focus sur l'autre écran" data-testid="atelier-focus-screen2"><IoDesktopOutline size={16} /></button>
         <button className="fx-icon" onClick={toggleFull} title="Plein écran"><IoExpand size={16} /></button>
       </div>
 

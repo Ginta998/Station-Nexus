@@ -8,6 +8,7 @@ import { listCreations, listCategories, posterUrl, getCreation, getSettings, sha
 import { WT_BASE, worldThemeOf } from "@/lib/worldThemes";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
 import "@/pages/shelf.css";
+import { urlIci } from "@/lib/station";
 
 /*
   Partager : la page du menu qui rassemble tout. La station elle-même (le lien de ta bio), chaque œuvre, et sa dernière sortie.
@@ -48,9 +49,9 @@ export default function SharePage() {
       </header>
 
       <section className="shp-station">
-        <div><b>La station</b><span>Le lien à mettre dans ta bio Instagram, TikTok, YouTube…</span><code>{window.location.origin}</code></div>
+        <div><b>La station</b><span>Le lien à mettre dans ta bio Instagram, TikTok, YouTube…</span><code>{urlIci()}</code></div>
         <div className="shp-acts">
-          <button onClick={() => navigator.clipboard?.writeText(window.location.origin + "/?utm_source=instagram").then(() => toast.success("Lien de bio copié (Instagram reconnu dans Tes chiffres)"))}><IoCopyOutline size={15} /> Lien de bio</button>
+          <button onClick={() => navigator.clipboard?.writeText(urlIci("/?utm_source=instagram")).then(() => toast.success("Lien de bio copié (Instagram reconnu dans Tes chiffres)"))}><IoCopyOutline size={15} /> Lien de bio</button>
           <button className="main" onClick={() => setOpen({ item: station, poster: null, pal: null, catLabel: "La station" })} data-testid="share-station"><IoShareSocialOutline size={15} /> Carte de la station</button>
         </div>
       </section>

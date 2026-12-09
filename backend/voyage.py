@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field
 
 from fastapi import Response
 
-from tenancy import DEFAULT_STATION, DOMAINE, STATION
+from tenancy import DEFAULT_STATION, STATION
 from tenancy import SLUG as SLUG_STATION
 
 NIVEAUX = ["regard", "notes", "coulisses", "ensemble"]
@@ -164,8 +164,9 @@ BILLET_DUREE = timedelta(minutes=2)
 
 
 def adresse_de(slug):
-    """L'adresse publique d'une Station : la première répond au domaine nu, les autres à leur sous-domaine."""
-    return f"https://{DOMAINE}" if slug == DEFAULT_STATION else f"https://{slug}.{DOMAINE}"
+    """L'adresse d'une Station, en chemin (stationexus.store/mira), comme les pages des studios sur Steam : relative, donc
+    valable quel que soit le domaine. La première Station répond aussi à la racine."""
+    return f"/{slug}"
 
 
 def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=None, secret=""):
@@ -352,7 +353,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         async for s in db.stations.find({"ouverte": True}, {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "theme": 1, "couleurs": 1, "embleme": 1, "accroche": 1, "genres": 1, "essai": 1, "proprietaires": 1, "banniere": 1}).sort("nom", 1).limit(200):
             c = C.get(s["slug"]) or {}; P = s.pop("proprietaires", None) or []
             chez_toi = u["id"] in P or (s["slug"] == DEFAULT_STATION and bool(u.get("plateforme")))  # les propriétaires ne sortent jamais
-            out.append(s | {"guichet": bool(c.get("essai_ouvert")), "arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste", "ici": s["slug"] == ici, "chez_toi": chez_toi})
+            out.append(s | {"guichet": bool(c.get("essai_ouvert")), "arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste", "ici": s["slug"] == ici, "chez_toi": chez_toi, "adresse": adresse_de(s["slug"])})
         return out
 
     @r.get("/voyage/atelier")
@@ -496,7 +497,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=No
         jti = uuid.uuid4().hex; fin = _now() + BILLET_DUREE
         await db.billets.insert_one({"jti": jti, "user_id": u["id"], "station": st, "fin": _iso(fin), "utilise": False})
         jeton = _jwt.encode({"sub": u["id"], "aud": "billet:" + st, "jti": jti, "exp": int(fin.timestamp())}, CLE_BILLET, algorithm="HS256")
-        return {"billet": jeton, "adresse": adresse_de(st), "url": f"{adresse_de(st)}/?billet={jeton}"}
+        return {"billet": jeton, "adresse": adresse_de(st), "url": f"{adresse_de(st)}?billet={jeton}"}
 
     @r.post("/voyage/billet/echange")
     async def echange(body: EchangeIn):

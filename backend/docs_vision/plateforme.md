@@ -33,9 +33,15 @@ Aujourd'hui, le code est fait pour **une** Station : une base de données, un r�
 - **L'affiche au registre** : bannière (collection commune `bannieres`, réécrite en JPEG, servie à part), accroche, Stations amies, réglées par l'artiste (Voyage › Arrivées › Ton affiche).
 - **Le billet d'embarquement** (collection commune `billets`) : signé avec une clé à part (jamais une session), une seule fois, deux minutes, pour une seule Station ; échangé à l'arrivée contre une session. Il attend le DNS en joker pour ouvrir la vraie Station.
 
+## Décidé le 9 décembre 2026 : une adresse par Station, en page
+- **`stationexus.store/<nom>`** (le nom personnalisé choisi par l'artiste), comme Steam (`store.steampowered.com/developer/…`) : un seul site, une seule connexion. Pas de DNS en joker à attendre.
+- **Technique** : l'app lit la Station dans le chemin, le routeur garde le préfixe dans tous les liens, et parle au serveur par `/api/~<nom>/…` (images, sons, modules compris). Les mots des pages de l'app sont réservés (`RESERVES` dans `tenancy.py` et `lib/station.js`). Le sous-domaine reste possible plus tard (et le domaine de l'artiste).
+- **Le Marketplace, plus tard** : sous son propre mot, la fiche d'un créateur à `stationexus.store/marketplace/<nom>` (la vitrine : affiche, œuvres en rayon, « Entrer dans sa Station »). Le jour de son ouverture, il prendra la racine ; la Station de Brichel répond déjà à `/brichel` pour que les liens partagés ne cassent pas.
+- **À faire ensuite** : l'aperçu des liens partagés (l'image et le titre que montrent Instagram ou WhatsApp) est encore celui de la première Station ; il faudra que le serveur serve une page par Station pour les robots des réseaux.
+
 ## Ce qu'il reste à faire, dans l'ordre
 1. **Les tâches de fond par Station** : envois programmés, rappels et nettoyages tournent aujourd'hui pour la première Station seulement.
-2. **Le DNS en joker** (`*.stationexus.store`) et son certificat, chez l'hébergeur ; puis l'ouverture d'une Station depuis la tour. **Prioritaire pour la bêta** : le Voyage est le seul chemin entre Stations, et le billet attend ces adresses.
+2. **Le DNS en joker** (`*.stationexus.store`) et son certificat, chez l'hébergeur ; puis l'ouverture d'une Station depuis la tour. Plus nécessaire pour la bêta (les Stations sont en pages) ; utile plus tard pour les sous-domaines.
 3. **Le passeport visible** : sur quelles Stations on est membre, abonné ou invité, depuis son compte.
 4. **Les paiements par Station** : Stripe Connect (validé), voir le schéma plus bas.
 5. **Les quotas de stockage** par Station, calés sur la pesée (voir plus bas).

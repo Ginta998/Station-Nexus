@@ -63,7 +63,7 @@ import { ThemeLoader } from "@/components/ThemeStudio";
 import SiteMeta from "@/components/SiteMeta";
 import EssaiBar from "@/lib/essai/EssaiBar";
 import GuidedTour from "@/components/GuidedTour";
-import { getSettings, listCreations, listCategories, posterUrl, hit } from "@/lib/api";
+import { API, getSettings, listCreations, listCategories, posterUrl, hit } from "@/lib/api";
 import { INTROS } from "@/lib/intro";
 import { StartupRedirect, startTarget } from "@/components/Startup";
 import { useQueryClient } from "@tanstack/react-query";
@@ -72,6 +72,7 @@ import QuestJournal from "@/components/equipe/QuestJournal";
 import QuestBanner from "@/components/equipe/QuestBanner";
 import Incursion from "@/components/equipe/Incursion";
 import Saison from "@/components/Saison";
+import { BASE, urlIci } from "@/lib/station";
 
 const markEntered = () => { sessionStorage.setItem("sx_entered", "1"); window.dispatchEvent(new Event("sx-entered")); };
 
@@ -82,7 +83,7 @@ function PushClickNav() {
     if (!("serviceWorker" in navigator)) return;
     const onMsg = (e) => {
       if (e.data && e.data.type === "navigate" && e.data.url) {
-        try { nav(e.data.url.replace(window.location.origin, "")); } catch (_) {}
+        try { nav(e.data.url.replace(urlIci(), "").replace(window.location.origin, "")); } catch (_) {}
       }
     };
     navigator.serviceWorker.addEventListener("message", onMsg);
@@ -173,15 +174,32 @@ function LiveBanner() {
   return <div className="nx-testbar" role="status" data-testid="live-test-bar"><span>Version de test · {L.version}</span><button onClick={quit}>Quitter le test</button></div>;
 }
 
+// une adresse de Station qui n'existe pas : un message clair, et le chemin du retour
+function StationInconnue() {
+  return (
+    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#0b0d12", color: "#eef1f4", textAlign: "center" }} data-testid="station-inconnue">
+      <div style={{ maxWidth: 440 }}><p style={{ letterSpacing: ".2em", fontSize: 12, opacity: 0.7 }}>STATION NEXUS</p>
+        <h1 style={{ fontSize: 30, margin: "10px 0" }}>Cette Station n'existe pas</h1>
+        <p style={{ opacity: 0.8, lineHeight: 1.6 }}>L'adresse a peut-être une faute de frappe, ou la Station n'est pas encore ouverte.</p>
+        <a href="/" style={{ display: "inline-block", marginTop: 18, padding: "12px 18px", borderRadius: 10, background: "#3f86ff", color: "#fff", textDecoration: "none", fontWeight: 700 }}>Aller à l'accueil</a></div>
+    </main>
+  );
+}
+
 function App() {
   // le lanceur attend ce signal : sans lui, une version GitHub est jugée cassée et la station revient au socle
   useEffect(() => { window.__NX_BOOTED = true; }, []);
+  const [inconnue, setInconnue] = useState(false);
+  // l'icône de l'onglet : celle de la Station de l'adresse (stationexus.store/mira), pas celle de la première
+  useEffect(() => { if (!BASE) return; document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((l) => { const t = (l.getAttribute("href") || "").match(/size=(\d+)/); l.setAttribute("href", `${API}/site/icon?size=${t ? t[1] : 64}`); }); }, []);
+  useEffect(() => { const f = () => setInconnue(true); window.addEventListener("nx-station-inconnue", f); return () => window.removeEventListener("nx-station-inconnue", f); }, []);
+  if (inconnue) return <StationInconnue />;
   return (
     <div className="App">
       <AuthProvider>
       <AppProvider>
         <ChatProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={BASE || undefined}>
           <CosmicBackground />
           <ThemeRuntime />
           <LaunchHost />

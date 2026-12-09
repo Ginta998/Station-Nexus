@@ -6,6 +6,7 @@ import { IoCheckmark, IoHeart, IoHeartOutline, IoLinkOutline, IoShareSocialOutli
 import { getMembershipPlan, getLibrary, listProfiles, startCheckout } from "@/lib/api";
 import { confirmCheckout } from "@/components/CheckoutConfirm";
 import { useAuth } from "@/context/AuthContext";
+import { urlIci } from "@/lib/station";
 
 /*
   « Soutenir la station », dans le monde de l'œuvre : on ne sort pas.
@@ -34,7 +35,7 @@ export default function WorldSupport({ item, ws, isAdmin, unlock, onComments, on
     try { const r = await startCheckout({ kind: "membership", tier_id: t.id, consents }); window.location.href = r.checkout_url; }
     catch (e) { toast.error(e?.response?.data?.detail || "Impossible de démarrer l'abonnement"); setBusy(false); }
   };
-  const share = () => { navigator.clipboard?.writeText(`${window.location.origin}/oeuvre/${item.id}`).then(() => toast.success("Lien de l'œuvre copié : partage-le"), () => toast.info(`${window.location.origin}/oeuvre/${item.id}`)); };
+  const share = () => { navigator.clipboard?.writeText(`${urlIci()}/oeuvre/${item.id}`).then(() => toast.success("Lien de l'œuvre copié : partage-le"), () => toast.info(`${urlIci()}/oeuvre/${item.id}`)); };
 
   return (
     <div className={"nw-sup nw-scroll s-" + ws} data-testid="nw-support-page">

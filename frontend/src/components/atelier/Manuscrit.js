@@ -26,6 +26,7 @@ import { SC_EL, SC_KEYS, NEXT_ON_ENTER, NEXT_ON_TAB, PAGE_SIZES, SC_MARGINS, LAN
 import Box3D from "@/components/nexus/Box3D";
 import "@/components/nexus/launch.css";
 import "@/components/atelier/manuscrit.css";
+import { urlIci } from "@/lib/station";
 
 // ============ MANUSCRIT — écrire un livre ============
 // Un manuscrit est un livre d'Alexandrie qu'on écrit : sa jaquette, sa reliure (ou un Codex), son papier.
@@ -85,7 +86,7 @@ export function useAtelierStore(at) {
     beta: {
       list: (ms) => atelierApi.betaList(ms.id), invite: (ms, name) => atelierApi.betaInvite(ms.id, name), revoke: (ms, id) => atelierApi.betaRevoke(ms.id, id),
       setRetour: (ms, id, st) => atelierApi.retourSet(ms.id, id, st), delRetour: (ms, id) => atelierApi.retourDel(ms.id, id),
-      read: (token) => betaRead(token), post: (token, body) => betaPost(token, body), link: (token) => `${window.location.origin}/beta/${token}`,
+      read: (token) => betaRead(token), post: (token, body) => betaPost(token, body), link: (token) => `${urlIci()}/beta/${token}`,
     },
   };
 }

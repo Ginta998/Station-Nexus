@@ -47,11 +47,11 @@ export default function Voyage() {
   const vus = (() => { try { return +localStorage.getItem(VUS) || 0; } catch (_) { return 0; } })();
   const neufs = pp && nSceaux > vus;
   useEffect(() => { warmPack("s-crepuscule"); }, []);
-  // partir pour de vrai : le billet ouvre la Station visitée à sa propre adresse, déjà connecté (une fois, deux minutes)
-  const partir = async (s) => {
+  // partir pour de vrai : la Station visitée s'ouvre à son adresse (stationexus.store/mira). Même site, donc on y reste connecté.
+  const partir = (s) => {
     if (s.ici) return nav("/");
-    try { const r = await api.post("/voyage/billet", { station: s.slug }); if (r.data?.url) { window.location.assign(r.data.url); return; } } catch (e) { toast.error(e?.response?.data?.detail || "L'embarquement a échoué"); return; }
-    toast(`Dans la plateforme en ligne, la Station de ${s.artiste || s.nom} s'ouvre ici, à sa propre adresse.`); aller("fiche", { s });
+    if (s.adresse) { window.location.assign(s.adresse); return; }
+    toast(`Dans la plateforme en ligne, la Station de ${s.artiste || s.nom} s'ouvre ici, à son adresse.`); aller("fiche", { s });
   };
   const recharger = async () => { await Promise.all([pq.refetch(), dq.refetch()]); };
   const aller = (v, o = {}) => {

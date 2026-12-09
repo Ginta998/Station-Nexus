@@ -1,13 +1,18 @@
 import { noterMission } from "@/lib/missions";
 import axios from "axios";
 import { preuveGarde, prepareGarde, GARDE_URLS } from "@/lib/garde";
+import { ICI, urlIci } from "@/lib/station";
 
 // le lanceur (public/index.html) donne l'adresse du serveur : une version publiée depuis GitHub n'a pas la sienne
 const BACKEND_URL = typeof window !== "undefined" && typeof window.__NX_BACKEND === "string" ? window.__NX_BACKEND : process.env.REACT_APP_BACKEND_URL;
-export const API = `${BACKEND_URL}/api`;
+// la Station de la page voyage dans l'adresse du serveur (/api/~mira/…) : images, sons et modules la portent tout seuls
+export const API = `${BACKEND_URL}/api${ICI ? `/~${ICI}` : ""}`;
 // les modules ouverts dans la Station (ex. le Carnet) lisent ici l'adresse du serveur, jamais dans leur URL
 if (typeof window !== "undefined") window.__NX_API = API;
 export const api = axios.create({ baseURL: API, timeout: 20000 });
+
+// une adresse de Station qui n'existe pas (faute de frappe, Station fermée) : l'app affiche un message au lieu d'une page cassée
+api.interceptors.response.use((r) => r, (e) => { if (e?.response?.status === 404 && e.response.data?.detail === "Station inconnue") { try { window.dispatchEvent(new Event("nx-station-inconnue")); } catch (_) { /* rien */ } } return Promise.reject(e); });
 
 // attach auth token if present
 api.interceptors.request.use((config) => {
@@ -290,7 +295,7 @@ export const downloadBackup = async () => {
 
 // ---- Le lien à partager : il passe par la page d'aperçu du serveur (titre, texte et image dans WhatsApp, Messages, Discord…)
 export const shareLink = (id, unitIndex) => {
-  if (!id) return window.location.origin;
+  if (!id) return urlIci();
   if (/^https?:\/\//.test(API)) return `${API}/s/${id}${unitIndex != null && unitIndex >= 0 ? `?u=${unitIndex}` : ""}`;
-  return `${window.location.origin}/oeuvre/${id}`;
+  return `${urlIci()}/oeuvre/${id}`;
 };

@@ -1,5 +1,6 @@
 import { posterUrl, mediaUrl } from "@/lib/api";
 import { THEMES as LOOKS, THEME_INFO as LOOK_INFO } from "@/data/alexandrie/looks";
+import { urlIci } from "@/lib/station";
 /*
   L'email de la newsletter, composé ici : le même HTML sert à l'aperçu du studio et à l'envoi.
   Des tableaux et des styles en ligne, parce que les messageries (Gmail, Outlook, Apple Mail) n'acceptent que ça.
@@ -23,7 +24,7 @@ const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").r
 const abs = (u = "") => { if (!u) return ""; const m = mediaUrl(u); try { return new URL(m, window.location.origin).href; } catch (_) { return m; } };
 // texte : paragraphes séparés par une ligne vide, **gras**, *italique*, et les liens collés deviennent cliquables
 const rich = (t = "", c) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/(https?:\/\/[^\s<]+)/g, `<a href="$1" style="color:${c.acc}">$1</a>`);
-const site = () => window.location.origin;
+const site = () => urlIci(); // l'adresse de cette Station (stationexus.store/mira)
 
 function block(b, c, creations) {
   const pad = "padding:0 32px";

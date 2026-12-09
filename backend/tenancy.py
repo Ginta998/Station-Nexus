@@ -28,14 +28,27 @@ GLOBALES = {
 }
 
 
-def station_de(host: str, entete: str = "") -> str:
-    """La Station d'une requête : le sous-domaine (brichel.stationexus.store), sinon l'en-tête de développement, sinon la première."""
+# les mots pris par l'app (ses pages) : aucune Station ne peut porter ces noms, sinon son adresse stationexus.store/<nom> se confondrait
+RESERVES = {
+    "a-propos", "atelier", "beta", "carnet", "contact", "d", "essai", "etagere", "journal", "legal", "marketplace", "membres",
+    "nouveautes", "oeuvre", "parametres", "partage", "partager", "payment", "planning", "resiliation", "retractation", "revenus",
+    "salon", "shop", "soutien", "tour", "univers", "voyage", "api", "static", "portraits", "favicons", "modules", "equipe",
+    "nexus-shop", "alexandrie", "cosmic-bunny", "admin", "aide", "connexion", "inscription", "compte", "www", "app", "s",
+}
+
+
+def station_de(host: str, entete: str = "", chemin: str = "") -> str:
+    """La Station d'une requête : le sous-domaine (brichel.stationexus.store), sinon le chemin (stationexus.store/mira, dont l'app
+    appelle /api/~mira), sinon l'en-tête de développement, sinon la première."""
     h = (host or "").split(":")[0].lower().strip()
     suffixe = "." + DOMAINE
     if h.endswith(suffixe):
         s = h[: -len(suffixe)]
         if s and s != "www" and SLUG.match(s):
             return s
+    c = (chemin or "").lower().strip()
+    if c and SLUG.match(c) and c not in RESERVES:
+        return c
     e = (entete or "").lower().strip()
     if e and SLUG.match(e) and os.environ.get("STATION_ENTETE") == "1":
         return e
