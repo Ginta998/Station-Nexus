@@ -19,10 +19,10 @@
 - **Pas d'encarts d'aide** dans les pages. Tout passe par la bulle de la fille.
 
 ## Décision : un réglage général, pour toute l'Équipe
-- **La question est posée une seule fois**, par Mina, à la première arrivée. La réponse vaut pour toutes les filles :
-  - **« Venez d'elles-mêmes »** : la fille de la section vient à la première visite d'une page ;
-  - **« Je vous appelle »** : rien ne surgit ; un petit point sur son visage signale qu'il y a du nouveau ;
-  - **« Parlez peu »** : l'essentiel, sans bavardage.
+- **La question est posée une seule fois**, par Mina, à la première arrivée : « Quand tu découvres une page, tu veux qu'on vienne t'expliquer ? » La réponse vaut pour toutes les filles :
+  - **« Oui, venez m'expliquer »** : la fille de la section vient à chaque page qu'on découvre ;
+  - **« Non, je vous appellerai »** : rien ne surgit ; un petit point sur son visage signale qu'il y a du nouveau ;
+  - **« Oui, mais en bref »** : une phrase, pas plus.
 - Les filles peuvent ensuite **demander d'elles-mêmes** : la fréquence de leurs visites, si on aime parler, si on préfère les appeler.
 - Le réglage se change à tout moment, dans la bulle ou dans Paramètres › Équipe.
 
@@ -49,9 +49,9 @@ Toutes rassemblées dans l'essai « Cinématiques » : https://claude.ai/artifac
 
 | Cinématique | Ce qu'on voit |
 |---|---|
-| **Première œuvre publiée** | Rei pose l'œuvre sur l'étagère, la lumière s'allume, l'œuvre prend sa place sur la carte. |
+| **Première œuvre publiée** | Rei pose la création, sous la forme de son objet (un livre pour un livre), seule sur l'étagère ; la lumière s'allume ; toute l'Équipe surgit pour la fêter (confettis, « Bravo ! ») ; puis elle prend sa place sur la carte. |
 | **Premier abonné** | Inès écrit le nom à la plume dans le registre, la page se tourne : « N° 001 ». |
-| **Premier artefact installé** | Élise compte « trois, deux, un », Rei branche, l'écran s'allume. |
+| **Premier artefact installé** | Le labo d'Élise : Rei enclenche doucement le module de l'artefact dans le socle (« Doucement, Rei, il est fragile »), les anneaux s'éveillent, l'artefact se synchronise et part vers l'Atelier. |
 | **Incursion repoussée** | L'Effaceur est là, tout est gris. La création part en onde, la zone se nettoie, la couleur revient : « Zone rétablie ». Puis son dernier mot. |
 | **Visa accordé** | Le tampon frappe, un éclair holographique, le passeport se referme. |
 | **Un achat** (une commande numérique) | La boîte arrive et s'ouvre, l'œuvre monte et rejoint la bibliothèque, Mina signe le reçu. |
@@ -60,3 +60,8 @@ Toutes rassemblées dans l'essai « Cinématiques » : https://claude.ai/artifac
 
 - **Les autres moments passent par une cartouche** : un bandeau qui descend en haut de l'écran, puis repart. Par exemple : une sortie le jour J, la fin d'un tome, un palier de soutiens, une nouvelle commande, 1 000 lectures.
 - Toutes se passent d'un toucher (« Passer ») et disparaissent en mode Économe.
+
+## Les filles dans les cinématiques
+- Elles vivent : elles clignent des yeux, regardent parfois de côté, et bougent les lèvres en parlant (les images de la Station).
+- **Sayuri sourit rarement.** Son visage habituel est neutre ou sérieux ; un sourire chez elle doit rester un événement.
+- Les Effaceurs apparaissent avec leurs vrais portraits 1-bit, jamais en silhouette inventée.
