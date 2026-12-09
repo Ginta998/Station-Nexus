@@ -1,13 +1,14 @@
 import { setReglagesQuetes } from "@/components/equipe/memoire";
 import { TYPES_QUETE, typeDe } from "@/lib/questTypes";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { useJournal, questPause, questOffre, MAX_EN_COURS } from "@/components/equipe/memoire";
 import { QUETES } from "@/data/equipe/quetes";
 import { recompenseDe, nomDe, SORTES } from "@/lib/recompenses";
-import { EQUIPE } from "@/data/equipe";
+import { EQUIPE, faceUrl } from "@/data/equipe";
 import { INCURSIONS } from "@/data/equipe/incursions";
 import { emprise, empriseMot, intervalleJours, gestesPourChasser } from "@/lib/vitalite";
 import { lienDe, losanges } from "@/lib/lien";
@@ -26,7 +27,8 @@ export default function QuestJournal() {
   const ec = QUETES.filter((x) => typeof q[x.id] === "number"); const fin = QUETES.filter((x) => q[x.id] === "fin"); const of = questOffre(m, true);
   const rec = (x) => { const r = recompenseDe(x, settings); return r && r.type !== "aucune" ? <span className="qj-rec">{SORTES[r.type]} · {nomDe(r)}</span> : <span />; };
   const nom = (w) => EQUIPE[w]?.nom.split(" ")[0] || w;
-  return (
+  // au premier plan de tout (au-dessus du menu), où qu'on l'ouvre
+  return createPortal(
     <div className="qj" role="dialog" aria-label="Journal des quêtes" onClick={(e) => e.target === e.currentTarget && setOpen(false)} data-testid="quest-journal">
       <div className="qj-box">
         <div className="qj-h"><div><small>// JOURNAL DES QUÊTES</small><h2>{ec.length} en cours · {fin.length} finie{fin.length > 1 ? "s" : ""}</h2></div><button onClick={() => setOpen(false)} aria-label="Fermer">×</button></div>
@@ -36,7 +38,7 @@ export default function QuestJournal() {
         </details>
         <h3>LES LIENS</h3>
         <div className="qj-liens" data-testid="qj-liens">{["mina", "ines", "rei", "elise", "sayuri"].map((w) => { const L = lienDe(m, w); return (
-          <div key={w} className="qj-lien" style={{ "--qt": EQUIPE[w]?.couleur }}><b>{EQUIPE[w]?.nom.split(" ")[0]}</b><span className="mono">{losanges(L.n)} {L.nom}</span>
+          <div key={w} className="qj-lien" style={{ "--qt": EQUIPE[w]?.couleur }}><img className="qj-face" src={faceUrl(w, L.n >= 3 ? "heureuse" : "sourire")} alt="" /><b>{EQUIPE[w]?.nom.split(" ")[0]}</b><span className="mono">{losanges(L.n)} {L.nom}</span>
             <div className="qj-bar"><i style={{ width: `${Math.round(L.part * 100)}%` }} /></div>
             <small>{L.suivant ? `Encore ${L.prochain - L.points} avant « ${L.suivant} »` : "Le lien le plus fort"}</small></div>); })}</div>
         <p className="qj-empty">Le lien grandit avec les conversations, les secrets et les quêtes finies avec elle. Plus il est fort, plus elle se confie.</p>
@@ -44,6 +46,7 @@ export default function QuestJournal() {
         {!ec.length && <p className="qj-empty">Aucune quête en cours.</p>}
         {ec.map((x) => { const st = x.steps[q[x.id]]; const pa = !!p[x.id]; return (
           <div key={x.id} className={"qj-q" + (pa ? " pause" : "")} style={{ "--qt": TYPES_QUETE[typeDe(x)].couleur }} data-testid={`qj-${x.id}`}>
+            <img className="qj-face qj-face-q" src={faceUrl(st.who, "sourire")} alt={nom(st.who)} />
             <b><i className="qj-type">{TYPES_QUETE[typeDe(x)].nom}</i>{x.titre}</b>
             <p>{pa ? "En pause. Elle t'attend : reprends-la quand tu veux." : `Prochaine étape : aller voir ${nom(st.who)}, ${OU[st.where[0]] || "dans la Station"}.`}</p>
             <div className="qj-bar"><i style={{ width: `${Math.round((q[x.id] / x.steps.length) * 100)}%` }} /></div>
@@ -61,6 +64,7 @@ export default function QuestJournal() {
           {INCURSIONS.filter((i) => i.besoin(m)).map((i) => { const k = (m.incN || {})[i.id] || 0; return (
             <div key={i.id} className="qj-q" data-testid={`qj-inc-${i.id}`}><b>{EQUIPE[i.ennemi]?.nom}</b><p>{i.elle ? "Elle" : "Il"} vient {i.horaire}. {i.faiblesse}</p><div className="qj-row"><small>{k ? `Repoussé${i.elle ? "e" : ""} ${k} fois` : "Jamais repoussé" + (i.elle ? "e" : "")}</small></div></div>); })}</>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
