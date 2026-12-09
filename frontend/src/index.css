@@ -3869,3 +3869,8 @@ body:has(.eqa [data-testid=eqa-bulle]) .at-arrive{display:none}
 .saison-nouvel_an i{width:calc(7px * var(--s));height:calc(11px * var(--s));border-radius:1px;background:var(--c);animation-name:saisonConfetti}
 @keyframes saisonConfetti{to{transform:translate(calc(40px * var(--s)),110vh) rotate(720deg)}}
 .saison-toile{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 2px rgba(255,255,255,.6))}
+/* le retour aux Nouveautés pendant un essai */
+.retour-essai{position:fixed;z-index:10040;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;align-items:stretch;border-radius:999px;overflow:hidden;background:var(--brand);color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
+.retour-essai button{display:flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:600 14px var(--font-body,inherit);padding:10px 14px;cursor:pointer;text-align:left}
+.retour-essai small{display:block;font-size:11px;font-weight:500;opacity:.85}
+.retour-essai .re-x{padding:10px 12px;border-left:1px solid rgba(255,255,255,.3)}

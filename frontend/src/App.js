@@ -73,6 +73,7 @@ import QuestBanner from "@/components/equipe/QuestBanner";
 import Incursion from "@/components/equipe/Incursion";
 import Saison from "@/components/Saison";
 import { BASE, urlIci } from "@/lib/station";
+import RetourEssai from "@/components/RetourEssai";
 
 const markEntered = () => { sessionStorage.setItem("sx_entered", "1"); window.dispatchEvent(new Event("sx-entered")); };
 
@@ -255,6 +256,7 @@ function App() {
           </Routes>
           </Suspense>
           <LegalFooter />
+          <RetourEssai />
           <CheckoutConfirmHost />
           <AgeGate />
           <ReportHost />

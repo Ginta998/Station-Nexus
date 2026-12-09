@@ -139,6 +139,15 @@ export default function Detail() {
     // eslint-disable-next-line
   }, [location.state?.resume, item?.id]);
 
+  // essai depuis la Tour : on ouvre directement la lecture du chapitre demandé (planches)
+  useEffect(() => {
+    if (location.state?.lire != null && item && item.launch_type === "chapters") {
+      setWorkRead({ unitKey: "chapters", start: location.state.lire });
+      nav(location.pathname, { replace: true, state: {} });
+    }
+    // eslint-disable-next-line
+  }, [location.state?.lire, item?.id]);
+
   useEffect(() => {
     if (location.state?.trailer && item) {
       const t = setTimeout(() => {

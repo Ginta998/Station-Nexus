@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, API } from "@/lib/api";
 import "@/components/stationsAmies.css";
@@ -6,6 +7,8 @@ import "@/components/stationsAmies.css";
 // tant qu'il n'y a pas de Marketplace. Chaque carte mène à la Station amie, à sa propre adresse.
 export default function StationsAmies() {
   const { data = [] } = useQuery({ queryKey: ["stations-amies"], queryFn: () => api.get("/voyage/amies").then((r) => r.data), staleTime: 10 * 60e3, retry: 0 });
+  // essai depuis Tour › Nouveautés : on descend jusqu'ici
+  useEffect(() => { if (!data.length) return; try { if (sessionStorage.getItem("nx-defile") === "stations-amies") { sessionStorage.removeItem("nx-defile"); setTimeout(() => document.querySelector("[data-testid=stations-amies]")?.scrollIntoView({ behavior: "smooth", block: "center" }), 600); } } catch (_) { /* rien */ } }, [data.length]);
   if (!data.length) return null;
   return (
     <section className="sam" aria-labelledby="sam-t" data-testid="stations-amies">

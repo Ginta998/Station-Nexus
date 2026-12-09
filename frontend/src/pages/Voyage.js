@@ -36,7 +36,7 @@ export default function Voyage() {
   const aq = useQuery({ queryKey: ["vt-admin"], queryFn: () => api.get("/admin/voyage").then((r) => r.data), enabled: !!user && isAdmin });
   const [pp, setPp] = useState(null);
   useEffect(() => { if (pq.data) setPp(pq.data); }, [pq.data]);
-  const [vue, setVue] = useState("accueil"); const [sel, setSel] = useState(null); const [emb, setEmb] = useState(null);
+  const [vue, setVue] = useState(() => { try { const v = sessionStorage.getItem("nx-voyage-vue"); sessionStorage.removeItem("nx-voyage-vue"); return v || "accueil"; } catch (_) { return "accueil"; } }); const [sel, setSel] = useState(null); const [emb, setEmb] = useState(null);
   const [visite, setVisite] = useState(null); const [perso, setPerso] = useState(false); const [plusNiv, setPlusNiv] = useState(null);
   const [neufPass, setNeufPass] = useState(false);
   const [ines, setInes] = useState({ t: "", e: "sourire" }); const dire = (t, e = "sourire") => setInes({ t, e });

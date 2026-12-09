@@ -1,133 +1,116 @@
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
+import { listCreations } from "@/lib/api";
 import { INCURSIONS } from "@/data/equipe/incursions";
 import { EVENTS } from "@/data/equipe/events";
 import { EVENTS_RATURE } from "@/data/equipe/events_rature";
 import { EVENTS_CALENDRIER } from "@/data/equipe/calendrier";
-import { TYPES_QUETE } from "@/lib/questTypes";
 import { EQUIPE, faceUrl } from "@/data/equipe";
 import { mem, memSave, questAccept } from "@/components/equipe/memoire";
 import { QUETES_ARTEFACTS } from "@/data/equipe/quetes_artefacts";
 import { QUETES_TEMP } from "@/data/equipe/quetes_temp";
 import { tempOuverte, tempReste, tempRevient } from "@/lib/tempQuetes";
-import { BLACKGATE_URL } from "@/data/equipe/blackgate";
 import CHANGELOG from "@/data/changelog.json";
 
-// Tour › Nouveautés : essayer tout de suite ce qu'on vient d'ajouter, comme l'artiste ou comme un visiteur le vivra,
-// sans attendre l'heure, le jour ou la quête qui le déclenche. Les essais ne comptent pas dans la progression.
+// Tour › Nouveautés : une ligne par nouveauté, triable, et un bouton « Essayer » qui mène exactement à elle.
+// Pendant l'essai, un bouton « Revenir aux Nouveautés » ramène ici sans rejouer l'entrée de la tour (RetourEssai).
+// Les essais ne comptent pas dans la progression.
 const ss = (o) => { try { Object.entries(o).forEach(([k, v]) => (v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v))); } catch (_) { /* rien */ } };
+const CATS = [["tout", "Tout"], ["lecture", "Lecture"], ["voyage", "Voyage"], ["station", "Station"], ["equipe", "Équipe et quêtes"], ["atelier", "Atelier"], ["tour", "Tour"]];
 
 export default function TourNouveautes({ go }) {
   const nav = useNavigate(); const { setSpectator } = useApp();
-  const p = CHANGELOG.patches?.[0];
+  const { data: oeuvres = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
+  const [cat, setCat] = useState("tout"); const [q, setQ] = useState(""); const [ouvert, setOuvert] = useState(null);
+  const derniere = CHANGELOG.patches?.[0]?.v;
+  // chaque essai pose le bouton de retour, puis emmène pile au bon endroit
+  const essai = (nom, fn) => () => { ss({ "nx-essai": nom }); setSpectator?.(false); fn(); };
   const vivre = (id, { vite = false, visiteur = false, ines = false } = {}) => {
-    ss({ "nx-inc-force": id, "nx-inc-test": "1", "nx-inc-vite": vite ? "1" : null, "nx-inc-ouvrir": ines ? "1" : null });
+    ss({ "nx-essai": "Incursion", "nx-inc-force": id, "nx-inc-test": "1", "nx-inc-vite": vite ? "1" : null, "nx-inc-ouvrir": ines ? "1" : null });
     const m = mem(); if (m.inc) delete m.inc[id]; if (m.incB) m.incB = null; m.incS = 0; memSave(m);
-    setSpectator?.(visiteur);
-    nav("/");
+    setSpectator?.(visiteur); nav("/");
     if (visiteur) toast("Vue visiteur : la Station est normale, rien ne se décolore. Reviens en mode artiste depuis le menu.");
   };
-  const absence = () => { ss({ "nx-inc-absence": "1", "nx-inc-test": "1", "nx-inc-force": null }); const m = mem(); m.incJ = null; m.incS = 0; memSave(m); setSpectator?.(false); nav("/"); };
-  // jouer un event : forcé une fois, dans la bulle de celle qui l'accueille, vu comme l'artiste ou comme un visiteur
+  const absence = () => { ss({ "nx-essai": "Absence", "nx-inc-absence": "1", "nx-inc-test": "1", "nx-inc-force": null }); const m = mem(); m.incJ = null; m.incS = 0; memSave(m); setSpectator?.(false); nav("/"); };
   const jouer = (e) => {
-    ss({ "nx-ev-force": e.id });
-    setSpectator?.(!!e.visiteur);
+    ss({ "nx-essai": e.titre, "nx-ev-force": e.id }); setSpectator?.(!!e.visiteur);
     if (e.host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); }
-    else if (e.host === "sayuri" && (e.where || []).includes("tour")) go?.("vue"); // Sayuri est déjà là : dans la tour, sur la vue d'ensemble
+    else if (e.host === "sayuri" && (e.where || []).includes("tour")) go?.("vue");
     else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }
   };
-  // une quête d'artefact : elle démarre tout de suite chez Rei, à l'Atelier (Élise parle à l'oreillette)
-  const quete = (id) => { const host = [...QUETES_ARTEFACTS, ...QUETES_TEMP].find((q) => q.id === id)?.steps[0].who; const m = mem(); if (m.q) delete m.q[id]; if (m.qp) delete m.qp[id]; m.qd = 0; memSave(m); questAccept(id); setSpectator?.(false); if (host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); } else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); } };
-  const remiseQ = () => { const m = mem(); QUETES_ARTEFACTS.forEach((q) => { if (m.q) delete m.q[q.id]; if (m.qp) delete m.qp[q.id]; }); delete m.art; memSave(m); toast.success("Quêtes d'artefacts remises à zéro"); };
+  const quete = (id) => { const host = [...QUETES_ARTEFACTS, ...QUETES_TEMP].find((x) => x.id === id)?.steps[0].who; const m = mem(); if (m.q) delete m.q[id]; if (m.qp) delete m.qp[id]; m.qd = 0; memSave(m); questAccept(id); ss({ "nx-essai": "Quête" }); setSpectator?.(false); if (host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); } else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); } };
+  const remiseQ = () => { const m = mem(); QUETES_ARTEFACTS.forEach((x) => { if (m.q) delete m.q[x.id]; if (m.qp) delete m.qp[x.id]; }); delete m.art; memSave(m); toast.success("Quêtes d'artefacts remises à zéro"); };
   const remise = () => { const m = mem(); ["inc", "incJ", "incG", "incS", "incB", "incN"].forEach((k) => delete m[k]); memSave(m); ss({ "nx-inc-force": null, "nx-inc-test": null, "nx-inc-vite": null, "nx-inc-absence": null, "nx-inc-ouvrir": null }); toast.success("Incursions remises à zéro"); };
+  // la lecture des planches : on ouvre directement une œuvre qui en a (sinon, on dit comment en ajouter)
+  const planches = () => {
+    const o = oeuvres.find((x) => (x.chapters || []).some((c) => (c.pages || 0) > 0 || (c.planches || []).length));
+    if (!o) { toast("Aucune œuvre n'a encore de planches. Dans l'éditeur d'une œuvre, ouvre un chapitre et ajoute un PDF, un CBZ ou des images.", { duration: 7000 }); return; }
+    const i = Math.max(0, (o.chapters || []).findIndex((c) => (c.pages || 0) > 0 || (c.planches || []).length));
+    ss({ "nx-essai": "Lecture des planches" }); setSpectator?.(false); nav(`/oeuvre/${o.id}`, { state: { lire: i } });
+  };
+  const versVoyage = (vue) => essai("Le Voyage", () => { if (vue) ss({ "nx-voyage-vue": vue }); nav("/voyage"); });
+
+  const E = [
+    { id: "voyage-gout", v: "1.7.6", cat: "voyage", t: "Le goût du voyage", d: "Les départs en affiches : destination du jour, Stations suivies, « Je me laisse surprendre », visite libre sans visa.", go: versVoyage("voyager") },
+    { id: "affiche", v: "1.7.6", cat: "voyage", t: "Ton affiche et tes Stations amies", d: "Ta bannière, ton accroche et trois Stations amies, dans Voyage › Arrivées.", go: versVoyage("arrivees"), plus: "Bouton « Ton affiche »." },
+    { id: "amies", v: "1.7.6", cat: "station", t: "Les Stations amies, en bas de l'accueil", d: "Le chemin de tes lecteurs vers les Stations que tu recommandes.", go: essai("Stations amies", () => { ss({ "nx-defile": "stations-amies" }); nav("/"); }) },
+    { id: "adresse", v: "1.7.6", cat: "station", t: "Une adresse par Station", d: "stationexus.store/mira, comme les pages des studios sur Steam. Ta Station répond aussi à /brichel.", go: () => { window.location.assign("/brichel"); } },
+    { id: "voyage", v: "1.7.5", cat: "voyage", t: "Le terminal du Voyage", d: "Dans ton menu, toi seul : départs, guichet, embarquement, passeport, arrivées. Inès au guichet.", go: versVoyage("accueil") },
+    { id: "journal-q", v: "1.7.6", cat: "equipe", t: "Le journal des quêtes, refait", d: "Au premier plan, avec les visages de l'Équipe et tes liens avec chacune.", go: essai("Journal des quêtes", () => window.dispatchEvent(new Event("nx-journal"))) },
+    { id: "planches", v: "1.7.4", cat: "lecture", t: "Lire un manga comme un livre", d: "PDF, CBZ ou images par chapitre ; sens manga, BD ou webtoon ; double page, zoom, reprise.", go: planches },
+    { id: "pesee", v: "1.7.3", cat: "tour", t: "La pesée de la Station", d: "Ce que ta Station pèse vraiment, ligne par ligne, et les formules de stockage.", go: () => go?.("donnees") },
+    { id: "carnet", v: "", cat: "atelier", t: "Le Carnet : le poids du papier", d: "Le réglage « Grammage », dans la fenêtre de création d'un carnet.", go: essai("Le Carnet", () => { ss({ "nx-at-view": "carnet", "nx-at-essai": "carnet" }); nav("/atelier"); setTimeout(() => toast("Crée un carnet : le grammage est dans la fenêtre de création.", { duration: 6000 }), 5000); }) },
+    { id: "incursions", v: "", cat: "equipe", t: "Les incursions des Effaceurs", d: "L'Effaceur arrive dans ta Station ; lance une musique d'abord, elle se retourne.", liste: "incursions" },
+    { id: "quetes-art", v: "", cat: "equipe", t: "Les quêtes d'artefacts d'Élise", d: "Forger un artefact, puis apprendre à s'en servir.", liste: "quetes" },
+    { id: "quetes-temp", v: "", cat: "equipe", t: "Les quêtes temporaires et les missions du public", d: "Quelques jours, puis elles partent ; les missions sont chez Inès, côté visiteur.", liste: "temp" },
+    { id: "fetes", v: "", cat: "equipe", t: "Les fêtes, les anniversaires et les saisons", d: "Une scène une fois par an, et les décors de saison.", liste: "fetes" },
+    { id: "blackgate", v: "", cat: "equipe", t: "Les Effaceurs du Black Gate : passages et questions", d: "L'Équipe réagit selon son passé.", liste: "rature" },
+    { id: "punk", v: "", cat: "equipe", t: "Punk et Sayuri : ce que disent les bips", d: "Punk ne dit que « bip », Sayuri traduit.", liste: "punk" },
+    { id: "dev", v: "", cat: "tour", t: "La page Dev", d: "Rei explique la Station : notes de version, backlog, carte.", go: () => go?.("dev") },
+  ];
+  const t = q.trim().toLowerCase();
+  const L = E.filter((x) => (cat === "tout" || x.cat === cat) && (!t || (x.t + " " + x.d).toLowerCase().includes(t)));
+  const nouvelles = L.filter((x) => x.v === derniere), autres = L.filter((x) => x.v !== derniere);
+  const Ev = ({ e }) => <div className="tn2-mini"><span><b>{e.titre}</b><small>{e.visiteur ? "PUBLIC" : "ARTISTE"} · {EQUIPE[e.host]?.nom.split(" ")[0]}</small></span><button type="button" className="tc-btn" onClick={() => jouer(e)}>Jouer</button></div>;
+  const listes = useMemo(() => ({
+    incursions: <>{INCURSIONS.map((x) => (
+      <div key={x.id} className="tn2-mini"><img src={faceUrl(x.ennemi)} alt="" className="tn2-face" /><span><b>{EQUIPE[x.ennemi]?.nom}</b><small>Vient {x.horaire}</small></span>
+        <span className="tn2-acts"><button type="button" className="tc-btn pri" onClick={() => vivre(x.id)}>Vivre</button><button type="button" className="tc-btn" onClick={() => vivre(x.id, { vite: true })}>Accéléré</button><button type="button" className="tc-btn" onClick={() => vivre(x.id, { ines: true })}>Chez Inès</button><button type="button" className="tc-btn" onClick={() => vivre(x.id, { visiteur: true })}>Visiteur</button></span></div>))}
+      <div className="tn2-acts"><button type="button" className="tc-btn" onClick={absence}>Simuler dix jours d'absence</button><button type="button" className="tc-btn" onClick={remise}>Remettre à zéro</button></div></>,
+    quetes: <>{QUETES_ARTEFACTS.map((x) => <div key={x.id} className="tn2-mini"><span><b>{x.titre}</b><small>{x.type === "artefact" ? "FORGE" : "APPRENDRE"} · {x.steps.length} ÉTAPES</small></span><button type="button" className="tc-btn" onClick={() => quete(x.id)}>Lancer</button></div>)}
+      <div className="tn2-acts"><button type="button" className="tc-btn" onClick={remiseQ}>Remettre ces quêtes à zéro</button></div></>,
+    temp: <>{QUETES_TEMP.map((x) => { const o = tempOuverte(x.temp); return <div key={x.id} className="tn2-mini"><span><b>{x.titre}</b><small>{o ? `OUVERTE ENCORE ${tempReste(x.temp) + 1} J` : `REVIENT DANS ${tempRevient(x.temp)} J`}</small></span><button type="button" className="tc-btn" onClick={() => quete(x.id)}>Lancer</button></div>; })}
+      <div className="tn2-mini"><span><b>Les missions du public</b><small>VISITEUR · CHEZ INÈS</small></span><button type="button" className="tc-btn" onClick={() => { ss({ "nx-essai": "Missions du public" }); setSpectator?.(true); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }}>Voir</button></div></>,
+    fetes: <>{EVENTS_CALENDRIER.map((e) => <Ev key={e.id} e={e} />)}
+      <div className="tn2-acts">{[["neige", "Noël"], ["nouvel_an", "Nouvel an"], ["halloween", "Halloween"], ["petales", "Pétales"], ["aucune", "Sans décor"]].map(([k, l]) => <button type="button" key={k} className="tc-btn" onClick={() => { ss({ "nx-essai": "Saison", "nx-saison": k }); window.dispatchEvent(new Event("nx-saison")); setSpectator?.(false); nav("/"); }}>{l}</button>)}</div></>,
+    rature: <>{EVENTS_RATURE.map((e) => <Ev key={e.id} e={e} />)}</>,
+    punk: <>{EVENTS.filter((e) => e.id.startsWith("punk_")).map((e) => <Ev key={e.id} e={e} />)}</>,
+  }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const Ligne = ({ x }) => (
+    <article className={`tn2-l${ouvert === x.id ? " ouvert" : ""}`} data-testid={`tn-${x.id}`}>
+      <div className="tn2-h">
+        <span className="tn2-v">{x.v ? `v${x.v}` : "—"}</span>
+        <span className="tn2-t"><b>{x.t}</b><small>{x.d}{x.plus ? " " + x.plus : ""}</small></span>
+        {x.go ? <button type="button" className="tc-btn pri" onClick={x.go} data-testid={`tn-essayer-${x.id}`}>Essayer</button>
+          : <button type="button" className="tc-btn" aria-expanded={ouvert === x.id} onClick={() => setOuvert(ouvert === x.id ? null : x.id)} data-testid={`tn-voir-${x.id}`}>{ouvert === x.id ? "Replier" : "Voir les essais"}</button>}
+      </div>
+      {ouvert === x.id && x.liste && <div className="tn2-liste">{listes[x.liste]}</div>}
+    </article>
+  );
   return (
-    <div className="tn" data-testid="tour-nouveautes">
-      <header className="tn-hero"><small>// NOUVEAUTÉS · VERSION {CHANGELOG.version}</small><h2>{p?.title || "Ce qui vient d'arriver"}</h2>
-        <p>Chaque nouveauté s'essaie d'ici, telle que l'artiste ou un visiteur la vivra, sans attendre son heure. Les essais ne comptent pas dans tes quêtes.</p></header>
-
-      <section className="tn-sec"><h3><span>00</span>Les types de quêtes, les fêtes et les saisons</h3>
-        <p className="tn-lead">Chaque quête porte sa couleur, sur le « ! », la carte et le journal (où une légende les explique). Mina les présente au Marketplace (« Les quêtes, comment ça marche ? ») et présente aussi toute l'Équipe.</p>
-        <div className="tn-types">{Object.entries(TYPES_QUETE).map(([k, t]) => <span key={k} style={{ "--qt": t.couleur }}><i />{t.nom}</span>)}</div>
-        <p className="tn-lead">Les fêtes et les anniversaires : une scène une fois par an, qui passe devant les autres ce jour-là. Joue-les ici :</p>
-        <div className="tn-evs">{EVENTS_CALENDRIER.map((e) => (
-          <div key={e.id} className="tn-ev" data-testid={`tn-ev-${e.id}`}><div><b>{e.titre}</b><small>{e.id.startsWith("anniv") ? "ANNIVERSAIRE" : "FÊTE"} · {EQUIPE[e.host]?.nom.split(" ")[0]}</small></div>
-            <button className="tc-btn" onClick={() => jouer(e)} data-testid={`tn-jouer-${e.id}`}>Jouer</button></div>))}</div>
-        <div className="tc-acts">{[["neige", "Noël (guirlande, givre, neige)"], ["nouvel_an", "Nouvel an (bannière)"], ["halloween", "Halloween (toiles, lucioles)"], ["petales", "Pétales (printemps)"], ["aucune", "Sans décor"]].map(([k, l]) => <button key={k} className="tc-btn" onClick={() => { ss({ "nx-saison": k }); window.dispatchEvent(new Event("nx-saison")); setSpectator?.(false); nav("/"); }} data-testid={`tn-saison-${k}`}>{l}</button>)}</div>
-      </section>
-
-      <section className="tn-sec"><h3><span>01</span>Les quêtes d'artefacts d'Élise</h3>
-        <p className="tn-lead">Pour chaque artefact, deux quêtes. « Forge » : Élise le fabrique dans son labo, Rei l'installe à l'Atelier, et la récompense, c'est l'artefact (seulement s'il n'est pas encore installé). « Apprendre » : une fois installé, elles t'apprennent à t'en servir, et chaque étape avance quand tu l'as vraiment fait. Élise parle à l'oreillette, Rei est à côté de toi.</p>
-        <div className="tn-evs">{QUETES_ARTEFACTS.map((q) => (
-          <div key={q.id} className="tn-ev" data-testid={`tn-q-${q.id}`}>
-            <div><b>{q.titre}</b><small>{q.type === "artefact" ? "FORGE" : "APPRENDRE"} · {q.steps.length} ÉTAPES · {q.quand}</small></div>
-            <button className="tc-btn" onClick={() => quete(q.id)} data-testid={`tn-qgo-${q.id}`}>Lancer</button>
-          </div>))}</div>
-        <div className="tc-acts"><button className="tc-btn" onClick={remiseQ} data-testid="tn-qremise">Remettre ces quêtes à zéro</button></div>
-      </section>
-
-      <section className="tn-sec"><h3><span>01b</span>Les quêtes temporaires et les missions du public</h3>
-        <p className="tn-lead">Les quêtes temporaires s'offrent quelques jours, puis partent et ne reviennent que bien plus tard : leur carte le dit (« Elle part dans 3 jours »), et elles passent devant les autres. Les missions du public sont chez Inès, côté visiteur : « Comment aider l'artiste ? » (ouvrir trois œuvres, commenter, s'abonner, revenir, en parler). Ce sont elles qui font reculer le Black Gate.</p>
-        <div className="tn-evs">{QUETES_TEMP.map((q) => { const o = tempOuverte(q.temp); return (
-          <div key={q.id} className="tn-ev" data-testid={`tn-q-${q.id}`}>
-            <div><b>{q.titre}</b><small>TEMPORAIRE · {o ? `OUVERTE ENCORE ${tempReste(q.temp) + 1} J` : `REVIENT DANS ${tempRevient(q.temp)} J`} · {q.quand}</small></div>
-            <button className="tc-btn" onClick={() => quete(q.id)} data-testid={`tn-qgo-${q.id}`}>Lancer</button>
-          </div>); })}
-          <div className="tn-ev"><div><b>Les missions du public</b><small>VISITEUR · CHEZ INÈS</small></div><button className="tc-btn" onClick={() => { setSpectator?.(true); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }} data-testid="tn-missions">Voir (visiteur)</button></div>
-        </div>
-      </section>
-
-      <section className="tn-sec"><h3><span>02</span>Les incursions des Effaceurs</h3>
-        <p className="tn-lead">L'Effaceur arrive dans ta Station. Lance d'abord une musique : en montant, l'incursion la retourne (à l'envers, ralentie, distordue). Le panneau d'essai (en pointillés) te permet de faire les gestes sans rien créer pour de vrai.</p>
-        <div className="tn-grid">{INCURSIONS.map((x) => (
-          <div key={x.id} className="tn-card" data-testid={`tn-${x.id}`}>
-            <div className="tn-face"><img src={faceUrl(x.ennemi)} alt="" /></div>
-            <div className="tn-txt"><b>{EQUIPE[x.ennemi]?.nom}</b><small>{EQUIPE[x.ennemi]?.role}</small><em>Vient {x.horaire}.</em></div>
-            <div className="tn-acts">
-              <button className="tc-btn pri" onClick={() => vivre(x.id)} data-testid={`tn-vivre-${x.id}`}>Vivre comme l'artiste</button>
-              <button className="tc-btn" onClick={() => vivre(x.id, { vite: true })} data-testid={`tn-vite-${x.id}`}>En accéléré (jusqu'au trou noir)</button>
-              <button className="tc-btn" onClick={() => vivre(x.id, { ines: true })} data-testid={`tn-ines-${x.id}`}>Il entre dans la bulle d'Inès</button>
-              <button className="tc-btn" onClick={() => vivre(x.id, { visiteur: true })} data-testid={`tn-visiteur-${x.id}`}>Voir comme un visiteur</button>
-            </div>
-          </div>))}</div>
-        <div className="tc-acts"><button className="tc-btn" onClick={absence} data-testid="tn-absence">Simuler dix jours d'absence</button><button className="tc-btn" onClick={remise} data-testid="tn-remise">Remettre les incursions à zéro</button></div>
-      </section>
-
-      <section className="tn-sec" data-testid="tn-voyage"><h3><span>✈</span>Le Voyage · banc d'essai</h3>
-        <p className="tn-lead">L'artefact Voyage reste hors de ta Station jusqu'à ta validation. Son banc d'essai vit dans un artefact à part (« Voyage · banc d'essai ») : chercher une Station, la destination avec son thème, le tunnel avec Mina, les tampons, l'expiration et la prolongation, et le guichet de l'hôte, avec d'autres Stations d'essai.</p>
-        <div className="tc-acts"><a className="tc-btn pri" href="https://claude.ai/artifact/UreLKg3gvrXUBoqPQgCj7S" target="_blank" rel="noopener noreferrer">Ouvrir le banc d'essai</a></div>
-      </section>
-
-      <section className="tn-sec" data-testid="tn-punk"><h3><span>★</span>Punk et Sayuri : ce que disent les bips</h3>
-        <p className="tn-lead">Punk ne dit que « bip ». Sayuri, elle, entend des phrases entières, comme Groot, et traduit sans s'étonner. Les autres l'appellent à l'oreillette.</p>
-        <div className="tn-evs">{EVENTS.filter((e) => e.id.startsWith("punk_")).map((e) => (
-          <div key={e.id} className="tn-ev" data-testid={`tn-ev-${e.id}`}>
-            <div><b>{e.titre}</b><small>{e.visiteur ? "PUBLIC" : "ARTISTE"} · {EQUIPE[e.host]?.nom.split(" ")[0]}</small></div>
-            <button className="tc-btn" onClick={() => jouer(e)} data-testid={`tn-jouer-${e.id}`}>Jouer {e.visiteur ? "(visiteur)" : ""}</button></div>))}</div>
-      </section>
-
-      <section className="tn-sec"><h3><span>03</span><img src={BLACKGATE_URL} alt="" className="tn-logo" />Les Effaceurs du Black Gate : leurs passages et leurs questions</h3>
-        <p className="tn-lead">Ils passent, et l'Équipe réagit selon son passé. Les events « artiste » viennent après la quête où on a rencontré l'Effaceur ; ceux du public sont des traces, et le visiteur peut aider. Ici, chacun se joue tout de suite.</p>
-        <div className="tn-evs">{EVENTS_RATURE.map((e) => (
-          <div key={e.id} className="tn-ev" data-testid={`tn-ev-${e.id}`}>
-            <div><b>{e.titre}</b><small>{e.visiteur ? "PUBLIC" : "ARTISTE"} · {e.debat ? "DÉBAT" : e.ton === "violent" ? "VIOLENT" : "MYSTÈRE"} · {EQUIPE[e.host]?.nom.split(" ")[0]}{e.effaceur ? ` · ${EQUIPE[e.effaceur]?.nom}` : ""}</small></div>
-            <button className="tc-btn" onClick={() => jouer(e)} data-testid={`tn-jouer-${e.id}`}>Jouer {e.visiteur ? "(visiteur)" : ""}</button>
-          </div>))}</div>
-      </section>
-
-      <section className="tn-sec"><h3><span>04</span>Le Carnet : le poids du papier</h3>
-        <p className="tn-lead">Nouveau réglage « Grammage » dans la création d'un carnet (et dans ses réglages) : de la pelure (40 g), qui se courbe et vole, au presque carton (400 g), qui se soulève d'un bloc, tombe et claque. Le Cartonné et l'Aquarelle sont lourds par défaut.</p>
-        <div className="tc-acts"><button className="tc-btn" onClick={() => { ss({ "nx-at-view": "carnet" }); setSpectator?.(false); nav("/atelier"); }} data-testid="tn-carnet">Ouvrir mes carnets</button></div></section>
-
-      <section className="tn-sec"><h3><span>05</span>La tour aux couleurs du Nexus Shop</h3>
-        <p className="tn-lead">Le bouton Apparence, en haut à droite : les six couleurs du Shop et de la Marketplace. Le choix vaut pour les trois.</p></section>
-
-      <section className="tn-sec"><h3><span>06</span>La page Dev, ici</h3>
-        <p className="tn-lead">Rei explique la Station, avec les notes de version, le backlog et la carte.</p>
-        <div className="tc-acts"><button className="tc-btn" onClick={() => go?.("dev")}>Ouvrir l'onglet Dev</button></div></section>
-
-      {p && <section className="tn-sec"><h3><span>07</span>Les notes de la version {p.v}</h3>
-        {Object.entries(p.groups || {}).map(([g, l]) => <div key={g} className="tn-notes"><b>{g}</b><ul>{l.map((t, i) => <li key={i}>{t}</li>)}</ul></div>)}</section>}
+    <div className="tn tn2" data-testid="tour-nouveautes">
+      <header className="tn2-top">
+        <div><small>// NOUVEAUTÉS · VERSION {CHANGELOG.version}</small><h2>Essayer ce qui vient d'arriver</h2></div>
+        <div className="tn2-filtres"><input className="tn2-in" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher une nouveauté" aria-label="Chercher une nouveauté" />
+          <select className="tn2-in" value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Sujet">{CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+      </header>
+      {nouvelles.length > 0 && <><h3 className="tn2-sec">Dans la version {derniere}</h3>{nouvelles.map((x) => <Ligne key={x.id} x={x} />)}</>}
+      {autres.length > 0 && <><h3 className="tn2-sec">Avant</h3>{autres.map((x) => <Ligne key={x.id} x={x} />)}</>}
+      {!L.length && <p className="tn-lead">Aucune nouveauté ne répond à cette recherche.</p>}
+      <p className="tn2-pied">Pendant un essai, le bouton « Revenir aux Nouveautés » te ramène ici directement. Les notes complètes sont dans l'onglet <button type="button" className="tn2-lien" onClick={() => go?.("dev")}>Dev</button>.</p>
     </div>
   );
 }

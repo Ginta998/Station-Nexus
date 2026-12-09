@@ -93,6 +93,8 @@ function ShipClock() {
 }
 
 export default function AtelierApp({ onLeave }) {
+  // un module essayé depuis Tour › Nouveautés : visible même s'il n'est pas encore installé
+  const [essaiModule] = useState(() => { try { return sessionStorage.getItem("nx-at-essai") || ""; } catch (_) { return ""; } });
   const [profileOpen, setProfileOpen] = useState(false);
   const { sfx, profile } = useApp();
   const at = useAtelier();
@@ -100,7 +102,9 @@ export default function AtelierApp({ onLeave }) {
   const atPack = useAtelierIconPack();
   // une page demandée depuis ailleurs (ex. Sayuri, dans les Paramètres : « ta page Sécurité »)
   const [view, setView] = useState(() => { if (window.__NX_ESSAI && ESSAI_PAGES[window.__NX_ESSAI]) return { name: ESSAI_PAGES[window.__NX_ESSAI] };
-    try { const v = sessionStorage.getItem("nx-at-view"); if (v) { sessionStorage.removeItem("nx-at-view"); return { name: v }; } } catch (_) { /* rien */ } return { name: "home" }; });
+    try { const v = sessionStorage.getItem("nx-at-view"); if (v) return { name: v }; } catch (_) { /* rien */ } return { name: "home" }; });
+  // la vue demandée (et le module en essai) restent lisibles le temps de l'entrée : l'Atelier peut se monter deux fois
+  useEffect(() => { const t = setTimeout(() => { try { sessionStorage.removeItem("nx-at-view"); sessionStorage.removeItem("nx-at-essai"); } catch (_) { /* rien */ } }, 6000); return () => clearTimeout(t); }, []);
   const [editing, setEditing] = useState(null);
   // une piste ouverte depuis la tour › Vision : l'éditeur s'ouvre dès que les fiches sont là
   useEffect(() => { let id = null; try { id = sessionStorage.getItem("nx-at-edit"); } catch (_) { /* rien */ }
@@ -273,7 +277,7 @@ export default function AtelierApp({ onLeave }) {
           {view.name === "stats" && <StatsView />}
           {view.name === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
           {view.name === "manuscrit" && (at.config?.modules || []).includes("pen") && <ManuscritView at={at} radio={radio} startId={view.id || null} startCh={view.ch || null} />}
-          {view.name === "carnet" && (at.config?.modules || []).includes("carnet") && <CarnetView />}
+          {view.name === "carnet" && ((at.config?.modules || []).includes("carnet") || essaiModule === "carnet") && <CarnetView />}
           {view.name === "publish" && <PublishView {...ctx} />}
           {view.name === "network" && <NetworkView {...ctx} />}
           {view.name === "devlog" && <DevDemenage />}

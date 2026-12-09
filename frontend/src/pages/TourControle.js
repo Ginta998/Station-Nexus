@@ -148,7 +148,9 @@ export default function TourControle() {
   useEffect(() => {
     if (!realAdmin) return undefined;
     const wait = new Promise((r) => { pret.current = r; }); const t = setTimeout(() => pret.current?.(), 2600);
-    try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Tour de contrôle", sub: "Sécurité · Comptes · Équipe", wait }); } catch (_) { /* on entre sans cinématique */ }
+    // retour d'un essai de nouveauté : on entre directement, sans la cinématique
+    let direct = false; try { direct = sessionStorage.getItem("nx-tour-direct") === "1"; sessionStorage.removeItem("nx-tour-direct"); } catch (_) { /* rien */ }
+    try { if (!direct && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Tour de contrôle", sub: "Sécurité · Comptes · Équipe", wait }); } catch (_) { /* on entre sans cinématique */ }
     return () => clearTimeout(t);
   }, [realAdmin]);
   useEffect(() => { if (data) setTimeout(() => pret.current?.(), 300); }, [data]);
