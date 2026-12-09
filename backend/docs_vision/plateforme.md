@@ -59,8 +59,8 @@ Aujourd'hui, le code est fait pour **une** Station : une base de données, un r�
 - Aujourd'hui, une boucle fait les rappels, les sorties programmées et le ménage pour la première Station. Il suffit qu'elle fasse le tour de toutes les Stations, une par une, dans le cloisonnement existant. Petit changement, quelques secondes la nuit même avec des centaines de Stations. Le vrai travail est de le tester, avec les tests d'isolement déjà en place.
 
 ## Ce qu'on pourra faire, une fois tout ça en place
-- **La bibliothèque façon Steam** : sur le Marketplace, les artistes qu'on suit, avec leurs nouveautés visibles.
-- **Le Voyage entre Stations** : visas, coulisses partagées, création à plusieurs (banc d'essai : le terminal avec Rei).
+- **Le Marketplace, plus tard** (pas au lancement) : la bibliothèque façon Steam, les artistes qu'on suit, avec leurs nouveautés visibles.
+- **Le Voyage entre Stations** (fait en 1.7.5, Inès au guichet) : la suite, c'est le goût du voyage dès le terminal (les affiches des destinations, avec leur bannière ; banc d'essai en cours) et le billet qui ouvre la vraie Station visitée.
 - **La lecture des planches** (faite en 1.7.4) : l'artiste envoie le PDF, le CBZ ou les images d'un chapitre ; mangas de droite à gauche, BD de gauche à droite, webtoons en défilement, double page sur grand écran.
 - **Les ventes croisées** : un lecteur d'une Station découvre les œuvres d'une autre, et l'artiste qui l'a amené peut toucher une part (à décider).
 - **Un seul compte, un seul passeport** : abonnements, achats et visas réunis, quelle que soit la Station.
@@ -70,7 +70,7 @@ Aujourd'hui, le code est fait pour **une** Station : une base de données, un r�
 ## Ce que ça change pour le Voyage
 - Le spatioport cherche dans le registre central, et la destination affiche le thème par défaut et le nom de la Station.
 - Un visa est délivré par une Station à un compte : il marche dès qu'on arrive, sans recréer de compte.
-- Inès et Rei reconnaissent le voyageur partout, parce que la mémoire de l'Équipe suit le compte.
+- Inès reconnaît le voyageur partout, parce que la mémoire de l'Équipe suit le compte (déjà au terminal : elle salue les habitués).
 
 ## Le stockage local et le chiffrement (décidés le même jour)
 - Au choix de l'artiste : « Mon Atelier reste sur cet appareil » pour le travail en cours, avec une sauvegarde en fichier.
