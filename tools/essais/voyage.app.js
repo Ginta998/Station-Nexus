@@ -140,7 +140,7 @@ function carteEmb(s, v, titre = "Carte d'embarquement", cls = "") {
 /* ---- l'entrée : tu veux voyager ou inviter ? ---- */
 function accueil() {
   const exp = ST.find((s) => actif(s) && reste(P.visas[s.id]) < 1728e5), att = P.file.length;
-  dire(exp ? `Bienvenue au terminal ! Au fait, ton visa pour ${exp.nom} expire dans ${mot(reste(P.visas[exp.id]))}. Tu veux voyager, ou inviter quelqu'un ?` : att ? `Bienvenue au terminal ! ${att} artiste${att > 1 ? "s" : ""} attend${att > 1 ? "ent" : ""} à ton guichet. Tu veux voyager, ou inviter quelqu'un ?` : "Bienvenue au terminal ! Tu veux voyager, ou inviter quelqu'un ?", "sourire");
+  dire(exp ? `Bienvenue au terminal ! Au fait, votre visa pour ${exp.nom} expire dans ${mot(reste(P.visas[exp.id]))}. Vous souhaitez voyager, ou recevoir quelqu'un ?` : att ? `Bienvenue au terminal ! ${att} artiste${att > 1 ? "s" : ""} attend${att > 1 ? "ent" : ""} à votre guichet. Vous souhaitez voyager, ou recevoir quelqu'un ?` : "Bienvenue au terminal ! Vous souhaitez voyager, ou recevoir quelqu'un ?", "sourire");
   $("#vue").innerHTML = `<div class="portes">
     <button class="porte" data-go="voyager"><span class="obj">${passObj()}</span><span><b>Je veux voyager</b><small>Visiter la Station d'un autre artiste : demander un visa, se faire valider, embarquer.</small></span></button>
     <button class="porte" data-go="inviter"><span class="obj"><span style="width:min(100%,340px)">${carteEmb({ nom: "Ta Station", art: "Toi", porte: "A01", th: "neon", id: "toi" }, { niveau: "regard", duree: "30j" }, "Invitation", "mini")}</span></span><span><b>J'invite quelqu'un</b><small>Ouvrir ta Station à un artiste, valider les demandes, choisir ce que personne ne voit.${att ? ` <span class="tag">${att} en attente</span>` : ""}</small></span></button>
@@ -150,14 +150,42 @@ function accueil() {
 /* ---- voyager ---- */
 let q = "", filtre = "tout";
 const filtrees = () => { const t = q.trim().toLowerCase(); return ST.filter((s) => (!t || [s.nom, s.art, s.genre, TH[s.th][0]].join(" ").toLowerCase().includes(t)) && (filtre === "tout" || (filtre === "suivis" ? P.suivis.includes(s.id) : filtre === "visas" ? actif(s) : s.genre === filtre))); };
+// le goût du voyage : chaque Station a son affiche, comme une destination de vacances
+const ACC = { sakura: "Des cerisiers de fer et des trains de nuit", okonkwo: "Un fleuve d'or et des masques qui parlent", marchal: "Paris sous les néons, des veilleurs sur les toits", brume: "Une musique qui sent le sel et le vent", sauvage: "Un bestiaire du Nord, des glaces et des estampes", tsubame: "Un ronin en 2099, une hirondelle d'acier", lumen: "Lisbonne à cinq heures du matin" };
+const ETIQ = { "VISA OK": "Visa en cours", EXPIRE: "Visa bientôt fini", ATTENTE: "Demande envoyée", REFUSE: "Guichet ouvert", OUVERT: "Guichet ouvert" };
+const duJour = () => ST[Math.floor(Date.now() / 864e5) % ST.length]; // la destination du jour change chaque jour
+function affiche(s, grande = false) {
+  const [t, c] = etatDe(s);
+  return `<button class="affiche${grande ? " grande" : ""}" data-s="${s.id}" style="--a:${TH[s.th][1]};--b:${TH[s.th][2]}" aria-label="${esc(s.nom)}, ${esc(s.art)}">
+    <span class="aff-img" style="background-image:url(${img(s.ban)})"></span>${grande ? '<span class="aff-une">Destination du jour</span>' : ""}
+    <span class="aff-txt"><small class="aff-k">Porte ${s.porte} · ${esc(s.genre)} · ${TH[s.th][0]}</small><b>${esc(s.nom)}</b><em>${esc(ACC[s.id] || "")}</em>
+      <span class="aff-oe">${s.oe.slice(0, 3).map(([tt, , i]) => `<i style="background-image:url(${img(i)})" title="${esc(tt)}"></i>`).join("")}</span>
+      <span class="aff-pied"><span>${esc(s.art)}</span><span class="tag" style="--c:${c}">${ETIQ[t]}</span></span></span></button>`;
+}
 function voyager() {
-  dire("Les départs du jour. Choisis une Station pour aller à son guichet.", "sourire");
+  dire("Où partez-vous aujourd'hui ? La destination du jour, vos Stations, et toutes les autres. Ou laissez-moi choisir pour vous.", "sourire");
+  const une = duJour(), amis = ST.filter((s) => s !== une && (P.suivis.includes(s.id) || actif(s))), ailleurs = ST.filter((s) => s !== une && !amis.includes(s));
   const F = [["tout", "Toutes"], ["suivis", "Suivies"], ["visas", "Mes visas"], ...[...new Set(ST.map((s) => s.genre))].map((g) => [g, g])];
-  $("#vue").innerHTML = `<div class="cherche"><input class="in" id="q" value="${esc(q)}" placeholder="Chercher une Station, un artiste, un genre" aria-label="Chercher une Station"></div>
+  $("#vue").innerHTML = `<section class="alaune">${affiche(une, true)}</section>
+    ${amis.length ? `<h3 class="vh">Vos Stations</h3><div class="rail">${amis.map((s) => affiche(s)).join("")}</div>` : ""}
+    <h3 class="vh">Envie d'ailleurs ?</h3><div class="rail">${ailleurs.map((s) => affiche(s)).join("")}</div>
+    <button class="surprise" data-a="surprise">${ic("etoile")}Je me laisse surprendre</button>
+    <h3 class="vh">Tous les départs</h3>
+    <div class="cherche"><input class="in" id="q" value="${esc(q)}" placeholder="Chercher une Station, un artiste, un genre" aria-label="Chercher une Station"></div>
     <div class="filtres">${F.map(([k, t]) => `<button class="chip${filtre === k ? " on" : ""}" data-f="${esc(k)}">${esc(t)}</button>`).join("")}</div><div id="tab">${tableau(filtrees())}</div>`;
   animerFlaps($("#vue"));
   $("#q").oninput = (e) => { q = e.target.value; $("#tab").innerHTML = tableau(filtrees()); animerFlaps($("#tab")); };
-  $("#vue").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) { filtre = b.dataset.f; $$("[data-f]").forEach((x) => x.classList.toggle("on", x === b)); $("#tab").innerHTML = tableau(filtrees()); animerFlaps($("#tab")); } };
+  $("#vue").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) { filtre = b.dataset.f; $$("[data-f]").forEach((x) => x.classList.toggle("on", x === b)); $("#tab").innerHTML = tableau(filtrees()); animerFlaps($("#tab")); }
+    if (e.target.closest("[data-a=surprise]")) surprise(); };
+}
+// je me laisse surprendre : le panneau fait défiler les destinations et s'arrête sur une
+function surprise() {
+  const L = ST.filter((s) => !actif(s)), s = (L.length ? L : ST)[Math.floor(Math.random() * (L.length || ST.length))];
+  const f = el("div", { className: "voile", role: "dialog", "aria-label": "Destination surprise" });
+  f.innerHTML = `<div class="depart roulette"><div class="t">DESTINATION SURPRISE <span>PORTE ${s.porte}</span></div><div class="dl">${flaps(s.nom, NL(), "", "", "surprise-" + Date.now())}</div><p class="muted" style="margin-top:10px">Inès cherche un siège libre…</p></div>`;
+  document.body.append(f); animerFlaps(f); son("open", { rate: 0.7, gain: 0.3 });
+  setTimeout(() => { son("grant", { gain: 0.5 }); $("p", f).textContent = `Cap sur ${s.nom} : ${ACC[s.id] || ""}`; }, 1500);
+  setTimeout(() => { f.remove(); aller("fiche", s.id); }, 2900);
 }
 
 /* ---- le visa : une page de Codex ; les accès sont quatre portes qui s'ouvrent dans l'ordre ---- */
@@ -199,20 +227,20 @@ function fiche(id) {
   if (actif(s)) { const m = reste(v);
     corps = `${carteEmb(s, v, "Carte d'embarquement", "sort")}${m < 1728e5 ? `<div class="etat alerte"><span>Ton visa expire dans ${mot(m)}.</span><button class="btn sm" data-a="prolonger">Demander une prolongation</button></div>` : ""}
       <div class="row"><button class="btn" data-a="entrer">${ic("avion")}Embarquer porte ${s.porte}</button>${rg(v.niveau) < 3 ? `<button class="btn ghost" data-a="plus">Demander plus d'accès</button>` : ""}</div>${(P.visitees || []).includes(id) ? `<p class="rejouer"><button class="lien-btn" data-a="rejouer">Revoir l'embarquement en entier</button></p>` : ""}`;
-    dire(m < 1728e5 ? `Ton visa expire bientôt. Je peux demander à ${s.art} de le prolonger.` : `Ta carte d'embarquement pour ${s.nom}. Porte ${s.porte}, on y va ?`, "heureuse"); }
+    dire(m < 1728e5 ? `Votre visa expire bientôt. Je peux demander à ${s.art} de le prolonger.` : `Votre carte d'embarquement pour ${s.nom}. Porte ${s.porte}, bon voyage.`, "heureuse"); }
   else if (v && v.statut === "demande") {
     corps = `${visaCodex({ cote: "voy", titre: "Demande de visa · " + s.nom, champs: [["Titulaire", "Toi"], ["Hôte", s.art], ["Envoyée", v.d ? "il y a " + mot(now() - v.d) : "à l'instant"]], niveau: v.niveau, duree: v.duree, qui: "Tu", bas: '<div class="casetamp"><span>En attente de validation</span></div>' })}
       <div class="row"><button class="btn ghost sm" data-a="annuler">Annuler la demande</button></div>
       <div class="row"><span class="essai">Essai :</span><button class="btn sm" data-a="ok">L'artiste valide</button><button class="btn ghost sm" data-a="non">L'artiste refuse</button></div>`;
-    dire(`Ta demande attend le sceau de ${s.art}. Je te préviens dès qu'il arrive.`, "neutre"); }
+    dire(`Votre demande attend le sceau de ${s.art}. Je vous préviens dès qu'il arrive.`, "neutre"); }
   else {
     corps = `${v && v.statut === "refuse" ? `<p class="note">${esc(s.art)} avait refusé ta dernière demande. Tu peux réessayer.</p>` : ""}
       <div id="vx">${visaCodex({ cote: "voy", titre: "Demande de visa · " + s.nom, champs: [["Titulaire", "Toi"], ["Hôte", s.art]], niveau: cv.niveau, duree: cv.duree, edit: true, qui: "Tu",
         bas: `<details class="mot"><summary>Ajouter un mot pour ${esc(s.art)}</summary><textarea class="in" id="mot" maxlength="300" placeholder="Pourquoi tu aimerais venir">${esc(cv.mot)}</textarea></details>` })}</div>
       <div class="row" style="justify-content:flex-end"><button class="btn" data-a="demander">Envoyer la demande</button></div>`;
-    dire(`Remplis ton visa pour ${s.nom} : chaque porte en ouvre une de plus. C'est ${s.art} qui valide.`, "surprise"); }
+    dire(`Le visa pour ${s.nom} : chaque porte en ouvre une de plus. C'est ${s.art} qui valide.`, "surprise"); }
   $("#vue").innerHTML = `${retour("← Les départs", "voyager")}
-    <article class="panel fiche"><div class="ban" style="background-image:url(${img(s.ban)})"></div><div class="tete">${avs(s)}<div style="flex:1;min-width:0"><h2>${esc(s.nom)}</h2><small class="muted">${esc(s.art)} · ${esc(s.genre)} · thème ${TH[s.th][0]}</small></div><button class="chip${suivi ? " on" : ""}" data-a="suivre" style="display:inline-flex;gap:6px;align-items:center">${ic("etoile")} ${suivi ? "Suivie" : "Suivre"}</button></div><div class="pad">${corps}</div></article>`;
+    <article class="panel fiche"><div class="ban" style="background-image:url(${img(s.ban)})"></div><div class="tete">${avs(s)}<div style="flex:1;min-width:0"><h2>${esc(s.nom)}</h2><small class="muted">${esc(s.art)} · ${esc(s.genre)} · thème ${TH[s.th][0]}</small></div><button class="chip${suivi ? " on" : ""}" data-a="suivre" style="display:inline-flex;gap:6px;align-items:center">${ic("etoile")} ${suivi ? "Suivie" : "Suivre"}</button></div><div class="pad"><p class="broch">${esc(ACC[s.id] || "")}</p><div class="oeuvres-b">${s.oe.map(([tt, g, i]) => `<span class="ob"><i style="background-image:url(${img(i)})"></i><b>${esc(tt)}</b><small>${esc(g)}</small></span>`).join("")}</div>${corps}</div></article>`;
   const m = $("#mot"); if (m) m.oninput = (e) => { cv.mot = e.target.value; };
   $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
     const oV = () => ({ cote: "voy", champs: [["Titulaire", "Toi"], ["Hôte", s.art]], niveau: cv.niveau, duree: cv.duree, qui: "Tu" });
@@ -289,7 +317,7 @@ function visite({ id, o, arrive }) {
   $("#vue").innerHTML = `<div class="row retour"><button class="btn ghost sm" data-go="voyager">← Revenir au terminal</button><button class="btn ghost sm visa-btn${voirVisa ? " on" : ""}" data-a="visa" aria-expanded="${voirVisa}">${ic("tampon")}Visa ${NOMV[v.niveau]} · ${mot(reste(v))}</button></div>${voirVisa ? resumeVisa(s, v) : ""}
     <article class="visite" data-th="${s.th}"><div class="ban" style="background-image:url(${img(s.ban)})"></div><div class="tete">${avs(s)}<div><p class="k">${arrive ? "Bienvenue sur" : "Tu visites"}</p><h2>${esc(s.nom)}</h2><small class="muted">${esc(s.art)} · ${esc(s.genre)}</small></div></div>
     <nav class="onglets">${ONG.map((x) => `<button class="og${x[0] === o ? " on" : ""}${r >= x[3] ? "" : " ferme"}" data-o="${x[0]}">${ic(r >= x[3] ? x[2] : "cadenas")}<span>${x[1]}${r >= x[3] ? "" : `<small>Visa ${NOMV[NIV[x[3]][0]]}</small>`}</span></button>`).join("")}</nav><div class="corps">${corps}</div></article>`;
-  dire(arrive ? `Bienvenue chez ${s.art.split(" ")[0]} ! Voici ton visa.` : ouvert ? { oeuvres: `Ce que ${s.art} montre aux visiteurs.`, ecrire: `Ta note arrive dans la boîte de ${s.art}.`, coulisses: "Ce qui n'est pas encore sorti. Motus !", ensemble: "Ce que vous préparez ensemble." }[o] : `Fermé pour ton visa. Je peux demander plus d'accès à ${s.art}.`, arrive ? "heureuse" : ouvert ? "sourire" : "serieuse");
+  dire(arrive ? `*Elle vous rend votre passeport.* Bienvenue chez ${s.art.split(" ")[0]}. Voici votre visa.` : ouvert ? { oeuvres: `Ce que ${s.art} montre aux visiteurs.`, ecrire: `Votre note arrivera dans la boîte de ${s.art}.`, coulisses: "*Elle baisse la voix.* Ce qui n'est pas encore sorti. Discrétion, n'est-ce pas ?", ensemble: "Ce que vous préparez ensemble." }[o] : `*Elle vérifie votre visa.* Cette porte reste fermée. Je peux demander plus d'accès à ${s.art}.`, arrive ? "heureuse" : ouvert ? "sourire" : "serieuse");
   $("#vue").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.o) return visite({ id, o: b.dataset.o });
     const a = b.dataset.a;
@@ -309,7 +337,7 @@ const mini4 = (niv) => `<span class="mini4">${PIC.map((p, k) => `<i class="${k <
 // les Arrivées : une seule page, de haut en bas : ce qui t'attend, qui est chez toi, le reste replié
 function inviter() {
   const nf = P.file.length, nv = P.venus.length;
-  dire(nf ? `${nf} artiste${nf > 1 ? "s" : ""} attend${nf > 1 ? "ent" : ""} ta réponse. « Valider » ouvre son visa : tu le relis, tu ajustes, tu valides.` : nv ? `Personne n'attend. ${nv} artiste${nv > 1 ? "s sont" : " est"} chez toi en ce moment.` : "Personne n'attend et personne n'est chez toi. Tu peux inviter quelqu'un.", nf ? "surprise" : "sourire");
+  dire(nf ? `${nf} artiste${nf > 1 ? "s" : ""} attend${nf > 1 ? "ent" : ""} votre réponse. « Valider » ouvre son visa : vous le relisez, vous ajustez, vous validez.` : nv ? `Personne n'attend. ${nv} artiste${nv > 1 ? "s sont" : " est"} chez vous en ce moment.` : "Personne n'attend et personne n'est chez vous. Vous pouvez inviter quelqu'un.", nf ? "surprise" : "sourire");
   const attente = P.file.map((x, i) => { const s = sOf(x.id); return `<article class="dem">${avs(s, x.nom)}<div class="dem-c"><p><b>${esc(x.nom)}</b> <span class="muted">· ${esc(s.nom)}</span></p><q>${esc(x.msg)}</q>
       <p class="dem-v">${mini4(x.niveau)}<span class="nw">Demande un visa ${NOMV[x.niveau]} · ${COURT[x.duree]}</span></p>
       <div class="row"><button class="btn" data-i="${i}" data-a="tamp">${ic("tampon")}Valider</button><button class="lien-btn" data-i="${i}" data-a="refus">Refuser</button></div></div></article>`; }).join("");
@@ -348,7 +376,7 @@ function invitation() {
     <div id="vx">${visaCodex(o())}</div>
     <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-a="lien">${ic("lien")}Copier un lien</button><button class="btn" data-a="inviter">${ic("lettre")}Envoyer l'invitation</button></div></div>`;
   document.body.append(f);
-  dire("Écris son nom, touche les portes qu'il pourra ouvrir, puis la durée.", "sourire");
+  dire("Son nom, les portes qu'il pourra ouvrir, puis la durée.", "sourire");
   $("#qui", f).oninput = (e) => { ci.qui = e.target.value; majVisa($("#vx", f), o()); };
   f.onclick = (e) => { if (e.target === f || e.target.closest("[data-x]")) { f.remove(); return inviter(); }
     const b = e.target.closest("button"); if (!b) return;
@@ -377,7 +405,7 @@ function passeport(opt = {}) {
   const A = ST.filter(actif), pages = Math.max(1, Math.ceil(P.tps.length / 6)); passPage = Math.max(0, Math.min(passPage, pages - 1));
   const T = P.tps.slice(passPage * 6, passPage * 6 + 6);
   const mrz1 = ("P<NXS<TOI<<" + nPass().replace(/-/g, "")).padEnd(44, "<"), mrz2 = ("TOI<<NEXUS<<" + P.tps.length + "<<" + A.length).padEnd(44, "<");
-  dire(opt.neuf ? `*Bip.* Validé. ${sOf(opt.puis).art} t'ouvre sa Station.` : `${P.tps.length} sceau${P.tps.length > 1 ? "x" : ""}, ${A.length} visa${A.length > 1 ? "s" : ""} en cours. Tu peux mettre ta photo et une couverture sur ton passeport.`, "heureuse");
+  dire(opt.neuf ? `*Bip.* Validé. ${sOf(opt.puis).art} vous ouvre sa Station.` : `${P.tps.length} sceau${P.tps.length > 1 ? "x" : ""}, ${A.length} visa${A.length > 1 ? "s" : ""} en cours. Vous pouvez mettre votre photo et une couverture sur votre passeport.`, "heureuse");
   $("#vue").innerHTML = `${retour()}
     <div class="cxt-${P.cx}"><div class="ouvert">
       <div class="lm"><div class="coeur"><h3>Passeport · Nexus</h3><div class="idt">${photo()}<dl><dt>Nom</dt><dd>Toi</dd><dt>Station</dt><dd>Ta Station</dd><dt>N°</dt><dd style="font:700 12px JetBrains Mono,monospace">${nPass()}</dd><dt>Délivré</dt><dd>${quand(Date.now() - 60 * 864e5)}</dd></dl></div>
@@ -418,7 +446,7 @@ function guichetTampon(i) {
     ${visaCodex({ cote: "hote", titre: "Visa · Ta Station", champs: [["Titulaire", x.nom], ["Venant de", s.nom], ["N°", num()]], niveau: c.niveau, duree: c.duree, edit: true, demande: x, qui: x.nom, bas: '<div class="casetamp" id="caseT"><span>Zone de scan</span></div>' })}
     <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-x="1">Annuler</button><button class="btn" data-a="poser">${ic("tampon")}Valider</button></div></div>`; };
   rendu(); document.body.append(f);
-  dire(`Le visa de ${x.nom}, tel qu'il est demandé. Ouvre ou ferme des portes si tu veux, puis valide.`, "sourire");
+  dire(`Le visa de ${x.nom}, tel qu'il est demandé. Ouvrez ou fermez des portes si vous le souhaitez, puis validez.`, "sourire");
   f.onclick = (e) => { if (e.target === f || e.target.closest("[data-x]")) { f.remove(); return inviter(); }
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.n) { c.niveau = b.dataset.n; return majVisa($(".feuille", f), oG()); } if (b.dataset.d) { c.duree = b.dataset.d; return majVisa($(".feuille", f), oG()); }

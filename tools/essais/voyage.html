@@ -361,6 +361,34 @@ button.pa:hover .arche{transform:translateY(-2px)}
 .resume-w{margin:0 0 16px;animation:vient .4s ease-out}.resume .coeur{min-height:0}
 .portes4.petit{margin:6px 0 4px}.portes4.petit::before{top:22px}.portes4.petit .arche{width:36px;height:44px;border-radius:18px 18px 5px 5px}.portes4.petit .arche .ic{width:17px;height:17px}.portes4.petit b{font-size:11.5px}
 .visa-btn .ic{margin-right:6px}.visa-btn.on{border-color:var(--acc)}
+
+/* le goût du voyage : les affiches des destinations */
+.alaune{margin-bottom:6px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,80%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px}
+@media(min-width:760px){.rail{grid-auto-columns:300px}}
+.affiche{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:320px;width:100%;border:0;border-radius:var(--r);overflow:hidden;padding:0;text-align:left;cursor:pointer;color:#fff;background:linear-gradient(160deg,var(--a),var(--b));scroll-snap-align:start;box-shadow:0 18px 40px -22px #000;font:inherit}
+.affiche.grande{min-height:min(62vh,460px)}
+.aff-img{position:absolute;inset:0;background:center/cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.affiche:hover .aff-img,.affiche:focus-visible .aff-img{transform:scale(1.06)}
+.affiche::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1) 20%,rgba(0,0,0,.4) 50%,rgba(0,0,0,.9))}
+.aff-une{position:absolute;top:14px;left:14px;z-index:1;padding:6px 12px;border-radius:999px;background:var(--acc);color:var(--on);font:700 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;box-shadow:var(--glow)}
+.aff-txt{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;padding:18px}
+.aff-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.affiche b{font:600 clamp(26px,3.6vw,32px)/1.05 var(--fd);text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.affiche.grande b{font-size:clamp(36px,7vw,64px)}
+.affiche em{font-style:normal;opacity:.92;font-size:15.5px;max-width:42ch}
+.affiche.grande em{font-size:clamp(16px,2vw,19px)}
+.aff-oe{display:flex;gap:6px;margin-top:6px}.aff-oe i{width:42px;height:58px;border-radius:4px;background:center/cover;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 6px 14px -6px #000}
+.affiche.grande .aff-oe i{width:58px;height:80px}
+.aff-pied{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:14px;font-weight:600}
+.aff-pied .tag{background:rgba(0,0,0,.45);color:#fff;border-color:rgba(255,255,255,.3)}
+.surprise{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;margin:16px 0 4px;border-radius:var(--r);border:1px dashed var(--acc);background:var(--glass2);color:var(--ink);font:700 16px var(--fb);cursor:pointer}
+.surprise .ic{width:20px;height:20px;color:var(--acc)}
+.roulette{width:min(640px,100%)}.roulette .dl{grid-template-columns:minmax(0,1fr);cursor:default}
+.broch{font:500 clamp(17px,2.2vw,20px)/1.4 var(--fd);margin-bottom:12px}
+.oeuvres-b{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px}
+.ob{display:flex;flex-direction:column;gap:4px;flex:none;width:96px}.ob i{width:96px;height:134px;border-radius:6px;background:center/cover;box-shadow:0 10px 22px -12px #000}
+.ob b{font-size:13.5px;line-height:1.2}.ob small{font-size:12px;color:var(--ink2)}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="holo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9bcff"/><stop offset=".25" stop-color="#9ff0e4"/><stop offset=".5" stop-color="#ffe7a8"/><stop offset=".75" stop-color="#ffc6d6"/><stop offset="1" stop-color="#b6d4ff"/><animateTransform attributeName="gradientTransform" type="rotate" values="0 .5 .5;360 .5 .5" dur="14s" repeatCount="indefinite"/></linearGradient>
@@ -372,7 +400,7 @@ button.pa:hover .arche{transform:translateY(-2px)}
     <div class="titre"><p class="k">Artefact · Voyage · Terminal du Nexus</p><h1 id="titre">Le <em>terminal</em></h1></div>
   </div>
   <nav class="panneaux" id="panneaux" aria-label="Se repérer dans le terminal"></nav>
-  <div class="rei glass" id="rei"><img id="reiImg" alt="Rei"><div><b>Rei</b><p id="reiTxt"></p></div></div>
+  <div class="rei glass" id="rei"><img id="reiImg" alt="Inès"><div><b>Inès</b><p id="reiTxt"></p></div></div>
   <div id="vue"></div>
   <p class="foot">Essai indépendant de ta Station : les Stations, visas et notes sont des exemples, gardés dans ce navigateur. Le passeport reprend les matières du Codex. Portraits de l'Équipe : pack Rétro de <b>Fritzenko</b>. Sons : pack Crépuscule d'<b>Atelier Magicae</b>. Le sélecteur en bas à gauche montre l'artefact dans chaque thème de Station.</p>
 </div>
