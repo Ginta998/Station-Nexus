@@ -183,8 +183,8 @@ def bilan(lignes: list, cfg: dict, annee: int, aujourdhui: Optional[date] = None
         depasse = _jour_de_depassement(cumul, seuil_c)
         prevu = None
         if not depasse and rythme > 0 and annee == auj.year:
-            jj = debut + timedelta(days=int(seuil_c / rythme))
-            prevu = jj.isoformat() if jj <= fin else None
+            n = seuil_c / rythme  # jours depuis le 1er janvier ; au-delà de l'année, pas de date
+            prevu = (debut + timedelta(days=int(n))).isoformat() if n <= (fin - debut).days else None
         etat = "depasse" if total >= seuil_c else "alerte" if pct >= cfg["alerte_pct"] else "ok"
         seuils.append({"k": k, "t": t, "d": d, "seuil": int(S[k]), "pct": pct, "etat": etat, "depasse_le": depasse, "prevu_le": prevu})
     # le scénario prudent : si l'administration te tenait pour le vendeur des œuvres numériques des créateurs

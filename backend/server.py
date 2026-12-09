@@ -2733,12 +2733,17 @@ async def _grant(session_id: str):
             upsert=True,
         )
     await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {"granted": True}})
-    # Le registre des revenus : les ventes de la première Station sont entièrement à l'exploitant.
-    # (Sur une Station hébergée, seule la commission compte : elle arrive par l'événement application_fee.created.)
-    if not compte and STATION.get() == DEFAULT_STATION and rec.get("amount"):
+    # Le registre des revenus, à partir de nos propres données (le prix de la Station au moment de la vente) :
+    # la première Station garde toute la vente ; une Station hébergée laisse la commission calculée à l'achat.
+    if rec.get("amount"):
+        vente = rec.get("kind") == "creation"
         try:
-            await fin.enregistrer(db, "propre_vente" if rec.get("kind") == "creation" else "propre_abonnement", rec["amount"], rec["amount"],
-                                  f"cs:{session_id}", DEFAULT_STATION, extra={"pi": rec.get("stripe_payment_intent_id") or ""})
+            if compte:
+                await fin.enregistrer(db, "commission_vente" if vente else "commission_abonnement", int(rec.get("commission") or 0), rec["amount"],
+                                      f"cs:{session_id}", STATION.get(), extra={"pi": rec.get("stripe_payment_intent_id") or ""})
+            elif STATION.get() == DEFAULT_STATION:
+                await fin.enregistrer(db, "propre_vente" if vente else "propre_abonnement", rec["amount"], rec["amount"],
+                                      f"cs:{session_id}", DEFAULT_STATION, extra={"pi": rec.get("stripe_payment_intent_id") or ""})
         except Exception as e:  # noqa: BLE001
             logger.error("registre des revenus (%s) : %s", session_id, e)
     try:
@@ -2759,7 +2764,7 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         raise HTTPException(400, "Indique ta date de naissance avant ton premier achat")
     if _bd_is_minor(user.get("birthdate")) and not c.get("parental_ok"):
         raise HTTPException(400, "L'accord d'un de tes parents est nécessaire pour cet achat")
-    compte = None
+    compte, fee = None, 0
     if STATION.get() != DEFAULT_STATION:
         compte = await fin.compte_de_station(db, STATION.get())
         if not compte:
@@ -2774,7 +2779,8 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         amount = round(float(cr["price_eur"]) * 100)
         meta = {"user_id": user["id"], "kind": "creation", "creation_id": cr["id"]}
         if compte:
-            session = _session_createur(compte, cr["title"][:60], amount, "payment", origin, meta, fin.fee_de(amount, cfg["commission_vente"]), None)
+            fee = fin.fee_de(amount, cfg["commission_vente"])
+            session = _session_createur(compte, cr["title"][:60], amount, "payment", origin, meta, fee, None)
         else:
             price_id = _ensure_price(f"sx_creation_{cr['id']}", cr["title"][:60], amount)
             session = _create_session(price_id, "payment", origin, meta)
@@ -2794,6 +2800,7 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
             tname = s.get("membership_title") or "Soutien Nexus"
         meta = {"user_id": user["id"], "kind": "membership", "tier_id": tier_id}
         if compte:
+            fee = fin.fee_de(amount, cfg["commission_abonnement"])
             session = _session_createur(compte, f"Abonnement · {tname}"[:60], amount, "subscription", origin, meta, None, cfg["commission_abonnement"])
         else:
             price_id = _ensure_price(f"sx_membership_{tier_id}", f"Abonnement Nexus · {tname}", amount, interval="month")
@@ -2805,7 +2812,7 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         "creation_id": data.creation_id if data.kind == "creation" else None,
         "tier_id": data.tier_id if data.kind == "membership" else None,
         "amount": amount, "currency": "eur", "status": "initiated", "payment_status": "pending",
-        "granted": False, "created_at": datetime.now(timezone.utc).isoformat(), "origin": origin, "compte": compte,
+        "granted": False, "created_at": datetime.now(timezone.utc).isoformat(), "origin": origin, "compte": compte, "commission": fee,
         "consents": {**c, "server_at": datetime.now(timezone.utc).isoformat(), "ip": _client_ip(request)},
     })
     return {"checkout_url": session.url, "session_id": session.id}
@@ -2863,24 +2870,35 @@ async def stripe_webhook(request: Request):
 async def _evenement_revenus(event):
     """Les événements Stripe qui font le registre des revenus (compte de la plateforme)."""
     obj, t = event["data"]["object"], event["type"]
-    if t == "application_fee.created":
-        # la commission prélevée sur une vente d'une Station hébergée
-        st = await fin.station_de_compte(db, obj.get("account") if isinstance(obj.get("account"), str) else (obj.get("account") or {}).get("id"))
+    if t in ("application_fee.created", "application_fee.refunded"):
+        # La vente elle-même est déjà au registre (calculée à l'achat). Stripe ne sert ici qu'à deux choses que
+        # nos données ne savent pas : le renouvellement mensuel d'un abonnement, et un remboursement.
+        acc = obj.get("account") if isinstance(obj.get("account"), str) else (obj.get("account") or {}).get("id")
+        st = await fin.station_de_compte(db, acc)
         if not st:
             logger.warning("commission d'un compte inconnu : %s", obj.get("id"))
             return
-        brut, source = int(obj.get("amount") or 0), "commission_vente"
         try:
-            ch = stripe.Charge.retrieve(obj.get("charge") if isinstance(obj.get("charge"), str) else obj["charge"]["id"], stripe_account=obj.get("account"))
-            brut = int(ch.get("amount") or brut)
-            if ch.get("invoice"):
-                source = "commission_abonnement"
+            ch = stripe.Charge.retrieve(obj.get("charge") if isinstance(obj.get("charge"), str) else obj["charge"]["id"], stripe_account=acc)
         except Exception as e:  # noqa: BLE001
-            logger.warning("commission : vente introuvable (%s) : %s", obj.get("id"), e)
+            logger.warning("commission : paiement introuvable (%s) : %s", obj.get("id"), e)
+            return
+        if t == "application_fee.refunded":
+            x = await db.revenus.find_one({"$or": [{"ref": f"fee:{obj['id']}"}, {"pi": ch.get("payment_intent") or "-"}]}, {"_id": 0, "ref": 1})
+            if x:
+                await fin.rembourser(db, x["ref"], int(obj.get("amount_refunded") or 0), int(ch.get("amount_refunded") or 0))
+            return
+        if not ch.get("invoice"):
+            return  # une vente simple : déjà comptée à l'achat
+        try:
+            inv = stripe.Invoice.retrieve(ch["invoice"], stripe_account=acc)
+        except Exception:  # noqa: BLE001
+            return
+        if inv.get("billing_reason") != "subscription_cycle":
+            return  # le premier mois : déjà compté à l'achat
         at = datetime.fromtimestamp(int(obj.get("created") or time.time()), tz=timezone.utc).isoformat()
-        await fin.enregistrer(db, source, int(obj.get("amount") or 0), brut, f"fee:{obj['id']}", st, at)
-    elif t == "application_fee.refunded":
-        await fin.rembourser(db, f"fee:{obj['id']}", int(obj.get("amount_refunded") or 0))
+        await fin.enregistrer(db, "commission_abonnement", int(obj.get("amount") or 0), int(ch.get("amount") or 0), f"fee:{obj['id']}", st, at,
+                              extra={"pi": ch.get("payment_intent") or ""})
     elif t == "invoice.paid" and obj.get("billing_reason") == "subscription_cycle":
         # le renouvellement mensuel d'un abonnement de la première Station
         at = datetime.fromtimestamp(int(obj.get("created") or time.time()), tz=timezone.utc).isoformat()

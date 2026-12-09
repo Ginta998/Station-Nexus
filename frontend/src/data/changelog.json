@@ -15,12 +15,12 @@
           "Les conditions des créateurs affichent la commission en vigueur ; le pied de page mène au signalement, à la présentation des Stations et aux conditions des créateurs."
         ],
         "Changé": [
-          "Le registre des revenus est tenu par les événements Stripe (commissions, renouvellements, remboursements) : rien n'est compté deux fois, les remboursements sont déduits."
+          "Le registre des revenus part de nos propres données : chaque vente est comptée à l'achat, au prix de la Station, avec la commission calculée à ce moment-là. Stripe ne sert plus qu'à ce que nos données ne savent pas : les renouvellements mensuels des abonnements et les remboursements. Rien n'est compté deux fois."
         ],
         "Sécurité": [
           "Une vente d'une Station n'ouvre l'accès que dans cette Station, et seulement si le compte Stripe qui a encaissé est bien le sien (jamais d'après une donnée qu'on pourrait falsifier).",
           "Supprimer son compte résilie ses abonnements dans toutes les Stations, pas seulement celle où l'on est.",
-          "Finances et réglages réservés à la plateforme ; commissions publiques (le créateur doit les connaître). Passe d'attaque : 328/328."
+          "Finances et réglages réservés à la plateforme ; commissions publiques (le créateur doit les connaître). Passe d'attaque : 330/330."
         ]
       }
     },

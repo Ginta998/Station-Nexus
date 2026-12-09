@@ -12,7 +12,7 @@ import { LegalInfoAdmin } from "@/components/PrivacyTools";
 // Visible de la plateforme seule, comme toute la tour.
 const PILIERS = [
   { k: "securite", t: "Sécurité", I: IoShieldCheckmarkOutline, items: [
-    { id: "attaque", t: "Passe d'attaque à chaque version", d: "La dernière passe : 328 sur 328. Elle se relance à chaque version, avant de pousser.", fait: true },
+    { id: "attaque", t: "Passe d'attaque à chaque version", d: "La dernière passe : 330 sur 330. Elle se relance à chaque version, avant de pousser.", fait: true },
     { id: "cles-env", t: "Les clés seulement dans Emergent", d: "R2, Resend, Stripe, SteamGridDB, VAPID : jamais dans GitHub ni dans une conversation. Vérifie la liste dans les variables d'Emergent." },
     { id: "sauvegarde", t: "Une sauvegarde de la base avant le lancement", d: "Télécharge la sauvegarde complète (onglet Données) et range-la hors ligne.", go: "donnees" },
     { id: "webhooks", t: "Les deux webhooks Stripe", d: "Sur Stripe : /api/stripe/webhook (compte de la plateforme : checkout.session.completed, customer.subscription.deleted, invoice.paid, charge.refunded, application_fee.created, application_fee.refunded) et /api/stripe/webhook-connect (comptes connectés : checkout.session.completed, customer.subscription.deleted, account.updated), avec sa clé dans STRIPE_CONNECT_WEBHOOK_SECRET sur Emergent. Active aussi Connect (comptes Standard) sur ton tableau Stripe." },

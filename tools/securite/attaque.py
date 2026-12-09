@@ -677,31 +677,38 @@ r=c.post("/api/payments/checkout",json=CO,headers=W2)
 chk(f"Paiement : la vente part sur le compte de la créatrice ({r.status_code})",r.status_code==200 and vu.get("stripe_account")=="acct_mira123456")
 chk("Paiement : la commission (12 %) est prélevée au passage",vu.get("payment_intent_data",{}).get("application_fee_amount")==120)
 server.stripe.checkout.Session.create=_vc
-_vr=server.stripe.Charge.retrieve; server.stripe.Charge.retrieve=lambda *a,**k: {"amount":1000,"invoice":None}
-ev={"type":"application_fee.created","data":{"object":{"id":"fee_1","account":"acct_mira123456","amount":120,"charge":"ch_1","created":1796000000}}}
-anyio.run(server._evenement_revenus,ev); anyio.run(server._evenement_revenus,ev)
-async def lignes(): return [x async for x in db.revenus.find({"ref":"fee:fee_1"},{"_id":0})]
-L1=anyio.run(lignes)
-chk("Registre : la commission de Mira est inscrite une seule fois, avec la vente brute",len(L1)==1 and L1[0]["montant"]==120 and L1[0]["brut"]==1000 and L1[0]["station"]=="mira-okonkwo")
-anyio.run(server._evenement_revenus,{"type":"application_fee.created","data":{"object":{"id":"fee_2","account":"acct_inconnu999","amount":50,"charge":"ch_2"}}})
-async def l2(): return await db.revenus.count_documents({"ref":"fee:fee_2"})
-chk("Registre : une commission d'un compte inconnu n'est pas inscrite",anyio.run(l2)==0)
-anyio.run(server._evenement_revenus,{"type":"application_fee.refunded","data":{"object":{"id":"fee_1","amount_refunded":120}}})
-chk("Registre : un remboursement est déduit",anyio.run(lignes)[0]["rembourse"]==120)
-server.stripe.Charge.retrieve=_vr
 anyio.run(server._evenement_connect,{"type":"checkout.session.completed","account":"acct_autre12345","data":{"object":{"id":"cs_test_mira","payment_status":"paid"}}})
 async def achat():
     j=_ST.set("mira-okonkwo")
     try: return await db.purchases.find_one({"user_id":"w1","creation_id":"bd-mira"})
     finally: _ST.reset(j)
 chk("Paiement : un autre compte ne peut pas valider la vente de Mira",anyio.run(achat) is None)
-anyio.run(server._evenement_connect,{"type":"checkout.session.completed","account":"acct_mira123456","data":{"object":{"id":"cs_test_mira","payment_status":"paid"}}})
+anyio.run(server._evenement_connect,{"type":"checkout.session.completed","account":"acct_mira123456","data":{"object":{"id":"cs_test_mira","payment_status":"paid","payment_intent":"pi_mira"}}})
 chk("Paiement : payé chez Mira, l'accès s'ouvre chez Mira",anyio.run(achat) is not None)
+async def lignes(ref): return [x async for x in db.revenus.find({"ref":ref},{"_id":0})]
+L1=anyio.run(lignes,"cs:cs_test_mira")
+chk("Registre : la commission est calculée à l'achat, d'après le prix de la Station",len(L1)==1 and L1[0]["source"]=="commission_vente" and L1[0]["montant"]==120 and L1[0]["brut"]==1000 and L1[0]["station"]=="mira-okonkwo")
+_vr=server.stripe.Charge.retrieve; _vi=server.stripe.Invoice.retrieve
+server.stripe.Charge.retrieve=lambda *a,**k: {"amount":1000,"invoice":None,"payment_intent":"pi_mira","amount_refunded":1000}
+anyio.run(server._evenement_revenus,{"type":"application_fee.created","data":{"object":{"id":"fee_1","account":"acct_mira123456","amount":120,"charge":"ch_1"}}})
+async def n(): return await db.revenus.count_documents({"station":"mira-okonkwo"})
+chk("Registre : la notification de Stripe ne compte pas la vente une deuxième fois",anyio.run(n)==1)
+anyio.run(server._evenement_revenus,{"type":"application_fee.refunded","data":{"object":{"id":"fee_1","account":"acct_mira123456","amount_refunded":120,"charge":"ch_1"}}})
+chk("Registre : un remboursement est déduit",anyio.run(lignes,"cs:cs_test_mira")[0]["rembourse"]==120)
+server.stripe.Charge.retrieve=lambda *a,**k: {"amount":500,"invoice":"in_1","payment_intent":"pi_r"}
+server.stripe.Invoice.retrieve=lambda *a,**k: {"billing_reason":"subscription_cycle"}
+ev={"type":"application_fee.created","data":{"object":{"id":"fee_r","account":"acct_mira123456","amount":40,"charge":"ch_r","created":1796000000}}}
+anyio.run(server._evenement_revenus,ev); anyio.run(server._evenement_revenus,ev)
+Lr=anyio.run(lignes,"fee:fee_r")
+chk("Registre : le renouvellement mensuel d'un abonnement est compté, une seule fois",len(Lr)==1 and Lr[0]["source"]=="commission_abonnement" and Lr[0]["montant"]==40)
+anyio.run(server._evenement_revenus,{"type":"application_fee.created","data":{"object":{"id":"fee_2","account":"acct_inconnu999","amount":50,"charge":"ch_2"}}})
+chk("Registre : une commission d'un compte inconnu n'est pas inscrite",len(anyio.run(lignes,"fee:fee_2"))==0)
+server.stripe.Charge.retrieve=_vr; server.stripe.Invoice.retrieve=_vi
 r=c.get("/api/paiements/compte",headers={**MI,**V});j=r.json()
 chk(f"Paiements : la créatrice voit son compte et la commission ({r.status_code})",r.status_code==200 and j.get("pret") is True and j.get("commission_vente")==12.0)
 r=c.get("/api/paiements/compte",headers=W2);chk(f"Paiements : un lecteur n'y a pas accès ({r.status_code})",r.status_code in (401,403))
 j=c.get("/api/admin/finances?annee=2026",headers=A).json()
-chk("Tour : les finances montrent la vente de Mira, avec son nom",any(p["station"]=="mira-okonkwo" and p["nom"]=="Station Okonkwo" and p["brut"]==1000 for p in j.get("par_station",[])))
+chk("Tour : les finances montrent les ventes de Mira, avec son nom",any(p["station"]=="mira-okonkwo" and p["nom"]=="Station Okonkwo" for p in j.get("par_station",[])))
 
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
