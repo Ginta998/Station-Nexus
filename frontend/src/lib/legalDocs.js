@@ -7,8 +7,9 @@ export const DOCS = {
     sections: [
       { si: "station_hebergee", box: true, h: "Cette Station", p: [
         "La Station « {{station_nom}} » est éditée par {{station_artiste}}, qui y publie ses œuvres et ses textes sous sa seule responsabilité.",
-        "Station Nexus en est l'hébergeur, au sens de l'article 6 de la loi pour la confiance dans l'économie numérique et de l'article 6 du règlement européen sur les services numériques : nous ne choisissons ni ne vérifions ses contenus avant leur mise en ligne, et nous retirons promptement tout contenu manifestement illicite qui nous est signalé ([procédure de signalement](/legal/signalement)).",
-        "Un créateur qui publie à titre non professionnel peut ne pas afficher son identité civile ; elle est alors conservée par Station Nexus et communiquée à l'autorité judiciaire sur sa demande.",
+        "Hébergeur de la Station : Station Nexus, exploitée par {{editeur}}, {{adresse}}[[, tél. {{telephone}}]], contact {{email}}. Au sens de l'article 6 du règlement européen sur les services numériques (règlement (UE) 2022/2065), nous ne choisissons ni ne vérifions ses contenus avant leur mise en ligne, et nous retirons ou rendons inaccessible promptement tout contenu illicite dont nous avons effectivement connaissance, notamment par un signalement ([procédure de signalement](/legal/signalement)).",
+        "Un créateur qui publie à titre non professionnel peut, pour préserver son anonymat, ne pas afficher son identité : il l'a communiquée à Station Nexus, qui la conserve et ne la transmet qu'à l'autorité judiciaire (article 1-1, II, de la loi pour la confiance dans l'économie numérique). Un créateur professionnel (entreprise individuelle, micro-entreprise, société) affiche ses propres mentions sur sa Station.",
+        "Droit de réponse : lorsque le créateur a gardé l'anonymat, la demande est adressée à Station Nexus ({{email}}), qui la transmet sans délai au créateur.",
       ] },
       { h: "Éditeur du site", p: [
         "Le site Station Nexus est édité par {{editeur}}, {{statut}}, dont le siège est situé {{adresse}}.",
@@ -314,11 +315,13 @@ export const DOCS = {
     maj: "9 décembre 2026",
     sections: [
       { admin: true, box: true, h: "Note de travail (visible de toi seul)", p: [
-        "Base rédigée pour la bêta, à faire relire par un professionnel du droit avant d'ouvrir des Stations à d'autres créateurs. Points à faire valider en priorité : la qualification d'hébergeur, la répartition des rôles sur les données des lecteurs (article 7), et les conditions financières le jour où la vente sera ouverte aux créateurs.",
+        "Base rédigée pour la bêta à partir des textes en vigueur (règlement européen sur les services numériques, règlement « P2B » 2019/1150, loi pour la confiance dans l'économie numérique après la loi SREN du 21 mai 2024, Code de la consommation). À faire relire par un professionnel du droit avant d'ouvrir des Stations à d'autres créateurs.",
+        "Points à faire valider en priorité : la qualification d'hébergeur (Station Nexus ne doit ni choisir ni mettre en avant les contenus d'une façon qui lui donnerait un rôle actif) ; la répartition des rôles sur les données des lecteurs (article 8) ; le fait que Station Nexus ne relève pas du régime des « services de partage de contenus » (article L137-1 du Code de la propriété intellectuelle), parce que les œuvres sont publiées par leurs propres auteurs ; et, le jour où la vente sera ouverte, les conditions financières, la TVA et la déclaration des revenus des vendeurs au fisc (DAC7, articles 1649 ter A et suivants du Code général des impôts).",
+        "À compléter avant l'ouverture : le téléphone de Station Nexus (obligatoire pour l'hébergeur, article 1-1 de la loi pour la confiance dans l'économie numérique) ; un endroit où le créateur professionnel saisit ses propres mentions légales.",
       ] },
       { h: "1. Objet", p: [
         "Ces conditions lient {{editeur}} ({{statut}}), qui exploite la plateforme Station Nexus, et chaque créateur qui y ouvre une Station : un espace à son nom, avec son adresse (stationexus.store/<nom>), ses œuvres, son univers et ses lecteurs.",
-        "Elles complètent les [conditions générales d'utilisation](/legal/cgu), qui s'appliquent aussi au créateur en tant qu'utilisateur.",
+        "Elles complètent les [conditions générales d'utilisation](/legal/cgu), qui s'appliquent aussi au créateur en tant qu'utilisateur. Elles sont accessibles à tout moment, avant comme après l'ouverture de la Station, et le créateur les accepte expressément en ouvrant sa Station.",
       ] },
       { h: "2. Ouverture d'une Station", p: [
         "Pendant la bêta, une Station s'ouvre sur invitation de Station Nexus. Le créateur doit être majeur, ou avoir l'accord écrit de son représentant légal.",
@@ -329,6 +332,7 @@ export const DOCS = {
         "Le créateur est l'éditeur de sa Station : il décide de ce qu'il publie et en répond seul (œuvres, textes, images, sons, messages, liens, classements d'âge).",
         "Station Nexus est l'hébergeur de ces contenus. Elle ne les choisit pas et ne les contrôle pas avant leur mise en ligne. Elle agit promptement pour retirer ou rendre inaccessible un contenu manifestement illicite dès qu'elle en a connaissance, notamment par un signalement.",
         "Le créateur modère sa Station (salon, commentaires) et traite les signalements qui la concernent. Station Nexus reçoit une copie de chaque signalement et peut agir elle-même si le créateur ne le fait pas, ou en cas d'urgence.",
+        "Station Nexus n'exerce aucune surveillance générale des contenus. Lorsqu'elle a connaissance d'informations laissant soupçonner une infraction qui menace la vie ou la sécurité de personnes, elle prévient les autorités (article 18 du règlement européen sur les services numériques).",
       ] },
       { h: "4. Contenus autorisés", p: [
         "Le créateur garantit détenir tous les droits sur ce qu'il publie (droits d'auteur, droits voisins, droit à l'image, musiques, polices, images de tiers) et garantit Station Nexus contre toute réclamation à ce sujet.",
@@ -338,25 +342,33 @@ export const DOCS = {
       { h: "5. Droits sur les œuvres", p: [
         "Le créateur reste seul titulaire de ses droits. Il concède à Station Nexus, gratuitement, à titre non exclusif, pour le monde entier et pour la durée d'ouverture de sa Station, le droit de reproduire et de représenter ses contenus aux seules fins de faire fonctionner le service : stockage et sauvegardes, affichage sur sa Station, aperçus des liens partagés, notifications, et présentation de la Station dans le Voyage et, plus tard, sur la place de marché de Station Nexus.",
         "Station Nexus n'utilise pas les œuvres des créateurs pour entraîner un système d'intelligence artificielle, et ne les cède à personne.",
+        "Aucune exclusivité : le créateur reste libre de publier et de vendre ses œuvres ailleurs, aux conditions qu'il veut.",
       ] },
       { h: "6. Signalements et retraits", p: [
-        "Les signalements suivent la [procédure de signalement et de retrait](/legal/signalement). Le créateur dont un contenu est retiré reçoit un exposé des motifs et peut contester la décision.",
-        "En cas de manquements graves ou répétés, Station Nexus peut suspendre la publication, puis fermer la Station, après avoir prévenu le créateur et lui avoir laissé le temps de répondre, sauf urgence ou obligation légale.",
+        "Les signalements suivent la [procédure de signalement et de retrait](/legal/signalement). Le créateur dont un contenu est retiré ou rendu moins visible reçoit un exposé des motifs : ce qui est restreint, les faits, la règle ou la loi en cause, et comment contester.",
+        "Une restriction ou une suspension de la Station est motivée au plus tard au moment où elle prend effet. Une fermeture décidée par Station Nexus est annoncée par email au moins 30 jours à l'avance, avec ses motifs, sauf obligation légale, manquements graves ou répétés, ou contenus illicites : le créateur peut, pendant ce délai, expliquer sa situation, et la décision est réexaminée.",
+        "Le créateur peut contester toute décision le concernant en écrivant à {{email}} ; sa réclamation est examinée par une personne, gratuitement, et il reçoit une réponse motivée. Il garde le droit de saisir le juge.",
       ] },
-      { h: "7. Données des lecteurs", p: [
+      { h: "7. Comment les Stations sont présentées", p: [
+        "Les Stations ne sont ni payées ni classées pour être mises en avant. Les règles de présentation (Voyage, Stations amies, destination du jour) sont décrites dans [Comment les Stations sont présentées](/legal/presentation).",
+        "La Station de l'exploitant de Station Nexus (Brichel) répond à la racine du site et a reçu certaines fonctions avant les autres pendant la bêta (la vente, notamment) : c'est la seule différence de traitement, et elle est annoncée ici.",
+      ] },
+      { h: "8. Données des lecteurs", p: [
         "Les comptes des lecteurs sont gérés par Station Nexus, responsable de traitement (voir la [politique de confidentialité](/legal/confidentialite)). Le créateur voit des statistiques de fréquentation anonymes, sans identité des lecteurs.",
         "Le créateur peut écrire aux abonnés de la lettre de sa Station. Il ne s'en sert que pour parler de sa Station, ne copie pas cette liste ailleurs et ne la transmet à personne.",
+        "Station Nexus accède aux données des Stations pour les héberger, les sauvegarder, les sécuriser et traiter les signalements ; elle ne les vend pas et ne les utilise pas pour faire concurrence aux créateurs. Le créateur peut récupérer ses contenus à tout moment.",
       ] },
-      { h: "8. Vente et soutien", p: [
-        "Pendant la bêta, la vente d'œuvres et les abonnements de soutien ne sont pas ouverts aux Stations hébergées. Leur ouverture fera l'objet de conditions financières écrites, acceptées par le créateur avant toute vente.",
+      { h: "9. Vente et soutien", p: [
+        "Pendant la bêta, la vente d'œuvres et les abonnements de soutien ne sont pas ouverts aux Stations hébergées. Leur ouverture fera l'objet de conditions financières écrites (commission, versements, fiscalité), acceptées par le créateur avant toute vente.",
+        "Le jour où la vente sera ouverte, le lecteur saura toujours s'il achète à un créateur professionnel ou à un particulier, et la loi oblige Station Nexus à déclarer chaque année au fisc les revenus des vendeurs qui dépassent certains seuils ; le créateur en sera informé à l'avance.",
       ] },
-      { h: "9. Durée, fermeture et départ", p: [
+      { h: "10. Durée, fermeture et départ", p: [
         "Le créateur peut fermer sa Station à tout moment en écrivant à {{email}}. Avant la fermeture, il peut récupérer ses contenus.",
-        "Station Nexus peut mettre fin à la bêta, ou à l'hébergement d'une Station, en prévenant le créateur au moins 30 jours à l'avance, sauf manquement grave. Les contenus sont alors supprimés dans un délai raisonnable, sous réserve des obligations légales de conservation.",
+        "Station Nexus peut mettre fin à la bêta, ou à l'hébergement d'une Station, en prévenant le créateur par email au moins 30 jours à l'avance, avec ses motifs, sauf dans les cas prévus à l'article 6. Les contenus sont alors supprimés dans un délai raisonnable, sous réserve des obligations légales de conservation.",
         "Le service est fourni en l'état pendant la bêta : Station Nexus fait de son mieux pour qu'il soit disponible et sauvegardé, sans garantie de disponibilité continue.",
       ] },
-      { h: "10. Modifications et droit applicable", p: [
-        "Ces conditions peuvent évoluer. Le créateur est prévenu de tout changement important au moins 15 jours avant son entrée en vigueur ; s'il le refuse, il peut fermer sa Station.",
+      { h: "11. Modifications et droit applicable", p: [
+        "Ces conditions peuvent évoluer. Tout changement est notifié au créateur par email au moins 15 jours avant son entrée en vigueur (plus longtemps s'il demande des adaptations importantes) ; s'il le refuse, il peut fermer sa Station avant cette date, sans frais.",
         "Ces conditions sont soumises au droit français. En cas de désaccord, les parties cherchent d'abord une solution amiable.",
       ] },
     ],
@@ -371,7 +383,8 @@ export const DOCS = {
       { h: "Comment signaler", p: [
         "• Avec le bouton « Signaler » (le petit drapeau) à côté du contenu : choisissez la raison, ajoutez une précision si besoin et confirmez votre bonne foi.",
         "• Ou par email à {{email}}, en indiquant : l'adresse exacte du contenu, la raison pour laquelle il vous paraît illicite, vos nom et adresse email, et une déclaration de bonne foi.",
-        "Un contenu qui met un mineur en danger peut être signalé sans donner son identité.",
+        "Un contenu qui relève d'abus sexuels sur mineurs ou d'exploitation sexuelle d'enfants peut être signalé sans donner son identité.",
+        "Un signalement précis (où, quoi, pourquoi) nous permet d'agir sans attendre : il nous donne connaissance du contenu au sens de la loi.",
       ] },
       { h: "Ce qui se passe ensuite", p: [
         "• Vous recevez un accusé de réception avec un numéro de suivi.",
@@ -379,19 +392,51 @@ export const DOCS = {
         "• Il est examiné par un humain, sans système automatisé, dans les meilleurs délais. Un contenu manifestement illicite est retiré promptement ; un contenu qui met un mineur en danger ou relève du terrorisme est traité en priorité.",
         "• Vous êtes informé de la décision : contenu retiré, ou maintenu après examen.",
       ] },
+      { h: "Comment nous modérons", p: [
+        "Nous ne surveillons pas les contenus de manière générale ; nous agissons sur signalement, sur demande d'une autorité, ou quand un contenu illicite vient à notre connaissance. Les décisions sont prises par des personnes ; aucun outil automatique ne retire ni ne classe les contenus.",
+        "Selon la gravité, un contenu peut être retiré, masqué ou rendu inaccessible dans certains pays, et un compte ou une Station peut être averti, suspendu ou fermé. Les règles appliquées sont la loi, les [conditions générales d'utilisation](/legal/cgu) et les [règles de la communauté](/legal/communaute).",
+        "Lorsqu'une information laisse soupçonner une infraction menaçant la vie ou la sécurité de personnes, nous prévenons sans attendre les autorités compétentes.",
+      ] },
       { h: "Si votre contenu est retiré", p: [
-        "Vous recevez un exposé des motifs : ce qui a été retiré, pourquoi, et sur quel fondement. Vous pouvez contester la décision en répondant à cet email, dans les 6 mois ; elle est alors réexaminée par une personne qui n'a pas pris la première décision lorsque c'est possible.",
+        "Vous recevez un exposé des motifs : ce qui a été retiré ou restreint, les faits en cause, la règle ou la loi appliquée, si un outil automatique a servi (jamais chez nous), et comment contester.",
+        "Vous pouvez contester la décision gratuitement en répondant à cet email, dans les 6 mois ; elle est réexaminée par une personne, si possible autre que celle qui l'a prise, et vous recevez une réponse motivée.",
         "Des retraits répétés pour des contenus manifestement illicites peuvent entraîner la suspension du compte ou la fermeture d'une Station, après avertissement.",
       ] },
       { h: "Abus", p: [
-        "Signaler sciemment un contenu licite pour le faire retirer est puni par la loi (article 6 de la loi pour la confiance dans l'économie numérique). Les auteurs de signalements manifestement infondés et répétés peuvent voir leurs signalements suspendus.",
+        "Présenter à un hébergeur un contenu comme illicite pour le faire retirer, en sachant que c'est faux, est puni d'un an d'emprisonnement et de 15 000 € d'amende (loi pour la confiance dans l'économie numérique). Après avertissement, les auteurs de signalements manifestement infondés et répétés peuvent voir leurs signalements suspendus pour un temps.",
       ] },
       { h: "Autres recours", p: [
         "Les contenus les plus graves (terrorisme, pédocriminalité, haine) peuvent aussi être signalés aux autorités sur [PHAROS](https://www.internet-signalement.gouv.fr). En cas de danger immédiat, appelez le 17 ou le 112.",
+        "Vous pouvez aussi saisir le juge, ou adresser une réclamation à l'Arcom, coordinateur pour les services numériques en France, si vous estimez que nous ne respectons pas le règlement européen sur les services numériques.",
         "Point de contact unique pour les autorités et les utilisateurs (règlement européen sur les services numériques, articles 11 et 12) : {{email}}, en français ou en anglais.",
+      ] },
+    ],
+  },
+  presentation: {
+    title: "Comment les Stations sont présentées",
+    maj: "9 décembre 2026",
+    sections: [
+      { p: [
+        "Cette page décrit, comme le demandent le Code de la consommation (article L111-7) et le règlement européen « P2B » (article 5), comment Station Nexus présente les Stations les unes aux autres. Il n'y a aujourd'hui ni place de marché, ni publicité, ni mise en avant payante.",
+      ] },
+      { h: "Le Voyage (réservé aux créateurs)", p: [
+        "• Les départs : toutes les Stations ouvertes, par ordre alphabétique de leur nom. La recherche et le filtre par genre ne font que réduire cette liste.",
+        "• La destination du jour : une Station ouverte, qui change chaque jour à tour de rôle dans l'ordre alphabétique, la même pour tout le monde (jamais la vôtre).",
+        "• « Je me laisse surprendre » : une Station tirée au hasard, chacune avec la même chance.",
+        "• « Stations suivies » : celles que vous avez choisi de suivre.",
+      ] },
+      { h: "Les Stations amies", p: [
+        "Au bas de l'accueil d'une Station, jusqu'à trois Stations amies, choisies librement par son créateur. Station Nexus ne les choisit pas et ne reçoit rien pour elles.",
+      ] },
+      { h: "Ce qui n'influence pas la présentation", p: [
+        "Aucun paiement, aucune commission, aucun lien capitalistique ni contrat particulier ne modifie l'ordre ou la visibilité d'une Station. La Station de l'exploitant de Station Nexus suit les mêmes règles dans le Voyage.",
+        "Les Stations en essai ou fermées n'apparaissent pas. Une Station peut être retirée de la présentation à la suite d'un signalement, dans les conditions de la [procédure de signalement](/legal/signalement).",
+      ] },
+      { h: "Qui publie", p: [
+        "Chaque Station est éditée par son créateur, qui peut être un particulier ou un professionnel. Pendant la bêta, rien n'est vendu sur les Stations hébergées ; le jour où la vente ouvrira, la qualité de chaque vendeur sera indiquée avant l'achat.",
       ] },
     ],
   },
 };
 
-export const DOC_ORDER = [["mentions", "Mentions légales"], ["cgu", "CGU"], ["cgv", "CGV"], ["confidentialite", "Confidentialité"], ["cookies", "Cookies"], ["communaute", "Communauté"], ["signalement", "Signaler"], ["createurs", "Créateurs"]];
+export const DOC_ORDER = [["mentions", "Mentions légales"], ["cgu", "CGU"], ["cgv", "CGV"], ["confidentialite", "Confidentialité"], ["cookies", "Cookies"], ["communaute", "Communauté"], ["signalement", "Signaler"], ["presentation", "Présentation"], ["createurs", "Créateurs"]];
