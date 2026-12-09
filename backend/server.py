@@ -1688,7 +1688,7 @@ async def _broadcast_email(subject: str, html: str):
         if not tok:  # anciens abonnés : on leur crée un jeton de désinscription
             tok = secrets.token_urlsafe(16)
             await db.subscribers.update_one({"email": s["email"]}, {"$set": {"token": tok}})
-        unsub = f"{_site_url()}/api/newsletter/unsubscribe?t={tok}"
+        unsub = f"{_api_ici()}/newsletter/unsubscribe?t={tok}"
         params = {"from": _sender(), "to": [s["email"]], "subject": subject, "html": html.replace("%%UNSUB%%", unsub),
                   "headers": {"List-Unsubscribe": f"<{unsub}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}}
         if REPLY_TO_EMAIL:
@@ -1709,6 +1709,40 @@ SELLER_LINE = "Brichel-Paul Louzala, EI — SIRET 851 984 690 00012 — 18 Squar
 
 def _site_url() -> str:
     return (os.environ.get("PUBLIC_APP_URL") or "https://tengoku-launcher.preview.emergentagent.com").rstrip("/")
+
+
+def _base_ici() -> str:
+    """L'adresse publique de la Station courante : la racine pour la première, stationexus.store/<nom> pour les autres."""
+    st = STATION.get()
+    return _site_url() + ("" if st == DEFAULT_STATION else f"/{st}")
+
+
+def _subs_ici(extra: Optional[dict] = None) -> dict:
+    """Les appareils abonnés aux annonces de CETTE Station (les abonnements d'avant la plateforme sont ceux de la première)."""
+    st = STATION.get()
+    q = {"stations": st} if st != DEFAULT_STATION else {"$or": [{"stations": st}, {"stations": {"$exists": False}}]}
+    return {"$and": [q, extra]} if extra else q
+
+
+async def _stations_actives() -> list:
+    """La première Station et toutes celles qui sont ouvertes : les tâches automatiques passent dans chacune."""
+    out = [DEFAULT_STATION]
+    async for f in db.stations.find({"ouverte": True}, {"_id": 0, "slug": 1}):
+        if f.get("slug") and f["slug"] not in out:
+            out.append(f["slug"])
+    return out
+
+
+async def _dans_chaque_station(nom: str, passe):
+    """Une passe d'une tâche automatique, Station par Station, chacune dans sa cloison : une erreur chez l'une n'arrête pas les autres."""
+    for st in await _stations_actives():
+        jeton = STATION.set(st)
+        try:
+            await passe()
+        except Exception as ex:  # noqa: BLE001
+            logger.error("%s (%s) : %s", nom, st, ex)
+        finally:
+            STATION.reset(jeton)
 
 
 def _mail_html(title: str, body_html: str) -> str:
@@ -1748,7 +1782,7 @@ async def _send_order_confirmation(rec: dict):
         return
     e = _html.escape
     c = rec.get("consents") or {}
-    base = _site_url()
+    base = _base_ici()
     amount = (rec.get("amount") or 0) / 100
     when = datetime.now(timezone.utc).strftime("%d/%m/%Y")
     if rec.get("kind") == "creation":
@@ -1995,12 +2029,10 @@ async def create_announcement(payload: AnnouncementInput, background_tasks: Back
     await db.announcements.insert_one(obj.model_dump())
     if payload.notify_email:
         link = ""
-        if obj.creation_id:
-            base = os.environ.get('PUBLIC_APP_URL', '').rstrip('/')
-            if base:
-                link = f"{base}/oeuvre/{obj.creation_id}"
+        if obj.creation_id and os.environ.get('PUBLIC_APP_URL'):
+            link = f"{_base_ici()}/oeuvre/{obj.creation_id}"
         html = _announcement_email_html(obj.title, obj.text, link or None)
-        background_tasks.add_task(_broadcast_email, f"Stationexus — {obj.title}", html)
+        background_tasks.add_task(_broadcast_email, f"{(await _fiche_ici())['nom']} — {obj.title}", html)
     return obj
 
 
@@ -2081,24 +2113,26 @@ async def delete_roadmap(rid: str, _admin=Depends(require_admin)):
     return {"ok": True}
 
 
+async def _roadmap_pass():
+    """Une passe, dans la Station courante : la veille (J-1) d'une sortie datée du planning, ses abonnés sont prévenus."""
+    tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
+    cur = db.roadmap.find({"date_type": "exact", "release_date": tomorrow, "reminder_sent": {"$ne": True}})
+    async for e in cur:
+        name = e.get("title") or "Une nouvelle création"
+        data = {"title": "🚀 Sortie demain !", "body": f"« {name} » sort demain. Prépare-toi ! 🎉",
+                "url": "/planning", "tag": f"release-{e['id']}", "kind": "public"}
+        subs = await db.push_subscriptions.find(_subs_ici({"pref": "all"}), {"_id": 0}).to_list(2000)
+        for s in subs:
+            await _send_push_sub(s, data)
+        await db.roadmap.update_one({"id": e["id"]}, {"$set": {"reminder_sent": True}})
+        logger.info("J-1 reminder sent for roadmap '%s' to %d subs", name, len(subs))
+
+
 async def _roadmap_reminder_loop():
-    """Envoie une notification push la veille (J-1) des sorties datées du planning."""
+    """Toutes les heures, dans chaque Station : les rappels J-1 du planning."""
     await asyncio.sleep(20)
     while True:
-        try:
-            tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
-            cur = db.roadmap.find({"date_type": "exact", "release_date": tomorrow, "reminder_sent": {"$ne": True}})
-            async for e in cur:
-                name = e.get("title") or "Une nouvelle création"
-                data = {"title": "🚀 Sortie demain !", "body": f"« {name} » sort demain sur Stationexus. Prépare-toi ! 🎉",
-                        "url": "/planning", "tag": f"release-{e['id']}", "kind": "public"}
-                subs = await db.push_subscriptions.find({"pref": "all"}, {"_id": 0}).to_list(2000)
-                for s in subs:
-                    await _send_push_sub(s, data)
-                await db.roadmap.update_one({"id": e["id"]}, {"$set": {"reminder_sent": True}})
-                logger.info("J-1 reminder sent for roadmap '%s' to %d subs", name, len(subs))
-        except Exception as ex:  # noqa: BLE001
-            logger.error("roadmap reminder loop: %s", ex)
+        await _dans_chaque_station("rappels du planning", _roadmap_pass)
         await asyncio.sleep(3600)
 
 
@@ -3259,6 +3293,9 @@ def _webpush_send(subscription: dict, data: str):
 async def _send_push_sub(sub_doc: dict, data: dict):
     if not VAPID_PRIVATE_KEY:
         return
+    st = STATION.get()
+    if st != DEFAULT_STATION and str(data.get("url") or "").startswith("/") and not str(data["url"]).startswith(f"/{st}/"):
+        data = {**data, "url": f"/{st}{data['url']}"}  # la notification ouvre la page dans SA Station
     try:
         await asyncio.to_thread(_webpush_send, sub_doc["subscription"], json.dumps(data))
     except WebPushException as e:
@@ -3275,7 +3312,7 @@ async def _broadcast_chat_push(msg: dict):
     ch = msg.get("channel_id", "general")
     data = {"title": f"💬 {msg.get('author_name', 'Salon')}", "body": body[:140],
             "url": "/salon", "tag": f"salon-{ch}", "kind": "public"}
-    subs = await db.push_subscriptions.find({"user_id": {"$ne": sender}, "pref": "all"}, {"_id": 0}).to_list(1000)
+    subs = await db.push_subscriptions.find(_subs_ici({"user_id": {"$ne": sender}, "pref": "all"}), {"_id": 0}).to_list(1000)
     for s in subs:
         await _send_push_sub(s, data)
 
@@ -3305,13 +3342,18 @@ async def push_subscribe(payload: PushSubInput, user=Depends(get_current_user)):
     existing = await db.push_subscriptions.find_one({"endpoint": endpoint})
     doc = {"user_id": user["id"], "endpoint": endpoint, "subscription": sub, "pref": pref,
            "updated_at": now_iso()}
+    ici = STATION.get()
     if existing:
+        # l'appareil s'abonne aussi à cette Station (un abonnement d'avant la plateforme gardait la première)
+        deja = existing.get("stations") if "stations" in existing else [DEFAULT_STATION]
+        doc["stations"] = list(dict.fromkeys([*deja, ici]))[:50]
         await db.push_subscriptions.update_one({"endpoint": endpoint}, {"$set": doc})
         sid = existing["id"]
     else:
         sid = str(uuid.uuid4())
         doc["id"] = sid
         doc["created_at"] = now_iso()
+        doc["stations"] = [ici]
         await db.push_subscriptions.insert_one(doc)
     return {"ok": True, "id": sid, "pref": pref}
 
@@ -3405,7 +3447,7 @@ def _clean_blocks(blocks):
 async def _journal_push(entry: dict):
     data = {"title": f"📓 Journal de bord — {entry['title']}"[:80], "body": (entry.get("subtitle") or "Nouvelle entrée dans le journal")[:140],
             "url": f"/journal/{entry['id']}", "tag": f"journal-{entry['id']}", "kind": "public"}
-    subs = await db.push_subscriptions.find({"pref": {"$ne": "off"}}, {"_id": 0}).to_list(5000)
+    subs = await db.push_subscriptions.find(_subs_ici({"pref": {"$ne": "off"}}), {"_id": 0}).to_list(5000)
     for sub in subs:
         await _send_push_sub(sub, data)
 
@@ -3670,7 +3712,7 @@ async def _fiche_ici() -> dict:
     """La Station de la requête vue de l'extérieur : son nom, son accroche, son adresse publique (la racine pour la première)."""
     st = STATION.get()
     f = await db.stations.find_one({"slug": st}, {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "accroche": 1, "couleurs": 1, "embleme": 1, "banniere": 1}) or {}
-    base = _site_url() + ("" if st == DEFAULT_STATION else f"/{st}")
+    base = _base_ici()
     nom = (f.get("nom") or "").strip() or "Station Nexus"
     return {"slug": st, "nom": nom, "artiste": (f.get("artiste") or "").strip(), "accroche": (f.get("accroche") or "").strip(),
             "couleurs": f.get("couleurs") or [], "embleme": (f.get("embleme") or "").strip(), "banniere": f.get("banniere"), "base": base}
@@ -3868,7 +3910,7 @@ def _release_mail(c: dict, label: str, url: str, early: bool = False) -> str:
 async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = False, tier: str = ""):
     """Une sortie vient d'arriver : notification et email à ceux qui suivent l'œuvre."""
     label = _unit_label(c, u, kind, i)
-    url = f"{_site_url()}/oeuvre/{c['id']}"
+    url = f"{_base_ici()}/oeuvre/{c['id']}"
     tiers = await _site_tiers()
     # destinataires : « Me prévenir » + ceux qui ont l'œuvre en coup de cœur
     watchers = await db.release_watch.find({"creation_id": c["id"]}, {"_id": 0}).to_list(5000)
@@ -3896,7 +3938,7 @@ async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = Fal
             em = (w.get("email") or "").lower()
             if not em or em in sent_to:
                 continue
-            html = _release_mail(c, label, url, early).replace("%%UNSUB%%", f"{_site_url()}/api/watch/unsubscribe?t={w.get('token', '')}")
+            html = _release_mail(c, label, url, early).replace("%%UNSUB%%", f"{_api_ici()}/watch/unsubscribe?t={w.get('token', '')}")
             if await _send_email(em, f"{'Avant-première · ' if early else ''}{c.get('title', '')} · {label}", html):
                 mailed += 1
             sent_to.add(em)
@@ -3908,36 +3950,38 @@ async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = Fal
     return {"push": pushed, "mail": mailed}
 
 
+async def _release_pass():
+    """Une passe, dans la Station courante : les sorties programmées qui viennent d'arriver (et les avant-premières)
+    préviennent leurs lecteurs. Une sortie de plus de 2 jours n'est jamais annoncée (au premier déploiement, rien d'ancien ne part)."""
+    now = datetime.now(timezone.utc)
+    async for c in db.creations.find({"$or": [{"chapters.release_at": {"$gt": ""}}, {"episodes.release_at": {"$gt": ""}}]},
+                                     {"_id": 0, "id": 1, "title": 1, "tagline": 1, "unit_label": 1, "chapters.id": 1, "chapters.title": 1,
+                                      "chapters.release_at": 1, "chapters.early_days": 1, "chapters.early_tier": 1, "episodes.id": 1,
+                                      "episodes.title": 1, "episodes.release_at": 1, "episodes.early_days": 1, "episodes.early_tier": 1}):
+        for key, kind in (("chapters", "chapter"), ("episodes", "episode")):
+            for i, u in enumerate(c.get(key) or []):
+                t = _parse_iso(u.get("release_at"))
+                if not t or not u.get("id"):
+                    continue
+                steps = [("pub", t, False)]
+                days = int(u.get("early_days") or 0)
+                if days > 0:
+                    steps.append(("early", t - timedelta(days=days), True))
+                for tag, when, early in steps:
+                    if when > now or now - when > timedelta(days=2):
+                        continue
+                    sid = f"{tag}:{u['id']}"
+                    if await db.release_sent.find_one({"id": sid}):
+                        continue
+                    await db.release_sent.insert_one({"id": sid, "creation_id": c["id"], "at": now_iso()})
+                    await _notify_release(c, u, kind, i + 1, early, u.get("early_tier") or "")
+
+
 async def _release_loop():
-    """Toutes les minutes : les sorties programmées qui viennent d'arriver (et les avant-premières) préviennent leurs lecteurs.
-    Une sortie de plus de 2 jours n'est jamais annoncée (au premier déploiement, rien d'ancien ne part)."""
+    """Toutes les minutes, dans chaque Station : les sorties du moment."""
     await asyncio.sleep(30)
     while True:
-        try:
-            now = datetime.now(timezone.utc)
-            async for c in db.creations.find({"$or": [{"chapters.release_at": {"$gt": ""}}, {"episodes.release_at": {"$gt": ""}}]},
-                                             {"_id": 0, "id": 1, "title": 1, "tagline": 1, "unit_label": 1, "chapters.id": 1, "chapters.title": 1,
-                                              "chapters.release_at": 1, "chapters.early_days": 1, "chapters.early_tier": 1, "episodes.id": 1,
-                                              "episodes.title": 1, "episodes.release_at": 1, "episodes.early_days": 1, "episodes.early_tier": 1}):
-                for key, kind in (("chapters", "chapter"), ("episodes", "episode")):
-                    for i, u in enumerate(c.get(key) or []):
-                        t = _parse_iso(u.get("release_at"))
-                        if not t or not u.get("id"):
-                            continue
-                        steps = [("pub", t, False)]
-                        days = int(u.get("early_days") or 0)
-                        if days > 0:
-                            steps.append(("early", t - timedelta(days=days), True))
-                        for tag, when, early in steps:
-                            if when > now or now - when > timedelta(days=2):
-                                continue
-                            sid = f"{tag}:{u['id']}"
-                            if await db.release_sent.find_one({"id": sid}):
-                                continue
-                            await db.release_sent.insert_one({"id": sid, "creation_id": c["id"], "at": now_iso()})
-                            await _notify_release(c, u, kind, i + 1, early, u.get("early_tier") or "")
-        except Exception as ex:  # noqa: BLE001
-            logger.error("release loop: %s", ex)
+        await _dans_chaque_station("sorties", _release_pass)
         await asyncio.sleep(60)
 
 

@@ -553,6 +553,63 @@ h=c.get("/api/s/free1").text
 chk("Aperçu : une œuvre de la première Station mène à son adresse",og(h,"url")==server._site_url()+"/oeuvre/free1" and og(h,"title")=="Libre")
 r=c.get("/api/~nulle-part/s");chk(f"Aperçu : une Station inconnue n'a pas d'aperçu ({r.status_code})",r.status_code==404)
 
+# 37 les tâches automatiques passent dans chaque Station, et les annonces ne débordent jamais chez la voisine
+from tenancy import STATION as _ST
+from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+envois=[]
+async def faux_push(sub,data): envois.append((sub.get("endpoint"),data.get("url"),_ST.get()))
+_vrai_push=server._send_push_sub; server._send_push_sub=faux_push
+async def prep37():
+    await db.brute.push_subscriptions.insert_one({"id":"p-old","user_id":"lecteur-b","endpoint":"ancien-brichel","subscription":{},"pref":"all"})
+    await db.brute.push_subscriptions.insert_one({"id":"p-mira","user_id":"lecteur-m","endpoint":"chez-mira","subscription":{},"pref":"all","stations":["mira-okonkwo"]})
+    demain=(_dt.now(_tz.utc)+_td(days=1)).strftime("%Y-%m-%d")
+    for st,rid in (("brichel","r-b"),("mira-okonkwo","r-m")):
+        j=_ST.set(st)
+        try: await db.roadmap.insert_one({"id":rid,"title":"Sortie "+st,"date_type":"exact","release_date":demain})
+        finally: _ST.reset(j)
+anyio.run(prep37)
+anyio.run(server._dans_chaque_station,"test",server._roadmap_pass)
+chk("Tâches : le rappel J-1 de Brichel ne part qu'à ses abonnés",("ancien-brichel","/planning","brichel") in envois and not any(e[0]=="chez-mira" and e[2]=="brichel" for e in envois))
+chk("Tâches : le rappel J-1 de Mira passe aussi, chez ses seuls abonnés",any(e[0]=="chez-mira" and e[2]=="mira-okonkwo" for e in envois) and not any(e[0]=="ancien-brichel" and e[2]=="mira-okonkwo" for e in envois))
+envois.clear()
+async def salon_mira():
+    j=_ST.set("mira-okonkwo")
+    try: await server._broadcast_chat_push({"author_id":"x","author_name":"Mira","text":"Coucou","channel_id":"general"})
+    finally: _ST.reset(j)
+anyio.run(salon_mira)
+chk("Tâches : un message du salon de Mira n'arrive pas chez les lecteurs de Brichel",[e[0] for e in envois]==["chez-mira"])
+server._send_push_sub=_vrai_push
+pris=[]
+async def capte(data): pris.append((_ST.get(),data.get("url")))
+server._webpush_send=lambda sub,payload: pris.append((_ST.get(),__import__("json").loads(payload)["url"]))
+server.VAPID_PRIVATE_KEY=server.VAPID_PRIVATE_KEY or "x"
+async def lien_mira():
+    j=_ST.set("mira-okonkwo")
+    try: await server._send_push_sub({"id":"z","subscription":{}},{"url":"/oeuvre/abc"})
+    finally: _ST.reset(j)
+anyio.run(lien_mira)
+chk("Tâches : une notification de Mira ouvre la page dans SA Station",pris and pris[-1][1]=="/mira-okonkwo/oeuvre/abc")
+vus=[]
+async def faux_notif(c,u,kind,i,early=False,tier=""): vus.append((_ST.get(),c["id"]))
+server._notify_release=faux_notif
+async def prep_sortie():
+    t=(_dt.now(_tz.utc)-_td(minutes=1)).isoformat()
+    for st,cid in (("brichel","sortie-b"),("mira-okonkwo","sortie-m")):
+        j=_ST.set(st)
+        try: await db.creations.insert_one({"id":cid,"title":cid,"launch_type":"chapters","chapters":[{"id":"ch-"+cid,"title":"Un","release_at":t}]})
+        finally: _ST.reset(j)
+anyio.run(prep_sortie)
+anyio.run(server._dans_chaque_station,"test",server._release_pass)
+chk("Tâches : les sorties programmées sont annoncées dans chaque Station, chacune chez elle",("brichel","sortie-b") in vus and ("mira-okonkwo","sortie-m") in vus and ("brichel","sortie-m") not in vus and ("mira-okonkwo","sortie-b") not in vus)
+anyio.run(server._dans_chaque_station,"test",server._release_pass)
+chk("Tâches : une sortie n'est annoncée qu'une fois",len(vus)==2)
+async def abo_mira():
+    r=c.post("/api/push/subscribe",json={"subscription":{"endpoint":"ancien-brichel"},"pref":"all"},headers={**MI,**{"Authorization":f"Bearer {tok}"}})
+    d=await db.brute.push_subscriptions.find_one({"endpoint":"ancien-brichel"})
+    return r.status_code,d
+code,d=anyio.run(abo_mira)
+chk(f"Tâches : un appareil abonné chez Brichel qui s'abonne chez Mira garde les deux ({code})",code==200 and set(d.get("stations",[]))=={"brichel","mira-okonkwo"})
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
