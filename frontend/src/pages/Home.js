@@ -207,6 +207,7 @@ export default function Home() {
     return [...cats]
       .sort((a, b) => (a.order || 0) - (b.order || 0))
       .map((c) => ({ ...c, items: filtered.filter((x) => x.category === c.key) }))
+      .concat(cats.length || filtered.length ? [{ key: "__autres__", label: cats.length ? "Autres créations" : "Créations", order: 999, items: filtered.filter((x) => !cats.some((c) => c.key === x.category)) }] : []) // une création dont le rayon n'existe pas (ou plus) reste visible
       .filter((r) => r.items.length);
   }, [cats, filtered]);
 

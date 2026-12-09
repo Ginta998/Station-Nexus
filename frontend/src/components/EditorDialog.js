@@ -720,7 +720,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <button type="button" className="rl-ico" onClick={toggleDark} title={dark ? "Mode clair" : "Mode sombre"} aria-label={dark ? "Mode clair" : "Mode sombre"} data-testid="editor-dark">{dark ? <IoSunnyOutline size={17} /> : <IoMoonOutline size={17} />}</button>
             {isEdit && <button type="button" className={"rl-btn ghost" + (showHistory ? " set" : "")} onClick={() => setShowHistory((v) => !v)} data-testid="editor-history"><IoTimeOutline /> <span>Historique</span></button>}
             {onPeek && <button type="button" className="rl-btn ghost" onClick={() => setPeek(true)} data-testid="editor-peek"><IoEyeOutline /> <span>Voir dans le monde</span></button>}
-            <button type="button" className="rl-btn go" onClick={save} disabled={saving} data-testid="editor-save">{saving ? "Enregistrement…" : <><IoCheckmark /> Enregistrer</>}</button>
+            <button type="button" className="rl-btn go" onClick={save} disabled={saving} data-testid="editor-save" title={!isEdit && !form.coming_soon ? "Elle sera visible sur ta Station dès maintenant" : undefined}>{saving ? "Enregistrement…" : <><IoCheckmark /> {!isEdit && !form.coming_soon ? "Publier" : "Enregistrer"}</>}</button>
           </div>
         </header>
 
@@ -769,6 +769,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           <ul className="rl-check">
             {checks.map(([l, ok, s]) => <li key={l} className={ok ? "ok" : ""}><button type="button" onClick={() => setSec(s)}><i>{ok ? <IoCheckmark /> : ""}</i>{l}</button></li>)}
           </ul>
+          {!isEdit && <p className="rl-hint" data-testid="editor-publish-note">{form.coming_soon ? "Elle apparaîtra comme « bientôt », avec le mois de sa sortie." : "Dès que tu publies, elle est visible sur ta Station. Pas encore prête ? Dans « Publication », coche « Pas encore sortie »."}</p>}
         </aside>
 
         {askLeave && (

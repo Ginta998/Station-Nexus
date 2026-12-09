@@ -37,7 +37,7 @@ export default function UniverseForm({ at, universe, onClose }) {
         <div className="at-form">
           <div className="row">
             <label className="grow">Nom<input value={u.name} onChange={(e) => set("name", e.target.value)} placeholder="Liberty's Chroma II" data-testid="atelier-uf-name" /></label>
-            <label className="kj">Kanji<input value={u.kanji} maxLength={2} onChange={(e) => set("kanji", e.target.value)} placeholder="色" data-testid="atelier-uf-kanji" /></label>
+            <label className="kj">Emblème<input value={u.kanji} maxLength={2} onChange={(e) => set("kanji", e.target.value)} placeholder="色" data-testid="atelier-uf-kanji" /></label>
           </div>
           <div className="row">
             <label className="grow">Constellation (saga, collection…)<input list="at-groups" value={u.group} onChange={(e) => set("group", e.target.value)} placeholder="ex. Liberty's Chroma" data-testid="atelier-uf-group" /></label>

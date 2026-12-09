@@ -61,7 +61,7 @@ export default function OeuvreForm({ at, oeuvre, onClose }) {
         <div className="at-form">
           <div className="row">
             <label className="grow">Titre<input autoFocus value={o.title} onChange={(e) => set("title", e.target.value)} placeholder="S.A.M, Dreamer, Blue Flower…" data-testid="atelier-of-title" /></label>
-            <label className="kj">Kanji<input value={o.kanji} maxLength={2} onChange={(e) => set("kanji", e.target.value)} placeholder={OEUVRE_FORMATS[o.format].kanji} data-testid="atelier-of-kanji" /></label>
+            <label className="kj">Emblème<input value={o.kanji} maxLength={2} onChange={(e) => set("kanji", e.target.value)} placeholder={OEUVRE_FORMATS[o.format].kanji} data-testid="atelier-of-kanji" /></label>
           </div>
           <div className="row">
             <label className="grow">Format<select value={o.format} onChange={(e) => set("format", e.target.value)} data-testid="atelier-of-format">{Object.entries(OEUVRE_FORMATS).map(([k, ff]) => <option key={k} value={k}>{ff.label}</option>)}</select></label>

@@ -1,6 +1,25 @@
 {
- "version": "1.7.9",
+ "version": "1.8.0",
  "patches": [
+  {
+   "v": "1.8.0",
+   "date": "2026-12-09",
+   "title": "Ta première création, sans te perdre",
+   "groups": {
+    "Corrigé": [
+     "Une Station qui vient d'ouvrir n'avait aucun rayon (Livres, Films…) : sa première création était enregistrée mais n'apparaissait nulle part sur son accueil. Chaque nouvelle Station reçoit maintenant des rayons de départ neutres (Livres, BD et mangas, Arts visuels, Films et séries, Musique, À venir), à renommer dans ses Paramètres.",
+     "Une création dont le rayon n'existe plus reste visible, dans « Autres créations »."
+    ],
+    "Plus clair": [
+     "Le menu dit « Nouvelle création » (au lieu de « Créer une création »).",
+     "Pour une nouvelle création, le bouton dit « Publier » et prévient : elle est visible tout de suite ; pour la garder pour plus tard, « Pas encore sortie ».",
+     "Dans l'Atelier, « Kanji » devient « Emblème », comme sur la fiche de la création."
+    ],
+    "Sécurité": [
+     "Les rayons de départ ne se créent que dans la Station qui les demande, jamais chez une autre. Passe d'attaque : 337 / 337."
+    ]
+   }
+  },
   {
    "v": "1.7.9",
    "date": "2026-12-09",

@@ -251,7 +251,7 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
     { label: "Soutien", sub: "FAIS GRANDIR LA STATION", icon: <NxIcon name="soutien"><IoSparklesOutline size={18} /></NxIcon>, onClick: () => go("/soutien") },
     { label: "À propos", sub: "LA STATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/a-propos") },
     { label: "Paramètres", sub: "COMPTE · THÈME · AMBIANCE", icon: <NxIcon name="parametres"><IoSettingsOutline size={18} /></NxIcon>, onClick: () => go("/parametres") },
-    ...(isAdmin && onAdd ? [{ label: "Créer une création", sub: "MODE CRÉATION", icon: <NxIcon name="creer"><IoAddOutline size={18} /></NxIcon>, onClick: () => { setMenuOpen(false); onAdd(); } }] : []),
+    ...(isAdmin && onAdd ? [{ label: "Nouvelle création", sub: "UNE ŒUVRE DE PLUS SUR TA STATION", icon: <NxIcon name="creer"><IoAddOutline size={18} /></NxIcon>, onClick: () => { setMenuOpen(false); onAdd(); } }] : []),
     ...(realAdmin ? [{ label: "Journal des quêtes", sub: "EN COURS · PAUSE · RÉCOMPENSES", icon: <IoBookOutline size={18} />, onClick: () => { setMenuOpen(false); try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } } }] : []),
     ...(realAdmin ? [{ label: "Tour de contrôle", sub: "TOUTE LA STATION · COMPTES · DONNÉES", icon: <NxIcon name="parametres"><IoGridOutline size={18} /></NxIcon>, onClick: () => go("/tour") }] : []),
     ...(realAdmin ? [{ label: "Sécurité", sub: "SAYURI · TA PAGE SÉCURITÉ", icon: <NxIcon name="parametres"><IoShieldCheckmarkOutline size={18} /></NxIcon>, onClick: () => { sfx("select"); setMenuOpen(false); window.dispatchEvent(new Event("nx-securite")); } }] : []),

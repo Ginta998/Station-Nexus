@@ -1402,8 +1402,22 @@ async def delete_asset(aid: str, _admin=Depends(require_admin)):
 
 
 # ---------------- Categories ----------------
+# Les rayons de départ d'une nouvelle Station : neutres (pas ceux de Brichel), l'artiste les renomme ou les retire dans ses paramètres.
+STATION_CATEGORIES = [
+    {"key": "livres", "label": "Livres", "kanji": "", "order": 1},
+    {"key": "bd", "label": "BD et mangas", "kanji": "", "order": 2},
+    {"key": "arts", "label": "Arts visuels", "kanji": "", "order": 3},
+    {"key": "films", "label": "Films et séries", "kanji": "", "order": 4},
+    {"key": "musique", "label": "Musique", "kanji": "", "order": 5},
+    {"key": "avenir", "label": "À venir", "kanji": "", "order": 6},
+]
+
+
 @api_router.get("/categories", response_model=List[Category])
 async def list_categories():
+    # une Station qui vient d'ouvrir n'a encore aucun rayon : sans eux, sa première création n'apparaîtrait nulle part sur son accueil
+    if STATION.get() != DEFAULT_STATION and await db.categories.count_documents({}) == 0:
+        await db.categories.insert_many([Category(**c).model_dump() for c in STATION_CATEGORIES])
     docs = await db.categories.find({}, {"_id": 0}).sort("order", 1).to_list(200)
     return [Category(**d) for d in docs]
 
