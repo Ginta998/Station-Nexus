@@ -1467,6 +1467,10 @@ async def create_comment(payload: CommentInput, request: Request, authorization:
     payload.quote = (payload.quote or "").strip()[:400]
     obj = Comment(**payload.model_dump(), user_id=(user or {}).get("id", ""), is_author=bool(user and user.get("is_admin")))
     await db.comments.insert_one(obj.model_dump())
+    # Prévenir le créateur : un commentaire sur sa création (cloche dans la Station, téléphone, mail au plus une fois par heure)
+    if not obj.is_author:
+        cr = await db.creations.find_one({"id": obj.creation_id}, {"_id": 0, "title": 1}) or {}
+        await notifs.prevenir("comment", f"{obj.name} a commenté « {str(cr.get('title') or 'ta création')[:60]} »", obj.text, f"/oeuvre/{obj.creation_id}#commentaires", obj.user_id)
     # Prévenir l'auteur du commentaire qu'on lui a répondu (s'il est connecté et a activé les notifications)
     if parent and parent.get("user_id") and parent.get("user_id") != obj.user_id:
         try:
@@ -4260,6 +4264,8 @@ api_router.include_router(_remparts_router)
 _tour_router, TOUR_RUN_DUE, _tour_loop = build_tour(db, require_plateforme, REMPARTS["note"], _client_ip)
 _fin_router, FIN_CFG = fin.build_finances(db, require_plateforme, require_admin, get_current_user, _site_url)
 api_router.include_router(_fin_router)
+import notifs  # noqa: E402
+api_router.include_router(notifs.build_notifs(db, require_admin, _send_push_sub, _send_email, _mail_html, _base_ici, _subs_ici))
 api_router.include_router(_tour_router)
 from licences import build_licences_router  # noqa: E402
 api_router.include_router(build_licences_router(db, require_plateforme))

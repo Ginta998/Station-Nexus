@@ -95,6 +95,8 @@ def build_themes_router(db, require_admin) -> APIRouter:
             raise HTTPException(400, "Commentaire vide")
         c = {"id": uuid.uuid4().hex[:10], "name": str(body.get("name", "Invité")).strip()[:40] or "Invité", "text": text, "at": datetime.now(timezone.utc).isoformat()}
         await db.atelier_items.update_one({"share_token": token}, {"$push": {"share_comments": c}})
+        import notifs  # le créateur sait qu'on a commenté ce qu'il a partagé
+        await notifs.prevenir("partage", f"{c['name']} a commenté un document partagé", text, "/atelier")
         return c
 
     @r.put("/share/{token}")

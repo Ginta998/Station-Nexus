@@ -33,7 +33,7 @@ import {
   listSubscribers, deleteSubscriber, getSettings, updateSettings, api, API,
   uploadIntroVideo, deleteIntroVideo,
   listAnnouncements, createAnnouncement, deleteAnnouncement, listCreations, emailStatus,
-  getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl } from "@/lib/api";
+  getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl, notifsMail } from "@/lib/api";
 import { SpineDialog } from "@/components/atelier/AlexCore";
 import { kindOfCreation } from "@/lib/jaquette";
 import { CREDITS } from "@/data/credits";
@@ -669,6 +669,20 @@ function MySubscription() {
   );
 }
 
+// le créateur : les commentaires sur ses créations arrivent aussi par mail (au plus un par heure) ; il peut le couper
+function MailCommentaires() {
+  const { isAdmin } = useApp();
+  const [on, setOn] = useState(() => { try { return localStorage.getItem("nx-notif-mail") !== "0"; } catch (_) { return true; } });
+  if (!isAdmin) return null;
+  const set = async (v) => { setOn(v); try { localStorage.setItem("nx-notif-mail", v ? "1" : "0"); await notifsMail(v); toast.success(v ? "Tu recevras un mail pour les nouveaux commentaires" : "Plus de mail pour les commentaires"); } catch (_) { toast.error("Réglage non enregistré"); } };
+  return (
+    <label className="flex items-center justify-between gap-3 p-3 border mb-4 cursor-pointer" style={{ borderColor: "var(--border)", borderRadius: "var(--radius-base)", background: "var(--bg-secondary)" }} data-testid="notif-mail-commentaires">
+      <span className="text-sm" style={{ color: "var(--text-primary)" }}>Les commentaires sur mes créations, aussi par mail
+        <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Au plus un mail par heure. Dans la Station, un bandeau t'attend toujours à l'arrivée.</span></span>
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} style={{ width: 20, height: 20, accentColor: "var(--brand)" }} />
+    </label>
+  );
+}
 function NotificationsManager() {
   const { user, openAuth } = useAuth();
   const [supported] = useState(() => pushSupported());
@@ -732,7 +746,8 @@ function NotificationsManager() {
 
   return (
     <div data-testid="notifications-manager">
-      <p className="text-xs mb-4" style={{ color: "var(--text-secondary)" }} data-testid="notif-explain">Les notifications servent uniquement à te prévenir des messages du salon, selon le choix ci-dessous. En les activant, ton navigateur te demandera ton autorisation ; tu peux les couper à tout moment ici. <a href="/legal/confidentialite" style={{ textDecoration: "underline" }}>En savoir plus</a></p>
+      <MailCommentaires />
+      <p className="text-xs mb-4" style={{ color: "var(--text-secondary)" }} data-testid="notif-explain">Les notifications te préviennent des messages du salon (selon le choix ci-dessous) et, si tu es le créateur, des commentaires sur tes créations. En les activant, tu acceptes de recevoir ces alertes sur cet appareil ; tu peux les couper à tout moment.</p>
       {!user && (
         <div className="mb-4 p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }}>
           <p className="text-sm mb-2" style={{ color: "var(--text-secondary)" }}>Connecte-toi pour recevoir des notifications du salon sur cet appareil.</p>

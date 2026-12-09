@@ -25,6 +25,7 @@ import { useBlocs, blocOf } from "@/lib/blocs";
 import HomeBloc, { UneAffiche, setBlocAdmin } from "@/components/nexus/HomeBlocs";
 import { SupportersStrip } from "@/components/SupportersWall";
 import SectionRail from "@/components/nexus/SectionRail";
+import NotifsCreateur from "@/components/NotifsCreateur";
 import UniversWindow from "@/components/nexus/UniversWindow";
 import { createPortal } from "react-dom";
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
@@ -613,6 +614,7 @@ export default function Home() {
     <div style={{ minHeight: "calc(100vh / var(--uiz, 1))", background: "transparent", color: "var(--text-primary)", position: "relative" }}>
       <div style={{ position: "relative", zIndex: 1 }}>
       <TopBar onAdd={openCreate} onProfile={requireProfile} />
+      <NotifsCreateur />
       {searchOpen && <StationSearch onClose={() => setSearchOpen(false)} />}
       {tapeId && <JournalOverlay id={tapeId} onClose={() => setTapeId("")} />}
       <HomeCountdown />

@@ -235,6 +235,10 @@ export const pushSubscribe = (subscription, pref) => api.post("/push/subscribe",
 export const pushPref = (pref) => api.post("/push/pref", { pref }).then((r) => r.data);
 export const pushUnsubscribe = (endpoint) => api.post("/push/unsubscribe", endpoint ? { endpoint } : {}).then((r) => r.data);
 export const pushTest = () => api.post("/push/test").then((r) => r.data);
+// les notifications du créateur (un commentaire sur une création…)
+export const mesNotifs = () => api.get("/notifications").then((r) => r.data);
+export const notifsLues = (id) => api.post("/notifications/lues", id ? { id } : {}).then((r) => r.data);
+export const notifsMail = (on) => api.put("/notifications/mail", { on }).then((r) => r.data);
 
 // journal de bord
 export const listJournal = (params = {}) => api.get("/journal", { params }).then((r) => r.data);

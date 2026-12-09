@@ -710,6 +710,21 @@ r=c.get("/api/paiements/compte",headers=W2);chk(f"Paiements : un lecteur n'y a p
 j=c.get("/api/admin/finances?annee=2026",headers=A).json()
 chk("Tour : les finances montrent les ventes de Ada, avec son nom",any(p["station"]=="ada-okonkwo" and p["nom"]=="Station Okonkwo" for p in j.get("par_station",[])))
 
+# 41 les notifications du créateur : un commentaire le prévient ; personne d'autre ne les lit
+r=c.post("/api/comments",json={"creation_id":"free1","name":"Lou","text":"Magnifique chapitre"},headers={**W,"x-forwarded-for":"41.0.0.1, 10.0.0.41"})
+j=c.get("/api/notifications",headers=A).json()
+chk(f"Notif : un commentaire prévient le créateur ({r.status_code})",r.status_code==201 and j.get("non_lues",0)>=1 and any(i["kind"]=="comment" and "Lou" in i["title"] for i in j["items"]))
+r=c.get("/api/notifications",headers=W);chk(f"Notif : un lecteur ne lit pas les notifications ({r.status_code})",r.status_code in (401,403))
+r=c.get("/api/notifications");chk(f"Notif : sans compte, rien ({r.status_code})",r.status_code in (401,403))
+n0=c.get("/api/notifications",headers=A).json()["non_lues"]
+c.post("/api/comments",json={"creation_id":"free1","name":"Brichel","text":"Merci !"},headers={**A,"x-forwarded-for":"41.0.0.2, 10.0.0.42"})
+chk("Notif : le créateur qui répond ne se notifie pas lui-même",c.get("/api/notifications",headers=A).json()["non_lues"]==n0)
+j=c.get("/api/notifications",headers=VM)
+chk(f"Notif : la créatrice d'une autre Station ne voit pas celles de Brichel ({j.status_code})",j.status_code==200 and not any("Lou" in i["title"] for i in j.json()["items"]))
+c.post("/api/notifications/lues",json={},headers=A)
+chk("Notif : tout marquer comme lu",c.get("/api/notifications",headers=A).json()["non_lues"]==0)
+r=c.post("/api/notifications/lues",json={},headers=W);chk(f"Notif : un lecteur ne peut pas les marquer ({r.status_code})",r.status_code in (401,403))
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
