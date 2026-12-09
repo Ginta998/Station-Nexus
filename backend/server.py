@@ -3596,7 +3596,7 @@ def _og_wrap(draw, text: str, font, max_w: int, max_lines: int) -> List[str]:
     return lines
 
 
-def _og_card(c: dict, kicker: str, accent: str) -> bytes:
+def _og_card(c: dict, kicker: str, accent: str, marque: str = "STATION NEXUS", adresse: str = "") -> bytes:
     from PIL import Image, ImageDraw, ImageFilter, ImageOps
     W, H = 1200, 630
     poster = _img_of(c.get("poster") or "") or _img_of(c.get("bg_image") or "")
@@ -3622,7 +3622,7 @@ def _og_card(c: dict, kicker: str, accent: str) -> bytes:
         x = 64 + pw + 60
     d = ImageDraw.Draw(bg)
     mw = W - x - 64
-    d.text((x, 70), "STATION NEXUS", font=_og_font("SpaceGrotesk-SemiBold.ttf", 24), fill=acc)
+    d.text((x, 70), (marque or "STATION NEXUS").upper()[:40], font=_og_font("SpaceGrotesk-SemiBold.ttf", 24), fill=acc)
     y = 140
     if kicker:
         d.text((x, y), kicker.upper()[:46], font=_og_font("SpaceGrotesk-SemiBold.ttf", 28), fill=acc)
@@ -3644,7 +3644,7 @@ def _og_card(c: dict, kicker: str, accent: str) -> bytes:
             d.text((x, y + 10), line, font=_og_font("SpaceGrotesk-Regular.ttf", 28), fill=(220, 222, 228))
             y += 38
     d.rectangle([x, H - 92, x + 90, H - 87], fill=acc)
-    d.text((x, H - 72), _site_url().replace("https://", "").replace("http://", ""), font=_og_font("SpaceGrotesk-Regular.ttf", 24), fill=(200, 202, 210))
+    d.text((x, H - 72), (adresse or _site_url()).replace("https://", "").replace("http://", ""), font=_og_font("SpaceGrotesk-Regular.ttf", 24), fill=(200, 202, 210))
     buf = io.BytesIO()
     bg.save(buf, "JPEG", quality=86, optimize=True, progressive=True)
     return buf.getvalue()
@@ -3666,32 +3666,128 @@ def _released_unit(c: dict, u: Optional[int]):
     return None, ""
 
 
-@api_router.get("/s/{cid}")
-async def share_page(cid: str, u: Optional[int] = None):
-    """La page que lisent WhatsApp, Messages, Discord, X… : titre, texte et image. Les humains repartent tout de suite vers l'œuvre."""
+async def _fiche_ici() -> dict:
+    """La Station de la requête vue de l'extérieur : son nom, son accroche, son adresse publique (la racine pour la première)."""
+    st = STATION.get()
+    f = await db.stations.find_one({"slug": st}, {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "accroche": 1, "couleurs": 1, "embleme": 1, "banniere": 1}) or {}
+    base = _site_url() + ("" if st == DEFAULT_STATION else f"/{st}")
+    nom = (f.get("nom") or "").strip() or "Station Nexus"
+    return {"slug": st, "nom": nom, "artiste": (f.get("artiste") or "").strip(), "accroche": (f.get("accroche") or "").strip(),
+            "couleurs": f.get("couleurs") or [], "embleme": (f.get("embleme") or "").strip(), "banniere": f.get("banniere"), "base": base}
+
+
+def _page_apercu(title: str, desc: str, img: str, target: str, site_name: str, lien: str) -> HTMLResponse:
+    """La page que lisent WhatsApp, Messages, Discord, X… ; les humains repartent tout de suite vers la Station."""
     import html as _h
-    c = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "title": 1, "tagline": 1, "synopsis": 1, "updated_at": 1, "launch_type": 1,
-                                                  "unit_label": 1, "chapters.title": 1, "chapters.release_at": 1, "episodes.title": 1, "episodes.release_at": 1})
-    site = _site_url()
-    if not c:
-        return RedirectResponse(site)
-    _, label = _released_unit(c, u)
-    target = f"{site}/oeuvre/{cid}"
-    title = f"{c.get('title', '')}" + (f" · {label}" if label else "")
-    desc = (c.get("tagline") or c.get("synopsis") or "Une œuvre à découvrir sur Station Nexus.")[:200]
-    img = f"{site}/api/s/{cid}/card.jpg?u={u if u is not None else ''}&v={_h.escape(str(c.get('updated_at') or ''))[:30]}"
     e = _h.escape
-    page = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>{e(title)} · Station Nexus</title>
+    page = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>{e(title)} · {e(site_name)}</title>
 <meta name="description" content="{e(desc)}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Station Nexus">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{e(site_name)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{e(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="{e(target)}"><meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(img)}">
 <link rel="canonical" href="{e(target)}"><meta http-equiv="refresh" content="0;url={e(target)}">
-</head><body style="background:#0b0c10;color:#eee;font-family:Arial"><p><a href="{e(target)}" style="color:#d4b26a">Ouvrir « {e(c.get('title', ''))} » sur Station Nexus</a></p>
+</head><body style="background:#0b0c10;color:#eee;font-family:Arial"><p><a href="{e(target)}" style="color:#d4b26a">{e(lien)}</a></p>
 <script>location.replace({json.dumps(target)})</script></body></html>"""
     return HTMLResponse(page, headers={"Cache-Control": "public, max-age=600"})
+
+
+def _api_ici() -> str:
+    st = STATION.get()
+    return _site_url() + "/api" + ("" if st == DEFAULT_STATION else f"/~{st}")
+
+
+@api_router.get("/s")
+async def share_station():
+    """L'aperçu de la Station elle-même (le lien de la Station envoyé dans une messagerie) : son nom, son accroche, sa bannière."""
+    f = await _fiche_ici()
+    desc = f["accroche"] or (f"La Station de {f['artiste']}." if f["artiste"] else "Une Station d'artiste à visiter.")
+    desc = (desc + " Ses œuvres, son univers, à visiter.")[:200] if len(desc) < 120 else desc[:200]
+    title = f["nom"] + (f" · {f['artiste']}" if f["artiste"] and f["artiste"].lower() not in f["nom"].lower() else "")
+    img = f"{_api_ici()}/s.jpg?v={f.get('banniere') or ''}"
+    return _page_apercu(title, desc, img, f["base"], "Station Nexus", f"Entrer dans {f['nom']}")
+
+
+def _og_station(f: dict, banniere: Optional[bytes]) -> bytes:
+    from PIL import Image, ImageDraw, ImageFilter, ImageOps
+    W, H = 1200, 630
+    cs = [c for c in (f.get("couleurs") or []) if isinstance(c, str) and len(c.lstrip("#")) == 6]
+    rgb = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))  # noqa: E731
+    fond = rgb(cs[0]) if cs else (11, 12, 16)
+    acc = rgb(cs[1]) if len(cs) > 1 else (212, 178, 106)
+    if banniere:
+        try:
+            im = Image.open(io.BytesIO(banniere)).convert("RGB")
+            bg = ImageOps.fit(im, (W, H))
+            voile = Image.new("RGB", (W, H), fond)
+            masque = Image.linear_gradient("L").rotate(90).resize((W, H))  # sombre à gauche, l'image respire à droite
+            bg = Image.composite(bg, Image.blend(bg, voile, 0.86), masque)
+        except Exception:
+            bg = Image.new("RGB", (W, H), fond)
+    else:
+        bg = Image.new("RGB", (W, H), fond)
+        em = (f.get("embleme") or f["nom"][:1] or "").strip()[:2]
+        if em:  # sans bannière : l'emblème de la Station, en très grand et discret, occupe la droite
+            calque = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ImageDraw.Draw(calque).text((W - 70, H // 2 + 20), em, font=_og_font("PlayfairDisplay-ExtraBold.ttf", 560), fill=acc + (40,), anchor="rm")
+            bg = Image.alpha_composite(bg.convert("RGBA"), calque).convert("RGB")
+    d = ImageDraw.Draw(bg)
+    x, mw = 72, 700
+    d.text((x, 76), "STATION NEXUS", font=_og_font("SpaceGrotesk-SemiBold.ttf", 24), fill=acc)
+    y = 170
+    size = 92
+    while size > 50:
+        tf = _og_font("PlayfairDisplay-ExtraBold.ttf", size)
+        lines = _og_wrap(d, f["nom"], tf, mw, 2)
+        if len(_og_wrap(d, f["nom"], tf, mw, 9)) <= 2:
+            break
+        size -= 6
+    for line in lines:
+        d.text((x, y), line, font=tf, fill=(255, 255, 255))
+        y += int(size * 1.12)
+    y += 22
+    if f.get("artiste") and f["artiste"].lower() not in f["nom"].lower():
+        d.text((x, y), f["artiste"][:48], font=_og_font("SpaceGrotesk-SemiBold.ttf", 32), fill=acc)
+        y += 52
+    if f.get("accroche"):
+        for line in _og_wrap(d, f["accroche"], _og_font("SpaceGrotesk-Regular.ttf", 28), mw, 2):
+            d.text((x, y + 18), line, font=_og_font("SpaceGrotesk-Regular.ttf", 28), fill=(220, 222, 228))
+            y += 38
+    d.rectangle([x, H - 92, x + 90, H - 87], fill=acc)
+    d.text((x, H - 72), f["base"].replace("https://", "").replace("http://", ""), font=_og_font("SpaceGrotesk-Regular.ttf", 24), fill=(200, 202, 210))
+    buf = io.BytesIO()
+    bg.save(buf, "JPEG", quality=86, optimize=True, progressive=True)
+    return buf.getvalue()
+
+
+@api_router.get("/s.jpg")
+async def share_station_card(v: str = ""):
+    f = await _fiche_ici()
+    key = f"station:{f['slug']}:{f.get('banniere')}:{f['nom']}:{f['accroche']}"
+    if key not in _OG_CACHE:
+        if len(_OG_CACHE) > 200:
+            _OG_CACHE.clear()
+        b = await db.bannieres.find_one({"slug": f["slug"]}, {"_id": 0, "jpg": 1}) if f.get("banniere") else None
+        _OG_CACHE[key] = await asyncio.to_thread(_og_station, f, (b or {}).get("jpg"))
+    return Response(content=_OG_CACHE[key], media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@api_router.get("/s/{cid}")
+async def share_page(cid: str, u: Optional[int] = None):
+    """L'aperçu d'une œuvre : titre, texte et image ; l'adresse et le nom sont ceux de la Station où elle vit."""
+    import html as _h
+    c = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "title": 1, "tagline": 1, "synopsis": 1, "updated_at": 1, "launch_type": 1,
+                                                  "unit_label": 1, "chapters.title": 1, "chapters.release_at": 1, "episodes.title": 1, "episodes.release_at": 1})
+    f = await _fiche_ici()
+    if not c:
+        return RedirectResponse(f["base"])
+    _, label = _released_unit(c, u)
+    target = f"{f['base']}/oeuvre/{cid}"
+    title = f"{c.get('title', '')}" + (f" · {label}" if label else "")
+    desc = (c.get("tagline") or c.get("synopsis") or f"Une œuvre à découvrir sur {f['nom']}.")[:200]
+    img = f"{_api_ici()}/s/{cid}/card.jpg?u={u if u is not None else ''}&v={_h.escape(str(c.get('updated_at') or ''))[:30]}"
+    return _page_apercu(title, desc, img, target, f["nom"], f"Ouvrir « {c.get('title', '')} » sur {f['nom']}")
 
 
 @api_router.get("/s/{cid}/card.jpg")
@@ -3701,11 +3797,12 @@ async def share_card(cid: str, u: Optional[str] = None, v: str = ""):
         raise HTTPException(404, "Œuvre introuvable")
     ui = int(u) if (u or "").lstrip("-").isdigit() else None
     _, label = _released_unit(c, ui)
-    key = f"{cid}:{ui}:{c.get('updated_at')}"
+    f = await _fiche_ici()
+    key = f"{f['slug']}:{cid}:{ui}:{c.get('updated_at')}:{f['nom']}"
     if key not in _OG_CACHE:
         if len(_OG_CACHE) > 200:
             _OG_CACHE.clear()
-        _OG_CACHE[key] = await asyncio.to_thread(_og_card, c, label or "", c.get("accent") or "")
+        _OG_CACHE[key] = await asyncio.to_thread(_og_card, c, label or "", c.get("accent") or "", f["nom"], f["base"])
     return Response(content=_OG_CACHE[key], media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
 
 

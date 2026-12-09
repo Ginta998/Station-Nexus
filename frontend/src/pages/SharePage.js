@@ -51,6 +51,7 @@ export default function SharePage() {
       <section className="shp-station">
         <div><b>La station</b><span>Le lien à mettre dans ta bio Instagram, TikTok, YouTube…</span><code>{urlIci()}</code></div>
         <div className="shp-acts">
+          <button onClick={() => navigator.clipboard?.writeText(shareLink()).then(() => toast.success("Lien copié : dans WhatsApp, Discord ou Messages, il s'affiche avec le nom et la bannière de ta Station"))} data-testid="share-station-apercu"><IoCopyOutline size={15} /> Lien avec aperçu</button>
           <button onClick={() => navigator.clipboard?.writeText(urlIci("/?utm_source=instagram")).then(() => toast.success("Lien de bio copié (Instagram reconnu dans Tes chiffres)"))}><IoCopyOutline size={15} /> Lien de bio</button>
           <button className="main" onClick={() => setOpen({ item: station, poster: null, pal: null, catLabel: "La station" })} data-testid="share-station"><IoShareSocialOutline size={15} /> Carte de la station</button>
         </div>

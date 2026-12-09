@@ -295,7 +295,7 @@ export const downloadBackup = async () => {
 
 // ---- Le lien à partager : il passe par la page d'aperçu du serveur (titre, texte et image dans WhatsApp, Messages, Discord…)
 export const shareLink = (id, unitIndex) => {
-  if (!id) return urlIci();
+  if (!id) return /^https?:\/\//.test(API) ? `${API}/s` : urlIci(); // la Station elle-même : son nom, son accroche, sa bannière
   if (/^https?:\/\//.test(API)) return `${API}/s/${id}${unitIndex != null && unitIndex >= 0 ? `?u=${unitIndex}` : ""}`;
   return `${urlIci()}/oeuvre/${id}`;
 };

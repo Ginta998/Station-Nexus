@@ -534,6 +534,25 @@ if atok:
     r=c.post("/api/voyage/billet/echange",json={"billet":b2},headers=MI);chk(f"Billet : expiré, il ne vaut plus rien ({r.status_code})",r.status_code==401)
     r=c.post("/api/voyage/billet/echange",json={"billet":bt[:-4]+"AAAA"},headers=MI);chk(f"Billet : un billet falsifié est refusé ({r.status_code})",r.status_code==401)
 
+# 36 les aperçus de liens (WhatsApp, Discord…) : chaque Station a son nom, son adresse et son image ; rien ne fuit d'une Station à l'autre
+import re as _re
+def og(h,k):
+    m=_re.search(r'<meta property="og:'+k+r'" content="([^"]*)"',h);return m.group(1) if m else None
+h=c.get("/api/s").text
+chk("Aperçu : la première Station répond à la racine",og(h,"url")==server._site_url() and og(h,"site_name")=="Station Nexus")
+async def fiche_mira(): await db.brute.stations.update_one({"slug":"mira-okonkwo"},{"$set":{"accroche":'BD "><script>alert(1)</script>'}})
+anyio.run(fiche_mira)
+r=c.get("/api/~mira-okonkwo/s");h=r.text
+chk("Aperçu : la Station de Mira porte son nom et son adresse",r.status_code==200 and "Station Okonkwo" in og(h,"title") and og(h,"url").endswith("/mira-okonkwo"))
+chk("Aperçu : son image vient de sa propre Station",(og(h,"image") or "").startswith(server._site_url()+"/api/~mira-okonkwo/s.jpg"))
+chk("Aperçu : l'accroche est échappée (pas de balise injectée)","<script>alert" not in h)
+r=c.get("/api/~mira-okonkwo/s.jpg");chk(f"Aperçu : la carte de la Station est une image ({r.status_code})",r.status_code==200 and r.content[:2]==b"\xff\xd8")
+r=c.get("/api/~mira-okonkwo/s/film1",follow_redirects=False)
+chk(f"Aperçu : une œuvre d'une autre Station ne s'affiche pas chez Mira ({r.status_code})",r.status_code in (302,307) and "Film" not in r.text and r.headers.get("location","").endswith("/mira-okonkwo"))
+h=c.get("/api/s/free1").text
+chk("Aperçu : une œuvre de la première Station mène à son adresse",og(h,"url")==server._site_url()+"/oeuvre/free1" and og(h,"title")=="Libre")
+r=c.get("/api/~nulle-part/s");chk(f"Aperçu : une Station inconnue n'a pas d'aperçu ({r.status_code})",r.status_code==404)
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
