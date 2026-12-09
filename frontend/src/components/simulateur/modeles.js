@@ -41,52 +41,59 @@ export const commissions = (seuils = { tva_services: 37500, micro_services: 8360
   note: "Stripe : 1,5 % + 0,25 € par paiement (cartes européennes standard), payé par le créateur. Tes propres ventes ne sont pas comptées ici. Chiffres simulés.",
 });
 
-// Vivre de sa Station : ce qu'il faut encaisser pour payer sa vie, et ce que ça représente
-export const vivre = (seuils = { tva_services: 37500, micro_services: 83600 }) => ({
+// Vivre de sa Station : quitter la maison, payer son loyer et sa vie. Quelle commission, combien de créateurs, combien de ventes ?
+export const vivre = () => ({
   id: "vivre",
   titre: "Vivre de ta Station",
   champs: [
-    { k: "loyer", g: "Tes charges", l: "Loyer", min: 0, max: 2000, step: 10, def: 750, suf: " €" },
-    { k: "energie", l: "Électricité, eau, gaz", min: 0, max: 400, step: 5, def: 70, suf: " €" },
-    { k: "autres", l: "Autres charges (téléphone, internet, assurances, transports, abonnements)", min: 0, max: 1000, step: 10, def: 200, suf: " €" },
-    { k: "nourriture", l: "Nourriture", min: 0, max: 1000, step: 10, def: 350, suf: " €" },
-    { k: "plaisir", l: "Sorties, imprévus, vêtements", min: 0, max: 1000, step: 10, def: 150, suf: " €" },
-    { k: "epargne", l: "Épargne de côté", min: 0, max: 30, def: 10, suf: " %" },
-    { k: "statut", g: "Ton activité", l: "Ton activité", type: "menu", def: "bnc", options: Object.entries(STATUTS).map(([k, s]) => [k, s.t]) },
-    { k: "vl", l: "Impôt payé avec l'Urssaf (versement libératoire)", type: "interrupteur", def: true },
-    { k: "frais", l: "Frais de paiement moyens", min: 0, max: 8, step: 0.5, def: 3, suf: " %" },
-    { k: "psout", g: "Tes prix", l: "Prix de tes soutiens", type: "menu", def: 10, options: [[5, "5 €/mois"], [10, "10 €/mois"], [15, "15 €/mois"]] },
-    { k: "pvente", l: "Prix moyen d'une création", min: 2, max: 60, def: 8, suf: " €" },
-    { k: "part", l: "Part venant des soutiens", min: 0, max: 100, step: 5, def: 50, suf: " %" },
-    { k: "comcrea", l: "Commission moyenne d'un créateur hébergé, par mois", min: 5, max: 1000, step: 5, def: 125, suf: " €" },
+    { k: "loyer", g: "Ton futur logement", l: "Loyer, charges comprises", min: 300, max: 2000, step: 10, def: 750, suf: " €" },
+    { k: "energie", l: "Électricité, eau, internet", min: 0, max: 400, step: 5, def: 100, suf: " €" },
+    { k: "assurance", l: "Assurance habitation", min: 0, max: 60, step: 1, def: 15, suf: " €" },
+    { k: "nourriture", g: "Ta vie", l: "Nourriture", min: 0, max: 1000, step: 10, def: 300, suf: " €" },
+    { k: "transport", l: "Transports", min: 0, max: 400, step: 5, def: 90, suf: " €" },
+    { k: "telephone", l: "Téléphone et abonnements", min: 0, max: 200, step: 5, def: 40, suf: " €" },
+    { k: "autres", l: "Sorties, vêtements, imprévus", min: 0, max: 800, step: 10, def: 150, suf: " €" },
+    { k: "perso", g: "Tes revenus Station", l: "Tes ventes et soutiens, par mois", min: 0, max: 5000, step: 50, def: 400, suf: " €" },
+    { k: "nc", l: "Créateurs hébergés", min: 0, max: 300, def: 10 },
+    { k: "vc", l: "Ventes d'un créateur, par mois", min: 50, max: 5000, step: 50, def: 800, suf: " €" },
+    { k: "com", l: "Ta commission", min: 0, max: 30, def: 10, suf: " %" },
+    { k: "urssaf", g: "À garder de côté", l: "Pour l'Urssaf (environ un quart de ce que tu encaisses)", min: 0, max: 30, def: 25, suf: " %" },
   ],
-  calcul: ({ loyer, energie, autres, nourriture, plaisir, epargne, statut, vl, frais, psout, pvente, part, comcrea }) => {
-    const S = STATUTS[statut] || STATUTS.bnc;
-    const charges = loyer + energie + autres + nourriture + plaisir;
-    const besoin = charges * (1 + epargne / 100);
-    const taux = S.cotis + (vl ? S.vl : 0) + frais / 100;
-    const ca = taux < 1 ? besoin / (1 - taux) : 0;
-    const prelev = ca * (S.cotis + (vl ? S.vl : 0));
-    const an = ca * 12;
-    const soutiens = ca * part / 100 / psout, ventes = ca * (100 - part) / 100 / pvente;
+  calcul: ({ loyer, energie, assurance, nourriture, transport, telephone, autres, perso, nc, vc, com, urssaf }) => {
+    const vie = loyer + energie + assurance + nourriture + transport + telephone + autres;
+    const garde = 1 - urssaf / 100;
+    const commissions = nc * vc * com / 100;
+    const encaisse = perso + commissions;
+    const dispo = encaisse * garde;
+    const ecart = dispo - vie;
+    const brutNecessaire = garde > 0 ? vie / garde : 0;          // ce qu'il faut encaisser pour vivre
+    const manque = Math.max(0, brutNecessaire - encaisse);
+    const comNecessaire = nc * vc > 0 ? Math.max(0, (brutNecessaire - perso) / (nc * vc) * 100) : null;
+    const creaNecessaires = vc * com > 0 ? Math.max(0, Math.ceil((brutNecessaire - perso) / (vc * com / 100))) : null;
+    const persoNecessaire = Math.max(0, brutNecessaire - commissions);
+    const troisFois = loyer * 3;
+    const objCom = comNecessaire == null ? "Ajoute des créateurs" : comNecessaire > 30 ? `Plus de 30 % : pas réaliste avec ${nc} créateur${nc > 1 ? "s" : ""}` : `${(Math.ceil(comNecessaire * 10) / 10).toLocaleString("fr-FR")} %`;
     return {
       titre: "Par mois",
       cartes: [
-        { l: "Ta vie coûte", v: eur(charges), s: epargne ? `${eur(besoin)} avec l'épargne` : "" },
-        { l: "Tu dois encaisser", v: eur(ca), fort: true, s: `${eur(an)} par an` },
-        { l: vl ? "Urssaf et impôt" : "Urssaf", v: eur(prelev), s: `${Math.round((S.cotis + (vl ? S.vl : 0)) * 1000) / 10} % du chiffre d'affaires` },
-        { l: "Frais de paiement", v: eur(ca * frais / 100) },
+        { l: "Ta vie coûte", v: eur(vie), s: `dont ${eur(loyer)} de loyer` },
+        { l: "Tu encaisses", v: eur(encaisse), s: `${eur(perso)} de tes ventes, ${eur(commissions)} de commissions` },
+        { l: "Il te reste pour vivre", v: eur(dispo), s: urssaf ? `après ${urssaf} % mis de côté` : "" },
+        { l: ecart >= 0 ? "Il te reste à la fin du mois" : "Il te manque", v: eur(Math.abs(ecart)), fort: true, s: ecart >= 0 ? "tu peux vivre et payer ton loyer" : `soit ${eur(manque)} à encaisser en plus` },
       ],
-      titreEquivalents: "Pour y arriver, chaque mois",
+      titreEquivalents: ecart >= 0 ? "Tu y es déjà. Pour garder de la marge :" : "Pour y arriver, au choix",
       equivalents: [
-        { v: `${nb(soutiens)} soutiens`, l: `à ${psout} € et ${nb(ventes)} ventes à ${pvente} € (ton mélange)` },
-        { v: `${nb(ca / psout)} soutiens`, l: `à ${psout} €, sans aucune vente` },
-        { v: `${nb(ca / pvente)} ventes`, l: `à ${pvente} €, sans aucun soutien` },
-        { v: `${nb(ca / comcrea)} créateurs`, l: `hébergés à ${eur(comcrea)} de commission chacun` },
+        { v: objCom, l: `de commission, avec tes ${nc} créateurs et tes ventes actuelles` },
+        { v: creaNecessaires == null ? "—" : `${nb(creaNecessaires)} créateurs`, l: `à ${com} % de commission, avec tes ventes actuelles` },
+        { v: eur(persoNecessaire), l: "de tes propres ventes par mois, avec tes créateurs actuels" },
+        { v: `${nb(persoNecessaire / 10)} soutiens`, l: "à 10 €, si tout venait de tes soutiens" },
       ],
-      jauges: [{ l: `Franchise de TVA, ${eur(seuils.tva_services)}`, pct: an / seuils.tva_services * 100 }, { l: `Plafond micro, ${eur(seuils.micro_services)}`, pct: an / seuils.micro_services * 100 }],
-      phrase: an > seuils.tva_services ? "À ce niveau, tu dépasses la franchise de TVA : prévois la TVA dans tes prix, et parles-en à ton expert-comptable." : `Il te reste ${eur(seuils.tva_services - an)} de marge sous la franchise de TVA sur l'année.`,
+      jauges: [
+        { l: "Ta vie est couverte", pct: vie ? dispo / vie * 100 : 0, bon: true },
+        { l: `Ce que demandent les propriétaires : 3 fois le loyer, ${eur(troisFois)} par mois`, pct: troisFois ? dispo / troisFois * 100 : 0, bon: true },
+      ],
+      phrase: dispo >= troisFois ? "Ton revenu passe la règle des 3 fois le loyer : ton dossier de location sera solide." : ecart >= 0 ? `Tu peux vivre, mais un propriétaire regardera souvent 3 fois le loyer (${eur(troisFois)}) : prévois un garant ou la garantie Visale pour ton dossier.` : "Ajuste ta commission, le nombre de créateurs ou tes ventes jusqu'à ce que la première jauge soit pleine.",
     };
   },
-  note: "Taux 2026 de la micro-entreprise, formation professionnelle comprise (vérifiés le 9 décembre 2026). Sans versement libératoire, l'impôt sur le revenu se calcule à part, selon ton foyer. Ne compte ni la CFE ni la mutuelle. Chiffres simulés.",
+  note: "Mettre de côté environ un quart de ce que tu encaisses couvre tes cotisations à l'Urssaf (25,8 % en BNC, 21,5 % en BIC en 2026). Les ventes des créateurs sont ce qu'ils encaissent ; ta commission est calculée dessus. Chiffres simulés.",
 });

@@ -161,7 +161,7 @@ export default function TourFinances() {
 
       <section className="fi-bloc" data-testid="fi-simulateurs"><h3>Simulateurs</h3>
         <div className="fi-onglets" role="tablist">{[["vivre", "Vivre de ta Station"], ["commissions", "Les commissions"]].map(([k, t]) => <button key={k} role="tab" aria-selected={sim === k} className={sim === k ? "on" : ""} onClick={() => setSim(k)} data-testid={`fi-sim-${k}`}>{t}</button>)}</div>
-        {sim === "vivre" ? <Simulateur key="vivre" modele={modVivre(d.config.seuils)} /> : <Simulateur key="commissions" modele={modCommissions(d.config.seuils)} depart={{ com: Math.round(d.config.commission_vente) }} />}
+        {sim === "vivre" ? <Simulateur key="vivre" modele={modVivre()} depart={{ com: Math.round(d.config.commission_vente) }} /> : <Simulateur key="commissions" modele={modCommissions(d.config.seuils)} depart={{ com: Math.round(d.config.commission_vente) }} />}
       </section>
 
       <section className="fi-bloc">

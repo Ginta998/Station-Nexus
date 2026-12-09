@@ -33,7 +33,7 @@ export default function Simulateur({ modele, depart = {} }) {
       {r.jauges?.map((j) => (
         <div key={j.l} className="sim-jauge">
           <div><span>{j.l}</span><span>{Math.round(j.pct)} %</span></div>
-          <div className="sim-barre"><i style={{ width: `${Math.min(100, j.pct)}%`, background: j.pct >= 100 ? "#dc3c3d" : j.pct >= 80 ? "#f18a59" : "#0aac23" }} /></div>
+          <div className="sim-barre"><i style={{ width: `${Math.min(100, j.pct)}%`, background: j.bon ? (j.pct >= 100 ? "#0aac23" : j.pct >= 80 ? "#f18a59" : "#dc3c3d") : (j.pct >= 100 ? "#dc3c3d" : j.pct >= 80 ? "#f18a59" : "#0aac23") }} /></div>
         </div>
       ))}
       {r.phrase && <p className="sim-phrase">{r.phrase}</p>}
