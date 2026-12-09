@@ -136,8 +136,16 @@ def build_legal_router(
             return None
 
     async def admin_emails() -> list:
+        """Qui reçoit les signalements : le créateur de la Station concernée et, toujours, Station Nexus (l'hébergeur)."""
+        from tenancy import STATION, DEFAULT_STATION
         docs = await db.users.find({"is_admin": True}, {"_id": 0, "email": 1}).to_list(20)
-        return [d["email"] for d in docs if d.get("email")]
+        st = STATION.get()
+        if st != DEFAULT_STATION:
+            fiche = await db.stations.find_one({"slug": st}, {"_id": 0, "proprietaires": 1}) or {}
+            ids = [i for i in (fiche.get("proprietaires") or []) if isinstance(i, str)][:10]
+            if ids:
+                docs += await db.users.find({"id": {"$in": ids}}, {"_id": 0, "email": 1}).to_list(10)
+        return list(dict.fromkeys(d["email"].lower() for d in docs if d.get("email")))
 
     async def notify_admins(subject: str, body: str):
         for e in await admin_emails():

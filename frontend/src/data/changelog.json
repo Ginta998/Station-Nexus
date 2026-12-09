@@ -2,6 +2,26 @@
   "version": "1.7.6",
   "patches": [
     {
+      "v": "1.7.7",
+      "date": "2026-12-09",
+      "title": "Chaque Station chez elle : aperçus, tâches et cadre juridique",
+      "groups": {
+        "Nouveau": [
+          "Aperçus de liens par Station : le lien d'une Station envoyé dans WhatsApp, Discord ou Messages s'affiche avec son nom, son artiste, son accroche et sa bannière (ou, sans bannière, son emblème en grand). Le lien d'une œuvre porte le nom et l'adresse de la Station où elle vit. « Lien avec aperçu » dans Partager.",
+          "Deux nouveaux textes : « Conditions des créateurs hébergés » (qui édite, qui héberge, droits, contenus, données des lecteurs, fermeture) et « Signaler un contenu : la procédure » (comment, délais, exposé des motifs, contestation, PHAROS). Sur une Station hébergée, les mentions légales disent qui l'édite et que Station Nexus l'héberge."
+        ],
+        "Changé": [
+          "Les tâches automatiques (rappels J-1 du planning, sorties programmées et avant-premières) passent dans chaque Station ouverte, chacune dans sa cloison : une erreur chez l'une n'arrête pas les autres.",
+          "Les liens des mails et des notifications mènent à la bonne Station (stationexus.store/<nom>/…).",
+          "Un signalement sur une Station hébergée prévient son créateur et, toujours, Station Nexus en copie."
+        ],
+        "Sécurité": [
+          "Fuite corrigée : les abonnements aux notifications étaient communs à toute la plateforme ; un message du salon ou une annonce de Mira serait parti chez les lecteurs de Brichel. Chaque appareil est maintenant abonné à ses Stations, une par une.",
+          "Une œuvre d'une autre Station n'a jamais d'aperçu chez la voisine. Passe d'attaque : 300/300."
+        ]
+      }
+    },
+    {
       "v": "1.7.6",
       "date": "2026-12-09",
       "title": "Le goût du voyage, et une adresse par Station",

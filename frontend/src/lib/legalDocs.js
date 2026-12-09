@@ -5,6 +5,11 @@ export const DOCS = {
   mentions: {
     title: "Mentions légales",
     sections: [
+      { si: "station_hebergee", box: true, h: "Cette Station", p: [
+        "La Station « {{station_nom}} » est éditée par {{station_artiste}}, qui y publie ses œuvres et ses textes sous sa seule responsabilité.",
+        "Station Nexus en est l'hébergeur, au sens de l'article 6 de la loi pour la confiance dans l'économie numérique et de l'article 6 du règlement européen sur les services numériques : nous ne choisissons ni ne vérifions ses contenus avant leur mise en ligne, et nous retirons promptement tout contenu manifestement illicite qui nous est signalé ([procédure de signalement](/legal/signalement)).",
+        "Un créateur qui publie à titre non professionnel peut ne pas afficher son identité civile ; elle est alors conservée par Station Nexus et communiquée à l'autorité judiciaire sur sa demande.",
+      ] },
       { h: "Éditeur du site", p: [
         "Le site Station Nexus est édité par {{editeur}}, {{statut}}, dont le siège est situé {{adresse}}.",
         "SIREN : {{siren}} · SIRET : {{siret}} · immatriculé au {{rcs}} et au Registre national des entreprises (RNE) · code APE : {{ape}}.",
@@ -23,7 +28,7 @@ export const DOCS = {
         "Les œuvres, textes, images, vidéos, musiques, logos et éléments graphiques de Station Nexus sont protégés par le Code de la propriété intellectuelle. Toute reproduction, extraction ou diffusion sans autorisation écrite est interdite. Voir les [conditions générales d'utilisation](/legal/cgu).",
       ] },
       { h: "Signaler un contenu", p: [
-        "Tout contenu manifestement illicite peut être signalé à {{email}} (voir la rubrique « Signalement » des [CGU](/legal/cgu)).",
+        "Tout contenu manifestement illicite peut être signalé avec le bouton « Signaler » ou à {{email}}. Voir la [procédure de signalement et de retrait](/legal/signalement).",
       ] },
       { h: "Données personnelles et cookies", p: [
         "Voir la [politique de confidentialité](/legal/confidentialite) et la [politique cookies](/legal/cookies).",
@@ -304,6 +309,89 @@ export const DOCS = {
       ] },
     ],
   },
+  createurs: {
+    title: "Conditions des créateurs hébergés",
+    maj: "9 décembre 2026",
+    sections: [
+      { admin: true, box: true, h: "Note de travail (visible de toi seul)", p: [
+        "Base rédigée pour la bêta, à faire relire par un professionnel du droit avant d'ouvrir des Stations à d'autres créateurs. Points à faire valider en priorité : la qualification d'hébergeur, la répartition des rôles sur les données des lecteurs (article 7), et les conditions financières le jour où la vente sera ouverte aux créateurs.",
+      ] },
+      { h: "1. Objet", p: [
+        "Ces conditions lient {{editeur}} ({{statut}}), qui exploite la plateforme Station Nexus, et chaque créateur qui y ouvre une Station : un espace à son nom, avec son adresse (stationexus.store/<nom>), ses œuvres, son univers et ses lecteurs.",
+        "Elles complètent les [conditions générales d'utilisation](/legal/cgu), qui s'appliquent aussi au créateur en tant qu'utilisateur.",
+      ] },
+      { h: "2. Ouverture d'une Station", p: [
+        "Pendant la bêta, une Station s'ouvre sur invitation de Station Nexus. Le créateur doit être majeur, ou avoir l'accord écrit de son représentant légal.",
+        "Il choisit le nom et l'adresse de sa Station. Certains noms sont réservés au fonctionnement du site ; un nom trompeur, qui imite une marque ou une autre personne, peut être refusé ou retiré.",
+        "Pendant la bêta, l'hébergement d'une Station est gratuit.",
+      ] },
+      { h: "3. Rôles et responsabilité", p: [
+        "Le créateur est l'éditeur de sa Station : il décide de ce qu'il publie et en répond seul (œuvres, textes, images, sons, messages, liens, classements d'âge).",
+        "Station Nexus est l'hébergeur de ces contenus. Elle ne les choisit pas et ne les contrôle pas avant leur mise en ligne. Elle agit promptement pour retirer ou rendre inaccessible un contenu manifestement illicite dès qu'elle en a connaissance, notamment par un signalement.",
+        "Le créateur modère sa Station (salon, commentaires) et traite les signalements qui la concernent. Station Nexus reçoit une copie de chaque signalement et peut agir elle-même si le créateur ne le fait pas, ou en cas d'urgence.",
+      ] },
+      { h: "4. Contenus autorisés", p: [
+        "Le créateur garantit détenir tous les droits sur ce qu'il publie (droits d'auteur, droits voisins, droit à l'image, musiques, polices, images de tiers) et garantit Station Nexus contre toute réclamation à ce sujet.",
+        "Sont interdits : les contenus illicites, la pornographie, l'incitation à la haine ou à la violence, le harcèlement, toute mise en danger de mineurs, la contrefaçon, et les liens vers de tels contenus. Les [règles de la communauté](/legal/communaute) s'appliquent sur chaque Station.",
+        "Le créateur attribue à chaque œuvre le classement d'âge qui lui correspond.",
+      ] },
+      { h: "5. Droits sur les œuvres", p: [
+        "Le créateur reste seul titulaire de ses droits. Il concède à Station Nexus, gratuitement, à titre non exclusif, pour le monde entier et pour la durée d'ouverture de sa Station, le droit de reproduire et de représenter ses contenus aux seules fins de faire fonctionner le service : stockage et sauvegardes, affichage sur sa Station, aperçus des liens partagés, notifications, et présentation de la Station dans le Voyage et, plus tard, sur la place de marché de Station Nexus.",
+        "Station Nexus n'utilise pas les œuvres des créateurs pour entraîner un système d'intelligence artificielle, et ne les cède à personne.",
+      ] },
+      { h: "6. Signalements et retraits", p: [
+        "Les signalements suivent la [procédure de signalement et de retrait](/legal/signalement). Le créateur dont un contenu est retiré reçoit un exposé des motifs et peut contester la décision.",
+        "En cas de manquements graves ou répétés, Station Nexus peut suspendre la publication, puis fermer la Station, après avoir prévenu le créateur et lui avoir laissé le temps de répondre, sauf urgence ou obligation légale.",
+      ] },
+      { h: "7. Données des lecteurs", p: [
+        "Les comptes des lecteurs sont gérés par Station Nexus, responsable de traitement (voir la [politique de confidentialité](/legal/confidentialite)). Le créateur voit des statistiques de fréquentation anonymes, sans identité des lecteurs.",
+        "Le créateur peut écrire aux abonnés de la lettre de sa Station. Il ne s'en sert que pour parler de sa Station, ne copie pas cette liste ailleurs et ne la transmet à personne.",
+      ] },
+      { h: "8. Vente et soutien", p: [
+        "Pendant la bêta, la vente d'œuvres et les abonnements de soutien ne sont pas ouverts aux Stations hébergées. Leur ouverture fera l'objet de conditions financières écrites, acceptées par le créateur avant toute vente.",
+      ] },
+      { h: "9. Durée, fermeture et départ", p: [
+        "Le créateur peut fermer sa Station à tout moment en écrivant à {{email}}. Avant la fermeture, il peut récupérer ses contenus.",
+        "Station Nexus peut mettre fin à la bêta, ou à l'hébergement d'une Station, en prévenant le créateur au moins 30 jours à l'avance, sauf manquement grave. Les contenus sont alors supprimés dans un délai raisonnable, sous réserve des obligations légales de conservation.",
+        "Le service est fourni en l'état pendant la bêta : Station Nexus fait de son mieux pour qu'il soit disponible et sauvegardé, sans garantie de disponibilité continue.",
+      ] },
+      { h: "10. Modifications et droit applicable", p: [
+        "Ces conditions peuvent évoluer. Le créateur est prévenu de tout changement important au moins 15 jours avant son entrée en vigueur ; s'il le refuse, il peut fermer sa Station.",
+        "Ces conditions sont soumises au droit français. En cas de désaccord, les parties cherchent d'abord une solution amiable.",
+      ] },
+    ],
+  },
+  signalement: {
+    title: "Signaler un contenu : la procédure",
+    maj: "9 décembre 2026",
+    sections: [
+      { h: "Qui peut signaler, et quoi", p: [
+        "Toute personne, inscrite ou non, peut signaler un contenu qu'elle estime illicite ou contraire aux [règles de la communauté](/legal/communaute) : une œuvre, un message du salon, un message privé, un commentaire ou un profil, sur n'importe quelle Station.",
+      ] },
+      { h: "Comment signaler", p: [
+        "• Avec le bouton « Signaler » (le petit drapeau) à côté du contenu : choisissez la raison, ajoutez une précision si besoin et confirmez votre bonne foi.",
+        "• Ou par email à {{email}}, en indiquant : l'adresse exacte du contenu, la raison pour laquelle il vous paraît illicite, vos nom et adresse email, et une déclaration de bonne foi.",
+        "Un contenu qui met un mineur en danger peut être signalé sans donner son identité.",
+      ] },
+      { h: "Ce qui se passe ensuite", p: [
+        "• Vous recevez un accusé de réception avec un numéro de suivi.",
+        "• Le signalement est transmis au créateur de la Station concernée et, en copie, à Station Nexus, son hébergeur.",
+        "• Il est examiné par un humain, sans système automatisé, dans les meilleurs délais. Un contenu manifestement illicite est retiré promptement ; un contenu qui met un mineur en danger ou relève du terrorisme est traité en priorité.",
+        "• Vous êtes informé de la décision : contenu retiré, ou maintenu après examen.",
+      ] },
+      { h: "Si votre contenu est retiré", p: [
+        "Vous recevez un exposé des motifs : ce qui a été retiré, pourquoi, et sur quel fondement. Vous pouvez contester la décision en répondant à cet email, dans les 6 mois ; elle est alors réexaminée par une personne qui n'a pas pris la première décision lorsque c'est possible.",
+        "Des retraits répétés pour des contenus manifestement illicites peuvent entraîner la suspension du compte ou la fermeture d'une Station, après avertissement.",
+      ] },
+      { h: "Abus", p: [
+        "Signaler sciemment un contenu licite pour le faire retirer est puni par la loi (article 6 de la loi pour la confiance dans l'économie numérique). Les auteurs de signalements manifestement infondés et répétés peuvent voir leurs signalements suspendus.",
+      ] },
+      { h: "Autres recours", p: [
+        "Les contenus les plus graves (terrorisme, pédocriminalité, haine) peuvent aussi être signalés aux autorités sur [PHAROS](https://www.internet-signalement.gouv.fr). En cas de danger immédiat, appelez le 17 ou le 112.",
+        "Point de contact unique pour les autorités et les utilisateurs (règlement européen sur les services numériques, articles 11 et 12) : {{email}}, en français ou en anglais.",
+      ] },
+    ],
+  },
 };
 
-export const DOC_ORDER = [["mentions", "Mentions légales"], ["cgu", "CGU"], ["cgv", "CGV"], ["confidentialite", "Confidentialité"], ["cookies", "Cookies"], ["communaute", "Communauté"]];
+export const DOC_ORDER = [["mentions", "Mentions légales"], ["cgu", "CGU"], ["cgv", "CGV"], ["confidentialite", "Confidentialité"], ["cookies", "Cookies"], ["communaute", "Communauté"], ["signalement", "Signaler"], ["createurs", "Créateurs"]];

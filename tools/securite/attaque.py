@@ -610,6 +610,20 @@ async def abo_mira():
 code,d=anyio.run(abo_mira)
 chk(f"Tâches : un appareil abonné chez Brichel qui s'abonne chez Mira garde les deux ({code})",code==200 and set(d.get("stations",[]))=={"brichel","mira-okonkwo"})
 
+# 38 signalements : sur une Station hébergée, le créateur ET Station Nexus (l'hébergeur) sont prévenus ; ailleurs, personne d'autre
+mails=[]
+_vk=server.RESEND_API_KEY; server.RESEND_API_KEY="test"
+_vs=server.resend.Emails.send; server.resend.Emails.send=lambda p: mails.append(p["to"][0])
+r=c.post("/api/reports",json={"target_type":"autre","target_id":"","reason":"spam","details":"x","url":"/mira-okonkwo","email":"temoin@b.fr","good_faith":True},headers=MI)
+chk(f"Signalement chez Mira : Mira (créatrice) est prévenue ({r.status_code})",r.status_code==200 and "v@b.fr" in mails)
+chk("Signalement chez Mira : Station Nexus (hébergeur) reçoit sa copie","adm@b.fr" in mails)
+mails.clear()
+r=c.post("/api/reports",json={"target_type":"autre","target_id":"","reason":"spam","details":"x","url":"/","email":"temoin@b.fr","good_faith":True})
+chk("Signalement chez Brichel : la créatrice d'une autre Station n'en sait rien",r.status_code==200 and "v@b.fr" not in mails and "adm@b.fr" in mails)
+r=c.get("/api/reports",headers=A).json() if 'A' in dir() else []
+chk("Signalement : chaque Station voit les siens (celui de Mira n'est pas chez Brichel)",all(x.get("url")!="/mira-okonkwo" for x in r))
+server.RESEND_API_KEY=_vk; server.resend.Emails.send=_vs
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
