@@ -334,6 +334,7 @@ _g.ACTIF=False
 # 27b le Voyage : sans visa, rien ne sort de l'Atelier ; les endroits masqués restent cachés ; chaque niveau a ses portes
 async def mkvoy():
     await db.users.insert_one({"id":"v1","email":"v@b.fr","name":"Visiteuse"})
+    await db.stations.insert_one({"slug":"atelier-visiteuse","nom":"Atelier de la visiteuse","proprietaires":["v1"],"ouverte":False})  # une créatrice (sa Station n'est pas encore ouverte)
     await db.atelier_universes.insert_many([{"id":"uv1","name":"Monde ouvert"},{"id":"uv2","name":"Monde secret"}])
     await db.atelier_items.insert_many([{"id":"iv1","title":"Fiche ouverte","universe_id":"uv1","content":"<b>ok</b>","fields":{}},{"id":"iv2","title":"Fiche secrète","universe_id":"uv2","content":"x","fields":{}},{"id":"iv3","title":"Brouillon","universe_id":None,"content":"y","fields":{}}])
 anyio.run(mkvoy)
@@ -440,9 +441,15 @@ if atok:
     chk(f"Planches : enregistrer l'œuvre ne touche jamais aux pages ({r.status_code})",r.status_code==200 and len(g["chapters"][0]["planches"])==3 and "piege" not in g["chapters"][0]["planches"] and len(g["chapters"][1]["planches"])==3)
 
 # 34 le Voyage entre Stations : le visa vise une Station précise, le passeport est à soi, l'hôte bloque, l'image piégée ne passe pas
-async def mkvoy2(): await db.users.insert_one({"id":"w1","email":"w@b.fr","name":"Voyageur"})
+async def mkvoy2():
+    await db.users.insert_many([{"id":"w1","email":"w@b.fr","name":"Voyageur"},{"id":"nc1","email":"nc@b.fr","name":"Lecteur"}])
+    await db.stations.insert_one({"slug":"atelier-voyageur","nom":"Atelier du voyageur","proprietaires":["w1"],"ouverte":False})
 anyio.run(mkvoy2)
 W={"Authorization":f"Bearer {server._mint_token('w1','w@b.fr')}"};VM={**V,**MI}
+NC={"Authorization":f"Bearer {server._mint_token('nc1','nc@b.fr')}"}
+r=c.get("/api/voyage/destinations",headers=NC);chk(f"Voyage+ : un lecteur sans Station ne voit pas les départs ({r.status_code})",r.status_code==403)
+r=c.get("/api/voyage/passeport",headers=NC);chk(f"Voyage+ : un lecteur sans Station n'a pas de passeport ({r.status_code})",r.status_code==403)
+r=c.post("/api/voyage/demande",json={"niveau":"regard","duree":"7j"},headers=NC);chk(f"Voyage+ : un lecteur sans Station ne demande pas de visa ({r.status_code})",r.status_code==403 and "créateurs" in r.json().get("detail",""))
 import io as _io, base64 as _b64
 from PIL import Image as _Im
 _bf=_io.BytesIO();_Im.new("RGB",(900,600),(200,40,40)).save(_bf,"PNG");PNG="data:image/png;base64,"+_b64.b64encode(_bf.getvalue()).decode()
@@ -484,6 +491,7 @@ if atok:
     r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"regard","duree":"24h"},headers=W);chk(f"Voyage+ : débloqué, il peut redemander ({r.status_code})",r.status_code==200)
     c.post("/api/voyage/annuler?station=mira-okonkwo",headers=W);j=c.get("/api/voyage/moi?station=mira-okonkwo",headers=W).json()
     chk("Voyage+ : le voyageur retire sa demande",j["visas"][0]["statut"]=="annule")
+    r=c.post("/api/admin/voyage/inviter",json={"email":"nc@b.fr","niveau":"regard","duree":"24h"},headers=VM);chk(f"Voyage+ : on n'invite qu'un créateur qui a sa Station ({r.status_code})",r.status_code==404)
 
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():

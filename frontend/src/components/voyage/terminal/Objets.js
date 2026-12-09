@@ -1,5 +1,6 @@
 // Les objets du terminal : icônes, passeport (un Codex), sceaux holographiques, carte d'embarquement, visa, tableau des départs.
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { adapt } from "@/components/equipe/memoire";
 import { NOMV, PIC, PORTES, NIV, DUR, COURT, rg, phrase, phDuree, hash, quand, mot, resteMs, teintes, fondDe, sansAccent, calme, son } from "./base";
 
 const I = {
@@ -167,15 +168,21 @@ export function useAnimerFlaps(ref, dep) {
 }
 export const Vignette = ({ s }) => <i className="vig" style={{ backgroundImage: fondDe(s) }}><b className="vig-e">{(s.embleme || s.nom || "?")[0]}</b></i>;
 
-// Rei au micro du terminal : le texte s'écrit
-export function Rei({ texte, expr = "sourire" }) {
-  const ref = useRef(null);
+// Inès tient le terminal (l'hôtesse du spatioport, en uniforme) : le texte s'écrit ; *entre étoiles*, ce qu'elle fait.
+// Les textes portent ⟨forme tu¦forme vous⟩ : Inès vouvoie, sauf si on lui a demandé de tutoyer (mémoire de l'Équipe).
+const morceaux = (t) => String(t || "").split(/(\*[^*]+\*)/).filter(Boolean).map((x) => (x.startsWith("*") && x.endsWith("*") ? { em: true, t: x.slice(1, -1) } : { t: x }));
+export function Ines({ texte, expr = "sourire" }) {
+  const parts = useMemo(() => morceaux(adapt(texte || "", "ines")), [texte]);
+  const total = parts.reduce((n, x) => n + x.t.length, 0);
+  const [n, setN] = useState(total);
   useEffect(() => {
-    const p = ref.current; if (!p) return; const brut = texte || "";
-    if (calme()) { p.textContent = brut; return; }
-    let i = 0; p.textContent = "";
-    const t = setInterval(() => { i += 2; p.textContent = brut.slice(0, i); if (i >= brut.length) clearInterval(t); }, 14);
+    if (calme()) { setN(total); return undefined; }
+    setN(0); const t = setInterval(() => setN((k) => { if (k + 2 >= total) { clearInterval(t); return total; } return k + 2; }), 14);
     return () => clearInterval(t);
-  }, [texte]);
-  return <div className="rei glass" aria-live="polite"><img src={`/portraits/equipe/rei/${expr}.png`} alt="Rei" /><div><b>Rei</b><p ref={ref}>{texte}</p></div></div>;
+  }, [parts, total]);
+  let reste = n;
+  return (
+    <div className="rei glass" aria-live="polite"><img src={`/portraits/equipe/ines/${expr}.png`} alt="Inès" /><div><b>Inès</b>
+      <p>{parts.map((x, i) => { const v = x.t.slice(0, Math.max(0, reste)); reste -= x.t.length; return x.em ? <em key={i}>{v}</em> : <span key={i}>{v}</span>; })}</p></div></div>
+  );
 }

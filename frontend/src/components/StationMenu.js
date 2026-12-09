@@ -17,7 +17,7 @@ import { albumCover, isAlbumId, albumKeyOf, musicReady } from "@/lib/albums";
 import AlbumBrowser from "@/components/AlbumBrowser";
 import { getCover, registerAmbiences } from "@/lib/covers";
 import { listJournal } from "@/lib/api";
-import { IoColorPaletteOutline, IoBookOutline } from "react-icons/io5";
+import { IoColorPaletteOutline, IoBookOutline, IoPaperPlaneOutline } from "react-icons/io5";
 import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
 import { decorList, useDecorCourant, setDecorPick, useDecorPick } from "@/lib/lumiere";
 import { decorOf } from "@/lib/decors";
@@ -239,6 +239,8 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
   const openProfile = () => { setMenuOpen(false); if (ext) return ext.onGo(ext.profile?.go || "profile"); if (onProfile) onProfile(); else nav("/parametres"); };
 
   const menuItems = [
+    // le Voyage : l'outil du créateur pour aller d'une Station à l'autre (au lancement, le seul chemin). Le public ne le voit pas.
+    ...(isAdmin ? [{ label: "Voyage", sub: "LES AUTRES STATIONS · TES VISITEURS", icon: <NxIcon name="voyage"><IoPaperPlaneOutline size={18} /></NxIcon>, onClick: () => go("/voyage") }] : []),
     { label: "Journal de bord", sub: "COULISSES & NOUVEAUTÉS", icon: <NxIcon name="journal"><IoMegaphone size={18} /></NxIcon>, badge: unread, onClick: () => go("/journal") },
     { label: "Partager", sub: "CARTES · STORIES · MESSAGES", icon: <NxIcon name="partager"><IoShareSocialOutline size={18} /></NxIcon>, onClick: () => go("/partager") },
     { label: "Mon étagère", sub: "CE QUE TU AS LU", icon: <NxIcon name="etagere"><IoLibraryOutline size={18} /></NxIcon>, onClick: () => go("/etagere") },

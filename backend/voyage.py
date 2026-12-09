@@ -159,6 +159,14 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
             return bool(u.get("is_admin"))
         return await proprietaire({**u, "is_admin": bool(u.get("plateforme"))})
 
+    async def createur(u):
+        """Le Voyage est l'outil des créateurs : celui qui possède une Station (ou l'administrateur de la plateforme)."""
+        return bool(u.get("plateforme")) or bool(await db.stations.find_one({"proprietaires": u["id"]}, {"_id": 1}))
+
+    async def exiger_createur(u):
+        if not await createur(u):
+            raise HTTPException(403, "Le Voyage est réservé aux créateurs qui ont une Station")
+
     async def cfg():
         return await db.voyage_cfg.find_one({"id": "cfg"}, {"_id": 0}) or {}
 
@@ -223,7 +231,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
             return await _demande(body, u)
 
     async def _demande(body, u):
-        await exiger_porte(); _valide(body.niveau, body.duree)
+        await exiger_createur(u); await exiger_porte(); _valide(body.niveau, body.duree)
         if await hote(u):
             raise HTTPException(400, "C'est ta propre Station")
         await exiger_pas_bloque(u)
@@ -241,7 +249,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
 
     async def _prolonger(body, u):
         """Un visa qui expire bientôt (moins de 48 heures) ou vient d'expirer : on redemande, au même niveau par défaut."""
-        await exiger_porte(); _valide(body.niveau, body.duree); await exiger_pas_bloque(u)
+        await exiger_createur(u); await exiger_porte(); _valide(body.niveau, body.duree); await exiger_pas_bloque(u)
         if await db.visas.find_one({"user_id": u["id"], "statut": "demande"}):
             raise HTTPException(409, "Une demande attend déjà une réponse")
         der = await db.visas.find_one({"user_id": u["id"], "statut": "actif"}, {"_id": 0}, sort=[("cree", -1)])
@@ -269,6 +277,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
     @r.get("/voyage/passeport")
     async def passeport(u=Depends(get_current_user)):
         """Le passeport du compte : sa matière, sa photo, sa couverture, son numéro, et les sceaux (les visas reçus, partout)."""
+        await exiger_createur(u)
         p = await db.passeports.find_one({"user_id": u["id"]}, {"_id": 0}) or {}
         brute = getattr(db, "brute", db)
         V = [x async for x in brute.visas.find({"user_id": u["id"]}, {"_id": 0}).sort("cree", -1).limit(300)]
@@ -286,6 +295,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
 
     @r.put("/voyage/passeport")
     async def passeport_regler(body: PasseportIn, u=Depends(get_current_user)):
+        await exiger_createur(u)
         upd = {}
         if body.matiere is not None:
             if body.matiere not in MATIERES:
@@ -302,6 +312,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
     @r.get("/voyage/destinations")
     async def destinations(u=Depends(get_current_user)):
         """Les départs : les Stations du registre, si leur guichet est ouvert, et l'animation d'arrivée de chacune."""
+        await exiger_createur(u)
         brute = getattr(db, "brute", db)
         C = {c.get("station") or DEFAULT_STATION: c async for c in brute.voyage_cfg.find({"id": "cfg"}, {"_id": 0, "station": 1, "essai_ouvert": 1, "arrivee": 1})}
         ici = STATION.get(); out = []
@@ -428,8 +439,10 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
     async def inviter(body: InviteIn, _a=Depends(require_admin)):
         _valide(body.niveau, body.duree)
         cible = await db.users.find_one({"email": body.email.strip().lower()}, {"_id": 0, "id": 1, "name": 1, "is_admin": 1})
-        if not cible or cible.get("is_admin"):
-            raise HTTPException(404, "Aucun compte de ce nom sur ta Station : l'artiste doit d'abord en créer un")
+        if not cible or await hote({**cible, "plateforme": bool(cible.get("is_admin"))}):
+            raise HTTPException(404, "Aucun créateur à cette adresse")
+        if not await createur({**cible, "plateforme": bool(cible.get("is_admin"))}):
+            raise HTTPException(404, "Aucun créateur à cette adresse : il lui faut d'abord sa Station")
         await db.visas.update_many({"user_id": cible["id"], "statut": {"$in": ["actif", "demande"]}}, {"$set": {"statut": "revoque"}})
         v = {"id": uuid.uuid4().hex, "user_id": cible["id"], "user_name": (cible.get("name") or "Artiste")[:60], "niveau": body.niveau, "duree": body.duree,
              "origine": "invitation", "message": body.message.strip(), "statut": "actif", "cree": _iso(_now()), **ouvrir(body.duree)}

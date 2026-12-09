@@ -20,6 +20,8 @@ Aujourd'hui, le code est fait pour **une** Station : une base de données, un r�
 - **Les tests de fuite** : 16 attaques simulées entre deux Stations (lecture, écriture, rôles, tour, configuration d'Atelier, Station inconnue).
 
 ## Fait en 1.7.5 : le Voyage entre Stations
+- **Décision de Brichel (9 décembre 2026)** : au lancement, pas de Marketplace, seulement les Stations. Le Voyage est le seul chemin d'une Station à l'autre pour un créateur : aller voir la Station d'un ami, ou en découvrir. Ce n'est pas un artefact : il fait partie du menu de la Station, visible par son créateur seul (le public ne le voit pas). Inès tient le guichet (l'hôtesse en uniforme ; Rei est la mécano de l'atelier). Le Marketplace viendra plus tard, quand il sera bien construit.
+- **Réservé aux créateurs** : demander un visa, le passeport, les départs (celui qui possède une Station, ou l'administrateur de la plateforme).
 - **Un compte = un passeport** : la collection `passeports` est commune à la plateforme (photo, couverture, matière). Les sceaux sont les visas reçus, dans toutes les Stations.
 - **Le visa vise une Station** : les routes du voyageur prennent `?station=slug` (vérifiée au registre) et tout se passe dans le cloisonnement de cette Station. Le voyageur demande, attend, visite depuis n'importe quelle Station.
 - **Les départs** (`/api/voyage/destinations`) : les Stations ouvertes, leur guichet, leur animation d'arrivée, et « chez toi » (sans jamais montrer les propriétaires).

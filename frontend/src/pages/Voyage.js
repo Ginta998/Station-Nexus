@@ -6,7 +6,9 @@ import { api } from "@/lib/api";
 import { warmPack } from "@/lib/sound";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
-import { HoloDefs, PassObj, CarteEmb, Rei, Ic } from "@/components/voyage/terminal/Objets";
+import { HoloDefs, PassObj, CarteEmb, Ines, Ic } from "@/components/voyage/terminal/Objets";
+import { mem } from "@/components/equipe/memoire";
+import { lienDe } from "@/lib/lien";
 import { Departs, Guichet } from "@/components/voyage/terminal/Departs";
 import Passeport, { Personnaliser } from "@/components/voyage/terminal/Passeport";
 import Visite from "@/components/voyage/terminal/Visite";
@@ -16,10 +18,11 @@ import { actif, resteMs, mot, porteDe } from "@/components/voyage/terminal/base"
 import "@/components/atelier/codex.css";
 import "@/components/voyage/terminal/terminal.css";
 
-/* Le terminal du Voyage : un compte = un passeport, valable dans toutes les Stations.
-   « Tu veux voyager, ou inviter ? » Les départs (les Stations du registre), le guichet de chacune (demander un visa),
-   l'embarquement, la visite selon le visa ; les arrivées pour l'artiste qui reçoit ; le passeport, un Codex à sceaux.
-   Porté de l'essai validé (artefact « Voyage · essai »). Rei tient le terminal. */
+/* Le terminal du Voyage : l'outil des créateurs, dans le menu de leur Station (le public ne le voit pas).
+   Au lancement, c'est le seul chemin d'une Station à l'autre : aller voir la Station d'un ami, en découvrir d'autres.
+   Un compte = un passeport, valable dans toutes les Stations. « Voyager, ou recevoir ? » Les départs, le guichet de chaque
+   Station (demander un visa), l'embarquement, la visite selon le visa ; les arrivées ; le passeport, un Codex à sceaux.
+   Inès tient le terminal : c'est l'hôtesse du spatioport, en uniforme (Rei, elle, est à l'atelier). */
 
 const TITRES = { accueil: ["Le ", "terminal"], voyager: ["Les ", "départs"], fiche: ["Le ", "guichet"], visite: ["En ", "visite"], arrivees: ["Les ", "arrivées"], passeport: ["Mon ", "passeport"] };
 const PANNEAU = { accueil: "accueil", voyager: "voyager", fiche: "voyager", visite: "voyager", arrivees: "arrivees", passeport: "passeport" };
@@ -35,7 +38,7 @@ export default function Voyage() {
   const [vue, setVue] = useState("accueil"); const [sel, setSel] = useState(null); const [emb, setEmb] = useState(null);
   const [visite, setVisite] = useState(null); const [perso, setPerso] = useState(false); const [plusNiv, setPlusNiv] = useState(null);
   const [neufPass, setNeufPass] = useState(false);
-  const [rei, setRei] = useState({ t: "", e: "sourire" }); const dire = (t, e = "sourire") => setRei({ t, e });
+  const [ines, setInes] = useState({ t: "", e: "sourire" }); const dire = (t, e = "sourire") => setInes({ t, e });
   const dest = useMemo(() => dq.data || [], [dq.data]);
   const ici = dest.find((s) => s.ici);
   const att = (aq.data?.visas || []).filter((v) => v.statut === "demande").length;
@@ -48,16 +51,18 @@ export default function Voyage() {
     setVue(v); setPlusNiv(o.plus || null); if (o.s) setSel(o.s); window.scrollTo({ top: 0, behavior: "smooth" });
     if (v === "passeport") { setNeufPass(!!neufs); try { localStorage.setItem(VUS, String(nSceaux)); } catch (_) { /* rien */ } }
   };
-  // ce que dit Rei en arrivant sur chaque vue
+  // ce que dit Inès en arrivant sur chaque vue (elle reconnaît les habitués : la mémoire de l'Équipe)
   useEffect(() => {
     if (!pp) return;
+    const L = lienDe(mem(), "ines").n || 0;
     const exp = dest.find((s) => { const v = pp.visas?.[s.slug]; return actif(v) && resteMs(v) < 1728e5; });
-    if (vue === "accueil") dire(neufs ? `Bienvenue au terminal ! Un nouveau sceau t'attend dans ton passeport.` : exp ? `Bienvenue au terminal ! Au fait, ton visa pour ${exp.nom} expire dans ${mot(resteMs(pp.visas[exp.slug]))}. Tu veux voyager, ou inviter quelqu'un ?` : att ? `Bienvenue au terminal ! ${att} artiste${att > 1 ? "s" : ""} attend${att > 1 ? "ent" : ""} à ton guichet.` : isAdmin ? "Bienvenue au terminal ! Tu veux voyager, ou inviter quelqu'un ?" : "Bienvenue au terminal ! Tu veux voyager ?", neufs ? "heureuse" : "sourire");
-    if (vue === "voyager") dire("Les départs du jour. Choisis une Station pour aller à son guichet.");
-    if (vue === "fiche" && sel) { const v = pp.visas?.[sel.slug]; dire(sel.chez_toi ? "C'est chez toi, ici !" : actif(v) ? (resteMs(v) < 1728e5 ? `Ton visa expire bientôt. Je peux demander à ${sel.artiste} de le prolonger.` : `Ta carte d'embarquement pour ${sel.nom}. Porte ${porteDe(sel.slug)}, on y va ?`) : v?.statut === "demande" ? `Ta demande attend le sceau de ${sel.artiste}. Je te préviens dès qu'il arrive.` : sel.guichet ? `Remplis ton visa pour ${sel.nom} : chaque porte en ouvre une de plus. C'est ${sel.artiste} qui valide.` : "Ce guichet est fermé pour l'instant.", actif(v) ? "heureuse" : "surprise"); }
-    if (vue === "visite" && visite) dire(visite.arrive ? `Bienvenue chez ${(visite.s.artiste || visite.s.nom).split(" ")[0]} ! Voici ton visa.` : `Tu visites ${visite.s.nom}.`, "heureuse");
-    if (vue === "arrivees") dire(att ? `${att} artiste${att > 1 ? "s" : ""} attend${att > 1 ? "ent" : ""} ta réponse. « Valider » ouvre son visa : tu le relis, tu ajustes, tu valides.` : "Les Arrivées : qui demande à venir, qui est chez toi.", att ? "surprise" : "sourire");
-    if (vue === "passeport") dire(`${nSceaux} sceau${nSceaux > 1 ? "x" : ""}. Tu peux mettre ta photo et une couverture sur ton passeport.`, "heureuse");
+    const salut = L >= 3 ? "*Elle sourit tout de suite.* ⟨Toi¦Vous⟩, encore ! " : L >= 1 ? "*Elle tapote le registre.* Je ⟨te¦vous⟩ reconnais. " : "*Elle ouvre le registre des voyageurs.* Bienvenue au terminal. ";
+    if (vue === "accueil") dire(salut + (neufs ? "Un nouveau sceau ⟨t'¦vous ⟩attend dans ⟨ton¦votre⟩ passeport." : exp ? `⟨Ton¦Votre⟩ visa pour ${exp.nom} expire dans ${mot(resteMs(pp.visas[exp.slug]))}. ⟨Tu veux¦Vous souhaitez⟩ voyager, ou recevoir quelqu'un ?` : att ? `${att} artiste${att > 1 ? "s" : ""} attend${att > 1 ? "ent" : ""} à ⟨ton¦votre⟩ guichet.` : "⟨Tu veux¦Vous souhaitez⟩ voyager, ou recevoir quelqu'un ?"), neufs ? "heureuse" : L >= 3 ? "heureuse" : "sourire");
+    if (vue === "voyager") dire("Les départs du jour. ⟨Choisis¦Choisissez⟩ une Station : je ⟨t'¦vous ⟩ouvre son guichet.");
+    if (vue === "fiche" && sel) { const v = pp.visas?.[sel.slug]; dire(sel.chez_toi ? "*Elle hausse un sourcil.* C'est chez ⟨toi¦vous⟩, ici." : actif(v) ? (resteMs(v) < 1728e5 ? `⟨Ton¦Votre⟩ visa expire bientôt. Je peux demander à ${sel.artiste} de le prolonger.` : `⟨Ta¦Votre⟩ carte d'embarquement pour ${sel.nom}. Porte ${porteDe(sel.slug)}, bon voyage.`) : v?.statut === "demande" ? `⟨Ta¦Votre⟩ demande attend le sceau de ${sel.artiste}. Je ⟨te¦vous⟩ préviens dès qu'il arrive.` : sel.guichet ? `Le visa pour ${sel.nom} : chaque porte en ouvre une de plus. C'est ${sel.artiste} qui valide.` : "*Elle désigne le rideau baissé.* Ce guichet est fermé pour l'instant.", actif(v) ? "heureuse" : "neutre"); }
+    if (vue === "visite" && visite) dire(visite.arrive ? `*Elle ⟨te¦vous⟩ rend ⟨ton¦votre⟩ passeport.* Bienvenue chez ${(visite.s.artiste || visite.s.nom).split(" ")[0]}. Voici ⟨ton¦votre⟩ visa.` : `⟨Tu visites¦Vous visitez⟩ ${visite.s.nom}.`, "heureuse");
+    if (vue === "arrivees") dire(att ? `${att} artiste${att > 1 ? "s" : ""} attend${att > 1 ? "ent" : ""} ⟨ta¦votre⟩ réponse. « Valider » ouvre son visa : ⟨tu le relis, tu ajustes, tu valides¦vous le relisez, vous ajustez, vous validez⟩.` : "Les arrivées : qui demande à venir, qui est chez ⟨toi¦vous⟩.", att ? "surprise" : "sourire");
+    if (vue === "passeport") dire(`${nSceaux} sceau${nSceaux > 1 ? "x" : ""}. ⟨Tu peux¦Vous pouvez⟩ y mettre ⟨ta¦votre⟩ photo et une couverture.`, "heureuse");
   }, [vue, sel?.slug, visite, !!pp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const haut = (
@@ -66,21 +71,26 @@ export default function Voyage() {
   if (!user) return (
     <main className="vtm" data-testid="voyage-terminal">{haut}
       <div className="top"><div className="titre"><p className="k">Voyage · Terminal du Nexus</p><h1>Le <em>terminal</em></h1></div></div>
-      <Rei texte="Pour voyager, il te faut un passeport : ton compte. Il est le même dans toutes les Stations." />
-      <div className="row" style={{ marginTop: 16 }}><button type="button" className="btn" onClick={() => openAuth("register")}>Créer mon passeport</button><button type="button" className="btn ghost" onClick={() => openAuth("login")}>J'en ai déjà un</button></div>
+      <Ines texte="*Elle tend la main vers ⟨ton¦votre⟩ passeport.* Le terminal est réservé aux créateurs. ⟨Connecte-toi¦Connectez-vous⟩ à ⟨ton¦votre⟩ compte." expr="neutre" />
+      <div className="row" style={{ marginTop: 16 }}><button type="button" className="btn" onClick={() => openAuth("login")}>Me connecter</button></div>
     </main>
   );
-  const P = [["accueil", "Terminal", <Ic k="maison" key="m" />], ["voyager", "Départs", <Ic k="avion" key="a" />], ...(isAdmin ? [["arrivees", "Arrivées", <Ic k="arrivee" key="r" />]] : []), ["passeport", "Passeport", <PassObj pp={pp} mini key="p" />]];
+  if (!isAdmin) return (
+    <main className="vtm" data-testid="voyage-terminal">{haut}
+      <div className="top"><div className="titre"><p className="k">Voyage · Terminal du Nexus</p><h1>Le <em>terminal</em></h1></div></div>
+      <Ines texte="*Elle referme doucement le registre.* Le terminal est réservé aux créateurs, depuis leur propre Station. Ici, ⟨tu es¦vous êtes⟩ en visite." expr="neutre" />
+      <div className="row" style={{ marginTop: 16 }}><button type="button" className="btn" onClick={() => nav("/")}>Revenir à la Station</button></div>
+    </main>
+  );
+  const P = [["accueil", "Terminal", <Ic k="maison" key="m" />], ["voyager", "Départs", <Ic k="avion" key="a" />], ["arrivees", "Arrivées", <Ic k="arrivee" key="r" />], ["passeport", "Passeport", <PassObj pp={pp} mini key="p" />]];
   const [t1, t2] = TITRES[vue];
   let corps = null;
   if (!pp) corps = <p className="muted">Ouverture du terminal…</p>;
   else if (vue === "accueil") corps = (
     <div className="portes">
       <button type="button" className="porte" onClick={() => aller("voyager")} data-testid="vt-voyager"><span className="obj"><PassObj pp={pp} /></span><span><b>Je veux voyager</b><small>Visiter la Station d'un autre artiste : demander un visa, se faire valider, embarquer.</small></span></button>
-      {isAdmin ? (
-        <button type="button" className="porte" onClick={() => aller("arrivees")}><span className="obj"><span style={{ width: "min(100%,340px)" }}><CarteEmb s={{ nom: ici?.nom || "Ta Station", artiste: "Toi", couleurs: ici?.couleurs, embleme: ici?.embleme }} visa={{ niveau: "regard", duree: "30j" }} numero={pp.numero} porte="A01" titre="Invitation" mini /></span></span><span><b>J'invite quelqu'un</b><small>Ouvrir ta Station à un artiste, valider les demandes, choisir ce que personne ne voit.{att > 0 && <> <span className="tag">{att} en attente</span></>}</small></span></button>
-      ) : (
-        <button type="button" className="porte" onClick={() => aller("passeport")}><span className="obj"><PassObj pp={pp} /></span><span><b>Mon passeport</b><small>Tes sceaux, tes visas en cours, ta photo et ta couverture.{neufs && <> <span className="tag">Nouveau sceau</span></>}</small></span></button>
+      {(
+        <button type="button" className="porte" onClick={() => aller("arrivees")}><span className="obj"><span style={{ width: "min(100%,340px)" }}><CarteEmb s={{ nom: ici?.nom || "Ta Station", artiste: "Toi", couleurs: ici?.couleurs, embleme: ici?.embleme }} visa={{ niveau: "regard", duree: "30j" }} numero={pp.numero} porte="A01" titre="Invitation" mini /></span></span><span><b>Je reçois quelqu'un</b><small>Ouvrir ta Station à un artiste, valider les demandes, choisir ce que personne ne voit.{att > 0 && <> <span className="tag">{att} en attente</span></>}</small></span></button>
       )}
     </div>
   );
@@ -101,7 +111,7 @@ export default function Voyage() {
         {P.map(([k, t, i]) => <button type="button" key={k} className={`pn${PANNEAU[vue] === k ? " on" : ""}`} aria-current={PANNEAU[vue] === k ? "page" : undefined} onClick={() => aller(k)}>{i}<span>{t}</span>
           {k === "arrivees" && att > 0 && <b className="pastille">{att}</b>}{k === "passeport" && neufs && <b className="pastille">{nSceaux - vus}</b>}</button>)}
       </nav>
-      <Rei texte={rei.t} expr={rei.e} />
+      <Ines texte={ines.t} expr={ines.e} />
       <div className="vue" key={vue + (sel?.slug || "")}>{corps}</div>
       {perso && pp && <Personnaliser pp={pp} onMaj={(patch) => setPp((x) => ({ ...x, ...patch }))} onFermer={() => setPerso(false)} />}
       {emb && <Embarquement s={emb.s} visa={emb.v} pp={pp} porte={porteDe(emb.s.slug)} complet={emb.complet} onFin={() => { const e = emb; setEmb(null); setVisite({ s: e.s, v: e.v, arrive: true }); aller("visite"); }} />}

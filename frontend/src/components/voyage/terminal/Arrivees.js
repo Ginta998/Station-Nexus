@@ -19,7 +19,7 @@ export default function Arrivees({ ici, dire }) {
   const V = data.visas || [], att = V.filter((v) => v.statut === "demande"), chez = V.filter((v) => v.statut === "actif");
   const agir = async (url, m, body = {}) => { try { await api.post(url, body); if (m) toast.success(m); refetch(); } catch (e) { toast.error(msg(e, "Ça n'a pas marché")); } };
   const nZ = (data.masques?.univers?.length || 0) + (data.masques?.sections?.length || 0);
-  const ouvrirGuichet = async () => { try { await api.put("/admin/voyage-essai", { ouvert: !data.essai_ouvert }); son(data.essai_ouvert ? "close" : "open", { gain: 0.8 }); refetch(); dire(data.essai_ouvert ? "Guichet fermé. Plus personne ne peut demander de visa." : "Guichet ouvert ! Les artistes peuvent te demander un visa.", "sourire"); } catch (e) { toast.error(msg(e, "Le guichet ne bouge pas")); } };
+  const ouvrirGuichet = async () => { try { await api.put("/admin/voyage-essai", { ouvert: !data.essai_ouvert }); son(data.essai_ouvert ? "close" : "open", { gain: 0.8 }); refetch(); dire(data.essai_ouvert ? "*Elle baisse le rideau.* Guichet fermé. Plus personne ne peut demander de visa." : "*Elle relève le rideau.* Guichet ouvert. Les artistes peuvent ⟨te¦vous⟩ demander un visa.", "sourire"); } catch (e) { toast.error(msg(e, "Le guichet ne bouge pas")); } };
   return (
     <>
       <div className={`guichet-etat${data.essai_ouvert ? " ouvert" : ""}`}>
@@ -60,7 +60,7 @@ export default function Arrivees({ ici, dire }) {
       {fen === "inviter" && <Inviter onFermer={() => { setFen(null); refetch(); }} />}
       {fen === "fermes" && <Fermes data={data} onFermer={() => { setFen(null); refetch(); }} />}
       {fen === "arrivee" && <ChoixArrivee ici={ici} actuel={data.arrivee} onFermer={() => { setFen(null); refetch(); }} />}
-      {fen?.valider && <Valider v={fen.valider} onFermer={(ok) => { setFen(null); refetch(); if (ok) dire(`Scan validé ! ${fen.valider.user_name} peut venir chez toi.`, "heureuse"); }} />}
+      {fen?.valider && <Valider v={fen.valider} onFermer={(ok) => { setFen(null); refetch(); if (ok) dire(`*Elle range le visa dans le registre.* Scan validé. ${fen.valider.user_name} peut venir chez ⟨toi¦vous⟩.`, "heureuse"); }} />}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { IoRocketOutline,
+import {
   IoPlanetOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
   IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
@@ -36,7 +36,6 @@ export const PAGES = {
   alexandrie: { label: "Alexandrie", sub: "MA BIBLIOTHÈQUE", ic: "at-alexandrie", Icon: IoBookOutline, kj: "書", subs: ROOMS.map((r) => [r.key, r.label]) , module: "alex" },
   manuscrit: { label: "Manuscrit", sub: "ÉCRIRE UN ROMAN", ic: "at-manuscrit", Icon: IoCreateOutline, kj: "稿", module: "pen" },
   carnet: { label: "Carnets", sub: "DESSINER · ÉCRIRE · PUBLIER", ic: "at-carnet", Icon: IoBrushOutline, kj: "帳", module: "carnet" },
-  voyage: { label: "Voyage", sub: "VISAS · ARTISTES DE PASSAGE", ic: "at-voyage", Icon: IoRocketOutline, kj: "旅", module: "voyage" },
   journal: { label: "Journal de bord", tab: "Journal", sub: "MES COULISSES PUBLIQUES", ic: "at-journal", Icon: IoJournalOutline, kj: "誌" },
   publish: { label: "Publication", sub: "ATELIER → STATION", ic: "at-publication", Icon: IoCloudUploadOutline, kj: "発" },
   stats: { label: "Tes chiffres", tab: "Chiffres", sub: "CE QUI MARCHE", ic: "at-stats", Icon: IoStatsChartOutline, kj: "数" , module: "stats" },
@@ -63,7 +62,6 @@ export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   ...SALON_PAGES.map((p) => ({ id: "p-" + p, pages: [p] })),
   { id: "journal", pages: ["journal"] },
   { id: "carnet", pages: ["carnet"] },
-  { id: "voyage", pages: ["voyage"] },
   { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter", "network"] },
   { id: "shop", pages: ["@shop"] },
   { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · SÉCURITÉ", pages: ["settings", "securite"], foot: true },

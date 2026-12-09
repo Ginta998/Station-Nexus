@@ -7,20 +7,24 @@
    "title": "Le Voyage entre Stations",
    "groups": {
     "Nouveau": [
-     "Le terminal du Voyage, porté de l'essai validé : « Tu veux voyager, ou inviter ? ». Quatre panneaux (Terminal, Départs, Arrivées, Passeport), Rei au micro, dans le thème de ta Station.",
+     "Le Voyage, dans le menu de ta Station (toi seul le vois, le public non) : c'est le chemin pour aller voir la Station d'un ami ou en découvrir d'autres. « Voyager, ou recevoir ? » Quatre panneaux (Terminal, Départs, Arrivées, Passeport), et Inès au guichet, dans le thème de ta Station. Elle te reconnaît si tu reviens.",
      "Les départs : toutes les Stations ouvertes, sur un tableau à volets lisible (le nom, l'artiste, l'état de ton visa). Recherche et filtres (guichet ouvert, mes visas, genres).",
      "Le guichet de chaque Station : le visa est un Codex, on touche une porte pour l'ouvrir, on choisit la durée, on ajoute un mot. La demande part vers l'artiste de cette Station, depuis n'importe où.",
      "L'embarquement : la carte se déchire, le passeport passe sous le faisceau, Mina annonce le départ, puis l'arrivée choisie par l'hôte (futuriste, peinture, cozy, fantasy, dark fantasy). La première fois seulement ; ensuite, juste l'arrivée (la séquence complète se revoit depuis la carte).",
      "La visite : le résumé de ton visa en arrivant, puis son Atelier, lui écrire, ses coulisses et la table commune, selon ce que ton visa ouvre.",
      "Le passeport, le même dans toutes les Stations : ta photo et une couverture (importées puis recadrées), la matière du Codex, et les sceaux holographiques de chaque visa reçu.",
-     "Les Arrivées, pour l'artiste qui reçoit, en une seule page : ouvrir ou fermer son guichet, valider (le visa s'ajuste, le faisceau passe, le sceau apparaît), voir ce que chaque visiteur a consulté, retirer un visa, bloquer, inviter, fermer des endroits à tous, choisir son animation d'arrivée. Les mêmes Arrivées dans l'Atelier."
+     "Les Arrivées, pour l'artiste qui reçoit, en une seule page : ouvrir ou fermer son guichet, valider (le visa s'ajuste, le faisceau passe, le sceau apparaît), voir ce que chaque visiteur a consulté, retirer un visa, bloquer, inviter, fermer des endroits à tous, choisir son animation d'arrivée."
     ],
     "Sécurité": [
-     "32 nouvelles attaques simulées (249/249) : un visa ne vaut que pour sa Station, une Station inconnue ou une adresse piégée est refusée, l'hôte d'une Station n'agit pas chez une autre, le journal reste chez son hôte, le passeport ne montre que le sien, les propriétaires ne sortent jamais, et une image piégée (SVG, faux PNG) ne passe pas : chaque image est vérifiée puis réécrite."
+     "36 nouvelles attaques simulées (253/253) : un visa ne vaut que pour sa Station, une Station inconnue ou une adresse piégée est refusée, l'hôte d'une Station n'agit pas chez une autre, le journal reste chez son hôte, le passeport ne montre que le sien, les propriétaires ne sortent jamais ; un lecteur sans Station n'y accède pas, et une image piégée (SVG, faux PNG) ne passe pas : chaque image est vérifiée puis réécrite."
     ],
     "Corrigé": [
      "Le son du terminal se débloque au premier vrai geste (un toucher relâché), comme le veulent les navigateurs des téléphones.",
-     "Au terminal, l'Équipe ne parle pas par-dessus Rei."
+     "Au terminal, l'Équipe ne parle pas par-dessus Inès."
+    ],
+    "Changé": [
+     "Le Voyage n'est plus un module de l'Atelier ni un artefact : il fait partie de la Station, pour les créateurs.",
+     "Le Voyage est réservé aux créateurs qui ont une Station (demander un visa, le passeport, les départs) ; on n'invite qu'un créateur."
     ]
    }
   },
