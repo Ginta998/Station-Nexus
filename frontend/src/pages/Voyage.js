@@ -29,7 +29,7 @@ const PANNEAU = { accueil: "accueil", voyager: "voyager", fiche: "voyager", visi
 const VUS = "sx_voyage_sceaux";
 
 export default function Voyage() {
-  const nav = useNavigate(); const { isAdmin } = useApp(); const { user, openAuth } = useAuth();
+  const nav = useNavigate(); const { isAdmin, sfx } = useApp(); const { user, openAuth } = useAuth();
   const pq = useQuery({ queryKey: ["vt-passeport", user?.id], queryFn: () => api.get("/voyage/passeport").then((r) => r.data), enabled: !!user });
   const dq = useQuery({ queryKey: ["vt-dest", user?.id], queryFn: () => api.get("/voyage/destinations").then((r) => r.data), enabled: !!user });
   const aq = useQuery({ queryKey: ["vt-admin"], queryFn: () => api.get("/admin/voyage").then((r) => r.data), enabled: !!user && isAdmin });
@@ -103,8 +103,9 @@ export default function Voyage() {
   else if (vue === "arrivees" && isAdmin) corps = <Arrivees ici={ici} dire={dire} />;
   else if (vue === "passeport") corps = <Passeport pp={pp} noms={Object.fromEntries(dest.map((s) => [s.slug, s.nom]))} neuf={neufPass} onPerso={() => setPerso(true)} />;
 
+  const toucher = (e) => { const b = e.target.closest("button,label.ci-imp"); if (!b || b.disabled || b.matches(".pa,.vd button,.zone,.matieres button")) return; try { sfx(b.matches(".pn,.dl,.affiche,.og") ? "nav" : b.matches(".ghost,.retour,.lien-btn") ? "back" : "select"); } catch (_) { /* rien */ } };
   return (
-    <main className="vtm" data-testid="voyage-terminal">
+    <main className="vtm" data-testid="voyage-terminal" onClickCapture={toucher}>
       <HoloDefs />{haut}
       <div className="top"><div className="titre"><p className="k">Voyage · Terminal du Nexus</p><h1>{t1}<em>{t2}</em></h1></div></div>
       <nav className={`panneaux${P.length === 3 ? " trois" : ""}`} aria-label="Se repérer dans le terminal">

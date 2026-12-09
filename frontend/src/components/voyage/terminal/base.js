@@ -1,6 +1,7 @@
 // Le terminal du Voyage : les mots, les niveaux, les durées, et les petits calculs partagés.
 // Les niveaux sont ceux du serveur (backend/voyage.py) : chacun contient les précédents.
 import { playSfx } from "@/lib/sound";
+import { faceUrl } from "@/data/equipe";
 
 export const NIV = ["regard", "notes", "coulisses", "ensemble"];
 export const NOMV = { regard: "Visiteur", notes: "Correspondant", coulisses: "Confident", ensemble: "Collaborateur" };
@@ -32,7 +33,7 @@ export function phrase(qui, niv, cote) {
 export const teintes = (s) => { const c = s?.couleurs?.length ? s.couleurs : ["#0b0d12", "#4a6078", "#c9d2dc"]; return { a: c[0], b: c[1] || c[0], c: c[2] || c[1] || c[0] }; };
 export const fondDe = (s) => { const t = teintes(s); return `radial-gradient(120% 90% at 80% 10%, ${t.c}55, transparent 60%), linear-gradient(135deg, ${t.a}, ${t.b})`; };
 export const sansAccent = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 ]/g, " ").toUpperCase();
-export const portrait = (qui, e = "sourire") => `/portraits/equipe/${qui}/${e}.png`;
+export const portrait = (qui, e = "sourire") => faceUrl(qui, e);
 
 // les sons : le pack Crépuscule de la Station (Atelier Magicae), joués par le moteur de la Station (qui respecte le silence choisi)
 export const son = (ev, o) => { try { playSfx("s-crepuscule", ev, o); } catch (_) { /* le son n'empêche jamais rien */ } };

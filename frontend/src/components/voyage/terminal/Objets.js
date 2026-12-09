@@ -1,7 +1,7 @@
 // Les objets du terminal : icônes, passeport (un Codex), sceaux holographiques, carte d'embarquement, visa, tableau des départs.
 import { useEffect, useMemo, useState } from "react";
 import { adapt } from "@/components/equipe/memoire";
-import { NOMV, PIC, PORTES, NIV, DUR, COURT, rg, phrase, phDuree, hash, quand, mot, resteMs, teintes, fondDe, sansAccent, calme, son } from "./base";
+import { NOMV, PIC, PORTES, NIV, DUR, COURT, rg, phrase, phDuree, hash, quand, mot, resteMs, teintes, fondDe, sansAccent, calme, son, portrait } from "./base";
 
 const I = {
   moins: <path d="M5 12h14" />, plus: <path d="M12 5v14M5 12h14" />,
@@ -182,7 +182,7 @@ export function Ines({ texte, expr = "sourire" }) {
   }, [parts, total]);
   let reste = n;
   return (
-    <div className="rei glass" aria-live="polite"><img src={`/portraits/equipe/ines/${expr}.png`} alt="Inès" /><div><b>Inès</b>
+    <div className="rei glass" aria-live="polite"><img src={portrait("ines", expr)} alt="Inès" /><div><b>Inès</b>
       <p>{parts.map((x, i) => { const v = x.t.slice(0, Math.max(0, reste)); reste -= x.t.length; return x.em ? <em key={i}>{v}</em> : <span key={i}>{v}</span>; })}</p></div></div>
   );
 }

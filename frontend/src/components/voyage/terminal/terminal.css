@@ -509,3 +509,9 @@
 .vtm .feuil{padding:8px;border-radius:var(--r);background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .vtm .dem q{color:var(--ink2)}
 .vtm .fl.go2{animation:vt-volet2 .09s linear}@keyframes vt-volet2{0%{transform:scaleY(1)}50%{transform:scaleY(.1)}100%{transform:scaleY(1)}}
+/* le tableau des départs prend les couleurs de la Station : seules les palettes à volets restent sombres (l'objet) */
+.vtm .depart{background:var(--glass2);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));border:1px solid var(--hair);box-shadow:0 18px 40px -26px rgba(0,0,0,.6);color:var(--ink)}
+.vtm .depart .t{color:var(--acc)}.vtm .depart .t span{color:var(--ink2)}
+.vtm .dl{border-top-color:var(--hair)}.vtm .dl .porteN{color:var(--ink2)}.vtm .dl .nm small{color:var(--ink2)}
+.vtm .dl:hover .fl{background:#262a33}
+.vtm .cherche .filtre-sel{flex:0 0 auto;width:auto;max-width:44%;cursor:pointer}

@@ -27,8 +27,8 @@ export function Departs({ dest, pp, onChoisir }) {
   const F = [["tout", "Toutes"], ["ouverts", "Guichet ouvert"], ["visas", "Mes visas"], ...genres.map((g) => [g, g])];
   return (
     <>
-      <div className="cherche"><input className="in" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher une Station, un artiste, un genre" aria-label="Chercher une Station" /></div>
-      <div className="filtres">{F.map(([k, t]) => <button type="button" key={k} className={`chip${f === k ? " on" : ""}`} onClick={() => setF(k)}>{t}</button>)}</div>
+      <div className="cherche"><input className="in" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher une Station, un artiste" aria-label="Chercher une Station" />
+        <select className="in filtre-sel" value={f} onChange={(e) => setF(e.target.value)} aria-label="Filtrer les départs">{F.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
       <div className="depart" ref={ref}>
         <div className="t">DÉPARTS <span>{new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span></div>
         {L.map((s) => { const [t, c] = etatDe(s, pp.visas?.[s.slug]); return (
