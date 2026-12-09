@@ -1,0 +1,62 @@
+# L'Équipe présente — accueils, réglage et cinématiques (9 décembre 2026)
+
+## Décision : les filles, toujours au même endroit
+- **Chaque section a sa fille**, et elle est toujours **au même endroit** : un bouton à son visage, en bas à droite. Elle ne devient jamais autre chose.
+
+  | Fille | Ses sections |
+  |---|---|
+  | Rei | l'Atelier et les artefacts |
+  | Mina | les comptes, le voyage, l'accueil de la Station |
+  | Inès | les visiteurs |
+  | Élise | le labo |
+  | Sayuri | la sécurité |
+
+- On la touche quand on a besoin d'elle. Elle propose :
+  - **« Comment ça marche ici ? »** : la page expliquée en quelques étapes ;
+  - **« Le guide d'Élise »** ;
+  - **« Comment on vient »**.
+- **Le lore** : si les filles savent tout, c'est qu'**Élise leur a écrit un guide pour chaque artefact**. Ce guide se consulte en entier ; il suffit de leur demander.
+- **Pas d'encarts d'aide** dans les pages. Tout passe par la bulle de la fille.
+
+## Décision : un réglage général, pour toute l'Équipe
+- **La question est posée une seule fois**, par Mina, à la première arrivée. La réponse vaut pour toutes les filles :
+  - **« Venez d'elles-mêmes »** : la fille de la section vient à la première visite d'une page ;
+  - **« Je vous appelle »** : rien ne surgit ; un petit point sur son visage signale qu'il y a du nouveau ;
+  - **« Parlez peu »** : l'essentiel, sans bavardage.
+- Les filles peuvent ensuite **demander d'elles-mêmes** : la fréquence de leurs visites, si on aime parler, si on préfère les appeler.
+- Le réglage se change à tout moment, dans la bulle ou dans Paramètres › Équipe.
+
+## Proposition : des accueils qui ne se ressemblent pas
+- **Selon l'heure** : la nuit (« Encore debout ? »), le matin, l'après-midi, le soir.
+- **Première visite ou retour** :
+  - la première fois, elle se présente ;
+  - au retour, elle reprend le fil (« Te revoilà, j'ai rangé l'Atelier »).
+- **Ce qui se passe dans sa journée** : Mina sort d'un rendez-vous, Rei teste une installation, Inès range le registre…
+- **Pour l'artiste qui vient de créer sa Station** : Inès se présente, raconte sa journée, et l'accueil change selon le jour et l'heure.
+- **Pour un visiteur** : l'accueil d'Inès change de la même façon ; deux visiteurs n'ont pas le même.
+
+## Décision : le Voyage, tenu par Mina — deux cinématiques
+- **Le voyage classique** (depuis la fiche d'une Station, bouton « Embarquer ») : toujours la cinématique de Mina, en une seule scène à bandes noires, avec ses sous-titres dans la bande du bas :
+  1. le passeport monte : « Votre passeport, s'il vous plaît » ;
+  2. il s'ouvre, le faisceau vérifie le visa ;
+  3. le tampon holographique frappe ;
+  4. « Bon vol », le passeport s'envole, et l'arrivée de la Station enchaîne sans coupure.
+- **Le téléporteur, le voyage rapide** : seulement depuis la barre du téléporteur, tout en haut du terminal, vers une Station déjà visitée. L'anneau s'ouvre, puis l'arrivée.
+- **La fiche d'une Station** a un bouton « Embarquer » en haut qui reste à l'écran, et un autre en bas.
+
+## Décision : les cinématiques gardées
+Toutes rassemblées dans l'essai « Cinématiques » : https://claude.ai/artifact/Nf9ac7LQ2qrRyd4DXvHqWC
+
+| Cinématique | Ce qu'on voit |
+|---|---|
+| **Première œuvre publiée** | Rei pose l'œuvre sur l'étagère, la lumière s'allume, l'œuvre prend sa place sur la carte. |
+| **Premier abonné** | Inès écrit le nom à la plume dans le registre, la page se tourne : « N° 001 ». |
+| **Premier artefact installé** | Élise compte « trois, deux, un », Rei branche, l'écran s'allume. |
+| **Incursion repoussée** | L'Effaceur est là, tout est gris. La création part en onde, la zone se nettoie, la couleur revient : « Zone rétablie ». Puis son dernier mot. |
+| **Visa accordé** | Le tampon frappe, un éclair holographique, le passeport se referme. |
+| **Un achat** (une commande numérique) | La boîte arrive et s'ouvre, l'œuvre monte et rejoint la bibliothèque, Mina signe le reçu. |
+| **Retour après une longue absence** | La Station se rallume pièce par pièce, chaque fille dit un mot, puis « Bon retour · 47 jours ». |
+| **Le voyage classique** et **le téléporteur** | Voir plus haut. |
+
+- **Les autres moments passent par une cartouche** : un bandeau qui descend en haut de l'écran, puis repart. Par exemple : une sortie le jour J, la fin d'un tome, un palier de soutiens, une nouvelle commande, 1 000 lectures.
+- Toutes se passent d'un toucher (« Passer ») et disparaissent en mode Économe.

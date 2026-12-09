@@ -1,6 +1,20 @@
 {
- "version": "1.8.0",
+ "version": "1.8.1",
  "patches": [
+  {
+   "v": "1.8.1",
+   "date": "2026-12-09",
+   "title": "Toute la Vision au même endroit",
+   "groups": {
+    "Nouveau": [
+     "Tour de contrôle › Vision › Les documents : six documents de plus, copiés du projet. Les idées à rappeler, la direction visuelle Nexus, la suite des incursions, l'Équipe présente (accueils et cinématiques), les liens des essais et le test des trois artistes (quatre tours).",
+     "Une quatrième famille, « Les essais », à côté de la vision, du récit et des outils."
+    ],
+    "Sécurité": [
+     "Les documents restent lus par l'admin seul, jamais servis au public. Passe d'attaque : 337 / 337."
+    ]
+   }
+  },
   {
    "v": "1.8.0",
    "date": "2026-12-09",

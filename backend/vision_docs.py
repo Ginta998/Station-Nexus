@@ -16,6 +16,8 @@ DOCS = [
     ("vision", "artefacts", "Artefacts à faire"),
     ("vision", "ia", "L'IA et Station Nexus — à décider"),
     ("vision", "plateforme", "Héberger toutes les Stations — le plan"),
+    ("vision", "idees", "Idées à rappeler"),
+    ("vision", "direction-visuelle", "Direction visuelle Nexus"),
     ("recit", "trame", "La trame — l'histoire en actes"),
     ("recit", "bible", "Bible de l'Équipe Nexus"),
     ("recit", "bible-complements", "Bible — compléments"),
@@ -23,9 +25,13 @@ DOCS = [
     ("recit", "equipe", "Équipe Nexus"),
     ("recit", "effaceurs", "Les Effaceurs — lore et incursions"),
     ("recit", "black-gate", "Black Gate — décisions et quêtes"),
+    ("recit", "incursions-suite", "Incursions — la suite"),
+    ("recit", "equipe-presente", "L'Équipe présente — accueils et cinématiques"),
     ("outils", "manuscrit-formats", "Manuscrit — formats d'impression et scénario"),
     ("outils", "alexandrie-collage", "Alexandrie — guide du collage"),
     ("outils", "alexandrie-reliures", "Alexandrie — mises en page et reliures"),
+    ("essais", "essais-v3", "Essais — liens et changements"),
+    ("essais", "tests-artistes", "Test des trois artistes"),
 ]
 IDS = {d[1] for d in DOCS}
 SLUG = re.compile(r"^[a-z0-9-]{1,40}$")

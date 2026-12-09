@@ -20,7 +20,7 @@ const DECOUVERTES = [
   ["Chaque personne vit son histoire", "Choix de quêtes, débats cédés ou tenus, tutoiement, créations : l'Équipe s'en souvient. Deux artistes n'entendent pas la même chose.", "Le voyage : Inès et Rei reconnaissent un artiste dans la Station d'un autre."],
   ["Le voyage entre les Stations", "Un spatioport, des visas (voir un Atelier), des cartes de résident avec une durée et un niveau d'accès. Les artistes se rendent visite, et le public suit.", "Prochain chantier : l'artefact Voyage."],
 ];
-const FAMILLES = [["vision", "La vision"], ["recit", "Le récit"], ["outils", "Les outils"]];
+const FAMILLES = [["vision", "La vision"], ["recit", "Le récit"], ["outils", "Les outils"], ["essais", "Les essais"]];
 
 // Un petit lecteur de Markdown (titres, listes, tableaux, gras, italique, code) : le texte est échappé d'abord
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
