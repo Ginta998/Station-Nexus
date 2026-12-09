@@ -7,6 +7,15 @@
 #   coulisses : les brouillons (l'inbox) et les manuscrits ;
 #   ensemble  : la table commune, où l'on écrit à plusieurs.
 # Tout se vérifie ici, à chaque appel : sans visa actif, rien ne sort de l'Atelier.
+#
+# Entre Stations (1.7.5) : un compte = un passeport. Le voyageur demande son visa, et visite, depuis n'importe quelle
+# Station : les routes du voyageur prennent « ?station=slug » (la Station visée, vérifiée au registre), et tout se passe
+# dans le cloisonnement de cette Station-là. Le passeport (photo, couverture, matière) est commun à toute la plateforme ;
+# les sceaux sont les visas reçus, partout. L'hôte voit le journal de ses visiteurs, peut les bloquer, et choisit
+# l'animation d'arrivée de sa Station.
+import base64
+import hashlib
+import io
 import re
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -15,9 +24,15 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from tenancy import DEFAULT_STATION, STATION
+from tenancy import SLUG as SLUG_STATION
+
 NIVEAUX = ["regard", "notes", "coulisses", "ensemble"]
 DUREES = {"24h": timedelta(hours=24), "7j": timedelta(days=7), "30j": timedelta(days=30), "resident": None}
 SECTIONS = ["inbox", "manuscrits"]
+ARRIVEES = ["futuriste", "pinceau", "cozy", "fantasy", "dark"]
+MATIERES = ["lames", "fume", "cristal", "strates", "ceram", "holo", "circuit"]
+JOURNAL_PAUSE = timedelta(minutes=30)  # une entrée « a ouvert ton Atelier » au plus toutes les 30 minutes
 TAG = re.compile(r"<[^>]+>")
 
 
@@ -58,6 +73,16 @@ class NoteIn(BaseModel):
     cible: str = Field("", max_length=80)
 
 
+class PasseportIn(BaseModel):
+    matiere: Optional[str] = Field(None, max_length=12)
+    photo: Optional[str] = Field(None, max_length=900_000)  # image en data: URL, ou "" pour l'enlever
+    couverture: Optional[str] = Field(None, max_length=900_000)
+
+
+class StyleIn(BaseModel):
+    style: str = Field(max_length=12)
+
+
 class CommunIn(BaseModel):
     titre: str = Field(min_length=1, max_length=120)
     texte: str = Field("", max_length=20000)
@@ -74,8 +99,73 @@ def _plain(t, n):
     return TAG.sub(" ", str(t or "")).replace("&nbsp;", " ").strip()[:n]
 
 
-def build_voyage(db, require_admin, get_current_user):
+IMG = re.compile(r"^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$")
+
+
+def _image(data_url, cote):
+    """Une image du passeport : seulement JPEG, PNG ou WebP, vérifiée, réduite et réécrite en JPEG (rien d'autre n'en sort)."""
+    from PIL import Image
+    m = IMG.match(data_url or "")
+    if not m:
+        raise HTTPException(422, "Image refusée : JPEG, PNG ou WebP seulement")
+    try:
+        brut = base64.b64decode(m.group(2), validate=True)
+        Image.MAX_IMAGE_PIXELS = 40_000_000
+        im = Image.open(io.BytesIO(brut)); im.verify()
+        im = Image.open(io.BytesIO(brut)).convert("RGB"); im.thumbnail((cote, cote))
+        out = io.BytesIO(); im.save(out, "JPEG", quality=85)
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(422, "Image illisible")
+    return "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode()
+
+
+def n_passeport(uid):
+    h = hashlib.sha256(("passeport:" + str(uid)).encode()).hexdigest()
+    return f"NX-{int(h[:6], 16) % 9000 + 1000}-{int(h[6:10], 16) % 900 + 100}"
+
+
+class _Chez:
+    """Le temps d'une requête, se placer dans la Station visée (son cloisonnement)."""
+    def __init__(self, st):
+        self.st = st
+
+    def __enter__(self):
+        self.t = STATION.set(self.st) if self.st else None
+
+    def __exit__(self, *a):
+        if self.t is not None:
+            STATION.reset(self.t)
+
+
+def build_voyage(db, require_admin, get_current_user, proprietaire=None):
     r = APIRouter()
+
+    async def visee(station):
+        """La Station visée par le voyageur : vide = celle de l'adresse ; sinon elle doit exister et être ouverte au registre."""
+        st = (station or "").strip().lower()
+        if not st or st == STATION.get():
+            return None
+        if not SLUG_STATION.match(st):
+            raise HTTPException(422, "Station invalide")
+        if st != DEFAULT_STATION and not await db.stations.find_one({"slug": st, "ouverte": True}, {"_id": 1}):
+            raise HTTPException(404, "Station inconnue")
+        return st
+
+    async def hote(u):
+        """Le voyageur est-il chez lui ? (propriétaire de la Station où l'on se trouve, recalculé dans la Station visée)"""
+        if proprietaire is None:
+            return bool(u.get("is_admin"))
+        return await proprietaire({**u, "is_admin": bool(u.get("plateforme"))})
+
+    async def cfg():
+        return await db.voyage_cfg.find_one({"id": "cfg"}, {"_id": 0}) or {}
+
+    async def journal(v, t, pause=None):
+        if pause and await db.voyage_journal.find_one({"visa_id": v["id"], "t": t, "cree": {"$gt": _iso(_now() - pause)}}, {"_id": 1}):
+            return
+        await db.voyage_journal.insert_one({"id": uuid.uuid4().hex, "visa_id": v["id"], "user_id": v["user_id"], "t": t[:160], "cree": _iso(_now())})
 
     def etat(v):
         """Le visa tel qu'on l'affiche : actif, expiré, en attente, refusé ou retiré."""
@@ -85,7 +175,7 @@ def build_voyage(db, require_admin, get_current_user):
         return {k: v.get(k) for k in ("id", "user_id", "user_name", "niveau", "duree", "origine", "message", "cree", "debut", "fin")} | {"statut": s}
 
     async def visa_actif(u):
-        if u.get("is_admin"):
+        if await hote(u):
             return None
         now = _iso(_now())
         async for v in db.visas.find({"user_id": u["id"], "statut": "actif"}, {"_id": 0}):
@@ -117,15 +207,26 @@ def build_voyage(db, require_admin, get_current_user):
 
     # ---------- côté artiste en visite ----------
     @r.get("/voyage/ouvert")
-    async def ouvert():
+    async def ouvert(station: str = ""):
         """Le guichet n'existe que si l'hôte a installé l'artefact Voyage (rien d'autre ne sort de la configuration)."""
-        return {"ouvert": await porte_ouverte()}
+        with _Chez(await visee(station)):
+            c = await cfg()
+            return {"ouvert": bool(c.get("essai_ouvert")), "arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste"}
+
+    async def exiger_pas_bloque(u):
+        if any(b.get("user_id") == u["id"] for b in (await cfg()).get("bloques", [])):
+            raise HTTPException(403, "Cette Station ne prend pas de demande de ta part")
 
     @r.post("/voyage/demande")
-    async def demande(body: DemandeIn, u=Depends(get_current_user)):
+    async def demande(body: DemandeIn, station: str = "", u=Depends(get_current_user)):
+        with _Chez(await visee(station)):
+            return await _demande(body, u)
+
+    async def _demande(body, u):
         await exiger_porte(); _valide(body.niveau, body.duree)
-        if u.get("is_admin"):
+        if await hote(u):
             raise HTTPException(400, "C'est ta propre Station")
+        await exiger_pas_bloque(u)
         if await db.visas.find_one({"user_id": u["id"], "statut": "demande"}):
             raise HTTPException(409, "Une demande attend déjà une réponse")
         v = {"id": uuid.uuid4().hex, "user_id": u["id"], "user_name": (u.get("name") or "Artiste")[:60], "niveau": body.niveau,
@@ -134,9 +235,13 @@ def build_voyage(db, require_admin, get_current_user):
         return etat(v)
 
     @r.post("/voyage/prolonger")
-    async def prolonger(body: DemandeIn, u=Depends(get_current_user)):
+    async def prolonger(body: DemandeIn, station: str = "", u=Depends(get_current_user)):
+        with _Chez(await visee(station)):
+            return await _prolonger(body, u)
+
+    async def _prolonger(body, u):
         """Un visa qui expire bientôt (moins de 48 heures) ou vient d'expirer : on redemande, au même niveau par défaut."""
-        await exiger_porte(); _valide(body.niveau, body.duree)
+        await exiger_porte(); _valide(body.niveau, body.duree); await exiger_pas_bloque(u)
         if await db.visas.find_one({"user_id": u["id"], "statut": "demande"}):
             raise HTTPException(409, "Une demande attend déjà une réponse")
         der = await db.visas.find_one({"user_id": u["id"], "statut": "actif"}, {"_id": 0}, sort=[("cree", -1)])
@@ -148,13 +253,72 @@ def build_voyage(db, require_admin, get_current_user):
         return etat(v)
 
     @r.get("/voyage/moi")
-    async def moi(u=Depends(get_current_user)):
-        L = [etat(v) async for v in db.visas.find({"user_id": u["id"]}, {"_id": 0}).sort("cree", -1).limit(20)]
-        return {"visas": L, "actif": next((v for v in L if v["statut"] == "actif"), None)}
+    async def moi(station: str = "", u=Depends(get_current_user)):
+        with _Chez(await visee(station)):
+            L = [etat(v) async for v in db.visas.find({"user_id": u["id"]}, {"_id": 0}).sort("cree", -1).limit(20)]
+            return {"visas": L, "actif": next((v for v in L if v["statut"] == "actif"), None)}
+
+    @r.post("/voyage/annuler")
+    async def annuler(station: str = "", u=Depends(get_current_user)):
+        """Le voyageur retire sa demande en attente."""
+        with _Chez(await visee(station)):
+            await db.visas.update_many({"user_id": u["id"], "statut": "demande"}, {"$set": {"statut": "annule"}})
+            return {"ok": True}
+
+    # ---------- le passeport : commun à toute la plateforme ----------
+    @r.get("/voyage/passeport")
+    async def passeport(u=Depends(get_current_user)):
+        """Le passeport du compte : sa matière, sa photo, sa couverture, son numéro, et les sceaux (les visas reçus, partout)."""
+        p = await db.passeports.find_one({"user_id": u["id"]}, {"_id": 0}) or {}
+        brute = getattr(db, "brute", db)
+        V = [x async for x in brute.visas.find({"user_id": u["id"]}, {"_id": 0}).sort("cree", -1).limit(300)]
+        noms = {s["slug"]: s async for s in db.stations.find({}, {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "couleurs": 1, "embleme": 1})}
+        visas, sceaux = {}, []
+        for v in V:
+            st = v.get("station") or DEFAULT_STATION
+            e = etat(v) | {"station": st}
+            visas.setdefault(st, e)  # le plus récent par Station
+            if v.get("debut"):
+                sceaux.append({"station": st, "niveau": v["niveau"], "debut": v["debut"], "nom": (noms.get(st) or {}).get("nom") or st, "embleme": (noms.get(st) or {}).get("embleme") or st[:1].upper()})
+        sceaux.sort(key=lambda x: x["debut"])
+        return {"numero": n_passeport(u["id"]), "nom": (u.get("name") or "Voyageur")[:60], "matiere": p.get("matiere") or "lames",
+                "photo": p.get("photo") or "", "couverture": p.get("couverture") or "", "visas": visas, "sceaux": sceaux[-120:]}
+
+    @r.put("/voyage/passeport")
+    async def passeport_regler(body: PasseportIn, u=Depends(get_current_user)):
+        upd = {}
+        if body.matiere is not None:
+            if body.matiere not in MATIERES:
+                raise HTTPException(422, "Matière inconnue")
+            upd["matiere"] = body.matiere
+        if body.photo is not None:
+            upd["photo"] = _image(body.photo, 400) if body.photo else ""
+        if body.couverture is not None:
+            upd["couverture"] = _image(body.couverture, 640) if body.couverture else ""
+        if upd:
+            await db.passeports.update_one({"user_id": u["id"]}, {"$set": {"user_id": u["id"], **upd, "maj": _iso(_now())}}, upsert=True)
+        return {"ok": True}
+
+    @r.get("/voyage/destinations")
+    async def destinations(u=Depends(get_current_user)):
+        """Les départs : les Stations du registre, si leur guichet est ouvert, et l'animation d'arrivée de chacune."""
+        brute = getattr(db, "brute", db)
+        C = {c.get("station") or DEFAULT_STATION: c async for c in brute.voyage_cfg.find({"id": "cfg"}, {"_id": 0, "station": 1, "essai_ouvert": 1, "arrivee": 1})}
+        ici = STATION.get(); out = []
+        async for s in db.stations.find({"ouverte": True}, {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "theme": 1, "couleurs": 1, "embleme": 1, "accroche": 1, "genres": 1, "essai": 1, "proprietaires": 1}).sort("nom", 1).limit(200):
+            c = C.get(s["slug"]) or {}; P = s.pop("proprietaires", None) or []
+            chez_toi = u["id"] in P or (s["slug"] == DEFAULT_STATION and bool(u.get("plateforme")))  # les propriétaires ne sortent jamais
+            out.append(s | {"guichet": bool(c.get("essai_ouvert")), "arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste", "ici": s["slug"] == ici, "chez_toi": chez_toi})
+        return out
 
     @r.get("/voyage/atelier")
-    async def atelier(u=Depends(get_current_user)):
+    async def atelier(station: str = "", u=Depends(get_current_user)):
+        with _Chez(await visee(station)):
+            return await _atelier(u)
+
+    async def _atelier(u):
         v = await exiger(u, "regard"); M = await masques(); rang = _rang(v["niveau"])
+        await journal(v, "a ouvert ton Atelier", JOURNAL_PAUSE)
         uni = [x async for x in db.atelier_universes.find({"id": {"$nin": M["univers"]}}, {"_id": 0, "id": 1, "name": 1, "color": 1, "description": 1, "group": 1})]
         ids = [x["id"] for x in uni]
         cache = {"fields.template": {"$ne": True}, "fields.vision": {"$exists": False}, "fields.alexandrie": {"$exists": False}}
@@ -172,30 +336,43 @@ def build_voyage(db, require_admin, get_current_user):
         return out
 
     @r.post("/voyage/notes")
-    async def note(body: NoteIn, u=Depends(get_current_user)):
+    async def note(body: NoteIn, station: str = "", u=Depends(get_current_user)):
+        with _Chez(await visee(station)):
+            return await _note(body, u)
+
+    async def _note(body, u):
         v = await exiger(u, "notes")
         n = {"id": uuid.uuid4().hex, "visa_id": v["id"], "user_id": u["id"], "user_name": v.get("user_name"), "texte": body.texte.strip(), "cible": body.cible, "cree": _iso(_now()), "lu": False}
         if await db.voyage_notes.count_documents({"user_id": u["id"], "cree": {"$gt": _iso(_now() - timedelta(hours=1))}}) >= 20:
             raise HTTPException(429, "Beaucoup de notes d'un coup : reviens dans un moment")
-        await db.voyage_notes.insert_one(dict(n))
+        await db.voyage_notes.insert_one(dict(n)); await journal(v, "t'a laissé une note")
         return n
 
     @r.get("/voyage/commun")
-    async def commun(u=Depends(get_current_user)):
-        await exiger(u, "ensemble")
-        return [x async for x in db.voyage_commun.find({}, {"_id": 0}).sort("maj", -1).limit(200)]
+    async def commun(station: str = "", u=Depends(get_current_user)):
+        with _Chez(await visee(station)):
+            await exiger(u, "ensemble")
+            return [x async for x in db.voyage_commun.find({}, {"_id": 0}).sort("maj", -1).limit(200)]
 
     @r.post("/voyage/commun")
-    async def commun_ecrire(body: CommunIn, u=Depends(get_current_user)):
-        if not u.get("is_admin"):
-            await exiger(u, "ensemble")
+    async def commun_ecrire(body: CommunIn, station: str = "", u=Depends(get_current_user)):
+        with _Chez(await visee(station)):
+            return await _commun_ecrire(body, u)
+
+    async def _commun_ecrire(body, u):
+        if not await hote(u):
+            await journal(await exiger(u, "ensemble"), "a écrit sur la table commune : " + body.titre.strip())
         c = {"id": uuid.uuid4().hex, "titre": body.titre.strip(), "texte": body.texte, "auteur": (u.get("name") or "Artiste")[:60], "maj": _iso(_now())}
         await db.voyage_commun.insert_one(dict(c))
         return c
 
     @r.put("/voyage/commun/{cid}")
-    async def commun_modif(cid: str, body: CommunIn, u=Depends(get_current_user)):
-        if not u.get("is_admin"):
+    async def commun_modif(cid: str, body: CommunIn, station: str = "", u=Depends(get_current_user)):
+        with _Chez(await visee(station)):
+            return await _commun_modif(cid, body, u)
+
+    async def _commun_modif(cid, body, u):
+        if not await hote(u):
             await exiger(u, "ensemble")
         res = await db.voyage_commun.update_one({"id": cid}, {"$set": {"titre": body.titre.strip(), "texte": body.texte, "auteur": (u.get("name") or "Artiste")[:60], "maj": _iso(_now())}})
         if not res.matched_count:
@@ -209,7 +386,33 @@ def build_voyage(db, require_admin, get_current_user):
         N = [n async for n in db.voyage_notes.find({}, {"_id": 0}).sort("cree", -1).limit(200)]
         C = [c async for c in db.voyage_commun.find({}, {"_id": 0}).sort("maj", -1).limit(200)]
         U = [x async for x in db.atelier_universes.find({}, {"_id": 0, "id": 1, "name": 1, "color": 1})]
-        return {"visas": V, "notes": N, "commun": C, "masques": await masques(), "univers": U, "essai_ouvert": await porte_ouverte()}
+        J = [j async for j in db.voyage_journal.find({}, {"_id": 0}).sort("cree", -1).limit(400)]
+        c = await cfg()
+        return {"visas": V, "notes": N, "commun": C, "masques": await masques(), "univers": U, "essai_ouvert": bool(c.get("essai_ouvert")),
+                "journal": J, "bloques": c.get("bloques", []), "arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste"}
+
+    @r.post("/admin/voyage/{vid}/bloquer")
+    async def bloquer(vid: str, _a=Depends(require_admin)):
+        """Retire tout visa de cet artiste ici, et ses demandes ne t'arrivent plus."""
+        v = await un(vid)
+        await db.visas.update_many({"user_id": v["user_id"], "statut": {"$in": ["actif", "demande"]}}, {"$set": {"statut": "revoque"}})
+        B = [b for b in (await cfg()).get("bloques", []) if b.get("user_id") != v["user_id"]] + [{"user_id": v["user_id"], "user_name": v.get("user_name") or "Artiste", "depuis": _iso(_now())}]
+        await db.voyage_cfg.update_one({"id": "cfg"}, {"$set": {"id": "cfg", "bloques": B[-500:]}}, upsert=True)
+        return {"ok": True}
+
+    @r.delete("/admin/voyage-bloques/{uid}")
+    async def debloquer(uid: str, _a=Depends(require_admin)):
+        B = [b for b in (await cfg()).get("bloques", []) if b.get("user_id") != uid]
+        await db.voyage_cfg.update_one({"id": "cfg"}, {"$set": {"id": "cfg", "bloques": B}}, upsert=True)
+        return {"ok": True}
+
+    @r.put("/admin/voyage-arrivee")
+    async def arrivee(body: StyleIn, _a=Depends(require_admin)):
+        """L'animation que voient les voyageurs en arrivant chez toi."""
+        if body.style not in ARRIVEES:
+            raise HTTPException(422, "Animation inconnue")
+        await db.voyage_cfg.update_one({"id": "cfg"}, {"$set": {"id": "cfg", "arrivee": body.style}}, upsert=True)
+        return {"arrivee": body.style}
 
     async def un(vid):
         v = await db.visas.find_one({"id": vid}, {"_id": 0})
@@ -241,6 +444,7 @@ def build_voyage(db, require_admin, get_current_user):
         n = body.niveau or v["niveau"]; d = body.duree or v["duree"]; _valide(n, d)
         await db.visas.update_many({"user_id": v["user_id"], "statut": "actif"}, {"$set": {"statut": "revoque"}})
         await db.visas.update_one({"id": vid}, {"$set": {"statut": "actif", "niveau": n, "duree": d, **ouvrir(d)}})
+        await journal(v, "a reçu son visa")
         return etat(await un(vid))
 
     @r.post("/admin/voyage/{vid}/refuser")

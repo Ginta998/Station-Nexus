@@ -439,6 +439,52 @@ if atok:
     r=c.put("/api/creations/manga1",json=full,headers=A);g=c.get("/api/creations/manga1",headers=A).json()
     chk(f"Planches : enregistrer l'œuvre ne touche jamais aux pages ({r.status_code})",r.status_code==200 and len(g["chapters"][0]["planches"])==3 and "piege" not in g["chapters"][0]["planches"] and len(g["chapters"][1]["planches"])==3)
 
+# 34 le Voyage entre Stations : le visa vise une Station précise, le passeport est à soi, l'hôte bloque, l'image piégée ne passe pas
+async def mkvoy2(): await db.users.insert_one({"id":"w1","email":"w@b.fr","name":"Voyageur"})
+anyio.run(mkvoy2)
+W={"Authorization":f"Bearer {server._mint_token('w1','w@b.fr')}"};VM={**V,**MI}
+import io as _io, base64 as _b64
+from PIL import Image as _Im
+_bf=_io.BytesIO();_Im.new("RGB",(900,600),(200,40,40)).save(_bf,"PNG");PNG="data:image/png;base64,"+_b64.b64encode(_bf.getvalue()).decode()
+j=c.get("/api/voyage/passeport",headers=W).json();chk("Voyage+ : le passeport a son numéro et sa matière par défaut",j.get("numero","").startswith("NX-") and j.get("matiere")=="lames")
+r=c.put("/api/voyage/passeport",json={"photo":"data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="},headers=W);chk(f"Voyage+ : une image SVG est refusée ({r.status_code})",r.status_code==422)
+r=c.put("/api/voyage/passeport",json={"photo":"data:image/png;base64,PHNjcmlwdD4="},headers=W);chk(f"Voyage+ : un faux PNG est refusé ({r.status_code})",r.status_code==422)
+r=c.put("/api/voyage/passeport",json={"matiere":"or-massif"},headers=W);chk(f"Voyage+ : une matière inventée est refusée ({r.status_code})",r.status_code==422)
+r=c.put("/api/voyage/passeport",json={"photo":PNG,"matiere":"cristal"},headers=W);j=c.get("/api/voyage/passeport",headers=W).json()
+chk(f"Voyage+ : la photo est réduite et réécrite en JPEG ({r.status_code})",r.status_code==200 and j["photo"].startswith("data:image/jpeg") and j["matiere"]=="cristal")
+chk("Voyage+ : le passeport d'un autre ne montre pas ta photo",c.get("/api/voyage/passeport",headers=V).json().get("photo")=="")
+r=c.post("/api/voyage/demande?station=nulle-part",json={"niveau":"regard","duree":"7j"},headers=W);chk(f"Voyage+ : une Station inconnue ne prend pas de demande ({r.status_code})",r.status_code==404)
+r=c.post("/api/voyage/demande?station=../x",json={"niveau":"regard","duree":"7j"},headers=W);chk(f"Voyage+ : une adresse de Station piégée est refusée ({r.status_code})",r.status_code==422)
+if atok:
+    r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"notes","duree":"7j"},headers=W);chk(f"Voyage+ : guichet fermé chez Mira tant qu'elle ne l'ouvre pas ({r.status_code})",r.status_code==403)
+    r=c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=W|MI);chk(f"Voyage+ : un voyageur n'ouvre pas le guichet de Mira ({r.status_code})",r.status_code==403)
+    c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=VM)
+    r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"notes","duree":"7j","message":"Salut"},headers=V);chk(f"Voyage+ : Mira ne demande pas de visa chez elle, même depuis ailleurs ({r.status_code})",r.status_code==400)
+    r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"notes","duree":"7j","message":"Salut"},headers=W);wid=r.json().get("id");chk(f"Voyage+ : la demande part vers Mira depuis une autre Station ({r.status_code})",r.status_code==200)
+    chk("Voyage+ : la demande arrive chez Mira",any(x["id"]==wid for x in c.get("/api/admin/voyage",headers=VM).json()["visas"]))
+    chk("Voyage+ : la demande n'arrive pas chez Brichel",not any(x["id"]==wid for x in c.get("/api/admin/voyage",headers=A).json()["visas"]))
+    r=c.post(f"/api/admin/voyage/{wid}/accepter",json={},headers=A);chk(f"Voyage+ : Brichel ne valide pas un visa de chez Mira ({r.status_code})",r.status_code==404)
+    r=c.post(f"/api/admin/voyage/{wid}/accepter",json={},headers=VM);chk(f"Voyage+ : Mira valide chez elle ({r.status_code})",r.status_code==200)
+    r=c.get("/api/voyage/atelier?station=mira-okonkwo",headers=W);chk(f"Voyage+ : avec le visa, l'Atelier de Mira s'ouvre ({r.status_code})",r.status_code==200)
+    r=c.get("/api/voyage/atelier",headers=W);chk(f"Voyage+ : le visa de Mira n'ouvre pas l'Atelier de Brichel ({r.status_code})",r.status_code==403)
+    j=c.get("/api/admin/voyage",headers=VM).json();chk("Voyage+ : Mira voit ce que le voyageur a consulté",any(x["user_id"]=="w1" and "Atelier" in x["t"] for x in j.get("journal",[])))
+    chk("Voyage+ : Brichel ne voit pas le journal de Mira",not any(x.get("user_id")=="w1" for x in c.get("/api/admin/voyage",headers=A).json().get("journal",[])))
+    j=c.get("/api/voyage/passeport",headers=W).json();chk("Voyage+ : le sceau de Mira est dans le passeport",any(x["station"]=="mira-okonkwo" for x in j["sceaux"]) and j["visas"].get("mira-okonkwo",{}).get("statut")=="actif")
+    j=c.get("/api/voyage/destinations",headers=W).json();chk("Voyage+ : les départs montrent le guichet ouvert de Mira",any(x["slug"]=="mira-okonkwo" and x["guichet"] for x in j))
+    chk("Voyage+ : les départs ne montrent jamais les propriétaires","proprietaires" not in str(j) and "v@b.fr" not in str(j))
+    chk("Voyage+ : Mira voit sa Station marquée « chez toi »",any(x["slug"]=="mira-okonkwo" and x["chez_toi"] for x in c.get("/api/voyage/destinations",headers=V).json()))
+    r=c.put("/api/admin/voyage-arrivee",json={"style":"<script>"},headers=VM);chk(f"Voyage+ : une animation inventée est refusée ({r.status_code})",r.status_code==422)
+    r=c.put("/api/admin/voyage-arrivee",json={"style":"pinceau"},headers=W|MI);chk(f"Voyage+ : un voyageur ne change pas l'arrivée de Mira ({r.status_code})",r.status_code==403)
+    c.put("/api/admin/voyage-arrivee",json={"style":"pinceau"},headers=VM);chk("Voyage+ : Mira choisit son animation d'arrivée",c.get("/api/voyage/ouvert?station=mira-okonkwo").json().get("arrivee")=="pinceau")
+    r=c.post(f"/api/admin/voyage/{wid}/bloquer",headers=A);chk(f"Voyage+ : Brichel ne bloque pas chez Mira ({r.status_code})",r.status_code==404)
+    c.post(f"/api/admin/voyage/{wid}/bloquer",headers=VM)
+    r=c.get("/api/voyage/atelier?station=mira-okonkwo",headers=W);chk(f"Voyage+ : bloqué, l'Atelier se ferme aussitôt ({r.status_code})",r.status_code==403)
+    r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"regard","duree":"24h"},headers=W);chk(f"Voyage+ : bloqué, ses demandes n'arrivent plus ({r.status_code})",r.status_code==403)
+    c.delete("/api/admin/voyage-bloques/w1",headers=VM)
+    r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"regard","duree":"24h"},headers=W);chk(f"Voyage+ : débloqué, il peut redemander ({r.status_code})",r.status_code==200)
+    c.post("/api/voyage/annuler?station=mira-okonkwo",headers=W);j=c.get("/api/voyage/moi?station=mira-okonkwo",headers=W).json()
+    chk("Voyage+ : le voyageur retire sa demande",j["visas"][0]["statut"]=="annule")
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

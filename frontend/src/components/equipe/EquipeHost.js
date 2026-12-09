@@ -19,7 +19,7 @@ import "@/components/equipe/equipe.css";
 // L'Équipe Nexus dans la Station, à la place de Bunny : la même icône en bas à droite ; on la touche, elle parle.
 // Inès, la conservatrice, accueille partout dans la Station ; ce qu'elle dit dépend de qui écoute
 // (le créateur de la Station, ou un visiteur : jamais de reproche ni de conseil de gestion à un visiteur).
-const HIDE = ["/salon", "/atelier", "/marketplace", "/essai", "/beta/", "/tour"];
+const HIDE = ["/salon", "/atelier", "/marketplace", "/essai", "/beta/", "/tour", "/voyage"]; // au terminal du Voyage, Rei tient déjà le micro;
 const whoOf = () => "ines"; // Inès, la conservatrice, accueille sur toute la Station (Rei travaille dans l'Atelier)
 
 // Paramètres › Équipe : « Elles parlent d'elles-mêmes ». Coupé, la bulle ne s'ouvre plus seule (bonjour, annonces) ; le bouton marche toujours.

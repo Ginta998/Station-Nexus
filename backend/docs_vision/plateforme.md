@@ -19,6 +19,13 @@ Aujourd'hui, le code est fait pour **une** Station : une base de données, un r�
 - **Ouvrir une Station** : `POST /api/admin/stations` (fiche + adresses des propriétaires, qui doivent avoir un compte).
 - **Les tests de fuite** : 16 attaques simulées entre deux Stations (lecture, écriture, rôles, tour, configuration d'Atelier, Station inconnue).
 
+## Fait en 1.7.5 : le Voyage entre Stations
+- **Un compte = un passeport** : la collection `passeports` est commune à la plateforme (photo, couverture, matière). Les sceaux sont les visas reçus, dans toutes les Stations.
+- **Le visa vise une Station** : les routes du voyageur prennent `?station=slug` (vérifiée au registre) et tout se passe dans le cloisonnement de cette Station. Le voyageur demande, attend, visite depuis n'importe quelle Station.
+- **Les départs** (`/api/voyage/destinations`) : les Stations ouvertes, leur guichet, leur animation d'arrivée, et « chez toi » (sans jamais montrer les propriétaires).
+- **L'hôte** : journal des visiteurs, blocage, animation d'arrivée.
+- **La visite se fait dans le terminal** tant que les adresses par Station ne répondent pas (DNS en joker). Ensuite : la carte d'embarquement deviendra un billet à usage unique (deux minutes, une seule Station) qui ouvre la vraie Station visitée, à sa propre adresse, sans se reconnecter.
+
 ## Ce qu'il reste à faire, dans l'ordre
 1. **Les tâches de fond par Station** : envois programmés, rappels et nettoyages tournent aujourd'hui pour la première Station seulement.
 2. **Le DNS en joker** (`*.stationexus.store`) et son certificat, chez l'hébergeur ; puis l'ouverture d'une Station depuis la tour.
