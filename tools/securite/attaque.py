@@ -267,7 +267,7 @@ r=c.get("/api/admin/vision/docs",headers={"Authorization":f"Bearer {tok}"});chk(
 r=c.get("/api/admin/vision/docs");chk(f"les documents de la Vision sont fermés sans compte ({r.status_code})",r.status_code in (401,403))
 r=c.put("/api/admin/vision/docs/bible",json={"texte":"x"},headers={"Authorization":f"Bearer {tok}"});chk(f"un document de la Vision ne se réécrit pas sans être admin ({r.status_code})",r.status_code==403)
 if atok:
-    j=c.get("/api/admin/vision/docs",headers=A).json();chk("la tour donne les vingt et un documents de la Vision",isinstance(j,list) and len(j)==21 and all(d.get("texte") for d in j))
+    j=c.get("/api/admin/vision/docs",headers=A).json();chk("la tour donne les vingt-deux documents de la Vision",isinstance(j,list) and len(j)==22 and all(d.get("texte") for d in j))
     r=c.put("/api/admin/vision/docs/..%2Fserver",json={"texte":"x"},headers=A);chk(f"un document inconnu (chemin piégé) est refusé ({r.status_code})",r.status_code==404)
     j=c.get("/api/admin/tour",headers=A).json();chk("la tour de contrôle donne le tableau de bord",j.get("comptes",0)>=1 and "oeuvres" in j)
     j=c.get("/api/admin/tour/comptes?q=majeur",headers=A).json();chk("recherche de comptes, sans mot de passe ni secret",j.get("total")==1 and "password" not in str(j) and "totp_secret" not in str(j))

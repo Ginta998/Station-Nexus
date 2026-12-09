@@ -111,7 +111,7 @@ export const INES_VISITEUR = {
       choices: [{ me: "Et les gens, dehors ?", go: "vides" }, { me: "Je comprends.", go: "menu" }] },
     vides: { expr: "inquiete", say: "⟨Tu¦Vous⟩ en ⟨as¦avez⟩ croisé, peut-être. Des gens qui regardent une affiche sans s'y arrêter. Qui disent « c'est bien » de tout, du même ton.\n*un temps*\nIls ne sont pas méchants. On leur a retiré quelque chose.", next: "vides2" },
     vides2: { expr: "sourire", say: "Parfois, l'un d'eux entre ici. Il reste longtemps devant une œuvre.\nEt en partant, il fredonne.\n*elle reprend sa plume*\nC'est pour ces jours-là que je reste.", next: "menu" },
-    equipe: { expr: "sourire", say: "Non. Sayuri garde les portes, Rei fait tourner les machines, Élise invente les outils et Mina fait découvrir les Stations. Moi, je garde les œuvres. Chacune son étage.",
+    equipe: { expr: "sourire", say: "Non. Sayuri garde la Station, Rei fait tourner les machines, Élise invente les outils et Mina fait découvrir les Stations. Moi, je garde les œuvres. Chacune son étage.",
       choices: [{ me: "Et Mina ?", go: "mina" }, { me: "Et Rei ?", go: "rei" }, { me: "D'accord.", go: "menu" }] },
     mina: { expr: "serieuse", say: "Mina. *elle soupire* Elle étiquette mes étiquettes. Elle redresse un cadre au milieu d'une phrase. Elle vouvoie Rei, qu'elle connaît depuis l'enfance.\n*un temps*\nEt c'est elle qui fait venir les visiteurs jusqu'ici. Sans elle, mes salles seraient vides. Ne le lui ⟨répète¦répétez⟩ pas. Elle ferait encadrer la phrase.", next: "menu" },
     rei: { expr: "sourire", say: "Rei lit en cachette les œuvres de toutes les Stations. Elle croit que je ne le sais pas. Je lui prête des livres, et je fais semblant de la croire quand elle dit les avoir finis.", next: "menu" },
@@ -125,7 +125,7 @@ export const INES_VISITEUR = {
     l_elise: { expr: "sourire", say: "Le jeudi. Le thé noir, très fort.\nC'est la seule à qui je montre ce que j'écris. Elle fait semblant de croire que ce n'est pas de moi. C'est une forme de délicatesse rare.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "C'est beau.", go: "menu" }] },
     l_rei: { expr: "sourire", say: "Rei ne finit jamais les livres que je lui prête. Elle huile mes vitrines sans demander, et jamais sur l'étiquette.\n*le coin de sa bouche bouge*\nElle est plus douée qu'elle ne le croit.", next: "l_rei2" },
     l_rei2: { expr: "inquiete", say: "*elle tourne une page par le coin, sans la lire*\nIl y a des choses que je sais sur sa famille. Je ne les dis pas.\nCe n'est pas à moi.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Je comprends.", go: "menu" }] },
-    l_sayuri: { expr: "serieuse", say: "Deux gardiennes. Elle protège les portes, moi les noms.\nNous ne sommes pas toujours d'accord. Elle voudrait masquer d'abord ; je voudrais prévenir d'abord. Nous finissons par trouver. Longtemps après.", next: "l_sayuri2" },
+    l_sayuri: { expr: "serieuse", say: "Deux gardiennes. Elle protège la Station, moi les noms.\nNous ne sommes pas toujours d'accord. Elle voudrait masquer d'abord ; je voudrais prévenir d'abord. Nous finissons par trouver. Longtemps après.", next: "l_sayuri2" },
     l_sayuri2: { expr: "neutre", say: "Elle ne dort pas assez. Je le lui ai dit une fois. Elle m'a répondu « j'ai entendu, Inès », depuis l'autre bout de la salle.\nJe crois que c'était un merci.", choices: [{ me: "Et les autres ?", go: "liens" }, { me: "Merci, Inès.", go: "menu" }] },
 
     sortie: { expr: "heureuse",

@@ -1,6 +1,7 @@
 import { incursionActive } from "@/lib/incursionEtat";
 import { ENVAHIT, AFFRONTE, RIPOSTE, CONSIGNE, CRAINT_COURT } from "@/data/equipe/rature";
 import { EQUIPE } from "@/data/equipe";
+import { palier, auPalier } from "@/data/equipe/incursions";
 import { mem, memSave } from "@/components/equipe/memoire";
 
 // Quand un Effaceur est là et qu'on ouvre la bulle de l'une d'elles, il y entre d'abord.
@@ -13,8 +14,10 @@ export function envahir(who, script, ctx) {
   if (m.incB && m.incB.k === k && (m.incB.w || []).includes(who)) return script;
   m.incB = { k, w: [...((m.incB && m.incB.k === k && m.incB.w) || []), who] }; memSave(m);
   const e = inc.ennemi; const x = { surnom: EQUIPE[e]?.nom || "", craintCourt: CRAINT_COURT[e] || "créer" };
-  const aff = (AFFRONTE[who] && (AFFRONTE[who][e] || AFFRONTE[who]._)) || "";
-  const rip = (RIPOSTE[e] && (RIPOSTE[e][who] || RIPOSTE[e]._)) || "…";
+  // les paliers : [1re incursion, 2e, 3e et suivantes] ; rien du passé n'est dit avant la quête qui le révèle
+  const p = palier(m, inc.id), nom = (t) => String(t || "").replace(/\{nom\}/g, (ctx && (ctx.pseudo || ctx.nom)) || "toi");
+  const aff = auPalier((AFFRONTE[who] && (AFFRONTE[who][e] || AFFRONTE[who]._)) || "", p);
+  const rip = nom(auPalier((RIPOSTE[e] && (RIPOSTE[e][who] || RIPOSTE[e]._)) || "…", p));
   const start0 = script.start;
   return {
     ...script,

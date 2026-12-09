@@ -154,9 +154,9 @@
         c: { who: "mina", expr: "serieuse", say: "*La voix de Mina revient d'un coup, très nette.*\n« Non. Ce n'est jamais trop. Une Station qu'on ne visite pas s'éteint, et c'est elle qui en profite. » *un temps* Pardon. Je vous montre trois Stations au hasard. Ce sera vous qui choisirez.", next: "d" },
         d: { who: "mina", expr: "neutre", say: "*Mina redresse sa veste. Ses mains tremblent un tout petit peu.*\nVesper. La Collectionneuse. Elle range les gens comme moi je range les étiquettes. *un temps* Allez voir une Station que vous ne connaissez pas. C'est ce qu'elle déteste le plus.", next: "@start" },
       } },
-      { id: "bg_nemor_shop", titre: "L'ancien directeur", ton: "mystere", host: "elise", where: ["shop"], nodes: {
+      { id: "bg_nemor_shop", titre: "Le client sans couleur", ton: "mystere", host: "elise", where: ["shop"], nodes: {
         a: { who: "archiviste", expr: "neutre", say: "*Un bruit de tampon sur le comptoir. Une voix d'employé, polie, sans couleur.*\nBonjour, Élise. Référence 4011-B. Vous fabriquez toujours des outils qui gardent les noms. Inefficace. Coûteux. Non conforme.", next: "b" },
-        b: { who: "elise", expr: "serieuse", say: "*Élise pose sa tasse. Elle ne hausse pas la voix.*\nNemor. Les machines qu'on a construites ensemble ont tout mangé et n'ont rien créé. Celles-ci rendent du temps. *à toi, sans le quitter des yeux :* Achète ce que tu veux, ou rien. Mais regarde-les bien : elles portent ton nom.", next: "c" },
+        b: { who: "elise", expr: "serieuse", say: "*Élise pose sa tasse. Elle ne hausse pas la voix.*\nIci, les outils rendent du temps. Ils ne prennent rien. *à toi, sans le quitter des yeux :* Achète ce que tu veux, ou rien. Mais regarde-les bien : elles portent ton nom.", next: "c" },
         c: { who: "archiviste", expr: "neutre", say: "Question pour le client. Ces outils vous aident à créer. Mais à créer quoi, que cent mille autres n'ont pas déjà fait ? *un temps* Classé.", choices: [
           { me: "Quelque chose qui est à moi.", go: "d" },
           { me: "Je ne sais pas encore. C'est justement pour ça.", go: "d" },

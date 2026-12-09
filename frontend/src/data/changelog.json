@@ -1,6 +1,28 @@
 {
- "version": "1.8.1",
+ "version": "1.8.2",
  "patches": [
+  {
+   "v": "1.8.2",
+   "date": "2026-12-09",
+   "title": "Les Effaceurs font peur",
+   "groups": {
+    "Nouveau": [
+     "Chaque incursion montre ce qu'il te prend, en ce moment, avec un compteur : tes visiteurs (Lazare), tes heures (Vesper), tes crédits (Nemor), les voix (Silence), ta signature (Blanc-Seing). Ça baisse si tu attends, ça remonte à chaque geste.",
+     "Lazare ne fait plus de trou noir : la Station devient grise, puis des fils noirs montent des bords, de plus en plus épais, jusqu'au noir.",
+     "Les paliers : leurs répliques changent à la 1re, à la 2e et à partir de la 3e incursion. D'abord ce qu'ils font, puis des indices. Les révélations restent dans les quêtes.",
+     "Ils connaissent ton nom, et le disent. Quand on les repousse, ils ont un dernier mot avant la fille de l'Équipe."
+    ],
+    "Changé": [
+     "Lazare a peur du jugement : il te cache pour te protéger. Plus de portes : on le chasse en se montrant, exprès. Son event devient « Le noir qui monte », son débat « Pourquoi tu veux qu'on te regarde ? ».",
+     "Les filles parlent court pendant une incursion, sans tutoriel. Plus de révélations directes dans les bulles (« Maître », « Maman », « Tu étais devant Lumen ») : des indices, selon le palier.",
+     "Le débat de Blanc-Seing sur son nom et celui de Silence sur la douleur n'arrivent qu'après les avoir repoussés.",
+     "Vision : un nouveau document, « Les Effaceurs — désirs, peurs, failles »."
+    ],
+    "Sécurité": [
+     "Rien de nouveau côté serveur. Passe d'attaque : 337 / 337."
+    ]
+   }
+  },
   {
    "v": "1.8.1",
    "date": "2026-12-09",

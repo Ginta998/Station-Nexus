@@ -1,9 +1,12 @@
 // Les incursions des Effaceurs : une visite en solo, à une heure donnée, dans la Station de l'artiste.
-// Ils ont faim. Ils aspirent les noms, la couleur et le temps (les heures passées à créer). Ce qu'ils avalent ne reste pas :
-// sans manger, ils s'effaceraient eux-mêmes. Si on tend l'oreille, on les entend rire et pleurer en même temps.
-// Pendant l'incursion, la couleur s'en va petit à petit. Seuls l'artiste (et, plus tard, ceux qui font la chasse avec lui)
-// voient la décoloration : un visiteur voit la Station normale, toujours.
-// On chasse un Effaceur en créant, et chacun ne craint qu'une sorte de geste (sa faiblesse, dans le lore).
+// Chacun a un désir, une peur profonde et une faille (docs_vision/effaceurs-refonte.md) : il croit te protéger, à sa manière.
+// La menace se voit : pendant qu'il est là, il prend quelque chose de réel, avec un compteur (prend) : tes visiteurs, tes heures,
+// tes crédits, ta signature. Ils savent des choses sur toi ({nom} = ton nom). Ils ne se présentent jamais.
+// Le mystère se dévoile par paliers : arrive, parle, pique et repousse sont des listes [1re incursion, 2e, 3e et suivantes]
+// (m.incN = combien de fois on l'a déjà repoussé). Les incursions ne révèlent jamais le passé : seulement ce qu'ils font, puis des indices.
+// Les vraies révélations sont dans les quêtes. Une incursion ne dit que ce que ses quêtes préalables ont déjà révélé.
+// Elles, dans l'urgence, parlent court et avec émotion ; c'est le panneau qui montre quoi faire.
+// Seul l'artiste (et, plus tard, ceux qui font la chasse avec lui) voit l'incursion : un visiteur voit la Station normale, toujours.
 // Une incursion ne vient qu'après la quête où on a rencontré l'Effaceur, une fois par jour au plus, et une seule par jour en tout.
 // Leurs noms d'Effaceurs (Vesper, Nemor, Lazare, Silence, Blanc-Seing) sont dans data/equipe/index.js ; l'Ordre et le but dans rature.js.
 //
@@ -13,7 +16,7 @@
 //   nom       = un personnage, un lieu, un univers : un nom écrit à la main
 //   oeuvre    = une œuvre publiée ou modifiée dans la Station (avec son crédit)
 //   image     = une image envoyée (un dessin, une planche)
-//   porte     = une lettre, une annonce, une page du journal : une porte ouverte vers les autres
+//   porte     = une lettre, une annonce, une page du journal : se montrer aux autres, exprès (la clé garde son ancien nom)
 const fini = (m, id) => (m.q || {})[id] === "fin";
 
 export const GESTES = {
@@ -24,48 +27,92 @@ export const GESTES = {
   porte: "une lettre, une annonce, une page de journal",
 };
 
+// le palier : 0 = première incursion, 1 = deuxième, 2 = troisième et suivantes
+export const palier = (m, id) => Math.min(2, ((m && m.incN) || {})[id] || 0);
+export const auPalier = (v, p) => (Array.isArray(v) ? v[Math.min(p, v.length - 1)] : v);
+
 export const INCURSIONS = [
+  // Vesper : la peur de l'oubli. Elle veut que rien ne se perde, alors elle met tes heures sous cloche.
   { id: "collectionneuse", ennemi: "collectionneuse", miroir: "mina", elle: true, lieu: "Marketplace",
     quand: { jours: [6, 0], h: [10, 19] }, horaire: "le week-end, de 10 h à 19 h, quand la Station reçoit",
     besoin: (m) => fini(m, "collectionneuse"),
-    craint: ["brouillon"], faiblesse: "Le temps donné pour rien. Elle mange les heures qu'on abandonne : ouvre un brouillon, une esquisse, une note pas finie. Une heure passée à créer sans compter, elle ne peut pas l'avaler.",
-    arrive: { who: "mina", say: "*La voix de Mina, très basse.* Ne ⟨l'écoute¦l'écoutez⟩ pas. Vesper. La Collectionneuse. Elle va ⟨te¦vous⟩ dire que ⟨tu n'as¦vous n'avez⟩ pas le temps, qu'il faut finir, ranger, arrêter ce qui traîne. Chaque heure qu'on lui laisse, elle la met dans une vitrine. Et elle la mange. *un temps* Je connais ce geste. C'est le mien, en pire." },
-    parle: "Tu n'as pas le temps pour ce brouillon. Donne-le-moi. Je te le garde. *Elle inspire, longuement, et l'horloge de la Station retarde d'une heure.*",
-    pique: "*Elle tend la main vers le brouillon. Ses doigts se referment sur rien.* Pas fini… pas fini… *Un rire. Ou un sanglot. Les deux.*",
-    repousse: { who: "mina", say: "Elle est partie. *un silence sur la ligne* ⟨Tu as¦Vous avez⟩ laissé du désordre partout. C'était exactement ce qu'il fallait. Ne ⟨le répète¦le répétez⟩ pas à Inès." } },
+    prend: { lab: "Heures de création", de: 14, f: (x) => x + " h", zero: "figées" },
+    craint: ["brouillon"], faiblesse: "Du temps donné pour rien : un brouillon, une esquisse, une note pas finie. Elle ne sait pas quoi en faire.",
+    arrive: [{ who: "mina", say: "Les horloges se sont arrêtées. ⟨Tes¦Vos⟩ heures partent. Un brouillon. Vite." },
+      { who: "mina", say: "Elle est revenue. Elle a mis une étiquette sur la cloche. *Un temps.* Un brouillon, vite." },
+      { who: "mina", say: "*Très bas.* Pas maintenant, les questions. Un brouillon. Vite." }],
+    parle: ["Mardi, 23 h 12. Vous avez ouvert ce chapitre, et refermé sans écrire. Je l'ai gardé pour vous. Sous verre.", "Quatorze heures contre votre tranquillité. C'est un bon prix. Je repasse toujours, vous savez.", "Vous rangez si mal, {nom}. Je range si bien. *Elle tapote une étiquette jaunie.* Elle aussi rangeait mal."],
+    pique: "*Elle tend la main vers le brouillon. Ses doigts se referment sur rien.* Pas fini… Pourquoi le garder, s'il n'est pas fini ?",
+    repousse: [{ who: "mina", say: "Les horloges repartent. Tes heures sont là. *Elle souffle.* ⟨Tu as¦Vous avez⟩ laissé du désordre partout. C'était exactement ce qu'il fallait." },
+      { who: "mina", say: "Partie. *Elle regarde l'endroit où était la cloche.* L'étiquette est restée. Je la range. Non. Je la laisse." },
+      { who: "mina", say: "Partie. *un long silence* Merci. Ne ⟨me demande¦me demandez⟩ pas pour l'étiquette. Pas encore." }] },
+  // Nemor : la peur du chaos. Il archive tout « sans auteur » ; il récite, rien ne l'interrompt. (Son passé est révélé dans la quête « L'Archiviste ».)
   { id: "archiviste", ennemi: "archiviste", miroir: "elise", lieu: "Atelier",
     quand: { jours: [1, 3], h: [20, 24] }, horaire: "le lundi et le mercredi, de 20 h à minuit, l'heure des registres",
     besoin: (m) => fini(m, "archiviste"),
-    craint: ["oeuvre", "nom"], faiblesse: "Les noms écrits en entier. Il les classe, puis il les avale. Enregistre une œuvre avec son crédit, écris un nom : un nom signé ne passe pas dans sa gorge.",
-    arrive: { who: "elise", say: "Mes capteurs perdent les noms, un par un. On dirait une respiration. C'est Nemor, mon ancien directeur : il lit chaque nom à voix haute, puis il l'inspire. ⟨Signe¦Signez⟩ quelque chose. Vite, et en entier. Un nom qu'il a avalé, personne ne l'a jamais revu." },
-    parle: "Un nom, c'est une cible. Donnez-le-moi. *Sa bouche s'ouvre comme une fente de registre.* Vous verrez. Après, plus rien ne fait mal. Plus rien du tout.",
-    pique: "*Il aspire. Le nom ne vient pas. Il tousse, longtemps, et dans sa toux on entend rire quelqu'un qui pleure.* Celui-là tient. Pourquoi est-ce qu'il tient ?",
-    repousse: { who: "elise", say: "Plus aucune perte dans mes relevés. *Elle souffle.* Il était mon directeur. Il avait un nom, avant. Je ne m'en souviens plus. C'est ça qu'ils font : même nous, on oublie qui ils étaient. Ce soir, ⟨tes¦vos⟩ noms sont restés." } },
-  { id: "chapeau", ennemi: "chapeau", miroir: "sayuri", lieu: "Les portes",
-    quand: { h: [23, 3] }, horaire: "la nuit, de 23 h à 3 h, quand les portes dorment",
+    prend: { lab: "Crédits", de: 8, zero: "archivés" },
+    craint: ["oeuvre", "nom"], faiblesse: "Les noms écrits en entier : une œuvre enregistrée avec son crédit, un nom écrit. Il ne classe pas un nom signé.",
+    arrive: [{ who: "elise", say: "Tes crédits deviennent « auteur : illisible ». Un par un. Signe. En entier." },
+      { who: "elise", say: "Il est revenu avec un registre neuf. ⟨Signe¦Signez⟩. En entier." },
+      { who: "elise", say: "*Elle ne dit pas son nom. Elle ne le dit jamais.* ⟨Signe¦Signez⟩, s'il ⟨te¦vous⟩ plaît." }],
+    parle: ["Article 1. {nom}. Dernière création : il y a neuf jours. Statut : en voie d'archivage.", "Article 7. Une interruption. Notée. Article 8. Procédons.", "Article 12. Élise. *un temps* Statut : inchangé. Procédons."],
+    pique: "*Il lit le nom. Il le relit. Il ne trouve pas de case.* Non conforme. Non conforme.",
+    repousse: [{ who: "elise", say: "Plus aucune perte dans mes relevés. Tes noms sont restés. Il reviendra avec un autre registre." },
+      { who: "elise", say: "Parti. *Elle referme un vieux registre qu'elle relisait.* Rien. Une vieille habitude." },
+      { who: "elise", say: "Il a dit mon prénom. *un temps* Il ne le disait jamais, avant. Tes noms sont restés." }] },
+  // Lazare : la peur du jugement. Il te protège en te rendant invisible : tes visiteurs tombent à zéro, ta Station se ferme,
+  // tout devient gris, puis des fils noirs montent, de plus en plus épais. On le chasse en se montrant, exprès.
+  { id: "chapeau", ennemi: "chapeau", miroir: "sayuri", lieu: "La vitrine",
+    quand: { h: [23, 3] }, horaire: "la nuit, de 23 h à 3 h, quand personne ne regarde",
     besoin: (m) => fini(m, "nom_gratte"),
-    craint: ["porte", "oeuvre"], faiblesse: "Les portes ouvertes. Il mange les regards : ce que les visiteurs ressentent devant une œuvre. Partage, envoie une lettre, écris une page du journal : un regard qu'on donne exprès, il ne peut pas le prendre.",
-    arrive: { who: "sayuri", say: "Quelqu'un teste les serrures. Une par une, sans bruit. Lazare. Il a été Sentinelle, avant. Là où il passe, les visiteurs regardent ⟨tes¦vos⟩ œuvres et ne ressentent plus rien. Il boit leurs regards. *Elle allume tous les écrans.* Il ne force pas une porte ouverte. Ouvre-les, toi." },
-    parle: "*Sous le bord du chapeau, pas de visage. Juste un souffle qui tire.* Toutes les portes cèdent. Même celles qu’on tient trois jours, seule. À la fin.",
-    pique: "*Il s'arrête devant la porte grande ouverte. Il ne comprend pas. Un rire mouillé, sous le chapeau. Puis plus rien.*",
-    repousse: { who: "sayuri", say: "Parti. Il a regardé la porte ouverte longtemps, puis il est reparti par où il était venu. *un temps* Il voulait qu'une porte tienne. Ce soir, elle a tenu." } },
+    prend: { lab: "Visiteurs", de: 12, zero: "fermée" },
+    craint: ["porte", "oeuvre"], faiblesse: "Un regard donné exprès : partage une œuvre, envoie une lettre, écris une page du journal. Montre-toi.",
+    arrive: [{ who: "sayuri", say: "Tes visiteurs disparaissent. Il te cache. Montre-toi. Maintenant." },
+      { who: "sayuri", say: "*Elle regarde la plaque rayée sur son manteau. Elle ne dit rien.* Montre-toi. Vite." },
+      { who: "sayuri", say: "Le noir monte. Ne me demande rien. Montre-toi." }],
+    parle: ["Douze personnes ont vu ta page aujourd'hui, {nom}. Douze juges. *Un temps.* Je ferme.", "Quelqu'un a regardé ta page trois secondes. Sans rien dire. Tu sais ce que ça veut dire.", "Une autre aussi voulait qu'on la voie. Ça ne l'a pas sauvée."],
+    pique: "*Il recule d'un pas, sous le chapeau. Il ne regarde pas l'œuvre. Il ne peut pas.* Pourquoi tu te montres… exprès ?",
+    repousse: [{ who: "sayuri", say: "Ta Station est rouverte. … Ne me demande pas qui c'était. Pas maintenant." },
+      { who: "sayuri", say: "Rouverte. *Elle pose la main sur la plaque de son manteau.* Pas maintenant." },
+      { who: "sayuri", say: "Rouverte. *un long silence* Un jour, je te raconterai. Pas ce soir." }] },
+  // Silence : la peur de la douleur. Il coud les voix pour que plus rien ne fasse mal. Il ne parle pas.
   { id: "relieur", ennemi: "relieur", miroir: "ines", lieu: "Alexandrie",
     quand: { jours: [4], h: [16, 20] }, horaire: "le jeudi, de 16 h à 20 h, pendant le thé de l'Équipe",
     besoin: (m) => fini(m, "carnet"),
-    craint: ["nom"], faiblesse: "Les noms écrits à la main. Il mange ce qu'on ressent en créant, la peine et la joie ensemble. Une fiche de personnage, un lieu, un univers, un crédit : un nom qu'on écrit soi-même lui brûle la bouche.",
-    arrive: { who: "ines", say: "Il est venu pendant le thé. Évidemment. Silence. Mon maître, avant. Ses lèvres sont cousues au fil de reliure, et il inspire à travers les points. Il prend ⟨ton¦votre⟩ nom au dos de chaque page, et tout ce que ⟨tu as¦vous avez⟩ ressenti en l'écrivant. ⟨Écris¦Écrivez⟩ des noms. Partout. À la main." },
-    parle: "*La voix passe entre les points de couture.* Je te soulage. Je prends la peine. *un temps* La joie vient avec. Je n'y peux rien. Elle vient toujours avec.",
-    pique: "*Il lâche son aiguille. Il pleure, et il rit, et le fil de sa bouche se tend.* Encore un nom… écrit à la main. Ça ne s'avale pas, ça.",
-    repousse: { who: "ines", say: "Il est reparti avec son aiguille. *Elle pose sa tasse.* Il croyait aider. Moi aussi, j'y ai cru, une fois. Le thé est froid. Je m'en fiche. ⟨Tu as¦Vous avez⟩ bien fait." } },
+    prend: { lab: "Voix", de: 5, zero: "cousues" },
+    craint: ["nom"], faiblesse: "Un nom écrit à la main : un personnage, un lieu, un univers. Une voix qui parle malgré la peine.",
+    arrive: [{ who: "ines", say: "*Le fil passe entre ses lèvres. Elle arrache le point.* Il coud nos voix. Écris. Vite." },
+      { who: "ines", say: "*Elle regarde le point de couture longtemps.* … Écris. Vite." },
+      { who: "ines", say: "Ce point-là… on me l'a appris. *Elle se tait.* Écris." }],
+    parle: ["*Il ne dit rien. Il coud. Un fil gris, d'une bulle à l'autre.*", "*Il pose une aiguille sur ta table. Puis il attend.*", "*Il tourne la page par le coin. Comme quelqu'un que tu connais.*"],
+    pique: "*Il lâche son aiguille. Le fil se tend, puis casse.*",
+    repousse: [{ who: "ines", say: "… J'ai cru que je ne parlerais plus jamais. *Elle pose sa tasse.* ⟨Tu as¦Vous avez⟩ bien fait." },
+      { who: "ines", say: "Il est reparti avec son aiguille. Le thé est froid. Je m'en fiche." },
+      { who: "ines", say: "Il a tourné la page par le coin. *un temps* Pas maintenant." }] },
+  // Blanc-Seing : la peur de n'être personne. La plus douce, la plus effrayante. Elle t'appelle par ton nom, prend ta signature,
+  // et ne part jamais vaincue : « À bientôt. »
   { id: "sans_signature", ennemi: "sans_signature", miroir: "rei", elle: true, lieu: "Toute la Station",
     quand: { jourDuMois: [1], dates: ["12-31"] }, horaire: "le premier de chaque mois et le 31 décembre, toute la journée",
     besoin: (m) => fini(m, "sans_couleur"),
-    craint: ["image", "oeuvre"], faiblesse: "Les dessins signés. Elle avale les noms des autres en espérant trouver le sien. Envoie un dessin, enregistre une œuvre : un dessin signé lui rend un souvenir au lieu de lui en prendre un.",
-    arrive: { who: "rei", say: "*La voix de Rei tremble dans l'oreillette.* Elle est là. Blanc-Seing. La première. Elle avale tous les noms qu'elle trouve, un par un, et chaque fois elle s'arrête, comme si elle goûtait. Elle cherche le sien. ⟨Dessine¦Dessinez⟩. S'il ⟨te¦vous⟩ plaît. Dessine." },
-    parle: "Je cherche un nom. Le mien. *Elle inspire, sous le voile, et tous les noms de la page pâlissent d'un coup.* Pas celui-là. Pas celui-là. Pas celui-là.",
-    pique: "*Elle s'approche du dessin. Elle le regarde comme on regarde une photo de famille.* …Je connais ce trait.",
-    repousse: { who: "rei", say: "*un long silence* Elle est partie. Elle a souri, je crois. Sous le voile. Une seconde. *Elle renifle.* Je vais faire du café. Beaucoup de sucre. Reste un peu, d'accord ?" } },
+    prend: { lab: "Ta signature", de: 100, f: (x) => x + " %" },
+    craint: ["image", "oeuvre"], faiblesse: "Un dessin signé, une œuvre enregistrée : un nom signé lui rend un souvenir au lieu de lui en prendre un.",
+    arrive: [{ who: "rei", say: "*La voix de Rei tremble.* Ton nom pâlit. Partout. Signe. S'il te plaît, signe." },
+      { who: "rei", say: "Elle fredonne. Pourquoi elle fredonne ? Signe. Vite." },
+      { who: "rei", say: "Elle a dit « Rei ». Comme si… *Elle se tait.* Signe." }],
+    parle: ["Bonsoir, {nom}. Viens avec nous. Tu n'auras plus jamais à signer.", "Tu as fini quelque chose, dimanche. C'est beau. Personne ne saura que c'est toi. *Elle fredonne.*", "Rei. *Elle le dit tout doucement, comme un mot qu'on goûte.* Rei dessine encore, la nuit ?"],
+    pique: "*Elle s'approche du dessin. Elle le regarde comme on regarde une photo.* Un nom… J'en avais un, moi aussi.",
+    repousse: [{ who: "rei", say: "Elle n'est pas partie. Elle attend. *Elle renifle.* Je fais du café. Reste un peu, d'accord ?" },
+      { who: "rei", say: "Elle a dit « à bientôt ». Elle le dit toujours. *un temps* Reste un peu." },
+      { who: "rei", say: "*un long silence* Elle a souri, sous le voile. Je crois. Reste, s'il te plaît." }] },
 ];
+// ses derniers mots, quand on l'a repoussé (dans la bulle de l'Effaceur, avant la fille)
+export const DERNIER = {
+  collectionneuse: "Je repasserai. Le temps travaille pour moi.",
+  archiviste: "Inventaire suspendu.",
+  chapeau: "Ils regarderont. Ils jugeront. Et moi, je serai là.",
+  relieur: "*Il range son aiguille. Il te regarde longtemps. Puis il s'en va.*",
+  sans_signature: "À bientôt, {nom}.",
+};
 
 // l'heure dans la fenêtre ? (h: [a, b[ ; si b < a, la fenêtre passe minuit)
 const dansHeures = (h, [a, b]) => (a <= b ? h >= a && h < b : h >= a || h < b);

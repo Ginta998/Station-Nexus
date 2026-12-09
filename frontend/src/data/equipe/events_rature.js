@@ -1,11 +1,13 @@
 // Les events avec les Effaceurs : ils passent, et l'Équipe réagit selon qui elle est et ce qu'elle a vécu.
-// Plus ou moins violents, plus ou moins mystérieux, et ils font agir la personne (créer, ouvrir une porte, regarder une œuvre, écrire un nom).
+// Plus ou moins violents, plus ou moins mystérieux, et ils font agir la personne (créer, se montrer, regarder une œuvre, écrire un nom).
 // Pour l'artiste : seulement après avoir rencontré l'Effaceur dans une quête. Pour le public : des traces, jamais d'horreur,
 // et le visiteur peut aider (un regard, un nom écrit dans le registre). Tout s'arrête si l'artiste coupe les Effaceurs (Paramètres › Équipe).
 // ton : "mystere" ou "violent" (affiché dans la tour, onglet Nouveautés).
 // Act « inc:venir:<id> » : l'Effaceur arrive pour de bon (une incursion commence). « nav:/… » : on y va.
 const fini = (m, id) => (m.q || {})[id] === "fin";
 const nuit = (c) => c.h >= 23 || c.h < 4;
+// les paliers : combien de fois on l'a déjà repoussé (les indices viennent petit à petit ; les révélations, dans les quêtes)
+const rep = (m, id) => ((m.incN || {})[id] || 0);
 
 export const EVENTS_RATURE = [
   // ================= pour l'artiste =================
@@ -29,19 +31,20 @@ export const EVENTS_RATURE = [
     ] },
     e: { who: "ines", expr: "neutre", say: "*Elle ne répond pas tout de suite.*\nÀ Alexandrie, il venait chercher les registres le soir. Il disait « pour les mettre à jour ». Le matin, il manquait toujours des noms. Personne ne s'en souvenait. Sauf moi. C'est pour ça que j'écris à la main.", next: "@start" },
   } },
-  { id: "r_lazare_portes", titre: "Quelqu'un teste les portes", ton: "violent", effaceur: "chapeau", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "nom_gratte"), if: nuit, nodes: {
-    a: { who: "sayuri", expr: "serieuse", say: "*L'oreillette crache un bruit de métal. Puis la voix de Sayuri, très basse, essoufflée.*\nLes portes du secteur trois. Toutes. Quelqu'un les essaie une par une. Il ne force pas. Il attend qu'elles cèdent.", next: "b" },
-    b: { who: "ines", expr: "inquiete", say: "*Un coup sourd, loin. Puis un autre. La lumière baisse d'un cran dans la salle.*\nSayuri, reculez. Vous m'entendez ? Ne restez pas devant.", next: "c" },
-    c: { who: "sayuri", expr: "serieuse", say: "Je ne recule pas. *Un temps. On entend son armure grincer à l'épaule.* C'est lui. Lazare. Il était devant Lumen. Il est devant ma porte. *Sa voix tremble, puis ne tremble plus.* Il ne force pas une porte ouverte. Ouvre-en une. Vite.", choices: [
+  // Lazare : la peur du jugement. Il ne force rien : il cache. La Station devient grise, des fils noirs montent des coins.
+  { id: "r_lazare_noir", titre: "Le noir qui monte", ton: "violent", effaceur: "chapeau", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "nom_gratte"), if: nuit, nodes: {
+    a: { who: "sayuri", expr: "serieuse", say: "*L'oreillette grésille. La voix de Sayuri, très basse.*\nLe registre des visiteurs se vide. Un nom, puis un autre. Personne n'est parti. Ils ne te voient plus, c'est tout.", next: "b" },
+    b: { who: "ines", expr: "inquiete", say: "*Les murs de la salle grisent. Aux coins, des fils noirs. Fins comme des cheveux. Puis plus épais. Ils avancent.*\nSayuri. Ils sont dans la salle.", next: "c" },
+    c: { who: "sayuri", expr: "serieuse", say: "Je sais. *On entend son armure grincer à l'épaule.* Il te cache. Il croit te protéger. *un temps* Montre-toi. Une page, une lettre, une œuvre. Exprès. Vite.", choices: [
       { me: "J'écris une page du journal.", act: "nav:/journal/nouveau", go: null },
       { me: "Qu'il vienne. On l'attend.", act: "inc:venir:chapeau", go: "d" },
     ] },
-    d: { who: "ines", expr: "serieuse", say: "*Inès pose sa plume. Elle se lève. Elle ne dit rien. Le froid entre par le bas de la porte.*", next: "@start" },
+    d: { who: "ines", expr: "serieuse", say: "*Inès pose sa plume. Elle se lève. Elle ne dit rien. Le noir mange le bas de la porte.*", next: "@start" },
   } },
   { id: "r_silence_fil", titre: "Le fil", ton: "violent", effaceur: "relieur", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "carnet"), nodes: {
     a: { who: "ines", expr: "neutre", say: "Je voulais ⟨te¦vous⟩ montrer la nouvelle fiche de la vitrine trois, elle est—", next: "b" },
     b: { who: "relieur", expr: "neutre", say: "*Un fil gris passe entre ses lèvres. D'un côté à l'autre. Un point. Puis un deuxième. Elle ne peut plus parler.*\nChut. Tu parles trop des autres, petite. Ça fait mal, à force.", next: "c" },
-    c: { who: "ines", expr: "serieuse", say: "*Inès attrape le fil. Elle tire. D'un coup. Ses lèvres saignent un peu. Elle ne regarde pas sa main.*\nPersonne. Ne me fait taire. *Elle respire.* Pas même vous, maître.", next: "d" },
+    c: { who: "ines", expr: "serieuse", say: "*Inès attrape le fil. Elle tire. D'un coup. Ses lèvres saignent un peu. Elle ne regarde pas sa main.*\nPersonne. Ne me fait taire. *Elle respire.* Pas même vous.", next: "d" },
     d: { who: "elise", expr: "inquiete", say: "*L'oreillette. Élise, la voix serrée.*\n« Inès. J'ai vu le pic sur mes capteurs. Tu es blessée ? »", next: "e" },
     e: { who: "ines", expr: "neutre", say: "Une égratignure. *Elle essuie sa bouche du revers de la main, et se tourne vers toi.* Écris un nom à la main. Un seul. Qu'il voie qu'on écrit encore.", choices: [
       { me: "J'écris un nom dans l'Atelier.", act: "nav:/atelier", go: null },
@@ -52,12 +55,12 @@ export const EVENTS_RATURE = [
   { id: "r_blanc_seing_voile", titre: "Le voile derrière la vitre", ton: "mystere", effaceur: "sans_signature", host: "rei", where: ["atelier"], createur: true, need: (m) => fini(m, "sans_couleur"), nodes: {
     a: { who: "rei", expr: "surprise", say: "*Rei se fige, une clé à la main. Derrière la vitre de l'Atelier, dans la coursive, une silhouette passe. Un long voile blanc, empesé. Elle ne marche pas. Elle avance.*", next: "b" },
     b: { who: "rei", expr: "inquiete", say: "*Sur l'établi, toutes les étiquettes écrites à la main pâlissent en même temps. Puis reviennent. Une seconde à peine.*\n…⟨T'as¦Vous avez⟩ vu ? Dis-moi que ⟨t'as¦vous avez⟩ vu.", next: "c" },
-    c: { who: "sans_signature", expr: "neutre", say: "*Derrière la vitre, la silhouette s'arrête. Elle tourne la tête vers l'établi. Vers les plans de Rei, tracés à l'encre.*\n…Je connais ce trait.", next: "d" },
+    c: { who: "sans_signature", expr: "neutre", say: "*Derrière la vitre, la silhouette s'arrête. Elle tourne la tête vers l'établi, vers les plans de Rei. Elle fredonne, très bas, quelques notes.*", next: "d" },
     d: { who: "rei", expr: "serieuse", say: "*Rei pose sa main à plat sur les plans, pour les cacher. Elle tremble. Elle ne les retire pas.*\nDessine. N'importe quoi. Et signe. Elle part quand elle voit un dessin signé. Je sais pas comment je le sais. Je le sais.", choices: [
       { me: "Je dessine et je signe.", act: "nav:/atelier", go: null },
-      { me: "Rei… tu la connais ?", go: "e" },
+      { me: "Rei… cet air, tu le connais ?", go: "e" },
     ] },
-    e: { who: "rei", expr: "inquiete", say: "*Rei ne répond pas tout de suite. Elle a les yeux pleins.*\nElle a dit qu'elle connaissait le trait. C'est celui de papa. *un temps* Et elle penche la tête comme Sayuri. Comme… *Elle range ses plans, très vite.* On travaille. S'il te plaît. On travaille.", next: "@start" },
+    e: { who: "rei", expr: "inquiete", say: "*Rei ne répond pas tout de suite.*\nJe sais pas. *un temps* Je sais pas d'où je le connais. *Elle range ses plans, très vite.* On travaille. S'il te plaît. On travaille.", next: "@start" },
   } },
   { id: "r_rei_soutes", titre: "Ce qui rit dans les Soutes", ton: "mystere", effaceur: "sans_couleur", host: "rei", where: ["atelier"], createur: true, need: (m) => fini(m, "archiviste"), nodes: {
     a: { who: "rei", expr: "neutre", say: "*Rei a l'oreille collée à la grille d'aération. Elle te fait signe de te taire.*\nÉcoute. Tout en bas. Dans les Soutes.", next: "b" },
@@ -130,7 +133,7 @@ export const EVENTS_RATURE = [
     f: { who: "elise", expr: "inquiete", say: "*L'oreillette crépite. Élise, très vite.*\n« Non, non, non. Ne le laisse pas finir sa phrase. ⟨Écris¦Écrivez⟩ ton nom. Maintenant. N'importe où. » *La fente se referme, d'un coup sec.*", next: "g" },
     g: { who: "ines", expr: "serieuse", say: "*Inès reprend sa plume. Elle écrit, gros, en haut de la page, le nom de ta Station.*\nIl reviendra avec d'autres chiffres. Il a toujours d'autres chiffres. Nous, on a des noms.", next: "@start" },
   } },
-  { id: "d_silence_douleur", titre: "« Je peux arrêter la douleur »", ton: "mystere", debat: true, effaceur: "relieur", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "carnet"), nodes: {
+  { id: "d_silence_douleur", titre: "« Je peux arrêter la douleur »", ton: "mystere", debat: true, effaceur: "relieur", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "carnet") && rep(m, "relieur") >= 1, nodes: {
     a: { who: "relieur", expr: "neutre", say: "*La voix passe entre des points de couture. Elle est douce. Elle a l'air de vouloir du bien.*\nTu as mal quand tu crées, n'est-ce pas. Personne ne lit. Personne ne répond. Tu publies dans le vide. Je peux arrêter ça. Il suffit de ne plus signer. Sans nom, plus rien ne te touche.", choices: [
       { me: "Et la joie, elle part aussi ?", go: "b" },
       { me: "J'ai mal, oui. Je continue quand même.", go: "c", act: "eq:deb:relieur:tient" },
@@ -139,20 +142,20 @@ export const EVENTS_RATURE = [
     b: { who: "relieur", expr: "neutre", say: "*Un long silence. Le fil se tend.*\n…Oui. La joie vient avec. Elle vient toujours avec. *Il rit, ou il pleure.* Je n'ai jamais trouvé comment n'enlever que la peine.", next: "e" },
     c: { who: "relieur", expr: "neutre", say: "Quand même. *Il répète.* Quand même. C'est ce que disait une petite, à Alexandrie. Elle tournait les pages par le coin. *Sa voix se casse.* Je l'ai perdue de vue.", next: "e" },
     d: { who: "ines", expr: "serieuse", say: "*Inès se réveille d'un coup, comme d'un mauvais rêve. Elle pose la main à plat sur son registre.*\nC'est faux. *Elle tourne le registre vers toi : des dates, des noms, des visites.* Ça, ce sont les gens qui sont venus. Qui ont lu. Il ment avec douceur. C'est sa spécialité.", next: "e" },
-    e: { who: "ines", expr: "neutre", say: "*Inès ⟨te¦vous⟩ regarde.*\nIl était mon maître. Il croyait soulager. *un temps* Écrire fait mal, parfois. On écrit quand même. C'est le « quand même » qui compte.", next: "@start" },
+    e: { who: "ines", expr: "neutre", say: "*Inès ⟨te¦vous⟩ regarde. Elle ne dit rien de lui.*\nÉcrire fait mal, parfois. On écrit quand même. C'est le « quand même » qui compte.", next: "@start" },
   } },
   { id: "d_lazare_question", titre: "Une seule question", ton: "mystere", debat: true, effaceur: "chapeau", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "nom_gratte"), if: nuit, nodes: {
-    a: { who: "chapeau", expr: "neutre", say: "*Il ne dit rien pendant longtemps. Un bord de chapeau, pas de visage. Puis une seule question, à voix basse.*\nPourquoi ta porte est-elle ouverte ?", choices: [
-      { me: "Pour que les gens entrent.", go: "b" },
-      { me: "Parce qu'une porte fermée, c'est une Station éteinte.", go: "c", act: "eq:deb:chapeau:tient" },
-      { me: "Elle ne l'est pas. Plus maintenant.", go: "d", act: "eq:deb:chapeau:cede" },
+    a: { who: "chapeau", expr: "neutre", say: "*Il ne dit rien pendant longtemps. Un bord de chapeau, pas de visage. Il ne te regarde pas. Puis une seule question, à voix basse.*\nPourquoi tu veux qu'on te regarde ?", choices: [
+      { me: "Pour que les gens voient ce que je fais.", go: "b" },
+      { me: "Une œuvre que personne ne voit n'existe pas.", go: "c", act: "eq:deb:chapeau:tient" },
+      { me: "Je ne sais plus. Peut-être que je ne veux pas.", go: "d", act: "eq:deb:chapeau:cede" },
     ] },
-    b: { who: "chapeau", expr: "neutre", say: "*Un temps.*\nN'importe qui peut entrer. *un temps* Même moi.", next: "e" },
-    c: { who: "chapeau", expr: "neutre", say: "*Il penche la tête. Quelque chose se souvient, sous le chapeau.*\nUne femme disait ça. Devant Lumen. Elle a tenu trois jours. *un rire mouillé* Je n'ai jamais compris pourquoi.", next: "e" },
-    d: { who: "chapeau", expr: "neutre", say: "*Il touche le bord de son chapeau, poliment.*\nAlors j'attendrai. Toutes les portes finissent par s'ouvrir.", next: "e" },
-    e: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès. Sayuri, à peine audible.*\n« Il est parti. *un temps* Il parle de ma mère comme d'une porte. » *La communication coupe.*", next: "@start" },
+    b: { who: "chapeau", expr: "neutre", say: "*Un temps.*\nIls verront. Ils jugeront. *un temps* Tout le monde juge.", next: "e" },
+    c: { who: "chapeau", expr: "neutre", say: "*Il penche la tête. Il ne te regarde toujours pas.*\nExister. *Il répète le mot comme une brûlure.* Ça fait mal, d'exister devant eux.", next: "e" },
+    d: { who: "chapeau", expr: "neutre", say: "*Il touche le bord de son chapeau, poliment.*\nAlors je te cache. Personne ne te trouvera. *Les coins de la bulle noircissent, très lentement.*", next: "e" },
+    e: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès. Sayuri, à peine audible.*\n« Il est parti. *un temps* Ne lui dis jamais que tu as peur d'être vu. C'est de ça qu'il se nourrit. » *La communication coupe.*", next: "@start" },
   } },
-  { id: "d_blanc_seing_nom", titre: "« Ça fait quoi, d'avoir un nom ? »", ton: "mystere", debat: true, effaceur: "sans_signature", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "sans_couleur"), nodes: {
+  { id: "d_blanc_seing_nom", titre: "« Ça fait quoi, d'avoir un nom ? »", ton: "mystere", debat: true, effaceur: "sans_signature", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "sans_couleur") && rep(m, "sans_signature") >= 2, nodes: {
     a: { who: "sans_signature", expr: "neutre", say: "*Un voile blanc, empesé, dans l'encadrement de la porte. Elle ne s'approche pas. Elle demande, comme une enfant.*\nComment tu t'appelles ?", choices: [
       { me: "Je lui dis mon nom.", go: "b" },
       { me: "Pourquoi tu veux le savoir ?", go: "c" },
@@ -179,7 +182,7 @@ export const EVENTS_RATURE = [
       { me: "Non. Ma place est ici.", go: "c", act: "eq:deb:sans_signature:tient" },
       { me: "…Ce serait reposant, oui.", go: "d", act: "eq:deb:sans_signature:cede" },
     ] },
-    b: { who: "sans_signature", expr: "neutre", say: "*Un long silence. Le voile ne bouge plus.*\nHeureuse. *Elle répète le mot, comme une langue étrangère.* Je ne sais plus ce que c'est. Je sais seulement que je n'ai plus mal. *un temps* Il y avait deux petites filles, je crois. Non. Je ne crois pas.", next: "e" },
+    b: { who: "sans_signature", expr: "neutre", say: "*Un long silence. Le voile ne bouge plus.*\nHeureuse. *Elle répète le mot, comme une langue étrangère.* Je ne sais plus ce que c'est. Je sais seulement que je n'ai plus mal. *Elle fredonne trois notes, puis s'arrête.* Je ne sais plus d'où vient cet air.", next: "e" },
     c: { who: "sans_signature", expr: "neutre", say: "*Elle sourit. C'est pire que tout le reste.*\nIci. Avec elles. *Elle regarde vers la tour, vers l'Atelier, comme si elle voyait à travers les murs.* Elles partiront. Tout le monde part. Nous, nous restons. Je t'attendrai à la porte.", next: "e" },
     d: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès explose. Sayuri. Elle ne crie jamais. Elle crie.*\n« NON. Ne la suis pas. Ne lui réponds plus. *Sa voix se brise.* C'est comme ça qu'elle les prend. Elle ne force personne. Elle attend qu'on soit fatigué. »", next: "e" },
     e: { who: "ines", expr: "serieuse", say: "*La bulle reprend sa couleur, d'un coup. Inès a la main posée à plat sur son registre, les jointures blanches.*\nElle commande aux autres sans jamais élever la voix. C'est la plus dangereuse. *un temps* Allez créer quelque chose. N'importe quoi. Et demain, revenez. Chaque fois que vous revenez, elle a un peu moins de prise.", next: "@start" },

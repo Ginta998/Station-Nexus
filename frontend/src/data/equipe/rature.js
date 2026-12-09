@@ -11,7 +11,13 @@
 // Leur but commun : l'Œuvre Grise. Avaler toutes les œuvres du Nexus et n'en faire qu'une, infinie, que personne n'a faite,
 // qui parle avec toutes les voix et n'en a aucune. Qui la regarde se vide un peu. Chacun, au fond, en veut autre chose :
 //   Blanc-Seing veut y retrouver son nom ; Vesper, que plus rien ne se perde ; Nemor, un ordre parfait ;
-//   Lazare, une porte qui tienne enfin ; Silence, que plus personne n'ait mal ; Petit-Gris, sortir.
+//   Lazare, que plus personne ne soit jugé ; Silence, que plus personne n'ait mal ; Petit-Gris, sortir.
+// Et chacun a une peur profonde et une faille (docs_vision/effaceurs-refonte.md) :
+//   Blanc-Seing a peur de n'être personne (un nom signé la trouble) ; Vesper, de l'oubli (le temps donné pour rien la désarme) ;
+//   Nemor, du chaos (un nom signé ne se classe pas) ; Lazare, du regard des autres (un regard donné exprès le fait reculer) ;
+//   Silence, de la douleur (une voix qui parle malgré la peine) ; Petit-Gris, de rester gris (la couleur donnée exprès le nourrit).
+// Paliers : dans les bulles et les incursions, rien de leur passé n'est dit avant la quête qui le révèle. D'abord ce qu'ils font, puis des indices.
+// Les listes [a, b, c] ci-dessous sont des paliers (1re incursion, 2e, 3e et suivantes).
 //
 // Écriture : ils parlent bas, au présent, sans point d'exclamation. Ils ne menacent jamais directement : ils proposent.
 // Chacun a sa voix (vocabulaire, rythme, adresse) :
@@ -19,10 +25,11 @@
 //                  aucun nom est la meilleure chose qui soit. Maternelle malgré elle (rien à voir avec la douceur d'Élise : elle couve pour posséder) ; les autres se taisent quand elle parle.
 //   Vesper       : vouvoie ; phrases longues, caressantes, ménagères (ranger, garder, à l'abri, sous verre) ; ne finit jamais sur une menace ; toujours aimable.
 //   Nemor        : vouvoie ; langue de bureau (dossier, référence, conforme, classé, procédure) ; phrases courtes, numérotées, « Question. » ; chiffres ; aucun affect, sauf quand un mot l'accroche.
-//   Lazare       : tutoie ; presque rien : des fragments de trois à six mots, des « … » ; une seule question à la fois ; tout est porte, attente, nuit.
+//   Lazare       : tutoie ; presque rien : des fragments de trois à six mots, des « … » ; une seule question à la fois ; tout est regard, juges, cacher, noir.
+//                  Il ne regarde jamais personne : son visage reste sous le chapeau. Il croit protéger en cachant.
 //   Silence      : tutoie, « petite », « petit » ; chuchote ; vocabulaire de reliure (fil, point, cahier, couture, dos) ; phrases qui s'arrêtent net, comme cousues ; croit soulager.
 //   Petit-Gris   : tutoie, « toi-là » ; parle comme un enfant qui joue (compter, cache-cache, « on joue ? ») ; rit au mauvais moment ; il a faim, et il ne sait pas s'arrêter. Il n'est pas inoffensif parce qu'il est petit.
-// Elles, chacune avec son passé : Sayuri tient les portes (sa mère), Rei protège (son père), Élise se sent responsable (les réseaux),
+// Elles, chacune avec son passé : Sayuri garde la Station (sa mère), Rei protège (son père), Élise se sent responsable (les réseaux),
 // Inès se bat pour les noms (Alexandrie), Mina contrôle (Opale).
 
 export const ORDRE = "l'Ordre du Black Gate";
@@ -32,7 +39,7 @@ export const BUT = "l'Œuvre Grise";
 export const ENVAHIT = {
   collectionneuse: "*La bulle se fige. Le texte s'arrête au milieu d'un mot, sous une cloche de verre.*\nPardon. Vous parliez. Je garde cette conversation, elle est si jolie comme ça. Vous n'avez pas le temps de la finir, de toute façon.",
   archiviste: "*Les lettres de la bulle se mettent en rang, puis disparaissent une à une dans une fente, avec un bruit de tampon.*\nNom. Nom. Nom. Classé. *un souffle* Ne vous dérangez pas pour moi.",
-  chapeau: "*La bulle s'assombrit par un coin, comme une porte qu'on entrouvre sur rien. Un bord de chapeau. Pas de visage.*\n…",
+  chapeau: "*La bulle se grise. Des fils noirs partent des coins, fins, puis épais, et mangent les lettres une à une. Un bord de chapeau. Pas de visage.*\nPersonne ne lit ça. Tant mieux.",
   relieur: "*Un fil gris traverse la bulle, d'un bord à l'autre. Il recoud la dernière réplique. Elle ne se lit plus.*\nChut. Ça ira mieux sans.",
   sans_signature: "*Toute la bulle pâlit. Un long voile blanc entre par le bord, empesé, immobile. Les noms que la bulle contenait se décollent et montent vers elle, comme de la fumée.*\nPas celui-là. Pas celui-là. *Elle s'arrête sur un nom. Elle le goûte.* …Non plus.",
 };
@@ -40,13 +47,13 @@ export const ENVAHIT = {
 // ce qu'elle lui répond (ou lui fait), selon qui elle est et ce qu'elle a vécu. Sinon, sa réaction habituelle.
 export const AFFRONTE = {
   sayuri: {
-    _: (x) => `*Sayuri se lève. Elle se met entre toi et lui, sans y penser, comme sa mère.*\nTu n'as rien à faire ici, ${x.surnom}. Cette porte est gardée.`,
-    chapeau: "*Sayuri ne bouge pas. Sa main serre la plaque de l'armure, là où il y a la marque.*\nJe sais qui tu es. Tu étais devant Lumen. Elle a tenu trois jours. *un temps* Moi, je tiens aussi longtemps qu'il faut.",
-    sans_signature: "*Sayuri ne respire plus. Cette façon de pencher la tête, sous le voile. La marque sur l'épaule, là où l'armure frottait.*\n…Maman. *Sa voix casse. Elle se reprend, la main sur la plaque.* Dehors. S'il te plaît. Dehors.",
+    _: (x) => `*Sayuri se lève. Elle se met entre toi et lui, sans y penser, comme sa mère.*\nTu n'as rien à faire ici, ${x.surnom}. Cette Station est gardée.`,
+    chapeau: ["*Sayuri se met devant toi. Sa main serre la plaque de l'armure.*\nTu ne caches personne ici. Sors.", "*Elle regarde la plaque rayée, sur son manteau à lui. Elle se tait longtemps.*\n… Sors.", "*Sayuri ne bouge pas. Sa main serre la plaque, là où il y a la marque.*\nTu ne cacheras plus personne. Plus jamais. Sors."],
+    sans_signature: ["*Sayuri ne respire plus. Cette façon de pencher la tête, sous le voile.*\n… Dehors. S'il te plaît. Dehors.", "*Elle fredonne. Sayuri recule d'un pas, sans le vouloir.*\nArrête ça. Dehors.", "*Sayuri serre la plaque à s'en blanchir les doigts.*\nCette berceuse… *Sa voix casse. Elle se reprend.* Dehors."],
   },
   rei: {
     _: (x) => `*Rei attrape sa clé à molette. Ses mains tremblent un peu. Elle se met quand même devant toi.*\nNon non non. Pas dans mon Atelier. ${x.surnom}, tu repars par où t'es venu.`,
-    sans_signature: "*La clé tombe des mains de Rei. Elle ne la ramasse pas.*\nMaman ? *Personne ne répond.* Maman, c'est moi. Rei. La petite. Celle qui démontait tout. *Elle fait un pas. Un seul.*",
+    sans_signature: ["*La clé tombe des mains de Rei. Elle ne la ramasse pas. Elle ne bouge plus.*\nPourquoi elle me regarde comme ça ?", "*Rei ramasse sa clé. Ses mains tremblent.*\nElle fredonne. Je connais cet air. Je sais pas d'où.", "*La clé tombe.*\nElle a dit « Rei ». Comment elle connaît mon nom ? *Elle fait un pas. Un seul.*"],
     sans_couleur: "*Rei pose sa main sur son épaule, doucement.*\nHé. Toi, t'as le droit de rester. Mais tu manges rien ici, d'accord ? Tu dessines.",
   },
   elise: {
@@ -55,11 +62,11 @@ export const AFFRONTE = {
   },
   ines: {
     _: (x) => `*Inès ne recule pas d'un centimètre. Elle ouvre son registre, et écrit, à la main, gros, ton nom.*\nVous voulez des noms, ${x.surnom} ? Celui-là, il est écrit. Essayez de l'avaler.`,
-    relieur: "*Inès reconnaît le fil. Elle a appris à coudre avec ce fil.*\nMaître. *Elle déchire la couture d'un geste sec.* Vous m'avez appris à réparer les livres. Pas à les faire taire.",
+    relieur: ["*Un fil gris traverse la bulle. Inès le tranche d'un geste sec.*\nOn ne coud pas les bouches, ici.", "*Inès regarde le point de couture. Longtemps.*\n… Partez.", "*Inès déchire la couture.*\nCe point-là, on me l'a appris. Pas pour faire taire."],
   },
   mina: {
     _: (x) => `*Mina se redresse, impeccable, et parle très calmement. C'est quand elle est la plus en colère.*\n${x.surnom}. Vous n'êtes pas sur la liste des invités. Je vais devoir vous demander de partir.`,
-    collectionneuse: "*Mina regarde la cloche de verre posée sur sa phrase. Elle la reconnaît. Elle a la même manie, en plus petit.*\nOpale. Vous étiez à Opale, pendant mes deux jours de retard. *un temps* Ce n'était pas une perte. C'était vous.",
+    collectionneuse: ["*Mina regarde la cloche de verre posée sur sa phrase.*\nOn ne met pas les conversations sous verre. Partez.", "*Une étiquette pend à la cloche : « Opale ». Mina la lit. Elle ne dit rien.*\nPartez.", "*Mina lit l'étiquette, encore. Ses mains tremblent, un peu.*\nPas maintenant. Partez."],
   },
 };
 
@@ -67,9 +74,9 @@ export const AFFRONTE = {
 export const RIPOSTE = {
   collectionneuse: { _: "Je ne prends rien. Je garde. Vous me remercierez quand vous n'aurez plus le temps de rien.", mina: "Nous sommes pareilles, vous et moi. Vous rangez. Je range mieux." },
   archiviste: { _: "Un nom est une cible. Sans nom, personne ne vous copie. Je vous rends service.", elise: "Élise. Vous construisiez les plus belles machines. Revenez. On a tant à classer." },
-  chapeau: { _: "*Un rire très bas, mouillé, qui finit en sanglot. Puis rien.*", sayuri: "*Il penche la tête, comme pour mieux voir l'armure.* Elle est trop grande pour toi. Elle l'était pour elle aussi." },
-  relieur: { _: "Je prends la peine. Seulement la peine. *un temps* La joie vient avec. Je n'y peux rien.", ines: "Tu as gardé mes gestes, petite. Tu tournes encore les pages par le coin." },
-  sans_signature: { _: "Je cherche un nom. Le mien. *un temps* Je ne sais pas pourquoi je le cherche. Sans nom, on est tellement mieux. Tu verras.", rei: "*Elle regarde Rei, très longtemps, à travers le voile.* Je n'ai pas d'enfant. Je n'ai même pas de nom. *un temps* Pourquoi est-ce que tu pleures, toi ? *Elle pleure aussi. Elle ne sait pas pourquoi.*", sayuri: "*Elle regarde l'armure de Sayuri.* Cette armure est trop grande pour toi. *un temps* À qui l'as-tu prise ? *Elle rit, et quelque chose se brise dans le rire.*" },
+  chapeau: { _: "*Un rire très bas, mouillé.* Ils te regardent. Ils te jugent. Moi, je te cache.", sayuri: ["*Il penche la tête, sans la regarder.* Toi aussi, ils te regardent. Tu n'aimes pas ça.", "*Il touche la plaque rayée.* Je gardais, moi aussi. Mieux que toi.", "Une autre aussi voulait qu'on la voie. Ça ne l'a pas sauvée."] },
+  relieur: { _: "Je prends la peine. Seulement la peine. *un temps* La joie vient avec. Je n'y peux rien.", ines: ["Chut, petite. Ça ira mieux sans.", "*Il tourne la page par le coin.* Chut.", "Tu tournes encore les pages par le coin, petite."] },
+  sans_signature: { _: "Je cherche un nom. Le mien. *un temps* Je ne sais pas pourquoi je le cherche. Sans nom, on est tellement mieux. Tu verras.", rei: ["Chut, ma petite. Ce n'est pas à toi que je parle.", "*Elle fredonne, tout bas, en regardant Rei.* Tu dessines encore, la nuit ?", "*Elle regarde Rei, très longtemps, à travers le voile.* Je n'ai pas d'enfant. Je n'ai même pas de nom. *un temps* Pourquoi est-ce que tu pleures, toi ?"], sayuri: ["Tu as l'air fatiguée, ma grande. Tu devrais dormir.", "*Elle fredonne.* Tu connais cet air ? Moi non plus.", "*Elle regarde l'armure de Sayuri.* Elle est trop grande pour toi. *un temps* À qui l'as-tu prise ?"] },
 };
 
 // la consigne qu'elle te donne pour contre-attaquer, dans sa façon de parler
@@ -85,7 +92,7 @@ export const CONSIGNE = {
 export const CRAINT_COURT = {
   collectionneuse: "un brouillon, une esquisse, quelque chose de pas fini",
   archiviste: "un nom écrit en entier, une œuvre signée",
-  chapeau: "une porte ouverte : une lettre, une annonce, une page du journal",
+  chapeau: "te montrer exprès : partager une œuvre, une lettre, une page du journal",
   relieur: "un nom écrit à la main : un personnage, un lieu, un univers",
   sans_signature: "un dessin signé, une œuvre enregistrée",
 };
@@ -97,7 +104,7 @@ export const ABSENCE = "{j} jours sans vous, ici. Toutes ces heures, personne ne
 export const RAPPEL = {
   collectionneuse: "Bonsoir. La dernière fois, vous m'avez presque donné vos heures. *Elle soulève une cloche de verre, vide.* Je vous ai gardé une place.",
   archiviste: "Dossier rouvert. La dernière fois, vous m'avez donné raison. Procédons.",
-  chapeau: "… *Il touche le bord de son chapeau.* Ta porte. Tu l'avais fermée. Pour moi.",
+  chapeau: "… *Il touche le bord de son chapeau.* La dernière fois, tu t'es caché. Pour moi. *Des fils noirs reviennent, déjà, par les coins.*",
   relieur: "Tu m'as dit que personne ne te lisait. *Le fil se tend, doucement.* Je suis revenu t'en soulager.",
-  sans_signature: "Tu as dit que ce serait reposant. *Le voile s'incline.* Je suis venue te chercher.",
+  sans_signature: "Tu as dit que ce serait reposant, {nom}. *Le voile s'incline.* Je suis venue te chercher.",
 };

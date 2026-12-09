@@ -26,6 +26,7 @@ DOCS = [
     ("recit", "effaceurs", "Les Effaceurs — lore et incursions"),
     ("recit", "black-gate", "Black Gate — décisions et quêtes"),
     ("recit", "incursions-suite", "Incursions — la suite"),
+    ("recit", "effaceurs-refonte", "Les Effaceurs — désirs, peurs, failles"),
     ("recit", "equipe-presente", "L'Équipe présente — accueils et cinématiques"),
     ("outils", "manuscrit-formats", "Manuscrit — formats d'impression et scénario"),
     ("outils", "alexandrie-collage", "Alexandrie — guide du collage"),

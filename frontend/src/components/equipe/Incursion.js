@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { useLocation } from "react-router-dom";
 import { mem, memSave, adapt } from "@/components/equipe/memoire";
-import { INCURSIONS, GESTES, BESOIN, dansFenetre } from "@/data/equipe/incursions";
+import { INCURSIONS, GESTES, BESOIN, dansFenetre, palier, auPalier, DERNIER } from "@/data/equipe/incursions";
 import { ABSENCE, RAPPEL } from "@/data/equipe/rature";
 // Punk ne dit que « bip », et Sayuri le comprend toujours. Quand le Black Gate approche, ses bips se brouillent.
 const PUNK_BROUILLE = ["*Punk s'arrête net. Ses voyants clignotent dans le désordre.*\n« Bip… b-krr… biiiiip… zzt. »", "*Punk recule de deux roues.*\n« Bi… bi-bi-bi… krrrr. Bip ? »", "*Punk tourne sur lui-même, une fois.*\n« Bzzt. B… bip. Biiiiii— »"];
@@ -26,6 +26,13 @@ function Aspire({ t }) {
   useEffect(() => { const iv = setInterval(() => { const c = mots.map((w, i) => (/\S{3,}/.test(w) ? i : -1)).filter((i) => i >= 0); setK(c.length ? c[Math.floor(Math.random() * c.length)] : -1); }, 2600); return () => clearInterval(iv); }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
   return mots.map((w, i) => (i === k ? <span key={i + "-" + k} className="inc-asp">{w}</span> : w));
 }
+// les fils noirs de Lazare : des bords vers le centre, avec des branches (calculés une fois)
+const FILS = (() => { let s = 7; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280); const P = [];
+  for (let i = 0; i < 18; i++) { const k = i % 4, t = 0.08 + r() * 0.84; const [x0, y0] = k === 0 ? [t * 400, -10] : k === 1 ? [410, t * 300] : k === 2 ? [t * 400, 310] : [-10, t * 300];
+    const cx = 200 + (r() - 0.5) * 160, cy = 150 + (r() - 0.5) * 120; let d = `M${x0.toFixed(0)} ${y0.toFixed(0)}`, x = x0, y = y0;
+    for (let j = 1; j <= 4; j++) { const nx = x0 + ((cx - x0) * j) / 4 + (r() - 0.5) * 50, ny = y0 + ((cy - y0) * j) / 4 + (r() - 0.5) * 40; d += ` Q${((x + nx) / 2 + (r() - 0.5) * 40).toFixed(0)} ${((y + ny) / 2 + (r() - 0.5) * 40).toFixed(0)} ${nx.toFixed(0)} ${ny.toFixed(0)}`; x = nx; y = ny; }
+    P.push(d); }
+  return P; })();
 const jour = (d = new Date()) => d.toLocaleDateString("sv-SE");
 const coupe = () => { try { return localStorage.getItem("sx_incursions") === "off"; } catch (_) { return false; } };
 const force = () => { try { return sessionStorage.getItem("nx-inc-force") || ""; } catch (_) { return ""; } };
@@ -58,7 +65,7 @@ function absence(m) {
 }
 
 export default function Incursion() {
-  const { isAdmin: realAdmin } = useApp(); const { pathname } = useLocation(); // en mode visiteur (spectateur), rien : un visiteur ne voit jamais les Effaceurs
+  const { isAdmin: realAdmin, profile } = useApp(); const nr = useRef(""); nr.current = profile?.name || "toi"; const nomme = (t) => String(t || "").replace(/\{nom\}/g, nr.current); const { pathname } = useLocation(); // en mode visiteur (spectateur), rien : un visiteur ne voit jamais les Effaceurs
   const [x, setX] = useState(null); const [n, setN] = useState(0); const [ligne, setLigne] = useState(null); const [fin, setFin] = useState(false); const [ouvert, setOuvert] = useState(true);
   const last = useRef(0); const xr = useRef(null); xr.current = x; const t0 = useRef(Date.now()); const [stade, setStade] = useState(0);
   // façon SOMA : si personne ne réagit, ça monte. D'abord le froid, puis l'image se déchire, puis un trou noir s'ouvre et grandit.
@@ -90,12 +97,13 @@ export default function Incursion() {
       setX(i); setN(g); setFin(false); setOuvert(true);
       t0.current = Date.now(); setStade(0);
       const abs = m.incJ && m.incJ.id === i.id && m.incJ.abs;
-      const premiere = abs ? { who: i.ennemi, say: ABSENCE.replace("{j}", abs) } : cedes(m, i.ennemi) && RAPPEL[i.ennemi] ? { who: i.ennemi, say: RAPPEL[i.ennemi] } : { who: i.arrive.who, say: adapt(i.arrive.say, i.arrive.who, m), radio: true };
+      const p = palier(m, i.id), ar = auPalier(i.arrive, p);
+      const premiere = abs ? { who: i.ennemi, say: ABSENCE.replace("{j}", abs) } : cedes(m, i.ennemi) && RAPPEL[i.ennemi] ? { who: i.ennemi, say: nomme(RAPPEL[i.ennemi]) } : { who: ar.who, say: nomme(adapt(ar.say, ar.who, m)), radio: true };
       // l'alarme, c'est Punk : ses bips se brouillent, et Sayuri, qui le comprend toujours, ne le comprend plus
       setLigne({ who: "punk", say: PUNK_BROUILLE[Math.floor(Math.random() * PUNK_BROUILLE.length)], radio: true });
       setTimeout(() => { if (xr.current?.id === i.id) setLigne({ who: "sayuri", say: SAYURI_PERDUE[Math.floor(Math.random() * SAYURI_PERDUE.length)], radio: true }); }, 2600);
       setTimeout(() => { if (xr.current?.id === i.id) setLigne((l) => (l && (l.who === "sayuri" || l.who === "punk") ? premiere : l)); }, 6200);
-      playVoix(i.arrive.who, "blip", "", true); setTimeout(() => playVoix(i.ennemi, "aspire"), 900);
+      playVoix(ar.who, "blip", "", true); setTimeout(() => playVoix(i.ennemi, "aspire"), 900);
       // s'il y a une bulle de l'Équipe ouverte (ou si l'essai le demande), il y entre
       let ouvrir = !!document.querySelector(".eq-bulle"); try { if (sessionStorage.getItem("nx-inc-ouvrir") === "1") { sessionStorage.removeItem("nx-inc-ouvrir"); ouvrir = true; } } catch (_) { /* rien */ }
       if (ouvrir) setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 2600);
@@ -115,10 +123,12 @@ export default function Incursion() {
       m.incG = { id: x.id, n: k }; t0.current = Math.max(t0.current, Date.now() - (essaiRapide() ? 4000 : 45000));
       if (k >= B) {
         m.inc = { ...(m.inc || {}), [x.id]: jour() }; m.incN = { ...(m.incN || {}), [x.id]: ((m.incN || {})[x.id] || 0) + 1 }; memSave(m);
-        setN(k); setFin(true); setOuvert(true); setLigne({ who: x.repousse.who, say: adapt(x.repousse.say, x.repousse.who, m), radio: true });
+        const rp = auPalier(x.repousse, Math.min(2, m.incN[x.id] - 1)); // le palier de l'incursion qui vient de finir
+        setN(k); setFin(true); setOuvert(true); setLigne({ who: x.ennemi, say: nomme(DERNIER[x.id]) });
+        setTimeout(() => { if (xr.current?.id === x.id) setLigne({ who: rp.who, say: nomme(adapt(rp.say, rp.who, m)), radio: true }); }, 4200);
         playVoix("rei", "quete_fin"); setTimeout(() => setX(null), 14000);
         try { ["nx-inc-force", "nx-inc-vite"].forEach((k) => sessionStorage.removeItem(k)); } catch (_) { /* rien */ }
-      } else { memSave(m); setN(k); setOuvert(true); setLigne({ who: x.ennemi, say: x.pique }); playVoix(x.ennemi, "rit_pleure"); }
+      } else { memSave(m); setN(k); setOuvert(true); setLigne({ who: x.ennemi, say: nomme(auPalier(x.pique, palier(m, x.id))) }); playVoix(x.ennemi, "rit_pleure"); }
     };
     window.addEventListener("nx-geste", f); return () => window.removeEventListener("nx-geste", f);
   }, [x, fin]);
@@ -130,13 +140,19 @@ export default function Incursion() {
   if (!realAdmin || !x) return null;
   const B = mem().incBesoin || BESOIN; // 2 à 4 gestes selon la vie de la Station
   const couleur = fin ? 1 : n / B;
+  // ce qu'il te prend, en ce moment : ça baisse avec le temps (stade), ça remonte à chaque geste
+  const pr = x.prend, base = [0.55, 0.25, 0][stade] ?? 0, frac = fin ? 1 : Math.min(1, base + (1 - base) * (n / B));
+  const val = Math.round(pr.de * frac), valT = val === 0 && pr.zero ? pr.zero : pr.f ? pr.f(val) : String(val);
+  const pal = palier(mem(), x.id);
   const plusTard = () => { const m = mem(); m.incS = Date.now() + 3600e3; memSave(m); try { ["nx-inc-force", "nx-inc-test", "nx-inc-vite"].forEach((k) => sessionStorage.removeItem(k)); } catch (_) { /* rien */ } setX(null); };
   const ecouter = () => { playVoix(x.ennemi, "rit_pleure"); setLigne({ who: x.ennemi, say: "*Tu tends l'oreille. Sous le froid, quelqu'un rit. Quelqu'un pleure. C'est la même voix.* Ce qu'" + (x.elle ? "elle" : "il") + " avale ne reste pas. " + (x.elle ? "Elle" : "Il") + " a toujours faim. Et tous ceux qu'" + (x.elle ? "elle" : "il") + " vide finissent comme " + (x.elle ? "elle" : "lui") + "." }); };
   const qui = ligne && EQUIPE[ligne.who];
   return (<>
     {/* la décoloration : un voile qui désature tout ce qu'il y a dessous, sans toucher aux pages (et donc jamais chez un visiteur) */}
     <div className={"inc-voile" + (fin ? " fin" : " st" + stade)} style={{ "--inc-sat": 0.1 + 0.9 * couleur }} aria-hidden="true" />
-    {!fin && stade >= 2 && <div className="inc-trou" aria-hidden="true"><i /></div>}
+    {!fin && stade >= 2 && x.id !== "chapeau" && <div className="inc-trou" aria-hidden="true"><i /></div>}
+    {/* Lazare : pas de trou, des fils noirs qui montent des bords, de plus en plus épais, jusqu'au noir */}
+    {!fin && x.id === "chapeau" && <div className={"inc-fils st" + stade} aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">{FILS.map((d, i) => <path key={i} d={d} pathLength="1" style={{ "--i": i }} />)}</svg></div>}
     <aside className={"inc" + (fin ? " fin" : " st" + stade) + (ouvert ? "" : " mini")} role="status" aria-live="polite" data-testid="incursion">
       <button className="inc-face" onClick={() => setOuvert((o) => !o)} aria-label={ouvert ? "Réduire" : "Voir l'incursion"}>
         <span className="inc-f"><img src={faceUrl(x.ennemi)} alt="" /></span>
@@ -144,7 +160,8 @@ export default function Incursion() {
       {ouvert && <div className="inc-txt">
         <small className="inc-k"><img src={BLACKGATE_URL} alt="" />{fin ? "INCURSION REPOUSSÉE" : "BLACK GATE · INCURSION · " + x.lieu.toUpperCase()}</small>
         <b>{EQUIPE[x.ennemi]?.nom}</b>
-        {!fin && <span className="inc-parle">« {md(x.parle)} »</span>}
+        <span className={"inc-prend" + (fin ? " ok" : val === 0 ? " zero" : "")} data-testid="inc-prend"><small>{pr.lab}</small><b>{valT}</b></span>
+        {!fin && <span className="inc-parle">« {md(nomme(auPalier(x.parle, pal)))} »</span>}
         {ligne && <p className={ligne.radio ? "radio" : ""}>{ligne.radio && <em>◉ À L'OREILLETTE · {qui?.nom.split(" ")[0].toUpperCase()}</em>}{md(ligne.say)}</p>}
         {!fin && !ligne?.aide && <p className="inc-faible"><span>Ce qui {x.elle ? "la" : "le"} chasse</span>{x.faiblesse}</p>}
         <div className="inc-bar" aria-label={`Couleur rendue : ${Math.round(couleur * 100)} %`}><i style={{ width: `${couleur * 100}%` }} /><span>{fin ? "La couleur est revenue" : `${n} / ${B} gestes`}</span></div>
