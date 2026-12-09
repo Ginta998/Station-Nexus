@@ -31,15 +31,15 @@ export const EVENTS_RATURE = [
     ] },
     e: { who: "ines", expr: "neutre", say: "*Elle ne répond pas tout de suite.*\nÀ Alexandrie, il venait chercher les registres le soir. Il disait « pour les mettre à jour ». Le matin, il manquait toujours des noms. Personne ne s'en souvenait. Sauf moi. C'est pour ça que j'écris à la main.", next: "@start" },
   } },
-  // Lazare : la peur du jugement. Il ne force rien : il cache. La Station devient grise, des fils noirs montent des coins.
-  { id: "r_lazare_noir", titre: "Le noir qui monte", ton: "violent", effaceur: "chapeau", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "nom_gratte"), if: nuit, nodes: {
-    a: { who: "sayuri", expr: "serieuse", say: "*L'oreillette grésille. La voix de Sayuri, très basse.*\nLe registre des visiteurs se vide. Un nom, puis un autre. Personne n'est parti. Ils ne te voient plus, c'est tout.", next: "b" },
-    b: { who: "ines", expr: "inquiete", say: "*Les murs de la salle grisent. Aux coins, des fils noirs. Fins comme des cheveux. Puis plus épais. Ils avancent.*\nSayuri. Ils sont dans la salle.", next: "c" },
-    c: { who: "sayuri", expr: "serieuse", say: "Je sais. *On entend son armure grincer à l'épaule.* Il te cache. Il croit te protéger. *un temps* Montre-toi. Une page, une lettre, une œuvre. Exprès. Vite.", choices: [
-      { me: "J'écris une page du journal.", act: "nav:/journal/nouveau", go: null },
-      { me: "Qu'il vienne. On l'attend.", act: "inc:venir:chapeau", go: "d" },
+  // Petit-Gris : la peur d'être jugé. Il éteint tout : la Station devient grise, des fils noirs montent des coins.
+  { id: "r_petit_gris_noir", titre: "Le noir qui monte", ton: "violent", effaceur: "sans_couleur", host: "rei", where: ["atelier"], createur: true, need: (m) => fini(m, "sans_couleur"), nodes: {
+    a: { who: "rei", expr: "inquiete", say: "*Les couleurs de l'Atelier s'en vont, du bord vers le centre. Aux coins, des fils noirs. Fins comme des cheveux. Puis plus épais.*\nC'est lui. Il éteint tout.", next: "b" },
+    b: { who: "sans_couleur", expr: "neutre", say: "*Une petite voix, quelque part dans le noir.*\nChut. Si on éteint, personne voit tes dessins. Personne se moque. *un temps* Moi, on se moquait.", next: "c" },
+    c: { who: "rei", expr: "serieuse", say: "*Elle s'accroupit, à hauteur d'enfant, dans le noir.*\nOn se moque pas, ici. *à toi :* Dessine-le, lui. En couleur. Qu'il voie qu'on le voit.", choices: [
+      { me: "Je le dessine, en couleur.", act: "nav:/atelier", go: null },
+      { me: "Qu'il vienne. On l'attend.", act: "inc:venir:petit_gris", go: "d" },
     ] },
-    d: { who: "ines", expr: "serieuse", say: "*Inès pose sa plume. Elle se lève. Elle ne dit rien. Le noir mange le bas de la porte.*", next: "@start" },
+    d: { who: "rei", expr: "neutre", say: "*Rei pose une boîte de crayons par terre, ouverte, dans le noir. Elle attend.*", next: "@start" },
   } },
   { id: "r_silence_fil", titre: "Le fil", ton: "violent", effaceur: "relieur", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "carnet"), nodes: {
     a: { who: "ines", expr: "neutre", say: "Je voulais ⟨te¦vous⟩ montrer la nouvelle fiche de la vitrine trois, elle est—", next: "b" },
@@ -144,16 +144,16 @@ export const EVENTS_RATURE = [
     d: { who: "ines", expr: "serieuse", say: "*Inès se réveille d'un coup, comme d'un mauvais rêve. Elle pose la main à plat sur son registre.*\nC'est faux. *Elle tourne le registre vers toi : des dates, des noms, des visites.* Ça, ce sont les gens qui sont venus. Qui ont lu. Il ment avec douceur. C'est sa spécialité.", next: "e" },
     e: { who: "ines", expr: "neutre", say: "*Inès ⟨te¦vous⟩ regarde. Elle ne dit rien de lui.*\nÉcrire fait mal, parfois. On écrit quand même. C'est le « quand même » qui compte.", next: "@start" },
   } },
-  { id: "d_lazare_question", titre: "Une seule question", ton: "mystere", debat: true, effaceur: "chapeau", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "nom_gratte"), if: nuit, nodes: {
-    a: { who: "chapeau", expr: "neutre", say: "*Il ne dit rien pendant longtemps. Un bord de chapeau, pas de visage. Il ne te regarde pas. Puis une seule question, à voix basse.*\nPourquoi tu veux qu'on te regarde ?", choices: [
-      { me: "Pour que les gens voient ce que je fais.", go: "b" },
-      { me: "Une œuvre que personne ne voit n'existe pas.", go: "c", act: "eq:deb:chapeau:tient" },
-      { me: "Je ne sais plus. Peut-être que je ne veux pas.", go: "d", act: "eq:deb:chapeau:cede" },
+  { id: "d_lazare_question", titre: "« Es-tu légitime ? »", ton: "mystere", debat: true, effaceur: "chapeau", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "nom_gratte"), if: nuit, nodes: {
+    a: { who: "chapeau", expr: "neutre", say: "*La bulle s'éteint. Une seule lumière, au-dessus de toi. Un bord de chapeau, pas de visage. Sa voix est calme, presque gentille.*\nUne question. Es-tu légitime pour créer ?", choices: [
+      { me: "Personne n'a besoin de ta permission.", go: "b", act: "eq:deb:chapeau:tient" },
+      { me: "Je ne sais pas. Je crée quand même.", go: "c", act: "eq:deb:chapeau:tient" },
+      { me: "Non. Pas encore.", go: "d", act: "eq:deb:chapeau:cede" },
     ] },
-    b: { who: "chapeau", expr: "neutre", say: "*Un temps.*\nIls verront. Ils jugeront. *un temps* Tout le monde juge.", next: "e" },
-    c: { who: "chapeau", expr: "neutre", say: "*Il penche la tête. Il ne te regarde toujours pas.*\nExister. *Il répète le mot comme une brûlure.* Ça fait mal, d'exister devant eux.", next: "e" },
-    d: { who: "chapeau", expr: "neutre", say: "*Il touche le bord de son chapeau, poliment.*\nAlors je te cache. Personne ne te trouvera. *Les coins de la bulle noircissent, très lentement.*", next: "e" },
-    e: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès. Sayuri, à peine audible.*\n« Il est parti. *un temps* Ne lui dis jamais que tu as peur d'être vu. C'est de ça qu'il se nourrit. » *La communication coupe.*", next: "@start" },
+    b: { who: "chapeau", expr: "neutre", say: "*Un temps.*\nPersonne. *Il répète le mot, comme s'il le pesait.* Alors pourquoi tu as attendu que je te le demande ?", next: "e" },
+    c: { who: "chapeau", expr: "neutre", say: "*Il penche la tête.*\nQuand même. *un temps* C'est une meilleure réponse que tu ne crois.", next: "e" },
+    d: { who: "chapeau", expr: "neutre", say: "*Il touche le bord de son chapeau, poliment.*\nAlors attends. Je fermerai tes outils, le temps que tu le deviennes. *Quelque part, une serrure claque.*", next: "e" },
+    e: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès. Sayuri, à peine audible.*\n« Il est parti. *un temps* Je ne sais jamais s'il veut aider ou briser. Ne lui demande jamais la permission. » *La communication coupe.*", next: "@start" },
   } },
   { id: "d_blanc_seing_nom", titre: "« Ça fait quoi, d'avoir un nom ? »", ton: "mystere", debat: true, effaceur: "sans_signature", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "sans_couleur") && rep(m, "sans_signature") >= 2, nodes: {
     a: { who: "sans_signature", expr: "neutre", say: "*Un voile blanc, empesé, dans l'encadrement de la porte. Elle ne s'approche pas. Elle demande, comme une enfant.*\nComment tu t'appelles ?", choices: [

@@ -1,6 +1,26 @@
 {
- "version": "1.8.3",
+ "version": "1.9.0",
  "patches": [
+  {
+   "v": "1.9.0",
+   "date": "2026-12-09",
+   "title": "Les Effaceurs, chacun sa peur",
+   "groups": {
+    "Nouveau": [
+     "Petit-Gris a son incursion : un enfant qui a peur d'être jugé. La Station devient grise, puis les fils noirs montent. On ne le chasse pas : on le voit (un dessin, un mot, de la couleur). L'event « Le noir qui monte » est maintenant le sien.",
+     "Lazare ferme tes outils un à un (« Outils libres 6 / 6 ») tant que tu n'as pas répondu à sa question : es-tu légitime ? On le bat en créant sans attendre sa permission, ou en lui répondant."
+    ],
+    "Changé": [
+     "Nemor cherche la perfection, et pour lui la perfection, c'est le vide : il efface tes œuvres. On le bat avec un brouillon ou un croquis raté, montré exprès.",
+     "Vesper prend ton temps en te rassurant (« vous n'avez pas le temps, confiez-le-moi »). On la bat en prenant le temps de créer.",
+     "Silence s'en va en te regardant, longtemps. Le débat de Lazare devient « Es-tu légitime ? ».",
+     "Vision : le document « Les Effaceurs — désirs, peurs, failles » est réécrit (v2), avec les trois incursions de chacun."
+    ],
+    "Sécurité": [
+     "Rien de nouveau côté serveur. Passe d'attaque : 337 / 337."
+    ]
+   }
+  },
   {
    "v": "1.8.3",
    "date": "2026-12-09",

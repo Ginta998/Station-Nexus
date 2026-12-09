@@ -150,9 +150,9 @@ export default function Incursion() {
   return (<>
     {/* la décoloration : un voile qui désature tout ce qu'il y a dessous, sans toucher aux pages (et donc jamais chez un visiteur) */}
     <div className={"inc-voile" + (fin ? " fin" : " st" + stade)} style={{ "--inc-sat": 0.1 + 0.9 * couleur }} aria-hidden="true" />
-    {!fin && stade >= 2 && x.id !== "chapeau" && <div className="inc-trou" aria-hidden="true"><i /></div>}
-    {/* Lazare : pas de trou, des fils noirs qui montent des bords, de plus en plus épais, jusqu'au noir */}
-    {!fin && x.id === "chapeau" && <div className={"inc-fils st" + stade} aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">{FILS.map((d, i) => <path key={i} d={d} pathLength="1" style={{ "--i": i }} />)}</svg></div>}
+    {!fin && stade >= 2 && x.id !== "petit_gris" && <div className="inc-trou" aria-hidden="true"><i /></div>}
+    {/* Petit-Gris : pas de trou, des fils noirs qui montent des bords, de plus en plus épais, jusqu'au noir */}
+    {!fin && x.id === "petit_gris" && <div className={"inc-fils st" + stade} aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">{FILS.map((d, i) => <path key={i} d={d} pathLength="1" style={{ "--i": i }} />)}</svg></div>}
     <aside className={"inc" + (fin ? " fin" : " st" + stade) + (ouvert ? "" : " mini")} role="status" aria-live="polite" data-testid="incursion">
       <button className="inc-face" onClick={() => setOuvert((o) => !o)} aria-label={ouvert ? "Réduire" : "Voir l'incursion"}>
         <span className="inc-f"><img src={faceUrl(x.ennemi)} alt="" /></span>
