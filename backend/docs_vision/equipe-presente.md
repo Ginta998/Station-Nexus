@@ -51,10 +51,10 @@ Toutes rassemblées dans l'essai « Cinématiques » : https://claude.ai/artifac
 |---|---|
 | **Première œuvre publiée** | Rei pose la création, sous la forme de son objet (un livre pour un livre), seule sur l'étagère ; la lumière s'allume ; toute l'Équipe surgit pour la fêter (confettis, « Bravo ! ») ; puis elle prend sa place sur la carte. |
 | **Premier abonné** | Inès écrit le nom dans le Codex de la Station, à l'encre de lumière, le stylet suivant le trait ; la plaque se tourne : « N° 001 ». |
-| **Premier artefact installé** | Le labo d'Élise : Rei enclenche doucement le module de l'artefact dans le socle (« Doucement, Rei, il est fragile »), les anneaux s'éveillent, l'artefact se synchronise et part vers l'Atelier. |
+| **Premier artefact installé** | Le lecteur du Nexus Shop : Rei pousse la cartouche NX dans la fente (« Doucement, Rei, elle est fragile »), elle se verrouille, se lit, puis « Artefact actif » et son étiquette se révèle. |
 | **Incursion repoussée** | Une par Effaceur (voir « Incursions — la suite ») : son portrait 1-bit, son décor, sa façon de parler, l'arme ouverte sur place, la couleur qui revient, son dernier mot. |
 | **Visa accordé** | Le tampon frappe, un éclair holographique, le passeport se referme. |
-| **Un achat** (une commande numérique) | La boîte arrive et s'ouvre, l'œuvre monte et rejoint la bibliothèque, Mina signe le reçu. |
+| **Un achat** (une commande numérique) | Un coffret noir scellé de cire rouge. Mina brise le sceau comme une lootbox : roulement qui accélère, éclat de lumière, accord de révélation, rayons ; l'œuvre surgit, rejoint la bibliothèque, Mina signe le reçu. |
 | **Retour après une longue absence** | Ta Station, éteinte et poussiéreuse, reprend vie : l'enseigne, l'affiche, les rayons, les salles ; chaque fille revient à sa place, puis « Bon retour · 47 jours ». |
 | **Le voyage classique** et **le téléporteur** | Voir plus haut. |
 
