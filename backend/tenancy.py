@@ -26,6 +26,7 @@ GLOBALES = {
     "passeports",  # le passeport du Voyage : un par compte, valable partout
     "bannieres", "billets",  # l'affiche de chaque Station au registre ; les billets d'embarquement d'une Station à l'autre
     "legal_info", "tour_checklist",  # l'identité légale de la plateforme (une seule) ; la liste « À remplir » de la tour
+    "eq_retours",  # ce qu'on nous dit à travers l'Équipe (anonyme, compté par jour)
     "revenus", "finances_config", "finances_alertes",  # les revenus de la plateforme (toutes Stations), ses réglages et ses alertes
 }
 

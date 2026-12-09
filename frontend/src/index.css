@@ -3874,3 +3874,5 @@ body:has(.eqa [data-testid=eqa-bulle]) .at-arrive{display:none}
 .retour-essai button{display:flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:600 14px var(--font-body,inherit);padding:10px 14px;cursor:pointer;text-align:left}
 .retour-essai small{display:block;font-size:11px;font-weight:500;opacity:.85}
 .retour-essai .re-x{padding:10px 12px;border-left:1px solid rgba(255,255,255,.3)}
+/* le mode économe (lib/eco.js) : pas de flous de verre, pas de particules décoratives */
+html.eco *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

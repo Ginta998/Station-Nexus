@@ -1,8 +1,9 @@
+import { lent, eco } from "@/lib/eco";
 import { TYPES_QUETE } from "@/lib/questTypes";
 import { useMemo, useState } from "react";
 import Dialogue from "@/components/equipe/Dialogue";
 import Visage from "@/components/equipe/Visage";
-import { useQuest } from "@/components/equipe/memoire";
+import { useQuest, mem } from "@/components/equipe/memoire";
 import { EQUIPE } from "@/data/equipe";
 import { REI_ATELIER } from "@/data/equipe/rei";
 import "@/components/equipe/equipe.css";
@@ -14,7 +15,7 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
   const m = EQUIPE.rei; const [mood, setMood] = useState({ expr: "neutre", talking: false });
   const ms = useMemo(() => (at?.docs || at?.items || []).filter((d) => d?.fields?.kind === "manuscrit" || d?.type === "manuscrit").map((d) => d.title).find(Boolean) || "", [at]);
   const ctx = useMemo(() => ({
-    h: new Date().getHours(), pseudo,
+    h: new Date().getHours(), pseudo, lent: lent(), eco: eco(), vesper: ((mem().q || {}).collectionneuse === "fin"),
     taches: (at?.tasks || []).filter((t) => !t.done).length,
     inbox: (at?.inbox || []).length, ms,
   }), [at, pseudo, ms]);

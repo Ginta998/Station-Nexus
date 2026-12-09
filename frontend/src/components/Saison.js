@@ -1,3 +1,4 @@
+import { eco } from "@/lib/eco";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -18,7 +19,7 @@ const N = { neige: 46, halloween: 18, petales: 24, nouvel_an: 30 };
 export default function Saison() {
   const { pathname } = useLocation(); const [s, setS] = useState(saisonDuJour);
   useEffect(() => { const f = () => setS(saisonDuJour()); window.addEventListener("nx-saison", f); return () => window.removeEventListener("nx-saison", f); }, []);
-  let off = false; try { off = localStorage.getItem("sx_saisons") === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { /* rien */ }
+  let off = false; try { off = eco() || localStorage.getItem("sx_saisons") === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { /* rien */ }
   if (!s || off || /^\/(tour|nexus-shop)/.test(pathname)) return null;
   return (
     <div className={"saison saison-" + s} aria-hidden="true" data-testid="saison">

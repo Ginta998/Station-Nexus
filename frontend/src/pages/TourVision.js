@@ -122,7 +122,20 @@ function Pistes() {
   return <div className="tvi-pistes"><VisionView at={at} open={open} /></div>;
 }
 
-const VOLETS = [["boussole", "La Boussole"], ["pistes", "Les pistes"], ["docs", "Les documents"]];
+// ce qu'on nous dit à travers l'Équipe : les piques qui visent le site (« ton site rame »), anonymes, comptées (backend/retours_equipe.py)
+function Retours() {
+  const { data = [], isLoading } = useQuery({ queryKey: ["eq-retours"], queryFn: () => api.get("/admin/equipe/retours").then((r) => r.data) });
+  if (isLoading) return <p className="tvi-vide">Chargement…</p>;
+  return (
+    <div className="tvi-ret" data-testid="tvi-ret">
+      <p className="tvi-note">Quand quelqu'un répond une pique qui vise le site (« c'est peut-être ton site qui est mal optimisé »), elle remonte ici, anonyme. Soixante jours.</p>
+      {!data.length ? <p className="tvi-vide">Personne ne s'est plaint du site à l'Équipe. Pour l'instant.</p>
+        : <ul>{data.map((x) => <li key={x.k}><b>{x.n}</b><span>{x.texte}</span><small className="mono">{x.semaine} cette semaine</small></li>)}</ul>}
+    </div>
+  );
+}
+
+const VOLETS = [["boussole", "La Boussole"], ["pistes", "Les pistes"], ["docs", "Les documents"], ["retours", "Ce qu'on nous dit"]];
 export default function TourVision() {
   const [v, setV] = useState(() => { try { return localStorage.getItem("nx-tvi-volet") || "boussole"; } catch (_) { return "boussole"; } });
   const pick = (k) => { setV(k); try { localStorage.setItem("nx-tvi-volet", k); } catch (_) { /* rien */ } };
@@ -132,6 +145,7 @@ export default function TourVision() {
       {v === "boussole" && <Boussole />}
       {v === "pistes" && <Pistes />}
       {v === "docs" && <Documents />}
+      {v === "retours" && <Retours />}
     </div>
   );
 }

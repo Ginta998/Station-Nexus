@@ -1,3 +1,4 @@
+import { eco } from "@/lib/eco";
 import { useEffect, useRef } from "react";
 import "@/components/mouseFx.css";
 import { toCss } from "@/lib/uiScale";
@@ -114,7 +115,7 @@ function Eau() {
 }
 
 export default function MouseFx({ type, color = "#ffd98a" }) {
-  if (!type || type === "profondeur") return null;
+  if (!type || type === "profondeur" || eco()) return null;
   if (window.matchMedia?.("(prefers-reduced-motion:reduce)").matches && type !== "labo") return null;
   // au doigt, pas de pointeur qui survole : le halo et la lampe n'ont pas de sens (et coûtent pour rien)
   const coarse = window.matchMedia?.("(pointer:coarse)").matches;

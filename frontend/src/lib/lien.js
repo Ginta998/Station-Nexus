@@ -13,7 +13,8 @@ export function pointsLien(m, who) {
   const secrets = SECRETS.filter((s) => s.who === who && seen[s.id]).length;
   const q = (m && m.q) || {};
   const quetes = QUETES.filter((Q) => q[Q.id] === "fin" && (Q.steps || []).some((s) => s.who === who)).length;
-  return talks + secrets * 2 + quetes * 3;
+  const aff = ((m && m.aff) || {})[who] || 0; // les réponses qui lui ont plu (ou déplu)
+  return Math.max(0, talks + secrets * 2 + quetes * 3 + aff);
 }
 export function lienDe(m, who) {
   const p = Math.max(pointsLien(m, who), ((m && m.lienP) || {})[who] || 0); let n = 0;

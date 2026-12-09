@@ -82,6 +82,14 @@ export var ACCUEIL = {
   },
 };
 
+// la réponse piquante au « ça va ? » : chacune réagit à sa façon
+var PIQUE_CAVA = {
+  rei: { r: "*Elle se fige, vexée.* …Ok. Pardon de m'intéresser. *Elle reprend sa clé, un peu trop fort.*", lien: { rei: -1 } },
+  ines: { r: "*Un coin de sa bouche se lève.* Et ⟨tu réponds¦vous répondez⟩ à côté à chaque fois. Nous sommes quittes.", lien: { ines: 1 } },
+  sayuri: { r: "*Elle ne répond pas. Elle note quelque chose, et ne te le redemande pas.*", lien: { sayuri: -1 } },
+  elise: { r: "*Elle sourit, un peu blessée.* C'est vrai. Je m'inquiète trop. Je vais essayer de… non, je vais continuer, en fait.", lien: { elise: -1 } },
+  mina: { r: "C'est exact. C'est ce qu'on appelle la politesse. *Elle redresse une étiquette.*", lien: { mina: -1 } },
+};
 var CHOIX = [{ k: "bien", me: "Ça va bien, merci." }, { k: "bof", me: "Bof, pas terrible." }, { k: "fatigue", me: "Fatigué·e." }, { k: "passer", me: "Je préfère ne pas en parler." }];
 
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -104,7 +112,10 @@ export function choisirAccueil(who, info) {
   else if (Math.random() < 0.3) say = d === 1 ? pick(A.lundi) : d === 5 ? pick(A.vendredi) : d === 0 || d === 6 ? pick(A.weekend) : null;
   // la question : parfois seulement (une fois sur cinq), plus souvent après une longue absence
   var ask = Math.random() < (days >= 14 ? 0.6 : 0.2);
-  var q = ask ? { q: say && /\?\s*$/.test(say) ? "" : pick(A.cava.q), choix: CHOIX.map(function (c) { return { me: c.me, k: c.k, r: pick(A.cava[c.k]) }; }) } : null;
+  var choix = CHOIX.map(function (c) { return { me: c.me, k: c.k, r: pick(A.cava[c.k]) }; });
+  // de temps en temps, une réponse piquante est possible (une fois sur trois) ; elle froisse, sauf Inès, qui aime la franchise
+  if (ask && PIQUE_CAVA[who] && Math.random() < 0.34) { var P = PIQUE_CAVA[who]; choix.push({ me: "Tu me demandes ça à chaque fois.", k: "pique", r: P.r, lien: P.lien }); }
+  var q = ask ? { q: say && /\?\s*$/.test(say) ? "" : pick(A.cava.q), choix: choix } : null;
   if (!say && !q) return null;
   var fix = function (t) { return t ? t.replace(/\{qui\}/g, info.qui || "") : t; };
   return { say: fix(say), ask: q };

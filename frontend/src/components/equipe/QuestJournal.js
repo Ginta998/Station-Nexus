@@ -1,3 +1,4 @@
+import { humeur, MOT_HUMEUR } from "@/lib/affinite";
 import { setReglagesQuetes } from "@/components/equipe/memoire";
 import { TYPES_QUETE, typeDe } from "@/lib/questTypes";
 import { useEffect, useState } from "react";
@@ -38,10 +39,10 @@ export default function QuestJournal() {
         </details>
         <h3>LES LIENS</h3>
         <div className="qj-liens" data-testid="qj-liens">{["mina", "ines", "rei", "elise", "sayuri"].map((w) => { const L = lienDe(m, w); return (
-          <div key={w} className="qj-lien" style={{ "--qt": EQUIPE[w]?.couleur }}><img className="qj-face" src={faceUrl(w, L.n >= 3 ? "heureuse" : "sourire")} alt="" /><b>{EQUIPE[w]?.nom.split(" ")[0]}</b><span className="mono">{losanges(L.n)} {L.nom}</span>
+          <div key={w} className="qj-lien" style={{ "--qt": EQUIPE[w]?.couleur }}><img className="qj-face" src={faceUrl(w, L.n >= 3 ? "heureuse" : "sourire")} alt="" /><b>{EQUIPE[w]?.nom.split(" ")[0]}</b><span className="mono">{losanges(L.n)} {L.nom}{humeur(m, w) && <em className={"eq-hum " + humeur(m, w)}> · {MOT_HUMEUR[humeur(m, w)]}</em>}</span>
             <div className="qj-bar"><i style={{ width: `${Math.round(L.part * 100)}%` }} /></div>
             <small>{L.suivant ? `Encore ${L.prochain - L.points} avant « ${L.suivant} »` : "Le lien le plus fort"}</small></div>); })}</div>
-        <p className="qj-empty">Le lien grandit avec les conversations, les secrets et les quêtes finies avec elle. Plus il est fort, plus elle se confie.</p>
+        <p className="qj-empty">Le lien grandit avec les conversations, les secrets et les quêtes finies avec elle. Plus il est fort, plus elle se confie. Certaines réponses lui plaisent, d'autres la froissent : elle peut devenir distante quelques jours, ou complice.</p>
         <h3>EN COURS ({ec.length}/{MAX_EN_COURS})</h3>
         {!ec.length && <p className="qj-empty">Aucune quête en cours.</p>}
         {ec.map((x) => { const st = x.steps[q[x.id]]; const pa = !!p[x.id]; return (

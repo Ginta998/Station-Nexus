@@ -178,3 +178,5 @@
 .eq-quest{background:var(--qt,#ffcf3f);box-shadow:0 0 0 2px var(--bg-primary,#000),0 0 12px var(--qt,rgba(255,207,63,.7))}
 .eq-qcard{border-left:3px solid var(--qt,transparent)}
 .eq-lien{color:var(--eq-acc,var(--brand));letter-spacing:.06em;white-space:nowrap}
+/* l'humeur du moment (lib/affinite.js) : distante, méfiante, complice */
+.eq-hum{font-style:normal}.eq-hum.froid,.eq-hum.mefiance{color:#e2574c}.eq-hum.complice{color:#3ddc84}

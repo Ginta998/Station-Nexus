@@ -14,6 +14,8 @@ import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
 import "@/components/equipe/equipe.css";
 import { lienDe, noterLien, losanges } from "@/lib/lien";
+import { affecter, envoyerRetour, humeur, MOT_HUMEUR } from "@/lib/affinite";
+import { setEco } from "@/lib/eco";
 
 // le niveau de lien, dans l'en-tête de la bulle (pas pour Punk ni pour le Black Gate)
 const lienVu = (m) => m && m.id && !m.ennemi && !m.robot;
@@ -21,7 +23,8 @@ function LienBadge({ who }) {
   const m0 = mem(); if (noterLien(m0, who)) memSave(m0);
   const L = lienDe(m0, who);
   const t = L.suivant ? `Votre lien : ${L.nom}. Encore ${L.prochain - L.points} pour « ${L.suivant} » (conversations, secrets, quêtes).` : `Votre lien : ${L.nom}. Le plus haut.`;
-  return <> · <span className="eq-lien" title={t} data-testid={`eq-lien-${who}`}>{losanges(L.n)} {L.nom.toUpperCase()}</span></>;
+  const h = humeur(m0, who);
+  return <> · <span className="eq-lien" title={t} data-testid={`eq-lien-${who}`}>{losanges(L.n)} {L.nom.toUpperCase()}{h && <em className={"eq-hum " + h}> · {MOT_HUMEUR[h].toUpperCase()}</em>}</span></>;
 }
 
 /*
@@ -71,7 +74,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   // le vaisseau est grand : une autre qui intervient est à son poste et parle dans l'oreillette (sauf scène où elles sont ensemble : ici)
   const radio = spk !== who && !N.ici && spk !== "punk" && !EQUIPE[spk]?.ennemi; // Punk, lui, roule jusqu'ici
   const m = EQUIPE[spk] || EQUIPE[who];
-  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (String(a).startsWith("mission:")) { noterMission(String(a).slice(8)); return; } if (String(a).startsWith("muet:")) { const mm = mem(); mm.muet = { who: String(a).slice(5), at: Date.now() }; memSave(mm); return; } if (String(a).startsWith("inc:venir:")) { try { sessionStorage.setItem("nx-inc-force", String(a).slice(10)); window.dispatchEvent(new Event("nx-incursion")); } catch (_) { /* rien */ } return; } if (a === "inc:contre") { try { window.dispatchEvent(new Event("nx-inc-contre")); } catch (_) { /* rien */ } return; } if (a === "journal") { try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
+  const act = (a) => { if (!a) return; if (Array.isArray(a)) { a.forEach(act); return; } if (String(a).startsWith("seen:")) { markSeen(String(a).slice(5)); playVoix(who, "secret"); return; } if (String(a).startsWith("mission:")) { noterMission(String(a).slice(8)); return; } if (String(a).startsWith("muet:")) { const mm = mem(); mm.muet = { who: String(a).slice(5), at: Date.now() }; memSave(mm); return; } if (String(a).startsWith("inc:venir:")) { try { sessionStorage.setItem("nx-inc-force", String(a).slice(10)); window.dispatchEvent(new Event("nx-incursion")); } catch (_) { /* rien */ } return; } if (a === "eco:on") { setEco(true); return; } if (a === "inc:contre") { try { window.dispatchEvent(new Event("nx-inc-contre")); } catch (_) { /* rien */ } return; } if (a === "journal") { try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } return; } if (/^(quest|eq):/.test(String(a))) { if (String(a).startsWith("quest:")) playVoix(who, "quete"); eqAct(a); return; } onAction && onAction(a); };
   const [shown, done, skip] = useType(me ? "" : line);
   // la voix : un petit son toutes les trois lettres pendant qu'elle parle (pas dans les gestes), un accent selon l'expression
   const vx = useRef({ n: 0, star: false, node: null });
@@ -87,7 +90,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   useEffect(() => { if (backing.current) { backing.current = false; return; } if (N.act) act(fn(N.act)); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } hist.current.push({ n: node, log: me.prev }); setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
-  const choose = (c) => { setPaused(false); playVoix(who, "choix"); if (c.act) act(fn(c.act)); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
+  const choose = (c) => { setPaused(false); playVoix(who, "choix"); if (c.act) act(fn(c.act)); if (c.lien) affecter(fn(c.lien)); if (c.retour) envoyerRetour(c.retour); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
   // trop de réponses cachent ce qu'elle dit : au-delà de cinq, les trois premières, « Autre chose… » et la dernière (pour partir)
   const [deplie, setDeplie] = useState(false); const plie = choices.length > 5;

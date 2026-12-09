@@ -14,6 +14,7 @@ import { typeDe } from "@/lib/questTypes";
 import { synchroniser } from "@/lib/quetesPerso";
 import { recompenseDe, donner } from "@/lib/recompenses";
 import { toast } from "sonner";
+import { humeur, ACCUEIL_FROID } from "@/lib/affinite";
 
 // La mémoire de l'Équipe : combien de fois on a parlé à chacune, les secrets déjà vus, le dernier event.
 // Elle suit le compte d'un appareil à l'autre (clé synchronisée avec les préférences du compte).
@@ -64,11 +65,14 @@ function merge(base, extra, prefix, ctx) {
 const EXPR_R = { bien: "sourire", bof: "inquiete", fatigue: "inquiete", passer: "neutre" };
 export function withAccueil(who, s, ctx, before) {
   const b = s.nodes.bonjour; if (!b || s.start(ctx) !== "bonjour" || ctx.titre || ctx.nuke || ctx.sus || ctx.sig) return s;
-  const name = ctx.pseudo || ctx.nom; const a = choisirAccueil(who, { now: new Date(), last: before.last, talks: before.talks, qui: name ? ", " + name : "" });
+  const name = ctx.pseudo || ctx.nom;
+  // froissée : un accueil plus court, plus froid (lib/affinite.js)
+  if (humeur(mem(), who) === "froid" && ACCUEIL_FROID[who]) { const L = ACCUEIL_FROID[who]; return { ...s, nodes: { ...s.nodes, bonjour: { ...b, expr: "neutre", say: L[Math.floor(Math.random() * L.length)] } } }; }
+  const a = choisirAccueil(who, { now: new Date(), last: before.last, talks: before.talks, qui: name ? ", " + name : "" });
   if (!a) return s;
   if (!a.ask) return { ...s, nodes: { ...s.nodes, bonjour: { ...b, say: a.say } } };
-  const nodes = { ...s.nodes, acc_q: { expr: b.expr, say: [a.say, a.ask.q].filter(Boolean).join("\n"), choices: a.ask.choix.map((c) => ({ me: c.me, go: "acc_" + c.k })) } };
-  a.ask.choix.forEach((c) => { nodes["acc_" + c.k] = { expr: EXPR_R[c.k], say: c.r, choices: b.choices }; });
+  const nodes = { ...s.nodes, acc_q: { expr: b.expr, say: [a.say, a.ask.q].filter(Boolean).join("\n"), choices: a.ask.choix.map((c) => ({ me: c.me, go: "acc_" + c.k, lien: c.lien })) } };
+  a.ask.choix.forEach((c) => { nodes["acc_" + c.k] = { expr: EXPR_R[c.k] || "serieuse", say: c.r, choices: b.choices }; });
   return { ...s, nodes, start: () => "acc_q" };
 }
 

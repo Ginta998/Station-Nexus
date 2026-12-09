@@ -379,3 +379,8 @@ select.tn2-in{flex:0 1 190px;cursor:pointer}
 .fi-btn{margin-top:16px;font:inherit;font-weight:600;font-size:14px;padding:10px 20px;background:var(--brand);color:var(--on-brand,#fff);border:0;border-radius:var(--radius-base,0);cursor:pointer}
 .fi-total small{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:.62em;font-weight:600;margin-left:.08em}
 .fi-onglets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.fi-onglets button{font:inherit;font-size:13.5px;padding:7px 14px;background:transparent;color:var(--text-secondary);border:1px solid var(--border-c);border-radius:99px;cursor:pointer}.fi-onglets button.on{background:var(--text-primary);color:var(--bg-primary);border-color:var(--text-primary)}
+.tvi-ret{display:grid;gap:12px;max-width:640px}
+.tvi-ret ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tvi-ret li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;padding:10px 12px;border:1px solid var(--border-color,#ffffff22)}
+.tvi-ret li b{font-size:20px;font-variant-numeric:tabular-nums}.tvi-ret li small{color:var(--text-secondary)}
+/* l'humeur dans l'en-tête de la bulle et le journal */

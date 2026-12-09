@@ -4285,6 +4285,8 @@ from licences import build_licences_router  # noqa: E402
 api_router.include_router(build_licences_router(db, require_plateforme))
 from vision_docs import build_vision_docs  # noqa: E402
 api_router.include_router(build_vision_docs(db, require_plateforme))
+from retours_equipe import build_retours_equipe  # noqa: E402
+api_router.include_router(build_retours_equipe(db, require_plateforme, rate_limit))
 from voyage import build_voyage  # noqa: E402
 api_router.include_router(build_voyage(db, require_admin, get_current_user, _proprietaire_ici, _mint_token, JWT_SECRET))  # l'artefact Voyage : visas, cartes de résident, Atelier en visite  # la tour › Vision : les documents du projet (admin seul)  # le registre des licences (preuves des termes d'origine)
 from stations import build_stations  # noqa: E402

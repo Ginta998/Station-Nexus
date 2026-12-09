@@ -6,6 +6,7 @@
 import { EVENTS2 } from "@/data/equipe/events2";
 import { EVENTS3 } from "@/data/equipe/events3";
 import { EVENTS_RATURE } from "@/data/equipe/events_rature";
+import { EVENTS_PIQUES, avecLiens } from "@/data/equipe/piques";
 import { EVENTS_CALENDRIER } from "@/data/equipe/calendrier";
 
 const EVENTS1 = [
@@ -161,4 +162,4 @@ const EVENTS1 = [
     d: { who: "ines", expr: "sourire", say: "*Inès vous regarde. Pour une fois, elle ne trouve rien de rude à dire.*\n« Il a raison. Venez, je vous présente l'artiste. »", next: "@start" },
   } },
 ];
-export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3, ...EVENTS_RATURE, ...EVENTS_CALENDRIER];
+export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3, ...avecLiens(EVENTS_RATURE), ...EVENTS_PIQUES, ...EVENTS_CALENDRIER];

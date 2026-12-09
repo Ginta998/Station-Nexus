@@ -1,3 +1,4 @@
+import { lent, eco } from "@/lib/eco";
 import { setReglagesQuetes } from "@/components/equipe/memoire";
 import { getTour } from "@/lib/api";
 import { mem as memV, memSave as memSaveV } from "@/components/equipe/memoire";
@@ -54,6 +55,7 @@ export default function EquipeHost() {
   const id = (pathname.match(/^\/oeuvre\/([^/?#]+)/) || [])[1]; const cur = id ? all.find((x) => x.id === id) : null;
   const ctx = useMemo(() => ({
     h: new Date().getHours(), station: settings?.name || "", nom: profile?.name || "", version: CHANGELOG.version,
+    lent: lent(), eco: eco(), vesper: ((mem().q || {}).collectionneuse === "fin"),
     nb: all.length, sansAffiche: all.filter((x) => !x.has_poster && !(x.poster && x.poster.length > 4)).length, sansResume: all.filter((x) => !String(x.tagline || x.synopsis || "").trim()).length, sansClasse: all.filter((x) => !x.rating).length,
     titre: cur?.title || "", rating: cur?.rating || "",
     // les remarques d'Inès au créateur : œuvre par œuvre, ce qui manque (pour l'emmener corriger)

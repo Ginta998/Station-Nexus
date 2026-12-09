@@ -1,6 +1,26 @@
 {
- "version": "1.9.0",
+ "version": "1.10.0",
  "patches": [
+  {
+   "v": "1.10.0",
+   "date": "2026-12-10",
+   "title": "Les liens qui bougent",
+   "groups": {
+    "Nouveau": [
+     "Certaines réponses plaisent, d'autres froissent : une petite notification avec son visage le dit (« Inès n'a pas aimé ça. », « Vesper a apprécié. »). L'humeur (distante, méfiante, complice) s'affiche dans la bulle et dans le journal ; une fille froissée t'accueille plus froidement, puis ça se répare.",
+     "Les piques : de temps en temps, une réponse un peu méchante est possible. Chacune réagit à sa façon ; Inès, elle, aime la franchise.",
+     "Le mode économe : si la Station rame chez toi, Rei ou Inès te le proposent (moins d'effets, plus de fluidité). Aussi dans Paramètres › Équipe.",
+     "Tour de contrôle › Vision › Ce qu'on nous dit : les piques qui visent le site remontent ici, anonymes, comptées par jour."
+    ],
+    "Changé": [
+     "Les débats avec les Effaceurs comptent dans les liens : céder plaît à l'Effaceur et déplaît à celle qui le connaît le mieux.",
+     "Vision : un nouveau document, « Les liens qui bougent, et les piques »."
+    ],
+    "Sécurité": [
+     "Les retours de l'Équipe n'acceptent qu'une clé d'une liste fermée (aucun texte libre, aucun compte, aucune adresse gardée), plafonnés par adresse ; leur lecture est réservée à l'administrateur. Passe d'attaque : 341 / 341."
+    ]
+   }
+  },
   {
    "v": "1.9.0",
    "date": "2026-12-09",
