@@ -637,6 +637,72 @@ r=c.get("/api/admin/tour/checklist",headers=V);chk(f"À remplir : réservé à l
 r=c.put("/api/admin/tour/checklist",json={"faits":{"relecture":"2026-12-09","../x":"1"}},headers=A)
 chk(f"À remplir : la plateforme coche, les clés douteuses sont écartées ({r.status_code})",r.status_code==200 and r.json()["faits"]=={"relecture":"2026-12-09"})
 
+# 40 l'argent : la commission sur les ventes des créateurs, le registre des revenus, les seuils
+import finances as _fin
+from datetime import date as _date
+chk("Finances : la commission ne vaut jamais le prix entier",_fin.fee_de(1000,10)==100 and _fin.fee_de(100,100)==99 and _fin.fee_de(1,10)==0)
+L=[{"annee":2026,"mois":3,"at":"2026-03-01T10:00:00+00:00","source":"commission_vente","montant":1_000_00,"brut":10_000_00,"station":"mira-okonkwo"},
+   {"annee":2026,"mois":6,"at":"2026-06-01T10:00:00+00:00","source":"propre_vente","montant":36_000_00,"brut":36_000_00,"station":"brichel"},
+   {"annee":2026,"mois":6,"at":"2026-06-02T10:00:00+00:00","source":"commission_abonnement","montant":1_000_00,"brut":10_000_00,"station":"mira-okonkwo","rembourse":500_00,"brut_rembourse":5_000_00},
+   {"annee":2025,"mois":6,"at":"2025-06-02T10:00:00+00:00","source":"propre_vente","montant":99_000_00,"brut":99_000_00}]
+B=_fin.bilan(L,_fin.config_propre({}),2026,_date(2026,7,1))
+tva=next(x for x in B["seuils"] if x["k"]=="tva_services")
+chk("Finances : seuls les revenus de l'année comptent, remboursements déduits",B["total"]==37_500_00)
+chk("Finances : la franchise de TVA est atteinte le jour où le cumul la touche",tva["etat"]=="depasse" and tva["depasse_le"]=="2026-06-02")
+chk("Finances : le scénario prudent ajoute les ventes des créateurs",B["scenario_tva"]["total"]==36_000_00+10_000_00+5_000_00)
+mic=next(x for x in B["seuils"] if x["k"]=="micro_services")
+chk("Finances : la date prévue de dépassement est calculée au rythme de l'année",mic["prevu_le"] is None or mic["prevu_le"]>"2026-07-01")
+r=c.get("/api/admin/finances",headers=V);chk(f"Finances : réservées à la plateforme ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/admin/finances/config",json={"commission_vente":80},headers=A);chk(f"Finances : une commission absurde est refusée ({r.status_code})",r.status_code==422)
+r=c.put("/api/admin/finances/config",json={"commission_vente":12,"commission_abonnement":8,"taux_cotisations":24.6,"seuils":{"tva_services":37500,"pirate":1}},headers=A)
+chk(f"Finances : la plateforme règle ses commissions ({r.status_code})",r.status_code==200 and r.json()["commission_vente"]==12 and "pirate" not in r.json()["seuils"])
+chk("Finances : les commissions en vigueur sont publiques (le créateur doit les connaître)",c.get("/api/finances/commissions").json()=={"commission_vente":12.0,"commission_abonnement":8.0})
+async def prep40():
+    j=_ST.set("mira-okonkwo")
+    try: await db.creations.insert_one({"id":"bd-mira","title":"BD de Mira","is_paid":True,"price_eur":10})
+    finally: _ST.reset(j)
+    await db.brute.users.update_one({"id":"w1"},{"$set":{"birthdate":"1990-01-01"}})
+anyio.run(prep40)
+wt=server._mint_token("w1","w@b.fr") if True else None
+W2={**MI,"Authorization":f"Bearer {wt}"}
+CO={"kind":"creation","creation_id":"bd-mira","origin_url":"https://x","consents":{"cgv_accepted":True,"immediate_access_waiver":True}}
+r=c.post("/api/payments/checkout",json=CO,headers=W2);chk(f"Paiement : une Station sans compte de paiement n'encaisse pas ({r.status_code})",r.status_code==400 and "encaisser" in r.text)
+async def compte_mira(): await db.brute.stations.update_one({"slug":"mira-okonkwo"},{"$set":{"stripe_compte":{"id":"acct_mira123456","pret":True}}})
+anyio.run(compte_mira)
+vu={}
+class _S: id="cs_test_mira"; url="https://checkout"
+def faux_create(**kw): vu.update(kw); return _S()
+_vc=server.stripe.checkout.Session.create; server.stripe.checkout.Session.create=faux_create
+r=c.post("/api/payments/checkout",json=CO,headers=W2)
+chk(f"Paiement : la vente part sur le compte de la créatrice ({r.status_code})",r.status_code==200 and vu.get("stripe_account")=="acct_mira123456")
+chk("Paiement : la commission (12 %) est prélevée au passage",vu.get("payment_intent_data",{}).get("application_fee_amount")==120)
+server.stripe.checkout.Session.create=_vc
+_vr=server.stripe.Charge.retrieve; server.stripe.Charge.retrieve=lambda *a,**k: {"amount":1000,"invoice":None}
+ev={"type":"application_fee.created","data":{"object":{"id":"fee_1","account":"acct_mira123456","amount":120,"charge":"ch_1","created":1796000000}}}
+anyio.run(server._evenement_revenus,ev); anyio.run(server._evenement_revenus,ev)
+async def lignes(): return [x async for x in db.revenus.find({"ref":"fee:fee_1"},{"_id":0})]
+L1=anyio.run(lignes)
+chk("Registre : la commission de Mira est inscrite une seule fois, avec la vente brute",len(L1)==1 and L1[0]["montant"]==120 and L1[0]["brut"]==1000 and L1[0]["station"]=="mira-okonkwo")
+anyio.run(server._evenement_revenus,{"type":"application_fee.created","data":{"object":{"id":"fee_2","account":"acct_inconnu999","amount":50,"charge":"ch_2"}}})
+async def l2(): return await db.revenus.count_documents({"ref":"fee:fee_2"})
+chk("Registre : une commission d'un compte inconnu n'est pas inscrite",anyio.run(l2)==0)
+anyio.run(server._evenement_revenus,{"type":"application_fee.refunded","data":{"object":{"id":"fee_1","amount_refunded":120}}})
+chk("Registre : un remboursement est déduit",anyio.run(lignes)[0]["rembourse"]==120)
+server.stripe.Charge.retrieve=_vr
+anyio.run(server._evenement_connect,{"type":"checkout.session.completed","account":"acct_autre12345","data":{"object":{"id":"cs_test_mira","payment_status":"paid"}}})
+async def achat():
+    j=_ST.set("mira-okonkwo")
+    try: return await db.purchases.find_one({"user_id":"w1","creation_id":"bd-mira"})
+    finally: _ST.reset(j)
+chk("Paiement : un autre compte ne peut pas valider la vente de Mira",anyio.run(achat) is None)
+anyio.run(server._evenement_connect,{"type":"checkout.session.completed","account":"acct_mira123456","data":{"object":{"id":"cs_test_mira","payment_status":"paid"}}})
+chk("Paiement : payé chez Mira, l'accès s'ouvre chez Mira",anyio.run(achat) is not None)
+r=c.get("/api/paiements/compte",headers={**MI,**V});j=r.json()
+chk(f"Paiements : la créatrice voit son compte et la commission ({r.status_code})",r.status_code==200 and j.get("pret") is True and j.get("commission_vente")==12.0)
+r=c.get("/api/paiements/compte",headers=W2);chk(f"Paiements : un lecteur n'y a pas accès ({r.status_code})",r.status_code in (401,403))
+j=c.get("/api/admin/finances?annee=2026",headers=A).json()
+chk("Tour : les finances montrent la vente de Mira, avec son nom",any(p["station"]=="mira-okonkwo" and p["nom"]=="Station Okonkwo" and p["brut"]==1000 for p in j.get("par_station",[])))
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

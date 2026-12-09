@@ -19,6 +19,9 @@ export default function LegalFooter() {
         <Link to="/legal/confidentialite">Confidentialité</Link>
         <Link to="/legal/cookies">Cookies</Link>
         <Link to="/legal/communaute">Règles de la communauté</Link>
+        <Link to="/legal/signalement">Signaler un contenu</Link>
+        <Link to="/legal/presentation">Présentation des Stations</Link>
+        <Link to="/legal/createurs">Conditions des créateurs</Link>
       </nav>
       <nav>
         <Link to="/resiliation" data-testid="footer-resilier">Résilier votre contrat</Link>

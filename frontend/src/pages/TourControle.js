@@ -3,9 +3,9 @@ import { jouerEntree } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoCompassOutline, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
+import { IoCompassOutline, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
-import { getTour, getTourComptes, getTourStockage, getNuke, askNuke, cancelNuke } from "@/lib/api";
+import { api, getTour, getTourComptes, getTourStockage, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
 import { BackupBox } from "@/pages/Settings";
 import SecuriteView from "@/components/atelier/SecuriteView";
@@ -16,6 +16,7 @@ import TourEquipe from "@/pages/TourEquipe";
 import TourLicences from "@/pages/TourLicences";
 import TourFonctionnement from "@/pages/TourFonctionnement";
 import TourARemplir from "@/pages/TourARemplir";
+import TourFinances from "@/pages/TourFinances";
 import TourNouveautes from "@/pages/TourNouveautes";
 import TourVision from "@/pages/TourVision";
 import TourQuetes from "@/pages/TourQuetes";
@@ -45,14 +46,17 @@ function Apparence({ app, setApp }) {
 // La tour de contrôle : diriger toute la Station d'un seul endroit (comptes, modération, sécurité, données).
 // La Station de l'artiste, elle, reste un lieu de création : la gestion de la plateforme se fait ici.
 const ONGLETS = [
-  { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "remplir", t: "À remplir", I: IoCheckboxOutline }, { k: "nouveautes", t: "Nouveautés", I: IoFlashOutline }, { k: "vision", t: "Vision", I: IoCompassOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
+  { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "remplir", t: "À remplir", I: IoCheckboxOutline }, { k: "finances", t: "Finances", I: IoWalletOutline }, { k: "nouveautes", t: "Nouveautés", I: IoFlashOutline }, { k: "vision", t: "Vision", I: IoCompassOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
   { k: "comptes", t: "Comptes", I: IoPeopleOutline }, { k: "moderation", t: "Modération", I: IoFlagOutline },
   { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "quetes", t: "Quêtes", I: IoMapOutline }, { k: "une", t: "Une du Nexus", I: IoMegaphoneOutline }, { k: "licences", t: "Licences", I: IoRibbonOutline }, { k: "dev", t: "Dev", I: IoConstructOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
 ];
 const when = (x) => (x ? new Date(x).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
 function Vue({ d, go }) {
+  const { data: f } = useQuery({ queryKey: ["tour-finances", new Date().getFullYear()], queryFn: () => api.get("/admin/finances").then((r) => r.data), retry: 0 });
+  const fAlerte = f && (f.seuils.some((s) => s.etat !== "ok") || f.scenario_tva.etat !== "ok");
   const tiles = [
+    { I: IoWalletOutline, n: f ? `${Math.round(f.total / 100).toLocaleString("fr-FR")} €` : null, t: "revenus", s: f ? `cette année · ${Math.max(...f.seuils.map((s) => s.pct))} % du 1er seuil` : "", warn: fAlerte, go: "finances" },
     { I: IoPeopleOutline, n: d?.comptes, t: "comptes", s: d ? `+${d.comptes_7j} cette semaine` : "", go: "comptes" },
     { I: IoLibraryOutline, n: d?.oeuvres, t: "œuvres", s: "dans la Station" },
     { I: IoMailOutline, n: d?.abonnes_news, t: "abonnés", s: "à la newsletter" },
@@ -168,6 +172,7 @@ export default function TourControle() {
       <div className="tc-body">
         {tab === "vue" && <div className="tc-split"><div><Vue d={data} go={setTab} /></div><aside className="tc-say"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} place="tour" creator inline onAction={(a) => setTab(a)} testid="tc-sayuri" key={data ? "ok" : "w"} /></aside></div>}
         {tab === "remplir" && <TourARemplir go={setTab} />}
+        {tab === "finances" && <TourFinances />}
         {tab === "sentinelle" && <SecuriteView />}
         {tab === "comptes" && <Comptes />}
         {tab === "moderation" && <div className="tc-card"><ReportsAdmin /></div>}

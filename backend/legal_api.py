@@ -121,7 +121,7 @@ def build_legal_router(
     mail_html: Callable[[str, str], str],
     public_user: Callable[[dict], dict],
     subscribe_email: Callable[[str], Awaitable[None]],
-    cancel_subscription_now: Callable[[str], Awaitable[None]],
+    cancel_subscription_now: Callable[..., Awaitable[None]],
     rate_limit: Callable[..., None],
     site_url: Callable[[], str],
 ) -> APIRouter:
@@ -227,10 +227,12 @@ def build_legal_router(
         if user.get("is_admin"):
             raise HTTPException(400, "Le compte administrateur ne peut pas être supprimé d'ici")
         uid, email = user["id"], user.get("email") or ""
-        m = await db.memberships.find_one({"user_id": uid}, {"_id": 0})
-        if m and m.get("stripe_subscription_id") and m.get("status") == "active":
-            await cancel_subscription_now(m["stripe_subscription_id"])
-            await db.memberships.update_one({"user_id": uid}, {"$set": {"status": "canceled", "updated_at": _now()}})
+        # un compte vaut pour toutes les Stations : ses abonnements, partout, sont résiliés
+        brute = getattr(db, "brute", db)
+        async for m in brute.memberships.find({"user_id": uid, "status": "active"}, {"_id": 0}):
+            if m.get("stripe_subscription_id"):
+                await cancel_subscription_now(m["stripe_subscription_id"], m.get("compte"))
+        await brute.memberships.update_many({"user_id": uid, "status": "active"}, {"$set": {"status": "canceled", "updated_at": _now()}})
         await db.chat_messages.delete_many({"author_id": uid})
         await db.chat_dms.delete_many({"from_id": uid})
         await db.chat_presence.delete_many({"user_id": uid})

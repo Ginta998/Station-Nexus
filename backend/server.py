@@ -14,6 +14,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import List, Optional, Dict, Any
 import uuid
+import time
 from datetime import datetime, timezone, timedelta
 import jwt
 import httpx
@@ -37,6 +38,7 @@ load_dotenv(ROOT_DIR / '.env')
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 from tenancy import BaseCloisonnee, STATION, DEFAULT_STATION, station_de, migrer_station  # noqa: E402
+import finances as fin  # noqa: E402
 db_brute = client[os.environ['DB_NAME']]
 db = BaseCloisonnee(db_brute)  # chaque Station ne voit que ses données (tenancy.py) ; les comptes et le registre sont communs
 
@@ -1808,9 +1810,9 @@ async def _send_order_confirmation(rec: dict):
     await _send_email(u["email"], "Confirmation de ta commande — Station Nexus", _mail_html("Commande confirmée", body))
 
 
-async def _cancel_subscription_now(sub_id: str):
+async def _cancel_subscription_now(sub_id: str, compte: Optional[str] = None):
     try:
-        await asyncio.to_thread(stripe.Subscription.delete, sub_id)
+        await asyncio.to_thread(lambda: stripe.Subscription.delete(sub_id, **({"stripe_account": compte} if compte else {})))
     except Exception as e:
         logger.warning("Résiliation immédiate Stripe impossible (%s): %s", sub_id, e)
 
@@ -2666,6 +2668,24 @@ def _create_session(price_id: str, mode: str, origin: str, metadata: dict):
             raise HTTPException(500, f"Stripe: {getattr(e, 'user_message', None) or str(e)}")
 
 
+def _session_createur(compte: str, nom: str, amount: int, mode: str, origin: str, metadata: dict, fee: Optional[int], fee_pct: Optional[float]):
+    """Paiement direct sur le compte Stripe du créateur : il est le vendeur ; la plateforme prélève sa commission au passage."""
+    meta = {**metadata, "station": STATION.get()}
+    price_data = {"currency": "eur", "unit_amount": amount, "product_data": {"name": nom}}
+    if mode == "subscription":
+        price_data["recurring"] = {"interval": "month"}
+    kwargs = dict(line_items=[{"price_data": price_data, "quantity": 1}], mode=mode, metadata=meta,
+                  success_url=f"{origin}/payment/success?session_id={{CHECKOUT_SESSION_ID}}", cancel_url=f"{origin}/payment/cancel")
+    if mode == "subscription":
+        kwargs["subscription_data"] = {"metadata": meta, **({"application_fee_percent": fee_pct} if fee_pct else {})}
+    else:
+        kwargs["payment_intent_data"] = {"metadata": meta, **({"application_fee_amount": fee} if fee else {})}
+    try:
+        return stripe.checkout.Session.create(**kwargs, stripe_account=compte)
+    except stripe.error.StripeError as e:
+        raise HTTPException(502, f"Stripe : {getattr(e, 'user_message', None) or 'indisponible'}")
+
+
 class CheckoutInput(BaseModel):
     kind: str  # "creation" | "membership"
     creation_id: Optional[str] = None
@@ -2681,6 +2701,8 @@ async def _grant(session_id: str):
         return
     uid = rec.get("user_id")
     now = datetime.now(timezone.utc).isoformat()
+    compte = rec.get("compte")  # le compte Stripe du créateur (Station hébergée), sinon celui de la plateforme
+    sa = {"stripe_account": compte} if compte else {}
     if rec.get("kind") == "creation" and rec.get("creation_id") and uid:
         await db.purchases.update_one(
             {"user_id": uid, "creation_id": rec["creation_id"]},
@@ -2691,7 +2713,7 @@ async def _grant(session_id: str):
         sub_id, cpe = rec.get("stripe_subscription_id"), None
         if sub_id:
             try:
-                sub = stripe.Subscription.retrieve(sub_id)
+                sub = stripe.Subscription.retrieve(sub_id, **sa)
                 cpe = datetime.fromtimestamp(sub["current_period_end"], tz=timezone.utc).isoformat()
             except Exception:
                 pass
@@ -2700,16 +2722,25 @@ async def _grant(session_id: str):
         old_sub = (existing or {}).get("stripe_subscription_id")
         if old_sub and old_sub != sub_id:
             try:
-                stripe.Subscription.delete(old_sub)
+                old_c = (existing or {}).get("compte")
+                stripe.Subscription.delete(old_sub, **({"stripe_account": old_c} if old_c else {}))
             except Exception as e:
                 logging.getLogger(__name__).warning("cancel old sub: %s", e)
         await db.memberships.update_one(
             {"user_id": uid},
             {"$set": {"user_id": uid, "status": "active", "tier_id": rec.get("tier_id"), "stripe_subscription_id": sub_id,
-                      "current_period_end": cpe, "updated_at": now}},
+                      "current_period_end": cpe, "updated_at": now, "compte": compte}},
             upsert=True,
         )
     await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {"granted": True}})
+    # Le registre des revenus : les ventes de la première Station sont entièrement à l'exploitant.
+    # (Sur une Station hébergée, seule la commission compte : elle arrive par l'événement application_fee.created.)
+    if not compte and STATION.get() == DEFAULT_STATION and rec.get("amount"):
+        try:
+            await fin.enregistrer(db, "propre_vente" if rec.get("kind") == "creation" else "propre_abonnement", rec["amount"], rec["amount"],
+                                  f"cs:{session_id}", DEFAULT_STATION, extra={"pi": rec.get("stripe_payment_intent_id") or ""})
+        except Exception as e:  # noqa: BLE001
+            logger.error("registre des revenus (%s) : %s", session_id, e)
     try:
         await _send_order_confirmation(rec)
     except Exception as e:
@@ -2728,6 +2759,12 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         raise HTTPException(400, "Indique ta date de naissance avant ton premier achat")
     if _bd_is_minor(user.get("birthdate")) and not c.get("parental_ok"):
         raise HTTPException(400, "L'accord d'un de tes parents est nécessaire pour cet achat")
+    compte = None
+    if STATION.get() != DEFAULT_STATION:
+        compte = await fin.compte_de_station(db, STATION.get())
+        if not compte:
+            raise HTTPException(400, "Cette Station ne peut pas encore encaisser : son créateur doit d'abord ouvrir ses paiements.")
+        cfg = await FIN_CFG()
     if data.kind == "creation":
         cr = await db.creations.find_one({"id": data.creation_id}, {"_id": 0})
         if not cr:
@@ -2735,9 +2772,12 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         if not cr.get("is_paid") or (cr.get("price_eur") or 0) <= 0:
             raise HTTPException(400, "Cette création n'est pas payante")
         amount = round(float(cr["price_eur"]) * 100)
-        price_id = _ensure_price(f"sx_creation_{cr['id']}", cr["title"][:60], amount)
         meta = {"user_id": user["id"], "kind": "creation", "creation_id": cr["id"]}
-        session = _create_session(price_id, "payment", origin, meta)
+        if compte:
+            session = _session_createur(compte, cr["title"][:60], amount, "payment", origin, meta, fin.fee_de(amount, cfg["commission_vente"]), None)
+        else:
+            price_id = _ensure_price(f"sx_creation_{cr['id']}", cr["title"][:60], amount)
+            session = _create_session(price_id, "payment", origin, meta)
     elif data.kind == "membership":
         s = await db.settings.find_one({"key": "site"}, {"_id": 0}) or {}
         if not s.get("membership_enabled"):
@@ -2752,9 +2792,12 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
             amount = round(float(s.get("membership_price_eur") or 5.0) * 100)
             tier_id = "soutien"
             tname = s.get("membership_title") or "Soutien Nexus"
-        price_id = _ensure_price(f"sx_membership_{tier_id}", f"Abonnement Nexus · {tname}", amount, interval="month")
         meta = {"user_id": user["id"], "kind": "membership", "tier_id": tier_id}
-        session = _create_session(price_id, "subscription", origin, meta)
+        if compte:
+            session = _session_createur(compte, f"Abonnement · {tname}"[:60], amount, "subscription", origin, meta, None, cfg["commission_abonnement"])
+        else:
+            price_id = _ensure_price(f"sx_membership_{tier_id}", f"Abonnement Nexus · {tname}", amount, interval="month")
+            session = _create_session(price_id, "subscription", origin, meta)
     else:
         raise HTTPException(400, "Type d'achat inconnu")
     await db.payment_transactions.insert_one({
@@ -2762,7 +2805,7 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         "creation_id": data.creation_id if data.kind == "creation" else None,
         "tier_id": data.tier_id if data.kind == "membership" else None,
         "amount": amount, "currency": "eur", "status": "initiated", "payment_status": "pending",
-        "granted": False, "created_at": datetime.now(timezone.utc).isoformat(), "origin": origin,
+        "granted": False, "created_at": datetime.now(timezone.utc).isoformat(), "origin": origin, "compte": compte,
         "consents": {**c, "server_at": datetime.now(timezone.utc).isoformat(), "ip": _client_ip(request)},
     })
     return {"checkout_url": session.url, "session_id": session.id}
@@ -2775,7 +2818,7 @@ async def payment_status(session_id: str):
         raise HTTPException(404, "Transaction introuvable")
     if rec.get("payment_status") != "paid":
         try:
-            s = stripe.checkout.Session.retrieve(session_id)
+            s = stripe.checkout.Session.retrieve(session_id, **({"stripe_account": rec["compte"]} if rec.get("compte") else {}))
             if s.payment_status == "paid" or s.status == "complete":
                 await db.payment_transactions.update_one(
                     {"session_id": session_id, "payment_status": {"$ne": "paid"}},
@@ -2812,7 +2855,85 @@ async def stripe_webhook(request: Request):
     elif t in ("customer.subscription.deleted",):
         await db.memberships.update_one({"stripe_subscription_id": obj.get("id")},
                                         {"$set": {"status": "canceled", "updated_at": datetime.now(timezone.utc).isoformat()}})
+    else:
+        await _evenement_revenus(event)
     return {"status": "ok"}
+
+
+async def _evenement_revenus(event):
+    """Les événements Stripe qui font le registre des revenus (compte de la plateforme)."""
+    obj, t = event["data"]["object"], event["type"]
+    if t == "application_fee.created":
+        # la commission prélevée sur une vente d'une Station hébergée
+        st = await fin.station_de_compte(db, obj.get("account") if isinstance(obj.get("account"), str) else (obj.get("account") or {}).get("id"))
+        if not st:
+            logger.warning("commission d'un compte inconnu : %s", obj.get("id"))
+            return
+        brut, source = int(obj.get("amount") or 0), "commission_vente"
+        try:
+            ch = stripe.Charge.retrieve(obj.get("charge") if isinstance(obj.get("charge"), str) else obj["charge"]["id"], stripe_account=obj.get("account"))
+            brut = int(ch.get("amount") or brut)
+            if ch.get("invoice"):
+                source = "commission_abonnement"
+        except Exception as e:  # noqa: BLE001
+            logger.warning("commission : vente introuvable (%s) : %s", obj.get("id"), e)
+        at = datetime.fromtimestamp(int(obj.get("created") or time.time()), tz=timezone.utc).isoformat()
+        await fin.enregistrer(db, source, int(obj.get("amount") or 0), brut, f"fee:{obj['id']}", st, at)
+    elif t == "application_fee.refunded":
+        await fin.rembourser(db, f"fee:{obj['id']}", int(obj.get("amount_refunded") or 0))
+    elif t == "invoice.paid" and obj.get("billing_reason") == "subscription_cycle":
+        # le renouvellement mensuel d'un abonnement de la première Station
+        at = datetime.fromtimestamp(int(obj.get("created") or time.time()), tz=timezone.utc).isoformat()
+        amt = int(obj.get("amount_paid") or 0)
+        if amt > 0:
+            await fin.enregistrer(db, "propre_abonnement", amt, amt, f"inv:{obj['id']}", DEFAULT_STATION, at, extra={"pi": obj.get("payment_intent") or ""})
+    elif t == "charge.refunded":
+        pi = obj.get("payment_intent")
+        if pi:
+            x = await db.revenus.find_one({"pi": pi}, {"_id": 0, "ref": 1})
+            if x:
+                r = int(obj.get("amount_refunded") or 0)
+                await fin.rembourser(db, x["ref"], r, r)
+
+
+@api_router.post("/stripe/webhook-connect")
+async def stripe_webhook_connect(request: Request):
+    """Les événements des comptes des créateurs : un paiement terminé ouvre l'accès dans SA Station."""
+    payload = await request.body()
+    sig = request.headers.get("stripe-signature", "")
+    secret = os.environ.get("STRIPE_CONNECT_WEBHOOK_SECRET", "")
+    try:
+        event = stripe.Webhook.construct_event(payload, sig, secret)
+    except Exception:
+        raise HTTPException(400, "Signature invalide")
+    await _evenement_connect(event)
+    return {"status": "ok"}
+
+
+async def _evenement_connect(event):
+    obj, t = event["data"]["object"], event["type"]
+    st = await fin.station_de_compte(db, event.get("account") or "")
+    if not st:
+        return
+    # la Station vient du compte qui a encaissé, jamais d'une métadonnée qu'on pourrait falsifier
+    jeton = STATION.set(st)
+    try:
+        if t == "checkout.session.completed":
+            await db.payment_transactions.update_one(
+                {"session_id": obj["id"], "compte": event.get("account"), "payment_status": {"$ne": "paid"}},
+                {"$set": {"status": "completed", "payment_status": obj.get("payment_status", "paid"),
+                          "stripe_subscription_id": obj.get("subscription"), "stripe_payment_intent_id": obj.get("payment_intent"),
+                          "updated_at": datetime.now(timezone.utc).isoformat()}})
+            rec = await db.payment_transactions.find_one({"session_id": obj["id"]}, {"_id": 0, "compte": 1})
+            if rec and rec.get("compte") == event.get("account"):
+                await _grant(obj["id"])
+        elif t == "customer.subscription.deleted":
+            await db.memberships.update_one({"stripe_subscription_id": obj.get("id"), "compte": event.get("account")},
+                                            {"$set": {"status": "canceled", "updated_at": datetime.now(timezone.utc).isoformat()}})
+        elif t == "account.updated":
+            await db.stations.update_one({"slug": st}, {"$set": {"stripe_compte.pret": bool(obj.get("charges_enabled"))}})
+    finally:
+        STATION.reset(jeton)
 
 
 @api_router.get("/about")
@@ -2871,7 +2992,7 @@ async def membership_cancel(user=Depends(get_current_user)):
     if not m or not m.get("stripe_subscription_id"):
         raise HTTPException(404, "Aucun abonnement actif")
     try:
-        stripe.Subscription.modify(m["stripe_subscription_id"], cancel_at_period_end=True)
+        stripe.Subscription.modify(m["stripe_subscription_id"], cancel_at_period_end=True, **({"stripe_account": m["compte"]} if m.get("compte") else {}))
     except Exception as e:
         raise HTTPException(500, f"Stripe: {e}")
     now = datetime.now(timezone.utc)
@@ -4119,6 +4240,8 @@ api_router.include_router(build_sentinel(app, db, require_plateforme, rate_limit
 _remparts_router, REMPARTS = build_remparts(app, db, require_admin, get_current_user, _client_ip, _is_admin_auth, _mint_token, rate_limit, _public_user)
 api_router.include_router(_remparts_router)
 _tour_router, TOUR_RUN_DUE, _tour_loop = build_tour(db, require_plateforme, REMPARTS["note"], _client_ip)
+_fin_router, FIN_CFG = fin.build_finances(db, require_plateforme, require_admin, get_current_user, _site_url)
+api_router.include_router(_fin_router)
 api_router.include_router(_tour_router)
 from licences import build_licences_router  # noqa: E402
 api_router.include_router(build_licences_router(db, require_plateforme))
@@ -4200,7 +4323,23 @@ async def startup():
     asyncio.create_task(_roadmap_reminder_loop())
     asyncio.create_task(_release_loop())
     asyncio.create_task(_chat_tune())
-    asyncio.create_task(_tour_loop())  # la suppression totale programmée (délai de grâce), si elle arrive à échéance
+    asyncio.create_task(_tour_loop())
+    asyncio.create_task(_finances_loop())  # la suppression totale programmée (délai de grâce), si elle arrive à échéance
+
+
+async def _finances_loop():
+    """Chaque jour : les seuils de la micro-entreprise. Une alerte par seuil et par niveau, par mail à la plateforme et dans la tour."""
+    await asyncio.sleep(60)
+    while True:
+        try:
+            async def notifier(sujet, texte):
+                for u in await db.users.find({"is_admin": True}, {"_id": 0, "email": 1}).to_list(10):
+                    if u.get("email"):
+                        await _send_email(u["email"], sujet, _mail_html(sujet, f"<p>{_html.escape(texte)}</p><p>Le détail est dans la tour de contrôle, onglet Finances.</p>"))
+            await fin.verifier_alertes(db, await FIN_CFG(), notifier)
+        except Exception as ex:  # noqa: BLE001
+            logger.error("finances : %s", ex)
+        await asyncio.sleep(86400)
 
 
 async def _chat_tune():

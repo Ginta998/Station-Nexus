@@ -1,6 +1,29 @@
 {
-  "version": "1.7.7",
+  "version": "1.7.8",
   "patches": [
+    {
+      "v": "1.7.8",
+      "date": "2026-12-09",
+      "title": "Les commissions, et tes finances dans la tour",
+      "groups": {
+        "Nouveau": [
+          "Les créateurs vendent leurs œuvres et leurs abonnements sur leur propre compte Stripe (« Recevoir mes paiements » dans leurs Paramètres) : ils sont les vendeurs, Station Nexus prélève sa commission au passage et ne déclare qu'elle.",
+          "Tour › Finances : tes revenus de l'année (tes ventes, tes abonnements, les commissions sur les ventes et les abonnements des créateurs, le Nexus Shop), mois par mois et par Station.",
+          "Les seuils de ta micro-entreprise (franchise de TVA, seuil majoré, plafond micro) en jauges, avec le jour où tu les atteins à ce rythme ; le « scénario prudent » si la TVA portait sur les ventes entières des créateurs.",
+          "Les alertes : par mail et dans la tour, une fois par seuil, à 80 % (réglable) puis au dépassement. La tuile « revenus » de la Vue d'ensemble passe en alerte.",
+          "Tout se règle dans la tour : commissions, part sur le Nexus Shop, taux de cotisations Urssaf, déclaration mensuelle ou trimestrielle, seuils (vérifiés le 9 décembre 2026) ; l'estimation de ce que tu déclares à l'Urssaf, période par période.",
+          "Les conditions des créateurs affichent la commission en vigueur ; le pied de page mène au signalement, à la présentation des Stations et aux conditions des créateurs."
+        ],
+        "Changé": [
+          "Le registre des revenus est tenu par les événements Stripe (commissions, renouvellements, remboursements) : rien n'est compté deux fois, les remboursements sont déduits."
+        ],
+        "Sécurité": [
+          "Une vente d'une Station n'ouvre l'accès que dans cette Station, et seulement si le compte Stripe qui a encaissé est bien le sien (jamais d'après une donnée qu'on pourrait falsifier).",
+          "Supprimer son compte résilie ses abonnements dans toutes les Stations, pas seulement celle où l'on est.",
+          "Finances et réglages réservés à la plateforme ; commissions publiques (le créateur doit les connaître). Passe d'attaque : 328/328."
+        ]
+      }
+    },
     {
       "v": "1.7.7",
       "date": "2026-12-09",

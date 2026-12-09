@@ -12,9 +12,10 @@ import { LegalInfoAdmin } from "@/components/PrivacyTools";
 // Visible de la plateforme seule, comme toute la tour.
 const PILIERS = [
   { k: "securite", t: "Sécurité", I: IoShieldCheckmarkOutline, items: [
-    { id: "attaque", t: "Passe d'attaque à chaque version", d: "La dernière passe : 308 sur 308. Elle se relance à chaque version, avant de pousser.", fait: true },
+    { id: "attaque", t: "Passe d'attaque à chaque version", d: "La dernière passe : 328 sur 328. Elle se relance à chaque version, avant de pousser.", fait: true },
     { id: "cles-env", t: "Les clés seulement dans Emergent", d: "R2, Resend, Stripe, SteamGridDB, VAPID : jamais dans GitHub ni dans une conversation. Vérifie la liste dans les variables d'Emergent." },
     { id: "sauvegarde", t: "Une sauvegarde de la base avant le lancement", d: "Télécharge la sauvegarde complète (onglet Données) et range-la hors ligne.", go: "donnees" },
+    { id: "webhooks", t: "Les deux webhooks Stripe", d: "Sur Stripe : /api/stripe/webhook (compte de la plateforme : checkout.session.completed, customer.subscription.deleted, invoice.paid, charge.refunded, application_fee.created, application_fee.refunded) et /api/stripe/webhook-connect (comptes connectés : checkout.session.completed, customer.subscription.deleted, account.updated), avec sa clé dans STRIPE_CONNECT_WEBHOOK_SECRET sur Emergent. Active aussi Connect (comptes Standard) sur ton tableau Stripe." },
     { id: "station-2", t: "Un vrai essai d'une deuxième Station", d: "Ouvrir une Station d'essai en ligne, y publier, s'abonner, signaler : vérifier qu'aucune donnée ne passe d'une Station à l'autre en vrai." },
   ] },
   { k: "legalite", t: "Légalité", I: IoScaleOutline, items: [
@@ -22,9 +23,10 @@ const PILIERS = [
     { id: "tva", t: "Ton régime de TVA", d: "Franchise (« TVA non applicable, art. 293 B du CGI ») ou TVA facturée : la mention doit figurer sur les CGV et les confirmations de commande.", auto: "tva_regime", form: true },
     { id: "mediateur", t: "Le médiateur de la consommation", d: "Obligatoire dès que tu vends à des particuliers : adhérer à un médiateur agréé (la liste est sur le site de la CECMC) et inscrire son nom, son adresse et son site.", auto: "mediateur_nom", form: true },
     { id: "audience", t: "La mesure d'audience", d: "La phrase sur le script de statistiques d'Emergent, une fois leur réponse reçue (avec ou sans consentement, selon ce qu'il dépose).", auto: "mesure_audience", form: true },
+    { id: "cotisations", t: "Ton taux de cotisations Urssaf", d: "Pour que l'onglet Finances estime ce que tu dois déclarer. Le taux est sur ton espace Urssaf (il dépend de ton activité et du versement libératoire).", go: "finances" },
     { id: "relecture", t: "Relecture par un professionnel du droit", d: "Les conditions des créateurs, la procédure de signalement et la présentation des Stations, avant d'ouvrir d'autres Stations.", lien: "/legal/createurs" },
     { id: "mentions-pro", t: "Les mentions légales des créateurs professionnels", d: "Un créateur en micro-entreprise ou en société doit afficher ses propres mentions sur sa Station. L'endroit où il les saisit reste à construire." },
-    { id: "avant-vente", t: "Le montage de la vente des créateurs", d: "Avant la première vente d'un autre créateur : qui est le vendeur (le créateur, avec son propre compte Stripe), aucune commission tant que ce n'est pas validé, un rendez-vous avec un expert-comptable et, si possible, un rescrit fiscal. Déclaration DAC7 seulement pour les objets physiques et les commandes." },
+    { id: "avant-vente", t: "Faire valider le montage des commissions", d: "Le créateur vend sur son propre compte Stripe, tu prélèves ta commission et tu ne déclares qu'elle. Question pour l'expert-comptable : la TVA des ventes numériques (le « scénario prudent » de l'onglet Finances). Si possible, un rescrit fiscal. Déclaration DAC7 seulement pour les objets physiques et les commandes." },
   ] },
   { k: "experience", t: "Expérience", I: IoHeartOutline, items: [
     { id: "ouvrir-station", t: "Ouvrir une Station depuis la tour", d: "Aujourd'hui, une Station s'ouvre par l'API seulement. À construire : un formulaire ici même." },

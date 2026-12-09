@@ -359,7 +359,8 @@ export const DOCS = {
         "Station Nexus accède aux données des Stations pour les héberger, les sauvegarder, les sécuriser et traiter les signalements ; elle ne les vend pas et ne les utilise pas pour faire concurrence aux créateurs. Le créateur peut récupérer ses contenus à tout moment.",
       ] },
       { h: "9. Vente et soutien", p: [
-        "Le créateur peut vendre ses œuvres et proposer des abonnements de soutien depuis sa Station. Les conditions financières (qui encaisse, commission éventuelle, versements) sont fixées par écrit et acceptées par le créateur avant sa première vente.",
+        "Le créateur peut vendre ses œuvres et proposer des abonnements de soutien depuis sa Station. Il en est le vendeur : il fixe ses prix, et les paiements arrivent directement sur son propre compte Stripe, qu'il ouvre depuis ses Paramètres (« Recevoir mes paiements »). Station Nexus ne détient jamais l'argent des ventes.",
+        "Station Nexus prélève automatiquement, sur chaque paiement, une commission de {{commission_vente}} % sur les ventes et de {{commission_abonnement}} % sur les abonnements, en rémunération de son service (hébergement, outils, présentation de la Station). Les frais de Stripe restent à la charge du créateur, selon son contrat avec Stripe. Toute modification de la commission est notifiée par email au moins 15 jours avant (article 11).",
         "Le créateur qui vend est responsable de sa propre situation fiscale et sociale (statut d'artiste-auteur ou de micro-entrepreneur, déclaration de ses revenus). Le lecteur sait toujours s'il achète à un professionnel ou à un particulier.",
         "Pour la vente d'objets physiques (livres imprimés, CD, vinyles, tirages) et de prestations sur commande, la loi oblige Station Nexus à déclarer chaque année au fisc les revenus des vendeurs concernés et à leur en communiquer le relevé (articles 1649 ter A et suivants du Code général des impôts).",
       ] },
