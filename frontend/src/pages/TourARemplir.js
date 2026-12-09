@@ -24,7 +24,7 @@ const PILIERS = [
     { id: "audience", t: "La mesure d'audience", d: "La phrase sur le script de statistiques d'Emergent, une fois leur réponse reçue (avec ou sans consentement, selon ce qu'il dépose).", auto: "mesure_audience", form: true },
     { id: "relecture", t: "Relecture par un professionnel du droit", d: "Les conditions des créateurs, la procédure de signalement et la présentation des Stations, avant d'ouvrir d'autres Stations.", lien: "/legal/createurs" },
     { id: "mentions-pro", t: "Les mentions légales des créateurs professionnels", d: "Un créateur en micro-entreprise ou en société doit afficher ses propres mentions sur sa Station. L'endroit où il les saisit reste à construire." },
-    { id: "avant-vente", t: "Avant d'ouvrir la vente aux autres créateurs", d: "Conditions financières écrites, TVA vue avec un expert-comptable (la plateforme est présumée vendeuse) et déclaration annuelle des revenus des vendeurs au fisc (DAC7). Pas avant la vente." },
+    { id: "avant-vente", t: "Le montage de la vente des créateurs", d: "Avant la première vente d'un autre créateur : qui est le vendeur (le créateur, avec son propre compte Stripe), aucune commission tant que ce n'est pas validé, un rendez-vous avec un expert-comptable et, si possible, un rescrit fiscal. Déclaration DAC7 seulement pour les objets physiques et les commandes." },
   ] },
   { k: "experience", t: "Expérience", I: IoHeartOutline, items: [
     { id: "ouvrir-station", t: "Ouvrir une Station depuis la tour", d: "Aujourd'hui, une Station s'ouvre par l'API seulement. À construire : un formulaire ici même." },

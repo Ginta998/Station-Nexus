@@ -316,7 +316,7 @@ export const DOCS = {
     sections: [
       { admin: true, box: true, h: "Note de travail (visible de toi seul)", p: [
         "Base rédigée pour la bêta à partir des textes en vigueur (règlement européen sur les services numériques, règlement « P2B » 2019/1150, loi pour la confiance dans l'économie numérique après la loi SREN du 21 mai 2024, Code de la consommation). À faire relire par un professionnel du droit avant d'ouvrir des Stations à d'autres créateurs.",
-        "Points à faire valider en priorité : la qualification d'hébergeur (Station Nexus ne doit ni choisir ni mettre en avant les contenus d'une façon qui lui donnerait un rôle actif) ; la répartition des rôles sur les données des lecteurs (article 8) ; le fait que Station Nexus ne relève pas du régime des « services de partage de contenus » (article L137-1 du Code de la propriété intellectuelle), parce que les œuvres sont publiées par leurs propres auteurs ; et, le jour où la vente sera ouverte, les conditions financières, la TVA et la déclaration des revenus des vendeurs au fisc (DAC7, articles 1649 ter A et suivants du Code général des impôts).",
+        "Points à faire valider en priorité : la qualification d'hébergeur (Station Nexus ne doit ni choisir ni mettre en avant les contenus d'une façon qui lui donnerait un rôle actif) ; la répartition des rôles sur les données des lecteurs (article 8) ; le fait que Station Nexus ne relève pas du régime des « services de partage de contenus » (article L137-1 du Code de la propriété intellectuelle), parce que les œuvres sont publiées par leurs propres auteurs ; et le montage de la vente : qui est le vendeur aux yeux de la TVA (article 9 bis du règlement 282/2011), la contribution « diffuseur » si la plateforme reverse des sommes à des artistes-auteurs, et la déclaration DAC7 (objets physiques et commandes seulement).",
         "À compléter avant l'ouverture : le téléphone de Station Nexus (obligatoire pour l'hébergeur, article 1-1 de la loi pour la confiance dans l'économie numérique) ; un endroit où le créateur professionnel saisit ses propres mentions légales.",
       ] },
       { h: "1. Objet", p: [
@@ -351,7 +351,7 @@ export const DOCS = {
       ] },
       { h: "7. Comment les Stations sont présentées", p: [
         "Les Stations ne sont ni payées ni classées pour être mises en avant. Les règles de présentation (Voyage, Stations amies, destination du jour) sont décrites dans [Comment les Stations sont présentées](/legal/presentation).",
-        "La Station de l'exploitant de Station Nexus (Brichel) répond à la racine du site et a reçu certaines fonctions avant les autres pendant la bêta (la vente, notamment) : c'est la seule différence de traitement, et elle est annoncée ici.",
+        "La Station de l'exploitant de Station Nexus (Brichel) répond à la racine du site, et les nouvelles fonctions y sont souvent essayées en premier : c'est la seule différence de traitement, et elle est annoncée ici.",
       ] },
       { h: "8. Données des lecteurs", p: [
         "Les comptes des lecteurs sont gérés par Station Nexus, responsable de traitement (voir la [politique de confidentialité](/legal/confidentialite)). Le créateur voit des statistiques de fréquentation anonymes, sans identité des lecteurs.",
@@ -359,8 +359,9 @@ export const DOCS = {
         "Station Nexus accède aux données des Stations pour les héberger, les sauvegarder, les sécuriser et traiter les signalements ; elle ne les vend pas et ne les utilise pas pour faire concurrence aux créateurs. Le créateur peut récupérer ses contenus à tout moment.",
       ] },
       { h: "9. Vente et soutien", p: [
-        "Pendant la bêta, la vente d'œuvres et les abonnements de soutien ne sont pas ouverts aux Stations hébergées. Leur ouverture fera l'objet de conditions financières écrites (commission, versements, fiscalité), acceptées par le créateur avant toute vente.",
-        "Le jour où la vente sera ouverte, le lecteur saura toujours s'il achète à un créateur professionnel ou à un particulier, et la loi oblige Station Nexus à déclarer chaque année au fisc les revenus des vendeurs qui dépassent certains seuils ; le créateur en sera informé à l'avance.",
+        "Le créateur peut vendre ses œuvres et proposer des abonnements de soutien depuis sa Station. Les conditions financières (qui encaisse, commission éventuelle, versements) sont fixées par écrit et acceptées par le créateur avant sa première vente.",
+        "Le créateur qui vend est responsable de sa propre situation fiscale et sociale (statut d'artiste-auteur ou de micro-entrepreneur, déclaration de ses revenus). Le lecteur sait toujours s'il achète à un professionnel ou à un particulier.",
+        "Pour la vente d'objets physiques (livres imprimés, CD, vinyles, tirages) et de prestations sur commande, la loi oblige Station Nexus à déclarer chaque année au fisc les revenus des vendeurs concernés et à leur en communiquer le relevé (articles 1649 ter A et suivants du Code général des impôts).",
       ] },
       { h: "10. Durée, fermeture et départ", p: [
         "Le créateur peut fermer sa Station à tout moment en écrivant à {{email}}. Avant la fermeture, il peut récupérer ses contenus.",
@@ -433,7 +434,7 @@ export const DOCS = {
         "Les Stations en essai ou fermées n'apparaissent pas. Une Station peut être retirée de la présentation à la suite d'un signalement, dans les conditions de la [procédure de signalement](/legal/signalement).",
       ] },
       { h: "Qui publie", p: [
-        "Chaque Station est éditée par son créateur, qui peut être un particulier ou un professionnel. Pendant la bêta, rien n'est vendu sur les Stations hébergées ; le jour où la vente ouvrira, la qualité de chaque vendeur sera indiquée avant l'achat.",
+        "Chaque Station est éditée par son créateur, qui peut être un particulier ou un professionnel. Quand une œuvre est vendue, la qualité du vendeur (professionnel ou particulier) est indiquée avant l'achat.",
       ] },
     ],
   },
