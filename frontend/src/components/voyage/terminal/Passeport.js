@@ -46,8 +46,8 @@ export default function Passeport({ pp, noms, onPerso, neuf, onCarte }) {
 }
 
 // recadrer : glisser pour placer, curseur pour zoomer ; ce qui est dans le cadre devient l'image
-const CADRES = { photo: [84 / 104, 400], couverture: [176 / 256, 640] };
-function Recadrer({ src, cle, onOk, onFermer }) {
+const CADRES = { photo: [84 / 104, 400], couverture: [176 / 256, 640], banniere: [16 / 9, 1600] };
+export function Recadrer({ src, cle, onOk, onFermer }) {
   const [ratio, outW] = CADRES[cle];
   const cadre = useRef(null), im = useRef(null), g = useRef({ z: 1, x: 0, y: 0, W: 0, H: 0, cw: 0, ch: 0 }), dep = useRef(null);
   const [z, setZ] = useState(1);

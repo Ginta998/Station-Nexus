@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { toast } from "sonner";
-import { authRegister, authLogin, authGoogleSession, authMe, authSync, authClaimAdmin, upsertProfile, listProfiles, auth2faVerify } from "@/lib/api";
+import { api, authRegister, authLogin, authGoogleSession, authMe, authSync, authClaimAdmin, upsertProfile, listProfiles, auth2faVerify } from "@/lib/api";
 import DoubleCle from "@/components/DoubleCle";
 
 const AuthContext = createContext(null);
@@ -133,6 +133,14 @@ export function AuthProvider({ children }) {
         }
       }
       if (sessionStorage.getItem("sx_auth_applied")) sessionStorage.removeItem("sx_auth_applied");
+      // arrivée par le Voyage : le billet (une fois, deux minutes, pour cette Station) ouvre la session du voyageur ici
+      try {
+        const q = new URLSearchParams(window.location.search); const billet = q.get("billet");
+        if (billet) {
+          q.delete("billet"); window.history.replaceState(null, "", window.location.pathname + (q.toString() ? "?" + q : "") + window.location.hash); // le billet ne reste pas dans l'adresse
+          const r = await api.post("/voyage/billet/echange", { billet }); if (r?.data?.token) setToken(r.data.token);
+        }
+      } catch (_) { toast.error("Ce billet n'est plus valable : connecte-toi pour entrer"); }
       if (localStorage.getItem("sx_token")) {
         try { const d = await authMe(); setUser(d.user); lastSync.current = snapshot();  }
         catch (e) { if (e?.response?.status === 401) setToken(null); }

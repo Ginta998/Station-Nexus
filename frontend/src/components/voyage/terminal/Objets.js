@@ -1,7 +1,7 @@
 // Les objets du terminal : icônes, passeport (un Codex), sceaux holographiques, carte d'embarquement, visa, tableau des départs.
 import { useEffect, useMemo, useState } from "react";
 import { adapt } from "@/components/equipe/memoire";
-import { NOMV, PIC, PORTES, NIV, DUR, COURT, rg, phrase, phDuree, hash, quand, mot, resteMs, teintes, fondDe, sansAccent, calme, son, portrait } from "./base";
+import { NOMV, PIC, PORTES, NIV, DUR, COURT, rg, phrase, phDuree, hash, quand, mot, resteMs, teintes, fondDe, fondAffiche, sansAccent, calme, son, portrait, porteDe, actif } from "./base";
 
 const I = {
   moins: <path d="M5 12h14" />, plus: <path d="M12 5v14M5 12h14" />,
@@ -166,7 +166,21 @@ export function useAnimerFlaps(ref, dep) {
     return () => { cancelAnimationFrame(raf); cells.forEach((x) => { x.c.textContent = x.cible; }); };
   }, dep); // eslint-disable-line react-hooks/exhaustive-deps
 }
-export const Vignette = ({ s }) => <i className="vig" style={{ backgroundImage: fondDe(s) }}><b className="vig-e">{(s.embleme || s.nom || "?")[0]}</b></i>;
+export const Vignette = ({ s }) => <i className="vig" style={{ backgroundImage: fondAffiche(s) }}>{!s.banniere && <b className="vig-e">{(s.embleme || s.nom || "?")[0]}</b>}</i>;
+
+// l'affiche d'une destination, comme une brochure de vacances : la bannière, le nom en grand, l'accroche, l'état du visa
+const ETIQ = (s, v) => (s.chez_toi ? "Chez toi" : actif(v) ? (resteMs(v) < 1728e5 ? "Visa bientôt fini" : "Visa en cours") : v?.statut === "demande" ? "Demande envoyée" : "Visite libre");
+export function Affiche({ s, v, grande = false, onClick }) {
+  const t = teintes(s);
+  return (
+    <button type="button" className={`affiche${grande ? " grande" : ""}`} onClick={onClick} style={{ "--a": t.a, "--b": t.b }} aria-label={`${s.nom}, ${s.artiste || ""}`} data-testid={`vt-aff-${s.slug}`}>
+      <span className="aff-img" style={{ backgroundImage: fondAffiche(s) }} />{!s.banniere && <span className="aff-emb" aria-hidden="true">{(s.embleme || s.nom || "?")[0]}</span>}
+      {grande && <span className="aff-une">Destination du jour</span>}
+      <span className="aff-txt"><small className="aff-k">Porte {porteDe(s.slug)}{s.genres?.length ? " · " + s.genres.slice(0, 2).join(" · ") : ""}</small><b>{s.nom}</b>{s.accroche && <em>{s.accroche}</em>}
+        <span className="aff-pied"><span>{s.artiste}</span><span className="tag">{ETIQ(s, v)}</span></span></span>
+    </button>
+  );
+}
 
 // Inès tient le terminal (l'hôtesse du spatioport, en uniforme) : le texte s'écrit ; *entre étoiles*, ce qu'elle fait.
 // Les textes portent ⟨forme tu¦forme vous⟩ : Inès vouvoie, sauf si on lui a demandé de tutoyer (mémoire de l'Équipe).

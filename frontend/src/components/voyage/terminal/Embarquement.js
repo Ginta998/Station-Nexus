@@ -26,13 +26,13 @@ export default function Embarquement({ s, visa, pp, porte, complet, onFin }) {
   }, [etape]); // eslint-disable-line react-hooks/exhaustive-deps
   const suite = () => setEtape((e) => Math.min(4, e + 1));
   const bg = { backgroundImage: fondDe(s) };
-  const fin = visa.fin ? new Date(visa.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "";
+  const fin = visa?.fin ? new Date(visa.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "";
   let corps = null;
   if (etape === 1) corps = (
     <div className="trip" style={bg} onClick={suite} role="dialog" aria-label="Contrôle des passeports">
       <div className="controle"><p className="k">Contrôle des passeports · porte {porte}</p>
         <div className="scanpp"><PassObj pp={pp} /><i className="faisceau" /></div>
-        <p className="ctl-ok"><span className="mini-sc"><Sceau st={s.slug} nom={s.nom} embleme={s.embleme} niveau={visa.niveau} date={new Date().toISOString()} taille={46} neuf coul={s.couleurs?.[1]} /></span>Visa {NOMV[visa.niveau]} valide · {visa.fin ? `jusqu'au ${fin}` : "résident"}</p></div>
+        <p className="ctl-ok">{visa ? <><span className="mini-sc"><Sceau st={s.slug} nom={s.nom} embleme={s.embleme} niveau={visa.niveau} date={new Date().toISOString()} taille={46} neuf coul={s.couleurs?.[1]} /></span>Visa {NOMV[visa.niveau]} valide · {visa.fin ? `jusqu'au ${fin}` : "résident"}</> : <><span className="ok-rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></span>Passeport valide · visite libre</>}</p></div>
     </div>
   );
   else if (etape === 2) corps = (

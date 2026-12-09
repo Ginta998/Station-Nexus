@@ -1,6 +1,27 @@
 {
- "version": "1.7.5",
+ "version": "1.7.6",
  "patches": [
+  {
+   "v": "1.7.6",
+   "date": "2026-12-09",
+   "title": "Le goût du voyage",
+   "groups": {
+    "Nouveau": [
+     "Les départs comme une brochure de vacances : la destination du jour en grande affiche, les Stations suivies, « Envie d'ailleurs ? », et « Je me laisse surprendre » (le panneau tire une destination au hasard). Le tableau à volets reste en dessous pour chercher.",
+     "La visite libre : la Station publique d'un autre créateur s'ouvre sans visa. Le visa sert à aller plus loin (son Atelier, lui écrire, ses coulisses, créer ensemble), et Inès l'explique au guichet.",
+     "Le billet d'embarquement : il ouvre la vraie Station visitée, à sa propre adresse, déjà connecté (une seule fois, deux minutes, pour cette Station seulement). Il servira dès que chaque Station aura son adresse.",
+     "Ton affiche (Voyage › Arrivées) : ta bannière (importée puis recadrée), ton accroche, et tes trois Stations amies.",
+     "Les Stations amies, en bas de l'accueil de ta Station : le chemin de tes lecteurs vers les Stations que tu recommandes.",
+     "Suivre une Station depuis son guichet : elle t'attend dans tes départs, où que tu sois."
+    ],
+    "Changé": [
+     "Le tableau des départs prend les couleurs de ta Station, le filtre devient un petit menu déroulant, et chaque touche du terminal a son son, comme les autres menus."
+    ],
+    "Sécurité": [
+     "19 nouvelles attaques simulées (272/272) : un billet ne sert qu'une fois, pour sa seule Station, deux minutes ; il n'est jamais une session ; falsifié ou expiré, il est refusé. Une bannière piégée ne passe pas (réécrite en JPEG), l'affiche d'une Station ne se règle que par son artiste, les amies ne montrent jamais les propriétaires."
+    ]
+   }
+  },
   {
    "v": "1.7.5",
    "date": "2026-12-09",

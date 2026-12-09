@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { IoArrowBack } from "react-icons/io5";
 import { api } from "@/lib/api";
+import { toast } from "sonner";
 import { warmPack } from "@/lib/sound";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -46,6 +47,12 @@ export default function Voyage() {
   const vus = (() => { try { return +localStorage.getItem(VUS) || 0; } catch (_) { return 0; } })();
   const neufs = pp && nSceaux > vus;
   useEffect(() => { warmPack("s-crepuscule"); }, []);
+  // partir pour de vrai : le billet ouvre la Station visitée à sa propre adresse, déjà connecté (une fois, deux minutes)
+  const partir = async (s) => {
+    if (s.ici) return nav("/");
+    try { const r = await api.post("/voyage/billet", { station: s.slug }); if (r.data?.url) { window.location.assign(r.data.url); return; } } catch (e) { toast.error(e?.response?.data?.detail || "L'embarquement a échoué"); return; }
+    toast(`Dans la plateforme en ligne, la Station de ${s.artiste || s.nom} s'ouvre ici, à sa propre adresse.`); aller("fiche", { s });
+  };
   const recharger = async () => { await Promise.all([pq.refetch(), dq.refetch()]); };
   const aller = (v, o = {}) => {
     setVue(v); setPlusNiv(o.plus || null); if (o.s) setSel(o.s); window.scrollTo({ top: 0, behavior: "smooth" });
@@ -59,7 +66,7 @@ export default function Voyage() {
     const salut = L >= 3 ? "*Elle sourit tout de suite.* ⟨Toi¦Vous⟩, encore ! " : L >= 1 ? "*Elle tapote le registre.* Je ⟨te¦vous⟩ reconnais. " : "*Elle ouvre le registre des voyageurs.* Bienvenue au terminal. ";
     if (vue === "accueil") dire(salut + (neufs ? "Un nouveau sceau ⟨t'¦vous ⟩attend dans ⟨ton¦votre⟩ passeport." : exp ? `⟨Ton¦Votre⟩ visa pour ${exp.nom} expire dans ${mot(resteMs(pp.visas[exp.slug]))}. ⟨Tu veux¦Vous souhaitez⟩ voyager, ou recevoir quelqu'un ?` : att ? `${att} artiste${att > 1 ? "s" : ""} attend${att > 1 ? "ent" : ""} à ⟨ton¦votre⟩ guichet.` : "⟨Tu veux¦Vous souhaitez⟩ voyager, ou recevoir quelqu'un ?"), neufs ? "heureuse" : L >= 3 ? "heureuse" : "sourire");
     if (vue === "voyager") dire("Les départs du jour. ⟨Choisis¦Choisissez⟩ une Station : je ⟨t'¦vous ⟩ouvre son guichet.");
-    if (vue === "fiche" && sel) { const v = pp.visas?.[sel.slug]; dire(sel.chez_toi ? "*Elle hausse un sourcil.* C'est chez ⟨toi¦vous⟩, ici." : actif(v) ? (resteMs(v) < 1728e5 ? `⟨Ton¦Votre⟩ visa expire bientôt. Je peux demander à ${sel.artiste} de le prolonger.` : `⟨Ta¦Votre⟩ carte d'embarquement pour ${sel.nom}. Porte ${porteDe(sel.slug)}, bon voyage.`) : v?.statut === "demande" ? `⟨Ta¦Votre⟩ demande attend le sceau de ${sel.artiste}. Je ⟨te¦vous⟩ préviens dès qu'il arrive.` : sel.guichet ? `Le visa pour ${sel.nom} : chaque porte en ouvre une de plus. C'est ${sel.artiste} qui valide.` : "*Elle désigne le rideau baissé.* Ce guichet est fermé pour l'instant.", actif(v) ? "heureuse" : "neutre"); }
+    if (vue === "fiche" && sel) { const v = pp.visas?.[sel.slug]; dire(sel.chez_toi ? "*Elle hausse un sourcil.* C'est chez ⟨toi¦vous⟩, ici." : actif(v) ? (resteMs(v) < 1728e5 ? `⟨Ton¦Votre⟩ visa expire bientôt. Je peux demander à ${sel.artiste} de le prolonger.` : `⟨Ta¦Votre⟩ carte d'embarquement pour ${sel.nom}. Porte ${porteDe(sel.slug)}, bon voyage.`) : v?.statut === "demande" ? `⟨Ta¦Votre⟩ demande attend le sceau de ${sel.artiste}. Je ⟨te¦vous⟩ préviens dès qu'il arrive.` : `*Elle ouvre la brochure.* La Station publique de ${(sel.artiste || sel.nom).split(" ")[0]} ⟨t'¦vous ⟩est ouverte, sans visa : ⟨embarque¦embarquez⟩ quand ⟨tu veux¦vous voulez⟩. Pour aller plus loin, son Atelier ou ses coulisses, il faut un visa, qu'elle valide elle-même.`, actif(v) ? "heureuse" : "neutre"); }
     if (vue === "visite" && visite) dire(visite.arrive ? `*Elle ⟨te¦vous⟩ rend ⟨ton¦votre⟩ passeport.* Bienvenue chez ${(visite.s.artiste || visite.s.nom).split(" ")[0]}. Voici ⟨ton¦votre⟩ visa.` : `⟨Tu visites¦Vous visitez⟩ ${visite.s.nom}.`, "heureuse");
     if (vue === "arrivees") dire(att ? `${att} artiste${att > 1 ? "s" : ""} attend${att > 1 ? "ent" : ""} ⟨ta¦votre⟩ réponse. « Valider » ouvre son visa : ⟨tu le relis, tu ajustes, tu valides¦vous le relisez, vous ajustez, vous validez⟩.` : "Les arrivées : qui demande à venir, qui est chez ⟨toi¦vous⟩.", att ? "surprise" : "sourire");
     if (vue === "passeport") dire(`${nSceaux} sceau${nSceaux > 1 ? "x" : ""}. ⟨Tu peux¦Vous pouvez⟩ y mettre ⟨ta¦votre⟩ photo et une couverture.`, "heureuse");
@@ -98,9 +105,9 @@ export default function Voyage() {
   else if (vue === "fiche" && sel) {
     const s = dest.find((x) => x.slug === sel.slug) || sel;
     corps = <><button type="button" className="btn ghost sm retour" onClick={() => aller("voyager")}>← Les départs</button>
-      <Guichet key={s.slug + (plusNiv || "")} s={s} pp={pp} recharger={recharger} plusNiveau={plusNiv} onEmbarquer={(st, v, complet) => setEmb({ s: st, v, complet })} /></>;
-  } else if (vue === "visite" && visite) corps = <Visite s={visite.s} visa={visite.v} pp={pp} arrive={visite.arrive} dire={dire} onRetour={() => aller("voyager")} onPlus={(n) => aller("fiche", { s: visite.s, plus: n })} />;
-  else if (vue === "arrivees" && isAdmin) corps = <Arrivees ici={ici} dire={dire} />;
+      <Guichet key={s.slug + (plusNiv || "")} s={s} pp={pp} setPp={setPp} recharger={recharger} plusNiveau={plusNiv} onEmbarquer={(st, v, complet) => setEmb({ s: st, v, complet })} /></>;
+  } else if (vue === "visite" && visite) corps = <Visite s={visite.s} visa={visite.v} pp={pp} arrive={visite.arrive} dire={dire} onRetour={() => aller("voyager")} onPlus={(n) => aller("fiche", { s: visite.s, plus: n })} onPartir={() => partir(visite.s)} />;
+  else if (vue === "arrivees" && isAdmin) corps = <Arrivees ici={ici} dest={dest} dire={dire} />;
   else if (vue === "passeport") corps = <Passeport pp={pp} noms={Object.fromEntries(dest.map((s) => [s.slug, s.nom]))} neuf={neufPass} onPerso={() => setPerso(true)} />;
 
   const toucher = (e) => { const b = e.target.closest("button,label.ci-imp"); if (!b || b.disabled || b.matches(".pa,.vd button,.zone,.matieres button")) return; try { sfx(b.matches(".pn,.dl,.affiche,.og") ? "nav" : b.matches(".ghost,.retour,.lien-btn") ? "back" : "select"); } catch (_) { /* rien */ } };
@@ -115,7 +122,7 @@ export default function Voyage() {
       <Ines texte={ines.t} expr={ines.e} />
       <div className="vue" key={vue + (sel?.slug || "")}>{corps}</div>
       {perso && pp && <Personnaliser pp={pp} onMaj={(patch) => setPp((x) => ({ ...x, ...patch }))} onFermer={() => setPerso(false)} />}
-      {emb && <Embarquement s={emb.s} visa={emb.v} pp={pp} porte={porteDe(emb.s.slug)} complet={emb.complet} onFin={() => { const e = emb; setEmb(null); setVisite({ s: e.s, v: e.v, arrive: true }); aller("visite"); }} />}
+      {emb && <Embarquement s={emb.s} visa={emb.v} pp={pp} porte={porteDe(emb.s.slug)} complet={emb.complet} onFin={() => { const e = emb; setEmb(null); if (!e.v) return partir(e.s); setVisite({ s: e.s, v: e.v, arrive: true }); aller("visite"); }} />}
     </main>
   );
 }

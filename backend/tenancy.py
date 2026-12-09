@@ -24,6 +24,7 @@ GLOBALES = {
     "defense_hits", "defense_blocks", "admin_devices", "admin_journal",
     "licences", "licences_preuves", "filigranes", "vision_docs",
     "passeports",  # le passeport du Voyage : un par compte, valable partout
+    "bannieres", "billets",  # l'affiche de chaque Station au registre ; les billets d'embarquement d'une Station à l'autre
 }
 
 

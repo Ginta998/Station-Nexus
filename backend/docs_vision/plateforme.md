@@ -28,9 +28,14 @@ Aujourd'hui, le code est fait pour **une** Station : une base de données, un r�
 - **L'hôte** : journal des visiteurs, blocage, animation d'arrivée.
 - **La visite se fait dans le terminal** tant que les adresses par Station ne répondent pas (DNS en joker). Ensuite : la carte d'embarquement deviendra un billet à usage unique (deux minutes, une seule Station) qui ouvre la vraie Station visitée, à sa propre adresse, sans se reconnecter.
 
+## Fait en 1.7.6 : le goût du voyage
+- **Validé par Brichel (9 décembre 2026)** : la Station publique d'un autre créateur se visite sans visa ; le visa sert à aller plus loin. Les « Stations amies » (trois, choisies par l'artiste) donnent aux lecteurs un chemin d'une Station à l'autre, tant qu'il n'y a pas de Marketplace.
+- **L'affiche au registre** : bannière (collection commune `bannieres`, réécrite en JPEG, servie à part), accroche, Stations amies, réglées par l'artiste (Voyage › Arrivées › Ton affiche).
+- **Le billet d'embarquement** (collection commune `billets`) : signé avec une clé à part (jamais une session), une seule fois, deux minutes, pour une seule Station ; échangé à l'arrivée contre une session. Il attend le DNS en joker pour ouvrir la vraie Station.
+
 ## Ce qu'il reste à faire, dans l'ordre
 1. **Les tâches de fond par Station** : envois programmés, rappels et nettoyages tournent aujourd'hui pour la première Station seulement.
-2. **Le DNS en joker** (`*.stationexus.store`) et son certificat, chez l'hébergeur ; puis l'ouverture d'une Station depuis la tour.
+2. **Le DNS en joker** (`*.stationexus.store`) et son certificat, chez l'hébergeur ; puis l'ouverture d'une Station depuis la tour. **Prioritaire pour la bêta** : le Voyage est le seul chemin entre Stations, et le billet attend ces adresses.
 3. **Le passeport visible** : sur quelles Stations on est membre, abonné ou invité, depuis son compte.
 4. **Les paiements par Station** : Stripe Connect (validé), voir le schéma plus bas.
 5. **Les quotas de stockage** par Station, calés sur la pesée (voir plus bas).

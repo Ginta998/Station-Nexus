@@ -9,7 +9,7 @@ import { NIV, NOMV, rg, mot, resteMs, quand, fondDe } from "./base";
 
 const ONG = [["atelier", "Son Atelier", "oeil", 0], ["ecrire", "Lui écrire", "plume", 1], ["coulisses", "Ses coulisses", "rideau", 2], ["ensemble", "Créer ensemble", "mains", 3]];
 
-export default function Visite({ s, visa, pp, arrive, onRetour, onPlus, dire }) {
+export default function Visite({ s, visa, pp, arrive, onRetour, onPlus, onPartir, dire }) {
   const st = `?station=${encodeURIComponent(s.slug)}`;
   const [o, setO] = useState("atelier"); const [voirVisa, setVoirVisa] = useState(!!arrive);
   const { data, isError } = useQuery({ queryKey: ["vt-atelier", s.slug], queryFn: () => api.get("/voyage/atelier" + st).then((r) => r.data), retry: false });
@@ -25,7 +25,7 @@ export default function Visite({ s, visa, pp, arrive, onRetour, onPlus, dire }) 
   else corps = <Ensemble st={st} />;
   return (
     <>
-      <div className="row retour"><button type="button" className="btn ghost sm" onClick={onRetour}>← Revenir au terminal</button>
+      <div className="row retour"><button type="button" className="btn ghost sm" onClick={onRetour}>← Revenir au terminal</button><button type="button" className="btn sm" onClick={onPartir} data-testid="vt-ouvrir-station"><Ic k="maison" />Ouvrir sa Station</button>
         <button type="button" className={`btn ghost sm visa-btn${voirVisa ? " on" : ""}`} aria-expanded={voirVisa} onClick={() => setVoirVisa((x) => !x)}><Ic k="tampon" />Visa {NOMV[niveau]} · {mot(resteMs(visa))}</button></div>
       {voirVisa && <ResumeVisa s={s} visa={{ ...visa, niveau }} matiere={pp.matiere} numero={pp.numero} onPlus={() => onPlus(NIV[Math.min(3, r + 1)])} onReplier={() => setVoirVisa(false)} />}
       <article className="visite">

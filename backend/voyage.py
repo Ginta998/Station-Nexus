@@ -24,7 +24,9 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from tenancy import DEFAULT_STATION, STATION
+from fastapi import Response
+
+from tenancy import DEFAULT_STATION, DOMAINE, STATION
 from tenancy import SLUG as SLUG_STATION
 
 NIVEAUX = ["regard", "notes", "coulisses", "ensemble"]
@@ -75,8 +77,27 @@ class NoteIn(BaseModel):
 
 class PasseportIn(BaseModel):
     matiere: Optional[str] = Field(None, max_length=12)
+    suivies: Optional[List[str]] = Field(None, max_length=200)
     photo: Optional[str] = Field(None, max_length=900_000)  # image en data: URL, ou "" pour l'enlever
     couverture: Optional[str] = Field(None, max_length=900_000)
+
+
+class MaStationIn(BaseModel):
+    accroche: Optional[str] = Field(None, max_length=160)
+    genres: Optional[List[str]] = Field(None, max_length=6)
+    amies: Optional[List[str]] = Field(None, max_length=3)
+
+
+class BanniereIn(BaseModel):
+    image: str = Field("", max_length=2_500_000)  # data: URL, ou "" pour l'enlever
+
+
+class BilletIn(BaseModel):
+    station: str = Field(min_length=2, max_length=40)
+
+
+class EchangeIn(BaseModel):
+    billet: str = Field(min_length=10, max_length=2000)
 
 
 class StyleIn(BaseModel):
@@ -102,23 +123,23 @@ def _plain(t, n):
 IMG = re.compile(r"^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$")
 
 
-def _image(data_url, cote):
+def _image(data_url, cote, brut=False):
     """Une image du passeport : seulement JPEG, PNG ou WebP, vérifiée, réduite et réécrite en JPEG (rien d'autre n'en sort)."""
     from PIL import Image
     m = IMG.match(data_url or "")
     if not m:
         raise HTTPException(422, "Image refusée : JPEG, PNG ou WebP seulement")
     try:
-        brut = base64.b64decode(m.group(2), validate=True)
+        octets = base64.b64decode(m.group(2), validate=True)
         Image.MAX_IMAGE_PIXELS = 40_000_000
-        im = Image.open(io.BytesIO(brut)); im.verify()
-        im = Image.open(io.BytesIO(brut)).convert("RGB"); im.thumbnail((cote, cote))
+        im = Image.open(io.BytesIO(octets)); im.verify()
+        im = Image.open(io.BytesIO(octets)).convert("RGB"); im.thumbnail((cote, cote))
         out = io.BytesIO(); im.save(out, "JPEG", quality=85)
     except HTTPException:
         raise
     except Exception:
         raise HTTPException(422, "Image illisible")
-    return "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode()
+    return out.getvalue() if brut else "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode()
 
 
 def n_passeport(uid):
@@ -139,8 +160,18 @@ class _Chez:
             STATION.reset(self.t)
 
 
-def build_voyage(db, require_admin, get_current_user, proprietaire=None):
+BILLET_DUREE = timedelta(minutes=2)
+
+
+def adresse_de(slug):
+    """L'adresse publique d'une Station : la première répond au domaine nu, les autres à leur sous-domaine."""
+    return f"https://{DOMAINE}" if slug == DEFAULT_STATION else f"https://{slug}.{DOMAINE}"
+
+
+def build_voyage(db, require_admin, get_current_user, proprietaire=None, mint=None, secret=""):
     r = APIRouter()
+    import jwt as _jwt
+    CLE_BILLET = hashlib.sha256((str(secret) + ":billet-du-voyage").encode()).hexdigest()  # une clé à part : un billet n'est jamais une session
 
     async def visee(station):
         """La Station visée par le voyageur : vide = celle de l'adresse ; sinon elle doit exister et être ouverte au registre."""
@@ -290,7 +321,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
             if v.get("debut"):
                 sceaux.append({"station": st, "niveau": v["niveau"], "debut": v["debut"], "nom": (noms.get(st) or {}).get("nom") or st, "embleme": (noms.get(st) or {}).get("embleme") or st[:1].upper()})
         sceaux.sort(key=lambda x: x["debut"])
-        return {"numero": n_passeport(u["id"]), "nom": (u.get("name") or "Voyageur")[:60], "matiere": p.get("matiere") or "lames",
+        return {"numero": n_passeport(u["id"]), "nom": (u.get("name") or "Voyageur")[:60], "matiere": p.get("matiere") or "lames", "suivies": p.get("suivies") or [],
                 "photo": p.get("photo") or "", "couverture": p.get("couverture") or "", "visas": visas, "sceaux": sceaux[-120:]}
 
     @r.put("/voyage/passeport")
@@ -301,6 +332,8 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
             if body.matiere not in MATIERES:
                 raise HTTPException(422, "Matière inconnue")
             upd["matiere"] = body.matiere
+        if body.suivies is not None:
+            upd["suivies"] = list(dict.fromkeys(x for x in body.suivies if SLUG_STATION.match(str(x))))[:200]
         if body.photo is not None:
             upd["photo"] = _image(body.photo, 400) if body.photo else ""
         if body.couverture is not None:
@@ -316,7 +349,7 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
         brute = getattr(db, "brute", db)
         C = {c.get("station") or DEFAULT_STATION: c async for c in brute.voyage_cfg.find({"id": "cfg"}, {"_id": 0, "station": 1, "essai_ouvert": 1, "arrivee": 1})}
         ici = STATION.get(); out = []
-        async for s in db.stations.find({"ouverte": True}, {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "theme": 1, "couleurs": 1, "embleme": 1, "accroche": 1, "genres": 1, "essai": 1, "proprietaires": 1}).sort("nom", 1).limit(200):
+        async for s in db.stations.find({"ouverte": True}, {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "theme": 1, "couleurs": 1, "embleme": 1, "accroche": 1, "genres": 1, "essai": 1, "proprietaires": 1, "banniere": 1}).sort("nom", 1).limit(200):
             c = C.get(s["slug"]) or {}; P = s.pop("proprietaires", None) or []
             chez_toi = u["id"] in P or (s["slug"] == DEFAULT_STATION and bool(u.get("plateforme")))  # les propriétaires ne sortent jamais
             out.append(s | {"guichet": bool(c.get("essai_ouvert")), "arrivee": c.get("arrivee") if c.get("arrivee") in ARRIVEES else "futuriste", "ici": s["slug"] == ici, "chez_toi": chez_toi})
@@ -389,6 +422,97 @@ def build_voyage(db, require_admin, get_current_user, proprietaire=None):
         if not res.matched_count:
             raise HTTPException(404, "Page introuvable")
         return {"ok": True}
+
+    # ---------- l'affiche de la Station au registre (ce que voient les voyageurs) et ses Stations amies ----------
+    PUBLIC = {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "couleurs": 1, "embleme": 1, "accroche": 1, "genres": 1, "banniere": 1}
+
+    @r.get("/voyage/ma-station")
+    async def ma_station(_a=Depends(require_admin)):
+        f = await db.stations.find_one({"slug": STATION.get()}, {**PUBLIC, "amies": 1})
+        return (f or {"slug": STATION.get()}) | {"inscrite": bool(f)}
+
+    @r.put("/voyage/ma-station")
+    async def ma_station_regler(body: MaStationIn, _a=Depends(require_admin)):
+        st = STATION.get()
+        if not await db.stations.find_one({"slug": st}, {"_id": 1}):
+            raise HTTPException(409, "Ta Station n'est pas encore inscrite au registre")
+        upd = {}
+        if body.accroche is not None:
+            upd["accroche"] = TAG.sub("", body.accroche).strip()[:160]
+        if body.genres is not None:
+            upd["genres"] = [TAG.sub("", g).strip()[:30] for g in body.genres if g.strip()][:6]
+        if body.amies is not None:
+            A = []
+            for x in body.amies:
+                x = str(x).strip().lower()
+                if x != st and SLUG_STATION.match(x) and x not in A and await db.stations.find_one({"slug": x, "ouverte": True}, {"_id": 1}):
+                    A.append(x)
+            upd["amies"] = A[:3]
+        if upd:
+            await db.stations.update_one({"slug": st}, {"$set": upd})
+        return await ma_station()
+
+    @r.put("/voyage/ma-station/banniere")
+    async def ma_banniere(body: BanniereIn, _a=Depends(require_admin)):
+        st = STATION.get()
+        if not await db.stations.find_one({"slug": st}, {"_id": 1}):
+            raise HTTPException(409, "Ta Station n'est pas encore inscrite au registre")
+        if not body.image:
+            await db.bannieres.delete_one({"slug": st}); await db.stations.update_one({"slug": st}, {"$unset": {"banniere": ""}})
+            return {"banniere": None}
+        jpg = _image(body.image, 1600, brut=True); v = hashlib.sha256(jpg).hexdigest()[:12]
+        await db.bannieres.update_one({"slug": st}, {"$set": {"slug": st, "jpg": jpg, "v": v}}, upsert=True)
+        await db.stations.update_one({"slug": st}, {"$set": {"banniere": v}})
+        return {"banniere": v}
+
+    @r.get("/voyage/banniere/{slug}")
+    async def banniere(slug: str):
+        """La bannière d'une Station (publique : c'est son affiche). Réécrite en JPEG à l'envoi, rien d'autre ne sort."""
+        if not SLUG_STATION.match(slug):
+            raise HTTPException(404, "Pas de bannière")
+        b = await db.bannieres.find_one({"slug": slug}, {"_id": 0, "jpg": 1})
+        if not b:
+            raise HTTPException(404, "Pas de bannière")
+        return Response(content=bytes(b["jpg"]), media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"})
+
+    @r.get("/voyage/amies")
+    async def amies():
+        """Les Stations amies de celle-ci (choisies par son artiste) : le chemin des lecteurs d'une Station à l'autre."""
+        f = await db.stations.find_one({"slug": STATION.get()}, {"_id": 0, "amies": 1}) or {}
+        out = []
+        for x in (f.get("amies") or [])[:3]:
+            s = await db.stations.find_one({"slug": x, "ouverte": True}, PUBLIC)
+            if s:
+                out.append(s | {"adresse": adresse_de(x)})
+        return out
+
+    # ---------- le billet : la carte d'embarquement qui ouvre la vraie Station, à sa propre adresse, sans se reconnecter ----------
+    @r.post("/voyage/billet")
+    async def billet(body: BilletIn, u=Depends(get_current_user)):
+        await exiger_createur(u)
+        st = body.station.strip().lower()
+        if not SLUG_STATION.match(st) or (st != DEFAULT_STATION and not await db.stations.find_one({"slug": st, "ouverte": True}, {"_id": 1})):
+            raise HTTPException(404, "Station inconnue")
+        jti = uuid.uuid4().hex; fin = _now() + BILLET_DUREE
+        await db.billets.insert_one({"jti": jti, "user_id": u["id"], "station": st, "fin": _iso(fin), "utilise": False})
+        jeton = _jwt.encode({"sub": u["id"], "aud": "billet:" + st, "jti": jti, "exp": int(fin.timestamp())}, CLE_BILLET, algorithm="HS256")
+        return {"billet": jeton, "adresse": adresse_de(st), "url": f"{adresse_de(st)}/?billet={jeton}"}
+
+    @r.post("/voyage/billet/echange")
+    async def echange(body: EchangeIn):
+        """À l'arrivée : le billet (une seule fois, deux minutes, pour cette Station seulement) devient une session ici."""
+        st = STATION.get()
+        try:
+            p = _jwt.decode(body.billet, CLE_BILLET, algorithms=["HS256"], audience="billet:" + st)
+        except Exception:
+            raise HTTPException(401, "Billet refusé")
+        b = await db.billets.find_one_and_update({"jti": p.get("jti"), "station": st, "utilise": False, "fin": {"$gt": _iso(_now())}}, {"$set": {"utilise": True}})
+        if not b or b.get("user_id") != p.get("sub"):
+            raise HTTPException(401, "Billet déjà utilisé ou expiré")
+        cible = await db.users.find_one({"id": p["sub"]}, {"_id": 0, "id": 1, "email": 1})
+        if not cible or mint is None:
+            raise HTTPException(401, "Billet refusé")
+        return {"token": mint(cible["id"], cible.get("email") or "")}
 
     # ---------- côté hôte (l'artiste de la Station) ----------
     @r.get("/admin/voyage")

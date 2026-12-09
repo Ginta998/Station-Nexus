@@ -4,15 +4,15 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
-import { VisaCodex, Sceau, Av, Ic } from "./Objets";
-import { Couche } from "./Passeport";
+import { VisaCodex, Sceau, Av, Affiche, Ic } from "./Objets";
+import { Couche, Recadrer } from "./Passeport";
 import Embarquement from "./Embarquement";
-import { NOMV, PIC, COURT, ARR, rg, mot, resteMs, quand, sonScan, son } from "./base";
+import { NOMV, PIC, COURT, ARR, rg, mot, resteMs, quand, sonScan, son, reduire } from "./base";
 
 const Mini4 = ({ niv }) => <span className="mini4">{PIC.map((p, k) => <i key={p} className={k <= rg(niv) ? "on" : ""}><Ic k={p} /></i>)}</span>;
 const msg = (e, d) => e?.response?.data?.detail || d;
 
-export default function Arrivees({ ici, dire }) {
+export default function Arrivees({ ici, dest = [], dire }) {
   const { data, refetch } = useQuery({ queryKey: ["vt-admin"], queryFn: () => api.get("/admin/voyage").then((r) => r.data) });
   const [fen, setFen] = useState(null); const [journalDe, setJournalDe] = useState(null);
   if (!data) return <p className="muted">Ouverture des arrivées…</p>;
@@ -29,6 +29,7 @@ export default function Arrivees({ ici, dire }) {
       <div className="actions-arr">
         <button type="button" className="grand" onClick={() => setFen("inviter")}><Ic k="lettre" /><span><b>Inviter quelqu'un</b><small>Tu choisis ce qu'il peut voir et pour combien de temps.</small></span></button>
         <button type="button" className="grand ghost" onClick={() => setFen("fermes")}><Ic k="cadenas" /><span><b>Fermé à tous</b><small>{nZ ? `${nZ} endroit${nZ > 1 ? "s" : ""} que personne ne voit` : "Choisir ce que personne ne voit"}</small></span></button>
+        <button type="button" className="grand ghost" onClick={() => setFen("affiche")} data-testid="vt-ton-affiche"><Ic k="monde" /><span><b>Ton affiche</b><small>Ta bannière, ton accroche et tes Stations amies</small></span></button>
         <button type="button" className="grand ghost" onClick={() => setFen("arrivee")}><Ic k="arrivee" /><span><b>Ton arrivée</b><small>L'animation des voyageurs : {ARR[data.arrivee] || "Futuriste"}</small></span></button>
       </div>
       <section className="bloc-arr"><h2><Ic k="tampon" />À valider{att.length > 0 && <span className="n">{att.length}</span>}</h2><p className="muted sous-t">Ils demandent un visa pour venir chez toi.</p>
@@ -59,6 +60,7 @@ export default function Arrivees({ ici, dire }) {
         {data.bloques.map((b) => <div key={b.user_id} className="ligne"><Ic k="non" /><span>{b.user_name}<br /><small className="muted">Ses demandes ne t'arrivent plus.</small></span><button type="button" className="btn ghost sm" onClick={async () => { await api.delete(`/admin/voyage-bloques/${b.user_id}`); refetch(); }}>Débloquer</button></div>)}</details>}
       {fen === "inviter" && <Inviter onFermer={() => { setFen(null); refetch(); }} />}
       {fen === "fermes" && <Fermes data={data} onFermer={() => { setFen(null); refetch(); }} />}
+      {fen === "affiche" && <TonAffiche dest={dest} onFermer={() => setFen(null)} dire={dire} />}
       {fen === "arrivee" && <ChoixArrivee ici={ici} actuel={data.arrivee} onFermer={() => { setFen(null); refetch(); }} />}
       {fen?.valider && <Valider v={fen.valider} onFermer={(ok) => { setFen(null); refetch(); if (ok) dire(`*Elle range le visa dans le registre.* Scan validé. ${fen.valider.user_name} peut venir chez ⟨toi¦vous⟩.`, "heureuse"); }} />}
     </>
@@ -132,4 +134,36 @@ function TableHote({ L, refetch }) {
   return <><div className="row" style={{ marginBottom: 10 }}><button type="button" className="btn sm" onClick={() => setP({ titre: "", texte: "" })}><Ic k="plus" />Nouvelle page</button></div>
     {L.map((x) => <button type="button" key={x.id} className="ligne lien-plein" onClick={() => setP({ id: x.id, titre: x.titre, texte: x.texte })}><Ic k="mains" /><span><b>{x.titre}</b><br /><small className="muted">{x.auteur} · {quand(x.maj)}</small></span></button>)}
     {!L.length && <p className="muted">La table est vide.</p>}</>;
+}
+
+// ton affiche : ce que voient les voyageurs aux départs (bannière, accroche) et les Stations amies que tes lecteurs verront
+function TonAffiche({ dest, onFermer, dire }) {
+  const { data, refetch } = useQuery({ queryKey: ["vt-ma-station"], queryFn: () => api.get("/voyage/ma-station").then((r) => r.data) });
+  const [acc, setAcc] = useState(null); const [crop, setCrop] = useState(null); const [env, setEnv] = useState(false);
+  if (!data) return <Couche label="Ton affiche" onFermer={onFermer}><div className="feuille panel"><p className="muted">Ouverture…</p></div></Couche>;
+  const accroche = acc ?? data.accroche ?? "";
+  const regler = async (body, ok) => { setEnv(true); try { await api.put("/voyage/ma-station", body); await refetch(); if (ok) toast.success(ok); } catch (e) { toast.error(msg(e, "Pas enregistré")); } finally { setEnv(false); } };
+  const banniere = async (image) => { setEnv(true); try { await api.put("/voyage/ma-station/banniere", { image }); await refetch(); toast.success(image ? "Bannière posée sur ton affiche" : "Bannière enlevée"); dire(image ? "*Elle accroche l'affiche au panneau.* Les voyageurs la verront aux départs." : "Bannière enlevée.", "heureuse"); } catch (e) { toast.error(msg(e, "Image refusée")); } finally { setEnv(false); } };
+  const importer = async (file) => { if (!file) return; try { setCrop(await reduire(file, 2400)); } catch (_) { toast.error("Cette image ne s'ouvre pas"); } };
+  const amies = data.amies || [];
+  const autres = dest.filter((s) => !s.chez_toi);
+  const basculer = (slug) => { const L = amies.includes(slug) ? amies.filter((x) => x !== slug) : amies.length >= 3 ? null : [...amies, slug]; if (!L) return toast("Trois Stations amies au plus"); son("hover", { gain: 0.5 }); regler({ amies: L }); };
+  return (
+    <Couche label="Ton affiche" onFermer={onFermer}><div className="feuille panel">
+      <div className="row" style={{ justifyContent: "space-between" }}><h2>Ton affiche</h2><button type="button" className="btn ghost sm" onClick={onFermer}>Fermer</button></div>
+      {!data.inscrite ? <p className="note">Ta Station n'est pas encore inscrite au registre. C'est l'administrateur de la plateforme qui l'y inscrit, à l'ouverture.</p> : <>
+        <p className="muted">Ce que voient les autres créateurs aux départs, comme une brochure de voyage.</p>
+        <div className="apercu-aff"><Affiche s={{ ...data, accroche }} /></div>
+        <p className="etape"><b>1</b>Ta bannière<small>Une image large de ton univers (pas un visage) : elle sera recadrée en paysage</small></p>
+        <div className="row"><label className="btn ghost sm" style={{ cursor: "pointer" }}><Ic k="plus" />Importer une image<input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { importer(e.target.files?.[0]); e.target.value = ""; }} data-testid="vt-imp-banniere" /></label>
+          {data.banniere && <button type="button" className="lien-btn" disabled={env} onClick={() => banniere("")}>Enlever la bannière</button>}</div>
+        <p className="etape"><b>2</b>Ton accroche<small>Une phrase qui donne envie de venir (160 signes)</small></p>
+        <textarea className="in" maxLength={160} value={accroche} onChange={(e) => setAcc(e.target.value)} placeholder="Ex. : Lisbonne à cinq heures du matin" style={{ minHeight: 70 }} />
+        <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn sm" disabled={env || accroche === (data.accroche || "")} onClick={() => regler({ accroche }, "Accroche enregistrée")}>Enregistrer l'accroche</button></div>
+        <p className="etape"><b>3</b>Tes Stations amies<small>Trois au plus : tes lecteurs les verront en bas de ta Station, pour aller les découvrir</small></p>
+        {autres.length ? autres.map((s) => { const on = amies.includes(s.slug); return <button type="button" key={s.slug} className={`zone${on ? " choisie" : ""}`} aria-pressed={on} disabled={env} onClick={() => basculer(s.slug)}><Ic k={on ? "ok" : "plus"} /><span>{s.nom}<small className="muted"> · {s.artiste}</small></span><em>{on ? "Amie" : ""}</em></button>; }) : <p className="muted">Aucune autre Station ouverte pour l'instant.</p>}
+      </>}
+      {crop && <Recadrer src={crop} cle="banniere" onFermer={() => setCrop(null)} onOk={(u) => { setCrop(null); banniere(u); }} />}
+    </div></Couche>
+  );
 }
