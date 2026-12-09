@@ -5,7 +5,7 @@ import { ICI, urlIci } from "@/lib/station";
 
 // le lanceur (public/index.html) donne l'adresse du serveur : une version publiée depuis GitHub n'a pas la sienne
 const BACKEND_URL = typeof window !== "undefined" && typeof window.__NX_BACKEND === "string" ? window.__NX_BACKEND : process.env.REACT_APP_BACKEND_URL;
-// la Station de la page voyage dans l'adresse du serveur (/api/~mira/…) : images, sons et modules la portent tout seuls
+// la Station de la page voyage dans l'adresse du serveur (/api/~ada/…) : images, sons et modules la portent tout seuls
 export const API = `${BACKEND_URL}/api${ICI ? `/~${ICI}` : ""}`;
 // les modules ouverts dans la Station (ex. le Carnet) lisent ici l'adresse du serveur, jamais dans leur URL
 if (typeof window !== "undefined") window.__NX_API = API;

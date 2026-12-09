@@ -7,7 +7,7 @@
 # Les collections communes à toute la plateforme (les comptes, le registre, la défense…) restent partagées.
 #
 # La première Station (DEFAULT_STATION, « brichel ») garde ses identifiants fixes tels quels (ex. _id « main ») ;
-# les autres Stations reçoivent des identifiants fixes préfixés (« mira-okonkwo:main »), pour ne jamais se croiser.
+# les autres Stations reçoivent des identifiants fixes préfixés (« ada-okonkwo:main »), pour ne jamais se croiser.
 # La migration (migrer_station) pose le champ « station » sur les données existantes, sans rien effacer.
 import os
 import re
@@ -40,8 +40,8 @@ RESERVES = {
 
 
 def station_de(host: str, entete: str = "", chemin: str = "") -> str:
-    """La Station d'une requête : le sous-domaine (brichel.stationexus.store), sinon le chemin (stationexus.store/mira, dont l'app
-    appelle /api/~mira), sinon l'en-tête de développement, sinon la première."""
+    """La Station d'une requête : le sous-domaine (brichel.stationexus.store), sinon le chemin (stationexus.store/ada, dont l'app
+    appelle /api/~ada), sinon l'en-tête de développement, sinon la première."""
     h = (host or "").split(":")[0].lower().strip()
     suffixe = "." + DOMAINE
     if h.endswith(suffixe):

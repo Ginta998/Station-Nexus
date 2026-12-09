@@ -4287,7 +4287,7 @@ app.add_middleware(CORSMiddleware, allow_credentials=True,
 # La Station de chaque requête (son adresse) : les données vues ensuite sont les siennes (tenancy.py)
 @app.middleware("http")
 async def _station_courante(request: Request, call_next):
-    # la Station dans le chemin : l'app d'une Station (stationexus.store/mira) parle au serveur par /api/~mira/… ;
+    # la Station dans le chemin : l'app d'une Station (stationexus.store/ada) parle au serveur par /api/~ada/… ;
     # on retire ce préfixe avant le routage, et la requête se passe dans cette Station (le sous-domaine, s'il y en a un, prime)
     st_chemin = ""
     m = re.match(r"^/api/~([a-z0-9][a-z0-9-]{1,39})(/.*)?$", request.scope.get("path", ""))

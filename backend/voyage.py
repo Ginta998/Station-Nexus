@@ -164,7 +164,7 @@ BILLET_DUREE = timedelta(minutes=2)
 
 
 def adresse_de(slug):
-    """L'adresse d'une Station, en chemin (stationexus.store/mira), comme les pages des studios sur Steam : relative, donc
+    """L'adresse d'une Station, en chemin (stationexus.store/ada), comme les pages des studios sur Steam : relative, donc
     valable quel que soit le domaine. La première Station répond aussi à la racine."""
     return f"/{slug}"
 

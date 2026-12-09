@@ -11,7 +11,7 @@ Aujourd'hui, le code est fait pour **une** Station : une base de données, un r�
 - Le Voyage (visas, niveaux, endroits masqués) est écrit pour qu'un visa vise une Station précise : il suffira d'y ajouter l'identifiant de la Station hôte.
 
 ## Fait en 1.7.2 : le cloisonnement
-- **La Station de chaque requête** vient de son adresse (`mira-okonkwo.stationexus.store`) ; une Station inconnue ou fermée ne répond pas. La première Station (`brichel`) répond aussi à toutes les autres adresses, comme avant.
+- **La Station de chaque requête** vient de son adresse (`ada-okonkwo.stationexus.store`) ; une Station inconnue ou fermée ne répond pas. La première Station (`brichel`) répond aussi à toutes les autres adresses, comme avant.
 - **La base cloisonnée** (`backend/tenancy.py`) : chaque collection propre à une Station ne voit que ses documents (filtres, insertions, agrégations, identifiants fixes préfixés). Aucune route n'a à y penser. Communes à toute la plateforme : comptes, registre, défense, licences, documents de la Vision.
 - **La migration** rattache au démarrage les données d'avant à la Station `brichel`, sans rien effacer, et recommence sans risque à chaque démarrage.
 - **Les rôles par Station** : « admin » veut dire propriétaire de la Station où l'on est (inscrit au registre) ; « plateforme » désigne l'administrateur de toutes. La tour de contrôle, la défense, les licences, le registre et les documents sont réservés à la plateforme. L'admin de la plateforme n'écrit pas chez un artiste à sa place.

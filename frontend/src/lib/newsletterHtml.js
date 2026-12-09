@@ -24,7 +24,7 @@ const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").r
 const abs = (u = "") => { if (!u) return ""; const m = mediaUrl(u); try { return new URL(m, window.location.origin).href; } catch (_) { return m; } };
 // texte : paragraphes séparés par une ligne vide, **gras**, *italique*, et les liens collés deviennent cliquables
 const rich = (t = "", c) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/(https?:\/\/[^\s<]+)/g, `<a href="$1" style="color:${c.acc}">$1</a>`);
-const site = () => urlIci(); // l'adresse de cette Station (stationexus.store/mira)
+const site = () => urlIci(); // l'adresse de cette Station (stationexus.store/ada)
 
 function block(b, c, creations) {
   const pad = "padding:0 32px";

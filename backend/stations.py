@@ -18,7 +18,7 @@ PUBLIC = {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "theme": 1, "couleurs": 1
 
 # Les Stations d'essai : d'autres artistes imaginaires, chacun avec un thème par défaut différent
 ESSAIS = [
-    {"slug": "mira-okonkwo", "nom": "Station Okonkwo", "artiste": "Mira Okonkwo", "theme": "Hélios", "couleurs": ["#0a0806", "#d9a62e", "#e8524a"], "embleme": "M", "accroche": "BD, romans, feuilletons", "genres": ["BD", "Roman"]},
+    {"slug": "ada-okonkwo", "nom": "Station Okonkwo", "artiste": "Ada Okonkwo", "theme": "Hélios", "couleurs": ["#0a0806", "#d9a62e", "#e8524a"], "embleme": "M", "accroche": "BD, romans, feuilletons", "genres": ["BD", "Roman"]},
     {"slug": "hana-sato", "nom": "Station Sakura", "artiste": "Hana Sato", "theme": "TENGOKU", "couleurs": ["#0a0609", "#ff2f5f", "#ffc4d4"], "embleme": "H", "accroche": "Manga et animation", "genres": ["Manga", "Animation"]},
     {"slug": "theo-marchal", "nom": "L'Atelier Marchal", "artiste": "Théo Marchal", "theme": "Mégapole", "couleurs": ["#0a0c10", "#ffa94d", "#5ad1ff"], "embleme": "T", "accroche": "Bande dessinée, affiches", "genres": ["BD", "Affiche"]},
     {"slug": "collectif-brume", "nom": "Brume", "artiste": "Collectif Brume", "theme": "Neptune", "couleurs": ["#02080e", "#1f9fe0", "#4fe0e0"], "embleme": "B", "accroche": "Musique ambiante", "genres": ["Musique"]},

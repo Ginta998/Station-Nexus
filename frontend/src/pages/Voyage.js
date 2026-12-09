@@ -47,7 +47,7 @@ export default function Voyage() {
   const vus = (() => { try { return +localStorage.getItem(VUS) || 0; } catch (_) { return 0; } })();
   const neufs = pp && nSceaux > vus;
   useEffect(() => { warmPack("s-crepuscule"); }, []);
-  // partir pour de vrai : la Station visitée s'ouvre à son adresse (stationexus.store/mira). Même site, donc on y reste connecté.
+  // partir pour de vrai : la Station visitée s'ouvre à son adresse (stationexus.store/ada). Même site, donc on y reste connecté.
   const partir = (s) => {
     if (s.ici) return nav("/");
     if (s.adresse) { window.location.assign(s.adresse); return; }

@@ -32,7 +32,7 @@ const PILIERS = [
     { id: "ouvrir-station", t: "Ouvrir une Station depuis la tour", d: "Aujourd'hui, une Station s'ouvre par l'API seulement. À construire : un formulaire ici même." },
     { id: "mina", t: "L'entrée sur invitation avec Mina", d: "La présentation ludique et la création pas à pas de sa première Station (thèmes en accordéons)." },
     { id: "artefacts", t: "Valider les essais v2 des artefacts", d: "Dix essais attendent ton avis avant d'être intégrés." },
-    { id: "apercu-main", t: "Le lien tapé à la main", d: "Une adresse tapée à la main (stationexus.store/mira) montre l'aperçu commun du site. Pour l'instant, le bouton « Lien avec aperçu » de Partager contourne la limite. À revoir avec Emergent." },
+    { id: "apercu-main", t: "Le lien tapé à la main", d: "Une adresse tapée à la main (stationexus.store/ada) montre l'aperçu commun du site. Pour l'instant, le bouton « Lien avec aperçu » de Partager contourne la limite. À revoir avec Emergent." },
   ] },
 ];
 

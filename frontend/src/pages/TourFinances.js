@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoCheckmarkCircle, IoWarning, IoAlertCircle, IoTrendingUpOutline, IoSettingsOutline, IoCardOutline } from "react-icons/io5";
 import { api } from "@/lib/api";
+import Simulateur from "@/components/simulateur/Simulateur";
+import { commissions as modCommissions, vivre as modVivre } from "@/components/simulateur/modeles";
 
 // Tour › Finances : tes revenus, calculés à partir du registre (ventes de ta Station, commissions sur les ventes et
 // les abonnements des créateurs, Nexus Shop), comparés aux seuils de la micro-entreprise, avec la date où tu les
@@ -99,6 +101,7 @@ export default function TourFinances() {
   const qc = useQueryClient();
   const [annee, setAnnee] = useState(new Date().getFullYear());
   const [ouvrir, setOuvrir] = useState(false);
+  const [sim, setSim] = useState("vivre");
   const { data: d, error } = useQuery({ queryKey: ["tour-finances", annee], queryFn: () => api.get(`/admin/finances?annee=${annee}`).then((r) => r.data), retry: 0 });
   const alertes = useMemo(() => (d ? [...d.seuils.filter((s) => s.etat !== "ok"), ...(d.scenario_tva.etat !== "ok" ? [{ k: "scenario", t: "Scénario prudent de TVA", etat: d.scenario_tva.etat, pct: d.scenario_tva.pct }] : [])] : []), [d]);
   if (error) return <div className="tc-card"><p>Les finances ne répondent pas encore : le serveur doit être redéployé.</p></div>;
@@ -155,6 +158,11 @@ export default function TourFinances() {
       </section>
 
       {d.alertes.length > 0 && <section className="fi-bloc"><h3>Alertes envoyées</h3><ul className="fi-hist">{d.alertes.map((a) => <li key={a.cle}><span>{jour(a.at.slice(0, 10))}</span>{a.texte}</li>)}</ul></section>}
+
+      <section className="fi-bloc" data-testid="fi-simulateurs"><h3>Simulateurs</h3>
+        <div className="fi-onglets" role="tablist">{[["vivre", "Vivre de ta Station"], ["commissions", "Les commissions"]].map(([k, t]) => <button key={k} role="tab" aria-selected={sim === k} className={sim === k ? "on" : ""} onClick={() => setSim(k)} data-testid={`fi-sim-${k}`}>{t}</button>)}</div>
+        {sim === "vivre" ? <Simulateur key="vivre" modele={modVivre(d.config.seuils)} /> : <Simulateur key="commissions" modele={modCommissions(d.config.seuils)} depart={{ com: Math.round(d.config.commission_vente) }} />}
+      </section>
 
       <section className="fi-bloc">
         <button type="button" className="fi-depli" onClick={() => setOuvrir(!ouvrir)} aria-expanded={ouvrir} data-testid="fi-reglages-toggle"><IoSettingsOutline size={17} /> Réglages : commissions, Urssaf, seuils</button>

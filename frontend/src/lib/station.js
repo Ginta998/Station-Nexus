@@ -1,4 +1,4 @@
-// La Station de cette page, lue dans l'adresse : stationexus.store/mira → « mira » (comme les pages des studios sur Steam).
+// La Station de cette page, lue dans l'adresse : stationexus.store/ada → « ada » (comme les pages des studios sur Steam).
 // La racine reste la première Station. Les mots pris par l'app (ses pages) ne sont jamais des Stations : même liste que
 // RESERVES dans backend/tenancy.py, qui interdit ces noms à la création.
 const RESERVES = new Set([

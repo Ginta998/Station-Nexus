@@ -191,7 +191,7 @@ function App() {
   // le lanceur attend ce signal : sans lui, une version GitHub est jugée cassée et la station revient au socle
   useEffect(() => { window.__NX_BOOTED = true; }, []);
   const [inconnue, setInconnue] = useState(false);
-  // l'icône de l'onglet : celle de la Station de l'adresse (stationexus.store/mira), pas celle de la première
+  // l'icône de l'onglet : celle de la Station de l'adresse (stationexus.store/ada), pas celle de la première
   useEffect(() => { if (!BASE) return; document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((l) => { const t = (l.getAttribute("href") || "").match(/size=(\d+)/); l.setAttribute("href", `${API}/site/icon?size=${t ? t[1] : 64}`); }); }, []);
   useEffect(() => { const f = () => setInconnue(true); window.addEventListener("nx-station-inconnue", f); return () => window.removeEventListener("nx-station-inconnue", f); }, []);
   if (inconnue) return <StationInconnue />;

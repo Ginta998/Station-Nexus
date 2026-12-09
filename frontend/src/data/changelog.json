@@ -12,10 +12,12 @@
           "Les seuils de ta micro-entreprise (franchise de TVA, seuil majoré, plafond micro) en jauges, avec le jour où tu les atteins à ce rythme ; le « scénario prudent » si la TVA portait sur les ventes entières des créateurs.",
           "Les alertes : par mail et dans la tour, une fois par seuil, à 80 % (réglable) puis au dépassement. La tuile « revenus » de la Vue d'ensemble passe en alerte.",
           "Tout se règle dans la tour : commissions, part sur le Nexus Shop, taux de cotisations Urssaf, déclaration mensuelle ou trimestrielle, seuils (vérifiés le 9 décembre 2026) ; l'estimation de ce que tu déclares à l'Urssaf, période par période.",
-          "Les conditions des créateurs affichent la commission en vigueur ; le pied de page mène au signalement, à la présentation des Stations et aux conditions des créateurs."
+          "Les conditions des créateurs affichent la commission en vigueur ; le pied de page mène au signalement, à la présentation des Stations et aux conditions des créateurs.",
+          "Tour › Finances › Simulateurs : « Vivre de ta Station » (loyer, charges, nourriture, épargne, statut BIC ou BNC, versement libératoire : ce qu'il faut encaisser chaque mois, et en combien de soutiens, de ventes ou de créateurs hébergés) et « Les commissions » (ce que garde un créateur, comparé à Steam, et quand tes seuils sont atteints). Un seul composant, réutilisable pour l'artefact Comptes."
         ],
         "Changé": [
-          "Le registre des revenus part de nos propres données : chaque vente est comptée à l'achat, au prix de la Station, avec la commission calculée à ce moment-là. Stripe ne sert plus qu'à ce que nos données ne savent pas : les renouvellements mensuels des abonnements et les remboursements. Rien n'est compté deux fois."
+          "Le registre des revenus part de nos propres données : chaque vente est comptée à l'achat, au prix de la Station, avec la commission calculée à ce moment-là. Stripe ne sert plus qu'à ce que nos données ne savent pas : les renouvellements mensuels des abonnements et les remboursements. Rien n'est compté deux fois.",
+          "La Station d'essai « Station Okonkwo » est maintenant celle d'Ada Okonkwo (adresse ada-okonkwo), pour ne plus confondre avec Mina."
         ],
         "Sécurité": [
           "Une vente d'une Station n'ouvre l'accès que dans cette Station, et seulement si le compte Stripe qui a encaissé est bien le sien (jamais d'après une donnée qu'on pourrait falsifier).",

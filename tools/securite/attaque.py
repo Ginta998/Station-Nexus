@@ -386,33 +386,33 @@ if atok:
     c.delete("/api/admin/stations/essais",headers=A);j=c.get("/api/stations").json();chk("Registre : les Stations d'essai se retirent d'un geste",len(j)==1)
 
 # 27d la plateforme : chaque Station ne voit que ses données ; les rôles sont par Station ; la plateforme reste à son admin
-MI={"host":"mira-okonkwo.stationexus.store"}
+MI={"host":"ada-okonkwo.stationexus.store"}
 r=c.get("/api/creations/film1",headers={"host":"inconnue.stationexus.store"});chk(f"Plateforme : une Station inconnue ne répond pas ({r.status_code})",r.status_code==404)
 if atok:
-    r=c.post("/api/admin/stations",json={"slug":"mira-okonkwo","nom":"Station Okonkwo","proprietaires":["v@b.fr"]},headers={**A,**MI});chk(f"Plateforme : on n'ouvre pas une Station depuis une autre ({r.status_code})",r.status_code in (403,404))
-    r=c.post("/api/admin/stations",json={"slug":"mira-okonkwo","nom":"Station Okonkwo","artiste":"Mira","proprietaires":["v@b.fr"]},headers=A);chk(f"Plateforme : l'admin ouvre une nouvelle Station ({r.status_code})",r.status_code==200 and "proprietaires" not in r.json())
-    r=c.post("/api/admin/stations",json={"slug":"mira-okonkwo","nom":"Doublon"},headers=A);chk(f"Plateforme : une adresse de Station ne sert qu'une fois ({r.status_code})",r.status_code==409)
-    j=c.get("/api/stations/mira-okonkwo").json();chk("Plateforme : la fiche publique ne montre pas les propriétaires","proprietaires" not in j)
-    r=c.get("/api/creations/film1",headers=MI);chk(f"Plateforme : les œuvres de Brichel n'apparaissent pas chez Mira ({r.status_code})",r.status_code==404)
+    r=c.post("/api/admin/stations",json={"slug":"ada-okonkwo","nom":"Station Okonkwo","proprietaires":["v@b.fr"]},headers={**A,**MI});chk(f"Plateforme : on n'ouvre pas une Station depuis une autre ({r.status_code})",r.status_code in (403,404))
+    r=c.post("/api/admin/stations",json={"slug":"ada-okonkwo","nom":"Station Okonkwo","artiste":"Ada","proprietaires":["v@b.fr"]},headers=A);chk(f"Plateforme : l'admin ouvre une nouvelle Station ({r.status_code})",r.status_code==200 and "proprietaires" not in r.json())
+    r=c.post("/api/admin/stations",json={"slug":"ada-okonkwo","nom":"Doublon"},headers=A);chk(f"Plateforme : une adresse de Station ne sert qu'une fois ({r.status_code})",r.status_code==409)
+    j=c.get("/api/stations/ada-okonkwo").json();chk("Plateforme : la fiche publique ne montre pas les propriétaires","proprietaires" not in j)
+    r=c.get("/api/creations/film1",headers=MI);chk(f"Plateforme : les œuvres de Brichel n'apparaissent pas chez Ada ({r.status_code})",r.status_code==404)
     r=c.get("/api/creations/film1");chk(f"Plateforme : chez Brichel, ses œuvres sont toujours là ({r.status_code})",r.status_code==200)
     r=c.post("/api/creations",json={"title":"Les Lanternes","category":"bd"},headers={**V,**MI});mid=r.json().get("id") if r.status_code<300 else None
-    chk(f"Plateforme : Mira publie dans sa Station ({r.status_code})",bool(mid))
-    r=c.get(f"/api/creations/{mid}",headers=MI);chk(f"Plateforme : Mira retrouve son œuvre chez elle ({r.status_code})",r.status_code==200)
-    r=c.post("/api/creations",json={"title":"Intrus","category":"bd"},headers=V);chk(f"Plateforme : Mira n'est pas admin chez Brichel ({r.status_code})",r.status_code==403)
-    # 27e la Station dans le chemin (stationexus.store/mira : l'app appelle /api/~mira/…), comme les pages des studios sur Steam
-    r=c.get(f"/api/~mira-okonkwo/creations/{mid}");chk(f"Chemin : l'œuvre de Mira s'ouvre par son chemin ({r.status_code})",r.status_code==200)
-    r=c.get("/api/~mira-okonkwo/creations/film1");chk(f"Chemin : les œuvres de Brichel n'apparaissent pas par le chemin de Mira ({r.status_code})",r.status_code==404)
-    r=c.get(f"/api/creations/{mid}");chk(f"Chemin : sans chemin, l'œuvre de Mira n'est pas chez Brichel ({r.status_code})",r.status_code==404)
+    chk(f"Plateforme : Ada publie dans sa Station ({r.status_code})",bool(mid))
+    r=c.get(f"/api/creations/{mid}",headers=MI);chk(f"Plateforme : Ada retrouve son œuvre chez elle ({r.status_code})",r.status_code==200)
+    r=c.post("/api/creations",json={"title":"Intrus","category":"bd"},headers=V);chk(f"Plateforme : Ada n'est pas admin chez Brichel ({r.status_code})",r.status_code==403)
+    # 27e la Station dans le chemin (stationexus.store/ada : l'app appelle /api/~ada/…), comme les pages des studios sur Steam
+    r=c.get(f"/api/~ada-okonkwo/creations/{mid}");chk(f"Chemin : l'œuvre de Ada s'ouvre par son chemin ({r.status_code})",r.status_code==200)
+    r=c.get("/api/~ada-okonkwo/creations/film1");chk(f"Chemin : les œuvres de Brichel n'apparaissent pas par le chemin de Ada ({r.status_code})",r.status_code==404)
+    r=c.get(f"/api/creations/{mid}");chk(f"Chemin : sans chemin, l'œuvre de Ada n'est pas chez Brichel ({r.status_code})",r.status_code==404)
     r=c.get("/api/~inconnue/creations/film1");chk(f"Chemin : une Station inconnue ne répond pas ({r.status_code})",r.status_code==404)
     r=c.get("/api/~voyage/creations/film1");chk(f"Chemin : un mot réservé n'est pas une Station (on reste chez Brichel) ({r.status_code})",r.status_code==200)
-    r=c.post("/api/~mira-okonkwo/creations",json={"title":"Par le chemin","category":"bd"},headers=V);chk(f"Chemin : Mira publie chez elle par son chemin ({r.status_code})",r.status_code<300)
-    r=c.post("/api/~mira-okonkwo/creations",json={"title":"Intrus","category":"bd"},headers=A);chk(f"Chemin : l'admin de la plateforme n'écrit pas chez Mira par le chemin ({r.status_code})",r.status_code==403)
-    r=c.get("/api/~mira-okonkwo/creations/film1",headers={"host":"mira-okonkwo.stationexus.store"});chk(f"Chemin : le sous-domaine et le chemin disent la même Station ({r.status_code})",r.status_code==404)
+    r=c.post("/api/~ada-okonkwo/creations",json={"title":"Par le chemin","category":"bd"},headers=V);chk(f"Chemin : Ada publie chez elle par son chemin ({r.status_code})",r.status_code<300)
+    r=c.post("/api/~ada-okonkwo/creations",json={"title":"Intrus","category":"bd"},headers=A);chk(f"Chemin : l'admin de la plateforme n'écrit pas chez Ada par le chemin ({r.status_code})",r.status_code==403)
+    r=c.get("/api/~ada-okonkwo/creations/film1",headers={"host":"ada-okonkwo.stationexus.store"});chk(f"Chemin : le sous-domaine et le chemin disent la même Station ({r.status_code})",r.status_code==404)
     r=c.post("/api/admin/stations",json={"slug":"voyage","nom":"Pirate"},headers=A);chk(f"Chemin : aucune Station ne prend le nom d'une page de la plateforme ({r.status_code})",r.status_code==422)
-    r=c.post("/api/creations",json={"title":"Intrus","category":"bd"},headers={**A,**MI});chk(f"Plateforme : l'admin de la plateforme n'écrit pas chez Mira à sa place ({r.status_code})",r.status_code==403)
+    r=c.post("/api/creations",json={"title":"Intrus","category":"bd"},headers={**A,**MI});chk(f"Plateforme : l'admin de la plateforme n'écrit pas chez Ada à sa place ({r.status_code})",r.status_code==403)
     r=c.get("/api/admin/tour",headers={**V,**MI});chk(f"Plateforme : la tour de contrôle reste fermée à une propriétaire ({r.status_code})",r.status_code==403)
     r=c.get(f"/api/creations/{mid}",headers={"host":"atelier-sauvage.stationexus.store"});chk(f"Plateforme : une Station fermée ou absente ne sert rien ({r.status_code})",r.status_code==404)
-    r=c.get(f"/api/creations/{mid}");chk(f"Plateforme : l'œuvre de Mira introuvable depuis l'adresse de Brichel ({r.status_code})",r.status_code==404)
+    r=c.get(f"/api/creations/{mid}");chk(f"Plateforme : l'œuvre de Ada introuvable depuis l'adresse de Brichel ({r.status_code})",r.status_code==404)
     c.put("/api/atelier/config",json={"modules":["carnet"]},headers={**V,**MI})
     mb=(c.get("/api/atelier/config",headers=A).json() or {}).get("modules") or []
     mm=(c.get("/api/atelier/config",headers={**V,**MI}).json() or {}).get("modules") or []
@@ -473,62 +473,62 @@ chk("Voyage+ : le passeport d'un autre ne montre pas ta photo",c.get("/api/voyag
 r=c.post("/api/voyage/demande?station=nulle-part",json={"niveau":"regard","duree":"7j"},headers=W);chk(f"Voyage+ : une Station inconnue ne prend pas de demande ({r.status_code})",r.status_code==404)
 r=c.post("/api/voyage/demande?station=../x",json={"niveau":"regard","duree":"7j"},headers=W);chk(f"Voyage+ : une adresse de Station piégée est refusée ({r.status_code})",r.status_code==422)
 if atok:
-    r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"notes","duree":"7j"},headers=W);chk(f"Voyage+ : guichet fermé chez Mira tant qu'elle ne l'ouvre pas ({r.status_code})",r.status_code==403)
-    r=c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=W|MI);chk(f"Voyage+ : un voyageur n'ouvre pas le guichet de Mira ({r.status_code})",r.status_code==403)
+    r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"notes","duree":"7j"},headers=W);chk(f"Voyage+ : guichet fermé chez Ada tant qu'elle ne l'ouvre pas ({r.status_code})",r.status_code==403)
+    r=c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=W|MI);chk(f"Voyage+ : un voyageur n'ouvre pas le guichet de Ada ({r.status_code})",r.status_code==403)
     c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=VM)
-    r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"notes","duree":"7j","message":"Salut"},headers=V);chk(f"Voyage+ : Mira ne demande pas de visa chez elle, même depuis ailleurs ({r.status_code})",r.status_code==400)
-    r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"notes","duree":"7j","message":"Salut"},headers=W);wid=r.json().get("id");chk(f"Voyage+ : la demande part vers Mira depuis une autre Station ({r.status_code})",r.status_code==200)
-    chk("Voyage+ : la demande arrive chez Mira",any(x["id"]==wid for x in c.get("/api/admin/voyage",headers=VM).json()["visas"]))
+    r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"notes","duree":"7j","message":"Salut"},headers=V);chk(f"Voyage+ : Ada ne demande pas de visa chez elle, même depuis ailleurs ({r.status_code})",r.status_code==400)
+    r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"notes","duree":"7j","message":"Salut"},headers=W);wid=r.json().get("id");chk(f"Voyage+ : la demande part vers Ada depuis une autre Station ({r.status_code})",r.status_code==200)
+    chk("Voyage+ : la demande arrive chez Ada",any(x["id"]==wid for x in c.get("/api/admin/voyage",headers=VM).json()["visas"]))
     chk("Voyage+ : la demande n'arrive pas chez Brichel",not any(x["id"]==wid for x in c.get("/api/admin/voyage",headers=A).json()["visas"]))
-    r=c.post(f"/api/admin/voyage/{wid}/accepter",json={},headers=A);chk(f"Voyage+ : Brichel ne valide pas un visa de chez Mira ({r.status_code})",r.status_code==404)
-    r=c.post(f"/api/admin/voyage/{wid}/accepter",json={},headers=VM);chk(f"Voyage+ : Mira valide chez elle ({r.status_code})",r.status_code==200)
-    r=c.get("/api/voyage/atelier?station=mira-okonkwo",headers=W);chk(f"Voyage+ : avec le visa, l'Atelier de Mira s'ouvre ({r.status_code})",r.status_code==200)
-    r=c.get("/api/voyage/atelier",headers=W);chk(f"Voyage+ : le visa de Mira n'ouvre pas l'Atelier de Brichel ({r.status_code})",r.status_code==403)
-    j=c.get("/api/admin/voyage",headers=VM).json();chk("Voyage+ : Mira voit ce que le voyageur a consulté",any(x["user_id"]=="w1" and "Atelier" in x["t"] for x in j.get("journal",[])))
-    chk("Voyage+ : Brichel ne voit pas le journal de Mira",not any(x.get("user_id")=="w1" for x in c.get("/api/admin/voyage",headers=A).json().get("journal",[])))
-    j=c.get("/api/voyage/passeport",headers=W).json();chk("Voyage+ : le sceau de Mira est dans le passeport",any(x["station"]=="mira-okonkwo" for x in j["sceaux"]) and j["visas"].get("mira-okonkwo",{}).get("statut")=="actif")
-    j=c.get("/api/voyage/destinations",headers=W).json();chk("Voyage+ : les départs montrent le guichet ouvert de Mira",any(x["slug"]=="mira-okonkwo" and x["guichet"] for x in j))
+    r=c.post(f"/api/admin/voyage/{wid}/accepter",json={},headers=A);chk(f"Voyage+ : Brichel ne valide pas un visa de chez Ada ({r.status_code})",r.status_code==404)
+    r=c.post(f"/api/admin/voyage/{wid}/accepter",json={},headers=VM);chk(f"Voyage+ : Ada valide chez elle ({r.status_code})",r.status_code==200)
+    r=c.get("/api/voyage/atelier?station=ada-okonkwo",headers=W);chk(f"Voyage+ : avec le visa, l'Atelier de Ada s'ouvre ({r.status_code})",r.status_code==200)
+    r=c.get("/api/voyage/atelier",headers=W);chk(f"Voyage+ : le visa de Ada n'ouvre pas l'Atelier de Brichel ({r.status_code})",r.status_code==403)
+    j=c.get("/api/admin/voyage",headers=VM).json();chk("Voyage+ : Ada voit ce que le voyageur a consulté",any(x["user_id"]=="w1" and "Atelier" in x["t"] for x in j.get("journal",[])))
+    chk("Voyage+ : Brichel ne voit pas le journal de Ada",not any(x.get("user_id")=="w1" for x in c.get("/api/admin/voyage",headers=A).json().get("journal",[])))
+    j=c.get("/api/voyage/passeport",headers=W).json();chk("Voyage+ : le sceau de Ada est dans le passeport",any(x["station"]=="ada-okonkwo" for x in j["sceaux"]) and j["visas"].get("ada-okonkwo",{}).get("statut")=="actif")
+    j=c.get("/api/voyage/destinations",headers=W).json();chk("Voyage+ : les départs montrent le guichet ouvert de Ada",any(x["slug"]=="ada-okonkwo" and x["guichet"] for x in j))
     chk("Voyage+ : les départs ne montrent jamais les propriétaires","proprietaires" not in str(j) and "v@b.fr" not in str(j))
-    chk("Voyage+ : Mira voit sa Station marquée « chez toi »",any(x["slug"]=="mira-okonkwo" and x["chez_toi"] for x in c.get("/api/voyage/destinations",headers=V).json()))
+    chk("Voyage+ : Ada voit sa Station marquée « chez toi »",any(x["slug"]=="ada-okonkwo" and x["chez_toi"] for x in c.get("/api/voyage/destinations",headers=V).json()))
     r=c.put("/api/admin/voyage-arrivee",json={"style":"<script>"},headers=VM);chk(f"Voyage+ : une animation inventée est refusée ({r.status_code})",r.status_code==422)
-    r=c.put("/api/admin/voyage-arrivee",json={"style":"pinceau"},headers=W|MI);chk(f"Voyage+ : un voyageur ne change pas l'arrivée de Mira ({r.status_code})",r.status_code==403)
-    c.put("/api/admin/voyage-arrivee",json={"style":"pinceau"},headers=VM);chk("Voyage+ : Mira choisit son animation d'arrivée",c.get("/api/voyage/ouvert?station=mira-okonkwo").json().get("arrivee")=="pinceau")
-    r=c.post(f"/api/admin/voyage/{wid}/bloquer",headers=A);chk(f"Voyage+ : Brichel ne bloque pas chez Mira ({r.status_code})",r.status_code==404)
+    r=c.put("/api/admin/voyage-arrivee",json={"style":"pinceau"},headers=W|MI);chk(f"Voyage+ : un voyageur ne change pas l'arrivée de Ada ({r.status_code})",r.status_code==403)
+    c.put("/api/admin/voyage-arrivee",json={"style":"pinceau"},headers=VM);chk("Voyage+ : Ada choisit son animation d'arrivée",c.get("/api/voyage/ouvert?station=ada-okonkwo").json().get("arrivee")=="pinceau")
+    r=c.post(f"/api/admin/voyage/{wid}/bloquer",headers=A);chk(f"Voyage+ : Brichel ne bloque pas chez Ada ({r.status_code})",r.status_code==404)
     c.post(f"/api/admin/voyage/{wid}/bloquer",headers=VM)
-    r=c.get("/api/voyage/atelier?station=mira-okonkwo",headers=W);chk(f"Voyage+ : bloqué, l'Atelier se ferme aussitôt ({r.status_code})",r.status_code==403)
-    r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"regard","duree":"24h"},headers=W);chk(f"Voyage+ : bloqué, ses demandes n'arrivent plus ({r.status_code})",r.status_code==403)
+    r=c.get("/api/voyage/atelier?station=ada-okonkwo",headers=W);chk(f"Voyage+ : bloqué, l'Atelier se ferme aussitôt ({r.status_code})",r.status_code==403)
+    r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"regard","duree":"24h"},headers=W);chk(f"Voyage+ : bloqué, ses demandes n'arrivent plus ({r.status_code})",r.status_code==403)
     c.delete("/api/admin/voyage-bloques/w1",headers=VM)
-    r=c.post("/api/voyage/demande?station=mira-okonkwo",json={"niveau":"regard","duree":"24h"},headers=W);chk(f"Voyage+ : débloqué, il peut redemander ({r.status_code})",r.status_code==200)
-    c.post("/api/voyage/annuler?station=mira-okonkwo",headers=W);j=c.get("/api/voyage/moi?station=mira-okonkwo",headers=W).json()
+    r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"regard","duree":"24h"},headers=W);chk(f"Voyage+ : débloqué, il peut redemander ({r.status_code})",r.status_code==200)
+    c.post("/api/voyage/annuler?station=ada-okonkwo",headers=W);j=c.get("/api/voyage/moi?station=ada-okonkwo",headers=W).json()
     chk("Voyage+ : le voyageur retire sa demande",j["visas"][0]["statut"]=="annule")
     r=c.post("/api/admin/voyage/inviter",json={"email":"nc@b.fr","niveau":"regard","duree":"24h"},headers=VM);chk(f"Voyage+ : on n'invite qu'un créateur qui a sa Station ({r.status_code})",r.status_code==404)
     # 35 l'affiche, les amies, les suivies, le billet
-    r=c.put("/api/voyage/ma-station",json={"accroche":"Un fleuve d'or <script>x</script>","genres":["BD"],"amies":["mira-okonkwo","nulle-part","../x"]},headers=VM)
-    j=r.json();chk(f"Affiche : Mira règle son accroche, sans balise ({r.status_code})",r.status_code==200 and "<script>" not in j.get("accroche","") and j.get("accroche","").startswith("Un fleuve"))
+    r=c.put("/api/voyage/ma-station",json={"accroche":"Un fleuve d'or <script>x</script>","genres":["BD"],"amies":["ada-okonkwo","nulle-part","../x"]},headers=VM)
+    j=r.json();chk(f"Affiche : Ada règle son accroche, sans balise ({r.status_code})",r.status_code==200 and "<script>" not in j.get("accroche","") and j.get("accroche","").startswith("Un fleuve"))
     chk("Affiche : une Station ne s'ajoute pas à ses amies, et les inconnues sont ignorées",j.get("amies")==[])
-    r=c.put("/api/voyage/ma-station",json={"accroche":"pirate"},headers=W|MI);chk(f"Affiche : un voyageur ne change pas l'affiche de Mira ({r.status_code})",r.status_code==403)
+    r=c.put("/api/voyage/ma-station",json={"accroche":"pirate"},headers=W|MI);chk(f"Affiche : un voyageur ne change pas l'affiche de Ada ({r.status_code})",r.status_code==403)
     r=c.put("/api/voyage/ma-station/banniere",json={"image":"data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="},headers=VM);chk(f"Affiche : une bannière SVG est refusée ({r.status_code})",r.status_code==422)
     r=c.put("/api/voyage/ma-station/banniere",json={"image":PNG},headers=VM);v=r.json().get("banniere")
-    g=c.get("/api/voyage/banniere/mira-okonkwo");chk(f"Affiche : la bannière est réécrite en JPEG et servie à tous ({r.status_code}/{g.status_code})",bool(v) and g.status_code==200 and g.headers.get("content-type")=="image/jpeg" and g.content[:2]==b"\xff\xd8")
+    g=c.get("/api/voyage/banniere/ada-okonkwo");chk(f"Affiche : la bannière est réécrite en JPEG et servie à tous ({r.status_code}/{g.status_code})",bool(v) and g.status_code==200 and g.headers.get("content-type")=="image/jpeg" and g.content[:2]==b"\xff\xd8")
     r=c.get("/api/voyage/banniere/..%2Fx");chk(f"Affiche : un chemin de bannière piégé ne sort rien ({r.status_code})",r.status_code==404)
-    chk("Affiche : les départs montrent la bannière de Mira",any(x["slug"]=="mira-okonkwo" and x.get("banniere")==v for x in c.get("/api/voyage/destinations",headers=W).json()))
+    chk("Affiche : les départs montrent la bannière de Ada",any(x["slug"]=="ada-okonkwo" and x.get("banniere")==v for x in c.get("/api/voyage/destinations",headers=W).json()))
     async def mkami(): await db.stations.insert_one({"slug":"hana-sato","nom":"Station Sakura","artiste":"Hana","ouverte":True,"proprietaires":["nc-hana"]})
     anyio.run(mkami)
     c.put("/api/voyage/ma-station",json={"amies":["hana-sato"]},headers=VM)
-    j=c.get("/api/voyage/amies",headers=MI).json();chk("Amies : la Station de Mira montre Hana à ses lecteurs, sans ses propriétaires",len(j)==1 and j[0]["slug"]=="hana-sato" and "proprietaires" not in str(j) and j[0]["adresse"]=="/hana-sato")
-    chk("Amies : la Station de Brichel n'a pas les amies de Mira",c.get("/api/voyage/amies").json()==[])
-    c.put("/api/voyage/passeport",json={"suivies":["mira-okonkwo","../x","mira-okonkwo"]},headers=W)
-    chk("Suivies : le passeport garde les Stations suivies, propres et sans doublon",c.get("/api/voyage/passeport",headers=W).json().get("suivies")==["mira-okonkwo"])
-    r=c.post("/api/voyage/billet",json={"station":"mira-okonkwo"},headers=NC);chk(f"Billet : un lecteur sans Station n'en a pas ({r.status_code})",r.status_code==403)
+    j=c.get("/api/voyage/amies",headers=MI).json();chk("Amies : la Station de Ada montre Hana à ses lecteurs, sans ses propriétaires",len(j)==1 and j[0]["slug"]=="hana-sato" and "proprietaires" not in str(j) and j[0]["adresse"]=="/hana-sato")
+    chk("Amies : la Station de Brichel n'a pas les amies de Ada",c.get("/api/voyage/amies").json()==[])
+    c.put("/api/voyage/passeport",json={"suivies":["ada-okonkwo","../x","ada-okonkwo"]},headers=W)
+    chk("Suivies : le passeport garde les Stations suivies, propres et sans doublon",c.get("/api/voyage/passeport",headers=W).json().get("suivies")==["ada-okonkwo"])
+    r=c.post("/api/voyage/billet",json={"station":"ada-okonkwo"},headers=NC);chk(f"Billet : un lecteur sans Station n'en a pas ({r.status_code})",r.status_code==403)
     r=c.post("/api/voyage/billet",json={"station":"nulle-part"},headers=W);chk(f"Billet : pas de billet pour une Station inconnue ({r.status_code})",r.status_code==404)
-    b=c.post("/api/voyage/billet",json={"station":"mira-okonkwo"},headers=W).json();bt=b.get("billet","")
-    chk("Billet : il mène à l'adresse de la Station",b.get("url","").startswith("/mira-okonkwo?billet="))
+    b=c.post("/api/voyage/billet",json={"station":"ada-okonkwo"},headers=W).json();bt=b.get("billet","")
+    chk("Billet : il mène à l'adresse de la Station",b.get("url","").startswith("/ada-okonkwo?billet="))
     r=c.get("/api/auth/me",headers={"Authorization":f"Bearer {bt}"});chk(f"Billet : un billet n'est jamais une session ({r.status_code})",r.status_code==401)
     r=c.post("/api/voyage/billet/echange",json={"billet":bt});chk(f"Billet : il n'ouvre pas une autre Station que la sienne ({r.status_code})",r.status_code==401)
     r=c.post("/api/voyage/billet/echange",json={"billet":bt},headers=MI);tk=r.json().get("token","")
     me=c.get("/api/auth/me",headers={"Authorization":f"Bearer {tk}"});chk(f"Billet : à l'arrivée, il devient une session du voyageur ({r.status_code})",r.status_code==200 and me.status_code==200 and me.json()["user"]["id"]=="w1")
     r=c.post("/api/voyage/billet/echange",json={"billet":bt},headers=MI);chk(f"Billet : il ne sert qu'une fois ({r.status_code})",r.status_code==401)
-    b2=c.post("/api/voyage/billet",json={"station":"mira-okonkwo"},headers=W).json()["billet"]
+    b2=c.post("/api/voyage/billet",json={"station":"ada-okonkwo"},headers=W).json()["billet"]
     async def vieux(): await db.brute.billets.update_many({"utilise":False},{"$set":{"fin":"2000-01-01T00:00:00+00:00"}}) if hasattr(db,"brute") else await db.billets.update_many({"utilise":False},{"$set":{"fin":"2000-01-01T00:00:00+00:00"}})
     anyio.run(vieux)
     r=c.post("/api/voyage/billet/echange",json={"billet":b2},headers=MI);chk(f"Billet : expiré, il ne vaut plus rien ({r.status_code})",r.status_code==401)
@@ -540,15 +540,15 @@ def og(h,k):
     m=_re.search(r'<meta property="og:'+k+r'" content="([^"]*)"',h);return m.group(1) if m else None
 h=c.get("/api/s").text
 chk("Aperçu : la première Station répond à la racine",og(h,"url")==server._site_url() and og(h,"site_name")=="Station Nexus")
-async def fiche_mira(): await db.brute.stations.update_one({"slug":"mira-okonkwo"},{"$set":{"accroche":'BD "><script>alert(1)</script>'}})
-anyio.run(fiche_mira)
-r=c.get("/api/~mira-okonkwo/s");h=r.text
-chk("Aperçu : la Station de Mira porte son nom et son adresse",r.status_code==200 and "Station Okonkwo" in og(h,"title") and og(h,"url").endswith("/mira-okonkwo"))
-chk("Aperçu : son image vient de sa propre Station",(og(h,"image") or "").startswith(server._site_url()+"/api/~mira-okonkwo/s.jpg"))
+async def fiche_ada(): await db.brute.stations.update_one({"slug":"ada-okonkwo"},{"$set":{"accroche":'BD "><script>alert(1)</script>'}})
+anyio.run(fiche_ada)
+r=c.get("/api/~ada-okonkwo/s");h=r.text
+chk("Aperçu : la Station de Ada porte son nom et son adresse",r.status_code==200 and "Station Okonkwo" in og(h,"title") and og(h,"url").endswith("/ada-okonkwo"))
+chk("Aperçu : son image vient de sa propre Station",(og(h,"image") or "").startswith(server._site_url()+"/api/~ada-okonkwo/s.jpg"))
 chk("Aperçu : l'accroche est échappée (pas de balise injectée)","<script>alert" not in h)
-r=c.get("/api/~mira-okonkwo/s.jpg");chk(f"Aperçu : la carte de la Station est une image ({r.status_code})",r.status_code==200 and r.content[:2]==b"\xff\xd8")
-r=c.get("/api/~mira-okonkwo/s/film1",follow_redirects=False)
-chk(f"Aperçu : une œuvre d'une autre Station ne s'affiche pas chez Mira ({r.status_code})",r.status_code in (302,307) and "Film" not in r.text and r.headers.get("location","").endswith("/mira-okonkwo"))
+r=c.get("/api/~ada-okonkwo/s.jpg");chk(f"Aperçu : la carte de la Station est une image ({r.status_code})",r.status_code==200 and r.content[:2]==b"\xff\xd8")
+r=c.get("/api/~ada-okonkwo/s/film1",follow_redirects=False)
+chk(f"Aperçu : une œuvre d'une autre Station ne s'affiche pas chez Ada ({r.status_code})",r.status_code in (302,307) and "Film" not in r.text and r.headers.get("location","").endswith("/ada-okonkwo"))
 h=c.get("/api/s/free1").text
 chk("Aperçu : une œuvre de la première Station mène à son adresse",og(h,"url")==server._site_url()+"/oeuvre/free1" and og(h,"title")=="Libre")
 r=c.get("/api/~nulle-part/s");chk(f"Aperçu : une Station inconnue n'a pas d'aperçu ({r.status_code})",r.status_code==404)
@@ -561,67 +561,67 @@ async def faux_push(sub,data): envois.append((sub.get("endpoint"),data.get("url"
 _vrai_push=server._send_push_sub; server._send_push_sub=faux_push
 async def prep37():
     await db.brute.push_subscriptions.insert_one({"id":"p-old","user_id":"lecteur-b","endpoint":"ancien-brichel","subscription":{},"pref":"all"})
-    await db.brute.push_subscriptions.insert_one({"id":"p-mira","user_id":"lecteur-m","endpoint":"chez-mira","subscription":{},"pref":"all","stations":["mira-okonkwo"]})
+    await db.brute.push_subscriptions.insert_one({"id":"p-ada","user_id":"lecteur-m","endpoint":"chez-ada","subscription":{},"pref":"all","stations":["ada-okonkwo"]})
     demain=(_dt.now(_tz.utc)+_td(days=1)).strftime("%Y-%m-%d")
-    for st,rid in (("brichel","r-b"),("mira-okonkwo","r-m")):
+    for st,rid in (("brichel","r-b"),("ada-okonkwo","r-m")):
         j=_ST.set(st)
         try: await db.roadmap.insert_one({"id":rid,"title":"Sortie "+st,"date_type":"exact","release_date":demain})
         finally: _ST.reset(j)
 anyio.run(prep37)
 anyio.run(server._dans_chaque_station,"test",server._roadmap_pass)
-chk("Tâches : le rappel J-1 de Brichel ne part qu'à ses abonnés",("ancien-brichel","/planning","brichel") in envois and not any(e[0]=="chez-mira" and e[2]=="brichel" for e in envois))
-chk("Tâches : le rappel J-1 de Mira passe aussi, chez ses seuls abonnés",any(e[0]=="chez-mira" and e[2]=="mira-okonkwo" for e in envois) and not any(e[0]=="ancien-brichel" and e[2]=="mira-okonkwo" for e in envois))
+chk("Tâches : le rappel J-1 de Brichel ne part qu'à ses abonnés",("ancien-brichel","/planning","brichel") in envois and not any(e[0]=="chez-ada" and e[2]=="brichel" for e in envois))
+chk("Tâches : le rappel J-1 de Ada passe aussi, chez ses seuls abonnés",any(e[0]=="chez-ada" and e[2]=="ada-okonkwo" for e in envois) and not any(e[0]=="ancien-brichel" and e[2]=="ada-okonkwo" for e in envois))
 envois.clear()
-async def salon_mira():
-    j=_ST.set("mira-okonkwo")
-    try: await server._broadcast_chat_push({"author_id":"x","author_name":"Mira","text":"Coucou","channel_id":"general"})
+async def salon_ada():
+    j=_ST.set("ada-okonkwo")
+    try: await server._broadcast_chat_push({"author_id":"x","author_name":"Ada","text":"Coucou","channel_id":"general"})
     finally: _ST.reset(j)
-anyio.run(salon_mira)
-chk("Tâches : un message du salon de Mira n'arrive pas chez les lecteurs de Brichel",[e[0] for e in envois]==["chez-mira"])
+anyio.run(salon_ada)
+chk("Tâches : un message du salon de Ada n'arrive pas chez les lecteurs de Brichel",[e[0] for e in envois]==["chez-ada"])
 server._send_push_sub=_vrai_push
 pris=[]
 async def capte(data): pris.append((_ST.get(),data.get("url")))
 server._webpush_send=lambda sub,payload: pris.append((_ST.get(),__import__("json").loads(payload)["url"]))
 server.VAPID_PRIVATE_KEY=server.VAPID_PRIVATE_KEY or "x"
-async def lien_mira():
-    j=_ST.set("mira-okonkwo")
+async def lien_ada():
+    j=_ST.set("ada-okonkwo")
     try: await server._send_push_sub({"id":"z","subscription":{}},{"url":"/oeuvre/abc"})
     finally: _ST.reset(j)
-anyio.run(lien_mira)
-chk("Tâches : une notification de Mira ouvre la page dans SA Station",pris and pris[-1][1]=="/mira-okonkwo/oeuvre/abc")
+anyio.run(lien_ada)
+chk("Tâches : une notification de Ada ouvre la page dans SA Station",pris and pris[-1][1]=="/ada-okonkwo/oeuvre/abc")
 vus=[]
 async def faux_notif(c,u,kind,i,early=False,tier=""): vus.append((_ST.get(),c["id"]))
 server._notify_release=faux_notif
 async def prep_sortie():
     t=(_dt.now(_tz.utc)-_td(minutes=1)).isoformat()
-    for st,cid in (("brichel","sortie-b"),("mira-okonkwo","sortie-m")):
+    for st,cid in (("brichel","sortie-b"),("ada-okonkwo","sortie-m")):
         j=_ST.set(st)
         try: await db.creations.insert_one({"id":cid,"title":cid,"launch_type":"chapters","chapters":[{"id":"ch-"+cid,"title":"Un","release_at":t}]})
         finally: _ST.reset(j)
 anyio.run(prep_sortie)
 anyio.run(server._dans_chaque_station,"test",server._release_pass)
-chk("Tâches : les sorties programmées sont annoncées dans chaque Station, chacune chez elle",("brichel","sortie-b") in vus and ("mira-okonkwo","sortie-m") in vus and ("brichel","sortie-m") not in vus and ("mira-okonkwo","sortie-b") not in vus)
+chk("Tâches : les sorties programmées sont annoncées dans chaque Station, chacune chez elle",("brichel","sortie-b") in vus and ("ada-okonkwo","sortie-m") in vus and ("brichel","sortie-m") not in vus and ("ada-okonkwo","sortie-b") not in vus)
 anyio.run(server._dans_chaque_station,"test",server._release_pass)
 chk("Tâches : une sortie n'est annoncée qu'une fois",len(vus)==2)
-async def abo_mira():
+async def abo_ada():
     r=c.post("/api/push/subscribe",json={"subscription":{"endpoint":"ancien-brichel"},"pref":"all"},headers={**MI,**{"Authorization":f"Bearer {tok}"}})
     d=await db.brute.push_subscriptions.find_one({"endpoint":"ancien-brichel"})
     return r.status_code,d
-code,d=anyio.run(abo_mira)
-chk(f"Tâches : un appareil abonné chez Brichel qui s'abonne chez Mira garde les deux ({code})",code==200 and set(d.get("stations",[]))=={"brichel","mira-okonkwo"})
+code,d=anyio.run(abo_ada)
+chk(f"Tâches : un appareil abonné chez Brichel qui s'abonne chez Ada garde les deux ({code})",code==200 and set(d.get("stations",[]))=={"brichel","ada-okonkwo"})
 
 # 38 signalements : sur une Station hébergée, le créateur ET Station Nexus (l'hébergeur) sont prévenus ; ailleurs, personne d'autre
 mails=[]
 _vk=server.RESEND_API_KEY; server.RESEND_API_KEY="test"
 _vs=server.resend.Emails.send; server.resend.Emails.send=lambda p: mails.append(p["to"][0])
-r=c.post("/api/reports",json={"target_type":"autre","target_id":"","reason":"spam","details":"x","url":"/mira-okonkwo","email":"temoin@b.fr","good_faith":True},headers=MI)
-chk(f"Signalement chez Mira : Mira (créatrice) est prévenue ({r.status_code})",r.status_code==200 and "v@b.fr" in mails)
-chk("Signalement chez Mira : Station Nexus (hébergeur) reçoit sa copie","adm@b.fr" in mails)
+r=c.post("/api/reports",json={"target_type":"autre","target_id":"","reason":"spam","details":"x","url":"/ada-okonkwo","email":"temoin@b.fr","good_faith":True},headers=MI)
+chk(f"Signalement chez Ada : Ada (créatrice) est prévenue ({r.status_code})",r.status_code==200 and "v@b.fr" in mails)
+chk("Signalement chez Ada : Station Nexus (hébergeur) reçoit sa copie","adm@b.fr" in mails)
 mails.clear()
 r=c.post("/api/reports",json={"target_type":"autre","target_id":"","reason":"spam","details":"x","url":"/","email":"temoin@b.fr","good_faith":True})
 chk("Signalement chez Brichel : la créatrice d'une autre Station n'en sait rien",r.status_code==200 and "v@b.fr" not in mails and "adm@b.fr" in mails)
 r=c.get("/api/reports",headers=A).json() if 'A' in dir() else []
-chk("Signalement : chaque Station voit les siens (celui de Mira n'est pas chez Brichel)",all(x.get("url")!="/mira-okonkwo" for x in r))
+chk("Signalement : chaque Station voit les siens (celui de Ada n'est pas chez Brichel)",all(x.get("url")!="/ada-okonkwo" for x in r))
 server.RESEND_API_KEY=_vk; server.resend.Emails.send=_vs
 
 # 39 l'identité légale de la plateforme et la liste « À remplir » : lecture publique pour l'une, écriture réservée à la plateforme
@@ -641,9 +641,9 @@ chk(f"À remplir : la plateforme coche, les clés douteuses sont écartées ({r.
 import finances as _fin
 from datetime import date as _date
 chk("Finances : la commission ne vaut jamais le prix entier",_fin.fee_de(1000,10)==100 and _fin.fee_de(100,100)==99 and _fin.fee_de(1,10)==0)
-L=[{"annee":2026,"mois":3,"at":"2026-03-01T10:00:00+00:00","source":"commission_vente","montant":1_000_00,"brut":10_000_00,"station":"mira-okonkwo"},
+L=[{"annee":2026,"mois":3,"at":"2026-03-01T10:00:00+00:00","source":"commission_vente","montant":1_000_00,"brut":10_000_00,"station":"ada-okonkwo"},
    {"annee":2026,"mois":6,"at":"2026-06-01T10:00:00+00:00","source":"propre_vente","montant":36_000_00,"brut":36_000_00,"station":"brichel"},
-   {"annee":2026,"mois":6,"at":"2026-06-02T10:00:00+00:00","source":"commission_abonnement","montant":1_000_00,"brut":10_000_00,"station":"mira-okonkwo","rembourse":500_00,"brut_rembourse":5_000_00},
+   {"annee":2026,"mois":6,"at":"2026-06-02T10:00:00+00:00","source":"commission_abonnement","montant":1_000_00,"brut":10_000_00,"station":"ada-okonkwo","rembourse":500_00,"brut_rembourse":5_000_00},
    {"annee":2025,"mois":6,"at":"2025-06-02T10:00:00+00:00","source":"propre_vente","montant":99_000_00,"brut":99_000_00}]
 B=_fin.bilan(L,_fin.config_propre({}),2026,_date(2026,7,1))
 tva=next(x for x in B["seuils"] if x["k"]=="tva_services")
@@ -658,46 +658,46 @@ r=c.put("/api/admin/finances/config",json={"commission_vente":12,"commission_abo
 chk(f"Finances : la plateforme règle ses commissions ({r.status_code})",r.status_code==200 and r.json()["commission_vente"]==12 and "pirate" not in r.json()["seuils"])
 chk("Finances : les commissions en vigueur sont publiques (le créateur doit les connaître)",c.get("/api/finances/commissions").json()=={"commission_vente":12.0,"commission_abonnement":8.0})
 async def prep40():
-    j=_ST.set("mira-okonkwo")
-    try: await db.creations.insert_one({"id":"bd-mira","title":"BD de Mira","is_paid":True,"price_eur":10})
+    j=_ST.set("ada-okonkwo")
+    try: await db.creations.insert_one({"id":"bd-ada","title":"BD de Ada","is_paid":True,"price_eur":10})
     finally: _ST.reset(j)
     await db.brute.users.update_one({"id":"w1"},{"$set":{"birthdate":"1990-01-01"}})
 anyio.run(prep40)
 wt=server._mint_token("w1","w@b.fr") if True else None
 W2={**MI,"Authorization":f"Bearer {wt}"}
-CO={"kind":"creation","creation_id":"bd-mira","origin_url":"https://x","consents":{"cgv_accepted":True,"immediate_access_waiver":True}}
+CO={"kind":"creation","creation_id":"bd-ada","origin_url":"https://x","consents":{"cgv_accepted":True,"immediate_access_waiver":True}}
 r=c.post("/api/payments/checkout",json=CO,headers=W2);chk(f"Paiement : une Station sans compte de paiement n'encaisse pas ({r.status_code})",r.status_code==400 and "encaisser" in r.text)
-async def compte_mira(): await db.brute.stations.update_one({"slug":"mira-okonkwo"},{"$set":{"stripe_compte":{"id":"acct_mira123456","pret":True}}})
-anyio.run(compte_mira)
+async def compte_ada(): await db.brute.stations.update_one({"slug":"ada-okonkwo"},{"$set":{"stripe_compte":{"id":"acct_ada123456","pret":True}}})
+anyio.run(compte_ada)
 vu={}
 class _S: id="cs_test_mira"; url="https://checkout"
 def faux_create(**kw): vu.update(kw); return _S()
 _vc=server.stripe.checkout.Session.create; server.stripe.checkout.Session.create=faux_create
 r=c.post("/api/payments/checkout",json=CO,headers=W2)
-chk(f"Paiement : la vente part sur le compte de la créatrice ({r.status_code})",r.status_code==200 and vu.get("stripe_account")=="acct_mira123456")
+chk(f"Paiement : la vente part sur le compte de la créatrice ({r.status_code})",r.status_code==200 and vu.get("stripe_account")=="acct_ada123456")
 chk("Paiement : la commission (12 %) est prélevée au passage",vu.get("payment_intent_data",{}).get("application_fee_amount")==120)
 server.stripe.checkout.Session.create=_vc
 anyio.run(server._evenement_connect,{"type":"checkout.session.completed","account":"acct_autre12345","data":{"object":{"id":"cs_test_mira","payment_status":"paid"}}})
 async def achat():
-    j=_ST.set("mira-okonkwo")
-    try: return await db.purchases.find_one({"user_id":"w1","creation_id":"bd-mira"})
+    j=_ST.set("ada-okonkwo")
+    try: return await db.purchases.find_one({"user_id":"w1","creation_id":"bd-ada"})
     finally: _ST.reset(j)
-chk("Paiement : un autre compte ne peut pas valider la vente de Mira",anyio.run(achat) is None)
-anyio.run(server._evenement_connect,{"type":"checkout.session.completed","account":"acct_mira123456","data":{"object":{"id":"cs_test_mira","payment_status":"paid","payment_intent":"pi_mira"}}})
-chk("Paiement : payé chez Mira, l'accès s'ouvre chez Mira",anyio.run(achat) is not None)
+chk("Paiement : un autre compte ne peut pas valider la vente de Ada",anyio.run(achat) is None)
+anyio.run(server._evenement_connect,{"type":"checkout.session.completed","account":"acct_ada123456","data":{"object":{"id":"cs_test_mira","payment_status":"paid","payment_intent":"pi_mira"}}})
+chk("Paiement : payé chez Ada, l'accès s'ouvre chez Ada",anyio.run(achat) is not None)
 async def lignes(ref): return [x async for x in db.revenus.find({"ref":ref},{"_id":0})]
 L1=anyio.run(lignes,"cs:cs_test_mira")
-chk("Registre : la commission est calculée à l'achat, d'après le prix de la Station",len(L1)==1 and L1[0]["source"]=="commission_vente" and L1[0]["montant"]==120 and L1[0]["brut"]==1000 and L1[0]["station"]=="mira-okonkwo")
+chk("Registre : la commission est calculée à l'achat, d'après le prix de la Station",len(L1)==1 and L1[0]["source"]=="commission_vente" and L1[0]["montant"]==120 and L1[0]["brut"]==1000 and L1[0]["station"]=="ada-okonkwo")
 _vr=server.stripe.Charge.retrieve; _vi=server.stripe.Invoice.retrieve
 server.stripe.Charge.retrieve=lambda *a,**k: {"amount":1000,"invoice":None,"payment_intent":"pi_mira","amount_refunded":1000}
-anyio.run(server._evenement_revenus,{"type":"application_fee.created","data":{"object":{"id":"fee_1","account":"acct_mira123456","amount":120,"charge":"ch_1"}}})
-async def n(): return await db.revenus.count_documents({"station":"mira-okonkwo"})
+anyio.run(server._evenement_revenus,{"type":"application_fee.created","data":{"object":{"id":"fee_1","account":"acct_ada123456","amount":120,"charge":"ch_1"}}})
+async def n(): return await db.revenus.count_documents({"station":"ada-okonkwo"})
 chk("Registre : la notification de Stripe ne compte pas la vente une deuxième fois",anyio.run(n)==1)
-anyio.run(server._evenement_revenus,{"type":"application_fee.refunded","data":{"object":{"id":"fee_1","account":"acct_mira123456","amount_refunded":120,"charge":"ch_1"}}})
+anyio.run(server._evenement_revenus,{"type":"application_fee.refunded","data":{"object":{"id":"fee_1","account":"acct_ada123456","amount_refunded":120,"charge":"ch_1"}}})
 chk("Registre : un remboursement est déduit",anyio.run(lignes,"cs:cs_test_mira")[0]["rembourse"]==120)
 server.stripe.Charge.retrieve=lambda *a,**k: {"amount":500,"invoice":"in_1","payment_intent":"pi_r"}
 server.stripe.Invoice.retrieve=lambda *a,**k: {"billing_reason":"subscription_cycle"}
-ev={"type":"application_fee.created","data":{"object":{"id":"fee_r","account":"acct_mira123456","amount":40,"charge":"ch_r","created":1796000000}}}
+ev={"type":"application_fee.created","data":{"object":{"id":"fee_r","account":"acct_ada123456","amount":40,"charge":"ch_r","created":1796000000}}}
 anyio.run(server._evenement_revenus,ev); anyio.run(server._evenement_revenus,ev)
 Lr=anyio.run(lignes,"fee:fee_r")
 chk("Registre : le renouvellement mensuel d'un abonnement est compté, une seule fois",len(Lr)==1 and Lr[0]["source"]=="commission_abonnement" and Lr[0]["montant"]==40)
@@ -708,7 +708,7 @@ r=c.get("/api/paiements/compte",headers={**MI,**V});j=r.json()
 chk(f"Paiements : la créatrice voit son compte et la commission ({r.status_code})",r.status_code==200 and j.get("pret") is True and j.get("commission_vente")==12.0)
 r=c.get("/api/paiements/compte",headers=W2);chk(f"Paiements : un lecteur n'y a pas accès ({r.status_code})",r.status_code in (401,403))
 j=c.get("/api/admin/finances?annee=2026",headers=A).json()
-chk("Tour : les finances montrent les ventes de Mira, avec son nom",any(p["station"]=="mira-okonkwo" and p["nom"]=="Station Okonkwo" for p in j.get("par_station",[])))
+chk("Tour : les finances montrent les ventes de Ada, avec son nom",any(p["station"]=="ada-okonkwo" and p["nom"]=="Station Okonkwo" for p in j.get("par_station",[])))
 
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
