@@ -2,7 +2,7 @@ import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
 import { LAUNCH_SOUNDS, LAUNCH_FORMATS, getLaunchSound, setStationLaunchSounds, playLaunch, useLaunchSync } from "@/lib/launchSound";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
-import { MyData, ReportsAdmin, LegalInfoAdmin } from "@/components/PrivacyTools";
+import { MyData, ReportsAdmin } from "@/components/PrivacyTools";
 import EquipeReglages from "@/components/equipe/EquipeReglages";
 import SecuriteVisiteur from "@/components/equipe/SecuriteVisiteur";
 import Dialogue from "@/components/equipe/Dialogue";
@@ -1162,11 +1162,8 @@ export default function Settings() {
           <ReportsAdmin />
         </Section>
         <Section title="Tour de contrôle" extra="— diriger toute la Station">
-          <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Comptes, modération, Sentinelle, journal, données (télécharger ou supprimer la Station) : tout se pilote depuis la tour de contrôle, avec Sayuri.</p>
+          <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Comptes, modération, Sentinelle, journal, données, et « À remplir » (informations légales, sécurité, expérience) : tout se pilote depuis la tour de contrôle, avec Sayuri.</p>
           <button onClick={() => nav("/tour")} className="text-sm px-4 py-2 border" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }} data-testid="admin-tour">Ouvrir la tour de contrôle</button>
-        </Section>
-        <Section title="Informations légales" extra="— SIRET, contact, médiateur, TVA…">
-          <LegalInfoAdmin />
         </Section>
         <Section title="Identité du site" extra="— favicon & description (Google, appli, liens partagés)">
           <SiteIdentity />

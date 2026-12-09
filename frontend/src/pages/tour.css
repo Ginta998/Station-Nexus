@@ -306,3 +306,24 @@ select.tn2-in{flex:0 1 190px;cursor:pointer}
 .tn2-pied{margin:18px 0 6px;color:var(--text-secondary);font-size:13px}
 .tn2-lien{border:0;background:none;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 @media(max-width:620px){.tn2-h{grid-template-columns:minmax(0,1fr) auto}.tn2-v{grid-column:1/-1;margin-bottom:-6px}.tn2-mini{flex-wrap:wrap}}
+
+/* ---- Tour › À remplir : sécurité, légalité, expérience ---- */
+.ar{display:grid;gap:16px;max-width:900px}
+.ar-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ar-sous{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--text-secondary);max-width:60ch}
+.ar-score{font-family:var(--font-display,inherit);font-size:20px;color:var(--text-secondary)}.ar-score b{font-size:40px;color:var(--text-primary)}
+.ar-pilier{padding:16px 18px;background:var(--bg-secondary);border:1px solid var(--border-c);border-radius:var(--radius-base,0)}
+.ar-pilier h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16px}.ar-pilier h3 span{margin-left:auto;font-size:13px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.ar-pilier ul{list-style:none;margin:0;padding:0}
+.ar-pilier li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--border-c)}.ar-pilier li:first-child{border-top:0}
+.ar-coche{flex:none;background:none;border:0;padding:2px;color:var(--text-secondary);cursor:pointer;min-width:32px;min-height:32px}
+.ar-coche:disabled{cursor:default}.ar-pilier li.fait .ar-coche{color:#3fbf7f}
+.ar-txt{min-width:0}.ar-txt b{display:flex;align-items:center;gap:8px;font-size:15px}
+.ar-pilier li.fait .ar-txt b{color:var(--text-secondary);text-decoration:line-through;text-decoration-thickness:1px}
+.ar-txt em{font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--border-c);color:var(--text-secondary);border-radius:99px}
+.ar-txt p{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--text-secondary)}
+.ar-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.ar-acts button,.ar-acts a{font:inherit;font-size:13px;padding:6px 12px;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-c);border-radius:var(--radius-base,0);cursor:pointer;text-decoration:none}
+.ar-acts small{font-size:12px;color:var(--text-secondary)}
+.ar-depli{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;color:var(--text-primary);font:inherit;font-size:16px;font-weight:600;cursor:pointer;padding:0;min-height:32px}
+.ar-form{margin-top:14px}

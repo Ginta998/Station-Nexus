@@ -14,6 +14,10 @@ from pydantic import BaseModel, Field
 from tenancy import GLOBALES
 
 GRACE_DAYS = 7
+# les champs de l'identité légale (même liste que LEGAL_FIELDS dans frontend/src/lib/legal.js)
+LEGAL_KEYS = ("editeur", "statut", "adresse", "siren", "siret", "rcs", "ape", "tva_num", "tva_regime", "directeur", "email", "email_rgpd",
+              "telephone", "mediateur_nom", "mediateur_adresse", "mediateur_site", "hebergeur_nom", "hebergeur_adresse", "hebergeur_tel",
+              "hebergeur_stockage", "mesure_audience")
 # ce que la loi ou la sécurité imposent de garder, même après la suppression de la Station
 KEEP = {"users", "payment_transactions", "purchases", "memberships", "withdrawals", "cancellations", "deleted_accounts",
         "admin_journal", "admin_devices", "defense_hits", "defense_blocks", "station_nuke", "filigranes",
@@ -36,6 +40,44 @@ def build_tour(db, require_admin, note, client_ip):
     async def station_name() -> str:
         s = await db.settings.find_one({}, {"_id": 0, "name": 1, "site_name": 1}) or {}
         return (s.get("name") or s.get("site_name") or "Station Nexus").strip()
+
+    # ---- L'identité légale de la plateforme : publique en lecture (elle remplit les pages légales), modifiable par la plateforme seule
+    @r.get("/legal-info")
+    async def legal_info():
+        d = await db.legal_info.find_one({"_id": "plateforme"}, {"_id": 0}) or {}
+        return {k: v for k, v in d.items() if k in LEGAL_KEYS or k == "updated_at"}
+
+    @r.put("/legal-info")
+    async def legal_info_save(body: dict, _a=Depends(require_admin)):
+        if not isinstance(body, dict):
+            raise HTTPException(422, "Format invalide")
+        propre = {}
+        for k in LEGAL_KEYS:
+            v = body.get(k, "")
+            if not isinstance(v, str):
+                raise HTTPException(422, f"Champ invalide : {k}")
+            v = re.sub(r"[\x00-\x1f<>]", "", v).strip()[:600]
+            propre[k] = v
+        if propre["tva_regime"] not in ("", "franchise", "assujetti"):
+            raise HTTPException(422, "Régime de TVA inconnu")
+        propre["updated_at"] = datetime.now(timezone.utc).isoformat()
+        await db.legal_info.update_one({"_id": "plateforme"}, {"$set": propre}, upsert=True)
+        return {k: v for k, v in propre.items()}
+
+    # ---- « À remplir » : ce que la plateforme a coché (le reste est calculé par l'app)
+    @r.get("/admin/tour/checklist")
+    async def checklist(_a=Depends(require_admin)):
+        d = await db.tour_checklist.find_one({"_id": "plateforme"}, {"_id": 0}) or {}
+        return {"faits": d.get("faits") or {}}
+
+    @r.put("/admin/tour/checklist")
+    async def checklist_save(body: dict, _a=Depends(require_admin)):
+        faits = (body or {}).get("faits")
+        if not isinstance(faits, dict) or len(faits) > 100:
+            raise HTTPException(422, "Format invalide")
+        propre = {k: str(v)[:40] for k, v in faits.items() if isinstance(k, str) and re.fullmatch(r"[a-z0-9-]{1,40}", k) and v}
+        await db.tour_checklist.update_one({"_id": "plateforme"}, {"$set": {"faits": propre}}, upsert=True)
+        return {"faits": propre}
 
     @r.get("/admin/tour")
     async def overview(request: Request, _a=Depends(require_admin)):

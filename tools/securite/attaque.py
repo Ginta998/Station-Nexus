@@ -624,6 +624,19 @@ r=c.get("/api/reports",headers=A).json() if 'A' in dir() else []
 chk("Signalement : chaque Station voit les siens (celui de Mira n'est pas chez Brichel)",all(x.get("url")!="/mira-okonkwo" for x in r))
 server.RESEND_API_KEY=_vk; server.resend.Emails.send=_vs
 
+# 39 l'identité légale de la plateforme et la liste « À remplir » : lecture publique pour l'une, écriture réservée à la plateforme
+r=c.put("/api/legal-info",json={"telephone":"0102030405"});chk(f"Légal : sans compte, on ne modifie pas l'identité légale ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/legal-info",json={"telephone":"0102030405"},headers=V);chk(f"Légal : une créatrice ne modifie pas l'identité de la plateforme ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/legal-info",json={"telephone":"01 02 03 04 05","editeur":"<script>x</script>Brichel","pirate":"x","tva_regime":"franchise"},headers=A)
+j=c.get("/api/legal-info").json()
+chk(f"Légal : la plateforme enregistre, la lecture est publique ({r.status_code})",r.status_code==200 and j.get("telephone")=="01 02 03 04 05")
+chk("Légal : balises retirées, champ inconnu ignoré","<" not in j.get("editeur","") and "pirate" not in j)
+r=c.put("/api/legal-info",json={"tva_regime":"n'importe"},headers=A);chk(f"Légal : un régime de TVA inconnu est refusé ({r.status_code})",r.status_code==422)
+chk("Légal : la même identité sur toutes les Stations",c.get("/api/legal-info",headers=MI).json().get("telephone")=="01 02 03 04 05")
+r=c.get("/api/admin/tour/checklist",headers=V);chk(f"À remplir : réservé à la plateforme ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/admin/tour/checklist",json={"faits":{"relecture":"2026-12-09","../x":"1"}},headers=A)
+chk(f"À remplir : la plateforme coche, les clés douteuses sont écartées ({r.status_code})",r.status_code==200 and r.json()["faits"]=={"relecture":"2026-12-09"})
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

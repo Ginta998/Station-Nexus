@@ -3,7 +3,7 @@ import { jouerEntree } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoCompassOutline, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
+import { IoCompassOutline, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { getTour, getTourComptes, getTourStockage, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
@@ -15,6 +15,7 @@ import { SAYURI_TOUR } from "@/data/equipe/sayuri";
 import TourEquipe from "@/pages/TourEquipe";
 import TourLicences from "@/pages/TourLicences";
 import TourFonctionnement from "@/pages/TourFonctionnement";
+import TourARemplir from "@/pages/TourARemplir";
 import TourNouveautes from "@/pages/TourNouveautes";
 import TourVision from "@/pages/TourVision";
 import TourQuetes from "@/pages/TourQuetes";
@@ -44,7 +45,7 @@ function Apparence({ app, setApp }) {
 // La tour de contrôle : diriger toute la Station d'un seul endroit (comptes, modération, sécurité, données).
 // La Station de l'artiste, elle, reste un lieu de création : la gestion de la plateforme se fait ici.
 const ONGLETS = [
-  { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "nouveautes", t: "Nouveautés", I: IoFlashOutline }, { k: "vision", t: "Vision", I: IoCompassOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
+  { k: "vue", t: "Vue d'ensemble", I: IoGridOutline }, { k: "remplir", t: "À remplir", I: IoCheckboxOutline }, { k: "nouveautes", t: "Nouveautés", I: IoFlashOutline }, { k: "vision", t: "Vision", I: IoCompassOutline }, { k: "sentinelle", t: "Sentinelle", I: IoShieldHalfOutline },
   { k: "comptes", t: "Comptes", I: IoPeopleOutline }, { k: "moderation", t: "Modération", I: IoFlagOutline },
   { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "quetes", t: "Quêtes", I: IoMapOutline }, { k: "une", t: "Une du Nexus", I: IoMegaphoneOutline }, { k: "licences", t: "Licences", I: IoRibbonOutline }, { k: "dev", t: "Dev", I: IoConstructOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
 ];
@@ -166,6 +167,7 @@ export default function TourControle() {
       <nav className="tc-tabs" role="tablist">{ONGLETS.map(({ k, t, I }, n) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`tc-tab-${k}`}><i>{String(n + 1).padStart(2, "0")}</i><I size={16} />{t}</button>)}</nav>
       <div className="tc-body">
         {tab === "vue" && <div className="tc-split"><div><Vue d={data} go={setTab} /></div><aside className="tc-say"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} place="tour" creator inline onAction={(a) => setTab(a)} testid="tc-sayuri" key={data ? "ok" : "w"} /></aside></div>}
+        {tab === "remplir" && <TourARemplir go={setTab} />}
         {tab === "sentinelle" && <SecuriteView />}
         {tab === "comptes" && <Comptes />}
         {tab === "moderation" && <div className="tc-card"><ReportsAdmin /></div>}
