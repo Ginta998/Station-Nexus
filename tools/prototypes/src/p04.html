@@ -247,8 +247,10 @@
 .lv-outils{display:flex;align-items:center;gap:6px;width:100%;padding:6px 0}
 .lv-outils button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 10px;font:600 12.5px "Lexend",sans-serif;color:#f1ebe0;background:rgba(255,255,255,.06);border:1px solid rgba(241,235,224,.18);cursor:pointer}
 .lv-outils button:disabled{opacity:.3;cursor:default}
-@media (max-width:440px){.lv-outils [data-suppr] span{display:none}.lv-outils button{padding:6px 8px}}
+@media (max-width:440px){.lv-outils [data-suppr] span,.lv-outils [data-reg] span,.lv-outils [data-lire] span{display:none}.lv-outils button{padding:6px 8px}}
+.lv-outils button.plusp{border-color:#e2453a;color:#ff8a7f;font-weight:700}
 .lv-outils button.fort{background:#e2453a;border-color:#e2453a;color:#0b0b0f}
+.lv-fmods{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding-bottom:2px}.lv-fmods .lb-chip{flex-shrink:0;min-height:38px}
 .lv-pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
 .lv-pch{display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:#f1ebe0;font:600 13px "Lexend",sans-serif;text-align:left;cursor:pointer}
 @media (max-width:520px){.lv-pgr{grid-template-columns:1fr 1fr}}
@@ -416,6 +418,45 @@
 .m-crt .gb .gbtag,.m-crt .gb .gbnum{font-size:5.4cqh}
 @keyframes lvFlick{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.82}94%{opacity:1}}
 .mat-codex.m-crt .pgc{animation:lvFlick 4s infinite}
+
+/* ===== deux familles. PAPIER : imprimé, rien ne brille, rien ne bouge. CODEX : vivant ===== */
+.page:not(.mat-codex) .hud{display:none!important}
+.page.m-atelier:not(.mat-codex) .hud{display:block!important}
+.page:not(.mat-codex) .hud .hholo{display:none}
+/* Années 80 : papier jauni, trame, deux encres qui ne tombent pas tout à fait juste */
+.m-annees80{--paper:#f0e4cc;--ink:#2a1f3d;--acc:#e4572e;--acc2:#f3a712;--ft:"Bebas Neue",sans-serif}
+.m-annees80 .pgc{background:#f0e4cc;color:#2a1f3d}
+.m-annees80 .pgc::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background-image:radial-gradient(rgba(120,90,40,.25) .5px,transparent .6px);background-size:3px 3px}
+.m-annees80 .gb::before{content:"";position:absolute;right:0;top:0;width:38cqw;height:22cqh;z-index:0;background:repeating-linear-gradient(180deg,#e4572e 0 1.6cqh,transparent 1.6cqh 2.4cqh,#f3a712 2.4cqh 3.6cqh,transparent 3.6cqh 4.4cqh);-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
+.m-annees80 .gb .gbb{background:#f0e4cc}
+.m-annees80 .gb .gbt1,.m-annees80 .gb .gbt2,.m-annees80 .gb .gbcit{text-transform:uppercase;color:#2a1f3d;text-shadow:.45cqw .35cqw 0 var(--acc2)}
+.m-annees80 .gb .gbx{font-size:9cqh}
+.m-annees80 .gb .gbk{color:var(--acc)}
+.m-annees80 .gb .gbc{border:1cqw solid #2a1f3d;filter:saturate(.8) contrast(1.05)}
+.m-annees80 .gb .gbc:not(.gbv)::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(rgba(42,31,61,.17) .55cqw,transparent .6cqw) 0 0/1.6cqw 1.6cqw,linear-gradient(180deg,rgba(243,167,18,.18),rgba(228,87,46,.18))}
+.m-annees80 .gb .gbtag,.m-annees80 .gb .gbnum{background:#2a1f3d;color:#f0e4cc;border-color:#2a1f3d}.m-annees80 .gb .gbtag small,.m-annees80 .gb .gbnum .gbnl{color:var(--acc2)}
+.m-annees80 .gb .gbchip{border-color:#2a1f3d;color:#2a1f3d}
+/* Fanzine : photocopie, noir sur blanc, bandes de titre collées, scotch */
+.m-fanzine{--paper:#f4f2ee;--ink:#111;--acc:#111;--ft:"Anton",sans-serif}
+.m-fanzine .pgc{background:#f4f2ee;color:#111}
+.m-fanzine .pgc::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.28;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.m-fanzine .gb .gbb{background:#f4f2ee}
+.m-fanzine .gb .gbt1,.m-fanzine .gb .gbt2{display:inline;padding:.2cqh 1.6cqw;background:#111;color:#f4f2ee;text-transform:uppercase;line-height:1.25;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.m-fanzine .gb .gbx{font-size:7.4cqh}
+.m-fanzine .gb .gbt1+.gbp,.m-fanzine .gb .gbt2+.gbp{margin-top:1.4cqh}
+.m-fanzine .gb .gbcit{text-transform:uppercase}
+.m-fanzine .gb .gbk{font-family:"JetBrains Mono",monospace;letter-spacing:.14em;text-decoration:underline}
+.m-fanzine .gb .gbc{border:.8cqw solid #111;filter:grayscale(1) contrast(1.45) brightness(1.05)}
+.m-fanzine .gb .gbc:not(.gbv)::after{content:"";position:absolute;left:30%;top:-1.4cqh;width:26cqw;height:3.4cqh;rotate:-3deg;background:rgba(236,226,196,.75);box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+.m-fanzine .gb .gbtag,.m-fanzine .gb .gbnum{background:#111;color:#f4f2ee;border-color:#111;rotate:-2deg}.m-fanzine .gb .gbtag small,.m-fanzine .gb .gbnum .gbnl{color:#f4f2ee}
+.m-fanzine .gb .gbguil{color:#111}.m-fanzine .gb .gbdisque i{filter:grayscale(1) contrast(1.3)}
+/* Néon : le titre de l'affiche tient en deux lignes, le nom de l'artiste reste lisible */
+.m-neon .g-affiche .gbx{font-size:7.6cqh}
+.m-neon .gb .gbp{color:#e9e0ff}
+.lv-fam{display:flex;gap:8px;padding:4px max(14px,env(safe-area-inset-left,0px)) 8px}
+.lv-fam button{flex:1;min-height:52px;padding:8px 10px;text-align:left;font:600 14px "Lexend",sans-serif;color:#f1ebe0;background:rgba(255,255,255,.05);border:1px solid rgba(241,235,224,.2);cursor:pointer}
+.lv-fam button small{display:block;margin-top:2px;font:500 11.5px "Lexend",sans-serif;color:rgba(241,235,224,.6)}
+.lv-fam button.on{border-color:#e8473a;background:rgba(232,71,58,.16)}
 </style>
 <div class="lb-top"><button type="button" class="lb-b" id="lb-ret">‹ PROTOTYPES</button><span class="lb-titre">P04 · LIVRETS<b id="lb-nom"></b></span></div>
 <div class="lb-scene" id="lb-scene"><div class="lb-hote" id="lb-hote"></div></div>
@@ -590,7 +631,7 @@ function corps(pg, ed) {
 // les modèles : un genre de livret, déjà écrit et illustré ; tu remplaces par les tiens
 const P = (g, t, im = {}) => ({ g, t, im });
 const MODS = {
-  album: { nom: "Livret d'album", style: "neon", mat: "mat-codex", pages: [
+  album: { nom: "Livret d'album", style: "neon", mat: "mat-codex", pap: "annees80", cod: "neon", pages: [
     P("affiche", { num: "07", numl: "TITRES", k: "ALBUM · 2026", titre: "Le nom de ton album", sous: "Ton nom d'artiste", c1: "VINYLE", c2: "NUMÉRIQUE" }, { a: "alb-indigo.webp" }),
     P("citation", { q: "Je l'ai écrit la nuit, fenêtre ouverte.", sig: "— LE MOT DE L'ARTISTE" }, { a: "ville-violette.webp" }),
     P("vinyle", { k: "LES TITRES", titre: "Tracklist", n: 6, l1: "Premier morceau", v1: "3:12", l2: "Deuxième", v2: "2:48", l3: "Troisième", v3: "4:05", l4: "Quatrième", v4: "3:30", l5: "Cinquième", v5: "2:59", l6: "Le dernier", v6: "5:10" }, { a: "alb-indigo.webp" }),
@@ -598,41 +639,41 @@ const MODS = {
     P("pleine", { p: "Une photo de studio, ou la pochette en grand." }, { a: "konett-dortoir-lune.webp" }),
     P("fin", { k: "MERCI", titre: "Crédits", p: "Écrit et composé par …\nMixé par …\nPochette : …" }),
     P("dos", { k: "L'ALBUM", titre: "Sept titres pour la nuit", p: "Une phrase qui donne envie d'écouter, comme au dos d'un disque.", m: "© 2026 · TON LABEL" }, { a: "ville-minuit.webp", b: "konett-dortoir-lune.webp" })] },
-  dossier: { nom: "Dossier de présentation", style: "terminal", mat: "", pages: [
+  dossier: { nom: "Dossier de présentation", style: "terminal", mat: "mat-codex", pap: "encre", cod: "terminal", pages: [
     P("affiche", { num: "01", numl: "DOSSIER", k: "DOSSIER DE PRÉSENTATION", titre: "Le nom du projet", sous: "Une phrase qui donne envie d'en savoir plus.", c1: "SÉRIE", c2: "2026" }, { a: "up-66e60c16.webp" }),
     P("ecran", { k: "LE PROJET", num: "12", numl: "ÉPISODES", l1: "FORMAT", v1: "Vertical, 3 min", l2: "PUBLIC", v2: "15-35 ans", l3: "SORTIE", v3: "Printemps", titre: "En quelques mots", p: "De quoi parle le projet, pour qui, et pourquoi maintenant." }, { a: "ville-minuit.webp" }),
     P("citation", { q: "On meurt, puis on fait la queue.", sig: "— LA PHRASE DU PROJET" }, { a: "nocturne-052.webp" }),
     P("planche", { p: "L'univers du projet, en trois images." }, { a: "nocturne-052.webp", b: "up-8e7ec7a8.webp", c: "konett-dortoir-lune.webp" }),
     P("perso", { k: "L'ÉQUIPE", titre: "Ton nom", p: "Ton rôle dans le projet, et ton parcours en deux phrases.", q: "Pourquoi tu fais ce projet." }, { a: "up-8e7ec7a8.webp" }),
     P("fin", { k: "CONTACT", titre: "Nous écrire", p: "Ton e-mail\nTon site\nTa Station" })] },
-  persos: { nom: "Fiches personnages", style: "holo", mat: "mat-codex", pages: [
+  persos: { nom: "Fiches personnages", style: "holo", mat: "mat-codex", pap: "gardiennes", cod: "holo", pages: [
     P("affiche", { num: "03", numl: "PERSONNAGES", k: "LES PERSONNAGES", titre: "Le nom de ton univers", sous: "Ceux qui le font vivre.", c1: "FICHES", c2: "2026" }, { a: "s-sayuri-tesla.png" }),
     P("identite", { k: "LA GARDIENNE", titre: "Son nom", num: "0001", p: "D'où elle vient, ce qu'elle protège, et ce qu'elle a perdu pour ça.", q: "Je dis bonjour d'abord. Je vérifie ensuite." }, { a: "s-sayuri-tesla.png" }),
     P("identite", { k: "L'APPRENTIE", titre: "Son nom", num: "0002", p: "Ce qu'elle veut prouver, et à qui.", q: "Encore cinq minutes, et ça marche." }, { a: "s-rei-tesla.png" }),
     P("identite", { k: "LA RIVALE", titre: "Son nom", num: "0003", p: "Pourquoi elle se dresse sur la route des autres.", q: "Viens, viens, viens." }, { a: "s-mina-akami.png" }),
     P("fin", { k: "MERCI", titre: "Crédits", p: "Personnages : …\nIllustrations : …" })] },
-  artbook: { nom: "Artbook", style: "atelier", mat: "", pages: [
+  artbook: { nom: "Artbook", style: "atelier", mat: "", pap: "atelier", cod: "orbite", pages: [
     P("affiche", { num: "24", numl: "PLANCHES", k: "ARTBOOK", titre: "Le nom de ton artbook", sous: "Dessins, décors et recherches.", c1: "DÉCORS", c2: "2026" }, { a: "alb-fantasy-3.webp" }),
     P("galerie", { titre: "Les villes", p: "Quatre versions de la même rue, du jour à la nuit." }, { a: "ville-violette.webp", b: "ville-nuit.webp", c: "ville-minuit.webp", d: "nuages-rose.webp" }),
     P("pleine", { p: "« Le sommet », 2026. La première image de la série." }, { a: "sommet.webp" }),
     P("citation", { q: "Je dessine les lieux avant les gens.", sig: "— L'ARTISTE" }, { a: "foret-peinte.webp" }),
     P("galerie", { titre: "La mer", p: "Recherches de lumière, du couchant à la nuit." }, { a: "ocean-couchant.webp", b: "ocean-falaises.webp", c: "ocean-plage-nuit.webp", d: "desert.webp" }),
     P("fin", { k: "MERCI", titre: "Crédits", p: "Images : …\nTextes : …" })] },
-  jeu: { nom: "Livret de jeu", style: "crt", mat: "mat-codex", pages: [
+  jeu: { nom: "Livret de jeu", style: "crt", mat: "mat-codex", pap: "arcade", cod: "crt", pages: [
     P("affiche", { num: "1-2", numl: "JOUEURS", k: "MANUEL DE JEU", titre: "Le nom de ton jeu", sous: "Une aventure en quatre niveaux.", c1: "PLATES-FORMES", c2: "PIXEL" }, { a: "ville-violette.webp" }),
     P("manette", { k: "LES COMMANDES", titre: "Comment jouer", n: 5, l1: "A", v1: "Sauter", l2: "B", v2: "Attaquer", l3: "B+", v3: "Courir", l4: "▶", v4: "Pause", l5: "◀", v5: "La carte" }),
     P("ecran", { k: "PERSONNAGE", num: "01", numl: "LE HÉROS", l1: "VITESSE", v1: "Très rapide", l2: "FORCE", v2: "Moyenne", l3: "SPÉCIAL", v3: "Double saut", titre: "Le héros", p: "Ce qu'il sait faire, et ce qui le rend unique." }, { a: "s-mina-akami.png" }),
     P("ecran", { k: "PERSONNAGE", num: "02", numl: "LE RIVAL", l1: "VITESSE", v1: "Moyenne", l2: "FORCE", v2: "Énorme", l3: "SPÉCIAL", v3: "Charge", titre: "Le rival", p: "Pourquoi il te barre la route." }, { a: "s-rei-tesla.png" }),
     P("fiche", { k: "ASTUCES", titre: "Bon à savoir", l1: "VIES", v1: "Trois au départ", l2: "SAUVEGARDE", v2: "À chaque niveau", l3: "SECRET", v3: "Derrière la cascade", l4: "NIVEAUX", v4: "Quatre", l5: "OÙ JOUER", v5: "Dans la Station" }),
     P("dos", { k: "L'HISTOIRE", titre: "La ville s'est éteinte.", p: "Ce qui est arrivé, qui tu incarnes, et ce qu'il faut sauver.", m: "1-2 JOUEURS · PEGI 7" }, { a: "sommet.webp", b: "desert.webp" })] },
-  magazine: { nom: "Magazine", style: "interface", mat: "mat-codex", pages: [
+  magazine: { nom: "Magazine", style: "interface", mat: "mat-codex", pap: "heros", cod: "interface", pages: [
     P("affiche", { num: "08", numl: "N° DÉCEMBRE", k: "LE MAGAZINE DE LA STATION", titre: "Le nom du magazine", sous: "Au sommaire : ta nouvelle série, une interview, les sorties.", c1: "SÉRIE", c2: "INTERVIEW" }, { a: "art-cr1.webp" }),
     P("ecran", { k: "SÉRIE · CHAPITRE 1", num: "52", numl: "PAGES", l1: "AUTEUR", v1: "Ton nom", l2: "GENRE", v2: "Science-fiction", l3: "RYTHME", v3: "Chaque dimanche", titre: "La nouvelle série", p: "Ce qu'elle raconte, en deux phrases qui donnent envie." }, { a: "up-d89739ed.webp" }),
     P("planche", { p: "Les premières cases du chapitre 1." }, { a: "up-d89739ed.webp", b: "art-cr1.webp", c: "up-907dc8f1.webp" }),
     P("citation", { q: "Je dessine la ville comme si elle allait exploser.", sig: "— L'INTERVIEW, PAGE 4" }, { a: "up-e69b5a43.webp" }),
     P("texte", { k: "INTERVIEW", titre: "Trois questions à…", p: "D'où vient l'idée ?\n…\nCe qui arrive ensuite ?\n…" }, { a: "up-e69b5a43.webp" }),
     P("pleine", { p: "À suivre dans le prochain numéro." }, { a: "up-907dc8f1.webp" })] },
-  spectacle: { nom: "Programme de spectacle", style: "signal", mat: "", pages: [
+  spectacle: { nom: "Programme de spectacle", style: "signal", mat: "", pap: "signal", cod: "neon", pages: [
     P("affiche", { num: "40", numl: "MINUTES", k: "PROGRAMME", titre: "Le nom du spectacle", sous: "Lieu · date · heure", c1: "MUSIQUE", c2: "IMMERSIF" }, { a: "nocturne-009.webp" }),
     P("citation", { q: "Descendez avec nous sous la surface.", sig: "— L'ÉQUIPE DU SPECTACLE" }, { a: "ocean-couchant.webp" }),
     P("ecran", { k: "LE SPECTACLE", num: "07", numl: "MOUVEMENTS", l1: "DURÉE", v1: "40 minutes", l2: "PUBLIC", v2: "Dès 8 ans", l3: "LANGUES", v3: "Trois", titre: "Ce que vous allez vivre", p: "Une description courte, sans tout dévoiler." }, { a: "sommet.webp" }),
@@ -641,7 +682,9 @@ const MODS = {
     P("fin", { k: "MERCI", titre: "Crédits", p: "Mise en scène : …\nProduction : …" })] },
   pdf: { nom: "Importer un PDF", dit: "Tu as déjà un document : chaque page du PDF devient une page du livret.", style: "codex", pages: [] },
 };
-const STYLE_NOMS = { neon: "Néon", holo: "Holo", atelier: "Atelier", crt: "CRT", interface: "Interface", terminal: "Terminal", signal: "Signal", codex: "Codex", gardiennes: "Diagonale", power: "Power-up", indie: "Indie", encre: "Encre", arcade: "Arcade", orbite: "Orbite", heros: "Héros", manga: "Manga", estampe: "Estampe" };
+const FAM = { papier: ["annees80", "fanzine", "atelier", "signal", "encre", "estampe", "manga", "gardiennes", "heros", "arcade", "power", "indie"], codex: ["neon", "holo", "crt", "interface", "terminal", "codex", "orbite"] };
+const famDe = (mat) => (mat ? "codex" : "papier");
+const STYLE_NOMS = { annees80: "Années 80", fanzine: "Fanzine", neon: "Néon", holo: "Holo", atelier: "Atelier", crt: "CRT", interface: "Interface", terminal: "Terminal", signal: "Signal", codex: "Codex", gardiennes: "Diagonale", power: "Power-up", indie: "Indie", encre: "Encre", arcade: "Arcade", orbite: "Orbite", heros: "Héros", manga: "Manga", estampe: "Estampe" };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const MES = [{ mod: "album", style: "indie", papier: "pap-grain", pages: clone(MODS.album.pages) }];
 MES[0].pages[0].t.titre = "Indigo Dream"; MES[0].pages[0].t.sous = "Purple Cat";
@@ -686,8 +729,8 @@ function wiz() {
     : `<div class="lv-car" id="lv-car">${vis.pages.map((pg) => `<div class="lv-pv">${boite(vis, pg, false)}</div>`).join("")}</div>`;
   // les choix de l'étape, en une rangée
   const O2 = $("lv-wopts");
-  if (W.nouveau && et === 0) O2.innerHTML = `<div class="lv-rang">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="lv-tuile ${W.mod === k ? "on" : ""}" data-mod2="${k}">${k === "pdf" ? `<span class="lv-mini lv-pdfi">PDF</span>` : mini({ style: m.style, papier: "pap-grain", mat: m.mat || "" }, m.pages[0])}<b>${m.nom}</b></button>`).join("")}</div>`;
-  if ((W.nouveau && et === 1) || (!W.nouveau && et === 0)) O2.innerHTML = `<div class="lv-rang">${Object.keys(STYLE_NOMS).map((k) => `<button type="button" class="lv-tuile petite ${W.style === k ? "on" : ""}" data-sty="${k}">${mini({ style: k, papier: W.papier, mat: W.mat }, vis.pages[0])}<b>${STYLE_NOMS[k]}</b></button>`).join("")}</div><div class="lv-rang lv-noms"><button type="button" class="lb-chip ${W.mat ? "" : "on"}" data-mat="">Papier</button><button type="button" class="lb-chip ${W.mat ? "on" : ""}" data-mat="mat-codex">Codex vivant</button></div>`;
+  if (W.nouveau && et === 0) O2.innerHTML = `<div class="lv-rang">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="lv-tuile ${W.mod === k ? "on" : ""}" data-mod2="${k}">${k === "pdf" ? `<span class="lv-mini lv-pdfi">PDF</span>` : mini({ style: m.style, papier: "pap-grain", mat: m.mat || "" }, m.pages[0])}<b>${m.nom}</b></button>`).join("")}</div>${pdf ? "" : `<div class="lv-rang lv-noms"><button type="button" class="lb-chip" data-pdfmod="1">↓ Ce modèle en PDF</button></div>`}`;
+  if ((W.nouveau && et === 1) || (!W.nouveau && et === 0)) { const fm = famDe(W.mat); O2.innerHTML = `<div class="lv-fam"><button type="button" class="${fm === "papier" ? "on" : ""}" data-fam="papier">Papier<small>Imprimé, sans effet</small></button><button type="button" class="${fm === "codex" ? "on" : ""}" data-fam="codex">Codex<small>Vivant : lumière, animation</small></button></div><div class="lv-rang">${FAM[fm].map((k) => `<button type="button" class="lv-tuile petite ${W.style === k ? "on" : ""}" data-sty="${k}">${mini({ style: k, papier: W.papier, mat: W.mat }, vis.pages[0])}<b>${STYLE_NOMS[k]}</b></button>`).join("")}</div>`; }
   if (!W.nouveau && et === 1) O2.innerHTML = `<p class="lv-q">Quel papier ?</p><div class="lv-rang">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">${l}</button>`).join("")}</div>`;
   if (W.nouveau && et === 2) O2.innerHTML = `<p class="lv-q">Comment s'appelle-t-il ? Tu pourras tout réécrire ensuite.</p><div class="lv-rang" style="flex-wrap:wrap"><input class="lv-in" id="lv-titre" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.titre || "Titre")}" value="${esc(W.titre)}" aria-label="Titre"><input class="lv-in" id="lv-auteur" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.sous || "Sous-titre")}" value="${esc(W.auteur)}" aria-label="Sous-titre"></div><div class="lv-rang" style="margin-top:6px">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">Papier ${l.toLowerCase()}</button>`).join("")}</div>`;
   requestAnimationFrame(() => { const z = $("lv-wprev"), pv = z.querySelectorAll(".lv-pv"); if (!pv.length) return; const H = z.clientHeight - 40; let h = Math.min(H, 560), w = h * 420 / 594; if (w > z.clientWidth * .8) { w = z.clientWidth * .8; h = w * 594 / 420; } pv.forEach((e) => { e.style.width = w + "px"; e.style.height = h + "px"; }); ech(z); const car = $("lv-car"); if (car) { car.style.paddingInline = Math.max(12, (z.clientWidth - w) / 2) + "px"; car.scrollLeft = W.scroll || 0; car.onscroll = () => (W.scroll = car.scrollLeft); } });
@@ -699,11 +742,12 @@ $("lv-wiz").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.go) { W.etape = +b.dataset.go; W.scroll = 0; }
   else if (b.dataset.mod2) { W.mod = b.dataset.mod2; W.style = MODS[W.mod].style; W.mat = MODS[W.mod].mat || ""; W.scroll = 0; }
-  else if (b.dataset.mat != null) W.mat = b.dataset.mat;
+  else if (b.dataset.fam) { W.mat = b.dataset.fam === "codex" ? "mat-codex" : ""; if (!FAM[b.dataset.fam].includes(W.style)) { const md = MODS[W.nouveau ? W.mod : LIV.mod] || {}; W.style = (b.dataset.fam === "codex" ? md.cod : md.pap) || FAM[b.dataset.fam][0]; } }
   else if (b.dataset.sty) W.style = b.dataset.sty;
   else if (b.dataset.pap2 != null) W.papier = b.dataset.pap2;
   else if (b.dataset.rec) { W.scroll = 0; if (W.etape) W.etape--; else return montreLv(W.nouveau ? "table" : "at"); }
   else if (b.dataset.av) { W.scroll = 0; const n = W.nouveau ? 3 : 2; if (W.etape < n - 1) W.etape++; else return finWiz(); }
+  else if (b.dataset.pdfmod) { const L = brouillon(); return exportPdf({ ...L, style: W.style, papier: W.papier, mat: W.mat }, "modele-" + MODS[W.mod].nom); }
   else if (b.dataset.pdfex) { fetch("essai/exemple.pdf").then((r) => r.arrayBuffer()).then(importePdf).catch(() => etat("Le PDF d'exemple n'a pas pu être lu.")); return; }
   else return;
   wiz();
@@ -770,6 +814,7 @@ function feuilleImages() {
 $("lv-feuil").addEventListener("click", (e) => {
   if (e.target === $("lv-feuil") || e.target.closest("[data-ferme]")) return $("lv-feuil").classList.remove("on");
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.fmod) { fpMod = b.dataset.fmod; const sc = $("lv-feuil").querySelector(".lv-fmods").scrollLeft; feuillePages(); $("lv-feuil").querySelector(".lv-fmods").scrollLeft = sc; return; }
   if (b.dataset.add) { LIV.pages.splice(cur + 1, 0, clone($("lv-feuil")._props[+b.dataset.add])); cur++; $("lv-feuil").classList.remove("on"); dessine(); dockLv(); return aide("Page ajoutée. Touche ses textes et ses images pour les remplacer."); }
   const pg = LIV.pages[cur]; pg.im = pg.im || {};
   if (b.dataset.img) pg.im[caseSel] = b.dataset.img; else if (b.dataset.vider) delete pg.im[caseSel]; else return;
@@ -782,26 +827,52 @@ const ICO = { av: '<path d="M10 3 5 8l5 5"/>', ap: '<path d="m6 3 5 5-5 5"/>', s
 const ico = (k) => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
 function dockLv() {
   const n = LIV.pages.length;
-  $("lv-tabs").innerHTML = `<div class="lv-outils"><button type="button" data-mv="-1" ${cur ? "" : "disabled"} aria-label="Déplacer la page avant">${ico("av")}</button><button type="button" data-mv="1" ${cur < n - 1 ? "" : "disabled"} aria-label="Déplacer la page après">${ico("ap")}</button><button type="button" data-suppr="1" ${n > 1 ? "" : "disabled"}>${ico("sup")}<span>Retirer</span></button><span style="flex:1"></span><button type="button" data-reg="1">${ico("sty")}<span>Style</span></button><button type="button" data-lire="1" class="fort">${ico("lire")}<span>Feuilleter</span></button></div>`;
+  $("lv-tabs").innerHTML = `<div class="lv-outils"><button type="button" data-mv="-1" ${cur ? "" : "disabled"} aria-label="Déplacer la page avant">${ico("av")}</button><button type="button" data-mv="1" ${cur < n - 1 ? "" : "disabled"} aria-label="Déplacer la page après">${ico("ap")}</button><button type="button" data-suppr="1" ${n > 1 ? "" : "disabled"}>${ico("sup")}<span>Retirer</span></button><button type="button" data-ajout="1" class="plusp">+ <span>Page</span></button><span style="flex:1"></span><button type="button" data-pdf="1" aria-label="Exporter en PDF">PDF</button><button type="button" data-reg="1">${ico("sty")}<span>Style</span></button><button type="button" data-lire="1" class="fort">${ico("lire")}<span>Feuilleter</span></button></div>`;
   $("lv-pan").innerHTML = LIV.pages.map((p, i) => `<button type="button" class="lv-th ${i === cur ? "on" : ""}" data-pg="${i}"><i>${boite(LIV, p, false)}</i>${i + 1}</button>`).join("") + `<button type="button" class="lv-th plus" data-ajout="1"><i>+</i>AJOUTER</button>`;
   ech($("lv-pan")); const on = $("lv-pan").querySelector(".lv-th.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
 }
+let fpMod = null;
 function feuillePages() {
-  const base = MODS[LIV.mod].pages.length ? MODS[LIV.mod].pages : MODS.dossier.pages, vus = new Set(), props = base.filter((p) => !vus.has(p.g) && vus.add(p.g));
-  $("lv-feuil").innerHTML = `<div class="lv-fc"><div class="lv-fh"><b>Ajouter une page</b><button type="button" class="lb-b" data-ferme="1">FERMER</button></div><p class="lv-q" style="margin:0 0 12px">Elle arrive déjà écrite, après la page ${cur + 1}. Tu remplaces ensuite.</p><div class="lv-pgr">${props.map((p, i) => `<button type="button" class="lv-pch" data-add="${i}"><span class="lv-mini">${pageHtml(LIV, p, false)}</span><b>${GABS[p.g]}</b></button>`).join("")}</div></div>`;
+  if (!fpMod || !MODS[fpMod] || !MODS[fpMod].pages.length) fpMod = MODS[LIV.mod] && MODS[LIV.mod].pages.length ? LIV.mod : "dossier";
+  const vus = new Set(), props = MODS[fpMod].pages.filter((p) => !vus.has(p.g) && vus.add(p.g));
+  const onglets = [LIV.mod, ...Object.keys(MODS).filter((k) => k !== LIV.mod)].filter((k) => MODS[k] && MODS[k].pages.length);
+  $("lv-feuil").innerHTML = `<div class="lv-fc"><div class="lv-fh"><b>Ajouter une page</b><button type="button" class="lb-b" data-ferme="1">FERMER</button></div><div class="lv-fmods">${onglets.map((k) => `<button type="button" class="lb-chip ${k === fpMod ? "on" : ""}" data-fmod="${k}">${k === LIV.mod ? "Ce livret" : MODS[k].nom}</button>`).join("")}</div><p class="lv-q" style="margin:0 0 12px">Elle prend ton style et arrive après la page ${cur + 1}.</p><div class="lv-pgr">${props.map((p, i) => `<button type="button" class="lv-pch" data-add="${i}"><span class="lv-mini">${boite(LIV, p, false)}</span><b>${GABS[p.g]}</b></button>`).join("")}</div></div>`;
   $("lv-feuil")._props = props; $("lv-feuil").classList.add("on"); ech($("lv-feuil"));
 }
 $("lv-dock").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   if (b.dataset.lire) { O.src = "livret"; return lire(); }
   if (b.dataset.reg) { W = { nouveau: false, etape: 0, style: LIV.style, papier: LIV.papier, mat: LIV.mat || "", scroll: 0 }; return montreLv("wiz"); }
-  if (b.dataset.ajout) return feuillePages();
+  if (b.dataset.ajout) { fpMod = null; return feuillePages(); }
+  if (b.dataset.pdf) return exportPdf(LIV, ttl(LIV));
   if (b.dataset.pg) cur = +b.dataset.pg;
   else if (b.dataset.mv) { const j = cur + +b.dataset.mv; if (j < 0 || j >= LIV.pages.length) return; [LIV.pages[cur], LIV.pages[j]] = [LIV.pages[j], LIV.pages[cur]]; cur = j; }
   else if (b.dataset.suppr) { LIV.pages.splice(cur, 1); cur = Math.max(0, cur - 1); }
   else return;
   dessine(); dockLv();
 });
+// exporter en PDF : chaque page est photographiée en grand, puis reliée en A5
+let libsP = null;
+const charge = (u) => new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+function libsPdf() { return libsP || (libsP = charge("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js").then(() => charge("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"))); }
+async function exportPdf(L, nom) {
+  const F = $("lv-feuil"), msg = (t) => { F.innerHTML = `<div class="lv-fc"><div class="lv-fh"><b>Exporter en PDF</b><button type="button" class="lb-b" data-ferme="1">FERMER</button></div>${t}</div>`; F.classList.add("on"); };
+  msg(`<p class="lv-q" id="lv-pdfm" style="margin:0">Préparation… 0 / ${L.pages.length}</p>`);
+  try {
+    await libsPdf(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a5" });
+    const hote = document.createElement("div"); hote.style.cssText = "position:fixed;left:-5000px;top:0;width:420px;height:594px"; $("p04").appendChild(hote);
+    for (let k = 0; k < L.pages.length; k++) {
+      hote.innerHTML = `<span class="lv-sc" style="transform:none">${pageHtml(L, L.pages[k], false)}</span>`;
+      await new Promise((r) => setTimeout(r, 60));
+      const cv = await html2canvas(hote.firstElementChild, { scale: 2, backgroundColor: null, useCORS: true, logging: false });
+      if (k) doc.addPage(); doc.addImage(cv.toDataURL("image/jpeg", .9), "JPEG", 0, 0, 148, 210);
+      const m = $("lv-pdfm"); if (m) m.textContent = `Préparation… ${k + 1} / ${L.pages.length}`;
+    }
+    hote.remove();
+    const blob = doc.output("blob"), url = URL.createObjectURL(blob), fic = (nom || "livret").replace(/[^\w\- ]+/g, "").trim().replace(/ +/g, "-") + ".pdf";
+    msg(`<p class="lv-q" style="margin:0 0 12px">${L.pages.length} pages, format A5, ${(blob.size / 1e6).toFixed(1).replace(".", ",")} Mo. Les animations du codex sont figées sur papier.</p><a class="lv-btn" href="${url}" download="${esc(fic)}" style="display:inline-flex;text-decoration:none">TÉLÉCHARGER LE PDF</a><p class="lv-q" style="margin:12px 0 0;font-size:12px">Dans l'aperçu de Claude, le téléchargement est bloqué ; dans la Station, il part directement.</p>`);
+  } catch (e) { console.error("pdf", e); msg(`<p class="lv-q" style="margin:0">L'export n'a pas pu se faire ici.</p>`); }
+}
 // la lecture : le moteur du Carnet, sur un exemple ou sur ton livret
 function lire() { retourLecture = ecran; ["table", "wiz", "at"].forEach((k) => $("lv-" + k).classList.remove("on")); ecran = "lecture"; $("lb-ret").textContent = "‹ RETOUR"; $("lb-dock").style.visibility = O.src === "exemple" ? "" : "hidden"; dock(); requestAnimationFrame(construire); }
 $("lb-ret").onclick = () => { if (ecran === "table") return aller(""); if (ecran === "lecture") { $("lb-son").pause(); if (pf) { pf.detruire(); pf = null; } $("lb-dock").style.visibility = ""; return montreLv(retourLecture === "at" ? "at" : "table"); } if (ecran === "wiz") return montreLv(W.nouveau ? "table" : "at"); const v = document.activeElement; if (v && v.blur) v.blur(); montreLv("table"); };

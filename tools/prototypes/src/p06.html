@@ -1,259 +1,291 @@
 <section id="p06" class="vue" aria-label="P06 · Le lecteur d'album">
 <style>
-#p06{--alb-a:#c58bff;--alb-i:#f4efe6;--alb-m:rgba(244,239,230,.68);--alb-h:rgba(244,239,230,.14);position:fixed;inset:0;background:#07080b;color:#f4efe6;overflow:hidden}
+#p06{--a:#c58bff;--b:#5ff2ff;--c:#ff6fae;--lvl:0;position:fixed;inset:0;background:#07070b;color:#f6f1ff;overflow:hidden;font-family:"Lexend",sans-serif}
 #p06.on{display:block}
-/* Le lecteur d'album : aux couleurs du monde de l'œuvre (--alb-a), coins coupés, repères, mono pour les étiquettes */
-.alb{--alb-a:var(--brand,#e2453a);--alb-i:#f4efe6;--alb-m:rgba(244,239,230,.68);--alb-h:rgba(244,239,230,.14);position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#07080b;color:var(--alb-i);font-family:var(--font-body,"Lexend",system-ui,sans-serif);animation:albIn .35s ease-out both;overflow:hidden}
-.alb-fond{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(60px) saturate(1.3);opacity:.35;pointer-events:none}
-.alb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,11,.35),#07080b 85%);pointer-events:none}
-.alb-x{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:44px;height:44px;display:grid;place-items:center;font-size:22px;color:var(--alb-i);background:rgba(0,0,0,.45);border:1px solid var(--alb-h);cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
-.alb-in{position:relative;z-index:2;flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:clamp(18px,4vw,48px);padding:calc(26px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 16px max(20px,env(safe-area-inset-left,0px));max-width:1180px;width:100%;margin:0 auto;overflow:auto}
-.alb-platine{display:flex;flex-direction:column;gap:8px;min-width:0}
-.alb-poch{position:relative;width:min(100%,340px);aspect-ratio:1;margin:6px 0 10px}
-.alb-cov{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#111;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px var(--alb-h);overflow:hidden}
-.alb-cov img{width:100%;height:100%;object-fit:cover}.alb-cov b{font-size:110px;color:var(--alb-a)}
-.alb-disque{position:absolute;z-index:1;top:3%;left:3%;width:94%;height:94%;border-radius:50%;background:repeating-radial-gradient(circle,#0b0b0d 0 2px,#17171b 2px 3px);box-shadow:0 10px 30px rgba(0,0,0,.6);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-.alb-disque i{position:absolute;inset:34%;border-radius:50%;background:var(--alb-a) center/cover;box-shadow:0 0 0 3px #0b0b0d}
-.alb-disque i::after{content:"";position:absolute;inset:44%;border-radius:50%;background:#07080b}
-.alb.joue .alb-disque{transform:translateX(30%)}.alb.joue .alb-disque i{animation:albTourne 1.8s linear infinite}
-.alb-k{margin:0;font:700 11px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.18em;color:var(--alb-a)}
-.alb-t{margin:0;font:700 clamp(26px,4.4vw,40px)/1.05 var(--font-display,"Michroma","Lexend",sans-serif);letter-spacing:.01em;text-wrap:balance;overflow-wrap:anywhere}
-.alb-s{margin:0;color:var(--alb-m);font-size:15px;line-height:1.5}
-.alb-buy{margin-top:10px;padding:14px;border:1px solid color-mix(in srgb,var(--alb-a) 55%,transparent);background:color-mix(in srgb,var(--alb-a) 12%,rgba(0,0,0,.4));clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
-.alb-buy p,.alb-fin p{margin:0 0 10px;font-size:14px;line-height:1.45}
-.alb-buy-r{display:flex;flex-wrap:wrap;gap:8px}
-.alb-b{min-height:44px;padding:10px 16px;font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--alb-i);background:transparent;border:1px solid rgba(244,239,230,.45);cursor:pointer;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
-.alb-b.pri{background:var(--alb-a);border-color:var(--alb-a);color:#0b0b0d}
-.alb-b:disabled,.alb-prix:disabled{opacity:.55;cursor:wait}
-.alb-droite{display:flex;flex-direction:column;min-width:0;min-height:0}
-.alb-tabs{display:flex;gap:2px;border-bottom:1px solid var(--alb-h);overflow-x:auto;scrollbar-width:none;flex-shrink:0}
-.alb-tabs button{padding:12px 14px;font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--alb-m);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
-.alb-tabs button.on{color:var(--alb-i);border-bottom-color:var(--alb-a)}
-.alb-liste{list-style:none;margin:8px 0 0;padding:0}
-.alb-liste li{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(244,239,230,.07)}
-.alb-l{flex:1;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 6px;text-align:left;color:inherit;background:none;border:0;cursor:pointer;font:inherit}
-.alb-l:disabled{cursor:default;opacity:.55}
-.alb-l:hover:not(:disabled){background:rgba(244,239,230,.05)}
-.alb-l .n{font:700 13px "JetBrains Mono",monospace;color:var(--alb-m);text-align:center}
-.alb-l .ti b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.alb-l .ti small{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:12.5px;color:var(--alb-m)}
-.alb-l .du{font:500 13px "JetBrains Mono",monospace;color:var(--alb-m)}
-.alb-liste li.cur .ti b,.alb-liste li.cur .n{color:var(--alb-a)}
-.alb-liste li.cur{background:linear-gradient(90deg,color-mix(in srgb,var(--alb-a) 14%,transparent),transparent)}
-.alb-prix{flex-shrink:0;min-height:36px;padding:8px 12px;font:700 12px/1 "JetBrains Mono",monospace;color:#0b0b0d;background:var(--alb-a);border:0;cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
-.alb-eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
-.alb-eq b{width:3px;background:var(--alb-a);animation:albEq .8s ease-in-out infinite alternate}
-.alb-eq b:nth-child(2){animation-delay:-.3s}.alb-eq b:nth-child(3){animation-delay:-.55s}
-.alb-vide{padding:22px 6px;color:var(--alb-m);font-size:14px;display:flex;align-items:center;gap:6px}
-.alb-paroles,.alb-credits{padding:16px 4px;overflow:auto}
-.alb-paroles h3,.alb-credits h3{margin:0 0 10px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--alb-a)}
-.alb-paroles pre,.alb-credits pre{margin:0 0 18px;white-space:pre-wrap;font:400 16px/1.7 var(--font-body,"Lexend",sans-serif);color:var(--alb-i)}
-.alb-credits ul{list-style:none;margin:0 0 18px;padding:0}
-.alb-credits li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--alb-h);font-size:14px}
-.alb-credits li span{color:var(--alb-m)}
-.alb-clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:14px 0}
-.alb-clip{display:flex;flex-direction:column;gap:8px;padding:0;text-align:left;color:inherit;background:none;border:0;cursor:pointer;font:inherit}
-.alb-clip .im{position:relative;aspect-ratio:16/9;display:grid;place-items:center;background:#111;overflow:hidden;font-size:28px;color:var(--alb-m);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
-.alb-clip .im img{width:100%;height:100%;object-fit:cover}
-.alb-clip .im i{position:absolute;width:46px;height:46px;display:grid;place-items:center;background:var(--alb-a);color:#0b0b0d;font-size:20px}
-.alb-clip b{font-size:14px}
-.alb-barre{position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:12px max(20px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:rgba(7,8,11,.92);border-top:1px solid color-mix(in srgb,var(--alb-a) 45%,transparent)}
-.alb-ctl{display:flex;align-items:center;gap:6px}
-.alb-ctl button{width:42px;height:42px;display:grid;place-items:center;font-size:18px;color:var(--alb-i);background:none;border:0;cursor:pointer}
-.alb-ctl button:disabled{opacity:.35}
-.alb-ctl .pp{width:52px;height:52px;font-size:22px;color:#0b0b0d;background:var(--alb-a);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
-.alb-pos{min-width:0}
-.alb-pos p{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;min-width:0}
-.alb-pos p b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.alb-pos em{font:700 10px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.14em;padding:3px 6px;color:#0b0b0d;background:var(--alb-a)}
-.alb-seek{position:relative;height:16px;cursor:pointer}
-.alb-seek::before{content:"";position:absolute;left:0;right:0;top:7px;height:3px;background:var(--alb-h)}
-.alb-seek i{position:absolute;left:0;top:7px;height:3px;background:var(--alb-a)}
-.alb-pos small{font:500 12px "JetBrains Mono",monospace;color:var(--alb-m)}
-.alb-fin{position:absolute;z-index:6;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(460px,calc(100% - 32px));padding:16px;background:#0b0c10;border:1px solid var(--alb-a);box-shadow:0 18px 50px rgba(0,0,0,.6);animation:albIn .3s ease-out both;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
-.alb-clipv{position:fixed;inset:0;z-index:9010;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.86)}
-.alb-clipf{position:relative;width:min(1000px,100%);aspect-ratio:16/9;background:#000}
-.alb-clipf iframe,.alb-clipf video{width:100%;height:100%;border:0}
-.alb-clipf .alb-x{top:-52px;right:0}
-@keyframes albIn{from{opacity:0;transform:translateY(8px)}}
-@keyframes albTourne{to{transform:rotate(360deg)}}
-@keyframes albEq{from{height:3px}to{height:14px}}
-@media (max-width:760px){
-  .alb-in{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
-  .alb-platine{display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:14px;align-items:start}
-  .alb-poch{grid-row:span 3;width:120px;margin:0}
-  .alb-buy{grid-column:1/-1}
-  .alb-t{font-size:24px}.alb-s{font-size:14px}
-  .alb.joue .alb-disque{transform:translateX(18%)}
-  .alb-fin{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-}
-@media (prefers-reduced-motion:reduce){.alb,.alb *{animation:none!important;transition:none!important}}
-@media (max-width:760px){.alb-platine{padding-right:48px}}
-/* l'en-tête du grand lecteur : réduire (la musique continue) ou arrêter */
-.alb-hd{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:6px}
-.alb-hd .alb-x{position:static}
-@media (max-width:760px){.alb-platine{padding-right:100px}}
-.alb-mini-b{flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;font-size:17px;color:var(--alb-m);background:none;border:0;cursor:pointer}
-.alb-mini-b:hover{color:var(--alb-i)}
-.alb-hist pre{font-size:17px;line-height:1.75}
-.alb-hist .alb-k{margin-bottom:12px}
-.alb-hist-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.alb-hist-nav button{padding:7px 10px;font:600 12px "JetBrains Mono",monospace;color:var(--alb-m);background:transparent;border:1px solid var(--alb-h);cursor:pointer}
-.alb-hist-nav button.on{color:#0b0b0d;background:var(--alb-a);border-color:var(--alb-a)}
-.alb-b svg{vertical-align:-2px;margin-right:4px}
-/* le mini-lecteur : il suit le visiteur dans toute la Station */
-.alb-mini{--alb-a:var(--brand,#e2453a);position:fixed;z-index:8990;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:2px;padding:6px 6px 6px 6px;color:#f4efe6;background:rgba(9,10,14,.94);border:1px solid color-mix(in srgb,var(--alb-a) 55%,transparent);box-shadow:0 16px 40px rgba(0,0,0,.55);backdrop-filter:blur(10px);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);animation:albIn .3s ease-out both;font-family:var(--font-body,"Lexend",system-ui,sans-serif)}
-.alb-mini>button{width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;font-size:18px;color:inherit;background:none;border:0;cursor:pointer}
-.alb-mini>button.alb-mini-c{flex:1;min-width:0;width:auto;display:flex;align-items:center;gap:10px;text-align:left;font:inherit}
-.alb-mini-c img,.alb-mini-c>b{width:40px;height:40px;flex-shrink:0;object-fit:cover;display:grid;place-items:center;background:#111;color:var(--alb-a)}
-.alb-mini-c span{min-width:0;display:flex;flex-direction:column}
-.alb-mini-c span b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.alb-mini-c span small{font-size:12px;color:rgba(244,239,230,.65);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.alb-mini-p{position:absolute;left:0;bottom:0;height:2px;background:var(--alb-a);transition:width .25s linear}
-@media (max-width:480px){.alb-mini>button:nth-of-type(4){display:none}}
-.alb-b{display:inline-flex;align-items:center;gap:6px}.alb-b svg{margin:0}
-@media (max-width:760px){.alb-platine{padding-right:0}.alb-in{padding-top:calc(66px + env(safe-area-inset-top,0px))}}
-
-.alb-mini{z-index:60}
-.p6-top{position:absolute;z-index:40;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px))}
-.p6-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer}
-#p6-fiche{position:absolute;inset:0}
-.p6-fond{position:absolute;inset:0;background:center/cover;opacity:.25;filter:blur(18px) saturate(1.2)}
-.p6-in{position:relative;height:100%;display:flex;align-items:center;justify-content:center;gap:28px;padding:70px max(20px,5vw) 120px;box-sizing:border-box;flex-wrap:wrap;overflow-y:auto}
-.p6-cov{width:min(56vw,300px);aspect-ratio:1;object-fit:cover;box-shadow:0 24px 50px rgba(0,0,0,.6)}
-.p6-in>div{max-width:440px}
-.p6-k{margin:0 0 6px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:#c58bff}
-.p6-in h1{margin:0 0 6px;font:400 clamp(28px,7vw,44px)/1.05 "Michroma",sans-serif}
-.p6-s{margin:0 0 16px;color:rgba(244,239,230,.75)}
-.p6-note{margin:16px 0 0;font-size:13.5px;line-height:1.55;color:rgba(244,239,230,.7)}
-.p6-vers{display:flex;gap:4px;margin:2px 0 6px;flex-wrap:wrap}
-.p6-vers button{min-height:28px;padding:3px 9px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--alb-m);background:transparent;border:1px solid var(--alb-h);cursor:pointer}
-.p6-vers button.on{color:#07080b;background:var(--alb-a);border-color:var(--alb-a)}
-.alb-seek{position:relative}
-.p6-m{position:absolute;top:50%;width:3px;height:12px;margin:-6px 0 0 -1px;background:#fff;opacity:.8;z-index:2;pointer-events:none}
-.p6-bulle{position:absolute;z-index:5;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);max-width:min(86vw,420px);padding:10px 14px;background:rgba(244,239,230,.96);color:#07080b;font-size:13.5px;line-height:1.4;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none}
-.p6-bulle.on{opacity:1;transform:translateX(-50%)}
-.p6-coms ul{list-style:none;margin:0 0 14px;padding:0}
-.p6-coms li button{display:grid;grid-template-columns:44px auto 1fr;gap:10px;align-items:baseline;width:100%;padding:10px 4px;text-align:left;color:inherit;background:none;border:0;border-bottom:1px solid var(--alb-h);cursor:pointer;font:inherit}
-.p6-coms li span{font:700 12px "JetBrains Mono",monospace;color:var(--alb-a)}.p6-coms li b{font-size:13px}.p6-coms li em{font-style:normal;font-size:13.5px;color:var(--alb-m)}
-.p6-ecrire{display:flex;gap:8px;flex-wrap:wrap}.p6-ecrire input{flex:1;min-width:180px;min-height:42px;padding:8px 12px;font:500 14px "Lexend",sans-serif;color:var(--alb-i);background:rgba(255,255,255,.06);border:1px solid var(--alb-h)}
-.p6-toast{position:fixed;z-index:80;left:50%;top:76px;transform:translateX(-50%);max-width:86%;padding:10px 14px;background:#f1ebe0;color:#07080b;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
-.p6-toast.on{opacity:1}
+#p06 button{font-family:inherit}
+/* le fond : les couleurs de la pochette, qui respirent avec la musique */
+.au-fond{position:absolute;inset:-20%;filter:blur(60px) saturate(1.3);opacity:.85}
+.au-fond i{position:absolute;width:60%;aspect-ratio:1;border-radius:50%;mix-blend-mode:screen;transition:transform .2s linear}
+.au-fond i:nth-child(1){left:-5%;top:0;background:var(--a);animation:auDerive 18s ease-in-out infinite alternate}
+.au-fond i:nth-child(2){right:-5%;top:20%;background:var(--b);opacity:.55;animation:auDerive 22s ease-in-out infinite alternate-reverse}
+.au-fond i:nth-child(3){left:20%;bottom:-10%;background:var(--c);opacity:.6;animation:auDerive 26s ease-in-out infinite alternate}
+@keyframes auDerive{to{translate:8% -6%}}
+.au-voile{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(7,7,11,.15),rgba(7,7,11,.85) 75%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+.au-grain{position:absolute;inset:0;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* la barre du haut */
+.au-haut{position:absolute;z-index:20;top:calc(8px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px}
+.au-ic{display:inline-grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:50%;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);cursor:pointer}
+.au-ic svg{width:18px;height:18px}
+.au-alb{flex:1;min-width:0;text-align:center}
+.au-alb small{display:block;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.24em;color:rgba(246,241,255,.6)}
+.au-alb b{display:block;font:400 13px "Michroma",sans-serif;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-proto{min-height:36px;padding:7px 10px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:#fff;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);cursor:pointer}
+/* la scène : platine à gauche (ou en haut), le morceau à droite (ou en bas) */
+.au-scene{position:absolute;inset:calc(62px + env(safe-area-inset-top,0px)) 0 calc(54px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4vw;align-items:center;padding:0 max(20px,5vw)}
+@media (max-width:760px){.au-scene{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:10px;padding:0 18px}}
+/* la platine */
+.au-tt{position:relative;width:var(--d);aspect-ratio:1.12;margin:0 auto;--d:min(46vw,520px,calc(100dvh - 200px))}
+@media (max-width:760px){.au-tt{--d:min(86vw,calc(100dvh - 420px))}}
+.au-socle{position:absolute;inset:0;border-radius:4%;background:linear-gradient(145deg,#2a2730,#141218 55%,#0d0c10);box-shadow:0 3vh 6vh rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.05)}
+.au-socle::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(100deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
+.au-led{position:absolute;left:5%;bottom:6%;width:1.6%;aspect-ratio:1;border-radius:50%;background:#3a3a3a;box-shadow:none}
+.au-joue .au-led{background:var(--b);box-shadow:0 0 8px var(--b)}
+.au-marque{position:absolute;left:9%;bottom:5%;font:700 clamp(7px,1.2vw,10px) "JetBrains Mono",monospace;letter-spacing:.24em;color:rgba(255,255,255,.35)}
+.au-plateau{position:absolute;left:5%;top:6%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1a1a1e 60%,#2b2b31 61%,#121215 63%);box-shadow:0 1vh 3vh rgba(0,0,0,.6)}
+.au-halo{position:absolute;inset:-3%;border-radius:50%;box-shadow:0 0 calc(10px + var(--lvl) * 60px) calc(var(--lvl) * 14px) color-mix(in srgb,var(--a) 70%,transparent);opacity:calc(.25 + var(--lvl) * 1.2);pointer-events:none}
+.au-vinyle{position:absolute;inset:3%;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c0f 0 1px,#16161b 1px 2.4px);animation:auTourne 1.8s linear infinite;animation-play-state:paused}
+.au-joue .au-vinyle{animation-play-state:running}
+@keyframes auTourne{to{transform:rotate(360deg)}}
+.au-vinyle::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent,rgba(255,255,255,.14) 6%,transparent 13%,transparent 50%,rgba(255,255,255,.1) 56%,transparent 63%)}
+.au-etiq{position:absolute;inset:31%;border-radius:50%;background:var(--im) center/cover;box-shadow:0 0 0 2px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.2)}
+.au-etiq::after{content:"";position:absolute;left:50%;top:50%;width:7%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#d8d8dc;box-shadow:inset 0 -1px 2px rgba(0,0,0,.5)}
+/* le bras : il se pose au début du disque et avance avec le morceau */
+.au-bras{position:absolute;right:6%;top:8%;width:9%;aspect-ratio:1;z-index:3}
+.au-bras .pivot{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9d9de,#6b6b72 60%,#2b2b30);box-shadow:0 4px 10px rgba(0,0,0,.6)}
+.au-bras .tige{position:absolute;left:50%;top:50%;width:6px;height:calc(var(--d) * .62);margin-left:-3px;transform-origin:50% 0;transform:rotate(var(--ang,0deg));transition:transform .9s cubic-bezier(.3,.7,.2,1);background:linear-gradient(90deg,#8a8a92,#e8e8ee 45%,#77777f);border-radius:3px;box-shadow:2px 6px 10px rgba(0,0,0,.45)}
+.au-bras .tige::after{content:"";position:absolute;left:50%;bottom:-6%;width:340%;height:12%;translate:-50% 0;rotate:-20deg;border-radius:3px;background:linear-gradient(180deg,#2a2a30,#0e0e12);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.au-glisse .au-bras .tige{transition:none}
+/* le morceau */
+.au-mor{min-width:0;display:flex;flex-direction:column;gap:12px}
+.au-n{font:700 11px "JetBrains Mono",monospace;letter-spacing:.24em;color:var(--b)}
+.au-t{margin:0;font:600 clamp(26px,4.4vw,52px)/1.02 "Space Grotesk",sans-serif;letter-spacing:-.02em;text-wrap:balance;animation:auTitre .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes auTitre{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
+.au-art{font-size:14.5px;color:rgba(246,241,255,.7)}
+.au-etat{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:3px 8px;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.14em;border:1px solid currentColor;color:var(--c)}
+.au-vers{display:flex;gap:6px;flex-wrap:wrap}
+.au-vers button{min-height:34px;padding:6px 12px;font:600 12px "Lexend",sans-serif;color:rgba(246,241,255,.8);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);cursor:pointer;transition:all .25s}
+.au-vers button.on{color:#0a0a10;background:#fff;border-color:#fff;box-shadow:0 0 20px color-mix(in srgb,var(--a) 60%,transparent)}
+.au-vers span{align-self:center;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(246,241,255,.45);margin-right:4px}
+/* la forme d'onde : on la fait glisser ; les commentaires y sont posés */
+.au-onde{position:relative;height:78px;touch-action:none;cursor:pointer}
+.au-onde canvas{position:absolute;left:0;right:0;bottom:0;width:100%;height:56px}
+.au-pts{position:absolute;left:0;right:0;top:0;height:20px}
+.au-pt{position:absolute;top:0;width:18px;height:18px;margin-left:-9px;border-radius:50%;display:grid;place-items:center;font:700 9px "Lexend",sans-serif;color:#0a0a10;background:var(--col,#fff);box-shadow:0 0 0 2px rgba(7,7,11,.8);cursor:pointer;border:0;padding:0}
+.au-tps{display:flex;justify-content:space-between;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;color:rgba(246,241,255,.65)}
+.au-bulles{position:absolute;left:0;right:0;bottom:92px;height:0;pointer-events:none}
+.au-bulle{position:absolute;bottom:0;max-width:min(78vw,300px);padding:8px 12px 9px;background:rgba(255,255,255,.95);color:#0a0a10;font-size:13px;line-height:1.35;border-radius:14px 14px 14px 3px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:auBulle 4.2s ease-out forwards;transform-origin:0 100%}
+.au-bulle b{display:block;font:700 10px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--col,#7a5cff)}
+@keyframes auBulle{0%{opacity:0;transform:translateY(10px) scale(.9)}10%{opacity:1;transform:none}80%{opacity:1;transform:translateY(-26px)}100%{opacity:0;transform:translateY(-40px)}}
+/* les commandes */
+.au-cmd{display:flex;align-items:center;gap:14px}
+.au-cmd .au-ic{width:48px;height:48px}
+.au-play{position:relative;width:76px;height:76px;flex-shrink:0;border-radius:50%;border:0;cursor:pointer;color:#0a0a10;background:#fff;box-shadow:0 0 calc(20px + var(--lvl) * 50px) color-mix(in srgb,var(--a) 70%,transparent);display:grid;place-items:center}
+.au-play svg{width:26px;height:26px}
+.au-play::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--a) calc(var(--p,0) * 1turn),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);mask:radial-gradient(circle,transparent 58%,#000 59%)}
+.au-act{margin-left:auto;display:flex;gap:8px}
+.au-acheter{min-height:44px;padding:10px 14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#0a0a10;background:var(--c);border:0;cursor:pointer}
+/* le tiroir : titres, histoire, paroles, commentaires, crédits */
+.au-tiroir{position:absolute;z-index:25;left:0;right:0;bottom:0;height:min(72dvh,620px);transform:translateY(calc(100% - 54px - env(safe-area-inset-bottom,0px)));transition:transform .45s cubic-bezier(.2,.8,.2,1);background:rgba(14,12,20,.88);backdrop-filter:blur(24px);border-top:1px solid rgba(255,255,255,.12);border-radius:18px 18px 0 0;display:flex;flex-direction:column}
+.au-tiroir.ouvert{transform:none}
+.au-poignee{flex-shrink:0;display:flex;align-items:center;gap:4px;height:54px;padding:0 max(14px,env(safe-area-inset-left,0px));overflow-x:auto;scrollbar-width:none;cursor:pointer}
+.au-poignee::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.3)}
+.au-poignee button{flex-shrink:0;min-height:40px;padding:8px 12px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(246,241,255,.55);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer}
+.au-poignee button.on{color:#fff;border-bottom-color:var(--a)}
+.au-corps{flex:1;min-height:0;overflow-y:auto;padding:6px max(14px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
+.au-titres{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.au-titres li{display:flex;align-items:center;gap:12px;padding:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);cursor:pointer;transition:background .2s}
+.au-titres li.cur{background:color-mix(in srgb,var(--a) 22%,transparent);border-color:color-mix(in srgb,var(--a) 60%,transparent)}
+.au-titres li.off{opacity:.45;cursor:default}
+.au-titres .im{width:48px;height:48px;flex-shrink:0;background:center/cover;position:relative}
+.au-titres .im i{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);font-style:normal}
+.au-titres .tx{flex:1;min-width:0}.au-titres b{display:block;font-size:15px}.au-titres small{font-size:12px;color:rgba(246,241,255,.6)}
+.au-titres .du{font:700 11px "JetBrains Mono",monospace;color:rgba(246,241,255,.6)}
+.au-prix{min-height:34px;padding:6px 10px;font:700 11px "JetBrains Mono",monospace;color:#0a0a10;background:var(--c);border:0;cursor:pointer}
+.au-eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}.au-eq b{display:block;width:3px;background:#fff;animation:auEq .8s ease-in-out infinite alternate}.au-eq b:nth-child(2){animation-delay:.2s}.au-eq b:nth-child(3){animation-delay:.4s}
+@keyframes auEq{from{height:3px}to{height:14px}}
+.au-k{margin:6px 0 10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--b)}
+.au-mot{margin:0 0 16px;font:400 clamp(20px,3.6vw,28px)/1.35 "Cormorant Garamond",serif;font-style:italic}
+.au-par{white-space:pre-wrap;font-size:17px;line-height:1.7}
+.au-coms{list-style:none;margin:0 0 12px;padding:0}
+.au-coms li button{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;width:100%;padding:10px 2px;text-align:left;color:inherit;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}
+.au-coms .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px "Lexend",sans-serif;color:#0a0a10;background:var(--col)}
+.au-coms .tm{font:700 11px "JetBrains Mono",monospace;color:var(--b)}
+.au-coms em{font-style:normal;font-size:14px}
+.au-ecrire{display:flex;gap:8px}.au-ecrire input{flex:1;min-width:0;min-height:44px;padding:8px 12px;font:500 15px "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+.au-cred{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px}.au-cred span{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(246,241,255,.55);align-self:center}
+/* fin d'extrait */
+.au-fin{position:absolute;z-index:30;left:50%;top:50%;translate:-50% -50%;width:min(88vw,380px);padding:20px;text-align:center;background:rgba(14,12,20,.94);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(20px);animation:auTitre .4s both}
+.au-fin p{margin:0 0 14px;font-size:15px;line-height:1.5}.au-fin div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.au-b2{min-height:42px;padding:9px 14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.3);cursor:pointer}
+/* le mini-lecteur : un disque qui tourne, posé dans un coin */
+.au-mini{position:absolute;z-index:40;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:8px;padding:6px 6px 6px 6px;background:rgba(14,12,20,.9);border:1px solid rgba(255,255,255,.14);border-radius:40px;backdrop-filter:blur(14px)}
+.au-mini.on{display:flex}
+.au-mini .d{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#ddd 0 5%,transparent 6%),var(--im) center/cover;box-shadow:0 0 0 3px #111,0 0 calc(8px + var(--lvl) * 30px) var(--a);animation:auTourne 3s linear infinite;animation-play-state:paused;cursor:pointer;border:0}
+.au-joue .au-mini .d{animation-play-state:running}
+.au-mini b{max-width:130px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-cache .au-scene,.au-cache .au-tiroir,.au-cache .au-bulles{display:none}
+.au-cache .au-fond{opacity:.25}
+.au-toast{position:absolute;z-index:60;left:50%;top:70px;translate:-50% 0;max-width:86%;padding:10px 14px;background:#fff;color:#0a0a10;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+.au-toast.on{opacity:1}
+.au-cache .au-vide{display:grid}
+.au-vide{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:24px;color:rgba(246,241,255,.6);font-size:14px;line-height:1.6}
 </style>
-<div class="p6-top"><button type="button" class="p6-b" data-aller="">‹ PROTOTYPES</button></div>
-<div id="p6-fiche"></div><div id="p6-alb"></div><div id="p6-mini"></div><div class="p6-toast" id="p6-toast"></div>
+<div class="au-fond" aria-hidden="true"><i></i><i></i><i></i></div><div class="au-voile"></div><div class="au-grain"></div>
+<div class="au-haut"><button type="button" class="au-proto" data-aller="">‹ PROTOTYPES</button><span class="au-alb"><small>EN ÉCOUTE · ALBUM</small><b id="au-alb"></b></span><button type="button" class="au-ic" data-a="reduire" aria-label="Réduire : la musique continue" title="Réduire : la musique continue"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l6 6 6-6"/></svg></button></div>
+<div class="au-scene" id="au-scene"></div>
+<div class="au-bulles" id="au-bulles"></div>
+<div class="au-tiroir" id="au-tiroir"><div class="au-poignee" id="au-poignee"></div><div class="au-corps" id="au-corps"></div></div>
+<div class="au-mini" id="au-mini"></div>
+<div class="au-vide"><p>Le lecteur est réduit : le disque continue de tourner en bas, partout dans la Station.<br>Touche-le pour revenir.</p></div>
+<div class="au-toast" id="au-toast"></div>
 <script>
 (() => {
 const $ = (id) => document.getElementById(id), root = $("p06"), I = (n) => `img/${n}`;
 const mmss = (s) => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const euros = (v) => `${Number(v || 0).toFixed(2).replace(".", ",")} €`;
-const SVG = { play: '<path d="M5 3l11 7-11 7z"/>', pause: '<path d="M5 3h4v14H5zM11 3h4v14h-4z"/>', next: '<path d="M4 3l9 7-9 7zM14 3h2v14h-2z"/>', prev: '<path d="M16 3l-9 7 9 7zM4 3h2v14H4z"/>', down: '<path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/>', up: '<path d="M4 13l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/>', x: '<path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2"/>', lock: '<path d="M6 9V7a4 4 0 018 0v2h1v8H5V9zm2 0h4V7a2 2 0 00-4 0z"/>', check: '<path d="M4 10l4 4 8-8" fill="none" stroke="currentColor" stroke-width="2"/>', dl: '<path d="M10 3v9m-4-4l4 4 4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="2"/>', note: '<path d="M3 4h14v9H8l-4 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.6"/>', com: '<path d="M3 4h14v9H8l-4 3v-3H3z"/>' };
-const ic = (k) => `<svg viewBox="0 0 20 20" width="1em" height="1em" fill="currentColor" aria-hidden="true">${SVG[k]}</svg>`;
-// l'album d'essai : de vrais sons de nos albums ; les « versions » utilisent d'autres sons, le temps de l'essai
-const ALB = { title: "Indigo Dream", tagline: "Purple Cat · sept nuits en ville", cover: "alb-indigo.webp", accent: "#c58bff", price: 7.99, owned: false,
-  credits: [["Musique", "Purple Cat"], ["Pochette", "Station Nexus"], ["Label", "Radio Nexus"]],
+const SV = { play: '<path d="M6 4l11 6-11 6z" fill="currentColor"/>', pause: '<path d="M5 4h4v12H5zM11 4h4v12h-4z" fill="currentColor"/>', next: '<path d="M4 4l9 6-9 6zM14 4h2v12h-2z" fill="currentColor"/>', prev: '<path d="M16 4l-9 6 9 6zM4 4h2v12H4z" fill="currentColor"/>', com: '<path d="M3 4h14v9H8l-4 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.7"/>', dl: '<path d="M10 3v9m-4-4l4 4 4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.8"/>', lock: '<path d="M6 9V7a4 4 0 018 0v2h1v8H5V9zm2 0h4V7a2 2 0 00-4 0z" fill="currentColor"/>', x: '<path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2"/>' };
+const ic = (k) => `<svg viewBox="0 0 20 20" aria-hidden="true">${SV[k]}</svg>`;
+// l'album d'essai : de vrais sons de nos albums ; les versions utilisent d'autres sons, le temps de l'essai
+const ALB = { title: "Indigo Dream", artist: "Purple Cat", cover: "alb-indigo.webp", price: 7.99, owned: false, credits: [["MUSIQUE", "Purple Cat"], ["POCHETTE", "Station Nexus"], ["LABEL", "Radio Nexus"], ["MIXAGE", "…"]],
   tracks: [
-    { id: "t1", title: "Regarder les nuages", f: "indigo-01", dur: 80, libre: true, note: "Fenêtre ouverte, trois heures du matin. Rien à faire, et c'est très bien.", lyrics: "(instrumental)\n\nLe ciel bouge plus vite que moi.", credits: "Composé par Purple Cat", versions: { "Démo": "indigo-04", "Instru": "lit-pluie" } },
-    { id: "t2", title: "Rêves indigo", f: "indigo-02", dur: 80, libre: true, note: "Le titre de l'album. Le moment où l'on ne sait plus si l'on dort.", lyrics: "(instrumental)", versions: { "Live": "indigo-03" } },
-    { id: "t3", title: "Le parc à 3 h", f: "indigo-03", dur: 80, prix: 1.29, start: 20, note: "Une marche sans but. Les néons comme seule compagnie.", lyrics: "Les lampadaires comptent mes pas.\nPersonne ne me demande où je vais.", clip: true },
-    { id: "t4", title: "Perdu, et ça va", f: "indigo-04", dur: 80, prix: 1.29, start: 10, owned: true, note: "Le dernier. On n'a rien résolu, mais on a le droit d'être là.", lyrics: "Perdu, et ça va.\nPerdu, et ça va." },
-    { id: "t5", title: "Bonus · Le retour", f: "", dur: 0, prix: 0 },
+    { id: "t1", title: "Regarder les nuages", f: "indigo-01", im: "ville-violette.webp", libre: true, note: "Fenêtre ouverte, trois heures du matin. Rien à faire, et c'est très bien.", lyrics: "(instrumental)\n\nLe ciel bouge plus vite que moi.", versions: { "Démo": "indigo-04", "Instru": "lit-pluie" } },
+    { id: "t2", title: "Rêves indigo", f: "indigo-02", im: "nuages-rose.webp", libre: true, note: "Le titre de l'album. Le moment où l'on ne sait plus si l'on dort.", lyrics: "(instrumental)", versions: { "Live": "indigo-03" } },
+    { id: "t3", title: "Le parc à 3 h", f: "indigo-03", im: "ville-nuit.webp", prix: 1.29, start: 20, note: "Une marche sans but. Les néons comme seule compagnie.", lyrics: "Les lampadaires comptent mes pas.\nPersonne ne me demande où je vais." },
+    { id: "t4", title: "Perdu, et ça va", f: "indigo-04", im: "ville-minuit.webp", prix: 1.29, start: 10, owned: true, note: "Le dernier. On n'a rien résolu, mais on a le droit d'être là.", lyrics: "Perdu, et ça va.\nPerdu, et ça va." },
+    { id: "t5", title: "Bonus · Le retour", f: "", im: "konett-dortoir-lune.webp" },
   ] };
-const COMS = { t1: [[12, "Mina", "Ce début, c'est exactement 3 h du matin."], [41, "Rei", "La basse ici ✦"], [66, "Inès", "Je l'écoute en rentrant du travail."]], t2: [[30, "Élise", "Le passage le plus doux de l'album."]], t3: [[25, "Sayuri", "Le moment où on entre dans le parc."]], t4: [] };
-let cur = -1, joue = false, tab = "titres", vu = null, version = "Album", fin = false, ouvert = false, entier = true, debut = 0;
-const a = new Audio(); a.preload = "auto";
+const COL = { Mina: "#7cf29a", Rei: "#5ff2ff", Inès: "#c9a7ff", Élise: "#ffb36b", Sayuri: "#ff6f7a", Toi: "#ffffff" };
+const COMS = { t1: [[12, "Mina", "Ce début, c'est exactement 3 h du matin."], [41, "Rei", "La basse ici ✦"], [66, "Inès", "Je l'écoute en rentrant du travail."]], t2: [[30, "Élise", "Le passage le plus doux de l'album."], [55, "Mina", "Frissons."]], t3: [[25, "Sayuri", "Le moment où on entre dans le parc."]], t4: [[18, "Rei", "Celle-là, en boucle."]] };
+let cur = 0, tab = "titres", version = "Album", fin = false, reduit = false, entier = true, debut = 0, dur = 80, vus = new Set();
+// ---- l'audio : deux lecteurs, pour que les versions se fondent l'une dans l'autre ----
+let ctx = null, ana = null, data = null; const A = [new Audio(), new Audio()], G = [null, null]; let act = 0;
+A.forEach((x) => { x.preload = "auto"; });
+function audio() {
+  if (ctx) return; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ana = ctx.createAnalyser(); ana.fftSize = 128; data = new Uint8Array(ana.frequencyBinCount); ana.connect(ctx.destination);
+    A.forEach((x, i) => { G[i] = ctx.createGain(); G[i].gain.value = i === act ? 1 : 0; ctx.createMediaElementSource(x).connect(G[i]); G[i].connect(ana); }); } catch (_) { ctx = null; }
+}
+const a = () => A[act];
 const tr = () => ALB.tracks[cur];
 const ferme = (x) => !ALB.owned && !x.libre && !x.owned;
-const etat = (x) => !x.f ? "bientot" : x.owned ? "achete" : x.libre || ALB.owned ? "" : x.prix ? "prix" : "extrait";
-function jouer(i, keep) {
-  const x = ALB.tracks[i]; if (!x || !x.f) return;
-  cur = i; fin = false; const f = version !== "Album" && x.versions && x.versions[version] ? x.versions[version] : x.f;
-  entier = !ferme(x); debut = entier ? 0 : (x.start || 0);
-  const t0 = keep != null ? keep : debut;
-  a.src = `son/${f}.mp3`; a.currentTime = t0; a.play().then(() => { joue = true; rendu(); }).catch(() => { joue = false; rendu(); });
-  rendu();
+const fichier = (x, v) => (v !== "Album" && x.versions && x.versions[v]) || x.f;
+function charger(i, t0, jouer = true) {
+  const x = ALB.tracks[i]; if (!x || !x.f) return; audio(); if (ctx && ctx.state === "suspended") ctx.resume();
+  cur = i; fin = false; vus = new Set(); entier = !ferme(x); debut = entier ? 0 : (x.start || 0);
+  const el = a(); el.src = `son/${fichier(x, version)}.mp3`; el.currentTime = t0 != null ? t0 : debut; el.onloadedmetadata = () => { dur = el.duration || 80; scene(); };
+  if (jouer) el.play().catch(() => {});
+  ondeDe(fichier(x, version)); couleurs(x); scene(); tiroir();
 }
-function basculer() { if (cur < 0) return jouer(premier()); if (a.paused) { a.play(); joue = true; } else { a.pause(); joue = false; } rendu(); }
-const premier = () => Math.max(0, ALB.tracks.findIndex((x) => x.f));
-function suivant(d) { let i = cur + d; while (ALB.tracks[i] && !ALB.tracks[i].f) i += d; if (ALB.tracks[i]) { version = "Album"; jouer(i); } }
-a.addEventListener("timeupdate", () => {
-  if (cur < 0) return;
-  if (!entier && a.currentTime >= debut + 30) { a.pause(); joue = false; fin = true; rendu(); return; }
-  bulle(); pos();
+function changerVersion(v) { // le fondu : la nouvelle version démarre au même instant, l'ancienne s'efface
+  const x = tr(); if (!x.versions || v === version) return; const t = a().currentTime, jouait = !a().paused; version = v;
+  const nv = 1 - act, el = A[nv]; el.src = `son/${fichier(x, v)}.mp3`; el.currentTime = Math.min(t, 79); if (jouait) el.play().catch(() => {});
+  if (ctx) { const n = ctx.currentTime; G[nv].gain.cancelScheduledValues(n); G[nv].gain.setValueAtTime(0, n); G[nv].gain.linearRampToValueAtTime(1, n + 1.2); G[act].gain.cancelScheduledValues(n); G[act].gain.setValueAtTime(G[act].gain.value, n); G[act].gain.linearRampToValueAtTime(0, n + 1.2); }
+  const ancien = A[act]; setTimeout(() => ancien.pause(), 1300); act = nv; ondeDe(fichier(x, v)); scene(); toast(`Version « ${v} » : fondue au même instant.`);
+}
+function basculer() { audio(); if (ctx && ctx.state === "suspended") ctx.resume(); if (!a().src) return charger(cur); if (a().paused) a().play().catch(() => {}); else a().pause(); }
+function suivant(d) { let i = cur + d; while (ALB.tracks[i] && !ALB.tracks[i].f) i += d; if (ALB.tracks[i]) { version = "Album"; charger(i); } }
+A.forEach((el, i) => {
+  el.addEventListener("play", () => { if (i === act) root.classList.add("au-joue"); maj(); });
+  el.addEventListener("pause", () => { if (i === act) root.classList.remove("au-joue"); maj(); });
+  el.addEventListener("ended", () => { if (i === act) suivant(1); });
 });
-a.addEventListener("ended", () => { joue = false; if (cur < ALB.tracks.length - 1) suivant(1); else rendu(); });
-// les commentaires à un moment du morceau : ils passent pendant l'écoute
-let dejaVu = new Set();
-function bulle() {
-  const x = tr(), c = (COMS[x.id] || []).find(([t]) => Math.abs(a.currentTime - t) < .4 && !dejaVu.has(x.id + t));
-  if (!c) return; dejaVu.add(x.id + c[0]);
-  const b = $("alb-bulle"); if (!b) return; b.innerHTML = `<b>${c[1]}</b> · ${mmss(c[0])}<br>${c[2]}`; b.classList.add("on"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("on"), 3500);
+// ---- la forme d'onde du vrai fichier, calculée une fois ----
+const ONDES = {}; let onde = null;
+async function ondeDe(f) {
+  if (ONDES[f]) { onde = ONDES[f]; return dessinerOnde(); }
+  onde = null; dessinerOnde();
+  try { const buf = await (await fetch(`son/${f}.mp3`)).arrayBuffer(); const C = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 2, 44100); const b = await C.decodeAudioData(buf); const ch = b.getChannelData(0), n = 140, pas = Math.floor(ch.length / n), P = [];
+    for (let k = 0; k < n; k++) { let m = 0; for (let j = 0; j < pas; j += 16) m = Math.max(m, Math.abs(ch[k * pas + j])); P.push(m); } const mx = Math.max(...P) || 1; ONDES[f] = P.map((v) => v / mx); if (fichier(tr(), version) === f) { onde = ONDES[f]; dessinerOnde(); } }
+  catch (_) { ONDES[f] = Array.from({ length: 140 }, (_, k) => .35 + .5 * Math.abs(Math.sin(k * .37) * Math.cos(k * .11))); onde = ONDES[f]; dessinerOnde(); }
 }
-function pos() {
-  const d = entier ? (a.duration || tr().dur) : 30, t = entier ? a.currentTime : a.currentTime - debut;
-  document.querySelectorAll(".alb-seek>i,.alb-mini-p").forEach((e) => (e.style.width = d ? `${Math.min(100, (t / d) * 100)}%` : 0));
-  const s = $("alb-temps"); if (s) s.textContent = `${mmss(t)} / ${mmss(d)}`;
+function dessinerOnde() {
+  const cv = $("au-cv"); if (!cv) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; const g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const P = onde || Array(140).fill(.08), n = P.length, bw = W / n, t = a().currentTime || 0, p = dur ? t / dur : 0;
+  const css = getComputedStyle(root), ca = css.getPropertyValue("--a").trim() || "#c58bff";
+  g.clearRect(0, 0, W, H);
+  for (let k = 0; k < n; k++) {
+    const x = k * bw, h = Math.max(2 * dpr, P[k] * H * .92), pos = k / n, dansExtrait = entier || (pos * dur >= debut && pos * dur <= debut + 30);
+    g.fillStyle = pos <= p ? ca : dansExtrait ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.14)";
+    g.fillRect(x + bw * .18, (H - h) / 2, bw * .64, h);
+  }
 }
-function rendu() { if (ouvert) lecteur(); else $("p6-alb").innerHTML = ""; mini(); fiche(); }
-function fiche() {
-  $("p6-fiche").innerHTML = `<span class="p6-fond" style="background-image:url(${I(ALB.cover)})"></span><div class="p6-in"><img class="p6-cov" src="${I(ALB.cover)}" alt=""><div><p class="p6-k">ALBUM · RADIO NEXUS</p><h1>${ALB.title}</h1><p class="p6-s">${ALB.tagline}</p>
-    <button type="button" class="alb-b pri" id="p6-ouvrir">${ic("play")} ${cur >= 0 ? "Revenir au lecteur" : "Écouter l'album"}</button>
-    <p class="p6-note">Tout ce qu'on a fait pour la musique : extraits de 30 s, titre vendu seul, mot de l'artiste, paroles, crédits, clip, téléchargement, mini-lecteur qui continue. Et deux nouveautés à tester : les <b>versions</b> d'un titre (démo, live, instru) et les <b>commentaires à un moment du morceau</b>.</p></div></div>`;
+// ---- les couleurs de la pochette ----
+function couleurs(x) {
+  const im = new Image(); im.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 12; const g = c.getContext("2d"); g.drawImage(im, 0, 0, 12, 12); const d = g.getImageData(0, 0, 12, 12).data, px = [];
+    for (let k = 0; k < d.length; k += 4) { const [r, gg, b] = [d[k], d[k + 1], d[k + 2]], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); px.push({ r, g: gg, b, s: mx ? (mx - mn) / mx : 0, l: mx }); }
+    px.sort((p, q) => q.s * q.l - p.s * p.l); const hex = (p) => `rgb(${p.r},${p.g},${p.b})`;
+    root.style.setProperty("--a", hex(px[0])); root.style.setProperty("--b", hex(px[Math.floor(px.length * .2)])); root.style.setProperty("--c", hex(px[Math.floor(px.length * .45)])); dessinerOnde(); } catch (_) {} };
+  im.src = I(x.im || ALB.cover);
 }
-function lecteur() {
-  const x = tr(), total = ALB.tracks.reduce((n, t) => n + (t.dur || 0), 0), notes = ALB.tracks.filter((t) => t.note), hist = ALB.tracks.find((t) => t.id === vu) || (x && x.note ? x : notes[0]);
-  const coms = x ? (COMS[x.id] || []) : [], d = x ? (entier ? (a.duration || x.dur) : 30) : 0;
-  const tabs = [["titres", "Titres"], ["histoire", "L'histoire"], ["paroles", "Paroles"], ["coms", `Commentaires${x ? " · " + coms.length : ""}`], ["credits", "Crédits"], ["clips", "Clips · 1"]];
-  $("p6-alb").innerHTML = `<div class="alb${joue ? " joue" : ""}" style="--alb-a:${ALB.accent}"><i class="alb-fond" style="background-image:url(${I(ALB.cover)})"></i>
-    <div class="alb-hd"><button type="button" class="alb-x" data-a="reduire" aria-label="Réduire : la musique continue" title="Réduire : la musique continue">${ic("down")}</button><button type="button" class="alb-x" data-a="arreter" aria-label="Arrêter et fermer">${ic("x")}</button></div>
-    <div class="alb-in"><section class="alb-platine"><div class="alb-poch"><span class="alb-disque"><i style="background-image:url(${I(ALB.cover)})"></i></span><span class="alb-cov"><img src="${I(ALB.cover)}" alt=""></span></div>
-      <p class="alb-k">ALBUM · ${ALB.tracks.length} TITRES · ${mmss(total)}</p><h2 class="alb-t">${ALB.title}</h2><p class="alb-s">${ALB.tagline}</p>
-      ${!ALB.owned ? `<div class="alb-buy"><p>Tu écoutes des extraits. Débloque l'album pour tout écouter, avec les paroles.</p><div class="alb-buy-r"><button type="button" class="alb-b pri" data-a="album">L'album · ${euros(ALB.price)}</button><button type="button" class="alb-b" data-a="abo">L'abonnement</button></div></div>` : ""}</section>
-    <section class="alb-droite"><div class="alb-tabs">${tabs.map(([k, l]) => `<button type="button" class="${tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</div>
-      ${tab === "titres" ? `<ol class="alb-liste">${ALB.tracks.map((t, i) => { const e = etat(t); return `<li class="${i === cur ? "cur" : ""}${ferme(t) ? " ferme" : ""}"><button type="button" class="alb-l" data-go="${i}" ${t.f ? "" : "disabled"}><span class="n">${i === cur && joue ? '<i class="alb-eq"><b></b><b></b><b></b></i>' : String(i + 1).padStart(2, "0")}</span><span class="ti"><b>${t.title}</b><small>${e === "achete" ? ic("check") + " Acheté" : e === "prix" || e === "extrait" ? ic("lock") + " Extrait 30 s" : t.f ? "En entier" : "Bientôt"}${t.versions ? ` · ${Object.keys(t.versions).length + 1} versions` : ""}${t.clip ? " · clip" : ""}</small></span><span class="du">${t.dur ? mmss(t.dur) : ""}</span></button>${t.note ? `<button type="button" class="alb-mini-b" data-hist="${t.id}" title="Le mot de l'artiste">${ic("note")}</button>` : ""}${(t.owned || ALB.owned) && t.f ? `<button type="button" class="alb-mini-b" data-dl="${i}" title="Télécharger">${ic("dl")}</button>` : ""}${e === "prix" ? `<button type="button" class="alb-prix" data-buy="${i}">${euros(t.prix)}</button>` : ""}</li>`; }).join("")}</ol>` : ""}
-      ${tab === "histoire" && hist ? `<div class="alb-paroles alb-hist"><div class="alb-hist-nav">${notes.map((t) => `<button type="button" class="${t.id === hist.id ? "on" : ""}" data-hist="${t.id}">${t.title}</button>`).join("")}</div><p class="alb-k">LE MOT DE L'ARTISTE · ${hist.title.toUpperCase()}</p><pre>${hist.note}</pre><button type="button" class="alb-b" data-go="${ALB.tracks.indexOf(hist)}">${ic("play")} Écouter « ${hist.title} »</button></div>` : ""}
-      ${tab === "paroles" ? `<div class="alb-paroles">${!x ? `<p class="alb-vide">Lance un titre : ses paroles s'affichent ici.</p>` : ferme(x) ? `<p class="alb-vide">${ic("lock")} Les paroles de « ${x.title} » s'ouvrent avec le titre.</p>` : x.lyrics ? `<h3>${x.title}</h3><pre>${x.lyrics}</pre>` : `<p class="alb-vide">Pas de paroles pour « ${x.title} ».</p>`}</div>` : ""}
-      ${tab === "coms" ? `<div class="alb-paroles p6-coms">${!x ? `<p class="alb-vide">Lance un titre : ses commentaires s'affichent ici, chacun à son moment du morceau.</p>` : `<p class="alb-k">${x.title.toUpperCase()} · TOUCHE UN MOMENT POUR L'ÉCOUTER</p><ul>${coms.slice().sort((p, q) => p[0] - q[0]).map(([t, n, m]) => `<li><button type="button" data-t="${t}"><span>${mmss(t)}</span><b>${n}</b><em>${m}</em></button></li>`).join("") || `<li class="alb-vide">Personne n'a encore commenté ce titre.</li>`}</ul><div class="p6-ecrire"><input id="p6-com" maxlength="140" placeholder="Ton commentaire à ${mmss(a.currentTime)}…" aria-label="Ton commentaire"><button type="button" class="alb-b pri" data-a="commenter">Publier à ${mmss(a.currentTime)}</button></div>`}</div>` : ""}
-      ${tab === "credits" ? `<div class="alb-credits"><h3>L'album</h3><ul>${ALB.credits.map(([r, n]) => `<li><span>${r}</span><b>${n}</b></li>`).join("")}</ul>${ALB.tracks.filter((t) => t.credits).map((t) => `<div><h3>${t.title}</h3><pre>${t.credits}</pre></div>`).join("")}</div>` : ""}
-      ${tab === "clips" ? `<div class="alb-clips"><button type="button" class="alb-clip" data-a="clip"><span class="im"><img src="${I("ville-nuit.webp")}" alt=""><i>${ic("play")}</i></span><b>Le parc à 3 h</b></button></div>` : ""}
-    </section></div>
-    <div class="alb-barre"><div class="alb-ctl"><button type="button" data-a="prec" aria-label="Titre précédent">${ic("prev")}</button><button type="button" class="pp" data-a="pp" aria-label="${joue ? "Pause" : "Lecture"}">${ic(joue ? "pause" : "play")}</button><button type="button" data-a="suiv" aria-label="Titre suivant">${ic("next")}</button></div>
-      <div class="alb-pos"><p><b>${x ? x.title : "Prêt à écouter"}</b>${x && !entier ? "<em>EXTRAIT</em>" : ""}</p>
-        ${x && x.versions && !ferme(x) ? `<div class="p6-vers">${["Album", ...Object.keys(x.versions)].map((v) => `<button type="button" class="${version === v ? "on" : ""}" data-v="${v}">${v}</button>`).join("")}</div>` : ""}
-        <div class="alb-seek" id="alb-seek">${x ? coms.map(([t]) => `<span class="p6-m" style="left:${(entier ? t / d : (t - debut) / 30) * 100}%"></span>`).join("") : ""}<i></i></div><small id="alb-temps">0:00 / ${mmss(d)}</small></div></div>
-    <div class="p6-bulle" id="alb-bulle"></div>
-    ${fin && x ? `<div class="alb-fin"><p>Fin de l'extrait de « ${x.title} ».</p><div class="alb-buy-r">${x.prix ? `<button type="button" class="alb-b pri" data-buy="${cur}">Ce titre · ${euros(x.prix)}</button>` : ""}<button type="button" class="alb-b" data-a="album">L'album · ${euros(ALB.price)}</button><button type="button" class="alb-b" data-a="suiv">Extrait suivant</button></div></div>` : ""}
-  </div>`;
-  pos();
+// ---- l'écran ----
+function scene() {
+  const x = tr(), coms = COMS[x.id] || [];
+  $("au-alb").textContent = `${ALB.title} · ${ALB.artist}`;
+  $("au-scene").innerHTML = `<div class="au-tt" id="au-tt"><div class="au-socle"></div><div class="au-plateau"><span class="au-halo"></span><div class="au-vinyle"><span class="au-etiq" style="--im:url(${I(x.im || ALB.cover)})"></span></div></div><div class="au-bras"><span class="tige" id="au-tige"></span><span class="pivot"></span></div><i class="au-led"></i><span class="au-marque">NEXUS · 33⅓</span></div>
+    <div class="au-mor"><span class="au-n">${String(cur + 1).padStart(2, "0")} / ${String(ALB.tracks.length).padStart(2, "0")}${entier ? "" : ` <span class="au-etat">${ic("lock")} EXTRAIT 30 S</span>`}${x.owned ? ' <span class="au-etat" style="color:var(--b)">ACHETÉ</span>' : ""}</span>
+      <h2 class="au-t" key="${x.id}">${x.title}</h2><div class="au-art">${ALB.artist} · ${ALB.title}</div>
+      ${x.versions && !ferme(x) ? `<div class="au-vers"><span>VERSIONS</span>${["Album", ...Object.keys(x.versions)].map((v) => `<button type="button" class="${version === v ? "on" : ""}" data-v="${v}">${v}</button>`).join("")}</div>` : ""}
+      <div class="au-onde" id="au-onde"><div class="au-pts">${coms.map(([t, n]) => `<button type="button" class="au-pt" data-t="${t}" style="left:${(t / dur) * 100}%;--col:${COL[n] || "#fff"}" title="${n} · ${mmss(t)}">${n[0]}</button>`).join("")}</div><canvas id="au-cv"></canvas></div>
+      <div class="au-tps"><span id="au-t">0:00</span><span>${entier ? mmss(dur) : `EXTRAIT ${mmss(debut)}–${mmss(debut + 30)}`}</span></div>
+      <div class="au-cmd"><button type="button" class="au-ic" data-a="prec" aria-label="Titre précédent">${ic("prev")}</button><button type="button" class="au-play" id="au-play" data-a="pp" aria-label="Lecture">${ic(a().paused ? "play" : "pause")}</button><button type="button" class="au-ic" data-a="suiv" aria-label="Titre suivant">${ic("next")}</button>
+        <div class="au-act"><button type="button" class="au-ic" data-a="commenter" aria-label="Commenter à ce moment" title="Commenter à ce moment">${ic("com")}</button>${x.owned || ALB.owned ? `<button type="button" class="au-ic" data-a="dl" aria-label="Télécharger" title="Télécharger">${ic("dl")}</button>` : x.prix ? `<button type="button" class="au-acheter" data-buy="${cur}">${euros(x.prix)}</button>` : ""}</div></div></div>
+    ${fin ? `<div class="au-fin"><p>Fin de l'extrait de « ${x.title} ».<br>Le titre en entier, avec ses paroles, s'ouvre en l'achetant.</p><div>${x.prix ? `<button type="button" class="au-acheter" data-buy="${cur}">Ce titre · ${euros(x.prix)}</button>` : ""}<button type="button" class="au-b2" data-a="album">L'album · ${euros(ALB.price)}</button><button type="button" class="au-b2" data-a="suiv">Extrait suivant</button></div></div>` : ""}`;
+  dessinerOnde(); maj();
 }
-function mini() {
-  const M = $("p6-mini"); if (cur < 0 || ouvert) { M.innerHTML = ""; return; } const x = tr();
-  M.innerHTML = `<div class="alb-mini" style="--alb-a:${ALB.accent}"><button type="button" class="alb-mini-c" data-a="ouvrir"><img src="${I(ALB.cover)}" alt=""><span><b>${x.title}</b><small>${ALB.title}${entier ? "" : " · extrait"}</small></span></button><i class="alb-mini-p"></i><button type="button" data-a="pp" aria-label="${joue ? "Pause" : "Lecture"}">${ic(joue ? "pause" : "play")}</button><button type="button" data-a="suiv" aria-label="Titre suivant">${ic("next")}</button><button type="button" data-a="ouvrir" aria-label="Agrandir">${ic("up")}</button><button type="button" data-a="arreter" aria-label="Arrêter la musique">${ic("x")}</button></div>`;
-  pos();
+function maj() {
+  const el = a(), t = el.currentTime || 0, p = dur ? t / dur : 0, jp = $("au-play");
+  if (jp) { jp.innerHTML = ic(el.paused ? "play" : "pause"); jp.style.setProperty("--p", entier ? p : Math.max(0, (t - debut) / 30)); }
+  const tg = $("au-tige"); if (tg) tg.style.setProperty("--ang", el.paused && (!t || fin) ? "0deg" : `${20 + Math.min(1, p) * 18}deg`); // le bras : au repos hors du disque, puis du bord vers l'étiquette
+  const tt = $("au-t"); if (tt) tt.textContent = mmss(t);
+  const mi = $("au-mini"); mi.classList.toggle("on", reduit); if (reduit) mi.innerHTML = `<button type="button" class="d" data-a="agrandir" style="--im:url(${I(tr().im || ALB.cover)})" aria-label="Revenir au lecteur"></button><b>${tr().title}</b><button type="button" class="au-ic" data-a="pp" aria-label="${el.paused ? "Lecture" : "Pause"}">${ic(el.paused ? "play" : "pause")}</button><button type="button" class="au-ic" data-a="arreter" aria-label="Arrêter">${ic("x")}</button>`;
 }
-function toast(t) { const el = $("p6-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2600); }
+// la boucle : le niveau du son pour la lumière, la position, les bulles, la fin d'extrait
+let der = 0;
+function boucle(tm) {
+  requestAnimationFrame(boucle); if (!root.classList.contains("on")) return;
+  const el = a();
+  if (ana && !el.paused) { ana.getByteFrequencyData(data); let s = 0; for (let k = 0; k < 10; k++) s += data[k]; const l = Math.min(1, s / 10 / 255); root.style.setProperty("--lvl", (l * l).toFixed(3)); } else root.style.setProperty("--lvl", "0");
+  if (tm - der > 120) { der = tm; maj(); if (!glisse) dessinerOnde();
+    if (!entier && el.currentTime >= debut + 30 && !el.paused) { el.pause(); fin = true; scene(); }
+    const x = tr(); (COMS[x.id] || []).forEach(([t, n, m]) => { if (!el.paused && Math.abs(el.currentTime - t) < .3 && !vus.has(t + n)) { vus.add(t + n); bulle(t, n, m); } }); }
+}
+requestAnimationFrame(boucle);
+function bulle(t, n, m) {
+  if (reduit) return; const B = $("au-bulles"), o = $("au-onde"); if (!o) return; const r = o.getBoundingClientRect(), R = root.getBoundingClientRect();
+  const el = document.createElement("div"); el.className = "au-bulle"; el.style.setProperty("--col", COL[n] || "#7a5cff");
+  el.style.left = Math.min(R.width - 260, Math.max(12, r.left - R.left + r.width * (t / dur) - 10)) + "px"; el.style.bottom = (R.bottom - r.top + 8) + "px"; B.style.bottom = "0";
+  el.innerHTML = `<b>${n.toUpperCase()} · ${mmss(t)}</b>${m}`; B.appendChild(el); setTimeout(() => el.remove(), 4300);
+}
+// faire glisser sur l'onde
+let glisse = false;
+root.addEventListener("pointerdown", (e) => { const o = e.target.closest("#au-onde"); if (!o || e.target.closest(".au-pt")) return; glisse = true; root.classList.add("au-glisse"); o.setPointerCapture(e.pointerId); cherche(e); });
+root.addEventListener("pointermove", (e) => { if (glisse) cherche(e); });
+root.addEventListener("pointerup", () => { if (glisse) { glisse = false; root.classList.remove("au-glisse"); } });
+function cherche(e) { const o = $("au-onde"); if (!o) return; const r = o.getBoundingClientRect(); let t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur; if (!entier) t = Math.max(debut, Math.min(debut + 29.5, t)); if (!a().src) charger(cur, t); else a().currentTime = t; fin = false; dessinerOnde(); maj(); }
+// ---- le tiroir ----
+const TABS = [["titres", "TITRES"], ["histoire", "L'HISTOIRE"], ["paroles", "PAROLES"], ["coms", "COMMENTAIRES"], ["credits", "CRÉDITS"]];
+function tiroir() {
+  const x = tr(), coms = (COMS[x.id] || []).slice().sort((p, q) => p[0] - q[0]);
+  $("au-poignee").innerHTML = TABS.map(([k, l]) => `<button type="button" class="${tab === k && $("au-tiroir").classList.contains("ouvert") ? "on" : ""}" data-tab="${k}">${l}${k === "coms" ? ` · ${coms.length}` : ""}</button>`).join("");
+  let h = "";
+  if (tab === "titres") h = `<ul class="au-titres">${ALB.tracks.map((t, i) => `<li class="${i === cur ? "cur" : ""}${t.f ? "" : " off"}" data-go="${i}"><span class="im" style="background-image:url(${I(t.im || ALB.cover)})">${i === cur && !a().paused ? '<i><span class="au-eq"><b></b><b></b><b></b></span></i>' : ""}</span><span class="tx"><b>${t.title}</b><small>${!t.f ? "Bientôt" : t.owned ? "Acheté" : ferme(t) ? "Extrait 30 s" : "En entier"}${t.versions ? ` · ${Object.keys(t.versions).length + 1} versions` : ""}${COMS[t.id] && COMS[t.id].length ? ` · ${COMS[t.id].length} commentaires` : ""}</small></span>${t.f && ferme(t) && t.prix ? `<button type="button" class="au-prix" data-buy="${i}">${euros(t.prix)}</button>` : `<span class="du">${t.f ? "1:20" : ""}</span>`}</li>`).join("")}</ul>${!ALB.owned ? `<p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="au-acheter" data-a="album">TOUT L'ALBUM · ${euros(ALB.price)}</button><button type="button" class="au-b2" data-a="abo">AVEC L'ABONNEMENT</button></p>` : ""}`;
+  if (tab === "histoire") h = `<p class="au-k">LE MOT DE L'ARTISTE · ${x.title.toUpperCase()}</p><p class="au-mot">« ${x.note || "Pas encore de mot pour ce titre."} »</p>`;
+  if (tab === "paroles") h = ferme(x) ? `<p class="au-k">${x.title.toUpperCase()}</p><p class="au-par" style="opacity:.6">Les paroles s'ouvrent avec le titre.</p>` : `<p class="au-k">${x.title.toUpperCase()}</p><p class="au-par">${x.lyrics || "Pas de paroles."}</p>`;
+  if (tab === "coms") h = `<p class="au-k">${x.title.toUpperCase()} · TOUCHE UN MOMENT POUR L'ÉCOUTER</p><ul class="au-coms">${coms.map(([t, n, m]) => `<li><button type="button" data-t="${t}"><span class="av" style="--col:${COL[n] || "#fff"}">${n[0]}</span><span class="tm">${mmss(t)}</span><em><b>${n}</b> · ${m}</em></button></li>`).join("") || `<li style="padding:10px 0;color:rgba(246,241,255,.6)">Personne n'a encore commenté ce titre.</li>`}</ul><div class="au-ecrire"><input id="au-com" maxlength="140" placeholder="Ton commentaire à ${mmss(a().currentTime)}…" aria-label="Ton commentaire"><button type="button" class="au-acheter" data-a="publier">PUBLIER</button></div>`;
+  if (tab === "credits") h = `<p class="au-k">L'ALBUM</p><div class="au-cred">${ALB.credits.map(([r, n]) => `<span>${r}</span><b>${n}</b>`).join("")}</div>`;
+  $("au-corps").innerHTML = h;
+}
+function toast(t) { const el = $("au-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2600); }
 root.addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) { const s = e.target.closest("#alb-seek"); if (s && cur >= 0) { const r = s.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; a.currentTime = entier ? k * (a.duration || 0) : debut + k * 30; fin = false; } return; }
-  if (b.id === "p6-ouvrir") { ouvert = true; if (cur < 0) jouer(premier()); return rendu(); }
-  const A = b.dataset.a;
-  if (b.dataset.tab) { tab = b.dataset.tab; return lecteur(); }
-  if (b.dataset.go != null) { const i = +b.dataset.go; if (i === cur) basculer(); else { version = "Album"; jouer(i); } return; }
-  if (b.dataset.hist) { vu = b.dataset.hist; tab = "histoire"; return lecteur(); }
-  if (b.dataset.dl) return toast(`Téléchargement de « ${ALB.tracks[+b.dataset.dl].title} » (MP3, lien signé, réservé aux acheteurs).`);
-  if (b.dataset.buy) { const t = ALB.tracks[+b.dataset.buy]; t.owned = true; toast(`« ${t.title} » est à toi : en entier, avec les paroles, téléchargeable.`); if (+b.dataset.buy === cur) jouer(cur, 0); else lecteur(); return; }
-  if (b.dataset.v) { const t = a.currentTime; version = b.dataset.v; jouer(cur, t); return toast(`Version « ${version} » : on reprend au même moment.`); }
-  if (b.dataset.t) { a.currentTime = +b.dataset.t; if (a.paused) basculer(); return; }
-  if (A === "pp") basculer(); if (A === "suiv") { fin = false; suivant(1); } if (A === "prec") suivant(-1);
-  if (A === "reduire") { ouvert = false; rendu(); toast("La musique continue : le mini-lecteur te suit partout dans la Station."); }
-  if (A === "ouvrir") { ouvert = true; rendu(); }
-  if (A === "arreter") { a.pause(); joue = false; cur = -1; ouvert = false; rendu(); }
-  if (A === "album") { ALB.owned = true; fin = false; toast("L'album est à toi : tout en entier, paroles et téléchargements."); if (cur >= 0) jouer(cur, 0); else lecteur(); }
-  if (A === "abo") toast("Ici, l'abonnement à la Station : l'album s'ouvre avec le palier choisi par l'artiste.");
-  if (A === "clip") toast("Ici, le clip s'ouvre par-dessus le lecteur ; la musique se met en pause.");
-  if (A === "commenter") { const v = ($("p6-com").value || "").trim(); if (!v) return toast("Écris ton commentaire d'abord."); const t = Math.round(a.currentTime); (COMS[tr().id] = COMS[tr().id] || []).push([t, "Toi", v]); dejaVu.add(tr().id + t); toast(`Publié à ${mmss(t)} : il passera à ce moment pour les autres auditeurs.`); lecteur(); }
+  const T = $("au-tiroir");
+  const tb = e.target.closest("[data-tab]"); if (tb) { if (tab === tb.dataset.tab && T.classList.contains("ouvert")) T.classList.remove("ouvert"); else { tab = tb.dataset.tab; T.classList.add("ouvert"); } return tiroir(); }
+  if (e.target.closest("#au-poignee")) { T.classList.toggle("ouvert"); return tiroir(); }
+  const go = e.target.closest("[data-go]"); if (go) { const i = +go.dataset.go; if (!ALB.tracks[i].f) return; if (i === cur) basculer(); else { version = "Album"; charger(i); } return; }
+  const pt = e.target.closest("[data-t]"); if (pt) { if (!a().src) charger(cur, +pt.dataset.t); else { a().currentTime = +pt.dataset.t; if (a().paused) basculer(); } vus.delete(pt.dataset.t); return; }
+  const v = e.target.closest("[data-v]"); if (v) return changerVersion(v.dataset.v);
+  const by = e.target.closest("[data-buy]"); if (by) { const t = ALB.tracks[+by.dataset.buy]; t.owned = true; toast(`« ${t.title} » est à toi : en entier, avec les paroles, téléchargeable.`); if (+by.dataset.buy === cur) charger(cur, 0); else tiroir(); return; }
+  const b = e.target.closest("[data-a]"); if (!b) return; const k = b.dataset.a;
+  if (k === "pp") basculer(); if (k === "suiv") suivant(1); if (k === "prec") { if (a().currentTime > 4) a().currentTime = debut; else suivant(-1); }
+  if (k === "reduire") { reduit = true; root.classList.add("au-cache"); maj(); }
+  if (k === "agrandir") { reduit = false; root.classList.remove("au-cache"); scene(); }
+  if (k === "arreter") { A.forEach((x) => x.pause()); reduit = false; root.classList.remove("au-cache"); scene(); }
+  if (k === "dl") toast(`Téléchargement de « ${tr().title} » : MP3, lien signé, réservé aux acheteurs.`);
+  if (k === "album") { ALB.owned = true; fin = false; toast("L'album est à toi : tout en entier, paroles et téléchargements."); charger(cur, 0); }
+  if (k === "abo") toast("Ici, l'abonnement à la Station : l'album s'ouvre avec le palier choisi par l'artiste.");
+  if (k === "commenter") { tab = "coms"; T.classList.add("ouvert"); tiroir(); setTimeout(() => $("au-com") && $("au-com").focus(), 300); }
+  if (k === "publier") { const val = ($("au-com").value || "").trim(); if (!val) return toast("Écris ton commentaire d'abord."); const t = Math.round(a().currentTime); (COMS[tr().id] = COMS[tr().id] || []).push([t, "Toi", val]); vus.add(t + "Toi"); toast(`Publié à ${mmss(t)} : il passera à ce moment pour les autres.`); tiroir(); scene(); }
 });
-(window.PROTO = window.PROTO || {}).p06 = { open() { root.classList.add("on"); rendu(); }, close() { root.classList.remove("on"); a.pause(); joue = false; ouvert = false; cur = -1; $("p6-alb").innerHTML = ""; $("p6-mini").innerHTML = ""; } };
+addEventListener("resize", () => { if (root.classList.contains("on")) dessinerOnde(); });
+(window.PROTO = window.PROTO || {}).p06 = { open() { root.classList.add("on"); cur = 0; version = "Album"; couleurs(tr()); scene(); tiroir(); ondeDe(tr().f); }, close() { root.classList.remove("on", "au-joue", "au-cache"); A.forEach((x) => { x.pause(); x.removeAttribute("src"); }); reduit = false; $("au-tiroir").classList.remove("ouvert"); } };
 })();
-
 </script>
 </section>
