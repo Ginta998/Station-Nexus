@@ -8,7 +8,7 @@ import { getSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import { useJournal, questPause, questOffre, MAX_EN_COURS } from "@/components/equipe/memoire";
 import { QUETES } from "@/data/equipe/quetes";
-import { recompenseDe, nomDe, SORTES } from "@/lib/recompenses";
+import { recompenseDe, nomDe, SORTES, OU_REC } from "@/lib/recompenses";
 import { EQUIPE, faceUrl } from "@/data/equipe";
 import { INCURSIONS } from "@/data/equipe/incursions";
 import { emprise, empriseMot, intervalleJours, gestesPourChasser } from "@/lib/vitalite";
@@ -22,7 +22,7 @@ export default function QuestJournal() {
   const { realAdmin } = useApp(); const [open, setOpen] = useState(false); const m = useJournal();
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings, enabled: !!realAdmin });
   setReglagesQuetes(settings); // les quêtes créées dans la tour
-  useEffect(() => { const f = () => setOpen(true); window.addEventListener("nx-journal", f); return () => window.removeEventListener("nx-journal", f); }, []);
+  useEffect(() => { const f = (e) => { setOpen(true); if (e?.detail?.voir) setTimeout(() => document.getElementById("qj-" + e.detail.voir)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120); }; window.addEventListener("nx-journal", f); return () => window.removeEventListener("nx-journal", f); }, []);
   if (!realAdmin || !open) return null;
   const q = m.q || {}; const p = m.qp || {};
   const ec = QUETES.filter((x) => typeof q[x.id] === "number"); const fin = QUETES.filter((x) => q[x.id] === "fin"); const of = questOffre(m, true);
@@ -37,6 +37,10 @@ export default function QuestJournal() {
           <p className="qj-mina">*Mina, à l'oreillette :* « Chaque quête porte sa couleur. Ainsi, vous savez toujours ce que vous acceptez. »</p>
           <ul>{Object.entries(TYPES_QUETE).map(([k, t]) => <li key={k} style={{ "--qt": t.couleur }}><i className="qj-type">{t.nom}</i>{t.desc}</li>)}</ul>
         </details>
+        <h3 id="qj-recompenses">MES RÉCOMPENSES</h3>
+        {(() => { const L = fin.map((x) => [x, recompenseDe(x, settings)]).filter(([, r]) => r && r.type !== "aucune");
+          return L.length ? <div className="qj-recs" data-testid="qj-recompenses">{L.map(([x, r]) => <div key={x.id} className="qj-rc"><small>{SORTES[r.type]}</small><b>{nomDe(r)}</b><span>{OU_REC[r.type]}</span><em>de « {x.titre} »</em></div>)}</div>
+            : <p className="qj-empty">Chaque quête finie te donne une récompense qu'on ne trouve pas au Nexus Shop. Elles s'afficheront ici, avec l'endroit où les retrouver.</p>; })()}
         <h3>LES LIENS</h3>
         <div className="qj-liens" data-testid="qj-liens">{["mina", "ines", "rei", "elise", "sayuri"].map((w) => { const L = lienDe(m, w); return (
           <div key={w} className="qj-lien" style={{ "--qt": EQUIPE[w]?.couleur }}><img className="qj-face" src={faceUrl(w, L.n >= 3 ? "heureuse" : "sourire")} alt="" /><b>{EQUIPE[w]?.nom.split(" ")[0]}</b><span className="mono">{losanges(L.n)} {L.nom}{humeur(m, w) && <em className={"eq-hum " + humeur(m, w)}> · {MOT_HUMEUR[humeur(m, w)]}</em>}</span>

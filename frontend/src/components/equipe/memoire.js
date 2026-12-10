@@ -172,7 +172,7 @@ function questScript(base, x, ctx) {
     say: (x.q.offre || "*Elle ⟨te¦vous⟩ fait signe d'approcher.* J'ai besoin de ⟨toi¦vous⟩. Enfin, si ⟨tu as¦vous avez⟩ le temps."),
     choices: [{ me: "! J'accepte la quête.", act: `eq:accept:${x.q.id}`, go: "a" }, { me: "Pas maintenant.", go: "@start" }] };
   if (!x.offre) nodes.reprise = { expr: "neutre", carte: { titre: x.q.titre, resume: x.q.resume, type: typeDe(x.q), etape: `ÉTAPE ${x.i + 1}/${x.q.steps.length}`, recompense: recompenseDe(x.q, reglages), temp: "" },
-    say: "*Elle ⟨te¦vous⟩ fait signe.* On continue ?", choices: [{ me: "! On reprend la quête.", go: "a" }, { me: "Plus tard.", go: "@start" }] };
+    say: `*Elle ⟨te¦vous⟩ fait signe.* « ${x.q.titre} », ⟨tu te souviens¦vous vous souvenez⟩ ? ${x.q.rappel ? x.q.rappel + " " : ""}Il reste ${x.q.steps.length - x.i} étape${x.q.steps.length - x.i > 1 ? "s" : ""}. On s'y remet ?`, choices: [{ me: "! On reprend la quête.", go: "a" }, { me: "Plus tard.", go: "@start" }] };
   const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + (x.offre ? "offre" : "reprise"), _quete: x.q.id };
 }
 // les poèmes de Rei, après « Le carnet noir » : un de plus toutes les trois conversations

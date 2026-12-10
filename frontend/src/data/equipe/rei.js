@@ -39,7 +39,7 @@ export const REI_ATELIER = {
   start: () => "bonjour",
   nodes: {
     // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
-    p_laisse: { expr: "inquiete", say: "*Elle recule, les mains levées, la clé en l'air.* Pardon, pardon. Je… je repasse. *Elle repart un peu trop vite.*", choices: [{ me: "Attends. Je ne voulais pas être sec.", lien: { rei: 1 }, go: "menu" }, { me: "Merci.", go: "fin" }] },
+    p_laisse: { expr: "inquiete", say: "*Elle recule, les mains levées, la clé en l'air.* Pardon, pardon. Je… je repasse. *Elle repart un peu trop vite.*", choices: [{ me: "Attends. Je ne voulais pas être brusque.", lien: { rei: 1 }, go: "menu" }, { me: "Merci.", go: "fin" }] },
     // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
     p_defi: { expr: "serieuse", say: "*Elle arrête de tourner sa clé.* …Ok. Alors fais-le en dix minutes, le défi « pour débutants ». Je chronomètre. *Elle ne sourit pas.*", choices: [{ me: "Pardon. Je le fais.", lien: { rei: 1 }, go: "defi" }, { me: "On verra.", go: "menu" }] },
     bonjour: { expr: "heureuse",
@@ -85,7 +85,7 @@ export const REI_ATELIER = {
     // démarrer une session
     demarrer: { expr: "sourire", say: "Par où on commence ? Écrire, ranger, ou publier ?",
       choices: [{ me: "Écrire.", go: "ecrire" }, { me: "Ranger mes idées.", go: "ranger" }, { me: "Publier.", go: "publier" }, { me: "Je ne sais pas trop.", go: "flou" }] },
-    ecrire: { expr: "heureuse", say: "Le Manuscrit ⟨t'attend.¦vous attend.⟩ Un chapitre par jour, même petit, et dans un mois ⟨tu¦vous⟩ ⟨as¦avez⟩ un livre. ⟨*te¦*vous⟩ tape sur l'épaule* Allez.",
+    ecrire: { expr: "heureuse", say: "Le Manuscrit ⟨t'attend.¦vous attend.⟩ Un chapitre par jour, même petit, et dans un mois ⟨tu¦vous⟩ ⟨as¦avez⟩ un livre. *Elle ⟨te¦vous⟩ tape sur l'épaule.* Allez.",
       choices: [{ me: "⟨Ouvre-le.¦Ouvrez-le.⟩", act: "go:manuscrit", go: "emmene" }, { me: "Avec le mode Focus.", act: "focus", go: "focus" }, { me: "Pas tout de suite.", go: "menu" }] },
     focus: { expr: "sourire", say: "Vingt-cinq minutes. Rien d'autre que ⟨toi¦vous⟩ et ⟨ta¦votre⟩ page. Je ferme les portes du couloir, personne ne ⟨te¦vous⟩ dérangera. *chuchote* Même pas moi.", next: "menu" },
     ranger: { expr: "sourire", say: "Le Drive : un univers, des œuvres, des fiches. Une idée par fiche, et ⟨tu¦vous⟩ la ⟨retrouveras¦retrouverez⟩ dans un an. L'Inbox, c'est pour ce qui arrive en vrac.",

@@ -21,7 +21,7 @@ const SAY_LIEUX = ["securite", "tour", "parametres"];
 
 export const QUETES = [
   // ================= 1. une dispute =================
-  { id: "cafe", type: "secondaire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "chill-cat", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
+  { id: "cafe", type: "secondaire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "chill-cat", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", offre: "*Elle tourne sa clé entre ses doigts, sans te regarder.* Sayuri et moi, on ne se parle plus depuis trois jours. Tu pourrais passer la voir ? Juste… voir si elle va bien.", rappel: "Sayuri et Rei ne se parlent toujours pas.", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei visse le même boulon depuis tout à l'heure. Il est vissé. Elle continue.*\n⟨Tu as¦Vous avez⟩ deux minutes ? C'est pas pour l'Atelier. C'est pour… Sayuri.", choices: [{ me: "Qu'est-ce qui se passe ?", go: "b" }, { me: "Pas maintenant, Rei.", go: "@start" }] },
@@ -50,7 +50,7 @@ export const QUETES = [
     ] },
 
   // ================= 2. un problème dans la Station =================
-  { id: "trois_heures", type: "histoire", quand: "4 conversations avec Sayuri, après « Le café trop sucré »", recompense: { type: "fond", id: "anim-tour-nuit", souvenir: "La porte de 3 h 12" }, titre: "La lumière de trois heures", resume: "Chaque nuit, à 3 h 12, une porte s'ouvre de l'intérieur. Sayuri te demande de vérifier.", need: (m) => t(m, "sayuri") >= 4 && fini(m, "cafe"),
+  { id: "trois_heures", type: "histoire", quand: "4 conversations avec Sayuri, après « Le café trop sucré »", recompense: { type: "fond", id: "anim-tour-nuit", souvenir: "La porte de 3 h 12" }, titre: "La lumière de trois heures", offre: "*Elle tourne un écran vers toi : un journal, la même ligne chaque nuit.* 3 h 12. Une porte s'ouvre de l'intérieur. Je veux un deuxième regard. Le tien.", rappel: "La porte qui s'ouvre à 3 h 12 n'a toujours pas d'explication.", resume: "Chaque nuit, à 3 h 12, une porte s'ouvre de l'intérieur. Sayuri te demande de vérifier.", need: (m) => t(m, "sayuri") >= 4 && fini(m, "cafe"),
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "serieuse", say: "*Sayuri t'attend. Elle a déjà affiché un journal à l'écran.*\nTrois heures douze. Chaque nuit, depuis une semaine. Une porte de service s'ouvre. De l'intérieur.", choices: [{ me: "Quelqu'un est entré ?", go: "b" }, { me: "Plus tard, Sayuri.", go: "@start" }] },
@@ -72,7 +72,7 @@ export const QUETES = [
     ] },
 
   // ================= 3. la vitrine parfaite (Mina, et Inès qui ne supporte plus) =================
-  { id: "vitrine", type: "secondaire", quand: "5 conversations avec Inès", recompense: { type: "theme", id: "glacier", souvenir: "Le vide de travers" }, titre: "La vitrine parfaite", resume: "Depuis le Marketplace, Mina a fait refaire la vitrine d'Inès onze fois à Punk. Inès n'en peut plus, et Mina voudrait ton avis.", need: (m) => t(m, "ines") >= 5,
+  { id: "vitrine", type: "secondaire", quand: "5 conversations avec Inès", recompense: { type: "theme", id: "glacier", souvenir: "Le vide de travers" }, titre: "La vitrine parfaite", offre: "*Elle pose son registre, à bout.* Onze vitrines en une semaine. Mina les fait refaire à Punk, encore et encore. ⟨Viens¦Venez⟩ me dire laquelle est la bonne, avant que je ne démonte tout moi-même.", rappel: "Mina attend toujours ⟨ton¦votre⟩ avis sur la vitrine d'Inès.", resume: "Depuis le Marketplace, Mina a fait refaire la vitrine d'Inès onze fois à Punk. Inès n'en peut plus, et Mina voudrait ton avis.", need: (m) => t(m, "ines") >= 5,
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès a les bras croisés. Devant la vitrine, Punk déplace trois livres d'un centimètre, recule, attend. Son oreillette à elle grésille sans arrêt : la voix de Mina, depuis le Marketplace, qui suit tout sur la caméra.*\nOnze fois. Elle la lui a fait refaire onze fois depuis hier soir. Je compte.", choices: [{ me: "Pourquoi ?", go: "b" }, { me: "⟨Laisse¦Laissez⟩-la faire, Inès.", go: "b" }] },
@@ -97,7 +97,7 @@ export const QUETES = [
     ] },
 
   // ================= 4. le carnet noir (ouvre les poèmes de Rei) =================
-  { id: "carnet", type: "secondaire", quand: "15 conversations avec Rei, 4 avec Inès, après les deux premières quêtes", recompense: { type: "fond", id: "anim-pluie", souvenir: "Objet trouvé n° 212" }, titre: "Le carnet noir", resume: "Rei a perdu un petit carnet. Il y a « des trucs dedans ». Et Mina range tout ce qui traîne…", need: (m) => t(m, "rei") >= 15 && t(m, "ines") >= 4 && fini(m, "cafe") && fini(m, "trois_heures"),
+  { id: "carnet", type: "secondaire", quand: "15 conversations avec Rei, 4 avec Inès, après les deux premières quêtes", recompense: { type: "fond", id: "anim-pluie", souvenir: "Objet trouvé n° 212" }, titre: "Le carnet noir", offre: "*Elle fouille ses poches, puis la caisse à outils, puis encore ses poches.* J'ai perdu un petit carnet noir. Il y a des trucs dedans. Des trucs à moi. Tu m'aides à le retrouver avant que Mina le range quelque part ?", rappel: "Le carnet noir de Rei n'a toujours pas été retrouvé.", resume: "Rei a perdu un petit carnet. Il y a « des trucs dedans ». Et Mina range tout ce qui traîne…", need: (m) => t(m, "rei") >= 15 && t(m, "ines") >= 4 && fini(m, "cafe") && fini(m, "trois_heures"),
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "surprise", say: "*Rei a vidé tous ses tiroirs par terre. Elle est à quatre pattes dedans.*\n⟨T'as¦Vous avez⟩ pas vu un carnet ? Petit, noir, taché d'huile. Il était là. Il est toujours là.", choices: [{ me: "Qu'est-ce qu'il y a dedans ?", go: "b" }, { me: "Je ⟨t'aide¦vous aide⟩ à chercher.", go: "c" }] },
@@ -122,7 +122,7 @@ export const QUETES = [
     ] },
 
   // ================= 5. Le nom gratté (une enquête) =================
-  { id: "nom_gratte", type: "histoire", quand: "8 conversations avec Inès, 6 avec Sayuri, après « La lumière de trois heures »", recompense: { type: "theme", id: "neant", souvenir: "Un nom rendu" }, titre: "Le nom gratté", resume: "Une œuvre de Lou circule ailleurs, signée d'un autre nom. Inès veut savoir qui. L'enquête mène aux Soutes, et à un choix.", need: (m) => t(m, "ines") >= 8 && t(m, "sayuri") >= 6 && fini(m, "trois_heures"),
+  { id: "nom_gratte", type: "histoire", quand: "8 conversations avec Inès, 6 avec Sayuri, après « La lumière de trois heures »", recompense: { type: "theme", id: "neant", souvenir: "Un nom rendu" }, titre: "Le nom gratté", offre: "*Elle pose une fiche devant ⟨toi¦vous⟩. Le nom de l'auteur a été gratté.* Une œuvre de Lou circule ailleurs, sous un autre nom. Je veux savoir qui a fait ça. ⟨M'aides-tu¦M'aidez-vous⟩ ?", rappel: "Quelqu'un a toujours le nom de Lou sur la conscience.", resume: "Une œuvre de Lou circule ailleurs, signée d'un autre nom. Inès veut savoir qui. L'enquête mène aux Soutes, et à un choix.", need: (m) => t(m, "ines") >= 8 && t(m, "sayuri") >= 6 && fini(m, "trois_heures"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès a posé deux images côte à côte sur le comptoir. La même illustration : une femme sous un parapluie de papier. Sur la première, en bas à droite, « Lou ». Sur la seconde, le coin est propre. Trop propre.*\nOn a gratté son nom. Et on a signé à sa place.", choices: [{ me: "Qui a fait ça ?", go: "b" }, { me: "Lou le sait ?", go: "b2" }] },
@@ -171,7 +171,7 @@ export const QUETES = [
     ] },
 
   // ================= 6. L'inspection (Mina contre Inès, et toi au milieu) =================
-  { id: "inspection", type: "secondaire", quand: "10 conversations avec Inès, après « La vitrine parfaite »", recompense: { type: "album", id: "orient", souvenir: "Le rapport du Conseil" }, titre: "L'inspection", resume: "Le Conseil du Nexus inspecte la Station demain. Mina veut retirer des esquisses « qui font désordre ». Inès refuse. Elles te demandent d'arbitrer.", need: (m) => t(m, "ines") >= 10 && fini(m, "vitrine"),
+  { id: "inspection", type: "secondaire", quand: "10 conversations avec Inès, après « La vitrine parfaite »", recompense: { type: "album", id: "orient", souvenir: "Le rapport du Conseil" }, titre: "L'inspection", offre: "*Elle ferme son registre un peu trop fort.* Le Conseil inspecte la Station demain. Mina veut décrocher les esquisses, je refuse. Il faut quelqu'un pour trancher. ⟨Toi¦Vous⟩.", rappel: "L'inspection approche, et les esquisses sont toujours au mur.", resume: "Le Conseil du Nexus inspecte la Station demain. Mina veut retirer des esquisses « qui font désordre ». Inès refuse. Elles te demandent d'arbitrer.", need: (m) => t(m, "ines") >= 10 && fini(m, "vitrine"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès est plantée devant une vitrine pleine d'esquisses : des pages raturées, des mains redessinées six fois, une tache de café.*\nMina veut retirer ça avant l'inspection de demain. « Ça fait désordre. » C'est le travail d'un artiste, pas du désordre.", choices: [{ me: "Quelle inspection ?", go: "b" }, { me: "Je vais lui parler.", go: "c" }] },
@@ -211,7 +211,7 @@ export const QUETES = [
     ] },
 
   // ================= 7. La Station Opale (Mina, et ce qu'il reste de son ticket noir) =================
-  { id: "opale", type: "histoire", quand: "18 conversations avec Rei, après « Le nom gratté » et le secret de Mina « Le ticket noir »", recompense: { type: "theme", id: "olympe", souvenir: "OPALE — pas trop tard" }, titre: "La Station Opale", resume: "Dans les Soutes, Rei a trouvé une porte marquée « Opale ». La Station que Mina n'a pas atteinte à temps. Faut-il le lui dire ?", need: (m) => t(m, "rei") >= 18 && fini(m, "nom_gratte") && !!(m.seen || {}).ticket_noir,
+  { id: "opale", type: "histoire", quand: "18 conversations avec Rei, après « Le nom gratté » et le secret de Mina « Le ticket noir »", recompense: { type: "theme", id: "olympe", souvenir: "OPALE — pas trop tard" }, titre: "La Station Opale", offre: "*Elle baisse la voix.* Dans les Soutes, j'ai trouvé une porte. Il y a écrit « Opale » dessus. C'est la Station que Mina n'a pas atteinte à temps. Je sais pas si je dois lui dire. Tu viens voir ?", rappel: "La porte « Opale » attend toujours, dans les Soutes.", resume: "Dans les Soutes, Rei a trouvé une porte marquée « Opale ». La Station que Mina n'a pas atteinte à temps. Faut-il le lui dire ?", need: (m) => t(m, "rei") >= 18 && fini(m, "nom_gratte") && !!(m.seen || {}).ticket_noir,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei tient une plaque de métal tordue. Gravé dessus, à moitié effacé : « OPALE ».*\nJe l'ai trouvée en bas, secteur onze. Sur une porte. ⟨Tu sais¦Vous savez⟩ ce que c'est ?", choices: [{ me: "La Station que Mina n'a pas atteinte à temps.", go: "b" }, { me: "Non. ⟨Raconte¦Racontez⟩.", go: "b" }] },
@@ -245,7 +245,7 @@ export const QUETES = [
     ] },
 
   // ================= 8. Rallumer la Station du père (Rei et Sayuri) =================
-  { id: "rallumer", type: "histoire", quand: "22 conversations avec Rei, après « Le carnet noir » et le secret « La Station du père »", recompense: { type: "theme", id: "singularite", souvenir: "La porte ronde, ouverte" }, titre: "Rallumer la Station du père", resume: "Rei veut rallumer, pour de bon, la Station de leur père. Il faut une pièce, un artefact d'Élise, et que Sayuri sache.", need: (m) => t(m, "rei") >= 22 && fini(m, "trois_heures") && fini(m, "carnet") && !!(m.seen || {}).pere,
+  { id: "rallumer", type: "histoire", quand: "22 conversations avec Rei, après « Le carnet noir » et le secret « La Station du père »", recompense: { type: "theme", id: "singularite", souvenir: "La porte ronde, ouverte" }, titre: "Rallumer la Station du père", offre: "*Elle pose une clé sur l'établi, une clé qu'elle ne prête jamais.* La Station de notre père. Je veux la rallumer, pour de bon. Il me faut une pièce, un artefact d'Élise, et que Sayuri le sache. Tu m'aides ?", rappel: "La Station du père de Rei et de Sayuri est toujours éteinte.", resume: "Rei veut rallumer, pour de bon, la Station de leur père. Il faut une pièce, un artefact d'Élise, et que Sayuri sache.", need: (m) => t(m, "rei") >= 22 && fini(m, "trois_heures") && fini(m, "carnet") && !!(m.seen || {}).pere,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "serieuse", say: "*Rei a étalé sur l'établi un plan dessiné à la main. Pas le sien : l'écriture est plus ancienne, plus fine. Celle de son père.*\nJe veux la rallumer. Pas une ampoule par-ci par-là. Pour de vrai. Toutes les lumières. Les dessins aux murs, éclairés comme il les avait prévus.", next: "b" },
@@ -294,7 +294,7 @@ export const QUETES = [
     ] },
   // ================= 9. Le colis sans adresse (quête secondaire, à la façon des livraisons de FF14 : on passe de main en main) =================
   { id: "colis", type: "secondaire", quand: "6 conversations avec Inès, après « Le café trop sucré »", recompense: { type: "theme", id: "neptune", souvenir: "Une boîte de thé au jasmin" },
-    titre: "Le colis sans adresse", resume: "Un colis est arrivé sans adresse : « Pour celle qui en a le plus besoin. » Mina l'a déjà étiqueté. Personne n'ose l'ouvrir.", need: (m) => t(m, "ines") >= 6 && fini(m, "cafe"),
+    titre: "Le colis sans adresse", offre: "*Elle désigne un colis, posé sur le comptoir. L'étiquette de Mina est déjà dessus.* « Pour celle qui en a le plus besoin. » Pas d'adresse. Personne n'ose l'ouvrir. ⟨Tu veux¦Vous voulez⟩ bien décider avec nous ?", rappel: "Le colis sans adresse est toujours fermé.", resume: "Un colis est arrivé sans adresse : « Pour celle qui en a le plus besoin. » Mina l'a déjà étiqueté. Personne n'ose l'ouvrir.", need: (m) => t(m, "ines") >= 6 && fini(m, "cafe"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "neutre", say: "*Sur le comptoir, un petit colis ficelé. Une étiquette impeccable par-dessus : « Colis n° 0. Destinataire inconnu. Ne pas ouvrir sans procédure. M. A. »*\nIl est arrivé cette nuit. Pas d'adresse. Juste ça, écrit à la main : « Pour celle qui en a le plus besoin. »", choices: [{ me: "Mina a une procédure ?", go: "b" }, { me: "On l'ouvre ?", go: "c" }] },
@@ -328,7 +328,7 @@ export const QUETES = [
 
   // ================= 10. Les masques blancs (à la façon des Ascians de FF14 : un ennemi ancien, et le passé d'Élise) =================
   { id: "masques", type: "histoire", quand: "10 conversations avec Sayuri, après « Le nom gratté »", recompense: { type: "theme", id: "monolithe", souvenir: "Un masque fêlé" },
-    titre: "Les masques blancs", resume: "Devant des œuvres effacées, quelqu'un laisse des masques blancs sans visage. Sayuri a reconnu le dessin. C'est celui d'Élise.", need: (m) => t(m, "sayuri") >= 10 && fini(m, "nom_gratte"),
+    titre: "Les masques blancs", offre: "*Elle pose une photo sur la table : un masque blanc, sans visage, devant une œuvre effacée.* Quelqu'un en laisse partout. Le dessin, je le connais. C'est celui d'Élise. Je veux comprendre avant de lui en parler.", rappel: "Les masques blancs continuent d'apparaître.", resume: "Devant des œuvres effacées, quelqu'un laisse des masques blancs sans visage. Sayuri a reconnu le dessin. C'est celui d'Élise.", need: (m) => t(m, "sayuri") >= 10 && fini(m, "nom_gratte"),
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "serieuse", say: "*Sur l'écran, cinq photos. Cinq Stations différentes. Chaque fois, devant une œuvre dont le nom a disparu : un masque blanc, lisse, posé par terre. Sans yeux.*\nCinq en une semaine. Celui qui les pose veut qu'on les voie.", choices: [{ me: "Un Effaceur ?", go: "b" }, { me: "Qu'est-ce que ça veut dire ?", go: "b" }] },
@@ -371,7 +371,7 @@ export const QUETES = [
 
   // ================= 11. Les Héritiers de la Station (à la façon des Héritiers de l'Aube de FF14 : l'Équipe te reconnaît) =================
   { id: "heritiers", type: "histoire", quand: "après « Rallumer la Station du père », « La Station Opale » et « Les masques blancs »", recompense: { type: "theme", id: "tengoku", souvenir: "La table des cartes" },
-    titre: "Les Héritiers de la Station", resume: "Mina vous convoque, toi et les quatre autres, dans la salle des cartes. « Tenue correcte. Pour une fois, je plaisante. »", need: (m) => fini(m, "rallumer") && fini(m, "opale") && fini(m, "masques"),
+    titre: "Les Héritiers de la Station", offre: "*Elle ⟨te¦vous⟩ tend une carte d'invitation, écrite à la main par Mina.* « Salle des cartes. Tenue correcte. » Elle nous convoque toutes. Et ⟨toi¦vous⟩ aussi.", rappel: "Mina attend tout le monde dans la salle des cartes.", resume: "Mina vous convoque, toi et les quatre autres, dans la salle des cartes. « Tenue correcte. Pour une fois, je plaisante. »", need: (m) => fini(m, "rallumer") && fini(m, "opale") && fini(m, "masques"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { who: "mina", expr: "sourire", say: "*Punk ⟨te¦vous⟩ apporte une carte d'invitation. Papier épais, écriture à la main, et, pour la première fois, aucune étiquette. Dans l'oreillette d'Inès, la voix de Mina :*\nCe soir, après la fermeture, dans la salle des cartes. Toute l'Équipe sera là. Vous aussi, je l'espère.", next: "b" },
@@ -402,7 +402,7 @@ export const QUETES = [
 
   // ================= 12. La collectionneuse =================
   { id: "collectionneuse", type: "histoire", quand: "12 conversations avec Inès, après « La vitrine parfaite » et « Les masques blancs »", recompense: { type: "theme", id: "albatre", souvenir: "Une carte noire et blanche" },
-    titre: "La collectionneuse", resume: "La collectionneuse de la vitrine est revenue. Elle veut acheter toute la Station « pour la mettre à l'abri ». Mina est flattée. Inès, non.", need: (m) => t(m, "ines") >= 12 && fini(m, "vitrine") && fini(m, "masques"),
+    titre: "La collectionneuse", offre: "*Elle referme la porte derrière elle.* La collectionneuse est revenue. Elle veut acheter toute la Station, « pour la mettre à l'abri ». Mina est flattée. Moi, non. J'ai besoin ⟨que tu sois là¦que vous soyez là⟩.", rappel: "La collectionneuse attend toujours une réponse.", resume: "La collectionneuse de la vitrine est revenue. Elle veut acheter toute la Station « pour la mettre à l'abri ». Mina est flattée. Inès, non.", need: (m) => t(m, "ines") >= 12 && fini(m, "vitrine") && fini(m, "masques"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès parle sans bouger les lèvres.*\n⟨Ne te retourne¦Ne vous retournez⟩ pas tout de suite. La femme près de la troisième salle. C'est la collectionneuse. Celle pour qui Mina a fait refaire la vitrine onze fois.", next: "b" },
@@ -434,7 +434,7 @@ export const QUETES = [
 
   // ================= 13. L'Archiviste (le passé d'Élise, et un rebondissement sur Tesla) =================
   { id: "archiviste", type: "histoire", quand: "Après « La collectionneuse » et « Rallumer la Station du père »", recompense: { type: "theme", id: "blackhole", souvenir: "La liste des noms" },
-    titre: "L'Archiviste", resume: "L'ancien patron d'Élise propose un marché : rendre des milliers de noms effacés, en échange des dessins de Tesla. Les plans de toutes les portes du Nexus.", need: (m) => fini(m, "collectionneuse") && fini(m, "rallumer"),
+    titre: "L'Archiviste", offre: "*Elle a une lettre à la main, et elle la tient comme quelque chose de sale.* L'ancien patron d'Élise propose un marché. Des milliers de noms rendus, contre les dessins de mon père. Je peux pas décider seule.", rappel: "Le marché de l'Archiviste n'a toujours pas de réponse.", resume: "L'ancien patron d'Élise propose un marché : rendre des milliers de noms effacés, en échange des dessins de Tesla. Les plans de toutes les portes du Nexus.", need: (m) => fini(m, "collectionneuse") && fini(m, "rallumer"),
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { who: "elise", expr: "inquiete", say: "*L'oreillette de Rei grésille. La voix d'Élise, qui tremble, ce qui n'arrive jamais.*\nRei. J'ai reçu un message. De mon ancien directeur, aux réseaux. Il se fait appeler l'Archiviste, maintenant. Il est avec eux, maintenant. Les Effaceurs.", next: "b" },
@@ -469,7 +469,7 @@ export const QUETES = [
 
   // ================= 14. Le garçon sans couleur =================
   { id: "sans_couleur", type: "histoire", quand: "Après « L'Archiviste »", recompense: { type: "theme", id: "supernova", souvenir: "Un trait de crayon bleu" },
-    titre: "Le garçon sans couleur", resume: "Punk a arrêté quelqu'un dans les Soutes. Un garçon, un Vidé à qui on apprenait à avoir faim. Il n'avalait rien : il dessinait. En couleur.", need: (m) => fini(m, "archiviste"),
+    titre: "Le garçon sans couleur", offre: "*Elle parle bas.* Punk a arrêté quelqu'un dans les Soutes. Un garçon. Un Vidé, je croyais. Il dessinait. En couleur. Je veux que tu le voies.", rappel: "Le garçon des Soutes attend toujours qu'on décide pour lui.", resume: "Punk a arrêté quelqu'un dans les Soutes. Un garçon, un Vidé à qui on apprenait à avoir faim. Il n'avalait rien : il dessinait. En couleur.", need: (m) => fini(m, "archiviste"),
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { who: "punk", expr: "neutre", say: "*Punk entre dans la tour en marche arrière, LED rouge. Derrière lui, un garçon, les mains levées. Son visage est noir et blanc. Ses doigts, eux, sont tachés de bleu.*\nBip. Bip. Bip.", next: "b" },
@@ -503,7 +503,7 @@ export const QUETES = [
   // ================= Elles aussi traversent des choses (10 décembre 2026) : des quêtes sans Rei, chacune autour de l'une d'elles =================
   // Mina : le premier oubli de sa vie. Elle veut démissionner.
   { id: "rdv_manque", type: "secondaire", quand: "7 conversations avec Inès, après « La vitrine parfaite »", recompense: { type: "album", id: "piano", souvenir: "Un agenda avec une page blanche" },
-    titre: "Le rendez-vous manqué", resume: "Pour la première fois en sept ans, Mina a oublié un rendez-vous : une artiste l'a attendue une heure au Marketplace. Depuis, elle ne répond plus.", need: (m) => t(m, "ines") >= 7 && fini(m, "vitrine"),
+    titre: "Le rendez-vous manqué", offre: "*Elle regarde l'oreillette posée sur le comptoir, muette.* Mina a oublié un rendez-vous. Pour la première fois en sept ans. Depuis, elle ne répond plus. ⟨Viens¦Venez⟩ avec moi.", rappel: "Mina ne répond toujours pas.", resume: "Pour la première fois en sept ans, Mina a oublié un rendez-vous : une artiste l'a attendue une heure au Marketplace. Depuis, elle ne répond plus.", need: (m) => t(m, "ines") >= 7 && fini(m, "vitrine"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès tient son oreillette du bout des doigts, comme un objet cassé.*\nElle ne répond plus. Mina. Depuis ce matin. Elle a oublié un rendez-vous, une artiste qui venait montrer son portfolio. Une heure d'attente au Marketplace.", next: "b" },
@@ -528,7 +528,7 @@ export const QUETES = [
 
   // Inès : un dessin abandonné sur le comptoir, avec un mot. Elle refuse de le jeter.
   { id: "jetez_le", type: "secondaire", quand: "9 conversations avec Inès", recompense: { type: "album", id: "contes", souvenir: "Un dessin plié en quatre" },
-    titre: "« Jetez-le »", resume: "Quelqu'un a laissé un dessin sur le comptoir d'Inès, avec un mot : « C'est nul, jetez-le. » Inès ne jette rien. Elle veut retrouver qui l'a fait.", need: (m) => t(m, "ines") >= 9,
+    titre: "« Jetez-le »", offre: "*Elle déplie un dessin, très doucement, et pose un petit mot à côté : « C'est nul, jetez-le. »* On l'a laissé sur mon comptoir. Je ne jette rien. Je veux retrouver qui l'a fait. ⟨Tu m'aides¦Vous m'aidez⟩ ?", rappel: "Le dessin du comptoir n'a toujours pas d'auteur.", resume: "Quelqu'un a laissé un dessin sur le comptoir d'Inès, avec un mot : « C'est nul, jetez-le. » Inès ne jette rien. Elle veut retrouver qui l'a fait.", need: (m) => t(m, "ines") >= 9,
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Sur le comptoir, une feuille pliée en quatre. Un dessin au stylo bille : une fenêtre, une plante, une chaise vide. Un mot agrafé : « C'est nul. Jetez-le. »*\nIls disent tous ça. Ceux qui ont du talent disent tous ça.", next: "b" },
@@ -551,7 +551,7 @@ export const QUETES = [
 
   // Élise : après « Le colis sans adresse », elle a repeint un ciel. Elle ne le montre à personne.
   { id: "ciels", type: "secondaire", quand: "8 conversations avec Sayuri, après « Le colis sans adresse »", recompense: { type: "album", id: "dunes", souvenir: "Un ciel pas sage" },
-    titre: "Les ciels trop sages", resume: "Élise a soulevé la bâche. Elle a peint un ciel, le premier depuis des années, et l'a caché sous l'établi du Shop. Sayuri l'a vu. Elle ne sait pas quoi en faire.", need: (m) => t(m, "sayuri") >= 8 && fini(m, "colis"),
+    titre: "Les ciels trop sages", offre: "*Elle ne quitte pas son écran.* Élise a peint un ciel. Le premier depuis des années. Elle l'a caché sous l'établi du Shop. Je l'ai vu. Je ne sais pas quoi en faire. Toi, peut-être.", rappel: "Le ciel d'Élise est toujours caché sous l'établi.", resume: "Élise a soulevé la bâche. Elle a peint un ciel, le premier depuis des années, et l'a caché sous l'établi du Shop. Sayuri l'a vu. Elle ne sait pas quoi en faire.", need: (m) => t(m, "sayuri") >= 8 && fini(m, "colis"),
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "neutre", say: "*Sayuri ne lève pas les yeux de ses écrans.*\nRonde de nuit au Nexus Shop. Sous l'établi d'Élise, une toile. Un ciel. Encore humide.\n*un temps* Il n'est pas sage. Il est violent, plein d'orange. Il est beau.", next: "b" },
@@ -576,7 +576,7 @@ export const QUETES = [
 
   // Sayuri : la ronde de nuit. Elle la fait seule depuis toujours, et elle ne dort plus.
   { id: "ronde", type: "secondaire", quand: "12 conversations avec Sayuri", recompense: { type: "album", id: "neige", souvenir: "Une lampe torche éteinte" },
-    titre: "La ronde de nuit", resume: "Chaque nuit, Sayuri fait seule la ronde de toute la Station. Elle ne dort plus que trois heures. Cette nuit, elle te demande de venir. Elle ne dit pas pourquoi.", need: (m) => t(m, "sayuri") >= 12,
+    titre: "La ronde de nuit", offre: "*Elle met son casque, puis s'arrête.* Cette nuit, je fais la ronde. Comme chaque nuit. Viens avec moi. Je ne dirai pas pourquoi.", rappel: "La ronde de nuit n'est pas finie.", resume: "Chaque nuit, Sayuri fait seule la ronde de toute la Station. Elle ne dort plus que trois heures. Cette nuit, elle te demande de venir. Elle ne dit pas pourquoi.", need: (m) => t(m, "sayuri") >= 12,
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "neutre", say: "*Il est tard. Sayuri a déjà son manteau, une lampe éteinte à la main.*\nRonde de nuit. Tu viens. *Ce n'est pas une question, mais elle attend quand même la réponse.*", choices: [{ me: "Je viens.", go: "b" }, { me: "Pourquoi moi ?", go: "c" }] },
@@ -601,7 +601,7 @@ export const QUETES = [
   // ================= La bêta : le Marketplace en chantier, le Shop qui saute, les oreillettes qui lâchent (10 décembre 2026) =================
   // Le Nexus Shop explose. Personne n'est blessé. Élise appelle de dessous un établi.
   { id: "explosion", type: "secondaire", quand: "6 conversations avec Sayuri", recompense: { type: "album", id: "towball", souvenir: "Un boulon noirci" },
-    titre: "Boum au Nexus Shop", resume: "Une détonation au Nexus Shop. Sayuri a bouclé la zone. Dans l'oreillette, la voix d'Élise, très calme : « Tout va bien. Enfin, presque tout. »", need: (m) => t(m, "sayuri") >= 6,
+    titre: "Boum au Nexus Shop", offre: "*Une détonation, quelque part. Elle est déjà debout.* Le Nexus Shop. J'ai bouclé la zone. Élise dit que « presque tout » va bien. Je veux voir ce que veut dire « presque ». Avec toi.", rappel: "Le Nexus Shop est toujours bouclé.", resume: "Une détonation au Nexus Shop. Sayuri a bouclé la zone. Dans l'oreillette, la voix d'Élise, très calme : « Tout va bien. Enfin, presque tout. »", need: (m) => t(m, "sayuri") >= 6,
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
         a: { expr: "serieuse", say: "*Une alarme rouge clignote sur trois écrans. Sayuri a déjà son manteau.*\nDétonation au Nexus Shop, il y a quatre minutes. Fumée, pas de feu. Zone bouclée.\n*Elle tapote son oreillette.* Élise. Rapport.", next: "b" },
@@ -627,7 +627,7 @@ export const QUETES = [
 
   // Le Marketplace est en chantier. Punk s'est perdu dans les échafaudages, et Mina ne peut pas y aller.
   { id: "chantier", type: "secondaire", quand: "8 conversations avec Inès, après « La vitrine parfaite »", recompense: { type: "album", id: "jrpg", souvenir: "Un casque de chantier trop grand" },
-    titre: "Perdu dans le chantier", resume: "Le Marketplace est encore en construction. Punk, le robot de Mina, s'est perdu dans les échafaudages. Mina ne peut pas y aller : elle n'a pas le droit de voir le chantier avant la fin.", need: (m) => t(m, "ines") >= 8 && fini(m, "vitrine"),
+    titre: "Perdu dans le chantier", offre: "*Elle range son registre.* Punk s'est perdu dans les échafaudages du Marketplace. Mina n'a pas le droit d'y entrer, et elle tourne en rond. ⟨Tu veux¦Vous voulez⟩ bien aller le chercher ?", rappel: "Punk est toujours perdu dans le chantier du Marketplace.", resume: "Le Marketplace est encore en construction. Punk, le robot de Mina, s'est perdu dans les échafaudages. Mina ne peut pas y aller : elle n'a pas le droit de voir le chantier avant la fin.", need: (m) => t(m, "ines") >= 8 && fini(m, "vitrine"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "neutre", say: "*L'oreillette d'Inès sonne. Elle soupire avant même de répondre.*\nMina. Oui. Non. Je ne sais pas où est ton robot.", next: "b" },
@@ -651,7 +651,7 @@ export const QUETES = [
 
   // Les oreillettes lâchent toutes en même temps. Mina ne peut plus rien suivre.
   { id: "silence_radio", type: "secondaire", quand: "9 conversations avec Inès, 5 avec Sayuri", recompense: { type: "album", id: "foret", souvenir: "Un petit mot plié par Punk" },
-    titre: "Silence radio", resume: "Toutes les oreillettes de l'Équipe sont tombées en panne. Sayuri cherche la cause. Mina, sans rien entendre, envoie des petits mots par Punk. Beaucoup de petits mots.", need: (m) => t(m, "ines") >= 9 && t(m, "sayuri") >= 5,
+    titre: "Silence radio", offre: "*Elle tapote son oreillette. Rien.* Toutes les oreillettes sont muettes. Sayuri cherche la panne. Mina nous envoie des petits mots par Punk. Beaucoup. ⟨Aide-nous¦Aidez-nous⟩ à retrouver la voix.", rappel: "Les oreillettes de l'Équipe sont toujours muettes.", resume: "Toutes les oreillettes de l'Équipe sont tombées en panne. Sayuri cherche la cause. Mina, sans rien entendre, envoie des petits mots par Punk. Beaucoup de petits mots.", need: (m) => t(m, "ines") >= 9 && t(m, "sayuri") >= 5,
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "surprise", say: "*Inès tapote son oreillette. Rien. Elle la secoue. Rien.*\nÇa fait une heure. Toutes les oreillettes. Plus personne ne s'entend.\n*Punk arrive et lui tend un papier plié en quatre.*", next: "b" },
@@ -675,7 +675,7 @@ export const QUETES = [
 
   // Rei trouve un panneau « BÊTA » vissé à l'entrée. Elle veut savoir ce que ça veut dire.
   { id: "beta", type: "secondaire", quand: "5 conversations avec Rei, 3 avec Sayuri", recompense: { type: "album", id: "cosmos", souvenir: "Un panneau « BÊTA », un peu tordu" },
-    titre: "Le panneau « BÊTA »", resume: "Quelqu'un a vissé un panneau « BÊTA » à l'entrée de la Station. Rei veut le dévisser. Sayuri dit de le laisser. Elles te demandent ce que ça veut dire, vraiment.", need: (m) => t(m, "rei") >= 5 && t(m, "sayuri") >= 3,
+    titre: "Le panneau « BÊTA »", offre: "*Elle a un tournevis dans chaque main.* Quelqu'un a vissé un panneau « BÊTA » à l'entrée. Moi je veux le dévisser. Sayuri dit de le laisser. Tu tranches ?", rappel: "Le panneau « BÊTA » est toujours à l'entrée.", resume: "Quelqu'un a vissé un panneau « BÊTA » à l'entrée de la Station. Rei veut le dévisser. Sayuri dit de le laisser. Elles te demandent ce que ça veut dire, vraiment.", need: (m) => t(m, "rei") >= 5 && t(m, "sayuri") >= 3,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei tient un petit panneau de métal. Écrit dessus, en grosses lettres : BÊTA.*\nIl était vissé à l'entrée. Ça veut dire quoi, « bêta » ? Que c'est pas fini ? Que c'est cassé ? *Elle le regarde comme une insulte.* J'ai réglé chaque lampe de cette Station.", choices: [{ me: "Ça veut dire qu'elle grandit encore.", go: "b" }, { me: "Ça veut dire qu'on teste.", go: "c" }] },
@@ -698,7 +698,7 @@ export const QUETES = [
 
   // Après l'explosion : Élise a besoin d'une pièce qui n'existe plus qu'une fois, accrochée au trousseau de Rei.
   { id: "piece", type: "secondaire", quand: "après « Boum au Nexus Shop », 10 conversations avec Rei", recompense: { type: "album", id: "fantasy-1", souvenir: "La clé n° 147, qui n'ouvre plus rien" },
-    titre: "La pièce de rechange", resume: "Pour refaire le Nexus Shop, Élise a besoin d'une seule pièce : un petit engrenage qui n'existe plus. Il est accroché au trousseau de Rei, la clé n° 147. Rei ne s'en sépare jamais.", need: (m) => t(m, "rei") >= 10 && fini(m, "explosion"),
+    titre: "La pièce de rechange", offre: "*Elle serre son trousseau contre elle.* Élise a besoin d'une pièce pour refaire le Shop. Un petit engrenage. Il est sur ma clé n° 14. C'est… compliqué. Tu viens ?", rappel: "Élise attend toujours l'engrenage de la clé n° 14.", resume: "Pour refaire le Nexus Shop, Élise a besoin d'une seule pièce : un petit engrenage qui n'existe plus. Il est accroché au trousseau de Rei, la clé n° 147. Rei ne s'en sépare jamais.", need: (m) => t(m, "rei") >= 10 && fini(m, "explosion"),
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "serieuse", say: "*Rei tient son trousseau. Deux cent douze clés. Elle en isole une, avec un petit engrenage soudé dessus.*\nÉlise veut la 147. Pour le Shop. C'est la seule au monde, cet engrenage-là. Mon père l'avait taillé.", next: "b" },

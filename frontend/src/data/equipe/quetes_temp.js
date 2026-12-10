@@ -6,7 +6,7 @@ const AT = ["atelier"]; const SAY = ["securite", "tour", "parametres"];
 
 export const QUETES_TEMP = [
   { id: "lanternes", type: "secondaire", temp: { periode: 40, dure: 4, decal: 0 }, quand: "Quatre nuits tous les quarante jours", recompense: { type: "fond", id: "anim-sakura-nuit", souvenir: "Une lanterne de papier" },
-    titre: "La nuit des lanternes", resume: "Une fois de temps en temps, tout le Nexus allume des lanternes de papier aux hublots. Rei a raté les trois dernières. Pas cette fois.",
+    titre: "La nuit des lanternes", offre: "*Elle sort une lanterne de papier, un peu froissée.* Ce soir, tout le Nexus allume des lanternes aux hublots. J'ai raté les trois dernières. Pas cette fois. Tu m'aides à préparer ?", rappel: "Les lanternes ne sont pas encore allumées.", resume: "Une fois de temps en temps, tout le Nexus allume des lanternes de papier aux hublots. Rei a raté les trois dernières. Pas cette fois.",
     need: (m) => t(m, "rei") >= 3,
     steps: [
       { who: "rei", where: AT, nodes: {
@@ -22,7 +22,7 @@ export const QUETES_TEMP = [
       } },
     ] },
   { id: "marche_minuit", type: "secondaire", temp: { periode: 30, dure: 3, decal: 15 }, quand: "Trois jours tous les trente jours", recompense: { type: "album", id: "indigo", souvenir: "Un ticket du marché de minuit" },
-    titre: "Le marché de minuit", resume: "Une fois par mois, le Marketplace ouvre la nuit : des artistes de passage, des œuvres qu'on ne revoit jamais. Mina veut que tout soit parfait. Inès veut que les artistes soient payés.",
+    titre: "Le marché de minuit", offre: "*Elle ajuste ses lunettes, déjà fatiguée.* Le marché de minuit, c'est ce soir. Mina veut que tout soit parfait. Moi, je veux qu'on y voie les œuvres. ⟨Viens¦Venez⟩ nous départager.", rappel: "Le marché de minuit se prépare toujours.", resume: "Une fois par mois, le Marketplace ouvre la nuit : des artistes de passage, des œuvres qu'on ne revoit jamais. Mina veut que tout soit parfait. Inès veut que les artistes soient payés.",
     need: (m) => t(m, "ines") >= 4,
     steps: [
       { who: "ines", where: ["station"], nodes: {
@@ -40,7 +40,7 @@ export const QUETES_TEMP = [
       } },
     ] },
   { id: "grand_froid", type: "secondaire", temp: { du: "12-01", au: "12-31" }, quand: "Chaque année, en décembre", recompense: { type: "fond", id: "hiver-nuit", souvenir: "Une écharpe tricotée par Rei" },
-    titre: "Le grand froid", resume: "En décembre, le Black Gate fait tomber la température des Stations les moins vivantes. Élise a une idée de chauffage. Rei a des doutes. Toi, tu as des mains.",
+    titre: "Le grand froid", offre: "*Elle souffle dans ses mains.* Le Black Gate fait baisser la température des Stations les moins vivantes. Élise a une idée de chauffage. J'ai des doutes. Toi, t'en penses quoi ?", rappel: "Le froid du Black Gate est toujours là.", resume: "En décembre, le Black Gate fait tomber la température des Stations les moins vivantes. Élise a une idée de chauffage. Rei a des doutes. Toi, tu as des mains.",
     need: (m) => t(m, "rei") >= 2,
     steps: [
       { who: "rei", where: AT, nodes: {

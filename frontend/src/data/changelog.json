@@ -1,6 +1,29 @@
 {
-  "version": "1.22.0",
+  "version": "1.23.0",
   "patches": [
+    {
+      "v": "1.23.0",
+      "date": "2026-12-10",
+      "title": "Quête accomplie, l'atelier d'Élise, et le carnet qu'on feuillette vite",
+      "groups": {
+        "Nouveau": [
+          "Quête accomplie : une vraie cérémonie, à la façon de FF14. Le voile tombe, le titre doré s'allume, la récompense se pose, avec « Voir mes récompenses ».",
+          "Le journal des quêtes a une section « Mes récompenses » : chaque récompense gagnée, et où la retrouver (Thèmes, Fond, Radio, Atelier).",
+          "Nexus Shop : l'atelier d'Élise (le bouton ÉLISE, réservé à l'admin). Pour chaque artefact : son accroche, sa description, son image (un lien ou une image à toi), son prix, sa promo, son état, s'il est visible.",
+          "Élise essaie les artefacts pour toi, un par un ou tous d'un coup, comme sur un téléphone, et te rend un rapport (erreurs, page vide, débordement) que tu peux copier."
+        ],
+        "Changé": [
+          "Chaque quête a sa propre invitation, dite par celle qui la propose (Rei te parle de son carnet perdu, Inès de sa vitrine…), et son rappel quand on la reprend.",
+          "Quand une fille te rappelle une quête en cours, elle dit laquelle et ce qu'il reste (« La vitrine parfaite, tu te souviens ? Il reste 2 étapes. On s'y remet ? »).",
+          "Sur téléphone, la bulle d'une quête défile d'un bloc : « Plus tard » est toujours atteignable.",
+          "Quelques répliques relues : les gestes ont un sujet (« Elle te tend un café trop sucré. »), et les phrases ne supposent plus que tu es un homme."
+        ],
+        "Corrigé": [
+          "Carnet : toucher vite pour tourner les pages ne zoome plus (le zoom, c'est deux touchers au milieu d'une page ouverte). Tourner une page sort du zoom : plus de pages coupées.",
+          "Carnet : la tuile « Nouveau carnet » ne déborde plus sur le carnet voisin."
+        ]
+      }
+    },
     {
       "v": "1.22.0",
       "date": "2026-12-10",

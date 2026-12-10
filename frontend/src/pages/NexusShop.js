@@ -60,6 +60,12 @@ export default function NexusShop() {
         try { const sum = (await api.get("/shop/reviews/summary")).data; e.source?.postMessage({ nx: "shop-reviews-sum", sum }, window.location.origin); } catch (_) { /* rien */ }
         return;
       }
+      // une image pour la fiche d'un artefact (atelier d'Élise) : le Shop l'a réduite, la Station l'envoie dans les fichiers de l'admin
+      if (d.nx === "shop-upload" && cfg && typeof d.data === "string" && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(d.data) && d.data.length < 1500000) {
+        let url = "";
+        try { const b = await (await fetch(d.data)).blob(); const f = new File([b], "fiche.webp", { type: b.type || "image/webp" }); const r = await atelierApi.upload(f); url = r?.url || (r?.id ? `/api/atelier-files/${r.id}` : ""); } catch (_) { url = ""; }
+        e.source?.postMessage({ nx: "shop-uploaded", id: typeof d.id === "string" ? d.id.slice(0, 24) : "", url }, window.location.origin); return;
+      }
       if (d.nx === "shop-login") { try { authR.current?.("login"); } catch (_) { /* rien */ } return; }
       if (d.nx === "shop-config" && cfg && d.shop && typeof d.shop === "object") {
         // la vitrine et les prix partent ensemble : un seul enregistrement, pas de prix perdu entre deux envois

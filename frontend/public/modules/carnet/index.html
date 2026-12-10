@@ -33,7 +33,8 @@ html body .nc-lt{display:grid;gap:6px;font-size:11px;letter-spacing:.14em;text-t
 html body .nc-t{width:100%;box-sizing:border-box;height:46px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:17px;letter-spacing:0;text-transform:none}
 @media (max-width:520px){html body .nc-wrap{grid-template-columns:1fr}html body .nc-prev{position:static}html body .nc-prev canvas{max-height:150px;width:auto}html body .nc-b{max-height:44vh}}
 html body .dk-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:20px;border:2px dashed color-mix(in srgb,var(--acc,var(--ink)) 60%,transparent);background:var(--panel,var(--bg));color:var(--ink);font:inherit;cursor:pointer}
-html body .dk-new svg{color:var(--acc,var(--ink))}html body .dk-new b{font-size:19px}html body .dk-new small{font-size:13.5px;color:var(--ink2)}html body .dk-new:hover{border-style:solid}
+html body .dk-new svg{color:var(--acc,var(--ink))}html body .dk-new{min-width:0;width:100%;box-sizing:border-box;overflow:hidden;text-align:center;overflow-wrap:anywhere}
+html body .dk-new b{font-size:clamp(15px,4.2vw,19px);line-height:1.15}html body .dk-new small{font-size:12.5px;line-height:1.3;color:var(--ink2)}html body .dk-new:hover{border-style:solid}
 html body .dk-nb{min-height:46px;font-size:15.5px;padding:0 20px}
 </style>
 </head><body>
@@ -1551,7 +1552,7 @@ function updateNum(){const vis=visibleItems().filter(Boolean);let pg=vis.filter(
 function castShadow(lf,p){const c=V.cast,pw=V.pw,s=Math.sin(p*Math.PI);if(s<.01){c.style.opacity=0;return}const toLeft=p>.5;c.style.left=(toLeft?V.spineX-pw:V.spineX)+"px";c.style.width=pw+"px";const w=Math.abs(Math.cos(p*Math.PI))*pw;
   c.style.background=toLeft?`linear-gradient(270deg,rgba(0,0,0,0) 0,rgba(0,0,0,.32) ${Math.max(1,(pw-w)/pw*100-1)}%,rgba(0,0,0,0) ${Math.min(100,(pw-w)/pw*100+18)}%)`:`linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,.32) ${Math.max(1,w/pw*100-1)}%,rgba(0,0,0,0) ${Math.min(100,w/pw*100+18)}%)`;c.style.opacity=(s*.9).toFixed(3)}
 // la page tombe avec son poids : elle accélère, se pose, puis le papier frémit un instant
-function animateTo(lf,from,to,dir,done){cancelAnimationFrame(V.anim);const PT=ptype();const dur=(200+420*Math.abs(to-from))*PT.dur;const t0=performance.now();updateZ(lf);
+function animateTo(lf,from,to,dir,done){cancelAnimationFrame(V.anim);V.lastTurn=performance.now();if(V.z&&V.z.s>1)resetZoom(true);const PT=ptype();const dur=(200+420*Math.abs(to-from))*PT.dur;const t0=performance.now();updateZ(lf);
   const step=now=>{const k=clamp((now-t0)/dur,0,1);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
     // lourd : on soulève lentement jusqu'à la verticale, puis la page tombe (elle accélère jusqu'à se poser)
     const sm=k*k*(3-2*k);const grav=Math.pow(sm,1.18);
@@ -1573,7 +1574,11 @@ function toggleZoom(cx,cy){if(V.z.s>1){resetZoom();return}const w=$("#bwrap");w.
 addEventListener("keydown",e=>{if($("#vView").hidden)return;if(e.key==="ArrowRight"||e.key==="PageDown")readNext();if(e.key==="ArrowLeft"||e.key==="PageUp")readPrev()});
 const vb=$("#vwBody");
 vb.addEventListener("pointerdown",e=>{if(V.busy||e.button>0||e.target.closest(".lockcta,button"))return;const now=performance.now();
-  if(V.lastTap&&now-V.lastTap.t<320&&Math.hypot(e.clientX-V.lastTap.x,e.clientY-V.lastTap.y)<40){clearTimeout(V.tapT);V.lastTap=null;toggleZoom(e.clientX,e.clientY);return}
+  // le zoom : deux touchers au milieu d'une page ouverte. Jamais sur la couverture fermée, jamais aux bords (on y tourne les pages),
+  // ni juste après avoir tourné : toucher vite pour feuilleter ne doit pas zoomer
+  const vr=vb.getBoundingClientRect();const auMilieu=e.clientX>vr.left+vr.width*.25&&e.clientX<vr.right-vr.width*.25;const ouvert=V.flipped>0&&V.flipped<V.leaves.length;const calme=!V.lastTurn||now-V.lastTurn>700;
+  if(V.z.s>1&&V.lastTap&&now-V.lastTap.t<320){clearTimeout(V.tapT);V.lastTap=null;toggleZoom(e.clientX,e.clientY);return}
+  if(V.lastTap&&now-V.lastTap.t<320&&Math.hypot(e.clientX-V.lastTap.x,e.clientY-V.lastTap.y)<40&&auMilieu&&ouvert&&calme){clearTimeout(V.tapT);V.lastTap=null;toggleZoom(e.clientX,e.clientY);return}
   if(V.z.s>1){vb.setPointerCapture(e.pointerId);V.pan={pid:e.pointerId,x:e.clientX,y:e.clientY,zx:V.z.x,zy:V.z.y,moved:false};return}const br=$("#book").getBoundingClientRect();const x=e.clientX-br.left;const spine=V.spineX,pw=V.pw;let dir=0;
   if(V.narrow){const r=vb.getBoundingClientRect();const side=e.clientX>r.left+r.width/2?1:-1;const n=V.leaves.length;const mid=V.flipped>0&&V.flipped<n;const glance=side>0?(mid&&V.focus==="L"&&usable(sideItem(V.flipped,"R"))):(mid&&V.focus==="R"&&usable(sideItem(V.flipped,"L")));
     if(glance||(side>0&&V.flipped>=n)||(side<0&&V.flipped<=0)){vb.setPointerCapture(e.pointerId);V.tapNav={pid:e.pointerId,side,x0:e.clientX,y0:e.clientY,done:false};return}dir=side}

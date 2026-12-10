@@ -16,7 +16,7 @@ const AT = ["atelier"];
 export const QUETES_ARTEFACTS = [
   // ================= Le Carnet =================
   { id: "forge_carnet", type: "artefact", quand: "Si le Carnet n'est pas installé, après 3 conversations avec Rei", recompense: { type: "artefact", id: "carnet", souvenir: "Une page de pelure" },
-    titre: "Le Carnet d'Élise", resume: "Élise a presque fini un Carnet : un vrai, avec du papier qui a un poids. Il lui manque ton avis. Rei l'installera.",
+    titre: "Le Carnet d'Élise", offre: "*Elle pose une boîte sur l'établi, avec précaution.* Élise a presque fini un Carnet. Un vrai, avec du papier qui a un poids. Il lui manque ton avis. Après, je l'installe.", rappel: "Le Carnet d'Élise attend toujours ton avis.", resume: "Élise a presque fini un Carnet : un vrai, avec du papier qui a un poids. Il lui manque ton avis. Rei l'installera.",
     need: (m) => modulesConnus() && !aModule("carnet") && t(m, "rei") >= 3,
     steps: [
       { who: "rei", where: AT, nodes: {
@@ -40,7 +40,7 @@ export const QUETES_ARTEFACTS = [
       } },
     ] },
   { id: "tuto_carnet", type: "tutoriel", quand: "Quand le Carnet est installé, après 2 conversations avec Rei", recompense: { type: "aucune", souvenir: "La première page" },
-    titre: "Premier carnet", resume: "Élise veut voir son Carnet en vrai, entre tes mains. Rei t'accompagne, Élise donne les conseils à l'oreillette.",
+    titre: "Premier carnet", offre: "*Elle te tend le Carnet, tout neuf.* Élise veut le voir entre tes mains. Je t'accompagne, elle te parle à l'oreillette. On essaie ?", rappel: "Ton premier carnet t'attend.", resume: "Élise veut voir son Carnet en vrai, entre tes mains. Rei t'accompagne, Élise donne les conseils à l'oreillette.",
     need: (m) => modulesConnus() && aModule("carnet") && t(m, "rei") >= 2 && (fini(m, "forge_carnet") || (m.q || {}).forge_carnet == null),
     steps: [
       { who: "rei", where: AT, nodes: {
@@ -72,7 +72,7 @@ export const QUETES_ARTEFACTS = [
 
   // ================= Le Manuscrit =================
   { id: "forge_manuscrit", type: "artefact", quand: "Si le Manuscrit n'est pas installé, après 5 conversations avec Rei", recompense: { type: "artefact", id: "pen", souvenir: "La marge de cinq centimètres" },
-    titre: "Le Manuscrit d'Élise", resume: "Un livre ou un scénario qui s'écrit directement à son vrai format. Élise a les plans, Rei a les mains, il manque une décision : ce que tu écris.",
+    titre: "Le Manuscrit d'Élise", offre: "*Elle déroule des plans sur l'établi.* Un livre qui s'écrit directement à son vrai format. Élise a les plans, moi j'ai les mains. Il manque une chose : ce que tu écris, toi.", rappel: "Le Manuscrit attend que tu dises ce que tu écris.", resume: "Un livre ou un scénario qui s'écrit directement à son vrai format. Élise a les plans, Rei a les mains, il manque une décision : ce que tu écris.",
     need: (m) => modulesConnus() && !aModule("pen") && t(m, "rei") >= 5,
     steps: [
       { who: "rei", where: AT, nodes: {
@@ -93,7 +93,7 @@ export const QUETES_ARTEFACTS = [
       } },
     ] },
   { id: "tuto_manuscrit", type: "tutoriel", quand: "Quand le Manuscrit est installé, après 4 conversations avec Rei", recompense: { type: "aucune", souvenir: "Page une" },
-    titre: "Page une", resume: "Le Manuscrit est là. Élise voudrait le voir écrire pour de vrai : un titre, puis quelques pages.",
+    titre: "Page une", offre: "*Elle tapote le Manuscrit, tout neuf.* Il est prêt. Élise voudrait le voir écrire pour de vrai : un titre, puis quelques pages. On s'y met ?", rappel: "Le Manuscrit attend ses premières pages.", resume: "Le Manuscrit est là. Élise voudrait le voir écrire pour de vrai : un titre, puis quelques pages.",
     need: (m) => modulesConnus() && aModule("pen") && t(m, "rei") >= 4 && (fini(m, "forge_manuscrit") || (m.q || {}).forge_manuscrit == null),
     steps: [
       { who: "rei", where: AT, nodes: {

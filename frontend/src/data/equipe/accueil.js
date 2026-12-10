@@ -17,7 +17,7 @@ export var ACCUEIL = {
     cava: { q: ["Et ⟨toi,¦vous,⟩ ça va ? Vraiment, je veux dire.", "Avant qu'on commence… ⟨tu¦vous⟩ ⟨vas¦allez⟩ bien ?", "*pose sa clé* Ça va, ⟨toi¦vous⟩ ? ⟨Tu¦Vous⟩ ⟨as¦avez⟩ une tête de quelqu'un qui a beaucoup pensé."],
       bien: ["Tant mieux ! *grand sourire* Alors on en profite.", "Super ! Ça se voit, ⟨tu¦vous⟩ ⟨sais.¦savez.⟩ ⟨Tu¦Vous⟩ ⟨as¦avez⟩ l'air plus léger·e."],
       bof: ["*s'assoit sur une caisse à côté de ⟨toi*¦vous*⟩ Les jours bof, on fait des petites choses. Une seule. Ça compte quand même.", "Ok. On ne force rien aujourd'hui. Je reste dans le coin."],
-      fatigue: ["Alors pas de grand chantier. Dix minutes, et ⟨tu¦vous⟩ ⟨vas¦allez⟩ dormir. Promis, je surveille.", "⟨*te¦*vous⟩ tend un café trop sucré* Tiens. Et après, repos. C'est un ordre de l'ingénieure de bord."],
+      fatigue: ["Alors pas de grand chantier. Dix minutes, et ⟨tu¦vous⟩ ⟨vas¦allez⟩ dormir. Promis, je surveille.", "*Elle ⟨te¦vous⟩ tend un café trop sucré.* Tiens. Et après, repos. C'est un ordre de l'ingénieure de bord."],
       passer: ["D'accord. *hoche la tête* Je suis là si jamais."] },
   },
   ines: {

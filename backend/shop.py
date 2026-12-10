@@ -105,6 +105,18 @@ def clean_shop(raw: Dict[str, Any]) -> Dict[str, Any]:
         if rows:
             maj[k] = rows
     out["maj"] = dict(list(maj.items())[:100])
+    # la fiche de chaque artefact (atelier d'Élise) : une description et une image à la place de l'étiquette
+    fiche = {}
+    for k, v in (raw.get("fiche") or {}).items():
+        if not ITEM_RE.match(str(k)) or not isinstance(v, dict):
+            continue
+        d = _txt(v.get("d"), 600)
+        acc = _txt(v.get("p"), 140)
+        img = str(v.get("img") or "").strip()
+        img = img if URL_RE.match(img) or re.match(r"^/api/atelier-files/[\w-]{8,64}$", img) else ""
+        if d or img or acc:
+            fiche[k] = {"p": acc, "d": d, "img": img}
+    out["fiche"] = dict(list(fiche.items())[:100])
     return out
 
 

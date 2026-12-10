@@ -12,6 +12,8 @@ import { QUETES } from "@/data/equipe/quetes";
 export const ARTEFACTS = [["alex", "Alexandrie"], ["net", "Réseau narratif"], ["tpl", "Templates"], ["pen", "Manuscrit"], ["carnet", "Carnet"], ["radio", "Radio"],
   ["cine", "Cinéma"], ["yt", "Vidéothèque YouTube"], ["news", "Newsletter"], ["stats", "Chiffres"], ["drive", "Drive"], ["inbox", "Inbox"], ["cock", "Cockpit"],
   ["vis", "Vision"], ["focus", "Focus"], ["emu", "Émulateur"]];
+// où retrouver une récompense gagnée
+export const OU_REC = { artefact: "installé dans ton Atelier", theme: "dans Paramètres › Apparence › Thèmes", fond: "dans Paramètres › Apparence › Thèmes, onglet Fond", album: "dans la Radio" };
 export const SORTES = { artefact: "Artefact", theme: "Thème", fond: "Fond animé", album: "Album", aucune: "Aucune" };
 export const CATALOGUE = {
   artefact: ARTEFACTS.map(([id, nom]) => ({ id, nom, shop: true })),

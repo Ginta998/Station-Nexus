@@ -3,6 +3,8 @@
    Hors de la Station (fichier ouvert seul), il reste un aperçu : rien n'est gardé.
    window.NXPONT : { dansStation, mode, charger(id), garder(id, donnees), visage(qui, humeur) } */
 (() => {
+  // les erreurs de l'artefact sont notées : Élise les lit quand elle l'essaie (atelier d'Élise, dans le Nexus Shop)
+  try { window.__nxErreurs = []; addEventListener("error", (e) => { window.__nxErreurs.push(String(e.message || "erreur").slice(0, 140)); }); addEventListener("unhandledrejection", (e) => { window.__nxErreurs.push(String((e.reason && e.reason.message) || e.reason || "promesse rejetée").slice(0, 140)); }); } catch (_) { /* rien */ }
   const Q = new URLSearchParams(location.search);
   const PW = (() => { try { return parent !== window && parent.location.origin === location.origin ? parent : null; } catch (_) { return null; } })();
   const API = (() => { try { return PW && Q.get("mode") !== "essai" && typeof PW.__NX_API === "string" && /^(https?:\/\/[^/?#]+)?\/api$/.test(PW.__NX_API) ? PW.__NX_API : ""; } catch (_) { return ""; } })();

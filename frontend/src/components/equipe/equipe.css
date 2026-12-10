@@ -191,3 +191,12 @@
   .eq-bulle:not(.inline) .eq-choices{padding:4px 8px 8px;gap:3px;max-height:none}
   .eq-bulle:not(.inline) .eq-choices button{padding:6px 9px;font-size:12.5px;line-height:1.3}
 }
+/* une carte de quête dans la bulle, sur téléphone : la bulle défile d'un bloc, pour toujours atteindre « Plus tard » */
+@media (max-width:760px){
+  .eq-bulle:not(.inline):has(.eq-qcard){max-height:66vh;overflow-y:auto;overscroll-behavior:contain}
+  .eq-bulle:not(.inline):has(.eq-qcard) .eq-log{flex:none;min-height:0;overflow:visible}
+  .eq-bulle:not(.inline):has(.eq-qcard) .eq-choices{flex:none;overflow:visible}
+  .eq-bulle:not(.inline) .eq-qcard{margin:6px 10px;padding:10px 12px}
+  .eq-bulle:not(.inline) .eq-qcard p{font-size:13px;line-height:1.4}
+  .eq-bulle:not(.inline) .eq-qcard b{font-size:16px}
+}
