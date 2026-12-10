@@ -232,7 +232,7 @@ const reveil = () => { calmeT = performance.now(); pl.classList.remove("calme");
 pl.addEventListener("pointermove", reveil); pl.addEventListener("pointerdown", reveil);
 function ouvrirPl() { pl.classList.add("on"); $("debut").style.display = "grid"; $("fin").style.display = "none"; etat = null; if (!raf) raf = requestAnimationFrame(boucle); dessin(performance.now(), { prof: .05, barque: 0, rideau: 0, noir: 0, pause: true }); }
 function fermer() { cancelAnimationFrame(raf); raf = 0; jouerSon({}); if (AC) AC.suspend(); etat = null; pl.classList.remove("on"); }
-const sortir = () => { location.hash = ""; };
+const sortir = () => window.aller("");
 (window.PROTO = window.PROTO || {}).p01 = { open: ouvrirPl, close: fermer };
 $("descendre").onclick = () => { demarrer(); if (!raf) raf = requestAnimationFrame(boucle); reveil(); };
 $("encore").onclick = () => { demarrer(); if (!raf) raf = requestAnimationFrame(boucle); reveil(); };

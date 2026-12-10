@@ -1,15 +1,19 @@
 <script>
-// les prototypes : un par adresse (#p01, #p02…), le sommaire sinon
+// les prototypes : un par adresse (#p01, #p02…), le sommaire sinon.
+// On ne compte pas sur les ancres (le lecteur d'artefacts peut les bloquer) : les boutons appellent aller().
 (() => {
   const P = window.PROTO || {};
   let actif = null;
-  const montrer = () => {
-    const h = location.hash.slice(1);
+  const montrer = (h) => {
     if (actif && actif !== h && P[actif]) P[actif].close();
     document.getElementById("hub").style.display = P[h] ? "none" : "block";
     if (P[h] && actif !== h) P[h].open();
     actif = P[h] ? h : null;
+    if (!actif) document.getElementById("hub").scrollTop = 0;
   };
-  addEventListener("hashchange", montrer); montrer();
+  window.aller = (h) => { try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (_) { /* rien */ } montrer(h); };
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-aller]"); if (b) { e.preventDefault(); window.aller(b.dataset.aller); } });
+  addEventListener("hashchange", () => montrer(location.hash.slice(1)));
+  montrer(location.hash.slice(1));
 })();
 </script>

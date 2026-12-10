@@ -1,4 +1,4 @@
-<section id="p02" class="vue" aria-label="P02 · Le Songe">
+<section id="p02" class="vue" aria-label="P02 · ES · L'Expérience sonore">
 <style>
 #p02{position:fixed;inset:0;background:#030306;overflow:hidden;color:#f4efe6}
 #p02.on{display:block}
@@ -6,7 +6,8 @@
 .tj-hud{position:absolute;z-index:6;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));font:700 11px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(244,239,230,.7);transition:opacity 1s}
 .tj-hud.h{top:calc(12px + env(safe-area-inset-top,0px))}.tj-hud.b{bottom:calc(14px + env(safe-area-inset-bottom,0px));align-items:flex-end}
 .tj-hud button,.tj-btn{min-height:40px;padding:8px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f4efe6;background:rgba(0,0,0,.4);border:1px solid rgba(244,239,230,.28);cursor:pointer}
-#p02.calme .tj-hud{opacity:.15}
+#p02.calme .tj-hud{opacity:.5}
+#p02:not(.joue) .tj-hud.b,#p02:not(.joue) .tj-regle{display:none}
 #tj-titre b{display:block;margin-top:4px;font:400 14px "Michroma",sans-serif;letter-spacing:.08em;color:#fff}
 .tj-regle{position:absolute;z-index:5;right:max(10px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px}
 .tj-regle i{display:block;width:10px;height:10px;border:1px solid rgba(255,255,255,.5);transform:rotate(45deg)}
@@ -50,22 +51,22 @@
 <canvas id="tj-cv" aria-hidden="true"></canvas>
 <div id="tj-calques" aria-hidden="true"></div>
 <span id="tj-secret" aria-hidden="true"></span>
-<div class="tj-hud h"><a class="tj-btn" href="#" style="text-decoration:none">‹ PROTOTYPES</a><span id="tj-prof"></span></div>
+<div class="tj-hud h"><button type="button" class="tj-btn" data-aller="" style="text-decoration:none">‹ PROTOTYPES</button><span id="tj-prof"></span></div>
 <div class="tj-regle" id="tj-regle" aria-hidden="true"></div>
 <div id="tj-mots" aria-live="polite"></div>
 <div class="tj-hud b"><span id="tj-titre"></span><span class="tj-acts"><button type="button" id="tj-pause">PAUSE</button><button type="button" id="tj-passer">PALIER SUIVANT ›</button></span></div>
 <div id="tj-debut"><div class="tj-box">
-  <p class="k">P02 · LE SONGE</p>
-  <h2>CHOISIS UNE AMBIANCE</h2>
-  <p>Un même album, quatre ambiances. On ne plonge pas forcément : on peut descendre, monter, traverser. Chaque palier est un titre : à chaque palier, la lumière, la matière et le son changent. Touche un mot pour le garder dans ton carnet.</p>
+  <p class="k">P02 · ES · L'EXPÉRIENCE SONORE</p>
+  <h2>CHOISIS UN UNIVERS</h2>
+  <p>Chaque artiste crée son univers, doux ou brutal. Ici, quatre exemples pour le même album. Chaque palier est un titre : la lumière, la matière et le son changent. Touche un mot pour le garder dans ton carnet.</p>
   <div class="tj-mondes" id="tj-mondes"></div>
   <label class="tj-opt"><input type="checkbox" id="tj-cq" checked> Montrer la place des calques de l'artiste</label>
   <div class="tj-acts"><button type="button" class="tj-go" id="tj-go">ENTRER</button></div>
 </div></div>
 <div id="tj-fin"><div class="tj-box">
-  <p class="k">LE CARNET DU SONGE</p>
+  <p class="k">LE CARNET</p>
   <div class="tj-carnet" id="tj-carnet"></div>
-  <div class="tj-acts"><button type="button" class="tj-go" id="tj-encore">UNE AUTRE AMBIANCE</button><a class="tj-go ghost" href="#" style="text-decoration:none">PROTOTYPES</a></div>
+  <div class="tj-acts"><button type="button" class="tj-go" id="tj-encore">UN AUTRE UNIVERS</button><button type="button" class="tj-go ghost" data-aller="" style="text-decoration:none">PROTOTYPES</button></div>
 </div></div>
 <script>
 (() => {
@@ -73,8 +74,8 @@ const $ = (id) => document.getElementById(id);
 const root = $("p02");
 // ---- les mondes : seulement de la lumière, de la matière, du mouvement (rien de dessiné) ----
 const MONDES = {
-  eau:    { nom: "BLEU PROFOND",    a: "#6fd0ff", sw: "linear-gradient(180deg,#78c4e8,#0b3a66 60%,#02060c)", ramp: [[120,196,232],[24,104,160],[6,40,78],[2,8,22],[1,3,9]], unite: "M", max: 900, gamme: [0,3,7,10,12,15], base: 52, part: "monte" },
-  braise: { nom: "BRAISE", a: "#ff8a3d", sw: "linear-gradient(180deg,#2a2422,#5a1a08 55%,#ff8a3d)", ramp: [[38,34,32],[70,30,16],[130,40,10],[210,80,20],[255,190,110]], unite: "°C", max: 1200, gamme: [0,1,5,7,8,12], base: 45, part: "braise" },
+  eau:    { nom: "ABYSSES",    a: "#6fd0ff", sw: "linear-gradient(180deg,#78c4e8,#0b3a66 60%,#02060c)", ramp: [[120,196,232],[24,104,160],[6,40,78],[2,8,22],[1,3,9]], unite: "M", max: 900, gamme: [0,3,7,10,12,15], base: 52, part: "monte" },
+  cendres: { nom: "CENDRES", a: "#d23a2a", sw: "linear-gradient(180deg,#3a0d0a,#1a1514 55%,#050404)", ramp: [[52,40,38],[34,22,20],[44,12,10],[18,6,6],[6,3,3]], unite: "N", max: 7, gamme: [0,1,3,6,7,10], base: 40, part: "cendre" },
   ciel:   { nom: "AUBE",   a: "#ffd0e0", sw: "linear-gradient(180deg,#0d1430,#6b4a7a 55%,#ffc6a8)", ramp: [[10,14,40],[52,40,92],[150,90,130],[255,170,150],[255,236,210]], unite: "M", max: 3000, gamme: [0,2,4,7,9,12], base: 60, part: "poussiere" },
   nuit:   { nom: "NUIT BLANCHE",   a: "#9fe8c8", sw: "linear-gradient(180deg,#2b1d4a,#0b0a1a 60%,#02020a)", ramp: [[60,40,96],[30,24,66],[12,10,34],[4,4,16],[2,2,8]], unite: "H", max: 6, gamme: [0,3,5,7,10,12], base: 48, part: "etoiles" },
 };
@@ -120,6 +121,10 @@ function dessin(now, s) {
     g.globalAlpha = 1;
     const fo = g.createRadialGradient(W / 2, H * 1.1, 0, W / 2, H * 1.1, H * (.4 + p * .7)); fo.addColorStop(0, `rgba(255,170,80,${.25 + p * .35})`); fo.addColorStop(1, "rgba(255,120,40,0)"); g.fillStyle = fo; g.fillRect(0, 0, W, H);
   }
+  if (s.monde === "cendres") {
+    const lu = g.createRadialGradient(W * .7, H * .16, 0, W * .7, H * .16, H * (.25 + p * .25)); lu.addColorStop(0, `rgba(230,60,40,${.45 - p * .2})`); lu.addColorStop(.25, `rgba(160,30,20,${.2})`); lu.addColorStop(1, "rgba(120,20,10,0)"); g.fillStyle = lu; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 4; i++) { const y = H * (.45 + i * .15) + Math.sin(t * .15 + i) * 14, gr = g.createLinearGradient(0, y - 90, 0, y + 90); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(.5, `rgba(120,110,105,${.07 + p * .05})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(-60 + Math.sin(t * .08 + i) * 80, y - 90, W + 120, 180); }
+  }
   if (s.monde === "ciel") { // des nappes de brume qui glissent, l'aube qui monte
     for (let i = 0; i < 5; i++) { const y = H * (.2 + i * .17) + Math.sin(t * .2 + i) * 20, gr = g.createLinearGradient(0, y - 60, 0, y + 60); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, `rgba(255,235,240,${.05 + p * .06})`); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(-50 + Math.sin(t * .1 + i) * 60, y - 60, W + 100, 120); }
     const so = g.createRadialGradient(W * .5, H * (1.05 - p * .5), 0, W * .5, H * (1.05 - p * .5), H * .6); so.addColorStop(0, `rgba(255,220,190,${.15 + p * .4})`); so.addColorStop(1, "rgba(255,200,170,0)"); g.fillStyle = so; g.fillRect(0, 0, W, H);
@@ -133,10 +138,11 @@ function dessin(now, s) {
     const vit = s.pause ? 0 : .0016;
     if (M.part === "monte") { q.y -= q.v * vit * .6; }
     if (M.part === "braise") { q.y -= q.v * vit * 2.2; q.x += Math.sin(t * 3 + q.o) * .0006; }
+    if (M.part === "cendre") { q.y += q.v * vit * .7; q.x += Math.sin(t * .7 + q.o) * .0005; if (q.y > 1.02) { q.y = -.02; q.x = Math.random(); } }
     if (M.part === "poussiere") { q.x += q.v * vit * .5; q.y += Math.sin(t + q.o) * .0002; }
     if (q.y < -.02) { q.y = 1.02; q.x = Math.random(); } if (q.x > 1.02) { q.x = -.02; q.y = Math.random(); }
     const sc = .5 + .5 * Math.sin(t * (M.part === "etoiles" ? 1.3 : 2) + q.o);
-    const col = M.part === "braise" ? `rgba(255,${150 + Math.round(q.o * 10)},60,${.35 + .6 * sc})` : M.part === "etoiles" ? `rgba(230,240,255,${.2 + .8 * sc * (.4 + p * .6)})` : M.part === "poussiere" ? `rgba(255,240,230,${.15 + .3 * sc})` : `rgba(170,232,255,${(.15 + .5 * p) * sc})`;
+    const col = M.part === "cendre" ? `rgba(${q.o > 8 ? "220,70,50" : "190,180,175"},${.25 + .5 * sc})` : M.part === "braise" ? `rgba(255,${150 + Math.round(q.o * 10)},60,${.35 + .6 * sc})` : M.part === "etoiles" ? `rgba(230,240,255,${.2 + .8 * sc * (.4 + p * .6)})` : M.part === "poussiere" ? `rgba(255,240,230,${.15 + .3 * sc})` : `rgba(170,232,255,${(.15 + .5 * p) * sc})`;
     g.fillStyle = col; g.beginPath(); g.arc(q.x * W, q.y * H, q.r * (M.part === "braise" ? 1.1 : 1), 0, 7); g.fill();
   });
   g.restore();
@@ -168,9 +174,10 @@ function son(i) {
   if (!AC) return; if (BUS) { const b = BUS; b.gain.setTargetAtTime(0, AC.currentTime, .5); setTimeout(() => b.disconnect(), 3000); }
   BUS = AC.createGain(); BUS.connect(MAIN);
   const M = MONDES[monde], P = PALIERS[i], t0 = AC.currentTime + .05, base = M.base + [12, 7, 5, 0, 12][i];
-  const tempo = [1.4, 1.2, 2.2, 2.8, 1][i], type = monde === "braise" ? "triangle" : "sine";
+  const tempo = [1.4, 1.2, 2.2, 2.8, 1][i] * (monde === "cendres" ? 1.6 : 1), type = monde === "braise" || monde === "cendres" ? "triangle" : "sine";
   for (let k = 0, t = 0; t < P.d - 2; k++, t += tempo) note(hz(base + M.gamme[(k * (i + 2)) % M.gamme.length] + (k % 7 === 6 ? 12 : 0)), t0 + t, tempo * 2.2, .13, type);
-  nappe(hz(base - 24 + M.gamme[i % M.gamme.length]), t0, P.d, i === 3 ? .09 : .05);
+  nappe(hz(base - 24 + M.gamme[i % M.gamme.length]), t0, P.d, i === 3 || monde === "cendres" ? .09 : .05);
+  if (monde === "cendres") nappe(hz(base - 23), t0 + 2, P.d - 2, .05); // une seconde nappe, un demi-ton au-dessus : la tension
   if (monde === "braise") for (let t = 0; t < P.d; t += .13 + Math.random() * .4) note(hz(96 + Math.random() * 20), t0 + t, .05, .012, "square"); // crépitements
 }
 
@@ -203,8 +210,8 @@ function dire(i, j, [quand, txt, trad]) {
 function finir() {
   cancelAnimationFrame(raf); raf = 0; if (BUS) BUS.gain.setTargetAtTime(0, AC.currentTime, 1);
   const M = MONDES[s.monde], dur = Math.round((performance.now() - s.debut) / 1000), d = new Date();
-  $("tj-carnet").innerHTML = `<div class="t"><span>CARNET DU SONGE</span><span>N° ${String(Math.floor(Math.random() * 9000) + 1000)}</span></div>
-    <h4>Album d'essai</h4><span style="font-size:13px;color:#555">Le Songe · ambiance ${M.nom.toLowerCase()}</span>
+  $("tj-carnet").innerHTML = `<div class="t"><span>CARNET D'EXPÉRIENCE</span><span>N° ${String(Math.floor(Math.random() * 9000) + 1000)}</span></div>
+    <h4>Album d'essai</h4><span style="font-size:13px;color:#555">Expérience sonore · univers ${M.nom.toLowerCase()}</span>
     <dl><dt>Le</dt><dd>${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</dd><dt>Durée</dt><dd>${Math.floor(dur / 60)} min ${String(dur % 60).padStart(2, "0")}</dd>
     <dt>Paliers</dt><dd>${s.vus.size} / ${PALIERS.length}</dd><dt>Le secret</dt><dd>${s.secretVu ? "trouvé" : "pas trouvé"}</dd></dl>
     <blockquote></blockquote><span style="font-size:11px;color:#666">La phrase que tu as gardée. Dans la Station : à garder, ou à partager.</span>
@@ -222,7 +229,7 @@ function boucle(now) {
   s.lanterne = P.secret ? Math.min(1, s.t / 2) * (k > .92 ? (1 - k) * 12 : 1) : 0;
   s.passage = s.passage > 0 ? (s.passage + dt / 1.2 > 1 ? 0 : s.passage + dt / 1.2) : 0;
   P.mots.forEach((w, j) => { if (!s.dits.has(j) && s.t >= w[0]) { s.dits.add(j); dire(s.i, j, w); } });
-  const v = s.prof * M.max; $("tj-prof").textContent = M.unite === "°C" ? `${Math.round(v + 20)} °C` : M.unite === "H" ? `${String(Math.floor(22 + v) % 24).padStart(2, "0")} H ${String(Math.floor((v % 1) * 60)).padStart(2, "0")}` : `${s.monde === "ciel" ? "+" : "−"}${Math.round(v)} M`;
+  const v = s.prof * M.max; $("tj-prof").textContent = M.unite === "N" ? `NUIT ${Math.min(7, Math.floor(v) + 1)} / 7` : M.unite === "°C" ? `${Math.round(v + 20)} °C` : M.unite === "H" ? `${String(Math.floor(22 + v) % 24).padStart(2, "0")} H ${String(Math.floor((v % 1) * 60)).padStart(2, "0")}` : `${s.monde === "ciel" ? "+" : "−"}${Math.round(v)} M`;
   // parallaxe des calques
   [...$("tj-calques").children].forEach((e) => { const z = +e.dataset.z; e.style.transform = `translate(${(lant.x - .5) * -30 * z}px,${(.5 - s.prof) * 40 * z + Math.sin(now / 1500 + z * 4) * 6 * z}px)`; });
   // le secret : visible seulement près de la lanterne
@@ -234,6 +241,7 @@ function boucle(now) {
 function demarrer() {
   audio(); AC.resume(); $("tj-debut").style.display = "none"; $("tj-fin").style.display = "none"; mots.innerHTML = "";
   $("tj-regle").innerHTML = PALIERS.map(() => "<i></i>").join("");
+  root.classList.add("joue");
   s = { monde, i: 0, t: 0, prof: 0, pause: false, dits: new Set(), vus: new Set(), last: performance.now(), debut: performance.now(), lanterne: 0, passage: 0 };
   entrer(0); reveil(); cancelAnimationFrame(raf); raf = requestAnimationFrame(boucle);
 }
@@ -244,7 +252,7 @@ $("tj-pause").onclick = () => { if (!s) return; s.pause = !s.pause; $("tj-pause"
 // l'aperçu derrière l'écran de choix : le monde choisi vit déjà
 function apercu(now) { raf = requestAnimationFrame(apercu); if (s) return; dessin(now, { monde, prof: .35, pause: false, lanterne: 0, passage: 0 }); }
 (window.PROTO = window.PROTO || {}).p02 = {
-  open() { root.classList.add("on"); $("tj-debut").style.display = "grid"; $("tj-fin").style.display = "none"; s = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(apercu); },
+  open() { root.classList.add("on"); root.classList.remove("calme", "joue"); $("tj-debut").style.display = "grid"; $("tj-fin").style.display = "none"; s = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(apercu); },
   close() { cancelAnimationFrame(raf); raf = 0; s = null; if (AC) AC.suspend(); root.classList.remove("on"); mots.innerHTML = ""; $("tj-calques").innerHTML = ""; },
 };
 })();

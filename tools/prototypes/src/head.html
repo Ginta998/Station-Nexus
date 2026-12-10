@@ -13,6 +13,7 @@ button{font:inherit;color:inherit}
 #hub .lead{max-width:60ch;color:var(--mute);line-height:1.6;margin:0 0 26px}
 .protos{display:grid;gap:12px;width:min(680px,100%)}
 .proto{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;padding:14px;text-align:left;color:inherit;text-decoration:none;background:linear-gradient(120deg,color-mix(in srgb,var(--c,#4fb6e8) 22%,#05070b),#05070b 70%);border:1px solid color-mix(in srgb,var(--c,#4fb6e8) 50%,transparent);cursor:pointer;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+button.proto{font:inherit;width:100%;color:inherit}
 .proto .code{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c,#4fb6e8);margin-bottom:4px}
 .proto .v{aspect-ratio:1;background:var(--v);position:relative;overflow:hidden;display:grid;place-items:center;font:400 13px "Michroma",sans-serif;letter-spacing:.3em}
 .proto em{color:var(--c,#4fb6e8)!important}
@@ -33,7 +34,7 @@ button{font:inherit;color:inherit}
 .hud button{min-height:40px;padding:8px 12px;background:rgba(0,0,0,.35);border:1px solid rgba(241,235,224,.25);letter-spacing:.14em;font:700 11px "JetBrains Mono",monospace;cursor:pointer}
 #prof{font-variant-numeric:tabular-nums}
 #mvt b{display:block;color:var(--ink);font:400 13px "Michroma",sans-serif;letter-spacing:.12em;margin-top:4px}
-#pl.calme .hud{opacity:.12}#pl.calme .hud:hover{opacity:1}
+#pl.calme .hud{opacity:.5}#pl.calme .hud:hover{opacity:1}
 #mots{position:absolute;z-index:4;left:50%;top:44%;transform:translate(-50%,-50%);width:min(760px,calc(100% - 40px));text-align:center;pointer-events:none}
 .mot{margin:0 0 .5em;font:italic 400 clamp(24px,5.4vw,46px)/1.25 "Cormorant Garamond",serif;color:#eaf6ff;text-shadow:0 0 24px rgba(120,200,255,.45);opacity:0;transform:translateY(10px);filter:blur(6px);transition:opacity 1.6s,transform 1.6s,filter 1.6s}
 .mot.vu{opacity:1;transform:none;filter:none}
