@@ -1,0 +1,80 @@
+<section id="p05" class="vue" aria-label="P05 · Le Coffret">
+<style>
+#p05{position:fixed;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 35%,#16302d,#07090a 70%);color:#f1ebe0}
+#p05.on{display:block}
+.cf-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:16px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
+.cf-top{width:min(760px,100%);display:flex;justify-content:space-between;align-items:center}
+.cf-btn{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.35);border:1px solid rgba(241,235,224,.28);cursor:pointer;text-decoration:none}
+.cf-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.22em;color:#7fe0d6}
+.cf-scene{perspective:1200px;width:min(420px,88vw);aspect-ratio:1/.82;margin-top:20px}
+.cf-boite{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(52deg) rotateZ(-8deg);transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.cf-boite.ouverte{transform:rotateX(38deg) rotateZ(-4deg)}
+.cf-fond{position:absolute;inset:0;background:#0d0f12;border:1px solid rgba(127,224,214,.35);box-shadow:0 40px 60px rgba(0,0,0,.65);transform-style:preserve-3d}
+.cf-fond::before{content:"";position:absolute;inset:6%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 3px,transparent 3px 7px),#121519;box-shadow:inset 0 10px 30px rgba(0,0,0,.8)}
+.cf-cote{position:absolute;background:#16191e;border:1px solid rgba(127,224,214,.2)}
+.cf-cote.n{left:0;right:0;top:0;height:46px;transform-origin:top;transform:rotateX(-90deg)}
+.cf-cote.s{left:0;right:0;bottom:0;height:46px;transform-origin:bottom;transform:rotateX(90deg)}
+.cf-cote.o{top:0;bottom:0;left:0;width:46px;transform-origin:left;transform:rotateY(90deg)}
+.cf-cote.e{top:0;bottom:0;right:0;width:46px;transform-origin:right;transform:rotateY(-90deg)}
+.cf-cote.s span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 12px "Michroma",sans-serif;letter-spacing:.3em;color:#7fe0d6}
+.cf-couv{position:absolute;inset:-2px;transform-origin:top;transform:translateZ(48px);transition:transform 1.1s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d;z-index:5}
+.cf-boite.ouverte .cf-couv{transform:translateZ(48px) rotateX(-112deg)}
+.cf-couv .dessus{position:absolute;inset:0;background:linear-gradient(150deg,#1b2a2a,#0b0e10 70%);border:1px solid rgba(127,224,214,.55);display:grid;place-items:center;backface-visibility:hidden}
+.cf-couv .dessus .t{text-align:center}
+.cf-couv .dessus h3{margin:0;font:400 clamp(16px,5vw,24px) "Michroma",sans-serif;letter-spacing:.14em}
+.cf-couv .dessus p{margin:6px 0 0;font:700 9px "JetBrains Mono",monospace;letter-spacing:.24em;color:#7fe0d6}
+.cf-couv .dessus .s{width:46px;aspect-ratio:430/570;margin:0 auto 10px;color:#7fe0d6}
+.cf-couv .dessous{position:absolute;inset:0;transform:rotateY(180deg);background:#0e1113;border:1px solid rgba(127,224,214,.3);backface-visibility:hidden;display:grid;place-items:center;font:italic 400 18px "Cormorant Garamond",serif;color:rgba(241,235,224,.7);padding:14%;text-align:center}
+.cf-obj{position:absolute;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.2,1);cursor:pointer;transform:translateZ(var(--z,4px))}
+.cf-obj.leve{transform:translateZ(90px) rotateX(-30deg)}
+.cf-obj .f{position:absolute;inset:0;display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font:700 9px "JetBrains Mono",monospace;letter-spacing:.12em;box-shadow:0 8px 16px rgba(0,0,0,.6)}
+.cf-vinyle{left:9%;top:10%;width:46%;aspect-ratio:1}
+.cf-vinyle .f{background:linear-gradient(150deg,#e2453a,#5a120c);color:#fff}
+.cf-vinyle .disque{position:absolute;inset:4%;border-radius:50%;background:repeating-radial-gradient(circle,#0b0b0d 0 2px,#18181c 2px 3px);transform:translateX(22%) translateZ(-1px)}
+.cf-livre{left:60%;top:10%;width:31%;aspect-ratio:2/3}
+.cf-livre .f{background:linear-gradient(160deg,#f1ebe0,#cfc6b4);color:#141414;border-left:6px solid #2f4a3a}
+.cf-vhs{left:9%;top:66%;width:82%;height:24%}
+.cf-vhs .f{background:#141416;color:#f1ebe0;border-top:4px solid #7fe0d6;justify-content:space-between;align-items:center}
+.cf-info{width:min(480px,100%);min-height:96px;padding:14px 16px;background:rgba(0,0,0,.35);border:1px solid rgba(127,224,214,.3);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);box-sizing:border-box}
+.cf-info b{display:block;font:400 15px "Michroma",sans-serif;letter-spacing:.04em;margin-bottom:4px}
+.cf-info p{margin:0;font-size:14px;line-height:1.5;color:rgba(241,235,224,.8)}
+.cf-prix{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.cf-prix s{color:rgba(241,235,224,.5);font-family:"JetBrains Mono",monospace}
+.cf-go{min-height:46px;padding:12px 20px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.16em;color:#071010;background:#7fe0d6;border:0;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.cf-aide{max-width:46ch;text-align:center;color:rgba(241,235,224,.6);font-size:13px;line-height:1.5;margin:0}
+</style>
+<div class="cf-wrap">
+  <div class="cf-top"><a class="cf-btn" href="#">‹ PROTOTYPES</a><span class="cf-k">P05 · LE COFFRET</span></div>
+  <div class="cf-scene"><div class="cf-boite" id="cf-boite">
+    <div class="cf-fond">
+      <i class="cf-cote n"></i><i class="cf-cote s"><span>COFFRET · SN-C01</span></i><i class="cf-cote o"></i><i class="cf-cote e"></i>
+      <div class="cf-obj cf-vinyle" data-o="0"><span class="disque"></span><span class="f">L'ALBUM · 8 TITRES</span></div>
+      <div class="cf-obj cf-livre" data-o="1"><span class="f">TOME 1</span></div>
+      <div class="cf-obj cf-vhs" data-o="2"><span class="f"><span>MAKING-OF</span><span>VHS · 42 MIN</span></span></div>
+    </div>
+    <div class="cf-couv" id="cf-couv"><div class="dessus"><div class="t"><div class="s" id="cf-s"></div><h3>LE COFFRET</h3><p>TROIS ŒUVRES · UN UNIVERS</p></div></div><div class="dessous">« Merci d'avoir ouvert cette boîte. » — le mot de l'artiste, sous le couvercle</div></div>
+  </div></div>
+  <div class="cf-info" id="cf-info"><b>Un coffret fermé</b><p>Touche la boîte pour l'ouvrir. Dedans : un album, un tome et le making-of, vendus ensemble.</p></div>
+  <div class="cf-prix"><s>31,00 €</s><button type="button" class="cf-go">LE COFFRET · 24,00 €</button></div>
+  <p class="cf-aide">Les objets reprennent ceux de la Station (vinyle, livre, cassette). Les pochettes seront les vraies images des œuvres. Celui qui a déjà une des œuvres paie le coffret moins cher.</p>
+</div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), boite = $("cf-boite");
+$("cf-s").innerHTML = bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.25)", visor: "#0b0e10", eyes: "currentColor" });
+const INFO = [
+  ["L'album", "Huit titres, les paroles et le mot de l'artiste sur chaque morceau. S'écoute dans le lecteur de la Station, se télécharge."],
+  ["Le tome 1", "La BD, à lire dans la Station, chapitre par chapitre."],
+  ["Le making-of", "Quarante-deux minutes dans les coulisses, en cassette."],
+];
+let ouverte = false;
+$("cf-couv").onclick = () => { ouverte = !ouverte; boite.classList.toggle("ouverte", ouverte); if (ouverte) $("cf-info").innerHTML = "<b>Ouvert</b><p>Touche un objet pour le sortir de la boîte.</p>"; };
+boite.querySelectorAll(".cf-obj").forEach((o) => (o.onclick = (e) => {
+  e.stopPropagation(); if (!ouverte) return;
+  const deja = o.classList.contains("leve"); boite.querySelectorAll(".cf-obj").forEach((x) => x.classList.remove("leve"));
+  if (!deja) { o.classList.add("leve"); const [t, d] = INFO[+o.dataset.o]; $("cf-info").innerHTML = `<b>${t}</b><p>${d}</p>`; }
+}));
+(window.PROTO = window.PROTO || {}).p05 = { open() { $("p05").classList.add("on"); }, close() { $("p05").classList.remove("on"); } };
+})();
+</script>
+</section>

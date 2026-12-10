@@ -1,0 +1,15 @@
+<script>
+// les prototypes : un par adresse (#p01, #p02…), le sommaire sinon
+(() => {
+  const P = window.PROTO || {};
+  let actif = null;
+  const montrer = () => {
+    const h = location.hash.slice(1);
+    if (actif && actif !== h && P[actif]) P[actif].close();
+    document.getElementById("hub").style.display = P[h] ? "none" : "block";
+    if (P[h] && actif !== h) P[h].open();
+    actif = P[h] ? h : null;
+  };
+  addEventListener("hashchange", montrer); montrer();
+})();
+</script>

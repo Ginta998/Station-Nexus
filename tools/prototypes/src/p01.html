@@ -1,0 +1,245 @@
+<div id="pl" class="vue" aria-label="P01 · La Plongée « Blue »">
+  <canvas id="eau" aria-hidden="true"></canvas>
+  <div class="hud haut"><span>BLUE · EXPÉRIENCE 01</span><span id="prof">−0 M</span></div>
+  <div id="mots" aria-live="polite"></div>
+  <div class="hud bas"><span id="mvt">MOUVEMENT 1 / 7<b>La surface</b></span><span class="acts"><button type="button" id="pause">PAUSE</button><button type="button" id="passer">PASSER ›</button><button type="button" id="sortir">SORTIR</button></span></div>
+  <div id="debut">
+    <div>
+      <p class="k">PROJET EXPÉRIENCE · LA PLONGÉE</p>
+      <h2>BLUE</h2>
+      <p>Une descente en sept mouvements, vers les abysses, puis la remontée vers la surface. Mets un casque, baisse la lumière.</p>
+      <div class="acts"><button class="go" type="button" id="descendre">DESCENDRE</button><button class="go ghost" type="button" id="retour1">RETOUR</button></div>
+    </div>
+  </div>
+  <div id="fin">
+    <div>
+      <p class="k">LA SURFACE</p>
+      <h2>Tu es remonté·e.</h2>
+      <p>On n'a pas écouté un album. On a été quelque part.</p>
+      <div class="acts"><button class="go" type="button" id="encore">REDESCENDRE</button><button class="go ghost" type="button" id="retour2">RETOUR AUX PROTOTYPES</button></div>
+      <p class="salle">Dans la Station, ici : les prochaines dates de l'Expérience en salle (depuis le Planning).</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+// ------- le trajet : sept mouvements (musique, poème, aphorisme, silence) -------
+// prof : profondeur visée (0 = surface, 1 = abysses). Les textes sont des exemples, à remplacer par ceux de l'artiste.
+const MVT = [
+  { nom: "La surface", type: "musique", d: 24, prof: [0, .08], son: "piano", mots: [[3, "Ici, l'eau est encore claire.", "fr"]] },
+  { nom: "La barque", type: "poème", d: 26, prof: [.08, .22], son: "piano", barque: true, mots: [[2, "Une barque traverse.", "fr"], [8, "Une lanterne cherche dans le noir.", "fr"], [15, "A água lembra-se de tudo.", "pt", "portugais · l'eau se souvient de tout"]] },
+  { nom: "La descente", type: "musique", d: 26, prof: [.22, .5], son: "descente", mots: [[6, "אני יורדת", "he", "hébreu · je descends"], [15, "Desço devagar.", "pt", "portugais · je descends lentement"]] },
+  { nom: "Le rideau d'eau", type: "traversée", d: 16, prof: [.5, .62], son: "rideau", rideau: true, mots: [[7, "On le traverse.", "fr"]] },
+  { nom: "Le silence", type: "silence", d: 16, prof: [.62, .7], son: null, noir: true, mots: [[5, "Même ici, quelqu'un respire.", "fr", null, true]] },
+  { nom: "Les abysses", type: "musique", d: 30, prof: [.7, 1], son: "abysses", mots: [[4, "המים זוכרים", "he", "hébreu · les eaux se souviennent"], [13, "As águas lembram.", "pt", "portugais · les eaux se souviennent"], [21, "Les eaux se souviennent.", "fr"]] },
+  { nom: "La remontée", type: "musique", d: 28, prof: [1, 0], son: "remontee", mots: [[8, "Et la lumière revient.", "fr"], [17, "La surface.", "fr"]] },
+];
+const PROF_M = 1200; // la profondeur affichée, en mètres
+
+// ------- l'image : l'eau, la lumière qui descend, les ondulations, la lanterne, le plancton -------
+const cv = document.getElementById("eau"), g = cv.getContext("2d");
+let W = 0, H = 0, R = Math.min(2, window.devicePixelRatio || 1);
+const taille = () => { W = innerWidth; H = innerHeight; cv.width = W * R; cv.height = H * R; g.setTransform(R, 0, 0, R, 0, 0); };
+addEventListener("resize", taille); taille();
+const P = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: .5 + Math.random() * 1.8, v: .004 + Math.random() * .012, o: Math.random() }));
+const mix = (a, b, t) => a + (b - a) * t;
+const teinte = (p) => { // couleur du fond selon la profondeur
+  const haut = [[120, 196, 232], [24, 104, 160], [6, 40, 78], [2, 8, 22], [1, 3, 9]];
+  const f = Math.min(.999, p) * (haut.length - 1), i = Math.floor(f), t = f - i;
+  return haut[i].map((c, k) => Math.round(mix(c, haut[i + 1][k], t)));
+};
+let lant = { x: .5, y: .5 }, pointe = null;
+addEventListener("pointermove", (e) => { pointe = { x: e.clientX / W, y: e.clientY / H }; });
+function dessin(now, etat) {
+  const p = etat.prof, t = now / 1000;
+  const [r1, g1, b1] = teinte(Math.max(0, p - .06)), [r2, g2, b2] = teinte(Math.min(1, p + .1));
+  const fond = g.createLinearGradient(0, 0, 0, H);
+  fond.addColorStop(0, `rgb(${r1},${g1},${b1})`); fond.addColorStop(1, `rgb(${r2},${g2},${b2})`);
+  g.fillStyle = fond; g.fillRect(0, 0, W, H);
+  // les ondulations : des bandes de lumière qui bougent comme à travers l'eau (fortes près de la surface)
+  const caus = Math.max(0, 1 - p * 1.6);
+  if (caus > .02) {
+    g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = .07 * caus;
+    for (let i = 0; i < 14; i++) {
+      g.beginPath();
+      for (let x = 0; x <= W; x += 16) {
+        const y = (i / 14) * H + Math.sin(x * .012 + t * .8 + i) * 18 + Math.sin(x * .03 - t * 1.3 + i * 2) * 8;
+        x ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.lineWidth = 10 + (i % 3) * 8; g.strokeStyle = "rgb(200,240,255)"; g.stroke();
+    }
+    g.restore();
+    // les rais qui tombent de la surface
+    g.save(); g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 6; i++) {
+      const x = W * (.1 + i * .16) + Math.sin(t * .3 + i) * 40;
+      const gr = g.createLinearGradient(x, 0, x + 80, H * .9);
+      gr.addColorStop(0, `rgba(190,235,255,${.12 * caus})`); gr.addColorStop(1, "rgba(190,235,255,0)");
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x - 20, 0); g.lineTo(x + 30, 0); g.lineTo(x + 160, H); g.lineTo(x + 60, H); g.fill();
+    }
+    g.restore();
+  }
+  // le plancton : des points qui montent doucement (plus visibles en profondeur, comme des lucioles)
+  g.save(); g.globalCompositeOperation = "lighter";
+  P.forEach((q) => {
+    q.y -= q.v * .016 * (etat.pause ? 0 : 1); if (q.y < -.02) { q.y = 1.02; q.x = Math.random(); }
+    const a = (.15 + .5 * p) * (.5 + .5 * Math.sin(t * 2 + q.o * 9));
+    g.fillStyle = `rgba(160,230,255,${a})`; g.beginPath(); g.arc(q.x * W + Math.sin(t + q.o * 6) * 6, q.y * H, q.r, 0, 7); g.fill();
+  });
+  g.restore();
+  // la barque, à la surface (mouvement 2)
+  if (etat.barque > 0) {
+    const bx = mix(-.2, 1.2, etat.barque) * W, by = H * .08 + Math.sin(t * 1.4) * 3;
+    g.save(); g.fillStyle = "rgba(2,10,20,.85)"; g.beginPath();
+    g.moveTo(bx - 70, by); g.quadraticCurveTo(bx, by + 26, bx + 70, by); g.lineTo(bx + 55, by - 4); g.lineTo(bx - 55, by - 4); g.fill();
+    g.fillRect(bx + 18, by - 46, 2, 42);
+    const lh = g.createRadialGradient(bx + 19, by - 48, 0, bx + 19, by - 48, 26);
+    lh.addColorStop(0, "rgba(255,220,160,.95)"); lh.addColorStop(.25, "rgba(255,200,120,.4)"); lh.addColorStop(1, "rgba(255,200,120,0)");
+    g.fillStyle = lh; g.beginPath(); g.arc(bx + 19, by - 48, 26, 0, 7); g.fill();
+    g.restore();
+  }
+  // la lanterne : un halo qui cherche dans le noir (suit le doigt ou la souris, sinon erre seule)
+  const seuil = Math.max(0, (p - .25) / .75);
+  if (seuil > 0) {
+    const cible = pointe || { x: .5 + Math.sin(t * .23) * .28, y: .55 + Math.sin(t * .31) * .2 };
+    lant.x = mix(lant.x, cible.x, .03); lant.y = mix(lant.y, cible.y, .03);
+    g.save(); g.fillStyle = `rgba(0,0,0,${.55 * seuil})`; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = "destination-out";
+    const rr = Math.max(W, H) * .22;
+    const h = g.createRadialGradient(lant.x * W, lant.y * H, 0, lant.x * W, lant.y * H, rr);
+    h.addColorStop(0, `rgba(0,0,0,${.9 * seuil})`); h.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = h; g.fillRect(0, 0, W, H); g.restore();
+    g.save(); g.globalCompositeOperation = "lighter";
+    const c = g.createRadialGradient(lant.x * W, lant.y * H, 0, lant.x * W, lant.y * H, rr * .5);
+    c.addColorStop(0, `rgba(255,214,150,${.32 * seuil})`); c.addColorStop(1, "rgba(255,214,150,0)");
+    g.fillStyle = c; g.fillRect(0, 0, W, H); g.restore();
+  }
+  // le rideau d'eau : une nappe claire qui descend et qu'on traverse
+  if (etat.rideau > 0 && etat.rideau < 1) {
+    const y = etat.rideau * H * 1.4 - H * .2;
+    const gr = g.createLinearGradient(0, y - 140, 0, y + 40);
+    gr.addColorStop(0, "rgba(200,240,255,0)"); gr.addColorStop(.8, "rgba(200,240,255,.35)"); gr.addColorStop(1, "rgba(255,255,255,.6)");
+    g.fillStyle = gr; g.fillRect(0, y - 140, W, 180);
+    for (let x = 0; x < W; x += 7) { g.fillStyle = "rgba(230,250,255,.25)"; g.fillRect(x, 0, 1, y + Math.sin(x * .3 + t * 9) * 12); }
+  }
+  // le silence : tout s'éteint
+  if (etat.noir > 0) { g.fillStyle = `rgba(0,0,0,${etat.noir})`; g.fillRect(0, 0, W, H); }
+}
+
+// ------- le son (synthèse pour le prototype : des notes de piano, une nappe grave, le bruit de l'eau) -------
+let AC = null, MAIN = null, EAU = null, BUS = null; // BUS : le mouvement en cours (on le coupe en passant au suivant)
+function audio() {
+  if (AC) return; AC = new (window.AudioContext || window.webkitAudioContext)();
+  MAIN = AC.createGain(); MAIN.gain.value = .8;
+  const rev = AC.createConvolver(); const L = AC.sampleRate * 3.2, ir = AC.createBuffer(2, L, AC.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.6); }
+  rev.buffer = ir; const sec = AC.createGain(); sec.gain.value = .55;
+  MAIN.connect(AC.destination); MAIN.connect(rev); rev.connect(sec); sec.connect(AC.destination);
+  // l'eau : un bruit filtré, très bas, toujours là (plus sourd en profondeur)
+  const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), nd = nb.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const src = AC.createBufferSource(); src.buffer = nb; src.loop = true;
+  const f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+  const gn = AC.createGain(); gn.gain.value = .05; src.connect(f); f.connect(gn); gn.connect(AC.destination); src.start();
+  EAU = { f, gn };
+}
+const note = (hz, quand, dur = 2.4, vol = .16) => {
+  const o = AC.createOscillator(), o2 = AC.createOscillator(), gg = AC.createGain();
+  o.type = "sine"; o2.type = "triangle"; o.frequency.value = hz; o2.frequency.value = hz * 2.001;
+  const g2 = AC.createGain(); g2.gain.value = .25; o2.connect(g2); g2.connect(gg); o.connect(gg); gg.connect(BUS || MAIN);
+  gg.gain.setValueAtTime(0, quand); gg.gain.linearRampToValueAtTime(vol, quand + .01); gg.gain.exponentialRampToValueAtTime(.0008, quand + dur);
+  o.start(quand); o2.start(quand); o.stop(quand + dur + .1); o2.stop(quand + dur + .1);
+};
+const nappe = (hz, quand, dur, vol = .05) => {
+  const o = AC.createOscillator(), gg = AC.createGain(), f = AC.createBiquadFilter();
+  o.type = "sawtooth"; o.frequency.value = hz; f.type = "lowpass"; f.frequency.value = 340;
+  o.connect(f); f.connect(gg); gg.connect(BUS || MAIN);
+  gg.gain.setValueAtTime(0, quand); gg.gain.linearRampToValueAtTime(vol, quand + 4); gg.gain.linearRampToValueAtTime(0, quand + dur);
+  o.start(quand); o.stop(quand + dur + .1); return o;
+};
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const PHRASE = { // des phrases de piano : notes MIDI, en temps
+  piano: [64, 67, 71, 74, 71, 67, 62, 66, 69, 74, 69, 66, 60, 64, 67, 71],
+  descente: [76, 74, 71, 69, 67, 64, 62, 59, 57, 55, 52, 50],
+  abysses: [40, 47, 52, 55, 47, 52],
+  remontee: [48, 52, 55, 60, 62, 64, 67, 72, 74, 76, 79, 84],
+};
+let planif = [];
+function jouerSon(m, de = 0) {
+  planif = [];
+  if (!AC) return;
+  if (BUS) { const b = BUS; b.gain.setTargetAtTime(0, AC.currentTime, .4); setTimeout(() => b.disconnect(), 3000); }
+  BUS = AC.createGain(); BUS.connect(MAIN);
+  if (!m.son) return;
+  const t0 = AC.currentTime + .05, reste = m.d - de;
+  if (m.son === "piano") { const L = PHRASE.piano; for (let i = 0, t = 0; t < reste - 2; i++, t += 1.5) note(hz(L[i % L.length]), t0 + t, 3); }
+  if (m.son === "descente") { const L = PHRASE.descente; for (let i = 0, t = 0; t < reste - 2; i++, t += 2) note(hz(L[i % L.length]), t0 + t, 3.4, .13); planif.push(nappe(hz(38), t0, reste)); }
+  if (m.son === "rideau") { planif.push(nappe(hz(43), t0, reste, .07)); for (let t = 0; t < reste; t += .19) note(hz(84 + Math.floor(Math.random() * 12)), t0 + t, .5, .025); }
+  if (m.son === "abysses") { planif.push(nappe(hz(28), t0, reste, .09), nappe(hz(35), t0 + 3, reste - 3, .05)); const L = PHRASE.abysses; for (let i = 0, t = 2; t < reste - 3; i++, t += 4.5) note(hz(L[i % L.length] + 12), t0 + t, 5, .1); }
+  if (m.son === "remontee") { const L = PHRASE.remontee; for (let i = 0, t = 0; t < reste - 2; i++, t += 2.2 - Math.min(1.2, i * .08)) note(hz(L[Math.min(i, L.length - 1)] + (i >= L.length ? 12 * ((i - L.length) % 2) : 0)), t0 + t, 3, .14); }
+}
+
+// ------- le déroulé -------
+const $ = (id) => document.getElementById(id);
+const pl = $("pl"), mots = $("mots");
+let etat = null, raf = 0, calmeT = 0;
+const total = MVT.reduce((n, m) => n + m.d, 0);
+function demarrer() {
+  audio(); AC.resume();
+  etat = { i: 0, t: 0, prof: 0, barque: 0, rideau: 0, noir: 0, pause: false, dits: new Set(), last: performance.now() };
+  $("debut").style.display = "none"; $("fin").style.display = "none"; mots.innerHTML = "";
+  entrer(0);
+}
+function entrer(i) {
+  etat.i = i; etat.t = 0; etat.dits = new Set();
+  [...mots.children].forEach((x) => { x.classList.add("part"); setTimeout(() => x.remove(), 1600); });
+  const m = MVT[i];
+  $("mvt").innerHTML = `MOUVEMENT ${i + 1} / ${MVT.length} · ${m.type.toUpperCase()}<b>${m.nom}</b>`;
+  jouerSon(m);
+}
+function dire([quand, txt, langue, trad, seule]) {
+  const p = document.createElement("p"); p.className = "mot" + (seule ? " seule" : ""); p.lang = langue; if (langue === "he") p.dir = "rtl";
+  p.textContent = txt; if (trad) { const s = document.createElement("small"); s.textContent = trad.toUpperCase(); s.dir = "ltr"; p.appendChild(s); }
+  mots.appendChild(p); requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("vu")));
+  while (mots.children.length > 3) mots.firstChild.remove();
+}
+function finir() {
+  cancelAnimationFrame(raf); raf = 0; jouerSon({});
+  if (EAU) EAU.gn.gain.setTargetAtTime(.02, AC.currentTime, 1);
+  [...mots.children].forEach((x) => x.remove());
+  $("fin").style.display = "grid";
+}
+function boucle(now) {
+  raf = requestAnimationFrame(boucle);
+  if (!etat) return;
+  const dt = Math.min(.1, (now - etat.last) / 1000); etat.last = now;
+  if (!etat.pause) etat.t += dt;
+  const m = MVT[etat.i], k = Math.min(1, etat.t / m.d);
+  const ease = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  etat.prof = mix(m.prof[0], m.prof[1], ease);
+  etat.barque = m.barque ? Math.min(1, etat.t / (m.d * .9)) : 0;
+  etat.rideau = m.rideau ? k : 0;
+  etat.noir = m.noir ? Math.min(.96, etat.t / 2) * (k > .9 ? (1 - k) * 10 : 1) : 0;
+  if (EAU) { EAU.f.frequency.setTargetAtTime(mix(1400, 180, etat.prof), AC.currentTime, .5); EAU.gn.gain.setTargetAtTime(m.noir ? .008 : .05, AC.currentTime, .6); }
+  m.mots.forEach((w, j) => { if (!etat.dits.has(j) && etat.t >= w[0]) { etat.dits.add(j); dire(w); } });
+  $("prof").textContent = `−${Math.round(etat.prof * PROF_M)} M`;
+  if (now - calmeT > 3500) pl.classList.add("calme");
+  dessin(now, etat);
+  if (etat.t >= m.d) { if (etat.i + 1 < MVT.length) entrer(etat.i + 1); else finir(); }
+}
+const reveil = () => { calmeT = performance.now(); pl.classList.remove("calme"); };
+pl.addEventListener("pointermove", reveil); pl.addEventListener("pointerdown", reveil);
+function ouvrirPl() { pl.classList.add("on"); $("debut").style.display = "grid"; $("fin").style.display = "none"; etat = null; if (!raf) raf = requestAnimationFrame(boucle); dessin(performance.now(), { prof: .05, barque: 0, rideau: 0, noir: 0, pause: true }); }
+function fermer() { cancelAnimationFrame(raf); raf = 0; jouerSon({}); if (AC) AC.suspend(); etat = null; pl.classList.remove("on"); }
+const sortir = () => { location.hash = ""; };
+(window.PROTO = window.PROTO || {}).p01 = { open: ouvrirPl, close: fermer };
+$("descendre").onclick = () => { demarrer(); if (!raf) raf = requestAnimationFrame(boucle); reveil(); };
+$("encore").onclick = () => { demarrer(); if (!raf) raf = requestAnimationFrame(boucle); reveil(); };
+$("retour1").onclick = sortir; $("retour2").onclick = sortir; $("sortir").onclick = sortir;
+$("passer").onclick = () => { if (!etat) return; if (etat.i + 1 < MVT.length) entrer(etat.i + 1); else finir(); };
+$("pause").onclick = () => { if (!etat) return; etat.pause = !etat.pause; $("pause").textContent = etat.pause ? "REPRENDRE" : "PAUSE"; if (AC) etat.pause ? AC.suspend() : AC.resume(); };
+addEventListener("keydown", (e) => { if (!pl.classList.contains("on")) return; if (e.key === "Escape") sortir(); if (e.key === " ") { e.preventDefault(); $("pause").click(); } });
+
+})();
+</script>

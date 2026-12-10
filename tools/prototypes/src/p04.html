@@ -1,0 +1,92 @@
+<section id="p04" class="vue" aria-label="P04 · Le Livret">
+<style>
+#p04{position:fixed;inset:0;overflow:auto;background:#17151a;color:#f1ebe0}
+#p04.on{display:block}
+.lv-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 36px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
+.lv-top{width:min(760px,100%);display:flex;justify-content:space-between;align-items:center}
+.lv-btn{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.35);border:1px solid rgba(241,235,224,.28);cursor:pointer;text-decoration:none}
+.lv-btn:disabled{opacity:.35}
+.lv-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.22em;color:#e2453a}
+.lv-livre{position:relative;width:min(380px,86vw);aspect-ratio:3/4.1;perspective:1600px}
+.lv-page{position:absolute;inset:0;transform-origin:left center;transition:transform .8s cubic-bezier(.3,.7,.2,1),box-shadow .8s;background:#f3eee2;color:#141414;box-shadow:0 20px 50px rgba(0,0,0,.55),inset 6px 0 14px -8px rgba(0,0,0,.35);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-family:"Lexend",sans-serif}
+.lv-page.tournee{transform:rotateY(-178deg);box-shadow:none}
+.lv-page::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.012) 0 2px,transparent 2px 4px)}
+.lv-in{position:absolute;inset:7% 8% 9%;display:flex;flex-direction:column}
+.lv-num{position:absolute;bottom:3.5%;left:0;right:0;text-align:center;font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;color:#777}
+.lv-h{margin:0 0 4px;font:400 clamp(16px,5vw,21px)/1.15 "Michroma",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.lv-bande{height:8px;background:#e2453a;margin:6px 0 12px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.lv-p{margin:0 0 10px;font-size:clamp(12px,3.5vw,14px);line-height:1.55}
+.lv-enc{margin:auto 0 0;padding:10px 12px;border:2px solid #141414;font-size:12px;line-height:1.45}
+.lv-enc b{display:block;font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;margin-bottom:4px}
+/* couverture : un manuel d'instructions des années 90 */
+.lv-couv{background:#141416;color:#f3eee2}
+.lv-couv .haut{display:flex;justify-content:space-between;font:700 9px "JetBrains Mono",monospace;letter-spacing:.2em;color:#e2453a}
+.lv-couv .titre{margin:auto 0;text-align:center}
+.lv-couv .titre .s{width:34%;margin:0 auto 14px;aspect-ratio:430/570;color:#f3eee2}
+.lv-couv .titre h2{margin:0;font:400 clamp(22px,7vw,32px)/1.05 "Michroma",sans-serif;letter-spacing:.08em}
+.lv-couv .titre p{margin:8px 0 0;font:700 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:#e2453a}
+.lv-couv .bas{display:flex;justify-content:space-between;align-items:flex-end;border-top:2px solid #e2453a;padding-top:8px;font:700 9px "JetBrains Mono",monospace;letter-spacing:.16em}
+.lv-couv .bas .bc{display:flex;gap:1px;height:20px}.lv-couv .bas .bc i{width:1px;background:#f3eee2}.lv-couv .bas .bc i:nth-child(3n){width:2px}
+.lv-som li{display:flex;gap:6px;font-size:13px;margin:0 0 8px}.lv-som li::after{content:"";flex:1;border-bottom:1px dotted #999;order:1;transform:translateY(-4px)}.lv-som li span{order:2;font-family:"JetBrains Mono",monospace}
+.lv-som{list-style:none;padding:0;margin:8px 0}
+.lv-perso{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;margin:0 0 9px}
+.lv-perso .m{height:44px;display:grid;place-items:center;font:400 18px "Michroma",sans-serif;color:#f3eee2;background:var(--c);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.lv-perso b{display:block;font-size:13px}.lv-perso small{font-size:11.5px;color:#444;line-height:1.35;display:block}
+.lv-pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.lv-pad div{border:2px solid #141414;padding:8px;font-size:12px;line-height:1.35}
+.lv-pad b{display:block;font:700 10px "JetBrains Mono",monospace;letter-spacing:.16em;margin-bottom:4px;color:#e2453a}
+.lv-credits{font-size:12px;line-height:1.7;margin:0;padding:0;list-style:none}.lv-credits li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #bbb}
+.lv-dos{background:#141416;color:#f3eee2}
+.lv-dos .in{position:absolute;inset:8%;display:flex;flex-direction:column;justify-content:space-between}
+.lv-dos .s{width:22%;aspect-ratio:430/570;color:#e2453a;opacity:.9}
+.lv-nav{display:flex;gap:10px;align-items:center}
+.lv-aide{max-width:44ch;text-align:center;color:rgba(241,235,224,.65);font-size:13px;line-height:1.5;margin:0}
+</style>
+<div class="lv-wrap">
+  <div class="lv-top"><a class="lv-btn" href="#">‹ PROTOTYPES</a><span class="lv-k">P04 · LE LIVRET</span></div>
+  <div class="lv-livre" id="lv-livre"></div>
+  <div class="lv-nav"><button class="lv-btn" type="button" id="lv-av">‹ PAGE</button><span class="lv-k" id="lv-n" style="color:#f1ebe0"></span><button class="lv-btn" type="button" id="lv-ap">PAGE ›</button></div>
+  <p class="lv-aide">Touche la moitié droite du livret pour tourner la page, la gauche pour revenir. Ici le livret de la Station elle-même ; pour une œuvre, l'artiste remplit les mêmes pages (l'histoire, les personnages, les commandes de son monde, les crédits).</p>
+</div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id);
+const bc = Array.from({ length: 30 }, () => "<i></i>").join("");
+const sceau = (c) => `<div class="s">${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: c, eyes: "currentColor" })}</div>`;
+const PAGES = [
+  `<div class="lv-in lv-couv-in"><div class="haut"><span>MANUEL D'INSTRUCTIONS</span><span>SN-001</span></div>
+    <div class="titre">${sceau("#141416")}<h2>STATION<br>NEXUS</h2><p>LÀ OÙ L'ART PREND VIE</p></div>
+    <div class="bas"><span>POUR 1 VISITEUR OU PLUS<br>FR · VERSION 1.33</span><span class="bc">${bc}</span></div></div>`,
+  `<div class="lv-in"><h3 class="lv-h">Sommaire</h3><div class="lv-bande"></div>
+    <ul class="lv-som"><li>Avertissement<span>02</span></li><li>L'histoire<span>03</span></li><li>Les personnages<span>04</span></li><li>Les commandes<span>05</span></li><li>Crédits<span>06</span></li></ul>
+    <div class="lv-enc"><b>AVERTISSEMENT</b>Lis ce manuel avant d'entrer. Garde-le : il ne sert à rien, et c'est pour ça qu'on l'aime.</div></div>`,
+  `<div class="lv-in"><h3 class="lv-h">L'histoire</h3><div class="lv-bande"></div>
+    <p class="lv-p">Chaque artiste a sa Station : un lieu où ses œuvres vivent, toute l'année.</p>
+    <p class="lv-p">Mais l'Ordre du Black Gate veut reprendre les Stations et n'y laisser qu'une seule Œuvre Grise. Plus une Station est vivante, soutenue et recommandée, moins il a de prise.</p>
+    <p class="lv-p">Cinq gardiennes veillent. On les appelle l'Équipe Nexus.</p>
+    <div class="lv-enc"><b>ASTUCE</b>Créer, c'est la seule arme qui marche contre Silence.</div></div>`,
+  `<div class="lv-in"><h3 class="lv-h">Les personnages</h3><div class="lv-bande"></div>
+    ${[["S", "#c0302f", "Sayuri Tesla", "Sécurité et tour de contrôle. Brève, protectrice."], ["R", "#3b8fd9", "Rei Tesla", "L'Atelier. Sa sœur cadette, très compétente."], ["É", "#6a8f5a", "Élise Maren", "Le Nexus Shop. Douce, ne presse jamais."], ["I", "#7a5a9e", "Inès Kjoran", "La Station publique. La conservatrice."], ["M", "#d9773b", "Mina Akami", "Le Marketplace. Pétillante, taquine."]].map(([m, c, n, d]) => `<div class="lv-perso"><span class="m" style="--c:${c}">${m}</span><span><b>${n}</b><small>${d}</small></span></div>`).join("")}
+    <p class="lv-p" style="font-size:11px;color:#666;margin-top:auto">Les portraits de l'artiste (ou un calque) remplaceront les initiales.</p></div>`,
+  `<div class="lv-in"><h3 class="lv-h">Les commandes</h3><div class="lv-bande"></div>
+    <div class="lv-pad"><div><b>TOUCHER</b>Ouvrir une œuvre, parler à l'Équipe.</div><div><b>GLISSER</b>Tourner une page, changer de monde.</div><div><b>DOUBLE TOUCHER</b>Retourner une carte, garder un mot.</div><div><b>ÉCHAP</b>Réduire le lecteur : la musique continue.</div></div>
+    <div class="lv-enc"><b>COMBO SECRET</b>Il en existe un. Ce manuel ne le dira pas.</div></div>`,
+  `<div class="lv-in"><h3 class="lv-h">Crédits</h3><div class="lv-bande"></div>
+    <ul class="lv-credits"><li><span>Création</span><b>Brichel</b></li><li><span>Portraits de l'Équipe</span><b>Fritzenko</b></li><li><span>Musiques de la Station</span><b>JJ99 · Digx7</b></li><li><span>Effets sonores</span><b>Atelier Magicae</b></li><li><span>Emblème</span><b>Bunny, des Sentinelles</b></li></ul>
+    <div class="lv-enc"><b>MERCI</b>À toi d'avoir lu jusqu'ici.</div></div>`,
+  `<div class="in"><span style="font:700 9px JetBrains Mono,monospace;letter-spacing:.2em;color:#e2453a">STATION NEXUS · SN-001</span>
+    <p style="margin:0;font:400 14px/1.5 Lexend,sans-serif;color:#cfc8bb">Ce livret accompagne la Station. Il se garde, se prête, se collectionne.</p>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">${sceau("#141416")}<span style="display:flex;gap:1px;height:30px">${bc.replace(/<i>/g, '<i style="width:1px;background:#f3eee2;display:block">')}</span></div></div>`,
+];
+const livre = $("lv-livre");
+PAGES.forEach((h, i) => { const p = document.createElement("div"); p.className = "lv-page" + (i === 0 ? " lv-couv" : i === PAGES.length - 1 ? " lv-dos" : ""); p.style.zIndex = PAGES.length - i; p.innerHTML = h + (i && i < PAGES.length - 1 ? `<span class="lv-num">— ${String(i + 1).padStart(2, "0")} —</span>` : ""); livre.appendChild(p); });
+let cur = 0; const pages = [...livre.children];
+const maj = () => { pages.forEach((p, i) => { p.classList.toggle("tournee", i < cur); p.style.zIndex = i < cur ? i : PAGES.length - i; }); $("lv-n").textContent = `${cur + 1} / ${PAGES.length}`; $("lv-av").disabled = cur === 0; $("lv-ap").disabled = cur === PAGES.length - 1; };
+const aller = (d) => { cur = Math.max(0, Math.min(PAGES.length - 1, cur + d)); maj(); };
+$("lv-av").onclick = () => aller(-1); $("lv-ap").onclick = () => aller(1);
+livre.addEventListener("click", (e) => { const r = livre.getBoundingClientRect(); aller(e.clientX - r.left > r.width / 2 ? 1 : -1); });
+maj();
+(window.PROTO = window.PROTO || {}).p04 = { open() { $("p04").classList.add("on"); }, close() { $("p04").classList.remove("on"); } };
+})();
+</script>
+</section>

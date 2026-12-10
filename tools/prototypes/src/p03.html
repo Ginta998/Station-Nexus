@@ -1,0 +1,95 @@
+<section id="p03" class="vue" aria-label="P03 · La Carte">
+<style>
+#p03{position:fixed;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#1b1830,#07070b 70%);color:#f1ebe0}
+#p03.on{display:block}
+.ct-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:18px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
+.ct-top{width:min(760px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ct-btn{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.35);border:1px solid rgba(241,235,224,.28);cursor:pointer;text-decoration:none}
+.ct-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.22em;color:#c9a7ff}
+.ct-seg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ct-seg button{min-height:38px;padding:8px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.75);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer}
+.ct-seg button.on{color:#0b0b0f;background:#c9a7ff;border-color:#c9a7ff}
+.ct-scene{perspective:1100px;padding:10px}
+.ct-card{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;--a:#e2453a;position:relative;width:min(300px,74vw);aspect-ratio:63/88;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1);cursor:grab;touch-action:none}
+.ct-card.tourne{transform:rotateX(var(--rx)) rotateY(calc(var(--ry) + 180deg))}
+.ct-card.vif{transition:transform .08s linear}
+.ct-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:3px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.ct-recto{background:#0e0e12;color:#f1ebe0;display:flex;flex-direction:column;padding:7%;box-sizing:border-box;gap:4%;border:1px solid rgba(255,255,255,.15)}
+.ct-verso{transform:rotateY(180deg);background:#0b0b0f;display:grid;place-items:center}
+.ct-tete{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:400 clamp(12px,4.4vw,16px)/1.1 "Michroma",sans-serif;letter-spacing:.03em}
+.ct-tete small{font:700 9px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--a);white-space:nowrap}
+.ct-art{position:relative;flex:1 1 48%;min-height:0;background:linear-gradient(150deg,color-mix(in srgb,var(--a) 70%,#000),#101016 75%);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));display:grid;place-items:center;overflow:hidden}
+.ct-art b{font:400 clamp(70px,24vw,110px)/1 serif;color:rgba(255,255,255,.88);text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.ct-art span{position:absolute;left:8px;bottom:7px;font:700 8px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(255,255,255,.75);border:1px dashed rgba(255,255,255,.5);padding:3px 5px}
+.ct-type{display:flex;justify-content:space-between;font:700 9px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.75);border-top:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15);padding:4px 0}
+.ct-txt{font:italic 400 clamp(12px,3.8vw,14px)/1.35 "Cormorant Garamond",serif;color:rgba(241,235,224,.9);margin:0}
+.ct-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font:700 8px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.6);text-align:center}
+.ct-stats b{display:block;font:400 13px "Michroma",sans-serif;color:#fff;letter-spacing:0;margin-top:2px}
+.ct-pied{display:flex;justify-content:space-between;align-items:center;margin-top:auto;font:700 8px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.65)}
+.ct-pied .bc{display:flex;gap:1px;height:12px}.ct-pied .bc i{width:1px;background:rgba(241,235,224,.7)}.ct-pied .bc i:nth-child(3n){width:2px}
+.ct-sceau{width:16px;height:21px;color:var(--a);opacity:.85}
+.ct-holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:0;background:repeating-linear-gradient(115deg,#ff8fb1 0%,#ffd58a 8%,#9ff0c8 16%,#8fd3ff 24%,#c9a7ff 32%,#ff8fb1 40%);background-size:300% 300%;background-position:var(--mx) var(--my);transition:opacity .4s}
+.ct-holo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),transparent 45%);mix-blend-mode:overlay}
+.ct-card.holo .ct-holo{opacity:.55}
+.ct-card.rare .ct-recto{border-color:color-mix(in srgb,var(--a) 70%,#fff)}
+.ct-card.rare .ct-tete small::before{content:"★ "}
+.ct-card.bichro .ct-recto{background:#f1ebe0;color:#14141a}
+.ct-card.bichro .ct-art{background:var(--a)}.ct-card.bichro .ct-art b{color:#14141a;text-shadow:none;mix-blend-mode:multiply}
+.ct-card.bichro .ct-type,.ct-card.bichro .ct-pied,.ct-card.bichro .ct-stats{color:#14141a;border-color:rgba(0,0,0,.25)}.ct-card.bichro .ct-stats b{color:#14141a}
+.ct-card.bichro .ct-txt{color:#14141a}.ct-card.bichro .ct-pied .bc i{background:#14141a}
+.ct-dos{position:relative;width:100%;height:100%;display:grid;place-items:center;background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 6px,transparent 6px 12px),radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--a) 22%,#0b0b0f),#0b0b0f 70%)}
+.ct-dos .s{width:34%;aspect-ratio:430/570;color:color-mix(in srgb,var(--a) 75%,#fff);opacity:.9}
+.ct-dos p{position:absolute;bottom:9%;left:0;right:0;text-align:center;margin:0;font:400 10px "Michroma",sans-serif;letter-spacing:.3em;color:rgba(241,235,224,.75)}
+.ct-dos .cadre{position:absolute;inset:5%;border:1px solid rgba(241,235,224,.18)}
+.ct-aide{max-width:44ch;text-align:center;color:rgba(241,235,224,.65);font-size:13px;line-height:1.5;margin:0}
+</style>
+<div class="ct-wrap">
+  <div class="ct-top"><a class="ct-btn" href="#">‹ PROTOTYPES</a><span class="ct-k">P03 · LA CARTE</span></div>
+  <div class="ct-seg" id="ct-sujet"><button type="button" data-v="oeuvre" class="on">UNE ŒUVRE</button><button type="button" data-v="perso">UN PERSONNAGE</button></div>
+  <div class="ct-seg" id="ct-fini"><button type="button" data-v="" class="on">COMMUNE</button><button type="button" data-v="rare">RARE</button><button type="button" data-v="holo">HOLO</button><button type="button" data-v="bichro">BICHROMIE</button></div>
+  <div class="ct-scene"><div class="ct-card" id="ct-card">
+    <div class="ct-face ct-recto" id="ct-recto"></div>
+    <div class="ct-face ct-verso"><div class="ct-dos"><span class="cadre"></span><span class="s" id="ct-dos-s"></span><p>STATION NEXUS</p></div></div>
+    <div class="ct-holo ct-face" aria-hidden="true"></div>
+  </div></div>
+  <div class="ct-seg"><button type="button" id="ct-flip">RETOURNER</button></div>
+  <p class="ct-aide">Incline la carte avec le doigt ou la souris : le reflet suit. Touche « Retourner » pour voir le dos. L'image est une place pour l'illustration de l'artiste (aucun dessin d'IA) : ici, le kanji de l'œuvre la remplace.</p>
+</div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), card = $("ct-card");
+const SUJETS = {
+  oeuvre: { nom: "Born X Burn", code: "SN-001", a: "#e2453a", kanji: "炎", type: ["ŒUVRE · BD", "TOME 1"], txt: "« L'image de l'œuvre viendra ici. » Une carte par œuvre : celle qu'on reçoit en l'achetant.", stats: [["CHAPITRES", "12"], ["SORTIE", "2026"], ["MONDE", "USF"]], tirage: "N° 0042 / 500" },
+  perso: { nom: "Sayuri Tesla", code: "ÉQ-01", a: "#e2453a", kanji: "守", type: ["PERSONNAGE · ÉQUIPE NEXUS", "SÉCURITÉ"], txt: "Brève, précise, protectrice. Elle dit toujours bonjour d'abord.", stats: [["DOMAINE", "TOUR"], ["SŒUR", "REI"], ["VOIX", "TU"]], tirage: "N° 0007 / 200" },
+};
+let sujet = "oeuvre", fini = "";
+const bc = Array.from({ length: 22 }, () => "<i></i>").join("");
+function rendre() {
+  const S = SUJETS[sujet]; card.style.setProperty("--a", S.a);
+  card.className = "ct-card " + fini;
+  $("ct-recto").innerHTML = `<div class="ct-tete"><span>${S.nom}</span><small>${S.code}</small></div>
+    <div class="ct-art"><b>${S.kanji}</b><span>CALQUE · IMAGE DE L'ARTISTE</span></div>
+    <div class="ct-type"><span>${S.type[0]}</span><span>${S.type[1]}</span></div>
+    <p class="ct-txt"></p>
+    <div class="ct-stats">${S.stats.map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join("")}</div>
+    <div class="ct-pied"><span>${S.tirage}</span><span class="bc">${bc}</span><span class="ct-sceau">${bunnySvg({ body: "currentColor" })}</span></div>`;
+  $("ct-recto").querySelector(".ct-txt").textContent = S.txt;
+}
+$("ct-dos-s").innerHTML = bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.25)", visor: "#0b0b0f", eyes: "currentColor" });
+const seg = (id, f) => $(id).querySelectorAll("button").forEach((b) => (b.onclick = () => { $(id).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); f(b.dataset.v); rendre(); }));
+seg("ct-sujet", (v) => (sujet = v)); seg("ct-fini", (v) => (fini = v));
+let tourne = false;
+$("ct-flip").onclick = () => { tourne = !tourne; card.classList.toggle("tourne", tourne); };
+// l'inclinaison : le doigt ou la souris penchent la carte, le reflet suit
+const incliner = (x, y) => { const r = card.getBoundingClientRect(); const px = Math.max(0, Math.min(1, (x - r.left) / r.width)), py = Math.max(0, Math.min(1, (y - r.top) / r.height));
+  card.style.setProperty("--ry", `${(px - .5) * 30}deg`); card.style.setProperty("--rx", `${(.5 - py) * 24}deg`); card.style.setProperty("--mx", `${px * 100}%`); card.style.setProperty("--my", `${py * 100}%`); };
+const repos = () => { card.classList.remove("vif"); card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); };
+card.addEventListener("pointermove", (e) => { card.classList.add("vif"); incliner(e.clientX, e.clientY); });
+card.addEventListener("pointerdown", (e) => { try { card.setPointerCapture(e.pointerId); } catch (_) {} card.classList.add("vif"); incliner(e.clientX, e.clientY); });
+card.addEventListener("pointerup", repos); card.addEventListener("pointerleave", repos);
+let t0 = 0; card.addEventListener("click", () => { const n = Date.now(); if (n - t0 < 320) $("ct-flip").click(); t0 = n; });
+rendre();
+(window.PROTO = window.PROTO || {}).p03 = { open() { $("p03").classList.add("on"); }, close() { $("p03").classList.remove("on"); } };
+})();
+</script>
+</section>

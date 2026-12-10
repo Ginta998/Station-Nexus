@@ -1,0 +1,55 @@
+<title>Prototypes Nexus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Lexend:wght@300;400;600&family=JetBrains+Mono:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap">
+<style>
+:root{--bg:#050608;--ink:#f1ebe0;--mute:rgba(241,235,224,.62);--acc:#4fb6e8;color-scheme:dark}
+html,body{background:var(--bg);color:var(--ink);margin:0;height:100%;overflow:hidden;font-family:"Lexend",system-ui,sans-serif}
+button{font:inherit;color:inherit}
+/* ---- le hub des prototypes ---- */
+#hub{position:fixed;inset:0;overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 40px max(18px,env(safe-area-inset-left,0px))}
+#hub .k{font:700 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.22em;color:#e2453a;margin:0}
+#hub h1{font:400 clamp(26px,6vw,44px)/1.1 "Michroma",sans-serif;margin:8px 0 10px;letter-spacing:.04em}
+#hub .lead{max-width:60ch;color:var(--mute);line-height:1.6;margin:0 0 26px}
+.protos{display:grid;gap:12px;width:min(680px,100%)}
+.proto{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;padding:14px;text-align:left;color:inherit;text-decoration:none;background:linear-gradient(120deg,color-mix(in srgb,var(--c,#4fb6e8) 22%,#05070b),#05070b 70%);border:1px solid color-mix(in srgb,var(--c,#4fb6e8) 50%,transparent);cursor:pointer;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.proto .code{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c,#4fb6e8);margin-bottom:4px}
+.proto .v{aspect-ratio:1;background:var(--v);position:relative;overflow:hidden;display:grid;place-items:center;font:400 13px "Michroma",sans-serif;letter-spacing:.3em}
+.proto em{color:var(--c,#4fb6e8)!important}
+.proto b{display:block;font:400 18px "Michroma",sans-serif;letter-spacing:.04em;margin-bottom:6px}
+.proto small{display:block;color:var(--mute);font-size:14px;line-height:1.5}
+.proto em{display:inline-block;margin-top:10px;font:700 11px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.16em;color:var(--acc)}
+.note{max-width:62ch;margin-top:26px;padding:14px 16px;border-left:3px solid #e2453a;background:rgba(255,255,255,.03);color:var(--mute);font-size:14px;line-height:1.6}
+@media (max-width:520px){.proto{grid-template-columns:84px minmax(0,1fr)}}
+
+/* ---- la Plongée ---- */
+.vue{display:none}
+#pl{position:fixed;inset:0;display:none;background:#02040a;overflow:hidden;cursor:default}
+#pl.on{display:block}
+#eau{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;z-index:5;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:rgba(241,235,224,.6);transition:opacity 1.2s}
+.hud.haut{top:calc(14px + env(safe-area-inset-top,0px))}
+.hud.bas{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.hud button{min-height:40px;padding:8px 12px;background:rgba(0,0,0,.35);border:1px solid rgba(241,235,224,.25);letter-spacing:.14em;font:700 11px "JetBrains Mono",monospace;cursor:pointer}
+#prof{font-variant-numeric:tabular-nums}
+#mvt b{display:block;color:var(--ink);font:400 13px "Michroma",sans-serif;letter-spacing:.12em;margin-top:4px}
+#pl.calme .hud{opacity:.12}#pl.calme .hud:hover{opacity:1}
+#mots{position:absolute;z-index:4;left:50%;top:44%;transform:translate(-50%,-50%);width:min(760px,calc(100% - 40px));text-align:center;pointer-events:none}
+.mot{margin:0 0 .5em;font:italic 400 clamp(24px,5.4vw,46px)/1.25 "Cormorant Garamond",serif;color:#eaf6ff;text-shadow:0 0 24px rgba(120,200,255,.45);opacity:0;transform:translateY(10px);filter:blur(6px);transition:opacity 1.6s,transform 1.6s,filter 1.6s}
+.mot.vu{opacity:1;transform:none;filter:none}
+.mot.part{opacity:0;filter:blur(8px);transform:translateY(-12px)}
+.mot small{display:block;margin-top:.35em;font:700 10px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.3em;color:rgba(234,246,255,.5)}
+.mot[dir=rtl]{font-family:"Cormorant Garamond","Noto Serif Hebrew",serif}
+.mot.seule{font-style:normal;font-size:clamp(20px,4.4vw,34px);color:#fff;text-shadow:none}
+#debut,#fin{position:absolute;z-index:6;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,rgba(20,70,110,.55),#02040a 70%)}
+#fin{display:none;background:radial-gradient(ellipse at 50% 20%,rgba(160,215,245,.55),rgba(10,40,70,.9) 70%)}
+#debut .k,#fin .k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.26em;color:#8fd3f5;margin:0 0 14px}
+#debut h2,#fin h2{font:400 clamp(44px,13vw,96px)/1 "Michroma",sans-serif;letter-spacing:.2em;margin:0 0 14px;color:#dff3ff}
+#fin h2{font-size:clamp(26px,7vw,48px);letter-spacing:.06em}
+#debut p,#fin p{max-width:44ch;margin:0 auto 22px;color:rgba(223,243,255,.75);line-height:1.6}
+.go{min-height:48px;padding:14px 26px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.2em;color:#02040a;background:#8fd3f5;border:0;cursor:pointer;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.go.ghost{background:transparent;color:#dff3ff;border:1px solid rgba(223,243,255,.5)}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#fin .salle{margin-top:18px;font-size:13px;color:rgba(223,243,255,.65)}
+@media (prefers-reduced-motion:reduce){.mot{transition:opacity .4s}}
+</style>
