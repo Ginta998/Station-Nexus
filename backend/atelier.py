@@ -535,7 +535,8 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         if not re.fullmatch(r"[a-z0-9-]{2,24}", mod):
             raise HTTPException(404, "Artefact inconnu")
         raw = await request.body()
-        if len(raw) > 300_000:
+        # le storyboard garde des dessins (calques en images) : plus de place, mais toujours bornée
+        if len(raw) > (4_000_000 if mod == "calques" else 300_000):
             raise HTTPException(413, "Trop de données pour cet artefact")
         try:
             body = json.loads(raw or b"{}")

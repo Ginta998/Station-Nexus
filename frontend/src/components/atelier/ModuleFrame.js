@@ -21,6 +21,7 @@ export const MODULE_PAGES = {
   avantapres: { mod: "avap", dossier: "avantapres", n: "Avant / après" },
   gribouille: { mod: "grib", dossier: "grib", n: "Gribouille du jour" },
   ensemble: { mod: "ensemble", dossier: "ensemble", n: "Détente à plusieurs" },
+  storyboard: { mod: "calques", dossier: "carnet-sb", n: "Storyboard" },
 };
 
 // l'état d'un artefact, réglé par l'admin dans le Nexus Shop (en maintenance, indisponible)

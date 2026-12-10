@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carnet · Station Nexus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+:root{--bg:#f1ebe0;--bg2:#f8f4ec;--bg3:#e5ddce;--ink:#151413;--ink2:#5a564e;--acc:#d42b1e;--acc2:#1f6f8b;--ok:#2f8a4f;--warn:#c47a12;--hair:rgba(14,14,14,.14);--hair2:rgba(14,14,14,.3);--paper:#fbf7ee;--shadow:0 10px 26px rgba(0,0,0,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0c;--bg2:#151518;--bg3:#1e1e23;--ink:#f3eee5;--ink2:#a9a196;--acc:#e8493d;--acc2:#4fb0d0;--ok:#4cc072;--warn:#e7a43c;--hair:rgba(255,255,255,.1);--hair2:rgba(255,255,255,.25);--paper:#f4eedf;--shadow:0 10px 26px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0c;--bg2:#151518;--bg3:#1e1e23;--ink:#f3eee5;--ink2:#a9a196;--acc:#e8493d;--acc2:#4fb0d0;--ok:#4cc072;--warn:#e7a43c;--hair:rgba(255,255,255,.1);--hair2:rgba(255,255,255,.25);--paper:#f4eedf;--shadow:0 10px 26px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1040px;margin:0 auto}
+header.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px 0 14px;border-bottom:1px solid var(--hair2);margin-bottom:18px;flex-wrap:wrap}
+.k{font:700 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.24em;color:var(--acc);margin:0 0 6px;text-transform:uppercase}
+h1{font:400 clamp(30px,6vw,54px)/1 "Archivo Black",Impact,sans-serif;margin:0;text-transform:uppercase;text-wrap:balance}
+h1 span{color:var(--acc)}
+.lead{margin:8px 0 0;max-width:62ch;color:var(--ink2)}
+.essai{font:700 10px/1 "JetBrains Mono",monospace;letter-spacing:.2em;padding:8px 10px;border:1px dashed var(--acc);color:var(--acc);white-space:nowrap}
+h2{font:700 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--ink2);margin:24px 0 8px;text-transform:uppercase}
+h3{font:600 17px/1.3 Inter,sans-serif;margin:0 0 4px}
+.mono{font-family:"JetBrains Mono",monospace}
+.muted{color:var(--ink2)}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{flex:1 1 110px;padding:11px 12px;background:var(--bg2);border:1px solid var(--hair2);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
+.tabs button small{display:block;font:500 10px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--ink2);margin-top:2px}
+.tabs button.on{background:var(--ink);color:var(--bg)}.tabs button.on small{color:var(--bg);opacity:.7}
+.card{background:var(--bg2);border:1px solid var(--hair);padding:16px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 14px;background:var(--acc);color:#fff;border:0;font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.gh{background:none;color:var(--ink);border:1px solid var(--hair2)}
+.btn.sm{padding:7px 10px;font-size:11px}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{padding:7px 11px;background:none;border:1px solid var(--hair2);color:var(--ink);cursor:pointer;font:600 13px Inter,sans-serif}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.f{display:flex;flex-direction:column;gap:4px;font:600 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--ink2);text-transform:uppercase}
+input.in,select.in,textarea.in{width:100%;padding:10px 11px;background:var(--bg);color:var(--ink);border:1px solid var(--hair2);font:400 15px Inter,sans-serif;text-transform:none;letter-spacing:0}
+textarea.in{min-height:90px;resize:vertical;line-height:1.5}
+input.in:focus,select.in:focus,textarea.in:focus,.btn:focus-visible,.chip:focus-visible,.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.tag{display:inline-block;padding:3px 8px;font:700 10px/1.3 "JetBrains Mono",monospace;letter-spacing:.12em;border:1px solid currentColor;text-transform:uppercase}
+.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.acc{color:var(--acc)}.tag.blue{color:var(--acc2)}
+.note{padding:12px 14px;border:1px dashed var(--hair2);font-size:13.5px;color:var(--ink2);line-height:1.5}
+.note b{color:var(--ink)}
+.big{font:400 clamp(28px,5vw,44px)/1 "Archivo Black",Impact,sans-serif}
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--ink2);text-transform:uppercase}
+.poster{aspect-ratio:2/3;background:#222 center/cover no-repeat;box-shadow:var(--shadow)}
+.empty{padding:24px;text-align:center;color:var(--ink2);border:1px dashed var(--hair2)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font:600 13px Inter,sans-serif;box-shadow:var(--shadow);z-index:99;max-width:calc(100vw - 32px)}
+.scrollx{overflow-x:auto}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--hair2);font-size:13px;color:var(--ink2)}
+.foot b{color:var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px}
+@media (max-width:820px){.ed{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--bg3);border:1px solid var(--hair);display:grid;place-items:center;padding:10px;min-height:280px;touch-action:none}
+.sheet{position:relative;max-width:100%;box-shadow:var(--shadow);background:#fff}
+.sheet canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sheet canvas.paper{position:relative}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.tool{width:40px;height:40px;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--hair2);color:var(--ink);cursor:pointer;font-size:18px}
+.tool.on{background:var(--ink);color:var(--bg)}
+.tool svg{width:20px;height:20px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--hair2);cursor:pointer;padding:0}
+.sw.on{outline:2px solid var(--acc);outline-offset:2px}
+.sep{width:1px;height:28px;background:var(--hair2);margin:0 4px}
+.side{display:flex;flex-direction:column;gap:10px}
+.layers{display:flex;flex-direction:column;gap:4px}
+.ly{display:grid;grid-template-columns:28px 44px minmax(0,1fr) 28px;gap:6px;align-items:center;padding:6px;background:var(--bg);border:1px solid var(--hair);cursor:pointer}
+.ly.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.ly canvas{width:44px;height:33px;background:#fff;border:1px solid var(--hair);display:block}
+.ly input{width:100%;background:none;border:0;color:var(--ink);font:600 13px Inter;padding:2px}
+.ly button{width:28px;height:28px;background:none;border:0;color:var(--ink2);cursor:pointer;font-size:15px;padding:0}
+.ly.hid{opacity:.5}
+.lyctl{display:flex;gap:4px;flex-wrap:wrap}
+.range{display:flex;align-items:center;gap:8px;font:600 12px Inter}
+.range input{flex:1;accent-color:var(--acc)}
+/* storyboard */
+.sb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.case{background:var(--bg2);border:1px solid var(--hair);display:flex;flex-direction:column}
+.case .num{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;border-bottom:1px solid var(--hair)}
+.case .pic{position:relative;background:#fff;cursor:pointer;border-bottom:1px solid var(--hair)}
+.case .pic canvas{display:block;width:100%;height:auto}
+.case .pic span{position:absolute;inset:auto 8px 8px auto;font:700 10px "JetBrains Mono",monospace;background:rgba(0,0,0,.65);color:#fff;padding:3px 6px;letter-spacing:.1em}
+.case .bd{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.case select,.case input,.case textarea{width:100%;padding:6px 7px;background:var(--bg);color:var(--ink);border:1px solid var(--hair2);font:400 13px Inter}
+.case textarea{min-height:52px;resize:vertical}
+.case .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.case .acts{display:flex;gap:4px;padding:6px 10px 10px;flex-wrap:wrap}
+.add{display:grid;place-items:center;min-height:200px;border:2px dashed var(--hair2);background:none;color:var(--ink2);cursor:pointer;font:600 14px Inter}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}
+.modal .box{width:min(1100px,100%);max-height:calc(100vh - 24px);overflow:auto;background:var(--bg);padding:14px;border:1px solid var(--hair2)}
+.play{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.play canvas{max-width:min(96vw,1100px);max-height:68vh;background:#fff}
+.play .cap{max-width:900px;text-align:center;font:400 18px/1.5 "Special Elite","Courier New",monospace}
+.play .meta{font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;opacity:.7}
+.play .bar{width:min(96vw,1100px);height:3px;background:rgba(255,255,255,.2)}
+.play .bar i{display:block;height:100%;background:#e8493d;width:0}
+</style>
+<style>.nx-dans-station .hd,.nx-dans-station .foot,.nx-dans-station [data-tab=station],.nx-dans-station #t-station{display:none!important}.nx-dans-station .wrap{padding-top:18px}html[data-th=station] .tabs button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}html[data-th=station] .tabs button.on small{color:inherit;opacity:.8}</style>
+<div class="wrap">
+<header class="hd">
+  <div><p class="k">// Nexus Shop · Artefact · Image</p><h1>Le <span>Carnet</span></h1>
+  <p class="lead">Dessiner par calques, comme sur une table lumineuse : le crayonné dessous, l'encrage dessus, la couleur à part. Et un storyboard, case par case, avec le plan, le mouvement, la durée et le dialogue, qui se rejoue comme un petit film.</p></div>
+  <span class="essai">ESSAI · RIEN N'EST GARDÉ</span>
+</header>
+<div class="tabs" role="tablist">
+  <button class="on" data-tab="dessin">Le dessin à calques<small>CRAYONNÉ, ENCRAGE, COULEUR</small></button>
+  <button data-tab="sb">Le storyboard<small>CASES, PLANS, ANIMATIQUE</small></button>
+  <button data-tab="station">Dans ta Station<small>CE QUE FERA L'ARTEFACT</small></button>
+</div>
+
+<section id="t-dessin">
+  <div id="main-ed"></div>
+</section>
+
+<section id="t-sb" hidden>
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <div class="row">
+      <span class="mono muted" style="font-size:11px;letter-spacing:.14em">FORMAT</span>
+      <span id="sb-fmt"></span>
+    </div>
+    <div class="row"><span class="mono" id="sb-total"></span><button class="btn" id="sb-play">▶ Animatique</button></div>
+  </div>
+  <div class="sb" id="sb"></div>
+  <p class="note" style="margin-top:14px"><b>L'animatique</b> rejoue tes cases à leur durée, avec le dialogue en sous-titre. C'est le meilleur moyen de sentir le rythme d'une séquence avant de la tourner ou de l'encrer. Touche une case pour la dessiner (avec ses calques).</p>
+</section>
+
+<section id="t-station" hidden>
+  <div class="grid g2">
+    <div class="card"><h3>Dans l'Atelier</h3><p class="muted">Le Carnet s'ouvre comme une pièce de ton Atelier. Chaque carnet garde ses pages, ses calques et ses storyboards, liés à un univers. Rei peut te proposer le défi du jour de la Gribouille directement sur une page blanche.</p></div>
+    <div class="card"><h3>Avec tes œuvres</h3><p class="muted">Une page ou un storyboard peut devenir l'affiche d'une œuvre, une image de ton journal de bord, ou un bonus pour tes soutiens. Tu choisis : rien n'est visible tant que tu ne publies pas.</p></div>
+    <div class="card"><h3>Avec le Manuscrit</h3><p class="muted">Le storyboard d'une scène peut s'accrocher au chapitre correspondant du Manuscrit (scénario ou BD), et l'animatique se lancer depuis la scène.</p></div>
+    <div class="card"><h3>Ce qui sort</h3><p class="muted">Une page en PNG, toutes les cases en une planche, ou le storyboard en PDF (une page par séquence, avec les colonnes plan, mouvement, durée, dialogue), pour une équipe de tournage ou un coloriste.</p></div>
+  </div>
+  <p class="note" style="margin-top:12px">Ici, c'est un essai : rien n'est enregistré, et rien ne quitte ton appareil. Dans la Station, tes carnets sont rangés dans ton Atelier et sauvegardés avec le reste.</p>
+</section>
+
+<p class="foot"><b>Pas d'IA.</b> Le Carnet ne dessine pas à ta place et ne propose pas d'images générées. Il te donne une table, des calques et un crayon.</p>
+</div>
+
+<div class="modal" id="modal" hidden><div class="box"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="m-t">Case</b><button class="btn gh sm" id="m-x">Terminer</button></div><div id="m-ed"></div></div></div>
+<div class="play" id="play" hidden><div class="meta" id="p-meta"></div><canvas id="p-cv"></canvas><div class="bar"><i id="p-bar"></i></div><div class="cap" id="p-cap"></div><div class="row"><button class="btn gh sm" id="p-prev" style="color:#fff;border-color:#fff6">◂</button><button class="btn gh sm" id="p-pause" style="color:#fff;border-color:#fff6">❚❚</button><button class="btn gh sm" id="p-next" style="color:#fff;border-color:#fff6">▸</button><button class="btn sm" id="p-x">Fermer</button></div></div>
+
+<script>window.NX_MODULE = { id: "calques", cles: [] };</script><script src="../_nx/pont.js"></script><script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === "on") for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (n === "style") e.style.cssText = v; else if (n in e && n !== "list") e[n] = v; else e.setAttribute(n, v); } k.flat().forEach((c) => c != null && e.append(c.nodeType ? c : document.createTextNode(c))); return e; };
+const toast = (m) => { const t = el("div", { className: "toast" }, m); document.body.append(t); setTimeout(() => t.remove(), 2200); };
+
+// ---------- un dessin : des calques (canevas), un papier ----------
+const PAPERS = { blanc: "Blanc", creme: "Crème", carreaux: "Carreaux", points: "Pointillés", gris: "Gris clair" };
+function newDrawing(w, h, names = ["Crayonné", "Encrage"]) { return { w, h, paper: "blanc", active: names.length - 1, layers: names.map((n) => ({ name: n, vis: true, op: n === "Crayonné" ? 0.55 : 1, lock: false, cv: mkCanvas(w, h) })) }; }
+function mkCanvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+function drawPaper(ctx, d) { const { w, h } = d; ctx.fillStyle = d.paper === "creme" ? "#f6efdd" : d.paper === "gris" ? "#ececec" : "#ffffff"; ctx.fillRect(0, 0, w, h);
+  if (d.paper === "carreaux") { ctx.strokeStyle = "rgba(60,110,170,.18)"; ctx.lineWidth = 1; for (let x = 0; x < w; x += 24) { ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); ctx.stroke(); } for (let y = 0; y < h; y += 24) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); ctx.stroke(); } }
+  if (d.paper === "points") { ctx.fillStyle = "rgba(0,0,0,.22)"; for (let x = 12; x < w; x += 24) for (let y = 12; y < h; y += 24) ctx.fillRect(x, y, 2, 2); } }
+function composite(d, target) { const c = target || mkCanvas(d.w, d.h); const g = c.getContext("2d"); g.save(); g.scale(c.width / d.w, c.height / d.h); drawPaper(g, d); d.layers.forEach((l) => { if (!l.vis) return; g.globalAlpha = l.op; g.drawImage(l.cv, 0, 0); }); g.restore(); g.globalAlpha = 1; return c; }
+
+const COLORS = ["#151413", "#5a564e", "#d42b1e", "#d9785a", "#d9785a", "#2f8a4f", "#1f6f8b", "#6a4c93", "#f2a1b6", "#ffffff"];
+const TOOLS = [
+  ["crayon", "Crayon", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>'],
+  ["pinceau", "Pinceau (sensible à la pression)", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 3l3 3-9 9-3-3z"/><path d="M9 12c-3 0-5 2-5 5 0 2-1 3-2 4 4 0 9-1 9-6"/></svg>'],
+  ["gomme", "Gomme", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 3l5 5-11 11H5l-3-3z"/><path d="M9 19h12"/></svg>'],
+  ["ligne", "Ligne droite", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20L20 4"/></svg>'],
+  ["seau", "Remplir une zone", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 11l7-7 7 7-7 7z"/><path d="M19 15c0 2 1 3 1 4a1.5 1.5 0 01-3 0c0-1 1-2 2-4z"/></svg>'],
+];
+
+// ---------- l'éditeur : réutilisé pour la page et pour chaque case ----------
+function Editor(host, d, onChange) {
+  const st = { tool: "crayon", color: COLORS[0], size: 4, undo: [], redo: [] };
+  host.innerHTML = "";
+  const tools = el("div", { className: "tools" });
+  const toolBtns = TOOLS.map(([k, n, svg]) => { const b = el("button", { className: "tool" + (k === st.tool ? " on" : ""), title: n, "aria-label": n, on: { click: () => { st.tool = k; toolBtns.forEach((x) => x.classList.toggle("on", x === b)); } } }); b.innerHTML = svg; return b; });
+  const sws = COLORS.map((c) => el("button", { className: "sw" + (c === st.color ? " on" : ""), style: `background:${c}`, title: c, "aria-label": "Couleur " + c, on: { click: () => { st.color = c; sws.forEach((x) => x.classList.toggle("on", x.style.background === b2rgb(c))); custom.value = c; } } }));
+  const custom = el("input", { type: "color", value: st.color, title: "Une autre couleur", style: "width:34px;height:34px;border:1px solid var(--hair2);padding:0;background:none", on: { input: (e) => { st.color = e.target.value; sws.forEach((x) => x.classList.remove("on")); } } });
+  const size = el("input", { type: "range", min: 1, max: 60, value: st.size, on: { input: (e) => { st.size = +e.target.value; sizeLab.textContent = st.size + " px"; } } });
+  const sizeLab = el("span", { className: "mono", style: "min-width:44px" }, st.size + " px");
+  const undoB = el("button", { className: "tool", title: "Annuler", "aria-label": "Annuler", on: { click: () => undo() } }, "↶");
+  const redoB = el("button", { className: "tool", title: "Rétablir", "aria-label": "Rétablir", on: { click: () => redo() } }, "↷");
+  tools.append(...toolBtns, el("span", { className: "sep" }), ...sws, custom, el("span", { className: "sep" }), el("label", { className: "range", style: "min-width:150px" }, "Taille", size, sizeLab), el("span", { className: "sep" }), undoB, redoB);
+
+  const ed = el("div", { className: "ed" });
+  const stage = el("div", { className: "stage" });
+  const sheet = el("div", { className: "sheet" });
+  const paper = el("canvas", { className: "paper" }); paper.width = d.w; paper.height = d.h;
+  const over = mkCanvas(d.w, d.h); // l'aperçu de la ligne droite
+  stage.append(sheet); ed.append(stage);
+  const side = el("div", { className: "side" });
+  ed.append(side);
+  host.append(tools, ed);
+
+  function fit() { const r = stage.getBoundingClientRect(); const maxW = Math.max(200, r.width - 20), maxH = Math.max(220, Math.min(window.innerHeight * 0.68, 720)); const k = Math.min(maxW / d.w, maxH / d.h); sheet.style.width = d.w * k + "px"; sheet.style.height = d.h * k + "px"; }
+  function mount() { sheet.innerHTML = ""; drawPaper(paper.getContext("2d"), d); sheet.append(paper); d.layers.forEach((l) => { l.cv.style.opacity = l.vis ? l.op : 0; sheet.append(l.cv); }); sheet.append(over); fit(); }
+  new ResizeObserver(fit).observe(stage);
+
+  // le panneau des calques
+  function side_() {
+    side.innerHTML = "";
+    side.append(el("h2", { style: "margin:0" }, "Les calques"));
+    const list = el("div", { className: "layers" });
+    [...d.layers].map((l, i) => [l, i]).reverse().forEach(([l, i]) => {
+      const th = mkCanvas(88, Math.round(88 * d.h / d.w)); const g = th.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, th.width, th.height); g.drawImage(l.cv, 0, 0, th.width, th.height);
+      const row = el("div", { className: "ly" + (i === d.active ? " on" : "") + (l.vis ? "" : " hid"), on: { click: () => { d.active = i; side_(); } } },
+        el("button", { title: l.vis ? "Cacher" : "Montrer", "aria-label": l.vis ? "Cacher le calque" : "Montrer le calque", on: { click: (e) => { e.stopPropagation(); l.vis = !l.vis; mount(); side_(); } } }, l.vis ? "◉" : "○"),
+        th,
+        el("input", { value: l.name, "aria-label": "Nom du calque", on: { click: (e) => e.stopPropagation(), input: (e) => { l.name = e.target.value; } } }),
+        el("button", { style: l.lock ? "color:var(--acc)" : "", title: l.lock ? "Verrouillé : toucher pour déverrouiller" : "Verrouiller", "aria-label": "Verrouiller", on: { click: (e) => { e.stopPropagation(); l.lock = !l.lock; side_(); } } }, l.lock ? "⊗" : "○"));
+      list.append(row);
+    });
+    const a = d.layers[d.active];
+    const op = el("input", { type: "range", min: 5, max: 100, value: Math.round(a.op * 100), on: { input: (e) => { a.op = e.target.value / 100; a.cv.style.opacity = a.vis ? a.op : 0; opLab.textContent = e.target.value + " %"; } } });
+    const opLab = el("span", { className: "mono" }, Math.round(a.op * 100) + " %");
+    const ctl = el("div", { className: "lyctl" },
+      el("button", { className: "btn gh sm", disabled: d.layers.length >= 8, on: { click: () => { const n = ["Couleur", "Ombres", "Lumières", "Fond", "Texte", "Retouches"][d.layers.length - 2] || "Calque " + (d.layers.length + 1); d.layers.splice(d.active + 1, 0, { name: n, vis: true, op: 1, lock: false, cv: mkCanvas(d.w, d.h) }); d.active++; mount(); side_(); } } }, "+ Calque"),
+      el("button", { className: "btn gh sm", title: "Monter", disabled: d.active >= d.layers.length - 1, on: { click: () => { const i = d.active; [d.layers[i], d.layers[i + 1]] = [d.layers[i + 1], d.layers[i]]; d.active++; mount(); side_(); } } }, "↑"),
+      el("button", { className: "btn gh sm", title: "Descendre", disabled: d.active <= 0, on: { click: () => { const i = d.active; [d.layers[i], d.layers[i - 1]] = [d.layers[i - 1], d.layers[i]]; d.active--; mount(); side_(); } } }, "↓"),
+      el("button", { className: "btn gh sm", title: "Fusionner avec le calque du dessous", disabled: d.active <= 0, on: { click: () => { const i = d.active, a2 = d.layers[i], b = d.layers[i - 1]; const g = b.cv.getContext("2d"); g.globalAlpha = a2.op / b.op > 1 ? 1 : a2.op; g.drawImage(a2.cv, 0, 0); g.globalAlpha = 1; d.layers.splice(i, 1); d.active--; mount(); side_(); changed(); } } }, "Fusionner"),
+      el("button", { className: "btn gh sm", title: "Supprimer le calque", disabled: d.layers.length <= 1, on: { click: () => { d.layers.splice(d.active, 1); d.active = Math.max(0, d.active - 1); mount(); side_(); changed(); } } }, "Suppr."));
+    const pap = el("select", { className: "in", "aria-label": "Le papier", on: { change: (e) => { d.paper = e.target.value; mount(); changed(); } } }, ...Object.entries(PAPERS).map(([k, n]) => el("option", { value: k, selected: d.paper === k }, n)));
+    side.append(list, el("label", { className: "range" }, "Opacité", op, opLab), ctl, el("label", { className: "f" }, "Le papier", pap),
+      el("p", { className: "note", style: "margin:0" }, "Crayonne sur le calque du dessous (transparent), encre au-dessus, puis cache le crayonné. Verrouille un calque pour ne plus le toucher par erreur."));
+  }
+
+  // dessiner
+  let drawing = null;
+  const pos = (e) => { const r = sheet.getBoundingClientRect(); return [(e.clientX - r.left) * d.w / r.width, (e.clientY - r.top) * d.h / r.height]; };
+  function snap() { const l = d.layers[d.active]; st.undo.push({ i: d.active, data: l.cv.getContext("2d").getImageData(0, 0, d.w, d.h) }); if (st.undo.length > 30) st.undo.shift(); st.redo = []; }
+  function undo() { const u = st.undo.pop(); if (!u) return; const l = d.layers[u.i]; if (!l) return; st.redo.push({ i: u.i, data: l.cv.getContext("2d").getImageData(0, 0, d.w, d.h) }); l.cv.getContext("2d").putImageData(u.data, 0, 0); side_(); changed(); }
+  function redo() { const u = st.redo.pop(); if (!u) return; const l = d.layers[u.i]; if (!l) return; st.undo.push({ i: u.i, data: l.cv.getContext("2d").getImageData(0, 0, d.w, d.h) }); l.cv.getContext("2d").putImageData(u.data, 0, 0); side_(); changed(); }
+  function changed() { onChange && onChange(d); }
+  sheet.addEventListener("pointerdown", (e) => {
+    const l = d.layers[d.active]; if (!l.vis) { toast("Ce calque est caché : montre-le pour dessiner dessus."); return; } if (l.lock) { toast("Ce calque est verrouillé."); return; }
+    sheet.setPointerCapture(e.pointerId); snap(); const [x, y] = pos(e);
+    if (st.tool === "seau") { fill(l.cv, x | 0, y | 0, st.color); side_(); changed(); return; }
+    drawing = { x0: x, y0: y, x, y, p: e.pressure || 0.5 };
+    if (st.tool !== "ligne") stroke(l.cv, x, y, x + 0.01, y + 0.01, e.pressure);
+  });
+  sheet.addEventListener("pointermove", (e) => { if (!drawing) return; const l = d.layers[d.active]; const [x, y] = pos(e);
+    if (st.tool === "ligne") { const g = over.getContext("2d"); g.clearRect(0, 0, d.w, d.h); lineOn(g, drawing.x0, drawing.y0, x, y); drawing.x = x; drawing.y = y; return; }
+    stroke(l.cv, drawing.x, drawing.y, x, y, e.pressure); drawing.x = x; drawing.y = y; });
+  const end = () => { if (!drawing) return; if (st.tool === "ligne") { over.getContext("2d").clearRect(0, 0, d.w, d.h); lineOn(d.layers[d.active].cv.getContext("2d"), drawing.x0, drawing.y0, drawing.x, drawing.y); } drawing = null; side_(); changed(); };
+  sheet.addEventListener("pointerup", end); sheet.addEventListener("pointercancel", end);
+  function lineOn(g, x0, y0, x1, y1) { g.globalCompositeOperation = "source-over"; g.strokeStyle = st.color; g.lineWidth = st.size; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  function stroke(cv, x0, y0, x1, y1, pr) { const g = cv.getContext("2d"); g.lineCap = "round"; g.lineJoin = "round";
+    if (st.tool === "gomme") { g.globalCompositeOperation = "destination-out"; g.lineWidth = st.size * 2; g.strokeStyle = "#000"; }
+    else { g.globalCompositeOperation = "source-over"; g.strokeStyle = st.color; const p = pr && pr > 0 && pr !== 0.5 ? pr : 0.5; g.lineWidth = st.tool === "pinceau" ? Math.max(1, st.size * (0.35 + p * 1.3)) : st.size; g.globalAlpha = st.tool === "crayon" ? 0.92 : 1; }
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+  // le seau : remplit la zone de même couleur sur le calque (les pixels transparents comptent comme une couleur)
+  function fill(cv, x, y, hex) { const g = cv.getContext("2d"), W = cv.width, H = cv.height; const im = g.getImageData(0, 0, W, H), D = im.data; const i0 = (y * W + x) * 4; const t = [D[i0], D[i0 + 1], D[i0 + 2], D[i0 + 3]];
+    const [r, gg, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)); if (t[0] === r && t[1] === gg && t[2] === b && t[3] === 255) return;
+    const same = (j) => Math.abs(D[j] - t[0]) < 40 && Math.abs(D[j + 1] - t[1]) < 40 && Math.abs(D[j + 2] - t[2]) < 40 && Math.abs(D[j + 3] - t[3]) < 60;
+    const st2 = [[x, y]]; let n = 0; while (st2.length && n < W * H) { const [px, py] = st2.pop(); let j = (py * W + px) * 4; if (px < 0 || py < 0 || px >= W || py >= H || !same(j)) continue; D[j] = r; D[j + 1] = gg; D[j + 2] = b; D[j + 3] = 255; n++; st2.push([px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]); }
+    g.putImageData(im, 0, 0); }
+  function b2rgb(h) { const [r, g, b] = [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)); return `rgb(${r}, ${g}, ${b})`; }
+  mount(); side_();
+  return { refit: fit };
+}
+
+// ---------- la page du carnet ----------
+const page = newDrawing(1200, 900, ["Crayonné", "Encrage", "Couleur"]); page.active = 0;
+// un petit crayonné de départ, pour montrer l'idée des calques (fait au code, pas d'image)
+(() => { const g = page.layers[0].cv.getContext("2d"); g.strokeStyle = "#6a8fc2"; g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.ellipse(600, 380, 150, 170, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.moveTo(600, 210); g.lineTo(600, 560); g.moveTo(450, 380); g.lineTo(750, 380); g.stroke(); g.beginPath(); g.moveTo(520, 560); g.quadraticCurveTo(600, 760, 680, 560); g.stroke();
+  const t = page.layers[1].cv.getContext("2d"); t.font = "28px 'Special Elite', monospace"; t.fillStyle = "#151413"; t.fillText("Calque « Crayonné » : un guide bleu.", 60, 820); t.fillText("Encre par-dessus, puis cache-le.", 60, 860); })();
+Editor($("#main-ed"), page);
+
+// ---------- le storyboard ----------
+const FMT = { "16:9": [1280, 720, "16:9 · film"], "2.39": [1434, 600, "2,39 · cinémascope"], "4:3": [1200, 900, "4:3 · BD, télé"], "9:16": [720, 1280, "9:16 · Reel, Story"] };
+const PLANS = ["Plan d'ensemble", "Plan large", "Plan moyen", "Plan américain", "Plan rapproché", "Gros plan", "Très gros plan", "Insert", "Plongée", "Contre-plongée", "Plan subjectif", "Champ / contrechamp"];
+const MOUVS = ["Fixe", "Panoramique", "Travelling avant", "Travelling arrière", "Travelling latéral", "Zoom", "Caméra à l'épaule", "Plan-séquence", "Grue / drone"];
+let fmt = "16:9";
+const cases = [];
+function newCase(o = {}) { const [w, h] = FMT[fmt]; return { d: newDrawing(w, h), plan: o.plan || "Plan large", mouv: o.mouv || "Fixe", dur: o.dur || 3, dia: o.dia || "", son: o.son || "", act: o.act || "" }; }
+[{ plan: "Plan d'ensemble", act: "La ville basse, de nuit. La pluie.", son: "Pluie, tram au loin", dur: 4 },
+ { plan: "Plan moyen", act: "Mara attend sur le quai, seule.", dur: 3 },
+ { plan: "Insert", act: "Un carnet sur le banc. Son nom sur la couverture.", dur: 2 },
+ { plan: "Gros plan", act: "Mara lit la date.", dia: "MARA : « Demain ? »", mouv: "Travelling avant", dur: 3 }].forEach((o) => cases.push(newCase(o)));
+// des silhouettes simples dessinées au code, pour que les cases ne soient pas vides
+cases.forEach((c, i) => { const g = c.d.layers[1].cv.getContext("2d"), { w, h } = c.d; g.strokeStyle = "#151413"; g.lineWidth = 4; g.lineCap = "round";
+  if (i === 0) { for (let k = 0; k < 9; k++) { const x = 60 + k * 140, hh = 160 + (k * 73 % 240); g.strokeRect(x, h - hh - 60, 100, hh); } g.beginPath(); g.moveTo(0, h - 60); g.lineTo(w, h - 60); g.stroke(); }
+  if (i === 1) { g.beginPath(); g.moveTo(0, h * .75); g.lineTo(w, h * .75); g.stroke(); g.beginPath(); g.arc(w * .5, h * .33, 40, 0, 7); g.stroke(); g.beginPath(); g.moveTo(w * .5, h * .33 + 40); g.lineTo(w * .5, h * .58); g.lineTo(w * .46, h * .75); g.moveTo(w * .5, h * .58); g.lineTo(w * .54, h * .75); g.stroke(); }
+  if (i === 2) { g.strokeRect(w * .3, h * .3, w * .4, h * .42); g.font = "40px 'Special Elite', monospace"; g.fillStyle = "#151413"; g.fillText("MARA", w * .43, h * .52); }
+  if (i === 3) { g.beginPath(); g.ellipse(w * .5, h * .55, 200, 250, 0, 0, 7); g.stroke(); g.beginPath(); g.arc(w * .43, h * .5, 14, 0, 7); g.stroke(); g.beginPath(); g.arc(w * .57, h * .5, 14, 0, 7); g.stroke(); } });
+
+function renderSB() {
+  const box = $("#sb"); box.innerHTML = "";
+  $("#sb-fmt").innerHTML = ""; Object.entries(FMT).forEach(([k, v]) => $("#sb-fmt").append(el("button", { className: "chip" + (k === fmt ? " on" : ""), on: { click: () => { if (k === fmt) return; fmt = k; cases.forEach((c) => { const old = c.d; const [w, h] = FMT[fmt]; const nd = newDrawing(w, h); nd.layers = old.layers.map((l) => { const cv = mkCanvas(w, h); const s = Math.min(w / old.w, h / old.h); cv.getContext("2d").drawImage(l.cv, (w - old.w * s) / 2, (h - old.h * s) / 2, old.w * s, old.h * s); return { ...l, cv }; }); nd.active = old.active; nd.paper = old.paper; c.d = nd; }); renderSB(); } } }, v[2])));
+  cases.forEach((c, i) => {
+    const th = composite(c.d, mkCanvas(480, Math.round(480 * c.d.h / c.d.w)));
+    const sel = (arr, v, f) => el("select", { on: { change: (e) => f(e.target.value) } }, ...arr.map((x) => el("option", { value: x, selected: x === v }, x)));
+    box.append(el("div", { className: "case" },
+      el("div", { className: "num" }, el("span", {}, "CASE " + String(i + 1).padStart(2, "0")), el("span", { className: "muted" }, c.dur + " s")),
+      el("div", { className: "pic", title: "Dessiner cette case", on: { click: () => openCase(i) } }, th, el("span", {}, "DESSINER")),
+      el("div", { className: "bd" },
+        el("div", { className: "two" }, sel(PLANS, c.plan, (v) => { c.plan = v; }), sel(MOUVS, c.mouv, (v) => { c.mouv = v; })),
+        el("textarea", { placeholder: "L'action : ce qu'on voit", value: c.act, on: { input: (e) => { c.act = e.target.value; } } }),
+        el("input", { placeholder: "Dialogue", value: c.dia, on: { input: (e) => { c.dia = e.target.value; } } }),
+        el("div", { className: "two" }, el("input", { placeholder: "Son, musique", value: c.son, on: { input: (e) => { c.son = e.target.value; } } }),
+          el("input", { type: "number", min: 0.5, max: 60, step: 0.5, value: c.dur, title: "Durée en secondes", "aria-label": "Durée en secondes", on: { change: (e) => { c.dur = Math.max(0.5, +e.target.value || 3); renderSB(); } } }))),
+      el("div", { className: "acts" },
+        el("button", { className: "btn gh sm", disabled: i === 0, title: "Avancer", on: { click: () => { [cases[i - 1], cases[i]] = [cases[i], cases[i - 1]]; renderSB(); } } }, "◂"),
+        el("button", { className: "btn gh sm", disabled: i === cases.length - 1, title: "Reculer", on: { click: () => { [cases[i + 1], cases[i]] = [cases[i], cases[i + 1]]; renderSB(); } } }, "▸"),
+        el("button", { className: "btn gh sm", title: "Dupliquer", on: { click: () => { const n = newCase(c); n.d.layers = c.d.layers.map((l) => { const cv = mkCanvas(c.d.w, c.d.h); cv.getContext("2d").drawImage(l.cv, 0, 0); return { ...l, cv }; }); cases.splice(i + 1, 0, n); renderSB(); } } }, "Dupliquer"),
+        el("button", { className: "btn gh sm", title: "Supprimer", disabled: cases.length <= 1, on: { click: () => { cases.splice(i, 1); renderSB(); } } }, "Suppr."))));
+  });
+  box.append(el("button", { className: "add", on: { click: () => { cases.push(newCase()); renderSB(); } } }, "+ Une case"));
+  const tot = cases.reduce((s, c) => s + c.dur, 0); $("#sb-total").textContent = `${cases.length} cases · ${Math.floor(tot / 60)} min ${String(Math.round(tot % 60)).padStart(2, "0")} s`;
+}
+function openCase(i) { const c = cases[i]; $("#m-t").textContent = `Case ${i + 1} · ${c.plan}`; $("#modal").hidden = false; Editor($("#m-ed"), c.d); $("#m-x").onclick = () => { $("#modal").hidden = true; renderSB(); }; }
+renderSB();
+
+// l'animatique : chaque case à sa durée, le dialogue en sous-titre
+let P = null;
+function playAt(i) { if (!P) return; P.i = (i + cases.length) % cases.length; const c = cases[P.i]; const cv = $("#p-cv"); cv.width = c.d.w; cv.height = c.d.h; composite(c.d, cv); $("#p-meta").textContent = `CASE ${P.i + 1} / ${cases.length} · ${c.plan.toUpperCase()} · ${c.mouv.toUpperCase()}`; $("#p-cap").textContent = c.dia || c.act || ""; P.t0 = performance.now(); P.dur = c.dur * 1000; }
+function tick(now) { if (!P) return; if (!P.paused) { const k = Math.min(1, (now - P.t0) / P.dur); $("#p-bar").style.width = k * 100 + "%"; if (k >= 1) { if (P.i === cases.length - 1) { stop(); return; } playAt(P.i + 1); } } else P.t0 = now - P.done; P.done = now - P.t0; requestAnimationFrame(tick); }
+function stop() { P = null; $("#play").hidden = true; }
+$("#sb-play").onclick = () => { P = { i: 0, paused: false, done: 0 }; $("#play").hidden = false; playAt(0); requestAnimationFrame(tick); };
+$("#p-x").onclick = stop; $("#p-next").onclick = () => playAt(P.i + 1); $("#p-prev").onclick = () => playAt(P.i - 1);
+$("#p-pause").onclick = () => { P.paused = !P.paused; $("#p-pause").textContent = P.paused ? "▶" : "❚❚"; };
+document.addEventListener("keydown", (e) => { if (!P) return; if (e.key === "Escape") stop(); if (e.key === "ArrowRight") playAt(P.i + 1); if (e.key === "ArrowLeft") playAt(P.i - 1); if (e.key === " ") { e.preventDefault(); $("#p-pause").click(); } });
+
+// les onglets
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b)); ["dessin", "sb", "station"].forEach((t) => { $("#t-" + t).hidden = t !== b.dataset.tab; }); });
+
+;window.NXPONT && NXPONT.etat("calques", (() => { let sale = true, cache = null; ["pointerup", "change", "click", "keyup"].forEach((e) => addEventListener(e, () => { sale = true; }, true));
+  const img = (cv) => cv.toDataURL("image/webp", .7);
+  const charge = (u, cv) => new Promise((r) => { if (!u) return r(); const i = new Image(); i.onload = () => { cv.getContext("2d").drawImage(i, 0, 0, cv.width, cv.height); r(); }; i.onerror = r; i.src = u; });
+  return { lets: { get: () => { if (sale || !cache) { sale = false; cache = { fmt, page: { paper: page.paper, layers: page.layers.map((l) => ({ name: l.name, vis: l.vis, op: l.op, img: img(l.cv) })) }, cases: cases.map((c) => ({ plan: c.plan, mouv: c.mouv, dur: c.dur, dia: c.dia, son: c.son, act: c.act, layers: c.d.layers.map((l) => img(l.cv)) })) }; } return cache; },
+    set: (o) => { (async () => {
+      if (o.fmt && FMT[o.fmt]) fmt = o.fmt;
+      if (o.page && Array.isArray(o.page.layers)) { page.paper = o.page.paper || page.paper; await Promise.all(o.page.layers.map((x, i) => { const l = page.layers[i]; if (!l) return null; l.vis = x.vis !== false; l.op = typeof x.op === "number" ? x.op : l.op; l.cv.getContext("2d").clearRect(0, 0, l.cv.width, l.cv.height); return charge(x.img, l.cv); })); Editor($("#main-ed"), page); }
+      if (Array.isArray(o.cases) && o.cases.length) { const N = o.cases.map((x) => newCase(x)); await Promise.all(N.map((c, i) => Promise.all((o.cases[i].layers || []).map((u, j) => (c.d.layers[j] ? charge(u, c.d.layers[j].cv) : null))))); cases.splice(0, cases.length, ...N); renderSB(); }
+      cache = null; sale = true; })(); } } }; })());
+})();
+</script>

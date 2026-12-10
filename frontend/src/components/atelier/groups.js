@@ -4,7 +4,7 @@ import {
   IoPlanetOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
   IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
-  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline,
+  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline, IoLayersOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
@@ -45,6 +45,7 @@ export const PAGES = {
   kit: { label: "Kit de promotion", tab: "Kit", sub: "VISUELS POUR LES RÉSEAUX", ic: "at-newsletter", Icon: IoMegaphoneOutline, kj: "宣", module: "kit" },
   candidatures: { label: "Candidatures", sub: "RÉSIDENCES · PRIX · FESTIVALS", ic: "at-cockpit", Icon: IoMailOpenOutline, kj: "応", module: "candid" },
   podcasts: { label: "Podcasts", sub: "À L'ANTENNE", ic: "at-radio", Icon: IoMicOutline, kj: "声", module: "podcast" },
+  storyboard: { label: "Storyboard", sub: "CALQUES · CASES · PLANS", ic: "at-carnet", Icon: IoLayersOutline, kj: "層", module: "calques" },
   galerie: { label: "Galerie", sub: "L'ŒUVRE, COMME UN OBJET", ic: "at-carnet", Icon: IoImagesOutline, kj: "廊", module: "galerie" },
   avantapres: { label: "Avant / après", tab: "Avant / après", sub: "LE CHEMIN DE L'ŒUVRE", ic: "at-carnet", Icon: IoGitCompareOutline, kj: "比", module: "avap" },
   gribouille: { label: "Gribouille du jour", tab: "Gribouille", sub: "UN PETIT DÉFI PAR JOUR", ic: "at-carnet", Icon: IoColorPaletteOutline, kj: "描", module: "grib" },
@@ -78,7 +79,7 @@ export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "bunny", pages: ["@bunny"] },
   ...SALON_PAGES.map((p) => ({ id: "p-" + p, pages: [p] })),
   { id: "journal", pages: ["journal"] },
-  { id: "carnet", pages: ["carnet"] },
+  { id: "carnet", label: "Carnets", pages: ["carnet", "storyboard"] },
   { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter", "network"] },
   { id: "shop", pages: ["@shop"] },
   { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · SÉCURITÉ", pages: ["settings", "securite"], foot: true },
