@@ -296,6 +296,73 @@
 .m-heros .gb::before{content:"";position:absolute;top:0;bottom:0;left:62cqw;width:24cqw;z-index:0;background:var(--acc);transform:skewX(-14deg)}.m-heros .gb .gbt1,.m-heros .gb .gbt2{text-transform:uppercase}.m-heros .gb .gbb{background:rgba(239,238,236,.96)}.m-heros .gb .g-couv .gbb,.m-heros .g-couv .gbb{background:#17181d;color:#efeeec}
 .m-manga .gb::before{content:"";position:absolute;inset:0;z-index:0;background-image:radial-gradient(circle,rgba(0,0,0,.16) .45cqw,transparent .5cqw);background-size:2.2cqw 2.2cqw}.m-manga .gb .gbt1,.m-manga .gb .gbt2{display:inline-block;padding:.6cqh 2.4cqw;background:var(--acc);color:#fff;text-transform:uppercase}.m-manga .gb .gbc{border:.7cqw solid #111}.m-manga .gb .gbb{border-top:.7cqw solid #111}
 .m-estampe .gb::after{content:"";position:absolute;inset:2.4cqh 3cqw;z-index:3;border:1px solid rgba(42,34,26,.45);pointer-events:none}.m-estampe .gb .gbc{filter:sepia(.15)}.m-estampe .gb .gbk{display:inline-block;padding:.5cqh 1.4cqw;background:var(--acc);color:#efe6d2}.m-estampe .gb .gbp{line-height:1.8}
+
+/* ===== les styles Nexus : l'interface autour des cases, jamais sous le texte ===== */
+.gb .gbb{z-index:3}
+.hud{display:none;position:absolute;inset:0;z-index:2;pointer-events:none;color:var(--acc)}
+.m-interface .hud,.m-terminal .hud,.m-signal .hud,.mat-codex .hud{display:block}
+.hud .hc{position:absolute;width:4.4cqw;height:4.4cqw;border:2px solid currentColor}
+.hud .hc.tl{left:1.6cqw;top:1.2cqh;border-right:0;border-bottom:0}.hud .hc.tr{right:1.6cqw;top:1.2cqh;border-left:0;border-bottom:0}.hud .hc.bl{left:1.6cqw;bottom:1.2cqh;border-right:0;border-top:0}.hud .hc.br{right:1.6cqw;bottom:1.2cqh;border-left:0;border-top:0}
+.hud .hcode{position:absolute;left:8cqw;top:1.3cqh;font:700 1.4cqh "JetBrains Mono",monospace;letter-spacing:.16em;opacity:.85}
+.hud .hv{position:absolute;right:.9cqw;top:24%;writing-mode:vertical-rl;font:700 1.3cqh "JetBrains Mono",monospace;letter-spacing:.3em;opacity:.7}
+.hud .hradar{position:absolute;right:7cqw;top:7cqh;width:10cqw;height:10cqw;border:1px solid currentColor;border-radius:50%;background:conic-gradient(color-mix(in srgb,currentColor 55%,transparent) 0 14%,transparent 14%);opacity:.9}
+.hud .hradar::before,.hud .hradar::after{content:"";position:absolute;background:currentColor;opacity:.6}.hud .hradar::before{left:50%;top:-20%;bottom:-20%;width:1px}.hud .hradar::after{top:50%;left:-20%;right:-20%;height:1px}
+.hud .hdots{position:absolute;right:7cqw;top:19cqh;display:flex;gap:1cqw}.hud .hdots i{width:1.4cqw;height:1.4cqw;background:currentColor}
+.hud .hholo{display:none;position:absolute;left:38%;top:0;width:20cqw;height:2.4cqh;background:linear-gradient(100deg,#b9a6ff,#7fe0d6,#ffd58a,#ffb3c7,#b9a6ff);background-size:200% 100%;opacity:.85;box-shadow:0 0 1.4cqh rgba(255,255,255,.4)}
+.mat-codex .hud .hholo{display:block;animation:lvHolo 3s linear infinite}
+/* les nouvelles mises en page */
+.gb .gbtag{position:absolute;z-index:4;left:8cqw;top:8cqh;display:flex;flex-direction:column;align-items:flex-start;padding:.8cqh 2.4cqw 1cqh;background:var(--paper);border:2px solid var(--acc);font:400 7cqh/.9 var(--ft,"Anton"),sans-serif;color:var(--ink)}
+.gb .gbtag small{font:700 1.5cqh "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc);margin-top:.4cqh}
+.gb .gbx{font-size:8.4cqh;line-height:.92;text-transform:uppercase}
+.gb .gbpied{display:flex;align-items:center;gap:2cqw;padding:2cqh 5cqw}.gb .gbpied .bc{margin-left:auto;height:5cqh;color:var(--ink)}
+.gb .gbchip{display:inline-block;padding:.6cqh 1.8cqw;border:1px solid var(--acc);font:700 1.8cqh "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--acc)}
+.gb .gbnum{display:flex;flex-direction:column;align-items:flex-start;margin:.6cqh 0 1.6cqh;padding:1cqh 2.4cqw;border:2px solid var(--acc);font:400 9cqh/.9 var(--ft,"Anton"),sans-serif}
+.gb .gbnum .gbnl{font:700 1.6cqh "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc);margin-top:.6cqh}
+.gb .gbmini{display:flex;flex-direction:column;gap:.3cqh;padding:1cqh 0;border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent);font-size:2.1cqh}.gb .gbmini .gbk{margin:0;font-size:1.6cqh}
+.gb .gbguil{font:400 16cqh/.6 Georgia,serif;color:var(--acc);height:7cqh}
+.gb .gbcit{display:block;font:400 5cqh/1.12 var(--ft,"Anton"),sans-serif;margin:0 0 2cqh;overflow-wrap:anywhere}
+/* Interface : noir, jaune, rose ; grille, cadres d'écran (Outlaw Star) */
+.m-interface{--paper:#0b0b0d;--ink:#f3eee2;--acc:#ffb000;--acc2:#ff3d8b;--ft:"Anton",sans-serif}
+.m-interface .pgc{background:#0b0b0d;background-image:linear-gradient(rgba(255,176,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,176,0,.07) 1px,transparent 1px);background-size:6cqw 6cqw;color:#f3eee2}
+.m-interface .gb .gbb{background:rgba(11,11,13,.96)}
+.m-interface .gb .gbc{outline:1px solid var(--acc);box-shadow:0 0 0 1cqw #0b0b0d,0 0 0 calc(1cqw + 1px) rgba(255,176,0,.45)}
+.m-interface .gb .gbt1,.m-interface .gb .gbt2,.m-interface .gb .gbcit{text-transform:uppercase;color:var(--acc);text-shadow:.5cqw .5cqw 0 var(--acc2)}
+.m-interface .gb .gbk{color:var(--acc2)}.m-interface .gb .gbtag{background:#0b0b0d;color:var(--acc)}
+.m-interface .gb .gbc:not(.gbv)::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,61,139,.18),rgba(255,176,0,.12));mix-blend-mode:screen}
+/* Terminal : panneaux, coins coupés, rouge (Zenless) */
+.m-terminal{--paper:#141416;--ink:#f1f1ee;--acc:#ff2b2b;--ft:"Michroma",sans-serif}
+.m-terminal .pgc{background:#e5e5e1;color:#f1f1ee}
+.m-terminal .gb .gbb{background:#141416;clip-path:polygon(0 0,calc(100% - 5cqw) 0,100% 3.4cqh,100% 100%,0 100%)}
+.m-terminal .gb .gbt1{font-size:5cqh;line-height:1.1;text-transform:uppercase;color:var(--acc);text-shadow:0 0 2cqh rgba(255,43,43,.45)}
+.m-terminal .gb .gbx{font-size:5.6cqh}
+.m-terminal .gb .gbt2,.m-terminal .gb .gbcit{text-transform:uppercase;font-size:3.2cqh;line-height:1.2}
+.m-terminal .gb .gbc{border:1cqw solid #141416;border-radius:2.4cqw}
+.m-terminal .gb .gbnum,.m-terminal .gb .gbtag{font-size:6cqh;border-radius:1.4cqw}
+.m-terminal .hud{color:#141416}.m-terminal .hud .hradar{color:var(--acc)}
+/* Signal : noir, orange, grain, gros titres (affiche) */
+.m-signal{--paper:#0e0c0a;--ink:#f3e9dc;--acc:#ff7a1a;--ft:"Anton",sans-serif}
+.m-signal .pgc{background:#0e0c0a;color:#f3e9dc}
+.m-signal .pgc::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.22;mix-blend-mode:screen;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+.m-signal .gb .gbb{background:#0e0c0a;border-top:2px solid var(--acc)}
+.m-signal .gb .gbt1,.m-signal .gb .gbcit{text-transform:uppercase;color:var(--acc);line-height:.92}
+.m-signal .gb .gbx{font-size:9.4cqh}
+.m-signal .gb .gbt2{text-transform:uppercase}
+.m-signal .gb .gbc{border:1px solid rgba(255,122,26,.6);filter:sepia(.35) saturate(1.25) contrast(1.08)}
+.m-signal .gb .gbc:not(.gbv)::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,122,26,.28),rgba(14,12,10,.3));mix-blend-mode:multiply}
+/* Codex : le livret vivant ; reflet holographique, lignes d'écran, radar qui tourne, voyants */
+@keyframes lvHolo{from{background-position:150% 0}to{background-position:-50% 0}}
+@keyframes lvSpin{to{transform:rotate(360deg)}}
+@keyframes lvBlink{0%,60%{opacity:1}61%,100%{opacity:.15}}
+@keyframes lvScan{from{background-position:0 0}to{background-position:0 6cqh}}
+@keyframes lvGlow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 1.2cqh var(--acc))}}
+.mat-codex .gb .gbc:not(.gbv)::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.42) 44%,rgba(127,224,214,.32) 50%,rgba(201,167,255,.32) 56%,transparent 65%);background-size:300% 100%;mix-blend-mode:screen;animation:lvHolo 4s linear infinite}
+.mat-codex .pgc::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;opacity:1;background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px);animation:lvScan 3s linear infinite;mix-blend-mode:normal}
+.mat-codex .gb .gbt1,.mat-codex .gb .gbx,.mat-codex .gb .gbtag,.mat-codex .gb .gbnum{animation:lvGlow 3.2s ease-in-out infinite}
+.mat-codex .hud .hradar{animation:lvSpin 3.6s linear infinite}
+.mat-codex .hud .hdots i{animation:lvBlink 1.4s steps(1) infinite}.mat-codex .hud .hdots i:nth-child(2){animation-delay:.3s}.mat-codex .hud .hdots i:nth-child(3){animation-delay:.6s}
+.mat-codex .hud .hc{animation:lvBlink 2.6s steps(1) infinite}
+.lv-feuille .mat-codex .pgc::after{animation:none}
+.lv-feuille .mat-codex .gb .gbc:not(.gbv)::before{content:"✎ IMAGE";inset:auto;right:1.4cqw;top:1.2cqh;padding:.6cqh 1.4cqw;background:rgba(0,0,0,.65);animation:none;mix-blend-mode:normal;font:700 1.5cqh "JetBrains Mono",monospace;letter-spacing:.1em;color:#fff;z-index:3}
 </style>
 <div class="lb-top"><button type="button" class="lb-b" id="lb-ret">‹ PROTOTYPES</button><span class="lb-titre">P04 · LIVRETS<b id="lb-nom"></b></span></div>
 <div class="lb-scene" id="lb-scene"><div class="lb-hote" id="lb-hote"></div></div>
@@ -408,7 +475,7 @@ function construire() {
   let html = ex ? M.pages.map((f) => f()) : LIV.pages.map((pg) => gab(pg, false));
   const [pw, ph, deux] = taille();
   if (deux && html.length % 2) html.splice(html.length - 1, 0, `<div class="folio">NOTES</div>`); // couverture + doubles pages + dos
-  const pages = html.map((h) => ({ html: h, cls: ex ? `m-${O.mod} ${O.papier}` : `m-${LIV.style} ${LIV.papier}`, acc: ex ? O.acc : "" }));
+  const pages = html.map((h) => ({ html: h, cls: ex ? `m-${O.mod} ${O.papier}` : `m-${LIV.style} ${LIV.papier} ${LIV.mat || ""}`, acc: ex ? O.acc : "" }));
   pf = Livre(hote, pages, { pw, ph, deux, rigide: O.couv === "hard" });
   pf.onchange = (i) => { $("lb-n").textContent = i.b ? `${i.a}-${i.b} / ${i.N}` : `${i.a} / ${i.N}`; };
 }
@@ -433,10 +500,16 @@ $("lb-dock").addEventListener("click", (e) => {
 });
 // ===== créer son livret, comme un carnet : d'abord le modèle et le style, ensuite l'édition =====
 const IMGS = ["alb-indigo.webp", "alb-dunes.webp", "alb-fantasy-3.webp", "ville-violette.webp", "ville-minuit.webp", "konett-dortoir-lune.webp", "sommet.webp", "desert.webp", "ocean-couchant.webp", "nocturne-052.webp", "nocturne-009.webp", "estampe-006.webp", "up-66e60c16.webp", "up-8e7ec7a8.webp", "up-970b82b4.webp", "art-cr1.webp", "up-d89739ed.webp", "up-e69b5a43.webp", "up-63e7b8a7.webp", "up-907dc8f1.webp", "up-390f5014.webp", "s-sayuri-tesla.png", "s-rei-tesla.png", "s-elise-maren.png", "s-ines-kjoran.png", "s-mina-akami.png"];
-const GABS = { dos: "Dos du livret", couv: "Couverture", texte: "Texte et image", perso: "Personnage", pleine: "Pleine page", planche: "Planche", liste: "Liste", fiche: "Fiche technique", fin: "Dernière page" };
+const GABS = { affiche: "Affiche", ecran: "Écran", citation: "Citation", dos: "Dos du livret", couv: "Couverture", texte: "Texte et image", perso: "Personnage", pleine: "Pleine page", planche: "Planche", liste: "Liste", fiche: "Fiche technique", fin: "Dernière page" };
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const srcImg = (v) => (!v ? "" : v.startsWith("data:") ? v : img(v));
 function gab(pg, ed) {
+  const html = corps(pg, ed); if (pg.g === "pdf") return html;
+  const T = pg.t || {}, code = String(((T.titre || "").length * 37 + (pg.g || "").length * 11) % 900 + 100);
+  const hud = `<div class="hud" aria-hidden="true"><i class="hc tl"></i><i class="hc tr"></i><i class="hc bl"></i><i class="hc br"></i><span class="hcode">SN-${code} · ${(pg.g || "").toUpperCase()}</span><span class="hv">STATION NEXUS · LIVRET · ${code}</span><span class="hradar"></span><span class="hdots"><i></i><i></i><i></i></span><span class="hholo"></span></div>`;
+  return html.replace(/^<div class="gb([^"]*)">/, (m) => m + hud);
+}
+function corps(pg, ed) {
   const T = pg.t || {}, M = pg.im || {};
   const tx = (k, cls, ph) => `<span class="${cls}"${ed ? ` contenteditable="true" spellcheck="false" data-k="${k}" data-ph="${esc(ph)}"` : ""}>${esc(T[k] ?? "")}</span>`;
   const im = (k, st) => { const v = M[k]; return `<div class="gbc${v ? "" : " gbv"}" data-im="${k}" style="${st}${v ? `;background-image:url(${srcImg(v)})` : ""}${/^s-/.test(v || "") ? ";image-rendering:pixelated" : ""}"></div>`; };
@@ -446,10 +519,13 @@ function gab(pg, ed) {
     case "perso": return `<div class="gb g-perso">${im("a", "left:0;right:0;top:0;height:57%")}<div class="gbb" style="left:0;right:0;bottom:0;height:43%">${tx("k", "gbk", "SON RÔLE")}${tx("titre", "gbt1", "Son nom")}${tx("p", "gbp", "Son histoire, en deux phrases.")}${tx("q", "gbq", "Une phrase à lui.")}</div></div>`;
     case "pleine": return `<div class="gb">${im("a", "left:0;right:0;top:0;bottom:13cqh")}<div class="gbb" style="left:0;right:0;bottom:0;height:13cqh;padding-top:2cqh">${tx("p", "gbp", "Une légende.")}</div></div>`;
     case "planche": return `<div class="gb">${im("a", "left:6cqw;right:6cqw;top:5cqh;height:43%")}${im("b", "left:6cqw;width:42cqw;top:51%;height:32%")}${im("c", "right:6cqw;width:42cqw;top:51%;height:32%")}<div class="gbb" style="left:0;right:0;bottom:0;height:13%;padding-top:1.6cqh">${tx("p", "gbp", "Une légende.")}</div></div>`;
-    case "liste": return `<div class="gb"><div class="gbb" style="inset:0;padding:6cqh 7cqw">${tx("k", "gbk", "RUBRIQUE")}${tx("titre", "gbt2", "Titre")}${Array.from({ length: T.n || 6 }, (_, i) => `<div class="gbl gbn"><b>${String(i + 1).padStart(2, "0")}</b>${tx("l" + (i + 1), "", "Élément")}${tx("v" + (i + 1), "gbd", "")}</div>`).join("")}</div></div>`;
-    case "fiche": return `<div class="gb"><div class="gbb" style="inset:0;padding:6cqh 7cqw">${tx("k", "gbk", "EN BREF")}${tx("titre", "gbt2", "Fiche technique")}${[1, 2, 3, 4, 5].map((n) => `<div class="gbl">${tx("l" + n, "gbk", "LIBELLÉ")}${tx("v" + n, "", "Valeur")}</div>`).join("")}</div></div>`;
-    case "fin": return `<div class="gb"><div class="gbb" style="inset:0;padding:6cqh 7cqw">${tx("k", "gbk", "MERCI")}${tx("titre", "gbt2", "Crédits")}${tx("p", "gbp", "Les noms, les remerciements.")}</div><div class="gbs" style="left:42cqw;bottom:7cqh">${B("currentColor", "var(--paper)")}</div></div>`;
+    case "liste": return `<div class="gb"><div class="gbb" style="inset:5cqh 5cqw;padding:4cqh 5cqw">${tx("k", "gbk", "RUBRIQUE")}${tx("titre", "gbt2", "Titre")}${Array.from({ length: T.n || 6 }, (_, i) => `<div class="gbl gbn"><b>${String(i + 1).padStart(2, "0")}</b>${tx("l" + (i + 1), "", "Élément")}${tx("v" + (i + 1), "gbd", "")}</div>`).join("")}</div></div>`;
+    case "fiche": return `<div class="gb"><div class="gbb" style="inset:5cqh 5cqw;padding:4cqh 5cqw">${tx("k", "gbk", "EN BREF")}${tx("titre", "gbt2", "Fiche technique")}${[1, 2, 3, 4, 5].map((n) => `<div class="gbl">${tx("l" + n, "gbk", "LIBELLÉ")}${tx("v" + n, "", "Valeur")}</div>`).join("")}</div></div>`;
+    case "fin": return `<div class="gb"><div class="gbb" style="inset:5cqh 5cqw;padding:4cqh 5cqw">${tx("k", "gbk", "MERCI")}${tx("titre", "gbt2", "Crédits")}${tx("p", "gbp", "Les noms, les remerciements.")}</div><div class="gbs" style="left:42cqw;bottom:7cqh">${B("currentColor", "var(--paper)")}</div></div>`;
     case "dos": return `<div class="gb">${im("a", "left:6cqw;width:42cqw;top:5cqh;height:26%")}${im("b", "right:6cqw;width:42cqw;top:5cqh;height:26%")}<div class="gbb" style="left:0;right:0;top:33%;bottom:14cqh">${tx("k", "gbk", "L'HISTOIRE")}${tx("titre", "gbt2", "Accroche")}${tx("p", "gbp", "Le texte du dos.")}</div><div class="gbb" style="left:0;right:0;bottom:0;height:14cqh;display:flex;justify-content:space-between;align-items:center">${tx("m", "gbk", "MENTIONS")}<span class="bc" style="height:6cqh">${"<i></i>".repeat(26)}</span></div></div>`;
+    case "affiche": return `<div class="gb g-affiche">${im("a", "left:5cqw;right:5cqw;top:5cqh;height:54%")}<span class="gbtag">${tx("num", "", "08")}<small>${tx("numl", "", "NUMÉRO")}</small></span><div class="gbb" style="left:0;right:0;top:61%;bottom:11cqh;padding-top:1.4cqh">${tx("k", "gbk", "CE QUE C'EST")}${tx("titre", "gbt1 gbx", "Titre")}${tx("sous", "gbp", "Sous-titre")}</div><div class="gbb gbpied" style="left:0;right:0;bottom:0;height:11cqh">${tx("c1", "gbchip", "TAG")}${tx("c2", "gbchip", "TAG")}<span class="bc">${"<i></i>".repeat(22)}</span></div></div>`;
+    case "ecran": return `<div class="gb g-ecran">${im("a", "left:5cqw;top:4cqh;width:53cqw;height:53%")}<div class="gbb" style="right:0;top:2cqh;width:40cqw;height:56%;padding:2cqh 4cqw 2cqh 3cqw">${tx("k", "gbk", "DONNÉES")}<div class="gbnum">${tx("num", "", "08")}${tx("numl", "gbnl", "LIBELLÉ")}</div>${[1, 2, 3].map((n) => `<div class="gbmini">${tx("l" + n, "gbk", "LIBELLÉ")}${tx("v" + n, "", "Valeur")}</div>`).join("")}</div><div class="gbb" style="left:0;right:0;bottom:0;height:39%">${tx("titre", "gbt2", "Titre")}${tx("p", "gbp", "Ton texte.")}</div></div>`;
+    case "citation": return `<div class="gb g-cit"><div class="gbb" style="left:0;right:0;top:0;height:60%;padding:7cqh 8cqw;display:flex;flex-direction:column;justify-content:center"><span class="gbguil">“</span>${tx("q", "gbcit", "Une phrase forte.")}${tx("sig", "gbk", "— QUI L'A DITE")}</div>${im("a", "left:0;right:0;bottom:0;height:40%")}</div>`;
     case "pdf": return `<div class="gb"><div class="gbpdf" style="background-image:url(${pg.src})"></div></div>`;
   }
   return "";
@@ -465,12 +541,12 @@ const MODS = {
     P("pleine", { p: "Une photo de studio, ou la pochette en grand." }, { a: "konett-dortoir-lune.webp" }),
     P("fin", { k: "MERCI", titre: "Crédits", p: "Écrit et composé par …\nMixé par …\nPochette : …\nMerci à …" }),
     P("dos", { k: "L'ALBUM", titre: "Six titres pour la nuit", p: "Une phrase qui donne envie d'écouter l'album, comme au dos d'un disque.", m: "© 2026 · TON LABEL" }, { a: "ville-minuit.webp", b: "konett-dortoir-lune.webp" })] },
-  dossier: { nom: "Dossier de présentation", dit: "Pour présenter un projet : l'idée, l'équipe, la fiche technique, le contact.", style: "encre", pages: [
-    P("couv", { k: "DOSSIER DE PRÉSENTATION", titre: "Le nom du projet", sous: "Une phrase qui donne envie d'en savoir plus" }, { a: "up-66e60c16.webp" }),
-    P("texte", { k: "LE PROJET", titre: "En quelques mots", p: "De quoi parle le projet, pour qui, et pourquoi maintenant. Trois phrases suffisent." }, { a: "ville-minuit.webp" }),
-    P("planche", { p: "Trois images qui montrent l'univers du projet." }, { a: "nocturne-052.webp", b: "up-8e7ec7a8.webp", c: "konett-dortoir-lune.webp" }),
+  dossier: { nom: "Dossier de présentation", style: "terminal", mat: "", pages: [
+    P("affiche", { num: "01", numl: "DOSSIER", k: "DOSSIER DE PRÉSENTATION", titre: "Le nom du projet", sous: "Une phrase qui donne envie d'en savoir plus.", c1: "SÉRIE", c2: "2026" }, { a: "up-66e60c16.webp" }),
+    P("ecran", { k: "LE PROJET", num: "12", numl: "ÉPISODES", l1: "FORMAT", v1: "Vertical, 3 min", l2: "PUBLIC", v2: "15-35 ans", l3: "SORTIE", v3: "Printemps", titre: "En quelques mots", p: "De quoi parle le projet, pour qui, et pourquoi maintenant." }, { a: "ville-minuit.webp" }),
+    P("citation", { q: "On meurt, puis on fait la queue.", sig: "— LA PHRASE DU PROJET" }, { a: "nocturne-052.webp" }),
+    P("planche", { p: "L'univers du projet, en trois images." }, { a: "nocturne-052.webp", b: "up-8e7ec7a8.webp", c: "konett-dortoir-lune.webp" }),
     P("perso", { k: "L'ÉQUIPE", titre: "Ton nom", p: "Ton rôle dans le projet, et ton parcours en deux phrases.", q: "Pourquoi tu fais ce projet." }, { a: "up-8e7ec7a8.webp" }),
-    P("fiche", { k: "EN BREF", titre: "Fiche technique", l1: "FORMAT", v1: "Série, film, spectacle…", l2: "DURÉE", v2: "…", l3: "PUBLIC", v3: "…", l4: "CALENDRIER", v4: "…", l5: "BUDGET", v5: "…" }),
     P("fin", { k: "CONTACT", titre: "Nous écrire", p: "Ton e-mail\nTon site\nTa Station" })] },
   persos: { nom: "Fiches personnages", dit: "Une page par personnage : son portrait, son nom, son histoire.", style: "gardiennes", pages: [
     P("couv", { k: "LES PERSONNAGES", titre: "Le nom de ton univers", sous: "Ceux qui le font vivre" }, { a: "s-sayuri-tesla.png" }),
@@ -492,27 +568,29 @@ const MODS = {
     P("perso", { k: "PERSONNAGE", titre: "Le rival", p: "Pourquoi il te barre la route.", q: "Sa réplique quand tu perds." }, { a: "s-rei-tesla.png" }),
     P("fiche", { k: "ASTUCES", titre: "Bon à savoir", l1: "VIES", v1: "Trois au départ", l2: "SAUVEGARDE", v2: "À chaque niveau", l3: "SECRET", v3: "Regarde derrière la cascade", l4: "NIVEAUX", v4: "Quatre", l5: "OÙ JOUER", v5: "Dans la Station" }),
     P("dos", { k: "L'HISTOIRE", titre: "La ville s'est éteinte.", p: "Le début de l'histoire en quatre phrases : ce qui est arrivé, qui tu incarnes, et ce qu'il faut sauver.", m: "1-2 JOUEURS · PEGI 7" }, { a: "sommet.webp", b: "desert.webp" })] },
-  magazine: { nom: "Magazine", dit: "Un numéro : l'édito, une série, une interview, la suite au prochain numéro.", style: "manga", pages: [
-    P("couv", { k: "N° 01 · DÉCEMBRE", titre: "Le nom de ton magazine", sous: "Au sommaire : ta nouvelle série" }, { a: "art-cr1.webp" }),
-    P("texte", { k: "ÉDITO", titre: "Ce mois-ci", p: "Le mot de la rédaction : ce qu'on va lire dans ce numéro, et pourquoi on l'aime." }, { a: "up-d89739ed.webp" }),
-    P("planche", { p: "Chapitre 1 : les premières cases de la série." }, { a: "up-d89739ed.webp", b: "art-cr1.webp", c: "up-907dc8f1.webp" }),
-    P("texte", { k: "INTERVIEW", titre: "Trois questions à …", p: "D'où vient l'idée ?\n…\nCe qui arrive ensuite ?\n…" }, { a: "up-e69b5a43.webp" }),
+  magazine: { nom: "Magazine", style: "interface", mat: "mat-codex", pages: [
+    P("affiche", { num: "08", numl: "N° DÉCEMBRE", k: "LE MAGAZINE DE LA STATION", titre: "Le nom du magazine", sous: "Au sommaire : ta nouvelle série, une interview, les sorties.", c1: "SÉRIE", c2: "INTERVIEW" }, { a: "art-cr1.webp" }),
+    P("ecran", { k: "SÉRIE · CHAPITRE 1", num: "52", numl: "PAGES", l1: "AUTEUR", v1: "Ton nom", l2: "GENRE", v2: "Science-fiction", l3: "RYTHME", v3: "Chaque dimanche", titre: "La nouvelle série", p: "Ce qu'elle raconte, en deux phrases qui donnent envie." }, { a: "up-d89739ed.webp" }),
+    P("planche", { p: "Les premières cases du chapitre 1." }, { a: "up-d89739ed.webp", b: "art-cr1.webp", c: "up-907dc8f1.webp" }),
+    P("citation", { q: "Je dessine la ville comme si elle allait exploser.", sig: "— L'INTERVIEW, PAGE 4" }, { a: "up-e69b5a43.webp" }),
+    P("texte", { k: "INTERVIEW", titre: "Trois questions à…", p: "D'où vient l'idée ?\n…\nCe qui arrive ensuite ?\n…" }, { a: "up-e69b5a43.webp" }),
     P("pleine", { p: "À suivre dans le prochain numéro." }, { a: "up-907dc8f1.webp" })] },
-  spectacle: { nom: "Programme de spectacle", dit: "Ce qu'on donne au public : le spectacle, la distribution, le déroulé.", style: "orbite", pages: [
-    P("couv", { k: "PROGRAMME", titre: "Le nom du spectacle", sous: "Lieu · date" }, { a: "nocturne-009.webp" }),
-    P("texte", { k: "LE SPECTACLE", titre: "Ce que vous allez vivre", p: "Une description courte, sans tout dévoiler." }, { a: "ocean-couchant.webp" }),
+  spectacle: { nom: "Programme de spectacle", style: "signal", mat: "", pages: [
+    P("affiche", { num: "40", numl: "MINUTES", k: "PROGRAMME", titre: "Le nom du spectacle", sous: "Lieu · date · heure", c1: "MUSIQUE", c2: "IMMERSIF" }, { a: "nocturne-009.webp" }),
+    P("citation", { q: "Descendez avec nous sous la surface.", sig: "— L'ÉQUIPE DU SPECTACLE" }, { a: "ocean-couchant.webp" }),
+    P("ecran", { k: "LE SPECTACLE", num: "07", numl: "MOUVEMENTS", l1: "DURÉE", v1: "40 minutes", l2: "PUBLIC", v2: "Dès 8 ans", l3: "LANGUES", v3: "Trois", titre: "Ce que vous allez vivre", p: "Une description courte, sans tout dévoiler." }, { a: "sommet.webp" }),
     P("liste", { k: "DISTRIBUTION", titre: "Sur scène", n: 4, l1: "Prénom Nom", v1: "Chant", l2: "Prénom Nom", v2: "Danse", l3: "Prénom Nom", v3: "Musique", l4: "Prénom Nom", v4: "Lumière" }),
     P("liste", { k: "LE DÉROULÉ", titre: "Les mouvements", n: 5, l1: "Ouverture", v1: "5 min", l2: "La descente", v2: "10 min", l3: "Le silence", v3: "3 min", l4: "La remontée", v4: "12 min", l5: "Final", v5: "5 min" }),
     P("fin", { k: "MERCI", titre: "Crédits", p: "Mise en scène : …\nProduction : …" })] },
   pdf: { nom: "Importer un PDF", dit: "Tu as déjà un document : chaque page du PDF devient une page du livret.", style: "codex", pages: [] },
 };
-const STYLE_NOMS = { codex: "Codex", gardiennes: "Diagonale", power: "Power-up", indie: "Indie", encre: "Encre", arcade: "Arcade", orbite: "Orbite", heros: "Héros", manga: "Manga", estampe: "Estampe" };
+const STYLE_NOMS = { interface: "Interface", terminal: "Terminal", signal: "Signal", codex: "Codex", gardiennes: "Diagonale", power: "Power-up", indie: "Indie", encre: "Encre", arcade: "Arcade", orbite: "Orbite", heros: "Héros", manga: "Manga", estampe: "Estampe" };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const MES = [{ mod: "album", style: "indie", papier: "pap-grain", pages: clone(MODS.album.pages) }];
 MES[0].pages[0].t.titre = "Indigo Dream"; MES[0].pages[0].t.sous = "Purple Cat";
 let LIV = null, cur = 0, ecran = "table", W = null, retourLecture = "table";
 const ttl = (l) => l.pages[0]?.t?.titre || "Sans titre";
-const pageHtml = (l, pg, ed) => `<div class="page m-${l.style} ${l.papier}"><div class="pgc">${gab(pg, ed)}</div></div>`;
+const pageHtml = (l, pg, ed) => `<div class="page m-${l.style} ${l.papier} ${l.mat || ""}"><div class="pgc">${gab(pg, ed)}</div></div>`;
 const mini = (l, pg) => `<span class="lv-mini">${pageHtml(l, pg, false)}</span>`;
 function montreLv(e) {
   ecran = e; ["table", "wiz", "at"].forEach((k) => $("lv-" + k).classList.toggle("on", k === e));
@@ -527,7 +605,7 @@ function tableLv() {
 `;
 }
 $("lv-tablec").addEventListener("click", (e) => {
-  if (e.target.closest("[data-nouv]")) { W = { nouveau: true, etape: 0, mod: "album", style: MODS.album.style, papier: "pap-grain", titre: "", auteur: "" }; return montreLv("wiz"); }
+  if (e.target.closest("[data-nouv]")) { W = { nouveau: true, etape: 0, mod: "album", style: MODS.album.style, mat: MODS.album.mat || "", papier: "pap-grain", titre: "", auteur: "" }; return montreLv("wiz"); }
   const l = e.target.closest("[data-l]"); if (l) { LIV = MES[+l.dataset.l]; cur = 0; return montreLv("at"); }
   const x = e.target.closest("[data-ex]"); if (x) { O.mod = x.dataset.ex; O.src = "exemple"; lire(); }
 });
@@ -540,7 +618,7 @@ function brouillon() { // le livret tel qu'il sera créé
 }
 function wiz() {
   const n = W.nouveau ? 3 : 2, et = Math.min(W.etape, n - 1), L = brouillon(), pdf = W.mod === "pdf";
-  const vis = W.nouveau ? { ...L, style: W.style, papier: W.papier } : { ...LIV, style: W.style, papier: W.papier };
+  const vis = W.nouveau ? { ...L, style: W.style, papier: W.papier, mat: W.mat } : { ...LIV, style: W.style, papier: W.papier, mat: W.mat };
   $("lv-wsteps").innerHTML = ETAPES.slice(0, n).map((t, k) => `<button type="button" data-go="${k}" class="${k === et ? "on" : k < et ? "fait" : ""}"><b>${k + 1}</b>${W.nouveau ? t : ["Style", "Papier"][k]}</button>`).join("");
   // l'aperçu : la couverture et une page intérieure
   $("lv-wprev").innerHTML = pdf ? `<div class="lv-pdfz"><b>Importer un PDF</b><p>Chaque page devient une page du livret. Le PDF est changé en images : rien de ce qu'il contient ne s'exécute, et son texte ne se modifie pas. Jusqu'à 40 pages et 25 Mo.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><label class="lv-btn">CHOISIR UN PDF<input type="file" accept="application/pdf" id="lv-pdf" hidden></label><button type="button" class="lv-btn creux" data-pdfex="1">ESSAYER AVEC UN PDF D'EXEMPLE</button></div><p class="lv-etat" id="lv-etat"></p></div>`
@@ -548,7 +626,7 @@ function wiz() {
   // les choix de l'étape, en une rangée
   const O2 = $("lv-wopts");
   if (W.nouveau && et === 0) O2.innerHTML = `<p class="lv-q">Choisis un modèle</p><div class="lv-rang">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="lv-tuile ${W.mod === k ? "on" : ""}" data-mod2="${k}">${k === "pdf" ? `<span class="lv-mini lv-pdfi">PDF</span>` : mini({ style: m.style, papier: "pap-grain" }, m.pages[0])}<b>${m.nom}</b></button>`).join("")}</div>`;
-  if ((W.nouveau && et === 1) || (!W.nouveau && et === 0)) O2.innerHTML = `<p class="lv-q">Quel style ? Le même livret, habillé autrement.</p><div class="lv-rang">${Object.keys(STYLE_NOMS).map((k) => `<button type="button" class="lv-tuile petite ${W.style === k ? "on" : ""}" data-sty="${k}">${mini({ style: k, papier: W.papier }, vis.pages[0])}<b>${STYLE_NOMS[k]}</b></button>`).join("")}</div>`;
+  if ((W.nouveau && et === 1) || (!W.nouveau && et === 0)) O2.innerHTML = `<div class="lv-rang" style="padding-bottom:4px"><button type="button" class="lb-chip ${W.mat ? "" : "on"}" data-mat="">Papier · imprimé</button><button type="button" class="lb-chip ${W.mat ? "on" : ""}" data-mat="mat-codex">Codex · vivant, holographique</button></div><div class="lv-rang">${Object.keys(STYLE_NOMS).map((k) => `<button type="button" class="lv-tuile petite ${W.style === k ? "on" : ""}" data-sty="${k}">${mini({ style: k, papier: W.papier, mat: W.mat }, vis.pages[0])}<b>${STYLE_NOMS[k]}</b></button>`).join("")}</div>`;
   if (!W.nouveau && et === 1) O2.innerHTML = `<p class="lv-q">Quel papier ?</p><div class="lv-rang">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">${l}</button>`).join("")}</div>`;
   if (W.nouveau && et === 2) O2.innerHTML = `<p class="lv-q">Comment s'appelle-t-il ? Tu pourras tout réécrire ensuite.</p><div class="lv-rang" style="flex-wrap:wrap"><input class="lv-in" id="lv-titre" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.titre || "Titre")}" value="${esc(W.titre)}" aria-label="Titre"><input class="lv-in" id="lv-auteur" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.sous || "Sous-titre")}" value="${esc(W.auteur)}" aria-label="Sous-titre"></div><div class="lv-rang" style="margin-top:6px">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">Papier ${l.toLowerCase()}</button>`).join("")}</div>`;
   requestAnimationFrame(() => { const z = $("lv-wprev"), pv = z.querySelectorAll(".lv-pv"); if (!pv.length) return; const H = z.clientHeight - 40; let h = Math.min(H, 560), w = h * 420 / 594; if (w > z.clientWidth * .8) { w = z.clientWidth * .8; h = w * 594 / 420; } pv.forEach((e) => { e.style.width = w + "px"; e.style.height = h + "px"; }); const car = $("lv-car"); if (car) { car.style.paddingInline = Math.max(12, (z.clientWidth - w) / 2) + "px"; car.scrollLeft = W.scroll || 0; car.onscroll = () => (W.scroll = car.scrollLeft); } });
@@ -559,7 +637,8 @@ function wiz() {
 $("lv-wiz").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.go) { W.etape = +b.dataset.go; W.scroll = 0; }
-  else if (b.dataset.mod2) { W.mod = b.dataset.mod2; W.style = MODS[W.mod].style; W.scroll = 0; }
+  else if (b.dataset.mod2) { W.mod = b.dataset.mod2; W.style = MODS[W.mod].style; W.mat = MODS[W.mod].mat || ""; W.scroll = 0; }
+  else if (b.dataset.mat != null) W.mat = b.dataset.mat;
   else if (b.dataset.sty) W.style = b.dataset.sty;
   else if (b.dataset.pap2 != null) W.papier = b.dataset.pap2;
   else if (b.dataset.rec) { W.scroll = 0; if (W.etape) W.etape--; else return montreLv(W.nouveau ? "table" : "at"); }
@@ -571,8 +650,8 @@ $("lv-wiz").addEventListener("click", (e) => {
 $("lv-wiz").addEventListener("input", (e) => { if (e.target.id === "lv-titre") W.titre = e.target.value; else if (e.target.id === "lv-auteur") W.auteur = e.target.value; else return; const L = brouillon(); const pv = $("lv-wprev").querySelector(".lv-pv"); if (pv) pv.innerHTML = pageHtml({ ...L, style: W.style, papier: W.papier }, L.pages[0], false); });
 $("lv-wiz").addEventListener("change", (e) => { if (e.target.id !== "lv-pdf") return; const f = e.target.files[0]; if (!f) return; if (f.size > 25e6) return etat("Ce PDF dépasse 25 Mo."); f.arrayBuffer().then(importePdf); });
 function finWiz() {
-  if (W.nouveau) { const L = brouillon(); L.style = W.style; L.papier = W.papier; MES.unshift(L); LIV = L; cur = 0; premiere = true; }
-  else { LIV.style = W.style; LIV.papier = W.papier; }
+  if (W.nouveau) { const L = brouillon(); L.style = W.style; L.papier = W.papier; L.mat = W.mat; MES.unshift(L); LIV = L; cur = 0; premiere = true; }
+  else { LIV.style = W.style; LIV.papier = W.papier; LIV.mat = W.mat; }
   montreLv("at");
 }
 const etat = (t) => { const el = $("lv-etat"); if (el) el.textContent = t; };
@@ -654,7 +733,7 @@ function feuillePages() {
 $("lv-dock").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   if (b.dataset.lire) { O.src = "livret"; return lire(); }
-  if (b.dataset.reg) { W = { nouveau: false, etape: 0, style: LIV.style, papier: LIV.papier, scroll: 0 }; return montreLv("wiz"); }
+  if (b.dataset.reg) { W = { nouveau: false, etape: 0, style: LIV.style, papier: LIV.papier, mat: LIV.mat || "", scroll: 0 }; return montreLv("wiz"); }
   if (b.dataset.ajout) return feuillePages();
   if (b.dataset.pg) cur = +b.dataset.pg;
   else if (b.dataset.mv) { const j = cur + +b.dataset.mv; if (j < 0 || j >= LIV.pages.length) return; [LIV.pages[cur], LIV.pages[j]] = [LIV.pages[j], LIV.pages[cur]]; cur = j; }
