@@ -1,126 +1,134 @@
 <section id="p05" class="vue" aria-label="P05 · Le coffret">
 <style>
-#p05{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 20%,#15282a,#07090a 70%);color:#f1ebe0;overflow:hidden}
+#p05{position:fixed;inset:0;background:#07090a;color:#f1ebe0;overflow:hidden;--a:#7fe0d6}
 #p05.on{display:block}
-.cx-top{position:absolute;z-index:30;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center}
-.cx-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer}
-.cx-t{font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:#7fe0d6;text-align:right}.cx-t b{display:block;color:#f1ebe0;font:400 13px "Michroma",sans-serif;margin-top:2px}
-.cx-zone{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));bottom:var(--dock,140px);overflow:hidden}
-.cx-dock{position:absolute;z-index:30;left:0;right:0;bottom:0;height:var(--dock,140px);background:rgba(8,8,10,.96);border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
-.cx-tabs{display:flex;gap:2px;padding:0 12px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
-.cx-tabs button{padding:12px 12px 10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
-.cx-tabs button.on{color:#f1ebe0;border-bottom-color:#7fe0d6}
-.cx-pan{flex:1;display:flex;gap:8px;align-items:center;overflow-x:auto;padding:8px 12px}
-.cx-chip{flex-shrink:0;min-height:42px;padding:8px 14px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer}
-.cx-chip.on{color:#071010;background:#7fe0d6;border-color:#7fe0d6}
-.cx-v{position:absolute;inset:0;display:none}.cx-v.on{display:block}
-/* ---- la fiche : une création qui en contient plusieurs ---- */
-.cx-fiche{position:absolute;inset:0;overflow:hidden}
-.cx-fiche .fond{position:absolute;inset:0;background:center/cover;filter:brightness(.55)}
-.cx-fiche .fond::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07090a 15%,transparent 70%)}
-.cx-fiche .info{position:absolute;left:max(18px,6vw);right:18px;bottom:20px;max-width:560px}
-.cx-fiche .k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:#7fe0d6;margin:0 0 8px}
-.cx-fiche h2{margin:0 0 8px;font:400 clamp(30px,9vw,56px)/1 "Michroma",sans-serif;letter-spacing:.04em}
-.cx-fiche p{margin:0 0 14px;line-height:1.55;color:rgba(241,235,224,.82);font-size:15px}
-.cx-go{min-height:48px;padding:13px 22px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.18em;color:#071010;background:#7fe0d6;border:0;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
-.cx-dedans{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.cx-dedans span{padding:5px 9px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;border:1px solid rgba(127,224,214,.45);color:#bfeee7}
-/* le sommaire qui s'ouvre au lancement */
-.cx-som{position:absolute;inset:0;z-index:10;background:rgba(5,7,8,.9);backdrop-filter:blur(8px);display:none;flex-direction:column}
-.cx-som.on{display:flex;animation:somIn .35s ease-out}
-@keyframes somIn{from{opacity:0;transform:translateY(16px)}}
-.cx-som .hd{display:flex;justify-content:space-between;align-items:center;padding:14px max(16px,4vw)}
-.cx-som .hd b{font:400 16px "Michroma",sans-serif;letter-spacing:.04em}
-.cx-ongl{display:flex;gap:2px;padding:0 max(16px,4vw);border-bottom:1px solid rgba(255,255,255,.1);overflow-x:auto;scrollbar-width:none}
-.cx-ongl button{padding:11px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.6);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
-.cx-ongl button.on{color:#fff;border-bottom-color:#7fe0d6}
-.cx-grille{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:16px max(16px,4vw);align-content:start}
-.cx-it{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;color:inherit;background:none;border:0;padding:0;cursor:pointer;font:inherit}
-.cx-it .im{position:relative;aspect-ratio:16/10;background:center/cover;border-radius:4px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.5)}
-.cx-it .im::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 55%)}
-.cx-it .ty{position:absolute;left:8px;bottom:7px;z-index:2;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:#7fe0d6}
-.cx-it b{font-size:14.5px}.cx-it small{font-size:12px;color:rgba(241,235,224,.65)}
-.cx-it .etq{position:absolute;right:8px;top:8px;z-index:2;padding:3px 7px;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.1em;background:#071010;color:#7fe0d6;border:1px solid #7fe0d6}
-.cx-it .etq.cl{color:#071010;background:#f1ebe0;border-color:#f1ebe0}
-.cx-pied{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(16px,4vw);border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:rgba(241,235,224,.8)}
-.cx-pied s{opacity:.55;margin-right:6px}
-.cx-toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);padding:10px 14px;background:#f1ebe0;color:#071010;font:600 13px "Lexend",sans-serif;z-index:12;opacity:0;transition:opacity .3s;pointer-events:none;max-width:86%;text-align:center}
-.cx-toast.on{opacity:1}
-/* ---- l'ouverture : la boîte s'ouvre, le contenu sort, puis le sommaire ---- */
-.cx-ouv{position:absolute;inset:0;z-index:9;display:none;place-items:center;background:rgba(4,6,7,.9);perspective:1100px}
-.cx-ouv.on{display:grid}
-.cx-boite{position:relative;width:min(70vw,300px);aspect-ratio:1.35;transform-style:preserve-3d;transform:rotateX(18deg);animation:cxIn .5s ease-out}
-@keyframes cxIn{from{transform:rotateX(18deg) translateY(40px) scale(.9);opacity:0}}
-.cx-boite .fond{position:absolute;inset:0;background:#0f1416;border:1px solid rgba(127,224,214,.5);box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 20px 40px rgba(0,0,0,.8)}
-.cx-boite .face{position:absolute;left:0;right:0;bottom:0;height:46%;background:#152022;border:1px solid rgba(127,224,214,.5);transform:translateZ(1px);z-index:3;display:flex;align-items:center;justify-content:center;font:400 13px "Michroma",sans-serif;letter-spacing:.14em}
-.cx-boite .cv{position:absolute;inset:-2px;z-index:4;transform-origin:50% 0;background:var(--v) center/cover;border:1px solid #7fe0d6;transition:transform 1s cubic-bezier(.5,0,.2,1)}
-.cx-boite .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 60%)}
-.cx-boite .cv b{backface-visibility:hidden;position:absolute;z-index:2;left:6%;bottom:8%;font:400 18px "Michroma",sans-serif;letter-spacing:.06em}
-.cx-boite.ouverte .cv{transform:rotateX(-150deg) translateY(-6px)}
-.cx-sort{position:absolute;z-index:2;bottom:30%;width:22%;aspect-ratio:3/4;background:center/cover;border:1px solid rgba(255,255,255,.4);box-shadow:0 10px 20px rgba(0,0,0,.6);opacity:0;transition:transform .7s cubic-bezier(.2,.9,.3,1.2),opacity .4s}
-.cx-sort span{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font:700 9px "JetBrains Mono",monospace;letter-spacing:.12em;color:#bfeee7}
-.cx-boite.ouverte .cx-sort{opacity:1}
-.cx-passer{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-.cx-etapes{position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;gap:8px;padding:12px max(12px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:rgba(8,8,10,.96);border-top:1px solid rgba(255,255,255,.1)}
-.cx-etapes span{display:flex;align-items:center;gap:7px;padding:8px 10px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.45)}
-.cx-etapes span i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1px solid currentColor;font-style:normal}
-.cx-etapes span.on{color:#7fe0d6}
+.cf-top{position:absolute;z-index:30;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center}
+.cf-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer}
+.cf-t{font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--a);text-align:right}.cf-t b{display:block;color:#f1ebe0;font:400 13px "Michroma",sans-serif;margin-top:2px}
+/* la fiche création : en haut l'œuvre, au milieu la boîte, en bas les usages */
+.cf-fiche{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.cf-fond{position:absolute;inset:0;background:var(--v) center/cover;opacity:.28;filter:blur(2px)}
+.cf-fond::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,10,.3),#07090a 85%)}
+.cf-tete{position:relative;padding:4px max(18px,5vw) 0}
+.cf-tete .k{margin:0 0 4px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--a)}
+.cf-tete h2{margin:0;font:400 clamp(22px,6.4vw,36px)/1.08 "Michroma",sans-serif;letter-spacing:.02em}
+.cf-tete p{margin:6px 0 0;font-size:14px;line-height:1.45;color:rgba(241,235,224,.78);max-width:52ch}
+.cf-scene{position:relative;flex:1;min-height:0;display:grid;place-items:center;perspective:1100px}
+.cf-aide{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.6);pointer-events:none}
+/* la boîte */
+.cf-boite{position:relative;width:var(--bw);height:calc(var(--bw) * .6);transform-style:preserve-3d;transform:rotateX(10deg);cursor:pointer}
+.cf-fond-b{position:absolute;inset:0;background:#0f1315;border:1px solid color-mix(in srgb,var(--a) 50%,transparent);box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 24px 40px rgba(0,0,0,.85)}
+.cf-face{position:absolute;left:0;right:0;bottom:0;height:52%;z-index:20;background:linear-gradient(180deg,#182024,#0f1416);border:1px solid color-mix(in srgb,var(--a) 50%,transparent);display:flex;align-items:center;justify-content:center;font:400 12px "Michroma",sans-serif;letter-spacing:.14em;color:rgba(241,235,224,.8)}
+.cf-cv{position:absolute;inset:-2px;z-index:30;transform-origin:50% 0;background:var(--v) center/cover;border:1px solid var(--a);transition:transform 1s cubic-bezier(.5,0,.2,1),opacity .5s .6s;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.cf-cv::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.82),transparent 60%)}
+.cf-cv b{position:absolute;z-index:2;left:5%;bottom:9%;right:5%;font:400 clamp(15px,4.4vw,20px)/1.1 "Michroma",sans-serif;letter-spacing:.04em;backface-visibility:hidden}
+.cf-cv small{position:absolute;z-index:2;right:5%;top:7%;font:700 10px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--a);backface-visibility:hidden}
+.cf-boite.ouverte .cf-cv{transform:rotateX(-112deg) translateZ(2px)}
+.cf-boite.ouverte{cursor:default}
+/* les objets dans la boîte */
+.cf-ob{position:absolute;z-index:10;bottom:40%;width:var(--ow);transform:translateY(40%);opacity:0;transition:transform .6s cubic-bezier(.2,.9,.3,1.15),opacity .3s,filter .3s;cursor:pointer;border:0;padding:0;background:none}
+.cf-boite.ouverte .cf-ob{transform:translateY(var(--sort)) rotate(var(--r));opacity:1}
+.cf-ob .vis{position:relative;display:block;width:100%;background:var(--im) center/cover;box-shadow:0 8px 18px rgba(0,0,0,.6)}
+.cf-ob.vinyle .vis{aspect-ratio:1}.cf-ob.vinyle .vis::after{content:"";position:absolute;top:6%;right:-24%;width:88%;height:88%;z-index:-1;border-radius:50%;background:radial-gradient(circle,#2a2a2a 0 11%,#c9c9c9 11.5% 13%,#111 13.5%),repeating-radial-gradient(circle,#0b0b0d 0 2px,#17171b 2px 3px)}
+.cf-ob.livre .vis{aspect-ratio:3/4;border-left:5px solid rgba(0,0,0,.45)}
+.cf-ob.film .vis{aspect-ratio:2/3;border-top:7px solid #111;outline:2px solid #111}
+.cf-ob.serie .vis{aspect-ratio:16/11;border:3px solid #15191b}
+.cf-ob.cartes .vis{aspect-ratio:5/7;border-radius:3px;outline:2px solid var(--a);outline-offset:-4px}
+.cf-ob.livret .vis{aspect-ratio:3/4;border:2px solid #f1ebe0}
+.cf-ob.affiche .vis{aspect-ratio:2/3;border:3px solid #f1ebe0}
+.cf-ob .etq{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;font:700 9px "JetBrains Mono",monospace;letter-spacing:.1em;color:#bfeee7;opacity:0;transition:opacity .4s .5s}
+.cf-boite.ouverte .cf-ob .etq{opacity:1}
+.cf-ob .cad{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,9,10,.68);font:700 9px "JetBrains Mono",monospace;letter-spacing:.1em;text-align:center;color:#f1ebe0}
+.cf-boite.choisi .cf-ob{filter:brightness(.35)}
+/* l'objet qu'on a pris : il sort de la boîte */
+.cf-pris{position:absolute;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(7,9,10,.82);backdrop-filter:blur(6px);padding:16px}
+.cf-pris.on{display:flex;animation:cfSort .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cfSort{from{opacity:0;transform:translateY(40px) scale(.9)}}
+.cf-pris .cf-ob{position:relative;bottom:auto;transform:none;width:min(46vw,200px);cursor:default}
+.cf-pris .cf-ob .etq{display:none}
+.cf-pris .txt{text-align:center;max-width:340px}
+.cf-pris .txt .k{margin:0 0 4px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--a)}
+.cf-pris .txt b{display:block;font:400 18px "Michroma",sans-serif;margin-bottom:6px}
+.cf-pris .txt p{margin:0;font-size:14px;line-height:1.45;color:rgba(241,235,224,.78)}
+.cf-pris .act{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.cf-go{min-height:44px;padding:11px 18px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:#071010;background:var(--a);border:0;cursor:pointer}
+.cf-go.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.35)}
+/* le bas : le prix, puis les usages */
+.cf-bas{position:absolute;left:0;right:0;bottom:0;z-index:30;background:rgba(8,8,10,.97);border-top:1px solid rgba(255,255,255,.1);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
+.cf-prix{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.cf-prix span{font-size:13px;line-height:1.35;color:rgba(241,235,224,.8)}.cf-prix s{opacity:.55;margin-right:6px}
+.cf-us{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.cf-us button{flex-shrink:0;min-height:38px;padding:7px 12px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.8);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer}
+.cf-us button.on{color:#071010;background:var(--a);border-color:var(--a)}
+.cf-toast{position:absolute;z-index:40;left:50%;top:40%;transform:translateX(-50%);max-width:86%;padding:10px 14px;background:#f1ebe0;color:#071010;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+.cf-toast.on{opacity:1}
 </style>
-<div class="cx-top"><button type="button" class="cx-b" data-aller="">‹ PROTOTYPES</button><span class="cx-t">P05 · COFFRETS<b>Une création, plusieurs</b></span></div>
-<div class="cx-zone" style="bottom:calc(58px + env(safe-area-inset-bottom,0px))">
-  <div class="cx-fiche">
-    <div class="fond" style="background-image:url(img/ville-minuit.webp)"></div>
-    <div class="info"><p class="k">COFFRET · STATION DE BRICHEL</p><h2>S.A.M</h2><p>Service après mort : une administration de l'au-delà, ses guichets, ses files d'attente. Ce coffret réunit toute l'œuvre.</p>
-      <div class="cx-dedans"><span>LA SÉRIE · 12</span><span>LE FILM</span><span>LA BO</span><span>LA BD</span><span>MAKING-OF</span></div>
-      <button type="button" class="cx-go" id="cx-lancer">▶ OUVRIR LE COFFRET</button></div>
-    <div class="cx-ouv" id="cx-ouv"></div>
-    <div class="cx-som" id="cx-som">
-      <div class="hd"><b>Dans le coffret S.A.M</b><button type="button" class="cx-b" id="cx-somx">FERMER</button></div>
-      <div class="cx-ongl" id="cx-ongl"></div>
-      <div class="cx-grille" id="cx-grille"></div>
-      <div class="cx-pied"><span>Tu as déjà la série. <b>Le coffret complet : <s>34 €</s>22 €</b></span><button type="button" class="cx-go" style="min-height:40px;padding:10px 14px">LE COFFRET</button></div>
-    </div>
-    <div class="cx-toast" id="cx-toast"></div>
-  </div>
-</div>
-<div class="cx-etapes" id="cx-etapes"><span data-e="1"><i>1</i>LA FICHE</span><span data-e="2"><i>2</i>LA BOÎTE S'OUVRE</span><span data-e="3"><i>3</i>TU CHOISIS</span></div>
+<div class="cf-top"><button type="button" class="cf-b" data-aller="">‹ PROTOTYPES</button><span class="cf-t">P05 · COFFRET<b id="cf-nom">Fiche création</b></span></div>
+<div class="cf-fiche" id="cf-fiche"></div>
+<div class="cf-bas"><div class="cf-prix" id="cf-prix"></div><div class="cf-us" id="cf-us"></div></div>
+<div class="cf-toast" id="cf-toast"></div>
 <script>
 (() => {
 const $ = (id) => document.getElementById(id), root = $("p05");
 const I = (n) => `img/${n}`;
-// ---- la fiche ----
-const CONTENU = {
-  tout: null,
-  serie: [["Épisode 1 · Le guichet", "SÉRIE", "konett-dortoir-lune.webp", "Vu", "cl"], ["Épisode 2 · Le formulaire", "SÉRIE", "ville-nuit.webp", "Vu", "cl"], ["Épisode 3 · La file", "SÉRIE", "ville-violette.webp", "Nouveau", ""]],
-  film: [["Le film · 1 h 32", "FILM", "nocturne-052.webp", "Dans le coffret", ""]],
-  bo: [["La bande originale · 14 titres", "ALBUM", "alb-indigo.webp", "Extraits", ""]],
-  bd: [["La BD · Tome 1", "BD", "up-66e60c16.webp", "3 chapitres offerts", ""]],
-  bonus: [["Le making-of", "MAKING-OF", "up-8e7ec7a8.webp", "Soutiens", ""], ["Le carnet de l'auteur", "CARNET", "estampe-018.webp", "Libre", "cl"]],
+// quatre usages d'un coffret, chacun sur sa fiche création ; on ouvre la boîte et on prend directement dedans
+const U = {
+  oeuvre: { lab: "Le coffret d'une œuvre", a: "#7fe0d6", couv: "ville-minuit.webp", k: "COFFRET · STATION DE BRICHEL", titre: "S.A.M", dit: "Toute l'œuvre dans une seule création : la série, le film, la musique, la BD.", prix: ["34 €", "22 €", "Tu as déjà la série : elle est déduite."], ob: [
+    ["serie", "konett-dortoir-lune.webp", "La série", "12 ÉPISODES", "Le guichet de l'au-delà, en épisodes verticaux.", "Regarder", "a"],
+    ["film", "nocturne-052.webp", "Le film", "1 H 32", "L'histoire complète, sur grand écran.", "Regarder", ""],
+    ["vinyle", "alb-indigo.webp", "La bande originale", "14 TITRES", "La musique de la série, avec le mot de l'artiste sur chaque titre.", "Écouter", ""],
+    ["livre", "up-66e60c16.webp", "La BD", "TOME 1", "Les coulisses du guichet, dessinées.", "Lire", ""],
+    ["livret", "up-8e7ec7a8.webp", "Le making-of", "LIVRET", "Comment la série s'est faite.", "Feuilleter", ""]] },
+  collector: { lab: "Le coffret collector", a: "#e8c76a", couv: "alb-indigo.webp", k: "ÉDITION COLLECTOR · PURPLE CAT", titre: "Indigo Dream", dit: "L'objet en vrai, livré chez toi, et tout débloqué dans la Station.", prix: ["", "45 €", "500 exemplaires numérotés · livré chez toi"], ob: [
+    ["vinyle", "alb-indigo.webp", "Le vinyle", "7 TITRES", "Le disque, et l'album en entier dans la Station.", "Écouter", ""],
+    ["livret", "ville-violette.webp", "Le livret", "16 PAGES", "Le mot de l'artiste et l'histoire de chaque morceau.", "Feuilleter", ""],
+    ["cartes", "ville-minuit.webp", "Le deck", "7 CARTES", "Une carte par titre, à collectionner.", "Voir le deck", ""],
+    ["affiche", "konett-dortoir-lune.webp", "L'affiche", "A2", "L'illustration de la pochette, en grand.", "Voir", ""]] },
+  artistes: { lab: "Plusieurs artistes", a: "#c9a7ff", couv: "nocturne-009.webp", k: "COFFRET DÉCOUVERTE · 3 STATIONS", titre: "Nuits", dit: "Trois artistes, trois Stations, une même nuit. Chacun reçoit sa part.", prix: ["24 €", "18 €", "Chaque artiste reçoit sa part de la vente."], ob: [
+    ["vinyle", "alb-indigo.webp", "Indigo Dream", "STATION PURPLE CAT", "Sept titres pour la ville la nuit.", "Écouter", ""],
+    ["livre", "up-d89739ed.webp", "Néo-Tokyo", "STATION 1988", "Le premier chapitre de la série.", "Lire", ""],
+    ["film", "up-970b82b4.webp", "Blue", "STATION DE BRICHEL", "Descendre sous la surface, puis remonter.", "Regarder", ""]] },
+  saison: { lab: "Le coffret de saison", a: "#ff8a7a", couv: "hiver-sapins-aube.webp", k: "SAISON 1 · HIVER", titre: "La Saison d'hiver", dit: "Un coffret qui se remplit : une nouvelle création arrive chaque mois.", prix: ["", "8 € / mois", "Ce qui est déjà arrivé reste à toi."], ob: [
+    ["livret", "sommet.webp", "Décembre", "ARRIVÉ", "Le carnet de croquis du sommet.", "Feuilleter", ""],
+    ["vinyle", "alb-fantasy-3.webp", "Janvier", "ARRIVÉ", "Vingt-cinq titres pour les mondes qui ne dorment jamais.", "Écouter", ""],
+    ["cartes", "hiver-nuit.webp", "Février", "LE 1er FÉVRIER", "Le deck de la saison.", "", "verrou"],
+    ["film", "ocean-couchant.webp", "Mars", "LE 1er MARS", "Le court métrage de fin de saison.", "", "verrou"]] },
 };
-const ONGL = [["tout", "TOUT"], ["serie", "LA SÉRIE"], ["film", "LE FILM"], ["bo", "LA BO"], ["bd", "LA BD"], ["bonus", "BONUS"]];
-let og = "tout";
-function sommaire() {
-  $("cx-ongl").innerHTML = ONGL.map(([k, l]) => `<button type="button" data-o="${k}" class="${og === k ? "on" : ""}">${l}</button>`).join("");
-  const L = og === "tout" ? Object.values(CONTENU).filter(Boolean).flat() : CONTENU[og];
-  $("cx-grille").innerHTML = L.map(([t, ty, im, et, cl]) => `<button type="button" class="cx-it" data-ty="${ty}"><span class="im" style="background-image:url(${I(im)})"><span class="ty">${ty}</span><span class="etq ${cl}">${et.toUpperCase()}</span></span><b>${t}</b><small>Se lance dans son lecteur, sans quitter la fiche</small></button>`).join("");
+let u = "oeuvre", ouverte = false;
+function fiche() {
+  const C = U[u], n = C.ob.length, bw = Math.min(innerWidth * .88, 420), ow = Math.min((bw - 24) / (n + .2) - 8, 112);
+  root.style.setProperty("--a", C.a); $("cf-nom").textContent = C.lab;
+  $("cf-fiche").innerHTML = `<div class="cf-fond" style="--v:url(${I(C.couv)})"></div><div class="cf-tete"><p class="k">${C.k}</p><h2>${C.titre}</h2><p>${C.dit}</p></div>
+    <div class="cf-scene"><div class="cf-boite" id="cf-boite" style="--bw:${bw}px;--ow:${ow}px;--v:url(${I(C.couv)})"><div class="cf-fond-b"></div>
+      ${C.ob.map(([t, im, nom, , , , etat], i) => `<button type="button" class="cf-ob ${t}" data-o="${i}" style="left:${(bw - ow * n - 8 * (n - 1)) / 2 + i * (ow + 8)}px;--im:url(${I(im)});--sort:${-22 - (i % 2) * 10}%;--r:${(i - (n - 1) / 2) * 4}deg;transition-delay:${.35 + i * .08}s" aria-label="${nom}"><span class="vis">${etat === "verrou" ? `<span class="cad">BIENTÔT</span>` : ""}</span><span class="etq">${nom.toUpperCase()}</span></button>`).join("")}
+      <div class="cf-face">${C.titre.toUpperCase()}</div><div class="cf-cv"><small>${n} DANS LA BOÎTE</small><b>${C.titre}</b></div></div>
+      <div class="cf-aide" id="cf-aide">TOUCHE LA BOÎTE POUR L'OUVRIR</div>
+      <div class="cf-pris" id="cf-pris"></div></div>`;
+  const [av, ap, note] = C.prix;
+  $("cf-prix").innerHTML = `<span>${note}<br><b>${av ? `<s>${av}</s>` : ""}${ap}</b></span><button type="button" class="cf-go" id="cf-acheter">${u === "saison" ? "M'ABONNER" : "PRENDRE LE COFFRET"}</button>`;
+  $("cf-us").innerHTML = Object.entries(U).map(([k, v]) => `<button type="button" class="${k === u ? "on" : ""}" data-u="${k}">${v.lab}</button>`).join("");
+  ouverte = false;
 }
-$("cx-ongl").addEventListener("click", (e) => { const b = e.target.closest("[data-o]"); if (b) { og = b.dataset.o; sommaire(); } });
-$("cx-grille").addEventListener("click", (e) => { const b = e.target.closest(".cx-it"); if (!b) return; const LEC = { SÉRIE: "le lecteur d'épisodes", FILM: "le cinéma", ALBUM: "le lecteur d'album", BD: "la lecture en planches", "MAKING-OF": "le journal de bord", CARNET: "le Carnet" }; const t = $("cx-toast"); t.textContent = `Ici s'ouvrirait ${LEC[b.dataset.ty] || "son lecteur"}.`; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 1800); });
-// ---- l'ouverture : 1 seconde, puis le contenu se range en sommaire ----
-const ITEMS = [["SÉRIE", "konett-dortoir-lune.webp"], ["FILM", "nocturne-052.webp"], ["BO", "alb-indigo.webp"], ["BD", "up-66e60c16.webp"], ["MAKING-OF", "up-8e7ec7a8.webp"]];
-let tOuv = [];
-function etape(n) { document.querySelectorAll("#cx-etapes span").forEach((e) => e.classList.toggle("on", +e.dataset.e === n)); }
-function ouvrir() {
-  const O = $("cx-ouv"); etape(2); tOuv.forEach(clearTimeout);
-  O.innerHTML = `<div class="cx-boite" id="cx-bt" style="--v:url(img/ville-minuit.webp)"><div class="fond"></div>${ITEMS.map(([l, im], i) => `<span class="cx-sort" style="left:${4 + i * 19}%;background-image:url(img/${im})"><span>${l}</span></span>`).join("")}<div class="face">S.A.M · COFFRET</div><div class="cv"><b>S.A.M</b></div></div><button type="button" class="cx-b cx-passer" id="cx-passer">PASSER ›</button>`;
-  O.classList.add("on"); $("cx-passer").onclick = finir;
-  tOuv.push(setTimeout(() => $("cx-bt").classList.add("ouverte"), 500));
-  tOuv.push(setTimeout(() => $("cx-bt").querySelectorAll(".cx-sort").forEach((e, i) => { e.style.transitionDelay = i * 90 + "ms"; e.style.transform = `translateY(-${70 + (i % 2) * 18}%) rotate(${(i - 2) * 5}deg)`; }), 1100));
-  tOuv.push(setTimeout(finir, 2600));
+function ouvrir() { const b = $("cf-boite"); if (ouverte) return; ouverte = true; b.classList.add("ouverte"); $("cf-aide").textContent = "TOUCHE CE QUE TU VEUX PRENDRE"; bruit(); }
+function prendre(i) {
+  const C = U[u], [t, im, nom, sous, dit, verbe, etat] = C.ob[i];
+  $("cf-boite").classList.add("choisi");
+  const P = $("cf-pris");
+  P.innerHTML = `<span class="cf-ob ${t}" style="--im:url(${I(im)})"><span class="vis">${etat === "verrou" ? `<span class="cad">BIENTÔT</span>` : ""}</span></span><div class="txt"><p class="k">${sous}</p><b>${nom}</b><p>${dit}</p></div>
+    <div class="act">${etat === "verrou" ? `<button type="button" class="cf-go creux" data-rem="1">REMETTRE DANS LA BOÎTE</button>` : `<button type="button" class="cf-go" data-ouvre="${i}">${verbe.toUpperCase()} ▶</button><button type="button" class="cf-go creux" data-rem="1">REMETTRE</button>`}</div>`;
+  P.classList.add("on");
 }
-function finir() { tOuv.forEach(clearTimeout); $("cx-ouv").classList.remove("on"); og = "tout"; $("cx-som").classList.add("on"); sommaire(); etape(3); }
-$("cx-lancer").onclick = ouvrir;
-$("cx-somx").onclick = () => { $("cx-som").classList.remove("on"); etape(1); };
-(window.PROTO = window.PROTO || {}).p05 = { open() { root.classList.add("on"); etape(1); }, close() { root.classList.remove("on"); $("cx-som").classList.remove("on"); } };
+$("cf-fiche").addEventListener("click", (e) => {
+  if (e.target.closest("[data-rem]")) { $("cf-pris").classList.remove("on"); $("cf-boite").classList.remove("choisi"); return; }
+  const go = e.target.closest("[data-ouvre]"); if (go) return toast(`Ici, la création s'ouvrirait dans son lecteur, sans quitter le coffret.`);
+  const o = e.target.closest(".cf-boite .cf-ob"); if (o && ouverte) return prendre(+o.dataset.o);
+  if (e.target.closest("#cf-boite")) ouvrir();
+});
+root.querySelector(".cf-bas").addEventListener("click", (e) => { const b = e.target.closest("[data-u]"); if (b) { u = b.dataset.u; fiche(); } if (e.target.closest("#cf-acheter")) toast(u === "saison" ? "Ici, l'abonnement : la prochaine création arrive dans la boîte." : "Ici, le paiement : tout le coffret devient à toi."); });
+function toast(t) { const el = $("cf-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2200); }
+let AC = null; function bruit() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = Math.floor(AC.sampleRate * .35), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3) * .25; const s = AC.createBufferSource(), f = AC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900; s.buffer = b; s.connect(f); f.connect(AC.destination); s.start(); } catch (_) {} }
+addEventListener("resize", () => { if (root.classList.contains("on")) fiche(); });
+(window.PROTO = window.PROTO || {}).p05 = { open() { root.classList.add("on"); fiche(); }, close() { root.classList.remove("on"); } };
 })();
 </script>
 </section>

@@ -214,7 +214,7 @@
 .lv-wopts{flex-shrink:0;padding:10px 0 4px;border-top:1px solid rgba(255,255,255,.08);background:#0e0e13}
 .lv-q{margin:0 max(14px,env(safe-area-inset-left,0px)) 8px;font-size:13px;color:rgba(241,235,224,.7)}
 .lv-rang{display:flex;gap:12px;overflow-x:auto;padding:2px max(14px,env(safe-area-inset-left,0px)) 8px;scrollbar-width:thin;align-items:flex-start}
-.lv-tuile{flex-shrink:0;width:132px;display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:rgba(241,235,224,.75);text-align:left;cursor:pointer}
+.lv-tuile{flex-shrink:0;width:96px;display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:rgba(241,235,224,.75);text-align:left;cursor:pointer}
 .lv-tuile .lv-mini{width:86px;outline:2px solid transparent;outline-offset:3px}
 .lv-tuile.petite{width:84px}.lv-tuile.petite .lv-mini{width:72px}
 .lv-tuile b{font:600 12.5px "Lexend",sans-serif;color:#f1ebe0}
@@ -270,6 +270,8 @@
 .gb .gbl{display:grid;grid-template-columns:34% 1fr;gap:1cqh 4cqw;padding:1.3cqh 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:2.3cqh}
 .gb .gbl.gbn{grid-template-columns:7cqw 1fr auto}.gb .gbl.gbn b{font:700 2cqh "JetBrains Mono",monospace;color:var(--acc);align-self:center}.gb .gbl .gbd{font:700 2cqh "JetBrains Mono",monospace;opacity:.7;align-self:center}
 .gb .gbl .gbk{margin:0;align-self:center}
+.gb .gbq{display:block;margin-top:1.4cqh;font:italic 500 2.3cqh/1.4 "Lexend",sans-serif;opacity:.8}
+.gb .gbq:not(:empty)::before{content:"« "}.gb .gbq:not(:empty)::after{content:" »"}
 .gb .gbf{display:grid;grid-template-columns:40% 1fr;gap:3cqw;align-items:center;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.1em;margin-top:1.2cqh}
 .gb .gbf i{height:1.2cqh;background:linear-gradient(90deg,var(--acc) var(--v),color-mix(in srgb,var(--ink) 15%,transparent) var(--v))}
 .gb .gbs{position:absolute;width:16cqw;aspect-ratio:430/570;color:var(--acc)}
@@ -441,7 +443,7 @@ function gab(pg, ed) {
   switch (pg.g) {
     case "couv": return `<div class="gb g-couv">${im("a", "left:0;right:0;top:0;height:64%")}<div class="gbb" style="left:0;right:0;bottom:0;height:36%">${tx("k", "gbk", "CE QUE C'EST")}${tx("titre", "gbt1", "Titre")}${tx("sous", "gbp", "Sous-titre")}</div></div>`;
     case "texte": return `<div class="gb"><div class="gbb" style="left:0;right:0;top:0;bottom:42%">${tx("k", "gbk", "RUBRIQUE")}${tx("titre", "gbt2", "Titre")}${tx("p", "gbp", "Ton texte.")}</div>${im("a", "left:6cqw;right:6cqw;bottom:5cqh;height:35%")}</div>`;
-    case "perso": return `<div class="gb">${im("a", "right:6cqw;top:5cqh;width:42cqw;height:54%")}<div class="gbb" style="left:0;top:2cqh;width:51cqw;bottom:40%">${tx("k", "gbk", "RÔLE")}${tx("titre", "gbt2", "Nom")}${tx("p", "gbp", "Qui est-ce ?")}</div><div class="gbb" style="left:0;right:0;bottom:0;height:35%">${[1, 2, 3].map((n) => `<div class="gbf">${tx("f" + n, "", "QUALITÉ")}<i style="--v:${[88, 64, 36][n - 1]}%"></i></div>`).join("")}</div></div>`;
+    case "perso": return `<div class="gb g-perso">${im("a", "left:0;right:0;top:0;height:57%")}<div class="gbb" style="left:0;right:0;bottom:0;height:43%">${tx("k", "gbk", "SON RÔLE")}${tx("titre", "gbt1", "Son nom")}${tx("p", "gbp", "Son histoire, en deux phrases.")}${tx("q", "gbq", "Une phrase à lui.")}</div></div>`;
     case "pleine": return `<div class="gb">${im("a", "left:0;right:0;top:0;bottom:13cqh")}<div class="gbb" style="left:0;right:0;bottom:0;height:13cqh;padding-top:2cqh">${tx("p", "gbp", "Une légende.")}</div></div>`;
     case "planche": return `<div class="gb">${im("a", "left:6cqw;right:6cqw;top:5cqh;height:43%")}${im("b", "left:6cqw;width:42cqw;top:51%;height:32%")}${im("c", "right:6cqw;width:42cqw;top:51%;height:32%")}<div class="gbb" style="left:0;right:0;bottom:0;height:13%;padding-top:1.6cqh">${tx("p", "gbp", "Une légende.")}</div></div>`;
     case "liste": return `<div class="gb"><div class="gbb" style="inset:0;padding:6cqh 7cqw">${tx("k", "gbk", "RUBRIQUE")}${tx("titre", "gbt2", "Titre")}${Array.from({ length: T.n || 6 }, (_, i) => `<div class="gbl gbn"><b>${String(i + 1).padStart(2, "0")}</b>${tx("l" + (i + 1), "", "Élément")}${tx("v" + (i + 1), "gbd", "")}</div>`).join("")}</div></div>`;
@@ -467,16 +469,15 @@ const MODS = {
     P("couv", { k: "DOSSIER DE PRÉSENTATION", titre: "Le nom du projet", sous: "Une phrase qui donne envie d'en savoir plus" }, { a: "up-66e60c16.webp" }),
     P("texte", { k: "LE PROJET", titre: "En quelques mots", p: "De quoi parle le projet, pour qui, et pourquoi maintenant. Trois phrases suffisent." }, { a: "ville-minuit.webp" }),
     P("planche", { p: "Trois images qui montrent l'univers du projet." }, { a: "nocturne-052.webp", b: "up-8e7ec7a8.webp", c: "konett-dortoir-lune.webp" }),
-    P("perso", { k: "L'ÉQUIPE", titre: "Ton nom", p: "Ton rôle dans le projet, et ton parcours en deux phrases.", f1: "ÉCRITURE", f2: "RÉALISATION", f3: "PRODUCTION" }, { a: "up-8e7ec7a8.webp" }),
+    P("perso", { k: "L'ÉQUIPE", titre: "Ton nom", p: "Ton rôle dans le projet, et ton parcours en deux phrases.", q: "Pourquoi tu fais ce projet." }, { a: "up-8e7ec7a8.webp" }),
     P("fiche", { k: "EN BREF", titre: "Fiche technique", l1: "FORMAT", v1: "Série, film, spectacle…", l2: "DURÉE", v2: "…", l3: "PUBLIC", v3: "…", l4: "CALENDRIER", v4: "…", l5: "BUDGET", v5: "…" }),
     P("fin", { k: "CONTACT", titre: "Nous écrire", p: "Ton e-mail\nTon site\nTa Station" })] },
-  persos: { nom: "Fiches personnages", dit: "Une fiche par personnage : son rôle, son histoire, ses qualités.", style: "gardiennes", pages: [
-    P("couv", { k: "LES PERSONNAGES", titre: "Le nom de ton univers", sous: "Une fiche par personnage" }, { a: "s-sayuri-tesla.png" }),
-    P("liste", { k: "SOMMAIRE", titre: "Qui est qui", n: 3, l1: "Premier personnage", v1: "p. 3", l2: "Deuxième personnage", v2: "p. 4", l3: "Troisième personnage", v3: "p. 5" }),
-    P("perso", { k: "SON RÔLE", titre: "Premier personnage", p: "Ce qu'il veut, ce qu'il cache, et ce qui le met en colère.", f1: "COURAGE", f2: "RUSE", f3: "PATIENCE" }, { a: "s-sayuri-tesla.png" }),
-    P("perso", { k: "SON RÔLE", titre: "Deuxième personnage", p: "Ce qu'il veut, ce qu'il cache, et ce qui le fait rire.", f1: "FORCE", f2: "CŒUR", f3: "CALME" }, { a: "s-rei-tesla.png" }),
-    P("perso", { k: "SON RÔLE", titre: "Troisième personnage", p: "D'où il vient, et pourquoi il reste.", f1: "SAVOIR", f2: "VITESSE", f3: "HUMOUR" }, { a: "s-mina-akami.png" }),
-    P("fin", { k: "MERCI", titre: "Crédits", p: "Personnages et textes : …\nIllustrations : …" })] },
+  persos: { nom: "Fiches personnages", dit: "Une page par personnage : son portrait, son nom, son histoire.", style: "gardiennes", pages: [
+    P("couv", { k: "LES PERSONNAGES", titre: "Le nom de ton univers", sous: "Ceux qui le font vivre" }, { a: "s-sayuri-tesla.png" }),
+    P("perso", { k: "LA GARDIENNE", titre: "Son nom", p: "D'où elle vient, ce qu'elle protège, et ce qu'elle a perdu pour ça.", q: "Je dis bonjour d'abord. Je vérifie le reste ensuite." }, { a: "s-sayuri-tesla.png" }),
+    P("perso", { k: "L'APPRENTIE", titre: "Son nom", p: "Ce qu'elle veut prouver, et à qui.", q: "Encore cinq minutes, et ça marche." }, { a: "s-rei-tesla.png" }),
+    P("perso", { k: "LA RIVALE", titre: "Son nom", p: "Pourquoi elle se dresse sur la route des autres.", q: "Viens, viens, viens." }, { a: "s-mina-akami.png" }),
+    P("fin", { k: "MERCI", titre: "Crédits", p: "Personnages : …\nIllustrations : …" })] },
   artbook: { nom: "Artbook", dit: "Tes images en grand, avec quelques mots pour chacune.", style: "power", pages: [
     P("couv", { k: "ARTBOOK", titre: "Le nom de ton artbook", sous: "Dessins, décors et recherches" }, { a: "alb-fantasy-3.webp" }),
     P("texte", { k: "AVANT-PROPOS", titre: "D'où viennent ces images", p: "Quelques lignes sur ta façon de dessiner, tes outils, et ce que tu cherches." }, { a: "sommet.webp" }),
@@ -487,8 +488,8 @@ const MODS = {
   jeu: { nom: "Livret de jeu", dit: "Comme le manuel d'un jeu : les commandes, les personnages, les astuces, et l'histoire au dos.", style: "arcade", pages: [
     P("couv", { k: "MANUEL DE JEU", titre: "Le nom de ton jeu", sous: "1 ou 2 joueurs" }, { a: "ville-violette.webp" }),
     P("liste", { k: "LES COMMANDES", titre: "Comment jouer", n: 5, l1: "Sauter", v1: "A", l2: "Attaquer", v2: "B", l3: "Courir", v3: "Maintenir B", l4: "Pause", v4: "Start", l5: "Carte", v5: "Select" }),
-    P("perso", { k: "PERSONNAGE", titre: "Le héros", p: "Ce qu'il sait faire, et ce qui le rend unique.", f1: "VITESSE", f2: "FORCE", f3: "SAUT" }, { a: "s-mina-akami.png" }),
-    P("perso", { k: "PERSONNAGE", titre: "Le rival", p: "Pourquoi il te barre la route.", f1: "RUSE", f2: "FORCE", f3: "PATIENCE" }, { a: "s-rei-tesla.png" }),
+    P("perso", { k: "PERSONNAGE", titre: "Le héros", p: "Ce qu'il sait faire, et ce qui le rend unique.", q: "Sa réplique quand il gagne." }, { a: "s-mina-akami.png" }),
+    P("perso", { k: "PERSONNAGE", titre: "Le rival", p: "Pourquoi il te barre la route.", q: "Sa réplique quand tu perds." }, { a: "s-rei-tesla.png" }),
     P("fiche", { k: "ASTUCES", titre: "Bon à savoir", l1: "VIES", v1: "Trois au départ", l2: "SAUVEGARDE", v2: "À chaque niveau", l3: "SECRET", v3: "Regarde derrière la cascade", l4: "NIVEAUX", v4: "Quatre", l5: "OÙ JOUER", v5: "Dans la Station" }),
     P("dos", { k: "L'HISTOIRE", titre: "La ville s'est éteinte.", p: "Le début de l'histoire en quatre phrases : ce qui est arrivé, qui tu incarnes, et ce qu'il faut sauver.", m: "1-2 JOUEURS · PEGI 7" }, { a: "sommet.webp", b: "desert.webp" })] },
   magazine: { nom: "Magazine", dit: "Un numéro : l'édito, une série, une interview, la suite au prochain numéro.", style: "manga", pages: [
@@ -543,10 +544,10 @@ function wiz() {
   $("lv-wsteps").innerHTML = ETAPES.slice(0, n).map((t, k) => `<button type="button" data-go="${k}" class="${k === et ? "on" : k < et ? "fait" : ""}"><b>${k + 1}</b>${W.nouveau ? t : ["Style", "Papier"][k]}</button>`).join("");
   // l'aperçu : la couverture et une page intérieure
   $("lv-wprev").innerHTML = pdf ? `<div class="lv-pdfz"><b>Importer un PDF</b><p>Chaque page devient une page du livret. Le PDF est changé en images : rien de ce qu'il contient ne s'exécute, et son texte ne se modifie pas. Jusqu'à 40 pages et 25 Mo.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><label class="lv-btn">CHOISIR UN PDF<input type="file" accept="application/pdf" id="lv-pdf" hidden></label><button type="button" class="lv-btn creux" data-pdfex="1">ESSAYER AVEC UN PDF D'EXEMPLE</button></div><p class="lv-etat" id="lv-etat"></p></div>`
-    : `<div class="lv-car" id="lv-car">${vis.pages.map((pg, i) => `<div class="lv-pv">${pageHtml(vis, pg, false)}<span class="lv-pn">${i + 1} / ${vis.pages.length}</span></div>`).join("")}</div><div class="lv-glisse">GLISSE POUR VOIR L'INTÉRIEUR · ${vis.pages.length} PAGES</div>`;
+    : `<div class="lv-car" id="lv-car">${vis.pages.map((pg, i) => `<div class="lv-pv">${pageHtml(vis, pg, false)}<span class="lv-pn">${i + 1} / ${vis.pages.length}</span></div>`).join("")}</div><div class="lv-glisse">${W.nouveau ? MODS[W.mod].nom.toUpperCase() + " · " : ""}${vis.pages.length} PAGES · GLISSE</div>`;
   // les choix de l'étape, en une rangée
   const O2 = $("lv-wopts");
-  if (W.nouveau && et === 0) O2.innerHTML = `<p class="lv-q">Quel genre de livret ?</p><div class="lv-rang">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="lv-tuile ${W.mod === k ? "on" : ""}" data-mod2="${k}">${k === "pdf" ? `<span class="lv-mini lv-pdfi">PDF</span>` : mini({ style: m.style, papier: "pap-grain" }, m.pages[0])}<b>${m.nom}</b><small>${m.dit}</small></button>`).join("")}</div>`;
+  if (W.nouveau && et === 0) O2.innerHTML = `<p class="lv-q">Choisis un modèle</p><div class="lv-rang">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="lv-tuile ${W.mod === k ? "on" : ""}" data-mod2="${k}">${k === "pdf" ? `<span class="lv-mini lv-pdfi">PDF</span>` : mini({ style: m.style, papier: "pap-grain" }, m.pages[0])}<b>${m.nom}</b></button>`).join("")}</div>`;
   if ((W.nouveau && et === 1) || (!W.nouveau && et === 0)) O2.innerHTML = `<p class="lv-q">Quel style ? Le même livret, habillé autrement.</p><div class="lv-rang">${Object.keys(STYLE_NOMS).map((k) => `<button type="button" class="lv-tuile petite ${W.style === k ? "on" : ""}" data-sty="${k}">${mini({ style: k, papier: W.papier }, vis.pages[0])}<b>${STYLE_NOMS[k]}</b></button>`).join("")}</div>`;
   if (!W.nouveau && et === 1) O2.innerHTML = `<p class="lv-q">Quel papier ?</p><div class="lv-rang">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">${l}</button>`).join("")}</div>`;
   if (W.nouveau && et === 2) O2.innerHTML = `<p class="lv-q">Comment s'appelle-t-il ? Tu pourras tout réécrire ensuite.</p><div class="lv-rang" style="flex-wrap:wrap"><input class="lv-in" id="lv-titre" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.titre || "Titre")}" value="${esc(W.titre)}" aria-label="Titre"><input class="lv-in" id="lv-auteur" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.sous || "Sous-titre")}" value="${esc(W.auteur)}" aria-label="Sous-titre"></div><div class="lv-rang" style="margin-top:6px">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">Papier ${l.toLowerCase()}</button>`).join("")}</div>`;
