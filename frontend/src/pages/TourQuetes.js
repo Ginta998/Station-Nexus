@@ -1,17 +1,19 @@
 import { useMemo, useState } from "react";
+import { IoChevronDown, IoPlay, IoSearchOutline, IoAdd } from "react-icons/io5";
+import { api } from "@/lib/api";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getSettings, updateSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
-import { EQUIPE } from "@/data/equipe";
+import { EQUIPE, faceUrl } from "@/data/equipe";
 import { QUETES } from "@/data/equipe/quetes";
-import { mem, memSave, questAccept, setReglagesQuetes } from "@/components/equipe/memoire";
+import { mem, questProposer, setReglagesQuetes } from "@/components/equipe/memoire";
 import { TYPES_QUETE, typeDe } from "@/lib/questTypes";
 import { CATALOGUE, SORTES, nomDe, recompenseDe } from "@/lib/recompenses";
 import { Lecteur } from "@/pages/TourEquipe";
 
-// Tour › Quêtes : toutes les quêtes, répertoriées par type (et par couleur), et l'éditeur pour en créer ou en modifier.
+// Tour › Quêtes : deux volets. Les quêtes (une ligne chacune, par type et par couleur ; le détail s'ouvre en tiroir) et les cinématiques.
 // Les quêtes d'origine se lisent et se lancent ici ; leurs répliques se réécrivent dans l'atelier d'écriture (onglet Équipe).
 // Les quêtes créées ici sont enregistrées dans les réglages (quetes_perso) et vivent avec les autres, partout.
 const HOTES = [["rei", "Rei (à l'Atelier)"], ["ines", "Inès (dans la Station)"], ["sayuri", "Sayuri (Sécurité, tour, Paramètres)"]];
@@ -77,11 +79,22 @@ function Editeur({ q0, onSave, onCancel, onDelete }) {
   );
 }
 
+// les cinématiques (version tour : sans rien de privé), à revoir quand on veut
+function Cinematiques() {
+  const { data, isLoading, isError } = useQuery({ queryKey: ["vision-cine"], queryFn: () => api.get("/admin/vision/cinematiques").then((r) => r.data.html), staleTime: 10 * 60 * 1000 });
+  if (isLoading) return <p className="tc-muted">Chargement…</p>;
+  if (isError || !data) return <p className="tc-muted">Les cinématiques n'ont pas pu être lues.</p>;
+  return <div className="tqq-cine" data-testid="tq-cine"><iframe title="Cinématiques" srcDoc={data} allow="fullscreen" /></div>;
+}
+
+const VUES = [["quetes", "Quêtes"], ["cine", "Cinématiques"]];
 export default function TourQuetes({ go }) {
   const qc = useQueryClient(); const nav = useNavigate(); const { setSpectator } = useApp();
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   setReglagesQuetes(settings);
-  const [filtre, setFiltre] = useState(""); const [type, setType] = useState(""); const [edit, setEdit] = useState(null); const [play, setPlay] = useState(null);
+  const [vue, setVue0] = useState(() => { try { return localStorage.getItem("nx-tq-vue") === "cine" ? "cine" : "quetes"; } catch (_) { return "quetes"; } });
+  const setVue = (k) => { setVue0(k); try { localStorage.setItem("nx-tq-vue", k); } catch (_) { /* rien */ } };
+  const [filtre, setFiltre] = useState(""); const [type, setType] = useState(""); const [edit, setEdit] = useState(null); const [play, setPlay] = useState(null); const [ouvert, setOuvert] = useState(null);
   const perso = settings?.quetes_perso || [];
   const m = mem();
   const liste = useMemo(() => QUETES.filter((q) => (!type || typeDe(q) === type) && (!filtre || (q.titre + " " + q.resume).toLowerCase().includes(filtre.toLowerCase()))), [type, filtre, settings]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -91,32 +104,46 @@ export default function TourQuetes({ go }) {
     catch (e) { toast.error(e?.response?.data?.detail || "Enregistrement impossible"); }
   };
   const supprimer = async (id) => { try { await updateSettings({ ...settings, quetes_perso: perso.filter((x) => x.id !== id) }); await refetch(); setEdit(null); toast.success("Quête supprimée"); } catch (_) { toast.error("Suppression impossible"); } };
-  const lancer = (q) => { const mm = mem(); if (mm.q) delete mm.q[q.id]; if (mm.qp) delete mm.qp[q.id]; memSave(mm); questAccept(q.id); setSpectator?.(false); const who = q.steps[0].who;
+  const lancer = (q) => { questProposer(q.id); setSpectator?.(false); const who = q.steps[0].who;
     if (who === "rei") { try { sessionStorage.setItem("nx-ouvrir-rei", "1"); } catch (_) { /* rien */ } nav("/atelier"); } else if (who === "ines") { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); } else go?.("vue"); };
   const reecrire = (q) => { try { sessionStorage.setItem("nx-tq-cible", `q_${q.id}_0`); } catch (_) { /* rien */ } go?.("equipe"); };
   const parType = Object.fromEntries(Object.keys(TYPES_QUETE).map((k) => [k, QUETES.filter((q) => typeDe(q) === k).length]));
+  const TYPES = [["", "Toutes", null, QUETES.length], ...Object.entries(TYPES_QUETE).map(([k, t]) => [k, t.nom, t.couleur, parType[k] || 0])];
   return (
     <div className="tqq" data-testid="tour-quetes">
-      <header className="tn-hero"><small>// LES QUÊTES · {QUETES.length} AU TOTAL · {perso.length} CRÉÉE{perso.length > 1 ? "S" : ""} ICI</small><h2>Toutes les quêtes, et les tiennes</h2>
-        <p>Répertoriées par type (chacun sa couleur). Celles d'origine se lisent, se lancent et se réécrivent dans l'atelier d'écriture. Les tiennes se créent et se modifient ici, et vivent avec les autres, partout.</p>
-        <div className="tc-acts"><button className="tc-btn pri" onClick={() => setEdit(vide())} data-testid="tq-creer">Créer une quête</button></div></header>
-      {edit && <Editeur q0={edit} onSave={enregistrer} onCancel={() => setEdit(null)} onDelete={perso.some((x) => x.id === edit.id) ? () => supprimer(edit.id) : null} />}
-      <div className="tqq-filtres">
-        <button className={!type ? "on" : ""} onClick={() => setType("")}>Toutes ({QUETES.length})</button>
-        {Object.entries(TYPES_QUETE).map(([k, t]) => <button key={k} className={type === k ? "on" : ""} style={{ "--qt": t.couleur }} onClick={() => setType(k)}><i />{t.nom} ({parType[k] || 0})</button>)}
-        <input value={filtre} onChange={(e) => setFiltre(e.target.value)} placeholder="Chercher une quête…" />
+      <div className="tqq-top">
+        <nav className="nx-seg" role="tablist">{VUES.map(([k, n], i) => <button key={k} role="tab" aria-selected={vue === k} className={vue === k ? "on" : ""} onClick={() => setVue(k)} data-testid={`tq-vue-${k}`}><i>{String(i + 1).padStart(2, "0")}</i>{n}</button>)}</nav>
+        {vue === "quetes" && !edit && <button className="tc-btn pri tqq-creer" onClick={() => setEdit(vide())} data-testid="tq-creer"><IoAdd />Créer</button>}
       </div>
-      <div className="tqq-liste">{liste.map((q) => { const t = TYPES_QUETE[typeDe(q)]; const st = (m.q || {})[q.id]; const r = recompenseDe(q, settings); return (
-        <div key={q.id} className="tqq-q" style={{ "--qt": t.couleur }} data-testid={`tqq-${q.id}`}>
-          <div className="tqq-t"><i className="qj-type">{t.nom}</i><b>{q.titre}</b>{q._perso && <em>créée ici</em>}</div>
-          <p>{q.resume}</p>
-          <small>Chez {[...new Set(q.steps.map((s) => EQUIPE[s.who]?.nom.split(" ")[0]))].join(", ")} · {q.steps.length} étape{q.steps.length > 1 ? "s" : ""} · {q.quand || "—"}{r && r.type !== "aucune" ? ` · Récompense : ${SORTES[r.type]} ${nomDe(r)}` : ""} · {st === "fin" ? "finie" : typeof st === "number" ? `en cours (étape ${st + 1})` : "pas commencée"}</small>
-          <div className="tqq-a">
-            {q.steps.map((s, i) => <button key={i} onClick={() => setPlay({ who: s.who, nodes: s.nodes, start: "a", kp: `q_${q.id}_${i}` })} title={`Lire l'étape ${i + 1}`}>Étape {i + 1}</button>)}
-            <button onClick={() => lancer(q)} data-testid={`tqq-lancer-${q.id}`}>Lancer</button>
-            {q._perso ? <button onClick={() => setEdit(perso.find((x) => x.id === q.id))} data-testid={`tqq-edit-${q.id}`}>Modifier</button> : <button onClick={() => reecrire(q)}>Réécrire les répliques</button>}
-          </div>
-        </div>); })}</div>
+      {vue === "cine" ? <Cinematiques /> : <>
+        {edit && <Editeur q0={edit} onSave={enregistrer} onCancel={() => setEdit(null)} onDelete={perso.some((x) => x.id === edit.id) ? () => supprimer(edit.id) : null} />}
+        <div className="tqq-barre">
+          <nav className="nx-seg tqq-types" aria-label="Types de quêtes">{TYPES.map(([k, n, c, nb]) => <button key={k || "tout"} className={type === k ? "on" : ""} style={c ? { "--qt": c } : undefined} onClick={() => setType(k)}>{c && <span className="tqq-pt" />}{n}<b>{nb}</b></button>)}</nav>
+          <label className="tqq-cherche"><IoSearchOutline /><input value={filtre} onChange={(e) => setFiltre(e.target.value)} placeholder="Chercher" aria-label="Chercher une quête" /></label>
+        </div>
+        <ul className="tqq-liste">{liste.map((q) => { const t = TYPES_QUETE[typeDe(q)]; const st = (m.q || {})[q.id]; const r = recompenseDe(q, settings); const o = ouvert === q.id;
+          const etat = st === "fin" ? ["Finie", "fin"] : typeof st === "number" ? [`Étape ${st + 1}/${q.steps.length}`, "cours"] : null;
+          const hotes = [...new Set(q.steps.map((s) => s.who))].filter((w) => EQUIPE[w]);
+          return (
+          <li key={q.id} className={"tqq-q" + (o ? " ouvert" : "")} style={{ "--qt": t.couleur }} data-testid={`tqq-${q.id}`}>
+            <div className="tqq-tete">
+              <button className="tqq-ouvre" onClick={() => setOuvert(o ? null : q.id)} aria-expanded={o}>
+                <span className="tqq-type">{t.nom}{q._perso ? " · à toi" : ""}</span>
+                <b>{q.titre}</b>
+                <span className="tqq-bas"><span className="tqq-visages">{hotes.map((w) => <img key={w} src={faceUrl(w)} alt={EQUIPE[w].nom} title={EQUIPE[w].nom} />)}</span>{etat && <span className={"tqq-etat " + etat[1]}>{etat[0]}</span>}</span>
+                <IoChevronDown className="tqq-chev" />
+              </button>
+              <button className="tqq-lance" onClick={() => lancer(q)} aria-label={`Lancer ${q.titre}`} title="Lancer" data-testid={`tqq-lancer-${q.id}`}><IoPlay /></button>
+            </div>
+            {o && <div className="tqq-corps">
+              <p>{q.resume}</p>
+              <dl>{r && r.type !== "aucune" && <><dt>Récompense</dt><dd>{SORTES[r.type]} · {nomDe(r)}</dd></>}{q.quand && <><dt>Quand</dt><dd>{q.quand}</dd></>}</dl>
+              <div className="tqq-a"><span>Lire</span>{q.steps.map((s, i) => <button key={i} onClick={() => setPlay({ who: s.who, nodes: s.nodes, start: "a", kp: `q_${q.id}_${i}` })}>{i + 1}</button>)}
+                {q._perso ? <button className="tqq-txt" onClick={() => setEdit(perso.find((x) => x.id === q.id))} data-testid={`tqq-edit-${q.id}`}>Modifier</button> : <button className="tqq-txt" onClick={() => reecrire(q)}>Réécrire</button>}</div>
+            </div>}
+          </li>); })}</ul>
+        {!liste.length && <p className="tc-muted">Aucune quête ici.</p>}
+      </>}
       {play && <Lecteur {...play} onClose={() => setPlay(null)} />}
     </div>
   );

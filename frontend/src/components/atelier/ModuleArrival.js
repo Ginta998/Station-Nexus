@@ -5,7 +5,7 @@ import { SALON_PAGES, pageOn, pageLabel, menuOps } from "@/components/atelier/gr
 // Un module installé depuis le Nexus Shop : à la première ouverture de l'Atelier qui suit, Rei dit qu'elle l'a installé et vérifié,
 // et propose de l'essayer (sa bulle s'ouvre au-dessus de son icône, en bas à droite).
 export const MODULES = {
-  carnet: { n: "Carnet", page: "carnet", text: "Six carnets modèles t'attendent pour voir ce qu'on peut en faire.", try: "On l'essaie ?" },
+  carnet: { n: "Carnet", page: "carnet", text: "Ton étagère est prête. Un bouton, et ton premier carnet s'ouvre.", try: "On en crée un ?" },
   pen: { n: "Manuscrit", page: "manuscrit", text: "Ton livre ou ton scénario s'écrit directement à son vrai format.", try: "On l'essaie ?" },
   comptes: { n: "Comptes", page: "comptes", text: "Mina va te poser deux ou trois questions, une seule fois, puis elle tient tes échéances.", try: "On commence ?" },
   commandes: { n: "Commandes", page: "commandes", text: "Tes offres, les demandes et le suivi. Il y a des exemples pour voir : modifie-les ou supprime-les, c'est à toi.", try: "On regarde ?" },

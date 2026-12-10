@@ -25,7 +25,7 @@ export default function TourEvenements() {
   return (
     <div className="tqq" data-testid="tour-evenements">
       <header className="tn-hero"><small>// LA UNE DU NEXUS · MARKETPLACE</small><h2>Les événements de la Station</h2>
-        <p>Promotions, festivals, annonces : ils passent en tête du Marketplace, avant les artistes à découvrir. Un clic ouvre leur page, avec le texte, les dates et les œuvres concernées. Hors de leurs dates, ils disparaissent seuls. La remise est affichée sur la une : les prix eux-mêmes se règlent sur chaque œuvre.</p>
+        <p>En tête du Marketplace, pendant leurs dates seulement.</p>
         <div className="tc-acts"><button className="tc-btn pri" onClick={() => setEdit(vide())} data-testid="tev-creer">Créer un événement</button></div></header>
       {edit && (
         <div className="tqe" data-testid="tev-editeur">

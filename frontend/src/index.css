@@ -3876,3 +3876,13 @@ body:has(.eqa [data-testid=eqa-bulle]) .at-arrive{display:none}
 .retour-essai .re-x{padding:10px 12px;border-left:1px solid rgba(255,255,255,.3)}
 /* le mode économe (lib/eco.js) : pas de flous de verre, pas de particules décoratives */
 html.eco *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* Les sélecteurs de la Station (volets, filtres) : des onglets nets, soulignés et lisibles, jamais des pilules */
+.nx-seg{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid color-mix(in srgb,var(--text-primary) 14%,transparent);margin:0 0 16px}
+.nx-seg::-webkit-scrollbar{display:none}
+nav.nx-seg > button,div.nx-seg > button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:12px 14px 10px;margin:0 0 -1px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--text-secondary);font:600 12px/1 var(--font-mono,ui-monospace,monospace);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:color .15s,background-color .15s}
+nav.nx-seg > button > i,div.nx-seg > button > i{font-style:normal;font-size:10px;opacity:.55}
+nav.nx-seg > button > b,div.nx-seg > button > b{font-weight:600;font-size:10.5px;padding:2px 5px;border:1px solid currentColor;opacity:.8}
+nav.nx-seg > button:hover,div.nx-seg > button:hover{color:var(--text-primary)}
+nav.nx-seg > button.on,div.nx-seg > button.on{color:var(--text-primary);border-bottom-color:var(--qt,var(--brand));background:linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--qt,var(--brand)) 14%,transparent))}
+nav.nx-seg > button:focus-visible,div.nx-seg > button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}

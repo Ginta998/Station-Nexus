@@ -47,8 +47,8 @@ export default function TourFonctionnement() {
         <span className="tf-face"><Visage who="rei" expr="heureuse" /></span>
         <div><p className="tq-k">// DEV · VERSION {data.version} · GUIDE DU {guide.updated.split("-").reverse().join(".")}</p>
           <h2>Comment la Station tourne</h2>
-          <p className="tf-lead">Rei, l'ingénieure de bord, t'explique la machine : qui fait quoi, où sont les choses, comment une idée devient une version en ligne, et quoi faire quand ça coince.</p>
-          <div className="tf-vues">{VUES.map(([k, t]) => <button key={k} className={vue === k ? "on" : ""} onClick={() => setVue(k)}>{t}</button>)}<BoutonPDF nom="Station Nexus — Comment la Station tourne" rendre={() => <GuideDoc />} className="tf-pdf" testid="tf-pdf" /></div></div>
+          <p className="tf-lead">La machine, expliquée par Rei.</p>
+          <div className="tf-vues nx-seg">{VUES.map(([k, t]) => <button key={k} className={vue === k ? "on" : ""} onClick={() => setVue(k)}>{t}</button>)}<BoutonPDF nom="Station Nexus — Comment la Station tourne" rendre={() => <GuideDoc />} className="tf-pdf" testid="tf-pdf" /></div></div>
       </div>
       <div className="tc-split">
         <div>{vue === "doc" ? <GuideDoc /> : vue !== "guide" ? <div className="tf-dev"><DevLogView at={at} only={vue} /></div> : (

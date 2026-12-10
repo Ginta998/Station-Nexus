@@ -1,5 +1,12 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Carnet</title><style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.pp-pub.priv{background:none;border:1px dashed var(--line);color:var(--ink2)}.pp-when{margin-left:8px;opacity:.75}
-</style></head><body>
+</style><style id="nx-sans-pilules">/* Plus de pilules : filtres et vues en onglets nets, lisibles */
+html body .dk-q,html body .dk-sort{border-radius:0}
+html body .dk-chip{border-radius:0;border:0;border-bottom:2px solid transparent;font-weight:600;letter-spacing:.02em;color:var(--ink2)}
+html body .dk-chip.on{background:color-mix(in srgb,var(--acc,var(--ink)) 14%,transparent);color:var(--ink);border-bottom-color:var(--acc,var(--ink))}
+html body .dk-vw{border-radius:0;padding:0}html body .dk-vw button{border-radius:0}html body .dk-vw button.on{background:var(--ink);color:var(--bg)}
+html body .dk-st{border-radius:0}
+</style>
+</head><body>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Michroma&family=Lexend:wght@400;500;600&family=Fredoka:wght@500;600&family=Cormorant+Garamond:wght@600;700&family=Fraunces:wght@600&family=Outfit:wght@500;600&family=Sora:wght@600&family=Manrope:wght@400;600&family=Playfair+Display:wght@600&family=Shippori+Mincho:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500&family=Cormorant:wght@600&family=Spectral:wght@400;500&family=Space+Mono&family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Permanent+Marker&family=Special+Elite&family=Cinzel:wght@600&display=swap">
@@ -505,7 +512,8 @@ const Q=new URLSearchParams(location.search);const API=(()=>{try{return parent!=
 const PARW=(()=>{try{return parent!==window&&parent.location.origin===location.origin?parent:null}catch(_){return null}})();
 const ESSAI=!!(TOPW||PARW)&&Q.get("mode")==="essai";
 const MODE=ESSAI?"essai":API?(Q.get("mode")||"atelier"):PARW&&/^(atelier|lecteur)$/.test(Q.get("mode")||"")?Q.get("mode"):TOPW?"station":"apercu";
-const EMB=MODE!=="apercu"; // ouvert dans la Station : pas de chrome de démonstration, le thème est celui de la Stationconst BASE=API.replace(/\/api\/?$/,"");
+const EMB=MODE!=="apercu"; // ouvert dans la Station : pas de chrome de démonstration, le thème est celui de la Station
+const BASE=API.replace(/\/api\/?$/,"");
 const resolveSrc=u=>typeof u==="string"&&u.startsWith("/api/")?BASE+u:u;
 const authH=()=>{try{const t=localStorage.getItem("sx_token");return t?{Authorization:"Bearer "+t}:{}}catch(_){return{}}};
 async function apiF(method,path,body){const r=await fetch(API+path,{method,headers:{...authH(),...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}if(method!=="GET"&&method!=="DELETE")try{parent!==window&&parent.postMessage({nx:"carnet-geste",method,path},location.origin)}catch(_){}return r.json()}
@@ -875,8 +883,9 @@ const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>(k==="_sm"||k==="_hidden")?und
 const savePage=p=>{p.rev=(p.rev||0)+1;return DB.put("p",clean(p))};
 const saveCarnet=c=>{c.updated=Date.now();return DB.put("c",c)};
 const basePaper=()=>({tone:"creme",motif:"uni",type:"standard",age:.3});
+async function nouveauCarnet(){const n=carnets.length;const nc=await createCarnet({title:n?"Mon carnet "+(n+1):"Mon carnet"});renderShelf();openEditor(nc,0)}
 async function createCarnet(o={}){const p=newPage();await savePage(p);pages.set(p.id,p);const c=Object.assign({id:uid(),title:"Nouveau carnet",format:"portrait",cover:baseCover(),paper:basePaper(),pages:[p.id],pub:{on:false,journal:true,oeuvres:true,text:""},created:Date.now(),updated:Date.now()},o);await saveCarnet(c);carnets.unshift(c);return c}
-async function loadAll(){await DB.open();carnets=(await DB.all("c")).sort((a,b)=>(b.updated||0)-(a.updated||0));if(!carnets.length){let seeded=false;if(API){try{seeded=!!(await apiF("GET","/atelier/config")).carnet_seeded}catch(_){}}if(!seeded){await seedModels();if(API)apiF("PUT","/atelier/config",{carnet_seeded:true}).catch(()=>{})}}}
+async function loadAll(){await DB.open();carnets=(await DB.all("c")).sort((a,b)=>(b.updated||0)-(a.updated||0));if(!carnets.length&&ESSAI){let seeded=false;if(API){try{seeded=!!(await apiF("GET","/atelier/config")).carnet_seeded}catch(_){}}if(!seeded){await seedModels();if(API)apiF("PUT","/atelier/config",{carnet_seeded:true}).catch(()=>{})}}}
 
 /* ================== les 6 carnets modèles (aucune image faite par IA) ================== */
 async function seedModels(){
@@ -947,9 +956,9 @@ function renderPaper(){const root=$("#pp");root.hidden=false;root.innerHTML="";c
   const b=(icon,label,fn,txt)=>{const x=el("button",{title:label,"aria-label":label,onclick:fn});if(txt)x.append(el("span",{class:"dots"},txt));else x.innerHTML=ico(icon);return x};
   // « Où il vit » : la vraie page de la Station où le carnet apparaît (s'il est publié), sinon ce qu'il deviendra une fois publié
   const where=()=>{if(c.pub&&c.pub.on&&MODE==="atelier"){try{parent.postMessage({nx:"carnet-nav",to:"/carnet/"+c.id},location.origin)}catch(_){}}else openWhere()};
-  if(c){bar.append(b(null,"Plus d'options",e=>{const r=e.currentTarget.getBoundingClientRect();ctxMenu(c,r.left,r.top-10)},"···"),b("partager","Publier sur ma Station",()=>openPublish(c)),b("voir",c.pub&&c.pub.on?"Où il vit : sa page sur ta Station":"Où il vivra sur ta Station",where),b("creer","Nouveau carnet",()=>openCustom(null)))}
-  else bar.append(b("creer","Nouveau carnet",()=>openCustom(null)));
-  if(!n){stage.append(el("button",{class:"pp-new",style:"--w:220px",onclick:()=>openCustom(null)},el("div",{},svgEl(IC.plus,30),el("b",{style:"display:block;margin-top:8px"},"Nouveau carnet"))));return}
+  if(c){bar.append(b(null,"Plus d'options",e=>{const r=e.currentTarget.getBoundingClientRect();ctxMenu(c,r.left,r.top-10)},"···"),b("partager","Publier sur ma Station",()=>openPublish(c)),b("voir",c.pub&&c.pub.on?"Où il vit : sa page sur ta Station":"Où il vivra sur ta Station",where),b("creer","Nouveau carnet",()=>nouveauCarnet()))}
+  else bar.append(b("creer","Nouveau carnet",()=>nouveauCarnet()));
+  if(!n){stage.append(el("button",{class:"pp-new",style:"--w:220px",onclick:()=>nouveauCarnet()},el("div",{},svgEl(IC.plus,30),el("b",{style:"display:block;margin-top:8px"},"Nouveau carnet"))));return}
   const items=carnets.map((cn,k)=>{const it=el("div",{class:"pp-it",role:"button",tabindex:k===PP.i?"0":"-1","aria-label":cn.title});it.append(notebookCanvas(cn,1));
     it.addEventListener("click",()=>{if(moved)return;if(k!==PP.i){PP.i=k;PP.open=false;renderPaper();return}if(!PP.open){PP.open=true;thump(.4);layout();fan()}});
     it.addEventListener("contextmenu",e=>{e.preventDefault();ctxMenu(cn,e.clientX,e.clientY)});stage.append(it);return it});
@@ -992,7 +1001,7 @@ function renderDesk(){const root=$("#dk");root.hidden=false;$("#pp").hidden=true
     el("div",{},el("p",{class:"dk-k"},`${carnets.length} carnet${carnets.length>1?"s":""} · ${tot} pages · ${pub} publié${pub>1?"s":""}`),el("h1",{},"Tes carnets"),el("p",{},"Dessine, écris, colle. Tes pages restent privées tant que tu ne les publies pas.")),
     el("div",{class:"dk-act"},dkBtn("apropos","Guide",()=>openGuide&&openGuide())));
   const wrap=el("div",{class:"dk-in"},hero);root.append(wrap);
-  if(!carnets.length){wrap.append(el("div",{class:"dk-empty"},el("p",{},"Aucun carnet pour l'instant."),dkBtn("creer","Créer ton premier carnet",()=>openCustom(null),"pri")));return}
+  if(!carnets.length){wrap.append(el("div",{class:"dk-empty"},el("p",{},"Aucun carnet pour l'instant."),dkBtn("creer","Créer ton premier carnet",()=>nouveauCarnet(),"pri")));return}
   // reprendre : le dernier carnet touché
   const last=[...carnets].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
   const res=el("div",{class:"dk-res",role:"button",tabindex:"0","aria-label":"Reprendre "+last.title,onclick:e=>{if(e.target.closest("button"))return;openEditor(last,0)}},notebookCanvas(last,.4),
@@ -1004,7 +1013,7 @@ function renderDesk(){const root=$("#dk");root.hidden=false;$("#pp").hidden=true
   const sort=el("select",{class:"dk-sort","aria-label":"Trier"},...[["recent","Récents"],["az","A → Z"],["pages","Le plus de pages"]].map(([k,n])=>{const o=el("option",{value:k},n);if(DK.sort===k)o.selected=true;return o}));
   sort.onchange=()=>{DK.sort=sort.value;LS.set("dksort",DK.sort);fill()};
   const vw=el("div",{class:"dk-vw",role:"group","aria-label":"Affichage"},...[["grille","Grille"],["liste","Liste"]].map(([k,n])=>el("button",{class:DK.view===k?"on":"","aria-pressed":String(DK.view===k),onclick:()=>{DK.view=k;LS.set("dkview",k);renderDesk()}},n)));
-  const nb=dkBtn("creer","Nouveau carnet",()=>openCustom(null),"pri dk-nb");
+  const nb=dkBtn("creer","Nouveau carnet",()=>nouveauCarnet(),"pri dk-nb");
   wrap.append(el("div",{class:"dk-bar"},q,...chips,sort,vw,nb));
   const grid=el("div",{class:"dk-grid"});wrap.append(grid,el("p",{class:"dk-hint"},"Touche un carnet pour l'ouvrir : feuilleter, créer, publier. Clic droit ou appui long pour aller plus vite."));
   let qt;q.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{DK.q=q.value;fill()},120)};
@@ -1027,7 +1036,7 @@ function renderDesk(){const root=$("#dk");root.hidden=false;$("#pp").hidden=true
     if(!list.length)grid.append(el("p",{class:"dk-empty",style:"grid-column:1/-1"},"Aucun carnet ne correspond."));
 }
   fill()}
-function renderShelf(){if(MODE==="atelier")return renderDesk();if(EMB)return renderPaper();const s=$("#shelf");s.innerHTML="";s.append(el("div",{},el("button",{class:"nb-new",onclick:()=>openCustom(null)},el("div",{},svgEl(IC.plus,28),el("b",{},"Nouveau carnet"),el("div",{style:"font-size:12px;margin-top:4px"},"Couverture, reliure, papier")))));
+function renderShelf(){if(MODE==="atelier")return renderDesk();if(EMB)return renderPaper();const s=$("#shelf");s.innerHTML="";s.append(el("div",{},el("button",{class:"nb-new",onclick:()=>nouveauCarnet()},el("div",{},svgEl(IC.plus,28),el("b",{},"Nouveau carnet"),el("div",{style:"font-size:12px;margin-top:4px"},"Couverture, reliure, papier")))));
   for(const c of carnets){const n=el("div",{class:"nb",tabindex:"0",role:"button","aria-label":`Feuilleter ${c.title}`});const R=seeded(c.id);const cv=notebookCanvas(c,1);n.style.setProperty("--r",((R()-.5)*7).toFixed(2)+"deg");
     n.append(cv,el("div",{class:"nb-cap surf"},el("div",{class:"nb-name"},c.title,c.pub&&c.pub.on?el("span",{class:"nb-pub"},"publié"):null),el("div",{class:"nb-meta"},`${c.pages.length} pages · ${PTYPES[c.paper.type||"standard"].n} · ${RELIURES[c.cover.rel]?.n||""}`)));
     const go=()=>{n.classList.add("picked");thump(.5);setTimeout(()=>{n.classList.remove("picked");openViewer(c,null,{drop:true})},230)};
@@ -1394,7 +1403,7 @@ function blurLocked(c){const W=c.width,H=c.height;const s=document.createElement
 const ptype=()=>{const b=PTYPES[V.cn?.paper?.type]||PTYPES.standard;if(isGlass(V.cn?.paper?.type))return b;const g=gramme(V.cn),r=g/(b.g||90);
   // la courbure baisse avec le poids, la durée monte un peu, l'épaisseur de la tranche suit
   return{...b,g,curl:Math.max(1.2,b.curl*Math.pow(r,-.75)),dur:b.dur*Math.min(1.5,Math.max(.8,Math.pow(r,.18))),th:Math.min(2,b.th*Math.pow(r,.35)),lourd:g>=220}};
-async function openViewer(cn,startPage,{pub=false,drop=false}={}){V.cn=cn;V.pub=pub;V.job++;show("#vView");$("#vwTitle").textContent=cn.title;$("#vwKick").textContent=pub?"Sur la Station · vue publique":"Lire";$("#modeVw").hidden=pub;setAmb(LS.get("amb","station"));nxCaption(pub?"Sur la Station":"Carnet",cn.title);soundBtn();$("#openHint").classList.remove("on");
+async function openViewer(cn,startPage,{pub=false,drop=false}={}){V.cn=cn;V.pub=pub;V.job++;show("#vView");$("#vwTitle").textContent=cn.title;$("#vwKick").textContent=pub?"Sur la Station · vue publique":"Lire";$("#modeVw").hidden=pub;setAmb("station");nxCaption(pub?"Sur la Station":"Carnet",cn.title);soundBtn();$("#openHint").classList.remove("on");
   if(cn.cover.art&&cn.cover.art.src)await loadImg(cn.cover.art.src);
   V.items0=[];for(const pid of cn.pages){const pg=await getPage(pid);const vis=pg.vis||"prive";if(pub&&vis==="prive")continue;V.items0.push({kind:"page",pid,locked:pub&&vis==="soutien"})}
   $("#resume").hidden=true;V.urls.cover=V.urls.back=V.urls.inside="";V.startPage=startPage;V.drop=drop&&startPage==null;layoutBook(true);
@@ -1499,7 +1508,7 @@ $("#vwBack").onclick=()=>{stopRustle();V.job++;document.body.classList.remove("i
 $("#modeVw").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.m!=="dessiner")return;document.body.classList.remove("plein");V.job++;const p=currentPageIndex();openEditor(V.cn,p==null?0:p)};$("#edPub").onclick=async()=>{await flushSave();openPublish(E.cn)};$("#edPages").onclick=async()=>{await flushSave();closePop();openPages(E.cn)};
 // l'ambiance de lecture : la Station autour, le fond éteint, ou une petite lampe qui éclaire la page
 const AMB={station:{n:"Station",d:"Le décor de ta Station"},nuit:{n:"Fond éteint",d:"Seul le carnet reste éclairé"},lampe:{n:"Petite lampe",d:"Une lumière chaude qui suit ton doigt"}};
-function setAmb(k){V.amb=k;LS.set("amb",k);const b=$("#vwBody");b.dataset.amb=k;document.body.classList.toggle("immersif",k!=="station");lampFollow()}
+function setAmb(k){V.amb=k;const b=$("#vwBody");b.dataset.amb=k;document.body.classList.toggle("immersif",k!=="station");lampFollow()}
 function setPlein(on){document.body.classList.toggle("plein",on);try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}requestAnimationFrame(()=>{layoutBook();if(on&&!LS.get("hint-plein")){LS.set("hint-plein",1);toast("Touche à droite ou à gauche pour tourner ; la croix en haut pour sortir")}})}
 $("#pleinOut").onclick=()=>setPlein(false);
 function lampFollow(){if(V.amb!=="lampe"||!V.pw)return;const r=$("#vwBody").getBoundingClientRect();const br=$("#book").getBoundingClientRect();let cx=br.left+br.width/2;if(V.narrow)cx=r.left+r.width/2;else if(V.flipped>0&&V.flipped<V.leaves.length)cx=br.left+br.width/2;setLamp(cx-r.left,br.top-r.top+br.height*.42)}
@@ -1557,7 +1566,7 @@ async function openStation(){show("#vStation");document.querySelector("#vStation
 function openGuide(){sheet(s=>{s.classList.add("guide");s.innerHTML=`<div class="kick">Guide de l'artefact</div><h3>Carnet</h3>
 <p class="m">Un vrai carnet d'artiste dans ton Atelier : tu dessines, tu écris, tu colles tes images, puis tu le feuillettes page par page. Publié, il apparaît sur ta Station, dans ton journal de bord ou avec tes œuvres.</p>
 <h4>Lire ou dessiner</h4><ul><li>En haut de l'écran, le bouton <b>Lire / Dessiner</b> passe d'un mode à l'autre, à la même page.</li><li><b>Lire</b> : le carnet se pose sur la table ; touche la couverture ou glisse pour l'ouvrir. Attrape une page par son bord : elle suit ton doigt et retombe avec son poids.</li><li><b>Timelapse</b> : la page se redessine sous tes yeux, trait par trait, dans l'ordre où elle a été faite.</li><li>Toujours deux pages ouvertes, comme un vrai livre. Sur téléphone, une page s'affiche en grand avec le bord de l'autre : touche à droite (ou glisse) pour avancer, le regard passe d'une page à l'autre, puis la feuille tourne. <b>Touche deux fois</b> pour zoomer encore.</li><li><b>Ambiance</b> (l'ampoule) : le décor de ta Station, le fond éteint, ou une petite lampe qui suit ton doigt ; plein écran.</li><li><b>Marque-page</b> : le carnet retient où tu t'es arrêté et propose « Reprendre à la page… ». Le bouton lien copie l'adresse d'une page précise pour la partager.</li></ul>
-<h4>Créer et personnaliser</h4><ul><li><b>Nouveau carnet</b> ouvre l'atelier de reliure : l'aperçu reste visible, chaque option est une vignette qui montre le vrai résultat.</li>
+<h4>Créer et personnaliser</h4><ul><li><b>Nouveau carnet</b> le crée aussitôt et l'ouvre. Sa couverture et son papier se règlent ensuite dans l'atelier de reliure (··· › Personnaliser) : chaque option est une vignette qui montre le vrai résultat.</li>
 <li>Couverture : un style prêt (Moleskine, Techō, Hobonichi, Tsubame, washi…) puis titre, matière, couleurs, reliure, fermeture, illustration, décorations, usure.</li>
 <li>Intérieur : <b>couleur</b>, <b>réglure ou modèle</b> (ligné, quadrillé, storyboard, planche BD, fiche personnage…) et <b>grain</b> (vergé, japonais fin, glacé, aquarelle, cartonné) se combinent librement. Le grain change aussi l'épaisseur du carnet, la façon dont la page tourne et son bruit.</li></ul>
 <h4>Dessiner</h4><ul><li><b>Pinceaux</b> : crayons HB et 6B, fusain, stylo technique, plume, pinceau à encre, stylo-bille, feutre, surligneur, marqueur pinceau, aquarelle, gouache, aérographe, pastel, craie. Chacun montre un vrai trait d'essai.</li>

@@ -9,7 +9,7 @@ import { EVENTS } from "@/data/equipe/events";
 import { EVENTS_RATURE } from "@/data/equipe/events_rature";
 import { EVENTS_CALENDRIER } from "@/data/equipe/calendrier";
 import { EQUIPE, faceUrl } from "@/data/equipe";
-import { mem, memSave, questAccept } from "@/components/equipe/memoire";
+import { mem, memSave, questProposer } from "@/components/equipe/memoire";
 import { QUETES_ARTEFACTS } from "@/data/equipe/quetes_artefacts";
 import { QUETES_TEMP } from "@/data/equipe/quetes_temp";
 import { tempOuverte, tempReste, tempRevient } from "@/lib/tempQuetes";
@@ -41,7 +41,7 @@ export default function TourNouveautes({ go }) {
     else if (e.host === "sayuri" && (e.where || []).includes("tour")) go?.("vue");
     else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }
   };
-  const quete = (id) => { const host = [...QUETES_ARTEFACTS, ...QUETES_TEMP].find((x) => x.id === id)?.steps[0].who; const m = mem(); if (m.q) delete m.q[id]; if (m.qp) delete m.qp[id]; m.qd = 0; memSave(m); questAccept(id); ss({ "nx-essai": "Quête" }); setSpectator?.(false); if (host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); } else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); } };
+  const quete = (id) => { const host = [...QUETES_ARTEFACTS, ...QUETES_TEMP].find((x) => x.id === id)?.steps[0].who; questProposer(id); ss({ "nx-essai": "Quête" }); setSpectator?.(false); if (host === "rei") { ss({ "nx-ouvrir-rei": "1" }); nav("/atelier"); } else { nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); } };
   const remiseQ = () => { const m = mem(); QUETES_ARTEFACTS.forEach((x) => { if (m.q) delete m.q[x.id]; if (m.qp) delete m.qp[x.id]; }); delete m.art; memSave(m); toast.success("Quêtes d'artefacts remises à zéro"); };
   const remise = () => { const m = mem(); ["inc", "incJ", "incG", "incS", "incB", "incN"].forEach((k) => delete m[k]); memSave(m); ss({ "nx-inc-force": null, "nx-inc-test": null, "nx-inc-vite": null, "nx-inc-absence": null, "nx-inc-ouvrir": null }); toast.success("Incursions remises à zéro"); };
   // la lecture des planches : on ouvre directement une œuvre qui en a (sinon, on dit comment en ajouter)

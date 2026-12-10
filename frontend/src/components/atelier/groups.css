@@ -66,3 +66,11 @@
 .at-pause-box p{margin:0 0 6px;color:var(--text-secondary)}
 .at-pause-msg{font-style:italic;color:var(--text-primary)!important}
 @media (max-width:560px){.at-pause-box{flex-direction:column;text-align:center}}
+
+/* Plus de pilules : les onglets d'un groupe sont des onglets nets, soulignés, lisibles sur n'importe quel décor */
+.at-gtabs{border-radius:0;padding:0 4px;gap:0;border:0;border-bottom:1px solid color-mix(in srgb,var(--text-primary) 16%,transparent);background:color-mix(in srgb,var(--bg-primary) 88%,transparent);box-shadow:none;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.at-gtabs button{border-radius:0;padding:13px 14px 11px;margin-bottom:-1px;border-bottom:2px solid transparent;font-weight:600;letter-spacing:.02em;color:var(--text-secondary)}
+.at-gtabs button.on{background:linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--brand) 16%,transparent));color:var(--text-primary);border-bottom-color:var(--brand)}
+.at-gtabs i{border-radius:0}.at-gtabs button.on i{background:var(--brand);color:var(--bg-primary)}
+body.at-carnet-full .at-gtabs{display:none}
+@media (max-width:640px){.at-gtabs button{padding:12px 12px 10px}}

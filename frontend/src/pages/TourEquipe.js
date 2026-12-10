@@ -97,7 +97,7 @@ export default function TourEquipe() {
       <section className="tq-hero">
         <p className="tq-k">// L'ÉQUIPE NEXUS · AN 4026</p>
         <h2>Ici, une œuvre garde le nom de celle ou celui qui l'a faite.</h2>
-        <p className="tq-lead">Après l'Effacement, les artistes ont perdu leur nom, et beaucoup de gens le goût de l'art. Les Stations sont ce qu'il reste : des sanctuaires. Cinq personnes veillent sur la tienne.</p>
+        <p className="tq-lead">Cinq personnes veillent sur ta Station.</p>
         <div className="tq-stats"><span><b>{vus}</b>/{tous.length} secrets vus</span><span><b>{Object.values(m.talks || {}).reduce((a, b) => a + b, 0)}</b> conversations</span><span><b>{Object.keys(over).length}</b> répliques réécrites</span></div>
       </section>
 

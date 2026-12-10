@@ -83,9 +83,11 @@ export function withAccueil(who, s, ctx, before) {
 export const MAX_EN_COURS = 3;
 const enCours = (m) => QUETES.filter((x) => typeof (m.q || {})[x.id] === "number");
 export function questOffre(m = mem(), creator = true) {
-  if (!creator || enCours(m).length >= MAX_EN_COURS || Date.now() - (m.qd || 0) < 20 * 36e5) return null;
+  if (!creator) return null;
+  const q = m.q || {}; const force = m.qforce && QUETES.find((x) => x.id === m.qforce && q[x.id] == null); if (force) return force; // proposée depuis la tour
+  if (enCours(m).length >= MAX_EN_COURS || Date.now() - (m.qd || 0) < 20 * 36e5) return null;
   // les quêtes temporaires passent devant : elles partent bientôt
-  const q = m.q || {}; const ok = (x) => q[x.id] == null && tempOuverte(x.temp) && x.need(m);
+  const ok = (x) => q[x.id] == null && tempOuverte(x.temp) && x.need(m);
   return QUETES.find((x) => x.temp && ok(x)) || QUETES.find((x) => !x.temp && ok(x)) || null;
 }
 // ce que la personne a pour toi, ici : une étape d'une quête en cours (pas en pause), sinon une proposition
@@ -113,8 +115,11 @@ const tick = () => { try { window.dispatchEvent(new Event("nx-eq-quest")); } cat
 const banniere = (d) => { try { window.dispatchEvent(new CustomEvent("nx-quest-banner", { detail: d })); } catch (_) { /* rien */ } };
 let reglages = null; // les récompenses réglées par l'admin (lues avec les réglages de la Station)
 export const setReglagesQuetes = (st) => { if (st && st !== reglages) synchroniser(QUETES, st); reglages = st || null; };
+// la tour propose une quête à l'essai : elle arrive avec son « ! » et sa carte, comme une vraie proposition
+export function questProposer(id) { const m = mem(); if (m.q) delete m.q[id]; if (m.qp) delete m.qp[id]; m.qd = 0; m.qforce = id; save(m); tick(); }
 export function questAccept(id) {
   const m = mem(); const Q = QUETES.find((x) => x.id === id); if (!Q || (m.q || {})[id] != null) return;
+  if (m.qforce === id) delete m.qforce;
   m.q = { ...(m.q || {}), [id]: 0 }; m.qa = { ...(m.qa || {}), [id]: Date.now() }; m.qd = Date.now(); save(m); tick();
   banniere({ sorte: "accepte", titre: Q.titre, recompense: recompenseDe(Q, reglages) });
 }
@@ -154,8 +159,10 @@ function questScript(base, x, ctx) {
   // une quête proposée : d'abord sa carte (titre, résumé, récompense), on accepte ou on remet à plus tard
   if (x.offre) nodes.offre = { expr: "sourire", carte: { titre: x.q.titre, resume: x.q.resume, type: typeDe(x.q), recompense: recompenseDe(x.q, reglages), temp: x.q.temp ? tempMot(x.q.temp) : "" },
     say: (x.q.offre || "*Elle ⟨te¦vous⟩ fait signe d'approcher.* J'ai besoin de ⟨toi¦vous⟩. Enfin, si ⟨tu as¦vous avez⟩ le temps."),
-    choices: [{ me: "J'accepte.", act: `eq:accept:${x.q.id}`, go: "a" }, { me: "Pas maintenant.", go: "@start" }] };
-  const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + (x.offre ? "offre" : "a"), _quete: x.q.id };
+    choices: [{ me: "! J'accepte la quête.", act: `eq:accept:${x.q.id}`, go: "a" }, { me: "Pas maintenant.", go: "@start" }] };
+  if (!x.offre) nodes.reprise = { expr: "neutre", carte: { titre: x.q.titre, resume: x.q.resume, type: typeDe(x.q), etape: `ÉTAPE ${x.i + 1}/${x.q.steps.length}`, recompense: recompenseDe(x.q, reglages), temp: "" },
+    say: "*Elle ⟨te¦vous⟩ fait signe.* On continue ?", choices: [{ me: "! On reprend la quête.", go: "a" }, { me: "Plus tard.", go: "@start" }] };
+  const s = merge(base, { nodes }, pre, ctx); return { ...s, start: () => pre + (x.offre ? "offre" : "reprise"), _quete: x.q.id };
 }
 // les poèmes de Rei, après « Le carnet noir » : un de plus toutes les trois conversations
 function avecPoemes(s, m) {

@@ -160,7 +160,7 @@ export default function TourFinances() {
       {d.alertes.length > 0 && <section className="fi-bloc"><h3>Alertes envoyées</h3><ul className="fi-hist">{d.alertes.map((a) => <li key={a.cle}><span>{jour(a.at.slice(0, 10))}</span>{a.texte}</li>)}</ul></section>}
 
       <section className="fi-bloc" data-testid="fi-simulateurs"><h3>Simulateurs</h3>
-        <div className="fi-onglets" role="tablist">{[["vivre", "Vivre de ta Station"], ["commissions", "Les commissions"]].map(([k, t]) => <button key={k} role="tab" aria-selected={sim === k} className={sim === k ? "on" : ""} onClick={() => setSim(k)} data-testid={`fi-sim-${k}`}>{t}</button>)}</div>
+        <div className="fi-onglets nx-seg" role="tablist">{[["vivre", "Vivre de ta Station"], ["commissions", "Les commissions"]].map(([k, t]) => <button key={k} role="tab" aria-selected={sim === k} className={sim === k ? "on" : ""} onClick={() => setSim(k)} data-testid={`fi-sim-${k}`}>{t}</button>)}</div>
         {sim === "vivre" ? <Simulateur key="vivre" modele={modVivre()} depart={{ com: Math.round(d.config.commission_vente) }} /> : <Simulateur key="commissions" modele={modCommissions(d.config.seuils)} depart={{ com: Math.round(d.config.commission_vente) }} />}
       </section>
 

@@ -105,8 +105,7 @@ export default function TourLicences() {
   return (
     <div className="tl" data-testid="tour-licences">
       <div className="tc-card tl-intro">
-        <p><b>Si un auteur change sa licence du jour au lendemain</b>, c'est la version d'origine qui compte. Encore faut-il la prouver. Pour chaque asset, réunis six preuves : les termes copiés, une capture datée, une archive publique (bouton « Archiver la page »), le reçu, le fichier de licence du pack, et la confirmation de l'usage commercial.</p>
-        <p>Les preuves gardent leur date et leur empreinte, et ne se modifient jamais. Chaque changement d'une fiche laisse une trace. Rien ne s'efface : même la suppression totale de la Station garde ce registre. Pense à exporter le registre de temps en temps.</p>
+        <p><b>Six preuves par asset</b>, datées et intouchables : si un auteur change sa licence, la version d'origine reste prouvée.</p>
         <p className="tl-stat"><b>{sures}</b> / {tot} asset{tot > 1 ? "s" : ""} bien protégé{sures > 1 ? "s" : ""} (5 preuves sur 6 ou plus)</p>
       </div>
       <div className="tl-act top">

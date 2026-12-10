@@ -1,3 +1,5 @@
+/* Michroma dessine l'euro comme un zéro : l'euro seul vient d'une police lisible */
+@font-face{font-family:"NX Euro";src:local("Arial"),local("Helvetica Neue"),local("Helvetica"),local("Roboto"),local("DejaVu Sans");unicode-range:U+20AC}
 /* La tour de contrôle : une salle de commande aux couleurs du thème */
 .tc{min-height:100vh;box-sizing:border-box;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px));max-width:1180px;margin:0 auto;color:var(--text-primary)}
 .tc-closed{display:grid;place-items:center;text-align:center;gap:14px}
@@ -123,7 +125,7 @@
    Fond noir étoilé et quadrillé, encre crème, un seul rouge d'accent, lignes fines, coins coupés ;
    capitales Michroma pour les titres, Lexend pour le texte, JetBrains Mono pour les étiquettes. */
 .tc{--tc-ink-rgb:241,235,224;--on-brand:#fff;--bg-primary:#0a0a0a;--bg-secondary:#121212;--text-primary:#f1ebe0;--text-secondary:#9c968c;--brand:#e2453a;--border-c:rgba(var(--tc-ink-rgb),.14);
-  --font-display:"Michroma","Lexend",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace;--radius-base:0px;
+  --font-display:"NX Euro","Michroma","Lexend",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace;--radius-base:0px;
   --tc-hair:rgba(var(--tc-ink-rgb),.09);--tc-cut:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);
   position:fixed;inset:0;z-index:60;overflow-y:auto;max-width:none;margin:0;color:var(--text-primary);font-family:"Lexend",system-ui,sans-serif;
   background:radial-gradient(1px 1px at 12% 18%,rgba(var(--tc-ink-rgb),.5),transparent 60%),radial-gradient(1px 1px at 72% 34%,rgba(var(--tc-ink-rgb),.35),transparent 60%),radial-gradient(1px 1px at 38% 78%,rgba(var(--tc-ink-rgb),.4),transparent 60%),radial-gradient(1px 1px at 88% 82%,rgba(var(--tc-ink-rgb),.3),transparent 60%),
@@ -385,3 +387,44 @@ select.tn2-in{flex:0 1 190px;cursor:pointer}
 .tvi-ret li b{font-size:20px;font-variant-numeric:tabular-nums}.tvi-ret li small{color:var(--text-secondary)}
 /* l'humeur dans l'en-tête de la bulle et le journal */
 .tvi-cine iframe{display:block;width:100%;height:min(86vh,980px);border:1px solid var(--border-c);background:#000}
+
+/* ===== Plus de pilules : les sélecteurs sont des onglets Nexus (nets, soulignés, lisibles) ===== */
+.tc .tvi-pas span,.tc .fi-etat,.tc .ar-txt em,.tc .tl-score{border-radius:0}
+.tc .tvi-vol{margin:0 0 18px}
+.tc .nx-seg,.tc .tvi-vol,.tc .fi-onglets,.tc .tf-vues{flex-wrap:nowrap}
+/* Quêtes : deux volets, une ligne par quête, le détail en tiroir */
+.tqq-top{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.tqq-top .nx-seg{flex:1;min-width:0;margin:0}
+.tqq-creer{display:inline-flex;align-items:center;gap:6px;flex:none;margin-bottom:6px}
+.tqq-barre{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.tqq-barre .nx-seg{flex:1 1 360px;min-width:0;margin:0}
+.tqq-pt{width:9px;height:9px;background:var(--qt);flex:none;transform:rotate(45deg)}
+.tqq-cherche{display:flex;align-items:center;gap:8px;flex:0 1 220px;min-width:150px;padding:0 10px;border:1px solid rgba(var(--tc-ink-rgb),.22);color:var(--text-secondary)}
+.tqq-cherche input{flex:1;min-width:0;padding:10px 0;background:none;border:0;color:var(--text-primary);font:inherit;font-size:16px;outline:none}
+.tqq-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tqq-q{position:relative;background:var(--bg-secondary);border:1px solid rgba(var(--tc-ink-rgb),.12);clip-path:var(--tc-cut)}
+.tqq-q::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--qt)}
+.tqq-q.ouvert{border-color:color-mix(in srgb,var(--qt) 55%,transparent)}
+.tqq-tete{display:flex;align-items:stretch}
+.tqq-ouvre{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"type chev" "titre chev" "bas chev";gap:4px 10px;padding:12px 12px 12px 16px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.tqq-type{grid-area:type;font:600 10px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--qt)}
+.tqq-ouvre b{grid-area:titre;font-size:16px;font-weight:600;line-height:1.25}
+.tqq-bas{grid-area:bas;display:flex;align-items:center;gap:10px;min-height:24px}
+.tqq-visages{display:flex}.tqq-visages img{width:24px;height:24px;object-fit:cover;object-position:50% 12%;border:1px solid var(--bg-secondary);background:var(--bg-primary);margin-right:-6px}
+.tqq-etat{margin-left:8px;font:600 10px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 6px;border:1px solid currentColor;color:var(--text-secondary)}
+.tqq-etat.cours{color:var(--brand)}.tqq-etat.fin{color:#3fbf7f}
+.tqq-chev{grid-area:chev;align-self:center;color:var(--text-secondary);transition:transform .2s}
+.tqq-q.ouvert .tqq-chev{transform:rotate(180deg)}
+.tqq-lance{flex:none;width:52px;display:grid;place-items:center;background:none;border:0;border-left:1px solid rgba(var(--tc-ink-rgb),.1);color:var(--text-primary);cursor:pointer;font-size:18px}
+.tqq-lance:hover{background:var(--brand);color:var(--on-brand)}
+.tqq-corps{padding:0 14px 14px 16px;border-top:1px solid rgba(var(--tc-ink-rgb),.08)}
+.tqq-corps p{margin:12px 0 10px;font-size:15px;line-height:1.55;color:var(--text-primary);max-width:62ch}
+.tqq-corps dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font-size:13.5px}
+.tqq-corps dt{font:600 10px/1.9 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary)}.tqq-corps dd{margin:0}
+.tqq-a{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tqq-a span{font:600 10px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text-secondary);margin-right:2px}
+.tqq-a button{min-width:40px;height:40px;padding:0 12px;background:none;border:1px solid rgba(var(--tc-ink-rgb),.26);color:var(--text-primary);font:600 13px/1 var(--font-mono);cursor:pointer}
+.tqq-a button:hover{border-color:var(--qt)}
+.tqq-a .tqq-txt{margin-left:auto;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.tqq-cine iframe{display:block;width:100%;height:min(82vh,960px);border:1px solid rgba(var(--tc-ink-rgb),.14);background:#000}
+@media (max-width:640px){.tqq-barre .nx-seg{flex-basis:100%}.tqq-cherche{flex:1 1 100%}}

@@ -70,9 +70,9 @@ export function ReportsAdmin() {
   const shown = list.filter((r) => f === "tous" || (f === "ouvert" ? ["ouvert", "en_cours"].includes(r.status) : r.status === f));
   return (
     <div data-testid="reports-admin">
-      <div className="flex flex-wrap gap-2 mb-3">
+      <div className="nx-seg mb-3" role="tablist">
         {[["ouvert", "À traiter"], ["retire", "Retirés"], ["rejete", "Rejetés"], ["tous", "Tous"]].map(([k, l]) => (
-          <button key={k} onClick={() => setF(k)} className="px-3 py-1 text-xs" style={{ ...btn, borderRadius: 999, ...(f === k ? { background: "var(--brand)", color: "var(--bg-primary)" } : {}) }}>{l} {k === "ouvert" ? `(${list.filter((r) => ["ouvert", "en_cours"].includes(r.status)).length})` : ""}</button>
+          <button key={k} role="tab" aria-selected={f === k} onClick={() => setF(k)} className={f === k ? "on" : ""}>{l} {k === "ouvert" ? `(${list.filter((r) => ["ouvert", "en_cours"].includes(r.status)).length})` : ""}</button>
         ))}
       </div>
       {shown.length === 0 && <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Aucun signalement.</p>}
