@@ -65,7 +65,7 @@ export default function WorldSupport({ item, ws, isAdmin, unlock, onComments, on
       <section className="nw-sup-ways">
         <h3 className="nw-sup-h">Les autres façons d'aider</h3>
         <div className="nw-sup-grid">
-          {unlock && <button onClick={unlock.onBuy} disabled={unlock.buying}><IoLockOpenOutline size={18} /><b>Acheter « {item.title} »</b><small>Accès définitif à cette œuvre · {unlock.price}</small></button>}
+          {unlock?.onBuy && <button onClick={unlock.onBuy} disabled={unlock.buying}><IoLockOpenOutline size={18} /><b>Acheter « {item.title} »</b><small>Accès définitif à cette œuvre · {unlock.price}</small></button>}
           <button onClick={onShare || share} data-testid="nw-support-share"><IoShareSocialOutline size={18} /><b>Partager l'œuvre</b><small>Une carte pour ta story ou un message : le bouche-à-oreille est le meilleur soutien</small></button>
           <button onClick={onComments}><IoChatbubbleOutline size={18} /><b>Laisser un mot</b><small>Un commentaire, ça compte vraiment</small></button>
           {onFav && <button onClick={onFav}>{fav ? <IoHeart size={18} /> : <IoHeartOutline size={18} />}<b>{fav ? "Dans tes coups de cœur" : "Ajouter aux coups de cœur"}</b><small>Pour la retrouver vite, et savoir ce qui plaît</small></button>}

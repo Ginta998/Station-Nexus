@@ -81,10 +81,10 @@ export default function AlbumPlayer({ item, cover, accent, locked, onBuyAlbum, o
           {item.tagline && <p className="alb-s">{item.tagline}</p>}
           {locked && (
             <div className="alb-buy" data-testid="album-buy">
-              <p>Tu écoutes des extraits. Débloque l'album pour tout écouter, avec les paroles.</p>
+              <p>{tracks.some((x) => x.locked) ? "Tu écoutes des extraits. Débloque l'album pour tout écouter, avec les paroles." : "Débloque l'album pour l'avoir en entier."}{item.caches ? ` ${item.caches} titre${item.caches > 1 ? "s" : ""} de plus s'ouvre${item.caches > 1 ? "nt" : ""} avec lui.` : ""}</p>
               <div className="alb-buy-r">
-                <button type="button" className="alb-b pri" onClick={onBuyAlbum} disabled={buying} data-testid="album-buy-all">L'album · {euros(item.price_eur)}</button>
-                {onSubscribe && <button type="button" className="alb-b" onClick={onSubscribe}>L'abonnement</button>}
+                {onBuyAlbum && <button type="button" className="alb-b pri" onClick={onBuyAlbum} disabled={buying} data-testid="album-buy-all">L'album · {euros(item.price_eur)}</button>}
+                {onSubscribe && <button type="button" className={"alb-b" + (onBuyAlbum ? "" : " pri")} onClick={onSubscribe}>L'abonnement</button>}
               </div>
             </div>
           )}
@@ -158,7 +158,7 @@ export default function AlbumPlayer({ item, cover, accent, locked, onBuyAlbum, o
           <p>Fin de l'extrait de « {tr.title} ».</p>
           <div className="alb-buy-r">
             {tr.price_eur > 0 && <button type="button" className="alb-b pri" onClick={() => onBuyTrack(tr)} disabled={buying}>Ce titre · {euros(tr.price_eur)}</button>}
-            {locked && <button type="button" className="alb-b" onClick={onBuyAlbum} disabled={buying}>L'album · {euros(item.price_eur)}</button>}
+            {locked && onBuyAlbum && <button type="button" className="alb-b" onClick={onBuyAlbum} disabled={buying}>L'album · {euros(item.price_eur)}</button>}
             <button type="button" className="alb-b" onClick={() => { setFin(false); suivant(1); }}>Extrait suivant</button>
           </div>
         </div>

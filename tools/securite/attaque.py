@@ -758,6 +758,27 @@ j=c.post("/api/creations/alb1/tracks/t2/link",headers=TK).json();chk("Album : un
 r=c.post("/api/payments/checkout",json={"kind":"track","creation_id":"alb1","track_id":"t2","origin_url":"http://x","consents":{"cgv_accepted":True,"immediate_access_waiver":True}},headers=TK)
 chk(f"Album : un titre sans prix seul ne se vend pas seul ({r.status_code})",r.status_code==400)
 
+# 42 les niveaux d'accès : achat seul, abonnés (palier minimum), les deux ; fiche ouverte ou fermée
+async def seed_acces():
+    chs=[{"id":f"c{i}","title":f"Ch {i}","content":f"texte {i}"} for i in range(4)]
+    await db.creations.insert_many([
+        {"id":"ach1","title":"Achat seul","is_paid":True,"acces":"achat","price_eur":5,"category":"livres","launch_type":"chapters","free_chapters":1,"chapters":chs,"order":20},
+        {"id":"abo1","title":"Abonnés Mécène","is_paid":True,"acces":"abonnement","acces_palier":"mecene","price_eur":5,"category":"livres","launch_type":"chapters","chapters":chs,"order":21},
+        {"id":"fer1","title":"Fermée","is_paid":True,"acces":"les_deux","fiche":"fermee","price_eur":5,"category":"livres","launch_type":"chapters","free_chapters":1,"chapters":chs,"order":22}])
+    await db.memberships.insert_one({"user_id":uid41,"status":"active","tier_id":"soutien"})
+anyio.run(seed_acces)
+j=c.get("/api/creations/ach1",headers=TK).json();chk("Accès : une œuvre « à l'achat » ne s'ouvre pas avec l'abonnement",not j["acces_ok"] and j["chapters"][1]["content"]=="" and "texte 0" in j["chapters"][0]["content"])
+j=c.get("/api/creations/abo1",headers=TK).json();chk("Accès : un abonné Soutien n'ouvre pas une œuvre réservée aux Mécènes",not j["acces_ok"] and j["chapters"][0]["content"]=="")
+async def monte(): await db.memberships.update_one({"user_id":uid41},{"$set":{"tier_id":"legende"}})
+anyio.run(monte)
+j=c.get("/api/creations/abo1",headers=TK).json();chk("Accès : un abonné Légende ouvre l'œuvre des Mécènes",j["acces_ok"] and "texte 3" in j["chapters"][3]["content"])
+r=c.post("/api/payments/checkout",json={"kind":"creation","creation_id":"abo1","origin_url":"http://x","consents":{"cgv_accepted":True,"immediate_access_waiver":True}},headers=TK)
+chk(f"Accès : une œuvre réservée aux abonnés ne se vend pas à l'unité ({r.status_code})",r.status_code==400)
+j=c.get("/api/creations/fer1",headers=H41).json()
+chk(f"Accès : fiche fermée, le visiteur ne voit que l'aperçu ({len(j['chapters'])} chapitre, {j['caches']} cachés)",len(j["chapters"])==1 and j["caches"]==3 and "Ch 2" not in str(j))
+j=c.get("/api/creations/fer1",headers=TK).json();chk("Accès : fiche fermée, l'abonné voit tout",j["acces_ok"] and len(j["chapters"])==4)
+r=c.get("/api/creations/abo1/planches/c2/0",headers=H41) if False else None
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})

@@ -270,6 +270,9 @@ class Creation(BaseModel):
     is_paid: bool = False               # monetization: requires purchase or membership
     price_eur: float = 0.0              # unit price in euros
     free_chapters: int = 0              # number of first chapters readable for free (chapters launch_type)
+    acces: str = ""                     # libre | achat | abonnement | les_deux ("" = d'après is_paid : achat ou abonnement)
+    acces_palier: str = ""              # abonnement : le palier minimum ("" = tout abonné actif)
+    fiche: str = "ouverte"              # ce que voit celui qui n'a pas accès : ouverte (tout l'intérieur, verrouillé) | fermee (l'aperçu seulement)
     status: str = ""                    # "en_cours" | "a_venir" | "termine" | ""
     intention_enabled: bool = False
     intention_title: str = "Intentions de l'auteur"
@@ -288,6 +291,8 @@ class Creation(BaseModel):
     has_intention: bool = False          # computed for list responses
     locked: bool = False                # computed for the requesting user: no access to paid content
     owned: bool = False                 # computed: current user owns this creation (unit purchase)
+    acces_ok: bool = False              # calculé : ce visiteur a accès à tout
+    caches: int = 0                     # calculé : fiche fermée, nombre de parties cachées
     next_release: Optional[Dict[str, Any]] = None  # calculé : la prochaine sortie programmée (compte à rebours)
     created_at: str = Field(default_factory=now_iso)
     updated_at: str = Field(default_factory=now_iso)
@@ -347,6 +352,9 @@ class CreationInput(BaseModel):
     is_paid: bool = False
     price_eur: float = 0.0
     free_chapters: int = 0
+    acces: str = ""                     # libre | achat | abonnement | les_deux ("" = d'après is_paid : achat ou abonnement)
+    acces_palier: str = ""              # abonnement : le palier minimum ("" = tout abonné actif)
+    fiche: str = "ouverte"              # ce que voit celui qui n'a pas accès : ouverte (tout l'intérieur, verrouillé) | fermee (l'aperçu seulement)
     status: str = ""
     intention_enabled: bool = False
     intention_title: str = "Intentions de l'auteur"
@@ -873,14 +881,24 @@ async def _titres_du_visiteur(doc: dict, uid: Optional[str], is_admin: bool) -> 
 
 
 async def _user_has_access(uid: Optional[str], doc: dict) -> bool:
-    """Full access to a creation's paid content."""
-    if not doc.get("is_paid"):
+    """Tout le contenu d'une œuvre, selon son mode d'accès : libre, achat, abonnement (palier minimum), ou les deux."""
+    a = _acces_de(doc)
+    if a == "libre":
         return True
     if not uid:
         return False
-    if await _user_owns(uid, doc["id"]):
+    if a in ("achat", "les_deux") and await _user_owns(uid, doc["id"]):
         return True
-    return await _membership_active(uid)
+    if a in ("abonnement", "les_deux"):
+        tier = await _member_tier(uid)
+        if not tier:
+            return False
+        need = doc.get("acces_palier") or ""
+        if not need:
+            return True
+        tiers = await _site_tiers()
+        return _tier_rank(tiers, tier) >= _tier_rank(tiers, need)
+    return False
 
 
 def _parse_iso(v: str) -> Optional[datetime]:
@@ -945,10 +963,12 @@ async def _site_tiers() -> List[dict]:
 def _gate_creation(doc: dict, has_access: bool, owned: bool) -> dict:
     """Strip locked chapter content and flag the creation for the frontend paywall."""
     doc["owned"] = owned
+    doc["acces_ok"] = bool(has_access)
     is_paid = bool(doc.get("is_paid"))
-    for tr in (doc.get("tracks") or []):
+    free_t = int(doc.get("free_chapters") or 0)  # les N premiers titres sont libres, comme les N premiers chapitres
+    for i, tr in enumerate(doc.get("tracks") or []):
         tr["has_audio"] = bool(tr.get("audio_id") or tr.get("has_audio"))
-        tr["locked"] = bool(is_paid and not has_access and not tr.get("owned"))
+        tr["locked"] = bool(is_paid and not has_access and not tr.get("owned") and i >= free_t)
         if tr["locked"]:
             tr["lyrics"] = ""
     if not is_paid or has_access:
@@ -966,6 +986,18 @@ def _gate_creation(doc: dict, has_access: bool, owned: bool) -> dict:
             ch["content"] = ""
             ch["image"] = ""
             ch["planches"] = []
+    # Fiche fermée : celui qui n'a pas accès ne voit que l'aperçu (les parties libres) ; le reste n'existe pas pour lui
+    if doc.get("fiche") == "fermee":
+        cach = 0
+        for key in ("chapters", "episodes", "tracks"):
+            L = doc.get(key) or []
+            if key == "chapters":
+                keep = [u for u in L if not u.get("locked")]
+            else:
+                keep = L[:free_n] if key == "episodes" else [t for t in L if not t.get("locked")]
+            cach += len(L) - len(keep)
+            doc[key] = keep
+        doc["caches"] = cach
     # Film/reader creations without free chapters are fully locked
     doc["locked"] = True
     if doc.get("launch_type") == "chapters" and free_n > 0:
@@ -1156,16 +1188,35 @@ async def get_creation_bg(cid: str):
     return _serve_image(doc.get("bg_image"))
 
 
+def _norm_acces(data: dict) -> dict:
+    """Le mode d'accès décide de is_paid (gardé pour tout ce qui le lit déjà)."""
+    a = data.get("acces") or ""
+    if a not in ("", "libre", "achat", "abonnement", "les_deux"):
+        a = ""
+    data["acces"] = a
+    if a:
+        data["is_paid"] = a != "libre"
+    if data.get("fiche") not in ("ouverte", "fermee"):
+        data["fiche"] = "ouverte"
+    data["acces_palier"] = re.sub(r"[^a-z0-9_-]", "", str(data.get("acces_palier") or "").lower())[:40]
+    return data
+
+
+def _acces_de(doc: dict) -> str:
+    a = doc.get("acces") or ""
+    return a if a else ("les_deux" if doc.get("is_paid") else "libre")
+
+
 @api_router.post("/creations", response_model=Creation, status_code=201)
 async def create_creation(payload: CreationInput, _admin=Depends(require_admin)):
-    obj = Creation(**payload.model_dump())
+    obj = Creation(**_norm_acces(payload.model_dump()))
     for c in obj.chapters or []:  # une œuvre neuve n'a pas encore de planches : elles arrivent par leur envoi
         c.planches, c.pages = [], 0
     await db.creations.insert_one(obj.model_dump())
     return obj
 
 
-PROTECTED_CONTENT_FIELDS = ("episodes", "chapters", "gallery", "poster", "bg_image", "intention_images", "intention_text")
+PROTECTED_CONTENT_FIELDS = ("episodes", "chapters", "tracks", "gallery", "poster", "bg_image", "intention_images", "intention_text")
 
 
 MAX_VERSIONS = 10
@@ -1218,6 +1269,12 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
         c["planches"], c["pages"] = pl.get(c.get("id"), ([], 0))
     if data.get("sens_lecture") not in ("", "ltr", "rtl", "vertical"):
         data["sens_lecture"] = ""
+    _norm_acces(data)
+    # un titre garde son fichier tant qu'on ne l'a pas remplacé (le formulaire ne le vide jamais exprès)
+    old_au = {t.get("id"): t.get("audio_id") for t in (old.get("tracks") or [])}
+    for t in data.get("tracks") or []:
+        if not t.get("audio_id") and old_au.get(t.get("id")):
+            t["audio_id"] = old_au[t["id"]]
     data["updated_at"] = now_iso()
     await db.creations.update_one({"id": cid}, {"$set": data})
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
@@ -1299,7 +1356,7 @@ async def stream_video(cid: str, request: Request, kind: str = "film", t: str = 
             raise HTTPException(403, "Ce lien a expiré : rouvre le film depuis la Station.")
         authorization = f"Bearer {_mint_token(luid, '')}"; t = ""
     if kind == "film":
-        doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "free_chapters": 1, "rating": 1})
+        doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "acces": 1, "acces_palier": 1, "free_chapters": 1, "rating": 1})
         if doc and doc.get("rating") == "18":
             vid = await _optional_uid(authorization or (f"Bearer {t}" if t else None))
             if await _viewer_minor(vid):
@@ -1322,7 +1379,7 @@ async def video_link(cid: str, request: Request, kind: str = "film", authorizati
     if not rec:
         raise HTTPException(404, "Aucune vidéo")
     uid = await _optional_uid(authorization)
-    doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "free_chapters": 1, "rating": 1})
+    doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "acces": 1, "acces_palier": 1, "free_chapters": 1, "rating": 1})
     if doc and doc.get("rating") == "18" and await _viewer_minor(uid):
         raise HTTPException(403, "Œuvre réservée aux adultes")
     if doc and doc.get("is_paid") and kind == "film":
@@ -1339,7 +1396,7 @@ EXTRAIT_S = 30  # la longueur d'un extrait
 
 
 async def _titre(cid: str, tid: str):
-    doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "rating": 1, "tracks": 1, "launch_type": 1})
+    doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "acces": 1, "acces_palier": 1, "rating": 1, "tracks": 1, "launch_type": 1, "free_chapters": 1, "fiche": 1})
     tr = next((t for t in ((doc or {}).get("tracks") or []) if t.get("id") == tid), None)
     if not doc or not tr or not tr.get("audio_id"):
         raise HTTPException(404, "Titre introuvable")
@@ -1349,6 +1406,9 @@ async def _titre(cid: str, tid: str):
 async def _titre_entier(uid: Optional[str], doc: dict, tid: str) -> bool:
     """Le titre entier : œuvre gratuite, album acheté, abonnement, titre acheté seul, ou l'admin."""
     if not doc.get("is_paid"):
+        return True
+    idx = next((i for i, t in enumerate(doc.get("tracks") or []) if t.get("id") == tid), 99999)
+    if idx < int(doc.get("free_chapters") or 0):
         return True
     if not uid:
         return False
@@ -1367,6 +1427,8 @@ async def track_link(cid: str, tid: str, request: Request, authorization: Option
         raise HTTPException(403, "Œuvre réservée aux adultes")
     entier = await _titre_entier(uid, doc, tid)
     mode = "entier" if entier else "extrait"
+    if not entier and doc.get("fiche") == "fermee":
+        raise HTTPException(403, "Ce titre s'ouvre avec l'album")
     if not entier and not (tr.get("duration") or 0) > 0:
         raise HTTPException(403, "Pas d'extrait pour ce titre : débloque-le pour l'écouter")
     url = f"/api/creations/{cid}/tracks/{tid}/audio?m={mode}&l={sign_link(cid, 'titre:' + tid + ':' + mode, uid or 'anon')}"
@@ -2925,8 +2987,8 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         cr = await db.creations.find_one({"id": data.creation_id}, {"_id": 0})
         if not cr:
             raise HTTPException(404, "Création introuvable")
-        if not cr.get("is_paid") or (cr.get("price_eur") or 0) <= 0:
-            raise HTTPException(400, "Cette création n'est pas payante")
+        if not cr.get("is_paid") or (cr.get("price_eur") or 0) <= 0 or _acces_de(cr) not in ("achat", "les_deux"):
+            raise HTTPException(400, "Cette création ne se vend pas à l'unité")
         amount = round(float(cr["price_eur"]) * 100)
         meta = {"user_id": user["id"], "kind": "creation", "creation_id": cr["id"]}
         if compte:

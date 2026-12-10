@@ -159,7 +159,7 @@ export default function NexusWorld(p) {
     // Commander l'œuvre (livre papier, édition…) : le lien d'achat de la fiche
     item.buy_url && { id: "buy", label: "Commander", sub: "", desc: "Commander l'œuvre chez l'éditeur ou le vendeur : le lien s'ouvre dans un nouvel onglet.", go: () => { sfx("select"); window.open(item.buy_url, "_blank", "noopener,noreferrer"); } },
     item.coming_soon && toggleWish && { id: "wish", label: isWished?.(item.id) ? "Dans ma liste ✓" : "Ajouter à ma liste", desc: isWished?.(item.id) ? "Elle t'attend sur l'étagère « Ma liste ». Touche pour la retirer." : "Elle rejoint ton étagère « Ma liste » et tu es prévenu à chaque nouvelle du journal de bord.", go: () => { toggleWish(item.id); sfx?.("select"); toast.success(isWished?.(item.id) ? "Retirée de ta liste" : "Ajoutée à ta liste"); } },
-    locked && !item.coming_soon && { id: "unlock", label: "Débloquer", sub: unlock?.price, desc: "Accès définitif à l'œuvre, ou l'abonnement pour tout le catalogue.", go: () => push({ k: "unlock" }) },
+    locked && !item.coming_soon && { id: "unlock", label: "Débloquer", sub: unlock?.price, desc: unlock?.desc || "Accès définitif à l'œuvre, ou l'abonnement pour tout le catalogue.", go: () => push({ k: "unlock" }) },
     ...sections.map((s) => ({ id: s.k, label: s.label, desc: s.desc, win: s.img, go: () => push({ k: s.k }) })),
     { id: "share", label: "Partager", desc: "Une belle carte pour une story, un post ou un message, et le lien qui montre l'affiche.", go: () => { sfx("select"); setCard({}); } },
     { id: "quit", label: "Quitter l'univers", desc: "Revenir au menu principal de la Station.", go: exitWorld },
@@ -627,7 +627,7 @@ export default function NexusWorld(p) {
           <h2 className="nw-rt">Débloquer « {item.title} »</h2>
           <p className="nw-desc">{unlock?.note || "Accès définitif à cette œuvre, ou l'abonnement pour soutenir le créateur et tout lire."}</p>
           <div className="nw-unlock-acts">
-            <button className="nw-act" disabled={unlock?.buying} onClick={unlock?.onBuy} data-testid="nw-buy">Acheter · {unlock?.price}</button>
+            {unlock?.onBuy && <button className="nw-act" disabled={unlock?.buying} onClick={unlock.onBuy} data-testid="nw-buy">Acheter · {unlock?.price}</button>}
             {unlock?.onSubscribe && <button className="nw-act ghost" disabled={unlock?.buying} onClick={() => push({ k: "support" })}>{unlock.subLabel}</button>}
             {item.buy_url && <a className="nw-act ghost" href={item.buy_url} target="_blank" rel="noopener noreferrer" data-testid="nw-order">Commander le livre</a>}
           </div>

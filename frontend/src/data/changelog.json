@@ -1,6 +1,25 @@
 {
-  "version": "1.31.0",
+  "version": "1.32.0",
   "patches": [
+    {
+      "v": "1.32.0",
+      "date": "10 décembre 2026",
+      "title": "Tous les niveaux d'accès, et la fiche ouverte ou fermée",
+      "groups": {
+        "Nouveau": [
+          "Pour chaque œuvre, tu choisis qui peut l'ouvrir : tout le monde, à l'achat, les abonnés (à partir d'un palier : Soutien, Mécène, Légende…), ou l'achat et l'abonnement.",
+          "Et ce que voit celui qui n'a pas encore accès : la fiche ouverte (tout l'intérieur, verrouillé, les titres en extrait) ou la fiche fermée (la présentation, la bande-annonce et les parties offertes ; le reste n'apparaît qu'une fois l'œuvre ouverte).",
+          "Les premiers titres d'un album peuvent être offerts, comme les premiers chapitres."
+        ],
+        "Changé": [
+          "Le bouton « Acheter » n'apparaît que si l'œuvre se vend ; « L'abonnement » que si elle est incluse. Le texte dit exactement ce qui ouvre l'œuvre et combien de parties restent cachées.",
+          "L'éditeur explique en une phrase ce que verra un visiteur, selon tes choix."
+        ],
+        "Sécurité": [
+          "Le serveur applique ces règles lui-même : une œuvre « à l'achat » ne s'ouvre pas avec l'abonnement, un palier trop bas ne suffit pas, une œuvre réservée aux abonnés ne se vend pas, et une fiche fermée ne laisse rien partir de ce qui est caché (titres compris). 6 attaques de plus (357)."
+        ]
+      }
+    },
     {
       "v": "1.31.0",
       "date": "10 décembre 2026",

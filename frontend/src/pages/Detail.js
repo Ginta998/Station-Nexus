@@ -227,6 +227,18 @@ export default function Detail() {
 
   const access = hasAccess(item);
   const isPaidLocked = item.is_paid && !access;
+  // le mode d'accès : ce qu'on propose à celui qui n'y a pas accès
+  const accMode = item.acces || (item.is_paid ? "les_deux" : "libre");
+  const vend = accMode === "achat" || accMode === "les_deux";
+  const abo = (accMode === "abonnement" || accMode === "les_deux") && !!plan?.enabled;
+  const palierNom = (plan?.tiers || []).find((t) => t.id === item.acces_palier)?.name || "";
+  const unitesNom = { chapters: "chapitres", episodes: "épisodes", album: "titres" }[item.launch_type] || "parties";
+  const accNote = [
+    vend && abo ? `Accès définitif à l'œuvre, ou l'abonnement${palierNom ? ` ${palierNom} ou plus` : ""} pour tout le catalogue.`
+      : vend ? "Accès définitif à l'œuvre, en l'achetant." : `Réservée aux abonnés${palierNom ? ` ${palierNom} et plus` : ""}.`,
+    (item.free_chapters || 0) > 0 && ["chapters", "album"].includes(item.launch_type) ? `Les ${item.free_chapters} premiers ${unitesNom} sont offerts.` : "",
+    item.caches ? `${item.caches} ${unitesNom} de plus s'ouvrent avec l'œuvre.` : "",
+  ].filter(Boolean).join(" ");
 
   const buyThis = async () => {
     if (!user) { toast.info("Connecte-toi pour acheter cette création."); openAuth(); return; }
@@ -365,7 +377,7 @@ export default function Detail() {
 
       {gameOpen && <CosmicBunnyGame item={item} onClose={() => setGameOpen(false)} />}
       {albumOpen && <AlbumPlayer item={item} cover={hasImg ? posterSrc : null} accent={accNow} locked={isPaidLocked} buying={buying} sfx={sfx}
-        onBuyAlbum={buyThis} onBuyTrack={buyTrack} onSubscribe={plan?.enabled ? subscribe : null} onStart={stopAmbient} onClose={() => setAlbumOpen(false)} />}
+        onBuyAlbum={vend ? buyThis : null} onBuyTrack={buyTrack} onSubscribe={abo ? subscribe : null} onStart={stopAmbient} onClose={() => setAlbumOpen(false)} />}
 
       {lightbox && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.92)" }} onClick={() => setLightbox(null)} data-testid="lightbox">
@@ -402,9 +414,9 @@ export default function Detail() {
           onChapter={(i, o) => { sfx("select"); setWorkRead({ unitKey: "chapters", start: i, resume: !!o?.resume }); }}
           onEpisode={(i, o) => { const ep = item.episodes?.[i]; try { localStorage.setItem("sx_eplast_" + item.id, String(i)); } catch (_) {} if (ep?.content) { sfx("select"); setWorkRead({ unitKey: "episodes", start: i, resume: !!o?.resume }); } else openEpisode(i); }}
           onEntry={(e) => { sfx("select"); setJEntry(e.id); }}
-          unlock={{ price: `${Number(item.price_eur || 0).toFixed(2)} €`, buying, onBuy: buyThis, onSubscribe: plan?.enabled ? subscribe : null,
+          unlock={{ price: vend ? `${Number(item.price_eur || 0).toFixed(2)} €` : "abonnés", buying, onBuy: vend ? buyThis : null, onSubscribe: abo ? subscribe : null, desc: accNote,
             subLabel: plan?.enabled ? `S'abonner · dès ${Math.min(...((plan.tiers && plan.tiers.length ? plan.tiers.map((t) => t.price_eur) : [plan.price_eur || 5])))} €/mois` : "",
-            note: item.launch_type === "chapters" && (item.free_chapters || 0) > 0 ? `Les ${item.free_chapters} premiers chapitres sont libres. Pour la suite : accès définitif à l'œuvre, ou l'abonnement pour tout le catalogue.` : null }}
+            note: accNote }}
           comments={<WorldComments creationId={item.id} ws={wsNow} units={item.launch_type === "chapters" ? (item.chapters || []) : (item.episodes || [])} term={item.launch_type === "chapters" ? "Chapitre" : "Épisode"} />}
           neighbors={recommendations.map((c) => ({ ...c, catLabel: catOf(c), fmt: fmtOfCreation(c, catOf(c)) }))}
           coverOf={(c) => (c.poster && c.poster.length > 4 ? c.poster : c.has_poster ? posterUrl(c.id, c.updated_at, 360) : null)}
@@ -562,14 +574,14 @@ export default function Detail() {
                 <p className="font-display text-2xl mb-1" style={{ color: "#fff" }}>
                   Débloque « {item.title} »{item.launch_type === "chapters" && (item.free_chapters || 0) > 0 ? ` · ${item.free_chapters} chapitre(s) gratuit(s)` : ""}
                 </p>
-                <p className="text-sm mb-4" style={{ color: "rgba(255,255,255,0.7)" }}>Accès définitif à cette création, ou soutiens le créateur avec l'abonnement (accès à tout le catalogue).</p>
+                <p className="text-sm mb-4" style={{ color: "rgba(255,255,255,0.7)" }} data-testid="detail-paywall-note">{accNote}</p>
                 <div className="flex flex-wrap items-center gap-3">
-                  <button data-testid="detail-buy-unit" disabled={buying} onClick={buyThis}
+                  {vend && <button data-testid="detail-buy-unit" disabled={buying} onClick={buyThis}
                     className="flex items-center gap-2 px-6 py-3 font-semibold transition-transform hover:scale-105 disabled:opacity-60"
                     style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>
                     <IoCart size={18} /> Acheter · {Number(item.price_eur || 0).toFixed(2)}€
-                  </button>
-                  {plan?.enabled && (
+                  </button>}
+                  {abo && (
                     <button data-testid="detail-subscribe" disabled={buying} onClick={subscribe}
                       className="flex items-center gap-2 px-6 py-3 font-medium border transition-transform hover:scale-105 disabled:opacity-60"
                       style={{ ...btn }}>

@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
 import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline, IoDiscOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry } from "@/lib/api";
+import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry, getMembershipPlan } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
 import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/components/nexus/world";
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
@@ -33,7 +33,7 @@ const empty = {
   title: "", kanji: "", category: "livres", tagline: "", synopsis: "",
   poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [], license: "", license_note: "", rating: "", rating_topics: [], rating_blur: false,
   launch_type: "reader", launch_label: "Lancer",
-  launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], tracks: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, status: "",
+  launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], tracks: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, acces: "", acces_palier: "", fiche: "ouverte", status: "",
   intention_enabled: false, intention_title: "Intentions de l'auteur", intention_text: "", intention_images: [], intention_file_id: "", intention_file_name: "",
 };
 
@@ -107,6 +107,37 @@ const Field = ({ label, hint, children, wide }) => (
 const Toggle = ({ on, onChange, children, testid }) => (
   <button type="button" role="switch" aria-checked={!!on} className={"rl-tg" + (on ? " on" : "")} onClick={() => onChange(!on)} data-testid={testid}><i /><span>{children}</span></button>
 );
+// L'accès à l'œuvre : libre, à l'achat, avec l'abonnement (palier minimum), ou les deux ; et ce que voit celui qui n'y a pas accès
+const UNITE = { chapters: ["chapitre", "chapitres"], episodes: ["épisode", "épisodes"], album: ["titre", "titres"] };
+function AccesFields({ form, set }) {
+  const { data: plan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan, staleTime: 60000 });
+  const tiers = plan?.tiers || [];
+  const a = form.acces || (form.is_paid ? "les_deux" : "libre");
+  const pick = (v) => { set("acces", v); set("is_paid", v !== "libre"); };
+  const vend = a === "achat" || a === "les_deux"; const abo = a === "abonnement" || a === "les_deux";
+  const u = UNITE[form.launch_type]; const n = form.free_chapters || 0;
+  const palier = tiers.find((t) => t.id === form.acces_palier);
+  const qui = [vend && `après achat (${Number(form.price_eur || 0).toFixed(2).replace(".", ",")} €)`, abo && (palier ? `avec l'abonnement ${palier.name} ou plus` : "avec n'importe quel abonnement")].filter(Boolean).join(", ou ");
+  return (
+    <div className="rl-box" data-testid="editor-acces">
+      <Field label="Qui peut ouvrir l'œuvre" wide><Seg value={a} onChange={pick} options={[["libre", "Tout le monde"], ["achat", "À l'achat"], ["abonnement", "Abonnés"], ["les_deux", "Achat ou abonnement"]]} testid="editor-acces-mode" /></Field>
+      {a !== "libre" && (<>
+        <div className="rl-row">
+          {vend && <Field label="Prix (€)"><input className="rl-in mono" type="number" min="0" step="0.5" data-testid="editor-price" value={form.price_eur} onChange={(e) => set("price_eur", Number(e.target.value))} /></Field>}
+          {abo && <Field label="À partir du palier"><select className="rl-in" value={form.acces_palier || ""} onChange={(e) => set("acces_palier", e.target.value)} data-testid="editor-acces-palier">
+            <option value="">Tout abonné</option>{tiers.map((t) => <option key={t.id} value={t.id}>{t.name} · {t.price_eur} €/mois</option>)}</select></Field>}
+          {u && <Field label={`${u[1][0].toUpperCase() + u[1].slice(1)} offerts`} hint={`Les ${u[1]} du début, ouverts à tous.`}><input className="rl-in mono" type="number" min="0" step="1" data-testid="editor-free-chapters" value={form.free_chapters} onChange={(e) => set("free_chapters", Number(e.target.value))} /></Field>}
+        </div>
+        <Field label="Ce que voit celui qui n'a pas encore accès" wide><Seg value={form.fiche || "ouverte"} onChange={(v) => set("fiche", v)} options={[["ouverte", "Fiche ouverte"], ["fermee", "Fiche fermée"]]} testid="editor-fiche" /></Field>
+        <p className="rl-hint">{form.fiche === "fermee"
+          ? `Fiche fermée : on voit la présentation, la bande-annonce${n && u ? ` et les ${n} premiers ${u[1]}` : ""}. Le reste n'apparaît qu'une fois l'œuvre ouverte, ${qui}.`
+          : `Fiche ouverte : on voit tout l'intérieur, verrouillé${form.launch_type === "album" ? " (chaque titre s'écoute en extrait)" : ""}${n && u ? `, et les ${n} premiers ${u[1]} sont offerts` : ""}. Tout s'ouvre ${qui}.`}</p>
+        <Toggle on={!!form.filigrane_visible} onChange={(v) => set("filigrane_visible", v)} testid="editor-filigrane">Filigrane visible pendant la lecture (le pseudo du lecteur, très discret) : une capture d'écran dit d'où elle vient</Toggle>
+      </>)}
+    </div>
+  );
+}
+
 const Seg = ({ value, onChange, options, testid }) => (
   <div className="rl-seg" role="radiogroup" data-testid={testid}>{options.map(([v, l]) => <button type="button" key={v} role="radio" aria-checked={value === v} className={value === v ? "on" : ""} onClick={() => onChange(v)}>{l}</button>)}</div>
 );
@@ -754,15 +785,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <Field label="Année"><input className="rl-in mono" type="number" min="2024" max="2100" placeholder="2027" data-testid="editor-release-year" value={form.release_year || ""} onChange={(e) => set("release_year", e.target.value)} /></Field>
           </div>
         )}
-        <Toggle on={form.is_paid} onChange={(v) => set("is_paid", v)} testid="editor-is-paid">Œuvre payante (achat à l'unité ou abonnement)</Toggle>
-        {form.is_paid && (
-          <div className="rl-row">
-            <Field label="Prix (€)"><input className="rl-in mono" type="number" min="0" step="0.5" data-testid="editor-price" value={form.price_eur} onChange={(e) => set("price_eur", Number(e.target.value))} /></Field>
-            {form.launch_type === "chapters" && <Field label="Chapitres gratuits"><input className="rl-in mono" type="number" min="0" step="1" data-testid="editor-free-chapters" value={form.free_chapters} onChange={(e) => set("free_chapters", Number(e.target.value))} /></Field>}
-          </div>
-        )}
-        {form.is_paid && <Toggle on={!!form.filigrane_visible} onChange={(v) => set("filigrane_visible", v)} testid="editor-filigrane">Filigrane visible pendant la lecture (le pseudo du lecteur, très discret) : une capture d'écran dit d'où elle vient</Toggle>}
-        {form.is_paid && <p className="rl-hint">{form.launch_type === "chapters" ? `Les ${form.free_chapters || 0} premiers chapitres restent libres, la suite après achat ou avec l'abonnement.` : "Le contenu se débloque après achat ou avec l'abonnement."}</p>}
+        <AccesFields form={form} set={set} />
         <div className="rl-row">
           <Field label="Lien d'achat externe" hint="Optionnel : boutique, éditeur…"><input className="rl-in" data-testid="editor-buy-url" value={form.buy_url} onChange={(e) => set("buy_url", e.target.value)} placeholder="https://…" /></Field>
           <Field label="Ordre" hint="Plus petit = plus haut dans le rayon."><input className="rl-in mono" type="number" data-testid="editor-order" value={form.order} onChange={(e) => set("order", e.target.value)} /></Field>
