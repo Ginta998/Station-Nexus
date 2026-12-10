@@ -1,0 +1,271 @@
+<section id="p09" class="vue" aria-label="P09 · Les boîtes sans 3D">
+<style>
+#p09{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,#24211d,#0b0a09 72%);color:#f1ebe0;overflow:hidden;font-family:"Lexend",sans-serif}
+#p09.on{display:block}
+#p09 button{font-family:inherit}
+.bx-top{position:absolute;z-index:40;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bx-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer;white-space:nowrap}
+.bx-seg{display:flex;border:1px solid rgba(241,235,224,.4)}
+.bx-seg button{min-height:38px;padding:8px 10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;color:#f1ebe0;background:transparent;border:0;cursor:pointer}
+.bx-seg button.on{background:#e8c76a;color:#0c0b0a}
+.bx-zone{position:absolute;inset:calc(62px + env(safe-area-inset-top,0px)) 0 0;display:flex;flex-direction:column}
+.bx-tete{padding:2px max(18px,5vw) 0}
+.bx-tete .k{margin:0 0 4px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.2em;color:#e8c76a}
+.bx-tete h2{margin:0;font:400 clamp(20px,5.4vw,30px)/1.1 "Michroma",sans-serif}
+.bx-scene{flex:1;min-height:0;position:relative;perspective:1600px;perspective-origin:50% 40%;overflow:hidden;touch-action:none;cursor:grab}
+.bx-scene:active{cursor:grabbing}
+.bx-stage{position:absolute;left:50%;top:56%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(var(--rx,-30deg)) rotateY(var(--ry,-32deg))}
+.bx-aide{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55);pointer-events:none;z-index:5}
+.bx-info{position:absolute;left:12px;right:12px;bottom:12px;z-index:30;display:none;gap:12px;align-items:center;padding:12px 14px;background:rgba(14,13,12,.96);border:1px solid rgba(232,199,106,.45)}
+.bx-info.on{display:flex;animation:bxUp .35s both}
+@keyframes bxUp{from{opacity:0;transform:translateY(8px)}}
+.bx-info div{flex:1;min-width:0}.bx-info b{display:block;font:400 15px "Michroma",sans-serif;margin-bottom:3px}.bx-info p{margin:0;font-size:13px;line-height:1.4;color:rgba(241,235,224,.75)}
+.bx-mods{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(14px,env(safe-area-inset-left,0px)) 0;flex-shrink:0}
+.bx-mods button{flex-shrink:0;min-height:38px;padding:7px 12px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer}
+.bx-mods button.on{color:#0c0b0a;background:#e8c76a;border-color:#e8c76a}
+.bx-bas{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.1);flex-shrink:0}
+.bx-bas span{font-size:13px;line-height:1.35;color:rgba(241,235,224,.8)}
+.bx-go{min-height:42px;padding:10px 14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#0c0b0a;background:#e8c76a;border:0;cursor:pointer;white-space:nowrap}
+.bx-go.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.35)}
+.bx-toast{position:absolute;z-index:60;left:50%;top:44%;translate:-50% 0;max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0c0b0a;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}.bx-toast.on{opacity:1}
+/* ---- un pavé : six faces, la lumière peinte selon leur orientation ---- */
+.c3,.c3 *{transform-style:preserve-3d}
+.c3{position:absolute;left:0;top:0;width:0;height:0}
+.c3>.f{position:absolute;left:0;top:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:var(--c,#222);background-size:cover;background-position:center}
+.c3>.f::after{content:"";position:absolute;inset:0;pointer-events:none;background:rgba(0,0,0,var(--o,0))}
+.c3>.to::after{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,0) 40%,rgba(0,0,0,.08))}
+.c3>.fr{--o:var(--l-fr,.18)}.c3>.bk{--o:var(--l-bk,.5)}.c3>.ri{--o:var(--l-ri,.32)}.c3>.le{--o:var(--l-le,.42)}.c3>.bo{--o:.7}
+.c3>.f.grain{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.c3>.f.pages{background:repeating-linear-gradient(0deg,#efe9dc 0 1px,#d3c9b5 1px 2px)}
+.c3>.f.pages.v{background:repeating-linear-gradient(90deg,#efe9dc 0 1px,#d3c9b5 1px 2px)}
+.c3>.f.verre{background:linear-gradient(125deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 40%,rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.42);box-sizing:border-box;backface-visibility:visible}
+.c3>.f.verre::after{display:none}
+.mv{transition:transform 1.1s cubic-bezier(.65,0,.35,1),opacity .8s}
+.ombre{position:absolute;left:0;top:0;transform-style:flat;border-radius:14px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.75),rgba(0,0,0,.35) 45%,transparent 70%);filter:blur(10px);transition:transform 1.1s,opacity 1.1s}
+/* objets */
+.ob3,.tome{transform-style:preserve-3d}
+.ob3{position:absolute;left:0;top:0;cursor:pointer;transition:transform .85s cubic-bezier(.2,.9,.3,1.05),filter .3s}
+.disque{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle,#ddd 0 2.5%,#2a2a2a 3% 12%,transparent 12.5%),var(--lab) center/32% 32% no-repeat,repeating-radial-gradient(circle,#0b0b0d 0 1px,#1a1a1e 1px 2px);box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.bx-trou{position:absolute;left:0;top:0;background:#050505;box-shadow:inset 0 0 6px #000}
+/* les impressions */
+.imp{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:7%;box-sizing:border-box;color:#fff}
+.imp b{font:400 calc(var(--u) * .1) "Michroma",sans-serif;letter-spacing:.06em;line-height:1}
+.imp small{position:absolute;left:7%;top:8%;padding:.4em .6em;font:700 calc(var(--u) * .028) "JetBrains Mono",monospace;letter-spacing:.14em;background:#e8c76a;color:#0c0b0a}
+.imp.sombre::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 60%)}
+.imp>*{position:relative}
+.cote-l{position:absolute;inset:0;display:grid;place-items:center;font:400 calc(var(--u) * .03) "Michroma",sans-serif;letter-spacing:.3em;color:#d9b45a;white-space:nowrap}
+/* tomes */
+.tr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:6%;padding:10% 4% 8%;box-sizing:border-box;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.16) 35%,transparent 60%,rgba(0,0,0,.2))}
+.tr b{writing-mode:vertical-rl;font:600 calc(var(--u) * .05) "Cormorant Garamond",serif;letter-spacing:.04em;white-space:nowrap}
+.tr small{flex:1;min-height:0;overflow:hidden;writing-mode:vertical-rl;font:400 calc(var(--u) * .03) "Cormorant Garamond",serif;opacity:.8;white-space:nowrap}
+.tr span{width:76%;padding:4% 0;text-align:center;font:600 calc(var(--u) * .03)/1.3 "Cormorant Garamond",serif;border:1px solid currentColor}
+.tome{cursor:pointer;transition:transform .75s cubic-bezier(.2,.9,.3,1.05)}
+</style>
+<div class="bx-top"><button type="button" class="bx-b" data-aller="">‹ PROTOTYPES</button><div class="bx-seg" id="bx-seg"><button type="button" class="on" data-v="caps">LA CAPSULE</button><button type="button" data-v="tomes">LE COFFRET À TOMES</button></div></div>
+<div class="bx-zone" id="bx-zone"></div>
+<div class="bx-toast" id="bx-toast"></div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), root = $("p09"), I = (n) => "img/" + n;
+const Son = () => window.Trois && window.Trois.Son;
+// ---- un pavé en CSS : centre (x, y, z), taille (w, h, d) ; y descend, z vient vers toi ----
+// f : { fr, bk, ri, le, to, bo } → { s: style, h: html, c: classes } ; « non » : face absente
+function cube(w, h, d, x, y, z, f = {}, def = {}, cls = "", attrs = "") {
+  const face = (k, fw, fh, tr) => { const o = f[k] === "non" ? null : { ...def, ...(f[k] || {}) }; if (!o) return ""; return `<div class="f ${k} ${o.c || ""}" style="width:${fw}px;height:${fh}px;transform:translate(-50%,-50%) ${tr};${o.s || ""}">${o.h || ""}</div>`; };
+  return `<div class="c3 ${cls}" ${attrs} style="transform:translate3d(${x}px,${y}px,${z}px)">${face("bo", w, d, `rotateX(-90deg) translateZ(${h / 2}px)`)}${face("bk", w, h, `rotateY(180deg) translateZ(${d / 2}px)`)}${face("le", d, h, `rotateY(-90deg) translateZ(${w / 2}px)`)}${face("ri", d, h, `rotateY(90deg) translateZ(${w / 2}px)`)}${face("fr", w, h, `translateZ(${d / 2}px)`)}${face("to", w, d, `rotateX(90deg) translateZ(${h / 2}px)`)}</div>`;
+}
+const plan = (w, d, x, y, z, st, cls = "") => `<div class="${cls}" style="width:${w}px;height:${d}px;transform:translate3d(${x}px,${y}px,${z}px) translate(-50%,-50%) rotateX(90deg);${st}"></div>`;
+// ---- la lumière peinte : elle suit l'angle de vue ----
+function eclairer(st, ry) { const a = ry * Math.PI / 180, L = [.55, .62]; const n = { fr: [Math.sin(a), Math.cos(a)], bk: [-Math.sin(a), -Math.cos(a)], ri: [Math.cos(a), -Math.sin(a)], le: [-Math.cos(a), Math.sin(a)] };
+  for (const k in n) { const d = n[k][0] * L[0] + n[k][1] * L[1]; st.style.setProperty("--l-" + k, (.5 - Math.max(0, d) * .42).toFixed(3)); } }
+// ---- tourner autour, au doigt ----
+function orbite(sc, st, o) { let p = null; const v = { ry: o.ry, rx: o.rx };
+  const put = () => { st.style.setProperty("--ry", v.ry + "deg"); st.style.setProperty("--rx", v.rx + "deg"); eclairer(st, v.ry); }; put();
+  sc.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; p = { x: e.clientX, y: e.clientY, ry: v.ry, rx: v.rx, b: false }; });
+  addEventListener("pointermove", (e) => { if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; if (Math.abs(dx) + Math.abs(dy) > 6) p.b = true; if (!p.b) return; v.ry = Math.max(-70, Math.min(70, p.ry + dx * .3)); v.rx = Math.max(-62, Math.min(-8, p.rx - dy * .2)); put(); });
+  addEventListener("pointerup", () => { if (p && p.b) sc._glisse = performance.now(); p = null; });
+  return v; }
+function toast(t) { const el = $("bx-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2600); }
+const glisse = (sc) => sc._glisse && performance.now() - sc._glisse < 250;
+
+// ===================== la Capsule =====================
+const OBJ = {
+  bo: { t: "La bande originale", im: "alb-indigo.webp", dit: "14 titres sur vinyle, et l'album entier dans le lecteur de la Station." },
+  serie: { t: "La série", im: "konett-dortoir-lune.webp", dit: "12 épisodes, en cassette : le lecteur d'épisodes s'ouvre dans la Station." },
+  bd: { t: "La BD", im: "up-66e60c16.webp", dit: "Le tome 1, relié. Il se lit aussi planche par planche dans la Station." },
+  film: { t: "Le film", im: "nocturne-052.webp", dit: "1 h 32, dans son boîtier. Il s'ouvre au cinéma de la Station." },
+  livret: { t: "Le livret", im: "up-8e7ec7a8.webp", dit: "16 pages : les personnages, l'univers, la fabrication." },
+  deck: { t: "Les cartes", im: "nocturne-009.webp", dit: "Les 8 personnages du guichet, dans leur boîte de cartes." },
+  mot: { t: "Le mot de l'artiste", im: "", dit: "Une carte écrite à la main, glissée dans chaque Capsule." },
+};
+const MODS = [["fourreau", "Fourreau"], ["decoupe", "Découpe"], ["portes", "Deux portes"], ["tiroir", "Tiroir"], ["mailer", "Expédition"], ["vitrine", "Vitrine"]];
+const COUL = { fourreau: ["#4a2272", "#2a1240"], decoupe: ["#151517", "#0c0c0d"], portes: ["#1a1712", "#100e0b"], tiroir: ["#121215", "#0b0b0d"], mailer: ["#121212", "#0a0a0a"], vitrine: ["#111", "#111"] };
+let modele = "fourreau", C = null;
+function capsule() {
+  const sc = $("bx-sc"), u = Math.min(sc.clientWidth * .5, sc.clientHeight * .62, 330), W = 1.6 * u, D = 1.12 * u, H = .3 * u, t = .035 * u, tL = .03 * u, mH = .17 * u, haut = -(.03 * u + mH);
+  const [ce, ci] = COUL[modele], verre = modele === "vitrine", irise = modele === "tiroir";
+  const ext = { c: "grain", s: `--c:${ce}` }, int = { c: "grain", s: `--c:${ci}` };
+  const paroi = verre ? { c: "verre" } : irise ? { s: "background:linear-gradient(90deg,#ff4fd8,#ffb000,#5ff2ff,#7a5cff,#ff4fd8)" } : ext;
+  const pint = verre ? { c: "verre" } : int;
+  let h = `<div class="ombre mv" id="cs-ombre" style="width:${W * 1.25}px;height:${D * 1.3}px;transform:translate(-50%,-50%) rotateX(90deg) translateZ(-1px)"></div>`;
+  // le bac : un fond, quatre parois épaisses (des pavés pleins : rien ne se voit au travers)
+  h += cube(W, .03 * u, D, 0, -.015 * u, 0, {}, verre ? { s: "--c:#0d0d0d" } : ext);
+  if (verre) h += cube(W + 4, .06 * u, D + 4, 0, -.03 * u, 0, {}, { s: "--c:#0d0d0d" });
+  const lab = `<span class="cote-l" style="color:${verre ? "#fff" : "#d9b45a"}">CAPSULE · S.A.M · N° 0042 / 0500</span>`;
+  h += cube(W, H, t, 0, -H / 2, D / 2 - t / 2, { fr: { ...paroi, h: verre ? "" : lab }, bk: pint }, paroi);
+  h += cube(W, H, t, 0, -H / 2, -D / 2 + t / 2, { fr: pint }, paroi);
+  h += cube(t, H, D - 2 * t, -W / 2 + t / 2, -H / 2, 0, { ri: pint }, paroi);
+  h += cube(t, H, D - 2 * t, W / 2 - t / 2, -H / 2, 0, { le: pint }, paroi);
+  if (verre) h += `<div style="position:absolute;left:0;top:0;width:${W * .7}px;height:${.05 * u}px;transform:translate3d(0,${-.03 * u}px,${D / 2 + 3}px) translate(-50%,-50%);display:grid;place-items:center;font:400 ${.028 * u}px Michroma,sans-serif;letter-spacing:.3em;color:#fff">CAPSULE · S.A.M · N° 0042</div>`;
+  // la mousse, et le creux de chaque objet
+  h += cube(W - 2 * t, mH, D - 2 * t, 0, -.03 * u - mH / 2, 0, { to: { s: "--c:#141314;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px)" } }, { s: "--c:#0f0e0f" });
+  const P = [["bo", -.44, -.17, .58, .58, .014], ["serie", .07, -.26, .19, .34, .06], ["bd", .45, -.24, .26, .36, .07], ["film", .1, .27, .22, .28, .022], ["livret", .44, .27, .22, .3, .012], ["deck", -.6, .33, .14, .2, .07], ["mot", -.27, .33, .3, .2, .006]];
+  P.forEach(([k, x, z, w, d, e]) => { h += plan((w + .03) * u, (d + .03) * u, x * u, haut - 1, z * u, "", "bx-trou"); });
+  P.forEach(([k, x, z, w, d, e]) => {
+    const o = OBJ[k], X = x * u, Z = z * u, ww = w * u, dd = d * u, ee = Math.max(2, e * u), Y = haut - ee / 2 - 1;
+    let body = "";
+    const top = o.im ? { s: `background-image:url(${I(o.im)})` } : { s: "--c:#f3eee2", h: `<span style="position:absolute;inset:14%;font:italic 600 ${.03 * u}px/1.3 'Cormorant Garamond',serif;color:#3a3328">On meurt, puis on fait la queue.<br>Merci d'être venu.</span>` };
+    const cote = { bo: "--c:#e9e2d2", serie: "--c:#111114", bd: "--c:#2b3f33", film: "--c:#1d3a7a", livret: "--c:#efe9dc", deck: "--c:#3b1b1b", mot: "--c:#f3eee2" }[k];
+    const pg = k === "bd" || k === "livret" ? { c: "pages" } : null;
+    body += cube(ww, ee, dd, 0, 0, 0, { to: top, ri: pg || {}, fr: pg ? { c: "pages v" } : {}, bk: pg ? { c: "pages v" } : {} }, { s: cote });
+    if (k === "bo") body += `<div class="disque" style="width:${.52 * u}px;height:${.52 * u}px;--lab:url(${I(o.im)});transform:translate3d(${.2 * u}px,${-ee / 2 - 1.5}px,0) translate(-50%,-50%) rotateX(90deg)"></div>`;
+    h += `<div class="ob3" data-ob="${k}" data-x="${X}" data-y="${Y}" data-z="${Z}" style="transform:translate3d(${X}px,${Y}px,${Z}px)">${body}</div>`;
+  });
+  // le couvercle, selon le modèle
+  const dessous = `<span style="position:absolute;inset:0;display:grid;place-items:center;padding:12%;text-align:center;font:italic 600 ${.05 * u}px/1.35 'Cormorant Garamond',serif;color:rgba(241,235,224,.88)">« On meurt, puis on fait la queue.<br>Merci d'avoir ouvert la boîte. »</span>`;
+  const titre = (fond, sous = "CAPSULE · 6 CRÉATIONS", sombre = true, encre = "#fff") => `<span class="imp ${sombre ? "sombre" : ""}" style="color:${encre}">${sous ? `<small>${sous}</small>` : ""}<b>S.A.M</b></span>`;
+  const charn = (inner, id = "cs-cv") => `<div class="c3 mv" id="${id}" style="transform:translate3d(0,${-H}px,${-D / 2}px)">${inner}</div>`;
+  const lid = (to, bo, side, extra = "") => cube(W + 4, tL, D + 4, 0, -tL / 2, D / 2, { to, bo: bo || { s: `--c:${ci}`, h: dessous } }, side || ext) + extra;
+  if (modele === "fourreau") {
+    h += charn(lid({ s: "--c:#5b2a86;background-image:linear-gradient(135deg,#6a2f9c,#3a1a55)", h: `<span class="imp" style="justify-content:center;align-items:center;color:#e9cc7a"><b>S.A.M</b></span>` }, null, { c: "grain", s: "--c:#4a2272" }));
+    const L = W * .62, e = 3, hh = H + tL + 8;
+    const art = { s: `background-image:url(${I("ville-minuit.webp")})`, h: titre("", "FOURREAU · S.A.M") }, bord = { s: "--c:#0e0d10" };
+    h += `<div class="c3 mv" id="cs-four" style="transform:translate3d(${-W * .12}px,0,0)">${cube(L, hh, D + 14, 0, -hh / 2 + 1, 0, { to: art, fr: { s: `background-image:url(${I("ville-minuit.webp")});background-position:center 80%` }, le: "non", ri: "non", bk: bord, bo: bord }, bord)}</div>`;
+  } else if (modele === "decoupe") {
+    // l'ajour : la plaque noire découpée en vagues, le rouge du dessous dans les jours ; une ombre décalée donne l'épaisseur
+    const vag = "M2 24a22 22 0 0 1 44 0M9 24a15 15 0 0 1 30 0M16 24a8 8 0 0 1 16 0M-22 12a22 22 0 0 1 44 0M-15 12a15 15 0 0 1 30 0M26 12a22 22 0 0 1 44 0M33 12a15 15 0 0 1 30 0";
+    const motif = `url(data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='48' height='24'><rect width='48' height='24' fill='#141416'/><g fill='none' stroke-width='3'><path d='${vag}' stroke='#5c0f0b' transform='translate(.8 1)'/><path d='${vag}' stroke='#c22a21'/></g></svg>`).replace(/[()']/g, (c) => "%" + c.charCodeAt(0).toString(16))})`;
+    const dentelle = `<div style="position:absolute;left:0;top:0;width:${W + 4}px;height:${D + 4}px;transform:translate3d(0,${-tL - 1}px,${D / 2}px) translate(-50%,-50%) rotateX(90deg);background:${motif} 0 0/${.14 * u}px auto,#141416;box-shadow:inset 0 0 0 ${.04 * u}px #141416,inset 0 0 0 ${.046 * u}px #d9b45a"></div>`;
+    const med = `<div style="position:absolute;left:0;top:0;width:${.34 * u}px;height:${.34 * u}px;border-radius:50%;transform:translate3d(0,${-tL - 3}px,${D / 2}px) translate(-50%,-50%) rotateX(90deg);background:radial-gradient(circle at 35% 30%,#f7e3a0,#c79a3a 60%,#8a6a22);box-shadow:0 0 0 3px #141416,0 0 0 4px #d9b45a;display:grid;place-items:center;font:400 ${.045 * u}px Michroma,sans-serif;color:#1a1408">S.A.M</div>`;
+    h += charn(lid({ s: "--c:#b3261e" }, null, { c: "grain", s: "--c:#151517" }, dentelle + med));
+  } else if (modele === "portes") {
+    [-1, 1].forEach((s) => { const side = { c: "grain", s: "--c:#1a1712" };
+      const porte = cube(W / 2 + 2, tL, D + 4, -s * (W / 4 + 1), -tL / 2, 0, { to: { s: `background-image:url(${I("ville-minuit.webp")});background-size:200% 100%;background-position:${s < 0 ? "0" : "100%"} 50%` }, bo: { s: `--c:${ci}` } }, side);
+      const sceau = s > 0 ? `<div style="position:absolute;left:0;top:0;width:${.22 * u}px;height:${.22 * u}px;border-radius:50%;transform:translate3d(${-W / 2}px,${-tL - 3}px,0) translate(-50%,-50%) rotateX(90deg);background:radial-gradient(circle at 35% 30%,#d33a30,#8f1d17);box-shadow:0 2px 0 #5c120e;display:grid;place-items:center;font:400 ${.04 * u}px Michroma,sans-serif;color:#f6e9d8">S.A.M</div>` : "";
+      h += `<div class="c3 mv" id="cs-p${s}" style="transform:translate3d(${s * W / 2}px,${-H}px,0)">${porte}${sceau}</div>`; });
+  } else if (modele === "tiroir") {
+    const L = W + 10, e = 4, hh = H + 10, noir = { c: "grain", s: "--c:#0e0e11" };
+    const top = { s: `background-image:linear-gradient(0deg,#0e0e11 30%,transparent 75%),url(${I("ville-minuit.webp")});background-size:cover`, h: titre("", "CAPSULE · S.A.M · TIROIR", false) };
+    h += `<div class="c3 mv" id="cs-etui" style="transform:translate3d(2px,0,0)">${cube(L, hh, D + 12, 0, -hh / 2 + 2, 0, { to: top, ri: "non" }, noir)}</div>`;
+    h += cube(.02 * u, .1 * u, .04 * u, W / 2 + .012 * u, -H * .55, 0, {}, { s: "--c:#e8c76a" });
+  } else if (modele === "mailer") {
+    const typo = { s: "--c:#121212;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 6px)", h: `<span style="position:absolute;inset:8% 7%;display:flex;flex-direction:column;justify-content:space-between"><b style="font:400 ${.12 * u}px/0.95 Anton,sans-serif;color:#f5e600">ON MEURT,<br>PUIS ON FAIT<br>LA QUEUE.</b><small style="align-self:flex-start;padding:.4em .7em;font:700 ${.03 * u}px 'JetBrains Mono',monospace;letter-spacing:.14em;background:#f5e600;color:#111">CAPSULE · S.A.M</small></span>` };
+    const dedans = { s: `background-image:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),url(${I("ville-minuit.webp")})`, h: `<span style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:400 ${.1 * u}px/1 Anton,sans-serif;color:#fff">BIENVENUE<br>AU GUICHET.</span>` };
+    const rabat = cube(W + 6, H * .78, 3, 0, H * .39 - tL, D + 4, { fr: { s: "--c:#121212", h: `<span style="position:absolute;inset:0;display:flex;align-items:center;padding:0 5%;font:400 ${.05 * u}px Anton,sans-serif;color:#f5e600">S.A.M · CAPSULE · OUVRIR ICI ›</span>` } }, { s: "--c:#121212" });
+    h += charn(lid(typo, dedans, { c: "grain", s: "--c:#121212" }, rabat));
+  } else {
+    h += `<div class="c3 mv" id="cs-vitre" style="transform:translate3d(0,${-H}px,0)">${cube(W + 4, 4, D + 4, 0, -2, 0, { bo: "non" }, { c: "verre" })}<div style="position:absolute;left:0;top:0;transform:translate3d(${-W * .3}px,-6px,${-D * .1}px) translate(-50%,-50%) rotateX(90deg);padding:.4em .7em;font:700 ${.03 * u}px 'JetBrains Mono',monospace;letter-spacing:.14em;background:#ff6a00;color:#111;white-space:nowrap">CAPSULE · 6 CRÉATIONS</div></div>`;
+    const sw = .14 * u, sg = { s: "--c:#ff6a00;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.15) 0 2px,transparent 2px 8px)" };
+    h += `<div class="c3 mv" id="cs-sangle" style="transform:translate3d(${W * .22}px,0,0)">${cube(sw, H + 10, D + 14, 0, -(H + 10) / 2 + 1, 0, { le: "non", ri: "non", bo: "non", to: { ...sg, h: `<span style="position:absolute;inset:0;display:grid;place-items:center;writing-mode:vertical-rl;font:700 ${.026 * u}px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#111">S.A.M · CAPSULE</span>` } }, sg)}</div>`;
+  }
+  $("bx-st").innerHTML = h; $("bx-st").style.setProperty("--u", u + "px");
+  C = { u, W, D, H, ouvert: false, anime: false, sel: null };
+  $("bx-aide").textContent = "TOUCHE LA CAPSULE POUR L'OUVRIR · GLISSE POUR TOURNER";
+}
+const att = (ms) => new Promise((r) => setTimeout(r, ms));
+async function ouvrirCaps(o) {
+  if (!C || C.anime) return; C.anime = true; const S = Son(); S && S.pret(); const set = (id, tr, op) => { const el = $(id); if (!el) return; el.style.transform = tr; if (op != null) el.style.opacity = op; };
+  const { W, D, H } = C, cv = `translate3d(0,${-H}px,${-D / 2}px)`;
+  if (o) $("cs-ombre").style.opacity = .7;
+  if (modele === "fourreau") { if (o) { S && S.frotte(.9); set("cs-four", `translate3d(${-W * 1.2}px,0,0)`); await att(1000); S && S.charniere(.9); set("cs-cv", cv + " rotateX(112deg)"); await att(1100); S && S.pose(0, .5); } else { S && S.charniere(.8); set("cs-cv", cv); await att(1000); S && S.pose(); S && S.frotte(.9, .1); set("cs-four", `translate3d(${-W * .12}px,0,0)`); await att(1100); } }
+  if (modele === "decoupe" || modele === "mailer") { if (o) { S && S.clac(); S && S.charniere(1, .05); set("cs-cv", cv + " rotateX(112deg)"); await att(1150); S && S.pose(0, .5); } else { S && S.charniere(.9); set("cs-cv", cv); await att(1100); S && S.pose(); S && S.clac(.02); } }
+  if (modele === "portes") { if (o) { S && S.clac(); S && S.charniere(1.1, .05); set("cs-p-1", `translate3d(${-W / 2}px,${-H}px,0) rotateZ(-112deg)`); await att(80); set("cs-p1", `translate3d(${W / 2}px,${-H}px,0) rotateZ(112deg)`); await att(1150); S && S.pose(0, .4); } else { S && S.charniere(1); set("cs-p1", `translate3d(${W / 2}px,${-H}px,0)`); await att(80); set("cs-p-1", `translate3d(${-W / 2}px,${-H}px,0)`); await att(1150); S && S.pose(); S && S.clac(.02); } }
+  if (modele === "tiroir") { if (o) { S && S.frotte(1.1); set("cs-etui", `translate3d(${-W * .98}px,0,0)`); await att(1150); S && S.pose(0, .3); } else { S && S.frotte(1.1); set("cs-etui", "translate3d(2px,0,0)"); await att(1150); S && S.pose(); } }
+  if (modele === "vitrine") { if (o) { S && S.papier(); set("cs-sangle", `translate3d(${W * .22}px,${-C.u * .5}px,0)`, 0); await att(600); S && S.plastique(); set("cs-vitre", `translate3d(0,${-H - C.u * .6}px,${-D * .5}px) rotateX(18deg)`, 0); await att(1000); } else { set("cs-vitre", `translate3d(0,${-H}px,0)`, 1); await att(950); S && S.plastique(); set("cs-sangle", `translate3d(${W * .22}px,0,0)`, 1); await att(600); S && S.papier(); } }
+  if (!o) $("cs-ombre").style.opacity = 1;
+  C.ouvert = o; C.anime = false; $("bx-aide").textContent = o ? "TOUCHE UN OBJET POUR LE SORTIR" : "TOUCHE LA CAPSULE POUR L'OUVRIR · GLISSE POUR TOURNER";
+}
+function remettre() { const g = C && C.sel; if (!g) return; C.sel = null; g.classList.remove("sel"); $("bx-sc").classList.remove("choisi"); g.style.transform = `translate3d(${g.dataset.x}px,${g.dataset.y}px,${g.dataset.z}px)`; Son() && Son().range(); $("bx-info").classList.remove("on"); }
+function vueCaps() {
+  $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">LA CAPSULE · EN CSS, SANS 3D</p><h2>S.A.M</h2></div>
+    <div class="bx-scene" id="bx-sc"><div class="bx-stage" id="bx-st"></div><div class="bx-aide" id="bx-aide"></div><div class="bx-info" id="bx-info"></div></div>
+    <div class="bx-mods">${MODS.map(([k, l]) => `<button type="button" class="${k === modele ? "on" : ""}" data-mod="${k}">${l}</button>`).join("")}</div>
+    <div class="bx-bas"><span><b>59 €</b><br>7 objets</span><button type="button" class="bx-go creux" data-fermer="1">FERMER</button><button type="button" class="bx-go" data-cmd="1">COMMANDER</button></div>`;
+  const sc = $("bx-sc"), st = $("bx-st"); orbite(sc, st, { ry: -28, rx: -32 }); capsule();
+  sc.addEventListener("click", async (e) => {
+    if (glisse(sc)) return;
+    if (e.target.closest("[data-voir]")) return toast("Ici s'ouvrirait cette création dans la Station.");
+    if (e.target.closest("[data-remet]")) return remettre();
+    if (e.target.closest(".bx-info")) return;
+    if (!C.ouvert) return ouvrirCaps(true);
+    const o = e.target.closest(".ob3"); const deja = C.sel; if (deja) remettre(); if (!o || o === deja) return;
+    C.sel = o; o.classList.add("sel"); sc.classList.add("choisi"); Son() && Son().sort();
+    o.style.transform = `translate3d(${o.dataset.x * .35}px,${-C.u * .95}px,${C.u * .45}px) rotateX(-62deg) rotateZ(-6deg) scale(1.3)`;
+    const ob = OBJ[o.dataset.ob]; $("bx-info").innerHTML = `<div><b>${ob.t}</b><p>${ob.dit}</p></div><button type="button" class="bx-go" data-voir="1">VOIR</button><button type="button" class="bx-go creux" data-remet="1">REMETTRE</button>`; $("bx-info").classList.add("on");
+  });
+}
+
+// ===================== le coffret à tomes =====================
+const TONES = ["#efe9dc", "#e4ddcd", "#d5cfc2", "#bdb8ae", "#9c9890", "#6f6c66", "#2e2d2b"], R = ["I", "II", "III", "IV", "V", "VI"];
+const CH = ["Le guichet", "La file", "Le formulaire", "Le tampon", "L'appel", "Le dossier perdu", "La fermeture", "Le retour", "La sortie", "Le dernier jour", "L'aube", "Fin"];
+let T7 = null;
+function tomes() {
+  const sc = $("bx-sc"), u = Math.min(sc.clientWidth * .62, sc.clientHeight * .9, 440), W = 1.5 * u * .62, H = 1.08 * u * .62, D = .44 * u * .62, t = .04 * u * .62, n = 6;
+  const toile = { c: "grain", s: "--c:#1d1b18" }, ivoire = { c: "grain", s: "--c:#f1ece1" };
+  let h = `<div class="ombre mv" id="ct-ombre" style="width:${W * 1.3}px;height:${D * 2.2}px;transform:translate(-50%,-50%) rotateX(90deg) translateZ(-1px)"></div>`;
+  h += cube(W, H, t, 0, -H / 2, -D / 2 + t / 2, { fr: ivoire }, toile);
+  h += cube(W, t, D, 0, -t / 2, 0, { to: ivoire }, toile);
+  h += cube(W, t, D, 0, -H + t / 2, 0, { bo: ivoire }, toile);
+  h += cube(t, H - 2 * t, D, -W / 2 + t / 2, -H / 2, 0, { ri: ivoire }, toile);
+  h += cube(t, H - 2 * t, D, W / 2 - t / 2, -H / 2, 0, { le: ivoire }, toile);
+  // le filet doré sur le chant
+  [-H + 2, -2].forEach((y) => { h += `<div style="position:absolute;left:0;top:0;width:${W}px;height:2px;transform:translate3d(0,${y}px,${D / 2 + 1}px) translate(-50%,-50%);background:linear-gradient(90deg,#8a6a22,#f3dc8e,#8a6a22)"></div>`; });
+  const lw = (W - 2 * t - 6) / n, th = H - 2 * t - 6, td = D - t - 6;
+  for (let i = 0; i < n; i++) {
+    const ton = TONES[Math.round((i / (n - 1)) * (TONES.length - 1))], sombre = i / (n - 1) > .55, encre = sombre ? "#ece6da" : "#2b2722";
+    const x = -W / 2 + t + 3 + lw * (i + .5), y = -t - 3 - th / 2, z = t / 2 + 1;
+    h += `<div class="tome" data-t="${i}" data-x="${x}" data-y="${y}" data-z="${z}" style="position:absolute;left:0;top:0;transform:translate3d(${x}px,${y}px,${z}px)">${cube(lw - 2, th, td, 0, 0, 0, { fr: { s: `--c:${ton};color:${encre}`, h: `<div class="tr"><b>S.A.M</b><small>${CH[i * 2]}</small><span>核<br>${R[i]}</span></div>` }, to: { c: "pages v" } }, { c: "grain", s: `--c:${ton}` })}</div>`;
+  }
+  // le rabat : l'illustration, qui se lève
+  const rabat = cube(W + 4, H + 4, 3, 0, H / 2, 1.5, { fr: { s: `background-image:url(${I("up-66e60c16.webp")})`, h: `<span class="imp sombre"><small>LE COFFRET · 6 TOMES</small><b style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:${.12 * u}px">S.A.M</b></span>` }, bk: ivoire }, toile);
+  h += `<div class="c3 mv" id="ct-rabat" style="transform:translate3d(0,${-H - 2}px,${D / 2 + 1}px)">${rabat}<div style="position:absolute;left:0;top:0;width:${W + 4}px;height:2px;transform:translate3d(0,${H + 2}px,4px) translate(-50%,-50%);background:linear-gradient(90deg,#8a6a22,#f3dc8e,#8a6a22)"></div></div>`;
+  $("bx-st").innerHTML = h; $("bx-st").style.setProperty("--u", u * .62 + "px");
+  T7 = { u, W, H, D, ouvert: false, anime: false, sel: null };
+}
+async function ouvrirTomes(o) {
+  if (!T7 || T7.anime) return; T7.anime = true; const S = Son(); S && S.pret(); const r = $("ct-rabat"), base = `translate3d(0,${-T7.H - 2}px,${T7.D / 2 + 1}px)`;
+  if (o) { S && S.clac(); S && S.charniere(1.1, .05); r.style.transform = base + " rotateX(102deg)"; $("ct-ombre").style.opacity = .75; await att(1150); S && S.pose(0, .35); $("bx-aide").textContent = "TOUCHE UN TOME POUR LE SORTIR"; }
+  else { if (T7.sel) rangeTome(); await att(300); S && S.charniere(1); r.style.transform = base; $("ct-ombre").style.opacity = 1; await att(1100); S && S.pose(); S && S.clac(.02); $("bx-aide").textContent = "TOUCHE LE COFFRET POUR L'OUVRIR · GLISSE POUR TOURNER"; }
+  T7.ouvert = o; T7.anime = false; $("ct-tg").textContent = o ? "REFERMER" : "OUVRIR";
+}
+function rangeTome() { const g = T7.sel; if (!g) return; T7.sel = null; g.style.transform = `translate3d(${g.dataset.x}px,${g.dataset.y}px,${g.dataset.z}px)`; Son() && Son().range(); $("ct-lire").hidden = true; }
+function vueTomes() {
+  $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">LE COFFRET À TOMES · EN CSS, SANS 3D</p><h2>S.A.M</h2></div>
+    <div class="bx-scene" id="bx-sc"><div class="bx-stage" id="bx-st" style="top:66%"></div><div class="bx-aide" id="bx-aide">TOUCHE LE COFFRET POUR L'OUVRIR · GLISSE POUR TOURNER</div></div>
+    <div class="bx-bas"><span>Une œuvre en chapitres,<br>rangée en tomes.</span><button type="button" class="bx-go creux" id="ct-lire" hidden>LIRE CE TOME ›</button><button type="button" class="bx-go" id="ct-tg">OUVRIR</button></div>`;
+  const sc = $("bx-sc"), st = $("bx-st"); orbite(sc, st, { ry: -26, rx: -14 }); tomes();
+  sc.addEventListener("click", (e) => {
+    if (glisse(sc)) return;
+    if (!T7.ouvert) return ouvrirTomes(true);
+    const g = e.target.closest(".tome"); const deja = T7.sel; if (deja) rangeTome(); if (!g || g === deja) return;
+    T7.sel = g; Son() && Son().frotte(.45); g.style.transform = `translate3d(${g.dataset.x}px,${g.dataset.y - T7.H * .06}px,${+g.dataset.z + T7.D * 1.1}px) rotateY(-22deg)`;
+    $("ct-lire").hidden = false; $("ct-lire").textContent = `LIRE LE TOME ${R[+g.dataset.t]} ›`;
+  });
+}
+
+// ---- les commandes ----
+let vue = "caps";
+const monter = () => { $("bx-seg").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === vue)); if (vue === "caps") vueCaps(); else vueTomes(); };
+$("bx-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; vue = b.dataset.v; monter(); });
+$("bx-zone").addEventListener("click", (e) => {
+  const m = e.target.closest("[data-mod]"); if (m) { modele = m.dataset.mod; const sc = $("bx-zone").querySelector(".bx-mods").scrollLeft; $("bx-zone").querySelectorAll("[data-mod]").forEach((b) => b.classList.toggle("on", b === m)); $("bx-info").classList.remove("on"); $("bx-sc").classList.remove("choisi"); capsule(); $("bx-zone").querySelector(".bx-mods").scrollLeft = sc; return; }
+  if (e.target.closest("[data-fermer]") && C && C.ouvert) { remettre(); return ouvrirCaps(false); }
+  if (e.target.closest("[data-cmd]")) return toast("Ici, la commande : la Capsule part chez toi, et les six créations sont débloquées dans la Station.");
+  if (e.target.id === "ct-tg") return ouvrirTomes(!T7.ouvert);
+  if (e.target.id === "ct-lire" && T7.sel) return toast(`Ici s'ouvrirait le tome ${R[+T7.sel.dataset.t]}.`);
+});
+let rt = 0; addEventListener("resize", () => { if (!root.classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(monter, 250); });
+(window.PROTO = window.PROTO || {}).p09 = { open() { root.classList.add("on"); monter(); }, close() { root.classList.remove("on"); } };
+})();
+</script>
+</section>
