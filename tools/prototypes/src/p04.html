@@ -1,92 +1,209 @@
-<section id="p04" class="vue" aria-label="P04 · Le Livret">
+<section id="p04" class="vue" aria-label="P04 · L'atelier de livret">
 <style>
-#p04{position:fixed;inset:0;overflow:auto;background:#17151a;color:#f1ebe0}
+#p04{position:fixed;inset:0;overflow:auto;background:#141316;color:#f1ebe0;-webkit-overflow-scrolling:touch}
 #p04.on{display:block}
-.lv-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 36px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
-.lv-top{width:min(760px,100%);display:flex;justify-content:space-between;align-items:center}
-.lv-btn{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.35);border:1px solid rgba(241,235,224,.28);cursor:pointer;text-decoration:none}
-.lv-btn:disabled{opacity:.35}
-.lv-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.22em;color:#e2453a}
-.lv-livre{position:relative;width:min(380px,86vw);aspect-ratio:3/4.1;perspective:1600px}
-.lv-page{position:absolute;inset:0;transform-origin:left center;transition:transform .8s cubic-bezier(.3,.7,.2,1),box-shadow .8s;background:#f3eee2;color:#141414;box-shadow:0 20px 50px rgba(0,0,0,.55),inset 6px 0 14px -8px rgba(0,0,0,.35);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-family:"Lexend",sans-serif}
-.lv-page.tournee{transform:rotateY(-178deg);box-shadow:none}
-.lv-page::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.012) 0 2px,transparent 2px 4px)}
-.lv-in{position:absolute;inset:7% 8% 9%;display:flex;flex-direction:column}
-.lv-num{position:absolute;bottom:3.5%;left:0;right:0;text-align:center;font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;color:#777}
-.lv-h{margin:0 0 4px;font:400 clamp(16px,5vw,21px)/1.15 "Michroma",sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.lv-bande{height:8px;background:#e2453a;margin:6px 0 12px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
-.lv-p{margin:0 0 10px;font-size:clamp(12px,3.5vw,14px);line-height:1.55}
-.lv-enc{margin:auto 0 0;padding:10px 12px;border:2px solid #141414;font-size:12px;line-height:1.45}
-.lv-enc b{display:block;font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;margin-bottom:4px}
-/* couverture : un manuel d'instructions des années 90 */
-.lv-couv{background:#141416;color:#f3eee2}
-.lv-couv .haut{display:flex;justify-content:space-between;font:700 9px "JetBrains Mono",monospace;letter-spacing:.2em;color:#e2453a}
-.lv-couv .titre{margin:auto 0;text-align:center}
-.lv-couv .titre .s{width:34%;margin:0 auto 14px;aspect-ratio:430/570;color:#f3eee2}
-.lv-couv .titre h2{margin:0;font:400 clamp(22px,7vw,32px)/1.05 "Michroma",sans-serif;letter-spacing:.08em}
-.lv-couv .titre p{margin:8px 0 0;font:700 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:#e2453a}
-.lv-couv .bas{display:flex;justify-content:space-between;align-items:flex-end;border-top:2px solid #e2453a;padding-top:8px;font:700 9px "JetBrains Mono",monospace;letter-spacing:.16em}
-.lv-couv .bas .bc{display:flex;gap:1px;height:20px}.lv-couv .bas .bc i{width:1px;background:#f3eee2}.lv-couv .bas .bc i:nth-child(3n){width:2px}
-.lv-som li{display:flex;gap:6px;font-size:13px;margin:0 0 8px}.lv-som li::after{content:"";flex:1;border-bottom:1px dotted #999;order:1;transform:translateY(-4px)}.lv-som li span{order:2;font-family:"JetBrains Mono",monospace}
-.lv-som{list-style:none;padding:0;margin:8px 0}
-.lv-perso{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;margin:0 0 9px}
-.lv-perso .m{height:44px;display:grid;place-items:center;font:400 18px "Michroma",sans-serif;color:#f3eee2;background:var(--c);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
-.lv-perso b{display:block;font-size:13px}.lv-perso small{font-size:11.5px;color:#444;line-height:1.35;display:block}
-.lv-pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
-.lv-pad div{border:2px solid #141414;padding:8px;font-size:12px;line-height:1.35}
-.lv-pad b{display:block;font:700 10px "JetBrains Mono",monospace;letter-spacing:.16em;margin-bottom:4px;color:#e2453a}
-.lv-credits{font-size:12px;line-height:1.7;margin:0;padding:0;list-style:none}.lv-credits li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #bbb}
-.lv-dos{background:#141416;color:#f3eee2}
-.lv-dos .in{position:absolute;inset:8%;display:flex;flex-direction:column;justify-content:space-between}
-.lv-dos .s{width:22%;aspect-ratio:430/570;color:#e2453a;opacity:.9}
+.lv{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:100%}
+.lv-scene{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(60px + env(safe-area-inset-top,0px)) 12px 16px;box-sizing:border-box;overflow:hidden}
+.lv-top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));right:14px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.lv-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.4);border:1px solid rgba(241,235,224,.28);cursor:pointer}
+.lv-b:disabled{opacity:.35}
+.lv-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:#e2453a}
+.lv-vue{position:relative;width:var(--vw);height:var(--ph);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lv-livre{--acc:#e2453a;--paper:#f3eee2;--ink:#141414;--ff:"Michroma";position:absolute;top:0;left:0;width:calc(var(--pw) * 2);height:var(--ph);perspective:2200px;transition:transform .55s cubic-bezier(.3,.7,.2,1);transform:translateX(var(--shift,0px))}
+.lv-feuille{position:absolute;top:0;left:50%;width:var(--pw);height:100%;transform-style:preserve-3d;transform-origin:0 50%;transform:rotateY(var(--ang,0deg));transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.lv-feuille.drag{transition:none}
+.lv-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper);color:var(--ink);container-type:inline-size;box-shadow:inset 10px 0 18px -12px rgba(0,0,0,.45)}
+.lv-face.dos{transform:rotateY(180deg);box-shadow:inset -10px 0 18px -12px rgba(0,0,0,.45)}
+.lv-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,calc(var(--k,0) * .35)),transparent 60%);z-index:9}
+.lv-face.dos::after{background:linear-gradient(270deg,rgba(0,0,0,calc(var(--k,0) * .35)),transparent 60%)}
+.lv-face .grain{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.012) 0 2px,transparent 2px 4px);z-index:8}
+.lv-ombre{position:absolute;top:2%;bottom:-2%;left:50%;width:var(--pw);box-shadow:0 24px 50px rgba(0,0,0,.55);pointer-events:none}
+.lv-reliure{position:absolute;top:0;bottom:0;left:50%;width:6px;transform:translateX(-3px);z-index:500;pointer-events:none}
+.rel-agrafes .lv-reliure{background:repeating-linear-gradient(180deg,transparent 0 30%,#b8b8b8 30% 34%,transparent 34% 66%,#b8b8b8 66% 70%,transparent 70%)}
+.rel-spirale .lv-reliure{width:14px;transform:translateX(-7px);background:repeating-linear-gradient(180deg,transparent 0 8px,#d0d0d0 8px 11px,transparent 11px 16px);border-radius:3px}
+.rel-carre .lv-reliure{background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.08),rgba(0,0,0,.25))}
 .lv-nav{display:flex;gap:10px;align-items:center}
-.lv-aide{max-width:44ch;text-align:center;color:rgba(241,235,224,.65);font-size:13px;line-height:1.5;margin:0}
+.lv-n{font:700 11px "JetBrains Mono",monospace;letter-spacing:.16em;min-width:70px;text-align:center}
+.pg{position:absolute;inset:7% 8% 8%;display:flex;flex-direction:column;font-family:"Lexend",sans-serif}
+.pg h2,.pg h3{font-family:var(--ff),sans-serif;font-weight:400;margin:0;line-height:1.05;text-transform:uppercase;letter-spacing:.04em}
+.pg h2{font-size:9cqw}.pg h3{font-size:6cqw}
+.pg p{font-size:3.6cqw;line-height:1.55;margin:0 0 2.6cqw}
+.pg .k{font:700 2.6cqw "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--acc);margin:0 0 1.6cqw;text-transform:uppercase}
+.pg .bande{height:2.2cqw;background:var(--acc);margin:2cqw 0 4cqw;clip-path:polygon(0 0,100% 0,calc(100% - 2cqw) 100%,0 100%)}
+.pg .enc{margin-top:auto;padding:3cqw;border:.6cqw solid currentColor;font-size:3.2cqw;line-height:1.45}.pg .enc b{display:block;font:700 2.6cqw "JetBrains Mono",monospace;letter-spacing:.2em;margin-bottom:1cqw}
+.pg .num{position:absolute;bottom:-5%;left:0;right:0;text-align:center;font:700 2.4cqw "JetBrains Mono",monospace;letter-spacing:.2em;opacity:.55}
+.cq{position:relative;border:.35cqw dashed color-mix(in srgb,currentColor 45%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent);display:flex;align-items:flex-end;padding:2cqw;box-sizing:border-box;font:700 2.3cqw/1.3 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.plein{position:absolute;inset:0}
+.sombre{background:#111114;color:#f3eee2}
+.bc{display:inline-flex;gap:.35cqw;height:7cqw}.bc i{width:.4cqw;background:currentColor}.bc i:nth-child(3n){width:.9cqw}
+.sceau{width:14cqw;aspect-ratio:430/570;color:var(--acc)}
+.chips{display:flex;gap:2cqw;margin:2cqw 0}.chips i{flex:1;aspect-ratio:1;background:var(--c)}
+.som{list-style:none;padding:0;margin:2cqw 0}.som li{display:flex;gap:1.5cqw;font-size:3.6cqw;margin:0 0 2.4cqw}.som li::after{content:"";flex:1;order:1;border-bottom:.3cqw dotted currentColor;opacity:.4;transform:translateY(-1cqw)}.som li span{order:2;font-family:"JetBrains Mono",monospace}
+.perso{display:grid;grid-template-columns:12cqw 1fr;gap:3cqw;align-items:center;margin:0 0 3cqw}.perso .m{height:12cqw;display:grid;place-items:center;color:#fff;background:var(--c);font:400 5cqw var(--ff),sans-serif;clip-path:polygon(0 0,calc(100% - 2.5cqw) 0,100% 2.5cqw,100% 100%,0 100%)}.perso b{display:block;font-size:3.6cqw}.perso small{font-size:3cqw;opacity:.75}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin:2cqw 0 4cqw}.pad div{border:.5cqw solid currentColor;padding:2.5cqw;font-size:3.1cqw;line-height:1.4}.pad b{display:block;font:700 2.5cqw "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--acc);margin-bottom:1cqw}
+.cred{list-style:none;padding:0;margin:0;font-size:3.3cqw;line-height:2}.cred li{display:flex;justify-content:space-between;border-bottom:.3cqw dashed color-mix(in srgb,currentColor 30%,transparent)}
+.cols{columns:2;column-gap:4cqw}.cols p{font-size:3.1cqw}
+.mag-mast{font:400 15cqw/0.9 var(--ff),sans-serif;letter-spacing:.02em;margin:0;color:#fff}
+.diag{position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 46%,var(--acc) 46% 64%,transparent 64%);opacity:.9}
+.gros{font:400 30cqw/0.8 var(--ff),sans-serif;opacity:.08;position:absolute;right:-4%;bottom:-6%}
+.tl{display:flex;justify-content:space-between;align-items:center;margin:6cqw 0;position:relative}.tl::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:.5cqw dashed currentColor;opacity:.5}.tl span{position:relative;background:var(--paper);padding:1.5cqw 2cqw;font:700 2.4cqw "JetBrains Mono",monospace;border:.4cqw solid currentColor}
+.lv-reg{background:rgba(8,8,10,.94);border-left:1px solid rgba(255,255,255,.08);padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px 16px;box-sizing:border-box}
+.lv-g{margin:0 0 16px}.lv-g>p{margin:0 0 7px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;color:rgba(241,235,224,.6)}
+.lv-ch{display:flex;flex-wrap:wrap;gap:6px}
+.lv-ch button{min-height:36px;padding:7px 10px;font:600 12px "Lexend",sans-serif;color:rgba(241,235,224,.8);background:transparent;border:1px solid rgba(241,235,224,.2);cursor:pointer}
+.lv-ch button.on{color:#0b0b0f;background:#e2453a;border-color:#e2453a}
+.lv-sw button{width:36px;height:36px;padding:0;background:var(--c);border:2px solid transparent}.lv-sw button.on{border-color:#fff;background:var(--c)}
+.lv-note{font-size:12px;line-height:1.5;color:rgba(241,235,224,.55);margin:14px 0 0}
+@media (max-width:820px){.lv{grid-template-columns:1fr}.lv-scene{position:relative;height:auto;padding-bottom:22px}.lv-reg{border-left:0;border-top:1px solid rgba(255,255,255,.08)}}
 </style>
-<div class="lv-wrap">
-  <div class="lv-top"><button type="button" class="lv-btn" data-aller="">‹ PROTOTYPES</button><span class="lv-k">P04 · LE LIVRET</span></div>
-  <div class="lv-livre" id="lv-livre"></div>
-  <div class="lv-nav"><button class="lv-btn" type="button" id="lv-av">‹ PAGE</button><span class="lv-k" id="lv-n" style="color:#f1ebe0"></span><button class="lv-btn" type="button" id="lv-ap">PAGE ›</button></div>
-  <p class="lv-aide">Touche la moitié droite du livret pour tourner la page, la gauche pour revenir. Ici le livret de la Station elle-même ; pour une œuvre, l'artiste remplit les mêmes pages (l'histoire, les personnages, les commandes de son monde, les crédits).</p>
+<div class="lv">
+  <div class="lv-scene">
+    <div class="lv-top"><button type="button" class="lv-b" data-aller="">‹ PROTOTYPES</button><span class="lv-k">P04 · ATELIER DE LIVRET</span></div>
+    <div class="lv-vue" id="lv-vue"><div class="lv-livre" id="lv-livre"></div></div>
+    <div class="lv-nav"><button class="lv-b" type="button" id="lv-av" aria-label="Page précédente">‹</button><span class="lv-n" id="lv-n"></span><button class="lv-b" type="button" id="lv-ap" aria-label="Page suivante">›</button></div>
+  </div>
+  <div class="lv-reg" id="lv-reg"></div>
 </div>
 <script>
 (() => {
-const $ = (id) => document.getElementById(id);
-const bc = Array.from({ length: 30 }, () => "<i></i>").join("");
-const sceau = (c) => `<div class="s">${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: c, eyes: "currentColor" })}</div>`;
-const PAGES = [
-  `<div class="lv-in lv-couv-in"><div class="haut"><span>MANUEL D'INSTRUCTIONS</span><span>SN-001</span></div>
-    <div class="titre">${sceau("#141416")}<h2>STATION<br>NEXUS</h2><p>LÀ OÙ L'ART PREND VIE</p></div>
-    <div class="bas"><span>POUR 1 VISITEUR OU PLUS<br>FR · VERSION 1.33</span><span class="bc">${bc}</span></div></div>`,
-  `<div class="lv-in"><h3 class="lv-h">Sommaire</h3><div class="lv-bande"></div>
-    <ul class="lv-som"><li>Avertissement<span>02</span></li><li>L'histoire<span>03</span></li><li>Les personnages<span>04</span></li><li>Les commandes<span>05</span></li><li>Crédits<span>06</span></li></ul>
-    <div class="lv-enc"><b>AVERTISSEMENT</b>Lis ce manuel avant d'entrer. Garde-le : il ne sert à rien, et c'est pour ça qu'on l'aime.</div></div>`,
-  `<div class="lv-in"><h3 class="lv-h">L'histoire</h3><div class="lv-bande"></div>
-    <p class="lv-p">Chaque artiste a sa Station : un lieu où ses œuvres vivent, toute l'année.</p>
-    <p class="lv-p">Mais l'Ordre du Black Gate veut reprendre les Stations et n'y laisser qu'une seule Œuvre Grise. Plus une Station est vivante, soutenue et recommandée, moins il a de prise.</p>
-    <p class="lv-p">Cinq gardiennes veillent. On les appelle l'Équipe Nexus.</p>
-    <div class="lv-enc"><b>ASTUCE</b>Créer, c'est la seule arme qui marche contre Silence.</div></div>`,
-  `<div class="lv-in"><h3 class="lv-h">Les personnages</h3><div class="lv-bande"></div>
-    ${[["S", "#c0302f", "Sayuri Tesla", "Sécurité et tour de contrôle. Brève, protectrice."], ["R", "#3b8fd9", "Rei Tesla", "L'Atelier. Sa sœur cadette, très compétente."], ["É", "#6a8f5a", "Élise Maren", "Le Nexus Shop. Douce, ne presse jamais."], ["I", "#7a5a9e", "Inès Kjoran", "La Station publique. La conservatrice."], ["M", "#d9773b", "Mina Akami", "Le Marketplace. Pétillante, taquine."]].map(([m, c, n, d]) => `<div class="lv-perso"><span class="m" style="--c:${c}">${m}</span><span><b>${n}</b><small>${d}</small></span></div>`).join("")}
-    <p class="lv-p" style="font-size:11px;color:#666;margin-top:auto">Les portraits de l'artiste (ou un calque) remplaceront les initiales.</p></div>`,
-  `<div class="lv-in"><h3 class="lv-h">Les commandes</h3><div class="lv-bande"></div>
-    <div class="lv-pad"><div><b>TOUCHER</b>Ouvrir une œuvre, parler à l'Équipe.</div><div><b>GLISSER</b>Tourner une page, changer de monde.</div><div><b>DOUBLE TOUCHER</b>Retourner une carte, garder un mot.</div><div><b>ÉCHAP</b>Réduire le lecteur : la musique continue.</div></div>
-    <div class="lv-enc"><b>COMBO SECRET</b>Il en existe un. Ce manuel ne le dira pas.</div></div>`,
-  `<div class="lv-in"><h3 class="lv-h">Crédits</h3><div class="lv-bande"></div>
-    <ul class="lv-credits"><li><span>Création</span><b>Brichel</b></li><li><span>Portraits de l'Équipe</span><b>Fritzenko</b></li><li><span>Musiques de la Station</span><b>JJ99 · Digx7</b></li><li><span>Effets sonores</span><b>Atelier Magicae</b></li><li><span>Emblème</span><b>Bunny, des Sentinelles</b></li></ul>
-    <div class="lv-enc"><b>MERCI</b>À toi d'avoir lu jusqu'ici.</div></div>`,
-  `<div class="in"><span style="font:700 9px JetBrains Mono,monospace;letter-spacing:.2em;color:#e2453a">STATION NEXUS · SN-001</span>
-    <p style="margin:0;font:400 14px/1.5 Lexend,sans-serif;color:#cfc8bb">Ce livret accompagne la Station. Il se garde, se prête, se collectionne.</p>
-    <div style="display:flex;justify-content:space-between;align-items:flex-end">${sceau("#141416")}<span style="display:flex;gap:1px;height:30px">${bc.replace(/<i>/g, '<i style="width:1px;background:#f3eee2;display:block">')}</span></div></div>`,
+const $ = (id) => document.getElementById(id), livre = $("lv-livre"), vue = $("lv-vue");
+const bc = "<i></i>".repeat(26);
+const sceau = (vis) => `<div class="sceau">${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: vis || "#111", eyes: "currentColor" })}</div>`;
+const cq = (txt, st = "") => `<div class="cq" style="${st}">CALQUE · ${txt}</div>`;
+const EQ = [["S", "#c0302f", "Sayuri Tesla", "Sécurité et tour de contrôle"], ["R", "#3b8fd9", "Rei Tesla", "L'Atelier"], ["É", "#6a8f5a", "Élise Maren", "Le Nexus Shop"], ["I", "#7a5a9e", "Inès Kjoran", "La Station publique"], ["M", "#d9773b", "Mina Akami", "Le Marketplace"]];
+const TYPES = {
+  manuel: { nom: "Manuel de jeu", fmt: "portrait", pages: [
+    () => `<div class="sombre plein"><div class="pg"><p class="k">MANUEL D'INSTRUCTIONS · SN-001</p><div style="margin:auto 0;text-align:center;display:flex;flex-direction:column;align-items:center">${sceau("#111114")}<h2 style="margin-top:4cqw">Station<br>Nexus</h2><p class="k" style="margin-top:3cqw">LÀ OÙ L'ART PREND VIE</p></div><div style="display:flex;justify-content:space-between;align-items:flex-end;border-top:.6cqw solid var(--acc);padding-top:2cqw"><span class="k" style="color:inherit">POUR 1 VISITEUR OU PLUS</span><span class="bc">${bc}</span></div></div></div>`,
+    () => `<div class="pg"><h3>Sommaire</h3><div class="bande"></div><ul class="som"><li>L'histoire<span>03</span></li><li>Les personnages<span>04</span></li><li>Les commandes<span>05</span></li><li>Crédits<span>06</span></li></ul><div class="enc"><b>AVERTISSEMENT</b>Lis ce manuel avant d'entrer. Garde-le : il ne sert à rien, et c'est pour ça qu'on l'aime.</div><span class="num">— 02 —</span></div>`,
+    () => `<div class="pg"><h3>L'histoire</h3><div class="bande"></div><p>Chaque artiste a sa Station : un lieu où ses œuvres vivent toute l'année.</p><p>L'Ordre du Black Gate veut reprendre les Stations et n'y laisser qu'une seule Œuvre Grise. Plus une Station est vivante, moins il a de prise.</p>${cq("illustration de l'histoire", "flex:1;margin:2cqw 0")}<span class="num">— 03 —</span></div>`,
+    () => `<div class="pg"><h3>Les personnages</h3><div class="bande"></div>${EQ.map(([m, c, n, d]) => `<div class="perso"><span class="m" style="--c:${c}">${m}</span><span><b>${n}</b><small>${d}</small></span></div>`).join("")}<span class="num">— 04 —</span></div>`,
+    () => `<div class="pg"><h3>Les commandes</h3><div class="bande"></div><div class="pad"><div><b>TOUCHER</b>Ouvrir une œuvre, parler à l'Équipe.</div><div><b>GLISSER</b>Tourner une page.</div><div><b>DOUBLE TOUCHER</b>Retourner une carte.</div><div><b>ÉCHAP</b>Réduire le lecteur.</div></div><div class="enc"><b>COMBO SECRET</b>Il en existe un. Ce manuel ne le dira pas.</div><span class="num">— 05 —</span></div>`,
+    () => `<div class="pg"><h3>Crédits</h3><div class="bande"></div><ul class="cred"><li><span>Création</span><b>Brichel</b></li><li><span>Portraits</span><b>Fritzenko</b></li><li><span>Musiques</span><b>JJ99 · Digx7</b></li><li><span>Sons</span><b>Atelier Magicae</b></li></ul><span class="num">— 06 —</span></div>`,
+    () => `<div class="sombre plein"><div class="pg" style="justify-content:space-between"><p class="k">STATION NEXUS · SN-001</p><p>Ce livret se garde, se prête, se collectionne.</p><div style="display:flex;justify-content:space-between;align-items:flex-end">${sceau("#111114")}<span class="bc">${bc}</span></div></div></div>`,
+  ] },
+  artbook: { nom: "Artbook", fmt: "paysage", pages: [
+    () => `<div class="sombre plein"><div class="pg"><p class="k">L'ART DE</p><h2 style="font-size:12cqw">Born<br>X Burn</h2><div style="flex:1"></div>${cq("couverture : l'illustration de l'artiste", "height:40%")}</div></div>`,
+    () => `<div class="pg"><p class="k">AVANT-PROPOS</p><h3>Comment est né le monde</h3><div class="bande"></div><div class="cols"><p>Le texte de l'artiste : d'où vient l'univers, les premières esquisses, ce qui a changé en route.</p><p>Chaque page d'artbook mélange les images finales, les croquis et les mots de ceux qui les ont faites.</p></div><span class="num">— 02 —</span></div>`,
+    () => `<div class="plein">${cq("double page : grande illustration (gauche)", "position:absolute;inset:0;border-right:0")}</div>`,
+    () => `<div class="plein">${cq("… (droite) l'image traverse la reliure", "position:absolute;inset:0;border-left:0;justify-content:flex-end")}</div>`,
+    () => `<div class="pg"><p class="k">ÉTUDES DE PERSONNAGES</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2.5cqw;flex:1">${["face", "profil", "dos"].map((v) => cq(v)).join("")}</div><p style="margin-top:2.5cqw;font-size:3cqw">Légende : ce qui a été gardé, ce qui a été abandonné.</p><span class="num">— 05 —</span></div>`,
+    () => `<div class="pg"><p class="k">LA PALETTE</p><h3>Les couleurs du monde</h3><div class="bande"></div><div class="chips">${["#e2453a", "#141414", "#f3eee2", "#d9773b", "#3b8fd9"].map((c) => `<i style="--c:${c}"></i>`).join("")}</div>${cq("croquis → image finale", "flex:1")}<span class="num">— 06 —</span></div>`,
+  ] },
+  fiche: { nom: "Fiches personnages", fmt: "paysage", pages: [
+    () => `<div class="pg" style="justify-content:center"><h2 style="font-size:13cqw">Les<br>Gardiennes</h2><p class="k" style="margin-top:3cqw">L'ÉQUIPE NEXUS · 05 PERSONNAGES</p><p style="max-width:80%">Une page par personnage : sa fonction, sa biographie, son portrait (calque détouré), ses signes.</p></div>`,
+    ...EQ.slice(0, 3).map(([m, c, n, d], i) => () => `<div class="plein" style="--acc:${c}"><div class="diag"></div><span class="gros">0${i + 1}</span><div class="pg"><p class="k">FONCTION · ${d.toUpperCase()}</p><h3 style="font-size:5cqw">${n.split(" ")[0]}<span style="color:var(--acc)"> ✕</span></h3><div class="bande" style="width:40%"></div><p style="max-width:48%;font-size:3cqw">Biographie : quelques lignes, le ton du personnage, ce qu'il protège.</p></div>${cq("portrait détouré", "position:absolute;right:6%;bottom:8%;width:42%;height:78%;background:rgba(255,255,255,.35)")}</div>`),
+  ] },
+  magazine: { nom: "Magazine", fmt: "portrait", pages: [
+    () => `<div class="plein sombre">${cq("photo de couverture", "position:absolute;inset:0")}<div class="pg" style="z-index:2"><p class="mag-mast">NEXUS</p><p class="k" style="color:#fff">LE MAG · N°01 · DÉCEMBRE</p><div style="margin-top:auto"><h3 style="font-size:7cqw;color:#fff">Dans l'atelier<br>de Sarayh</h3><p style="color:#fff">L'Expérience sonore, de la scène à la Station</p></div></div></div>`,
+    () => `<div class="pg"><p class="k">INDIE · 04</p><h2>Blue</h2><p style="font-weight:600">Un monde de lumière et d'eau, en sept mouvements.</p><div class="bande"></div><div class="cols"><p>Le texte de l'article, en colonnes, comme un magazine de jeux vidéo.</p><p>Un encadré donne la fiche : genre, durée, où écouter.</p></div><div class="enc"><b>BANDE SONORE</b>Touche ▶ pour écouter un extrait dans la Station.</div><span class="num">— 04 —</span></div>`,
+    () => `<div class="pg">${cq("grande image de l'article", "flex:1;margin-bottom:3cqw")}<p class="k">FICHE</p><ul class="cred"><li><span>Genre</span><b>Pièce musicale</b></li><li><span>Durée</span><b>1 h</b></li><li><span>Où</span><b>En salle, et dans la Station</b></li></ul><span class="num">— 05 —</span></div>`,
+  ] },
+  album: { nom: "Livret d'album", fmt: "carre", pages: [
+    () => `<div class="plein sombre">${cq("pochette de l'album", "position:absolute;inset:0")}<div class="pg" style="z-index:2;justify-content:flex-end"><h2 style="color:#fff">Néons</h2><p class="k" style="color:#fff">ALBUM · 8 TITRES</p></div></div>`,
+    () => `<div class="pg"><p class="k">LES TITRES</p><ul class="som">${["Ouverture", "Ligne 13", "Pluie d'indigo", "Dernier métro"].map((t, i) => `<li>${String(i + 1).padStart(2, "0")} · ${t}<span>3:${String(20 + i * 7).padStart(2, "0")}</span></li>`).join("")}</ul><span class="num">— 02 —</span></div>`,
+    () => `<div class="pg"><p class="k">01 · OUVERTURE</p><p style="font:italic 400 5cqw/1.5 'Cormorant Garamond',serif">Une ligne de néon<br>qui traverse la nuit<br><br>Allume, allume…</p><div class="enc"><b>LE MOT DE L'ARTISTE</b>Le premier titre écrit pour l'album, une nuit de pluie.</div><span class="num">— 03 —</span></div>`,
+    () => `<div class="pg"><p class="k">02 · LIGNE 13</p><p style="font:italic 400 5cqw/1.5 'Cormorant Garamond',serif">Les paroles du titre,<br>comme dans un vrai livret.</p>${cq("photo de studio", "flex:1;margin-top:2cqw")}<span class="num">— 04 —</span></div>`,
+    () => `<div class="pg"><p class="k">CRÉDITS</p><ul class="cred"><li><span>Voix</span><b>—</b></li><li><span>Composition</span><b>—</b></li><li><span>Mix</span><b>—</b></li><li><span>Pochette</span><b>—</b></li></ul><p style="margin-top:4cqw">Merci à celles et ceux qui ont écouté avant tout le monde.</p><span class="num">— 05 —</span></div>`,
+    () => `<div class="sombre plein"><div class="pg" style="justify-content:space-between"><p class="k">SN-ALB-001 · STATION NEXUS</p><div style="display:flex;justify-content:space-between;align-items:flex-end">${sceau("#111114")}<span class="bc">${bc}</span></div></div></div>`,
+  ] },
+  dossier: { nom: "Dossier de présentation", fmt: "paysage", pages: [
+    () => `<div class="sombre plein"><div class="pg"><p class="k">DOSSIER · 2026</p><h2 style="font-size:11cqw">Projet<br>Expérience</h2><div class="bande" style="width:40%"></div><p style="max-width:60%">Une artiste fait descendre une salle entière dans un monde, et l'en fait remonter changée.</p></div></div>`,
+    () => `<div class="pg"><h3>Le projet</h3><div class="bande"></div><div class="pad"><div><b>FORMAT</b>Pièce musicale d'une heure.</div><div><b>PUBLIC</b>Ceux qui ne vont jamais au concert.</div><div><b>EN LIGNE</b>L'Expérience sonore dans la Station.</div><div><b>ÉCONOMIE</b>Plancher bas, plafond haut.</div></div><span class="num">— 02 —</span></div>`,
+    () => `<div class="pg"><h3>Feuille de route</h3><div class="bande"></div><div class="tl"><span>CAPSULE</span><span>1RE SALLE</span><span>TOURNÉE</span><span>NOUVEL UNIVERS</span></div>${cq("photo de répétition", "flex:1")}<span class="num">— 03 —</span></div>`,
+    () => `<div class="pg"><h3>Contact</h3><div class="bande"></div><p>Les liens de l'artiste, ses réseaux et sa Station.</p><div style="margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end">${sceau()}<span class="bc">${bc}</span></div><span class="num">— 04 —</span></div>`,
+  ] },
+};
+const FMT = { portrait: [3, 4.1], paysage: [4.2, 3], carre: [1, 1] };
+const O = { type: "manuel", fmt: "portrait", papier: "creme", acc: "#e2453a", ff: "Michroma", rel: "agrafes" };
+const PAPIERS = { blanc: ["#fbfaf7", "#141414"], creme: ["#f3eee2", "#141414"], noir: ["#18181b", "#f1ebe0"] };
+let pages = [], feuilles = [], tournees = 0, focus = "R", une = true;
+
+function geom() {
+  const [a, b] = FMT[O.fmt]; une = innerWidth < 820;
+  const maxW = une ? Math.min(innerWidth - 40, 420) : Math.min((innerWidth - 340 - 80) / 2, 440), maxH = une ? Math.max(260, innerHeight * .6) : innerHeight - 190;
+  let pw = maxW, ph = pw * b / a; if (ph > maxH) { ph = maxH; pw = ph * a / b; }
+  livre.style.setProperty("--pw", pw + "px"); livre.style.setProperty("--ph", ph + "px");
+  vue.style.setProperty("--ph", ph + "px"); vue.style.setProperty("--vw", (une ? pw : pw * 2) + "px");
+  return pw;
+}
+function construire() {
+  const T = TYPES[O.type]; pages = T.pages.map((f) => f());
+  if (pages.length % 2) pages.push(`<div class="pg" style="justify-content:center;align-items:center;opacity:.4"><p class="k">NOTES</p></div>`);
+  livre.innerHTML = `<div class="lv-ombre"></div><div class="lv-reliure"></div>`;
+  livre.className = `lv-livre rel-${O.rel}`;
+  const [pp, ink] = PAPIERS[O.papier]; livre.style.setProperty("--paper", pp); livre.style.setProperty("--ink", ink); livre.style.setProperty("--acc", O.acc); livre.style.setProperty("--ff", `"${O.ff}"`);
+  feuilles = [];
+  for (let i = 0; i < pages.length; i += 2) {
+    const f = document.createElement("div"); f.className = "lv-feuille";
+    f.innerHTML = `<div class="lv-face">${pages[i]}<i class="grain"></i></div><div class="lv-face dos">${pages[i + 1] || ""}<i class="grain"></i></div>`;
+    livre.appendChild(f); feuilles.push(f);
+  }
+  tournees = 0; focus = "R"; poser();
+}
+function poser() {
+  const pw = geom();
+  feuilles.forEach((f, i) => { const t = i < tournees; f.style.setProperty("--ang", t ? "-180deg" : "0deg"); f.style.zIndex = t ? i + 1 : feuilles.length - i + 1; f.style.setProperty("--k", 0); });
+  let shift;
+  if (une) shift = focus === "R" ? -pw : 0;
+  else shift = tournees === 0 ? -pw / 2 : tournees === feuilles.length ? pw / 2 : 0;
+  livre.style.setProperty("--shift", shift + "px");
+  const ombre = livre.querySelector(".lv-ombre"); if (ombre) { ombre.style.left = tournees === 0 ? "50%" : tournees === feuilles.length ? "0" : "0"; ombre.style.width = tournees === 0 || tournees === feuilles.length ? "var(--pw)" : "calc(var(--pw) * 2)"; }
+  const p = tournees === 0 ? 1 : une ? (focus === "L" ? tournees * 2 : tournees * 2 + 1) : tournees * 2;
+  $("lv-n").textContent = `${Math.min(p, pages.length)} / ${pages.length}`;
+  $("lv-av").disabled = tournees === 0; $("lv-ap").disabled = tournees === feuilles.length && (!une || focus === "L");
+}
+let AC = null;
+function froissement() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = Math.floor(AC.sampleRate * .35), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2) * (.6 + .4 * Math.sin(i / 90)); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2600; f.Q.value = .7; const g = AC.createGain(); g.gain.value = .25; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); } catch (_) { /* rien */ } }
+function suivant() {
+  if (une && focus === "L" && tournees > 0 && tournees < feuilles.length) { focus = "R"; poser(); return; }
+  if (tournees >= feuilles.length) return; froissement(); tournees++; focus = "L"; poser();
+}
+function precedent() {
+  if (une && focus === "R" && tournees > 0) { focus = "L"; poser(); return; }
+  if (tournees <= 0) return; froissement(); tournees--; focus = tournees === 0 ? "R" : "R"; poser();
+}
+$("lv-ap").onclick = suivant; $("lv-av").onclick = precedent;
+// tourner au doigt : la feuille suit le geste
+let geste = null;
+vue.addEventListener("pointerdown", (e) => { geste = { x: e.clientX, t: Date.now(), f: null, dir: 0, k: 0 }; });
+vue.addEventListener("pointermove", (e) => {
+  if (!geste) return; const dx = e.clientX - geste.x;
+  if (!geste.dir && Math.abs(dx) > 12) {
+    geste.dir = dx < 0 ? 1 : -1;
+    const peut = geste.dir > 0 ? !(une && focus === "L" && tournees > 0 && tournees < feuilles.length) && tournees < feuilles.length : !(une && focus === "R" && tournees > 0) && tournees > 0;
+    if (peut) { geste.f = feuilles[geste.dir > 0 ? tournees : tournees - 1]; geste.f.classList.add("drag"); geste.f.style.zIndex = 400; try { vue.setPointerCapture(e.pointerId); } catch (_) { /* rien */ } }
+  }
+  if (geste.f) { const w = parseFloat(getComputedStyle(livre).getPropertyValue("--pw")) || 300; let k = geste.dir > 0 ? -dx / (w * 1.2) : 1 - dx / (w * 1.2); k = Math.max(0, Math.min(1, k)); geste.k = k; geste.f.style.setProperty("--ang", `${-180 * k}deg`); geste.f.style.setProperty("--k", Math.sin(k * Math.PI)); }
+});
+const fin = (e) => {
+  if (!geste) return; const g = geste; geste = null;
+  if (g.f) { g.f.classList.remove("drag"); const ok = g.dir > 0 ? g.k > .3 : g.k < .7; if (ok) (g.dir > 0 ? suivant : precedent)(); else poser(); return; }
+  const dx = e.clientX - g.x; if (Math.abs(dx) > 40) { (dx < 0 ? suivant : precedent)(); return; } // sur téléphone, glisser passe aussi d'une page à l'autre sans tourner
+  if (Date.now() - g.t < 400 && Math.abs(dx) < 10) { const r = vue.getBoundingClientRect(); (e.clientX - r.left > r.width / 2 ? suivant : precedent)(); }
+};
+vue.addEventListener("pointerup", fin);
+vue.addEventListener("pointercancel", () => { if (geste?.f) { geste.f.classList.remove("drag"); poser(); } geste = null; });
+addEventListener("resize", () => { if ($("p04").classList.contains("on")) poser(); });
+addEventListener("keydown", (e) => { if (!$("p04").classList.contains("on")) return; if (e.key === "ArrowRight") suivant(); if (e.key === "ArrowLeft") precedent(); });
+
+const CH = [
+  ["type", "LE TYPE DE LIVRET", Object.entries(TYPES).map(([k, t]) => [k, t.nom])],
+  ["fmt", "LE FORMAT", [["portrait", "Portrait"], ["paysage", "Paysage"], ["carre", "Carré (CD)"]]],
+  ["papier", "LE PAPIER", [["blanc", "Blanc"], ["creme", "Crème"], ["noir", "Noir"]]],
+  ["ff", "LA TYPO DES TITRES", [["Michroma", "Nexus"], ["Cinzel", "Gravée"], ["Silkscreen", "Pixel"], ["Lexend", "Sobre"]]],
+  ["rel", "LA RELIURE", [["agrafes", "Agrafes"], ["carre", "Dos carré"], ["spirale", "Spirale"]]],
 ];
-const livre = $("lv-livre");
-PAGES.forEach((h, i) => { const p = document.createElement("div"); p.className = "lv-page" + (i === 0 ? " lv-couv" : i === PAGES.length - 1 ? " lv-dos" : ""); p.style.zIndex = PAGES.length - i; p.innerHTML = h + (i && i < PAGES.length - 1 ? `<span class="lv-num">— ${String(i + 1).padStart(2, "0")} —</span>` : ""); livre.appendChild(p); });
-let cur = 0; const pages = [...livre.children];
-const maj = () => { pages.forEach((p, i) => { p.classList.toggle("tournee", i < cur); p.style.zIndex = i < cur ? i : PAGES.length - i; }); $("lv-n").textContent = `${cur + 1} / ${PAGES.length}`; $("lv-av").disabled = cur === 0; $("lv-ap").disabled = cur === PAGES.length - 1; };
-const aller = (d) => { cur = Math.max(0, Math.min(PAGES.length - 1, cur + d)); maj(); };
-$("lv-av").onclick = () => aller(-1); $("lv-ap").onclick = () => aller(1);
-livre.addEventListener("click", (e) => { const r = livre.getBoundingClientRect(); aller(e.clientX - r.left > r.width / 2 ? 1 : -1); });
-maj();
-(window.PROTO = window.PROTO || {}).p04 = { open() { $("p04").classList.add("on"); }, close() { $("p04").classList.remove("on"); } };
+const COUL = ["#e2453a", "#3b8fd9", "#d9773b", "#7a5a9e", "#2f8f6a", "#c9a24a"];
+const reg = $("lv-reg");
+reg.innerHTML = CH.map(([k, l, o]) => `<div class="lv-g"><p>${l}</p><div class="lv-ch" data-k="${k}">${o.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join("")}</div></div>`).join("")
+  + `<div class="lv-g"><p>LA COULEUR</p><div class="lv-ch lv-sw">${COUL.map((c) => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="Couleur ${c}"></button>`).join("")}</div></div>
+  <p class="lv-note">Glisse la page avec le doigt pour la tourner (elle suit le geste, comme dans le Carnet), ou touche le bord droit ou gauche. Les images seront celles de l'artiste : ici, des cadres « CALQUE ». Chaque type a ses gabarits de pages ; l'artiste en ajoute, en retire, les remplit.</p>`;
+const marquer = () => { reg.querySelectorAll(".lv-ch[data-k]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === O[g.dataset.k]))); reg.querySelectorAll("[data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === O.acc)); };
+reg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const g = b.closest(".lv-ch[data-k]");
+  if (g) { O[g.dataset.k] = b.dataset.v; if (g.dataset.k === "type") O.fmt = TYPES[b.dataset.v].fmt; } else if (b.dataset.c) O.acc = b.dataset.c; else return;
+  construire(); marquer(); });
+construire(); marquer();
+(window.PROTO = window.PROTO || {}).p04 = { open() { $("p04").classList.add("on"); $("p04").scrollTop = 0; poser(); }, close() { $("p04").classList.remove("on"); } };
 })();
 </script>
 </section>

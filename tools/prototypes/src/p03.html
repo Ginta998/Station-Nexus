@@ -1,95 +1,276 @@
-<section id="p03" class="vue" aria-label="P03 · La Carte">
+<section id="p03" class="vue" aria-label="P03 · L'atelier de carte">
 <style>
-#p03{position:fixed;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#1b1830,#07070b 70%);color:#f1ebe0}
+#p03{position:fixed;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 25%,#1b1830,#07070b 70%);color:#f1ebe0;-webkit-overflow-scrolling:touch}
 #p03.on{display:block}
-.ct-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:18px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
-.ct-top{width:min(760px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}
-.ct-btn{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.35);border:1px solid rgba(241,235,224,.28);cursor:pointer;text-decoration:none}
-.ct-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.22em;color:#c9a7ff}
-.ct-seg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.ct-seg button{min-height:38px;padding:8px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.75);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer}
-.ct-seg button.on{color:#0b0b0f;background:#c9a7ff;border-color:#c9a7ff}
-.ct-scene{perspective:1100px;padding:10px}
-.ct-card{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;--a:#e2453a;position:relative;width:min(300px,74vw);aspect-ratio:63/88;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1);cursor:grab;touch-action:none}
-.ct-card.tourne{transform:rotateX(var(--rx)) rotateY(calc(var(--ry) + 180deg))}
-.ct-card.vif{transition:transform .08s linear}
-.ct-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:3px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
-.ct-recto{background:#0e0e12;color:#f1ebe0;display:flex;flex-direction:column;padding:7%;box-sizing:border-box;gap:4%;border:1px solid rgba(255,255,255,.15)}
-.ct-verso{transform:rotateY(180deg);background:#0b0b0f;display:grid;place-items:center}
-.ct-tete{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:400 clamp(12px,4.4vw,16px)/1.1 "Michroma",sans-serif;letter-spacing:.03em}
-.ct-tete small{font:700 9px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--a);white-space:nowrap}
-.ct-art{position:relative;flex:1 1 48%;min-height:0;background:linear-gradient(150deg,color-mix(in srgb,var(--a) 70%,#000),#101016 75%);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));display:grid;place-items:center;overflow:hidden}
-.ct-art b{font:400 clamp(70px,24vw,110px)/1 serif;color:rgba(255,255,255,.88);text-shadow:0 6px 30px rgba(0,0,0,.6)}
-.ct-art span{position:absolute;left:8px;bottom:7px;font:700 8px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(255,255,255,.75);border:1px dashed rgba(255,255,255,.5);padding:3px 5px}
-.ct-type{display:flex;justify-content:space-between;font:700 9px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.75);border-top:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15);padding:4px 0}
-.ct-txt{font:italic 400 clamp(12px,3.8vw,14px)/1.35 "Cormorant Garamond",serif;color:rgba(241,235,224,.9);margin:0}
-.ct-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font:700 8px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.6);text-align:center}
-.ct-stats b{display:block;font:400 13px "Michroma",sans-serif;color:#fff;letter-spacing:0;margin-top:2px}
-.ct-pied{display:flex;justify-content:space-between;align-items:center;margin-top:auto;font:700 8px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.65)}
-.ct-pied .bc{display:flex;gap:1px;height:12px}.ct-pied .bc i{width:1px;background:rgba(241,235,224,.7)}.ct-pied .bc i:nth-child(3n){width:2px}
-.ct-sceau{width:16px;height:21px;color:var(--a);opacity:.85}
-.ct-holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:0;background:repeating-linear-gradient(115deg,#ff8fb1 0%,#ffd58a 8%,#9ff0c8 16%,#8fd3ff 24%,#c9a7ff 32%,#ff8fb1 40%);background-size:300% 300%;background-position:var(--mx) var(--my);transition:opacity .4s}
-.ct-holo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),transparent 45%);mix-blend-mode:overlay}
-.ct-card.holo .ct-holo{opacity:.55}
-.ct-card.rare .ct-recto{border-color:color-mix(in srgb,var(--a) 70%,#fff)}
-.ct-card.rare .ct-tete small::before{content:"★ "}
-.ct-card.bichro .ct-recto{background:#f1ebe0;color:#14141a}
-.ct-card.bichro .ct-art{background:var(--a)}.ct-card.bichro .ct-art b{color:#14141a;text-shadow:none;mix-blend-mode:multiply}
-.ct-card.bichro .ct-type,.ct-card.bichro .ct-pied,.ct-card.bichro .ct-stats{color:#14141a;border-color:rgba(0,0,0,.25)}.ct-card.bichro .ct-stats b{color:#14141a}
-.ct-card.bichro .ct-txt{color:#14141a}.ct-card.bichro .ct-pied .bc i{background:#14141a}
-.ct-dos{position:relative;width:100%;height:100%;display:grid;place-items:center;background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 6px,transparent 6px 12px),radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--a) 22%,#0b0b0f),#0b0b0f 70%)}
-.ct-dos .s{width:34%;aspect-ratio:430/570;color:color-mix(in srgb,var(--a) 75%,#fff);opacity:.9}
-.ct-dos p{position:absolute;bottom:9%;left:0;right:0;text-align:center;margin:0;font:400 10px "Michroma",sans-serif;letter-spacing:.3em;color:rgba(241,235,224,.75)}
-.ct-dos .cadre{position:absolute;inset:5%;border:1px solid rgba(241,235,224,.18)}
-.ct-aide{max-width:44ch;text-align:center;color:rgba(241,235,224,.65);font-size:13px;line-height:1.5;margin:0}
+.ca{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:100%;gap:0}
+.ca-scene{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(58px + env(safe-area-inset-top,0px)) 16px 16px;box-sizing:border-box;overflow:hidden}
+.ca-top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));right:14px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.ca-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.4);border:1px solid rgba(241,235,224,.28);cursor:pointer}
+.ca-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:#c9a7ff}
+.ca-stage{position:relative;perspective:1200px;display:grid;place-items:center}
+#ca-fx{position:absolute;left:50%;top:50%;width:170%;height:150%;transform:translate(-50%,-50%);pointer-events:none;z-index:3}
+.ca-card{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;--a:#e2453a;--a2:#7fe0d6;position:relative;z-index:2;width:min(280px,64vw);aspect-ratio:63/88;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .55s cubic-bezier(.2,.8,.2,1);touch-action:none;cursor:grab;container-type:inline-size;-webkit-user-select:none;user-select:none}
+.ca-card.vif{transition:transform .06s linear}
+.ca-card.tourne{transform:rotateX(var(--rx)) rotateY(calc(var(--ry) + 180deg))}
+.ca-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3.5cqw;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.ca-verso{transform:rotateY(180deg)}
+.ca-art{position:absolute;overflow:hidden;background:#111}
+.ca-art canvas{width:100%;height:100%;display:block;object-fit:cover}
+.ca-art .lab{position:absolute;left:3cqw;bottom:2.5cqw;font:700 2.6cqw "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(255,255,255,.8);border:1px dashed rgba(255,255,255,.55);padding:1cqw 1.6cqw;background:rgba(0,0,0,.25)}
+.ca-popz{position:absolute;inset:0;z-index:2;pointer-events:none;transform-style:preserve-3d}
+.ca-pop{position:absolute;left:50%;bottom:28%;width:46%;height:56%;transform:translateX(-50%) translateZ(0);border:1px dashed rgba(255,255,255,.8);background:rgba(255,255,255,.08);display:flex;align-items:flex-end;justify-content:center;padding-bottom:2cqw;box-sizing:border-box;font:700 2.4cqw/1.3 "JetBrains Mono",monospace;letter-spacing:.12em;color:#fff;text-align:center;clip-path:polygon(18% 0,82% 0,100% 30%,100% 100%,0 100%,0 30%);transition:transform .4s}
+.ca-card.pop .ca-pop{transform:translateX(-50%) translateZ(46px) translateY(-6%)}
+.ca-txt{position:absolute;z-index:2}
+.ca-nom{font:400 6.4cqw/1.05 "Michroma",sans-serif;letter-spacing:.02em}
+.ca-type{font:700 2.8cqw "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.ca-eff{font:italic 400 4.6cqw/1.3 "Cormorant Garamond",serif;margin:0}
+.ca-num{font:700 2.5cqw "JetBrains Mono",monospace;letter-spacing:.12em}
+.ca-bc{display:inline-flex;gap:.3cqw;height:4cqw;vertical-align:middle}.ca-bc i{width:.35cqw;background:currentColor}.ca-bc i:nth-child(3n){width:.8cqw}
+.ca-sceau{display:inline-block;width:5cqw;height:6.6cqw;vertical-align:middle}
+.ca-stats{display:flex;gap:2cqw}.ca-stats span{flex:1;font:700 2.3cqw "JetBrains Mono",monospace;letter-spacing:.1em;text-align:center}.ca-stats b{display:block;font:400 4.6cqw "Michroma",sans-serif;letter-spacing:0;margin-top:.6cqw}
+.ca-rar{font:700 2.4cqw "JetBrains Mono",monospace;letter-spacing:.2em;padding:.8cqw 2cqw;border:1px solid currentColor}
+/* ---- cadres ---- */
+.cadre-nexus{background:#0e0e12;color:#f1ebe0}
+.cadre-nexus .ca-art{left:5%;right:5%;top:13%;height:46%;clip-path:polygon(0 0,calc(100% - 4cqw) 0,100% 4cqw,100% 100%,4cqw 100%,0 calc(100% - 4cqw))}
+.cadre-nexus .t1{left:6%;right:6%;top:4%;display:flex;justify-content:space-between;align-items:baseline}
+.cadre-nexus .t1 .ca-type{color:var(--a)}
+.cadre-nexus .t2{left:6%;right:6%;top:61.5%;display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);padding:1cqw 0;color:rgba(241,235,224,.8)}
+.cadre-nexus .t2 span{font:700 2.6cqw "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.cadre-nexus .t3{left:6%;right:6%;top:69%}
+.cadre-nexus .t4{left:6%;right:6%;top:82%}
+.cadre-nexus .t5{left:6%;right:6%;bottom:3.5%;display:flex;justify-content:space-between;align-items:center;color:rgba(241,235,224,.7)}
+.cadre-nexus .ca-sceau{color:var(--a)}
+.cadre-nexus::before{content:"";position:absolute;inset:2.2%;border:1px solid color-mix(in srgb,var(--a) 50%,transparent);clip-path:polygon(0 0,calc(100% - 6cqw) 0,100% 6cqw,100% 100%,6cqw 100%,0 calc(100% - 6cqw));pointer-events:none;z-index:3}
+.cadre-neon{background:#0a0507;color:#ffe9e4}
+.cadre-neon .ca-art{left:7%;right:7%;top:9%;height:44%;border:1px solid var(--a)}
+.cadre-neon::before{content:"";position:absolute;inset:2.5%;border:2px solid var(--a);box-shadow:0 0 3cqw var(--a),inset 0 0 3cqw color-mix(in srgb,var(--a) 50%,transparent);clip-path:polygon(8% 0,92% 0,100% 6%,100% 94%,92% 100%,8% 100%,0 94%,0 6%);pointer-events:none;z-index:3}
+.cadre-neon .t1{left:0;right:0;top:3%;text-align:center}.cadre-neon .t1 .ca-type{display:inline-block;padding:.8cqw 3cqw;background:var(--a);color:#0a0507}.cadre-neon .t1 .ca-nom{display:none}
+.cadre-neon .t2{left:8%;right:8%;top:55.5%;text-align:center}.cadre-neon .t2 .sous{display:none}
+.cadre-neon .t2 .nm{font:400 7cqw "Michroma",sans-serif;color:var(--a);text-shadow:0 0 2cqw var(--a);letter-spacing:.04em}
+.cadre-neon .t3{left:12%;right:12%;top:66%;text-align:center}.cadre-neon .ca-eff{font:400 3.6cqw/1.4 "Lexend",sans-serif;font-style:normal}
+.cadre-neon .t4{left:0;right:0;bottom:4%}
+.cadre-neon .t4 .ca-stats{width:100%;justify-content:space-between}.cadre-neon .t4 .ca-stats span{flex:0 0 18%;padding:2cqw 0;background:linear-gradient(0deg,var(--a2),color-mix(in srgb,var(--a2) 30%,transparent));color:#0a0507}.cadre-neon .t4 .ca-stats span:nth-child(2){background:none;color:var(--a)}
+.cadre-neon .t5{left:0;right:0;top:91%;text-align:center;color:rgba(255,233,228,.6)}.cadre-neon .t5 .ca-bc,.cadre-neon .t5 .ca-sceau{display:none}
+.cadre-gothique{background:#08080a;color:#d9d6d0}
+.cadre-gothique::before{content:"";position:absolute;inset:3%;border:1px solid #9c968c;outline:1px solid #5a5650;outline-offset:-2.2cqw;pointer-events:none;z-index:3}
+.cadre-gothique .ca-art{left:9%;right:9%;top:13%;height:47%;border-radius:40cqw 40cqw 0 0;filter:grayscale(.5) contrast(1.15)}
+.cadre-gothique .t1{left:0;right:0;top:5.2%;text-align:center}.cadre-gothique .ca-nom{font:700 6.2cqw "Cinzel",serif;letter-spacing:.08em}.cadre-gothique .t1 .ca-type{display:none}
+.cadre-gothique .t2{left:9%;right:9%;top:62%;text-align:center;color:#9c968c}.cadre-gothique .t2 span{font:500 3cqw "Cinzel",serif;letter-spacing:.14em;text-transform:uppercase}.cadre-gothique .t2 .sous::before{content:" ✦ "}
+.cadre-gothique .t3{left:12%;right:12%;top:68%;text-align:center}.cadre-gothique .ca-eff{color:#cfc9bf}
+.cadre-gothique .t4{left:12%;right:12%;top:83%}.cadre-gothique .ca-stats b{font-family:"Cinzel",serif;font-size:5cqw}
+.cadre-gothique .t5{left:0;right:0;bottom:4.5%;text-align:center;color:#7a756d}.cadre-gothique .t5 .ca-bc,.cadre-gothique .t5 .ca-sceau{display:none}
+.cadre-minimal{background:linear-gradient(180deg,#ece7dd 0 50%,#0c0c0e 50%);color:#141414}
+.cadre-minimal .ca-art{left:30%;right:30%;top:36%;height:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 0 8cqw var(--a),0 0 0 .8cqw color-mix(in srgb,var(--a) 70%,#fff)}
+.cadre-minimal .ca-art .lab{display:none}
+.cadre-minimal .t1{left:7%;top:5%;right:7%;display:flex;justify-content:space-between}.cadre-minimal .ca-nom{font:300 8cqw "Lexend",sans-serif}
+.cadre-minimal .t2{left:7%;top:17%;right:7%}.cadre-minimal .t2 .sous{display:none}.cadre-minimal .t2 .nm{font:700 2.8cqw "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.cadre-minimal .t3{left:7%;right:7%;top:72%;color:#ece7dd}.cadre-minimal .ca-eff{font:300 3.5cqw/1.45 "Lexend",sans-serif;font-style:normal}
+.cadre-minimal .t4{left:7%;right:7%;top:85%;color:#ece7dd}
+.cadre-minimal .t5{left:7%;right:7%;bottom:3.5%;display:flex;justify-content:space-between;color:var(--a)}.cadre-minimal .t5 .ca-bc{display:none}
+.cadre-minimal::after{content:"";position:absolute;inset:4%;border:1px solid rgba(128,128,128,.35);pointer-events:none}
+.cadre-labo{background:#f4f2ee;color:#121214}
+.cadre-labo .ca-art{left:6%;right:6%;top:6%;height:52%;clip-path:polygon(0 0,100% 0,100% 82%,78% 100%,0 100%)}
+.cadre-labo .t1{left:9%;top:9%;z-index:3;color:#fff;writing-mode:vertical-rl;transform:rotate(180deg)}.cadre-labo .t1 .ca-nom{font:300 4.4cqw "Lexend",sans-serif;letter-spacing:.5em;text-transform:uppercase}.cadre-labo .t1 .ca-type{display:none}
+.cadre-labo .t2{left:7%;right:7%;top:61%;display:flex;flex-direction:column;gap:1cqw}.cadre-labo .t2 .nm{font:700 8.4cqw/1 "Lexend",sans-serif;letter-spacing:-.02em}.cadre-labo .t2 .sous{font:700 2.6cqw "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.cadre-labo .t3{left:7%;right:47%;top:75%}.cadre-labo .ca-eff{font:400 2.7cqw/1.4 "JetBrains Mono",monospace;font-style:normal}
+.cadre-labo .t4{left:57%;right:7%;top:74%}.cadre-labo .ca-stats{flex-direction:column;gap:1cqw}.cadre-labo .ca-stats span{display:flex;justify-content:space-between;text-align:left;background:#121214;color:#f4f2ee;padding:.8cqw 1.5cqw;clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}.cadre-labo .ca-stats b{font:700 2.6cqw "JetBrains Mono",monospace;margin:0}
+.cadre-labo .t5{left:7%;right:7%;bottom:4%;display:flex;justify-content:space-between;align-items:center}
+.cadre-arcade{background:#f3f0ea;color:#121212}
+.cadre-arcade .ca-art{left:7%;right:7%;top:15%;height:48%;border:1.2cqw solid #121212}
+.cadre-arcade .ca-art canvas{image-rendering:pixelated}
+.cadre-arcade .t1{left:0;right:0;top:0;height:12%;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 7%;box-sizing:border-box}.cadre-arcade .ca-nom{font:400 5.6cqw "Silkscreen",monospace}.cadre-arcade .t1 .ca-type{font-family:"Silkscreen",monospace;letter-spacing:0}
+.cadre-arcade .t2{left:7%;right:7%;top:65%;display:flex;justify-content:space-between;font:400 3cqw "Silkscreen",monospace}
+.cadre-arcade .t3{left:7%;right:7%;top:71%}.cadre-arcade .ca-eff{font:400 3.2cqw/1.4 "Silkscreen",monospace;font-style:normal}
+.cadre-arcade .t4{left:7%;right:7%;top:84%}.cadre-arcade .ca-stats b{font-family:"Silkscreen",monospace}
+.cadre-arcade .t5{left:7%;right:7%;bottom:3%;display:flex;justify-content:space-between;font-family:"Silkscreen",monospace}
+/* ---- l'image ---- */
+.mp-pleine .ca-art{left:0!important;right:0!important;top:0!important;height:100%!important;clip-path:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;aspect-ratio:auto!important}
+.mp-pleine .ca-txt{text-shadow:0 1px 3cqw rgba(0,0,0,.8)}
+.mp-pleine.cadre-labo,.mp-pleine.cadre-arcade,.mp-pleine.cadre-minimal{color:#fff}
+.mp-pleine .ca-art::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(0deg,rgba(0,0,0,.88),transparent)}
+.mp-ronde .ca-art{left:16%!important;right:16%!important;top:10%!important;height:auto!important;aspect-ratio:1;border-radius:50%!important;clip-path:none!important}
+.mp-ronde .ca-art::after{content:"";position:absolute;inset:3%;border-radius:50%;border:.6cqw solid color-mix(in srgb,var(--a) 70%,transparent)}
+/* ---- finitions ---- */
+.ca-fin{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .4s}
+.fin-foil .ca-fin{opacity:.6;mix-blend-mode:overlay;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.9) calc(var(--mx) - 6%),transparent calc(var(--mx) + 14%)),linear-gradient(0deg,#9aa0a8,#e7ebf0,#8c929b)}
+.fin-prism .ca-fin{opacity:.55;mix-blend-mode:color-dodge;background:repeating-linear-gradient(115deg,#ff8fb1 0%,#ffd58a 7%,#9ff0c8 14%,#8fd3ff 21%,#c9a7ff 28%,#ff8fb1 35%);background-size:260% 260%;background-position:var(--mx) var(--my)}
+.fin-prism .ca-fin::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.6),transparent 40%);mix-blend-mode:overlay}
+.fin-grave .ca-fin{opacity:.55;mix-blend-mode:screen;background:repeating-linear-gradient(45deg,rgba(255,255,255,0) 0 .9cqw,rgba(220,225,235,.5) .9cqw 1.1cqw),radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),transparent 45%)}
+.fin-or .ca-fin{opacity:.55;mix-blend-mode:color;background:linear-gradient(135deg,#8a6420,#f6d886 calc(var(--mx) - 10%),#b88a2e calc(var(--mx) + 10%),#6b4c16)}
+.fin-or{box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 .9cqw #c9a24a!important}
+.fin-encre .ca-art canvas{filter:grayscale(1) contrast(2.2) brightness(1.1)}
+.fin-encre .ca-fin{opacity:.2;background:repeating-radial-gradient(circle at 30% 30%,#000 0 .2cqw,transparent .2cqw 1cqw);mix-blend-mode:multiply}
+.fin-paillettes .ca-fin{opacity:.9;mix-blend-mode:screen;background-image:radial-gradient(circle,rgba(255,255,255,.95) .25cqw,transparent .35cqw),radial-gradient(circle,rgba(255,230,180,.8) .2cqw,transparent .3cqw);background-size:6cqw 7cqw,9cqw 5cqw;-webkit-mask:radial-gradient(circle at var(--mx) var(--my),#000,transparent 55%);mask:radial-gradient(circle at var(--mx) var(--my),#000,transparent 55%)}
+/* ---- apparition ---- */
+.ca-card.app-balayage .ca-recto{animation:appBal 1.4s cubic-bezier(.3,.7,.2,1) both}
+@keyframes appBal{0%{clip-path:inset(0 0 100% 0);filter:brightness(3)}60%{filter:brightness(1.4)}100%{clip-path:inset(0 0 0 0);filter:none}}
+.ca-card.app-glitch .ca-recto{animation:appGl 1.1s steps(1) both}
+@keyframes appGl{0%{opacity:0}8%{opacity:1;transform:translate(3%,0);filter:hue-rotate(90deg) saturate(3)}16%{transform:translate(-4%,1%);clip-path:inset(20% 0 40% 0)}24%{transform:none;clip-path:inset(60% 0 5% 0);filter:invert(1)}32%{clip-path:inset(0 0 0 0);filter:none}40%{transform:translate(-2%,0);filter:hue-rotate(-60deg)}48%,100%{transform:none;filter:none}}
+.ca-card.app-encre .ca-recto{-webkit-mask:radial-gradient(circle,#000 30%,transparent 34%,#000 38%,transparent 42%,#000 47%) center/320% 320% no-repeat;mask:radial-gradient(circle,#000 30%,transparent 34%,#000 38%,transparent 42%,#000 47%) center/320% 320% no-repeat;animation:appEnc 1.6s ease-out both}
+@keyframes appEnc{from{-webkit-mask-size:0% 0%;mask-size:0% 0%}to{-webkit-mask-size:320% 320%;mask-size:320% 320%}}
+.ca-card.app-braise .ca-recto{animation:appBr 1.8s ease-out both}
+@keyframes appBr{0%{filter:brightness(0) sepia(1) saturate(8);opacity:.2}40%{filter:brightness(2.2) sepia(1) saturate(6) hue-rotate(-25deg);opacity:1}100%{filter:none}}
+.ca-card.app-fondu .ca-recto{animation:appFo 1.2s ease-out both}
+@keyframes appFo{from{opacity:0;transform:scale(.92);filter:blur(6px)}}
+/* ---- verso ---- */
+.ca-dos{position:absolute;inset:0;display:grid;place-items:center;background:var(--dos)}
+.ca-dos .s{width:30%;aspect-ratio:430/570;color:var(--dosc)}
+.ca-dos .c{position:absolute;inset:5%;border:1px solid color-mix(in srgb,var(--dosc) 35%,transparent)}
+.ca-dos p{position:absolute;bottom:8%;margin:0;left:0;right:0;text-align:center;font:400 2.8cqw "Michroma",sans-serif;letter-spacing:.3em;color:var(--dosc)}
+.ca-dos.motif{background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 3cqw,transparent 3cqw 6cqw),var(--dos)}
+/* ---- réglages ---- */
+.ca-reg{background:rgba(8,8,12,.94);border-left:1px solid rgba(255,255,255,.08);padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px 16px;box-sizing:border-box}
+.ca-g{margin:0 0 16px}
+.ca-g>p{margin:0 0 7px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;color:rgba(241,235,224,.6)}
+.ca-ch{display:flex;flex-wrap:wrap;gap:6px}
+.ca-ch button{min-height:36px;padding:7px 10px;font:600 12px "Lexend",sans-serif;color:rgba(241,235,224,.8);background:transparent;border:1px solid rgba(241,235,224,.2);cursor:pointer}
+.ca-ch button.on{color:#0b0b0f;background:#c9a7ff;border-color:#c9a7ff}
+.ca-sw button{width:36px;height:36px;padding:0;border:2px solid transparent;background:var(--c)}.ca-sw button.on{border-color:#fff;background:var(--c)}
+.ca-reg input[type=text]{width:100%;box-sizing:border-box;min-height:40px;padding:8px 10px;font:400 16px "Lexend",sans-serif;color:#f1ebe0;background:rgba(255,255,255,.04);border:1px solid rgba(241,235,224,.2);margin-bottom:6px}
+.ca-note{font-size:12px;line-height:1.5;color:rgba(241,235,224,.55);margin:16px 0 0}
+@media (max-width:820px){.ca{grid-template-columns:1fr}.ca-scene{position:relative;height:auto;min-height:0;padding-top:calc(64px + env(safe-area-inset-top,0px));padding-bottom:20px}.ca-reg{border-left:0;border-top:1px solid rgba(255,255,255,.08)}.ca-card{width:min(250px,62vw)}}
+@media (prefers-reduced-motion:reduce){.ca-card .ca-recto{animation:none!important}}
 </style>
-<div class="ct-wrap">
-  <div class="ct-top"><button type="button" class="ct-btn" data-aller="">‹ PROTOTYPES</button><span class="ct-k">P03 · LA CARTE</span></div>
-  <div class="ct-seg" id="ct-sujet"><button type="button" data-v="oeuvre" class="on">UNE ŒUVRE</button><button type="button" data-v="perso">UN PERSONNAGE</button></div>
-  <div class="ct-seg" id="ct-fini"><button type="button" data-v="" class="on">COMMUNE</button><button type="button" data-v="rare">RARE</button><button type="button" data-v="holo">HOLO</button><button type="button" data-v="bichro">BICHROMIE</button></div>
-  <div class="ct-scene"><div class="ct-card" id="ct-card">
-    <div class="ct-face ct-recto" id="ct-recto"></div>
-    <div class="ct-face ct-verso"><div class="ct-dos"><span class="cadre"></span><span class="s" id="ct-dos-s"></span><p>STATION NEXUS</p></div></div>
-    <div class="ct-holo ct-face" aria-hidden="true"></div>
-  </div></div>
-  <div class="ct-seg"><button type="button" id="ct-flip">RETOURNER</button></div>
-  <p class="ct-aide">Incline la carte avec le doigt ou la souris : le reflet suit. Touche « Retourner » pour voir le dos. L'image est une place pour l'illustration de l'artiste (aucun dessin d'IA) : ici, le kanji de l'œuvre la remplace.</p>
+<div class="ca">
+  <div class="ca-scene">
+    <div class="ca-top"><button type="button" class="ca-b" data-aller="">‹ PROTOTYPES</button><span class="ca-k">P03 · ATELIER DE CARTE</span></div>
+    <div class="ca-stage">
+      <canvas id="ca-fx" aria-hidden="true"></canvas>
+      <div class="ca-card" id="ca-card">
+        <div class="ca-face ca-recto" id="ca-recto"></div>
+        <div class="ca-face ca-verso" id="ca-verso"></div>
+      </div>
+    </div>
+    <div class="ca-ch"><button type="button" class="ca-b" id="ca-flip">RETOURNER</button><button type="button" class="ca-b" id="ca-rejouer">REJOUER L'APPARITION</button></div>
+  </div>
+  <div class="ca-reg" id="ca-reg"></div>
 </div>
 <script>
 (() => {
-const $ = (id) => document.getElementById(id), card = $("ct-card");
+const $ = (id) => document.getElementById(id), card = $("ca-card");
 const SUJETS = {
-  oeuvre: { nom: "Born X Burn", code: "SN-001", a: "#e2453a", kanji: "炎", type: ["ŒUVRE · BD", "TOME 1"], txt: "« L'image de l'œuvre viendra ici. » Une carte par œuvre : celle qu'on reçoit en l'achetant.", stats: [["CHAPITRES", "12"], ["SORTIE", "2026"], ["MONDE", "USF"]], tirage: "N° 0042 / 500" },
-  perso: { nom: "Sayuri Tesla", code: "ÉQ-01", a: "#e2453a", kanji: "守", type: ["PERSONNAGE · ÉQUIPE NEXUS", "SÉCURITÉ"], txt: "Brève, précise, protectrice. Elle dit toujours bonjour d'abord.", stats: [["DOMAINE", "TOUR"], ["SŒUR", "REI"], ["VOIX", "TU"]], tirage: "N° 0007 / 200" },
+  oeuvre: { nom: "Born X Burn", type: "Œuvre · BD", sous: "Tome 1", eff: "La carte qu'on reçoit en achetant l'œuvre. Son image : l'illustration de l'artiste.", stats: [["Chap.", "12"], ["Année", "2026"], ["Monde", "USF"]], kanji: "炎" },
+  perso: { nom: "Sayuri Tesla", type: "Personnage · Équipe", sous: "Sécurité", eff: "Brève, précise, protectrice. Elle dit toujours bonjour d'abord.", stats: [["Domaine", "Tour"], ["Sœur", "Rei"], ["Voix", "Tu"]], kanji: "守" },
+  titre: { nom: "Ligne 13", type: "Titre · Album", sous: "Piste 02", eff: "« Le rythme vient du bruit des rails. » Une carte par titre : la toucher lance la musique.", stats: [["Durée", "3:42"], ["BPM", "92"], ["Album", "Néons"]], kanji: "音" },
 };
-let sujet = "oeuvre", fini = "";
-const bc = Array.from({ length: 22 }, () => "<i></i>").join("");
-function rendre() {
-  const S = SUJETS[sujet]; card.style.setProperty("--a", S.a);
-  card.className = "ct-card " + fini;
-  $("ct-recto").innerHTML = `<div class="ct-tete"><span>${S.nom}</span><small>${S.code}</small></div>
-    <div class="ct-art"><b>${S.kanji}</b><span>CALQUE · IMAGE DE L'ARTISTE</span></div>
-    <div class="ct-type"><span>${S.type[0]}</span><span>${S.type[1]}</span></div>
-    <p class="ct-txt"></p>
-    <div class="ct-stats">${S.stats.map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join("")}</div>
-    <div class="ct-pied"><span>${S.tirage}</span><span class="bc">${bc}</span><span class="ct-sceau">${bunnySvg({ body: "currentColor" })}</span></div>`;
-  $("ct-recto").querySelector(".ct-txt").textContent = S.txt;
+const O = { sujet: "oeuvre", cadre: "nexus", mp: "fenetre", fin: "prism", flare: "paillettes", app: "balayage", rar: "rare", acc: "#e2453a", acc2: "#7fe0d6", dos: "sceau", pop: false, nom: "", eff: "" };
+const CHOIX = [
+  ["sujet", "CE QUE MONTRE LA CARTE", [["oeuvre", "Une œuvre"], ["perso", "Un personnage"], ["titre", "Un titre de musique"]]],
+  ["cadre", "LE CADRE", [["nexus", "Nexus"], ["neon", "Néon"], ["gothique", "Gothique"], ["minimal", "Minimal"], ["labo", "Labo"], ["arcade", "Arcade"]]],
+  ["mp", "L'IMAGE", [["fenetre", "Dans sa fenêtre"], ["pleine", "Pleine carte"], ["ronde", "Ronde"]]],
+  ["fin", "LA FINITION (LA SURFACE)", [["", "Aucune"], ["foil", "Foil"], ["prism", "Prisme"], ["grave", "Gravée"], ["or", "Or"], ["encre", "Encre"], ["paillettes", "Paillettes"]]],
+  ["flare", "LES EFFETS AUTOUR", [["", "Aucun"], ["paillettes", "Paillettes"], ["poussiere", "Poussière d'étoiles"], ["eclairs", "Éclairs"], ["braise", "Braises"]]],
+  ["app", "L'APPARITION", [["balayage", "Balayage"], ["glitch", "Glitch"], ["encre", "Encre"], ["braise", "Braise"], ["fondu", "Fondu"]]],
+  ["rar", "LA RARETÉ", [["commune", "Commune"], ["rare", "Rare"], ["epique", "Épique"], ["legendaire", "Légendaire"], ["unique", "Unique (1/1)"]]],
+  ["dos", "LE DOS", [["sceau", "Sceau Bunny"], ["motif", "Motif"], ["sobre", "Sobre"]]],
+];
+const RAR = { commune: ["COMMUNE", 2000], rare: ["RARE", 500], epique: ["ÉPIQUE", 150], legendaire: ["LÉGENDAIRE", 25], unique: ["UNIQUE", 1] };
+const COULEURS = [["#e2453a", "#7fe0d6"], ["#c9a7ff", "#ffd58a"], ["#3b8fd9", "#ff8fb1"], ["#d9773b", "#9ff0c8"], ["#e8e2d6", "#e2453a"], ["#38d68a", "#c9a7ff"]];
+
+// l'image abstraite : des formes de lumière, jamais un dessin (l'image de l'artiste la remplacera)
+function artCanvas(w, h) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+  let s = 7; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, "#0b0b10"); bg.addColorStop(1, O.acc); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 9; i++) { const x = r() * w, y = r() * h, rr = (.15 + r() * .45) * w, gr = g.createRadialGradient(x, y, 0, x, y, rr); const col = i % 2 ? O.acc2 : O.acc; gr.addColorStop(0, col + "aa"); gr.addColorStop(1, col + "00"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  g.globalCompositeOperation = "source-over"; g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = 1;
+  for (let i = 0; i < 14; i++) { g.beginPath(); g.arc(w * .5, h * .55, (i + 1) * w * .06, 0, Math.PI * 2); g.stroke(); }
+  g.fillStyle = "rgba(255,255,255,.9)"; g.font = `${Math.round(w * .42)}px serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(SUJETS[O.sujet].kanji, w / 2, h * .52);
+  return c;
 }
-$("ct-dos-s").innerHTML = bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.25)", visor: "#0b0b0f", eyes: "currentColor" });
-const seg = (id, f) => $(id).querySelectorAll("button").forEach((b) => (b.onclick = () => { $(id).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); f(b.dataset.v); rendre(); }));
-seg("ct-sujet", (v) => (sujet = v)); seg("ct-fini", (v) => (fini = v));
-let tourne = false;
-$("ct-flip").onclick = () => { tourne = !tourne; card.classList.toggle("tourne", tourne); };
-// l'inclinaison : le doigt ou la souris penchent la carte, le reflet suit
-const incliner = (x, y) => { const r = card.getBoundingClientRect(); const px = Math.max(0, Math.min(1, (x - r.left) / r.width)), py = Math.max(0, Math.min(1, (y - r.top) / r.height));
-  card.style.setProperty("--ry", `${(px - .5) * 30}deg`); card.style.setProperty("--rx", `${(.5 - py) * 24}deg`); card.style.setProperty("--mx", `${px * 100}%`); card.style.setProperty("--my", `${py * 100}%`); };
+const bc = "<i></i>".repeat(18);
+function rendre(rejouer = true) {
+  const S = SUJETS[O.sujet], R = RAR[O.rar];
+  card.style.setProperty("--a", O.acc); card.style.setProperty("--a2", O.acc2);
+  card.classList.toggle("pop", O.pop);
+  const rec = $("ca-recto"); rec.className = `ca-face ca-recto cadre-${O.cadre} mp-${O.mp}${O.fin ? " fin-" + O.fin : ""}`;
+  const num = O.rar === "unique" ? "1 / 1" : `N° ${String(Math.min(42, R[1])).padStart(4, "0")} / ${R[1]}`;
+  rec.innerHTML = `<div class="ca-art"><span class="lab">CALQUE · IMAGE DE L'ARTISTE</span></div>
+    ${O.pop ? `<div class="ca-popz"><div class="ca-pop">CALQUE DÉTOURÉ<br>(il sort du cadre)</div></div>` : ""}
+    <div class="ca-txt t1"><span class="ca-nom"></span><span class="ca-type"></span></div>
+    <div class="ca-txt t2"><span class="nm"></span><span class="sous"></span></div>
+    <div class="ca-txt t3"><p class="ca-eff"></p></div>
+    <div class="ca-txt t4"><div class="ca-stats">${S.stats.map(([k, v]) => `<span>${k.toUpperCase()}<b>${v}</b></span>`).join("")}</div></div>
+    <div class="ca-txt t5"><span class="ca-num">${num}</span><span class="ca-rar">${R[0]}</span><span class="ca-bc">${bc}</span><span class="ca-sceau">${bunnySvg({ body: "currentColor" })}</span></div>
+    <div class="ca-fin" aria-hidden="true"></div>`;
+  const nom = O.nom || S.nom;
+  rec.querySelector(".ca-nom").textContent = nom; rec.querySelector(".ca-type").textContent = S.type;
+  rec.querySelector(".nm").textContent = ["nexus", "gothique", "minimal"].includes(O.cadre) ? S.type : nom;
+  rec.querySelector(".sous").textContent = S.sous;
+  rec.querySelector(".ca-eff").textContent = O.eff || S.eff;
+  rec.querySelector(".ca-art").prepend(artCanvas(420, 560));
+  const fond = { sceau: ["#0b0b0f", O.acc], motif: ["#101014", O.acc2], sobre: ["#ece7dd", "#141414"] }[O.dos];
+  $("ca-verso").innerHTML = `<div class="ca-dos${O.dos === "motif" ? " motif" : ""}" style="--dos:${fond[0]};--dosc:${fond[1]}"><span class="c"></span><span class="s">${O.dos === "sobre" ? "" : bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.25)", visor: fond[0], eyes: "currentColor" })}</span><p>STATION NEXUS</p></div>`;
+  if (rejouer) apparaitre();
+}
+function apparaitre() { ["balayage", "glitch", "encre", "braise", "fondu"].forEach((a) => card.classList.remove("app-" + a)); void card.offsetWidth; card.classList.add("app-" + O.app); }
+
+const reg = $("ca-reg");
+reg.innerHTML = `<div class="ca-g"><p>LE NOM ET LE TEXTE</p><input type="text" id="ca-nom" placeholder="Nom (sinon celui de l'exemple)" maxlength="28"><input type="text" id="ca-eff" placeholder="Texte de la carte" maxlength="140"></div>`
+  + CHOIX.map(([k, l, opts]) => `<div class="ca-g"><p>${l}</p><div class="ca-ch" data-k="${k}">${opts.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join("")}</div></div>`).join("")
+  + `<div class="ca-g"><p>LES COULEURS</p><div class="ca-ch ca-sw" id="ca-sw">${COULEURS.map(([a, b], i) => `<button type="button" data-i="${i}" style="--c:linear-gradient(135deg,${a} 50%,${b} 50%)" aria-label="Couleurs ${i + 1}"></button>`).join("")}</div></div>
+  <div class="ca-g"><p>LE RELIEF</p><div class="ca-ch"><button type="button" id="ca-popb">Le personnage sort du cadre</button></div></div>
+  <p class="ca-note">Tout ce qui est figuratif viendra des images de l'artiste : ici, des formes de lumière et un kanji les remplacent. Incline la carte avec le doigt, les finitions suivent la lumière. Double-touche pour la retourner.</p>`;
+const marquer = () => { reg.querySelectorAll(".ca-ch[data-k]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === O[g.dataset.k]))); reg.querySelectorAll("#ca-sw button").forEach((b) => b.classList.toggle("on", COULEURS[+b.dataset.i][0] === O.acc)); $("ca-popb").classList.toggle("on", O.pop); };
+reg.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const g = b.closest(".ca-ch[data-k]");
+  if (g) { O[g.dataset.k] = b.dataset.v; if (g.dataset.k === "dos") { rendre(false); card.classList.add("tourne"); } else { card.classList.remove("tourne"); rendre(); } }
+  else if (b.dataset.i != null) { [O.acc, O.acc2] = COULEURS[+b.dataset.i]; rendre(); }
+  else if (b.id === "ca-popb") { O.pop = !O.pop; rendre(false); }
+  marquer();
+});
+$("ca-nom").oninput = (e) => { O.nom = e.target.value; rendre(false); };
+$("ca-eff").oninput = (e) => { O.eff = e.target.value; rendre(false); };
+$("ca-flip").onclick = () => card.classList.toggle("tourne");
+$("ca-rejouer").onclick = () => { card.classList.remove("tourne"); apparaitre(); };
+
+const incliner = (x, y) => { const r = card.getBoundingClientRect(), px = Math.max(0, Math.min(1, (x - r.left) / r.width)), py = Math.max(0, Math.min(1, (y - r.top) / r.height));
+  card.style.setProperty("--ry", `${(px - .5) * 34}deg`); card.style.setProperty("--rx", `${(.5 - py) * 26}deg`); card.style.setProperty("--mx", `${px * 100}%`); card.style.setProperty("--my", `${py * 100}%`); };
 const repos = () => { card.classList.remove("vif"); card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); };
 card.addEventListener("pointermove", (e) => { card.classList.add("vif"); incliner(e.clientX, e.clientY); });
 card.addEventListener("pointerdown", (e) => { try { card.setPointerCapture(e.pointerId); } catch (_) {} card.classList.add("vif"); incliner(e.clientX, e.clientY); });
-card.addEventListener("pointerup", repos); card.addEventListener("pointerleave", repos);
-let t0 = 0; card.addEventListener("click", () => { const n = Date.now(); if (n - t0 < 320) $("ct-flip").click(); t0 = n; });
-rendre();
-(window.PROTO = window.PROTO || {}).p03 = { open() { $("p03").classList.add("on"); }, close() { $("p03").classList.remove("on"); } };
+card.addEventListener("pointerup", repos); card.addEventListener("pointercancel", repos); card.addEventListener("pointerleave", repos);
+let t0 = 0; card.addEventListener("click", () => { const n = Date.now(); if (n - t0 < 320) card.classList.toggle("tourne"); t0 = n; });
+
+// les effets autour de la carte
+const fx = $("ca-fx"), g = fx.getContext("2d"); let FW = 0, FH = 0, raf = 0;
+const P = Array.from({ length: 70 }, () => ({ a: Math.random() * Math.PI * 2, d: .5 + Math.random() * .6, v: .2 + Math.random() * .8, s: Math.random(), y: Math.random() }));
+function boucle(now) {
+  raf = requestAnimationFrame(boucle);
+  const R = Math.min(2, devicePixelRatio || 1), w = fx.clientWidth, h = fx.clientHeight;
+  if (w !== FW || h !== FH) { FW = w; FH = h; fx.width = w * R; fx.height = h * R; g.setTransform(R, 0, 0, R, 0, 0); }
+  g.clearRect(0, 0, w, h); if (!O.flare) return;
+  const t = now / 1000, cx = w / 2, cy = h / 2, cw = card.offsetWidth / 2, ch = card.offsetHeight / 2;
+  g.globalCompositeOperation = "lighter";
+  if (O.flare === "paillettes" || O.flare === "poussiere") {
+    P.forEach((p, i) => { const ang = p.a + t * p.v * (O.flare === "poussiere" ? .5 : .2), rx = cw * (1.05 + p.d * .5), ry = ch * (1.02 + p.d * .35);
+      const x = cx + Math.cos(ang) * rx, y = cy + Math.sin(ang) * ry, tw = .5 + .5 * Math.sin(t * 4 + i);
+      const col = O.flare === "poussiere" ? [O.acc, O.acc2, "#ffffff", "#ffd58a"][i % 4] : "#ffffff";
+      g.globalAlpha = tw * .85; g.fillStyle = col; const s = O.flare === "poussiere" ? 1.5 + p.s * 2.5 : 1 + p.s * 1.6;
+      g.beginPath(); g.moveTo(x, y - s * 2); g.lineTo(x + s * .5, y - s * .5); g.lineTo(x + s * 2, y); g.lineTo(x + s * .5, y + s * .5); g.lineTo(x, y + s * 2); g.lineTo(x - s * .5, y + s * .5); g.lineTo(x - s * 2, y); g.lineTo(x - s * .5, y - s * .5); g.fill(); });
+  }
+  if (O.flare === "eclairs") {
+    g.strokeStyle = O.acc2; g.shadowColor = O.acc2; g.shadowBlur = 12; g.lineWidth = 1.6;
+    for (let k = 0; k < 4; k++) { if (Math.sin(t * 7 + k * 2) < .3) continue; g.globalAlpha = .9; g.beginPath();
+      for (let i = 0; i <= 9; i++) { const u = i / 9; let x, y;
+        if (k === 0) { x = cx - cw + u * cw * 2; y = cy - ch - 6; } else if (k === 1) { x = cx + cw + 6; y = cy - ch + u * ch * 2; } else if (k === 2) { x = cx + cw - u * cw * 2; y = cy + ch + 6; } else { x = cx - cw - 6; y = cy + ch - u * ch * 2; }
+        x += (Math.random() - .5) * 14; y += (Math.random() - .5) * 14; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    g.shadowBlur = 0;
+  }
+  if (O.flare === "braise") {
+    P.forEach((p, i) => { p.y -= .0025 * p.v; if (p.y < 0) { p.y = 1; p.s = Math.random(); }
+      const x = cx + (p.s - .5) * cw * 2.4 + Math.sin(t * 2 + i) * 6, y = cy + ch + 10 - (1 - p.y) * ch * 2.6;
+      g.globalAlpha = p.y * .9; g.fillStyle = i % 3 ? "#ff9a3c" : "#ffd58a"; g.beginPath(); g.arc(x, y, 1 + p.s * 2, 0, 7); g.fill(); });
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+}
+rendre(false); marquer();
+(window.PROTO = window.PROTO || {}).p03 = {
+  open() { $("p03").classList.add("on"); $("p03").scrollTop = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(boucle); setTimeout(apparaitre, 200); },
+  close() { $("p03").classList.remove("on"); cancelAnimationFrame(raf); },
+};
 })();
 </script>
 </section>

@@ -1,13 +1,14 @@
 <title>Prototypes Nexus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Lexend:wght@300;400;600&family=JetBrains+Mono:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Lexend:wght@300;400;600&family=JetBrains+Mono:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@500;700&family=Silkscreen&display=swap">
 <style>
 :root{--bg:#050608;--ink:#f1ebe0;--mute:rgba(241,235,224,.62);--acc:#4fb6e8;color-scheme:dark}
-html,body{background:var(--bg);color:var(--ink);margin:0;height:100%;overflow:hidden;font-family:"Lexend",system-ui,sans-serif}
+html,body{background:var(--bg);color:var(--ink);margin:0;min-height:100%;font-family:"Lexend",system-ui,sans-serif}
+body.proto-ouvert{overflow:hidden}
 button{font:inherit;color:inherit}
 /* ---- le hub des prototypes ---- */
-#hub{position:fixed;inset:0;overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 40px max(18px,env(safe-area-inset-left,0px))}
+#hub{position:relative;padding:calc(28px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 60px max(18px,env(safe-area-inset-left,0px))}
 #hub .k{font:700 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.22em;color:#e2453a;margin:0}
 #hub h1{font:400 clamp(26px,6vw,44px)/1.1 "Michroma",sans-serif;margin:8px 0 10px;letter-spacing:.04em}
 #hub .lead{max-width:60ch;color:var(--mute);line-height:1.6;margin:0 0 26px}

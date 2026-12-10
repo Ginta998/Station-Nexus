@@ -9,7 +9,8 @@
     document.getElementById("hub").style.display = P[h] ? "none" : "block";
     if (P[h] && actif !== h) P[h].open();
     actif = P[h] ? h : null;
-    if (!actif) document.getElementById("hub").scrollTop = 0;
+    document.body.classList.toggle("proto-ouvert", !!actif);
+    if (!actif) window.scrollTo(0, 0);
   };
   window.aller = (h) => { try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (_) { /* rien */ } montrer(h); };
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-aller]"); if (b) { e.preventDefault(); window.aller(b.dataset.aller); } });
