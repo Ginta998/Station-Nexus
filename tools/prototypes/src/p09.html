@@ -28,6 +28,17 @@
 .bx-go{min-height:42px;padding:10px 14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#0c0b0a;background:#e8c76a;border:0;cursor:pointer;white-space:nowrap}
 .bx-go.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.35)}
 .bx-toast{position:absolute;z-index:60;left:50%;top:44%;translate:-50% 0;max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0c0b0a;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}.bx-toast.on{opacity:1}
+/* lecteur, étagère */
+.bx-lect{position:absolute;inset:0;z-index:35;display:none;flex-direction:column;background:rgba(10,9,8,.96)}
+.bx-lect.on{display:flex;animation:bxUp .35s both}
+.lc-page{flex:1;min-height:0;overflow-y:auto;margin:10px auto 0;width:min(92%,560px);padding:28px clamp(20px,6vw,44px);box-sizing:border-box;background:#f3ecdd;color:#2b2722;box-shadow:0 20px 50px rgba(0,0,0,.6);font:400 17px/1.65 "Cormorant Garamond",serif}
+.lc-page h3{margin:0 0 14px;font:600 clamp(26px,7vw,34px) "Cormorant Garamond",serif}
+.lc-k{margin:0 0 8px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.18em;color:#8a6a22}
+.lc-acces{flex:none;margin-top:auto;background:#1b1916;color:#f1ebe0;font-family:"Lexend",sans-serif;font-size:15px}
+.lc-acces h3{font-family:"Michroma",sans-serif;font-size:18px}
+.lc-bas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px}
+.et-scene{background:radial-gradient(ellipse at 50% 30%,#2e2922,#0e0d0b 75%)}
+.bx-seg button{padding:8px 8px}
 /* ---- un pavé : six faces, la lumière peinte selon leur orientation ---- */
 .c3,.c3 *{transform-style:preserve-3d}
 .c3{position:absolute;left:0;top:0;width:0;height:0}
@@ -61,7 +72,7 @@
 .tr span{width:76%;padding:4% 0;text-align:center;font:600 calc(var(--u) * .03)/1.3 "Cormorant Garamond",serif;border:1px solid currentColor}
 .tome{cursor:pointer;transition:transform .75s cubic-bezier(.2,.9,.3,1.05)}
 </style>
-<div class="bx-top"><button type="button" class="bx-b" data-aller="">‹ PROTOTYPES</button><div class="bx-seg" id="bx-seg"><button type="button" class="on" data-v="caps">LA CAPSULE</button><button type="button" data-v="tomes">LE COFFRET À TOMES</button></div></div>
+<div class="bx-top"><button type="button" class="bx-b" data-aller="">‹ PROTOTYPES</button><div class="bx-seg" id="bx-seg"><button type="button" class="on" data-v="caps">CAPSULE</button><button type="button" data-v="tomes">COFFRETS</button><button type="button" data-v="etagere">ÉTAGÈRE</button></div></div>
 <div class="bx-zone" id="bx-zone"></div>
 <div class="bx-toast" id="bx-toast"></div>
 <script>
@@ -90,12 +101,12 @@ const glisse = (sc) => sc._glisse && performance.now() - sc._glisse < 250;
 
 // ===================== la Capsule =====================
 const OBJ = {
-  bo: { t: "La bande originale", im: "alb-indigo.webp", dit: "14 titres sur vinyle, et l'album entier dans le lecteur de la Station." },
-  serie: { t: "La série", im: "konett-dortoir-lune.webp", dit: "12 épisodes, en cassette : le lecteur d'épisodes s'ouvre dans la Station." },
+  bo: { t: "La bande originale", im: "up-2a0f0cb1.webp", dit: "14 titres sur vinyle, et l'album entier dans le lecteur de la Station." },
+  serie: { t: "La série", im: "up-79a083c1.webp", dit: "12 épisodes, en cassette : le lecteur d'épisodes s'ouvre dans la Station." },
   bd: { t: "La BD", im: "up-66e60c16.webp", dit: "Le tome 1, relié. Il se lit aussi planche par planche dans la Station." },
-  film: { t: "Le film", im: "nocturne-052.webp", dit: "1 h 32, dans son boîtier. Il s'ouvre au cinéma de la Station." },
+  film: { t: "Le film", im: "up-de74c563.webp", dit: "1 h 32, dans son boîtier. Il s'ouvre au cinéma de la Station." },
   livret: { t: "Le livret", im: "up-8e7ec7a8.webp", dit: "16 pages : les personnages, l'univers, la fabrication." },
-  deck: { t: "Les cartes", im: "nocturne-009.webp", dit: "Les 8 personnages du guichet, dans leur boîte de cartes." },
+  deck: { t: "Les cartes", im: "up-9ad2742a.webp", dit: "Les 8 personnages du guichet, dans leur boîte de cartes." },
   mot: { t: "Le mot de l'artiste", im: "", dit: "Une carte écrite à la main, glissée dans chaque Capsule." },
 };
 const MODS = [["fourreau", "Fourreau"], ["decoupe", "Découpe"], ["portes", "Deux portes"], ["tiroir", "Tiroir"], ["mailer", "Expédition"], ["vitrine", "Vitrine"]];
@@ -139,8 +150,8 @@ function capsule() {
   if (modele === "fourreau") {
     h += charn(lid({ s: "--c:#5b2a86;background-image:linear-gradient(135deg,#6a2f9c,#3a1a55)", h: `<span class="imp" style="justify-content:center;align-items:center;color:#e9cc7a"><b>S.A.M</b></span>` }, null, { c: "grain", s: "--c:#4a2272" }));
     const L = W * .62, e = 3, hh = H + tL + 8;
-    const art = { s: `background-image:url(${I("ville-minuit.webp")})`, h: titre("", "FOURREAU · S.A.M") }, bord = { s: "--c:#0e0d10" };
-    h += `<div class="c3 mv" id="cs-four" style="transform:translate3d(${-W * .12}px,0,0)">${cube(L, hh, D + 14, 0, -hh / 2 + 1, 0, { to: art, fr: { s: `background-image:url(${I("ville-minuit.webp")});background-position:center 80%` }, le: "non", ri: "non", bk: bord, bo: bord }, bord)}</div>`;
+    const art = { s: `background-image:url(${I("up-87dbbcd6.webp")})`, h: titre("", "FOURREAU · S.A.M") }, bord = { s: "--c:#0e0d10" };
+    h += `<div class="c3 mv" id="cs-four" style="transform:translate3d(${-W * .12}px,0,0)">${cube(L, hh, D + 14, 0, -hh / 2 + 1, 0, { to: art, fr: { s: `background-image:url(${I("up-87dbbcd6.webp")});background-position:center 30%` }, le: "non", ri: "non", bk: bord, bo: bord }, bord)}</div>`;
   } else if (modele === "decoupe") {
     // l'ajour : la plaque noire découpée en vagues, le rouge du dessous dans les jours ; une ombre décalée donne l'épaisseur
     const vag = "M2 24a22 22 0 0 1 44 0M9 24a15 15 0 0 1 30 0M16 24a8 8 0 0 1 16 0M-22 12a22 22 0 0 1 44 0M-15 12a15 15 0 0 1 30 0M26 12a22 22 0 0 1 44 0M33 12a15 15 0 0 1 30 0";
@@ -150,17 +161,17 @@ function capsule() {
     h += charn(lid({ s: "--c:#b3261e" }, null, { c: "grain", s: "--c:#151517" }, dentelle + med));
   } else if (modele === "portes") {
     [-1, 1].forEach((s) => { const side = { c: "grain", s: "--c:#1a1712" };
-      const porte = cube(W / 2 + 2, tL, D + 4, -s * (W / 4 + 1), -tL / 2, 0, { to: { s: `background-image:url(${I("ville-minuit.webp")});background-size:200% 100%;background-position:${s < 0 ? "0" : "100%"} 50%` }, bo: { s: `--c:${ci}` } }, side);
+      const porte = cube(W / 2 + 2, tL, D + 4, -s * (W / 4 + 1), -tL / 2, 0, { to: { s: `background-image:url(${I("up-907dc8f1.webp")});background-size:200% auto;background-position:${s < 0 ? "0" : "100%"} 50%` }, bo: { s: `--c:${ci}` } }, side);
       const sceau = s > 0 ? `<div style="position:absolute;left:0;top:0;width:${.22 * u}px;height:${.22 * u}px;border-radius:50%;transform:translate3d(${-W / 2}px,${-tL - 3}px,0) translate(-50%,-50%) rotateX(90deg);background:radial-gradient(circle at 35% 30%,#d33a30,#8f1d17);box-shadow:0 2px 0 #5c120e;display:grid;place-items:center;font:400 ${.04 * u}px Michroma,sans-serif;color:#f6e9d8">S.A.M</div>` : "";
       h += `<div class="c3 mv" id="cs-p${s}" style="transform:translate3d(${s * W / 2}px,${-H}px,0)">${porte}${sceau}</div>`; });
   } else if (modele === "tiroir") {
     const L = W + 10, e = 4, hh = H + 10, noir = { c: "grain", s: "--c:#0e0e11" };
-    const top = { s: `background-image:linear-gradient(0deg,#0e0e11 30%,transparent 75%),url(${I("ville-minuit.webp")});background-size:cover`, h: titre("", "CAPSULE · S.A.M · TIROIR", false) };
+    const top = { s: `background-image:linear-gradient(0deg,#0e0e11 30%,transparent 75%),url(${I("up-8c21b88a.webp")});background-size:cover;background-position:center 30%`, h: titre("", "CAPSULE · S.A.M · TIROIR", false) };
     h += `<div class="c3 mv" id="cs-etui" style="transform:translate3d(2px,0,0)">${cube(L, hh, D + 12, 0, -hh / 2 + 2, 0, { to: top, ri: "non" }, noir)}</div>`;
     h += cube(.02 * u, .1 * u, .04 * u, W / 2 + .012 * u, -H * .55, 0, {}, { s: "--c:#e8c76a" });
   } else if (modele === "mailer") {
     const typo = { s: "--c:#121212;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 6px)", h: `<span style="position:absolute;inset:8% 7%;display:flex;flex-direction:column;justify-content:space-between"><b style="font:400 ${.12 * u}px/0.95 Anton,sans-serif;color:#f5e600">ON MEURT,<br>PUIS ON FAIT<br>LA QUEUE.</b><small style="align-self:flex-start;padding:.4em .7em;font:700 ${.03 * u}px 'JetBrains Mono',monospace;letter-spacing:.14em;background:#f5e600;color:#111">CAPSULE · S.A.M</small></span>` };
-    const dedans = { s: `background-image:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),url(${I("ville-minuit.webp")})`, h: `<span style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:400 ${.1 * u}px/1 Anton,sans-serif;color:#fff">BIENVENUE<br>AU GUICHET.</span>` };
+    const dedans = { s: `background-image:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),url(${I("up-39ed071d.webp")});background-size:cover;background-position:center`, h: `<span style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:400 ${.1 * u}px/1 Anton,sans-serif;color:#fff">BIENVENUE<br>AU GUICHET.</span>` };
     const rabat = cube(W + 6, H * .78, 3, 0, H * .39 - tL, D + 4, { fr: { s: "--c:#121212", h: `<span style="position:absolute;inset:0;display:flex;align-items:center;padding:0 5%;font:400 ${.05 * u}px Anton,sans-serif;color:#f5e600">S.A.M · CAPSULE · OUVRIR ICI ›</span>` } }, { s: "--c:#121212" });
     h += charn(lid(typo, dedans, { c: "grain", s: "--c:#121212" }, rabat));
   } else {
@@ -205,64 +216,154 @@ function vueCaps() {
   });
 }
 
-// ===================== le coffret à tomes =====================
+// ===================== les coffrets à tomes =====================
 const TONES = ["#efe9dc", "#e4ddcd", "#d5cfc2", "#bdb8ae", "#9c9890", "#6f6c66", "#2e2d2b"], R = ["I", "II", "III", "IV", "V", "VI"];
 const CH = ["Le guichet", "La file", "Le formulaire", "Le tampon", "L'appel", "Le dossier perdu", "La fermeture", "Le retour", "La sortie", "Le dernier jour", "L'aube", "Fin"];
-let T7 = null;
-function tomes() {
-  const sc = $("bx-sc"), u = Math.min(sc.clientWidth * .62, sc.clientHeight * .9, 440), W = 1.5 * u * .62, H = 1.08 * u * .62, D = .44 * u * .62, t = .04 * u * .62, n = 6;
-  const toile = { c: "grain", s: "--c:#1d1b18" }, ivoire = { c: "grain", s: "--c:#f1ece1" };
-  let h = `<div class="ombre mv" id="ct-ombre" style="width:${W * 1.3}px;height:${D * 2.2}px;transform:translate(-50%,-50%) rotateX(90deg) translateZ(-1px)"></div>`;
-  h += cube(W, H, t, 0, -H / 2, -D / 2 + t / 2, { fr: ivoire }, toile);
-  h += cube(W, t, D, 0, -t / 2, 0, { to: ivoire }, toile);
-  h += cube(W, t, D, 0, -H + t / 2, 0, { bo: ivoire }, toile);
-  h += cube(t, H - 2 * t, D, -W / 2 + t / 2, -H / 2, 0, { ri: ivoire }, toile);
-  h += cube(t, H - 2 * t, D, W / 2 - t / 2, -H / 2, 0, { le: ivoire }, toile);
-  // le filet doré sur le chant
-  [-H + 2, -2].forEach((y) => { h += `<div style="position:absolute;left:0;top:0;width:${W}px;height:2px;transform:translate3d(0,${y}px,${D / 2 + 1}px) translate(-50%,-50%);background:linear-gradient(90deg,#8a6a22,#f3dc8e,#8a6a22)"></div>`; });
+const KAN = ["核", "列", "印", "門", "夜", "魂"], VIF = ["#e2453a", "#e8c76a", "#7fe0d6", "#7a4fc4", "#22a7a0", "#f1ebe0"];
+// cinq coffrets : chacun sa matière, ses tranches et sa façon de s'ouvrir
+const CMODS = {
+  toile: { l: "Toile et rabat", art: "up-66e60c16.webp", ouv: "rabat", dit: "Toile sombre, filet doré, l'illustration en rabat qui se lève." },
+  livre: { l: "Livre-coffret", art: "up-63e7b8a7.webp", ouv: "livre", dit: "Il s'ouvre comme un livre ; les tranches forment une seule image." },
+  etui: { l: "Étui ouvert", art: "up-79a7814c.webp", ouv: "etui", dit: "Pas de couvercle : les tranches se montrent, on tire un tome." },
+  laque: { l: "Laque", art: "estampe-006.webp", ouv: "coulisse", dit: "Laque noire, intérieur rouge ; le panneau coulisse vers le haut." },
+  verre: { l: "Verre", art: "up-8086e722.webp", ouv: "vitre", dit: "Une vitrine : les tomes se voient, la vitre s'avance et se lève." },
+};
+let cmod = "toile", T7 = null;
+const VERROU = 4; // à partir du tome V : il faut l'acheter
+function coffretHTML(u, m, id = "ct") {
+  const M = CMODS[m], W = .93 * u, H = .67 * u, D = .27 * u, t = .025 * u, n = 6, art = I(M.art);
+  const S = {
+    toile: { ext: { c: "grain", s: "--c:#1d1b18" }, int: { c: "grain", s: "--c:#f1ece1" } },
+    livre: { ext: { s: `background-image:url(${art});background-size:cover` }, int: { s: "--c:#101012" } },
+    etui: { ext: { s: `background-image:url(${art});background-size:cover;background-position:center` }, int: { s: "--c:#0d0d0f" } },
+    laque: { ext: { s: "--c:#0b0a0a;background-image:linear-gradient(135deg,rgba(255,255,255,.14),transparent 30%,transparent 70%,rgba(255,255,255,.06))" }, int: { s: "--c:#8f1d17" } },
+    verre: { ext: { c: "verre" }, int: { c: "verre" } },
+  }[m];
+  const { ext, int } = S;
+  let h = `<div class="ombre mv" id="${id}-ombre" style="width:${W * 1.3}px;height:${D * 2.4}px;transform:translate(-50%,-50%) rotateX(90deg) translateZ(-1px)"></div>`;
+  if (m === "verre") h += cube(W + 10, .04 * u, D + 10, 0, -.02 * u, 0, {}, { s: "--c:#0d0d0f" });
+  const y0 = m === "verre" ? -.04 * u : 0;
+  h += cube(W, H, t, 0, y0 - H / 2, -D / 2 + t / 2, { fr: int }, ext);
+  h += cube(W, t, D, 0, y0 - t / 2, 0, { to: int }, ext);
+  h += cube(W, t, D, 0, y0 - H + t / 2, 0, { bo: int }, ext);
+  h += cube(t, H - 2 * t, D, -W / 2 + t / 2, y0 - H / 2, 0, { ri: int }, ext);
+  h += cube(t, H - 2 * t, D, W / 2 - t / 2, y0 - H / 2, 0, { le: int }, ext);
+  if (m === "toile" || m === "laque") [y0 - H + 2, y0 - 2].forEach((y) => { h += `<div style="position:absolute;left:0;top:0;width:${W}px;height:2px;transform:translate3d(0,${y}px,${D / 2 + 1}px) translate(-50%,-50%);background:linear-gradient(90deg,#8a6a22,#f3dc8e,#8a6a22)"></div>`; });
+  if (m === "verre") h += `<div style="position:absolute;left:0;top:0;width:${W}px;height:3px;transform:translate3d(0,${y0 - H}px,${D / 2 + 1}px) translate(-50%,-50%);background:#7fe0d6;box-shadow:0 0 12px #7fe0d6,0 0 4px #7fe0d6"></div>`;
+  // les tomes, tranche vers toi
   const lw = (W - 2 * t - 6) / n, th = H - 2 * t - 6, td = D - t - 6;
   for (let i = 0; i < n; i++) {
-    const ton = TONES[Math.round((i / (n - 1)) * (TONES.length - 1))], sombre = i / (n - 1) > .55, encre = sombre ? "#ece6da" : "#2b2722";
-    const x = -W / 2 + t + 3 + lw * (i + .5), y = -t - 3 - th / 2, z = t / 2 + 1;
-    h += `<div class="tome" data-t="${i}" data-x="${x}" data-y="${y}" data-z="${z}" style="position:absolute;left:0;top:0;transform:translate3d(${x}px,${y}px,${z}px)">${cube(lw - 2, th, td, 0, 0, 0, { fr: { s: `--c:${ton};color:${encre}`, h: `<div class="tr"><b>S.A.M</b><small>${CH[i * 2]}</small><span>核<br>${R[i]}</span></div>` }, to: { c: "pages v" } }, { c: "grain", s: `--c:${ton}` })}</div>`;
+    const x = -W / 2 + t + 3 + lw * (i + .5), y = y0 - t - 3 - th / 2, z = t / 2 + 1;
+    let fr, cote;
+    if (m === "toile") { const ton = TONES[Math.round((i / (n - 1)) * (TONES.length - 1))], enc = i / (n - 1) > .55 ? "#ece6da" : "#2b2722"; fr = { s: `--c:${ton};color:${enc}`, h: `<div class="tr"><b>S.A.M</b><small>${CH[i * 2]}</small><span>核<br>${R[i]}</span></div>` }; cote = { c: "grain", s: `--c:${ton}` }; }
+    if (m === "livre") { fr = { s: `background-image:url(${art});background-size:${n * 100}% 100%;background-position:${(i / (n - 1)) * 100}% 50%;color:#fff`, h: `<div class="tr" style="background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.12) 40%,transparent 60%,rgba(0,0,0,.35))"><b style="text-shadow:0 1px 4px #000">S.A.M</b><small></small><span style="background:rgba(0,0,0,.55);border-color:#fff">${R[i]}</span></div>` }; cote = { s: "--c:#1a1a1d" }; }
+    if (m === "etui") { const c = VIF[i]; fr = { s: `--c:${c};color:${i === 5 || i === 1 || i === 2 ? "#111" : "#fff"}`, h: `<div class="tr" style="justify-content:space-between"><b style="font:400 calc(var(--u)*.04) Michroma,sans-serif">S.A.M</b><em style="font:400 calc(var(--u)*.16)/1 Anton,sans-serif;font-style:normal">${i + 1}</em></div>` }; cote = { s: `--c:${c}` }; }
+    if (m === "laque") { fr = { s: "--c:#efe6d2;color:#2a221a", h: `<div class="tr"><span style="border:0;font-size:calc(var(--u)*.085);line-height:1">${KAN[i]}</span><small style="font-family:'Cormorant Garamond',serif">S.A.M · ${CH[i * 2]}</small><span style="background:#b3261e;color:#f6e9d8;border:0">${R[i]}</span></div>` }; cote = { c: "grain", s: "--c:#e7dcc4" }; }
+    if (m === "verre") { fr = { s: "--c:#101418;color:#e8fbf7;box-shadow:inset 0 0 0 1px #7fe0d6,inset 0 0 14px rgba(127,224,214,.35)", h: `<div class="tr"><b style="font:400 calc(var(--u)*.036) Michroma,sans-serif">S.A.M</b><small style="font-family:'JetBrains Mono',monospace">${CH[i * 2].toUpperCase()}</small><span style="border-color:#7fe0d6;color:#7fe0d6;font-family:'JetBrains Mono',monospace">${R[i]}</span></div>` }; cote = { s: "--c:#161c20" }; }
+    const ferme = i >= VERROU ? `<i style="position:absolute;right:6%;top:3%;font-style:normal;font-size:calc(var(--u)*.028);opacity:.85">🔒</i>` : "";
+    fr.h += ferme;
+    h += `<div class="tome" data-t="${i}" data-x="${x}" data-y="${y}" data-z="${z}" style="position:absolute;left:0;top:0;transform:translate3d(${x}px,${y}px,${z}px)">${cube(lw - 2, th, td, 0, 0, 0, { fr, to: { c: "pages v" } }, cote)}</div>`;
   }
-  // le rabat : l'illustration, qui se lève
-  const rabat = cube(W + 4, H + 4, 3, 0, H / 2, 1.5, { fr: { s: `background-image:url(${I("up-66e60c16.webp")})`, h: `<span class="imp sombre"><small>LE COFFRET · 6 TOMES</small><b style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:${.12 * u}px">S.A.M</b></span>` }, bk: ivoire }, toile);
-  h += `<div class="c3 mv" id="ct-rabat" style="transform:translate3d(0,${-H - 2}px,${D / 2 + 1}px)">${rabat}<div style="position:absolute;left:0;top:0;width:${W + 4}px;height:2px;transform:translate3d(0,${H + 2}px,4px) translate(-50%,-50%);background:linear-gradient(90deg,#8a6a22,#f3dc8e,#8a6a22)"></div></div>`;
-  $("bx-st").innerHTML = h; $("bx-st").style.setProperty("--u", u * .62 + "px");
-  T7 = { u, W, H, D, ouvert: false, anime: false, sel: null };
+  // ce qui ferme le coffret
+  const face = { s: `background-image:url(${art});background-size:cover;background-position:center 30%`, h: `<span class="imp sombre"><small>LE COFFRET · 6 TOMES</small><b style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:calc(var(--u)*.12)">S.A.M</b></span>` };
+  if (M.ouv === "rabat") h += `<div class="c3 mv" id="${id}-cv" data-ferme="translate3d(0,${y0 - H - 2}px,${D / 2 + 1}px)" data-ouvre="translate3d(0,${y0 - H - 2}px,${D / 2 + 1}px) rotateX(102deg)" style="transform:translate3d(0,${y0 - H - 2}px,${D / 2 + 1}px)">${cube(W + 4, H + 4, 3, 0, H / 2, 1.5, { fr: face, bk: int }, ext)}<div style="position:absolute;left:0;top:0;width:${W + 4}px;height:2px;transform:translate3d(0,${H + 2}px,4px) translate(-50%,-50%);background:linear-gradient(90deg,#8a6a22,#f3dc8e,#8a6a22)"></div></div>`;
+  if (M.ouv === "livre") h += `<div class="c3 mv" id="${id}-cv" data-ferme="translate3d(${-W / 2 - 2}px,${y0 - H / 2}px,${D / 2 + 1}px)" data-ouvre="translate3d(${-W / 2 - 2}px,${y0 - H / 2}px,${D / 2 + 1}px) rotateY(-118deg)" style="transform:translate3d(${-W / 2 - 2}px,${y0 - H / 2}px,${D / 2 + 1}px)">${cube(W + 4, H + 4, 4, W / 2 + 2, 0, 2, { fr: face, bk: { s: "--c:#101012", h: `<span style="position:absolute;inset:0;display:grid;place-items:center;padding:12%;text-align:center;font:italic 600 calc(var(--u)*.045)/1.35 'Cormorant Garamond',serif;color:rgba(241,235,224,.85)">« On meurt, puis on fait la queue. »</span>` } }, { s: "--c:#1a1a1d" })}</div>`;
+  if (M.ouv === "coulisse") h += `<div class="c3 mv" id="${id}-cv" data-ferme="translate3d(0,${y0 - H / 2}px,${D / 2 + 2}px)" data-ouvre="translate3d(0,${y0 - H * 1.62}px,${D / 2 + 2}px)" style="transform:translate3d(0,${y0 - H / 2}px,${D / 2 + 2}px)">${cube(W - 2 * t, H - 2 * t, 3, 0, 0, 0, { fr: { s: `background-image:linear-gradient(180deg,rgba(11,10,10,.25),rgba(11,10,10,.7)),url(${art});background-size:cover`, h: `<span class="imp"><small style="background:#b3261e;color:#f6e9d8">S.A.M · 六巻</small><b style="font-family:'Cormorant Garamond',serif;font-weight:600;font-size:calc(var(--u)*.11)">S.A.M</b></span>` } }, { s: "--c:#0b0a0a" })}<div style="position:absolute;left:0;top:0;width:${.05 * u}px;height:${.05 * u}px;border-radius:50%;transform:translate3d(0,${(H - 2 * t) / 2 - .05 * u}px,6px) translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#f3dc8e,#8a6a22)"></div></div>`;
+  if (M.ouv === "vitre") h += `<div class="c3 mv" id="${id}-cv" data-ferme="translate3d(0,${y0 - H / 2}px,${D / 2 + 2}px)" data-ouvre="translate3d(0,${y0 - H * 1.45}px,${D / 2 + D * .9}px) rotateX(14deg)" style="transform:translate3d(0,${y0 - H / 2}px,${D / 2 + 2}px)">${cube(W, H, 3, 0, 0, 0, { fr: { c: "verre", h: `<span style="position:absolute;left:6%;bottom:6%;font:400 calc(var(--u)*.05) Michroma,sans-serif;color:#7fe0d6;text-shadow:0 0 10px #7fe0d6">S.A.M</span>` } }, { c: "verre" })}</div>`;
+  return { h, W, H, D, u, y0 };
 }
-async function ouvrirTomes(o) {
-  if (!T7 || T7.anime) return; T7.anime = true; const S = Son(); S && S.pret(); const r = $("ct-rabat"), base = `translate3d(0,${-T7.H - 2}px,${T7.D / 2 + 1}px)`;
-  if (o) { S && S.clac(); S && S.charniere(1.1, .05); r.style.transform = base + " rotateX(102deg)"; $("ct-ombre").style.opacity = .75; await att(1150); S && S.pose(0, .35); $("bx-aide").textContent = "TOUCHE UN TOME POUR LE SORTIR"; }
-  else { if (T7.sel) rangeTome(); await att(300); S && S.charniere(1); r.style.transform = base; $("ct-ombre").style.opacity = 1; await att(1100); S && S.pose(); S && S.clac(.02); $("bx-aide").textContent = "TOUCHE LE COFFRET POUR L'OUVRIR · GLISSE POUR TOURNER"; }
-  T7.ouvert = o; T7.anime = false; $("ct-tg").textContent = o ? "REFERMER" : "OUVRIR";
+async function ouvrirCoffret(o) {
+  if (!T7 || T7.anime) return; const M = CMODS[cmod]; if (M.ouv === "etui") return; T7.anime = true; const S = Son(); S && S.pret(); const cv = $(T7.id + "-cv");
+  if (!o && T7.sel) { rangeTome(); await att(350); }
+  if (M.ouv === "rabat" || M.ouv === "livre") { S && (o ? S.clac() : S.charniere(1)); o && S && S.charniere(1.1, .05); }
+  if (M.ouv === "coulisse") S && S.frotte(1.1);
+  if (M.ouv === "vitre") S && S.plastique();
+  cv.style.transform = o ? cv.dataset.ouvre : cv.dataset.ferme; $(T7.id + "-ombre").style.opacity = o ? .75 : 1; await att(1150);
+  if (M.ouv !== "vitre") S && S.pose(0, o ? .35 : 1); else S && S.plastique(); if (!o && M.ouv !== "coulisse") S && S.clac(.02);
+  T7.ouvert = o; T7.anime = false; majBas();
 }
-function rangeTome() { const g = T7.sel; if (!g) return; T7.sel = null; g.style.transform = `translate3d(${g.dataset.x}px,${g.dataset.y}px,${g.dataset.z}px)`; Son() && Son().range(); $("ct-lire").hidden = true; }
-function vueTomes() {
-  $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">LE COFFRET À TOMES · EN CSS, SANS 3D</p><h2>S.A.M</h2></div>
-    <div class="bx-scene" id="bx-sc"><div class="bx-stage" id="bx-st" style="top:66%"></div><div class="bx-aide" id="bx-aide">TOUCHE LE COFFRET POUR L'OUVRIR · GLISSE POUR TOURNER</div></div>
-    <div class="bx-bas"><span>Une œuvre en chapitres,<br>rangée en tomes.</span><button type="button" class="bx-go creux" id="ct-lire" hidden>LIRE CE TOME ›</button><button type="button" class="bx-go" id="ct-tg">OUVRIR</button></div>`;
-  const sc = $("bx-sc"), st = $("bx-st"); orbite(sc, st, { ry: -26, rx: -14 }); tomes();
+function rangeTome() { const g = T7 && T7.sel; if (!g) return; T7.sel = null; g.style.transform = `translate3d(${g.dataset.x}px,${g.dataset.y}px,${g.dataset.z}px)`; Son() && Son().range(); majBas(); }
+function sortirTome(g) { const deja = T7.sel; if (deja) rangeTome(); if (!g || g === deja) return; T7.sel = g; Son() && Son().frotte(.45); g.style.transform = `translate3d(${g.dataset.x}px,${g.dataset.y - T7.H * .06}px,${+g.dataset.z + T7.D * 1.3}px) rotateY(-22deg)`; majBas(); }
+function majBas() {
+  const tg = $("ct-tg"), lire = $("ct-lire"); if (!tg) return;
+  tg.hidden = CMODS[cmod].ouv === "etui"; tg.textContent = T7 && T7.ouvert ? "REFERMER" : "OUVRIR";
+  const g = T7 && T7.sel; lire.hidden = !g; if (g) { const i = +g.dataset.t; lire.textContent = i >= VERROU ? `TOME ${R[i]} · 3,99 €` : `LIRE LE TOME ${R[i]} ›`; }
+}
+// lire un tome : le lecteur s'ouvre tout de suite, au premier chapitre du tome ; la fiche reste à un geste
+function lireTome(i) {
+  if (i >= VERROU) return acces(i);
+  const L = $("bx-lect"); Son() && Son().papier();
+  L.innerHTML = `<div class="lc-page"><p class="lc-k">S.A.M · TOME ${R[i]} · CHAPITRE ${i * 2 + 1}</p><h3>${CH[i * 2]}</h3><p>Le guichet ouvre à neuf heures, comme tous les jours depuis qu'il n'y a plus de jours. On fait la queue sans savoir pourquoi, avec un ticket dans la main et un nom qu'on n'arrive plus à prononcer.</p><p>Derrière la vitre, la préposée tamponne. Elle ne lève pas les yeux. Elle dit seulement : « Suivant. »</p></div>
+    <div class="lc-bas"><button type="button" class="bx-go creux" data-lc="ret">‹ LE COFFRET</button><button type="button" class="bx-go creux" data-lc="fiche">LA FICHE DE L'ŒUVRE</button><button type="button" class="bx-go" data-lc="suite">CHAPITRE ${i * 2 + 2} ›</button></div>`;
+  L.classList.add("on");
+}
+function acces(i) {
+  const L = $("bx-lect"); Son() && Son().clac();
+  L.innerHTML = `<div class="lc-page lc-acces"><p class="lc-k">S.A.M · TOME ${R[i]}</p><h3>Ce tome s'ouvre à l'achat</h3><p>Les tomes I à IV sont ouverts. Le tome ${R[i]} : 3,99 €, ou tout le coffret avec l'abonnement à la Station.</p></div>
+    <div class="lc-bas"><button type="button" class="bx-go creux" data-lc="ret">‹ LE COFFRET</button><button type="button" class="bx-go creux" data-lc="abo">AVEC L'ABONNEMENT</button><button type="button" class="bx-go" data-lc="achat">ACHETER · 3,99 €</button></div>`;
+  L.classList.add("on");
+}
+function montageCoffret(sc, st, id = "ct", ech = 1) {
+  const u = Math.min(sc.clientWidth * .95, sc.clientHeight * 1.25, 640) * ech, C = coffretHTML(u, cmod, id);
+  st.innerHTML = C.h; st.style.setProperty("--u", C.W + "px");
+  T7 = { ...C, id, ouvert: CMODS[cmod].ouv === "etui", anime: false, sel: null };
+}
+function vueCoffrets() {
+  $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">LES COFFRETS À TOMES · EN CSS</p><h2>S.A.M</h2></div>
+    <div class="bx-scene" id="bx-sc"><div class="bx-stage" id="bx-st" style="top:66%"></div><div class="bx-aide" id="bx-aide"></div><div class="bx-lect" id="bx-lect"></div></div>
+    <div class="bx-mods">${Object.entries(CMODS).map(([k, m]) => `<button type="button" class="${k === cmod ? "on" : ""}" data-cmod="${k}">${m.l}</button>`).join("")}</div>
+    <div class="bx-bas"><span id="ct-dit">${CMODS[cmod].dit}</span><button type="button" class="bx-go creux" id="ct-lire" hidden>LIRE</button><button type="button" class="bx-go" id="ct-tg">OUVRIR</button></div>`;
+  const sc = $("bx-sc"), st = $("bx-st"); orbite(sc, st, { ry: -26, rx: -14 }); montageCoffret(sc, st); majBas();
+  $("bx-aide").textContent = T7.ouvert ? "TOUCHE UN TOME POUR LE SORTIR" : "TOUCHE LE COFFRET POUR L'OUVRIR · GLISSE POUR TOURNER";
   sc.addEventListener("click", (e) => {
-    if (glisse(sc)) return;
-    if (!T7.ouvert) return ouvrirTomes(true);
-    const g = e.target.closest(".tome"); const deja = T7.sel; if (deja) rangeTome(); if (!g || g === deja) return;
-    T7.sel = g; Son() && Son().frotte(.45); g.style.transform = `translate3d(${g.dataset.x}px,${g.dataset.y - T7.H * .06}px,${+g.dataset.z + T7.D * 1.1}px) rotateY(-22deg)`;
-    $("ct-lire").hidden = false; $("ct-lire").textContent = `LIRE LE TOME ${R[+g.dataset.t]} ›`;
+    if (glisse(sc) || e.target.closest(".bx-lect")) return;
+    if (!T7.ouvert) return ouvrirCoffret(true).then(() => ($("bx-aide").textContent = "TOUCHE UN TOME POUR LE SORTIR"));
+    sortirTome(e.target.closest(".tome"));
+  });
+}
+// ===================== l'étagère =====================
+function vueEtagere() {
+  $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">SUR L'ÉTAGÈRE DE LA STATION</p><h2>Le coffret parmi les autres</h2></div>
+    <div class="bx-scene et-scene" id="bx-sc"><div class="bx-stage" id="bx-st" style="top:70%"></div><div class="bx-aide" id="bx-aide">TOUCHE LE COFFRET</div><div class="bx-lect" id="bx-lect"></div></div>
+    <div class="bx-mods">${Object.entries(CMODS).map(([k, m]) => `<button type="button" class="${k === cmod ? "on" : ""}" data-cmod="${k}">${m.l}</button>`).join("")}</div>
+    <div class="bx-bas"><span id="ct-dit">Touche le coffret : il vient vers toi et s'ouvre ici, sans quitter l'étagère.</span><button type="button" class="bx-go creux" id="ct-lire" hidden>LIRE</button><button type="button" class="bx-go creux" id="et-rang" hidden>REMETTRE</button><button type="button" class="bx-go" id="ct-tg" hidden>OUVRIR</button></div>`;
+  const sc = $("bx-sc"), st = $("bx-st"); const v = orbite(sc, st, { ry: -8, rx: -10 });
+  const u = Math.min(sc.clientWidth * .95, sc.clientHeight * 1.25, 640) * .42, C = coffretHTML(u, cmod, "et");
+  // la planche, le mur, et les voisins : des livres et une VHS d'autres œuvres
+  const L = Math.min(sc.clientWidth * 1.6, 1100), bois = { c: "grain", s: "--c:#5a4330;background-image:linear-gradient(180deg,rgba(255,255,255,.08),transparent)" };
+  let h = cube(L, 14, u * .62, 0, 7, 0, {}, bois);
+  const livre = (x, w, hh, d, im, rot = 0) => `<div style="position:absolute;left:0;top:0;transform:translate3d(${x}px,0,0) rotateZ(${rot}deg);transform-style:preserve-3d">${cube(w, hh, d, 0, -hh / 2, 0, { fr: { s: `background-image:url(${I(im)});background-size:cover;background-position:center` }, ri: { c: "pages v" }, to: { c: "pages" } }, { s: "--c:#2a2622" })}</div>`;
+  const tranche = (x, w, hh, d, c, txt) => `<div style="position:absolute;left:0;top:0;transform:translate3d(${x}px,0,0);transform-style:preserve-3d">${cube(w, hh, d, 0, -hh / 2, 0, { fr: { s: `--c:${c};color:#f1ebe0`, h: `<span style="position:absolute;inset:0;display:grid;place-items:center;writing-mode:vertical-rl;font:600 ${w * .42}px 'Cormorant Garamond',serif">${txt}</span>` } }, { c: "grain", s: `--c:${c}` })}</div>`;
+  h += livre(-C.W * 1.42, u * .36, u * .52, u * .07, "up-970b82b4.webp") + livre(-C.W * 1.02, u * .34, u * .5, u * .06, "up-8cc2cd5b.webp");
+  h += tranche(-C.W * .74, u * .07, u * .56, u * .38, "#7a2e1f", "Katana Kid") + tranche(-C.W * .64, u * .06, u * .5, u * .36, "#1d3b5a", "Les Effaceurs");
+  h += `<div class="et-cof mv" id="et-cof" style="position:absolute;left:0;top:0;transform-style:preserve-3d;transform:translate3d(0,0,0)">${C.h}</div>`;
+  h += tranche(C.W * .62, u * .065, u * .54, u * .38, "#2b3f33", "Born X Burn") + livre(C.W * .95, u * .34, u * .48, u * .07, "up-d0d95428.webp", -4);
+  st.innerHTML = h; st.style.setProperty("--u", C.W + "px");
+  T7 = { ...C, id: "et", ouvert: CMODS[cmod].ouv === "etui", anime: false, sel: null, zoom: false };
+  const zoom = (z) => { T7.zoom = z; $("et-cof").style.transform = z ? `translate3d(0,${-u * .2}px,${u * .9}px) scale(1.5)` : "translate3d(0,0,0)"; v.ry = z ? -24 : -8; st.style.setProperty("--ry", v.ry + "deg"); eclairer(st, v.ry); $("et-rang").hidden = !z; $("ct-tg").hidden = !z || CMODS[cmod].ouv === "etui"; Son() && (z ? Son().sort() : Son().range()); };
+  T7.zoomer = zoom;
+  sc.addEventListener("click", async (e) => {
+    if (glisse(sc) || e.target.closest(".bx-lect")) return;
+    if (!e.target.closest("#et-cof")) return;
+    if (!T7.zoom) { zoom(true); $("bx-aide").textContent = CMODS[cmod].ouv === "etui" ? "TOUCHE UN TOME POUR LE SORTIR" : "TOUCHE LE COFFRET POUR L'OUVRIR"; return; }
+    if (!T7.ouvert) { await ouvrirCoffret(true); $("bx-aide").textContent = "TOUCHE UN TOME POUR LE SORTIR"; return; }
+    sortirTome(e.target.closest(".tome"));
   });
 }
 
 // ---- les commandes ----
 let vue = "caps";
-const monter = () => { $("bx-seg").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === vue)); if (vue === "caps") vueCaps(); else vueTomes(); };
+const monter = () => { $("bx-seg").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === vue)); if (vue === "caps") vueCaps(); else if (vue === "tomes") vueCoffrets(); else vueEtagere(); };
 $("bx-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; vue = b.dataset.v; monter(); });
 $("bx-zone").addEventListener("click", (e) => {
   const m = e.target.closest("[data-mod]"); if (m) { modele = m.dataset.mod; const sc = $("bx-zone").querySelector(".bx-mods").scrollLeft; $("bx-zone").querySelectorAll("[data-mod]").forEach((b) => b.classList.toggle("on", b === m)); $("bx-info").classList.remove("on"); $("bx-sc").classList.remove("choisi"); capsule(); $("bx-zone").querySelector(".bx-mods").scrollLeft = sc; return; }
+  const cm = e.target.closest("[data-cmod]"); if (cm) { cmod = cm.dataset.cmod; const sl = $("bx-zone").querySelector(".bx-mods").scrollLeft; monter(); $("bx-zone").querySelector(".bx-mods").scrollLeft = sl; return; }
   if (e.target.closest("[data-fermer]") && C && C.ouvert) { remettre(); return ouvrirCaps(false); }
   if (e.target.closest("[data-cmd]")) return toast("Ici, la commande : la Capsule part chez toi, et les six créations sont débloquées dans la Station.");
-  if (e.target.id === "ct-tg") return ouvrirTomes(!T7.ouvert);
-  if (e.target.id === "ct-lire" && T7.sel) return toast(`Ici s'ouvrirait le tome ${R[+T7.sel.dataset.t]}.`);
+  if (e.target.id === "ct-tg") return ouvrirCoffret(!T7.ouvert).then(() => { const a = $("bx-aide"); if (a) a.textContent = T7.ouvert ? "TOUCHE UN TOME POUR LE SORTIR" : "TOUCHE LE COFFRET POUR L'OUVRIR"; });
+  if (e.target.id === "ct-lire" && T7.sel) return lireTome(+T7.sel.dataset.t);
+  if (e.target.id === "et-rang") { (async () => { if (T7.sel) rangeTome(); if (T7.ouvert && CMODS[cmod].ouv !== "etui") await ouvrirCoffret(false); T7.zoomer(false); $("bx-aide").textContent = "TOUCHE LE COFFRET"; })(); return; }
+  const lc = e.target.closest("[data-lc]"); if (lc) { const k = lc.dataset.lc; if (k === "ret") return $("bx-lect").classList.remove("on"); if (k === "fiche") return toast("Ici, la fiche de S.A.M : présentation, accès, monde. Le coffret y est aussi."); if (k === "suite") return toast("Le lecteur continue au chapitre suivant, comme dans Alexandrie."); if (k === "achat") return toast("Ici, le paiement : le tome s'ouvre aussitôt dans le coffret."); if (k === "abo") return toast("Ici, l'abonnement à la Station : tout le coffret s'ouvre."); }
 });
 let rt = 0; addEventListener("resize", () => { if (!root.classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(monter, 250); });
 (window.PROTO = window.PROTO || {}).p09 = { open() { root.classList.add("on"); monter(); }, close() { root.classList.remove("on"); } };
