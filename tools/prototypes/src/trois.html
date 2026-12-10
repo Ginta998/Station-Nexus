@@ -1,0 +1,93 @@
+<script>
+// Trois : la vraie 3D des prototypes (Three.js r128, chargé seulement quand il faut), et le son des objets, fabriqué par le code.
+(() => {
+  let chargement = null;
+  const charger = () => chargement || (chargement = new Promise((ok, ko) => {
+    if (window.THREE) return ok(window.THREE);
+    const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+    s.onload = () => ok(window.THREE); s.onerror = () => { chargement = null; ko(new Error("three")); }; document.head.appendChild(s);
+  }));
+  const ease = { out: (t) => 1 - Math.pow(1 - t, 3), inout: (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), back: (t) => { const c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }, lin: (t) => t };
+
+  // ---- une scène : lumière douce, ombres, matières, rotation au doigt, toucher un objet ----
+  function scene(hote, o = {}) {
+    const T = window.THREE;
+    const R = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+    R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = o.expo || 1.05; R.physicallyCorrectLights = true;
+    R.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block"; hote.appendChild(R.domElement);
+    const S = new T.Scene(), C = new T.PerspectiveCamera(o.fov || 32, 1, .05, 60);
+    // la lumière d'un studio : une grande source douce, un contre-jour, le ciel
+    S.add(new T.HemisphereLight(0xfff4e6, 0x1a1612, 1.1));
+    const cle = new T.DirectionalLight(0xfff1dc, 2.6); cle.position.set(2.4, 5.2, 3.2); cle.castShadow = true;
+    cle.shadow.mapSize.set(2048, 2048); cle.shadow.camera.left = -3; cle.shadow.camera.right = 3; cle.shadow.camera.top = 3; cle.shadow.camera.bottom = -3; cle.shadow.camera.near = .5; cle.shadow.camera.far = 14; cle.shadow.bias = -.0004; cle.shadow.radius = 4; S.add(cle);
+    const contre = new T.DirectionalLight(o.contre || 0x9fd0ff, .9); contre.position.set(-3, 2.5, -3.5); S.add(contre);
+    const sol = new T.Mesh(new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: .42 })); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; S.add(sol);
+    const vise = new T.Vector3(...(o.vise || [0, .2, 0]));
+    const V = { lacet: o.lacet ?? -.35, tangage: o.tangage ?? .72, dist: o.dist || 4.2 };
+    const placer = () => { const D = V.dist * (V.distK || 1); C.position.set(vise.x + D * Math.cos(V.tangage) * Math.sin(V.lacet), vise.y + D * Math.sin(V.tangage), vise.z + D * Math.cos(V.tangage) * Math.cos(V.lacet)); C.lookAt(vise); };
+    const taille = () => { const w = hote.clientWidth || 1, h = hote.clientHeight || 1; R.setSize(w, h, false); C.aspect = w / h; const k = o.cadre ? Math.max(1, Math.pow(o.cadre / (w / h), .85)) : 1; V.distK = k; C.updateProjectionMatrix(); };
+    const ro = new ResizeObserver(taille); ro.observe(hote); taille();
+    // les animations
+    const tw = []; let fin = false;
+    const tween = (obj, to, d = .8, e = "out", delai = 0) => new Promise((ok) => { const fr = {}; for (const k in to) fr[k] = obj[k]; tw.push({ obj, fr, to, d: d * 1000, e: ease[e] || ease.out, t0: performance.now() + delai * 1000, ok }); });
+    const boucle = (t) => {
+      if (fin) return; requestAnimationFrame(boucle);
+      for (let i = tw.length - 1; i >= 0; i--) { const a = tw[i]; const p = Math.min(1, Math.max(0, (t - a.t0) / a.d)); if (t < a.t0) continue; const k = a.e(p); for (const c in a.to) a.obj[c] = a.fr[c] + (a.to[c] - a.fr[c]) * k; if (p >= 1) { tw.splice(i, 1); a.ok(); } }
+      if (o.auto && !tenu && t - lache > 2200) V.lacet += .0016 * Math.sin(t / 2600);
+      placer();
+      if (api.avant) api.avant(t);
+      R.render(S, C);
+    };
+    requestAnimationFrame(boucle);
+    // tourner autour au doigt ; un toucher sans glisser = choisir
+    let tenu = null, lache = 0; const ray = new T.Raycaster(), pt = new T.Vector2();
+    const el = R.domElement;
+    el.addEventListener("pointerdown", (e) => { tenu = { x: e.clientX, y: e.clientY, l: V.lacet, t: V.tangage, bouge: false }; el.setPointerCapture(e.pointerId); });
+    el.addEventListener("pointermove", (e) => { if (!tenu) return; const dx = e.clientX - tenu.x, dy = e.clientY - tenu.y; if (Math.abs(dx) + Math.abs(dy) > 6) tenu.bouge = true; if (!tenu.bouge || o.fixe) return; V.lacet = Math.max(-1.2, Math.min(1.2, tenu.l - dx * .006)); V.tangage = Math.max(.15, Math.min(1.35, tenu.t + dy * .004)); });
+    el.addEventListener("pointerup", (e) => { const t = tenu; tenu = null; lache = performance.now(); if (!t || t.bouge) return; const r = el.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(pt, C); const h = ray.intersectObjects(S.children, true).find((x) => { let n = x.object; while (n) { if (n.userData && n.userData.touche) return true; n = n.parent; } return false; }); let n = h ? h.object : null; while (n && !(n.userData && n.userData.touche)) n = n.parent; api.toucher && api.toucher(n ? n.userData.touche : null, n); });
+    const api = { T, M, pave, toile, tex, scene: S, camera: C, renderer: R, cle, vue: V, vise, tween, toucher: null, avant: null,
+      detruire() { fin = true; ro.disconnect(); S.traverse((n) => { if (n.geometry) n.geometry.dispose(); const m = n.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => { if (x.map) x.map.dispose(); x.dispose(); }); }); R.dispose(); el.remove(); } };
+    return api;
+  }
+
+  // ---- les matières ----
+  const cacheTex = {};
+  function tex(url, o = {}) { const T = window.THREE; const k = url + JSON.stringify(o); if (cacheTex[k]) return cacheTex[k]; const t = new T.TextureLoader().load(url); t.encoding = T.sRGBEncoding; t.anisotropy = 8; if (o.rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...o.rep); } if (o.off) t.offset.set(...o.off); if (o.cut) { t.repeat.set(o.cut[0], o.cut[1]); t.offset.set(o.cut[2], o.cut[3]); } cacheTex[k] = t; return t; }
+  function toile(w, h, dessin) { const T = window.THREE; const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); dessin(g, w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; }
+  // du grain pour les matières (carton, mousse) : relief léger
+  let grainT = null;
+  function grain() { if (grainT) return grainT; grainT = toile(256, 256, (g, w, h) => { const d = g.createImageData(w, h); for (let i = 0; i < d.data.length; i += 4) { const v = 118 + Math.random() * 30; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }); grainT.encoding = window.THREE.LinearEncoding; grainT.wrapS = grainT.wrapT = window.THREE.RepeatWrapping; grainT.repeat.set(3, 3); return grainT; }
+  const M = {
+    carton: (couleur, o = {}) => new window.THREE.MeshStandardMaterial({ color: couleur, roughness: o.r ?? .78, metalness: 0, bumpMap: grain(), bumpScale: o.bump ?? .0015, map: o.map || null }),
+    image: (url, o = {}) => new window.THREE.MeshStandardMaterial({ map: tex(url, o), roughness: o.r ?? .55, metalness: 0 }),
+    toile: (t, o = {}) => new window.THREE.MeshStandardMaterial({ map: t, roughness: o.r ?? .6, metalness: o.m ?? 0, transparent: !!o.alpha, alphaTest: o.alpha ? .5 : 0 }),
+    dore: () => new window.THREE.MeshStandardMaterial({ color: 0xd9b45a, roughness: .28, metalness: 1 }),
+    mousse: () => new window.THREE.MeshStandardMaterial({ color: 0x121112, roughness: 1, bumpMap: grain(), bumpScale: .006 }),
+    plastique: (c = 0x111114) => new window.THREE.MeshStandardMaterial({ color: c, roughness: .32, metalness: .05 }),
+    verre: () => new window.THREE.MeshStandardMaterial({ color: 0xdfe8ef, roughness: .04, metalness: .1, transparent: true, opacity: .16, depthWrite: false, side: window.THREE.DoubleSide }),
+  };
+  // un pavé : ses six faces peuvent avoir chacune leur matière (+x, -x, +y dessus, -y dessous, +z avant, -z arrière)
+  function pave(w, h, d, mat) { const T = window.THREE; const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.castShadow = true; m.receiveShadow = true; return m; }
+  // le texte imprimé : une toile avec la police du Nexus (attend que la police soit là)
+  async function polices(list) { try { await Promise.all(list.map((f) => document.fonts.load(f))); } catch (_) {} }
+
+  // ---- le son des objets : du bruit filtré et des sinus, aucun fichier ----
+  let ac = null, bruitB = null;
+  const audio = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); const n = ac.sampleRate * 2; bruitB = ac.createBuffer(1, n, ac.sampleRate); const d = bruitB.getChannelData(0); let b = 0; for (let i = 0; i < n; i++) { b = .97 * b + .03 * (Math.random() * 2 - 1); d[i] = (Math.random() * 2 - 1) * .6 + b * 2; } } catch (_) { ac = null; } } if (ac && ac.state === "suspended") ac.resume(); return ac; };
+  const bruit = (dur, f0, f1, q, vol, t0 = 0, type = "bandpass") => { const a = audio(); if (!a) return; const t = a.currentTime + t0; const s = a.createBufferSource(); s.buffer = bruitB; const f = a.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.04, dur * .2)); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(f); f.connect(g); g.connect(a.destination); s.start(t, Math.random()); s.stop(t + dur + .05); };
+  const ton = (f0, f1, dur, vol, t0 = 0, type = "sine") => { const a = audio(); if (!a) return; const t = a.currentTime + t0; const o = a.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .05); };
+  const Son = {
+    pret: audio,
+    frotte: (dur = .7, t0 = 0) => { bruit(dur, 900, 380, 1.4, .22, t0); bruit(dur * .8, 3200, 1600, .8, .05, t0); }, // carton qui glisse
+    pose: (t0 = 0, fort = 1) => { ton(140, 52, .22, .5 * fort, t0); bruit(.09, 700, 200, 1, .25 * fort, t0, "lowpass"); }, // un couvercle qui se pose
+    clac: (t0 = 0) => { bruit(.03, 4200, 2600, 3, .35, t0, "highpass"); ton(1900, 1200, .05, .12, t0, "triangle"); ton(95, 60, .09, .3, t0); }, // l'aimant de la fermeture
+    charniere: (dur = .9, t0 = 0) => { bruit(dur, 500, 1400, 4, .07, t0); }, // l'air qui passe sous le couvercle
+    papier: (t0 = 0) => { bruit(.16, 5200, 3000, .7, .12, t0, "highpass"); },
+    sort: (t0 = 0) => { bruit(.35, 380, 1500, 2, .14, t0); ton(320, 520, .25, .05, t0, "triangle"); }, // un objet qu'on soulève
+    range: (t0 = 0) => { bruit(.3, 1500, 400, 2, .12, t0); ton(110, 70, .12, .25, t0 + .26); },
+    plastique: (t0 = 0) => { bruit(.05, 2600, 1800, 6, .25, t0); ton(620, 480, .08, .08, t0, "square"); },
+  };
+  window.Trois = { charger, scene, M, pave, tex, toile, polices, Son, ease };
+})();
+</script>

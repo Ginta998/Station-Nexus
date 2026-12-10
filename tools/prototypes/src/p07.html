@@ -2,17 +2,23 @@
 <style>
 #p07{position:fixed;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#2a2620,#0c0b0a 70%);color:#f1ebe0}
 #p07.on{display:block}
-.p7{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:18px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
+.p7{height:100%;display:flex;flex-direction:column;align-items:center;gap:18px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
 .p7-top{width:100%;display:flex;justify-content:space-between;align-items:center}
 .p7-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.4);border:1px solid rgba(241,235,224,.28);cursor:pointer}
 .p7-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:#e8c76a;text-align:right}.p7-k b{display:block;color:#f1ebe0;font:400 13px "Michroma",sans-serif;margin-top:2px}
 .p7-dit{max-width:52ch;margin:0;text-align:center;font-size:14px;line-height:1.5;color:rgba(241,235,224,.72)}
+.p7-3d{position:relative;width:100%;flex:1;min-height:360px}
+.p7-aide{position:absolute;left:0;right:0;bottom:6px;margin:0;text-align:center;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.6);pointer-events:none;z-index:2}
+.p7-bas{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .p7 .cf-stage{display:grid;place-items:center;padding:40px 0 10px}
 .p7 .cf-lid{background:var(--v) center/cover;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 20px 40px rgba(0,0,0,.5)}
 .p7 .cf-lid::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 50%)}
 .p7 .cf-lid b{position:absolute;z-index:2;left:8%;bottom:8%;font:600 clamp(22px,6vw,30px) "Cormorant Garamond",serif;color:#fff}
 .nw-act{min-height:44px;padding:10px 16px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:#0c0b0a;background:#e8c76a;border:0;cursor:pointer}
 .p7-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0c0d0f;font:600 13px "Lexend",sans-serif;opacity:0;transition:opacity .3s;pointer-events:none}.p7-toast.on{opacity:1}
+.p7-3d{position:relative;width:100%;flex:1;min-height:360px}
+.p7-aide{position:absolute;left:0;right:0;bottom:6px;margin:0;text-align:center;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.6);pointer-events:none;z-index:2}
+.p7-bas{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .p7 .cf-stage{cursor:default;perspective:1600px}
 .p7 .cf{display:flex;flex-direction:column;align-items:center;gap:16px}
 .p7 .cf-box{position:relative;width:min(330px,74vw);aspect-ratio:330/300;transform:rotateX(14deg) rotateY(-12deg);transform-style:preserve-3d}
@@ -33,8 +39,9 @@
 </style>
 <div class="p7">
   <div class="p7-top"><button type="button" class="p7-b" data-aller="">‹ PROTOTYPES</button><span class="p7-k">P07 · DANS LA STATION<b>Le coffret à tomes</b></span></div>
-  <p class="p7-dit">Celui qui existe déjà dans la Station, sur la fiche d'une œuvre en chapitres ou en épisodes : l'œuvre partagée en tomes, rangés debout dans leur boîte.</p>
-  <div class="cf-stage"><div class="cf" id="p7-cf"><div class="cf-box"><div class="cf-tray" id="p7-tray"></div><div class="cf-lid" id="p7-lid" style="--v:url(img/up-66e60c16.webp)"><b>S.A.M</b></div></div><button type="button" class="nw-act cf-toggle" id="p7-tg">Ouvrir le coffret</button></div></div>
+  <p class="p7-dit">Sur la fiche d'une œuvre en chapitres ou en épisodes : l'œuvre partagée en tomes, rangés debout dans leur boîte. Touche la boîte pour l'ouvrir, puis un tome pour le sortir.</p>
+  <div class="p7-3d" id="p7-3d"><p class="p7-aide" id="p7-aide">TOUCHE LE COFFRET · GLISSE POUR TOURNER</p></div>
+  <div class="p7-bas"><button type="button" class="nw-act" id="p7-tg">Ouvrir le coffret</button><button type="button" class="p7-b" id="p7-lire" hidden>LIRE CE TOME</button></div>
   <div class="p7-toast" id="p7-toast"></div>
 </div>
 <script>
@@ -42,13 +49,60 @@
   const $ = (id) => document.getElementById(id);
   const TONES = ["#efe9dc", "#e4ddcd", "#d5cfc2", "#bdb8ae", "#9c9890", "#6f6c66", "#2e2d2b"], R = ["I", "II", "III", "IV", "V", "VI", "VII"];
   const CH = ["Le guichet", "La file", "Le formulaire", "Le tampon", "L'appel", "Le dossier perdu", "La fermeture", "Le retour", "La sortie", "Le dernier jour", "L'aube", "Fin"];
-  const n = 6, per = 2;
-  $("p7-tray").innerHTML = Array.from({ length: n }, (_, i) => { const t = TONES[Math.round((i / (n - 1)) * (TONES.length - 1))], dark = i / (n - 1) > .55;
-    return `<button type="button" class="cf-vol" data-v="${i}" style="--t:${t};color:${dark ? "#ece6da" : "#2b2722"}" disabled><b>S.A.M</b><small>${CH[i * per]}</small><span class="cf-lbl">核<br>${R[i]}</span></button>`; }).join("");
-  const cf = $("p7-cf"), poser = (o) => { cf.classList.toggle("open", o); $("p7-tg").textContent = o ? "Refermer le coffret" : "Ouvrir le coffret"; cf.querySelectorAll(".cf-vol").forEach((v) => (v.disabled = !o)); };
-  $("p7-tg").onclick = () => poser(!cf.classList.contains("open")); $("p7-lid").onclick = () => poser(true);
-  $("p7-tray").onclick = (e) => { const v = e.target.closest(".cf-vol"); if (!v || v.disabled) return; const t = $("p7-toast"); t.textContent = `Ici s'ouvrirait le tome ${R[+v.dataset.v]} : chapitre « ${CH[+v.dataset.v * per]} ».`; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2400); };
-  (window.PROTO = window.PROTO || {}).p07 = { open() { $("p07").classList.add("on"); poser(false); }, close() { $("p07").classList.remove("on"); } };
+  let K = null, E = null;
+  async function monter() {
+    const hote = $("p7-3d"); try { await Trois.charger(); } catch (_) { $("p7-aide").textContent = "LA 3D N'A PAS PU SE CHARGER ICI"; return; }
+    if (K) K.detruire();
+    K = Trois.scene(hote, { vise: [0, .52, 0], lacet: -.42, tangage: .3, dist: 3.3, cadre: 1.15, auto: true, contre: 0xffe2b0 });
+    const { T, M, pave, toile } = K; await Trois.polices(['600 40px "Cormorant Garamond"', '700 20px "JetBrains Mono"']);
+    const W = 1.5, H = 1.08, D = .44, t = .04, n = 6;
+    // la boîte : toile sombre dehors, ivoire dedans, un filet doré
+    const toileM = M.carton(0x1d1b18, { r: .9, bump: .004 }), ivoire = M.carton(0xf1ece1, { r: .85 }), dore = M.dore();
+    const boite = new T.Group(); K.scene.add(boite);
+    const dos = pave(W, H, t, [toileM, toileM, toileM, toileM, ivoire, toileM]); dos.position.set(0, H / 2, -D / 2 + t / 2); boite.add(dos);
+    const bas = pave(W, t, D, [toileM, toileM, ivoire, toileM, toileM, toileM]); bas.position.set(0, t / 2, 0); boite.add(bas);
+    const haut = pave(W, t, D, [toileM, toileM, toileM, ivoire, toileM, toileM]); haut.position.set(0, H - t / 2, 0); boite.add(haut);
+    [-1, 1].forEach((s) => { const c = pave(t, H - 2 * t, D, [s > 0 ? toileM : ivoire, s > 0 ? ivoire : toileM, toileM, toileM, toileM, toileM]); c.position.set(s * (W / 2 - t / 2), H / 2, 0); boite.add(c); });
+    // un filet doré sur le chant
+    [H - .004, .004].forEach((y) => { const f = pave(W + .002, .006, .006, dore); f.position.set(0, y, D / 2 + .001); boite.add(f); });
+    // les tomes debout, tranche vers toi
+    const lw = (W - 2 * t - .02) / n, th = H - 2 * t - .03, td = D - t - .03;
+    const pages = M.toile(toile(64, 64, (g) => { g.fillStyle = "#ece5d6"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#d3c9b5"; for (let x = 0; x < 64; x += 3) g.fillRect(x, 0, 1, 64); }), { r: .9 });
+    const tomes = Array.from({ length: n }, (_, i) => {
+      const ton = TONES[Math.round((i / (n - 1)) * (TONES.length - 1))], sombre = i / (n - 1) > .55, encre = sombre ? "#ece6da" : "#2b2722";
+      const tranche = M.toile(toile(128, 640, (c) => { c.fillStyle = ton; c.fillRect(0, 0, 128, 640); const gr = c.createLinearGradient(0, 0, 128, 0); gr.addColorStop(0, "rgba(0,0,0,.18)"); gr.addColorStop(.35, "rgba(255,255,255,.16)"); gr.addColorStop(.6, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.2)"); c.fillStyle = gr; c.fillRect(0, 0, 128, 640);
+        c.fillStyle = encre; c.save(); c.translate(76, 30); c.rotate(Math.PI / 2); c.font = "600 40px Cormorant Garamond"; c.fillText("S.A.M", 0, 0); c.font = "400 22px Cormorant Garamond"; c.globalAlpha = .8; c.fillText(CH[i * 2], 150, -2); c.restore(); c.globalAlpha = 1;
+        c.strokeStyle = encre; c.lineWidth = 2; c.strokeRect(22, 500, 84, 104); c.font = "600 30px Cormorant Garamond"; c.textAlign = "center"; c.fillText("核", 64, 544); c.fillText(R[i], 64, 586); }), { r: .7 });
+      const couv = M.carton(new T.Color(ton).getHex(), { r: .8 });
+      const m = pave(lw - .006, th, td, [couv, couv, pages, pages, tranche, couv]); const g = new T.Group(); g.add(m);
+      const x0 = -W / 2 + t + .01 + lw * (i + .5); g.position.set(x0, t + th / 2 + .002, (t - .03) / 2 + .005); g.userData = { touche: "tome" + i, i, repos: { y: g.position.y, z: g.position.z } }; boite.add(g); return g; });
+    // le couvercle : l'illustration, rabattue sur l'ouverture
+    const img = M.image("img/up-66e60c16.webp", { r: .6 }), titre = M.toile(toile(1024, 740, (c) => { c.fillStyle = "rgba(0,0,0,0)"; c.clearRect(0, 0, 1024, 740); const gr = c.createLinearGradient(0, 740, 0, 380); gr.addColorStop(0, "rgba(0,0,0,.75)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, 1024, 740); c.fillStyle = "#fff"; c.font = "600 110px Cormorant Garamond"; c.fillText("S.A.M", 70, 650); c.fillStyle = "#d9b45a"; c.font = "700 26px JetBrains Mono"; c.fillText("LE COFFRET · 6 TOMES", 74, 560); }), { alpha: true });
+    const piv = new T.Group(); piv.position.set(0, H, D / 2); boite.add(piv);
+    const lid = pave(W + .012, H + .012, .022, [toileM, toileM, toileM, toileM, img, ivoire]); lid.position.set(0, -H / 2, .011); piv.add(lid);
+    const voile = new T.Mesh(new T.PlaneGeometry(W + .012, H + .012), titre); voile.position.set(0, -H / 2, .0225); piv.add(voile);
+    const pliD = pave(W + .012, .006, .006, dore); pliD.position.set(0, -H - .003, .02); piv.add(pliD);
+    E = { piv, tomes, ouvert: false, sel: null, anime: false };
+    K.toucher = (k, nd) => toucher(k, nd);
+  }
+  const Son = () => Trois.Son;
+  async function ouvrir(o) {
+    if (!E || E.anime) return; E.anime = true; Son().pret();
+    if (o) { Son().clac(); Son().charniere(1.1, .05); await K.tween(E.piv.rotation, { x: -1.92 }, 1.3, "inout"); Son().pose(0, .4); $("p7-aide").textContent = "TOUCHE UN TOME POUR LE SORTIR"; }
+    else { if (E.sel) await remettre(); Son().charniere(1); await K.tween(E.piv.rotation, { x: 0 }, 1.1, "inout"); Son().pose(); Son().clac(.02); $("p7-aide").textContent = "TOUCHE LE COFFRET · GLISSE POUR TOURNER"; }
+    E.ouvert = o; E.anime = false; $("p7-tg").textContent = o ? "Refermer le coffret" : "Ouvrir le coffret";
+  }
+  async function remettre() { const g = E.sel; if (!g) return; E.sel = null; $("p7-lire").hidden = true; Son().range(); const r = g.userData.repos; K.tween(g.rotation, { x: 0, y: 0 }, .5, "inout"); await K.tween(g.position, { y: r.y, z: r.z }, .6, "inout"); }
+  async function toucher(k, nd) {
+    if (!E || E.anime) return;
+    if (!E.ouvert) return ouvrir(true);
+    const deja = E.sel; if (deja) await remettre(); if (!nd || nd === deja) return;
+    E.sel = nd; Son().frotte(.45); K.tween(nd.position, { z: nd.userData.repos.z + .5, y: nd.userData.repos.y + .06 }, .7, "out"); K.tween(nd.rotation, { y: -.35, x: -.08 }, .7, "out");
+    $("p7-lire").hidden = false; $("p7-lire").textContent = `LIRE LE TOME ${R[nd.userData.i]} ›`;
+  }
+  $("p7-tg").onclick = () => ouvrir(!(E && E.ouvert));
+  $("p7-lire").onclick = () => { if (!E || !E.sel) return; const i = E.sel.userData.i, t = $("p7-toast"); t.textContent = `Ici s'ouvrirait le tome ${R[i]} : chapitre « ${CH[i * 2]} ».`; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2400); };
+  (window.PROTO = window.PROTO || {}).p07 = { open() { $("p07").classList.add("on"); monter(); }, close() { $("p07").classList.remove("on"); if (K) { K.detruire(); K = null; E = null; } } };
 })();
 </script>
 </section>

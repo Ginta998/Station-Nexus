@@ -192,6 +192,10 @@
 .cp-mods button{flex-shrink:0;min-height:38px;padding:7px 12px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer}
 .cp-mods button.on{color:#0c0d0f;background:#e8c76a;border-color:#e8c76a}
 
+.cp-3d{position:absolute;inset:0}
+.et-fond{background:radial-gradient(ellipse at 50% 35%,#2e2922,#0e0d0b 75%)}
+.cv-err{position:absolute;inset:0;display:grid;place-items:center;color:rgba(241,235,224,.7);font-size:14px}
+.cp-scene .et-lab{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:#e8c76a;pointer-events:none}
 .cp-go{min-height:42px;padding:10px 14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#0c0d0f;background:#e8c76a;border:0;cursor:pointer;white-space:nowrap}
 .cp-go.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.35)}
 .fc-toast{position:absolute;z-index:60;left:50%;top:48%;transform:translateX(-50%);max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0c0d0f;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -247,74 +251,193 @@ function lancer(it) {
 }
 addEventListener("keydown", (e) => { if (!root.classList.contains("on") || root.classList.contains("physique")) return; const n = liste().length;
   if (e.key === "ArrowDown") { sel = (sel + 1) % n; fiche(); } else if (e.key === "ArrowUp") { sel = (sel - 1 + n) % n; fiche(); } else if (e.key === "Enter") $("fc-menu").children[sel].click(); else if ((e.key === "Escape" || e.key === "ArrowLeft") && pile.length > 1) { pile.pop(); sel = 0; fiche(); } });
-// ===== la Capsule : l'objet d'une création qui en contient plusieurs =====
-// chaque création a son objet ; la Capsule les range tous dans une boîte
+// ===== la Capsule : l'objet d'une création qui en contient plusieurs, en vraie 3D =====
 const OBJETS = {
-  serie: { t: "La série", forme: "vhs", im: "konett-dortoir-lune.webp", dit: "12 épisodes, en cassette : le lecteur d'épisodes s'ouvre dans la Station." },
-  film: { t: "Le film", forme: "bluray", im: "nocturne-052.webp", dit: "1 h 32, dans son boîtier. Il s'ouvre au cinéma de la Station." },
-  bo: { t: "La bande originale", forme: "vinyle", im: "alb-indigo.webp", dit: "14 titres sur vinyle, et l'album entier dans le lecteur de la Station." },
-  bd: { t: "La BD", forme: "livre", im: "up-66e60c16.webp", dit: "Le tome 1, relié. Il se lit aussi planche par planche dans la Station." },
-  livret: { t: "Le livret", forme: "livret", im: "up-8e7ec7a8.webp", dit: "16 pages : les personnages, l'univers, la fabrication." },
-  deck: { t: "Les cartes", forme: "deck", im: "nocturne-009.webp", dit: "Les 8 personnages du guichet, dans leur boîte de cartes." },
+  bo: { t: "La bande originale", im: "alb-indigo.webp", dit: "14 titres sur vinyle, et l'album entier dans le lecteur de la Station." },
+  serie: { t: "La série", im: "konett-dortoir-lune.webp", dit: "12 épisodes, en cassette : le lecteur d'épisodes s'ouvre dans la Station." },
+  bd: { t: "La BD", im: "up-66e60c16.webp", dit: "Le tome 1, relié. Il se lit aussi planche par planche dans la Station." },
+  film: { t: "Le film", im: "nocturne-052.webp", dit: "1 h 32, dans son boîtier. Il s'ouvre au cinéma de la Station." },
+  livret: { t: "Le livret", im: "up-8e7ec7a8.webp", dit: "16 pages : les personnages, l'univers, la fabrication." },
+  deck: { t: "Les cartes", im: "nocturne-009.webp", dit: "Les 8 personnages du guichet, dans leur boîte de cartes." },
+  mot: { t: "Le mot de l'artiste", im: "", dit: "Une carte écrite à la main, glissée dans chaque Capsule." },
 };
-// les proportions de chaque objet (largeur, hauteur, épaisseur), en part de la boîte
-const FORMES = { vhs: [.2, .36, .055, "#151517"], bluray: [.2, .25, .018, "#1d3a7a"], vinyle: [.38, .38, .012, "#e9e2d2"], livre: [.19, .27, .05, "#2f4a3a"], livret: [.17, .24, .008, "#efe9dc"], deck: [.12, .17, .05, "#3b1b1b"] };
-const cube = (w, h, d, top, cote, cls = "") => `<div class="cb ${cls}" style="--w:${w}px;--h:${h}px;--d:${d}px;--top:url(${I(top)});--cote:${cote}"><i class="fb"></i><i class="fn"></i><i class="fs"></i><i class="fo"></i><i class="fe"></i><i class="ft"></i></div>`;
-let vueCaps = "etagere", principal = "capsule", ouvert = false, modele = "fourreau";
 const MODELES = [["fourreau", "Fourreau"], ["decoupe", "Découpe"], ["portes", "Deux portes"], ["tiroir", "Tiroir"], ["mailer", "Expédition"], ["vitrine", "Vitrine"]];
-const couvercle = (m) => {
-  const cv = (dessus, dessous = "« On meurt, puis on fait la queue. Merci d'avoir ouvert la boîte. »") => `<div class="cv-cv"><div class="dessus">${dessus}</div><div class="dessous">${dessous}</div></div>`;
-  if (m === "fourreau") return cv("<b>S.A.M</b>") + `<div class="cv-four"><i></i></div>`;
-  if (m === "decoupe") return cv("<small>CAPSULE · 6 CRÉATIONS</small><b>S.A.M</b>");
-  if (m === "portes") return `<div class="cv-porte g"><i></i></div><div class="cv-porte d"><i></i><b>S.A.M</b></div>`;
-  if (m === "tiroir") return `<div class="cv-etui"><i class="n"></i><i class="s"></i><div class="t"><b>S.A.M</b><small>CAPSULE · 6 CRÉATIONS</small></div></div>`;
-  if (m === "mailer") return cv("<b>On meurt,<br>puis on fait<br>la queue.</b><small>CAPSULE · S.A.M</small>", "Bienvenue<br>au guichet.");
-  return cv("<small>CAPSULE · 6 CRÉATIONS</small><b>S.A.M</b>") + `<i class="cv-sangle"></i>`;
-};
-function physique() {
-  const W = $("cp").clientWidth || innerWidth;
-  if (vueCaps === "etagere") {
-    const u = Math.min(W * .9, 520) / 2.3;
-    const forme = (k) => { const o = OBJETS[k], [fw, fh, fd, c] = FORMES[o.forme]; const ech = o.forme === "vinyle" ? .78 : o.forme === "vhs" ? 1.05 : 1.25; return cube(fw * u * 2.4 * ech, fh * u * 2.4 * ech, Math.max(6, fd * u * 2.4 * (o.forme === "livret" ? 3 : 1)), o.im, c, o.forme === "livre" || o.forme === "livret" ? "pages" : ""); };
-    const moi = principal === "capsule" ? `<div class="cb caps" style="--w:${u * .95}px;--h:${u * 1.2}px;--d:${u * .32}px;--top:url(${I("ville-minuit.webp")})"><i class="fb"></i><i class="fn"></i><i class="fs"></i><i class="fo"></i><i class="fe"></i><i class="ft"><small>CAPSULE · 6 CRÉATIONS</small><b>S.A.M</b></i></div>` : forme(principal);
-    $("cp").innerHTML = `<div class="cp-tete"><p class="k">SUR L'ÉTAGÈRE DE LA STATION</p><h2>Comment S.A.M se montre</h2><p>Ta création en contient six. Sur ton étagère, choisis ce qui la représente : l'objet de la création principale, ou la Capsule si tout se vaut.</p></div>
-      <div class="cp-scene"><div class="et-mur"></div><div class="et-planche"></div><div class="et-rang">
-        <div class="et-o voisin" style="--ry:22deg">${cube(u * .62, u * .62, 8, "alb-dunes.webp", "#e9e2d2")}</div>
-        <div class="et-o moi">${moi}</div>
-        <div class="et-o voisin" style="--ry:-22deg">${cube(u * .48, u * .7, u * .12, "up-d89739ed.webp", "#2b2722", "pages")}</div>
-      </div><div class="et-lab">${principal === "capsule" ? "LA CAPSULE · S.A.M" : OBJETS[principal].t.toUpperCase() + " · S.A.M"}</div></div>
-      <p class="cp-q">CE QUI REPRÉSENTE S.A.M SUR L'ÉTAGÈRE</p>
-      <div class="cp-chips"><button type="button" class="${principal === "capsule" ? "on" : ""}" data-princ="capsule">La Capsule</button>${Object.entries(OBJETS).map(([k, o]) => `<button type="button" class="${principal === k ? "on" : ""}" data-princ="${k}">${o.t}</button>`).join("")}</div>
-      <div class="cp-bas"><span>Toucher l'objet ouvre la fiche, puis « Lancer ».</span><button type="button" class="cp-go creux" data-vers="vente">VOIR LA CAPSULE À VENDRE ›</button></div>`;
-    return;
-  }
-  const bw = Math.min(W * .82, 460), bh = bw * .74, bd = bw * .14;
-  // la place de chaque objet dans la mousse : x, y (en part de la boîte), rotation
-  const PLACE = [["bo", .08, .1, 0], ["serie", .52, .08, 0], ["bd", .76, .09, 0], ["film", .5, .56, 0], ["livret", .73, .5, -6], ["deck", .1, .62, 0]];
-  const obs = PLACE.map(([k, x, y, rz]) => { const o = OBJETS[k], [fw, fh, fd, c] = FORMES[o.forme]; const w = fw * bw, h = fh * bw, d = Math.max(3, fd * bw);
-    return `<i class="cv-creux" style="left:${x * bw - 3}px;top:${y * bh - 3}px;width:${w + 6}px;height:${h + 6}px;transform:rotateZ(${rz}deg)"></i>${o.forme === "vinyle" ? `<i class="cv-disque" style="--lab:url(${I(o.im)}) center/cover;left:${x * bw + w * .3}px;top:${y * bh + h * .04}px;width:${h * .92}px;height:${h * .92}px"></i>` : ""}<div class="cv-ob cb ${o.forme === "livre" || o.forme === "livret" ? "pages" : ""}" data-ob="${k}" style="left:${x * bw}px;top:${y * bh}px;--w:${w}px;--h:${h}px;--d:${d}px;--top:url(${I(o.im)});--cote:${c};--rz:${rz}deg"><i class="fb"></i><i class="fn"></i><i class="fs"></i><i class="fo"></i><i class="fe"></i><i class="ft"></i></div>`; }).join("");
-  $("cp").innerHTML = `<div class="cp-tete"><p class="k">LA CAPSULE · ÉDITION PHYSIQUE · 500 EXEMPLAIRES</p><h2>S.A.M</h2><p>Les six créations en objets, dans leur boîte, livrées chez toi. Tout est aussi débloqué dans la Station.</p></div>
-    <div class="cp-scene"><div class="cv-boite md-${modele}" id="cv-boite" style="--bw:${bw}px;--bd:${bd}px;--v:url(${I("ville-minuit.webp")})"><div class="cv-sol"></div><div class="cv-mousse"></div>${obs}<i class="cv-paroi n"></i><i class="cv-paroi s"></i><i class="cv-paroi o"></i><i class="cv-paroi e"></i>${couvercle(modele)}</div>
-      <div class="cv-aide" id="cv-aide">TOUCHE LA CAPSULE POUR L'OUVRIR</div><div class="cv-info" id="cv-info"></div></div>
-    <div class="cp-mods">${MODELES.map(([k, l]) => `<button type="button" class="${k === modele ? "on" : ""}" data-mod="${k}">${l}</button>`).join("")}</div>
-    <div class="cp-bas"><span>Livrée chez toi · 6 objets<br><b>59 €</b></span><button type="button" class="cp-go creux" data-vers="etagere">‹ ÉTAGÈRE</button><button type="button" class="cp-go" id="cp-acheter">COMMANDER</button></div>`;
-  ouvert = false;
+let vueCaps = "etagere", principal = "capsule", modele = "fourreau", S3 = null, etat = null;
+const FOND = "ville-minuit.webp";
+// ---- les objets, avec leur vrai volume ----
+function objets3D(K, W) {
+  const { T, M, pave, toile } = K, url = (n) => I(n);
+  const pages = toile(64, 64, (g) => { g.fillStyle = "#ece5d6"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#cfc6b3"; for (let y = 0; y < 64; y += 3) g.fillRect(0, y, 64, 1); });
+  const matP = M.toile(pages, { r: .9 });
+  const noir = M.plastique(0x111114), bleu = M.plastique(0x1d3a7a);
+  const fabr = {
+    // la pochette et son disque qui dépasse
+    bo: () => { const g = new T.Group(); const pch = pave(.58, .012, .58, [M.carton(0xe9e2d2), M.carton(0xe9e2d2), M.image(url("alb-indigo.webp")), M.carton(0xd8d0bd), M.carton(0xe9e2d2), M.carton(0xe9e2d2)]); pch.position.y = .006; g.add(pch);
+      const lab = M.image(url("alb-indigo.webp")), disque = new T.Mesh(new T.CylinderGeometry(.27, .27, .006, 64), [M.plastique(0x0b0b0d), new T.MeshStandardMaterial({ map: toile(256, 256, (c) => { c.fillStyle = "#0b0b0d"; c.fillRect(0, 0, 256, 256); for (let r = 126; r > 44; r -= 2) { c.strokeStyle = r % 4 ? "#17171b" : "#0e0e11"; c.beginPath(); c.arc(128, 128, r, 0, 7); c.stroke(); } c.fillStyle = "#d9d4c8"; c.beginPath(); c.arc(128, 128, 3, 0, 7); c.fill(); }), roughness: .25, metalness: .2 }), M.plastique(0x0b0b0d)]);
+      const etiq = new T.Mesh(new T.CircleGeometry(.09, 48), lab); etiq.rotation.x = -Math.PI / 2; etiq.position.y = .0032; disque.add(etiq);
+      disque.castShadow = true; disque.position.set(.2, .015, 0); g.add(disque); return { g, h: .018, w: .58, d: .58, ex: .2 }; },
+    serie: () => { const m = pave(.19, .06, .34, [noir, noir, M.image(url(OBJETS.serie.im)), noir, M.toile(toile(128, 32, (c) => { c.fillStyle = "#111"; c.fillRect(0, 0, 128, 32); c.fillStyle = "#e8c76a"; c.font = "700 14px JetBrains Mono"; c.fillText("S.A.M · VHS", 10, 21); })), noir]); m.position.y = .03; const g = new T.Group(); g.add(m); return { g, h: .06, w: .19, d: .34 }; },
+    bd: () => { const dos = M.carton(0x2b3f33); const m = pave(.26, .07, .36, [matP, dos, M.image(url(OBJETS.bd.im)), M.carton(0x2b3f33), matP, matP]); m.position.y = .035; const g = new T.Group(); g.add(m); return { g, h: .07, w: .26, d: .36 }; },
+    film: () => { const m = pave(.22, .022, .28, [bleu, bleu, M.image(url(OBJETS.film.im), { r: .25 }), bleu, bleu, bleu]); m.position.y = .011; const g = new T.Group(); g.add(m); return { g, h: .022, w: .22, d: .28 }; },
+    livret: () => { const m = pave(.22, .012, .3, [matP, M.carton(0xefe9dc), M.image(url(OBJETS.livret.im)), M.carton(0xefe9dc), matP, matP]); m.position.y = .006; const g = new T.Group(); g.add(m); return { g, h: .012, w: .22, d: .3 }; },
+    deck: () => { const c = M.carton(0x3b1b1b); const m = pave(.14, .07, .2, [c, c, M.image(url(OBJETS.deck.im)), c, c, c]); m.position.y = .035; const g = new T.Group(); g.add(m); return { g, h: .07, w: .14, d: .2 }; },
+    mot: () => { const m = pave(.3, .004, .2, [M.carton(0xf3eee2), M.carton(0xf3eee2), M.toile(toile(300, 200, (c) => { c.fillStyle = "#f3eee2"; c.fillRect(0, 0, 300, 200); c.fillStyle = "#3a3328"; c.font = "italic 600 24px Cormorant Garamond"; c.fillText("On meurt, puis", 24, 76); c.fillText("on fait la queue.", 24, 106); c.font = "italic 400 18px Cormorant Garamond"; c.fillText("Merci d'être venu.", 24, 150); })), M.carton(0xf3eee2), M.carton(0xf3eee2), M.carton(0xf3eee2)]); m.position.y = .002; const g = new T.Group(); g.add(m); return { g, h: .004, w: .3, d: .2 }; },
+  };
+  return fabr;
 }
-$("cp").addEventListener("click", (e) => {
+// ---- la Capsule : la boîte, sa mousse, ses objets, et son couvercle selon le modèle ----
+async function capsule3D(K, m) {
+  const { T, M, pave, toile } = K, S = K.scene;
+  await Trois.polices(['400 40px Michroma', '400 40px Anton', '700 20px "JetBrains Mono"', 'italic 600 24px "Cormorant Garamond"']);
+  const W = 1.6, D = 1.12, H = .3, t = .035, tL = .032, mousseH = .17, haut = .03 + mousseH;
+  const C = { fourreau: [0x4a2272, 0x2a1240], decoupe: [0x111113, 0x0b0b0c], portes: [0x15130f, 0x0f0d0b], tiroir: [0x101013, 0x0b0b0d], mailer: [0x0f0f0f, 0x0a0a0a], vitrine: [0x0d0d0d, 0x0d0d0d] }[m];
+  const ext = M.carton(C[0]), int = M.carton(C[1]);
+  const racine = new T.Group(); S.add(racine);
+  // le bac : un fond et quatre parois épaisses, sans jour entre elles
+  const bac = new T.Group(); racine.add(bac);
+  const irise = m === "tiroir" ? M.toile(toile(512, 16, (c) => { const gr = c.createLinearGradient(0, 0, 512, 0); ["#ff4fd8", "#ffb000", "#5ff2ff", "#7a5cff", "#ff4fd8"].forEach((x, i) => gr.addColorStop(i / 4, x)); c.fillStyle = gr; c.fillRect(0, 0, 512, 16); }), { r: .35, m: .2 }) : null;
+  const verre = m === "vitrine" ? M.verre() : null;
+  const paroi = (mat) => verre || irise || mat;
+  const etiquette = M.toile(toile(1024, 96, (c) => { c.fillStyle = "#" + new T.Color(C[0]).getHexString(); c.fillRect(0, 0, 1024, 96); c.fillStyle = m === "vitrine" ? "#ffffff" : "#d9b45a"; c.font = "400 30px Michroma"; c.textAlign = "center"; c.fillText("CAPSULE  ·  S.A.M  ·  N° 0042 / 0500", 512, 60); }));
+  const fond = pave(W, .03, D, m === "vitrine" ? M.carton(0x0d0d0d) : ext); fond.position.y = .015; bac.add(fond);
+  const pAv = pave(W, H, t, [paroi(ext), paroi(ext), paroi(ext), paroi(ext), verre || irise || etiquette, paroi(int)]); pAv.position.set(0, H / 2, D / 2 - t / 2); bac.add(pAv);
+  const pAr = pave(W, H, t, paroi(ext)); pAr.position.set(0, H / 2, -D / 2 + t / 2); bac.add(pAr);
+  [-1, 1].forEach((s) => { const p = pave(t, H, D - 2 * t, paroi(ext)); p.position.set(s * (W / 2 - t / 2), H / 2, 0); bac.add(p); });
+  if (verre) { [pAv, pAr, ...bac.children.slice(-2)].forEach((p) => { p.castShadow = false; }); const socle = pave(W + .02, .06, D + .02, M.carton(0x0d0d0d)); socle.position.y = .03; bac.add(socle); const et = new T.Mesh(new T.PlaneGeometry(W * .7, .05), etiquette); et.position.set(0, .03, D / 2 + .012); bac.add(et); }
+  // la mousse et les creux taillés pour chaque objet
+  const mousse = pave(W - 2 * t, mousseH, D - 2 * t, M.mousse()); mousse.position.y = .03 + mousseH / 2; mousse.castShadow = false; bac.add(mousse);
+  const fabr = objets3D(K, W), PLACE = [["bo", -.44, -.17], ["serie", .07, -.26], ["bd", .45, -.24], ["film", .1, .27], ["livret", .44, .27], ["deck", -.6, .33], ["mot", -.27, .33]];
+  const creux = new T.MeshBasicMaterial({ color: 0x030303 });
+  const obs = PLACE.map(([k, x, z]) => { const o = fabr[k](); const enf = Math.min(o.h * .55, .03);
+    const trou = new T.Mesh(new T.PlaneGeometry(o.w + .022, o.d + .022), creux); trou.rotation.x = -Math.PI / 2; trou.position.set(x, haut + .0012, z); bac.add(trou);
+    o.g.position.set(x - (o.ex || 0) * 0, haut - enf, z); o.g.userData.touche = k; o.g.userData.repos = { y: haut - enf, x, z }; bac.add(o.g); return o.g; });
+  // le couvercle (et ce qui le tient fermé), selon le modèle
+  const art = M.image(I(FOND)), dessous = M.toile(toile(800, 560, (c) => { c.fillStyle = "#" + new T.Color(C[1]).getHexString(); c.fillRect(0, 0, 800, 560); c.fillStyle = "rgba(241,235,224,.85)"; c.font = "italic 600 44px Cormorant Garamond"; c.textAlign = "center"; c.fillText("« On meurt, puis on fait la queue.", 400, 250); c.fillText("Merci d'avoir ouvert la boîte. »", 400, 310); }));
+  const titre = (fondc, encre, sous = "CAPSULE · 6 CRÉATIONS", img) => toile(1024, 720, (c) => { if (img) { c.drawImage(img, 0, 0, 1024, 720); const gr = c.createLinearGradient(0, 720, 0, 200); gr.addColorStop(0, "rgba(0,0,0,.85)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, 1024, 720); } else { c.fillStyle = fondc; c.fillRect(0, 0, 1024, 720); } c.fillStyle = encre; c.font = "400 92px Michroma"; c.fillText("S.A.M", 70, 640); c.font = "700 26px JetBrains Mono"; c.fillText(sous, 74, 90); });
+  const imgFond = await new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = I(FOND); });
+  const E = { racine, bac, obs, H, W, D, tL, m };
+  const charnieres = (matDessus, matDessous, cote) => { const piv = new T.Group(); piv.position.set(0, H, -D / 2); const l = pave(W + .012, tL, D + .012, [cote, cote, matDessus, matDessous, cote, cote]); l.position.set(0, tL / 2, D / 2); piv.add(l); racine.add(piv); return piv; };
+  if (m === "fourreau") {
+    E.cv = charnieres(M.toile(titre("#5b2a86", "#e9cc7a", "CAPSULE · S.A.M")), dessous, ext);
+    const four = new T.Group(); const L = W * .62, e = .012, mat = M.toile(titre("#000", "#ffffff", "FOURREAU · S.A.M", imgFond), { r: .5 }), bord = M.carton(0x0e0d10);
+    const dessus = pave(L, e, D + .03, [bord, bord, mat, bord, bord, bord]); dessus.position.y = H + tL + e / 2 + .002; four.add(dessus);
+    const dessouss = pave(L, e, D + .03, bord); dessouss.position.y = -e / 2; four.add(dessouss);
+    [-1, 1].forEach((s) => { const f = pave(L, H + tL + e * 2 + .002, e, s > 0 ? [bord, bord, bord, bord, mat, bord] : bord); f.position.set(0, (H + tL) / 2 + .001, s * (D / 2 + .015 + e / 2 - .006)); four.add(f); });
+    four.position.x = -W * .12; racine.add(four); E.four = four;
+  } else if (m === "decoupe") {
+    const piv = new T.Group(); piv.position.set(0, H, -D / 2); racine.add(piv);
+    const rouge = M.carton(0xb3261e, { r: .6 }), noirM = M.carton(0x111113);
+    const l = pave(W + .012, tL, D + .012, [noirM, noirM, rouge, dessous, noirM, noirM]); l.position.set(0, tL / 2, D / 2); piv.add(l);
+    const ajour = toile(1024, 720, (c) => { c.fillStyle = "#121214"; c.fillRect(0, 0, 1024, 720); c.globalCompositeOperation = "destination-out"; c.lineWidth = 7; for (let y = 0; y < 760; y += 48) for (let x = (y / 48) % 2 ? 48 : 0; x < 1100; x += 96) [44, 30, 16].forEach((r) => { c.beginPath(); c.arc(x, y + 48, r, Math.PI, 0); c.stroke(); }); c.globalCompositeOperation = "source-over"; c.fillStyle = "#121214"; c.fillRect(0, 0, 1024, 24); c.fillRect(0, 696, 1024, 24); c.fillRect(0, 0, 24, 720); c.fillRect(1000, 0, 24, 720); });
+    const dentelle = new T.Mesh(new T.PlaneGeometry(W + .012, D + .012), M.toile(ajour, { alpha: true, r: .7 })); dentelle.rotation.x = -Math.PI / 2; dentelle.position.set(0, tL + .006, D / 2); dentelle.castShadow = true; piv.add(dentelle);
+    // l'épaisseur de la dentelle : une plaque ajourée posée au-dessus du rouge
+    const dentelle2 = dentelle.clone(); dentelle2.position.y = tL + .002; piv.add(dentelle2);
+    const med = new T.Mesh(new T.CylinderGeometry(.17, .17, .016, 64), [M.dore(), M.toile(toile(256, 256, (c) => { const gr = c.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, "#f3dc8e"); gr.addColorStop(1, "#b8902e"); c.fillStyle = gr; c.fillRect(0, 0, 256, 256); c.fillStyle = "#1a1408"; c.font = "400 40px Michroma"; c.textAlign = "center"; c.fillText("S.A.M", 128, 142); }), { m: .7, r: .35 }), M.dore()]);
+    med.position.set(0, tL + .014, D / 2); med.castShadow = true; piv.add(med); E.cv = piv;
+  } else if (m === "portes") {
+    const cote = M.carton(0x15130f); E.portes = [-1, 1].map((s) => { const piv = new T.Group(); piv.position.set(s * W / 2, H, 0); const mat = M.image(I(FOND), { cut: [.5, 1, s < 0 ? 0 : .5, 0] }); const p = pave(W / 2 + .006, tL, D + .012, [cote, cote, mat, dessous, cote, cote]); p.position.set(-s * (W / 4 + .003), tL / 2, 0); piv.add(p); racine.add(piv); return piv; });
+    const sceau = new T.Mesh(new T.CylinderGeometry(.12, .12, .02, 48), [M.plastique(0x8f1d17), M.toile(toile(256, 256, (c) => { c.fillStyle = "#a3221b"; c.fillRect(0, 0, 256, 256); c.fillStyle = "#f6e9d8"; c.font = "400 46px Michroma"; c.textAlign = "center"; c.fillText("S.A.M", 128, 144); }), { r: .4 }), M.plastique(0x8f1d17)]);
+    sceau.position.set(-W / 2, tL + .01, 0); sceau.castShadow = true; E.portes[1].add(sceau); E.sceau = sceau;
+  } else if (m === "tiroir") {
+    const etui = new T.Group(), e = .02, L = W + .03, noirE = M.carton(0x0e0e11), top = M.toile(titre("#000", "#ffffff", "CAPSULE · S.A.M · TIROIR", imgFond), { r: .45 });
+    const hh = H + e * 2 + .01;
+    const d1 = pave(L, e, D + .05, [noirE, noirE, top, noirE, noirE, noirE]); d1.position.y = H + .005 + e / 2; etui.add(d1);
+    const d2 = pave(L, e, D + .05, noirE); d2.position.y = -e / 2 - .003; etui.add(d2);
+    [-1, 1].forEach((s) => { const f = pave(L, hh, e, noirE); f.position.set(0, H / 2, s * (D / 2 + .025 - e / 2 + .005)); etui.add(f); });
+    const bout = pave(e, hh, D + .05, noirE); bout.position.set(-L / 2 - e / 2, H / 2, 0); etui.add(bout);
+    etui.position.x = .02; racine.add(etui); E.etui = etui;
+    const ruban = pave(.04, .12, .01, M.carton(0xe8c76a)); ruban.position.set(W / 2 + .02, H * .55, 0); ruban.rotation.y = Math.PI / 2; bac.add(ruban);
+  } else if (m === "mailer") {
+    const piv = new T.Group(); piv.position.set(0, H, -D / 2); racine.add(piv);
+    const noirM = M.carton(0x0f0f0f); const typo = M.toile(toile(1024, 720, (c) => { c.fillStyle = "#0f0f0f"; c.fillRect(0, 0, 1024, 720); c.strokeStyle = "rgba(255,255,255,.05)"; for (let y = 0; y < 720; y += 14) { c.beginPath(); c.moveTo(0, y); c.lineTo(1024, y); c.stroke(); } c.fillStyle = "#f5e600"; c.font = "400 128px Anton"; ["ON MEURT,", "PUIS ON FAIT", "LA QUEUE."].forEach((l, i) => c.fillText(l, 64, 190 + i * 140)); c.fillRect(64, 600, 300, 52); c.fillStyle = "#0f0f0f"; c.font = "700 28px JetBrains Mono"; c.fillText("CAPSULE · S.A.M", 80, 636); }));
+    const dedans = M.toile(toile(1024, 720, (c) => { if (imgFond) c.drawImage(imgFond, 0, 0, 1024, 720); c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(0, 0, 1024, 720); c.fillStyle = "#fff"; c.font = "400 110px Anton"; c.textAlign = "center"; c.fillText("BIENVENUE", 512, 330); c.fillText("AU GUICHET.", 512, 460); }));
+    const l = pave(W + .02, tL, D + .02, [noirM, noirM, typo, dedans, noirM, noirM]); l.position.set(0, tL / 2, D / 2 + .004); piv.add(l);
+    const rabat = pave(W + .02, H * .75, .014, [noirM, noirM, noirM, noirM, M.toile(toile(1024, 128, (c) => { c.fillStyle = "#0f0f0f"; c.fillRect(0, 0, 1024, 128); c.fillStyle = "#f5e600"; c.font = "400 44px Anton"; c.fillText("S.A.M  ·  CAPSULE  ·  OUVRIR ICI  ›", 40, 82); })), noirM]); rabat.position.set(0, -H * .375 + tL, D + .012 + .007); piv.add(rabat);
+    E.cv = piv;
+  } else if (m === "vitrine") {
+    const v = M.verre(); const l = pave(W + .012, .012, D + .012, v); l.castShadow = false; l.position.set(0, H + .006, 0); racine.add(l); E.vitre = l;
+    const sangleM = M.toile(toile(64, 512, (c) => { c.fillStyle = "#ff6a00"; c.fillRect(0, 0, 64, 512); c.fillStyle = "#ff8a33"; for (let y = 0; y < 512; y += 8) c.fillRect(0, y, 64, 2); c.save(); c.translate(40, 60); c.rotate(Math.PI / 2); c.fillStyle = "#0d0d0d"; c.font = "700 22px JetBrains Mono"; c.fillText("S.A.M · CAPSULE · S.A.M", 0, 0); c.restore(); }), { r: .6 });
+    const sangle = new T.Group(), sw = .14; const s1 = pave(sw, .008, D + .05, sangleM); s1.position.y = H + .018; sangle.add(s1);
+    [-1, 1].forEach((s) => { const f = pave(sw, H + .02, .008, sangleM); f.position.set(0, H / 2 + .008, s * (D / 2 + .025)); sangle.add(f); });
+    sangle.position.x = W * .22; racine.add(sangle); E.sangle = sangle;
+    sangle.traverse((n) => { if (n.material) { n.material = n.material.clone(); n.material.transparent = true; } });
+  }
+  return E;
+}
+// ---- ouvrir et refermer, avec le son ----
+async function ouvrirCaps(E, K, ouvrir) {
+  const { tween, Son } = { ...K, Son: Trois.Son }; const m = E.m; etat.anime = true;
+  if (m === "fourreau") { if (ouvrir) { Son.frotte(.9); await tween(E.four.position, { x: -E.W * 1.15 }, 1, "inout"); Son.charniere(.9); tween(E.cv.rotation, { x: -1.98 }, 1.1, "inout").then(() => Son.pose(0, .5)); } else { Son.charniere(.8); await tween(E.cv.rotation, { x: 0 }, .9, "inout"); Son.pose(); Son.frotte(.9, .1); await tween(E.four.position, { x: -E.W * .12 }, 1, "inout"); } }
+  if (m === "decoupe" || m === "mailer") { if (ouvrir) { Son.clac(); Son.charniere(1, .05); await tween(E.cv.rotation, { x: -1.98 }, 1.2, "inout"); Son.pose(0, .5); } else { Son.charniere(.9); await tween(E.cv.rotation, { x: 0 }, 1, "inout"); Son.pose(); Son.clac(.02); } }
+  if (m === "portes") { if (ouvrir) { Son.clac(); Son.charniere(1.1, .05); tween(E.portes[0].rotation, { z: 1.98 }, 1.2, "inout"); await tween(E.portes[1].rotation, { z: -1.98 }, 1.2, "inout", .08); Son.pose(0, .4); } else { Son.charniere(1); tween(E.portes[0].rotation, { z: 0 }, 1, "inout", .08); await tween(E.portes[1].rotation, { z: 0 }, 1, "inout"); Son.pose(); Son.clac(.02); } }
+  if (m === "tiroir") { if (ouvrir) { Son.frotte(1.1); await tween(E.etui.position, { x: -E.W * .96 }, 1.2, "inout"); Son.pose(0, .3); } else { Son.frotte(1.1); await tween(E.etui.position, { x: .02 }, 1.1, "inout"); Son.pose(); } }
+  if (m === "vitrine") { const mats = []; E.sangle.traverse((n) => n.material && mats.push(n.material));
+    if (ouvrir) { Son.frotte(.4, 0); Son.papier(.1); mats.forEach((x) => tween(x, { opacity: 0 }, .6)); await tween(E.sangle.position, { y: .5 }, .6, "out"); E.sangle.visible = false; Son.plastique(); tween(E.vitre.material, { opacity: 0 }, 1); await tween(E.vitre.position, { y: E.H + .7, z: -E.D * .6 }, 1, "inout"); E.vitre.visible = false; }
+    else { E.vitre.visible = true; tween(E.vitre.material, { opacity: .16 }, .9); await tween(E.vitre.position, { y: E.H + .006, z: 0 }, .9, "inout"); Son.plastique(); E.sangle.visible = true; mats.forEach((x) => tween(x, { opacity: 1 }, .5)); await tween(E.sangle.position, { y: 0 }, .5, "out"); Son.papier(); } }
+  etat.ouvert = ouvrir; etat.anime = false;
+}
+function info(t) { const el = $("cv-info"); if (!el) return; if (!t) { el.classList.remove("on"); return; } el.innerHTML = t; el.classList.add("on"); }
+async function vente() {
+  const hote = $("cp-3d"); if (!hote) return;
+  try { await Trois.charger(); } catch (_) { hote.innerHTML = `<p class="cv-err">La 3D n'a pas pu se charger ici.</p>`; return; }
+  if (S3) S3.detruire();
+  const K = Trois.scene(hote, { vise: [0, .12, .05], lacet: -.42, tangage: .78, dist: 3.6, cadre: 1.15, auto: true });
+  S3 = K; K.Son = Trois.Son; etat = { ouvert: false, sel: null, anime: false };
+  const E = await capsule3D(K, modele); if (S3 !== K) return; etat.E = E;
+  K.toucher = async (k, n) => {
+    if (etat.anime) return;
+    if (!etat.ouvert) { Trois.Son.pret(); $("cv-aide").textContent = "TOUCHE UN OBJET POUR LE SORTIR"; await ouvrirCaps(E, K, true); return; }
+    if (etat.sel) { const g = etat.sel; etat.sel = null; Trois.Son.range(); const r = g.userData.repos; K.tween(g.position, { y: r.y, x: r.x, z: r.z }, .7, "inout"); K.tween(g.rotation, { x: 0, y: 0 }, .7, "inout"); info(null); if (g === n) return; }
+    if (k && n) { etat.sel = n; Trois.Son.sort(); K.tween(n.position, { y: .95, z: .35, x: n.userData.repos.x * .35 }, .85, "out"); K.tween(n.rotation, { x: .95, y: .12 }, .85, "out"); const o = OBJETS[k]; info(`<div><b>${o.t}</b><p>${o.dit}</p></div><button type="button" class="cp-go" data-voir="1">VOIR</button><button type="button" class="cp-go creux" data-remet="1">REMETTRE</button>`); }
+  };
+}
+async function etagere() {
+  const hote = $("cp-3d"); if (!hote) return;
+  try { await Trois.charger(); } catch (_) { hote.innerHTML = `<p class="cv-err">La 3D n'a pas pu se charger ici.</p>`; return; }
+  if (S3) S3.detruire();
+  const K = Trois.scene(hote, { vise: [0, .5, 0], lacet: 0, tangage: .2, dist: 5.6, cadre: 1.5, fov: 30, fixe: true, expo: .95 });
+  S3 = K; const { T, M, pave } = K; etat = null;
+  const bois = M.carton(0x5a4330, { r: .55, bump: .003 }); const planche = pave(4.2, .08, .7, bois); planche.position.y = -.04; K.scene.add(planche);
+  const mur = new T.Mesh(new T.PlaneGeometry(14, 8), M.carton(0x0f0d0b, { r: 1 })); mur.position.set(0, 2, -.4); mur.receiveShadow = true; K.scene.add(mur);
+  const fabr = objets3D(K, 1.6);
+  const debout = (g, x, ech = 1) => { const piv = new T.Group(); g.rotation.x = Math.PI / 2; piv.add(g); piv.scale.setScalar(ech); piv.position.set(x, 0, 0); K.scene.add(piv); return piv; };
+  // les voisins : un album et un livre d'autres œuvres
+  const v1 = fabr.bo(); debout(v1.g, -1.35, 1.35).position.y = .29 * 1.35 + .01; v1.g.position.set(0, 0, 0);
+  const v2 = fabr.bd(); debout(v2.g, 1.35, 1.6).position.y = .18 * 1.6;
+  let moi;
+  if (principal === "capsule") { const E = await capsule3D(K, modele); E.racine.scale.setScalar(.62); E.racine.rotation.x = Math.PI / 2 - .0001; E.racine.position.set(0, .56 * .62 + .02, -E.H * .62 / 2); moi = E.racine; }
+  else { const o = fabr[principal](); const ech = principal === "bo" ? 1.5 : principal === "livret" || principal === "film" ? 2.2 : principal === "deck" ? 2.6 : 2.1; moi = debout(o.g, 0, ech); moi.position.y = (o.d / 2) * ech + .005; }
+  let t0 = performance.now(); K.avant = (t) => { if (moi) moi.rotation.y = Math.sin((t - t0) / 1800) * .38; };
+}
+function physique() {
+  if (S3) { S3.detruire(); S3 = null; }
+  if (vueCaps === "etagere") {
+    $("cp").innerHTML = `<div class="cp-tete"><p class="k">SUR L'ÉTAGÈRE DE LA STATION</p><h2>Comment S.A.M se montre</h2><p>Ta création en contient six. Choisis ce qui la représente : l'objet de la création principale, ou la Capsule si tout se vaut.</p></div>
+      <div class="cp-scene"><div class="cp-3d et-fond" id="cp-3d"></div><div class="et-lab">${principal === "capsule" ? "LA CAPSULE · S.A.M" : OBJETS[principal].t.toUpperCase() + " · S.A.M"}</div></div>
+      <p class="cp-q">CE QUI REPRÉSENTE S.A.M SUR L'ÉTAGÈRE</p>
+      <div class="cp-chips"><button type="button" class="${principal === "capsule" ? "on" : ""}" data-princ="capsule">La Capsule</button>${Object.entries(OBJETS).filter(([k]) => k !== "mot").map(([k, o]) => `<button type="button" class="${principal === k ? "on" : ""}" data-princ="${k}">${o.t}</button>`).join("")}</div>
+      <div class="cp-bas"><span>Toucher l'objet ouvre la fiche, puis « Lancer ».</span><button type="button" class="cp-go creux" data-vers="vente">LA CAPSULE À VENDRE ›</button></div>`;
+    etagere(); return;
+  }
+  $("cp").innerHTML = `<div class="cp-tete"><p class="k">LA CAPSULE · ÉDITION PHYSIQUE · 500 EXEMPLAIRES</p><h2>S.A.M</h2><p>Les six créations en objets, dans leur boîte, livrées chez toi. Tout est aussi débloqué dans la Station.</p></div>
+    <div class="cp-scene"><div class="cp-3d" id="cp-3d"></div><div class="cv-aide" id="cv-aide">TOUCHE LA CAPSULE POUR L'OUVRIR · GLISSE POUR TOURNER</div><div class="cv-info" id="cv-info"></div></div>
+    <div class="cp-mods">${MODELES.map(([k, l]) => `<button type="button" class="${k === modele ? "on" : ""}" data-mod="${k}">${l}</button>`).join("")}</div>
+    <div class="cp-bas"><span><b>59 €</b><br>7 objets</span><button type="button" class="cp-go creux" data-fermer="1">FERMER</button><button type="button" class="cp-go creux" data-vers="etagere">‹ ÉTAGÈRE</button><button type="button" class="cp-go" id="cp-acheter">COMMANDER</button></div>`;
+  vente();
+}
+$("cp").addEventListener("click", async (e) => {
   const v = e.target.closest("[data-vers]"); if (v) { vueCaps = v.dataset.vers; return physique(); }
   const md = e.target.closest("[data-mod]"); if (md) { modele = md.dataset.mod; const sc = $("cp").querySelector(".cp-mods").scrollLeft; physique(); $("cp").querySelector(".cp-mods").scrollLeft = sc; return; }
   const pr = e.target.closest("[data-princ]"); if (pr) { principal = pr.dataset.princ; const sc = $("cp").querySelector(".cp-chips").scrollLeft; physique(); $("cp").querySelector(".cp-chips").scrollLeft = sc; return; }
   if (e.target.closest("#cp-acheter")) return toast("Ici, la commande : la Capsule part chez toi, et les six créations sont débloquées dans la Station.");
-  if (e.target.closest("[data-remet]")) { $("cv-info").classList.remove("on"); $("cv-boite").classList.remove("choisi"); $("cv-boite").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel")); return; }
   if (e.target.closest("[data-voir]")) return toast("Ici s'ouvrirait cette création dans la Station.");
-  const o = e.target.closest(".cv-ob");
-  if (o && ouvert) { const ob = OBJETS[o.dataset.ob]; $("cv-boite").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel")); o.classList.add("sel"); $("cv-boite").classList.add("choisi"); $("cv-info").innerHTML = `<div><b>${ob.t}</b><p>${ob.dit}</p></div><button type="button" class="cp-go" data-voir="1">VOIR</button><button type="button" class="cp-go creux" data-remet="1">REMETTRE</button>`; $("cv-info").classList.add("on"); return; }
-  if (e.target.closest("#cv-boite") && !ouvert) { ouvert = true; $("cv-boite").classList.add("ouverte"); $("cv-aide").textContent = "TOUCHE UN OBJET POUR LE SORTIR"; }
+  if (e.target.closest("[data-remet]") && S3 && S3.toucher) return S3.toucher(null, null);
+  if (e.target.closest("[data-fermer]") && etat && etat.ouvert && !etat.anime) { if (etat.sel) await S3.toucher(null, null); $("cv-aide").textContent = "TOUCHE LA CAPSULE POUR L'OUVRIR · GLISSE POUR TOURNER"; return ouvrirCaps(etat.E, S3, false); }
 });
 function toast(t) { const el = $("fc-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2600); }
-$("fc-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-vue]"); if (!b) return; $("fc-seg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); root.classList.toggle("physique", b.dataset.vue === "physique"); if (b.dataset.vue === "physique") physique(); else fiche(); });
-addEventListener("resize", () => { if (root.classList.contains("on") && root.classList.contains("physique")) physique(); });
-(window.PROTO = window.PROTO || {}).p05 = { open() { root.classList.add("on"); pile = ["accueil"]; sel = 0; fiche(); }, close() { root.classList.remove("on"); } };
+$("fc-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-vue]"); if (!b) return; $("fc-seg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); root.classList.toggle("physique", b.dataset.vue === "physique"); if (b.dataset.vue === "physique") physique(); else { if (S3) { S3.detruire(); S3 = null; } fiche(); } });
+
+(window.PROTO = window.PROTO || {}).p05 = { open() { root.classList.add("on"); pile = ["accueil"]; sel = 0; fiche(); if (root.classList.contains("physique")) physique(); }, close() { root.classList.remove("on"); if (S3) { S3.detruire(); S3 = null; } } };
 })();
 </script>
 </section>
