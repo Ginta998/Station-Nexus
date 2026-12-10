@@ -3,7 +3,7 @@ import { jouerEntree } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoCompassOutline, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline } from "react-icons/io5";
+import { IoCompassOutline, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline, IoKeyOutline, IoColorPaletteOutline, IoFilmOutline, IoLocateOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { api, getTour, getTourComptes, getTourStockage, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
@@ -19,7 +19,8 @@ import TourARemplir from "@/pages/TourARemplir";
 import TourFinances from "@/pages/TourFinances";
 import TourNouveautes from "@/pages/TourNouveautes";
 import TourVision from "@/pages/TourVision";
-import TourQuetes from "@/pages/TourQuetes";
+import TourQuetes, { Cinematiques } from "@/pages/TourQuetes";
+import { DirectionArtistique } from "@/pages/TourVision";
 import TourEvenements from "@/pages/TourEvenements";
 import "@/pages/tour.css";
 
@@ -55,11 +56,22 @@ const GROUPES = [
   { k: "accueil", t: "Accueil", I: IoGridOutline, p: ["vue", "remplir"] },
   { k: "gens", t: "Communauté", I: IoPeopleOutline, p: ["comptes", "moderation", "une"] },
   { k: "argent", t: "Argent", I: IoWalletOutline, p: ["finances", "licences"] },
-  { k: "histoire", t: "Équipe", I: IoSparklesOutline, p: ["equipe", "quetes"] },
-  { k: "projet", t: "Projet", I: IoCompassOutline, p: ["vision", "nouveautes", "dev"] },
+  { k: "histoire", t: "Équipe", I: IoSparklesOutline, p: ["equipe", "quetes", "cine"] },
+  { k: "projet", t: "Projet", I: IoCompassOutline, p: ["vision", "da", "carte", "nouveautes", "dev"] },
   { k: "securite", t: "Sécurité", I: IoShieldHalfOutline, p: ["sentinelle", "code", "donnees", "journal"] },
 ];
-const NOMS = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.t])), code: "Code de la tour" };
+const NOMS = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.t])), vue: "Accueil", code: "Code de la tour", da: "Direction artistique", carte: "Carte", cine: "Cinématiques" };
+const ICONES = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.I])), code: IoKeyOutline, da: IoColorPaletteOutline, carte: IoLocateOutline, cine: IoFilmOutline };
+
+// l'accueil de la tour : chaque page en une tuile, rangée par espace ; pas de texte, on va directement où on veut
+function Lanceur({ go }) {
+  return (
+    <nav className="tc-lanceur" aria-label="Toutes les pages de la tour">
+      {GROUPES.map((g) => (
+        <section key={g.k}><h3>{g.t}</h3><div>{g.p.filter((k) => k !== "vue").map((k) => { const I = ICONES[k] || IoGridOutline; return <button key={k} onClick={() => go(k)} data-testid={`tc-l-${k}`}><I size={22} /><span>{NOMS[k]}</span></button>; })}</div></section>))}
+    </nav>
+  );
+}
 const groupeDe = (k) => GROUPES.find((g) => g.p.includes(k)) || GROUPES[0];
 
 // le code de la tour : ses chiffres ne sont jamais gardés, seulement leur empreinte (salée), dans la config de l'Atelier (admin seul)
@@ -176,6 +188,7 @@ export default function TourControle() {
   // l'entrée : la même matérialisation que le Nexus Shop. La tour fait partie de la Station ; le voile s'ouvre quand elle est prête derrière.
   // comme le Nexus Shop : la tour prend tout l'écran (le décor et le menu de la Station s'effacent), avec ses polices à elle
   const { enterMediaMode, exitMediaMode } = useApp();
+  useEffect(() => { document.body.classList.add("nx-tour-open"); return () => document.body.classList.remove("nx-tour-open"); }, []);
   useEffect(() => {
     if (!realAdmin) return undefined;
     enterMediaMode?.();
@@ -204,7 +217,7 @@ export default function TourControle() {
       <nav className="tc-tabs tc-groupes" role="tablist">{GROUPES.map(({ k, t, I, p }, n) => <button key={k} role="tab" aria-selected={groupeDe(tab).k === k} className={groupeDe(tab).k === k ? "on" : ""} onClick={() => setTab(p[0])} data-testid={`tc-g-${k}`}><i>{String(n + 1).padStart(2, "0")}</i><I size={16} /><span>{t}</span></button>)}</nav>
       {groupeDe(tab).p.length > 1 && <nav className="nx-seg tc-sous" role="tablist">{groupeDe(tab).p.map((k) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`tc-tab-${k}`}>{NOMS[k]}</button>)}</nav>}
       <div className="tc-body">
-        {tab === "vue" && <div className="tc-split"><div><Vue d={data} go={setTab} /></div><aside className="tc-say"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} place="tour" creator inline onAction={(a) => setTab(a)} testid="tc-sayuri" key={data ? "ok" : "w"} /></aside></div>}
+        {tab === "vue" && <div className="tc-split"><div><Lanceur go={setTab} /><Vue d={data} go={setTab} /></div><aside className="tc-say"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} place="tour" creator inline onAction={(a) => setTab(a)} testid="tc-sayuri" key={data ? "ok" : "w"} /></aside></div>}
         {tab === "remplir" && <TourARemplir go={setTab} />}
         {tab === "finances" && <TourFinances />}
         {tab === "sentinelle" && <SecuriteView />}
@@ -220,6 +233,9 @@ export default function TourControle() {
         {tab === "quetes" && <TourQuetes go={setTab} />}
         {tab === "une" && <TourEvenements />}
         {tab === "code" && <CodeTour />}
+        {tab === "da" && <DirectionArtistique />}
+        {tab === "cine" && <Cinematiques />}
+        {tab === "carte" && <div className="tc-carte"><iframe title="Carte de la Station" src={`${process.env.PUBLIC_URL || ""}/modules/carte/index.html?mode=atelier`} allow="fullscreen" /></div>}
       </div>
     </main>
   );

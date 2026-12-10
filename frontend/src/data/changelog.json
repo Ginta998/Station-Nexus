@@ -1,6 +1,25 @@
 {
-  "version": "1.18.0",
+  "version": "1.19.0",
   "patches": [
+    {
+      "v": "1.19.0",
+      "date": "2026-12-10",
+      "title": "La tour qu'on parcourt, le carnet en trois étapes, la bêta en quêtes",
+      "groups": {
+        "Nouveau": [
+          "L'accueil de la tour montre toutes ses pages en tuiles, rangées par espace : on va directement où l'on veut.",
+          "Trois pages directes dans la tour : Projet › Direction artistique (la marque et les planches, en grand, avec le PDF), Projet › Carte (la carte de la Station) et Équipe › Cinématiques.",
+          "Cinq quêtes qui jouent avec la bêta : « Boum au Nexus Shop », « Perdu dans le chantier » (le Marketplace en construction), « Silence radio » (les oreillettes en panne), « Le panneau BÊTA », « La pièce de rechange ».",
+          "« Nouveau carnet » se fait en trois étapes : la couverture, le papier, le format (et le titre). Une grande tuile « Nouveau carnet » ouvre l'étagère."
+        ],
+        "Changé": [
+          "Le papier cartonné garde sa couleur : seuls sa matière et sa façon de tourner changent.",
+          "Les étiquettes des nouveaux artefacts du Shop : chaque œuvre est choisie pour l'artefact (le marché de nuit pour le Stand, la salle qui attend pour Sorties, la route pour Candidatures…).",
+          "Le bouton « Ton premier manuscrit » est lisible sur tous les décors. Icônes Arrondi : « Lire » est un livre ouvert.",
+          "Sous la tour, le pied de page de la Station ne passe plus."
+        ]
+      }
+    },
     {
       "v": "1.18.0",
       "date": "2026-12-10",

@@ -46,7 +46,8 @@ function Inspi({ m, edit, retirer }) {
 
 export default function MarqueDA({ impression = false }) {
   const qc = useQueryClient(); const inp = useRef(null); const [leg, setLeg] = useState(""); const [envoi, setEnvoi] = useState(false);
-  const { data: medias = [] } = useQuery({ queryKey: ["vision-medias"], queryFn: () => api.get("/admin/vision/medias").then((r) => r.data) });
+  const { data: lu } = useQuery({ queryKey: ["vision-medias"], queryFn: () => api.get("/admin/vision/medias").then((r) => r.data) });
+  const medias = Array.isArray(lu) ? lu : Array.isArray(lu?.items) ? lu.items : []; // une réponse inattendue ne casse pas la page
   const police = medias.find((m) => m.genre === "police"); const images = medias.filter((m) => m.genre === "image");
   const kus = usePolice(police);
   const deposer = async (files) => {

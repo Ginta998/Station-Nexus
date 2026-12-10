@@ -3,8 +3,11 @@
 import base64, io, json, math, re
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 R = "/home/claude/station-nexus/frontend/public"
-SRC = {"comptes": "vi-05", "simu": "es-18", "commandes": "es-08", "stand": "no-140", "sorties": "vi-27", "presse": "no-92", "kit": "es-06",
-       "candid": "vi-16", "podcast": "no-100", "galerie": "aq-or", "avap": "es-21", "grib": "vi-31", "ensemble": "aq-capri", "calques": "aq-homer"}
+# chaque image a une raison : le bureau des comptes, la roue qui tourne (simuler), la route devant (candidater), les porteurs (commandes),
+# le marché de nuit (stand), la salle qui attend (sorties), la ville et sa foule (presse), le Fuji rouge, l'affiche (kit), le port la nuit (écouter),
+# le tableau doré (galerie), le reflet (avant / après), les promeneurs croqués (gribouille), la chambre où l'on se retrouve (ensemble), les nuages en couches (calques)
+SRC = {"comptes": "ch-bleue-jour", "simu": "es-18", "commandes": "es-08", "stand": "no-140", "sorties": "vi-27", "presse": "vi-05", "kit": "es-06",
+       "candid": "vi-16", "podcast": "no-100", "galerie": "aq-or", "avap": "es-21", "grib": "vi-31", "ensemble": "ca-dortoir-lampe", "calques": "aq-homer"}
 def trame(path):
     im = Image.open(path).convert("L"); W, H = 180, 154
     im = ImageOps.fit(im, (W, H), Image.LANCZOS); im = ImageOps.autocontrast(im, cutoff=2); im = ImageEnhance.Contrast(im).enhance(1.25)
@@ -40,6 +43,9 @@ def b64(im):
     f = io.BytesIO(); im.save(f, "PNG", optimize=True); return "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()
 p = f"{R}/nexus-shop/index.html"; s = open(p, encoding="utf-8").read()
 i = s.find("const LBI={"); assert i > 0
+for k in SRC:  # on remplace les étiquettes déjà posées
+    m = re.search(r'"%s": \{"img": "[^"]*", "ico": "[^"]*"\}, ' % k, s[i:i + 900000])
+    if m: s = s[:i + m.start()] + s[i + m.end():]
 add = "".join(f'"{k}": {json.dumps({"img": b64(trame(f"{R}/modules/carnet/img/{v}.webp")), "ico": b64(icone(k))})}, ' for k, v in SRC.items() if f'"{k}": {{"img"' not in s[i:i + 600000])
 s = s[:i + len("const LBI={")] + add + s[i + len("const LBI={"):]
 open(p, "w", encoding="utf-8").write(s); print("ajoutés", add.count('"img"'))

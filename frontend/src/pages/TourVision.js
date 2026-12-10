@@ -106,6 +106,16 @@ function Documents() {
   );
 }
 
+// Tour › Projet › Direction artistique : la marque et les planches, en grand, et le PDF
+export function DirectionArtistique() {
+  return (
+    <div className="tvi-da" data-testid="tour-da">
+      <div className="tvi-acts"><BoutonPDF nom="Station Nexus — direction artistique" rendre={() => <><MarqueDA impression /><PlancheDA /></>} testid="tvi-da-pdf" /></div>
+      <MarqueDA /><PlancheDA />
+    </div>
+  );
+}
+
 function Pistes() {
   const at = useAtelier(); const nav = useNavigate();
   // une piste s'ouvre dans l'éditeur de l'Atelier

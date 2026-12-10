@@ -560,3 +560,7 @@
 .pr-check li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45}
 .pr-check li svg{flex:none;margin-top:2px}.pr-check li.ok svg{color:#3f9a5b}.pr-check li.ko svg{color:#d0702a}
 .pr-check li .msx-chip{margin-left:8px;padding:2px 8px;font-size:11.5px}
+/* lisible sur n'importe quel décor : un vrai panneau, pas un cadre en pointillés sur le fond */
+.msx-empty{background:var(--bg-secondary,var(--panel,#fff));border:2px dashed color-mix(in srgb,var(--brand) 55%,transparent);color:var(--text-primary);box-shadow:0 18px 40px -24px rgba(0,0,0,.5);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.msx-empty svg{color:var(--brand)}.msx-empty b{font-size:20px}.msx-empty small{font-size:15px;color:var(--text-secondary)}
+.msx-empty:hover{border-style:solid}

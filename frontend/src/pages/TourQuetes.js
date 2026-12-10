@@ -80,7 +80,7 @@ function Editeur({ q0, onSave, onCancel, onDelete }) {
 }
 
 // les cinématiques (version tour : sans rien de privé), à revoir quand on veut
-function Cinematiques() {
+export function Cinematiques() {
   const { data, isLoading, isError } = useQuery({ queryKey: ["vision-cine"], queryFn: () => api.get("/admin/vision/cinematiques").then((r) => r.data.html), staleTime: 10 * 60 * 1000 });
   if (isLoading) return <p className="tc-muted">Chargement…</p>;
   if (isError || !data) return <p className="tc-muted">Les cinématiques n'ont pas pu être lues.</p>;

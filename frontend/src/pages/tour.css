@@ -437,3 +437,15 @@ select.tn2-in{flex:0 1 190px;cursor:pointer}
 .tc-code{max-width:460px;display:grid;gap:10px}.tc-code label{display:grid;gap:6px;font:600 10px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary)}
 .tc-code input{font-size:18px;letter-spacing:.3em;margin:0}
 @media (max-width:640px){.tc-groupes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.tc-groupes button{justify-content:center;flex-direction:column;gap:4px;padding:10px 4px 9px;font-size:12px}.tc-groupes button i{display:none}}
+
+/* L'accueil : toutes les pages en tuiles, par espace */
+.tc-lanceur{display:grid;gap:14px;margin:0 0 22px}
+.tc-lanceur h3{margin:0 0 8px;font:600 10.5px/1 var(--font-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--text-secondary)}
+.tc-lanceur div{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.tc-lanceur button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;min-height:86px;padding:12px;background:var(--bg-secondary);border:1px solid rgba(var(--tc-ink-rgb),.14);color:var(--text-primary);text-align:left;font:600 14px/1.2 "Lexend",sans-serif;cursor:pointer;clip-path:var(--tc-cut)}
+.tc-lanceur button svg{color:var(--brand)}
+.tc-lanceur button:hover{border-color:var(--brand)}
+@media (max-width:640px){.tc-lanceur div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tc-carte iframe{display:block;width:100%;height:min(86vh,980px);border:1px solid rgba(var(--tc-ink-rgb),.14);background:#000}
+.tvi-da{display:grid;gap:16px}
+body.nx-tour-open .lg-foot,body.nx-tour-open .sx-global-sound,body.nx-tour-open .yt-mini{display:none!important}

@@ -519,8 +519,8 @@ export const QUETES = [
       } },
       { who: "ines", where: ["station"], nodes: {
         a: { who: "mina", expr: "inquiete", say: "*L'oreillette grésille. La voix de Mina, très basse.*\nInès m'a dit que vous vouliez me parler. Je vous écoute. Je n'ai plus rien à préparer, de toute façon.", next: (c, m) => (qc(m, "rdv_manque") === "verite" ? "b" : "c") },
-        b: { who: "mina", expr: "surprise", say: "*Tu lui lis le journal. Le relais. 23 h 40.*\nUn relais. *un silence* J'aurais dû le vérifier. *un autre silence* Non. Non, je n'aurais pas pu. Je l'aurais fait quand même, mais je n'aurais pas pu.", next: "d" },
-        c: { who: "mina", expr: "serieuse", say: "*Tu lui dis qu'une artiste a attendu une heure, et qu'elle est revenue le lendemain. Que les gens reviennent. Que rater une fois, ce n'est pas trahir.*\nVous ne savez pas ce que c'est, d'arriver trop tard. *Elle s'arrête.* Pardon. Vous ne méritez pas ce ton.", next: "d" },
+        b: { who: "mina", expr: "surprise", say: "*⟨Tu lui lis¦Vous lui lisez⟩ le journal. Le relais. 23 h 40.*\nUn relais. *un silence* J'aurais dû le vérifier. *un autre silence* Non. Non, je n'aurais pas pu. Je l'aurais fait quand même, mais je n'aurais pas pu.", next: "d" },
+        c: { who: "mina", expr: "serieuse", say: "*⟨Tu lui dis¦Vous lui dites⟩ qu'une artiste a attendu une heure, et qu'elle est revenue le lendemain. Que les gens reviennent. Que rater une fois, ce n'est pas trahir.*\nVous ne savez pas ce que c'est, d'arriver trop tard. *Elle s'arrête.* Pardon. Vous ne méritez pas ce ton.", next: "d" },
         d: { who: "ines", expr: "neutre", say: "*Inès prend l'oreillette.*\nMina. L'artiste a repris rendez-vous. Pour demain, 10 h. Elle a dit que la Station lui plaisait parce que « quelqu'un y attend les gens ». Toi, idiote.", next: "e" },
         e: { fin: true, who: "mina", expr: "sourire", say: "*Un très long silence. Puis le bruit d'une page qu'on tourne.*\nDemain, 10 h. Je serai là à 9 h 30. *un temps* À 9 h 45. Je vais essayer 9 h 45.\nMerci. À tous les deux. Et je retire ma démission, Punk ne l'avait pas transmise de toute façon.", next: "@start" },
       } },
@@ -560,7 +560,7 @@ export const QUETES = [
         d: { fin: true, expr: "neutre", say: "Bien. *Elle reprend sa ronde sur l'écran, puis la recommence, alors qu'elle venait de la finir.*", next: "@start" },
       } },
       { who: "ines", where: ["station"], nodes: {
-        a: { expr: "serieuse", say: "Le mur du fond ? Libre. Pour qui ?\n*Tu ne dis rien. Elle plisse les yeux.* Une toile qu'on n'ose pas montrer. Je connais le genre. Ce sont mes préférées.", next: "b" },
+        a: { expr: "serieuse", say: "Le mur du fond ? Libre. Pour qui ?\n*⟨Tu ne dis¦Vous ne dites⟩ rien. Elle plisse les yeux.* Une toile qu'on n'ose pas montrer. Je connais le genre. Ce sont mes préférées.", next: "b" },
         b: { expr: "neutre", say: "Je ne mets pas de cartel. Pas de nom, pas de prix, pas de titre, tant que la personne ne le veut pas. Une toile, un mur, de la lumière. Si quelqu'un demande, je dis « une voisine ».", choices: [{ me: "Parfait.", act: "eq:q:ciels:anonyme", go: "c" }, { me: "Et si elle voulait son nom dessus ?", act: "eq:q:ciels:nom", go: "d" }] },
         c: { fin: true, expr: "sourire", say: "*Elle sort déjà un crochet de sa poche. Elle en a toujours un.* ⟨Dis¦Dites⟩ à Sayuri que le mur attend.", next: "@start" },
         d: { fin: true, expr: "sourire", say: "Alors elle l'écrira elle-même, à la main, sur le cartel. Ici, les noms, on ne les imprime pas. On les écrit. ⟨Dis¦Dites⟩ à Sayuri que le mur attend.", next: "@start" },
@@ -595,6 +595,127 @@ export const QUETES = [
           : "C'est toi qui viens me dire qu'Inès prendrait le jeudi. *Elle ne répond pas tout de suite.*\nTu l'as fait exprès. Pour que je ne puisse pas refuser à Inès en face."), next: "b" },
         b: { expr: "neutre", say: "Trois cent douze points. Elle en fait cent quarante, et elle regarde les œuvres au lieu des portes. *Elle éteint sa lampe.*\nJe vais dormir. Jeudi. Seulement jeudi.", next: "c" },
         c: { fin: true, expr: "sourire", say: "*Elle s'arrête à la porte.*\nMerci pour la ronde. Personne ne l'avait jamais faite avec moi. *Elle sort avant que tu puisses répondre.*", next: "@start" },
+      } },
+    ] },
+
+  // ================= La bêta : le Marketplace en chantier, le Shop qui saute, les oreillettes qui lâchent (10 décembre 2026) =================
+  // Le Nexus Shop explose. Personne n'est blessé. Élise appelle de dessous un établi.
+  { id: "explosion", type: "secondaire", quand: "6 conversations avec Sayuri", recompense: { type: "album", id: "towball", souvenir: "Un boulon noirci" },
+    titre: "Boum au Nexus Shop", resume: "Une détonation au Nexus Shop. Sayuri a bouclé la zone. Dans l'oreillette, la voix d'Élise, très calme : « Tout va bien. Enfin, presque tout. »", need: (m) => t(m, "sayuri") >= 6,
+    steps: [
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { expr: "serieuse", say: "*Une alarme rouge clignote sur trois écrans. Sayuri a déjà son manteau.*\nDétonation au Nexus Shop, il y a quatre minutes. Fumée, pas de feu. Zone bouclée.\n*Elle tapote son oreillette.* Élise. Rapport.", next: "b" },
+        b: { who: "elise", expr: "neutre", say: "*Une voix étouffée, comme sous une table.*\nTout va bien. Enfin, presque tout. Le prototype a… disons qu'il a pris de l'avance sur ses tests.\nJe suis sous l'établi. Il y a des étincelles jolies. Ne venez pas tout de suite.", choices: [{ me: "Qu'est-ce que tu fabriquais ?", go: "c" }, { me: "Tu es blessée ?", go: "d" }] },
+        c: { who: "elise", expr: "rougit", say: "Un artefact qui joue toutes les musiques de la Station en même temps. Pour voir si elles s'entendent bien.\n*un temps* Elles ne s'entendent pas bien.", next: "e" },
+        d: { who: "elise", expr: "sourire", say: "Mes lunettes sont de travers. Ma blouse est fichue. Mon orgueil aussi. Le reste, ça va.", next: "e" },
+        e: { fin: true, expr: "neutre", say: "*Sayuri coupe l'alarme. Elle ne sourit pas, mais ses épaules redescendent.*\nRei a les outils. Va la chercher. Moi, je fais le rapport. *un temps* Je vais l'écrire court. Mina, elle, voudra quarante pages.", next: "@start" },
+      } },
+      { who: "rei", where: ["atelier"], nodes: {
+        a: { expr: "surprise", say: "Le Shop a SAUTÉ ? *Rei attrape trois caisses à outils à la fois et en lâche une.*\nC'est le prototype aux mille musiques, hein. Je lui avais dit. Je lui avais DIT qu'il fallait un fusible par album.", next: "b" },
+        b: { expr: "serieuse", say: "*Dans l'oreillette, une petite voix :* « Je t'entends, Rei. »\n*Rei rougit.* Bon. On répare. Mais avant, une question, et c'est toi qui choisis : on le dit à Mina maintenant, ou après la réparation ?", choices: [{ me: "Maintenant. Elle le saura de toute façon.", act: "eq:q:explosion:mina", go: "c" }, { me: "Après. Une catastrophe à la fois.", act: "eq:q:explosion:apres", go: "d" }] },
+        c: { fin: true, expr: "inquiete", say: "*Elle compose le numéro. Un silence. Puis, très posée, la voix de Mina :* « J'ouvre un dossier. » *Rei raccroche.* Elle a ouvert un dossier. C'est le pire son du monde.", next: "@start" },
+        d: { fin: true, expr: "sourire", say: "Après. *Elle met un doigt sur ses lèvres.* Si elle demande, il y a eu « un petit bruit ». C'est pas un mensonge. C'était un bruit.", next: "@start" },
+      } },
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { expr: "neutre", say: (c, m) => (qc(m, "explosion") === "mina"
+          ? "*Sur l'écran, le Shop, le soir. Rei sur une échelle, Élise qui lui passe des fusibles, et Mina, debout au milieu, avec un classeur. Elle ne note rien. Elle tient le classeur pour se donner une contenance.*"
+          : "*Sur l'écran, le Shop, le soir. Rei sur une échelle, Élise qui lui passe des fusibles. Tout est réparé. Une oreillette grésille : « Il paraît qu'il y a eu un petit bruit ? »*"), next: "b" },
+        b: { who: "elise", expr: "heureuse", say: "*Élise a rebranché le prototype. Une seule musique, cette fois. Le thème de la Station, au piano.*\nUn album à la fois. C'est moins ambitieux. C'est beaucoup plus joli.", next: "c" },
+        c: { fin: true, expr: "neutre", say: "Rapport : un prototype détruit, un établi noirci, zéro blessé. *Elle tend un boulon tordu.* Souvenir. Élise voulait que tu l'aies. Elle dit que tu as été « courageusement à distance ».", next: "@start" },
+      } },
+    ] },
+
+  // Le Marketplace est en chantier. Punk s'est perdu dans les échafaudages, et Mina ne peut pas y aller.
+  { id: "chantier", type: "secondaire", quand: "8 conversations avec Inès, après « La vitrine parfaite »", recompense: { type: "album", id: "jrpg", souvenir: "Un casque de chantier trop grand" },
+    titre: "Perdu dans le chantier", resume: "Le Marketplace est encore en construction. Punk, le robot de Mina, s'est perdu dans les échafaudages. Mina ne peut pas y aller : elle n'a pas le droit de voir le chantier avant la fin.", need: (m) => t(m, "ines") >= 8 && fini(m, "vitrine"),
+    steps: [
+      { who: "ines", where: ["station"], nodes: {
+        a: { expr: "neutre", say: "*L'oreillette d'Inès sonne. Elle soupire avant même de répondre.*\nMina. Oui. Non. Je ne sais pas où est ton robot.", next: "b" },
+        b: { who: "mina", expr: "inquiete", say: "*La voix de Mina, plus aiguë que d'habitude.*\nPunk est entré dans le chantier du Marketplace pour mesurer les futures allées. Il y a deux heures. Il ne répond plus.\nEt moi, je n'ai pas le droit d'y entrer : Élise a dit que je voudrais « tout corriger avant que ce soit fini ». Elle a raison. C'est insupportable.", next: "c" },
+        c: { fin: true, expr: "sourire", say: "*Inès te tend un casque de chantier, beaucoup trop grand.*\nRei connaît les plans. ⟨Va¦Allez⟩ la voir. Et si ⟨tu vois¦vous voyez⟩ le chantier, ne ⟨lui dis¦lui dites⟩ rien. Elle en ferait des cauchemars.", next: "@start" },
+      } },
+      { who: "rei", where: ["atelier"], nodes: {
+        a: { expr: "heureuse", say: "Le chantier ! *Elle déroule un plan sur l'établi, qui tombe aussitôt par terre.*\nAllée des créateurs, place des rencontres, et là, le coin des Stations inconnues. Tout est en planches et en bâches. C'est le plus bel endroit du Nexus, et personne ne le sait encore.", next: "b" },
+        b: { expr: "serieuse", say: "*Elle pointe un carré au crayon.* Punk est sûrement là. Sous la grande bâche. Il adore les bâches, il croit que ce sont des tentes.\n*Elle hésite.* ⟨Tu le ramènes¦Vous le ramenez⟩ à Mina comment ? En lui racontant le chantier, ou en gardant le secret ?", choices: [{ me: "Je garde le secret.", act: "eq:q:chantier:secret", go: "c" }, { me: "Je lui dis une seule chose de belle.", act: "eq:q:chantier:une", go: "d" }] },
+        c: { fin: true, expr: "sourire", say: "Bien. Le Marketplace, ça se découvre d'un coup. Comme un cadeau. *Elle ⟨te¦vous⟩ tend une lampe.* Sous la grande bâche.", next: "@start" },
+        d: { fin: true, expr: "heureuse", say: "Une seule ! Promis ? *Elle rit.* Alors dis-lui pour la fontaine. Elle va pleurer. Mais des bonnes larmes. *Elle ⟨te¦vous⟩ tend une lampe.* Sous la grande bâche.", next: "@start" },
+      } },
+      { who: "ines", where: ["station"], nodes: {
+        a: { expr: "neutre", say: "*Punk roule jusqu'au comptoir, couvert de sciure, un mètre ruban accroché à son antenne. Il bipe trois fois, fier de lui.*", next: "b" },
+        b: { who: "mina", expr: "heureuse", say: (c, m) => (qc(m, "chantier") === "une"
+          ? "*Dans l'oreillette :* Punk ! *un temps* Il y a… une fontaine ? Au milieu de la place ? *Sa voix tremble un peu.* Je ne demande rien d'autre. Je ne veux rien savoir d'autre. Une fontaine."
+          : "*Dans l'oreillette :* Punk ! *un temps* Vous ne me direz rien du chantier, n'est-ce pas ? *un soupir* Bien. Je découvrirai. Comme tout le monde. C'est peut-être ça, le plus beau."), next: "c" },
+        c: { fin: true, who: "ines", expr: "sourire", say: "*Inès reprend son casque de chantier et le pose sur la tête de Punk. Il lui va parfaitement.*\nGarde-le. ⟨Toi, je veux dire¦Vous, je veux dire⟩. Le casque, c'est ⟨ton¦votre⟩ souvenir. Punk a déjà un mètre ruban, il est comblé.", next: "@start" },
+      } },
+    ] },
+
+  // Les oreillettes lâchent toutes en même temps. Mina ne peut plus rien suivre.
+  { id: "silence_radio", type: "secondaire", quand: "9 conversations avec Inès, 5 avec Sayuri", recompense: { type: "album", id: "foret", souvenir: "Un petit mot plié par Punk" },
+    titre: "Silence radio", resume: "Toutes les oreillettes de l'Équipe sont tombées en panne. Sayuri cherche la cause. Mina, sans rien entendre, envoie des petits mots par Punk. Beaucoup de petits mots.", need: (m) => t(m, "ines") >= 9 && t(m, "sayuri") >= 5,
+    steps: [
+      { who: "ines", where: ["station"], nodes: {
+        a: { expr: "surprise", say: "*Inès tapote son oreillette. Rien. Elle la secoue. Rien.*\nÇa fait une heure. Toutes les oreillettes. Plus personne ne s'entend.\n*Punk arrive et lui tend un papier plié en quatre.*", next: "b" },
+        b: { expr: "neutre", say: "*Elle lit à voix haute, sans expression :*\n« Inès. Tout va bien ? Répondez par Punk. — M. »\n*Punk lui tend un deuxième papier.* « Inès. Vous n'avez pas répondu. — M. » *Un troisième.* « Inès ??? — M. »", next: "c" },
+        c: { fin: true, expr: "sourire", say: "*Elle griffonne une réponse.* « Tout va bien. Respire. — I. » *Punk repart en trombe.*\nSayuri cherche la panne. ⟨Va¦Allez⟩ l'aider, avant que Mina n'invente le télégraphe.", next: "@start" },
+      } },
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { expr: "serieuse", say: "*Sayuri a démonté une oreillette sur son bureau. Des pièces minuscules, alignées.*\nPas une attaque. Pas un Effaceur. La mise à jour de cette nuit a changé la fréquence. Toutes les oreillettes écoutent un canal où personne ne parle.", next: "b" },
+        b: { expr: "neutre", say: "Je peux tout remettre en cinq minutes. *Elle te regarde.* Ou on attend un peu. Depuis une heure, Mina a écrit dix-sept mots. Dix-sept. Elle ne m'a jamais écrit. *un temps* J'en ai reçu un. Il dit « Merci pour les rondes ».", choices: [{ me: "Remets tout. Ils s'inquiètent.", act: "eq:q:silence_radio:vite", go: "c" }, { me: "Attends un peu. Laisse-les s'écrire.", act: "eq:q:silence_radio:mots", go: "d" }] },
+        c: { fin: true, expr: "neutre", say: "*Elle referme l'oreillette. Un clic.* Cinq minutes. *Elle range le petit mot dans sa poche intérieure, celle près du cœur. Elle ne s'en rend pas compte.*", next: "@start" },
+        d: { fin: true, expr: "sourire", say: "*Elle repose le tournevis.* Une heure de plus. Je dirai que c'était compliqué. *un temps* Ce n'est pas un mensonge. C'est compliqué, les gens.", next: "@start" },
+      } },
+      { who: "ines", where: ["station"], nodes: {
+        a: { expr: "neutre", say: (c, m) => (qc(m, "silence_radio") === "mots"
+          ? "*Sur le comptoir, une pile de petits mots. Inès les a tous gardés. Certains sont de Rei, avec des dessins. Un seul vient de Sayuri : « Ronde du jeudi : merci. »*"
+          : "*Les oreillettes grésillent à nouveau. La voix de Mina, d'abord, très vite : « Vous m'entendez ? Inès ? Tout le monde ? »*"), next: "b" },
+        b: { who: "mina", expr: "rougit", say: "*Dans l'oreillette revenue :*\nJe… je crois que j'ai envoyé beaucoup de petits mots. Je vous prie d'en oublier la plupart. Surtout celui où je demande si Inès m'en veut encore pour la vitrine.", next: "c" },
+        c: { fin: true, who: "ines", expr: "sourire", say: "*Inès prend un dernier papier, écrit dessus et le donne à Punk. Il repart, très solennel.*\nElle saura. *Elle ⟨te¦vous⟩ tend un des petits mots, plié par Punk en forme d'étoile.* Celui-là, c'est pour ⟨toi¦vous⟩. Il dit juste « Merci ». Elle en a écrit un pour chacun.", next: "@start" },
+      } },
+    ] },
+
+  // Rei trouve un panneau « BÊTA » vissé à l'entrée. Elle veut savoir ce que ça veut dire.
+  { id: "beta", type: "secondaire", quand: "5 conversations avec Rei, 3 avec Sayuri", recompense: { type: "album", id: "cosmos", souvenir: "Un panneau « BÊTA », un peu tordu" },
+    titre: "Le panneau « BÊTA »", resume: "Quelqu'un a vissé un panneau « BÊTA » à l'entrée de la Station. Rei veut le dévisser. Sayuri dit de le laisser. Elles te demandent ce que ça veut dire, vraiment.", need: (m) => t(m, "rei") >= 5 && t(m, "sayuri") >= 3,
+    steps: [
+      { who: "rei", where: ["atelier"], nodes: {
+        a: { expr: "inquiete", say: "*Rei tient un petit panneau de métal. Écrit dessus, en grosses lettres : BÊTA.*\nIl était vissé à l'entrée. Ça veut dire quoi, « bêta » ? Que c'est pas fini ? Que c'est cassé ? *Elle le regarde comme une insulte.* J'ai réglé chaque lampe de cette Station.", choices: [{ me: "Ça veut dire qu'elle grandit encore.", go: "b" }, { me: "Ça veut dire qu'on teste.", go: "c" }] },
+        b: { expr: "surprise", say: "Qu'elle grandit ? *Elle retourne le panneau.* Comme une plante ? *un temps* J'aime bien les plantes.", next: "d" },
+        c: { expr: "neutre", say: "Qu'on teste. Moi je teste tout, tout le temps. Ça fait de moi une bêta ? *Elle réfléchit.* …Oui. Probablement.", next: "d" },
+        d: { fin: true, expr: "neutre", say: "Sayuri dit de pas y toucher. Elle dit que c'est « honnête ». ⟨Va¦Allez⟩ lui demander pourquoi. Moi, je garde le tournevis, au cas où.", next: "@start" },
+      } },
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { expr: "neutre", say: "C'est moi qui l'ai vissé.\n*Elle ne lève pas les yeux.* Les gens qui entrent doivent savoir que les murs sont encore frais. Qu'une porte peut grincer. Que le Marketplace est en chantier.", next: "b" },
+        b: { expr: "serieuse", say: "Ce qui est fini, on le protège. Ce qui est en bêta, on le construit avec ceux qui viennent. *un temps* Les premiers visiteurs d'une Station en bêta, je les note à part. Ce sont ceux qui sont venus quand rien n'était sûr.\nTu en fais partie.", choices: [{ me: "Alors on garde le panneau.", act: "eq:q:beta:garder", go: "c" }, { me: "Un jour, on l'enlèvera ensemble.", act: "eq:q:beta:enlever", go: "c" }] },
+        c: { fin: true, expr: "sourire", say: "*Elle sourit. Une fois. Très vite.*\nDis-le à Rei. Avec des mots simples. Elle a besoin qu'on lui dise que c'est bien de ne pas être fini.", next: "@start" },
+      } },
+      { who: "rei", where: ["atelier"], nodes: {
+        a: { expr: "heureuse", say: (c, m) => (qc(m, "beta") === "enlever"
+          ? "Un jour, on l'enlèvera ensemble ? *Elle serre le panneau contre elle.* Alors je le revisse. Bien droit. Et le jour où on l'enlève, on fait une fête. Avec un gâteau. Je fais le gâteau. *un temps* Non, Inès fait le gâteau."
+          : "On le garde ? *Elle regarde le panneau autrement.* « Encore en train de grandir. » *Elle sort un marqueur et ajoute, en tout petit, sous BÊTA : « et c'est bien ».*"), next: "b" },
+        b: { fin: true, expr: "sourire", say: "*Elle le revisse à l'entrée. Un peu de travers. Elle le laisse de travers.*\nVoilà. Comme ça, les gens savent qu'il y a quelqu'un, ici, qui répare encore.", next: "@start" },
+      } },
+    ] },
+
+  // Après l'explosion : Élise a besoin d'une pièce qui n'existe plus qu'une fois, accrochée au trousseau de Rei.
+  { id: "piece", type: "secondaire", quand: "après « Boum au Nexus Shop », 10 conversations avec Rei", recompense: { type: "album", id: "fantasy-1", souvenir: "La clé n° 147, qui n'ouvre plus rien" },
+    titre: "La pièce de rechange", resume: "Pour refaire le Nexus Shop, Élise a besoin d'une seule pièce : un petit engrenage qui n'existe plus. Il est accroché au trousseau de Rei, la clé n° 147. Rei ne s'en sépare jamais.", need: (m) => t(m, "rei") >= 10 && fini(m, "explosion"),
+    steps: [
+      { who: "rei", where: ["atelier"], nodes: {
+        a: { expr: "serieuse", say: "*Rei tient son trousseau. Deux cent douze clés. Elle en isole une, avec un petit engrenage soudé dessus.*\nÉlise veut la 147. Pour le Shop. C'est la seule au monde, cet engrenage-là. Mon père l'avait taillé.", next: "b" },
+        b: { expr: "inquiete", say: "Elle n'ouvre plus rien. La porte a disparu avec la Station de papa. Mais je la compte tous les soirs, avec les autres.\n*Elle te regarde.* ⟨Tu ferais¦Vous feriez⟩ quoi, ⟨toi¦vous⟩ ?", choices: [{ me: "Je la donnerais. Il aurait aimé qu'elle serve.", act: "eq:q:piece:donner", go: "c" }, { me: "Je demanderais à Élise une autre solution.", act: "eq:q:piece:garder", go: "d" }] },
+        c: { fin: true, expr: "neutre", say: "*Elle fait tourner la clé entre ses doigts longtemps.*\nIl disait que les outils, c'est fait pour être usé. *Elle détache la clé. Elle ne pleure pas. Presque pas.* ⟨Emmène-la¦Emmenez-la⟩ à Élise. Moi je peux pas. Je vais la reprendre en route.", next: "@start" },
+        d: { fin: true, expr: "surprise", say: "Une autre solution ? *Elle n'y avait pas pensé.* Élise trouve toujours. C'est son métier. ⟨Va¦Allez⟩ lui demander. *Elle remet le trousseau à sa ceinture, très vite, comme on cache un secret.*", next: "@start" },
+      } },
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { who: "elise", expr: "neutre", say: (c, m) => (qc(m, "piece") === "donner"
+          ? "*Élise passe à la tour avec un carton de pièces. Tu poses la clé 147 sur le bureau. Elle la regarde longtemps, sans la prendre.*\nC'est la clé de son père. Je ne peux pas l'utiliser sans lui dire ce que j'en fais."
+          : "*Élise passe à la tour avec un carton de pièces. Tu lui expliques pour la clé 147.*\nUne autre solution. *Elle remonte ses lunettes.* Il y en a toujours une. Elle est juste plus longue."), next: "b" },
+        b: { who: "sayuri", expr: "neutre", say: "*Sayuri, sans quitter ses écrans :*\nOn peut la copier. J'ai un scanner. Élise a une fraiseuse. Une copie exacte pour le Shop. L'originale reste au trousseau.\n*Les deux autres la regardent.* Quoi. Je sais faire des choses gentilles.", next: "c" },
+        c: { fin: true, who: "elise", expr: "heureuse", say: "*Élise rit, pour la première fois depuis l'explosion.*\nUne copie. Évidemment. *Elle prend des mesures, très doucement.* ⟨Rapporte¦Rapportez⟩ l'originale à Rei. Et dis-lui que son père a maintenant deux engrenages dans le Nexus.", next: "@start" },
+      } },
+      { who: "rei", where: ["atelier"], nodes: {
+        a: { expr: "surprise", say: "*⟨Tu lui rends¦Vous lui rendez⟩ la clé 147. Elle la remet au trousseau. Puis elle remarque, sur l'établi, une boîte. Dedans, une copie parfaite de l'engrenage, et un mot d'Élise.*\n« Le Shop tourne grâce à ton père. Viens voir. — É. »", next: "b" },
+        b: { fin: true, expr: "heureuse", say: "*Rei serre le trousseau contre elle. Deux cent douze clés, et une de plus, en esprit.*\nDeux cent treize. Je vais devoir recompter. *Elle rit.* C'est le plus beau problème de comptage de ma vie.", next: "@start" },
       } },
     ] },
   ...QUETES_TEMP,
