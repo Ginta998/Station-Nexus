@@ -1,260 +1,284 @@
 <section id="p02" class="vue" aria-label="P02 · ES · L'Expérience sonore">
 <style>
-#p02{position:fixed;inset:0;background:#030306;overflow:hidden;color:#f4efe6}
+#p02{position:fixed;inset:0;background:#040406;color:#f4efe6;overflow:hidden;--a:#f0a24a}
 #p02.on{display:block}
-#tj-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.tj-hud{position:absolute;z-index:6;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));font:700 11px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(244,239,230,.7);transition:opacity 1s}
-.tj-hud.h{top:calc(12px + env(safe-area-inset-top,0px))}.tj-hud.b{bottom:calc(14px + env(safe-area-inset-bottom,0px));align-items:flex-end}
-.tj-hud button,.tj-btn{min-height:40px;padding:8px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f4efe6;background:rgba(0,0,0,.4);border:1px solid rgba(244,239,230,.28);cursor:pointer}
-#p02.calme .tj-hud{opacity:.5}
-#p02:not(.joue) .tj-hud.b,#p02:not(.joue) .tj-regle{display:none}
-#tj-titre b{display:block;margin-top:4px;font:400 14px "Michroma",sans-serif;letter-spacing:.08em;color:#fff}
-.tj-regle{position:absolute;z-index:5;right:max(10px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px}
-.tj-regle i{display:block;width:10px;height:10px;border:1px solid rgba(255,255,255,.5);transform:rotate(45deg)}
-.tj-regle i.on{background:var(--tj-a);border-color:var(--tj-a);box-shadow:0 0 12px var(--tj-a)}.tj-regle i.vu{background:rgba(255,255,255,.4)}
-#tj-mots{position:absolute;z-index:4;left:50%;top:42%;transform:translate(-50%,-50%);width:min(720px,calc(100% - 56px));text-align:center}
-.tj-mot{margin:0 0 .45em;font:italic 400 clamp(22px,5vw,42px)/1.25 "Cormorant Garamond",serif;color:#fff;opacity:0;filter:blur(6px);transform:translateY(10px);transition:opacity 1.4s,filter 1.4s,transform 1.4s;cursor:pointer;pointer-events:auto}
-.tj-mot.vu{opacity:1;filter:none;transform:none}.tj-mot.part{opacity:0;filter:blur(8px)}
-.tj-mot.garde{text-decoration:underline;text-decoration-color:var(--tj-a);text-underline-offset:6px}
-.tj-mot small{display:block;font:700 10px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.26em;color:rgba(255,255,255,.55);margin-top:.3em}
-.tj-carte{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 40px));padding:20px;text-align:center;background:rgba(5,6,10,.72);border:1px solid var(--tj-a);backdrop-filter:blur(8px);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);animation:tjIn 1s ease-out both}
-.tj-carte .k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.22em;color:var(--tj-a);margin:0 0 8px}
-.tj-carte h3{margin:0 0 10px;font:400 clamp(20px,5.5vw,28px)/1.15 "Michroma",sans-serif;letter-spacing:.04em}
-.tj-carte p{margin:0;color:rgba(244,239,230,.86);line-height:1.6;font-size:15px}
-.tj-carte .sig{display:block;margin-top:10px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;color:rgba(244,239,230,.55)}
-#tj-debut,#tj-fin{position:absolute;z-index:8;inset:0;display:grid;place-items:center;padding:24px;overflow:auto}
-#tj-debut{background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.06),#030306 70%)}
-.tj-box{width:min(560px,100%);text-align:center}
-.tj-box .k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.24em;color:var(--tj-a);margin:0 0 10px}
-.tj-box h2{margin:0 0 10px;font:400 clamp(30px,9vw,60px)/1 "Michroma",sans-serif;letter-spacing:.12em}
-.tj-box>p{margin:0 auto 18px;max-width:46ch;color:rgba(244,239,230,.75);line-height:1.6}
-.tj-mondes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
-.tj-mondes button{padding:10px 6px 9px;color:#fff;border:1px solid rgba(255,255,255,.2);background:var(--sw);cursor:pointer;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;min-height:74px;display:flex;align-items:flex-end;justify-content:center}
-.tj-mondes button.on{outline:2px solid #fff;outline-offset:2px}
-.tj-go{min-height:48px;padding:14px 24px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.2em;color:#050608;background:var(--tj-a);border:0;cursor:pointer;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
-.tj-go.ghost{background:transparent;color:#f4efe6;border:1px solid rgba(244,239,230,.45)}
-.tj-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.tj-opt{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 18px;font-size:13px;color:rgba(244,239,230,.75)}
-.tj-calque{position:absolute;z-index:2;border:1px dashed rgba(255,255,255,.45);display:flex;align-items:flex-end;padding:6px 8px;font:700 9px/1.3 "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(255,255,255,.7);background:rgba(255,255,255,.03);pointer-events:none;transition:opacity 1.5s}
-#tj-secret{position:absolute;z-index:3;font:italic 400 22px "Cormorant Garamond",serif;color:#fff;opacity:0;pointer-events:none;text-shadow:0 0 14px var(--tj-a)}
-#tj-fin{display:none;background:rgba(3,3,6,.82);backdrop-filter:blur(6px)}
-.tj-carnet{width:min(400px,100%);margin:0 auto 18px;padding:18px 18px 14px;text-align:left;background:#f1ebe0;color:#141414;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);font-family:"Lexend",sans-serif}
-.tj-carnet .t{display:flex;justify-content:space-between;font:700 10px "JetBrains Mono",monospace;letter-spacing:.18em;color:#555;border-bottom:1px dashed #999;padding-bottom:8px;margin-bottom:10px}
-.tj-carnet h4{margin:0 0 4px;font:400 20px "Michroma",sans-serif;letter-spacing:.04em}
-.tj-carnet dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:13px}
-.tj-carnet dt{color:#666}.tj-carnet dd{margin:0;font-weight:600}
-.tj-carnet blockquote{margin:10px 0 6px;padding:8px 10px;border-left:3px solid var(--tj-a);background:rgba(0,0,0,.05);font:italic 18px/1.35 "Cormorant Garamond",serif}
-.tj-carnet .bc{display:flex;gap:2px;height:22px;margin-top:10px}.tj-carnet .bc i{background:#141414;width:2px}.tj-carnet .bc i:nth-child(3n){width:1px}.tj-carnet .bc i:nth-child(4n){width:3px}
-@keyframes tjIn{from{opacity:0;transform:translate(-50%,-46%)}}
-@media (max-width:520px){.tj-mondes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.es-ecran{position:absolute;inset:0;display:none}.es-ecran.on{display:block}
+.es-b{min-height:40px;padding:8px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f4efe6;background:rgba(0,0,0,.42);border:1px solid rgba(244,239,230,.28);cursor:pointer}
+.es-b.plein{background:var(--a);border-color:var(--a);color:#0a0806}
+.es-haut{position:absolute;z-index:20;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:8px}
+.es-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--a);text-align:right}.es-k b{display:block;margin-top:3px;font:400 13px "Michroma",sans-serif;letter-spacing:.06em;color:#fff}
+/* ---- le choix des mondes ---- */
+#es-choix{background:radial-gradient(ellipse at 50% 0%,#1b1410,#040406 70%)}
+.es-intro{position:absolute;left:max(18px,5vw);right:18px;top:calc(64px + env(safe-area-inset-top,0px));max-width:620px}
+.es-intro h2{margin:0 0 6px;font:400 clamp(24px,6.4vw,40px)/1.1 "Michroma",sans-serif;letter-spacing:.03em}
+.es-intro p{margin:0;color:rgba(244,239,230,.72);line-height:1.5;font-size:14.5px}
+.es-rail{position:absolute;left:0;right:0;top:calc(170px + env(safe-area-inset-top,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(18px,5vw);scrollbar-width:none;align-items:stretch}
+.es-rail::-webkit-scrollbar{display:none}
+.es-monde{position:relative;flex:0 0 min(78vw,330px);scroll-snap-align:center;border:0;padding:0;cursor:pointer;color:#fff;text-align:left;overflow:hidden;background:#000;box-shadow:0 20px 40px rgba(0,0,0,.6);max-height:560px}
+.es-monde .im{position:absolute;inset:0;background:center/cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.es-monde:hover .im,.es-monde:focus-visible .im{transform:scale(1.06)}
+.es-monde::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88) 10%,rgba(0,0,0,.1) 60%,rgba(0,0,0,.35))}
+.es-monde .tx{position:absolute;z-index:2;left:18px;right:18px;bottom:18px}
+.es-monde .no{display:block;font-size:clamp(30px,8.5vw,44px);line-height:1;margin-bottom:8px;color:var(--c)}
+.es-monde .tg{display:block;font:italic 400 18px/1.35 "Cormorant Garamond",serif;color:rgba(255,255,255,.92);margin-bottom:12px}
+.es-monde .meta{display:flex;justify-content:space-between;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(255,255,255,.7)}
+.es-jauge{display:block;position:relative;height:2px;margin:10px 0 4px;background:linear-gradient(90deg,#7fd0ff,#f4efe6 50%,#e2453a)}
+.es-jauge i{position:absolute;top:-4px;width:10px;height:10px;background:#fff;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 10px #fff}
+.es-monde .tg,.es-monde .meta{display:block}.es-monde .meta{display:flex}
+.es-jauge+small{display:flex;justify-content:space-between;font:700 9px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(255,255,255,.5)}
+.es-monde .code{position:absolute;z-index:2;top:14px;left:16px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c)}
+/* ---- dans un monde ---- */
+#es-scene{background:#000}
+.es-couches{position:absolute;inset:-4%;overflow:hidden}
+.es-couche{position:absolute;inset:0;background:center/cover no-repeat;will-change:transform;image-rendering:auto}
+.es-couches.pixel .es-couche{image-rendering:pixelated}
+.es-couches.plat .es-couche{animation:kb 40s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.05) translate(0,0)}to{transform:scale(1.18) translate(-3%,-2%)}}
+#es-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.es-lueur{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,var(--a),transparent 65%);mix-blend-mode:soft-light;opacity:.2}
+.es-vign{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.72));}
+.es-eclair{position:absolute;inset:0;z-index:5;pointer-events:none;background:#fff;opacity:0}
+.es-voile{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;transition:opacity 1.1s}
+.es-voile.on{opacity:1}
+.es-voile.sable{background:linear-gradient(100deg,#2a1608,#d48a3c 50%,#2a1608)}
+.es-voile.brume{background:#dfe9f2}
+.es-voile.neon{background:#0a0414}
+.es-voile.encre{background:#0c0b0a}
+.es-voile.cendre{background:#000}
+.es-carte{position:absolute;z-index:8;left:50%;top:46%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 40px));text-align:center;opacity:0;transition:opacity 1.2s,transform 1.2s;pointer-events:none}
+.es-carte::before{content:"";position:absolute;inset:-60px -40px;z-index:-1;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 70%)}
+.es-carte.on{opacity:1;transform:translate(-50%,-54%)}
+.es-carte .n{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--a);margin:0 0 10px}
+.es-carte h3{margin:0 0 12px;font-size:clamp(28px,8vw,52px);line-height:1.02;font-weight:400;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.es-carte p{margin:0 auto;max-width:36ch;font:italic 400 clamp(17px,4.4vw,21px)/1.45 "Cormorant Garamond",serif;color:rgba(255,255,255,.92);text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.es-carte p::before{content:"« "}.es-carte p::after{content:" »"}
+.es-carte small{display:block;margin-top:10px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.22em;color:rgba(255,255,255,.6)}
+.es-mot{position:absolute;z-index:7;transform:translate(-50%,-50%);padding:10px 6px;border:0;background:none;cursor:pointer;color:#fff;font:italic 400 clamp(20px,5vw,32px) "Cormorant Garamond",serif;text-shadow:0 2px 16px rgba(0,0,0,.9);opacity:0;filter:blur(6px);transition:opacity 1.6s,filter 1.6s}
+.es-mot.vu{opacity:.95;filter:none}.es-mot.part{opacity:0;filter:blur(10px)}
+.es-mot.garde{color:var(--a);opacity:1;transform:translate(-50%,-80%) scale(1.15);transition:all .6s}
+.es-bas{position:absolute;z-index:20;left:0;right:0;bottom:0;padding:12px max(12px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
+.es-sons{flex:1;display:flex;gap:6px;min-width:0}
+.es-son{flex:1;min-width:0;height:44px;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:rgba(255,255,255,.6)}
+.es-son i{display:block;height:3px;background:rgba(255,255,255,.22);overflow:hidden}.es-son i b{display:block;height:100%;width:0;background:var(--a)}
+.es-son span{display:block;margin-top:7px;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.es-son.on{color:#fff;flex:3.2}.es-son:not(.on) u{display:none}.es-son u{text-decoration:none}
+.es-rond{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.4);color:#fff;cursor:pointer;display:grid;place-items:center;font:700 10px "JetBrains Mono",monospace}
+.es-rond.on{border-color:var(--a);color:var(--a)}
+.es-rond svg{width:16px;height:16px;fill:currentColor}
+.es-aide{position:absolute;z-index:6;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:700 10px "JetBrains Mono",monospace;letter-spacing:.18em;color:rgba(255,255,255,.55);white-space:nowrap;transition:opacity 1s}
+.es-rond[hidden],#es-entrer[hidden]{display:none}
+#es-entrer{position:absolute;z-index:12;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:24px;text-align:center}
+#es-entrer h2{margin:0 0 8px;font-size:clamp(36px,11vw,72px);line-height:1;font-weight:400;color:var(--a)}
+#es-entrer p{margin:0 auto 20px;max-width:34ch;font:italic 400 19px/1.45 "Cormorant Garamond",serif}
+#es-entrer small{display:block;margin-top:14px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;color:rgba(255,255,255,.55)}
+/* ---- le carnet de fin ---- */
+#es-fin{z-index:15;background:rgba(4,4,6,.86);backdrop-filter:blur(10px)}
+.es-page{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));max-height:calc(100% - 120px);overflow:hidden;padding:24px 22px;background:#f1eadb;color:#1b1712;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.es-page::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(40,60,90,.12) 27px 28px);pointer-events:none}
+.es-page .k{position:relative;font:700 10px "JetBrains Mono",monospace;letter-spacing:.22em;color:#8a5a2b;margin:0 0 6px}
+.es-page h3{position:relative;margin:0 0 4px;font-size:30px;font-weight:400}
+.es-page .d{position:relative;font:italic 400 15px "Cormorant Garamond",serif;color:#5b5146;margin:0 0 14px}
+.es-page ol{position:relative;margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.75}
+.es-page .mots{position:relative;display:flex;flex-wrap:wrap;gap:6px 14px;font:italic 400 20px "Cormorant Garamond",serif;color:#8a2c1f;min-height:30px}
+.es-page .vide{font:400 13px "Lexend",sans-serif;color:#776b5e;font-style:normal}
+.es-page .act{position:relative;display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.es-page .act .es-b{color:#1b1712;background:transparent;border-color:#1b1712}
+.es-page .act .es-b.plein{background:#1b1712;color:#f1eadb}
 </style>
-<canvas id="tj-cv" aria-hidden="true"></canvas>
-<div id="tj-calques" aria-hidden="true"></div>
-<span id="tj-secret" aria-hidden="true"></span>
-<div class="tj-hud h"><button type="button" class="tj-btn" data-aller="" style="text-decoration:none">‹ PROTOTYPES</button><span id="tj-prof"></span></div>
-<div class="tj-regle" id="tj-regle" aria-hidden="true"></div>
-<div id="tj-mots" aria-live="polite"></div>
-<div class="tj-hud b"><span id="tj-titre"></span><span class="tj-acts"><button type="button" id="tj-pause">PAUSE</button><button type="button" id="tj-passer">PALIER SUIVANT ›</button></span></div>
-<div id="tj-debut"><div class="tj-box">
-  <p class="k">P02 · ES · L'EXPÉRIENCE SONORE</p>
-  <h2>CHOISIS UN UNIVERS</h2>
-  <p>Chaque artiste crée son univers, doux ou brutal. Ici, quatre exemples pour le même album. Chaque palier est un titre : la lumière, la matière et le son changent. Touche un mot pour le garder dans ton carnet.</p>
-  <div class="tj-mondes" id="tj-mondes"></div>
-  <label class="tj-opt"><input type="checkbox" id="tj-cq" checked> Montrer la place des calques de l'artiste</label>
-  <div class="tj-acts"><button type="button" class="tj-go" id="tj-go">ENTRER</button></div>
-</div></div>
-<div id="tj-fin"><div class="tj-box">
-  <p class="k">LE CARNET</p>
-  <div class="tj-carnet" id="tj-carnet"></div>
-  <div class="tj-acts"><button type="button" class="tj-go" id="tj-encore">UN AUTRE UNIVERS</button><button type="button" class="tj-go ghost" data-aller="" style="text-decoration:none">PROTOTYPES</button></div>
-</div></div>
+
+<div class="es-ecran on" id="es-choix">
+  <div class="es-haut"><button type="button" class="es-b" data-aller="">‹ PROTOTYPES</button><span class="es-k">P02 · ES<b>L'Expérience sonore</b></span></div>
+  <div class="es-intro"><h2>Choisis un monde</h2><p>Chaque Expérience sonore est un monde : un nom, des décors, plusieurs sons, comme un album. Mets un casque.</p></div>
+  <div class="es-rail" id="es-rail"></div>
+</div>
+
+<div class="es-ecran" id="es-scene">
+  <div class="es-couches" id="es-couches"></div>
+  <div class="es-lueur" id="es-lueur"></div>
+  <canvas id="es-cv"></canvas>
+  <div class="es-vign"></div><div class="es-eclair" id="es-eclair"></div>
+  <div class="es-carte" id="es-carte"></div>
+  <div id="es-motsz"></div>
+  <div class="es-voile" id="es-voile"></div>
+  <div class="es-haut"><button type="button" class="es-b" id="es-quitter">‹ LES MONDES</button><span class="es-k" id="es-k"></span></div>
+  <div class="es-aide" id="es-aide">TOUCHE UN MOT POUR LE GARDER</div>
+  <div class="es-bas"><button type="button" class="es-rond" id="es-jouer" aria-label="Pause"></button><div class="es-sons" id="es-sons"></div><button type="button" class="es-rond" id="es-lit" title="Le lit sonore : pluie, vent, orage">LIT</button><button type="button" class="es-rond" id="es-nb" title="Le carnet">0</button></div>
+  <div id="es-entrer"></div>
+</div>
+
+<div class="es-ecran" id="es-fin"><div class="es-page" id="es-page"></div></div>
+
 <script>
 (() => {
-const $ = (id) => document.getElementById(id);
-const root = $("p02");
-// ---- les mondes : seulement de la lumière, de la matière, du mouvement (rien de dessiné) ----
-const MONDES = {
-  eau:    { nom: "ABYSSES",    a: "#6fd0ff", sw: "linear-gradient(180deg,#78c4e8,#0b3a66 60%,#02060c)", ramp: [[120,196,232],[24,104,160],[6,40,78],[2,8,22],[1,3,9]], unite: "M", max: 900, gamme: [0,3,7,10,12,15], base: 52, part: "monte" },
-  cendres: { nom: "CENDRES", a: "#d23a2a", sw: "linear-gradient(180deg,#3a0d0a,#1a1514 55%,#050404)", ramp: [[52,40,38],[34,22,20],[44,12,10],[18,6,6],[6,3,3]], unite: "N", max: 7, gamme: [0,1,3,6,7,10], base: 40, part: "cendre" },
-  ciel:   { nom: "AUBE",   a: "#ffd0e0", sw: "linear-gradient(180deg,#0d1430,#6b4a7a 55%,#ffc6a8)", ramp: [[10,14,40],[52,40,92],[150,90,130],[255,170,150],[255,236,210]], unite: "M", max: 3000, gamme: [0,2,4,7,9,12], base: 60, part: "poussiere" },
-  nuit:   { nom: "NUIT BLANCHE",   a: "#9fe8c8", sw: "linear-gradient(180deg,#2b1d4a,#0b0a1a 60%,#02020a)", ramp: [[60,40,96],[30,24,66],[12,10,34],[4,4,16],[2,2,8]], unite: "H", max: 6, gamme: [0,3,5,7,10,12], base: 48, part: "etoiles" },
-};
-// ---- l'album d'exemple : cinq titres, cinq paliers (les textes sont des exemples) ----
-const PALIERS = [
-  { t: "Le seuil", d: 22, mot: "Le premier titre, écrit d'une traite. Je voulais qu'on entre doucement.", mots: [[3, "On entre doucement."], [10, "Rien ne presse ici."]], cq: [["PHOTO DE L'ARTISTE · plan lointain", .12, .18, .34, .22, .2]] },
-  { t: "Ce qu'on garde", d: 22, mot: "Une chanson sur ce qu'on emporte quand on part.", mots: [[3, "Ce qu'on garde tient dans une main."], [11, "O que fica.", "portugais · ce qui reste"]], cq: [["ILLUSTRATION · plan moyen", .58, .24, .3, .3, .5]] },
-  { t: "La lanterne", d: 24, mot: "Il y a un mot caché dans ce titre. Cherche-le avec la lumière.", mots: [[4, "Cherche."]], secret: "Tu m'as trouvé.", cq: [] },
-  { t: "Le fond", d: 22, mot: "Le titre le plus lent de l'album. Je l'ai enregistré la nuit, une seule prise.", mots: [[3, "Même ici, quelqu'un respire."], [12, "Tout ce qui tombe finit par se poser."]], cq: [["VIDÉO · Sarayh filmée, plan proche", .2, .55, .6, .26, .8]] },
-  { t: "Le retour", d: 24, mot: "On remonte. C'est la fin, et c'est un début.", mots: [[4, "Et la lumière revient."], [13, "On a été quelque part."]], cq: [] },
+const $ = (id) => document.getElementById(id), root = $("p02");
+// Les mondes : décors en couches (img/c/<nom>/0..n-1, du fond vers l'avant) ou image plate, sons réels, mot de l'artiste.
+const MONDES = [
+ { id: "mirage", nom: "MIRAGE", font: "Anton", c: "#f0a24a", tg: "Brûlant, lent. Une soif qui marche vers la mer.", hum: 42, lit: null, part: "sable", voile: "sable", pixel: true,
+   sons: [
+    { t: "Le silence des dunes", d: "c:desert:6", s: "dunes-01", m: "Je l'ai écrit en pensant au moment où l'on n'entend plus que son propre souffle." },
+    { t: "Mirage d'ambre", d: "c:ocean-couchant:4", s: "dunes-02", m: "La mer apparaît au loin. Personne ne sait si elle est vraie, c'est ce qui la rend belle." },
+    { t: "Les falaises", d: "c:ocean-falaises:6", s: "dunes-03", m: "Ici le vent change de sens. J'ai voulu que la guitare tourne avec lui." },
+    { t: "La plage de nuit", d: "c:ocean-plage-nuit:5", s: "dunes-04", m: "On arrive. Il fait froid, enfin. C'est la fin du voyage, et le début du repos." } ],
+   mots: ["soif", "chaleur", "horizon", "sel", "silence", "ambre", "marcher", "écho", "mer", "repos", "vent", "nuit"] },
+ { id: "terres", nom: "HAUTES TERRES", font: "Cinzel", c: "#9fd3ff", tg: "Froid, vaste. Le souffle avant l'aube, tout là-haut.", hum: 28, lit: "lit-vent", part: "neige", voile: "brume", pixel: true,
+   sons: [
+    { t: "Le sommet", d: "c:sommet:9", s: "terres-01", m: "Le premier son, c'est l'altitude : l'air est rare, chaque note compte." },
+    { t: "Sapins à l'aube", d: "c:hiver-sapins-aube:10", s: "terres-02", m: "La lumière arrive par le bas des arbres. J'ai laissé la mélodie monter lentement." },
+    { t: "La forêt peinte", d: "c:foret-peinte:7", s: "terres-03", m: "Un endroit où l'on se perd volontiers. Les cordes y font des détours." },
+    { t: "Nuit d'hiver", d: "c:hiver-nuit:5", s: "terres-04", m: "On redescend. Le village dort, la neige efface les pas." } ],
+   mots: ["givre", "souffle", "altitude", "aube", "pins", "neige", "loin", "veille", "cristal", "écorce", "feu", "étoile"] },
+ { id: "indigo", nom: "INDIGO", font: "Bebas Neue", c: "#c58bff", tg: "Tard la nuit, la ville respire sous la pluie.", hum: 18, lit: "lit-pluie", part: "pluie", voile: "neon", pixel: true,
+   sons: [
+    { t: "Regarder les nuages", d: "c:ville-violette:8", s: "indigo-01", m: "Fenêtre ouverte, trois heures du matin. Rien à faire, et c'est très bien." },
+    { t: "Rêves indigo", d: "c:nuages-rose:3", s: "indigo-02", m: "Le titre de l'album. Le moment où l'on ne sait plus si l'on dort." },
+    { t: "Le parc à 3 h", d: "c:ville-nuit:7", s: "indigo-03", m: "Une marche sans but. Les néons comme seule compagnie." },
+    { t: "Perdu, et ça va", d: "c:ville-minuit:7", s: "indigo-04", m: "Le dernier. On n'a rien résolu, mais on a le droit d'être là." } ],
+   mots: ["néon", "pluie", "3 h", "fenêtre", "violet", "flotter", "ville", "solitude", "doux", "rêve", "lampadaire", "rentrer"] },
+ { id: "cendres", nom: "CENDRES", font: "Permanent Marker", c: "#e2453a", tg: "Brutal. Un orage sur une ville qui brûle encore.", hum: 92, lit: "lit-tempete", part: "braise", voile: "cendre", pixel: false, eclairs: true,
+   sons: [
+    { t: "L'orage vient", d: "c:ete-orage:4", s: "cendres-01", m: "On sent qu'il va se passer quelque chose. Je voulais cette tension avant le coup." },
+    { t: "La charge", d: "f:nocturne-052", s: "cendres-02", m: "Le combat. Pas de beauté ici, seulement la vitesse." },
+    { t: "Les ruines", d: "f:vienne-024", s: "cendres-03", m: "Après. Ce qui reste debout et ce qu'on a perdu." },
+    { t: "Debout", d: "f:nocturne-078", s: "cendres-04", m: "On se relève. Ce n'est pas une victoire, c'est un serment." } ],
+   mots: ["cendre", "colère", "lame", "tonnerre", "ruine", "serment", "sang", "debout", "brasier", "acier", "cri", "aube"] },
+ { id: "ukiyo", nom: "UKIYO", font: "Shippori Mincho", c: "#ff7a6b", tg: "Encre et vent d'est. Un temple, des pétales, la lune.", hum: 12, lit: null, part: "petales", voile: "encre", pixel: false,
+   sons: [
+    { t: "Vent d'est", d: "f:estampe-006", s: "ukiyo-01", m: "Le vent arrive de la mer et porte la première note de flûte." },
+    { t: "Le jardin des feuilles", d: "f:estampe-018", s: "ukiyo-02", m: "Un jardin où le temps tombe aussi lentement que les feuilles." },
+    { t: "Le masque de la lune", d: "f:anim-sakura-nuit", s: "ukiyo-03", m: "La nuit, les cerisiers changent de visage." },
+    { t: "Échos du vieux temple", d: "f:estampe-020", s: "ukiyo-04", m: "Une cloche, très loin. On s'incline, on repart." } ],
+   mots: ["encre", "lune", "pétale", "cloche", "pin", "brume", "thé", "sabre", "temple", "rivière", "vent", "calme"] },
 ];
-let monde = "eau";
-const box = $("tj-mondes");
-Object.entries(MONDES).forEach(([k, m]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = m.nom; b.style.setProperty("--sw", m.sw); b.onclick = () => { monde = k; maj(); }; b.dataset.k = k; box.appendChild(b); });
-const maj = () => { [...box.children].forEach((b) => b.classList.toggle("on", b.dataset.k === monde)); root.style.setProperty("--tj-a", MONDES[monde].a); };
-maj();
+const COUV = { mirage: "img/desert.webp", terres: "img/sommet.webp", indigo: "img/ville-violette.webp", cendres: "img/nocturne-052.webp", ukiyo: "img/estampe-006.webp" };
+$("es-rail").innerHTML = MONDES.map((w, i) => `<button type="button" class="es-monde" data-m="${i}" style="--c:${w.c}"><span class="im" style="background-image:url(${COUV[w.id]})"></span><span class="code">ES · ${String(i + 1).padStart(2, "0")}</span><span class="tx"><span class="no" style="font-family:'${w.font}',sans-serif">${w.nom}</span><span class="tg">${w.tg}</span><span class="meta"><span>${w.sons.length} SONS</span><span>≈ ${Math.round(w.sons.length * 80 / 60)} MIN${w.lit ? " · LIT SONORE" : ""}</span></span><span class="es-jauge"><i style="left:${w.hum}%"></i></span><small><span>DOUX</span><span>BRUTAL</span></small></span></button>`).join("");
 
-// ---- l'image ----
-const cv = $("tj-cv"), g = cv.getContext("2d"); let W = 0, H = 0; const R = Math.min(2, devicePixelRatio || 1);
-const taille = () => { W = innerWidth; H = innerHeight; cv.width = W * R; cv.height = H * R; g.setTransform(R, 0, 0, R, 0, 0); };
-addEventListener("resize", taille); taille();
-const mix = (a, b, t) => a + (b - a) * t;
-const couleur = (ramp, p) => { const f = Math.min(.999, Math.max(0, p)) * (ramp.length - 1), i = Math.floor(f), t = f - i; return ramp[i].map((c, k) => Math.round(mix(c, ramp[i + 1][k], t))); };
-const PT = Array.from({ length: 120 }, () => ({ x: Math.random(), y: Math.random(), r: .4 + Math.random() * 2, v: .3 + Math.random(), o: Math.random() * 9 }));
-let lant = { x: .5, y: .5 }, pointe = null;
-root.addEventListener("pointermove", (e) => { pointe = { x: e.clientX / W, y: e.clientY / H }; reveil(); });
-root.addEventListener("pointerdown", (e) => { pointe = { x: e.clientX / W, y: e.clientY / H }; reveil(); });
-function dessin(now, s) {
-  const M = MONDES[s.monde], t = now / 1000, p = s.prof;
-  const [a1, b1, c1] = couleur(M.ramp, p - .08), [a2, b2, c2] = couleur(M.ramp, p + .12);
-  const f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, `rgb(${a1},${b1},${c1})`); f.addColorStop(1, `rgb(${a2},${b2},${c2})`);
-  g.fillStyle = f; g.fillRect(0, 0, W, H);
-  g.save(); g.globalCompositeOperation = "lighter";
-  if (s.monde === "eau") { // ondulations et rais de lumière, forts près de la surface
-    const k = Math.max(0, 1 - p * 1.5);
-    g.globalAlpha = .07 * k;
-    for (let i = 0; i < 12; i++) { g.beginPath(); for (let x = 0; x <= W; x += 16) { const y = (i / 12) * H + Math.sin(x * .012 + t * .8 + i) * 18 + Math.sin(x * .03 - t * 1.2 + i * 2) * 7; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.lineWidth = 10 + (i % 3) * 8; g.strokeStyle = "#d8f4ff"; g.stroke(); }
-    g.globalAlpha = 1;
-  }
-  if (s.monde === "braise") { // la chaleur qui ondule
-    g.globalAlpha = .05 + p * .06;
-    for (let i = 0; i < 9; i++) { g.beginPath(); for (let y = H; y >= 0; y -= 14) { const x = (i / 9) * W + Math.sin(y * .02 + t * 2.2 + i) * (10 + p * 20); y === H ? g.moveTo(x, y) : g.lineTo(x, y); } g.lineWidth = 30; g.strokeStyle = "#ffb070"; g.stroke(); }
-    g.globalAlpha = 1;
-    const fo = g.createRadialGradient(W / 2, H * 1.1, 0, W / 2, H * 1.1, H * (.4 + p * .7)); fo.addColorStop(0, `rgba(255,170,80,${.25 + p * .35})`); fo.addColorStop(1, "rgba(255,120,40,0)"); g.fillStyle = fo; g.fillRect(0, 0, W, H);
-  }
-  if (s.monde === "cendres") {
-    const lu = g.createRadialGradient(W * .7, H * .16, 0, W * .7, H * .16, H * (.25 + p * .25)); lu.addColorStop(0, `rgba(230,60,40,${.45 - p * .2})`); lu.addColorStop(.25, `rgba(160,30,20,${.2})`); lu.addColorStop(1, "rgba(120,20,10,0)"); g.fillStyle = lu; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 4; i++) { const y = H * (.45 + i * .15) + Math.sin(t * .15 + i) * 14, gr = g.createLinearGradient(0, y - 90, 0, y + 90); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(.5, `rgba(120,110,105,${.07 + p * .05})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(-60 + Math.sin(t * .08 + i) * 80, y - 90, W + 120, 180); }
-  }
-  if (s.monde === "ciel") { // des nappes de brume qui glissent, l'aube qui monte
-    for (let i = 0; i < 5; i++) { const y = H * (.2 + i * .17) + Math.sin(t * .2 + i) * 20, gr = g.createLinearGradient(0, y - 60, 0, y + 60); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, `rgba(255,235,240,${.05 + p * .06})`); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(-50 + Math.sin(t * .1 + i) * 60, y - 60, W + 100, 120); }
-    const so = g.createRadialGradient(W * .5, H * (1.05 - p * .5), 0, W * .5, H * (1.05 - p * .5), H * .6); so.addColorStop(0, `rgba(255,220,190,${.15 + p * .4})`); so.addColorStop(1, "rgba(255,200,170,0)"); g.fillStyle = so; g.fillRect(0, 0, W, H);
-  }
-  if (s.monde === "nuit") { // une aurore qui ondule
-    const k = Math.max(0, 1 - Math.abs(p - .5) * 2);
-    for (let j = 0; j < 3; j++) { g.beginPath(); for (let x = 0; x <= W; x += 10) { const y = H * (.22 + j * .05) + Math.sin(x * .006 + t * .4 + j) * 40 + Math.sin(x * .017 - t * .7) * 14; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.lineWidth = 50 - j * 12; g.strokeStyle = j % 2 ? `rgba(170,120,255,${.06 * k})` : `rgba(120,255,200,${.08 * k})`; g.stroke(); }
-  }
-  // les particules du monde
-  PT.forEach((q) => {
-    const vit = s.pause ? 0 : .0016;
-    if (M.part === "monte") { q.y -= q.v * vit * .6; }
-    if (M.part === "braise") { q.y -= q.v * vit * 2.2; q.x += Math.sin(t * 3 + q.o) * .0006; }
-    if (M.part === "cendre") { q.y += q.v * vit * .7; q.x += Math.sin(t * .7 + q.o) * .0005; if (q.y > 1.02) { q.y = -.02; q.x = Math.random(); } }
-    if (M.part === "poussiere") { q.x += q.v * vit * .5; q.y += Math.sin(t + q.o) * .0002; }
-    if (q.y < -.02) { q.y = 1.02; q.x = Math.random(); } if (q.x > 1.02) { q.x = -.02; q.y = Math.random(); }
-    const sc = .5 + .5 * Math.sin(t * (M.part === "etoiles" ? 1.3 : 2) + q.o);
-    const col = M.part === "cendre" ? `rgba(${q.o > 8 ? "220,70,50" : "190,180,175"},${.25 + .5 * sc})` : M.part === "braise" ? `rgba(255,${150 + Math.round(q.o * 10)},60,${.35 + .6 * sc})` : M.part === "etoiles" ? `rgba(230,240,255,${.2 + .8 * sc * (.4 + p * .6)})` : M.part === "poussiere" ? `rgba(255,240,230,${.15 + .3 * sc})` : `rgba(170,232,255,${(.15 + .5 * p) * sc})`;
-    g.fillStyle = col; g.beginPath(); g.arc(q.x * W, q.y * H, q.r * (M.part === "braise" ? 1.1 : 1), 0, 7); g.fill();
-  });
-  g.restore();
-  // la lanterne (au palier « La lanterne », et dans les profondeurs)
-  const L = s.lanterne;
-  if (L > 0) {
-    const c = pointe || { x: .5 + Math.sin(t * .23) * .3, y: .5 + Math.sin(t * .31) * .22 };
-    lant.x = mix(lant.x, c.x, .05); lant.y = mix(lant.y, c.y, .05);
-    g.save(); g.fillStyle = `rgba(0,0,0,${.75 * L})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "destination-out";
-    const rr = Math.max(W, H) * .2, h = g.createRadialGradient(lant.x * W, lant.y * H, 0, lant.x * W, lant.y * H, rr);
-    h.addColorStop(0, `rgba(0,0,0,${.95 * L})`); h.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = h; g.fillRect(0, 0, W, H); g.restore();
-  }
-  // le passage d'un palier à l'autre : une vague de la couleur du monde
-  if (s.passage > 0) { g.fillStyle = M.a; g.globalAlpha = Math.sin(s.passage * Math.PI) * .55; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
-}
-
-// ---- le son : chaque palier a sa couleur (gamme du monde, plus grave à mesure qu'on avance) ----
-let AC = null, MAIN = null, BUS = null;
+// ---- audio : le titre passe par un analyseur, le lit sonore boucle à côté ----
+let ctx, ana, gT, gL, data, aT = new Audio(), aL = new Audio();
+aT.preload = "auto"; aL.loop = true;
 function audio() {
-  if (AC) return; AC = new (window.AudioContext || window.webkitAudioContext)(); MAIN = AC.createGain(); MAIN.gain.value = .8;
-  const rv = AC.createConvolver(), n = AC.sampleRate * 3, ir = AC.createBuffer(2, n, AC.sampleRate);
-  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5); }
-  rv.buffer = ir; const sg = AC.createGain(); sg.gain.value = .5; MAIN.connect(AC.destination); MAIN.connect(rv); rv.connect(sg); sg.connect(AC.destination);
+  if (ctx) return; ctx = new (window.AudioContext || window.webkitAudioContext)();
+  ana = ctx.createAnalyser(); ana.fftSize = 256; data = new Uint8Array(ana.frequencyBinCount);
+  gT = ctx.createGain(); gL = ctx.createGain(); gL.gain.value = 0;
+  ctx.createMediaElementSource(aT).connect(gT); gT.connect(ana); ana.connect(ctx.destination);
+  ctx.createMediaElementSource(aL).connect(gL); gL.connect(ctx.destination);
 }
-const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-const note = (f, q, dur, vol, type = "sine") => { const o = AC.createOscillator(), gg = AC.createGain(); o.type = type; o.frequency.value = f; o.connect(gg); gg.connect(BUS); gg.gain.setValueAtTime(0, q); gg.gain.linearRampToValueAtTime(vol, q + .02); gg.gain.exponentialRampToValueAtTime(.0008, q + dur); o.start(q); o.stop(q + dur + .1); };
-const nappe = (f, q, dur, vol) => { const o = AC.createOscillator(), fl = AC.createBiquadFilter(), gg = AC.createGain(); o.type = "sawtooth"; o.frequency.value = f; fl.type = "lowpass"; fl.frequency.value = 380; o.connect(fl); fl.connect(gg); gg.connect(BUS); gg.gain.setValueAtTime(0, q); gg.gain.linearRampToValueAtTime(vol, q + 3); gg.gain.linearRampToValueAtTime(0, q + dur); o.start(q); o.stop(q + dur + .1); };
-function son(i) {
-  if (!AC) return; if (BUS) { const b = BUS; b.gain.setTargetAtTime(0, AC.currentTime, .5); setTimeout(() => b.disconnect(), 3000); }
-  BUS = AC.createGain(); BUS.connect(MAIN);
-  const M = MONDES[monde], P = PALIERS[i], t0 = AC.currentTime + .05, base = M.base + [12, 7, 5, 0, 12][i];
-  const tempo = [1.4, 1.2, 2.2, 2.8, 1][i] * (monde === "cendres" ? 1.6 : 1), type = monde === "braise" || monde === "cendres" ? "triangle" : "sine";
-  for (let k = 0, t = 0; t < P.d - 2; k++, t += tempo) note(hz(base + M.gamme[(k * (i + 2)) % M.gamme.length] + (k % 7 === 6 ? 12 : 0)), t0 + t, tempo * 2.2, .13, type);
-  nappe(hz(base - 24 + M.gamme[i % M.gamme.length]), t0, P.d, i === 3 || monde === "cendres" ? .09 : .05);
-  if (monde === "cendres") nappe(hz(base - 23), t0 + 2, P.d - 2, .05); // une seconde nappe, un demi-ton au-dessus : la tension
-  if (monde === "braise") for (let t = 0; t < P.d; t += .13 + Math.random() * .4) note(hz(96 + Math.random() * 20), t0 + t, .05, .012, "square"); // crépitements
-}
+const rampe = (g, v, t) => { const n = ctx.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(v, n + t); };
 
-// ---- le déroulé ----
-let s = null, raf = 0, calmeT = 0, mots = $("tj-mots");
-const reveil = () => { calmeT = performance.now(); root.classList.remove("calme"); };
+// ---- la scène ----
+let W = null, idx = 0, couches = [], garde = [], litOn = true, joue = false, motT = 0, enCours = false, px = 0, py = 0;
+const cv = $("es-cv"), g2 = cv.getContext("2d");
+function decor(d) {
+  const [k, nom, n] = d.split(":"), C = $("es-couches");
+  C.className = "es-couches" + (k === "f" ? " plat" : "") + (W.pixel ? " pixel" : "");
+  if (k === "f") { C.innerHTML = `<div class="es-couche" style="background-image:url(img/${nom}.webp)"></div>`; }
+  else C.innerHTML = Array.from({ length: +n }, (_, i) => `<div class="es-couche" style="background-image:url(img/c/${nom}/${i}.webp)"></div>`).join("");
+  couches = [...C.children].map((el, i, a) => ({ el, p: k === "f" ? 0 : i / Math.max(1, a.length - 1) }));
+}
+function carte(s, i) {
+  const c = $("es-carte");
+  c.innerHTML = `<span class="n">SON ${i + 1} / ${W.sons.length}</span><h3 style="font-family:'${W.font}',sans-serif">${s.t}</h3><p>${s.m}</p><small>LE MOT DE L'ARTISTE</small>`;
+  c.classList.add("on"); clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove("on"), 7500);
+}
+function barres() {
+  $("es-sons").innerHTML = W.sons.map((s, i) => `<button type="button" class="es-son${i === idx ? " on" : ""}" data-s="${i}"><i><b></b></i><span>${i + 1}<u>. ${s.t}</u></span></button>`).join("");
+  [...$("es-sons").children].forEach((b, i) => { if (i < idx) b.querySelector("b").style.width = "100%"; });
+}
+async function son(i, sansVoile) {
+  if (enCours) return; enCours = true; idx = i;
+  const v = $("es-voile");
+  if (!sansVoile) { v.className = "es-voile on " + W.voile; if (ctx) rampe(gT, 0, 1); await new Promise((r) => setTimeout(r, 1150)); }
+  const s = W.sons[i]; decor(s.d); barres(); $("es-motsz").innerHTML = "";
+  aT.src = `son/${s.s}.mp3`; aT.currentTime = 0;
+  try { await aT.play(); joue = true; } catch (e) { joue = false; }
+  if (ctx) rampe(gT, 1, 1.5);
+  ico(); v.className = "es-voile " + W.voile; carte(s, i); motT = performance.now() + 8000; enCours = false;
+}
+aT.addEventListener("ended", () => { if (!W) return; if (idx < W.sons.length - 1) son(idx + 1); else fin(); });
+function ico() { $("es-jouer").innerHTML = joue ? '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>'; }
 function entrer(i) {
-  s.i = i; s.t = 0; s.dits = new Set(); s.passage = .001; s.secretVu = s.secretVu || false;
-  [...mots.children].forEach((x) => { x.classList.add("part"); setTimeout(() => x.remove(), 1400); });
-  const P = PALIERS[i], M = MONDES[s.monde];
-  $("tj-titre").innerHTML = `PALIER ${i + 1} / ${PALIERS.length} · TITRE ${String(i + 1).padStart(2, "0")}<b>${P.t}</b>`;
-  [...$("tj-regle").children].forEach((x, j) => { x.className = j === i ? "on" : j < i ? "vu" : ""; });
-  // le mot de l'artiste, en entrant
-  const c = document.createElement("div"); c.className = "tj-carte"; c.innerHTML = `<p class="k">PALIER ${i + 1} · ${P.t.toUpperCase()}</p><h3>${P.t}</h3><p></p><span class="sig">LE MOT DE L'ARTISTE</span>`;
-  c.querySelector("p:not(.k)").textContent = P.mot; root.appendChild(c); setTimeout(() => { c.style.transition = "opacity 1s"; c.style.opacity = 0; setTimeout(() => c.remove(), 1000); }, 4200);
-  // les calques de l'artiste, à leur profondeur
-  const cq = $("tj-calques"); cq.innerHTML = "";
-  if ($("tj-cq").checked) P.cq.forEach(([lab, x, y, w, h, z]) => { const e = document.createElement("div"); e.className = "tj-calque"; e.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%;opacity:0`; e.dataset.z = z; e.textContent = "CALQUE · " + lab; cq.appendChild(e); setTimeout(() => (e.style.opacity = .9), 600); });
-  // le secret à la lanterne
-  const sc = $("tj-secret"); sc.style.opacity = 0; if (P.secret) { sc.textContent = P.secret; s.sx = .15 + Math.random() * .6; s.sy = .2 + Math.random() * .55; sc.style.left = s.sx * 100 + "%"; sc.style.top = s.sy * 100 + "%"; }
-  son(i);
+  W = MONDES[i]; idx = 0; garde = []; $("es-nb").textContent = "0";
+  root.style.setProperty("--a", W.c);
+  $("es-k").innerHTML = `ES · ${String(i + 1).padStart(2, "0")}<b style="font-family:'${W.font}',sans-serif;font-size:15px">${W.nom}</b>`;
+  $("es-lit").hidden = !W.lit; $("es-lit").classList.toggle("on", litOn);
+  decor(W.sons[0].d); barres(); parts(); $("es-motsz").innerHTML = "";
+  $("es-entrer").hidden = false;
+  $("es-entrer").innerHTML = `<div><h2 style="font-family:'${W.font}',sans-serif">${W.nom}</h2><p>${W.tg}</p><button type="button" class="es-b plein" id="es-go">▶ ENTRER</button><small>${W.sons.length} SONS · CASQUE CONSEILLÉ</small></div>`;
+  $("es-go").onclick = () => { audio(); ctx.resume(); $("es-entrer").hidden = true;
+    if (W.lit) { aL.src = `son/${W.lit}.mp3`; aL.play().catch(() => {}); rampe(gL, litOn ? .35 : 0, 3); }
+    son(0, true); $("es-aide").style.opacity = 1; setTimeout(() => $("es-aide").style.opacity = 0, 9000); };
+  montre("es-scene");
 }
-function dire(i, j, [quand, txt, trad]) {
-  const p = document.createElement("p"); p.className = "tj-mot"; p.textContent = txt;
-  if (trad) { const sm = document.createElement("small"); sm.textContent = trad.toUpperCase(); p.appendChild(sm); }
-  p.onclick = () => { s.garde = txt; [...mots.children].forEach((x) => x.classList.remove("garde")); p.classList.add("garde"); };
-  mots.appendChild(p); requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("vu")));
-  while (mots.children.length > 3) mots.firstChild.remove();
+function montre(id) { ["es-choix", "es-scene", "es-fin"].forEach((k) => $(k).classList.toggle("on", k === id || (id === "es-fin" && k === "es-scene"))); }
+function stop() { aT.pause(); aL.pause(); joue = false; }
+function fin() {
+  stop();
+  $("es-page").innerHTML = `<p class="k">CARNET D'EXPÉRIENCE · ES</p><h3 style="font-family:'${W.font}',sans-serif">${W.nom}</h3><p class="d">${W.tg}</p><ol>${W.sons.map((s, i) => `<li>${s.t}${i <= idx ? "" : " <span style='opacity:.5'>(pas encore)</span>"}</li>`).join("")}</ol><p class="k">LES MOTS QUE TU AS GARDÉS</p><div class="mots">${garde.length ? garde.map((m) => `<span>${m}</span>`).join("") : '<span class="vide">Aucun mot cette fois. Ils passent vite.</span>'}</div><div class="act"><button type="button" class="es-b plein" id="es-refaire">REFAIRE</button><button type="button" class="es-b" id="es-autre">UN AUTRE MONDE</button></div>`;
+  montre("es-fin");
+  $("es-refaire").onclick = () => entrer(MONDES.indexOf(W));
+  $("es-autre").onclick = () => { W = null; montre("es-choix"); };
 }
-function finir() {
-  cancelAnimationFrame(raf); raf = 0; if (BUS) BUS.gain.setTargetAtTime(0, AC.currentTime, 1);
-  const M = MONDES[s.monde], dur = Math.round((performance.now() - s.debut) / 1000), d = new Date();
-  $("tj-carnet").innerHTML = `<div class="t"><span>CARNET D'EXPÉRIENCE</span><span>N° ${String(Math.floor(Math.random() * 9000) + 1000)}</span></div>
-    <h4>Album d'essai</h4><span style="font-size:13px;color:#555">Expérience sonore · univers ${M.nom.toLowerCase()}</span>
-    <dl><dt>Le</dt><dd>${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</dd><dt>Durée</dt><dd>${Math.floor(dur / 60)} min ${String(dur % 60).padStart(2, "0")}</dd>
-    <dt>Paliers</dt><dd>${s.vus.size} / ${PALIERS.length}</dd><dt>Le secret</dt><dd>${s.secretVu ? "trouvé" : "pas trouvé"}</dd></dl>
-    <blockquote></blockquote><span style="font-size:11px;color:#666">La phrase que tu as gardée. Dans la Station : à garder, ou à partager.</span>
-    <div class="bc">${"<i></i>".repeat(42)}</div>`;
-  $("tj-carnet").querySelector("blockquote").textContent = s.garde ? `« ${s.garde} »` : "Aucune phrase gardée. La prochaine fois, touche un mot.";
-  $("tj-fin").style.display = "grid";
+$("es-rail").addEventListener("click", (e) => { const b = e.target.closest(".es-monde"); if (b) entrer(+b.dataset.m); });
+$("es-quitter").onclick = () => { stop(); W = null; montre("es-choix"); };
+$("es-jouer").onclick = () => { if (!ctx) return; if (aT.paused) { aT.play(); joue = true; if (W.lit && litOn) aL.play(); } else { aT.pause(); aL.pause(); joue = false; } ico(); };
+$("es-lit").onclick = () => { litOn = !litOn; $("es-lit").classList.toggle("on", litOn); if (ctx) rampe(gL, litOn ? .35 : 0, 1.5); };
+$("es-nb").onclick = () => fin();
+$("es-sons").addEventListener("click", (e) => { const b = e.target.closest(".es-son"); if (b && ctx) son(+b.dataset.s); });
+$("es-motsz").addEventListener("click", (e) => { const b = e.target.closest(".es-mot"); if (!b || b.classList.contains("garde")) return; b.classList.add("garde"); if (!garde.includes(b.textContent)) garde.push(b.textContent); $("es-nb").textContent = garde.length; setTimeout(() => b.remove(), 1400); });
+$("es-scene").addEventListener("pointermove", (e) => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; });
+addEventListener("deviceorientation", (e) => { if (e.gamma == null) return; px = Math.max(-.5, Math.min(.5, e.gamma / 60)); py = Math.max(-.5, Math.min(.5, (e.beta - 45) / 80)); });
+
+// ---- la matière : particules propres à chaque monde, mues par le son ----
+let P = [], sx = 0, sy = 0, basse = 0, niveau = 0, eclairT = 0, dpr = 1;
+function taille() { dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
+function parts() {
+  taille(); const n = { sable: 160, neige: 140, pluie: 170, braise: 110, petales: 46 }[W.part];
+  P = Array.from({ length: n }, () => neuf(true));
 }
-function boucle(now) {
-  raf = requestAnimationFrame(boucle); if (!s) return;
-  const dt = Math.min(.1, (now - s.last) / 1000); s.last = now; if (!s.pause) s.t += dt;
-  const P = PALIERS[s.i], k = Math.min(1, s.t / P.d), M = MONDES[s.monde];
-  s.vus.add(s.i);
-  const n = PALIERS.length, cible = s.i === n - 1 ? mix(.8, 0, k) : (s.i + k) / (n - 1) * .95;
-  s.prof = mix(s.prof, cible, .02);
-  s.lanterne = P.secret ? Math.min(1, s.t / 2) * (k > .92 ? (1 - k) * 12 : 1) : 0;
-  s.passage = s.passage > 0 ? (s.passage + dt / 1.2 > 1 ? 0 : s.passage + dt / 1.2) : 0;
-  P.mots.forEach((w, j) => { if (!s.dits.has(j) && s.t >= w[0]) { s.dits.add(j); dire(s.i, j, w); } });
-  const v = s.prof * M.max; $("tj-prof").textContent = M.unite === "N" ? `NUIT ${Math.min(7, Math.floor(v) + 1)} / 7` : M.unite === "°C" ? `${Math.round(v + 20)} °C` : M.unite === "H" ? `${String(Math.floor(22 + v) % 24).padStart(2, "0")} H ${String(Math.floor((v % 1) * 60)).padStart(2, "0")}` : `${s.monde === "ciel" ? "+" : "−"}${Math.round(v)} M`;
-  // parallaxe des calques
-  [...$("tj-calques").children].forEach((e) => { const z = +e.dataset.z; e.style.transform = `translate(${(lant.x - .5) * -30 * z}px,${(.5 - s.prof) * 40 * z + Math.sin(now / 1500 + z * 4) * 6 * z}px)`; });
-  // le secret : visible seulement près de la lanterne
-  if (P.secret) { const dx = (lant.x - s.sx) * W, dy = (lant.y - s.sy) * H, dd = Math.hypot(dx, dy), vis = Math.max(0, 1 - dd / (Math.max(W, H) * .14)) * s.lanterne; $("tj-secret").style.opacity = vis; if (vis > .6) s.secretVu = true; }
-  if (now - calmeT > 3500) root.classList.add("calme");
-  dessin(now, s);
-  if (s.t >= P.d) { if (s.i + 1 < n) entrer(s.i + 1); else finir(); }
+function neuf(partout) {
+  const w = cv.width, h = cv.height, k = W.part;
+  const p = { x: Math.random() * w, y: partout ? Math.random() * h : (k === "braise" ? h + 10 : -10), z: .3 + Math.random() * .9, a: Math.random() * 6.28 };
+  if (k === "sable") { p.x = partout ? p.x : -10; p.y = Math.random() * h; }
+  if (k === "petales") { p.y = partout ? p.y : -20; }
+  return p;
 }
-function demarrer() {
-  audio(); AC.resume(); $("tj-debut").style.display = "none"; $("tj-fin").style.display = "none"; mots.innerHTML = "";
-  $("tj-regle").innerHTML = PALIERS.map(() => "<i></i>").join("");
-  root.classList.add("joue");
-  s = { monde, i: 0, t: 0, prof: 0, pause: false, dits: new Set(), vus: new Set(), last: performance.now(), debut: performance.now(), lanterne: 0, passage: 0 };
-  entrer(0); reveil(); cancelAnimationFrame(raf); raf = requestAnimationFrame(boucle);
+function pas(dt) {
+  const w = cv.width, h = cv.height, k = W.part, e = 1 + basse * 2.2; g2.clearRect(0, 0, w, h);
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i]; p.a += dt * .002;
+    if (k === "sable") { p.x += (1.6 + p.z * 3) * e * dpr; p.y += Math.sin(p.a) * .4 * dpr; g2.fillStyle = `rgba(240,190,120,${.25 + p.z * .35})`; g2.fillRect(p.x, p.y, 1.6 * p.z * dpr, 1.2 * dpr); if (p.x > w + 10) P[i] = neuf(false); }
+    if (k === "neige") { p.y += (.5 + p.z * 1.3) * e * dpr; p.x += (Math.sin(p.a) * .6 - .3) * dpr; g2.fillStyle = `rgba(235,245,255,${.35 + p.z * .5})`; g2.beginPath(); g2.arc(p.x, p.y, (1 + p.z * 1.8) * dpr, 0, 6.28); g2.fill(); if (p.y > h + 10) P[i] = neuf(false); }
+    if (k === "pluie") { const v = (10 + p.z * 14) * dpr; p.y += v * (0.7 + basse); p.x -= v * .18; g2.strokeStyle = `rgba(200,170,255,${.15 + p.z * .3})`; g2.lineWidth = dpr * p.z; g2.beginPath(); g2.moveTo(p.x, p.y); g2.lineTo(p.x + v * .18, p.y - v * 1.4); g2.stroke(); if (p.y > h + 20) { P[i] = neuf(false); P[i].x = Math.random() * w * 1.2; } }
+    if (k === "braise") { p.y -= (.8 + p.z * 2.2) * e * dpr; p.x += Math.sin(p.a * 2) * .9 * dpr; const r = (1 + p.z * 2) * dpr; g2.fillStyle = `rgba(255,${120 + (p.z * 80) | 0},60,${.4 + p.z * .5})`; g2.shadowColor = "#ff5a2a"; g2.shadowBlur = 8 * dpr; g2.beginPath(); g2.arc(p.x, p.y, r, 0, 6.28); g2.fill(); g2.shadowBlur = 0; if (p.y < -10) P[i] = neuf(false); }
+    if (k === "petales") { p.y += (.6 + p.z) * e * dpr; p.x += (Math.sin(p.a) * 1.2 + .5) * dpr; g2.save(); g2.translate(p.x, p.y); g2.rotate(p.a * 2); g2.scale(1, Math.abs(Math.sin(p.a * 1.5)) + .2); g2.fillStyle = `rgba(255,${170 + (p.z * 40) | 0},${180 + (p.z * 30) | 0},${.55 + p.z * .35})`; g2.beginPath(); g2.ellipse(0, 0, 5 * p.z * dpr, 3 * p.z * dpr, 0, 0, 6.28); g2.fill(); g2.restore(); if (p.y > h + 20) P[i] = neuf(false); }
+  }
 }
-$("tj-go").onclick = demarrer;
-$("tj-encore").onclick = () => { $("tj-fin").style.display = "none"; $("tj-debut").style.display = "grid"; s = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(apercu); };
-$("tj-passer").onclick = () => { if (!s) return; if (s.i + 1 < PALIERS.length) entrer(s.i + 1); else finir(); };
-$("tj-pause").onclick = () => { if (!s) return; s.pause = !s.pause; $("tj-pause").textContent = s.pause ? "REPRENDRE" : "PAUSE"; if (AC) s.pause ? AC.suspend() : AC.resume(); };
-// l'aperçu derrière l'écran de choix : le monde choisi vit déjà
-function apercu(now) { raf = requestAnimationFrame(apercu); if (s) return; dessin(now, { monde, prof: .35, pause: false, lanterne: 0, passage: 0 }); }
-(window.PROTO = window.PROTO || {}).p02 = {
-  open() { root.classList.add("on"); root.classList.remove("calme", "joue"); $("tj-debut").style.display = "grid"; $("tj-fin").style.display = "none"; s = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(apercu); },
-  close() { cancelAnimationFrame(raf); raf = 0; s = null; if (AC) AC.suspend(); root.classList.remove("on"); mots.innerHTML = ""; $("tj-calques").innerHTML = ""; },
-};
+let der = performance.now();
+function boucle(t) {
+  requestAnimationFrame(boucle);
+  if (!W || !root.classList.contains("on")) return;
+  const dt = Math.min(50, t - der); der = t;
+  if (ana && joue) { ana.getByteFrequencyData(data); let b = 0, s = 0; for (let i = 0; i < 8; i++) b += data[i]; for (let i = 0; i < data.length; i++) s += data[i]; basse += ((b / 8 / 255) ** 2 - basse) * .25; niveau += (s / data.length / 255 - niveau) * .1; }
+  else { basse *= .95; niveau *= .95; }
+  sx += (px - sx) * .05; sy += (py - sy) * .05;
+  const dr = Math.sin(t / 9000) * .25;
+  for (const c of couches) { if (!c.p && couches.length === 1) continue; const d = c.p; c.el.style.transform = `translate3d(${(-(sx + dr) * d * 46).toFixed(1)}px,${(-sy * d * 22).toFixed(1)}px,0) scale(${(1.04 + d * .04 + basse * d * .035).toFixed(4)})`; }
+  $("es-lueur").style.opacity = (.12 + niveau * .9).toFixed(3);
+  if (W.eclairs && joue && basse > .42 && t > eclairT) { eclairT = t + 2600 + Math.random() * 3000; const el = $("es-eclair"); el.animate([{ opacity: .85 }, { opacity: 0 }, { opacity: .5 }, { opacity: 0 }], { duration: 520 }); }
+  pas(dt);
+  if (joue && t > motT) { motT = t + 3800 + Math.random() * 2600; mot(); }
+  [...$("es-sons").children].forEach((b, i) => { if (i === idx && aT.duration) b.querySelector("b").style.width = (aT.currentTime / aT.duration * 100) + "%"; });
+}
+function mot() {
+  const z = $("es-motsz"); if (z.children.length > 2) return;
+  const m = W.mots[(Math.random() * W.mots.length) | 0], b = document.createElement("button");
+  b.type = "button"; b.className = "es-mot"; b.textContent = m;
+  b.style.left = (18 + Math.random() * 64) + "%"; b.style.top = (22 + Math.random() * 46) + "%"; b.style.fontFamily = W.id === "ukiyo" ? "'Shippori Mincho',serif" : "";
+  z.appendChild(b); requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add("vu")));
+  setTimeout(() => { if (!b.classList.contains("garde")) { b.classList.add("part"); setTimeout(() => b.remove(), 1700); } }, 5200);
+}
+addEventListener("resize", () => { if (W) taille(); });
+requestAnimationFrame(boucle);
+(window.PROTO = window.PROTO || {}).p02 = { open() { root.classList.add("on"); }, close() { root.classList.remove("on"); stop(); } };
 })();
 </script>
 </section>

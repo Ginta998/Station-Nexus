@@ -1,209 +1,326 @@
-<section id="p04" class="vue" aria-label="P04 · L'atelier de livret">
+<section id="p04" class="vue" aria-label="P04 · Les livrets">
 <style>
-#p04{position:fixed;inset:0;overflow:auto;background:#141316;color:#f1ebe0;-webkit-overflow-scrolling:touch}
+#p04{position:fixed;inset:0;background:#0d0c0f;color:#f1ebe0;overflow:hidden}
 #p04.on{display:block}
-.lv{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:100%}
-.lv-scene{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(60px + env(safe-area-inset-top,0px)) 12px 16px;box-sizing:border-box;overflow:hidden}
-.lv-top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));right:14px;display:flex;justify-content:space-between;align-items:center;z-index:5}
-.lv-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.4);border:1px solid rgba(241,235,224,.28);cursor:pointer}
-.lv-b:disabled{opacity:.35}
-.lv-k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:#e2453a}
-.lv-vue{position:relative;width:var(--vw);height:var(--ph);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.lv-livre{--acc:#e2453a;--paper:#f3eee2;--ink:#141414;--ff:"Michroma";position:absolute;top:0;left:0;width:calc(var(--pw) * 2);height:var(--ph);perspective:2200px;transition:transform .55s cubic-bezier(.3,.7,.2,1);transform:translateX(var(--shift,0px))}
-.lv-feuille{position:absolute;top:0;left:50%;width:var(--pw);height:100%;transform-style:preserve-3d;transform-origin:0 50%;transform:rotateY(var(--ang,0deg));transition:transform .7s cubic-bezier(.3,.7,.2,1)}
-.lv-feuille.drag{transition:none}
-.lv-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper);color:var(--ink);container-type:inline-size;box-shadow:inset 10px 0 18px -12px rgba(0,0,0,.45)}
-.lv-face.dos{transform:rotateY(180deg);box-shadow:inset -10px 0 18px -12px rgba(0,0,0,.45)}
-.lv-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,calc(var(--k,0) * .35)),transparent 60%);z-index:9}
-.lv-face.dos::after{background:linear-gradient(270deg,rgba(0,0,0,calc(var(--k,0) * .35)),transparent 60%)}
-.lv-face .grain{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.012) 0 2px,transparent 2px 4px);z-index:8}
-.lv-ombre{position:absolute;top:2%;bottom:-2%;left:50%;width:var(--pw);box-shadow:0 24px 50px rgba(0,0,0,.55);pointer-events:none}
-.lv-reliure{position:absolute;top:0;bottom:0;left:50%;width:6px;transform:translateX(-3px);z-index:500;pointer-events:none}
-.rel-agrafes .lv-reliure{background:repeating-linear-gradient(180deg,transparent 0 30%,#b8b8b8 30% 34%,transparent 34% 66%,#b8b8b8 66% 70%,transparent 70%)}
-.rel-spirale .lv-reliure{width:14px;transform:translateX(-7px);background:repeating-linear-gradient(180deg,transparent 0 8px,#d0d0d0 8px 11px,transparent 11px 16px);border-radius:3px}
-.rel-carre .lv-reliure{background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.08),rgba(0,0,0,.25))}
-.lv-nav{display:flex;gap:10px;align-items:center}
-.lv-n{font:700 11px "JetBrains Mono",monospace;letter-spacing:.16em;min-width:70px;text-align:center}
-.pg{position:absolute;inset:7% 8% 8%;display:flex;flex-direction:column;font-family:"Lexend",sans-serif}
-.pg h2,.pg h3{font-family:var(--ff),sans-serif;font-weight:400;margin:0;line-height:1.05;text-transform:uppercase;letter-spacing:.04em}
-.pg h2{font-size:9cqw}.pg h3{font-size:6cqw}
-.pg p{font-size:3.6cqw;line-height:1.55;margin:0 0 2.6cqw}
-.pg .k{font:700 2.6cqw "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--acc);margin:0 0 1.6cqw;text-transform:uppercase}
-.pg .bande{height:2.2cqw;background:var(--acc);margin:2cqw 0 4cqw;clip-path:polygon(0 0,100% 0,calc(100% - 2cqw) 100%,0 100%)}
-.pg .enc{margin-top:auto;padding:3cqw;border:.6cqw solid currentColor;font-size:3.2cqw;line-height:1.45}.pg .enc b{display:block;font:700 2.6cqw "JetBrains Mono",monospace;letter-spacing:.2em;margin-bottom:1cqw}
-.pg .num{position:absolute;bottom:-5%;left:0;right:0;text-align:center;font:700 2.4cqw "JetBrains Mono",monospace;letter-spacing:.2em;opacity:.55}
-.cq{position:relative;border:.35cqw dashed color-mix(in srgb,currentColor 45%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent);display:flex;align-items:flex-end;padding:2cqw;box-sizing:border-box;font:700 2.3cqw/1.3 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
-.plein{position:absolute;inset:0}
-.sombre{background:#111114;color:#f3eee2}
-.bc{display:inline-flex;gap:.35cqw;height:7cqw}.bc i{width:.4cqw;background:currentColor}.bc i:nth-child(3n){width:.9cqw}
-.sceau{width:14cqw;aspect-ratio:430/570;color:var(--acc)}
-.chips{display:flex;gap:2cqw;margin:2cqw 0}.chips i{flex:1;aspect-ratio:1;background:var(--c)}
-.som{list-style:none;padding:0;margin:2cqw 0}.som li{display:flex;gap:1.5cqw;font-size:3.6cqw;margin:0 0 2.4cqw}.som li::after{content:"";flex:1;order:1;border-bottom:.3cqw dotted currentColor;opacity:.4;transform:translateY(-1cqw)}.som li span{order:2;font-family:"JetBrains Mono",monospace}
-.perso{display:grid;grid-template-columns:12cqw 1fr;gap:3cqw;align-items:center;margin:0 0 3cqw}.perso .m{height:12cqw;display:grid;place-items:center;color:#fff;background:var(--c);font:400 5cqw var(--ff),sans-serif;clip-path:polygon(0 0,calc(100% - 2.5cqw) 0,100% 2.5cqw,100% 100%,0 100%)}.perso b{display:block;font-size:3.6cqw}.perso small{font-size:3cqw;opacity:.75}
-.pad{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin:2cqw 0 4cqw}.pad div{border:.5cqw solid currentColor;padding:2.5cqw;font-size:3.1cqw;line-height:1.4}.pad b{display:block;font:700 2.5cqw "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--acc);margin-bottom:1cqw}
-.cred{list-style:none;padding:0;margin:0;font-size:3.3cqw;line-height:2}.cred li{display:flex;justify-content:space-between;border-bottom:.3cqw dashed color-mix(in srgb,currentColor 30%,transparent)}
-.cols{columns:2;column-gap:4cqw}.cols p{font-size:3.1cqw}
-.mag-mast{font:400 15cqw/0.9 var(--ff),sans-serif;letter-spacing:.02em;margin:0;color:#fff}
-.diag{position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 46%,var(--acc) 46% 64%,transparent 64%);opacity:.9}
-.gros{font:400 30cqw/0.8 var(--ff),sans-serif;opacity:.08;position:absolute;right:-4%;bottom:-6%}
-.tl{display:flex;justify-content:space-between;align-items:center;margin:6cqw 0;position:relative}.tl::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:.5cqw dashed currentColor;opacity:.5}.tl span{position:relative;background:var(--paper);padding:1.5cqw 2cqw;font:700 2.4cqw "JetBrains Mono",monospace;border:.4cqw solid currentColor}
-.lv-reg{background:rgba(8,8,10,.94);border-left:1px solid rgba(255,255,255,.08);padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px 16px;box-sizing:border-box}
-.lv-g{margin:0 0 16px}.lv-g>p{margin:0 0 7px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;color:rgba(241,235,224,.6)}
-.lv-ch{display:flex;flex-wrap:wrap;gap:6px}
-.lv-ch button{min-height:36px;padding:7px 10px;font:600 12px "Lexend",sans-serif;color:rgba(241,235,224,.8);background:transparent;border:1px solid rgba(241,235,224,.2);cursor:pointer}
-.lv-ch button.on{color:#0b0b0f;background:#e2453a;border-color:#e2453a}
-.lv-sw button{width:36px;height:36px;padding:0;background:var(--c);border:2px solid transparent}.lv-sw button.on{border-color:#fff;background:var(--c)}
-.lv-note{font-size:12px;line-height:1.5;color:rgba(241,235,224,.55);margin:14px 0 0}
-@media (max-width:820px){.lv{grid-template-columns:1fr}.lv-scene{position:relative;height:auto;padding-bottom:22px}.lv-reg{border-left:0;border-top:1px solid rgba(255,255,255,.08)}}
+.lb-top{position:absolute;z-index:20;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lb-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer}
+.lb-titre{font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:#e2453a;text-align:right}
+.lb-titre b{display:block;color:#f1ebe0;font:400 13px "Michroma",sans-serif;letter-spacing:.06em;margin-top:2px}
+.lb-scene{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));bottom:var(--dock,150px);display:grid;place-items:center;padding:8px 8px 52px}
+.lb-hote{position:relative}
+.lb-nav{position:absolute;z-index:15;bottom:calc(var(--dock,150px) + 6px);left:0;right:0;display:flex;justify-content:center;gap:10px;align-items:center;pointer-events:none}
+.lb-nav>*{pointer-events:auto}
+.lb-n{font:700 11px "JetBrains Mono",monospace;letter-spacing:.16em;min-width:64px;text-align:center;color:rgba(241,235,224,.7)}
+/* le tiroir des réglages : toujours visible, jamais de défilement vertical */
+.lb-dock{position:absolute;z-index:20;left:0;right:0;bottom:0;height:var(--dock,150px);background:rgba(8,8,10,.96);border-top:1px solid rgba(255,255,255,.1);padding:0 0 env(safe-area-inset-bottom,0px);display:flex;flex-direction:column}
+.lb-tabs{display:flex;gap:2px;padding:0 max(10px,env(safe-area-inset-left,0px));overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.lb-tabs button{padding:12px 12px 10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.lb-tabs button.on{color:#f1ebe0;border-bottom-color:#e2453a}
+.lb-pan{flex:1;display:flex;gap:8px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px max(10px,env(safe-area-inset-left,0px));scrollbar-width:thin}
+.lb-pan button{flex-shrink:0;cursor:pointer}
+.lb-mod{width:72px;display:flex;flex-direction:column;gap:5px;align-items:center;background:none;border:0;color:rgba(241,235,224,.75);font:600 11px "Lexend",sans-serif;padding:0}
+.lb-mod i{display:block;width:58px;height:74px;background:var(--v);border:2px solid transparent;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.lb-mod.on{color:#fff}.lb-mod.on i{border-color:#fff}
+.lb-chip{min-height:40px;padding:8px 14px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22)}
+.lb-chip.on{color:#0b0b0f;background:#f1ebe0;border-color:#f1ebe0}
+.lb-sw{width:42px;height:42px;padding:0;border:2px solid transparent;background:var(--c)}.lb-sw.on{border-color:#fff}
+/* ---- les pages ---- */
+.page.lb-vide{background:transparent!important;box-shadow:none!important}
+.page{background:var(--paper,#f3eee2);color:var(--ink,#141414);overflow:hidden}
+.pgc{position:absolute;inset:0;container-type:size;overflow:hidden;font-family:"Lexend",sans-serif}
+.pgc *{box-sizing:border-box}
+.cq{position:absolute;inset:0}.img{position:absolute;inset:0;background:center/cover no-repeat}
+.pix{image-rendering:pixelated}
+.pap-grain .pgc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+.pap-glace .pgc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 30%,rgba(255,255,255,.22) 42%,transparent 54%)}
+.pap-washi .pgc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background:repeating-linear-gradient(83deg,transparent 0 9px,rgba(120,100,70,.12) 9px 10px),repeating-linear-gradient(-7deg,transparent 0 23px,rgba(120,100,70,.08) 23px 24px)}
+.folio{position:absolute;bottom:3.2cqh;left:0;right:0;text-align:center;font:700 1.6cqh "JetBrains Mono",monospace;letter-spacing:.2em;opacity:.55}
+.bc{display:inline-flex;gap:.3cqw;height:4.5cqh;align-items:stretch}.bc i{width:.45cqw;background:currentColor}.bc i:nth-child(3n){width:1cqw}.bc i:nth-child(5n){width:.25cqw}
+.sceau{display:block;aspect-ratio:430/570}
+/* == CODEX (Alexandrie) : métal brossé, verre, lames, diodes == */
+.m-codex{--paper:#16181c;--ink:#dfe6ea;--acc:#8fd3bf}
+.m-codex .pgc{background:linear-gradient(165deg,#2a2f35,#14171b 45%,#0d0f12);color:#dfe6ea}
+.m-codex .lame{position:absolute;inset:6cqh 7cqw;border:1px solid rgba(143,211,191,.35);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 40%,rgba(143,211,191,.05));box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),inset 0 30px 60px rgba(255,255,255,.03)}
+.m-codex .brosse{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.m-codex .dio{position:absolute;width:1.4cqw;height:1.4cqw;border-radius:50%;background:var(--acc);box-shadow:0 0 2cqw var(--acc)}
+.m-codex h1{position:absolute;left:12cqw;right:12cqw;top:34cqh;margin:0;text-align:center;font:400 9cqw/1.15 "Michroma",sans-serif;letter-spacing:.14em;background:linear-gradient(100deg,#9aa4ab,#f2f7f8 40%,#9aa4ab 60%,#dfe6ea);-webkit-background-clip:text;background-clip:text;color:transparent}
+.m-codex .k{font:700 1.7cqh "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--acc)}
+.m-codex .holo{position:absolute;left:12cqw;right:12cqw;height:.6cqh;background:linear-gradient(90deg,#b9a6ff,#7fe0d6,#ffd58a,#ffb3c7,#b9a6ff)}
+.m-codex .onglets{position:absolute;right:0;top:14cqh;display:flex;flex-direction:column;gap:1cqh}
+.m-codex .onglets span{display:block;padding:1.4cqh 2.4cqw 1.4cqh 3cqw;background:#23282e;border-left:3px solid var(--acc);font:700 1.4cqh "JetBrains Mono",monospace;letter-spacing:.18em;color:#b9c4c9}
+.m-codex .txt{position:absolute;left:12cqw;right:18cqw;font-size:2.15cqh;line-height:1.6;color:#c8d1d5}
+.m-codex .txt h2{font:400 3.4cqh/1.2 "Michroma",sans-serif;letter-spacing:.06em;color:#f2f7f8;margin:0 0 2cqh}
+.m-codex .fenetre{position:absolute;left:12cqw;right:12cqw;border:1px solid rgba(143,211,191,.4);overflow:hidden}
+.m-codex .fenetre::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 35%,transparent 70%,rgba(143,211,191,.15))}
+.m-codex .liste{list-style:none;margin:0;padding:0}.m-codex .liste li{display:flex;justify-content:space-between;padding:1.5cqh 0;border-bottom:1px solid rgba(143,211,191,.18);font-size:2cqh}.m-codex .liste li b{font:400 1.9cqh "Michroma",sans-serif;letter-spacing:.06em;color:#f2f7f8}.m-codex .liste li span{font:700 1.5cqh "JetBrains Mono",monospace;color:var(--acc)}
+/* == GARDIENNES (fiches de personnages) : papier gris, courbes de niveau, grande diagonale == */
+.m-gardiennes{--paper:#e9e8e6;--ink:#191a1f;--acc:#e2453a}
+.m-gardiennes .pgc{background:#e9e8e6}
+.m-gardiennes .topo{position:absolute;inset:0;opacity:.5}
+.m-gardiennes .slash{position:absolute;left:-10%;right:-10%;top:30cqh;height:30cqh;background:var(--c,var(--acc));transform:rotate(-24deg)}
+.m-gardiennes .slash2{position:absolute;left:30%;right:-20%;top:48cqh;height:9cqh;background:#191a1f;transform:rotate(-24deg);opacity:.92}
+.m-gardiennes .por{position:absolute;right:6cqw;bottom:13cqh;width:62cqw;aspect-ratio:240/288;background:center/cover;image-rendering:pixelated;clip-path:polygon(0 0,100% 0,100% 88%,86% 100%,0 100%);box-shadow:1.2cqw 1.2cqw 0 #191a1f}
+.m-gardiennes .nom{position:absolute;left:7cqw;bottom:4.5cqh;font:400 11cqh/0.8 "Anton",sans-serif;letter-spacing:.01em;color:#191a1f;text-transform:uppercase}
+.m-gardiennes .nom small{display:block;font:700 1.7cqh "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c,var(--acc));margin-top:1.2cqh}
+.m-gardiennes .fct{position:absolute;left:7cqw;top:7cqh;max-width:42cqw}
+.m-gardiennes .fct p{margin:0}.m-gardiennes .fct .r{font:700 1.6cqh "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--c,var(--acc))}
+.m-gardiennes .fct h3{margin:.6cqh 0 1.4cqh;font:400 4.4cqh/1 "Anton",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.m-gardiennes .fct h3 em{font-style:normal;display:inline-block;width:3.6cqh;height:3.6cqh;margin-left:1cqw;background:var(--c,var(--acc));clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%);vertical-align:-.3cqh}
+.m-gardiennes .fct .bio{font-size:1.85cqh;line-height:1.55;color:#33343a}
+.m-gardiennes .num{position:absolute;right:5cqw;top:4.5cqh;font:400 3cqh "Anton",sans-serif;color:var(--c,var(--acc))}
+.m-gardiennes .ico{position:absolute;right:6cqw;bottom:7cqh;display:flex;gap:1cqw}.m-gardiennes .ico i{width:2.6cqh;height:2.6cqh;border:1.5px solid #191a1f;border-radius:50%}
+.m-gardiennes .couv-t{position:absolute;left:7cqw;right:7cqw;top:38cqh;font:400 13.5cqw/0.85 "Anton",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.m-gardiennes .couv-t em{font-style:normal;color:var(--acc)}
+/* == POWER-UP (artbook rétro) : noir, lignes de couleur, boîtes de jeu == */
+.m-power{--paper:#121214;--ink:#f2efe8;--acc:#ffcc33}
+.m-power .pgc{background:#121214;color:#f2efe8}
+.m-power svg.lignes{position:absolute;inset:0;width:100%;height:100%}
+.m-power .cont{position:absolute;right:7cqw;bottom:8cqh;text-align:right}
+.m-power .cont h2{margin:0 0 1.6cqh;font:400 6cqh/1 "Anton",sans-serif;letter-spacing:.06em}
+.m-power .cont ol{margin:0;padding:0;list-style:none;font:500 1.6cqh/2 "Space Grotesk",sans-serif}
+.m-power .cont ol span{font-family:"JetBrains Mono",monospace;color:var(--acc);margin-right:1.5cqw}
+.m-power .boite{position:absolute;left:10cqw;right:10cqw;top:9cqh;aspect-ratio:1;background:center/cover;box-shadow:0 2cqh 4cqh rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.15);border-radius:.6cqw}
+.m-power .boite::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.22),transparent 30%)}
+.m-power .fiche{position:absolute;left:10cqw;right:10cqw;bottom:9cqh}
+.m-power .fiche h3{margin:0;font:400 5.4cqh/0.95 "Anton",sans-serif;text-transform:uppercase;color:var(--c,var(--acc))}
+.m-power .fiche p{margin:1.2cqh 0 0;font-size:1.8cqh;line-height:1.55;color:#cfcac0}
+.m-power .fiche .meta{font:700 1.4cqh "JetBrains Mono",monospace;letter-spacing:.14em;color:#8c877e;margin-top:1cqh}
+.m-power .trio{position:absolute;right:8cqw;top:8cqh;bottom:8cqh;width:38cqw;display:flex;flex-direction:column;gap:2cqh}
+.m-power .trio i{flex:1;background:center/cover;outline:.8cqw solid var(--acc)}
+/* == INDIE (magazine) : violet nuit, grand titre, encadrés == */
+.m-indie{--paper:#191428;--ink:#efeaf7;--acc:#b9a6ff}
+.m-indie .pgc{background:radial-gradient(circle at 70% 20%,#3a2c63,#191428 60%);color:#efeaf7}
+.m-indie .onglet{position:absolute;left:0;top:6cqh;padding:1cqh 1.4cqw;background:#efeaf7;color:#191428;font:700 1.4cqh "JetBrains Mono",monospace;letter-spacing:.2em;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:0 6px 6px 0}
+.m-indie h1{position:absolute;left:8cqw;top:6cqh;margin:0;font:400 15cqh/0.82 "Bebas Neue",sans-serif;letter-spacing:.01em;color:#fff;text-shadow:0 1cqh 4cqh rgba(0,0,0,.5)}
+.m-indie .chap{position:absolute;left:8cqw;top:33cqh;font:700 2cqh "Space Grotesk",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.m-indie .enc{position:absolute;left:8cqw;width:40cqw;padding:1.6cqh 2cqw;background:rgba(10,8,18,.72);border-left:.6cqw solid var(--acc)}
+.m-indie .enc b{display:block;font:700 1.9cqh "Space Grotesk",sans-serif;color:var(--acc);margin-bottom:.6cqh}
+.m-indie .enc p{margin:0;font-size:1.6cqh;line-height:1.5}
+.m-indie .col{position:absolute;left:8cqw;right:8cqw;font-size:1.75cqh;line-height:1.55}
+.m-indie .col h3{margin:0 0 .8cqh;font:700 2.2cqh "Space Grotesk",sans-serif;color:var(--acc)}
+.m-indie .play{display:inline-flex;align-items:center;gap:1cqw;margin-top:1.2cqh;padding:.9cqh 2.2cqw;border-radius:99px;background:#efeaf7;color:#191428;font:700 1.6cqh "Space Grotesk",sans-serif;border:0;cursor:pointer}
+.m-indie .ou{display:flex;flex-direction:column;gap:1.2cqh}.m-indie .ou span{display:flex;align-items:center;justify-content:space-between;padding:1cqh 1.6cqw;background:rgba(255,255,255,.08);border-radius:99px;font-size:1.6cqh}.m-indie .ou span b{padding:.4cqh 1.6cqw;border-radius:99px;background:#efeaf7;color:#191428;font-size:1.4cqh}
+.m-indie .vig{position:absolute;background:center/cover;border-radius:1cqw;box-shadow:0 1.5cqh 3cqh rgba(0,0,0,.5)}
+/* == ENCRE (dossier de présentation) : noir, bandes de papier déchirées, marqueur == */
+.m-encre{--paper:#0e0e0f;--ink:#f4f1ea;--acc:#e8322b}
+.m-encre .pgc{background:#0e0e0f;color:#f4f1ea}
+.m-encre .rayures{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2.4cqw,transparent 2.4cqw 4.8cqw)}
+.m-encre .bande{position:absolute;padding:1.2cqh 4cqw 1.4cqh;background:#f4f1ea;color:#0e0e0f;font:400 5cqh/1 "Permanent Marker",cursive;text-transform:uppercase;clip-path:polygon(0 8%,4% 0,18% 6%,33% 1%,52% 7%,70% 0,86% 5%,100% 2%,99% 92%,88% 100%,70% 94%,51% 100%,30% 93%,12% 100%,1% 95%);transform:rotate(-3deg)}
+.m-encre .tampon{position:absolute;padding:1cqh 2.4cqw;border:.5cqh solid var(--acc);color:var(--acc);font:400 2.4cqh "Permanent Marker",cursive;transform:rotate(8deg)}
+.m-encre .puce{list-style:none;margin:0;padding:0}.m-encre .puce li{position:relative;padding-left:4cqw;margin:0 0 1.8cqh;font-size:1.9cqh;line-height:1.45}.m-encre .puce li::before{content:"";position:absolute;left:0;top:.6cqh;width:2cqw;height:2cqw;background:var(--acc);transform:rotate(45deg)}
+.m-encre .puce b{display:block;font:400 2.2cqh "Permanent Marker",cursive;color:var(--acc)}
+.m-encre .photo{position:absolute;background:center/cover;border:1.2cqw solid #f4f1ea;box-shadow:0 1.5cqh 3cqh rgba(0,0,0,.6);transform:rotate(-2deg)}
+.m-encre .route{position:absolute;left:6cqw;right:6cqw;top:42cqh;height:20cqh}
+.m-encre .route::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:.5cqh dashed rgba(244,241,234,.6)}
+.m-encre .route span{position:absolute;top:50%;transform:translate(-50%,-50%);padding:.8cqh 1.6cqw;background:#f4f1ea;color:#0e0e0f;font:400 1.7cqh "Permanent Marker",cursive;white-space:nowrap}
+.m-encre .route span:nth-child(odd){top:15%}.m-encre .route span:nth-child(even){top:85%}
+.m-encre .route i{position:absolute;top:50%;width:2.4cqw;height:2.4cqw;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%)}
+/* == ARCADE : rouge et blanc, pixels == */
+.m-arcade{--paper:#f5f3ef;--ink:#151515;--acc:#e3281e}
+.m-arcade .pgc{background:#f5f3ef}
+.m-arcade .rouge{background:var(--acc);color:#fff}
+.m-arcade h1{margin:0;font:400 11cqw/0.95 "Silkscreen",monospace;color:var(--acc)}
+.m-arcade h2{margin:0;font:400 5cqw/1 "Silkscreen",monospace}
+.m-arcade p{font:400 1.8cqh/1.5 "Space Grotesk",sans-serif;margin:0}
+.m-arcade .k{font:400 1.6cqh "Silkscreen",monospace;letter-spacing:.06em}
+.m-arcade .ecran{position:absolute;background:center/cover;image-rendering:pixelated;border:1cqw solid #151515}
+.m-arcade .ecran::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 2px,transparent 2px 4px)}
+.m-arcade .pts{position:absolute;display:flex;justify-content:space-between;font:400 1.5cqh "Silkscreen",monospace}
+.m-arcade .carre{position:absolute;background:var(--acc)}
+/* == ORBITE (dossier technique rétro-futur) == */
+.m-orbite{--paper:#141b2d;--ink:#ece3cc;--acc:#b8433a}
+.m-orbite .pgc{background:radial-gradient(circle at 80% 90%,#23304d,#141b2d 60%);color:#ece3cc}
+.m-orbite svg.orb{position:absolute;inset:0;width:100%;height:100%}
+.m-orbite h1{position:absolute;left:8cqw;top:7cqh;margin:0;font:700 8cqh/0.9 "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.m-orbite .pts{position:absolute;left:8cqw;top:5cqh;display:flex;gap:.8cqw}.m-orbite .pts i{width:1.3cqh;height:1.3cqh;border-radius:50%;background:#ece3cc}
+.m-orbite .soustitre{position:absolute;left:8cqw;top:17cqh;font:500 1.6cqh "Space Grotesk",sans-serif;opacity:.85}
+.m-orbite .tri{position:absolute;right:9cqw;top:0;bottom:0;width:6cqw;display:flex}.m-orbite .tri i{flex:1}
+.m-orbite .leg{position:absolute;font:700 1.35cqh "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.8}
+.m-orbite .txt{position:absolute;left:8cqw;right:8cqw;font:400 1.8cqh/1.55 "Space Grotesk",sans-serif}
+.m-orbite .txt h2{margin:0 0 1.4cqh;font:700 3.4cqh "Space Grotesk",sans-serif}
+/* == HÉROS (fiches de personnages, l'esprit des fiches de jeux de combat) == */
+.m-heros{--paper:#efeeec;--ink:#17181d;--acc:#ff5a1f}
+.m-heros .pgc{background:#efeeec}
+.m-heros .topo{position:absolute;inset:0;opacity:.45}
+.m-heros .bandeau{position:absolute;top:0;bottom:0;left:52cqw;width:30cqw;background:var(--c,var(--acc));transform:skewX(-14deg)}
+.m-heros .bandeau2{position:absolute;top:0;bottom:0;left:84cqw;width:5cqw;background:#17181d;transform:skewX(-14deg)}
+.m-heros .perso{position:absolute;right:-6cqw;bottom:6cqh;height:86cqh;aspect-ratio:var(--r,.62);background:center bottom/contain no-repeat;mix-blend-mode:multiply}
+.m-heros .perso.plein{mix-blend-mode:normal;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+.m-heros .gros{position:absolute;left:4cqw;top:12cqh;font:400 30cqh/0.8 "Anton",sans-serif;color:transparent;-webkit-text-stroke:1.5px rgba(23,24,29,.18);writing-mode:vertical-rl;transform:rotate(180deg)}
+.m-heros .bloc{position:absolute;left:7cqw;top:8cqh;width:44cqw}
+.m-heros .bloc .r{margin:0;font:700 1.5cqh "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--c,var(--acc))}
+.m-heros .bloc h3{margin:.4cqh 0 1.6cqh;font:400 5cqh/0.95 "Anton",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#17181d}
+.m-heros .bloc .x{display:inline-block;width:3.2cqh;height:3.2cqh;margin-left:1cqw;background:var(--c,var(--acc));clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%);vertical-align:-.2cqh}
+.m-heros .bloc p{font-size:1.8cqh;line-height:1.55;color:#33343a;margin:0 0 1.4cqh}
+.m-heros .stat{display:grid;grid-template-columns:auto 1fr;gap:.6cqh 2cqw;align-items:center;font:700 1.35cqh "JetBrains Mono",monospace;letter-spacing:.12em}
+.m-heros .stat i{height:.9cqh;background:linear-gradient(90deg,var(--c,var(--acc)) var(--v),rgba(23,24,29,.12) var(--v))}
+.m-heros .nom{position:absolute;left:7cqw;bottom:6cqh;z-index:2;font:400 9cqh/0.85 "Anton",sans-serif;text-transform:uppercase;color:#17181d;text-shadow:.5cqw .5cqw 0 #efeeec}
+.m-heros .nom small{display:block;font:700 1.6cqh "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c,var(--acc));text-shadow:none;margin-top:1cqh}
+.m-heros .no{position:absolute;right:5cqw;bottom:5cqh;z-index:2;font:400 4cqh "Anton",sans-serif;color:#efeeec;text-shadow:0 0 1px #17181d}
+/* == MANGA (magazine de prépublication) : rouge, trame, texte vertical == */
+.m-manga{--paper:#f7f3ea;--ink:#111;--acc:#e0261b}
+.m-manga .pgc{background:#f7f3ea;color:#111}
+.m-manga .trame{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(0,0,0,.18) .45cqw,transparent .5cqw);background-size:2.2cqw 2.2cqw}
+.m-manga .mast{position:absolute;left:0;right:0;top:0;height:16cqh;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 5cqw}
+.m-manga .mast b{font:400 9cqh/1 "Anton",sans-serif;letter-spacing:.02em}
+.m-manga .mast span{font:700 1.5cqh/1.3 "JetBrains Mono",monospace;letter-spacing:.12em;text-align:right}
+.m-manga .cover{position:absolute;left:0;right:0;top:16cqh;bottom:10cqh;background:center/cover}
+.m-manga .bulle{position:absolute;padding:1.4cqh 2cqw;background:#fff;border:.4cqw solid #111;border-radius:50%;font:700 1.8cqh/1.25 "Space Grotesk",sans-serif;text-align:center}
+.m-manga .vjp{position:absolute;writing-mode:vertical-rl;font:700 3.4cqh/1.1 "Shippori Mincho",serif;color:#fff;background:#111;padding:1.4cqh .8cqw}
+.m-manga .bas{position:absolute;left:0;right:0;bottom:0;height:10cqh;display:flex;align-items:center;justify-content:space-between;padding:0 5cqw;font:700 1.6cqh "JetBrains Mono",monospace;letter-spacing:.12em}
+.m-manga .case{position:absolute;background:center/cover;border:.6cqw solid #111;overflow:hidden}
+.m-manga .chap{position:absolute;font:400 6cqh/0.9 "Anton",sans-serif;text-transform:uppercase}
+/* == ESTAMPE : washi, texte vertical, sceau rouge == */
+.m-estampe{--paper:#efe6d2;--ink:#2a221a;--acc:#b8342a}
+.m-estampe .pgc{background:#efe6d2;color:#2a221a;font-family:"Shippori Mincho",serif}
+.m-estampe .vert{position:absolute;writing-mode:vertical-rl;font:700 6cqh/1.1 "Shippori Mincho",serif;letter-spacing:.2em}
+.m-estampe .hanko{position:absolute;width:9cqw;aspect-ratio:1;background:var(--acc);color:#efe6d2;display:grid;place-items:center;font:700 5cqw "Shippori Mincho",serif;border-radius:.6cqw;box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.08)}
+.m-estampe .cadre{position:absolute;inset:6cqh 7cqw;border:1px solid rgba(42,34,26,.45)}
+.m-estampe .gravure{position:absolute;background:center/cover;filter:sepia(.15) saturate(.9);box-shadow:inset 0 0 0 1px rgba(42,34,26,.3)}
+.m-estampe p{margin:0 0 1.6cqh;font-size:2cqh;line-height:1.8}
+.m-estampe .k{font:700 1.5cqh "JetBrains Mono",monospace;letter-spacing:.24em;color:var(--acc)}
 </style>
-<div class="lv">
-  <div class="lv-scene">
-    <div class="lv-top"><button type="button" class="lv-b" data-aller="">‹ PROTOTYPES</button><span class="lv-k">P04 · ATELIER DE LIVRET</span></div>
-    <div class="lv-vue" id="lv-vue"><div class="lv-livre" id="lv-livre"></div></div>
-    <div class="lv-nav"><button class="lv-b" type="button" id="lv-av" aria-label="Page précédente">‹</button><span class="lv-n" id="lv-n"></span><button class="lv-b" type="button" id="lv-ap" aria-label="Page suivante">›</button></div>
-  </div>
-  <div class="lv-reg" id="lv-reg"></div>
-</div>
+<div class="lb-top"><button type="button" class="lb-b" data-aller="">‹ PROTOTYPES</button><span class="lb-titre">P04 · LIVRETS<b id="lb-nom"></b></span></div>
+<div class="lb-scene" id="lb-scene"><div class="lb-hote" id="lb-hote"></div></div>
+<div class="lb-nav"><button class="lb-b" type="button" id="lb-av" aria-label="Page précédente">‹</button><span class="lb-n" id="lb-n"></span><button class="lb-b" type="button" id="lb-ap" aria-label="Page suivante">›</button></div>
+<div class="lb-dock" id="lb-dock"><div class="lb-tabs" id="lb-tabs"></div><div class="lb-pan" id="lb-pan"></div></div>
+<audio id="lb-son" preload="none" src="son/dunes-01.mp3"></audio>
 <script>
 (() => {
-const $ = (id) => document.getElementById(id), livre = $("lv-livre"), vue = $("lv-vue");
-const bc = "<i></i>".repeat(26);
-const sceau = (vis) => `<div class="sceau">${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: vis || "#111", eyes: "currentColor" })}</div>`;
-const cq = (txt, st = "") => `<div class="cq" style="${st}">CALQUE · ${txt}</div>`;
-const EQ = [["S", "#c0302f", "Sayuri Tesla", "Sécurité et tour de contrôle"], ["R", "#3b8fd9", "Rei Tesla", "L'Atelier"], ["É", "#6a8f5a", "Élise Maren", "Le Nexus Shop"], ["I", "#7a5a9e", "Inès Kjoran", "La Station publique"], ["M", "#d9773b", "Mina Akami", "Le Marketplace"]];
-const TYPES = {
-  manuel: { nom: "Manuel de jeu", fmt: "portrait", pages: [
-    () => `<div class="sombre plein"><div class="pg"><p class="k">MANUEL D'INSTRUCTIONS · SN-001</p><div style="margin:auto 0;text-align:center;display:flex;flex-direction:column;align-items:center">${sceau("#111114")}<h2 style="margin-top:4cqw">Station<br>Nexus</h2><p class="k" style="margin-top:3cqw">LÀ OÙ L'ART PREND VIE</p></div><div style="display:flex;justify-content:space-between;align-items:flex-end;border-top:.6cqw solid var(--acc);padding-top:2cqw"><span class="k" style="color:inherit">POUR 1 VISITEUR OU PLUS</span><span class="bc">${bc}</span></div></div></div>`,
-    () => `<div class="pg"><h3>Sommaire</h3><div class="bande"></div><ul class="som"><li>L'histoire<span>03</span></li><li>Les personnages<span>04</span></li><li>Les commandes<span>05</span></li><li>Crédits<span>06</span></li></ul><div class="enc"><b>AVERTISSEMENT</b>Lis ce manuel avant d'entrer. Garde-le : il ne sert à rien, et c'est pour ça qu'on l'aime.</div><span class="num">— 02 —</span></div>`,
-    () => `<div class="pg"><h3>L'histoire</h3><div class="bande"></div><p>Chaque artiste a sa Station : un lieu où ses œuvres vivent toute l'année.</p><p>L'Ordre du Black Gate veut reprendre les Stations et n'y laisser qu'une seule Œuvre Grise. Plus une Station est vivante, moins il a de prise.</p>${cq("illustration de l'histoire", "flex:1;margin:2cqw 0")}<span class="num">— 03 —</span></div>`,
-    () => `<div class="pg"><h3>Les personnages</h3><div class="bande"></div>${EQ.map(([m, c, n, d]) => `<div class="perso"><span class="m" style="--c:${c}">${m}</span><span><b>${n}</b><small>${d}</small></span></div>`).join("")}<span class="num">— 04 —</span></div>`,
-    () => `<div class="pg"><h3>Les commandes</h3><div class="bande"></div><div class="pad"><div><b>TOUCHER</b>Ouvrir une œuvre, parler à l'Équipe.</div><div><b>GLISSER</b>Tourner une page.</div><div><b>DOUBLE TOUCHER</b>Retourner une carte.</div><div><b>ÉCHAP</b>Réduire le lecteur.</div></div><div class="enc"><b>COMBO SECRET</b>Il en existe un. Ce manuel ne le dira pas.</div><span class="num">— 05 —</span></div>`,
-    () => `<div class="pg"><h3>Crédits</h3><div class="bande"></div><ul class="cred"><li><span>Création</span><b>Brichel</b></li><li><span>Portraits</span><b>Fritzenko</b></li><li><span>Musiques</span><b>JJ99 · Digx7</b></li><li><span>Sons</span><b>Atelier Magicae</b></li></ul><span class="num">— 06 —</span></div>`,
-    () => `<div class="sombre plein"><div class="pg" style="justify-content:space-between"><p class="k">STATION NEXUS · SN-001</p><p>Ce livret se garde, se prête, se collectionne.</p><div style="display:flex;justify-content:space-between;align-items:flex-end">${sceau("#111114")}<span class="bc">${bc}</span></div></div></div>`,
+const $ = (id) => document.getElementById(id);
+const bc = "<i></i>".repeat(30);
+const B = (c = "currentColor", v = "#000") => bunnySvg({ body: c, inner: "rgba(0,0,0,.2)", visor: v, eyes: c });
+const img = (n) => `img/${n}`;
+// des lignes de niveau (topographie), dessinées une fois
+const topo = (() => { let s = ""; for (let i = 0; i < 14; i++) { const r = 30 + i * 22; s += `<ellipse cx="${300 + Math.sin(i) * 30}" cy="${260 + Math.cos(i * .7) * 20}" rx="${r * 1.25}" ry="${r}" fill="none" stroke="#9c9a95" stroke-width="1"/>`; } return `<svg class="topo" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice">${s}</svg>`; })();
+const GARD = [["Sayuri", "Tesla", "#c0302f", "SÉCURITÉ ET TOUR DE CONTRÔLE", "Brève, précise, protectrice. Elle dit toujours bonjour d'abord, et vérifie tout le reste.", "s-sayuri-tesla.png"],
+  ["Rei", "Tesla", "#22a7a0", "L'ATELIER", "La sœur cadette. Un peu gauche, très compétente : elle installe chaque artefact à la main.", "s-rei-tesla.png"],
+  ["Élise", "Maren", "#e07a2c", "LE NEXUS SHOP", "Douce, patiente, elle ne presse jamais. Ses machines ont une histoire qu'elle ne raconte pas.", "s-elise-maren.png"],
+  ["Inès", "Kjoran", "#7a4fc4", "LA STATION PUBLIQUE", "La conservatrice. Exigeante, la seule à vouvoyer. Elle garde les tickets de Mina dans une boîte.", "s-ines-kjoran.png"],
+  ["Mina", "Akami", "#3f9a3a", "LE MARKETPLACE", "Pétillante, taquine. Elle ralentit quand elle parle du Grand Noir.", "s-mina-akami.png"]];
+// les modèles : chacun a son monde, ses polices, sa mise en page ; les images sont nos décors, nos pochettes, nos portraits
+const MODELES = {
+  codex: { nom: "Codex", v: "linear-gradient(165deg,#3a4048,#14171b)", fmt: "a5", pages: [
+    () => `<div class="brosse"></div><div class="lame"></div><span class="dio" style="left:12cqw;top:10cqh"></span><span class="dio" style="right:12cqw;top:10cqh"></span><div class="k" style="position:absolute;top:12cqh;left:0;right:0;text-align:center">ALEXANDRIE · CODEX N° 01</div><h1>LE CODEX DE LA STATION</h1><div class="holo" style="top:58cqh"></div><div class="k" style="position:absolute;bottom:12cqh;left:0;right:0;text-align:center;color:#8a949a">LAMES DE VERRE · CŒUR MAT</div>`,
+    () => `<div class="brosse"></div><div class="onglets"><span>I</span><span>II</span><span style="border-color:#ffd58a">III</span><span>IV</span></div><div class="txt" style="top:12cqh"><div class="k">SOMMAIRE</div><h2>Ce que garde le Codex</h2></div><div class="txt" style="top:30cqh"><ul class="liste"><li><b>Les Stations</b><span>I</span></li><li><b>Les œuvres</b><span>II</span></li><li><b>Les artefacts</b><span>III</span></li><li><b>Les gardiennes</b><span>IV</span></li></ul></div><div class="folio">— 02 —</div>`,
+    () => `<div class="brosse"></div><div class="fenetre" style="top:9cqh;height:40cqh"><div class="img" style="background-image:url(${img("up-8c21b88a.webp")})"></div></div><div class="txt" style="top:54cqh;right:12cqw"><div class="k">LAME I · LES STATIONS</div><h2>Chaque artiste, un monde</h2><p style="margin:0">Une Station n'est pas une page. C'est un lieu, où les œuvres vivent toute l'année et où l'on entre comme dans un jeu.</p></div><div class="folio">— 03 —</div>`,
+    () => `<div class="brosse"></div><div class="txt" style="top:10cqh;right:12cqw"><div class="k">LAME III · LES ARTEFACTS</div><h2>Ce qu'on installe</h2></div><div class="txt" style="top:28cqh;right:12cqw"><ul class="liste"><li><b>Alexandrie</b><span>BIBLIOTHÈQUE</span></li><li><b>Manuscrit</b><span>ROMAN</span></li><li><b>Carnet</b><span>DESSIN</span></li><li><b>Radio</b><span>MUSIQUE</span></li><li><b>Stand</b><span>SALONS</span></li></ul></div><div class="fenetre" style="bottom:9cqh;height:18cqh"><div class="img" style="background-image:url(${img("feony-galaxie.webp")})"></div></div><div class="folio">— 04 —</div>`,
+    () => `<div class="brosse"></div><div class="lame"></div><div style="position:absolute;left:38cqw;right:38cqw;top:30cqh;color:var(--acc)" class="sceau">${B("currentColor", "#14171b")}</div><div class="k" style="position:absolute;bottom:14cqh;left:0;right:0;text-align:center">STATION NEXUS · SN-CDX-01</div>`,
+    () => `<div class="brosse"></div><div style="position:absolute;left:12cqw;right:12cqw;bottom:10cqh;display:flex;justify-content:space-between;align-items:flex-end;color:#8a949a"><span class="k" style="color:#8a949a">ACHEVÉ DANS LA STATION</span><span class="bc">${bc}</span></div>`,
   ] },
-  artbook: { nom: "Artbook", fmt: "paysage", pages: [
-    () => `<div class="sombre plein"><div class="pg"><p class="k">L'ART DE</p><h2 style="font-size:12cqw">Born<br>X Burn</h2><div style="flex:1"></div>${cq("couverture : l'illustration de l'artiste", "height:40%")}</div></div>`,
-    () => `<div class="pg"><p class="k">AVANT-PROPOS</p><h3>Comment est né le monde</h3><div class="bande"></div><div class="cols"><p>Le texte de l'artiste : d'où vient l'univers, les premières esquisses, ce qui a changé en route.</p><p>Chaque page d'artbook mélange les images finales, les croquis et les mots de ceux qui les ont faites.</p></div><span class="num">— 02 —</span></div>`,
-    () => `<div class="plein">${cq("double page : grande illustration (gauche)", "position:absolute;inset:0;border-right:0")}</div>`,
-    () => `<div class="plein">${cq("… (droite) l'image traverse la reliure", "position:absolute;inset:0;border-left:0;justify-content:flex-end")}</div>`,
-    () => `<div class="pg"><p class="k">ÉTUDES DE PERSONNAGES</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2.5cqw;flex:1">${["face", "profil", "dos"].map((v) => cq(v)).join("")}</div><p style="margin-top:2.5cqw;font-size:3cqw">Légende : ce qui a été gardé, ce qui a été abandonné.</p><span class="num">— 05 —</span></div>`,
-    () => `<div class="pg"><p class="k">LA PALETTE</p><h3>Les couleurs du monde</h3><div class="bande"></div><div class="chips">${["#e2453a", "#141414", "#f3eee2", "#d9773b", "#3b8fd9"].map((c) => `<i style="--c:${c}"></i>`).join("")}</div>${cq("croquis → image finale", "flex:1")}<span class="num">— 06 —</span></div>`,
+  gardiennes: { nom: "Gardiennes", v: "linear-gradient(115deg,#e9e8e6 0 45%,#c0302f 45% 70%,#e9e8e6 70%)", fmt: "a5", pages: [
+    () => `${topo}<div class="slash" style="--c:var(--acc)"></div><div class="slash2"></div><div class="num" style="color:#191a1f">ÉQUIPE NEXUS</div><div class="couv-t">Les<br>gardiennes<em> ✕</em></div><div class="folio" style="color:#191a1f">CINQ FICHES · UNE STATION</div>`,
+    ...GARD.map(([p, n, c, r, bio, f], i) => () => `${topo}<div class="slash" style="--c:${c}"></div><div class="slash2"></div><div class="por" style="background-image:url(${img(f)})"></div><div class="fct" style="--c:${c}"><p class="r">FONCTION</p><h3>${r.split(" ")[0] === "LE" || r.split(" ")[0] === "LA" || r.split(" ")[0] === "L'ATELIER" ? r : r}<em></em></h3><p class="bio">${bio}</p></div><span class="num" style="--c:${c}">.0${i + 1}</span><div class="nom" style="--c:${c}">${p}<small>${p.toUpperCase()} ${n.toUpperCase()}</small></div><div class="ico"><i></i><i></i><i></i></div>`),
   ] },
-  fiche: { nom: "Fiches personnages", fmt: "paysage", pages: [
-    () => `<div class="pg" style="justify-content:center"><h2 style="font-size:13cqw">Les<br>Gardiennes</h2><p class="k" style="margin-top:3cqw">L'ÉQUIPE NEXUS · 05 PERSONNAGES</p><p style="max-width:80%">Une page par personnage : sa fonction, sa biographie, son portrait (calque détouré), ses signes.</p></div>`,
-    ...EQ.slice(0, 3).map(([m, c, n, d], i) => () => `<div class="plein" style="--acc:${c}"><div class="diag"></div><span class="gros">0${i + 1}</span><div class="pg"><p class="k">FONCTION · ${d.toUpperCase()}</p><h3 style="font-size:5cqw">${n.split(" ")[0]}<span style="color:var(--acc)"> ✕</span></h3><div class="bande" style="width:40%"></div><p style="max-width:48%;font-size:3cqw">Biographie : quelques lignes, le ton du personnage, ce qu'il protège.</p></div>${cq("portrait détouré", "position:absolute;right:6%;bottom:8%;width:42%;height:78%;background:rgba(255,255,255,.35)")}</div>`),
+  power: { nom: "Power-up", v: "linear-gradient(160deg,#121214 55%,#ffcc33 55% 62%,#e2453a 62% 69%,#3b8fd9 69% 76%,#121214 76%)", fmt: "a5", pages: [
+    () => `<svg class="lignes" viewBox="0 0 420 600" preserveAspectRatio="none"><path d="M-10 120 C 120 120, 120 260, 230 260 S 330 420, 430 420" stroke="#ffcc33" stroke-width="14" fill="none"/><path d="M-10 150 C 110 150, 110 290, 220 290 S 320 450, 430 450" stroke="#e2453a" stroke-width="14" fill="none"/><path d="M-10 180 C 100 180, 100 320, 210 320 S 310 480, 430 480" stroke="#3b8fd9" stroke-width="14" fill="none"/><path d="M-10 210 C 90 210, 90 350, 200 350 S 300 510, 430 510" stroke="#3fb56b" stroke-width="14" fill="none"/></svg><div class="cont"><h2>SOMMAIRE</h2><ol><li><span>04</span>Avant-propos</li><li><span>06</span>Les albums de la Station</li><li><span>10</span>Fantasy RPG, trois volumes</li><li><span>14</span>Les pochettes, d'un décor à l'autre</li></ol></div>`,
+    () => `<div class="boite" style="background-image:url(${img("alb-fantasy-3.webp")})"></div><div class="fiche" style="--c:#c9a7ff"><h3>Fantasy RPG<br>Vol. 3</h3><p>Vingt-cinq titres pour les mondes qui ne dorment jamais. La pochette vient d'un décor de la Station : des cristaux qui chantent.</p><p class="meta">ALKAKRAB · 25 TITRES · RADIO NEXUS</p></div><div class="folio">— 10 —</div>`,
+    () => `<div class="trio"><i style="background-image:url(${img("alb-fantasy-1.webp")})"></i><i style="background-image:url(${img("alb-fantasy-2.webp")})"></i><i style="background-image:url(${img("alb-dunes.webp")})"></i></div><div class="fiche" style="right:52cqw;bottom:auto;top:10cqh;--c:#ffcc33"><h3>D'un<br>décor<br>à l'autre</h3><p>Chaque pochette d'album est composée à partir d'un décor de la Station. Le même lieu, vu par la musique.</p></div><div class="folio">— 14 —</div>`,
+    () => `<div class="img" style="background-image:url(${img("up-d89739ed.webp")})"></div><div class="cq" style="background:linear-gradient(0deg,rgba(18,18,20,.95),transparent 45%)"></div><div class="fiche" style="--c:#ff3b30"><h3>Néo-Tokyo<br>1988</h3><p>La moto rouge, la ville qui explose, et un dessin qui a changé l'animation.</p><p class="meta">PLEINE PAGE · L'IMAGE PASSE AVANT LE TEXTE</p></div>`,
+    () => `<div class="boite" style="background-image:url(${img("up-d0d95428.webp")});aspect-ratio:auto;bottom:34cqh"></div><div class="fiche" style="--c:#ffcc33"><h3>L'affiche<br>de 1984</h3><p>Le premier poster, comme une boîte de jeu qu'on retourne pour lire le dos.</p><p class="meta">ARCHIVE · AFFICHE ORIGINALE</p></div><div class="folio">— 15 —</div>`,
+    () => `<div class="boite" style="background-image:url(${img("alb-indigo.webp")})"></div><div class="fiche" style="--c:#ff8fd1"><h3>Indigo<br>Dream</h3><p>Sept titres pour la nuit en ville : regarder les nuages, se perdre un peu, rentrer à pied à trois heures du matin.</p><p class="meta">PURPLE CAT · 7 TITRES</p></div><div class="folio">— 16 —</div>`,
   ] },
-  magazine: { nom: "Magazine", fmt: "portrait", pages: [
-    () => `<div class="plein sombre">${cq("photo de couverture", "position:absolute;inset:0")}<div class="pg" style="z-index:2"><p class="mag-mast">NEXUS</p><p class="k" style="color:#fff">LE MAG · N°01 · DÉCEMBRE</p><div style="margin-top:auto"><h3 style="font-size:7cqw;color:#fff">Dans l'atelier<br>de Sarayh</h3><p style="color:#fff">L'Expérience sonore, de la scène à la Station</p></div></div></div>`,
-    () => `<div class="pg"><p class="k">INDIE · 04</p><h2>Blue</h2><p style="font-weight:600">Un monde de lumière et d'eau, en sept mouvements.</p><div class="bande"></div><div class="cols"><p>Le texte de l'article, en colonnes, comme un magazine de jeux vidéo.</p><p>Un encadré donne la fiche : genre, durée, où écouter.</p></div><div class="enc"><b>BANDE SONORE</b>Touche ▶ pour écouter un extrait dans la Station.</div><span class="num">— 04 —</span></div>`,
-    () => `<div class="pg">${cq("grande image de l'article", "flex:1;margin-bottom:3cqw")}<p class="k">FICHE</p><ul class="cred"><li><span>Genre</span><b>Pièce musicale</b></li><li><span>Durée</span><b>1 h</b></li><li><span>Où</span><b>En salle, et dans la Station</b></li></ul><span class="num">— 05 —</span></div>`,
+  indie: { nom: "Indie", v: "radial-gradient(circle at 70% 20%,#3a2c63,#191428 60%)", fmt: "a5", pages: [
+    () => `<div class="img" style="background-image:url(${img("up-970b82b4.webp")});opacity:.95"></div><div class="cq" style="background:linear-gradient(180deg,rgba(25,20,40,.2),rgba(25,20,40,.95) 75%)"></div><div class="onglet">INDIE · 04</div><h1>BLUE</h1><div class="chap">Un monde de lumière<br>et d'eau</div><div class="enc" style="bottom:12cqh"><b>Synopsis</b><p>Une artiste fait descendre une salle entière sous la surface, puis l'en fait remonter. En salle, et dans la Station.</p></div>`,
+    () => `<div class="col" style="top:6cqh"><h3>Bande sonore</h3><div style="display:grid;grid-template-columns:22cqw 1fr;gap:3cqw;align-items:center"><div style="aspect-ratio:1;background:url(${img("alb-dunes.webp")}) center/cover;border-radius:1cqw"></div><div>La bande sonore commence par un désert silencieux, puis le vent se lève. Le premier titre s'écoute ici.<br><button type="button" class="play" data-play="1">▶ Écouter</button></div></div></div><div class="col" style="top:34cqh"><h3>L'image</h3>Les murs ondulent comme à travers l'eau ; les mots s'écrivent en trois langues. Tout ce qui compte reste vivant dans la salle.</div><div class="vig" style="left:8cqw;right:8cqw;top:55cqh;height:16cqh;background-image:url(${img("nocturne-009.webp")})"></div><div class="col" style="top:75cqh"><h3>Où l'écouter</h3><div class="ou"><span>Dans la Station <b>Écouter</b></span><span>Au Nexus Shop <b>Le coffret</b></span></div></div>`,
   ] },
-  album: { nom: "Livret d'album", fmt: "carre", pages: [
-    () => `<div class="plein sombre">${cq("pochette de l'album", "position:absolute;inset:0")}<div class="pg" style="z-index:2;justify-content:flex-end"><h2 style="color:#fff">Néons</h2><p class="k" style="color:#fff">ALBUM · 8 TITRES</p></div></div>`,
-    () => `<div class="pg"><p class="k">LES TITRES</p><ul class="som">${["Ouverture", "Ligne 13", "Pluie d'indigo", "Dernier métro"].map((t, i) => `<li>${String(i + 1).padStart(2, "0")} · ${t}<span>3:${String(20 + i * 7).padStart(2, "0")}</span></li>`).join("")}</ul><span class="num">— 02 —</span></div>`,
-    () => `<div class="pg"><p class="k">01 · OUVERTURE</p><p style="font:italic 400 5cqw/1.5 'Cormorant Garamond',serif">Une ligne de néon<br>qui traverse la nuit<br><br>Allume, allume…</p><div class="enc"><b>LE MOT DE L'ARTISTE</b>Le premier titre écrit pour l'album, une nuit de pluie.</div><span class="num">— 03 —</span></div>`,
-    () => `<div class="pg"><p class="k">02 · LIGNE 13</p><p style="font:italic 400 5cqw/1.5 'Cormorant Garamond',serif">Les paroles du titre,<br>comme dans un vrai livret.</p>${cq("photo de studio", "flex:1;margin-top:2cqw")}<span class="num">— 04 —</span></div>`,
-    () => `<div class="pg"><p class="k">CRÉDITS</p><ul class="cred"><li><span>Voix</span><b>—</b></li><li><span>Composition</span><b>—</b></li><li><span>Mix</span><b>—</b></li><li><span>Pochette</span><b>—</b></li></ul><p style="margin-top:4cqw">Merci à celles et ceux qui ont écouté avant tout le monde.</p><span class="num">— 05 —</span></div>`,
-    () => `<div class="sombre plein"><div class="pg" style="justify-content:space-between"><p class="k">SN-ALB-001 · STATION NEXUS</p><div style="display:flex;justify-content:space-between;align-items:flex-end">${sceau("#111114")}<span class="bc">${bc}</span></div></div></div>`,
+  encre: { nom: "Encre", v: "linear-gradient(160deg,#0e0e0f 60%,#f4f1ea 60% 70%,#0e0e0f 70%)", fmt: "a5", pages: [
+    () => `<div class="rayures"></div><div class="photo" style="left:10cqw;right:10cqw;top:10cqh;height:44cqh;background-image:url(${img("up-66e60c16.webp")})"></div><div class="bande" style="left:6cqw;top:56cqh">S.A.M</div><div class="bande" style="left:16cqw;top:66cqh;font-size:3cqh;transform:rotate(2deg)">Service après mort</div><div class="tampon" style="right:8cqw;bottom:10cqh">DOSSIER</div>`,
+    () => `<div class="rayures"></div><div class="bande" style="left:5cqw;top:7cqh">La série</div><ul class="puce" style="position:absolute;left:8cqw;right:8cqw;top:22cqh"><li><b>Le pitch</b>Une administration de l'au-delà, avec ses guichets, ses files d'attente et ses formulaires.</li><li><b>Le format</b>Des épisodes verticaux, sur Instagram, YouTube et dans la Station.</li><li><b>Le ton</b>Drôle, tendre, absurde, comme un guichet qui ne ferme jamais.</li></ul><div class="tampon" style="right:8cqw;bottom:10cqh;transform:rotate(-6deg)">VALIDÉ</div>`,
+    () => `<div class="rayures"></div><div class="bande" style="left:5cqw;top:7cqh">Feuille de route</div><div class="route"><span style="left:8%">Saison 1</span><i style="left:8%"></i><span style="left:36%">Le film</span><i style="left:36%"></i><span style="left:64%">La BD</span><i style="left:64%"></i><span style="left:92%">Le coffret</span><i style="left:92%"></i></div><div class="photo" style="left:16cqw;right:16cqw;bottom:9cqh;height:22cqh;transform:rotate(1.5deg);background-image:url(${img("up-8e7ec7a8.webp")})"></div>`,
+    () => `<div class="rayures"></div><div class="bande" style="left:5cqw;top:7cqh">Contact</div><p style="position:absolute;left:8cqw;right:8cqw;top:24cqh;font-size:2.2cqh;line-height:1.6">La Station de l'artiste, ses réseaux, et la Tengoku Dōjō.</p><div style="position:absolute;left:8cqw;bottom:10cqh;width:18cqw;color:var(--acc)" class="sceau">${B("currentColor", "#0e0e0f")}</div><div class="tampon" style="right:8cqw;bottom:12cqh">À SUIVRE</div>`,
   ] },
-  dossier: { nom: "Dossier de présentation", fmt: "paysage", pages: [
-    () => `<div class="sombre plein"><div class="pg"><p class="k">DOSSIER · 2026</p><h2 style="font-size:11cqw">Projet<br>Expérience</h2><div class="bande" style="width:40%"></div><p style="max-width:60%">Une artiste fait descendre une salle entière dans un monde, et l'en fait remonter changée.</p></div></div>`,
-    () => `<div class="pg"><h3>Le projet</h3><div class="bande"></div><div class="pad"><div><b>FORMAT</b>Pièce musicale d'une heure.</div><div><b>PUBLIC</b>Ceux qui ne vont jamais au concert.</div><div><b>EN LIGNE</b>L'Expérience sonore dans la Station.</div><div><b>ÉCONOMIE</b>Plancher bas, plafond haut.</div></div><span class="num">— 02 —</span></div>`,
-    () => `<div class="pg"><h3>Feuille de route</h3><div class="bande"></div><div class="tl"><span>CAPSULE</span><span>1RE SALLE</span><span>TOURNÉE</span><span>NOUVEL UNIVERS</span></div>${cq("photo de répétition", "flex:1")}<span class="num">— 03 —</span></div>`,
-    () => `<div class="pg"><h3>Contact</h3><div class="bande"></div><p>Les liens de l'artiste, ses réseaux et sa Station.</p><div style="margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end">${sceau()}<span class="bc">${bc}</span></div><span class="num">— 04 —</span></div>`,
+  arcade: { nom: "Arcade", v: "linear-gradient(160deg,#f5f3ef 0 55%,#e3281e 55%)", fmt: "a5", pages: [
+    () => `<div class="carre" style="right:0;top:0;bottom:0;width:38cqw"></div><div style="position:absolute;right:9cqw;top:30cqh;width:20cqw;color:#fff" class="sceau">${B("#fff", "#e3281e")}</div><div style="position:absolute;left:7cqw;top:12cqh;width:52cqw"><h1>ARCADE<br>NEXUS</h1><p class="k" style="margin-top:2cqh">ON VA FAIRE MONTER LE SCORE</p></div><p style="position:absolute;left:7cqw;bottom:9cqh;width:48cqw;font-size:1.6cqh">Il y a toujours un niveau de plus.</p>`,
+    () => `<div class="cq rouge"></div><div style="position:absolute;left:7cqw;top:9cqh;color:#fff"><p class="k">TROUVE TON NIVEAU</p><h2 style="margin-top:2cqh;font-size:4cqh">NIVEAUX</h2><p style="margin-top:3cqh;line-height:2.2">01 · La ville violette<br>02 · Le pic<br>03 · La plage la nuit<br>04 · Le désert</p></div><div class="ecran" style="left:7cqw;right:7cqw;bottom:9cqh;height:26cqh;background-image:url(${img("ville-violette.webp")})"></div>`,
+    () => `<div class="ecran" style="left:0;right:0;top:0;height:55cqh;border-width:0 0 1cqw 0;background-image:url(${img("nuages-rose.webp")})"></div><div class="pts" style="left:7cqw;right:7cqw;top:3cqh;color:#fff"><span>1UP 004200</span><span>HI 999999</span></div><div style="position:absolute;left:7cqw;right:7cqw;top:60cqh"><h2>NIVEAU 02</h2><p style="margin-top:1.6cqh">Les nuages roses, au-dessus de la ville. Un décor de la Station en pixels, comme un écran de borne.</p></div>`,
+    () => `<div class="cq rouge"></div><div style="position:absolute;left:0;right:0;top:38cqh;text-align:center;color:#fff"><h1 style="color:#fff;font-size:9cqw">GAME OVER</h1><p class="k" style="margin-top:2cqh">CONTINUER ?</p><p class="k" style="margin-top:1cqh">OUI&nbsp;&nbsp;&nbsp;&nbsp;NON</p></div><p class="k" style="position:absolute;bottom:6cqh;left:0;right:0;text-align:center;color:#fff">STATION NEXUS · ARCADE</p>`,
+  ] },
+  orbite: { nom: "Orbite", v: "radial-gradient(circle at 80% 90%,#ece3cc 0 14%,#141b2d 15%)", fmt: "a5", pages: [
+    () => `<svg class="orb" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#ece3cc" stroke-opacity=".35"><circle cx="420" cy="600" r="160"/><circle cx="420" cy="600" r="260"/><circle cx="420" cy="600" r="360"/><circle cx="420" cy="600" r="460"/></g><circle cx="420" cy="600" r="90" fill="#ece3cc"/><circle cx="140" cy="430" r="14" fill="#ece3cc"/><circle cx="250" cy="300" r="20" fill="#ece3cc"/><circle cx="70" cy="560" r="9" fill="#ece3cc"/></svg><div class="tri"><i style="background:#b8433a"></i><i style="background:#e3b23c"></i><i style="background:#9bbfc8"></i></div><div class="pts"><i></i><i></i><i></i><i></i></div><h1>Réseau<br>Nexus</h1><div class="soustitre">Une Station, c'est seulement le début.</div><div class="leg" style="left:8cqw;bottom:6cqh">SN · 2026 · L'HUMANITÉ OUVRE UNE NOUVELLE ÈRE DE CRÉATION</div>`,
+    () => `<svg class="orb" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#ece3cc" stroke-opacity=".45"><ellipse cx="210" cy="330" rx="190" ry="70" transform="rotate(-18 210 330)"/><ellipse cx="210" cy="330" rx="120" ry="44" transform="rotate(-18 210 330)"/></g><circle cx="210" cy="330" r="22" fill="#b8433a"/><circle cx="360" cy="270" r="8" fill="#ece3cc"/><circle cx="80" cy="390" r="12" fill="#ece3cc"/><circle cx="300" cy="380" r="6" fill="#e3b23c"/></svg><div class="txt" style="top:7cqh"><h2>Les corps célestes</h2>Chaque Station tourne autour de son artiste. Les visiteurs passent de l'une à l'autre, avec un visa.</div><div class="leg" style="left:52cqw;top:42cqh">01 · STATION SAKURA</div><div class="leg" style="left:12cqw;top:70cqh">02 · STATION D'ADA</div><div class="leg" style="left:62cqw;top:68cqh">03 · LA TIENNE</div><div class="leg" style="left:8cqw;bottom:5cqh">— 02 —</div>`,
+    () => `<svg class="orb" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke-width="7" stroke-linecap="round"><path d="M40 330 H180 C 220 330, 230 280, 270 280 H390" stroke="#ece3cc"/><path d="M180 330 C 220 330, 230 390, 270 390 H330" stroke="#b8433a"/></g><g fill="#141b2d" stroke="#ece3cc" stroke-width="3"><circle cx="40" cy="330" r="10"/><circle cx="180" cy="330" r="10"/><circle cx="390" cy="280" r="10"/><circle cx="330" cy="390" r="10"/></g></svg><div class="txt" style="top:7cqh"><h2>Ligne 1</h2>Le trajet d'un visiteur : il entre, découvre une œuvre, la soutient, passe à la Station suivante.</div><div class="leg" style="left:6cqw;top:59cqh">01 ENTRÉE</div><div class="leg" style="left:36cqw;top:59cqh">02 ŒUVRE</div><div class="leg" style="left:80cqw;top:42cqh">03 VISA</div><div class="leg" style="left:70cqw;top:69cqh">04 SOUTIEN</div>`,
+    () => `<svg class="orb" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice"><circle cx="210" cy="680" r="330" fill="#ece3cc" fill-opacity=".08"/></svg><div style="position:absolute;left:38cqw;right:38cqw;top:34cqh;color:#ece3cc" class="sceau">${B("currentColor", "#141b2d")}</div><div class="leg" style="left:0;right:0;bottom:8cqh;text-align:center">BONNE NUIT, TERRE</div>`,
+  ] },
+  heros: { nom: "Héros", v: "linear-gradient(105deg,#efeeec 0 50%,#ff5a1f 50% 80%,#17181d 80% 84%,#efeeec 84%)", fmt: "a5", pages: [
+    () => `${topo}<div class="bandeau"></div><div class="bandeau2"></div><div class="gros">HÉROS</div><div class="bloc" style="top:36cqh"><p class="r">LIVRET · FICHES</p><h3 style="font-size:8cqh">Les<br>héros<span class="x"></span></h3><p>Une fiche par personnage : sa fonction, son histoire, ses forces. Le portrait détouré sort de la page.</p></div><div class="perso" style="background-image:url(${img("up-e69b5a43.webp")});--r:.58"></div>`,
+    ...[["up-e69b5a43.webp", "Le Dixième", "HÉRITIER", "#ff5a1f", "Il ne voulait pas de la couronne. Il la porte quand même, et ses gants s'allument quand il protège les siens.", [["FEU", 92], ["VOLONTÉ", 88], ["RUSE", 40]], .58, ""],
+        ["up-63e7b8a7.webp", "L'Alchimiste", "ÉCHANGE ÉQUIVALENT", "#c0302f", "Il a perdu un bras et une jambe pour une erreur. Depuis, il cherche à réparer, et il ne triche jamais avec le prix.", [["SCIENCE", 90], ["COURAGE", 85], ["PATIENCE", 30]], .57, ""],
+        ["up-390f5014.webp", "La Pilote", "VESPA · GUITARE", "#f2c12e", "Elle arrive, elle frappe, elle repart. Personne ne sait d'où, et elle ne le dira pas.", [["VITESSE", 95], ["MYSTÈRE", 99], ["CALME", 15]], .62, ""],
+        ["up-907dc8f1.webp", "Le Ninja", "VILLAGE CACHÉ", "#ff7a1a", "Il crie qu'il sera le premier. Il est surtout celui qui ne lâche jamais personne.", [["ENDURANCE", 98], ["CLONES", 90], ["DISCRÉTION", 20]], .7, " plein"],
+      ].map(([f, n, r, c, bio, st, ratio, cls], i) => () => `${topo}<div class="bandeau" style="--c:${c}"></div><div class="bandeau2"></div><div class="gros">${n.split(" ").pop().toUpperCase()}</div><div class="perso${cls}" style="background-image:url(${img(f)});--r:${ratio}"></div><div class="bloc" style="--c:${c}"><p class="r">FONCTION</p><h3>${r}<span class="x"></span></h3><p>${bio}</p><div class="stat">${st.map(([k, v]) => `<span>${k}</span><i style="--v:${v}%"></i>`).join("")}</div></div><div class="nom" style="--c:${c}">${n}<small>FICHE N° 0${i + 1}</small></div>`),
+  ] },
+  manga: { nom: "Manga", v: "linear-gradient(180deg,#e0261b 0 22%,#f7f3ea 22%)", fmt: "a5", pages: [
+    () => `<div class="mast"><b>NEXUS JUMP</b><span>N° 52<br>DÉCEMBRE<br>490 ¥</span></div><div class="cover" style="background-image:url(${img("up-ba6d42bd.webp")})"></div><div class="vjp" style="right:5cqw;top:20cqh">新連載</div><div class="bulle" style="left:6cqw;bottom:16cqh;width:36cqw">Nouvelle série ! 52 pages en couleur</div><div class="bas"><span>STATION NEXUS · HEBDO</span><span class="bc">${bc}</span></div>`,
+    () => `<div class="trame" style="opacity:.5"></div><div class="chap" style="left:6cqw;top:6cqh">Chapitre 1<br><span style="color:var(--acc)">La flamme</span></div><div class="case" style="left:6cqw;right:6cqw;top:24cqh;height:34cqh;background-image:url(${img("up-d89739ed.webp")})"></div><div class="case" style="left:6cqw;width:42cqw;top:61cqh;height:28cqh;background-image:url(${img("up-79a7814c.webp")})"></div><div class="case" style="right:6cqw;width:40cqw;top:61cqh;height:28cqh;background-image:url(${img("up-de74c563.webp")})"></div><div class="bulle" style="right:8cqw;top:20cqh;width:30cqw">Elle démarre !</div>`,
+    () => `<div class="case" style="inset:5cqh 5cqw;background-image:url(${img("up-39ed071d.webp")})"></div><div class="vjp" style="left:8cqw;top:9cqh">鋼の錬金術</div><div class="bulle" style="right:8cqw;bottom:9cqh;width:34cqw">Rien ne s'obtient sans sacrifice.</div>`,
+    () => `<div class="trame"></div><div class="mast" style="top:auto;bottom:0;height:20cqh"><b style="font-size:5cqh">À SUIVRE</b><span>CHAQUE<br>DIMANCHE</span></div><div class="case" style="left:10cqw;right:10cqw;top:8cqh;height:62cqh;background-image:url(${img("up-115797db.webp")})"></div>`,
+  ] },
+  estampe: { nom: "Estampe", v: "linear-gradient(160deg,#efe6d2 0 70%,#b8342a 70%)", fmt: "a5", pages: [
+    () => `<div class="cadre"></div><div class="gravure" style="left:12cqw;right:12cqw;top:12cqh;height:50cqh;background-image:url(${img("estampe-006.webp")})"></div><div class="vert" style="right:12cqw;top:66cqh;font-size:4.2cqh">富嶽 · Mont Fuji</div><div style="position:absolute;left:12cqw;top:68cqh"><p class="k">LIVRET · ESTAMPES</p><p style="font-size:3.4cqh;line-height:1.3;margin-top:1cqh">Trente-six<br>vues</p></div><span class="hanko" style="left:12cqw;bottom:9cqh">印</span>`,
+    () => `<div class="cadre"></div><div class="vert" style="right:13cqw;top:12cqh">序 · Préface</div><div style="position:absolute;left:13cqw;right:30cqw;top:14cqh"><p>Les estampes de la Station viennent d'un autre siècle. Elles sont libres, comme le vent sur le mont.</p><p>Ce livret les rassemble, une par page, avec un mot pour chacune.</p></div><div class="gravure" style="left:13cqw;right:30cqw;bottom:12cqh;height:28cqh;background-image:url(${img("estampe-018.webp")})"></div>`,
+    () => `<div class="gravure" style="inset:0;background-image:url(${img("estampe-008.webp")})"></div><span class="hanko" style="right:7cqw;bottom:6cqh">風</span>`,
+    () => `<div class="cadre"></div><div class="gravure" style="left:13cqw;right:13cqw;top:12cqh;height:44cqh;background-image:url(${img("estampe-036.webp")})"></div><p style="position:absolute;left:13cqw;right:13cqw;top:60cqh;font-size:2.4cqh;text-align:center">Le mont rouge,<br>au matin, quand le vent tombe.</p><span class="hanko" style="left:45cqw;bottom:9cqh">山</span>`,
   ] },
 };
-const FMT = { portrait: [3, 4.1], paysage: [4.2, 3], carre: [1, 1] };
-const O = { type: "manuel", fmt: "portrait", papier: "creme", acc: "#e2453a", ff: "Michroma", rel: "agrafes" };
-const PAPIERS = { blanc: ["#fbfaf7", "#141414"], creme: ["#f3eee2", "#141414"], noir: ["#18181b", "#f1ebe0"] };
-let pages = [], feuilles = [], tournees = 0, focus = "R", une = true;
+const PAPIERS = [["", "Lisse"], ["pap-grain", "Grain"], ["pap-glace", "Glacé"], ["pap-washi", "Washi"]];
+const FORMATS = { a5: [420, 594, "A5"], poche: [380, 600, "Poche"], carre: [500, 500, "Carré"] };
+const COUL = ["", "#e2453a", "#3b8fd9", "#e3b23c", "#7a4fc4", "#3f9a3a", "#8fd3bf"];
+const O = { mod: "gardiennes", papier: "pap-grain", couv: "soft", fmt: "a5", acc: "" };
+let pf = null, onglet = "mod";
+const hote = $("lb-hote"), scene = $("lb-scene");
 
-function geom() {
-  const [a, b] = FMT[O.fmt]; une = innerWidth < 820;
-  const maxW = une ? Math.min(innerWidth - 40, 420) : Math.min((innerWidth - 340 - 80) / 2, 440), maxH = une ? Math.max(260, innerHeight * .6) : innerHeight - 190;
-  let pw = maxW, ph = pw * b / a; if (ph > maxH) { ph = maxH; pw = ph * a / b; }
-  livre.style.setProperty("--pw", pw + "px"); livre.style.setProperty("--ph", ph + "px");
-  vue.style.setProperty("--ph", ph + "px"); vue.style.setProperty("--vw", (une ? pw : pw * 2) + "px");
-  return pw;
+function taille() {
+  const [w, h] = FORMATS[O.fmt], sw = scene.clientWidth - 16, sh = scene.clientHeight - 54, deux = innerWidth >= 820;
+  let pw = deux ? sw / 2 : sw, ph = pw * h / w; if (ph > sh) { ph = sh; pw = ph * w / h; }
+  return [Math.floor(pw), Math.floor(ph), deux];
 }
 function construire() {
-  const T = TYPES[O.type]; pages = T.pages.map((f) => f());
-  if (pages.length % 2) pages.push(`<div class="pg" style="justify-content:center;align-items:center;opacity:.4"><p class="k">NOTES</p></div>`);
-  livre.innerHTML = `<div class="lv-ombre"></div><div class="lv-reliure"></div>`;
-  livre.className = `lv-livre rel-${O.rel}`;
-  const [pp, ink] = PAPIERS[O.papier]; livre.style.setProperty("--paper", pp); livre.style.setProperty("--ink", ink); livre.style.setProperty("--acc", O.acc); livre.style.setProperty("--ff", `"${O.ff}"`);
-  feuilles = [];
-  for (let i = 0; i < pages.length; i += 2) {
-    const f = document.createElement("div"); f.className = "lv-feuille";
-    f.innerHTML = `<div class="lv-face">${pages[i]}<i class="grain"></i></div><div class="lv-face dos">${pages[i + 1] || ""}<i class="grain"></i></div>`;
-    livre.appendChild(f); feuilles.push(f);
-  }
-  tournees = 0; focus = "R"; poser();
+  if (pf) { try { pf.destroy(); } catch (_) { /* rien */ } pf = null; }
+  hote.innerHTML = ""; const el = document.createElement("div"); hote.appendChild(el);
+  const M = MODELES[O.mod]; $("lb-nom").textContent = M.nom;
+  let pages = M.pages.map((f) => f());
+  if (pages.length % 2) pages.splice(pages.length - 1, 0, `<div class="folio">NOTES</div>`); // couverture + doubles pages + dos
+  const [pw0, ph0, deux0] = taille();
+  // couverture souple : la bibliothèque ne courbe pas une couverture « à part » ; sur ordinateur, on la pose à droite d'une page vide
+  const vide = O.couv === "soft" && deux0;
+  if (vide) { pages = ["__vide__", ...pages, "__vide__"]; }
+  pages.forEach((html, i) => {
+    const p = document.createElement("div");
+    const couv = vide ? (i === 1 || i === pages.length - 2) : (i === 0 || i === pages.length - 1);
+    p.className = `page m-${O.mod} ${O.papier}`; p.dataset.density = couv ? O.couv : "soft";
+    if (html === "__vide__") { p.className = "page lb-vide"; p.innerHTML = ""; el.appendChild(p); return; }
+    if (O.acc) p.style.setProperty("--acc", O.acc);
+    p.innerHTML = `<div class="pgc">${html}</div>`; el.appendChild(p);
+  });
+  const [pw, ph, deux] = [pw0, ph0, deux0];
+  hote.style.width = (deux ? pw * 2 : pw) + "px"; hote.style.height = ph + "px";
+  pf = new St.PageFlip(el, { width: pw, height: ph, size: "fixed", showCover: O.couv === "hard", usePortrait: !deux, mobileScrollSupport: false, maxShadowOpacity: .45, flippingTime: 850, drawShadow: true, swipeDistance: 20, showPageCorners: true });
+  pf.loadFromHTML(el.querySelectorAll(".page"));
+  pf.on("flip", compter); compter();
 }
-function poser() {
-  const pw = geom();
-  feuilles.forEach((f, i) => { const t = i < tournees; f.style.setProperty("--ang", t ? "-180deg" : "0deg"); f.style.zIndex = t ? i + 1 : feuilles.length - i + 1; f.style.setProperty("--k", 0); });
-  let shift;
-  if (une) shift = focus === "R" ? -pw : 0;
-  else shift = tournees === 0 ? -pw / 2 : tournees === feuilles.length ? pw / 2 : 0;
-  livre.style.setProperty("--shift", shift + "px");
-  const ombre = livre.querySelector(".lv-ombre"); if (ombre) { ombre.style.left = tournees === 0 ? "50%" : tournees === feuilles.length ? "0" : "0"; ombre.style.width = tournees === 0 || tournees === feuilles.length ? "var(--pw)" : "calc(var(--pw) * 2)"; }
-  const p = tournees === 0 ? 1 : une ? (focus === "L" ? tournees * 2 : tournees * 2 + 1) : tournees * 2;
-  $("lv-n").textContent = `${Math.min(p, pages.length)} / ${pages.length}`;
-  $("lv-av").disabled = tournees === 0; $("lv-ap").disabled = tournees === feuilles.length && (!une || focus === "L");
+function compter() { if (!pf) return; const v = hote.querySelectorAll(".lb-vide").length ? 1 : 0; const n = pf.getPageCount() - 2 * v; $("lb-n").textContent = `${Math.min(n, Math.max(1, pf.getCurrentPageIndex() + 1 - v))} / ${n}`; }
+$("lb-av").onclick = () => pf && pf.flipPrev(); $("lb-ap").onclick = () => pf && pf.flipNext();
+hote.addEventListener("click", (e) => { const b = e.target.closest("[data-play]"); if (!b) return; e.stopPropagation(); const a = $("lb-son"); if (a.paused) { a.play().catch(() => {}); b.textContent = "❚❚ Pause"; } else { a.pause(); b.textContent = "▶ Écouter"; } });
+// le tiroir : des onglets, une rangée de choix ; rien ne défile vers le bas
+const TABS = [["mod", "MODÈLE"], ["acc", "COULEUR"], ["pap", "PAPIER"], ["couv", "COUVERTURE"], ["fmt", "FORMAT"]];
+function dock() {
+  $("lb-tabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-t="${k}" class="${onglet === k ? "on" : ""}">${l}</button>`).join("");
+  const pan = $("lb-pan");
+  if (onglet === "mod") pan.innerHTML = Object.entries(MODELES).map(([k, m]) => `<button type="button" class="lb-mod ${O.mod === k ? "on" : ""}" data-mod="${k}"><i style="--v:${m.v}"></i>${m.nom}</button>`).join("");
+  if (onglet === "acc") pan.innerHTML = COUL.map((c) => `<button type="button" class="lb-sw ${O.acc === c ? "on" : ""}" data-acc="${c}" style="--c:${c || "conic-gradient(#e2453a,#3b8fd9,#e3b23c,#e2453a)"}" aria-label="${c ? "Couleur " + c : "Couleur du modèle"}"></button>`).join("") + `<span style="font-size:12px;color:rgba(241,235,224,.55);flex-shrink:0;padding-left:6px">La première garde la couleur du modèle.</span>`;
+  if (onglet === "pap") pan.innerHTML = PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${O.papier === k ? "on" : ""}" data-pap="${k}">${l}</button>`).join("");
+  if (onglet === "couv") pan.innerHTML = [["soft", "Souple, comme un magazine"], ["hard", "Rigide, comme un album"]].map(([k, l]) => `<button type="button" class="lb-chip ${O.couv === k ? "on" : ""}" data-couv="${k}">${l}</button>`).join("");
+  if (onglet === "fmt") pan.innerHTML = Object.entries(FORMATS).map(([k, f]) => `<button type="button" class="lb-chip ${O.fmt === k ? "on" : ""}" data-fmt="${k}">${f[2]}</button>`).join("");
 }
-let AC = null;
-function froissement() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = Math.floor(AC.sampleRate * .35), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2) * (.6 + .4 * Math.sin(i / 90)); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2600; f.Q.value = .7; const g = AC.createGain(); g.gain.value = .25; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); } catch (_) { /* rien */ } }
-function suivant() {
-  if (une && focus === "L" && tournees > 0 && tournees < feuilles.length) { focus = "R"; poser(); return; }
-  if (tournees >= feuilles.length) return; froissement(); tournees++; focus = "L"; poser();
-}
-function precedent() {
-  if (une && focus === "R" && tournees > 0) { focus = "L"; poser(); return; }
-  if (tournees <= 0) return; froissement(); tournees--; focus = tournees === 0 ? "R" : "R"; poser();
-}
-$("lv-ap").onclick = suivant; $("lv-av").onclick = precedent;
-// tourner au doigt : la feuille suit le geste
-let geste = null;
-vue.addEventListener("pointerdown", (e) => { geste = { x: e.clientX, t: Date.now(), f: null, dir: 0, k: 0 }; });
-vue.addEventListener("pointermove", (e) => {
-  if (!geste) return; const dx = e.clientX - geste.x;
-  if (!geste.dir && Math.abs(dx) > 12) {
-    geste.dir = dx < 0 ? 1 : -1;
-    const peut = geste.dir > 0 ? !(une && focus === "L" && tournees > 0 && tournees < feuilles.length) && tournees < feuilles.length : !(une && focus === "R" && tournees > 0) && tournees > 0;
-    if (peut) { geste.f = feuilles[geste.dir > 0 ? tournees : tournees - 1]; geste.f.classList.add("drag"); geste.f.style.zIndex = 400; try { vue.setPointerCapture(e.pointerId); } catch (_) { /* rien */ } }
-  }
-  if (geste.f) { const w = parseFloat(getComputedStyle(livre).getPropertyValue("--pw")) || 300; let k = geste.dir > 0 ? -dx / (w * 1.2) : 1 - dx / (w * 1.2); k = Math.max(0, Math.min(1, k)); geste.k = k; geste.f.style.setProperty("--ang", `${-180 * k}deg`); geste.f.style.setProperty("--k", Math.sin(k * Math.PI)); }
+$("lb-dock").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.t) { onglet = b.dataset.t; dock(); return; }
+  if (b.dataset.mod) O.mod = b.dataset.mod; else if (b.dataset.acc != null) O.acc = b.dataset.acc; else if (b.dataset.pap != null) O.papier = b.dataset.pap; else if (b.dataset.couv) O.couv = b.dataset.couv; else if (b.dataset.fmt) O.fmt = b.dataset.fmt; else return;
+  $("lb-son").pause(); dock(); construire();
 });
-const fin = (e) => {
-  if (!geste) return; const g = geste; geste = null;
-  if (g.f) { g.f.classList.remove("drag"); const ok = g.dir > 0 ? g.k > .3 : g.k < .7; if (ok) (g.dir > 0 ? suivant : precedent)(); else poser(); return; }
-  const dx = e.clientX - g.x; if (Math.abs(dx) > 40) { (dx < 0 ? suivant : precedent)(); return; } // sur téléphone, glisser passe aussi d'une page à l'autre sans tourner
-  if (Date.now() - g.t < 400 && Math.abs(dx) < 10) { const r = vue.getBoundingClientRect(); (e.clientX - r.left > r.width / 2 ? suivant : precedent)(); }
-};
-vue.addEventListener("pointerup", fin);
-vue.addEventListener("pointercancel", () => { if (geste?.f) { geste.f.classList.remove("drag"); poser(); } geste = null; });
-addEventListener("resize", () => { if ($("p04").classList.contains("on")) poser(); });
-addEventListener("keydown", (e) => { if (!$("p04").classList.contains("on")) return; if (e.key === "ArrowRight") suivant(); if (e.key === "ArrowLeft") precedent(); });
-
-const CH = [
-  ["type", "LE TYPE DE LIVRET", Object.entries(TYPES).map(([k, t]) => [k, t.nom])],
-  ["fmt", "LE FORMAT", [["portrait", "Portrait"], ["paysage", "Paysage"], ["carre", "Carré (CD)"]]],
-  ["papier", "LE PAPIER", [["blanc", "Blanc"], ["creme", "Crème"], ["noir", "Noir"]]],
-  ["ff", "LA TYPO DES TITRES", [["Michroma", "Nexus"], ["Cinzel", "Gravée"], ["Silkscreen", "Pixel"], ["Lexend", "Sobre"]]],
-  ["rel", "LA RELIURE", [["agrafes", "Agrafes"], ["carre", "Dos carré"], ["spirale", "Spirale"]]],
-];
-const COUL = ["#e2453a", "#3b8fd9", "#d9773b", "#7a5a9e", "#2f8f6a", "#c9a24a"];
-const reg = $("lv-reg");
-reg.innerHTML = CH.map(([k, l, o]) => `<div class="lv-g"><p>${l}</p><div class="lv-ch" data-k="${k}">${o.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join("")}</div></div>`).join("")
-  + `<div class="lv-g"><p>LA COULEUR</p><div class="lv-ch lv-sw">${COUL.map((c) => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="Couleur ${c}"></button>`).join("")}</div></div>
-  <p class="lv-note">Glisse la page avec le doigt pour la tourner (elle suit le geste, comme dans le Carnet), ou touche le bord droit ou gauche. Les images seront celles de l'artiste : ici, des cadres « CALQUE ». Chaque type a ses gabarits de pages ; l'artiste en ajoute, en retire, les remplit.</p>`;
-const marquer = () => { reg.querySelectorAll(".lv-ch[data-k]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === O[g.dataset.k]))); reg.querySelectorAll("[data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === O.acc)); };
-reg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const g = b.closest(".lv-ch[data-k]");
-  if (g) { O[g.dataset.k] = b.dataset.v; if (g.dataset.k === "type") O.fmt = TYPES[b.dataset.v].fmt; } else if (b.dataset.c) O.acc = b.dataset.c; else return;
-  construire(); marquer(); });
-construire(); marquer();
-(window.PROTO = window.PROTO || {}).p04 = { open() { $("p04").classList.add("on"); $("p04").scrollTop = 0; poser(); }, close() { $("p04").classList.remove("on"); } };
+let rt = 0; addEventListener("resize", () => { if (!$("p04").classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(construire, 200); });
+(window.PROTO = window.PROTO || {}).p04 = { open() { $("p04").classList.add("on"); dock(); requestAnimationFrame(construire); }, close() { $("p04").classList.remove("on"); $("lb-son").pause(); if (pf) { try { pf.destroy(); } catch (_) {} pf = null; } } };
 })();
 </script>
 </section>
