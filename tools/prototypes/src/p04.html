@@ -214,6 +214,9 @@
 .lv-wopts{flex-shrink:0;padding:10px 0 4px;border-top:1px solid rgba(255,255,255,.08);background:#0e0e13}
 .lv-q{margin:0 max(14px,env(safe-area-inset-left,0px)) 8px;font-size:13px;color:rgba(241,235,224,.7)}
 .lv-rang{display:flex;gap:12px;overflow-x:auto;padding:2px max(14px,env(safe-area-inset-left,0px)) 8px;scrollbar-width:thin;align-items:flex-start}
+.lv-noms{padding-top:6px;padding-bottom:6px;gap:8px}.lv-noms .lb-chip{flex-shrink:0;min-height:42px}
+.lv-sc{position:absolute;left:0;top:0;width:420px;height:594px;transform-origin:0 0;display:block}
+.lv-sc>.page{position:absolute;inset:0}
 .lv-tuile{flex-shrink:0;width:96px;display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:rgba(241,235,224,.75);text-align:left;cursor:pointer}
 .lv-tuile .lv-mini{width:86px;outline:2px solid transparent;outline-offset:3px}
 .lv-tuile.petite{width:84px}.lv-tuile.petite .lv-mini{width:72px}
@@ -591,7 +594,10 @@ MES[0].pages[0].t.titre = "Indigo Dream"; MES[0].pages[0].t.sous = "Purple Cat";
 let LIV = null, cur = 0, ecran = "table", W = null, retourLecture = "table";
 const ttl = (l) => l.pages[0]?.t?.titre || "Sans titre";
 const pageHtml = (l, pg, ed) => `<div class="page m-${l.style} ${l.papier} ${l.mat || ""}"><div class="pgc">${gab(pg, ed)}</div></div>`;
-const mini = (l, pg) => `<span class="lv-mini">${pageHtml(l, pg, false)}</span>`;
+// une page se dessine toujours en grand (420 px de large), puis se réduit : les petits textes ne sont jamais grossis par le téléphone
+const boite = (l, pg, ed) => `<span class="lv-sc">${pageHtml(l, pg, ed)}</span>`;
+const mini = (l, pg) => `<span class="lv-mini">${boite(l, pg, false)}</span>`;
+function ech(r) { (r || $("p04")).querySelectorAll(".lv-sc").forEach((sc) => { const w = sc.parentElement.clientWidth; if (w) sc.style.transform = `scale(${w / 420})`; }); }
 function montreLv(e) {
   ecran = e; ["table", "wiz", "at"].forEach((k) => $("lv-" + k).classList.toggle("on", k === e));
   $("lb-ret").textContent = e === "table" ? "‹ PROTOTYPES" : e === "wiz" ? "‹ ANNULER" : "‹ MES LIVRETS";
@@ -603,6 +609,7 @@ function tableLv() {
   $("lv-tablec").innerHTML = `<div class="lv-tete"><h3>Mes livrets</h3><button type="button" class="lv-btn" data-nouv="1">+ NOUVEAU LIVRET</button></div>
   <div class="lv-grille"><button type="button" class="lv-liv lv-nouv" data-nouv="1"><span class="lv-mini">+</span>Nouveau livret<small>MODÈLE, STYLE, TITRE</small></button>${MES.map((l, i) => `<button type="button" class="lv-liv" data-l="${i}">${mini(l, l.pages[0])}${esc(ttl(l))}<small>${MODS[l.mod].nom.toUpperCase()} · ${l.pages.length} P.</small></button>`).join("")}</div>
 `;
+  ech($("lv-tablec"));
 }
 $("lv-tablec").addEventListener("click", (e) => {
   if (e.target.closest("[data-nouv]")) { W = { nouveau: true, etape: 0, mod: "album", style: MODS.album.style, mat: MODS.album.mat || "", papier: "pap-grain", titre: "", auteur: "" }; return montreLv("wiz"); }
@@ -622,14 +629,14 @@ function wiz() {
   $("lv-wsteps").innerHTML = ETAPES.slice(0, n).map((t, k) => `<button type="button" data-go="${k}" class="${k === et ? "on" : k < et ? "fait" : ""}"><b>${k + 1}</b>${W.nouveau ? t : ["Style", "Papier"][k]}</button>`).join("");
   // l'aperçu : la couverture et une page intérieure
   $("lv-wprev").innerHTML = pdf ? `<div class="lv-pdfz"><b>Importer un PDF</b><p>Chaque page devient une page du livret. Le PDF est changé en images : rien de ce qu'il contient ne s'exécute, et son texte ne se modifie pas. Jusqu'à 40 pages et 25 Mo.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><label class="lv-btn">CHOISIR UN PDF<input type="file" accept="application/pdf" id="lv-pdf" hidden></label><button type="button" class="lv-btn creux" data-pdfex="1">ESSAYER AVEC UN PDF D'EXEMPLE</button></div><p class="lv-etat" id="lv-etat"></p></div>`
-    : `<div class="lv-car" id="lv-car">${vis.pages.map((pg, i) => `<div class="lv-pv">${pageHtml(vis, pg, false)}<span class="lv-pn">${i + 1} / ${vis.pages.length}</span></div>`).join("")}</div><div class="lv-glisse">${W.nouveau ? MODS[W.mod].nom.toUpperCase() + " · " : ""}${vis.pages.length} PAGES · GLISSE</div>`;
+    : `<div class="lv-car" id="lv-car">${vis.pages.map((pg) => `<div class="lv-pv">${boite(vis, pg, false)}</div>`).join("")}</div>`;
   // les choix de l'étape, en une rangée
   const O2 = $("lv-wopts");
-  if (W.nouveau && et === 0) O2.innerHTML = `<p class="lv-q">Choisis un modèle</p><div class="lv-rang">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="lv-tuile ${W.mod === k ? "on" : ""}" data-mod2="${k}">${k === "pdf" ? `<span class="lv-mini lv-pdfi">PDF</span>` : mini({ style: m.style, papier: "pap-grain" }, m.pages[0])}<b>${m.nom}</b></button>`).join("")}</div>`;
-  if ((W.nouveau && et === 1) || (!W.nouveau && et === 0)) O2.innerHTML = `<div class="lv-rang" style="padding-bottom:4px"><button type="button" class="lb-chip ${W.mat ? "" : "on"}" data-mat="">Papier · imprimé</button><button type="button" class="lb-chip ${W.mat ? "on" : ""}" data-mat="mat-codex">Codex · vivant, holographique</button></div><div class="lv-rang">${Object.keys(STYLE_NOMS).map((k) => `<button type="button" class="lv-tuile petite ${W.style === k ? "on" : ""}" data-sty="${k}">${mini({ style: k, papier: W.papier, mat: W.mat }, vis.pages[0])}<b>${STYLE_NOMS[k]}</b></button>`).join("")}</div>`;
+  if (W.nouveau && et === 0) O2.innerHTML = `<div class="lv-rang lv-noms">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="lb-chip ${W.mod === k ? "on" : ""}" data-mod2="${k}">${m.nom}</button>`).join("")}</div>`;
+  if ((W.nouveau && et === 1) || (!W.nouveau && et === 0)) O2.innerHTML = `<div class="lv-rang lv-noms">${Object.keys(STYLE_NOMS).map((k) => `<button type="button" class="lb-chip ${W.style === k ? "on" : ""}" data-sty="${k}">${STYLE_NOMS[k]}</button>`).join("")}</div><div class="lv-rang lv-noms"><button type="button" class="lb-chip ${W.mat ? "" : "on"}" data-mat="">Papier</button><button type="button" class="lb-chip ${W.mat ? "on" : ""}" data-mat="mat-codex">Codex vivant</button></div>`;
   if (!W.nouveau && et === 1) O2.innerHTML = `<p class="lv-q">Quel papier ?</p><div class="lv-rang">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">${l}</button>`).join("")}</div>`;
   if (W.nouveau && et === 2) O2.innerHTML = `<p class="lv-q">Comment s'appelle-t-il ? Tu pourras tout réécrire ensuite.</p><div class="lv-rang" style="flex-wrap:wrap"><input class="lv-in" id="lv-titre" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.titre || "Titre")}" value="${esc(W.titre)}" aria-label="Titre"><input class="lv-in" id="lv-auteur" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.sous || "Sous-titre")}" value="${esc(W.auteur)}" aria-label="Sous-titre"></div><div class="lv-rang" style="margin-top:6px">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">Papier ${l.toLowerCase()}</button>`).join("")}</div>`;
-  requestAnimationFrame(() => { const z = $("lv-wprev"), pv = z.querySelectorAll(".lv-pv"); if (!pv.length) return; const H = z.clientHeight - 40; let h = Math.min(H, 560), w = h * 420 / 594; if (w > z.clientWidth * .8) { w = z.clientWidth * .8; h = w * 594 / 420; } pv.forEach((e) => { e.style.width = w + "px"; e.style.height = h + "px"; }); const car = $("lv-car"); if (car) { car.style.paddingInline = Math.max(12, (z.clientWidth - w) / 2) + "px"; car.scrollLeft = W.scroll || 0; car.onscroll = () => (W.scroll = car.scrollLeft); } });
+  requestAnimationFrame(() => { const z = $("lv-wprev"), pv = z.querySelectorAll(".lv-pv"); if (!pv.length) return; const H = z.clientHeight - 40; let h = Math.min(H, 560), w = h * 420 / 594; if (w > z.clientWidth * .8) { w = z.clientWidth * .8; h = w * 594 / 420; } pv.forEach((e) => { e.style.width = w + "px"; e.style.height = h + "px"; }); ech(z); const car = $("lv-car"); if (car) { car.style.paddingInline = Math.max(12, (z.clientWidth - w) / 2) + "px"; car.scrollLeft = W.scroll || 0; car.onscroll = () => (W.scroll = car.scrollLeft); } });
   const dern = et === n - 1;
   $("lv-wfoot").innerHTML = pdf ? `<button type="button" class="lv-btn creux" data-rec="1">${et ? "RETOUR" : "ANNULER"}</button>` : `<button type="button" class="lv-btn creux" data-rec="1">${et ? "RETOUR" : "ANNULER"}</button><button type="button" class="lv-btn" data-av="1">${dern ? (W.nouveau ? "CRÉER LE LIVRET ✓" : "ENREGISTRER ✓") : "SUIVANT : " + (W.nouveau ? ETAPES[et + 1] : "Papier").toUpperCase()}</button>`;
   const on = O2.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
@@ -688,13 +695,13 @@ function aide(t) { const a = $("lv-aidef"); a.textContent = t; a.classList.add("
 function dessine() {
   const sc = $("lv-scene"), [w, h] = FORMATS.a5, sw = sc.clientWidth - 20, sh = sc.clientHeight - 30;
   let pw = sw, ph = pw * h / w; if (ph > sh) { ph = sh; pw = ph * w / h; }
-  sc.innerHTML = `<div class="lv-feuille" style="width:${Math.floor(pw)}px;height:${Math.floor(ph)}px">${pageHtml(LIV, LIV.pages[cur], true)}</div>`;
+  sc.innerHTML = `<div class="lv-feuille" style="width:${Math.floor(pw)}px;height:${Math.floor(ph)}px">${boite(LIV, LIV.pages[cur], true)}</div>`; ech(sc);
   $("lv-num").textContent = `PAGE ${cur + 1} / ${LIV.pages.length}`;
   $("lb-nom").textContent = ttl(LIV);
 }
 $("lv-scene").addEventListener("click", (e) => { const c = e.target.closest("[data-im]"); if (!c) return; caseSel = c.dataset.im; feuilleImages(); });
 $("lv-scene").addEventListener("input", (e) => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; const pg = LIV.pages[cur]; pg.t = pg.t || {}; pg.t[k] = e.target.innerText.replace(/\n$/, ""); if (cur === 0) $("lb-nom").textContent = ttl(LIV); });
-$("lv-scene").addEventListener("focusout", () => { const th = $("lv-pan").querySelector(".lv-th.on i"); if (th) th.innerHTML = pageHtml(LIV, LIV.pages[cur], false); });
+$("lv-scene").addEventListener("focusout", () => { const th = $("lv-pan").querySelector(".lv-th.on i"); if (th) { th.innerHTML = boite(LIV, LIV.pages[cur], false); ech(th); } });
 $("lv-scene").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.target.classList.contains("gbp")) { e.preventDefault(); e.target.blur(); } });
 $("lv-scene").addEventListener("paste", (e) => { if (!e.target.dataset?.k) return; e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
 // la fenêtre « remplacer l'image », comme dans Alexandrie
@@ -722,13 +729,13 @@ const ico = (k) => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" 
 function dockLv() {
   const n = LIV.pages.length;
   $("lv-tabs").innerHTML = `<div class="lv-outils"><button type="button" data-mv="-1" ${cur ? "" : "disabled"} aria-label="Déplacer la page avant">${ico("av")}</button><button type="button" data-mv="1" ${cur < n - 1 ? "" : "disabled"} aria-label="Déplacer la page après">${ico("ap")}</button><button type="button" data-suppr="1" ${n > 1 ? "" : "disabled"}>${ico("sup")}<span>Retirer</span></button><span style="flex:1"></span><button type="button" data-reg="1">${ico("sty")}<span>Style</span></button><button type="button" data-lire="1" class="fort">${ico("lire")}<span>Feuilleter</span></button></div>`;
-  $("lv-pan").innerHTML = LIV.pages.map((p, i) => `<button type="button" class="lv-th ${i === cur ? "on" : ""}" data-pg="${i}"><i>${pageHtml(LIV, p, false)}</i>${i + 1}</button>`).join("") + `<button type="button" class="lv-th plus" data-ajout="1"><i>+</i>AJOUTER</button>`;
-  const on = $("lv-pan").querySelector(".lv-th.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+  $("lv-pan").innerHTML = LIV.pages.map((p, i) => `<button type="button" class="lv-th ${i === cur ? "on" : ""}" data-pg="${i}"><i>${boite(LIV, p, false)}</i>${i + 1}</button>`).join("") + `<button type="button" class="lv-th plus" data-ajout="1"><i>+</i>AJOUTER</button>`;
+  ech($("lv-pan")); const on = $("lv-pan").querySelector(".lv-th.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
 }
 function feuillePages() {
   const base = MODS[LIV.mod].pages.length ? MODS[LIV.mod].pages : MODS.dossier.pages, vus = new Set(), props = base.filter((p) => !vus.has(p.g) && vus.add(p.g));
   $("lv-feuil").innerHTML = `<div class="lv-fc"><div class="lv-fh"><b>Ajouter une page</b><button type="button" class="lb-b" data-ferme="1">FERMER</button></div><p class="lv-q" style="margin:0 0 12px">Elle arrive déjà écrite, après la page ${cur + 1}. Tu remplaces ensuite.</p><div class="lv-pgr">${props.map((p, i) => `<button type="button" class="lv-pch" data-add="${i}"><span class="lv-mini">${pageHtml(LIV, p, false)}</span><b>${GABS[p.g]}</b></button>`).join("")}</div></div>`;
-  $("lv-feuil")._props = props; $("lv-feuil").classList.add("on");
+  $("lv-feuil")._props = props; $("lv-feuil").classList.add("on"); ech($("lv-feuil"));
 }
 $("lv-dock").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
