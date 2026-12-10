@@ -1,6 +1,22 @@
 {
-  "version": "1.20.0",
+  "version": "1.20.1",
   "patches": [
+    {
+      "v": "1.20.1",
+      "date": "2026-12-10",
+      "title": "Le Codex se personnalise aussi à l'intérieur",
+      "groups": {
+        "Nouveau": [
+          "Codex : à l'étape Papier, le codex s'ouvre et l'intérieur se règle. Lames : la couleur du cœur et du liseré (la tranche du verre). Strates : la couleur du verre et du liseré."
+        ],
+        "Corrigé": [
+          "Codex : l'étape Papier plantait (l'aperçu ne s'ouvrait pas).",
+          "Carnet fermé, sur téléphone : l'ombre et le pli du dos ne débordent plus à gauche de la couverture.",
+          "Les questions d'Inès et de Rei sont claires (« qu'est-ce qui t'a donné envie de créer, la toute première fois ? »).",
+          "Sur téléphone, la bulle de l'Équipe prend environ 45 % de l'écran au lieu de 70 % : en-tête plus court, réponses serrées."
+        ]
+      }
+    },
     {
       "v": "1.20.0",
       "date": "2026-12-10",

@@ -33,7 +33,7 @@ export const CONNAITRE = {
         libre: { expr: "sourire", say: "Aucune règle. *elle rit* C'est la pire réponse pour une mécano. Et la plus honnête. Je laisse tout allumé, alors.", next: "@start" },
       } },
       { id: "art", apres: 8, nodes: {
-        a: { expr: "neutre", say: "*elle s'assoit sur une caisse* Je fais tourner l'Atelier, mais je ne ⟨t'ai¦vous ai⟩ jamais demandé : ce qui ⟨te¦vous⟩ fait vibrer, au fond, c'est quoi ?",
+        a: { expr: "neutre", say: "*elle s'assoit sur une caisse* Je fais tourner l'Atelier, mais je ne ⟨t'ai¦vous ai⟩ jamais demandé : dans ce que ⟨tu crées¦vous créez⟩, qu'est-ce qui ⟨te¦vous⟩ fait vibrer, au fond ?",
           choices: [{ me: "Écrire.", act: "eq:kn:rei:art:ecrire", go: "r" }, { me: "Dessiner, peindre.", act: "eq:kn:rei:art:dessin", go: "r" }, { me: "Filmer, raconter en images.", act: "eq:kn:rei:art:film", go: "r" }, { me: "La musique.", act: "eq:kn:rei:art:musique", go: "r" }, { me: "Tout à la fois.", act: "eq:kn:rei:art:tout", go: "r" }] },
         r: { expr: "heureuse", say: "*elle sourit, les yeux dans le vague* C'est beau, d'avoir un truc qui fait vibrer. Moi c'est les moteurs. Et un carnet, mais ça, c'est une autre histoire.\nJe vais demander à Élise ce qu'elle a dans son labo pour ça.", next: "@start" },
       } },
@@ -56,7 +56,7 @@ export const CONNAITRE = {
     } },
     q: [
       { id: "debut", apres: 5, nodes: {
-        a: { expr: "neutre", say: "*elle referme le registre sur son doigt* ⟨Dis-moi¦Dites-moi⟩ une chose. Qu'est-ce qui ⟨t'a¦vous a⟩ fait commencer ? Pas la version pour les dossiers de presse. La vraie.",
+        a: { expr: "neutre", say: "*elle referme le registre sur son doigt* Qu'est-ce qui ⟨t'a¦vous a⟩ donné envie de créer, la toute première fois ? Pas la version des dossiers de presse. La vraie.",
           choices: [{ me: "Une œuvre qui m'a renversé·e.", act: "eq:kn:ines:debut:oeuvre", go: "oeuvre" }, { me: "Une personne qui y a cru.", act: "eq:kn:ines:debut:personne", go: "personne" }, { me: "Je ne sais plus. J'ai toujours fait ça.", act: "eq:kn:ines:debut:toujours", go: "toujours" }] },
         oeuvre: { expr: "sourire", say: "C'est presque toujours ça. Une œuvre qui ouvre une porte, et on passe sa vie à essayer d'en ouvrir une à son tour.\n*un temps* La mienne, c'était un carnet. Je ⟨te¦vous⟩ raconterai, un jour.", next: "@start" },
         personne: { expr: "neutre", say: "*elle écrit quelque chose dans la marge* Cette personne-là, ⟨garde-la¦gardez-la⟩. Les gens qui y croient avant nous sont plus rares que les œuvres.", next: "@start" },

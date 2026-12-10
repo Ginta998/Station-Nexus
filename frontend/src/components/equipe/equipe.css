@@ -180,3 +180,14 @@
 .eq-lien{color:var(--eq-acc,var(--brand));letter-spacing:.06em;white-space:nowrap}
 /* l'humeur du moment (lib/affinite.js) : distante, méfiante, complice */
 .eq-hum{font-style:normal}.eq-hum.froid,.eq-hum.mefiance{color:#e2574c}.eq-hum.complice{color:#3ddc84}
+
+/* 1.20 — sur téléphone, la bulle reste discrète : environ 45 % de l'écran, en-tête court, réponses serrées */
+@media (max-width:760px){
+  .eq-bulle:not(.inline){max-height:46vh}
+  .eq-bulle:not(.inline) .eq-head{padding:6px 10px 5px;gap:8px}
+  .eq-bulle:not(.inline) .eq-head .eq-face{width:40px;height:40px}
+  .eq-bulle:not(.inline) .eq-log{padding:8px 11px 4px}
+  .eq-bulle:not(.inline) .eq-say{font-size:13.5px;line-height:1.45}
+  .eq-bulle:not(.inline) .eq-choices{padding:4px 8px 8px;gap:3px;max-height:none}
+  .eq-bulle:not(.inline) .eq-choices button{padding:6px 9px;font-size:12.5px;line-height:1.3}
+}
