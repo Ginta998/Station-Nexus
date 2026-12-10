@@ -177,8 +177,18 @@
 .ck-tas .c.tourne{animation:retourne .5s ease-in-out}
 @keyframes retourne{0%{transform:scaleX(1)}50%{transform:scaleX(0) scaleY(1.04)}100%{transform:scaleX(1)}}
 .ck-tas .c.partie{transform:translateX(120vw) rotate(18deg);opacity:0}
-.ck-eclat{position:absolute;inset:-30%;pointer-events:none;background:radial-gradient(circle,rgba(255,220,140,.55),transparent 60%);opacity:0;transition:opacity .6s}
+.ck-eclat{position:absolute;inset:-30%;z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(255,220,140,.55),transparent 60%);opacity:0;transition:opacity .6s}
 .ck-tas .c.leg.ouverte .ck-eclat{opacity:1;animation:eclat 1.6s ease-out}
+/* lisible sur téléphone : le texte de la carte plus grand */
+.k7 .type{top:72%;font-size:4cqw}
+.k7 .txt{top:77.2%;bottom:8.6%;font-size:5.2cqw;line-height:1.28}
+.k7 .pied{font-size:3.7cqw;opacity:.9}
+.ck-tas .c .k7{--w:min(74vw,300px,calc((100dvh - 300px) * .716))}
+/* la lumière ne passe jamais sur le texte : seulement autour de la carte et sur l'image */
+.ck-tas .c .face{position:relative;z-index:1}
+.st-neon .nom{text-shadow:none!important;color:#fff!important;background:color-mix(in srgb,var(--a) 22%,#0a0608)!important}
+.st-neon .cout{text-shadow:none!important}
+.k7 .txt,.k7 .type,.k7 .pied{z-index:2}
 @keyframes eclat{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.3);opacity:.5}}
 .ck-msg{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.7)}
 </style>
@@ -422,9 +432,8 @@ $("ck-ed").addEventListener("input", (e) => { const el = e.target; if (!el.datas
 $("ck-ed").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
 $("ck-ed").addEventListener("click", (e) => { if (e.target.closest(".art")) feuille(); });
 function feuille() {
-  const v = DECKS[deck].cartes[edI][1];
-  $("ck-feuil").innerHTML = `<div class="ck-fc"><div class="ck-fh"><b>Changer l'image</b><button type="button" class="ck-b" data-ferme="1">FERMER</button></div><label class="ck-go" style="display:flex;justify-content:center;margin:0 0 12px">DEPUIS TON APPAREIL<input type="file" accept="image/*" id="ck-up" hidden></label><p class="ck-q" style="margin:0 0 8px">Les images de ta Station</p><div class="ck-igr">${IMAGES.map((f) => `<button type="button" class="ck-ig ${v === f ? "on" : ""}" data-img="${f}" style="background-image:url(${I(f)})" aria-label="Image"></button>`).join("")}</div></div>`;
-  $("ck-feuil").classList.add("on");
+  const c = DECKS[deck].cartes[edI];
+  window.choixImage({ titre: c[0] || "Image de la carte", actuelle: c[1], onChoix: (v) => { if (!v) return; c[1] = v; editeur(); } });
 }
 $("ck-feuil").addEventListener("click", (e) => { if (e.target === $("ck-feuil") || e.target.closest("[data-ferme]")) return $("ck-feuil").classList.remove("on"); const b = e.target.closest("[data-img]"); if (!b) return; DECKS[deck].cartes[edI][1] = b.dataset.img; $("ck-feuil").classList.remove("on"); editeur(); });
 $("ck-feuil").addEventListener("change", (e) => { if (e.target.id !== "ck-up") return; const f = e.target.files[0]; if (!f || !/^image\//.test(f.type) || f.size > 15e6) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); DECKS[deck].cartes[edI][1] = c.toDataURL("image/jpeg", .85); $("ck-feuil").classList.remove("on"); editeur(); }; im.src = r.result; }; r.readAsDataURL(f); });
