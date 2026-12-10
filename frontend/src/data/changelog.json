@@ -1,6 +1,24 @@
 {
-  "version": "1.28.0",
+  "version": "1.29.0",
   "patches": [
+    {
+      "v": "1.29.0",
+      "date": "10 décembre 2026",
+      "title": "Une quête accomplie qui marque, et les cinématiques dans la tour",
+      "groups": {
+        "Nouveau": [
+          "« Quête accomplie » refait aux couleurs du Nexus : l'écran s'éclaire, le sceau des Sentinelles (Bunny au pinceau) frappe, « QUÊTE ACCOMPLIE » arrive sur deux lignes, le titre de la quête s'écrit lettre par lettre, puis la récompense arrive comme une fiche à code-barres."
+        ],
+        "Changé": [
+          "Plus d'or dans les quêtes : « Quête acceptée » et « Quête accomplie » prennent la couleur de ta Station, avec coins coupés, repères et polices du Nexus.",
+          "Dans la tour, la page Cinématiques prend les couleurs et les polices de la tour (plus de bleu, plus de sélecteur de thème).",
+          "Les deux animations de quête sont maintenant dans la page Cinématiques, en tête des « moments », comme les autres cartes."
+        ],
+        "Corrigé": [
+          "Sur téléphone, « QUÊTE ACCOMPLIE » n'est plus coupé : le titre passe à la ligne et la fenêtre défile si l'écran est petit."
+        ]
+      }
+    },
     {
       "v": "1.28.0",
       "date": "10 décembre 2026",

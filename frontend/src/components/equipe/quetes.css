@@ -166,3 +166,54 @@
 @media (prefers-reduced-motion:reduce){.qbf,.qbf *{animation:none!important}}
 .qbf{background:radial-gradient(ellipse at 50% 42%,rgba(24,16,4,.86),rgba(0,0,0,.93))}
 @media (max-width:560px){.qbf-k{font-size:clamp(24px,7.6vw,34px);letter-spacing:.08em;white-space:nowrap}@keyframes qbfTitre{from{opacity:0;letter-spacing:.3em;transform:scale(1.1)}to{opacity:1;letter-spacing:.08em;transform:none}}}
+
+/* 1.29 — « Quête accomplie » aux couleurs du Nexus : la couleur du thème (pas d'or), coins coupés, HUD, code-barres, grain.
+   Le sceau des Sentinelles frappe, le titre s'écrit, la récompense arrive comme une fiche. */
+.qbx{--qa:var(--brand,#e2453a);--qi:#f1ebe0;--qm:rgba(241,235,224,.62);position:fixed;inset:0;z-index:9985;display:grid;place-items:center;padding:16px max(14px,env(safe-area-inset-right,0px)) 16px max(14px,env(safe-area-inset-left,0px));background:rgba(4,5,8,.9);overflow:hidden;animation:qbxIn .3s ease-out both;font-family:"Lexend",system-ui,sans-serif}
+.qbx-flash{position:absolute;inset:0;background:var(--qa);mix-blend-mode:screen;opacity:0;animation:qbxFlash .7s .55s ease-out both;pointer-events:none}
+.qbx-scan{position:absolute;left:0;right:0;height:22vh;top:-22vh;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--qa) 30%,transparent),transparent);animation:qbxScan 1.1s .1s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+.qbx-grain{position:absolute;inset:0;opacity:.09;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.qbx-box{position:relative;width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:22px clamp(16px,5vw,30px) 16px;text-align:center;color:var(--qi);background:linear-gradient(180deg,color-mix(in srgb,var(--qa) 10%,#0c0d11),#08090c);border:1px solid color-mix(in srgb,var(--qa) 55%,transparent);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));animation:qbxBox .5s .2s cubic-bezier(.2,.9,.2,1) both;scrollbar-width:none}
+.qbx-c{position:absolute;width:16px;height:16px;border:2px solid var(--qa);pointer-events:none}
+.qbx-c.tl{left:8px;top:8px;border-right:0;border-bottom:0}.qbx-c.tr{right:30px;top:8px;border-left:0;border-bottom:0}.qbx-c.bl{left:30px;bottom:8px;border-right:0;border-top:0}.qbx-c.br{right:8px;bottom:8px;border-left:0;border-top:0}
+.qbx-hud{display:flex;justify-content:space-between;gap:10px;font:700 9.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2em;color:var(--qm);padding:0 6px 10px;border-bottom:1px dashed color-mix(in srgb,var(--qa) 40%,transparent)}
+.qbx-hud span:last-child{color:var(--qa)}
+.qbx-sceau{position:relative;width:clamp(86px,24vw,118px);aspect-ratio:1;margin:16px auto 4px;display:grid;place-items:center;border:2px solid var(--qa);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--qa) 26%,#0c0d11),#0c0d11 70%);box-shadow:0 0 0 6px #0c0d11,0 0 0 7px color-mix(in srgb,var(--qa) 45%,transparent),0 0 40px color-mix(in srgb,var(--qa) 45%,transparent);animation:qbxSceau .55s .45s cubic-bezier(.3,1.6,.4,1) both}
+.qbx-sceau .stx-mark{width:70%;height:auto;--lg-body:#f1ebe0;--lg-inner:color-mix(in srgb,var(--qa) 55%,#f1ebe0);--lg-visor:#0c0d11;--lg-eyes:#f1ebe0;--lg-nose:var(--qa)}
+.qbx-onde{position:absolute;inset:-2px;border:2px solid var(--qa);border-radius:50%;opacity:0;animation:qbxOnde 1s .6s ease-out both}
+.qbx-onde.b{animation-delay:.8s}
+.qbx-k{margin:12px 0 6px;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.4em;font:400 clamp(22px,7.4vw,44px)/1.12 "Michroma","Lexend",sans-serif;letter-spacing:.1em;color:var(--qi);text-shadow:0 0 24px color-mix(in srgb,var(--qa) 60%,transparent)}
+.qbx-k span{display:inline-block;animation:qbxMot .5s cubic-bezier(.2,.9,.2,1) both}
+.qbx-k span:first-child{animation-delay:.75s}.qbx-k span:last-child{animation-delay:.9s;color:var(--qa)}
+.qbx-t{margin:4px auto 0;max-width:30ch;font:600 clamp(16px,4.6vw,21px)/1.3 "Lexend",sans-serif;text-wrap:balance}
+.qbx-t span{opacity:0;animation:qbxLettre .01s calc(1.15s + var(--i) * 32ms) forwards}
+.qbx-r{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:18px auto 6px;padding:12px 14px;text-align:left;background:color-mix(in srgb,var(--qa) 12%,#0c0d11);border:1px solid color-mix(in srgb,var(--qa) 60%,transparent);border-left:4px solid var(--qa);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);animation:qbxFiche .55s 1.6s cubic-bezier(.2,.9,.2,1) both}
+.qbx-r span{display:block;font:700 9.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--qa)}
+.qbx-r b{display:block;margin:3px 0 2px;font:400 clamp(16px,4.6vw,20px)/1.2 "Michroma","Lexend",sans-serif;letter-spacing:.04em;overflow-wrap:anywhere}
+.qbx-r small{font-size:12px;color:var(--qm)}
+.qbx-rb,.qbx-bc{display:flex;align-items:stretch;gap:2px;height:44px}
+.qbx-rb i,.qbx-bc i{display:block;width:calc(var(--w) * 1px);background:var(--qi);opacity:.85}
+.qbx-s{margin:10px 0 0;font-size:13px;font-style:italic;color:var(--qm);animation:qbxIn .5s 2s both}
+.qbx-s span{display:block;font:700 9px/1.4 "JetBrains Mono",monospace;font-style:normal;letter-spacing:.2em;color:var(--qa)}
+.qbx-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;animation:qbxIn .4s 2.1s both}
+.qbx-acts button{padding:12px 18px;font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#0c0d11;background:var(--qa);border:1px solid var(--qa);cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.qbx-acts button.q2{background:transparent;color:var(--qi);border-color:color-mix(in srgb,var(--qi) 40%,transparent)}
+.qbx-pied{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding-top:10px;border-top:1px dashed color-mix(in srgb,var(--qa) 40%,transparent);font:700 9px/1 "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--qm)}
+.qbx-bc{height:18px;opacity:.6}
+@keyframes qbxIn{from{opacity:0}}
+@keyframes qbxFlash{0%{opacity:0}15%{opacity:.35}100%{opacity:0}}
+@keyframes qbxScan{to{top:110vh}}
+@keyframes qbxBox{from{opacity:0;transform:scale(.94);clip-path:polygon(0 48%,100% 48%,100% 52%,0 52%)}}
+@keyframes qbxSceau{0%{opacity:0;transform:scale(2.4) rotate(-14deg)}70%{opacity:1;transform:scale(.94) rotate(2deg)}100%{transform:none}}
+@keyframes qbxOnde{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes qbxMot{from{opacity:0;transform:translateY(10px);letter-spacing:.4em;filter:blur(4px)}}
+@keyframes qbxLettre{to{opacity:1}}
+@keyframes qbxFiche{from{opacity:0;transform:translateX(-24px)}}
+@media (prefers-reduced-motion:reduce){.qbx,.qbx *{animation:none!important}.qbx-t span{opacity:1}.qbx-flash,.qbx-scan{display:none}}
+/* 1.29 — « Quête acceptée » aux couleurs du Nexus aussi : plus d'or */
+.qb{--qa:var(--brand,#e2453a);color:#f1ebe0;font-family:"Lexend",system-ui,sans-serif;background:linear-gradient(180deg,color-mix(in srgb,var(--qa) 12%,#0c0d11),#08090c)!important;border:1px solid color-mix(in srgb,var(--qa) 55%,transparent)!important;border-radius:0!important;box-shadow:0 18px 50px rgba(0,0,0,.55)!important;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.qb-line{background:linear-gradient(90deg,transparent,var(--qa),transparent)}
+.qb-k{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--qa);text-shadow:none;font-weight:700}
+.qb-t{font-family:"Michroma","Lexend",sans-serif;font-weight:400;font-size:clamp(17px,4.6vw,24px);letter-spacing:.03em;text-wrap:balance}
+.qb-r{border-color:color-mix(in srgb,var(--qa) 60%,transparent);background:color-mix(in srgb,var(--qa) 12%,transparent);border-left:3px solid var(--qa)}
+.qb-r span{color:var(--qa);font-family:"JetBrains Mono",monospace}

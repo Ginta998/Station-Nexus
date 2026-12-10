@@ -84,15 +84,32 @@ export function Cinematiques() {
   const { data, isLoading, isError } = useQuery({ queryKey: ["vision-cine"], queryFn: () => api.get("/admin/vision/cinematiques").then((r) => r.data.html), staleTime: 10 * 60 * 1000 });
   if (isLoading) return <p className="tc-muted">Chargement…</p>;
   if (isError || !data) return <p className="tc-muted">Les cinématiques n'ont pas pu être lues.</p>;
-  // les animations de la Station elle-même (hors cinématiques) : on les rejoue d'ici
-  const anim = (sorte) => window.dispatchEvent(new CustomEvent("nx-quest-banner", { detail: { sorte, titre: "Le garçon sans couleur", recompense: { type: "theme", id: "supernova" }, souvenir: sorte === "fin" ? "Un trait de crayon bleu" : undefined, essai: true } }));
-  return (<>
-    <div className="tqq-anims" data-testid="tq-anims"><b>Les animations de la Station</b>
-      <button type="button" className="tc-btn" onClick={() => anim("accepte")} data-testid="tq-anim-acc">Quête acceptée</button>
-      <button type="button" className="tc-btn pri" onClick={() => anim("fin")} data-testid="tq-anim-fin">Quête accomplie</button></div>
-    <div className="tqq-cine" data-testid="tq-cine"><iframe title="Cinématiques" srcDoc={data} allow="fullscreen" /></div>
-  </>);
+  // dans la tour, la page prend les couleurs et les polices de la tour (plus de bleu) ; les deux animations de quête y entrent, en tête des moments
+  const pal = (() => { try { const t = document.querySelector(".tc"); const cs = t && getComputedStyle(t); return { br: (cs && cs.getPropertyValue("--brand").trim()) || "#e2453a" }; } catch (_) { return { br: "#e2453a" }; } })();
+  const html = String(data) + TOUR_STYLE(pal.br) + TOUR_SCRIPT;
+  return <div className="tqq-cine" data-testid="tq-cine"><iframe title="Cinématiques" srcDoc={html} allow="fullscreen" /></div>;
 }
+
+const TOUR_STYLE = (br) => `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Lexend:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap"><style id="nx-tour-cine">
+:root,[data-th]{--bg:#0a0a0a!important;--bg2:#121212!important;--acc:${br}!important;--acc2:${br}!important;--ink:#f1ebe0!important;--ink2:rgba(241,235,224,.66)!important;--hair:rgba(241,235,224,.14)!important;--glass:#111!important;--glass2:#141414!important;--on:#0a0a0a!important;--glow:none!important;--sky:#0a0a0a!important;--fd:"Michroma","Lexend",sans-serif!important;--fb:"Lexend",system-ui,sans-serif!important;--r:2px!important}
+#thsw{display:none!important}
+.glass,.panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+h1{letter-spacing:.04em}.k,.k2{font-family:"JetBrains Mono",monospace!important}
+.seg,.seg button,.chip,.tag,.btn{border-radius:2px!important}
+.seg button.on,.btn{clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.film{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.film.nxa{--c:${br}}
+</style>`;
+
+const TOUR_SCRIPT = `<script>(()=>{try{
+const P=document.querySelector('[data-p="moments"]');if(!P)return;
+const jouer=(sorte)=>{try{parent.dispatchEvent(new parent.CustomEvent("nx-quest-banner",{detail:{sorte,titre:"Le garçon sans couleur",recompense:{type:"theme",id:"supernova"},souvenir:sorte==="fin"?"Un trait de crayon bleu":undefined,essai:true}}))}catch(e){}};
+const k=document.createElement("p");k.className="k2";k.textContent="Les quêtes · ce qui s'affiche dans la Station";
+const g=document.createElement("div");g.className="films";g.dataset.testid="tq-anims";
+[["accepte","Quête acceptée","Le bandeau qui part quand on dit oui à une fille."],["fin","Quête accomplie","Le sceau des Sentinelles, le titre, la récompense."]].forEach(([s,n,t],i)=>{const b=document.createElement("button");b.className="film nxa";b.dataset.testid="tq-anim-"+(s==="fin"?"fin":"acc");b.innerHTML='<span class="n">Q'+(i+1)+' · QUÊTE</span><b></b><small></small><span class="lire">Jouer</span>';b.querySelector("b").textContent=n;b.querySelector("small").textContent=t;b.onclick=()=>jouer(s);g.append(b)});
+P.prepend(k,g);
+}catch(e){}})();<\/script>`;
+
 
 export default function TourQuetes({ go }) {
   const qc = useQueryClient(); const nav = useNavigate(); const { setSpectator } = useApp();
