@@ -217,8 +217,8 @@
 .lv-noms{padding-top:6px;padding-bottom:6px;gap:8px}.lv-noms .lb-chip{flex-shrink:0;min-height:42px}
 .lv-sc{position:absolute;left:0;top:0;width:420px;height:594px;transform-origin:0 0;display:block}
 .lv-sc>.page{position:absolute;inset:0}
-.lv-tuile{flex-shrink:0;width:96px;display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:rgba(241,235,224,.75);text-align:left;cursor:pointer}
-.lv-tuile .lv-mini{width:86px;outline:2px solid transparent;outline-offset:3px}
+.lv-tuile{flex-shrink:0;width:92px;display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:rgba(241,235,224,.75);text-align:left;cursor:pointer}
+.lv-tuile .lv-mini{width:84px;outline:2px solid transparent;outline-offset:3px}
 .lv-tuile.petite{width:84px}.lv-tuile.petite .lv-mini{width:72px}
 .lv-tuile b{font:600 12.5px "Lexend",sans-serif;color:#f1ebe0}
 .lv-tuile small{font-size:11px;line-height:1.35;color:rgba(241,235,224,.55);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -366,6 +366,56 @@
 .mat-codex .hud .hc{animation:lvBlink 2.6s steps(1) infinite}
 .lv-feuille .mat-codex .pgc::after{animation:none}
 .lv-feuille .mat-codex .gb .gbc:not(.gbv)::before{content:"✎ IMAGE";inset:auto;right:1.4cqw;top:1.2cqh;padding:.6cqh 1.4cqw;background:rgba(0,0,0,.65);animation:none;mix-blend-mode:normal;font:700 1.5cqh "JetBrains Mono",monospace;letter-spacing:.1em;color:#fff;z-index:3}
+
+/* ===== quatre styles de plus, chacun avec sa matière ===== */
+.m-neon .hud,.m-holo .hud,.m-crt .hud,.m-atelier .hud{display:block}
+.gb .gbdisque{position:absolute;z-index:1;left:-22cqw;top:9cqh;width:78cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0b0b0d 0 3.4%,transparent 3.6%),radial-gradient(circle,transparent 0 17%,#0b0b0d 17.4%),repeating-radial-gradient(circle,#101014 0 2px,#1b1b22 2px 3px);box-shadow:0 2cqh 5cqh rgba(0,0,0,.6)}
+.gb .gbdisque i{position:absolute;inset:32%;border-radius:50%;background:var(--im) center/cover;box-shadow:0 0 0 .4cqw rgba(255,255,255,.2)}
+.gb .gbdisque::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent,rgba(255,255,255,.12) 8%,transparent 16%,transparent 50%,rgba(255,255,255,.1) 58%,transparent 66%)}
+.mat-codex .gb .gbdisque{animation:lvSpin 6s linear infinite}
+.gb .gbcarte{position:absolute;z-index:1;inset:5cqh 6cqw;background:var(--paper);border:2px solid var(--acc);border-radius:3cqw;box-shadow:0 2cqh 4cqh rgba(0,0,0,.25)}
+.gb .gbidn{display:block;margin-top:1.4cqh;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc)}
+.gb .gbidbc{position:absolute;z-index:3;left:11cqw;bottom:8cqh;height:4cqh;color:var(--ink)}
+.gb .gbno{position:absolute;z-index:3;padding:.4cqh 1.4cqw;background:var(--paper);color:var(--acc);font:700 1.8cqh "JetBrains Mono",monospace;letter-spacing:.1em}
+.gb .gbtouche{display:flex;align-items:center;gap:4cqw;padding:1.6cqh 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:2.6cqh}
+.gb .gbcap{display:inline-grid;place-items:center;min-width:8cqw;height:5.4cqh;padding:0 1.6cqw;border:2px solid var(--acc);border-radius:1.4cqw;box-shadow:0 .6cqh 0 color-mix(in srgb,var(--acc) 60%,transparent);font:700 2.4cqh "JetBrains Mono",monospace;color:var(--acc)}
+/* Néon : violet profond, cyan et rose, tout brille */
+.m-neon{--paper:#140c22;--ink:#f3ecff;--acc:#5ff2ff;--acc2:#ff4fd8;--ft:"Bebas Neue",sans-serif}
+.m-neon .pgc{background:radial-gradient(circle at 80% 10%,#3a1d5e,#140c22 60%);color:#f3ecff}
+.m-neon .gb .gbb{background:rgba(20,12,34,.95);border-left:2px solid var(--acc2)}
+.m-neon .gb .gbt1,.m-neon .gb .gbt2,.m-neon .gb .gbcit{color:#fff;text-shadow:0 0 1.4cqh var(--acc2),0 0 3cqh var(--acc2);text-transform:uppercase}
+.m-neon .gb .gbx{font-size:10cqh}
+.m-neon .gb .gbc{border-radius:2cqw;box-shadow:0 0 0 2px var(--acc),0 0 2.4cqh var(--acc)}
+.m-neon .gb .gbk{color:var(--acc)}
+/* Holo : nacre, bords irisés, cartes d'identité */
+.m-holo{--paper:#f6f4fa;--ink:#1b1a22;--acc:#7a5cff;--ft:"Michroma",sans-serif}
+.m-holo .pgc{background:linear-gradient(135deg,#eef0fb,#f8eef6 40%,#eef8f6 70%,#f6f2ea);color:#1b1a22}
+.m-holo .gb .gbb{background:rgba(246,244,250,.9)}
+.m-holo .gb .gbt1{font-size:4.8cqh;line-height:1.15;text-transform:uppercase}.m-holo .gb .gbt2{font-size:3.4cqh;text-transform:uppercase}
+.m-holo .gb .gbc{border-radius:2.4cqw;box-shadow:0 0 0 1cqw #fff,0 1cqh 3cqh rgba(60,40,120,.25)}
+.m-holo .gb .gbcarte,.m-holo .gb .gbtag,.m-holo .gb .gbnum{border:3px solid transparent;background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(100deg,#b9a6ff,#7fe0d6,#ffd58a,#ffb3c7,#b9a6ff) border-box;background-size:auto,200% 100%}
+.mat-codex.m-holo .gb .gbcarte,.mat-codex.m-holo .gb .gbtag,.mat-codex.m-holo .gb .gbnum{animation:lvHolo2 4s linear infinite}
+@keyframes lvHolo2{to{background-position:0 0,-200% 0}}
+.m-holo .hud{color:#8f84c4}
+/* Atelier : papier crème, encre, repères d'imprimeur, tirages encadrés de blanc */
+.m-atelier{--paper:#f1ece0;--ink:#1d1b18;--acc:#c8402a;--ft:"Cormorant Garamond",serif}
+.m-atelier .pgc{background:#f1ece0;color:#1d1b18}
+.m-atelier .gb .gbt1,.m-atelier .gb .gbt2,.m-atelier .gb .gbcit{font-style:italic;font-weight:600;letter-spacing:0}
+.m-atelier .gb .gbt1{font-size:8cqh;line-height:.95}.m-atelier .gb .gbx{font-size:9cqh}
+.m-atelier .gb .gbc{box-shadow:0 0 0 1.2cqw #fff,0 0 0 calc(1.2cqw + 1px) #1d1b18,0 1.4cqh 2cqh rgba(0,0,0,.15)}
+.m-atelier .hud{color:#1d1b18}.m-atelier .hud .hradar,.m-atelier .hud .hdots,.m-atelier .hud .hholo{display:none}
+.m-atelier .hud .hc{width:3cqw;height:3cqw;border-width:1px}
+/* CRT : l'écran d'une vieille console, phosphore vert, lignes */
+.m-crt{--paper:#07130d;--ink:#b8ffcf;--acc:#3dff8a;--ft:"Silkscreen",monospace}
+.m-crt .pgc{background:radial-gradient(ellipse at 50% 45%,#0d2418,#050d09 80%);color:#b8ffcf}
+.m-crt .pgc::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.m-crt .gb .gbb{background:rgba(7,19,13,.94);border:1px solid rgba(61,255,138,.35)}
+.m-crt .gb .gbt1,.m-crt .gb .gbt2,.m-crt .gb .gbcit,.m-crt .gb .gbk,.m-crt .gb .gbp{text-shadow:0 0 1cqh rgba(61,255,138,.6)}
+.m-crt .gb .gbt1{font-size:5.4cqh;line-height:1.1}.m-crt .gb .gbx{font-size:6cqh}.m-crt .gb .gbt2{font-size:3.6cqh}.m-crt .gb .gbcit{font-size:3.6cqh;line-height:1.3}
+.m-crt .gb .gbc{border:1cqw solid #0d2418;outline:1px solid var(--acc);image-rendering:pixelated;filter:saturate(.8) contrast(1.1)}
+.m-crt .gb .gbtag,.m-crt .gb .gbnum{font-size:5.4cqh}
+@keyframes lvFlick{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.82}94%{opacity:1}}
+.mat-codex.m-crt .pgc{animation:lvFlick 4s infinite}
 </style>
 <div class="lb-top"><button type="button" class="lb-b" id="lb-ret">‹ PROTOTYPES</button><span class="lb-titre">P04 · LIVRETS<b id="lb-nom"></b></span></div>
 <div class="lb-scene" id="lb-scene"><div class="lb-hote" id="lb-hote"></div></div>
@@ -503,7 +553,7 @@ $("lb-dock").addEventListener("click", (e) => {
 });
 // ===== créer son livret, comme un carnet : d'abord le modèle et le style, ensuite l'édition =====
 const IMGS = ["alb-indigo.webp", "alb-dunes.webp", "alb-fantasy-3.webp", "ville-violette.webp", "ville-minuit.webp", "konett-dortoir-lune.webp", "sommet.webp", "desert.webp", "ocean-couchant.webp", "nocturne-052.webp", "nocturne-009.webp", "estampe-006.webp", "up-66e60c16.webp", "up-8e7ec7a8.webp", "up-970b82b4.webp", "art-cr1.webp", "up-d89739ed.webp", "up-e69b5a43.webp", "up-63e7b8a7.webp", "up-907dc8f1.webp", "up-390f5014.webp", "s-sayuri-tesla.png", "s-rei-tesla.png", "s-elise-maren.png", "s-ines-kjoran.png", "s-mina-akami.png"];
-const GABS = { affiche: "Affiche", ecran: "Écran", citation: "Citation", dos: "Dos du livret", couv: "Couverture", texte: "Texte et image", perso: "Personnage", pleine: "Pleine page", planche: "Planche", liste: "Liste", fiche: "Fiche technique", fin: "Dernière page" };
+const GABS = { vinyle: "Vinyle et titres", identite: "Carte d'identité", galerie: "Galerie", manette: "Commandes", affiche: "Affiche", ecran: "Écran", citation: "Citation", dos: "Dos du livret", couv: "Couverture", texte: "Texte et image", perso: "Personnage", pleine: "Pleine page", planche: "Planche", liste: "Liste", fiche: "Fiche technique", fin: "Dernière page" };
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const srcImg = (v) => (!v ? "" : v.startsWith("data:") ? v : img(v));
 function gab(pg, ed) {
@@ -529,6 +579,10 @@ function corps(pg, ed) {
     case "affiche": return `<div class="gb g-affiche">${im("a", "left:5cqw;right:5cqw;top:5cqh;height:54%")}<span class="gbtag">${tx("num", "", "08")}<small>${tx("numl", "", "NUMÉRO")}</small></span><div class="gbb" style="left:0;right:0;top:61%;bottom:11cqh;padding-top:1.4cqh">${tx("k", "gbk", "CE QUE C'EST")}${tx("titre", "gbt1 gbx", "Titre")}${tx("sous", "gbp", "Sous-titre")}</div><div class="gbb gbpied" style="left:0;right:0;bottom:0;height:11cqh">${tx("c1", "gbchip", "TAG")}${tx("c2", "gbchip", "TAG")}<span class="bc">${"<i></i>".repeat(22)}</span></div></div>`;
     case "ecran": return `<div class="gb g-ecran">${im("a", "left:5cqw;top:4cqh;width:53cqw;height:53%")}<div class="gbb" style="right:0;top:2cqh;width:40cqw;height:56%;padding:2cqh 4cqw 2cqh 3cqw">${tx("k", "gbk", "DONNÉES")}<div class="gbnum">${tx("num", "", "08")}${tx("numl", "gbnl", "LIBELLÉ")}</div>${[1, 2, 3].map((n) => `<div class="gbmini">${tx("l" + n, "gbk", "LIBELLÉ")}${tx("v" + n, "", "Valeur")}</div>`).join("")}</div><div class="gbb" style="left:0;right:0;bottom:0;height:39%">${tx("titre", "gbt2", "Titre")}${tx("p", "gbp", "Ton texte.")}</div></div>`;
     case "citation": return `<div class="gb g-cit"><div class="gbb" style="left:0;right:0;top:0;height:60%;padding:7cqh 8cqw;display:flex;flex-direction:column;justify-content:center"><span class="gbguil">“</span>${tx("q", "gbcit", "Une phrase forte.")}${tx("sig", "gbk", "— QUI L'A DITE")}</div>${im("a", "left:0;right:0;bottom:0;height:40%")}</div>`;
+    case "vinyle": return `<div class="gb g-vinyle"><div class="gbdisque" style="--im:url(${srcImg(M.a || "")})"><i></i></div>${ed ? im("a", "left:4cqw;top:30%;width:26cqw;height:18%;z-index:4") : ""}<div class="gbb" style="right:0;top:4cqh;width:56cqw;bottom:4cqh;padding:3cqh 5cqw">${tx("k", "gbk", "LES TITRES")}${tx("titre", "gbt2", "Tracklist")}${Array.from({ length: T.n || 6 }, (_, i) => `<div class="gbl gbn"><b>${String(i + 1).padStart(2, "0")}</b>${tx("l" + (i + 1), "", "Titre")}${tx("v" + (i + 1), "gbd", "")}</div>`).join("")}</div></div>`;
+    case "identite": return `<div class="gb g-id"><div class="gbcarte"></div>${im("a", "left:11cqw;top:13cqh;width:40cqw;height:42%")}<div class="gbb" style="left:54cqw;right:10cqw;top:12cqh;height:44%;padding:0;background:transparent">${tx("k", "gbk", "RÔLE")}${tx("titre", "gbt2", "Son nom")}<span class="gbidn">ID · ${tx("num", "", "0001")}</span></div><div class="gbb" style="left:11cqw;right:10cqw;top:58%;bottom:13cqh;padding:0;background:transparent">${tx("p", "gbp", "Son histoire, en deux phrases.")}${tx("q", "gbq", "Une phrase à lui.")}</div><span class="bc gbidbc">${"<i></i>".repeat(24)}</span></div>`;
+    case "galerie": return `<div class="gb g-gal">${im("a", "left:6cqw;top:5cqh;width:52cqw;height:45%")}${im("b", "right:6cqw;top:5cqh;width:30cqw;height:21.5%")}${im("c", "right:6cqw;top:calc(5cqh + 23.5%);width:30cqw;height:21.5%")}${im("d", "left:6cqw;right:6cqw;top:calc(5cqh + 47%);height:24%")}${["01", "02", "03", "04"].map((n, i) => `<span class="gbno" style="${["left:7cqw;top:6cqh", "right:7cqw;top:6cqh", "right:7cqw;top:calc(6cqh + 23.5%)", "left:7cqw;top:calc(6cqh + 47%)"][i]}">${n}</span>`).join("")}<div class="gbb" style="left:0;right:0;bottom:0;height:20%;padding-top:2cqh">${tx("titre", "gbt2", "Titre de la série")}${tx("p", "gbp", "Une ligne sur ces images.")}</div></div>`;
+    case "manette": return `<div class="gb g-man"><div class="gbb" style="inset:5cqh 5cqw;padding:4cqh 5cqw">${tx("k", "gbk", "LES COMMANDES")}${tx("titre", "gbt2", "Comment jouer")}${Array.from({ length: T.n || 5 }, (_, i) => `<div class="gbtouche">${tx("l" + (i + 1), "gbcap", "A")}${tx("v" + (i + 1), "", "Action")}</div>`).join("")}</div></div>`;
     case "pdf": return `<div class="gb"><div class="gbpdf" style="background-image:url(${pg.src})"></div></div>`;
   }
   return "";
@@ -536,14 +590,14 @@ function corps(pg, ed) {
 // les modèles : un genre de livret, déjà écrit et illustré ; tu remplaces par les tiens
 const P = (g, t, im = {}) => ({ g, t, im });
 const MODS = {
-  album: { nom: "Livret d'album", dit: "Le mot de l'artiste, les titres, l'histoire de chaque morceau, les crédits.", style: "indie", pages: [
-    P("couv", { k: "ALBUM · 2026", titre: "Le nom de ton album", sous: "Ton nom d'artiste" }, { a: "alb-indigo.webp" }),
-    P("texte", { k: "LE MOT DE L'ARTISTE", titre: "Pourquoi cet album", p: "Raconte en trois phrases d'où vient cet album, ce que tu voulais faire ressentir, et à qui tu le dédies." }, { a: "ville-violette.webp" }),
-    P("liste", { k: "LES TITRES", titre: "Tracklist", n: 6, l1: "Titre du premier morceau", v1: "3:12", l2: "Deuxième morceau", v2: "2:48", l3: "Troisième morceau", v3: "4:05", l4: "Quatrième morceau", v4: "3:30", l5: "Cinquième morceau", v5: "2:59", l6: "Le dernier, celui qui ferme", v6: "5:10" }),
-    P("texte", { k: "TITRE 01", titre: "Titre du premier morceau", p: "L'histoire du morceau : où tu l'as écrit, ce qu'il raconte, le son que tu cherchais." }, { a: "ville-minuit.webp" }),
+  album: { nom: "Livret d'album", style: "neon", mat: "mat-codex", pages: [
+    P("affiche", { num: "07", numl: "TITRES", k: "ALBUM · 2026", titre: "Le nom de ton album", sous: "Ton nom d'artiste", c1: "VINYLE", c2: "NUMÉRIQUE" }, { a: "alb-indigo.webp" }),
+    P("citation", { q: "Je l'ai écrit la nuit, fenêtre ouverte.", sig: "— LE MOT DE L'ARTISTE" }, { a: "ville-violette.webp" }),
+    P("vinyle", { k: "LES TITRES", titre: "Tracklist", n: 6, l1: "Premier morceau", v1: "3:12", l2: "Deuxième", v2: "2:48", l3: "Troisième", v3: "4:05", l4: "Quatrième", v4: "3:30", l5: "Cinquième", v5: "2:59", l6: "Le dernier", v6: "5:10" }, { a: "alb-indigo.webp" }),
+    P("ecran", { k: "TITRE 01", num: "3:12", numl: "DURÉE", l1: "TEMPO", v1: "84 BPM", l2: "ÉCRIT", v2: "Une nuit d'août", l3: "AVEC", v3: "Personne", titre: "Premier morceau", p: "L'histoire du morceau : où tu l'as écrit, ce qu'il raconte." }, { a: "ville-minuit.webp" }),
     P("pleine", { p: "Une photo de studio, ou la pochette en grand." }, { a: "konett-dortoir-lune.webp" }),
-    P("fin", { k: "MERCI", titre: "Crédits", p: "Écrit et composé par …\nMixé par …\nPochette : …\nMerci à …" }),
-    P("dos", { k: "L'ALBUM", titre: "Six titres pour la nuit", p: "Une phrase qui donne envie d'écouter l'album, comme au dos d'un disque.", m: "© 2026 · TON LABEL" }, { a: "ville-minuit.webp", b: "konett-dortoir-lune.webp" })] },
+    P("fin", { k: "MERCI", titre: "Crédits", p: "Écrit et composé par …\nMixé par …\nPochette : …" }),
+    P("dos", { k: "L'ALBUM", titre: "Sept titres pour la nuit", p: "Une phrase qui donne envie d'écouter, comme au dos d'un disque.", m: "© 2026 · TON LABEL" }, { a: "ville-minuit.webp", b: "konett-dortoir-lune.webp" })] },
   dossier: { nom: "Dossier de présentation", style: "terminal", mat: "", pages: [
     P("affiche", { num: "01", numl: "DOSSIER", k: "DOSSIER DE PRÉSENTATION", titre: "Le nom du projet", sous: "Une phrase qui donne envie d'en savoir plus.", c1: "SÉRIE", c2: "2026" }, { a: "up-66e60c16.webp" }),
     P("ecran", { k: "LE PROJET", num: "12", numl: "ÉPISODES", l1: "FORMAT", v1: "Vertical, 3 min", l2: "PUBLIC", v2: "15-35 ans", l3: "SORTIE", v3: "Printemps", titre: "En quelques mots", p: "De quoi parle le projet, pour qui, et pourquoi maintenant." }, { a: "ville-minuit.webp" }),
@@ -551,26 +605,26 @@ const MODS = {
     P("planche", { p: "L'univers du projet, en trois images." }, { a: "nocturne-052.webp", b: "up-8e7ec7a8.webp", c: "konett-dortoir-lune.webp" }),
     P("perso", { k: "L'ÉQUIPE", titre: "Ton nom", p: "Ton rôle dans le projet, et ton parcours en deux phrases.", q: "Pourquoi tu fais ce projet." }, { a: "up-8e7ec7a8.webp" }),
     P("fin", { k: "CONTACT", titre: "Nous écrire", p: "Ton e-mail\nTon site\nTa Station" })] },
-  persos: { nom: "Fiches personnages", dit: "Une page par personnage : son portrait, son nom, son histoire.", style: "gardiennes", pages: [
-    P("couv", { k: "LES PERSONNAGES", titre: "Le nom de ton univers", sous: "Ceux qui le font vivre" }, { a: "s-sayuri-tesla.png" }),
-    P("perso", { k: "LA GARDIENNE", titre: "Son nom", p: "D'où elle vient, ce qu'elle protège, et ce qu'elle a perdu pour ça.", q: "Je dis bonjour d'abord. Je vérifie le reste ensuite." }, { a: "s-sayuri-tesla.png" }),
-    P("perso", { k: "L'APPRENTIE", titre: "Son nom", p: "Ce qu'elle veut prouver, et à qui.", q: "Encore cinq minutes, et ça marche." }, { a: "s-rei-tesla.png" }),
-    P("perso", { k: "LA RIVALE", titre: "Son nom", p: "Pourquoi elle se dresse sur la route des autres.", q: "Viens, viens, viens." }, { a: "s-mina-akami.png" }),
+  persos: { nom: "Fiches personnages", style: "holo", mat: "mat-codex", pages: [
+    P("affiche", { num: "03", numl: "PERSONNAGES", k: "LES PERSONNAGES", titre: "Le nom de ton univers", sous: "Ceux qui le font vivre.", c1: "FICHES", c2: "2026" }, { a: "s-sayuri-tesla.png" }),
+    P("identite", { k: "LA GARDIENNE", titre: "Son nom", num: "0001", p: "D'où elle vient, ce qu'elle protège, et ce qu'elle a perdu pour ça.", q: "Je dis bonjour d'abord. Je vérifie ensuite." }, { a: "s-sayuri-tesla.png" }),
+    P("identite", { k: "L'APPRENTIE", titre: "Son nom", num: "0002", p: "Ce qu'elle veut prouver, et à qui.", q: "Encore cinq minutes, et ça marche." }, { a: "s-rei-tesla.png" }),
+    P("identite", { k: "LA RIVALE", titre: "Son nom", num: "0003", p: "Pourquoi elle se dresse sur la route des autres.", q: "Viens, viens, viens." }, { a: "s-mina-akami.png" }),
     P("fin", { k: "MERCI", titre: "Crédits", p: "Personnages : …\nIllustrations : …" })] },
-  artbook: { nom: "Artbook", dit: "Tes images en grand, avec quelques mots pour chacune.", style: "power", pages: [
-    P("couv", { k: "ARTBOOK", titre: "Le nom de ton artbook", sous: "Dessins, décors et recherches" }, { a: "alb-fantasy-3.webp" }),
-    P("texte", { k: "AVANT-PROPOS", titre: "D'où viennent ces images", p: "Quelques lignes sur ta façon de dessiner, tes outils, et ce que tu cherches." }, { a: "sommet.webp" }),
-    P("pleine", { p: "Le titre de l'image, l'année, et une phrase sur elle." }, { a: "desert.webp" }),
-    P("planche", { p: "Recherches : trois versions du même décor." }, { a: "ville-violette.webp", b: "ville-minuit.webp", c: "konett-dortoir-lune.webp" }),
-    P("pleine", { p: "Une autre image, une autre phrase." }, { a: "ocean-couchant.webp" }),
+  artbook: { nom: "Artbook", style: "atelier", mat: "", pages: [
+    P("affiche", { num: "24", numl: "PLANCHES", k: "ARTBOOK", titre: "Le nom de ton artbook", sous: "Dessins, décors et recherches.", c1: "DÉCORS", c2: "2026" }, { a: "alb-fantasy-3.webp" }),
+    P("galerie", { titre: "Les villes", p: "Quatre versions de la même rue, du jour à la nuit." }, { a: "ville-violette.webp", b: "ville-nuit.webp", c: "ville-minuit.webp", d: "nuages-rose.webp" }),
+    P("pleine", { p: "« Le sommet », 2026. La première image de la série." }, { a: "sommet.webp" }),
+    P("citation", { q: "Je dessine les lieux avant les gens.", sig: "— L'ARTISTE" }, { a: "foret-peinte.webp" }),
+    P("galerie", { titre: "La mer", p: "Recherches de lumière, du couchant à la nuit." }, { a: "ocean-couchant.webp", b: "ocean-falaises.webp", c: "ocean-plage-nuit.webp", d: "desert.webp" }),
     P("fin", { k: "MERCI", titre: "Crédits", p: "Images : …\nTextes : …" })] },
-  jeu: { nom: "Livret de jeu", dit: "Comme le manuel d'un jeu : les commandes, les personnages, les astuces, et l'histoire au dos.", style: "arcade", pages: [
-    P("couv", { k: "MANUEL DE JEU", titre: "Le nom de ton jeu", sous: "1 ou 2 joueurs" }, { a: "ville-violette.webp" }),
-    P("liste", { k: "LES COMMANDES", titre: "Comment jouer", n: 5, l1: "Sauter", v1: "A", l2: "Attaquer", v2: "B", l3: "Courir", v3: "Maintenir B", l4: "Pause", v4: "Start", l5: "Carte", v5: "Select" }),
-    P("perso", { k: "PERSONNAGE", titre: "Le héros", p: "Ce qu'il sait faire, et ce qui le rend unique.", q: "Sa réplique quand il gagne." }, { a: "s-mina-akami.png" }),
-    P("perso", { k: "PERSONNAGE", titre: "Le rival", p: "Pourquoi il te barre la route.", q: "Sa réplique quand tu perds." }, { a: "s-rei-tesla.png" }),
-    P("fiche", { k: "ASTUCES", titre: "Bon à savoir", l1: "VIES", v1: "Trois au départ", l2: "SAUVEGARDE", v2: "À chaque niveau", l3: "SECRET", v3: "Regarde derrière la cascade", l4: "NIVEAUX", v4: "Quatre", l5: "OÙ JOUER", v5: "Dans la Station" }),
-    P("dos", { k: "L'HISTOIRE", titre: "La ville s'est éteinte.", p: "Le début de l'histoire en quatre phrases : ce qui est arrivé, qui tu incarnes, et ce qu'il faut sauver.", m: "1-2 JOUEURS · PEGI 7" }, { a: "sommet.webp", b: "desert.webp" })] },
+  jeu: { nom: "Livret de jeu", style: "crt", mat: "mat-codex", pages: [
+    P("affiche", { num: "1-2", numl: "JOUEURS", k: "MANUEL DE JEU", titre: "Le nom de ton jeu", sous: "Une aventure en quatre niveaux.", c1: "PLATES-FORMES", c2: "PIXEL" }, { a: "ville-violette.webp" }),
+    P("manette", { k: "LES COMMANDES", titre: "Comment jouer", n: 5, l1: "A", v1: "Sauter", l2: "B", v2: "Attaquer", l3: "B+", v3: "Courir", l4: "▶", v4: "Pause", l5: "◀", v5: "La carte" }),
+    P("ecran", { k: "PERSONNAGE", num: "01", numl: "LE HÉROS", l1: "VITESSE", v1: "Très rapide", l2: "FORCE", v2: "Moyenne", l3: "SPÉCIAL", v3: "Double saut", titre: "Le héros", p: "Ce qu'il sait faire, et ce qui le rend unique." }, { a: "s-mina-akami.png" }),
+    P("ecran", { k: "PERSONNAGE", num: "02", numl: "LE RIVAL", l1: "VITESSE", v1: "Moyenne", l2: "FORCE", v2: "Énorme", l3: "SPÉCIAL", v3: "Charge", titre: "Le rival", p: "Pourquoi il te barre la route." }, { a: "s-rei-tesla.png" }),
+    P("fiche", { k: "ASTUCES", titre: "Bon à savoir", l1: "VIES", v1: "Trois au départ", l2: "SAUVEGARDE", v2: "À chaque niveau", l3: "SECRET", v3: "Derrière la cascade", l4: "NIVEAUX", v4: "Quatre", l5: "OÙ JOUER", v5: "Dans la Station" }),
+    P("dos", { k: "L'HISTOIRE", titre: "La ville s'est éteinte.", p: "Ce qui est arrivé, qui tu incarnes, et ce qu'il faut sauver.", m: "1-2 JOUEURS · PEGI 7" }, { a: "sommet.webp", b: "desert.webp" })] },
   magazine: { nom: "Magazine", style: "interface", mat: "mat-codex", pages: [
     P("affiche", { num: "08", numl: "N° DÉCEMBRE", k: "LE MAGAZINE DE LA STATION", titre: "Le nom du magazine", sous: "Au sommaire : ta nouvelle série, une interview, les sorties.", c1: "SÉRIE", c2: "INTERVIEW" }, { a: "art-cr1.webp" }),
     P("ecran", { k: "SÉRIE · CHAPITRE 1", num: "52", numl: "PAGES", l1: "AUTEUR", v1: "Ton nom", l2: "GENRE", v2: "Science-fiction", l3: "RYTHME", v3: "Chaque dimanche", titre: "La nouvelle série", p: "Ce qu'elle raconte, en deux phrases qui donnent envie." }, { a: "up-d89739ed.webp" }),
@@ -587,7 +641,7 @@ const MODS = {
     P("fin", { k: "MERCI", titre: "Crédits", p: "Mise en scène : …\nProduction : …" })] },
   pdf: { nom: "Importer un PDF", dit: "Tu as déjà un document : chaque page du PDF devient une page du livret.", style: "codex", pages: [] },
 };
-const STYLE_NOMS = { interface: "Interface", terminal: "Terminal", signal: "Signal", codex: "Codex", gardiennes: "Diagonale", power: "Power-up", indie: "Indie", encre: "Encre", arcade: "Arcade", orbite: "Orbite", heros: "Héros", manga: "Manga", estampe: "Estampe" };
+const STYLE_NOMS = { neon: "Néon", holo: "Holo", atelier: "Atelier", crt: "CRT", interface: "Interface", terminal: "Terminal", signal: "Signal", codex: "Codex", gardiennes: "Diagonale", power: "Power-up", indie: "Indie", encre: "Encre", arcade: "Arcade", orbite: "Orbite", heros: "Héros", manga: "Manga", estampe: "Estampe" };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const MES = [{ mod: "album", style: "indie", papier: "pap-grain", pages: clone(MODS.album.pages) }];
 MES[0].pages[0].t.titre = "Indigo Dream"; MES[0].pages[0].t.sous = "Purple Cat";
@@ -632,14 +686,14 @@ function wiz() {
     : `<div class="lv-car" id="lv-car">${vis.pages.map((pg) => `<div class="lv-pv">${boite(vis, pg, false)}</div>`).join("")}</div>`;
   // les choix de l'étape, en une rangée
   const O2 = $("lv-wopts");
-  if (W.nouveau && et === 0) O2.innerHTML = `<div class="lv-rang lv-noms">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="lb-chip ${W.mod === k ? "on" : ""}" data-mod2="${k}">${m.nom}</button>`).join("")}</div>`;
-  if ((W.nouveau && et === 1) || (!W.nouveau && et === 0)) O2.innerHTML = `<div class="lv-rang lv-noms">${Object.keys(STYLE_NOMS).map((k) => `<button type="button" class="lb-chip ${W.style === k ? "on" : ""}" data-sty="${k}">${STYLE_NOMS[k]}</button>`).join("")}</div><div class="lv-rang lv-noms"><button type="button" class="lb-chip ${W.mat ? "" : "on"}" data-mat="">Papier</button><button type="button" class="lb-chip ${W.mat ? "on" : ""}" data-mat="mat-codex">Codex vivant</button></div>`;
+  if (W.nouveau && et === 0) O2.innerHTML = `<div class="lv-rang">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="lv-tuile ${W.mod === k ? "on" : ""}" data-mod2="${k}">${k === "pdf" ? `<span class="lv-mini lv-pdfi">PDF</span>` : mini({ style: m.style, papier: "pap-grain", mat: m.mat || "" }, m.pages[0])}<b>${m.nom}</b></button>`).join("")}</div>`;
+  if ((W.nouveau && et === 1) || (!W.nouveau && et === 0)) O2.innerHTML = `<div class="lv-rang">${Object.keys(STYLE_NOMS).map((k) => `<button type="button" class="lv-tuile petite ${W.style === k ? "on" : ""}" data-sty="${k}">${mini({ style: k, papier: W.papier, mat: W.mat }, vis.pages[0])}<b>${STYLE_NOMS[k]}</b></button>`).join("")}</div><div class="lv-rang lv-noms"><button type="button" class="lb-chip ${W.mat ? "" : "on"}" data-mat="">Papier</button><button type="button" class="lb-chip ${W.mat ? "on" : ""}" data-mat="mat-codex">Codex vivant</button></div>`;
   if (!W.nouveau && et === 1) O2.innerHTML = `<p class="lv-q">Quel papier ?</p><div class="lv-rang">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">${l}</button>`).join("")}</div>`;
   if (W.nouveau && et === 2) O2.innerHTML = `<p class="lv-q">Comment s'appelle-t-il ? Tu pourras tout réécrire ensuite.</p><div class="lv-rang" style="flex-wrap:wrap"><input class="lv-in" id="lv-titre" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.titre || "Titre")}" value="${esc(W.titre)}" aria-label="Titre"><input class="lv-in" id="lv-auteur" maxlength="40" placeholder="${esc(MODS[W.mod].pages[0]?.t?.sous || "Sous-titre")}" value="${esc(W.auteur)}" aria-label="Sous-titre"></div><div class="lv-rang" style="margin-top:6px">${PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${W.papier === k ? "on" : ""}" data-pap2="${k}">Papier ${l.toLowerCase()}</button>`).join("")}</div>`;
   requestAnimationFrame(() => { const z = $("lv-wprev"), pv = z.querySelectorAll(".lv-pv"); if (!pv.length) return; const H = z.clientHeight - 40; let h = Math.min(H, 560), w = h * 420 / 594; if (w > z.clientWidth * .8) { w = z.clientWidth * .8; h = w * 594 / 420; } pv.forEach((e) => { e.style.width = w + "px"; e.style.height = h + "px"; }); ech(z); const car = $("lv-car"); if (car) { car.style.paddingInline = Math.max(12, (z.clientWidth - w) / 2) + "px"; car.scrollLeft = W.scroll || 0; car.onscroll = () => (W.scroll = car.scrollLeft); } });
   const dern = et === n - 1;
   $("lv-wfoot").innerHTML = pdf ? `<button type="button" class="lv-btn creux" data-rec="1">${et ? "RETOUR" : "ANNULER"}</button>` : `<button type="button" class="lv-btn creux" data-rec="1">${et ? "RETOUR" : "ANNULER"}</button><button type="button" class="lv-btn" data-av="1">${dern ? (W.nouveau ? "CRÉER LE LIVRET ✓" : "ENREGISTRER ✓") : "SUIVANT : " + (W.nouveau ? ETAPES[et + 1] : "Papier").toUpperCase()}</button>`;
-  const on = O2.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+  ech(O2); const on = O2.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
 }
 $("lv-wiz").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;

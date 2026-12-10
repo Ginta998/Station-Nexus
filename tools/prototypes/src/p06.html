@@ -1,0 +1,259 @@
+<section id="p06" class="vue" aria-label="P06 · Le lecteur d'album">
+<style>
+#p06{--alb-a:#c58bff;--alb-i:#f4efe6;--alb-m:rgba(244,239,230,.68);--alb-h:rgba(244,239,230,.14);position:fixed;inset:0;background:#07080b;color:#f4efe6;overflow:hidden}
+#p06.on{display:block}
+/* Le lecteur d'album : aux couleurs du monde de l'œuvre (--alb-a), coins coupés, repères, mono pour les étiquettes */
+.alb{--alb-a:var(--brand,#e2453a);--alb-i:#f4efe6;--alb-m:rgba(244,239,230,.68);--alb-h:rgba(244,239,230,.14);position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#07080b;color:var(--alb-i);font-family:var(--font-body,"Lexend",system-ui,sans-serif);animation:albIn .35s ease-out both;overflow:hidden}
+.alb-fond{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(60px) saturate(1.3);opacity:.35;pointer-events:none}
+.alb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,11,.35),#07080b 85%);pointer-events:none}
+.alb-x{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:44px;height:44px;display:grid;place-items:center;font-size:22px;color:var(--alb-i);background:rgba(0,0,0,.45);border:1px solid var(--alb-h);cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.alb-in{position:relative;z-index:2;flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:clamp(18px,4vw,48px);padding:calc(26px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 16px max(20px,env(safe-area-inset-left,0px));max-width:1180px;width:100%;margin:0 auto;overflow:auto}
+.alb-platine{display:flex;flex-direction:column;gap:8px;min-width:0}
+.alb-poch{position:relative;width:min(100%,340px);aspect-ratio:1;margin:6px 0 10px}
+.alb-cov{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#111;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px var(--alb-h);overflow:hidden}
+.alb-cov img{width:100%;height:100%;object-fit:cover}.alb-cov b{font-size:110px;color:var(--alb-a)}
+.alb-disque{position:absolute;z-index:1;top:3%;left:3%;width:94%;height:94%;border-radius:50%;background:repeating-radial-gradient(circle,#0b0b0d 0 2px,#17171b 2px 3px);box-shadow:0 10px 30px rgba(0,0,0,.6);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.alb-disque i{position:absolute;inset:34%;border-radius:50%;background:var(--alb-a) center/cover;box-shadow:0 0 0 3px #0b0b0d}
+.alb-disque i::after{content:"";position:absolute;inset:44%;border-radius:50%;background:#07080b}
+.alb.joue .alb-disque{transform:translateX(30%)}.alb.joue .alb-disque i{animation:albTourne 1.8s linear infinite}
+.alb-k{margin:0;font:700 11px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.18em;color:var(--alb-a)}
+.alb-t{margin:0;font:700 clamp(26px,4.4vw,40px)/1.05 var(--font-display,"Michroma","Lexend",sans-serif);letter-spacing:.01em;text-wrap:balance;overflow-wrap:anywhere}
+.alb-s{margin:0;color:var(--alb-m);font-size:15px;line-height:1.5}
+.alb-buy{margin-top:10px;padding:14px;border:1px solid color-mix(in srgb,var(--alb-a) 55%,transparent);background:color-mix(in srgb,var(--alb-a) 12%,rgba(0,0,0,.4));clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.alb-buy p,.alb-fin p{margin:0 0 10px;font-size:14px;line-height:1.45}
+.alb-buy-r{display:flex;flex-wrap:wrap;gap:8px}
+.alb-b{min-height:44px;padding:10px 16px;font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--alb-i);background:transparent;border:1px solid rgba(244,239,230,.45);cursor:pointer;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+.alb-b.pri{background:var(--alb-a);border-color:var(--alb-a);color:#0b0b0d}
+.alb-b:disabled,.alb-prix:disabled{opacity:.55;cursor:wait}
+.alb-droite{display:flex;flex-direction:column;min-width:0;min-height:0}
+.alb-tabs{display:flex;gap:2px;border-bottom:1px solid var(--alb-h);overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.alb-tabs button{padding:12px 14px;font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--alb-m);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.alb-tabs button.on{color:var(--alb-i);border-bottom-color:var(--alb-a)}
+.alb-liste{list-style:none;margin:8px 0 0;padding:0}
+.alb-liste li{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(244,239,230,.07)}
+.alb-l{flex:1;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 6px;text-align:left;color:inherit;background:none;border:0;cursor:pointer;font:inherit}
+.alb-l:disabled{cursor:default;opacity:.55}
+.alb-l:hover:not(:disabled){background:rgba(244,239,230,.05)}
+.alb-l .n{font:700 13px "JetBrains Mono",monospace;color:var(--alb-m);text-align:center}
+.alb-l .ti b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alb-l .ti small{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:12.5px;color:var(--alb-m)}
+.alb-l .du{font:500 13px "JetBrains Mono",monospace;color:var(--alb-m)}
+.alb-liste li.cur .ti b,.alb-liste li.cur .n{color:var(--alb-a)}
+.alb-liste li.cur{background:linear-gradient(90deg,color-mix(in srgb,var(--alb-a) 14%,transparent),transparent)}
+.alb-prix{flex-shrink:0;min-height:36px;padding:8px 12px;font:700 12px/1 "JetBrains Mono",monospace;color:#0b0b0d;background:var(--alb-a);border:0;cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.alb-eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.alb-eq b{width:3px;background:var(--alb-a);animation:albEq .8s ease-in-out infinite alternate}
+.alb-eq b:nth-child(2){animation-delay:-.3s}.alb-eq b:nth-child(3){animation-delay:-.55s}
+.alb-vide{padding:22px 6px;color:var(--alb-m);font-size:14px;display:flex;align-items:center;gap:6px}
+.alb-paroles,.alb-credits{padding:16px 4px;overflow:auto}
+.alb-paroles h3,.alb-credits h3{margin:0 0 10px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--alb-a)}
+.alb-paroles pre,.alb-credits pre{margin:0 0 18px;white-space:pre-wrap;font:400 16px/1.7 var(--font-body,"Lexend",sans-serif);color:var(--alb-i)}
+.alb-credits ul{list-style:none;margin:0 0 18px;padding:0}
+.alb-credits li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--alb-h);font-size:14px}
+.alb-credits li span{color:var(--alb-m)}
+.alb-clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:14px 0}
+.alb-clip{display:flex;flex-direction:column;gap:8px;padding:0;text-align:left;color:inherit;background:none;border:0;cursor:pointer;font:inherit}
+.alb-clip .im{position:relative;aspect-ratio:16/9;display:grid;place-items:center;background:#111;overflow:hidden;font-size:28px;color:var(--alb-m);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.alb-clip .im img{width:100%;height:100%;object-fit:cover}
+.alb-clip .im i{position:absolute;width:46px;height:46px;display:grid;place-items:center;background:var(--alb-a);color:#0b0b0d;font-size:20px}
+.alb-clip b{font-size:14px}
+.alb-barre{position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:12px max(20px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:rgba(7,8,11,.92);border-top:1px solid color-mix(in srgb,var(--alb-a) 45%,transparent)}
+.alb-ctl{display:flex;align-items:center;gap:6px}
+.alb-ctl button{width:42px;height:42px;display:grid;place-items:center;font-size:18px;color:var(--alb-i);background:none;border:0;cursor:pointer}
+.alb-ctl button:disabled{opacity:.35}
+.alb-ctl .pp{width:52px;height:52px;font-size:22px;color:#0b0b0d;background:var(--alb-a);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.alb-pos{min-width:0}
+.alb-pos p{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;min-width:0}
+.alb-pos p b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alb-pos em{font:700 10px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.14em;padding:3px 6px;color:#0b0b0d;background:var(--alb-a)}
+.alb-seek{position:relative;height:16px;cursor:pointer}
+.alb-seek::before{content:"";position:absolute;left:0;right:0;top:7px;height:3px;background:var(--alb-h)}
+.alb-seek i{position:absolute;left:0;top:7px;height:3px;background:var(--alb-a)}
+.alb-pos small{font:500 12px "JetBrains Mono",monospace;color:var(--alb-m)}
+.alb-fin{position:absolute;z-index:6;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(460px,calc(100% - 32px));padding:16px;background:#0b0c10;border:1px solid var(--alb-a);box-shadow:0 18px 50px rgba(0,0,0,.6);animation:albIn .3s ease-out both;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.alb-clipv{position:fixed;inset:0;z-index:9010;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.86)}
+.alb-clipf{position:relative;width:min(1000px,100%);aspect-ratio:16/9;background:#000}
+.alb-clipf iframe,.alb-clipf video{width:100%;height:100%;border:0}
+.alb-clipf .alb-x{top:-52px;right:0}
+@keyframes albIn{from{opacity:0;transform:translateY(8px)}}
+@keyframes albTourne{to{transform:rotate(360deg)}}
+@keyframes albEq{from{height:3px}to{height:14px}}
+@media (max-width:760px){
+  .alb-in{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+  .alb-platine{display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:14px;align-items:start}
+  .alb-poch{grid-row:span 3;width:120px;margin:0}
+  .alb-buy{grid-column:1/-1}
+  .alb-t{font-size:24px}.alb-s{font-size:14px}
+  .alb.joue .alb-disque{transform:translateX(18%)}
+  .alb-fin{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){.alb,.alb *{animation:none!important;transition:none!important}}
+@media (max-width:760px){.alb-platine{padding-right:48px}}
+/* l'en-tête du grand lecteur : réduire (la musique continue) ou arrêter */
+.alb-hd{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:6px}
+.alb-hd .alb-x{position:static}
+@media (max-width:760px){.alb-platine{padding-right:100px}}
+.alb-mini-b{flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;font-size:17px;color:var(--alb-m);background:none;border:0;cursor:pointer}
+.alb-mini-b:hover{color:var(--alb-i)}
+.alb-hist pre{font-size:17px;line-height:1.75}
+.alb-hist .alb-k{margin-bottom:12px}
+.alb-hist-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.alb-hist-nav button{padding:7px 10px;font:600 12px "JetBrains Mono",monospace;color:var(--alb-m);background:transparent;border:1px solid var(--alb-h);cursor:pointer}
+.alb-hist-nav button.on{color:#0b0b0d;background:var(--alb-a);border-color:var(--alb-a)}
+.alb-b svg{vertical-align:-2px;margin-right:4px}
+/* le mini-lecteur : il suit le visiteur dans toute la Station */
+.alb-mini{--alb-a:var(--brand,#e2453a);position:fixed;z-index:8990;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:2px;padding:6px 6px 6px 6px;color:#f4efe6;background:rgba(9,10,14,.94);border:1px solid color-mix(in srgb,var(--alb-a) 55%,transparent);box-shadow:0 16px 40px rgba(0,0,0,.55);backdrop-filter:blur(10px);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);animation:albIn .3s ease-out both;font-family:var(--font-body,"Lexend",system-ui,sans-serif)}
+.alb-mini>button{width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;font-size:18px;color:inherit;background:none;border:0;cursor:pointer}
+.alb-mini>button.alb-mini-c{flex:1;min-width:0;width:auto;display:flex;align-items:center;gap:10px;text-align:left;font:inherit}
+.alb-mini-c img,.alb-mini-c>b{width:40px;height:40px;flex-shrink:0;object-fit:cover;display:grid;place-items:center;background:#111;color:var(--alb-a)}
+.alb-mini-c span{min-width:0;display:flex;flex-direction:column}
+.alb-mini-c span b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alb-mini-c span small{font-size:12px;color:rgba(244,239,230,.65);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alb-mini-p{position:absolute;left:0;bottom:0;height:2px;background:var(--alb-a);transition:width .25s linear}
+@media (max-width:480px){.alb-mini>button:nth-of-type(4){display:none}}
+.alb-b{display:inline-flex;align-items:center;gap:6px}.alb-b svg{margin:0}
+@media (max-width:760px){.alb-platine{padding-right:0}.alb-in{padding-top:calc(66px + env(safe-area-inset-top,0px))}}
+
+.alb-mini{z-index:60}
+.p6-top{position:absolute;z-index:40;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px))}
+.p6-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer}
+#p6-fiche{position:absolute;inset:0}
+.p6-fond{position:absolute;inset:0;background:center/cover;opacity:.25;filter:blur(18px) saturate(1.2)}
+.p6-in{position:relative;height:100%;display:flex;align-items:center;justify-content:center;gap:28px;padding:70px max(20px,5vw) 120px;box-sizing:border-box;flex-wrap:wrap;overflow-y:auto}
+.p6-cov{width:min(56vw,300px);aspect-ratio:1;object-fit:cover;box-shadow:0 24px 50px rgba(0,0,0,.6)}
+.p6-in>div{max-width:440px}
+.p6-k{margin:0 0 6px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:#c58bff}
+.p6-in h1{margin:0 0 6px;font:400 clamp(28px,7vw,44px)/1.05 "Michroma",sans-serif}
+.p6-s{margin:0 0 16px;color:rgba(244,239,230,.75)}
+.p6-note{margin:16px 0 0;font-size:13.5px;line-height:1.55;color:rgba(244,239,230,.7)}
+.p6-vers{display:flex;gap:4px;margin:2px 0 6px;flex-wrap:wrap}
+.p6-vers button{min-height:28px;padding:3px 9px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--alb-m);background:transparent;border:1px solid var(--alb-h);cursor:pointer}
+.p6-vers button.on{color:#07080b;background:var(--alb-a);border-color:var(--alb-a)}
+.alb-seek{position:relative}
+.p6-m{position:absolute;top:50%;width:3px;height:12px;margin:-6px 0 0 -1px;background:#fff;opacity:.8;z-index:2;pointer-events:none}
+.p6-bulle{position:absolute;z-index:5;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);max-width:min(86vw,420px);padding:10px 14px;background:rgba(244,239,230,.96);color:#07080b;font-size:13.5px;line-height:1.4;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none}
+.p6-bulle.on{opacity:1;transform:translateX(-50%)}
+.p6-coms ul{list-style:none;margin:0 0 14px;padding:0}
+.p6-coms li button{display:grid;grid-template-columns:44px auto 1fr;gap:10px;align-items:baseline;width:100%;padding:10px 4px;text-align:left;color:inherit;background:none;border:0;border-bottom:1px solid var(--alb-h);cursor:pointer;font:inherit}
+.p6-coms li span{font:700 12px "JetBrains Mono",monospace;color:var(--alb-a)}.p6-coms li b{font-size:13px}.p6-coms li em{font-style:normal;font-size:13.5px;color:var(--alb-m)}
+.p6-ecrire{display:flex;gap:8px;flex-wrap:wrap}.p6-ecrire input{flex:1;min-width:180px;min-height:42px;padding:8px 12px;font:500 14px "Lexend",sans-serif;color:var(--alb-i);background:rgba(255,255,255,.06);border:1px solid var(--alb-h)}
+.p6-toast{position:fixed;z-index:80;left:50%;top:76px;transform:translateX(-50%);max-width:86%;padding:10px 14px;background:#f1ebe0;color:#07080b;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+.p6-toast.on{opacity:1}
+</style>
+<div class="p6-top"><button type="button" class="p6-b" data-aller="">‹ PROTOTYPES</button></div>
+<div id="p6-fiche"></div><div id="p6-alb"></div><div id="p6-mini"></div><div class="p6-toast" id="p6-toast"></div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), root = $("p06"), I = (n) => `img/${n}`;
+const mmss = (s) => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const euros = (v) => `${Number(v || 0).toFixed(2).replace(".", ",")} €`;
+const SVG = { play: '<path d="M5 3l11 7-11 7z"/>', pause: '<path d="M5 3h4v14H5zM11 3h4v14h-4z"/>', next: '<path d="M4 3l9 7-9 7zM14 3h2v14h-2z"/>', prev: '<path d="M16 3l-9 7 9 7zM4 3h2v14H4z"/>', down: '<path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/>', up: '<path d="M4 13l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/>', x: '<path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2"/>', lock: '<path d="M6 9V7a4 4 0 018 0v2h1v8H5V9zm2 0h4V7a2 2 0 00-4 0z"/>', check: '<path d="M4 10l4 4 8-8" fill="none" stroke="currentColor" stroke-width="2"/>', dl: '<path d="M10 3v9m-4-4l4 4 4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="2"/>', note: '<path d="M3 4h14v9H8l-4 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.6"/>', com: '<path d="M3 4h14v9H8l-4 3v-3H3z"/>' };
+const ic = (k) => `<svg viewBox="0 0 20 20" width="1em" height="1em" fill="currentColor" aria-hidden="true">${SVG[k]}</svg>`;
+// l'album d'essai : de vrais sons de nos albums ; les « versions » utilisent d'autres sons, le temps de l'essai
+const ALB = { title: "Indigo Dream", tagline: "Purple Cat · sept nuits en ville", cover: "alb-indigo.webp", accent: "#c58bff", price: 7.99, owned: false,
+  credits: [["Musique", "Purple Cat"], ["Pochette", "Station Nexus"], ["Label", "Radio Nexus"]],
+  tracks: [
+    { id: "t1", title: "Regarder les nuages", f: "indigo-01", dur: 80, libre: true, note: "Fenêtre ouverte, trois heures du matin. Rien à faire, et c'est très bien.", lyrics: "(instrumental)\n\nLe ciel bouge plus vite que moi.", credits: "Composé par Purple Cat", versions: { "Démo": "indigo-04", "Instru": "lit-pluie" } },
+    { id: "t2", title: "Rêves indigo", f: "indigo-02", dur: 80, libre: true, note: "Le titre de l'album. Le moment où l'on ne sait plus si l'on dort.", lyrics: "(instrumental)", versions: { "Live": "indigo-03" } },
+    { id: "t3", title: "Le parc à 3 h", f: "indigo-03", dur: 80, prix: 1.29, start: 20, note: "Une marche sans but. Les néons comme seule compagnie.", lyrics: "Les lampadaires comptent mes pas.\nPersonne ne me demande où je vais.", clip: true },
+    { id: "t4", title: "Perdu, et ça va", f: "indigo-04", dur: 80, prix: 1.29, start: 10, owned: true, note: "Le dernier. On n'a rien résolu, mais on a le droit d'être là.", lyrics: "Perdu, et ça va.\nPerdu, et ça va." },
+    { id: "t5", title: "Bonus · Le retour", f: "", dur: 0, prix: 0 },
+  ] };
+const COMS = { t1: [[12, "Mina", "Ce début, c'est exactement 3 h du matin."], [41, "Rei", "La basse ici ✦"], [66, "Inès", "Je l'écoute en rentrant du travail."]], t2: [[30, "Élise", "Le passage le plus doux de l'album."]], t3: [[25, "Sayuri", "Le moment où on entre dans le parc."]], t4: [] };
+let cur = -1, joue = false, tab = "titres", vu = null, version = "Album", fin = false, ouvert = false, entier = true, debut = 0;
+const a = new Audio(); a.preload = "auto";
+const tr = () => ALB.tracks[cur];
+const ferme = (x) => !ALB.owned && !x.libre && !x.owned;
+const etat = (x) => !x.f ? "bientot" : x.owned ? "achete" : x.libre || ALB.owned ? "" : x.prix ? "prix" : "extrait";
+function jouer(i, keep) {
+  const x = ALB.tracks[i]; if (!x || !x.f) return;
+  cur = i; fin = false; const f = version !== "Album" && x.versions && x.versions[version] ? x.versions[version] : x.f;
+  entier = !ferme(x); debut = entier ? 0 : (x.start || 0);
+  const t0 = keep != null ? keep : debut;
+  a.src = `son/${f}.mp3`; a.currentTime = t0; a.play().then(() => { joue = true; rendu(); }).catch(() => { joue = false; rendu(); });
+  rendu();
+}
+function basculer() { if (cur < 0) return jouer(premier()); if (a.paused) { a.play(); joue = true; } else { a.pause(); joue = false; } rendu(); }
+const premier = () => Math.max(0, ALB.tracks.findIndex((x) => x.f));
+function suivant(d) { let i = cur + d; while (ALB.tracks[i] && !ALB.tracks[i].f) i += d; if (ALB.tracks[i]) { version = "Album"; jouer(i); } }
+a.addEventListener("timeupdate", () => {
+  if (cur < 0) return;
+  if (!entier && a.currentTime >= debut + 30) { a.pause(); joue = false; fin = true; rendu(); return; }
+  bulle(); pos();
+});
+a.addEventListener("ended", () => { joue = false; if (cur < ALB.tracks.length - 1) suivant(1); else rendu(); });
+// les commentaires à un moment du morceau : ils passent pendant l'écoute
+let dejaVu = new Set();
+function bulle() {
+  const x = tr(), c = (COMS[x.id] || []).find(([t]) => Math.abs(a.currentTime - t) < .4 && !dejaVu.has(x.id + t));
+  if (!c) return; dejaVu.add(x.id + c[0]);
+  const b = $("alb-bulle"); if (!b) return; b.innerHTML = `<b>${c[1]}</b> · ${mmss(c[0])}<br>${c[2]}`; b.classList.add("on"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("on"), 3500);
+}
+function pos() {
+  const d = entier ? (a.duration || tr().dur) : 30, t = entier ? a.currentTime : a.currentTime - debut;
+  document.querySelectorAll(".alb-seek>i,.alb-mini-p").forEach((e) => (e.style.width = d ? `${Math.min(100, (t / d) * 100)}%` : 0));
+  const s = $("alb-temps"); if (s) s.textContent = `${mmss(t)} / ${mmss(d)}`;
+}
+function rendu() { if (ouvert) lecteur(); else $("p6-alb").innerHTML = ""; mini(); fiche(); }
+function fiche() {
+  $("p6-fiche").innerHTML = `<span class="p6-fond" style="background-image:url(${I(ALB.cover)})"></span><div class="p6-in"><img class="p6-cov" src="${I(ALB.cover)}" alt=""><div><p class="p6-k">ALBUM · RADIO NEXUS</p><h1>${ALB.title}</h1><p class="p6-s">${ALB.tagline}</p>
+    <button type="button" class="alb-b pri" id="p6-ouvrir">${ic("play")} ${cur >= 0 ? "Revenir au lecteur" : "Écouter l'album"}</button>
+    <p class="p6-note">Tout ce qu'on a fait pour la musique : extraits de 30 s, titre vendu seul, mot de l'artiste, paroles, crédits, clip, téléchargement, mini-lecteur qui continue. Et deux nouveautés à tester : les <b>versions</b> d'un titre (démo, live, instru) et les <b>commentaires à un moment du morceau</b>.</p></div></div>`;
+}
+function lecteur() {
+  const x = tr(), total = ALB.tracks.reduce((n, t) => n + (t.dur || 0), 0), notes = ALB.tracks.filter((t) => t.note), hist = ALB.tracks.find((t) => t.id === vu) || (x && x.note ? x : notes[0]);
+  const coms = x ? (COMS[x.id] || []) : [], d = x ? (entier ? (a.duration || x.dur) : 30) : 0;
+  const tabs = [["titres", "Titres"], ["histoire", "L'histoire"], ["paroles", "Paroles"], ["coms", `Commentaires${x ? " · " + coms.length : ""}`], ["credits", "Crédits"], ["clips", "Clips · 1"]];
+  $("p6-alb").innerHTML = `<div class="alb${joue ? " joue" : ""}" style="--alb-a:${ALB.accent}"><i class="alb-fond" style="background-image:url(${I(ALB.cover)})"></i>
+    <div class="alb-hd"><button type="button" class="alb-x" data-a="reduire" aria-label="Réduire : la musique continue" title="Réduire : la musique continue">${ic("down")}</button><button type="button" class="alb-x" data-a="arreter" aria-label="Arrêter et fermer">${ic("x")}</button></div>
+    <div class="alb-in"><section class="alb-platine"><div class="alb-poch"><span class="alb-disque"><i style="background-image:url(${I(ALB.cover)})"></i></span><span class="alb-cov"><img src="${I(ALB.cover)}" alt=""></span></div>
+      <p class="alb-k">ALBUM · ${ALB.tracks.length} TITRES · ${mmss(total)}</p><h2 class="alb-t">${ALB.title}</h2><p class="alb-s">${ALB.tagline}</p>
+      ${!ALB.owned ? `<div class="alb-buy"><p>Tu écoutes des extraits. Débloque l'album pour tout écouter, avec les paroles.</p><div class="alb-buy-r"><button type="button" class="alb-b pri" data-a="album">L'album · ${euros(ALB.price)}</button><button type="button" class="alb-b" data-a="abo">L'abonnement</button></div></div>` : ""}</section>
+    <section class="alb-droite"><div class="alb-tabs">${tabs.map(([k, l]) => `<button type="button" class="${tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</div>
+      ${tab === "titres" ? `<ol class="alb-liste">${ALB.tracks.map((t, i) => { const e = etat(t); return `<li class="${i === cur ? "cur" : ""}${ferme(t) ? " ferme" : ""}"><button type="button" class="alb-l" data-go="${i}" ${t.f ? "" : "disabled"}><span class="n">${i === cur && joue ? '<i class="alb-eq"><b></b><b></b><b></b></i>' : String(i + 1).padStart(2, "0")}</span><span class="ti"><b>${t.title}</b><small>${e === "achete" ? ic("check") + " Acheté" : e === "prix" || e === "extrait" ? ic("lock") + " Extrait 30 s" : t.f ? "En entier" : "Bientôt"}${t.versions ? ` · ${Object.keys(t.versions).length + 1} versions` : ""}${t.clip ? " · clip" : ""}</small></span><span class="du">${t.dur ? mmss(t.dur) : ""}</span></button>${t.note ? `<button type="button" class="alb-mini-b" data-hist="${t.id}" title="Le mot de l'artiste">${ic("note")}</button>` : ""}${(t.owned || ALB.owned) && t.f ? `<button type="button" class="alb-mini-b" data-dl="${i}" title="Télécharger">${ic("dl")}</button>` : ""}${e === "prix" ? `<button type="button" class="alb-prix" data-buy="${i}">${euros(t.prix)}</button>` : ""}</li>`; }).join("")}</ol>` : ""}
+      ${tab === "histoire" && hist ? `<div class="alb-paroles alb-hist"><div class="alb-hist-nav">${notes.map((t) => `<button type="button" class="${t.id === hist.id ? "on" : ""}" data-hist="${t.id}">${t.title}</button>`).join("")}</div><p class="alb-k">LE MOT DE L'ARTISTE · ${hist.title.toUpperCase()}</p><pre>${hist.note}</pre><button type="button" class="alb-b" data-go="${ALB.tracks.indexOf(hist)}">${ic("play")} Écouter « ${hist.title} »</button></div>` : ""}
+      ${tab === "paroles" ? `<div class="alb-paroles">${!x ? `<p class="alb-vide">Lance un titre : ses paroles s'affichent ici.</p>` : ferme(x) ? `<p class="alb-vide">${ic("lock")} Les paroles de « ${x.title} » s'ouvrent avec le titre.</p>` : x.lyrics ? `<h3>${x.title}</h3><pre>${x.lyrics}</pre>` : `<p class="alb-vide">Pas de paroles pour « ${x.title} ».</p>`}</div>` : ""}
+      ${tab === "coms" ? `<div class="alb-paroles p6-coms">${!x ? `<p class="alb-vide">Lance un titre : ses commentaires s'affichent ici, chacun à son moment du morceau.</p>` : `<p class="alb-k">${x.title.toUpperCase()} · TOUCHE UN MOMENT POUR L'ÉCOUTER</p><ul>${coms.slice().sort((p, q) => p[0] - q[0]).map(([t, n, m]) => `<li><button type="button" data-t="${t}"><span>${mmss(t)}</span><b>${n}</b><em>${m}</em></button></li>`).join("") || `<li class="alb-vide">Personne n'a encore commenté ce titre.</li>`}</ul><div class="p6-ecrire"><input id="p6-com" maxlength="140" placeholder="Ton commentaire à ${mmss(a.currentTime)}…" aria-label="Ton commentaire"><button type="button" class="alb-b pri" data-a="commenter">Publier à ${mmss(a.currentTime)}</button></div>`}</div>` : ""}
+      ${tab === "credits" ? `<div class="alb-credits"><h3>L'album</h3><ul>${ALB.credits.map(([r, n]) => `<li><span>${r}</span><b>${n}</b></li>`).join("")}</ul>${ALB.tracks.filter((t) => t.credits).map((t) => `<div><h3>${t.title}</h3><pre>${t.credits}</pre></div>`).join("")}</div>` : ""}
+      ${tab === "clips" ? `<div class="alb-clips"><button type="button" class="alb-clip" data-a="clip"><span class="im"><img src="${I("ville-nuit.webp")}" alt=""><i>${ic("play")}</i></span><b>Le parc à 3 h</b></button></div>` : ""}
+    </section></div>
+    <div class="alb-barre"><div class="alb-ctl"><button type="button" data-a="prec" aria-label="Titre précédent">${ic("prev")}</button><button type="button" class="pp" data-a="pp" aria-label="${joue ? "Pause" : "Lecture"}">${ic(joue ? "pause" : "play")}</button><button type="button" data-a="suiv" aria-label="Titre suivant">${ic("next")}</button></div>
+      <div class="alb-pos"><p><b>${x ? x.title : "Prêt à écouter"}</b>${x && !entier ? "<em>EXTRAIT</em>" : ""}</p>
+        ${x && x.versions && !ferme(x) ? `<div class="p6-vers">${["Album", ...Object.keys(x.versions)].map((v) => `<button type="button" class="${version === v ? "on" : ""}" data-v="${v}">${v}</button>`).join("")}</div>` : ""}
+        <div class="alb-seek" id="alb-seek">${x ? coms.map(([t]) => `<span class="p6-m" style="left:${(entier ? t / d : (t - debut) / 30) * 100}%"></span>`).join("") : ""}<i></i></div><small id="alb-temps">0:00 / ${mmss(d)}</small></div></div>
+    <div class="p6-bulle" id="alb-bulle"></div>
+    ${fin && x ? `<div class="alb-fin"><p>Fin de l'extrait de « ${x.title} ».</p><div class="alb-buy-r">${x.prix ? `<button type="button" class="alb-b pri" data-buy="${cur}">Ce titre · ${euros(x.prix)}</button>` : ""}<button type="button" class="alb-b" data-a="album">L'album · ${euros(ALB.price)}</button><button type="button" class="alb-b" data-a="suiv">Extrait suivant</button></div></div>` : ""}
+  </div>`;
+  pos();
+}
+function mini() {
+  const M = $("p6-mini"); if (cur < 0 || ouvert) { M.innerHTML = ""; return; } const x = tr();
+  M.innerHTML = `<div class="alb-mini" style="--alb-a:${ALB.accent}"><button type="button" class="alb-mini-c" data-a="ouvrir"><img src="${I(ALB.cover)}" alt=""><span><b>${x.title}</b><small>${ALB.title}${entier ? "" : " · extrait"}</small></span></button><i class="alb-mini-p"></i><button type="button" data-a="pp" aria-label="${joue ? "Pause" : "Lecture"}">${ic(joue ? "pause" : "play")}</button><button type="button" data-a="suiv" aria-label="Titre suivant">${ic("next")}</button><button type="button" data-a="ouvrir" aria-label="Agrandir">${ic("up")}</button><button type="button" data-a="arreter" aria-label="Arrêter la musique">${ic("x")}</button></div>`;
+  pos();
+}
+function toast(t) { const el = $("p6-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2600); }
+root.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) { const s = e.target.closest("#alb-seek"); if (s && cur >= 0) { const r = s.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; a.currentTime = entier ? k * (a.duration || 0) : debut + k * 30; fin = false; } return; }
+  if (b.id === "p6-ouvrir") { ouvert = true; if (cur < 0) jouer(premier()); return rendu(); }
+  const A = b.dataset.a;
+  if (b.dataset.tab) { tab = b.dataset.tab; return lecteur(); }
+  if (b.dataset.go != null) { const i = +b.dataset.go; if (i === cur) basculer(); else { version = "Album"; jouer(i); } return; }
+  if (b.dataset.hist) { vu = b.dataset.hist; tab = "histoire"; return lecteur(); }
+  if (b.dataset.dl) return toast(`Téléchargement de « ${ALB.tracks[+b.dataset.dl].title} » (MP3, lien signé, réservé aux acheteurs).`);
+  if (b.dataset.buy) { const t = ALB.tracks[+b.dataset.buy]; t.owned = true; toast(`« ${t.title} » est à toi : en entier, avec les paroles, téléchargeable.`); if (+b.dataset.buy === cur) jouer(cur, 0); else lecteur(); return; }
+  if (b.dataset.v) { const t = a.currentTime; version = b.dataset.v; jouer(cur, t); return toast(`Version « ${version} » : on reprend au même moment.`); }
+  if (b.dataset.t) { a.currentTime = +b.dataset.t; if (a.paused) basculer(); return; }
+  if (A === "pp") basculer(); if (A === "suiv") { fin = false; suivant(1); } if (A === "prec") suivant(-1);
+  if (A === "reduire") { ouvert = false; rendu(); toast("La musique continue : le mini-lecteur te suit partout dans la Station."); }
+  if (A === "ouvrir") { ouvert = true; rendu(); }
+  if (A === "arreter") { a.pause(); joue = false; cur = -1; ouvert = false; rendu(); }
+  if (A === "album") { ALB.owned = true; fin = false; toast("L'album est à toi : tout en entier, paroles et téléchargements."); if (cur >= 0) jouer(cur, 0); else lecteur(); }
+  if (A === "abo") toast("Ici, l'abonnement à la Station : l'album s'ouvre avec le palier choisi par l'artiste.");
+  if (A === "clip") toast("Ici, le clip s'ouvre par-dessus le lecteur ; la musique se met en pause.");
+  if (A === "commenter") { const v = ($("p6-com").value || "").trim(); if (!v) return toast("Écris ton commentaire d'abord."); const t = Math.round(a.currentTime); (COMS[tr().id] = COMS[tr().id] || []).push([t, "Toi", v]); dejaVu.add(tr().id + t); toast(`Publié à ${mmss(t)} : il passera à ce moment pour les autres auditeurs.`); lecteur(); }
+});
+(window.PROTO = window.PROTO || {}).p06 = { open() { root.classList.add("on"); rendu(); }, close() { root.classList.remove("on"); a.pause(); joue = false; ouvert = false; cur = -1; $("p6-alb").innerHTML = ""; $("p6-mini").innerHTML = ""; } };
+})();
+
+</script>
+</section>
