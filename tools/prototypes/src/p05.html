@@ -295,7 +295,7 @@ async function capsule3D(K, m) {
   const racine = new T.Group(); S.add(racine);
   // le bac : un fond et quatre parois épaisses, sans jour entre elles
   const bac = new T.Group(); racine.add(bac);
-  const irise = m === "tiroir" ? M.toile(toile(512, 16, (c) => { const gr = c.createLinearGradient(0, 0, 512, 0); ["#ff4fd8", "#ffb000", "#5ff2ff", "#7a5cff", "#ff4fd8"].forEach((x, i) => gr.addColorStop(i / 4, x)); c.fillStyle = gr; c.fillRect(0, 0, 512, 16); }), { r: .35, m: .2 }) : null;
+  const irise = m === "tiroir" ? M.toile(toile(512, 16, (c) => { const gr = c.createLinearGradient(0, 0, 512, 0); ["#141416", "#1c1c1f", "#141416"].forEach((x, i) => gr.addColorStop(i / 2, x)); c.fillStyle = gr; c.fillRect(0, 0, 512, 16); c.fillStyle = "#d9b45a"; c.fillRect(0, 0, 512, 1); c.fillRect(0, 15, 512, 1); return; c.fillStyle = gr; c.fillRect(0, 0, 512, 16); }), { r: .35, m: .2 }) : null;
   const verre = m === "vitrine" ? M.verre() : null;
   const paroi = (mat) => verre || irise || mat;
   const etiquette = M.toile(toile(1024, 96, (c) => { c.fillStyle = "#" + new T.Color(C[0]).getHexString(); c.fillRect(0, 0, 1024, 96); c.fillStyle = m === "vitrine" ? "#ffffff" : "#d9b45a"; c.font = "400 30px Michroma"; c.textAlign = "center"; c.fillText("CAPSULE  ·  S.A.M  ·  N° 0042 / 0500", 512, 60); }));
