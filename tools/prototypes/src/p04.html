@@ -25,7 +25,6 @@
 .lb-chip.on{color:#0b0b0f;background:#f1ebe0;border-color:#f1ebe0}
 .lb-sw{width:42px;height:42px;padding:0;border:2px solid transparent;background:var(--c)}.lb-sw.on{border-color:#fff}
 /* ---- les pages ---- */
-.page.lb-vide{background:transparent!important;box-shadow:none!important}
 .page{background:var(--paper,#f3eee2);color:var(--ink,#141414);overflow:hidden}
 .pgc{position:absolute;inset:0;container-type:size;overflow:hidden;font-family:"Lexend",sans-serif}
 .pgc *{box-sizing:border-box}
@@ -276,31 +275,16 @@ function taille() {
   return [Math.floor(pw), Math.floor(ph), deux];
 }
 function construire() {
-  if (pf) { try { pf.destroy(); } catch (_) { /* rien */ } pf = null; }
-  hote.innerHTML = ""; const el = document.createElement("div"); hote.appendChild(el);
+  if (pf) { pf.detruire(); pf = null; }
   const M = MODELES[O.mod]; $("lb-nom").textContent = M.nom;
-  let pages = M.pages.map((f) => f());
-  if (pages.length % 2) pages.splice(pages.length - 1, 0, `<div class="folio">NOTES</div>`); // couverture + doubles pages + dos
-  const [pw0, ph0, deux0] = taille();
-  // couverture souple : la bibliothèque ne courbe pas une couverture « à part » ; sur ordinateur, on la pose à droite d'une page vide
-  const vide = O.couv === "soft" && deux0;
-  if (vide) { pages = ["__vide__", ...pages, "__vide__"]; }
-  pages.forEach((html, i) => {
-    const p = document.createElement("div");
-    const couv = vide ? (i === 1 || i === pages.length - 2) : (i === 0 || i === pages.length - 1);
-    p.className = `page m-${O.mod} ${O.papier}`; p.dataset.density = couv ? O.couv : "soft";
-    if (html === "__vide__") { p.className = "page lb-vide"; p.innerHTML = ""; el.appendChild(p); return; }
-    if (O.acc) p.style.setProperty("--acc", O.acc);
-    p.innerHTML = `<div class="pgc">${html}</div>`; el.appendChild(p);
-  });
-  const [pw, ph, deux] = [pw0, ph0, deux0];
-  hote.style.width = (deux ? pw * 2 : pw) + "px"; hote.style.height = ph + "px";
-  pf = new St.PageFlip(el, { width: pw, height: ph, size: "fixed", showCover: O.couv === "hard", usePortrait: !deux, mobileScrollSupport: false, maxShadowOpacity: .45, flippingTime: 850, drawShadow: true, swipeDistance: 20, showPageCorners: true });
-  pf.loadFromHTML(el.querySelectorAll(".page"));
-  pf.on("flip", compter); compter();
+  let html = M.pages.map((f) => f());
+  if (html.length % 2) html.splice(html.length - 1, 0, `<div class="folio">NOTES</div>`); // couverture + doubles pages + dos
+  const [pw, ph, deux] = taille();
+  const pages = html.map((h) => ({ html: h, cls: `m-${O.mod} ${O.papier}`, acc: O.acc }));
+  pf = Livre(hote, pages, { pw, ph, deux, rigide: O.couv === "hard" });
+  pf.onchange = (i) => { $("lb-n").textContent = i.b ? `${i.a}-${i.b} / ${i.N}` : `${i.a} / ${i.N}`; };
 }
-function compter() { if (!pf) return; const v = hote.querySelectorAll(".lb-vide").length ? 1 : 0; const n = pf.getPageCount() - 2 * v; $("lb-n").textContent = `${Math.min(n, Math.max(1, pf.getCurrentPageIndex() + 1 - v))} / ${n}`; }
-$("lb-av").onclick = () => pf && pf.flipPrev(); $("lb-ap").onclick = () => pf && pf.flipNext();
+$("lb-av").onclick = () => pf && pf.precedente(); $("lb-ap").onclick = () => pf && pf.suivante();
 hote.addEventListener("click", (e) => { const b = e.target.closest("[data-play]"); if (!b) return; e.stopPropagation(); const a = $("lb-son"); if (a.paused) { a.play().catch(() => {}); b.textContent = "❚❚ Pause"; } else { a.pause(); b.textContent = "▶ Écouter"; } });
 // le tiroir : des onglets, une rangée de choix ; rien ne défile vers le bas
 const TABS = [["mod", "MODÈLE"], ["acc", "COULEUR"], ["pap", "PAPIER"], ["couv", "COUVERTURE"], ["fmt", "FORMAT"]];
@@ -320,7 +304,7 @@ $("lb-dock").addEventListener("click", (e) => {
   $("lb-son").pause(); dock(); construire();
 });
 let rt = 0; addEventListener("resize", () => { if (!$("p04").classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(construire, 200); });
-(window.PROTO = window.PROTO || {}).p04 = { open() { $("p04").classList.add("on"); dock(); requestAnimationFrame(construire); }, close() { $("p04").classList.remove("on"); $("lb-son").pause(); if (pf) { try { pf.destroy(); } catch (_) {} pf = null; } } };
+(window.PROTO = window.PROTO || {}).p04 = { open() { $("p04").classList.add("on"); dock(); requestAnimationFrame(construire); }, close() { $("p04").classList.remove("on"); $("lb-son").pause(); if (pf) { pf.detruire(); pf = null; } } };
 })();
 </script>
 </section>
