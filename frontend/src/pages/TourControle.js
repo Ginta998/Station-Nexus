@@ -3,7 +3,7 @@ import { jouerEntree } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoCompassOutline, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoLibraryOutline, IoFlagOutline, IoShieldHalfOutline, IoBanOutline, IoMailOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline, IoKeyOutline, IoColorPaletteOutline, IoFilmOutline, IoLocateOutline } from "react-icons/io5";
+import { IoCompassOutline, IoChevronForward, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoFlagOutline, IoShieldHalfOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline, IoKeyOutline, IoColorPaletteOutline, IoFilmOutline, IoLocateOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { api, getTour, getTourComptes, getTourStockage, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
@@ -15,7 +15,9 @@ import { SAYURI_TOUR } from "@/data/equipe/sayuri";
 import TourEquipe from "@/pages/TourEquipe";
 import TourLicences from "@/pages/TourLicences";
 import TourFonctionnement from "@/pages/TourFonctionnement";
-import TourARemplir from "@/pages/TourARemplir";
+import TourARemplir, { useResteARemplir } from "@/pages/TourARemplir";
+import Visage from "@/components/equipe/Visage";
+import { DepotDA } from "@/components/tour/MarqueDA";
 import TourFinances from "@/pages/TourFinances";
 import TourNouveautes from "@/pages/TourNouveautes";
 import TourVision from "@/pages/TourVision";
@@ -63,15 +65,6 @@ const GROUPES = [
 const NOMS = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.t])), vue: "Accueil", code: "Code de la tour", da: "Direction artistique", carte: "Carte", cine: "Cinématiques" };
 const ICONES = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.I])), code: IoKeyOutline, da: IoColorPaletteOutline, carte: IoLocateOutline, cine: IoFilmOutline };
 
-// l'accueil de la tour : chaque page en une tuile, rangée par espace ; pas de texte, on va directement où on veut
-function Lanceur({ go }) {
-  return (
-    <nav className="tc-lanceur" aria-label="Toutes les pages de la tour">
-      {GROUPES.map((g) => (
-        <section key={g.k}><h3>{g.t}</h3><div>{g.p.filter((k) => k !== "vue").map((k) => { const I = ICONES[k] || IoGridOutline; return <button key={k} onClick={() => go(k)} data-testid={`tc-l-${k}`}><I size={22} /><span>{NOMS[k]}</span></button>; })}</div></section>))}
-    </nav>
-  );
-}
 const groupeDe = (k) => GROUPES.find((g) => g.p.includes(k)) || GROUPES[0];
 
 // le code de la tour : ses chiffres ne sont jamais gardés, seulement leur empreinte (salée), dans la config de l'Atelier (admin seul)
@@ -97,26 +90,60 @@ function CodeTour() {
 
 const when = (x) => (x ? new Date(x).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
-function Vue({ d, go }) {
+// L'accueil de la tour : Sayuri dit ce qu'il y a à faire (chaque point s'ouvre d'un geste), puis la carte de la Station.
+// Les chiffres tiennent sur une ligne ; le détail est dans chaque page.
+function Accueil({ d, go, ctx }) {
   const { data: f } = useQuery({ queryKey: ["tour-finances", new Date().getFullYear()], queryFn: () => api.get("/admin/finances").then((r) => r.data), retry: 0 });
+  const r = useResteARemplir();
+  const [parler, setParler] = useState(false);
   const fAlerte = f && (f.seuils.some((s) => s.etat !== "ok") || f.scenario_tva.etat !== "ok");
-  const tiles = [
-    { I: IoWalletOutline, n: f ? `${Math.round(f.total / 100).toLocaleString("fr-FR")} €` : null, t: "revenus", s: f ? `cette année · ${Math.max(...f.seuils.map((s) => s.pct))} % du 1er seuil` : "", warn: fAlerte, go: "finances" },
-    { I: IoPeopleOutline, n: d?.comptes, t: "comptes", s: d ? `+${d.comptes_7j} cette semaine` : "", go: "comptes" },
-    { I: IoLibraryOutline, n: d?.oeuvres, t: "œuvres", s: "dans la Station" },
-    { I: IoMailOutline, n: d?.abonnes_news, t: "abonnés", s: "à la newsletter" },
-    { I: IoFlagOutline, n: d?.signalements, t: "signalements", s: "à traiter", warn: d?.signalements > 0, go: "moderation" },
-    { I: IoShieldHalfOutline, n: d?.suspects, t: "suspectes", s: "visites à examiner", warn: d?.suspects > 0, go: "sentinelle" },
-    { I: IoBanOutline, n: d?.bloques, t: "bloquées", s: "sur ta décision", go: "sentinelle" },
+  const pl = (n, a, b) => `${n} ${n > 1 ? b : a}`;
+  const todo = [
+    d?.nuke && { I: IoTrashOutline, t: "Une suppression totale est programmée", s: `le ${when(d.nuke.at)} · tu peux l'annuler`, go: "donnees", urg: true },
+    d?.signalements > 0 && { I: IoFlagOutline, t: pl(d.signalements, "signalement à traiter", "signalements à traiter"), s: "Modération", go: "moderation", urg: true },
+    d?.suspects > 0 && { I: IoShieldHalfOutline, t: pl(d.suspects, "visite suspecte", "visites suspectes"), s: "à examiner avec moi", go: "sentinelle", urg: true },
+    fAlerte && { I: IoWalletOutline, t: "Un seuil de revenus approche", s: "Finances", go: "finances", urg: true },
+    r.prochain && { I: IoCheckboxOutline, t: r.prochain.t, s: `À remplir · encore ${r.reste} sur ${r.total}`, go: "remplir" },
+  ].filter(Boolean);
+  const urg = todo.filter((x) => x.urg).length;
+  const phrase = d?.nuke ? "Avant tout le reste : la suppression totale. Je préfère qu'on la regarde ensemble."
+    : urg ? (urg > 1 ? `${urg} choses demandent ton attention. Je les ai mises dans l'ordre.` : "Une chose demande ton attention. Le reste peut attendre.")
+    : todo.length ? "Rien d'urgent. Il reste à préparer l'ouverture, un point après l'autre."
+    : "Rien d'urgent, rien en retard. La carte est à jour.";
+  const chiffres = [
+    [f ? `${Math.round(f.total / 100).toLocaleString("fr-FR")} €` : "…", "revenus", "finances"],
+    [d?.comptes ?? "…", "comptes", "comptes"],
+    [d?.oeuvres ?? "…", "œuvres", null],
+    [d?.abonnes_news ?? "…", "abonnés", null],
+    [d?.bloques ?? "…", "bloquées", "sentinelle"],
   ];
-  return (<>
-    {d?.nuke && <div className="tc-alert"><IoTrashOutline /><span><b>Suppression totale programmée</b> le {when(d.nuke.at)}. Tu peux encore l'annuler, dans Données.</span><button onClick={() => go("donnees")}>Voir</button></div>}
-    <div className="tc-tiles">{tiles.map(({ I, n, t, s, warn, go: g }) => (
-      <button key={t} className={"tc-tile" + (warn ? " warn" : "")} onClick={g ? () => go(g) : undefined} disabled={!g}><I size={20} /><b>{n ?? "…"}</b><span>{t}</span><small>{s}</small></button>))}</div>
-    <h2 className="tc-h">Dernières actions</h2>
-    <ul className="tc-last">{(d?.journal || []).map((x, i) => <li key={x.id || i}><span>{when(x.at)}</span><b>{x.kind === "action" ? `${x.method} ${String(x.path || "").replace(/^\/api\//, "")}` : x.kind.replace(/_/g, " ")}</b></li>)}
-      {d && !(d.journal || []).length && <li><b>Rien encore.</b></li>}</ul>
-  </>);
+  return (
+    <div className="tb" data-testid="tour-accueil">
+      <section className="tb-brief">
+        <button type="button" className="tb-face" onClick={() => setParler(!parler)} aria-expanded={parler} aria-label="Parler à Sayuri" data-testid="tb-sayuri">
+          <Visage who="sayuri" expr={d?.nuke ? "inquiete" : urg ? "serieuse" : "neutre"} />
+        </button>
+        <div className="tb-dit">
+          <small>SAYURI TESLA · SENTINELLE</small>
+          <p>{d ? phrase : "J'allume les écrans…"}</p>
+          <ol className="tb-todo">
+            {todo.map((x, i) => (
+              <li key={x.t} style={{ "--i": i }}><button type="button" className={x.urg ? "urg" : ""} onClick={() => go(x.go)} data-testid={`tb-todo-${x.go}`}>
+                <x.I size={20} /><span><b>{x.t}</b><small>{x.s}</small></span><IoChevronForward size={18} />
+              </button></li>))}
+            <li style={{ "--i": todo.length }}><DepotDA compact /></li>
+          </ol>
+        </div>
+      </section>
+      {parler && <div className="tb-parler"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} place="tour" creator inline onAction={(a) => go(a)} testid="tc-sayuri" /></div>}
+      <div className="tb-chiffres">{chiffres.map(([n, t, g]) => (
+        <button key={t} type="button" disabled={!g} onClick={g ? () => go(g) : undefined}><b>{n}</b><span>{t}</span></button>))}</div>
+      <section className="tb-carte">
+        <header><h2 className="tc-h">La carte</h2><button type="button" className="tc-btn" onClick={() => go("carte")}>Plein écran</button></header>
+        <div className="tc-carte"><iframe title="Carte de la Station" src={`${process.env.PUBLIC_URL || ""}/modules/carte/index.html?mode=atelier`} allow="fullscreen" /></div>
+      </section>
+    </div>
+  );
 }
 
 function Comptes() {
@@ -216,8 +243,8 @@ export default function TourControle() {
       </header>
       <nav className="tc-tabs tc-groupes" role="tablist">{GROUPES.map(({ k, t, I, p }, n) => <button key={k} role="tab" aria-selected={groupeDe(tab).k === k} className={groupeDe(tab).k === k ? "on" : ""} onClick={() => setTab(p[0])} data-testid={`tc-g-${k}`}><i>{String(n + 1).padStart(2, "0")}</i><I size={16} /><span>{t}</span></button>)}</nav>
       {groupeDe(tab).p.length > 1 && <nav className="nx-seg tc-sous" role="tablist">{groupeDe(tab).p.map((k) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`tc-tab-${k}`}>{NOMS[k]}</button>)}</nav>}
-      <div className="tc-body">
-        {tab === "vue" && <div className="tc-split"><div><Lanceur go={setTab} /><Vue d={data} go={setTab} /></div><aside className="tc-say"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} place="tour" creator inline onAction={(a) => setTab(a)} testid="tc-sayuri" key={data ? "ok" : "w"} /></aside></div>}
+      <div className="tc-body" key={tab}>
+        {tab === "vue" && <Accueil d={data} go={setTab} ctx={ctx} />}
         {tab === "remplir" && <TourARemplir go={setTab} />}
         {tab === "finances" && <TourFinances />}
         {tab === "sentinelle" && <SecuriteView />}

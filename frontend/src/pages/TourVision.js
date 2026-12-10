@@ -8,7 +8,7 @@ import { BOUSSOLE } from "@/data/vision";
 import VisionView from "@/components/atelier/VisionView";
 import { md, titreDe, DocNexus, BoutonPDF, Sommaire, PlancheDA } from "@/components/tour/DocNexus";
 import data from "@/data/changelog.json";
-import MarqueDA from "@/components/tour/MarqueDA";
+import MarqueDA, { DepotDA } from "@/components/tour/MarqueDA";
 
 /* Tour › Vision : le cap de Station Nexus, au même endroit que tout le reste (réservé à l'admin).
    Trois volets : la Boussole et ce qu'on a découvert ; les pistes (l'ancienne page Vision de l'Atelier) ;
@@ -111,6 +111,7 @@ export function DirectionArtistique() {
   return (
     <div className="tvi-da" data-testid="tour-da">
       <div className="tvi-acts"><BoutonPDF nom="Station Nexus — direction artistique" rendre={() => <><MarqueDA impression /><PlancheDA /></>} testid="tvi-da-pdf" /></div>
+      <DepotDA />
       <MarqueDA /><PlancheDA />
     </div>
   );

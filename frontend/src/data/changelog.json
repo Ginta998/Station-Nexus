@@ -1,6 +1,29 @@
 {
-  "version": "1.19.0",
+  "version": "1.20.0",
   "patches": [
+    {
+      "v": "1.20.0",
+      "date": "2026-12-10",
+      "title": "Sayuri à l'accueil de la tour, le carnet qu'on tourne vraiment",
+      "groups": {
+        "Nouveau": [
+          "L'accueil de la tour : Sayuri dit ce qu'il y a à faire, dans l'ordre (un geste ouvre chaque point), puis la carte de la Station en direct. Touche son visage pour lui parler.",
+          "Un grand bouton « Déposer des images » sur l'accueil de la tour et en tête de la Direction artistique ; on peut aussi y lâcher des fichiers.",
+          "Les pages de la tour entrent en douceur (sauf si l'appareil demande moins de mouvement)."
+        ],
+        "Changé": [
+          "Nouveau carnet : toutes les options reviennent, rangées en trois étapes. Couverture (styles, couleurs, image, titre, matière, reliure, fermeture, décorations, usure), Papier (couleur, réglure, grain, grammage, âge) avec le carnet ouvert sur deux pages, puis Format.",
+          "Sur téléphone, une page tourne comme dans un vrai carnet : le carnet recule, la page pivote autour du dos, puis on se rapproche de la page suivante.",
+          "Plus jamais deux fois la même icône dans un menu : Tour de contrôle, Sécurité, Atelier, Quitter la Station et Journal des quêtes ont chacun la leur, dans tous les packs.",
+          "Les Carnets ont un crayon pour icône ; chaque page de l'Atelier a la sienne.",
+          "Les étiquettes des nouveaux artefacts du Shop viennent des décors de la Station, choisies une à une (le marché aux parasols pour le Stand, le bal pour Sorties, le sommet pour Candidatures…).",
+          "Le carnet n'a plus de pilules : onglets et boutons nets."
+        ],
+        "Retiré": [
+          "Les tuiles de l'accueil de la tour (le menu fait déjà ce travail) et les dernières actions (elles sont dans Sécurité › Journal)."
+        ]
+      }
+    },
     {
       "v": "1.19.0",
       "date": "2026-12-10",

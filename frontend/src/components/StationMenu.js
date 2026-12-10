@@ -17,7 +17,7 @@ import { albumCover, isAlbumId, albumKeyOf, musicReady } from "@/lib/albums";
 import AlbumBrowser from "@/components/AlbumBrowser";
 import { getCover, registerAmbiences } from "@/lib/covers";
 import { listJournal } from "@/lib/api";
-import { IoColorPaletteOutline, IoBookOutline, IoPaperPlaneOutline } from "react-icons/io5";
+import { IoColorPaletteOutline, IoBookOutline, IoPaperPlaneOutline, IoExitOutline } from "react-icons/io5";
 import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
 import { decorList, useDecorCourant, setDecorPick, useDecorPick } from "@/lib/lumiere";
 import { decorOf } from "@/lib/decors";
@@ -240,23 +240,23 @@ export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
 
   const menuItems = [
     // le Voyage : l'outil du créateur pour aller d'une Station à l'autre (au lancement, le seul chemin). Le public ne le voit pas.
-    ...(isAdmin ? [{ label: "Voyage", sub: "LES AUTRES STATIONS · TES VISITEURS", icon: <NxIcon name="voyage"><IoPaperPlaneOutline size={18} /></NxIcon>, onClick: () => go("/voyage") }] : []),
+    ...(isAdmin ? [{ label: "Voyage", sub: "LES AUTRES STATIONS · TES VISITEURS", icon: <NxIcon name="at-pont"><IoPaperPlaneOutline size={18} /></NxIcon>, onClick: () => go("/voyage") }] : []),
     { label: "Journal de bord", sub: "COULISSES & NOUVEAUTÉS", icon: <NxIcon name="journal"><IoMegaphone size={18} /></NxIcon>, badge: unread, onClick: () => go("/journal") },
     { label: "Partager", sub: "CARTES · STORIES · MESSAGES", icon: <NxIcon name="partager"><IoShareSocialOutline size={18} /></NxIcon>, onClick: () => go("/partager") },
     { label: "Mon étagère", sub: "CE QUE TU AS LU", icon: <NxIcon name="etagere"><IoLibraryOutline size={18} /></NxIcon>, onClick: () => go("/etagere") },
     { label: "Planning de sortie", sub: "UNE SORTIE CHAQUE DIMANCHE", icon: <NxIcon name="planning"><IoCalendarOutline size={18} /></NxIcon>, onClick: () => go("/planning") },
     { label: "Salon", sub: "DISCUTE EN DIRECT", icon: <NxIcon name="salon"><IoChatbubbles size={18} /></NxIcon>, badge: salonUnread, onClick: () => go("/salon") },
     { label: "Membres", sub: "LA COMMUNAUTÉ", icon: <NxIcon name="membres"><IoPeople size={18} /></NxIcon>, onClick: () => go("/membres") },
-    { label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", icon: <NxIcon name="shop"><IoStorefrontOutline size={18} /></NxIcon>, onClick: () => go("/shop") },
+    { label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", icon: <NxIcon name="at-shop"><IoStorefrontOutline size={18} /></NxIcon>, onClick: () => go("/shop") },
     { label: "Soutien", sub: "FAIS GRANDIR LA STATION", icon: <NxIcon name="soutien"><IoSparklesOutline size={18} /></NxIcon>, onClick: () => go("/soutien") },
     { label: "À propos", sub: "LA STATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/a-propos") },
     { label: "Paramètres", sub: "COMPTE · THÈME · AMBIANCE", icon: <NxIcon name="parametres"><IoSettingsOutline size={18} /></NxIcon>, onClick: () => go("/parametres") },
     ...(isAdmin && onAdd ? [{ label: "Nouvelle création", sub: "UNE ŒUVRE DE PLUS SUR TA STATION", icon: <NxIcon name="creer"><IoAddOutline size={18} /></NxIcon>, onClick: () => { setMenuOpen(false); onAdd(); } }] : []),
-    ...(realAdmin ? [{ label: "Journal des quêtes", sub: "EN COURS · PAUSE · RÉCOMPENSES", icon: <IoBookOutline size={18} />, onClick: () => { setMenuOpen(false); try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } } }] : []),
-    ...(realAdmin ? [{ label: "Tour de contrôle", sub: "TOUTE LA STATION · COMPTES · DONNÉES", icon: <NxIcon name="parametres"><IoGridOutline size={18} /></NxIcon>, onClick: () => go("/tour") }] : []),
-    ...(realAdmin ? [{ label: "Sécurité", sub: "SAYURI · TA PAGE SÉCURITÉ", icon: <NxIcon name="parametres"><IoShieldCheckmarkOutline size={18} /></NxIcon>, onClick: () => { sfx("select"); setMenuOpen(false); window.dispatchEvent(new Event("nx-securite")); } }] : []),
-    ...(isAdmin ? [{ label: "Portail · Atelier", sub: "TON ESPACE DE CRÉATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/atelier") }] : []),
-    ...(realAdmin ? [{ label: "Quitter la Station", sub: "MARKETPLACE · EN TEST, VISIBLE PAR TOI SEUL", icon: <NxIcon name="shop"><IoStorefrontOutline size={18} /></NxIcon>, onClick: () => go("/marketplace") }] : []),
+    ...(realAdmin ? [{ label: "Journal des quêtes", sub: "EN COURS · PAUSE · RÉCOMPENSES", icon: <NxIcon name="at-arcade"><IoBookOutline size={18} /></NxIcon>, onClick: () => { setMenuOpen(false); try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } } }] : []),
+    ...(realAdmin ? [{ label: "Tour de contrôle", sub: "TOUTE LA STATION · COMPTES · DONNÉES", icon: <NxIcon name="at-stats"><IoGridOutline size={18} /></NxIcon>, onClick: () => go("/tour") }] : []),
+    ...(realAdmin ? [{ label: "Sécurité", sub: "SAYURI · TA PAGE SÉCURITÉ", icon: <NxIcon name="at-cockpit"><IoShieldCheckmarkOutline size={18} /></NxIcon>, onClick: () => { sfx("select"); setMenuOpen(false); window.dispatchEvent(new Event("nx-securite")); } }] : []),
+    ...(isAdmin ? [{ label: "Portail · Atelier", sub: "TON ESPACE DE CRÉATION", icon: <NxIcon name="c-pinceau"><IoColorPaletteOutline size={18} /></NxIcon>, onClick: () => go("/atelier") }] : []),
+    ...(realAdmin ? [{ label: "Quitter la Station", sub: "MARKETPLACE · EN TEST, VISIBLE PAR TOI SEUL", icon: <NxIcon name="at-quitter"><IoExitOutline size={18} /></NxIcon>, onClick: () => go("/marketplace") }] : []),
     ...(realAdmin ? [{ label: spectator ? "Revenir en admin" : "Voir comme un visiteur", sub: spectator ? "MODE SPECTATEUR ACTIF" : "MODE SPECTATEUR", icon: <NxIcon name="voir"><IoEyeOutline size={18} /></NxIcon>, onClick: () => { sfx("select"); setMenuOpen(false); setSpectator(!spectator); } }] : []),
   ];
 

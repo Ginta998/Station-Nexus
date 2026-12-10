@@ -45,19 +45,11 @@ function Inspi({ m, edit, retirer }) {
 }
 
 export default function MarqueDA({ impression = false }) {
-  const qc = useQueryClient(); const inp = useRef(null); const [leg, setLeg] = useState(""); const [envoi, setEnvoi] = useState(false);
+  const qc = useQueryClient();
   const { data: lu } = useQuery({ queryKey: ["vision-medias"], queryFn: () => api.get("/admin/vision/medias").then((r) => r.data) });
   const medias = Array.isArray(lu) ? lu : Array.isArray(lu?.items) ? lu.items : []; // une réponse inattendue ne casse pas la page
   const police = medias.find((m) => m.genre === "police"); const images = medias.filter((m) => m.genre === "image");
   const kus = usePolice(police);
-  const deposer = async (files) => {
-    setEnvoi(true);
-    for (const f of files) {
-      const fd = new FormData(); fd.append("file", f); fd.append("legende", leg);
-      try { await api.post("/admin/vision/medias", fd); } catch (e) { toast.error(e?.response?.data?.detail || `${f.name} : envoi impossible`); }
-    }
-    setEnvoi(false); setLeg(""); qc.invalidateQueries({ queryKey: ["vision-medias"] });
-  };
   const retirer = async (m) => { try { await api.delete(`/admin/vision/medias/${m.id}`); qc.invalidateQueries({ queryKey: ["vision-medias"] }); } catch (_) { toast.error("Impossible"); } };
   const edit = !impression;
   return (
@@ -86,15 +78,35 @@ export default function MarqueDA({ impression = false }) {
       <p className="dn-da-p">Les images envoyées par Brichel. On n'en copie aucune : on y prend une idée précise, écrite sous chacune.</p>
       {images.length ? <div className="mda-insp">{images.map((m) => <Inspi key={m.id} m={m} edit={edit} retirer={retirer} />)}</div>
         : <p className="mda-manque">Aucune image déposée pour l'instant.</p>}
-      {edit && (
-        <div className="mda-dep">
-          <input value={leg} onChange={(e) => setLeg(e.target.value)} maxLength={200} placeholder="Ce qu'on y prend (facultatif, pour l'image suivante)" aria-label="Légende" />
-          <button type="button" className="tc-btn" disabled={envoi} onClick={() => inp.current?.click()} data-testid="mda-deposer">{envoi ? "Envoi…" : "Déposer des images ou la police"}</button>
-          <input ref={inp} type="file" hidden multiple accept="image/png,image/jpeg,image/webp,.woff,.woff2,.otf,.ttf" onChange={(e) => { const f = [...(e.target.files || [])]; e.target.value = ""; if (f.length) deposer(f); }} />
-          {police && <button type="button" className="tc-btn" onClick={() => retirer(police)}>Retirer la police</button>}
-          <small>Images : PNG, JPEG, WebP (6 Mo). Police : WOFF, WOFF2, OTF, TTF. Rien ne va dans GitHub ; seul l'admin les voit.</small>
-        </div>
-      )}
+      {edit && police && <div className="mda-dep"><button type="button" className="tc-btn" onClick={() => retirer(police)}>Retirer la police</button></div>}
     </section>
+  );
+}
+
+// Déposer des images (ou la police du logo) : un grand bouton, et on peut aussi y lâcher des fichiers.
+// Sur l'accueil de la tour et en tête de la Direction artistique.
+export function DepotDA({ compact = false }) {
+  const qc = useQueryClient(); const inp = useRef(null); const [leg, setLeg] = useState(""); const [envoi, setEnvoi] = useState(0); const [sur, setSur] = useState(false);
+  const deposer = async (files) => {
+    let ok = 0;
+    for (let i = 0; i < files.length; i++) {
+      setEnvoi(i + 1);
+      const fd = new FormData(); fd.append("file", files[i]); fd.append("legende", leg);
+      try { await api.post("/admin/vision/medias", fd); ok++; } catch (e) { toast.error(e?.response?.data?.detail || `${files[i].name} : envoi impossible`); }
+    }
+    setEnvoi(0); setLeg(""); qc.invalidateQueries({ queryKey: ["vision-medias"] });
+    if (ok) toast.success(ok > 1 ? `${ok} fichiers déposés` : "Fichier déposé");
+  };
+  const prendre = (l) => { const f = [...(l || [])].filter((x) => /^image\/(png|jpeg|webp)$/.test(x.type) || /\.(woff2?|otf|ttf)$/i.test(x.name)); if (f.length) deposer(f); };
+  return (
+    <div className={"mda-depot" + (sur ? " sur" : "") + (compact ? " compact" : "")} data-testid="mda-depot"
+      onDragOver={(e) => { e.preventDefault(); setSur(true); }} onDragLeave={() => setSur(false)} onDrop={(e) => { e.preventDefault(); setSur(false); prendre(e.dataTransfer?.files); }}>
+      <button type="button" className="mda-depot-b" disabled={!!envoi} onClick={() => inp.current?.click()} data-testid="mda-deposer">
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" /></svg>
+        <span><b>{envoi ? `Envoi… ${envoi}` : "Déposer des images"}</b><small>{envoi ? "" : "Inspiration, références, ou la police du logo"}</small></span>
+      </button>
+      {!compact && <input className="mda-depot-leg" value={leg} onChange={(e) => setLeg(e.target.value)} maxLength={200} placeholder="Ce qu'on y prend (facultatif)" aria-label="Légende" />}
+      <input ref={inp} type="file" hidden multiple accept="image/png,image/jpeg,image/webp,.woff,.woff2,.otf,.ttf" onChange={(e) => { const f = e.target.files; prendre(f); e.target.value = ""; }} />
+    </div>
   );
 }

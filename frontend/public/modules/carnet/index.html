@@ -1,6 +1,10 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Carnet</title><style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.pp-pub.priv{background:none;border:1px dashed var(--line);color:var(--ink2)}.pp-when{margin-left:8px;opacity:.75}
 </style><style id="nx-sans-pilules">/* Plus de pilules : filtres et vues en onglets nets, lisibles */
 html body .dk-q,html body .dk-sort{border-radius:0}
+html body .seg{border-radius:0;padding:0;background:none;border:0;border-bottom:1px solid var(--line);gap:0}
+html body .seg button{border-radius:0;height:38px;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:600;color:var(--ink2)}
+html body .seg button.on{background:none;color:var(--ink);border-bottom-color:var(--brand)}
+html body .btn,html body .chip,html body .nb-pub,html body .toast,html body .cz-prev .cap,html body .sel-bar,html body .vis-badge,html body .openhint,html body .loading,html body .st-note,html body .st-btn,html body .guide .tag,html body .resume,html body .fab,html body .thbtn,html body .gbtn,html body .ico{border-radius:2px}
 html body .dk-chip{border-radius:0;border:0;border-bottom:2px solid transparent;font-weight:600;letter-spacing:.02em;color:var(--ink2)}
 html body .dk-chip.on{background:color-mix(in srgb,var(--acc,var(--ink)) 14%,transparent);color:var(--ink);border-bottom-color:var(--acc,var(--ink))}
 html body .dk-vw{border-radius:0;padding:0}html body .dk-vw button{border-radius:0}html body .dk-vw button.on{background:var(--ink);color:var(--bg)}
@@ -103,6 +107,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cz-sec>button svg{width:16px;height:16px;transition:transform .2s}.cz-sec.open>button svg{transform:rotate(180deg)}
 .cz-group{font:10.5px/1 "Space Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--brand);padding:18px 2px 4px}
 .cz-body{padding:0 0 16px}.cz-body p.m{color:var(--ink2);margin:0 0 10px}
+.cz-steps{list-style:none;display:flex;gap:4px;margin:4px 0 0;padding:0;counter-reset:none}
+.cz-steps button{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;font:600 13px var(--fd),"Space Grotesk",sans-serif;color:var(--ink2);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer}
+.cz-steps b{display:grid;place-items:center;width:20px;height:20px;font:700 11px "Space Mono",monospace;border:1px solid currentColor}
+.cz-steps .on button{color:var(--ink);border-bottom-color:var(--brand)}.cz-steps .on b{background:var(--brand);border-color:var(--brand);color:#fff}
+.cz-steps .fait button{color:var(--ink)}
+.cz-h{display:flex;align-items:baseline;gap:10px;margin:0;padding:16px 2px 8px}
+.cz-h b{font:600 15px var(--fd),"Space Grotesk",sans-serif;flex:1}
+.cz-h span{font:11px "Space Mono",monospace;color:var(--ink2);max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cz-foot{position:sticky;bottom:0;display:flex;justify-content:space-between;gap:10px;margin:14px -2px 0;padding:12px 2px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.cz-foot .btn{flex:1;justify-content:center}
+@media (max-width:560px){.cz .top>.btn.pri{display:none}.cz-steps{gap:0}.cz-steps button{padding:4px 6px 4px 2px;font-size:12.5px}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
 @media (max-width:420px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px 9px;border-radius:var(--r);border:1.5px solid transparent;background:var(--bg2)}
@@ -917,26 +932,7 @@ const saveCarnet=c=>{c.updated=Date.now();return DB.put("c",c)};
 const basePaper=()=>({tone:"creme",motif:"uni",type:"standard",age:.3});
 // un nouveau carnet en trois étapes, comme un jeu : ① la couverture, ② le papier, ③ le format (et le titre), puis « Créer ».
 // La reliure, la fermeture, les décors se règlent après coup (··· › Personnaliser), jamais pendant la création.
-function nouveauCarnet(){const n=carnets.length;const S={step:0,titre:n?"Mon carnet "+(n+1):"Mon carnet",pi:PRESETS.findIndex(p=>p.n==="Moleskine"),pp:"standard",fmt:"portrait"};if(S.pi<0)S.pi=0;
-  const carnetDe=()=>{const c={title:S.titre,format:S.fmt,cover:JSON.parse(JSON.stringify(PRESETS[S.pi].v)),paper:{...basePaper()},pages:[1,2,3,4,5,6,7,8]};try{cxPaper(c)}catch(_){}if(!/^(lame|strate)$/.test(c.paper.type)||!/^(lame|strate)$/.test(S.pp))c.paper.type=S.pp;return c};
-  const papiers=()=>Object.entries(PTYPES).filter(([k])=>!/^(lame|strate)$/.test(k)||PRESETS[S.pi].v.mat==="codex");
-  sheet(s=>{s.classList.add("nc");const body=el("div",{class:"nc-b"});const prev=el("div",{class:"nc-prev"});const foot=el("div",{class:"sheet-foot"});
-    const ETAPES=["Couverture","Papier","Format"];
-    const render=()=>{s.innerHTML="";
-      const pas=el("ol",{class:"nc-pas"},...ETAPES.map((t,k)=>el("li",{class:k===S.step?"on":k<S.step?"fait":""},el("b",{},String(k+1)),t)));
-      prev.innerHTML="";try{prev.append(notebookCanvas(carnetDe(),.5))}catch(_){}
-      body.innerHTML="";
-      if(S.step===0){body.append(el("div",{class:"nc-g"},...PRESETS.map((p,k)=>{const b=el("button",{class:"nc-c"+(k===S.pi?" on":""),"aria-pressed":String(k===S.pi),onclick:()=>{S.pi=k;if(!papiers().some(([x])=>x===S.pp))S.pp="standard";render()}});let cv;try{cv=notebookCanvas({title:S.titre,format:"portrait",cover:JSON.parse(JSON.stringify(p.v)),paper:basePaper(),pages:[1,2,3,4,5,6]},.3)}catch(_){cv=el("i")}b.append(cv,el("span",{},p.n));return b})))}
-      else if(S.step===1){body.append(el("div",{class:"nc-pa"},...papiers().map(([k,P])=>el("button",{class:"nc-pp"+(S.pp===k?" on":""),"aria-pressed":String(S.pp===k),onclick:()=>{S.pp=k;render()}},el("i",{class:"nc-ep",style:`--th:${Math.round(P.th*10)}`}),el("b",{},P.n),el("small",{},P.d)))))}
-      else{body.append(el("div",{class:"nc-fm"},...Object.entries(FORMATS).map(([k,F])=>el("button",{class:"nc-f"+(S.fmt===k?" on":""),"aria-pressed":String(S.fmt===k),onclick:()=>{S.fmt=k;render()}},el("i",{style:`aspect-ratio:${F.w}/${F.h}`}),el("b",{},F.n)))),
-        el("label",{class:"nc-lt"},"Son titre",el("input",{class:"nc-t",type:"text",value:S.titre,maxlength:"60",oninput:e=>{S.titre=e.target.value}})))}
-      const retour=el("button",{class:"btn",onclick:()=>{if(S.step)S.step--,render();else closeSheet()}},S.step?"Retour":"Annuler");
-      const suite=S.step<2?el("button",{class:"btn pri",onclick:()=>{S.step++;render()}},"Suivant : "+ETAPES[S.step+1].toLowerCase()):el("button",{class:"btn pri",onclick:creer},"Créer le carnet");
-      foot.innerHTML="";foot.append(retour,suite);
-      s.append(el("h3",{},"Nouveau carnet"),pas,el("div",{class:"nc-wrap"},prev,body),foot)};
-    const creer=async()=>{const c=carnetDe();const nc=await createCarnet({title:(S.titre||"").trim()||"Mon carnet",format:c.format,cover:c.cover,paper:c.paper});closeSheet();renderShelf();openEditor(nc,0)};
-    render()})}
-// les carnets modèles offerts autrefois à l'installation : retirés une fois de l'étagère (ils restent dans l'essai du Shop)
+function nouveauCarnet(){openCustom(null)}
 const MODELES_TITRES=["Étude de lumière · Chambre bleue","Vienne, carnet de voyage","Carnet de nuit","Estampes","Campus — décors & storyboard","Aquarelles · bord de mer","Journal de bord · Codex","Circuit · repérages"];
 async function retirerModeles(){if(ESSAI||LS.get("modeles-retires",false))return;const vieux=carnets.filter(c=>MODELES_TITRES.includes(c.title));for(const c of vieux){for(const pid of c.pages||[]){pages.delete(pid);await DB.del("p",pid)}await DB.del("c",c.id)}carnets=carnets.filter(c=>!vieux.includes(c));LS.set("modeles-retires",true)}
 async function createCarnet(o={}){const p=newPage();await savePage(p);pages.set(p.id,p);const c=Object.assign({id:uid(),title:"Nouveau carnet",format:"portrait",cover:baseCover(),paper:basePaper(),pages:[p.id],pub:{on:false,journal:true,oeuvres:true,text:""},created:Date.now(),updated:Date.now()},o);await saveCarnet(c);carnets.unshift(c);return c}
@@ -1136,16 +1132,22 @@ const PRESETS=[
   {n:"Punk",d:"Rouge, marqueur, stickers",v:{mat:"toile",color:"#c8372d",rel:"cousu",ferm:"elastique",acc:"#141414",titre:"marqueur",police:"marker",art:null,decos:["stickers","taches","washi"],usure:.55}}];
 const MAT_COLOR={kraft:"#c9a77c",washi:"#e6dcc6",carton:"#8a8f94"};
 const SAMPLE_ARTS=["img/vi-16.webp","img/es-06.webp","img/no-01.webp","img/ca-lycee.webp","img/aq-capri.webp","img/ch-bleue-matin-sk.webp"];
+/* le carnet ouvert : deux pages de son papier, la couverture qui dépasse, l'ombre de la reliure */
+function spreadCanvas(d,s){const pc=paperCanvas(d,s);const w=pc.width,h=pc.height,m=Math.max(6,Math.round(w*.03));const c=document.createElement("canvas");c.width=w*2+m*2;c.height=h+m*2;const x=c.getContext("2d");
+  x.fillStyle=isCx(d.cover)?"#1b1d22":(d.cover.color||"#2b2b2b");x.beginPath();x.roundRect?x.roundRect(0,0,c.width,c.height,m*.7):x.rect(0,0,c.width,c.height);x.fill();
+  x.fillStyle="rgba(0,0,0,.25)";x.fillRect(m-2,m+2,w*2+4,h);x.drawImage(pc,m,m);x.drawImage(pc,m+w,m);
+  const gw=w*.14,g=x.createLinearGradient(m+w-gw,0,m+w+gw,0);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.42,"rgba(0,0,0,.12)");g.addColorStop(.5,"rgba(0,0,0,.34)");g.addColorStop(.58,"rgba(0,0,0,.12)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(m+w-gw,m,gw*2,h);
+  const e=x.createLinearGradient(m,0,m+w*.05,0);e.addColorStop(0,"rgba(0,0,0,.14)");e.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=e;x.fillRect(m,m,w*.05,h);const e2=x.createLinearGradient(m+2*w,0,m+2*w-w*.05,0);e2.addColorStop(0,"rgba(0,0,0,.14)");e2.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=e2;x.fillRect(m+2*w-w*.05,m,w*.05,h);return c}
 function openCustom(c){const isNew=!c;const d=JSON.parse(JSON.stringify(c||{title:"Mon carnet",format:"portrait",cover:baseCover(),paper:basePaper(),pages:[1,2,3,4,5,6,7,8]}));d.paper.type=d.paper.type||"standard";
-  const wrapEl=el("div",{class:"cz",role:"dialog","aria-modal":"true"});const prevC=el("div",{class:"cz-prev desk"});const opts=el("div",{class:"cz-opts"});let showPaper=false;
+  const wrapEl=el("div",{class:"cz",role:"dialog","aria-modal":"true"});const prevC=el("div",{class:"cz-prev desk"});const opts=el("div",{class:"cz-opts"});let showPaper=false;let step=0;const ETAPES=[["Couverture",["presets","color","art","titre","mat","cxt","rel","ferm","decos","usure"]],["Papier",["ptone","pmotif","ptype","pgram","page"]],["Format",["format"]]];const stepsEl=el("ol",{class:"cz-steps"});const foot=el("div",{class:"cz-foot"});
   const closeB=el("button",{class:"ico","aria-label":"Fermer",onclick:()=>wrapEl.remove()});closeB.innerHTML=svg(IC.back);
-  wrapEl.append(el("div",{class:"top"},closeB,el("div",{class:"tt"},el("div",{class:"kick"},isNew?"Nouveau carnet":"Personnaliser"),el("h1",{},"L'atelier de reliure")),el("div",{class:"sp"}),el("button",{class:"btn pri",onclick:save},isNew?"Créer":"Enregistrer")),prevC,opts);document.body.append(wrapEl);
+  wrapEl.append(el("div",{class:"top"},closeB,el("div",{class:"tt"},el("div",{class:"kick"},isNew?"Nouveau carnet":"Personnaliser"),stepsEl),el("div",{class:"sp"}),el("button",{class:"btn pri",onclick:save},isNew?"Créer":"Enregistrer")),prevC,opts);document.body.append(wrapEl);
   const flipB=el("button",{class:"btn flip",onclick:()=>{showPaper=!showPaper;draw()}},"Voir le papier");
   const paperCap=()=>`${TONES[d.paper.tone].n} · ${MOTIFS[d.paper.motif]} · ${PTYPES[d.paper.type].n}`;
-  function draw(){prevC.innerHTML="";let k;if(showPaper){const pc=paperCanvas(d,.45);k=el("canvas",{width:pc.width,height:pc.height,style:"box-shadow:0 2px 2px rgba(0,0,0,.3),0 18px 30px rgba(0,0,0,.35);border-radius:2px"});k.getContext("2d").drawImage(pc,0,0);prevC.append(k,el("div",{class:"cap"},paperCap()))}else{k=notebookCanvas(d,1.7);k.style.filter="drop-shadow(0 2px 2px rgba(0,0,0,.4)) drop-shadow(0 18px 22px rgba(0,0,0,.35))";prevC.append(k)}
+  function draw(){prevC.innerHTML="";let k;if(showPaper){k=spreadCanvas(d,.45);k.style.filter="drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 18px 22px rgba(0,0,0,.3))";prevC.append(k,el("div",{class:"cap"},paperCap()))}else{k=notebookCanvas(d,1.7);k.style.filter="drop-shadow(0 2px 2px rgba(0,0,0,.4)) drop-shadow(0 18px 22px rgba(0,0,0,.35))";prevC.append(k)}
     const r=prevC.getBoundingClientRect(),cs=getComputedStyle(prevC);const aw=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(showPaper?20:0);const sc=Math.min(aw/k.width,ah/k.height);k.style.width=Math.floor(k.width*sc)+"px";k.style.height=Math.floor(k.height*sc)+"px";
     flipB.textContent=showPaper?"Voir la couverture":"Voir le papier";prevC.append(flipB);for(const[key,,sum]of sections)if(heads[key])heads[key].textContent=sum()}
-  const tile=(label,sub,variant,on,onPick,paper)=>{const b=el("button",{class:"tile"+(on?" on":""),onclick:async()=>{onPick();showPaper=!!paper;await loadArt();renderOpts(openKey);draw()}});let cv;if(paper){const pc=paperCanvas({...d,paper:{...d.paper,...variant}},.15);cv=el("canvas",{width:pc.width,height:pc.height,style:"border-radius:2px;box-shadow:0 3px 8px rgba(0,0,0,.18)"});cv.getContext("2d").drawImage(pc,0,0)}else cv=notebookCanvas({...d,cover:{...d.cover,...variant}},.42);b.append(cv,el("em",{},label),sub?el("small",{},sub):null);return b};
+  const tile=(label,sub,variant,on,onPick,paper)=>{const b=el("button",{class:"tile"+(on?" on":""),onclick:async()=>{onPick();showPaper=step===1;await loadArt();renderOpts(openKey);draw()}});let cv;if(paper){const pc=paperCanvas({...d,paper:{...d.paper,...variant}},.15);cv=el("canvas",{width:pc.width,height:pc.height,style:"border-radius:2px;box-shadow:0 3px 8px rgba(0,0,0,.18)"});cv.getContext("2d").drawImage(pc,0,0)}else cv=notebookCanvas({...d,cover:{...d.cover,...variant}},.42);b.append(cv,el("em",{},label));if(sub)b.append(el("small",{},sub));return b};
   const loadArt=async()=>{if(d.cover.art&&d.cover.art.src)await loadImg(d.cover.art.src)};
   let openKey="presets";const heads={};
   const sections=[
@@ -1167,7 +1169,10 @@ function openCustom(c){const isNew=!c;const d=JSON.parse(JSON.stringify(c||{titl
     ["ptype","Grain du papier",()=>PTYPES[d.paper.type].n,()=>el("div",{},el("p",{class:"m"},"Il change le rendu, l'épaisseur du carnet, la façon dont la page tourne et son bruit."),el("div",{class:"tiles"},Object.entries(PTYPES).filter(([k])=>isGlass(k)===isCx(d.cover)).map(([k,v])=>tile(v.n,v.d,{type:k},d.paper.type===k,()=>{d.paper.type=k;delete d.paper.g},true))))],
     ["pgram","Grammage (le poids)",()=>isGlass(d.paper.type)?"Verre":`${gNom(gramme(d))} · ${gramme(d)} g`,()=>isGlass(d.paper.type)?el("p",{class:"m"},"Le verre n'a pas de grammage : il pivote d'un bloc."):el("div",{},el("p",{class:"m"},"Le poids du papier change la façon dont la page tourne : légère, elle se courbe et vole ; lourde, elle se soulève d'un bloc, tombe et claque."),el("div",{class:"tiles"},GRAMMES.map(([g,n,sub])=>tile(`${n} · ${g} g`,sub,{g},Math.abs(gramme(d)-g)<25,()=>d.paper.g=g,true))))],
     ["page","Âge du papier",()=>["Neuf","Un peu jauni","Ancien"][(d.paper.age??.3)<.18?0:(d.paper.age??.3)<.55?1:2],()=>el("div",{class:"tiles"},[["Neuf",0],["Un peu jauni",.35],["Ancien",.75]].map(([n,v])=>tile(n,"",{age:v},Math.abs((d.paper.age??.3)-v)<.18,()=>d.paper.age=v,true)))]];
-  function renderOpts(keep){openKey=keep;const y=opts.scrollTop;opts.innerHTML="";for(const[k,label,sum,body,group]of sections){if(isCx(d.cover)?["rel","ferm","decos","usure","color"].includes(k):k==="cxt")continue;if(group)opts.append(el("div",{class:"cz-group"},group));const sec=el("div",{class:"cz-sec"+(openKey===k?" open":"")});const sp=el("span",{},sum());heads[k]=sp;const hb=el("button",{onclick:()=>{renderOpts(openKey===k?null:k);if(["ptone","pmotif","ptype","page"].includes(k)){showPaper=true;draw()}else if(openKey===k&&showPaper){showPaper=false;draw()}requestAnimationFrame(()=>{const t=opts.querySelector(".cz-sec.open");t&&t.scrollIntoView({block:"start",behavior:"smooth"})})}},el("b",{},label),sp);hb.insertAdjacentHTML("beforeend",svg(IC.down));sec.append(hb);if(openKey===k)sec.append(el("div",{class:"cz-body"},body()));opts.append(sec)}opts.scrollTop=y}
+  function renderSteps(){stepsEl.innerHTML="";ETAPES.forEach(([t],k)=>stepsEl.append(el("li",{class:k===step?"on":k<step?"fait":""},el("button",{onclick:()=>goStep(k)},el("b",{},String(k+1)),t))));
+    foot.innerHTML="";foot.append(el("button",{class:"btn",onclick:()=>step?goStep(step-1):wrapEl.remove()},step?"Retour":"Annuler"),step<ETAPES.length-1?el("button",{class:"btn pri",onclick:()=>goStep(step+1)},"Suivant : "+ETAPES[step+1][0].toLowerCase()):el("button",{class:"btn pri",onclick:save},isNew?"Créer le carnet":"Enregistrer"))}
+  function goStep(k){step=k;showPaper=k===1;renderOpts();opts.scrollTop=0;draw()}
+  function renderOpts(keep){openKey=keep;const y=opts.scrollTop;opts.innerHTML="";renderSteps();const want=ETAPES[step][1];for(const key of want){const S=sections.find(x=>x[0]===key);if(!S)continue;const[k,label,sum,body]=S;if(isCx(d.cover)?["rel","ferm","decos","usure","color"].includes(k):k==="cxt")continue;const sp=el("span",{},sum());heads[k]=sp;opts.append(el("section",{class:"cz-sec open"},el("h3",{class:"cz-h"},el("b",{},label),sp),el("div",{class:"cz-body"},body())))}opts.append(foot);opts.scrollTop=y}
   async function save(){delete d.pages;if(isNew){const nc=await createCarnet({title:d.title,format:d.format,cover:d.cover,paper:d.paper});wrapEl.remove();renderShelf();openEditor(nc,0)}else{Object.assign(c,{title:d.title,cover:d.cover,paper:d.paper});await saveCarnet(c);V.cache.clear();wrapEl.remove();renderShelf();toast("Carnet mis à jour")}}
   Promise.all([fontsReady(),...SAMPLE_ARTS.map(loadImg),loadArt()]).then(()=>{renderOpts("presets");draw()})}
 function swatchRow(list,cur,onPick){const row=el("div",{class:"swatches"});list.forEach(col=>{const b=el("button",{class:"sw"+(col===cur?" on":""),style:`background:${col}`,"aria-label":"Couleur "+col,onclick:()=>{row.querySelectorAll(".sw").forEach(x=>x.classList.remove("on"));b.classList.add("on");onPick(col)}});row.append(b)});row.append(el("label",{class:"sw-pick",title:"Autre couleur"},"+",el("input",{type:"color",value:cur,oninput:e=>onPick(e.target.value)})));return row}
@@ -1510,7 +1515,11 @@ const sideItem=(fl,side)=>side==="L"?(V.leaves[fl-1]&&V.leaves[fl-1].b):(V.leave
 function focusAfter(fl,forward){if(forward)return usable(sideItem(fl,"L"))?"L":"R";return usable(sideItem(fl,"R"))?"R":"L"}
 function bookX(fl,f){const n=V.leaves.length;const c=V.narrow?($("#vwBody").clientWidth-2*V.pw)/2:0;return c+shiftFor(fl)+(V.narrow&&fl>0&&fl<n?(f==="L"?V.pw/2:-V.pw/2):0)}
 function restShift(anim){const b=$("#book");if(!anim)b.classList.add("dragging");b.style.transform=`translateX(${bookX(V.flipped,V.focus)}px)`;if(!anim)requestAnimationFrame(()=>b.classList.remove("dragging"))}
-function liveShift(lf,p){if(!V.spread)return;const i=V.leaves.indexOf(lf);const a=bookX(i,focusAfter(i,false)),z=bookX(i+1,focusAfter(i+1,true));const off=a+(z-a)*p;const b=$("#book");b.classList.add("dragging");b.style.transform=`translateX(${off}px)`}
+// sur téléphone, une seule page est à l'écran : pendant qu'elle tourne, le carnet recule un peu et la reliure vient au milieu,
+// comme dans Paper. La page pivote autour du dos (on le voit), puis on se rapproche de la page d'arrivée.
+function liveShift(lf,p){if(!V.spread)return;const i=V.leaves.indexOf(lf);const a=bookX(i,focusAfter(i,false)),z=bookX(i+1,focusAfter(i+1,true));let off=a+(z-a)*p;const b=$("#book");b.classList.add("dragging");
+  if(V.narrow){const W=$("#vwBody").clientWidth;const u=Math.pow(Math.sin(Math.PI*clamp(p,0,1)),.6);const sMin=Math.min(1,(W-28)/(2*V.pw));const sc=1-(1-sMin)*u;const mid=W/2-V.spineX;off=off+(mid-off)*u;b.style.transformOrigin=V.spineX+"px 50%";b.style.transform=`translateX(${off}px) scale(${sc.toFixed(4)})`;return}
+  b.style.transform=`translateX(${off}px)`}
 function updateZ(turning){const n=V.leaves.length;V.leaves.forEach((lf,i)=>{lf.el.style.zIndex=lf===turning?n*3:(i<V.flipped?n+i:2*n-i)})}
 // l'épaisseur du bloc de pages de chaque côté
 function updateStacks(){const PT=ptype(),n=V.leaves.length;const tone=TONES[V.cn.paper.tone]?.c||"#f2e8d4";const line=V.cn.paper.tone==="noir"?"rgba(255,255,255,.12)":"rgba(0,0,0,.14)";const pat=`repeating-linear-gradient(90deg,${tone} 0 ${Math.max(1,PT.th*1.6)}px,${line} ${Math.max(1,PT.th*1.6)}px ${Math.max(1.6,PT.th*2.2)}px)`;

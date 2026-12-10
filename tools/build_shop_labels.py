@@ -3,18 +3,31 @@
 import base64, io, json, math, re
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 R = "/home/claude/station-nexus/frontend/public"
-# chaque image a une raison : le bureau des comptes, la roue qui tourne (simuler), la route devant (candidater), les porteurs (commandes),
-# le marché de nuit (stand), la salle qui attend (sorties), la ville et sa foule (presse), le Fuji rouge, l'affiche (kit), le port la nuit (écouter),
-# le tableau doré (galerie), le reflet (avant / après), les promeneurs croqués (gribouille), la chambre où l'on se retrouve (ensemble), les nuages en couches (calques)
-SRC = {"comptes": "ch-bleue-jour", "simu": "es-18", "commandes": "es-08", "stand": "no-140", "sorties": "vi-27", "presse": "vi-05", "kit": "es-06",
-       "candid": "vi-16", "podcast": "no-100", "galerie": "aq-or", "avap": "es-21", "grib": "vi-31", "ensemble": "ca-dortoir-lampe", "calques": "aq-homer"}
-def trame(path):
-    im = Image.open(path).convert("L"); W, H = 180, 154
-    im = ImageOps.fit(im, (W, H), Image.LANCZOS); im = ImageOps.autocontrast(im, cutoff=2); im = ImageEnhance.Contrast(im).enhance(1.25)
+# Les images viennent des décors de la Station (src/assets/decors), choisies une à une, sans reprendre celles des autres artefacts :
+# le palais des administrations pour les comptes, le chemin qui part devant (on essaie où il mène) pour le simulateur, la maison où arrivent les commandes,
+# le marché aux parasols pour le stand, le bal d'un soir de première pour les sorties, la place et sa foule pour la presse,
+# le Fuji dans son reflet, l'affiche qu'on retient, pour le kit, le sommet qu'on vise pour les candidatures, la mer sous la lune pour les podcasts,
+# un portrait peint pour la galerie, la forêt à l'aube pour avant / après, le petit monde aux champignons pour la gribouille,
+# la grande salle où l'on se retrouve pour « à plusieurs », et un décor en quatre calques (le pic) pour les calques.
+D = "/home/claude/station-nexus/frontend/src/assets/decors"
+# (décor, centre du cadrage x, y)
+SRC = {"comptes": ("vienne-017", .5, .5), "simu": ("nostalgie-008", .5, .5), "commandes": ("ete-maison", .5, .55), "stand": ("vienne-002", .45, .6), "sorties": ("vienne-027", .5, .5),
+       "presse": ("vienne-013", .5, .6), "kit": ("estampe-021", .5, .5), "candid": ("sommet", .5, .5), "podcast": ("ocean-nuit", .5, .45), "galerie": ("vienne-035", .5, .4),
+       "avap": ("hiver-sapins-aube", .55, .55), "grib": ("feony-champignons", .45, .6), "ensemble": ("vienne-033", .5, .5), "calques": ("ete-pic", .5, .5)}
+def source(v):
+    import os
+    for f in ("full.webp", "thumb.webp", "0.webp"):
+        if os.path.exists(f"{D}/{v}/{f}"): return f"{D}/{v}/{f}"
+    raise FileNotFoundError(v)
+def trame(src):
+    v, cx, cy = src
+    im = Image.open(source(v)).convert("RGBA"); bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im); im = bg.convert("L"); W, H = 180, 154
+    im = ImageOps.fit(im, (W, H), Image.LANCZOS, centering=(cx, cy)); im = ImageOps.autocontrast(im, cutoff=1)
+    im = im.point(lambda v: int(255 * (v / 255) ** .62))  # clair et aéré, comme les étiquettes d'origine
     px = im.load()
     for y in range(H):
-        for x in range(W):  # fondu vers le papier sur les bords
-            d = math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2)); f = min(1, max(0, (d - .62) / .5))
+        for x in range(W):  # un fondu léger vers le papier, seulement au bord
+            e = min(x, y, W - 1 - x, H - 1 - y); f = max(0, 1 - e / 12)
             px[x, y] = int(px[x, y] + (255 - px[x, y]) * f)
     b = im.convert("1")  # Floyd–Steinberg
     out = Image.new("LA", (W, H), (0, 0)); o = out.load(); bp = b.load()
@@ -46,6 +59,6 @@ i = s.find("const LBI={"); assert i > 0
 for k in SRC:  # on remplace les étiquettes déjà posées
     m = re.search(r'"%s": \{"img": "[^"]*", "ico": "[^"]*"\}, ' % k, s[i:i + 900000])
     if m: s = s[:i + m.start()] + s[i + m.end():]
-add = "".join(f'"{k}": {json.dumps({"img": b64(trame(f"{R}/modules/carnet/img/{v}.webp")), "ico": b64(icone(k))})}, ' for k, v in SRC.items() if f'"{k}": {{"img"' not in s[i:i + 600000])
+add = "".join(f'"{k}": {json.dumps({"img": b64(trame(v)), "ico": b64(icone(k))})}, ' for k, v in SRC.items() if f'"{k}": {{"img"' not in s[i:i + 600000])
 s = s[:i + len("const LBI={")] + add + s[i + len("const LBI={"):]
 open(p, "w", encoding="utf-8").write(s); print("ajoutés", add.count('"img"'))

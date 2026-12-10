@@ -36,6 +36,16 @@ const PILIERS = [
   ] },
 ];
 
+// pour l'accueil de la tour : combien il en reste, et le prochain point à faire
+export function useResteARemplir() {
+  const v = useLegal();
+  const { data } = useQuery({ queryKey: ["tour-checklist"], queryFn: () => api.get("/admin/tour/checklist").then((r) => r.data), retry: 0 });
+  const faits = data?.faits || {};
+  const tous = PILIERS.flatMap((p) => p.items);
+  const reste = tous.filter((it) => !(it.fait ? true : it.auto ? !!String(v[it.auto] || "").trim() : !!faits[it.id]));
+  return { reste: reste.length, total: tous.length, prochain: reste[0] || null };
+}
+
 export default function TourARemplir({ go }) {
   const v = useLegal();
   const { data } = useQuery({ queryKey: ["tour-checklist"], queryFn: () => api.get("/admin/tour/checklist").then((r) => r.data), retry: 0 });
