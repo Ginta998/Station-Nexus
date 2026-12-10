@@ -1,6 +1,29 @@
 {
-  "version": "1.21.0",
+  "version": "1.22.0",
   "patches": [
+    {
+      "v": "1.22.0",
+      "date": "2026-12-10",
+      "title": "Chaque artefact testé, Inès qui conseille vraiment",
+      "groups": {
+        "Nouveau": [
+          "Un test automatique pour chaque artefact (tools/test_artefacts.py) : il s'ouvre sur téléphone et sur ordinateur, on crée quelque chose, on recharge, et on vérifie que c'est gardé. Le Carnet a son parcours complet.",
+          "Inès conseille par sujet : la fiche d'une création, lancer une œuvre, les mondes, le thème de ta Station, faire vivre ta Station. Et elle explique pas à pas comment se fait une création.",
+          "Alexandrie montre l'intérieur du Codex choisi dans le Manuscrit (le cœur des pages, le liseré)."
+        ],
+        "Changé": [
+          "« Un autre ? » donne vraiment une autre phrase, sans redite tant qu'il en reste (avant, la même revenait).",
+          "La scène de lien « Famille » d'Inès est claire : elle recopie ton nom en première page du registre, avec les fondatrices.",
+          "L'annonce d'un lien dit avec qui et à quel niveau (« Ton lien avec Inès monte : Famille, niveau 5 sur 5 »).",
+          "Les gestes d'Inès suivent le tutoiement ou le vouvoiement que tu as choisi.",
+          "Plus de pilules dans les artefacts non plus."
+        ],
+        "Corrigé": [
+          "Avant / après : tes étapes et leurs images sont gardées (elles se perdaient au rechargement).",
+          "Calques : le nom des calques est gardé."
+        ]
+      }
+    },
     {
       "v": "1.21.0",
       "date": "2026-12-10",

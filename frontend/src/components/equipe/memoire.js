@@ -47,6 +47,7 @@ export function markSeen(id) { const m = mem(); m.seen[id] = new Date().toISOStr
 export const SECRETS_AILLEURS = ["ciel", "reseaux", "ticket_noir", "trois", "lettre", "course"];
 export const allSecretsSeen = (m) => SECRETS.filter((x) => x.id !== "ensemble").every((x) => m.seen[x.id]) && SECRETS_AILLEURS.every((id) => m.seen[id]);
 
+const PRENOM = { ines: "Inès", rei: "Rei", sayuri: "Sayuri", mina: "Mina", elise: "Élise" };
 const SUITE = {
   ines: "*Elle repose sa plume.* Bien. Autre chose ?",
   rei: "*Elle se remet à visser.* Bon ! Je peux faire autre chose pour ⟨toi¦vous⟩ ?",
@@ -249,7 +250,7 @@ export function compose(who, base0, ctx, place, creator) {
   const LN = lienDe(m, who); const vu = (m.lienVu || {})[who] || 0;
   if (LN.n > vu && SCENES_LIEN[who]?.[vu + 1]) {
     const lv = vu + 1; const sc = SCENES_LIEN[who][lv]; const mm = mem(); mm.lienVu = { ...(mm.lienVu || {}), [who]: lv }; save(mm);
-    const nodes = Object.fromEntries(sc.map((n, i) => [`l${i}`, { expr: n.expr, say: (i ? "" : `◆ Lien : ${NIVEAUX[lv][1]}\n`) + n.say, next: i < sc.length - 1 ? `l${i + 1}` : "@start" }]));
+    const nodes = Object.fromEntries(sc.map((n, i) => [`l${i}`, { expr: n.expr, say: (i ? "" : `◆ ⟨Ton¦Votre⟩ lien avec ${PRENOM[who] || "elle"} monte : « ${NIVEAUX[lv][1]} » (niveau ${lv} sur 5).\n`) + n.say, next: i < sc.length - 1 ? `l${i + 1}` : "@start" }]));
     const s = merge(base, { nodes }, `lien_${who}_${lv}_`, ctx);
     return { ...s, start: () => `lien_${who}_${lv}_l0`, _lien: lv };
   }

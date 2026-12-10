@@ -30,7 +30,7 @@ export const EVENTS3 = [
 
   // ---------------- Mina ----------------
   { id: "mina_abrupte", titre: "La couverture illisible", host: "ines", where: ["station"], createur: true, nodes: {
-    a: { who: "ines", expr: "serieuse", say: "*Inès regarde une affiche de votre Station, la tête penchée.*\n« Le titre, on ne le lit pas à trois mètres. Personne ne s'arrête devant une affiche qu'on ne lit pas. ⟨Change-la¦Changez-la⟩. »", next: "b" },
+    a: { who: "ines", expr: "serieuse", say: "*Inès regarde une affiche de ⟨ta¦votre⟩ Station, la tête penchée.*\n« Le titre, on ne le lit pas à trois mètres. Personne ne s'arrête devant une affiche qu'on ne lit pas. ⟨Change-la¦Changez-la⟩. »", next: "b" },
     b: { who: "mina", expr: "serieuse", say: "*Son oreillette grésille. Mina, qui avait tout entendu :*\n« Inès. On ne parle pas ainsi d'une œuvre. Pas devant son auteur. Pas comme ça. »", next: "c" },
     c: { who: "ines", expr: "neutre", say: "« Je dis la vérité. Il préfère l'entendre de moi que du silence des visiteurs. Et arrête d'écouter mes conversations. »", next: "d" },
     d: { who: "mina", expr: "sourire", say: "*à vous, avec une voix parfaite :*\n« Ce qu'Inès veut dire : votre affiche est très belle, et le titre gagnerait à être plus grand, pour qu'on le lise de loin. C'est un excellent conseil. Il méritait d'être mieux présenté. »", next: "e" },

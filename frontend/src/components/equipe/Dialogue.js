@@ -37,6 +37,8 @@ function LienBadge({ who }) {
   - choices : les réponses proposées ; go = la suite (null = fin de la conversation) ; if(ctx) = seulement si…
   - next : la suite automatique (un bouton « … » pour continuer) ; act : une action pour la page (aller à une section…)
 */
+// tirer une phrase sans redire celles déjà dites à ce nœud (on recommence quand tout a été dit)
+const pickSans = (v, ctx, vus, k) => { const x = typeof v === "function" ? v(ctx) : v; if (!Array.isArray(x)) return x || ""; const deja = vus[k] || (vus[k] = []); let libres = x.filter((t) => !deja.includes(t)); if (!libres.length) { deja.length = 0; libres = x; } const t = libres[Math.floor(Math.random() * libres.length)]; deja.push(t); return t; };
 const pick = (v, ctx) => { const x = typeof v === "function" ? v(ctx) : v; return Array.isArray(x) ? x[Math.floor(Math.random() * x.length)] : x || ""; };
 // les gestes entre astérisques (*tapote la cloison*) s'affichent en italique, à part
 // un geste en train de s'écrire (astérisque ouvrant sans le fermant) s'affiche déjà en italique, sans astérisque visible
@@ -65,12 +67,15 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 300000 });
   setReglagesQuetes(settings);
   const over = settings?.equipe_textes || {}; // les répliques réécrites par l'admin (tour de contrôle › Équipe)
-  const [node, setNode] = useState(() => script.start(ctx));
+  const [node, setNode0] = useState(() => script.start(ctx));
+  // chaque passage compte, même vers la même réplique (« Un autre ? ») : une nouvelle phrase est tirée, sans redite tant qu'il en reste
+  const [tick, setTick] = useState(0); const setNode = (n) => { setNode0(n); setTick((t) => t + 1); };
+  const dejaDit = useRef({});
   const [log, setLog] = useState([]); // les deux derniers échanges, en léger retrait
   const [me, setMe] = useState(null); // ta réponse, qui s'écrit avant qu'elle reprenne
   const N = script.nodes[node] || {};
   const key = N._k || (script.id ? `${script.id}.${node}` : "");
-  const line = useMemo(() => adapt(over[key] ? pick(over[key].split("|").map((x) => x.trim()).filter(Boolean), ctx) : pick(N.say, ctx), (typeof N.who === "function" ? N.who(ctx) : N.who) || who), [node, over[key]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const line = useMemo(() => adapt(over[key] ? pickSans(over[key].split("|").map((x) => x.trim()).filter(Boolean), ctx, dejaDit.current, node) : pickSans(N.say, ctx, dejaDit.current, node), (typeof N.who === "function" ? N.who(ctx) : N.who) || who), [node, tick, over[key]]); // eslint-disable-line react-hooks/exhaustive-deps
   // qui parle : la personne de la bulle, ou une autre de l'Équipe qui passe (events croisés, scènes à plusieurs)
   const spk = (typeof N.who === "function" ? N.who(ctx) : N.who) || who;
   // le vaisseau est grand : une autre qui intervient est à son poste et parle dans l'oreillette (sauf scène où elles sont ensemble : ici)
@@ -89,14 +94,14 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   const [meShown, meDone, meSkip] = useType(me ? me.text : "", 12);
   const box = useRef(null);
   const backing = useRef(false);
-  useEffect(() => { if (backing.current) { backing.current = false; return; } if (N.act) act(fn(N.act)); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (backing.current) { backing.current = false; return; } if (N.act) act(fn(N.act)); }, [node, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } hist.current.push({ n: node, log: me.prev }); setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
   const choose = (c) => { setPaused(false); playVoix(who, "choix"); if (c.act) act(fn(c.act)); if (c.lien) affecter(fn(c.lien)); else if (typeof c.act === "string" && LIENS_CHOIX[c.act]) affecter(LIENS_CHOIX[c.act]); if (c.retour) envoyerRetour(c.retour); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
   // trop de réponses cachent ce qu'elle dit : au-delà de cinq, les trois premières, « Autre chose… » et la dernière (pour partir)
   const [deplie, setDeplie] = useState(false); const plie = choices.length > 5;
-  useEffect(() => { setDeplie(false); }, [node]);
+  useEffect(() => { setDeplie(false); }, [node, tick]);
   const hist = useRef([]); // les répliques passées, pour revenir en arrière
   const [paused, setPaused] = useState(false); const [run, setRun] = useState(0);
   const more = () => { setPaused(false); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); const nx = fn(N.next); if (nx == null) { onClose && onClose(); return; } hist.current.push({ n: node, log }); setNode(nx); };

@@ -139,7 +139,7 @@ export function msBook(ms, scenes) {
   const M = ms.fields.manuscrit; const jaq = M.jaq || {};
   // un manuscrit en cours n'est pas « à compléter » : c'est un livre qui s'écrit
   return { id: "ms:" + ms.id, msId: ms.id, mine: true, title: ms.title || "Sans titre", sub: M.sub || "", author: M.author || "", room: "atelier", roomLabel: "Manuscrit", type: "recit", cote: "MS", house: "STATION NEXUS", kind: (M.genre || "Roman").toUpperCase(),
-    n: msWords(ms, scenes), words: Math.max(2001, msWords(ms, scenes)), rating: M.rating || "", ratingBlur: !!M.ratingBlur, rating_topics: M.ratingTopics || [], format: jaq.format === "codex" ? "codex" : "livre", spine: jaq, color: M.hue ?? 12, ...(paperSpec(M) ? { look: paperSpec(M) } : {}) };
+    n: msWords(ms, scenes), words: Math.max(2001, msWords(ms, scenes)), rating: M.rating || "", ratingBlur: !!M.ratingBlur, rating_topics: M.ratingTopics || [], format: jaq.format === "codex" ? "codex" : "livre", spine: jaq, color: M.hue ?? 12, ...(paperSpec(M) ? { look: paperSpec(M) } : {}), ...(jaq.format === "codex" && (M.paper?.cxPage || M.paper?.cxTint) ? { cxInt: { cxPage: M.paper.cxPage, cxTint: M.paper.cxTint } } : {}) };
 }
 // une vidéo posée dans le texte devient un lien que le lecteur d'Alexandrie sait lire
 const forReader = (html) => String(html || "").replace(/<figure[^>]*data-yt="([\w-]{11})"[^>]*>[\s\S]*?(?:<figcaption>([\s\S]*?)<\/figcaption>)?[\s\S]*?<\/figure>/g, (m, id, cap) => `<p><a href="https://youtu.be/${id}">https://youtu.be/${id}</a> ${cap || ""}</p>`);

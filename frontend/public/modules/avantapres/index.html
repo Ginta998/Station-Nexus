@@ -427,9 +427,9 @@ $("#reel").onclick = async (ev) => { const btn = ev.currentTarget; if (!window.M
 function menu(x, y, acts) { $$(".menu").forEach((m) => m.remove()); const m = el("div", { className: "menu glass", role: "menu", style: "position:fixed;z-index:90;display:flex;flex-direction:column;padding:6px;min-width:170px" }, ...acts.map(([t, f]) => el("button", { role: "menuitem", style: "border:0;background:none;color:var(--ink);text-align:left;padding:10px 12px;border-radius:8px;font:600 14px var(--fb);cursor:pointer", on: { click: () => { m.remove(); f(); } } }, t)));
   document.body.append(m); m.style.left = Math.min(x, innerWidth - 190) + "px"; m.style.top = Math.min(y, innerHeight - 200) + "px"; setTimeout(() => addEventListener("click", function f(e) { if (!m.contains(e.target)) { m.remove(); removeEventListener("click", f); } }), 0); }
 document.head.append(el("style", {}, "@keyframes fd{from{opacity:0}}"));
-demo(0);
+if (!(window.NXPONT && NXPONT.dejaGarde && NXPONT.dejaGarde())) demo(0);
 
-;window.NXPONT && NXPONT.etat("avap", { lets: { get: () => ({ S, mode }), set: (o) => { if (Array.isArray(o.S)) S = o.S; if (o.mode) mode = o.mode; } }, rendre: () => vue() });
+;window.NXPONT && NXPONT.etat("avap", { lets: { get: () => ({ S, mode }), set: (o) => { if (Array.isArray(o.S) && o.S.length) S = o.S; if (o.mode) mode = o.mode; } }, rendre: () => { if (S.length) { tout(); addEventListener("nx-cv-pret", () => { try { tout(); } catch (_) {} }); } else demo(0); } });
 })();
 </script>
 <script>aide("Avant / après, en trois gestes", ["Tes étapes : « + Ajouter une étape », autant que tu veux ; range-les avec la poignée ou les flèches, ✕ pour retirer.", "Choisis une façon de comparer en touchant sa carte.", "Le résultat s'affiche à côté ; « Ajouter au making-of » le range dans ta création."]);</script>

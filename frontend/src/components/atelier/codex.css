@@ -240,3 +240,11 @@
 
 /* ---------- l'icône du format (éditeur de jaquette) : un bloc de lames ---------- */
 .fi-codex{width:22px;border-radius:3px;background:linear-gradient(90deg,currentColor 0 22%,transparent 22% 30%,currentColor 30% 34%,transparent 34% 42%,currentColor 42% 46%,transparent 46% 54%,currentColor 54%)!important}
+
+/* 1.22 — l'intérieur choisi dans le Manuscrit, jusque dans le lecteur d'Alexandrie : le cœur des pages et le liseré */
+.ax-reader.cx-r.cxu-core.lb>*{--cx-core:var(--cxu-core)}
+.ax-reader.cx-r.cxu-core.cxu-sombre.lb>*{--ink:#e9edf3;--ink-2:#aab2bf;--rule:rgba(255,255,255,.18)}
+.ax-reader.cx-r.cxu-core.cxu-clair.lb>*{--ink:#17191d;--ink-2:#4b4f57;--rule:rgba(20,22,26,.25)}
+.ax-reader.cx-r.cxf-strates.cxu-core .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 1.5%),var(--cxu-core)}
+.ax-reader.cx-r.cxf-lames.cxu-lis .lb-face:not(.k-cover):not(.k-back):not(.k-inside){background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 2.5%),linear-gradient(90deg,var(--cxu-lis),color-mix(in srgb,var(--cxu-lis) 50%,transparent) 3%,color-mix(in srgb,var(--cxu-lis) 40%,transparent) 97%,var(--cxu-lis)),#121a1a}
+.ax-reader.cx-r.cxf-strates.cxu-lis .lb-face:not(.k-cover):not(.k-back):not(.k-inside){box-shadow:inset 4px 0 0 var(--cxu-lis)}

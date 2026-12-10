@@ -27,11 +27,11 @@ export const SCENES_LIEN = {
   },
   ines: {
     1: [
-      { expr: "neutre", say: "*Elle lève les yeux de son registre. Vous regarde. Les rebaisse.* ⟨Tu reviens¦Vous revenez⟩. Bien. Les œuvres aiment qu'on revienne." },
+      { expr: "neutre", say: "*Elle lève les yeux de son registre. ⟨Te¦Vous⟩ regarde. Les rebaisse.* ⟨Tu reviens¦Vous revenez⟩. Bien. Les œuvres aiment qu'on revienne." },
     ],
     2: [
-      { expr: "serieuse", say: "*Elle tourne le registre vers vous, une page pleine de noms.* Les visiteurs qui reviennent. Je les écris à la main." },
-      { expr: "neutre", say: "*Elle tend la plume.* Le ⟨tien¦vôtre⟩ manque. Pas d'obligation. Mais il manque." },
+      { expr: "serieuse", say: "*Elle tourne le registre vers ⟨toi¦vous⟩ : une page pleine de noms.* Ici, j'écris à la main le nom des visiteurs qui reviennent." },
+      { expr: "neutre", say: "*Elle ⟨te¦vous⟩ tend la plume.* Le ⟨tien¦vôtre⟩ n'y est pas encore. Rien d'obligatoire. Mais il manque." },
     ],
     3: [
       { expr: "serieuse", say: "*Elle ferme le registre. Pose la main à plat dessus.* Dix ans à Alexandrie. Neuf œuvres sur dix restent « Anonyme ». Je signe chaque fiche moi-même." },
@@ -39,11 +39,11 @@ export const SCENES_LIEN = {
     ],
     4: [
       { expr: "rougit", say: "*Elle sort une feuille pliée en quatre, la déplie à moitié, la replie.* Un poème. Il n'est pas de moi." },
-      { expr: "serieuse", say: "*Elle vous le tend quand même.* Ne le ⟨lis¦lisez⟩ pas devant moi. Et ne ⟨dis¦dites⟩ rien à Élise." },
+      { expr: "serieuse", say: "*Elle ⟨te¦vous⟩ le tend quand même.* Ne le ⟨lis¦lisez⟩ pas devant moi. Et ne ⟨dis¦dites⟩ rien à Élise." },
     ],
     5: [
-      { expr: "sourire", say: "*Elle ouvre le registre à la première page. Votre nom y est, recopié en haut, à l'encre neuve, avec les fondatrices de la Station.* Je l'ai déplacé. Il était trop loin." },
-      { expr: "serieuse", say: "Ne ⟨fais¦faites⟩ pas cette tête. Chez nous, on ne dit pas ces choses-là. On les écrit." },
+      { expr: "sourire", say: "*Elle ouvre le registre à la toute première page, celle des fondatrices de la Station : Sayuri, Rei, Élise, Mina, elle-même. Juste en dessous, à l'encre neuve, ⟨ton¦votre⟩ nom.* Avant, ⟨ton¦votre⟩ nom était au milieu du registre, avec les visiteurs. Je l'ai recopié ici. ⟨Ta¦Votre⟩ place est avec nous." },
+      { expr: "serieuse", say: "Ne ⟨fais¦faites⟩ pas cette tête. Chez nous, on ne dit pas « ⟨tu fais¦vous faites⟩ partie de la famille ». On l'écrit." },
     ],
   },
   rei: {

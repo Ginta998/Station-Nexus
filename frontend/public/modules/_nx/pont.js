@@ -65,8 +65,13 @@
     P.removeItem = function (k) { if (this === window.localStorage && a(k)) { delete MEM.ls[k]; sauve(); return; } return orm.call(this, k); };
   }
   // l'état de l'artefact (ses listes, ses réglages) : relu, puis gardé à chaque changement
-  const enc = (o) => JSON.stringify(o, function (k, v) { const x = this[k]; if (x instanceof Date) return { __d: x.toISOString() }; if (x instanceof Set) return { __s: [...x] }; if (x instanceof Map) return { __m: [...x] }; return v; });
-  const dec = (t) => JSON.parse(t, (k, v) => (v && typeof v === "object" ? ("__d" in v ? new Date(v.__d) : "__s" in v ? new Set(v.__s) : "__m" in v ? new Map(v.__m) : v) : v));
+  // un dessin (canvas) se garde en image, une seule fois par dessin tant qu'il ne change pas
+  const CVC = new WeakMap(); let CVV = 0;
+  ["pointerup", "change", "drop", "keyup"].forEach((e) => addEventListener(e, () => { CVV++; }, true));
+  const cvEnc = (c) => { let u = ""; try { u = c.toDataURL("image/webp", 0.82); } catch (_) { /* rien */ } return { __cv: u, w: c.width, h: c.height }; };
+  const cvDec = (v) => { const c = document.createElement("canvas"); c.width = v.w || 1; c.height = v.h || 1; if (v.__cv) { const i = new Image(); i.onload = () => { c.getContext("2d").drawImage(i, 0, 0); try { window.dispatchEvent(new Event("nx-cv-pret")); } catch (_) { /* rien */ } }; i.src = v.__cv; } return c; };
+  const enc = (o) => JSON.stringify(o, function (k, v) { const x = this[k]; if (typeof HTMLCanvasElement !== "undefined" && x instanceof HTMLCanvasElement) { const m = CVC.get(x); if (m && m.v === CVV) return m.r; const r = cvEnc(x); CVC.set(x, { v: CVV, r }); return r; } if (x instanceof Date) return { __d: x.toISOString() }; if (x instanceof Set) return { __s: [...x] }; if (x instanceof Map) return { __m: [...x] }; return v; });
+  const dec = (t) => JSON.parse(t, (k, v) => (v && typeof v === "object" ? ("__cv" in v ? cvDec(v) : "__d" in v ? new Date(v.__d) : "__s" in v ? new Set(v.__s) : "__m" in v ? new Map(v.__m) : v) : v));
   function etat(id, o) {
     if (!dansStation || !CFG) return;
     try { if (MEM.etat) { const d = dec(MEM.etat); const objs = o.objets ? o.objets() : {};
@@ -85,7 +90,9 @@
     if (!L.length) L = [["Ton œuvre", "#b3262b"], ["Ta prochaine", "#2b4fa8"], ["Un carnet", "#c0622b"], ["Une série", "#0f7f86"]].map(([t, c], i) => ({ id: "n" + i, t, tag: "", type: "", img: "data:image/svg+xml;utf8," + enc2(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${c}'/><stop offset='1' stop-color='#0a0a0c'/></linearGradient></defs><rect width='200' height='300' fill='url(#g)'/><text x='16' y='260' font-family='Arial' font-weight='700' font-size='20' fill='#f3e9d6'>${t}</text></svg>`) }));
     while (L.length < 4) L = L.concat(L); OEV = L; return L;
   }
-  window.NXPONT = { dansStation, mode, charger, garder, visage, dire, api: API, etat, oeuvres };
+  // un état déjà gardé pour cet artefact ? (pour ne pas écraser l'œuvre de l'artiste par la démonstration)
+  const dejaGarde = () => !!(dansStation && CFG && MEM && MEM.etat);
+  window.NXPONT = { dansStation, mode, charger, garder, visage, dire, api: API, etat, oeuvres, dejaGarde };
   // dans la Station : pas de chrome d'essai (sélecteur de thème, décor, son, l'Équipe d'essai : la vraie Équipe est dans la Station)
   if (essai && PW) {
     const css = document.createElement("style");
@@ -105,4 +112,19 @@
     css.textContent = `#thsw,#scene,.reibtn,.reib,.essai,#haut,.perfb,.perfm{display:none!important}html,body{background:transparent!important}body::before,body::after{display:none!important}`;
     document.head.append(css);
   }
+  // Jamais de pilules dans un artefact : tout ce qui a la forme d'une gélule (coins ronds sur toute la hauteur,
+  // plus large que haut) reçoit des coins nets. Les ronds (avatars, pastilles, points) restent ronds.
+  const sansPilules = (root) => {
+    const els = (root || document).querySelectorAll("button,a,span,label,div,li,input,select,small,b,em,i");
+    for (const e of els) {
+      if (e.dataset.nxRond) continue;
+      const r = parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0; if (r < 8) continue;
+      const w = e.offsetWidth, h = e.offsetHeight; if (!h || !w) continue;
+      if (w > h * 1.4 && r >= h / 2 - 2) e.style.setProperty("border-radius", "2px", "important");
+    }
+  };
+  let attente = 0;
+  const relancer = () => { if (attente) return; attente = setTimeout(() => { attente = 0; sansPilules(); }, 500); };
+  const lancer = () => { sansPilules(); try { new MutationObserver(relancer).observe(document.body, { childList: true, subtree: true }); } catch (_) { /* rien */ } };
+  document.readyState === "loading" ? addEventListener("DOMContentLoaded", lancer) : lancer();
 })();
