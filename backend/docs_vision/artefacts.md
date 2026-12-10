@@ -11,7 +11,7 @@ Mis à jour le 8 décembre 2026 (après-midi), avec les règles de Brichel :
 Décision de Brichel : les artefacts arrivés à maturité vont tous dans le Nexus Shop, prêts à être installés et expliqués.
 - **Chaque fiche** : Élise (qui l'a fabriqué) et Rei (qui l'installe) l'expliquent ; on voit ce que c'est (**un artefact**, **une façon de voir** comme Galerie ou Avant / après, ou **une mise à jour** d'un artefact, comme les calques du Carnet) et **où il vit** (Atelier, Station, les deux).
 - **Installables** : tous ceux d'avant, plus **Comptes** et **Simulateur**. Ce sont des modules en page à part (`public/modules/<id>`), branchés sur la Station par `public/modules/_nx/pont.js` : ils prennent le thème (couleurs, polices, rayon, clair ou sombre), sans fond à eux ni chrome d'essai, et gardent leurs données sur le serveur (`/api/atelier/modules-data/<id>`, le créateur seul, 300 ko).
-- **Tous installables depuis la 1.15.0** : Commandes et services, Stand, Sorties, Dossier de presse, Kit de promotion, Candidatures, Podcasts, Galerie, Avant / après, Gribouille du jour, Détente à plusieurs. Le pont garde leur état (listes, réglages) et leur donne les vraies œuvres de la Station ; à la première ouverture, des exemples montrent comment ça marche. Ils vivent dans l'Atelier ; ce que voit le public sur la Station arrive ensuite. Seule la mise à jour du Carnet (calques et storyboard) reste en préparation.
+- **Tous installables depuis la 1.15.0** : Commandes et services, Stand, Sorties, Dossier de presse, Kit de promotion, Candidatures, Podcasts, Galerie, Avant / après, Gribouille du jour, Détente à plusieurs. Le pont garde leur état (listes, réglages) et leur donne les vraies œuvres de la Station ; à la première ouverture, des exemples montrent comment ça marche. Ils vivent dans l'Atelier ; ce que voit le public sur la Station arrive ensuite. La mise à jour du Carnet (calques et storyboard) suit en 1.16.0.
 - **Les cinématiques** sont dans la tour (Vision › Les cinématiques), sans rien de privé.
 - **L'état** : dans Shop › Gérer, l'admin met un artefact en maintenance ou le rend indisponible, avec un mot pour le public. On ne peut plus l'installer ; dans l'Atelier, sa page montre Rei et ce mot, les données restent à l'abri.
 - **Le registre des mises à jour** : chaque artefact a le sien (version, date, une phrase), celui livré avec le Shop plus ce que l'admin ajoute. Tout le monde le voit sur la fiche.
@@ -97,7 +97,6 @@ Chaque essai est testé sur téléphone et ordinateur et dans plusieurs thèmes.
 - La licence de chaque émission se vérifie avant de l'ajouter.
 
 ## En pause
-- **Carnet : calques et storyboard** — https://claude.ai/artifact/7mEQxtaiHhx8b8wJziqaFZ. Inutile en artefact séparé, puisqu'il y a déjà un Carnet : elle figure au Shop comme une **mise à jour du Carnet**, en préparation.
 - **Quiz de l'univers** — https://claude.ai/artifact/McehxYCoGMtHuPneLA2imi : pas pour l'instant.
 
 ## Essais v1 restants (style Nexus Shop)
