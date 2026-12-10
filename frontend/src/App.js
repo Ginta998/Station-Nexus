@@ -70,6 +70,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import TourCode from "@/components/TourCode";
 import QuestJournal from "@/components/equipe/QuestJournal";
 import QuestBanner from "@/components/equipe/QuestBanner";
+import AlbumHost from "@/components/nexus/AlbumHost";
 import Incursion from "@/components/equipe/Incursion";
 import Saison from "@/components/Saison";
 import { BASE, urlIci } from "@/lib/station";
@@ -257,6 +258,7 @@ function App() {
           </Suspense>
           <LegalFooter />
           <RetourEssai />
+          <AlbumHost />
           <CheckoutConfirmHost />
           <AgeGate />
           <ReportHost />

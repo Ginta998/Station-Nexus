@@ -758,6 +758,14 @@ j=c.post("/api/creations/alb1/tracks/t2/link",headers=TK).json();chk("Album : un
 r=c.post("/api/payments/checkout",json={"kind":"track","creation_id":"alb1","track_id":"t2","origin_url":"http://x","consents":{"cgv_accepted":True,"immediate_access_waiver":True}},headers=TK)
 chk(f"Album : un titre sans prix seul ne se vend pas seul ({r.status_code})",r.status_code==400)
 
+# 41b télécharger un titre : seulement l'acheteur ; un lien d'écoute ne sert pas de téléchargement
+r=c.post("/api/creations/alb1/tracks/t1/download",headers=H41);chk(f"Album : téléchargement refusé sans compte ({r.status_code})",r.status_code==401)
+r=c.post("/api/creations/alb1/tracks/t2/download",headers=TK);chk(f"Album : téléchargement refusé pour un titre pas acheté ({r.status_code})",r.status_code==403)
+j=c.post("/api/creations/alb1/tracks/t1/download",headers=TK).json();r=c.get(j.get("url",""),headers=H41)
+chk("Album : le titre acheté se télécharge en entier","attachment" in r.headers.get("content-disposition","") and len(r.content)==len(MP3))
+u=c.post("/api/creations/alb1/tracks/t1/link",headers=TK).json().get("url","")
+r=c.get(u.replace("m=entier","m=dl"),headers=H41);chk(f"Album : un lien d'écoute ne devient pas un téléchargement ({r.status_code})",r.status_code==403)
+
 # 42 les niveaux d'accès : achat seul, abonnés (palier minimum), les deux ; fiche ouverte ou fermée
 async def seed_acces():
     chs=[{"id":f"c{i}","title":f"Ch {i}","content":f"texte {i}"} for i in range(4)]

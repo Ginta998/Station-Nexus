@@ -426,7 +426,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   // les titres d'un album
   const newId = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
   const updTr = (i, patch) => set("tracks", (form.tracks || []).map((t, x) => (x === i ? { ...t, ...patch } : t)));
-  const addTr = () => set("tracks", [...(form.tracks || []), { id: newId(), title: "", duration: 0, lyrics: "", credits: "", clip_url: "", price_eur: 0, preview_start: 0 }]);
+  const addTr = () => set("tracks", [...(form.tracks || []), { id: newId(), title: "", duration: 0, lyrics: "", credits: "", note: "", clip_url: "", price_eur: 0, preview_start: 0 }]);
   const delTr = (i) => { const t = form.tracks[i]; setTrackFiles((f) => { const n = { ...f }; delete n[t.id]; return n; }); set("tracks", form.tracks.filter((_, x) => x !== i)); };
   const moveTr = (i, d) => { const L = [...(form.tracks || [])]; const j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; set("tracks", L); };
   const pickTr = (i, f) => {
@@ -457,6 +457,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
                 {form.is_paid && <Field label="Prix du titre seul (€)" hint="0 : vendu seulement avec l'album."><input className="rl-in mono" type="number" min="0" step="0.01" value={t.price_eur || 0} onChange={(e) => updTr(i, { price_eur: Number(e.target.value) })} data-testid={`editor-track-price-${i}`} /></Field>}
               </div>
               <input className="rl-in" value={t.clip_url || ""} onChange={(e) => updTr(i, { clip_url: e.target.value })} placeholder="Le clip (YouTube, Vimeo…), facultatif" data-testid={`editor-track-clip-${i}`} />
+              <textarea className="rl-in" rows={3} value={t.note || ""} onChange={(e) => updTr(i, { note: e.target.value })} placeholder="Le mot de l'artiste : l'histoire du morceau, comment il est né (visible par tous, même sans achat)" data-testid={`editor-track-note-${i}`} />
               <details className="rl-more"><summary>Paroles et crédits</summary>
                 <textarea className="rl-in" rows={6} value={t.lyrics || ""} onChange={(e) => updTr(i, { lyrics: e.target.value })} placeholder="Les paroles" data-testid={`editor-track-lyrics-${i}`} />
                 <textarea className="rl-in" rows={3} value={t.credits || ""} onChange={(e) => updTr(i, { credits: e.target.value })} placeholder="Les crédits du titre (composition, voix, mix…)" />

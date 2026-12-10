@@ -446,6 +446,7 @@ export function AppProvider({ children }) {
       return;
     }
     // starting (or switching) a card ambient — take exclusive ownership
+    window.dispatchEvent(new Event("nx-album-pause")); // un album en cours se met en pause
     cardActiveRef.current = true;
     stopAppAmbience(true); // cut app ambience immediately, no overlap
     a.src = audioUrl(id);

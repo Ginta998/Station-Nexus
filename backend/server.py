@@ -183,6 +183,7 @@ class Track(BaseModel):
     duration: float = 0.0             # secondes (lue à l'import)
     lyrics: Optional[str] = ""
     credits: Optional[str] = ""
+    note: Optional[str] = ""          # le mot de l'artiste : l'histoire du morceau (public, c'est ce qui donne envie)
     clip_url: Optional[str] = ""      # le clip (YouTube, Vimeo…)
     price_eur: float = 0.0            # prix du titre seul (0 = vendu seulement avec l'album)
     preview_start: float = 0.0        # où commence l'extrait (secondes)
@@ -1435,9 +1436,23 @@ async def track_link(cid: str, tid: str, request: Request, authorization: Option
     return {"url": url, "entier": entier, "extrait": None if entier else EXTRAIT_S}
 
 
+@api_router.post("/creations/{cid}/tracks/{tid}/download")
+async def track_download_link(cid: str, tid: str, request: Request, authorization: Optional[str] = Header(None)):
+    """Télécharger un titre : seulement ceux qui l'ont acheté (l'album ou le titre seul). L'abonnement fait écouter, il ne fait pas posséder."""
+    rate_limit(request, "titre-dl", 60, 600)
+    doc, tr = await _titre(cid, tid)
+    uid = await _optional_uid(authorization)
+    if not uid:
+        raise HTTPException(401, "Connecte-toi pour télécharger")
+    ok = await _user_owns(uid, cid) or await _user_owns(uid, f"{cid}#{tid}") or await _admin_ici(uid)
+    if not ok:
+        raise HTTPException(403, "Le téléchargement est pour ceux qui ont acheté le titre ou l'album")
+    return {"url": f"/api/creations/{cid}/tracks/{tid}/audio?m=dl&l={sign_link(cid, 'titre:' + tid + ':dl', uid)}"}
+
+
 @api_router.get("/creations/{cid}/tracks/{tid}/audio")
 async def track_audio(cid: str, tid: str, request: Request, m: str = "extrait", l: str = ""):
-    if m not in ("entier", "extrait") or not check_link(cid, "titre:" + tid + ":" + m, l):
+    if m not in ("entier", "extrait", "dl") or not check_link(cid, "titre:" + tid + ":" + m, l):
         raise HTTPException(403, "Ce lien a expiré : relance le titre depuis la Station.")
     doc, tr = await _titre(cid, tid)
     a = await db.media_assets.find_one({"id": tr["audio_id"], "creation_id": cid, "kind": "track"}, {"_id": 0})
@@ -1448,6 +1463,10 @@ async def track_audio(cid: str, tid: str, request: Request, m: str = "extrait", 
     if not ct.startswith("audio/"):
         raise HTTPException(404, "Titre introuvable")
     h = {"Cache-Control": "private, no-store"}
+    if m == "dl":
+        ext = {"audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/flac": "flac", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/aac": "aac"}.get(ct, "mp3")
+        nom = re.sub(r'[^\w \-.]', "", f"{tr.get('title') or 'titre'}")[:80].strip() or "titre"
+        return Response(content=data, media_type=ct, headers={**h, "Content-Disposition": f'attachment; filename="{nom}.{ext}"'})
     if m == "entier":
         return ranged(request, data, ct, h)
     # l'extrait : seulement un morceau du fichier (le reste ne quitte jamais le serveur). Un MP3 se relit depuis n'importe quel octet.

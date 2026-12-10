@@ -33,7 +33,7 @@ import NexusWorld from "@/components/nexus/NexusWorld";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
 import ChapterQuickEdit, { deleteUnit } from "@/components/nexus/ChapterQuickEdit";
 import TapePlayer from "@/components/journal/TapePlayer";
-import AlbumPlayer from "@/components/nexus/AlbumPlayer";
+import { ouvrir as ouvrirAlbum, majItem as majAlbum } from "@/lib/albumStore";
 import { useWorldDraft, worldThemeOf } from "@/lib/worldThemes";
 import { useThemeState } from "@/lib/themeStore";
 import WorldComments from "@/components/nexus/WorldComments";
@@ -89,7 +89,6 @@ export default function Detail() {
   const [readerOpen, setReaderOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
-  const [albumOpen, setAlbumOpen] = useState(false);
   const [cinemaKind, setCinemaKind] = useState(null); // "film" | "trailer" | null
   const filmSrc = useVideoLink(item, "film", cinemaKind === "film" && !!item?.has_film); // le film : par un lien éphémère
   useEffect(() => { if (item?.id && cinemaKind === "film") { hit("play", { creation_id: item.id, unit_index: -1 }); markSeen(item.id); } }, [cinemaKind]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -117,6 +116,7 @@ export default function Detail() {
 
   // l'ambiance de la création ne démarre qu'au bouton ; on la coupe en quittant la fiche
   useEffect(() => () => stopAmbient(), [item?.id]); // eslint-disable-line
+  useEffect(() => { if (item) majAlbum(item); }, [item]); // le lecteur d'album suit la fiche (après un achat, par exemple)
   // Nexus : l'ambiance sonore démarre seule en entrant dans le monde (réglable dans Paramètres)
   useEffect(() => { if (nexus && item?.has_audio && worldAmbientAuto()) { const t = setTimeout(() => playAmbient(item.id), 600); return () => clearTimeout(t); } }, [item?.id, nexus]); // eslint-disable-line
 
@@ -249,15 +249,7 @@ export default function Detail() {
     catch (e) { toast.error(e?.response?.data?.detail || "Impossible de démarrer l'achat"); setBuying(false); }
   };
   const subscribe = async () => { sfx("select"); nav("/soutien"); };
-  // un titre seul (album) : même confirmation légale qu'une œuvre
-  const buyTrack = async (tr) => {
-    if (!user) { toast.info("Connecte-toi pour acheter ce titre."); openAuth(); return; }
-    const consents = await confirmCheckout({ kind: "creation", title: `${item.title} · ${tr.title}`, price: tr.price_eur });
-    if (!consents) return;
-    setBuying(true);
-    try { const r = await startCheckout({ kind: "track", creation_id: item.id, track_id: tr.id, consents }); window.location.href = r.checkout_url; }
-    catch (e) { toast.error(e?.response?.data?.detail || "Impossible de démarrer l'achat"); setBuying(false); }
-  };
+
 
   const launch = () => {
     sfx("select");
@@ -268,7 +260,7 @@ export default function Detail() {
       document.querySelector('[data-testid="detail-paywall"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    if (item.launch_type === "album") { stopAmbient(); setAlbumOpen(true); }
+    if (item.launch_type === "album") { stopAmbient(); ouvrirAlbum(item, hasImg ? posterSrc : null, accNow); }
     else if (item.launch_type === "chapters") { sfx("select"); setWorkRead({ unitKey: "chapters", start: null }); }
     else if (item.launch_type === "game") setGameOpen(true);
     else if (item.launch_type === "reader") { if (item.launch_content) { sfx("select"); setWorkRead({ unitKey: null }); } else setReaderOpen(true); }
@@ -376,8 +368,7 @@ export default function Detail() {
       })()}
 
       {gameOpen && <CosmicBunnyGame item={item} onClose={() => setGameOpen(false)} />}
-      {albumOpen && <AlbumPlayer item={item} cover={hasImg ? posterSrc : null} accent={accNow} locked={isPaidLocked} buying={buying} sfx={sfx}
-        onBuyAlbum={vend ? buyThis : null} onBuyTrack={buyTrack} onSubscribe={abo ? subscribe : null} onStart={stopAmbient} onClose={() => setAlbumOpen(false)} />}
+
 
       {lightbox && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.92)" }} onClick={() => setLightbox(null)} data-testid="lightbox">

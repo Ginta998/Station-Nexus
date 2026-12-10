@@ -1,6 +1,25 @@
 {
-  "version": "1.32.0",
+  "version": "1.33.0",
   "patches": [
+    {
+      "v": "1.33.0",
+      "date": "10 décembre 2026",
+      "title": "La musique continue partout, et l'histoire de chaque morceau",
+      "groups": {
+        "Nouveau": [
+          "Un mini-lecteur : réduis le lecteur d'album, la musique continue pendant que tu te promènes dans la Station. Un toucher le rouvre en grand.",
+          "Le mot de l'artiste : chaque titre peut raconter son histoire (comment il est né, ce qu'il veut dire). On le lit dans l'onglet « L'histoire », même sans achat : c'est ce qui donne envie.",
+          "Le titre suivant est préparé pendant que le précédent joue : presque plus de blanc entre deux morceaux.",
+          "Ceux qui ont acheté l'album ou un titre peuvent le télécharger. L'abonnement fait écouter, il ne fait pas posséder."
+        ],
+        "Changé": [
+          "Quand une autre musique de la Station démarre, l'album se met en pause : une seule musique à la fois. L'ambiance de la Station s'efface tant que l'album joue."
+        ],
+        "Sécurité": [
+          "Le téléchargement passe par un lien à part, réservé aux acheteurs : un lien d'écoute ne peut pas servir à télécharger. 4 attaques de plus (361)."
+        ]
+      }
+    },
     {
       "v": "1.32.0",
       "date": "10 décembre 2026",
