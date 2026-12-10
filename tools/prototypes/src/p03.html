@@ -40,6 +40,14 @@
 .k7 .dos span{width:34%;aspect-ratio:430/570;color:#fff;opacity:.92}
 .k7 .dos b{position:absolute;bottom:9%;font:400 3.6cqw "Michroma",sans-serif;letter-spacing:.3em}
 /* les styles des decks */
+/* le coût, habillé par le style du deck */
+.st-neon .cout{border-radius:0;background:#0a0608;color:var(--a);box-shadow:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);outline:none;text-shadow:0 0 2.4cqw var(--a);font-family:"Bebas Neue",sans-serif}
+.st-neon .cout::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--a);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%,6% 50%,28% 92%,72% 92%,94% 50%,72% 8%,28% 8%,6% 50%,0 50%)}
+.st-nexus .cout{border-radius:0;clip-path:polygon(0 0,75% 0,100% 25%,100% 100%,25% 100%,0 75%);box-shadow:none;font-family:"Silkscreen",monospace;font-size:6.4cqw}
+.st-goth .cout{background:rgba(9,9,11,.85);color:#e2ded6;border:1px solid #8c867c;box-shadow:none;font:700 6cqw "Cinzel",serif}
+.st-washi .cout{border-radius:.8cqw;background:var(--a);color:#efe6d2;box-shadow:none;font:700 7cqw "Shippori Mincho",serif}
+.st-labo .cout{border-radius:0;width:auto;height:auto;padding:.6cqw 1.8cqw;background:#121214;color:#f4f2ee;box-shadow:none;font:700 5cqw "JetBrains Mono",monospace;letter-spacing:.06em}
+
 .st-neon{--fond:#0a0608}.st-neon .art{border-radius:0;clip-path:polygon(0 0,92% 0,100% 7%,100% 100%,8% 100%,0 93%)}.st-neon .nom{border-radius:0;background:none;color:var(--a);text-shadow:0 0 3cqw var(--a);border-top:.5cqw solid var(--a);border-bottom:.5cqw solid var(--a)}
 .st-neon::before{content:"";position:absolute;inset:1.6%;border:.5cqw solid var(--a);border-radius:3.5cqw;box-shadow:0 0 3cqw var(--a),inset 0 0 3cqw color-mix(in srgb,var(--a) 40%,transparent);pointer-events:none;z-index:3}
 .st-nexus{--fond:#0e0e12}.st-nexus .art{border-radius:0;clip-path:polygon(0 0,calc(100% - 5cqw) 0,100% 5cqw,100% 100%,5cqw 100%,0 calc(100% - 5cqw))}.st-nexus .nom{border-radius:0;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}.st-nexus .art{image-rendering:pixelated}
@@ -102,7 +110,12 @@
 .ck-wst button{display:flex;align-items:center;gap:7px;padding:6px 10px 8px 4px;font:600 13.5px "Space Grotesk",sans-serif;color:rgba(241,235,224,.5);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer}
 .ck-wst b{display:grid;place-items:center;width:22px;height:22px;font:700 11px "JetBrains Mono",monospace;border:1px solid currentColor}
 .ck-wst .on{color:#f1ebe0;border-bottom-color:var(--dk)}.ck-wst .on b{background:var(--dk);border-color:var(--dk);color:#0b0b0f}.ck-wst .fait{color:#f1ebe0}
-.ck-wpv{flex:1;min-height:0;display:flex;gap:16px;align-items:center;justify-content:center;padding:12px}
+.ck-wpv{flex:1;min-height:0;position:relative}
+.ck-car{position:absolute;inset:0;display:flex;gap:18px;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;box-sizing:border-box}
+.ck-car::-webkit-scrollbar{display:none}
+.ck-it{position:relative;flex-shrink:0;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ck-it>span{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(241,235,224,.6)}
+.ck-gl{position:absolute;left:0;right:0;top:6px;text-align:center;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55);pointer-events:none}
 .ck-wpv .bxp{position:relative;flex-shrink:0;width:var(--pw);aspect-ratio:70/95;border-radius:4px;background:var(--v) center/cover;box-shadow:6px 8px 0 -1px #15151b,0 14px 28px rgba(0,0,0,.55)}
 .ck-wpv .bxp::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(0deg,rgba(0,0,0,.88),transparent 55%)}
 .ck-wpv .bxp b{position:absolute;z-index:2;left:8%;right:8%;bottom:9%;font:400 14px/1.15 "Michroma",sans-serif;color:#fff;word-break:break-word}
@@ -237,7 +250,7 @@ function carte(k, i, dos = false, mini = false) {
   const sceauArt = im ? "" : `<span style="position:absolute;left:30%;right:30%;top:18%;aspect-ratio:430/570;color:#fff;display:block">${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: "#0e0e12", eyes: "currentColor" })}</span>`;
   return `<div class="k7 ${D.st} ${RR[2]}${mini ? " mini" : ""}" style="--a:${D.a};--a2:${D.a2};--g:${RR[1]}">
     ${dos ? `<div class="dos"><span>${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: D.a, eyes: "currentColor" })}</span><b>STATION NEXUS</b></div>` : `
-    <div class="art${im.startsWith("s-") ? " pix" : ""}" style="${art}${im.startsWith("s-") ? ";image-rendering:pixelated" : ""}">${sceauArt}</div><span class="cout">${cout}</span>
+    <div class="art${im.startsWith("s-") ? " pix" : ""}" style="${art}${im.startsWith("s-") ? ";image-rendering:pixelated" : ""}">${sceauArt}</div>${D.sansCout ? "" : `<span class="cout">${D.st === "st-goth" ? ["", "I", "II", "III", "IV", "V", "VI", "VII"][cout] || cout : D.st === "st-washi" ? "〇一二三四五六七"[cout] || cout : D.st === "st-labo" ? String(cout).padStart(2, "0") : cout}</span>`}
     <div class="nom">${echap(nom)}</div><div class="type">${echap(type)}</div><p class="txt">${echap(txt)}</p>
     <div class="pied"><span>${D.code} · ${String(i + 1).padStart(2, "0")}/${String(D.cartes.length).padStart(2, "0")}</span><span style="display:flex;align-items:center;gap:1.6cqw"><i class="gem"></i>${RR[0]}</span><span class="sc">${bunnySvg({ body: "currentColor" })}</span></div>
     <i class="holo"></i>`}</div>`;
@@ -294,7 +307,7 @@ const IMAGES = ["art-cr1.webp", "art-cr3.webp", "art-cr8.webp", "art-cr11.webp",
 const MODS = {
   persos: { nom: "Personnages", dit: "Un héros, une rivale, un mentor… une carte par personnage.", st: "st-nexus", a: "#e2453a", cartes: [
     ["Le héros", "s-mina-akami.png", "HÉROS · VILLE", "Ce qu'il veut, en une phrase.", 3, "l"], ["La rivale", "s-rei-tesla.png", "RIVALE · ATELIER", "Pourquoi elle lui barre la route.", 3, "e"], ["Le mentor", "s-ines-kjoran.png", "MENTOR · STATION", "Ce qu'il sait, et qu'il ne dit pas.", 4, "r"], ["L'ombre", "art-cr8.webp", "ENNEMI · NUIT", "Ce qu'elle a pris au héros.", 5, "e"], ["La messagère", "s-elise-maren.png", "ALLIÉE · SHOP", "Elle arrive toujours trop tard.", 2, "c"], ["La gardienne", "s-sayuri-tesla.png", "ALLIÉE · TOUR", "Elle protège, et elle vérifie tout.", 3, "r"]] },
-  bestiaire: { nom: "Bestiaire", dit: "Les créatures de ton monde, leur force, leur faiblesse.", st: "st-goth", a: "#e8c76a", cartes: [
+  bestiaire: { nom: "Bestiaire", cout: true, dit: "Les créatures de ton monde, leur force, leur faiblesse.", st: "st-goth", a: "#e8c76a", cartes: [
     ["La bête des dunes", "desert.webp", "CRÉATURE · DÉSERT", "Elle dort sous le sable chaud.", 4, "e"], ["Le veilleur", "nocturne-052.webp", "CRÉATURE · NUIT", "Il ne sort qu'à minuit.", 3, "r"], ["L'esprit du sommet", "sommet.webp", "ESPRIT · MONTAGNE", "On l'entend avant de le voir.", 5, "l"], ["Le passeur", "ocean-couchant.webp", "ESPRIT · MER", "Il demande toujours un prix.", 2, "c"], ["La sylve", "foret-peinte.webp", "CRÉATURE · FORÊT", "Elle change de couleur avec toi.", 2, "c"], ["Le corbeau", "nocturne-009.webp", "BÊTE · CIEL", "Il apporte les nouvelles.", 1, "c"]] },
   lieux: { nom: "Lieux", dit: "Les endroits de ton univers, à collectionner.", st: "st-labo", a: "#5fb6ff", cartes: [
     ["La ville violette", "ville-violette.webp", "LIEU · VILLE", "Elle ne dort jamais vraiment.", 2, "r"], ["Le sommet", "sommet.webp", "LIEU · MONTAGNE", "Là-haut, l'air est rare.", 4, "e"], ["Le désert", "desert.webp", "LIEU · SABLE", "Une soif qui marche vers la mer.", 3, "c"], ["Minuit", "ville-minuit.webp", "LIEU · NUIT", "L'heure où tout se décide.", 3, "r"], ["La plage", "ocean-couchant.webp", "LIEU · MER", "On y arrive à la fin.", 1, "c"], ["La forêt peinte", "foret-peinte.webp", "LIEU · FORÊT", "On s'y perd volontiers.", 5, "l"]] },
@@ -315,27 +328,31 @@ $("ck-lib").addEventListener("click", (e) => { if (e.target.closest("[data-nouv]
 // l'assistant : 1 Modèle, 2 Style, 3 Nom ; l'aperçu montre la boîte, une carte et son dos
 const ET = ["Modèle", "Style", "Nom"];
 function wiz() {
-  const M = MODS[W.mod], c0 = M.cartes[0], nom = W.nom || M.nom;
+  const M = MODS[W.mod], c0 = M.cartes[0], nom = W.nom || M.nom, code = codeDe(nom);
   root.style.setProperty("--dk", W.a);
-  DECKS.__apercu = { nom, st: W.st, a: W.a, a2: "#f4efe6", code: "NEW", cartes: [c0] };
+  DECKS.__apercu = { nom, st: W.st, a: W.a, a2: "#f4efe6", code, sansCout: !M.cout, cartes: M.cartes };
   $("ck-wst").innerHTML = ET.map((t, k) => `<button type="button" data-go="${k}" class="${k === W.etape ? "on" : k < W.etape ? "fait" : ""}"><b>${k + 1}</b>${t}</button>`).join("");
-  $("ck-wpv").innerHTML = `<div class="bxp" style="--v:url(${I(c0[1])})"><b>${echap(nom)}</b></div>${carte("__apercu", 0)}${carte("__apercu", 0, true)}`;
-  requestAnimationFrame(() => { const z = $("ck-wpv"), H = z.clientHeight - 24, Wd = (z.clientWidth - 24 - 32) / 3; let w = Math.min(Wd, H * .7, 220); z.style.setProperty("--pw", w + "px"); });
+  // l'aperçu : on voit tout l'intérieur du modèle, en grand, en glissant
+  const items = W.etape === 0 ? M.cartes.map((_, i) => carte("__apercu", i)) : [carte("__apercu", 0), carte("__apercu", 0, true), `<div class="bxp" style="--v:url(${I(c0[1])})"><b>${echap(nom)}</b></div>`, ...M.cartes.slice(1).map((_, i) => carte("__apercu", i + 1))];
+  const lab = W.etape === 0 ? M.cartes.map((c) => c[0]) : ["Le recto", "Le dos", "La boîte", ...M.cartes.slice(1).map((c) => c[0])];
+  $("ck-wpv").innerHTML = `<div class="ck-car" id="ck-car">${items.map((h, i) => `<div class="ck-it">${h}<span>${echap(lab[i])}</span></div>`).join("")}</div><div class="ck-gl">GLISSE POUR VOIR TOUT LE DECK · ${items.length}</div>`;
+  requestAnimationFrame(() => { const z = $("ck-wpv"), H = z.clientHeight - 56; let w = Math.min(H * 63 / 88, z.clientWidth * .66, 300); z.style.setProperty("--pw", w + "px"); const car = $("ck-car"); car.style.paddingInline = Math.max(12, (z.clientWidth - w) / 2) + "px"; car.scrollLeft = W.scroll || 0; car.onscroll = () => (W.scroll = car.scrollLeft); });
   const O2 = $("ck-wop");
   if (W.etape === 0) O2.innerHTML = `<p class="ck-q">Quel genre de deck ? Il arrive déjà rempli : tu remplaceras par tes cartes.</p><div class="ck-rang">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="ck-tu ${W.mod === k ? "on" : ""}" data-mod="${k}"><span class="im" style="background-image:url(${I(m.cartes[0][1])})"></span><b>${m.nom}</b><small>${m.dit}</small></button>`).join("")}</div>`;
-  if (W.etape === 1) O2.innerHTML = `<p class="ck-q">Quel style de carte, et quelle couleur ?</p><div class="ck-rang">${STYLES.map(([k, l]) => { DECKS.__s = { nom, st: k, a: W.a, a2: "#f4efe6", code: "NEW", cartes: [c0] }; return `<button type="button" class="ck-tu ${W.st === k ? "on" : ""}" data-st="${k}" style="width:86px">${carte("__s", 0, false, true)}<b>${l}</b></button>`; }).join("")}</div><div class="ck-rang">${TEINTES.map((c) => `<button type="button" class="ck-sw ${W.a === c ? "on" : ""}" data-sw="${c}" style="--c:${c}" aria-label="Couleur ${c}"></button>`).join("")}</div>`;
+  if (W.etape === 1) O2.innerHTML = `<p class="ck-q">Quel style de carte, et quelle couleur ?</p><div class="ck-rang">${STYLES.map(([k, l]) => { DECKS.__s = { nom, st: k, a: W.a, a2: "#f4efe6", code, sansCout: !M.cout, cartes: [c0] }; return `<button type="button" class="ck-tu ${W.st === k ? "on" : ""}" data-st="${k}" style="width:86px">${carte("__s", 0, false, true)}<b>${l}</b></button>`; }).join("")}</div><div class="ck-rang">${TEINTES.map((c) => `<button type="button" class="ck-sw ${W.a === c ? "on" : ""}" data-sw="${c}" style="--c:${c}" aria-label="Couleur ${c}"></button>`).join("")}</div>`;
   if (W.etape === 2) O2.innerHTML = `<p class="ck-q">Comment s'appelle ton deck ?</p><div class="ck-rang"><input class="ck-in" id="ck-wnom" maxlength="24" placeholder="${esc2(M.nom)}" value="${esc2(W.nom)}" aria-label="Nom du deck"></div>`;
   $("ck-wft").innerHTML = `<button type="button" class="ck-go creux" data-rec="1">${W.etape ? "RETOUR" : "ANNULER"}</button><button type="button" class="ck-go" data-av="1">${W.etape === 2 ? "CRÉER LE DECK ✓" : "SUIVANT : " + ET[W.etape + 1].toUpperCase()}</button>`;
   const on = O2.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
 }
 const esc2 = echap;
+const codeDe = (n) => n.normalize("NFD").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "DCK";
 $("ck-v-wiz").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.go) W.etape = +b.dataset.go; else if (b.dataset.mod) { W.mod = b.dataset.mod; W.st = MODS[W.mod].st; W.a = MODS[W.mod].a; } else if (b.dataset.st) W.st = b.dataset.st; else if (b.dataset.sw) W.a = b.dataset.sw;
-  else if (b.dataset.rec) { if (!W.etape) return montre("lib"); W.etape--; } else if (b.dataset.av) { if (W.etape < 2) W.etape++; else return creer(); } else return; wiz(); });
+  if (b.dataset.go) { W.etape = +b.dataset.go; W.scroll = 0; } else if (b.dataset.mod) { W.mod = b.dataset.mod; W.st = MODS[W.mod].st; W.a = MODS[W.mod].a; W.scroll = 0; } else if (b.dataset.go) W.scroll = 0; else if (b.dataset.st) W.st = b.dataset.st; else if (b.dataset.sw) W.a = b.dataset.sw;
+  else if (b.dataset.rec) { if (!W.etape) return montre("lib"); W.etape--; W.scroll = 0; } else if (b.dataset.av) { W.scroll = 0; if (W.etape < 2) W.etape++; else return creer(); } else return; wiz(); });
 $("ck-v-wiz").addEventListener("input", (e) => { if (e.target.id !== "ck-wnom") return; W.nom = e.target.value; const b = $("ck-wpv").querySelector(".bxp b"); if (b) b.textContent = W.nom || MODS[W.mod].nom; });
 function creer() {
   const M = MODS[W.mod], k = "d" + Date.now().toString(36), nom = W.nom || M.nom;
-  DECKS[k] = { nom, st: W.st, a: W.a, a2: "#f4efe6", code: nom.normalize("NFD").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "DCK", cartes: M.cartes.map((c) => c.slice()) };
+  DECKS[k] = { nom, st: W.st, a: W.a, a2: "#f4efe6", code: codeDe(nom), sansCout: !M.cout, cartes: M.cartes.map((c) => c.slice()) };
   possedees[k] = new Set(DECKS[k].cartes.map((_, i) => i)); delete DECKS.__apercu; delete DECKS.__s;
   ouvrirDeck(k, true); setTimeout(() => toast("Ton deck est prêt. Touche une carte, puis « Modifier », pour la remplacer par la tienne."), 1200);
 }
@@ -411,7 +428,7 @@ function feuille() {
 }
 $("ck-feuil").addEventListener("click", (e) => { if (e.target === $("ck-feuil") || e.target.closest("[data-ferme]")) return $("ck-feuil").classList.remove("on"); const b = e.target.closest("[data-img]"); if (!b) return; DECKS[deck].cartes[edI][1] = b.dataset.img; $("ck-feuil").classList.remove("on"); editeur(); });
 $("ck-feuil").addEventListener("change", (e) => { if (e.target.id !== "ck-up") return; const f = e.target.files[0]; if (!f || !/^image\//.test(f.type) || f.size > 15e6) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); DECKS[deck].cartes[edI][1] = c.toDataURL("image/jpeg", .85); $("ck-feuil").classList.remove("on"); editeur(); }; im.src = r.result; }; r.readAsDataURL(f); });
-function toast(t) { let el = $("ck-toast"); if (!el) { el = document.createElement("div"); el.id = "ck-toast"; el.style.cssText = "position:absolute;z-index:60;left:50%;bottom:calc(var(--dock,150px) + 12px);transform:translateX(-50%);max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0b0b0f;font:600 13px/1.4 Lexend,sans-serif;text-align:center;transition:opacity .4s"; root.appendChild(el); } el.textContent = t; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => (el.style.opacity = 0), 4200); }
+function toast(t) { let el = $("ck-toast"); if (!el) { el = document.createElement("div"); el.id = "ck-toast"; el.style.cssText = "position:absolute;z-index:60;left:50%;bottom:calc(var(--dock,150px) + 12px);transform:translateX(-50%);max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0b0b0f;font:600 13px/1.4 Lexend,sans-serif;text-align:center;transition:opacity .4s;pointer-events:none"; root.appendChild(el); } el.textContent = t; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => (el.style.opacity = 0), 4200); }
 // ---- le tiroir ----
 function dock() {
   const D = deck ? DECKS[deck] : null; root.style.setProperty("--dk", vue === "wiz" ? W.a : D ? D.a : "#c9a7ff");
@@ -419,8 +436,8 @@ function dock() {
   $("ck-nom").textContent = vue === "lib" ? "Mes decks" : vue === "wiz" ? "Nouveau deck" : vue === "ed" ? "Modifier la carte" : D.nom;
   const T = $("ck-tabs"), P = $("ck-pan"); root.querySelector(".ck-dock").style.display = vue === "wiz" ? "none" : ""; root.querySelector(".ck-zone").style.bottom = vue === "wiz" ? "0" : "";
   if (vue === "lib") { T.innerHTML = ""; P.innerHTML = `<span style="font-size:13px;color:rgba(241,235,224,.7);line-height:1.45;white-space:normal">Tes decks sont rangés ici, comme les carnets. Ouvre une boîte, ou crée un nouveau deck en haut.</span>`; return; }
-  if (vue === "ed") { const c = D.cartes[edI]; T.innerHTML = `<button type="button" class="on">COÛT ET RARETÉ</button><button type="button" data-fini="1" style="margin-left:auto;color:var(--dk)">TERMINÉ ✓</button>`;
-    P.innerHTML = [1, 2, 3, 4, 5, 6].map((n) => `<button type="button" class="ck-chip ${c[4] === n ? "on" : ""}" data-cout="${n}" style="min-width:42px">${n}</button>`).join("") + `<span style="width:10px;flex-shrink:0"></span>` + Object.entries(R).map(([k, v]) => `<button type="button" class="ck-chip ${c[5] === k ? "on" : ""}" data-r="${k}">${v[0].charAt(0) + v[0].slice(1).toLowerCase()}</button>`).join(""); return; }
+  if (vue === "ed") { const c = D.cartes[edI]; T.innerHTML = `<button type="button" class="on">${D.sansCout ? "RARETÉ" : "COÛT ET RARETÉ"}</button><button type="button" data-fini="1" style="margin-left:auto;color:var(--dk)">TERMINÉ ✓</button>`;
+    P.innerHTML = (D.sansCout ? "" : [1, 2, 3, 4, 5, 6].map((n) => `<button type="button" class="ck-chip ${c[4] === n ? "on" : ""}" data-cout="${n}" style="min-width:42px">${n}</button>`).join("") + `<span style="width:10px;flex-shrink:0"></span>`) + Object.entries(R).map(([k, v]) => `<button type="button" class="ck-chip ${c[5] === k ? "on" : ""}" data-r="${k}">${v[0].charAt(0) + v[0].slice(1).toLowerCase()}</button>`).join(""); return; }
   T.innerHTML = [["pile", "LA PILE"], ["evt", "L'ÉVENTAIL"], ["classeur", "LE CLASSEUR"], ["booster", "BOOSTER"]].map(([k, l]) => `<button type="button" data-v="${k}" class="${vue === k ? "on" : ""}">${l}</button>`).join("");
   P.innerHTML = `<button type="button" class="ck-go" data-plus="1">+ AJOUTER UNE CARTE</button><span style="font-size:12.5px;color:rgba(241,235,224,.65);line-height:1.4;white-space:normal;min-width:160px">${{ pile: "Les cartes l'une derrière l'autre. Glisse pour passer, touche pour ouvrir et modifier.", evt: "Toute la main. Glisse pour parcourir, touche la carte du centre pour l'ouvrir.", classeur: "Ta collection, avec les cases qui manquent.", booster: "Cinq cartes au hasard, la plus rare en dernier." }[vue]}</span>`;
 }
