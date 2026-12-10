@@ -1,0 +1,327 @@
+<section id="p08" class="vue" aria-label="P08 · Nouvelle création">
+<style>
+#p08{position:fixed;inset:0;background:#0d0d10;color:#f1ebe0;overflow:hidden;font-family:"Lexend",sans-serif;--acc:#e2453a}
+#p08.on{display:block}
+#p08 button{font-family:inherit}
+.nc-top{position:absolute;z-index:40;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nc-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer;white-space:nowrap}
+.nc-b.fort{color:#0d0d10;background:var(--acc);border-color:var(--acc)}
+.nc-t{min-width:0;text-align:right;font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--acc)}.nc-t b{display:block;color:#f1ebe0;font:400 13px "Michroma",sans-serif;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-ecran{position:absolute;inset:calc(62px + env(safe-area-inset-top,0px)) 0 0;display:none;flex-direction:column}
+.nc-ecran.on{display:flex}
+/* ---- mes créations ---- */
+.nc-liste{overflow-y:auto;padding:6px max(16px,env(safe-area-inset-left,0px)) 30px}
+.nc-tete{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px}
+.nc-tete h3{margin:0;font:400 18px "Michroma",sans-serif}
+.nc-go{min-height:46px;padding:11px 16px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:#0d0d10;background:var(--acc);border:0;cursor:pointer}
+.nc-go.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.3)}
+.nc-go:disabled{opacity:.35;cursor:default}
+.nc-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.nc-grille>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nc-tuile{width:100%;display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:#f1ebe0;text-align:left;cursor:pointer;font:600 14px "Lexend",sans-serif}
+.nc-tuile .p{aspect-ratio:3/4;background:center/cover #1b1b20;position:relative;border:1px solid rgba(255,255,255,.08)}
+.nc-tuile.nouv .p{display:grid;place-items:center;border:2px dashed rgba(226,69,58,.6);background:none;font:400 30px "Michroma",sans-serif;color:var(--acc)}
+.nc-tuile small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55)}
+.nc-dup{align-self:flex-start;min-height:34px;padding:6px 10px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.8);background:none;border:1px solid rgba(241,235,224,.22);cursor:pointer}
+/* ---- l'assistant ---- */
+.nc-steps{display:flex;gap:4px;padding:2px max(14px,env(safe-area-inset-left,0px)) 10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.nc-steps button{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px 8px;background:none;border:0;border-bottom:2px solid transparent;color:rgba(241,235,224,.5);font:600 14px "Lexend",sans-serif;cursor:pointer}
+.nc-steps button b{display:grid;place-items:center;width:24px;height:24px;font:700 12px "JetBrains Mono",monospace;border:1px solid currentColor}
+.nc-steps button.on{color:#fff;border-bottom-color:var(--acc)}.nc-steps button.on b{background:var(--acc);border-color:var(--acc);color:#0d0d10}
+.nc-steps button.fait{color:rgba(241,235,224,.8)}
+.nc-corps{flex:1;min-height:0;overflow-y:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 16px}
+.nc-q{margin:0 0 12px;font:400 clamp(18px,4.6vw,24px)/1.25 "Michroma",sans-serif}
+.nc-dit{margin:-4px 0 14px;font-size:14px;line-height:1.5;color:rgba(241,235,224,.7);max-width:60ch}
+.nc-pied{display:flex;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.nc-pied .nc-go{flex:1}
+/* les types : chacun avec son objet */
+.nc-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:12px}
+.nc-type{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px 12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;cursor:pointer;text-align:center}
+.nc-type.on{border-color:var(--acc);background:rgba(226,69,58,.12)}
+.nc-type b{font:600 15px "Lexend",sans-serif}.nc-type small{font-size:12px;line-height:1.35;color:rgba(241,235,224,.6)}
+.nc-ob{position:relative;height:96px;width:110px;display:grid;place-items:center}
+/* les petits objets (comme ceux de la Station, en plus simple) */
+.ob{position:relative;--im:none;filter:drop-shadow(0 10px 12px rgba(0,0,0,.55))}
+.ob-livre{width:64px;height:92px;background:var(--im) center/cover #39465a;border-radius:1px 4px 4px 1px;box-shadow:inset 5px 0 0 rgba(0,0,0,.35),inset 6px 0 0 rgba(255,255,255,.18)}
+.ob-livre::after{content:"";position:absolute;right:-5px;top:3px;bottom:3px;width:5px;background:repeating-linear-gradient(0deg,#efe9dc 0 1px,#d3c9b5 1px 2px);border-radius:0 2px 2px 0}
+.ob-manga{width:56px;height:86px;background:var(--im) center/cover #e8e2d4;box-shadow:inset 6px 0 0 #b3261e}
+.ob-vhs{width:56px;height:96px;background:#111;border-radius:3px;padding:6px 5px;box-sizing:border-box}
+.ob-vhs i{display:block;height:100%;background:var(--im) center/cover #333;border-radius:1px}
+.ob-vhs::after{content:"VHS";position:absolute;bottom:2px;left:0;right:0;text-align:center;font:700 7px "JetBrains Mono",monospace;color:#e8c76a}
+.ob-film{width:62px;height:82px;background:#1d3a7a;border-radius:3px;padding:10px 4px 4px;box-sizing:border-box}.ob-film i{display:block;height:100%;background:var(--im) center/cover}
+.ob-film::before{content:"BLU-RAY";position:absolute;top:2px;left:0;right:0;text-align:center;font:700 6.5px "JetBrains Mono",monospace;color:#fff}
+.ob-vinyle{width:84px;height:84px}.ob-vinyle i{position:absolute;inset:0;background:var(--im) center/cover #444;z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.ob-vinyle::before{content:"";position:absolute;top:4px;bottom:4px;left:24px;width:76px;border-radius:50%;background:radial-gradient(circle,#ddd 0 3%,var(--lab,#c58bff) 3.5% 18%,#111 19%),repeating-radial-gradient(circle,#0b0b0d 0 1px,#1a1a1e 1px 2px)}
+.ob-jeu{width:70px;height:88px;background:linear-gradient(135deg,#e8473f,#7a1f1a);border-radius:4px;padding:8px;box-sizing:border-box}.ob-jeu i{display:block;height:62%;background:var(--im) center/cover #222}.ob-jeu::after{content:"NEXUS · JEU";position:absolute;bottom:6px;left:0;right:0;text-align:center;font:700 7px "JetBrains Mono",monospace;color:#fff}
+.ob-scenario{width:64px;height:88px;background:#fbfaf6;padding:16px 6px;box-sizing:border-box;text-align:center;color:#111;font:700 7px "Courier New",monospace;line-height:1.4}
+.ob-scenario::before,.ob-scenario::after{content:"";position:absolute;left:8px;width:5px;height:5px;border-radius:50%;background:#b08a3e}.ob-scenario::before{top:16px}.ob-scenario::after{bottom:16px}
+.ob-livret{width:60px;height:84px;background:var(--im) center/cover #ddd;box-shadow:inset 0 0 0 3px #f1ebe0}
+.ob-livret::after{content:"";position:absolute;left:-3px;top:28%;width:6px;height:2px;background:#aaa;box-shadow:0 34px 0 #aaa}
+.ob-cartes{width:84px;height:88px}.ob-cartes i{position:absolute;left:20px;top:6px;width:48px;height:68px;border-radius:5px;background:var(--im) center/cover #333;border:2px solid #f1ebe0;transform-origin:50% 100%}
+.ob-cartes i:nth-child(1){transform:rotate(-14deg)}.ob-cartes i:nth-child(2){transform:rotate(0)}.ob-cartes i:nth-child(3){transform:rotate(14deg)}
+.ob-capsule{width:96px;height:72px;background:#15130f;border:1px solid rgba(232,199,106,.6);box-sizing:border-box}
+.ob-capsule::before{content:"";position:absolute;inset:0 30% 0 30%;background:var(--im) center/cover}
+.ob-capsule::after{content:"CAPSULE";position:absolute;left:0;right:0;bottom:-16px;text-align:center;font:700 8px "JetBrains Mono",monospace;letter-spacing:.2em;color:#e8c76a}
+/* agrandi pour l'aperçu */
+.nc-grand .ob{transform:scale(var(--k,2.2));transform-origin:50% 50%}
+/* les sources du contenu */
+.nc-srcs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.nc-src{min-height:44px;padding:9px 14px;font:600 13.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer}
+.nc-src.on{color:#0d0d10;background:#f1ebe0;border-color:#f1ebe0}
+.nc-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:130px;padding:16px;border:2px dashed rgba(241,235,224,.25);text-align:center;color:rgba(241,235,224,.75);font-size:14px;line-height:1.45;cursor:pointer}
+.nc-drop.sur{border-color:var(--acc);background:rgba(226,69,58,.08)}
+.nc-drop b{font:700 12px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0}
+.nc-rangs{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.nc-rang{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.nc-rang .n{font:700 11px "JetBrains Mono",monospace;color:var(--acc);width:24px}
+.nc-rang input{flex:1;min-width:0;min-height:34px;padding:4px 8px;font:500 14.5px "Lexend",sans-serif;color:#fff;background:transparent;border:1px solid transparent}
+.nc-rang input:focus{border-color:rgba(241,235,224,.3);outline:none}
+.nc-rang small{font:700 11px "JetBrains Mono",monospace;color:rgba(241,235,224,.55);white-space:nowrap}
+.nc-rang .x{width:34px;height:34px;flex-shrink:0;background:none;border:0;color:rgba(241,235,224,.6);font-size:18px;cursor:pointer}
+.nc-rang.off{opacity:.45}.nc-rang input[type=checkbox]{flex:0;width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+.nc-ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.nc-msb{display:flex;gap:10px;align-items:center;padding:10px;background:rgba(255,255,255,.04);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;text-align:left;cursor:pointer}
+.nc-msb.on{border-color:var(--acc);background:rgba(226,69,58,.12)}
+.nc-msb i{width:12px;height:56px;flex-shrink:0;background:var(--c);box-shadow:inset -3px 0 0 rgba(0,0,0,.3)}
+.nc-msb b{display:block;font:600 14px "Lexend",sans-serif}.nc-msb small{font-size:12px;color:rgba(241,235,224,.6)}
+.nc-rythme{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.nc-k{margin:16px 0 8px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(241,235,224,.55)}
+.nc-in{width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;font:500 16px "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)}
+.nc-aff{display:flex;gap:10px;align-items:flex-end;overflow-x:auto;padding-bottom:4px}
+.nc-aff button{flex-shrink:0;width:84px;aspect-ratio:3/4;padding:0;background:center/cover #222;border:2px solid transparent;cursor:pointer}
+.nc-aff button.on{border-color:var(--acc)}
+.nc-aff .plus{display:grid;place-items:center;border:2px dashed rgba(241,235,224,.3);background:none;color:#f1ebe0;font:700 10px "JetBrains Mono",monospace;letter-spacing:.1em;text-align:center;line-height:1.5}
+.nc-sous{display:flex;flex-direction:column;gap:8px}
+.nc-sou{display:flex;align-items:center;gap:12px;padding:8px 10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.nc-sou .nc-ob{height:60px;width:64px}.nc-sou .nc-ob .ob{transform:scale(.62)}
+.nc-sou b{display:block;font-size:14.5px}.nc-sou small{font-size:12px;color:rgba(241,235,224,.6)}
+.nc-sou div{flex:1;min-width:0}
+.nc-mini-types{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+/* ---- la fiche prête : l'aperçu en haut, le dock en bas ---- */
+.nc-apercu{flex:1;min-height:0;position:relative;overflow:hidden}
+.nc-fond{position:absolute;inset:0;background:var(--im) center/cover;filter:blur(18px) brightness(.4) saturate(1.2);transform:scale(1.15)}
+.monde-papier .nc-fond{filter:grayscale(.6) sepia(.5) brightness(.85) blur(14px)}.monde-papier .nc-fiche{color:#2b2722}.monde-papier .nc-voile{background:linear-gradient(90deg,rgba(236,229,214,.92),rgba(236,229,214,.7))}
+.monde-neon .nc-voile{background:linear-gradient(90deg,rgba(20,8,34,.9),rgba(20,8,34,.4))}.monde-neon .nc-fiche h2{text-shadow:0 0 18px var(--acc)}
+.monde-cinema .nc-voile{background:linear-gradient(0deg,#000 10%,rgba(0,0,0,.3) 70%)}.monde-cinema .nc-fiche h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(30px,8vw,50px)}
+.nc-voile{position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,13,16,.92),rgba(13,13,16,.5))}
+.nc-fiche{position:absolute;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,5vw,48px);align-items:center;padding:14px max(20px,5vw)}
+.nc-fiche .nc-grand{width:clamp(110px,28vw,220px);height:clamp(150px,34vw,260px);display:grid;place-items:center}
+.nc-fiche .nc-grand .ob{--k:clamp(1.5,1.6,2.2)}
+.nc-fiche .k{margin:0 0 6px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--acc)}
+.nc-fiche h2{margin:0 0 8px;font:400 clamp(24px,6.6vw,44px)/1.05 "Michroma",sans-serif;overflow-wrap:anywhere}
+.nc-fiche p{margin:0 0 14px;font-size:clamp(14px,3.6vw,17px);line-height:1.45;opacity:.85;max-width:44ch}
+.nc-lancer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nc-lancer span{font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.7}
+@media (max-width:600px){.nc-fiche{grid-template-columns:1fr;justify-items:start;align-content:center;gap:10px}.nc-fiche .nc-grand{width:120px;height:130px}.nc-fiche .nc-grand .ob{--k:1.35}}
+.nc-dock{flex-shrink:0;background:rgba(10,10,12,.98);border-top:1px solid rgba(255,255,255,.1);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nc-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 10px}
+.nc-tabs button{flex-shrink:0;padding:12px 11px 10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.55);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.nc-tabs button.on{color:#f1ebe0;border-bottom-color:var(--acc)}
+.nc-tabs button i{display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--acc);vertical-align:middle}
+.nc-pan{height:176px;box-sizing:border-box;padding:10px max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.nc-row{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.nc-check{flex-shrink:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#f1ebe0;font:500 13.5px "Lexend",sans-serif;cursor:pointer}
+.nc-check i{width:18px;height:18px;display:grid;place-items:center;border:1px solid rgba(241,235,224,.4);font-style:normal;font-size:12px}
+.nc-check.ok i{background:#3fbf7f;border-color:#3fbf7f;color:#0d0d10}
+.nc-acc{flex:1;min-width:110px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#f1ebe0;cursor:pointer;text-align:left}
+.nc-acc b{font-size:14.5px}.nc-acc small{font-size:12px;line-height:1.3;color:rgba(241,235,224,.6)}
+.nc-acc.on{border-color:var(--acc);background:rgba(226,69,58,.12)}
+.nc-prix{display:flex;align-items:center;gap:8px}.nc-prix button{width:40px;height:40px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:18px;cursor:pointer}
+.nc-prix b{min-width:76px;text-align:center;font:700 16px "JetBrains Mono",monospace}
+.nc-chip{flex-shrink:0;min-height:40px;padding:8px 12px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer}
+.nc-chip.on{color:#0d0d10;background:#f1ebe0;border-color:#f1ebe0}
+.nc-u{flex-shrink:0;width:92px;padding:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:12px;line-height:1.3}
+.nc-u small{display:block;font:700 10px "JetBrains Mono",monospace;color:var(--acc)}
+.nc-u.bientot{opacity:.5}
+.nc-pt{font-size:13px;line-height:1.45;color:rgba(241,235,224,.7);margin:0}
+.nc-cr{display:flex;gap:8px}.nc-cr input{flex:1;min-width:0;min-height:42px;padding:8px 10px;font:500 14px "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.nc-toast{position:absolute;z-index:60;left:50%;top:70px;translate:-50% 0;max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0d0d10;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+.nc-toast.on{opacity:1}
+</style>
+<div class="nc-top"><button type="button" class="nc-b" id="nc-ret">‹ PROTOTYPES</button><span class="nc-t">P08 · NOUVELLE CRÉATION<b id="nc-nom">Mes créations</b></span></div>
+<div class="nc-ecran on" id="nc-liste"><div class="nc-liste" id="nc-listec"></div></div>
+<div class="nc-ecran" id="nc-wiz"><div class="nc-steps" id="nc-steps"></div><div class="nc-corps" id="nc-corps"></div><div class="nc-pied" id="nc-pied"></div></div>
+<div class="nc-ecran" id="nc-fiche"><div class="nc-apercu" id="nc-apercu"></div><div class="nc-dock"><div class="nc-tabs" id="nc-tabs"></div><div class="nc-pan" id="nc-pan"></div></div></div>
+<div class="nc-toast" id="nc-toast"></div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), root = $("p08"), I = (n) => (n && n.startsWith("data:") ? n : "img/" + n);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// ce qu'on peut créer : chaque type sait d'où vient son contenu, comment s'appellent ses parties, et son objet
+const TYPES = [
+  { k: "livre", l: "Livre", s: "Un roman, un récit, des nouvelles", ob: "livre", u: ["chapitre", "chapitres"], src: ["ms", "fichiers", "tard"], ex: "PDF, EPUB, DOCX", prix: 4.99, im: "foret-peinte.webp" },
+  { k: "feuilleton", l: "Feuilleton", s: "Un chapitre de plus, de temps en temps", ob: "livre", u: ["chapitre", "chapitres"], src: ["ms", "fichiers", "tard"], ex: "PDF, DOCX", prix: 0, abo: true, im: "ville-violette.webp" },
+  { k: "bd", l: "BD · Manga", s: "Des planches, en chapitres", ob: "manga", u: ["chapitre", "chapitres"], src: ["fichiers", "tard"], ex: "PDF, CBZ, ZIP ou images", prix: 3.99, im: "up-66e60c16.webp" },
+  { k: "serie", l: "Série", s: "Des épisodes vidéo", ob: "vhs", u: ["épisode", "épisodes"], src: ["fichiers", "tard"], ex: "MP4, MOV ou liens", prix: 0, abo: true, im: "konett-dortoir-lune.webp" },
+  { k: "film", l: "Film", s: "Une œuvre, d'un seul tenant", ob: "film", u: null, src: ["fichiers", "tard"], ex: "MP4, MOV ou un lien", prix: 5.99, im: "nocturne-052.webp" },
+  { k: "album", l: "Album", s: "Des titres à écouter", ob: "vinyle", u: ["titre", "titres"], src: ["fichiers", "tard"], ex: "MP3, WAV, FLAC", prix: 7.99, im: "alb-indigo.webp" },
+  { k: "jeu", l: "Jeu", s: "Un jeu qui se lance dans la Station", ob: "jeu", u: null, src: ["fichiers", "tard"], ex: "ZIP HTML5 ou un lien", prix: 2.99, im: "ville-minuit.webp" },
+  { k: "scenario", l: "Scénario", s: "Un scénario à lire, à la bonne mise en page", ob: "scenario", u: ["séquence", "séquences"], src: ["ms", "fichiers", "tard"], ex: "PDF, FDX, Fountain", prix: 0, im: "" },
+  { k: "livret", l: "Livret", s: "Un livret fait dans l'Atelier", ob: "livret", u: ["page", "pages"], src: ["atelier", "fichiers"], ex: "PDF", prix: 0, im: "up-8e7ec7a8.webp" },
+  { k: "cartes", l: "Cartes", s: "Un deck fait dans l'Atelier", ob: "cartes", u: ["carte", "cartes"], src: ["atelier"], ex: "", prix: 1.99, im: "nocturne-009.webp" },
+  { k: "multi", l: "Plusieurs créations", s: "Une série, son film, sa BO… dans une Capsule", ob: "capsule", u: null, src: ["multi"], ex: "", prix: 14.99, im: "ville-minuit.webp" },
+];
+const T = (k) => TYPES.find((x) => x.k === k);
+const obj = (ob, im, titre = "") => ob === "vhs" || ob === "film" || ob === "jeu" ? `<span class="ob ob-${ob}" style="--im:url(${I(im)})"><i></i></span>`
+  : ob === "vinyle" ? `<span class="ob ob-vinyle" style="--im:url(${I(im)});--lab:url(${I(im)}) center/cover"><i></i></span>`
+  : ob === "cartes" ? `<span class="ob ob-cartes" style="--im:url(${I(im)})"><i></i><i></i><i></i></span>`
+  : ob === "scenario" ? `<span class="ob ob-scenario">${esc((titre || "TITRE").toUpperCase()).slice(0, 18)}<br><br>écrit par<br>…</span>`
+  : `<span class="ob ob-${ob}" style="--im:url(${I(im)})"></span>`;
+// l'Atelier : les manuscrits, les livrets et les decks déjà faits
+const MANUS = [
+  { id: "m1", t: "S.A.M · Le guichet", g: "Roman", c: "#7a4fc4", kind: "livre", ch: ["Le guichet", "La file", "Le formulaire", "Le tampon", "L'appel", "Le dossier perdu", "La fermeture", "Le retour"], ecrits: 6 },
+  { id: "m2", t: "Katana Kid", g: "Scénario · court métrage", c: "#c0302f", kind: "scenario", ch: ["Ext. Toits — nuit", "Int. Dojo — jour", "Ext. Gare — aube", "Int. Hangar — nuit"], ecrits: 4 },
+  { id: "m3", t: "Les Effaceurs", g: "Nouvelles", c: "#22a7a0", kind: "livre", ch: ["Le premier effacé", "Ce qui reste", "La mémoire des Stations", "Incursion"], ecrits: 3 },
+];
+const ATELIER = { livret: [["Indigo Dream", "Livret d'album · 7 pages", "alb-indigo.webp"], ["Le nom du projet", "Dossier · 6 pages", "up-66e60c16.webp"]], cartes: [["Gardiennes", "Deck · 6 cartes", "s-sayuri-tesla.png"], ["Nocturnes", "Deck · 6 cartes", "nocturne-009.webp"]] };
+const SUGG = ["ville-minuit.webp", "ville-violette.webp", "konett-dortoir-lune.webp", "sommet.webp", "nocturne-052.webp", "foret-peinte.webp"];
+const EX = { album: ["indigo-01.mp3", "indigo-02.mp3", "indigo-03.mp3", "indigo-04.mp3"], serie: ["sam-ep01-le-guichet.mp4", "sam-ep02-la-file.mp4", "sam-ep03-le-formulaire.mp4"], bd: ["chapitre-01.cbz", "chapitre-02.cbz"], livre: ["mon-roman.pdf"], feuilleton: ["chapitre-01.docx"], film: ["le-film.mp4"], jeu: ["mon-jeu.zip"], scenario: ["katana-kid.fountain"], livret: ["livret.pdf"] };
+let MES = [
+  { titre: "S.A.M", type: "serie", affiche: "konett-dortoir-lune.webp", phrase: "On meurt, puis on fait la queue.", parts: [{ t: "Le guichet" }, { t: "La file" }, { t: "Le formulaire" }], acces: { mode: "abo", prix: 0 }, publie: true },
+  { titre: "Indigo Dream", type: "album", affiche: "alb-indigo.webp", phrase: "Sept titres pour la nuit.", parts: [{ t: "Regarder les nuages", d: 80 }, { t: "Rêves indigo", d: 80 }], acces: { mode: "payant", prix: 7.99 }, publie: true },
+];
+let ecran = "liste", W = null, tab = "avant";
+const nouveau = () => ({ etape: 0, type: "", src: "", parts: [], ms: "", rythme: "semaine", at: "", titre: "", phrase: "", affiche: "", sous: [], rep: "capsule", acces: { mode: "libre", prix: 0, offerts: 1 }, monde: "auto", credits: [], date: "", annonce: "" });
+// ---- mes créations : « Nouvelle » en premier, en haut ----
+function liste() {
+  $("nc-listec").innerHTML = `<div class="nc-tete"><h3>Mes créations</h3><button type="button" class="nc-go" data-nouv="1">+ NOUVELLE</button></div>
+  <div class="nc-grille"><button type="button" class="nc-tuile nouv" data-nouv="1"><span class="p">+</span>Nouvelle création<small>TYPE · CONTENU · FICHE</small></button>
+  ${MES.map((c, i) => `<div><button type="button" class="nc-tuile" data-ouv="${i}"><span class="p" style="background-image:url(${I(c.affiche)})"></span>${esc(c.titre)}<small>${T(c.type).l.toUpperCase()}${c.publie ? "" : " · BROUILLON"}</small></button><button type="button" class="nc-dup" data-dup="${i}">DUPLIQUER</button></div>`).join("")}</div>`;
+}
+// ---- l'assistant : 1 Quoi, 2 Contenu, 3 Fiche ----
+const ETAPES = ["Quoi", "Contenu", "Fiche"];
+function wiz() {
+  const e = W.etape, ty = T(W.type);
+  $("nc-steps").innerHTML = ETAPES.map((t, k) => `<button type="button" data-go="${k}" class="${k === e ? "on" : k < e ? "fait" : ""}" ${k > e && !(k === 1 && W.type) && !(k === 2 && W.type) ? "disabled" : ""}><b>${k + 1}</b>${t}</button>`).join("");
+  let h = "";
+  if (e === 0) h = `<p class="nc-q">Qu'est-ce que tu crées ?</p><div class="nc-types">${TYPES.map((x) => `<button type="button" class="nc-type ${W.type === x.k ? "on" : ""}" data-ty="${x.k}"><span class="nc-ob">${obj(x.ob, x.im, "Scénario")}</span><b>${x.l}</b><small>${x.s}</small></button>`).join("")}</div>`;
+  if (e === 1) h = contenu(ty);
+  if (e === 2) h = `<p class="nc-q">Sa fiche</p><p class="nc-k">TITRE</p><input class="nc-in" id="nc-titre" maxlength="60" value="${esc(W.titre)}" placeholder="Le titre de ta création">
+    <p class="nc-k">EN UNE PHRASE</p><input class="nc-in" id="nc-phrase" maxlength="120" value="${esc(W.phrase)}" placeholder="Ce qui donne envie d'ouvrir">
+    <p class="nc-k">L'AFFICHE ${W.affiche ? "" : "· UNE PROPOSITION EST DÉJÀ CHOISIE"}</p><div class="nc-aff"><button type="button" class="plus" data-choix="1">CHOISIR<br>UNE IMAGE</button>${[...new Set([W.affiche, ...SUGG].filter(Boolean))].slice(0, 7).map((f) => `<button type="button" class="${W.affiche === f ? "on" : ""}" data-aff="${esc(f)}" style="background-image:url(${I(f)})" aria-label="Affiche"></button>`).join("")}</div>`;
+  $("nc-corps").innerHTML = h; $("nc-corps").scrollTop = 0;
+  const peut = e === 0 ? !!W.type : true;
+  $("nc-pied").innerHTML = `<button type="button" class="nc-go creux" data-rec="1">${e ? "RETOUR" : "ANNULER"}</button><button type="button" class="nc-go" data-av="1" ${peut ? "" : "disabled"}>${e === 2 ? "VOIR MA FICHE ✓" : "SUIVANT : " + ETAPES[e + 1].toUpperCase()}</button>`;
+}
+const SRCL = { fichiers: "Déposer mes fichiers", ms: "Depuis un manuscrit", atelier: "Depuis l'Atelier", tard: "Plus tard" };
+function contenu(ty) {
+  if (ty.k === "multi") return `<p class="nc-q">Ce qu'elle contient</p><p class="nc-dit">Ajoute chaque création. Chacune garde son type, son contenu et son accès ; « Lancer » proposera de choisir.</p>
+    <div class="nc-sous">${W.sous.map((s, i) => { const t = T(s.type); return `<div class="nc-sou"><span class="nc-ob">${obj(t.ob, t.im, s.t)}</span><div><b>${esc(s.t)}</b><small>${t.l} · ${s.etat}</small></div><button type="button" class="nc-chip" data-princ="${i}" style="${W.rep === i ? "background:#e8c76a;color:#0d0d10;border-color:#e8c76a" : ""}">${W.rep === i ? "★ SUR L'ÉTAGÈRE" : "La mettre en avant"}</button><button type="button" class="x nc-chip" data-sx="${i}" aria-label="Retirer">✕</button></div>`; }).join("")}</div>
+    <p class="nc-k">+ AJOUTER UNE CRÉATION</p><div class="nc-mini-types">${TYPES.filter((x) => x.k !== "multi").map((x) => `<button type="button" class="nc-chip" data-sajout="${x.k}">${x.l}</button>`).join("")}</div>
+    <p class="nc-k">SUR L'ÉTAGÈRE, CE QUI LA REPRÉSENTE</p><div class="nc-row"><button type="button" class="nc-chip ${W.rep === "capsule" ? "on" : ""}" data-princ="capsule">La Capsule (tout se vaut)</button>${W.sous.map((s, i) => `<button type="button" class="nc-chip ${W.rep === i ? "on" : ""}" data-princ="${i}">${esc(s.t)}</button>`).join("")}</div>`;
+  const src = W.src || ty.src[0];
+  let h = `<p class="nc-q">D'où vient le contenu ?</p><div class="nc-srcs">${ty.src.map((s) => `<button type="button" class="nc-src ${src === s ? "on" : ""}" data-src="${s}">${SRCL[s]}</button>`).join("")}</div>`;
+  if (src === "fichiers") {
+    h += `<label class="nc-drop" id="nc-drop"><b>DÉPOSE TES FICHIERS ICI</b>${ty.ex}${ty.u ? `<br>Chaque fichier devient un${ty.u[0] === "page" ? "e" : ""} ${ty.u[0]}, dans l'ordre de leurs noms.` : ""}<input type="file" id="nc-fic" multiple hidden></label>
+      <div class="nc-rythme"><button type="button" class="nc-chip" data-exemple="1">ESSAYER AVEC DES EXEMPLES</button></div>`;
+    if (W.parts.length) h += `<p class="nc-k">${W.parts.length} ${ty.u ? (W.parts.length > 1 ? ty.u[1] : ty.u[0]).toUpperCase() : "FICHIER"} · TU PEUX RENOMMER</p><div class="nc-rangs">${W.parts.map((p, i) => `<div class="nc-rang"><span class="n">${String(i + 1).padStart(2, "0")}</span><input value="${esc(p.t)}" data-pt="${i}" aria-label="Nom"><small>${p.d ? Math.floor(p.d / 60) + ":" + String(Math.round(p.d % 60)).padStart(2, "0") : esc(p.f || "")}</small><button type="button" class="x" data-px="${i}" aria-label="Retirer">✕</button></div>`).join("")}</div>`;
+  }
+  if (src === "ms") {
+    const ms = MANUS.filter((m) => (ty.k === "scenario" ? m.kind === "scenario" : m.kind !== "scenario"));
+    h += `<p class="nc-dit">${ty.k === "feuilleton" ? "Les chapitres écrits partent maintenant ; les suivants paraîtront à ton rythme, depuis le Manuscrit." : "Le texte reste dans ton Manuscrit : tu le modifies là-bas, la Station suit."}</p><div class="nc-ms">${ms.map((m) => `<button type="button" class="nc-msb ${W.ms === m.id ? "on" : ""}" data-ms="${m.id}" style="--c:${m.c}"><i></i><span><b>${esc(m.t)}</b><small>${m.g} · ${m.ecrits}/${m.ch.length} ${m.kind === "scenario" ? "séquences" : "chapitres"} écrits</small></span></button>`).join("")}</div>`;
+    const m = MANUS.find((x) => x.id === W.ms);
+    if (m) { h += `<p class="nc-k">À PUBLIER MAINTENANT</p><div class="nc-rangs">${m.ch.map((c, i) => { const ok = i < m.ecrits, on = W.parts.some((p) => p.i === i); return `<label class="nc-rang ${ok ? "" : "off"}"><input type="checkbox" data-mch="${i}" ${on ? "checked" : ""} ${ok ? "" : "disabled"}><span class="n">${String(i + 1).padStart(2, "0")}</span><span style="flex:1">${esc(c)}</span><small>${ok ? "ÉCRIT" : "PAS ENCORE ÉCRIT"}</small></label>`; }).join("")}</div>`;
+      if (ty.k === "feuilleton") h += `<p class="nc-k">LA SUITE PARAÎT</p><div class="nc-rythme">${[["semaine", "Chaque semaine"], ["deux", "Toutes les deux semaines"], ["main", "Quand je publie"]].map(([k, l]) => `<button type="button" class="nc-chip ${W.rythme === k ? "on" : ""}" data-ry="${k}">${l}</button>`).join("")}</div>`; }
+  }
+  if (src === "atelier") h += `<div class="nc-ms">${(ATELIER[ty.k] || []).map(([t, s, im], i) => `<button type="button" class="nc-msb ${W.at === t ? "on" : ""}" data-at="${i}" style="--c:url(${I(im)})"><i style="background:url(${I(im)}) center/cover;width:40px"></i><span><b>${esc(t)}</b><small>${s}</small></span></button>`).join("")}</div>`;
+  if (src === "tard") h += `<p class="nc-dit">La fiche paraît avec « Bientôt » : on la voit, on peut la suivre et être prévenu. Tu ajouteras le contenu quand il sera prêt.</p>`;
+  return h;
+}
+const propre = (n) => n.replace(/\.[a-z0-9]+$/i, "").replace(/^(sam-)?(ep|chapitre|ch)?[-_ ]?\d+[-_ ]?/i, "").replace(/[-_]+/g, " ").trim().replace(/^./, (c) => c.toUpperCase());
+function ajouterFichiers(noms) {
+  const ty = T(W.type);
+  noms.sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true })).forEach((f) => {
+    const p = { t: propre(f.name) || f.name, f: f.name.split(".").pop().toUpperCase() };
+    if (ty.k === "album" && f.url) { const a = new Audio(); a.preload = "metadata"; a.src = f.url; a.onloadedmetadata = () => { p.d = a.duration; if (ecran === "wiz" && W.etape === 1) wiz(); }; }
+    W.parts.push(p);
+  });
+  if (!W.titre) W.titre = ty.k === "album" ? "Mon album" : W.parts[0] ? W.parts[0].t : "";
+  if (!ty.u) W.parts = W.parts.slice(-1);
+  wiz();
+}
+// ---- la fiche prête : l'aperçu, et les finitions dans le dock ----
+function checks() { const ty = T(W.type); return [["titre", "Titre", !!W.titre.trim()], ["phrase", "Une phrase", !!W.phrase.trim()], ["affiche", "Affiche", !!W.affiche], ["contenu", "Contenu", ty.k === "multi" ? W.sous.length > 1 : W.src === "tard" || W.parts.length > 0 || !!W.at], ["acces", "Accès", true]]; }
+function fiche() {
+  const ty = T(W.type), m = W.monde === "auto" ? ({ album: "neon", livre: "papier", feuilleton: "papier", scenario: "papier", film: "cinema", serie: "cinema" }[ty.k] || "nier") : W.monde;
+  const parts = ty.k === "multi" ? W.sous.length + " créations" : W.src === "tard" ? "Bientôt" : ty.u && W.parts.length ? `${W.parts.length} ${W.parts.length > 1 ? ty.u[1] : ty.u[0]}` : "";
+  const acc = W.acces.mode === "libre" ? "Gratuit" : W.acces.mode === "abo" ? "Avec l'abonnement" : `${W.acces.prix.toFixed(2).replace(".", ",")} €`;
+  const obT = ty.k === "multi" && W.rep !== "capsule" && W.sous[W.rep] ? T(W.sous[W.rep].type).ob : ty.ob;
+  $("nc-apercu").className = "nc-apercu monde-" + m;
+  $("nc-apercu").innerHTML = `<span class="nc-fond" style="--im:url(${I(W.affiche || ty.im || "ville-minuit.webp")})"></span><span class="nc-voile"></span>
+    <div class="nc-fiche"><span class="nc-grand">${obj(obT, W.affiche || ty.im, W.titre)}</span><div><p class="k">${ty.l.toUpperCase()}${parts ? " · " + parts.toUpperCase() : ""}</p><h2>${esc(W.titre || "Sans titre")}</h2><p>${esc(W.phrase || "Ta phrase apparaîtra ici.")}</p>
+    <div class="nc-lancer"><button type="button" class="nc-go">${W.src === "tard" ? "ME PRÉVENIR" : ty.k === "album" ? "ÉCOUTER" : ty.k === "multi" ? "LANCER ›" : "LANCER"}</button><span>${acc}</span></div></div></div>`;
+  const ck = checks(), manque = ck.filter((c) => !c[2]).length;
+  const TABS = [["avant", "AVANT DE PUBLIER", manque], ["acces", "ACCÈS"], ["contenu", "CONTENU"], ["monde", "MONDE"], ["objet", "OBJET"], ["medias", "MÉDIAS"], ["credits", "CRÉDITS"], ["pub", "PUBLICATION"]];
+  $("nc-tabs").innerHTML = TABS.map(([k, l, n]) => `<button type="button" class="${tab === k ? "on" : ""}" data-tab="${k}">${l}${n ? "<i></i>" : ""}</button>`).join("");
+  let h = "";
+  if (tab === "avant") h = `<div class="nc-row">${ck.map(([k, l, ok]) => `<button type="button" class="nc-check ${ok ? "ok" : ""}" data-fix="${k}"><i>${ok ? "✓" : ""}</i>${l}</button>`).join("")}</div><p class="nc-pt">${manque ? `Il reste ${manque} point${manque > 1 ? "s" : ""} : touche-le pour y aller. Le reste (monde, objet, médias, crédits) est en plus, quand tu veux.` : "Tout est prêt. Le monde, l'objet, les médias et les crédits sont en plus, quand tu veux."}</p>`;
+  if (tab === "acces") { const conseil = ty.prix; h = `<div class="nc-row">${[["libre", "Gratuit", "Tout le monde ouvre tout."], ["payant", "Payant", `Conseillé pour ${ty.l.toLowerCase()} : ${conseil ? conseil.toFixed(2).replace(".", ",") + " €" : "gratuit"}.`], ["abo", "Abonnés", "Ouvert à ceux qui soutiennent ta Station."]].map(([k, l, s]) => `<button type="button" class="nc-acc ${W.acces.mode === k ? "on" : ""}" data-acc="${k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>
+    ${W.acces.mode === "payant" ? `<div class="nc-row"><div class="nc-prix"><button type="button" data-px2="-1" aria-label="Moins cher">−</button><b>${W.acces.prix.toFixed(2).replace(".", ",")} €</b><button type="button" data-px2="1" aria-label="Plus cher">+</button></div>${ty.u ? `<button type="button" class="nc-chip ${W.acces.offerts ? "on" : ""}" data-off="1">${W.acces.offerts ? `Le premier ${ty.u[0]} offert ✓` : `Offrir le premier ${ty.u[0]}`}</button>` : ""}</div>` : ""}`; }
+  if (tab === "contenu") h = ty.k === "multi" ? `<div class="nc-row">${W.sous.map((s) => `<span class="nc-u"><small>${T(s.type).l.toUpperCase()}</small>${esc(s.t)}</span>`).join("")}<button type="button" class="nc-chip" data-modif="1">Modifier ›</button></div>` : `<div class="nc-row">${W.parts.length ? W.parts.map((p, i) => `<span class="nc-u"><small>${String(i + 1).padStart(2, "0")}</small>${esc(p.t)}</span>`).join("") : `<span class="nc-pt">${W.src === "tard" ? "Bientôt : le contenu arrivera plus tard." : W.at ? "Depuis l'Atelier : " + esc(W.at) : "Rien pour l'instant."}</span>`}${W.ms && T(W.type).k === "feuilleton" ? `<span class="nc-u bientot"><small>À VENIR</small>${MANUS.find((x) => x.id === W.ms).ch.length - W.parts.length} chapitres</span>` : ""}</div><div class="nc-row"><button type="button" class="nc-chip" data-modif="1">Modifier le contenu ›</button>${W.ms ? `<span class="nc-pt">Lié au manuscrit : tes corrections suivent.</span>` : ""}</div>`;
+  if (tab === "monde") h = `<div class="nc-row">${[["auto", "Selon le type"], ["nier", "Menu de jeu"], ["neon", "Néon"], ["papier", "Papier"], ["cinema", "Cinéma"]].map(([k, l]) => `<button type="button" class="nc-chip ${W.monde === k ? "on" : ""}" data-monde="${k}">${l}</button>`).join("")}</div><p class="nc-pt">L'ambiance de la fiche et du monde de l'œuvre. La couleur vient de l'affiche.</p>`;
+  if (tab === "objet") h = `<div class="nc-row">${(ty.k === "multi" ? ["Capsule", ...W.sous.map((s) => T(s.type).l)] : { livre: ["Relié", "Poche", "Codex"], feuilleton: ["Relié", "Codex"], bd: ["Manga", "Album BD"], serie: ["VHS", "Coffret à tomes"], film: ["Blu-ray", "VHS"], album: ["Vinyle", "CD", "Cassette"] }[ty.k] || [ty.l]).map((l, i) => `<button type="button" class="nc-chip ${i === 0 ? "on" : ""}" data-toast="L'habillage complet (reliure, étui, couleurs) s'ouvre ici, comme aujourd'hui.">${l}</button>`).join("")}</div><p class="nc-pt">L'objet qui la représente sur ton étagère. Il prend l'affiche ; tu l'habilles en détail si tu veux.</p>`;
+  if (tab === "medias") h = `<div class="nc-row"><button type="button" class="nc-chip" data-mood="1">+ Moodboard</button><button type="button" class="nc-chip" data-toast="Le journal de bord : chaque entrée liée à l'œuvre forme le making of.">Making of depuis le journal</button></div><div class="nc-cr"><input id="nc-ann" placeholder="Lien de la bande-annonce (YouTube, Vimeo)" value="${esc(W.annonce)}"></div>`;
+  if (tab === "credits") h = `<div class="nc-cr"><input id="nc-crn" placeholder="Nom"><input id="nc-crr" placeholder="Rôle : musique, illustrations…"><button type="button" class="nc-chip" data-cradd="1">+</button></div><div class="nc-row">${W.credits.map((c, i) => `<span class="nc-u"><small>${esc(c[1].toUpperCase())}</small>${esc(c[0])}</span>`).join("") || `<span class="nc-pt">Toi par défaut. Ajoute ceux qui ont travaillé avec toi.</span>`}</div>`;
+  if (tab === "pub") h = `<div class="nc-row"><button type="button" class="nc-acc" data-publier="now"><b>Publier maintenant</b><small>Elle apparaît sur ta Station.</small></button><button type="button" class="nc-acc" data-publier="prog"><b>Programmer</b><small>${W.date ? "Le " + esc(W.date) : "Choisis le jour de sortie."}</small></button><button type="button" class="nc-acc" data-publier="brouillon"><b>Garder en brouillon</b><small>Visible par toi seul.</small></button></div>${W.prog ? `<div class="nc-cr"><input type="date" id="nc-date" value="${esc(W.date)}"></div>` : ""}`;
+  $("nc-pan").innerHTML = h;
+}
+function montre(e) {
+  ecran = e; ["liste", "wiz", "fiche"].forEach((k) => $("nc-" + k).classList.toggle("on", k === e));
+  $("nc-ret").textContent = e === "liste" ? "‹ PROTOTYPES" : e === "wiz" ? "‹ ANNULER" : "‹ MES CRÉATIONS";
+  $("nc-nom").textContent = e === "liste" ? "Mes créations" : e === "wiz" ? "Nouvelle création" : W.titre || "Sans titre";
+  if (e === "liste") liste(); if (e === "wiz") wiz(); if (e === "fiche") fiche();
+}
+function toast(t) { const el = $("nc-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2800); }
+// ---- les gestes ----
+$("nc-ret").onclick = () => (ecran === "liste" ? aller("") : montre("liste"));
+$("nc-listec").addEventListener("click", (e) => {
+  if (e.target.closest("[data-nouv]")) { W = nouveau(); return montre("wiz"); }
+  const o = e.target.closest("[data-ouv]"); if (o) { const c = MES[+o.dataset.ouv]; W = { ...nouveau(), ...JSON.parse(JSON.stringify(c)), src: "fichiers", idx: +o.dataset.ouv }; tab = "avant"; return montre("fiche"); }
+  const d = e.target.closest("[data-dup]"); if (d) { const c = MES[+d.dataset.dup]; W = { ...nouveau(), type: c.type, titre: c.titre + (c.type === "serie" ? " · Saison 2" : " · Tome 2"), phrase: c.phrase, affiche: c.affiche, acces: { ...c.acces, offerts: 1 }, etape: 1 }; toast("Copiée : le titre, l'affiche, l'accès et le monde sont repris. Il reste le contenu."); return montre("wiz"); }
+});
+$("nc-wiz").addEventListener("click", (e) => {
+  const b = e.target.closest("button,[data-mch]"); if (!b) return;
+  if (b.dataset.go) { W.etape = +b.dataset.go; return wiz(); }
+  if (b.dataset.ty) { if (W.type !== b.dataset.ty) { W.type = b.dataset.ty; W.src = ""; W.parts = []; W.ms = ""; W.at = ""; W.acces = { mode: T(W.type).abo ? "abo" : T(W.type).prix ? "payant" : "libre", prix: T(W.type).prix || 0, offerts: 1 }; if (!W.affiche) W.affiche = T(W.type).im; } return wiz(); }
+  if (b.dataset.rec) { if (W.etape) { W.etape--; return wiz(); } return montre("liste"); }
+  if (b.dataset.av) { if (W.etape < 2) { W.etape++; if (W.etape === 2 && !W.titre && W.ms) W.titre = MANUS.find((x) => x.id === W.ms).t; return wiz(); } tab = "avant"; return montre("fiche"); }
+  if (b.dataset.src) { W.src = b.dataset.src; W.parts = []; return wiz(); }
+  if (b.dataset.exemple) { const ty = T(W.type); return ajouterFichiers((EX[ty.k] || ["fichier.pdf"]).map((n) => ({ name: n, url: ty.k === "album" ? "son/" + n : "" }))); }
+  if (b.dataset.px) { W.parts.splice(+b.dataset.px, 1); return wiz(); }
+  if (b.dataset.ms) { W.ms = b.dataset.ms; const m = MANUS.find((x) => x.id === W.ms); W.parts = m.ch.slice(0, m.ecrits).map((t, i) => ({ t, i })); if (!W.titre) W.titre = m.t; return wiz(); }
+  if (b.dataset.ry) { W.rythme = b.dataset.ry; return wiz(); }
+  if (b.dataset.at) { const a = ATELIER[W.type][+b.dataset.at]; W.at = a[0]; if (!W.titre) W.titre = a[0]; W.affiche = a[2]; return wiz(); }
+  if (b.dataset.sajout) { const t = T(b.dataset.sajout); W.sous.push({ type: t.k, t: t.l, etat: "contenu plus tard" }); if (!W.titre) W.titre = "Ma création"; return wiz(); }
+  if (b.dataset.sx) { W.sous.splice(+b.dataset.sx, 1); if (W.rep === +b.dataset.sx || W.rep >= W.sous.length) W.rep = "capsule"; return wiz(); }
+  if (b.dataset.princ) { W.rep = b.dataset.princ === "capsule" ? "capsule" : +b.dataset.princ; return wiz(); }
+  if (b.dataset.aff) { W.affiche = b.dataset.aff; return wiz(); }
+  if (b.dataset.choix) return window.choixImage({ titre: "L'affiche", actuelle: W.affiche, onChoix: (v) => { if (v) { W.affiche = v; wiz(); } } });
+});
+$("nc-wiz").addEventListener("change", (e) => {
+  if (e.target.dataset.mch != null) { const i = +e.target.dataset.mch, m = MANUS.find((x) => x.id === W.ms); if (e.target.checked) W.parts.push({ t: m.ch[i], i }); else W.parts = W.parts.filter((p) => p.i !== i); W.parts.sort((a, b) => a.i - b.i); return; }
+  if (e.target.id === "nc-fic") ajouterFichiers([...e.target.files].map((f) => ({ name: f.name, url: /^audio\//.test(f.type) ? URL.createObjectURL(f) : "" })));
+});
+$("nc-wiz").addEventListener("input", (e) => { if (e.target.id === "nc-titre") W.titre = e.target.value; if (e.target.id === "nc-phrase") W.phrase = e.target.value; if (e.target.dataset.pt != null) W.parts[+e.target.dataset.pt].t = e.target.value; });
+["dragover", "dragleave", "drop"].forEach((ev) => $("nc-wiz").addEventListener(ev, (e) => { const d = e.target.closest("#nc-drop"); if (!d) return; e.preventDefault(); d.classList.toggle("sur", ev === "dragover"); if (ev === "drop") ajouterFichiers([...e.dataTransfer.files].map((f) => ({ name: f.name, url: /^audio\//.test(f.type) ? URL.createObjectURL(f) : "" }))); }));
+$("nc-fiche").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; return fiche(); }
+  if (b.dataset.fix) { const k = b.dataset.fix; if (k === "acces") { tab = "acces"; return fiche(); } W.etape = k === "contenu" ? 1 : 2; return montre("wiz"); }
+  if (b.dataset.acc) { W.acces.mode = b.dataset.acc; if (b.dataset.acc === "payant" && !W.acces.prix) W.acces.prix = T(W.type).prix || 2.99; return fiche(); }
+  if (b.dataset.px2) { W.acces.prix = Math.max(.99, Math.round((W.acces.prix + +b.dataset.px2) * 100) / 100); return fiche(); }
+  if (b.dataset.off) { W.acces.offerts = W.acces.offerts ? 0 : 1; return fiche(); }
+  if (b.dataset.modif) { W.etape = 1; return montre("wiz"); }
+  if (b.dataset.monde) { W.monde = b.dataset.monde; return fiche(); }
+  if (b.dataset.toast) return toast(b.dataset.toast);
+  if (b.dataset.mood) return window.choixImage({ titre: "Moodboard", onChoix: (v) => v && toast("Ajoutée au moodboard.") });
+  if (b.dataset.cradd) { const n = $("nc-crn").value.trim(), r = $("nc-crr").value.trim(); if (n) W.credits.push([n, r || "Avec"]); return fiche(); }
+  if (b.dataset.publier) { const k = b.dataset.publier; if (k === "prog" && !W.prog) { W.prog = true; return fiche(); }
+    const c = { titre: W.titre || "Sans titre", type: W.type, affiche: W.affiche || T(W.type).im, phrase: W.phrase, parts: W.parts, acces: W.acces, publie: k === "now" };
+    if (W.idx != null) MES[W.idx] = c; else MES.unshift(c);
+    toast(k === "now" ? "Publiée : elle est sur ta Station." : k === "prog" ? `Programmée${W.date ? " pour le " + W.date : ""}.` : "Gardée en brouillon."); return montre("liste"); }
+});
+$("nc-fiche").addEventListener("input", (e) => { if (e.target.id === "nc-ann") W.annonce = e.target.value; if (e.target.id === "nc-date") W.date = e.target.value; });
+(window.PROTO = window.PROTO || {}).p08 = { open() { root.classList.add("on"); montre("liste"); }, close() { root.classList.remove("on"); } };
+})();
+</script>
+</section>
