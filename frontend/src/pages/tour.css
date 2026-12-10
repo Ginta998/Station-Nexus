@@ -426,7 +426,10 @@ select.tn2-in{flex:0 1 190px;cursor:pointer}
 .tqq-a button{min-width:40px;height:40px;padding:0 12px;background:none;border:1px solid rgba(var(--tc-ink-rgb),.26);color:var(--text-primary);font:600 13px/1 var(--font-mono);cursor:pointer}
 .tqq-a button:hover{border-color:var(--qt)}
 .tqq-a .tqq-txt{margin-left:auto;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-.tqq-cine iframe{display:block;width:100%;height:min(82vh,960px);border:1px solid rgba(var(--tc-ink-rgb),.14);background:#000}
+.tqq-cine iframe{display:block;width:100%;height:var(--cine-h,900px);border:0;background:transparent;overflow:hidden}
+.tqq-cine{min-height:var(--cine-h,900px)}
+.tqq-cine.plein{transform:none!important;animation:none!important}
+.tqq-cine.plein iframe{position:fixed;inset:0;width:100vw;height:100dvh;z-index:9970;background:#000}
 @media (max-width:640px){.tqq-barre .nx-seg{flex-basis:100%}.tqq-cherche{flex:1 1 100%}}
 
 /* La tour sur téléphone : rien ne déborde à droite, six espaces lisibles, les pages d'un espace en dessous */

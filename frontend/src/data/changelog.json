@@ -1,6 +1,25 @@
 {
-  "version": "1.29.0",
+  "version": "1.30.0",
   "patches": [
+    {
+      "v": "1.30.0",
+      "date": "10 décembre 2026",
+      "title": "Une cérémonie qui brille, des cinématiques cousues dans la tour",
+      "groups": {
+        "Nouveau": [
+          "« Quête accomplie » montre l'image de la récompense : la pochette d'un album, le décor d'un fond, les couleurs d'un thème ou le signe d'un artefact.",
+          "Des rayons tournent derrière la fenêtre, des éclats partent du sceau et « ACCOMPLIE » prend un reflet."
+        ],
+        "Changé": [
+          "La cérémonie a toujours une couleur franche : celle de ta Station, et l'or si ta Station ou ta tour est en noir et blanc.",
+          "Les textes de la cérémonie sont plus grands et plus contrastés.",
+          "Dans la tour, la page Cinématiques n'a plus de défilement à elle : elle fait partie de la page, et un film s'ouvre en plein écran."
+        ],
+        "Retiré": [
+          "Dans la tour, la page Cinématiques n'affiche plus ses propres boutons flottants (thème, haut de page, Rei) : la tour a les siens."
+        ]
+      }
+    },
     {
       "v": "1.29.0",
       "date": "10 décembre 2026",

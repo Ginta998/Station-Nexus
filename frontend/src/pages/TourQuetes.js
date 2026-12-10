@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IoChevronDown, IoPlay, IoSearchOutline, IoAdd } from "react-icons/io5";
 import { api } from "@/lib/api";
 import { useNavigate } from "react-router-dom";
@@ -87,12 +87,40 @@ export function Cinematiques() {
   // dans la tour, la page prend les couleurs et les polices de la tour (plus de bleu) ; les deux animations de quête y entrent, en tête des moments
   const pal = (() => { try { const t = document.querySelector(".tc"); const cs = t && getComputedStyle(t); return { br: (cs && cs.getPropertyValue("--brand").trim()) || "#e2453a" }; } catch (_) { return { br: "#e2453a" }; } })();
   const html = String(data) + TOUR_STYLE(pal.br) + TOUR_SCRIPT;
-  return <div className="tqq-cine" data-testid="tq-cine"><iframe title="Cinématiques" srcDoc={html} allow="fullscreen" /></div>;
+  return <CineCadre html={html} />;
+}
+
+// la page des cinématiques, cousue dans la tour : l'iframe prend la hauteur de son contenu (pas de défilement à part)
+// et passe en plein écran le temps d'un film
+function CineCadre({ html }) {
+  const ref = useRef(null); const [h, setH] = useState(900); const [plein, setPlein] = useState(false);
+  useEffect(() => {
+    const f = ref.current; if (!f) return undefined; let ro = null; let mo = null;
+    const prendre = () => {
+      const d = f.contentDocument; if (!d || !d.body) return;
+      const w = d.querySelector(".wrap") || d.body;
+      const mesure = () => { const cs = f.contentWindow.getComputedStyle(d.body); const b = w.getBoundingClientRect().bottom + (f.contentWindow.scrollY || 0) + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(f.contentWindow.getComputedStyle(w).marginBottom) || 0); if (b > 50) setH(Math.ceil(b + 8)); };
+      mesure(); ro = new ResizeObserver(mesure); ro.observe(w);
+      mo = new MutationObserver(() => setPlein(d.body.classList.contains("en-film"))); mo.observe(d.body, { attributes: true, attributeFilter: ["class"] });
+    };
+    f.addEventListener("load", prendre); if (f.contentDocument?.readyState === "complete") prendre();
+    return () => { f.removeEventListener("load", prendre); ro && ro.disconnect(); mo && mo.disconnect(); };
+  }, [html]);
+  useEffect(() => { document.body.classList.toggle("nx-cine-plein", plein); return () => document.body.classList.remove("nx-cine-plein"); }, [plein]);
+  return (
+    <div className={"tqq-cine" + (plein ? " plein" : "")} data-testid="tq-cine" style={{ "--cine-h": h + "px" }}>
+      <iframe ref={ref} title="Cinématiques" srcDoc={html} allow="fullscreen" scrolling="no" />
+    </div>
+  );
 }
 
 const TOUR_STYLE = (br) => `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Lexend:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap"><style id="nx-tour-cine">
 :root,[data-th]{--bg:#0a0a0a!important;--bg2:#121212!important;--acc:${br}!important;--acc2:${br}!important;--ink:#f1ebe0!important;--ink2:rgba(241,235,224,.66)!important;--hair:rgba(241,235,224,.14)!important;--glass:#111!important;--glass2:#141414!important;--on:#0a0a0a!important;--glow:none!important;--sky:#0a0a0a!important;--fd:"Michroma","Lexend",sans-serif!important;--fb:"Lexend",system-ui,sans-serif!important;--r:2px!important}
-#thsw{display:none!important}
+#thsw,#haut,.reibtn,.reib,.perfb,.perfm{display:none!important}
+html,body{min-height:0!important;overflow:hidden}
+body.en-film{overflow:hidden}
+.cartouche{position:absolute!important;top:calc(var(--vt,0px) + 14px)!important}
+.toast{position:absolute!important;top:calc(var(--vt,0px) + var(--vh,600px) - 90px)!important;bottom:auto!important}
 .glass,.panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 h1{letter-spacing:.04em}.k,.k2{font-family:"JetBrains Mono",monospace!important}
 .seg,.seg button,.chip,.tag,.btn{border-radius:2px!important}
@@ -108,6 +136,8 @@ const k=document.createElement("p");k.className="k2";k.textContent="Les quêtes 
 const g=document.createElement("div");g.className="films";g.dataset.testid="tq-anims";
 [["accepte","Quête acceptée","Le bandeau qui part quand on dit oui à une fille."],["fin","Quête accomplie","Le sceau des Sentinelles, le titre, la récompense."]].forEach(([s,n,t],i)=>{const b=document.createElement("button");b.className="film nxa";b.dataset.testid="tq-anim-"+(s==="fin"?"fin":"acc");b.innerHTML='<span class="n">Q'+(i+1)+' · QUÊTE</span><b></b><small></small><span class="lire">Jouer</span>';b.querySelector("b").textContent=n;b.querySelector("small").textContent=t;b.onclick=()=>jouer(s);g.append(b)});
 P.prepend(k,g);
+const fe=frameElement;const vis=()=>{try{const r=fe.getBoundingClientRect();document.documentElement.style.setProperty("--vt",Math.max(0,-r.top)+"px");document.documentElement.style.setProperty("--vh",parent.innerHeight+"px")}catch(e){}};
+vis();parent.addEventListener("scroll",vis,true);parent.addEventListener("resize",vis);new MutationObserver(vis).observe(document.body,{childList:true});
 }catch(e){}})();<\/script>`;
 
 
