@@ -1,4 +1,4 @@
-<section id="p05" class="vue" aria-label="P05 · La fiche création et le coffret">
+<section id="p05" class="vue" aria-label="P05 · La fiche création et la Capsule">
 <style>
 #p05{position:fixed;inset:0;background:#d9d3c1;color:#4e4b42;overflow:hidden;--ink:#4e4b42;--cream:#dcd6c4;--paper:#e6e0ce;--line:rgba(78,75,66,.35)}
 #p05.on{display:block}
@@ -47,47 +47,157 @@
   .fc-t{font-size:40px}.fc-tag{margin-bottom:12px}
 }
 /* ===== le coffret physique : vu d'au-dessus, on soulève le couvercle, on prend ce qu'on veut ===== */
+
+/* ===== la Capsule : une création qui en contient plusieurs, en objet ===== */
 .cp{position:absolute;inset:calc(62px + env(safe-area-inset-top,0px)) 0 0;display:none;flex-direction:column}
 #p05.physique .cp{display:flex}
 .cp-tete{padding:4px max(18px,5vw) 0}
 .cp-tete .k{margin:0 0 4px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.2em;color:#e8c76a}
-.cp-tete h2{margin:0;font:400 clamp(22px,6vw,34px)/1.1 "Michroma",sans-serif}
-.cp-tete p{margin:6px 0 0;font-size:14px;color:rgba(241,235,224,.75);line-height:1.45}
-.cp-scene{flex:1;min-height:0;position:relative;display:grid;place-items:center;perspective:1200px}
-.cp-boite{position:relative;width:var(--bw);height:calc(var(--bw) * .7);transform-style:preserve-3d;transform:rotateX(52deg) rotateZ(-4deg);transition:transform .9s cubic-bezier(.3,.7,.2,1);cursor:pointer}
-.cp-boite.ouverte{transform:rotateX(40deg) rotateZ(-2deg);cursor:default}
-.cp-fond{position:absolute;inset:0;background:#15181b;border:1px solid rgba(232,199,106,.45);box-shadow:0 40px 70px rgba(0,0,0,.7);transform-style:preserve-3d}
-.cp-fond::before{content:"";position:absolute;inset:4%;background:radial-gradient(ellipse at 50% 30%,#1f2428,#101214);box-shadow:inset 0 10px 30px rgba(0,0,0,.9)}
-.cp-paroi{position:absolute;background:#1b1f22;border:1px solid rgba(232,199,106,.3)}
-.cp-paroi.n{left:0;right:0;top:0;height:40px;transform-origin:top;transform:rotateX(-90deg)}
-.cp-paroi.s{left:0;right:0;bottom:0;height:40px;transform-origin:bottom;transform:rotateX(90deg)}
-.cp-paroi.o{top:0;bottom:0;left:0;width:40px;transform-origin:left;transform:rotateY(90deg)}
-.cp-paroi.e{top:0;bottom:0;right:0;width:40px;transform-origin:right;transform:rotateY(-90deg)}
-.cp-cv{position:absolute;inset:-3px;transform-origin:50% 0;transform:translateZ(40px);background:var(--v) center/cover;border:1px solid #e8c76a;transition:transform 1.1s cubic-bezier(.3,.7,.2,1);z-index:9;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
-.cp-cv::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 55%)}
-.cp-cv b{position:absolute;z-index:2;left:6%;bottom:8%;font:400 clamp(16px,4.6vw,22px) "Michroma",sans-serif;letter-spacing:.06em;backface-visibility:hidden}
-.cp-cv small{position:absolute;z-index:2;right:6%;top:7%;font:700 10px "JetBrains Mono",monospace;letter-spacing:.16em;color:#e8c76a;backface-visibility:hidden}
-.cp-boite.ouverte .cp-cv{transform:translateZ(40px) rotateX(-118deg)}
-.cp-ob{position:absolute;transform:translateZ(var(--z,6px));transition:transform .7s cubic-bezier(.2,.9,.3,1.1),filter .3s;background:var(--im) center/cover;box-shadow:0 6px 14px rgba(0,0,0,.6);cursor:pointer;border:0;padding:0}
-.cp-ob.vinyle::after{content:"";position:absolute;top:5%;right:-22%;width:90%;height:90%;z-index:-1;border-radius:50%;background:radial-gradient(circle,#2a2a2a 0 11%,#d4d4d4 11.5% 13%,#111 13.5%),repeating-radial-gradient(circle,#0b0b0d 0 2px,#17171b 2px 3px)}
-.cp-ob.livret{border:3px solid #f1ebe0}
-.cp-ob.deck{border-radius:4px;outline:2px solid #e8c76a;outline-offset:-5px}
-.cp-ob.affiche{border:4px solid #f1ebe0;transform:translateZ(var(--z,6px)) rotateZ(-6deg)}
-.cp-ob.badge{border-radius:50%;border:3px solid #e8c76a}
-.cp-boite.choisi .cp-ob:not(.sel){filter:brightness(.35)}
-.cp-ob.sel{transform:translateZ(120px) rotateX(-40deg) scale(1.25);z-index:20}
-.cp-aide{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.6);pointer-events:none}
-.cp-info{position:absolute;left:12px;right:12px;bottom:12px;z-index:30;display:none;gap:12px;align-items:center;padding:12px 14px;background:rgba(14,15,18,.96);border:1px solid rgba(232,199,106,.45)}
-.cp-info.on{display:flex;animation:fcUp .35s both}
-.cp-info div{flex:1;min-width:0}.cp-info b{display:block;font:400 15px "Michroma",sans-serif;margin-bottom:3px}.cp-info p{margin:0;font-size:13px;line-height:1.4;color:rgba(241,235,224,.75)}
+.cp-tete h2{margin:0;font:400 clamp(22px,6vw,32px)/1.1 "Michroma",sans-serif}
+.cp-tete p{margin:6px 0 0;font-size:14px;color:rgba(241,235,224,.75);line-height:1.45;max-width:60ch}
+.cp-scene{flex:1;min-height:0;position:relative;display:grid;place-items:center;perspective:1400px;overflow:hidden}
 .cp-bas{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.1)}
 .cp-bas span{font-size:13px;line-height:1.35;color:rgba(241,235,224,.8)}
+.cp-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(14px,env(safe-area-inset-left,0px)) 0}
+.cp-chips button{flex-shrink:0;min-height:40px;padding:8px 12px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer}
+.cp-chips button.on{color:#0c0d0f;background:#e8c76a;border-color:#e8c76a}
+.cp-q{margin:10px max(14px,env(safe-area-inset-left,0px)) 0;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(241,235,224,.55)}
+/* un objet en volume : six faces */
+.cb{position:absolute;transform-style:preserve-3d;width:var(--w);height:var(--h)}
+.cb>i{position:absolute;display:block}
+.cb .ft{inset:0;transform:translateZ(var(--d));background:var(--top) center/cover,#222}
+.cb .fb{inset:0;background:#0a0a0c}
+.cb .fn,.cb .fs{left:0;width:var(--w);height:var(--d);background:var(--cote,#1a1a1d)}
+.cb .fn{top:0;transform-origin:top;transform:rotateX(-90deg)}
+.cb .fs{bottom:0;transform-origin:bottom;transform:rotateX(90deg)}
+.cb .fo,.cb .fe{top:0;height:var(--h);width:var(--d);background:var(--cote,#1a1a1d);filter:brightness(.8)}
+.cb .fo{left:0;transform-origin:left;transform:rotateY(90deg)}
+.cb .fe{right:0;transform-origin:right;transform:rotateY(-90deg)}
+.cb.pages .fe,.cb.pages .fs,.cb.pages .fn{background:repeating-linear-gradient(90deg,#efe9dc 0 1px,#d6cfbf 1px 2px)}
+.cb.pages .fe{background:repeating-linear-gradient(0deg,#efe9dc 0 1px,#d6cfbf 1px 2px)}
+.cb .ft::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.16),transparent 40%)}
+/* ---- sur l'étagère ---- */
+.et-mur{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#2a2620,#0e0d0b 75%)}
+.et-planche{position:absolute;left:4%;right:4%;top:72%;height:16px;background:linear-gradient(180deg,#6b5236,#3e2e1d);box-shadow:0 14px 30px rgba(0,0,0,.7)}
+.et-planche::before{content:"";position:absolute;left:0;right:0;top:-34px;height:34px;background:linear-gradient(0deg,rgba(0,0,0,.35),transparent)}
+.et-rang{position:absolute;left:0;right:0;bottom:28%;height:62%;display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,3vw,26px);transform-style:preserve-3d}
+.et-o{position:relative;transform-style:preserve-3d;transform:rotateY(var(--ry,-18deg));transition:transform .8s}
+.et-o.voisin{filter:brightness(.45) saturate(.6)}
+.et-o.moi{animation:etTourne 7s ease-in-out infinite alternate}
+@keyframes etTourne{from{transform:rotateY(-26deg)}to{transform:rotateY(14deg)}}
+.et-o .cb{position:relative}
+.et-lab{position:absolute;left:0;right:0;bottom:14%;text-align:center;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:#e8c76a}
+/* la Capsule fermée : la boîte de l'univers */
+.caps .ft{background:var(--top) center/cover;border:1px solid rgba(232,199,106,.7)}
+.caps .ft b{position:absolute;left:8%;right:8%;bottom:9%;font:400 clamp(12px,3.4vw,17px)/1.1 "Michroma",sans-serif;letter-spacing:.08em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.caps .ft small{position:absolute;left:8%;top:7%;padding:3px 6px;font:700 8.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:#0c0d0f;background:#e8c76a}
+.caps .ft::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent 55%)}
+.caps .fe,.caps .fo{background:linear-gradient(90deg,#1b1916,#2a2620);border:1px solid rgba(232,199,106,.4)}
+.caps .fe::after{content:"CAPSULE · S.A.M";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;font:400 9px "Michroma",sans-serif;letter-spacing:.3em;color:#e8c76a}
+/* ---- à vendre : la Capsule s'ouvre ---- */
+.cv-boite{position:relative;width:var(--bw);height:calc(var(--bw) * .74);transform-style:preserve-3d;transform:rotateX(54deg) rotateZ(-10deg);transition:transform 1s cubic-bezier(.3,.7,.2,1);cursor:pointer}
+.cv-boite.ouverte{transform:rotateX(40deg) rotateZ(-5deg) translateY(22%) scale(.9);cursor:default}
+.cv-sol{position:absolute;inset:0;background:#141210;box-shadow:0 50px 80px rgba(0,0,0,.75)}
+.cv-mousse{position:absolute;inset:5%;background:radial-gradient(ellipse at 40% 30%,#2b2622,#171412 80%);box-shadow:inset 0 12px 30px rgba(0,0,0,.9)}
+.cv-mousse::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0 2px,transparent 2px 5px)}
+.cv-creux{position:absolute;background:#0d0b0a;box-shadow:inset 0 4px 10px rgba(0,0,0,.95)}
+.cv-paroi{position:absolute;background:linear-gradient(90deg,#221e1a,#2e2822);border:1px solid rgba(232,199,106,.35)}
+.cv-paroi.n{left:0;right:0;top:0;height:var(--bd);transform-origin:top;transform:rotateX(-90deg)}
+.cv-paroi.s{left:0;right:0;bottom:0;height:var(--bd);transform-origin:bottom;transform:rotateX(90deg)}
+.cv-paroi.o{top:0;bottom:0;left:0;width:var(--bd);transform-origin:left;transform:rotateY(90deg)}
+.cv-paroi.e{top:0;bottom:0;right:0;width:var(--bd);transform-origin:right;transform:rotateY(-90deg)}
+.cv-paroi.s::after{content:"CAPSULE · S.A.M · N° 0042 / 0500";position:absolute;inset:0;transform:scaleY(-1);display:grid;place-items:center;font:400 clamp(7px,1.8vw,10px) "Michroma",sans-serif;letter-spacing:.3em;color:#e8c76a}
+.cv-cv{position:absolute;inset:-4px;transform-origin:50% 0;transform:translateZ(var(--bd));transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.3,.7,.2,1);z-index:9}
+.cv-cv .dessus{position:absolute;inset:0;background:var(--v) center/cover;border:1px solid #e8c76a;backface-visibility:hidden}
+.cv-cv .dessus::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.82),transparent 60%),linear-gradient(125deg,rgba(255,255,255,.18),transparent 35%)}
+.cv-cv .dessus b{position:absolute;z-index:2;left:6%;bottom:9%;font:400 clamp(18px,5vw,26px) "Michroma",sans-serif;letter-spacing:.08em;color:#fff}
+.cv-cv .dessus small{position:absolute;z-index:2;left:6%;top:7%;padding:4px 7px;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:#0c0d0f;background:#e8c76a}
+.cv-cv .dessous{position:absolute;inset:0;transform:rotateX(180deg);backface-visibility:hidden;background:#1c1916;border:1px solid rgba(232,199,106,.4);display:grid;place-items:center;padding:12%;box-sizing:border-box;text-align:center;font:italic 400 clamp(14px,3.6vw,19px)/1.4 "Cormorant Garamond",serif;color:rgba(241,235,224,.85)}
+.cv-boite.ouverte .cv-cv{transform:translateZ(var(--bd)) rotateX(-160deg)}
+.cv-ob{transition:transform .8s cubic-bezier(.2,.9,.3,1.05),filter .3s;cursor:pointer;transform:translateZ(1px) rotateZ(var(--rz,0deg))}
+.cv-boite.choisi .cv-ob:not(.sel){filter:brightness(.35)}
+.cv-ob.sel{transform:translateZ(calc(var(--bw) * .42)) rotateX(-46deg) rotateZ(0deg) scale(1.35);z-index:20}
+.cv-disque{position:absolute;border-radius:50%;background:radial-gradient(circle,#ddd 0 3%,#2a2a2a 3.5% 14%,var(--lab) 14.5% 30%,transparent 30.5%),repeating-radial-gradient(circle,#0b0b0d 0 2px,#19191d 2px 3px);box-shadow:0 2px 6px rgba(0,0,0,.6);transform:translateZ(2px)}
+.cv-aide{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.6);pointer-events:none}
+.cv-info{position:absolute;left:12px;right:12px;bottom:12px;z-index:30;display:none;gap:12px;align-items:center;padding:12px 14px;background:rgba(14,13,12,.96);border:1px solid rgba(232,199,106,.45)}
+.cv-info.on{display:flex;animation:fcUp .35s both}
+.cv-info div{flex:1;min-width:0}.cv-info b{display:block;font:400 15px "Michroma",sans-serif;margin-bottom:3px}.cv-info p{margin:0;font-size:13px;line-height:1.4;color:rgba(241,235,224,.75)}
+@media (max-width:560px){.fc-seg button{padding:8px 7px;font-size:9.5px;letter-spacing:.06em}}
+
+/* ---- les modèles de Capsule : chacun s'ouvre à sa façon ---- */
+.cv-boite{--paroi1:#221e1a;--paroi2:#2e2822;--acc:#e8c76a}
+.cv-paroi{background:linear-gradient(90deg,var(--paroi1),var(--paroi2))}
+.cv-cv,.cv-porte,.cv-four,.cv-etui,.cv-sangle{transition:transform 1.1s cubic-bezier(.3,.7,.2,1),opacity .8s}
+/* fourreau : la bande glisse, puis le couvercle se lève */
+.md-fourreau{--paroi1:#3a1a55;--paroi2:#5b2a86}
+.md-fourreau .cv-cv .dessus{background:linear-gradient(135deg,#6a2f9c,#3a1a55);border-color:#c9a7ff}
+.md-fourreau .cv-cv .dessus::after{background:linear-gradient(125deg,rgba(255,255,255,.22),transparent 40%)}
+.md-fourreau .cv-cv .dessus b{left:0;right:0;text-align:center;bottom:44%;color:#e8c76a}
+.md-fourreau .cv-cv .dessus small{display:none}
+.cv-four{position:absolute;top:-6px;bottom:-6px;left:-8px;width:62%;transform:translateZ(calc(var(--bd) + 3px));transform-style:preserve-3d;z-index:10}
+.cv-four i{position:absolute;inset:0;background:#0e0d10;border:1px solid rgba(201,167,255,.35)}
+.cv-four i::before{content:"";position:absolute;inset:0;background:var(--v) center/cover;-webkit-mask:linear-gradient(90deg,#000 40%,transparent 75%);mask:linear-gradient(90deg,#000 40%,transparent 75%)}
+.cv-four i::after{content:"CAPSULE · S.A.M";position:absolute;right:8%;top:50%;transform:translateY(-50%) rotate(90deg);font:400 clamp(8px,2vw,11px) "Michroma",sans-serif;letter-spacing:.3em;color:#c9a7ff}
+.md-fourreau.ouverte .cv-four{transform:translateZ(calc(var(--bd) + 3px)) translateX(-120%);opacity:0}
+.md-fourreau.ouverte .cv-cv{transition-delay:.5s}
+/* découpe : un couvercle ajouré sur une couleur */
+.md-decoupe{--paroi1:#0d0d0f;--paroi2:#18181b}
+.md-decoupe .cv-cv .dessus{background:#c0392b;border-color:#111}
+.md-decoupe .cv-cv .dessus::after{background:#101012;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='48' height='24' fill='white'/%3E%3Cg fill='none' stroke='black' stroke-width='2.2'%3E%3Cpath d='M2 24a22 22 0 0 1 44 0M9 24a15 15 0 0 1 30 0M16 24a8 8 0 0 1 16 0M-22 12a22 22 0 0 1 44 0M-15 12a15 15 0 0 1 30 0M26 12a22 22 0 0 1 44 0M33 12a15 15 0 0 1 30 0'/%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Crect width='48' height='24' fill='black' mask='url(%23m)'/%3E%3C/svg%3E") 0 0/14% auto repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='48' height='24' fill='white'/%3E%3Cg fill='none' stroke='black' stroke-width='2.2'%3E%3Cpath d='M2 24a22 22 0 0 1 44 0M9 24a15 15 0 0 1 30 0M16 24a8 8 0 0 1 16 0M-22 12a22 22 0 0 1 44 0M-15 12a15 15 0 0 1 30 0M26 12a22 22 0 0 1 44 0M33 12a15 15 0 0 1 30 0'/%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Crect width='48' height='24' fill='black' mask='url(%23m)'/%3E%3C/svg%3E") 0 0/14% auto repeat}
+.md-decoupe .cv-cv .dessus b{z-index:3;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:28%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#f3dc8e,#b8902e);color:#1a1408;font-size:clamp(11px,2.8vw,15px);box-shadow:0 0 0 3px #101012,0 0 0 4px #e8c76a}
+.md-decoupe .cv-cv .dessus small{background:#101012;color:#e8c76a;border:1px solid #e8c76a}
+/* deux portes : l'image coupée au milieu */
+.cv-porte{position:absolute;top:-4px;bottom:-4px;width:calc(50% + 4px);transform-style:preserve-3d;z-index:9}
+.cv-porte i{position:absolute;inset:0;background:var(--v) center/200% 100% no-repeat;border:1px solid var(--acc)}
+.cv-porte.g{left:-4px;transform-origin:0 50%;transform:translateZ(var(--bd))}.cv-porte.g i{background-position:0 50%}
+.cv-porte.d{right:-4px;transform-origin:100% 50%;transform:translateZ(var(--bd))}.cv-porte.d i{background-position:100% 50%}
+.cv-porte i::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent 60%)}
+.cv-porte.d b{position:absolute;z-index:2;left:-14%;top:50%;transform:translateY(-50%);width:28%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#b3261e;color:#fff;font:400 clamp(9px,2.4vw,13px) "Michroma",sans-serif;box-shadow:0 0 0 3px rgba(0,0,0,.5)}
+.md-portes.ouverte .cv-porte.g{transform:translateZ(var(--bd)) rotateY(-112deg)}
+.md-portes.ouverte .cv-porte.d{transform:translateZ(var(--bd)) rotateY(112deg)}
+.md-portes.ouverte .cv-porte.d b{opacity:0}
+/* tiroir : la boîte sort de son étui */
+.md-tiroir{--paroi1:#ff4fd8;--paroi2:#5ff2ff}
+.md-tiroir .cv-paroi{background:linear-gradient(90deg,#ff4fd8,#ffb000,#5ff2ff,#7a5cff);border-color:rgba(255,255,255,.3)}
+.cv-etui{position:absolute;inset:-6px;transform-style:preserve-3d;z-index:9}
+.cv-etui .t{position:absolute;inset:0;transform:translateZ(calc(var(--bd) + 2px));background:#0f0f12;border:1px solid rgba(255,255,255,.2)}
+.cv-etui .t::before{content:"";position:absolute;left:0;right:0;top:0;height:62%;background:var(--v) center/cover;-webkit-mask:linear-gradient(0deg,transparent,#000 45%);mask:linear-gradient(0deg,transparent,#000 45%)}
+.cv-etui .t b{position:absolute;left:6%;bottom:12%;font:400 clamp(16px,4.4vw,22px) "Michroma",sans-serif;color:#fff}
+.cv-etui .t small{position:absolute;left:6%;bottom:6%;font:700 9px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(255,255,255,.6)}
+.cv-etui .n,.cv-etui .s{position:absolute;left:0;right:0;height:calc(var(--bd) + 2px);background:#0f0f12;border:1px solid rgba(255,255,255,.15)}
+.cv-etui .n{top:0;transform-origin:top;transform:rotateX(-90deg)}.cv-etui .s{bottom:0;transform-origin:bottom;transform:rotateX(90deg)}
+.md-tiroir.ouverte .cv-etui{transform:translateX(-78%)}
+/* expédition : le carton, l'intérieur du couvercle imprimé */
+.md-mailer{--paroi1:#0d0d0d;--paroi2:#161616}
+.md-mailer .cv-cv .dessus{background:#0d0d0d;border-color:#2a2a2a}
+.md-mailer .cv-cv .dessus::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 6px)}
+.md-mailer .cv-cv .dessus b{z-index:3;left:8%;right:8%;top:14%;bottom:auto;font:400 clamp(17px,5vw,28px)/1 "Anton",sans-serif;letter-spacing:.01em;color:#f5e600;text-transform:uppercase}
+.md-mailer .cv-cv .dessus small{top:auto;bottom:9%;left:8%;background:#f5e600;color:#0d0d0d}
+.md-mailer .cv-cv .dessous{background:var(--v) center/cover;font:400 clamp(16px,4.4vw,24px)/1.1 "Anton",sans-serif;color:#fff;text-transform:uppercase;text-shadow:0 2px 10px #000}
+/* vitrine : un cube transparent et sa sangle */
+.md-vitrine .cv-sol{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.25)}
+.md-vitrine .cv-mousse{background:#151515}
+.md-vitrine .cv-paroi{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 40%,rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.35)}
+.md-vitrine .cv-paroi.s::after{color:#fff}
+.md-vitrine .cv-cv .dessus{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,.1));border-color:rgba(255,255,255,.45)}
+.md-vitrine .cv-cv .dessus::after{background:none}
+.md-vitrine .cv-cv .dessus b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.8)}
+.md-vitrine .cv-cv .dessus small{background:#ff6a00;color:#0d0d0d}
+.md-vitrine .cv-cv .dessous{display:none}
+.cv-sangle{position:absolute;top:-10px;bottom:-10px;left:58%;width:9%;transform:translateZ(calc(var(--bd) + 4px));background:repeating-linear-gradient(0deg,#ff6a00 0 6px,#ff7f22 6px 7px);box-shadow:0 4px 8px rgba(0,0,0,.4);z-index:11}
+.cv-sangle::after{content:"S.A.M · CAPSULE";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;font:700 clamp(7px,1.8vw,9px) "JetBrains Mono",monospace;letter-spacing:.2em;color:#0d0d0d}
+.md-vitrine.ouverte .cv-sangle{opacity:0;transform:translateZ(calc(var(--bd) * 3))}
+.md-vitrine.ouverte .cv-cv{transform:translateZ(calc(var(--bd) * 3.4)) translateY(-30%);opacity:0}
+.cp-mods{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px max(14px,env(safe-area-inset-left,0px)) 0}
+.cp-mods button{flex-shrink:0;min-height:38px;padding:7px 12px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer}
+.cp-mods button.on{color:#0c0d0f;background:#e8c76a;border-color:#e8c76a}
+
 .cp-go{min-height:42px;padding:10px 14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#0c0d0f;background:#e8c76a;border:0;cursor:pointer;white-space:nowrap}
 .cp-go.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.35)}
 .fc-toast{position:absolute;z-index:60;left:50%;top:48%;transform:translateX(-50%);max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0c0d0f;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
 .fc-toast.on{opacity:1}
 </style>
-<div class="fc-top"><button type="button" class="fc-b" data-aller="">‹ PROTOTYPES</button><div class="fc-seg" id="fc-seg"><button type="button" class="on" data-vue="fiche"><span>LA FICHE</span></button><button type="button" data-vue="physique"><span>LE COFFRET PHYSIQUE</span></button></div></div>
+<div class="fc-top"><button type="button" class="fc-b" data-aller="">‹ PROTOTYPES</button><div class="fc-seg" id="fc-seg"><button type="button" class="on" data-vue="fiche"><span>LA FICHE</span></button><button type="button" data-vue="physique"><span>LA CAPSULE</span></button></div></div>
 <div class="fc-fiche" id="fc-fiche"></div>
 <div class="cp" id="cp"></div>
 <div class="fc-toast" id="fc-toast"></div>
@@ -137,31 +247,69 @@ function lancer(it) {
 }
 addEventListener("keydown", (e) => { if (!root.classList.contains("on") || root.classList.contains("physique")) return; const n = liste().length;
   if (e.key === "ArrowDown") { sel = (sel + 1) % n; fiche(); } else if (e.key === "ArrowUp") { sel = (sel - 1 + n) % n; fiche(); } else if (e.key === "Enter") $("fc-menu").children[sel].click(); else if ((e.key === "Escape" || e.key === "ArrowLeft") && pile.length > 1) { pile.pop(); sel = 0; fiche(); } });
-// ===== le coffret physique : un objet à part, livré chez soi =====
-const OBJ = [
-  ["vinyle", "alb-indigo.webp", "Le vinyle", "7 titres, et l'album en entier dans la Station.", 7, 8, 34, 34],
-  ["livret", "ville-violette.webp", "Le livret", "16 pages : le mot de l'artiste, l'histoire des morceaux.", 52, 6, 22, 30],
-  ["deck", "ville-minuit.webp", "Le deck", "Une carte par titre, dans sa boîte.", 78, 10, 16, 22],
-  ["affiche", "konett-dortoir-lune.webp", "L'affiche", "L'illustration de la pochette, en A2.", 10, 52, 30, 40],
-  ["badge", "nocturne-009.webp", "Le badge", "Numéroté, de 1 à 500.", 50, 62, 14, 20],
-  ["livret", "sommet.webp", "Le mot écrit à la main", "Une carte signée, glissée dans chaque coffret.", 70, 50, 22, 28],
-];
-let ouvert = false;
+// ===== la Capsule : l'objet d'une création qui en contient plusieurs =====
+// chaque création a son objet ; la Capsule les range tous dans une boîte
+const OBJETS = {
+  serie: { t: "La série", forme: "vhs", im: "konett-dortoir-lune.webp", dit: "12 épisodes, en cassette : le lecteur d'épisodes s'ouvre dans la Station." },
+  film: { t: "Le film", forme: "bluray", im: "nocturne-052.webp", dit: "1 h 32, dans son boîtier. Il s'ouvre au cinéma de la Station." },
+  bo: { t: "La bande originale", forme: "vinyle", im: "alb-indigo.webp", dit: "14 titres sur vinyle, et l'album entier dans le lecteur de la Station." },
+  bd: { t: "La BD", forme: "livre", im: "up-66e60c16.webp", dit: "Le tome 1, relié. Il se lit aussi planche par planche dans la Station." },
+  livret: { t: "Le livret", forme: "livret", im: "up-8e7ec7a8.webp", dit: "16 pages : les personnages, l'univers, la fabrication." },
+  deck: { t: "Les cartes", forme: "deck", im: "nocturne-009.webp", dit: "Les 8 personnages du guichet, dans leur boîte de cartes." },
+};
+// les proportions de chaque objet (largeur, hauteur, épaisseur), en part de la boîte
+const FORMES = { vhs: [.2, .36, .055, "#151517"], bluray: [.2, .25, .018, "#1d3a7a"], vinyle: [.38, .38, .012, "#e9e2d2"], livre: [.19, .27, .05, "#2f4a3a"], livret: [.17, .24, .008, "#efe9dc"], deck: [.12, .17, .05, "#3b1b1b"] };
+const cube = (w, h, d, top, cote, cls = "") => `<div class="cb ${cls}" style="--w:${w}px;--h:${h}px;--d:${d}px;--top:url(${I(top)});--cote:${cote}"><i class="fb"></i><i class="fn"></i><i class="fs"></i><i class="fo"></i><i class="fe"></i><i class="ft"></i></div>`;
+let vueCaps = "etagere", principal = "capsule", ouvert = false, modele = "fourreau";
+const MODELES = [["fourreau", "Fourreau"], ["decoupe", "Découpe"], ["portes", "Deux portes"], ["tiroir", "Tiroir"], ["mailer", "Expédition"], ["vitrine", "Vitrine"]];
+const couvercle = (m) => {
+  const cv = (dessus, dessous = "« On meurt, puis on fait la queue. Merci d'avoir ouvert la boîte. »") => `<div class="cv-cv"><div class="dessus">${dessus}</div><div class="dessous">${dessous}</div></div>`;
+  if (m === "fourreau") return cv("<b>S.A.M</b>") + `<div class="cv-four"><i></i></div>`;
+  if (m === "decoupe") return cv("<small>CAPSULE · 6 CRÉATIONS</small><b>S.A.M</b>");
+  if (m === "portes") return `<div class="cv-porte g"><i></i></div><div class="cv-porte d"><i></i><b>S.A.M</b></div>`;
+  if (m === "tiroir") return `<div class="cv-etui"><i class="n"></i><i class="s"></i><div class="t"><b>S.A.M</b><small>CAPSULE · 6 CRÉATIONS</small></div></div>`;
+  if (m === "mailer") return cv("<b>On meurt,<br>puis on fait<br>la queue.</b><small>CAPSULE · S.A.M</small>", "Bienvenue<br>au guichet.");
+  return cv("<small>CAPSULE · 6 CRÉATIONS</small><b>S.A.M</b>") + `<i class="cv-sangle"></i>`;
+};
 function physique() {
-  const bw = Math.min(innerWidth * .84, 440);
-  $("cp").innerHTML = `<div class="cp-tete"><p class="k">COFFRET COLLECTOR · PURPLE CAT</p><h2>Indigo Dream</h2><p>L'objet en vrai, livré chez toi. Tout ce qu'il contient est aussi débloqué dans la Station.</p></div>
-    <div class="cp-scene"><div class="cp-boite" id="cp-boite" style="--bw:${bw}px;--v:url(${I("alb-indigo.webp")})"><div class="cp-fond">${OBJ.map(([t, im, , , x, y, w, h], i) => `<button type="button" class="cp-ob ${t}" data-o="${i}" style="left:${x}%;top:${y}%;width:${w}%;height:${h * 1.43 * .7 > 0 ? h : h}%;--im:url(${I(im)});--z:${6 + i}px" aria-label="${OBJ[i][2]}"></button>`).join("")}</div><i class="cp-paroi n"></i><i class="cp-paroi s"></i><i class="cp-paroi o"></i><i class="cp-paroi e"></i><div class="cp-cv"><small>500 EXEMPLAIRES</small><b>INDIGO DREAM</b></div></div>
-      <div class="cp-aide" id="cp-aide">TOUCHE LA BOÎTE POUR L'OUVRIR</div><div class="cp-info" id="cp-info"></div></div>
-    <div class="cp-bas"><span>Livré chez toi · ${OBJ.length} objets<br><b>45 €</b></span><button type="button" class="cp-go" id="cp-acheter">COMMANDER LE COFFRET</button></div>`;
+  const W = $("cp").clientWidth || innerWidth;
+  if (vueCaps === "etagere") {
+    const u = Math.min(W * .9, 520) / 2.3;
+    const forme = (k) => { const o = OBJETS[k], [fw, fh, fd, c] = FORMES[o.forme]; const ech = o.forme === "vinyle" ? .78 : o.forme === "vhs" ? 1.05 : 1.25; return cube(fw * u * 2.4 * ech, fh * u * 2.4 * ech, Math.max(6, fd * u * 2.4 * (o.forme === "livret" ? 3 : 1)), o.im, c, o.forme === "livre" || o.forme === "livret" ? "pages" : ""); };
+    const moi = principal === "capsule" ? `<div class="cb caps" style="--w:${u * .95}px;--h:${u * 1.2}px;--d:${u * .32}px;--top:url(${I("ville-minuit.webp")})"><i class="fb"></i><i class="fn"></i><i class="fs"></i><i class="fo"></i><i class="fe"></i><i class="ft"><small>CAPSULE · 6 CRÉATIONS</small><b>S.A.M</b></i></div>` : forme(principal);
+    $("cp").innerHTML = `<div class="cp-tete"><p class="k">SUR L'ÉTAGÈRE DE LA STATION</p><h2>Comment S.A.M se montre</h2><p>Ta création en contient six. Sur ton étagère, choisis ce qui la représente : l'objet de la création principale, ou la Capsule si tout se vaut.</p></div>
+      <div class="cp-scene"><div class="et-mur"></div><div class="et-planche"></div><div class="et-rang">
+        <div class="et-o voisin" style="--ry:22deg">${cube(u * .62, u * .62, 8, "alb-dunes.webp", "#e9e2d2")}</div>
+        <div class="et-o moi">${moi}</div>
+        <div class="et-o voisin" style="--ry:-22deg">${cube(u * .48, u * .7, u * .12, "up-d89739ed.webp", "#2b2722", "pages")}</div>
+      </div><div class="et-lab">${principal === "capsule" ? "LA CAPSULE · S.A.M" : OBJETS[principal].t.toUpperCase() + " · S.A.M"}</div></div>
+      <p class="cp-q">CE QUI REPRÉSENTE S.A.M SUR L'ÉTAGÈRE</p>
+      <div class="cp-chips"><button type="button" class="${principal === "capsule" ? "on" : ""}" data-princ="capsule">La Capsule</button>${Object.entries(OBJETS).map(([k, o]) => `<button type="button" class="${principal === k ? "on" : ""}" data-princ="${k}">${o.t}</button>`).join("")}</div>
+      <div class="cp-bas"><span>Toucher l'objet ouvre la fiche, puis « Lancer ».</span><button type="button" class="cp-go creux" data-vers="vente">VOIR LA CAPSULE À VENDRE ›</button></div>`;
+    return;
+  }
+  const bw = Math.min(W * .82, 460), bh = bw * .74, bd = bw * .14;
+  // la place de chaque objet dans la mousse : x, y (en part de la boîte), rotation
+  const PLACE = [["bo", .08, .1, 0], ["serie", .52, .08, 0], ["bd", .76, .09, 0], ["film", .5, .56, 0], ["livret", .73, .5, -6], ["deck", .1, .62, 0]];
+  const obs = PLACE.map(([k, x, y, rz]) => { const o = OBJETS[k], [fw, fh, fd, c] = FORMES[o.forme]; const w = fw * bw, h = fh * bw, d = Math.max(3, fd * bw);
+    return `<i class="cv-creux" style="left:${x * bw - 3}px;top:${y * bh - 3}px;width:${w + 6}px;height:${h + 6}px;transform:rotateZ(${rz}deg)"></i>${o.forme === "vinyle" ? `<i class="cv-disque" style="--lab:url(${I(o.im)}) center/cover;left:${x * bw + w * .3}px;top:${y * bh + h * .04}px;width:${h * .92}px;height:${h * .92}px"></i>` : ""}<div class="cv-ob cb ${o.forme === "livre" || o.forme === "livret" ? "pages" : ""}" data-ob="${k}" style="left:${x * bw}px;top:${y * bh}px;--w:${w}px;--h:${h}px;--d:${d}px;--top:url(${I(o.im)});--cote:${c};--rz:${rz}deg"><i class="fb"></i><i class="fn"></i><i class="fs"></i><i class="fo"></i><i class="fe"></i><i class="ft"></i></div>`; }).join("");
+  $("cp").innerHTML = `<div class="cp-tete"><p class="k">LA CAPSULE · ÉDITION PHYSIQUE · 500 EXEMPLAIRES</p><h2>S.A.M</h2><p>Les six créations en objets, dans leur boîte, livrées chez toi. Tout est aussi débloqué dans la Station.</p></div>
+    <div class="cp-scene"><div class="cv-boite md-${modele}" id="cv-boite" style="--bw:${bw}px;--bd:${bd}px;--v:url(${I("ville-minuit.webp")})"><div class="cv-sol"></div><div class="cv-mousse"></div>${obs}<i class="cv-paroi n"></i><i class="cv-paroi s"></i><i class="cv-paroi o"></i><i class="cv-paroi e"></i>${couvercle(modele)}</div>
+      <div class="cv-aide" id="cv-aide">TOUCHE LA CAPSULE POUR L'OUVRIR</div><div class="cv-info" id="cv-info"></div></div>
+    <div class="cp-mods">${MODELES.map(([k, l]) => `<button type="button" class="${k === modele ? "on" : ""}" data-mod="${k}">${l}</button>`).join("")}</div>
+    <div class="cp-bas"><span>Livrée chez toi · 6 objets<br><b>59 €</b></span><button type="button" class="cp-go creux" data-vers="etagere">‹ ÉTAGÈRE</button><button type="button" class="cp-go" id="cp-acheter">COMMANDER</button></div>`;
   ouvert = false;
 }
 $("cp").addEventListener("click", (e) => {
-  if (e.target.closest("#cp-acheter")) return toast("Ici, la commande : le coffret part chez toi, et tout est débloqué dans la Station.");
-  if (e.target.closest("[data-remet]")) { $("cp-info").classList.remove("on"); $("cp-boite").classList.remove("choisi"); $("cp-boite").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel")); return; }
-  if (e.target.closest("[data-voir]")) return toast("Ici s'ouvrirait sa version dans la Station.");
-  const o = e.target.closest(".cp-ob");
-  if (o && ouvert) { const [, , nom, dit] = OBJ[+o.dataset.o]; $("cp-boite").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel")); o.classList.add("sel"); $("cp-boite").classList.add("choisi"); $("cp-info").innerHTML = `<div><b>${nom}</b><p>${dit}</p></div><button type="button" class="cp-go" data-voir="1">VOIR</button><button type="button" class="cp-go creux" data-remet="1">REMETTRE</button>`; $("cp-info").classList.add("on"); return; }
-  if (e.target.closest("#cp-boite") && !ouvert) { ouvert = true; $("cp-boite").classList.add("ouverte"); $("cp-aide").textContent = "TOUCHE UN OBJET POUR LE PRENDRE"; }
+  const v = e.target.closest("[data-vers]"); if (v) { vueCaps = v.dataset.vers; return physique(); }
+  const md = e.target.closest("[data-mod]"); if (md) { modele = md.dataset.mod; const sc = $("cp").querySelector(".cp-mods").scrollLeft; physique(); $("cp").querySelector(".cp-mods").scrollLeft = sc; return; }
+  const pr = e.target.closest("[data-princ]"); if (pr) { principal = pr.dataset.princ; const sc = $("cp").querySelector(".cp-chips").scrollLeft; physique(); $("cp").querySelector(".cp-chips").scrollLeft = sc; return; }
+  if (e.target.closest("#cp-acheter")) return toast("Ici, la commande : la Capsule part chez toi, et les six créations sont débloquées dans la Station.");
+  if (e.target.closest("[data-remet]")) { $("cv-info").classList.remove("on"); $("cv-boite").classList.remove("choisi"); $("cv-boite").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel")); return; }
+  if (e.target.closest("[data-voir]")) return toast("Ici s'ouvrirait cette création dans la Station.");
+  const o = e.target.closest(".cv-ob");
+  if (o && ouvert) { const ob = OBJETS[o.dataset.ob]; $("cv-boite").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel")); o.classList.add("sel"); $("cv-boite").classList.add("choisi"); $("cv-info").innerHTML = `<div><b>${ob.t}</b><p>${ob.dit}</p></div><button type="button" class="cp-go" data-voir="1">VOIR</button><button type="button" class="cp-go creux" data-remet="1">REMETTRE</button>`; $("cv-info").classList.add("on"); return; }
+  if (e.target.closest("#cv-boite") && !ouvert) { ouvert = true; $("cv-boite").classList.add("ouverte"); $("cv-aide").textContent = "TOUCHE UN OBJET POUR LE SORTIR"; }
 });
 function toast(t) { const el = $("fc-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2600); }
 $("fc-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-vue]"); if (!b) return; $("fc-seg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); root.classList.toggle("physique", b.dataset.vue === "physique"); if (b.dataset.vue === "physique") physique(); else fiche(); });
