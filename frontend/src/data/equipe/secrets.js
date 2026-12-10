@@ -94,7 +94,7 @@ export const SECRETS = [
       c: { expr: "sourire", say: "*Elle souffle sur l'encre.*\nVoilà. ⟨Ton¦Votre⟩ nom est à côté de ⟨ton¦votre⟩ œuvre. Ici, personne ne pourra ⟨te¦vous⟩ la prendre.", next: "@start" },
     } },
   { id: "carte", who: "sayuri", titre: "Une lumière sur la carte", quand: "Cinq œuvres en ligne", createur: true, need: (m, c) => (c.nb || 0) >= 5 && t(m, "sayuri") >= 4,
-    hookExpr: "neutre", hook: "*Elle tourne un écran vers toi. Pour une fois, elle ne dit pas « rapport ».* Regarde.", oui: "Je regarde.", start: "a",
+    hookExpr: "neutre", hook: "*Elle tourne un écran vers ⟨toi¦vous⟩. Pour une fois, elle ne dit pas « rapport ».* Regarde.", oui: "Je regarde.", start: "a",
     nodes: {
       a: { expr: "neutre", say: "La carte du Nexus. Des milliers de points gris. Quelques-uns allumés, comme des braises. *Elle zoome.* Celui-là, qui brille plus fort que les autres. C'est toi.", next: "b" },
       b: { expr: "serieuse", say: "Une Station qui publie souvent, ça se voit d'ici. Les Effaceurs la voient aussi. C'est pour ça que je suis là.", next: "c" },

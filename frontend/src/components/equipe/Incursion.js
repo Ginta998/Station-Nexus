@@ -3,7 +3,8 @@ import { useApp } from "@/context/AppContext";
 import { useQuery } from "@tanstack/react-query";
 import { listCreations } from "@/lib/api";
 import { useLocation } from "react-router-dom";
-import { mem, memSave, adapt } from "@/components/equipe/memoire";
+import { mem, memSave, adapt, genre } from "@/components/equipe/memoire";
+import { pseudoInterdit } from "@/lib/pseudos";
 import { INCURSIONS, GESTES, BESOIN, dansFenetre, palier, auPalier, DERNIER } from "@/data/equipe/incursions";
 import { ABSENCE, RAPPEL } from "@/data/equipe/rature";
 // Punk ne dit que « bip », et Sayuri le comprend toujours. Quand le Black Gate approche, ses bips se brouillent.
@@ -67,7 +68,7 @@ function absence(m) {
 }
 
 export default function Incursion() {
-  const { isAdmin: realAdmin, profile } = useApp(); const nr = useRef(""); nr.current = profile?.name || "toi"; const nomme = (t) => String(t || "").replace(/\{nom\}/g, nr.current); const { pathname } = useLocation(); // en mode visiteur (spectateur), rien : un visiteur ne voit jamais les Effaceurs
+  const { isAdmin: realAdmin, profile } = useApp(); const nr = useRef(""); nr.current = profile?.name && !pseudoInterdit(profile.name) ? profile.name : "toi"; const nomme = (t) => genre(String(t || "").replace(/\{nom\}/g, nr.current)); const { pathname } = useLocation(); // en mode visiteur (spectateur), rien : un visiteur ne voit jamais les Effaceurs
   const [x, setX] = useState(null); const [n, setN] = useState(0); const [ligne, setLigne] = useState(null); const [fin, setFin] = useState(false); const [ouvert, setOuvert] = useState(true);
   const last = useRef(0); const xr = useRef(null); xr.current = x; const t0 = useRef(Date.now()); const [stade, setStade] = useState(0);
   // les compteurs ne montrent que du réel : tes vraies œuvres (Nemor), l'heure réelle qui s'emballe (Vesper)

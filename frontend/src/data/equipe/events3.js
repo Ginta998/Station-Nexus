@@ -22,7 +22,7 @@ export const EVENTS3 = [
     d: { who: "ines", expr: "neutre", say: "*Inès, sans lever les yeux :*\n« Mina. C'est sa Station, pas ta vitrine. On ne range pas sa maison pour les voisins. On la range pour y vivre. »\n*La ligne reste ouverte. Pour une fois, Mina ne répond pas.*", next: "@start" },
   } },
   { id: "ines_couleurs", titre: "Le cadre penché", host: "ines", where: ["station"], nodes: {
-    a: { who: "mina", expr: "sourire", say: "*Dans l'oreillette d'Inès, la voix de Mina, très chaleureuse :*\n« Bienvenue à notre invité, vraiment, je suis ravie de… un instant. Inès. Le cadre du fond. Il penche d'un millimètre. Je le vois sur la caméra trois. »", next: "b" },
+    a: { who: "mina", expr: "sourire", say: "*Dans l'oreillette d'Inès, la voix de Mina, très chaleureuse :*\n« Bienvenue à notre invité·e, vraiment, je suis ravie de… un instant. Inès. Le cadre du fond. Il penche d'un millimètre. Je le vois sur la caméra trois. »", next: "b" },
     b: { who: "ines", expr: "neutre", say: "*Inès ne bouge pas.*\n« Il était droit. »\n« Il ne l'est pas. »\n« Tu surveilles mes salles par caméra, maintenant ? »", next: "c" },
     c: { who: "mina", expr: "rougit", say: "« Je… surveille la qualité de l'accueil. *un temps* … de vous voir. Où en étais-je ? Ah oui. Bienvenue. »", next: "d" },
     d: { who: "ines", expr: "sourire", say: "*Inès coupe l'oreillette. à ⟨toi¦vous⟩ :* « Il est droit. Il a toujours été droit. Elle a besoin qu'il y ait quelque chose à redresser. »", next: "@start" },
@@ -31,8 +31,8 @@ export const EVENTS3 = [
   // ---------------- Mina ----------------
   { id: "mina_abrupte", titre: "La couverture illisible", host: "ines", where: ["station"], createur: true, nodes: {
     a: { who: "ines", expr: "serieuse", say: "*Inès regarde une affiche de ⟨ta¦votre⟩ Station, la tête penchée.*\n« Le titre, on ne le lit pas à trois mètres. Personne ne s'arrête devant une affiche qu'on ne lit pas. ⟨Change-la¦Changez-la⟩. »", next: "b" },
-    b: { who: "mina", expr: "serieuse", say: "*Son oreillette grésille. Mina, qui avait tout entendu :*\n« Inès. On ne parle pas ainsi d'une œuvre. Pas devant son auteur. Pas comme ça. »", next: "c" },
-    c: { who: "ines", expr: "neutre", say: "« Je dis la vérité. Il préfère l'entendre de moi que du silence des visiteurs. Et arrête d'écouter mes conversations. »", next: "d" },
+    b: { who: "mina", expr: "serieuse", say: "*Son oreillette grésille. Mina, qui avait tout entendu :*\n« Inès. On ne parle pas ainsi d'une œuvre. Pas devant la personne qui l'a faite. Pas comme ça. »", next: "c" },
+    c: { who: "ines", expr: "neutre", say: "« Je dis la vérité. Mieux vaut l'entendre de moi que du silence des visiteurs. Et arrête d'écouter mes conversations. »", next: "d" },
     d: { who: "mina", expr: "sourire", say: "*à vous, avec une voix parfaite :*\n« Ce qu'Inès veut dire : votre affiche est très belle, et le titre gagnerait à être plus grand, pour qu'on le lise de loin. C'est un excellent conseil. Il méritait d'être mieux présenté. »", next: "e" },
     e: { who: "ines", expr: "rougit", say: "*Inès se gratte la tempe, du bout de sa plume.*\n« … Pardon. Elle est belle, ⟨ton¦votre⟩ affiche. Vraiment. *un temps* Le titre plus gros quand même. »\n*Dans l'oreillette, un tout petit soupir. C'est la version de Mina d'un fou rire.*", next: "@start" },
   } },
@@ -65,12 +65,12 @@ export const EVENTS3 = [
     c: { who: "sayuri", expr: "neutre", say: "*sans quitter ses écrans :* « Plus tard. »", next: "d" },
     d: { who: "elise", expr: "inquiete", say: "« Tu dis toujours plus tard. Depuis des mois. Ce n'est pas un reproche… si. Un peu. C'en est un. »", next: "e" },
     e: { who: "sayuri", expr: "serieuse", say: "*Un long silence. Sayuri tend la main sans se retourner. Punk y dépose la boîte.*\n« Je la vérifierai cette nuit. »", next: "f" },
-    f: { who: "sayuri", expr: "neutre", say: "*Élise raccroche. Sayuri, à toi :* « Je vérifie tout ce qu'elle fait. Toujours. Je ne le lui dis pas. »\n« Ça ne sert à rien de le dire. »", next: "@start" },
+    f: { who: "sayuri", expr: "neutre", say: "*Élise raccroche. Sayuri, à ⟨toi¦vous⟩ :* « Je vérifie tout ce qu'elle fait. Toujours. Je ne le lui dis pas. »\n« Ça ne sert à rien de le dire. »", next: "@start" },
   } },
   { id: "sayuri_apathie", titre: "Rien à signaler", host: "sayuri", where: ["securite", "parametres", "tour"], createur: true, nodes: {
     a: { who: "mina", expr: "heureuse", say: "*Dans l'oreillette de Sayuri, Mina, son carnet ouvert à une page soulignée en vert :*\n« Sayuri. Nous avons passé les cent visiteurs. Cent. Je tenais à vous l'annoncer moi-même. »", next: "b" },
     b: { who: "sayuri", expr: "neutre", say: "« Rien à signaler. »", next: "c" },
     c: { who: "mina", expr: "inquiete", say: "*Un silence sur la ligne.*\n« Un « bravo » serait apprécié. Pour le moral de l'équipe. »\n*Elle raccroche, un peu moins vite que d'habitude.*", next: "d" },
-    d: { who: "sayuri", expr: "neutre", say: "*Sayuri ouvre un fichier. Ajoute une ligne : « 100 visiteurs. Bien. » Le referme.*\n*à toi :* « Quoi ? Je l'ai noté. C'est pareil. »\n*Le soir, Punk dépose un café sur le bureau de Mina, au Marketplace. Froid. Sans mot. Mina le boit quand même.*", next: "@start" },
+    d: { who: "sayuri", expr: "neutre", say: "*Sayuri ouvre un fichier. Ajoute une ligne : « 100 visiteurs. Bien. » Le referme.*\n*à ⟨toi¦vous⟩ :* « Quoi ? Je l'ai noté. C'est pareil. »\n*Le soir, Punk dépose un café sur le bureau de Mina, au Marketplace. Froid. Sans mot. Mina le boit quand même.*", next: "@start" },
   } },
 ];

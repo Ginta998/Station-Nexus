@@ -1,6 +1,21 @@
 {
-  "version": "1.27.0",
+  "version": "1.28.0",
   "patches": [
+    {
+      "v": "1.28.0",
+      "date": "10 décembre 2026",
+      "title": "La relecture des quêtes, des événements et du calendrier",
+      "groups": {
+        "Changé": [
+          "Rei et Inès te parlent toujours comme tu l'as choisi : plus de « tu » qui reste quand tu as demandé le « vous », dans les invitations et les rappels de quêtes, les événements, le calendrier, les piques, les incursions et le Carnet (une vingtaine de répliques corrigées).",
+          "Les gestes suivent aussi le « tu » ou le « vous » : « Elle te tend un café » devient « Elle vous tend un café » quand on se vouvoie (90 gestes).",
+          "Les rappels de quête sont dits par celle qui parle : « Sayuri et moi, on ne se parle toujours pas » au lieu de « Sayuri et Rei… » dans la bouche de Rei, « Mon carnet noir », « La Station de notre père ».",
+          "Plus aucune supposition sur ton genre quand les filles parlent de toi entre elles : « notre invité·e », « quelqu'un vient d'entrer », « la personne que vous accompagnez » (accordé selon ton choix), et « l'artiste » au lieu de « l'auteur… il ».",
+          "Les Effaceurs aussi accordent leurs phrases selon ton choix, et ne prononcent jamais un pseudo interdit.",
+          "Répliques éclaircies : Mina qui vouvoie Rei devant un invité (« Devant les invités, je vouvoie »), le signalement d'une œuvre (« quelqu'un », « cette personne »)."
+        ]
+      }
+    },
     {
       "v": "1.27.0",
       "date": "10 décembre 2026",

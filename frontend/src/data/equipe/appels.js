@@ -45,11 +45,11 @@ var APPELLE = {
     "Ça, je ne sais pas. *Elle le dit sans gêne aucune.* Je connais quelqu'un qui sait. {nom} ? Inès. Une question pour toi."],
   rei: ["*Rei tapote son oreillette. Rien. Elle la retourne : elle était à l'envers.*\nBon. {nom} ? C'est Rei. Non, rien n'a explosé.",
     "Ça, c'est pas mon rayon ! J'appelle {nom}. *Elle compose. Se trompe. Raccroche. Recompose.* Voilà. Ça sonne."],
-  sayuri: ["Pas mon secteur. *Elle appuie sur sa console sans te quitter des yeux.*\n{nom}. Une question. Réponds.",
+  sayuri: ["Pas mon secteur. *Elle appuie sur sa console sans ⟨te¦vous⟩ quitter des yeux.*\n{nom}. Une question. Réponds.",
     "*Un soupir, très court.* Je transfère. {nom}, canal deux."],
   elise: ["*Élise pose sa tasse.* Oh, ça, c'est {nom} qui sait. Je l'appelle, ne bouge pas.\n{nom} ? Tu as une minute, ma belle ?",
     "Je pourrais te répondre à moitié. Je préfère que tu aies la vraie réponse. *Elle appelle.* {nom} ?"],
-  mina: ["*Mina sort un petit carnet, vérifie un nom.* Cette question mérite la bonne personne. Un instant, je vous prie.\n{nom} ? Mina. J'ai une invitée avec moi : soyez à la hauteur, s'il vous plaît.",
+  mina: ["*Mina sort un petit carnet, vérifie un nom.* Cette question mérite la bonne personne. Un instant, je vous prie.\n{nom} ? Mina. J'ai un·e invité·e avec moi : soyez à la hauteur, s'il vous plaît.",
     "Je préfère vous donner une réponse exacte qu'une réponse rapide. *Elle appelle, droite comme un i.* {nom} ? Ici Mina. Avez-vous un instant pour un visiteur ?"],
 };
 // celle qui décroche
@@ -62,7 +62,7 @@ var DECROCHE = {
 };
 // juste avant la réponse, selon qui appelle qui (« celle qui répond < celle qui appelle »)
 var AVANT = {
-  "ines<mina": [{ who: "mina", expr: "serieuse", say: "Inès, nous avons une invitée. De la tenue, je vous prie." }, { who: "ines", expr: "neutre", say: "Tu n'es pas ma cheffe, Mina. Et arrête de surveiller mes appels. Je réponds." }],
+  "ines<mina": [{ who: "mina", expr: "serieuse", say: "Inès, nous avons un·e invité·e. De la tenue, je vous prie." }, { who: "ines", expr: "neutre", say: "Tu n'es pas ma cheffe, Mina. Et arrête de surveiller mes appels. Je réponds." }],
   "mina<ines": [{ who: "mina", expr: "serieuse", say: "Inès. Vous pourriez au moins dire bonjour." }, { who: "ines", expr: "neutre", say: "Bonjour. Réponds." }],
   "sayuri<rei": [{ who: "sayuri", expr: "serieuse", say: "Tu es où ? Tu n'es pas dans les Soutes ?" }, { who: "rei", expr: "rougit", say: "À l'Atelier ! Promis ! Juste… réponds à la question." }],
   "rei<sayuri": [{ who: "rei", expr: "surprise", say: "Tu m'appelles, toi ? Il s'est passé quoi ? Quelqu'un est blessé ?" }, { who: "sayuri", expr: "neutre", say: "Une question. Rien d'autre." }],

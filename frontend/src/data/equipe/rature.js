@@ -39,7 +39,7 @@ export const BUT = "l'Œuvre Grise";
 export const ENVAHIT = {
   collectionneuse: "*Les mots de la bulle défilent trop vite, de plus en plus vite.*\nPardon. Vous parliez. Vous n'avez pas le temps de finir cette conversation, de toute façon. Confiez-la-moi.",
   archiviste: "*Les mots mal écrits de la bulle s'effacent un à un, jusqu'au blanc.*\nImparfait. Effacé. Imparfait. Effacé. *un souffle* Ne vous dérangez pas pour moi.",
-  chapeau: "*La bulle s'éteint. Il ne reste qu'une lumière, au-dessus de toi. Un bord de chapeau. Pas de visage.*\nUne question. Une seule. Es-tu légitime ?",
+  chapeau: "*La bulle s'éteint. Il ne reste qu'une lumière, au-dessus de ⟨toi¦vous⟩. Un bord de chapeau. Pas de visage.*\nUne question. Une seule. Es-tu légitime ?",
   sans_couleur: "*La bulle devient grise. Des fils noirs montent des coins.*\nChut. On éteint. Comme ça, personne se moque.",
   relieur: "*Un fil gris traverse la bulle, d'un bord à l'autre. Il recoud la dernière réplique. Elle ne se lit plus.*\nChut. Ça ira mieux sans.",
   sans_signature: "*Toute la bulle pâlit. Un long voile blanc entre par le bord, empesé, immobile. Les couleurs se fondent, les mots prennent tous la même taille, la même encre.*\nVoilà. Comme ça, plus rien ne dépasse. *Elle s'arrête sur un mot qui résiste. Elle le goûte.* …Celui-là, on le remarque. Dommage.",
@@ -48,12 +48,12 @@ export const ENVAHIT = {
 // ce qu'elle lui répond (ou lui fait), selon qui elle est et ce qu'elle a vécu. Sinon, sa réaction habituelle.
 export const AFFRONTE = {
   sayuri: {
-    _: (x) => `*Sayuri se lève. Elle se met entre toi et lui, sans y penser, comme sa mère.*\nTu n'as rien à faire ici, ${x.surnom}. Cette Station est gardée.`,
-    chapeau: ["*Sayuri se met devant toi.*\nIci, personne n'a besoin de ta permission pour créer. Sors.", "*Elle regarde la plaque rayée, sur son manteau à lui. Elle se tait longtemps.*\n… Sors.", "*Sa main serre la plaque, là où il y a la marque.*\nTu ne décides pas qui a le droit. Plus jamais. Sors."],
+    _: (x) => `*Sayuri se lève. Elle se met entre ⟨toi¦vous⟩ et lui, sans y penser, comme sa mère.*\nTu n'as rien à faire ici, ${x.surnom}. Cette Station est gardée.`,
+    chapeau: ["*Sayuri se met devant ⟨toi¦vous⟩.*\nIci, personne n'a besoin de ta permission pour créer. Sors.", "*Elle regarde la plaque rayée, sur son manteau à lui. Elle se tait longtemps.*\n… Sors.", "*Sa main serre la plaque, là où il y a la marque.*\nTu ne décides pas qui a le droit. Plus jamais. Sors."],
     sans_signature: ["*Sayuri ne respire plus. Cette façon de pencher la tête, sous le voile.*\n… Dehors. S'il te plaît. Dehors.", "*Elle fredonne. Sayuri recule d'un pas, sans le vouloir.*\nArrête ça. Dehors.", "*Sayuri serre la plaque à s'en blanchir les doigts.*\nCette berceuse… *Sa voix casse. Elle se reprend.* Dehors."],
   },
   rei: {
-    _: (x) => `*Rei attrape sa clé à molette. Ses mains tremblent un peu. Elle se met quand même devant toi.*\nNon non non. Pas dans mon Atelier. ${x.surnom}, tu repars par où t'es venu.`,
+    _: (x) => `*Rei attrape sa clé à molette. Ses mains tremblent un peu. Elle se met quand même devant ⟨toi¦vous⟩.*\nNon non non. Pas dans mon Atelier. ${x.surnom}, tu repars par où t'es venu.`,
     sans_signature: ["*La clé tombe des mains de Rei. Elle ne la ramasse pas. Elle ne bouge plus.*\nPourquoi elle me regarde comme ça ?", "*Rei ramasse sa clé. Ses mains tremblent.*\nElle fredonne. Je connais cet air. Je sais pas d'où.", "*La clé tombe.*\nElle a dit « Rei ». Comment elle connaît mon nom ? *Elle fait un pas. Un seul.*"],
     sans_couleur: "*Rei pose sa main sur son épaule, doucement.*\nHé. Toi, t'as le droit de rester. Mais tu manges rien ici, d'accord ? Tu dessines.",
   },
@@ -62,7 +62,7 @@ export const AFFRONTE = {
     archiviste: "*Élise blêmit. Puis elle se redresse.*\nVous m'avez appris que les machines ne font que ce qu'on leur demande. Alors je vous demande de partir. *Sa voix casse sur le dernier mot, puis tient.*",
   },
   ines: {
-    _: (x) => `*Inès ne recule pas d'un centimètre. Elle ouvre son registre, et écrit, à la main, gros, ton nom.*\nVous voulez des noms, ${x.surnom} ? Celui-là, il est écrit. Essayez de l'avaler.`,
+    _: (x) => `*Inès ne recule pas d'un centimètre. Elle ouvre son registre, et écrit, à la main, gros, ⟨ton¦votre⟩ nom.*\nVous voulez des noms, ${x.surnom} ? Celui-là, il est écrit. Essayez de l'avaler.`,
     relieur: ["*Un fil gris traverse la bulle. Inès le tranche d'un geste sec.*\nOn ne coud pas les bouches, ici.", "*Inès regarde le point de couture. Longtemps.*\n… Partez.", "*Inès déchire la couture.*\nCe point-là, on me l'a appris. Pas pour faire taire."],
   },
   mina: {
@@ -106,7 +106,7 @@ export const ABSENCE = "{j} jours sans vous, ici. Toutes ces heures, personne ne
 export const RAPPEL = {
   collectionneuse: "Bonsoir. La dernière fois, vous m'avez presque donné vos heures. *Elle soulève une cloche de verre, vide.* Je vous ai gardé une place.",
   archiviste: "Dossier rouvert. La dernière fois, vous m'avez donné raison : c'était raté. Procédons à l'effacement.",
-  chapeau: "*Une lumière s'allume au-dessus de toi.* La dernière fois, tu m'as dit que tu n'étais pas légitime. Je reviens vérifier.",
+  chapeau: "*Une lumière s'allume au-dessus de ⟨toi¦vous⟩.* La dernière fois, tu m'as dit que tu n'étais pas légitime. Je reviens vérifier.",
   relieur: "Tu m'as dit que personne ne te lisait. *Le fil se tend, doucement.* Je suis revenu t'en soulager.",
   sans_signature: "Tu as dit que ce serait reposant, {nom}. D'être comme tout le monde. *Le voile s'incline.* Je suis venue te chercher.",
 };

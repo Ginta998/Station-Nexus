@@ -52,7 +52,7 @@ window.NXEQ_LIENS = {
       { expr: "heureuse", say: "*Elle essuie ses mains sur sa combinaison, ce qui n'arrange rien.* Hé, t'es revenu·e ! Attends, attends. *Elle fouille ses poches et pose une vis sur l'établi.* Elle est à toi. C'est une vis porte-bonheur. Enfin, maintenant." },
     ],
     2: [
-      { expr: "sourire", say: "*Elle décroche un crochet du mur, y suspend une petite plaque gravée : ton pseudo, de travers.* Ton crochet. Pour tes affaires. Tout le monde a un crochet ici." },
+      { expr: "sourire", say: "*Elle décroche un crochet du mur, y suspend une petite plaque gravée : ⟨ton¦votre⟩ pseudo, de travers.* Ton crochet. Pour tes affaires. Tout le monde a un crochet ici." },
       { expr: "rougit", say: "Bon, Punk aussi en a un. Mais c'est pas pareil." },
     ],
     3: [
@@ -61,7 +61,7 @@ window.NXEQ_LIENS = {
     ],
     4: [
       { expr: "rougit", say: "*Elle sort un carnet noir de sous l'établi, le tient contre elle.* J'écris des trucs. Des poèmes, genre. Nuls." },
-      { expr: "heureuse", say: "*Elle l'ouvre à une page, le pose devant toi, et part chercher un outil dont elle n'a pas besoin.* Lis pas trop vite !" },
+      { expr: "heureuse", say: "*Elle l'ouvre à une page, le pose devant ⟨toi¦vous⟩, et part chercher un outil dont elle n'a pas besoin.* Lis pas trop vite !" },
     ],
     5: [
       { expr: "heureuse", say: "*Elle ajoute une clé neuve à son énorme trousseau. Une petite, avec un ruban bleu.* Celle-là, c'est la tienne. Une clé par Station que je garde allumée." },
@@ -73,7 +73,7 @@ window.NXEQ_LIENS = {
       { expr: "sourire", say: "*Elle pose une deuxième tasse à côté de la sienne. Elle ne dit rien, mais elle la remplit.* Du jasmin. Tu me diras." },
     ],
     2: [
-      { expr: "sourire", say: "*Elle note ton prénom sur une étiquette et la colle sur la tasse.* Elle est à toi, maintenant. Mina serait fière de moi." },
+      { expr: "sourire", say: "*Elle note ⟨ton¦votre⟩ prénom sur une étiquette et la colle sur la tasse.* Elle est à toi, maintenant. Mina serait fière de moi." },
       { expr: "heureuse", say: "Ne le lui dis pas, elle voudrait refaire l'étiquette." },
     ],
     3: [
@@ -94,7 +94,7 @@ window.NXEQ_LIENS = {
       { expr: "neutre", say: "*Elle ne lève pas les yeux de l'écran.* Ton accès revient souvent dans les journaux. *un temps* Rien de suspect. C'était une remarque." },
     ],
     2: [
-      { expr: "neutre", say: "*Elle tourne l'écran vers toi : une ligne verte dans la liste des accès.* Je t'ai ajouté·e aux visages connus. Les portes te reconnaîtront plus vite." },
+      { expr: "neutre", say: "*Elle tourne l'écran vers ⟨toi¦vous⟩ : une ligne verte dans la liste des accès.* Je t'ai ajouté·e aux visages connus. Les portes te reconnaîtront plus vite." },
       { expr: "serieuse", say: "Ne t'en vante pas. Rei n'y est que depuis l'an dernier." },
     ],
     3: [

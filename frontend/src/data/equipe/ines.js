@@ -66,7 +66,7 @@ export const INES_VISITEUR = {
       ] },
     conseille2: { expr: "serieuse", say: "Je n'en recommande qu'une à la fois. Une œuvre mérite d'être lue seule, pas comparée. ⟨Reviens¦Revenez⟩ me voir quand ⟨tu¦vous⟩ ⟨l'auras¦l'aurez⟩ finie. *un sourire passe* Je saurai si ⟨tu¦vous⟩ ⟨triches.¦trichez.⟩", next: "menu" },
     montre: { expr: "sourire", say: "Voilà sa fiche. ⟨Prends¦Prenez⟩ ⟨ton¦votre⟩ temps.", next: "menu" },
-    lancer: { expr: "neutre", say: "Le bouton « Lancer », en haut de la fiche. ⟨Ta¦Votre⟩ lecture se garde toute seule : ⟨tu¦vous⟩ ⟨reprendras¦reprendrez⟩ exactement où ⟨tu¦vous⟩ ⟨t'es¦vous êtes⟩ arrêté.", next: "menu" },
+    lancer: { expr: "neutre", say: "Le bouton « Lancer », en haut de la fiche. ⟨Ta¦Votre⟩ lecture se garde toute seule : ⟨tu¦vous⟩ ⟨reprendras¦reprendrez⟩ exactement où ⟨tu¦vous⟩ ⟨t'es¦vous êtes⟩ arrêté·e.", next: "menu" },
     public: { expr: "serieuse", say: (c) => (c.rating === "tp" ? "Tous publics. ⟨Tu¦Vous⟩ ⟨peux¦pouvez⟩ la partager sans crainte."
       : c.rating === "18" ? "Réservée aux adultes. Je ⟨te¦vous⟩ demanderai de le confirmer avant d'entrer : c'est la règle, et je n'y déroge pas."
       : R[c.rating] ? `Déconseillée aux moins de ${c.rating} ans. L'auteur indique pourquoi, sous la classification de la fiche.`

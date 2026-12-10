@@ -16,12 +16,12 @@ const AT = ["atelier"];
 export const QUETES_ARTEFACTS = [
   // ================= Le Carnet =================
   { id: "forge_carnet", type: "artefact", quand: "Si le Carnet n'est pas installé, après 3 conversations avec Rei", recompense: { type: "artefact", id: "carnet", souvenir: "Une page de pelure" },
-    titre: "Le Carnet d'Élise", offre: "*Elle pose une boîte sur l'établi, avec précaution.* Élise a presque fini un Carnet. Un vrai, avec du papier qui a un poids. Il lui manque ton avis. Après, je l'installe.", rappel: "Le Carnet d'Élise attend toujours ton avis.", resume: "Élise a presque fini un Carnet : un vrai, avec du papier qui a un poids. Il lui manque ton avis. Rei l'installera.",
+    titre: "Le Carnet d'Élise", offre: "*Elle pose une boîte sur l'établi, avec précaution.* Élise a presque fini un Carnet. Un vrai, avec du papier qui a un poids. Il lui manque ⟨ton¦votre⟩ avis. Après, je l'installe.", rappel: "Le Carnet d'Élise attend toujours ⟨ton¦votre⟩ avis.", resume: "Élise a presque fini un Carnet : un vrai, avec du papier qui a un poids. Il lui manque ton avis. Rei l'installera.",
     need: (m) => modulesConnus() && !aModule("carnet") && t(m, "rei") >= 3,
     steps: [
       { who: "rei", where: AT, nodes: {
         a: { who: "elise", expr: "sourire", say: "*L'oreillette de Rei grésille. La voix d'Élise, depuis le labo, un peu essoufflée.*\nRei ? Tu as de la compagnie ? Parfait. Le Carnet est prêt. Enfin, presque. Il me manque une chose : le papier. Je ne sais pas quel poids lui donner.", next: "b" },
-        b: { who: "rei", expr: "heureuse", say: "*Rei se penche vers toi, à mi-voix.*\nElle a fait vingt prototypes. Vingt. Il y en a un qui s'envole si on éternue. Dis-lui ce que ⟨tu préfères¦vous préférez⟩, sinon elle en fait vingt de plus.", choices: [
+        b: { who: "rei", expr: "heureuse", say: "*Rei se penche vers ⟨toi¦vous⟩, à mi-voix.*\nElle a fait vingt prototypes. Vingt. Il y en a un qui s'envole si on éternue. Dis-lui ce que ⟨tu préfères¦vous préférez⟩, sinon elle en fait vingt de plus.", choices: [
           { me: "Un papier léger, qui vole quand on tourne la page.", act: "eq:q:forge_carnet:leger", go: "c" },
           { me: "Un papier lourd, presque du carton, qui claque.", act: "eq:q:forge_carnet:lourd", go: "c" },
           { me: "Les deux. On doit pouvoir choisir.", act: "eq:q:forge_carnet:choix", go: "c" },
@@ -40,7 +40,7 @@ export const QUETES_ARTEFACTS = [
       } },
     ] },
   { id: "tuto_carnet", type: "tutoriel", quand: "Quand le Carnet est installé, après 2 conversations avec Rei", recompense: { type: "aucune", souvenir: "La première page" },
-    titre: "Premier carnet", offre: "*Elle te tend le Carnet, tout neuf.* Élise veut le voir entre tes mains. Je t'accompagne, elle te parle à l'oreillette. On essaie ?", rappel: "Ton premier carnet t'attend.", resume: "Élise veut voir son Carnet en vrai, entre tes mains. Rei t'accompagne, Élise donne les conseils à l'oreillette.",
+    titre: "Premier carnet", offre: "*Elle ⟨te¦vous⟩ tend le Carnet, tout neuf.* Élise veut le voir entre ⟨tes¦vos⟩ mains. Je ⟨t'accompagne¦vous accompagne⟩, elle ⟨te¦vous⟩ parle à l'oreillette. On essaie ?", rappel: "⟨Ton¦Votre⟩ premier carnet ⟨t'attend¦vous attend⟩.", resume: "Élise veut voir son Carnet en vrai, entre tes mains. Rei t'accompagne, Élise donne les conseils à l'oreillette.",
     need: (m) => modulesConnus() && aModule("carnet") && t(m, "rei") >= 2 && (fini(m, "forge_carnet") || (m.q || {}).forge_carnet == null),
     steps: [
       { who: "rei", where: AT, nodes: {
@@ -49,7 +49,7 @@ export const QUETES_ARTEFACTS = [
           { me: "C'est fait, il existe.", go: "b", if: () => art("carnet", "carnet") > 0 },
           { me: "Plus tard.", go: "@start" },
         ] },
-        b: { fin: true, who: "rei", expr: "heureuse", say: "*Rei se penche sur ton épaule.*\nOh. Il est à ⟨toi¦vous⟩ maintenant, ça se voit. Élise, c'est fait comme personne l'aurait fait.\n*Dans l'oreillette, Élise sourit. On l'entend sourire.*", next: "@start" },
+        b: { fin: true, who: "rei", expr: "heureuse", say: "*Rei se penche sur ⟨ton¦votre⟩ épaule.*\nOh. Il est à ⟨toi¦vous⟩ maintenant, ça se voit. Élise, c'est fait comme personne l'aurait fait.\n*Dans l'oreillette, Élise sourit. On l'entend sourire.*", next: "@start" },
       } },
       { who: "rei", where: AT, nodes: {
         a: { who: "elise", expr: "serieuse", say: "Deuxième chose. Écris deux pages, et tourne-les. Le papier lourd se soulève d'un bloc et tombe. Le léger se courbe et vole. Dis-moi ce que ça fait, à ⟨toi¦vous⟩.", choices: [
@@ -61,7 +61,7 @@ export const QUETES_ARTEFACTS = [
         b: { fin: true, who: "elise", expr: "heureuse", say: "*Un temps.*\nC'est pour ça que j'ai mis un grammage. Personne n'écrit pareil sur du papier qui vole et sur du papier qui claque. Merci de me l'avoir dit.", next: "@start" },
       } },
       { who: "rei", where: AT, nodes: {
-        a: { who: "rei", expr: "sourire", say: "Dernier truc. Un carnet, ça se montre. Publie une page sur ta Station, ou dans le journal. Juste une. *Elle baisse la voix.* Les Effaceurs détestent ça, en plus.", choices: [
+        a: { who: "rei", expr: "sourire", say: "Dernier truc. Un carnet, ça se montre. ⟨Publie¦Publiez⟩ une page sur ⟨ta¦votre⟩ Station, ou dans le journal. Juste une. *Elle baisse la voix.* Les Effaceurs détestent ça, en plus.", choices: [
           { me: "Je publie une page.", act: "go:carnet", go: null, if: () => !art("carnet", "publie") },
           { me: "C'est publié.", go: "b", if: () => art("carnet", "publie") > 0 },
           { me: "Plus tard.", go: "@start" },
@@ -72,7 +72,7 @@ export const QUETES_ARTEFACTS = [
 
   // ================= Le Manuscrit =================
   { id: "forge_manuscrit", type: "artefact", quand: "Si le Manuscrit n'est pas installé, après 5 conversations avec Rei", recompense: { type: "artefact", id: "pen", souvenir: "La marge de cinq centimètres" },
-    titre: "Le Manuscrit d'Élise", offre: "*Elle déroule des plans sur l'établi.* Un livre qui s'écrit directement à son vrai format. Élise a les plans, moi j'ai les mains. Il manque une chose : ce que tu écris, toi.", rappel: "Le Manuscrit attend que tu dises ce que tu écris.", resume: "Un livre ou un scénario qui s'écrit directement à son vrai format. Élise a les plans, Rei a les mains, il manque une décision : ce que tu écris.",
+    titre: "Le Manuscrit d'Élise", offre: "*Elle déroule des plans sur l'établi.* Un livre qui s'écrit directement à son vrai format. Élise a les plans, moi j'ai les mains. Il manque une chose : ce que ⟨tu écris, toi¦vous écrivez, vous⟩.", rappel: "Le Manuscrit attend que ⟨tu dises ce que tu écris¦vous disiez ce que vous écrivez⟩.", resume: "Un livre ou un scénario qui s'écrit directement à son vrai format. Élise a les plans, Rei a les mains, il manque une décision : ce que tu écris.",
     need: (m) => modulesConnus() && !aModule("pen") && t(m, "rei") >= 5,
     steps: [
       { who: "rei", where: AT, nodes: {
@@ -102,10 +102,10 @@ export const QUETES_ARTEFACTS = [
           { me: "C'est commencé.", go: "b", if: () => art("pen", "cree") > 0 || art("pen", "ecrit") > 0 },
           { me: "Plus tard.", go: "@start" },
         ] },
-        b: { fin: true, who: "rei", expr: "heureuse", say: "*Rei lit par-dessus ton épaule, et fait semblant de ne pas lire.*\nJ'ai rien vu. *un temps* C'est bien. J'ai rien vu, mais c'est bien.", next: "@start" },
+        b: { fin: true, who: "rei", expr: "heureuse", say: "*Rei lit par-dessus ⟨ton¦votre⟩ épaule, et fait semblant de ne pas lire.*\nJ'ai rien vu. *un temps* C'est bien. J'ai rien vu, mais c'est bien.", next: "@start" },
       } },
       { who: "rei", where: AT, nodes: {
-        a: { who: "elise", expr: "serieuse", say: "Maintenant, écris un peu. Trois fois, à trois moments différents. Le Manuscrit garde chaque version : tu pourras revenir en arrière si tu regrettes.", choices: [
+        a: { who: "elise", expr: "serieuse", say: "Maintenant, ⟨écris¦écrivez⟩ un peu. Trois fois, à trois moments différents. Le Manuscrit garde chaque version : ⟨tu pourras¦vous pourrez⟩ revenir en arrière si ⟨tu regrettes¦vous regrettez⟩.", choices: [
           { me: "J'y retourne.", act: "go:manuscrit", go: null, if: () => art("pen", "ecrit") < 3 },
           { me: "C'est fait.", go: "b", if: () => art("pen", "ecrit") >= 3 },
           { me: "Plus tard.", go: "@start" },

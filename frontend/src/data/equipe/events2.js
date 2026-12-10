@@ -37,12 +37,12 @@ export const EVENTS2 = [
     a: { who: "sayuri", expr: "neutre", say: (c) => `*Sayuri jette un œil au tableau des tâches. Compte du bout du doigt. S'arrête à ${c.taches || "beaucoup"}.*`, next: "b" },
     b: { who: "sayuri", expr: "serieuse", say: "« Rei. Il y en a trop. »\n« Ce sont ses tâches, pas les miennes. »\n« Justement. »", next: "c" },
     c: { who: "rei", expr: "inquiete", say: "*Rei se gratte la nuque.*\n« …Elle n'a pas tort. Une Station, c'est un marathon. Pas un sprint dans un couloir en feu. »", next: "d" },
-    d: { who: "sayuri", expr: "sourire", say: "*à toi :* « Choisis-en trois pour aujourd'hui. Les autres attendront. Elles savent attendre. Toi, tu as le droit de t'arrêter. »", next: "@start" },
+    d: { who: "sayuri", expr: "sourire", say: "*à ⟨toi¦vous⟩ :* « ⟨Choisis-en¦Choisissez-en⟩ trois pour aujourd'hui. Les autres attendront. Elles savent attendre. ⟨Toi, tu as¦Vous, vous avez⟩ le droit de ⟨t'arrêter¦vous arrêter⟩. »", next: "@start" },
   } },
   { id: "elise_nuit", ensemble: true, titre: "La tasse de minuit", host: "rei", where: ["atelier"], if: (c) => c.h >= 23 || c.h < 2, nodes: {
-    a: { who: "elise", expr: "sourire", say: "*Une tasse fumante apparaît sur l'établi. Puis une deuxième, un peu plus loin. Pour toi.*\nÉlise ne dit rien. Elle s'assoit sur la caisse à outils.", next: "b" },
+    a: { who: "elise", expr: "sourire", say: "*Une tasse fumante apparaît sur l'établi. Puis une deuxième, un peu plus loin. Pour ⟨toi¦vous⟩.*\nÉlise ne dit rien. Elle s'assoit sur la caisse à outils.", next: "b" },
     b: { who: "rei", expr: "neutre", say: "« C'est du jasmin ? À minuit ? »\n« C'est de la camomille. Il est minuit. »", next: "c" },
-    c: { who: "elise", expr: "neutre", say: "*Elle regarde l'écran, puis toi, par-dessus ses lunettes bleues.*\n« Je ne vais pas te dire d'aller dormir. Je vais juste rester là. Jusqu'à ce que tu en aies envie. »", next: "@start" },
+    c: { who: "elise", expr: "neutre", say: "*Elle regarde l'écran, puis ⟨toi¦vous⟩, par-dessus ses lunettes bleues.*\n« Je ne vais pas te dire d'aller dormir. Je vais juste rester là. Jusqu'à ce que tu en aies envie. »", next: "@start" },
   } },
   { id: "mina_courrier", titre: "Le courrier de Mina", host: "rei", where: ["atelier"], createur: true, if: (c) => c.inbox >= 3, nodes: {
     a: { who: "punk", expr: "neutre", say: "*Punk arrive avec un classeur à onglets de couleur sur le dos. Il le dépose. Il attend. Il a reçu l'ordre d'attendre.*", next: "b" },
@@ -58,9 +58,9 @@ export const EVENTS2 = [
 
   // ---------------- dans la Station publique (Inès) ----------------
   { id: "mina_cinq", titre: "L'itinéraire", host: "ines", where: ["station"], visiteur: true, nodes: {
-    a: { who: "mina", expr: "heureuse", say: "*La voix de Mina, dans l'oreillette d'Inès, si claire que vous l'entendez aussi :*\n« Inès, si notre invité aime cette Station, j'ai préparé la suite : la Station des marionnettes, puis celle du phare, puis celle où il pleut. Quarante minutes, pauses comprises. »", next: "b" },
-    b: { who: "ines", expr: "serieuse", say: "*Inès referme son registre. Le bruit est sec.*\n« Mina. Il n'a pas fini la première œuvre. »", next: "c" },
-    c: { who: "mina", expr: "neutre", say: "« Une visite sans itinéraire, c'est une visite perdue. »\n« Une œuvre, ce n'est pas une étape. Et tu n'es pas ici pour voir s'il s'attarde. »", next: "d" },
+    a: { who: "mina", expr: "heureuse", say: "*La voix de Mina, dans l'oreillette d'Inès, si claire que vous l'entendez aussi :*\n« Inès, si notre invité·e aime cette Station, j'ai préparé la suite : la Station des marionnettes, puis celle du phare, puis celle où il pleut. Quarante minutes, pauses comprises. »", next: "b" },
+    b: { who: "ines", expr: "serieuse", say: "*Inès referme son registre. Le bruit est sec.*\n« Mina. Nous n'avons pas fini la première œuvre. »", next: "c" },
+    c: { who: "mina", expr: "neutre", say: "« Une visite sans itinéraire, c'est une visite perdue. »\n« Une œuvre, ce n'est pas une étape. Et tu n'es pas ici pour chronométrer les gens. »", next: "d" },
     d: { who: "ines", expr: "neutre", say: "*Silence dans l'oreillette. Inès ouvre un tiroir, en sort un petit ticket.*\n« Celle du phare. Tu me l'avais recommandée. Je l'ai lue. Elle est bonne. »", next: "e" },
     e: { who: "mina", expr: "sourire", say: "*Un temps. Quand Mina reprend, sa voix est plus basse.*\n« … Merci. *à vous :* Finissez celle-ci. L'itinéraire vous attendra au Marketplace. »", next: "@start" },
   } },
@@ -71,9 +71,9 @@ export const EVENTS2 = [
     d: { who: "elise", expr: "sourire", say: "« En bas, à droite ? Le nom est dessus ? »\n« En bas, à droite. »\n*Un petit souffle, à l'autre bout du vaisseau. Puis elle raccroche.*", next: "@start" },
   } },
   { id: "mina_soutien", titre: "Personne n'est obligé", host: "ines", where: ["station"], visiteur: true, nodes: {
-    a: { who: "mina", expr: "sourire", say: "*Dans l'oreillette d'Inès, Mina, d'une voix posée :*\n« Inès, pensez à présenter le soutien à notre invité. Un abonnement, un geste ponctuel. C'est ainsi que les Stations restent allumées. »", next: "b" },
-    b: { who: "ines", expr: "serieuse", say: "« Mina. Il vient d'arriver. »\n*Inès pose sa plume.*\n« Personne n'est obligé. Lire, regarder, revenir : c'est déjà beaucoup. »", next: "c" },
-    c: { who: "mina", expr: "neutre", say: "« Je présente les options. C'est de l'information. »\n« Tu présentes les options avant qu'il ait vu une seule œuvre. Et depuis ton bureau. »", next: "d" },
+    a: { who: "mina", expr: "sourire", say: "*Dans l'oreillette d'Inès, Mina, d'une voix posée :*\n« Inès, pensez à présenter le soutien à notre invité·e. Un abonnement, un geste ponctuel. C'est ainsi que les Stations restent allumées. »", next: "b" },
+    b: { who: "ines", expr: "serieuse", say: "« Mina. Notre invité·e vient d'arriver. »\n*Inès pose sa plume.*\n« Personne n'est obligé. Lire, regarder, revenir : c'est déjà beaucoup. »", next: "c" },
+    c: { who: "mina", expr: "neutre", say: "« Je présente les options. C'est de l'information. »\n« Tu présentes les options avant même qu'une seule œuvre ait été vue. Et depuis ton bureau. »", next: "d" },
     d: { who: "ines", expr: "sourire", say: "*Elle coupe l'oreillette. à ⟨toi¦vous⟩ :* « Elle a raison sur le fond. Mais revenir, et en parler à quelqu'un, garde aussi une Station allumée. Plus qu'on ne croit. »", next: "@start" },
   } },
   { id: "ines_anonyme_nuit", titre: "La fiche de minuit", host: "ines", where: ["station"], if: (c) => c.h >= 23 || c.h < 4, nodes: {
@@ -105,14 +105,14 @@ export const EVENTS2 = [
     a: { who: "mina", expr: "serieuse", say: "*Dans l'oreillette de Sayuri, Mina, qui regarde la même page depuis le Marketplace :*\n« Sayuri, votre page de sécurité n'est pas dans la charte. Ce rouge n'existe nulle part ailleurs dans la Station. »", next: "b" },
     b: { who: "sayuri", expr: "serieuse", say: "« C'est fait exprès. Le rouge, c'est pour les alertes. »", next: "c" },
     c: { who: "mina", expr: "neutre", say: "« Un rouge un peu plus doux, alors. »\n« Mina. »\n*On l'entend noter quelque chose. Elle reviendra.*", next: "d" },
-    d: { who: "sayuri", expr: "sourire", say: "*Sayuri coupe l'oreillette. à toi :*\n« Toi, tu fais ce que tu veux. C'est ta Station. Le thème, les couleurs, la police : rien de ce que tu changes ici ne touche à la sécurité. »", next: "@start" },
+    d: { who: "sayuri", expr: "sourire", say: "*Sayuri coupe l'oreillette. à ⟨toi¦vous⟩ :*\n« Toi, tu fais ce que tu veux. C'est ta Station. Le thème, les couleurs, la police : rien de ce que tu changes ici ne touche à la sécurité. »", next: "@start" },
   } },
   { id: "ines_signalement", titre: "On prévient d'abord", host: "sayuri", where: ["tour"], nodes: {
-    a: { who: "ines", expr: "serieuse", say: "*Dans l'oreillette, Inès, depuis l'anneau des Stations :*\n« Une œuvre a été signalée. Un visiteur dit qu'elle n'est pas pour tous les âges. »", next: "b" },
-    b: { who: "sayuri", expr: "serieuse", say: "« Je la masque. Tout de suite. »\n« Non. On prévient d'abord l'auteur. »", next: "c" },
-    c: { who: "sayuri", expr: "neutre", say: "« Et si le visiteur avait raison ? Un enfant pourrait tomber dessus. »\n« Et s'il avait tort ? On aurait effacé quelqu'un. Encore. »", next: "d" },
+    a: { who: "ines", expr: "serieuse", say: "*Dans l'oreillette, Inès, depuis l'anneau des Stations :*\n« Une œuvre a été signalée. Quelqu'un dit qu'elle n'est pas pour tous les âges. »", next: "b" },
+    b: { who: "sayuri", expr: "serieuse", say: "« Je la masque. Tout de suite. »\n« Non. On prévient d'abord l'artiste. »", next: "c" },
+    c: { who: "sayuri", expr: "neutre", say: "« Et si cette personne avait raison ? Un enfant pourrait tomber dessus. »\n« Et si elle avait tort ? On aurait effacé quelqu'un. Encore. »", next: "d" },
     d: { who: "ines", expr: "neutre", say: "*Un long silence sur la ligne. Ni l'une ni l'autre ne cède.*\nPuis Sayuri tape quelque chose. Lentement.", next: "e" },
-    e: { who: "sayuri", expr: "neutre", say: "« La classification passe en dix-huit ans pour l'instant. Rien n'est retiré. L'auteur a un message. Il décide. »\n« … D'accord. » *Pour elles deux, c'est une poignée de main.*", next: "@start" },
+    e: { who: "sayuri", expr: "neutre", say: "« La classification passe en dix-huit ans pour l'instant. Rien n'est retiré. L'artiste a un message. C'est à l'artiste de décider. »\n« … D'accord. » *Pour elles deux, c'est une poignée de main.*", next: "@start" },
   } },
   { id: "rei_armure", ensemble: true, titre: "La burette", host: "sayuri", where: ["securite", "tour"], nodes: {
     a: { who: "rei", expr: "neutre", say: "*Rei passe derrière Sayuri. Son épaulière gauche grince quand elle tend le bras vers un écran.*\nRei sort sa burette. La lève.", next: "b" },
@@ -122,7 +122,7 @@ export const EVENTS2 = [
   { id: "mina_lien_secu", titre: "Deux x", host: "sayuri", where: ["securite"], nodes: {
     a: { who: "mina", expr: "serieuse", say: "*Une capture d'écran arrive sur la console. Puis la voix de Mina, dans l'oreillette :*\n« Une fausse Station imite la nôtre. Station Nexxus, deux x. Elle propose « une Station gratuite à vie ». J'ai déjà prévenu les visiteurs qui l'ont reçue. »", next: "b" },
     b: { who: "sayuri", expr: "neutre", say: "*Sayuri lit l'adresse. Hoche la tête, une fois, pour personne.*\n« Tu l'as vue avant moi. »\n« Je relis tout deux fois. »", next: "c" },
-    c: { who: "sayuri", expr: "sourire", say: "*à toi :* « Rien de gratuit à vie. Personne de chez nous ne te demandera ton mot de passe. Jamais. Et si quelqu'un te presse, c'est un faux. »", next: "@start" },
+    c: { who: "sayuri", expr: "sourire", say: "*à ⟨toi¦vous⟩ :* « Rien de gratuit à vie. Personne de chez nous ne te demandera ton mot de passe. Jamais. Et si quelqu'un te presse, c'est un faux. »", next: "@start" },
   } },
   { id: "sayuri_rire", titre: "Le rire dans le couloir", host: "sayuri", where: ["securite", "parametres", "tour"], nodes: {
     a: { who: "sayuri", expr: "neutre", say: "*Un fracas dans le couloir. Des boulons qui roulent. La voix de Rei : « Ça va ! Ça va ! C'est voulu ! »*", next: "b" },

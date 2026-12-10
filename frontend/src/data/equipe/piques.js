@@ -11,14 +11,14 @@ const lent = (c) => !!c.lent && !c.eco;
 export const EVENTS_PIQUES = [
   // ça rame chez toi ? (la Station a mesuré des images lentes) — côté artiste, Rei
   { id: "p_lent_rei", titre: "Ça rame un peu", host: "rei", where: ["atelier"], createur: true, if: lent, nodes: {
-    a: { who: "rei", expr: "inquiete", say: "*Rei tapote l'écran de l'établi, qui saccade.*\nJ'ai l'impression que ça rame un peu chez toi. Ton appareil est peut-être fatigué ? Je peux passer la Station en mode économe : moins d'effets, plus de fluidité.", choices: [
+    a: { who: "rei", expr: "inquiete", say: "*Rei tapote l'écran de l'établi, qui saccade.*\nJ'ai l'impression que ça rame un peu chez ⟨toi¦vous⟩. ⟨Ton¦Votre⟩ appareil est peut-être fatigué ? Je peux passer la Station en mode économe : moins d'effets, plus de fluidité.", choices: [
       { me: "Oui, vas-y.", act: "eco:on", go: "b" },
       { me: "Non, ça va.", go: "c" },
       { me: "C'est peut-être ton site qui est mal optimisé.", lien: { rei: -1 }, retour: "site.lent", go: "d" },
     ] },
-    b: { who: "rei", expr: "heureuse", say: "*Elle actionne un levier imaginaire.* Hop. Mode économe. Si ça te manque, c'est dans Paramètres › Accessibilité.", next: "@start" },
+    b: { who: "rei", expr: "heureuse", say: "*Elle actionne un levier imaginaire.* Hop. Mode économe. Si ça ⟨te¦vous⟩ manque, c'est dans Paramètres › Accessibilité.", next: "@start" },
     c: { who: "rei", expr: "sourire", say: "Ok ! Si ça saccade trop, dis-le-moi.", next: "@start" },
-    d: { who: "rei", expr: "serieuse", say: "*Elle se fige, la clé à la main.* …Aïe. Ok. Peut-être. *Elle le note pour de vrai, sur sa manche.* Je le dis à l'équipe. Mais tu pouvais le dire plus gentiment.", next: "@start" },
+    d: { who: "rei", expr: "serieuse", say: "*Elle se fige, la clé à la main.* …Aïe. Ok. Peut-être. *Elle le note pour de vrai, sur sa manche.* Je le dis à l'équipe. Mais ⟨tu pouvais¦vous pouviez⟩ le dire plus gentiment.", next: "@start" },
   } },
   // la même chose côté public, avec Inès (qui aime la franchise)
   { id: "p_lent_ines", titre: "La Station rame", host: "ines", where: ["station"], visiteur: true, if: lent, nodes: {
@@ -32,12 +32,12 @@ export const EVENTS_PIQUES = [
   } },
   // Rei montre une invention, côté artiste
   { id: "p_rei_invention", titre: "La dernière invention de Rei", host: "rei", where: ["atelier"], createur: true, nodes: {
-    a: { who: "rei", expr: "heureuse", say: "*Rei pose sur l'établi une boîte qui clignote.*\nRegarde ! Ça trie tes brouillons tout seul, par couleur. Enfin, ça devrait.", choices: [
+    a: { who: "rei", expr: "heureuse", say: "*Rei pose sur l'établi une boîte qui clignote.*\n⟨Regarde¦Regardez⟩ ! Ça trie ⟨tes¦vos⟩ brouillons tout seul, par couleur. Enfin, ça devrait.", choices: [
       { me: "C'est génial.", lien: { rei: 1 }, go: "b" },
       { me: "Encore un truc qui va exploser ?", lien: { rei: -1 }, go: "c" },
     ] },
     b: { who: "rei", expr: "rougit", say: "*Elle cache son sourire derrière sa clé.* Ouais, bon. C'est pas encore fini. Mais merci.", next: "@start" },
-    c: { who: "rei", expr: "serieuse", say: "*La boîte fait « pof ». Un peu de fumée.* …Elle explose pas. Elle fume. C'est différent. *Elle la range sans te regarder.*", next: "@start" },
+    c: { who: "rei", expr: "serieuse", say: "*La boîte fait « pof ». Un peu de fumée.* …Elle explose pas. Elle fume. C'est différent. *Elle la range sans ⟨te¦vous⟩ regarder.*", next: "@start" },
   } },
   // la ronde de Sayuri, côté artiste
   { id: "p_sayuri_rapport", titre: "Le rapport de Sayuri", host: "sayuri", where: ["securite"], createur: true, nodes: {

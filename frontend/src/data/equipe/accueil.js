@@ -58,8 +58,8 @@ export var ACCUEIL = {
     lundi: ["Bonjour. Le lundi, je teste tout ce que j'ai bricolé le week-end. Rien n'a explosé. Pour l'instant.", "Lundi. Thé fort. Bienvenue au Nexus Shop."],
     vendredi: ["Vendredi ! Mina vient tester les prototypes. Si tu entends un bruit, c'est normal.", "Bonjour. Fin de semaine : un petit artefact pour te simplifier la suivante ?"],
     weekend: ["Le week-end, le labo sent le jasmin et le métal chaud. Bienvenue.", "Tu passes le week-end ? Moi aussi. On a de la chance."],
-    dates: { "01-01": "Bonne année ! J'ai une liste de nouvelles petites machines. Beaucoup trop longue.", "04-01": "Premier avril ! Méfie-toi de Mina aujourd'hui. Elle a des poissons en papier plein les poches.", "06-21": "Fête de la musique ! J'ai bricolé un petit métronome. Il bat un peu trop vite. Comme Mina.", "09-01": "La rentrée ! Le meilleur moment pour un nouvel outil. Viens voir.", "10-31": "Bonsoir. J'ai mis une citrouille sur le comptoir. Rei dit qu'elle fait peur. Elle sourit, pourtant.", "12-24": "Bonsoir. Réveillon au labo : thé, gâteaux, et pas de travail. Promis.", "12-25": "Joyeux Noël. *te tend un petit paquet en papier kraft* C'est un ressort bleu. Il ne sert à rien. Il est joli.", "12-31": "Dernier jour de l'année. Merci d'avoir utilisé mes petites machines. Vraiment." },
-    cava: { q: ["Et toi, comment tu vas ? Tu peux me dire vrai.", "Assieds-toi une seconde. Ça va, toi ?", "*te tend une tasse* Tu as l'air dans tes pensées. Tout va bien ?"],
+    dates: { "01-01": "Bonne année ! J'ai une liste de nouvelles petites machines. Beaucoup trop longue.", "04-01": "Premier avril ! Méfie-toi de Mina aujourd'hui. Elle a des poissons en papier plein les poches.", "06-21": "Fête de la musique ! J'ai bricolé un petit métronome. Il bat un peu trop vite. Comme Mina.", "09-01": "La rentrée ! Le meilleur moment pour un nouvel outil. Viens voir.", "10-31": "Bonsoir. J'ai mis une citrouille sur le comptoir. Rei dit qu'elle fait peur. Elle sourit, pourtant.", "12-24": "Bonsoir. Réveillon au labo : thé, gâteaux, et pas de travail. Promis.", "12-25": "Joyeux Noël. *⟨te¦vous⟩ tend un petit paquet en papier kraft* C'est un ressort bleu. Il ne sert à rien. Il est joli.", "12-31": "Dernier jour de l'année. Merci d'avoir utilisé mes petites machines. Vraiment." },
+    cava: { q: ["Et toi, comment tu vas ? Tu peux me dire vrai.", "Assieds-toi une seconde. Ça va, toi ?", "*⟨te¦vous⟩ tend une tasse* Tu as l'air dans tes pensées. Tout va bien ?"],
       bien: ["Ça me fait plaisir. Vraiment.", "Tant mieux. Alors viens, je te montre ce qui est nouveau."],
       bof: ["Les jours comme ça, on peut juste boire un thé ici. Rien d'autre.", "Je comprends. Prends ce qu'il te faut. Le labo ne ferme pas."],
       fatigue: ["Alors je ne te montre qu'une seule chose. Et après, repos.", "Repose-toi. Les artefacts attendront, ils sont patients."],
@@ -86,7 +86,7 @@ export var ACCUEIL = {
 var PIQUE_CAVA = {
   rei: { r: "*Elle se fige, vexée.* …Ok. Pardon de m'intéresser. *Elle reprend sa clé, un peu trop fort.*", lien: { rei: -1 } },
   ines: { r: "*Un coin de sa bouche se lève.* Et ⟨tu réponds¦vous répondez⟩ à côté à chaque fois. Nous sommes quittes.", lien: { ines: 1 } },
-  sayuri: { r: "*Elle ne répond pas. Elle note quelque chose, et ne te le redemande pas.*", lien: { sayuri: -1 } },
+  sayuri: { r: "*Elle ne répond pas. Elle note quelque chose, et ne ⟨te¦vous⟩ le redemande pas.*", lien: { sayuri: -1 } },
   elise: { r: "*Elle sourit, un peu blessée.* C'est vrai. Je m'inquiète trop. Je vais essayer de… non, je vais continuer, en fait.", lien: { elise: -1 } },
   mina: { r: "C'est exact. C'est ce qu'on appelle la politesse. *Elle redresse une étiquette.*", lien: { mina: -1 } },
 };

@@ -14,7 +14,7 @@ export const SAYURI_PAGE = {
     // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
     p_trop: { expr: "neutre", say: "*Un temps.*\nPersonne n'attaque une Station avant qu'on la regarde. Après, si. *Elle referme son registre.* Je préfère en faire trop la veille.", choices: [{ me: "D'accord. Je m'en occupe.", go: "controle_ok" }, { me: "On verra.", go: "hub" }] },
     // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
-    p_armure: { expr: "serieuse", say: "*Elle te regarde. Longtemps. Puis elle resserre une sangle.*\nNon.", choices: [{ me: "Pardon. Pourquoi l'armure ?", lien: { sayuri: 1 }, go: "perso_armure" }, { me: "On reprend.", go: "hub" }] },
+    p_armure: { expr: "serieuse", say: "*Elle ⟨te¦vous⟩ regarde. Longtemps. Puis elle resserre une sangle.*\nNon.", choices: [{ me: "Pardon. Pourquoi l'armure ?", lien: { sayuri: 1 }, go: "perso_armure" }, { me: "On reprend.", go: "hub" }] },
     bonjour: { expr: "neutre",
       say: (c) => (c.h < 6 ? ["Tu es encore debout ?… Moi aussi, remarque.", "Il est tard. Tu ne dors pas non plus, hein."]
         : c.h < 12 ? ["Bonjour. Tu as pris un café ? Moi, j'en suis au troisième.", "Bonjour. Bien dormi ?"]
@@ -322,7 +322,7 @@ export const SAYURI_TOUR = {
     va: { expr: "neutre", say: ["Voilà.", "C'est ouvert.", "Je te laisse regarder. Je reste là."], next: "menu" },
     quoi: { expr: "neutre", say: "Les comptes, la modération, ma Sentinelle, le journal, les données. Télécharger toute la Station, ou la supprimer : avec un délai, toujours. Une Station ne disparaît jamais sur un faux geste.", next: "menu" },
     pourquoi: { expr: "sourire", say: "Parce qu'une Station, c'est fait pour créer. La tienne doit rester un atelier, pas un bureau d'administration. Ici, tu gères ; là-bas, tu crées. Et les artistes qui viendront n'auront jamais accès à cette pièce.", next: "menu" },
-    nuke: { expr: "inquiete", say: "Tout le contenu sera effacé à la date prévue. D'ici là, rien n'a bougé, et tu peux annuler d'un geste dans « Données ». *te regarde enfin* C'est vraiment ce que tu veux ? Je ne te jugerai pas. Mais je préfère demander.",
+    nuke: { expr: "inquiete", say: "Tout le contenu sera effacé à la date prévue. D'ici là, rien n'a bougé, et tu peux annuler d'un geste dans « Données ». *⟨te¦vous⟩ regarde enfin* C'est vraiment ce que tu veux ? Je ne te jugerai pas. Mais je préfère demander.",
       choices: [{ me: "Montre-moi.", act: "donnees", go: "va" }, { me: "Oui, c'est décidé.", go: "sur" }] },
     sur: { expr: "neutre", say: "D'accord. Je garderai les comptes et les preuves d'achat, comme la loi le demande. Et le journal : quelqu'un doit se souvenir.", next: "menu" },
     menu: { expr: "neutre", say: ["Autre chose ?", "Je t'écoute."],

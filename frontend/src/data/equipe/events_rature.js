@@ -35,7 +35,7 @@ export const EVENTS_RATURE = [
   { id: "r_petit_gris_noir", titre: "Le noir qui monte", ton: "violent", effaceur: "sans_couleur", host: "rei", where: ["atelier"], createur: true, need: (m) => fini(m, "sans_couleur"), nodes: {
     a: { who: "rei", expr: "inquiete", say: "*Les couleurs de l'Atelier s'en vont, du bord vers le centre. Aux coins, des fils noirs. Fins comme des cheveux. Puis plus épais.*\nC'est lui. Il éteint tout.", next: "b" },
     b: { who: "sans_couleur", expr: "neutre", say: "*Une petite voix, quelque part dans le noir.*\nChut. Si on éteint, personne voit tes dessins. Personne se moque. *un temps* Moi, on se moquait.", next: "c" },
-    c: { who: "rei", expr: "serieuse", say: "*Elle s'accroupit, à hauteur d'enfant, dans le noir.*\nOn se moque pas, ici. *à toi :* Dessine-le, lui. En couleur. Qu'il voie qu'on le voit.", choices: [
+    c: { who: "rei", expr: "serieuse", say: "*Elle s'accroupit, à hauteur d'enfant, dans le noir.*\nOn se moque pas, ici. *à ⟨toi¦vous⟩ :* Dessine-le, lui. En couleur. Qu'il voie qu'on le voit.", choices: [
       { me: "Je le dessine, en couleur.", act: "nav:/atelier", go: null },
       { me: "Qu'il vienne. On l'attend.", act: "inc:venir:petit_gris", go: "d" },
     ] },
@@ -46,7 +46,7 @@ export const EVENTS_RATURE = [
     b: { who: "relieur", expr: "neutre", say: "*Un fil gris passe entre ses lèvres. D'un côté à l'autre. Un point. Puis un deuxième. Elle ne peut plus parler.*\nChut. Tu parles trop des autres, petite. Ça fait mal, à force.", next: "c" },
     c: { who: "ines", expr: "serieuse", say: "*Inès attrape le fil. Elle tire. D'un coup. Ses lèvres saignent un peu. Elle ne regarde pas sa main.*\nPersonne. Ne me fait taire. *Elle respire.* Pas même vous.", next: "d" },
     d: { who: "elise", expr: "inquiete", say: "*L'oreillette. Élise, la voix serrée.*\n« Inès. J'ai vu le pic sur mes capteurs. Tu es blessée ? »", next: "e" },
-    e: { who: "ines", expr: "neutre", say: "Une égratignure. *Elle essuie sa bouche du revers de la main, et se tourne vers toi.* Écris un nom à la main. Un seul. Qu'il voie qu'on écrit encore.", choices: [
+    e: { who: "ines", expr: "neutre", say: "Une égratignure. *Elle essuie sa bouche du revers de la main, et se tourne vers ⟨toi¦vous⟩.* Écris un nom à la main. Un seul. Qu'il voie qu'on écrit encore.", choices: [
       { me: "J'écris un nom dans l'Atelier.", act: "nav:/atelier", go: null },
       { me: "Inès, assieds-toi une seconde.", go: "f" },
     ] },
@@ -60,10 +60,10 @@ export const EVENTS_RATURE = [
       { me: "Je dessine et je signe.", act: "nav:/atelier", go: null },
       { me: "Rei… cet air, tu le connais ?", go: "e" },
     ] },
-    e: { who: "rei", expr: "inquiete", say: "*Rei ne répond pas tout de suite.*\nJe sais pas. *un temps* Je sais pas d'où je le connais. *Elle range ses plans, très vite.* On travaille. S'il te plaît. On travaille.", next: "@start" },
+    e: { who: "rei", expr: "inquiete", say: "*Rei ne répond pas tout de suite.*\nJe sais pas. *un temps* Je sais pas d'où je le connais. *Elle range ses plans, très vite.* On travaille. S'il ⟨te¦vous⟩ plaît. On travaille.", next: "@start" },
   } },
   { id: "r_rei_soutes", titre: "Ce qui rit dans les Soutes", ton: "mystere", effaceur: "sans_couleur", host: "rei", where: ["atelier"], createur: true, need: (m) => fini(m, "archiviste"), nodes: {
-    a: { who: "rei", expr: "neutre", say: "*Rei a l'oreille collée à la grille d'aération. Elle te fait signe de te taire.*\nÉcoute. Tout en bas. Dans les Soutes.", next: "b" },
+    a: { who: "rei", expr: "neutre", say: "*Rei a l'oreille collée à la grille d'aération. Elle ⟨te¦vous⟩ fait signe de ⟨te¦vous⟩ taire.*\nÉcoute. Tout en bas. Dans les Soutes.", next: "b" },
     b: { who: "rei", expr: "inquiete", say: "*Un son monte par la grille. Quelqu'un rit. Ou pleure. C'est la même voix, et ça ne s'arrête pas.*\nÇa fait trois nuits. Sayuri dit que c'est le vent. Le vent rit pas.", next: "c" },
     c: { who: "rei", expr: "serieuse", say: "Le garçon dit qu'on les entend comme ça quand ils ont trop mangé. *Elle se recule de la grille.* Ou pas assez. Il sait pas. Il sait plus.", choices: [
       { me: "On descend voir.", go: "d" },
@@ -76,14 +76,14 @@ export const EVENTS_RATURE = [
   // ================= pour le public =================
   { id: "v_froid", titre: "Un courant froid", ton: "mystere", host: "ines", where: ["station"], visiteur: true, nodes: {
     a: { who: "ines", expr: "serieuse", say: "*Un courant d'air froid traverse la salle. Sur le mur, une œuvre perd sa couleur, une seconde, comme si quelqu'un avait soufflé dessus. Puis elle revient.*", next: "b" },
-    b: { who: "ines", expr: "neutre", say: "⟨Ne t'inquiète¦Ne vous inquiétez⟩ pas. Ça arrive, ici. Il y a des… choses qui ont faim de ce qu'on ressent devant les œuvres. *Elle se tourne vers toi.* Elles ne supportent pas qu'on les regarde exprès. Longtemps.", choices: [
+    b: { who: "ines", expr: "neutre", say: "⟨Ne t'inquiète¦Ne vous inquiétez⟩ pas. Ça arrive, ici. Il y a des… choses qui ont faim de ce qu'on ressent devant les œuvres. *Elle se tourne vers ⟨toi¦vous⟩.* Elles ne supportent pas qu'on les regarde exprès. Longtemps.", choices: [
       { me: (c) => (c.pick ? `Je vais regarder « ${c.pick.titre} ».` : "Je regarde une œuvre, longtemps."), act: (c) => (c.pick ? `nav:/oeuvre/${c.pick.id}` : null), go: null },
       { me: "Des choses ? Quelles choses ?", go: "c" },
     ] },
     c: { who: "ines", expr: "serieuse", say: "Des gens, avant. Des artistes qui ont donné leur nom pour ne plus avoir mal. *un temps* On les appelle les Effaceurs. Si ⟨tu tends¦vous tendez⟩ l'oreille, un soir, ⟨tu les entendras¦vous les entendrez⟩. Ils rient et ils pleurent en même temps.", next: "@start" },
   } },
   { id: "v_registre", titre: "Le registre des visiteurs", ton: "mystere", host: "ines", where: ["station"], visiteur: true, nodes: {
-    a: { who: "ines", expr: "neutre", say: "*Inès tourne son registre vers toi. Une page de noms, écrits à la main, de toutes les écritures. Au milieu, une ligne grise, vide, comme un nom qu'on aurait aspiré.*", next: "b" },
+    a: { who: "ines", expr: "neutre", say: "*Inès tourne son registre vers ⟨toi¦vous⟩. Une page de noms, écrits à la main, de toutes les écritures. Au milieu, une ligne grise, vide, comme un nom qu'on aurait aspiré.*", next: "b" },
     b: { who: "ines", expr: "serieuse", say: "Chaque visiteur peut y laisser son nom. Ce n'est pas pour la politesse. *Elle tapote la ligne grise.* Un nom écrit à la main, ils n'arrivent pas à l'avaler. Plus il y en a, plus la Station tient.", choices: [
       { me: "J'écris mon nom.", go: "c" },
       { me: "Qui a laissé cette ligne vide ?", go: "d" },
@@ -93,20 +93,20 @@ export const EVENTS_RATURE = [
   } },
   { id: "v_petit_gris", titre: "Le garçon au crayon bleu", ton: "mystere", host: "ines", where: ["station"], visiteur: true, nodes: {
     a: { who: "ines", expr: "neutre", say: "*Dans un coin de la salle, un garçon est assis par terre. Son visage est noir et blanc, comme une photocopie. Il dessine au crayon bleu. Autour de lui, sur le mur, les couleurs d'une affiche ont pâli. Juste autour de lui.*", next: "b" },
-    b: { who: "sans_couleur", expr: "neutre", say: "*Il lève les yeux vers toi. Il sourit, un peu trop longtemps.*\nToi-là. On joue ? C'est facile. Tu me dis ta couleur préférée. Et moi je la garde. *un petit rire* Juste un peu.", choices: [
+    b: { who: "sans_couleur", expr: "neutre", say: "*Il lève les yeux vers ⟨toi¦vous⟩. Il sourit, un peu trop longtemps.*\nToi-là. On joue ? C'est facile. Tu me dis ta couleur préférée. Et moi je la garde. *un petit rire* Juste un peu.", choices: [
       { me: "Je lui dis ma couleur préférée.", go: "c" },
       { me: "Non. Dessine plutôt.", go: "d" },
     ] },
-    c: { who: "sans_couleur", expr: "neutre", say: "*Il répète le nom de la couleur, tout bas. Sur ta manche, elle pâlit d'un ton. Il rit. Puis il s'arrête net, comme pris en faute.*\n…Pardon. J'ai encore faim. Ça ne s'arrête pas.", next: "e" },
-    d: { who: "sans_couleur", expr: "neutre", say: "*Il te regarde longtemps. Puis il baisse la tête et dessine. Le trait bleu tremble.*\nD'accord. Je dessine. *un temps* C'est plus dur que manger.", next: "e" },
-    e: { who: "ines", expr: "serieuse", say: "*Inès s'est approchée, sans bruit. Elle pose une boîte de crayons neufs à côté de lui.*\nPetit-Gris. On ne prend pas les couleurs des visiteurs. On les dessine. *à toi, plus bas :* Il apprend à revenir. Mais il a été des leurs. Ne lui donnez jamais rien qui se mange.", next: "@start" },
+    c: { who: "sans_couleur", expr: "neutre", say: "*Il répète le nom de la couleur, tout bas. Sur ⟨ta¦votre⟩ manche, elle pâlit d'un ton. Il rit. Puis il s'arrête net, comme pris en faute.*\n…Pardon. J'ai encore faim. Ça ne s'arrête pas.", next: "e" },
+    d: { who: "sans_couleur", expr: "neutre", say: "*Il ⟨te¦vous⟩ regarde longtemps. Puis il baisse la tête et dessine. Le trait bleu tremble.*\nD'accord. Je dessine. *un temps* C'est plus dur que manger.", next: "e" },
+    e: { who: "ines", expr: "serieuse", say: "*Inès s'est approchée, sans bruit. Elle pose une boîte de crayons neufs à côté de lui.*\nPetit-Gris. On ne prend pas les couleurs des visiteurs. On les dessine. *à ⟨toi¦vous⟩, plus bas :* Il apprend à revenir. Mais il a été des leurs. Ne lui donnez jamais rien qui se mange.", next: "@start" },
   } },
 
   // ================= ils te parlent : le débat, la tentation =================
   // Chacun selon son caractère : Vesper tente avec douceur, Nemor raisonne comme une machine, Silence console pour mieux prendre,
   // Lazare ne pose qu'une question, Blanc-Seing demande pourquoi on veut être quelqu'un. L'Équipe intervient quand ça devient dangereux.
   { id: "d_vesper_temps", titre: "« Tu n'as pas le temps »", ton: "mystere", debat: true, effaceur: "collectionneuse", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "collectionneuse"), nodes: {
-    a: { who: "collectionneuse", expr: "neutre", say: "*Inès s'est arrêtée au milieu d'un mot. Quelqu'un d'autre parle, doucement, juste à côté de toi.*\nBonsoir. Ne vous inquiétez pas pour elle, je l'ai mise en pause. C'est à vous que je veux parler. *un temps* Vous n'avez pas le temps, n'est-ce pas ? Vous travaillez. Vous rentrez tard. Et vous vous en voulez de ne pas créer.", choices: [
+    a: { who: "collectionneuse", expr: "neutre", say: "*Inès s'est arrêtée au milieu d'un mot. Quelqu'un d'autre parle, doucement, juste à côté de ⟨toi¦vous⟩.*\nBonsoir. Ne vous inquiétez pas pour elle, je l'ai mise en pause. C'est à vous que je veux parler. *un temps* Vous n'avez pas le temps, n'est-ce pas ? Vous travaillez. Vous rentrez tard. Et vous vous en voulez de ne pas créer.", choices: [
       { me: "C'est vrai. Je n'ai pas le temps.", go: "b", act: "eq:deb:collectionneuse:cede" },
       { me: "J'ai le temps que je prends.", go: "c", act: "eq:deb:collectionneuse:tient" },
       { me: "Qui vous a dit ça ?", go: "d" },
@@ -131,7 +131,7 @@ export const EVENTS_RATURE = [
     d: { who: "archiviste", expr: "neutre", say: "Évidemment. Alors laissez-moi vous aider. Une signature de moins, c'est tout. Je m'occupe du reste. *Une fente s'ouvre, quelque part. On entend l'air y entrer.*", next: "f" },
     e: { who: "elise", expr: "serieuse", say: "*L'oreillette d'Inès. Élise, la voix plus froide qu'on ne l'a jamais entendue.*\n« Il disait exactement ça aux réseaux. Une moyenne, une efficacité, plus personne qui souffre. J'ai construit les machines. *un temps* Elles n'ont jamais rien créé. Elles ont seulement tout mangé. »", next: "g" },
     f: { who: "elise", expr: "inquiete", say: "*L'oreillette crépite. Élise, très vite.*\n« Non, non, non. Ne le laisse pas finir sa phrase. ⟨Écris¦Écrivez⟩ ton nom. Maintenant. N'importe où. » *La fente se referme, d'un coup sec.*", next: "g" },
-    g: { who: "ines", expr: "serieuse", say: "*Inès reprend sa plume. Elle écrit, gros, en haut de la page, le nom de ta Station.*\nIl reviendra avec d'autres chiffres. Il a toujours d'autres chiffres. Nous, on a des noms.", next: "@start" },
+    g: { who: "ines", expr: "serieuse", say: "*Inès reprend sa plume. Elle écrit, gros, en haut de la page, le nom de ⟨ta¦votre⟩ Station.*\nIl reviendra avec d'autres chiffres. Il a toujours d'autres chiffres. Nous, on a des noms.", next: "@start" },
   } },
   { id: "d_silence_douleur", titre: "« Je peux arrêter la douleur »", ton: "mystere", debat: true, effaceur: "relieur", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "carnet") && rep(m, "relieur") >= 1, nodes: {
     a: { who: "relieur", expr: "neutre", say: "*La voix passe entre des points de couture. Elle est douce. Elle a l'air de vouloir du bien.*\nTu as mal quand tu crées, n'est-ce pas. Personne ne lit. Personne ne répond. Tu publies dans le vide. Je peux arrêter ça. Il suffit de ne plus signer. Sans nom, plus rien ne te touche.", choices: [
@@ -141,11 +141,11 @@ export const EVENTS_RATURE = [
     ] },
     b: { who: "relieur", expr: "neutre", say: "*Un long silence. Le fil se tend.*\n…Oui. La joie vient avec. Elle vient toujours avec. *Il rit, ou il pleure.* Je n'ai jamais trouvé comment n'enlever que la peine.", next: "e" },
     c: { who: "relieur", expr: "neutre", say: "Quand même. *Il répète.* Quand même. C'est ce que disait une petite, à Alexandrie. Elle tournait les pages par le coin. *Sa voix se casse.* Je l'ai perdue de vue.", next: "e" },
-    d: { who: "ines", expr: "serieuse", say: "*Inès se réveille d'un coup, comme d'un mauvais rêve. Elle pose la main à plat sur son registre.*\nC'est faux. *Elle tourne le registre vers toi : des dates, des noms, des visites.* Ça, ce sont les gens qui sont venus. Qui ont lu. Il ment avec douceur. C'est sa spécialité.", next: "e" },
+    d: { who: "ines", expr: "serieuse", say: "*Inès se réveille d'un coup, comme d'un mauvais rêve. Elle pose la main à plat sur son registre.*\nC'est faux. *Elle tourne le registre vers ⟨toi¦vous⟩ : des dates, des noms, des visites.* Ça, ce sont les gens qui sont venus. Qui ont lu. Il ment avec douceur. C'est sa spécialité.", next: "e" },
     e: { who: "ines", expr: "neutre", say: "*Inès ⟨te¦vous⟩ regarde. Elle ne dit rien de lui.*\nÉcrire fait mal, parfois. On écrit quand même. C'est le « quand même » qui compte.", next: "@start" },
   } },
   { id: "d_lazare_question", titre: "« Es-tu légitime ? »", ton: "mystere", debat: true, effaceur: "chapeau", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "nom_gratte"), if: nuit, nodes: {
-    a: { who: "chapeau", expr: "neutre", say: "*La bulle s'éteint. Une seule lumière, au-dessus de toi. Un bord de chapeau, pas de visage. Sa voix est calme, presque gentille.*\nUne question. Es-tu légitime pour créer ?", choices: [
+    a: { who: "chapeau", expr: "neutre", say: "*La bulle s'éteint. Une seule lumière, au-dessus de ⟨toi¦vous⟩. Un bord de chapeau, pas de visage. Sa voix est calme, presque gentille.*\nUne question. Es-tu légitime pour créer ?", choices: [
       { me: "Personne n'a besoin de ta permission.", go: "b", act: "eq:deb:chapeau:tient" },
       { me: "Je ne sais pas. Je crée quand même.", go: "c", act: "eq:deb:chapeau:tient" },
       { me: "Non. Pas encore.", go: "d", act: "eq:deb:chapeau:cede" },
@@ -160,7 +160,7 @@ export const EVENTS_RATURE = [
       { me: "Je lui dis mon nom.", go: "b" },
       { me: "Pourquoi tu veux le savoir ?", go: "c" },
     ] },
-    b: { who: "sans_signature", expr: "neutre", say: "*Elle répète ton nom, tout bas, plusieurs fois. Elle ne l'avale pas. Elle le garde dans la bouche, comme un bonbon qu'on fait durer.*\nUn nom, c'est une cible. On le crie, on le jalouse, on le raye. J'ai vu des Stations entières se déchirer pour des noms. Puis le Grand Noir. *un temps* Moi, j'ai donné le mien. Je ne sais plus à qui. C'est la meilleure chose que j'aie jamais faite. *un temps* Alors pourquoi je le cherche ?", next: "d" },
+    b: { who: "sans_signature", expr: "neutre", say: "*Elle répète ⟨ton¦votre⟩ nom, tout bas, plusieurs fois. Elle ne l'avale pas. Elle le garde dans la bouche, comme un bonbon qu'on fait durer.*\nUn nom, c'est une cible. On le crie, on le jalouse, on le raye. J'ai vu des Stations entières se déchirer pour des noms. Puis le Grand Noir. *un temps* Moi, j'ai donné le mien. Je ne sais plus à qui. C'est la meilleure chose que j'aie jamais faite. *un temps* Alors pourquoi je le cherche ?", next: "d" },
     c: { who: "sans_signature", expr: "neutre", say: "Pour savoir ce qu'on visera, le jour où ça tournera mal. *Elle penche la tête.* Ce n'est jamais moi qui vise. Ce sont les autres. Toujours. Sans nom, personne ne te vise.", next: "d" },
     d: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès grésille. Sayuri, qui a tout entendu depuis la tour. Sa voix tremble, et elle ne fait rien pour la cacher.*\n« Elle a un nom. *un temps* Elle s'appelle— » *Le signal coupe. Quand il revient, Sayuri ne dit plus rien.*", next: "e" },
     e: { who: "ines", expr: "inquiete", say: "*La porte est vide. Inès regarde l'encadrement longtemps.*\nSayuri ne finit jamais cette phrase. Personne ne lui demande. *un temps* Gardez votre nom bien au chaud, ce soir.", next: "@start" },
@@ -191,7 +191,7 @@ export const EVENTS_RATURE = [
   { id: "r_petit_gris_faim", titre: "On joue ?", ton: "violent", effaceur: "sans_couleur", host: "rei", where: ["atelier"], createur: true, need: (m) => fini(m, "sans_couleur"), nodes: {
     a: { who: "rei", expr: "inquiete", say: "*Rei recule d'un pas. Sur l'établi, ses plans pâlissent, un par un, du bord vers le centre. Assis dessus, Petit-Gris balance les jambes.*", next: "b" },
     b: { who: "sans_couleur", expr: "neutre", say: "Un, deux, trois… *il compte les couleurs comme on compte à cache-cache* Rei, on joue ? C'est toi qui cherches. Moi je mange. *un rire aigu, puis plus rien* …Je voulais pas. Ça a commencé tout seul.", next: "c" },
-    c: { who: "rei", expr: "serieuse", say: "*Rei ne crie pas. Elle s'accroupit, à sa hauteur, les mains tremblantes.*\nHé. Hé, regarde-moi. T'as faim. Je sais. *à toi, sans le quitter des yeux :* Il lui faut de la couleur qu'on lui DONNE, pas qu'il prend. ⟨Crée¦Créez⟩ quelque chose. Vite. N'importe quoi, mais en couleur.", choices: [
+    c: { who: "rei", expr: "serieuse", say: "*Rei ne crie pas. Elle s'accroupit, à sa hauteur, les mains tremblantes.*\nHé. Hé, regarde-moi. T'as faim. Je sais. *à ⟨toi¦vous⟩, sans le quitter des yeux :* Il lui faut de la couleur qu'on lui DONNE, pas qu'il prend. ⟨Crée¦Créez⟩ quelque chose. Vite. N'importe quoi, mais en couleur.", choices: [
       { me: "Je crée quelque chose, tout de suite.", act: "go:home", go: "d" },
       { me: "Je lui tends mes crayons.", go: "d" },
     ] },
