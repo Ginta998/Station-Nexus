@@ -7,6 +7,8 @@ import { SALON_PAGES, pageOn, pageLabel, menuOps } from "@/components/atelier/gr
 export const MODULES = {
   carnet: { n: "Carnet", page: "carnet", text: "Six carnets modèles t'attendent pour voir ce qu'on peut en faire.", try: "On l'essaie ?" },
   pen: { n: "Manuscrit", page: "manuscrit", text: "Ton livre ou ton scénario s'écrit directement à son vrai format.", try: "On l'essaie ?" },
+  comptes: { n: "Comptes", page: "comptes", text: "Mina va te poser deux ou trois questions, une seule fois, puis elle tient tes échéances.", try: "On commence ?" },
+  simu: { n: "Simulateur", page: "simulateur", text: "Tu bouges un curseur, le résultat change juste en dessous. Rien ne part nulle part.", try: "On l'essaie ?" },
 };
 const KEY = "nx-at-mods-seen";
 const seen = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) { return []; } };

@@ -1,5 +1,6 @@
 """Atelier Nexus — espace de création privé (admin uniquement)."""
 import io
+import json
 import re
 import uuid
 import statistics
@@ -520,6 +521,32 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
     @r.get("/config")
     async def config():
         return await get_config()
+
+    # les données d'un artefact installé (Comptes, Simulateur…) : une boîte JSON par artefact et par Station, au créateur seul
+    @r.get("/modules-data/{mod}")
+    async def module_lire(mod: str):
+        if not re.fullmatch(r"[a-z0-9-]{2,24}", mod):
+            raise HTTPException(404, "Artefact inconnu")
+        d = await db.atelier_modules.find_one({"id": mod}, {"_id": 0})
+        return {"data": (d or {}).get("data"), "le": (d or {}).get("le")}
+
+    @r.put("/modules-data/{mod}")
+    async def module_garder(mod: str, request: Request):
+        if not re.fullmatch(r"[a-z0-9-]{2,24}", mod):
+            raise HTTPException(404, "Artefact inconnu")
+        raw = await request.body()
+        if len(raw) > 300_000:
+            raise HTTPException(413, "Trop de données pour cet artefact")
+        try:
+            body = json.loads(raw or b"{}")
+        except ValueError:
+            raise HTTPException(400, "Données illisibles")
+        data = body.get("data") if isinstance(body, dict) else None
+        if not isinstance(data, dict):
+            raise HTTPException(400, "Données illisibles")
+        le = datetime.now(timezone.utc).isoformat()
+        await db.atelier_modules.update_one({"id": mod}, {"$set": {"id": mod, "data": data, "le": le}}, upsert=True)
+        return {"ok": True, "le": le}
 
     @r.get("/yt-titles")
     async def yt_titles(ids: str):

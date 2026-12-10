@@ -26,7 +26,7 @@ import { Player } from "@/components/atelier/AppScreens";
 import "@/components/atelier/mobile.css";
 import { BureauView, SalonView } from "@/components/atelier/BureauSalon";
 import CinemaView from "@/components/atelier/CinemaView";
-import { GroupTabs, useAtelierMenu, entryLabel, entrySub, EntryIcon, pageOf, pageMenu } from "@/components/atelier/groups";
+import { GroupTabs, useAtelierMenu, entryLabel, entrySub, EntryIcon, pageOf, pageMenu, PAGES, pageLabel } from "@/components/atelier/groups";
 import MenuEditor from "@/components/atelier/MenuEditor";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { faceUrl } from "@/data/equipe";
@@ -62,6 +62,7 @@ import ArcadeView from "@/components/atelier/ArcadeView";
 import JournalView from "@/components/atelier/JournalView";
 import CarnetView from "@/components/atelier/CarnetView";
 import ModuleArrival from "@/components/atelier/ModuleArrival";
+import ModuleFrame, { MODULE_PAGES, ArtefactEnPause, useEtatArtefacts } from "@/components/atelier/ModuleFrame";
 import { ESSAI_PAGES } from "@/lib/essai/boot";
 import NewsletterView from "@/components/atelier/NewsletterView";
 import StatsView from "@/components/atelier/StatsView";
@@ -103,6 +104,8 @@ export default function AtelierApp({ onLeave }) {
   // une page demandée depuis ailleurs (ex. Sayuri, dans les Paramètres : « ta page Sécurité »)
   const [view, setView] = useState(() => { if (window.__NX_ESSAI && ESSAI_PAGES[window.__NX_ESSAI]) return { name: ESSAI_PAGES[window.__NX_ESSAI] };
     try { const v = sessionStorage.getItem("nx-at-view"); if (v) return { name: v }; } catch (_) { /* rien */ } return { name: "home" }; });
+  // un artefact mis en maintenance (ou indisponible) par l'admin, dans le Nexus Shop : sa page montre Rei et le mot de l'admin, rien d'autre
+  const etatsArt = useEtatArtefacts(); const pauseP = (PAGES[view.name]?.module && etatsArt[PAGES[view.name].module]) || null; const vn = pauseP ? "@pause" : view.name;
   // la vue demandée (et le module en essai) restent lisibles le temps de l'entrée : l'Atelier peut se monter deux fois
   useEffect(() => { const t = setTimeout(() => { try { sessionStorage.removeItem("nx-at-view"); sessionStorage.removeItem("nx-at-essai"); } catch (_) { /* rien */ } }, 6000); return () => clearTimeout(t); }, []);
   const [editing, setEditing] = useState(null);
@@ -253,35 +256,37 @@ export default function AtelierApp({ onLeave }) {
           <div className="at-frame" aria-hidden="true"><i /><i /><i /><i /></div>
           <p className="at-coord" aria-hidden="true">X 0000 · Y 0000</p>
           <GroupTabs view={view} go={go} menu={menu} menuFor={menuFor} pack={atPack || undefined} onFocus={() => { sfx("select"); setFocusMode(true); }} onBunny={() => { sfx("select"); setBunny(true); }} badges={{ inbox: inbox.length, tasks: at.tasks.filter((t) => !t.done).length }} />
-          {view.name === "home" && <QuartierView {...ctx} />}
-          {view.name === "universes" && <UniversesHub {...ctx} />}
-          {view.name === "templates" && <TemplatesPage {...ctx} />}
-          {view.name === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
-          {view.name === "oeuvre" && <OeuvreView {...ctx} id={view.id} />}
-          {view.name === "inbox" && (
+          {pauseP && <ArtefactEnPause nom={pageLabel(view.name)} etat={pauseP} />}
+          {vn === "home" && <QuartierView {...ctx} />}
+          {vn === "universes" && <UniversesHub {...ctx} />}
+          {vn === "templates" && <TemplatesPage {...ctx} />}
+          {vn === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
+          {vn === "oeuvre" && <OeuvreView {...ctx} id={view.id} />}
+          {vn === "inbox" && (
             <section className="at-view">
               <header className="at-head"><p className="at-eyebrow mono">// IDÉES EN VRAC</p><h1>Inbox</h1><p className="at-sub">Tout ce que tu notes sans univers atterrit ici. Range-le quand tu veux.</p></header>
               <ItemsGrid {...ctx} items={inbox} newDefaults={{ universe_id: null }} empty="Rien en attente — l'esprit est clair." />
             </section>
           )}
-          {view.name === "tasks" && <CockpitView {...ctx} />}
-          {view.name === "vision" && <VisionDemenage />}
-          {view.name === "settings" && <AtelierSettings {...ctx} />}
-          {view.name === "bureau" && <BureauView {...ctx} launch={launch} />}
-          {view.name === "salon" && <SalonView {...ctx} launch={launch} mini={(s) => setMini(s)} />}
-          {view.name === "cinema" && <CinemaView {...ctx} launch={launch} sub={view.sub} rec={view.rec} />}
-          {view.name === "radio" && <RadioView radio={radio} />}
-          {view.name === "alexandrie" && <Alexandrie {...ctx} radio={radio} room={view.room} book={view.book} />}
-          {view.name === "arcade" && <ArcadeView at={at} start={view.play ? { id: view.play, resume: view.resume, t: view.t } : null} />}
-          {view.name === "newsletter" && <NewsletterView />}
-          {view.name === "stats" && <StatsView />}
-          {view.name === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
-          {view.name === "manuscrit" && (at.config?.modules || []).includes("pen") && <ManuscritView at={at} radio={radio} startId={view.id || null} startCh={view.ch || null} />}
-          {view.name === "carnet" && ((at.config?.modules || []).includes("carnet") || essaiModule === "carnet") && <CarnetView />}
-          {view.name === "publish" && <PublishView {...ctx} />}
-          {view.name === "network" && <NetworkView {...ctx} />}
-          {view.name === "devlog" && <DevDemenage />}
-          {view.name === "securite" && <SecuriteView at={at} />}
+          {vn === "tasks" && <CockpitView {...ctx} />}
+          {vn === "vision" && <VisionDemenage />}
+          {vn === "settings" && <AtelierSettings {...ctx} />}
+          {vn === "bureau" && <BureauView {...ctx} launch={launch} />}
+          {vn === "salon" && <SalonView {...ctx} launch={launch} mini={(s) => setMini(s)} />}
+          {vn === "cinema" && <CinemaView {...ctx} launch={launch} sub={view.sub} rec={view.rec} />}
+          {vn === "radio" && <RadioView radio={radio} />}
+          {vn === "alexandrie" && <Alexandrie {...ctx} radio={radio} room={view.room} book={view.book} />}
+          {vn === "arcade" && <ArcadeView at={at} start={view.play ? { id: view.play, resume: view.resume, t: view.t } : null} />}
+          {vn === "newsletter" && <NewsletterView />}
+          {vn === "stats" && <StatsView />}
+          {vn === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
+          {vn === "manuscrit" && (at.config?.modules || []).includes("pen") && <ManuscritView at={at} radio={radio} startId={view.id || null} startCh={view.ch || null} />}
+          {vn === "carnet" && ((at.config?.modules || []).includes("carnet") || essaiModule === "carnet") && <CarnetView />}
+          {vn === "publish" && <PublishView {...ctx} />}
+          {vn === "network" && <NetworkView {...ctx} />}
+          {vn === "devlog" && <DevDemenage />}
+          {vn === "securite" && <SecuriteView at={at} />}
+          {MODULE_PAGES[vn] && (at.config?.modules || []).includes(MODULE_PAGES[vn].mod) && <ModuleFrame page={vn} />}
         </main>
       </div>
 

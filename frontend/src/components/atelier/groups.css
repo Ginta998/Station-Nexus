@@ -54,3 +54,15 @@
 .mn-ic{cursor:pointer;border:0;font:inherit}
 .mn-p .mn-pic{display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:8px;background:none;color:var(--brand);cursor:pointer}
 .mn-p .mn-pic:hover{background:color-mix(in srgb,var(--brand) 14%,transparent)}
+
+/* les artefacts en page à part (Comptes, Simulateur…) : sans fond à eux, ils prennent le thème de la Station */
+.at-module{padding:0}
+.at-module iframe{display:block;width:100%;border:0;background:transparent;color-scheme:normal}
+/* un artefact mis en pause par l'admin */
+.at-pause{display:grid;place-items:center;min-height:50vh}
+.at-pause-box{display:flex;gap:18px;align-items:center;max-width:560px;padding:22px;border:1px solid var(--border-c,rgba(255,255,255,.14));background:color-mix(in srgb,var(--bg-secondary,#111) 88%,transparent);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.at-pause-face{flex:none;width:84px;height:100px;display:block}
+.at-pause-box h1{margin:4px 0 6px;font-family:var(--font-display,inherit)}
+.at-pause-box p{margin:0 0 6px;color:var(--text-secondary)}
+.at-pause-msg{font-style:italic;color:var(--text-primary)!important}
+@media (max-width:560px){.at-pause-box{flex-direction:column;text-align:center}}

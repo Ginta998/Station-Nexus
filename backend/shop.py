@@ -85,6 +85,26 @@ def clean_shop(raw: Dict[str, Any]) -> Dict[str, Any]:
         radio.append({"title": _txt(t.get("title"), 60) or "Playlist", "url": u})
     alex = [x for x in ((raw.get("trial") or {}).get("alex") or []) if isinstance(x, str) and re.fullmatch(r"[a-z0-9-]{2,40}", x)][:3]
     out["trial"] = {"radio": radio, "alex": list(dict.fromkeys(alex))}
+    # l'état de chaque artefact : en maintenance ou indisponible (l'admin décide), avec un mot pour le public
+    etat = {}
+    for k, v in (raw.get("etat") or {}).items():
+        if ITEM_RE.match(str(k)) and isinstance(v, dict) and v.get("s") in ("maintenance", "indispo"):
+            etat[k] = {"s": v["s"], "msg": _txt(v.get("msg"), 200)}
+    out["etat"] = dict(list(etat.items())[:100])
+    # le registre des mises à jour ajoutées par l'admin (en plus de celles livrées avec le Shop)
+    maj = {}
+    for k, L in (raw.get("maj") or {}).items():
+        if not ITEM_RE.match(str(k)) or not isinstance(L, list):
+            continue
+        rows = []
+        for x in L[:30]:
+            if isinstance(x, (list, tuple)) and len(x) == 3:
+                v, d, t = (str(x[0])[:12], str(x[1])[:10], _txt(x[2], 400))
+                if re.fullmatch(r"\d+(\.\d+){0,2}", v) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) and t:
+                    rows.append([v, d, t])
+        if rows:
+            maj[k] = rows
+    out["maj"] = dict(list(maj.items())[:100])
     return out
 
 
@@ -104,7 +124,7 @@ def build_shop_router(db, get_current_user, rate_limit) -> APIRouter:
         return {"prices": c.get("shop_prices") or {}, "hidden": s.get("hidden", []), "featured": s.get("featured", []), "nw": s.get("nw", []),
                 "sale": s.get("sale", {}), "items": s.get("items", []),
                 "promos": [{"h": p["h"], "pct": p["pct"], "until": p.get("until", ""), "label": p.get("label", "")} for p in s.get("promos", [])],
-                "trial": s.get("trial", {"radio": []})}
+                "trial": s.get("trial", {"radio": []}), "etat": s.get("etat", {}), "maj": s.get("maj", {})}
 
     @r.get("/shop/reviews/summary")
     async def reviews_summary():

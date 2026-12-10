@@ -1,6 +1,26 @@
 {
- "version": "1.13.0",
+ "version": "1.14.0",
  "patches": [
+  {
+   "v": "1.14.0",
+   "date": "2026-12-10",
+   "title": "Le Nexus Shop prend les artefacts mûrs",
+   "groups": {
+    "Nouveau": [
+     "Deux nouveaux artefacts à installer depuis le Nexus Shop : Comptes (Mina tient tes échéances Urssaf, tes encaissements et tes seuils) et le Simulateur. Ils vivent dans l'Atelier, prennent le thème de la Station, sans fond à eux, et gardent leurs données sur ta Station (toi seul les vois).",
+     "Chaque fiche du Shop a maintenant Élise (qui l'a fabriqué) et Rei (qui l'installe), ce que c'est (un artefact, une façon de voir, une mise à jour) et où il vit (Atelier, Station, les deux).",
+     "Les artefacts en préparation sont dans le Shop, avec leur fiche : Commandes et services, Stand, Sorties, Dossier de presse, Kit de promotion, Candidatures, Podcasts, Galerie, Avant / après, Gribouille du jour, Détente à plusieurs, et la mise à jour du Carnet (calques et storyboard).",
+     "Une nouvelle catégorie dans le Shop : Vente."
+    ],
+    "Changé": [
+     "L'admin peut mettre un artefact en maintenance ou le rendre indisponible (Shop › Gérer), avec un mot pour le public : on ne peut plus l'installer, et dans l'Atelier sa page montre Rei et ce mot, les données restant à l'abri.",
+     "Chaque artefact tient son registre de mises à jour : celles livrées avec le Shop, plus celles que l'admin ajoute (version, date, une phrase). Tout le monde les voit sur la fiche."
+    ],
+    "Sécurité": [
+     "Les données d'un artefact : une boîte par artefact et par Station, réservée au créateur, 300 ko au plus. L'état et le registre passent par la liste fermée du Shop (état, mot de 200 caractères, versions vérifiées). Passe d'attaque relancée."
+    ]
+   }
+  },
   {
    "v": "1.13.0",
    "date": "2026-12-10",

@@ -1,0 +1,742 @@
+<title>Comptes · Station Nexus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Base des essais v2 : les artefacts vivent dans la Station, ils prennent SON thème.
+   Sept thèmes réels de la Station (couleurs et polices de lib/themeStore.js), un décor dessiné au CSS derrière, des panneaux en verre. */
+:root{--r:10px;--blur:12px}
+:root,[data-th="neon"]{--bg:#04060d;--bg2:#070b15;--acc:#3f86ff;--acc2:#4fd6ff;--ink:#eaf1ff;--ink2:#a9b6ca;--hair:rgba(170,195,235,.16);--glass:rgba(7,11,21,.78);--glass2:rgba(10,17,32,.88);--fd:"Chakra Petch",sans-serif;--fb:"Rajdhani",sans-serif;--r:6px;--sky:linear-gradient(180deg,#04060d 0%,#0b1838 55%,#173a7a 100%);--glow:0 0 22px rgba(79,214,255,.35);--on:#fff;color-scheme:dark}
+[data-th="lanterne"]{--bg:#17110d;--bg2:#231a13;--acc:#e2a45c;--acc2:#c9775b;--ink:#f3e6d2;--ink2:#cdb89d;--hair:rgba(243,230,210,.12);--glass:rgba(35,26,19,.8);--glass2:rgba(42,31,22,.9);--fd:"Cormorant Garamond",serif;--fb:"Manrope",sans-serif;--r:10px;--sky:radial-gradient(ellipse at 18% 85%,rgba(255,182,108,.35),transparent 55%),linear-gradient(180deg,#110b08,#291a11 60%,#5b3722);--glow:0 0 26px rgba(226,164,92,.35);--on:#1b120b;color-scheme:dark}
+[data-th="large"]{--bg:#eaf1f4;--bg2:#fbf8f1;--acc:#cf4f36;--acc2:#2f7fa8;--ink:#1f2a33;--ink2:#4a5863;--hair:rgba(31,42,51,.14);--glass:rgba(251,248,241,.86);--glass2:rgba(255,255,255,.94);--fd:"Fraunces",serif;--fb:"Inter",sans-serif;--r:14px;--sky:linear-gradient(180deg,#bfe3f2 0%,#e8f4f6 45%,#f6ead2 100%);--glow:0 10px 30px rgba(47,127,168,.18);--on:#fff;color-scheme:light}
+[data-th="akatsuki"]{--bg:#08070a;--bg2:#120f14;--acc:#c0302f;--acc2:#d7c3a0;--ink:#ece4dc;--ink2:#b8aca4;--hair:rgba(192,48,47,.22);--glass:rgba(18,15,20,.82);--glass2:rgba(24,18,22,.9);--fd:"Cinzel",serif;--fb:"Manrope",sans-serif;--r:4px;--sky:radial-gradient(circle at 78% 22%,rgba(220,60,50,.55) 0 5%,rgba(192,48,47,.18) 6%,transparent 26%),linear-gradient(180deg,#08070a,#1a0d10 60%,#2b1014);--glow:0 0 24px rgba(192,48,47,.35);--on:#fff;color-scheme:dark}
+[data-th="cozy"]{--bg:#fbefdc;--bg2:#fff8ea;--acc:#d9785a;--acc2:#5fae9a;--ink:#4a2f24;--ink2:#74563f;--hair:rgba(122,72,52,.22);--glass:rgba(255,248,234,.88);--glass2:rgba(255,252,244,.96);--fd:"Fredoka",sans-serif;--fb:"Nunito",sans-serif;--r:18px;--sky:linear-gradient(180deg,#f7d9b8,#fbefdc 50%,#e8f0dc);--glow:0 10px 26px rgba(217,120,90,.22);--on:#fff;color-scheme:light}
+[data-th="holo"]{--bg:#020b0c;--bg2:#051a1b;--acc:#2ff0c8;--acc2:#7fd8ff;--ink:#dffcf6;--ink2:#a2cdc6;--hair:rgba(47,240,200,.22);--glass:rgba(5,26,27,.8);--glass2:rgba(5,30,30,.9);--fd:"Orbitron",sans-serif;--fb:"Rajdhani",sans-serif;--r:2px;--sky:radial-gradient(ellipse at 50% 120%,rgba(47,240,200,.25),transparent 60%),linear-gradient(180deg,#020b0c,#04191a);--glow:0 0 22px rgba(47,240,200,.4);--on:#022;color-scheme:dark}
+[data-th="hotaru"]{--bg:#030906;--bg2:#07140d;--acc:#3ddc84;--acc2:#a6f4c5;--ink:#e8fff1;--ink2:#a9c6b6;--hair:rgba(166,244,197,.16);--glass:rgba(7,20,13,.8);--glass2:rgba(9,26,17,.9);--fd:"Marcellus",serif;--fb:"Manrope",sans-serif;--r:14px;--sky:radial-gradient(ellipse at 50% 110%,rgba(61,220,132,.18),transparent 60%),linear-gradient(180deg,#020604,#07140d 60%,#0d2418);--glow:0 0 24px rgba(61,220,132,.35);--on:#03140a;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.55 var(--fb);background:var(--bg);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 90px;transition:background .5s}
+#scene{position:fixed;inset:0;z-index:-1;background:var(--sky);overflow:hidden;transition:background .6s}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%}
+#scene::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.35));pointer-events:none}
+[data-th="large"] #scene::after,[data-th="cozy"] #scene::after{background:none}
+.wrap{max-width:1120px;margin:0 auto}
+.glass{background:var(--glass);backdrop-filter:blur(var(--blur)) saturate(1.2);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.2);border:1px solid var(--hair);border-radius:var(--r)}
+.panel{background:var(--glass2);border:1px solid var(--hair);border-radius:var(--r);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+.k{font:600 12px/1.3 var(--fb);letter-spacing:.28em;text-transform:uppercase;color:var(--acc2);margin:0}
+h1,h2,h3{font-family:var(--fd);font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6.4vw,64px);line-height:1;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--acc);text-shadow:var(--glow)}
+h2{font-size:clamp(20px,3vw,28px);line-height:1.15}
+h3{font-size:19px;line-height:1.25}
+p{margin:0}
+.muted{color:var(--ink2)}
+.small{font-size:14.5px}
+.hero{padding:42px 0 26px;display:flex;flex-direction:column;gap:12px}
+.hero .lead{max-width:62ch;color:var(--ink2);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:var(--r);background:var(--acc);color:var(--on);border:0;font:700 15px var(--fb);letter-spacing:.02em;cursor:pointer;box-shadow:var(--glow);transition:transform .15s,filter .15s;text-decoration:none}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair);box-shadow:none}
+.btn.sm{padding:8px 12px;font-size:13.5px}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--hair);background:transparent;color:var(--ink);font:600 14px var(--fb);cursor:pointer}
+.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.seg{display:inline-flex;padding:4px;border-radius:calc(var(--r) + 4px);gap:4px}
+.seg button{padding:10px 16px;border:0;border-radius:var(--r);background:none;color:var(--ink2);font:700 14.5px var(--fb);cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--on);box-shadow:var(--glow)}
+label.f{display:flex;flex-direction:column;gap:6px;font:600 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.in{width:100%;padding:12px 13px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--ink);font:500 16px var(--fb);text-transform:none;letter-spacing:0}
+textarea.in{min-height:110px;resize:vertical;line-height:1.5}
+.in:focus,.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:700 11.5px var(--fb);letter-spacing:.08em;text-transform:uppercase;background:color-mix(in srgb,var(--c,var(--acc)) 18%,transparent);color:var(--c,var(--acc));border:1px solid color-mix(in srgb,var(--c,var(--acc)) 40%,transparent)}
+.big{font:600 clamp(28px,4.4vw,42px)/1 var(--fd)}
+.stat small{display:block;font:600 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.note{padding:14px 16px;border-radius:var(--r);border:1px dashed var(--hair);color:var(--ink2);font-size:14.5px}
+.note b{color:var(--ink)}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.foot b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:12px 18px;border-radius:var(--r);background:var(--ink);color:var(--bg);font:600 14.5px var(--fb);z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 32px)}
+.essai{font:700 11px var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--ink2)}
+/* le sélecteur de thème : pour voir que l'artefact suit la Station */
+#thsw{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:999px;max-width:calc(100vw - 28px);overflow-x:auto}
+#thsw span{font:700 10.5px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);padding:0 6px;white-space:nowrap}
+#thsw button{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid transparent;cursor:pointer;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50%)}
+#thsw button.on{border-color:var(--ink);transform:scale(1.08)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v3 : lisibilité et confort */
+.muted,.small{font-weight:500}
+[data-th="neon"] body,[data-th="holo"] body{font-weight:600}
+.k{font-size:12.5px}
+.btn{min-height:44px}.btn.sm{min-height:36px}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+input[type=range]{accent-color:var(--acc);width:100%}
+#thsw{padding:5px 6px;gap:4px}#thsw button{width:24px;height:24px}#thsw span{display:none}
+#thsw .snd{width:30px;height:30px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--ink);font:700 12px var(--fb);cursor:pointer;display:grid;place-items:center}
+#thsw:hover span,#thsw:focus-within span{display:inline}
+#haut{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;padding:10px 14px;border-radius:999px;font:700 13px var(--fb);color:var(--ink);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+#haut.on{opacity:1;pointer-events:auto}
+.voix{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.voix .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--fd);background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.voix b{display:block;font:700 13px var(--fb);letter-spacing:.06em;color:var(--acc2)}
+.voix p{font-size:15.5px}
+
+/* sur téléphone, le sélecteur se replie : une seule pastille, qui s'ouvre au toucher, pour ne jamais cacher un bouton */
+@media (max-width:700px){#thsw:not(.open) button[data-k]:not(.on){display:none}#thsw:not(.open)>span{display:none}#thsw{opacity:.85}}
+
+/* v5 : le mode lisible (texte plus grand, plus de contraste, aucun décor qui bouge) */
+html.lisible{font-size:118%}
+html.lisible body{font-size:18px;line-height:1.6}
+html.lisible .k,html.lisible small,html.lisible .small,html.lisible .muted{font-size:max(14px,.9em)!important;letter-spacing:.04em}
+html.lisible #scene,html.lisible .cosmic{display:none!important}
+html.lisible *{animation-duration:0s!important;transition-duration:0s!important}
+html.lisible .muted,html.lisible small{color:var(--ink)!important;opacity:.85}
+html.lisible .btn,html.lisible button{min-height:44px}
+.snd.aa{font:800 13px var(--fb)}.snd.aa.on{background:var(--acc);color:var(--on)}
+/* le glossaire au toucher */
+.gl{border-bottom:1.5px dotted var(--acc2);cursor:help}
+.glb{position:absolute;z-index:120;max-width:min(320px,calc(100vw - 20px));padding:10px 12px;border-radius:var(--r);border:1px solid var(--acc2);background:var(--glass2);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.4);font:500 14.5px/1.45 var(--fb);color:var(--ink)}
+.glb b{display:block;color:var(--acc2);margin-bottom:2px}
+/* l'aide en trois étapes */
+.aide{padding:14px 16px;margin:0 0 16px;border-left:4px solid var(--acc)}
+.aide-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aide ol{margin:8px 0 0;padding-left:22px;display:grid;gap:4px;font-size:15.5px}
+/* plus jamais de texte minuscule */
+.k{font-size:max(12px,.78rem)}
+
+/* v11 : les boutons flottants du bas ne cachent plus la fin de la page */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+
+/* mode économe (vieux téléphones) : pas de flou de verre, des ombres simples, des animations courtes */
+.nx-lite *,.nx-lite *::before,.nx-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.nx-lite .glass{background:var(--glass2)!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* la performance : la bulle de Rei ou d'Inès, et le petit menu */
+.perfb{background:var(--bg)!important;position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;width:min(420px,calc(100vw - 24px));display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:14px;border-radius:var(--r);border:1px solid var(--acc);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.perfb img{width:56px;height:56px;image-rendering:pixelated;border-radius:6px;background:color-mix(in srgb,var(--acc) 20%,transparent)}.perfb b{color:var(--acc);font:700 13px var(--fb);letter-spacing:.14em;text-transform:uppercase}.perfb p{margin:4px 0 10px;font:500 15px/1.4 var(--fb);color:var(--ink)}
+.perfb .row{display:flex;gap:8px;flex-wrap:wrap}.perfb button{padding:9px 12px;border-radius:8px;border:1px solid var(--hair);background:none;color:var(--ink);font:700 14px var(--fb);cursor:pointer}.perfb .oui{background:var(--acc);color:var(--on);border-color:transparent}
+.perfm{background:var(--bg)!important;position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:96;width:min(300px,calc(100vw - 28px));padding:10px;border-radius:var(--r);display:flex;flex-direction:column;gap:4px;border:1px solid var(--hair)}
+.perfm>b{font:700 11px var(--fb);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);padding:4px 6px}
+.perfm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;text-align:left}.perfm button span{font:700 15px var(--fb)}.perfm button small{font:500 12.5px var(--fb);color:var(--ink2)}.perfm button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.perfbtn{display:grid!important;place-items:center}
+[data-perf="performance"] .glass{backdrop-filter:blur(var(--blur)) saturate(1.2)}
+
+/* le grain Nexus : un grain argentique fixe, des crochets aux coins des panneaux, des étiquettes techniques */
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-th="large"] body::after,[data-th="cozy"] body::after{mix-blend-mode:multiply;opacity:.14}
+.panel,.glass.pad,section.glass{--cr:color-mix(in srgb,var(--acc) 85%,transparent);background-image:linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr));background-size:28px 3px,3px 28px,28px 3px,3px 28px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.wrap>.top .k::before,.top>.k::before{content:"//\00a0";color:var(--acc);letter-spacing:0}
+h1 em{font-style:normal;color:var(--acc)}
+.nx-lite body::after{display:none}
+.panel,.glass.pad,section.glass{position:relative}
+.panel::before,.glass.pad::before,section.glass::before{content:"";position:absolute;right:14px;top:-1px;width:56px;height:4px;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 10px);opacity:.8;pointer-events:none}
+h1{letter-spacing:-.01em}.k{letter-spacing:.22em}
+
+/* la bulle de Rei, à la place des encarts d'aide */
+.reib{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:94;width:min(440px,calc(100vw - 24px));display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--acc);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:0 20px 40px rgba(0,0,0,.5);animation:reibIn .35s cubic-bezier(.2,.9,.3,1.2) both}
+.reib.part{animation:reibOut .25s ease forwards}@keyframes reibIn{from{opacity:0;transform:translate(-50%,24px)}}@keyframes reibOut{to{opacity:0;transform:translate(-50%,24px)}}
+.reib img{width:64px;height:64px;image-rendering:pixelated;background:color-mix(in srgb,var(--acc) 18%,transparent);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.reib .rh{display:flex;align-items:center;gap:8px}.reib .rh b{font:700 13px "Chakra Petch",var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}.reib .rh small{font:600 11px var(--fb);color:var(--ink2);letter-spacing:.1em}
+.reib .rx{margin-left:auto;width:28px;height:28px;border:0;background:none;color:var(--ink2);font-size:20px;cursor:pointer}
+.reib p{margin:4px 0 10px;font:500 15px/1.45 var(--fb);color:var(--ink)}.reib p strong{color:var(--ink)}
+.reib .rr{display:flex;gap:8px}.reib .rr button{padding:8px 14px;border:1px solid var(--hair);background:none;color:var(--ink);font:700 14px var(--fb);cursor:pointer}.reib .r1{background:var(--acc)!important;color:var(--on)!important;border-color:transparent!important}
+.voix .avi{width:52px;height:52px;border-radius:6px;image-rendering:pixelated;object-fit:cover;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+
+/* la passe Nexus : boutons découpés avec reflet, titres qui accrochent, entrées animées */
+.btn:not(.ghost){clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);position:relative;overflow:hidden;border-radius:0}
+.btn:not(.ghost)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .5s;pointer-events:none}
+.btn:not(.ghost):hover::after,.btn:not(.ghost):focus-visible::after{left:130%}
+.btn.ghost{border-radius:0;background-image:linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc));background-size:10px 2px,2px 10px,10px 2px,2px 10px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.seg button.on{clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);border-radius:0}
+.k::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;vertical-align:middle;background:var(--acc);transform:rotate(45deg) translateY(-1px)}
+.top>.k::before,.wrap>.top .k::before{display:none}
+h1 em{position:relative}
+:root:not([data-th="large"]):not([data-th="cozy"]) h1 em{animation:nxGlitch 7s steps(1) infinite}
+@keyframes nxGlitch{0%,93%,100%{text-shadow:var(--glow)}94%{text-shadow:-3px 0 0 rgba(255,40,90,.7),3px 0 0 var(--acc2)}95%{text-shadow:3px 0 0 rgba(255,40,90,.7),-3px 0 0 var(--acc2)}96%{text-shadow:none}}
+.nx-in{opacity:0;transform:translateY(14px)}.nx-in.vu{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.9,.3,1)}
+.nx-lite .nx-in,.lisible .nx-in{opacity:1!important;transform:none!important}
+.nx-lite h1 em{animation:none}
+
+/* Rei, toujours au même endroit */
+.reibtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:93;width:58px;height:58px;padding:0;border:2px solid var(--acc);background:var(--bg);cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.reibtn img{width:100%;height:100%;image-rendering:pixelated;display:block;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.reibtn .pt{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg);opacity:0}
+.reibtn.neuf .pt{opacity:1;animation:reiPt 1.4s ease-in-out infinite}@keyframes reiPt{50%{transform:scale(1.35)}}
+.reib{left:auto!important;right:max(12px,env(safe-area-inset-right,0px));transform:none!important;bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+@keyframes reibIn{from{opacity:0;transform:translateY(24px)}}@keyframes reibOut{to{opacity:0;transform:translateY(24px)}}
+.reib .rch{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}.reib .rch button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;border:1px solid var(--hair);background:none;color:var(--ink);text-align:left;cursor:pointer}.reib .rch button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.reib .rch b{font:700 14.5px var(--fb)}.reib .rch small{font:500 12.5px var(--fb);color:var(--ink2)}
+.reib .num{color:var(--ink2);font-size:12px}
+#haut{right:calc(84px + env(safe-area-inset-right,0px))!important}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:34px 0 18px}
+/* le cœur : la prochaine échéance */
+.next{display:grid;grid-template-columns:220px minmax(0,1fr);gap:26px;align-items:center;padding:26px;position:relative;overflow:hidden}
+@media (max-width:700px){.next{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:20px}}
+.next::before{content:"";position:absolute;inset:-40% -10% auto auto;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 22%,transparent),transparent 65%);pointer-events:none}
+.ring{position:relative;width:200px;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .bgc{stroke:var(--hair)}.ring .fg{stroke:var(--acc);stroke-linecap:round;filter:drop-shadow(0 0 6px var(--acc));transition:stroke-dashoffset 1s}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .c b{font:600 58px/1 var(--fd);color:var(--ink)}
+.ring .c span{font:700 11.5px var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--ink2)}
+.next h2{font-size:clamp(24px,3.6vw,36px)}
+.next .amt{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px}
+@media (max-width:700px){.next .amt{justify-content:center}}
+.next .acts{margin-top:18px}
+@media (max-width:700px){.next .acts{justify-content:center}}
+.shift{display:inline-flex;gap:6px;align-items:center;font:600 13.5px var(--fb);color:var(--acc2);margin-top:6px}
+/* le chemin : les échéances qui arrivent */
+.path{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
+.stop{flex:0 0 150px;scroll-snap-align:start;padding:14px;display:flex;flex-direction:column;gap:4px;position:relative}
+.stop .d{font:600 34px/1 var(--fd)}.stop .m{font:700 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.stop .p{font-size:13.5px;color:var(--ink2);margin-top:6px}
+.stop.first{border-color:var(--acc);box-shadow:var(--glow)}
+.stop.done{opacity:.5}.stop.done .d{text-decoration:line-through}
+.stop .tag{align-self:flex-start;margin-top:6px}
+/* l'almanach jusqu'en 2030 */
+.alm-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.years{display:flex;gap:6px;flex-wrap:wrap}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.mo{padding:12px 14px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 35%,transparent);display:flex;flex-direction:column;gap:6px;min-height:118px;cursor:pointer;transition:border-color .2s,transform .2s;text-align:left;color:var(--ink);font:inherit}
+.mo:hover{border-color:var(--acc);transform:translateY(-2px)}
+.mo .mn{font:700 12px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.mo .dd{font:600 26px/1 var(--fd)}
+.mo .what{font-size:13px;color:var(--ink2);line-height:1.35}
+.mo.none{cursor:default;opacity:.45}.mo.none:hover{transform:none;border-color:var(--hair)}
+.mo.past{opacity:.55}
+.mo.now{border-color:var(--acc);box-shadow:var(--glow)}
+.mo.ok .dd::after{content:" ✓";color:#3ddc84;font-size:18px}
+.mo .tag{align-self:flex-start}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0;background:var(--c)}
+/* l'argent */
+.lay{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
+.pad{padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpis .stat{padding:16px}
+.kpis .big{font-size:clamp(22px,3vw,32px);white-space:nowrap}
+.kpis .stat.keep{grid-column:1/-1;background:color-mix(in srgb,var(--acc) 14%,var(--glass2))}
+.list{display:flex;flex-direction:column}
+.li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)}
+.li .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);font:700 15px var(--fb)}
+.li b{font-weight:700}.li small{display:block;color:var(--ink2);font-size:13px}
+.li .v{font:600 18px var(--fd);white-space:nowrap}
+.addf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;align-items:end;padding:14px;border-radius:var(--r);border:1px dashed var(--hair);margin-top:12px}
+.split{display:flex;height:16px;border-radius:999px;overflow:hidden;gap:2px;margin:12px 0 10px}
+.split i{display:block;height:100%}
+.gauge{margin:16px 0}
+.gauge .lab{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;margin-bottom:7px}
+.gauge .bar{position:relative;height:12px;border-radius:999px;background:var(--hair)}
+.gauge .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--acc2)}
+.gauge .bar i.warn{background:#d9785a}.gauge .bar i.over{background:#e5484d}
+.gauge .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.gauge small{display:block;color:var(--ink2);font-size:13px;margin-top:6px}
+.alert{padding:14px 16px;border-radius:var(--r);border:1px solid var(--hair);border-left:4px solid var(--c,#3ddc84);background:var(--glass2);font-size:15px;margin-bottom:12px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;padding:16px}
+section{margin-top:30px}
+section>h2{margin-bottom:14px}
+a{color:var(--acc2)}
+@media (max-width:640px){.mo{min-height:92px;padding:10px}.mo .dd{font-size:21px}.mo .what{font-size:12px}}
+.vivre .sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin-top:12px;font-size:14px;color:var(--ink2)}.vivre .sl output{font-weight:700;color:var(--ink)}.vivre .sl input{grid-column:1/-1}
+.vv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.vv small{display:block;font-size:12px;color:var(--ink2)}.vv b{font:600 26px var(--fd)}
+.vbar{height:10px;border-radius:999px;background:var(--hair);overflow:hidden;margin:10px 0 8px}.vbar i{display:block;height:100%;border-radius:999px;transition:width .3s}
+
+.urs{margin-top:14px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--hair);display:flex;flex-direction:column;gap:8px}
+.uline{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:15px}
+.uline b{font:700 18px var(--fd)}
+.lr{width:100%;border-collapse:collapse;font-size:14.5px;min-width:560px}
+.lr th,.lr td{padding:8px;border-bottom:1px solid var(--hair);text-align:left}.lr th{font:700 11.5px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.lr td:last-child,.lr th:last-child{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+
+.pli{display:block;margin-top:16px}
+.pli>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px;font-size:18px}
+.pli>summary::after{content:"Ouvrir ▾";align-self:flex-start;margin-top:6px;font:700 13px var(--fb);color:var(--acc2)}
+.pli[open]>summary::after{content:"Replier ▴"}
+.pli[open]>summary{margin-bottom:12px}
+.phr{font:600 clamp(22px,3.4vw,32px)/1.3 var(--fd);margin:6px 0 22px;max-width:30ch;text-wrap:balance}.phr b{color:var(--acc)}
+
+/* v9 : les profils */
+.prof{margin:0 0 14px}
+.rei{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}
+.rav{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 20px var(--fd);background:color-mix(in srgb,var(--acc) 22%,transparent);border:1px solid color-mix(in srgb,var(--acc) 50%,transparent)}
+.rq{margin:4px 0 0;font:500 16.5px/1.5 var(--fb)}
+.pfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.pf{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 8px;padding:12px;border-radius:var(--r);border:1px solid var(--hair);cursor:pointer}
+.pf input{width:20px;height:20px;accent-color:var(--acc);grid-row:span 2}.pf b{font-size:16px}.pf span{grid-column:2;color:var(--ink2);font-size:14px}
+.pf:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.ptabs{display:flex;flex-wrap:wrap;margin:0 0 16px}
+.pane{display:flex;flex-direction:column;gap:14px}.pane[hidden]{display:none}
+.phr2{font:600 clamp(20px,3vw,28px)/1.3 var(--fd);margin:0 0 4px}
+.todo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:var(--r)}.todo p{margin:4px 0 0}
+.rangs{display:flex;flex-direction:column;gap:8px;margin-top:10px}.rang{display:grid;grid-template-columns:minmax(0,1fr) auto 190px;gap:10px;align-items:center}
+@media (max-width:600px){.rang{grid-template-columns:minmax(0,1fr) auto}.rang select{grid-column:1/-1}}
+.frise{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}.frise b{display:block}
+.j507{height:14px;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin:8px 0}.j507 i{display:block;height:100%;background:var(--acc);border-radius:999px}
+.cts{display:flex;flex-direction:column;gap:6px;margin:10px 0}.ct{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair)}
+/* v11 : le profil en amont, Rei puis Mina, les fiches modifiables, les tutos */
+.ob{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;overflow:auto}
+.ob-box{width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;border-radius:16px;display:flex;flex-direction:column;gap:12px}
+.obp{height:4px;border-radius:999px;background:var(--hair);overflow:hidden}.obp i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.pf2{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;border:2px solid var(--hair);background:none;color:var(--ink);text-align:left;cursor:pointer;font:500 14px/1.4 var(--fb)}
+.pf2 b{font:700 15.5px var(--fb)}.pf2 span{color:var(--ink2)}
+.pf2.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);box-shadow:var(--glow)}
+.pf2.non{border-color:var(--acc2);opacity:.8}
+.lienb{align-self:flex-start;border:0;background:none;color:var(--acc2);font:600 14px var(--fb);text-decoration:underline;cursor:pointer;padding:2px 0}
+.g2c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media (max-width:560px){.g2c{grid-template-columns:1fr}}
+.badge2{padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,transparent);border:1px solid var(--acc);font:700 13px var(--fb)}
+.ct2{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;padding:10px 12px;margin-top:6px;border-radius:10px;border:1px solid var(--hair);background:none;color:var(--ink);text-align:left;cursor:pointer;font:500 14px var(--fb)}
+.ct2:hover{border-color:var(--acc)}.ct2 small{display:block;color:var(--ink2);font-size:12.5px;margin-top:2px}.ct2.hors{opacity:.5}
+.tagp{font:700 11.5px var(--fb);padding:3px 8px;border-radius:999px;border:1px solid var(--hair);color:var(--ink2);white-space:nowrap}.tagp.ok{border-color:#3ddc84;color:#3ddc84}
+.copie{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px dashed var(--hair);font:700 15px var(--fb)}
+.tuto .tc{padding:18px;border-radius:14px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);animation:tci .3s ease}
+@keyframes tci{from{opacity:0;transform:translateX(16px)}}
+.tuto .tn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--on);font:800 15px var(--fb)}
+.tuto .tc h3{margin:10px 0 6px;font-size:21px}.tuto .tc p{margin:0;font-size:16.5px;line-height:1.6}
+.dots{display:flex;gap:6px}.dots i{flex:1;height:4px;border-radius:999px;background:var(--hair)}.dots i.ok{background:color-mix(in srgb,var(--acc) 50%,transparent)}.dots i.on{background:var(--acc)}
+.menu{position:fixed;z-index:99;display:flex;flex-direction:column;padding:6px;min-width:170px}.menu button{border:0;background:none;color:var(--ink);text-align:left;padding:10px 12px;border-radius:8px;font:600 14px var(--fb);cursor:pointer}.menu button:hover{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.pf2.avecpic{display:grid!important;grid-template-columns:64px minmax(0,1fr);column-gap:14px;align-items:center;text-align:left}.pf2.avecpic .pic{grid-row:1/4;width:64px;height:64px;display:grid;place-items:center;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}.pf2.avecpic .pic svg{width:42px;height:42px}.pf2.avecpic.on .pic{background:var(--acc);color:var(--on)}
+.rei+.rei{margin-top:10px}
+.ob-box{background:var(--bg)!important}
+</style>
+<div class="wrap">
+  <div class="top">
+    <div class="hero" style="padding:0">
+      <p class="k">Atelier · Organisation</p>
+      <h1>Tes <em>comptes</em>, sans y penser</h1>
+
+    </div>
+    <span class="essai">Essai · rien n'est gardé</span>
+  </div>
+
+  <section class="prof glass pad" id="prof"></section>
+  <div class="seg glass ptabs" id="ptabs"></div>
+  <div id="pane-tout" class="pane"></div>
+  <div id="pane-aa" class="pane" hidden></div>
+  <div id="pane-int" class="pane" hidden></div>
+  <div id="pane-micro" class="pane">
+  <p class="phr" id="phr" aria-live="polite"></p>
+
+  <details class="glass pad pli" id="regl"><summary><b>Tes réglages</b><span class="muted small" id="regl-r"></span></summary><div class="set" style="background:none;border:0;padding:12px 0 0">
+    <label class="f">Tu déclares<span class="seg glass" id="per"><button data-v="m">Chaque mois</button><button data-v="t">Chaque trimestre</button></span></label>
+    <label class="f">Ton activité<select class="in" id="act"><option value="vente">Vente (livres, tirages)</option><option value="bic">Prestations commerciales (BIC)</option><option value="bnc" selected>Prestations libérales (BNC)</option><option value="mixte">Vente et prestations</option></select></label>
+    <label class="f">Versement libératoire<select class="in" id="vl"><option value="0">Non</option><option value="1">Oui</option></select></label>
+  </div></details>
+
+  <section>
+    <div class="next panel" id="next"></div>
+  </section>
+
+  <section>
+    <h2>Les prochaines échéances</h2>
+    <div class="path" id="path"></div>
+  </section>
+
+  <details class="glass pad pli"><summary><b>L'almanach Urssaf, jusqu'en 2030</b><span class="muted small">Toutes les dates, mois par mois</span></summary>
+<div class="alm-h"><div><h2>L'almanach Urssaf</h2><p class="muted small" style="margin-top:4px">Touche un mois pour voir ce qu'il faut déclarer, ou le cocher une fois fait.</p></div><div class="years" id="years"></div></div>
+    <div class="months" id="months"></div>
+    <div class="legend"><span><i style="--c:var(--acc)"></i>Déclarer et payer le chiffre d'affaires</span><span><i style="--c:#d9785a"></i>Reportée au jour ouvré</span><span><i style="--c:var(--acc2)"></i>CFE (impôt local), 15 décembre</span></div>
+  </details>
+
+  <details class="glass pad pli"><summary><b>Le livre des recettes</b><span class="muted small">Obligatoire : chaque encaissement noté (la Station le tient pour toi)</span></summary><div class="row" style="justify-content:space-between"><div><h2 hidden>Le livre des recettes</h2><p class="muted small" style="margin-top:4px">Obligatoire en micro-entreprise : chaque encaissement, avec sa date, sa nature et son mode de paiement. La Station le tient pour toi.</p></div></div><div id="livre" style="margin-top:12px"></div></details>
+  <section class="lay">
+    <div>
+      <div id="alerts"></div>
+      <div class="panel pad">
+        <h2>Ce qui est rentré</h2>
+        <div class="split" id="split"></div>
+        <div class="legend" id="legend" style="margin:0 0 6px"></div>
+        <div class="list" id="rec"></div>
+        <button class="btn ghost sm" id="more" style="margin-top:12px"></button>
+        <form class="addf" id="addf">
+          <label class="f">Montant<input class="in" type="number" min="1" id="a-v" placeholder="120"></label>
+          <label class="f">D'où<select class="in" id="a-s"></select></label>
+          <label class="f">Type<select class="in" id="a-c"><option value="vente">Vente</option><option value="bnc">Prestation</option></select></label>
+          <button class="btn sm">Ajouter</button>
+        </form>
+      </div>
+    </div>
+    <div>
+      <div class="kpis">
+        <div class="panel stat"><small>Encaissé en <span class="yy"></span></small><b class="big" id="k-ca"></b></div>
+        <div class="panel stat"><small>Cotisations</small><b class="big" id="k-cot"></b></div>
+        <div class="panel stat"><small>Impôt libératoire</small><b class="big" id="k-imp"></b></div>
+        <div class="panel stat"><small>Mis de côté conseillé</small><b class="big" id="k-side"></b></div>
+        <div class="panel stat keep"><small>Il te reste vraiment</small><b class="big" id="k-net"></b></div>
+      </div>
+      <div class="panel pad" style="margin-top:12px"><h3>Les seuils</h3><div id="gauges"></div></div>
+      <div class="panel pad vivre" style="margin-top:12px"><h3>Et pour vivre ?</h3><p class="muted small">D'après ce qui est vraiment rentré, en moyenne par mois.</p>
+        <label class="sl">Loyer, charges comprises <output id="v-lo"></output><input type="range" id="v-loyer" min="0" max="2000" step="10" value="750"></label>
+        <label class="sl">Le reste de ta vie (courses, transports, téléphone…) <output id="v-au"></output><input type="range" id="v-autres" min="0" max="2500" step="10" value="700"></label>
+        <div class="vv"><div><small>Il te reste par mois</small><b id="v-reste"></b></div><div><small>Ta vie coûte</small><b id="v-vie"></b></div></div>
+        <div class="vbar"><i id="v-bar"></i></div><p id="v-phr" class="small"></p></div>
+    </div>
+  </section>
+
+  </div>
+  <p class="note microonly" style="margin-top:24px">
+    <b>D'où viennent ces dates.</b> Déclaration mensuelle : avant la fin du mois suivant. Trimestrielle : 30 avril, 31 juillet, 31 octobre et 31 janvier. Quand la date tombe un samedi, un dimanche ou un jour férié, elle passe au jour ouvré suivant. <b>Exception connue :</b> le samedi 31 octobre 2026, l'Urssaf a annoncé que l'échéance ne serait pas reportée (<a href="https://entreprendre.service-public.gouv.fr/actualites/A19087" target="_blank" rel="noopener">service-public.fr</a>). L'Urssaf peut en décider d'autres : ton espace <a href="https://www.autoentrepreneur.urssaf.fr" target="_blank" rel="noopener">autoentrepreneur.urssaf.fr</a> fait foi.
+    <b>Les taux 2026</b>, en vigueur depuis le 1<sup>er</sup> janvier 2026 : cotisations 12,3 % (vente), 21,2 % (prestations commerciales), 25,6 % (prestations libérales), plus la formation professionnelle. Sources : <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F36232" target="_blank" rel="noopener">Service-public.fr</a> et la <a href="https://legislation.lassuranceretraite.fr/Pdf/circulaire_cnav_2025_23_10112025.pdf" target="_blank" rel="noopener">circulaire Cnav 2025-23</a>, vérifiées le 9 décembre 2026. Ce sont des estimations : le montant exact est celui que calcule l'Urssaf, et la Station ne remplace pas un comptable.
+  </p>
+  <p class="foot microonly"><b>Encaissé, pas facturé.</b> On déclare ce qui est vraiment arrivé sur le compte. Les commandes comptent donc à la livraison, quand le solde arrive sur ton compte Stripe.</p>
+</div>
+
+<script src="../_nx/pont.js"></script><script>
+// Base des essais v2 : le thème de la Station (sélecteur en bas à gauche) et un décor vivant derrière.
+(() => {
+  const TH = [
+    ["neon", "Ville néon", "#04060d", "#3f86ff"], ["lanterne", "Lanterne", "#231a13", "#e2a45c"], ["large", "Grand Large", "#bfe3f2", "#cf4f36"],
+    ["akatsuki", "Akatsuki", "#08070a", "#c0302f"], ["cozy", "Cozy", "#fbefdc", "#d9785a"], ["holo", "Holo", "#020b0c", "#2ff0c8"], ["hotaru", "Hotaru", "#030906", "#3ddc84"],
+  ];
+  let cur = "neon"; try { cur = localStorage.getItem("nx-essai-th") || window.NX_TH_DEFAULT || "neon"; } catch (_) { cur = window.NX_TH_DEFAULT || "neon"; }
+  const set = (k) => { cur = k; document.documentElement.setAttribute("data-th", k); try { localStorage.setItem("nx-essai-th", k); } catch (_) { /* rien */ } sw.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === k)); lab.textContent = "Thème · " + TH.find((t) => t[0] === k)[1]; window.dispatchEvent(new CustomEvent("nx-theme", { detail: k })); };
+  const scene = document.createElement("div"); scene.id = "scene"; const cv = document.createElement("canvas"); scene.append(cv); document.body.prepend(scene);
+  const sw = document.createElement("div"); sw.id = "thsw"; sw.className = "glass"; const lab = document.createElement("span"); sw.append(lab);
+  TH.forEach(([k, n, a, b]) => { const bt = document.createElement("button"); bt.dataset.k = k; bt.title = n; bt.setAttribute("aria-label", "Thème " + n); bt.style.setProperty("--a", a); bt.style.setProperty("--b", b); bt.onclick = () => { if (innerWidth < 700 && !sw.classList.contains("open")) { sw.classList.add("open"); return; } set(k); sw.classList.remove("open"); }; sw.append(bt); });
+  document.body.append(sw);
+  // le décor : pluie (néon), braises (lanterne), nuages (grand large), cendres rouges (akatsuki), poussière dorée (cozy), lignes de scan (holo), lucioles (hotaru)
+  // la performance, comme sur un PC : Fluide, Équilibré, Économe. Si ça rame, Rei (ou Inès côté visiteur) le propose ; rien ne bascule en silence.
+  const nav = navigator, lent = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 3 || !!nav.connection?.saveData;
+  let perf = "auto"; try { perf = localStorage.getItem("nx-perf") || "auto"; if (perf === "fluide") perf = "performance"; } catch (_) { /* rien */ }
+  let lite = perf === "econome" || (perf === "auto" && lent); const litePose = (v) => { lite = v; window.NX_LITE = v; document.documentElement.classList.toggle("nx-lite", v); document.documentElement.dataset.perf = perf; };
+  litePose(lite);
+  window.nxPerf = (m) => { perf = m; try { localStorage.setItem("nx-perf", m); } catch (_) { /* rien */ } litePose(m === "econome" || (m === "equilibre" && lent)); fit(); };
+  const VISAGE = {"rei":"/portraits/equipe/rei/neutre.png","mina":"/portraits/equipe/mina/neutre.png","ines":"/portraits/equipe/ines/neutre.png","elise":"/portraits/equipe/elise/neutre.png","sayuri":"/portraits/equipe/sayuri/neutre.png"}; window.NX_VISAGE = VISAGE;
+  const propose = window.__nxPropose = () => { try { if (sessionStorage.getItem("nx-perf-non") || perf === "econome") return; } catch (_) { /* rien */ } const qui = window.NX_GUIDE === "ines" ? ["ines", "Inès"] : ["rei", "Rei"];
+    const b = document.createElement("div"); b.className = "perfb"; b.setAttribute("role", "dialog"); b.innerHTML = `<img src="${VISAGE[qui[0]]}" alt=""><div><b>${qui[1]}</b><p>${qui[0] === "rei" ? "J'ai observé ton appareil quelques secondes : il peine ici. Je passe l'affichage en Économe ? Tout reste là, juste plus léger." : "J'ai regardé : la Station rame un peu sur ton appareil. Je te mets l'affichage Économe ? Tu ne perds rien."}</p><div class="row"><button class="oui">Oui, Économe</button><button class="non">Garder comme ça</button></div></div>`;
+    b.querySelector(".oui").onclick = () => { window.nxPerf("econome"); b.remove(); window.toast?.("Mode économe. Tu peux le changer dans Paramètres (la jauge, en bas)."); };
+    b.querySelector(".non").onclick = () => { try { sessionStorage.setItem("nx-perf-non", "1"); } catch (_) { /* rien */ } b.remove(); }; document.body.append(b); };
+  const g = cv.getContext("2d"); let W = 0, H = 0, P = [];
+  const fit = () => { const d = lite ? 1 : Math.min(2, window.devicePixelRatio || 1); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d; seed(); };
+  function seed() { const n = { neon: 120, lanterne: 40, large: 7, akatsuki: 60, cozy: 30, holo: 26, hotaru: 46 }[cur] || 40; P = Array.from({ length: lite ? Math.ceil(n / 2) : n }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.3 + Math.random(), s: Math.random(), p: Math.random() * 6.28 })); }
+  window.addEventListener("resize", fit); window.addEventListener("nx-theme", seed);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let der = 0, n0 = 0, t0 = 0, mesure = true; const fen = []; // l'analyse : six fenêtres de 4 s ; il faut deux fenêtres lentes, pas un seul creux, pour qu'elle propose
+  function frame(t) {
+    if (document.hidden) { t0 = 0; n0 = 0; requestAnimationFrame(frame); return; }
+    if (mesure) { if (!t0) t0 = t; n0++; if (t - t0 > 4000) { const ips = n0 / ((t - t0) / 1000); fen.push(ips); n0 = 0; t0 = t; const lents = fen.filter((v) => v < 40).length; if (lents >= 2 && !lite && perf !== "performance") { mesure = false; propose(); } if (fen.length >= 6) mesure = false; } }
+    if (lite && t - der < 32) { if (!reduce) requestAnimationFrame(frame); return; } der = t;
+    g.clearRect(0, 0, W, H); const d = W / innerWidth;
+    P.forEach((q) => {
+      if (cur === "neon") { g.strokeStyle = `rgba(150,200,255,${0.12 + q.s * 0.2})`; g.lineWidth = d; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - 3 * d, q.y + 18 * d * (0.6 + q.s)); g.stroke(); q.y += (9 + q.v * 6) * d; q.x -= 1.2 * d; if (q.y > H) { q.y = -20; q.x = Math.random() * W * 1.1; } }
+      else if (cur === "lanterne" || cur === "akatsuki") { const c = cur === "lanterne" ? "255,180,100" : "230,70,60"; g.fillStyle = `rgba(${c},${0.25 + 0.5 * Math.abs(Math.sin(t / 900 + q.p))})`; g.beginPath(); g.arc(q.x, q.y, (1 + q.s * 2) * d, 0, 7); g.fill(); q.y -= (0.4 + q.v * 0.6) * d; q.x += Math.sin(t / 1400 + q.p) * 0.4 * d; if (q.y < -10) { q.y = H + 10; q.x = Math.random() * W; } }
+      else if (cur === "large") { g.fillStyle = "rgba(255,255,255,.55)"; const w = (140 + q.s * 220) * d; g.beginPath(); g.ellipse(q.x, q.y * 0.45, w, w * 0.22, 0, 0, 7); g.fill(); q.x += (0.15 + q.v * 0.15) * d; if (q.x - w > W) q.x = -w; }
+      else if (cur === "cozy") { g.fillStyle = `rgba(217,140,90,${0.15 + 0.3 * Math.abs(Math.sin(t / 1600 + q.p))})`; g.beginPath(); g.arc(q.x, q.y, (1.5 + q.s * 2.5) * d, 0, 7); g.fill(); q.y += 0.2 * d; q.x += Math.sin(t / 2000 + q.p) * 0.3 * d; if (q.y > H) q.y = -5; }
+      else if (cur === "holo") { g.fillStyle = `rgba(47,240,200,${0.05 + q.s * 0.08})`; g.fillRect(0, q.y, W, 1.2 * d); q.y += (0.5 + q.v) * d; if (q.y > H) q.y = 0; }
+      else if (cur === "hotaru") { const a = 0.2 + 0.8 * Math.max(0, Math.sin(t / 700 + q.p)); g.fillStyle = `rgba(180,255,150,${a})`; g.shadowColor = "rgba(160,255,140,.9)"; g.shadowBlur = 12 * d; g.beginPath(); g.arc(q.x, q.y, 1.8 * d, 0, 7); g.fill(); g.shadowBlur = 0; q.x += Math.cos(t / 1500 + q.p) * 0.5 * d; q.y += Math.sin(t / 1700 + q.p) * 0.4 * d; }
+    });
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  fit(); set(cur); requestAnimationFrame(frame);
+  // petits outils communs
+  window.$ = (s, r = document) => r.querySelector(s);
+  window.$$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // v11 : append sans null (un « null » ne s'affiche plus jamais)
+  { const ap = Element.prototype.append, pp = Element.prototype.prepend; Element.prototype.append = function (...a) { return ap.apply(this, a.filter((x) => x != null && x !== false)); }; Element.prototype.prepend = function (...a) { return pp.apply(this, a.filter((x) => x != null && x !== false)); }; }
+  window.el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (n === "on") for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (n === "style") e.style.cssText = v; else if (n === "html") e.innerHTML = v; else if (n in e && n !== "list") e[n] = v; else e.setAttribute(n, v); } k.flat().forEach((c) => c != null && c !== false && e.append(c.nodeType ? c : document.createTextNode(c))); return e; };
+  window.toast = (m) => { const t = el("div", { className: "toast" }, m); document.body.append(t); setTimeout(() => t.remove(), 2400); };
+
+  // v3 : un son discret à chaque clic (synthétisé, aucun fichier), coupable ; « Revenir au début » ; la voix de l'Équipe
+  let ac = null, muet = false; try { muet = localStorage.getItem("nx-essai-muet") === "1"; } catch (_) { /* rien */ }
+  const tic = (f = 660, d = 0.05, v = 0.05) => { if (muet) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); const o = ac.createOscillator(), gn = ac.createGain(); o.type = "triangle"; o.frequency.value = f; gn.gain.setValueAtTime(v, ac.currentTime); gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d); o.connect(gn).connect(ac.destination); o.start(); o.stop(ac.currentTime + d + 0.02); } catch (_) { /* rien */ } };
+  window.tic = tic; window.ding = () => { tic(784, 0.09, 0.05); setTimeout(() => tic(1046, 0.14, 0.045), 90); };
+  document.addEventListener("click", (e) => { const b = e.target.closest("button,a,.chip,[role=button],summary,label.pick"); if (b && !b.closest("#thsw")) tic(b.classList.contains("btn") && !b.classList.contains("ghost") ? 720 : 560); }, true);
+  document.addEventListener("change", (e) => { if (e.target.matches("select,input[type=checkbox],input[type=radio]")) tic(500); }, true);
+  let lastR = 0; document.addEventListener("input", (e) => { if (e.target.matches("input[type=range]") && performance.now() - lastR > 70) { lastR = performance.now(); tic(380 + (e.target.value - e.target.min) / ((e.target.max - e.target.min) || 1) * 500, 0.03, 0.025); } }, true);
+  const snd = document.createElement("button"); snd.className = "snd"; snd.setAttribute("aria-label", "Couper ou remettre le son"); const maj = () => { snd.textContent = muet ? "♪̸" : "♪"; snd.title = muet ? "Son coupé" : "Son actif"; }; maj();
+  snd.onclick = () => { muet = !muet; try { localStorage.setItem("nx-essai-muet", muet ? "1" : "0"); } catch (_) { /* rien */ } maj(); if (!muet) tic(660); }; sw.prepend(snd);
+  const pb = document.createElement("button"); pb.className = "snd perfbtn"; pb.title = "Paramètres · Performance, Équilibré, Économe"; pb.setAttribute("aria-label", "Paramètres d'affichage : Performance, Équilibré ou Économe"); pb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/></svg>';
+  pb.onclick = (e) => { e.stopPropagation(); document.querySelector(".perfm")?.remove(); const M = document.createElement("div"); M.className = "perfm"; M.setAttribute("role", "menu"); M.innerHTML = '<b>Paramètres · Affichage</b>' + [["performance", "Performance", "Tout, à fond : effets, particules, flous"], ["equilibre", "Équilibré", "S'adapte à ton appareil"], ["econome", "Économe", "Plus léger : pour un vieux téléphone ou la batterie"]].map(([k, n, d]) => `<button data-k="${k}" class="${(perf === "auto" ? "equilibre" : perf) === k ? "on" : ""}"><span>${n}</span><small>${d}</small></button>`).join("");
+    M.querySelectorAll("button").forEach((x) => (x.onclick = () => { window.nxPerf(x.dataset.k); M.remove(); window.toast?.("Affichage : " + x.querySelector("span").textContent); })); document.body.append(M); setTimeout(() => addEventListener("click", function f(ev) { if (!M.contains(ev.target)) { M.remove(); removeEventListener("click", f); } }), 0); };
+  sw.prepend(pb);
+  const haut = document.createElement("button"); haut.id = "haut"; haut.className = "glass"; haut.textContent = "↑ Revenir au début"; haut.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.append(haut);
+  addEventListener("scroll", () => haut.classList.toggle("on", scrollY > innerHeight * 1.2), { passive: true });
+  window.voix = (qui, texte, role = "") => el("div", { className: "voix glass" }, VISAGE[qui.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")] ? el("img", { className: "av avi", src: VISAGE[qui.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")], alt: "" }) : el("span", { className: "av", "aria-hidden": "true" }, qui[0]), el("div", {}, el("b", {}, qui + (role ? " · " + role : "")), el("p", {}, texte)));
+  window.eur = (n, d) => Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: d ?? (n % 1 ? 2 : 0), maximumFractionDigits: 2 });
+
+  // v5 (test des trois artistes) — pour Jeanne, 71 ans : un mode lisible, un glossaire au toucher, et l'aide en trois étapes
+  let lis = false; try { lis = localStorage.getItem("nx-essai-lisible") === "1"; } catch (_) { /* rien */ }
+  const aa = document.createElement("button"); aa.className = "snd aa"; aa.textContent = "Aa"; aa.title = "Texte plus grand, sans animation"; aa.setAttribute("aria-label", "Mode lisible : texte plus grand, sans animation");
+  const majL = () => { document.documentElement.classList.toggle("lisible", lis); aa.classList.toggle("on", lis); aa.setAttribute("aria-pressed", lis); };
+  aa.onclick = () => { lis = !lis; try { localStorage.setItem("nx-essai-lisible", lis ? "1" : "0"); } catch (_) { /* rien */ } majL(); window.toast?.(lis ? "Texte plus grand, animations coupées" : "Affichage normal"); }; sw.prepend(aa); majL();
+  const GLOSS = { "Urssaf": "L'organisme à qui tu déclares ce que tu as gagné, pour payer tes cotisations (retraite, santé).", "BNC": "Bénéfices non commerciaux : la case des artistes et auteurs qui vendent leur travail intellectuel.", "BIC": "Bénéfices industriels et commerciaux : la case quand tu vends des objets ou des services.", "CFE": "Cotisation foncière des entreprises : un petit impôt local payé une fois par an, en décembre.", "Stripe": "Le service qui encaisse les paiements par carte, en toute sécurité.", "SumUp": "Un petit lecteur de carte bancaire pour encaisser sur un salon.", "RSS": "Une adresse qui permet d'écouter un podcast dans n'importe quelle appli.", "CC BY": "Une licence libre : on peut réutiliser l'œuvre en citant son auteur.", "A4": "Le format d'une feuille d'imprimante : 21 × 29,7 cm.", "Figure 10": "Un format de toile standard en France : 46 × 55 cm.", "passe-partout": "Le carton blanc entre le cadre et l'image, qui lui donne de l'air.", "commission": "La petite part que garde la Station sur une vente : 12 %.", "artefact": "Un outil qu'on ajoute à sa Station, comme une appli.", "versement libératoire": "Payer l'impôt sur le revenu en même temps que l'Urssaf, chaque mois ou trimestre.", "fond de caisse": "La monnaie que tu emportes pour pouvoir rendre la monnaie dès le premier client." };
+  const RX = new RegExp("\\b(" + Object.keys(GLOSS).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b");
+  const glossaire = () => { const W = document.querySelector("body > .wrap") || document.querySelector(".wrap"); if (!W) return; const tw = document.createTreeWalker(W, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!n.parentElement || n.parentElement.closest("button,a,input,select,textarea,option,svg,script,style,.gl,h1,label,[contenteditable]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) }); const L = []; let n; while ((n = tw.nextNode())) L.push(n);
+    L.forEach((t) => { const m = t.textContent.match(RX); const pd = t.parentElement && getComputedStyle(t.parentElement).display; if (pd === "grid" || pd === "flex" || pd === "inline-grid" || pd === "inline-flex") return; if (!m || document.querySelector(`.gl[data-k="${m[1]}"]`)) return; const i = m.index, sp = document.createElement("span"); sp.className = "gl"; sp.tabIndex = 0; sp.textContent = m[1]; sp.dataset.def = GLOSS[m[1]]; sp.dataset.k = m[1]; const r = t.splitText(i); r.textContent = r.textContent.slice(m[1].length); t.parentNode.insertBefore(sp, r); }); };
+  let gT = 0; new MutationObserver(() => { clearTimeout(gT); gT = setTimeout(glossaire, 400); }).observe(document.body, { childList: true, subtree: true }); setTimeout(glossaire, 600);
+  let bulle = null; const ferme = () => { bulle?.remove(); bulle = null; };
+  document.addEventListener("click", (e) => { const g = e.target.closest(".gl"); ferme(); if (!g) return; e.preventDefault(); const r = g.getBoundingClientRect(); bulle = el("div", { className: "glb", role: "tooltip" }, el("b", {}, g.textContent), g.dataset.def); document.body.append(bulle); const w = bulle.offsetWidth; bulle.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + "px"; bulle.style.top = (r.bottom + 8 + scrollY) + "px"; }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") ferme(); if (e.key === "Enter" && e.target.classList?.contains("gl")) e.target.click(); });
+  // l'Équipe : la fille de la section (Rei à l'Atelier, Mina aux comptes et au voyage, Inès pour les visiteurs) est toujours au même endroit, en bas à droite.
+  // Sa façon de venir est un réglage général : demandé une fois (dans la Station, par Mina à l'arrivée), il vaut pour toutes les filles.
+  const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
+  let AIDE = null; const pageId = "nx-aide-" + location.pathname.split("/").slice(-2, -1)[0] + document.title;
+  const heure = new Date().getHours(), revient = !!LS("nx-rei-vu");
+  const QUI = () => window.NX_GUIDE || "rei", NOM = { rei: "Rei", mina: "Mina", ines: "Inès", elise: "Élise", sayuri: "Sayuri" }, ROLE = { rei: "de l'Atelier", mina: "l'hôtesse de la Station", ines: "à l'accueil", elise: "au labo", sayuri: "à la sécurité" };
+  const SALUT_REI = revient ? (heure < 6 ? ["Encore debout ? Moi aussi. Je suis là si tu as besoin.", "La Station dort, pas toi. On fait quoi ?"] : heure < 12 ? ["Re-bonjour ! J'ai rangé l'Atelier pendant ton absence.", "Te revoilà. Le café est encore chaud, enfin presque."] : heure < 18 ? ["Bon retour ! Je t'ai gardé ta place.", "Tiens, te revoilà. Je testais un truc, rien de grave."] : ["Bonsoir ! On termine la journée ensemble ?", "Te revoilà. La lumière de l'Atelier est plus douce le soir, tu as vu ?"])
+    : (heure < 6 ? ["Oh, une visite à cette heure-ci ! Je suis Rei, je tiens l'Atelier."] : heure < 12 ? ["Bonjour ! Moi, c'est Rei. C'est moi qui installe tout ici, dans l'Atelier."] : heure < 18 ? ["Salut ! Je suis Rei. Si un truc te bloque, c'est moi qu'il faut appeler."] : ["Bonsoir ! Je suis Rei, de l'Atelier. Tu tombes bien, je finissais une installation."]);
+  const salut = () => { if (QUI() === "rei") return SALUT_REI[Math.floor(Math.random() * SALUT_REI.length)]; const n = NOM[QUI()], r = ROLE[QUI()]; return revient ? (heure < 12 ? "Bonjour ! Contente de te revoir." : heure < 18 ? "Te revoilà ! Je m'occupe de tout ici, tu sais où me trouver." : "Bonsoir ! On s'occupe de ça ensemble ?") : `${heure < 18 ? "Bonjour" : "Bonsoir"} ! Je suis ${n}, ${r}. C'est moi qui m'occupe de cette partie.`; };
+  const reiBtn = el("button", { className: "reibtn", "aria-label": "Parler à l'Équipe" }, el("img", { src: VISAGE.rei, alt: "" }), el("i", { className: "pt" }));
+  const majVisage = () => { reiBtn.querySelector("img").src = VISAGE[QUI()] || VISAGE.rei; reiBtn.title = NOM[QUI()]; reiBtn.setAttribute("aria-label", "Parler à " + NOM[QUI()]); };
+  document.body.append(reiBtn); setTimeout(majVisage, 0);
+  const reiDit = (contenu) => { document.querySelector(".reib")?.remove(); const B = el("div", { className: "reib", role: "dialog", "aria-label": "Rei" }); const ferme = () => { B.classList.add("part"); setTimeout(() => B.remove(), 250); };
+    B.append(el("img", { src: VISAGE[QUI()] || VISAGE.rei, alt: "" }), el("div", { className: "rb" }, el("div", { className: "rh" }, el("b", {}, NOM[QUI()]), el("button", { className: "rx", "aria-label": "Fermer", on: { click: ferme } }, "×")), ...contenu(ferme))); document.body.append(B); return B; };
+  const etapes = (ferme) => { let i = 0; const box = el("div", {}); const rend = () => { box.innerHTML = ""; const E = AIDE[1], der = i >= E.length - 1; box.append(el("p", {}, i === 0 ? el("strong", {}, AIDE[0] + ". ") : null, E[i], el("small", { className: "num" }, ` ${i + 1}/${E.length}`)), el("div", { className: "rr" }, i > 0 ? el("button", { className: "r2", on: { click: () => { i--; rend(); } } }, "←") : null, el("button", { className: "r1", on: { click: () => { if (der) { LS(pageId, "1"); ferme(); } else { i++; window.tic?.(700, .03); rend(); } } } }, der ? "Compris" : "Suivant →"))); }; rend(); return box; };
+  const reglages = (ferme) => [el("p", {}, "Sur une nouvelle page, on vient t'expliquer ? (Pour toute l'Équipe.)"), el("div", { className: "rch" }, ...[["vient", "Oui", "à chaque nouvelle page"], ["peu", "Oui, en bref", "une phrase, pas plus"], ["appelle", "Non", "je vous appelle si besoin"]].map(([k, n, d]) => el("button", { className: LS("nx-rei") === k ? "on" : "", on: { click: () => { LS("nx-rei", k); ferme(); window.toast?.(k === "vient" ? "On viendra t'expliquer chaque nouvelle page." : k === "appelle" ? "On attend que tu nous appelles." : "On viendra, mais en une phrase."); } } }, el("b", {}, n), el("small", {}, d))))];
+  const menuRei = () => { majVisage(); LS("nx-rei-vu", "1"); reiBtn.classList.remove("neuf"); reiDit((ferme) => { const sal = salut(); if (!LS("nx-rei")) return [el("p", {}, sal), ...reglages(ferme)];
+    return [el("p", {}, LS("nx-rei") === "peu" ? "Oui ?" : sal), el("div", { className: "rch" }, AIDE ? el("button", { on: { click: () => { ferme(); setTimeout(() => reiDit(etapes), 260); } } }, el("b", {}, "Comment ça marche ici ?"), el("small", {}, AIDE[0])) : null,
+      el("button", { on: { click: () => window.toast?.("Le guide complet de cet outil : Élise l'a écrit et nous l'a confié. Dans la Station, il s'ouvre ici.") } }, el("b", {}, "Le guide d'Élise"), el("small", {}, "tout sur cet outil, étape par étape")),
+      el("button", { on: { click: () => { ferme(); setTimeout(() => reiDit(reglages), 260); } } }, el("b", {}, "Comment on vient"), el("small", {}, ({ vient: "d'elles-mêmes", appelle: "quand je vous appelle", peu: "en parlant peu" }[LS("nx-rei")] || "") + " · pour toute l'Équipe")))]; }); };
+  reiBtn.onclick = menuRei;
+  window.aide = (titre, et) => { majVisage(); AIDE = [titre, et]; const vu = LS(pageId) === "1", mode = LS("nx-rei");
+    if (!mode) { reiBtn.classList.add("neuf"); setTimeout(menuRei, 900); return; } // la toute première fois : elle se présente et demande comment on la préfère
+    if (mode === "vient" && !vu) setTimeout(() => reiDit(etapes), 700); else if (!vu) reiBtn.classList.add("neuf"); };
+  // les entrées : les panneaux montent doucement quand ils arrivent à l'écran (pas en mode économe)
+  try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { const io = new IntersectionObserver((L) => L.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("vu"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" }); let n = 0; const arme = () => { document.querySelectorAll(".panel:not(.nx-o),section.glass:not(.nx-o),.glass.pad:not(.nx-o)").forEach((x) => { x.classList.add("nx-o"); if (x.getBoundingClientRect().top > innerHeight) { x.classList.add("nx-in"); x.style.transitionDelay = (n++ % 3) * 60 + "ms"; io.observe(x); } }); }; arme(); let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(arme, 300); }).observe(document.body, { childList: true, subtree: true }); } } catch (_) { /* rien */ }
+})();
+
+(() => {
+const Mn = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const Ms = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const J = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const R = { vente: { cot: 12.3, cfp: 0.1, vl: 1, plaf: 203100, tva: 85000, tvaM: 93500 }, bic: { cot: 21.2, cfp: 0.1, vl: 1.7, plaf: 83600, tva: 37500, tvaM: 41250 }, bnc: { cot: 25.6, cfp: 0.2, vl: 2.2, plaf: 83600, tva: 37500, tvaM: 41250 } };
+const SRC = { station: ["Ventes de la Station", "var(--acc)", "S"], soutiens: ["Soutiens", "var(--acc2)", "♥"], commandes: ["Commandes", "#d9785a", "C"], stand: ["Salons", "#3ddc84", "★"], autre: ["Autre", "var(--ink2)", "+"] };
+const NOW = new Date(); NOW.setHours(0, 0, 0, 0);
+const Y = NOW.getFullYear();
+const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fd = (d, y) => `${J[d.getDay()]} ${d.getDate()} ${Mn[d.getMonth()]}${y ? " " + d.getFullYear() : ""}`;
+
+// --- les jours fériés (France métropolitaine) ---
+function paques(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); }
+const FER = {}; function feries(y) { if (FER[y]) return FER[y]; const p = paques(y), add = (n) => key(new Date(y, p.getMonth(), p.getDate() + n));
+  const s = new Set([`${y}-01-01`, add(1), `${y}-05-01`, `${y}-05-08`, add(39), add(50), `${y}-07-14`, `${y}-08-15`, `${y}-11-01`, `${y}-11-11`, `${y}-12-25`]); return (FER[y] = s); }
+const ouvre = (d) => d.getDay() !== 0 && d.getDay() !== 6 && !feries(d.getFullYear()).has(key(d));
+// les échéances que l'Urssaf a choisi de ne pas reporter
+const PAS_REPORT = { "2026-10-31": "L'Urssaf a annoncé que cette échéance restait au samedi." };
+function report(d) { if (PAS_REPORT[key(d)]) return { d, why: PAS_REPORT[key(d)] }; const r = new Date(d); while (!ouvre(r)) r.setDate(r.getDate() + 1); return { d: r, from: +r !== +d ? d : null }; }
+
+// --- toutes les échéances, de 2026 à 2030 ---
+function echeances(per) { const out = [];
+  for (let y = 2026; y <= 2030; y++) for (let m = 0; m < 12; m++) {
+    if (per === "m") { const pm = m === 0 ? 11 : m - 1, py = m === 0 ? y - 1 : y; const base = new Date(y, m + 1, 0); out.push({ kind: "ca", base, ...report(base), label: `${Mn[pm]} ${py}`, m0: pm, m1: pm, py }); }
+    else if ([0, 3, 6, 9].includes(m)) { const q = m === 0 ? 4 : m / 3, py = m === 0 ? y - 1 : y; const base = new Date(y, m + 1, 0); out.push({ kind: "ca", base, ...report(base), label: `${q === 1 ? "1er" : q + "e"} trimestre ${py}`, m0: (q - 1) * 3, m1: (q - 1) * 3 + 2, py }); }
+    if (m === 11) out.push({ kind: "cfe", base: new Date(y, 11, 15), d: new Date(y, 11, 15), label: "Cotisation foncière des entreprises (CFE)" });
+  }
+  return out.sort((a, b) => a.d - b.d); }
+
+// --- des encaissements d'exemple ---
+const rec = [];
+if (!(window.NXPONT && NXPONT.dansStation)) [[0, "station", 420, "vente"], [0, "soutiens", 180, "bnc"], [1, "station", 380, "vente"], [1, "soutiens", 190, "bnc"], [2, "commandes", 640, "bnc"], [2, "station", 510, "vente"], [3, "stand", 1240, "vente"], [3, "soutiens", 205, "bnc"], [4, "station", 460, "vente"], [5, "commandes", 1180, "bnc"], [5, "soutiens", 230, "bnc"], [6, "station", 390, "vente"], [7, "station", 350, "vente"], [8, "stand", 980, "vente"], [8, "soutiens", 240, "bnc"], [9, "commandes", 820, "bnc"], [9, "station", 470, "vente"], [10, "station", 540, "vente"], [10, "soutiens", 250, "bnc"], [11, "station", 310, "vente"]]
+  .forEach(([m, s, v, cat], i) => { const d = new Date(Y, m, 4 + (i * 7) % 22); if (d <= NOW) rec.push({ d, s, v, cat }); });
+const done = new Set();
+let per = "t", year = Y, showAll = false;
+
+const cfg = () => ({ act: $("#act").value, vl: $("#vl").value === "1" });
+const rateFor = (cat, c) => R[c.act === "mixte" ? (cat === "vente" ? "vente" : "bnc") : c.act];
+function calc(list, c) { let cot = 0, imp = 0; list.forEach((r) => { const x = rateFor(r.cat, c); cot += r.v * (x.cot + x.cfp) / 100; if (c.vl) imp += r.v * x.vl / 100; }); return { ca: list.reduce((a, r) => a + r.v, 0), cot, imp }; }
+const inPeriod = (e) => rec.filter((r) => r.d.getFullYear() === e.py && r.d.getMonth() >= e.m0 && r.d.getMonth() <= e.m1);
+
+// v4 : les cases à remplir sur le site de l'Urssaf, avec le montant exact à recopier
+const CASE = { vente: "Ventes de marchandises (BIC)", bic: "Prestations de services (BIC)", bnc: "Prestations libérales (BNC)" };
+function urssafCases(list, c) { const by = {}; list.forEach((r) => { const k = c.act === "mixte" ? (r.cat === "vente" ? "vente" : "bnc") : c.act; by[k] = (by[k] || 0) + r.v; });
+  const copie = (t) => navigator.clipboard?.writeText(t).then(() => toast("Copié : colle-le dans la case"), () => toast("Copie impossible ici : recopie le chiffre"));
+  return el("div", { className: "urs" }, el("p", { className: "k" }, "Sur le site de l'Urssaf, tu tapes"), ...Object.entries(by).map(([k, v]) => el("div", { className: "uline" }, el("span", {}, CASE[k]), el("b", {}, Math.round(v).toLocaleString("fr-FR") + " €"), el("button", { className: "btn ghost sm", on: { click: () => copie(String(Math.round(v))) } }, "Copier"))), el("p", { className: "muted small" }, "Le montant encaissé, arrondi à l'euro, sans les centimes. L'Urssaf calcule elle-même les cotisations.")); }
+// v4 : le livre des recettes, obligatoire en micro-entreprise
+const PAY = { station: "Carte (en ligne)", soutiens: "Carte (en ligne)", commandes: "Carte (en ligne)", stand: "Espèces et carte", autre: "Virement" };
+function livre() { const B = $("#livre"); if (!B) return; const l = rec.filter((r) => r.d.getFullYear() === Y).sort((a, b) => a.d - b.d);
+  const t = el("table", { className: "lr" }, el("tr", {}, ...["Date", "Origine", "Nature", "Paiement", "Montant"].map((h) => el("th", {}, h))), ...l.map((r) => el("tr", {}, el("td", {}, r.d.toLocaleDateString("fr-FR")), el("td", {}, SRC[r.s][0]), el("td", {}, r.cat === "vente" ? "Vente" : "Prestation"), el("td", {}, PAY[r.s]), el("td", {}, eur(r.v)))), el("tr", {}, el("td", { colSpan: 4 }, el("b", {}, "Total " + Y)), el("td", {}, el("b", {}, eur(l.reduce((a, r) => a + r.v, 0))))));
+  B.innerHTML = ""; B.append(el("div", { className: "scroll" }, t), el("div", { className: "row", style: "margin-top:12px" }, el("button", { className: "btn sm", on: { click: () => { const csv = ["Date;Origine;Nature;Paiement;Montant", ...l.map((r) => [r.d.toLocaleDateString("fr-FR"), SRC[r.s][0], r.cat === "vente" ? "Vente" : "Prestation", PAY[r.s], String(r.v).replace(".", ",")].join(";"))].join("\n"); navigator.clipboard?.writeText(csv).then(() => toast("Copié : colle-le dans un tableur ou envoie-le à ton comptable"), () => toast("Copie impossible ici")); } } }, "Copier pour un tableur"), el("span", { className: "muted small" }, "Dans la Station : export PDF et tableur, chaque année, en un geste."))); }
+function nextBlock(E, c) {
+  const n = E.find((e) => e.d >= NOW && !done.has(key(e.d) + e.kind)); const box = $("#next"); box.innerHTML = ""; if (!n) return;
+  const days = Math.round((n.d - NOW) / 864e5); const span = n.kind === "cfe" ? 45 : per === "m" ? 31 : 92; const C = 2 * Math.PI * 88, frac = Math.max(0.03, 1 - days / span);
+  box.innerHTML = `<div class="ring"><svg viewBox="0 0 200 200"><circle class="bgc" cx="100" cy="100" r="88"/><circle class="fg" cx="100" cy="100" r="88" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg><div class="c"><b>${days}</b><span>${days > 1 ? "jours" : "jour"}</span></div></div>`;
+  const S = n.kind === "ca" ? calc(inPeriod(n), c) : null;
+  $("#phr").innerHTML = n.kind === "ca" && S ? `Avant le <b>${fd(n.d, true)}</b>, tu déclares <b>${eur(S.ca)}</b> et tu paies environ <b>${eur(Math.round(S.cot + S.imp))}</b>.` : `Avant le <b>${fd(n.d, true)}</b> : ${n.kind === "cfe" ? "payer la CFE" : "ta prochaine déclaration"}.`;
+  const right = el("div", { style: "position:relative" },
+    el("p", { className: "k" }, days === 0 ? "C'est aujourd'hui" : "Prochaine échéance"),
+    el("h2", { style: "margin-top:8px" }, fd(n.d, true)),
+    n.from ? el("div", { className: "shift" }, `↷ Reportée : le ${fd(n.from)} n'est pas un jour ouvré`) : n.why ? el("div", { className: "shift" }, n.why) : null,
+    el("p", { className: "muted", style: "margin-top:8px" }, n.kind === "cfe" ? "Payer la CFE, l'impôt local des entreprises. Les deux premières années, tu en es souvent exonéré." : `Déclarer et payer ce que tu as encaissé : ${n.label}.`),
+    S ? el("div", { className: "amt" }, el("div", { className: "stat" }, el("small", {}, "Encaissé"), el("b", { className: "big" }, eur(S.ca))), el("div", { className: "stat" }, el("small", {}, "À payer, environ"), el("b", { className: "big", style: "color:var(--acc)" }, eur(Math.round(S.cot + S.imp))))) : null,
+    S ? urssafCases(inPeriod(n), c) : null,
+    el("div", { className: "row acts" }, el("button", { className: "btn", on: { click: () => { done.add(key(n.d) + n.kind); toast("Cochée. La suivante prend sa place."); render(); } } }, "C'est fait"), el("button", { className: "btn ghost", on: { click: () => { ding(); toast(`Rappel posé : la veille, le ${fd(new Date(n.d - 864e5))}, une notification dans ta Station.`); } } }, "Me le rappeler la veille"), el("a", { className: "btn ghost", href: "https://www.autoentrepreneur.urssaf.fr", target: "_blank", rel: "noopener" }, "Aller sur l'Urssaf ↗")));
+  box.append(right);
+}
+
+function pathBlock(E) { const p = $("#path"); p.innerHTML = ""; E.filter((e) => e.d >= NOW).slice(0, 10).forEach((e, i) => { const ok = done.has(key(e.d) + e.kind);
+  p.append(el("div", { className: `stop glass${i === 0 ? " first" : ""}${ok ? " done" : ""}` },
+    el("span", { className: "m" }, J[e.d.getDay()] + " · " + Ms[e.d.getMonth()] + " " + e.d.getFullYear()), el("span", { className: "d" }, e.d.getDate()), el("span", { className: "p" }, e.kind === "cfe" ? "CFE" : e.label), e.from ? el("span", { className: "tag", style: "--c:#d9785a", title: `Prévue le ${fd(e.from)}` }, `au lieu du ${e.from.getDate()}`) : null)); }); }
+
+function almanach(E) {
+  const ys = $("#years"); ys.innerHTML = ""; const sel = el("select", { className: "in", style: "max-width:160px", "aria-label": "Année", on: { change: (e) => { year = +e.target.value; render(); } } }); for (let y = 2026; y <= 2030; y++) sel.append(el("option", { value: y, selected: y === year }, String(y))); ys.append(sel);
+  const box = $("#months"); box.innerHTML = "";
+  for (let m = 0; m < 12; m++) { const list = E.filter((e) => e.d.getFullYear() === year && e.d.getMonth() === m);
+    if (!list.length) { box.append(el("div", { className: "mo none" }, el("span", { className: "mn" }, Mn[m]), el("span", { className: "what" }, "Rien à déclarer"))); continue; }
+    const e = list[0], cfe = list.find((x) => x.kind === "cfe"), ok = list.every((x) => done.has(key(x.d) + x.kind));
+    const isNow = year === Y && m === NOW.getMonth(), past = e.d < NOW;
+    box.append(el("button", { className: `mo${isNow ? " now" : ""}${past ? " past" : ""}${ok ? " ok" : ""}`, title: ok ? "Décocher" : "Cocher comme fait",
+      on: { click: () => { list.forEach((x) => { const k = key(x.d) + x.kind; ok ? done.delete(k) : done.add(k); }); render(); } } },
+      el("span", { className: "mn" }, Mn[m]),
+      e.kind === "ca" ? el("span", { className: "dd" }, `${J[e.d.getDay()]} ${e.d.getDate()}`) : null,
+      e.kind === "ca" ? el("span", { className: "what" }, e.label) : null,
+      e.from ? el("span", { className: "tag", style: "--c:#d9785a" }, `au lieu du ${e.from.getDate()}`) : null,
+      e.why ? el("span", { className: "tag", style: "--c:var(--acc2)" }, "non reportée") : null,
+      cfe ? el("span", { className: "tag", style: "--c:var(--acc2)" }, `CFE · ${cfe.d.getDate()} déc.`) : null)); }
+}
+
+function money(c) {
+  const list = rec.filter((r) => r.d.getFullYear() === Y), T = calc(list, c); $$(".yy").forEach((x) => (x.textContent = Y));
+  $("#k-ca").textContent = eur(T.ca); $("#k-cot").textContent = eur(Math.round(T.cot)); $("#k-imp").textContent = c.vl ? eur(Math.round(T.imp)) : "—";
+  $("#k-side").textContent = eur(Math.round(T.cot + T.imp)); $("#k-net").textContent = eur(Math.round(T.ca - T.cot - T.imp)); vivre(T.ca - T.cot - T.imp);
+  const by = {}; list.forEach((x) => (by[x.s] = (by[x.s] || 0) + x.v)); const sp = $("#split"), lg = $("#legend"); sp.innerHTML = ""; lg.innerHTML = "";
+  Object.entries(by).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { sp.append(el("i", { style: `width:${(v / T.ca) * 100}%;background:${SRC[k][1]}`, title: SRC[k][0] })); lg.append(el("span", {}, el("i", { style: `--c:${SRC[k][1]}` }), `${SRC[k][0]} · ${Math.round((v / T.ca) * 100)} %`)); });
+  const r = $("#rec"); r.innerHTML = ""; const sorted = [...rec].sort((a, b) => b.d - a.d);
+  (showAll ? sorted : sorted.slice(0, 5)).forEach((x) => r.append(el("div", { className: "li", style: `--c:${SRC[x.s][1]}` }, el("span", { className: "ic" }, SRC[x.s][2]), el("div", {}, el("b", {}, SRC[x.s][0]), el("small", {}, `${x.d.getDate()} ${Mn[x.d.getMonth()]} · ${x.cat === "vente" ? "vente" : "prestation"}`)), el("span", { className: "v" }, "+" + eur(x.v)))));
+  $("#more").hidden = rec.length <= 5; $("#more").textContent = showAll ? "Voir moins" : `Voir les ${rec.length} encaissements`;
+  // les seuils, au rythme de l'année
+  const g = $("#gauges"), al = $("#alerts"); g.innerHTML = ""; al.innerHTML = "";
+  const k = (NOW - new Date(Y, 0, 1)) / (new Date(Y + 1, 0, 1) - new Date(Y, 0, 1)), proj = (v) => (k > 0.05 ? v / k : v);
+  const caV = list.filter((x) => x.cat === "vente").reduce((a, x) => a + x.v, 0), caP = T.ca - caV;
+  const G = c.act === "mixte" ? [["Plafond micro (total)", T.ca, 203100, 203100], ["Plafond micro (prestations)", caP, 83600, 83600], ["Franchise de TVA (vente)", caV, 85000, 93500], ["Franchise de TVA (prestations)", caP, 37500, 41250]] : [["Plafond de la micro-entreprise", T.ca, R[c.act].plaf, R[c.act].plaf], ["Franchise de TVA", T.ca, R[c.act].tva, R[c.act].tvaM]];
+  G.forEach(([l, v, s, sM]) => { const pr = proj(v), cls = v > s ? "over" : pr > s * 0.9 ? "warn" : "";
+    g.append(el("div", { className: "gauge" }, el("div", { className: "lab" }, el("b", {}, l), el("span", { className: "muted" }, `${eur(v)} / ${eur(s)}`)), el("div", { className: "bar" }, el("i", { className: cls, style: `width:${Math.min(100, (v / sM) * 100)}%` }), el("u", { style: `left:${(s / sM) * 100}%` })), el("small", {}, `Au rythme actuel : environ ${eur(Math.round(pr))} fin ${Y}.`)));
+    if (cls) al.append(el("div", { className: "alert", style: `--c:${cls === "over" ? "#e5484d" : "#d9785a"}` }, el("b", {}, (cls === "over" ? "Seuil dépassé : " : "À surveiller : ") + l.toLowerCase() + ". "), cls === "over" ? "Parles-en à un expert-comptable." : `Au rythme actuel, tu approcherais ${eur(s)} avant la fin de l'année.`)); });
+  if (!al.children.length) al.append(el("div", { className: "alert" }, el("b", {}, "Tout va bien. "), "Tu es loin des seuils."));
+}
+
+function vivre(net) { const now = new Date(), mois = year === now.getFullYear() ? now.getMonth() + 1 : year < now.getFullYear() ? 12 : 1;
+  const parMois = Math.max(0, net) / mois, lo = +$("#v-loyer").value, au = +$("#v-autres").value, vie = lo + au, pct = vie ? parMois / vie * 100 : 0;
+  $("#v-lo").textContent = eur(lo); $("#v-au").textContent = eur(au); $("#v-reste").textContent = eur(Math.round(parMois)); $("#v-vie").textContent = eur(vie);
+  const b = $("#v-bar"); b.style.width = Math.min(100, pct) + "%"; b.style.background = pct >= 100 ? "#3ddc84" : pct >= 80 ? "#d9785a" : "#e5484d";
+  $("#v-phr").textContent = pct >= 100 ? `Ta Station paie ta vie, avec ${eur(Math.round(parMois - vie))} de marge chaque mois.` : `Il manque ${eur(Math.round(vie - parMois))} par mois, soit environ ${Math.ceil((vie - parMois) / 10)} soutiens à 10 € de plus.`; }
+["#v-loyer", "#v-autres"].forEach((id) => document.addEventListener("input", (e) => { if (e.target.matches(id)) render(); }));
+function render() { const c = cfg(), E = echeances(per); $$("#per button").forEach((b) => b.classList.toggle("on", b.dataset.v === per)); nextBlock(E, c); pathBlock(E); almanach(E); money(c); livre(); const R = $("#regl-r"); if (R) R.textContent = `${per === "m" ? "Chaque mois" : "Chaque trimestre"} · ${$("#act").selectedOptions[0].text} · versement libératoire : ${$("#vl").value === "1" ? "oui" : "non"}`; }
+$$("#per button").forEach((b) => (b.onclick = (ev) => { ev.preventDefault(); per = b.dataset.v; render(); }));
+["act", "vl"].forEach((id) => $("#" + id).addEventListener("change", render));
+$("#more").onclick = () => { showAll = !showAll; render(); };
+Object.entries(SRC).forEach(([k, [l]]) => $("#a-s").append(el("option", { value: k }, l)));
+$("#addf").addEventListener("submit", (e) => { e.preventDefault(); const v = +$("#a-v").value; if (!v) return toast("Indique un montant."); rec.push({ d: new Date(NOW), s: $("#a-s").value, v, cat: $("#a-c").value }); $("#a-v").value = ""; toast("Ajouté à " + Mn[NOW.getMonth()] + "."); render(); });
+window.__test = { echeances, report, key };
+window.__C1 = { rec, done, per: () => per, setPer: (v) => { per = v; }, render };
+render();
+})();
+</script>
+
+<script>
+// ===== v9 : les profils (micro-entrepreneur, artiste-auteur, intermittent), chacun son espace ; « Ce mois-ci » rassemble l'essentiel =====
+(() => {
+const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)];
+let pane = "tout"; const P = new Set();
+// v11 : le profil se prépare une fois, en amont, avec Rei puis Mina ; plus de cases qu'on décoche par erreur
+const PROF = { fait: false, micro: { act: "vente", per: "t", vl: false, debut: "2024-03" }, aa: { reg: "ts", siret: false, diff: "Éditions du Phénix" }, int: { annexe: "10", fin: "2026-10-10", droits: false } };
+const H = (c) => (c.type === "cachets" ? c.nb * 12 : c.nb);
+const CT2 = [{ emp: "Théâtre des Lucioles", type: "cachets", nb: 12, deb: "2026-10-01", fin: "2026-10-10", brut: 2400 }, { emp: "Tournage · court métrage", type: "heures", nb: 96, deb: "2026-09-15", fin: "2026-09-22", brut: 1650 }, { emp: "Festival d'été", type: "cachets", nb: 8, deb: "2026-07-10", fin: "2026-07-14", brut: 1440 }, { emp: "Captation", type: "heures", nb: 48, deb: "2026-06-01", fin: "2026-06-02", brut: 720 }];
+const RV = [{ dif: "Éditions du Phénix", nat: "Droits d'édition · Born X Burn", brut: 640, pre: true, d: "2026-03-15" }, { dif: "Festival BD", nat: "Commande d'affiche (cession de droits)", brut: 800, pre: true, d: "2026-01-20" }];
+const fr = (iso) => iso ? new Date(iso + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "";
+const pers = (k) => ({ rei: ["R", "Rei, à l'atelier", "var(--acc2)"], mina: ["M", "Mina, l'hôtesse", "#e07a9c"] }[k]);
+const bulle = (k, t) => el("div", { className: "rei" }, window.NX_VISAGE?.[k] ? el("img", { className: "rav", src: window.NX_VISAGE[k], alt: "", style: "image-rendering:pixelated;object-fit:cover;border-radius:6px" }) : el("span", { className: "rav", style: `background:${pers(k)[2]}` }, pers(k)[0]), el("div", {}, el("p", { className: "k" }, pers(k)[1]), el("p", { className: "rq" }, t)));
+window.NX_GUIDE = "mina";
+const PIC = {"micro": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><path d=\"M8 26h48l-4-14H12z\"/><path d=\"M12 26v28h40V26\"/><path d=\"M24 54V38h16v16\"/><path d=\"M8 26c0 5 4 8 8 8s8-3 8-8c0 5 4 8 8 8s8-3 8-8c0 5 4 8 8 8s8-3 8-8\"/></svg>", "aa": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><path d=\"M10 12h20c3 0 6 3 6 6v36c0-3-3-6-6-6H10z\"/><path d=\"M54 12H38c-1 0-2 1-2 2\"/><circle cx=\"46\" cy=\"40\" r=\"9\"/><path d=\"M46 35v5l3 3\"/><path d=\"M41 49l-3 9 8-4 8 4-3-9\"/></svg>", "int": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><path d=\"M8 28h48v26H8z\"/><path d=\"M8 28l6-16 44 6-4 10\"/><path d=\"M20 13l-4 13M32 15l-4 12M44 17l-4 11\"/><path d=\"M20 40h24M20 47h14\"/></svg>"};
+// l'accueil du profil : un résumé, et « Modifier » derrière une confirmation
+function profilVue() { const Z = $("#prof"); Z.innerHTML = "";
+  if (!PROF.fait) { Z.append(bulle("rei", "« Les comptes ? C'est Mina. Je te la passe ! »"), bulle("mina", "« Bonjour, je suis Mina. Avant tout, dis-moi comment tu es payé : deux minutes, une seule fois. Ensuite, je ne te montre que ce qui te concerne. »"), el("div", { className: "row", style: "margin-top:12px" }, el("button", { className: "btn", on: { click: () => onboard(0) } }, "Préparer mes comptes avec Mina"), el("button", { className: "btn ghost", on: { click: () => tuto("aa") } }, "Comprendre : artiste-auteur"), el("button", { className: "btn ghost", on: { click: () => tuto("int") } }, "Comprendre : intermittent"))); return; }
+  Z.append(el("div", { className: "row", style: "justify-content:space-between" }, el("div", {}, el("p", { className: "k" }, "Ton profil"), el("div", { className: "row", style: "gap:6px;margin-top:6px" }, ...[...P].map((k) => el("span", { className: "badge2" }, NOMS[k])))), el("div", { className: "row" }, el("button", { className: "btn ghost sm", on: { click: () => onboard(1) } }, "Modifier mon profil"), el("button", { className: "btn ghost sm", on: { click: () => tuto([...P].includes("int") ? "int" : "aa") } }, "Les tutos")))); }
+// la préparation, pas à pas : Rei demande qui tu es, puis passe la main à Mina pour régler chaque compte
+function onboard(depart) { const o = el("div", { className: "ob" }), box = el("div", { className: "ob-box glass" }); o.append(box); document.body.append(o); let k = depart, choix = new Set(PROF.fait ? P : []);
+  const fermer = () => o.remove();
+  const ET = () => ["qui", ...[...choix].map((x) => "r-" + x), "fin"];
+  const sel = (lab, obj, key, opts) => el("label", { className: "f" }, lab, el("select", { className: "in", on: { change: (e) => { obj[key] = e.target.value === "true" ? true : e.target.value === "false" ? false : e.target.value; } } }, ...opts.map(([v, t]) => el("option", { value: String(v), selected: String(obj[key]) === String(v) }, t))));
+  const dess = () => { const L = ET(); k = Math.min(k, L.length - 1); const e = L[k]; box.innerHTML = "";
+    box.append(el("div", { className: "row", style: "justify-content:space-between" }, el("p", { className: "k" }, `Préparer mes comptes · ${k + 1} / ${L.length}`), el("button", { className: "btn ghost sm", on: { click: fermer } }, "Plus tard")), el("div", { className: "obp" }, el("i", { style: `width:${(k + 1) / L.length * 100}%` })));
+    if (e === "qui") { box.append(bulle("mina", "« Comment es-tu payé pour ton art ? Touche tout ce qui te ressemble : beaucoup d'artistes sont plusieurs choses à la fois. »"),
+      el("div", { className: "pfs" }, ...[["micro", "Je vends ou je facture", "Des tirages, des livres, des commandes, des ateliers : tu factures toi-même. → Micro-entreprise"], ["aa", "On me verse des droits d'auteur", "Un éditeur, un producteur, une galerie te paie pour exploiter ton œuvre. → Artiste-auteur"], ["int", "J'ai des fiches de paie du spectacle", "Des contrats courts au cachet ou à l'heure, au théâtre, au cinéma, en tournage. → Intermittent"]].map(([v, t, d]) => el("button", { className: "pf2 avecpic" + (choix.has(v) ? " on" : ""), "aria-pressed": String(choix.has(v)), on: { click: () => { choix.has(v) ? choix.delete(v) : choix.add(v); dess(); } } }, el("span", { className: "pic", html: PIC[v] }), el("b", {}, t), el("span", {}, d)))),
+      el("button", { className: "lienb", on: { click: () => toast("Mina : « Pas de souci. Une fiche de paie du spectacle → intermittent. Un relevé de droits d'un éditeur → artiste-auteur. Une facture que tu as faite → micro-entreprise. »") } }, "Je ne sais pas trop…")); }
+    if (e === "mina") box.append(bulle("rei", "« Les comptes, c'est Mina qui s'y connaît le mieux. Je l'appelle : elle va régler chaque compte avec toi. »"), bulle("mina", "« Bonjour ! On va faire ça tranquillement, une chose à la fois. Rien n'est définitif : tu pourras tout changer, et rien ne s'efface. »"));
+    if (e === "r-micro") box.append(bulle("mina", "« Ta micro-entreprise. Ce qui compte : ce que tu vends, et à quel rythme tu déclares à l'Urssaf. »"), el("div", { className: "g2c" }, sel("Ce que tu vends surtout", PROF.micro, "act", [["vente", "Des objets (livres, tirages)"], ["bic", "Des prestations commerciales"], ["bnc", "Des prestations libérales"], ["mixte", "Les deux, objets et prestations"]]), sel("Tu déclares", PROF.micro, "per", [["m", "Chaque mois"], ["t", "Chaque trimestre"]]), sel("Le versement libératoire de l'impôt", PROF.micro, "vl", [[false, "Non"], [true, "Oui"]]), el("label", { className: "f" }, "Créée en", el("input", { className: "in", type: "month", value: PROF.micro.debut, on: { change: (ev) => (PROF.micro.debut = ev.target.value) } }))));
+    if (e === "r-aa") box.append(bulle("mina", "« Artiste-auteur. Une seule question compte vraiment : est-ce que ton diffuseur retient tes cotisations avant de te payer ? »"), el("div", { className: "g2c" }, sel("Tes droits sont déclarés aux impôts en", PROF.aa, "reg", [["ts", "Traitements et salaires (par l'éditeur)"], ["bnc", "Bénéfices non commerciaux (par toi)"], ["mixte", "Les deux"]]), sel("Tu as un numéro Siret d'artiste-auteur", PROF.aa, "siret", [[false, "Non"], [true, "Oui"]]), el("label", { className: "f" }, "Ton diffuseur principal", el("input", { className: "in", value: PROF.aa.diff, on: { input: (ev) => (PROF.aa.diff = ev.target.value) } }))), el("button", { className: "lienb", on: { click: () => tuto("aa") } }, "Je ne comprends pas : le tuto artiste-auteur"));
+    if (e === "r-int") box.append(bulle("mina", "« Intermittent. Je compte tes 507 heures et je te rappelle ton actualisation. Dis-moi juste ton annexe et la fin de ton dernier contrat. »"), el("div", { className: "g2c" }, sel("Tu es", PROF.int, "annexe", [["10", "Artiste (annexe 10)"], ["8", "Technicien ou ouvrier (annexe 8)"]]), el("label", { className: "f" }, "Ton dernier contrat s'est fini le", el("input", { className: "in", type: "date", value: PROF.int.fin, on: { change: (ev) => (PROF.int.fin = ev.target.value) } })), sel("Tes droits sont déjà ouverts", PROF.int, "droits", [[false, "Pas encore"], [true, "Oui"]])), el("button", { className: "lienb", on: { click: () => tuto("int") } }, "Je ne comprends pas : le tuto intermittent"));
+    if (e === "fin") box.append(bulle("mina", choix.size ? `« C'est prêt. Tu auras ${choix.size > 1 ? "un onglet par compte" : "ton compte"}, et chaque mois, en haut, seulement ce qu'il y a à faire. Si un jour tu changes, « Modifier mon profil » : rien ne s'efface, un compte retiré est seulement mis de côté. »` : "« Coche au moins une façon d'être payé, et je règle le reste. »"));
+    const L2 = ET(); box.append(el("div", { className: "row", style: "justify-content:space-between;margin-top:14px" }, el("button", { className: "btn ghost", disabled: !k, on: { click: () => { k--; dess(); } } }, "← Retour"),
+      el("button", { className: "btn", disabled: e === "qui" && !choix.size, on: { click: () => { if (k < L2.length - 1) { k++; window.tic?.(700, 0.04, 0.03); dess(); return; } const retires = [...P].filter((x) => !choix.has(x)); if (PROF.fait && retires.length && !confirmeRetrait(retires)) return; P.clear(); choix.forEach((x) => P.add(x)); PROF.fait = true; if (choix.has("micro")) { $("#act").value = PROF.micro.act; $("#act").dispatchEvent(new Event("change")); $("#vl").value = PROF.micro.vl ? "1" : "0"; $("#vl").dispatchEvent(new Event("change")); document.querySelector(`#per button[data-v="${PROF.micro.per}"]`)?.click(); } fermer(); pane = "tout"; profilVue(); tabs(); show(); window.ding?.(); toast("Tes comptes sont prêts."); } } }, e === "fin" ? "C'est parti" : "Suivant →"))); };
+  let ok2 = false; const confirmeRetrait = (r) => { if (ok2) return true; toast(`Tu retires ${r.map((x) => NOMS[x]).join(", ")} : ses données sont gardées, l'onglet est seulement mis de côté. Touche encore pour confirmer.`); ok2 = true; return false; };
+  dess(); }
+// les tutos : pas à pas, simples, avec Mina
+const TUTO = {
+  aa: { t: "Artiste-auteur, pas à pas", s: [["Qui est artiste-auteur ?", "Tu crées une œuvre (un livre, des illustrations, une BD, une musique, des photos, un scénario…) et tu es payé pour qu'on l'exploite, ou pour la vente de tes originaux. Ce n'est pas un statut qu'on demande : c'est la nature de tes revenus."], ["Qui te paie ?", "Un « diffuseur » : un éditeur, un producteur, une galerie, une plateforme. Il exploite ton œuvre, te verse des droits d'auteur et te remet un relevé. Garde-les tous."], ["Les cotisations", "Sur tes droits, on prélève des cotisations sociales : ta retraite, ta santé, la CSG et la CRDS. Si ton diffuseur les retient avant de te payer, c'est le précompte. Sinon, c'est toi qui les verses à l'Urssaf."], ["Le numéro Siret", "Si tu vends toi-même tes œuvres ou si tu factures, tu t'immatricules (sur le guichet unique) et tu reçois un numéro Siret. Si tout passe par un éditeur, tu n'en as pas forcément besoin."], ["Les impôts, deux façons", "Si tes droits sont déclarés par tes diffuseurs, ce sont des « traitements et salaires ». Si tu les déclares toi-même, ce sont des « bénéfices non commerciaux » (BNC). Le choix change la façon de déclarer, pas ton travail."], ["La déclaration du printemps", "Une fois par an, sur ton espace artistes-auteurs de l'Urssaf, tu déclares tes revenus artistiques de l'année d'avant (en 2026 : du 27 avril au 19 juin). L'Urssaf recalcule et rembourse ou demande la différence."], ["Ce que la Station fait pour toi", "Elle range tes droits au bon endroit, garde tes relevés, te rappelle la date de la déclaration, et te montre les montants à recopier. Elle ne remplace pas l'Urssaf ni un comptable."]], q: ["Ton éditeur a retenu tes cotisations avant de te payer. Comment ça s'appelle ?", ["Le précompte", "La TVA", "L'actualisation"], 0] },
+  int: { t: "Intermittent du spectacle, pas à pas", s: [["Qui est intermittent ?", "Un artiste (annexe 10) ou un technicien (annexe 8) du spectacle, du cinéma ou de l'audiovisuel, employé en contrats courts par plusieurs employeurs."], ["Ton salaire", "Tu es salarié : chaque contrat te donne une fiche de paie. Un artiste peut être payé au cachet, un technicien à l'heure."], ["Les 507 heures", "Pour être indemnisé par France Travail entre deux contrats, il faut 507 heures de travail sur les 12 mois qui précèdent la fin de ton dernier contrat. Un cachet compte pour 12 heures."], ["L'attestation de ton employeur", "À chaque contrat, ton employeur envoie une attestation à France Travail. Garde tes fiches de paie : en cas d'oubli, c'est ta preuve."], ["L'actualisation, chaque mois", "Chaque mois, entre le 28 et le 15 du mois suivant, tu déclares tes jours travaillés, tes cachets ou heures et ton salaire brut. Sans actualisation, pas d'indemnités."], ["La date anniversaire", "Une fois ouverts, tes droits durent 12 mois. À la date anniversaire, France Travail regarde si tu as de nouveau 507 heures."], ["Ce que la Station fait pour toi", "Elle compte tes heures contrat par contrat, te dit combien il en manque, et te rappelle l'actualisation le 28. Seul France Travail décide de tes droits."]], q: ["Combien d'heures compte un cachet ?", ["8 heures", "12 heures", "24 heures"], 1] } };
+function tuto(id) { const T = TUTO[id]; let i = 0; const o = el("div", { className: "ob" }), box = el("div", { className: "ob-box glass tuto" }); o.append(box); document.body.append(o);
+  const dess = () => { box.innerHTML = ""; const fin = i === T.s.length; box.append(el("div", { className: "row", style: "justify-content:space-between" }, el("p", { className: "k" }, T.t), el("button", { className: "btn ghost sm", on: { click: () => o.remove() } }, "Fermer")), el("div", { className: "dots" }, ...[...T.s, 0].map((_, j) => el("i", { className: j === i ? "on" : j < i ? "ok" : "" }))));
+    if (!fin) { const [h, p] = T.s[i]; box.append(el("div", { className: "tc" }, el("span", { className: "tn" }, String(i + 1)), el("h3", {}, h), el("p", {}, p)), bulle("mina", i === 0 ? "« On y va doucement. Si un mot te bloque, il est souligné : touche-le. »" : i === T.s.length - 1 ? "« Voilà l'essentiel. Une petite question pour vérifier ? »" : "« Ça va ? On continue. »")); }
+    else { const [q, rs, bon] = T.q; const r = el("div", { className: "pfs" }); rs.forEach((x, j) => r.append(el("button", { className: "pf2", on: { click: (ev) => { $$(".pf2", r).forEach((b) => (b.disabled = true)); ev.currentTarget.classList.add(j === bon ? "on" : "non"); toast(j === bon ? "Bravo, c'est ça !" : `Presque : c'est « ${rs[bon]} ».`); if (j === bon) window.ding?.(); } } }, el("b", {}, x)))); box.append(el("h3", {}, q), r); }
+    box.append(el("div", { className: "row", style: "justify-content:space-between;margin-top:14px" }, el("button", { className: "btn ghost", on: { click: () => { if (i === 0) return o.remove(); i--; dess(); } } }, i === 0 ? "Fermer" : "← Retour"), fin ? el("button", { className: "btn", on: { click: () => { i = 0; dess(); } } }, "Revenir au début") : el("button", { className: "btn", on: { click: () => { i++; window.tic?.(700, 0.04, 0.03); dess(); } } }, "Suivant →"))); };
+  dess(); }
+// une fiche à modifier (contrat ou revenu)
+function editer(titre, champs, obj, save, del) { const o = el("div", { className: "ob" }), box = el("div", { className: "ob-box glass" }); o.append(box); document.body.append(o); const tmp = { ...obj };
+  box.append(el("div", { className: "row", style: "justify-content:space-between" }, el("h3", { style: "margin:0" }, titre), el("button", { className: "btn ghost sm", on: { click: () => o.remove() } }, "Fermer")),
+    el("div", { className: "g2c" }, ...champs.map(([lab, k, type, opts]) => el("label", { className: "f" }, lab, opts ? el("select", { className: "in", on: { change: (e) => (tmp[k] = e.target.value === "true" ? true : e.target.value === "false" ? false : e.target.value) } }, ...opts.map(([v, t]) => el("option", { value: String(v), selected: String(tmp[k]) === String(v) }, t))) : el("input", { className: "in", type, value: tmp[k] ?? "", on: { input: (e) => (tmp[k] = type === "number" ? +e.target.value : e.target.value) } })))),
+    el("div", { className: "row", style: "justify-content:space-between;margin-top:12px" }, del ? el("button", { className: "btn ghost", style: "color:var(--acc2)", on: { click: () => { del(); o.remove(); } } }, "Supprimer") : el("span"), el("button", { className: "btn", on: { click: () => { Object.assign(obj, tmp); save(); o.remove(); window.ding?.(); } } }, "Enregistrer"))); }
+function menuCtx(e, acts) { e.preventDefault(); $$(".menu").forEach((m) => m.remove()); const m = el("div", { className: "menu glass" }, ...acts.map(([t, f]) => el("button", { on: { click: () => { m.remove(); f(); } } }, t))); document.body.append(m); m.style.left = Math.min(e.clientX, innerWidth - 200) + "px"; m.style.top = Math.min(e.clientY, innerHeight - 140) + "px"; setTimeout(() => addEventListener("click", function f(ev) { if (!m.contains(ev.target)) { m.remove(); removeEventListener("click", f); } }), 0); }
+
+const ST = [["Tirage A3 · Born X Burn", 20, "micro"], ["Soutiens du mois (38)", 152, "?"], ["Born X Burn · tome 1 (vendu par ta Station)", 15, "?"], ["Droits d'auteur · éditeur (relevé annuel)", 640, "aa"], ["Commande · portrait de Lou", 160, "micro"]];
+const NOMS = { micro: "Micro-entreprise", aa: "Artiste-auteur", int: "Intermittent" };
+function tabs() { const T = $("#ptabs"); T.innerHTML = ""; [["tout", "Ce mois-ci"], ...[...P].map((k) => [k, NOMS[k]])].forEach(([k, l]) => { const b = document.createElement("button"); b.textContent = l; b.className = pane === k ? "on" : ""; b.onclick = () => { pane = k; tabs(); show(); }; T.append(b); }); }
+function show() { $$(".microonly").forEach((x) => (x.hidden = pane !== "micro")); ["tout", "micro", "aa", "int"].forEach((k) => ($("#pane-" + k).hidden = pane !== k)); if (pane === "tout") tout(); if (pane === "aa") aa(); if (pane === "int") inter(); }
+// ce mois-ci : trois choses au plus, dans l'ordre où il faut les faire
+function tout() { const Z = $("#pane-tout"); const items = []; if (!PROF.fait) { Z.innerHTML = ""; $("#pane-micro").hidden = true; return; }
+  if (P.has("micro")) items.push(["Micro-entreprise", $("#phr")?.textContent || "Ta prochaine déclaration Urssaf.", "micro"]);
+  if (P.has("aa")) items.push(["Artiste-auteur", "Rien à déclarer ce mois-ci. Ta déclaration annuelle à l'Urssaf des artistes-auteurs s'ouvre au printemps (en 2026 : du 27 avril au 19 juin, pour les revenus 2025).", "aa"]);
+  if (P.has("int")) items.push(["Intermittent", `Ton actualisation France Travail : entre le 28 et le 15 du mois suivant. Tu en es à ${CT2.reduce((a, c) => a + H(c), 0)} heures sur les 507 nécessaires.`, "int"]);
+  Z.innerHTML = `<p class="phr2">Ce mois-ci, ${items.length > 1 ? `${items.length} choses à faire` : "une chose à faire"}. Le reste peut attendre.</p>` + items.map(([t, x, k]) => `<div class="todo glass"><div><p class="k">${t}</p><p>${x}</p></div><button class="btn ghost sm" data-k="${k}">Voir le détail</button></div>`).join("")
+    + `<details class="glass pad pli" open><summary><b>Ce que la Station a vu passer</b><span class="muted small">Range chaque rentrée au bon endroit, une fois pour toutes</span></summary><div class="rangs">${ST.map((r, i) => `<div class="rang"><span>${r[0]}</span><b>${r[1].toLocaleString("fr-FR")} €</b><select class="in" data-i="${i}" aria-label="Où ranger : ${r[0]}">${[["?", "À ranger…"], ...[...P].map((k) => [k, NOMS[k]]), ["perso", "Ce n'est pas un revenu"]].map(([v, l]) => `<option value="${v}" ${r[2] === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>`).join("")}</div><p class="muted small">Rei apprend : la prochaine vente du même genre se rangera toute seule.</p></details>`;
+  $$("#pane-tout .todo button").forEach((b) => (b.onclick = () => { pane = b.dataset.k; tabs(); show(); }));
+  $$("#pane-tout .rang select").forEach((sl) => (sl.onchange = () => { ST[+sl.dataset.i][2] = sl.value; window.toast?.("Rangé. Les rentrées du même genre suivront."); })); }
+// artiste-auteur : tes revenus d'auteur (modifiables), le calendrier, les tutos
+function aa() { const Z = $("#pane-aa"); Z.innerHTML = ""; const tot = RV.reduce((x, r) => x + r.brut, 0);
+  Z.append(bulle("mina", `« Tu es en ${({ ts: "traitements et salaires", bnc: "bénéfices non commerciaux", mixte: "traitements et salaires pour une part, BNC pour l'autre" })[PROF.aa.reg]}. Ici, tous tes droits de l'année, et la seule date à retenir. »`),
+    el("div", { className: "glass pad" }, el("div", { className: "row", style: "justify-content:space-between" }, el("p", { className: "k" }, "Tes droits d'auteur cette année"), el("b", {}, tot.toLocaleString("fr-FR") + " €")),
+      el("div", { className: "cts" }, ...RV.map((r, i) => { const row = el("button", { className: "ct2", on: { click: () => modRv(i) } }, el("span", {}, el("b", {}, r.dif), el("small", {}, `${r.nat} · ${fr(r.d)}`)), el("span", { className: "tagp" + (r.pre ? " ok" : "") }, r.pre ? "précompté" : "à déclarer"), el("b", {}, r.brut.toLocaleString("fr-FR") + " €")); row.oncontextmenu = (e) => menuCtx(e, [["Modifier", () => modRv(i)], ["Supprimer", () => { RV.splice(i, 1); aa(); }]]); return row; })),
+      el("div", { className: "row", style: "margin-top:10px" }, el("button", { className: "btn ghost sm", on: { click: () => { RV.unshift({ dif: PROF.aa.diff || "", nat: "", brut: 0, pre: PROF.aa.reg !== "bnc", d: new Date().toISOString().slice(0, 10) }); modRv(0, true); } } }, "+ Un revenu d'auteur"), el("span", { className: "muted small" }, "Touche une ligne pour la modifier."))),
+    el("div", { className: "glass pad" }, el("p", { className: "k" }, "L'année, en trois moments"), el("ol", { className: "frise" }, el("li", {}, el("b", {}, "Chaque trimestre"), "Un appel de cotisations provisionnelles, calculé sur tes revenus passés."), el("li", {}, el("b", {}, "Au printemps"), "La déclaration de tes revenus artistiques de l'année d'avant. En 2026 : du 27 avril au 19 juin."), el("li", {}, el("b", {}, "Ensuite"), "L'Urssaf recalcule sur ton vrai revenu, et rembourse ou demande la différence."))),
+    el("div", { className: "row" }, el("button", { className: "btn", on: { click: () => tuto("aa") } }, "Le tuto artiste-auteur"), el("button", { className: "btn ghost", on: { click: () => toast("Rappel posé : le 27 avril, ta déclaration de printemps.") } }, "Me rappeler la déclaration")),
+    el("p", { className: "note", html: 'Sources : <a href="https://www.artistes-auteurs.urssaf.fr" target="_blank" rel="noopener">Urssaf des artistes-auteurs</a>, <a href="https://www.service-public.fr" target="_blank" rel="noopener">Service-public.fr</a>, vérifiés le 9 décembre 2026. La Station range et rappelle ; elle ne remplace pas l\'Urssaf ni un comptable.' })); }
+function modRv(i, neuf) { const r = RV[i]; editer(neuf ? "Un revenu d'auteur" : "Modifier ce revenu", [["Qui te paie (le diffuseur)", "dif", "text"], ["Pour quoi", "nat", "text"], ["Montant brut (€)", "brut", "number"], ["Le", "d", "date"], ["Cotisations retenues par le diffuseur", "pre", "", [[true, "Oui (précompte)"], [false, "Non, je les déclare"]]]], r, aa, () => { RV.splice(i, 1); aa(); }); }
+// intermittent : les contrats (qui, quand, combien), le compteur des 507 heures, l'actualisation
+const CT = CT2;
+if (window.NXPONT && NXPONT.dansStation) { CT2.length = 0; RV.length = 0; }
+function inter() { const Z = $("#pane-int"); Z.innerHTML = ""; const fin = new Date(PROF.int.fin + "T12:00"), deb = new Date(fin); deb.setFullYear(deb.getFullYear() - 1); const dans = CT2.filter((c) => { const d = new Date(c.fin + "T12:00"); return d > deb && d <= fin; }), h = dans.reduce((a, c) => a + H(c), 0), pct = Math.min(100, h / 507 * 100);
+  Z.append(bulle("mina", `« ${PROF.int.annexe === "10" ? "Artiste (annexe 10)" : "Technicien (annexe 8)"}. Je compte les heures des 12 mois avant la fin de ton dernier contrat, le ${fr(PROF.int.fin)}. »`),
+    el("div", { className: "glass pad" }, el("div", { className: "row", style: "justify-content:space-between" }, el("p", { className: "k" }, "Tes 507 heures"), el("b", {}, `${h} h`)), el("div", { className: "j507" }, el("i", { style: `width:${pct}%` })), el("p", { className: "muted small" }, h >= 507 ? "Tu as tes 507 heures : tes droits peuvent s'ouvrir à la fin de ce contrat." : `Encore ${507 - h} heures, du ${fr(deb.toISOString().slice(0, 10))} au ${fr(PROF.int.fin)}. Un cachet compte pour 12 heures.`),
+      el("div", { className: "cts" }, ...CT2.map((c, i) => { const row = el("button", { className: "ct2" + (dans.includes(c) ? "" : " hors"), on: { click: () => modCt(i) } }, el("span", {}, el("b", {}, c.emp), el("small", {}, `du ${fr(c.deb)} au ${fr(c.fin)} · ${c.brut.toLocaleString("fr-FR")} € brut`)), el("span", { className: "tagp" }, `${c.nb} ${c.type}`), el("b", {}, H(c) + " h")); row.oncontextmenu = (e) => menuCtx(e, [["Modifier", () => modCt(i)], ["Dupliquer", () => { CT2.splice(i, 0, { ...c }); inter(); }], ["Supprimer", () => { CT2.splice(i, 1); inter(); }]]); return row; })),
+      el("div", { className: "row", style: "margin-top:10px" }, el("button", { className: "btn ghost sm", on: { click: () => { const t = new Date().toISOString().slice(0, 10); CT2.unshift({ emp: "", type: "cachets", nb: 1, deb: t, fin: t, brut: 0 }); modCt(0, true); } } }, "+ Un contrat"), el("span", { className: "muted small" }, "Touche un contrat pour le modifier ; en gris, ceux hors des 12 mois."))),
+    el("div", { className: "glass pad" }, el("p", { className: "k" }, "Ton actualisation France Travail"), el("p", {}, "Chaque mois, entre le 28 et le 15 du mois suivant : tes jours travaillés, tes cachets ou heures, ton salaire brut. Voici ce que tu recopies pour ce mois :"), el("div", { className: "copie" }, el("span", {}, `${CT2.filter((c) => c.fin.slice(0, 7) === PROF.int.fin.slice(0, 7)).reduce((a, c) => a + H(c), 0)} heures · ${CT2.filter((c) => c.fin.slice(0, 7) === PROF.int.fin.slice(0, 7)).reduce((a, c) => a + c.brut, 0).toLocaleString("fr-FR")} € brut`), el("button", { className: "btn ghost sm", on: { click: () => toast("Rappel posé : le 28, une notification dans ta Station.") } }, "Me le rappeler le 28"))),
+    el("div", { className: "row" }, el("button", { className: "btn", on: { click: () => tuto("int") } }, "Le tuto intermittent")),
+    el("p", { className: "note", html: 'Sources : <a href="https://www.francetravail.fr/spectacle/spectacle--intermittents/beneficier-regime-spectacle.html" target="_blank" rel="noopener">France Travail, le régime des intermittents</a>, vérifié le 9 décembre 2026. Seul l\'examen de ton dossier par France Travail fait foi.' })); }
+function modCt(i, neuf) { editer(neuf ? "Un contrat" : "Modifier ce contrat", [["L'employeur", "emp", "text"], ["Payé en", "type", "", [["cachets", "Cachets"], ["heures", "Heures"]]], ["Combien (cachets ou heures)", "nb", "number"], ["Salaire brut (€)", "brut", "number"], ["Début", "deb", "date"], ["Fin", "fin", "date"]], CT2[i], inter, () => { CT2.splice(i, 1); inter(); }); }
+window.__C2 = { PROF, CT2, RV, maj: () => { profilVue(); tabs(); show(); } };
+profilVue(); tabs(); setTimeout(show, 50);
+})();
+</script>
+<script>aide("Tes comptes, en trois gestes", ["« Préparer mes comptes » : Rei demande comment tu es payé, puis Mina règle chaque compte avec toi.", "« Ce mois-ci » te dit seulement ce qu'il y a à faire maintenant.", "Chaque profil a son espace : Rei y explique tout, avec les sources officielles."]);</script>
+<script>
+// Dans la Station : tes comptes sont gardés sur le serveur (toi seul), relus à l'ouverture, enregistrés à chaque changement.
+(async () => { const P = window.NXPONT; if (!P || !P.dansStation) return; const C1 = window.__C1, C2 = window.__C2; if (!C1 || !C2) return;
+  const snap = () => JSON.stringify({ v: 1, rec: C1.rec.map((x) => ({ ...x, d: x.d.toISOString() })), done: [...C1.done], per: C1.per(), PROF: C2.PROF, CT2: C2.CT2, RV: C2.RV });
+  const d = await P.charger("comptes");
+  if (d && d.v === 1) {
+    C1.rec.splice(0, C1.rec.length, ...(d.rec || []).map((x) => ({ ...x, d: new Date(x.d) })).filter((x) => !isNaN(x.d)));
+    C1.done.clear(); (d.done || []).forEach((k) => C1.done.add(k)); if (d.per) C1.setPer(d.per);
+    if (d.PROF && typeof d.PROF === "object") Object.keys(d.PROF).forEach((k) => { C2.PROF[k] = d.PROF[k]; });
+    C2.CT2.splice(0, C2.CT2.length, ...(d.CT2 || [])); C2.RV.splice(0, C2.RV.length, ...(d.RV || []));
+    try { C1.render(); C2.maj(); } catch (_) { /* l'écran se refait au prochain geste */ }
+  }
+  let last = snap(); setInterval(() => { const n = snap(); if (n !== last) { last = n; P.garder("comptes", JSON.parse(n)); } }, 1500);
+})();
+</script>
