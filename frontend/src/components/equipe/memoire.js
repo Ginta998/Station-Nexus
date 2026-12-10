@@ -5,6 +5,7 @@ import { choisirAccueil } from "@/data/equipe/accueil";
 import { ajouterAppels } from "@/data/equipe/appels";
 import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
 import { CONNAITRE, PERMISSION } from "@/data/equipe/connaitre";
+import { pseudoInterdit } from "@/lib/pseudos";
 import { RETICENCE } from "@/data/equipe/reticence";
 import { SCENES_LIEN } from "@/data/equipe/liens";
 import { lienDe, NIVEAUX } from "@/lib/lien";
@@ -39,9 +40,19 @@ export function bump(who) { const m = mem(); const now = Date.now(); m.last = m.
 // Inès et Rei te demandent ce que tu préfères. Les textes portent ⟨forme tu¦forme vous⟩.
 export const DEF_ADR = { sayuri: "tu", rei: "tu", elise: "tu", ines: "vous", mina: "vous" };
 export const adresse = (who, m = mem()) => ((m.adr || {})[who] || DEF_ADR[who] || "tu");
-export function adapt(t, who, m) { if (!t || String(t).indexOf("⟨") < 0) return t; const tu = adresse(who, m || mem()) === "tu"; return String(t).replace(/⟨([^¦⟩]*)¦([^⟩]*)⟩/g, (_, a, b) => (tu ? a : b)); }
+// et le genre : ce que la personne a choisi (« Monsieur », « Madame », ou rien). « fatigué·e » devient « fatigué » ou « fatiguée » ;
+// sans choix, l'écriture inclusive reste. ⟪masculin¦féminin¦neutre⟫ pour les formes irrégulières.
+const IRREG = { "léger·e": ["léger", "légère"], "léger·es": ["légers", "légères"] };
+export function genre(t, m) {
+  const s = String(t); if (s.indexOf("·") < 0 && s.indexOf("⟪") < 0) return s;
+  const mm = m || mem(); const g = mm.gen || mm.civ; const i = g === "M" ? 0 : g === "F" ? 1 : -1;
+  return s.replace(/⟪([^¦⟫]*)¦([^¦⟫]*)(?:¦([^⟫]*))?⟫/g, (_, a, b, c) => (i === 0 ? a : i === 1 ? b : c != null ? c : `${a}/${b}`))
+    .replace(/([a-zàâäéèêëîïôöûüç]+)·(e|es)\b/gi, (w, r, e) => { if (i < 0) return w; const ir = IRREG[w.toLowerCase()]; if (ir) return w[0] === w[0].toUpperCase() ? ir[i][0].toUpperCase() + ir[i].slice(1) : ir[i]; return i === 0 ? r + (e === "es" ? "s" : "") : r + e; });
+}
+export function adapt(t, who, m) { if (!t) return t; const mm = m || mem(); let x = genre(t, mm); if (x.indexOf("⟨") < 0) return x; const tu = adresse(who, mm) === "tu"; return x.replace(/⟨([^¦⟩]*)¦([^⟩]*)⟩/g, (_, a, b) => (tu ? a : b)); }
 // le nom : « Monsieur Brichel » si on se vouvoie et qu'on l'a demandé, sinon le pseudo
-export function appel(who, nom, m = mem()) { if (!nom) return nom; const civ = m.civ; return adresse(who, m) === "vous" && civ ? `${civ === "F" ? "Madame" : "Monsieur"} ${nom}` : nom; }
+// un pseudo interdit (nazi, sexuel, insultant) n'est jamais prononcé : elles disent « toi » à la place
+export function appel(who, nom, m = mem()) { if (!nom || pseudoInterdit(nom)) return ""; const civ = m.civ; return adresse(who, m) === "vous" && civ ? `${civ === "F" ? "Madame" : "Monsieur"} ${nom}` : nom; }
 export function markSeen(id) { const m = mem(); m.seen[id] = new Date().toISOString().slice(0, 10); save(m); }
 // les secrets d'Élise et de Mina vivent dans le Nexus Shop et le Marketplace (public/equipe) : la mémoire est la même
 export const SECRETS_AILLEURS = ["ciel", "reseaux", "ticket_noir", "trois", "lettre", "course"];
@@ -158,6 +169,8 @@ export function eqAct(a) {
   if (p[1] === "ann") { m.ann = [...(m.ann || []).filter((x) => x !== p.slice(2).join(":")), p.slice(2).join(":")].slice(-60); } // une sortie déjà annoncée par Inès
   if (p[1] === "adr") { m.adr = m.adr || {}; m.adr[p[2]] = p[3]; }
   if (p[1] === "civ") m.civ = p[2] === "-" ? "" : p[2];
+  if (p[1] === "gen") m.gen = p[2] === "-" ? "" : p[2];
+  if (p[1] === "civ" && p[2] !== "-") m.gen = p[2];
   // une question personnelle refusée : notée (combien de fois, et quand), pour ne pas la reposer trop tôt
   if (p[1] === "knr") { m.knr = m.knr || {}; m.knr[p[2]] = m.knr[p[2]] || {}; const o = m.knr[p[2]][p[3]] || { n: 0 }; m.knr[p[2]][p[3]] = { n: o.n + 1, at: (m.talks || {})[p[2]] || 0 }; }
   if (p[1] === "kn") { m.kn = m.kn || {}; m.kn[p[2]] = m.kn[p[2]] || {}; m.kn[p[2]][p[3]] = p[4]; }

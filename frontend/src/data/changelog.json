@@ -1,6 +1,21 @@
 {
-  "version": "1.26.0",
+  "version": "1.27.0",
   "patches": [
+    {
+      "v": "1.27.0",
+      "date": "10 décembre 2026",
+      "title": "Les pseudos interdits, l'Équipe accorde ses phrases selon ton choix, les accueils relus",
+      "groups": {
+        "Nouveau": [
+          "Les pseudos interdits : rien de nazi, de sexuel ou d'insultant ne peut devenir un pseudo (inscription, profil, commentaires), même écrit de travers (H1tl3r, n.a.z.i, b1te, sexxxy…). Le serveur refuse, la Station prévient avant d'envoyer. Et si un tel pseudo existait déjà, les filles ne le prononcent jamais : elles disent « toi ».",
+          "Les filles accordent leurs phrases selon ce que tu as choisi : « Monsieur » ou « Madame » quand on se vouvoie, et sinon, une question en plus : « prêt » ou « prête » ? « fatigué·e » devient « fatigué » ou « fatiguée » ; sans choix, l'écriture inclusive reste. Aussi dans le Nexus Shop et le Marketplace."
+        ],
+        "Changé": [
+          "Récompenses de quête : les albums sont Desert Music Pack (Le café trop sucré), Fantasy RPG Music Pack (La ronde de nuit) et Indigo Dream (Le marché de minuit).",
+          "Relecture des accueils : le premier avril se dit (« Poisson d'avril ! »), la carte de Noël d'Inès n'est pas signée, Sayuri dit pourquoi elle reste de garde le vendredi, Élise range tes artefacts au premier rang de la vitrine, et plus aucun accord au masculin (« pensif » → « dans tes pensées »)."
+        ]
+      }
+    },
     {
       "v": "1.26.0",
       "date": "10 décembre 2026",

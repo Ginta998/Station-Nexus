@@ -21,7 +21,7 @@ const SAY_LIEUX = ["securite", "tour", "parametres"];
 
 export const QUETES = [
   // ================= 1. une dispute =================
-  { id: "cafe", type: "secondaire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "piano", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", offre: "*Elle tourne sa clé entre ses doigts, sans te regarder.* Sayuri et moi, on ne se parle plus depuis trois jours. Tu pourrais passer la voir ? Juste… voir si elle va bien.", rappel: "Sayuri et Rei ne se parlent toujours pas.", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
+  { id: "cafe", type: "secondaire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "dunes", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", offre: "*Elle tourne sa clé entre ses doigts, sans te regarder.* Sayuri et moi, on ne se parle plus depuis trois jours. Tu pourrais passer la voir ? Juste… voir si elle va bien.", rappel: "Sayuri et Rei ne se parlent toujours pas.", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei visse le même boulon depuis tout à l'heure. Il est vissé. Elle continue.*\n⟨Tu as¦Vous avez⟩ deux minutes ? C'est pas pour l'Atelier. C'est pour… Sayuri.", choices: [{ me: "Qu'est-ce qui se passe ?", go: "b" }, { me: "Pas maintenant, Rei.", go: "@start" }] },
@@ -575,7 +575,7 @@ export const QUETES = [
     ] },
 
   // Sayuri : la ronde de nuit. Elle la fait seule depuis toujours, et elle ne dort plus.
-  { id: "ronde", type: "secondaire", quand: "12 conversations avec Sayuri", recompense: { type: "album", id: "neige", souvenir: "Une lampe torche éteinte" },
+  { id: "ronde", type: "secondaire", quand: "12 conversations avec Sayuri", recompense: { type: "album", id: "fantasy-1", souvenir: "Une lampe torche éteinte" },
     titre: "La ronde de nuit", offre: "*Elle met son casque, puis s'arrête.* Cette nuit, je fais la ronde. Comme chaque nuit. Viens avec moi. Je ne dirai pas pourquoi.", rappel: "La ronde de nuit n'est pas finie.", resume: "Chaque nuit, Sayuri fait seule la ronde de toute la Station. Elle ne dort plus que trois heures. Cette nuit, elle te demande de venir. Elle ne dit pas pourquoi.", need: (m) => t(m, "sayuri") >= 12,
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {

@@ -7,11 +7,14 @@ const nomOu = (c, x) => (c.pseudo || c.nom ? x : "");
 const NOM = (who) => ({
   nom: { expr: who === "rei" ? "sourire" : "neutre", say: who === "rei" ? "*elle se gratte la nuque* Et je ⟨t'¦vous ⟩appelle comment, du coup ?" : "Et je ⟨t'¦vous ⟩appelle comment ?",
     choices: [
-      { me: (c) => (c.pseudo || c.nom ? `Par mon nom : ${c.pseudo || c.nom}.` : "Par mon nom, tout simplement."), act: "eq:civ:-", go: "nom_ok" },
+      { me: (c) => (c.pseudo || c.nom ? `Par mon nom : ${c.pseudo || c.nom}.` : "Par mon nom, tout simplement."), act: "eq:civ:-", go: "accord" },
       { me: "« Monsieur », avec mon nom.", act: "eq:civ:M", go: "nom_ok", if: () => true },
       { me: "« Madame », avec mon nom.", act: "eq:civ:F", go: "nom_ok" },
-      { me: "Comme ça ⟨te¦vous⟩ vient.", act: "eq:civ:-", go: "nom_ok" },
+      { me: "Comme ça ⟨te¦vous⟩ vient.", act: "eq:civ:-", go: "accord" },
     ] },
+  // sans « Monsieur » ni « Madame », elles demandent comment accorder leurs phrases (« prêt » ou « prête »)
+  accord: { expr: "neutre", say: who === "rei" ? "Et quand je parle de ⟨toi¦vous⟩ : je dis « ⟨t'es¦vous êtes⟩ prêt » ou « prête » ? Je préfère demander que me planter." : "Une dernière chose, pour mes phrases : « prêt » ou « prête » ? Je préfère demander que supposer.",
+    choices: [{ me: "« Prêt ».", act: "eq:gen:M", go: "nom_ok" }, { me: "« Prête ».", act: "eq:gen:F", go: "nom_ok" }, { me: "Ni l'un ni l'autre, ou les deux.", act: "eq:gen:-", go: "nom_ok" }] },
   nom_ok: { expr: "sourire", say: who === "rei" ? ["C'est noté. *elle l'écrit sur un bout de papier, le colle sur l'établi* Comme ça, je ne me tromperai pas.", "Noté ! Sur mon trousseau. Enfin, dans ma tête. C'est presque pareil."] : ["*elle l'écrit dans la marge du registre* Noté.", "Bien. *elle le note* Je ne me tromperai pas."], next: "@start" },
 });
 

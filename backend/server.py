@@ -462,6 +462,16 @@ _TEAM_PORTRAIT = re.compile(r"portraits/(retro/s-|equipe/)", re.I)
 _MONO_PORTRAIT = re.compile(r"portraits/mono/", re.I)
 
 
+from pseudos import interdit as _pseudo_interdit  # noqa: E402
+
+
+def _pseudo_ok(v):
+    """Un pseudo nazi, sexuel ou insultant n'est pas accepté (même écrit de travers) : voir pseudos.py."""
+    if v and _pseudo_interdit(v):
+        raise ValueError("Ce pseudo n'est pas accepté sur la Station. Choisis-en un autre.")
+    return v
+
+
 def _no_team_portrait(v):
     if v and _TEAM_PORTRAIT.search(str(v)[:400]):
         raise ValueError("Ce portrait est réservé à l'Équipe Nexus")
@@ -474,6 +484,7 @@ def _no_team_portrait(v):
 class ProfileInput(BaseModel):
     id: str
     name: str
+    _pseudo = field_validator("name")(classmethod(lambda cls, v: _pseudo_ok(v)))
     avatar: Optional[str] = ""
 
     _team = field_validator("avatar")(classmethod(lambda cls, v: _no_team_portrait(v)))
@@ -1466,6 +1477,8 @@ async def create_comment(payload: CommentInput, request: Request, authorization:
     if not payload.name.strip() or not payload.text.strip():
         raise HTTPException(400, "Nom et commentaire requis")
     payload.name = payload.name.strip()[:60]
+    if _pseudo_interdit(payload.name):
+        raise HTTPException(400, "Ce nom n'est pas accepté sur la Station. Choisis-en un autre.")
     payload.text = payload.text.strip()[:4000]
     payload.episode_label = (payload.episode_label or "")[:120]
     if not await db.creations.find_one({"id": payload.creation_id}, {"_id": 0, "id": 1}):
@@ -2306,6 +2319,7 @@ class RegisterInput(BaseModel):
     email: str
     password: str
     name: Optional[str] = None
+    _pseudo = field_validator("name")(classmethod(lambda cls, v: _pseudo_ok(v)))
     birthdate: Optional[str] = None   # AAAA-MM-JJ — 15 ans minimum
     newsletter: bool = False          # inscription à la newsletter uniquement sur consentement
 
@@ -2321,6 +2335,7 @@ class GoogleSessionInput(BaseModel):
 
 class SyncInput(BaseModel):
     name: Optional[str] = None
+    _pseudo = field_validator("name")(classmethod(lambda cls, v: _pseudo_ok(v)))
     avatar: Optional[str] = None
 
     _team = field_validator("avatar")(classmethod(lambda cls, v: _no_team_portrait(v)))

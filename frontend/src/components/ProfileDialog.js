@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { pseudoInterdit } from "@/lib/pseudos";
 import { IoClose, IoCloudUploadOutline, IoPersonCircle, IoTrashOutline, IoLogOutOutline, IoCloudDoneOutline, IoSyncOutline, IoLogInOutline } from "react-icons/io5";
 import PortraitPicker from "@/components/PortraitPicker";
 import { toast } from "sonner";
@@ -33,6 +34,7 @@ export default function ProfileDialog({ open, onClose }) {
 
   const save = () => {
     if (!name.trim()) return toast.error("Choisis un nom de profil");
+    if (pseudoInterdit(name)) return toast.error("Ce pseudo n'est pas accepté sur la Station. Choisis-en un autre.");
     saveProfile({ name: name.trim(), avatar, email: profile?.email || "", instagram: instagram.trim(), account_id: user?.id || profile?.account_id || "" });
     sfx && sfx("select");
     toast.success("Profil enregistré");

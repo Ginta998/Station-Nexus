@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { pseudoInterdit } from "@/lib/pseudos";
 import { IoClose, IoLogoGoogle, IoMailOutline, IoHeart, IoNotifications } from "react-icons/io5";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
@@ -21,6 +22,7 @@ export default function AuthDialog() {
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
+    if (mode === "register" && pseudoInterdit(name)) { toast.error("Ce pseudo n'est pas accepté sur la Station. Choisis-en un autre."); return; }
     setBusy(true);
     try {
       if (mode === "register") await register(email, password, name, birthdate, newsletter);

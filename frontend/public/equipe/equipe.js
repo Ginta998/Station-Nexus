@@ -45,7 +45,9 @@
       o.connect(f); f.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + 0.08);
     } catch (e) { /* sans son */ }
   }
-  function adapt(t, who) { if (!t || String(t).indexOf("⟨") < 0) return t; var a; try { a = (JSON.parse(localStorage.getItem("sx_eq_mem") || "{}").adr || {})[who]; } catch (e) { a = null; } var tu = (a || DEF_ADR[who] || "tu") === "tu"; return String(t).replace(/⟨([^¦⟩]*)¦([^⟩]*)⟩/g, function (_, x, y) { return tu ? x : y; }); }
+  function genre(t) { var s = String(t); if (s.indexOf("·") < 0 && s.indexOf("⟪") < 0) return s; var civ; try { var mm = JSON.parse(localStorage.getItem("sx_eq_mem") || "{}"); civ = mm.gen || mm.civ; } catch (e) { civ = null; } var i = civ === "M" ? 0 : civ === "F" ? 1 : -1; var IR = { "léger·e": ["léger", "légère"], "léger·es": ["légers", "légères"] };
+  return s.replace(/⟪([^¦⟫]*)¦([^¦⟫]*)(?:¦([^⟫]*))?⟫/g, function (_, a, b, c) { return i === 0 ? a : i === 1 ? b : c != null ? c : a + "/" + b; }).replace(/([a-zàâäéèêëîïôöûüç]+)·(e|es)\b/gi, function (w, r, e) { if (i < 0) return w; var ir = IR[w.toLowerCase()]; if (ir) return w[0] === w[0].toUpperCase() ? ir[i][0].toUpperCase() + ir[i].slice(1) : ir[i]; return i === 0 ? r + (e === "es" ? "s" : "") : r + e; }); }
+function adapt(t, who) { if (!t) return t; t = genre(t); if (String(t).indexOf("⟨") < 0) return t; var a; try { a = (JSON.parse(localStorage.getItem("sx_eq_mem") || "{}").adr || {})[who]; } catch (e) { a = null; } var tu = (a || DEF_ADR[who] || "tu") === "tu"; return String(t).replace(/⟨([^¦⟩]*)¦([^⟩]*)⟩/g, function (_, x, y) { return tu ? x : y; }); }
   var pick = function (v, ctx) { var x = typeof v === "function" ? v(ctx) : v; return Array.isArray(x) ? x[Math.floor(Math.random() * x.length)] : x || ""; };
   var fn = function (v, ctx) { return typeof v === "function" ? v(ctx) : v; };
 

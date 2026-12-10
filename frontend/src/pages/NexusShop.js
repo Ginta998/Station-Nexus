@@ -11,6 +11,7 @@ import { QUETES } from "@/data/equipe/quetes";
 import { recompenseDe } from "@/lib/recompenses";
 import { mem } from "@/components/equipe/memoire";
 import { useAuth } from "@/context/AuthContext";
+import { pseudoInterdit } from "@/lib/pseudos";
 import { ALBUMS, albumOf, playable, trackUrls, albumCover } from "@/lib/albums";
 
 // Le Nexus Shop : une page à part entière (public/nexus-shop), ouverte en plein écran depuis la Station.
@@ -40,7 +41,7 @@ export default function NexusShop() {
     const reply = async (src) => { const shop = cfg?.shop || pub || null; const pistes = await pistesDe(shop?.album);
       src?.postMessage({ nx: "shop-state", quetes, albums: cfg ? albums : undefined, pistes, admin: !!cfg, installed: cfg?.modules || [], prices: { ...(pub?.prices || {}), ...(cfg?.shop_prices || {}) },
       books: cfg ? (alexCatalog().books || []).map((b) => ({ id: b.id, t: String(b.title || "").slice(0, 60), r: b.room || "" })) : undefined,
-      shop, user: userR.current ? { name: String(userR.current.name || "").split(" ")[0].slice(0, 30) || "Créateur" } : null }, window.location.origin); };
+      shop, user: userR.current ? { name: (() => { const n = String(userR.current.name || "").split(" ")[0].slice(0, 30); return n && !pseudoInterdit(n) ? n : "Créateur"; })() } : null }, window.location.origin); };
     const save = async (src, patch) => {
       try { cfg = await atelierApi.setConfig(patch); qc.setQueryData(["atelier"], (d) => (d ? { ...d, config: cfg } : d)); } catch (_) { /* hors ligne ou pas admin : le Shop retrouve l'état réel */ }
       reply(src);
