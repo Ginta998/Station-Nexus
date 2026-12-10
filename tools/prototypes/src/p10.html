@@ -1,0 +1,428 @@
+<section id="p10" class="vue" aria-label="P10 · Emaki">
+<style>
+#p10{position:fixed;inset:0;background:#0f0e0d;color:#f1ebe0;overflow:hidden;font-family:"Lexend",sans-serif;--acc:#c8323c}
+#p10.on{display:block}
+#p10 button{font-family:inherit}
+.em-top{position:absolute;z-index:40;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:10px}
+.em-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer;white-space:nowrap}
+.em-t{min-width:0;text-align:right;font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--acc)}.em-t b{display:block;color:#f1ebe0;font:400 13px "Michroma",sans-serif;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-ecran{position:absolute;inset:calc(62px + env(safe-area-inset-top,0px)) 0 0;display:none;flex-direction:column}
+.em-ecran.on{display:flex}
+.em-go{min-height:44px;padding:10px 15px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#fff;background:var(--acc);border:0;cursor:pointer;white-space:nowrap}
+.em-go.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.3)}
+.em-go:disabled{opacity:.35;cursor:default}
+.em-chip{flex-shrink:0;min-height:38px;padding:7px 12px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer;white-space:nowrap}
+.em-chip.on{color:#0f0e0d;background:#f1ebe0;border-color:#f1ebe0}
+.em-q{margin:0 0 12px;font:400 clamp(18px,4.6vw,24px)/1.25 "Michroma",sans-serif}
+.em-dit{margin:-4px 0 14px;font-size:14px;line-height:1.5;color:rgba(241,235,224,.7);max-width:62ch}
+.em-k{margin:16px 0 8px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(241,235,224,.55)}
+.em-in{width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;font:500 16px "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)}
+/* ---- mes emaki ---- */
+.em-liste{overflow-y:auto;padding:6px max(16px,env(safe-area-inset-left,0px)) 30px}
+.em-tete{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px}
+.em-tete h3{margin:0;font:400 18px "Michroma",sans-serif}
+.em-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.em-tuile{display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:#f1ebe0;text-align:left;cursor:pointer;font:600 14px "Lexend",sans-serif}
+.em-tuile .p{aspect-ratio:.7;background:center/cover #1b1a19;border:1px solid rgba(255,255,255,.1);position:relative}
+.em-tuile.nouv .p{display:grid;place-items:center;border:2px dashed rgba(200,50,60,.6);background:none;font:400 30px "Michroma",sans-serif;color:var(--acc)}
+.em-tuile small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55)}
+/* ---- l'assistant ---- */
+.em-steps{display:flex;gap:4px;padding:2px max(14px,env(safe-area-inset-left,0px)) 10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.em-steps button{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px 8px;background:none;border:0;border-bottom:2px solid transparent;color:rgba(241,235,224,.5);font:600 14px "Lexend",sans-serif;cursor:pointer}
+.em-steps button b{display:grid;place-items:center;width:24px;height:24px;font:700 12px "JetBrains Mono",monospace;border:1px solid currentColor}
+.em-steps button.on{color:#fff;border-bottom-color:var(--acc)}.em-steps button.on b{background:var(--acc);border-color:var(--acc)}
+.em-corps{flex:1;min-height:0;overflow-y:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 16px}
+.em-pied{display:flex;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.em-pied .em-go{flex:1}
+.em-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.em-carte{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;cursor:pointer;text-align:center}
+.em-carte.on{border-color:var(--acc);background:rgba(200,50,60,.12)}
+.em-carte b{font:600 15px "Lexend",sans-serif}.em-carte small{font-size:12px;line-height:1.35;color:rgba(241,235,224,.6)}
+.em-mini{position:relative;width:76px;height:104px;background:var(--f,#fff);box-shadow:0 8px 16px rgba(0,0,0,.5);display:grid;place-items:center;color:#c8323c}
+.em-mini.wt{width:52px;height:104px;border-radius:6px}
+.em-mini::before{content:"";position:absolute;inset:7%;border:1.5px solid rgba(0,0,0,.6)}
+.em-mini.wt::before{inset:8% 8%;border-radius:3px}
+.em-mini svg{position:relative;width:46px;height:18px}
+.em-mini.noir::before{border-color:rgba(255,255,255,.6)}
+.em-tailles{display:flex;gap:8px;flex-wrap:wrap}
+/* ---- le projet ---- */
+.em-zone{flex:1;min-height:0;overflow-y:auto;position:relative}
+.em-barre{flex-shrink:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(12px,env(safe-area-inset-left,0px));border-top:1px solid rgba(255,255,255,.08);background:#141312}
+.em-dock{flex-shrink:0;display:flex;background:#0a0a09;border-top:1px solid rgba(255,255,255,.1);padding-bottom:env(safe-area-inset-bottom,0px);overflow-x:auto;scrollbar-width:none}
+.em-dock button{flex:1 0 auto;padding:12px 12px 10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.55);background:none;border:0;border-top:2px solid transparent;cursor:pointer;white-space:nowrap}
+.em-dock button.on{color:#fff;border-top-color:var(--acc)}
+/* script : le format de Tengoku Dōjō */
+.em-script{max-width:720px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.em-l{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.em-l .lab{flex-shrink:0;width:74px;padding-top:9px;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.45)}
+.em-l .tx{flex:1;min-width:0;min-height:36px;padding:7px 10px;border:1px solid transparent;outline:none;font:400 15px/1.5 "Courier New",Courier,monospace;color:#f1ebe0;white-space:pre-wrap;overflow-wrap:anywhere}
+.em-l .tx:focus{border-color:rgba(241,235,224,.25);background:rgba(255,255,255,.03)}
+.em-l .x{flex-shrink:0;width:32px;height:34px;background:none;border:0;color:rgba(241,235,224,.35);cursor:pointer;font-size:15px}
+.em-l.planche{margin-top:18px;border-top:1px solid rgba(200,50,60,.5)}.em-l.planche .tx{font:700 17px "Courier New",monospace;color:var(--acc);letter-spacing:.06em}
+.em-l.ecran{margin-top:16px;border-top:1px solid rgba(200,50,60,.5)}.em-l.ecran .tx{font-weight:700;color:var(--acc)}
+.em-l.case .tx{font-weight:700}
+.em-l.dial .tx{padding-left:34px}.em-l.sfx .tx{padding-left:34px;font-style:italic;color:#ffcf6b}.em-l.cart .tx{padding-left:34px;color:#9fd3ff}
+.em-resume{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 6px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.55)}
+/* storyboard */
+.em-sb{padding:14px max(16px,env(safe-area-inset-left,0px)) 30px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.em-sbnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.em-page{position:relative;width:min(100%,520px);aspect-ratio:21/29.7;background:#fff;color:#111;box-shadow:0 18px 40px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none}
+.em-page .hd{position:absolute;left:6%;right:6%;top:2.4%;display:flex;justify-content:space-between;align-items:center;font:700 clamp(7px,1.8vw,10px) "JetBrains Mono",monospace;letter-spacing:.16em}
+.em-page .hd i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:6px;font-style:normal}
+.em-page .sens{position:absolute;right:6%;top:6.4%;font:700 clamp(6px,1.6vw,9px) "JetBrains Mono",monospace;color:var(--acc);letter-spacing:.1em}
+.em-page .cadre{position:absolute;left:6.6%;right:6.6%;top:9.5%;bottom:5.5%;border:1px solid #c9c9c9}
+.em-page .ft{position:absolute;left:6%;right:6%;bottom:1.6%;display:flex;justify-content:space-between;font:600 clamp(6px,1.5vw,8.5px) "JetBrains Mono",monospace;color:#666}
+.em-case{position:absolute;border:2px solid #111;box-sizing:border-box;cursor:pointer;overflow:hidden}
+.em-case .n{position:absolute;top:4px;width:16px;height:16px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 9px "JetBrains Mono",monospace}
+.em-case .nt{position:absolute;left:6px;right:6px;bottom:4px;font:500 clamp(7px,1.9vw,10px)/1.3 "Lexend",sans-serif;color:#333;max-height:46%;overflow:hidden}
+.em-case.ecr{border-radius:8px}
+.em-desc{position:absolute;border-top:1px solid #bbb;font:600 clamp(6px,1.5vw,8px) "JetBrains Mono",monospace;color:#888;padding-top:3px;overflow:hidden}
+.em-desc p{margin:2px 0 0;font:500 clamp(7px,1.8vw,10px)/1.35 "Lexend",sans-serif;color:#333;letter-spacing:0}
+.em-trait{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none}
+.em-page.dessin .em-trait{pointer-events:auto;cursor:crosshair}
+.em-gabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.em-gab{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;background:none;border:1px solid transparent;color:#f1ebe0;font:600 11.5px "Lexend",sans-serif;cursor:pointer;text-align:center}
+.em-gab:hover,.em-gab.on{border-color:rgba(241,235,224,.3)}
+.em-gab .em-page{width:78px;box-shadow:0 6px 12px rgba(0,0,0,.5);pointer-events:none}
+.em-gab .em-page .hd,.em-gab .em-page .ft,.em-gab .em-page .sens,.em-gab .n,.em-gab .em-desc{display:none}
+.em-gab .em-case{border-width:1px}
+/* planches */
+.em-pl{padding:12px max(16px,env(safe-area-inset-left,0px)) 30px}
+.em-chaps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.em-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;padding:14px;border:2px dashed rgba(241,235,224,.25);text-align:center;color:rgba(241,235,224,.75);font-size:13.5px;line-height:1.45;cursor:pointer}
+.em-drop.sur{border-color:var(--acc);background:rgba(200,50,60,.08)}
+.em-drop b{font:700 12px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0}
+.em-bilan{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 10px;padding:10px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13.5px;line-height:1.4}
+.em-bilan b{font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em}
+.em-ok{color:#5fd18a}.em-att{color:#ffb547}.em-err{color:#ff6b6b}
+.em-sens{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc)}
+.em-pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 10px}
+.em-pgr.rtl{direction:rtl}
+.em-th{direction:ltr;display:flex;flex-direction:column;gap:5px;padding:0;background:none;border:0;color:#f1ebe0;cursor:pointer;text-align:left;font:700 10px "JetBrains Mono",monospace;letter-spacing:.08em}
+.em-th i{position:relative;display:block;aspect-ratio:.7;background:center/contain no-repeat var(--f,#fff);border:2px solid transparent}
+.em-th.double{grid-column:span 2}.em-th.double i{aspect-ratio:1.4}
+.em-th.on i{border-color:var(--acc)}
+.em-th em{position:absolute;right:4px;top:4px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;display:grid;place-items:center;font:700 11px "JetBrains Mono",monospace;font-style:normal;color:#0f0e0d}
+.em-th em.ok{background:#5fd18a}.em-th em.att{background:#ffb547}.em-th em.err{background:#ff6b6b}
+.em-th span{display:flex;justify-content:space-between;color:rgba(241,235,224,.7)}
+.em-wtl{max-width:420px;margin:0 auto;display:flex;flex-direction:column}
+.em-wtl button{display:block;padding:0;border:0;background:none;cursor:pointer;position:relative}
+.em-wtl img{display:block;width:100%}
+.em-wtl em{position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:10px;font:700 11px "JetBrains Mono",monospace;font-style:normal;color:#0f0e0d}
+.em-wtl em.ok{background:#5fd18a}.em-wtl em.att{background:#ffb547}.em-wtl em.err{background:#ff6b6b}
+/* la feuille du bas */
+.em-feuil{position:absolute;inset:0;z-index:50;display:none;align-items:flex-end;background:rgba(0,0,0,.6)}
+.em-feuil.on{display:flex}
+.em-fc{width:100%;max-height:86%;overflow-y:auto;background:#151413;border-top:1px solid rgba(255,255,255,.12);padding:14px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:emUp .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes emUp{from{transform:translateY(30px);opacity:0}}
+.em-fh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.em-fh b{font:400 15px "Michroma",sans-serif}
+.em-apercu{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.em-apercu img{max-width:min(100%,260px);max-height:46vh;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.em-apercu ul{flex:1;min-width:200px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.45}
+.em-apercu li b{display:block;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;margin-bottom:2px}
+.em-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.em-nt{display:flex;flex-direction:column;gap:8px}
+.em-nt textarea{width:100%;box-sizing:border-box;min-height:58px;padding:8px 10px;font:500 14.5px "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);resize:vertical}
+/* lire : le lecteur de la Station */
+.em-lect{position:absolute;inset:0;display:flex;flex-direction:column;background:#000}
+.em-lect .sc{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:center;overflow:hidden;touch-action:pan-y}
+.em-lect .pp{display:flex;height:100%;max-width:100%;align-items:center;justify-content:center;gap:0;animation:emPage .35s ease-out}
+@keyframes emPage{from{opacity:.2;transform:translateX(var(--dx,0))}}
+.em-lect .pp img{max-height:100%;max-width:100%;object-fit:contain;background:var(--f,#fff)}
+.em-lect .pp.duo img{max-width:50%}
+.em-lect .bas{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.7);background:#0a0a09}
+.em-lect .zone{position:absolute;top:0;bottom:0;width:32%;z-index:2;cursor:pointer;background:transparent;border:0;padding:0}
+.em-lect .zone.g{left:0}.em-lect .zone.d{right:0}
+.em-lect .wt{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;background:var(--f,#fff)}
+.em-lect .wt img{display:block;width:min(100%,560px)}
+/* publier */
+.em-pub{padding:14px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:720px;margin:0 auto}
+.em-pubr{display:flex;align-items:center;gap:12px;padding:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+.em-pubr i{width:44px;height:62px;flex-shrink:0;background:center/cover #222}
+.em-pubr div{flex:1;min-width:0}.em-pubr b{display:block;font-size:14.5px}.em-pubr small{font-size:12px;color:rgba(241,235,224,.6)}
+.em-toast{position:absolute;z-index:70;left:50%;top:70px;translate:-50% 0;max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0f0e0d;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}.em-toast.on{opacity:1}
+</style>
+<div class="em-top"><button type="button" class="em-b" id="em-ret">‹ PROTOTYPES</button><span class="em-t">P10 · EMAKI<b id="em-nom">Mes emaki</b></span></div>
+<div class="em-ecran on" id="em-liste"><div class="em-liste" id="em-listec"></div></div>
+<div class="em-ecran" id="em-wiz"><div class="em-steps" id="em-steps"></div><div class="em-corps" id="em-corps"></div><div class="em-pied" id="em-pied"></div></div>
+<div class="em-ecran" id="em-proj"><div class="em-zone" id="em-zone"></div><div class="em-barre" id="em-barre"></div><div class="em-dock" id="em-dock"></div></div>
+<div class="em-feuil" id="em-feuil"></div>
+<div class="em-toast" id="em-toast"></div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), root = $("p10"), I = (n) => (n.startsWith("data:") || n.startsWith("blob:") ? n : "img/" + n);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// ---- les formats : le sens de lecture et la taille de la page ----
+const FORMATS = {
+  manga: { l: "Manga", s: "De droite à gauche", sens: "rtl", tailles: [["b6", "Tankōbon B6 · 12,8 × 18,2 cm", 128 / 182], ["a5", "A5 · 14,8 × 21 cm", 148 / 210], ["b5", "Magazine B5 · 18,2 × 25,7 cm", 182 / 257]] },
+  bd: { l: "BD", s: "De gauche à droite", sens: "ltr", tailles: [["album", "Album · 24 × 32 cm", 24 / 32], ["a4", "A4 · 21 × 29,7 cm", 21 / 29.7], ["rg", "Roman graphique · 17 × 24 cm", 17 / 24]] },
+  comics: { l: "Comics", s: "De gauche à droite", sens: "ltr", tailles: [["us", "Comics US · 17 × 26 cm", 17 / 26]] },
+  webtoon: { l: "Webtoon", s: "De haut en bas, en défilement", sens: "vertical", tailles: [["800", "800 px de large", 800], ["1080", "1080 px de large", 1080]] },
+};
+const FEUILLES = [["blanc", "Blanc", "#ffffff"], ["ivoire", "Ivoire", "#f6f0e1"], ["manga", "Papier manga", "#ecebe6"], ["noir", "Noir", "#141414"]];
+const SENSL = { rtl: "← DE DROITE À GAUCHE", ltr: "DE GAUCHE À DROITE →", vertical: "↓ DE HAUT EN BAS" };
+const fleche = (s) => `<svg viewBox="0 0 110 40" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round"><path d="${{ rtl: "M100 20H14M30 6 14 20l16 14", ltr: "M10 20h86M80 6l16 14-16 14", vertical: "M55 4v32M43 24l12 12 12-12" }[s]}"/></svg>`;
+// ---- les gabarits de storyboard : ceux de Tengoku Dōjō (cases en part du cadre : x, y, l, h) ----
+const g = (r, c, gap = .02) => { const o = []; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) o.push([j * (1 + gap) / c, i * (1 + gap) / r, (1 - gap * (c - 1)) / c, (1 - gap * (r - 1)) / r]); return o; };
+const GABS = {
+  page: [["c2", "2 cases", [[0, 0, 1, .49], [0, .51, 1, .49]]], ["c3", "3 cases", [[0, 0, 1, .42], [0, .44, .49, .56], [.51, .44, .49, .56]]], ["c4", "4 cases", g(2, 2)], ["g6", "Gaufrier 6", g(3, 2)], ["g9", "Gaufrier 9", g(3, 3)], ["b8", "4 bandes · 8 cases", g(4, 2)], ["mini", "Miniatures", g(7, 6, .03)], ["vierge", "Planche vierge", []]],
+  webtoon: [["e2", "2 écrans", "ecr", 2], ["e3", "3 écrans", "ecr", 3], ["e4", "4 écrans", "ecr", 4], ["grand", "Grand écran", "ecr", 1], ["mini", "Miniatures", g(4, 7, .05)]],
+};
+const gabsDe = (f) => (f === "webtoon" ? GABS.webtoon : GABS.page);
+const casesDe = (f, k) => { const G = gabsDe(f).find((x) => x[0] === k) || gabsDe(f)[0]; if (G[2] !== "ecr") return { cases: G[2], ecr: false, mini: k === "mini" }; const n = G[3], hh = (1 - .03 * (n - 1)) / n, w = Math.min(n === 1 ? .62 : .4, hh * .779); return { cases: Array.from({ length: n }, (_, i) => [0, i * (hh + .03), w, hh]), ecr: true, mini: false, w }; };
+// l'ordre de lecture : en manga, de droite à gauche dans chaque bande
+const ordre = (cases, sens) => cases.map((c, i) => ({ c, i })).sort((a, b) => (Math.abs(a.c[1] - b.c[1]) > .02 ? a.c[1] - b.c[1] : sens === "rtl" ? b.c[0] - a.c[0] : a.c[0] - b.c[0])).map((x, n) => ({ ...x, n: n + 1 }));
+// ---- un exemple, et le script de Tengoku Dōjō ----
+const SCRIPT_MANGA = [["planche", "PLANCHE 1"], ["case", "CASE 1 — Plan large. Une cour d'entraînement au crépuscule. KAI, sabre de bois en main, fait face au MAÎTRE TÔ, immobile."], ["cart", "CARTOUCHE : Mille fois il avait perdu. Ce soir serait la mille-et-unième."], ["case", "CASE 2 — Gros plan sur les pieds de Kai qui glissent en position."], ["case", "CASE 3 — Kai s'élance."], ["sfx", "SFX : DAN !"], ["dial", "KAI : Cette fois, je ne recule pas !"], ["case", "CASE 4 — Tô dévie le coup d'un seul geste, sans bouger les pieds."], ["case", "CASE 5 — Kai, au sol, relève les yeux. Tô lui tend la main."], ["dial", "TÔ : Tu n'as pas reculé. C'est déjà autre chose."], ["case", "CASE 6 — Plan large. Les deux silhouettes, le sabre de bois relevé vers le ciel rouge."]];
+const SCRIPT_WT = [["ecran", "ÉCRAN 1"], ["case", "Plan large, vertical. La cour au crépuscule, le ciel rouge occupe tout le haut."], ["cart", "CARTOUCHE : Mille fois il avait perdu."], ["ecran", "ÉCRAN 2"], ["case", "Les pieds de Kai glissent en position."], ["sfx", "SFX : DAN !"], ["ecran", "ÉCRAN 3"], ["case", "Tô dévie le coup d'un seul geste."], ["dial", "TÔ : Tu n'as pas reculé. C'est déjà autre chose."]];
+const EXEMPLES = ["up-66e60c16.webp", "up-8e7ec7a8.webp", "up-9ad2742a.webp", "up-dd2cdee0.webp", "nocturne-052.webp", "up-ee4d0bba.webp", "up-79a083c1.webp", "alb-indigo.webp", "up-d89739ed.webp"];
+let MES = [{ titre: "Le dojo du ciel rouge", auteur: "Brichel", format: "manga", taille: "b6", feuille: "manga", script: SCRIPT_MANGA.map(([t, x]) => ({ t, x })), sb: [], chaps: [{ nom: "Chapitre 1", etat: "En cours", pl: [] }], chap: 0, couv: "up-66e60c16.webp" }];
+let ecran = "liste", W = null, P = null, tab = "script", sbi = 0, dessin = false, lectP = 0;
+const fm = () => FORMATS[P.format], feuille = () => (FEUILLES.find((f) => f[0] === P.feuille) || FEUILLES[0])[2], ratio = () => (fm().tailles.find((t) => t[0] === P.taille) || fm().tailles[0])[2];
+function toast(t) { const el = $("em-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2800); }
+// ===================== mes emaki =====================
+function liste() {
+  $("em-listec").innerHTML = `<div class="em-tete"><h3>Mes emaki</h3><button type="button" class="em-go" data-nouv="1">+ NOUVEAU</button></div>
+  <div class="em-grille"><button type="button" class="em-tuile nouv" data-nouv="1"><span class="p">+</span>Nouvel emaki<small>FORMAT · FEUILLE · TITRE</small></button>
+  ${MES.map((m, i) => `<button type="button" class="em-tuile" data-ouv="${i}"><span class="p" style="background-image:url(${I(m.couv || "up-66e60c16.webp")})"></span>${esc(m.titre)}<small>${FORMATS[m.format].l.toUpperCase()} · ${m.chaps.reduce((a, c) => a + c.pl.length, 0)} PLANCHES</small></button>`).join("")}</div>`;
+}
+// ===================== l'assistant : 1 Format, 2 Feuille, 3 Titre =====================
+const ETAPES = ["Format", "Feuille", "Titre"];
+const mini = (f, fe) => `<span class="em-mini ${f === "webtoon" ? "wt" : ""} ${fe === "noir" ? "noir" : ""}" style="--f:${(FEUILLES.find((x) => x[0] === fe) || FEUILLES[0])[2]};${fe === "manga" ? "background-image:radial-gradient(rgba(0,0,0,.07) 1px,transparent 1px);background-size:4px 4px" : ""}">${fleche(FORMATS[f].sens)}</span>`;
+function wiz() {
+  const e = W.etape, F = FORMATS[W.format];
+  $("em-steps").innerHTML = ETAPES.map((t, k) => `<button type="button" data-go="${k}" class="${k === e ? "on" : ""}"><b>${k + 1}</b>${t}</button>`).join("");
+  let h = "";
+  if (e === 0) h = `<p class="em-q">Quel format ?</p><div class="em-cartes">${Object.entries(FORMATS).map(([k, f]) => `<button type="button" class="em-carte ${W.format === k ? "on" : ""}" data-fmt="${k}">${mini(k, "blanc")}<b>${f.l}</b><small>${f.s}</small></button>`).join("")}</div>
+    <p class="em-k">LA TAILLE DE LA PAGE</p><div class="em-tailles">${F.tailles.map(([k, l]) => `<button type="button" class="em-chip ${W.taille === k ? "on" : ""}" data-taille="${k}">${l}</button>`).join("")}</div>`;
+  if (e === 1) h = `<p class="em-q">Quelle feuille ?</p><p class="em-dit">Le fond du storyboard, et celui du lecteur autour de tes planches.</p><div class="em-cartes">${FEUILLES.map(([k, l]) => `<button type="button" class="em-carte ${W.feuille === k ? "on" : ""}" data-feuille="${k}">${mini(W.format, k)}<b>${l}</b></button>`).join("")}</div>`;
+  if (e === 2) h = `<p class="em-q">Comment s'appelle-t-il ?</p><p class="em-k">TITRE</p><input class="em-in" id="em-titre" maxlength="60" value="${esc(W.titre)}" placeholder="Le titre de ton ${F.l.toLowerCase()}"><p class="em-k">AUTEUR</p><input class="em-in" id="em-auteur" maxlength="60" value="${esc(W.auteur)}" placeholder="Ton nom d'artiste">`;
+  $("em-corps").innerHTML = h;
+  $("em-pied").innerHTML = `<button type="button" class="em-go creux" data-rec="1">${e ? "RETOUR" : "ANNULER"}</button><button type="button" class="em-go" data-av="1">${e === 2 ? "CRÉER ✓" : "SUIVANT : " + ETAPES[e + 1].toUpperCase()}</button>`;
+}
+// ===================== le projet =====================
+const TABS = [["script", "SCRIPT"], ["sb", "STORYBOARD"], ["pl", "PLANCHES"], ["lire", "LIRE"], ["pub", "PUBLIER"]];
+function projet() {
+  $("em-nom").textContent = P.titre;
+  $("em-dock").innerHTML = TABS.map(([k, l]) => `<button type="button" class="${tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("");
+  ({ script, sb: storyboard, pl: planches, lire, pub: publier })[tab]();
+}
+// ---- script ----
+const LAB = { planche: "PLANCHE", ecran: "ÉCRAN", case: "CASE", dial: "DIALOGUE", sfx: "SFX", cart: "CARTOUCHE" };
+let focusL = -1;
+function script() {
+  const wt = P.format === "webtoon", nP = P.script.filter((l) => l.t === (wt ? "ecran" : "planche")).length, nC = P.script.filter((l) => l.t === "case").length;
+  $("em-zone").innerHTML = `<div class="em-script"><div class="em-resume"><span>${nP} ${wt ? "ÉCRAN" : "PLANCHE"}${nP > 1 ? "S" : ""} · ${nC} ${wt ? "VUE" : "CASE"}${nC > 1 ? "S" : ""}</span><span>· CASES NUMÉROTÉES ${fm().sens === "rtl" ? "DE DROITE À GAUCHE" : "DANS L'ORDRE DE LECTURE"}</span></div>
+    ${P.script.map((l, i) => `<div class="em-l ${l.t}"><span class="lab">${LAB[l.t]}</span><div class="tx" contenteditable="true" spellcheck="true" data-li="${i}">${esc(l.x)}</div><button type="button" class="x" data-lx="${i}" aria-label="Retirer la ligne">✕</button></div>`).join("")}</div>`;
+  const add = wt ? [["ecran", "+ ÉCRAN"], ["case", "+ VUE"]] : [["planche", "+ PLANCHE"], ["case", "+ CASE"]];
+  $("em-barre").innerHTML = [...add, ["dial", "+ DIALOGUE"], ["sfx", "+ SFX"], ["cart", "+ CARTOUCHE"]].map(([t, l]) => `<button type="button" class="em-chip" data-add="${t}">${l}</button>`).join("") + `<button type="button" class="em-chip" data-versb="1" style="border-color:var(--acc);color:#ff8a8f">VERS LE STORYBOARD ›</button>`;
+}
+function ajouterLigne(t) {
+  const wt = P.format === "webtoon", at = focusL >= 0 ? focusL + 1 : P.script.length;
+  const nP = P.script.slice(0, at).filter((l) => l.t === (wt ? "ecran" : "planche")).length;
+  const sinceP = (() => { let n = 0; for (let i = at - 1; i >= 0; i--) { if (P.script[i].t === "planche" || P.script[i].t === "ecran") break; if (P.script[i].t === "case") n++; } return n; })();
+  const x = { planche: `PLANCHE ${nP + 1}`, ecran: `ÉCRAN ${nP + 1}`, case: wt ? "" : `CASE ${sinceP + 1} — `, dial: "NOM : ", sfx: "SFX : ", cart: "CARTOUCHE : " }[t];
+  P.script.splice(at, 0, { t, x }); focusL = at; script();
+  const el = $("em-zone").querySelector(`[data-li="${at}"]`); if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); el.scrollIntoView({ block: "center" }); }
+}
+// le pont vers le storyboard : chaque planche du script devient une page, ses cases et ses notes
+function versStoryboard() {
+  const wt = P.format === "webtoon", pages = []; let cur = null;
+  P.script.forEach((l) => {
+    if (l.t === "planche" || l.t === "ecran") { if (!wt || !cur || cur.n >= 3) { cur = { titre: l.x, cases: [] }; pages.push(cur); cur.n = 0; } if (wt) { cur.cases.push({ d: "", dl: "", s: "" }); cur.n++; } return; }
+    if (!cur) { cur = { titre: "", cases: [] }; pages.push(cur); }
+    if (l.t === "case" && !wt) { cur.cases.push({ d: l.x.replace(/^CASE \d+\s*—\s*/, ""), dl: "", s: "" }); return; }
+    const c = cur.cases[cur.cases.length - 1] || (cur.cases.push({ d: "", dl: "", s: "" }), cur.cases[0]);
+    if (l.t === "case") c.d = (c.d ? c.d + " " : "") + l.x; if (l.t === "dial" || l.t === "cart") c.dl = (c.dl ? c.dl + " / " : "") + l.x; if (l.t === "sfx") c.s = (c.s ? c.s + " " : "") + l.x.replace(/^SFX\s*:\s*/, "");
+  });
+  P.sb = pages.map((p) => { const n = p.cases.length, k = wt ? ["grand", "e2", "e3", "e4"][Math.min(3, Math.max(0, n - 1))] || "e3" : n <= 2 ? "c2" : n === 3 ? "c3" : n === 4 ? "c4" : n <= 6 ? "g6" : n <= 8 ? "b8" : "g9"; const { cases } = casesDe(P.format, k); const ord = ordre(cases, fm().sens); const notes = {}; ord.forEach(({ i, n: num }) => { if (p.cases[num - 1]) notes[i] = p.cases[num - 1]; }); return { tpl: k, notes, trait: "" }; });
+  sbi = 0; tab = "sb"; projet(); toast(`${P.sb.length} page${P.sb.length > 1 ? "s" : ""} de storyboard : les cases et les notes viennent du script.`);
+}
+// ---- storyboard ----
+function pageSB(pg, petit = false) {
+  const { cases, ecr, mini, w } = casesDe(P.format, pg.tpl), sens = fm().sens, ord = ordre(cases, sens), G = gabsDe(P.format).find((x) => x[0] === pg.tpl);
+  const fond = feuille(), noir = P.feuille === "noir";
+  let h = `<div class="em-page" style="background:${fond};${noir ? "color:#eee" : ""}">${petit ? "" : `<div class="hd"><span><i></i>EMAKI · STORYBOARD</span><span>${esc(P.titre.toUpperCase()).slice(0, 26)}</span></div><div class="sens">${SENSL[sens]}</div>`}<div class="cadre">`;
+  ord.forEach(({ c, i, n }) => { const nt = (pg.notes || {})[i] || {}; const st = `left:${c[0] * 100}%;top:${c[1] * 100}%;width:${c[2] * 100}%;height:${c[3] * 100}%;${noir ? "border-color:#eee" : ""}`;
+    h += `<div class="em-case ${ecr ? "ecr" : ""}" data-case="${i}" style="${st}">${mini ? "" : `<span class="n" style="${sens === "rtl" ? "right:4px" : "left:4px"}">${n}</span>`}${!ecr && nt.d ? `<span class="nt">${esc(nt.d)}</span>` : ""}</div>`;
+    if (ecr) h += `<div class="em-desc" style="left:${(w + .05) * 100}%;right:0;top:${c[1] * 100}%;height:${c[3] * 100}%">ÉCRAN ${n} · DESCRIPTION<p>${esc(nt.d || "")}</p>${nt.dl ? `TEXTE<p>${esc(nt.dl)}</p>` : ""}${nt.s ? `SON<p>${esc(nt.s)}</p>` : ""}</div>`; });
+  h += `</div>${petit ? "" : `<div class="ft"><span>${esc(P.titre)} · ${P.format === "webtoon" ? "ÉPISODE" : "CHAPITRE"} ${P.chap + 1} · PAGE ${sbi + 1}</span><span>${FORMATS[P.format].l.toUpperCase()} · ${(G || ["", ""])[1].toUpperCase()}</span></div><canvas class="em-trait" id="em-trait"></canvas>`}</div>`;
+  return h;
+}
+function storyboard() {
+  if (!P.sb.length) P.sb.push({ tpl: P.format === "webtoon" ? "e3" : "c3", notes: {}, trait: "" });
+  sbi = Math.min(sbi, P.sb.length - 1); const pg = P.sb[sbi];
+  $("em-zone").innerHTML = `<div class="em-sb"><div class="em-sbnav"><button type="button" class="em-chip" data-sbp="-1" ${sbi ? "" : "disabled"}>‹</button><span class="em-resume" style="margin:0">PAGE ${sbi + 1} / ${P.sb.length}</span><button type="button" class="em-chip" data-sbp="1" ${sbi < P.sb.length - 1 ? "" : "disabled"}>›</button></div>${pageSB(pg)}<p class="em-dit" style="margin:0;text-align:center">${dessin ? "Crayonne au doigt. Touche « Crayon » pour revenir aux notes." : "Touche une case pour noter ce qu'elle montre. « Crayon » pour esquisser."}</p></div>`;
+  $("em-barre").innerHTML = `<button type="button" class="em-chip" data-sbadd="1">+ PAGE</button><button type="button" class="em-chip" data-sbgab="1">GABARIT</button><button type="button" class="em-chip ${dessin ? "on" : ""}" data-crayon="1">✎ CRAYON</button><button type="button" class="em-chip" data-efface="1">EFFACER LE CRAYON</button><button type="button" class="em-chip" data-sbx="1" ${P.sb.length > 1 ? "" : "disabled"}>RETIRER</button><button type="button" class="em-chip" data-sbpdf="1">GABARITS EN PDF</button>`;
+  const pe = $("em-zone").querySelector(".em-page"); pe.classList.toggle("dessin", dessin); trait(pe, pg);
+}
+function trait(pe, pg) {
+  const cv = $("em-trait"); if (!cv) return; const r = pe.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); cv.width = r.width * k; cv.height = r.height * k; const c = cv.getContext("2d"); c.scale(k, k); c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = P.feuille === "noir" ? "#eee" : "#222"; c.lineWidth = 1.8;
+  if (pg.trait) { const im = new Image(); im.onload = () => c.drawImage(im, 0, 0, r.width, r.height); im.src = pg.trait; }
+  let tient = false;
+  cv.onpointerdown = (e) => { if (!dessin) return; tient = true; cv.setPointerCapture(e.pointerId); const b = cv.getBoundingClientRect(); c.beginPath(); c.moveTo(e.clientX - b.left, e.clientY - b.top); };
+  cv.onpointermove = (e) => { if (!tient) return; const b = cv.getBoundingClientRect(); c.lineTo(e.clientX - b.left, e.clientY - b.top); c.stroke(); };
+  cv.onpointerup = () => { if (!tient) return; tient = false; pg.trait = cv.toDataURL("image/png"); };
+}
+function noteCase(i) {
+  const pg = P.sb[sbi], nt = (pg.notes || {})[i] || {}, { cases } = casesDe(P.format, pg.tpl), n = ordre(cases, fm().sens).find((x) => x.i === i).n, wt = P.format === "webtoon";
+  $("em-feuil").innerHTML = `<div class="em-fc"><div class="em-fh"><b>${wt ? "Écran" : "Case"} ${n}</b><button type="button" class="em-b" data-ferme="1">OK</button></div><div class="em-nt"><p class="em-k" style="margin:0">CE QU'ON VOIT · CADRAGE, ACTION</p><textarea data-nt="d" placeholder="Plan large. Kai s'élance…">${esc(nt.d || "")}</textarea><p class="em-k" style="margin:0">${wt ? "TEXTE, DIALOGUE" : "DIALOGUE, CARTOUCHE"}</p><textarea data-nt="dl" placeholder="KAI : Cette fois, je ne recule pas !">${esc(nt.dl || "")}</textarea><p class="em-k" style="margin:0">${wt ? "SON" : "SFX"}</p><textarea data-nt="s" placeholder="DAN !">${esc(nt.s || "")}</textarea></div></div>`;
+  $("em-feuil").classList.add("on"); $("em-feuil")._case = i;
+}
+function choixGabarit(ajout) {
+  $("em-feuil").innerHTML = `<div class="em-fc"><div class="em-fh"><b>${ajout ? "Nouvelle page" : "Gabarit de la page"}</b><button type="button" class="em-b" data-ferme="1">FERMER</button></div><p class="em-dit">Des repères pour composer, pas des cases imposées : la vraie planche reste libre.</p><div class="em-gabs">${gabsDe(P.format).map(([k, l]) => `<button type="button" class="em-gab" data-gab="${k}" data-ajout="${ajout ? 1 : ""}">${pageSB({ tpl: k, notes: {} }, true)}${l}</button>`).join("")}</div></div>`;
+  $("em-feuil").classList.add("on");
+}
+// les gabarits à imprimer : un PDF en traits (jsPDF), une page par gabarit
+let jsP = null;
+const charge = (u) => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+async function gabaritsPdf() {
+  toast("Préparation du PDF…");
+  try { jsP = jsP || charge("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"); await jsP; } catch (_) { return toast("Le PDF n'a pas pu se préparer ici."); }
+  const { jsPDF } = window.jspdf, d = new jsPDF({ unit: "mm", format: "a4" }), sens = fm().sens;
+  gabsDe(P.format).forEach(([k, l], pi) => {
+    if (pi) d.addPage(); const { cases, ecr, mini, w } = casesDe(P.format, k), X = 14, Y = 28, Wd = 182, Hd = 255;
+    d.setFillColor(200, 50, 60); d.circle(14, 12, 1.4, "F"); d.setFont("courier", "bold"); d.setFontSize(10); d.setTextColor(20); d.text("EMAKI · STORYBOARD", 18, 13.2); d.setFontSize(8); d.setTextColor(200, 50, 60); d.text(SENSL[sens].replace("←", "<-").replace("→", "->").replace("↓", "v"), 196, 21, { align: "right" });
+    d.setDrawColor(201); d.setLineWidth(.2); d.rect(X, Y, Wd, Hd);
+    ordre(cases, sens).forEach(({ c, n }) => { d.setDrawColor(17); d.setLineWidth(ecr ? .5 : .6); const x = X + c[0] * Wd, y = Y + c[1] * Hd, cw = c[2] * Wd, ch = c[3] * Hd; if (ecr) d.roundedRect(x, y, cw, ch, 2, 2); else d.rect(x, y, cw, ch);
+      if (!mini) { d.setFillColor(200, 50, 60); const cx = sens === "rtl" ? x + cw - 5 : x + 5; d.circle(cx, y + 5, 2.6, "F"); d.setTextColor(255); d.setFontSize(7); d.text(String(n), cx, y + 6.1, { align: "center" }); }
+      if (ecr) { d.setTextColor(120); d.setFontSize(6.5); const dx = X + (w + .05) * Wd; ["ÉCRAN " + n + " · DESCRIPTION", "TEXTE / DIALOGUE", "SON"].forEach((t, j) => { const yy = y + j * ch / 3; d.setDrawColor(190); d.line(dx, yy, X + Wd, yy); d.text(t, dx, yy + 3.5); }); } });
+    d.setFontSize(7); d.setTextColor(110); d.text(`Projet ${P.titre}     ${P.format === "webtoon" ? "Épisode" : "Chapitre"} ____     Page ____     Date ________`, 14, 290); d.text(`${FORMATS[P.format].l.toUpperCase()} · ${l.toUpperCase()}`, 196, 290, { align: "right" });
+  });
+  const blob = d.output("blob"), nom = `Emaki — gabarits ${FORMATS[P.format].l}.pdf`;
+  try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; if (!dl) throw 0; await dl.save({ filename: nom, data: blob }); toast("Gabarits enregistrés : imprime-les et dessine dessus."); }
+  catch (e) { toast(e && e.code === "declined" ? "Téléchargement annulé." : "Ici le téléchargement n'est pas possible ; dans la Station, le PDF part directement."); }
+}
+// ---- planches : déposer, vérifier, ordonner ----
+function controle(pl) {
+  const wt = P.format === "webtoon", r = pl.w / pl.h, cible = ratio(), out = [];
+  if (wt) { const W0 = cible; if (pl.w < W0 * .75) out.push(["err", "Trop étroite", `${pl.w} px de large : le webtoon attend ${W0} px. Elle sera floue sur un téléphone.`]); else if (pl.w < W0) out.push(["att", "Un peu étroite", `${pl.w} px au lieu de ${W0} : elle sera légèrement agrandie.`]); }
+  else {
+    if (pl.double) { if (Math.abs(r / 2 - cible) / cible > .06) out.push(["att", "Double page à vérifier", "Les proportions ne font pas exactement deux pages du format."]); }
+    else if (Math.abs(r - cible) / cible > .05) out.push(["att", "Hors format", `Proportions ${r.toFixed(2)} au lieu de ${cible.toFixed(2)} : il y aura des marges autour.`]);
+    const hMin = 1600, h = pl.h; if (h < 1100) out.push(["err", "Trop petite", `${pl.w} × ${pl.h} px : floue dès qu'on zoome. Vise au moins ${hMin} px de haut.`]); else if (h < hMin) out.push(["att", "Résolution juste", `${pl.h} px de haut : lisible, mais le zoom sur les bulles sera doux. ${hMin} px conseillés.`]);
+  }
+  if (pl.kb > 6000) out.push(["att", "Lourde", `${(pl.kb / 1024).toFixed(1)} Mo : elle sera allégée à l'envoi, sans perte visible.`]);
+  return out.length ? out : [["ok", "Prête", wt ? "Bonne largeur pour le défilement." : "Bon format, bonne résolution : nette en plein écran et au zoom."]];
+}
+const pire = (c) => (c.some((x) => x[0] === "err") ? "err" : c.some((x) => x[0] === "att") ? "att" : "ok");
+function planches() {
+  const ch = P.chaps[P.chap], wt = P.format === "webtoon", sens = fm().sens;
+  const ctl = ch.pl.map(controle), nErr = ctl.filter((c) => pire(c) === "err").length, nAtt = ctl.filter((c) => pire(c) === "att").length;
+  let h = `<div class="em-pl"><div class="em-chaps">${P.chaps.map((c, i) => `<button type="button" class="em-chip ${i === P.chap ? "on" : ""}" data-chap="${i}">${esc(c.nom)} · ${c.pl.length}</button>`).join("")}<button type="button" class="em-chip" data-chapadd="1">+ ${wt ? "ÉPISODE" : "CHAPITRE"}</button></div>
+    <label class="em-drop" id="em-drop"><b>DÉPOSE TES PLANCHES</b>Images (JPG, PNG, WebP) ou PDF, une page par fichier ou toutes d'un coup. Rangées dans l'ordre de leurs noms.${wt ? "<br>Pour un webtoon : tes bandes verticales, elles se suivent sans couture." : ""}<input type="file" id="em-fic" accept="image/*,application/pdf" multiple hidden></label>
+    <div class="em-acts" style="margin-top:8px"><button type="button" class="em-chip" data-ex="1">ESSAYER AVEC DES EXEMPLES</button></div>`;
+  if (ch.pl.length) {
+    h += `<div class="em-bilan"><b class="${nErr ? "em-err" : nAtt ? "em-att" : "em-ok"}">${nErr ? nErr + " À REFAIRE" : nAtt ? nAtt + " À VÉRIFIER" : "TOUT EST LISIBLE"}</b><span>${ch.pl.length} planche${ch.pl.length > 1 ? "s" : ""}${ch.pl.some((p) => p.double) ? ` · ${ch.pl.filter((p) => p.double).length} double${ch.pl.filter((p) => p.double).length > 1 ? "s" : ""} page${ch.pl.filter((p) => p.double).length > 1 ? "s" : ""}` : ""}. ${nErr + nAtt ? "Touche une planche pour savoir pourquoi." : "Elles se liront comme un vrai " + FORMATS[P.format].l.toLowerCase() + "."}</span></div>
+      <div class="em-sens">${fleche(sens).replace("<svg", '<svg style="width:40px;height:14px"')} ${SENSL[sens]}</div>`;
+    if (wt) h += `<div class="em-wtl">${ch.pl.map((p, i) => `<button type="button" data-pl="${i}"><img src="${I(p.src)}" alt="Bande ${i + 1}"><em class="${pire(ctl[i])}">${i + 1}</em></button>`).join("")}</div>`;
+    else h += `<div class="em-pgr ${sens === "rtl" ? "rtl" : ""}">${ch.pl.map((p, i) => `<button type="button" class="em-th ${p.double ? "double" : ""}" data-pl="${i}"><i style="background-image:url(${I(p.src)});--f:${feuille()}"><em class="${pire(ctl[i])}">${pire(ctl[i]) === "ok" ? "✓" : "!"}</em></i><span><b>${String(i + 1).padStart(2, "0")}${p.double ? "–" + String(i + 2).padStart(2, "0") : ""}</b>${p.double ? "DOUBLE" : ""}</span></button>`).join("")}</div>`;
+  }
+  $("em-zone").innerHTML = h + "</div>";
+  $("em-barre").innerHTML = ch.pl.length ? `<button type="button" class="em-chip" data-tab2="lire">LIRE CE ${wt ? "ÉPISODE" : "CHAPITRE"} ›</button><button type="button" class="em-chip" data-vider="1">TOUT RETIRER</button>` : "";
+}
+function fichePlanche(i) {
+  const ch = P.chaps[P.chap], p = ch.pl[i], c = controle(p), wt = P.format === "webtoon";
+  $("em-feuil").innerHTML = `<div class="em-fc"><div class="em-fh"><b>${wt ? "Bande" : "Planche"} ${i + 1}</b><button type="button" class="em-b" data-ferme="1">FERMER</button></div>
+    <div class="em-apercu"><img src="${I(p.src)}" alt="${wt ? "Bande" : "Planche"} ${i + 1}" style="background:${feuille()}"><ul><li><b>FICHIER</b>${esc(p.nom)} · ${p.w} × ${p.h} px · ${p.kb > 1024 ? (p.kb / 1024).toFixed(1) + " Mo" : p.kb + " Ko"}</li>${c.map(([k, t, d]) => `<li><b class="em-${k}">${t.toUpperCase()}</b>${d}</li>`).join("")}</ul></div>
+    <div class="em-acts"><button type="button" class="em-chip" data-mv="-1" ${i ? "" : "disabled"}>${fm().sens === "rtl" ? "→" : "←"} AVANT</button><button type="button" class="em-chip" data-mv="1" ${i < ch.pl.length - 1 ? "" : "disabled"}>APRÈS ${fm().sens === "rtl" ? "←" : "→"}</button>${wt ? "" : `<button type="button" class="em-chip ${p.double ? "on" : ""}" data-double="1">DOUBLE PAGE</button>`}<button type="button" class="em-chip" data-couv="1">EN COUVERTURE</button><button type="button" class="em-chip" data-plx="1">RETIRER</button></div></div>`;
+  $("em-feuil").classList.add("on"); $("em-feuil")._pl = i;
+}
+// déposer : les images telles quelles, les PDF page par page (pdf.js)
+let pdfP = null;
+async function deposer(files) {
+  const ch = P.chaps[P.chap], wt = P.format === "webtoon", out = [];
+  files.sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
+  for (const f of files) {
+    if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+      try { pdfP = pdfP || charge("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js").then(() => charge("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js")); await pdfP;
+        const doc = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise;
+        for (let n = 1; n <= Math.min(doc.numPages, 60); n++) { const pg = await doc.getPage(n), v = pg.getViewport({ scale: 1 }), k = Math.min(3, 2000 / v.height), vp = pg.getViewport({ scale: k }), cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height; await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise; const src = cv.toDataURL("image/jpeg", .9); out.push({ src, nom: `${f.name} · p. ${n}`, w: Math.round(vp.width), h: Math.round(vp.height), kb: Math.round(src.length * .75 / 1024) }); }
+      } catch (_) { toast("Ce PDF n'a pas pu être lu ici."); }
+      continue;
+    }
+    if (!/^image\//.test(f.type)) continue;
+    const src = URL.createObjectURL(f); const dim = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([0, 0]); im.src = src; });
+    out.push({ src, nom: f.name, w: dim[0], h: dim[1], kb: Math.round(f.size / 1024) });
+  }
+  out.forEach((p) => { if (!wt && p.w / p.h > 1.1) p.double = true; ch.pl.push(p); });
+  if (!P.couv && ch.pl[0]) P.couv = ch.pl[0].src;
+  planches(); if (out.length) toast(`${out.length} planche${out.length > 1 ? "s" : ""} ajoutée${out.length > 1 ? "s" : ""}${out.some((p) => p.double) ? " ; les pages larges sont reconnues comme doubles pages" : ""}.`);
+}
+async function exemples() {
+  const ch = P.chaps[P.chap], wt = P.format === "webtoon", liste = wt ? ["up-8c21b88a.webp", "up-79a083c1.webp", "up-e648d810.webp", "up-970b82b4.webp", "alb-indigo.webp"] : EXEMPLES;
+  for (const n of liste) { const dim = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([0, 0]); im.src = I(n); }); const p = { src: n, nom: n, w: dim[0], h: dim[1], kb: Math.round(80 + Math.random() * 160) }; if (!wt && p.w / p.h > 1.1) p.double = true; ch.pl.push(p); }
+  if (!P.couv) P.couv = liste[0]; planches(); toast("Des exemples : certains sont volontairement trop petits ou hors format, pour voir les contrôles.");
+}
+// ---- lire : comme le lecteur de planches de la Station ----
+function lire() {
+  const ch = P.chaps[P.chap], wt = P.format === "webtoon", sens = fm().sens, pl = ch.pl;
+  $("em-barre").innerHTML = "";
+  if (!pl.length) { $("em-zone").innerHTML = `<div class="em-pl"><p class="em-dit">Dépose d'abord des planches dans « Planches ».</p><button type="button" class="em-go" data-tab2="pl">DÉPOSER DES PLANCHES</button></div>`; return; }
+  if (wt) { $("em-zone").innerHTML = `<div class="em-lect"><div class="wt" style="--f:${feuille()}">${pl.map((p, i) => `<img src="${I(p.src)}" alt="Bande ${i + 1}">`).join("")}</div><div class="bas"><span>${esc(ch.nom)}</span><span>${SENSL.vertical}</span></div></div>`; return; }
+  // les vues : une page, ou deux côte à côte sur un écran large ; une double page tient seule
+  const large = $("em-zone").clientWidth > $("em-zone").clientHeight * 1.1, vues = []; let i = 0;
+  while (i < pl.length) { if (pl[i].double || !large || i === 0) { vues.push([i]); i++; } else if (pl[i + 1] && !pl[i + 1].double) { vues.push([i, i + 1]); i += 2; } else { vues.push([i]); i++; } }
+  lectP = Math.max(0, Math.min(lectP, vues.length - 1)); const v = vues[lectP], ord = sens === "rtl" ? [...v].reverse() : v;
+  $("em-zone").innerHTML = `<div class="em-lect"><div class="sc"><button type="button" class="zone g" data-lp="${sens === "rtl" ? 1 : -1}" aria-label="Page"></button><div class="pp ${v.length > 1 ? "duo" : ""}" style="--dx:${sens === "rtl" ? "-30px" : "30px"};--f:${feuille()}">${ord.map((k) => `<img src="${I(pl[k].src)}" alt="Planche ${k + 1}">`).join("")}</div><button type="button" class="zone d" data-lp="${sens === "rtl" ? -1 : 1}" aria-label="Page"></button></div><div class="bas"><span>${esc(ch.nom)} · ${v.map((k) => k + 1).join("–")} / ${pl.length}</span><span>${SENSL[sens]}</span></div></div>`;
+  const sc = $("em-zone").querySelector(".sc"); let x0 = null;
+  sc.onpointerdown = (e) => { x0 = e.clientX; }; sc.onpointerup = (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) { const avance = sens === "rtl" ? dx > 0 : dx < 0; lectP += avance ? 1 : -1; lire(); } };
+}
+// ---- publier : les chapitres vers l'œuvre ----
+const ETATS = ["En cours", "Prête", "Programmée", "En ligne"];
+function publier() {
+  $("em-barre").innerHTML = "";
+  $("em-zone").innerHTML = `<div class="em-pub"><p class="em-q">Vers l'œuvre</p><p class="em-dit">Chaque ${P.format === "webtoon" ? "épisode" : "chapitre"} devient une pièce de l'œuvre « ${esc(P.titre)} » dans l'Atelier. La Station ne montre que ce qui est « En ligne », lu dans son sens (${fm().s.toLowerCase()}).</p>
+    ${P.chaps.map((c, i) => { const ctl = c.pl.map(controle), err = ctl.some((x) => pire(x) === "err"); return `<div class="em-pubr"><i style="background-image:url(${c.pl[0] ? I(c.pl[0].src) : ""})"></i><div><b>${esc(c.nom)}</b><small>${c.pl.length} planche${c.pl.length > 1 ? "s" : ""}${err ? " · des planches à refaire" : ""}</small><div class="em-acts" style="margin-top:6px">${ETATS.map((e) => `<button type="button" class="em-chip ${c.etat === e ? "on" : ""}" data-etat="${i}|${e}" ${(e === "En ligne" || e === "Programmée") && (!c.pl.length || err) ? "disabled" : ""}>${e}</button>`).join("")}</div></div></div>`; }).join("")}
+    <p class="em-dit" style="margin-top:14px">L'accès (gratuit, payant, abonnés) et les premiers chapitres offerts se règlent dans la Vitrine de l'œuvre. L'édition reliée (jaquette, bandeau, reliure à droite, impression) viendra ici ensuite.</p></div>`;
+}
+// ===================== les gestes =====================
+function montre(e) { ecran = e; ["liste", "wiz", "proj"].forEach((k) => $("em-" + k).classList.toggle("on", k === e)); $("em-ret").textContent = e === "liste" ? "‹ PROTOTYPES" : e === "wiz" ? "‹ ANNULER" : "‹ MES EMAKI"; if (e === "liste") { $("em-nom").textContent = "Mes emaki"; liste(); } if (e === "wiz") { $("em-nom").textContent = "Nouvel emaki"; wiz(); } if (e === "proj") projet(); }
+$("em-ret").onclick = () => (ecran === "liste" ? aller("") : montre("liste"));
+$("em-listec").addEventListener("click", (e) => { if (e.target.closest("[data-nouv]")) { W = { etape: 0, format: "manga", taille: "b6", feuille: "blanc", titre: "", auteur: "" }; return montre("wiz"); } const o = e.target.closest("[data-ouv]"); if (o) { P = MES[+o.dataset.ouv]; tab = "script"; sbi = 0; return montre("proj"); } });
+$("em-wiz").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.go) W.etape = +b.dataset.go; else if (b.dataset.fmt) { W.format = b.dataset.fmt; W.taille = FORMATS[W.format].tailles[0][0]; if (W.format === "manga") W.feuille = W.feuille === "blanc" ? "manga" : W.feuille; } else if (b.dataset.taille) W.taille = b.dataset.taille; else if (b.dataset.feuille) W.feuille = b.dataset.feuille;
+  else if (b.dataset.rec) { if (!W.etape) return montre("liste"); W.etape--; } else if (b.dataset.av) { if (W.etape < 2) W.etape++; else { const wt = W.format === "webtoon"; P = { titre: W.titre.trim() || "Sans titre", auteur: W.auteur, format: W.format, taille: W.taille, feuille: W.feuille, script: (wt ? SCRIPT_WT : SCRIPT_MANGA).map(([t, x]) => ({ t, x })), sb: [], chaps: [{ nom: wt ? "Épisode 1" : "Chapitre 1", etat: "En cours", pl: [] }], chap: 0, couv: "" }; MES.unshift(P); tab = "script"; sbi = 0; toast("Ton emaki est prêt : le script est un exemple, efface-le et écris le tien."); return montre("proj"); } } else return; wiz(); });
+$("em-wiz").addEventListener("input", (e) => { if (e.target.id === "em-titre") W.titre = e.target.value; if (e.target.id === "em-auteur") W.auteur = e.target.value; });
+$("em-proj").addEventListener("click", (e) => {
+  const b = e.target.closest("button,[data-case]"); if (!b) return;
+  if (b.dataset.tab || b.dataset.tab2) { tab = b.dataset.tab || b.dataset.tab2; dessin = false; return projet(); }
+  if (b.dataset.lx) { P.script.splice(+b.dataset.lx, 1); return script(); }
+  if (b.dataset.add) return ajouterLigne(b.dataset.add);
+  if (b.dataset.versb) return versStoryboard();
+  if (b.dataset.sbp) { sbi += +b.dataset.sbp; return storyboard(); }
+  if (b.dataset.sbadd) return choixGabarit(true);
+  if (b.dataset.sbgab) return choixGabarit(false);
+  if (b.dataset.crayon) { dessin = !dessin; return storyboard(); }
+  if (b.dataset.efface) { P.sb[sbi].trait = ""; return storyboard(); }
+  if (b.dataset.sbx) { P.sb.splice(sbi, 1); sbi = Math.max(0, sbi - 1); return storyboard(); }
+  if (b.dataset.sbpdf) return gabaritsPdf();
+  if (b.dataset.case != null && !dessin) return noteCase(+b.dataset.case);
+  if (b.dataset.chap) { P.chap = +b.dataset.chap; lectP = 0; return planches(); }
+  if (b.dataset.chapadd) { P.chaps.push({ nom: `${P.format === "webtoon" ? "Épisode" : "Chapitre"} ${P.chaps.length + 1}`, etat: "En cours", pl: [] }); P.chap = P.chaps.length - 1; return planches(); }
+  if (b.dataset.ex) return exemples();
+  if (b.dataset.vider) { P.chaps[P.chap].pl = []; return planches(); }
+  if (b.dataset.pl) return fichePlanche(+b.dataset.pl);
+  if (b.dataset.lp) { lectP += +b.dataset.lp; return lire(); }
+  if (b.dataset.etat) { const [i, et] = b.dataset.etat.split("|"); P.chaps[+i].etat = et; publier(); return toast(et === "En ligne" ? "En ligne : le chapitre se lit sur ta Station." : et === "Programmée" ? "Programmé : il paraîtra à la date choisie." : `Marqué « ${et} ».`); }
+});
+$("em-proj").addEventListener("focusin", (e) => { if (e.target.dataset.li != null) focusL = +e.target.dataset.li; });
+$("em-proj").addEventListener("input", (e) => { if (e.target.dataset.li != null) P.script[+e.target.dataset.li].x = e.target.innerText; });
+$("em-proj").addEventListener("change", (e) => { if (e.target.id === "em-fic") { deposer([...e.target.files]); e.target.value = ""; } });
+["dragover", "dragleave", "drop"].forEach((ev) => $("em-proj").addEventListener(ev, (e) => { const d = e.target.closest("#em-drop"); if (!d) return; e.preventDefault(); d.classList.toggle("sur", ev === "dragover"); if (ev === "drop") deposer([...e.dataTransfer.files]); }));
+$("em-feuil").addEventListener("click", (e) => {
+  const F = $("em-feuil"); if (e.target === F || e.target.closest("[data-ferme]")) { F.classList.remove("on"); if (tab === "sb") storyboard(); return; }
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.gab) { if (b.dataset.ajout) { P.sb.splice(sbi + 1, 0, { tpl: b.dataset.gab, notes: {}, trait: "" }); sbi++; } else { P.sb[sbi].tpl = b.dataset.gab; P.sb[sbi].notes = {}; } F.classList.remove("on"); return storyboard(); }
+  const ch = P.chaps[P.chap], i = F._pl;
+  if (b.dataset.mv) { const j = i + +b.dataset.mv; [ch.pl[i], ch.pl[j]] = [ch.pl[j], ch.pl[i]]; planches(); return fichePlanche(j); }
+  if (b.dataset.double) { ch.pl[i].double = !ch.pl[i].double; planches(); return fichePlanche(i); }
+  if (b.dataset.couv) { P.couv = ch.pl[i].src; F.classList.remove("on"); return toast("C'est la couverture de l'emaki."); }
+  if (b.dataset.plx) { ch.pl.splice(i, 1); F.classList.remove("on"); return planches(); }
+});
+$("em-feuil").addEventListener("input", (e) => { const k = e.target.dataset.nt; if (!k) return; const pg = P.sb[sbi], c = $("em-feuil")._case; pg.notes = pg.notes || {}; pg.notes[c] = { ...(pg.notes[c] || {}), [k]: e.target.value }; });
+let rt = 0; addEventListener("resize", () => { if (!root.classList.contains("on") || ecran !== "proj") return; clearTimeout(rt); rt = setTimeout(() => { if (tab === "lire" || tab === "sb") projet(); }, 250); });
+(window.PROTO = window.PROTO || {}).p10 = { open() { root.classList.add("on"); montre("liste"); }, close() { root.classList.remove("on"); } };
+})();
+</script>
+</section>
