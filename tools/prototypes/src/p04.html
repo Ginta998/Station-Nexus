@@ -178,11 +178,85 @@
 .m-estampe .gravure{position:absolute;background:center/cover;filter:sepia(.15) saturate(.9);box-shadow:inset 0 0 0 1px rgba(42,34,26,.3)}
 .m-estampe p{margin:0 0 1.6cqh;font-size:2.5cqh;line-height:1.8}
 .m-estampe .k{font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.24em;color:var(--acc)}
+/* ===== créer son livret : la table, les trois départs, l'atelier en cases ===== */
+.m-codex{--ft:"Michroma",sans-serif}.m-gardiennes,.m-power,.m-heros,.m-manga{--ft:"Anton",sans-serif}.m-indie{--ft:"Bebas Neue",sans-serif}.m-encre{--ft:"Permanent Marker",cursive}.m-arcade{--ft:"Silkscreen",monospace}.m-orbite{--ft:"Space Grotesk",sans-serif}.m-estampe{--ft:"Shippori Mincho",serif}
+.lv-ecran{position:absolute;z-index:22;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));bottom:0;display:none;background:#0b0b0f}
+.lv-ecran.on{display:block}
+.lv-defile{position:absolute;inset:0;overflow-y:auto;padding:10px max(16px,env(safe-area-inset-left,0px)) 28px;box-sizing:border-box}
+.lv-defile h3{margin:4px 0 4px;font:400 18px "Michroma",sans-serif;letter-spacing:.03em}
+.lv-defile .sous{margin:0 0 16px;font-size:13.5px;color:rgba(241,235,224,.65);line-height:1.5}
+.lv-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px 14px;margin-bottom:26px}
+.lv-liv{display:flex;flex-direction:column;gap:7px;padding:0;background:none;border:0;color:#f1ebe0;text-align:left;cursor:pointer;font:600 13px "Lexend",sans-serif}
+.lv-mini{position:relative;display:block;aspect-ratio:420/594;box-shadow:5px 6px 0 -1px #1d1d23,0 12px 24px rgba(0,0,0,.5);transition:transform .25s;overflow:hidden}
+.lv-liv:hover .lv-mini{transform:translateY(-3px) rotate(-1deg)}
+.lv-mini .page{position:absolute;inset:0}
+.lv-liv small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.55)}
+.lv-nouv .lv-mini{box-shadow:none;border:2px dashed rgba(241,235,224,.3);display:grid;place-items:center;font:400 40px "Michroma",sans-serif;color:rgba(241,235,224,.6)}
+.lv-dep{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:18px}
+.lv-choix{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px;text-align:left;color:#f1ebe0;background:#15151b;border:1px solid rgba(241,235,224,.14);cursor:pointer;font:inherit}
+.lv-choix.on{border-color:#e2453a;background:#1c1418}
+.lv-choix b{font:400 15px "Michroma",sans-serif;letter-spacing:.02em}
+.lv-choix span{font-size:13.5px;line-height:1.5;color:rgba(241,235,224,.72)}
+.lv-choix em{font:700 10px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.14em;color:#e2453a}
+.lv-creas{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.lv-crea{position:relative;aspect-ratio:4/3;border:0;padding:0;cursor:pointer;background:center/cover;color:#fff;text-align:left;overflow:hidden}
+.lv-crea::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88),transparent 60%)}
+.lv-crea b{position:absolute;z-index:2;left:10px;right:10px;bottom:24px;font:400 14px "Michroma",sans-serif}
+.lv-crea small{position:absolute;z-index:2;left:10px;bottom:8px;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:#ffb4ac}
+.lv-btn{min-height:42px;padding:10px 16px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#0b0b0f;background:#e2453a;border:0;cursor:pointer}
+.lv-btn.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.35)}
+.lv-etat{font-size:13px;color:rgba(241,235,224,.75);margin:10px 0 0;line-height:1.5}
+/* l'atelier */
+#lv-at{bottom:var(--dock,150px)}
+.lv-scene{position:absolute;inset:0;display:grid;place-items:center;padding:10px}
+.lv-feuille{position:relative;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.lv-feuille>.page{position:absolute;inset:0}
+.lv-num{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55)}
+.lv-dock{position:absolute;z-index:24;left:0;right:0;bottom:0;height:var(--dock,150px);background:rgba(8,8,10,.97);border-top:1px solid rgba(255,255,255,.1);display:none;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+.lv-dock.on{display:flex}
+.lv-th{flex-shrink:0;width:54px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;background:none;border:0;color:rgba(241,235,224,.7);font:700 9.5px "JetBrains Mono",monospace;cursor:pointer}
+.lv-th i{position:relative;display:block;width:46px;height:65px;overflow:hidden;border:2px solid transparent;background:#1a1a20}
+.lv-th i .page{position:absolute;inset:0}
+.lv-th.on{color:#fff}.lv-th.on i{border-color:#e2453a}
+.lv-th.plus i{display:grid;place-items:center;border:2px dashed rgba(241,235,224,.3);font:400 22px "Michroma",sans-serif;color:rgba(241,235,224,.6);background:none}
+.lv-gab{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:5px;width:70px;padding:0;background:none;border:0;color:rgba(241,235,224,.7);font:600 11px "Lexend",sans-serif;cursor:pointer}
+.lv-gab svg{width:46px;height:64px;border:2px solid transparent;background:#f1ebe0}
+.lv-gab.on{color:#fff}.lv-gab.on svg{border-color:#e2453a}
+.lv-imgb{flex-shrink:0;width:52px;height:68px;padding:0;border:2px solid transparent;background:center/cover #222;cursor:pointer}
+.lv-imgb.on{border-color:#fff}
+.lv-up{flex-shrink:0;display:grid;place-items:center;width:52px;height:68px;border:2px dashed rgba(241,235,224,.35);color:rgba(241,235,224,.75);font:700 9px/1.3 "JetBrains Mono",monospace;text-align:center;cursor:pointer}
+.lv-up input{display:none}
+.lv-aide{font-size:12.5px;line-height:1.45;color:rgba(241,235,224,.65);white-space:normal;min-width:180px;flex-shrink:0;max-width:300px}
+/* les gabarits : des cases ; le texte a toujours son propre fond */
+.gb{position:absolute;inset:0;color:var(--ink);font-family:"Lexend",sans-serif}
+.gb .case{position:absolute;background:center/cover no-repeat #00000014;overflow:hidden}
+.gb .case.vide{display:grid;place-items:center;background:repeating-linear-gradient(45deg,rgba(128,128,128,.12) 0 8px,transparent 8px 16px);outline:1px dashed color-mix(in srgb,var(--ink) 40%,transparent);outline-offset:-1px}
+.gb .case.vide::after{content:"+ IMAGE";font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.6}
+.gb .bloc{position:absolute;background:var(--paper);padding:2.4cqh 5cqw}
+.gb .k{display:block;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--acc);margin:0 0 1cqh}
+.gb .t1{display:block;font:400 7cqh/1 var(--ft,"Anton"),sans-serif;letter-spacing:.01em;margin:0 0 1.2cqh;overflow-wrap:anywhere}
+.gb .t2{display:block;font:400 4.4cqh/1.05 var(--ft,"Anton"),sans-serif;margin:0 0 1.4cqh;overflow-wrap:anywhere}
+.gb .p{display:block;font:400 2.4cqh/1.5 "Lexend",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.gb .lig{display:grid;grid-template-columns:34% 1fr;gap:1cqh 4cqw;padding:1.4cqh 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:2.4cqh}
+.gb .lig .k{margin:0;align-self:center}
+.gb .force{display:grid;grid-template-columns:40% 1fr;gap:3cqw;align-items:center;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.1em;margin-top:1.2cqh}
+.gb .force i{height:1.2cqh;background:linear-gradient(90deg,var(--acc) var(--v),color-mix(in srgb,var(--ink) 15%,transparent) var(--v))}
+.gb .sceau{position:absolute;width:16cqw;aspect-ratio:430/570;color:var(--acc)}
+.gb .pdfp{position:absolute;inset:0;background:center/contain no-repeat #fff}
+.gb [contenteditable]{outline:none;border-radius:2px;cursor:text;min-width:2em}
+.gb [contenteditable]:focus{box-shadow:0 0 0 2px var(--acc)}
+.gb [contenteditable]:empty::before{content:attr(data-ph);opacity:.45}
+.lv-edit .gb .case{cursor:pointer}
+.lv-edit .gb .case.sel{outline:3px solid var(--acc);outline-offset:-3px}
 </style>
-<div class="lb-top"><button type="button" class="lb-b" data-aller="">‹ PROTOTYPES</button><span class="lb-titre">P04 · LIVRETS<b id="lb-nom"></b></span></div>
+<div class="lb-top"><button type="button" class="lb-b" id="lb-ret">‹ PROTOTYPES</button><span class="lb-titre">P04 · LIVRETS<b id="lb-nom"></b></span></div>
 <div class="lb-scene" id="lb-scene"><div class="lb-hote" id="lb-hote"></div></div>
 <div class="lb-nav"><button class="lb-b" type="button" id="lb-av" aria-label="Page précédente">‹</button><span class="lb-n" id="lb-n"></span><button class="lb-b" type="button" id="lb-ap" aria-label="Page suivante">›</button></div>
 <div class="lb-dock" id="lb-dock"><div class="lb-tabs" id="lb-tabs"></div><div class="lb-pan" id="lb-pan"></div></div>
+<div class="lv-ecran" id="lv-table"><div class="lv-defile" id="lv-tablec"></div></div>
+<div class="lv-ecran" id="lv-dep"><div class="lv-defile" id="lv-depc"></div></div>
+<div class="lv-ecran lv-edit" id="lv-at"><div class="lv-scene" id="lv-scene"></div><div class="lv-num" id="lv-num"></div></div>
+<div class="lv-dock" id="lv-dock"><div class="lb-tabs" id="lv-tabs"></div><div class="lb-pan" id="lv-pan"></div></div>
 <audio id="lb-son" preload="none" src="son/dunes-01.mp3"></audio>
 <script>
 (() => {
@@ -269,7 +343,7 @@ const MODELES = {
 const PAPIERS = [["", "Lisse"], ["pap-grain", "Grain"], ["pap-glace", "Glacé"], ["pap-washi", "Washi"]];
 const FORMATS = { a5: [420, 594, "A5"], poche: [380, 600, "Poche"], carre: [500, 500, "Carré"] };
 const COUL = ["", "#e2453a", "#3b8fd9", "#e3b23c", "#7a4fc4", "#3f9a3a", "#8fd3bf"];
-const O = { mod: "gardiennes", papier: "pap-grain", couv: "soft", fmt: "a5", acc: "" };
+const O = { mod: "gardiennes", papier: "pap-grain", couv: "soft", fmt: "a5", acc: "", src: "exemple" };
 let pf = null, onglet = "mod";
 const hote = $("lb-hote"), scene = $("lb-scene");
 
@@ -280,11 +354,12 @@ function taille() {
 }
 function construire() {
   if (pf) { pf.detruire(); pf = null; }
-  const M = MODELES[O.mod]; $("lb-nom").textContent = M.nom;
-  let html = M.pages.map((f) => f());
+  const ex = O.src !== "livret", M = MODELES[O.mod];
+  $("lb-nom").textContent = ex ? M.nom : ttl(LIV);
+  let html = ex ? M.pages.map((f) => f()) : LIV.pages.map((pg) => gab(pg, false));
   const [pw, ph, deux] = taille();
   if (deux && html.length % 2) html.splice(html.length - 1, 0, `<div class="folio">NOTES</div>`); // couverture + doubles pages + dos
-  const pages = html.map((h) => ({ html: h, cls: `m-${O.mod} ${O.papier}`, acc: O.acc }));
+  const pages = html.map((h) => ({ html: h, cls: ex ? `m-${O.mod} ${O.papier}` : `m-${LIV.mod} ${LIV.papier}`, acc: ex ? O.acc : "" }));
   pf = Livre(hote, pages, { pw, ph, deux, rigide: O.couv === "hard" });
   pf.onchange = (i) => { $("lb-n").textContent = i.b ? `${i.a}-${i.b} / ${i.N}` : `${i.a} / ${i.N}`; };
 }
@@ -307,8 +382,179 @@ $("lb-dock").addEventListener("click", (e) => {
   if (b.dataset.mod) O.mod = b.dataset.mod; else if (b.dataset.acc != null) O.acc = b.dataset.acc; else if (b.dataset.pap != null) O.papier = b.dataset.pap; else if (b.dataset.couv) O.couv = b.dataset.couv; else if (b.dataset.fmt) O.fmt = b.dataset.fmt; else return;
   $("lb-son").pause(); dock(); construire();
 });
-let rt = 0; addEventListener("resize", () => { if (!$("p04").classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(construire, 200); });
-(window.PROTO = window.PROTO || {}).p04 = { open() { $("p04").classList.add("on"); dock(); requestAnimationFrame(construire); }, close() { $("p04").classList.remove("on"); $("lb-son").pause(); if (pf) { pf.detruire(); pf = null; } } };
+// ===== créer son livret =====
+// un livret = un modèle (le style), un papier, des pages ; chaque page = un gabarit à cases (images et textes)
+const IMGS = ["up-66e60c16.webp", "up-8e7ec7a8.webp", "ville-minuit.webp", "konett-dortoir-lune.webp", "nocturne-052.webp", "up-970b82b4.webp", "alb-dunes.webp", "nocturne-009.webp", "sommet.webp", "desert.webp", "ville-violette.webp", "art-cr1.webp", "up-d89739ed.webp", "up-e69b5a43.webp", "up-63e7b8a7.webp", "up-907dc8f1.webp", "s-sayuri-tesla.png", "s-rei-tesla.png", "s-elise-maren.png", "s-ines-kjoran.png", "s-mina-akami.png", "estampe-006.webp", "alb-indigo.webp"];
+const GABS = {
+  couv: { nom: "Couverture", ico: '<rect x="4" y="4" width="38" height="36" fill="#999"/><rect x="4" y="44" width="30" height="6" fill="#333"/><rect x="4" y="53" width="20" height="3" fill="#777"/>' },
+  synopsis: { nom: "Synopsis", ico: '<rect x="4" y="5" width="16" height="3" fill="#c33"/><rect x="4" y="11" width="30" height="5" fill="#333"/><rect x="4" y="19" width="38" height="2" fill="#777"/><rect x="4" y="23" width="38" height="2" fill="#777"/><rect x="4" y="27" width="28" height="2" fill="#777"/><rect x="4" y="34" width="38" height="25" fill="#999"/>' },
+  perso: { nom: "Personnage", ico: '<rect x="24" y="4" width="18" height="34" fill="#999"/><rect x="4" y="5" width="12" height="3" fill="#c33"/><rect x="4" y="11" width="17" height="6" fill="#333"/><rect x="4" y="20" width="17" height="2" fill="#777"/><rect x="4" y="24" width="17" height="2" fill="#777"/><rect x="4" y="44" width="38" height="2" fill="#c33"/><rect x="4" y="50" width="30" height="2" fill="#c33"/><rect x="4" y="56" width="20" height="2" fill="#c33"/>' },
+  pleine: { nom: "Pleine page", ico: '<rect x="0" y="0" width="46" height="52" fill="#999"/><rect x="4" y="55" width="30" height="4" fill="#333"/>' },
+  planche: { nom: "Planche", ico: '<rect x="4" y="4" width="38" height="26" fill="#999"/><rect x="4" y="33" width="18" height="18" fill="#999"/><rect x="24" y="33" width="18" height="18" fill="#999"/><rect x="4" y="55" width="30" height="3" fill="#333"/>' },
+  fiche: { nom: "Fiche technique", ico: '<rect x="4" y="5" width="24" height="6" fill="#333"/><rect x="4" y="18" width="12" height="3" fill="#c33"/><rect x="20" y="18" width="22" height="3" fill="#777"/><rect x="4" y="27" width="12" height="3" fill="#c33"/><rect x="20" y="27" width="22" height="3" fill="#777"/><rect x="4" y="36" width="12" height="3" fill="#c33"/><rect x="20" y="36" width="22" height="3" fill="#777"/><rect x="4" y="45" width="12" height="3" fill="#c33"/><rect x="20" y="45" width="22" height="3" fill="#777"/>' },
+  credits: { nom: "Crédits", ico: '<rect x="4" y="5" width="22" height="6" fill="#333"/><rect x="4" y="16" width="38" height="2" fill="#777"/><rect x="4" y="21" width="34" height="2" fill="#777"/><rect x="4" y="26" width="36" height="2" fill="#777"/><rect x="4" y="31" width="28" height="2" fill="#777"/><rect x="17" y="44" width="12" height="14" fill="#c33"/>' },
+};
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const srcImg = (v) => (!v ? "" : v.startsWith("data:") ? v : img(v));
+function gab(pg, ed) {
+  const T = pg.t || {}, M = pg.im || {};
+  const tx = (k, cls, ph, tag = "span") => `<${tag} class="${cls}"${ed ? ` contenteditable="true" spellcheck="false" data-k="${k}" data-ph="${esc(ph)}"` : ""}>${esc(T[k] ?? "")}</${tag}>`;
+  const im = (k, st) => { const v = M[k]; return `<div class="case${v ? "" : " vide"}" data-im="${k}" style="${st}${v ? `;background-image:url(${srcImg(v)})` : ""}${/^s-/.test(v || "") ? ";image-rendering:pixelated" : ""}"></div>`; };
+  switch (pg.g) {
+    case "couv": return `<div class="gb">${im("a", "left:0;right:0;top:0;height:66%")}<div class="bloc" style="left:0;right:0;bottom:0;height:34%">${tx("k", "k", "CE QUE C'EST")}${tx("titre", "t1", "Titre")}${tx("sous", "p", "Sous-titre")}</div></div>`;
+    case "synopsis": return `<div class="gb"><div class="bloc" style="left:0;right:0;top:0;bottom:44%">${tx("k", "k", "SYNOPSIS")}${tx("titre", "t2", "De quoi ça parle")}${tx("p", "p", "Raconte l'histoire en quelques phrases.")}</div>${im("a", "left:5cqw;right:5cqw;bottom:5cqh;height:37%")}</div>`;
+    case "perso": return `<div class="gb">${im("a", "right:5cqw;top:4cqh;width:44cqw;height:56%")}<div class="bloc" style="left:0;top:2cqh;width:52cqw;bottom:40%">${tx("k", "k", "FONCTION")}${tx("titre", "t2", "Nom")}${tx("p", "p", "Qui est-ce ? Ce qu'il veut, ce qu'il cache.")}</div><div class="bloc" style="left:0;right:0;bottom:0;height:34%">${[1, 2, 3].map((n) => `<div class="force">${tx("f" + n, "", "FORCE")}<i style="--v:${[88, 64, 36][n - 1]}%"></i></div>`).join("")}</div></div>`;
+    case "pleine": return `<div class="gb">${im("a", "left:0;right:0;top:0;bottom:12cqh")}<div class="bloc" style="left:0;right:0;bottom:0;height:12cqh;padding-top:2cqh">${tx("p", "p", "Une légende pour l'image.")}</div></div>`;
+    case "planche": return `<div class="gb">${im("a", "left:5cqw;right:5cqw;top:4cqh;height:44%")}${im("b", "left:5cqw;width:43cqw;top:51%;height:32%")}${im("c", "right:5cqw;width:43cqw;top:51%;height:32%")}<div class="bloc" style="left:0;right:0;bottom:0;height:13%;padding-top:1.6cqh">${tx("p", "p", "Ce qu'on voit sur cette planche.")}</div></div>`;
+    case "fiche": return `<div class="gb"><div class="bloc" style="inset:0;padding:6cqh 7cqw">${tx("k", "k", "LA CRÉATION")}${tx("titre", "t2", "Fiche technique")}${[1, 2, 3, 4, 5].map((n) => `<div class="lig">${tx("l" + n, "k", "LIBELLÉ")}${tx("v" + n, "", "Valeur")}</div>`).join("")}</div></div>`;
+    case "credits": return `<div class="gb"><div class="bloc" style="inset:0;padding:6cqh 7cqw">${tx("k", "k", "MERCI")}${tx("titre", "t2", "Crédits")}${tx("p", "p", "Écriture\nImages\nMusique")}</div><div class="sceau" style="left:42cqw;bottom:7cqh">${B("currentColor", "var(--paper)")}</div></div>`;
+    case "pdf": return `<div class="gb"><div class="pdfp" style="background-image:url(${pg.src})"></div></div>`;
+  }
+  return "";
+}
+// des créations de la Station, pour partir de quelque chose : le livret se remplit déjà
+const CREAS = {
+  sam: { nom: "S.A.M", type: "SÉRIE", mod: "encre", im: "up-66e60c16.webp", pages: [
+    { g: "couv", t: { k: "LIVRET DE LA SÉRIE", titre: "S.A.M", sous: "Service après mort" }, im: { a: "up-66e60c16.webp" } },
+    { g: "synopsis", t: { k: "SYNOPSIS", titre: "Le guichet de l'au-delà", p: "Une administration de l'au-delà, avec ses guichets, ses files d'attente et ses formulaires. On y meurt, puis on y attend." }, im: { a: "ville-minuit.webp" } },
+    { g: "perso", t: { k: "PERSONNAGE", titre: "À nommer", p: "Écris ici qui il est, ce qu'il veut, et ce qu'il cache.", f1: "PATIENCE", f2: "HUMOUR", f3: "COURAGE" }, im: { a: "up-8e7ec7a8.webp" } },
+    { g: "fiche", t: { k: "LA SÉRIE", titre: "Fiche technique", l1: "FORMAT", v1: "Épisodes verticaux", l2: "DIFFUSION", v2: "Instagram, YouTube, la Station", l3: "TON", v3: "Drôle, tendre, absurde", l4: "AUTEUR", v4: "Brichel", l5: "OÙ", v5: "Dans la Station" } },
+    { g: "credits", t: { k: "MERCI", titre: "Crédits", p: "Écriture et réalisation : Brichel\nUne série de la Station" } }] },
+  blue: { nom: "Blue", type: "EXPÉRIENCE", mod: "indie", im: "up-970b82b4.webp", pages: [
+    { g: "couv", t: { k: "PROJET EXPÉRIENCE", titre: "BLUE", sous: "Un monde de lumière et d'eau" }, im: { a: "up-970b82b4.webp" } },
+    { g: "synopsis", t: { k: "SYNOPSIS", titre: "Descendre, puis remonter", p: "Une artiste fait descendre une salle entière sous la surface, puis l'en fait remonter. En salle, et dans la Station." }, im: { a: "nocturne-009.webp" } },
+    { g: "planche", t: { p: "Sept mouvements : la lumière qui descend, les mots en trois langues, un silence, la remontée." }, im: { a: "sommet.webp", b: "desert.webp", c: "ville-violette.webp" } },
+    { g: "fiche", t: { k: "LE SPECTACLE", titre: "Fiche technique", l1: "DURÉE", v1: "40 minutes", l2: "MOUVEMENTS", v2: "7", l3: "LIEU", v3: "En salle et dans la Station", l4: "MUSIQUE", v4: "Bande originale", l5: "OÙ", v5: "Dans la Station" } }] },
+  gard: { nom: "Les Gardiennes", type: "PERSONNAGES", mod: "gardiennes", im: "s-sayuri-tesla.png", pages: [
+    { g: "couv", t: { k: "ÉQUIPE NEXUS", titre: "Les Gardiennes", sous: "Cinq fiches, une Station" }, im: { a: "s-sayuri-tesla.png" } },
+    ...GARD.map(([p, n, c, r, bio, f]) => ({ g: "perso", t: { k: r, titre: `${p} ${n}`, p: bio, f1: "PRÉCISION", f2: "PATIENCE", f3: "HUMOUR" }, im: { a: f } })),
+    { g: "credits", t: { k: "MERCI", titre: "Crédits", p: "Portraits : l'équipe de la Station\nTextes : Brichel" } }] },
+  neo: { nom: "Néo-Tokyo", type: "ESSAI · MANGA", mod: "manga", im: "art-cr1.webp", pages: [
+    { g: "couv", t: { k: "NOUVELLE SÉRIE", titre: "Néo-Tokyo", sous: "Chapitre 1 · La flamme" }, im: { a: "art-cr1.webp" } },
+    { g: "planche", t: { p: "La moto rouge démarre, et toute la ville se retourne." }, im: { a: "up-d89739ed.webp", b: "up-79a7814c.webp", c: "up-de74c563.webp" } },
+    { g: "fiche", t: { k: "LA SÉRIE", titre: "En bref", l1: "RYTHME", v1: "Chaque dimanche", l2: "FORMAT", v2: "52 pages couleur", l3: "GENRE", v3: "Action, science-fiction", l4: "OÙ LIRE", v4: "Dans la Station", l5: "PRIX", v5: "Libre" } }] },
+};
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const MES = [{ titre: "S.A.M", mod: "encre", papier: "pap-grain", pages: clone(CREAS.sam.pages) }, { titre: "Les Gardiennes", mod: "gardiennes", papier: "pap-grain", pages: clone(CREAS.gard.pages) }];
+let LIV = null, cur = 0, ecran = "table", lvOnglet = "pages", sel = null, depart = "crea";
+const ttl = (l) => l.pages[0]?.t?.titre || l.titre || "Sans titre";
+const pageHtml = (l, pg, ed) => `<div class="page m-${l.mod} ${l.papier}"><div class="pgc">${gab(pg, ed)}</div></div>`;
+function montreLv(e) {
+  ecran = e; ["table", "dep", "at"].forEach((k) => $("lv-" + k).classList.toggle("on", k === e));
+  $("lv-dock").classList.toggle("on", e === "at");
+  $("lb-ret").textContent = e === "table" ? "‹ PROTOTYPES" : e === "lecture" ? "‹ RETOUR" : "‹ MES LIVRETS";
+  $("lb-nom").textContent = e === "table" ? "Mes livrets" : e === "dep" ? "Nouveau livret" : e === "at" ? ttl(LIV) : $("lb-nom").textContent;
+  if (e === "table") tableLv(); if (e === "dep") departs(); if (e === "at") { dessine(); dockLv(); }
+}
+function tableLv() {
+  $("lv-tablec").innerHTML = `<h3>Mes livrets</h3><p class="sous">Comme les carnets : touche un livret pour le modifier, ou crée-en un nouveau.</p>
+  <div class="lv-grille">${MES.map((l, i) => `<button type="button" class="lv-liv" data-l="${i}"><span class="lv-mini">${pageHtml(l, l.pages[0], false)}</span>${esc(ttl(l))}<small>${l.pages.length} PAGES · ${MODELES[l.mod].nom.toUpperCase()}</small></button>`).join("")}
+  <button type="button" class="lv-liv lv-nouv" id="lv-nouv"><span class="lv-mini">+</span>Nouveau livret<small>DE ZÉRO, UNE CRÉATION OU UN PDF</small></button></div>
+  <h3>Les modèles</h3><p class="sous">Dix exemples à feuilleter, pour voir chaque style.</p>
+  <div class="lv-grille">${Object.entries(MODELES).map(([k, m]) => `<button type="button" class="lv-liv" data-ex="${k}"><span class="lv-mini"><div class="page m-${k} pap-grain"><div class="pgc">${m.pages[0]()}</div></div></span>${m.nom}<small>EXEMPLE</small></button>`).join("")}</div>`;
+}
+$("lv-tablec").addEventListener("click", (e) => {
+  if (e.target.closest("#lv-nouv")) return montreLv("dep");
+  const l = e.target.closest("[data-l]"); if (l) { LIV = MES[+l.dataset.l]; cur = 0; sel = null; lvOnglet = "pages"; return montreLv("at"); }
+  const x = e.target.closest("[data-ex]"); if (x) { O.mod = x.dataset.ex; O.src = "exemple"; lire(); }
+});
+function departs() {
+  $("lv-depc").innerHTML = `<h3>Comment veux-tu partir ?</h3><p class="sous">Tu pourras tout changer ensuite : pages, cases, modèle, papier.</p>
+  <div class="lv-dep">
+    <button type="button" class="lv-choix ${depart === "crea" ? "on" : ""}" data-dep="crea"><em>LE PLUS RAPIDE</em><b>À partir d'une création</b><span>Le livret se remplit avec son titre, son synopsis, ses personnages et ses images.</span></button>
+    <button type="button" class="lv-choix ${depart === "zero" ? "on" : ""}" data-dep="zero"><em>PAGE BLANCHE</em><b>De zéro</b><span>Une couverture et une page. Tu ajoutes les pages en choisissant leurs cases.</span></button>
+    <button type="button" class="lv-choix ${depart === "pdf" ? "on" : ""}" data-dep="pdf"><em>TU AS DÉJÀ UN DOCUMENT</em><b>Importer un PDF</b><span>Chaque page du PDF devient une page du livret. Tu peux ajouter une couverture ou des crédits en cases.</span></button>
+  </div><div id="lv-suite"></div>`;
+  suite();
+}
+function suite() {
+  const S = $("lv-suite"); if (!S) return;
+  if (depart === "crea") S.innerHTML = `<h3 style="font-size:15px">Quelle création ?</h3><div class="lv-creas">${Object.entries(CREAS).map(([k, c]) => `<button type="button" class="lv-crea" data-crea="${k}" style="background-image:url(${img(c.im)})"><b>${esc(c.nom)}</b><small>${c.type}</small></button>`).join("")}</div>`;
+  if (depart === "zero") S.innerHTML = `<button type="button" class="lv-btn" data-zero="1">CRÉER UN LIVRET VIDE</button>`;
+  if (depart === "pdf") S.innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap"><label class="lv-btn" style="display:inline-flex;align-items:center">CHOISIR UN PDF<input type="file" accept="application/pdf" id="lv-pdf" hidden></label><button type="button" class="lv-btn creux" data-pdfex="1">ESSAYER AVEC LE PDF D'EXEMPLE</button></div><p class="lv-etat" id="lv-etat">Jusqu'à 40 pages et 25 Mo. Le PDF est changé en images : rien de ce qu'il contient ne s'exécute. Son texte ne se modifie pas.</p>`;
+}
+$("lv-depc").addEventListener("click", (e) => {
+  const d = e.target.closest("[data-dep]"); if (d) { depart = d.dataset.dep; departs(); return; }
+  const c = e.target.closest("[data-crea]"); if (c) { const C = CREAS[c.dataset.crea]; nouveau({ titre: C.nom, mod: C.mod, papier: "pap-grain", pages: clone(C.pages) }); return; }
+  if (e.target.closest("[data-zero]")) { nouveau({ titre: "", mod: "gardiennes", papier: "", pages: [{ g: "couv", t: {}, im: {} }, { g: "synopsis", t: {}, im: {} }] }); return; }
+  if (e.target.closest("[data-pdfex]")) { fetch("essai/exemple.pdf").then((r) => r.arrayBuffer()).then(importePdf).catch(() => etat("Le PDF d'exemple n'a pas pu être lu.")); }
+});
+$("lv-depc").addEventListener("change", (e) => { if (e.target.id !== "lv-pdf") return; const f = e.target.files[0]; if (!f) return; if (f.size > 25e6) return etat("Ce PDF dépasse 25 Mo."); f.arrayBuffer().then(importePdf); });
+function nouveau(l) { MES.unshift(l); LIV = l; cur = 0; sel = null; lvOnglet = "pages"; montreLv("at"); }
+const etat = (t) => { const el = $("lv-etat"); if (el) el.textContent = t; };
+// le PDF : pdf.js (Mozilla, licence Apache 2.0), chargé seulement quand on importe
+let pdfjsP = null;
+function pdfjs() {
+  if (pdfjsP) return pdfjsP;
+  const s = (u) => new Promise((ok, ko) => { const el = document.createElement("script"); el.src = u; el.onload = ok; el.onerror = ko; document.head.appendChild(el); });
+  const base = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  pdfjsP = s(base + "pdf.min.js").then(() => s(base + "pdf.worker.min.js")).then(() => window.pdfjsLib);
+  return pdfjsP;
+}
+async function importePdf(buf) {
+  try {
+    etat("Lecture du PDF…");
+    const L = await pdfjs(); L.GlobalWorkerOptions.workerSrc = "";
+    const doc = await L.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableAutoFetch: true }).promise;
+    const n = Math.min(40, doc.numPages), pages = [];
+    for (let i = 1; i <= n; i++) {
+      etat(`Page ${i} / ${n}…`);
+      const p = await doc.getPage(i), v0 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: Math.min(2, 900 / v0.width) });
+      const c = document.createElement("canvas"); c.width = v.width; c.height = v.height;
+      await p.render({ canvasContext: c.getContext("2d"), viewport: v }).promise;
+      pages.push({ g: "pdf", src: c.toDataURL("image/jpeg", .82) });
+    }
+    nouveau({ titre: "PDF importé", mod: "codex", papier: "", pages });
+  } catch (err) { etat("Ce PDF n'a pas pu être lu. Essaie un autre fichier."); }
+}
+// l'atelier : la page en grand, le tiroir en bas
+function dessine() {
+  const sc = $("lv-scene"), [w, h] = FORMATS.a5, sw = sc.clientWidth - 20, sh = sc.clientHeight - 30;
+  let pw = sw, ph = pw * h / w; if (ph > sh) { ph = sh; pw = ph * w / h; }
+  sc.innerHTML = `<div class="lv-feuille" style="width:${Math.floor(pw)}px;height:${Math.floor(ph)}px">${pageHtml(LIV, LIV.pages[cur], true)}</div>`;
+  if (sel) { const c = sc.querySelector(`[data-im="${sel}"]`); if (c) c.classList.add("sel"); else sel = null; }
+  $("lv-num").textContent = `PAGE ${cur + 1} / ${LIV.pages.length} · ${(GABS[LIV.pages[cur].g] || { nom: "PDF" }).nom.toUpperCase()}`;
+  $("lb-nom").textContent = ttl(LIV);
+}
+$("lv-scene").addEventListener("click", (e) => { const c = e.target.closest("[data-im]"); if (!c) return; sel = c.dataset.im; lvOnglet = "case"; dessine(); dockLv(); });
+$("lv-scene").addEventListener("input", (e) => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; const pg = LIV.pages[cur]; pg.t = pg.t || {}; pg.t[k] = e.target.innerText.replace(/\n$/, ""); if (cur === 0) $("lb-nom").textContent = ttl(LIV); });
+$("lv-scene").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.target.classList.contains("p")) { e.preventDefault(); e.target.blur(); } });
+$("lv-scene").addEventListener("paste", (e) => { if (!e.target.dataset?.k) return; e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
+function dockLv() {
+  const T = [["pages", "PAGES"], ["gab", "CASES"], ...(sel ? [["case", "IMAGE"]] : []), ["mod", "MODÈLE"], ["pap", "PAPIER"]];
+  $("lv-tabs").innerHTML = T.map(([k, l]) => `<button type="button" data-lt="${k}" class="${lvOnglet === k ? "on" : ""}">${l}</button>`).join("") + `<button type="button" data-lire="1" style="margin-left:auto;color:#e2453a">FEUILLETER ▶</button>`;
+  const P = $("lv-pan"), pg = LIV.pages[cur];
+  if (lvOnglet === "pages") P.innerHTML = LIV.pages.map((p, i) => `<button type="button" class="lv-th ${i === cur ? "on" : ""}" data-pg="${i}"><i>${pageHtml(LIV, p, false)}</i>${i + 1}</button>`).join("") + `<button type="button" class="lv-th plus" data-plus="1"><i>+</i>PAGE</button>` + (LIV.pages.length > 1 ? `<button type="button" class="lb-chip" data-mv="-1" aria-label="Avancer la page">‹</button><button type="button" class="lb-chip" data-mv="1" aria-label="Reculer la page">›</button><button type="button" class="lb-chip" data-suppr="1">Retirer</button>` : "");
+  if (lvOnglet === "gab") P.innerHTML = pg.g === "pdf" ? `<span class="lv-aide">Une page de PDF ne se découpe pas en cases. Ajoute une page (onglet Pages) pour une couverture ou des crédits.</span>` : Object.entries(GABS).map(([k, g]) => `<button type="button" class="lv-gab ${pg.g === k ? "on" : ""}" data-gab="${k}"><svg viewBox="0 0 46 62">${g.ico}</svg>${g.nom}</button>`).join("");
+  if (lvOnglet === "case") P.innerHTML = `<label class="lv-up">DEPUIS<br>TON<br>APPAREIL<input type="file" accept="image/*" id="lv-upimg"></label>` + IMGS.map((f) => `<button type="button" class="lv-imgb ${(pg.im || {})[sel] === f ? "on" : ""}" data-img="${f}" style="background-image:url(${img(f)})" aria-label="Image"></button>`).join("") + `<button type="button" class="lb-chip" data-vider="1">Vider</button>`;
+  if (lvOnglet === "mod") P.innerHTML = Object.entries(MODELES).map(([k, m]) => `<button type="button" class="lb-mod ${LIV.mod === k ? "on" : ""}" data-lmod="${k}"><i style="--v:${m.v}"></i>${m.nom}</button>`).join("");
+  if (lvOnglet === "pap") P.innerHTML = PAPIERS.map(([k, l]) => `<button type="button" class="lb-chip ${LIV.papier === k ? "on" : ""}" data-lpap="${k}">${l}</button>`).join("");
+  const on = P.querySelector(".lv-th.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+}
+$("lv-dock").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return; const pg = LIV.pages[cur];
+  if (b.dataset.lt) { lvOnglet = b.dataset.lt; return dockLv(); }
+  if (b.dataset.lire) { O.src = "livret"; return lire(); }
+  if (b.dataset.pg) { cur = +b.dataset.pg; sel = null; if (lvOnglet === "case") lvOnglet = "pages"; }
+  else if (b.dataset.plus) { LIV.pages.splice(cur + 1, 0, { g: "synopsis", t: {}, im: {} }); cur++; sel = null; }
+  else if (b.dataset.mv) { const j = cur + +b.dataset.mv; if (j < 0 || j >= LIV.pages.length) return; [LIV.pages[cur], LIV.pages[j]] = [LIV.pages[j], LIV.pages[cur]]; cur = j; }
+  else if (b.dataset.suppr) { LIV.pages.splice(cur, 1); cur = Math.max(0, cur - 1); sel = null; }
+  else if (b.dataset.gab) { pg.g = b.dataset.gab; sel = null; }
+  else if (b.dataset.img) { pg.im = pg.im || {}; pg.im[sel] = b.dataset.img; }
+  else if (b.dataset.vider) { if (pg.im) delete pg.im[sel]; }
+  else if (b.dataset.lmod) LIV.mod = b.dataset.lmod;
+  else if (b.dataset.lpap != null) LIV.papier = b.dataset.lpap;
+  else return;
+  dessine(); dockLv();
+});
+$("lv-dock").addEventListener("change", (e) => { if (e.target.id !== "lv-upimg") return; const f = e.target.files[0]; if (!f || !/^image\//.test(f.type) || f.size > 15e6) return;
+  const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); const pg = LIV.pages[cur]; pg.im = pg.im || {}; pg.im[sel] = c.toDataURL("image/jpeg", .85); dessine(); dockLv(); }; im.src = r.result; }; r.readAsDataURL(f); });
+// la lecture : le moteur du Carnet, sur un exemple ou sur ton livret
+let retourLecture = "table";
+function lire() { retourLecture = ecran; ["table", "dep", "at"].forEach((k) => $("lv-" + k).classList.remove("on")); $("lv-dock").classList.remove("on"); ecran = "lecture"; $("lb-ret").textContent = "‹ RETOUR"; $("lb-dock").style.visibility = O.src === "exemple" ? "" : "hidden"; dock(); requestAnimationFrame(construire); }
+$("lb-ret").onclick = () => { if (ecran === "table") return aller(""); if (ecran === "lecture") { $("lb-son").pause(); if (pf) { pf.detruire(); pf = null; } $("lb-dock").style.visibility = ""; return montreLv(retourLecture === "at" ? "at" : "table"); } if (ecran === "at") { const v = document.activeElement; if (v && v.blur) v.blur(); } montreLv("table"); };
+let rt = 0; addEventListener("resize", () => { if (!$("p04").classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(() => (ecran === "lecture" ? construire() : ecran === "at" ? dessine() : 0), 200); });
+(window.PROTO = window.PROTO || {}).p04 = { open() { $("p04").classList.add("on"); montreLv("table"); }, close() { $("p04").classList.remove("on"); $("lb-son").pause(); if (pf) { pf.detruire(); pf = null; } } };
 })();
 </script>
 </section>
