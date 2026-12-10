@@ -107,9 +107,10 @@ page("carte", lambda s: s)
 SB = '''"calques", (() => { let sale = true, cache = null; ["pointerup", "change", "click", "keyup"].forEach((e) => addEventListener(e, () => { sale = true; }, true));
   const img = (cv) => cv.toDataURL("image/webp", .7);
   const charge = (u, cv) => new Promise((r) => { if (!u) return r(); const i = new Image(); i.onload = () => { cv.getContext("2d").drawImage(i, 0, 0, cv.width, cv.height); r(); }; i.onerror = r; i.src = u; });
-  return { lets: { get: () => { if (sale || !cache) { sale = false; cache = { fmt, page: { paper: page.paper, layers: page.layers.map((l) => ({ name: l.name, vis: l.vis, op: l.op, img: img(l.cv) })) }, cases: cases.map((c) => ({ plan: c.plan, mouv: c.mouv, dur: c.dur, dia: c.dia, son: c.son, act: c.act, layers: c.d.layers.map((l) => img(l.cv)) })) }; } return cache; },
+  return { lets: { get: () => { if (sale || !cache) { sale = false; cache = { fmt, sbFond, sbCadre, page: { paper: page.paper, layers: page.layers.map((l) => ({ name: l.name, vis: l.vis, op: l.op, img: img(l.cv) })) }, cases: cases.map((c) => ({ plan: c.plan, mouv: c.mouv, dur: c.dur, dia: c.dia, son: c.son, act: c.act, layers: c.d.layers.map((l) => img(l.cv)) })) }; } return cache; },
     set: (o) => { (async () => {
       if (o.fmt && FMT[o.fmt]) fmt = o.fmt;
+      if (typeof o.sbFond === "string" && PAPERS[o.sbFond]) sbFond = o.sbFond; if (typeof o.sbCadre === "string" && /^(#[0-9a-f]{6})?$/i.test(o.sbCadre)) sbCadre = o.sbCadre;
       if (o.page && Array.isArray(o.page.layers)) { page.paper = o.page.paper || page.paper; await Promise.all(o.page.layers.map((x, i) => { const l = page.layers[i]; if (!l) return null; l.vis = x.vis !== false; if (typeof x.name === "string" && x.name) l.name = x.name.slice(0, 60); l.op = typeof x.op === "number" ? x.op : l.op; l.cv.getContext("2d").clearRect(0, 0, l.cv.width, l.cv.height); return charge(x.img, l.cv); })); Editor($("#main-ed"), page); }
       if (Array.isArray(o.cases) && o.cases.length) { const N = o.cases.map((x) => newCase(x)); await Promise.all(N.map((c, i) => Promise.all((o.cases[i].layers || []).map((u, j) => (c.d.layers[j] ? charge(u, c.d.layers[j].cv) : null))))); cases.splice(0, cases.length, ...N); renderSB(); }
       cache = null; sale = true; })(); } } }; })()'''

@@ -86,7 +86,7 @@ input.in:focus,select.in:focus,textarea.in:focus,.btn:focus-visible,.chip:focus-
 .case{background:var(--bg2);border:1px solid var(--hair);display:flex;flex-direction:column}
 .case .num{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;border-bottom:1px solid var(--hair)}
 .case .pic{position:relative;background:#fff;cursor:pointer;border-bottom:1px solid var(--hair)}
-.case .pic canvas{display:block;width:100%;height:auto}
+.case .pic canvas{display:block;width:100%;height:auto}.sb.encadre .case .pic{padding:6px;background:var(--cadre)}#sb-cadre,#sb-fond{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chip.cadre{flex:none;width:32px;height:32px;min-height:32px;padding:0;background:var(--c);border:1px solid var(--hair2)}.chip.cadre.sans{width:auto;padding:0 10px;background:none;white-space:nowrap}.chip.cadre.on{outline:2px solid var(--acc);outline-offset:2px}
 .case .pic span{position:absolute;inset:auto 8px 8px auto;font:700 10px "JetBrains Mono",monospace;background:rgba(0,0,0,.65);color:#fff;padding:3px 6px;letter-spacing:.1em}
 .case .bd{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .case select,.case input,.case textarea{width:100%;padding:6px 7px;background:var(--bg);color:var(--ink);border:1px solid var(--hair2);font:400 13px Inter}
@@ -126,6 +126,8 @@ input.in:focus,select.in:focus,textarea.in:focus,.btn:focus-visible,.chip:focus-
       <span class="mono muted" style="font-size:11px;letter-spacing:.14em">FORMAT</span>
       <span id="sb-fmt"></span>
     </div>
+    <div class="row"><span class="mono muted" style="font-size:11px;letter-spacing:.14em">FOND DES CASES</span><span id="sb-fond"></span></div>
+    <div class="row"><span class="mono muted" style="font-size:11px;letter-spacing:.14em">CADRE</span><span id="sb-cadre"></span></div>
     <div class="row"><span class="mono" id="sb-total"></span><button class="btn" id="sb-play">▶ Animatique</button></div>
   </div>
   <div class="sb" id="sb"></div>
@@ -276,7 +278,10 @@ const PLANS = ["Plan d'ensemble", "Plan large", "Plan moyen", "Plan américain",
 const MOUVS = ["Fixe", "Panoramique", "Travelling avant", "Travelling arrière", "Travelling latéral", "Zoom", "Caméra à l'épaule", "Plan-séquence", "Grue / drone"];
 let fmt = "16:9";
 const cases = [];
-function newCase(o = {}) { const [w, h] = FMT[fmt]; return { d: newDrawing(w, h), plan: o.plan || "Plan large", mouv: o.mouv || "Fixe", dur: o.dur || 3, dia: o.dia || "", son: o.son || "", act: o.act || "" }; }
+// le fond des cases et la couleur du cadre : pour tout le storyboard
+let sbFond = "blanc", sbCadre = "";
+const CADRES = [["", "Sans cadre"], ["#151413", "Noir"], ["#ffffff", "Blanc"], ["#d42b1e", "Rouge"], ["#1f6f8b", "Bleu"], ["#e9c46a", "Or"]];
+function newCase(o = {}) { const [w, h] = FMT[fmt]; const d = newDrawing(w, h); d.paper = sbFond; return { d, plan: o.plan || "Plan large", mouv: o.mouv || "Fixe", dur: o.dur || 3, dia: o.dia || "", son: o.son || "", act: o.act || "" }; }
 [{ plan: "Plan d'ensemble", act: "La ville basse, de nuit. La pluie.", son: "Pluie, tram au loin", dur: 4 },
  { plan: "Plan moyen", act: "Mara attend sur le quai, seule.", dur: 3 },
  { plan: "Insert", act: "Un carnet sur le banc. Son nom sur la couverture.", dur: 2 },
@@ -291,6 +296,9 @@ cases.forEach((c, i) => { const g = c.d.layers[1].cv.getContext("2d"), { w, h } 
 function renderSB() {
   const box = $("#sb"); box.innerHTML = "";
   $("#sb-fmt").innerHTML = ""; Object.entries(FMT).forEach(([k, v]) => $("#sb-fmt").append(el("button", { className: "chip" + (k === fmt ? " on" : ""), on: { click: () => { if (k === fmt) return; fmt = k; cases.forEach((c) => { const old = c.d; const [w, h] = FMT[fmt]; const nd = newDrawing(w, h); nd.layers = old.layers.map((l) => { const cv = mkCanvas(w, h); const s = Math.min(w / old.w, h / old.h); cv.getContext("2d").drawImage(l.cv, (w - old.w * s) / 2, (h - old.h * s) / 2, old.w * s, old.h * s); return { ...l, cv }; }); nd.active = old.active; nd.paper = old.paper; c.d = nd; }); renderSB(); } } }, v[2])));
+  $("#sb-fond").innerHTML = ""; Object.entries(PAPERS).forEach(([k, n]) => $("#sb-fond").append(el("button", { className: "chip" + (k === sbFond ? " on" : ""), on: { click: () => { sbFond = k; cases.forEach((c) => { c.d.paper = k; }); renderSB(); } } }, n)));
+  $("#sb-cadre").innerHTML = ""; CADRES.forEach(([c, n]) => $("#sb-cadre").append(el("button", { className: "chip cadre" + (c ? "" : " sans") + (c === sbCadre ? " on" : ""), title: n, "aria-label": "Cadre : " + n.toLowerCase(), style: c ? `--c:${c}` : "", on: { click: () => { sbCadre = c; renderSB(); } } }, c ? "" : n)));
+  box.style.setProperty("--cadre", sbCadre || "transparent"); box.classList.toggle("encadre", !!sbCadre);
   cases.forEach((c, i) => {
     const th = composite(c.d, mkCanvas(480, Math.round(480 * c.d.h / c.d.w)));
     const sel = (arr, v, f) => el("select", { on: { change: (e) => f(e.target.value) } }, ...arr.map((x) => el("option", { value: x, selected: x === v }, x)));
@@ -331,9 +339,10 @@ document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { doc
 ;window.NXPONT && NXPONT.etat("calques", (() => { let sale = true, cache = null; ["pointerup", "change", "click", "keyup"].forEach((e) => addEventListener(e, () => { sale = true; }, true));
   const img = (cv) => cv.toDataURL("image/webp", .7);
   const charge = (u, cv) => new Promise((r) => { if (!u) return r(); const i = new Image(); i.onload = () => { cv.getContext("2d").drawImage(i, 0, 0, cv.width, cv.height); r(); }; i.onerror = r; i.src = u; });
-  return { lets: { get: () => { if (sale || !cache) { sale = false; cache = { fmt, page: { paper: page.paper, layers: page.layers.map((l) => ({ name: l.name, vis: l.vis, op: l.op, img: img(l.cv) })) }, cases: cases.map((c) => ({ plan: c.plan, mouv: c.mouv, dur: c.dur, dia: c.dia, son: c.son, act: c.act, layers: c.d.layers.map((l) => img(l.cv)) })) }; } return cache; },
+  return { lets: { get: () => { if (sale || !cache) { sale = false; cache = { fmt, sbFond, sbCadre, page: { paper: page.paper, layers: page.layers.map((l) => ({ name: l.name, vis: l.vis, op: l.op, img: img(l.cv) })) }, cases: cases.map((c) => ({ plan: c.plan, mouv: c.mouv, dur: c.dur, dia: c.dia, son: c.son, act: c.act, layers: c.d.layers.map((l) => img(l.cv)) })) }; } return cache; },
     set: (o) => { (async () => {
       if (o.fmt && FMT[o.fmt]) fmt = o.fmt;
+      if (typeof o.sbFond === "string" && PAPERS[o.sbFond]) sbFond = o.sbFond; if (typeof o.sbCadre === "string" && /^(#[0-9a-f]{6})?$/i.test(o.sbCadre)) sbCadre = o.sbCadre;
       if (o.page && Array.isArray(o.page.layers)) { page.paper = o.page.paper || page.paper; await Promise.all(o.page.layers.map((x, i) => { const l = page.layers[i]; if (!l) return null; l.vis = x.vis !== false; if (typeof x.name === "string" && x.name) l.name = x.name.slice(0, 60); l.op = typeof x.op === "number" ? x.op : l.op; l.cv.getContext("2d").clearRect(0, 0, l.cv.width, l.cv.height); return charge(x.img, l.cv); })); Editor($("#main-ed"), page); }
       if (Array.isArray(o.cases) && o.cases.length) { const N = o.cases.map((x) => newCase(x)); await Promise.all(N.map((c, i) => Promise.all((o.cases[i].layers || []).map((u, j) => (c.d.layers[j] ? charge(u, c.d.layers[j].cv) : null))))); cases.splice(0, cases.length, ...N); renderSB(); }
       cache = null; sale = true; })(); } } }; })());

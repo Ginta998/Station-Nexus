@@ -399,7 +399,10 @@ function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
   const gallery = (list) => <div className="msb-gal">{list.map((x) => { const sp = x.v.format === "codex" ? { format: "codex", codex: x.v.codex } : x.v.reliure ? { format: "livre", reliure: x.v.reliure, embl: d.jaq.embl, casse: d.jaq.casse } : { ...x.v, embl: d.jaq.embl, casse: d.jaq.casse };
     return <button key={x.k} className={isOn(x) ? "on" : ""} onClick={() => onModel(x)} data-testid={`ms-model-${x.k}`}><span className="msb-fz" style={{ "--z": 0.36 }}><Face b={{ ...b, format: sp.format === "codex" ? "codex" : "livre", spine: sp }} cover={d.cover} /></span><b>{x.n.replace("Codex · ", "")}</b></button>; })}</div>;
   const goTab = (k) => { setTab(k); if (!scr) setView(k === "papier" ? "pages" : "objet"); };
-  const objB = { ...b, format: b.format };
+  // le livre en 3D suit le format choisi (proportions et taille réelles : A5 = la taille de référence)
+  const fmtP = PRINT_FORMATS.find((x) => x.k === (d.print?.fmt || "a5")) || PRINT_FORMATS.find((x) => x.k === "a5");
+  const dimH = Math.round(344 * Math.max(.78, Math.min(1.22, fmtP.h / 210)));
+  const objB = { ...b, format: b.format, dim: d.jaq.format === "codex" ? null : { w: Math.round(dimH * fmtP.w / fmtP.h), h: dimH } };
   return createPortal(
     <div className={"msb hudx st-" + step + (scr ? " is-sc" : "")} role="dialog" aria-modal="true" aria-label="L'atelier du livre" data-testid="ms-atelier">
       <header className="msb-top">

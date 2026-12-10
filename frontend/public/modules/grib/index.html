@@ -50,6 +50,14 @@ textarea{width:100%;min-height:260px;padding:14px;background:var(--paper);color:
 .hist div.ok{background:var(--acc);color:#fff;border-color:var(--acc)}.hist div.today{outline:2px solid var(--ink);outline-offset:-2px}
 h2{font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--ink2);margin:22px 0 6px}
 [hidden]{display:none!important}
+.k7f .k7{position:relative;display:block;aspect-ratio:1.58;padding:7%;border-radius:4px;background:linear-gradient(180deg,#2a2a30,#17171b);box-shadow:inset 0 0 0 2px #3a3a42,0 4px 10px rgba(0,0,0,.35)}
+.k7-et{display:block;height:34%;padding:4px 7px;background:repeating-linear-gradient(180deg,#f4ecd8 0 9px,#e9dfc6 9px 10px);color:#2b2118;font:500 11px/1.2 "Caveat","Segoe Print","Comic Sans MS",cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:5px solid var(--acc,#e0533c)}
+.k7-fen{display:flex;justify-content:space-around;align-items:center;margin:6% 12% 0;height:28%;border-radius:20px;background:#0d0d10;box-shadow:inset 0 0 0 2px #44444c}
+.k7-fen i{width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0d0d10 0 30%,#d8d1c0 31% 44%,#0d0d10 45% 52%,#bdb5a2 53%)}
+.k7f.joue .k7-fen i{animation:k7r 1.4s linear infinite}
+@keyframes k7r{to{transform:rotate(360deg)}}
+.k7-bas{position:absolute;left:24%;right:24%;bottom:0;height:16%;background:#232328;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+@media (prefers-reduced-motion:reduce){.k7f.joue .k7-fen i{animation:none}}
 /* Base des essais v2 : les artefacts vivent dans la Station, ils prennent SON thème.
    Sept thèmes réels de la Station (couleurs et polices de lib/themeStore.js), un décor dessiné au CSS derrière, des panneaux en verre. */
 :root{--r:10px;--blur:12px}
@@ -351,13 +359,27 @@ $("#metgo").onclick = () => { if (mt) { clearInterval(mt); mt = 0; $("#metgo").t
 
 // v6 : garder sa gribouille dans le Carnet (privé), sans devoir la publier
 let CARNET = []; try { CARNET = JSON.parse(localStorage.getItem("nx-essai-carnet") || "[]"); } catch (_) { CARNET = []; }
-function carnet() { const C = $("#carnet"); if (!CARNET.length) return; C.innerHTML = CARNET.slice(0, 12).map((x, i) => `<figure data-i="${i}" tabindex="0" title="Rouvrir cette page">${x.img ? `<img src="${x.img}" alt="Croquis du ${x.d}">` : `<blockquote>${x.txt.replace(/[<>&]/g, "")}</blockquote>`}<figcaption>${x.d}</figcaption></figure>`).join(""); }
+function carnet() { const C = $("#carnet"); if (!CARNET.length) return; C.innerHTML = CARNET.slice(0, 12).map((x, i) => x.k7 ? `<figure class="k7f" data-i="${i}" tabindex="0" title="${x.son ? "Écouter" : "Rouvrir"} cette cassette"><span class="k7"><span class="k7-et">${x.txt.split("\n")[0].replace(/[<>&"]/g, "").slice(0, 40)}</span><span class="k7-fen"><i></i><i></i></span><span class="k7-bas"></span></span><figcaption>${x.d}${x.son ? " · ▶" : ""}</figcaption></figure>` : `<figure data-i="${i}" tabindex="0" title="Rouvrir cette page">${x.img ? `<img src="${x.img}" alt="Croquis du ${x.d}">` : `<blockquote>${x.txt.replace(/[<>&]/g, "")}</blockquote>`}<figcaption>${x.d}</figcaption></figure>`).join(""); }
 $("#garder").onclick = () => { const d = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); let x;
   if (S.t === "dessin") { const c = document.createElement("canvas"); c.width = 240; c.height = 180; c.getContext("2d").drawImage($("#cv"), 0, 0, 240, 180); x = { d, img: c.toDataURL("image/jpeg", 0.7) }; }
+  else if (S.t === "musique" || S.t === "chanson") {
+    // un morceau du jour : une cassette, son étiquette écrite à la main, et le son s'il n'est pas trop lourd
+    const t = (S.t === "chanson" ? $("#ly").value : $("#autre-n").value).trim(); const f = $("#autre-f").files && $("#autre-f").files[0];
+    if (!t && !f) return window.toast?.(S.t === "chanson" ? "Écris quelques lignes d'abord." : "Ajoute ton son, ou un mot sur ce que tu as fait.");
+    x = { d, k7: true, txt: (t || (f ? f.name.replace(/\.[a-z0-9]+$/i, "") : "")).slice(0, 220) };
+    if (f && f.type.startsWith("audio") && f.size < 1.4e6) { const r = new FileReader(); r.onload = () => { x.son = r.result; try { localStorage.setItem("nx-essai-carnet", JSON.stringify(CARNET)); } catch (_) { delete x.son; window.toast?.("La cassette est gardée, sans le son : il est trop lourd pour ce carnet."); } carnet(); }; r.readAsDataURL(f); }
+  }
+  else if (AUTRES.includes(S.t)) { const t = $("#autre-n").value.trim(); const f = $("#autre-f").files && $("#autre-f").files[0];
+    if (!t && !f) return window.toast?.("Ajoute ce que tu as fait, ou un mot dessus.");
+    x = { d, txt: t.slice(0, 220) || (f ? f.name : "") };
+    const im = $("#autre-p img"); if (im && im.complete && im.naturalWidth) { const c = document.createElement("canvas"); const k = 240 / im.naturalWidth; c.width = 240; c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); x.img = c.toDataURL("image/jpeg", 0.7); } }
   else { const t = (S.t === "ecrire" ? $("#ta") : $("#ly")).value.trim(); if (!t) return window.toast?.("Écris quelques mots d'abord."); x = { d, txt: t.slice(0, 220) }; }
   CARNET.unshift(x); CARNET = CARNET.slice(0, 30); try { localStorage.setItem("nx-essai-carnet", JSON.stringify(CARNET)); } catch (_) { /* rien */ } carnet(); window.toast?.("Gardé dans ton Carnet."); };
 carnet();
+let k7son = null;
 $("#carnet").addEventListener("click", (e) => { const f = e.target.closest("figure[data-i]"); if (!f) return; const it = CARNET[+f.dataset.i];
+  if (it.k7 && it.son) { if (k7son && !k7son.paused) { k7son.pause(); f.classList.remove("joue"); return; } k7son = new Audio(it.son); k7son.play().catch(() => {}); document.querySelectorAll("#carnet .joue").forEach((n) => n.classList.remove("joue")); f.classList.add("joue"); k7son.onended = () => f.classList.remove("joue"); return; }
+  if (it.k7) { $(`#tabs button[data-t="chanson"]`)?.click(); setTimeout(() => { const ta = $("#ly"); ta.value = it.txt; ta.dispatchEvent(new Event("input")); ta.focus(); }, 50); window.toast?.("Cassette rouverte."); return; }
   if (it.img) { const im = new Image(); im.onload = () => { base = im; strokes.length = 0; if (S.t !== "dessin") $(`#tabs button[data-t="dessin"]`)?.click(); redraw(); $("#cv").scrollIntoView({ behavior: "smooth", block: "center" }); window.toast?.("Page rouverte : continue ton croquis."); }; im.src = it.img; }
   else { const tab = it.txt.split("\n").length <= 5 ? "chanson" : "ecrire"; $(`#tabs button[data-t="${tab}"]`)?.click(); setTimeout(() => { const ta = tab === "chanson" ? $("#ly") : $("#ta"); ta.value = it.txt; ta.dispatchEvent(new Event("input")); ta.focus(); }, 50); window.toast?.("Page rouverte."); } });
 

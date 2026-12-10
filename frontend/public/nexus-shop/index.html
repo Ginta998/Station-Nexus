@@ -358,7 +358,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .ss{padding:34px 0 6px}
 .ss:last-child{border:0}
 .ss>h3{display:flex;gap:12px;align-items:baseline;margin:0 0 18px;padding-top:10px;border-top:1px solid var(--ink);font:400 16px Michroma,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.ss>h3 small{font:500 10px "JetBrains Mono",monospace;color:var(--acc)}
+.ss>h3 small{font:500 10px "JetBrains Mono",monospace;color:var(--acc)}.ss.pli{padding-top:14px}.ss.pli>h3{cursor:pointer;margin-bottom:0;padding-bottom:12px}.ss.pli>h3::after{content:'+';margin-left:auto;font:400 20px/1 "JetBrains Mono",monospace;color:var(--acc)}.ss.pli.ouvert>h3{margin-bottom:18px}.ss.pli.ouvert>h3::after{content:'−'}.ss.pli:not(.ouvert)>:not(h3){display:none!important}
 .ss .long{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:34px}
 .ss .long p{margin:0 0 14px;font-size:16px;line-height:1.7}
 .ss .side2 p{margin:0 0 16px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
@@ -1113,7 +1113,7 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 .aetat{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.14)}
 .aetat label{display:flex;flex-direction:column;gap:3px}.aetat label.w{flex:1 1 220px}
 .aetat select,.aetat input,.amajf input{padding:6px 8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);color:inherit;font:inherit}
-.afiche{flex-basis:100%}.afiche summary,.atest{cursor:pointer}
+.ashalb{padding:12px;margin-bottom:8px}.ashalb select{width:100%}.afiche{flex-basis:100%}.afiche summary,.atest{cursor:pointer}
  .afiche-b{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;margin:8px 0}
  .afiche-img{aspect-ratio:3/4;display:grid;place-items:center;border:1px dashed rgba(255,255,255,.2);overflow:hidden}.afiche-img img{width:100%;height:100%;object-fit:cover}
  .afiche-c{display:grid;gap:8px}.afiche-c label{display:flex;flex-direction:column;gap:3px}.afiche-c textarea,.afiche-c input{width:100%;box-sizing:border-box}
@@ -1521,6 +1521,7 @@ const LOCK=(()=>{let c=null;const ac=()=>{try{c=c||new(window.AudioContext||wind
   swell(){if(!SND.on||!ac())return;const t=c.currentTime;[55,110,164.8,220,329.6].forEach((f,i)=>{const o=c.createOscillator();o.type=i<2?'sine':'triangle';o.frequency.value=f;o.detune.value=(i-2)*5;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(i<2?.12:.035,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);o.connect(g).connect(c.destination);o.start(t);o.stop(t+2.7)})}}})();
 
 /* ---------- musique : tout l'album « 30 Sci-fi Space Tracks » d'AlkaKrab, une piste au hasard à chaque ouverture ---------- */
+let ALBS=[];
 const MUS=(()=>{const a=new Audio();a.preload='none';let started=false,fade=null,duck=1,idx=Math.random()*AMB.length|0;
  const target=()=>LAB.o.vol*duck;
  const ramp=(to,ms=900)=>{clearInterval(fade);const from=a.volume,t0=performance.now();fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(fade);if(to===0)a.pause()}},40)};
@@ -1533,6 +1534,7 @@ const MUS=(()=>{const a=new Audio();a.preload='none';let started=false,fade=null
  /* iOS ne compte que touchend / click / keydown comme un vrai geste : la musique part au premier vrai geste */
  ['pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!started)start()},{capture:true}));
  return{get playing(){return !a.paused},get title(){return AMB[idx].n},
+  remplace(L){if(!Array.isArray(L)||!L.length)return;const jouait=!a.paused;AMB.splice(0,AMB.length,...L);idx=Math.random()*AMB.length|0;if(jouait){ramp(0,300);setTimeout(()=>{load(idx);a.volume=0;a.play().then(()=>ramp(target())).catch(()=>{})},320)}else{a.removeAttribute('src');refresh()}},
   toggle(on){const want=on==null?a.paused:on;LAB.o.on=want;LAB.save();if(want)start();else ramp(0,500);refresh()},
   next(){LAB.o.on=true;LAB.save();const go=()=>{load(rnd());a.volume=0;a.play().then(()=>{started=true;ramp(target())}).catch(()=>{})};if(!a.paused){ramp(0,300);setTimeout(go,320)}else go()},
   vol(v){LAB.o.vol=v;LAB.save();if(!a.paused)a.volume=target()},
@@ -1818,7 +1820,9 @@ function render(keep){const K=$('#k');const y=scrollY;let h='';
  <div class="srch" id="srch"><div class="sbx"><div class="sh3"><span class="lbl">Station / <b>Index</b></span><span class="lbl">Échap pour fermer</span></div><div class="ip">${ico('search')}<input id="q" placeholder="Un artefact, une catégorie, un thème…" autocomplete="off" spellcheck="false"></div><div class="res" id="res"></div></div></div>`;
  syncModal();fillLabels();spinAll();reveal();if(!document.getElementById('boot'))scrAll();if(V.sheet){initDemo();SHX.onSheet(V.sheet)}if(V.v==='lot'){startSlides();watchBuy()}if(keep)scrollTo(0,y);SHX.after()}
 function syncModal(){document.body.classList.toggle('modal',!!(V.sheet||V.fs))}
-function initDemo(){const r=$('#demo');if(r&&DEMO[V.sheet])DEMO[V.sheet].on(r);const s=$('#sheet .sh');s&&s.scrollTo(0,0)}
+function initDemo(){const r=$('#demo');if(r&&DEMO[V.sheet])DEMO[V.sheet].on(r);const s=$('#sheet .sh');s&&s.scrollTo(0,0);plierFiche()}
+/* une fiche courte : « En bref » et « Essaie-le » ouverts, le reste se déplie d’un geste (titre + ce qu’il y a dedans) */
+function plierFiche(){$$('#sheet .bdy>.ss').forEach(x=>{const h=x.querySelector(':scope>h3');if(!h||x.dataset.pli)return;const t=h.textContent;x.dataset.pli='1';if(/En bref|Essaie-le/.test(t))return;x.classList.add('pli');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');const go=()=>{const o=x.classList.toggle('ouvert');h.setAttribute('aria-expanded',o?'true':'false');SND.tick&&SND.tick()};h.addEventListener('click',go);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
 function reveal(){$$('.rv,.sec').forEach(el=>io.observe(el))}
 let bio=null;function watchBuy(){bio&&bio.disconnect();const h=$('#lhd'),b=$('.lbuy');if(!h||!b)return;b.classList.add('hide');bio=new IntersectionObserver(([e])=>b.classList.toggle('hide',e.isIntersecting),{threshold:.15});bio.observe(h)}
@@ -2033,7 +2037,7 @@ const SHX=(()=>{
  function rvLocal(id){RV[id]={list:LRV()[id]||[],local:1};const box=$(`#rvbox[data-rv="${id}"]`);box&&(box.innerHTML=rvHTML(id))}
  function onSheet(id){if(RV[id])return;if(!HOST||localRv){rvLocal(id);return}toHost({nx:'shop-reviews',item:id});setTimeout(()=>{if(!RV[id]){localRv=true;rvLocal(id)}},2500)}
  /* ---------- gestion du Shop (admin) ---------- */
- function draft(){const pr={};ALL.forEach(m=>pr[m.id]=m.pr);return {fiche:JSON.parse(JSON.stringify(cfg.fiche||{})),hidden:new Set(cfg.hidden),featured:FEAT.slice(),nw:new Set(ALL.concat(customs).filter(m=>m.nw).map(m=>m.id)),sale:{...cfg.sale},items:cfg.items.map(x=>({...x})),promos:cfg.promos.map(x=>({...x})),etat:JSON.parse(JSON.stringify(cfg.etat||{})),maj:JSON.parse(JSON.stringify(cfg.maj||{})),radio:(cfg.trial.radio||[]).map(x=>({...x})),alex:(cfg.trial.alex&&cfg.trial.alex.length?cfg.trial.alex:ALEXDEF).slice(0,3),prices:pr,dirty:false}}
+ function draft(){const pr={};ALL.forEach(m=>pr[m.id]=m.pr);return {fiche:JSON.parse(JSON.stringify(cfg.fiche||{})),hidden:new Set(cfg.hidden),featured:FEAT.slice(),nw:new Set(ALL.concat(customs).filter(m=>m.nw).map(m=>m.id)),sale:{...cfg.sale},items:cfg.items.map(x=>({...x})),promos:cfg.promos.map(x=>({...x})),etat:JSON.parse(JSON.stringify(cfg.etat||{})),maj:JSON.parse(JSON.stringify(cfg.maj||{})),radio:(cfg.trial.radio||[]).map(x=>({...x})),alex:(cfg.trial.alex&&cfg.trial.alex.length?cfg.trial.alex:ALEXDEF).slice(0,3),prices:pr,album:cfg.album||'',dirty:false}}
  const tg=(on,attr,lab)=>`<label class="tg"><input type="checkbox" ${attr} ${on?'checked':''}><span>${lab}</span></label>`;
  function admRow(m){const id=m.id;return `<div class="arow glass ${D.hidden.has(id)?'off':''}"><div class="an">${nx(m)}<div><b>${m.n}</b><span class="lbl">${m.custom?'Ajout de l’admin':catOf(m.k).n}${m.soon?' · bientôt':''}</span></div></div>
   <div class="at">${tg(!D.hidden.has(id),`data-ad="vis" data-id="${id}"`,'Visible')}${tg(D.featured.includes(id),`data-ad="feat" data-id="${id}"`,'À la une')}${tg(D.nw.has(id),`data-ad="nw" data-id="${id}"`,'Nouveau')}</div>
@@ -2061,6 +2065,8 @@ const SHX=(()=>{
   return `<div class="chd eli"><img class="eli-f" src="${ELISE_F}" alt=""><div><h1>L’atelier d’Élise</h1><p>« Ici, tu règles chaque artefact : ce qu’on voit, son image, sa description, son prix, s’il est en vente. Et si tu veux, je les essaie tous et je te fais un rapport. »</p></div></div>
   <div class="sec"><h2><small>00</small>Les essais d’Élise</h2><span class="lbl">${M.filter(m=>m.trial).length} artefacts à essayer</span></div>
   <div class="erap glass">${ETR.__rapport?`<pre>${esc(ETR.__rapport)}</pre>`:'<p class="ahelp">Élise ouvre chaque artefact comme sur un téléphone, attend qu’il soit prêt, et note ce qui ne va pas : une erreur, une page vide, un débordement.</p>'}<div class="af"><button type="button" class="get" data-etout ${ETR.__enCours?'disabled':''}>${ico('arr')} ${ETR.__enCours?'ÉLISE ESSAIE…':'TOUT FAIRE TESTER'}</button>${ETR.__rapport?'<button type="button" class="get gh sm" data-ecopie>COPIER LE RAPPORT</button>':''}</div></div>
+  <div class="sec"><h2><small>00</small>La musique du Shop</h2><span class="lbl">${ALBS.length?ALBS.length+' albums':'aucun album importé'}</span></div><p class="ahelp">L’album qui joue pendant qu’on se promène dans le Shop. Par défaut : « 30 Sci-fi Space Tracks » d’AlkaKrab. Les autres viennent de tes albums (Paramètres › Son).</p>
+  <div class="glass ashalb"><select class="in" data-album aria-label="L’album du Shop"><option value="">L’album du Shop (30 Sci-fi Space Tracks)</option>${ALBS.map(x=>`<option value="${esc(x.key)}"${D.album===x.key?' selected':''}>${esc(x.t)}${x.by?' · '+esc(x.by):''}</option>`).join('')}</select></div>
   <div class="sec"><h2><small>01</small>La vitrine</h2><span class="lbl">${list.length} articles · ${D.featured.length} à la une</span></div><p class="ahelp">« À la une » : le grand carrousel en haut de l’accueil, dans l’ordre où tu les coches. « Nouveau » : le rail des nouveautés. Décoche « Visible » pour masquer un article sans le perdre.</p>
   <div class="alist">${list.map(admRow).join('')}</div>
   <div class="sec"><h2><small>02</small>Ajouter un article</h2></div>
@@ -2080,7 +2086,7 @@ const SHX=(()=>{
   ${BOOKS.length?`<div class="aform glass">${[0,1,2].map(i=>`<label><span class="lbl">Livre ${i+1}</span><select data-ad="alex" data-i="${i}">${BOOKS.map(b=>`<option value="${esc(b.id)}" ${D.alex[i]===b.id?'selected':''}>${esc(b.t)}${b.r?' · '+esc(b.r):''}</option>`).join('')}</select></label>`).join('')}</div>`:'<p class="ahelp">La liste des livres apparaît quand le Shop est ouvert depuis ta Station.</p>'}
   <div class="asave glass ${D.dirty?'dirty':''}"><span>${D.dirty?'Modifications pas encore enregistrées':'Tout est enregistré'}</span><button class="get gh sm" data-adreset ${D.dirty?'':'disabled'}>ANNULER</button><button class="get" data-adsave ${D.dirty?'':'disabled'}>ENREGISTRER LE SHOP</button></div>`}
  function dirty(){D.dirty=true;const s=$('.asave');if(s){s.classList.add('dirty');s.querySelector('span').textContent='Modifications pas encore enregistrées';s.querySelectorAll('button').forEach(b=>b.disabled=false)}}
- function saveAdmin(){const out={hidden:[...D.hidden],featured:D.featured.slice(0,12),nw:[...D.nw],sale:{},items:D.items,promos:D.promos.map(p=>p.code?{code:p.code,pct:p.pct,until:p.until,label:p.label}:{h:p.h,pct:p.pct,until:p.until,label:p.label}),trial:{radio:D.radio,alex:D.alex},etat:D.etat,maj:D.maj,fiche:Object.fromEntries(Object.entries(D.fiche||{}).filter(([,v])=>v&&(v.d||v.p||v.img)).map(([k,v])=>[k,{p:String(v.p||'').slice(0,140),d:String(v.d||'').slice(0,600),img:String(v.img||'').slice(0,500)}]))};
+ function saveAdmin(){const out={hidden:[...D.hidden],featured:D.featured.slice(0,12),nw:[...D.nw],sale:{},items:D.items,promos:D.promos.map(p=>p.code?{code:p.code,pct:p.pct,until:p.until,label:p.label}:{h:p.h,pct:p.pct,until:p.until,label:p.label}),trial:{radio:D.radio,alex:D.alex},etat:D.etat,maj:D.maj,album:/^[a-z0-9-]{1,40}$/.test(D.album||'')?D.album:'',fiche:Object.fromEntries(Object.entries(D.fiche||{}).filter(([,v])=>v&&(v.d||v.p||v.img)).map(([k,v])=>[k,{p:String(v.p||'').slice(0,140),d:String(v.d||'').slice(0,600),img:String(v.img||'').slice(0,500)}]))};
   Object.entries(D.sale).forEach(([k,v])=>{v=Math.round(+v);if(v>0&&v<100)out.sale[k]=v});if(!out.featured.length)out.featured=DEF_FEAT.slice();
   const prices={};ALL.forEach(m=>{const v=Math.round(+D.prices[m.id]*100)/100;if(v>=0&&v<1000&&v!==m.pr)prices[m.id]=v});
   if(!HOST){bunny.say('neutral','Ouvre le Shop depuis ta Station pour enregistrer.');return}
@@ -2114,7 +2120,7 @@ const SHX=(()=>{
   if(t.closest('[data-adsave]')){e.stopPropagation();saveAdmin();return}
   if(b=t.closest('[data-majdel]')){e.stopPropagation();if(!D)return;const id=b.dataset.majdel;(D.maj[id]||[]).splice(+b.dataset.i,1);if(D.maj[id]&&!D.maj[id].length)delete D.maj[id];dirty();render(1);return}
   if(t.closest('.arow input,.arow label,.arow select,.arow summary,.amajf,.aform,.rvf,.pcode')){e.stopPropagation();return}});
- $('#k').addEventListener('change',e=>{const t=e.target;if(!t.matches('[data-ad]')||!D)return;const id=t.dataset.id||'',k=t.dataset.ad;
+ $('#k').addEventListener('change',e=>{const t=e.target;if(t.matches('[data-album]')&&D){D.album=t.value;dirty();toHost({nx:'shop-album',key:t.value});return}if(!t.matches('[data-ad]')||!D)return;const id=t.dataset.id||'',k=t.dataset.ad;
   if(k==='vis'){t.checked?D.hidden.delete(id):D.hidden.add(id);t.closest('.arow').classList.toggle('off',!t.checked)}
   if(k==='feat'){if(t.checked){if(D.featured.length>=12){t.checked=false;bunny.say('neutral','Douze articles à la une au maximum.');return}D.featured.push(id)}else D.featured=D.featured.filter(x=>x!==id)}
   if(k==='nw')t.checked?D.nw.add(id):D.nw.delete(id);
@@ -2143,7 +2149,8 @@ const SHX=(()=>{
  /* ce que la Station envoie : la vitrine, l'utilisateur, les avis */
  let sumAsked=false,sumGot=false;
  addEventListener('message',e=>{if(!HOST||e.source!==HOST||e.origin!==location.origin)return;const d=e.data||{};
-  if(d.nx==='shop-state'){if(Array.isArray(d.books))BOOKS=d.books.filter(b=>b&&typeof b.id==='string').slice(0,600);user=d.user&&typeof d.user.name==='string'?{name:d.user.name.slice(0,30)}:null;if(d.shop)apply(d.shop);D=null;try{render(1)}catch(_){}remind();if(!sumAsked){sumAsked=true;toHost({nx:'shop-reviews-sum'});setTimeout(()=>{if(!sumGot){localRv=true;try{render(1)}catch(_){}}},2500)}return}
+  if(d.nx==='shop-pistes'){const L=(Array.isArray(d.pistes)?d.pistes:[]).filter(x=>x&&typeof x.f==='string'&&/^(https:\/\/|\/api\/)/.test(x.f)).slice(0,60).map(x=>({n:String(x.n||'').slice(0,80),f:x.f}));if(L.length){MUS.remplace(L);MUS.toggle(true);bunny.say('thumbs','Voilà l’album. Enregistre pour le garder.',4000)}else bunny.say('neutral','Cet album n’est pas encore importé : il ne peut pas jouer.',5000);return}
+  if(d.nx==='shop-state'){if(Array.isArray(d.albums))ALBS=d.albums.filter(x=>x&&typeof x.key==='string'&&/^[a-z0-9-]{1,40}$/.test(x.key)).slice(0,60).map(x=>({key:x.key,t:String(x.t||x.key).slice(0,60),by:String(x.by||'').slice(0,40)}));if(Array.isArray(d.pistes)){const L=d.pistes.filter(x=>x&&typeof x.f==='string'&&/^(https:\/\/|\/api\/)/.test(x.f)).slice(0,60).map(x=>({n:String(x.n||'').slice(0,80),f:x.f}));if(L.length)MUS.remplace(L)}if(Array.isArray(d.books))BOOKS=d.books.filter(b=>b&&typeof b.id==='string').slice(0,600);user=d.user&&typeof d.user.name==='string'?{name:d.user.name.slice(0,30)}:null;if(d.shop)apply(d.shop);D=null;try{render(1)}catch(_){}remind();if(!sumAsked){sumAsked=true;toHost({nx:'shop-reviews-sum'});setTimeout(()=>{if(!sumGot){localRv=true;try{render(1)}catch(_){}}},2500)}return}
   if(d.nx==='shop-reviews-sum'&&d.sum&&typeof d.sum==='object'){sumGot=true;SUM=d.sum;if(!V.sheet)try{render(1)}catch(_){}return}
   if(d.nx==='shop-reviews'&&typeof d.item==='string'){RV[d.item]={list:Array.isArray(d.list)?d.list:[],posted:d.posted};if(d.posted===true){rvDraft={r:0,t:''};bunny.say('thumbs','Merci ! Ton commentaire est publié.',5000);toHost({nx:'shop-reviews-sum'})}const box=$(`#rvbox[data-rv="${d.item}"]`);box&&(box.innerHTML=rvHTML(d.item))}});
  /* Bunny se souvient du panier et des envies */

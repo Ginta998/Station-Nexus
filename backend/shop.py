@@ -117,6 +117,9 @@ def clean_shop(raw: Dict[str, Any]) -> Dict[str, Any]:
         if d or img or acc:
             fiche[k] = {"p": acc, "d": d, "img": img}
     out["fiche"] = dict(list(fiche.items())[:100])
+    # l'album qui joue dans le Shop : une clé d'album de la Station (Paramètres › Son), ou rien (celui du Shop)
+    alb = raw.get("album")
+    out["album"] = alb if isinstance(alb, str) and re.fullmatch(r"[a-z0-9-]{1,40}", alb) else ""
     return out
 
 

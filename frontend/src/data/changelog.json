@@ -1,6 +1,27 @@
 {
-  "version": "1.24.0",
+  "version": "1.25.0",
   "patches": [
+    {
+      "v": "1.25.0",
+      "date": "10 décembre 2026",
+      "title": "Le livre suit son format, l'album du Shop, la cassette de la Gribouille, les cases des Calques, des fiches du Shop plus courtes",
+      "groups": {
+        "Nouveau": [
+          "Nexus Shop › Élise : « La musique du Shop ». Tu choisis l'album qui joue pendant qu'on se promène dans le Shop, parmi tes albums ; tu l'entends tout de suite, il reste après l'enregistrement.",
+          "Gribouille du jour : un défi « musique » ou « chanson » gardé dans le carnet devient une cassette, avec son étiquette écrite à la main. Avec le son (s'il n'est pas trop lourd), elle se joue d'un toucher et ses bobines tournent.",
+          "Calques › Storyboard : le fond des cases (blanc, crème, carreaux, pointillés, gris) et la couleur du cadre (sans cadre, noir, blanc, rouge, bleu, or), pour tout le storyboard ; c'est gardé."
+        ],
+        "Changé": [
+          "Manuscrit : le livre en 3D suit le format choisi (poche, A5, grand format…), ses proportions et sa taille.",
+          "Nexus Shop : la fiche d'un artefact est courte. « En bref » et « Essaie-le » restent ouverts ; le reste (l'Équipe, ce que ça t'apporte, les exemples, les mises à jour, les avis) se déplie d'un toucher.",
+          "Récompenses de quête : 18. Glacier revient ; deux fonds d'été en pixel art (l'heure dorée, la colline au grand arbre) ; deux œuvres peintes (la galaxie, l'église Saint-Charles en hiver) ; trois albums de trois artistes différents (Towball's Crossing, Snowfall, Indigo Dream)."
+        ],
+        "Corrigé": [
+          "Gribouille du jour : garder une photo, une musique ou un mouvement ne demandait plus « Écris quelques mots d'abord ».",
+          "Écrire sans connexion vaut aussi pour le Nexus Drive : une fiche modifiée hors ligne part au retour du réseau."
+        ]
+      }
+    },
     {
       "v": "1.24.0",
       "date": "10 décembre 2026",

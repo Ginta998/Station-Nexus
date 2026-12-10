@@ -21,7 +21,7 @@ const SAY_LIEUX = ["securite", "tour", "parametres"];
 
 export const QUETES = [
   // ================= 1. une dispute =================
-  { id: "cafe", type: "secondaire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "chill-cat", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", offre: "*Elle tourne sa clé entre ses doigts, sans te regarder.* Sayuri et moi, on ne se parle plus depuis trois jours. Tu pourrais passer la voir ? Juste… voir si elle va bien.", rappel: "Sayuri et Rei ne se parlent toujours pas.", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
+  { id: "cafe", type: "secondaire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "towball", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", offre: "*Elle tourne sa clé entre ses doigts, sans te regarder.* Sayuri et moi, on ne se parle plus depuis trois jours. Tu pourrais passer la voir ? Juste… voir si elle va bien.", rappel: "Sayuri et Rei ne se parlent toujours pas.", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei visse le même boulon depuis tout à l'heure. Il est vissé. Elle continue.*\n⟨Tu as¦Vous avez⟩ deux minutes ? C'est pas pour l'Atelier. C'est pour… Sayuri.", choices: [{ me: "Qu'est-ce qui se passe ?", go: "b" }, { me: "Pas maintenant, Rei.", go: "@start" }] },
@@ -72,7 +72,7 @@ export const QUETES = [
     ] },
 
   // ================= 3. la vitrine parfaite (Mina, et Inès qui ne supporte plus) =================
-  { id: "vitrine", type: "secondaire", quand: "5 conversations avec Inès", recompense: { type: "aucune", souvenir: "Le vide de travers" }, titre: "La vitrine parfaite", offre: "*Elle pose son registre, à bout.* Onze vitrines en une semaine. Mina les fait refaire à Punk, encore et encore. ⟨Viens¦Venez⟩ me dire laquelle est la bonne, avant que je ne démonte tout moi-même.", rappel: "Mina attend toujours ⟨ton¦votre⟩ avis sur la vitrine d'Inès.", resume: "Depuis le Marketplace, Mina a fait refaire la vitrine d'Inès onze fois à Punk. Inès n'en peut plus, et Mina voudrait ton avis.", need: (m) => t(m, "ines") >= 5,
+  { id: "vitrine", type: "secondaire", quand: "5 conversations avec Inès", recompense: { type: "theme", id: "glacier", souvenir: "Le vide de travers" }, titre: "La vitrine parfaite", offre: "*Elle pose son registre, à bout.* Onze vitrines en une semaine. Mina les fait refaire à Punk, encore et encore. ⟨Viens¦Venez⟩ me dire laquelle est la bonne, avant que je ne démonte tout moi-même.", rappel: "Mina attend toujours ⟨ton¦votre⟩ avis sur la vitrine d'Inès.", resume: "Depuis le Marketplace, Mina a fait refaire la vitrine d'Inès onze fois à Punk. Inès n'en peut plus, et Mina voudrait ton avis.", need: (m) => t(m, "ines") >= 5,
     steps: [
       { who: "ines", where: ["station"], nodes: {
         a: { expr: "serieuse", say: "*Inès a les bras croisés. Devant la vitrine, Punk déplace trois livres d'un centimètre, recule, attend. Son oreillette à elle grésille sans arrêt : la voix de Mina, depuis le Marketplace, qui suit tout sur la caméra.*\nOnze fois. Elle la lui a fait refaire onze fois depuis hier soir. Je compte.", choices: [{ me: "Pourquoi ?", go: "b" }, { me: "⟨Laisse¦Laissez⟩-la faire, Inès.", go: "b" }] },
@@ -293,7 +293,7 @@ export const QUETES = [
       } },
     ] },
   // ================= 9. Le colis sans adresse (quête secondaire, à la façon des livraisons de FF14 : on passe de main en main) =================
-  { id: "colis", type: "secondaire", quand: "6 conversations avec Inès, après « Le café trop sucré »", recompense: { type: "aucune", souvenir: "Une boîte de thé au jasmin" },
+  { id: "colis", type: "secondaire", quand: "6 conversations avec Inès, après « Le café trop sucré »", recompense: { type: "fond", id: "feony-galaxie", souvenir: "Une boîte de thé au jasmin" },
     titre: "Le colis sans adresse", offre: "*Elle désigne un colis, posé sur le comptoir. L'étiquette de Mina est déjà dessus.* « Pour celle qui en a le plus besoin. » Pas d'adresse. Personne n'ose l'ouvrir. ⟨Tu veux¦Vous voulez⟩ bien décider avec nous ?", rappel: "Le colis sans adresse est toujours fermé.", resume: "Un colis est arrivé sans adresse : « Pour celle qui en a le plus besoin. » Mina l'a déjà étiqueté. Personne n'ose l'ouvrir.", need: (m) => t(m, "ines") >= 6 && fini(m, "cafe"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
@@ -401,7 +401,7 @@ export const QUETES = [
   // Visages 1-bit, vides. Ils viennent en personne : pas d'oreillette pour eux.
 
   // ================= 12. La collectionneuse =================
-  { id: "collectionneuse", type: "histoire", quand: "12 conversations avec Inès, après « La vitrine parfaite » et « Les masques blancs »", recompense: { type: "aucune", souvenir: "Une carte noire et blanche" },
+  { id: "collectionneuse", type: "histoire", quand: "12 conversations avec Inès, après « La vitrine parfaite » et « Les masques blancs »", recompense: { type: "fond", id: "vienne-004", souvenir: "Une carte noire et blanche" },
     titre: "La collectionneuse", offre: "*Elle referme la porte derrière elle.* La collectionneuse est revenue. Elle veut acheter toute la Station, « pour la mettre à l'abri ». Mina est flattée. Moi, non. J'ai besoin ⟨que tu sois là¦que vous soyez là⟩.", rappel: "La collectionneuse attend toujours une réponse.", resume: "La collectionneuse de la vitrine est revenue. Elle veut acheter toute la Station « pour la mettre à l'abri ». Mina est flattée. Inès, non.", need: (m) => t(m, "ines") >= 12 && fini(m, "vitrine") && fini(m, "masques"),
     steps: [
       { who: "ines", where: ["station"], nodes: {
@@ -527,7 +527,7 @@ export const QUETES = [
     ] },
 
   // Inès : un dessin abandonné sur le comptoir, avec un mot. Elle refuse de le jeter.
-  { id: "jetez_le", type: "secondaire", quand: "9 conversations avec Inès", recompense: { type: "aucune", souvenir: "Un dessin plié en quatre" },
+  { id: "jetez_le", type: "secondaire", quand: "9 conversations avec Inès", recompense: { type: "fond", id: "windrise", souvenir: "Un dessin plié en quatre" },
     titre: "« Jetez-le »", offre: "*Elle déplie un dessin, très doucement, et pose un petit mot à côté : « C'est nul, jetez-le. »* On l'a laissé sur mon comptoir. Je ne jette rien. Je veux retrouver qui l'a fait. ⟨Tu m'aides¦Vous m'aidez⟩ ?", rappel: "Le dessin du comptoir n'a toujours pas d'auteur.", resume: "Quelqu'un a laissé un dessin sur le comptoir d'Inès, avec un mot : « C'est nul, jetez-le. » Inès ne jette rien. Elle veut retrouver qui l'a fait.", need: (m) => t(m, "ines") >= 9,
     steps: [
       { who: "ines", where: ["station"], nodes: {
@@ -550,7 +550,7 @@ export const QUETES = [
     ] },
 
   // Élise : après « Le colis sans adresse », elle a repeint un ciel. Elle ne le montre à personne.
-  { id: "ciels", type: "secondaire", quand: "8 conversations avec Sayuri, après « Le colis sans adresse »", recompense: { type: "aucune", souvenir: "Un ciel pas sage" },
+  { id: "ciels", type: "secondaire", quand: "8 conversations avec Sayuri, après « Le colis sans adresse »", recompense: { type: "fond", id: "ete-plaine-or", souvenir: "Un ciel pas sage" },
     titre: "Les ciels trop sages", offre: "*Elle ne quitte pas son écran.* Élise a peint un ciel. Le premier depuis des années. Elle l'a caché sous l'établi du Shop. Je l'ai vu. Je ne sais pas quoi en faire. Toi, peut-être.", rappel: "Le ciel d'Élise est toujours caché sous l'établi.", resume: "Élise a soulevé la bâche. Elle a peint un ciel, le premier depuis des années, et l'a caché sous l'établi du Shop. Sayuri l'a vu. Elle ne sait pas quoi en faire.", need: (m) => t(m, "sayuri") >= 8 && fini(m, "colis"),
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {
@@ -575,7 +575,7 @@ export const QUETES = [
     ] },
 
   // Sayuri : la ronde de nuit. Elle la fait seule depuis toujours, et elle ne dort plus.
-  { id: "ronde", type: "secondaire", quand: "12 conversations avec Sayuri", recompense: { type: "aucune", souvenir: "Une lampe torche éteinte" },
+  { id: "ronde", type: "secondaire", quand: "12 conversations avec Sayuri", recompense: { type: "album", id: "neige", souvenir: "Une lampe torche éteinte" },
     titre: "La ronde de nuit", offre: "*Elle met son casque, puis s'arrête.* Cette nuit, je fais la ronde. Comme chaque nuit. Viens avec moi. Je ne dirai pas pourquoi.", rappel: "La ronde de nuit n'est pas finie.", resume: "Chaque nuit, Sayuri fait seule la ronde de toute la Station. Elle ne dort plus que trois heures. Cette nuit, elle te demande de venir. Elle ne dit pas pourquoi.", need: (m) => t(m, "sayuri") >= 12,
     steps: [
       { who: "sayuri", where: SAY_LIEUX, nodes: {

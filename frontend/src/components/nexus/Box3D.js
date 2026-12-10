@@ -186,7 +186,7 @@ export default function Box3D({ b, cover, className = "", open = false, full = f
   const lid = open && b.format !== "vinyle" && b.format !== "tableau";
   return (
     <div className={`nx-box f-${b.format}${edOf(b) ? " is-ed" : ""}${tbCls(b)}${b.format === "codex" ? cxCls(b.spine) : ""} sz-${sizeOf(b)} ${open ? "opening" : ""} ${className}`}
-      style={{ "--bh": b.spine?.color ? undefined : hueOf(b.title), ...(b.spine?.color ? { "--jq": b.spine.color } : {}), ...(cover && b.format === "tableau" ? { "--tbimg": `url(${cover})` } : {}), ...(b.spine?.bordC ? { "--tbbc": b.spine.bordC } : {}) }}>
+      style={{ "--bh": b.spine?.color ? undefined : hueOf(b.title), ...(b.spine?.color ? { "--jq": b.spine.color } : {}), ...(cover && b.format === "tableau" ? { "--tbimg": `url(${cover})` } : {}), ...(b.spine?.bordC ? { "--tbbc": b.spine.bordC } : {}), ...(b.dim ? { "--w": `calc(${b.dim.w}px * var(--z))`, "--h": `calc(${b.dim.h}px * var(--z))`, ...(b.dim.th ? { "--th": b.dim.th + "px" } : {}) } : {}) }}>
       <div className="nx-box-in">
         {open && <Inside b={b} cover={cover} />}
         {lid ? <div className="nx-box-lid">{front}<div className="nx-lid-in" /></div> : front}
