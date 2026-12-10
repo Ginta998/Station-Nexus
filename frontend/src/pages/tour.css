@@ -479,10 +479,12 @@ body.nx-tour-open .lg-foot,body.nx-tour-open .sx-global-sound,body.nx-tour-open 
 @media (max-width:600px){
   .tb-brief{grid-template-columns:84px minmax(0,1fr);gap:12px;padding:12px}
   .tb-face{width:84px}
+  .tb-dit{display:contents}.tb-dit>small{grid-column:2;align-self:end}.tb-dit>p{grid-column:2;margin:0}.tb-face{grid-row:1/3}.tb-todo{grid-column:1/-1}
   .tb-dit>p{font-size:15.5px}
   .tb-chiffres{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tb-chiffres button:nth-child(4){border-left:0}
-  .tb-chiffres button:nth-child(n+4){border-top:1px solid rgba(var(--tc-ink-rgb),.1)}
+  .tb-chiffres button:first-child{grid-column:span 2}
+  .tb-chiffres button:nth-child(3){border-left:0}
+  .tb-chiffres button:nth-child(n+3){border-top:1px solid rgba(var(--tc-ink-rgb),.1)}
 }
 /* le dépôt d'images : un grand bouton, on peut aussi y lâcher des fichiers */
 .mda-depot{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:0 0 14px}
