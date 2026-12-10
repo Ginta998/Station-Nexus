@@ -100,7 +100,9 @@ NOTE_G = '<div class="note" style="margin:0 0 16px"><b>Cet essai a été partag�
 AVAP_DEMO = ("demo(0);\n", "if (!(window.NXPONT && NXPONT.dejaGarde && NXPONT.dejaGarde())) demo(0);\n")
 for d, mid, cles, code in A:
     page(d, (lambda c, f, dd: (lambda s: (avec_etat(c)(s if dd != "avantapres" else s.replace(*AVAP_DEMO)).replace("<div class=\"wrap\">", f, 1) if f else avec_etat(c)(s if dd != "avantapres" else s.replace(*AVAP_DEMO))).replace(NOTE_G, NOTE_G.replace('class="note"', 'class="note" hidden')).replace(*KICK)))(code, FIX.get(d), d), mid=mid, cles=cles)
-page("ensemble", lambda s: s, mid="ensemble", cles=["nx-emo"])
+# Ensemble : dans la Station, les amis sont les vrais membres (hors Station, les exemples restent)
+ENS_A = ('const A = [{ k: "lou"', 'const A = ((window.NXPONT && NXPONT.dansStation && NXPONT.membres && NXPONT.membres().length) ? NXPONT.membres() : null) || [{ k: "lou"')
+page("ensemble", lambda s: s.replace(*ENS_A), mid="ensemble", cles=["nx-emo"])
 # la Carte de la Station (plan des lieux), pour la tour : rien à garder
 page("carte", lambda s: s)
 # la mise à jour du Carnet : les calques et le storyboard (les dessins gardés en images, relus calque par calque)

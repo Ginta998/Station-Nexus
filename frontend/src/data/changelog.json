@@ -1,6 +1,27 @@
 {
-  "version": "1.25.0",
+  "version": "1.26.0",
   "patches": [
+    {
+      "v": "1.26.0",
+      "date": "10 décembre 2026",
+      "title": "L'atelier d'Élise en onglets, les pochettes de l'album du Shop, Ensemble avec les vrais membres, les gestes de l'Équipe en phrases, un parcours de test pour chaque artefact",
+      "groups": {
+        "Nouveau": [
+          "Ensemble : dans ta Station, la liste des amis à inviter, ce sont les vrais membres (prénom et couleur). Hors de la Station, l'exemple reste.",
+          "Test des artefacts : Commandes, Comptes, Galerie, Kit, Podcasts, Sorties, Presse et Stand ont leur parcours. Chaque onglet est visité (rien de vide, rien qui déborde) ; Presse crée une présentation et Stand ajoute une ligne, puis le test recharge et vérifie que c'est gardé. Ensemble vérifie qu'il montre les vrais membres."
+        ],
+        "Changé": [
+          "Nexus Shop › l'atelier d'Élise : des onglets (Essais, Musique, Vitrine, Ajouter, Promos, Démos), une partie à la fois, au lieu d'une page sans fin.",
+          "La musique du Shop : une grille de pochettes, avec l'album choisi marqué « Dans le Shop », au lieu d'une liste déroulante.",
+          "L'Équipe : un geste sans sujet devient une phrase (« Pose sa clé » → « Elle pose sa clé. »), partout et pour toutes les filles. Les Effaceurs et Punk gardent leurs gestes tels quels.",
+          "Récompense du « Café trop sucré » : Game Piano Music, à la place de Towball's Crossing."
+        ],
+        "Corrigé": [
+          "Nexus Shop, en clair : les comètes du fond ne traversent plus les titres.",
+          "Nexus Shop sur téléphone : la barre d'enregistrement n'apparaît que s'il y a quelque chose à enregistrer, et la vignette d'Élise ne couvre plus ses boutons."
+        ]
+      }
+    },
     {
       "v": "1.25.0",
       "date": "10 décembre 2026",

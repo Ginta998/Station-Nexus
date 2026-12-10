@@ -28,7 +28,7 @@ BRUIT = re.compile(r"Failed to load resource|net::ERR_|favicon|ERR_TUNNEL|ERR_NA
 
 
 HOTE = """<!doctype html><meta charset=utf-8><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style>
-<script>window.NX_STORE = { lire: (id) => { try { return JSON.parse(localStorage.getItem("nxt:" + id)); } catch (_) { return null; } }, ecrire: (id, d) => localStorage.setItem("nxt:" + id, JSON.stringify(d)) };</script>
+<script>window.NX_STORE = { lire: (id) => { try { return JSON.parse(localStorage.getItem("nxt:" + id)); } catch (_) { return null; } }, ecrire: (id, d) => localStorage.setItem("nxt:" + id, JSON.stringify(d)), membres: () => [{ k: "m1", n: "Ninon" }, { k: "m2", n: "Yanis" }] };</script>
 <iframe src="/modules/__MOD__/index.html?mode=atelier"></iframe>"""
 
 
@@ -169,6 +169,62 @@ async def carnet(ctxb, base):
     return etapes, errs
 
 
+# les artefacts sans bouton « Nouveau » : on visite chaque onglet (rien ne casse, rien de vide, rien ne déborde),
+# et quand il y a de quoi créer, on crée, on recharge, et on vérifie que c'est gardé
+ONGLETS = {
+    "commandes": {}, "comptes": {}, "galerie": {}, "kit": {}, "podcasts": {}, "sorties": {},
+    "ensemble": {"voit": "Ninon"},
+    "presse": {"etapes": ["+ Nouvelle", "Une page blanche", "←"], "texte": "Ton titre"},
+    "stand": {"etapes": ["Préparer mon stand", "Ajouter"], "compte": "input"},
+}
+TABSEL = "[role=tab], .tabs > button, nav.seg button, .seg > button, .tabs button, header nav button"
+
+
+async def onglets(ctxb, base, mod, cfg):
+    ctx = await ctxb.new_context(viewport={"width": 390, "height": 844}); pg = await ctx.new_page(); errs = []; vus = []
+    pg.on("pageerror", lambda e: errs.append("js : " + str(e)[:160]))
+    pg.on("console", lambda m: m.type == "error" and not BRUIT.search(m.text) and errs.append("console : " + m.text[:160]))
+    try:
+        await pg.goto(f"{base}/__hote?m={mod}", wait_until="load"); await pg.wait_for_timeout(2200)
+        f = pg.frames[1]
+        n = await f.evaluate(f"document.querySelectorAll({TABSEL!r}).length")
+        for i in range(min(n, 12)):
+            b = (await f.query_selector_all(TABSEL))[i]
+            if not await b.is_visible(): continue
+            nom = (await b.inner_text()).strip().split("\n")[0][:24]
+            await b.click(); await pg.wait_for_timeout(500)
+            t = await f.evaluate("document.body.innerText.trim().length")
+            sw = await f.evaluate("document.documentElement.scrollWidth")
+            if t < 30: errs.append(f"onglet « {nom} » vide")
+            if sw > 392: errs.append(f"onglet « {nom} » déborde ({sw}px)")
+            vus.append(nom)
+        if cfg.get("voit"):
+            if cfg["voit"] not in await f.evaluate("document.body.innerText"): errs.append(f"on ne voit pas « {cfg['voit']} » (les vrais membres)")
+            else: vus.append(f"membres réels ({cfg['voit']})")
+        if cfg.get("etapes"):
+            await pg.reload(); await pg.wait_for_timeout(2200); f = pg.frames[1]
+            cpt = (f"[...document.querySelectorAll('button')].filter(e => e.offsetParent && e.textContent.includes({cfg['texte']!r})).length" if cfg.get("texte")
+                   else f"[...document.querySelectorAll({cfg['compte']!r})].filter(e => e.offsetParent).length")
+            avant = await f.evaluate(cpt)
+            for t in cfg["etapes"]:
+                await f.locator("button:visible, [role=button]:visible", has_text=t).first.click(timeout=5000, force=True); await pg.wait_for_timeout(900)
+            apres = await f.evaluate(cpt)
+            if apres <= avant: errs.append(f"« {cfg['etapes'][-1]} » ne crée rien ({avant} → {apres})")
+            await pg.wait_for_timeout(2500); await pg.reload(); await pg.wait_for_timeout(2500)
+            f = pg.frames[1]
+            for t in cfg["etapes"][:-1] if not cfg.get("texte") else []:
+                try: await f.locator("button:visible", has_text=t).first.click(timeout=3000); await pg.wait_for_timeout(700)
+                except Exception: pass
+            rel = await f.evaluate(cpt)
+            if rel < apres: errs.append(f"pas gardé au rechargement ({apres} → {rel})")
+            if apres > avant and rel >= apres: vus.append("créé et gardé")
+        await pg.screenshot(path=f"{OUT}/{mod}-parcours.png")
+    except Exception as e:
+        errs.append("parcours : " + str(e).split("\n")[0][:160])
+    await ctx.close()
+    return vus, errs
+
+
 async def main():
     seuls = [a for a in sys.argv[1:] if not a.startswith("-")]
     mods = [m for m in MODS if not seuls or m in seuls]
@@ -183,6 +239,12 @@ async def main():
                 print(f"{m:<14}{t:<12}{r['charge']:<10}{r['creation']:<10}{r['garde']:<26}{len(r['erreurs'])}")
                 for e in r["erreurs"][:4]: print("    ·", e)
                 if r["erreurs"] or r["charge"] != "✓" or r["garde"].startswith("✗"): mal += 1
+        for m in mods:
+            if m not in ONGLETS: continue
+            vus, er = await onglets(b, base, m, ONGLETS[m])
+            print(f"{m} · parcours : {len(vus)} étape(s) · " + ", ".join(vus[:8]) + (" ✓" if not er else ""))
+            for e in er[:5]: print("    ·", e)
+            mal += bool(er)
         if not seuls or "carnet" in seuls:
             et, er = await carnet(b, base)
             print("carnet · parcours :", " → ".join(et), "✓" if not er else "")

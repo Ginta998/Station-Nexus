@@ -21,7 +21,7 @@ const SAY_LIEUX = ["securite", "tour", "parametres"];
 
 export const QUETES = [
   // ================= 1. une dispute =================
-  { id: "cafe", type: "secondaire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "towball", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", offre: "*Elle tourne sa clé entre ses doigts, sans te regarder.* Sayuri et moi, on ne se parle plus depuis trois jours. Tu pourrais passer la voir ? Juste… voir si elle va bien.", rappel: "Sayuri et Rei ne se parlent toujours pas.", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
+  { id: "cafe", type: "secondaire", quand: "3 conversations avec Rei, 1 avec Sayuri", recompense: { type: "album", id: "piano", souvenir: "Une tasse, quatre sucres" }, titre: "Le café trop sucré", offre: "*Elle tourne sa clé entre ses doigts, sans te regarder.* Sayuri et moi, on ne se parle plus depuis trois jours. Tu pourrais passer la voir ? Juste… voir si elle va bien.", rappel: "Sayuri et Rei ne se parlent toujours pas.", resume: "Rei et Sayuri ne se parlent plus. Rei t'envoie voir si sa sœur va bien.", need: (m) => t(m, "rei") >= 3 && t(m, "sayuri") >= 1,
     steps: [
       { who: "rei", where: ["atelier"], nodes: {
         a: { expr: "inquiete", say: "*Rei visse le même boulon depuis tout à l'heure. Il est vissé. Elle continue.*\n⟨Tu as¦Vous avez⟩ deux minutes ? C'est pas pour l'Atelier. C'est pour… Sayuri.", choices: [{ me: "Qu'est-ce qui se passe ?", go: "b" }, { me: "Pas maintenant, Rei.", go: "@start" }] },

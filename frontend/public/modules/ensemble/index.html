@@ -451,7 +451,7 @@ section{margin-top:24px}
 <script>
 (() => {
 const POSTERS = (window.NXPONT ? NXPONT.oeuvres() : []);
-const A = [{ k: "lou", n: "Lou", c: "#c4553a", on: 1, z: "salon" }, { k: "kader", n: "Kader", c: "#4a6d4f", on: 1, z: "salon" }, { k: "mila", n: "Mila", c: "#6a4c9c", on: 1, z: "galerie" }, { k: "sam", n: "Sam", c: "#2f7fa8", on: 0, z: "" }];
+const A = ((window.NXPONT && NXPONT.dansStation && NXPONT.membres && NXPONT.membres().length) ? NXPONT.membres() : null) || [{ k: "lou", n: "Lou", c: "#c4553a", on: 1, z: "salon" }, { k: "kader", n: "Kader", c: "#4a6d4f", on: 1, z: "salon" }, { k: "mila", n: "Mila", c: "#6a4c9c", on: 1, z: "galerie" }, { k: "sam", n: "Sam", c: "#2f7fa8", on: 0, z: "" }];
 const Z = [["salon", "Le salon", "La Radio et le canapé"], ["cinema", "Le cinéma", "La séance commune"], ["galerie", "La galerie", "Les affiches de l'artiste"], ["entree", "L'entrée", "On se dit bonjour"]];
 const moi = { k: "moi", n: "Toi", c: "#5b6f8f", z: "entree" };
 const pick = new Set(["lou", "kader"]); let quoi = 0, s = { t: 0, play: false, dur: 1440, tele: "moi" }, venus = [];

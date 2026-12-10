@@ -108,9 +108,17 @@
     if (!L.length) L = [["Ton œuvre", "#b3262b"], ["Ta prochaine", "#2b4fa8"], ["Un carnet", "#c0622b"], ["Une série", "#0f7f86"]].map(([t, c], i) => ({ id: "n" + i, t, tag: "", type: "", img: "data:image/svg+xml;utf8," + enc2(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${c}'/><stop offset='1' stop-color='#0a0a0c'/></linearGradient></defs><rect width='200' height='300' fill='url(#g)'/><text x='16' y='260' font-family='Arial' font-weight='700' font-size='20' fill='#f3e9d6'>${t}</text></svg>`) }));
     while (L.length < 4) L = L.concat(L); OEV = L; return L;
   }
+  // les vrais membres de la Station (prénom, couleur, avatar s'il est une image) ; vide hors de la Station : l'artefact garde ses exemples
+  let MBR = null;
+  function membres() {
+    if (MBR) return MBR; let L = [];
+    if (BOITE && BOITE.membres) L = BOITE.membres() || []; else if (dansStation && API) { try { const x = new XMLHttpRequest(); x.open("GET", `${API}/profiles`, false); x.send(); if (x.status === 200) L = (JSON.parse(x.responseText) || []).filter((p) => p && p.name).slice(0, 24).map((p) => ({ k: String(p.id).slice(0, 40), n: String(p.name).split(" ")[0].slice(0, 24), av: /^(https:\/\/|\/|data:image\/(png|jpe?g|webp);)/.test(p.avatar || "") && String(p.avatar).length < 200000 ? p.avatar : "" })); } catch (_) { L = []; } }
+    const teinte = (t) => { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 42% 42%)`; };
+    MBR = L.map((m) => ({ ...m, c: m.c || teinte(m.k + m.n), on: 0, z: "" })); return MBR;
+  }
   // un état déjà gardé pour cet artefact ? (pour ne pas écraser l'œuvre de l'artiste par la démonstration)
   const dejaGarde = () => !!(dansStation && CFG && MEM && MEM.etat);
-  window.NXPONT = { dansStation, mode, charger, garder, visage, dire, api: API, etat, oeuvres, dejaGarde };
+  window.NXPONT = { dansStation, mode, charger, garder, visage, dire, api: API, etat, oeuvres, membres, dejaGarde };
   // dans la Station : pas de chrome d'essai (sélecteur de thème, décor, son, l'Équipe d'essai : la vraie Équipe est dans la Station)
   if (essai && PW) {
     const css = document.createElement("style");

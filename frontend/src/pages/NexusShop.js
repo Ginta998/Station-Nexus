@@ -11,7 +11,7 @@ import { QUETES } from "@/data/equipe/quetes";
 import { recompenseDe } from "@/lib/recompenses";
 import { mem } from "@/components/equipe/memoire";
 import { useAuth } from "@/context/AuthContext";
-import { ALBUMS, albumOf, playable, trackUrls } from "@/lib/albums";
+import { ALBUMS, albumOf, playable, trackUrls, albumCover } from "@/lib/albums";
 
 // Le Nexus Shop : une page à part entière (public/nexus-shop), ouverte en plein écran depuis la Station.
 // Il a sa propre musique, ses sons et son Bunny : la musique et l'ambiance de la Station se taisent pendant la visite.
@@ -36,7 +36,7 @@ export default function NexusShop() {
     const lireQuetes = async () => { try { const st = await getSettings(); const m = mem(); quetes = {}; QUETES.forEach((Q) => { const r = recompenseDe(Q, st); if (r && r.type === "artefact" && (m.q || {})[Q.id] !== "fin") quetes[r.id] = Q.titre; }); } catch (_) { quetes = {}; } };
     // l'album du Shop : la liste (pour l'admin) et les liens d'écoute de celui qui est choisi
     const pistesDe = async (key) => { const a = key && albumOf(key); if (!a) return undefined; try { if (!(await playable(a))) return undefined; const u = await trackUrls(a.tracks.map((t) => t.file)); return a.tracks.map((t, i) => ({ n: t.title, f: u[i] })).filter((x) => x.f); } catch (_) { return undefined; } };
-    const albums = ALBUMS.map((a) => ({ key: a.key, t: a.title, by: a.by || "" }));
+    const albums = ALBUMS.map((a) => { let c = ""; try { c = albumCover(a) || ""; if (c && !/^(data:image|https:\/\/)/.test(c)) { const u = new URL(c, window.location.href); c = u.origin === window.location.origin ? u.pathname : ""; } } catch (_) { c = ""; } return { key: a.key, t: a.title, by: a.by || "", c }; });
     const reply = async (src) => { const shop = cfg?.shop || pub || null; const pistes = await pistesDe(shop?.album);
       src?.postMessage({ nx: "shop-state", quetes, albums: cfg ? albums : undefined, pistes, admin: !!cfg, installed: cfg?.modules || [], prices: { ...(pub?.prices || {}), ...(cfg?.shop_prices || {}) },
       books: cfg ? (alexCatalog().books || []).map((b) => ({ id: b.id, t: String(b.title || "").slice(0, 60), r: b.room || "" })) : undefined,

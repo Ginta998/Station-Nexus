@@ -43,8 +43,10 @@ const pick = (v, ctx) => { const x = typeof v === "function" ? v(ctx) : v; retur
 // les gestes entre astérisques (*tapote la cloison*) s'affichent en italique, à part
 // un geste en train de s'écrire (astérisque ouvrant sans le fermant) s'affiche déjà en italique, sans astérisque visible
 // un geste se lit comme une petite phrase : majuscule au début, point à la fin (« *referme un dossier* » → « Referme un dossier. »)
-const geste = (g) => { let x = g.trim(); if (!x) return x; x = x[0].toUpperCase() + x.slice(1); if (!/[.!?…»)]$/.test(x)) x += "."; return " " + x + " "; };
-const Txt = ({ t }) => { let x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return x.split(/(\*[^*]*\*)/).map((p, i) => (/^\*[^*]*\*$/.test(p) ? (p.length > 2 ? <em key={i} className="eq-act">{geste(p.slice(1, -1))}</em> : null) : p)); };
+// un geste sans sujet (« *pose sa clé* ») devient une phrase : « Elle pose sa clé. » ; les tournures nominales (« un temps », « à voix basse ») restent telles quelles
+const VERBE = /^(s'|se |te |t'|ne |n'|(sourit|pose|referme|sort|remonte|lève|tourne|tapote|rit|frappe|fait|chuchote|baisse|tire|sursaute|soupire|rouvre|reprend|regarde|rallume|pouffe|passe|note|lâche|hésite|hoche|grimace|essuie|détourne|bâille|arrête|ajuste|agite|accroche|tend|range|ouvre|ferme|glisse|serre|prend|montre|pointe|croise|hausse|cligne|fronce|plisse|secoue|rougit|rit|rentre|recule|avance|attrape|cherche|écrit|griffonne|tapote|souffle|murmure|relève|repose|replie|déplie|feuillette|tape|toque|pianote|claque|garde|jette|lance|compte|vérifie|ajoute|efface|raye|souligne|tient|retient|attend|écoute|observe|fixe|dévisage|sourcille|grogne|bougonne|râle|s?esclaffe|éclate|boude)\b)/i;
+const geste = (g, elle) => { let x = g.trim(); if (!x) return x; if (elle && VERBE.test(x) && !/^(elle|il|on)\b/i.test(x)) x = "elle " + x; x = x[0].toUpperCase() + x.slice(1); if (!/[.!?…»)]$/.test(x)) x += "."; return " " + x + " "; };
+const Txt = ({ t, elle = true }) => { let x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return x.split(/(\*[^*]*\*)/).map((p, i) => (/^\*[^*]*\*$/.test(p) ? (p.length > 2 ? <em key={i} className="eq-act">{geste(p.slice(1, -1), elle)}</em> : null) : p)); };
 // le temps de lire : environ 230 mots par minute, plus un temps pour se poser ; jamais moins de 3 s, jamais plus de 16 s
 export const readMs = (t) => { const w = String(t || "").replace(/\*[^*]*\*/g, " x ").trim().split(/\s+/).filter(Boolean).length; return Math.min(16000, Math.max(3000, 2200 + w * 260)); };
 const calm = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
@@ -126,9 +128,9 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
         {onClose && <button className="eq-x" onClick={onClose} aria-label="Fermer"><IoClose size={16} /></button>}
       </div>
       <div className="eq-log" ref={box} aria-live="polite">
-        {log.map((x, i) => <p key={i} className={x.from === "me" ? "eq-me old" : "eq-say old"}>{x.from === "me" ? <span className="mono">TOI</span> : x.spk && x.spk !== spk ? <span className="mono eq-who" style={{ color: EQUIPE[x.spk]?.couleur }}>{EQUIPE[x.spk]?.nom.split(" ")[0].toUpperCase()}</span> : null}<Txt t={x.text} /></p>)}
+        {log.map((x, i) => <p key={i} className={x.from === "me" ? "eq-me old" : "eq-say old"}>{x.from === "me" ? <span className="mono">TOI</span> : x.spk && x.spk !== spk ? <span className="mono eq-who" style={{ color: EQUIPE[x.spk]?.couleur }}>{EQUIPE[x.spk]?.nom.split(" ")[0].toUpperCase()}</span> : null}<Txt t={x.text} elle={!EQUIPE[x.spk || spk]?.ennemi && (x.spk || spk) !== "punk"} /></p>)}
         {me ? <p className="eq-me" onClick={meSkip}><span className="mono">TOI</span>{meShown}<i className="eq-caret" /></p>
-          : <p className="eq-say" onClick={() => (done ? auto && toggle() : skip())}><Txt t={shown} />{!done && <i className="eq-caret" />}{auto && <i key={node + ":" + run} className={"eq-wait" + (paused ? " paused" : "")} style={{ animationDuration: wait + "ms" }} aria-hidden="true" />}</p>}
+          : <p className="eq-say" onClick={() => (done ? auto && toggle() : skip())}><Txt t={shown} elle={!EQUIPE[spk]?.ennemi && spk !== "punk"} />{!done && <i className="eq-caret" />}{auto && <i key={node + ":" + run} className={"eq-wait" + (paused ? " paused" : "")} style={{ animationDuration: wait + "ms" }} aria-hidden="true" />}</p>}
       </div>
       {!me && (auto || (done && hist.current.length > 0 && choices.length > 0)) && <div className="eq-ctl" data-testid={`${testid}-ctl`}>
         <button onClick={back} disabled={!hist.current.length} aria-label="Réplique précédente" title="Réplique précédente"><IoPlaySkipBack size={13} /></button>
