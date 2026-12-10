@@ -814,6 +814,9 @@ function feuilleImages() {
 $("lv-feuil").addEventListener("click", (e) => {
   if (e.target === $("lv-feuil") || e.target.closest("[data-ferme]")) return $("lv-feuil").classList.remove("on");
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pdfsave) { const m = $("lv-pdfm"), P = $("lv-feuil")._pdf; const dl = DL;
+    if (!dl) { m.textContent = "Ici, le téléchargement n'est pas possible. Dans la Station, il part directement."; return; }
+    dl.save({ filename: P.fic, data: P.blob }).then(() => { m.textContent = "Enregistré."; }).catch((er) => { m.textContent = er && er.code === "declined" ? "Téléchargement annulé." : er && er.code === "host_unavailable" ? "Cette appli ne peut pas enregistrer de fichier : ouvre le prototype dans un navigateur." : "Le téléchargement n'a pas pu se faire."; }); return; }
   if (b.dataset.fmod) { fpMod = b.dataset.fmod; const sc = $("lv-feuil").querySelector(".lv-fmods").scrollLeft; feuillePages(); $("lv-feuil").querySelector(".lv-fmods").scrollLeft = sc; return; }
   if (b.dataset.add) { LIV.pages.splice(cur + 1, 0, clone($("lv-feuil")._props[+b.dataset.add])); cur++; $("lv-feuil").classList.remove("on"); dessine(); dockLv(); return aide("Page ajoutée. Touche ses textes et ses images pour les remplacer."); }
   const pg = LIV.pages[cur]; pg.im = pg.im || {};
@@ -852,7 +855,8 @@ $("lv-dock").addEventListener("click", (e) => {
   dessine(); dockLv();
 });
 // exporter en PDF : chaque page est photographiée en grand, puis reliée en A5
-let libsP = null;
+let libsP = null, DL = null;
+try { if (window.claude && window.claude.use) window.claude.use("downloads").then((d) => { DL = d; }).catch(() => {}); } catch (_) {}
 const charge = (u) => new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
 function libsPdf() { return libsP || (libsP = charge("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js").then(() => charge("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"))); }
 async function exportPdf(L, nom) {
@@ -869,8 +873,10 @@ async function exportPdf(L, nom) {
       const m = $("lv-pdfm"); if (m) m.textContent = `Préparation… ${k + 1} / ${L.pages.length}`;
     }
     hote.remove();
-    const blob = doc.output("blob"), url = URL.createObjectURL(blob), fic = (nom || "livret").replace(/[^\w\- ]+/g, "").trim().replace(/ +/g, "-") + ".pdf";
-    msg(`<p class="lv-q" style="margin:0 0 12px">${L.pages.length} pages, format A5, ${(blob.size / 1e6).toFixed(1).replace(".", ",")} Mo. Les animations du codex sont figées sur papier.</p><a class="lv-btn" href="${url}" download="${esc(fic)}" style="display:inline-flex;text-decoration:none">TÉLÉCHARGER LE PDF</a><p class="lv-q" style="margin:12px 0 0;font-size:12px">Dans l'aperçu de Claude, le téléchargement est bloqué ; dans la Station, il part directement.</p>`);
+    const blob = doc.output("blob");
+    const fic = "Livret " + (nom || "").replace(/[^\p{L}\p{N}\- ]+/gu, "").trim() + ".pdf";
+    F._pdf = { blob, fic };
+    msg(`<p class="lv-q" style="margin:0 0 12px">${L.pages.length} pages, format A5, ${(blob.size / 1e6).toFixed(1).replace(".", ",")} Mo. Les animations du codex sont figées sur papier.</p><button type="button" class="lv-btn" data-pdfsave="1">TÉLÉCHARGER LE PDF</button><p class="lv-q" id="lv-pdfm" style="margin:10px 0 0;font-size:12px"></p>`);
   } catch (e) { console.error("pdf", e); msg(`<p class="lv-q" style="margin:0">L'export n'a pas pu se faire ici.</p>`); }
 }
 // la lecture : le moteur du Carnet, sur un exemple ou sur ton livret
