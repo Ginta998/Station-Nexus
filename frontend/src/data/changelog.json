@@ -1,6 +1,31 @@
 {
-  "version": "1.20.1",
+  "version": "1.21.0",
   "patches": [
+    {
+      "v": "1.21.0",
+      "date": "2026-12-10",
+      "title": "La tour qui bouge, la DA en planche, et l'Équipe qui reprend le fil",
+      "groups": {
+        "Nouveau": [
+          "La tour bouge : les chiffres défilent, les jauges se remplissent, les barres du mois montent, les listes glissent, les alertes respirent.",
+          "La Direction artistique devient une vraie planche (couverture, sections numérotées, palette en bandes sur téléphone). Quand elle est vide, elle invite à déposer des images.",
+          "Carnet : le nombre de pages se choisit à l'étape Format (4, 8, 16 ou 32).",
+          "Manuscrit : l'intérieur du Codex se règle (le cœur des pages, le liseré), et on avance d'onglet en onglet avec « Suivant ».",
+          "Un test refuse désormais toute icône en double dans un menu, dans tous les packs."
+        ],
+        "Changé": [
+          "Finances tient en deux écrans sur téléphone : chaque partie se replie avec un résumé d'une ligne.",
+          "Quêtes : une seule rangée d'onglets.",
+          "Plus aucune pilule dans la tour ni dans le Carnet.",
+          "À la fin d'une scène, les filles reprennent le fil (« Autre chose ? ») au lieu de redire bonjour.",
+          "Les gestes de l'Équipe s'écrivent comme de petites phrases (« Referme un dossier. »).",
+          "La scène du registre d'Inès est réécrite pour qu'on la comprenne."
+        ],
+        "Corrigé": [
+          "« 1 page » au singulier."
+        ]
+      }
+    },
     {
       "v": "1.20.1",
       "date": "2026-12-10",

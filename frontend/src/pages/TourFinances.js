@@ -1,3 +1,4 @@
+import Compte from "@/components/tour/Compte";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -44,7 +45,7 @@ function Mois({ parMois, sources }) {
         {parMois.map((m, i) => {
           let y = H; const x = gap / 2 + i * (bw + gap);
           return (
-            <g key={i} onMouseEnter={() => setSur(i)} onMouseLeave={() => setSur(null)} onClick={() => setSur(sur === i ? null : i)}>
+            <g key={i} style={{ "--i": i }} onMouseEnter={() => setSur(i)} onMouseLeave={() => setSur(null)} onClick={() => setSur(sur === i ? null : i)}>
               <rect x={x - gap / 2} y="0" width={bw + gap} height={H + 24} fill="transparent" />
               {ORDRE.map((k) => { const v = Math.max(0, m[k] || 0); if (!v) return null; const h = Math.max(2, (v / max) * (H - 6)); y -= h; return <rect key={k} x={x} y={y + 1} width={bw} height={h - 1} rx="3" fill={COULEURS[k]} />; })}
               <text x={x + bw / 2} y={H + 17} textAnchor="middle" className={"fi-mx" + (sur === i ? " on" : "")}>{MOIS[i]}</text>
@@ -97,6 +98,11 @@ function Reglages({ cfg, onSaved }) {
   );
 }
 
+// un volet : le titre et un résumé d'une ligne ; le détail s'ouvre d'un geste (sur téléphone, la page tient en deux écrans)
+function Volet({ t, resume, open = false, children, testid }) {
+  return <details className="fi-bloc fi-volet" open={open} data-testid={testid}><summary><h3>{t}</h3>{resume != null && <span className="fi-resume">{resume}</span>}</summary><div className="fi-vbody">{children}</div></details>;
+}
+
 export default function TourFinances() {
   const qc = useQueryClient();
   const [annee, setAnnee] = useState(new Date().getFullYear());
@@ -112,7 +118,7 @@ export default function TourFinances() {
       <div className="fi-hero">
         <div>
           <span className="fi-sur">Tes revenus déclarables</span>
-          <b className="fi-total" data-testid="fi-total">{eur(d.total).replace(/\s?€$/, "")}<small> €</small></b>
+          <b className="fi-total" data-testid="fi-total"><Compte v={d.total} fmt={(n) => eur(Math.round(n)).replace(/\s?€$/, "")} /><small> €</small></b>
           <span className="fi-sous"><IoTrendingUpOutline size={15} /> {d.annee === new Date().getFullYear() ? <>Projection sur l'année : <b>{eur(d.projection)}</b> · {eur(d.rythme_jour, true)} par jour en moyenne</> : "Année terminée"}</span>
         </div>
         <label className="fi-annee">Année<select value={annee} onChange={(e) => setAnnee(Number(e.target.value))}>{d.annees.map((a) => <option key={a} value={a}>{a}</option>)}</select></label>
@@ -122,47 +128,47 @@ export default function TourFinances() {
         <div className="fi-alertes">{alertes.map((a) => { const E = ETAT[a.etat]; return <div key={a.k} className={"fi-alerte " + E.c}><E.I size={18} /><span><b>{a.t}</b> : {a.pct} % atteints. {a.etat === "depasse" ? "C'est le moment d'appeler ton expert-comptable." : "Prépare la suite avec ton expert-comptable."}</span></div>; })}</div>
       ) : <div className="fi-alerte ok"><IoCheckmarkCircle size={18} /><span>Tous les seuils sont loin. Tu seras prévenu par mail dès {d.config.alerte_pct} %.</span></div>}
 
-      <section className="fi-bloc"><h3>Les seuils de ta micro-entreprise</h3>
+      <Volet t="Les seuils de ta micro-entreprise" open resume={`${d.seuils.filter((s) => s.etat === "ok").length} sur ${d.seuils.length} tranquilles`}>
         <div className="fi-jauges">{d.seuils.map((s) => <Jauge key={s.k} s={s} total={d.total} alertePct={d.config.alerte_pct} />)}</div>
-      </section>
+      </Volet>
 
-      <section className="fi-bloc"><h3>Le scénario prudent</h3>
+      <Volet t="Le scénario prudent" resume={`${d.scenario_tva.pct} % du seuil de TVA`}>
         <p className="fi-aide">Si l'administration te considérait comme le vendeur des œuvres numériques des créateurs (la question posée à ton expert-comptable), c'est leurs ventes entières qui compteraient pour la TVA, pas ta commission.</p>
         <div className={"fi-jauge " + ETAT[d.scenario_tva.etat].c}>
           <div className="fi-barre"><i style={{ width: `${Math.min(100, d.scenario_tva.pct)}%` }} /><em style={{ left: `${d.config.alerte_pct}%` }} /></div>
           <div className="fi-j-chiffres"><span>{eur(d.scenario_tva.total)} sur {d.config.seuils.tva_services.toLocaleString("fr-FR")} €</span><b>{d.scenario_tva.pct} %</b></div>
         </div>
-      </section>
+      </Volet>
 
-      <section className="fi-bloc"><h3>Mois par mois</h3><Mois parMois={d.par_mois} sources={d.sources} /></section>
+      <Volet t="Mois par mois" open><Mois parMois={d.par_mois} sources={d.sources} /></Volet>
 
       <div className="fi-deux">
-        <section className="fi-bloc"><h3>D'où vient l'argent</h3>
+        <Volet t="D'où vient l'argent" resume={(() => { const k = ORDRE.reduce((a, b) => ((d.par_source[b] || 0) > (d.par_source[a] || 0) ? b : a), ORDRE[0]); return `surtout : ${String(d.sources[k] || "").toLowerCase()}`; })()}>
           <ul className="fi-sources">{ORDRE.map((k) => <li key={k}><i style={{ background: COULEURS[k] }} /><span>{d.sources[k]}</span><b>{eur(d.par_source[k])}</b></li>)}</ul>
           {!d.par_source.shop && <p className="fi-aide">Le paiement du Nexus Shop arrive dans une prochaine version.</p>}
-        </section>
-        <section className="fi-bloc"><h3>Par Station</h3>
+        </Volet>
+        <Volet t="Par Station" resume={`${d.par_station.length} Station${d.par_station.length > 1 ? "s" : ""}`}>
           {d.par_station.length ? <table className="fi-table"><thead><tr><th>Station</th><th>Ventes</th><th>Toi</th></tr></thead><tbody>{d.par_station.map((p) => <tr key={p.station}><td>{p.nom}</td><td>{eur(p.brut)}</td><td><b>{eur(p.revenu)}</b></td></tr>)}</tbody></table> : <p className="fi-aide">Aucune vente cette année.</p>}
-        </section>
+        </Volet>
       </div>
 
-      <section className="fi-bloc"><h3>À déclarer à l'Urssaf ({d.config.periodicite})</h3>
+      <Volet t={`À déclarer à l'Urssaf (${d.config.periodicite})`} resume={(() => { const p = [...d.periodes].reverse().find((x) => x.ca); return p ? `${p.t} : ${eur(p.ca)}` : "rien encore"; })()}>
         {d.config.taux_cotisations == null && <p className="fi-aide"><b>Ton taux de cotisations n'est pas réglé</b> : renseigne-le dans les réglages (il est sur ton espace Urssaf) pour voir l'estimation.</p>}
         <div className="fi-periodes">{d.periodes.map((p) => <div key={p.t} className={p.ca ? "" : "vide"}><span>{p.t}</span><b>{eur(p.ca)}</b>{p.cotisations != null && <small>≈ {eur(p.cotisations)} de cotisations</small>}</div>)}</div>
         <p className="fi-aide">Tu déclares le chiffre d'affaires encaissé sur la période. L'estimation des cotisations est indicative : ton espace Urssaf fait foi.</p>
-      </section>
+      </Volet>
 
-      <section className="fi-bloc"><h3><IoCardOutline size={17} /> Les paiements des créateurs</h3>
+      <Volet t={<><IoCardOutline size={17} /> Les paiements des créateurs</>} resume={ilsPayent.length ? `${ilsPayent.length} en attente` : "tout le monde encaisse"}>
         {d.comptes.length ? <ul className="fi-comptes">{d.comptes.map((c) => <li key={c.slug} className={c.pret ? "pret" : ""}>{c.pret ? <IoCheckmarkCircle size={16} /> : <IoWarning size={16} />}<span>{c.nom}</span><small>{c.pret ? "encaisse" : "paiements pas encore ouverts"}</small></li>)}</ul> : <p className="fi-aide">Aucune Station hébergée pour l'instant.</p>}
         {ilsPayent.length > 0 && <p className="fi-aide">Une Station sans paiements ouverts ne peut rien vendre : son créateur l'ouvre dans ses Paramètres (« Recevoir mes paiements »).</p>}
-      </section>
+      </Volet>
 
-      {d.alertes.length > 0 && <section className="fi-bloc"><h3>Alertes envoyées</h3><ul className="fi-hist">{d.alertes.map((a) => <li key={a.cle}><span>{jour(a.at.slice(0, 10))}</span>{a.texte}</li>)}</ul></section>}
+      {d.alertes.length > 0 && <Volet t="Alertes envoyées" resume={`${d.alertes.length}`}><ul className="fi-hist">{d.alertes.map((a) => <li key={a.cle}><span>{jour(a.at.slice(0, 10))}</span>{a.texte}</li>)}</ul></Volet>}
 
-      <section className="fi-bloc" data-testid="fi-simulateurs"><h3>Simulateurs</h3>
+      <Volet t="Simulateurs" testid="fi-simulateurs" resume="vivre de ta Station, commissions">
         <div className="fi-onglets nx-seg" role="tablist">{[["vivre", "Vivre de ta Station"], ["commissions", "Les commissions"]].map(([k, t]) => <button key={k} role="tab" aria-selected={sim === k} className={sim === k ? "on" : ""} onClick={() => setSim(k)} data-testid={`fi-sim-${k}`}>{t}</button>)}</div>
         {sim === "vivre" ? <Simulateur key="vivre" modele={modVivre()} depart={{ com: Math.round(d.config.commission_vente) }} /> : <Simulateur key="commissions" modele={modCommissions(d.config.seuils)} depart={{ com: Math.round(d.config.commission_vente) }} />}
-      </section>
+      </Volet>
 
       <section className="fi-bloc">
         <button type="button" className="fi-depli" onClick={() => setOuvrir(!ouvrir)} aria-expanded={ouvrir} data-testid="fi-reglages-toggle"><IoSettingsOutline size={17} /> Réglages : commissions, Urssaf, seuils</button>

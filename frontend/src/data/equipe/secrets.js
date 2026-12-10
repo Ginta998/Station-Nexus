@@ -87,11 +87,11 @@ export const SECRETS = [
 
   // ---------------- des moments réels de ta Station ----------------
   { id: "registre", who: "ines", titre: "Ton nom dans le registre", quand: "Ta première œuvre en ligne (créateur)", createur: true, need: (m, c) => (c.nb || 0) >= 1 && t(m, "ines") >= 3,
-    hookExpr: "sourire", hook: "*Elle ⟨te¦vous⟩ tend son registre, ouvert.* ⟨Approche.¦Approchez.⟩ Je voudrais que ⟨tu¦vous⟩ ⟨voies¦voyiez⟩ ceci.", oui: "Je regarde.", start: "a",
+    hookExpr: "sourire", hook: "*Elle ouvre son registre et le tourne vers ⟨toi¦vous⟩.* ⟨Ta¦Votre⟩ première œuvre est en ligne. Je vais l'inscrire. ⟨Tu veux¦Vous voulez⟩ voir ?", oui: "Je regarde.", start: "a",
     nodes: {
-      a: { expr: "neutre", say: "Une page neuve. La date. Le titre de ⟨ta¦votre⟩ première œuvre. Et la colonne « Auteur », où ma plume s'est arrêtée.", next: "b" },
-      b: { expr: "serieuse", say: "À Alexandrie, j'écrivais « Anonyme » neuf fois sur dix. *Elle trempe la plume et écrit ⟨ton¦votre⟩ nom, lettre par lettre, sans se presser.*", next: "c" },
-      c: { expr: "sourire", say: "*Elle souffle sur l'encre.*\nVoilà. Celle-ci, personne ne ⟨te¦vous⟩ la prendra.", next: "@start" },
+      a: { expr: "neutre", say: "Ici, j'inscris chaque œuvre qui entre au Nexus : la date, le titre, et qui l'a faite. *Elle écrit la date, puis le titre de ⟨ta¦votre⟩ œuvre.*", next: "b" },
+      b: { expr: "serieuse", say: "À Alexandrie, on ne savait presque jamais qui avait fait les œuvres. J'écrivais « Anonyme » neuf fois sur dix. *Elle écrit ⟨ton¦votre⟩ nom, lettre par lettre, sans se presser.*", next: "c" },
+      c: { expr: "sourire", say: "*Elle souffle sur l'encre.*\nVoilà. ⟨Ton¦Votre⟩ nom est à côté de ⟨ton¦votre⟩ œuvre. Ici, personne ne pourra ⟨te¦vous⟩ la prendre.", next: "@start" },
     } },
   { id: "carte", who: "sayuri", titre: "Une lumière sur la carte", quand: "Cinq œuvres en ligne", createur: true, need: (m, c) => (c.nb || 0) >= 5 && t(m, "sayuri") >= 4,
     hookExpr: "neutre", hook: "*Elle tourne un écran vers toi. Pour une fois, elle ne dit pas « rapport ».* Regarde.", oui: "Je regarde.", start: "a",

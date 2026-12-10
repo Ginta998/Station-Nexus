@@ -87,13 +87,10 @@ export function Cinematiques() {
   return <div className="tqq-cine" data-testid="tq-cine"><iframe title="Cinématiques" srcDoc={data} allow="fullscreen" /></div>;
 }
 
-const VUES = [["quetes", "Quêtes"], ["cine", "Cinématiques"]];
 export default function TourQuetes({ go }) {
   const qc = useQueryClient(); const nav = useNavigate(); const { setSpectator } = useApp();
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   setReglagesQuetes(settings);
-  const [vue, setVue0] = useState(() => { try { return localStorage.getItem("nx-tq-vue") === "cine" ? "cine" : "quetes"; } catch (_) { return "quetes"; } });
-  const setVue = (k) => { setVue0(k); try { localStorage.setItem("nx-tq-vue", k); } catch (_) { /* rien */ } };
   const [filtre, setFiltre] = useState(""); const [type, setType] = useState(""); const [edit, setEdit] = useState(null); const [play, setPlay] = useState(null); const [ouvert, setOuvert] = useState(null);
   const perso = settings?.quetes_perso || [];
   const m = mem();
@@ -112,10 +109,10 @@ export default function TourQuetes({ go }) {
   return (
     <div className="tqq" data-testid="tour-quetes">
       <div className="tqq-top">
-        <nav className="nx-seg" role="tablist">{VUES.map(([k, n], i) => <button key={k} role="tab" aria-selected={vue === k} className={vue === k ? "on" : ""} onClick={() => setVue(k)} data-testid={`tq-vue-${k}`}><i>{String(i + 1).padStart(2, "0")}</i>{n}</button>)}</nav>
-        {vue === "quetes" && !edit && <button className="tc-btn pri tqq-creer" onClick={() => setEdit(vide())} data-testid="tq-creer"><IoAdd />Créer</button>}
+        <p className="tqq-compte">{QUETES.length} quêtes · touche ▶ pour en proposer une</p>
+        {!edit && <button className="tc-btn pri tqq-creer" onClick={() => setEdit(vide())} data-testid="tq-creer"><IoAdd />Créer</button>}
       </div>
-      {vue === "cine" ? <Cinematiques /> : <>
+      {<>
         {edit && <Editeur q0={edit} onSave={enregistrer} onCancel={() => setEdit(null)} onDelete={perso.some((x) => x.id === edit.id) ? () => supprimer(edit.id) : null} />}
         <div className="tqq-barre">
           <nav className="nx-seg tqq-types" aria-label="Types de quêtes">{TYPES.map(([k, n, c, nb]) => <button key={k || "tout"} className={type === k ? "on" : ""} style={c ? { "--qt": c } : undefined} onClick={() => setType(k)}>{c && <span className="tqq-pt" />}{n}<b>{nb}</b></button>)}</nav>

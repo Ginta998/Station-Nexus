@@ -17,6 +17,7 @@ import TourLicences from "@/pages/TourLicences";
 import TourFonctionnement from "@/pages/TourFonctionnement";
 import TourARemplir, { useResteARemplir } from "@/pages/TourARemplir";
 import Visage from "@/components/equipe/Visage";
+import Compte from "@/components/tour/Compte";
 import { DepotDA } from "@/components/tour/MarqueDA";
 import TourFinances from "@/pages/TourFinances";
 import TourNouveautes from "@/pages/TourNouveautes";
@@ -111,7 +112,7 @@ function Accueil({ d, go, ctx }) {
     : todo.length ? "Rien d'urgent. Il reste à préparer l'ouverture, un point après l'autre."
     : "Rien d'urgent, rien en retard. La carte est à jour.";
   const chiffres = [
-    [f ? `${Math.round(f.total / 100).toLocaleString("fr-FR")} €` : "…", "revenus", "finances"],
+    [f ? <><Compte v={Math.round(f.total / 100)} /> €</> : "…", "revenus", "finances"],
     [d?.comptes ?? "…", "comptes", "comptes"],
     [d?.oeuvres ?? "…", "œuvres", null],
     [d?.abonnes_news ?? "…", "abonnés", null],
@@ -137,7 +138,7 @@ function Accueil({ d, go, ctx }) {
       </section>
       {parler && <div className="tb-parler"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} place="tour" creator inline onAction={(a) => go(a)} testid="tc-sayuri" /></div>}
       <div className="tb-chiffres">{chiffres.map(([n, t, g]) => (
-        <button key={t} type="button" disabled={!g} onClick={g ? () => go(g) : undefined}><b>{n}</b><span>{t}</span></button>))}</div>
+        <button key={t} type="button" disabled={!g} onClick={g ? () => go(g) : undefined}><b>{typeof n === "number" ? <Compte v={n} /> : n}</b><span>{t}</span></button>))}</div>
       <section className="tb-carte">
         <header><h2 className="tc-h">La carte</h2><button type="button" className="tc-btn" onClick={() => go("carte")}>Plein écran</button></header>
         <div className="tc-carte"><iframe title="Carte de la Station" src={`${process.env.PUBLIC_URL || ""}/modules/carte/index.html?mode=atelier`} allow="fullscreen" /></div>

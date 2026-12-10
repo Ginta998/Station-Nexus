@@ -507,3 +507,35 @@ body.nx-tour-open .lg-foot,body.nx-tour-open .sx-global-sound,body.nx-tour-open 
 .tc-groupes button.on>svg{animation:tbPop .35s both}
 @keyframes tbPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.tc-body>*,.tb-todo>li,.tb-parler,.tc-body .ar-pilier,.tc-body .tc-tile,.tc-body .tqq-row,.tc-body .tf-sec,.tc-body .tn-card,.tc-groupes button.on>svg{animation:none}}
+
+/* 1.21 — plus aucune pilule dans la tour : tout est net (seuls les petits points restent ronds) */
+.tc *:not(i):not(img):not(svg):not(svg *):not(.tq-dot):not(.sceau):not(.tc-appb span){border-radius:0!important}
+.tqq-compte{margin:0;font:600 10.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary)}
+.tqq-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* Finances en volets : titre + résumé, le détail s'ouvre */
+.fi-volet{padding:0}
+.fi-volet>summary{list-style:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:14px 18px;cursor:pointer;position:relative;padding-right:40px}
+.fi-volet>summary::-webkit-details-marker{display:none}
+.fi-volet>summary::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid var(--brand);border-bottom:2px solid var(--brand);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.fi-volet[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.fi-volet>summary h3{margin:0;display:flex;align-items:center;gap:6px}
+.fi-resume{font:600 10.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}
+.fi-vbody{padding:0 18px 16px;animation:tbIn .3s both}
+.tc .fi-onglets{display:grid;grid-template-columns:1fr 1fr;flex-wrap:wrap}
+.tc .fi-onglets button{white-space:normal;text-align:center}
+/* 1.21 — la tour bouge : jauges qui se remplissent, barres qui montent, lignes qui glissent, voyant qui respire */
+@keyframes tcFill{from{transform:scaleX(0)}}
+@keyframes tcUp{from{transform:scaleY(0)}}
+@keyframes tcSlide{from{opacity:0;transform:translateX(-12px)}}
+@keyframes tcBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.tc .fi-barre i{transform-origin:left;animation:tcFill 1s cubic-bezier(.2,.7,.2,1) .15s both}
+.tc .fi-mois svg g{transform-box:view-box;transform-origin:50% 150px;animation:tcUp .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 45ms + .1s)}
+.tc .tqq-q,.tc .tc-row,.tc .tq-row,.tc .fi-periodes>div,.tc .fi-comptes li,.tc .fi-sources li,.tc .tl-fiche,.tc .tqe-row{animation:tcSlide .4s cubic-bezier(.2,.7,.2,1) both}
+.tc .tqq-q:nth-child(2),.tc .tc-row:nth-child(2),.tc .fi-periodes>div:nth-child(2){animation-delay:.04s}
+.tc .tqq-q:nth-child(3),.tc .tc-row:nth-child(3),.tc .fi-periodes>div:nth-child(3){animation-delay:.08s}
+.tc .tqq-q:nth-child(4),.tc .tc-row:nth-child(4),.tc .fi-periodes>div:nth-child(4){animation-delay:.12s}
+.tc .tqq-q:nth-child(5),.tc .tc-row:nth-child(5),.tc .fi-periodes>div:nth-child(5){animation-delay:.16s}
+.tc .tqq-q:nth-child(n+6),.tc .tc-row:nth-child(n+6),.tc .fi-periodes>div:nth-child(n+6){animation-delay:.2s}
+.tc .fi-alerte:not(.ok)>svg,.tc .tb-todo .urg>svg:first-child{animation:tcBlink 1.6s ease-in-out infinite}
+.tc .fi-volet[open]>.fi-vbody .fi-barre i{animation:tcFill 1s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.tc .fi-barre i,.tc .fi-mois svg g,.tc .tqq-q,.tc .tc-row,.tc .tq-row,.tc .fi-periodes>div,.tc .fi-comptes li,.tc .fi-sources li,.tc .tl-fiche,.tc .tqe-row,.tc .fi-alerte>svg,.tc .tb-todo svg{animation:none}}

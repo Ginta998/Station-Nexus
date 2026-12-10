@@ -246,10 +246,20 @@ export function paperSpec(M) {
 }
 const sampleHtml = (title) => `<p class="k">CHAPITRE 1</p><h4>${esc(title || "Ton livre")}</h4><p>La pluie tombait depuis trois jours sur la ville basse. Les néons des enseignes se dédoublaient dans les flaques, et personne ne levait plus les yeux.</p><p>Elle avait appris à se méfier des choses qui étaient en approche.</p>`;
 
+// l'intérieur d'un Codex : la couleur du cœur des pages et celle du liseré (la tranche du verre)
+const CX_COEURS = [["", "D'origine"], ["#e7e4dd", "Ivoire"], ["#f4f1ea", "Blanc"], ["#e6d9bf", "Sable"], ["#dde7f0", "Ciel pâle"], ["#151a22", "Fumé"], ["#0f1a2b", "Nuit bleue"], ["#2a1218", "Bordeaux"], ["#13241c", "Forêt"]];
+const CX_LISERES = [["", "D'origine"], ["#8fd3bf", "Vert d'eau"], ["#e0a03c", "Ambre"], ["#ff8fb1", "Rose"], ["#9cc8f2", "Glacier"], ["#b9a6ff", "Lavande"], ["#e0533c", "Braise"], ["#d8b45a", "Or"], ["#eef0f2", "Blanc"]];
+const clairDe = (h) => { const n = parseInt((h || "#000").slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > 0.5; };
+export const cxVars = (P = {}) => ({ ...(P.cxPage ? { "--cx-core": P.cxPage, color: clairDe(P.cxPage) ? "#17191d" : "#e7eef7" } : {}), ...(P.cxTint ? { "--case": P.cxTint } : {}) });
+function CodexInterieur({ P = {}, set }) {
+  const ligne = (lab, list, k) => <><p className="mono msx-lab">{lab}</p><div className="msb-tones">{list.map(([c, n]) => <button key={n} className={(P[k] || "") === c ? "on" : ""} onClick={() => set({ [k]: c || undefined })} data-testid={`ms-${k}-${n}`}><i style={{ background: c || "repeating-linear-gradient(45deg,#888 0 3px,#bbb 3px 6px)" }} /><span>{n}</span></button>)}</div></>;
+  return <>{ligne("LE CŒUR DES PAGES", CX_COEURS, "cxPage")}{ligne("LE LISERÉ (LA TRANCHE DU VERRE)", CX_LISERES, "cxTint")}</>;
+}
+
 // la page telle qu'elle sera : papier, texture, âge, réglure, encre et polices
 function PagePreview({ M, title, two = true }) {
   const look = lookFrom(paperSpec(M) || { theme: "", over: {} }); const codex = M.jaq?.format === "codex"; const cxT = codex ? cxTex(M.jaq) : "";
-  const st = look ? { "--paper": look.p, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"` } : {};
+  const st = { ...(look ? { "--paper": look.p, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"` } : {}), ...(codex ? cxVars(M.paper) : {}) };
   const page = (k) => <div key={k} className={"msb-pg" + (look ? ` tex-${look.tex}` : "") + (codex ? ` cx cxt-${cxT}` : "") + ` age-${(M.paper || {}).age || 0}` + (M.lines ? ` ln-${M.lines}` : "") + (k ? " r" : " l")} style={st} dangerouslySetInnerHTML={{ __html: k ? `<p>Il éteignit sa lampe. Dans le noir, les phares de la rame ne faisaient aucune ombre.</p><p>— Qui est là ? demanda-t-il.</p><i class="n">2</i>` : sampleHtml(title) + '<i class="n">1</i>' }} />;
   return <div className={"msb-book" + (two ? "" : " one")}>{page(0)}{two && page(1)}</div>;
 }
@@ -441,9 +451,10 @@ function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
               {d.jaq.couv === "obi" && <input className="ax-in msx-wide" value={d.jaq.obiT || ""} maxLength={60} onChange={(e) => setSp((j) => ({ ...j, obiT: e.target.value }))} placeholder="L'accroche de la bande" />}</>}
             <JaquetteFields b={b} sp={d.jaq} setSp={setSp} formats={["livre", "codex"]} only="col,titre" />
           </>}
-          {tab === "papier" && (d.jaq.format === "codex" ? <><p className="msx-m">Un Codex n'a pas de papier : ses pages sont des lames de verre ou des strates. Leur matière :</p>{gallery(QUICK.filter((x) => x.k.startsWith("cx-")))}</> : <PaperFields M={Mv} set={set} />)}
+          {tab === "papier" && (d.jaq.format === "codex" ? <><p className="msx-m">Un Codex n'a pas de papier : ses pages sont des lames de verre ou des strates. Leur matière :</p>{gallery(QUICK.filter((x) => x.k.startsWith("cx-")))}<CodexInterieur P={d.paper} set={(o) => set({ paper: { ...d.paper, ...o } })} /></> : <PaperFields M={Mv} set={set} />)}
           {tab === "format" && <><p className="msx-m">Tu écris directement au format du livre imprimé. Il se change ensuite dans « Le livre imprimé ».</p><div className="pr-fmts">{PRINT_FORMATS.map((x) => <button key={x.k} className={(d.print?.fmt || "a5") === x.k ? "on" : ""} onClick={() => set({ print: { ...(d.print || {}), fmt: x.k } })} data-testid={`ms-pfmt-${x.k}`}><i style={{ width: x.w / 6, height: x.h / 6 }} /><b>{x.n}</b><small>{x.d}</small></button>)}</div>
             {!ms && <label className="msx-f" style={{ marginTop: 14 }}><span className="mono">OBJECTIF : MOTS POUR TOUT LE LIVRE (0 : AUCUN)</span><input className="ax-in" type="number" min="0" step="1000" value={d.goal} onChange={(e) => set({ goal: e.target.value })} /></label>}</>}
+          {(() => { const i = TABS.findIndex(([k]) => k === tab); const nx = TABS[i + 1]; return <div className="msb-next">{i > 0 && <button className="ax-ghost" onClick={() => goTab(TABS[i - 1][0])}>Retour</button>}{nx ? <button className="msx-pri" onClick={() => goTab(nx[0])} data-testid="ms-suivant">Suivant : {nx[1].toLowerCase()}</button> : <button className="msx-pri" onClick={save} disabled={busy}>{busy ? "…" : ms ? "Enregistrer" : "Commencer à écrire"}</button>}</div>; })()}
         </div>
       </div>
       </>)}

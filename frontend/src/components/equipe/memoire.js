@@ -47,11 +47,21 @@ export function markSeen(id) { const m = mem(); m.seen[id] = new Date().toISOStr
 export const SECRETS_AILLEURS = ["ciel", "reseaux", "ticket_noir", "trois", "lettre", "course"];
 export const allSecretsSeen = (m) => SECRETS.filter((x) => x.id !== "ensemble").every((x) => m.seen[x.id]) && SECRETS_AILLEURS.every((id) => m.seen[id]);
 
+const SUITE = {
+  ines: "*Elle repose sa plume.* Bien. Autre chose ?",
+  rei: "*Elle se remet à visser.* Bon ! Je peux faire autre chose pour ⟨toi¦vous⟩ ?",
+  sayuri: "*Elle se retourne vers ses écrans.* Autre chose ?",
+  mina: "*Elle range ses papiers.* Bon. Autre chose ?",
+  elise: "*Elle referme son livre sur son doigt.* Autre chose ?",
+  _: "Autre chose ?" };
 // fusionne un secret ou un event dans le script de base : ses nœuds sont préfixés, « @start » renvoie au début normal
 function merge(base, extra, prefix, ctx) {
   const nodes = {};
   Object.entries(base.nodes).forEach(([k, n]) => { nodes[k] = { ...n, _k: base.id ? `${base.id}.${k}` : undefined }; });
-  const fix = (go) => (go === "@start" ? base.start(ctx) : go == null ? go : prefix + go);
+  // à la fin d'une scène, on ne recommence pas par « Bonjour » : elle reprend le fil (« Autre chose ? ») avec les mêmes réponses que son accueil
+  const k0 = base.start(ctx); const n0 = base.nodes[k0];
+  if (n0 && !nodes.__suite) nodes.__suite = { ...n0, expr: "neutre", say: SUITE[base.who || extra.who] || SUITE._, next: n0.choices ? undefined : n0.next, _k: undefined };
+  const fix = (go) => (go === "@start" ? (n0 ? "__suite" : k0) : go == null ? go : prefix + go);
   const fixFn = (go) => (typeof go === "function" ? (c) => fix(go(c)) : fix(go));
   Object.entries(extra.nodes).forEach(([k, n]) => {
     nodes[prefix + k] = { ...n, _k: `${prefix.replace(/_+$/, "")}.${k}`, next: n.next !== undefined ? fixFn(n.next) : undefined,
@@ -207,6 +217,7 @@ export function compose(who, base0, ctx, place, creator) {
   if (typeof ctx?.nb === "number" && creator) { m.nbo = ctx.nb; save(m); } // la vie de la Station (lib/vitalite.js)
   let base = ajouterAppels(who, base0, creator); // « J'ai une question… » : celle qui ne sait pas appelle celle qui sait
   if (who === "rei") base = avecJournal(avecPoemes(base, m), m, creator);
+  base = { ...base, who };
   // trop tôt pour parler d'elle : elle le dit, à sa façon, et la conversation reprend
   const R = RETICENCE[who]; if (R && base.nodes.perso && lienDe(m, who).n < R.niveau) { // même règle que le lien (src/lib/lien.js)
     const st = base.start(ctx); base = { ...base, nodes: { ...base.nodes, perso: { expr: R.expr, say: R.say, choices: [{ me: "D'accord. Une autre fois.", go: st }] } } };

@@ -111,8 +111,7 @@ export function DirectionArtistique() {
   return (
     <div className="tvi-da" data-testid="tour-da">
       <div className="tvi-acts"><BoutonPDF nom="Station Nexus — direction artistique" rendre={() => <><MarqueDA impression /><PlancheDA /></>} testid="tvi-da-pdf" /></div>
-      <DepotDA />
-      <MarqueDA /><PlancheDA />
+      <DocNexus titre="Direction artistique" date="10 décembre 2026" famille="vision" num={7} avant={<div className="dn-corps"><DepotDA /><MarqueDA /><PlancheDA /></div>} />
     </div>
   );
 }

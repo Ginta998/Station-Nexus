@@ -40,7 +40,9 @@ function LienBadge({ who }) {
 const pick = (v, ctx) => { const x = typeof v === "function" ? v(ctx) : v; return Array.isArray(x) ? x[Math.floor(Math.random() * x.length)] : x || ""; };
 // les gestes entre astérisques (*tapote la cloison*) s'affichent en italique, à part
 // un geste en train de s'écrire (astérisque ouvrant sans le fermant) s'affiche déjà en italique, sans astérisque visible
-const Txt = ({ t }) => { let x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return x.split(/(\*[^*]*\*)/).map((p, i) => (/^\*[^*]*\*$/.test(p) ? (p.length > 2 ? <em key={i} className="eq-act">{p.slice(1, -1)}</em> : null) : p)); };
+// un geste se lit comme une petite phrase : majuscule au début, point à la fin (« *referme un dossier* » → « Referme un dossier. »)
+const geste = (g) => { let x = g.trim(); if (!x) return x; x = x[0].toUpperCase() + x.slice(1); if (!/[.!?…»)]$/.test(x)) x += "."; return " " + x + " "; };
+const Txt = ({ t }) => { let x = String(t); if ((x.match(/\*/g) || []).length % 2) x += "*"; return x.split(/(\*[^*]*\*)/).map((p, i) => (/^\*[^*]*\*$/.test(p) ? (p.length > 2 ? <em key={i} className="eq-act">{geste(p.slice(1, -1))}</em> : null) : p)); };
 // le temps de lire : environ 230 mots par minute, plus un temps pour se poser ; jamais moins de 3 s, jamais plus de 16 s
 export const readMs = (t) => { const w = String(t || "").replace(/\*[^*]*\*/g, " x ").trim().split(/\s+/).filter(Boolean).length; return Math.min(16000, Math.max(3000, 2200 + w * 260)); };
 const calm = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };

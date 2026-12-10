@@ -77,7 +77,7 @@ export default function MarqueDA({ impression = false }) {
       <h2 className="dn-da-h"><span>02</span>La planche d'inspiration</h2>
       <p className="dn-da-p">Les images envoyées par Brichel. On n'en copie aucune : on y prend une idée précise, écrite sous chacune.</p>
       {images.length ? <div className="mda-insp">{images.map((m) => <Inspi key={m.id} m={m} edit={edit} retirer={retirer} />)}</div>
-        : <p className="mda-manque">Aucune image déposée pour l'instant.</p>}
+        : <div className="mda-vide"><p>La planche est vide. Dépose ici les images qui t'inspirent : chacune aura sa légende (ce qu'on y prend).</p><DepotDA compact /></div>}
       {edit && police && <div className="mda-dep"><button type="button" className="tc-btn" onClick={() => retirer(police)}>Retirer la police</button></div>}
     </section>
   );

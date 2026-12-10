@@ -276,7 +276,7 @@
 .msb-pg .n{position:absolute;left:0;right:0;bottom:5%;text-align:center;font:.7em/1 "JetBrains Mono",monospace;font-style:normal;opacity:.6}
 .msb-pg.cx{background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 3%),var(--case,#3f454d);padding:calc(9% + 10px) calc(10% + 10px) 12%;color:#17191d}
 .msb-pg.cx::before{content:"";position:absolute;inset:9px;background:var(--cx-core,#e7e4dd);z-index:-1}
-.msb-pg.cx.cxt-strates,.msb-pg.cx.cxt-circuit,.msb-pg.cx.cxt-holo{color:#e7eef7}.msb-pg.cx.cxt-strates::before,.msb-pg.cx.cxt-circuit::before,.msb-pg.cx.cxt-holo::before{background:#151a22}
+.msb-pg.cx.cxt-strates,.msb-pg.cx.cxt-circuit,.msb-pg.cx.cxt-holo{color:#e7eef7}.msb-pg.cx.cxt-strates::before,.msb-pg.cx.cxt-circuit::before,.msb-pg.cx.cxt-holo::before{background:var(--cx-core,#151a22)}
 .msb-pg.cx{isolation:isolate}
 /* l'âge du papier : il jaunit, puis se pique et brunit sur les bords (dans l'aperçu et dans les pages) */
 .msb-pg.age-1,.msx.age-1 .ms-pg{filter:sepia(.22) saturate(1.06)}
@@ -564,3 +564,7 @@
 .msx-empty{background:var(--bg-secondary,var(--panel,#fff));border:2px dashed color-mix(in srgb,var(--brand) 55%,transparent);color:var(--text-primary);box-shadow:0 18px 40px -24px rgba(0,0,0,.5);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
 .msx-empty svg{color:var(--brand)}.msx-empty b{font-size:20px}.msx-empty small{font-size:15px;color:var(--text-secondary)}
 .msx-empty:hover{border-style:solid}
+
+/* 1.21 — on avance d'onglet en onglet, comme dans le Carnet */
+.msb-next{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;margin-top:18px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--msb-bg,var(--bg-primary,#111)) 70%,transparent)}
+.msb-next>*{flex:1}

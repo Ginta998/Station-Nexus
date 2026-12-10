@@ -161,3 +161,16 @@
 .mda-dep small{flex-basis:100%;color:var(--dn-tx2);font-size:11.5px}
 @media (max-width:640px){.mda{padding:6px 20px 0}.mda-logos{grid-template-columns:repeat(2,1fr)}.mda-logos .lv,.mda-logos .lh,.mda-logos .ll,.mda-logos .lr{grid-column:span 2;grid-row:auto}.mda-bun{grid-template-columns:repeat(3,1fr)}.mda-fonts{grid-template-columns:1fr}.mda-pal{grid-template-columns:repeat(4,1fr)}}
 @media print{.nx-print .mda{padding:0 2mm}.nx-print .mda-logos>div,.nx-print .mda-in,.nx-print .mda-fs{break-inside:avoid}.nx-print .mda-fs{--dn-tx:#f2ede4;--dn-tx2:#a8a39a;background:#14161b}}
+/* 1.21 — la planche sur téléphone : marges serrées, la palette en bandes pleine largeur, la planche vide qui invite à déposer */
+.mda-vide{display:grid;gap:10px;margin:12px 0;padding:14px;border:1px dashed var(--dn-ln)}
+.mda-vide p{margin:0;color:var(--dn-tx2);font-size:13px}
+.dn .mda-depot-b{color:var(--dn-ac)}.dn .mda-depot-b span{color:var(--dn-tx)}.dn .mda-depot-b small{color:var(--dn-tx2)}
+.dn .mda-depot-leg{border-color:var(--dn-ln);color:var(--dn-tx)}
+@media (max-width:640px){
+  .dn-couv{padding:26px 20px 22px}.dn-corps{padding:6px 16px 28px}.dn .mda{padding:0}
+  .mda-pal{grid-template-columns:1fr;gap:6px}
+  .mda-pal div{display:grid;grid-template-columns:44% 1fr;grid-template-rows:auto auto auto;column-gap:12px;align-items:center}
+  .mda-pal i{grid-row:1/4;height:64px;margin:0}
+  .mda-logos>div{min-height:180px}
+}
+.dn-corps .dn-da-h::before{content:none;display:none}
