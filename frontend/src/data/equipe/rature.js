@@ -10,10 +10,10 @@
 //
 // Leur but commun : l'Œuvre Grise. Avaler toutes les œuvres du Nexus et n'en faire qu'une, infinie, que personne n'a faite,
 // qui parle avec toutes les voix et n'en a aucune. Qui la regarde se vide un peu. Chacun, au fond, en veut autre chose :
-//   Blanc-Seing veut y retrouver son nom ; Vesper, garder le temps des autres ; Nemor, la perfection (et la perfection, c'est le vide) ;
+//   Blanc-Seing, que tout se ressemble (pour elle, un nom est une condamnation : ce qui dépasse finit visé) ; Vesper, garder le temps des autres ; Nemor, la perfection (et la perfection, c'est le vide) ;
 //   Lazare, que seuls les légitimes créent ; Silence, que plus personne n'ait mal ; Petit-Gris, ne plus être jugé.
 // Et chacun a une peur profonde et une faille (docs_vision/effaceurs-refonte.md) :
-//   Blanc-Seing a peur de n'être personne (un nom signé la trouble) ; Vesper, du temps qui laisse venir les peurs (quelqu'un qui prend son temps la désarme) ;
+//   Blanc-Seing, des différences, qui mènent aux rivalités puis à la ruine (deux façons côte à côte, sans guerre, la désarment) ; Vesper, du temps qui laisse venir les peurs (quelqu'un qui prend son temps la désarme) ;
 //   Nemor, de l'imparfait (ce qu'on rate exprès, il ne sait pas l'effacer) ; Lazare, de l'imposture (on ne sait pas s'il aide ou s'il brise ; créer sans sa permission le fait reculer) ;
 //   Silence, de la douleur (une voix qui dit qui elle est) ; Petit-Gris, d'être jugé comme un enfant (être vu, en couleur, le calme).
 // Paliers : dans les bulles et les incursions, rien de leur passé n'est dit avant la quête qui le révèle. D'abord ce qu'ils font, puis des indices.
@@ -21,8 +21,8 @@
 //
 // Écriture : ils parlent bas, au présent, sans point d'exclamation. Ils ne menacent jamais directement : ils proposent.
 // Chacun a sa voix (vocabulaire, rythme, adresse) :
-//   Blanc-Seing  : la cheffe. Tutoie ; mots simples ; des questions ; répète les mots comme pour les goûter. Elle cherche son nom, et pourtant elle croit que n'avoir
-//                  aucun nom est la meilleure chose qui soit. Maternelle malgré elle (rien à voir avec la douceur d'Élise : elle couve pour posséder) ; les autres se taisent quand elle parle.
+//   Blanc-Seing  : la cheffe. Tutoie ; mots simples ; des questions ; répète les mots comme pour les goûter. Elle croit à l'uniformité, pas à l'identité : un nom est
+//                  une cible, l'extravagance ne crée que conflit et ruine. Pourtant, quelque chose en elle cherche encore le sien. Maternelle malgré elle (rien à voir avec la douceur d'Élise : elle couve pour posséder) ; les autres se taisent quand elle parle.
 //   Vesper       : vouvoie ; phrases longues, caressantes, rassurantes (vous n'avez pas le temps, confiez-le-moi, avancez, ne vous arrêtez pas) ; ne finit jamais sur une menace.
 //   Nemor        : vouvoie ; langue de bureau (article, conforme, imparfait, effacé) ; phrases courtes, numérotées ; aucun affect ; il efface tout ce qui n'est pas parfait.
 //   Lazare       : tutoie ; calme, presque bienveillant ; une question à la fois (légitime ? digne ? assez bon ? tu mérites ?) ; il ferme tes outils tant qu'il n'a pas ses réponses.
@@ -42,7 +42,7 @@ export const ENVAHIT = {
   chapeau: "*La bulle s'éteint. Il ne reste qu'une lumière, au-dessus de toi. Un bord de chapeau. Pas de visage.*\nUne question. Une seule. Es-tu légitime ?",
   sans_couleur: "*La bulle devient grise. Des fils noirs montent des coins.*\nChut. On éteint. Comme ça, personne se moque.",
   relieur: "*Un fil gris traverse la bulle, d'un bord à l'autre. Il recoud la dernière réplique. Elle ne se lit plus.*\nChut. Ça ira mieux sans.",
-  sans_signature: "*Toute la bulle pâlit. Un long voile blanc entre par le bord, empesé, immobile. Les noms que la bulle contenait se décollent et montent vers elle, comme de la fumée.*\nPas celui-là. Pas celui-là. *Elle s'arrête sur un nom. Elle le goûte.* …Non plus.",
+  sans_signature: "*Toute la bulle pâlit. Un long voile blanc entre par le bord, empesé, immobile. Les couleurs se fondent, les mots prennent tous la même taille, la même encre.*\nVoilà. Comme ça, plus rien ne dépasse. *Elle s'arrête sur un mot qui résiste. Elle le goûte.* …Celui-là, on le remarque. Dommage.",
 };
 
 // ce qu'elle lui répond (ou lui fait), selon qui elle est et ce qu'elle a vécu. Sinon, sa réaction habituelle.
@@ -77,7 +77,7 @@ export const RIPOSTE = {
   archiviste: { _: "Un nom est une cible. Sans nom, personne ne vous copie. Je vous rends service.", elise: "Élise. Vous construisiez les plus belles machines. Revenez. On a tant à classer." },
   chapeau: { _: "Je ne te veux pas de mal. Je veux savoir si tu mérites ce que tu fais.", sayuri: ["Et toi, Sentinelle ? Tu es légitime ? Qui t'a donné cette armure ?", "*Il touche la plaque rayée.* Je gardais, moi aussi. Je décidais qui avait le droit.", "Une autre aussi croyait que tout le monde avait le droit. Ça ne l'a pas sauvée."] },
   relieur: { _: "Je prends la peine. Seulement la peine. *un temps* La joie vient avec. Je n'y peux rien.", ines: ["Chut, petite. Ça ira mieux sans.", "*Il tourne la page par le coin.* Chut.", "Tu tournes encore les pages par le coin, petite."] },
-  sans_signature: { _: "Je cherche un nom. Le mien. *un temps* Je ne sais pas pourquoi je le cherche. Sans nom, on est tellement mieux. Tu verras.", rei: ["Chut, ma petite. Ce n'est pas à toi que je parle.", "*Elle fredonne, tout bas, en regardant Rei.* Tu dessines encore, la nuit ?", "*Elle regarde Rei, très longtemps, à travers le voile.* Je n'ai pas d'enfant. Je n'ai même pas de nom. *un temps* Pourquoi est-ce que tu pleures, toi ?"], sayuri: ["Tu as l'air fatiguée, ma grande. Tu devrais dormir.", "*Elle fredonne.* Tu connais cet air ? Moi non plus.", "*Elle regarde l'armure de Sayuri.* Elle est trop grande pour toi. *un temps* À qui l'as-tu prise ?"] },
+  sans_signature: { _: "Ce qui dépasse, on finit toujours par le couper. *un temps* Je veux juste qu'on ne te coupe pas. Sois comme tout le monde. Tu verras, c'est si calme.", rei: ["Chut, ma petite. Ce n'est pas à toi que je parle.", "*Elle fredonne, tout bas, en regardant Rei.* Tu dessines encore, la nuit ?", "*Elle regarde Rei, très longtemps, à travers le voile.* Je n'ai pas d'enfant. Je n'ai même pas de nom. *un temps* Pourquoi est-ce que tu pleures, toi ?"], sayuri: ["Tu as l'air fatiguée, ma grande. Tu devrais dormir.", "*Elle fredonne.* Tu connais cet air ? Moi non plus.", "*Elle regarde l'armure de Sayuri.* Elle est trop grande pour toi. *un temps* À qui l'as-tu prise ?"] },
 };
 
 // la consigne qu'elle te donne pour contre-attaquer, dans sa façon de parler
@@ -92,11 +92,11 @@ export const CONSIGNE = {
 // les incursions qu'on n'a pas encore rencontrées dans une quête : elle ne sait pas son nom
 export const CRAINT_COURT = {
   collectionneuse: "prendre le temps de créer quelque chose, lentement, pour toi",
-  archiviste: "quelque chose d'imparfait, montré exprès : un brouillon, un croquis raté",
+  archiviste: "quelque chose d'imparfait, montré exprès (ton art, au choix)",
   chapeau: "créer sans attendre sa permission (ou lui répondre)",
-  sans_couleur: "le voir : un dessin de lui, un mot, de la couleur",
-  relieur: "un nom écrit à la main : un personnage, un lieu, un univers",
-  sans_signature: "un dessin signé, une œuvre enregistrée",
+  sans_couleur: "le voir : créer quelque chose pour lui (ton art, au choix)",
+  relieur: "créer ce qui dit qui tu es (ton art, au choix)",
+  sans_signature: "quelque chose qui ne ressemble qu'à toi (ton art, au choix)",
 };
 
 // quand on délaisse sa Station : Vesper mange les heures qu'on n'y a pas passées
@@ -108,5 +108,5 @@ export const RAPPEL = {
   archiviste: "Dossier rouvert. La dernière fois, vous m'avez donné raison : c'était raté. Procédons à l'effacement.",
   chapeau: "*Une lumière s'allume au-dessus de toi.* La dernière fois, tu m'as dit que tu n'étais pas légitime. Je reviens vérifier.",
   relieur: "Tu m'as dit que personne ne te lisait. *Le fil se tend, doucement.* Je suis revenu t'en soulager.",
-  sans_signature: "Tu as dit que ce serait reposant, {nom}. *Le voile s'incline.* Je suis venue te chercher.",
+  sans_signature: "Tu as dit que ce serait reposant, {nom}. D'être comme tout le monde. *Le voile s'incline.* Je suis venue te chercher.",
 };

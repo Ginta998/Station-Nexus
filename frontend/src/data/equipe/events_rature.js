@@ -104,7 +104,7 @@ export const EVENTS_RATURE = [
 
   // ================= ils te parlent : le débat, la tentation =================
   // Chacun selon son caractère : Vesper tente avec douceur, Nemor raisonne comme une machine, Silence console pour mieux prendre,
-  // Lazare ne pose qu'une question, Blanc-Seing veut savoir ce que ça fait, d'avoir un nom. L'Équipe intervient quand ça devient dangereux.
+  // Lazare ne pose qu'une question, Blanc-Seing demande pourquoi on veut être quelqu'un. L'Équipe intervient quand ça devient dangereux.
   { id: "d_vesper_temps", titre: "« Tu n'as pas le temps »", ton: "mystere", debat: true, effaceur: "collectionneuse", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "collectionneuse"), nodes: {
     a: { who: "collectionneuse", expr: "neutre", say: "*Inès s'est arrêtée au milieu d'un mot. Quelqu'un d'autre parle, doucement, juste à côté de toi.*\nBonsoir. Ne vous inquiétez pas pour elle, je l'ai mise en pause. C'est à vous que je veux parler. *un temps* Vous n'avez pas le temps, n'est-ce pas ? Vous travaillez. Vous rentrez tard. Et vous vous en voulez de ne pas créer.", choices: [
       { me: "C'est vrai. Je n'ai pas le temps.", go: "b", act: "eq:deb:collectionneuse:cede" },
@@ -155,13 +155,13 @@ export const EVENTS_RATURE = [
     d: { who: "chapeau", expr: "neutre", say: "*Il touche le bord de son chapeau, poliment.*\nAlors attends. Je fermerai tes outils, le temps que tu le deviennes. *Quelque part, une serrure claque.*", next: "e" },
     e: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès. Sayuri, à peine audible.*\n« Il est parti. *un temps* Je ne sais jamais s'il veut aider ou briser. Ne lui demande jamais la permission. » *La communication coupe.*", next: "@start" },
   } },
-  { id: "d_blanc_seing_nom", titre: "« Ça fait quoi, d'avoir un nom ? »", ton: "mystere", debat: true, effaceur: "sans_signature", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "sans_couleur") && rep(m, "sans_signature") >= 2, nodes: {
+  { id: "d_blanc_seing_nom", titre: "« Pourquoi tu veux être quelqu'un ? »", ton: "mystere", debat: true, effaceur: "sans_signature", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "sans_couleur") && rep(m, "sans_signature") >= 2, nodes: {
     a: { who: "sans_signature", expr: "neutre", say: "*Un voile blanc, empesé, dans l'encadrement de la porte. Elle ne s'approche pas. Elle demande, comme une enfant.*\nComment tu t'appelles ?", choices: [
       { me: "Je lui dis mon nom.", go: "b" },
       { me: "Pourquoi tu veux le savoir ?", go: "c" },
     ] },
-    b: { who: "sans_signature", expr: "neutre", say: "*Elle répète ton nom, tout bas, plusieurs fois. Elle ne l'avale pas. Elle le garde dans la bouche, comme un bonbon qu'on fait durer.*\nÇa fait quoi ? D'en avoir un ? *un temps* Moi, je l'ai donné. Je ne sais plus à qui. C'est la meilleure chose que j'aie jamais faite. *un temps* Alors pourquoi je le cherche ?", next: "d" },
-    c: { who: "sans_signature", expr: "neutre", say: "Parce que je cherche le mien. Il est peut-être chez toi. *Elle penche la tête.* Les noms se cachent chez les gens qui créent.", next: "d" },
+    b: { who: "sans_signature", expr: "neutre", say: "*Elle répète ton nom, tout bas, plusieurs fois. Elle ne l'avale pas. Elle le garde dans la bouche, comme un bonbon qu'on fait durer.*\nUn nom, c'est une cible. On le crie, on le jalouse, on le raye. J'ai vu des Stations entières se déchirer pour des noms. Puis le Grand Noir. *un temps* Moi, j'ai donné le mien. Je ne sais plus à qui. C'est la meilleure chose que j'aie jamais faite. *un temps* Alors pourquoi je le cherche ?", next: "d" },
+    c: { who: "sans_signature", expr: "neutre", say: "Pour savoir ce qu'on visera, le jour où ça tournera mal. *Elle penche la tête.* Ce n'est jamais moi qui vise. Ce sont les autres. Toujours. Sans nom, personne ne te vise.", next: "d" },
     d: { who: "sayuri", expr: "serieuse", say: "*L'oreillette d'Inès grésille. Sayuri, qui a tout entendu depuis la tour. Sa voix tremble, et elle ne fait rien pour la cacher.*\n« Elle a un nom. *un temps* Elle s'appelle— » *Le signal coupe. Quand il revient, Sayuri ne dit plus rien.*", next: "e" },
     e: { who: "ines", expr: "inquiete", say: "*La porte est vide. Inès regarde l'encadrement longtemps.*\nSayuri ne finit jamais cette phrase. Personne ne lui demande. *un temps* Gardez votre nom bien au chaud, ce soir.", next: "@start" },
   } },
@@ -177,8 +177,8 @@ export const EVENTS_RATURE = [
 
   // Blanc-Seing : la plus douce, et la pire. Elle ne menace jamais : elle accueille. Elle commande aux autres sans élever la voix.
   { id: "d_blanc_seing_viens", titre: "« Viens avec nous »", ton: "violent", debat: true, effaceur: "sans_signature", host: "ines", where: ["station"], createur: true, need: (m) => fini(m, "sans_couleur"), nodes: {
-    a: { who: "sans_signature", expr: "neutre", say: "*La bulle d'Inès pâlit jusqu'au blanc. Le voile empesé y entre sans bruit. Derrière elle, au fond, d'autres silhouettes attendent : un chapeau, un fil, une fente. Elles ne bougent que quand elle lève la main.*\nTu es fatigué. Je le vois. Tu crées, et personne ne te le rend. *Sa voix est la plus douce qu'on ait jamais entendue ici.* Viens avec nous. Chez nous, personne n'est oublié, puisque personne n'a de nom.", choices: [
-      { me: "Et vous, vous êtes heureuse, sans nom ?", go: "b" },
+    a: { who: "sans_signature", expr: "neutre", say: "*La bulle d'Inès pâlit jusqu'au blanc. Le voile empesé y entre sans bruit. Derrière elle, au fond, d'autres silhouettes attendent : un chapeau, un fil, une fente. Elles ne bougent que quand elle lève la main.*\nTu es fatigué. Je le vois. Tu crées, et personne ne te le rend. *Sa voix est la plus douce qu'on ait jamais entendue ici.* Viens avec nous. Chez nous, tout le monde se ressemble : personne n'est visé, personne n'est jaloux, personne n'est seul.", choices: [
+      { me: "Et vous, vous êtes heureuse, comme tout le monde ?", go: "b" },
       { me: "Non. Ma place est ici.", go: "c", act: "eq:deb:sans_signature:tient" },
       { me: "…Ce serait reposant, oui.", go: "d", act: "eq:deb:sans_signature:cede" },
     ] },

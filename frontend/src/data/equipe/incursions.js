@@ -27,6 +27,10 @@ export const GESTES = {
   porte: "une lettre, une annonce, une page de journal",
 };
 
+// Toute création compte, contre tous : chacun choisit son art (écrire, dessiner, envoyer une image, publier, une lettre…).
+// L'Effaceur impose une condition (imparfait, lentement, sans attendre, pour lui, qui dit qui tu es, qui ne ressemble qu'à toi), jamais un art.
+const TOUT = ["brouillon", "nom", "oeuvre", "image", "porte"];
+
 // le palier : 0 = première incursion, 1 = deuxième, 2 = troisième et suivantes
 export const palier = (m, id) => Math.min(2, ((m && m.incN) || {})[id] || 0);
 export const auPalier = (v, p) => (Array.isArray(v) ? v[Math.min(p, v.length - 1)] : v);
@@ -38,9 +42,9 @@ export const INCURSIONS = [
     quand: { jours: [6, 0], h: [10, 19] }, horaire: "le week-end, de 10 h à 19 h, quand la Station reçoit",
     besoin: (m) => fini(m, "collectionneuse"),
     prend: { lab: "Il est", heure: true, de: 1 }, // l'heure réelle, qui s'emballe
-    craint: ["brouillon", "image", "oeuvre"], faiblesse: "Prendre le temps de créer : un dessin, une page, une pensée, quelque chose que tu fais lentement, pour toi.",
+    craint: TOUT, faiblesse: "Créer en prenant ton temps, rien que pour toi. Ton art, au choix.",
     arrive: [{ who: "mina", say: "Elle te fait courir pour que tu ne crées plus. Ralentis. Prends le temps de créer quelque chose. Rien que pour toi." },
-      { who: "mina", say: "Elle te noie sous les rappels. Pose tout. Prends le temps d'écrire une pensée. Une seule." },
+      { who: "mina", say: "Elle te noie sous les rappels. Pose tout. Prends le temps de créer une chose. Une seule." },
       { who: "mina", say: "*Très bas.* Pas maintenant, les questions. Prends ton temps. Crée." }],
     parle: ["Vous n'avez pas le temps de créer, {nom}. Ce n'est pas grave. Confiez-moi votre temps : je le garde pour vous, vous n'aurez plus à y penser.", "Créer, ça prend du temps. Et le temps laisse venir les angoisses. Avancez. Ne vous arrêtez pas.", "Chez moi, rien ne se perd. Ni le temps, ni les gens. Rien. Ni personne."],
     pique: "*Elle regarde ce que tu fais, lentement.* Vous vous arrêtez… et rien de grave n'arrive ? Je ne comprends pas.",
@@ -53,9 +57,9 @@ export const INCURSIONS = [
     quand: { jours: [1, 3], h: [20, 24] }, horaire: "le lundi et le mercredi, de 20 h à minuit, l'heure des registres",
     besoin: (m) => fini(m, "archiviste"),
     prend: { lab: "Tes œuvres visibles", reel: "oeuvres", de: 8, zero: "effacées" }, // le vrai nombre de tes œuvres
-    craint: ["brouillon", "image"], faiblesse: "L'imparfait, montré exprès : un brouillon, un croquis raté, une page raturée. Il ne sait pas effacer ce qu'on assume.",
+    craint: TOUT, faiblesse: "Quelque chose d'imparfait, montré exprès. Ton art, au choix : il ne sait pas effacer ce qu'on assume.",
     arrive: [{ who: "elise", say: "Il efface tout ce qui n'est pas parfait. Montre-lui quelque chose de raté. Exprès, et sans t'excuser." },
-      { who: "elise", say: "Il fige tout pour que rien ne soit raté. Écris quelque chose qui bouge encore. Avec tes ratures." },
+      { who: "elise", say: "Il fige tout pour que rien ne soit raté. Crée quelque chose qui bouge encore. Avec tes ratures." },
       { who: "elise", say: "Il veut le vide parfait. *Elle ne dit pas son nom.* Crée. Même faux. Surtout faux." }],
     parle: ["Article 1. Born X Burn, chapitre trois. Une rature. Imparfait. Effacé. Ce qui n'est pas parfait ne devrait pas exister.", "La perfection, c'est ce qui ne change plus. Et rien ne change moins que le vide.", "Élise. *un temps* Imparfaite. Elle aussi."],
     pique: "*Il lit. Il ne trouve rien à corriger : c'est raté exprès.* Non conforme. Non conforme.",
@@ -69,7 +73,7 @@ export const INCURSIONS = [
     quand: { h: [23, 3] }, horaire: "la nuit, de 23 h à 3 h, quand on doute le plus",
     besoin: (m) => fini(m, "nom_gratte"),
     prend: { lab: "Outils libres", de: 6, f: (x) => x + " / 6", zero: "fermés" },
-    craint: ["oeuvre", "brouillon", "image", "porte"], faiblesse: "Ne pas attendre sa permission : crée quelque chose, maintenant, sans préparer. Ou réponds-lui, dans la bulle de Sayuri.",
+    craint: TOUT, faiblesse: "Créer sans attendre sa permission, maintenant, sans préparer (ton art, au choix). Ou lui répondre, dans la bulle de Sayuri.",
     arrive: [{ who: "sayuri", say: "Il ferme tes outils. Il veut savoir si tu es « légitime ». Réponds-lui, ou crée. N'attends pas sa permission." },
       { who: "sayuri", say: "*Elle regarde la plaque rayée, sous son manteau. Elle ne dit rien.* Réponds-lui. Ou crée." },
       { who: "sayuri", say: "Ne me demande rien. Crée. Pour toi, pas pour lui." }],
@@ -84,9 +88,9 @@ export const INCURSIONS = [
     quand: { jours: [3, 6], h: [15, 19] }, horaire: "le mercredi et le samedi après-midi, à l'heure des enfants",
     besoin: (m) => fini(m, "sans_couleur"),
     prend: { lab: "Couleur", de: 100, f: (x) => x + " %", zero: "invisible" },
-    craint: ["image", "brouillon", "nom"], faiblesse: "Le voir : le dessiner, lui écrire un mot, lui donner de la couleur. Dans la lumière, personne ne se moque de lui.",
-    arrive: [{ who: "rei", say: "Il a peur qu'on le juge. Il éteint tout. Dessine-le, lui. En couleur. Qu'il voie qu'on le voit." },
-      { who: "rei", say: "Il joue à cache-cache dans le noir. Écris-lui un mot. Qu'il sache qu'on le trouve." },
+    craint: TOUT, faiblesse: "Le voir : créer quelque chose pour lui, ton art au choix. Dans la lumière, personne ne se moque de lui.",
+    arrive: [{ who: "rei", say: "Il a peur qu'on le juge. Il éteint tout. Fais quelque chose pour lui. Qu'il voie qu'on le voit." },
+      { who: "rei", say: "Il joue à cache-cache dans le noir. Fais-lui quelque chose. Qu'il sache qu'on l'a trouvé." },
       { who: "rei", say: "Il a peur de quelqu'un. Il dit qu'« elle » range ceux qui ne sont pas assez bien. Crée-lui quelque chose. Vite." }],
     parle: ["Chut. Si tout est noir, personne ne peut se moquer. Ni de toi. Ni de moi.", "Si on ne te voit pas, on ne peut pas te dire que c'est raté. C'est malin, hein ?", "Elle est où ? Tu l'as vue ? Elle range tout le monde… Elle va me ranger."],
     pique: "*Il regarde ce que tu as fait. Il ne le mange pas.* C'est… pour moi ?",
@@ -98,30 +102,33 @@ export const INCURSIONS = [
     quand: { jours: [4], h: [16, 20] }, horaire: "le jeudi, de 16 h à 20 h, pendant le thé de l'Équipe",
     besoin: (m) => fini(m, "carnet"),
     prend: { lab: "Voix", de: 5, zero: "cousues" },
-    craint: ["nom"], faiblesse: "Un nom écrit à la main : un personnage, un lieu, un univers. Une voix qui parle malgré la peine.",
-    arrive: [{ who: "ines", say: "*Le fil passe entre ses lèvres. Elle arrache le point.* Il coud les voix pour qu'on n'ait plus mal. Parle. Dis qui tu es. Écris un nom." },
-      { who: "ines", say: "*Elle regarde le point de couture longtemps.* … Écris. Vite." },
-      { who: "ines", say: "Ce point-là… on me l'a appris. *Elle se tait.* Écris." }],
+    craint: TOUT, faiblesse: "Créer ce qui dit qui tu es, malgré la peine. Ton art, au choix.",
+    arrive: [{ who: "ines", say: "*Le fil passe entre ses lèvres. Elle arrache le point.* Il coud les voix pour qu'on n'ait plus mal. Dis qui tu es. Comme tu veux, mais dis-le." },
+      { who: "ines", say: "*Elle regarde le point de couture longtemps.* … Crée. Vite." },
+      { who: "ines", say: "Ce point-là… on me l'a appris. *Elle se tait.* Dis qui tu es." }],
     parle: ["*Il ne dit rien. Il coud. Un fil gris passe d'une bouche à l'autre : plus de mots, plus de mal.*", "*Il pose une aiguille sur ta table. Puis il attend.*", "*Il tourne la page par le coin. Comme quelqu'un que tu connais.*"],
     pique: "*Il lâche son aiguille. Le fil se tend, puis casse.*",
     repousse: [{ who: "ines", say: "*Il t'a regardé longtemps, puis il est parti.* … J'ai cru que je ne parlerais plus jamais." },
       { who: "ines", say: "Il est reparti avec son aiguille. Le thé est froid. Je m'en fiche." },
       { who: "ines", say: "Il a tourné la page par le coin. *un temps* Pas maintenant." }] },
-  // Blanc-Seing : la peur de n'être personne. La plus douce, la plus effrayante. Elle t'appelle par ton nom, prend ta signature,
-  // et ne part jamais vaincue : « À bientôt. »
+  // Blanc-Seing : pour elle, un nom est une condamnation. Ce qui dépasse finit visé : les rivalités, puis la ruine (elle a vu le Grand Noir).
+  // Elle croit à l'uniformité, pas à l'identité : elle rend tout pareil pour protéger. La plus douce, la pire. Elle ne part jamais vaincue : « À bientôt. »
+  // Sa faille : deux façons différentes, côte à côte, sans guerre. Rei ne sait pas que c'est sa mère, mais sa voix la trouble.
   { id: "sans_signature", ennemi: "sans_signature", miroir: "rei", elle: true, lieu: "Toute la Station",
     quand: { jourDuMois: [1], dates: ["12-31"] }, horaire: "le premier de chaque mois et le 31 décembre, toute la journée",
     besoin: (m) => fini(m, "sans_couleur"),
-    prend: { lab: "Ta signature", de: 100, f: (x) => x + " %" },
-    craint: ["image", "oeuvre"], faiblesse: "Un dessin signé, une œuvre enregistrée : un nom signé lui rend un souvenir au lieu de lui en prendre un.",
-    arrive: [{ who: "rei", say: "*La voix de Rei tremble.* Elle efface ton nom. Crée ce que tu veux, et signe. S'il te plaît." },
-      { who: "rei", say: "Elle fredonne. Pourquoi elle fredonne ? Signe. Vite." },
-      { who: "rei", say: "Elle a dit « Rei ». Comme si… *Elle se tait.* Signe." }],
-    parle: ["Bonsoir, {nom}. Si ton nom n'est plus sur ce que tu fais, personne ne pourra rien te reprocher. Personne ne saura que c'est toi. Viens avec nous.", "Tu as fini quelque chose, dimanche. C'est beau. Personne ne saura que c'est toi. *Elle fredonne.*", "Rei. *Elle le dit tout doucement, comme un mot qu'on goûte.* Rei dessine encore, la nuit ?"],
-    pique: "*Elle s'approche du dessin. Elle le regarde comme on regarde une photo.* Un nom… J'en avais un, moi aussi.",
+    prend: { lab: "Tes œuvres différentes", reel: "oeuvres", de: 8, zero: "toutes pareilles" },
+    craint: TOUT, faiblesse: "Créer quelque chose qui ne ressemble qu'à toi. Ton art, au choix : elle ne sait pas quoi faire d'une différence qui ne fait la guerre à personne.",
+    arrive: [{ who: "rei", say: "*La voix de Rei tremble.* Elle rend tout pareil. Crée. Comme tu veux. Mais quelque chose qui ne ressemble qu'à toi." },
+      { who: "rei", say: "Elle fredonne. Je connais cet air… Non. Crée, toi. Un truc que personne d'autre aurait fait." },
+      { who: "rei", say: "Elle a dit « Rei ». Et sa voix… *Elle se tait.* Crée. À ta façon." }],
+    parle: ["Bonsoir, {nom}. Tes œuvres ne ressemblent à aucune autre. On les remarque. Un jour, quelqu'un te le reprochera. Je les rends pareilles : personne ne fait la guerre à ce qui ressemble à tout le monde.",
+      "Tu sais d'où viennent les guerres ? De ceux qui veulent être quelqu'un. Un nom, c'est une cible. *Elle fredonne.* Viens avec nous. Plus jamais seul, plus jamais visé.",
+      "Rei. *Elle le dit tout doucement, comme un mot qu'on goûte.* Rei bricole encore, la nuit ? Ses machines ne ressemblent à aucune autre. C'est dangereux, ma petite."],
+    pique: "*Elle regarde ta création longtemps.* Deux façons… côte à côte… et personne ne se bat ?",
     repousse: [{ who: "rei", say: "Elle n'est pas partie. Elle attend. *Elle renifle.* Je fais du café. Reste un peu, d'accord ?" },
-      { who: "rei", say: "Elle a dit « à bientôt ». Elle le dit toujours. *un temps* Reste un peu." },
-      { who: "rei", say: "*un long silence* Elle a souri, sous le voile. Je crois. Reste, s'il te plaît." }] },
+      { who: "rei", say: "Elle a dit « à bientôt ». Elle le dit toujours. *un temps* Et elle fredonnait. Ça me serre, là. Reste un peu." },
+      { who: "rei", say: "*un long silence* Sa voix… ça m'a fait comme quand on rentre à la maison. C'est bête. Reste, s'il te plaît." }] },
 ];
 // ses derniers mots, quand on l'a repoussé (dans la bulle de l'Effaceur, avant la fille)
 export const DERNIER = {
@@ -130,7 +137,7 @@ export const DERNIER = {
   chapeau: "Ce n'est pas une preuve. C'est un début. Je reviendrai te demander.",
   petit_gris: "C'est… pour moi ? … Alors je rallume.",
   relieur: "*Il te regarde. Longtemps. Puis il s'en va.*",
-  sans_signature: "À bientôt, {nom}.",
+  sans_signature: "Encore une différence… Tu vas souffrir, tu sais. … À bientôt, {nom}.",
 };
 
 // l'heure dans la fenêtre ? (h: [a, b[ ; si b < a, la fenêtre passe minuit)

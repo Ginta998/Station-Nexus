@@ -1,0 +1,129 @@
+/* Les documents de la tour, à la Nexus. Écran : sombre. PDF (body.nx-impr) : papier, couverture noire, rouge cachet. */
+.dn{--dn-bg:#0c0d10;--dn-tx:#e9e4da;--dn-tx2:#a8a39a;--dn-ac:#e5432d;--dn-ln:#ffffff1a;--dn-cart:#14161b;
+  position:relative;max-width:860px;background:var(--dn-bg);color:var(--dn-tx);border:1px solid var(--dn-ln);font:400 15px/1.7 Inter,system-ui,sans-serif;
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+.dn+.dn{margin-top:28px}
+.dn-couv{position:relative;padding:34px 36px 26px;background:linear-gradient(135deg,#121318,#0a0a0c 60%),#0a0a0c;border-bottom:1px solid var(--dn-ln);overflow:hidden}
+.dn-couv::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+.dn-cr{position:absolute;width:16px;height:16px;border:2px solid var(--dn-ac);z-index:1}
+.dn-cr.a{left:12px;top:12px;border-width:2px 0 0 2px}.dn-cr.b{right:12px;top:12px;border-width:2px 2px 0 0}.dn-cr.c{left:12px;bottom:12px;border-width:0 0 2px 2px}.dn-cr.d{right:12px;bottom:12px;border-width:0 2px 2px 0}
+.dn-sur{display:flex;justify-content:space-between;gap:12px;font:700 10px/1.4 "JetBrains Mono",monospace;letter-spacing:.22em;color:var(--dn-ac)}
+.dn-no{color:var(--dn-tx2);white-space:nowrap}
+.dn h1{margin:18px 0 22px;font:700 clamp(30px,5.2vw,56px)/.98 "Chakra Petch","Bebas Neue",sans-serif;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;color:#fff}
+.dn-meta{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 26px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--dn-tx)}
+.dn-meta span{display:flex;flex-direction:column;gap:3px}.dn-meta small{font-size:9px;letter-spacing:.24em;color:var(--dn-tx2)}
+.dn-cb{width:150px;height:26px;margin-left:auto;fill:var(--dn-tx)}
+.dn-grad{position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,var(--dn-tx2) 0 1px,transparent 1px 10px);opacity:.35}
+.dn-corps{padding:10px 36px 40px;counter-reset:dnh}
+.dn-corps>p:first-child{font-size:17px;color:var(--dn-tx)}
+.dn-corps h2,.dn-corps h3{counter-increment:dnh;position:relative;margin:38px 0 14px;padding-top:16px;border-top:1px solid var(--dn-ln);font:700 clamp(19px,2.6vw,25px)/1.15 "Chakra Petch","Bebas Neue",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#fff;break-after:avoid}
+.dn-corps h2::before,.dn-corps h3::before{content:counter(dnh,decimal-leading-zero);display:block;margin-bottom:6px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.24em;color:var(--dn-ac)}
+.dn-corps h4,.dn-corps h5{margin:22px 0 8px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--dn-ac);break-after:avoid}
+.dn-corps p,.dn-corps li{color:var(--dn-tx2)}.dn-corps b{color:var(--dn-tx);font-weight:600}.dn-corps em{color:var(--dn-tx)}
+.dn-corps ul,.dn-corps ol{padding-left:0;list-style:none;margin:10px 0 16px}
+.dn-corps li{position:relative;padding:3px 0 3px 22px}
+.dn-corps ul>li::before{content:"";position:absolute;left:4px;top:.85em;width:8px;height:8px;background:var(--dn-ac);clip-path:polygon(0 0,100% 50%,0 100%)}
+.dn-corps ol{counter-reset:dnol}.dn-corps ol>li{counter-increment:dnol}
+.dn-corps ol>li::before{content:counter(dnol);position:absolute;left:0;top:4px;font:700 11px "JetBrains Mono",monospace;color:var(--dn-ac)}
+.dn-corps code{font:500 .86em "JetBrains Mono",monospace;padding:1px 5px;background:var(--dn-cart);border:1px solid var(--dn-ln)}
+.dn-corps pre{padding:14px;background:var(--dn-cart);border:1px solid var(--dn-ln);font:12px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;break-inside:avoid}
+.dn-corps blockquote{position:relative;margin:18px 0;padding:14px 18px 14px 22px;background:var(--dn-cart);border-left:3px solid var(--dn-ac);color:var(--dn-tx);font-style:italic;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.dn-corps hr{border:0;height:8px;margin:26px 0;background:repeating-linear-gradient(90deg,var(--dn-tx2) 0 1px,transparent 1px 10px);opacity:.35}
+.dn-tab{overflow-x:auto;margin:14px 0 20px;break-inside:avoid}
+.dn-tab table{width:100%;border-collapse:collapse;font-size:13.5px}
+.dn-tab th{padding:8px 10px;text-align:left;font:700 10px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--dn-ac);border-bottom:2px solid var(--dn-ac)}
+.dn-tab td{padding:8px 10px;border-bottom:1px solid var(--dn-ln);color:var(--dn-tx2);vertical-align:top}
+.dn-tab tr:nth-child(even) td{background:#ffffff05}
+.dn-pied{display:flex;justify-content:space-between;gap:12px;padding:12px 36px;border-top:1px solid var(--dn-ln);font:700 9px "JetBrains Mono",monospace;letter-spacing:.22em;color:var(--dn-tx2);text-transform:uppercase}
+.dn-pied span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn-toc{list-style:none;margin:0;padding:18px 36px 34px}
+.dn-toc li{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--dn-ln)}
+.dn-toc span{color:var(--dn-ac);font-size:11px}.dn-toc b{font-weight:600}.dn-toc em{font:700 9px "JetBrains Mono",monospace;letter-spacing:.2em;font-style:normal;color:var(--dn-tx2)}
+@media (max-width:640px){.dn-couv{padding:28px 20px 22px}.dn-corps{padding:6px 20px 30px}.dn-pied{padding:10px 20px}.dn-cb{margin-left:0}.dn-toc{padding:14px 20px 26px}}
+
+/* ===== la planche de la direction artistique ===== */
+.dn-da{padding:6px 36px 30px}
+.dn-da-h{display:flex;align-items:center;gap:12px;margin:34px 0 12px;padding-top:16px;border-top:1px solid var(--dn-ln);font:700 clamp(19px,2.6vw,25px) "Chakra Petch","Bebas Neue",sans-serif;text-transform:uppercase;color:#fff;break-after:avoid}
+.dn-da-h span{display:grid;place-items:center;width:28px;height:28px;background:var(--dn-ac);color:#0a0a0c;font:700 14px "JetBrains Mono",monospace;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.dn-da-p{color:var(--dn-tx2);margin:0 0 14px}.dn-da-p.regle{margin-top:14px;font:700 11px/1.6 "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--dn-ac)}
+.da-pal{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;break-inside:avoid}
+.da-sw{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.da-sw i{height:64px;border:1px solid var(--dn-ln);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);margin-bottom:6px}
+.da-sw b{color:var(--dn-tx);font-weight:600}.da-sw code{font:11px "JetBrains Mono",monospace;color:var(--dn-tx2)}.da-sw small{color:var(--dn-tx2);font-size:11px}
+.da-typo{padding:20px;background:var(--dn-cart);border:1px solid var(--dn-ln);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);break-inside:avoid}
+.da-t1{font:700 clamp(36px,7vw,64px)/.95 "Chakra Petch","Bebas Neue",sans-serif;color:#fff;letter-spacing:.01em}
+.da-t2{margin-top:10px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--dn-ac)}
+.da-t3{margin-top:8px;font:700 14px "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--dn-tx)}
+.da-t4{margin:12px 0 0;max-width:60ch;color:var(--dn-tx2)}
+.da-fonts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.da-fonts span{padding:4px 8px;border:1px solid var(--dn-ln);font:600 10px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--dn-tx2)}
+.da-cadres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;break-inside:avoid}
+.da-c{position:relative;min-height:118px;padding:14px;background:var(--dn-cart);border:1px solid #ffffff26;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.da-c small{font:700 9px "JetBrains Mono",monospace;letter-spacing:.22em;color:var(--dn-ac)}.da-c b{font:700 15px "Chakra Petch",sans-serif;text-transform:uppercase;color:#fff}
+.da-c.c1{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+.da-c.c2{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.da-c.c3{background:transparent;border-color:transparent}
+.da-c .k{position:absolute;width:16px;height:16px;border:2px solid #fff}.da-c .k.a{left:0;top:0;border-width:2px 0 0 2px}.da-c .k.b{right:0;top:0;border-width:2px 2px 0 0}.da-c .k.c{left:0;bottom:0;border-width:0 0 2px 2px}.da-c .k.d{right:0;bottom:0;border-width:0 2px 2px 0}
+.da-c.c4 svg{position:absolute;inset:10px 10px 26px;width:calc(100% - 20px);height:calc(100% - 36px);fill:none;stroke:var(--dn-ac);stroke-width:1.6}
+.da-c .gr{position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,var(--dn-tx) 0 1px,transparent 1px 8px);opacity:.5;mask:linear-gradient(#000 50%,transparent)}
+.da-c .px{display:flex;gap:4px;margin-top:6px}.da-c .px i{width:10px;height:10px;border:1px solid var(--dn-tx2)}.da-c .px i.on{background:#b6ff3b;border-color:#b6ff3b}
+.da-c .blk{display:flex;gap:6px;margin:4px 0 6px}.da-c .blk span{display:flex;flex-direction:column;padding:4px 7px;border:1px solid #ffffff33;font:700 8px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--dn-tx2)}.da-c .blk b{font:700 15px "JetBrains Mono",monospace;color:#fff}
+.da-c .dn-cb{width:100%;margin:0}
+.da-obj{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.da-obj figure{margin:0;break-inside:avoid}.da-obj figcaption{margin-top:8px;font-size:12px;line-height:1.5;color:var(--dn-tx2)}.da-obj figcaption b{color:var(--dn-tx)}
+.da-obj figure>div{position:relative;aspect-ratio:3/4;overflow:hidden}
+.o-lettre{padding:18px;background:#0b0b0d;border:1px solid #b9bcc455;color:#e9e4da;display:flex;flex-direction:column;justify-content:center;gap:6px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.o-lettre .fil{position:absolute;left:-10%;right:-10%;top:12%;font:700 9px "JetBrains Mono",monospace;letter-spacing:.3em;color:#b9bcc4;opacity:.22;white-space:nowrap;transform:rotate(-8deg)}
+.o-lettre small{font:700 8px "JetBrains Mono",monospace;letter-spacing:.24em;color:#b9bcc4}.o-lettre b{font:italic 600 30px "Cormorant Garamond",serif}.o-lettre p{margin:0;font-size:11px;color:#a8a39a}
+.o-lettre .sceau{position:absolute;right:16px;bottom:16px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 18px "Cormorant Garamond",serif;font-style:normal;color:#ffd9cf;background:radial-gradient(circle at 35% 30%,#ff7a5c,#b8221a 60%,#7d120d);box-shadow:0 0 0 4px #b8221a55}
+.o-ticket{aspect-ratio:3/4;display:grid;grid-template-columns:1fr 56px;background:#f2ead6;color:#1d1a15;font-family:"JetBrains Mono",monospace}
+.o-ticket .tl{padding:16px 14px;display:flex;flex-direction:column;gap:6px;border-right:2px dashed #1d1a1555}
+.o-ticket small{font-size:8px;letter-spacing:.2em;font-weight:700;color:#e5432d}.o-ticket b{font:700 22px/1 "Chakra Petch",sans-serif;text-transform:uppercase}.o-ticket span{font-size:10px;letter-spacing:.1em}
+.o-ticket .dn-cb{width:100%;height:20px;margin-top:auto;fill:#1d1a15}
+.o-ticket .tr{display:flex;flex-direction:column;align-items:center;justify-content:center;writing-mode:vertical-rl;gap:6px;font-size:10px}.o-ticket .tr b{font-size:20px}
+.o-fiche{padding:12px;background:#e9e4da;color:#1d1a15;font-family:"JetBrains Mono",monospace;font-size:10px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.o-fiche .hd{display:flex;justify-content:space-between;padding-bottom:6px;margin-bottom:8px;border-bottom:2px solid #1d1a15}.o-fiche .hd b{font:700 16px "Chakra Petch",sans-serif;letter-spacing:.12em}
+.o-fiche .rw{display:flex;flex-direction:column;padding:4px 0;border-bottom:1px solid #1d1a1533}.o-fiche small{font-size:7px;letter-spacing:.24em;color:#6b6457}.o-fiche .ok{color:#1d8a4a;font-weight:700}
+.o-fiche .ph{position:absolute;right:12px;top:44px;width:34%;aspect-ratio:3/4;background:repeating-linear-gradient(45deg,#1d1a1522 0 4px,transparent 4px 8px);border:1px solid #1d1a1566}
+.o-affiche{padding:16px;background:#e5432d;color:#0a0a0c;display:flex;flex-direction:column;justify-content:flex-end}
+.o-affiche .kj{position:absolute;right:-6%;top:-6%;font:900 150px/1 serif;color:#0a0a0c;opacity:.85}
+.o-affiche small{font:700 8px "JetBrains Mono",monospace;letter-spacing:.22em}.o-affiche b{font:400 54px/.86 "Bebas Neue","Anton",sans-serif}
+.o-affiche .bd{height:16px;margin:8px 0;background:repeating-linear-gradient(90deg,#0a0a0c 0 10px,transparent 10px 16px)}.o-affiche .cr{font:700 8px "JetBrains Mono",monospace;letter-spacing:.2em}
+.o-carte{padding:10px;background:linear-gradient(160deg,#1c1030,#0a0a0c);border:2px solid #ff3d8b;color:#fff;display:flex;flex-direction:column;gap:6px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.o-carte .hd{display:flex;justify-content:space-between;font:700 9px "JetBrains Mono",monospace;letter-spacing:.2em;color:#ff3d8b}.o-carte .hd b{color:#fff}
+.o-carte .im{flex:1;background:repeating-linear-gradient(0deg,#ff3d8b22 0 2px,transparent 2px 5px),radial-gradient(circle at 50% 40%,#ff3d8b55,transparent 60%);border:1px solid #ff3d8b55}
+.o-carte .nm{font:700 18px "Chakra Petch",sans-serif;text-transform:uppercase}
+.o-carte .st{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.o-carte .st span{display:flex;flex-direction:column;align-items:center;padding:3px;border:1px solid #ffffff33;font:700 7px "JetBrains Mono",monospace;letter-spacing:.14em;color:#ffffffaa}.o-carte .st b{font-size:14px;color:#fff}
+.o-hud{padding:12px;background:#07110c;border:1px solid #b6ff3b66;color:#b6ff3b;font-family:"JetBrains Mono",monospace;display:flex;flex-direction:column;gap:8px}
+.o-hud .hd{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.2em}.o-hud .gauge{height:8px;border:1px solid #b6ff3b66}.o-hud .gauge i{display:block;height:100%;background:#b6ff3b}
+.o-hud .glyph{margin-top:auto;font:700 56px/1 "Chakra Petch",sans-serif;letter-spacing:-.02em}.o-hud svg{width:100%;height:40px;fill:none;stroke:#b6ff3b;stroke-width:1.5}
+.da-mat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;break-inside:avoid}
+.da-mat>div{position:relative;height:110px;display:flex;align-items:flex-end;padding:10px;font:700 9px "JetBrains Mono",monospace;letter-spacing:.2em}
+.m-grain{background:#1a1a1d;color:#e9e4da}.m-grain::before{content:"";position:absolute;inset:0;opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E")}
+.m-grain small{position:relative}.m-papier{background:#f2ead6;color:#6b6457}
+.m-argent{background:#0b0b0d;color:#b9bcc4;overflow:hidden}.m-argent::before{content:"NEXUS NEXUS NEXUS NEXUS NEXUS NEXUS NEXUS NEXUS NEXUS NEXUS NEXUS NEXUS";position:absolute;inset:-20%;font:700 14px/1.8 "JetBrains Mono",monospace;letter-spacing:.3em;color:#b9bcc4;opacity:.16;transform:rotate(-12deg);word-break:break-all}
+.m-argent small{position:relative}
+@media (max-width:640px){.dn-da{padding:6px 20px 24px}.da-pal{grid-template-columns:repeat(2,1fr)}.da-cadres,.da-obj,.da-mat{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== le PDF : seule la copie posée dans <body> s'imprime, sur papier ===== */
+.nx-print{display:none}
+@media print{
+  @page{size:A4;margin:14mm 13mm 16mm}
+  body.nx-impr>*:not(.nx-print){display:none!important}
+  body.nx-impr{background:#fff!important}
+  body.nx-impr .nx-print{display:block;color:#111}
+  .nx-print .dn{--dn-bg:#fff;--dn-tx:#141414;--dn-tx2:#4a4a4a;--dn-ln:#00000022;--dn-cart:#f5f2ec;max-width:none;border:0;clip-path:none;font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .nx-print .dn+.dn{margin-top:0;break-before:page}
+  .nx-print .dn-couv{--dn-tx:#f2ede4;--dn-tx2:#a8a39a;background:#0a0a0c;color:#f2ede4;padding:16mm 12mm 10mm;margin-bottom:6mm;clip-path:polygon(0 0,calc(100% - 9mm) 0,100% 9mm,100% 100%,0 100%)}
+  .nx-print .dn-couv h1{color:#fff;font-size:30pt}
+  .nx-print .dn-corps{padding:0 2mm}.nx-print .dn-da{padding:0 2mm}
+  .nx-print .dn-corps h2,.nx-print .dn-corps h3,.nx-print .dn-da-h{color:#0a0a0c;font-size:15pt}
+  .nx-print .dn-corps h2::before,.nx-print .dn-corps h3::before{color:#e5432d}
+  .nx-print .dn-corps>p:first-child{font-size:11.5pt}
+  .nx-print .dn-corps blockquote{clip-path:none}
+  .nx-print .dn-pied{padding:4mm 2mm 0;color:#888}
+  .nx-print .dn-tab tr,.nx-print li,.nx-print figure{break-inside:avoid}
+  .nx-print .da-c,.nx-print .da-typo{--dn-tx:#f2ede4;--dn-tx2:#a8a39a;background:#14161b}
+  .nx-print .dn-da-p{color:#4a4a4a}
+  .nx-print .dn-toc{padding:4mm 2mm}
+}
+.tf-vues .tf-pdf{margin-left:auto;border-color:#e5432d!important;color:#e5432d!important}

@@ -6,6 +6,8 @@ import { api } from "@/lib/api";
 import { useAtelier } from "@/lib/atelier";
 import { BOUSSOLE } from "@/data/vision";
 import VisionView from "@/components/atelier/VisionView";
+import { md, titreDe, DocNexus, BoutonPDF, Sommaire, PlancheDA } from "@/components/tour/DocNexus";
+import data from "@/data/changelog.json";
 
 /* Tour › Vision : le cap de Station Nexus, au même endroit que tout le reste (réservé à l'admin).
    Trois volets : la Boussole et ce qu'on a découvert ; les pistes (l'ancienne page Vision de l'Atelier) ;
@@ -22,38 +24,22 @@ const DECOUVERTES = [
 ];
 const FAMILLES = [["vision", "La vision"], ["recit", "Le récit"], ["outils", "Les outils"], ["essais", "Les essais"]];
 
-// Un petit lecteur de Markdown (titres, listes, tableaux, gras, italique, code) : le texte est échappé d'abord
-const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const inl = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(«])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
-function md(src) {
-  const L = String(src || "").replace(/\r/g, "").split("\n"); const out = []; let i = 0;
-  const cells = (l) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, "|").trim());
-  while (i < L.length) {
-    const l = L[i];
-    if (/^```/.test(l)) { const b = []; i += 1; while (i < L.length && !/^```/.test(L[i])) { b.push(L[i]); i += 1; } i += 1; out.push(`<pre>${esc(b.join("\n"))}</pre>`); continue; }
-    const h = l.match(/^(#{1,4})\s+(.*)/); if (h) { const n = Math.min(h[1].length + 1, 5); out.push(`<h${n}>${inl(h[2])}</h${n}>`); i += 1; continue; }
-    if (/^\s*\|/.test(l) && i + 1 < L.length && /^\s*\|?\s*:?-{3}/.test(L[i + 1])) {
-      const head = cells(l); i += 2; const rows = [];
-      while (i < L.length && /^\s*\|/.test(L[i])) { rows.push(cells(L[i])); i += 1; }
-      out.push(`<div class="tvi-tab"><table><thead><tr>${head.map((c) => `<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`); continue;
-    }
-    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
-      const ol = /^\s*\d+\./.test(l); const items = [];
-      while (i < L.length && (/^\s*([-*]|\d+\.)\s+/.test(L[i]) || (/^\s{2,}\S/.test(L[i]) && items.length))) {
-        if (/^\s*([-*]|\d+\.)\s+/.test(L[i]) && !/^\s{2,}/.test(L[i])) items.push(L[i].replace(/^\s*([-*]|\d+\.)\s+/, ""));
-        else items[items.length - 1] += (/^\s+([-*]|\d+\.)\s+/.test(L[i]) ? "\n• " : " ") + L[i].trim().replace(/^([-*]|\d+\.)\s+/, "");
-        i += 1;
-      }
-      out.push(`<${ol ? "ol" : "ul"}>${items.map((x) => `<li>${inl(x).replace(/\n/g, "<br>")}</li>`).join("")}</${ol ? "ol" : "ul"}>`); continue;
-    }
-    if (/^>\s?/.test(l)) { out.push(`<blockquote>${inl(l.replace(/^>\s?/, ""))}</blockquote>`); i += 1; continue; }
-    if (/^---+\s*$/.test(l)) { out.push("<hr>"); i += 1; continue; }
-    if (!l.trim()) { i += 1; continue; }
-    const p = [l]; i += 1;
-    while (i < L.length && L[i].trim() && !/^(#{1,4}\s|```|\s*\||\s*([-*]|\d+\.)\s|>)/.test(L[i])) { p.push(L[i]); i += 1; }
-    out.push(`<p>${inl(p.join(" "))}</p>`);
-  }
-  return out.join("");
+// la Boussole, en document (pour le PDF)
+function BoussoleDoc({ num = 0 }) {
+  const B = BOUSSOLE;
+  return (
+    <DocNexus titre="La Boussole" date="à relire avant chaque chantier" famille="boussole" num={num} version={data.version}>
+      <p>Station Nexus est une marketplace où chaque créateur possède sa propre Station. Une Station n'est pas une simple page de profil, ni un Linktree plus joli : c'est un espace entièrement dédié à son univers.</p>
+      <blockquote>{B.phrase}</blockquote>
+      <h2>Les piliers</h2>
+      <ul>{B.piliers.map(([t, x]) => <li key={t}><b>{t}.</b> {x}</li>)}</ul>
+      <h2>Le test</h2><p>{B.test}</p>
+      <h2>Ce qu'on ne fait pas</h2><ul>{B.pas.map((x) => <li key={x}>{x}</li>)}</ul>
+      <h2>Ce qu'on a découvert en construisant</h2>
+      {DECOUVERTES.map(([t, x, s]) => <div key={t}><h4>{t}</h4><p>{x}</p><p><b>→</b> {s}</p></div>)}
+      <h2>La niche et le verrou</h2><p><b>La niche.</b> {B.niche}</p><p><b>Le verrou.</b> {B.verrou}</p>
+    </DocNexus>
+  );
 }
 
 function Boussole() {
@@ -77,6 +63,7 @@ function Boussole() {
       </div>
       <h3 className="tc-h">La niche et le verrou</h3>
       <div className="tvi-2"><div className="tc-card"><p><b>La niche.</b> {B.niche}</p></div><div className="tc-card"><p><b>Le verrou.</b> {B.verrou}</p></div></div>
+      <div className="tvi-acts"><BoutonPDF nom="Station Nexus — La Boussole" rendre={() => <BoussoleDoc />} testid="tvi-boussole-pdf" /></div>
     </>
   );
 }
@@ -85,7 +72,9 @@ function Documents() {
   const { data: docs = [], refetch, isLoading, isError } = useQuery({ queryKey: ["vision-docs"], queryFn: () => api.get("/admin/vision/docs").then((r) => r.data) });
   const [cur, setCur] = useState("backlog"); const [q, setQ] = useState(""); const [edit, setEdit] = useState(null);
   const doc = docs.find((d) => d.id === cur) || docs[0];
-  const html = useMemo(() => (doc ? md(doc.texte) : ""), [doc]);
+  const html = useMemo(() => (doc ? md(doc.texte, { sansTitre: true }) : ""), [doc]);
+  const numDe = (d) => docs.findIndex((x) => x.id === d.id) + 1;
+  const page = (d) => { const t = titreDe(d.texte, d.titre); return <DocNexus key={d.id} titre={t.titre} date={t.date} famille={d.famille} num={numDe(d)} html={md(d.texte, { sansTitre: true })} avant={d.id === "direction-visuelle" ? <PlancheDA /> : null} />; };
   const vus = q.trim() ? docs.filter((d) => (d.titre + " " + d.texte).toLowerCase().includes(q.trim().toLowerCase())) : docs;
   const enregistrer = async () => { try { await api.put(`/admin/vision/docs/${doc.id}`, { texte: edit }); toast.success("Document enregistré"); setEdit(null); refetch(); } catch (e) { toast.error(e?.response?.data?.detail || "Enregistrement impossible"); } };
   const revenir = async () => { try { await api.delete(`/admin/vision/docs/${doc.id}`); toast.success("Retour au texte d'origine"); refetch(); } catch (_) { toast.error("Impossible"); } };
@@ -100,14 +89,16 @@ function Documents() {
             {L.map((d) => <button key={d.id} className={d.id === doc?.id ? "on" : ""} onClick={() => { setCur(d.id); setEdit(null); }} data-testid={`tvi-doc-${d.id}`}>{d.titre}{d.modifie && <i title="Retouché dans la tour">●</i>}</button>)}
           </div>) : null; })}
         <p className="tvi-note">{docs.length} documents, copiés du projet. Une retouche faite ici passe devant le texte d'origine.</p>
+        <BoutonPDF nom="Station Nexus — le dossier" label="Tout le dossier en PDF" rendre={() => <><Sommaire items={docs.map((d) => ({ id: d.id, titre: titreDe(d.texte, d.titre).titre, famille: d.famille }))} />{docs.map(page)}</>} testid="tvi-dossier-pdf" />
       </aside>
       <article className="tvi-doc">
         <div className="tvi-acts">
           {edit === null ? <button className="tc-btn" onClick={() => setEdit(doc.texte)} data-testid="tvi-modifier">Modifier</button>
             : <><button className="tc-btn pri" onClick={enregistrer} data-testid="tvi-enregistrer">Enregistrer</button><button className="tc-btn" onClick={() => setEdit(null)}>Annuler</button></>}
           {doc.modifie && edit === null && <button className="tc-btn" onClick={revenir}>Revenir au texte d'origine</button>}
+          {edit === null && <BoutonPDF nom={"Station Nexus — " + titreDe(doc.texte, doc.titre).titre} rendre={() => page(doc)} testid="tvi-pdf" />}
         </div>
-        {edit === null ? <div className="tvi-md" dangerouslySetInnerHTML={{ __html: html }} />
+        {edit === null ? (() => { const t = titreDe(doc.texte, doc.titre); return <DocNexus titre={t.titre} date={t.date} famille={doc.famille} num={numDe(doc)} html={html} avant={doc.id === "direction-visuelle" ? <PlancheDA /> : null} />; })()
           : <textarea className="tvi-ed" value={edit} onChange={(e) => setEdit(e.target.value)} spellCheck aria-label="Texte du document (Markdown)" />}
       </article>
     </div>

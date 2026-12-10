@@ -5,6 +5,7 @@ import Dialogue from "@/components/equipe/Dialogue";
 import Visage from "@/components/equipe/Visage";
 import DevLogView from "@/components/atelier/DevLogView";
 import { useAtelier } from "@/lib/atelier";
+import { DocNexus, BoutonPDF } from "@/components/tour/DocNexus";
 
 /* Tour de contrôle › Dev (autrefois la page Dev de l'Atelier, qui a déménagé ici : la tour, ce sont les paramètres ultimes).
    Comment la Station marche, expliqué par Rei (l'ingénieure de bord), les patch notes, le backlog et la carte.
@@ -24,7 +25,18 @@ function script() {
   });
   return { id: "rei_guide", start: () => "bonjour", nodes };
 }
-const VUES = [["guide", "Fonctionnement"], ["patch", "Patch notes"], ["backlog", "Backlog"], ["carte", "Carte"]];
+const VUES = [["guide", "Fonctionnement"], ["doc", "En document"], ["patch", "Patch notes"], ["backlog", "Backlog"], ["carte", "Carte"]];
+// le guide, mis en page comme les documents de la tour (à l'écran et en PDF)
+function GuideDoc() {
+  return (
+    <DocNexus titre="Comment la Station tourne" date={guide.updated.split("-").reverse().join(".")} famille="dev" num={0} version={data.version}>
+      <p>Rei, l'ingénieure de bord, explique la machine : qui fait quoi, où sont les choses, comment une idée devient une version en ligne, et quoi faire quand ça coince.</p>
+      {guide.sections.map((sec) => <section key={sec.title}><h2>{sec.title}</h2>{sec.rows.map(([h, t]) => <div key={h}><h4>{h}</h4><p>{t}</p></div>)}</section>)}
+      <h2>Les dernières versions</h2>
+      {(data.patches || []).slice(0, 5).map((p) => <div key={p.v}><h4>{p.v} · {p.title} · {p.date}</h4><ul>{Object.values(p.groups || {}).flat().map((x, i) => <li key={i}>{x}</li>)}</ul></div>)}
+    </DocNexus>
+  );
+}
 export default function TourFonctionnement() {
   const at = useAtelier(); const [vue, setVue] = useState("guide"); const [on, setOn] = useState(-1);
   const refs = useRef({}); const s = useMemo(script, []);
@@ -36,10 +48,10 @@ export default function TourFonctionnement() {
         <div><p className="tq-k">// DEV · VERSION {data.version} · GUIDE DU {guide.updated.split("-").reverse().join(".")}</p>
           <h2>Comment la Station tourne</h2>
           <p className="tf-lead">Rei, l'ingénieure de bord, t'explique la machine : qui fait quoi, où sont les choses, comment une idée devient une version en ligne, et quoi faire quand ça coince.</p>
-          <div className="tf-vues">{VUES.map(([k, t]) => <button key={k} className={vue === k ? "on" : ""} onClick={() => setVue(k)}>{t}</button>)}</div></div>
+          <div className="tf-vues">{VUES.map(([k, t]) => <button key={k} className={vue === k ? "on" : ""} onClick={() => setVue(k)}>{t}</button>)}<BoutonPDF nom="Station Nexus — Comment la Station tourne" rendre={() => <GuideDoc />} className="tf-pdf" testid="tf-pdf" /></div></div>
       </div>
       <div className="tc-split">
-        <div>{vue !== "guide" ? <div className="tf-dev"><DevLogView at={at} only={vue} /></div> : (
+        <div>{vue === "doc" ? <GuideDoc /> : vue !== "guide" ? <div className="tf-dev"><DevLogView at={at} only={vue} /></div> : (
           <div className="tf-secs">{guide.sections.map((sec, i) => (
             <article key={sec.title} ref={(el) => { refs.current[i] = el; }} className={"tf-sec" + (on === i ? " on" : "")} onClick={() => setOn(i)}>
               <header><span>{String(i + 1).padStart(2, "0")}</span><b>{sec.title}</b></header>

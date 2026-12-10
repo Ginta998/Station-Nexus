@@ -1,4 +1,4 @@
-# Les Effaceurs — désirs, peurs, failles (refonte, 9 décembre 2026, v3)
+# Les Effaceurs — désirs, peurs, failles (refonte, 10 décembre 2026, v4)
 
 Ce document prime sur les précédents pour le caractère des Effaceurs et la façon de les mettre en scène. Validé par Brichel : « Ils sont tous drivés par des peurs profondes. Ils ont des désirs, une peur profonde, et des failles. »
 
@@ -15,14 +15,14 @@ Ce document prime sur les précédents pour le caractère des Effaceurs et la fa
 - **Ce que je dois faire** : l'artefact s'ouvre en grand, sur place.
 
 ## Créer pour les chasser
-- **À chaque incursion, on crée quelque chose de nouveau** : écrire, dessiner, chanter, une pensée, un poème, n'importe quoi, et le faire vraiment. La zone de création prend presque tout l'écran.
-- On ne dit pas quoi créer. On dit seulement la condition, propre à chaque Effaceur :
+- **À chaque incursion, on crée quelque chose de nouveau**, et **chacun choisit son art** : écrire, dessiner, la voix, montrer (dans la Station : un brouillon, un nom, une œuvre, une image, une lettre). L'artefact s'ouvre sur ce choix, en grand.
+- Les filles ne disent jamais « chante » ou « dessine ». Elles disent seulement la condition, propre à chaque Effaceur :
   - Nemor : **imparfait, montré exprès** ;
   - Vesper : **en prenant ton temps** (jamais de chrono) ;
   - Lazare : **sans attendre sa permission** (ou en lui répondant) ;
   - Petit-Gris : **pour lui, pour qu'il se sente vu** ;
   - Silence : **qui dit qui tu es** ;
-  - Blanc-Seing : **signé de ton nom**.
+  - Blanc-Seing : **qui ne ressemble qu'à toi**.
 
 ## Les fiches
 
@@ -66,11 +66,15 @@ Ce document prime sur les précédents pour le caractère des Effaceurs et la fa
 - **Ce qu'on crée** : quelque chose qui dit qui tu es (ta voix, une lettre, une chanson).
 - **Sa sortie** : il te regarde, longtemps, puis il s'en va. On ne sait pas ce qu'il pense.
 
-### Blanc-Seing — le nom
-- **Désir** : retrouver son nom. Et elle croit que sans nom, on est à l'abri : personne ne sait que c'est toi, personne ne peut te blesser.
-- **Ce qu'elle prend** : ta signature. Compteur : « Ta signature 100 % → 0 ».
-- **Sa voix** : douce ; elle t'appelle par ton prénom. « Viens avec nous. » Elle ne part jamais vaincue : « À bientôt, Brichel. »
-- **Ce qu'on crée** : n'importe quoi, signé de ton nom (un dessin, un poème, ton nom chanté).
+### Blanc-Seing — l'uniformité
+- **Pour elle, un nom est une condamnation.** Ce qui dépasse finit visé : on le jalouse, on le raye. Les différences mènent aux rivalités, puis à la ruine (elle a vu le Grand Noir). Elle croit à l'uniformité, pas à l'identité ni à l'extravagance.
+- **Désir** : que tout se ressemble, pour protéger. « Personne ne fait la guerre à quelqu'un qui ressemble à tout le monde. » C'est elle qui porte l'Œuvre Grise : une seule œuvre, faite par tous, signée par personne.
+- **Peur profonde** : les différences, et ce qu'elles coûtent.
+- **Faille** : deux façons différentes, côte à côte, sans guerre. « Deux façons… et personne ne se bat ? » Et, au fond, quelque chose en elle cherche encore son propre nom.
+- **Ce qu'elle prend** : la différence. Sous tes yeux, tes œuvres deviennent toutes la même, puis grisent. Compteur : « Œuvres différentes » (tes vraies œuvres dans la Station).
+- **Sa voix** : douce, maternelle malgré elle (« ma grande », « ma petite »). « Viens avec nous. Plus jamais seul, plus jamais visé. » Elle ne part jamais vaincue : « À bientôt, Brichel. »
+- **Ce qu'on crée** : quelque chose qui ne ressemble qu'à toi, ton art au choix.
+- **Ses filles** : Rei ne sait pas que c'est sa mère, mais sa voix la trouble (« ça m'a fait comme quand on rentre à la maison »). Sayuri, elle, a compris, et ne finit jamais sa phrase.
 
 ## Les incursions de l'essai (six par Effaceur)
 | Effaceur | 1 | 2 | 3 |
@@ -80,18 +84,18 @@ Ce document prime sur les précédents pour le caractère des Effaceurs et la fa
 | Lazare | **L'interrogatoire** : trois questions | **À deux** : on vote avec Lou, désaccord puis accord ; la plaque rayée | **Prouve-le** : un poème sans attendre sa permission ; « une autre » |
 | Petit-Gris | **Le noir** (vrilles noires) ; son portrait en couleur | **Cache-cache** (les lumières s'éteignent) ; un mot « je t'ai trouvé » | **Elle est où ?** ; une berceuse |
 | Silence | **Le fil** ; ta voix | **La lettre** ; « Je m'appelle Brichel. J'ai peur, parfois. Je crée quand même. » | **Le point** (Inès le reconnaît) ; une chanson |
-| Blanc-Seing | **Bonsoir** ; un dessin signé | **La berceuse** ; un poème signé | **Rei** (elle connaît son nom) ; ton nom chanté |
+| Blanc-Seing | **Bonsoir** : tes œuvres deviennent pareilles | **La berceuse** : « un nom, c'est une cible » | **Rei** : « une seule œuvre, faite par tous » ; Rei est troublée par sa voix |
 
 | Nemor (suite) | **4 · Le scanner** (Rei ; Élise l'appelle à l'oreillette) : un trait qui tremble, exprès | **5 · Le classeur** (Inès) : il range les œuvres pas finies dans des tiroirs ; une page ratée, laissée ouverte | **6 · Même vous** (Sayuri) : « une Station vide, la paix » ; un brouillon montré au monde |
 | Vesper (suite) | **4 · Le calendrier** (Rei) : les jours défilent ; un seul dessin, lentement | **5 · Le métronome** (Élise ; Mina l'appelle) : « quand on s'arrête, ce qui fait peur nous rattrape » ; chanter plus lent que lui | **6 · Les nuits de Sayuri** (radar) : « confiez-moi vos nuits » ; écrire lentement ; « vous êtes bien la fille de… » |
 | Lazare (suite) | **4 · Quatre mains** (Mina) : on vote avec Kaito, « qui a le plus de talent ? » | **5 · Combien d'heures ?** (Inès) : « combien de livres as-tu écrits ? » ; dix lignes sans se relire | **6 · La question retournée** (Élise ; Sayuri l'appelle) : « Et toi, Lazare, de quel droit tu juges ? » ; « Personne ne me l'avait jamais demandé. » |
 | Petit-Gris (suite) | **4 · La craie** (Élise) : « si tu dis que c'est moche, j'efface tout » ; dessiner mal, en couleur, avec lui | **5 · La dame en armure** (Sayuri enlève un gantelet) ; une histoire, avec ta voix | **6 · Pas assez bien** (Rei ; Mina appelle, sa voix se serre) ; lui écrire qu'il est assez bien |
 | Silence (suite) | **4 · L'oreillette** (Inès appelle Rei, il coud sa voix en pleine phrase) ; chanter fort | **5 · L'aiguille** (Mina) : « couds-toi toi-même » ; écrire ce qu'on n'a jamais dit | **6 · La sirène** (Sayuri ; il touche sa plaque de Sentinelle) ; « Ici, c'est chez moi. Et on parle. » |
-| Blanc-Seing (suite) | **4 · La neige** (Élise) : « toi aussi tu as effacé ton nom » ; un dessin signé en grand | **5 · Les étiquettes** (Mina) : « tu ranges comme quelqu'un que j'ai connu » ; la liste de ce qui est à toi, signée | **6 · Ma petite Rei** (Sayuri appelle : « je descends ») ; vos deux noms chantés |
+| Blanc-Seing (suite) | **4 · La neige** (Élise) : sous la neige, tout se ressemble ; « toi aussi tu as effacé ton nom » | **5 · Les étiquettes** (Mina) : une seule étiquette pour tout, plus de disputes | **6 · Ma petite Rei** (Sayuri appelle : « je descends ») : « toutes pareilles, on ne se perdra plus » |
 
 **Les duos à l'oreillette.** Parfois une deuxième fille intervient : elle appelle celle qui est sur place, sa voix grésille dans un petit boîtier radio en bas de l'écran. Elle donne l'idée (Élise souffle à Rei ce que Nemor cherche ; Sayuri souffle à Élise de retourner la question à Lazare), ou elle est en danger (Silence coud la voix d'Inès en pleine phrase). Les filles ne voient plus toujours les mêmes Effaceurs : Mina croise Nemor et Lazare, Sayuri croise sa mère, Rei croise Vesper.
 
-**Les indices semés** (jamais expliqués) : Nemor « le savait, avant » ; Vesper : « vous êtes bien la fille de… » ; Lazare ne regarde jamais personne, et Sayuri le connaît ; Petit-Gris a peur de « celle qui range » (Mina se tait) ; Silence touche la plaque de Sentinelle ; Blanc-Seing : « Ma petite Rei », « ta sœur a peur pour rien ».
+**Les indices semés** (jamais expliqués) : Nemor « le savait, avant » ; Vesper : « vous êtes bien la fille de… » ; Lazare ne regarde jamais personne, et Sayuri le connaît ; Petit-Gris a peur de « celle qui range » (Mina se tait) ; Silence touche la plaque de Sentinelle ; Blanc-Seing : « Ma petite Rei », « ta sœur a peur pour rien », « on ne se perdra plus ».
 
 ## Une vraie incursion, et sa cinématique
 - **Dans la Station**, une incursion dure le temps de créer, sur place : l'arrivée, puis le vrai geste de création, avec l'escalade si on ne réagit pas. Elle se termine quand la création est validée (ou, pour Lazare, quand on lui a répondu dans la bulle).
@@ -109,3 +113,7 @@ Ce document prime sur les précédents pour le caractère des Effaceurs et la fa
 
 ## Les compteurs (1.11.0)
 - Un compteur ne montre que du vrai. Vesper affiche l'heure réelle, qui file trop vite ; Nemor compte tes vraies œuvres visibles. Plus de « crédits » ni de « visiteurs » inventés.
+
+## Dans la Station (1.12.0)
+- Toute création compte contre tous les Effaceurs : chacun choisit son art. Le panneau donne la condition, jamais l'art.
+- Blanc-Seing : son compteur suit tes vraies œuvres (« Tes œuvres différentes ») ; ses répliques, ses débats (« Pourquoi tu veux être quelqu'un ? », « Viens avec nous ») et son entrée dans les bulles suivent l'uniformité.

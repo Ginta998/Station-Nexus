@@ -118,7 +118,7 @@ export default function Incursion() {
     const pop = () => setTimeout(voir, 50); window.addEventListener("popstate", pop); window.addEventListener("nx-incursion", voir);
     return () => { clearInterval(t); window.removeEventListener("popstate", pop); window.removeEventListener("nx-incursion", voir); };
   }, [realAdmin, fin, pathname]);
-  // les gestes : chacun ne craint qu'une sorte de geste ; une sauvegarde automatique toutes les secondes ne compte qu'une fois
+  // les gestes : toute création compte (chacun choisit son art) ; une sauvegarde automatique toutes les secondes ne compte qu'une fois
   useEffect(() => {
     if (!x || fin) return undefined;
     const f = (e) => {

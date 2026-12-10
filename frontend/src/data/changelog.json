@@ -1,6 +1,26 @@
 {
- "version": "1.11.0",
+ "version": "1.12.0",
  "patches": [
+  {
+   "v": "1.12.0",
+   "date": "2026-12-10",
+   "title": "Chacun son art, et des documents à imprimer",
+   "groups": {
+    "Nouveau": [
+     "Tour › Vision : chaque document est mis en page à la Nexus (couverture, numéro de série, code-barres, sections numérotées) et s'exporte en PDF. « Tout le dossier en PDF » réunit tous les documents, avec un sommaire.",
+     "Direction visuelle : une planche montre le langage Nexus (palette, typographie, cadres et repères, la lettre noire, le ticket, la fiche, l'affiche, la carte, l'interface, la matière).",
+     "La Boussole et « Comment la Station tourne » s'exportent aussi en PDF ; le guide a sa vue « En document »."
+    ],
+    "Changé": [
+     "Incursions : toute création compte, contre tous les Effaceurs. Chacun choisit son art (écrire, dessiner, une image, une œuvre, une lettre) ; les filles ne donnent que la condition.",
+     "Blanc-Seing réécrite : pour elle, un nom est une condamnation et la différence mène à la ruine ; elle rend tout pareil pour protéger. On la chasse avec quelque chose qui ne ressemble qu'à soi. Son compteur suit tes vraies œuvres.",
+     "Vision : les documents sur les Effaceurs et sur les liens sont à jour."
+    ],
+    "Sécurité": [
+     "Le PDF se fait dans le navigateur : aucun document ne quitte la tour. Passe d'attaque relancée."
+    ]
+   }
+  },
   {
    "v": "1.11.0",
    "date": "2026-12-10",
