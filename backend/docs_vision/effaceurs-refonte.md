@@ -1,4 +1,4 @@
-# Les Effaceurs — désirs, peurs, failles (refonte, 9 décembre 2026, v2)
+# Les Effaceurs — désirs, peurs, failles (refonte, 9 décembre 2026, v3)
 
 Ce document prime sur les précédents pour le caractère des Effaceurs et la façon de les mettre en scène. Validé par Brichel : « Ils sont tous drivés par des peurs profondes. Ils ont des désirs, une peur profonde, et des failles. »
 
@@ -72,7 +72,7 @@ Ce document prime sur les précédents pour le caractère des Effaceurs et la fa
 - **Sa voix** : douce ; elle t'appelle par ton prénom. « Viens avec nous. » Elle ne part jamais vaincue : « À bientôt, Brichel. »
 - **Ce qu'on crée** : n'importe quoi, signé de ton nom (un dessin, un poème, ton nom chanté).
 
-## Les incursions de l'essai (trois par Effaceur)
+## Les incursions de l'essai (six par Effaceur)
 | Effaceur | 1 | 2 | 3 |
 |---|---|---|---|
 | Nemor | **La gomme** : les œuvres s'effacent au blanc ; un dessin raté, raturé | **Le marbre** : tout se fige en marbre ; un texte qui bouge encore, ratures comprises | **Le vide** : il dit « Élise » ; une chanson fausse |
@@ -81,6 +81,17 @@ Ce document prime sur les précédents pour le caractère des Effaceurs et la fa
 | Petit-Gris | **Le noir** (vrilles noires) ; son portrait en couleur | **Cache-cache** (les lumières s'éteignent) ; un mot « je t'ai trouvé » | **Elle est où ?** ; une berceuse |
 | Silence | **Le fil** ; ta voix | **La lettre** ; « Je m'appelle Brichel. J'ai peur, parfois. Je crée quand même. » | **Le point** (Inès le reconnaît) ; une chanson |
 | Blanc-Seing | **Bonsoir** ; un dessin signé | **La berceuse** ; un poème signé | **Rei** (elle connaît son nom) ; ton nom chanté |
+
+| Nemor (suite) | **4 · Le scanner** (Rei ; Élise l'appelle à l'oreillette) : un trait qui tremble, exprès | **5 · Le classeur** (Inès) : il range les œuvres pas finies dans des tiroirs ; une page ratée, laissée ouverte | **6 · Même vous** (Sayuri) : « une Station vide, la paix » ; un brouillon montré au monde |
+| Vesper (suite) | **4 · Le calendrier** (Rei) : les jours défilent ; un seul dessin, lentement | **5 · Le métronome** (Élise ; Mina l'appelle) : « quand on s'arrête, ce qui fait peur nous rattrape » ; chanter plus lent que lui | **6 · Les nuits de Sayuri** (radar) : « confiez-moi vos nuits » ; écrire lentement ; « vous êtes bien la fille de… » |
+| Lazare (suite) | **4 · Quatre mains** (Mina) : on vote avec Kaito, « qui a le plus de talent ? » | **5 · Combien d'heures ?** (Inès) : « combien de livres as-tu écrits ? » ; dix lignes sans se relire | **6 · La question retournée** (Élise ; Sayuri l'appelle) : « Et toi, Lazare, de quel droit tu juges ? » ; « Personne ne me l'avait jamais demandé. » |
+| Petit-Gris (suite) | **4 · La craie** (Élise) : « si tu dis que c'est moche, j'efface tout » ; dessiner mal, en couleur, avec lui | **5 · La dame en armure** (Sayuri enlève un gantelet) ; une histoire, avec ta voix | **6 · Pas assez bien** (Rei ; Mina appelle, sa voix se serre) ; lui écrire qu'il est assez bien |
+| Silence (suite) | **4 · L'oreillette** (Inès appelle Rei, il coud sa voix en pleine phrase) ; chanter fort | **5 · L'aiguille** (Mina) : « couds-toi toi-même » ; écrire ce qu'on n'a jamais dit | **6 · La sirène** (Sayuri ; il touche sa plaque de Sentinelle) ; « Ici, c'est chez moi. Et on parle. » |
+| Blanc-Seing (suite) | **4 · La neige** (Élise) : « toi aussi tu as effacé ton nom » ; un dessin signé en grand | **5 · Les étiquettes** (Mina) : « tu ranges comme quelqu'un que j'ai connu » ; la liste de ce qui est à toi, signée | **6 · Ma petite Rei** (Sayuri appelle : « je descends ») ; vos deux noms chantés |
+
+**Les duos à l'oreillette.** Parfois une deuxième fille intervient : elle appelle celle qui est sur place, sa voix grésille dans un petit boîtier radio en bas de l'écran. Elle donne l'idée (Élise souffle à Rei ce que Nemor cherche ; Sayuri souffle à Élise de retourner la question à Lazare), ou elle est en danger (Silence coud la voix d'Inès en pleine phrase). Les filles ne voient plus toujours les mêmes Effaceurs : Mina croise Nemor et Lazare, Sayuri croise sa mère, Rei croise Vesper.
+
+**Les indices semés** (jamais expliqués) : Nemor « le savait, avant » ; Vesper : « vous êtes bien la fille de… » ; Lazare ne regarde jamais personne, et Sayuri le connaît ; Petit-Gris a peur de « celle qui range » (Mina se tait) ; Silence touche la plaque de Sentinelle ; Blanc-Seing : « Ma petite Rei », « ta sœur a peur pour rien ».
 
 ## Une vraie incursion, et sa cinématique
 - **Dans la Station**, une incursion dure le temps de créer, sur place : l'arrivée, puis le vrai geste de création, avec l'escalade si on ne réagit pas. Elle se termine quand la création est validée (ou, pour Lazare, quand on lui a répondu dans la bulle).
@@ -95,3 +106,6 @@ Ce document prime sur les précédents pour le caractère des Effaceurs et la fa
 
 ## Le son
 - Pas de graves synthétiques (ils sonnaient comme des pets sur un téléphone) : de vrais sons des packs (Atelier Magicae, Nathan Gibson, JDSherbert), jamais dans GitHub.
+
+## Les compteurs (1.11.0)
+- Un compteur ne montre que du vrai. Vesper affiche l'heure réelle, qui file trop vite ; Nemor compte tes vraies œuvres visibles. Plus de « crédits » ni de « visiteurs » inventés.

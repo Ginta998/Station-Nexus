@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { useQuery } from "@tanstack/react-query";
+import { listCreations } from "@/lib/api";
 import { useLocation } from "react-router-dom";
 import { mem, memSave, adapt } from "@/components/equipe/memoire";
 import { INCURSIONS, GESTES, BESOIN, dansFenetre, palier, auPalier, DERNIER } from "@/data/equipe/incursions";
@@ -68,6 +70,10 @@ export default function Incursion() {
   const { isAdmin: realAdmin, profile } = useApp(); const nr = useRef(""); nr.current = profile?.name || "toi"; const nomme = (t) => String(t || "").replace(/\{nom\}/g, nr.current); const { pathname } = useLocation(); // en mode visiteur (spectateur), rien : un visiteur ne voit jamais les Effaceurs
   const [x, setX] = useState(null); const [n, setN] = useState(0); const [ligne, setLigne] = useState(null); const [fin, setFin] = useState(false); const [ouvert, setOuvert] = useState(true);
   const last = useRef(0); const xr = useRef(null); xr.current = x; const t0 = useRef(Date.now()); const [stade, setStade] = useState(0);
+  // les compteurs ne montrent que du réel : tes vraies œuvres (Nemor), l'heure réelle qui s'emballe (Vesper)
+  const { data: oeuvres = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), enabled: !!x && x.prend?.reel === "oeuvres" });
+  const [, tic] = useState(0);
+  useEffect(() => { if (!x || !x.prend?.heure || fin) return undefined; const it = setInterval(() => tic((k) => k + 1), 200); return () => clearInterval(it); }, [x, fin]);
   // façon SOMA : si personne ne réagit, ça monte. D'abord le froid, puis l'image se déchire, puis un trou noir s'ouvre et grandit.
   // Chaque geste qui le touche fait redescendre d'un cran.
   useEffect(() => {
@@ -142,7 +148,12 @@ export default function Incursion() {
   const couleur = fin ? 1 : n / B;
   // ce qu'il te prend, en ce moment : ça baisse avec le temps (stade), ça remonte à chaque geste
   const pr = x.prend, base = [0.55, 0.25, 0][stade] ?? 0, frac = fin ? 1 : Math.min(1, base + (1 - base) * (n / B));
-  const val = Math.round(pr.de * frac), valT = val === 0 && pr.zero ? pr.zero : pr.f ? pr.f(val) : String(val);
+  const de = pr.reel === "oeuvres" ? Math.max(1, oeuvres.length || pr.de) : pr.de;
+  const val = Math.round(de * frac);
+  // Vesper : l'heure réelle, qui file de plus en plus vite tant qu'on ne prend pas le temps de créer ; elle revient quand on l'a chassée
+  const avance = pr.heure ? (1 - frac) * ((Date.now() - t0.current) / 1000) * 240e3 : 0;
+  const hT = pr.heure ? new Date(Date.now() + avance).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+  const valT = pr.heure ? hT : val === 0 && pr.zero ? pr.zero : pr.f ? pr.f(val) : String(val);
   const pal = palier(mem(), x.id);
   const plusTard = () => { const m = mem(); m.incS = Date.now() + 3600e3; memSave(m); try { ["nx-inc-force", "nx-inc-test", "nx-inc-vite"].forEach((k) => sessionStorage.removeItem(k)); } catch (_) { /* rien */ } setX(null); };
   const ecouter = () => { playVoix(x.ennemi, "rit_pleure"); setLigne({ who: x.ennemi, say: "*Tu tends l'oreille. Sous le froid, quelqu'un rit. Quelqu'un pleure. C'est la même voix.* Ce qu'" + (x.elle ? "elle" : "il") + " avale ne reste pas. " + (x.elle ? "Elle" : "Il") + " a toujours faim. Et tous ceux qu'" + (x.elle ? "elle" : "il") + " vide finissent comme " + (x.elle ? "elle" : "lui") + "." }); };
@@ -160,7 +171,7 @@ export default function Incursion() {
       {ouvert && <div className="inc-txt">
         <small className="inc-k"><img src={BLACKGATE_URL} alt="" />{fin ? "INCURSION REPOUSSÉE" : "BLACK GATE · INCURSION · " + x.lieu.toUpperCase()}</small>
         <b>{EQUIPE[x.ennemi]?.nom}</b>
-        <span className={"inc-prend" + (fin ? " ok" : val === 0 ? " zero" : "")} data-testid="inc-prend"><small>{pr.lab}</small><b>{valT}</b></span>
+        <span className={"inc-prend" + (fin ? " ok" : !pr.heure && val === 0 ? " zero" : pr.heure && avance > 6e5 ? " file" : "")} data-testid="inc-prend"><small>{pr.lab}</small><b>{valT}</b></span>
         {!fin && <span className="inc-parle">« {md(nomme(auPalier(x.parle, pal)))} »</span>}
         {ligne && <p className={ligne.radio ? "radio" : ""}>{ligne.radio && <em>◉ À L'OREILLETTE · {qui?.nom.split(" ")[0].toUpperCase()}</em>}{md(ligne.say)}</p>}
         {!fin && !ligne?.aide && <p className="inc-faible"><span>Ce qui {x.elle ? "la" : "le"} chasse</span>{x.faiblesse}</p>}

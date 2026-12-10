@@ -84,6 +84,10 @@ var ACCUEIL = {
   },
 };
 
+var PIQUE_CAVA = {
+  elise: { r: "*Elle sourit, un peu blessée.* C'est vrai. Je m'inquiète trop. Je vais essayer de… non, je vais continuer, en fait.", lien: { elise: -1 } },
+  mina: { r: "C'est exact. C'est ce qu'on appelle la politesse. *Elle redresse une étiquette.*", lien: { mina: -1 } },
+};
 var CHOIX = [{ k: "bien", me: "Ça va bien, merci." }, { k: "bof", me: "Bof, pas terrible." }, { k: "fatigue", me: "Fatigué·e." }, { k: "passer", me: "Je préfère ne pas en parler." }];
 
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -106,7 +110,10 @@ function choisirAccueil(who, info) {
   else if (Math.random() < 0.3) say = d === 1 ? pick(A.lundi) : d === 5 ? pick(A.vendredi) : d === 0 || d === 6 ? pick(A.weekend) : null;
   // la question : parfois seulement (une fois sur cinq), plus souvent après une longue absence
   var ask = Math.random() < (days >= 14 ? 0.6 : 0.2);
-  var q = ask ? { q: say && /\?\s*$/.test(say) ? "" : pick(A.cava.q), choix: CHOIX.map(function (c) { return { me: c.me, k: c.k, r: pick(A.cava[c.k]) }; }) } : null;
+  var choix = CHOIX.map(function (c) { return { me: c.me, k: c.k, r: pick(A.cava[c.k]) }; });
+  // de temps en temps (une fois sur trois), une réponse piquante est possible ; elle froisse
+  if (ask && PIQUE_CAVA[who] && Math.random() < 0.34) choix.push({ me: "Tu me demandes ça à chaque fois.", k: "pique", r: PIQUE_CAVA[who].r, lien: PIQUE_CAVA[who].lien });
+  var q = ask ? { q: say && /\?\s*$/.test(say) ? "" : pick(A.cava.q), choix: choix } : null;
   if (!say && !q) return null;
   var fix = function (t) { return t ? t.replace(/\{qui\}/g, info.qui || "") : t; };
   return { say: fix(say), ask: q };

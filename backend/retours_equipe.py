@@ -9,6 +9,8 @@ RETOURS = {
     "site.lent": "Le site rame, il est mal optimisé",
     "site.perdu": "On ne trouve rien, c'est confus",
     "site.trop": "Trop de bulles, trop de monde qui parle",
+    "site.cher": "Les artefacts sont trop chers pour ce que c'est",
+    "site.pub": "Les sélections ressemblent à de la publicité",
 }
 
 

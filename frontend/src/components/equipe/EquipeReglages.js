@@ -1,4 +1,3 @@
-import { eco, setEco } from "@/lib/eco";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -19,7 +18,6 @@ export default function EquipeReglages() {
   const setPref = (v) => { try { localStorage.setItem("sx_cb_hidden", v ? "1" : "0"); } catch (_) { /* rien */ } setHidden(v); window.dispatchEvent(new Event("sx-cb-pref")); };
   const [voix, setVoixV] = useState(() => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : +v; } catch (_) { return 1; } });
   const setVoix = (v) => { try { localStorage.setItem("sx_voix", String(v)); } catch (_) { /* rien */ } setVoixV(v); playVoix("rei", "heureuse"); };
-  const [ecoV, setEcoV] = useState(() => (eco() ? "on" : "off"));
   const [saisons, setSaisonsV] = useState(() => { try { return localStorage.getItem("sx_saisons") || "on"; } catch (_) { return "on"; } });
   const setSaisons = (v) => { try { localStorage.setItem("sx_saisons", v); } catch (_) { /* rien */ } setSaisonsV(v); window.dispatchEvent(new Event("nx-saison")); };
   const [auto, setAutoV] = useState(() => { try { return localStorage.getItem("sx_eq_auto") || "on"; } catch (_) { return "on"; } });
@@ -48,8 +46,6 @@ export default function EquipeReglages() {
         <select value={auto} onChange={(e) => setAuto(e.target.value)} data-testid="eqr-auto"><option value="on">Oui</option><option value="off">Seulement quand je les appelle</option></select></label>
       <label className="eqr-row"><span>Les fêtes et les saisons <small>Noël, le nouvel an, Halloween, les anniversaires de l'Équipe : des scènes une fois par an, et un décor léger (neige, lucioles, pétales) quelques jours.</small></span>
         <select value={saisons} onChange={(e) => setSaisons(e.target.value)} data-testid="eqr-saisons"><option value="on">Oui</option><option value="off">Pas de décor de saison</option></select></label>
-      <label className="eqr-row"><span>Le mode économe <small>Moins d'effets (curseur, particules, décor de saison, flous) pour un appareil qui peine. Les œuvres n'en souffrent pas.</small></span>
-        <select value={ecoV} onChange={(e) => { setEcoV(e.target.value); setEco(e.target.value === "on"); }} data-testid="eqr-eco"><option value="off">Non</option><option value="on">Oui</option></select></label>
       {isAdmin && <label className="eqr-row"><span>L'Équipe pour mes visiteurs <small>Désactivée, elle n'apparaît plus pour personne sur ta Station.</small></span>
         <input type="checkbox" checked={on} onChange={(e) => setGlobal(e.target.checked)} data-testid="eqr-global" /></label>}
     </div>

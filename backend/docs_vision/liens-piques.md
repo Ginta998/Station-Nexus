@@ -1,9 +1,9 @@
-# Les liens qui bougent, et les piques (10 décembre 2026)
+# Les liens qui bougent, et les piques (10 décembre 2026, v2)
 
 Validé par Brichel : « Le public aussi peut être passif-agressif. Ne fais pas ça tout le temps. […] Des choses qui peuvent aussi dégrader le lien. […] J'aime bien ça dans Starfield, quand tu as une notification : un tel n'a pas aimé ça. »
 
 ## Les piques
-- **De temps en temps**, une réponse un peu méchante est possible, dans une conversation, un event, un débat, côté public comme côté artiste. Exemple : Rei propose le mode économe parce que ça rame, et on peut répondre « C'est peut-être ton site qui est mal optimisé. »
+- **Dans les conversations normales** (pas dans une cinématique) : de temps en temps, une réponse un peu méchante est possible, dans une conversation, un event, un débat, côté public comme côté artiste. Exemple : Rei propose le mode économe parce que ça rame, et on peut répondre « C'est peut-être ton site qui est mal optimisé. »
 - **Rares** : une option piquante toutes les cinq ou six conversations, jamais dans les premiers jours. Jamais vulgaire, jamais une insulte : du passif-agressif, de l'ironie.
 - **Chaque fille réagit à sa façon** :
   - Inès aime la franchise (une pique bien envoyée peut lui plaire) ;
@@ -22,14 +22,25 @@ Validé par Brichel : « Le public aussi peut être passif-agressif. Ne fais pas
 - **Le public aussi** : le même système, sur le compte du visiteur (ou son appareil).
 
 ## Le mode économe
-- La Station mesure en silence, une fois par session, si les images sont lentes. Si oui, Rei (côté artiste) ou Inès (côté public) propose le mode économe : moins d'effets (curseur, particules, décor de saison, flous). Il est aussi dans Paramètres › Équipe.
+- La Station mesure en silence, une fois par session, si les images sont lentes. Si oui, Rei (côté artiste) ou Inès (côté public) propose le mode économe : moins d'effets (curseur, particules, décor de saison, flous). Le réglage est dans **Paramètres › Accessibilité**, à côté de « Réduire les animations » (pas dans les réglages de l'Équipe : c'est la Station, pas les filles).
 
 ## Ce qui est en place (1.10.0)
 - `lib/affinite.js` : les effets d'une réponse (`lien: { qui: ±n }`), la notification, l'humeur, l'accueil froid, les retours vers la tour.
 - `data/equipe/piques.js` : les premières piques (ça rame, une recommandation d'Inès, l'invention de Rei, le rapport de Sayuri, la sélection de Mina, le thé d'Élise) ; la pique au « ça va ? » de l'accueil, une fois sur trois.
 - Les débats avec les Effaceurs comptent dans les liens.
-- À faire : des piques dans les bulles d'Élise et de Mina (Nexus Shop, Marketplace), et dans les quêtes du Black Gate.
+
+## Ce qui s'ajoute (1.11.0)
+- **Les piques dans les conversations** :
+  - Rei : « Tes défis, c'est pour les débutants. » ; « Tu peux me laisser bosser deux minutes ? » ;
+  - Sayuri : « L'armure, c'est pour impressionner ? » ; « Tu en fais trop… » ;
+  - Inès (visiteur) : « Vous dites ça à tout le monde. » ; « Une conservatrice, sur un site ? C'est un peu prétentieux, non ? » (elle aime ça) ;
+  - Élise (Nexus Shop) : « Tu vends quoi, au juste ? Du vent ? » ; « C'est cher, non ? » (remonte « trop cher » à la tour) ;
+  - Mina (Marketplace) : l'enthousiasme moqué ; « Encore de la pub ? » et « On s'y perd, ici » (remontent à la tour).
+  - Chaque pique a sa réponse pour réparer, dans la même conversation.
+- **Les grands choix des quêtes** (Black Gate, Rallumer, Les masques, Les héritiers…) jouent maintenant sur les liens, avec la notification.
+- **Ce qui remonte à la tour** : « ça rame », « trop cher », « trop de pub », « on s'y perd ». Anonyme, liste fermée.
+- **Les compteurs des incursions** ne montrent que du vrai (l'heure, tes œuvres visibles).
 
 ## Les cinématiques du public (essai)
-- Première visite d'une Station ; ton premier abonnement (côté visiteur) ; visiteur fidèle (le badge de la 10e visite) ; une incursion vue du public (des traces, jamais l'Effaceur ; on aide en regardant une œuvre longtemps) ; une réponse piquante, des deux côtés.
+- Première visite d'une Station ; ton premier abonnement (côté visiteur) ; visiteur fidèle (le badge de la 10e visite) ; une incursion vue du public (le givre, une silhouette, l'œuvre qui grise ; on aide en la regardant longtemps). Polies : le hall en 3D avec l'enseigne au néon et le registre, le fil d'or jusqu'au Codex et la carte holographique imprimée, la vraie médaille émaillée épinglée au revers.
 - Les visiteurs n'ont pas de passeport : le visa, le voyage et le téléporteur sont réservés aux artistes.

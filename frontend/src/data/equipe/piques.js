@@ -1,4 +1,5 @@
-// Les piques : de temps en temps, une réponse un peu méchante est possible, parce que le public (et les artistes) peuvent l'être.
+// Les piques (les events ci-dessous ; d'autres sont semées dans les conversations : rei.js, sayuri.js, ines.js, public/equipe/elise.js et mina.js,
+// et les grands choix des quêtes jouent sur les liens : lib/affinite.js › LIENS_CHOIX). De temps en temps, une réponse un peu méchante est possible, parce que le public (et les artistes) peuvent l'être.
 // Elles sont rares, jamais dans l'accueil des premiers jours, jamais vulgaires : du passif-agressif, de l'ironie.
 // Chaque fille réagit à sa façon (Inès aime la franchise ; Rei se vexe puis en rit ; Mina devient glaciale ; Sayuri se tait ;
 // Élise encaisse et peut te donner raison). Une réponse peut porter :
@@ -15,7 +16,7 @@ export const EVENTS_PIQUES = [
       { me: "Non, ça va.", go: "c" },
       { me: "C'est peut-être ton site qui est mal optimisé.", lien: { rei: -1 }, retour: "site.lent", go: "d" },
     ] },
-    b: { who: "rei", expr: "heureuse", say: "*Elle actionne un levier imaginaire.* Hop. Mode économe. Si ça te manque, c'est dans Paramètres › Équipe.", next: "@start" },
+    b: { who: "rei", expr: "heureuse", say: "*Elle actionne un levier imaginaire.* Hop. Mode économe. Si ça te manque, c'est dans Paramètres › Accessibilité.", next: "@start" },
     c: { who: "rei", expr: "sourire", say: "Ok ! Si ça saccade trop, dis-le-moi.", next: "@start" },
     d: { who: "rei", expr: "serieuse", say: "*Elle se fige, la clé à la main.* …Aïe. Ok. Peut-être. *Elle le note pour de vrai, sur sa manche.* Je le dis à l'équipe. Mais tu pouvais le dire plus gentiment.", next: "@start" },
   } },
@@ -28,14 +29,6 @@ export const EVENTS_PIQUES = [
     ] },
     b: { who: "ines", expr: "neutre", say: "C'est fait. Les œuvres n'en souffrent pas : seulement les décorations.", next: "@start" },
     c: { who: "ines", expr: "sourire", say: "*Elle lève un sourcil.* Possible. Je transmets. *Elle l'écrit, vraiment.* ⟨Tu es¦Vous êtes⟩ toujours aussi aimable ? J'aime bien.", next: "@start" },
-  } },
-  // une recommandation d'Inès, côté public
-  { id: "p_ines_conseil", titre: "« Vous devriez lire ça »", host: "ines", where: ["station"], visiteur: true, if: (c) => !!c.pick, nodes: {
-    a: { who: "ines", expr: "sourire", say: (c) => `*Elle pose un doigt sur une fiche.*\n« ${c.pick.titre} ». ⟨Tu devrais¦Vous devriez⟩ commencer par là. Personne ne le regrette.`, choices: [
-      { me: (c) => `Je vais voir « ${c.pick.titre} ».`, act: (c) => `nav:/oeuvre/${c.pick.id}`, lien: { ines: 1 }, go: null },
-      { me: "Vous dites ça à tout le monde.", lien: { ines: -1 }, go: "b" },
-    ] },
-    b: { who: "ines", expr: "serieuse", say: "Non. Seulement à ceux qui ont l'air de savoir lire. *Elle range la fiche.* Je me suis trompée, visiblement.", next: "@start" },
   } },
   // Rei montre une invention, côté artiste
   { id: "p_rei_invention", titre: "La dernière invention de Rei", host: "rei", where: ["atelier"], createur: true, nodes: {

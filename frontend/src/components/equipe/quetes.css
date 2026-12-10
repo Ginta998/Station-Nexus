@@ -132,3 +132,5 @@
 .inc-fils::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,#000 85%);opacity:0;transition:opacity 40s}
 .inc-fils.st2::after{opacity:.8}
 @media (prefers-reduced-motion:reduce){.inc-fils path{transition:none}}
+.inc-prend.file b{animation:incFile .4s steps(2,end) infinite}
+@keyframes incFile{50%{opacity:.55}}

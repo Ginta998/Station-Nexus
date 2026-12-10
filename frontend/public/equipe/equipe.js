@@ -76,6 +76,9 @@
 .nxq-x{flex:none;width:28px;height:28px;display:grid;place-items:center;background:none;border:0;color:inherit;opacity:.65;cursor:pointer;font-size:14px}\
 .nxq-log{flex:1;min-height:0;overflow:auto;padding:12px 14px 6px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}\
 .nxq-say{margin:0;line-height:1.55;font-size:14.5px;white-space:pre-line}\
+.nxq-lienT{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;background:#0b0d12f2;border:1px solid #3ddc8488;color:#e8eef5;font:600 13.5px system-ui,sans-serif;box-shadow:0 10px 30px #0008;transition:opacity .4s,transform .4s;animation:nxqLien .3s ease-out}\
+.nxq-lienT.froid{border-color:#e2574c88}.nxq-lienT.off{opacity:0;transform:translate(-50%,-8px)}.nxq-lienT img{width:28px;height:28px;object-fit:cover;object-position:50% 14%;image-rendering:pixelated}\
+@keyframes nxqLien{from{opacity:0;transform:translate(-50%,-10px)}}\
 .nxq-me{align-self:flex-end;max-width:88%;margin:0;padding:6px 10px;line-height:1.45;font-size:13.5px;border:1px solid color-mix(in srgb,var(--nxq-t) 30%,transparent);background:color-mix(in srgb,var(--nxq-t) 8%,transparent)}\
 .nxq-who{display:block;font-size:8.5px;letter-spacing:.2em;margin-bottom:2px}\
 .nxq-f{animation:nxqfin .3s ease-out}@keyframes nxqfin{from{opacity:0;transform:translateX(-8px)}}\
@@ -99,6 +102,15 @@
   var MEMK = "sx_eq_mem";
   function mem() { try { var m = JSON.parse(localStorage.getItem(MEMK) || "{}"); m.talks = m.talks || {}; m.seen = m.seen || {}; m.ev = m.ev || []; return m; } catch (e) { return { talks: {}, seen: {}, ev: [] }; } }
   function saveMem(m) { try { localStorage.setItem(MEMK, JSON.stringify(m)); } catch (e) { /* rien */ } }
+  // les liens qui bougent (même mémoire que la Station, src/lib/affinite.js) : une réponse peut plaire ou déplaire ; une notification le dit
+  function affecter(map) { if (!map) return; var m = mem(); m.aff = m.aff || {}; m.froid = m.froid || {};
+    Object.keys(map).forEach(function (w) { var d = map[w]; if (!d) return; m.aff[w] = Math.max(-10, Math.min(20, (m.aff[w] || 0) + d)); if (d < 0) m.froid[w] = Date.now(); else delete m.froid[w];
+      try { style(); var t = document.createElement("div"); t.className = "nxq-lienT" + (d < 0 ? " froid" : ""); var nm = (EQ[w] ? EQ[w].nom : w).split(/[ ·]/)[0];
+        t.innerHTML = '<img src="' + face(w, d < 0 ? "serieuse" : "sourire") + '" alt=""><span>' + esc(nm) + (d < 0 ? " n'a pas aimé ça." : " a apprécié.") + "</span>"; document.body.appendChild(t);
+        setTimeout(function () { t.classList.add("off"); }, 2800); setTimeout(function () { t.remove(); }, 3300); } catch (e) { /* rien */ } });
+    saveMem(m); }
+  function froide(w) { var f = (mem().froid || {})[w]; return !!f && Date.now() - f < 2 * 864e5; }
+  function envoyerRetour(k) { try { fetch((window.NX_API || "/api") + "/equipe/retour", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: k }) }).catch(function () {}); } catch (e) { /* rien */ } }
   function markSeen(id) { var m = mem(); m.seen[id] = new Date().toISOString().slice(0, 10); saveMem(m); }
   function merge(base, extra, prefix, ctx) {
     var nodes = {};
@@ -141,14 +153,17 @@
     return withAccueil(who, merge(base, { nodes: {} }, "x_", ctx), ctx, before);
   }
   // l'accueil : selon l'absence, la date, le jour ; parfois « ça va ? » (source : src/data/equipe/accueil.js)
-  var EXPR_R = { bien: "sourire", bof: "inquiete", fatigue: "inquiete", passer: "neutre" };
+  var EXPR_R = { bien: "sourire", bof: "inquiete", fatigue: "inquiete", passer: "neutre", pique: "serieuse" };
+  var FROID = { elise: ["*Un sourire poli, un peu court.* Bonjour. Je t'écoute.", "Ah, bonjour. *Elle repose sa tasse sans t'en proposer.*"], mina: ["Bonjour. *Pas d'étiquette, pas de sourire.* Que puis-je pour vous ?", "Bienvenue. *C'est la formule officielle.*"], ines: ["*Elle ne pose pas sa plume.* Oui ?"], rei: ["*Elle ne lève pas les yeux.* Ah. C'est toi."], sayuri: ["…Toi."] };
   function withAccueil(who, s, ctx, before) {
     var b = s.nodes.bonjour, A = window.NXEQ_ACC; if (!A || !b || s.start(ctx) !== "bonjour") return s;
+    // froissée : un accueil plus court, plus froid (deux jours, ou une réponse qui lui plaît)
+    if (froide(who) && FROID[who]) { var L0 = FROID[who], nn = {}; for (var k in s.nodes) nn[k] = s.nodes[k]; nn.bonjour = Object.assign({}, b, { expr: "neutre", say: L0[Math.floor(Math.random() * L0.length)] }); return { start: s.start, nodes: nn, id: s.id }; }
     var a = A.choisirAccueil(who, { now: new Date(), last: before.last, talks: before.talks, qui: ctx.nom ? ", " + ctx.nom : "" });
     if (!a) return s;
     var nodes = Object.assign({}, s.nodes);
     if (!a.ask) { nodes.bonjour = Object.assign({}, b, { say: a.say }); s.nodes = nodes; return s; }
-    nodes.acc_q = { expr: b.expr, say: [a.say, a.ask.q].filter(Boolean).join("\n"), choices: a.ask.choix.map(function (c) { return { me: c.me, go: "acc_" + c.k }; }) };
+    nodes.acc_q = { expr: b.expr, say: [a.say, a.ask.q].filter(Boolean).join("\n"), choices: a.ask.choix.map(function (c) { return { me: c.me, go: "acc_" + c.k, lien: c.lien }; }) };
     a.ask.choix.forEach(function (c) { nodes["acc_" + c.k] = { expr: EXPR_R[c.k], say: c.r, choices: b.choices }; });
     s.nodes = nodes; s.start = function () { return "acc_q"; }; return s;
   }
@@ -228,7 +243,7 @@
         if (cs.length) cs.forEach(function (c, ci) {
           var bt = document.createElement("button"); bt.innerHTML = "<span>▸</span>" + esc(adapt(fn(c.me, ctx), who));
           if (plie && ci >= 3 && ci < cs.length - 1) { bt.hidden = true; bt.className = "nxq-plus"; }
-          bt.onclick = function () { if (c.act) act(fn(c.act, ctx)); ch.innerHTML = "";
+          bt.onclick = function () { if (c.act) act(fn(c.act, ctx)); if (c.lien) affecter(fn(c.lien, ctx)); if (c.retour) envoyerRetour(c.retour); ch.innerHTML = "";
             var q = document.createElement("p"); q.className = "nxq-me"; log.appendChild(q); trim(); var me = adapt(fn(c.me, ctx), who), go = fn(c.go, ctx);
             type(q, me, 12, function (s) { return "<span>TOI</span>" + esc(s); }, function () { later(function () { if (go == null) o.onClose && o.onClose(); else show(go); }, 260); }); };
           ch.appendChild(bt);

@@ -11,6 +11,12 @@ window.NXEQ_MINA = {
   id: "mina_mkt",
   start: function () { return "bonjour"; },
   nodes: {
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_clair: { expr: "serieuse", say: "*Une seconde de silence.* Sur un point, vous avez raison : si vous êtes perdu·e, c'est à nous de faire mieux. Je le remonte. *Elle note.* En attendant, je vous explique ?", choices: [{ me: "D'accord, expliquez.", go: "marche" }, { me: "Non, ça ira.", go: "menu" }] },
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_pub: { expr: "serieuse", say: "C'est une sélection. La publicité, on la paie. Moi, je ne suis pas payée. *Elle range sa liste.* Je vous laisse chercher seul·e, alors.", choices: [{ me: "Pardon. Montrez-moi quand même.", lien: { mina: 1 }, go: "decouvre" }, { me: "Merci.", go: "menu" }] },
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_enth: { expr: "serieuse", say: "*Le sourire reste. Les yeux, non.* Je peux être moins enthousiaste. *Elle redresse une étiquette qui n'en avait pas besoin.* Bonne balade.", choices: [{ me: "Désolé·e. C'était méchant.", lien: { mina: 1 }, go: "menu" }, { me: "Merci.", go: "fin" }] },
     bonjour: { expr: "heureuse",
       say: function (c) { var n = c.nom ? " " + c.nom : "";
         return c.h < 6 ? ["Bonsoir" + n + ". Ou bonjour, à cette heure-ci, on ne sait plus. *elle lisse sa veste* Mina Akami, votre guide. Le Marketplace ne dort jamais vraiment, et moi non plus."]
@@ -18,6 +24,7 @@ window.NXEQ_MINA = {
           : ["Bonjour" + n + ", et bienvenue au Marketplace. *elle s'incline légèrement* Mina Akami. Je connais chaque Station du Nexus ; dites-moi ce qui vous ferait plaisir.", "Bienvenue" + n + " ! *elle vous tend la main, ferme et chaleureuse* Mina, votre guide. Ici, on découvre des créateurs et leurs mondes. Je vous accompagne ?"]; },
       choices: [
         { me: "Faites-moi découvrir quelque chose.", go: "decouvre" },
+        { me: "C'est pas très clair, votre site.", lien: { mina: -1 }, retour: "site.perdu", go: "p_clair" },
         { me: "Comment ça marche, ici ?", go: "marche" },
         { me: "Présentez-moi l'Équipe Nexus.", go: "equipe" },
         { me: "Selon mon envie du moment ?", go: "envie" },
@@ -28,6 +35,7 @@ window.NXEQ_MINA = {
         { me: "Racontez-moi la Station.", go: "vision" },
         { me: "Vous êtes qui, au fond ?", go: "perso" },
         { me: "Qui a dessiné l'Équipe ?", go: "credits" },
+        { me: "Vous êtes toujours aussi enthousiaste ? C'est fatigant.", lien: { mina: -1 }, go: "p_enth" },
         { me: "Je me balade, merci.", go: "fin" },
       ] },
     // « Votre famille ? » : la réponse dépend du lien. Inconnu, elle esquive ; proche, elle parle de l'Équipe ; famille, elle vous y met.
@@ -44,6 +52,7 @@ window.NXEQ_MINA = {
         { me: "Votre famille ?", go: "famille" },
         { me: "Plutôt des créateurs.", act: "go:creators", go: "ok" },
         { me: "Les sorties qui arrivent ?", act: "go:calendar", go: "ok" },
+        { me: "Encore vos Stations préférées ? On dirait de la pub.", lien: { mina: -1 }, retour: "site.pub", go: "p_pub" },
         { me: "Une autre fois.", go: "menu" },
       ] },
     ok: { expr: "heureuse", say: ["Je vous en prie, par ici.", "Voilà. Prenez le temps de regarder ; je reste à côté.", "C'est ouvert. Dites-moi ensuite ce que vous en avez pensé : j'y tiens."], next: "menu" },

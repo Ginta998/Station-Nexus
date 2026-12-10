@@ -47,6 +47,7 @@ import LiveUpdates from "@/components/LiveUpdates";
 import { TOUR_STEPS } from "@/lib/tourSteps";
 import "@/components/editor.css";
 import { EXPERIENCES, useExperience, setExperience, worldAmbientAuto, setWorldAmbientAuto } from "@/lib/experience";
+import { eco, setEco } from "@/lib/eco";
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
 
 const fs = { background: "var(--bg-primary)", color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" };
@@ -917,6 +918,17 @@ function JaquetteEntry({ siteSettings, refetch }) {
   </>);
 }
 
+// le mode économe (lib/eco.js) : moins d'effets pour un appareil qui peine ; l'Équipe le propose quand la Station rame
+function ModeEconome({ fs }) {
+  const [on, setOn] = useState(eco());
+  return (
+    <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer mt-2" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="toggle-eco">
+      <span className="text-sm" style={{ color: "var(--text-primary)" }}>Mode économe <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Moins d'effets (curseur, particules, décor de saison, flous) pour un appareil qui peine. Les œuvres n'en souffrent pas.</span></span>
+      <input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); setEco(e.target.checked); }} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
+    </label>
+  );
+}
+
 export default function Settings() {
   const THEMES = useThemeList();
   const nav = useNavigate();
@@ -1055,6 +1067,7 @@ export default function Settings() {
               <span className="text-sm" style={{ color: "var(--text-primary)" }}>Réduire les animations <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Confort / économie de batterie</span></span>
               <input type="checkbox" checked={reduceMotion} onChange={(e) => setReduceMotion(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
             </label>
+            <ModeEconome fs={fs} />
         </Section>
 
         <Section title="Crédits" extra="— les artistes derrière l'apparence">

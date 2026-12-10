@@ -21,6 +21,10 @@ export const INES_VISITEUR = {
   id: "ines_visiteur",
   start: (c) => (c.sortie && !c.titre ? "sortie" : "bonjour"),
   nodes: {
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_pret: { expr: "sourire", say: "*Un coin de sa bouche se lève.* Un peu. Comme toutes les bonnes choses. ⟨Tu as¦Vous avez⟩ de la répartie. ⟨Reste¦Restez⟩, ⟨tu vas¦vous allez⟩ me plaire.", next: "menu" },
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_tout: { expr: "serieuse", say: "Non. Seulement à ceux qui ont l'air de savoir lire. *Elle range la fiche.* Je me suis trompée, visiblement.", choices: [{ me: "Pardon. ⟨Montre-la-moi.¦Montrez-la-moi.⟩", lien: { ines: 1 }, act: (c) => (c.pick ? "nav:/oeuvre/" + c.pick.id : null), go: "montre", if: (c) => !!c.pick }, { me: "Merci.", go: "menu" }] },
     bonjour: { expr: "sourire",
       say: (c) => (c.titre ? [`Bonjour${c.nom ? " " + c.nom : ""}. ⟨Tu¦Vous⟩ ⟨es¦êtes⟩ devant « ${c.titre} ». Bon choix.`, `Bonjour. « ${c.titre} » ⟨t'intéresse¦vous intéresse⟩ ? Je peux ⟨t'en¦vous en⟩ dire un mot.`]
         : c.h < 6 ? [`*lève les yeux de son registre* Un visiteur, à cette heure-ci… Bienvenue. Je suis Inès, la conservatrice de ${nomSt(c)}.`]
@@ -33,6 +37,7 @@ export const INES_VISITEUR = {
         { me: "Elle est pour quel public ?", go: "public", if: (c) => !!c.titre },
         { me: "Comment ça marche, ici ?", go: "aide" },
         { me: "Comment aider l'artiste ?", go: "missions" },
+        { me: "Une conservatrice, sur un site ? C'est un peu prétentieux, non ?", lien: { ines: 1 }, go: "p_pret" },
         { me: "Qui ⟨es-tu¦êtes-vous⟩ ?", go: "perso" },
         { me: "Merci, ça ira.", go: "fin" },
       ],
@@ -55,6 +60,7 @@ export const INES_VISITEUR = {
       say: (c) => (c.pick ? `Si je ne devais ⟨t'en¦vous en⟩ montrer qu'une : « ${c.pick.titre} ».${c.pick.accroche ? " " + c.pick.accroche : ""} *pose la main sur l'affiche* ⟨Commence¦Commencez⟩ par celle-ci.` : "⟨Commence¦Commencez⟩ par ce qui ⟨t'attire¦vous attire⟩ sur l'accueil : les affiches sont faites pour ça. Et si ⟨tu¦vous⟩ ⟨hésites,¦hésitez,⟩ ⟨regarde¦regardez⟩ le public indiqué sur chaque fiche."),
       choices: [
         { me: "⟨Montre-la-moi.¦Montrez-la-moi.⟩", act: (c) => (c.pick ? "nav:/oeuvre/" + c.pick.id : null), go: "montre", if: (c) => !!c.pick },
+        { me: "⟨Tu dis¦Vous dites⟩ ça à tout le monde.", lien: { ines: -1 }, go: "p_tout", if: (c) => !!c.pick },
         { me: "Une autre ?", go: "conseille2", if: (c) => !!c.pick },
         { me: "Merci.", go: "menu" },
       ] },

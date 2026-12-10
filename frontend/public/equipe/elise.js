@@ -8,6 +8,10 @@ window.NXEQ_ELISE = {
   id: "elise_shop",
   start: function () { return "bonjour"; },
   nodes: {
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_cher: { expr: "serieuse", say: "*Elle encaisse.* Peut-être. Je le note, et je le dirai. *Elle le note vraiment.* Mais essaie-le d'abord : il y a l'essai. Tu jugeras après.", choices: [{ me: "D'accord, j'essaie.", go: "essai" }, { me: "Merci.", go: "menu" }] },
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_vent: { expr: "serieuse", say: "*Elle repose le prototype qu'elle tenait.* Des outils que j'ai mis six mois à faire tenir debout. Mais tu as le droit de ne pas en vouloir. *un temps* Le vent, c'est gratuit, par contre.", choices: [{ me: "Pardon. C'était gratuit, ça aussi.", lien: { elise: 1 }, go: "menu" }, { me: "On verra.", go: "menu" }] },
     bonjour: { expr: "sourire",
       say: function (c) { var n = c.nom ? " " + c.nom : "";
         return c.h < 6 ? ["*relève ses lunettes* Oh… tu es là, toi aussi ? Je n'arrivais pas à dormir, alors je teste des artefacts. Bienvenue au Nexus Shop" + n + "."]
@@ -22,6 +26,7 @@ window.NXEQ_ELISE = {
         { me: "Ma Station, elle a quoi déjà ?", go: "bilan", if: function (c) { return c.admin; } },
         { me: "Tu fais quoi, ici ?", go: "perso" },
         { me: "Qui a dessiné l'Équipe ?", go: "credits" },
+        { me: "Tu vends quoi, au juste ? Du vent ?", lien: { elise: -1 }, go: "p_vent" },
         { me: "Je regarde seulement.", go: "fin" },
       ] },
     conseil: { expr: function (c) { return c.sugg ? "heureuse" : "sourire"; },
@@ -81,6 +86,7 @@ window.NXEQ_ELISE = {
         { me: "Et si je retire un artefact ?", go: "retrait" },
         { me: "C'est quoi, un lot ?", go: "lot" },
         { me: "Et les thèmes ?", go: "themes" },
+        { me: "C'est pas un peu cher, pour ce que c'est ?", lien: { elise: -1 }, retour: "site.cher", go: "p_cher" },
         { me: "Combien ça coûte ?", go: "prix" },
         { me: "Mes envies, mon panier ?", go: "envies" },
         { me: "Merci.", go: "menu" },

@@ -14,7 +14,7 @@ import { EQUIPE, DEF_HUMEUR } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
 import "@/components/equipe/equipe.css";
 import { lienDe, noterLien, losanges } from "@/lib/lien";
-import { affecter, envoyerRetour, humeur, MOT_HUMEUR } from "@/lib/affinite";
+import { affecter, envoyerRetour, humeur, MOT_HUMEUR, LIENS_CHOIX } from "@/lib/affinite";
 import { setEco } from "@/lib/eco";
 
 // le niveau de lien, dans l'en-tête de la bulle (pas pour Punk ni pour le Black Gate)
@@ -90,7 +90,7 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   useEffect(() => { if (backing.current) { backing.current = false; return; } if (N.act) act(fn(N.act)); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (me && meDone) { const t = setTimeout(() => { const go = me.go; setLog((l) => [...l, { from: "me", text: me.text }].slice(-3)); setMe(null); if (go == null) { onClose && onClose(); return; } hist.current.push({ n: node, log: me.prev }); setNode(go); }, 260); return () => clearTimeout(t); } return undefined; }, [me, meDone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { box.current?.scrollTo?.({ top: 1e6 }); }, [shown, meShown, node]);
-  const choose = (c) => { setPaused(false); playVoix(who, "choix"); if (c.act) act(fn(c.act)); if (c.lien) affecter(fn(c.lien)); if (c.retour) envoyerRetour(c.retour); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
+  const choose = (c) => { setPaused(false); playVoix(who, "choix"); if (c.act) act(fn(c.act)); if (c.lien) affecter(fn(c.lien)); else if (typeof c.act === "string" && LIENS_CHOIX[c.act]) affecter(LIENS_CHOIX[c.act]); if (c.retour) envoyerRetour(c.retour); setLog((l) => [...l, { from: "her", text: line, spk }].slice(-3)); setMe({ text: adapt(fn(c.me), who), go: fn(c.go), prev: log }); };
   const choices = (N.choices || []).filter((c) => !c.if || c.if(ctx));
   // trop de réponses cachent ce qu'elle dit : au-delà de cinq, les trois premières, « Autre chose… » et la dernière (pour partir)
   const [deplie, setDeplie] = useState(false); const plie = choices.length > 5;

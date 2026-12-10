@@ -1,7 +1,7 @@
 // Les incursions des Effaceurs : une visite en solo, à une heure donnée, dans la Station de l'artiste.
 // Chacun a un désir, une peur profonde et une faille (docs_vision/effaceurs-refonte.md) : il croit te protéger, à sa manière.
-// La menace se voit : pendant qu'il est là, il prend quelque chose de réel, avec un compteur (prend) : tes visiteurs, tes heures,
-// tes crédits, ta signature. Ils savent des choses sur toi ({nom} = ton nom). Ils ne se présentent jamais.
+// La menace se voit : pendant qu'il est là, il prend quelque chose de réel, avec un compteur (prend) qui ne montre que du réel :
+// tes vraies œuvres, l'heure réelle qui s'emballe, tes six outils, les cinq voix de l'Équipe, ta signature, ta couleur. Jamais de chiffre inventé. Ils savent des choses sur toi ({nom} = ton nom). Ils ne se présentent jamais.
 // Le mystère se dévoile par paliers : arrive, parle, pique et repousse sont des listes [1re incursion, 2e, 3e et suivantes]
 // (m.incN = combien de fois on l'a déjà repoussé). Les incursions ne révèlent jamais le passé : seulement ce qu'ils font, puis des indices.
 // Les vraies révélations sont dans les quêtes. Une incursion ne dit que ce que ses quêtes préalables ont déjà révélé.
@@ -37,7 +37,7 @@ export const INCURSIONS = [
   { id: "collectionneuse", ennemi: "collectionneuse", miroir: "mina", elle: true, lieu: "Marketplace",
     quand: { jours: [6, 0], h: [10, 19] }, horaire: "le week-end, de 10 h à 19 h, quand la Station reçoit",
     besoin: (m) => fini(m, "collectionneuse"),
-    prend: { lab: "Ton temps", de: 14, f: (x) => x + " h", zero: "écoulé" },
+    prend: { lab: "Il est", heure: true, de: 1 }, // l'heure réelle, qui s'emballe
     craint: ["brouillon", "image", "oeuvre"], faiblesse: "Prendre le temps de créer : un dessin, une page, une pensée, quelque chose que tu fais lentement, pour toi.",
     arrive: [{ who: "mina", say: "Elle te fait courir pour que tu ne crées plus. Ralentis. Prends le temps de créer quelque chose. Rien que pour toi." },
       { who: "mina", say: "Elle te noie sous les rappels. Pose tout. Prends le temps d'écrire une pensée. Une seule." },
@@ -52,7 +52,7 @@ export const INCURSIONS = [
   { id: "archiviste", ennemi: "archiviste", miroir: "elise", lieu: "Atelier",
     quand: { jours: [1, 3], h: [20, 24] }, horaire: "le lundi et le mercredi, de 20 h à minuit, l'heure des registres",
     besoin: (m) => fini(m, "archiviste"),
-    prend: { lab: "Œuvres visibles", de: 8, zero: "effacées" },
+    prend: { lab: "Tes œuvres visibles", reel: "oeuvres", de: 8, zero: "effacées" }, // le vrai nombre de tes œuvres
     craint: ["brouillon", "image"], faiblesse: "L'imparfait, montré exprès : un brouillon, un croquis raté, une page raturée. Il ne sait pas effacer ce qu'on assume.",
     arrive: [{ who: "elise", say: "Il efface tout ce qui n'est pas parfait. Montre-lui quelque chose de raté. Exprès, et sans t'excuser." },
       { who: "elise", say: "Il fige tout pour que rien ne soit raté. Écris quelque chose qui bouge encore. Avec tes ratures." },

@@ -38,6 +38,10 @@ export const REI_ATELIER = {
   id: "rei_atelier",
   start: () => "bonjour",
   nodes: {
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_laisse: { expr: "inquiete", say: "*Elle recule, les mains levées, la clé en l'air.* Pardon, pardon. Je… je repasse. *Elle repart un peu trop vite.*", choices: [{ me: "Attends. Je ne voulais pas être sec.", lien: { rei: 1 }, go: "menu" }, { me: "Merci.", go: "fin" }] },
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_defi: { expr: "serieuse", say: "*Elle arrête de tourner sa clé.* …Ok. Alors fais-le en dix minutes, le défi « pour débutants ». Je chronomètre. *Elle ne sourit pas.*", choices: [{ me: "Pardon. Je le fais.", lien: { rei: 1 }, go: "defi" }, { me: "On verra.", go: "menu" }] },
     bonjour: { expr: "heureuse",
       say: (c) => (c.h < 6 ? [`⟨Toi¦Vous⟩ aussi ⟨tu¦vous⟩ ⟨crées¦créez⟩ la nuit${qui(c)} ? *rallume une lampe* Bienvenue à l'Atelier. Je ⟨te¦vous⟩ tiens compagnie.`, `*sursaute* Oh ! C'est ⟨toi${qui(c)}.¦vous${qui(c)}.⟩ Je croyais être la seule debout. Entre, j'ai fait du café. Enfin, quelque chose qui y ressemble.`]
         : c.h < 12 ? [`Salut${qui(c)} ! *pose sa clé* L'Atelier est chaud, les machines tournent. On s'y met ?`, `Bonjour${qui(c)} ! J'ai rangé ⟨ton¦votre⟩ établi. Enfin, j'ai essayé.`, `*frappe deux coups sur la cloison* Bonjour${qui(c)} ! Tout est prêt. Le café aussi.`]
@@ -50,6 +54,7 @@ export const REI_ATELIER = {
         { me: "Je bloque. Une idée ?", go: "defi" },
         { me: "On parle de mes univers ?", go: "ia" },
         { me: "⟨Explique-moi¦Expliquez-moi⟩ l'Atelier.", go: "guide" },
+        { me: "Tu peux me laisser bosser deux minutes ?", lien: { rei: -1 }, go: "p_laisse" },
         { me: "On discute un peu ?", go: "perso" },
       ],
     },
@@ -94,7 +99,7 @@ export const REI_ATELIER = {
 
     // les défis
     defi: { expr: "heureuse", say: DEFIS.map((d) => `*sort un papier plié de sa poche* « ${d} »`),
-      choices: [{ me: "Un autre !", go: "defi" }, { me: "J'essaie, merci.", act: "go:manuscrit", go: "courage" }, { me: "D'où ⟨tu¦vous⟩ ⟨sors¦sortez⟩ ces papiers ?", go: "papiers" }] },
+      choices: [{ me: "Tes défis, c'est pour les débutants.", lien: { rei: -1 }, go: "p_defi" }, { me: "Un autre !", go: "defi" }, { me: "J'essaie, merci.", act: "go:manuscrit", go: "courage" }, { me: "D'où ⟨tu¦vous⟩ ⟨sors¦sortez⟩ ces papiers ?", go: "papiers" }] },
     courage: { expr: "heureuse", say: ["⟨Vas-y.¦Allez-y.⟩ Je ne regarde pas. *regarde*", "Pas besoin que ce soit bien. Il faut juste que ce soit écrit."], next: "menu" },
     papiers: { expr: "rougit", say: "Je les écris le soir, quand les machines dorment. J'en ai des boîtes entières. Inès dit que certains sont « presque littéraires ». Venant d'elle, c'est une médaille.", next: "menu" },
 

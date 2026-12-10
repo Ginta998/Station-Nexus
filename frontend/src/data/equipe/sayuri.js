@@ -11,6 +11,10 @@ export const SAYURI_PAGE = {
   // elle commence toujours par dire bonjour, comme une personne ; le travail vient après
   start: () => "bonjour",
   nodes: {
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_trop: { expr: "neutre", say: "*Un temps.*\nPersonne n'attaque une Station avant qu'on la regarde. Après, si. *Elle referme son registre.* Je préfère en faire trop la veille.", choices: [{ me: "D'accord. Je m'en occupe.", go: "controle_ok" }, { me: "On verra.", go: "hub" }] },
+    // une pique (data/equipe/piques.js) : la réponse peut froisser, ou plaire
+    p_armure: { expr: "serieuse", say: "*Elle te regarde. Longtemps. Puis elle resserre une sangle.*\nNon.", choices: [{ me: "Pardon. Pourquoi l'armure ?", lien: { sayuri: 1 }, go: "perso_armure" }, { me: "On reprend.", go: "hub" }] },
     bonjour: { expr: "neutre",
       say: (c) => (c.h < 6 ? ["Tu es encore debout ?… Moi aussi, remarque.", "Il est tard. Tu ne dors pas non plus, hein."]
         : c.h < 12 ? ["Bonjour. Tu as pris un café ? Moi, j'en suis au troisième.", "Bonjour. Bien dormi ?"]
@@ -92,6 +96,7 @@ export const SAYURI_PAGE = {
       act: (c) => (c.repo && c.backup ? "cle" : "controle"),
       choices: [
         { me: "Pourquoi c'est si important ?", go: "controle_pourquoi" },
+        { me: "Tu en fais trop. Personne ne va attaquer ma Station.", lien: { sayuri: -1 }, go: "p_trop" },
         { me: "Je m'en occupe.", go: "controle_ok" },
       ],
     },
@@ -169,6 +174,7 @@ export const SAYURI_PAGE = {
         { me: "Pourquoi tu fais ce métier ?", go: "perso_pourquoi" },
         { me: "Et avec les autres ?", go: "liens" },
         { me: "Et Rei, ta sœur ?", go: "perso_rei" },
+        { me: "L'armure, c'est pour impressionner ?", lien: { sayuri: -1 }, go: "p_armure" },
         { me: "Pourquoi l'armure ?", go: "perso_armure" },
         { me: "Les Effaceurs, ils existent vraiment ?", go: "perso_effaceurs" },
         { me: "Tu dors quand, au juste ?", go: "perso_dort" },

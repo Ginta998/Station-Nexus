@@ -42,3 +42,19 @@ export const ACCUEIL_FROID = {
 };
 // une pique qui vise le site (« ton site est mal optimisé ») remonte dans la tour, anonyme : c'est aussi un retour utile
 export function envoyerRetour(k) { try { api.post("/equipe/retour", { k }).catch(() => {}); } catch (_) { /* rien */ } }
+
+// les grands choix (quêtes, Black Gate) : chacun plaît à certaines et déplaît à d'autres. Un choix n'est jamais « le bon » pour tout le monde.
+export const LIENS_CHOIX = {
+  "eq:q:trois_heures:dit": { sayuri: 1, rei: -1 }, "eq:q:trois_heures:tait": { rei: 1, sayuri: -1 },
+  "eq:q:nom_gratte:public": { ines: 1, mina: -1 }, "eq:q:nom_gratte:silence": { rei: 1, ines: -1 }, "eq:q:nom_gratte:lou": { ines: 1, elise: 1 },
+  "eq:q:inspection:mina": { mina: 1, ines: -1 }, "eq:q:inspection:ines": { ines: 1, mina: -1 }, "eq:q:inspection:salle": { ines: 1, mina: 1 },
+  "eq:q:rallumer:procedure": { mina: 1, rei: -1 }, "eq:q:rallumer:vite": { rei: 1, mina: -1 },
+  "eq:q:rallumer_say:pardon": { sayuri: 1 },
+  "eq:q:rallumer_main:rei": { rei: 1 }, "eq:q:rallumer_main:sayuri": { sayuri: 1 }, "eq:q:rallumer_main:ensemble": { rei: 1, sayuri: 1 },
+  "eq:q:masques:confiance": { elise: 1, sayuri: -1 }, "eq:q:masques:ecart": { sayuri: 1, elise: -1 },
+  "eq:q:masques_cle:elise": { elise: 1 }, "eq:q:masques_cle:sayuri": { sayuri: 1 },
+  "eq:q:collectionneuse:face": { sayuri: 1, collectionneuse: -1 }, "eq:q:collectionneuse:piege": { mina: 1, collectionneuse: 1 },
+  "eq:q:archiviste:refus": { sayuri: 1, archiviste: -1 }, "eq:q:archiviste:faux": { rei: 1, archiviste: -1 }, "eq:q:archiviste:vrais": { archiviste: 1, elise: -1 },
+  "eq:q:sans_couleur:moi": { rei: 1 }, "eq:q:sans_couleur:ines": { ines: 1 }, "eq:q:sans_couleur:kaito": { rei: 1, ines: 1 },
+  "eq:q:heritiers:oeuvre": { ines: 1 }, "eq:q:heritiers:nom": { rei: 1 }, "eq:q:heritiers:reste": { sayuri: 1 },
+};

@@ -1,6 +1,26 @@
 {
- "version": "1.10.0",
+ "version": "1.11.0",
  "patches": [
+  {
+   "v": "1.11.0",
+   "date": "2026-12-10",
+   "title": "Des piques partout, et des compteurs vrais",
+   "groups": {
+    "Nouveau": [
+     "Des réponses piquantes dans les conversations de tous les jours, de temps en temps : avec Rei, Sayuri, Inès, Élise (Nexus Shop) et Mina (Marketplace). Chacune réagit à sa façon, et on peut toujours réparer.",
+     "Les grands choix des quêtes (Black Gate, Rallumer, Les masques, Les héritiers…) jouent maintenant sur les liens, avec la notification.",
+     "Ce qu'on nous dit : « trop cher », « trop de pub » et « on s'y perd » remontent aussi à la tour, anonymes."
+    ],
+    "Changé": [
+     "Le mode économe a déménagé : Paramètres › Accessibilité, à côté de « Réduire les animations ».",
+     "Les compteurs des incursions ne montrent que du vrai : Vesper affiche l'heure réelle, qui file trop vite ; Nemor compte tes vraies œuvres visibles.",
+     "Vision : les documents sur les Effaceurs et sur les liens sont à jour (six incursions par Effaceur dans l'essai, les duos à l'oreillette)."
+    ],
+    "Sécurité": [
+     "Les nouveaux retours restent dans la liste fermée, plafonnés par adresse. Passe d'attaque relancée."
+    ]
+   }
+  },
   {
    "v": "1.10.0",
    "date": "2026-12-10",
