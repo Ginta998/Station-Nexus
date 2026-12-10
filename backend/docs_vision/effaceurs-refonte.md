@@ -38,7 +38,7 @@ Ce document prime sur les précédents pour le caractère des Effaceurs et la fa
 - **Désir** : te « rendre » ton temps. Elle te rassure : tu n'as pas le temps de créer, confie-le-lui, elle le garde pour toi.
 - **Peur profonde** : ce que le temps laisse venir. Quand on prend son temps, les angoisses arrivent, les peurs, les blocages. Alors il faut avancer, ne jamais s'arrêter, confier son temps et son espace à d'autres.
 - **Faille** : quelqu'un qui prend le temps de créer, et à qui rien de grave n'arrive. Elle ne comprend pas.
-- **Ce qu'elle prend** : ton temps. Les horloges s'emballent, les rappels s'empilent, le sable coule de plus en plus vite. Compteur : « Ton temps 14 h → 0 ».
+- **Ce qu'elle prend** : ton temps. Les horloges s'emballent, les rappels s'empilent, le sable coule de plus en plus vite. Compteur : l’heure réelle, « Il est 21:40 », qui file de plus en plus vite.
 - **Sa voix** : vouvoie, douce, rassurante. « Vous n'avez pas le temps. Ce n'est pas grave. Confiez-moi votre temps. »
 - **Ce qu'on crée** : quelque chose, lentement, rien que pour soi (un dessin lent, une pensée, une mélodie). **Pas de chrono.**
 
