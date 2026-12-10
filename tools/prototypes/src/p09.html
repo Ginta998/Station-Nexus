@@ -326,7 +326,7 @@ function vueEtagere() {
   $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">SUR L'ÉTAGÈRE DE LA STATION</p><h2>Le coffret parmi les autres</h2></div>
     <div class="bx-scene et-scene" id="bx-sc"><div class="bx-stage" id="bx-st" style="top:70%"></div><div class="bx-aide" id="bx-aide">TOUCHE LE COFFRET</div><div class="bx-lect" id="bx-lect"></div></div>
     <div class="bx-mods">${Object.entries(CMODS).map(([k, m]) => `<button type="button" class="${k === cmod ? "on" : ""}" data-cmod="${k}">${m.l}</button>`).join("")}</div>
-    <div class="bx-bas"><span id="ct-dit">Touche le coffret : il vient vers toi et s'ouvre ici, sans quitter l'étagère.</span><button type="button" class="bx-go creux" id="ct-lire" hidden>LIRE</button><button type="button" class="bx-go creux" id="et-rang" hidden>REMETTRE</button><button type="button" class="bx-go" id="ct-tg" hidden>OUVRIR</button></div>`;
+    <div class="bx-bas"><span id="ct-dit">Touche le coffret : il vient vers toi. Ouvre-le ici, ou entre dans sa fiche.</span><button type="button" class="bx-go creux" id="ct-lire" hidden>LIRE</button><button type="button" class="bx-go creux" id="et-rang" hidden>REMETTRE</button><button type="button" class="bx-go creux" id="et-fiche" hidden>LA FICHE ›</button><button type="button" class="bx-go" id="ct-tg" hidden>OUVRIR</button></div>`;
   const sc = $("bx-sc"), st = $("bx-st"); const v = orbite(sc, st, { ry: -8, rx: -10 });
   const u = Math.min(sc.clientWidth * .95, sc.clientHeight * 1.25, 640) * .42, C = coffretHTML(u, cmod, "et");
   // la planche, le mur, et les voisins : des livres et une VHS d'autres œuvres
@@ -340,7 +340,7 @@ function vueEtagere() {
   h += tranche(C.W * .62, u * .065, u * .54, u * .38, "#2b3f33", "Born X Burn") + livre(C.W * .95, u * .34, u * .48, u * .07, "up-d0d95428.webp", -4);
   st.innerHTML = h; st.style.setProperty("--u", C.W + "px");
   T7 = { ...C, id: "et", ouvert: CMODS[cmod].ouv === "etui", anime: false, sel: null, zoom: false };
-  const zoom = (z) => { T7.zoom = z; $("et-cof").style.transform = z ? `translate3d(0,${-u * .2}px,${u * .9}px) scale(1.5)` : "translate3d(0,0,0)"; v.ry = z ? -24 : -8; st.style.setProperty("--ry", v.ry + "deg"); eclairer(st, v.ry); $("et-rang").hidden = !z; $("ct-tg").hidden = !z || CMODS[cmod].ouv === "etui"; Son() && (z ? Son().sort() : Son().range()); };
+  const zoom = (z) => { T7.zoom = z; $("et-cof").style.transform = z ? `translate3d(0,${-u * .2}px,${u * .9}px) scale(1.5)` : "translate3d(0,0,0)"; v.ry = z ? -24 : -8; st.style.setProperty("--ry", v.ry + "deg"); eclairer(st, v.ry); $("et-rang").hidden = !z; $("et-fiche").hidden = !z; $("ct-dit").hidden = z; $("ct-tg").hidden = !z || CMODS[cmod].ouv === "etui"; Son() && (z ? Son().sort() : Son().range()); };
   T7.zoomer = zoom;
   sc.addEventListener("click", async (e) => {
     if (glisse(sc) || e.target.closest(".bx-lect")) return;
@@ -362,6 +362,7 @@ $("bx-zone").addEventListener("click", (e) => {
   if (e.target.closest("[data-cmd]")) return toast("Ici, la commande : la Capsule part chez toi, et les six créations sont débloquées dans la Station.");
   if (e.target.id === "ct-tg") return ouvrirCoffret(!T7.ouvert).then(() => { const a = $("bx-aide"); if (a) a.textContent = T7.ouvert ? "TOUCHE UN TOME POUR LE SORTIR" : "TOUCHE LE COFFRET POUR L'OUVRIR"; });
   if (e.target.id === "ct-lire" && T7.sel) return lireTome(+T7.sel.dataset.t);
+  if (e.target.id === "et-fiche") return toast("La fiche de S.A.M s'ouvre normalement : présentation, « Lancer », les tomes, et le coffret dedans.");
   if (e.target.id === "et-rang") { (async () => { if (T7.sel) rangeTome(); if (T7.ouvert && CMODS[cmod].ouv !== "etui") await ouvrirCoffret(false); T7.zoomer(false); $("bx-aide").textContent = "TOUCHE LE COFFRET"; })(); return; }
   const lc = e.target.closest("[data-lc]"); if (lc) { const k = lc.dataset.lc; if (k === "ret") return $("bx-lect").classList.remove("on"); if (k === "fiche") return toast("Ici, la fiche de S.A.M : présentation, accès, monde. Le coffret y est aussi."); if (k === "suite") return toast("Le lecteur continue au chapitre suivant, comme dans Alexandrie."); if (k === "achat") return toast("Ici, le paiement : le tome s'ouvre aussitôt dans le coffret."); if (k === "abo") return toast("Ici, l'abonnement à la Station : tout le coffret s'ouvre."); }
 });
