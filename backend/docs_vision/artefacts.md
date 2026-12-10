@@ -125,3 +125,10 @@ Chaque essai est testé sur téléphone et ordinateur et dans plusieurs thèmes.
 4. Galerie, Dossier de presse, Candidatures.
 5. Voyage (Marketplace), Podcasts, Carte du Nexus.
 6. Kit de promotion, Gribouille du jour, Avant / après, Détente à plusieurs (à repasser en v2).
+
+## État au 10 décembre 2026 (1.16.0)
+- Dans la Station et installables depuis le Nexus Shop : Comptes, Simulateur, Candidatures, Commandes et services, Stand, Sorties, Dossier de presse, Kit de promotion, Podcasts, Galerie, Avant / après, Gribouille du jour, Détente à plusieurs, et la mise à jour du Carnet (calques et storyboard, offerte, page Storyboard dans le groupe Carnets).
+- Chaque artefact s'essaie depuis sa fiche du Shop avant l'installation : l'essai prend les couleurs du Shop, ne garde rien, et propose Fermer ou Installer.
+- Données : une boîte par artefact et par Station sur le serveur (300 Ko ; 4 Mo pour le storyboard, qui garde des dessins).
+- Un artefact privé, « Ma Station · essai », rejoue la Station de bout en bout (Shop → installation → Atelier → données gardées dans le navigateur), avec sept thèmes, pour tout vérifier.
+- Reste à faire : exemples génériques (plus de noms de Brichel dans les exemples), ce que voit le public de chaque artefact, vrai paiement (SumUp) pour Commandes et Stand.
