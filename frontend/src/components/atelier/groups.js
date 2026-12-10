@@ -4,7 +4,7 @@ import {
   IoPlanetOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
   IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
-  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline,
+  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
@@ -38,6 +38,17 @@ export const PAGES = {
   carnet: { label: "Carnets", sub: "DESSINER · ÉCRIRE · PUBLIER", ic: "at-carnet", Icon: IoBrushOutline, kj: "帳", module: "carnet" },
   comptes: { label: "Comptes", sub: "URSSAF · ÉCHÉANCES · ENCAISSEMENTS", ic: "at-stats", Icon: IoWalletOutline, kj: "算", module: "comptes" },
   simulateur: { label: "Simulateur", sub: "BOUGE UN CURSEUR", ic: "at-stats", Icon: IoCalculatorOutline, kj: "試", module: "simu" },
+  commandes: { label: "Commandes", sub: "OFFRES · DEMANDES · SUIVI", ic: "at-publication", Icon: IoReceiptOutline, kj: "注", module: "commandes" },
+  stand: { label: "Stand", sub: "TA CAISSE DE SALON", ic: "at-publication", Icon: IoStorefrontOutline, kj: "屋", module: "stand" },
+  sorties: { label: "Sorties", sub: "PLANNING · AVANT-PREMIÈRES", ic: "at-newsletter", Icon: IoCalendarOutline, kj: "幕", module: "sorties" },
+  presse: { label: "Dossier de presse", tab: "Presse", sub: "TROIS PAGES A4", ic: "at-newsletter", Icon: IoNewspaperOutline, kj: "報", module: "presse" },
+  kit: { label: "Kit de promotion", tab: "Kit", sub: "VISUELS POUR LES RÉSEAUX", ic: "at-newsletter", Icon: IoMegaphoneOutline, kj: "宣", module: "kit" },
+  candidatures: { label: "Candidatures", sub: "RÉSIDENCES · PRIX · FESTIVALS", ic: "at-cockpit", Icon: IoMailOpenOutline, kj: "応", module: "candid" },
+  podcasts: { label: "Podcasts", sub: "À L'ANTENNE", ic: "at-radio", Icon: IoMicOutline, kj: "声", module: "podcast" },
+  galerie: { label: "Galerie", sub: "L'ŒUVRE, COMME UN OBJET", ic: "at-carnet", Icon: IoImagesOutline, kj: "廊", module: "galerie" },
+  avantapres: { label: "Avant / après", tab: "Avant / après", sub: "LE CHEMIN DE L'ŒUVRE", ic: "at-carnet", Icon: IoGitCompareOutline, kj: "比", module: "avap" },
+  gribouille: { label: "Gribouille du jour", tab: "Gribouille", sub: "UN PETIT DÉFI PAR JOUR", ic: "at-carnet", Icon: IoColorPaletteOutline, kj: "描", module: "grib" },
+  ensemble: { label: "Détente à plusieurs", tab: "À plusieurs", sub: "LA SALLE PARTAGÉE", ic: "at-salon", Icon: IoPeopleOutline, kj: "共", module: "ensemble" },
   journal: { label: "Journal de bord", tab: "Journal", sub: "MES COULISSES PUBLIQUES", ic: "at-journal", Icon: IoJournalOutline, kj: "誌" },
   publish: { label: "Publication", sub: "ATELIER → STATION", ic: "at-publication", Icon: IoCloudUploadOutline, kj: "発" },
   stats: { label: "Tes chiffres", tab: "Chiffres", sub: "CE QUI MARCHE", ic: "at-stats", Icon: IoStatsChartOutline, kj: "数" , module: "stats" },
@@ -53,14 +64,17 @@ export const tabLabel = (k) => PAGES[k]?.tab || PAGES[k]?.label || k;
 
 // Chaque Artefact est un module indépendant, avec sa propre place : installer Alexandrie n'apporte qu'Alexandrie.
 // Le Salon (plusieurs modules dans un même espace, un onglet chacun) n'est qu'une façon de les ranger : Bunny le propose.
-export const SALON_PAGES = ["cinema", "radio", "salon", "arcade", "alexandrie"];
+export const SALON_PAGES = ["cinema", "radio", "salon", "arcade", "alexandrie", "ensemble"];
 export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "home", pages: ["home"] },
   { id: "drive", label: "Nexus Drive", sub: "MONDES · INBOX · TEMPLATES", pages: ["universes", "inbox", "templates"] },
   { id: "tasks", pages: ["tasks"] },
   { id: "vision", pages: ["vision"] },
   { id: "bureau", label: "Bureau", sub: "OUTILS · FOCUS", pages: ["bureau", "@focus"] },
-  { id: "comptes", label: "Comptes", sub: "COMPTES · SIMULATEUR", pages: ["comptes", "simulateur"] },
+  { id: "comptes", label: "Comptes", sub: "COMPTES · SIMULATEUR · CANDIDATURES", pages: ["comptes", "simulateur", "candidatures"] },
+  { id: "boutique", label: "Boutique", sub: "COMMANDES · STAND · SORTIES", pages: ["commandes", "stand", "sorties"] },
+  { id: "promo", label: "Faire connaître", sub: "PRESSE · KIT · PODCASTS", pages: ["presse", "kit", "podcasts"] },
+  { id: "images", label: "Images", sub: "GALERIE · AVANT / APRÈS · GRIBOUILLE", pages: ["galerie", "avantapres", "gribouille"] },
   { id: "bunny", pages: ["@bunny"] },
   ...SALON_PAGES.map((p) => ({ id: "p-" + p, pages: [p] })),
   { id: "journal", pages: ["journal"] },

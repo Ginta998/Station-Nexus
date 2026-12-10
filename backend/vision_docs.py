@@ -103,6 +103,15 @@ def build_vision_docs(db, require_admin, storage_put=None, storage_get=None):
         await db.vision_docs.delete_one({"id": i})
         return {"ok": True}
 
+    # les cinématiques de l'essai, pour les revoir dans la tour (sans les sons des packs ni rien de privé : backend/tour)
+    @r.get("/admin/vision/cinematiques")
+    async def cinematiques(_a=Depends(require_admin)):
+        try:
+            html = (Path(__file__).parent / "tour" / "cinematiques.html").read_text(encoding="utf-8")
+        except OSError:
+            raise HTTPException(404, "Cinématiques introuvables")
+        return {"html": html}
+
     @r.get("/admin/vision/medias")
     async def medias(_a=Depends(require_admin)):
         return [m async for m in db.vision_medias.find({}, {"_id": 0, "chemin": 0}).sort("le", 1)]

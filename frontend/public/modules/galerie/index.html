@@ -1,0 +1,652 @@
+<title>Galerie · Station Nexus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Base des essais v2 : les artefacts vivent dans la Station, ils prennent SON thème.
+   Sept thèmes réels de la Station (couleurs et polices de lib/themeStore.js), un décor dessiné au CSS derrière, des panneaux en verre. */
+:root{--r:10px;--blur:12px}
+:root,[data-th="neon"]{--bg:#04060d;--bg2:#070b15;--acc:#3f86ff;--acc2:#4fd6ff;--ink:#eaf1ff;--ink2:#a9b6ca;--hair:rgba(170,195,235,.16);--glass:rgba(7,11,21,.78);--glass2:rgba(10,17,32,.88);--fd:"Chakra Petch",sans-serif;--fb:"Rajdhani",sans-serif;--r:6px;--sky:linear-gradient(180deg,#04060d 0%,#0b1838 55%,#173a7a 100%);--glow:0 0 22px rgba(79,214,255,.35);--on:#fff;color-scheme:dark}
+[data-th="lanterne"]{--bg:#17110d;--bg2:#231a13;--acc:#e2a45c;--acc2:#c9775b;--ink:#f3e6d2;--ink2:#cdb89d;--hair:rgba(243,230,210,.12);--glass:rgba(35,26,19,.8);--glass2:rgba(42,31,22,.9);--fd:"Cormorant Garamond",serif;--fb:"Manrope",sans-serif;--r:10px;--sky:radial-gradient(ellipse at 18% 85%,rgba(255,182,108,.35),transparent 55%),linear-gradient(180deg,#110b08,#291a11 60%,#5b3722);--glow:0 0 26px rgba(226,164,92,.35);--on:#1b120b;color-scheme:dark}
+[data-th="large"]{--bg:#eaf1f4;--bg2:#fbf8f1;--acc:#cf4f36;--acc2:#2f7fa8;--ink:#1f2a33;--ink2:#4a5863;--hair:rgba(31,42,51,.14);--glass:rgba(251,248,241,.86);--glass2:rgba(255,255,255,.94);--fd:"Fraunces",serif;--fb:"Inter",sans-serif;--r:14px;--sky:linear-gradient(180deg,#bfe3f2 0%,#e8f4f6 45%,#f6ead2 100%);--glow:0 10px 30px rgba(47,127,168,.18);--on:#fff;color-scheme:light}
+[data-th="akatsuki"]{--bg:#08070a;--bg2:#120f14;--acc:#c0302f;--acc2:#d7c3a0;--ink:#ece4dc;--ink2:#b8aca4;--hair:rgba(192,48,47,.22);--glass:rgba(18,15,20,.82);--glass2:rgba(24,18,22,.9);--fd:"Cinzel",serif;--fb:"Manrope",sans-serif;--r:4px;--sky:radial-gradient(circle at 78% 22%,rgba(220,60,50,.55) 0 5%,rgba(192,48,47,.18) 6%,transparent 26%),linear-gradient(180deg,#08070a,#1a0d10 60%,#2b1014);--glow:0 0 24px rgba(192,48,47,.35);--on:#fff;color-scheme:dark}
+[data-th="cozy"]{--bg:#fbefdc;--bg2:#fff8ea;--acc:#d9785a;--acc2:#5fae9a;--ink:#4a2f24;--ink2:#74563f;--hair:rgba(122,72,52,.22);--glass:rgba(255,248,234,.88);--glass2:rgba(255,252,244,.96);--fd:"Fredoka",sans-serif;--fb:"Nunito",sans-serif;--r:18px;--sky:linear-gradient(180deg,#f7d9b8,#fbefdc 50%,#e8f0dc);--glow:0 10px 26px rgba(217,120,90,.22);--on:#fff;color-scheme:light}
+[data-th="holo"]{--bg:#020b0c;--bg2:#051a1b;--acc:#2ff0c8;--acc2:#7fd8ff;--ink:#dffcf6;--ink2:#a2cdc6;--hair:rgba(47,240,200,.22);--glass:rgba(5,26,27,.8);--glass2:rgba(5,30,30,.9);--fd:"Orbitron",sans-serif;--fb:"Rajdhani",sans-serif;--r:2px;--sky:radial-gradient(ellipse at 50% 120%,rgba(47,240,200,.25),transparent 60%),linear-gradient(180deg,#020b0c,#04191a);--glow:0 0 22px rgba(47,240,200,.4);--on:#022;color-scheme:dark}
+[data-th="hotaru"]{--bg:#030906;--bg2:#07140d;--acc:#3ddc84;--acc2:#a6f4c5;--ink:#e8fff1;--ink2:#a9c6b6;--hair:rgba(166,244,197,.16);--glass:rgba(7,20,13,.8);--glass2:rgba(9,26,17,.9);--fd:"Marcellus",serif;--fb:"Manrope",sans-serif;--r:14px;--sky:radial-gradient(ellipse at 50% 110%,rgba(61,220,132,.18),transparent 60%),linear-gradient(180deg,#020604,#07140d 60%,#0d2418);--glow:0 0 24px rgba(61,220,132,.35);--on:#03140a;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.55 var(--fb);background:var(--bg);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 90px;transition:background .5s}
+#scene{position:fixed;inset:0;z-index:-1;background:var(--sky);overflow:hidden;transition:background .6s}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%}
+#scene::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.35));pointer-events:none}
+[data-th="large"] #scene::after,[data-th="cozy"] #scene::after{background:none}
+.wrap{max-width:1120px;margin:0 auto}
+.glass{background:var(--glass);backdrop-filter:blur(var(--blur)) saturate(1.2);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.2);border:1px solid var(--hair);border-radius:var(--r)}
+.panel{background:var(--glass2);border:1px solid var(--hair);border-radius:var(--r);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+.k{font:600 12px/1.3 var(--fb);letter-spacing:.28em;text-transform:uppercase;color:var(--acc2);margin:0}
+h1,h2,h3{font-family:var(--fd);font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6.4vw,64px);line-height:1;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--acc);text-shadow:var(--glow)}
+h2{font-size:clamp(20px,3vw,28px);line-height:1.15}
+h3{font-size:19px;line-height:1.25}
+p{margin:0}
+.muted{color:var(--ink2)}
+.small{font-size:14.5px}
+.hero{padding:42px 0 26px;display:flex;flex-direction:column;gap:12px}
+.hero .lead{max-width:62ch;color:var(--ink2);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:var(--r);background:var(--acc);color:var(--on);border:0;font:700 15px var(--fb);letter-spacing:.02em;cursor:pointer;box-shadow:var(--glow);transition:transform .15s,filter .15s;text-decoration:none}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair);box-shadow:none}
+.btn.sm{padding:8px 12px;font-size:13.5px}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--hair);background:transparent;color:var(--ink);font:600 14px var(--fb);cursor:pointer}
+.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.seg{display:inline-flex;padding:4px;border-radius:calc(var(--r) + 4px);gap:4px}
+.seg button{padding:10px 16px;border:0;border-radius:var(--r);background:none;color:var(--ink2);font:700 14.5px var(--fb);cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--on);box-shadow:var(--glow)}
+label.f{display:flex;flex-direction:column;gap:6px;font:600 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.in{width:100%;padding:12px 13px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--ink);font:500 16px var(--fb);text-transform:none;letter-spacing:0}
+textarea.in{min-height:110px;resize:vertical;line-height:1.5}
+.in:focus,.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:700 11.5px var(--fb);letter-spacing:.08em;text-transform:uppercase;background:color-mix(in srgb,var(--c,var(--acc)) 18%,transparent);color:var(--c,var(--acc));border:1px solid color-mix(in srgb,var(--c,var(--acc)) 40%,transparent)}
+.big{font:600 clamp(28px,4.4vw,42px)/1 var(--fd)}
+.stat small{display:block;font:600 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.note{padding:14px 16px;border-radius:var(--r);border:1px dashed var(--hair);color:var(--ink2);font-size:14.5px}
+.note b{color:var(--ink)}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.foot b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:12px 18px;border-radius:var(--r);background:var(--ink);color:var(--bg);font:600 14.5px var(--fb);z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 32px)}
+.essai{font:700 11px var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--ink2)}
+/* le sélecteur de thème : pour voir que l'artefact suit la Station */
+#thsw{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:999px;max-width:calc(100vw - 28px);overflow-x:auto}
+#thsw span{font:700 10.5px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);padding:0 6px;white-space:nowrap}
+#thsw button{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid transparent;cursor:pointer;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50%)}
+#thsw button.on{border-color:var(--ink);transform:scale(1.08)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v3 : lisibilité et confort */
+.muted,.small{font-weight:500}
+[data-th="neon"] body,[data-th="holo"] body{font-weight:600}
+.k{font-size:12.5px}
+.btn{min-height:44px}.btn.sm{min-height:36px}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+input[type=range]{accent-color:var(--acc);width:100%}
+#thsw{padding:5px 6px;gap:4px}#thsw button{width:24px;height:24px}#thsw span{display:none}
+#thsw .snd{width:30px;height:30px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--ink);font:700 12px var(--fb);cursor:pointer;display:grid;place-items:center}
+#thsw:hover span,#thsw:focus-within span{display:inline}
+#haut{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;padding:10px 14px;border-radius:999px;font:700 13px var(--fb);color:var(--ink);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+#haut.on{opacity:1;pointer-events:auto}
+.voix{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.voix .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--fd);background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.voix b{display:block;font:700 13px var(--fb);letter-spacing:.06em;color:var(--acc2)}
+.voix p{font-size:15.5px}
+
+/* sur téléphone, le sélecteur se replie : une seule pastille, qui s'ouvre au toucher, pour ne jamais cacher un bouton */
+@media (max-width:700px){#thsw:not(.open) button[data-k]:not(.on){display:none}#thsw:not(.open)>span{display:none}#thsw{opacity:.85}}
+
+/* v5 : le mode lisible (texte plus grand, plus de contraste, aucun décor qui bouge) */
+html.lisible{font-size:118%}
+html.lisible body{font-size:18px;line-height:1.6}
+html.lisible .k,html.lisible small,html.lisible .small,html.lisible .muted{font-size:max(14px,.9em)!important;letter-spacing:.04em}
+html.lisible #scene,html.lisible .cosmic{display:none!important}
+html.lisible *{animation-duration:0s!important;transition-duration:0s!important}
+html.lisible .muted,html.lisible small{color:var(--ink)!important;opacity:.85}
+html.lisible .btn,html.lisible button{min-height:44px}
+.snd.aa{font:800 13px var(--fb)}.snd.aa.on{background:var(--acc);color:var(--on)}
+/* le glossaire au toucher */
+.gl{border-bottom:1.5px dotted var(--acc2);cursor:help}
+.glb{position:absolute;z-index:120;max-width:min(320px,calc(100vw - 20px));padding:10px 12px;border-radius:var(--r);border:1px solid var(--acc2);background:var(--glass2);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.4);font:500 14.5px/1.45 var(--fb);color:var(--ink)}
+.glb b{display:block;color:var(--acc2);margin-bottom:2px}
+/* l'aide en trois étapes */
+.aide{padding:14px 16px;margin:0 0 16px;border-left:4px solid var(--acc)}
+.aide-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aide ol{margin:8px 0 0;padding-left:22px;display:grid;gap:4px;font-size:15.5px}
+/* plus jamais de texte minuscule */
+.k{font-size:max(12px,.78rem)}
+
+/* v11 : les boutons flottants du bas ne cachent plus la fin de la page */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+
+/* mode économe (vieux téléphones) : pas de flou de verre, des ombres simples, des animations courtes */
+.nx-lite *,.nx-lite *::before,.nx-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.nx-lite .glass{background:var(--glass2)!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* la performance : la bulle de Rei ou d'Inès, et le petit menu */
+.perfb{background:var(--bg)!important;position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;width:min(420px,calc(100vw - 24px));display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:14px;border-radius:var(--r);border:1px solid var(--acc);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.perfb img{width:56px;height:56px;image-rendering:pixelated;border-radius:6px;background:color-mix(in srgb,var(--acc) 20%,transparent)}.perfb b{color:var(--acc);font:700 13px var(--fb);letter-spacing:.14em;text-transform:uppercase}.perfb p{margin:4px 0 10px;font:500 15px/1.4 var(--fb);color:var(--ink)}
+.perfb .row{display:flex;gap:8px;flex-wrap:wrap}.perfb button{padding:9px 12px;border-radius:8px;border:1px solid var(--hair);background:none;color:var(--ink);font:700 14px var(--fb);cursor:pointer}.perfb .oui{background:var(--acc);color:var(--on);border-color:transparent}
+.perfm{background:var(--bg)!important;position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:96;width:min(300px,calc(100vw - 28px));padding:10px;border-radius:var(--r);display:flex;flex-direction:column;gap:4px;border:1px solid var(--hair)}
+.perfm>b{font:700 11px var(--fb);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);padding:4px 6px}
+.perfm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;text-align:left}.perfm button span{font:700 15px var(--fb)}.perfm button small{font:500 12.5px var(--fb);color:var(--ink2)}.perfm button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.perfbtn{display:grid!important;place-items:center}
+[data-perf="performance"] .glass{backdrop-filter:blur(var(--blur)) saturate(1.2)}
+
+/* le grain Nexus : un grain argentique fixe, des crochets aux coins des panneaux, des étiquettes techniques */
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-th="large"] body::after,[data-th="cozy"] body::after{mix-blend-mode:multiply;opacity:.14}
+.panel,.glass.pad,section.glass{--cr:color-mix(in srgb,var(--acc) 85%,transparent);background-image:linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr));background-size:28px 3px,3px 28px,28px 3px,3px 28px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.wrap>.top .k::before,.top>.k::before{content:"//\00a0";color:var(--acc);letter-spacing:0}
+h1 em{font-style:normal;color:var(--acc)}
+.nx-lite body::after{display:none}
+.panel,.glass.pad,section.glass{position:relative}
+.panel::before,.glass.pad::before,section.glass::before{content:"";position:absolute;right:14px;top:-1px;width:56px;height:4px;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 10px);opacity:.8;pointer-events:none}
+h1{letter-spacing:-.01em}.k{letter-spacing:.22em}
+
+/* la bulle de Rei, à la place des encarts d'aide */
+.reib{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:94;width:min(440px,calc(100vw - 24px));display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--acc);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:0 20px 40px rgba(0,0,0,.5);animation:reibIn .35s cubic-bezier(.2,.9,.3,1.2) both}
+.reib.part{animation:reibOut .25s ease forwards}@keyframes reibIn{from{opacity:0;transform:translate(-50%,24px)}}@keyframes reibOut{to{opacity:0;transform:translate(-50%,24px)}}
+.reib img{width:64px;height:64px;image-rendering:pixelated;background:color-mix(in srgb,var(--acc) 18%,transparent);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.reib .rh{display:flex;align-items:center;gap:8px}.reib .rh b{font:700 13px "Chakra Petch",var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}.reib .rh small{font:600 11px var(--fb);color:var(--ink2);letter-spacing:.1em}
+.reib .rx{margin-left:auto;width:28px;height:28px;border:0;background:none;color:var(--ink2);font-size:20px;cursor:pointer}
+.reib p{margin:4px 0 10px;font:500 15px/1.45 var(--fb);color:var(--ink)}.reib p strong{color:var(--ink)}
+.reib .rr{display:flex;gap:8px}.reib .rr button{padding:8px 14px;border:1px solid var(--hair);background:none;color:var(--ink);font:700 14px var(--fb);cursor:pointer}.reib .r1{background:var(--acc)!important;color:var(--on)!important;border-color:transparent!important}
+.voix .avi{width:52px;height:52px;border-radius:6px;image-rendering:pixelated;object-fit:cover;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+
+/* la passe Nexus : boutons découpés avec reflet, titres qui accrochent, entrées animées */
+.btn:not(.ghost){clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);position:relative;overflow:hidden;border-radius:0}
+.btn:not(.ghost)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .5s;pointer-events:none}
+.btn:not(.ghost):hover::after,.btn:not(.ghost):focus-visible::after{left:130%}
+.btn.ghost{border-radius:0;background-image:linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc));background-size:10px 2px,2px 10px,10px 2px,2px 10px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.seg button.on{clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);border-radius:0}
+.k::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;vertical-align:middle;background:var(--acc);transform:rotate(45deg) translateY(-1px)}
+.top>.k::before,.wrap>.top .k::before{display:none}
+h1 em{position:relative}
+:root:not([data-th="large"]):not([data-th="cozy"]) h1 em{animation:nxGlitch 7s steps(1) infinite}
+@keyframes nxGlitch{0%,93%,100%{text-shadow:var(--glow)}94%{text-shadow:-3px 0 0 rgba(255,40,90,.7),3px 0 0 var(--acc2)}95%{text-shadow:3px 0 0 rgba(255,40,90,.7),-3px 0 0 var(--acc2)}96%{text-shadow:none}}
+.nx-in{opacity:0;transform:translateY(14px)}.nx-in.vu{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.9,.3,1)}
+.nx-lite .nx-in,.lisible .nx-in{opacity:1!important;transform:none!important}
+.nx-lite h1 em{animation:none}
+
+/* Rei, toujours au même endroit */
+.reibtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:93;width:58px;height:58px;padding:0;border:2px solid var(--acc);background:var(--bg);cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.reibtn img{width:100%;height:100%;image-rendering:pixelated;display:block;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.reibtn .pt{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg);opacity:0}
+.reibtn.neuf .pt{opacity:1;animation:reiPt 1.4s ease-in-out infinite}@keyframes reiPt{50%{transform:scale(1.35)}}
+.reib{left:auto!important;right:max(12px,env(safe-area-inset-right,0px));transform:none!important;bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+@keyframes reibIn{from{opacity:0;transform:translateY(24px)}}@keyframes reibOut{to{opacity:0;transform:translateY(24px)}}
+.reib .rch{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}.reib .rch button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;border:1px solid var(--hair);background:none;color:var(--ink);text-align:left;cursor:pointer}.reib .rch button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.reib .rch b{font:700 14.5px var(--fb)}.reib .rch small{font:500 12.5px var(--fb);color:var(--ink2)}
+.reib .num{color:var(--ink2);font-size:12px}
+#haut{right:calc(84px + env(safe-area-inset-right,0px))!important}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:30px 0 16px}
+.pad{padding:20px}
+/* la bande des œuvres */
+.strip{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.vig{flex:none;width:104px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;background:none;border:0;padding:0;color:var(--ink);font:600 13px/1.25 var(--fb);text-align:left;cursor:pointer}
+.vig i{display:block;aspect-ratio:4/5;border-radius:calc(var(--r) - 2px);background:center/cover;border:2px solid transparent;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.vig.on i{border-color:var(--acc);box-shadow:var(--glow)}
+.vig small{color:var(--ink2);font-weight:600;font-size:11.5px}
+/* la scène : l'œuvre seule, qu'on tourne */
+.lay{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:min(68vh,620px);min-height:420px;border-radius:var(--r);overflow:hidden;border:1px solid var(--hair);perspective:1300px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  --wall:color-mix(in srgb,var(--bg2) 82%,#777);background:radial-gradient(ellipse 60% 55% at 50% 30%,color-mix(in srgb,var(--wall) 70%,#fff 30%),var(--wall) 60%,color-mix(in srgb,var(--wall) 60%,#000) 100%)}
+.stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,color-mix(in srgb,var(--wall) 70%,#000),color-mix(in srgb,var(--wall) 45%,#000))}
+.stage:active{cursor:grabbing}
+.stage .sol{position:absolute;left:50%;bottom:12%;width:46%;height:26px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(0,0,0,.45),transparent 70%);filter:blur(4px);pointer-events:none}
+.obj{position:absolute;left:50%;top:46%;width:0;height:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.obj.drag{transition:none}
+.obj .f{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:center/cover no-repeat}
+.obj .shine{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.cote{position:absolute;font:700 12px var(--fb);letter-spacing:.06em;color:var(--ink);background:var(--glass2);padding:3px 8px;border-radius:999px;border:1px solid var(--hair);pointer-events:none;white-space:nowrap}
+.hud{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:12px;flex-wrap:wrap;z-index:3}
+.hud .btn.ghost{background:var(--glass2);backdrop-filter:blur(8px)}
+.where{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;z-index:3;font:700 12px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);pointer-events:none}
+.where b{color:var(--ink)}
+.hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:10px 16px;border-radius:999px;background:var(--glass2);border:1px solid var(--hair);font:700 13px var(--fb);pointer-events:none;transition:opacity .6s;z-index:4}
+/* le plein écran */
+.stage.imm{position:fixed;inset:0;height:auto;min-height:0;z-index:90;border-radius:0;border:0}
+.stage.imm .where{top:calc(12px + env(safe-area-inset-top,0px))}
+.stage.imm .hud{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.stage .cartel-imm{display:none}
+.stage.imm .cartel-imm{display:block;position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(48px + env(safe-area-inset-top,0px));max-width:240px;padding:12px 14px;background:#f3f0e8;color:#222;font:500 13px/1.4 Inter,sans-serif;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.cartel-imm b{display:block;font-size:15px}
+@media (max-width:600px){.stage.imm .cartel-imm{top:auto;bottom:calc(128px + env(safe-area-inset-bottom,0px));left:16px;right:auto}}
+/* le panneau : choisir l'objet */
+.side{display:flex;flex-direction:column;gap:14px}
+.fams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fam{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:var(--r);border:1px solid var(--hair);background:transparent;color:var(--ink);cursor:pointer;text-align:left;font:700 15px var(--fb)}
+.fam small{font:500 12.5px/1.3 var(--fb);color:var(--ink2)}
+.fam.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:var(--glow)}
+.fam svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prix{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-top:12px;border-top:1px solid var(--hair)}
+.prix .big{font-size:34px}
+.coupe{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:center}
+.coupe .mini{position:relative;width:78px;aspect-ratio:4/5;background:center/contain no-repeat;border-radius:4px;overflow:hidden}
+.coupe .mini i{position:absolute;border:2px solid var(--acc);box-shadow:0 0 0 999px rgba(0,0,0,.55)}
+.ok{color:var(--acc2)}
+/* à l'échelle */
+.ech-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--hair)}
+.ech{position:relative;min-width:100%;--wall:color-mix(in srgb,var(--bg2) 85%,#888);background:linear-gradient(180deg,var(--wall),color-mix(in srgb,var(--wall) 85%,#000))}
+.ech .sol2{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--wall) 55%,#000)}
+.ech .it{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center}
+.ech .lab{position:absolute;white-space:nowrap;font:700 11.5px var(--fb);color:var(--ink2);letter-spacing:.04em;transform:translateX(-50%)}
+.ech .w{position:absolute;background:center/cover;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.ech svg{position:absolute;bottom:0;fill:color-mix(in srgb,var(--ink) 55%,transparent)}
+.ech .ref{position:absolute;border:2px dashed color-mix(in srgb,var(--ink) 50%,transparent);display:grid;place-items:center;font:700 12px var(--fb);color:var(--ink2);text-align:center;padding:4px}
+.ines{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start}
+.ines .face{width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--acc) 25%,transparent);border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);display:grid;place-items:center;font:600 20px var(--fd);color:var(--acc)}
+section{margin-top:34px}
+section>header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+/* l'accrochage */
+.tab{width:100%;border-collapse:collapse;font-size:15px}
+.tab td,.tab th{padding:8px 6px;border-bottom:1px solid var(--hair);text-align:left}
+.tab th{font:700 11.5px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.tab td:last-child,.tab th:last-child{text-align:right}
+.fsw{display:flex;align-items:center;gap:10px;font:700 15px var(--fb)}
+.fsw input{width:20px;height:20px;accent-color:var(--acc)}
+.loupe{position:fixed;inset:0;z-index:95;background:#000;display:grid;grid-template-rows:auto 1fr auto;color:#fff}
+.loupe .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-left,0px));padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.loupe canvas{width:100%;height:100%;cursor:grab;touch-action:none}
+.loupe .lh{text-align:center;padding:10px;font-size:13px;color:#aaa;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+
+.murctl{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.ech.mur{background:center/cover no-repeat}
+.ech .wm{position:absolute;background:center/cover;box-shadow:0 10px 24px rgba(0,0,0,.5);cursor:grab;touch-action:none;outline:2px dashed transparent}
+.ech .wm:hover{outline-color:var(--acc)}
+
+.stage[data-lum="jour"]{--wall:color-mix(in srgb,#f1ece2 80%,var(--bg2));background:linear-gradient(180deg,#f4efe6,#e3dccf 70%,#cfc6b6)}
+.stage[data-lum="jour"] .where{color:#555}.stage[data-lum="jour"] .where b{color:#222}
+.stage[data-lum="soir"]{background:radial-gradient(ellipse 45% 55% at 70% 20%,rgba(255,190,120,.35),transparent 60%),linear-gradient(180deg,#1d1712,#0d0a08)}
+.stage[data-lum="soir"] .obj{filter:sepia(.25) brightness(.9)}
+.tous summary{cursor:pointer;font:700 14px var(--fb);color:var(--acc2)}
+.tous table tr{cursor:pointer}.tous table tr.on td{color:var(--acc);font-weight:700}
+</style>
+<div class="wrap">
+  <div class="top">
+    <div><p class="k">Station · Galerie</p><h1 style="margin-top:8px">L'œuvre, <em>comme un objet</em></h1>
+      <p class="muted" style="margin-top:10px;max-width:60ch">Choisis une œuvre, puis la forme qu'elle prend chez toi : toile, plaque plate ou pièce souple. Tourne-la pour voir ses bords et son dos.</p></div>
+    <div class="seg glass" id="view"><button data-v="visite" class="on">Le visiteur</button><button data-v="artiste">L'artiste</button></div>
+  </div>
+
+  <div class="note" style="margin:0 0 16px"><b>Cet essai a été partagé en deux.</b> La vue 3D, les supports et « sur mon mur » sont maintenant dans <b>Commandes › Se projeter</b> (et dans chaque offre, côté client). L'exposition devient un type de création à part : <b>Exposition</b>.</div>
+  <div class="strip" id="strip" aria-label="Les œuvres de la galerie"></div>
+
+  <div id="p-visite">
+    <div class="lay">
+      <div class="stage" id="stage" tabindex="0" aria-label="L'œuvre. Glisse pour la tourner. Flèches gauche et droite pour changer d'œuvre.">
+        <div class="where"><span id="w-l"></span><span id="w-r"></span></div>
+        <div class="sol" id="sol"></div>
+        <div class="obj" id="obj"></div>
+        <div class="cartel-imm" id="cimm"></div>
+        <div class="hint" id="hint">Glisse pour tourner l'œuvre</div>
+        <div class="hud">
+          <button class="btn ghost sm" id="prev" aria-label="Œuvre précédente">←</button>
+          <button class="btn ghost sm" id="gauche" aria-label="Tourner vers la gauche">↺</button>
+          <button class="btn ghost sm" id="face">De face</button>
+          <button class="btn ghost sm" id="droite" aria-label="Tourner vers la droite">↻</button>
+          <button class="btn ghost sm" id="dos">Voir le dos</button>
+          <button class="btn ghost sm" id="loupeB">Loupe</button>
+          <button class="btn sm" id="imm">Plein écran</button>
+          <button class="btn ghost sm" id="expo" hidden>Exposition</button>
+          <button class="btn ghost sm" id="next" aria-label="Œuvre suivante">→</button>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="glass pad">
+          <p class="k" id="c-k"></p>
+          <h2 id="c-t" style="margin:6px 0 4px"></h2>
+          <p class="muted small" id="c-m"></p>
+        </div>
+        <div class="panel pad side" style="gap:14px">
+          <div>
+            <p class="k" style="margin-bottom:8px">La forme</p>
+            <div class="fams" id="fams"></div>
+          </div>
+          <div class="two" id="opts"></div>
+          <div class="coupe" id="coupe"></div>
+          <div class="prix"><div><p class="k">Ce tirage</p><p class="muted small" id="p-sub"></p></div><div style="text-align:right"><div class="big" id="p-v"></div><p class="muted small">prix d'exemple</p></div></div>
+          <button class="btn" id="cmd">Commander ce tirage</button>
+          <details class="tous" id="tous"></details>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <header><div><p class="k">À l'échelle</p><h2>La vraie taille, à côté de quelque chose qu'on connaît</h2></div>
+        <label class="f" style="min-width:220px">Comparer avec<select class="in" id="cmp"><option value="pers">Une personne (1,70 m)</option><option value="canape">Un canapé (2 m)</option><option value="porte">Une porte (2,04 m)</option><option value="guernica">Un très grand format (3,49 × 7,77 m)</option><option value="tout">Toutes les œuvres de la galerie</option><option value="mur">Sur mon mur (ma photo)</option></select></label></header>
+      <div class="murctl" id="murctl" hidden><label class="btn ghost sm" style="cursor:pointer">Choisir une photo de mon mur<input type="file" accept="image/*" id="murf" hidden></label><label class="f" style="flex:1;min-width:220px">Largeur du mur sur la photo · <b id="murwv">300 cm</b><input type="range" id="murw" min="100" max="800" step="10" value="300"></label></div>
+      <div class="ech-wrap"><div class="ech" id="ech"></div></div>
+      <p class="muted small" style="margin-top:8px" id="ech-t"></p>
+    </section>
+
+    <section class="panel pad ines"><div class="face">I</div><div><p class="k" style="margin-bottom:6px">Inès, la conservatrice</p><p id="ines-t"></p></div></section>
+  </div>
+
+  <div id="p-artiste" hidden>
+    <div class="lay" style="margin-top:4px">
+      <div class="glass pad side">
+        <h2>Le cartel</h2>
+        <p class="muted small">Ce que lit le visiteur. Laisse vide ce que tu ne veux pas dire : rien n'est inventé à ta place.</p>
+        <div id="cartelEd" class="side" style="gap:12px"></div>
+      </div>
+      <div class="panel pad side">
+        <h2>Ce que tu proposes en tirage</h2>
+        <p class="muted small">Coche les formes que tu acceptes de faire fabriquer. Donne le prix du plus petit et du plus grand format : les autres se calculent selon la surface.</p>
+        <div id="offre" class="side" style="gap:16px"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot"><b>Pas de salle en 3D.</b> Une seule œuvre à la fois, dessinée en CSS : c'est léger, même sur un vieux téléphone. La loupe montre chaque trait mais ne livre jamais de fichier : l'image est dessinée morceau par morceau, avec ton nom en filigrane. Les prix affichés sont des exemples ; l'artiste fixe les siens, la Station prend 12 %.</p>
+</div>
+
+<script>window.NX_MODULE = { id: "galerie", cles: [] };</script><script src="../_nx/pont.js"></script><script>
+// Base des essais v2 : le thème de la Station (sélecteur en bas à gauche) et un décor vivant derrière.
+(() => {
+  const TH = [
+    ["neon", "Ville néon", "#04060d", "#3f86ff"], ["lanterne", "Lanterne", "#231a13", "#e2a45c"], ["large", "Grand Large", "#bfe3f2", "#cf4f36"],
+    ["akatsuki", "Akatsuki", "#08070a", "#c0302f"], ["cozy", "Cozy", "#fbefdc", "#d9785a"], ["holo", "Holo", "#020b0c", "#2ff0c8"], ["hotaru", "Hotaru", "#030906", "#3ddc84"],
+  ];
+  let cur = "neon"; try { cur = localStorage.getItem("nx-essai-th") || window.NX_TH_DEFAULT || "neon"; } catch (_) { cur = window.NX_TH_DEFAULT || "neon"; }
+  const set = (k) => { cur = k; document.documentElement.setAttribute("data-th", k); try { localStorage.setItem("nx-essai-th", k); } catch (_) { /* rien */ } sw.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === k)); lab.textContent = "Thème · " + TH.find((t) => t[0] === k)[1]; window.dispatchEvent(new CustomEvent("nx-theme", { detail: k })); };
+  const scene = document.createElement("div"); scene.id = "scene"; const cv = document.createElement("canvas"); scene.append(cv); document.body.prepend(scene);
+  const sw = document.createElement("div"); sw.id = "thsw"; sw.className = "glass"; const lab = document.createElement("span"); sw.append(lab);
+  TH.forEach(([k, n, a, b]) => { const bt = document.createElement("button"); bt.dataset.k = k; bt.title = n; bt.setAttribute("aria-label", "Thème " + n); bt.style.setProperty("--a", a); bt.style.setProperty("--b", b); bt.onclick = () => { if (innerWidth < 700 && !sw.classList.contains("open")) { sw.classList.add("open"); return; } set(k); sw.classList.remove("open"); }; sw.append(bt); });
+  document.body.append(sw);
+  // le décor : pluie (néon), braises (lanterne), nuages (grand large), cendres rouges (akatsuki), poussière dorée (cozy), lignes de scan (holo), lucioles (hotaru)
+  // la performance, comme sur un PC : Fluide, Équilibré, Économe. Si ça rame, Rei (ou Inès côté visiteur) le propose ; rien ne bascule en silence.
+  const nav = navigator, lent = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 3 || !!nav.connection?.saveData;
+  let perf = "auto"; try { perf = localStorage.getItem("nx-perf") || "auto"; if (perf === "fluide") perf = "performance"; } catch (_) { /* rien */ }
+  let lite = perf === "econome" || (perf === "auto" && lent); const litePose = (v) => { lite = v; window.NX_LITE = v; document.documentElement.classList.toggle("nx-lite", v); document.documentElement.dataset.perf = perf; };
+  litePose(lite);
+  window.nxPerf = (m) => { perf = m; try { localStorage.setItem("nx-perf", m); } catch (_) { /* rien */ } litePose(m === "econome" || (m === "equilibre" && lent)); fit(); };
+  const VISAGE = {"rei":"/portraits/equipe/rei/neutre.png","mina":"/portraits/equipe/mina/neutre.png","ines":"/portraits/equipe/ines/neutre.png","elise":"/portraits/equipe/elise/neutre.png","sayuri":"/portraits/equipe/sayuri/neutre.png"}; window.NX_VISAGE = VISAGE;
+  const propose = window.__nxPropose = () => { try { if (sessionStorage.getItem("nx-perf-non") || perf === "econome") return; } catch (_) { /* rien */ } const qui = window.NX_GUIDE === "ines" ? ["ines", "Inès"] : ["rei", "Rei"];
+    const b = document.createElement("div"); b.className = "perfb"; b.setAttribute("role", "dialog"); b.innerHTML = `<img src="${VISAGE[qui[0]]}" alt=""><div><b>${qui[1]}</b><p>${qui[0] === "rei" ? "J'ai observé ton appareil quelques secondes : il peine ici. Je passe l'affichage en Économe ? Tout reste là, juste plus léger." : "J'ai regardé : la Station rame un peu sur ton appareil. Je te mets l'affichage Économe ? Tu ne perds rien."}</p><div class="row"><button class="oui">Oui, Économe</button><button class="non">Garder comme ça</button></div></div>`;
+    b.querySelector(".oui").onclick = () => { window.nxPerf("econome"); b.remove(); window.toast?.("Mode économe. Tu peux le changer dans Paramètres (la jauge, en bas)."); };
+    b.querySelector(".non").onclick = () => { try { sessionStorage.setItem("nx-perf-non", "1"); } catch (_) { /* rien */ } b.remove(); }; document.body.append(b); };
+  const g = cv.getContext("2d"); let W = 0, H = 0, P = [];
+  const fit = () => { const d = lite ? 1 : Math.min(2, window.devicePixelRatio || 1); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d; seed(); };
+  function seed() { const n = { neon: 120, lanterne: 40, large: 7, akatsuki: 60, cozy: 30, holo: 26, hotaru: 46 }[cur] || 40; P = Array.from({ length: lite ? Math.ceil(n / 2) : n }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.3 + Math.random(), s: Math.random(), p: Math.random() * 6.28 })); }
+  window.addEventListener("resize", fit); window.addEventListener("nx-theme", seed);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let der = 0, n0 = 0, t0 = 0, mesure = true; const fen = []; // l'analyse : six fenêtres de 4 s ; il faut deux fenêtres lentes, pas un seul creux, pour qu'elle propose
+  function frame(t) {
+    if (document.hidden) { t0 = 0; n0 = 0; requestAnimationFrame(frame); return; }
+    if (mesure) { if (!t0) t0 = t; n0++; if (t - t0 > 4000) { const ips = n0 / ((t - t0) / 1000); fen.push(ips); n0 = 0; t0 = t; const lents = fen.filter((v) => v < 40).length; if (lents >= 2 && !lite && perf !== "performance") { mesure = false; propose(); } if (fen.length >= 6) mesure = false; } }
+    if (lite && t - der < 32) { if (!reduce) requestAnimationFrame(frame); return; } der = t;
+    g.clearRect(0, 0, W, H); const d = W / innerWidth;
+    P.forEach((q) => {
+      if (cur === "neon") { g.strokeStyle = `rgba(150,200,255,${0.12 + q.s * 0.2})`; g.lineWidth = d; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - 3 * d, q.y + 18 * d * (0.6 + q.s)); g.stroke(); q.y += (9 + q.v * 6) * d; q.x -= 1.2 * d; if (q.y > H) { q.y = -20; q.x = Math.random() * W * 1.1; } }
+      else if (cur === "lanterne" || cur === "akatsuki") { const c = cur === "lanterne" ? "255,180,100" : "230,70,60"; g.fillStyle = `rgba(${c},${0.25 + 0.5 * Math.abs(Math.sin(t / 900 + q.p))})`; g.beginPath(); g.arc(q.x, q.y, (1 + q.s * 2) * d, 0, 7); g.fill(); q.y -= (0.4 + q.v * 0.6) * d; q.x += Math.sin(t / 1400 + q.p) * 0.4 * d; if (q.y < -10) { q.y = H + 10; q.x = Math.random() * W; } }
+      else if (cur === "large") { g.fillStyle = "rgba(255,255,255,.55)"; const w = (140 + q.s * 220) * d; g.beginPath(); g.ellipse(q.x, q.y * 0.45, w, w * 0.22, 0, 0, 7); g.fill(); q.x += (0.15 + q.v * 0.15) * d; if (q.x - w > W) q.x = -w; }
+      else if (cur === "cozy") { g.fillStyle = `rgba(217,140,90,${0.15 + 0.3 * Math.abs(Math.sin(t / 1600 + q.p))})`; g.beginPath(); g.arc(q.x, q.y, (1.5 + q.s * 2.5) * d, 0, 7); g.fill(); q.y += 0.2 * d; q.x += Math.sin(t / 2000 + q.p) * 0.3 * d; if (q.y > H) q.y = -5; }
+      else if (cur === "holo") { g.fillStyle = `rgba(47,240,200,${0.05 + q.s * 0.08})`; g.fillRect(0, q.y, W, 1.2 * d); q.y += (0.5 + q.v) * d; if (q.y > H) q.y = 0; }
+      else if (cur === "hotaru") { const a = 0.2 + 0.8 * Math.max(0, Math.sin(t / 700 + q.p)); g.fillStyle = `rgba(180,255,150,${a})`; g.shadowColor = "rgba(160,255,140,.9)"; g.shadowBlur = 12 * d; g.beginPath(); g.arc(q.x, q.y, 1.8 * d, 0, 7); g.fill(); g.shadowBlur = 0; q.x += Math.cos(t / 1500 + q.p) * 0.5 * d; q.y += Math.sin(t / 1700 + q.p) * 0.4 * d; }
+    });
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  fit(); set(cur); requestAnimationFrame(frame);
+  // petits outils communs
+  window.$ = (s, r = document) => r.querySelector(s);
+  window.$$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // v11 : append sans null (un « null » ne s'affiche plus jamais)
+  { const ap = Element.prototype.append, pp = Element.prototype.prepend; Element.prototype.append = function (...a) { return ap.apply(this, a.filter((x) => x != null && x !== false)); }; Element.prototype.prepend = function (...a) { return pp.apply(this, a.filter((x) => x != null && x !== false)); }; }
+  window.el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (n === "on") for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (n === "style") e.style.cssText = v; else if (n === "html") e.innerHTML = v; else if (n in e && n !== "list") e[n] = v; else e.setAttribute(n, v); } k.flat().forEach((c) => c != null && c !== false && e.append(c.nodeType ? c : document.createTextNode(c))); return e; };
+  window.toast = (m) => { const t = el("div", { className: "toast" }, m); document.body.append(t); setTimeout(() => t.remove(), 2400); };
+
+  // v3 : un son discret à chaque clic (synthétisé, aucun fichier), coupable ; « Revenir au début » ; la voix de l'Équipe
+  let ac = null, muet = false; try { muet = localStorage.getItem("nx-essai-muet") === "1"; } catch (_) { /* rien */ }
+  const tic = (f = 660, d = 0.05, v = 0.05) => { if (muet) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); const o = ac.createOscillator(), gn = ac.createGain(); o.type = "triangle"; o.frequency.value = f; gn.gain.setValueAtTime(v, ac.currentTime); gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d); o.connect(gn).connect(ac.destination); o.start(); o.stop(ac.currentTime + d + 0.02); } catch (_) { /* rien */ } };
+  window.tic = tic; window.ding = () => { tic(784, 0.09, 0.05); setTimeout(() => tic(1046, 0.14, 0.045), 90); };
+  document.addEventListener("click", (e) => { const b = e.target.closest("button,a,.chip,[role=button],summary,label.pick"); if (b && !b.closest("#thsw")) tic(b.classList.contains("btn") && !b.classList.contains("ghost") ? 720 : 560); }, true);
+  document.addEventListener("change", (e) => { if (e.target.matches("select,input[type=checkbox],input[type=radio]")) tic(500); }, true);
+  let lastR = 0; document.addEventListener("input", (e) => { if (e.target.matches("input[type=range]") && performance.now() - lastR > 70) { lastR = performance.now(); tic(380 + (e.target.value - e.target.min) / ((e.target.max - e.target.min) || 1) * 500, 0.03, 0.025); } }, true);
+  const snd = document.createElement("button"); snd.className = "snd"; snd.setAttribute("aria-label", "Couper ou remettre le son"); const maj = () => { snd.textContent = muet ? "♪̸" : "♪"; snd.title = muet ? "Son coupé" : "Son actif"; }; maj();
+  snd.onclick = () => { muet = !muet; try { localStorage.setItem("nx-essai-muet", muet ? "1" : "0"); } catch (_) { /* rien */ } maj(); if (!muet) tic(660); }; sw.prepend(snd);
+  const pb = document.createElement("button"); pb.className = "snd perfbtn"; pb.title = "Paramètres · Performance, Équilibré, Économe"; pb.setAttribute("aria-label", "Paramètres d'affichage : Performance, Équilibré ou Économe"); pb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/></svg>';
+  pb.onclick = (e) => { e.stopPropagation(); document.querySelector(".perfm")?.remove(); const M = document.createElement("div"); M.className = "perfm"; M.setAttribute("role", "menu"); M.innerHTML = '<b>Paramètres · Affichage</b>' + [["performance", "Performance", "Tout, à fond : effets, particules, flous"], ["equilibre", "Équilibré", "S'adapte à ton appareil"], ["econome", "Économe", "Plus léger : pour un vieux téléphone ou la batterie"]].map(([k, n, d]) => `<button data-k="${k}" class="${(perf === "auto" ? "equilibre" : perf) === k ? "on" : ""}"><span>${n}</span><small>${d}</small></button>`).join("");
+    M.querySelectorAll("button").forEach((x) => (x.onclick = () => { window.nxPerf(x.dataset.k); M.remove(); window.toast?.("Affichage : " + x.querySelector("span").textContent); })); document.body.append(M); setTimeout(() => addEventListener("click", function f(ev) { if (!M.contains(ev.target)) { M.remove(); removeEventListener("click", f); } }), 0); };
+  sw.prepend(pb);
+  const haut = document.createElement("button"); haut.id = "haut"; haut.className = "glass"; haut.textContent = "↑ Revenir au début"; haut.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.append(haut);
+  addEventListener("scroll", () => haut.classList.toggle("on", scrollY > innerHeight * 1.2), { passive: true });
+  window.voix = (qui, texte, role = "") => el("div", { className: "voix glass" }, VISAGE[qui.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")] ? el("img", { className: "av avi", src: VISAGE[qui.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")], alt: "" }) : el("span", { className: "av", "aria-hidden": "true" }, qui[0]), el("div", {}, el("b", {}, qui + (role ? " · " + role : "")), el("p", {}, texte)));
+  window.eur = (n, d) => Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: d ?? (n % 1 ? 2 : 0), maximumFractionDigits: 2 });
+
+  // v5 (test des trois artistes) — pour Jeanne, 71 ans : un mode lisible, un glossaire au toucher, et l'aide en trois étapes
+  let lis = false; try { lis = localStorage.getItem("nx-essai-lisible") === "1"; } catch (_) { /* rien */ }
+  const aa = document.createElement("button"); aa.className = "snd aa"; aa.textContent = "Aa"; aa.title = "Texte plus grand, sans animation"; aa.setAttribute("aria-label", "Mode lisible : texte plus grand, sans animation");
+  const majL = () => { document.documentElement.classList.toggle("lisible", lis); aa.classList.toggle("on", lis); aa.setAttribute("aria-pressed", lis); };
+  aa.onclick = () => { lis = !lis; try { localStorage.setItem("nx-essai-lisible", lis ? "1" : "0"); } catch (_) { /* rien */ } majL(); window.toast?.(lis ? "Texte plus grand, animations coupées" : "Affichage normal"); }; sw.prepend(aa); majL();
+  const GLOSS = { "Urssaf": "L'organisme à qui tu déclares ce que tu as gagné, pour payer tes cotisations (retraite, santé).", "BNC": "Bénéfices non commerciaux : la case des artistes et auteurs qui vendent leur travail intellectuel.", "BIC": "Bénéfices industriels et commerciaux : la case quand tu vends des objets ou des services.", "CFE": "Cotisation foncière des entreprises : un petit impôt local payé une fois par an, en décembre.", "Stripe": "Le service qui encaisse les paiements par carte, en toute sécurité.", "SumUp": "Un petit lecteur de carte bancaire pour encaisser sur un salon.", "RSS": "Une adresse qui permet d'écouter un podcast dans n'importe quelle appli.", "CC BY": "Une licence libre : on peut réutiliser l'œuvre en citant son auteur.", "A4": "Le format d'une feuille d'imprimante : 21 × 29,7 cm.", "Figure 10": "Un format de toile standard en France : 46 × 55 cm.", "passe-partout": "Le carton blanc entre le cadre et l'image, qui lui donne de l'air.", "commission": "La petite part que garde la Station sur une vente : 12 %.", "artefact": "Un outil qu'on ajoute à sa Station, comme une appli.", "versement libératoire": "Payer l'impôt sur le revenu en même temps que l'Urssaf, chaque mois ou trimestre.", "fond de caisse": "La monnaie que tu emportes pour pouvoir rendre la monnaie dès le premier client." };
+  const RX = new RegExp("\\b(" + Object.keys(GLOSS).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b");
+  const glossaire = () => { const W = document.querySelector("body > .wrap") || document.querySelector(".wrap"); if (!W) return; const tw = document.createTreeWalker(W, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!n.parentElement || n.parentElement.closest("button,a,input,select,textarea,option,svg,script,style,.gl,h1,label,[contenteditable]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) }); const L = []; let n; while ((n = tw.nextNode())) L.push(n);
+    L.forEach((t) => { const m = t.textContent.match(RX); const pd = t.parentElement && getComputedStyle(t.parentElement).display; if (pd === "grid" || pd === "flex" || pd === "inline-grid" || pd === "inline-flex") return; if (!m || document.querySelector(`.gl[data-k="${m[1]}"]`)) return; const i = m.index, sp = document.createElement("span"); sp.className = "gl"; sp.tabIndex = 0; sp.textContent = m[1]; sp.dataset.def = GLOSS[m[1]]; sp.dataset.k = m[1]; const r = t.splitText(i); r.textContent = r.textContent.slice(m[1].length); t.parentNode.insertBefore(sp, r); }); };
+  let gT = 0; new MutationObserver(() => { clearTimeout(gT); gT = setTimeout(glossaire, 400); }).observe(document.body, { childList: true, subtree: true }); setTimeout(glossaire, 600);
+  let bulle = null; const ferme = () => { bulle?.remove(); bulle = null; };
+  document.addEventListener("click", (e) => { const g = e.target.closest(".gl"); ferme(); if (!g) return; e.preventDefault(); const r = g.getBoundingClientRect(); bulle = el("div", { className: "glb", role: "tooltip" }, el("b", {}, g.textContent), g.dataset.def); document.body.append(bulle); const w = bulle.offsetWidth; bulle.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + "px"; bulle.style.top = (r.bottom + 8 + scrollY) + "px"; }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") ferme(); if (e.key === "Enter" && e.target.classList?.contains("gl")) e.target.click(); });
+  // l'Équipe : la fille de la section (Rei à l'Atelier, Mina aux comptes et au voyage, Inès pour les visiteurs) est toujours au même endroit, en bas à droite.
+  // Sa façon de venir est un réglage général : demandé une fois (dans la Station, par Mina à l'arrivée), il vaut pour toutes les filles.
+  const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
+  let AIDE = null; const pageId = "nx-aide-" + location.pathname.split("/").slice(-2, -1)[0] + document.title;
+  const heure = new Date().getHours(), revient = !!LS("nx-rei-vu");
+  const QUI = () => window.NX_GUIDE || "rei", NOM = { rei: "Rei", mina: "Mina", ines: "Inès", elise: "Élise", sayuri: "Sayuri" }, ROLE = { rei: "de l'Atelier", mina: "l'hôtesse de la Station", ines: "à l'accueil", elise: "au labo", sayuri: "à la sécurité" };
+  const SALUT_REI = revient ? (heure < 6 ? ["Encore debout ? Moi aussi. Je suis là si tu as besoin.", "La Station dort, pas toi. On fait quoi ?"] : heure < 12 ? ["Re-bonjour ! J'ai rangé l'Atelier pendant ton absence.", "Te revoilà. Le café est encore chaud, enfin presque."] : heure < 18 ? ["Bon retour ! Je t'ai gardé ta place.", "Tiens, te revoilà. Je testais un truc, rien de grave."] : ["Bonsoir ! On termine la journée ensemble ?", "Te revoilà. La lumière de l'Atelier est plus douce le soir, tu as vu ?"])
+    : (heure < 6 ? ["Oh, une visite à cette heure-ci ! Je suis Rei, je tiens l'Atelier."] : heure < 12 ? ["Bonjour ! Moi, c'est Rei. C'est moi qui installe tout ici, dans l'Atelier."] : heure < 18 ? ["Salut ! Je suis Rei. Si un truc te bloque, c'est moi qu'il faut appeler."] : ["Bonsoir ! Je suis Rei, de l'Atelier. Tu tombes bien, je finissais une installation."]);
+  const salut = () => { if (QUI() === "rei") return SALUT_REI[Math.floor(Math.random() * SALUT_REI.length)]; const n = NOM[QUI()], r = ROLE[QUI()]; return revient ? (heure < 12 ? "Bonjour ! Contente de te revoir." : heure < 18 ? "Te revoilà ! Je m'occupe de tout ici, tu sais où me trouver." : "Bonsoir ! On s'occupe de ça ensemble ?") : `${heure < 18 ? "Bonjour" : "Bonsoir"} ! Je suis ${n}, ${r}. C'est moi qui m'occupe de cette partie.`; };
+  const reiBtn = el("button", { className: "reibtn", "aria-label": "Parler à l'Équipe" }, el("img", { src: VISAGE.rei, alt: "" }), el("i", { className: "pt" }));
+  const majVisage = () => { reiBtn.querySelector("img").src = VISAGE[QUI()] || VISAGE.rei; reiBtn.title = NOM[QUI()]; reiBtn.setAttribute("aria-label", "Parler à " + NOM[QUI()]); };
+  document.body.append(reiBtn); setTimeout(majVisage, 0);
+  const reiDit = (contenu) => { document.querySelector(".reib")?.remove(); const B = el("div", { className: "reib", role: "dialog", "aria-label": "Rei" }); const ferme = () => { B.classList.add("part"); setTimeout(() => B.remove(), 250); };
+    B.append(el("img", { src: VISAGE[QUI()] || VISAGE.rei, alt: "" }), el("div", { className: "rb" }, el("div", { className: "rh" }, el("b", {}, NOM[QUI()]), el("button", { className: "rx", "aria-label": "Fermer", on: { click: ferme } }, "×")), ...contenu(ferme))); document.body.append(B); return B; };
+  const etapes = (ferme) => { let i = 0; const box = el("div", {}); const rend = () => { box.innerHTML = ""; const E = AIDE[1], der = i >= E.length - 1; box.append(el("p", {}, i === 0 ? el("strong", {}, AIDE[0] + ". ") : null, E[i], el("small", { className: "num" }, ` ${i + 1}/${E.length}`)), el("div", { className: "rr" }, i > 0 ? el("button", { className: "r2", on: { click: () => { i--; rend(); } } }, "←") : null, el("button", { className: "r1", on: { click: () => { if (der) { LS(pageId, "1"); ferme(); } else { i++; window.tic?.(700, .03); rend(); } } } }, der ? "Compris" : "Suivant →"))); }; rend(); return box; };
+  const reglages = (ferme) => [el("p", {}, "Sur une nouvelle page, on vient t'expliquer ? (Pour toute l'Équipe.)"), el("div", { className: "rch" }, ...[["vient", "Oui", "à chaque nouvelle page"], ["peu", "Oui, en bref", "une phrase, pas plus"], ["appelle", "Non", "je vous appelle si besoin"]].map(([k, n, d]) => el("button", { className: LS("nx-rei") === k ? "on" : "", on: { click: () => { LS("nx-rei", k); ferme(); window.toast?.(k === "vient" ? "On viendra t'expliquer chaque nouvelle page." : k === "appelle" ? "On attend que tu nous appelles." : "On viendra, mais en une phrase."); } } }, el("b", {}, n), el("small", {}, d))))];
+  const menuRei = () => { majVisage(); LS("nx-rei-vu", "1"); reiBtn.classList.remove("neuf"); reiDit((ferme) => { const sal = salut(); if (!LS("nx-rei")) return [el("p", {}, sal), ...reglages(ferme)];
+    return [el("p", {}, LS("nx-rei") === "peu" ? "Oui ?" : sal), el("div", { className: "rch" }, AIDE ? el("button", { on: { click: () => { ferme(); setTimeout(() => reiDit(etapes), 260); } } }, el("b", {}, "Comment ça marche ici ?"), el("small", {}, AIDE[0])) : null,
+      el("button", { on: { click: () => window.toast?.("Le guide complet de cet outil : Élise l'a écrit et nous l'a confié. Dans la Station, il s'ouvre ici.") } }, el("b", {}, "Le guide d'Élise"), el("small", {}, "tout sur cet outil, étape par étape")),
+      el("button", { on: { click: () => { ferme(); setTimeout(() => reiDit(reglages), 260); } } }, el("b", {}, "Comment on vient"), el("small", {}, ({ vient: "d'elles-mêmes", appelle: "quand je vous appelle", peu: "en parlant peu" }[LS("nx-rei")] || "") + " · pour toute l'Équipe")))]; }); };
+  reiBtn.onclick = menuRei;
+  window.aide = (titre, et) => { majVisage(); AIDE = [titre, et]; const vu = LS(pageId) === "1", mode = LS("nx-rei");
+    if (!mode) { reiBtn.classList.add("neuf"); setTimeout(menuRei, 900); return; } // la toute première fois : elle se présente et demande comment on la préfère
+    if (mode === "vient" && !vu) setTimeout(() => reiDit(etapes), 700); else if (!vu) reiBtn.classList.add("neuf"); };
+  // les entrées : les panneaux montent doucement quand ils arrivent à l'écran (pas en mode économe)
+  try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { const io = new IntersectionObserver((L) => L.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("vu"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" }); let n = 0; const arme = () => { document.querySelectorAll(".panel:not(.nx-o),section.glass:not(.nx-o),.glass.pad:not(.nx-o)").forEach((x) => { x.classList.add("nx-o"); if (x.getBoundingClientRect().top > innerHeight) { x.classList.add("nx-in"); x.style.transitionDelay = (n++ % 3) * 60 + "ms"; io.observe(x); } }); }; arme(); let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(arme, 300); }).observe(document.body, { childList: true, subtree: true }); } } catch (_) { /* rien */ }
+})();
+
+(() => {
+const POSTERS = (window.NXPONT ? NXPONT.oeuvres() : []);
+// rien d'inventé sur les œuvres : l'original reste « à préciser » ; ce qu'on vend ici, ce sont des tirages
+const ART = POSTERS.map((p) => ({ id: p.id, img: p.img, t: p.t, tag: p.tag, type: p.type, annee: "", tech: "", dim: "", ratio: 0.8, cfg: { fam: "toile", mat: "toile", fmt: 1, bord: "wrap", ep: 4, caisse: "non", fin: "mat", cadre: "noir", pp: true, acc: "baguette", w: 150, h: 200 } }));
+// les supports : trois familles, parce que tout n'est pas un tableau
+const MAT = {
+  toile: { fam: "toile", n: "Toile sur châssis", ep: 4, f: [["Figure 10", 46, 55], ["Figure 20", 60, 73], ["Figure 30", 73, 92], ["Figure 50", 89, 116], ["Figure 100", 130, 162]], p: [49, 390] },
+  plaque: { fam: "plat", n: "Plaque métal", ep: 0.15, f: [["M", 32, 45], ["L", 48, 67], ["XL", 64, 90]], p: [45, 119] },
+  papier: { fam: "plat", n: "Papier sous cadre", ep: 2.5, f: [["A4", 21, 29.7], ["A3", 29.7, 42], ["A2", 42, 59.4], ["50 × 70", 50, 70]], p: [35, 140] },
+  tapis: { fam: "souple", n: "Tapisserie tissée", ep: 0, f: [["Petite", 70, 100], ["Moyenne", 100, 140], ["Grande", 150, 200]], p: [120, 480] },
+  affiche: { fam: "souple", n: "Affiche papier", ep: 0, f: [["A3", 29.7, 42], ["A2", 42, 59.4], ["50 × 70", 50, 70], ["70 × 100", 70, 100]], p: [15, 45] },
+  tissu: { fam: "souple", n: "Tissu imprimé", ep: 0, f: [["60 × 90", 60, 90], ["90 × 135", 90, 135]], p: [29, 59] },
+};
+const FAM = { toile: ["Toile", "Sur châssis en bois, avec épaisseur", ["toile"], '<svg viewBox="0 0 24 24"><path d="M5 3h12l2 2v16H7l-2-2z"/><path d="M17 3v16H5M17 19l2 2"/></svg>'],
+  plat: ["Plat", "Métal fin ou papier encadré", ["plaque", "papier"], '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 7h8v10H8z"/></svg>'],
+  souple: ["Souple", "Tapisserie, affiche ou tissu", ["tapis", "affiche", "tissu"], '<svg viewBox="0 0 24 24"><path d="M4 4h16M6 4c0 6 1 11 0 16h12c-1-5 0-10 0-16"/><path d="M10 4v15M14 4v15"/></svg>'] };
+let offre = Object.fromEntries(Object.keys(MAT).map((k) => [k, { on: true, p: [...MAT[k].p] }]));
+let cur = 0, ry = -28, rx = 6, expoT = null, lum = "galerie";
+const stage = $("#stage"), obj = $("#obj");
+const A = () => ART[cur], C = () => A().cfg;
+const dims = (c = C()) => { const m = MAT[c.mat]; if (c.fmt >= m.f.length) return [m.n + " sur mesure", +c.w, +c.h]; const f = m.f[c.fmt]; return [f[0], f[1], f[2]]; };
+const cm = (n) => (Math.round(n * 10) / 10).toLocaleString("fr-FR") + " cm";
+function prixDe(c = C()) { const m = MAT[c.mat], o = offre[c.mat], [, w, h] = dims(c), a = w * h, a0 = m.f[0][1] * m.f[0][2], a1 = m.f[m.f.length - 1][1] * m.f[m.f.length - 1][2];
+  const t = a1 === a0 ? 0 : (a - a0) / (a1 - a0); return Math.max(o.p[0], Math.round(o.p[0] + t * (o.p[1] - o.p[0]))); }
+
+// —— l'objet en 3D (CSS seulement) ——
+function box(fw, fh, t, faces) { // faces : {front, back, l, r, top, bot} -> styles
+  const mk = (w, h, tf, st, cls = "") => { const e = el("div", { className: "f " + cls, style: `width:${w}px;height:${h}px;left:${-w / 2}px;top:${-h / 2}px;transform:${tf};${st || ""}` }); obj.append(e); return e; };
+  const f = mk(fw, fh, `translateZ(${t / 2}px)`, faces.front, "front");
+  mk(fw, fh, `rotateY(180deg) translateZ(${t / 2}px)`, faces.back);
+  mk(t, fh, `rotateY(90deg) translateZ(${fw / 2}px)`, faces.r); mk(t, fh, `rotateY(-90deg) translateZ(${fw / 2}px)`, faces.l);
+  mk(fw, t, `rotateX(90deg) translateZ(${fh / 2}px)`, faces.top); mk(fw, t, `rotateX(-90deg) translateZ(${fh / 2}px)`, faces.bot);
+  return f; }
+function draw() {
+  const a = A(), c = C(), m = MAT[c.mat], [nom, wc, hc] = dims(); obj.innerHTML = "";
+  const sw = stage.clientWidth, sh = stage.clientHeight, s = Math.min(sw * (sw < 600 ? 0.66 : 0.56) / wc, sh * 0.6 / hc), W = Math.round(wc * s), H = Math.round(hc * s), img = `url(${a.img})`;
+  const ep = c.mat === "toile" ? c.ep : m.ep, T = c.mat === "plaque" ? 2 : Math.max(m.fam === "souple" ? 0 : 4, Math.round(ep * s));
+  if (m.fam === "souple") drape(W, H, a, c);
+  else if (c.mat === "toile") {
+    const bord = { wrap: `background-image:${img};background-size:${W}px ${H}px`, blanc: "background:#efece4", noir: "background:#151515" }[c.bord];
+    const side = (pos, extra = "") => bord + (c.bord === "wrap" ? `;background-position:${pos}` : "") + extra;
+    box(W, H, T, { front: `background-image:${img}`, back: "background:#d8cbb0;box-shadow:inset 0 0 0 " + Math.max(6, T * 1.6) + "px #a77b4f, inset 0 0 0 " + Math.max(7, T * 1.6 + 1) + "px #6b4a2b", r: side("right center", ";filter:brightness(.7)"), l: side("left center", ";filter:brightness(.85)"), top: side("center top", ";filter:brightness(1.05)"), bot: side("center bottom", ";filter:brightness(.6)") });
+    if (c.caisse !== "non") { const col = c.caisse === "bois" ? "linear-gradient(135deg,#8a6236,#5a3c1e)" : "#121212", g = Math.max(4, Math.round(0.6 * s)), k = Math.max(5, Math.round(1.2 * s)), FW = W + 2 * (g + k), FH = H + 2 * (g + k), FT = T + 6;
+      const mkf = (w, h, tf, st) => obj.append(el("div", { className: "f", style: `width:${w}px;height:${h}px;left:${-w / 2}px;top:${-h / 2}px;transform:${tf};${st}` }));
+      mkf(FW, FH, `translateZ(${FT / 2 - 1}px)`, `background:transparent;border:${k}px solid transparent;border-image:${col.startsWith("linear") ? col : `linear-gradient(${col},${col})`} 1;box-sizing:border-box`);
+      mkf(W + 2 * g, H + 2 * g, `translateZ(${-T / 2 - 2}px)`, "background:#0d0d0d;backface-visibility:visible");
+      mkf(FT, FH, `rotateY(90deg) translateZ(${FW / 2}px)`, `background:${col};filter:brightness(.7)`); mkf(FT, FH, `rotateY(-90deg) translateZ(${FW / 2}px)`, `background:${col};filter:brightness(.85)`);
+      mkf(FW, FT, `rotateX(90deg) translateZ(${FH / 2}px)`, `background:${col};filter:brightness(1.1)`); mkf(FW, FT, `rotateX(-90deg) translateZ(${FH / 2}px)`, `background:${col};filter:brightness(.55)`); }
+    const back = obj.children[1]; back.append(el("div", { style: `position:absolute;left:50%;top:${Math.max(6, T * 1.6)}px;bottom:${Math.max(6, T * 1.6)}px;width:${Math.max(5, T * 1.2)}px;transform:translateX(-50%);background:#a77b4f` }), el("div", { style: "position:absolute;left:50%;top:40%;transform:translateX(-50%);font:600 10px Inter,sans-serif;color:#6b4a2b;text-align:center" }, a.t + "\n© l'artiste"));
+  } else if (c.mat === "plaque") {
+    const fr = box(W, H, T, { front: `background-image:${img}`, back: "background:linear-gradient(135deg,#9aa0a6,#c9ced3 45%,#80868c)", r: "background:#8b9096", l: "background:#b5bac0", top: "background:#d0d4d8", bot: "background:#6c7075" });
+    fr.append(el("div", { className: "shine", id: "shine" }));
+    obj.children[1].append(el("div", { style: `position:absolute;left:50%;top:50%;width:${Math.max(18, W * 0.12)}px;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(#444,#111);box-shadow:0 0 0 3px #777` }));
+  } else { // papier sous cadre
+    const cad = { noir: "#141414", bois: "linear-gradient(135deg,#8a6236,#5a3c1e)", blanc: "#f2f0ea" }[c.cadre], k = Math.max(8, Math.round(3 * s)), pp = c.pp ? Math.max(10, Math.round(5 * s)) : 0;
+    const W2 = W + 2 * (k + pp), H2 = H + 2 * (k + pp);
+    const fr = box(W2, H2, Math.max(8, Math.round(2.5 * s)), { front: `background:${cad}`, back: "background:#c7a97c", r: `background:${cad};filter:brightness(.7)`, l: `background:${cad};filter:brightness(.85)`, top: `background:${cad};filter:brightness(1.1)`, bot: `background:${cad};filter:brightness(.55)` });
+    fr.append(el("div", { style: `position:absolute;inset:${k}px;background:#f7f5ef;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)` }, el("div", { style: `position:absolute;inset:${pp}px;background:${img} center/cover;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)` })), el("div", { className: "shine", id: "shine" }));
+    obj.children[1].append(el("div", { style: "position:absolute;left:50%;top:14%;width:40px;height:10px;transform:translateX(-50%);border:2px solid #666;border-bottom:0;border-radius:20px 20px 0 0" }));
+  }
+  // cotes
+  $$(".cote", stage).forEach((x) => x.remove());
+  const cx = sw / 2, cy = sh * 0.46; stage.append(el("div", { className: "cote", style: `left:${cx}px;top:${cy + H / 2 + 26}px;transform:translateX(-50%)` }, cm(wc)), el("div", { className: "cote", style: `left:${Math.min(cx + W / 2 + 34, sw - 70)}px;top:${cy}px;transform:translateY(-50%)` }, cm(hc)));
+  $("#sol").style.width = Math.min(sw * 0.9, W * 1.25) + "px";
+  pose(); infos(); }
+// la pièce souple : des bandes verticales pliées en accordéon, qui pendent
+function drape(W, H, a, c) {
+  const N = 8, s = W / N, ang = c.mat === "affiche" ? 2 : 7, tex = c.mat === "tapis" ? "repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px)," : c.mat === "tissu" ? "repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px)," : "";
+  const root = el("div", { style: `position:absolute;left:${-W / 2}px;top:${-H / 2}px;transform-style:preserve-3d` }); obj.append(root); let par = root;
+  for (let i = 0; i < N; i++) { const a2 = i === 0 ? ang : (i % 2 ? -2 * ang : 2 * ang), dark = i % 2 ? 0.16 : 0;
+    const st = el("div", { style: `position:absolute;left:${i ? s : 0}px;top:0;width:${s + 0.6}px;height:${H}px;transform-origin:left center;transform:rotateY(${a2}deg);transform-style:preserve-3d` });
+    st.append(el("div", { className: "f", style: `left:0;top:0;width:100%;height:100%;background:${tex}linear-gradient(rgba(0,0,0,${dark}),rgba(0,0,0,${dark})),${`url(${a.img})`};background-size:${tex ? "auto,auto," : ""}auto,${W}px ${H}px;background-position:${tex ? "0 0,0 0," : ""}0 0,${-i * s}px 0` }),
+      el("div", { className: "f", style: `left:0;top:0;width:100%;height:100%;transform:rotateY(180deg);background:${c.mat === "affiche" ? "#eeeae2" : "#7d6e5c"};filter:brightness(${1 - dark})` }));
+    par.append(st); par = st; }
+  const bar = (top) => el("div", { className: "f", style: `left:${-W / 2 - 8}px;top:${top}px;width:${W + 16}px;height:${Math.max(7, H * 0.025)}px;border-radius:4px;background:linear-gradient(180deg,#a77b4f,#5a3c1e);transform:translateZ(6px);backface-visibility:visible` });
+  if (c.acc === "baguette") { obj.append(bar(-H / 2 - 5), bar(H / 2 - 3)); }
+  else if (c.acc === "pinces") { [0.12, 0.88].forEach((p) => obj.append(el("div", { className: "f", style: `left:${-W / 2 + W * p - 7}px;top:${-H / 2 - 8}px;width:14px;height:20px;background:#222;border-radius:2px;transform:translateZ(5px);backface-visibility:visible` }), el("div", { className: "f", style: `left:${-W / 2 + W * p - 0.5}px;top:${-H / 2 - 60}px;width:1px;height:54px;background:rgba(0,0,0,.5);backface-visibility:visible` }))); }
+  else { [0.04, 0.96].forEach((p) => obj.append(el("div", { className: "f", style: `left:${-W / 2 + W * p - 5}px;top:${-H / 2 + 4}px;width:10px;height:10px;border-radius:50%;background:radial-gradient(#0000 40%,#bbb 42%,#777 70%);transform:translateZ(3px);backface-visibility:visible` }))); }
+}
+function pose() { obj.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  const sh = $("#shine"); if (sh) { const k = ((ry % 360) + 360) % 360, p = 50 - ((k > 180 ? k - 360 : k) / 60) * 50, fort = C().mat === "plaque" ? (C().fin === "brillant" ? 0.55 : 0.18) : 0.22;
+    sh.style.background = `linear-gradient(${105 + rx}deg,transparent ${p - 22}%,rgba(255,255,255,${fort}) ${p}%,transparent ${p + 22}%)`; }
+  $("#sol").style.transform = `translateX(calc(-50% + ${Math.sin(ry * Math.PI / 180) * -14}px)) scaleX(${0.55 + 0.45 * Math.abs(Math.cos(ry * Math.PI / 180))})`; }
+// tourner au doigt / à la souris
+let drag = null, moved = false;
+stage.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; drag = [e.clientX, e.clientY, ry, rx]; moved = false; obj.classList.add("drag"); stopExpo(); });
+addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; $("#hint").style.opacity = 0; }
+  ry = drag[2] + dx * 0.45; rx = Math.max(-35, Math.min(35, drag[3] - dy * 0.3)); pose(); });
+addEventListener("pointerup", () => { if (!drag) return; drag = null; obj.classList.remove("drag"); });
+stage.addEventListener("touchmove", (e) => { if (drag && moved) e.preventDefault(); }, { passive: false });
+// le panneau
+function infos() { const a = A(), c = C(), m = MAT[c.mat], [nom, wc, hc] = dims();
+  $("#w-l").innerHTML = `<b>${cur + 1} / ${ART.length}</b> · ${a.t}`; $("#w-r").textContent = m.n;
+  $("#c-k").textContent = a.type === "série" ? "Affiche de série" : "Couverture"; $("#c-t").textContent = a.t;
+  $("#c-m").textContent = [a.annee || "Année à préciser", a.tech || "technique à préciser", a.dim ? "original " + a.dim : "original : dimensions à préciser"].join(" · ");
+  $("#cimm").innerHTML = `<b>${a.t}</b>${a.annee || "Année à préciser"}<br>${m.n} · ${cm(wc)} × ${cm(hc)}`;
+  const F = $("#fams"); F.innerHTML = ""; Object.entries(FAM).forEach(([k, [n, d, mats, ic]]) => { const ok = mats.some((x) => offre[x].on); F.append(el("button", { className: "fam" + (m.fam === k ? " on" : ""), disabled: !ok, style: ok ? "" : "opacity:.4;cursor:default", on: { click: () => { const mm = mats.find((x) => offre[x].on); Object.assign(c, { fam: k, mat: mm, fmt: Math.min(1, MAT[mm].f.length - 1) }); ry = -28; draw(); } } }, el("span", { html: ic }), n, el("small", {}, d))); });
+  const O = $("#opts"); O.innerHTML = "";
+  const sel = (lab, val, list, f) => el("label", { className: "f" }, lab, el("select", { className: "in", on: { change: (e) => { f(e.target.value); draw(); } } }, list.map(([v, t]) => el("option", { value: v, selected: String(v) === String(val) }, t))));
+  const mats = FAM[m.fam][2].filter((x) => offre[x].on); if (mats.length > 1) O.append(sel("La matière", c.mat, mats.map((x) => [x, MAT[x].n]), (v) => { c.mat = v; c.fmt = Math.min(c.fmt, MAT[v].f.length - 1); }));
+  const fsel = sel("Le format", c.fmt, [...m.f.map((f, i) => [i, `${f[0]} · ${cm(f[1]).replace(" cm", "")} × ${cm(f[2])}`]), ...(m.fam !== "plat" ? [[m.f.length, "Sur mesure…"]] : [])], (v) => (c.fmt = +v)); fsel.style.gridColumn = "1/-1"; O.prepend(fsel);
+  if (c.mat === "toile") { O.append(sel("Les bords", c.bord, [["wrap", "Image continue"], ["blanc", "Blancs"], ["noir", "Noirs"]], (v) => (c.bord = v)), sel("L'épaisseur", c.ep, [[2, "Fine · 2 cm"], [4, "Galerie · 4 cm"]], (v) => (c.ep = +v)), sel("Le cadre", c.caisse, [["non", "Sans cadre"], ["noir", "Caisse américaine noire"], ["bois", "Caisse américaine bois"]], (v) => (c.caisse = v))); }
+  if (c.mat === "plaque") O.append(sel("La finition", c.fin, [["mat", "Mate"], ["brillant", "Brillante"]], (v) => (c.fin = v)));
+  if (c.mat === "papier") { O.append(sel("Le cadre", c.cadre, [["noir", "Noir"], ["bois", "Bois"], ["blanc", "Blanc"]], (v) => (c.cadre = v)), sel("Le passe-partout", c.pp ? 1 : 0, [[1, "Avec"], [0, "Sans"]], (v) => (c.pp = v === "1"))); }
+  if (m.fam === "souple") O.append(sel("L'accroche", c.acc, [["baguette", "Baguettes en bois"], ["pinces", "Pinces"], ["oeillets", "Œillets"]], (v) => (c.acc = v)));
+  O.append(sel("La lumière", lum, [["galerie", "Spot de galerie"], ["jour", "Lumière du jour"], ["soir", "Le soir, une lampe"]], (v) => { lum = v; stage.dataset.lum = v; }));
+  if (c.fmt >= m.f.length) { const num = (lab, k) => el("label", { className: "f" }, lab, el("input", { className: "in", type: "number", min: 20, max: 900, value: c[k], on: { change: (e) => { c[k] = Math.max(20, Math.min(900, +e.target.value || 20)); draw(); } } })); O.append(num("Largeur (cm)", "w"), num("Hauteur (cm)", "h")); }
+  // le recadrage : ce que le format coupe de l'image
+  const r = wc / hc, ri = a.ratio, perte = Math.round((1 - Math.min(r, ri) / Math.max(r, ri)) * 100), K = $("#coupe");
+  const iw = r > ri ? 100 : (r / ri) * 100, ih = r > ri ? (ri / r) * 100 : 100;
+  K.innerHTML = ""; K.append(el("div", { className: "mini", style: `background-image:url(${a.img})` }, el("i", { style: `left:${(100 - iw) / 2}%;top:${(100 - ih) / 2}%;width:${iw}%;height:${ih}%` })),
+    el("p", { className: "small" }, perte < 3 ? el("span", { className: "ok" }, "L'image entre entière dans ce format.") : `Ce format coupe ${perte} % de l'image (la partie sombre).`, c.mat === "toile" && c.bord === "wrap" ? el("span", { className: "muted" }, ` Les bords reprennent ${c.ep} cm de chaque côté.`) : ""));
+  const TF = $("#tous"); if (TF) { TF.innerHTML = ""; TF.append(el("summary", {}, `Tous les formats ${m.n.toLowerCase().startsWith("toile") ? "de toile" : "en " + m.n.toLowerCase()} et leurs prix`), el("table", { className: "tab" }, ...m.f.map((f, i) => el("tr", { className: i === c.fmt ? "on" : "", on: { click: () => { c.fmt = i; draw(); } } }, el("td", {}, f[0]), el("td", {}, `${cm(f[1]).replace(" cm", "")} × ${cm(f[2])}`), el("td", {}, eur(prixDe({ ...c, fmt: i }))))))); }
+  const p = prixDe(); $("#p-v").textContent = eur(p); $("#p-sub").textContent = `${m.n} · ${nom} · ${cm(wc).replace(" cm", "")} × ${cm(hc)}`;
+  $("#cmd").textContent = "Commander · " + eur(p);
+  $("#ines-t").textContent = { toile: "Une toile se regarde aussi de biais : tournez-la, regardez les bords. « L'image continue » prolonge l'œuvre sur la tranche, c'est ce qu'on voit dans les galeries.", plat: C().mat === "plaque" ? "La plaque est presque sans épaisseur. Elle se pose avec un aimant, sans clou : idéale pour un mur qu'on ne veut pas percer." : "Le passe-partout donne de l'air à l'image. Sur un petit format, il change tout.", souple: "Une tapisserie ne se tend pas, elle pend. Les plis font partie de l'œuvre : la lumière glisse dessus différemment d'heure en heure." }[m.fam];
+  strip(); echelle(); }
+function strip() { const b = $("#strip"); b.innerHTML = ""; ART.forEach((a, k) => b.append(el("button", { className: "vig" + (k === cur ? " on" : ""), "aria-label": a.t, on: { click: () => go(k) } }, el("i", { style: `background-image:url(${a.img})` }), a.t, el("small", {}, MAT[a.cfg.mat].n)))); }
+function go(k) { cur = (k + ART.length) % ART.length; draw(); }
+
+// v5 : « sur mon mur » : ta photo, l'œuvre posée dessus à la bonne taille, qu'on déplace au doigt
+let murImg = null, murPos = [0.5, 0.42];
+$("#murf").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const i = new Image(); i.onload = () => { murImg = i; echelle(); }; i.src = r.result; }; r.readAsDataURL(f); };
+$("#murw").oninput = (e) => { $("#murwv").textContent = e.target.value + " cm"; echelle(); };
+function mur(E) { const cw = E.parentElement.clientWidth; E.style.width = "100%"; E.classList.add("mur");
+  if (!murImg) { E.style.height = "260px"; E.style.backgroundImage = ""; E.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--ink2)">Prends ton mur en photo, de face, puis choisis-la ici.<br>Règle ensuite sa largeur réelle : l'œuvre se pose à la bonne taille.</div>`; return; }
+  const H = Math.round(cw * murImg.height / murImg.width); E.style.height = H + "px"; E.style.backgroundImage = `url(${murImg.src})`;
+  const k = cw / +$("#murw").value, [, w, h] = dims(), W = w * k, Hh = h * k; E.innerHTML = "";
+  const d = el("div", { className: "wm", style: `width:${W}px;height:${Hh}px;left:${murPos[0] * cw - W / 2}px;top:${murPos[1] * H - Hh / 2}px;background-image:url(${A().img})`, title: "Glisse l'œuvre pour la placer" }); E.append(d);
+  let g = null; d.onpointerdown = (e) => { g = [e.clientX, e.clientY, ...murPos]; d.setPointerCapture(e.pointerId); };
+  d.onpointermove = (e) => { if (!g) return; murPos = [Math.min(1, Math.max(0, g[2] + (e.clientX - g[0]) / cw)), Math.min(1, Math.max(0, g[3] + (e.clientY - g[1]) / H))]; d.style.left = murPos[0] * cw - W / 2 + "px"; d.style.top = murPos[1] * H - Hh / 2 + "px"; };
+  d.onpointerup = () => (g = null); }
+// à l'échelle : la personne, l'œuvre, et un repère
+function echelle() { const E = $("#ech"), v = $("#cmp").value; $("#murctl").hidden = v !== "mur"; E.classList.remove("mur"); E.style.backgroundImage = ""; if (v === "mur") { mur(E); $("#ech-t").textContent = "Ta photo reste sur ton appareil : elle n'est envoyée nulle part."; return; } const items = v === "tout" ? ART.map((a) => [a, dims(a.cfg)]) : [[A(), dims()]];
+  const refs = { pers: null, canape: { n: "Canapé", w: 200, h: 85 }, porte: { n: "Porte", w: 83, h: 204 }, guernica: { n: "Très grand format, comme Guernica (Picasso, 1937)", w: 777, h: 349 } };
+  const ref = refs[v], hmax = Math.max(260, ...items.map(([, d]) => d[2] + 60), ref ? ref.h + 60 : 0), H = innerWidth < 600 ? 280 : 340, k = (H - 30) / hmax, gap = 40;
+  let x = 30; const parts = []; const sol = 22;
+  const pers = (x0) => { parts.push(`<svg style="left:${x0 * k}px;bottom:${sol}px;width:${50 * k}px;height:${170 * k}px" viewBox="0 0 50 170"><circle cx="25" cy="12" r="11"/><path d="M14 27h22q6 0 7 7l4 50q0 4-4 4t-5-4l-3-38v120q0 4-5 4t-5-4V100h-0v66q0 4-5 4t-5-4V46l-3 38q-1 4-5 4t-4-4l4-50q1-7 7-7z"/></svg>`, `<span class="lab" style="left:${(x0 + 25) * k}px;bottom:${sol + 170 * k + 6}px">1,70 m</span>`); return x0 + 50 + gap; };
+  x = pers(x);
+  items.forEach(([a, [nom, w, h]]) => { const yb = h > 230 ? 20 : 145 - h / 2; parts.push(`<div class="w" style="left:${x * k}px;bottom:${sol + yb * k}px;width:${w * k}px;height:${h * k}px;background-image:url(${a.img})"></div>`, `<span class="lab" style="left:${(x + w / 2) * k}px;bottom:${sol + (yb + h) * k + 6}px">${cm(w).replace(" cm", "")} × ${cm(h)}</span>`); x += w + gap; });
+  if (ref) { const yb = ref.n === "Canapé" ? 0 : 0; parts.push(`<div class="ref" style="left:${x * k}px;bottom:${sol + yb * k}px;width:${ref.w * k}px;height:${ref.h * k}px">${ref.w * k > 70 ? ref.n : ""}</div>`); x += ref.w + gap; }
+  const cw = E.parentElement.clientWidth, Wpx = Math.max(cw, x * k + 20), dx = Math.max(0, (cw - x * k) / 2); E.style.width = Wpx + "px"; E.style.height = H + "px";
+  E.innerHTML = `<div class="sol2" style="height:${sol}px"></div><div style="position:absolute;inset:0;left:${dx}px">` + parts.join("") + "</div>";
+  const [, w, h] = dims(); $("#ech-t").textContent = v === "tout" ? "Chaque œuvre dans la forme choisie pour elle. Accrochées comme au musée : le centre à 1,45 m du sol." : v === "guernica" ? `Guernica mesure 3,49 × 7,77 m. Ton tirage en couvre ${Math.max(1, Math.round(w * h / (349 * 777) * 100))} %.` : "Accrochée comme au musée : le centre de l'œuvre à 1,45 m du sol, à hauteur des yeux.";
+}
+$("#cmp").onchange = echelle;
+// les boutons
+$("#face").onclick = () => { ry = 0; rx = 0; pose(); };
+$("#gauche").onclick = () => { ry -= 35; pose(); }; $("#droite").onclick = () => { ry += 35; pose(); };
+$("#dos").onclick = () => { ry += 180; pose(); };
+$("#prev").onclick = () => { stopExpo(); go(cur - 1); }; $("#next").onclick = () => { stopExpo(); go(cur + 1); };
+$("#imm").onclick = () => { const on = !stage.classList.contains("imm"); stage.classList.toggle("imm", on); document.body.style.overflow = on ? "hidden" : ""; $("#imm").textContent = on ? "Fermer" : "Plein écran"; $("#expo").hidden = !on; if (!on) stopExpo(); requestAnimationFrame(draw); };
+function stopExpo() { if (!expoT) return; clearInterval(expoT); expoT = null; $("#expo").textContent = "Exposition"; }
+$("#expo").onclick = () => { if (expoT) return stopExpo(); $("#expo").textContent = "Arrêter"; const tour = () => { ry = -24; rx = 4; go(cur + 1); setTimeout(() => { ry = 18; pose(); }, 900); }; tour(); expoT = setInterval(tour, 7000); };
+stage.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") $("#next").click(); if (e.key === "ArrowLeft") $("#prev").click(); if (e.key === "Escape" && stage.classList.contains("imm")) $("#imm").click(); });
+$("#cmd").onclick = () => { ding(); toast(`Commande envoyée à l'artiste : ${MAT[C().mat].n}, ${dims()[0]}. Il confirme avant tout paiement.`); };
+// la loupe : l'image dessinée sur un canvas, avec filigrane ; pas de fichier, pas de clic droit
+function loupe() { const a = A(); stopExpo();
+  const cv = el("canvas"), o = el("div", { className: "loupe", role: "dialog", "aria-label": "Loupe" }, el("div", { className: "bar" }, el("b", {}, a.t), el("div", { className: "row" }, el("button", { className: "btn ghost sm", style: "color:#fff", on: { click: () => (z = Math.max(1, z / 1.4), dr()) } }, "−"), el("button", { className: "btn ghost sm", style: "color:#fff", on: { click: () => (z = Math.min(8, z * 1.4), dr()) } }, "+"), el("button", { className: "btn sm", on: { click: () => o.remove() } }, "Fermer"))), cv, el("div", { className: "lh" }, "Glisse pour te déplacer · molette ou + / − pour zoomer · l'image reste dans la Station"));
+  document.body.append(o); o.oncontextmenu = (e) => e.preventDefault();
+  const img = new Image(); img.src = a.img; let z = 1, ox = 0, oy = 0; const g = cv.getContext("2d");
+  function dr() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; g.fillStyle = "#000"; g.fillRect(0, 0, cv.width, cv.height); if (!img.complete) return;
+    const s = Math.min(cv.width / img.width, cv.height / img.height) * z, w = img.width * s, h = img.height * s; ox = Math.min(Math.max(ox, -(w - cv.width) / 2 - 1), (w - cv.width) / 2 + 1); oy = Math.min(Math.max(oy, -(h - cv.height) / 2 - 1), (h - cv.height) / 2 + 1);
+    g.drawImage(img, (cv.width - w) / 2 + (w > cv.width ? ox : 0), (cv.height - h) / 2 + (h > cv.height ? oy : 0), w, h);
+    g.save(); g.globalAlpha = 0.14; g.fillStyle = "#fff"; g.font = `${18 * d}px sans-serif`; g.rotate(-0.4); for (let y = 0; y < cv.height * 2; y += 140 * d) for (let x = -cv.width; x < cv.width * 2; x += 320 * d) g.fillText("© l'artiste · Station Nexus", x, y); g.restore(); }
+  img.onload = dr; if (img.complete) setTimeout(dr, 0);
+  let dg = null; cv.onpointerdown = (e) => { dg = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); }; cv.onpointermove = (e) => { if (!dg) return; const d = devicePixelRatio || 1; ox += (e.clientX - dg[0]) * d; oy += (e.clientY - dg[1]) * d; dg = [e.clientX, e.clientY]; dr(); }; cv.onpointerup = () => (dg = null);
+  cv.onwheel = (e) => { e.preventDefault(); z = Math.min(8, Math.max(1, z * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); dr(); }; }
+$("#loupeB").onclick = loupe;
+// —— le côté artiste ——
+function artiste() { const a = A(), E = $("#cartelEd"); E.innerHTML = "";
+  [["t", "Le titre"], ["annee", "L'année"], ["tech", "La technique"], ["dim", "L'original : dimensions et support"]].forEach(([k, l]) => E.append(el("label", { className: "f" }, l, el("input", { className: "in", value: a[k], placeholder: { tech: "Encre et numérique, par exemple", dim: "Numérique, ou « toile 92 × 73 cm »", annee: "2026" }[k] || "", on: { input: (e) => { a[k] = e.target.value; strip(); } } }))));
+  E.append(el("p", { className: "muted small" }, "Un original est une pièce unique, avec sa vraie taille. Les tirages, eux, existent en plusieurs formats : c'est ce qu'on règle à droite."));
+  const O = $("#offre"); O.innerHTML = "";
+  Object.entries(FAM).forEach(([fk, [fn, , mats]]) => { O.append(el("p", { className: "k" }, fn));
+    mats.forEach((mk) => { const m = MAT[mk], o = offre[mk], box = el("div", { className: "side", style: "gap:8px" });
+      const liste = () => { const t = el("table", { className: "tab" }, el("tr", {}, el("th", {}, "Format"), el("th", {}, "Prix"), el("th", {}, "Tu touches")));
+        m.f.forEach((f, i) => { const p = prixDe({ mat: mk, fmt: i }), net = p * 0.88 - (p * 0.015 + 0.25); t.append(el("tr", {}, el("td", {}, `${f[0]} · ${cm(f[1]).replace(" cm", "")} × ${cm(f[2])}`), el("td", {}, eur(p)), el("td", {}, eur(Math.round(net * 100) / 100, 2)))); }); return t; };
+      let tb = liste();
+      const num = (i) => el("label", { className: "f" }, i ? "Plus grand format" : "Plus petit format", el("input", { className: "in", type: "number", min: 1, value: o.p[i], on: { input: (e) => { o.p[i] = Math.max(1, +e.target.value || 1); const n = liste(); tb.replaceWith(n); tb = n; } } }));
+      const corps = el("div", { className: "side", style: "gap:8px", hidden: !o.on }, el("div", { className: "two" }, num(0), num(1)), tb);
+      box.append(el("label", { className: "fsw" }, el("input", { type: "checkbox", checked: o.on, on: { change: (e) => { o.on = e.target.checked; corps.hidden = !o.on; if (!o.on) ART.forEach((x) => { if (x.cfg.mat === mk) { const alt = Object.keys(MAT).find((q) => offre[q].on); if (alt) Object.assign(x.cfg, { mat: alt, fam: MAT[alt].fam, fmt: 0 }); } }); } } }), m.n), corps);
+      O.append(box); }); });
+  O.append(el("p", { className: "muted small" }, "« Tu touches » : le prix moins la part de la Station (12 %) et les frais de paiement (1,5 % + 0,25 €). La fabrication et l'envoi restent à déduire."));
+}
+$$("#view button").forEach((b) => (b.onclick = () => { $$("#view button").forEach((x) => x.classList.toggle("on", x === b)); const v = b.dataset.v; $("#p-visite").hidden = v !== "visite"; $("#p-artiste").hidden = v !== "artiste"; if (v === "artiste") artiste(); else draw(); }));
+// le format de chaque image, pour calculer le recadrage
+ART.forEach((a) => { const i = new Image(); i.onload = () => { a.ratio = i.naturalWidth / i.naturalHeight; if (a === A()) infos(); }; i.src = a.img; });
+const hintOff = () => setTimeout(() => ($("#hint").style.opacity = 0), 3500); hintOff();
+draw(); addEventListener("resize", () => draw());
+// un petit balancement au départ, pour montrer qu'on peut tourner
+setTimeout(() => { ry = 22; pose(); setTimeout(() => { ry = -18; pose(); }, 700); }, 600);
+
+;window.NXPONT && NXPONT.etat("galerie", { lets: { get: () => ({ offre, lum }), set: (o) => { if (o.offre) offre = o.offre; if (o.lum) lum = o.lum; } }, rendre: () => draw() });
+})();
+</script>
+<script>aide("La galerie, en trois gestes", ["Touche une œuvre dans la bande du haut.", "Choisis sa forme : toile, plat ou souple, puis le format. Tourne-la avec le doigt, ou avec « Voir le dos ».", "En bas, « À l'échelle » montre sa vraie taille, même sur ton propre mur en photo."]);</script>

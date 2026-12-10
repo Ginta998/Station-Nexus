@@ -1,0 +1,559 @@
+<title>Salle de cinéma · Station Nexus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Base des essais v2 : les artefacts vivent dans la Station, ils prennent SON thème.
+   Sept thèmes réels de la Station (couleurs et polices de lib/themeStore.js), un décor dessiné au CSS derrière, des panneaux en verre. */
+:root{--r:10px;--blur:12px}
+:root,[data-th="neon"]{--bg:#04060d;--bg2:#070b15;--acc:#3f86ff;--acc2:#4fd6ff;--ink:#eaf1ff;--ink2:#a9b6ca;--hair:rgba(170,195,235,.16);--glass:rgba(7,11,21,.78);--glass2:rgba(10,17,32,.88);--fd:"Chakra Petch",sans-serif;--fb:"Rajdhani",sans-serif;--r:6px;--sky:linear-gradient(180deg,#04060d 0%,#0b1838 55%,#173a7a 100%);--glow:0 0 22px rgba(79,214,255,.35);--on:#fff;color-scheme:dark}
+[data-th="lanterne"]{--bg:#17110d;--bg2:#231a13;--acc:#e2a45c;--acc2:#c9775b;--ink:#f3e6d2;--ink2:#cdb89d;--hair:rgba(243,230,210,.12);--glass:rgba(35,26,19,.8);--glass2:rgba(42,31,22,.9);--fd:"Cormorant Garamond",serif;--fb:"Manrope",sans-serif;--r:10px;--sky:radial-gradient(ellipse at 18% 85%,rgba(255,182,108,.35),transparent 55%),linear-gradient(180deg,#110b08,#291a11 60%,#5b3722);--glow:0 0 26px rgba(226,164,92,.35);--on:#1b120b;color-scheme:dark}
+[data-th="large"]{--bg:#eaf1f4;--bg2:#fbf8f1;--acc:#cf4f36;--acc2:#2f7fa8;--ink:#1f2a33;--ink2:#4a5863;--hair:rgba(31,42,51,.14);--glass:rgba(251,248,241,.86);--glass2:rgba(255,255,255,.94);--fd:"Fraunces",serif;--fb:"Inter",sans-serif;--r:14px;--sky:linear-gradient(180deg,#bfe3f2 0%,#e8f4f6 45%,#f6ead2 100%);--glow:0 10px 30px rgba(47,127,168,.18);--on:#fff;color-scheme:light}
+[data-th="akatsuki"]{--bg:#08070a;--bg2:#120f14;--acc:#c0302f;--acc2:#d7c3a0;--ink:#ece4dc;--ink2:#b8aca4;--hair:rgba(192,48,47,.22);--glass:rgba(18,15,20,.82);--glass2:rgba(24,18,22,.9);--fd:"Cinzel",serif;--fb:"Manrope",sans-serif;--r:4px;--sky:radial-gradient(circle at 78% 22%,rgba(220,60,50,.55) 0 5%,rgba(192,48,47,.18) 6%,transparent 26%),linear-gradient(180deg,#08070a,#1a0d10 60%,#2b1014);--glow:0 0 24px rgba(192,48,47,.35);--on:#fff;color-scheme:dark}
+[data-th="cozy"]{--bg:#fbefdc;--bg2:#fff8ea;--acc:#d9785a;--acc2:#5fae9a;--ink:#4a2f24;--ink2:#74563f;--hair:rgba(122,72,52,.22);--glass:rgba(255,248,234,.88);--glass2:rgba(255,252,244,.96);--fd:"Fredoka",sans-serif;--fb:"Nunito",sans-serif;--r:18px;--sky:linear-gradient(180deg,#f7d9b8,#fbefdc 50%,#e8f0dc);--glow:0 10px 26px rgba(217,120,90,.22);--on:#fff;color-scheme:light}
+[data-th="holo"]{--bg:#020b0c;--bg2:#051a1b;--acc:#2ff0c8;--acc2:#7fd8ff;--ink:#dffcf6;--ink2:#a2cdc6;--hair:rgba(47,240,200,.22);--glass:rgba(5,26,27,.8);--glass2:rgba(5,30,30,.9);--fd:"Orbitron",sans-serif;--fb:"Rajdhani",sans-serif;--r:2px;--sky:radial-gradient(ellipse at 50% 120%,rgba(47,240,200,.25),transparent 60%),linear-gradient(180deg,#020b0c,#04191a);--glow:0 0 22px rgba(47,240,200,.4);--on:#022;color-scheme:dark}
+[data-th="hotaru"]{--bg:#030906;--bg2:#07140d;--acc:#3ddc84;--acc2:#a6f4c5;--ink:#e8fff1;--ink2:#a9c6b6;--hair:rgba(166,244,197,.16);--glass:rgba(7,20,13,.8);--glass2:rgba(9,26,17,.9);--fd:"Marcellus",serif;--fb:"Manrope",sans-serif;--r:14px;--sky:radial-gradient(ellipse at 50% 110%,rgba(61,220,132,.18),transparent 60%),linear-gradient(180deg,#020604,#07140d 60%,#0d2418);--glow:0 0 24px rgba(61,220,132,.35);--on:#03140a;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.55 var(--fb);background:var(--bg);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 90px;transition:background .5s}
+#scene{position:fixed;inset:0;z-index:-1;background:var(--sky);overflow:hidden;transition:background .6s}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%}
+#scene::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.35));pointer-events:none}
+[data-th="large"] #scene::after,[data-th="cozy"] #scene::after{background:none}
+.wrap{max-width:1120px;margin:0 auto}
+.glass{background:var(--glass);backdrop-filter:blur(var(--blur)) saturate(1.2);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.2);border:1px solid var(--hair);border-radius:var(--r)}
+.panel{background:var(--glass2);border:1px solid var(--hair);border-radius:var(--r);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+.k{font:600 12px/1.3 var(--fb);letter-spacing:.28em;text-transform:uppercase;color:var(--acc2);margin:0}
+h1,h2,h3{font-family:var(--fd);font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6.4vw,64px);line-height:1;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--acc);text-shadow:var(--glow)}
+h2{font-size:clamp(20px,3vw,28px);line-height:1.15}
+h3{font-size:19px;line-height:1.25}
+p{margin:0}
+.muted{color:var(--ink2)}
+.small{font-size:14.5px}
+.hero{padding:42px 0 26px;display:flex;flex-direction:column;gap:12px}
+.hero .lead{max-width:62ch;color:var(--ink2);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:var(--r);background:var(--acc);color:var(--on);border:0;font:700 15px var(--fb);letter-spacing:.02em;cursor:pointer;box-shadow:var(--glow);transition:transform .15s,filter .15s;text-decoration:none}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair);box-shadow:none}
+.btn.sm{padding:8px 12px;font-size:13.5px}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--hair);background:transparent;color:var(--ink);font:600 14px var(--fb);cursor:pointer}
+.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.seg{display:inline-flex;padding:4px;border-radius:calc(var(--r) + 4px);gap:4px}
+.seg button{padding:10px 16px;border:0;border-radius:var(--r);background:none;color:var(--ink2);font:700 14.5px var(--fb);cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--on);box-shadow:var(--glow)}
+label.f{display:flex;flex-direction:column;gap:6px;font:600 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.in{width:100%;padding:12px 13px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--ink);font:500 16px var(--fb);text-transform:none;letter-spacing:0}
+textarea.in{min-height:110px;resize:vertical;line-height:1.5}
+.in:focus,.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:700 11.5px var(--fb);letter-spacing:.08em;text-transform:uppercase;background:color-mix(in srgb,var(--c,var(--acc)) 18%,transparent);color:var(--c,var(--acc));border:1px solid color-mix(in srgb,var(--c,var(--acc)) 40%,transparent)}
+.big{font:600 clamp(28px,4.4vw,42px)/1 var(--fd)}
+.stat small{display:block;font:600 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.note{padding:14px 16px;border-radius:var(--r);border:1px dashed var(--hair);color:var(--ink2);font-size:14.5px}
+.note b{color:var(--ink)}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.foot b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:12px 18px;border-radius:var(--r);background:var(--ink);color:var(--bg);font:600 14.5px var(--fb);z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 32px)}
+.essai{font:700 11px var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--ink2)}
+/* le sélecteur de thème : pour voir que l'artefact suit la Station */
+#thsw{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:999px;max-width:calc(100vw - 28px);overflow-x:auto}
+#thsw span{font:700 10.5px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);padding:0 6px;white-space:nowrap}
+#thsw button{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid transparent;cursor:pointer;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50%)}
+#thsw button.on{border-color:var(--ink);transform:scale(1.08)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v3 : lisibilité et confort */
+.muted,.small{font-weight:500}
+[data-th="neon"] body,[data-th="holo"] body{font-weight:600}
+.k{font-size:12.5px}
+.btn{min-height:44px}.btn.sm{min-height:36px}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+input[type=range]{accent-color:var(--acc);width:100%}
+#thsw{padding:5px 6px;gap:4px}#thsw button{width:24px;height:24px}#thsw span{display:none}
+#thsw .snd{width:30px;height:30px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--ink);font:700 12px var(--fb);cursor:pointer;display:grid;place-items:center}
+#thsw:hover span,#thsw:focus-within span{display:inline}
+#haut{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;padding:10px 14px;border-radius:999px;font:700 13px var(--fb);color:var(--ink);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+#haut.on{opacity:1;pointer-events:auto}
+.voix{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.voix .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--fd);background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.voix b{display:block;font:700 13px var(--fb);letter-spacing:.06em;color:var(--acc2)}
+.voix p{font-size:15.5px}
+
+/* sur téléphone, le sélecteur se replie : une seule pastille, qui s'ouvre au toucher, pour ne jamais cacher un bouton */
+@media (max-width:700px){#thsw:not(.open) button[data-k]:not(.on){display:none}#thsw:not(.open)>span{display:none}#thsw{opacity:.85}}
+
+/* v5 : le mode lisible (texte plus grand, plus de contraste, aucun décor qui bouge) */
+html.lisible{font-size:118%}
+html.lisible body{font-size:18px;line-height:1.6}
+html.lisible .k,html.lisible small,html.lisible .small,html.lisible .muted{font-size:max(14px,.9em)!important;letter-spacing:.04em}
+html.lisible #scene,html.lisible .cosmic{display:none!important}
+html.lisible *{animation-duration:0s!important;transition-duration:0s!important}
+html.lisible .muted,html.lisible small{color:var(--ink)!important;opacity:.85}
+html.lisible .btn,html.lisible button{min-height:44px}
+.snd.aa{font:800 13px var(--fb)}.snd.aa.on{background:var(--acc);color:var(--on)}
+/* le glossaire au toucher */
+.gl{border-bottom:1.5px dotted var(--acc2);cursor:help}
+.glb{position:absolute;z-index:120;max-width:min(320px,calc(100vw - 20px));padding:10px 12px;border-radius:var(--r);border:1px solid var(--acc2);background:var(--glass2);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.4);font:500 14.5px/1.45 var(--fb);color:var(--ink)}
+.glb b{display:block;color:var(--acc2);margin-bottom:2px}
+/* l'aide en trois étapes */
+.aide{padding:14px 16px;margin:0 0 16px;border-left:4px solid var(--acc)}
+.aide-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aide ol{margin:8px 0 0;padding-left:22px;display:grid;gap:4px;font-size:15.5px}
+/* plus jamais de texte minuscule */
+.k{font-size:max(12px,.78rem)}
+
+/* v11 : les boutons flottants du bas ne cachent plus la fin de la page */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+
+/* mode économe (vieux téléphones) : pas de flou de verre, des ombres simples, des animations courtes */
+.nx-lite *,.nx-lite *::before,.nx-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.nx-lite .glass{background:var(--glass2)!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* la performance : la bulle de Rei ou d'Inès, et le petit menu */
+.perfb{background:var(--bg)!important;position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;width:min(420px,calc(100vw - 24px));display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:14px;border-radius:var(--r);border:1px solid var(--acc);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.perfb img{width:56px;height:56px;image-rendering:pixelated;border-radius:6px;background:color-mix(in srgb,var(--acc) 20%,transparent)}.perfb b{color:var(--acc);font:700 13px var(--fb);letter-spacing:.14em;text-transform:uppercase}.perfb p{margin:4px 0 10px;font:500 15px/1.4 var(--fb);color:var(--ink)}
+.perfb .row{display:flex;gap:8px;flex-wrap:wrap}.perfb button{padding:9px 12px;border-radius:8px;border:1px solid var(--hair);background:none;color:var(--ink);font:700 14px var(--fb);cursor:pointer}.perfb .oui{background:var(--acc);color:var(--on);border-color:transparent}
+.perfm{background:var(--bg)!important;position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:96;width:min(300px,calc(100vw - 28px));padding:10px;border-radius:var(--r);display:flex;flex-direction:column;gap:4px;border:1px solid var(--hair)}
+.perfm>b{font:700 11px var(--fb);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);padding:4px 6px}
+.perfm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;text-align:left}.perfm button span{font:700 15px var(--fb)}.perfm button small{font:500 12.5px var(--fb);color:var(--ink2)}.perfm button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.perfbtn{display:grid!important;place-items:center}
+[data-perf="performance"] .glass{backdrop-filter:blur(var(--blur)) saturate(1.2)}
+
+/* le grain Nexus : un grain argentique fixe, des crochets aux coins des panneaux, des étiquettes techniques */
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-th="large"] body::after,[data-th="cozy"] body::after{mix-blend-mode:multiply;opacity:.14}
+.panel,.glass.pad,section.glass{--cr:color-mix(in srgb,var(--acc) 85%,transparent);background-image:linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr));background-size:28px 3px,3px 28px,28px 3px,3px 28px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.wrap>.top .k::before,.top>.k::before{content:"//\00a0";color:var(--acc);letter-spacing:0}
+h1 em{font-style:normal;color:var(--acc)}
+.nx-lite body::after{display:none}
+.panel,.glass.pad,section.glass{position:relative}
+.panel::before,.glass.pad::before,section.glass::before{content:"";position:absolute;right:14px;top:-1px;width:56px;height:4px;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 10px);opacity:.8;pointer-events:none}
+h1{letter-spacing:-.01em}.k{letter-spacing:.22em}
+
+/* la bulle de Rei, à la place des encarts d'aide */
+.reib{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:94;width:min(440px,calc(100vw - 24px));display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--acc);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:0 20px 40px rgba(0,0,0,.5);animation:reibIn .35s cubic-bezier(.2,.9,.3,1.2) both}
+.reib.part{animation:reibOut .25s ease forwards}@keyframes reibIn{from{opacity:0;transform:translate(-50%,24px)}}@keyframes reibOut{to{opacity:0;transform:translate(-50%,24px)}}
+.reib img{width:64px;height:64px;image-rendering:pixelated;background:color-mix(in srgb,var(--acc) 18%,transparent);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.reib .rh{display:flex;align-items:center;gap:8px}.reib .rh b{font:700 13px "Chakra Petch",var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}.reib .rh small{font:600 11px var(--fb);color:var(--ink2);letter-spacing:.1em}
+.reib .rx{margin-left:auto;width:28px;height:28px;border:0;background:none;color:var(--ink2);font-size:20px;cursor:pointer}
+.reib p{margin:4px 0 10px;font:500 15px/1.45 var(--fb);color:var(--ink)}.reib p strong{color:var(--ink)}
+.reib .rr{display:flex;gap:8px}.reib .rr button{padding:8px 14px;border:1px solid var(--hair);background:none;color:var(--ink);font:700 14px var(--fb);cursor:pointer}.reib .r1{background:var(--acc)!important;color:var(--on)!important;border-color:transparent!important}
+.voix .avi{width:52px;height:52px;border-radius:6px;image-rendering:pixelated;object-fit:cover;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+
+/* la passe Nexus : boutons découpés avec reflet, titres qui accrochent, entrées animées */
+.btn:not(.ghost){clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);position:relative;overflow:hidden;border-radius:0}
+.btn:not(.ghost)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .5s;pointer-events:none}
+.btn:not(.ghost):hover::after,.btn:not(.ghost):focus-visible::after{left:130%}
+.btn.ghost{border-radius:0;background-image:linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc));background-size:10px 2px,2px 10px,10px 2px,2px 10px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.seg button.on{clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);border-radius:0}
+.k::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;vertical-align:middle;background:var(--acc);transform:rotate(45deg) translateY(-1px)}
+.top>.k::before,.wrap>.top .k::before{display:none}
+h1 em{position:relative}
+:root:not([data-th="large"]):not([data-th="cozy"]) h1 em{animation:nxGlitch 7s steps(1) infinite}
+@keyframes nxGlitch{0%,93%,100%{text-shadow:var(--glow)}94%{text-shadow:-3px 0 0 rgba(255,40,90,.7),3px 0 0 var(--acc2)}95%{text-shadow:3px 0 0 rgba(255,40,90,.7),-3px 0 0 var(--acc2)}96%{text-shadow:none}}
+.nx-in{opacity:0;transform:translateY(14px)}.nx-in.vu{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.9,.3,1)}
+.nx-lite .nx-in,.lisible .nx-in{opacity:1!important;transform:none!important}
+.nx-lite h1 em{animation:none}
+
+/* Rei, toujours au même endroit */
+.reibtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:93;width:58px;height:58px;padding:0;border:2px solid var(--acc);background:var(--bg);cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.reibtn img{width:100%;height:100%;image-rendering:pixelated;display:block;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.reibtn .pt{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg);opacity:0}
+.reibtn.neuf .pt{opacity:1;animation:reiPt 1.4s ease-in-out infinite}@keyframes reiPt{50%{transform:scale(1.35)}}
+.reib{left:auto!important;right:max(12px,env(safe-area-inset-right,0px));transform:none!important;bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+@keyframes reibIn{from{opacity:0;transform:translateY(24px)}}@keyframes reibOut{to{opacity:0;transform:translateY(24px)}}
+.reib .rch{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}.reib .rch button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;border:1px solid var(--hair);background:none;color:var(--ink);text-align:left;cursor:pointer}.reib .rch button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.reib .rch b{font:700 14.5px var(--fb)}.reib .rch small{font:500 12.5px var(--fb);color:var(--ink2)}
+.reib .num{color:var(--ink2);font-size:12px}
+#haut{right:calc(84px + env(safe-area-inset-right,0px))!important}
+
+.top{padding:30px 0 16px;display:flex;flex-direction:column;gap:10px}
+.pad{padding:20px}
+.hero2{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:640px){.hero2{grid-template-columns:110px minmax(0,1fr);gap:14px}}
+.pst{aspect-ratio:2/3;border-radius:var(--r);background:center/cover;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.amis{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}
+.ami{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);border:1px solid var(--hair);cursor:pointer;font:600 15.5px var(--fb)}
+.ami input{width:20px;height:20px;accent-color:var(--acc)}
+.ami.off{opacity:.55}
+.ami small{margin-left:auto;color:var(--ink2);font-weight:600;font-size:13px}
+.av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px var(--fd);background:var(--c);position:relative}
+.av.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--acc2);border:2px solid var(--bg2)}
+/* la séance */
+.seance{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:900px){.seance{grid-template-columns:minmax(0,1fr)}}
+.ecran{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#000;border:1px solid var(--hair)}
+.ecran .img{position:absolute;inset:0;background:center 30%/cover;filter:saturate(1.05)}
+.ecran .pause{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:700 18px var(--fb);letter-spacing:.06em}
+.ecran .who{position:absolute;left:12px;top:12px;display:flex;gap:4px}
+.ecran .who .av{width:28px;height:28px;font-size:12px;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.fl{position:absolute;bottom:58px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:monte 2.8s ease-out forwards;pointer-events:none}
+.fl b{font-size:28px}.fl small{font:700 11px var(--fb);color:#fff;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:999px}
+@keyframes monte{0%{transform:translateY(0) scale(.7);opacity:0}15%{opacity:1}100%{transform:translateY(-200px) scale(1.05);opacity:0}}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ctl .tr{flex:1;height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 14%,transparent);cursor:pointer;overflow:hidden}
+.ctl .tr i{display:block;height:100%;background:var(--acc)}
+.ctl time{font:700 14px var(--fb);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rx{display:flex;gap:6px;margin-top:10px}
+.rx button{flex:1;padding:8px;border-radius:var(--r);border:1px solid var(--hair);background:none;font-size:22px;cursor:pointer}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;font-size:15px;padding:4px 0}
+.chat p b{margin-right:6px}
+.chat .sys{color:var(--ink2);font-size:13.5px}
+.cf{display:flex;gap:6px;margin-top:8px}
+.lieux{display:flex;flex-direction:column;gap:8px}
+.lieu{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r);border:1px solid var(--hair)}
+.lieu .nm{flex:1;min-width:0}.lieu .nm small{display:block;color:var(--ink2);font-size:13px}
+.lieu .avs{display:flex}.lieu .avs .av{width:26px;height:26px;font-size:11px;margin-left:-6px;box-shadow:0 0 0 2px var(--bg2)}
+section{margin-top:24px}
+
+/* v9 : vraies sources, plein écran, chat dans l'écran, réactions du Nexus, invités par lien */
+.src{display:flex;flex-wrap:wrap;margin-top:6px}.src button{flex:1 1 auto}
+.ecran video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+.ytp{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#fff;background:radial-gradient(circle at 50% 40%,#3a0d0d,#0b0b0b)}.ytp div{display:flex;flex-direction:column;gap:8px;max-width:420px}.ytp b{font:700 20px var(--fb)}.ytp span{color:#cfc6c6;font-size:14px}
+.ebtn{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:4}.ebtn .btn{background:rgba(0,0,0,.55);color:#fff;border-color:rgba(255,255,255,.25)}.ebtn .btn.on{background:var(--acc);color:var(--on)}
+.tch{position:absolute;right:10px;top:52px;bottom:10px;width:min(300px,46%);z-index:3;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:rgba(10,10,14,.72);backdrop-filter:blur(8px);color:#fff}
+.tchl{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13.5px}.tchl p{margin:0}.tchl p.sys{color:#aab}
+.tch .in{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)}
+.rx button{display:grid;place-items:center;color:var(--ink)}.rx2{flex-wrap:wrap}.rx2 button{flex:0 0 auto;padding:4px;color:#fff;border-color:rgba(255,255,255,.2)}
+.rx{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.rx button{min-width:0}
+.fl.nx b{color:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.ecran:fullscreen{border-radius:0;aspect-ratio:auto}
+.inv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;overflow:auto}.inv .box{width:min(480px,100%);padding:18px;border-radius:var(--r);display:flex;flex-direction:column;gap:8px}
+.lnk{padding:8px 10px;border-radius:10px;border:1px dashed var(--hair);font:600 14px var(--fb);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.guest{padding:14px;border-radius:12px;border:1px solid var(--hair);display:flex;flex-direction:column;gap:6px}
+.pts{display:flex;gap:6px;flex-wrap:wrap}.pt{width:40px;height:40px;border-radius:50%;border:2px solid transparent;background:var(--c);color:#fff;cursor:pointer}.pt.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+/* v11 : la vidéothèque (des VHS qu'on cherche), les emojis en couleur, le vote, le vocal */
+.vt-h{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;margin-top:8px}
+.vt{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:10px;max-height:330px;overflow:auto;padding:4px 2px}
+.vhs{position:relative;border:0;padding:0;cursor:pointer;background:none;color:var(--ink);text-align:left}
+.vhs .bx{display:block;aspect-ratio:10/16;border-radius:3px;background:#111 center/cover;box-shadow:inset 6px 0 0 rgba(0,0,0,.45),inset 7px 0 0 rgba(255,255,255,.12),0 6px 14px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.vhs .bx::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.85))}
+.vhs .et{position:absolute;left:8px;right:4px;bottom:6px;z-index:1;font:700 9px/1.2 var(--fb);letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.vhs small{display:block;margin-top:5px;font:600 11.5px/1.25 var(--fb);color:var(--ink2)}
+.vhs.on .bx{outline:3px solid var(--acc);outline-offset:2px}
+.vhs .du{position:absolute;top:4px;right:4px;z-index:1;font:700 9.5px var(--fb);background:rgba(0,0,0,.7);color:#fff;padding:1px 5px;border-radius:3px}
+.rx button{font-size:24px;line-height:1;filter:none!important}
+.rx.nb button,.ecran.nb .fl b{filter:grayscale(1) contrast(1.1)!important}
+.fl b{font-size:34px}
+.emo-sw{display:flex;gap:6px;align-items:center;font:600 12.5px var(--fb);color:var(--ink2)}
+.vote{border-radius:12px;padding:12px;margin-bottom:12px;background:color-mix(in srgb,var(--acc) 10%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.vote h4{margin:0 0 8px;font-size:15px}.vote .op{position:relative;display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px 10px;margin-top:6px;border-radius:9px;border:1px solid var(--hair);background:none;color:var(--ink);font:600 14px var(--fb);cursor:pointer;overflow:hidden;text-align:left}
+.vote .op i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--acc) 25%,transparent);transition:width .4s}.vote .op span,.vote .op b{position:relative}
+.vote .op.mine{border-color:var(--acc)}
+.vote .tps{font:700 12px var(--fb);color:var(--acc2)}
+.voc{border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid var(--hair)}
+.voc .ppl{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.voc .pp{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 12px var(--fb);color:var(--ink2);min-width:54px}
+.voc .pp .av{width:44px;height:44px;font-size:16px;transition:box-shadow .15s}
+.voc .pp.parle .av{box-shadow:0 0 0 3px #3ddc84,0 0 14px #3ddc84}
+.voc .pp.muet::after{content:"micro coupé";font-size:10px;color:var(--acc2)}
+.dlgv{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.dlgv .box{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px;border-radius:var(--r);display:flex;flex-direction:column;gap:10px}
+.affi{position:relative;border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:end;padding:14px;min-height:170px;background:#05070c}
+.sfond{position:absolute;inset:-20px;background:center/cover;filter:blur(18px) brightness(.45);transform:scale(1.1)}
+.affi>*:not(.sfond){position:relative}.affi .pst{width:96px}.sinfo h2{margin:2px 0 4px;font-size:clamp(18px,5vw,26px);line-height:1.15;color:#fff;text-wrap:balance}.sinfo .muted{color:#cfd6e4}
+@media (min-width:700px){.affi{grid-template-columns:150px minmax(0,1fr);min-height:240px}.affi .pst{width:150px}}
+.rang-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
+.rang{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 6px;-webkit-overflow-scrolling:touch}.rang .vhs{flex:0 0 104px;scroll-snap-align:start}
+.lib{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;justify-content:center;align-items:flex-end}
+.libb{background:var(--bg);width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px))}
+.lib .vt{max-height:none}
+.bil{display:grid;grid-template-columns:minmax(0,1fr) 84px;margin:4px 0 6px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));user-select:none}
+.bil .bc{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:12px;background:#e9dcc3;color:#1d1a16;border-radius:10px 0 0 10px;-webkit-mask:radial-gradient(circle 9px at 100% 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,transparent 98%,#000) bottom/100% 51% no-repeat}
+.bil .bc i{aspect-ratio:2/3;background:center/cover;border:2px solid #1d1a16}.bil .bc>div{display:flex;flex-direction:column;gap:3px;min-width:0}.bil small{font:700 10px "Chakra Petch",var(--fb);letter-spacing:.2em;color:#6b5f4c}.bil .bc b{font:700 17px/1.15 "Chakra Petch",var(--fb);text-transform:uppercase}.bil .bc span{font:500 12.5px var(--fb)}.bil .adm{margin-top:auto;padding-top:6px;border-top:1px dashed #9a8b70;font-weight:700!important}
+.bil .bt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#e9dcc3;color:#1d1a16;border-left:2px dashed #9a8b70;border-radius:0 10px 10px 0;cursor:grab;touch-action:none;transition:transform .2s;-webkit-mask:radial-gradient(circle 9px at 0 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,transparent 98%,#000) bottom/100% 51% no-repeat}
+.bil .bt b{font:700 15px "Chakra Petch",var(--fb);letter-spacing:.06em}.bil .bt span{font:700 11px var(--fb);color:var(--acc)}
+.bil.dechire .bt{transform:translate(60px,40px) rotate(28deg)!important;opacity:0;transition:transform .6s,opacity .6s}
+.ctl #rxb{flex:none}.ctl #rxb.on{border-color:var(--acc);color:var(--acc)}
+.rx.tiroir{margin-top:8px;padding:8px;border:1px solid var(--hair);background:var(--glass2)}
+.ong{display:flex;width:100%;margin-bottom:10px}.ong button{flex:1;padding:9px 6px}
+.vhs small{display:block;white-space:normal;overflow:visible}.rang .vhs .bx,.lib .vhs .bx{background-size:cover;background-position:center top}
+.rang{padding-right:24px}
+.ecran.pseudofs{position:fixed!important;inset:0!important;z-index:200;border-radius:0!important;max-height:none!important;height:100%!important;aspect-ratio:auto!important;background:#000}
+.ecran.pseudofs .img{background-size:contain!important;background-repeat:no-repeat}
+.rang{padding:10px 8px 6px 6px}
+.rx.rx2{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:4px;grid-template-columns:none!important}.rx.rx2 button{flex:0 0 40px;height:40px}.vhs.on .bx{outline-offset:-3px!important}
+</style>
+<div class="wrap">
+  <div class="top"><p class="k">Station · Détente</p><h1>La salle de <em>cinéma</em></h1><p class="muted" style="max-width:60ch">Invite des amis dans ta Station et regardez la même chose au même moment : on réagit, on vote pour la suite, on parle en vocal.</p></div>
+
+  <div id="avant" class="panel pad">
+    <div class="affi" id="affi"><div class="sfond" id="sfond"></div><div class="pst" id="pst"></div><div class="sinfo"><p class="k">Ce qu'on regarde</p><h2 id="stit"></h2><p class="muted small" id="smeta"></p></div></div>
+    <div class="rang-h"><p class="k" style="margin:0">Mes cassettes</p><button class="btn ghost sm" id="biblio">Toute la bibliothèque</button></div>
+    <div class="rang" id="vt"></div>
+    <label class="f" style="margin-top:12px">Ou une autre source<select class="in" id="srcsel"><option value="vhs">Une vidéo de ma Station</option><option value="yt">Un lien YouTube</option><option value="fic">Un fichier de mon appareil</option></select></label>
+    <div id="s-vhs" hidden></div>
+    <div id="s-yt" hidden><label class="f" style="margin-top:8px">Le lien<input class="in" id="yt" placeholder="https://www.youtube.com/watch?v=…" inputmode="url"></label></div>
+    <div id="s-fic" hidden><label class="btn ghost" style="margin-top:8px;cursor:pointer">Choisir une vidéo sur mon appareil<input type="file" accept="video/*" hidden id="fic"></label><span class="muted small" id="fic-n"></span></div>
+    <p class="muted small" style="margin:6px 0 0" id="droits">Tes vidéos, tes VHS, tes épisodes : ce sont tes droits. Un film du commerce ne peut pas être diffusé ici.</p>
+    <div class="lib" id="lib" hidden role="dialog" aria-label="La bibliothèque"><div class="libb"><div class="row" style="justify-content:space-between"><h3 style="margin:0">La bibliothèque</h3><button class="btn ghost sm" id="libx">Fermer</button></div>
+      <input class="in" id="vq" type="search" placeholder="Chercher un film, une série, un épisode…" aria-label="Chercher dans la bibliothèque" style="width:100%;margin-top:10px">
+      <select class="in" id="vk" aria-label="Type" style="width:100%;margin-top:8px"><option value="">Tous les types</option><option>Films</option><option>Séries</option><option>Bandes-annonces</option><option>Making-of</option><option>Lives</option></select>
+      <p class="muted small" id="vn" style="margin:8px 0 0"></p><div class="vt" id="vtb"></div></div></div>
+      <p class="k" style="margin-top:16px">Avec qui</p>
+      <div class="amis" id="amis"></div>
+      <div class="row"><input class="in" id="pseudo" placeholder="Le pseudo d'un autre ami" style="flex:1;min-width:0" aria-label="Pseudo d'un ami"><button class="btn ghost sm" id="ajout">Ajouter</button></div>
+      <button class="btn" id="go" style="margin-top:14px;width:100%">Inviter et lancer la séance</button>
+      <button class="btn ghost" id="vite" style="margin-top:8px;width:100%">Tous mes amis en ligne, et on lance</button>
+      <button class="btn ghost" id="lien" style="margin-top:8px;width:100%">Inviter n'importe qui, avec un lien</button>
+      <p class="muted small" style="margin-top:8px">Tes amis reçoivent une notification. La séance démarre quand tu appuies sur lecture.</p>
+  </div>
+
+  <div id="pendant" hidden>
+    <div class="seance">
+      <div>
+        <div class="ecran" id="ecran"><div class="img" id="img"></div><video id="vid" playsinline hidden></video><div class="ytp" id="ytp" hidden></div>
+          <div class="tch" id="tch" hidden><div class="tchl" id="tchl"></div><form class="cf" id="cf2"><input class="in" id="ci2" placeholder="Dire quelque chose…" aria-label="Message, en plein écran"><button class="btn sm">→</button></form><div class="rx rx2" id="rx2"></div></div>
+          <div class="ebtn"><button class="btn ghost sm" id="tchb">Le chat</button><button class="btn ghost sm" id="fsb">Plein écran</button></div><div class="who" id="who"></div><div class="pause" id="pz">En attente de lecture</div></div>
+        <div class="ctl"><button class="btn sm" id="pp" aria-label="Lecture pour tout le monde">▶</button><div class="tr" id="tr" aria-label="Avancer pour tout le monde"><i id="tri"></i></div><time id="tm">0:00</time><button class="btn ghost sm" id="rxb" aria-expanded="false">Réactions</button></div>
+        <div class="rx tiroir" id="rx" hidden></div>
+      </div>
+      <div class="glass pad onglets">
+        <h3 id="t-titre"></h3><p class="muted small" id="t-who" style="margin:4px 0 10px"></p>
+        <div class="seg ong" role="tablist"><button data-o="chat" class="on" role="tab">Chat</button><button data-o="vote" role="tab">Vote</button><button data-o="vocal" role="tab">Vocal</button><button data-o="regl" role="tab">Réglages</button></div>
+        <div data-p="chat"><div class="chat" id="chat"></div><form class="cf" id="cf"><input class="in" id="ci" placeholder="Dire quelque chose…" aria-label="Message"><button class="btn sm">Envoyer</button></form></div>
+        <div data-p="vote" hidden><button class="btn ghost sm" id="vgo">Lancer un vote</button><div id="votez" style="margin-top:10px"></div></div>
+        <div data-p="vocal" hidden><button class="btn ghost sm" id="vocgo">Rejoindre le vocal</button><div id="vocz" style="margin-top:10px"></div></div>
+        <div data-p="regl" hidden><label class="f">La télécommande<select class="in" id="tele"></select></label><button class="btn ghost sm" id="fin" style="margin-top:10px">Terminer la séance</button></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="glass pad">
+    <div class="row" style="justify-content:space-between"><h2>Où sont tes amis dans ta Station</h2><label class="f" style="min-width:230px">Qui peut entrer<select class="in"><option>Sur invitation seulement</option><option>Mes amis</option><option>Les visiteurs de ma Station</option></select></label></div>
+    <div class="lieux" id="lieux" style="margin-top:12px"></div>
+    <p class="muted small" style="margin-top:10px">Tes invités ne voient que ta Station publique. L'Atelier et la tour de contrôle restent fermés, toujours.</p>
+  </section>
+  <p class="foot"><b>Les amis de l'essai sont fictifs</b> et réagissent tout seuls. Dans la Station, chacun arrive avec l'icône de son compte, la lecture est synchronisée pour tout le monde, et rien n'est enregistré de vos soirées.</p>
+</div>
+<script>window.NX_MODULE = { id: "ensemble", cles: ["nx-emo"] };</script><script src="../_nx/pont.js"></script><script>// Base des essais v2 : le thème de la Station (sélecteur en bas à gauche) et un décor vivant derrière.
+(() => {
+  const TH = [
+    ["neon", "Ville néon", "#04060d", "#3f86ff"], ["lanterne", "Lanterne", "#231a13", "#e2a45c"], ["large", "Grand Large", "#bfe3f2", "#cf4f36"],
+    ["akatsuki", "Akatsuki", "#08070a", "#c0302f"], ["cozy", "Cozy", "#fbefdc", "#d9785a"], ["holo", "Holo", "#020b0c", "#2ff0c8"], ["hotaru", "Hotaru", "#030906", "#3ddc84"],
+  ];
+  let cur = "neon"; try { cur = localStorage.getItem("nx-essai-th") || window.NX_TH_DEFAULT || "neon"; } catch (_) { cur = window.NX_TH_DEFAULT || "neon"; }
+  const set = (k) => { cur = k; document.documentElement.setAttribute("data-th", k); try { localStorage.setItem("nx-essai-th", k); } catch (_) { /* rien */ } sw.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === k)); lab.textContent = "Thème · " + TH.find((t) => t[0] === k)[1]; window.dispatchEvent(new CustomEvent("nx-theme", { detail: k })); };
+  const scene = document.createElement("div"); scene.id = "scene"; const cv = document.createElement("canvas"); scene.append(cv); document.body.prepend(scene);
+  const sw = document.createElement("div"); sw.id = "thsw"; sw.className = "glass"; const lab = document.createElement("span"); sw.append(lab);
+  TH.forEach(([k, n, a, b]) => { const bt = document.createElement("button"); bt.dataset.k = k; bt.title = n; bt.setAttribute("aria-label", "Thème " + n); bt.style.setProperty("--a", a); bt.style.setProperty("--b", b); bt.onclick = () => { if (innerWidth < 700 && !sw.classList.contains("open")) { sw.classList.add("open"); return; } set(k); sw.classList.remove("open"); }; sw.append(bt); });
+  document.body.append(sw);
+  // le décor : pluie (néon), braises (lanterne), nuages (grand large), cendres rouges (akatsuki), poussière dorée (cozy), lignes de scan (holo), lucioles (hotaru)
+  // la performance, comme sur un PC : Fluide, Équilibré, Économe. Si ça rame, Rei (ou Inès côté visiteur) le propose ; rien ne bascule en silence.
+  const nav = navigator, lent = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 3 || !!nav.connection?.saveData;
+  let perf = "auto"; try { perf = localStorage.getItem("nx-perf") || "auto"; if (perf === "fluide") perf = "performance"; } catch (_) { /* rien */ }
+  let lite = perf === "econome" || (perf === "auto" && lent); const litePose = (v) => { lite = v; window.NX_LITE = v; document.documentElement.classList.toggle("nx-lite", v); document.documentElement.dataset.perf = perf; };
+  litePose(lite);
+  window.nxPerf = (m) => { perf = m; try { localStorage.setItem("nx-perf", m); } catch (_) { /* rien */ } litePose(m === "econome" || (m === "equilibre" && lent)); fit(); };
+  const VISAGE = {"rei":"/portraits/equipe/rei/neutre.png","mina":"/portraits/equipe/mina/neutre.png","ines":"/portraits/equipe/ines/neutre.png","elise":"/portraits/equipe/elise/neutre.png","sayuri":"/portraits/equipe/sayuri/neutre.png"}; window.NX_VISAGE = VISAGE;
+  const propose = window.__nxPropose = () => { try { if (sessionStorage.getItem("nx-perf-non") || perf === "econome") return; } catch (_) { /* rien */ } const qui = window.NX_GUIDE === "ines" ? ["ines", "Inès"] : ["rei", "Rei"];
+    const b = document.createElement("div"); b.className = "perfb"; b.setAttribute("role", "dialog"); b.innerHTML = `<img src="${VISAGE[qui[0]]}" alt=""><div><b>${qui[1]}</b><p>${qui[0] === "rei" ? "J'ai observé ton appareil quelques secondes : il peine ici. Je passe l'affichage en Économe ? Tout reste là, juste plus léger." : "J'ai regardé : la Station rame un peu sur ton appareil. Je te mets l'affichage Économe ? Tu ne perds rien."}</p><div class="row"><button class="oui">Oui, Économe</button><button class="non">Garder comme ça</button></div></div>`;
+    b.querySelector(".oui").onclick = () => { window.nxPerf("econome"); b.remove(); window.toast?.("Mode économe. Tu peux le changer dans Paramètres (la jauge, en bas)."); };
+    b.querySelector(".non").onclick = () => { try { sessionStorage.setItem("nx-perf-non", "1"); } catch (_) { /* rien */ } b.remove(); }; document.body.append(b); };
+  const g = cv.getContext("2d"); let W = 0, H = 0, P = [];
+  const fit = () => { const d = lite ? 1 : Math.min(2, window.devicePixelRatio || 1); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d; seed(); };
+  function seed() { const n = { neon: 120, lanterne: 40, large: 7, akatsuki: 60, cozy: 30, holo: 26, hotaru: 46 }[cur] || 40; P = Array.from({ length: lite ? Math.ceil(n / 2) : n }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.3 + Math.random(), s: Math.random(), p: Math.random() * 6.28 })); }
+  window.addEventListener("resize", fit); window.addEventListener("nx-theme", seed);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let der = 0, n0 = 0, t0 = 0, mesure = true; const fen = []; // l'analyse : six fenêtres de 4 s ; il faut deux fenêtres lentes, pas un seul creux, pour qu'elle propose
+  function frame(t) {
+    if (document.hidden) { t0 = 0; n0 = 0; requestAnimationFrame(frame); return; }
+    if (mesure) { if (!t0) t0 = t; n0++; if (t - t0 > 4000) { const ips = n0 / ((t - t0) / 1000); fen.push(ips); n0 = 0; t0 = t; const lents = fen.filter((v) => v < 40).length; if (lents >= 2 && !lite && perf !== "performance") { mesure = false; propose(); } if (fen.length >= 6) mesure = false; } }
+    if (lite && t - der < 32) { if (!reduce) requestAnimationFrame(frame); return; } der = t;
+    g.clearRect(0, 0, W, H); const d = W / innerWidth;
+    P.forEach((q) => {
+      if (cur === "neon") { g.strokeStyle = `rgba(150,200,255,${0.12 + q.s * 0.2})`; g.lineWidth = d; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - 3 * d, q.y + 18 * d * (0.6 + q.s)); g.stroke(); q.y += (9 + q.v * 6) * d; q.x -= 1.2 * d; if (q.y > H) { q.y = -20; q.x = Math.random() * W * 1.1; } }
+      else if (cur === "lanterne" || cur === "akatsuki") { const c = cur === "lanterne" ? "255,180,100" : "230,70,60"; g.fillStyle = `rgba(${c},${0.25 + 0.5 * Math.abs(Math.sin(t / 900 + q.p))})`; g.beginPath(); g.arc(q.x, q.y, (1 + q.s * 2) * d, 0, 7); g.fill(); q.y -= (0.4 + q.v * 0.6) * d; q.x += Math.sin(t / 1400 + q.p) * 0.4 * d; if (q.y < -10) { q.y = H + 10; q.x = Math.random() * W; } }
+      else if (cur === "large") { g.fillStyle = "rgba(255,255,255,.55)"; const w = (140 + q.s * 220) * d; g.beginPath(); g.ellipse(q.x, q.y * 0.45, w, w * 0.22, 0, 0, 7); g.fill(); q.x += (0.15 + q.v * 0.15) * d; if (q.x - w > W) q.x = -w; }
+      else if (cur === "cozy") { g.fillStyle = `rgba(217,140,90,${0.15 + 0.3 * Math.abs(Math.sin(t / 1600 + q.p))})`; g.beginPath(); g.arc(q.x, q.y, (1.5 + q.s * 2.5) * d, 0, 7); g.fill(); q.y += 0.2 * d; q.x += Math.sin(t / 2000 + q.p) * 0.3 * d; if (q.y > H) q.y = -5; }
+      else if (cur === "holo") { g.fillStyle = `rgba(47,240,200,${0.05 + q.s * 0.08})`; g.fillRect(0, q.y, W, 1.2 * d); q.y += (0.5 + q.v) * d; if (q.y > H) q.y = 0; }
+      else if (cur === "hotaru") { const a = 0.2 + 0.8 * Math.max(0, Math.sin(t / 700 + q.p)); g.fillStyle = `rgba(180,255,150,${a})`; g.shadowColor = "rgba(160,255,140,.9)"; g.shadowBlur = 12 * d; g.beginPath(); g.arc(q.x, q.y, 1.8 * d, 0, 7); g.fill(); g.shadowBlur = 0; q.x += Math.cos(t / 1500 + q.p) * 0.5 * d; q.y += Math.sin(t / 1700 + q.p) * 0.4 * d; }
+    });
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  fit(); set(cur); requestAnimationFrame(frame);
+  // petits outils communs
+  window.$ = (s, r = document) => r.querySelector(s);
+  window.$$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // v11 : append sans null (un « null » ne s'affiche plus jamais)
+  { const ap = Element.prototype.append, pp = Element.prototype.prepend; Element.prototype.append = function (...a) { return ap.apply(this, a.filter((x) => x != null && x !== false)); }; Element.prototype.prepend = function (...a) { return pp.apply(this, a.filter((x) => x != null && x !== false)); }; }
+  window.el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (n === "on") for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (n === "style") e.style.cssText = v; else if (n === "html") e.innerHTML = v; else if (n in e && n !== "list") e[n] = v; else e.setAttribute(n, v); } k.flat().forEach((c) => c != null && c !== false && e.append(c.nodeType ? c : document.createTextNode(c))); return e; };
+  window.toast = (m) => { const t = el("div", { className: "toast" }, m); document.body.append(t); setTimeout(() => t.remove(), 2400); };
+
+  // v3 : un son discret à chaque clic (synthétisé, aucun fichier), coupable ; « Revenir au début » ; la voix de l'Équipe
+  let ac = null, muet = false; try { muet = localStorage.getItem("nx-essai-muet") === "1"; } catch (_) { /* rien */ }
+  const tic = (f = 660, d = 0.05, v = 0.05) => { if (muet) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); const o = ac.createOscillator(), gn = ac.createGain(); o.type = "triangle"; o.frequency.value = f; gn.gain.setValueAtTime(v, ac.currentTime); gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d); o.connect(gn).connect(ac.destination); o.start(); o.stop(ac.currentTime + d + 0.02); } catch (_) { /* rien */ } };
+  window.tic = tic; window.ding = () => { tic(784, 0.09, 0.05); setTimeout(() => tic(1046, 0.14, 0.045), 90); };
+  document.addEventListener("click", (e) => { const b = e.target.closest("button,a,.chip,[role=button],summary,label.pick"); if (b && !b.closest("#thsw")) tic(b.classList.contains("btn") && !b.classList.contains("ghost") ? 720 : 560); }, true);
+  document.addEventListener("change", (e) => { if (e.target.matches("select,input[type=checkbox],input[type=radio]")) tic(500); }, true);
+  let lastR = 0; document.addEventListener("input", (e) => { if (e.target.matches("input[type=range]") && performance.now() - lastR > 70) { lastR = performance.now(); tic(380 + (e.target.value - e.target.min) / ((e.target.max - e.target.min) || 1) * 500, 0.03, 0.025); } }, true);
+  const snd = document.createElement("button"); snd.className = "snd"; snd.setAttribute("aria-label", "Couper ou remettre le son"); const maj = () => { snd.textContent = muet ? "♪̸" : "♪"; snd.title = muet ? "Son coupé" : "Son actif"; }; maj();
+  snd.onclick = () => { muet = !muet; try { localStorage.setItem("nx-essai-muet", muet ? "1" : "0"); } catch (_) { /* rien */ } maj(); if (!muet) tic(660); }; sw.prepend(snd);
+  const pb = document.createElement("button"); pb.className = "snd perfbtn"; pb.title = "Paramètres · Performance, Équilibré, Économe"; pb.setAttribute("aria-label", "Paramètres d'affichage : Performance, Équilibré ou Économe"); pb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/></svg>';
+  pb.onclick = (e) => { e.stopPropagation(); document.querySelector(".perfm")?.remove(); const M = document.createElement("div"); M.className = "perfm"; M.setAttribute("role", "menu"); M.innerHTML = '<b>Paramètres · Affichage</b>' + [["performance", "Performance", "Tout, à fond : effets, particules, flous"], ["equilibre", "Équilibré", "S'adapte à ton appareil"], ["econome", "Économe", "Plus léger : pour un vieux téléphone ou la batterie"]].map(([k, n, d]) => `<button data-k="${k}" class="${(perf === "auto" ? "equilibre" : perf) === k ? "on" : ""}"><span>${n}</span><small>${d}</small></button>`).join("");
+    M.querySelectorAll("button").forEach((x) => (x.onclick = () => { window.nxPerf(x.dataset.k); M.remove(); window.toast?.("Affichage : " + x.querySelector("span").textContent); })); document.body.append(M); setTimeout(() => addEventListener("click", function f(ev) { if (!M.contains(ev.target)) { M.remove(); removeEventListener("click", f); } }), 0); };
+  sw.prepend(pb);
+  const haut = document.createElement("button"); haut.id = "haut"; haut.className = "glass"; haut.textContent = "↑ Revenir au début"; haut.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.append(haut);
+  addEventListener("scroll", () => haut.classList.toggle("on", scrollY > innerHeight * 1.2), { passive: true });
+  window.voix = (qui, texte, role = "") => el("div", { className: "voix glass" }, VISAGE[qui.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")] ? el("img", { className: "av avi", src: VISAGE[qui.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")], alt: "" }) : el("span", { className: "av", "aria-hidden": "true" }, qui[0]), el("div", {}, el("b", {}, qui + (role ? " · " + role : "")), el("p", {}, texte)));
+  window.eur = (n, d) => Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: d ?? (n % 1 ? 2 : 0), maximumFractionDigits: 2 });
+
+  // v5 (test des trois artistes) — pour Jeanne, 71 ans : un mode lisible, un glossaire au toucher, et l'aide en trois étapes
+  let lis = false; try { lis = localStorage.getItem("nx-essai-lisible") === "1"; } catch (_) { /* rien */ }
+  const aa = document.createElement("button"); aa.className = "snd aa"; aa.textContent = "Aa"; aa.title = "Texte plus grand, sans animation"; aa.setAttribute("aria-label", "Mode lisible : texte plus grand, sans animation");
+  const majL = () => { document.documentElement.classList.toggle("lisible", lis); aa.classList.toggle("on", lis); aa.setAttribute("aria-pressed", lis); };
+  aa.onclick = () => { lis = !lis; try { localStorage.setItem("nx-essai-lisible", lis ? "1" : "0"); } catch (_) { /* rien */ } majL(); window.toast?.(lis ? "Texte plus grand, animations coupées" : "Affichage normal"); }; sw.prepend(aa); majL();
+  const GLOSS = { "Urssaf": "L'organisme à qui tu déclares ce que tu as gagné, pour payer tes cotisations (retraite, santé).", "BNC": "Bénéfices non commerciaux : la case des artistes et auteurs qui vendent leur travail intellectuel.", "BIC": "Bénéfices industriels et commerciaux : la case quand tu vends des objets ou des services.", "CFE": "Cotisation foncière des entreprises : un petit impôt local payé une fois par an, en décembre.", "Stripe": "Le service qui encaisse les paiements par carte, en toute sécurité.", "SumUp": "Un petit lecteur de carte bancaire pour encaisser sur un salon.", "RSS": "Une adresse qui permet d'écouter un podcast dans n'importe quelle appli.", "CC BY": "Une licence libre : on peut réutiliser l'œuvre en citant son auteur.", "A4": "Le format d'une feuille d'imprimante : 21 × 29,7 cm.", "Figure 10": "Un format de toile standard en France : 46 × 55 cm.", "passe-partout": "Le carton blanc entre le cadre et l'image, qui lui donne de l'air.", "commission": "La petite part que garde la Station sur une vente : 12 %.", "artefact": "Un outil qu'on ajoute à sa Station, comme une appli.", "versement libératoire": "Payer l'impôt sur le revenu en même temps que l'Urssaf, chaque mois ou trimestre.", "fond de caisse": "La monnaie que tu emportes pour pouvoir rendre la monnaie dès le premier client." };
+  const RX = new RegExp("\\b(" + Object.keys(GLOSS).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b");
+  const glossaire = () => { const W = document.querySelector("body > .wrap") || document.querySelector(".wrap"); if (!W) return; const tw = document.createTreeWalker(W, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!n.parentElement || n.parentElement.closest("button,a,input,select,textarea,option,svg,script,style,.gl,h1,label,[contenteditable]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) }); const L = []; let n; while ((n = tw.nextNode())) L.push(n);
+    L.forEach((t) => { const m = t.textContent.match(RX); const pd = t.parentElement && getComputedStyle(t.parentElement).display; if (pd === "grid" || pd === "flex" || pd === "inline-grid" || pd === "inline-flex") return; if (!m || document.querySelector(`.gl[data-k="${m[1]}"]`)) return; const i = m.index, sp = document.createElement("span"); sp.className = "gl"; sp.tabIndex = 0; sp.textContent = m[1]; sp.dataset.def = GLOSS[m[1]]; sp.dataset.k = m[1]; const r = t.splitText(i); r.textContent = r.textContent.slice(m[1].length); t.parentNode.insertBefore(sp, r); }); };
+  let gT = 0; new MutationObserver(() => { clearTimeout(gT); gT = setTimeout(glossaire, 400); }).observe(document.body, { childList: true, subtree: true }); setTimeout(glossaire, 600);
+  let bulle = null; const ferme = () => { bulle?.remove(); bulle = null; };
+  document.addEventListener("click", (e) => { const g = e.target.closest(".gl"); ferme(); if (!g) return; e.preventDefault(); const r = g.getBoundingClientRect(); bulle = el("div", { className: "glb", role: "tooltip" }, el("b", {}, g.textContent), g.dataset.def); document.body.append(bulle); const w = bulle.offsetWidth; bulle.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + "px"; bulle.style.top = (r.bottom + 8 + scrollY) + "px"; }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") ferme(); if (e.key === "Enter" && e.target.classList?.contains("gl")) e.target.click(); });
+  // l'Équipe : la fille de la section (Rei à l'Atelier, Mina aux comptes et au voyage, Inès pour les visiteurs) est toujours au même endroit, en bas à droite.
+  // Sa façon de venir est un réglage général : demandé une fois (dans la Station, par Mina à l'arrivée), il vaut pour toutes les filles.
+  const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
+  let AIDE = null; const pageId = "nx-aide-" + location.pathname.split("/").slice(-2, -1)[0] + document.title;
+  const heure = new Date().getHours(), revient = !!LS("nx-rei-vu");
+  const QUI = () => window.NX_GUIDE || "rei", NOM = { rei: "Rei", mina: "Mina", ines: "Inès", elise: "Élise", sayuri: "Sayuri" }, ROLE = { rei: "de l'Atelier", mina: "l'hôtesse de la Station", ines: "à l'accueil", elise: "au labo", sayuri: "à la sécurité" };
+  const SALUT_REI = revient ? (heure < 6 ? ["Encore debout ? Moi aussi. Je suis là si tu as besoin.", "La Station dort, pas toi. On fait quoi ?"] : heure < 12 ? ["Re-bonjour ! J'ai rangé l'Atelier pendant ton absence.", "Te revoilà. Le café est encore chaud, enfin presque."] : heure < 18 ? ["Bon retour ! Je t'ai gardé ta place.", "Tiens, te revoilà. Je testais un truc, rien de grave."] : ["Bonsoir ! On termine la journée ensemble ?", "Te revoilà. La lumière de l'Atelier est plus douce le soir, tu as vu ?"])
+    : (heure < 6 ? ["Oh, une visite à cette heure-ci ! Je suis Rei, je tiens l'Atelier."] : heure < 12 ? ["Bonjour ! Moi, c'est Rei. C'est moi qui installe tout ici, dans l'Atelier."] : heure < 18 ? ["Salut ! Je suis Rei. Si un truc te bloque, c'est moi qu'il faut appeler."] : ["Bonsoir ! Je suis Rei, de l'Atelier. Tu tombes bien, je finissais une installation."]);
+  const salut = () => { if (QUI() === "rei") return SALUT_REI[Math.floor(Math.random() * SALUT_REI.length)]; const n = NOM[QUI()], r = ROLE[QUI()]; return revient ? (heure < 12 ? "Bonjour ! Contente de te revoir." : heure < 18 ? "Te revoilà ! Je m'occupe de tout ici, tu sais où me trouver." : "Bonsoir ! On s'occupe de ça ensemble ?") : `${heure < 18 ? "Bonjour" : "Bonsoir"} ! Je suis ${n}, ${r}. C'est moi qui m'occupe de cette partie.`; };
+  const reiBtn = el("button", { className: "reibtn", "aria-label": "Parler à l'Équipe" }, el("img", { src: VISAGE.rei, alt: "" }), el("i", { className: "pt" }));
+  const majVisage = () => { reiBtn.querySelector("img").src = VISAGE[QUI()] || VISAGE.rei; reiBtn.title = NOM[QUI()]; reiBtn.setAttribute("aria-label", "Parler à " + NOM[QUI()]); };
+  document.body.append(reiBtn); setTimeout(majVisage, 0);
+  const reiDit = (contenu) => { document.querySelector(".reib")?.remove(); const B = el("div", { className: "reib", role: "dialog", "aria-label": "Rei" }); const ferme = () => { B.classList.add("part"); setTimeout(() => B.remove(), 250); };
+    B.append(el("img", { src: VISAGE[QUI()] || VISAGE.rei, alt: "" }), el("div", { className: "rb" }, el("div", { className: "rh" }, el("b", {}, NOM[QUI()]), el("button", { className: "rx", "aria-label": "Fermer", on: { click: ferme } }, "×")), ...contenu(ferme))); document.body.append(B); return B; };
+  const etapes = (ferme) => { let i = 0; const box = el("div", {}); const rend = () => { box.innerHTML = ""; const E = AIDE[1], der = i >= E.length - 1; box.append(el("p", {}, i === 0 ? el("strong", {}, AIDE[0] + ". ") : null, E[i], el("small", { className: "num" }, ` ${i + 1}/${E.length}`)), el("div", { className: "rr" }, i > 0 ? el("button", { className: "r2", on: { click: () => { i--; rend(); } } }, "←") : null, el("button", { className: "r1", on: { click: () => { if (der) { LS(pageId, "1"); ferme(); } else { i++; window.tic?.(700, .03); rend(); } } } }, der ? "Compris" : "Suivant →"))); }; rend(); return box; };
+  const reglages = (ferme) => [el("p", {}, "Sur une nouvelle page, on vient t'expliquer ? (Pour toute l'Équipe.)"), el("div", { className: "rch" }, ...[["vient", "Oui", "à chaque nouvelle page"], ["peu", "Oui, en bref", "une phrase, pas plus"], ["appelle", "Non", "je vous appelle si besoin"]].map(([k, n, d]) => el("button", { className: LS("nx-rei") === k ? "on" : "", on: { click: () => { LS("nx-rei", k); ferme(); window.toast?.(k === "vient" ? "On viendra t'expliquer chaque nouvelle page." : k === "appelle" ? "On attend que tu nous appelles." : "On viendra, mais en une phrase."); } } }, el("b", {}, n), el("small", {}, d))))];
+  const menuRei = () => { majVisage(); LS("nx-rei-vu", "1"); reiBtn.classList.remove("neuf"); reiDit((ferme) => { const sal = salut(); if (!LS("nx-rei")) return [el("p", {}, sal), ...reglages(ferme)];
+    return [el("p", {}, LS("nx-rei") === "peu" ? "Oui ?" : sal), el("div", { className: "rch" }, AIDE ? el("button", { on: { click: () => { ferme(); setTimeout(() => reiDit(etapes), 260); } } }, el("b", {}, "Comment ça marche ici ?"), el("small", {}, AIDE[0])) : null,
+      el("button", { on: { click: () => window.toast?.("Le guide complet de cet outil : Élise l'a écrit et nous l'a confié. Dans la Station, il s'ouvre ici.") } }, el("b", {}, "Le guide d'Élise"), el("small", {}, "tout sur cet outil, étape par étape")),
+      el("button", { on: { click: () => { ferme(); setTimeout(() => reiDit(reglages), 260); } } }, el("b", {}, "Comment on vient"), el("small", {}, ({ vient: "d'elles-mêmes", appelle: "quand je vous appelle", peu: "en parlant peu" }[LS("nx-rei")] || "") + " · pour toute l'Équipe")))]; }); };
+  reiBtn.onclick = menuRei;
+  window.aide = (titre, et) => { majVisage(); AIDE = [titre, et]; const vu = LS(pageId) === "1", mode = LS("nx-rei");
+    if (!mode) { reiBtn.classList.add("neuf"); setTimeout(menuRei, 900); return; } // la toute première fois : elle se présente et demande comment on la préfère
+    if (mode === "vient" && !vu) setTimeout(() => reiDit(etapes), 700); else if (!vu) reiBtn.classList.add("neuf"); };
+  // les entrées : les panneaux montent doucement quand ils arrivent à l'écran (pas en mode économe)
+  try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { const io = new IntersectionObserver((L) => L.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("vu"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" }); let n = 0; const arme = () => { document.querySelectorAll(".panel:not(.nx-o),section.glass:not(.nx-o),.glass.pad:not(.nx-o)").forEach((x) => { x.classList.add("nx-o"); if (x.getBoundingClientRect().top > innerHeight) { x.classList.add("nx-in"); x.style.transitionDelay = (n++ % 3) * 60 + "ms"; io.observe(x); } }); }; arme(); let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(arme, 300); }).observe(document.body, { childList: true, subtree: true }); } } catch (_) { /* rien */ }
+})();
+</script>
+<script>
+(() => {
+const POSTERS = (window.NXPONT ? NXPONT.oeuvres() : []);
+const A = [{ k: "lou", n: "Lou", c: "#c4553a", on: 1, z: "salon" }, { k: "kader", n: "Kader", c: "#4a6d4f", on: 1, z: "salon" }, { k: "mila", n: "Mila", c: "#6a4c9c", on: 1, z: "galerie" }, { k: "sam", n: "Sam", c: "#2f7fa8", on: 0, z: "" }];
+const Z = [["salon", "Le salon", "La Radio et le canapé"], ["cinema", "Le cinéma", "La séance commune"], ["galerie", "La galerie", "Les affiches de l'artiste"], ["entree", "L'entrée", "On se dit bonjour"]];
+const moi = { k: "moi", n: "Toi", c: "#5b6f8f", z: "entree" };
+const pick = new Set(["lou", "kader"]); let quoi = 0, s = { t: 0, play: false, dur: 1440, tele: "moi" }, venus = [];
+const ts = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+const av = (p) => el("span", { className: "av" + (p.on ? " on" : ""), style: `--c:${p.c}` }, p.n[0]);
+const CAT = [["Born X Burn · la bande-annonce", "Bandes-annonces", 0, 92], ["Born X Burn · l'animatique du chapitre 1", "Films", 0, 1320], ["Born X Burn · le making-of", "Making-of", 0, 1840], ["Born X Burn II · le prologue", "Films", 2, 960], ["Born X Burn II · le teaser", "Bandes-annonces", 2, 45],
+  ["Requiem District · le teaser", "Bandes-annonces", 1, 60], ["Requiem District · la lecture du chapitre 1", "Lives", 1, 2700], ["Requiem District · le storyboard commenté", "Making-of", 1, 1500],
+  ...[1, 2, 3, 4, 5, 6].map((n) => [`S.A.M · épisode ${n}`, "Séries", 3, 1200 + n * 60]), ["S.A.M · le bêtisier", "Making-of", 3, 540], ["S.A.M · l'avant-première en direct", "Lives", 3, 3600],
+  ["Dédicace à Angoulême (VHS)", "Lives", 0, 2400], ["Le carnet de croquis, page par page", "Making-of", 1, 780]].map(([t, k, i, d]) => ({ t, k, i, d }));
+let vsel = 0;
+function vcase(c) { return el("button", { className: "vhs" + (c.j === vsel ? " on" : ""), title: c.t, on: { click: () => { vsel = c.j; quoi = c.i; source = "vhs"; $("#srcsel").value = "vhs"; srcMaj(); window.tic?.(620, 0.04); $("#lib").hidden = true; avant(); vtheque(); } } }, el("span", { className: "bx", style: `background-image:url(${POSTERS[c.i].img})` }, el("span", { className: "du" }, ts(c.d)), el("span", { className: "et" }, c.k)), el("small", {}, c.t)); }
+function vtheque() { const q = $("#vq").value.trim().toLowerCase(), k = $("#vk").value, T = CAT.map((c, j) => ({ ...c, j })), L = T.filter((c) => (!k || c.k === k) && (!q || c.t.toLowerCase().includes(q)));
+  const R = $("#vt"); R.innerHTML = ""; T.forEach((c) => R.append(vcase(c)));
+  const V = $("#vtb"); V.innerHTML = ""; L.forEach((c) => V.append(vcase(c)));
+  $("#biblio").textContent = `Bibliothèque · ${CAT.length}`;
+  $("#vn").textContent = L.length ? `${L.length} cassette${L.length > 1 ? "s" : ""} sur ${CAT.length}` : "Rien ne correspond : essaie un autre mot."; }
+document.body.append($("#lib")); $("#biblio").onclick = () => { $("#lib").hidden = false; vtheque(); };
+$("#libx").onclick = () => ($("#lib").hidden = true);
+$("#lib").onclick = (e) => { if (e.target.id === "lib") $("#lib").hidden = true; };
+$("#vq").oninput = vtheque; $("#vk").onchange = vtheque;
+let source = "vhs", fichier = null, ytId = "";
+function srcMaj() { ["yt", "fic"].forEach((k) => ($("#s-" + k).hidden = k !== source));
+  $("#droits").textContent = source === "yt" ? "Une vidéo YouTube se lit avec le lecteur officiel de YouTube, intégré : c'est ce que permettent leurs conditions." : source === "fic" ? "Ta vidéo reste sur ton appareil et se diffuse à tes invités pendant la séance, sans être gardée. Seulement ce que tu as le droit de montrer." : "Tes vidéos, tes VHS, tes épisodes : ce sont tes droits. Un film du commerce ne peut pas être diffusé ici."; }
+$("#srcsel").onchange = (e) => { source = e.target.value; srcMaj(); avant(); };
+$("#yt").oninput = (e) => { const m = e.target.value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); ytId = m ? m[1] : ""; };
+$("#fic").onchange = (e) => { fichier = e.target.files[0] || null; $("#fic-n").textContent = fichier ? " " + fichier.name : ""; avant(); };
+// inviter n'importe qui : un lien, un nom, un portrait, et on entre (sans compte, seulement dans cette salle)
+$("#lien").onclick = () => { const code = Math.random().toString(36).slice(2, 7); const PT = ["#c4553a", "#4a6d4f", "#6a4c9c", "#2f7fa8", "#d9785a", "#8a5a3c", "#3c6e8a", "#5f7a4a"]; let pk = 0;
+  const o = el("div", { className: "inv", role: "dialog", "aria-label": "Inviter avec un lien" }, el("div", { className: "box glass" }, el("div", { className: "row", style: "justify-content:space-between" }, el("h3", {}, "Inviter n'importe qui"), el("button", { className: "btn ghost sm", on: { click: () => o.remove() } }, "Fermer")),
+    el("p", { className: "muted small" }, "Ton invité reçoit un billet de séance : il le déchire, et il entre. Même sans Station, n'importe où dans le monde ; il n'entre que dans cette salle."),
+    (() => { const c = CAT[vsel] || CAT[0], h = new Date(); const T = el("div", { className: "bil" }, el("div", { className: "bc" }, el("i", { style: `background-image:url(${POSTERS[c.i].img})` }), el("div", {}, el("small", {}, "STATION NEXUS · SÉANCE"), el("b", {}, c.t), el("span", {}, `Ce soir · ${String(h.getHours() + 1).padStart(2, "0")} h · salle de Brichel`), el("span", { className: "adm" }, "Admis·e : ton invité"))), el("div", { className: "bt" }, el("small", {}, "N°"), el("b", {}, code.toUpperCase()), el("span", {}, "tire ›")));
+      let x0 = null; const t = T.querySelector(".bt"); t.onpointerdown = (e) => { x0 = e.clientX; t.setPointerCapture(e.pointerId); }; t.onpointermove = (e) => { if (x0 === null) return; const dx = Math.max(0, e.clientX - x0); t.style.transform = `translateX(${dx * .6}px) rotate(${dx * .12}deg)`; if (dx > 60) { x0 = null; T.classList.add("dechire"); window.ding?.(); toast("C'est ce que fera ton invité : le billet se déchire, il entre dans la salle."); } }; t.onpointerup = () => { x0 = null; if (!T.classList.contains("dechire")) t.style.transform = ""; }; return T; })(),
+    el("div", { className: "row", style: "gap:8px" }, el("code", { className: "lnk" }, `stationexus.store/seance/${code}`), el("button", { className: "btn sm", on: { click: () => { try { navigator.clipboard.writeText(`https://stationexus.store/seance/${code}`).then(() => toast("Lien copié."), () => toast("Ton navigateur refuse la copie ici.")); } catch (_) { toast("Ton navigateur refuse la copie ici."); } } } }, "Copier")),
+    el("p", { className: "k", style: "margin-top:10px" }, "Ce que voit ton invité en arrivant"),
+    el("div", { className: "guest" }, el("b", {}, "Bienvenue dans la salle de Brichel"), el("label", { className: "f" }, "Ton nom", el("input", { className: "in", placeholder: "Comment on t'appelle ?", id: "gn" })),
+      el("p", { className: "small", style: "margin:4px 0" }, "Ton portrait"), el("div", { className: "pts", id: "pts" }, ...PT.map((c, i) => el("button", { className: "pt" + (i === 0 ? " on" : ""), style: `--c:${c}`, "aria-label": "Portrait " + (i + 1), on: { click: (e) => { pk = i; $$(".pt").forEach((x, j) => x.classList.toggle("on", j === i)); } } }, el("span", {}, "✦")))),
+      el("div", { className: "row", style: "gap:8px;margin-top:8px" }, el("button", { className: "btn", on: { click: () => { const n = $("#gn").value.trim() || "Invité"; o.remove(); const a = { k: "g" + Date.now(), n, c: PT[pk], on: 1, z: "cinema" }; A.push(a); if (!$("#pendant").hidden) { venus.push(a); chat(null, `${n} est arrivé par un lien d'invitation.`, 1); qui(); } else { pick.add(a.k); avant(); toast(`${n} est prêt à entrer.`); } } } }, "Entrer dans la salle"), el("button", { className: "btn ghost", on: { click: () => toast("Avec un compte, il entre avec son nom et son portrait de Station.") } }, "J'ai déjà un compte")))));
+  document.body.append(o); };
+// plein écran et chat dans l'écran
+$("#tchb").onclick = () => { $("#tch").hidden = !$("#tch").hidden; $("#tchb").classList.toggle("on", !$("#tch").hidden); };
+// le plein écran : le vrai quand le navigateur le permet, sinon l'écran prend toute la page (iPhone)
+const pseudoFs = (on) => { const E = $("#ecran"); E.classList.toggle("pseudofs", on); document.body.style.overflow = on ? "hidden" : ""; $("#fsb").textContent = on ? "Quitter le plein écran" : "Plein écran"; };
+$("#fsb").onclick = () => { const E = $("#ecran"); if (E.classList.contains("pseudofs")) return pseudoFs(false); if (document.fullscreenElement) return document.exitFullscreen?.(); if (E.requestFullscreen) E.requestFullscreen().catch(() => pseudoFs(true)); else pseudoFs(true); };
+document.addEventListener("fullscreenchange", () => { $("#fsb").textContent = document.fullscreenElement ? "Quitter le plein écran" : "Plein écran"; if (document.fullscreenElement) $("#tch").hidden = false; });
+$("#cf2").addEventListener("submit", (e) => { e.preventDefault(); const t = $("#ci2").value.trim(); if (!t) return; chat(moi, t); $("#ci2").value = ""; });
+$("#vite").onclick = () => { pick.clear(); A.filter((a) => a.on).forEach((a) => pick.add(a.k)); avant(); $("#go").click(); }; // v8 : inviter en un geste
+function avant() { const P = `url(${POSTERS[quoi].img})`; $("#pst").style.backgroundImage = P; $("#sfond").style.backgroundImage = P; const c = CAT[vsel];
+  $("#stit").textContent = source === "yt" ? "Une vidéo YouTube" : source === "fic" ? (fichier ? fichier.name : "Un fichier de ton appareil") : c.t; $("#smeta").textContent = source === "vhs" ? `${c.k} · ${ts(c.d)}` : "Lue en même temps chez tout le monde"; const L = $("#amis"); L.innerHTML = "";
+  A.forEach((a) => L.append(el("label", { className: "ami" + (a.on ? "" : " off") }, el("input", { type: "checkbox", checked: pick.has(a.k), on: { change: (e) => { e.target.checked ? pick.add(a.k) : pick.delete(a.k); avant(); } } }), av(a), a.n, el("small", {}, a.on ? "en ligne" : "hors ligne"))));
+  $("#go").textContent = pick.size ? `Inviter ${pick.size} ami${pick.size > 1 ? "s" : ""} et lancer` : "Lancer seul (tu inviteras ensuite)"; }
+$("#ajout").onclick = () => { const n = $("#pseudo").value.trim(); if (!n) return toast("Écris le pseudo d'un ami."); const k = "x" + A.length; A.push({ k, n, c: "#7a5c8f", on: 0, z: "" }); pick.add(k); $("#pseudo").value = ""; avant(); };
+// la séance : les amis arrivent un par un, la lecture est la même pour tous
+function chat(p, t, sys) { ["#chat", "#tchl"].forEach((q) => { const C = $(q); C.append(el("p", { className: sys ? "sys" : "" }, p ? el("b", { style: `color:${p.c}` }, p.n + " ") : null, t)); C.scrollTop = 1e6; }); }
+function qui() { const W = $("#who"); W.innerHTML = ""; [moi, ...venus].forEach((p) => W.append(av({ ...p, on: 1 }))); $("#t-who").textContent = `${venus.length + 1} dans la salle · télécommande : ${s.tele === "moi" ? "toi" : A.find((a) => a.k === s.tele).n}`;
+  const T = $("#tele"); T.innerHTML = ""; [moi, ...venus].forEach((p) => T.append(el("option", { value: p.k, selected: p.k === s.tele }, p.k === "moi" ? "Toi" : `Passer à ${p.n}`))); }
+$$(".ong button").forEach((b) => (b.onclick = () => { $$(".ong button").forEach((x) => x.classList.toggle("on", x === b)); $$(".onglets [data-p]").forEach((p) => (p.hidden = p.dataset.p !== b.dataset.o)); window.tic?.(620, .03); }));
+$("#rxb").onclick = () => { const R = $("#rx"); R.hidden = !R.hidden; $("#rxb").setAttribute("aria-expanded", String(!R.hidden)); $("#rxb").classList.toggle("on", !R.hidden); };
+$("#go").onclick = () => { setTimeout(() => $("#ecran")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); if (source === "yt" && !ytId) return toast("Colle d'abord un lien YouTube."); if (source === "fic" && !fichier) return toast("Choisis d'abord une vidéo."); $("#avant").hidden = true; $("#pendant").hidden = false; moi.z = "cinema"; const P = POSTERS[quoi];
+  const V = $("#vid"); V.hidden = source !== "fic"; $("#ytp").hidden = source !== "yt"; $("#img").style.backgroundImage = source === "vhs" ? `url(${P.img})` : "none";
+  if (source === "fic") { V.src = URL.createObjectURL(fichier); V.onloadedmetadata = () => { s.dur = Math.round(V.duration) || s.dur; maj(); }; }
+  if (source === "yt") $("#ytp").innerHTML = `<div><b>YouTube · ${ytId}</b><span>Dans la Station, le lecteur officiel de YouTube s'ouvre ici, synchronisé pour tout le monde. L'essai ne peut pas l'afficher.</span></div>`;
+  s.dur = source === "vhs" ? CAT[vsel].d : s.dur; $("#t-titre").textContent = source === "vhs" ? CAT[vsel].t : source === "yt" ? "Une vidéo YouTube" : fichier.name; venus = []; $("#chat").innerHTML = ""; chat(null, "La salle est ouverte. Les invitations sont parties.", 1); qui(); lieux();
+  [...pick].map((k) => A.find((a) => a.k === k)).forEach((a, i) => { if (!a.on) return setTimeout(() => chat(null, `${a.n} est hors ligne : il verra l'invitation plus tard.`, 1), 900 + i * 1500); setTimeout(() => { a.z = "cinema"; venus.push(a); chat(null, `${a.n} est arrivé${a.k === "lou" || a.k === "mila" ? "e" : ""}.`, 1); qui(); lieux(); tic(880, 0.05); }, 1200 + i * 1600); });
+  $("#pendant").scrollIntoView({ behavior: "smooth", block: "start" }); };
+$("#pp").onclick = () => { if (s.tele !== "moi") return toast("C'est quelqu'un d'autre qui a la télécommande."); s.play = !s.play; if (source === "fic") { const V = $("#vid"); s.play ? V.play().catch(() => {}) : V.pause(); } $("#pp").textContent = s.play ? "❚❚" : "▶"; $("#pz").hidden = s.play; $("#pz").textContent = "Pause pour tout le monde"; chat(moi, s.play ? "a lancé la lecture pour tout le monde" : "a mis en pause", 1); };
+$("#tr").onclick = (e) => { if (s.tele !== "moi") return toast("C'est quelqu'un d'autre qui a la télécommande."); const r = e.currentTarget.getBoundingClientRect(); s.t = (e.clientX - r.left) / r.width * s.dur; if (source === "fic") $("#vid").currentTime = s.t; chat(moi, `est passé à ${ts(s.t)} : tout le monde suit`, 1); maj(); };
+$("#tele").onchange = (e) => { s.tele = e.target.value; const p = A.find((a) => a.k === s.tele); chat(null, p ? `${p.n} a la télécommande.` : "Tu reprends la télécommande.", 1); qui(); };
+$("#fin").onclick = () => { s.play = false; s.t = 0; s.tele = "moi"; $("#pp").textContent = "▶"; $("#pz").hidden = false; $("#pz").textContent = "En attente de lecture"; venus.forEach((a) => (a.z = "salon")); venus = []; moi.z = "entree"; $("#pendant").hidden = true; $("#avant").hidden = false; avant(); lieux(); toast("Séance terminée. Merci d'être venus."); };
+const EMO = ["🔥", "😂", "😭", "😱", "👏", "❤️", "🍿", "✨", "🤯", "😍", "💀", "🫶", "🎉", "👀", "🙏", "🥹", "🤣", "😮", "🥶", "😤", "💔", "🙌", "👑", "⚡", "🎬", "💯", "😴", "🫣"];
+function flotte(p, e) { const f = el("div", { className: "fl", style: `left:${15 + Math.random() * 70}%` }, el("b", {}, e), el("small", {}, p.n)); $("#ecran").append(f); setTimeout(() => f.remove(), 2900); }
+EMO.forEach((e) => ["#rx", "#rx2"].forEach((q) => $(q).append(el("button", { "aria-label": "Réagir " + e, on: { click: () => flotte(moi, e) } }, e))));
+let nb = false; try { nb = localStorage.getItem("nx-emo-nb") === "1"; } catch (_) { /* rien */ }
+const majNb = () => { ["#rx", "#rx2"].forEach((q) => $(q).classList.toggle("nb", nb)); $("#ecran").classList.toggle("nb", nb); $("#emo-c").textContent = nb ? "Noir et blanc" : "En couleur"; };
+$("#rx").append(el("div", { className: "emo-sw", style: "grid-column:1/-1;margin-top:6px" }, "Mes emojis :", el("button", { className: "btn ghost sm", id: "emo-c", on: { click: () => { nb = !nb; try { localStorage.setItem("nx-emo-nb", nb ? "1" : "0"); } catch (_) { /* rien */ } majNb(); } } }, "En couleur"), el("span", {}, "(chacun choisit pour soi)")));
+$("#cf").addEventListener("submit", (e) => { e.preventDefault(); const t = $("#ci").value.trim(); if (!t) return; chat(moi, t); $("#ci").value = ""; if (venus.length && Math.random() < 0.7) setTimeout(() => chat(venus[0], ["Grave !", "Trop bien cette scène", "Attends, remets en arrière"][Math.floor(Math.random() * 3)]), 1400); });
+function maj() { $("#tri").style.width = s.t / s.dur * 100 + "%"; $("#tm").textContent = `${ts(s.t)} / ${ts(s.dur)}`; }
+setInterval(() => { if (s.play) { s.t = source === "fic" ? Math.round($("#vid").currentTime) : Math.min(s.dur, s.t + 1); if (venus.length && Math.random() < 0.25) flotte(venus[Math.floor(Math.random() * venus.length)], EMO[Math.floor(Math.random() * 8)]); } maj(); }, 1000);
+// où sont les amis : une liste, plus lisible qu'un plan
+function lieux() { const L = $("#lieux"); L.innerHTML = ""; Z.forEach(([k, n, d]) => { const ici = [...(moi.z === k ? [moi] : []), ...A.filter((a) => a.on && a.z === k)];
+  L.append(el("div", { className: "lieu" }, el("div", { className: "nm" }, el("b", {}, n), el("small", {}, d)), el("div", { className: "avs" }, ici.map((p) => av({ ...p, on: 1 }))), moi.z === k ? el("span", { className: "tag" }, "Tu es ici") : el("button", { className: "btn ghost sm", on: { click: () => { if (k === "cinema") return $("#go").click(); moi.z = k; lieux(); toast(`Tu rejoins ${n.toLowerCase()}.`); } } }, ici.length ? "Rejoindre" : "Y aller"))); }); }
+// le vote : la prochaine vidéo, ou une question pour trancher un débat
+let vote = null;
+function voteVue() { const Z = $("#votez"); Z.innerHTML = ""; if (!vote) return; const tot = vote.o.reduce((a, o) => a + o.v, 0) || 1, fini = vote.t <= 0;
+  Z.append(el("div", { className: "vote" }, el("div", { className: "row", style: "justify-content:space-between" }, el("h4", {}, vote.q), el("span", { className: "tps" }, fini ? "Terminé" : `${vote.t} s`)), ...vote.o.map((o, i) => el("button", { className: "op" + (vote.mien === i ? " mine" : ""), disabled: fini, on: { click: () => { if (vote.mien != null) vote.o[vote.mien].v--; vote.mien = i; o.v++; voteVue(); } } }, el("i", { style: `width:${o.v / tot * 100}%` }), el("span", {}, o.t), el("b", {}, Math.round(o.v / tot * 100) + " %"))))); }
+$("#vgo").onclick = () => { const o = el("div", { className: "dlgv" }); let type = "video"; const box = el("div", { className: "box glass" }); o.append(box); document.body.append(o);
+  const dess = () => { box.innerHTML = ""; box.append(el("div", { className: "row", style: "justify-content:space-between" }, el("h3", { style: "margin:0" }, "Lancer un vote"), el("button", { className: "btn ghost sm", on: { click: () => o.remove() } }, "Fermer")),
+    el("div", { className: "seg glass" }, ...[["video", "La prochaine vidéo"], ["q", "Une question"]].map(([k, l]) => el("button", { className: type === k ? "on" : "", on: { click: () => { type = k; dess(); } } }, l))));
+    if (type === "video") { const ch = new Set(); const q = el("input", { className: "in", type: "search", placeholder: "Chercher une cassette…" }), L = el("div", { style: "display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto" });
+      const liste = () => { L.innerHTML = ""; CAT.filter((c) => c.t.toLowerCase().includes(q.value.toLowerCase())).forEach((c) => L.append(el("label", { className: "sw" }, el("input", { type: "checkbox", checked: ch.has(c.t), on: { change: (e) => { e.target.checked ? ch.add(c.t) : ch.delete(c.t); } } }), c.t))); }; q.oninput = liste; liste();
+      box.append(el("p", { className: "muted small", style: "margin:0" }, "Coche 2 à 4 cassettes : la gagnante se lance à la fin du vote."), q, L, el("button", { className: "btn", on: { click: () => { if (ch.size < 2) return toast("Coche au moins deux cassettes."); vote = { q: "Qu'est-ce qu'on regarde ensuite ?", o: [...ch].slice(0, 4).map((t) => ({ t, v: 0 })), t: 30, video: true }; o.remove(); go(); } } }, "Lancer le vote (30 s)")); }
+    else { const qq = el("input", { className: "in", placeholder: "La question (ex. : le frère est-il vivant ?)" }), os = [el("input", { className: "in", placeholder: "Réponse 1", value: "Oui" }), el("input", { className: "in", placeholder: "Réponse 2", value: "Non" })], L = el("div", { style: "display:flex;flex-direction:column;gap:6px" }, ...os);
+      box.append(qq, L, el("button", { className: "btn ghost sm", style: "align-self:flex-start", on: { click: () => { if (os.length < 4) { const i = el("input", { className: "in", placeholder: "Réponse " + (os.length + 1) }); os.push(i); L.append(i); } } } }, "+ Une réponse"), el("button", { className: "btn", on: { click: () => { const r = os.map((x) => x.value.trim()).filter(Boolean); if (!qq.value.trim() || r.length < 2) return toast("Une question et deux réponses."); vote = { q: qq.value.trim(), o: r.map((t) => ({ t, v: 0 })), t: 30 }; o.remove(); go(); } } }, "Lancer le vote (30 s)")); } };
+  const go = () => { chat(moi, `a lancé un vote : « ${vote.q} »`, 1); window.ding?.(); voteVue(); const T = setInterval(() => { if (!vote) return clearInterval(T); vote.t--; if (venus.length && Math.random() < 0.5) vote.o[Math.floor(Math.random() * vote.o.length)].v++; voteVue();
+    if (vote.t <= 0) { clearInterval(T); const g = vote.o.slice().sort((a, b) => b.v - a.v)[0]; chat(null, `Le vote est fini : « ${g.t} » l'emporte.`, 1); if (vote.video) { const c = CAT.find((x) => x.t === g.t); vsel = CAT.indexOf(c); quoi = c.i; $("#img").style.backgroundImage = `url(${POSTERS[c.i].img})`; $("#t-titre").textContent = c.t; s.t = 0; s.dur = c.d; maj(); chat(null, `On passe à « ${c.t} ».`, 1); } setTimeout(() => { vote = null; voteVue(); }, 6000); } }, 1000); };
+  dess(); };
+// le vocal : comme un salon vocal de Discord (simulé ici : le navigateur interdit le micro dans l'essai)
+let voc = null;
+function vocVue() { const Z = $("#vocz"); Z.innerHTML = ""; $("#vocgo").textContent = voc ? "Quitter le vocal" : "Rejoindre le vocal"; if (!voc) return;
+  Z.append(el("div", { className: "voc" }, el("div", { className: "row", style: "justify-content:space-between" }, el("b", {}, "Le vocal de la salle"), el("small", { className: "muted" }, `${voc.ppl.length} connectés`)),
+    el("div", { className: "ppl" }, ...voc.ppl.map((p) => el("div", { className: "pp" + (voc.parle === p.k ? " parle" : "") + (p.k === "moi" && voc.muet ? " muet" : "") }, av({ ...p, on: 1 }), p.n))),
+    el("div", { className: "row", style: "gap:6px" }, el("button", { className: "btn ghost sm", on: { click: () => { voc.muet = !voc.muet; vocVue(); } } }, voc.muet ? "Rallumer mon micro" : "Couper mon micro"), el("button", { className: "btn ghost sm", on: { click: () => { voc.sourd = !voc.sourd; toast(voc.sourd ? "Tu n'entends plus le vocal (le film continue)." : "Tu entends de nouveau le vocal."); } } }, "Ne plus entendre"), el("label", { className: "f", style: "min-width:140px" }, el("input", { type: "range", min: 0, max: 1, step: 0.05, value: 0.7, "aria-label": "Volume du vocal" }))),
+    el("p", { className: "muted small", style: "margin:8px 0 0" }, "Le film baisse tout seul quand quelqu'un parle. Dans l'essai, les voix sont simulées : le navigateur interdit le micro ici."))); }
+$("#vocgo").onclick = () => { if (voc) { clearInterval(voc.T); voc = null; vocVue(); chat(moi, "a quitté le vocal", 1); return; } voc = { ppl: [moi, ...venus.slice(0, 4)], muet: false, parle: null }; voc.T = setInterval(() => { voc.ppl = [moi, ...venus.slice(0, 4)]; voc.parle = Math.random() < 0.6 && venus.length ? venus[Math.floor(Math.random() * venus.length)].k : null; vocVue(); }, 1400); chat(moi, "a rejoint le vocal", 1); window.tic?.(880, 0.05); vocVue(); };
+vtheque(); avant(); lieux(); maj(); majNb();
+})();
+</script>
+<script>aide("La salle de cinéma, en trois gestes", ["Choisis la cassette (cherche par son nom), un lien YouTube ou un fichier.", "Coche les amis à inviter, ou envoie un lien.", "Lance : réagis, lance un vote pour la suite, rejoins le vocal."]);</script>

@@ -47,7 +47,38 @@
   const visage = (qui, h = "neutre") => `/portraits/equipe/${qui}/${h}.png`;
   // ce qu'un artefact signale à la Station (une création, un geste) : la Station décide
   const dire = (msg) => { try { PW && PW.postMessage({ nx: "module", ...msg }, location.origin); } catch (_) { /* rien */ } };
-  window.NXPONT = { dansStation, mode, charger, garder, visage, dire, api: API };
+  // ---- la mémoire d'un artefact (les modules du Shop) : lue une fois au démarrage, gardée sur le serveur ----
+  const CFG = window.NX_MODULE || null; let MEM = null;
+  if (CFG && API) { try { const x = new XMLHttpRequest(); x.open("GET", `${API}/atelier/modules-data/${CFG.id}`, false); const h = tok(); if (h.Authorization) x.setRequestHeader("Authorization", h.Authorization); x.send(); if (x.status === 200) MEM = (JSON.parse(x.responseText) || {}).data || null; } catch (_) { MEM = null; } }
+  MEM = MEM && typeof MEM === "object" ? MEM : {}; MEM.ls = MEM.ls || {}; MEM.etat = MEM.etat || null;
+  let tM = 0; const sauve = () => { if (!CFG || !API) return; clearTimeout(tM); tM = setTimeout(() => { const body = JSON.stringify({ data: MEM }); if (body.length > 290000) { try { window.toast?.("C'est trop lourd pour être gardé : retire une grande image."); } catch (_) { /* rien */ } return; } fetch(`${API}/atelier/modules-data/${CFG.id}`, { method: "PUT", headers: { ...tok(), "Content-Type": "application/json" }, body }).catch(() => {}); }, 800); };
+  // les clés du stockage local que l'artefact utilise pour ses données : elles vont sur le serveur, pas dans le navigateur
+  if (CFG && API && Array.isArray(CFG.cles) && CFG.cles.length) {
+    const P = Storage.prototype, og = P.getItem, os = P.setItem, orm = P.removeItem; const a = (k) => typeof k === "string" && CFG.cles.some((c) => k.startsWith(c));
+    P.getItem = function (k) { if (this === window.localStorage && a(k)) return Object.prototype.hasOwnProperty.call(MEM.ls, k) ? MEM.ls[k] : null; return og.call(this, k); };
+    P.setItem = function (k, v) { if (this === window.localStorage && a(k)) { MEM.ls[k] = String(v); sauve(); return; } return os.call(this, k, v); };
+    P.removeItem = function (k) { if (this === window.localStorage && a(k)) { delete MEM.ls[k]; sauve(); return; } return orm.call(this, k); };
+  }
+  // l'état de l'artefact (ses listes, ses réglages) : relu, puis gardé à chaque changement
+  const enc = (o) => JSON.stringify(o, function (k, v) { const x = this[k]; if (x instanceof Date) return { __d: x.toISOString() }; if (x instanceof Set) return { __s: [...x] }; if (x instanceof Map) return { __m: [...x] }; return v; });
+  const dec = (t) => JSON.parse(t, (k, v) => (v && typeof v === "object" ? ("__d" in v ? new Date(v.__d) : "__s" in v ? new Set(v.__s) : "__m" in v ? new Map(v.__m) : v) : v));
+  function etat(id, o) {
+    if (!dansStation || !CFG) return;
+    try { if (MEM.etat) { const d = dec(MEM.etat); const objs = o.objets ? o.objets() : {};
+        Object.entries(d.objets || {}).forEach(([k, v]) => { const t = objs[k]; if (!t) return; if (Array.isArray(t) && Array.isArray(v)) t.splice(0, t.length, ...v); else if (t instanceof Set && v instanceof Set) { t.clear(); v.forEach((x) => t.add(x)); } else if (t && typeof t === "object" && v && typeof v === "object") { Object.keys(t).forEach((x) => delete t[x]); Object.assign(t, v); } });
+        if (o.lets && d.lets) o.lets.set(d.lets); o.rendre && o.rendre(); } } catch (_) { /* un état illisible : on garde l'artefact tel quel */ }
+    const snap = () => enc({ objets: o.objets ? o.objets() : {}, lets: o.lets ? o.lets.get() : {} });
+    let last = snap(); setInterval(() => { let n; try { n = snap(); } catch (_) { return; } if (n !== last) { last = n; MEM.etat = n; sauve(); } }, 1500);
+  }
+  // les œuvres de la Station (pour les affiches des artefacts) ; sinon des affiches neutres
+  let OEV = null;
+  function oeuvres() {
+    if (OEV) return OEV; let L = [];
+    if (API) { try { const x = new XMLHttpRequest(); x.open("GET", `${API}/creations`, false); x.send(); if (x.status === 200) L = (JSON.parse(x.responseText) || []).filter((c) => c && c.has_poster).slice(0, 12).map((c) => ({ id: c.id, t: c.title || "", tag: c.tagline || "", type: c.category || "", img: `${API}/creations/${c.id}/poster?w=480` })); } catch (_) { L = []; } }
+    if (!L.length) L = [["Ton œuvre", "#b3262b"], ["Ta prochaine", "#2b4fa8"], ["Un carnet", "#c0622b"], ["Une série", "#0f7f86"]].map(([t, c], i) => ({ id: "n" + i, t, tag: "", type: "", img: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${c}'/><stop offset='1' stop-color='#0a0a0c'/></linearGradient></defs><rect width='200' height='300' fill='url(#g)'/><text x='16' y='260' font-family='Arial' font-weight='700' font-size='20' fill='#f3e9d6'>${t}</text></svg>`) }));
+    while (L.length < 4) L = L.concat(L); OEV = L; return L;
+  }
+  window.NXPONT = { dansStation, mode, charger, garder, visage, dire, api: API, etat, oeuvres };
   // dans la Station : pas de chrome d'essai (sélecteur de thème, décor, son, l'Équipe d'essai : la vraie Équipe est dans la Station)
   if (dansStation) {
     const css = document.createElement("style");

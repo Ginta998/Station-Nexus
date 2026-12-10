@@ -1,6 +1,24 @@
 {
- "version": "1.14.0",
+ "version": "1.15.0",
  "patches": [
+  {
+   "v": "1.15.0",
+   "date": "2026-12-10",
+   "title": "Tous les artefacts dans la Station",
+   "groups": {
+    "Nouveau": [
+     "Onze artefacts de plus s'installent depuis le Nexus Shop : Commandes et services, Stand, Sorties, Dossier de presse, Kit de promotion, Candidatures, Podcasts, Galerie, Avant / après, Gribouille du jour, Détente à plusieurs. Ils vivent dans l'Atelier, prennent le thème de la Station sans fond à eux, utilisent tes vraies œuvres, et gardent ce que tu changes (toi seul le vois). À la première ouverture, des exemples montrent comment ça marche.",
+     "L'Atelier les range par familles : Boutique (Commandes, Stand, Sorties), Faire connaître (Presse, Kit, Podcasts), Images (Galerie, Avant / après, Gribouille) ; Candidatures rejoint Comptes, Détente à plusieurs rejoint le Salon. Rei annonce chacun à l'installation.",
+     "Tour › Vision › Les cinématiques : toutes les cinématiques (moments, incursions, public), à revoir quand tu veux. Sans rien de privé : les sons sont fabriqués, les affiches sont celles de ta Station."
+    ],
+    "Changé": [
+     "Ce que voit le public de ces artefacts, sur la Station, arrive dans une prochaine version : chaque fiche le dit."
+    ],
+    "Sécurité": [
+     "Les artefacts gardent leurs données dans leur boîte (300 ko, le créateur seul) ; aucune police, aucun son, aucune image privée dans les pages des artefacts ni des cinématiques. Passe d'attaque relancée."
+    ]
+   }
+  },
   {
    "v": "1.14.0",
    "date": "2026-12-10",

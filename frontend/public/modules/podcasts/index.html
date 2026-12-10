@@ -1,0 +1,537 @@
+<title>Podcasts · Station Nexus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Base des essais v2 : les artefacts vivent dans la Station, ils prennent SON thème.
+   Sept thèmes réels de la Station (couleurs et polices de lib/themeStore.js), un décor dessiné au CSS derrière, des panneaux en verre. */
+:root{--r:10px;--blur:12px}
+:root,[data-th="neon"]{--bg:#04060d;--bg2:#070b15;--acc:#3f86ff;--acc2:#4fd6ff;--ink:#eaf1ff;--ink2:#a9b6ca;--hair:rgba(170,195,235,.16);--glass:rgba(7,11,21,.78);--glass2:rgba(10,17,32,.88);--fd:"Chakra Petch",sans-serif;--fb:"Rajdhani",sans-serif;--r:6px;--sky:linear-gradient(180deg,#04060d 0%,#0b1838 55%,#173a7a 100%);--glow:0 0 22px rgba(79,214,255,.35);--on:#fff;color-scheme:dark}
+[data-th="lanterne"]{--bg:#17110d;--bg2:#231a13;--acc:#e2a45c;--acc2:#c9775b;--ink:#f3e6d2;--ink2:#cdb89d;--hair:rgba(243,230,210,.12);--glass:rgba(35,26,19,.8);--glass2:rgba(42,31,22,.9);--fd:"Cormorant Garamond",serif;--fb:"Manrope",sans-serif;--r:10px;--sky:radial-gradient(ellipse at 18% 85%,rgba(255,182,108,.35),transparent 55%),linear-gradient(180deg,#110b08,#291a11 60%,#5b3722);--glow:0 0 26px rgba(226,164,92,.35);--on:#1b120b;color-scheme:dark}
+[data-th="large"]{--bg:#eaf1f4;--bg2:#fbf8f1;--acc:#cf4f36;--acc2:#2f7fa8;--ink:#1f2a33;--ink2:#4a5863;--hair:rgba(31,42,51,.14);--glass:rgba(251,248,241,.86);--glass2:rgba(255,255,255,.94);--fd:"Fraunces",serif;--fb:"Inter",sans-serif;--r:14px;--sky:linear-gradient(180deg,#bfe3f2 0%,#e8f4f6 45%,#f6ead2 100%);--glow:0 10px 30px rgba(47,127,168,.18);--on:#fff;color-scheme:light}
+[data-th="akatsuki"]{--bg:#08070a;--bg2:#120f14;--acc:#c0302f;--acc2:#d7c3a0;--ink:#ece4dc;--ink2:#b8aca4;--hair:rgba(192,48,47,.22);--glass:rgba(18,15,20,.82);--glass2:rgba(24,18,22,.9);--fd:"Cinzel",serif;--fb:"Manrope",sans-serif;--r:4px;--sky:radial-gradient(circle at 78% 22%,rgba(220,60,50,.55) 0 5%,rgba(192,48,47,.18) 6%,transparent 26%),linear-gradient(180deg,#08070a,#1a0d10 60%,#2b1014);--glow:0 0 24px rgba(192,48,47,.35);--on:#fff;color-scheme:dark}
+[data-th="cozy"]{--bg:#fbefdc;--bg2:#fff8ea;--acc:#d9785a;--acc2:#5fae9a;--ink:#4a2f24;--ink2:#74563f;--hair:rgba(122,72,52,.22);--glass:rgba(255,248,234,.88);--glass2:rgba(255,252,244,.96);--fd:"Fredoka",sans-serif;--fb:"Nunito",sans-serif;--r:18px;--sky:linear-gradient(180deg,#f7d9b8,#fbefdc 50%,#e8f0dc);--glow:0 10px 26px rgba(217,120,90,.22);--on:#fff;color-scheme:light}
+[data-th="holo"]{--bg:#020b0c;--bg2:#051a1b;--acc:#2ff0c8;--acc2:#7fd8ff;--ink:#dffcf6;--ink2:#a2cdc6;--hair:rgba(47,240,200,.22);--glass:rgba(5,26,27,.8);--glass2:rgba(5,30,30,.9);--fd:"Orbitron",sans-serif;--fb:"Rajdhani",sans-serif;--r:2px;--sky:radial-gradient(ellipse at 50% 120%,rgba(47,240,200,.25),transparent 60%),linear-gradient(180deg,#020b0c,#04191a);--glow:0 0 22px rgba(47,240,200,.4);--on:#022;color-scheme:dark}
+[data-th="hotaru"]{--bg:#030906;--bg2:#07140d;--acc:#3ddc84;--acc2:#a6f4c5;--ink:#e8fff1;--ink2:#a9c6b6;--hair:rgba(166,244,197,.16);--glass:rgba(7,20,13,.8);--glass2:rgba(9,26,17,.9);--fd:"Marcellus",serif;--fb:"Manrope",sans-serif;--r:14px;--sky:radial-gradient(ellipse at 50% 110%,rgba(61,220,132,.18),transparent 60%),linear-gradient(180deg,#020604,#07140d 60%,#0d2418);--glow:0 0 24px rgba(61,220,132,.35);--on:#03140a;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.55 var(--fb);background:var(--bg);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 90px;transition:background .5s}
+#scene{position:fixed;inset:0;z-index:-1;background:var(--sky);overflow:hidden;transition:background .6s}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%}
+#scene::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.35));pointer-events:none}
+[data-th="large"] #scene::after,[data-th="cozy"] #scene::after{background:none}
+.wrap{max-width:1120px;margin:0 auto}
+.glass{background:var(--glass);backdrop-filter:blur(var(--blur)) saturate(1.2);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.2);border:1px solid var(--hair);border-radius:var(--r)}
+.panel{background:var(--glass2);border:1px solid var(--hair);border-radius:var(--r);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+.k{font:600 12px/1.3 var(--fb);letter-spacing:.28em;text-transform:uppercase;color:var(--acc2);margin:0}
+h1,h2,h3{font-family:var(--fd);font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6.4vw,64px);line-height:1;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--acc);text-shadow:var(--glow)}
+h2{font-size:clamp(20px,3vw,28px);line-height:1.15}
+h3{font-size:19px;line-height:1.25}
+p{margin:0}
+.muted{color:var(--ink2)}
+.small{font-size:14.5px}
+.hero{padding:42px 0 26px;display:flex;flex-direction:column;gap:12px}
+.hero .lead{max-width:62ch;color:var(--ink2);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:var(--r);background:var(--acc);color:var(--on);border:0;font:700 15px var(--fb);letter-spacing:.02em;cursor:pointer;box-shadow:var(--glow);transition:transform .15s,filter .15s;text-decoration:none}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair);box-shadow:none}
+.btn.sm{padding:8px 12px;font-size:13.5px}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--hair);background:transparent;color:var(--ink);font:600 14px var(--fb);cursor:pointer}
+.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.seg{display:inline-flex;padding:4px;border-radius:calc(var(--r) + 4px);gap:4px}
+.seg button{padding:10px 16px;border:0;border-radius:var(--r);background:none;color:var(--ink2);font:700 14.5px var(--fb);cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--on);box-shadow:var(--glow)}
+label.f{display:flex;flex-direction:column;gap:6px;font:600 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.in{width:100%;padding:12px 13px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--ink);font:500 16px var(--fb);text-transform:none;letter-spacing:0}
+textarea.in{min-height:110px;resize:vertical;line-height:1.5}
+.in:focus,.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:700 11.5px var(--fb);letter-spacing:.08em;text-transform:uppercase;background:color-mix(in srgb,var(--c,var(--acc)) 18%,transparent);color:var(--c,var(--acc));border:1px solid color-mix(in srgb,var(--c,var(--acc)) 40%,transparent)}
+.big{font:600 clamp(28px,4.4vw,42px)/1 var(--fd)}
+.stat small{display:block;font:600 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.note{padding:14px 16px;border-radius:var(--r);border:1px dashed var(--hair);color:var(--ink2);font-size:14.5px}
+.note b{color:var(--ink)}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.foot b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:12px 18px;border-radius:var(--r);background:var(--ink);color:var(--bg);font:600 14.5px var(--fb);z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 32px)}
+.essai{font:700 11px var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--ink2)}
+/* le sélecteur de thème : pour voir que l'artefact suit la Station */
+#thsw{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:999px;max-width:calc(100vw - 28px);overflow-x:auto}
+#thsw span{font:700 10.5px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);padding:0 6px;white-space:nowrap}
+#thsw button{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid transparent;cursor:pointer;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50%)}
+#thsw button.on{border-color:var(--ink);transform:scale(1.08)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v3 : lisibilité et confort */
+.muted,.small{font-weight:500}
+[data-th="neon"] body,[data-th="holo"] body{font-weight:600}
+.k{font-size:12.5px}
+.btn{min-height:44px}.btn.sm{min-height:36px}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+input[type=range]{accent-color:var(--acc);width:100%}
+#thsw{padding:5px 6px;gap:4px}#thsw button{width:24px;height:24px}#thsw span{display:none}
+#thsw .snd{width:30px;height:30px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--ink);font:700 12px var(--fb);cursor:pointer;display:grid;place-items:center}
+#thsw:hover span,#thsw:focus-within span{display:inline}
+#haut{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;padding:10px 14px;border-radius:999px;font:700 13px var(--fb);color:var(--ink);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+#haut.on{opacity:1;pointer-events:auto}
+.voix{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.voix .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--fd);background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.voix b{display:block;font:700 13px var(--fb);letter-spacing:.06em;color:var(--acc2)}
+.voix p{font-size:15.5px}
+
+/* sur téléphone, le sélecteur se replie : une seule pastille, qui s'ouvre au toucher, pour ne jamais cacher un bouton */
+@media (max-width:700px){#thsw:not(.open) button[data-k]:not(.on){display:none}#thsw:not(.open)>span{display:none}#thsw{opacity:.85}}
+
+/* v5 : le mode lisible (texte plus grand, plus de contraste, aucun décor qui bouge) */
+html.lisible{font-size:118%}
+html.lisible body{font-size:18px;line-height:1.6}
+html.lisible .k,html.lisible small,html.lisible .small,html.lisible .muted{font-size:max(14px,.9em)!important;letter-spacing:.04em}
+html.lisible #scene,html.lisible .cosmic{display:none!important}
+html.lisible *{animation-duration:0s!important;transition-duration:0s!important}
+html.lisible .muted,html.lisible small{color:var(--ink)!important;opacity:.85}
+html.lisible .btn,html.lisible button{min-height:44px}
+.snd.aa{font:800 13px var(--fb)}.snd.aa.on{background:var(--acc);color:var(--on)}
+/* le glossaire au toucher */
+.gl{border-bottom:1.5px dotted var(--acc2);cursor:help}
+.glb{position:absolute;z-index:120;max-width:min(320px,calc(100vw - 20px));padding:10px 12px;border-radius:var(--r);border:1px solid var(--acc2);background:var(--glass2);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.4);font:500 14.5px/1.45 var(--fb);color:var(--ink)}
+.glb b{display:block;color:var(--acc2);margin-bottom:2px}
+/* l'aide en trois étapes */
+.aide{padding:14px 16px;margin:0 0 16px;border-left:4px solid var(--acc)}
+.aide-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aide ol{margin:8px 0 0;padding-left:22px;display:grid;gap:4px;font-size:15.5px}
+/* plus jamais de texte minuscule */
+.k{font-size:max(12px,.78rem)}
+
+/* v11 : les boutons flottants du bas ne cachent plus la fin de la page */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+
+/* mode économe (vieux téléphones) : pas de flou de verre, des ombres simples, des animations courtes */
+.nx-lite *,.nx-lite *::before,.nx-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.nx-lite .glass{background:var(--glass2)!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* la performance : la bulle de Rei ou d'Inès, et le petit menu */
+.perfb{background:var(--bg)!important;position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;width:min(420px,calc(100vw - 24px));display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:14px;border-radius:var(--r);border:1px solid var(--acc);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.perfb img{width:56px;height:56px;image-rendering:pixelated;border-radius:6px;background:color-mix(in srgb,var(--acc) 20%,transparent)}.perfb b{color:var(--acc);font:700 13px var(--fb);letter-spacing:.14em;text-transform:uppercase}.perfb p{margin:4px 0 10px;font:500 15px/1.4 var(--fb);color:var(--ink)}
+.perfb .row{display:flex;gap:8px;flex-wrap:wrap}.perfb button{padding:9px 12px;border-radius:8px;border:1px solid var(--hair);background:none;color:var(--ink);font:700 14px var(--fb);cursor:pointer}.perfb .oui{background:var(--acc);color:var(--on);border-color:transparent}
+.perfm{background:var(--bg)!important;position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:96;width:min(300px,calc(100vw - 28px));padding:10px;border-radius:var(--r);display:flex;flex-direction:column;gap:4px;border:1px solid var(--hair)}
+.perfm>b{font:700 11px var(--fb);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);padding:4px 6px}
+.perfm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;text-align:left}.perfm button span{font:700 15px var(--fb)}.perfm button small{font:500 12.5px var(--fb);color:var(--ink2)}.perfm button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.perfbtn{display:grid!important;place-items:center}
+[data-perf="performance"] .glass{backdrop-filter:blur(var(--blur)) saturate(1.2)}
+
+/* le grain Nexus : un grain argentique fixe, des crochets aux coins des panneaux, des étiquettes techniques */
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-th="large"] body::after,[data-th="cozy"] body::after{mix-blend-mode:multiply;opacity:.14}
+.panel,.glass.pad,section.glass{--cr:color-mix(in srgb,var(--acc) 85%,transparent);background-image:linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr));background-size:28px 3px,3px 28px,28px 3px,3px 28px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.wrap>.top .k::before,.top>.k::before{content:"//\00a0";color:var(--acc);letter-spacing:0}
+h1 em{font-style:normal;color:var(--acc)}
+.nx-lite body::after{display:none}
+.panel,.glass.pad,section.glass{position:relative}
+.panel::before,.glass.pad::before,section.glass::before{content:"";position:absolute;right:14px;top:-1px;width:56px;height:4px;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 10px);opacity:.8;pointer-events:none}
+h1{letter-spacing:-.01em}.k{letter-spacing:.22em}
+
+/* la bulle de Rei, à la place des encarts d'aide */
+.reib{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:94;width:min(440px,calc(100vw - 24px));display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--acc);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:0 20px 40px rgba(0,0,0,.5);animation:reibIn .35s cubic-bezier(.2,.9,.3,1.2) both}
+.reib.part{animation:reibOut .25s ease forwards}@keyframes reibIn{from{opacity:0;transform:translate(-50%,24px)}}@keyframes reibOut{to{opacity:0;transform:translate(-50%,24px)}}
+.reib img{width:64px;height:64px;image-rendering:pixelated;background:color-mix(in srgb,var(--acc) 18%,transparent);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.reib .rh{display:flex;align-items:center;gap:8px}.reib .rh b{font:700 13px "Chakra Petch",var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}.reib .rh small{font:600 11px var(--fb);color:var(--ink2);letter-spacing:.1em}
+.reib .rx{margin-left:auto;width:28px;height:28px;border:0;background:none;color:var(--ink2);font-size:20px;cursor:pointer}
+.reib p{margin:4px 0 10px;font:500 15px/1.45 var(--fb);color:var(--ink)}.reib p strong{color:var(--ink)}
+.reib .rr{display:flex;gap:8px}.reib .rr button{padding:8px 14px;border:1px solid var(--hair);background:none;color:var(--ink);font:700 14px var(--fb);cursor:pointer}.reib .r1{background:var(--acc)!important;color:var(--on)!important;border-color:transparent!important}
+.voix .avi{width:52px;height:52px;border-radius:6px;image-rendering:pixelated;object-fit:cover;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+
+/* la passe Nexus : boutons découpés avec reflet, titres qui accrochent, entrées animées */
+.btn:not(.ghost){clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);position:relative;overflow:hidden;border-radius:0}
+.btn:not(.ghost)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .5s;pointer-events:none}
+.btn:not(.ghost):hover::after,.btn:not(.ghost):focus-visible::after{left:130%}
+.btn.ghost{border-radius:0;background-image:linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc));background-size:10px 2px,2px 10px,10px 2px,2px 10px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.seg button.on{clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);border-radius:0}
+.k::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;vertical-align:middle;background:var(--acc);transform:rotate(45deg) translateY(-1px)}
+.top>.k::before,.wrap>.top .k::before{display:none}
+h1 em{position:relative}
+:root:not([data-th="large"]):not([data-th="cozy"]) h1 em{animation:nxGlitch 7s steps(1) infinite}
+@keyframes nxGlitch{0%,93%,100%{text-shadow:var(--glow)}94%{text-shadow:-3px 0 0 rgba(255,40,90,.7),3px 0 0 var(--acc2)}95%{text-shadow:3px 0 0 rgba(255,40,90,.7),-3px 0 0 var(--acc2)}96%{text-shadow:none}}
+.nx-in{opacity:0;transform:translateY(14px)}.nx-in.vu{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.9,.3,1)}
+.nx-lite .nx-in,.lisible .nx-in{opacity:1!important;transform:none!important}
+.nx-lite h1 em{animation:none}
+
+/* Rei, toujours au même endroit */
+.reibtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:93;width:58px;height:58px;padding:0;border:2px solid var(--acc);background:var(--bg);cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.reibtn img{width:100%;height:100%;image-rendering:pixelated;display:block;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.reibtn .pt{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg);opacity:0}
+.reibtn.neuf .pt{opacity:1;animation:reiPt 1.4s ease-in-out infinite}@keyframes reiPt{50%{transform:scale(1.35)}}
+.reib{left:auto!important;right:max(12px,env(safe-area-inset-right,0px));transform:none!important;bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+@keyframes reibIn{from{opacity:0;transform:translateY(24px)}}@keyframes reibOut{to{opacity:0;transform:translateY(24px)}}
+.reib .rch{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}.reib .rch button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;border:1px solid var(--hair);background:none;color:var(--ink);text-align:left;cursor:pointer}.reib .rch button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.reib .rch b{font:700 14.5px var(--fb)}.reib .rch small{font:500 12.5px var(--fb);color:var(--ink2)}
+.reib .num{color:var(--ink2);font-size:12px}
+#haut{right:calc(84px + env(safe-area-inset-right,0px))!important}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:30px 0 16px}
+.pad{padding:20px}
+/* le studio : le lecteur */
+.studio{display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px;padding:24px;align-items:center;position:relative;overflow:hidden}
+@media (max-width:760px){.studio{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.onair{position:absolute;top:16px;right:18px;display:flex;align-items:center;gap:8px;font:700 12px var(--fb);letter-spacing:.24em;text-transform:uppercase;color:var(--ink2)}
+.onair i{width:12px;height:12px;border-radius:50%;background:#555}
+.studio.play .onair{color:#ff4d4d}.studio.play .onair i{background:#ff3b3b;box-shadow:0 0 14px #ff3b3b;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.4}}
+.cov{width:240px;aspect-ratio:1;border-radius:calc(var(--r) + 4px);box-shadow:0 24px 50px rgba(0,0,0,.45);display:grid;place-content:end start;padding:18px;color:#fff;position:relative;overflow:hidden;font:600 26px/1.05 var(--fd);text-align:left}
+.cov small{display:block;font:700 11px var(--fb);letter-spacing:.2em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+.cov.sm{width:100%;font-size:18px;padding:12px;border-radius:var(--r)}
+.cov.sm small{font-size:9.5px}
+.wave{width:100%;height:90px;display:block;cursor:pointer;margin:14px 0 4px}
+.tm{display:flex;justify-content:space-between;font:600 13px var(--fb);color:var(--ink2);font-variant-numeric:tabular-nums}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+@media (max-width:760px){.ctl{justify-content:center}}
+.pp{width:64px;height:64px;border-radius:50%;border:0;background:var(--acc);color:var(--on);font-size:24px;cursor:pointer;box-shadow:var(--glow)}
+.rnd{width:46px;height:46px;border-radius:50%;border:1px solid var(--hair);background:none;color:var(--ink);cursor:pointer;font:700 13px var(--fb)}
+.chap{display:flex;flex-direction:column;gap:4px;margin-top:14px;text-align:left;width:100%}
+.chap button{display:flex;gap:12px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:500 14.5px var(--fb);cursor:pointer;text-align:left}
+.chap button span{color:var(--ink2);font-variant-numeric:tabular-nums;min-width:44px}
+.chap button.on{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+/* les étagères */
+.shelf{margin-top:26px}
+.shelf .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.shelf .hd p{max-width:70ch}
+.row2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:14px}
+.card{background:none;border:0;padding:0;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.card b{display:block;margin-top:10px;font-size:15.5px}.card small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.card:hover .cov{transform:translateY(-3px)}.card .cov{transition:transform .2s}
+.lic{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 9px;border-radius:999px;font:700 11px var(--fb);letter-spacing:.06em;text-transform:uppercase;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.eps{display:flex;flex-direction:column;gap:8px}
+.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:var(--r);border:1px solid var(--hair);background:var(--glass2);cursor:pointer;color:var(--ink);text-align:left;font:inherit}
+.ep .pl{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.ep small{color:var(--ink2)}.ep.on{border-color:var(--acc);box-shadow:var(--glow)}
+.ep .pr{height:3px;border-radius:2px;background:var(--hair);margin-top:6px;overflow:hidden}.ep .pr i{display:block;height:100%;background:var(--acc)}
+/* la fiche droits */
+.sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:end center;backdrop-filter:blur(4px)}
+.sheet .box{width:min(640px,100%);max-height:86vh;overflow:auto;background:var(--bg2);border-radius:18px 18px 0 0;padding:24px max(20px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));border:1px solid var(--hair)}
+@media (min-width:760px){.sheet{place-items:center}.sheet .box{border-radius:18px}}
+.can{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px}
+.can li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.can li i{font-style:normal;width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800}
+.can li i.y{background:#3ddc84;color:#04220f}.can li i.n{background:#e5484d;color:#fff}.can li i.m{background:#d9785a;color:#1a1004}
+.sleep{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:640px){.row2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.row2 .cov{width:100%}.onair{position:static;justify-content:center;margin-bottom:10px}.cov{width:min(240px,70vw)}}
+
+.wl{position:relative;height:26px;margin-top:4px}
+.wl button{position:absolute;top:0;transform:translateX(-2px);max-width:22%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 6px;border-radius:999px;border:1px solid var(--hair);background:var(--glass2);color:var(--ink2);font:700 11.5px var(--fb);cursor:pointer}
+.wl button:hover{color:var(--ink);border-color:var(--acc)}
+@media (max-width:600px){.wl{display:none}}
+.minip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:61;width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:12px;padding:8px 10px}
+.minip .pp.sm{width:44px;height:44px;font-size:15px;flex:none}
+.minip .mt{flex:1;min-width:0}.minip b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.minip .mb{height:4px;border-radius:999px;background:var(--hair);margin-top:6px;overflow:hidden}.minip .mb i{display:block;height:100%;background:var(--acc)}
+.pub{margin-top:26px}.pub summary{cursor:pointer;list-style:none}
+.pubg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:14px}
+.set2{display:flex;flex-direction:column;gap:12px}
+
+button,.chap button,select{min-height:40px}
+.rf{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-radius:var(--r);border:1px dashed var(--hair)}
+.rss{margin-top:12px}.rss summary{cursor:pointer;font-weight:700;color:var(--acc2)}
+.cov span{position:absolute;left:8px;right:8px;bottom:8px;font:700 14px/1.15 var(--fd);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+/* v11 : les cassettes */
+.k7s{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:12px}
+.k7b{border:0;background:none;padding:0;color:var(--ink);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.k7b small{color:var(--ink2)}
+.k7{position:relative;display:block;aspect-ratio:1.58;border-radius:8px;background:linear-gradient(180deg,#2a2c31,#16171a);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px rgba(0,0,0,.45);transition:transform .2s}
+.k7b:hover .k7{transform:translateY(-3px) rotate(-1deg)}
+.k7::before{content:"";position:absolute;inset:6px;border-radius:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+.k7 .etq{position:absolute;left:8%;right:8%;top:8%;height:40%;border-radius:3px;background:var(--c) center/cover;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85);overflow:hidden}
+.k7 .etq::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.65))}
+.k7 .etq span{position:absolute;left:8px;right:8px;bottom:5px;z-index:1;font:800 11px/1.15 var(--fb);color:#fff;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 1px 3px #000}
+.k7 .fen{position:absolute;left:24%;right:24%;top:56%;height:24%;border-radius:20px;background:rgba(10,10,12,.85);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;padding:0 6%}
+.k7 .bob{width:26%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ddd 0 22%,#555 23% 30%,#1a1a1a 31% 60%,#3b2a20 61%);position:relative}
+.k7 .bob::after{content:"";position:absolute;inset:30%;background:conic-gradient(#ddd 0 10%,transparent 10% 33%,#ddd 33% 43%,transparent 43% 66%,#ddd 66% 76%,transparent 76%);border-radius:50%}
+.k7.tourne .bob{animation:bob 1.6s linear infinite}@keyframes bob{to{transform:rotate(360deg)}}
+.k7 .vis{position:absolute;left:38%;right:38%;bottom:4%;height:7%;border-radius:3px 3px 0 0;background:#0e0f11}
+@media (prefers-reduced-motion:reduce){.k7.tourne .bob{animation:none}}
+.colle{display:flex;gap:8px;margin-top:12px}.colle .in{flex:1;min-width:0}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.mod{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--hair);background:none;color:var(--ink);text-align:left;cursor:pointer}
+.mod:hover{border-color:var(--acc)}.mod small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}.mod .lic{grid-column:2;justify-self:start}
+.mi{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:800 13px var(--fb);color:#fff}.mi-rss{background:#2bb3c0}.mi-yt{background:#c0392b}.mi-arte{background:#d6405a}.mi-rf{background:#3b5bdb}
+.permis{display:grid;gap:8px;margin-top:10px}.permis div{display:grid;grid-template-columns:140px 110px minmax(0,1fr);gap:10px;align-items:start;padding:10px;border-radius:10px;border:1px solid var(--hair)}
+.permis p{margin:0;color:var(--ink2);font-size:14px}.permis .y{color:#3ddc84;font-weight:700}.permis .m{color:#f0a58a;font-weight:700}.permis .n{color:#ff7a8a;font-weight:700}
+@media (max-width:640px){.permis div{grid-template-columns:1fr 1fr}.permis p{grid-column:1/-1}}
+.ytr{display:flex;flex-direction:column;gap:6px}.ytl{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border-radius:10px;border:1px solid var(--hair)}
+.yth{width:64px;height:40px;border-radius:6px;display:grid;place-items:center;color:#fff}.ytl small{display:block;color:var(--ink2);font-size:12.5px}
+/* v13 : des pochettes sobres, comme de vraies pochettes de podcast */
+.k7s{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))!important;gap:14px!important}
+.k7b{display:flex!important;flex-direction:column;gap:6px;background:none!important;border:0!important;padding:0!important;text-align:left;color:var(--ink);cursor:pointer}
+.poch{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--c);box-shadow:0 10px 22px rgba(0,0,0,.35);transition:transform .2s;container-type:inline-size}
+.poch.img{background-size:cover;background-position:center 25%}
+.k7b:hover .poch{transform:translateY(-3px)}
+.poch .src{position:absolute;left:9%;top:9%;font:800 6.5cqw var(--fb);letter-spacing:.16em;color:rgba(255,255,255,.85)}
+.poch b{position:absolute;left:9%;right:9%;top:24%;font:900 12cqw/.95 "Archivo","Inter",sans-serif;color:#fff;letter-spacing:-.03em;text-wrap:balance}
+.poch .ondes{position:absolute;right:-22%;bottom:-22%;width:78%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.28) 0 2px,transparent 2px 11cqw);opacity:.7}
+.poch .eq{position:absolute;right:8px;top:8px;display:flex;gap:2px;align-items:flex-end;height:16px}.poch .eq i{width:4px;background:#fff;border-radius:1px;animation:eq .9s ease-in-out infinite alternate}.poch .eq i:nth-child(2){animation-delay:.2s}.poch .eq i:nth-child(3){animation-delay:.4s}@keyframes eq{from{height:4px}to{height:16px}}
+.k7{display:none}
+</style>
+<div class="wrap">
+  <div class="top">
+    <div><p class="k">Station · Écouter</p><h1 style="margin-top:8px">Les <em>podcasts</em></h1></div>
+    <span class="essai">Essai · aperçu sans le son</span>
+  </div>
+
+  <div class="studio panel" id="studio">
+    <div class="onair"><i></i>À l'antenne</div>
+    <div id="cov"></div>
+    <div style="width:100%;min-width:0">
+      <p class="k" id="p-show"></p>
+      <h2 id="p-title" style="margin-top:6px"></h2>
+      <canvas class="wave" id="wave" aria-label="Avancer dans l'épisode"></canvas><div class="wl" id="wl" aria-label="Les chapitres sur l'onde"></div>
+      <div class="tm"><span id="t-cur">0:00</span><span id="t-tot"></span></div>
+      <div class="ctl">
+        <button class="rnd" id="back" aria-label="Reculer de 15 secondes">−15</button>
+        <button class="pp" id="play" aria-label="Lecture">▶</button>
+        <button class="rnd" id="fwd" aria-label="Avancer de 30 secondes">+30</button>
+        <button class="rnd" id="spd" aria-label="Vitesse">1×</button>
+        <div class="sleep" id="sleep"></div>
+      </div>
+      <div class="chap" id="chap"></div>
+    </div>
+  </div>
+
+  <div id="shelves"></div>
+  <details class="panel pad pub" id="pub"><summary><h2 style="display:inline">Publier un épisode</h2> <span class="muted small">· pour l'artiste</span></summary>
+    <div class="pubg"><div class="set2"><label class="f">Titre<input class="in" id="u-t" value="Épisode 4 · Le chapitre du train"></label><label class="f">Le fichier audio<input class="in" type="file" accept="audio/*" id="u-f"></label><label class="f">Qui peut l'écouter<select class="in" id="u-a"><option>Tout le monde</option><option>Les soutiens d'abord (3 jours)</option><option>Les soutiens seulement</option></select></label></div>
+    <div class="set2"><label class="f">Les chapitres, un par ligne<textarea class="in" id="u-c" rows="5">00:00 Bonjour
+04:30 Le storyboard du train
+12:10 Ce que j'ai coupé
+21:45 Vos questions</textarea></label><div class="chap" id="u-p"></div><label class="f">La transcription<textarea class="in" id="u-tr" rows="3" placeholder="Colle ton texte, ou importe un fichier de sous-titres (.srt) dans la Station"></textarea></label></div></div>
+    <button class="btn" id="u-go" style="margin-top:12px">Publier</button><p class="muted small" style="margin-top:8px">La transcription rend l'épisode lisible par tous, y compris les personnes sourdes ou malentendantes. Elle reste la tienne : la Station ne l'écrit pas à ta place.</p></details>
+
+
+  <p class="foot"><b>Ton podcast d'abord, et d'autres émissions là où c'est permis.</b> ARTE Radio diffuse sous licence Creative Commons non commerciale : écoute gratuite, auteurs cités, jamais derrière un paiement, et un accord écrit demandé avant l'ouverture à tous. Radio France refuse la reprise de ses flux par d'autres applis : on renvoie vers la sienne. Dans la Station, la lecture continue écran verrouillé ou dans une autre appli, et reprend où tu t'étais arrêté.</p>
+</div>
+
+<div class="minip glass" id="minip" hidden><button class="pp sm" id="m-play" aria-label="Lecture">▶</button><div class="mt"><b id="m-t"></b><div class="mb"><i id="m-b"></i></div></div><button class="btn ghost sm" id="m-up">Le studio ↑</button></div>
+<script>window.NX_MODULE = { id: "podcast", cles: ["nx-pod"] };</script><script src="../_nx/pont.js"></script><script>
+// Base des essais v2 : le thème de la Station (sélecteur en bas à gauche) et un décor vivant derrière.
+(() => {
+  const TH = [
+    ["neon", "Ville néon", "#04060d", "#3f86ff"], ["lanterne", "Lanterne", "#231a13", "#e2a45c"], ["large", "Grand Large", "#bfe3f2", "#cf4f36"],
+    ["akatsuki", "Akatsuki", "#08070a", "#c0302f"], ["cozy", "Cozy", "#fbefdc", "#d9785a"], ["holo", "Holo", "#020b0c", "#2ff0c8"], ["hotaru", "Hotaru", "#030906", "#3ddc84"],
+  ];
+  let cur = "neon"; try { cur = localStorage.getItem("nx-essai-th") || window.NX_TH_DEFAULT || "neon"; } catch (_) { cur = window.NX_TH_DEFAULT || "neon"; }
+  const set = (k) => { cur = k; document.documentElement.setAttribute("data-th", k); try { localStorage.setItem("nx-essai-th", k); } catch (_) { /* rien */ } sw.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === k)); lab.textContent = "Thème · " + TH.find((t) => t[0] === k)[1]; window.dispatchEvent(new CustomEvent("nx-theme", { detail: k })); };
+  const scene = document.createElement("div"); scene.id = "scene"; const cv = document.createElement("canvas"); scene.append(cv); document.body.prepend(scene);
+  const sw = document.createElement("div"); sw.id = "thsw"; sw.className = "glass"; const lab = document.createElement("span"); sw.append(lab);
+  TH.forEach(([k, n, a, b]) => { const bt = document.createElement("button"); bt.dataset.k = k; bt.title = n; bt.setAttribute("aria-label", "Thème " + n); bt.style.setProperty("--a", a); bt.style.setProperty("--b", b); bt.onclick = () => { if (innerWidth < 700 && !sw.classList.contains("open")) { sw.classList.add("open"); return; } set(k); sw.classList.remove("open"); }; sw.append(bt); });
+  document.body.append(sw);
+  // le décor : pluie (néon), braises (lanterne), nuages (grand large), cendres rouges (akatsuki), poussière dorée (cozy), lignes de scan (holo), lucioles (hotaru)
+  // la performance, comme sur un PC : Fluide, Équilibré, Économe. Si ça rame, Rei (ou Inès côté visiteur) le propose ; rien ne bascule en silence.
+  const nav = navigator, lent = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 3 || !!nav.connection?.saveData;
+  let perf = "auto"; try { perf = localStorage.getItem("nx-perf") || "auto"; if (perf === "fluide") perf = "performance"; } catch (_) { /* rien */ }
+  let lite = perf === "econome" || (perf === "auto" && lent); const litePose = (v) => { lite = v; window.NX_LITE = v; document.documentElement.classList.toggle("nx-lite", v); document.documentElement.dataset.perf = perf; };
+  litePose(lite);
+  window.nxPerf = (m) => { perf = m; try { localStorage.setItem("nx-perf", m); } catch (_) { /* rien */ } litePose(m === "econome" || (m === "equilibre" && lent)); fit(); };
+  const VISAGE = {"rei":"/portraits/equipe/rei/neutre.png","mina":"/portraits/equipe/mina/neutre.png","ines":"/portraits/equipe/ines/neutre.png","elise":"/portraits/equipe/elise/neutre.png","sayuri":"/portraits/equipe/sayuri/neutre.png"}; window.NX_VISAGE = VISAGE;
+  const propose = window.__nxPropose = () => { try { if (sessionStorage.getItem("nx-perf-non") || perf === "econome") return; } catch (_) { /* rien */ } const qui = window.NX_GUIDE === "ines" ? ["ines", "Inès"] : ["rei", "Rei"];
+    const b = document.createElement("div"); b.className = "perfb"; b.setAttribute("role", "dialog"); b.innerHTML = `<img src="${VISAGE[qui[0]]}" alt=""><div><b>${qui[1]}</b><p>${qui[0] === "rei" ? "J'ai observé ton appareil quelques secondes : il peine ici. Je passe l'affichage en Économe ? Tout reste là, juste plus léger." : "J'ai regardé : la Station rame un peu sur ton appareil. Je te mets l'affichage Économe ? Tu ne perds rien."}</p><div class="row"><button class="oui">Oui, Économe</button><button class="non">Garder comme ça</button></div></div>`;
+    b.querySelector(".oui").onclick = () => { window.nxPerf("econome"); b.remove(); window.toast?.("Mode économe. Tu peux le changer dans Paramètres (la jauge, en bas)."); };
+    b.querySelector(".non").onclick = () => { try { sessionStorage.setItem("nx-perf-non", "1"); } catch (_) { /* rien */ } b.remove(); }; document.body.append(b); };
+  const g = cv.getContext("2d"); let W = 0, H = 0, P = [];
+  const fit = () => { const d = lite ? 1 : Math.min(2, window.devicePixelRatio || 1); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d; seed(); };
+  function seed() { const n = { neon: 120, lanterne: 40, large: 7, akatsuki: 60, cozy: 30, holo: 26, hotaru: 46 }[cur] || 40; P = Array.from({ length: lite ? Math.ceil(n / 2) : n }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.3 + Math.random(), s: Math.random(), p: Math.random() * 6.28 })); }
+  window.addEventListener("resize", fit); window.addEventListener("nx-theme", seed);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let der = 0, n0 = 0, t0 = 0, mesure = true; const fen = []; // l'analyse : six fenêtres de 4 s ; il faut deux fenêtres lentes, pas un seul creux, pour qu'elle propose
+  function frame(t) {
+    if (document.hidden) { t0 = 0; n0 = 0; requestAnimationFrame(frame); return; }
+    if (mesure) { if (!t0) t0 = t; n0++; if (t - t0 > 4000) { const ips = n0 / ((t - t0) / 1000); fen.push(ips); n0 = 0; t0 = t; const lents = fen.filter((v) => v < 40).length; if (lents >= 2 && !lite && perf !== "performance") { mesure = false; propose(); } if (fen.length >= 6) mesure = false; } }
+    if (lite && t - der < 32) { if (!reduce) requestAnimationFrame(frame); return; } der = t;
+    g.clearRect(0, 0, W, H); const d = W / innerWidth;
+    P.forEach((q) => {
+      if (cur === "neon") { g.strokeStyle = `rgba(150,200,255,${0.12 + q.s * 0.2})`; g.lineWidth = d; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - 3 * d, q.y + 18 * d * (0.6 + q.s)); g.stroke(); q.y += (9 + q.v * 6) * d; q.x -= 1.2 * d; if (q.y > H) { q.y = -20; q.x = Math.random() * W * 1.1; } }
+      else if (cur === "lanterne" || cur === "akatsuki") { const c = cur === "lanterne" ? "255,180,100" : "230,70,60"; g.fillStyle = `rgba(${c},${0.25 + 0.5 * Math.abs(Math.sin(t / 900 + q.p))})`; g.beginPath(); g.arc(q.x, q.y, (1 + q.s * 2) * d, 0, 7); g.fill(); q.y -= (0.4 + q.v * 0.6) * d; q.x += Math.sin(t / 1400 + q.p) * 0.4 * d; if (q.y < -10) { q.y = H + 10; q.x = Math.random() * W; } }
+      else if (cur === "large") { g.fillStyle = "rgba(255,255,255,.55)"; const w = (140 + q.s * 220) * d; g.beginPath(); g.ellipse(q.x, q.y * 0.45, w, w * 0.22, 0, 0, 7); g.fill(); q.x += (0.15 + q.v * 0.15) * d; if (q.x - w > W) q.x = -w; }
+      else if (cur === "cozy") { g.fillStyle = `rgba(217,140,90,${0.15 + 0.3 * Math.abs(Math.sin(t / 1600 + q.p))})`; g.beginPath(); g.arc(q.x, q.y, (1.5 + q.s * 2.5) * d, 0, 7); g.fill(); q.y += 0.2 * d; q.x += Math.sin(t / 2000 + q.p) * 0.3 * d; if (q.y > H) q.y = -5; }
+      else if (cur === "holo") { g.fillStyle = `rgba(47,240,200,${0.05 + q.s * 0.08})`; g.fillRect(0, q.y, W, 1.2 * d); q.y += (0.5 + q.v) * d; if (q.y > H) q.y = 0; }
+      else if (cur === "hotaru") { const a = 0.2 + 0.8 * Math.max(0, Math.sin(t / 700 + q.p)); g.fillStyle = `rgba(180,255,150,${a})`; g.shadowColor = "rgba(160,255,140,.9)"; g.shadowBlur = 12 * d; g.beginPath(); g.arc(q.x, q.y, 1.8 * d, 0, 7); g.fill(); g.shadowBlur = 0; q.x += Math.cos(t / 1500 + q.p) * 0.5 * d; q.y += Math.sin(t / 1700 + q.p) * 0.4 * d; }
+    });
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  fit(); set(cur); requestAnimationFrame(frame);
+  // petits outils communs
+  window.$ = (s, r = document) => r.querySelector(s);
+  window.$$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // v11 : append sans null (un « null » ne s'affiche plus jamais)
+  { const ap = Element.prototype.append, pp = Element.prototype.prepend; Element.prototype.append = function (...a) { return ap.apply(this, a.filter((x) => x != null && x !== false)); }; Element.prototype.prepend = function (...a) { return pp.apply(this, a.filter((x) => x != null && x !== false)); }; }
+  window.el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (n === "on") for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (n === "style") e.style.cssText = v; else if (n === "html") e.innerHTML = v; else if (n in e && n !== "list") e[n] = v; else e.setAttribute(n, v); } k.flat().forEach((c) => c != null && c !== false && e.append(c.nodeType ? c : document.createTextNode(c))); return e; };
+  window.toast = (m) => { const t = el("div", { className: "toast" }, m); document.body.append(t); setTimeout(() => t.remove(), 2400); };
+
+  // v3 : un son discret à chaque clic (synthétisé, aucun fichier), coupable ; « Revenir au début » ; la voix de l'Équipe
+  let ac = null, muet = false; try { muet = localStorage.getItem("nx-essai-muet") === "1"; } catch (_) { /* rien */ }
+  const tic = (f = 660, d = 0.05, v = 0.05) => { if (muet) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); const o = ac.createOscillator(), gn = ac.createGain(); o.type = "triangle"; o.frequency.value = f; gn.gain.setValueAtTime(v, ac.currentTime); gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d); o.connect(gn).connect(ac.destination); o.start(); o.stop(ac.currentTime + d + 0.02); } catch (_) { /* rien */ } };
+  window.tic = tic; window.ding = () => { tic(784, 0.09, 0.05); setTimeout(() => tic(1046, 0.14, 0.045), 90); };
+  document.addEventListener("click", (e) => { const b = e.target.closest("button,a,.chip,[role=button],summary,label.pick"); if (b && !b.closest("#thsw")) tic(b.classList.contains("btn") && !b.classList.contains("ghost") ? 720 : 560); }, true);
+  document.addEventListener("change", (e) => { if (e.target.matches("select,input[type=checkbox],input[type=radio]")) tic(500); }, true);
+  let lastR = 0; document.addEventListener("input", (e) => { if (e.target.matches("input[type=range]") && performance.now() - lastR > 70) { lastR = performance.now(); tic(380 + (e.target.value - e.target.min) / ((e.target.max - e.target.min) || 1) * 500, 0.03, 0.025); } }, true);
+  const snd = document.createElement("button"); snd.className = "snd"; snd.setAttribute("aria-label", "Couper ou remettre le son"); const maj = () => { snd.textContent = muet ? "♪̸" : "♪"; snd.title = muet ? "Son coupé" : "Son actif"; }; maj();
+  snd.onclick = () => { muet = !muet; try { localStorage.setItem("nx-essai-muet", muet ? "1" : "0"); } catch (_) { /* rien */ } maj(); if (!muet) tic(660); }; sw.prepend(snd);
+  const pb = document.createElement("button"); pb.className = "snd perfbtn"; pb.title = "Paramètres · Performance, Équilibré, Économe"; pb.setAttribute("aria-label", "Paramètres d'affichage : Performance, Équilibré ou Économe"); pb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/></svg>';
+  pb.onclick = (e) => { e.stopPropagation(); document.querySelector(".perfm")?.remove(); const M = document.createElement("div"); M.className = "perfm"; M.setAttribute("role", "menu"); M.innerHTML = '<b>Paramètres · Affichage</b>' + [["performance", "Performance", "Tout, à fond : effets, particules, flous"], ["equilibre", "Équilibré", "S'adapte à ton appareil"], ["econome", "Économe", "Plus léger : pour un vieux téléphone ou la batterie"]].map(([k, n, d]) => `<button data-k="${k}" class="${(perf === "auto" ? "equilibre" : perf) === k ? "on" : ""}"><span>${n}</span><small>${d}</small></button>`).join("");
+    M.querySelectorAll("button").forEach((x) => (x.onclick = () => { window.nxPerf(x.dataset.k); M.remove(); window.toast?.("Affichage : " + x.querySelector("span").textContent); })); document.body.append(M); setTimeout(() => addEventListener("click", function f(ev) { if (!M.contains(ev.target)) { M.remove(); removeEventListener("click", f); } }), 0); };
+  sw.prepend(pb);
+  const haut = document.createElement("button"); haut.id = "haut"; haut.className = "glass"; haut.textContent = "↑ Revenir au début"; haut.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.append(haut);
+  addEventListener("scroll", () => haut.classList.toggle("on", scrollY > innerHeight * 1.2), { passive: true });
+  window.voix = (qui, texte, role = "") => el("div", { className: "voix glass" }, VISAGE[qui.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")] ? el("img", { className: "av avi", src: VISAGE[qui.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")], alt: "" }) : el("span", { className: "av", "aria-hidden": "true" }, qui[0]), el("div", {}, el("b", {}, qui + (role ? " · " + role : "")), el("p", {}, texte)));
+  window.eur = (n, d) => Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: d ?? (n % 1 ? 2 : 0), maximumFractionDigits: 2 });
+
+  // v5 (test des trois artistes) — pour Jeanne, 71 ans : un mode lisible, un glossaire au toucher, et l'aide en trois étapes
+  let lis = false; try { lis = localStorage.getItem("nx-essai-lisible") === "1"; } catch (_) { /* rien */ }
+  const aa = document.createElement("button"); aa.className = "snd aa"; aa.textContent = "Aa"; aa.title = "Texte plus grand, sans animation"; aa.setAttribute("aria-label", "Mode lisible : texte plus grand, sans animation");
+  const majL = () => { document.documentElement.classList.toggle("lisible", lis); aa.classList.toggle("on", lis); aa.setAttribute("aria-pressed", lis); };
+  aa.onclick = () => { lis = !lis; try { localStorage.setItem("nx-essai-lisible", lis ? "1" : "0"); } catch (_) { /* rien */ } majL(); window.toast?.(lis ? "Texte plus grand, animations coupées" : "Affichage normal"); }; sw.prepend(aa); majL();
+  const GLOSS = { "Urssaf": "L'organisme à qui tu déclares ce que tu as gagné, pour payer tes cotisations (retraite, santé).", "BNC": "Bénéfices non commerciaux : la case des artistes et auteurs qui vendent leur travail intellectuel.", "BIC": "Bénéfices industriels et commerciaux : la case quand tu vends des objets ou des services.", "CFE": "Cotisation foncière des entreprises : un petit impôt local payé une fois par an, en décembre.", "Stripe": "Le service qui encaisse les paiements par carte, en toute sécurité.", "SumUp": "Un petit lecteur de carte bancaire pour encaisser sur un salon.", "RSS": "Une adresse qui permet d'écouter un podcast dans n'importe quelle appli.", "CC BY": "Une licence libre : on peut réutiliser l'œuvre en citant son auteur.", "A4": "Le format d'une feuille d'imprimante : 21 × 29,7 cm.", "Figure 10": "Un format de toile standard en France : 46 × 55 cm.", "passe-partout": "Le carton blanc entre le cadre et l'image, qui lui donne de l'air.", "commission": "La petite part que garde la Station sur une vente : 12 %.", "artefact": "Un outil qu'on ajoute à sa Station, comme une appli.", "versement libératoire": "Payer l'impôt sur le revenu en même temps que l'Urssaf, chaque mois ou trimestre.", "fond de caisse": "La monnaie que tu emportes pour pouvoir rendre la monnaie dès le premier client." };
+  const RX = new RegExp("\\b(" + Object.keys(GLOSS).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b");
+  const glossaire = () => { const W = document.querySelector("body > .wrap") || document.querySelector(".wrap"); if (!W) return; const tw = document.createTreeWalker(W, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!n.parentElement || n.parentElement.closest("button,a,input,select,textarea,option,svg,script,style,.gl,h1,label,[contenteditable]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) }); const L = []; let n; while ((n = tw.nextNode())) L.push(n);
+    L.forEach((t) => { const m = t.textContent.match(RX); const pd = t.parentElement && getComputedStyle(t.parentElement).display; if (pd === "grid" || pd === "flex" || pd === "inline-grid" || pd === "inline-flex") return; if (!m || document.querySelector(`.gl[data-k="${m[1]}"]`)) return; const i = m.index, sp = document.createElement("span"); sp.className = "gl"; sp.tabIndex = 0; sp.textContent = m[1]; sp.dataset.def = GLOSS[m[1]]; sp.dataset.k = m[1]; const r = t.splitText(i); r.textContent = r.textContent.slice(m[1].length); t.parentNode.insertBefore(sp, r); }); };
+  let gT = 0; new MutationObserver(() => { clearTimeout(gT); gT = setTimeout(glossaire, 400); }).observe(document.body, { childList: true, subtree: true }); setTimeout(glossaire, 600);
+  let bulle = null; const ferme = () => { bulle?.remove(); bulle = null; };
+  document.addEventListener("click", (e) => { const g = e.target.closest(".gl"); ferme(); if (!g) return; e.preventDefault(); const r = g.getBoundingClientRect(); bulle = el("div", { className: "glb", role: "tooltip" }, el("b", {}, g.textContent), g.dataset.def); document.body.append(bulle); const w = bulle.offsetWidth; bulle.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + "px"; bulle.style.top = (r.bottom + 8 + scrollY) + "px"; }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") ferme(); if (e.key === "Enter" && e.target.classList?.contains("gl")) e.target.click(); });
+  // l'Équipe : la fille de la section (Rei à l'Atelier, Mina aux comptes et au voyage, Inès pour les visiteurs) est toujours au même endroit, en bas à droite.
+  // Sa façon de venir est un réglage général : demandé une fois (dans la Station, par Mina à l'arrivée), il vaut pour toutes les filles.
+  const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
+  let AIDE = null; const pageId = "nx-aide-" + location.pathname.split("/").slice(-2, -1)[0] + document.title;
+  const heure = new Date().getHours(), revient = !!LS("nx-rei-vu");
+  const QUI = () => window.NX_GUIDE || "rei", NOM = { rei: "Rei", mina: "Mina", ines: "Inès", elise: "Élise", sayuri: "Sayuri" }, ROLE = { rei: "de l'Atelier", mina: "l'hôtesse de la Station", ines: "à l'accueil", elise: "au labo", sayuri: "à la sécurité" };
+  const SALUT_REI = revient ? (heure < 6 ? ["Encore debout ? Moi aussi. Je suis là si tu as besoin.", "La Station dort, pas toi. On fait quoi ?"] : heure < 12 ? ["Re-bonjour ! J'ai rangé l'Atelier pendant ton absence.", "Te revoilà. Le café est encore chaud, enfin presque."] : heure < 18 ? ["Bon retour ! Je t'ai gardé ta place.", "Tiens, te revoilà. Je testais un truc, rien de grave."] : ["Bonsoir ! On termine la journée ensemble ?", "Te revoilà. La lumière de l'Atelier est plus douce le soir, tu as vu ?"])
+    : (heure < 6 ? ["Oh, une visite à cette heure-ci ! Je suis Rei, je tiens l'Atelier."] : heure < 12 ? ["Bonjour ! Moi, c'est Rei. C'est moi qui installe tout ici, dans l'Atelier."] : heure < 18 ? ["Salut ! Je suis Rei. Si un truc te bloque, c'est moi qu'il faut appeler."] : ["Bonsoir ! Je suis Rei, de l'Atelier. Tu tombes bien, je finissais une installation."]);
+  const salut = () => { if (QUI() === "rei") return SALUT_REI[Math.floor(Math.random() * SALUT_REI.length)]; const n = NOM[QUI()], r = ROLE[QUI()]; return revient ? (heure < 12 ? "Bonjour ! Contente de te revoir." : heure < 18 ? "Te revoilà ! Je m'occupe de tout ici, tu sais où me trouver." : "Bonsoir ! On s'occupe de ça ensemble ?") : `${heure < 18 ? "Bonjour" : "Bonsoir"} ! Je suis ${n}, ${r}. C'est moi qui m'occupe de cette partie.`; };
+  const reiBtn = el("button", { className: "reibtn", "aria-label": "Parler à l'Équipe" }, el("img", { src: VISAGE.rei, alt: "" }), el("i", { className: "pt" }));
+  const majVisage = () => { reiBtn.querySelector("img").src = VISAGE[QUI()] || VISAGE.rei; reiBtn.title = NOM[QUI()]; reiBtn.setAttribute("aria-label", "Parler à " + NOM[QUI()]); };
+  document.body.append(reiBtn); setTimeout(majVisage, 0);
+  const reiDit = (contenu) => { document.querySelector(".reib")?.remove(); const B = el("div", { className: "reib", role: "dialog", "aria-label": "Rei" }); const ferme = () => { B.classList.add("part"); setTimeout(() => B.remove(), 250); };
+    B.append(el("img", { src: VISAGE[QUI()] || VISAGE.rei, alt: "" }), el("div", { className: "rb" }, el("div", { className: "rh" }, el("b", {}, NOM[QUI()]), el("button", { className: "rx", "aria-label": "Fermer", on: { click: ferme } }, "×")), ...contenu(ferme))); document.body.append(B); return B; };
+  const etapes = (ferme) => { let i = 0; const box = el("div", {}); const rend = () => { box.innerHTML = ""; const E = AIDE[1], der = i >= E.length - 1; box.append(el("p", {}, i === 0 ? el("strong", {}, AIDE[0] + ". ") : null, E[i], el("small", { className: "num" }, ` ${i + 1}/${E.length}`)), el("div", { className: "rr" }, i > 0 ? el("button", { className: "r2", on: { click: () => { i--; rend(); } } }, "←") : null, el("button", { className: "r1", on: { click: () => { if (der) { LS(pageId, "1"); ferme(); } else { i++; window.tic?.(700, .03); rend(); } } } }, der ? "Compris" : "Suivant →"))); }; rend(); return box; };
+  const reglages = (ferme) => [el("p", {}, "Sur une nouvelle page, on vient t'expliquer ? (Pour toute l'Équipe.)"), el("div", { className: "rch" }, ...[["vient", "Oui", "à chaque nouvelle page"], ["peu", "Oui, en bref", "une phrase, pas plus"], ["appelle", "Non", "je vous appelle si besoin"]].map(([k, n, d]) => el("button", { className: LS("nx-rei") === k ? "on" : "", on: { click: () => { LS("nx-rei", k); ferme(); window.toast?.(k === "vient" ? "On viendra t'expliquer chaque nouvelle page." : k === "appelle" ? "On attend que tu nous appelles." : "On viendra, mais en une phrase."); } } }, el("b", {}, n), el("small", {}, d))))];
+  const menuRei = () => { majVisage(); LS("nx-rei-vu", "1"); reiBtn.classList.remove("neuf"); reiDit((ferme) => { const sal = salut(); if (!LS("nx-rei")) return [el("p", {}, sal), ...reglages(ferme)];
+    return [el("p", {}, LS("nx-rei") === "peu" ? "Oui ?" : sal), el("div", { className: "rch" }, AIDE ? el("button", { on: { click: () => { ferme(); setTimeout(() => reiDit(etapes), 260); } } }, el("b", {}, "Comment ça marche ici ?"), el("small", {}, AIDE[0])) : null,
+      el("button", { on: { click: () => window.toast?.("Le guide complet de cet outil : Élise l'a écrit et nous l'a confié. Dans la Station, il s'ouvre ici.") } }, el("b", {}, "Le guide d'Élise"), el("small", {}, "tout sur cet outil, étape par étape")),
+      el("button", { on: { click: () => { ferme(); setTimeout(() => reiDit(reglages), 260); } } }, el("b", {}, "Comment on vient"), el("small", {}, ({ vient: "d'elles-mêmes", appelle: "quand je vous appelle", peu: "en parlant peu" }[LS("nx-rei")] || "") + " · pour toute l'Équipe")))]; }); };
+  reiBtn.onclick = menuRei;
+  window.aide = (titre, et) => { majVisage(); AIDE = [titre, et]; const vu = LS(pageId) === "1", mode = LS("nx-rei");
+    if (!mode) { reiBtn.classList.add("neuf"); setTimeout(menuRei, 900); return; } // la toute première fois : elle se présente et demande comment on la préfère
+    if (mode === "vient" && !vu) setTimeout(() => reiDit(etapes), 700); else if (!vu) reiBtn.classList.add("neuf"); };
+  // les entrées : les panneaux montent doucement quand ils arrivent à l'écran (pas en mode économe)
+  try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { const io = new IntersectionObserver((L) => L.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("vu"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" }); let n = 0; const arme = () => { document.querySelectorAll(".panel:not(.nx-o),section.glass:not(.nx-o),.glass.pad:not(.nx-o)").forEach((x) => { x.classList.add("nx-o"); if (x.getBoundingClientRect().top > innerHeight) { x.classList.add("nx-in"); x.style.transitionDelay = (n++ % 3) * 60 + "ms"; io.observe(x); } }); }; arme(); let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(arme, 300); }).observe(document.body, { childList: true, subtree: true }); } } catch (_) { /* rien */ }
+})();
+
+(() => {
+const POSTERS = (window.NXPONT ? NXPONT.oeuvres() : []);
+// les rayons : le podcast de l'artiste (exemple), puis des émissions réelles, rangées selon leur licence (aucun épisode inventé pour elles)
+const L = {
+  moi: ["Ton podcast", "var(--acc)", [["y", "Tout : c'est le tien."], ["y", "Le mettre en accès soutiens, ou payant."]]],
+  libre: ["Libres : on peut tout partager", "#3ddc84", [["y", "L'écouter et le partager"], ["y", "L'héberger dans la Station"], ["y", "En couper un extrait, en citant l'auteur et la licence"], ["m", "Le mettre derrière un paiement : autorisé par une licence libre, mais on ne le fait pas"]]],
+  nc: ["À écouter et partager, pas à vendre", "#d9785a", [["y", "L'écouter et le partager"], ["y", "Le jouer depuis leur flux, en citant l'auteur"], ["n", "Le vendre ou le mettre derrière un paiement"], ["n", "Le couper ou le modifier"]]],
+  flux: ["Écoutés chez eux, sans copie", "#7fb2ff", [["y", "L'écouter depuis leur flux RSS public, sur leurs serveurs"], ["n", "Le copier ou l'héberger"], ["n", "Le couper, le modifier, le vendre"], ["m", "Leurs publicités restent dans l'épisode"]]],
+};
+const SHOWS = [
+  { id: "coulisses", rayon: "moi", n: "Les coulisses de Born X Burn", by: "Brichel (exemple)", bg: `url(${POSTERS[0].img}) center 25%/cover`, desc: "Un épisode par chapitre : comment une page naît, de l'idée au trait.",
+    eps: [{ t: "Épisode 3 · La page qui a tout changé", d: 1720, ch: [[0, "L'idée de départ"], [410, "Le storyboard"], [980, "Ce qu'on a coupé"], [1500, "Vos questions"]] }, { t: "Épisode 2 · Dessiner le feu", d: 1460, ch: [[0, "Le feu, ça bouge"], [700, "Trois essais ratés"]] }, { t: "Épisode 1 · Pourquoi ce titre", d: 990, ch: [[0, "Le titre"], [520, "La première image"]] }] },
+];
+let show = SHOWS[0], ep = 0, pos = 410, playing = false, speed = 1, sleepAt = 0, tick = null; const progress = {};
+const fmt = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+const cov = (s, sm) => el("div", { className: "cov" + (sm ? " sm" : ""), style: `background:${s.bg}` }, el("small", {}, s.by), s.n);
+// la forme d'onde : dessinée à partir du titre (toujours la même pour un épisode), la partie écoutée en couleur
+function seedWave(str, n) { let h = 0; for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Array.from({ length: n }, (_, i) => { h = (h * 1103515245 + 12345) >>> 0; return 0.25 + 0.75 * Math.abs(Math.sin(i / 7 + (h % 1000) / 160)) * (0.55 + (h % 100) / 220); }); }
+function wave() { const cv = $("#wave"), g = cv.getContext("2d"), d = Math.min(2, devicePixelRatio || 1); const r = cv.getBoundingClientRect(); cv.width = r.width * d; cv.height = r.height * d;
+  const E = show.eps ? show.eps[ep] : null, dur = E ? E.d : 1, n = Math.floor(r.width / 5), A = seedWave(show.id + ep, n), cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue("--acc").trim(), hair = cs.getPropertyValue("--ink2").trim();
+  const now = performance.now() / 300; A.forEach((a, i) => { const x = i * 5 * d, f = i / n <= pos / dur, live = playing && Math.abs(i / n - pos / dur) < 0.03; const h = a * cv.height * 0.85 * (live ? 0.8 + 0.2 * Math.sin(now + i) : 1);
+    g.fillStyle = f ? acc : hair; g.globalAlpha = f ? 1 : 0.35; g.fillRect(x, (cv.height - h) / 2, 3 * d, h); }); g.globalAlpha = 1;
+  if (E) { const ink = cs.getPropertyValue("--ink").trim(); E.ch.forEach(([t]) => { if (!t) return; const x = (t / dur) * cv.width; g.fillStyle = ink; g.fillRect(x - d, 0, 2 * d, cv.height); g.beginPath(); g.arc(x, 4 * d, 4 * d, 0, 7); g.fill(); }); }
+  const lab = $("#wl"); if (lab) { lab.innerHTML = ""; if (E) E.ch.forEach(([t, l]) => lab.append(el("button", { style: `left:${(t / dur) * 100}%`, title: l, on: { click: () => { pos = t; player(); } } }, l))); } mini(); }
+function player() { const E = show.eps ? show.eps[ep] : null; $("#cov").innerHTML = ""; $("#cov").append(cov(show));
+  $("#p-show").textContent = show.n + " · " + show.by; $("#p-title").textContent = E ? E.t : "Les épisodes se lisent depuis leur flux";
+  $("#t-tot").textContent = E ? fmt(E.d) : ""; $("#t-cur").textContent = E ? fmt(pos) : "";
+  $("#play").textContent = playing ? "❚❚" : "▶"; $("#play").setAttribute("aria-label", playing ? "Pause" : "Lecture"); $("#studio").classList.toggle("play", playing); $("#spd").textContent = speed + "×";
+  const C = $("#chap"); C.innerHTML = ""; if (E) E.ch.forEach(([t, l], i) => { const nx = E.ch[i + 1] ? E.ch[i + 1][0] : E.d; C.append(el("button", { className: pos >= t && pos < nx ? "on" : "", on: { click: () => { pos = t; player(); } } }, el("span", {}, fmt(t)), l)); });
+  const S = $("#sleep"); S.innerHTML = ""; { const left = sleepAt ? Math.round((sleepAt - Date.now()) / 6e4 / 15) * 15 : 0; const sel = el("select", { className: "in", "aria-label": "Minuterie de sommeil", style: "max-width:240px", on: { change: (e) => { const m = +e.target.value; sleepAt = m ? Date.now() + m * 6e4 : 0; toast(m ? `Ça s'arrête dans ${m} minutes. Bonne nuit.` : "Minuterie arrêtée."); player(); } } }); [[0, "Minuterie : aucune"], [15, "S'arrêter dans 15 min"], [30, "S'arrêter dans 30 min"], [60, "S'arrêter dans 1 h"]].forEach(([m, l]) => sel.append(el("option", { value: m, selected: left === m }, l))); S.append(sel); }
+  wave(); }
+function run() { clearInterval(tick); if (!playing) return; tick = setInterval(() => { const E = show.eps && show.eps[ep]; if (!E) return; pos = Math.min(E.d, pos + speed * 0.25); progress[show.id + ep] = pos / E.d; if (sleepAt && Date.now() > sleepAt) { playing = false; sleepAt = 0; run(); } $("#t-cur").textContent = fmt(pos); wave(); }, 250); }
+
+// v4 : le mini-lecteur qui reste en bas quand on descend dans la bibliothèque
+let studioVu = true; new IntersectionObserver(([e]) => { studioVu = e.isIntersecting; mini(); }).observe($("#studio"));
+function mini() { const M = $("#minip"); if (!M) return; const E = show.eps && show.eps[ep]; M.hidden = studioVu || !E || (!playing && !pos); if (M.hidden) return;
+  $("#m-t").textContent = E.t; $("#m-b").style.width = (pos / E.d) * 100 + "%"; $("#m-play").textContent = playing ? "❚❚" : "▶"; $("#m-play").setAttribute("aria-label", playing ? "Pause" : "Lecture"); }
+$("#m-play").onclick = () => $("#play").click(); $("#m-up").onclick = () => $("#studio").scrollIntoView({ behavior: "smooth", block: "center" });
+
+function apercuChap() { const P = $("#u-p"); P.innerHTML = ""; const l = $("#u-c").value.split("\n").map((x) => x.match(/^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(.+)$/)).filter(Boolean);
+  if (!l.length) return P.append(el("p", { className: "muted small" }, "Écris « 04:30 Le titre » sur chaque ligne."));
+  l.forEach((m) => P.append(el("button", { type: "button" }, el("span", {}, m[3] ? `${m[1]}:${m[2]}:${m[3]}` : `${m[1]}:${m[2]}`), m[4]))); P.append(el("p", { className: "muted small" }, `${l.length} chapitres reconnus`)); }
+$("#u-c").addEventListener("input", apercuChap); apercuChap();
+$("#u-go").onclick = () => { if (!$("#u-t").value.trim()) return toast("Il faut un titre."); ding(); toast(`« ${$("#u-t").value.trim()} » est publié dans « Les coulisses ». ${$("#u-a").value}.`); $("#pub").open = false; };
+$("#play").onclick = () => { if (!show.eps) return sheet(show); playing = !playing; run(); player(); };
+$("#back").onclick = () => { pos = Math.max(0, pos - 15); player(); }; $("#fwd").onclick = () => { const E = show.eps && show.eps[ep]; if (E) pos = Math.min(E.d, pos + 30); player(); };
+$("#spd").onclick = () => { speed = { 1: 1.25, 1.25: 1.5, 1.5: 2, 2: 0.8, 0.8: 1 }[speed]; player(); };
+$("#wave").onclick = (e) => { const E = show.eps && show.eps[ep]; if (!E) return; const r = e.currentTarget.getBoundingClientRect(); pos = ((e.clientX - r.left) / r.width) * E.d; player(); };
+addEventListener("keydown", (e) => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || e.ctrlKey || e.metaKey) return;
+  if (e.key === " ") { e.preventDefault(); $("#play").click(); } else if (e.key === "ArrowLeft") { e.preventDefault(); $("#back").click(); } else if (e.key === "ArrowRight") { e.preventDefault(); $("#fwd").click(); } });
+addEventListener("resize", wave); addEventListener("nx-theme", () => setTimeout(wave, 50));
+function sheet(s) { const R = L[s.rayon]; const o = el("div", { className: "sheet", on: { click: (e) => e.target === o && o.remove() } }, el("div", { className: "box", role: "dialog", "aria-label": s.n },
+  el("div", { className: "row", style: "gap:16px;align-items:flex-start;flex-wrap:nowrap" }, el("div", { style: "width:110px;flex:none" }, cov(s, true)), el("div", {}, el("p", { className: "k" }, s.by), el("h2", { style: "margin:6px 0" }, s.n), el("span", { className: "lic", style: `--c:${R[1]}` }, R[0]))),
+  el("p", { style: "margin-top:14px" }, s.desc), el("h3", { style: "margin-top:18px" }, "Ce que la Station peut faire"), el("ul", { className: "can" }, ...R[2].map(([k, t]) => el("li", {}, el("i", { className: k }, k === "y" ? "✓" : k === "n" ? "✕" : "!"), t))),
+  el("div", { className: "row" }, el("button", { className: "btn", on: { click: () => { o.remove(); toast(s.eps ? "Ajouté à ta file." : "Dans la Station, les épisodes arrivent ici, lus depuis le flux."); } } }, s.eps ? "Écouter" : "Ajouter à ma Station"), el("button", { className: "btn ghost", on: { click: () => o.remove() } }, "Fermer"))));
+  document.body.append(o); }
+function shelves() { const B = $("#shelves"); B.innerHTML = "";
+  const mine = SHOWS.filter((s) => s.rayon === "moi")[0];
+  B.append(el("section", { className: "shelf" }, el("div", { className: "hd" }, el("div", {}, el("h2", {}, mine.n), el("p", { className: "muted", style: "margin-top:4px" }, mine.desc)), el("span", { className: "lic", style: "--c:var(--acc)" }, "Ton podcast")),
+    el("div", { className: "eps" }, ...mine.eps.map((E, i) => el("button", { className: "ep" + (show === mine && ep === i ? " on" : ""), on: { click: () => { show = mine; if (ep !== i) { ep = i; pos = (progress[mine.id + i] || 0) * E.d; } playing = true; run(); player(); shelves(); scrollTo({ top: 0, behavior: "smooth" }); } } },
+      el("span", { className: "pl" }, show === mine && ep === i && playing ? "❚❚" : "▶"), el("span", {}, el("b", {}, E.t), el("small", {}, ` · ${Math.round(E.d / 60)} min`), el("div", { className: "pr" }, el("i", { style: `width:${(progress[mine.id + i] || (i === 0 ? 410 / E.d : 0)) * 100}%` }))), el("small", {}, progress[mine.id + i] > 0.95 ? "écouté" : progress[mine.id + i] || i === 0 ? "reprendre" : "nouveau"))))));
+  // v11 : l'étagère des cassettes (chaque émission devient un objet), les sources qu'on installe, et ce qui est permis
+  const ARTE = [["Et parfois, on gagne", "Histoire des luttes qui ont gagné."], ["Transmission", "Des pionniers de la pop culture se racontent."], ["Crackopolis", "Une voix, une ville, la drogue."], ["Sur le fil", "La bipolarité, détricotée."], ["Délits mineurs", "La justice des enfants, de l'intérieur."]];
+  const K7 = [{ n: mine.n, by: "Brichel", img: POSTERS[0].img, src: "Ton podcast", c: "#e0603c", mine: true }, ...ARTE.map(([n, d], i) => ({ n, d, by: "ARTE Radio", src: "ARTE Radio", c: ["#c0392b", "#1f4e8c", "#0f6b4f", "#5b3a8c", "#9c2a5a"][i] })), ...INST];
+  B.append(el("section", { className: "shelf" }, el("div", { className: "hd" }, el("div", {}, el("h2", {}, "L'étagère"), el("p", { className: "muted", style: "margin-top:4px" }, "Chaque émission est une cassette. Sa pochette, c'est l'image carrée de son flux (tout podcast en a une). Touche-en une pour l'écouter.")), el("span", { className: "lic", style: "--c:#7fb2ff" }, `${K7.length} cassettes`)),
+    el("div", { className: "k7s" }, ...K7.map((k) => el("button", { className: "k7b", on: { click: () => (k.mine ? scrollTo({ top: 0, behavior: "smooth" }) : k.yt ? toast("Dans la Station : le lecteur officiel de YouTube s'ouvre ici, dans la cassette.") : fiche(k.n, k.d || "")) } }, k7(k, k.mine && playing), el("b", {}, k.n), el("small", {}, k.src))))));
+  B.append(el("section", { className: "shelf" }, el("div", { className: "hd" }, el("div", {}, el("h2", {}, "Installer une source"), el("p", { className: "muted", style: "margin-top:4px" }, "Comme un module : choisis d'où viennent tes émissions. Ou colle simplement un lien, la Station reconnaît la source."))),
+    el("div", { className: "colle" }, el("input", { className: "in", id: "colle", placeholder: "Colle un lien : flux RSS, chaîne ou playlist YouTube, page ARTE Radio…", inputMode: "url" }), el("button", { className: "btn", on: { click: colle } }, "Reconnaître")),
+    el("div", { className: "mods" }, ...MODS.map(([k, n, d, ok]) => el("button", { className: "mod", on: { click: () => installer(k) } }, el("span", { className: "mi mi-" + k }, { rss: "RSS", yt: "YT", arte: "AR", rf: "RF" }[k]), el("span", {}, el("b", {}, n), el("small", {}, d)), el("span", { className: "lic", style: `--c:${ok ? "#3ddc84" : "#f0a58a"}` }, ok ? "Dans la Station" : "Un lien vers eux")))),
+    el("details", { className: "rss" }, el("summary", {}, "Ce qui est permis, source par source"), el("div", { className: "permis" }, ...PERMIS.map(([n, ok, t]) => el("div", {}, el("b", {}, n), el("span", { className: ok }, { y: "Oui", m: "Avec conditions", n: "Non" }[ok]), el("p", {}, t)))))));
+}
+const INST = [];
+const MODS = [["rss", "Un flux RSS", "N'importe quel podcast : Apple, Spotify, Ausha, Acast… ont tous un flux.", true], ["yt", "YouTube", "Une chaîne, une playlist de podcast, avec une recherche.", true], ["arte", "ARTE Radio", "Leurs émissions sous licence Creative Commons.", true], ["rf", "Radio France", "France Culture, Inter, Fip : on ouvre leur appli.", false]];
+const PERMIS = [["Un flux RSS", "m", "La Station lit le flux et joue l'épisode depuis le serveur de l'auteur, sans copier le fichier. Avec l'accord de l'auteur, ou une licence libre."], ["YouTube", "y", "Recherche par l'API officielle de YouTube, lecture par le lecteur officiel intégré (avec ses publicités, sans en ajouter). Limite : environ 100 recherches par jour avec une clé gratuite ; la Station garde les résultats en mémoire pour en faire moins."], ["ARTE Radio", "m", "Licence Creative Commons : citer les auteurs, ne pas couper, et pas d'usage commercial. Donc écoute gratuite, jamais derrière un abonnement ; un accord écrit avec ARTE Radio avant de l'ouvrir à tous."], ["Radio France", "n", "Radio France refuse que d'autres applis reprennent ses flux. Un lien ouvre leur appli, à la bonne émission."], ["Spotify, Deezer", "n", "Pas de lecture intégrée pour les podcasts d'autrui. Mais presque tous les podcasts publient aussi un flux RSS : c'est lui qu'on installe."]];
+// les pochettes : l'image carrée du flux quand il y en a une, sinon une pochette typographique aux couleurs de l'émission
+// les pochettes : l'image carrée du flux quand il y en a une ; sinon une pochette sobre : aplat, titre en grand, ondes sonores
+function k7(k, tourne) { return el("span", { className: "poch" + (k.img ? " img" : "") + (tourne ? " joue" : ""), style: `--c:${k.c}${k.img ? `;background-image:url(${k.img})` : ""}` }, k.img ? null : el("span", { className: "src" }, (k.src || "").toUpperCase()), k.img ? null : el("b", {}, k.n), k.img ? null : el("span", { className: "ondes" }), tourne ? el("span", { className: "eq" }, el("i"), el("i"), el("i")) : null); }
+function colle() { const u = $("#colle").value.trim(); if (!u) return toast("Colle d'abord un lien."); if (/youtu/.test(u)) return installer("yt", u); if (/arteradio/.test(u)) return installer("arte"); if (/radiofrance/.test(u)) return installer("rf"); return installer("rss", u); }
+function installer(k, u = "") { const o = el("div", { className: "sheet", on: { click: (e) => e.target === o && o.remove() } }), box = el("div", { className: "box", role: "dialog" }); o.append(box); document.body.append(o);
+  const fin = (item) => { INST.push(item); o.remove(); window.ding?.(); toast(`« ${item.n} » est sur ton étagère.`); shelves(); };
+  if (k === "yt") { const q = el("input", { className: "in", type: "search", placeholder: "Chercher une émission, une chaîne…", value: u && !/^http/.test(u) ? u : "" }), R = el("div", { className: "ytr" });
+    const cherche = () => { R.innerHTML = ""; const t = q.value.trim() || "podcast création bande dessinée"; ["Le podcast des auteurs de BD", "Dessiner, c'est raconter", "Les coulisses du manga", "Parlons storyboard", "L'atelier du dimanche"].filter((x, i) => i < 4 || t.length > 3).forEach((n, i) => R.append(el("div", { className: "ytl" }, el("span", { className: "yth", style: `background:hsl(${i * 70} 40% 30%)` }, "▶"), el("span", {}, el("b", {}, n), el("small", {}, `Playlist · ${12 + i * 7} épisodes · « ${t} »`)), el("button", { className: "btn sm", on: { click: () => fin({ n, src: "YouTube", c: "#c0392b", yt: true }) } }, "Installer")))); R.append(el("p", { className: "muted small" }, "Résultats d'exemple. Dans la Station : la vraie recherche YouTube, et le lecteur officiel.")); };
+    box.append(el("p", { className: "k" }, "Installer · YouTube"), el("h2", { style: "margin:6px 0" }, "Chercher une émission"), el("div", { className: "row", style: "gap:8px;flex-wrap:nowrap" }, q, el("button", { className: "btn", on: { click: cherche } }, "Chercher")), R, el("p", { className: "muted small" }, "Sur YouTube, un podcast est une playlist : chaque épisode est une vidéo. On peut aussi coller le lien d'une chaîne ou d'une playlist.")); q.addEventListener("keydown", (e) => e.key === "Enter" && cherche()); cherche(); }
+  if (k === "rss") { const f = el("input", { className: "in", value: u, placeholder: "https://exemple.fr/podcast/rss.xml" }), ok = el("input", { type: "checkbox", style: "width:20px;height:20px;accent-color:var(--acc)" });
+    box.append(el("p", { className: "k" }, "Installer · un flux RSS"), el("h2", { style: "margin:6px 0" }, "N'importe quel podcast"), f, el("p", { className: "muted small", style: "margin:0" }, "Où le trouver : sur la page de l'émission (Apple Podcasts, Ausha, Acast…), le bouton « RSS » ou « Copier le flux »."),
+      el("label", { className: "row small", style: "gap:8px" }, ok, "J'ai l'accord de l'auteur, ou l'émission est sous licence libre"), el("button", { className: "btn", on: { click: () => { if (!/^https?:\/\//.test(f.value.trim())) return toast("Colle l'adresse du flux (elle commence par https://)."); if (!ok.checked) return toast("Coche d'abord : il faut l'accord de l'auteur, ou une licence libre."); fin({ n: f.value.replace(/^https?:\/\/(www\.)?/, "").split("/")[0], src: "Flux RSS", c: "#2bb3c0" }); } } }, "Installer")); }
+  if (k === "arte") box.append(el("p", { className: "k" }, "Installer · ARTE Radio"), el("h2", { style: "margin:6px 0" }, "Les émissions ARTE Radio"), el("p", {}, "Elles sont déjà sur ton étagère, à écouter gratuitement, avec le nom des auteurs. Pour les ouvrir à tous tes visiteurs, la Station demande d'abord l'accord écrit d'ARTE Radio (leur licence est non commerciale)."), el("button", { className: "btn ghost", on: { click: () => o.remove() } }, "D'accord"));
+  if (k === "rf") box.append(el("p", { className: "k" }, "Radio France"), el("h2", { style: "margin:6px 0" }, "Un lien, pas une copie"), el("p", {}, "Radio France refuse que d'autres applis reprennent ses flux. On met un lien vers l'émission : elle s'ouvre dans leur appli."), el("a", { className: "btn", href: "https://www.radiofrance.fr/podcasts", target: "_blank", rel: "noopener" }, "Ouvrir Radio France ↗"));
+}
+// la fiche d'une émission d'ARTE Radio : ce qu'on peut faire, et ce qu'on ne fait pas
+function fiche(n, d) { const o = el("div", { className: "sheet", on: { click: (e) => e.target === o && o.remove() } }, el("div", { className: "box", role: "dialog", "aria-label": n },
+  el("p", { className: "k" }, "ARTE Radio"), el("h2", { style: "margin:6px 0" }, n), el("p", {}, d),
+  el("ul", { className: "can" }, el("li", {}, el("i", { className: "y" }, "✓"), "L'écouter gratuitement, lue depuis leur flux, avec le nom des auteurs"), el("li", {}, el("i", { className: "n" }, "✕"), "La mettre derrière un abonnement, la couper, y ajouter de la publicité"), el("li", {}, el("i", { className: "m" }, "!"), "Leur licence est « non commerciale » : la Station leur demande un accord écrit avant de l'ouvrir à tous")),
+  el("div", { className: "row" }, el("a", { className: "btn", href: "https://www.arteradio.com", target: "_blank", rel: "noopener" }, "Écouter sur ARTE Radio ↗"), el("button", { className: "btn ghost", on: { click: () => o.remove() } }, "Fermer"))));
+  document.body.append(o); }
+// reprendre où on s'était arrêté : la position est gardée sur ton appareil
+const MEMO = "nx-pod-pos"; try { const m = JSON.parse(localStorage.getItem(MEMO) || "null"); if (m && m.pos > 30) { ep = m.ep; pos = m.pos; setTimeout(() => toast(`On reprend où tu t'étais arrêté : ${Math.floor(m.pos / 60)} min ${String(Math.floor(m.pos % 60)).padStart(2, "0")}.`), 900); } } catch (_) { /* rien */ }
+setInterval(() => { if (playing) try { localStorage.setItem(MEMO, JSON.stringify({ ep, pos })); } catch (_) { /* rien */ } }, 5000);
+// écran verrouillé, autre appli : le lecteur du téléphone garde la main (Media Session)
+if ("mediaSession" in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: "Les coulisses de Born X Burn", artist: "Brichel", album: "Station de Brichel" }); navigator.mediaSession.setActionHandler("play", () => $("#play").click()); navigator.mediaSession.setActionHandler("pause", () => $("#play").click()); navigator.mediaSession.setActionHandler("seekbackward", () => $("#back").click()); navigator.mediaSession.setActionHandler("seekforward", () => $("#fwd").click()); } catch (_) { /* rien */ } }
+player(); shelves();
+
+;window.NXPONT && NXPONT.etat("podcast", { objets: () => ({ progress }), rendre: () => { try { shelves(); } catch (_) {} } });
+})();
+</script>
+<script>aide("Les podcasts, en trois gestes", ["Appuie sur le grand bouton rond pour écouter.", "Touche un chapitre pour aller directement au bon moment.", "En bas, tous les épisodes : reprends là où tu t'étais arrêté.", "Au clavier : espace pour lire ou mettre en pause, flèches pour reculer de 15 s ou avancer de 30 s."]);</script>

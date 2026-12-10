@@ -127,7 +127,20 @@ function Retours() {
   );
 }
 
-const VOLETS = [["boussole", "La Boussole"], ["pistes", "Les pistes"], ["docs", "Les documents"], ["retours", "Ce qu'on nous dit"]];
+// les cinématiques (l'essai, version tour : sans rien de privé), à revoir quand on veut
+function Cinematiques() {
+  const { data, isLoading, isError } = useQuery({ queryKey: ["vision-cine"], queryFn: () => api.get("/admin/vision/cinematiques").then((r) => r.data.html), staleTime: 10 * 60 * 1000 });
+  if (isLoading) return <p className="tvi-vide">Chargement des cinématiques…</p>;
+  if (isError || !data) return <p className="tvi-vide">Les cinématiques n'ont pas pu être lues.</p>;
+  return (
+    <div className="tvi-cine" data-testid="tvi-cine">
+      <p className="tvi-note">Toutes les cinématiques : les moments de l'artiste, les incursions des Effaceurs, ce que voit le public. Ici, les sons sont fabriqués (ceux des packs restent dans l'essai privé), et les affiches sont celles de ta Station.</p>
+      <iframe title="Cinématiques" srcDoc={data} allow="fullscreen" />
+    </div>
+  );
+}
+
+const VOLETS = [["boussole", "La Boussole"], ["pistes", "Les pistes"], ["docs", "Les documents"], ["cine", "Les cinématiques"], ["retours", "Ce qu'on nous dit"]];
 export default function TourVision() {
   const [v, setV] = useState(() => { try { return localStorage.getItem("nx-tvi-volet") || "boussole"; } catch (_) { return "boussole"; } });
   const pick = (k) => { setV(k); try { localStorage.setItem("nx-tvi-volet", k); } catch (_) { /* rien */ } };
@@ -137,6 +150,7 @@ export default function TourVision() {
       {v === "boussole" && <Boussole />}
       {v === "pistes" && <Pistes />}
       {v === "docs" && <Documents />}
+      {v === "cine" && <Cinematiques />}
       {v === "retours" && <Retours />}
     </div>
   );

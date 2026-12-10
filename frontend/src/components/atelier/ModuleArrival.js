@@ -8,6 +8,17 @@ export const MODULES = {
   carnet: { n: "Carnet", page: "carnet", text: "Six carnets modèles t'attendent pour voir ce qu'on peut en faire.", try: "On l'essaie ?" },
   pen: { n: "Manuscrit", page: "manuscrit", text: "Ton livre ou ton scénario s'écrit directement à son vrai format.", try: "On l'essaie ?" },
   comptes: { n: "Comptes", page: "comptes", text: "Mina va te poser deux ou trois questions, une seule fois, puis elle tient tes échéances.", try: "On commence ?" },
+  commandes: { n: "Commandes", page: "commandes", text: "Tes offres, les demandes et le suivi. Il y a des exemples pour voir : modifie-les ou supprime-les, c'est à toi.", try: "On regarde ?" },
+  stand: { n: "Stand", page: "stand", text: "Ta caisse de salon. Prépare ton stand la veille, et le soir tu as le bilan.", try: "On prépare ?" },
+  sorties: { n: "Sorties", page: "sorties", text: "Ton planning de sorties, et ce que voit ton public le jour J.", try: "On regarde ?" },
+  presse: { n: "Dossier de presse", page: "presse", text: "Trois pages A4, huit mises en page. Tes œuvres sont déjà dedans.", try: "On regarde ?" },
+  kit: { n: "Kit de promotion", page: "kit", text: "Des visuels pour chaque réseau, faits avec tes œuvres.", try: "On en fait un ?" },
+  candid: { n: "Candidatures", page: "candidatures", text: "Résidences, prix, festivals : je te rappelle chaque échéance.", try: "On regarde ?" },
+  podcast: { n: "Podcasts", page: "podcasts", text: "Ton studio « À l'antenne », et une bibliothèque rangée par licence.", try: "On écoute ?" },
+  galerie: { n: "Galerie", page: "galerie", text: "Tes œuvres comme des objets : toile, plaque, pièce souple.", try: "On regarde ?" },
+  avap: { n: "Avant / après", page: "avantapres", text: "Le chemin de ton œuvre, étape par étape.", try: "On essaie ?" },
+  grib: { n: "Gribouille du jour", page: "gribouille", text: "Un petit défi par jour, dix minutes, pas plus.", try: "On en fait une ?" },
+  ensemble: { n: "Détente à plusieurs", page: "ensemble", text: "Une salle pour regarder ensemble et parler. Je l'ai rangée avec le Salon.", try: "On entre ?" },
   simu: { n: "Simulateur", page: "simulateur", text: "Tu bouges un curseur, le résultat change juste en dessous. Rien ne part nulle part.", try: "On l'essaie ?" },
 };
 const KEY = "nx-at-mods-seen";

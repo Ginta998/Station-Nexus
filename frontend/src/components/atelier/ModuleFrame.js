@@ -10,6 +10,17 @@ import Visage from "@/components/equipe/Visage";
 export const MODULE_PAGES = {
   comptes: { mod: "comptes", dossier: "comptes", n: "Comptes", eyebrow: "// ORGANISATION · TES COMPTES" },
   simulateur: { mod: "simu", dossier: "simulateur", n: "Simulateur", eyebrow: "// ORGANISATION · LE SIMULATEUR" },
+  commandes: { mod: "commandes", dossier: "commandes", n: "Commandes" },
+  stand: { mod: "stand", dossier: "stand", n: "Stand" },
+  sorties: { mod: "sorties", dossier: "sorties", n: "Sorties" },
+  presse: { mod: "presse", dossier: "presse", n: "Dossier de presse" },
+  kit: { mod: "kit", dossier: "kit", n: "Kit de promotion" },
+  candidatures: { mod: "candid", dossier: "candidatures", n: "Candidatures" },
+  podcasts: { mod: "podcast", dossier: "podcasts", n: "Podcasts" },
+  galerie: { mod: "galerie", dossier: "galerie", n: "Galerie" },
+  avantapres: { mod: "avap", dossier: "avantapres", n: "Avant / après" },
+  gribouille: { mod: "grib", dossier: "grib", n: "Gribouille du jour" },
+  ensemble: { mod: "ensemble", dossier: "ensemble", n: "Détente à plusieurs" },
 };
 
 // l'état d'un artefact, réglé par l'admin dans le Nexus Shop (en maintenance, indisponible)

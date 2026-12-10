@@ -384,3 +384,4 @@ select.tn2-in{flex:0 1 190px;cursor:pointer}
 .tvi-ret li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;padding:10px 12px;border:1px solid var(--border-color,#ffffff22)}
 .tvi-ret li b{font-size:20px;font-variant-numeric:tabular-nums}.tvi-ret li small{color:var(--text-secondary)}
 /* l'humeur dans l'en-tête de la bulle et le journal */
+.tvi-cine iframe{display:block;width:100%;height:min(86vh,980px);border:1px solid var(--border-c);background:#000}
