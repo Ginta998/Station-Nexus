@@ -121,6 +121,7 @@ export function Sommaire({ items }) {
 
 /* La planche de la direction artistique : le langage Nexus montré, pas décrit.
    Les objets sont des recréations originales, d'après les inspirations envoyées par Brichel (aucune image d'origine). */
+// la palette des interfaces (celle de la marque est dans MarqueDA)
 const PALETTE = [
   ["Noir profond", "#0a0a0c", "le fond"], ["Blanc cassé", "#f2ede4", "le texte, le papier"], ["Rouge cachet", "#e5432d", "la couleur qui claque"],
   ["Rose néon", "#ff3d8b", "accent"], ["Orange signal", "#ff7a1a", "accent"], ["Vert acide", "#b6ff3b", "accent, la Station sûre"], ["Jaune ticket", "#ffd400", "accent"], ["Argent", "#b9bcc4", "le filigrane"],
@@ -128,11 +129,11 @@ const PALETTE = [
 export function PlancheDA() {
   return (
     <section className="dn-da" data-testid="dn-da">
-      <h2 className="dn-da-h"><span>A</span>La palette</h2>
+      <h2 className="dn-da-h"><span>03</span>La palette Nexus</h2>
       <p className="dn-da-p">Un noir profond, un blanc cassé, et une seule couleur qui claque par objet.</p>
       <div className="da-pal">{PALETTE.map(([n, c, r]) => <div key={c} className="da-sw"><i style={{ background: c }} /><b>{n}</b><code>{c.toUpperCase()}</code><small>{r}</small></div>)}</div>
 
-      <h2 className="dn-da-h"><span>B</span>La typographie</h2>
+      <h2 className="dn-da-h"><span>04</span>La typographie</h2>
       <div className="da-typo">
         <div className="da-t1">STATION NEXUS</div>
         <div className="da-t2">// SURTITRE EN CAPITALES ESPACÉES</div>
@@ -141,7 +142,7 @@ export function PlancheDA() {
         <div className="da-fonts"><span>Titres · Chakra Petch / Bebas Neue</span><span>Données · JetBrains Mono</span><span>Texte · Inter</span></div>
       </div>
 
-      <h2 className="dn-da-h"><span>C</span>Les cadres et les repères</h2>
+      <h2 className="dn-da-h"><span>05</span>Les cadres et les repères</h2>
       <div className="da-cadres">
         <div className="da-c c1"><small>// UN COIN COUPÉ</small><b>Le cadre de base</b></div>
         <div className="da-c c2"><small>// DEUX COINS</small><b>Les objets importants</b></div>
@@ -152,7 +153,7 @@ export function PlancheDA() {
       </div>
       <p className="dn-da-p regle">✕ Jamais de carré et d'arrondi mélangés dans le même objet.</p>
 
-      <h2 className="dn-da-h"><span>D</span>Les objets</h2>
+      <h2 className="dn-da-h"><span>06</span>Les objets</h2>
       <div className="da-obj">
         <figure><div className="o-lettre"><span className="fil">STATION NEXUS · STATION NEXUS · STATION NEXUS</span><small>// À L'ATTENTION DE</small><b>Lou</b><p>Votre place est réservée. Présentez cette lettre à l'entrée de la Station.</p><i className="sceau">N</i></div><figcaption><b>La lettre noire</b> à cachet rouge, filigrane d'argent. Pour les objets précieux.</figcaption></figure>
         <figure><div className="o-ticket"><div className="tl"><small>// BILLET · ADMIS 1</small><b>Born X Burn</b><span>DIM. 20 H · SALLE 03</span><CodeBarre texte="ticket" h={20} /></div><div className="tr"><span>N°</span><b>0128</b></div></div><figcaption><b>Le ticket</b>, papier crème perforé (d'après les tickets Argus).</figcaption></figure>
@@ -162,7 +163,7 @@ export function PlancheDA() {
         <figure><div className="o-hud"><div className="hd"><small>// SYSTÈME</small><span>EN LIGNE</span></div><div className="gauge"><i style={{ width: "72%" }} /></div><div className="gauge"><i style={{ width: "38%" }} /></div><div className="glyph">001</div><svg viewBox="0 0 100 40" aria-hidden="true"><path d="M0 30 L15 22 L30 26 L45 10 L60 18 L75 6 L100 14" /></svg></div><figcaption><b>L'interface</b>, jauges, glyphe, courbe (d'après Glyph/001 et Cyberpunk Interface).</figcaption></figure>
       </div>
 
-      <h2 className="dn-da-h"><span>E</span>La matière</h2>
+      <h2 className="dn-da-h"><span>07</span>La matière</h2>
       <div className="da-mat"><div className="m-grain"><small>GRAIN ARGENTIQUE</small></div><div className="m-papier"><small>PAPIER CRÈME</small></div><div className="m-argent"><small>FILIGRANE D'ARGENT</small></div></div>
       <p className="dn-da-p regle">La seule règle de contenu : pas de signes religieux. Les kanji, le jaune et les armes sont permis.</p>
     </section>

@@ -22,7 +22,7 @@ SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,39}$")
 GLOBALES = {
     "users", "deleted_accounts", "stations", "push_subscriptions",
     "defense_hits", "defense_blocks", "admin_devices", "admin_journal",
-    "licences", "licences_preuves", "filigranes", "vision_docs",
+    "licences", "licences_preuves", "filigranes", "vision_docs", "vision_medias",
     "passeports",  # le passeport du Voyage : un par compte, valable partout
     "bannieres", "billets",  # l'affiche de chaque Station au registre ; les billets d'embarquement d'une Station à l'autre
     "legal_info", "tour_checklist",  # l'identité légale de la plateforme (une seule) ; la liste « À remplir » de la tour
@@ -36,7 +36,7 @@ RESERVES = {
     "a-propos", "atelier", "beta", "carnet", "contact", "d", "essai", "etagere", "journal", "legal", "marketplace", "membres",
     "nouveautes", "oeuvre", "parametres", "partage", "partager", "payment", "planning", "resiliation", "retractation", "revenus",
     "salon", "shop", "soutien", "tour", "univers", "voyage", "api", "static", "portraits", "favicons", "modules", "equipe",
-    "nexus-shop", "alexandrie", "cosmic-bunny", "admin", "aide", "connexion", "inscription", "compte", "www", "app", "s",
+    "nexus-shop", "alexandrie", "cosmic-bunny", "marque", "admin", "aide", "connexion", "inscription", "compte", "www", "app", "s",
 }
 
 

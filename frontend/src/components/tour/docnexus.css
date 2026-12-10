@@ -127,3 +127,37 @@
   .nx-print .dn-toc{padding:4mm 2mm}
 }
 .tf-vues .tf-pdf{margin-left:auto;border-color:#e5432d!important;color:#e5432d!important}
+
+/* ===== la marque et la planche d'inspiration (MarqueDA) ===== */
+.mda{padding:6px 36px 0}
+.mda-logos{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.mda-logos>div{position:relative;display:grid;place-items:center;padding:18px 14px 30px;min-height:150px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.mda-logos img{max-width:100%;max-height:220px}
+.mda-logos small{position:absolute;left:12px;bottom:9px;font:700 8px "JetBrains Mono",monospace;letter-spacing:.2em}
+.mda-logos .lv{grid-column:span 2;grid-row:span 2;background:#1856a8;color:#f3e9d6}.mda-logos .lh{grid-column:span 4;background:#f3e9d6;color:#1856a8}
+.mda-logos .ll{grid-column:span 2;background:#e9e4da;color:#2b2b2b}.mda-logos .lr{grid-column:span 2;background:#14161b;color:#f3e9d6}.mda-logos .lr img{width:110px}
+.mda-bun{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:12px}
+.mda-bun figure{margin:0;padding:8px 8px 4px;background:#f3e9d6;color:#1856a8;text-align:center;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.mda-bun img{width:100%;display:block}.mda-bun figcaption{font:700 8px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;padding:4px 0}
+.mda-fonts{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:18px}
+.mda-fs{position:relative;padding:20px;background:var(--dn-cart);border:1px solid var(--dn-ln);container-type:inline-size;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+.mda-fs small{font:700 9px "JetBrains Mono",monospace;letter-spacing:.22em;color:var(--dn-ac)}
+.mda-lic{position:absolute;right:14px;top:14px;padding:3px 8px;background:#ff3b2f;color:#0a0a0c;font:700 8px "JetBrains Mono",monospace;letter-spacing:.18em}
+.mda-fs .k{font-family:"Kusanagi Nexus",sans-serif;color:#fff}.mda-fs .big{margin:10px 0 6px;font-size:12cqi;line-height:1;white-space:nowrap}.mda-fs .abc{font-size:4.4cqi;line-height:1.5;color:var(--dn-tx);word-break:break-all}
+.mda-fs.yuji .big{font:400 clamp(24px,8cqi,40px)/1.25 "Yuji Syuku",serif;white-space:normal;color:#fff}.mda-fs.yuji .abc{font-family:"Yuji Syuku",serif;font-size:16px}
+.mda-fs p{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--dn-ln);font-size:12.5px;color:var(--dn-tx2)}
+.mda-manque{margin:12px 0;padding:14px;border:1px dashed var(--dn-ln);color:var(--dn-tx2);font-size:13px}
+.mda-pal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:18px;break-inside:avoid}
+.mda-pal div{display:flex;flex-direction:column;font-size:11px}.mda-pal i{height:80px;border:1px solid var(--dn-ln);margin-bottom:6px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.mda-pal b{color:var(--dn-tx);font-weight:600}.mda-pal code{font:11px "JetBrains Mono",monospace;color:var(--dn-tx2)}.mda-pal small{color:var(--dn-tx2)}
+.mda-insp{columns:3 220px;column-gap:12px}
+.mda-in{break-inside:avoid;margin:0 0 12px;background:var(--dn-cart);border:1px solid var(--dn-ln);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.mda-in img{display:block;width:100%}.mda-ph{aspect-ratio:3/4;background:#ffffff08}
+.mda-in figcaption{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:10px 12px}
+.mda-in figcaption p{margin:0;font-size:12.5px;line-height:1.45;color:var(--dn-tx2)}.mda-nom{font:11px "JetBrains Mono",monospace}
+.mda-in button{flex:none;padding:3px 7px;background:none;border:1px solid var(--dn-ln);color:var(--dn-tx2);font:600 10px Inter,sans-serif;cursor:pointer}
+.mda-dep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.mda-dep input[type=text],.mda-dep input:not([type]){flex:1 1 260px;padding:9px 10px;background:var(--dn-cart);border:1px solid var(--dn-ln);color:var(--dn-tx);font:13px Inter,sans-serif}
+.mda-dep small{flex-basis:100%;color:var(--dn-tx2);font-size:11.5px}
+@media (max-width:640px){.mda{padding:6px 20px 0}.mda-logos{grid-template-columns:repeat(2,1fr)}.mda-logos .lv,.mda-logos .lh,.mda-logos .ll,.mda-logos .lr{grid-column:span 2;grid-row:auto}.mda-bun{grid-template-columns:repeat(3,1fr)}.mda-fonts{grid-template-columns:1fr}.mda-pal{grid-template-columns:repeat(4,1fr)}}
+@media print{.nx-print .mda{padding:0 2mm}.nx-print .mda-logos>div,.nx-print .mda-in,.nx-print .mda-fs{break-inside:avoid}.nx-print .mda-fs{--dn-tx:#f2ede4;--dn-tx2:#a8a39a;background:#14161b}}

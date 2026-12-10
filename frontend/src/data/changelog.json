@@ -1,6 +1,20 @@
 {
- "version": "1.12.0",
+ "version": "1.13.0",
  "patches": [
+  {
+   "v": "1.13.0",
+   "date": "2026-12-10",
+   "title": "La marque dans la tour",
+   "groups": {
+    "Nouveau": [
+     "Tour › Vision › Direction visuelle : la marque (Bunny au pinceau, les compositions, les expressions, la palette, les polices) et la planche d'inspiration.",
+     "On y dépose une fois la police du logo et les images d'inspiration : elles restent dans le stockage de la plateforme, jamais dans GitHub, et seul l'admin les voit. Elles partent aussi dans le PDF."
+    ],
+    "Sécurité": [
+     "Dépôt réservé à l'admin, type vérifié sur les premiers octets (images PNG, JPEG, WebP ; polices WOFF, WOFF2, OTF, TTF), taille plafonnée, 40 fichiers au plus, lecture admin seule sans cache. Passe d'attaque relancée."
+    ]
+   }
+  },
   {
    "v": "1.12.0",
    "date": "2026-12-10",

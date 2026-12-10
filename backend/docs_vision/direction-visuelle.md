@@ -1,6 +1,15 @@
-# Direction visuelle « Nexus » (9 décembre 2026)
+# Direction visuelle « Nexus » (9 décembre 2026, mise à jour le 10)
 
 Tirée des inspirations envoyées par Brichel : la lettre noire à cachet rouge, la fiche HARON, les affiches PO et Outlaw Star, les tickets Argus, les cartes CBRPNK, Glyph/001 et Cyberpunk Interface.
+
+## La marque
+- **Le logo** : Bunny **au pinceau** (jamais la version pleine) et le nom. On choisit une composition (verticale, horizontale, lettrage seul, icône ronde) et une couleur (crème sur bleu, bleu sur crème, anthracite).
+- **La police du nom** : Kusanagi. Licence achetée par Brichel, usage personnel, logos et site : jamais dans GitHub, jamais partagée. Dans la tour, elle se dépose une fois (Vision › Direction visuelle) et reste dans le stockage de la plateforme.
+- **La police de la phrase** : Yuji Syuku (OFL). « Là où l'art prend vie », « Fais de ton art un monde ».
+- **La palette de la marque** : bleu #1856A8, crème #F3E9D6, rouge #C8241C, rose #F2A7BF, anthracite #2B2B2B, turquoise #2F7D86, orange #E0621F.
+
+## La planche d'inspiration
+Glyph/001 (la carte, une lettre), HARON (la fiche), Outlaw Star (l'affiche dense), CBRPNK (les tuiles), Argus (le ticket), Cyberpunk Interface (le tableau de bord), Future Fashion (le personnage qui déborde), Confused (la console blanche), Brandname (le classique dans un HUD), la tablette ambrée (l'objet). Les images ne sont pas à nous : elles se déposent dans la tour, jamais dans GitHub. Le document complet, avec les images, est aussi une page privée et un PDF.
 
 ## Le langage
 - **Des cadres aux coins coupés** (un ou deux coins). Pas de mélange de carré et d'arrondi dans le même objet.

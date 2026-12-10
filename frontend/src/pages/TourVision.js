@@ -8,6 +8,7 @@ import { BOUSSOLE } from "@/data/vision";
 import VisionView from "@/components/atelier/VisionView";
 import { md, titreDe, DocNexus, BoutonPDF, Sommaire, PlancheDA } from "@/components/tour/DocNexus";
 import data from "@/data/changelog.json";
+import MarqueDA from "@/components/tour/MarqueDA";
 
 /* Tour › Vision : le cap de Station Nexus, au même endroit que tout le reste (réservé à l'admin).
    Trois volets : la Boussole et ce qu'on a découvert ; les pistes (l'ancienne page Vision de l'Atelier) ;
@@ -74,7 +75,7 @@ function Documents() {
   const doc = docs.find((d) => d.id === cur) || docs[0];
   const html = useMemo(() => (doc ? md(doc.texte, { sansTitre: true }) : ""), [doc]);
   const numDe = (d) => docs.findIndex((x) => x.id === d.id) + 1;
-  const page = (d) => { const t = titreDe(d.texte, d.titre); return <DocNexus key={d.id} titre={t.titre} date={t.date} famille={d.famille} num={numDe(d)} html={md(d.texte, { sansTitre: true })} avant={d.id === "direction-visuelle" ? <PlancheDA /> : null} />; };
+  const page = (d) => { const t = titreDe(d.texte, d.titre); return <DocNexus key={d.id} titre={t.titre} date={t.date} famille={d.famille} num={numDe(d)} html={md(d.texte, { sansTitre: true })} avant={d.id === "direction-visuelle" ? <><MarqueDA impression /><PlancheDA /></> : null} />; };
   const vus = q.trim() ? docs.filter((d) => (d.titre + " " + d.texte).toLowerCase().includes(q.trim().toLowerCase())) : docs;
   const enregistrer = async () => { try { await api.put(`/admin/vision/docs/${doc.id}`, { texte: edit }); toast.success("Document enregistré"); setEdit(null); refetch(); } catch (e) { toast.error(e?.response?.data?.detail || "Enregistrement impossible"); } };
   const revenir = async () => { try { await api.delete(`/admin/vision/docs/${doc.id}`); toast.success("Retour au texte d'origine"); refetch(); } catch (_) { toast.error("Impossible"); } };
@@ -98,7 +99,7 @@ function Documents() {
           {doc.modifie && edit === null && <button className="tc-btn" onClick={revenir}>Revenir au texte d'origine</button>}
           {edit === null && <BoutonPDF nom={"Station Nexus — " + titreDe(doc.texte, doc.titre).titre} rendre={() => page(doc)} testid="tvi-pdf" />}
         </div>
-        {edit === null ? (() => { const t = titreDe(doc.texte, doc.titre); return <DocNexus titre={t.titre} date={t.date} famille={doc.famille} num={numDe(doc)} html={html} avant={doc.id === "direction-visuelle" ? <PlancheDA /> : null} />; })()
+        {edit === null ? (() => { const t = titreDe(doc.texte, doc.titre); return <DocNexus titre={t.titre} date={t.date} famille={doc.famille} num={numDe(doc)} html={html} avant={doc.id === "direction-visuelle" ? <><MarqueDA /><PlancheDA /></> : null} />; })()
           : <textarea className="tvi-ed" value={edit} onChange={(e) => setEdit(e.target.value)} spellCheck aria-label="Texte du document (Markdown)" />}
       </article>
     </div>
