@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
-import { atelierApi, imgSrc } from "@/lib/atelier";
+import { atelierApi, imgSrc, bootstrapAvecAttente } from "@/lib/atelier";
 import { mediaUrl } from "@/lib/api";
 import AtelierLoader from "@/components/atelier/AtelierLoader";
 import { configureSound, startPortalAmbience, PORTAL_AMBIENCES } from "@/lib/sound";
@@ -74,7 +74,7 @@ export default function Atelier() {
           requestAnimationFrame(tick);
         });
         setStep(1);
-        const data = cached || await qc.fetchQuery({ queryKey: ["atelier"], queryFn: atelierApi.bootstrap, staleTime: Infinity });
+        const data = cached || await qc.fetchQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: Infinity });
         if (!alive) return;
         if (direct) { await loadApp(); if (alive) setPhase("ready"); return; }
         const cfg = data.config || {};

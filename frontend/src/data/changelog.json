@@ -1,6 +1,31 @@
 {
-  "version": "1.23.0",
+  "version": "1.24.0",
   "patches": [
+    {
+      "v": "1.24.0",
+      "date": "10 décembre 2026",
+      "title": "La tour à part, le manga dans le Carnet, les choix en tiroir, écrire sans connexion",
+      "groups": {
+        "Nouveau": [
+          "Carnet : un sens de lecture « de droite à gauche », comme un manga. La couverture est à droite, les pages se tournent vers la droite, on avance en touchant à gauche.",
+          "Écrire sans connexion : dans un artefact ou le Manuscrit, ce qui est enregistré sans réseau est gardé sur l'appareil, puis envoyé tout seul au retour de la connexion.",
+          "Manuscrit : les longues listes de choix (couleur et texture du papier, intérieur, modèles, matière et intérieur du Codex) deviennent des tiroirs. Une ligne par réglage ; on la touche, les choix s'ouvrent, on choisit, ça se referme.",
+          "Tour de contrôle : Sayuri te propose les nouveautés de la dernière version à l'accueil, avec un bouton « Essayer » pour chacune.",
+          "Tour › Cinématiques : les animations « Quête acceptée » et « Quête accomplie » se rejouent d'ici.",
+          "Les questions personnelles de l'Équipe passent après les questions de métier, et elles demandent d'abord la permission. « Pas maintenant » ne change rien ; elles ne reposent la question que bien plus tard, et plus du tout après deux refus."
+        ],
+        "Changé": [
+          "Récompenses de quête : 12 au lieu de 30. Trois thèmes spatiaux (Singularité, Black Hole, Supernova), trois fonds animés, deux fonds en pixel art, deux albums et deux artefacts. Tout le reste retourne au Nexus Shop ; les autres quêtes gardent leur souvenir.",
+          "La tour est un lieu à part : les bulles et la pastille de l'Équipe, la quête accomplie et la carte prennent les couleurs de la tour, plus celles du thème de ta Station.",
+          "Tour › Dev et les autres pages : la fille qui explique est en haut de la page sur téléphone, pas tout en bas.",
+          "Manuscrit : les boutons Retour et Suivant sont sur une barre pleine ; les choix ne transparaissent plus dessous."
+        ],
+        "Corrigé": [
+          "La pastille de Sayuri (Sécurité) n'est plus cachée en bas à gauche : elle se pose en bas à droite, comme partout.",
+          "Le bouton « Chercher la marque » (retrouver un filigrane) n'est plus noir sur noir."
+        ]
+      }
+    },
     {
       "v": "1.23.0",
       "date": "2026-12-10",

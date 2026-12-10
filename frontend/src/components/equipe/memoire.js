@@ -4,7 +4,7 @@ import { EVENTS } from "@/data/equipe/events";
 import { choisirAccueil } from "@/data/equipe/accueil";
 import { ajouterAppels } from "@/data/equipe/appels";
 import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
-import { CONNAITRE } from "@/data/equipe/connaitre";
+import { CONNAITRE, PERMISSION } from "@/data/equipe/connaitre";
 import { RETICENCE } from "@/data/equipe/reticence";
 import { SCENES_LIEN } from "@/data/equipe/liens";
 import { lienDe, NIVEAUX } from "@/lib/lien";
@@ -158,6 +158,8 @@ export function eqAct(a) {
   if (p[1] === "ann") { m.ann = [...(m.ann || []).filter((x) => x !== p.slice(2).join(":")), p.slice(2).join(":")].slice(-60); } // une sortie déjà annoncée par Inès
   if (p[1] === "adr") { m.adr = m.adr || {}; m.adr[p[2]] = p[3]; }
   if (p[1] === "civ") m.civ = p[2] === "-" ? "" : p[2];
+  // une question personnelle refusée : notée (combien de fois, et quand), pour ne pas la reposer trop tôt
+  if (p[1] === "knr") { m.knr = m.knr || {}; m.knr[p[2]] = m.knr[p[2]] || {}; const o = m.knr[p[2]][p[3]] || { n: 0 }; m.knr[p[2]][p[3]] = { n: o.n + 1, at: (m.talks || {})[p[2]] || 0 }; }
   if (p[1] === "kn") { m.kn = m.kn || {}; m.kn[p[2]] = m.kn[p[2]] || {}; m.kn[p[2]][p[3]] = p[4]; }
   save(m);
 }
@@ -240,10 +242,18 @@ export function compose(who, base0, ctx, place, creator) {
   const qx = questNow(m, creator, who, place);
   // faire connaissance : tu ou vous, comment t'appeler, puis quelques questions, une à la fois (jamais pendant une quête)
   const K = CONNAITRE[who];
-  if (K && !qx && base.start(ctx) === "bonjour" && !ctx.titre && (m.talks[who] || 0) >= 3) {
-    const kn = (m.kn || {})[who] || {};
-    const q = !(m.adr || {})[who] ? K.adr : K.q.find((x) => !kn[x.id] && (m.talks[who] || 0) >= x.apres);
-    if (q && Math.random() < (q === K.adr ? 0.5 : 0.25)) { const s = merge(base, { nodes: q.nodes }, `kn_${who}_`, ctx); return { ...s, start: () => `kn_${who}_a` }; }
+  // (un essai depuis la tour : la prochaine question personnelle, tout de suite)
+  let knForce = false; try { knForce = sessionStorage.getItem("nx-eq-connaitre") === "1" && !!K; if (knForce) sessionStorage.removeItem("nx-eq-connaitre"); } catch (_) { /* rien */ }
+  if (K && !qx && ((base.start(ctx) === "bonjour" && !ctx.titre && (m.talks[who] || 0) >= 3) || knForce)) {
+    const kn = (m.kn || {})[who] || {}; const knr = (m.knr || {})[who] || {}; const t = m.talks[who] || 0;
+    const libre = (x) => (creator || x.public) && !kn[x.id] && (!knr[x.id] || (knr[x.id].n < 2 && t >= knr[x.id].at + 6));
+    const q = knForce ? K.q.find((x) => x.perso && !kn[x.id] && (creator || x.public)) || K.q.find((x) => x.perso)
+      : !(m.adr || {})[who] ? K.adr : K.q.find((x) => libre(x) && t >= x.apres);
+    if (q && (knForce || Math.random() < (q === K.adr ? 0.5 : 0.25))) {
+      const P = PERMISSION[who];
+      const nodes = q.perso && P ? { ...q.nodes, ask: { expr: P.expr, say: P.say, choices: [{ me: P.oui, go: "a" }, { me: P.non, act: `eq:knr:${who}:${q.id}`, go: "refus" }] }, refus: { expr: "sourire", say: P.refus, next: "@start" } } : q.nodes;
+      const s = merge(base, { nodes }, `kn_${who}_`, ctx); return { ...s, start: () => `kn_${who}_${q.perso && P ? "ask" : "a"}` };
+    }
   }
   if (qx) return questScript(base, qx, ctx);
   // le lien a passé un niveau : sa scène se joue d'abord (comme un soutien de Fire Emblem), une par niveau, dans l'ordre

@@ -28,37 +28,53 @@
     if (out.length) { const s = document.createElement("style"); s.textContent = out.join("\n"); document.head.append(s); }
   }
   function theme() {
-    if (!PW) return; let P; try { P = PW.document.documentElement; } catch (_) { return; }
-    const cs = PW.getComputedStyle(P); const g = (n) => cs.getPropertyValue(n).trim();
-    const bg = g("--bg-primary") || g("--bg") || "#0b0d12", bg2 = g("--bg-secondary") || g("--bg2") || bg, tx = g("--text-primary") || g("--ink") || "#eaf1ff", tx2 = g("--text-secondary") || g("--ink2") || tx, br = g("--brand") || g("--acc") || "#3f86ff", br2 = g("--brand-2") || br;
+    if (!PW) return; let P, S; try { P = PW.document.documentElement; S = PW.document.body.classList.contains("nx-tour-open") && PW.document.querySelector(".tc") || P; } catch (_) { return; }
+    // dans la tour de contrôle, l'artefact (la carte) prend les couleurs et les polices de la tour, pas celles de la Station
+    const tour = S !== P; R.classList.toggle("nx-dans-tour", tour);
+    if (tour && !document.getElementById("nx-tour-fonts")) { const l = document.createElement("link"); l.id = "nx-tour-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Michroma&family=Lexend:wght@300;400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"; document.head.append(l); }
+    const cs = PW.getComputedStyle(S); const g = (n) => cs.getPropertyValue(n).trim();
+    const bg = g("--bg-primary") || g("--bg") || "#0b0d12", bg2 = g("--bg-secondary") || g("--bg2") || bg, tx = g("--text-primary") || g("--ink") || "#eaf1ff", tx2 = g("--text-secondary") || g("--ink2") || tx, br = g("--brand") || g("--acc") || "#3f86ff", br2 = (tour ? "" : g("--brand-2")) || br;
     const sombre = lum(bg) < .3; const st = R.style;
     const v = { "--bg": "transparent", "--bg2": `color-mix(in srgb,${bg2} 92%,transparent)`, "--acc": br, "--acc2": br2, "--ink": tx, "--ink2": tx2, "--hair": `color-mix(in srgb,${tx} 16%,transparent)`,
       "--glass": `color-mix(in srgb,${bg2} 86%,transparent)`, "--glass2": `color-mix(in srgb,${bg2} 94%,transparent)`, "--sky": "transparent", "--glow": `0 0 18px color-mix(in srgb,${br} 35%,transparent)`,
       "--on": lum(br) > .55 ? "#0b0d12" : "#fff", "--r": g("--radius-base") || "10px", "--brand": br, "--brand2": br2, "--panel": bg2, "--line": `color-mix(in srgb,${tx} 14%,transparent)`, "--onbrand": lum(br) > .55 ? "#0b0d12" : "#fff" };
     // certaines polices de titre (Michroma) dessinent l'euro comme un zéro : l'euro seul vient d'une police lisible
     if (!document.getElementById("nx-euro")) { const e = document.createElement("style"); e.id = "nx-euro"; e.textContent = '@font-face{font-family:"NX Euro";src:local("Arial"),local("Helvetica Neue"),local("Helvetica"),local("Roboto"),local("DejaVu Sans");unicode-range:U+20AC}'; document.head.append(e); }
-    const fd = g("--font-display"), fb = g("--font-body"); if (fd) v["--fd"] = `"NX Euro",${fd}`; if (fb) v["--fb"] = fb;
+    const fd = g("--font-display"), fb = g("--font-body") || (tour ? '"Lexend",system-ui,sans-serif' : ""); if (fd) v["--fd"] = `"NX Euro",${fd}`; if (fb) v["--fb"] = fb;
     Object.entries(v).forEach(([a, b]) => st.setProperty(a, b));
     st.colorScheme = sombre ? "dark" : "light"; R.setAttribute("data-th", "station"); R.dataset.sombre = sombre ? "1" : "0";
     polices([fd, fb]);
   }
   if (PW) {
-    theme(); try { new PW.MutationObserver(theme).observe(PW.document.documentElement, { attributes: true, attributeFilter: ["style", "class", "data-theme", "data-pg-panneaux"] }); } catch (_) { /* rien */ }
+    theme(); try { new PW.MutationObserver(theme).observe(PW.document.documentElement, { attributes: true, attributeFilter: ["style", "class", "data-theme", "data-pg-panneaux"] }); new PW.MutationObserver(theme).observe(PW.document.body, { attributes: true, attributeFilter: ["class", "data-tc-pal", "data-tc-clair"] }); } catch (_) { /* rien */ }
     setTimeout(theme, 400);
   }
   // les données : une seule boîte par artefact et par Station, sur le serveur (le créateur seul)
   const tok = () => { try { const t = localStorage.getItem("sx_token"); return t ? { Authorization: "Bearer " + t } : {}; } catch (_) { return {}; } };
-  async function charger(id) { if (BOITE) return BOITE.lire(id); if (!API) return null; try { const r = await fetch(`${API}/atelier/modules-data/${id}`, { headers: tok() }); if (!r.ok) return null; const j = await r.json(); return j && j.data ? j.data : null; } catch (_) { return null; } }
+  // hors ligne : la dernière version est gardée sur l'appareil et part au retour de la connexion (même file que la Station, lib/horsLigne.js)
+  const AK = (id) => `nx-att:mod:${API}:${id}`;
+  const enAttenteMod = (id) => { try { const x = localStorage.getItem(AK(id)); return x ? JSON.parse(x).v : null; } catch (_) { return null; } };
+  let prev = false;
+  async function envoyer(id, data) {
+    const body = JSON.stringify({ data });
+    try { localStorage.setItem(AK(id), JSON.stringify({ t: Date.now(), v: data })); } catch (_) { /* trop lourd pour l'appareil : on tente quand même le réseau */ }
+    try { const r = await fetch(`${API}/atelier/modules-data/${id}`, { method: "PUT", headers: { ...tok(), "Content-Type": "application/json" }, body });
+      if (r.ok || (r.status >= 400 && r.status < 500)) { try { localStorage.removeItem(AK(id)); } catch (_) { /* rien */ } } }
+    catch (_) { if (!prev) { prev = true; try { window.toast?.("Pas de connexion : c'est gardé sur ton appareil, et ça part dès qu'elle revient."); } catch (_) { /* rien */ } } }
+  }
+  const vider = () => { if (!API || navigator.onLine === false) return; try { const P = `nx-att:mod:${API}:`; for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith(P)) { const v = JSON.parse(localStorage.getItem(k)).v; envoyer(k.slice(P.length), v); } } } catch (_) { /* rien */ } prev = false; };
+  if (API) { addEventListener("online", vider); setTimeout(vider, 2000); }
+  async function charger(id) { if (BOITE) return BOITE.lire(id); if (!API) return null; const a = enAttenteMod(id); if (a) return a; try { const r = await fetch(`${API}/atelier/modules-data/${id}`, { headers: tok() }); if (!r.ok) return null; const j = await r.json(); return j && j.data ? j.data : null; } catch (_) { return null; } }
   let tG = 0;
-  function garder(id, data) { if (BOITE) { BOITE.ecrire(id, data); return; } if (!API) return; clearTimeout(tG); tG = setTimeout(async () => { try { await fetch(`${API}/atelier/modules-data/${id}`, { method: "PUT", headers: { ...tok(), "Content-Type": "application/json" }, body: JSON.stringify({ data }) }); } catch (_) { /* hors ligne : on réessaiera au prochain changement */ } }, 700); }
+  function garder(id, data) { if (BOITE) { BOITE.ecrire(id, data); return; } if (!API) return; clearTimeout(tG); tG = setTimeout(() => envoyer(id, data), 700); }
   const visage = (qui, h = "neutre") => `/portraits/equipe/${qui}/${h}.png`;
   // ce qu'un artefact signale à la Station (une création, un geste) : la Station décide
   const dire = (msg) => { try { PW && PW.postMessage({ nx: "module", ...msg }, location.origin); } catch (_) { /* rien */ } };
   // ---- la mémoire d'un artefact (les modules du Shop) : lue une fois au démarrage, gardée sur le serveur ----
   const CFG = window.NX_MODULE || null; let MEM = null;
-  if (CFG && BOITE) MEM = BOITE.lire(CFG.id); else if (CFG && API) { try { const x = new XMLHttpRequest(); x.open("GET", `${API}/atelier/modules-data/${CFG.id}`, false); const h = tok(); if (h.Authorization) x.setRequestHeader("Authorization", h.Authorization); x.send(); if (x.status === 200) MEM = (JSON.parse(x.responseText) || {}).data || null; } catch (_) { MEM = null; } }
+  if (CFG && BOITE) MEM = BOITE.lire(CFG.id); else if (CFG && API && enAttenteMod(CFG.id)) MEM = enAttenteMod(CFG.id); else if (CFG && API) { try { const x = new XMLHttpRequest(); x.open("GET", `${API}/atelier/modules-data/${CFG.id}`, false); const h = tok(); if (h.Authorization) x.setRequestHeader("Authorization", h.Authorization); x.send(); if (x.status === 200) MEM = (JSON.parse(x.responseText) || {}).data || null; } catch (_) { MEM = null; } }
   MEM = MEM && typeof MEM === "object" ? MEM : {}; MEM.ls = MEM.ls || {}; MEM.etat = MEM.etat || null;
-  let tM = 0; const sauve = () => { if (CFG && BOITE) { clearTimeout(tM); tM = setTimeout(() => BOITE.ecrire(CFG.id, MEM), 500); return; } if (!CFG || !API) return; clearTimeout(tM); tM = setTimeout(() => { const body = JSON.stringify({ data: MEM }); if (body.length > (CFG.id === "calques" ? 3900000 : 290000)) { try { window.toast?.("C'est trop lourd pour être gardé : retire une grande image."); } catch (_) { /* rien */ } return; } fetch(`${API}/atelier/modules-data/${CFG.id}`, { method: "PUT", headers: { ...tok(), "Content-Type": "application/json" }, body }).catch(() => {}); }, 800); };
+  let tM = 0; const sauve = () => { if (CFG && BOITE) { clearTimeout(tM); tM = setTimeout(() => BOITE.ecrire(CFG.id, MEM), 500); return; } if (!CFG || !API) return; clearTimeout(tM); tM = setTimeout(() => { const body = JSON.stringify({ data: MEM }); if (body.length > (CFG.id === "calques" ? 3900000 : 290000)) { try { window.toast?.("C'est trop lourd pour être gardé : retire une grande image."); } catch (_) { /* rien */ } return; } envoyer(CFG.id, MEM); }, 800); };
   // les clés du stockage local que l'artefact utilise pour ses données : elles vont sur le serveur, pas dans le navigateur
   if (CFG && (API || BOITE) && Array.isArray(CFG.cles) && CFG.cles.length) {
     const P = Storage.prototype, og = P.getItem, os = P.setItem, orm = P.removeItem; const a = (k) => typeof k === "string" && CFG.cles.some((c) => k.startsWith(c));

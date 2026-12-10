@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, mediaUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
+import { horsLigne, garderEnAttente, retirerAttente, enAttente, quandRetour } from "@/lib/horsLigne";
 
 const get = (u) => api.get(u).then((r) => r.data);
 const send = (m, u, b) => api[m](u, b).then((r) => r.data);
@@ -209,10 +210,17 @@ export const imgSrc = (u) => (u ? mediaUrl(driveImg(u)) : "");
 export const todayStr = () => new Date().toLocaleDateString("sv-SE");
 export const stripHtml = (h) => (h || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 
+// les textes écrits hors ligne, pas encore envoyés : ils passent devant ce que dit le serveur (ils sont plus récents)
+quandRetour("item:", (v) => atelierApi.updateItem(v.id, pickItem(v)));
+export async function bootstrapAvecAttente() {
+  const d = await atelierApi.bootstrap(); const att = enAttente("item:"); if (!att.length || !d?.items) return d;
+  const m = new Map(att.map(([, v]) => [v.id, v]));
+  return { ...d, items: d.items.map((x) => (m.has(x.id) ? { ...x, ...m.get(x.id) } : x)) };
+}
 // Données de l'Atelier : chargées une fois par l'écran de chargement, puis mises à jour localement
 export function useAtelier() {
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ["atelier"], queryFn: atelierApi.bootstrap, staleTime: Infinity });
+  const { data } = useQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: Infinity });
   const patch = (fn) => qc.setQueryData(["atelier"], (d) => (d ? fn(d) : d));
   const up = (list, doc) => (list.some((x) => x.id === doc.id) ? list.map((x) => (x.id === doc.id ? doc : x)) : [doc, ...list]);
   // les scènes d'un manuscrit vivent dans le Manuscrit : le Drive montre le manuscrit comme un seul objet
@@ -258,7 +266,10 @@ export function useAtelier() {
     async reload() { await qc.invalidateQueries({ queryKey: ["atelier"] }); },
     async removeLink(id) { await atelierApi.deleteLink(id); patch((d) => ({ ...d, links: (d.links || []).filter((x) => x.id !== id) })); },
     async saveItem(it) {
-      const doc = await atelierApi.updateItem(it.id, pickItem({ media: [], ...it }));
+      // sans connexion : la copie est gardée sur l'appareil et part au retour du réseau (lib/horsLigne)
+      let doc;
+      try { doc = await atelierApi.updateItem(it.id, pickItem({ media: [], ...it })); retirerAttente("item:" + it.id); }
+      catch (e) { if (!horsLigne(e) || !garderEnAttente("item:" + it.id, { media: [], ...it })) throw e; doc = { ...it, updated_at: new Date().toISOString() }; }
       patch((d) => ({ ...d, items: [doc, ...d.items.filter((x) => x.id !== doc.id)] }));
       return doc;
     },

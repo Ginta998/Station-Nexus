@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -26,6 +26,8 @@ export default function TourNouveautes({ go }) {
   const { data: oeuvres = [] } = useQuery({ queryKey: ["creations", "all"], queryFn: () => listCreations() });
   const [cat, setCat] = useState("tout"); const [q, setQ] = useState(""); const [ouvert, setOuvert] = useState(null);
   const derniere = CHANGELOG.patches?.[0]?.v;
+  // vu : Sayuri ne le propose plus à l'accueil (jusqu'à la prochaine version)
+  useEffect(() => { try { localStorage.setItem("nx-tour-vu", CHANGELOG.version); } catch (_) { /* rien */ } }, []);
   // chaque essai pose le bouton de retour, puis emmène pile au bon endroit
   const essai = (nom, fn) => () => { ss({ "nx-essai": nom }); setSpectator?.(false); fn(); };
   const vivre = (id, { vite = false, visiteur = false, ines = false } = {}) => {
@@ -53,7 +55,16 @@ export default function TourNouveautes({ go }) {
   };
   const versVoyage = (vue) => essai("Le Voyage", () => { if (vue) ss({ "nx-voyage-vue": vue }); nav("/voyage"); });
 
+  const atelier = (nom, vue, apres) => essai(nom, () => { ss({ "nx-at-view": vue, "nx-at-essai": vue }); nav("/atelier"); if (apres) setTimeout(apres, 1800); });
   const E = [
+    { id: "manga", v: "1.24.0", cat: "atelier", t: "Le Carnet se lit aussi comme un manga", d: "Dans la création d'un carnet, étape Format : « Sens de lecture », de droite à gauche. Tes propres planches, tournées dans l'autre sens.", go: atelier("Le Carnet", "carnet") },
+    { id: "tiroirs", v: "1.24.0", cat: "atelier", t: "Manuscrit : les choix en tiroir", d: "Papier, couleurs, polices : une ligne par réglage, qui s'ouvre sur ses choix. Plus besoin de faire défiler des grilles.", go: atelier("Le Manuscrit", "manuscrit") },
+    { id: "hors-ligne", v: "1.24.0", cat: "station", t: "Écrire sans connexion", d: "Ce que tu écris sans réseau est gardé sur ton appareil, puis envoyé tout seul quand la connexion revient.", go: () => toast("Coupe le réseau de ton téléphone, écris dans un artefact, puis rallume : tout part au retour de la connexion.", { duration: 7000 }) },
+    { id: "permission", v: "1.24.0", cat: "equipe", t: "Les questions personnelles, avec ta permission", d: "Avant une question sur toi, elles demandent si tu veux bien. « Pas maintenant » ne change rien à votre lien.", go: essai("Les questions de l'Équipe", () => { ss({ "nx-eq-connaitre": "1" }); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 1800); }) },
+    { id: "tour-a-part", v: "1.24.0", cat: "tour", t: "La tour, un lieu à part", d: "Plus rien du thème de ta Station ici : bulles, pastilles et carte prennent les couleurs de la tour.", go: () => go?.("carte") },
+    { id: "ceremonie", v: "1.23.0", cat: "equipe", t: "Quête accomplie", d: "La cérémonie de fin de quête, façon FF14, avec la récompense et où la retrouver.", go: () => window.dispatchEvent(new CustomEvent("nx-quest-banner", { detail: { sorte: "fin", titre: "Le café trop sucré", recompense: { type: "album", id: "chill-cat" }, souvenir: "Une tasse, quatre sucres" } })) },
+    { id: "mes-rec", v: "1.23.0", cat: "equipe", t: "Mes récompenses, dans le journal", d: "Ce que tu as gagné et où le retrouver.", go: essai("Journal des quêtes", () => window.dispatchEvent(new CustomEvent("nx-journal", { detail: { voir: "recompenses" } }))) },
+    { id: "elise", v: "1.23.0", cat: "atelier", t: "L'atelier d'Élise, dans le Nexus Shop", d: "Chaque artefact : accroche, description, image, prix, masqué ou non. Et Élise les essaie tous et te rend un rapport.", go: essai("Nexus Shop", () => { ss({ "nx-shop-vue": "gerer" }); nav("/shop"); }) },
     { id: "voyage-gout", v: "1.7.6", cat: "voyage", t: "Le goût du voyage", d: "Les départs en affiches : destination du jour, Stations suivies, « Je me laisse surprendre », visite libre sans visa.", go: versVoyage("voyager") },
     { id: "affiche", v: "1.7.6", cat: "voyage", t: "Ton affiche et tes Stations amies", d: "Ta bannière, ton accroche et trois Stations amies, dans Voyage › Arrivées.", go: versVoyage("arrivees"), plus: "Bouton « Ton affiche »." },
     { id: "amies", v: "1.7.6", cat: "station", t: "Les Stations amies, en bas de l'accueil", d: "Le chemin de tes lecteurs vers les Stations que tu recommandes.", go: essai("Stations amies", () => { ss({ "nx-defile": "stations-amies" }); nav("/"); }) },

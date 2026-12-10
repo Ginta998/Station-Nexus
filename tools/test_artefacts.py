@@ -149,11 +149,18 @@ async def carnet(ctxb, base):
         await pg.click('.cz-sec:has(h3:has-text("liseré")) .tile:has(em:has-text("Braise"))'); await pg.wait_for_timeout(400); etapes.append("liseré")
         await pg.click(".cz-foot .btn.pri"); await pg.wait_for_timeout(500)
         await pg.click('.cz-sec:has(h3:has-text("Nombre de pages")) .chip:has-text("8")'); await pg.wait_for_timeout(300); etapes.append("8 pages")
+        await pg.click('.cz-sec:has(h3:has-text("Sens de lecture")) .chip:has-text("manga")'); await pg.wait_for_timeout(300); etapes.append("sens manga")
         await pg.click(".cz-foot .btn.pri"); await pg.wait_for_timeout(2500); etapes.append("créé")
         await pg.click("#edBack"); await pg.wait_for_timeout(1200)
         txt = await pg.evaluate("document.body.innerText")
         if "8 pages" not in txt: errs.append("le carnet créé n'a pas 8 pages")
         await pg.click(".nb >> nth=0"); await pg.wait_for_timeout(2000)
+        if not await pg.evaluate("document.querySelector('#vwBody').classList.contains('rtl')"): errs.append("le sens manga n'est pas appliqué")
+        n0 = await pg.inner_text("#vwNum")
+        await pg.mouse.click(60, 420); await pg.wait_for_timeout(1500)  # en manga, on avance en touchant à gauche
+        n1 = await pg.inner_text("#vwNum")
+        if n0 == n1: errs.append(f"toucher à gauche n'avance pas en manga ({n0})")
+        await pg.screenshot(path=f"{OUT}/carnet-manga.png"); etapes.append("manga : on avance à gauche")
         await pg.click("#vwNext"); await pg.wait_for_timeout(1500); await pg.click("#vwNext"); await pg.wait_for_timeout(1500); etapes.append("pages tournées")
         await pg.screenshot(path=f"{OUT}/carnet-parcours.png")
     except Exception as e:
@@ -186,4 +193,5 @@ async def main():
     print(f"\n{len(mods)} artefacts · {'tout va bien' if not mal else str(mal) + ' problème(s)'} · captures dans {OUT}")
     sys.exit(1 if mal else 0)
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

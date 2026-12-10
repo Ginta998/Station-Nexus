@@ -26,6 +26,7 @@ import TourQuetes, { Cinematiques } from "@/pages/TourQuetes";
 import { DirectionArtistique } from "@/pages/TourVision";
 import TourEvenements from "@/pages/TourEvenements";
 import "@/pages/tour.css";
+import CHANGELOG from "@/data/changelog.json";
 
 // Apparence : les six couleurs du Nexus Shop et de la Marketplace. Le choix est partagé (clé nx-app) : changé ici, il change là-bas aussi.
 const PALS = [["rouge", "Rouge", false], ["rouge", "Rouge", true], ["mono", "Noir & blanc", false], ["mono", "Blanc & noir", true], ["bleu", "Bleu", false], ["bleu", "Bleu", true]];
@@ -99,17 +100,21 @@ function Accueil({ d, go, ctx }) {
   const [parler, setParler] = useState(false);
   const fAlerte = f && (f.seuils.some((s) => s.etat !== "ok") || f.scenario_tva.etat !== "ok");
   const pl = (n, a, b) => `${n} ${n > 1 ? b : a}`;
+  // Sayuri propose les nouveautés de la dernière version, jusqu'à ce que tu sois passé les voir
+  const nouv = (() => { try { if (localStorage.getItem("nx-tour-vu") === CHANGELOG.version) return 0; } catch (_) { /* rien */ } return (CHANGELOG.patches?.[0]?.groups?.Nouveau || []).length; })();
   const todo = [
     d?.nuke && { I: IoTrashOutline, t: "Une suppression totale est programmée", s: `le ${when(d.nuke.at)} · tu peux l'annuler`, go: "donnees", urg: true },
     d?.signalements > 0 && { I: IoFlagOutline, t: pl(d.signalements, "signalement à traiter", "signalements à traiter"), s: "Modération", go: "moderation", urg: true },
     d?.suspects > 0 && { I: IoShieldHalfOutline, t: pl(d.suspects, "visite suspecte", "visites suspectes"), s: "à examiner avec moi", go: "sentinelle", urg: true },
     fAlerte && { I: IoWalletOutline, t: "Un seuil de revenus approche", s: "Finances", go: "finances", urg: true },
     r.prochain && { I: IoCheckboxOutline, t: r.prochain.t, s: `À remplir · encore ${r.reste} sur ${r.total}`, go: "remplir" },
+    nouv > 0 && { I: IoFlashOutline, t: `Version ${CHANGELOG.version} : du neuf à essayer`, s: "Chacune a son bouton « Essayer » : elle t'emmène pile au bon endroit", go: "nouveautes" },
   ].filter(Boolean);
   const urg = todo.filter((x) => x.urg).length;
   const phrase = d?.nuke ? "Avant tout le reste : la suppression totale. Je préfère qu'on la regarde ensemble."
     : urg ? (urg > 1 ? `${urg} choses demandent ton attention. Je les ai mises dans l'ordre.` : "Une chose demande ton attention. Le reste peut attendre.")
-    : todo.length ? "Rien d'urgent. Il reste à préparer l'ouverture, un point après l'autre."
+    : nouv && todo.length === 1 ? "Rien d'urgent. Rei a livré une nouvelle version : je te montre ce qui a changé ?"
+    : todo.length ? (nouv ? "Rien d'urgent. Il y a du neuf à essayer, et l'ouverture à préparer, un point après l'autre." : "Rien d'urgent. Il reste à préparer l'ouverture, un point après l'autre.")
     : "Rien d'urgent, rien en retard. La carte est à jour.";
   const chiffres = [
     [f ? <><Compte v={Math.round(f.total / 100)} /> €</> : "…", "revenus", "finances"],
@@ -216,7 +221,9 @@ export default function TourControle() {
   // l'entrée : la même matérialisation que le Nexus Shop. La tour fait partie de la Station ; le voile s'ouvre quand elle est prête derrière.
   // comme le Nexus Shop : la tour prend tout l'écran (le décor et le menu de la Station s'effacent), avec ses polices à elle
   const { enterMediaMode, exitMediaMode } = useApp();
-  useEffect(() => { document.body.classList.add("nx-tour-open"); return () => document.body.classList.remove("nx-tour-open"); }, []);
+  useEffect(() => { document.body.classList.add("nx-tour-open"); return () => { document.body.classList.remove("nx-tour-open"); delete document.body.dataset.tcPal; delete document.body.dataset.tcClair; }; }, []);
+  // les couleurs de la tour valent aussi pour ce qui est posé sur la page (bulles de l'Équipe, quête accomplie, carte)
+  useEffect(() => { document.body.dataset.tcPal = app.pal || "rouge"; document.body.dataset.tcClair = app.clair ? "1" : "0"; }, [app]);
   useEffect(() => {
     if (!realAdmin) return undefined;
     enterMediaMode?.();

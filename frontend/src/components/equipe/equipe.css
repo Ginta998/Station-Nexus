@@ -128,7 +128,7 @@
 @media (max-width:760px){.eqa.docked .eqh-btn{display:none}}
 
 /* le « ! » d'une quête : celle qui a besoin de toi */
-.eqh-btn,.eq-chip,[data-testid=mobile-bunny]{position:relative}
+.eqh-btn,[data-testid=mobile-bunny]{position:relative}
 .eq-quest{position:absolute;top:-6px;right:-6px;z-index:2;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#ffcf3f;color:#2a1c00;font:800 14px/1 system-ui,sans-serif;box-shadow:0 0 0 2px var(--bg-primary,#000),0 0 12px rgba(255,207,63,.7);animation:eqq 1.6s ease-in-out infinite;pointer-events:none}
 @keyframes eqq{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.eq-quest{animation:none}}

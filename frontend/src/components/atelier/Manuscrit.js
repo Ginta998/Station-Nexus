@@ -252,7 +252,7 @@ const CX_LISERES = [["", "D'origine"], ["#8fd3bf", "Vert d'eau"], ["#e0a03c", "A
 const clairDe = (h) => { const n = parseInt((h || "#000").slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > 0.5; };
 export const cxVars = (P = {}) => ({ ...(P.cxPage ? { "--cx-core": P.cxPage, color: clairDe(P.cxPage) ? "#17191d" : "#e7eef7" } : {}), ...(P.cxTint ? { "--case": P.cxTint } : {}) });
 function CodexInterieur({ P = {}, set }) {
-  const ligne = (lab, list, k) => <><p className="mono msx-lab">{lab}</p><div className="msb-tones">{list.map(([c, n]) => <button key={n} className={(P[k] || "") === c ? "on" : ""} onClick={() => set({ [k]: c || undefined })} data-testid={`ms-${k}-${n}`}><i style={{ background: c || "repeating-linear-gradient(45deg,#888 0 3px,#bbb 3px 6px)" }} /><span>{n}</span></button>)}</div></>;
+  const ligne = (lab, list, k) => <Tiroir lab={lab} tid={`ms-tir-${k}`} val={(list.find(([c]) => (P[k] || "") === c) || list[0])[1]} ap={<i className="msb-tir-sw" style={{ background: P[k] || "repeating-linear-gradient(45deg,#888 0 3px,#bbb 3px 6px)" }} />}><div className="msb-tones">{list.map(([c, n]) => <button key={n} className={(P[k] || "") === c ? "on" : ""} onClick={() => set({ [k]: c || undefined })} data-testid={`ms-${k}-${n}`}><i style={{ background: c || "repeating-linear-gradient(45deg,#888 0 3px,#bbb 3px 6px)" }} /><span>{n}</span></button>)}</div></Tiroir>;
   return <>{ligne("LE CŒUR DES PAGES", CX_COEURS, "cxPage")}{ligne("LE LISERÉ (LA TRANCHE DU VERRE)", CX_LISERES, "cxTint")}</>;
 }
 
@@ -273,27 +273,27 @@ function PaperFields({ M, set }) {
   const base = look?.p || "#f3ecdd";
   return (
     <>
-      <Lab>LA COULEUR DU PAPIER</Lab>
+      <Tiroir lab="LA COULEUR DU PAPIER" tid="ms-tir-tone" val={P.tone ? (PTONES.find((x) => x[0] === P.tone) || [, "Auto"])[1] : "Auto"} ap={<i className="msb-tir-sw" style={{ background: P.tone ? (PTONES.find((x) => x[0] === P.tone) || [, , base])[2] : M.look ? (LOOKS[M.look]?.p || base) : "#f3ecdd" }} />}>
       <div className="msb-tones">
         <button className={!P.tone ? "on" : ""} onClick={() => setP("tone", "")} title="Celle de l'intérieur choisi"><i style={{ background: M.look ? (LOOKS[M.look]?.p || base) : "#f3ecdd" }} /><span>Auto</span></button>
         {PTONES.map(([k, n, c]) => <button key={k} className={P.tone === k ? "on" : ""} onClick={() => setP("tone", k)} data-testid={`ms-tone-${k}`}><i style={{ background: c }} /><span>{n}</span></button>)}
-      </div>
-      <Lab>LA TEXTURE</Lab>
+      </div></Tiroir>
+      <Tiroir lab="LA TEXTURE" tid="ms-tir-tex" val={P.tex ? (PTEX.find((x) => x[0] === P.tex) || [, "Auto"])[1] : "Auto"}>
       <div className="msb-texs">
         <button className={!P.tex ? "on" : ""} onClick={() => setP("tex", "")}><i className={"tex-" + (M.look ? LOOKS[M.look]?.tex || "plain" : "plain")} style={{ "--paper": base }} /><span>Auto</span></button>
         {PTEX.map(([k, n]) => <button key={k} className={P.tex === k ? "on" : ""} onClick={() => setP("tex", k)} data-testid={`ms-tex-${k}`}><i className={"tex-" + k} style={{ "--paper": base, "--acc": look?.acc || "#7a1a1a" }} /><span>{n}</span></button>)}
-      </div>
+      </div></Tiroir>
       <Lab>L'ÂGE DU PAPIER</Lab>
       <div className="msx-chips">{PAGES_AGE.map(([k, n]) => <Chip key={k} on={(P.age || 0) === k} onClick={() => setP("age", k)} tid={`ms-age-${k}`}>{n}</Chip>)}</div>
       <Lab>LA RÉGLURE</Lab>
       <div className="msx-chips">{[["", "Uni"], ["ligne", "Ligné"], ["quadrille", "Quadrillé"], ["points", "Pointillé"]].map(([k, n]) => <Chip key={k || "u"} on={(M.lines || "") === k} onClick={() => set({ lines: k })} tid={`ms-lines-${k || "uni"}`}>{n}</Chip>)}</div>
       <p className="msx-m">Les lignes suivent la taille de ton texte.</p>
-      <Lab>L'INTÉRIEUR · POLICES, ENCRE, ORNEMENTS</Lab>
+      <Tiroir lab="L'INTÉRIEUR · POLICES, ENCRE, ORNEMENTS" tid="ms-tir-look" val={M.look ? M.look[0].toUpperCase() + M.look.slice(1) : "Classique"} ap={<i className="msb-tir-sw aa" style={M.look && LOOKS[M.look] ? { background: LOOKS[M.look].p, color: LOOKS[M.look].ink, fontFamily: `"${LOOKS[M.look].d}"` } : { background: "#f3ecdd", color: "#211c15" }}>Aa</i>}>
       <p className="msx-m">Les identités des livres d'Alexandrie. Choisir une identité reprend son papier ; tu peux ensuite en changer la couleur et la texture.</p>
       <div className="msx-looks">
         <button className={!M.look ? "on" : ""} onClick={() => set({ look: "", paper: { age: P.age || 0 } })} data-testid="ms-look-none"><i style={{ background: "#f3ecdd", color: "#211c15" }}>Aa</i><b>Classique</b><small>Papier crème, Spectral</small></button>
         {Object.entries(LOOKS).map(([k, L]) => <button key={k} className={M.look === k ? "on" : ""} onClick={() => set({ look: k, paper: { age: P.age || 0 } })} data-testid={`ms-look-${k}`}><i style={{ background: L.p, color: L.ink, fontFamily: `"${L.d}"`, borderBottom: `3px solid ${L.acc}` }}>Aa</i><b>{k[0].toUpperCase() + k.slice(1)}</b><small>{LOOK_INFO[k] || ""}</small></button>)}
-      </div>
+      </div></Tiroir>
     </>
   );
 }
@@ -435,8 +435,7 @@ function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
           {tab === "script" && <ScriptFields S={d.script} set={(o) => set({ script: { ...d.script, ...o } })} />}
           {tab === "objet" && <>
             <div className="msb-objs" role="radiogroup" aria-label="L'objet">{[["jaquette", "Livre à jaquette", "Broché ou poche, la couverture illustrée"], ["relie", "Livre relié", "Cuir, toile, dorures, étui"], ["codex", "Codex", "Un écrin usiné, des pages de verre"]].map(([k, n, h]) => <button key={k} role="radio" aria-checked={obj === k} className={obj === k ? "on" : ""} onClick={() => setObj(k)} data-testid={`ms-obj-${k}`}><b>{n}</b><small>{h}</small></button>)}</div>
-            <p className="mono msx-lab">{obj === "codex" ? "LA MATIÈRE" : obj === "relie" ? "LA RELIURE" : "LES MODÈLES"} · {models.length}</p>
-            {gallery(models)}
+            <Tiroir lab={`${obj === "codex" ? "LA MATIÈRE" : obj === "relie" ? "LA RELIURE" : "LE MODÈLE"} · ${models.length} CHOIX`} tid="ms-tir-model" val={(models.find(isOn) || { n: "Sur mesure" }).n.replace("Codex · ", "")}>{gallery(models)}</Tiroir>
             <JaquetteFields b={b} sp={d.jaq} setSp={setSp} lockFormat hide="cards,col,titre" />
           </>}
           {tab === "couv" && <>
@@ -451,7 +450,7 @@ function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
               {d.jaq.couv === "obi" && <input className="ax-in msx-wide" value={d.jaq.obiT || ""} maxLength={60} onChange={(e) => setSp((j) => ({ ...j, obiT: e.target.value }))} placeholder="L'accroche de la bande" />}</>}
             <JaquetteFields b={b} sp={d.jaq} setSp={setSp} formats={["livre", "codex"]} only="col,titre" />
           </>}
-          {tab === "papier" && (d.jaq.format === "codex" ? <><p className="msx-m">Un Codex n'a pas de papier : ses pages sont des lames de verre ou des strates. Leur matière :</p>{gallery(QUICK.filter((x) => x.k.startsWith("cx-")))}<CodexInterieur P={d.paper} set={(o) => set({ paper: { ...d.paper, ...o } })} /></> : <PaperFields M={Mv} set={set} />)}
+          {tab === "papier" && (d.jaq.format === "codex" ? <><p className="msx-m">Un Codex n'a pas de papier : ses pages sont des lames de verre ou des strates.</p><Tiroir lab="LA MATIÈRE DES PAGES" tid="ms-tir-cx" val={(QUICK.filter((x) => x.k.startsWith("cx-")).find(isOn) || { n: "—" }).n.replace("Codex · ", "")}>{gallery(QUICK.filter((x) => x.k.startsWith("cx-")))}</Tiroir><CodexInterieur P={d.paper} set={(o) => set({ paper: { ...d.paper, ...o } })} /></> : <PaperFields M={Mv} set={set} />)}
           {tab === "format" && <><p className="msx-m">Tu écris directement au format du livre imprimé. Il se change ensuite dans « Le livre imprimé ».</p><div className="pr-fmts">{PRINT_FORMATS.map((x) => <button key={x.k} className={(d.print?.fmt || "a5") === x.k ? "on" : ""} onClick={() => set({ print: { ...(d.print || {}), fmt: x.k } })} data-testid={`ms-pfmt-${x.k}`}><i style={{ width: x.w / 6, height: x.h / 6 }} /><b>{x.n}</b><small>{x.d}</small></button>)}</div>
             {!ms && <label className="msx-f" style={{ marginTop: 14 }}><span className="mono">OBJECTIF : MOTS POUR TOUT LE LIVRE (0 : AUCUN)</span><input className="ax-in" type="number" min="0" step="1000" value={d.goal} onChange={(e) => set({ goal: e.target.value })} /></label>}</>}
           {(() => { const i = TABS.findIndex(([k]) => k === tab); const nx = TABS[i + 1]; return <div className="msb-next">{i > 0 && <button className="ax-ghost" onClick={() => goTab(TABS[i - 1][0])}>Retour</button>}{nx ? <button className="msx-pri" onClick={() => goTab(nx[0])} data-testid="ms-suivant">Suivant : {nx[1].toLowerCase()}</button> : <button className="msx-pri" onClick={save} disabled={busy}>{busy ? "…" : ms ? "Enregistrer" : "Commencer à écrire"}</button>}</div>; })()}
@@ -849,6 +848,22 @@ function FigBar({ f, onSize, onCap, onSwap, onRemove }) {
 
 /* ---------- Les panneaux ---------- */
 const Lab = ({ children }) => <p className="mono msx-lab">{children}</p>;
+// un réglage = une ligne : son nom et le choix en cours. On la touche, ses choix s'ouvrent (en tiroir sur téléphone, en dessous sur ordinateur) ;
+// on choisit, ça se referme. Plus besoin de faire défiler des grilles entières.
+function Tiroir({ lab, val, ap, children, tid }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (!open) return undefined; const k = (e) => e.key === "Escape" && setOpen(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [open]);
+  const pick = (e) => { const b = e.target.closest("button"); if (b && !b.closest(".msb-tir-h")) setTimeout(() => setOpen(false), 160); };
+  return (
+    <div className={"msb-tir" + (open ? " open" : "")}>
+      <button type="button" className="msb-tir-l" onClick={() => setOpen(!open)} aria-expanded={open} data-testid={tid}>
+        <span className="mono">{lab}</span><b>{ap}<em>{val}</em></b><IoChevronForward size={16} aria-hidden="true" /></button>
+      {open && <><div className="msb-tir-scrim" onClick={() => setOpen(false)} aria-hidden="true" />
+        <div className="msb-tir-p" role="dialog" aria-label={lab} onClick={pick}>
+          <div className="msb-tir-h"><span className="mono">{lab}</span><button type="button" onClick={() => setOpen(false)} aria-label="Fermer"><IoClose size={18} /></button></div>
+          <div className="msb-tir-c">{children}</div></div></>}
+    </div>);
+}
 const Chip = ({ on, onClick, children, tid }) => <button className={"msx-chip" + (on ? " on" : "")} onClick={onClick} data-testid={tid}>{children}</button>;
 
 function PlanPanel({ checkCauses, ms, chs, ci, counts, scenes, read, flow, goCh, W, addCh, saveMs, store, flush, onLoad, close }) {

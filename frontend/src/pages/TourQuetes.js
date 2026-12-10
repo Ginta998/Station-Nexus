@@ -84,7 +84,14 @@ export function Cinematiques() {
   const { data, isLoading, isError } = useQuery({ queryKey: ["vision-cine"], queryFn: () => api.get("/admin/vision/cinematiques").then((r) => r.data.html), staleTime: 10 * 60 * 1000 });
   if (isLoading) return <p className="tc-muted">Chargement…</p>;
   if (isError || !data) return <p className="tc-muted">Les cinématiques n'ont pas pu être lues.</p>;
-  return <div className="tqq-cine" data-testid="tq-cine"><iframe title="Cinématiques" srcDoc={data} allow="fullscreen" /></div>;
+  // les animations de la Station elle-même (hors cinématiques) : on les rejoue d'ici
+  const anim = (sorte) => window.dispatchEvent(new CustomEvent("nx-quest-banner", { detail: { sorte, titre: "Le garçon sans couleur", recompense: { type: "theme", id: "supernova" }, souvenir: sorte === "fin" ? "Un trait de crayon bleu" : undefined, essai: true } }));
+  return (<>
+    <div className="tqq-anims" data-testid="tq-anims"><b>Les animations de la Station</b>
+      <button type="button" className="tc-btn" onClick={() => anim("accepte")} data-testid="tq-anim-acc">Quête acceptée</button>
+      <button type="button" className="tc-btn pri" onClick={() => anim("fin")} data-testid="tq-anim-fin">Quête accomplie</button></div>
+    <div className="tqq-cine" data-testid="tq-cine"><iframe title="Cinématiques" srcDoc={data} allow="fullscreen" /></div>
+  </>);
 }
 
 export default function TourQuetes({ go }) {

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
 import { holdAmbient } from "@/lib/ambient";
@@ -88,7 +88,9 @@ export default function NexusShop() {
       }
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const src = `${process.env.PUBLIC_URL || ""}/nexus-shop/index.html`;
+  // un essai depuis la tour peut ouvrir le Shop directement sur une vue (ex. « gerer », l'atelier d'Élise)
+  const [vue] = useState(() => { try { const v = sessionStorage.getItem("nx-shop-vue"); sessionStorage.removeItem("nx-shop-vue"); return /^[a-z-]{2,30}$/.test(v || "") ? v : ""; } catch (_) { return ""; } });
+  const src = `${process.env.PUBLIC_URL || ""}/nexus-shop/index.html${vue ? "#" + vue : ""}`;
   return (
     <div className="nx-shop-page" data-testid="nexus-shop">
       <iframe title="Nexus Shop" src={src} allow="autoplay; fullscreen" />
