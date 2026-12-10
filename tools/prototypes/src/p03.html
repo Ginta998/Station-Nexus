@@ -24,12 +24,17 @@
 .k7 .cout{position:absolute;left:7%;top:6.5%;width:13cqw;height:13cqw;display:grid;place-items:center;font:700 8cqw "Oswald",sans-serif;color:#fff;background:var(--a);border-radius:50%;box-shadow:0 0 0 1cqw var(--fond)}
 .k7 .nom{position:absolute;left:4.5%;right:4.5%;top:61.5%;padding:1.8cqw 3cqw;font:700 7.4cqw/1.05 "Oswald",sans-serif;letter-spacing:.01em;text-transform:uppercase;background:var(--a);color:#fff;border-radius:1.6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .k7 .type{position:absolute;left:8%;right:8%;top:71.5%;font:700 3.4cqw "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--a2)}
-.k7 .txt{position:absolute;left:8%;right:8%;top:77%;margin:0;font-size:4.4cqw;line-height:1.32;color:var(--ink)}
+.k7 .txt{position:absolute;left:8%;right:8%;top:77%;bottom:11%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;margin:0;font-size:4.4cqw;line-height:1.32;color:var(--ink)}
 .k7 .pied{position:absolute;left:8%;right:8%;bottom:3.2%;display:flex;justify-content:space-between;align-items:center;font:700 3.1cqw "JetBrains Mono",monospace;letter-spacing:.08em;opacity:.8}
 .k7 .gem{width:3.6cqw;height:3.6cqw;transform:rotate(45deg);background:var(--g,#9aa)}
 .k7 .sc{width:4.6cqw;aspect-ratio:430/570;color:var(--a)}
 .k7 .holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:0;background:repeating-linear-gradient(115deg,#ff8fb1 0%,#ffd58a 7%,#9ff0c8 14%,#8fd3ff 21%,#c9a7ff 28%,#ff8fb1 35%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);transition:opacity .3s}
-.k7.rare .holo{opacity:.35}.k7.leg .holo{opacity:.6}
+.k7 .holo{left:4.5%;right:4.5%;top:4%;bottom:auto;height:56%;inset:auto;border-radius:2.5cqw;mix-blend-mode:soft-light}
+.ck-zoom .k7.rare .holo{opacity:.35}.ck-zoom .k7.leg .holo{opacity:.55}
+/* petite carte (classeur, booster) : l'image et le nom, rien d'autre ; le texte se lit quand on ouvre la carte */
+.k7.mini .txt,.k7.mini .type,.k7.mini .pied{display:none}
+.k7.mini .art{height:76%}.k7.mini .nom{top:auto;bottom:4%;font-size:9.5cqw;padding:2.4cqw 3cqw}
+.k7.mini .cout{width:17cqw;height:17cqw;font-size:10cqw}
 .k7.leg{box-shadow:0 0 0 .8cqw #e8c76a,0 2cqw 7cqw rgba(232,199,106,.35)}
 .k7 .dos{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 3cqw,transparent 3cqw 6cqw),radial-gradient(circle,var(--a),var(--fond) 70%)}
 .k7 .dos span{width:34%;aspect-ratio:430/570;color:#fff;opacity:.92}
@@ -45,17 +50,64 @@
 .ck-sc .k7 .holo{opacity:0}
 /* ---- les vues ---- */
 .ck-vue{position:absolute;inset:0;display:none}.ck-vue.on{display:block}
+/* mes decks : comme la table des carnets */
+.ck-lib{position:absolute;inset:0;overflow-y:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 24px;box-sizing:border-box}
+.ck-lib h3{margin:2px 0 4px;font:400 18px "Michroma",sans-serif;letter-spacing:.03em}
+.ck-lib .sous{margin:0 0 16px;font-size:13.5px;color:rgba(241,235,224,.65);line-height:1.5}
+.ck-etag{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 16px}
+.ck-bt{display:flex;flex-direction:column;gap:8px;padding:0;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.ck-bt .bxd{position:relative;aspect-ratio:70/95;border-radius:4px;background:var(--v) center/cover;box-shadow:6px 8px 0 -1px var(--fondb,#15151b),6px 8px 0 0 rgba(255,255,255,.12),0 14px 28px rgba(0,0,0,.55);transition:transform .25s}
+.ck-bt:hover .bxd{transform:translateY(-4px) rotate(-1deg)}
+.ck-bt .bxd::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent 55%),linear-gradient(115deg,rgba(255,255,255,.18),transparent 30%)}
+.ck-bt .bxd b{position:absolute;z-index:2;left:10px;right:10px;bottom:28px;font:400 14px/1.15 "Michroma",sans-serif;color:#fff}
+.ck-bt .bxd small{position:absolute;z-index:2;left:10px;bottom:10px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--a)}
+.ck-bt .bxd i{position:absolute;z-index:2;top:8px;right:8px;width:22px;aspect-ratio:430/570;color:#fff;opacity:.9}
+.ck-bt .bxd,.ck-bt .meta,.ck-bt .jauge{display:block}
+.ck-bt .meta{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.6)}
+.ck-bt .jauge{height:3px;background:rgba(255,255,255,.12)}.ck-bt .jauge b{display:block;height:100%;background:var(--a)}
+.ck-nouv .bxd{background:transparent;border:2px dashed rgba(241,235,224,.3);box-shadow:none;display:grid;place-items:center}
+.ck-nouv .bxd::after{display:none}
+.ck-nouv .bxd span{font:400 40px "Michroma",sans-serif;color:rgba(241,235,224,.6)}
+/* un deck ouvert : la boîte s'ouvre, les cartes sortent en pile */
+.ck-ouv{position:absolute;inset:0;display:grid;place-items:center;perspective:1200px;overflow:hidden;touch-action:pan-y}
+.ck-pile{position:relative;width:var(--w);aspect-ratio:63/88;--w:min(66vw,300px,calc((100dvh - 330px) * .716))}
+.ck-pile .c{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s;will-change:transform}
+.ck-pile .c .k7{--w:100%}
+.ck-pile .c.vole{transition:none}
+.ck-couv{position:absolute;z-index:50;left:50%;top:50%;width:calc(var(--w) * 1.08);aspect-ratio:70/95;transform:translate(-50%,-50%);border-radius:4px;background:var(--v) center/cover;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .6s .4s;pointer-events:none;--w:min(66vw,300px,calc((100dvh - 330px) * .716))}
+.ck-couv::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 55%)}
+.ck-couv b{position:absolute;z-index:2;left:8%;bottom:8%;font:400 16px "Michroma",sans-serif;color:#fff}
+.ck-couv.ouvre{transform:translate(-50%,-160%) rotate(-8deg);opacity:0}
+.ck-pile.sort .c{transform:translateY(40%) scale(.9)!important;opacity:0}
+.ck-fl{position:absolute;z-index:40;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer}
+.ck-fl.g{left:max(8px,env(safe-area-inset-left,0px))}.ck-fl.d{right:max(8px,env(safe-area-inset-right,0px))}
+.ck-cpt{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.7)}
+.ck-vide{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+.ck-vide p{max-width:30ch;margin:0 auto 14px;color:rgba(241,235,224,.75);line-height:1.5}
+/* l'éventail : toutes les cartes du deck en main */
+.ck-evt{position:absolute;inset:0;display:grid;place-items:end center;padding-bottom:40px;overflow:hidden}
+.ck-evt .c{position:absolute;bottom:40px;width:min(36vw,170px);transform-origin:50% 140%;transition:transform .5s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.ck-evt .c .k7{--w:100%}
+.ck-evt .c:hover{z-index:60!important}
 /* le classeur */
 .ck-class{position:absolute;inset:0;overflow-y:auto;padding:12px max(12px,env(safe-area-inset-left,0px)) 24px;box-sizing:border-box}
-.ck-class h3{margin:4px 0 2px;font:400 16px "Michroma",sans-serif;letter-spacing:.04em}
-.ck-prog{display:flex;align-items:center;gap:10px;margin:6px 0 14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.7)}
-.ck-prog i{flex:1;height:6px;background:rgba(255,255,255,.1)}.ck-prog i b{display:block;height:100%;background:var(--dk,#c9a7ff)}
-.ck-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:14px;background:linear-gradient(180deg,#1b1b22,#121217);border:1px solid rgba(255,255,255,.08);border-radius:6px}
-.ck-poche{position:relative;padding:6px;background:rgba(255,255,255,.04);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);cursor:pointer}
-.ck-poche::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(160deg,rgba(255,255,255,.12),transparent 40%);pointer-events:none}
-.ck-poche .k7{--w:100%}
+.ck-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.ck-poche{cursor:pointer}.ck-poche .k7{--w:100%}
 .ck-manque{aspect-ratio:63/88;border-radius:8px;border:2px dashed rgba(255,255,255,.15);display:grid;place-items:center;font:700 22px "Oswald",sans-serif;color:rgba(255,255,255,.25)}
-@media (max-width:520px){.ck-grille{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px}.ck-poche{padding:3px}}
+@media (max-width:520px){.ck-grille{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+/* les ateliers : aperçu en haut, réglages dans le tiroir */
+.ck-at{position:absolute;inset:0;display:grid;place-items:center;padding:10px}
+.ck-at .duo{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:nowrap}
+.ck-at .duo .bxp{width:min(34vw,170px);aspect-ratio:70/95;border-radius:4px;background:var(--v) center/cover;position:relative;box-shadow:6px 8px 0 -1px var(--fondb,#15151b),0 14px 28px rgba(0,0,0,.55)}
+.ck-at .duo .bxp::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(0deg,rgba(0,0,0,.88),transparent 55%)}
+.ck-at .duo .bxp b{position:absolute;z-index:2;left:8%;right:8%;bottom:9%;font:400 14px/1.15 "Michroma",sans-serif;color:#fff;word-break:break-word}
+.ck-at .duo .k7{--w:min(34vw,170px)}
+.ck-at .seule .k7{--w:min(62vw,290px,calc((100dvh - 330px) * .716))}
+.ck-in{min-height:42px;padding:8px 12px;font:500 14px "Lexend",sans-serif;color:#f1ebe0;background:rgba(255,255,255,.06);border:1px solid rgba(241,235,224,.25);flex-shrink:0}
+.ck-in.l{width:min(78vw,320px)}
+.ck-img{width:52px;height:68px;padding:0;border:2px solid transparent;background:center/cover;flex-shrink:0;cursor:pointer}.ck-img.on{border-color:#fff}
+.ck-sw{width:40px;height:40px;padding:0;border:2px solid transparent;background:var(--c);flex-shrink:0;cursor:pointer}.ck-sw.on{border-color:#fff}
+.ck-go{min-height:40px;padding:9px 14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#0b0b0f;background:var(--dk,#c9a7ff);border:0;cursor:pointer}
 /* le zoom */
 .ck-zoom{position:absolute;inset:0;z-index:25;display:none;place-items:center;background:rgba(4,4,6,.82);backdrop-filter:blur(6px);perspective:1000px}
 .ck-zoom.on{display:grid}
@@ -87,26 +139,16 @@
 .ck-tas .c.leg.ouverte .ck-eclat{opacity:1;animation:eclat 1.6s ease-out}
 @keyframes eclat{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.3);opacity:.5}}
 .ck-msg{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.7)}
-/* la boîte du deck */
-.ck-boite{position:absolute;inset:0;display:grid;place-items:center;perspective:1000px}
-.ck-bx{position:relative;width:min(48vw,200px);aspect-ratio:70/95;transform-style:preserve-3d;transform:rotateX(-12deg) rotateY(-32deg);animation:bxTourne 9s ease-in-out infinite}
-@keyframes bxTourne{50%{transform:rotateX(-8deg) rotateY(28deg)}}
-.ck-bx>i{position:absolute;inset:0;background:var(--fondb,#111);border:1px solid rgba(255,255,255,.15)}
-.ck-bx .f{background:var(--v) center/cover;transform:translateZ(22px)}
-.ck-bx .f::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 55%)}
-.ck-bx .ar{transform:rotateY(180deg) translateZ(22px)}
-.ck-bx .g{width:44px;left:auto;right:auto;transform:rotateY(-90deg) translateZ(22px);transform-origin:center;left:calc(50% - 22px)}
-.ck-bx .d{width:44px;left:calc(50% - 22px);transform:rotateY(90deg) translateZ(var(--hw))}
-.ck-bx .t{height:44px;top:calc(50% - 22px);transform:rotateX(90deg) translateZ(var(--hh))}
-.ck-bx .ttl{position:absolute;left:8%;right:8%;bottom:8%;transform:translateZ(23px);font:400 15px "Michroma",sans-serif;letter-spacing:.08em;color:#fff}
-.ck-bx .ttl small{display:block;font:700 10px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--dk);margin-top:4px}
-.ck-boite p{position:absolute;bottom:14px;left:16px;right:16px;text-align:center;font-size:13px;line-height:1.5;color:rgba(241,235,224,.7)}
 </style>
-<div class="ck-top"><button type="button" class="ck-b" data-aller="">‹ PROTOTYPES</button><span class="ck-t">P03 · CARTES<b id="ck-nom"></b></span></div>
+<div class="ck-top"><button type="button" class="ck-b" id="ck-ret">‹ PROTOTYPES</button><span class="ck-t" id="ck-tt">P03 · CARTES<b id="ck-nom"></b></span></div>
 <div class="ck-zone">
+  <div class="ck-vue" id="ck-v-lib"><div class="ck-lib" id="ck-lib"></div></div>
+  <div class="ck-vue" id="ck-v-pile"><div class="ck-ouv" id="ck-ouv"></div></div>
+  <div class="ck-vue" id="ck-v-evt"><div class="ck-evt" id="ck-evt"></div></div>
   <div class="ck-vue" id="ck-v-classeur"><div class="ck-class" id="ck-class"></div></div>
   <div class="ck-vue" id="ck-v-booster"><div class="ck-boost" id="ck-boost"></div><div class="ck-tas" id="ck-tas"></div><div class="ck-msg" id="ck-msg"></div></div>
-  <div class="ck-vue" id="ck-v-boite"><div class="ck-boite" id="ck-boite"></div></div>
+  <div class="ck-vue" id="ck-v-nd"><div class="ck-at" id="ck-nd"></div></div>
+  <div class="ck-vue" id="ck-v-nc"><div class="ck-at" id="ck-nc"></div></div>
   <div class="ck-zoom" id="ck-zoom"><button type="button" class="ck-b x" id="ck-zx">FERMER</button><div class="tilt" id="ck-tilt"></div><div class="dit">Incline la carte avec le doigt : le reflet suit.</div></div>
 </div>
 <div class="ck-dock"><div class="ck-tabs" id="ck-tabs"></div><div class="ck-pan" id="ck-pan"></div></div>
@@ -157,28 +199,19 @@ const DECKS = {
     ["Asian Pack", "alb-orient.webp", "ALBUM · 20 TITRES", "Le vent de l'est.", 20, "c"],
     ["Snowfall", "alb-neige.webp", "ALBUM · 10 TITRES", "La neige qui étouffe tout.", 10, "c"]] },
 };
-let deck = "neo", vue = "classeur", onglet = "deck";
 const possedees = {}; Object.keys(DECKS).forEach((k) => (possedees[k] = new Set([0, 2, 3, 5].filter((i) => i < DECKS[k].cartes.length))));
 const echap = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function carte(k, i, dos = false) {
+function carte(k, i, dos = false, mini = false) {
   const D = DECKS[k], [nom, im, type, txt, cout, r] = D.cartes[i], RR = R[r];
   const art = im ? `background-image:url(${I(im)})` : `background:radial-gradient(circle,${D.a},#0e0e12 70%)`;
   const sceauArt = im ? "" : `<span style="position:absolute;left:30%;right:30%;top:18%;aspect-ratio:430/570;color:#fff;display:block">${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: "#0e0e12", eyes: "currentColor" })}</span>`;
-  return `<div class="k7 ${D.st} ${RR[2]}" style="--a:${D.a};--a2:${D.a2};--g:${RR[1]}">
+  return `<div class="k7 ${D.st} ${RR[2]}${mini ? " mini" : ""}" style="--a:${D.a};--a2:${D.a2};--g:${RR[1]}">
     ${dos ? `<div class="dos"><span>${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: D.a, eyes: "currentColor" })}</span><b>STATION NEXUS</b></div>` : `
     <div class="art${im.startsWith("s-") ? " pix" : ""}" style="${art}${im.startsWith("s-") ? ";image-rendering:pixelated" : ""}">${sceauArt}</div><span class="cout">${cout}</span>
     <div class="nom">${echap(nom)}</div><div class="type">${echap(type)}</div><p class="txt">${echap(txt)}</p>
     <div class="pied"><span>${D.code} · ${String(i + 1).padStart(2, "0")}/${String(D.cartes.length).padStart(2, "0")}</span><span style="display:flex;align-items:center;gap:1.6cqw"><i class="gem"></i>${RR[0]}</span><span class="sc">${bunnySvg({ body: "currentColor" })}</span></div>
     <i class="holo"></i>`}</div>`;
 }
-// ---- le classeur ----
-function classeur() {
-  const D = DECKS[deck], P = possedees[deck], n = D.cartes.length;
-  $("ck-class").innerHTML = `<h3>${D.nom}</h3><div class="ck-prog"><span>${P.size} / ${n} CARTES</span><i><b style="width:${(P.size / n) * 100}%"></b></i></div>
-    <div class="ck-grille">${D.cartes.map((_, i) => P.has(i) ? `<div class="ck-poche" data-c="${i}">${carte(deck, i)}</div>` : `<div class="ck-poche" style="cursor:default"><div class="ck-manque">${String(i + 1).padStart(2, "0")}</div></div>`).join("")}</div>
-    <p style="font-size:12.5px;color:rgba(241,235,224,.55);line-height:1.5;margin:14px 2px 0">Les cartes manquantes s'obtiennent en ouvrant un booster, en achetant l'œuvre, ou en récompense de quête. Touche une carte pour la voir en grand.</p>`;
-}
-$("ck-class").addEventListener("click", (e) => { const p = e.target.closest("[data-c]"); if (p) zoomer(deck, +p.dataset.c); });
 // ---- le zoom ----
 let son = null;
 function zoomer(k, i) {
@@ -216,30 +249,134 @@ function reveler() {
   const c = cs[vu]; if (!c) return;
   if (!c.classList.contains("ouverte")) { c.style.transform = ""; c.classList.add("tourne"); setTimeout(() => c.classList.add("ouverte"), 250); setTimeout(() => c.classList.remove("tourne"), 520); possedees[deck].add(tas[vu]); bruit(.5); $("ck-msg").textContent = `${R[DECKS[deck].cartes[tas[vu]][5]][0]} · ${vu + 1} / 5`; return; }
   c.classList.add("partie"); vu++;
-  if (vu >= cs.length) { $("ck-msg").textContent = "AJOUTÉES À TA COLLECTION"; setTimeout(booster, 1400); }
+  if (vu >= cs.length) { $("ck-msg").textContent = "AJOUTÉES À TA COLLECTION"; setTimeout(() => montre("pile"), 1600); }
   else $("ck-msg").textContent = `TOUCHE POUR RÉVÉLER · ${vu + 1} / 5`;
 }
 let AC = null; function bruit(v = 1) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = Math.floor(AC.sampleRate * .25), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1800; const g = AC.createGain(); g.gain.value = .18 * v; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); } catch (_) {} }
-// ---- la boîte ----
-function boite() {
-  const D = DECKS[deck];
-  $("ck-boite").innerHTML = `<div class="ck-bx" style="--v:url(${I(D.cartes[0][1] || D.cartes[1][1])});--fondb:${D.st === "st-washi" || D.st === "st-labo" ? "#e9e3d6" : "#121216"};--dk:${D.a}"><i class="f"></i><i class="ar"></i><div class="ttl">${D.nom}<small>DECK · ${D.cartes.length} CARTES · ${D.code}</small></div></div>
-  <p>La boîte du deck, pour l'étagère de la Station ou en vrai, en merch. Chaque deck a son code, ses raretés, son dos de carte.</p>`;
+// ---- l'état : mes decks, le deck ouvert, la vue ----
+let deck = null, vue = "lib", ordre = [], onglet = "", brouillon = null;
+const STYLES = [["st-neon", "Néon"], ["st-nexus", "Nexus"], ["st-goth", "Gothique"], ["st-washi", "Estampe"], ["st-labo", "Labo"]];
+const TEINTES = ["#ff2f5f", "#e2453a", "#e8c76a", "#7fe0d6", "#5fb6ff", "#c9a7ff", "#3f9a3a", "#f4efe6"];
+const IMAGES = ["art-cr1.webp", "art-cr3.webp", "art-cr8.webp", "art-cr11.webp", "up-e69b5a43.webp", "up-63e7b8a7.webp", "up-907dc8f1.webp", "up-390f5014.webp", "up-115797db.webp", "s-sayuri-tesla.png", "s-mina-akami.png", "nocturne-052.webp", "estampe-006.webp", "alb-indigo.webp", "alb-dunes.webp", "sommet.webp"];
+const couvDe = (k) => I(DECKS[k].couv || DECKS[k].cartes.find((c) => c[1])?.[1] || "sommet.webp");
+const sceau = (c = "#fff") => bunnySvg({ body: c, inner: "rgba(0,0,0,.2)", visor: "#000", eyes: c });
+// mes decks : la table, comme celle des carnets
+function lib() {
+  const ks = Object.keys(DECKS);
+  $("ck-lib").innerHTML = `<h3>Mes decks</h3><p class="sous">${ks.length} decks. Touche une boîte pour l'ouvrir et voir ses cartes.</p><div class="ck-etag">${ks.map((k) => { const D = DECKS[k], n = D.cartes.length, p = possedees[k].size;
+    return `<button type="button" class="ck-bt" data-deck="${k}" style="--v:url(${couvDe(k)});--a:${D.a}"><span class="bxd"><i>${sceau()}</i><b>${echap(D.nom)}</b><small>${D.code} · ${n} CARTES</small></span><span class="meta">${p} / ${n} DANS TA COLLECTION</span><span class="jauge"><b style="width:${n ? p / n * 100 : 0}%"></b></span></button>`; }).join("")}
+    <button type="button" class="ck-bt ck-nouv" id="ck-nouv"><span class="bxd"><span>+</span></span><span class="meta">NOUVEAU DECK</span></button></div>`;
 }
-// ---- le tiroir ----
-const TABS = [["deck", "DECK"], ["vue", "VOIR"]];
+$("ck-lib").addEventListener("click", (e) => { if (e.target.closest("#ck-nouv")) return nouveauDeck(); const b = e.target.closest("[data-deck]"); if (b) ouvrirDeck(b.dataset.deck); });
+// ouvrir un deck : la boîte s'ouvre et les cartes sortent, l'une derrière l'autre
+function ouvrirDeck(k, sansAnim) {
+  deck = k; ordre = DECKS[k].cartes.map((_, i) => i); montre("pile", sansAnim);
+}
+function pile(anim) {
+  const D = DECKS[deck], O = $("ck-ouv");
+  if (!D.cartes.length) { O.innerHTML = `<div class="ck-vide"><div><p>Ce deck est vide. Ajoute ta première carte : une image, un nom, une phrase.</p><button type="button" class="ck-go" data-act="nc">+ CRÉER UNE CARTE</button></div></div>`; return; }
+  O.innerHTML = `<div class="ck-pile${anim ? " sort" : ""}" id="ck-pile">${ordre.map((i, n) => `<div class="c" data-i="${i}">${carte(deck, i)}</div>`).join("")}</div>
+    ${anim ? `<div class="ck-couv" id="ck-couv" style="--v:url(${couvDe(deck)})"><b>${echap(D.nom)}</b></div>` : ""}
+    <button type="button" class="ck-fl g" data-f="-1" aria-label="Carte précédente">‹</button><button type="button" class="ck-fl d" data-f="1" aria-label="Carte suivante">›</button><div class="ck-cpt" id="ck-cpt"></div>`;
+  ranger();
+  if (anim) { requestAnimationFrame(() => requestAnimationFrame(() => { $("ck-couv").classList.add("ouvre"); bruit(.4); setTimeout(() => $("ck-pile").classList.remove("sort"), 350); })); }
+}
+function ranger() { // la carte de devant, puis les autres derrière, un peu décalées
+  const cs = [...$("ck-ouv").querySelectorAll(".ck-pile .c")], n = ordre.length;
+  cs.forEach((c) => { const pos = ordre.indexOf(+c.dataset.i); c.style.zIndex = 100 - pos; c.style.transform = pos > 4 ? `translate(0,-${5 * 2.2}%) scale(${1 - 5 * .045})` : `translate(${pos * 3}%,-${pos * 2.2}%) scale(${1 - pos * .045}) rotate(${pos * 1.2}deg)`; c.style.opacity = pos > 5 ? 0 : 1; c.style.filter = pos ? `brightness(${1 - pos * .12})` : ""; });
+  const cpt = $("ck-cpt"); if (cpt) cpt.textContent = `${ordre[0] + 1} / ${n} · GLISSE OU TOUCHE LES FLÈCHES`;
+}
+function tourne(sens) { // la carte de devant part derrière (ou la dernière revient devant)
+  const cs = [...$("ck-ouv").querySelectorAll(".ck-pile .c")]; if (!cs.length || ordre.length < 2) return;
+  if (sens > 0) { const c = cs.find((x) => +x.dataset.i === ordre[0]); c.style.transform = `translate(-115%,4%) rotate(-14deg)`; setTimeout(() => { ordre.push(ordre.shift()); ranger(); }, 260); }
+  else { ordre.unshift(ordre.pop()); const c = cs.find((x) => +x.dataset.i === ordre[0]); c.classList.add("vole"); c.style.transform = `translate(115%,4%) rotate(14deg)`; c.style.zIndex = 200; requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.remove("vole"); ranger(); })); }
+  bruit(.25);
+}
+let gl = null;
+$("ck-ouv").addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; const c = e.target.closest(".ck-pile .c"); if (!c || +c.dataset.i !== ordre[0]) return; gl = { c, x0: e.clientX, y0: e.clientY, bouge: false }; c.classList.add("vole"); $("ck-ouv").setPointerCapture(e.pointerId); });
+$("ck-ouv").addEventListener("pointermove", (e) => { if (!gl) return; const dx = e.clientX - gl.x0; if (Math.abs(dx) > 6) gl.bouge = true; gl.c.style.transform = `translate(${dx}px,0) rotate(${dx / 18}deg)`; });
+$("ck-ouv").addEventListener("pointerup", (e) => { if (!gl) return; const g = gl; gl = null; g.c.classList.remove("vole"); const dx = e.clientX - g.x0;
+  if (!g.bouge) { zoomer(deck, +g.c.dataset.i); ranger(); return; }
+  if (dx < -60) tourne(1); else if (dx > 60) { ordre.push(ordre.shift()); ranger(); tourne(-1); tourne(-1); } else ranger(); });
+$("ck-ouv").addEventListener("click", (e) => { const f = e.target.closest("[data-f]"); if (f) tourne(+f.dataset.f); const a = e.target.closest("[data-act]"); if (a) action(a.dataset.act); });
+// l'éventail : toute la main d'un coup
+function eventail() {
+  const D = DECKS[deck], n = D.cartes.length, ang = Math.min(9, 60 / Math.max(1, n));
+  $("ck-evt").innerHTML = D.cartes.map((_, i) => `<div class="c" data-i="${i}" style="z-index:${i};transform:rotate(${(i - (n - 1) / 2) * ang}deg)">${carte(deck, i, false, true)}</div>`).join("");
+}
+$("ck-evt").addEventListener("click", (e) => { const c = e.target.closest("[data-i]"); if (c) zoomer(deck, +c.dataset.i); });
+// le classeur : la collection, avec les cases qui manquent
+function classeur() {
+  const D = DECKS[deck], P = possedees[deck];
+  $("ck-class").innerHTML = `<div class="ck-grille">${D.cartes.map((_, i) => P.has(i) ? `<div class="ck-poche" data-c="${i}">${carte(deck, i, false, true)}</div>` : `<div class="ck-manque">${String(i + 1).padStart(2, "0")}</div>`).join("")}</div>
+    <p style="font-size:13px;color:rgba(241,235,224,.6);line-height:1.5;margin:14px 2px 0">${P.size} / ${D.cartes.length} dans ta collection. Les cases vides s'obtiennent en ouvrant un booster, en achetant l'œuvre, ou en récompense de quête.</p>`;
+}
+$("ck-class").addEventListener("click", (e) => { const p = e.target.closest("[data-c]"); if (p) zoomer(deck, +p.dataset.c); });
+// créer un deck : la boîte et le dos d'abord, comme la couverture d'un carnet
+function nouveauDeck() { brouillon = { nom: "Mon deck", st: "st-nexus", a: "#7fe0d6", img: "sommet.webp" }; onglet = "nom"; montre("nd"); }
+function apercuDeck() {
+  const B = brouillon;
+  $("ck-nd").innerHTML = `<div class="duo"><div class="bxp" style="--v:url(${I(B.img)})"><b>${echap(B.nom || "Sans nom")}</b></div><div class="k7 ${B.st}" style="--a:${B.a};--a2:${B.a}"><div class="dos"><span>${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: B.a, eyes: "currentColor" })}</span><b>${echap((B.nom || "").toUpperCase())}</b></div></div></div>`;
+}
+function creerDeck() {
+  const B = brouillon, k = "d" + Date.now().toString(36);
+  DECKS[k] = { nom: B.nom || "Mon deck", st: B.st, a: B.a, a2: "#f4efe6", code: (B.nom || "DCK").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "DCK", couv: B.img, cartes: [] };
+  possedees[k] = new Set(); brouillon = null; ouvrirDeck(k, true);
+}
+// créer une carte : l'aperçu en grand, les réglages dans le tiroir
+function nouvelleCarte() { brouillon = { nom: "Nouvelle carte", type: "PERSONNAGE", txt: "Une phrase qui la raconte.", img: IMAGES[0], cout: 3, r: "c" }; onglet = "img"; montre("nc"); }
+function apercuCarte() {
+  const D = DECKS[deck], B = brouillon; D.cartes.push([B.nom, B.img, B.type, B.txt, B.cout, B.r]);
+  $("ck-nc").innerHTML = `<div class="seule">${carte(deck, D.cartes.length - 1)}</div>`; D.cartes.pop();
+}
+function ajouterCarte() { const D = DECKS[deck], B = brouillon; D.cartes.push([B.nom || "Sans nom", B.img, B.type, B.txt, B.cout, B.r]); possedees[deck].add(D.cartes.length - 1); brouillon = null; ordre = [D.cartes.length - 1, ...D.cartes.slice(0, -1).map((_, i) => i)]; montre("pile", true); }
+// ---- le tiroir : il change selon ce qu'on fait ----
 function dock() {
-  root.style.setProperty("--dk", DECKS[deck].a); $("ck-nom").textContent = DECKS[deck].nom;
-  $("ck-tabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-t="${k}" class="${onglet === k ? "on" : ""}">${l}</button>`).join("");
-  $("ck-pan").innerHTML = onglet === "deck"
-    ? Object.entries(DECKS).map(([k, D]) => `<button type="button" class="ck-deckb ${deck === k ? "on" : ""}" data-deck="${k}"><i style="--v:url(${I(D.cartes[0][1] || D.cartes[1][1])})"></i>${D.nom}</button>`).join("")
-    : [["classeur", "Le classeur"], ["booster", "Ouvrir un booster"], ["boite", "La boîte du deck"]].map(([k, l]) => `<button type="button" class="ck-chip ${vue === k ? "on" : ""}" data-vue="${k}">${l}</button>`).join("");
+  const D = deck ? DECKS[deck] : null; root.style.setProperty("--dk", vue === "nd" ? brouillon.a : D ? D.a : "#c9a7ff");
+  $("ck-ret").textContent = vue === "lib" ? "‹ PROTOTYPES" : ["pile", "evt", "classeur", "booster"].includes(vue) ? "‹ MES DECKS" : "‹ ANNULER";
+  $("ck-nom").textContent = vue === "lib" ? "Mes decks" : vue === "nd" ? "Nouveau deck" : vue === "nc" ? "Nouvelle carte" : D.nom;
+  const T = $("ck-tabs"), P = $("ck-pan");
+  if (vue === "lib") { T.innerHTML = ""; P.innerHTML = `<span style="font-size:13px;color:rgba(241,235,224,.7);line-height:1.45">Tes decks sont rangés ici, comme les carnets. Ouvre une boîte, ou crée un nouveau deck.</span>`; return; }
+  if (["pile", "evt", "classeur", "booster"].includes(vue)) {
+    T.innerHTML = [["pile", "LA PILE"], ["evt", "L'ÉVENTAIL"], ["classeur", "LE CLASSEUR"], ["booster", "BOOSTER"]].map(([k, l]) => `<button type="button" data-v="${k}" class="${vue === k ? "on" : ""}">${l}</button>`).join("");
+    P.innerHTML = `<button type="button" class="ck-go" data-act="nc">+ CRÉER UNE CARTE</button><span style="font-size:12.5px;color:rgba(241,235,224,.65);line-height:1.4;white-space:normal;min-width:160px">${{ pile: "Les cartes l'une derrière l'autre. Glisse pour passer, touche pour voir en grand.", evt: "Toute la main d'un coup. Touche une carte pour la lire.", classeur: "Ta collection, avec les cases qui manquent.", booster: "Cinq cartes au hasard, la plus rare en dernier." }[vue]}</span>`; return;
+  }
+  if (vue === "nd") {
+    T.innerHTML = [["nom", "NOM"], ["style", "STYLE"], ["teinte", "COULEUR"], ["boite", "BOÎTE"]].map(([k, l]) => `<button type="button" data-o="${k}" class="${onglet === k ? "on" : ""}">${l}</button>`).join("") + `<button type="button" data-act="creerdeck" style="margin-left:auto;color:var(--dk)">CRÉER ✓</button>`;
+    const B = brouillon;
+    P.innerHTML = onglet === "nom" ? `<input class="ck-in l" id="ck-in-nom" maxlength="24" value="${echap(B.nom)}" aria-label="Nom du deck">`
+      : onglet === "style" ? STYLES.map(([k, l]) => `<button type="button" class="ck-chip ${B.st === k ? "on" : ""}" data-st="${k}">${l}</button>`).join("")
+      : onglet === "teinte" ? TEINTES.map((c) => `<button type="button" class="ck-sw ${B.a === c ? "on" : ""}" data-sw="${c}" style="--c:${c}" aria-label="${c}"></button>`).join("")
+      : IMAGES.map((f) => `<button type="button" class="ck-img ${B.img === f ? "on" : ""}" data-img="${f}" style="background-image:url(${I(f)})" aria-label="Image"></button>`).join("");
+    return;
+  }
+  if (vue === "nc") {
+    T.innerHTML = [["img", "IMAGE"], ["txt", "TEXTE"], ["cout", "COÛT"], ["rare", "RARETÉ"]].map(([k, l]) => `<button type="button" data-o="${k}" class="${onglet === k ? "on" : ""}">${l}</button>`).join("") + `<button type="button" data-act="ajouter" style="margin-left:auto;color:var(--dk)">AJOUTER ✓</button>`;
+    const B = brouillon;
+    P.innerHTML = onglet === "img" ? IMAGES.map((f) => `<button type="button" class="ck-img ${B.img === f ? "on" : ""}" data-img="${f}" style="background-image:url(${I(f)})" aria-label="Image"></button>`).join("")
+      : onglet === "txt" ? `<input class="ck-in" data-champ="nom" maxlength="22" value="${echap(B.nom)}" aria-label="Nom" style="width:150px"><input class="ck-in" data-champ="type" maxlength="26" value="${echap(B.type)}" aria-label="Type" style="width:150px"><input class="ck-in" data-champ="txt" maxlength="80" value="${echap(B.txt)}" aria-label="Texte" style="width:260px">`
+      : onglet === "cout" ? [1, 2, 3, 4, 5, 6].map((n) => `<button type="button" class="ck-chip ${B.cout === n ? "on" : ""}" data-cout="${n}">${n}</button>`).join("")
+      : Object.entries(R).map(([k, v]) => `<button type="button" class="ck-chip ${B.r === k ? "on" : ""}" data-r="${k}">${v[0].charAt(0) + v[0].slice(1).toLowerCase()}</button>`).join("");
+  }
 }
-function montrer() { ["classeur", "booster", "boite"].forEach((v) => $("ck-v-" + v).classList.toggle("on", v === vue)); if (vue === "classeur") classeur(); if (vue === "booster") booster(); if (vue === "boite") boite(); }
-root.querySelector(".ck-dock").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.t) onglet = b.dataset.t; else if (b.dataset.deck) deck = b.dataset.deck; else if (b.dataset.vue) vue = b.dataset.vue; else return;
-  dock(); if (!b.dataset.t) montrer(); });
-(window.PROTO = window.PROTO || {}).p03 = { open() { root.classList.add("on"); dock(); montrer(); }, close() { root.classList.remove("on"); if (son) son.pause(); } };
+function action(a) { if (a === "nc") nouvelleCarte(); if (a === "creerdeck") creerDeck(); if (a === "ajouter") ajouterCarte(); }
+function montre(v, anim) {
+  if (deck && !DECKS[deck].cartes.length && ["evt", "classeur", "booster"].includes(v)) v = "pile";
+  vue = v; ["lib", "pile", "evt", "classeur", "booster", "nd", "nc"].forEach((k) => $("ck-v-" + k).classList.toggle("on", k === v));
+  if (v === "lib") lib(); if (v === "pile") pile(anim); if (v === "evt") eventail(); if (v === "classeur") classeur(); if (v === "booster") booster(); if (v === "nd") apercuDeck(); if (v === "nc") apercuCarte();
+  dock();
+}
+const dk = root.querySelector(".ck-dock");
+dk.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const B = brouillon;
+  if (b.dataset.v) return montre(b.dataset.v);
+  if (b.dataset.act) return action(b.dataset.act);
+  if (b.dataset.o) onglet = b.dataset.o;
+  else if (b.dataset.st) B.st = b.dataset.st; else if (b.dataset.sw) B.a = b.dataset.sw; else if (b.dataset.img) B.img = b.dataset.img;
+  else if (b.dataset.cout) B.cout = +b.dataset.cout; else if (b.dataset.r) B.r = b.dataset.r; else return;
+  if (vue === "nd") apercuDeck(); else apercuCarte(); dock(); });
+dk.addEventListener("input", (e) => { const B = brouillon; if (!B) return; if (e.target.id === "ck-in-nom") { B.nom = e.target.value; apercuDeck(); } else if (e.target.dataset.champ) { B[e.target.dataset.champ] = e.target.value; apercuCarte(); } });
+$("ck-ret").onclick = () => { if (vue === "lib") return aller(""); if (vue === "nc") return montre("pile"); montre("lib"); };
+(window.PROTO = window.PROTO || {}).p03 = { open() { root.classList.add("on"); montre("lib"); }, close() { root.classList.remove("on"); if (son) son.pause(); } };
 })();
 </script>
 </section>

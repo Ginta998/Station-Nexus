@@ -33,7 +33,7 @@
 .pap-grain .pgc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 .pap-glace .pgc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 30%,rgba(255,255,255,.22) 42%,transparent 54%)}
 .pap-washi .pgc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background:repeating-linear-gradient(83deg,transparent 0 9px,rgba(120,100,70,.12) 9px 10px),repeating-linear-gradient(-7deg,transparent 0 23px,rgba(120,100,70,.08) 23px 24px)}
-.folio{position:absolute;bottom:3.2cqh;left:0;right:0;text-align:center;font:700 1.6cqh "JetBrains Mono",monospace;letter-spacing:.2em;opacity:.55}
+.folio{position:absolute;bottom:3.2cqh;left:0;right:0;text-align:center;font:700 2.08cqh "JetBrains Mono",monospace;letter-spacing:.2em;opacity:.55}
 .bc{display:inline-flex;gap:.3cqw;height:4.5cqh;align-items:stretch}.bc i{width:.45cqw;background:currentColor}.bc i:nth-child(3n){width:1cqw}.bc i:nth-child(5n){width:.25cqw}
 .sceau{display:block;aspect-ratio:430/570}
 /* == CODEX (Alexandrie) : métal brossé, verre, lames, diodes == */
@@ -43,29 +43,29 @@
 .m-codex .brosse{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
 .m-codex .dio{position:absolute;width:1.4cqw;height:1.4cqw;border-radius:50%;background:var(--acc);box-shadow:0 0 2cqw var(--acc)}
 .m-codex h1{position:absolute;left:12cqw;right:12cqw;top:34cqh;margin:0;text-align:center;font:400 9cqw/1.15 "Michroma",sans-serif;letter-spacing:.14em;background:linear-gradient(100deg,#9aa4ab,#f2f7f8 40%,#9aa4ab 60%,#dfe6ea);-webkit-background-clip:text;background-clip:text;color:transparent}
-.m-codex .k{font:700 1.7cqh "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--acc)}
+.m-codex .k{font:700 2.21cqh "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--acc)}
 .m-codex .holo{position:absolute;left:12cqw;right:12cqw;height:.6cqh;background:linear-gradient(90deg,#b9a6ff,#7fe0d6,#ffd58a,#ffb3c7,#b9a6ff)}
 .m-codex .onglets{position:absolute;right:0;top:14cqh;display:flex;flex-direction:column;gap:1cqh}
-.m-codex .onglets span{display:block;padding:1.4cqh 2.4cqw 1.4cqh 3cqw;background:#23282e;border-left:3px solid var(--acc);font:700 1.4cqh "JetBrains Mono",monospace;letter-spacing:.18em;color:#b9c4c9}
-.m-codex .txt{position:absolute;left:12cqw;right:18cqw;font-size:2.15cqh;line-height:1.6;color:#c8d1d5}
+.m-codex .onglets span{display:block;padding:1.4cqh 2.4cqw 1.4cqh 3cqw;background:#23282e;border-left:3px solid var(--acc);font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.18em;color:#b9c4c9}
+.m-codex .txt{position:absolute;left:12cqw;right:18cqw;font-size:2.5cqh;line-height:1.6;color:#c8d1d5}
 .m-codex .txt h2{font:400 3.4cqh/1.2 "Michroma",sans-serif;letter-spacing:.06em;color:#f2f7f8;margin:0 0 2cqh}
 .m-codex .fenetre{position:absolute;left:12cqw;right:12cqw;border:1px solid rgba(143,211,191,.4);overflow:hidden}
 .m-codex .fenetre::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 35%,transparent 70%,rgba(143,211,191,.15))}
-.m-codex .liste{list-style:none;margin:0;padding:0}.m-codex .liste li{display:flex;justify-content:space-between;padding:1.5cqh 0;border-bottom:1px solid rgba(143,211,191,.18);font-size:2cqh}.m-codex .liste li b{font:400 1.9cqh "Michroma",sans-serif;letter-spacing:.06em;color:#f2f7f8}.m-codex .liste li span{font:700 1.5cqh "JetBrains Mono",monospace;color:var(--acc)}
+.m-codex .liste{list-style:none;margin:0;padding:0}.m-codex .liste li{display:flex;justify-content:space-between;padding:1.5cqh 0;border-bottom:1px solid rgba(143,211,191,.18);font-size:2.5cqh}.m-codex .liste li b{font:400 2.47cqh "Michroma",sans-serif;letter-spacing:.06em;color:#f2f7f8}.m-codex .liste li span{font:700 2cqh "JetBrains Mono",monospace;color:var(--acc)}
 /* == GARDIENNES (fiches de personnages) : papier gris, courbes de niveau, grande diagonale == */
 .m-gardiennes{--paper:#e9e8e6;--ink:#191a1f;--acc:#e2453a}
 .m-gardiennes .pgc{background:#e9e8e6}
 .m-gardiennes .topo{position:absolute;inset:0;opacity:.5}
 .m-gardiennes .slash{position:absolute;left:-10%;right:-10%;top:30cqh;height:30cqh;background:var(--c,var(--acc));transform:rotate(-24deg)}
 .m-gardiennes .slash2{position:absolute;left:30%;right:-20%;top:48cqh;height:9cqh;background:#191a1f;transform:rotate(-24deg);opacity:.92}
-.m-gardiennes .por{position:absolute;right:6cqw;bottom:13cqh;width:62cqw;aspect-ratio:240/288;background:center/cover;image-rendering:pixelated;clip-path:polygon(0 0,100% 0,100% 88%,86% 100%,0 100%);box-shadow:1.2cqw 1.2cqw 0 #191a1f}
+.m-gardiennes .por{position:absolute;right:6cqw;bottom:13cqh;width:52cqw;aspect-ratio:240/288;background:center/cover;image-rendering:pixelated;clip-path:polygon(0 0,100% 0,100% 88%,86% 100%,0 100%);box-shadow:1.2cqw 1.2cqw 0 #191a1f}
 .m-gardiennes .nom{position:absolute;left:7cqw;bottom:4.5cqh;font:400 11cqh/0.8 "Anton",sans-serif;letter-spacing:.01em;color:#191a1f;text-transform:uppercase}
-.m-gardiennes .nom small{display:block;font:700 1.7cqh "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c,var(--acc));margin-top:1.2cqh}
-.m-gardiennes .fct{position:absolute;left:7cqw;top:7cqh;max-width:42cqw}
-.m-gardiennes .fct p{margin:0}.m-gardiennes .fct .r{font:700 1.6cqh "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--c,var(--acc))}
+.m-gardiennes .nom small{display:block;font:700 2.21cqh "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c,var(--acc));margin-top:1.2cqh}
+.m-gardiennes .fct{position:absolute;z-index:2;left:5cqw;top:5cqh;max-width:50cqw;padding:1.6cqh 2.4cqw;background:rgba(233,232,230,.94)}
+.m-gardiennes .fct p{margin:0}.m-gardiennes .fct .r{font:700 2.08cqh "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--c,var(--acc))}
 .m-gardiennes .fct h3{margin:.6cqh 0 1.4cqh;font:400 4.4cqh/1 "Anton",sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .m-gardiennes .fct h3 em{font-style:normal;display:inline-block;width:3.6cqh;height:3.6cqh;margin-left:1cqw;background:var(--c,var(--acc));clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%);vertical-align:-.3cqh}
-.m-gardiennes .fct .bio{font-size:1.85cqh;line-height:1.55;color:#33343a}
+.m-gardiennes .fct .bio{font-size:2.41cqh;line-height:1.55;color:#33343a}
 .m-gardiennes .num{position:absolute;right:5cqw;top:4.5cqh;font:400 3cqh "Anton",sans-serif;color:var(--c,var(--acc))}
 .m-gardiennes .ico{position:absolute;right:6cqw;bottom:7cqh;display:flex;gap:1cqw}.m-gardiennes .ico i{width:2.6cqh;height:2.6cqh;border:1.5px solid #191a1f;border-radius:50%}
 .m-gardiennes .couv-t{position:absolute;left:7cqw;right:7cqw;top:38cqh;font:400 13.5cqw/0.85 "Anton",sans-serif;text-transform:uppercase;letter-spacing:.02em}
@@ -74,31 +74,31 @@
 .m-power{--paper:#121214;--ink:#f2efe8;--acc:#ffcc33}
 .m-power .pgc{background:#121214;color:#f2efe8}
 .m-power svg.lignes{position:absolute;inset:0;width:100%;height:100%}
-.m-power .cont{position:absolute;right:7cqw;bottom:8cqh;text-align:right}
+.m-power .cont{position:absolute;right:5cqw;bottom:6cqh;text-align:right;padding:2cqh 3cqw;background:rgba(18,18,20,.92)}
 .m-power .cont h2{margin:0 0 1.6cqh;font:400 6cqh/1 "Anton",sans-serif;letter-spacing:.06em}
-.m-power .cont ol{margin:0;padding:0;list-style:none;font:500 1.6cqh/2 "Space Grotesk",sans-serif}
+.m-power .cont ol{margin:0;padding:0;list-style:none;font:500 2.08cqh/2 "Space Grotesk",sans-serif}
 .m-power .cont ol span{font-family:"JetBrains Mono",monospace;color:var(--acc);margin-right:1.5cqw}
 .m-power .boite{position:absolute;left:10cqw;right:10cqw;top:9cqh;aspect-ratio:1;background:center/cover;box-shadow:0 2cqh 4cqh rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.15);border-radius:.6cqw}
 .m-power .boite::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.22),transparent 30%)}
 .m-power .fiche{position:absolute;left:10cqw;right:10cqw;bottom:9cqh}
 .m-power .fiche h3{margin:0;font:400 5.4cqh/0.95 "Anton",sans-serif;text-transform:uppercase;color:var(--c,var(--acc))}
-.m-power .fiche p{margin:1.2cqh 0 0;font-size:1.8cqh;line-height:1.55;color:#cfcac0}
-.m-power .fiche .meta{font:700 1.4cqh "JetBrains Mono",monospace;letter-spacing:.14em;color:#8c877e;margin-top:1cqh}
+.m-power .fiche p{margin:1.2cqh 0 0;font-size:2.34cqh;line-height:1.55;color:#cfcac0}
+.m-power .fiche .meta{font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.14em;color:#8c877e;margin-top:1cqh}
 .m-power .trio{position:absolute;right:8cqw;top:8cqh;bottom:8cqh;width:38cqw;display:flex;flex-direction:column;gap:2cqh}
 .m-power .trio i{flex:1;background:center/cover;outline:.8cqw solid var(--acc)}
 /* == INDIE (magazine) : violet nuit, grand titre, encadrés == */
 .m-indie{--paper:#191428;--ink:#efeaf7;--acc:#b9a6ff}
 .m-indie .pgc{background:radial-gradient(circle at 70% 20%,#3a2c63,#191428 60%);color:#efeaf7}
-.m-indie .onglet{position:absolute;left:0;top:6cqh;padding:1cqh 1.4cqw;background:#efeaf7;color:#191428;font:700 1.4cqh "JetBrains Mono",monospace;letter-spacing:.2em;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:0 6px 6px 0}
+.m-indie .onglet{position:absolute;left:0;top:6cqh;padding:1cqh 1.4cqw;background:#efeaf7;color:#191428;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.2em;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:0 6px 6px 0}
 .m-indie h1{position:absolute;left:8cqw;top:6cqh;margin:0;font:400 15cqh/0.82 "Bebas Neue",sans-serif;letter-spacing:.01em;color:#fff;text-shadow:0 1cqh 4cqh rgba(0,0,0,.5)}
-.m-indie .chap{position:absolute;left:8cqw;top:33cqh;font:700 2cqh "Space Grotesk",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.m-indie .chap{position:absolute;left:8cqw;top:33cqh;font:700 2.5cqh "Space Grotesk",sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .m-indie .enc{position:absolute;left:8cqw;width:40cqw;padding:1.6cqh 2cqw;background:rgba(10,8,18,.72);border-left:.6cqw solid var(--acc)}
-.m-indie .enc b{display:block;font:700 1.9cqh "Space Grotesk",sans-serif;color:var(--acc);margin-bottom:.6cqh}
-.m-indie .enc p{margin:0;font-size:1.6cqh;line-height:1.5}
-.m-indie .col{position:absolute;left:8cqw;right:8cqw;font-size:1.75cqh;line-height:1.55}
-.m-indie .col h3{margin:0 0 .8cqh;font:700 2.2cqh "Space Grotesk",sans-serif;color:var(--acc)}
-.m-indie .play{display:inline-flex;align-items:center;gap:1cqw;margin-top:1.2cqh;padding:.9cqh 2.2cqw;border-radius:99px;background:#efeaf7;color:#191428;font:700 1.6cqh "Space Grotesk",sans-serif;border:0;cursor:pointer}
-.m-indie .ou{display:flex;flex-direction:column;gap:1.2cqh}.m-indie .ou span{display:flex;align-items:center;justify-content:space-between;padding:1cqh 1.6cqw;background:rgba(255,255,255,.08);border-radius:99px;font-size:1.6cqh}.m-indie .ou span b{padding:.4cqh 1.6cqw;border-radius:99px;background:#efeaf7;color:#191428;font-size:1.4cqh}
+.m-indie .enc b{display:block;font:700 2.47cqh "Space Grotesk",sans-serif;color:var(--acc);margin-bottom:.6cqh}
+.m-indie .enc p{margin:0;font-size:2.08cqh;line-height:1.5}
+.m-indie .col{position:absolute;left:8cqw;right:8cqw;font-size:2.27cqh;line-height:1.55}
+.m-indie .col h3{margin:0 0 .8cqh;font:700 2.5cqh "Space Grotesk",sans-serif;color:var(--acc)}
+.m-indie .play{display:inline-flex;align-items:center;gap:1cqw;margin-top:1.2cqh;padding:.9cqh 2.2cqw;border-radius:99px;background:#efeaf7;color:#191428;font:700 2.08cqh "Space Grotesk",sans-serif;border:0;cursor:pointer}
+.m-indie .ou{display:flex;flex-direction:column;gap:1.2cqh}.m-indie .ou span{display:flex;align-items:center;justify-content:space-between;padding:1cqh 1.6cqw;background:rgba(255,255,255,.08);border-radius:99px;font-size:2.08cqh}.m-indie .ou span b{padding:.4cqh 1.6cqw;border-radius:99px;background:#efeaf7;color:#191428;font-size:2cqh}
 .m-indie .vig{position:absolute;background:center/cover;border-radius:1cqw;box-shadow:0 1.5cqh 3cqh rgba(0,0,0,.5)}
 /* == ENCRE (dossier de présentation) : noir, bandes de papier déchirées, marqueur == */
 .m-encre{--paper:#0e0e0f;--ink:#f4f1ea;--acc:#e8322b}
@@ -106,12 +106,12 @@
 .m-encre .rayures{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2.4cqw,transparent 2.4cqw 4.8cqw)}
 .m-encre .bande{position:absolute;padding:1.2cqh 4cqw 1.4cqh;background:#f4f1ea;color:#0e0e0f;font:400 5cqh/1 "Permanent Marker",cursive;text-transform:uppercase;clip-path:polygon(0 8%,4% 0,18% 6%,33% 1%,52% 7%,70% 0,86% 5%,100% 2%,99% 92%,88% 100%,70% 94%,51% 100%,30% 93%,12% 100%,1% 95%);transform:rotate(-3deg)}
 .m-encre .tampon{position:absolute;padding:1cqh 2.4cqw;border:.5cqh solid var(--acc);color:var(--acc);font:400 2.4cqh "Permanent Marker",cursive;transform:rotate(8deg)}
-.m-encre .puce{list-style:none;margin:0;padding:0}.m-encre .puce li{position:relative;padding-left:4cqw;margin:0 0 1.8cqh;font-size:1.9cqh;line-height:1.45}.m-encre .puce li::before{content:"";position:absolute;left:0;top:.6cqh;width:2cqw;height:2cqw;background:var(--acc);transform:rotate(45deg)}
-.m-encre .puce b{display:block;font:400 2.2cqh "Permanent Marker",cursive;color:var(--acc)}
+.m-encre .puce{list-style:none;margin:0;padding:0}.m-encre .puce li{position:relative;padding-left:4cqw;margin:0 0 1.8cqh;font-size:2.47cqh;line-height:1.45}.m-encre .puce li::before{content:"";position:absolute;left:0;top:.6cqh;width:2cqw;height:2cqw;background:var(--acc);transform:rotate(45deg)}
+.m-encre .puce b{display:block;font:400 2.5cqh "Permanent Marker",cursive;color:var(--acc)}
 .m-encre .photo{position:absolute;background:center/cover;border:1.2cqw solid #f4f1ea;box-shadow:0 1.5cqh 3cqh rgba(0,0,0,.6);transform:rotate(-2deg)}
 .m-encre .route{position:absolute;left:6cqw;right:6cqw;top:42cqh;height:20cqh}
 .m-encre .route::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:.5cqh dashed rgba(244,241,234,.6)}
-.m-encre .route span{position:absolute;top:50%;transform:translate(-50%,-50%);padding:.8cqh 1.6cqw;background:#f4f1ea;color:#0e0e0f;font:400 1.7cqh "Permanent Marker",cursive;white-space:nowrap}
+.m-encre .route span{position:absolute;top:50%;transform:translate(-50%,-50%);padding:.8cqh 1.6cqw;background:#f4f1ea;color:#0e0e0f;font:400 2.21cqh "Permanent Marker",cursive;white-space:nowrap}
 .m-encre .route span:nth-child(odd){top:15%}.m-encre .route span:nth-child(even){top:85%}
 .m-encre .route i{position:absolute;top:50%;width:2.4cqw;height:2.4cqw;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%)}
 /* == ARCADE : rouge et blanc, pixels == */
@@ -120,11 +120,11 @@
 .m-arcade .rouge{background:var(--acc);color:#fff}
 .m-arcade h1{margin:0;font:400 11cqw/0.95 "Silkscreen",monospace;color:var(--acc)}
 .m-arcade h2{margin:0;font:400 5cqw/1 "Silkscreen",monospace}
-.m-arcade p{font:400 1.8cqh/1.5 "Space Grotesk",sans-serif;margin:0}
-.m-arcade .k{font:400 1.6cqh "Silkscreen",monospace;letter-spacing:.06em}
+.m-arcade p{font:400 2.34cqh/1.5 "Space Grotesk",sans-serif;margin:0}
+.m-arcade .k{font:400 2.08cqh "Silkscreen",monospace;letter-spacing:.06em}
 .m-arcade .ecran{position:absolute;background:center/cover;image-rendering:pixelated;border:1cqw solid #151515}
 .m-arcade .ecran::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 2px,transparent 2px 4px)}
-.m-arcade .pts{position:absolute;display:flex;justify-content:space-between;font:400 1.5cqh "Silkscreen",monospace}
+.m-arcade .pts{position:absolute;display:flex;justify-content:space-between;font:400 2cqh "Silkscreen",monospace}
 .m-arcade .carre{position:absolute;background:var(--acc)}
 /* == ORBITE (dossier technique rétro-futur) == */
 .m-orbite{--paper:#141b2d;--ink:#ece3cc;--acc:#b8433a}
@@ -132,10 +132,10 @@
 .m-orbite svg.orb{position:absolute;inset:0;width:100%;height:100%}
 .m-orbite h1{position:absolute;left:8cqw;top:7cqh;margin:0;font:700 8cqh/0.9 "Space Grotesk",sans-serif;letter-spacing:-.02em}
 .m-orbite .pts{position:absolute;left:8cqw;top:5cqh;display:flex;gap:.8cqw}.m-orbite .pts i{width:1.3cqh;height:1.3cqh;border-radius:50%;background:#ece3cc}
-.m-orbite .soustitre{position:absolute;left:8cqw;top:17cqh;font:500 1.6cqh "Space Grotesk",sans-serif;opacity:.85}
+.m-orbite .soustitre{position:absolute;left:8cqw;right:24cqw;top:25cqh;font:500 2.08cqh "Space Grotesk",sans-serif;opacity:.85}
 .m-orbite .tri{position:absolute;right:9cqw;top:0;bottom:0;width:6cqw;display:flex}.m-orbite .tri i{flex:1}
-.m-orbite .leg{position:absolute;font:700 1.35cqh "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.8}
-.m-orbite .txt{position:absolute;left:8cqw;right:8cqw;font:400 1.8cqh/1.55 "Space Grotesk",sans-serif}
+.m-orbite .leg{position:absolute;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.8}
+.m-orbite .txt{position:absolute;left:8cqw;right:8cqw;font:400 2.34cqh/1.55 "Space Grotesk",sans-serif}
 .m-orbite .txt h2{margin:0 0 1.4cqh;font:700 3.4cqh "Space Grotesk",sans-serif}
 /* == HÉROS (fiches de personnages, l'esprit des fiches de jeux de combat) == */
 .m-heros{--paper:#efeeec;--ink:#17181d;--acc:#ff5a1f}
@@ -143,18 +143,18 @@
 .m-heros .topo{position:absolute;inset:0;opacity:.45}
 .m-heros .bandeau{position:absolute;top:0;bottom:0;left:52cqw;width:30cqw;background:var(--c,var(--acc));transform:skewX(-14deg)}
 .m-heros .bandeau2{position:absolute;top:0;bottom:0;left:84cqw;width:5cqw;background:#17181d;transform:skewX(-14deg)}
-.m-heros .perso{position:absolute;right:-6cqw;bottom:6cqh;height:86cqh;aspect-ratio:var(--r,.62);background:center bottom/contain no-repeat;mix-blend-mode:multiply}
+.m-heros .perso{position:absolute;z-index:1;right:-6cqw;bottom:6cqh;height:86cqh;aspect-ratio:var(--r,.62);background:center bottom/contain no-repeat;mix-blend-mode:multiply}
 .m-heros .perso.plein{mix-blend-mode:normal;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
 .m-heros .gros{position:absolute;left:4cqw;top:12cqh;font:400 30cqh/0.8 "Anton",sans-serif;color:transparent;-webkit-text-stroke:1.5px rgba(23,24,29,.18);writing-mode:vertical-rl;transform:rotate(180deg)}
-.m-heros .bloc{position:absolute;left:7cqw;top:8cqh;width:44cqw}
-.m-heros .bloc .r{margin:0;font:700 1.5cqh "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--c,var(--acc))}
+.m-heros .bloc{position:absolute;z-index:3;left:5cqw;top:6cqh;width:50cqw;padding:2cqh 3cqw;background:rgba(239,238,236,.94)}
+.m-heros .bloc .r{margin:0;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--c,var(--acc))}
 .m-heros .bloc h3{margin:.4cqh 0 1.6cqh;font:400 5cqh/0.95 "Anton",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#17181d}
 .m-heros .bloc .x{display:inline-block;width:3.2cqh;height:3.2cqh;margin-left:1cqw;background:var(--c,var(--acc));clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%);vertical-align:-.2cqh}
-.m-heros .bloc p{font-size:1.8cqh;line-height:1.55;color:#33343a;margin:0 0 1.4cqh}
-.m-heros .stat{display:grid;grid-template-columns:auto 1fr;gap:.6cqh 2cqw;align-items:center;font:700 1.35cqh "JetBrains Mono",monospace;letter-spacing:.12em}
+.m-heros .bloc p{font-size:2.34cqh;line-height:1.55;color:#33343a;margin:0 0 1.4cqh}
+.m-heros .stat{display:grid;grid-template-columns:auto 1fr;gap:.6cqh 2cqw;align-items:center;font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.12em}
 .m-heros .stat i{height:.9cqh;background:linear-gradient(90deg,var(--c,var(--acc)) var(--v),rgba(23,24,29,.12) var(--v))}
-.m-heros .nom{position:absolute;left:7cqw;bottom:6cqh;z-index:2;font:400 9cqh/0.85 "Anton",sans-serif;text-transform:uppercase;color:#17181d;text-shadow:.5cqw .5cqw 0 #efeeec}
-.m-heros .nom small{display:block;font:700 1.6cqh "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c,var(--acc));text-shadow:none;margin-top:1cqh}
+.m-heros .nom{position:absolute;left:5cqw;bottom:5cqh;z-index:3;padding:1.4cqh 3cqw 1.2cqh;background:#17181d;font:400 7cqh/0.9 "Anton",sans-serif;text-transform:uppercase;color:#efeeec}
+.m-heros .nom small{display:block;font:700 2.08cqh "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--c,var(--acc));text-shadow:none;margin-top:1cqh}
 .m-heros .no{position:absolute;right:5cqw;bottom:5cqh;z-index:2;font:400 4cqh "Anton",sans-serif;color:#efeeec;text-shadow:0 0 1px #17181d}
 /* == MANGA (magazine de prépublication) : rouge, trame, texte vertical == */
 .m-manga{--paper:#f7f3ea;--ink:#111;--acc:#e0261b}
@@ -162,11 +162,11 @@
 .m-manga .trame{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(0,0,0,.18) .45cqw,transparent .5cqw);background-size:2.2cqw 2.2cqw}
 .m-manga .mast{position:absolute;left:0;right:0;top:0;height:16cqh;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 5cqw}
 .m-manga .mast b{font:400 9cqh/1 "Anton",sans-serif;letter-spacing:.02em}
-.m-manga .mast span{font:700 1.5cqh/1.3 "JetBrains Mono",monospace;letter-spacing:.12em;text-align:right}
+.m-manga .mast span{font:700 2cqh/1.3 "JetBrains Mono",monospace;letter-spacing:.12em;text-align:right}
 .m-manga .cover{position:absolute;left:0;right:0;top:16cqh;bottom:10cqh;background:center/cover}
-.m-manga .bulle{position:absolute;padding:1.4cqh 2cqw;background:#fff;border:.4cqw solid #111;border-radius:50%;font:700 1.8cqh/1.25 "Space Grotesk",sans-serif;text-align:center}
+.m-manga .bulle{position:absolute;padding:1.4cqh 2.4cqw;background:#fff;border:.5cqw solid #111;box-shadow:.9cqw .9cqw 0 #111;text-align:left!important;font:700 2.34cqh/1.25 "Space Grotesk",sans-serif;text-align:center}
 .m-manga .vjp{position:absolute;writing-mode:vertical-rl;font:700 3.4cqh/1.1 "Shippori Mincho",serif;color:#fff;background:#111;padding:1.4cqh .8cqw}
-.m-manga .bas{position:absolute;left:0;right:0;bottom:0;height:10cqh;display:flex;align-items:center;justify-content:space-between;padding:0 5cqw;font:700 1.6cqh "JetBrains Mono",monospace;letter-spacing:.12em}
+.m-manga .bas{position:absolute;left:0;right:0;bottom:0;height:10cqh;display:flex;align-items:center;justify-content:space-between;padding:0 5cqw;font:700 2.08cqh "JetBrains Mono",monospace;letter-spacing:.12em}
 .m-manga .case{position:absolute;background:center/cover;border:.6cqw solid #111;overflow:hidden}
 .m-manga .chap{position:absolute;font:400 6cqh/0.9 "Anton",sans-serif;text-transform:uppercase}
 /* == ESTAMPE : washi, texte vertical, sceau rouge == */
@@ -176,8 +176,8 @@
 .m-estampe .hanko{position:absolute;width:9cqw;aspect-ratio:1;background:var(--acc);color:#efe6d2;display:grid;place-items:center;font:700 5cqw "Shippori Mincho",serif;border-radius:.6cqw;box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.08)}
 .m-estampe .cadre{position:absolute;inset:6cqh 7cqw;border:1px solid rgba(42,34,26,.45)}
 .m-estampe .gravure{position:absolute;background:center/cover;filter:sepia(.15) saturate(.9);box-shadow:inset 0 0 0 1px rgba(42,34,26,.3)}
-.m-estampe p{margin:0 0 1.6cqh;font-size:2cqh;line-height:1.8}
-.m-estampe .k{font:700 1.5cqh "JetBrains Mono",monospace;letter-spacing:.24em;color:var(--acc)}
+.m-estampe p{margin:0 0 1.6cqh;font-size:2.5cqh;line-height:1.8}
+.m-estampe .k{font:700 2cqh "JetBrains Mono",monospace;letter-spacing:.24em;color:var(--acc)}
 </style>
 <div class="lb-top"><button type="button" class="lb-b" data-aller="">‹ PROTOTYPES</button><span class="lb-titre">P04 · LIVRETS<b id="lb-nom"></b></span></div>
 <div class="lb-scene" id="lb-scene"><div class="lb-hote" id="lb-hote"></div></div>
@@ -208,14 +208,14 @@ const MODELES = {
     () => `<div class="brosse"></div><div style="position:absolute;left:12cqw;right:12cqw;bottom:10cqh;display:flex;justify-content:space-between;align-items:flex-end;color:#8a949a"><span class="k" style="color:#8a949a">ACHEVÉ DANS LA STATION</span><span class="bc">${bc}</span></div>`,
   ] },
   gardiennes: { nom: "Gardiennes", v: "linear-gradient(115deg,#e9e8e6 0 45%,#c0302f 45% 70%,#e9e8e6 70%)", fmt: "a5", pages: [
-    () => `${topo}<div class="slash" style="--c:var(--acc)"></div><div class="slash2"></div><div class="num" style="color:#191a1f">ÉQUIPE NEXUS</div><div class="couv-t">Les<br>gardiennes<em> ✕</em></div><div class="folio" style="color:#191a1f">CINQ FICHES · UNE STATION</div>`,
+    () => `${topo}<div class="slash" style="--c:var(--acc);top:52cqh"></div><div class="slash2" style="top:70cqh"></div><div class="num" style="color:#191a1f">ÉQUIPE NEXUS</div><div class="couv-t" style="top:12cqh">Les<br>gardiennes<em> ✕</em></div><div class="folio" style="color:#191a1f">CINQ FICHES · UNE STATION</div>`,
     ...GARD.map(([p, n, c, r, bio, f], i) => () => `${topo}<div class="slash" style="--c:${c}"></div><div class="slash2"></div><div class="por" style="background-image:url(${img(f)})"></div><div class="fct" style="--c:${c}"><p class="r">FONCTION</p><h3>${r.split(" ")[0] === "LE" || r.split(" ")[0] === "LA" || r.split(" ")[0] === "L'ATELIER" ? r : r}<em></em></h3><p class="bio">${bio}</p></div><span class="num" style="--c:${c}">.0${i + 1}</span><div class="nom" style="--c:${c}">${p}<small>${p.toUpperCase()} ${n.toUpperCase()}</small></div><div class="ico"><i></i><i></i><i></i></div>`),
   ] },
   power: { nom: "Power-up", v: "linear-gradient(160deg,#121214 55%,#ffcc33 55% 62%,#e2453a 62% 69%,#3b8fd9 69% 76%,#121214 76%)", fmt: "a5", pages: [
     () => `<svg class="lignes" viewBox="0 0 420 600" preserveAspectRatio="none"><path d="M-10 120 C 120 120, 120 260, 230 260 S 330 420, 430 420" stroke="#ffcc33" stroke-width="14" fill="none"/><path d="M-10 150 C 110 150, 110 290, 220 290 S 320 450, 430 450" stroke="#e2453a" stroke-width="14" fill="none"/><path d="M-10 180 C 100 180, 100 320, 210 320 S 310 480, 430 480" stroke="#3b8fd9" stroke-width="14" fill="none"/><path d="M-10 210 C 90 210, 90 350, 200 350 S 300 510, 430 510" stroke="#3fb56b" stroke-width="14" fill="none"/></svg><div class="cont"><h2>SOMMAIRE</h2><ol><li><span>04</span>Avant-propos</li><li><span>06</span>Les albums de la Station</li><li><span>10</span>Fantasy RPG, trois volumes</li><li><span>14</span>Les pochettes, d'un décor à l'autre</li></ol></div>`,
     () => `<div class="boite" style="background-image:url(${img("alb-fantasy-3.webp")})"></div><div class="fiche" style="--c:#c9a7ff"><h3>Fantasy RPG<br>Vol. 3</h3><p>Vingt-cinq titres pour les mondes qui ne dorment jamais. La pochette vient d'un décor de la Station : des cristaux qui chantent.</p><p class="meta">ALKAKRAB · 25 TITRES · RADIO NEXUS</p></div><div class="folio">— 10 —</div>`,
     () => `<div class="trio"><i style="background-image:url(${img("alb-fantasy-1.webp")})"></i><i style="background-image:url(${img("alb-fantasy-2.webp")})"></i><i style="background-image:url(${img("alb-dunes.webp")})"></i></div><div class="fiche" style="right:52cqw;bottom:auto;top:10cqh;--c:#ffcc33"><h3>D'un<br>décor<br>à l'autre</h3><p>Chaque pochette d'album est composée à partir d'un décor de la Station. Le même lieu, vu par la musique.</p></div><div class="folio">— 14 —</div>`,
-    () => `<div class="img" style="background-image:url(${img("up-d89739ed.webp")})"></div><div class="cq" style="background:linear-gradient(0deg,rgba(18,18,20,.95),transparent 45%)"></div><div class="fiche" style="--c:#ff3b30"><h3>Néo-Tokyo<br>1988</h3><p>La moto rouge, la ville qui explose, et un dessin qui a changé l'animation.</p><p class="meta">PLEINE PAGE · L'IMAGE PASSE AVANT LE TEXTE</p></div>`,
+    () => `<div class="img" style="background-image:url(${img("up-d89739ed.webp")})"></div><div class="cq" style="background:linear-gradient(0deg,#121214 30%,rgba(18,18,20,.85) 45%,transparent 62%)"></div><div class="fiche" style="--c:#fff"><h3>Néo-Tokyo<br>1988</h3><p>La moto rouge, la ville qui explose, et un dessin qui a changé l'animation.</p><p class="meta">PLEINE PAGE · L'IMAGE PASSE AVANT LE TEXTE</p></div>`,
     () => `<div class="boite" style="background-image:url(${img("up-d0d95428.webp")});aspect-ratio:auto;bottom:34cqh"></div><div class="fiche" style="--c:#ffcc33"><h3>L'affiche<br>de 1984</h3><p>Le premier poster, comme une boîte de jeu qu'on retourne pour lire le dos.</p><p class="meta">ARCHIVE · AFFICHE ORIGINALE</p></div><div class="folio">— 15 —</div>`,
     () => `<div class="boite" style="background-image:url(${img("alb-indigo.webp")})"></div><div class="fiche" style="--c:#ff8fd1"><h3>Indigo<br>Dream</h3><p>Sept titres pour la nuit en ville : regarder les nuages, se perdre un peu, rentrer à pied à trois heures du matin.</p><p class="meta">PURPLE CAT · 7 TITRES</p></div><div class="folio">— 16 —</div>`,
   ] },
@@ -231,18 +231,20 @@ const MODELES = {
   ] },
   arcade: { nom: "Arcade", v: "linear-gradient(160deg,#f5f3ef 0 55%,#e3281e 55%)", fmt: "a5", pages: [
     () => `<div class="carre" style="right:0;top:0;bottom:0;width:38cqw"></div><div style="position:absolute;right:9cqw;top:30cqh;width:20cqw;color:#fff" class="sceau">${B("#fff", "#e3281e")}</div><div style="position:absolute;left:7cqw;top:12cqh;width:52cqw"><h1>ARCADE<br>NEXUS</h1><p class="k" style="margin-top:2cqh">ON VA FAIRE MONTER LE SCORE</p></div><p style="position:absolute;left:7cqw;bottom:9cqh;width:48cqw;font-size:1.6cqh">Il y a toujours un niveau de plus.</p>`,
+    () => `<div style="position:absolute;left:7cqw;right:7cqw;top:8cqh"><p class="k" style="color:var(--acc)">LE JEU</p><h2 style="margin-top:1.4cqh">FICHE</h2><p style="margin-top:2.4cqh;font-size:2.3cqh">Un jeu de plates-formes en pixels : on traverse les décors de la Station, un niveau par décor.</p></div><div style="position:absolute;left:7cqw;right:7cqw;top:42cqh;display:grid;grid-template-columns:auto 1fr;gap:1.6cqh 4cqw;font:400 2.2cqh 'Space Grotesk',sans-serif"><span class="k">GENRE</span><span>Plates-formes</span><span class="k">NIVEAUX</span><span>4, puis 1 par mois</span><span class="k">JOUEURS</span><span>1 ou 2</span><span class="k">OÙ JOUER</span><span>Dans la Station</span></div><div class="carre" style="left:7cqw;right:7cqw;bottom:8cqh;height:1.2cqh"></div>`,
     () => `<div class="cq rouge"></div><div style="position:absolute;left:7cqw;top:9cqh;color:#fff"><p class="k">TROUVE TON NIVEAU</p><h2 style="margin-top:2cqh;font-size:4cqh">NIVEAUX</h2><p style="margin-top:3cqh;line-height:2.2">01 · La ville violette<br>02 · Le pic<br>03 · La plage la nuit<br>04 · Le désert</p></div><div class="ecran" style="left:7cqw;right:7cqw;bottom:9cqh;height:26cqh;background-image:url(${img("ville-violette.webp")})"></div>`,
     () => `<div class="ecran" style="left:0;right:0;top:0;height:55cqh;border-width:0 0 1cqw 0;background-image:url(${img("nuages-rose.webp")})"></div><div class="pts" style="left:7cqw;right:7cqw;top:3cqh;color:#fff"><span>1UP 004200</span><span>HI 999999</span></div><div style="position:absolute;left:7cqw;right:7cqw;top:60cqh"><h2>NIVEAU 02</h2><p style="margin-top:1.6cqh">Les nuages roses, au-dessus de la ville. Un décor de la Station en pixels, comme un écran de borne.</p></div>`,
     () => `<div class="cq rouge"></div><div style="position:absolute;left:0;right:0;top:38cqh;text-align:center;color:#fff"><h1 style="color:#fff;font-size:9cqw">GAME OVER</h1><p class="k" style="margin-top:2cqh">CONTINUER ?</p><p class="k" style="margin-top:1cqh">OUI&nbsp;&nbsp;&nbsp;&nbsp;NON</p></div><p class="k" style="position:absolute;bottom:6cqh;left:0;right:0;text-align:center;color:#fff">STATION NEXUS · ARCADE</p>`,
   ] },
   orbite: { nom: "Orbite", v: "radial-gradient(circle at 80% 90%,#ece3cc 0 14%,#141b2d 15%)", fmt: "a5", pages: [
-    () => `<svg class="orb" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#ece3cc" stroke-opacity=".35"><circle cx="420" cy="600" r="160"/><circle cx="420" cy="600" r="260"/><circle cx="420" cy="600" r="360"/><circle cx="420" cy="600" r="460"/></g><circle cx="420" cy="600" r="90" fill="#ece3cc"/><circle cx="140" cy="430" r="14" fill="#ece3cc"/><circle cx="250" cy="300" r="20" fill="#ece3cc"/><circle cx="70" cy="560" r="9" fill="#ece3cc"/></svg><div class="tri"><i style="background:#b8433a"></i><i style="background:#e3b23c"></i><i style="background:#9bbfc8"></i></div><div class="pts"><i></i><i></i><i></i><i></i></div><h1>Réseau<br>Nexus</h1><div class="soustitre">Une Station, c'est seulement le début.</div><div class="leg" style="left:8cqw;bottom:6cqh">SN · 2026 · L'HUMANITÉ OUVRE UNE NOUVELLE ÈRE DE CRÉATION</div>`,
+    () => `<svg class="orb" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#ece3cc" stroke-opacity=".35"><circle cx="420" cy="600" r="160"/><circle cx="420" cy="600" r="260"/><circle cx="420" cy="600" r="360"/><circle cx="420" cy="600" r="460"/></g><circle cx="420" cy="600" r="90" fill="#ece3cc"/><circle cx="140" cy="430" r="14" fill="#ece3cc"/><circle cx="250" cy="300" r="20" fill="#ece3cc"/><circle cx="70" cy="560" r="9" fill="#ece3cc"/></svg><div class="tri"><i style="background:#b8433a"></i><i style="background:#e3b23c"></i><i style="background:#9bbfc8"></i></div><div class="pts"><i></i><i></i><i></i><i></i></div><h1>Réseau<br>Nexus</h1><div class="soustitre">Une Station, c'est seulement le début.</div><div class="leg" style="left:8cqw;right:40cqw;bottom:6cqh;line-height:1.5">SN · 2026<br>UNE NOUVELLE ÈRE DE CRÉATION</div>`,
     () => `<svg class="orb" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#ece3cc" stroke-opacity=".45"><ellipse cx="210" cy="330" rx="190" ry="70" transform="rotate(-18 210 330)"/><ellipse cx="210" cy="330" rx="120" ry="44" transform="rotate(-18 210 330)"/></g><circle cx="210" cy="330" r="22" fill="#b8433a"/><circle cx="360" cy="270" r="8" fill="#ece3cc"/><circle cx="80" cy="390" r="12" fill="#ece3cc"/><circle cx="300" cy="380" r="6" fill="#e3b23c"/></svg><div class="txt" style="top:7cqh"><h2>Les corps célestes</h2>Chaque Station tourne autour de son artiste. Les visiteurs passent de l'une à l'autre, avec un visa.</div><div class="leg" style="left:52cqw;top:42cqh">01 · STATION SAKURA</div><div class="leg" style="left:12cqw;top:70cqh">02 · STATION D'ADA</div><div class="leg" style="left:62cqw;top:68cqh">03 · LA TIENNE</div><div class="leg" style="left:8cqw;bottom:5cqh">— 02 —</div>`,
     () => `<svg class="orb" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke-width="7" stroke-linecap="round"><path d="M40 330 H180 C 220 330, 230 280, 270 280 H390" stroke="#ece3cc"/><path d="M180 330 C 220 330, 230 390, 270 390 H330" stroke="#b8433a"/></g><g fill="#141b2d" stroke="#ece3cc" stroke-width="3"><circle cx="40" cy="330" r="10"/><circle cx="180" cy="330" r="10"/><circle cx="390" cy="280" r="10"/><circle cx="330" cy="390" r="10"/></g></svg><div class="txt" style="top:7cqh"><h2>Ligne 1</h2>Le trajet d'un visiteur : il entre, découvre une œuvre, la soutient, passe à la Station suivante.</div><div class="leg" style="left:6cqw;top:59cqh">01 ENTRÉE</div><div class="leg" style="left:36cqw;top:59cqh">02 ŒUVRE</div><div class="leg" style="left:80cqw;top:42cqh">03 VISA</div><div class="leg" style="left:70cqw;top:69cqh">04 SOUTIEN</div>`,
     () => `<svg class="orb" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice"><circle cx="210" cy="680" r="330" fill="#ece3cc" fill-opacity=".08"/></svg><div style="position:absolute;left:38cqw;right:38cqw;top:34cqh;color:#ece3cc" class="sceau">${B("currentColor", "#141b2d")}</div><div class="leg" style="left:0;right:0;bottom:8cqh;text-align:center">BONNE NUIT, TERRE</div>`,
   ] },
   heros: { nom: "Héros", v: "linear-gradient(105deg,#efeeec 0 50%,#ff5a1f 50% 80%,#17181d 80% 84%,#efeeec 84%)", fmt: "a5", pages: [
     () => `${topo}<div class="bandeau"></div><div class="bandeau2"></div><div class="gros">HÉROS</div><div class="bloc" style="top:36cqh"><p class="r">LIVRET · FICHES</p><h3 style="font-size:8cqh">Les<br>héros<span class="x"></span></h3><p>Une fiche par personnage : sa fonction, son histoire, ses forces. Le portrait détouré sort de la page.</p></div><div class="perso" style="background-image:url(${img("up-e69b5a43.webp")});--r:.58"></div>`,
+    () => `${topo}<div class="bloc" style="width:auto;right:5cqw"><p class="r">LE LIVRET</p><h3>Quatre héros<span class="x"></span></h3><p>Chaque fiche présente un personnage : ce qu'il fait, ce qu'il a vécu, ce qui le rend fort, et ce qui le fragilise.</p><div class="stat" style="grid-template-columns:auto 1fr;gap:1cqh 3cqw;font-size:1.9cqh"><span>ŒUVRES</span><b style="font-weight:500">4 univers</b><span>FICHES</span><b style="font-weight:500">4</b><span>OÙ</span><b style="font-weight:500">Dans la Station</b></div></div><div style="position:absolute;left:5cqw;right:5cqw;bottom:6cqh;display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw">${["up-e69b5a43.webp","up-63e7b8a7.webp","up-390f5014.webp","up-907dc8f1.webp"].map((f,i)=>`<div style="aspect-ratio:3/4;background:url(${img(f)}) center/cover;box-shadow:.8cqw .8cqw 0 #17181d"></div>`).join("")}</div>`,
     ...[["up-e69b5a43.webp", "Le Dixième", "HÉRITIER", "#ff5a1f", "Il ne voulait pas de la couronne. Il la porte quand même, et ses gants s'allument quand il protège les siens.", [["FEU", 92], ["VOLONTÉ", 88], ["RUSE", 40]], .58, ""],
         ["up-63e7b8a7.webp", "L'Alchimiste", "ÉCHANGE ÉQUIVALENT", "#c0302f", "Il a perdu un bras et une jambe pour une erreur. Depuis, il cherche à réparer, et il ne triche jamais avec le prix.", [["SCIENCE", 90], ["COURAGE", 85], ["PATIENCE", 30]], .57, ""],
         ["up-390f5014.webp", "La Pilote", "VESPA · GUITARE", "#f2c12e", "Elle arrive, elle frappe, elle repart. Personne ne sait d'où, et elle ne le dira pas.", [["VITESSE", 95], ["MYSTÈRE", 99], ["CALME", 15]], .62, ""],
@@ -250,13 +252,15 @@ const MODELES = {
       ].map(([f, n, r, c, bio, st, ratio, cls], i) => () => `${topo}<div class="bandeau" style="--c:${c}"></div><div class="bandeau2"></div><div class="gros">${n.split(" ").pop().toUpperCase()}</div><div class="perso${cls}" style="background-image:url(${img(f)});--r:${ratio}"></div><div class="bloc" style="--c:${c}"><p class="r">FONCTION</p><h3>${r}<span class="x"></span></h3><p>${bio}</p><div class="stat">${st.map(([k, v]) => `<span>${k}</span><i style="--v:${v}%"></i>`).join("")}</div></div><div class="nom" style="--c:${c}">${n}<small>FICHE N° 0${i + 1}</small></div>`),
   ] },
   manga: { nom: "Manga", v: "linear-gradient(180deg,#e0261b 0 22%,#f7f3ea 22%)", fmt: "a5", pages: [
-    () => `<div class="mast"><b>NEXUS JUMP</b><span>N° 52<br>DÉCEMBRE<br>490 ¥</span></div><div class="cover" style="background-image:url(${img("up-ba6d42bd.webp")})"></div><div class="vjp" style="right:5cqw;top:20cqh">新連載</div><div class="bulle" style="left:6cqw;bottom:16cqh;width:36cqw">Nouvelle série ! 52 pages en couleur</div><div class="bas"><span>STATION NEXUS · HEBDO</span><span class="bc">${bc}</span></div>`,
-    () => `<div class="trame" style="opacity:.5"></div><div class="chap" style="left:6cqw;top:6cqh">Chapitre 1<br><span style="color:var(--acc)">La flamme</span></div><div class="case" style="left:6cqw;right:6cqw;top:24cqh;height:34cqh;background-image:url(${img("up-d89739ed.webp")})"></div><div class="case" style="left:6cqw;width:42cqw;top:61cqh;height:28cqh;background-image:url(${img("up-79a7814c.webp")})"></div><div class="case" style="right:6cqw;width:40cqw;top:61cqh;height:28cqh;background-image:url(${img("up-de74c563.webp")})"></div><div class="bulle" style="right:8cqw;top:20cqh;width:30cqw">Elle démarre !</div>`,
-    () => `<div class="case" style="inset:5cqh 5cqw;background-image:url(${img("up-39ed071d.webp")})"></div><div class="vjp" style="left:8cqw;top:9cqh">鋼の錬金術</div><div class="bulle" style="right:8cqw;bottom:9cqh;width:34cqw">Rien ne s'obtient sans sacrifice.</div>`,
+    () => `<div class="mast"><b>NEXUS JUMP</b><span>N° 52<br>DÉCEMBRE<br>490 ¥</span></div><div class="cover" style="background-image:url(${img("up-ba6d42bd.webp")})"></div><div class="vjp" style="right:5cqw;top:20cqh">新連載</div><div class="bulle" style="left:5cqw;bottom:13cqh;width:50cqw"><b style="display:block;font:700 1.9cqh 'JetBrains Mono',monospace;letter-spacing:.12em;color:#e0261b">NOUVELLE SÉRIE</b>Néo-Tokyo, chapitre 1. 52 pages en couleur.</div><div class="bas"><span>STATION NEXUS · HEBDO</span><span class="bc">${bc}</span></div>`,
+    () => `<div class="trame" style="opacity:.35"></div><div class="chap" style="left:6cqw;top:6cqh">La série<br><span style="color:var(--acc)">en bref</span></div><div style="position:absolute;left:6cqw;right:6cqw;top:24cqh;padding:2.4cqh 4cqw;background:#fff;border:.5cqw solid #111;box-shadow:.9cqw .9cqw 0 #111;font:400 2.3cqh/1.55 'Space Grotesk',sans-serif"><b style="display:block;font:700 2cqh 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--acc);margin-bottom:1cqh">SYNOPSIS</b>Néo-Tokyo, 2019. Une moto rouge, une bande, et une ville qui ne tient plus qu'à un fil. Chaque semaine, un chapitre.</div><div style="position:absolute;left:6cqw;right:6cqw;top:56cqh;display:grid;grid-template-columns:1fr 1fr;gap:1.4cqh 4cqw;font:400 2.2cqh 'Space Grotesk',sans-serif"><div><b style="display:block;font:700 1.9cqh 'JetBrains Mono',monospace;letter-spacing:.1em">AUTEUR</b>La Station de l'artiste</div><div><b style="display:block;font:700 1.9cqh 'JetBrains Mono',monospace;letter-spacing:.1em">RYTHME</b>Chaque dimanche</div><div><b style="display:block;font:700 1.9cqh 'JetBrains Mono',monospace;letter-spacing:.1em">FORMAT</b>52 pages couleur</div><div><b style="display:block;font:700 1.9cqh 'JetBrains Mono',monospace;letter-spacing:.1em">OÙ LIRE</b>Dans la Station</div></div>`,
+    () => `<div class="trame" style="opacity:.5"></div><div class="chap" style="left:6cqw;top:6cqh">Chapitre 1<br><span style="color:var(--acc)">La flamme</span></div><div class="case" style="left:6cqw;right:6cqw;top:24cqh;height:34cqh;background-image:url(${img("up-d89739ed.webp")})"></div><div class="case" style="left:6cqw;width:42cqw;top:61cqh;height:28cqh;background-image:url(${img("up-79a7814c.webp")})"></div><div class="case" style="right:6cqw;width:40cqw;top:61cqh;height:28cqh;background-image:url(${img("up-de74c563.webp")})"></div>`,
+    () => `<div class="case" style="inset:5cqh 5cqw;background-image:url(${img("up-39ed071d.webp")})"></div><div class="vjp" style="left:8cqw;top:9cqh">鋼の錬金術</div><div class="bulle" style="right:7cqw;bottom:8cqh;width:46cqw">« Rien ne s'obtient sans sacrifice. »</div>`,
     () => `<div class="trame"></div><div class="mast" style="top:auto;bottom:0;height:20cqh"><b style="font-size:5cqh">À SUIVRE</b><span>CHAQUE<br>DIMANCHE</span></div><div class="case" style="left:10cqw;right:10cqw;top:8cqh;height:62cqh;background-image:url(${img("up-115797db.webp")})"></div>`,
   ] },
   estampe: { nom: "Estampe", v: "linear-gradient(160deg,#efe6d2 0 70%,#b8342a 70%)", fmt: "a5", pages: [
-    () => `<div class="cadre"></div><div class="gravure" style="left:12cqw;right:12cqw;top:12cqh;height:50cqh;background-image:url(${img("estampe-006.webp")})"></div><div class="vert" style="right:12cqw;top:66cqh;font-size:4.2cqh">富嶽 · Mont Fuji</div><div style="position:absolute;left:12cqw;top:68cqh"><p class="k">LIVRET · ESTAMPES</p><p style="font-size:3.4cqh;line-height:1.3;margin-top:1cqh">Trente-six<br>vues</p></div><span class="hanko" style="left:12cqw;bottom:9cqh">印</span>`,
+    () => `<div class="cadre"></div><div class="gravure" style="left:12cqw;right:12cqw;top:12cqh;height:50cqh;background-image:url(${img("estampe-006.webp")})"></div><div class="vert" style="right:12cqw;top:66cqh;font-size:4.2cqh">富嶽</div><div style="position:absolute;left:12cqw;top:68cqh"><p class="k">LIVRET · ESTAMPES</p><p style="font-size:3.4cqh;line-height:1.3;margin-top:1cqh">Trente-six<br>vues</p></div><span class="hanko" style="left:12cqw;bottom:9cqh">印</span>`,
+    () => `<div class="cadre"></div><div class="vert" style="right:13cqw;top:12cqh">記</div><div style="position:absolute;left:13cqw;right:28cqw;top:13cqh"><p class="k">LA SÉRIE</p><p style="font-size:3cqh;line-height:1.3;margin:1cqh 0 3cqh">Trente-six vues du mont Fuji</p><p><b>Auteur</b><br>Hokusai, vers 1830</p><p><b>Technique</b><br>Gravure sur bois, encres de couleur</p><p><b>Dans ce livret</b><br>Quatre estampes, une par page, et un mot pour chacune</p><p><b>Où les voir</b><br>Alexandrie, la bibliothèque de la Station</p></div>`,
     () => `<div class="cadre"></div><div class="vert" style="right:13cqw;top:12cqh">序 · Préface</div><div style="position:absolute;left:13cqw;right:30cqw;top:14cqh"><p>Les estampes de la Station viennent d'un autre siècle. Elles sont libres, comme le vent sur le mont.</p><p>Ce livret les rassemble, une par page, avec un mot pour chacune.</p></div><div class="gravure" style="left:13cqw;right:30cqw;bottom:12cqh;height:28cqh;background-image:url(${img("estampe-018.webp")})"></div>`,
     () => `<div class="gravure" style="inset:0;background-image:url(${img("estampe-008.webp")})"></div><span class="hanko" style="right:7cqw;bottom:6cqh">風</span>`,
     () => `<div class="cadre"></div><div class="gravure" style="left:13cqw;right:13cqw;top:12cqh;height:44cqh;background-image:url(${img("estampe-036.webp")})"></div><p style="position:absolute;left:13cqw;right:13cqw;top:60cqh;font-size:2.4cqh;text-align:center">Le mont rouge,<br>au matin, quand le vent tombe.</p><span class="hanko" style="left:45cqw;bottom:9cqh">山</span>`,
@@ -278,8 +282,8 @@ function construire() {
   if (pf) { pf.detruire(); pf = null; }
   const M = MODELES[O.mod]; $("lb-nom").textContent = M.nom;
   let html = M.pages.map((f) => f());
-  if (html.length % 2) html.splice(html.length - 1, 0, `<div class="folio">NOTES</div>`); // couverture + doubles pages + dos
   const [pw, ph, deux] = taille();
+  if (deux && html.length % 2) html.splice(html.length - 1, 0, `<div class="folio">NOTES</div>`); // couverture + doubles pages + dos
   const pages = html.map((h) => ({ html: h, cls: `m-${O.mod} ${O.papier}`, acc: O.acc }));
   pf = Livre(hote, pages, { pw, ph, deux, rigide: O.couv === "hard" });
   pf.onchange = (i) => { $("lb-n").textContent = i.b ? `${i.a}-${i.b} / ${i.N}` : `${i.a} / ${i.N}`; };
