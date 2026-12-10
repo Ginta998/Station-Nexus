@@ -67,3 +67,12 @@ Chaque essai est testé sur téléphone et ordinateur et dans plusieurs thèmes.
 4. Galerie, Dossier de presse, Candidatures.
 5. Voyage, Podcasts, Carte du Nexus.
 6. Kit de promotion, Gribouille du jour, Avant / après, Détente à plusieurs (en v2).
+
+## Dans le Nexus Shop (1.14.0, 10 décembre 2026)
+Décision de Brichel : les artefacts arrivés à maturité vont tous dans le Nexus Shop, prêts à être installés et expliqués.
+- **Chaque fiche** : Élise (qui l'a fabriqué) et Rei (qui l'installe) l'expliquent ; on voit ce que c'est (**un artefact**, **une façon de voir** comme Galerie ou Avant / après, ou **une mise à jour** d'un artefact, comme les calques du Carnet) et **où il vit** (Atelier, Station, les deux).
+- **Installables** : tous ceux d'avant, plus **Comptes** et **Simulateur**. Ce sont des modules en page à part (`public/modules/<id>`), branchés sur la Station par `public/modules/_nx/pont.js` : ils prennent le thème (couleurs, polices, rayon, clair ou sombre), sans fond à eux ni chrome d'essai, et gardent leurs données sur le serveur (`/api/atelier/modules-data/<id>`, le créateur seul, 300 ko).
+- **En préparation, au catalogue** (fiche, pas encore d'installation) : Commandes et services, Stand, Sorties, Dossier de presse, Kit de promotion, Candidatures, Podcasts, Galerie, Avant / après, Gribouille du jour, Détente à plusieurs, et la mise à jour du Carnet (calques et storyboard). Chacun devient installable quand il garde ses données : on les branche un par un, sur le même pont.
+- **L'état** : dans Shop › Gérer, l'admin met un artefact en maintenance ou le rend indisponible, avec un mot pour le public. On ne peut plus l'installer ; dans l'Atelier, sa page montre Rei et ce mot, les données restent à l'abri.
+- **Le registre des mises à jour** : chaque artefact a le sien (version, date, une phrase), celui livré avec le Shop plus ce que l'admin ajoute. Tout le monde le voit sur la fiche.
+- **L'intégration au thème** reste la règle : pas de fond à part (comme l'ancienne Arcade), lisible, propre, Nexus.
