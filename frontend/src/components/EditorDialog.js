@@ -3,9 +3,9 @@ import { LICENSES, DEFAULT_LICENSE } from "@/lib/licenses";
 import { RatingFields } from "@/components/Classement";
 import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
-import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline } from "react-icons/io5";
+import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline, IoDiscOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, assetUrl, createJournalEntry } from "@/lib/api";
+import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
 import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/components/nexus/world";
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
@@ -33,7 +33,7 @@ const empty = {
   title: "", kanji: "", category: "livres", tagline: "", synopsis: "",
   poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [], license: "", license_note: "", rating: "", rating_topics: [], rating_blur: false,
   launch_type: "reader", launch_label: "Lancer",
-  launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, status: "",
+  launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], tracks: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, status: "",
   intention_enabled: false, intention_title: "Intentions de l'auteur", intention_text: "", intention_images: [], intention_file_id: "", intention_file_name: "",
 };
 
@@ -49,6 +49,7 @@ const STYLE_HINT = {
 };
 const LAUNCH = [
   ["chapters", "Chapitres", "Un lecteur page par page", IoBookOutline],
+  ["album", "Album", "Des titres à écouter", IoDiscOutline],
   ["episodes", "Épisodes", "Une liste d'épisodes", IoListOutline],
   ["film", "Film", "Lecture dans la plateforme", IoFilmOutline],
   ["reader", "Extrait", "Un texte court à lire", IoReaderOutline],
@@ -208,6 +209,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const [audioFile, setAudioFile] = useState(null);
   const [readingFile, setReadingFile] = useState(null);
   const [chapterFiles, setChapterFiles] = useState({});
+  const [trackFiles, setTrackFiles] = useState({}); // id du titre → fichier à envoyer à l'enregistrement
   const [filmFile, setFilmFile] = useState(null);
   const [trailerFile, setTrailerFile] = useState(null);
   const [intentionFile, setIntentionFile] = useState(null);
@@ -346,6 +348,15 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         const ch = saved.chapters?.[Number(i)];
         if (ch && file) { try { await uploadChapterAudio(saved.id, ch.id, file); } catch (_) { toast.error(`Musique du chapitre ${Number(i) + 1} trop lourde (max 12 Mo) ?`); } }
       }
+      // les titres d'un album : le fichier part à l'enregistrement, puis le titre retient son média (jamais public)
+      const ids = {};
+      for (const [tid, file] of Object.entries(trackFiles)) {
+        try { const a = await uploadAsset(saved.id, file, "track", file.name); if (a?.id) ids[tid] = a.id; }
+        catch (_) { toast.error(`« ${file.name} » trop lourd (max 12 Mo) ?`); }
+      }
+      if (Object.keys(ids).length) await updateCreation(saved.id, { ...payload, tracks: (payload.tracks || []).map((t) => (ids[t.id] ? { ...t, audio_id: ids[t.id] } : t)) }, true);
+      const garde = new Set((payload.tracks || []).map((t) => ids[t.id] || t.audio_id).filter(Boolean));
+      for (const t of (initial?.tracks || [])) if (t.audio_id && !garde.has(t.audio_id)) deleteAsset(t.audio_id).catch(() => {});
       toast.success(isEdit ? "Création mise à jour" : "Création ajoutée");
       dropDraft(isEdit ? initial.id : null); setDirty(false); onSaved?.(); close();
     } catch { toast.error("Erreur lors de l'enregistrement"); } finally { setSaving(false); }
@@ -371,15 +382,65 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const ws = wsMine ? (WORLD_STYLES[wsMine.base] ? wsMine.base : wsAuto) : WORLD_STYLES[wsCur] ? wsCur : wsAuto;
   const acc = form.accent || autoAccent || "var(--brand)";
   const units = form.launch_type === "chapters" ? form.chapters || [] : form.launch_type === "episodes" ? form.episodes || [] : null;
+  const isAlb = form.launch_type === "album";
   const checks = [
     ["Titre", !!form.title.trim(), "id"], ["Affiche", !!(form.poster && form.poster.length > 4) || !!form.has_poster, "id"], ["Résumé", !!form.synopsis.trim(), "id"],
-    ["Contenu", units ? units.length > 0 : form.launch_type === "film" ? !!(form.film_url || form.has_film || filmFile) : form.launch_type === "link" ? !!form.launch_url : form.launch_type === "reader" ? !!form.launch_content : true, "content"],
+    ["Contenu", isAlb ? (form.tracks || []).some((t) => t.audio_id || trackFiles[t.id]) : units ? units.length > 0 : form.launch_type === "film" ? !!(form.film_url || form.has_film || filmFile) : form.launch_type === "link" ? !!form.launch_url : form.launch_type === "reader" ? !!form.launch_content : true, "content"],
     ["Fond du monde", !!(form.bg_image && form.bg_image.length > 4) || !!form.has_bg, "world"],
   ];
-  const count = { credits: (form.credits || []).filter((c) => c.name?.trim()).length || null, content: units ? units.length : null, media: (form.gallery || []).length + (form.embeds || []).length + (form.trailer_url || form.has_trailer || trailerFile ? 1 : 0) };
+  const count = { credits: (form.credits || []).filter((c) => c.name?.trim()).length || null, content: isAlb ? (form.tracks || []).length || null : units ? units.length : null, media: (form.gallery || []).length + (form.embeds || []).length + (form.trailer_url || form.has_trailer || trailerFile ? 1 : 0) };
   const cover = form.poster && form.poster.length > 4 ? form.poster : coverHint || null;
   const bgPrev = form.bg_image && form.bg_image.length > 4 ? form.bg_image : cover;
 
+  // les titres d'un album
+  const newId = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+  const updTr = (i, patch) => set("tracks", (form.tracks || []).map((t, x) => (x === i ? { ...t, ...patch } : t)));
+  const addTr = () => set("tracks", [...(form.tracks || []), { id: newId(), title: "", duration: 0, lyrics: "", credits: "", clip_url: "", price_eur: 0, preview_start: 0 }]);
+  const delTr = (i) => { const t = form.tracks[i]; setTrackFiles((f) => { const n = { ...f }; delete n[t.id]; return n; }); set("tracks", form.tracks.filter((_, x) => x !== i)); };
+  const moveTr = (i, d) => { const L = [...(form.tracks || [])]; const j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; set("tracks", L); };
+  const pickTr = (i, f) => {
+    const t = form.tracks[i]; setDirty(true); setTrackFiles((x) => ({ ...x, [t.id]: f }));
+    const a = new Audio(); const u = URL.createObjectURL(f); a.preload = "metadata";
+    a.onloadedmetadata = () => { const d = Math.round(a.duration || 0); updTr(i, { duration: d, title: t.title || f.name.replace(/\.[^.]+$/, "") }); URL.revokeObjectURL(u); };
+    a.onerror = () => URL.revokeObjectURL(u); a.src = u;
+  };
+  const mm = (v) => { v = Math.max(0, Math.round(v || 0)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`; };
+  const secs = (txt) => { const m = String(txt).trim().match(/^(\d+)(?::(\d{1,2}))?$/); return m ? (m[2] != null ? Number(m[1]) * 60 + Number(m[2]) : Number(m[1])) : 0; };
+  const TrackList = () => {
+    const list = form.tracks || [];
+    return (
+      <div className="rl-units" data-testid="editor-tracks">
+        <div className="rl-sub"><b>Titres</b><span className="rl-count">{String(list.length).padStart(2, "0")}</span>
+          <button type="button" className="rl-btn" onClick={addTr} data-testid="editor-add-track"><IoAddOutline /> Ajouter un titre</button></div>
+        <p className="rl-hint-s">Un fichier MP3 par titre (12 Mo au plus). Sans achat, on entend 30 secondes à partir du moment que tu choisis. Les paroles et le fichier entier ne partent qu'aux acheteurs.</p>
+        {list.length === 0 && <p className="rl-empty">Aucun titre pour l'instant.</p>}
+        {list.map((t, i) => (
+          <article key={t.id || i} className="rl-unit rl-track" data-testid={`editor-track-${i}`}>
+            <span className="rl-unit-n">{String(i + 1).padStart(2, "0")}</span>
+            <div className="rl-unit-b">
+              <input className="rl-in" value={t.title || ""} onChange={(e) => updTr(i, { title: e.target.value })} placeholder={`Titre ${i + 1}`} data-testid={`editor-track-title-${i}`} />
+              <FilePick icon={<IoMusicalNotes />} label={t.duration ? `Le son · ${mm(t.duration)}` : "Le son (MP3)"} present={!!(t.audio_id || t.has_audio)} file={trackFiles[t.id]} accept="audio/mpeg,audio/mp3,.mp3" testid={`editor-track-audio-${i}`}
+                onPick={(f) => pickTr(i, f)} />
+              <div className="rl-row">
+                <Field label="Extrait à partir de" hint="Minutes:secondes, par exemple 1:05 pour le refrain."><input className="rl-in mono" defaultValue={mm(t.preview_start)} onBlur={(e) => updTr(i, { preview_start: secs(e.target.value) })} data-testid={`editor-track-preview-${i}`} /></Field>
+                {form.is_paid && <Field label="Prix du titre seul (€)" hint="0 : vendu seulement avec l'album."><input className="rl-in mono" type="number" min="0" step="0.01" value={t.price_eur || 0} onChange={(e) => updTr(i, { price_eur: Number(e.target.value) })} data-testid={`editor-track-price-${i}`} /></Field>}
+              </div>
+              <input className="rl-in" value={t.clip_url || ""} onChange={(e) => updTr(i, { clip_url: e.target.value })} placeholder="Le clip (YouTube, Vimeo…), facultatif" data-testid={`editor-track-clip-${i}`} />
+              <details className="rl-more"><summary>Paroles et crédits</summary>
+                <textarea className="rl-in" rows={6} value={t.lyrics || ""} onChange={(e) => updTr(i, { lyrics: e.target.value })} placeholder="Les paroles" data-testid={`editor-track-lyrics-${i}`} />
+                <textarea className="rl-in" rows={3} value={t.credits || ""} onChange={(e) => updTr(i, { credits: e.target.value })} placeholder="Les crédits du titre (composition, voix, mix…)" />
+              </details>
+            </div>
+            <div className="rl-unit-side">
+              <button type="button" className="rl-ico" onClick={() => moveTr(i, -1)} disabled={i === 0} aria-label="Monter"><IoChevronUp /></button>
+              <button type="button" className="rl-ico" onClick={() => moveTr(i, 1)} disabled={i === list.length - 1} aria-label="Descendre"><IoChevronDown /></button>
+              <button type="button" className="rl-ico danger" onClick={() => delTr(i)} aria-label="Retirer le titre"><IoTrashOutline /></button>
+            </div>
+          </article>
+        ))}
+      </div>
+    );
+  };
   const UnitList = ({ k }) => {
     const list = form[k] || []; const isCh = k === "chapters";
     return (
@@ -590,6 +651,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           </select></Field>}
         {form.launch_type === "chapters" && UnitList({ k: "chapters" })}
         {form.launch_type === "episodes" && UnitList({ k: "episodes" })}
+        {isAlb && TrackList()}
         {(form.launch_type === "episodes" || form.launch_type === "film") && (
           <Field label="Format de l'image" hint="Vertical pour une série pensée pour le téléphone (Shorts, Reels). Sans réglage, un lien Shorts passe en vertical tout seul." wide>
             <div className="rl-seg" data-testid="editor-video-ratio">

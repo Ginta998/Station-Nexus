@@ -33,6 +33,7 @@ import NexusWorld from "@/components/nexus/NexusWorld";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
 import ChapterQuickEdit, { deleteUnit } from "@/components/nexus/ChapterQuickEdit";
 import TapePlayer from "@/components/journal/TapePlayer";
+import AlbumPlayer from "@/components/nexus/AlbumPlayer";
 import { useWorldDraft, worldThemeOf } from "@/lib/worldThemes";
 import { useThemeState } from "@/lib/themeStore";
 import WorldComments from "@/components/nexus/WorldComments";
@@ -88,6 +89,7 @@ export default function Detail() {
   const [readerOpen, setReaderOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
+  const [albumOpen, setAlbumOpen] = useState(false);
   const [cinemaKind, setCinemaKind] = useState(null); // "film" | "trailer" | null
   const filmSrc = useVideoLink(item, "film", cinemaKind === "film" && !!item?.has_film); // le film : par un lien éphémère
   useEffect(() => { if (item?.id && cinemaKind === "film") { hit("play", { creation_id: item.id, unit_index: -1 }); markSeen(item.id); } }, [cinemaKind]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -235,6 +237,15 @@ export default function Detail() {
     catch (e) { toast.error(e?.response?.data?.detail || "Impossible de démarrer l'achat"); setBuying(false); }
   };
   const subscribe = async () => { sfx("select"); nav("/soutien"); };
+  // un titre seul (album) : même confirmation légale qu'une œuvre
+  const buyTrack = async (tr) => {
+    if (!user) { toast.info("Connecte-toi pour acheter ce titre."); openAuth(); return; }
+    const consents = await confirmCheckout({ kind: "creation", title: `${item.title} · ${tr.title}`, price: tr.price_eur });
+    if (!consents) return;
+    setBuying(true);
+    try { const r = await startCheckout({ kind: "track", creation_id: item.id, track_id: tr.id, consents }); window.location.href = r.checkout_url; }
+    catch (e) { toast.error(e?.response?.data?.detail || "Impossible de démarrer l'achat"); setBuying(false); }
+  };
 
   const launch = () => {
     sfx("select");
@@ -245,7 +256,8 @@ export default function Detail() {
       document.querySelector('[data-testid="detail-paywall"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    if (item.launch_type === "chapters") { sfx("select"); setWorkRead({ unitKey: "chapters", start: null }); }
+    if (item.launch_type === "album") { stopAmbient(); setAlbumOpen(true); }
+    else if (item.launch_type === "chapters") { sfx("select"); setWorkRead({ unitKey: "chapters", start: null }); }
     else if (item.launch_type === "game") setGameOpen(true);
     else if (item.launch_type === "reader") { if (item.launch_content) { sfx("select"); setWorkRead({ unitKey: null }); } else setReaderOpen(true); }
     else if (item.launch_type === "episodes") setShowEpisodes(true);
@@ -352,6 +364,8 @@ export default function Detail() {
       })()}
 
       {gameOpen && <CosmicBunnyGame item={item} onClose={() => setGameOpen(false)} />}
+      {albumOpen && <AlbumPlayer item={item} cover={hasImg ? posterSrc : null} accent={accNow} locked={isPaidLocked} buying={buying} sfx={sfx}
+        onBuyAlbum={buyThis} onBuyTrack={buyTrack} onSubscribe={plan?.enabled ? subscribe : null} onStart={stopAmbient} onClose={() => setAlbumOpen(false)} />}
 
       {lightbox && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.92)" }} onClick={() => setLightbox(null)} data-testid="lightbox">
@@ -382,7 +396,7 @@ export default function Detail() {
           cover={viewCover} bg={viewBg}
           box={{ id: item.id, title: view.title, sub: view.tagline || "", format: fmtOfCreation(view, catLabel), emblem: view.kanji || "核", cote: "SN", roomLabel: catLabel || "Station", house: "STATION NEXUS" }}
           making={making} trailer={trailerSource} onTrailer={() => { stopAmbient(); setCinemaKind("trailer"); }}
-          launchLabel={item.launch_label && item.launch_label !== "Lancer" ? item.launch_label : "Lancer"} onLaunch={() => (item.launch_type === "reader" && item.launch_content ? (sfx("select"), setWorkRead({ unitKey: null })) : launch())}
+          launchLabel={item.launch_label && item.launch_label !== "Lancer" ? item.launch_label : item.launch_type === "album" ? "Écouter" : "Lancer"} onLaunch={() => (item.launch_type === "reader" && item.launch_content ? (sfx("select"), setWorkRead({ unitKey: null })) : launch())}
           current={current} progress={progress}
           locked={isPaidLocked} unitLocked={(i) => item.launch_type === "chapters" && chapterLocked(item, i)}
           onChapter={(i, o) => { sfx("select"); setWorkRead({ unitKey: "chapters", start: i, resume: !!o?.resume }); }}

@@ -76,6 +76,8 @@ export const askNuke = (station, phrase, code) => api.post("/admin/station/nuke"
 export const cancelNuke = () => api.delete("/admin/station/nuke").then((r) => r.data);
 export const decodeFiligrane = (text) => api.post("/admin/filigrane/decode", { text }).then((r) => r.data);
 export const videoLink = (id, kind = "film") => api.post(`/creations/${id}/video/link`, null, { params: { kind } }).then((r) => `${API}${r.data.url.replace(/^\/api/, "")}`);
+// un titre d'album : un lien éphémère, entier si on y a droit, sinon l'extrait de 30 secondes
+export const trackLink = (cid, tid) => api.post(`/creations/${cid}/tracks/${tid}/link`).then((r) => ({ ...r.data, url: /^(blob|data):/.test(r.data.url) ? r.data.url : `${API}${r.data.url.replace(/^\/api/, "")}` }));
 export const authMe = () => api.get("/auth/me").then((r) => r.data);
 export const authSync = (p) => api.put("/auth/sync", p).then((r) => r.data);
 export const authClaimAdmin = (pin) => api.post("/auth/claim-admin", { pin }).then((r) => r.data);

@@ -29,7 +29,7 @@ export const cxFam = (t) => (CODEX_TEX.find((x) => x.k === t)?.fam || "lames");
 export const cxTint = (t) => CODEX_TEX.find((x) => x.k === t)?.tint || "#8fd3bf";
 // les mises en page de couverture (la 1re d'un livre) : composées, avec ou sans image
 export const COUVS = [["", "Classique"], ["typo", "Typographique"], ["bandes", "Trois bandes"], ["bandeau", "Bandeau en bas"], ["etroit", "Titre en haut, image en bas"], ["obi", "Bande d'accroche"]];
-export const KIND = { chapters: "LIVRE", episodes: "SÉRIE", film: "FILM", game: "JEU", reader: "LECTURE", link: "LIEN" };
+export const KIND = { album: "ALBUM", chapters: "LIVRE", episodes: "SÉRIE", film: "FILM", game: "JEU", reader: "LECTURE", link: "LIEN" };
 export const kindOfCreation = (it, fmt) => (it?.jaquette?.kind || KIND[it?.launch_type] || ({ vhs: "VHS", vinyle: "ALBUM", codex: "CODEX" })[fmt] || "ŒUVRE");
 // Reliures : une famille de jaquettes. La reliure se garde dans la jaquette (reliure, etui « oui », reflet « non »)
 // et prend ses autres réglages : couleur (le cuir, la toile, le papier), encre (dorures et titre), police, cartouche de tranche (bandeC).

@@ -174,6 +174,22 @@ class Episode(BaseModel):
     early: bool = False             # calculé : visible en avant-première pour ce visiteur
 
 
+class Track(BaseModel):
+    """Un titre d'album : son fichier (gardé à part, jamais servi sans droit), ses paroles, ses crédits, son clip et son prix seul."""
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str = ""
+    audio_id: Optional[str] = ""      # média « track » (jamais servi par /assets : seulement par le lien éphémère)
+    has_audio: bool = False           # calculé
+    duration: float = 0.0             # secondes (lue à l'import)
+    lyrics: Optional[str] = ""
+    credits: Optional[str] = ""
+    clip_url: Optional[str] = ""      # le clip (YouTube, Vimeo…)
+    price_eur: float = 0.0            # prix du titre seul (0 = vendu seulement avec l'album)
+    preview_start: float = 0.0        # où commence l'extrait (secondes)
+    locked: bool = False              # calculé : ce visiteur n'a que l'extrait
+    owned: bool = False               # calculé : ce visiteur a acheté ce titre seul
+
+
 class Chapter(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     title: str
@@ -240,6 +256,7 @@ class Creation(BaseModel):
     units_cols: Optional[int] = 0      # vignettes de chapitres par ligne sur ordinateur (0 = automatique, 1 à 5)
     units_cols_phone: Optional[int] = 0  # vignettes par ligne sur téléphone (0 = automatique, 1 à 3)
     episodes: List[Episode] = Field(default_factory=list)
+    tracks: List[Track] = Field(default_factory=list)
     chapters: List[Chapter] = Field(default_factory=list)
     chapters_count: int = 0
     has_audio: bool = False
@@ -321,6 +338,7 @@ class CreationInput(BaseModel):
     text_size: str = "m"
     unit_label: Optional[str] = ""
     episodes: List[Episode] = Field(default_factory=list)
+    tracks: List[Track] = Field(default_factory=list)
     chapters: List[Chapter] = Field(default_factory=list)
     coming_soon: bool = False
     release_month: Optional[str] = ""
@@ -795,6 +813,7 @@ def _lighten(doc: dict, keep_gallery_chapters: bool = False) -> dict:
         doc["gallery"] = []
         doc["chapters"] = []
         doc["episodes"] = []
+        doc["tracks"] = []
         doc["intention_images"] = []
         doc["intention_text"] = ""
     return doc
@@ -831,6 +850,26 @@ async def _user_owns(uid: Optional[str], cid: str) -> bool:
     if not uid:
         return False
     return bool(await db.purchases.find_one({"user_id": uid, "creation_id": cid}))
+
+
+async def _titres_achetes(uid: Optional[str], cid: str) -> set:
+    if not uid:
+        return set()
+    return {p["creation_id"].split("#", 1)[1] async for p in db.purchases.find({"user_id": uid, "creation_id": {"$regex": "^" + re.escape(cid) + "#"}}, {"_id": 0, "creation_id": 1})}
+
+
+async def _titres_du_visiteur(doc: dict, uid: Optional[str], is_admin: bool) -> dict:
+    """Les titres achetés seuls se débloquent ; le fichier d'un titre ne part jamais vers un visiteur (seulement l'admin, pour l'éditeur)."""
+    tracks = doc.get("tracks") or []
+    if not tracks:
+        return doc
+    mine = await _titres_achetes(uid, doc["id"])
+    for tr in tracks:
+        tr["owned"] = tr.get("id") in mine
+        tr["has_audio"] = bool(tr.get("audio_id"))
+        if not is_admin:
+            tr["audio_id"] = ""
+    return doc
 
 
 async def _user_has_access(uid: Optional[str], doc: dict) -> bool:
@@ -907,6 +946,11 @@ def _gate_creation(doc: dict, has_access: bool, owned: bool) -> dict:
     """Strip locked chapter content and flag the creation for the frontend paywall."""
     doc["owned"] = owned
     is_paid = bool(doc.get("is_paid"))
+    for tr in (doc.get("tracks") or []):
+        tr["has_audio"] = bool(tr.get("audio_id") or tr.get("has_audio"))
+        tr["locked"] = bool(is_paid and not has_access and not tr.get("owned"))
+        if tr["locked"]:
+            tr["lyrics"] = ""
     if not is_paid or has_access:
         doc["locked"] = False
         for ch in (doc.get("chapters") or []):
@@ -941,6 +985,8 @@ def _strip_adult(doc: dict) -> dict:
     """Une œuvre 18+ vue par un compte mineur : rien de son contenu ne part (ni texte, ni vidéo, ni lien)."""
     for ch in (doc.get("chapters") or []):
         ch["content"] = ""; ch["image"] = ""; ch["locked"] = True; ch["planches"] = []
+    for tr in (doc.get("tracks") or []):
+        tr["lyrics"] = ""; tr["clip_url"] = ""; tr["locked"] = True; tr["owned"] = False
     for ep in (doc.get("episodes") or []):
         for k in ("url", "content", "description", "image"):
             if k in ep:
@@ -952,7 +998,7 @@ def _strip_adult(doc: dict) -> dict:
     return doc
 
 
-_HEAVY = ["poster", "bg_image", "gallery", "chapters", "episodes", "intention_images", "intention_text"]
+_HEAVY = ["poster", "bg_image", "gallery", "chapters", "episodes", "tracks", "intention_images", "intention_text"]
 
 
 def _nz(f):
@@ -969,7 +1015,7 @@ async def _light_creations(q: dict) -> list:
     }}, {"$project": {"_id": 0, **{k: 0 for k in _HEAVY}}}, {"$sort": {"order": 1}}]
     docs = await db.creations.aggregate(pipe, allowDiskUse=True).to_list(1000)
     for d in docs:
-        d.update(poster="", bg_image="", gallery=[], chapters=[], episodes=[], intention_images=[], intention_text="")
+        d.update(poster="", bg_image="", gallery=[], chapters=[], episodes=[], tracks=[], intention_images=[], intention_text="")
     return [Creation(**d) for d in docs]
 
 
@@ -1033,6 +1079,7 @@ async def get_creation(cid: str, request: Request, media: bool = False, authoriz
     if not is_admin and doc.get("rating") == "18" and await _viewer_minor(uid):
         doc = _strip_adult(doc)
     owned = await _user_owns(uid, cid)
+    doc = await _titres_du_visiteur(doc, uid, is_admin)
     if media:
         doc["has_poster"] = bool(doc.get("poster"))
         doc["has_bg"] = bool(doc.get("bg_image"))
@@ -1287,6 +1334,69 @@ async def video_link(cid: str, request: Request, kind: str = "film", authorizati
     return {"url": f"/api/creations/{cid}/video?kind={kind}&l={sign_link(cid, kind, uid or 'anon')}"}
 
 
+# ---------------- Les titres d'un album ----------------
+EXTRAIT_S = 30  # la longueur d'un extrait
+
+
+async def _titre(cid: str, tid: str):
+    doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "rating": 1, "tracks": 1, "launch_type": 1})
+    tr = next((t for t in ((doc or {}).get("tracks") or []) if t.get("id") == tid), None)
+    if not doc or not tr or not tr.get("audio_id"):
+        raise HTTPException(404, "Titre introuvable")
+    return doc, tr
+
+
+async def _titre_entier(uid: Optional[str], doc: dict, tid: str) -> bool:
+    """Le titre entier : œuvre gratuite, album acheté, abonnement, titre acheté seul, ou l'admin."""
+    if not doc.get("is_paid"):
+        return True
+    if not uid:
+        return False
+    if await _user_has_access(uid, doc) or await _user_owns(uid, f"{doc['id']}#{tid}"):
+        return True
+    return await _admin_ici(uid)
+
+
+@api_router.post("/creations/{cid}/tracks/{tid}/link")
+async def track_link(cid: str, tid: str, request: Request, authorization: Optional[str] = Header(None)):
+    """Un lien éphémère pour écouter un titre : entier si on y a droit, sinon l'extrait de 30 secondes."""
+    rate_limit(request, "titre", 240, 600)
+    doc, tr = await _titre(cid, tid)
+    uid = await _optional_uid(authorization)
+    if doc.get("rating") == "18" and await _viewer_minor(uid):
+        raise HTTPException(403, "Œuvre réservée aux adultes")
+    entier = await _titre_entier(uid, doc, tid)
+    mode = "entier" if entier else "extrait"
+    if not entier and not (tr.get("duration") or 0) > 0:
+        raise HTTPException(403, "Pas d'extrait pour ce titre : débloque-le pour l'écouter")
+    url = f"/api/creations/{cid}/tracks/{tid}/audio?m={mode}&l={sign_link(cid, 'titre:' + tid + ':' + mode, uid or 'anon')}"
+    return {"url": url, "entier": entier, "extrait": None if entier else EXTRAIT_S}
+
+
+@api_router.get("/creations/{cid}/tracks/{tid}/audio")
+async def track_audio(cid: str, tid: str, request: Request, m: str = "extrait", l: str = ""):
+    if m not in ("entier", "extrait") or not check_link(cid, "titre:" + tid + ":" + m, l):
+        raise HTTPException(403, "Ce lien a expiré : relance le titre depuis la Station.")
+    doc, tr = await _titre(cid, tid)
+    a = await db.media_assets.find_one({"id": tr["audio_id"], "creation_id": cid, "kind": "track"}, {"_id": 0})
+    if not a:
+        raise HTTPException(404, "Titre introuvable")
+    data = base64.b64decode(a["data"])
+    ct = (a.get("content_type") or "audio/mpeg").lower()
+    if not ct.startswith("audio/"):
+        raise HTTPException(404, "Titre introuvable")
+    h = {"Cache-Control": "private, no-store"}
+    if m == "entier":
+        return ranged(request, data, ct, h)
+    # l'extrait : seulement un morceau du fichier (le reste ne quitte jamais le serveur). Un MP3 se relit depuis n'importe quel octet.
+    dur = float(tr.get("duration") or 0)
+    if dur <= 0 or ct not in ("audio/mpeg", "audio/mp3"):
+        raise HTTPException(403, "Pas d'extrait pour ce titre")
+    start = max(0.0, min(float(tr.get("preview_start") or 0), max(0.0, dur - EXTRAIT_S)))
+    n = len(data); a0 = int(n * start / dur); a1 = min(n, a0 + int(n * min(EXTRAIT_S, dur) / dur))
+    return ranged(request, data[a0:a1], "audio/mpeg", h)
+
+
 @api_router.delete("/creations/{cid}/video")
 async def delete_video(cid: str, kind: str = "film", _admin=Depends(require_admin)):
     await db.film_media.delete_many({"creation_id": cid, "kind": kind})
@@ -1392,7 +1502,7 @@ _SAFE_IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/gif", "image
 @api_router.get("/assets/{aid}")
 async def get_asset(aid: str, request: Request, dl: int = 0):
     a = await db.media_assets.find_one({"id": aid}, {"_id": 0})
-    if not a:
+    if not a or a.get("kind") == "track":  # un titre d'album ne sort que par son lien éphémère (achat vérifié)
         raise HTTPException(404, "Média introuvable")
     headers = {"Cache-Control": "public, max-age=31536000, immutable"}
     ct = (a.get("content_type") or "application/octet-stream").lower()
@@ -1818,9 +1928,13 @@ async def _send_order_confirmation(rec: dict):
     base = _base_ici()
     amount = (rec.get("amount") or 0) / 100
     when = datetime.now(timezone.utc).strftime("%d/%m/%Y")
-    if rec.get("kind") == "creation":
-        cr = await db.creations.find_one({"id": rec.get("creation_id")}, {"_id": 0, "title": 1})
-        what = f"Accès numérique à la création « {e((cr or {}).get('title') or 'Création')} »"
+    if rec.get("kind") in ("creation", "track"):
+        c_id, _, t_id = (rec.get("creation_id") or "").partition("#")
+        cr = await db.creations.find_one({"id": c_id}, {"_id": 0, "title": 1, "tracks": 1})
+        tr = next((t for t in ((cr or {}).get("tracks") or []) if t.get("id") == t_id), None) if t_id else None
+        nom = (cr or {}).get("title") or "Création"
+        what = (f"Accès numérique au titre « {e((tr or {}).get('title') or 'Titre')} » de « {e(nom)} »" if t_id
+                else f"Accès numérique à la création « {e(nom)} »")
         clause = ("<p><b>Accès immédiat et droit de rétractation.</b> Avant le paiement, tu as demandé à accéder immédiatement "
                   "à ce contenu numérique, avant l'expiration du délai de rétractation de 14 jours, et reconnu perdre ton droit "
                   "de rétractation dès le début de la fourniture (article L221-28, 13° du Code de la consommation).</p>"
@@ -2573,7 +2687,10 @@ async def admin_revenue(user=Depends(get_admin_user)):
         return u.get("name") or (u.get("email") or "").split("@")[0] or "Membre"
 
     # ---- unit purchases ----
-    creations = {c["id"]: c for c in await db.creations.find({}, {"_id": 0, "id": 1, "title": 1, "price_eur": 1}).to_list(10000)}
+    creations = {c["id"]: c for c in await db.creations.find({}, {"_id": 0, "id": 1, "title": 1, "price_eur": 1, "tracks.id": 1, "tracks.title": 1, "tracks.price_eur": 1}).to_list(10000)}
+    for c in list(creations.values()):  # un titre vendu seul : « Album · Titre », à son prix
+        for t in (c.get("tracks") or []):
+            creations[f"{c['id']}#{t.get('id')}"] = {"title": f"{c.get('title') or ''} · {t.get('title') or 'Titre'}", "price_eur": t.get("price_eur") or 0}
     purchases = await db.purchases.find({}, {"_id": 0, "creation_id": 1, "user_id": 1, "created_at": 1}).to_list(100000)
     unit_count = len(purchases)
     unit_revenue = 0.0
@@ -2720,8 +2837,9 @@ def _session_createur(compte: str, nom: str, amount: int, mode: str, origin: str
 
 
 class CheckoutInput(BaseModel):
-    kind: str  # "creation" | "membership"
+    kind: str  # "creation" | "track" | "membership"
     creation_id: Optional[str] = None
+    track_id: Optional[str] = None
     tier_id: Optional[str] = None
     origin_url: str
     consents: Optional[Dict[str, Any]] = None  # CGV, accès immédiat, accord parental (preuve)
@@ -2736,7 +2854,7 @@ async def _grant(session_id: str):
     now = datetime.now(timezone.utc).isoformat()
     compte = rec.get("compte")  # le compte Stripe du créateur (Station hébergée), sinon celui de la plateforme
     sa = {"stripe_account": compte} if compte else {}
-    if rec.get("kind") == "creation" and rec.get("creation_id") and uid:
+    if rec.get("kind") in ("creation", "track") and rec.get("creation_id") and uid:
         await db.purchases.update_one(
             {"user_id": uid, "creation_id": rec["creation_id"]},
             {"$set": {"user_id": uid, "creation_id": rec["creation_id"], "session_id": session_id, "created_at": now}},
@@ -2769,7 +2887,7 @@ async def _grant(session_id: str):
     # Le registre des revenus, à partir de nos propres données (le prix de la Station au moment de la vente) :
     # la première Station garde toute la vente ; une Station hébergée laisse la commission calculée à l'achat.
     if rec.get("amount"):
-        vente = rec.get("kind") == "creation"
+        vente = rec.get("kind") in ("creation", "track")
         try:
             if compte:
                 await fin.enregistrer(db, "commission_vente" if vente else "commission_abonnement", int(rec.get("commission") or 0), rec["amount"],
@@ -2791,7 +2909,7 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
     c = data.consents or {}
     if not c.get("cgv_accepted"):
         raise HTTPException(400, "Accepte les conditions générales de vente pour continuer")
-    if data.kind == "creation" and not c.get("immediate_access_waiver"):
+    if data.kind in ("creation", "track") and not c.get("immediate_access_waiver"):
         raise HTTPException(400, "Demande l'accès immédiat au contenu pour finaliser l'achat")
     if not user.get("birthdate"):
         raise HTTPException(400, "Indique ta date de naissance avant ton premier achat")
@@ -2816,6 +2934,22 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
             session = _session_createur(compte, cr["title"][:60], amount, "payment", origin, meta, fee, None)
         else:
             price_id = _ensure_price(f"sx_creation_{cr['id']}", cr["title"][:60], amount)
+            session = _create_session(price_id, "payment", origin, meta)
+    elif data.kind == "track":
+        cr = await db.creations.find_one({"id": data.creation_id}, {"_id": 0, "id": 1, "title": 1, "is_paid": 1, "tracks": 1})
+        tr = next((t for t in ((cr or {}).get("tracks") or []) if t.get("id") == data.track_id), None)
+        if not cr or not tr:
+            raise HTTPException(404, "Titre introuvable")
+        if not cr.get("is_paid") or (tr.get("price_eur") or 0) <= 0:
+            raise HTTPException(400, "Ce titre ne se vend pas seul")
+        amount = round(float(tr["price_eur"]) * 100)
+        nom = f"{cr['title'][:36]} · {(tr.get('title') or 'Titre')[:22]}"
+        meta = {"user_id": user["id"], "kind": "track", "creation_id": f"{cr['id']}#{tr['id']}"}
+        if compte:
+            fee = fin.fee_de(amount, cfg["commission_vente"])
+            session = _session_createur(compte, nom, amount, "payment", origin, meta, fee, None)
+        else:
+            price_id = _ensure_price(f"sx_track_{cr['id']}_{tr['id']}", nom, amount)
             session = _create_session(price_id, "payment", origin, meta)
     elif data.kind == "membership":
         s = await db.settings.find_one({"key": "site"}, {"_id": 0}) or {}
@@ -2842,7 +2976,7 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
         raise HTTPException(400, "Type d'achat inconnu")
     await db.payment_transactions.insert_one({
         "session_id": session.id, "user_id": user["id"], "kind": data.kind,
-        "creation_id": data.creation_id if data.kind == "creation" else None,
+        "creation_id": data.creation_id if data.kind == "creation" else (f"{data.creation_id}#{data.track_id}" if data.kind == "track" else None),
         "tier_id": data.tier_id if data.kind == "membership" else None,
         "amount": amount, "currency": "eur", "status": "initiated", "payment_status": "pending",
         "granted": False, "created_at": datetime.now(timezone.utc).isoformat(), "origin": origin, "compte": compte, "commission": fee,

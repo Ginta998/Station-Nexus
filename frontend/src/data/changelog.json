@@ -1,6 +1,26 @@
 {
-  "version": "1.30.0",
+  "version": "1.31.0",
   "patches": [
+    {
+      "v": "1.31.0",
+      "date": "10 décembre 2026",
+      "title": "Les musiciens ont leur album",
+      "groups": {
+        "Nouveau": [
+          "Une création peut être un album : dans l'éditeur, Contenu › Album. Chaque titre a son fichier (MP3), ses paroles, ses crédits, son clip et, si tu veux, son prix seul.",
+          "Le lecteur d'album : la pochette et son disque qui sort et tourne pendant l'écoute, la liste des titres, la lecture enchaînée, les paroles, les crédits et les clips rangés avec l'album. Les commandes marchent aussi depuis l'écran verrouillé du téléphone.",
+          "Sans achat, chaque titre s'écoute en extrait de 30 secondes, à partir du moment que l'artiste choisit (le refrain, par exemple). À la fin de l'extrait, on propose le titre seul, l'album ou l'extrait suivant.",
+          "On peut acheter un titre seul, avec les mêmes conditions de vente et le même reçu qu'une œuvre. Il apparaît dans tes revenus sous « Album · Titre »."
+        ],
+        "Changé": [
+          "Un album se range en vinyle par défaut sur les étagères, et son bouton dit « Écouter »."
+        ],
+        "Sécurité": [
+          "Le fichier d'un titre ne sort jamais par l'adresse publique des médias. Il passe seulement par un lien éphémère signé, entier si tu y as droit, sinon l'extrait. L'extrait n'est qu'un morceau du fichier : le reste ne quitte pas le serveur.",
+          "Les paroles d'un titre verrouillé ne partent pas vers le visiteur. 10 attaques de plus dans la batterie de tests (351)."
+        ]
+      }
+    },
     {
       "v": "1.30.0",
       "date": "10 décembre 2026",

@@ -21,7 +21,7 @@ import { urlIci } from "@/lib/station";
 export const fmtOfCreation = (it, catLabel = "") => {
   if (FORMAT_KEYS.includes(it.jaquette?.format)) return it.jaquette.format; // choisi dans Jaquette et reliure
   if (FORMAT_KEYS.includes(it.object_format)) return it.object_format; // choisi dans l'éditeur
-  if (/musi|son|album|audio|disque|ost/i.test(`${it.category} ${catLabel}`)) return "vinyle";
+  if (it.launch_type === "album" || /musi|son|album|audio|disque|ost/i.test(`${it.category} ${catLabel}`)) return "vinyle";
   if (["episodes", "film", "game"].includes(it.launch_type)) return "vhs";
   return "livre";
 };

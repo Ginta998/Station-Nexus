@@ -729,6 +729,35 @@ c.post("/api/notifications/lues",json={},headers=A)
 chk("Notif : tout marquer comme lu",c.get("/api/notifications",headers=A).json()["non_lues"]==0)
 r=c.post("/api/notifications/lues",json={},headers=W);chk(f"Notif : un lecteur ne peut pas les marquer ({r.status_code})",r.status_code in (401,403))
 
+# 41 les titres d'un album : le fichier entier ne sort jamais sans droit ; l'extrait n'est qu'un morceau ; un titre acheté seul s'ouvre seul
+import base64 as _b64
+MP3=bytes(range(256))*400  # 102 400 octets
+async def seed_album():
+    await db.creations.insert_one({"id":"alb1","title":"Album","is_paid":True,"price_eur":9,"category":"musique","launch_type":"album","order":9,
+        "tracks":[{"id":"t1","title":"Un","audio_id":"au1","duration":100,"lyrics":"la la","price_eur":1},{"id":"t2","title":"Deux","audio_id":"au2","duration":100,"lyrics":"lo lo","price_eur":0}]})
+    for a in ("au1","au2"): await db.media_assets.insert_one({"id":a,"creation_id":"alb1","kind":"track","name":"x.mp3","content_type":"audio/mpeg","data":_b64.b64encode(MP3).decode()})
+anyio.run(seed_album)
+H41={"x-forwarded-for":"4.1.4.1, 10.4.1.1"}
+r=c.get("/api/assets/au1",headers=H41);chk(f"Album : le fichier d'un titre ne sort pas par /assets ({r.status_code})",r.status_code==404)
+j=c.get("/api/creations/alb1",headers=H41).json();t=j["tracks"][0]
+chk("Album : la fiche ne donne ni le fichier ni les paroles d'un titre verrouillé",t["audio_id"]=="" and t["lyrics"]=="" and t["locked"] and t["has_audio"])
+r=c.get("/api/creations/alb1/tracks/t1/audio?m=entier",headers=H41);chk(f"Album : écoute sans lien refusée ({r.status_code})",r.status_code==403)
+j=c.post("/api/creations/alb1/tracks/t1/link",headers=H41).json();u=j.get("url","")
+chk("Album : sans achat, seulement l'extrait",j.get("entier") is False and "m=extrait" in u)
+r=c.get(u,headers=H41);chk(f"Album : l'extrait n'est qu'un morceau ({len(r.content)} octets sur {len(MP3)})",r.status_code in (200,206) and 0<len(r.content)<=len(MP3)*0.31)
+r=c.get(u.replace("m=extrait","m=entier"),headers=H41);chk(f"Album : un lien d'extrait ne sert pas le titre entier ({r.status_code})",r.status_code==403)
+uid41=c.get("/api/auth/me",headers={"Authorization":f"Bearer {tok}"}).json();uid41=uid41.get("user",uid41).get("id")
+async def achat_titre(): await db.purchases.insert_one({"user_id":uid41,"creation_id":"alb1#t1"})
+anyio.run(achat_titre)
+TK={"Authorization":f"Bearer {tok}",**H41}
+j=c.get("/api/creations/alb1",headers=TK).json();T={x["id"]:x for x in j["tracks"]}
+chk("Album : le titre acheté seul s'ouvre (paroles), l'autre reste fermé",T["t1"]["owned"] and not T["t1"]["locked"] and T["t1"]["lyrics"]=="la la" and T["t2"]["locked"] and T["t2"]["lyrics"]=="" and T["t1"]["audio_id"]=="")
+j=c.post("/api/creations/alb1/tracks/t1/link",headers=TK).json();r=c.get(j.get("url",""),headers=H41)
+chk(f"Album : le titre acheté s'écoute en entier ({len(r.content)} octets)",j.get("entier") is True and len(r.content)==len(MP3))
+j=c.post("/api/creations/alb1/tracks/t2/link",headers=TK).json();chk("Album : un titre acheté n'ouvre pas les autres",j.get("entier") is False)
+r=c.post("/api/payments/checkout",json={"kind":"track","creation_id":"alb1","track_id":"t2","origin_url":"http://x","consents":{"cgv_accepted":True,"immediate_access_waiver":True}},headers=TK)
+chk(f"Album : un titre sans prix seul ne se vend pas seul ({r.status_code})",r.status_code==400)
+
 # 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
 async def due():
     await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
