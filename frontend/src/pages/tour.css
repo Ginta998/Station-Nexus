@@ -129,7 +129,7 @@
   --tc-hair:rgba(var(--tc-ink-rgb),.09);--tc-cut:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);
   position:fixed;inset:0;z-index:60;overflow-y:auto;max-width:none;margin:0;color:var(--text-primary);font-family:"Lexend",system-ui,sans-serif;
   background:radial-gradient(1px 1px at 12% 18%,rgba(var(--tc-ink-rgb),.5),transparent 60%),radial-gradient(1px 1px at 72% 34%,rgba(var(--tc-ink-rgb),.35),transparent 60%),radial-gradient(1px 1px at 38% 78%,rgba(var(--tc-ink-rgb),.4),transparent 60%),radial-gradient(1px 1px at 88% 82%,rgba(var(--tc-ink-rgb),.3),transparent 60%),
-    linear-gradient(var(--tc-hair) 1px,transparent 1px) 0 0/120px 120px,linear-gradient(90deg,var(--tc-hair) 1px,transparent 1px) 0 0/120px 120px,var(--bg-primary)}
+    linear-gradient(var(--tc-hair) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,var(--tc-hair) 1px,transparent 1px) 0 0/32px 32px,var(--bg-primary)}
 .tc > *{max-width:1180px;margin-left:auto;margin-right:auto}
 .tc-top,.tc-tabs,.tc-h{backdrop-filter:none;-webkit-backdrop-filter:none}
 .tc-top{background:none;padding:6px 0 14px;border-bottom:1px solid rgba(var(--tc-ink-rgb),.24);border-radius:0}
@@ -428,3 +428,12 @@ select.tn2-in{flex:0 1 190px;cursor:pointer}
 .tqq-a .tqq-txt{margin-left:auto;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 .tqq-cine iframe{display:block;width:100%;height:min(82vh,960px);border:1px solid rgba(var(--tc-ink-rgb),.14);background:#000}
 @media (max-width:640px){.tqq-barre .nx-seg{flex-basis:100%}.tqq-cherche{flex:1 1 100%}}
+
+/* La tour sur téléphone : rien ne déborde à droite, six espaces lisibles, les pages d'un espace en dessous */
+.tc{overflow-x:hidden;--tc-hair:rgba(var(--tc-ink-rgb),.05)}
+.tc *{min-width:0}.tc-split > *,.tc-say{max-width:100%}
+.tc-groupes{margin-bottom:0}
+.tc-sous{margin:0 0 18px}
+.tc-code{max-width:460px;display:grid;gap:10px}.tc-code label{display:grid;gap:6px;font:600 10px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary)}
+.tc-code input{font-size:18px;letter-spacing:.3em;margin:0}
+@media (max-width:640px){.tc-groupes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.tc-groupes button{justify-content:center;flex-direction:column;gap:4px;padding:10px 4px 9px;font-size:12px}.tc-groupes button i{display:none}}

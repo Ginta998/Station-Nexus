@@ -92,6 +92,7 @@ class ConfigIn(BaseModel):
     modules: Optional[List[str]] = None  # les modules installés depuis le Nexus Shop (ex. "carnet")
     shop_prices: Optional[Dict[str, float]] = None  # les prix du Nexus Shop, réglés par l'admin
     carnet_seeded: Optional[bool] = None
+    tour_code: Optional[str] = None  # l'empreinte (SHA-256 salée) du code de la tour ; jamais le code lui-même
     shop: Optional[Dict[str, Any]] = None  # le Nexus Shop réglé par l'admin : masqués, à la une, nouveautés, promos, articles ajoutés, essais  # les carnets modèles ont déjà été offerts (ils ne reviennent pas après suppression)
     alexandrie: Optional[Dict[str, Any]] = None
     arcade: Optional[Dict[str, Any]] = None  # sons d'allumage des consoles…
@@ -674,6 +675,8 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         patch = {k: v for k, v in body.model_dump().items() if v is not None}
         if "code" in patch and not (patch["code"].isdigit() and 3 <= len(patch["code"]) <= 8):
             raise HTTPException(400, "Le code doit contenir 3 à 8 chiffres")
+        if "tour_code" in patch and not re.fullmatch(r"[0-9a-f]{64}", patch["tour_code"]):
+            raise HTTPException(400, "Empreinte de code invalide")
         if "modules" in patch:  # identifiants courts, sans doublon
             patch["modules"] = list(dict.fromkeys(m for m in patch["modules"] if isinstance(m, str) and re.fullmatch(r"[a-z0-9-]{2,24}", m)))[:50]
         if "shop" in patch:

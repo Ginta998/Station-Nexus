@@ -1,6 +1,24 @@
 {
-  "version": "1.17.0",
+  "version": "1.18.0",
   "patches": [
+    {
+      "v": "1.18.0",
+      "date": "2026-12-10",
+      "title": "Quatre quêtes sans Rei, un Carnet simple, une tour rangée",
+      "groups": {
+        "Nouveau": [
+          "Quatre quêtes centrées sur les autres : Mina et son premier oubli (« Le rendez-vous manqué »), Inès et un dessin abandonné (« Jetez-le »), Élise qui repeint (« Les ciels trop sages »), Sayuri qui ne dort plus (« La ronde de nuit »).",
+          "« Nouveau carnet » ouvre une petite fiche : un titre, une couverture parmi six, un papier parmi quatre, puis « Créer et dessiner ». Le reste se règle avec « Plus d'options ».",
+          "Tour › Sécurité › Code de la tour : on change le code qui ouvre la tour (seule son empreinte est gardée)."
+        ],
+        "Changé": [
+          "La tour range ses seize pages en six espaces (Accueil, Communauté, Argent, Équipe, Projet, Sécurité), avec leurs pages en dessous. Sur téléphone, plus rien ne déborde à droite, et le quadrillage du fond est plus serré.",
+          "Carnet : les carnets modèles offerts autrefois sont retirés une fois de l'étagère (ils restent dans l'essai du Shop).",
+          "Carnet : le papier cartonné ressemble à du carton (teinte, fibres, tranche épaisse) et sa page tourne d'un seul mouvement, sans arrêt à mi-course.",
+          "Icônes Arrondi : le Bureau a une icône d'outils (elle ressemblait à une carte mémoire)."
+        ]
+      }
+    },
     {
       "v": "1.17.0",
       "date": "2026-12-10",

@@ -5,6 +5,14 @@ html body .dk-chip{border-radius:0;border:0;border-bottom:2px solid transparent;
 html body .dk-chip.on{background:color-mix(in srgb,var(--acc,var(--ink)) 14%,transparent);color:var(--ink);border-bottom-color:var(--acc,var(--ink))}
 html body .dk-vw{border-radius:0;padding:0}html body .dk-vw button{border-radius:0}html body .dk-vw button.on{background:var(--ink);color:var(--bg)}
 html body .dk-st{border-radius:0}
+html body .nc{max-width:560px}html body .nc h3{margin:0 0 10px}
+html body .nc-t{width:100%;box-sizing:border-box;height:46px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+html body .nc-l{display:block;margin:14px 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+html body .nc-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body .nc-c{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border:1px solid var(--line);background:none;color:var(--ink);font-size:12.5px;cursor:pointer}
+html body .nc-c canvas{max-width:100%;height:auto}html body .nc-c.on{border-color:var(--acc,var(--ink));box-shadow:inset 0 0 0 1px var(--acc,var(--ink));background:color-mix(in srgb,var(--acc,var(--ink)) 8%,transparent)}
+html body .nc-p{display:flex;flex-wrap:wrap;gap:6px}html body .nc-p button{min-height:40px;padding:0 14px;border:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:14px;cursor:pointer}
+html body .nc-p button.on{color:var(--ink);border-color:var(--acc,var(--ink));box-shadow:inset 0 -2px 0 var(--acc,var(--ink))}
 </style>
 </head><body>
 
@@ -755,6 +763,13 @@ function paperCanvas(cn,scale=1){const F=FORMATS[cn.format],W=Math.round(F.w*sca
   const fib={standard:.5,japonais:1,glace:.1,aquarelle:.3,carton:.9,lame:0,strate:0}[type];
   for(let i=0;i<W*H/900*fib;i++){x.strokeStyle=dark?`rgba(255,255,255,${.05*fib})`:type==="japonais"?`rgba(255,255,255,${.25})`:`rgba(90,65,30,${.07*fib})`;x.lineWidth=(type==="japonais"?.5:.6)*scale;x.beginPath();const px=R()*W,py=R()*H,an=R()*6.28,l=(type==="japonais"?14+R()*30:5+R()*16)*scale;x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(an+1)*l*.5,py+Math.sin(an+1)*l*.5,px+Math.cos(an)*l,py+Math.sin(an)*l);x.stroke()}
   if(type==="carton")for(let i=0;i<W*H/2500;i++){x.fillStyle=R()<.5?"rgba(60,40,20,.12)":"rgba(255,255,255,.25)";x.fillRect(R()*W,R()*H,1.4*scale,1.4*scale)}
+   // le cartonné ressemble à du carton : teinte grise et brune, éclats de fibres recyclées, tranche épaisse (biseau clair, ombre)
+   if(type==="carton"){if(!dark){x.globalCompositeOperation="multiply";x.fillStyle="rgba(150,128,96,.24)";x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over"}
+    const FC=dark?["rgba(255,255,255,.14)","rgba(255,255,255,.08)","rgba(120,150,220,.16)","rgba(220,120,100,.14)"]:["rgba(70,50,30,.38)","rgba(255,255,255,.45)","rgba(40,70,140,.26)","rgba(150,40,30,.22)"];
+    for(let i=0;i<W*H/1600;i++){x.fillStyle=FC[Math.floor(R()*4)];const l=(1+R()*5)*scale;x.save();x.translate(R()*W,R()*H);x.rotate(R()*6.283);x.fillRect(0,0,l,1.1*scale);x.restore()}
+    const bv=Math.max(3,Math.round(W*.014));const gT=x.createLinearGradient(0,0,0,bv);gT.addColorStop(0,"rgba(255,255,255,.42)");gT.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gT;x.fillRect(0,0,W,bv);
+    const gB=x.createLinearGradient(0,H-bv*1.4,0,H);gB.addColorStop(0,"rgba(0,0,0,0)");gB.addColorStop(1,"rgba(0,0,0,.26)");x.fillStyle=gB;x.fillRect(0,H-bv*1.4,W,bv*1.4);
+    const gR=x.createLinearGradient(W-bv*1.4,0,W,0);gR.addColorStop(0,"rgba(0,0,0,0)");gR.addColorStop(1,"rgba(0,0,0,.22)");x.fillStyle=gR;x.fillRect(W-bv*1.4,0,bv*1.4,H)}
   const lc=dark?"rgba(255,255,255,.13)":(P.tone==="kraft"?"rgba(60,35,10,.2)":"rgba(60,90,140,.2)"),st=Math.round(F.w/26*scale);x.strokeStyle=lc;x.fillStyle=lc;x.lineWidth=Math.max(1,scale);
   if(P.motif==="ligne")for(let y=st*3;y<H-st;y+=st){x.beginPath();x.moveTo(st*1.2,y+.5);x.lineTo(W-st*1.2,y+.5);x.stroke()}
   if(P.motif==="quadrille"){const s=st*.75;for(let xx=s;xx<W;xx+=s){x.beginPath();x.moveTo(xx+.5,0);x.lineTo(xx+.5,H);x.stroke()}for(let y=s;y<H;y+=s){x.beginPath();x.moveTo(0,y+.5);x.lineTo(W,y+.5);x.stroke()}}
@@ -883,9 +898,27 @@ const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>(k==="_sm"||k==="_hidden")?und
 const savePage=p=>{p.rev=(p.rev||0)+1;return DB.put("p",clean(p))};
 const saveCarnet=c=>{c.updated=Date.now();return DB.put("c",c)};
 const basePaper=()=>({tone:"creme",motif:"uni",type:"standard",age:.3});
-async function nouveauCarnet(){const n=carnets.length;const nc=await createCarnet({title:n?"Mon carnet "+(n+1):"Mon carnet"});renderShelf();openEditor(nc,0)}
+// un nouveau carnet, simple comme un manuscrit : un titre, une couverture parmi six, un papier parmi quatre, et on dessine.
+// Tout le reste (reliure, fermeture, décor…) se règle plus tard : ··· › Personnaliser, ou « Plus d'options » ici.
+const VITE=["Moleskine","Hobonichi","Kraft à spirale","Toile","Carton brut","Codex · Lames"];
+const PAPIERS=[["standard","Vergé"],["glace","Glacé"],["aquarelle","Aquarelle"],["carton","Cartonné"]];
+function nouveauCarnet(){const n=carnets.length;let titre=n?"Mon carnet "+(n+1):"Mon carnet",pi=0,pp="standard";
+  const presetDe=k=>PRESETS.find(x=>x.n===VITE[k])||PRESETS[0];
+  const carnetDe=k=>{const c={title:titre,format:"portrait",cover:JSON.parse(JSON.stringify(presetDe(k).v)),paper:{...basePaper(),type:pp},pages:[1,2,3,4,5,6]};try{cxPaper(c)}catch(_){}c.paper.type=pp;return c};
+  sheet(s=>{s.classList.add("nc");
+    const covers=el("div",{class:"nc-g",role:"radiogroup","aria-label":"Couverture"});const papers=el("div",{class:"nc-p",role:"radiogroup","aria-label":"Papier"});
+    const draw=()=>{covers.innerHTML="";VITE.forEach((nm,k)=>{const b=el("button",{class:"nc-c"+(k===pi?" on":""),role:"radio","aria-checked":String(k===pi),onclick:()=>{pi=k;draw()}});let cv;try{cv=notebookCanvas(carnetDe(k),.42)}catch(_){cv=el("div",{class:"nc-ph"})}b.append(cv,el("span",{},nm));covers.append(b)});
+      papers.innerHTML="";PAPIERS.forEach(([k,nm])=>papers.append(el("button",{class:pp===k?"on":"",role:"radio","aria-checked":String(pp===k),onclick:()=>{pp=k;draw()}},nm)))};
+    const inp=el("input",{class:"nc-t",type:"text",value:titre,maxlength:"60","aria-label":"Titre du carnet",oninput:e=>{titre=e.target.value}});
+    const creer=async()=>{const c=carnetDe(pi);const nc=await createCarnet({title:(titre||"").trim()||"Mon carnet",cover:c.cover,paper:c.paper});closeSheet();renderShelf();openEditor(nc,0)};
+    s.append(el("h3",{},"Nouveau carnet"),inp,el("small",{class:"nc-l"},"Couverture"),covers,el("small",{class:"nc-l"},"Papier"),papers,
+      el("div",{class:"sheet-foot"},el("button",{class:"btn",onclick:()=>{closeSheet();openCustom(null)}},"Plus d'options"),el("button",{class:"btn pri",onclick:creer},"Créer et dessiner")));
+    draw();setTimeout(()=>{try{inp.focus();inp.select()}catch(_){}},60)})}
+// les carnets modèles offerts autrefois à l'installation : retirés une fois de l'étagère (ils restent dans l'essai du Shop)
+const MODELES_TITRES=["Étude de lumière · Chambre bleue","Vienne, carnet de voyage","Carnet de nuit","Estampes","Campus — décors & storyboard","Aquarelles · bord de mer","Journal de bord · Codex","Circuit · repérages"];
+async function retirerModeles(){if(ESSAI||LS.get("modeles-retires",false))return;const vieux=carnets.filter(c=>MODELES_TITRES.includes(c.title));for(const c of vieux){for(const pid of c.pages||[]){pages.delete(pid);await DB.del("p",pid)}await DB.del("c",c.id)}carnets=carnets.filter(c=>!vieux.includes(c));LS.set("modeles-retires",true)}
 async function createCarnet(o={}){const p=newPage();await savePage(p);pages.set(p.id,p);const c=Object.assign({id:uid(),title:"Nouveau carnet",format:"portrait",cover:baseCover(),paper:basePaper(),pages:[p.id],pub:{on:false,journal:true,oeuvres:true,text:""},created:Date.now(),updated:Date.now()},o);await saveCarnet(c);carnets.unshift(c);return c}
-async function loadAll(){await DB.open();carnets=(await DB.all("c")).sort((a,b)=>(b.updated||0)-(a.updated||0));if(!carnets.length&&ESSAI){let seeded=false;if(API){try{seeded=!!(await apiF("GET","/atelier/config")).carnet_seeded}catch(_){}}if(!seeded){await seedModels();if(API)apiF("PUT","/atelier/config",{carnet_seeded:true}).catch(()=>{})}}}
+async function loadAll(){await DB.open();carnets=(await DB.all("c")).sort((a,b)=>(b.updated||0)-(a.updated||0));try{await retirerModeles()}catch(_){}if(!carnets.length&&ESSAI){let seeded=false;if(API){try{seeded=!!(await apiF("GET","/atelier/config")).carnet_seeded}catch(_){}}if(!seeded){await seedModels();if(API)apiF("PUT","/atelier/config",{carnet_seeded:true}).catch(()=>{})}}}
 
 /* ================== les 6 carnets modèles (aucune image faite par IA) ================== */
 async function seedModels(){
@@ -1472,7 +1505,7 @@ function castShadow(lf,p){const c=V.cast,pw=V.pw,s=Math.sin(p*Math.PI);if(s<.01)
 function animateTo(lf,from,to,dir,done){cancelAnimationFrame(V.anim);const PT=ptype();const dur=(200+420*Math.abs(to-from))*PT.dur;const t0=performance.now();updateZ(lf);
   const step=now=>{const k=clamp((now-t0)/dur,0,1);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
     // lourd : on soulève lentement jusqu'à la verticale, puis la page tombe (elle accélère jusqu'à se poser)
-    const grav=k<.55?.5*Math.pow(k/.55,1.6):.5+.5*Math.pow((k-.55)/.45,2.2);
+    const sm=k*k*(3-2*k);const grav=Math.pow(sm,1.18);
     const p=from+(to-from)*(PT.lourd?grav:PT.curl<6?e:1-Math.pow(1-k,2.4));setLeaf(lf,p,dir);castShadow(lf,p);if(k<1)V.anim=requestAnimationFrame(step);else{lf.drag=false;setLeaf(lf,to,dir);V.cast.style.opacity=0;settle(lf,to,dir);done&&done()}};V.anim=requestAnimationFrame(step)}
 let SETTLE_GEN=0;function settle(lf,to,dir){const PT=ptype();const amp=PT.lourd?Math.min(4,PT.g/120):PT.curl<6?1.5:PT.curl*.35;const t0=performance.now();const g=SETTLE_GEN;const step=now=>{if(g!==SETTLE_GEN)return;const t=(now-t0)/1000;if(t>.45||lf.drag){setLeaf(lf,lf.p,dir);return}setLeaf(lf,to,dir,amp*Math.sin(t*26)*Math.exp(-t*9)*(to?1:-1));requestAnimationFrame(step)};requestAnimationFrame(step)}
 function flip(dir){if(V.drag||V.busy)return;if(dir>0&&V.flipped>=V.leaves.length-(V.spread?0:1))return;if(dir<0&&V.flipped<=0)return;const lf=V.leaves[dir>0?V.flipped:V.flipped-1];V.busy=true;rustle(.9);document.querySelectorAll(".lockcta").forEach(e=>e.remove());$("#openHint").classList.remove("on");animateTo(lf,dir>0?0:1,dir>0?1:0,dir,()=>{V.flipped+=dir;V.focus=focusAfter(V.flipped,dir>0);V.busy=false;$("#book").classList.remove("dragging");restShift();updateZ();updateNum();pageLand();lampFollow()})}

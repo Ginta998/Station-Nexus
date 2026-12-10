@@ -2,16 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
 import { playUiSound } from "@/lib/sound";
+import { api } from "@/lib/api";
 
 /* Le code de la tour de contrôle : où qu'on soit dans la Station, taper le code ouvre la tour (administration seulement).
    Au clavier : on tape les quatre chiffres, hors d'un champ de saisie. Au téléphone : un appui long (1 s) sur le haut de l'écran ouvre un petit clavier.
    Le code n'est jamais écrit en clair : on compare son empreinte (SHA-256, salée). Sans compte admin, rien ne se passe et rien ne se voit.
    La vraie protection reste côté serveur : toutes les données de la tour exigent le compte admin. */
 const EMPREINTE = "61e5bde04992f4fbac23ba76021a6bf8f6551f5822af4f73a1a409b0f4ee7a85";
+// l'empreinte choisie dans la tour (Sécurité › Code de la tour) remplace celle d'origine
+let H = (() => { try { const x = localStorage.getItem("nx-tour-h"); return /^[0-9a-f]{64}$/.test(x || "") ? x : EMPREINTE; } catch (_) { return EMPREINTE; } })();
 async function bon(code) {
   try {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("nexus-tour:" + code));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("") === EMPREINTE;
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("") === H;
   } catch (_) { return false; }
 }
 const saisie = (el) => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -21,6 +24,14 @@ export default function TourCode() {
   const [pad, setPad] = useState(false); const [val, setVal] = useState(""); const [err, setErr] = useState(false);
   const buf = useRef(""); const last = useRef(0);
   const ouvrir = () => { setPad(false); setVal(""); try { playUiSound("select"); } catch (_) { /* rien */ } if (pathname !== "/tour") nav("/tour"); };
+
+  // l'empreinte gardée dans la config de l'Atelier (lue une fois, admin seulement)
+  useEffect(() => {
+    if (!realAdmin) return undefined;
+    const lire = () => api.get("/atelier/config").then((r) => { const h = r.data?.tour_code; if (/^[0-9a-f]{64}$/.test(h || "")) { H = h; try { localStorage.setItem("nx-tour-h", h); } catch (_) { /* rien */ } } }).catch(() => {});
+    const maj = () => { try { const x = localStorage.getItem("nx-tour-h"); if (/^[0-9a-f]{64}$/.test(x || "")) H = x; } catch (_) { /* rien */ } };
+    lire(); window.addEventListener("nx-tour-h", maj); return () => window.removeEventListener("nx-tour-h", maj);
+  }, [realAdmin]);
 
   // au clavier, partout (pas pendant qu'on écrit)
   useEffect(() => {

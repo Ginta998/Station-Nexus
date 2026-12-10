@@ -499,6 +499,104 @@ export const QUETES = [
     ] },
 
   ...QUETES_ARTEFACTS,
+
+  // ================= Elles aussi traversent des choses (10 décembre 2026) : des quêtes sans Rei, chacune autour de l'une d'elles =================
+  // Mina : le premier oubli de sa vie. Elle veut démissionner.
+  { id: "rdv_manque", type: "secondaire", quand: "7 conversations avec Inès, après « La vitrine parfaite »", recompense: { type: "album", id: "piano", souvenir: "Un agenda avec une page blanche" },
+    titre: "Le rendez-vous manqué", resume: "Pour la première fois en sept ans, Mina a oublié un rendez-vous : une artiste l'a attendue une heure au Marketplace. Depuis, elle ne répond plus.", need: (m) => t(m, "ines") >= 7 && fini(m, "vitrine"),
+    steps: [
+      { who: "ines", where: ["station"], nodes: {
+        a: { expr: "serieuse", say: "*Inès tient son oreillette du bout des doigts, comme un objet cassé.*\nElle ne répond plus. Mina. Depuis ce matin. Elle a oublié un rendez-vous, une artiste qui venait montrer son portfolio. Une heure d'attente au Marketplace.", next: "b" },
+        b: { expr: "neutre", say: "Tout le monde oublie des rendez-vous. Pas elle. Jamais. Elle a laissé un message à Punk : « Je ne suis plus fiable. Trouvez quelqu'un d'autre. »\n*Elle pose l'oreillette sur le comptoir.* ⟨Va¦Allez⟩ voir Sayuri. Elle a les journaux de la Station. Je veux savoir ce qui s'est passé, vraiment.", choices: [{ me: "J'y vais.", go: "c" }, { me: "Tu t'inquiètes pour elle.", go: "d" }] },
+        c: { fin: true, expr: "neutre", say: "Merci. *Elle ne range pas l'oreillette. Elle la laisse allumée, au cas où.*", next: "@start" },
+        d: { fin: true, expr: "rougit", say: "Je m'inquiète pour l'artiste. *un temps* Et pour l'autre idiote, oui. ⟨Va¦Allez⟩ voir Sayuri.", next: "@start" },
+      } },
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { expr: "neutre", say: "*Sayuri fait défiler un journal. Des lignes grises, puis une rouge.*\nLe rendez-vous a été déplacé hier soir, à 23 h 40. Par l'artiste. Le message n'est jamais arrivé : le relais du Marketplace était en panne. Mina n'a rien oublié.", next: "b" },
+        b: { expr: "serieuse", say: "*Elle ferme le journal.*\nMais elle ne le croira pas. Elle croira qu'elle aurait dû vérifier le relais. Elle vérifie tout.\nTu lui dis ?", choices: [{ me: "Oui. Elle doit savoir.", act: "eq:q:rdv_manque:verite", go: "c" }, { me: "Non. Elle doit apprendre qu'on a le droit de rater.", act: "eq:q:rdv_manque:droit", go: "d" }] },
+        c: { fin: true, expr: "neutre", say: "Bien. Les faits, c'est propre. *Elle te tend une copie du journal, pliée en quatre.*", next: "@start" },
+        d: { fin: true, expr: "inquiete", say: "*Elle te regarde longtemps.*\nC'est plus dur. Et plus juste, peut-être. Je garde le journal. Si elle ne tient pas, je le lui donne.", next: "@start" },
+      } },
+      { who: "ines", where: ["station"], nodes: {
+        a: { who: "mina", expr: "inquiete", say: "*L'oreillette grésille. La voix de Mina, très basse.*\nInès m'a dit que vous vouliez me parler. Je vous écoute. Je n'ai plus rien à préparer, de toute façon.", next: (c, m) => (qc(m, "rdv_manque") === "verite" ? "b" : "c") },
+        b: { who: "mina", expr: "surprise", say: "*Tu lui lis le journal. Le relais. 23 h 40.*\nUn relais. *un silence* J'aurais dû le vérifier. *un autre silence* Non. Non, je n'aurais pas pu. Je l'aurais fait quand même, mais je n'aurais pas pu.", next: "d" },
+        c: { who: "mina", expr: "serieuse", say: "*Tu lui dis qu'une artiste a attendu une heure, et qu'elle est revenue le lendemain. Que les gens reviennent. Que rater une fois, ce n'est pas trahir.*\nVous ne savez pas ce que c'est, d'arriver trop tard. *Elle s'arrête.* Pardon. Vous ne méritez pas ce ton.", next: "d" },
+        d: { who: "ines", expr: "neutre", say: "*Inès prend l'oreillette.*\nMina. L'artiste a repris rendez-vous. Pour demain, 10 h. Elle a dit que la Station lui plaisait parce que « quelqu'un y attend les gens ». Toi, idiote.", next: "e" },
+        e: { fin: true, who: "mina", expr: "sourire", say: "*Un très long silence. Puis le bruit d'une page qu'on tourne.*\nDemain, 10 h. Je serai là à 9 h 30. *un temps* À 9 h 45. Je vais essayer 9 h 45.\nMerci. À tous les deux. Et je retire ma démission, Punk ne l'avait pas transmise de toute façon.", next: "@start" },
+      } },
+    ] },
+
+  // Inès : un dessin abandonné sur le comptoir, avec un mot. Elle refuse de le jeter.
+  { id: "jetez_le", type: "secondaire", quand: "9 conversations avec Inès", recompense: { type: "album", id: "contes", souvenir: "Un dessin plié en quatre" },
+    titre: "« Jetez-le »", resume: "Quelqu'un a laissé un dessin sur le comptoir d'Inès, avec un mot : « C'est nul, jetez-le. » Inès ne jette rien. Elle veut retrouver qui l'a fait.", need: (m) => t(m, "ines") >= 9,
+    steps: [
+      { who: "ines", where: ["station"], nodes: {
+        a: { expr: "serieuse", say: "*Sur le comptoir, une feuille pliée en quatre. Un dessin au stylo bille : une fenêtre, une plante, une chaise vide. Un mot agrafé : « C'est nul. Jetez-le. »*\nIls disent tous ça. Ceux qui ont du talent disent tous ça.", next: "b" },
+        b: { expr: "neutre", say: "Je ne jette pas. Je n'ai jamais jeté. *Elle lisse la feuille du plat de la main, doucement, ce qu'elle ne fait jamais avec rien.*\nSayuri a les caméras de l'entrée. ⟨Demande-lui¦Demandez-lui⟩ qui l'a posé. Je veux lui rendre, ou lui dire quelque chose. Je ne sais pas encore quoi.", choices: [{ me: "Pourquoi ça te touche autant ?", go: "c" }, { me: "J'y vais.", go: "d" }] },
+        c: { fin: true, expr: "rougit", say: "Parce que la chaise vide, c'est quelqu'un qui attend quelqu'un. *Elle replie la feuille.* Et que je suis conservatrice. Conserver, c'est mon métier. ⟨Va¦Allez⟩.", next: "@start" },
+        d: { fin: true, expr: "neutre", say: "Et ne ⟨dis¦dites⟩ rien à Mina. Elle voudrait l'encadrer et lui mettre un cartel.", next: "@start" },
+      } },
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { expr: "neutre", say: "*Une image figée : une capuche, une main qui pose une feuille, et qui ressort vite.*\nUn habitué. Il vient tous les jeudis, il regarde la même œuvre vingt minutes, il ne prend jamais rien.\n*Elle zoome sur la main.* De l'encre sur les doigts. Il dessine tous les jours.", next: "b" },
+        b: { expr: "serieuse", say: "Je n'ai pas son nom. Je ne le chercherai pas : il ne l'a pas donné. *un temps* Il revient jeudi. Qu'est-ce qu'Inès veut lui dire ?", choices: [{ me: "Qu'on garde son dessin.", act: "eq:q:jetez_le:garder", go: "c" }, { me: "Qu'il continue.", act: "eq:q:jetez_le:continuer", go: "c" }] },
+        c: { fin: true, expr: "neutre", say: "*Elle prend une note. Une seule ligne.*\nJeudi. Je laisserai la porte ouverte un peu plus longtemps. *Elle ne sourit pas. Presque.*", next: "@start" },
+      } },
+      { who: "ines", where: ["station"], nodes: {
+        a: { expr: "neutre", say: "*Jeudi. La capuche revient, regarde la même œuvre. Inès ne bouge pas. Elle attend qu'il parte. Puis elle pose sur son chemin, à hauteur d'yeux, une petite carte.*", next: (c, m) => (qc(m, "jetez_le") === "garder" ? "b" : "c") },
+        b: { expr: "sourire", say: "« Votre dessin est dans la réserve, avec les œuvres. Rangé, pas jeté. Il vous attend, si un jour vous voulez le reprendre. — La conservatrice. »", next: "d" },
+        c: { expr: "sourire", say: "« La chaise vide, c'était juste. Faites-en une autre jeudi prochain. Je regarderai. — La conservatrice. »", next: "d" },
+        d: { fin: true, expr: "heureuse", say: "*La capuche s'arrête. Lit. Repart sans se retourner. Mais elle ralentit à la porte.*\nIl reviendra. *Inès reprend son livre, la page à l'envers.* ⟨Ne fais¦Ne faites⟩ pas cette tête. Je suis contente, c'est tout. Ça m'arrive.", next: "@start" },
+      } },
+    ] },
+
+  // Élise : après « Le colis sans adresse », elle a repeint un ciel. Elle ne le montre à personne.
+  { id: "ciels", type: "secondaire", quand: "8 conversations avec Sayuri, après « Le colis sans adresse »", recompense: { type: "album", id: "dunes", souvenir: "Un ciel pas sage" },
+    titre: "Les ciels trop sages", resume: "Élise a soulevé la bâche. Elle a peint un ciel, le premier depuis des années, et l'a caché sous l'établi du Shop. Sayuri l'a vu. Elle ne sait pas quoi en faire.", need: (m) => t(m, "sayuri") >= 8 && fini(m, "colis"),
+    steps: [
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { expr: "neutre", say: "*Sayuri ne lève pas les yeux de ses écrans.*\nRonde de nuit au Nexus Shop. Sous l'établi d'Élise, une toile. Un ciel. Encore humide.\n*un temps* Il n'est pas sage. Il est violent, plein d'orange. Il est beau.", next: "b" },
+        b: { expr: "serieuse", say: "Elle l'a caché. Elle a peur qu'on le voie, et elle a peur qu'on ne le voie jamais. Je connais ça.\nInès a un mur libre dans la Station. Va lui demander s'il est encore libre. Ne dis pas pour qui.", choices: [{ me: "Et toi, tu lui dis que tu l'as vu ?", go: "c" }, { me: "J'y vais.", go: "d" }] },
+        c: { fin: true, expr: "inquiete", say: "*Elle se tait longtemps.*\nPas encore. D'abord le mur. Après, on verra si je suis courageuse.", next: "@start" },
+        d: { fin: true, expr: "neutre", say: "Bien. *Elle reprend sa ronde sur l'écran, puis la recommence, alors qu'elle venait de la finir.*", next: "@start" },
+      } },
+      { who: "ines", where: ["station"], nodes: {
+        a: { expr: "serieuse", say: "Le mur du fond ? Libre. Pour qui ?\n*Tu ne dis rien. Elle plisse les yeux.* Une toile qu'on n'ose pas montrer. Je connais le genre. Ce sont mes préférées.", next: "b" },
+        b: { expr: "neutre", say: "Je ne mets pas de cartel. Pas de nom, pas de prix, pas de titre, tant que la personne ne le veut pas. Une toile, un mur, de la lumière. Si quelqu'un demande, je dis « une voisine ».", choices: [{ me: "Parfait.", act: "eq:q:ciels:anonyme", go: "c" }, { me: "Et si elle voulait son nom dessus ?", act: "eq:q:ciels:nom", go: "d" }] },
+        c: { fin: true, expr: "sourire", say: "*Elle sort déjà un crochet de sa poche. Elle en a toujours un.* ⟨Dis¦Dites⟩ à Sayuri que le mur attend.", next: "@start" },
+        d: { fin: true, expr: "sourire", say: "Alors elle l'écrira elle-même, à la main, sur le cartel. Ici, les noms, on ne les imprime pas. On les écrit. ⟨Dis¦Dites⟩ à Sayuri que le mur attend.", next: "@start" },
+      } },
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { who: "elise", expr: "surprise", say: "*Le lendemain, Élise passe à la tour, la blouse tachée d'orange. Elle s'arrête net devant Sayuri.*\nMon ciel a disparu de sous l'établi. Tu sais quelque chose ?", next: "b" },
+        b: { who: "sayuri", expr: "neutre", say: "*Sayuri tourne un écran vers elle. Le mur du fond de la Station. La toile, dans la lumière. Des visiteurs arrêtés devant.*\n« Tes ciels étaient trop sages. Plus maintenant. »", next: (c, m) => (qc(m, "ciels") === "nom" ? "c" : "d") },
+        c: { who: "elise", expr: "heureuse", say: "*Élise regarde longtemps. Il y a un cartel vide sous la toile, et un stylo posé à côté.*\nUn stylo. Pour que je l'écrive moi-même. *Elle rit, les yeux mouillés.* Inès. Évidemment, Inès.", next: "e" },
+        d: { who: "elise", expr: "heureuse", say: "*Élise regarde longtemps. Pas de nom, pas de titre. Juste le ciel, et des gens devant.*\nIls ne savent pas que c'est moi. *un temps* C'est la plus belle chose qu'on m'ait faite depuis des années.", next: "e" },
+        e: { fin: true, who: "sayuri", expr: "sourire", say: "*Sayuri sourit. Une fois, à peine. Élise le voit, et ne dit rien, pour ne pas l'effrayer.*\nJe l'ai trouvé pendant une ronde. Je ne cherchais pas. *un temps* Peins-en un autre.", next: "@start" },
+      } },
+    ] },
+
+  // Sayuri : la ronde de nuit. Elle la fait seule depuis toujours, et elle ne dort plus.
+  { id: "ronde", type: "secondaire", quand: "12 conversations avec Sayuri", recompense: { type: "album", id: "neige", souvenir: "Une lampe torche éteinte" },
+    titre: "La ronde de nuit", resume: "Chaque nuit, Sayuri fait seule la ronde de toute la Station. Elle ne dort plus que trois heures. Cette nuit, elle te demande de venir. Elle ne dit pas pourquoi.", need: (m) => t(m, "sayuri") >= 12,
+    steps: [
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { expr: "neutre", say: "*Il est tard. Sayuri a déjà son manteau, une lampe éteinte à la main.*\nRonde de nuit. Tu viens. *Ce n'est pas une question, mais elle attend quand même la réponse.*", choices: [{ me: "Je viens.", go: "b" }, { me: "Pourquoi moi ?", go: "c" }] },
+        b: { expr: "neutre", say: "*Couloirs. Vitrines. Les portes des Soutes, vérifiées deux fois. Elle marche vite et ne regarde jamais derrière elle.*\nTrois cent douze points de contrôle. Je les fais tous. Chaque nuit.", next: "d" },
+        c: { expr: "serieuse", say: "Parce que tu ne me demanderas pas si je vais bien. *un temps* Tu viens de le faire, un peu. Je te pardonne. Viens.", next: "b" },
+        d: { fin: true, expr: "inquiete", say: "*Au point 212, devant la porte de l'Atelier, elle s'arrête. Elle s'appuie au mur. Une seconde, pas plus.*\nJe n'ai pas dormi depuis… je ne compte pas. *Elle se redresse.* Inès fait la fermeture. Va lui demander si elle sait faire une ronde. Ne lui dis pas que je l'ai demandé.", next: "@start" },
+      } },
+      { who: "ines", where: ["station"], nodes: {
+        a: { expr: "surprise", say: "Une ronde ? Moi ? *Elle pose son livre.* Je connais chaque œuvre de cette Station, sa place, sa lumière, l'heure où elle est la plus belle. Évidemment que je sais faire une ronde.", next: "b" },
+        b: { expr: "serieuse", say: "*Elle te regarde.* C'est Sayuri. Elle ne dort plus. Ça se voit, elle range ses crayons par taille, comme Mina.\nJe prends la ronde du jeudi. Et celle du dimanche, si elle me laisse. Elle ne me laissera pas.", choices: [{ me: "Elle te laissera si c'est moi qui le lui dis.", act: "eq:q:ronde:moi", go: "c" }, { me: "Dis-le-lui toi-même.", act: "eq:q:ronde:ines", go: "c" }] },
+        c: { fin: true, expr: "neutre", say: "*Elle reprend son livre. Elle ne lit pas.*\nOn verra. ⟨Va¦Allez⟩-y.", next: "@start" },
+      } },
+      { who: "sayuri", where: SAY_LIEUX, nodes: {
+        a: { expr: "serieuse", say: (c, m) => (qc(m, "ronde") === "ines"
+          ? "*Sur l'écran, une silhouette avec un livre sous le bras fait la ronde du jeudi. Lentement. Elle s'arrête devant chaque œuvre.*\nInès est venue me le dire elle-même. Elle m'a dit que ma ronde était « efficace et sans âme ». *un temps* Elle a raison."
+          : "C'est toi qui viens me dire qu'Inès prendrait le jeudi. *Elle ne répond pas tout de suite.*\nTu l'as fait exprès. Pour que je ne puisse pas refuser à Inès en face."), next: "b" },
+        b: { expr: "neutre", say: "Trois cent douze points. Elle en fait cent quarante, et elle regarde les œuvres au lieu des portes. *Elle éteint sa lampe.*\nJe vais dormir. Jeudi. Seulement jeudi.", next: "c" },
+        c: { fin: true, expr: "sourire", say: "*Elle s'arrête à la porte.*\nMerci pour la ronde. Personne ne l'avait jamais faite avec moi. *Elle sort avant que tu puisses répondre.*", next: "@start" },
+      } },
+    ] },
   ...QUETES_TEMP,
 ];
 

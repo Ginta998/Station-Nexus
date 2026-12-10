@@ -50,6 +50,39 @@ const ONGLETS = [
   { k: "comptes", t: "Comptes", I: IoPeopleOutline }, { k: "moderation", t: "Modération", I: IoFlagOutline },
   { k: "equipe", t: "Équipe", I: IoSparklesOutline }, { k: "quetes", t: "Quêtes", I: IoMapOutline }, { k: "une", t: "Une du Nexus", I: IoMegaphoneOutline }, { k: "licences", t: "Licences", I: IoRibbonOutline }, { k: "dev", t: "Dev", I: IoConstructOutline }, { k: "donnees", t: "Données", I: IoServerOutline }, { k: "journal", t: "Journal", I: IoListOutline },
 ];
+// six espaces au lieu de seize onglets ; chaque espace a ses pages (onglets du dessous)
+const GROUPES = [
+  { k: "accueil", t: "Accueil", I: IoGridOutline, p: ["vue", "remplir"] },
+  { k: "gens", t: "Communauté", I: IoPeopleOutline, p: ["comptes", "moderation", "une"] },
+  { k: "argent", t: "Argent", I: IoWalletOutline, p: ["finances", "licences"] },
+  { k: "histoire", t: "Équipe", I: IoSparklesOutline, p: ["equipe", "quetes"] },
+  { k: "projet", t: "Projet", I: IoCompassOutline, p: ["vision", "nouveautes", "dev"] },
+  { k: "securite", t: "Sécurité", I: IoShieldHalfOutline, p: ["sentinelle", "code", "donnees", "journal"] },
+];
+const NOMS = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.t])), code: "Code de la tour" };
+const groupeDe = (k) => GROUPES.find((g) => g.p.includes(k)) || GROUPES[0];
+
+// le code de la tour : ses chiffres ne sont jamais gardés, seulement leur empreinte (salée), dans la config de l'Atelier (admin seul)
+function CodeTour() {
+  const [a, setA] = useState(""); const [b, setB] = useState(""); const [busy, setBusy] = useState(false);
+  const ok = /^\d{4,8}$/.test(a) && a === b;
+  const enregistrer = async () => {
+    setBusy(true);
+    try { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("nexus-tour:" + a)); const h = [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+      await api.put("/atelier/config", { tour_code: h }); try { localStorage.setItem("nx-tour-h", h); } catch (_) { /* rien */ } window.dispatchEvent(new Event("nx-tour-h")); setA(""); setB(""); toast.success("Nouveau code enregistré"); }
+    catch (_) { toast.error("Le code n'a pas pu être changé"); }
+    setBusy(false);
+  };
+  return (
+    <div className="tc-card tc-code" data-testid="tc-code">
+      <p><b>Le code qui ouvre la tour</b>, partout dans la Station : tape-le au clavier, ou fais un appui long en haut de l'écran sur téléphone.</p>
+      <label>Nouveau code<input inputMode="numeric" autoComplete="off" maxLength={8} value={a} onChange={(e) => setA(e.target.value.replace(/\D/g, ""))} placeholder="4 à 8 chiffres" /></label>
+      <label>Encore une fois<input inputMode="numeric" autoComplete="off" maxLength={8} value={b} onChange={(e) => setB(e.target.value.replace(/\D/g, ""))} /></label>
+      <div className="tc-acts"><button className="tc-btn pri" disabled={!ok || busy} onClick={enregistrer}>Changer le code</button></div>
+    </div>
+  );
+}
+
 const when = (x) => (x ? new Date(x).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
 function Vue({ d, go }) {
@@ -136,7 +169,7 @@ function Donnees() {
 
 export default function TourControle() {
   const { realAdmin } = useApp(); const nav = useNavigate();
-  const [tab, setTab] = useState(() => { try { const o = new URLSearchParams(window.location.search).get("onglet"); return ONGLETS.some((x) => x.k === o) ? o : (sessionStorage.getItem("nx-tour-onglet") || "vue"); } catch (_) { return "vue"; } });
+  const [tab, setTab] = useState(() => { try { const o = new URLSearchParams(window.location.search).get("onglet"); return NOMS[o] ? o : (sessionStorage.getItem("nx-tour-onglet") || "vue"); } catch (_) { return "vue"; } });
   useEffect(() => { try { sessionStorage.removeItem("nx-tour-onglet"); } catch (_) { /* rien */ } }, []);
   const [app, setApp] = useState(lireApp);
   const { data } = useQuery({ queryKey: ["tour"], queryFn: getTour, enabled: !!realAdmin, refetchInterval: 60000 });
@@ -168,7 +201,8 @@ export default function TourControle() {
         <div><h1>Tour<i>/</i>de contrôle</h1><p className="tc-eyebrow">{String(data?.station || "Station Nexus").toUpperCase()} · <b>SALLE DE COMMANDE</b> · SAYURI TESLA</p></div>
         <Apparence app={app} setApp={setApp} />
       </header>
-      <nav className="tc-tabs" role="tablist">{ONGLETS.map(({ k, t, I }, n) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`tc-tab-${k}`}><i>{String(n + 1).padStart(2, "0")}</i><I size={16} />{t}</button>)}</nav>
+      <nav className="tc-tabs tc-groupes" role="tablist">{GROUPES.map(({ k, t, I, p }, n) => <button key={k} role="tab" aria-selected={groupeDe(tab).k === k} className={groupeDe(tab).k === k ? "on" : ""} onClick={() => setTab(p[0])} data-testid={`tc-g-${k}`}><i>{String(n + 1).padStart(2, "0")}</i><I size={16} /><span>{t}</span></button>)}</nav>
+      {groupeDe(tab).p.length > 1 && <nav className="nx-seg tc-sous" role="tablist">{groupeDe(tab).p.map((k) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)} data-testid={`tc-tab-${k}`}>{NOMS[k]}</button>)}</nav>}
       <div className="tc-body">
         {tab === "vue" && <div className="tc-split"><div><Vue d={data} go={setTab} /></div><aside className="tc-say"><Dialogue who="sayuri" script={SAYURI_TOUR} ctx={ctx} place="tour" creator inline onAction={(a) => setTab(a)} testid="tc-sayuri" key={data ? "ok" : "w"} /></aside></div>}
         {tab === "remplir" && <TourARemplir go={setTab} />}
@@ -185,6 +219,7 @@ export default function TourControle() {
         {tab === "vision" && <TourVision />}
         {tab === "quetes" && <TourQuetes go={setTab} />}
         {tab === "une" && <TourEvenements />}
+        {tab === "code" && <CodeTour />}
       </div>
     </main>
   );
