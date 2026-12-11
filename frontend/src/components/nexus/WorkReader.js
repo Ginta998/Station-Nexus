@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoArrowForward, IoChatbubbleEllipsesOutline, IoClose } from "react-icons/io5";
 import { Reader, htmlToAlexBlocks } from "@/components/atelier/AlexCore";
@@ -88,6 +88,39 @@ function MusicMini({ m, onOpen }) {
 function useAudioClock(a, on) {
   const [, tick] = useState(0);
   useEffect(() => { if (!on || !a) return undefined; const f = () => tick((x) => x + 1); a.addEventListener("timeupdate", f); a.addEventListener("loadedmetadata", f); a.addEventListener("pause", f); a.addEventListener("play", f); return () => { ["timeupdate", "loadedmetadata", "pause", "play"].forEach((e) => a.removeEventListener(e, f)); }; }, [a, on]);
+}
+
+// Les repères musique d'un texte (Manuscrit, lecture) : un toucher lance la musique, la barre apparaît, on la réduit dans la barre du haut.
+// YouTube passe par la radio (celle de l'Atelier si elle est là), un fichier par la musique de lecture. Jamais deux musiques à la fois.
+export function useMusiqueLecture({ radio: ext = null, cover = null } = {}) {
+  const { toggleReadingUrl, pauseReading, resumeReading, isPlaying, playingId, getReadingAudio, musicVolume, setMusicVolume } = useApp();
+  const own = useRadio(PUB_AT); const radio = ext || own;
+  const [title, setTitle] = useState("Musique"); const [min, setMin] = useState(false);
+  useEffect(() => { if (radio.playing) pauseReading(); }, [radio.playing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const on = isPlaying && typeof playingId === "string" && playingId.startsWith("cue:");
+  const aud = getReadingAudio(); const audOn = !radio.pl && !!aud?.src && !!aud.dataset?.rsrc && String(playingId || "").startsWith("cue:");
+  useAudioClock(aud, audOn);
+  const ri = radio.info || {};
+  const player = radio.pl ? { title: ri.title || radio.pl.title, sub: ri.author || "YouTube", art: artOf(radio.pl, ri.vid), playing: radio.playing, toggle: radio.toggle, t: ri.t, d: ri.d, seek: radio.seek, next: null, vol: radio.muted ? 0 : radio.vol, setVol: radio.setVol, stop: radio.stop }
+    : audOn ? { title, art: cover || null, playing: on, toggle: () => (on ? pauseReading() : resumeReading()), t: aud.currentTime, d: Number.isFinite(aud.duration) ? aud.duration : 0, seek: (v) => { aud.currentTime = v; }, vol: Math.round(musicVolume * 100), setVol: (v) => setMusicVolume(v / 100), stop: () => { pauseReading(); aud.dataset.rsrc = ""; aud.removeAttribute("src"); aud.load(); } }
+    : null;
+  const onCue = (url, t) => {
+    const v = (String(url).match(YT) || [])[1]; setMin(false);
+    if (v) { if (radio.info?.vid === v || radio.pl?.id === "cue-" + v) return radio.toggle(); pauseReading(); return radio.play({ id: "cue-" + v, url: `https://www.youtube.com/watch?v=${v}`, title: t || "Musique", thumb: `https://i.ytimg.com/vi/${v}/mqdefault.jpg` }); }
+    radio.pause?.(); setTitle(t || "Musique"); toggleReadingUrl(/^https?:/i.test(url) ? url : mediaUrl(url), "cue:" + url, { loop: false, title: t || "Musique" });
+  };
+  const stopAll = () => { try { player?.stop?.(); } catch (_) { /* rien */ } };
+  // en refermant (le Manuscrit, la lecture), la musique d'un repère se tait
+  const pidR = useRef(playingId); pidR.current = playingId;
+  useEffect(() => () => { if (String(pidR.current || "").startsWith("cue:")) pauseReading(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // quel repère joue (pour l'allumer dans la page)
+  const cueOn = (u) => { if (!u) return false; const v = (String(u).match(YT) || [])[1]; if (v) return radio.pl?.id === "cue-" + v && !!radio.playing; return on && playingId === "cue:" + u; };
+  return {
+    onCue, cueOn, playing: !!player?.playing, stopAll,
+    engine: ext ? null : <RadioEngine radio={own} />,
+    musicBar: player && !min ? <MusicBar m={player} onMin={() => setMin(true)} /> : null,
+    musicMini: player && min ? <MusicMini m={player} onOpen={() => setMin(false)} /> : null,
+  };
 }
 
 const filigraneName = () => { try { const p = JSON.parse(localStorage.getItem("sx_profile") || "null"); return (p?.name || "LECTEUR").toUpperCase().slice(0, 24); } catch (_) { return "LECTEUR"; } };
@@ -197,6 +230,7 @@ function WorkReaderLivre({ item, entry, unitKey = "chapters", catLabel, format =
       radio={radio}
       musicBar={player && !barMin ? <MusicBar m={player} onMin={() => setBarMin(true)} /> : null}
       musicMini={player && barMin ? <MusicMini m={player} onOpen={() => setBarMin(false)} /> : null}
+      cueOn={(u) => { const v = (String(u || "").match(YT) || [])[1]; if (v) return radio.pl?.id === "cue-" + v && !!radio.playing; return isPlaying && playingId === "cue:" + u; }}
       onCue={(url, t) => {
         const v = (String(url).match(YT) || [])[1];
         if (v) { if (radio.info?.vid === v || radio.pl?.id === "cue-" + v) return radio.toggle(); pauseReading(); return radio.play({ id: "cue-" + v, url: `https://www.youtube.com/watch?v=${v}`, title: t || "Musique", thumb: `https://i.ytimg.com/vi/${v}/mqdefault.jpg` }); }

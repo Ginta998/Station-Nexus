@@ -786,7 +786,7 @@ export function Reader(props) {
   if (!ok) return <AgeGate title={props.book.title} onOk={() => setOk(true)} onBack={props.onClose} />;
   return <ReaderInner {...props} />;
 }
-function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix }) {
+function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, cueOn, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix }) {
   const ed = edition?.style || "";
   // Corriger : le texte du livre devient modifiable sur place (gras, italique, souligné, lien), puis on enregistre
   const [fix, setFix] = useState(false); const fixR = useRef(false); fixR.current = fix;
@@ -1076,6 +1076,9 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
     return () => clearTimeout(t);
   }, [spread, pages, per]); // eslint-disable-line react-hooks/exhaustive-deps
   const cueR = useRef(onCue); cueR.current = onCue;
+  // les pages du livre sont des copies du texte : on allume chaque repère qui joue, par son adresse (et on l'éteint en pause)
+  useEffect(() => { document.querySelectorAll(".ax-cue[data-url]").forEach((el) => el.classList.toggle("on", !!cueOn?.(el.getAttribute("data-url")))); });
+  useEffect(() => { if (!cueOn) return undefined; const t = setInterval(() => document.querySelectorAll(".ax-cue[data-url]").forEach((el) => el.classList.toggle("on", !!cueOn(el.getAttribute("data-url")))), 700); return () => clearInterval(t); }, [cueOn]);
   useEffect(() => { const t = setTimeout(() => window.dispatchEvent(new Event("resize")), 30); return () => clearTimeout(t); }, [!!musicBar, !!musicMini]); // eslint-disable-line react-hooks/exhaustive-deps
   const doneR = useRef(false); // arrivé à la dernière page : le livre passe dans « Lus »
   useEffect(() => { if (!doneR.current && pages > 2 && page + (lbOnR.current ? (lbInfo?.pages?.length || 1) : per) >= pages && onDone) { doneR.current = true; onDone(); } }, [page, pages, per]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1222,7 +1225,7 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
                   : b.t === "yt" ? <YtFig key={j} b={b} si={b.si} onSwap={swapS} onRemove={removeS} />
                   : b.t === "art" ? <ArtFig key={j} b={b} si={b.si} term={artTerm} pick={plan ? plan.get(b.si) || null : undefined} onImage={imgS} />
                   : b.t === "box" ? <aside className="ax-box" key={j} data-si={b.si}><b className="mono">{b.label || "À RETENIR"}</b><p>{inline(b.x)}</p></aside>
-                  : b.t === "mus" ? <p key={j} data-si={b.si} className="ax-cue-p"><button type="button" className="ax-cue" data-url={b.url} onClick={() => cueR.current?.(b.url, b.x)} data-testid="alex-cue"><IoMusicalNotes size={14} /> <span>{b.x}</span></button></p>
+                  : b.t === "mus" ? <p key={j} data-si={b.si} className="ax-cue-p"><button type="button" className="ax-cue" data-url={b.url} onClick={() => cueR.current?.(b.url, b.x)} data-testid="alex-cue"><i className="ax-cue-d" aria-hidden="true"><span className="sx-eq"><i /><i /><i /><i /></span><IoMusicalNotes size={14} /></i><span className="ax-cue-t"><small><em className="a">À ÉCOUTER EN LISANT</em><em className="b">EN COURS · TOUCHE POUR LA PAUSE</em></small><b>{b.x}</b></span></button></p>
                   : <p key={j} data-si={b.si} className={[j === 0 && c.title ? "first" : "", b.al || b.x.includes("\n") ? "ax-al" : "", b.k ? "ax-kp" : ""].join(" ").trim() || undefined}
                       style={b.al || b.w || b.it ? { textAlign: b.al || undefined, fontWeight: b.w ? 700 : undefined, fontStyle: b.it ? "italic" : undefined } : undefined}>{inline(b.x)}</p>)}
               </section>

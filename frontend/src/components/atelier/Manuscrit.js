@@ -15,6 +15,7 @@ import { createWriter, makeSound, typoFr } from "@/lib/ecriture";
 import { ambiance, AMBIANCES } from "@/lib/ambiance";
 import { uploadJournalImage, betaRead, betaPost, uploadAsset, listAssets, assetUrl, listAmbiences, ambienceUrl } from "@/lib/api";
 import { YtSearchBox } from "@/components/RichTextEditor";
+import { useMusiqueLecture } from "@/components/nexus/WorkReader";
 import { atelierApi } from "@/lib/atelier";
 import { RetoursPanel } from "@/components/atelier/ManuscritBeta";
 import { StoryBoard, storyScenes, causeIssues } from "@/components/atelier/ManuscritRecit";
@@ -163,11 +164,14 @@ export function ManuscritStudio({ store, radio = null, startId = null, startCh =
   useEffect(() => { if (openId && !ms && !onExit) setOpenId(null); }, [openId, ms, onExit]);
   const reading = store.list.find((m) => m.id === readId) || null;
   const book = useMemo(() => (reading ? readBook(reading, store.scenes, reading.fields.manuscrit.cover) : null), [reading]); // eslint-disable-line react-hooks/exhaustive-deps
+  // les repères musique : un toucher les lance, en écrivant comme en lisant ; la barre se réduit dans le haut
+  const mus = useMusiqueLecture({ radio });
   return (
     <>
-      {ms ? <Writer key={ms.id} store={store} ms={ms} startCh={ms.id === startId ? startCh : null} radio={radio} hidden={!!book} onBack={() => (onExit ? onExit() : setOpenId(null))} onRead={() => setReadId(ms.id)} onSwitch={setOpenId} exitLabel={onExit ? "Revenir à la page de l'œuvre" : ""} />
+      {mus.engine}
+      {ms ? <Writer key={ms.id} store={store} ms={ms} startCh={ms.id === startId ? startCh : null} radio={radio} hidden={!!book} onBack={() => (onExit ? onExit() : setOpenId(null))} onRead={() => setReadId(ms.id)} onSwitch={setOpenId} exitLabel={onExit ? "Revenir à la page de l'œuvre" : ""} musique={book ? null : mus} />
         : onExit ? null : <Shelf store={store} onOpen={setOpenId} onRead={setReadId} />}
-      {book && <Reader key={book.id} book={book} at={null} radio={radio} cover={book.coverUrl} backLabel="Revenir au manuscrit" onClose={() => setReadId(null)} />}
+      {book && <Reader key={book.id} book={book} at={null} radio={radio} cover={book.coverUrl} backLabel="Revenir au manuscrit" onClose={() => setReadId(null)} onCue={mus.onCue} cueOn={mus.cueOn} musicBar={mus.musicBar} musicMini={mus.musicMini} />}
     </>
   );
 }
@@ -511,7 +515,7 @@ function splitFlow(flow) {
 
 /* ---------- Le bureau : écrire dans le livre ---------- */
 const readUi = () => { try { const u = { mode: "livre", ...JSON.parse(localStorage.getItem("nx-ms-ui") || "{}") }; if (!MODES.some((m) => m[0] === u.mode)) u.mode = "livre"; return u; } catch (_) { return { mode: "livre" }; } };
-function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRead, onSwitch, exitLabel = "" }) {
+function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRead, onSwitch, exitLabel = "", musique = null }) {
   const msR = useRef(ms); msR.current = ms; const M = ms.fields.manuscrit; const storeR = useRef(store); storeR.current = store;
   const scr = M.kind === "scenario"; const SC = { ...DEF_SCRIPT, ...(M.script || {}) };
   const plan = useMemo(() => normPlan(M.plan), [M.plan]);
@@ -530,6 +534,14 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   const [counts, setCounts] = useState({}); const [reTick, setReTick] = useState(0);
   const R = { root: useRef(null), body: useRef(null), stage: useRef(null), book: useRef(null), clip: useRef(null), inner: useRef(null), papers: useRef(null), flow: useRef(null), measure: useRef(null), top: useRef(null), fmt: useRef(null) };
   const W = useRef(null); const lastRange = useRef(null); const lastBlock = useRef(null);
+  // un repère musique dans la page : un toucher le lance (même en écrivant), il s'allume pendant qu'il joue
+  const musR = useRef(musique); musR.current = musique;
+  useEffect(() => {
+    const fl = R.flow.current; if (!fl) return undefined;
+    const f = (e) => { const c = e.target.closest?.(".sx-music-cue"); if (!c || !fl.contains(c) || !musR.current) return; e.preventDefault(); musR.current.onCue(c.getAttribute("data-track") || "", c.getAttribute("data-title") || "Musique"); };
+    fl.addEventListener("click", f); return () => fl.removeEventListener("click", f);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { (R.flow.current?.querySelectorAll(".sx-music-cue") || []).forEach((c) => c.classList.toggle("on", !!musique?.cueOn?.(c.getAttribute("data-track") || ""))); });
 
   /* --- enregistrer : le manuscrit (plan, titres, réglages) et les scènes touchées --- */
   const saveMs = useCallback((patch) => { const m = msR.current; const n = { ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...patch } } }; msR.current = n; return store.saveMs(n).catch(() => toast.error("Le manuscrit n'a pas pu être enregistré")); }, [store]);
@@ -732,6 +744,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
           : <button className="msx-edge r" disabled={atEnd} onClick={() => turn(1)} aria-label="Page suivante"><IoChevronForward size={24} /></button>}</>}
         <div className="msx-measure" aria-hidden="true"><div ref={R.measure} className="msx-flow" /></div>
       </div>
+      {musique && (musique.musicBar || musique.musicMini) && <div className={"msx-musique" + (musique.musicMini ? " mini" : "")} data-testid="ms-musique">{musique.musicBar}{musique.musicMini}</div>}
       <nav className="msx-rail" aria-label="Outils du manuscrit">
         {railBtn("plan", scr ? "Séquences" : "Plan", IoListOutline, () => openPanel("plan"), panel === "plan")}
         {scr && railBtn("titre", "Titre", IoColorPaletteOutline, () => { flush(); setPicker("relier"); }, false)}
