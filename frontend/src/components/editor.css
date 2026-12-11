@@ -570,3 +570,47 @@ html.eco .rl-only *{animation:none!important}
 .rl.rl-only.rl-dark{--rl-bg:#0a0a0a;--rl-panel:#0a0a0a;--rl-ink:#f1ebe0;--rl-mute:rgba(241,235,224,.6);--rl-card:rgba(241,235,224,.06);--rl-card2:rgba(241,235,224,.1)}
 .rl-only .rl-brand b,.rl-only .rl-sec-h h2,.rl-only .rl-sub b{font-family:"Michroma","Lexend",sans-serif!important;text-transform:uppercase!important;letter-spacing:.04em!important;font-weight:400}
 .rl-only .rl-brand b{font-size:13px}
+
+/* ===== La sortie, en visuel : trois grands choix, un récapitulatif qui parle ===== */
+.rls{display:flex;flex-direction:column;gap:12px;padding-bottom:20px}
+.rls-recap{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--rl-card,rgba(241,235,224,.05));border-left:2px solid #2f9e63;font:700 13px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--rl-ink,#f1ebe0);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.rls-led{width:8px;height:8px;border-radius:50%;background:#2f9e63;box-shadow:0 0 8px #2f9e63;flex-shrink:0}.rls-led.b{background:var(--rl-acc,#e2453a);box-shadow:0 0 8px var(--rl-acc,#e2453a)}
+.rls-recap:has(.rls-led.b){border-left-color:var(--rl-acc,#e2453a)}
+.rls-k{margin:14px 0 0;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--rl-acc,#e2453a)}
+.rls-k.petit{margin-top:6px;color:var(--rl-mute,rgba(241,235,224,.6));font-size:9.5px}
+.rls-tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:760px){.rls-tuiles:not(.deux){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rls-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:104px;padding:14px;border:0;background:var(--rl-card,rgba(241,235,224,.05));color:var(--rl-ink,#f1ebe0);text-align:left;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:inset 0 0 0 1px var(--rl-hair,rgba(241,235,224,.1));transition:background .2s,box-shadow .2s,transform .12s}
+.rls-t svg{color:var(--rl-mute,rgba(241,235,224,.6));transition:color .2s}
+.rls-t b{font:400 12.5px/1.25 "Michroma",sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.rls-t small{font:500 12px/1.4 "Lexend",sans-serif;color:var(--rl-mute,rgba(241,235,224,.6))}
+.rls-t.on{background:color-mix(in srgb,var(--rl-acc,#e2453a) 14%,transparent);box-shadow:inset 0 0 0 2px var(--rl-acc,#e2453a)}
+.rls-t.on svg{color:var(--rl-acc,#e2453a)}
+.rls-t.on::after{content:"";position:absolute;top:10px;right:10px;width:8px;height:8px;background:var(--rl-acc,#e2453a)}
+.rls-t:active{transform:scale(.97)}
+.rls-tuiles.mini .rls-t{min-height:76px}
+.rls-row{display:flex;flex-wrap:wrap;gap:14px}
+.rls-row label{flex:1 1 160px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rls-row label.court{flex:0 1 150px}
+.rls-row label>span{font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--rl-mute,rgba(241,235,224,.6))}
+.rls-row label>small{font-size:11.5px;color:var(--rl-mute,rgba(241,235,224,.6))}
+.rls-row input,.rls-row select{width:100%;box-sizing:border-box;min-height:44px;padding:8px 2px;border:0;border-bottom:1px solid var(--rl-hair,rgba(241,235,224,.14));background:none;color:var(--rl-ink,#f1ebe0);font:600 16px "JetBrains Mono",monospace;border-radius:0;outline:none}
+.rls-row input:focus,.rls-row select:focus{border-bottom-color:var(--rl-acc,#e2453a)}
+.rls-row select option{color:#111}
+.rls-eur{display:flex;align-items:center;gap:6px}.rls-eur input{font-size:24px}.rls-eur em{font:700 18px "JetBrains Mono",monospace;font-style:normal;color:var(--rl-mute,rgba(241,235,224,.6))}
+.rls-piste{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-top:4px}
+.rls-piste::before{content:"";position:absolute;left:12.5%;right:12.5%;top:15px;height:2px;background:var(--rl-hair,rgba(241,235,224,.14))}
+.rls-p{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 2px 6px;border:0;background:none;color:var(--rl-mute,rgba(241,235,224,.6));font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.rls-p i{position:relative;z-index:1;width:20px;height:20px;background:var(--rl-bg,#0a0a0a);box-shadow:inset 0 0 0 2px var(--rl-hair,rgba(241,235,224,.25));clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);transition:background .2s,box-shadow .2s}
+.rls-p.passe i{background:color-mix(in srgb,var(--rl-acc,#e2453a) 45%,var(--rl-bg,#0a0a0a));box-shadow:none}
+.rls-p.on{color:var(--rl-ink,#f1ebe0)}.rls-p.on i{background:var(--rl-acc,#e2453a);box-shadow:0 0 12px color-mix(in srgb,var(--rl-acc,#e2453a) 60%,transparent)}
+.rls-detail{display:flex;flex-direction:column;gap:12px;padding:14px;background:var(--rl-card,rgba(241,235,224,.04));border-left:2px solid var(--rl-acc,#e2453a)}
+.rls-plus{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:10px;padding:14px 0;border:0;border-top:1px solid var(--rl-hair,rgba(241,235,224,.12));background:none;color:var(--rl-ink,#f1ebe0);text-align:left;cursor:pointer}
+.rls-plus span{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--rl-mute,rgba(241,235,224,.6))}
+.rls-plus small{font-size:12.5px;color:var(--rl-mute,rgba(241,235,224,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rls-plus svg{transition:transform .25s}.rls-plus.on svg{transform:rotate(180deg)}
+.rl:not(.rl-dark) .rls-row select option{color:#111}
+.rl-ol-stage{display:grid;place-items:center;width:100%;height:clamp(260px,46vh,420px);margin:0 0 8px;padding:0;border:0;background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--rl-acc) 18%,transparent),transparent 65%);perspective:1200px;cursor:pointer}
+.rl-ol-obj{--z:.72;--zv:.6;filter:drop-shadow(0 26px 30px rgba(0,0,0,.45))}
+@media (max-width:560px){.rl-ol-obj{--z:.6;--zv:.5}}
+.rl.rl .rls-row :is(input,select):not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]){background:transparent!important;color:var(--rl-ink)!important}

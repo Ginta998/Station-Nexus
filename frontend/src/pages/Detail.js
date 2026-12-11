@@ -34,6 +34,7 @@ import { readFmtOf } from "@/lib/jaquette";
 import NexusWorld from "@/components/nexus/NexusWorld";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
 import ChapterQuickEdit, { deleteUnit } from "@/components/nexus/ChapterQuickEdit";
+const ManuscritEmbarque = lazy(() => import("@/components/atelier/ManuscritEmbarque"));
 import TapePlayer from "@/components/journal/TapePlayer";
 import { ouvrir as ouvrirAlbum, majItem as majAlbum } from "@/lib/albumStore";
 import { useWorldDraft, worldThemeOf } from "@/lib/worldThemes";
@@ -107,6 +108,17 @@ export default function Detail() {
   // un rechargement : la page de l'œuvre se rouvre où tu étais
   useEffect(() => { if (!isAdmin || !item?.id) return; if (repriseFiche(location.pathname) === item.id) { setEditorSec(""); setEditorOpen(true); } }, [isAdmin, item?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [workRead, setWorkRead] = useState(null); // Nexus : lecture dans le lecteur d'Alexandrie
+  const [msReecrit, setMsReecrit] = useState(null); // « Réécrire le chapitre » : le Manuscrit s'ouvre par-dessus la lecture, sur ce chapitre
+  // une œuvre reliée au Manuscrit se réécrit dans le Manuscrit ; sinon, l'éditeur de chapitre
+  const reecrire = async (key, i) => {
+    if (key === "chapters") {
+      try { const { bootstrapAvecAttente } = await import("@/lib/atelier"); const { manuscritDe } = await import("@/lib/oeuvreManuscrit");
+        const ms = manuscritDe((await bootstrapAvecAttente())?.items, item.id);
+        if (ms) { const chId = (item.chapters || [])[i]?.id; const node = (ms.fields.manuscrit.plan || []).find((n) => n.type === "chapter" && chId && n.published?.chapter_id === chId); setMsReecrit({ id: ms.id, ch: node?.id || null }); return; }
+      } catch (_) { /* l'éditeur de chapitre prend le relais */ }
+    }
+    setQuickEdit({ key, i });
+  };
   const [quickEdit, setQuickEdit] = useState(null); // Nexus admin : modifier un chapitre sur place ({ key, i } ; i = null : nouveau)
   const [toComments, setToComments] = useState(0);
   const [tape, setTape] = useState(null); // entrée du journal au format cassette
@@ -333,9 +345,10 @@ export default function Detail() {
         next={nextWork} nextCover={nextWork ? (nextWork.has_poster ? posterUrl(nextWork.id, nextWork.updated_at, 360) : null) : null}
         onNext={(n) => { setWorkRead(null); stopAmbient(); nav(`/oeuvre/${n.id}`); }}
         onComment={() => { if (!nexus) { goToComments(); return; } setWorkRead(null); setToComments((n) => n + 1); }}
-        onEditUnit={isAdmin ? (i) => setQuickEdit({ key: workRead.unitKey || "chapters", i }) : undefined} noPdf={!isAdmin}
-        onFix={isAdmin && (workRead.unitKey || "chapters") === "chapters" ? async (edits) => { try { const { corrigerDansLeLivre } = await import("@/lib/refleterManuscrit"); const r = await corrigerDansLeLivre(item.id, "chapters", edits, { getCreationFull, updateCreation }); if (r.faits) toast.success(`${r.faits} correction${r.faits > 1 ? "s" : ""} enregistrée${r.faits > 1 ? "s" : ""}${r.suit ? ", et le Manuscrit suit" : ""}`); if (r.miss) toast.warning(`${r.miss} passage${r.miss > 1 ? "s" : ""} non retrouvé${r.miss > 1 ? "s" : ""} : « Réécrire le chapitre » pour ${r.miss > 1 ? "ceux-là" : "celui-là"}.`); refetch(); return r.faits > 0 || !r.miss; } catch (_) { toast.error("La correction n'a pas pu être enregistrée"); return false; } } : undefined} />}
+        onEditUnit={isAdmin ? (i) => reecrire(workRead.unitKey || "chapters", i) : undefined} noPdf={!isAdmin}
+        onFix={isAdmin && (workRead.unitKey || "chapters") === "chapters" ? async (edits) => { try { const { corrigerDansLeLivre } = await import("@/lib/refleterManuscrit"); const r = await corrigerDansLeLivre(item.id, "chapters", edits, { getCreationFull, updateCreation }); if (r.faits) toast.success(`${r.faits} correction${r.faits > 1 ? "s" : ""} enregistrée${r.faits > 1 ? "s" : ""}${r.suit ? ", et le Manuscrit suit" : ""}`); if (r.prevenu) toast.info("Une partie de la correction n'a pas trouvé sa scène : le Manuscrit te la propose à la reprise, rien n'est écrasé."); if (r.miss) toast.warning(`${r.miss} passage${r.miss > 1 ? "s" : ""} non retrouvé${r.miss > 1 ? "s" : ""} : « Réécrire le chapitre » pour ${r.miss > 1 ? "ceux-là" : "celui-là"}.`); refetch(); return r.faits > 0 || !r.miss; } catch (_) { toast.error("La correction n'a pas pu être enregistrée"); return false; } } : undefined} />}
       {tape && <TapePlayer entry={tape} onClose={() => setTape(null)} />}
+      {msReecrit && <Suspense fallback={null}><ManuscritEmbarque msId={msReecrit.id} ch={msReecrit.ch} onClose={() => { setMsReecrit(null); refetch(); }} /></Suspense>}
       {quickEdit && <ChapterQuickEdit creationId={item.id} unitKey={quickEdit.key} index={quickEdit.i} onClose={() => setQuickEdit(null)} onSaved={() => refetch()} />}
       {gateOpen && <LaunchGate onClose={() => setGateOpen(false)} />}
 
@@ -423,7 +436,7 @@ export default function Detail() {
           onAmbientSetup={() => { setEditorSec("sound"); setEditorOpen(true); }}
           isAdmin={isAdmin} onEdit={() => { sfx("select"); setEditorSec(""); setEditorOpen(true); }}
           onExit={(n = 1) => { stopAmbient(); if (window.history.length > n) nav(-n); else nav("/"); }} onHome={() => { stopAmbient(); nav("/"); }} sfx={sfx} toComments={toComments}
-          onEditUnit={isAdmin ? (i) => setQuickEdit({ key: item.launch_type === "episodes" ? "episodes" : "chapters", i }) : undefined}
+          onEditUnit={isAdmin ? (i) => reecrire(item.launch_type === "episodes" ? "episodes" : "chapters", i) : undefined}
           onDeleteUnit={isAdmin ? async (i) => { try { await deleteUnit(item.id, item.launch_type === "episodes" ? "episodes" : "chapters", i); toast.success("Supprimé"); refetch(); } catch (_) { toast.error("Suppression impossible"); } } : undefined} />
         {overlays}
       </>

@@ -9,7 +9,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { playPageTurn } from "@/lib/sound";
 import { createFeuilleteur } from "@/lib/feuilleteur";
 import { paginer, pageNode } from "@/lib/paginer";
-import { IoBulbOutline, IoBookOutline, IoTabletPortraitOutline, IoChatboxEllipsesOutline, IoCheckmarkDoneOutline, IoColorWandOutline, IoDocumentTextOutline } from "react-icons/io5";
+import { IoBulbOutline, IoBookOutline, IoTabletPortraitOutline, IoChatboxEllipsesOutline, IoCheckmarkDoneOutline, IoColorWandOutline, IoDocumentTextOutline, IoLinkOutline } from "react-icons/io5";
 import { createPortal } from "react-dom";
 import { IoArrowBack, IoArrowForward, IoClose, IoAdd, IoBookmark, IoBookmarkOutline, IoList, IoSearch, IoStar, IoStarOutline, IoOpenOutline, IoImageOutline, IoMusicalNotes, IoPlay, IoPause, IoLogoYoutube, IoCreateOutline, IoTrashOutline, IoCloudUploadOutline, IoHeart, IoHeartOutline, IoExpandOutline, IoContractOutline, IoImagesOutline } from "react-icons/io5";
 import { toast } from "sonner";
@@ -1166,19 +1166,74 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
     const k = (e) => { if (paused) return; if (e.key === "Escape") { e.stopPropagation(); if (linkAsk) { setLinkAsk(null); return; } fixR.current ? endFix() : vid ? setVid(false) : notes ? setNotes(false) : music ? setMusic(false) : toc ? setToc(false) : onClose(); return; } if (/^(INPUT|TEXTAREA)$/.test(e.target?.tagName) || e.target?.isContentEditable) return; if ((e.key === "n" || e.key === "N") && at && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); setNotes((x) => !x); setToc(false); setMusic(false); return; } if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); } };
     window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true);
   });
-  // Corriger : chaque paragraphe, intertitre, citation, encadré devient modifiable ; on garde le texte d'origine pour comparer
+  // Modifier dans le livre : chaque chapitre devient UNE page continue (pas de cadres par paragraphe). On tape, on colle un long
+  // texte : il coule sur les pages suivantes. Les images, vidéos et musiques restent des blocs fixes.
   const fixBlocks = useMemo(() => { const m = new Map(); book.chapters.forEach((c) => c.blocks.forEach((b) => { if (b.si != null && typeof b.x === "string" && /^(p|h|q|box)?$/.test(b.t || "")) m.set(String(b.si), b.x); })); return m; }, [book]);
-  const fixEls = () => [...(flow.current?.querySelectorAll("p[data-si]:not(.ax-cue-p), h3[data-si], blockquote[data-si] > p, aside.ax-box[data-si] > p") || [])];
+  const fixSecs = () => [...(flow.current?.querySelectorAll("section.ax-ch[data-ch]") || [])].filter((s) => /^\d+$/.test(s.dataset.ch));
+  const fixT = useRef(0);
+  const fixFollow = () => { // la page suit le curseur : on écrit en bas d'une page, la suivante s'ouvre
+    clearTimeout(fixT.current);
+    fixT.current = setTimeout(() => { try {
+      measure(); const sel = window.getSelection(); if (!sel?.rangeCount || !flow.current?.contains(sel.anchorNode)) return;
+      const r0 = sel.getRangeAt(0); let rc = r0.getClientRects()[0] || r0.getBoundingClientRect();
+      if (!rc || (!rc.width && !rc.height && !rc.left)) { const n = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement; rc = n?.getBoundingClientRect(); }
+      if (!rc) return; const g = geom(); const fr = g.el.getBoundingClientRect();
+      const x = rc.left - fr.left + g.el.scrollLeft - g.pad; const pg = Math.max(0, Math.floor((x + 2) / g.step));
+      setPage((cur) => (Math.floor(cur / g.p) === Math.floor(pg / g.p) ? cur : pg));
+    } catch (_) {} }, 60);
+  };
   useEffect(() => {
     if (!fix) return undefined;
-    try { document.execCommand("styleWithCSS", false, false); } catch (_) {}
-    fixEls().forEach((el) => { el.contentEditable = "true"; el.spellcheck = true; });
-    return undefined;
+    try { document.execCommand("styleWithCSS", false, false); document.execCommand("defaultParagraphSeparator", false, "p"); } catch (_) {}
+    const secs = fixSecs();
+    secs.forEach((sec) => { sec.contentEditable = "true"; sec.spellcheck = true;
+      sec.querySelectorAll(":scope > header, :scope > figure, :scope > .ax-cue-p, :scope > .ax-sp, :scope > aside > b, :scope > blockquote > cite").forEach((n) => { n.contentEditable = "false"; }); });
+    // coller : du texte propre, un paragraphe par ligne, jamais la mise en forme d'ailleurs
+    const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const onPaste = (e) => { const t = e.clipboardData?.getData("text/plain"); if (t == null) return; e.preventDefault();
+      const ps = t.replace(/\r/g, "").split(/\n\s*\n|\n/).map((x) => x.trim()).filter(Boolean);
+      if (ps.length <= 1) document.execCommand("insertText", false, ps[0] || "");
+      else { // au bout d'un paragraphe déjà écrit : le texte collé commence sur une nouvelle ligne
+        try { const sel = window.getSelection(); const r = sel.getRangeAt(0); const blk = (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement)?.closest("p,h3,blockquote,div"); if (blk && blk.textContent.trim()) { const t = document.createRange(); t.selectNodeContents(blk); t.setStart(r.endContainer, r.endOffset); if (!t.toString().trim()) document.execCommand("insertParagraph"); } } catch (_) { /* rien */ }
+        document.execCommand("insertHTML", false, ps.map((x) => `<p>${esc(x)}</p>`).join("")); }
+      fixFollow(); };
+    const onInput = () => fixFollow();
+    const onSel = () => { if (flow.current?.contains(window.getSelection()?.anchorNode)) fixFollow(); };
+    secs.forEach((sec) => { sec.addEventListener("paste", onPaste); sec.addEventListener("input", onInput); });
+    document.addEventListener("selectionchange", onSel);
+    // on pose le curseur au début de la page affichée, pour écrire tout de suite
+    requestAnimationFrame(() => { try { const g = geom(); const x0 = spread * g.step + g.pad; const el = [...flow.current.querySelectorAll("section.ax-ch p[data-si]:not(.ax-cue-p)")].find((n) => n.offsetLeft + n.offsetWidth > x0); if (el) { const r = document.createRange(); r.setStart(el, 0); r.collapse(true); const s2 = window.getSelection(); s2.removeAllRanges(); s2.addRange(r); el.closest("section")?.focus({ preventScroll: true }); } } catch (_) {} });
+    return () => { clearTimeout(fixT.current); secs.forEach((sec) => { sec.removeEventListener("paste", onPaste); sec.removeEventListener("input", onInput); }); document.removeEventListener("selectionchange", onSel); };
   }, [fix]); // eslint-disable-line react-hooks/exhaustive-deps
   const endFix = () => { setFix(false); setFixGen((g) => g + 1); relayoutRef.current?.(); };
+  // Ce qui a changé, paragraphe par paragraphe : un passage modifié, des paragraphes ajoutés après lui (x contient alors
+  // plusieurs paragraphes séparés par une ligne vide), un passage effacé (x vide).
+  const fixDiff = () => {
+    const edits = [];
+    fixSecs().forEach((sec) => {
+      const ch = Number(sec.dataset.ch); const orig = (book.chapters[ch]?.blocks || []).filter((b) => fixBlocks.has(String(b.si))).map((b) => String(b.si));
+      const anchors = []; const seen = new Set(); let cur = null; const avant = [];
+      const txt = (n) => (n.nodeType === 3 ? n.nodeValue.replace(/\u00a0/g, " ").trim() : mdOf(n));
+      [...sec.childNodes].forEach((n) => {
+        if (n.nodeType === 1 && (n.contentEditable === "false" || n.matches("header, figure, .ax-cue-p, .ax-sp"))) return;
+        if (n.nodeType !== 1 && n.nodeType !== 3) return;
+        const si = n.nodeType === 1 ? n.dataset?.si : null;
+        if (si != null && fixBlocks.has(si) && !seen.has(si)) { seen.add(si);
+          const t = n.matches("blockquote, aside") ? [...n.querySelectorAll(":scope > p")].map(mdOf).filter(Boolean).join(" ") : mdOf(n);
+          cur = { si, parts: [...(cur ? [] : avant.splice(0)), t] }; anchors.push(cur); return; }
+        const t = txt(n); if (!t) return;
+        if (cur) cur.parts.push(t); else avant.push(t);
+      });
+      if (avant.length && orig.length) anchors.push({ si: orig[0], parts: avant });
+      anchors.forEach((a) => { const old = fixBlocks.get(a.si); const x = a.parts.filter(Boolean).join("\n\n");
+        if (x.trim() !== String(old).trim()) edits.push({ si: Number(a.si), old, x, ch }); });
+      orig.filter((si) => !seen.has(si) && !anchors.some((a) => a.si === si)).forEach((si) => edits.push({ si: Number(si), old: fixBlocks.get(si), x: "", ch }));
+    });
+    return edits;
+  };
   const saveFix = async () => {
-    const edits = []; fixEls().forEach((el) => { const si = el.closest("[data-si]")?.dataset.si; const old = fixBlocks.get(si); if (old == null) return; const x = mdOf(el); if (x && x !== old.trim()) edits.push({ si: Number(si), old, x, ch: book.chapters.findIndex((c) => c.blocks.some((b) => String(b.si) === String(si))) }); });
-    if (!edits.length) { endFix(); toast.info("Aucune correction à enregistrer"); return; }
+    const edits = fixDiff();
+    if (!edits.length) { endFix(); toast.info("Rien n'a changé"); return; }
     setFixBusy(true);
     try { if (await onFix(edits)) endFix(); } finally { setFixBusy(false); }
   };
@@ -1308,11 +1363,11 @@ function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, o
         <button className="ax-turn r" onClick={() => go(1)} disabled={spread + per >= pages} aria-label="Page suivante"><IoArrowForward size={20} /></button>
       </div>
       {fix && <div className="ax-fixbar" role="toolbar" aria-label="Corriger le texte" data-testid="alex-fixbar" onMouseDown={(e) => { if (!e.target.closest("input")) e.preventDefault(); }}>
-        <span className="mono ax-fix-h">CORRECTION</span>
+        <span className="mono ax-fix-h">// ÉCRIS SUR LA PAGE</span>
         <button onClick={() => fmtCmd("bold")} title="Gras (Ctrl+B)" aria-label="Gras"><b>G</b></button>
         <button onClick={() => fmtCmd("italic")} title="Italique (Ctrl+I)" aria-label="Italique"><i>I</i></button>
         <button onClick={() => fmtCmd("underline")} title="Souligné (Ctrl+U)" aria-label="Souligné"><u>S</u></button>
-        <button onClick={askLink} title="Lien : sélectionne des mots, puis colle l'adresse" aria-label="Lien" data-testid="alex-fix-link">🔗</button>
+        <button onClick={askLink} title="Lien : sélectionne des mots, puis colle l'adresse" aria-label="Lien" data-testid="alex-fix-link"><IoLinkOutline size={16} /></button>
         {linkAsk && <form className="ax-fix-link" onSubmit={putLink}><input autoFocus value={linkAsk.v} onChange={(e) => setLinkAsk((o) => ({ ...o, v: e.target.value }))} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setLinkAsk(null); } }} aria-label="Adresse du lien" /><button type="submit">OK</button></form>}
         <span className="grow" />
         <button className="ax-fix-no" onClick={() => { endFix(); sfx?.("close"); }} disabled={fixBusy}>Annuler</button>

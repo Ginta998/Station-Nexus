@@ -15,6 +15,11 @@ import "@/components/editor.css";
 import Visage from "@/components/equipe/Visage";
 import { EQUIPE } from "@/data/equipe";
 import "@/components/oeuvre-fiche.css";
+import OeuvreChapitres from "@/components/OeuvreChapitres";
+import OeuvreIdentite from "@/components/OeuvreIdentite";
+import Box3D from "@/components/nexus/Box3D";
+import { legacyRel } from "@/lib/jaquette";
+import "@/components/nexus/launch.css";
 
 const EditorDialog = lazy(() => import("@/components/EditorDialog"));
 const ManuscritEmbarque = lazy(() => import("@/components/atelier/ManuscritEmbarque"));
@@ -63,6 +68,10 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const ms = c ? manuscritDe(items, c.id) : null;
   const texte = estTexte(c);
   const n = !c ? 0 : c.launch_type === "episodes" ? (c.episodes || []).length : c.launch_type === "album" ? (c.tracks || []).length : (c.chapters || []).length || c.chapters_count || 0;
+  // un seul objet : si l'atelier du livre a un objet que la Station n'a pas encore, on le recopie (une fois)
+  useEffect(() => { const j = texte && ms ? ms.fields.manuscrit.jaq : null; if (!j || !c?.id) return;
+    const norm = (o) => JSON.stringify(Object.keys(o || {}).sort().reduce((a, k) => (o[k] === "" || o[k] == null ? a : { ...a, [k]: o[k] }), {}));
+    if (norm(j) !== norm(c.jaquette)) import("@/components/atelier/Manuscrit").then((m) => m.objetVersStation(c.id, j)).then((sv) => sv?.id && setC((x) => ({ ...x, jaquette: sv.jaquette }))).catch(() => {}); }, [ms?.id, ms?.fields?.manuscrit?.jaq, c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const recharge = async () => { try { setC(await getCreation(c.id)); } catch (_) { /* rien */ } qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); };
   // ouverte avec une section précise (« Modifier l'ambiance » depuis la fiche du monde…) : l'écran qui la contient
   useEffect(() => { if (sec) ouvre(ecranDe(sec)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -109,7 +118,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   useCouche(demande, () => setDemande(false));
   useCouche(!!msOuvert, () => { setMsOuvert(null); setChap(true); });
   // un rechargement te remet au même endroit (sur la Station)
-  useEffect(() => { try { sessionStorage.setItem("nx-fiche", JSON.stringify({ cid: c?.id, path: loc.pathname, chap, ms: msOuvert, sub: sub ? { section: sub.section, hist: !!sub.hist } : null })); } catch (_) { /* rien */ } }, [chap, msOuvert, sub]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { try { sessionStorage.setItem("nx-fiche", JSON.stringify({ cid: c?.id, at: !!at, path: loc.pathname, chap, ms: msOuvert, sub: sub ? { section: sub.section, hist: !!sub.hist } : null })); } catch (_) { /* rien */ } }, [chap, msOuvert, sub]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { try { sessionStorage.removeItem("nx-fiche"); } catch (_) { /* rien */ } }, []);
   useEffect(() => { try { const r = JSON.parse(sessionStorage.getItem("nx-fiche-reprise") || "null"); sessionStorage.removeItem("nx-fiche-reprise"); if (!r || r.cid !== c?.id) return; if (r.ms) setMsOuvert(r.ms); else if (r.chap) setChap(true); else if (r.sub) ouvre(ecranDe(r.sub.hist ? "historique" : r.sub.section)); } catch (_) { /* rien */ } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -120,7 +129,12 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const objet = (texte && ms) ? (ms.fields.manuscrit.jaq?.format === "codex" ? "Codex · pages de verre" : ms.fields.manuscrit.jaq?.reliure && ms.fields.manuscrit.jaq.reliure !== "aucune" ? "Livre relié" : "Livre à jaquette") : c.object_format ? { livre: "Livre", vhs: "Cassette VHS", vinyle: "Vinyle", codex: "Codex", manga: "Manga" }[c.object_format] || c.object_format : "Choisi selon l'œuvre";
   const monde = c.world_style ? `Monde : ${WORLD_STYLES[c.world_style] || "ton thème"}` : "Monde automatique (selon le type)";
   const img = posterUrl(c.id, c.updated_at, 600);
+  // le vrai objet, celui que tes visiteurs voient : pour une œuvre écrite, celui de l'atelier du livre (Manuscrit)
+  const Mj = texte && ms ? ms.fields.manuscrit : null;
+  const objCover = (Mj && Mj.cover) || img;
   const ko = c.object_format || (c.launch_type === "album" ? "vinyle" : c.launch_type === "episodes" || c.launch_type === "film" ? "vhs" : "livre");
+  const objet3d = Mj ? { id: "ms:" + ms.id, title: c.title, sub: Mj.sub || c.tagline || "", author: Mj.author || "", room: "atelier", roomLabel: "Manuscrit", mine: true, kind: (Mj.genre || "Roman").toUpperCase(), house: (c.univers || "STATION NEXUS").toUpperCase(), format: Mj.jaq?.format === "codex" ? "codex" : "livre", spine: Mj.jaq || { format: "livre", reliure: "toile", color: "#2f4a3a", ink: "#e9dcc0", embl: "lettre" }, words: 60000, cote: "SN" }
+    : { id: c.id, title: c.title, sub: c.tagline || "", format: ["livre", "codex", "vhs", "vinyle", "cd", "bd", "manga"].includes(ko) ? ko : "livre", spine: legacyRel(c.jaquette) || {}, emblem: c.kanji || "核", house: (c.univers || "STATION NEXUS").toUpperCase(), cote: "SN" };
   const R = EQUIPE.rei;
   // le sommaire de la tuile Contenu : les vrais titres (chapitres du Manuscrit, épisodes, pistes), allumés quand ils sont en ligne
   const som = texte && ms ? (ms.fields.manuscrit.plan || []).filter((x) => x.type === "chapter").map((x) => ({ t: x.title || "Chapitre", on: !!x.published }))
@@ -169,7 +183,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
         {/* la carte de l'œuvre : l'affiche dans ses crochets, le titre, et ses données (N°, chapitres, âge, code-barres) */}
         <section className="of-carte" data-testid="fiche-carte">
           <span className="of-fond" style={{ backgroundImage: `url(${img})` }} />
-          <button type="button" className="of-aff" onClick={() => ouvre(ECRAN.id)} aria-label="Changer l'affiche"><span className="of-aff-i" style={{ backgroundImage: `url(${img})` }} /><i className="of-cr tl" /><i className="of-cr tr" /><i className="of-cr bl" /><i className="of-cr br" /></button>
+          <button type="button" className="of-aff" onClick={() => { tap(); document.querySelector("[data-testid=fiche-identite-affiche]")?.click() || document.querySelector("[data-testid=fiche-identite-pli]")?.click(); }} aria-label="Changer l'affiche"><span className="of-aff-i" style={{ backgroundImage: `url(${img})` }} /><i className="of-cr tl" /><i className="of-cr tr" /><i className="of-cr bl" /><i className="of-cr br" /></button>
           <div className="of-id">
             <p className="of-k">// {[texte ? "Livre" : TYPE[c.launch_type] || "Œuvre", c.univers].filter(Boolean).join(" · ")}</p>
             <h1>{c.title || "Sans titre"}</h1>
@@ -185,9 +199,9 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
               <span className="tx"><b>{c.brouillon ? "Brouillon" : "Sur ma Station"}</b><small>{c.brouillon ? "Toi seul la vois" : "Tout le monde la voit"} · s'applique tout de suite</small></span>
               <span className="act">{busy ? "…" : c.brouillon ? "Publier" : "Dépublier"}</span>
             </button>
-            <button type="button" className="of-mod" onClick={() => ouvre(ECRAN.id)} data-testid="fiche-carte-mod"><IoCreateOutline /> Modifier la carte</button>
           </div>
         </section>
+        <OeuvreIdentite c={c} img={img} sfx={sfx} onSaved={(saved) => { if (saved?.id) setC((x) => ({ ...x, ...saved })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); }} />
 
         {/* Rei à son poste (comme Sayuri dans la tour) : sa console, ses voyants, ce qui manque ; repliée sur téléphone */}
         <section className={"of-rei" + (reiOuvert ? " open" : "")} data-testid="fiche-rei" style={{ "--eq": R.couleur }}>
@@ -221,12 +235,12 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
             <em>Régler <IoChevronForward /></em>
           </button>
           <button type="button" className="of-t" onClick={(texte && ms) ? () => { tap(); setObjetOuvert(true); } : () => ouvre(ECRAN.objet)} data-testid="fiche-objet">
-            <span className="of-vis v-obj" aria-hidden="true">{(() => { const j = (texte && ms ? ms.fields.manuscrit.jaq : c.jaquette) || {}; const f = texte && ms ? (j.format === "codex" ? "codex" : "livre") : ["livre", "codex", "vhs", "vinyle"].includes(ko) ? ko : "livre"; const im = `url(${(texte && ms && ms.fields.manuscrit.cover) || img})`; const relie = f === "livre" && j.reliure && j.reliure !== "aucune"; return <span className={`ob ob-${f}${relie ? " relie" : ""}`} style={{ "--im": im, "--rc": j.color || "#2f4a3a", "--ri": j.ink || "#e9dcc0" }}><span className="cv">{relie && <b>{c.title}</b>}</span>{f === "livre" && <span className="tr" />}{f === "vinyle" && <span className="dq" />}</span>; })()}</span>
+            <span className="of-vis v-obj" aria-hidden="true"><span className="of-b3 nx-ov-obj" style={{ "--rx": "-6deg", "--ry": "-26deg" }}><Box3D b={objet3d} cover={objCover} /></span></span>
             <span className="of-n">03 · FORGER</span><b>L'objet</b><small>{objet}</small>
             <em>Habiller <IoChevronForward /></em>
           </button>
           <button type="button" className="of-t" onClick={() => ouvre(ecranDe("world"))} data-testid="fiche-vitrine">
-            <span className="of-vis v-vitrine" aria-hidden="true"><span className={"rl-mini m-" + ws} style={{ "--a": c.accent || "var(--brand,#e2453a)", backgroundImage: c.bg_image ? `url(${c.bg_image})` : undefined }}><b>{c.title}</b><i /><i /><i /></span><em>{WORLD_STYLES[ws]}</em></span>
+            <span className="of-vis v-vitrine" aria-hidden="true"><span className="of-vt"><span className="of-vt-s" style={{ backgroundImage: `url(${c.bg_image || img})` }} /><span className="of-vt-h"><b>{c.title}</b><i /><i /></span><i className="of-cr tl" /><i className="of-cr br" /></span><em>{WORLD_STYLES[ws]}</em></span>
             <span className="of-n">04 · VITRINE</span><b>La vitrine</b><small>{monde}</small>
             <em>Régler <IoChevronForward /></em>
           </button>
@@ -244,21 +258,8 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       </div>}
 
       {/* le sous-menu du contenu : tes chapitres, et tu vas pile où tu veux */}
-      {chap && ms && (() => { const M = ms.fields.manuscrit; const sc = M.kind === "scenario"; const L = (M.plan || []).filter((x) => x.type === "chapter"); const etat = (nd) => { const p = nd.published; if (!p) return ["", "Brouillon"]; const prog = p.release_at && new Date(p.release_at) > new Date(); return [prog ? "prog" : "ok", prog ? "Programmé" : "En ligne"]; }; return (
-        <div className={"of-pan" + (sortant === "chap" ? " sort" : "")} role="dialog" aria-label="Le contenu" data-testid="fiche-chapitres">
-          <header className="of-top"><button type="button" className="of-ico" onClick={fermerChap} aria-label="Revenir à la page de l'œuvre" data-testid="chap-close"><IoClose size={20} /></button><b>Le contenu</b></header>
-          <div className="of-pan-c">
-            <p className="of-k">{sc ? "LE SCÉNARIO" : `${L.length} CHAPITRE${L.length > 1 ? "S" : ""}`} · DANS LE MANUSCRIT</p>
-            <p className="of-pan-dit">Touche un chapitre : il s'ouvre dans le Manuscrit, par-dessus cette page. « Retour » te ramène ici. Le Manuscrit enregistre tout seul ; pour que tes lecteurs voient un changement, tu le publies (« Publier » dans le Manuscrit).</p>
-            <ol className="of-chl">{L.map((nd, i) => { const [k, l] = etat(nd); return (
-              <li key={nd.id} style={{ "--i": i }}><button type="button" onClick={() => ecrire(nd.id)} data-testid={`chap-${i}`}><span className="n">{String(i + 1).padStart(2, "0")}</span><span className="t"><b>{nd.title || `Chapitre ${i + 1}`}</b><small className={k}>{l}{nd.published?.release_at && k === "prog" ? ` · ${new Date(nd.published.release_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}` : ""}</small></span><IoCreateOutline size={18} /></button></li>); })}</ol>
-            {!sc && <button type="button" className="of-chadd" onClick={nouveauChapitre} disabled={busy} data-testid="chap-nouveau">+ Écrire un nouveau chapitre</button>}
-            <div className="of-chlien">
-              <button type="button" onClick={() => ecrire()}><IoDocumentTextOutline /> Tout le manuscrit (plan, papier, musique, publier)</button>
-              <button type="button" onClick={() => { setChap(false); ouvre(ecranDe("content")); }}><IoImageOutline /> Les chapitres en ligne : titres, images, musique</button>
-            </div>
-          </div>
-        </div>); })()}
+      {chap && ms && <OeuvreChapitres c={c} ms={ms} items={items} at={atLike} sortant={sortant === "chap"} fermer={fermerChap} ecrire={(id) => ecrire(id)} nouveau={nouveauChapitre} busyNouveau={busy}
+        toutMs={() => ecrire()} versEnLigne={() => { setChap(false); ouvre(ecranDe("content")); }} sfx={sfx} change={async () => { await qc.invalidateQueries({ queryKey: ["atelier"] }); if (at?.refresh) await at.refresh(); await recharge(); }} />}
       {msOuvert && <Suspense fallback={null}><ManuscritEmbarque msId={msOuvert.id} ch={msOuvert.ch} hote={!at} onClose={() => { setMsOuvert(null); setChap(true); qc.invalidateQueries({ queryKey: ["atelier"] }); recharge(); }} /></Suspense>}
       {objetOuvert && ms && <Suspense fallback={null}><ObjetEmbarque msId={ms.id} onClose={() => { setObjetOuvert(false); qc.invalidateQueries({ queryKey: ["atelier"] }); }} /></Suspense>}
       {sub && <Suspense fallback={null}><EditorDialog objetLivre={texte && ms ? () => setObjetOuvert(true) : null} key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}

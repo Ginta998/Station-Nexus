@@ -13,7 +13,7 @@ import { THEMES as LOOKS, THEME_INFO as LOOK_INFO, lookFrom, WEB_FONTS, fontHref
 import { STRUCTURES, cleanHtml, fmtN, textToHtml, toBook, today, typewriter, uid, words } from "@/lib/manuscrit";
 import { createWriter, makeSound, typoFr } from "@/lib/ecriture";
 import { ambiance, AMBIANCES } from "@/lib/ambiance";
-import { uploadJournalImage, betaRead, betaPost, uploadAsset, listAssets, assetUrl, listAmbiences, ambienceUrl } from "@/lib/api";
+import { uploadJournalImage, betaRead, betaPost, uploadAsset, listAssets, assetUrl, listAmbiences, ambienceUrl, getCreationFull, updateCreation } from "@/lib/api";
 import { YtSearchBox } from "@/components/RichTextEditor";
 import { useMusiqueLecture } from "@/components/nexus/WorkReader";
 import { useCouche } from "@/lib/couches";
@@ -30,6 +30,8 @@ import Box3D from "@/components/nexus/Box3D";
 import "@/components/nexus/launch.css";
 import "@/components/atelier/manuscrit.css";
 import { urlIci } from "@/lib/station";
+// l'objet choisi dans l'atelier du livre, recopié sur la création de la Station (la même jaquette partout)
+export async function objetVersStation(cid, jaq) { const full = await getCreationFull(cid); return updateCreation(cid, { ...full, jaquette: { ...jaq } }, true); }
 
 // ============ MANUSCRIT — écrire un livre ============
 // Un manuscrit est un livre d'Alexandrie qu'on écrit : sa jaquette, sa reliure (ou un Codex), son papier.
@@ -391,7 +393,10 @@ export function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone
   const setKind = (k) => { set(k === "scenario" ? { kind: k, jaq: { ...SC_JAQ }, paper: { tone: "blanc" }, look: "", lines: "" } : { kind: k, jaq: { ...DEF_JAQ }, paper: {} }); setTab(k === "scenario" ? "sheet" : "objet"); setStep(1); };
   const save = async () => { if (busy) return; setBusy(true); const title = d.title.trim() || "Sans titre"; const jaq = jaqClean(d.jaq) || { format: "livre" }; const meta = { sub: d.sub.trim(), author: d.author.trim(), genre: d.genre, rating: d.rating, ratingTopics: d.rating === "tp" ? [] : d.ratingTopics, ratingBlur: d.rating === "18" && d.ratingBlur };
     try {
-      if (ms) { await store.saveMs({ ...ms, title, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, ...meta, jaq, look: d.look, paper: d.paper, lines: d.lines, cover: d.cover, ...(scr ? { script: d.script, sheet: d.sheet } : {}), print: { ...(ms.fields.manuscrit.print || {}), ...d.print } } } }); toast(scr ? "Page de titre enregistrée" : "Livre relié à neuf"); onDone && onDone(ms); }
+      if (ms) { await store.saveMs({ ...ms, title, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, ...meta, jaq, look: d.look, paper: d.paper, lines: d.lines, cover: d.cover, ...(scr ? { script: d.script, sheet: d.sheet } : {}), print: { ...(ms.fields.manuscrit.print || {}), ...d.print } } } }); toast(scr ? "Page de titre enregistrée" : "Livre relié à neuf");
+        // un seul objet : celui du Manuscrit devient celui que tes visiteurs voient (vitrine, étagère, lecture)
+        const cid = ms.fields.manuscrit.creation_id; if (cid && !store.demo) objetVersStation(cid, jaq).catch(() => toast.error("L'objet n'a pas pu être envoyé sur ta Station"));
+        onDone && onDone(ms); }
       else if (scr) { const m = await store.createMs({ title, goal: 0, daily: 0, jaq, look: "", paper: d.paper, lines: "", kind: "scenario", script: d.script, first: { chapter: title, scene: "Scénario", content: '<p class="sh"><br></p>' } }); const m2 = await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, sheet: d.sheet } } }); onDone && onDone(m2 || m); }
       else { const m = await store.createMs({ title, goal: Math.max(0, Math.min(2000000, Number(d.goal) || 0)), daily: 500, jaq, look: d.look, paper: d.paper, lines: d.lines }); await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, cover: d.cover || "", print: { ...DEF_PRINT, ...d.print } } } }); onDone && onDone(m); }
     } catch (_) { toast.error("Le manuscrit n'a pas pu être enregistré"); setBusy(false); } };
@@ -1065,12 +1070,29 @@ function PublishPanel({ ms, chs, store, saveMs, getMs, flush, words: nw, onRead,
     askPublish("msch-" + node.id, "chapter", { it: chItem(cur, ch, store.scenes), save, creation_id: CM.creation_id || "", rating: CM.rating ? { rating: CM.rating, topics: CM.ratingTopics || [], blur: !!CM.ratingBlur } : null });
   };
   const out = () => { saveMs({ out: Date.now() }); setAsk(false); toast("Ton livre est marqué comme terminé"); };
+  const [warn, setWarn] = useState(null); // { id, quoi: "maj" | "depub" }
+  // dépublier : le chapitre quitte la Station, son texte reste ici ; les numéros des suivants se recalent
+  const depub = async (c) => {
+    if (store.demo) { toast("Dans l'essai rien ne part."); return; }
+    const p = c.node.published; if (!p) return;
+    try { const full = await getCreationFull(p.creation_id); const units = full.chapters || []; const idx = units.findIndex((u) => u.id === p.chapter_id);
+      if (idx >= 0) await updateCreation(p.creation_id, { ...full, chapters: units.filter((_, i) => i !== idx) }, true);
+      const NM = getMs().fields.manuscrit;
+      const plan = normPlan(NM.plan).map((n) => { if (n.id === c.node.id) { const { published, ...r } = n; return r; } if (n.type === "chapter" && n.published && idx >= 0 && (n.published.index ?? 0) > idx) return { ...n, published: { ...n.published, index: n.published.index - 1 } }; return n; }); // eslint-disable-line no-unused-vars
+      await saveMs({ plan }); setWarn(null); toast("Chapitre retiré de ta Station : il reste ici");
+    } catch (_) { toast.error("Le chapitre n'a pas pu être retiré"); }
+  };
   return (
     <>
       <p className="msx-m">Publie ton histoire chapitre après chapitre, pendant que tu l'écris. Chaque chapitre part par la fenêtre « Publier » de l'Atelier : la même partout, avec la sortie programmée et l'accès anticipé de tes soutiens.</p>
-      {chs.map((c, i) => { const [k, lab] = chState(c.node); return (
+      {chs.map((c, i) => { const [k, lab] = chState(c.node); const corr = c.node.published?.corrige_en_ligne; const w = warn?.id === c.node.id ? warn.quoi : null; return (
         <div key={c.node.id} className="msx-pubrow"><b>{i + 1}. {c.node.title}</b>
-          <div className="msx-pubact"><em className={"msx-st " + k}>{lab}</em><button className={c.node.published ? "ax-ghost" : "msx-pri"} onClick={() => send(c)} data-testid={`ms-pub-${i}`}><IoCloudUploadOutline size={14} /> {c.node.published ? "Mettre à jour" : "Publier"}</button></div>
+          {corr && <p className="msx-corr">Corrigé dans le livre le {new Date(corr.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} : une partie n'a pas trouvé sa scène. Reprends-la ici avant de mettre à jour.</p>}
+          <div className="msx-pubact"><em className={"msx-st " + k}>{lab}</em>
+            {c.node.published && <button className="ax-ghost" onClick={() => setWarn(w === "depub" ? null : { id: c.node.id, quoi: "depub" })} data-testid={`ms-depub-${i}`}>Dépublier</button>}
+            <button className={c.node.published ? "ax-ghost" : "msx-pri"} onClick={() => (corr ? setWarn({ id: c.node.id, quoi: "maj" }) : send(c))} data-testid={`ms-pub-${i}`}><IoCloudUploadOutline size={14} /> {c.node.published ? "Mettre à jour" : "Publier"}</button></div>
+          {w === "maj" && <div className="msx-confirm"><p>Mettre à jour remplacera la correction faite dans le livre.</p><details className="msx-corr-v"><summary>Voir la version corrigée</summary><div dangerouslySetInnerHTML={{ __html: corr.html }} /></details><div className="msx-rowb"><button className="ax-ghost" onClick={() => setWarn(null)}>Attendre</button><button className="msx-pri" onClick={() => { setWarn(null); send(c); }}>Remplacer quand même</button></div></div>}
+          {w === "depub" && <div className="msx-confirm"><p>Il quitte ta Station (avec son image et sa musique de lecture). Son texte reste ici.</p><div className="msx-rowb"><button className="ax-ghost" onClick={() => setWarn(null)}>Garder en ligne</button><button className="msx-pri" onClick={() => depub(c)} data-testid={`ms-depub-ok-${i}`}>Dépublier</button></div></div>}
         </div>); })}
       <Lab>POUR QUI ? {M.rating ? <RatingBadge r={M.rating} /> : null}</Lab>
       <p className="msx-m">La classification du livre. Elle est reprise par la création de ta Station à la première publication.</p>

@@ -103,6 +103,8 @@ export default function AtelierApp({ onLeave }) {
   const atPack = useAtelierIconPack();
   // une page demandée depuis ailleurs (ex. Sayuri, dans les Paramètres : « ta page Sécurité »)
   const [view, setView] = useState(() => { if (window.__NX_ESSAI && ESSAI_PAGES[window.__NX_ESSAI]) return { name: ESSAI_PAGES[window.__NX_ESSAI] };
+    // un rechargement pendant que la page d'une œuvre était ouverte dans l'Atelier : on la rouvre, au même écran
+    try { const r = JSON.parse(sessionStorage.getItem("nx-fiche") || "null"); if (r?.at && r.cid) { sessionStorage.removeItem("nx-fiche"); sessionStorage.setItem("nx-fiche-reprise", JSON.stringify(r)); return { name: "creations", fiche: r.cid }; } } catch (_) { /* rien */ }
     try { const v = sessionStorage.getItem("nx-at-view"); const ms = sessionStorage.getItem("nx-at-ms"); if (v) return ms && v === "manuscrit" ? { name: v, id: ms } : { name: v }; } catch (_) { /* rien */ } return { name: "home" }; });
   // un artefact mis en maintenance (ou indisponible) par l'admin, dans le Nexus Shop : sa page montre Rei et le mot de l'admin, rien d'autre
   const etatsArt = useEtatArtefacts(); const pauseP = (PAGES[view.name]?.module && etatsArt[PAGES[view.name].module]) || null; const vn = pauseP ? "@pause" : view.name;
@@ -261,7 +263,7 @@ export default function AtelierApp({ onLeave }) {
           {vn === "universes" && <UniversesHub {...ctx} />}
           {vn === "templates" && <TemplatesPage {...ctx} />}
           {vn === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
-          {(vn === "oeuvre" || vn === "creations") && <CreationsHome {...ctx} rap={view.rap} ouvre={view.ouvre || (vn === "oeuvre" ? view.id : "")} sec={view.sec || ({ creer: "content", publier: "publish", forger: "objet", vitrine: "id" })[view.tab] || ""} />}
+          {(vn === "oeuvre" || vn === "creations") && <CreationsHome {...ctx} rap={view.rap} fiche={view.fiche || ""} ouvre={view.ouvre || (vn === "oeuvre" ? view.id : "")} sec={view.sec || ({ creer: "content", publier: "publish", forger: "objet", vitrine: "id" })[view.tab] || ""} />}
           {vn === "rapatriement" && <Rapatriement {...ctx} />}
           {vn === "nouvelle" && <NouvelleCreation {...ctx} />}
           {vn === "inbox" && (

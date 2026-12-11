@@ -8,9 +8,9 @@ import { DEF_SCRIPT, DEF_SHEET } from "@/components/atelier/Manuscrit";
 export const manuscritDe = (items, cid) => (items || []).find((i) => i.kind === "document" && i.fields?.manuscrit && i.fields.manuscrit.creation_id === cid && !i.fields.manuscrit.vgroup) || (items || []).find((i) => i.kind === "document" && i.fields?.manuscrit?.creation_id === cid);
 
 // créer le manuscrit d'une œuvre ; chapters : [{ title, content, published }] pour reprendre des chapitres déjà écrits
-export async function creerManuscrit(at, { title, universe_id = null, kind = "livre", creation_id = "", chapters = null }) {
+export async function creerManuscrit(at, { title, universe_id = null, kind = "livre", creation_id = "", chapters = null, jaq = null }) {
   const scr = kind === "scenario";
-  const ms = await at.createItem({ kind: "document", title, universe_id, fields: { manuscrit: { v: 2, kind: scr ? "scenario" : "livre", ...(scr ? { script: { ...DEF_SCRIPT }, sheet: { ...DEF_SHEET } } : {}), plan: [], goal: 0, daily: scr ? 0 : 500, stats: {}, hue: Math.floor(Math.random() * 360), jaq: null, look: "", paper: "", lines: "", creation_id } } });
+  const ms = await at.createItem({ kind: "document", title, universe_id, fields: { manuscrit: { v: 2, kind: scr ? "scenario" : "livre", ...(scr ? { script: { ...DEF_SCRIPT }, sheet: { ...DEF_SHEET } } : {}), plan: [], goal: 0, daily: scr ? 0 : 500, stats: {}, hue: Math.floor(Math.random() * 360), jaq: jaq || null, look: "", paper: "", lines: "", creation_id } } });
   const plan = [];
   const list = chapters && chapters.length ? chapters : [{ title: scr ? title : "Chapitre 1", content: scr ? '<p class="sh"><br></p>' : "<p></p>" }];
   for (const ch of list) {
@@ -36,6 +36,6 @@ export async function manuscritDepuisStation(at, c, universe_id = null) {
   const full = await getCreationFull(c.id);
   const chs = full.launch_type === "chapters" ? (full.chapters || []).map((ch, i) => { const { html, link } = linkFromChapter(ch, c.id, i); return { title: ch.title || `Chapitre ${i + 1}`, content: html || "<p></p>", published: { ...link, release_at: ch.release_at || "" } }; }) : [];
   const scr = /sc[ée]nario/i.test(`${full.launch_label || ""} ${full.unit_label || ""}`);
-  return creerManuscrit(at, { title: c.title, universe_id, kind: scr ? "scenario" : "livre", creation_id: c.id, chapters: chs.length ? chs : null });
+  return creerManuscrit(at, { title: c.title, universe_id, kind: scr ? "scenario" : "livre", creation_id: c.id, chapters: chs.length ? chs : null, jaq: !scr && full.jaquette && (!full.jaquette.format || ["livre", "codex"].includes(full.jaquette.format)) ? { ...full.jaquette } : null });
 }
 

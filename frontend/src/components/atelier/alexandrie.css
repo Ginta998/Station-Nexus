@@ -916,9 +916,11 @@ button.ax-pd-file{background:none}
 .ax-fig-bad .ax-fig-miss{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:140px;padding:16px;border:1px dashed color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;font-size:11px;letter-spacing:.1em;cursor:pointer}
 .ax-fig-bad .ax-fig-miss small{opacity:.55;letter-spacing:0;font-size:10px;word-break:break-all}
 /* Corriger dans le livre : le texte se modifie sur place ; une petite barre d'outils au-dessus du pied de page */
-.ax-flow.ax-fixing [contenteditable="true"]{outline:1px dashed color-mix(in srgb,var(--brand,#c9a24a) 45%,transparent);outline-offset:3px;border-radius:3px;cursor:text;transition:outline-color .2s,background-color .2s}
-.ax-flow.ax-fixing [contenteditable="true"]:hover{background:color-mix(in srgb,var(--brand,#c9a24a) 6%,transparent)}
-.ax-flow.ax-fixing [contenteditable="true"]:focus{outline:2px solid color-mix(in srgb,var(--brand,#c9a24a) 80%,transparent);background:color-mix(in srgb,var(--brand,#c9a24a) 8%,transparent)}
+/* Modifier dans le livre : une page continue, aucun cadre par paragraphe ; seul le curseur et un liseré discret disent qu'on écrit */
+.ax-flow.ax-fixing section.ax-ch[contenteditable="true"]{outline:none;cursor:text;caret-color:var(--of-acc,#e2453a)}
+.ax-flow.ax-fixing section.ax-ch [contenteditable="false"]{cursor:default;user-select:none;-webkit-user-select:none;opacity:.85}
+.ax-flow.ax-fixing section.ax-ch::selection,.ax-flow.ax-fixing section.ax-ch *::selection{background:color-mix(in srgb,#e2453a 22%,transparent)}
+.ax-flow.ax-fixing{box-shadow:inset 0 0 0 1px color-mix(in srgb,#e2453a 35%,transparent)}
 .ax-flow.ax-fixing{user-select:text;-webkit-user-select:text;cursor:auto}
 .ax-fixbar{position:relative;z-index:6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 auto 6px;padding:7px 10px;width:min(760px,calc(100% - 24px));border-radius:12px;background:rgba(20,16,12,.92);color:#f4ecdb;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(8px)}
 .ax-fixbar .ax-fix-h{font-size:9.5px;letter-spacing:.2em;opacity:.65;margin-right:4px}
@@ -1221,3 +1223,10 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .ax-plus.open .ax-rb:disabled{opacity:.4}
 .ax-rb-fix{background:var(--brand,#e2453a)!important;color:#fff!important;border-color:transparent!important}
 .ax-rb-fix svg,.ax-rb-fix span{color:#fff!important}
+/* barre « Modifier » : look Nexus (coins coupés, rouge Nexus), quelle que soit l'ambiance du livre */
+.ax-fixbar{border-radius:0;background:#0f0f11;border-top:1px solid rgba(241,235,224,.12);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);font-family:"JetBrains Mono",ui-monospace,monospace}
+.ax-fixbar .ax-fix-h{color:#e2453a;opacity:1}
+.ax-fixbar button{border-radius:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);background:#1a1a1d;border-color:rgba(241,235,224,.14);color:#f1ebe0}
+.ax-fixbar .ax-fix-ok{background:#e2453a;color:#fff;font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em}
+.ax-fixbar .ax-fix-no{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+@media (max-width:520px){.ax-fixbar{flex-wrap:nowrap;gap:5px;padding:7px 8px}.ax-fixbar .ax-fix-h{display:none}.ax-fixbar button{min-width:34px;height:36px;padding:0 8px}.ax-fixbar .ax-fix-no{padding:0 8px;font-size:11px}.ax-fixbar .ax-fix-ok{padding:0 12px;font-size:12px}}

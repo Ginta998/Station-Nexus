@@ -133,11 +133,13 @@ export function Rapatriement({ at, go }) {
   );
 }
 
-export function CreationsHome({ at, go, rap, ouvre, sec }) {
+export function CreationsHome({ at, go, rap, ouvre, sec, fiche = "" }) {
   const { creations, manque, pret } = useRapatriement(at);
   const [ouvrir, editeur] = useOuvrirOeuvre(at, go);
   const fait = useRef("");
   useEffect(() => { if (ouvre && fait.current !== ouvre && at.items.length) { fait.current = ouvre; ouvrir(at.items.find((i) => i.id === ouvre), sec); } }, [ouvre, at.items.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // reprise après rechargement : la page de l'œuvre qui était ouverte
+  useEffect(() => { if (!fiche || fait.current === "c:" + fiche || !at.items.length) return; const o = at.items.find((i) => isOeuvre(i) && i.fields?.creation_id === fiche); if (o) { fait.current = "c:" + fiche; ouvrir(o); } }, [fiche, at.items.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const [filtre, setFiltre] = useState("tout");
   const [bandeau, setBandeau] = useState(!!rap);
   const deja = (() => { try { return localStorage.getItem(RAP_KEY) === "1"; } catch (_) { return true; } })();
@@ -151,6 +153,8 @@ export function CreationsHome({ at, go, rap, ouvre, sec }) {
       <button className="ow-nouv" onClick={() => go({ name: "nouvelle" })} data-testid="creations-nouvelle"><b>+</b> NOUVELLE CRÉATION</button>
       {bandeau && <div className="ow-bandeau"><div><b>Tes créations sont rapatriées</b>Elles viennent de ta Station. Tu les gères ici, de A à Z.</div><button onClick={() => setBandeau(false)}>OK</button></div>}
       {pret && manque.length > 0 && deja && <div className="ow-bandeau"><div><b>{manque.length} création{manque.length > 1 ? "s" : ""} de ta Station {manque.length > 1 ? "ne sont" : "n'est"} pas encore ici</b>Faites ailleurs, ou avant le rapatriement.</div><button onClick={() => go({ name: "rapatriement" })}>Les ramener</button></div>}
+      {(() => { const en = oeuvres.map(cOf).filter(surStation); const nch = en.reduce((t, c) => t + unitsOf(c).filter((u) => !u.release_at || new Date(u.release_at) <= new Date()).length, 0); const prog = en.reduce((t, c) => t + unitsOf(c).filter((u) => u.release_at && new Date(u.release_at) > new Date()).length, 0); const br = oeuvres.length - en.length;
+        return <button className="ow-enligne" onClick={() => go({ name: "publish" })} data-testid="creations-en-ligne"><span className="mono">// CE QUI EST EN LIGNE</span><span className="ow-el-n"><b><i className="on" />{en.length}</b> œuvre{en.length > 1 ? "s" : ""} · <b>{nch}</b> chapitre{nch > 1 ? "s" : ""} ou épisode{nch > 1 ? "s" : ""}{prog ? <> · <b>{prog}</b> programmé{prog > 1 ? "s" : ""}</> : null}{br ? <> · <b><i />{br}</b> en brouillon</> : null}</span><em>Tout voir ›</em></button>; })()}
       <div className="ow-filtres" role="tablist">{[["tout", "Tout"], ["cours", "En cours"], ["ligne", "Sur la Station"]].map(([k, l]) => <button key={k} role="tab" aria-selected={filtre === k} className={filtre === k ? "on" : ""} onClick={() => setFiltre(k)}>{l}</button>)}</div>
       <div className="ow-grille">
         {vues.map((o) => { const c = cOf(o); const n = unitsOf(c).length; return (
@@ -178,7 +182,7 @@ export function NouvelleCreation({ at, go }) {
   const qc = useQueryClient();
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const [e, setE] = useState(0);
-  const [W, setW] = useState({ type: "", start: "", liens: "", docs: [], univers: "", nouvU: "", titre: "", phrase: "", poster: "" });
+  const [W, setW] = useState({ type: "", start: "", liens: "", docs: [], univers: "", nouvU: "", titre: "", phrase: "", poster: "", visible: "brouillon" });
   const [busy, setBusy] = useState(false);
   const [cherche, setCherche] = useState(false);
   const file = useRef(null);
@@ -203,7 +207,7 @@ export function NouvelleCreation({ at, go }) {
       else if (W.univers !== "-") u = at.universes.find((x) => x.id === W.univers) || null;
       const cat = (cats.find((c) => ty.cat.test(c.key) || ty.cat.test(c.label || "")) || cats[0] || { key: "livres" }).key;
       const liens = W.liens.split(/\s+/).map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
-      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || "", poster: W.poster || "", univers: u?.name || "", brouillon: true,
+      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || "", poster: W.poster || "", univers: u?.name || "", brouillon: W.visible !== "maintenant",
         sens_lecture: ty.planches ? "rtl" : "", episodes: ty.k === "serie" ? liens.map((url, i) => ({ title: `Épisode ${i + 1}`, description: "", url, image: "" })) : [],
         film_url: ty.k === "film" ? liens[0] || "" : "", chapters: [], tracks: [] };
       const c = await createCreation(p);
@@ -211,7 +215,7 @@ export function NouvelleCreation({ at, go }) {
         fields: { oeuvre: true, format: ty.fmt, status: "en cours", color: u?.color || "#e2453a", kanji: "", desc: p.tagline, playlist: "", creation_id: c.id } });
       for (const id of W.docs) { const d = at.items.find((x) => x.id === id); if (d) await at.saveItem({ ...d, universe_id: d.universe_id || u?.id || null, fields: { ...d.fields, oeuvre_id: o.id } }); }
       qc.invalidateQueries({ queryKey: ["creations"] });
-      toast.success(`« ${p.title} » est dans ton Atelier`);
+      toast.success(p.brouillon ? `« ${p.title} » est dans ton Atelier · en brouillon, toi seul la vois` : `« ${p.title} » est dans ton Atelier et sur ta Station`);
       if (ty.texte) { // une œuvre écrite naît avec son manuscrit, déjà lié : on écrit tout de suite
         const m = await creerManuscrit(at, { title: p.title, universe_id: u?.id || null, kind: ty.k === "scenario" ? "scenario" : "livre", creation_id: c.id });
         go({ name: "manuscrit", id: m.id });
@@ -254,6 +258,8 @@ export function NouvelleCreation({ at, go }) {
           <p className="ow-k mono">L'AFFICHE · TU PEUX LA CHANGER PLUS TARD</p>
           <div className="ow-affs"><button onClick={() => file.current?.click()}><IoCloudUploadOutline /> Envoyer une image</button><button onClick={() => setCherche(true)}><IoSearch /> Chercher une image</button>{W.poster && <button onClick={() => set("poster", "")}>Retirer</button>}</div>
           <input ref={file} type="file" accept="image/*" hidden onChange={(ev) => envoie(ev.target.files?.[0])} />
+          <p className="ow-k mono">SUR TA STATION</p>
+          <div className="ow-vis" role="radiogroup" aria-label="Sur ta Station">{[["brouillon", "Garder en brouillon", "Toi seul la vois. Tu la mets en ligne quand elle est prête."], ["maintenant", "Publier maintenant", ty?.texte ? "Sa fiche apparaît tout de suite ; chaque chapitre se publie ensuite, un par un." : "Elle apparaît tout de suite sur ta Station."]].map(([k, l, d]) => <button key={k} role="radio" aria-checked={W.visible === k} className={"ow-start" + (W.visible === k ? " on" : "")} onClick={() => set("visible", k)} data-testid={`nouvelle-vis-${k}`}><i className={"ow-vled " + k} /><span><b>{l}</b><small>{d}</small></span></button>)}</div>
         </>}
       </div>
       <div className="ow-pied">

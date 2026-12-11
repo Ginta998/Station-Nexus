@@ -3,7 +3,7 @@ import { LICENSES, DEFAULT_LICENSE } from "@/lib/licenses";
 import { RatingFields } from "@/components/Classement";
 import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
-import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline, IoDiscOutline } from "react-icons/io5";
+import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline, IoDiscOutline, IoGlobeOutline, IoPricetagOutline, IoStarOutline, IoKeyOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry, getMembershipPlan } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
@@ -22,6 +22,8 @@ import { labPrompt } from "@/components/atelier/LabDialog";
 import { useWorldThemes, deleteWorldTheme } from "@/lib/worldThemes";
 import WorldThemeLab from "@/components/nexus/WorldThemeLab";
 import "@/components/editor.css";
+import Box3D from "@/components/nexus/Box3D";
+import "@/components/nexus/launch.css";
 // la lecture : livre ou Codex (les anciens choix « VHS » se lisent en Codex, « vinyle » en livre)
 const readerSeg = (v) => (v === "vhs" ? "codex" : v === "vinyle" ? "livre" : v || "");
 
@@ -117,7 +119,13 @@ const Toggle = ({ on, onChange, children, testid }) => (
 );
 // L'accès à l'œuvre : libre, à l'achat, avec l'abonnement (palier minimum), ou les deux ; et ce que voit celui qui n'y a pas accès
 const UNITE = { chapters: ["chapitre", "chapitres"], episodes: ["épisode", "épisodes"], album: ["titre", "titres"] };
-function AccesFields({ form, set }) {
+
+// La sortie, en trois grands choix qu'on voit d'un coup d'œil : QUAND (sortie ou bientôt), OÙ EN EST L'HISTOIRE, QUI PEUT L'OUVRIR.
+// Le reste (lien d'achat, place dans le rayon) est replié en bas.
+const QUAND = [["", "Disponible", "Elle est sortie : on peut l'ouvrir", IoCheckmark], ["bientot", "Bientôt", "Elle s'annonce : une date, un compte à rebours", IoTimeOutline]];
+const AVANCE = [["", "—"], ["en_cours", "En cours"], ["a_venir", "À venir"], ["termine", "Terminée"]];
+const QUI = [["libre", "Tout le monde", "Gratuit, ouvert à tous", IoGlobeOutline], ["achat", "À l'achat", "Un prix, une fois", IoPricetagOutline], ["abonnement", "Abonnés", "Tes soutiens", IoStarOutline], ["les_deux", "Achat ou abonnement", "Les deux portes", IoKeyOutline]];
+function SortieFields({ form, set }) {
   const { data: plan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan, staleTime: 60000 });
   const tiers = plan?.tiers || [];
   const a = form.acces || (form.is_paid ? "les_deux" : "libre");
@@ -125,23 +133,46 @@ function AccesFields({ form, set }) {
   const vend = a === "achat" || a === "les_deux"; const abo = a === "abonnement" || a === "les_deux";
   const u = UNITE[form.launch_type]; const n = form.free_chapters || 0;
   const palier = tiers.find((t) => t.id === form.acces_palier);
-  const qui = [vend && `après achat (${Number(form.price_eur || 0).toFixed(2).replace(".", ",")} €)`, abo && (palier ? `avec l'abonnement ${palier.name} ou plus` : "avec n'importe quel abonnement")].filter(Boolean).join(", ou ");
+  const prix = Number(form.price_eur || 0).toFixed(2).replace(".", ",") + " €";
+  const quand = form.coming_soon ? "bientot" : "";
+  const recap = [form.coming_soon ? `Bientôt${form.release_month ? " · " + form.release_month + " " + (form.release_year || "") : ""}` : "Disponible",
+    a === "libre" ? "Gratuit" : a === "achat" ? prix : a === "abonnement" ? (palier ? `Abonnés ${palier.name}+` : "Abonnés") : `${prix} ou abonnement`,
+    AVANCE.find(([k]) => k === (form.status || ""))?.[1]].filter((x) => x && x !== "—");
+  const [plus, setPlus] = useState(false);
   return (
-    <div className="rl-box" data-testid="editor-acces">
-      <Field label="Qui peut ouvrir l'œuvre" wide><Seg value={a} onChange={pick} options={[["libre", "Tout le monde"], ["achat", "À l'achat"], ["abonnement", "Abonnés"], ["les_deux", "Achat ou abonnement"]]} testid="editor-acces-mode" /></Field>
-      {a !== "libre" && (<>
-        <div className="rl-row">
-          {vend && <Field label="Prix (€)"><input className="rl-in mono" type="number" min="0" step="0.5" data-testid="editor-price" value={form.price_eur} onChange={(e) => set("price_eur", Number(e.target.value))} /></Field>}
-          {abo && <Field label="À partir du palier"><select className="rl-in" value={form.acces_palier || ""} onChange={(e) => set("acces_palier", e.target.value)} data-testid="editor-acces-palier">
-            <option value="">Tout abonné</option>{tiers.map((t) => <option key={t.id} value={t.id}>{t.name} · {t.price_eur} €/mois</option>)}</select></Field>}
-          {u && <Field label={`${u[1][0].toUpperCase() + u[1].slice(1)} offerts`} hint={`Les ${u[1]} du début, ouverts à tous.`}><input className="rl-in mono" type="number" min="0" step="1" data-testid="editor-free-chapters" value={form.free_chapters} onChange={(e) => set("free_chapters", Number(e.target.value))} /></Field>}
+    <div className="rls" data-testid="editor-acces">
+      <div className="rls-recap" aria-live="polite"><i className={"rls-led" + (form.coming_soon ? " b" : "")} /><span>{recap.join(" · ")}</span></div>
+
+      <p className="rls-k">// 01 · QUAND</p>
+      <div className="rls-tuiles deux">{QUAND.map(([k, t, d, I]) => <button type="button" key={k || "dispo"} className={"rls-t" + (quand === k ? " on" : "")} onClick={() => set("coming_soon", k === "bientot")} aria-pressed={quand === k} data-testid={k ? "editor-coming-soon" : "editor-dispo"}><I size={22} /><b>{t}</b><small>{d}</small></button>)}</div>
+      {form.coming_soon && <div className="rls-row" data-testid="editor-release-section">
+        <label><span>MOIS</span><select data-testid="editor-release-month" value={form.release_month || ""} onChange={(e) => set("release_month", e.target.value)}><option value="">—</option>{MONTHS.map((m) => <option key={m} value={m}>{m}</option>)}</select></label>
+        <label><span>ANNÉE</span><input type="number" min="2024" max="2100" placeholder="2027" data-testid="editor-release-year" value={form.release_year || ""} onChange={(e) => set("release_year", e.target.value)} /></label>
+      </div>}
+
+      <p className="rls-k">// 02 · OÙ EN EST L'HISTOIRE</p>
+      <div className="rls-piste" role="radiogroup" aria-label="Où en est l'histoire" data-testid="editor-status">
+        {AVANCE.map(([k, l], i) => { const on = (form.status || "") === k; const idx = AVANCE.findIndex(([kk]) => kk === (form.status || "")); return <button type="button" role="radio" aria-checked={on} key={k || "aucun"} className={"rls-p" + (on ? " on" : "") + (i <= idx && idx > 0 && i > 0 ? " passe" : "")} onClick={() => set("status", k)} data-testid={`editor-status-${k || "aucun"}`}><i /><span>{l === "—" ? "Rien" : l}</span></button>; })}
+      </div>
+
+      <p className="rls-k">// 03 · QUI PEUT L'OUVRIR</p>
+      <div className="rls-tuiles" data-testid="editor-acces-mode">{QUI.map(([k, t, d, I]) => <button type="button" key={k} className={"rls-t" + (a === k ? " on" : "")} onClick={() => pick(k)} aria-pressed={a === k} data-testid={`editor-acces-mode-${k}`}><I size={22} /><b>{t}</b><small>{k === "achat" && vend ? prix : k === "abonnement" && abo && palier ? `${palier.name} et plus` : d}</small></button>)}</div>
+      {a !== "libre" && <div className="rls-detail">
+        <div className="rls-row">
+          {vend && <label><span>PRIX</span><div className="rls-eur"><input type="number" min="0" step="0.5" data-testid="editor-price" value={form.price_eur} onChange={(e) => set("price_eur", Number(e.target.value))} /><em>€</em></div></label>}
+          {abo && <label><span>À PARTIR DU PALIER</span><select value={form.acces_palier || ""} onChange={(e) => set("acces_palier", e.target.value)} data-testid="editor-acces-palier"><option value="">Tout abonné</option>{tiers.map((t) => <option key={t.id} value={t.id}>{t.name} · {t.price_eur} €/mois</option>)}</select></label>}
+          {u && <label><span>{u[1].toUpperCase()} OFFERTS</span><input type="number" min="0" step="1" data-testid="editor-free-chapters" value={form.free_chapters} onChange={(e) => set("free_chapters", Number(e.target.value))} /></label>}
         </div>
-        <Field label="Ce que voit celui qui n'a pas encore accès" wide><Seg value={form.fiche || "ouverte"} onChange={(v) => set("fiche", v)} options={[["ouverte", "Fiche ouverte"], ["fermee", "Fiche fermée"]]} testid="editor-fiche" /></Field>
-        <p className="rl-hint">{form.fiche === "fermee"
-          ? `Fiche fermée : on voit la présentation, la bande-annonce${n && u ? ` et les ${n} premiers ${u[1]}` : ""}. Le reste n'apparaît qu'une fois l'œuvre ouverte, ${qui}.`
-          : `Fiche ouverte : on voit tout l'intérieur, verrouillé${form.launch_type === "album" ? " (chaque titre s'écoute en extrait)" : ""}${n && u ? `, et les ${n} premiers ${u[1]} sont offerts` : ""}. Tout s'ouvre ${qui}.`}</p>
-        <Toggle on={!!form.filigrane_visible} onChange={(v) => set("filigrane_visible", v)} testid="editor-filigrane">Filigrane visible pendant la lecture (le pseudo du lecteur, très discret) : une capture d'écran dit d'où elle vient</Toggle>
-      </>)}
+        <p className="rls-k petit">CE QUE VOIT CELUI QUI N'A PAS ENCORE ACCÈS</p>
+        <div className="rls-tuiles deux mini" data-testid="editor-fiche">{[["ouverte", "Fiche ouverte", `Tout l'intérieur, verrouillé${n && u ? ` · ${n} ${u[1]} offerts` : ""}`], ["fermee", "Fiche fermée", "La présentation et la bande-annonce seulement"]].map(([k, t, d]) => <button type="button" key={k} className={"rls-t" + ((form.fiche || "ouverte") === k ? " on" : "")} onClick={() => set("fiche", k)} aria-pressed={(form.fiche || "ouverte") === k}><b>{t}</b><small>{d}</small></button>)}</div>
+        <Toggle on={!!form.filigrane_visible} onChange={(v) => set("filigrane_visible", v)} testid="editor-filigrane">Filigrane discret pendant la lecture (le pseudo du lecteur) : une capture dit d'où elle vient</Toggle>
+      </div>}
+
+      <button type="button" className={"rls-plus" + (plus ? " on" : "")} onClick={() => setPlus((v) => !v)} aria-expanded={plus}><span>// EN PLUS</span><small>lien d'achat externe · place dans le rayon</small><IoChevronDown /></button>
+      {plus && <div className="rls-row">
+        <label><span>LIEN D'ACHAT EXTERNE</span><input data-testid="editor-buy-url" value={form.buy_url} onChange={(e) => set("buy_url", e.target.value)} placeholder="https://… (boutique, éditeur)" /></label>
+        <label className="court"><span>PLACE DANS LE RAYON</span><input type="number" data-testid="editor-order" value={form.order} onChange={(e) => set("order", e.target.value)} /><small>1 = tout en haut</small></label>
+      </div>}
     </div>
   );
 }
@@ -754,7 +785,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       // une œuvre écrite : son objet (reliure, couverture, papier, codex) a un seul maître, le Manuscrit ; on l'ouvre d'ici, sans détour
       if (objetLivre) return (
         <div className="rl-objet-livre" data-testid="editor-objet-livre">
-          <p className="rl-sub"><b>L'objet de ce livre</b><span>Sa reliure, sa couverture, son papier ou ses pages de verre (codex). Ils voyagent avec le texte : ce que tu choisis ici, tes lecteurs le tiennent.</span></p>
+          <button type="button" className="rl-ol-stage" onClick={objetLivre} aria-label="Habiller le livre"><span className="nx-ov-obj rl-ol-obj" style={{ "--rx": "-8deg", "--ry": "-28deg" }}><Box3D b={{ id: "ol-" + (form.id || "n"), title: form.title || "Sans titre", sub: form.tagline || "", format: form.jaquette?.format === "codex" ? "codex" : "livre", spine: form.jaquette && Object.keys(form.jaquette).length ? form.jaquette : { format: "livre", reliure: "toile", color: "#2f4a3a", ink: "#e9dcc0", embl: "lettre" }, house: (form.univers || "STATION NEXUS").toUpperCase(), cote: "SN", emblem: form.kanji }} cover={cover} /></span></button>
+          <p className="rl-sub"><b>L'objet de ce livre</b><span>Celui que tes visiteurs voient sur ta Station. Sa reliure, sa couverture, son papier ou ses pages de verre (codex) se choisissent dans l'atelier du livre.</span></p>
           <button type="button" className="rl-btn go rl-wide" onClick={objetLivre} data-testid="editor-objet-livre-go">Habiller le livre</button>
         </div>
       );
@@ -817,23 +849,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       </>
     ),
     journal: isEdit ? <JournalOeuvre c={form} /> : <p className="rl-hint">Le journal de bord s'ouvre une fois l'œuvre enregistrée.</p>,
-    publish: (
-      <>
-        <Field label="Statut"><Seg value={form.status || ""} onChange={(v) => set("status", v)} options={[["", "Aucun"], ["en_cours", "En cours"], ["a_venir", "À venir"], ["termine", "Terminé"]]} testid="editor-status" /></Field>
-        <Toggle on={form.coming_soon} onChange={(v) => set("coming_soon", v)} testid="editor-coming-soon">Pas encore sortie (prochaine sortie, date)</Toggle>
-        {form.coming_soon && (
-          <div className="rl-row" data-testid="editor-release-section">
-            <Field label="Mois"><select className="rl-in" data-testid="editor-release-month" value={form.release_month || ""} onChange={(e) => set("release_month", e.target.value)}><option value="">—</option>{MONTHS.map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
-            <Field label="Année"><input className="rl-in mono" type="number" min="2024" max="2100" placeholder="2027" data-testid="editor-release-year" value={form.release_year || ""} onChange={(e) => set("release_year", e.target.value)} /></Field>
-          </div>
-        )}
-        <AccesFields form={form} set={set} />
-        <div className="rl-row">
-          <Field label="Lien d'achat externe" hint="Optionnel : boutique, éditeur…"><input className="rl-in" data-testid="editor-buy-url" value={form.buy_url} onChange={(e) => set("buy_url", e.target.value)} placeholder="https://…" /></Field>
-          <Field label="Ordre" hint="Plus petit = plus haut dans le rayon."><input className="rl-in mono" type="number" data-testid="editor-order" value={form.order} onChange={(e) => set("order", e.target.value)} /></Field>
-        </div>
-      </>
-    ),
+    publish: <SortieFields form={form} set={set} />,
   };
 
   return (
