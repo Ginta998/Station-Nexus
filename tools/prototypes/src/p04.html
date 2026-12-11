@@ -229,12 +229,12 @@
 .lv-wfoot .lv-btn{flex:1;justify-content:center}
 /* le mode édition */
 #lv-at{bottom:var(--dockl,170px)}
-#lv-dock .lb-tabs{padding:0 max(10px,env(safe-area-inset-left,0px));overflow:visible}
+#lv-dock .lb-tabs{padding:0 max(10px,env(safe-area-inset-left,0px));overflow:visible;flex-direction:column;align-items:stretch}
 #lv-dock .lb-pan{padding-top:4px;padding-bottom:8px}
 .lv-scene{position:absolute;inset:0;display:grid;place-items:center;padding:10px}
 .lv-feuille{position:relative;box-shadow:0 14px 40px rgba(0,0,0,.6)}
 .lv-feuille>.page{position:absolute;inset:0}
-.lv-num{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55)}
+.lv-num{display:none;position:absolute;left:0;right:0;bottom:2px;text-align:center;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55)}
 .lv-aidef{position:absolute;z-index:5;left:50%;top:10px;transform:translateX(-50%);max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0b0b0f;font:600 13px/1.4 "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
 .lv-aidef.on{opacity:1}
 .lv-dock{position:absolute;z-index:24;left:0;right:0;bottom:0;height:var(--dockl,170px);background:rgba(8,8,10,.97);border-top:1px solid rgba(255,255,255,.1);display:none;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -247,7 +247,16 @@
 .lv-outils{display:flex;align-items:center;gap:6px;width:100%;padding:6px 0}
 .lv-outils button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 10px;font:600 12.5px "Lexend",sans-serif;color:#f1ebe0;background:rgba(255,255,255,.06);border:1px solid rgba(241,235,224,.18);cursor:pointer}
 .lv-outils button:disabled{opacity:.3;cursor:default}
-@media (max-width:440px){.lv-outils [data-suppr] span,.lv-outils [data-reg] span,.lv-outils [data-lire] span,.lv-outils [data-pages] span,.lv-outils [data-pol] span{display:none}.lv-outils button{padding:6px 8px}}
+.lv-outils .lv-fl{min-width:40px;width:40px;min-height:44px;justify-content:center;padding:0}
+.lv-outils .lv-fl svg{width:20px;height:20px}
+.lv-outils .lv-pgs{flex-direction:column;gap:1px;min-height:44px;min-width:64px;padding:3px 6px;justify-content:center}
+.lv-outils .lv-pgs b{font:700 15px "JetBrains Mono",monospace;line-height:1}.lv-outils .lv-pgs b small{font-size:11px;opacity:.6}
+.lv-outils .lv-pgs span{display:block!important;font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.lv-outils .lv-pgs.on{background:rgba(226,69,58,.16);box-shadow:inset 0 -2px 0 #e2453a}
+.lv-outils2{display:flex;align-items:center;gap:6px;width:100%;padding:2px 0 6px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.55)}
+.lv-outils2 button{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 8px;font:600 11.5px "Lexend",sans-serif;white-space:nowrap;color:#f1ebe0;background:rgba(255,255,255,.05);border:0;cursor:pointer}
+.lv-outils2 button:disabled{opacity:.3}
+@media (max-width:440px){.lv-outils [data-lire] span{display:none}.lv-outils{gap:5px}.lv-outils button{padding:6px 7px}.lv-outils [data-pol],.lv-outils [data-reg],.lv-outils [data-lire]{min-width:38px;justify-content:center}.lv-outils2{gap:4px}}
 .lv-outils button.plusp{border-color:#e2453a;color:#ff8a7f;font-weight:700}
 .lv-outils button.fort{background:#e2453a;border-color:#e2453a;color:#0b0b0f}
 .lv-fmods{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding-bottom:2px}.lv-fmods .lb-chip{flex-shrink:0;min-height:38px}
@@ -727,19 +736,19 @@ const MODS = {
     P("liste", { k: "LE DÉROULÉ", titre: "Les mouvements", n: 5, l1: "Ouverture", v1: "5 min", l2: "La descente", v2: "10 min", l3: "Le silence", v3: "3 min", l4: "La remontée", v4: "12 min", l5: "Final", v5: "5 min" }),
     P("fin", { k: "MERCI", titre: "Crédits", p: "Mise en scène : …\nProduction : …" })] },
   lore: { nom: "Bible d'univers", style: "estampe", mat: "", pap: "estampe", cod: "codex", pages: [
-    P("affiche", { num: "I", numl: "TOME", k: "BIBLE D'UNIVERS", titre: "L'Effacement", sous: "Tout ce qu'il faut savoir sur le monde où les artistes ont perdu leur nom.", c1: "LORE", c2: "2026" }, { a: "nocturne-052.webp" }),
-    P("liste", { k: "SOMMAIRE", titre: "Dans ce livret", n: 8, l1: "Le monde", v1: "p. 3", l2: "Les grandes dates", v2: "p. 4", l3: "La carte", v3: "p. 5", l4: "Les Stations", v4: "p. 6", l5: "Les gardiennes", v5: "p. 8", l6: "Les Effaceurs", v6: "p. 10", l7: "Le glossaire", v7: "p. 12", l8: "Ce qui vient", v8: "p. 13" }),
-    P("chap", { num: "I", k: "CHAPITRE PREMIER", titre: "Le monde", p: "Un jour, les noms ont commencé à disparaître des couvertures. Puis les couleurs des gens." }, { a: "ville-minuit.webp" }),
-    P("long", { k: "LE MONDE", titre: "Ce qui s'est passé", p: "Personne ne sait quand l'Effacement a commencé. On l'a remarqué tard, comme on remarque qu'une horloge s'est arrêtée.\n\nD'abord les signatures ont pâli au bas des toiles. Puis les génériques des films se sont vidés. Les gens, eux, ont continué à vivre, mais sans goût : ils regardaient sans voir, écoutaient sans entendre.\n\nLes artistes ont été les premiers touchés. Ils créaient encore, mais leurs œuvres ne portaient plus leur nom, et personne ne s'en souvenait le lendemain.\n\nC'est pour eux que les Stations ont été construites : des vaisseaux où une œuvre garde son nom, et où ceux qui la regardent retrouvent leurs couleurs." }),
-    P("chrono", { k: "CHRONOLOGIE", titre: "Les grandes dates", n: 6, l1: "An 0", v1: "Les premières signatures pâlissent.", l2: "An 3", v2: "Les génériques se vident. On parle d'Effacement.", l3: "An 7", v3: "Les gens perdent leurs couleurs.", l4: "An 12", v4: "La première Station prend son envol.", l5: "An 14", v5: "Les gardiennes rejoignent la Station.", l6: "Aujourd'hui", v6: "Les Stations se cherchent entre elles." }),
-    P("carte", { titre: "La carte", l1: "La Station", v1: "Le sanctuaire", l2: "Les villes grises", v2: "Effacées", l3: "Le quai des voyageurs", v3: "Départs", l4: "La brume", v4: "Inconnue" }, { a: "sommet.webp" }),
-    P("chap", { num: "II", k: "CHAPITRE DEUX", titre: "Les Stations", p: "Chaque Station est un vaisseau, et chaque vaisseau porte une œuvre et son nom." }, { a: "nocturne-009.webp" }),
-    P("ecran", { k: "LIEU", num: "01", numl: "LA STATION", l1: "FORME", v1: "Un vaisseau", l2: "ÉQUIPAGE", v2: "Cinq gardiennes", l3: "RÔLE", v3: "Garder les noms", titre: "Le sanctuaire", p: "Ici, une œuvre garde le nom de celui qui l'a faite. On y entre en visiteur, on en ressort avec ses couleurs." }, { a: "ville-violette.webp" }),
-    P("identite", { k: "LA GARDIENNE", titre: "Sayuri", num: "0001", p: "Elle veille sur la Station et sur ceux qui y créent. Rien n'entre sans qu'elle le sache.", q: "Je dis bonjour d'abord. Je vérifie ensuite." }, { a: "s-sayuri-tesla.png" }),
-    P("identite", { k: "LA MÉCANICIENNE", titre: "Rei", num: "0002", p: "Elle répare tout, installe tout, et oublie ses outils partout.", q: "Encore cinq minutes, et ça marche." }, { a: "s-rei-tesla.png" }),
-    P("ecran", { k: "MENACE", num: "?", numl: "LES EFFACEURS", l1: "ASPECT", v1: "Des silhouettes grises", l2: "CE QU'ILS VEULENT", v2: "Le silence", l3: "FAIBLESSE", v3: "Un nom", titre: "Les Effaceurs", p: "On ne les voit jamais arriver. On remarque seulement, après, qu'une couleur manque." }, { a: "nocturne-052.webp" }),
-    P("glos", { k: "GLOSSAIRE", titre: "Les mots du monde", n: 5, l1: "Effacement", v1: "La perte des noms et du goût de l'art.", l2: "Station", v2: "Un vaisseau-sanctuaire qui garde les œuvres.", l3: "Gardienne", v3: "Une des cinq qui veillent sur la Station.", l4: "Visa", v4: "Ce qui permet d'aller plus loin dans une autre Station.", l5: "Couleur", v5: "Ce que les gens retrouvent devant une œuvre signée." }),
-    P("citation", { q: "Tant qu'une œuvre porte un nom, le monde n'est pas tout à fait gris.", sig: "— DIT-ON DANS LES STATIONS" }, { a: "ocean-couchant.webp" }),
+    P("affiche", { num: "I", numl: "TOME", k: "BIBLE D'UNIVERS", titre: "Le nom de ton univers", sous: "Tout ce qu'il faut savoir pour entrer dans ton monde.", c1: "LORE", c2: "2026" }, { a: "nocturne-052.webp" }),
+    P("liste", { k: "SOMMAIRE", titre: "Dans ce livret", n: 7, l1: "Le monde", v1: "p. 3", l2: "Les grandes dates", v2: "p. 5", l3: "La carte", v3: "p. 6", l4: "Les lieux", v4: "p. 7", l5: "Les personnages", v5: "p. 9", l6: "Ce qui menace", v6: "p. 11", l7: "Le glossaire", v7: "p. 12" }),
+    P("chap", { num: "I", k: "CHAPITRE PREMIER", titre: "Le monde", p: "En une phrase : ce qui rend ton monde différent du nôtre." }, { a: "ville-minuit.webp" }),
+    P("long", { k: "LE MONDE", titre: "Comment il tient", p: "Raconte ici ce qu'un nouveau venu doit savoir avant tout le reste.\n\nQui vit là, et comment ? Qu'est-ce qui a changé, un jour, et pourquoi on en parle encore ?\n\nGarde le mystère pour plus tard : ici, on pose seulement le décor." }),
+    P("chrono", { k: "CHRONOLOGIE", titre: "Les grandes dates", n: 5, l1: "An 0", v1: "Le commencement.", l2: "An 40", v2: "Ce qui a tout changé.", l3: "An 112", v3: "Une guerre, une fête, une rencontre.", l4: "Il y a dix ans", v4: "Ce dont tes héros se souviennent.", l5: "Aujourd'hui", v5: "Là où commence ton histoire." }),
+    P("carte", { titre: "La carte", l1: "Le point de départ", v1: "Le foyer", l2: "La capitale", v2: "Le pouvoir", l3: "La frontière", v3: "Le danger", l4: "Plus loin", v4: "Inconnu" }, { a: "sommet.webp" }),
+    P("chap", { num: "II", k: "CHAPITRE DEUX", titre: "Les lieux", p: "Les endroits où ton histoire se passe, et ce qu'on y ressent." }, { a: "nocturne-009.webp" }),
+    P("ecran", { k: "LIEU", num: "01", numl: "LE FOYER", l1: "CLIMAT", v1: "Toujours la pluie", l2: "HABITANTS", v2: "Quelques centaines", l3: "ON Y VIENT", v3: "Pour se cacher", titre: "Le nom du lieu", p: "Ce qu'on voit en arrivant, ce qu'on entend, ce qu'on ne dit pas." }, { a: "ville-nuit.webp" }),
+    P("identite", { k: "PERSONNAGE", titre: "Son nom", num: "0001", p: "Ce qu'il veut, ce qu'il cache, et ce qu'il est prêt à perdre.", q: "Une phrase qu'il dit souvent." }, { a: "s-sayuri-tesla.png" }),
+    P("identite", { k: "PERSONNAGE", titre: "Son nom", num: "0002", p: "D'où il vient, et pourquoi il croise la route du premier.", q: "Une autre phrase, avec sa voix." }, { a: "s-rei-tesla.png" }),
+    P("ecran", { k: "MENACE", num: "?", numl: "CE QUI MENACE", l1: "ASPECT", v1: "Ce qu'on en voit", l2: "CE QU'IL VEUT", v2: "Son but", l3: "FAIBLESSE", v3: "Ce qui l'arrête", titre: "Le nom de la menace", p: "Ce qui met ton monde en danger, et pourquoi personne ne l'a encore arrêté." }, { a: "nocturne-052.webp" }),
+    P("glos", { k: "GLOSSAIRE", titre: "Les mots du monde", n: 4, l1: "Un mot", v1: "Ce qu'il veut dire chez toi.", l2: "Un lieu", v2: "Ce qu'on y fait.", l3: "Un titre", v3: "Qui le porte.", l4: "Une fête", v4: "Ce qu'on célèbre." }),
+    P("citation", { q: "Une phrase que tout le monde connaît, dans ton monde.", sig: "— UN DICTON" }, { a: "ocean-couchant.webp" }),
     P("fin", { k: "MERCI", titre: "Crédits", p: "Univers : …\nTextes : …\nIllustrations : …" })] },
   bestiaire: { nom: "Bestiaire", style: "codex", mat: "mat-codex", pap: "manga", cod: "codex", pages: [
     P("affiche", { num: "12", numl: "CRÉATURES", k: "BESTIAIRE", titre: "Les créatures de ton monde", sous: "Où les trouver, comment les reconnaître, et ce qu'il ne faut jamais faire.", c1: "ENCYCLOPÉDIE", c2: "2026" }, { a: "foret-peinte.webp" }),
@@ -775,7 +784,21 @@ const pageHtml = (l, pg, ed) => `<div class="page m-${l.style} ${l.papier} ${l.m
 // une page se dessine toujours en grand (420 px de large), puis se réduit : les petits textes ne sont jamais grossis par le téléphone
 const boite = (l, pg, ed) => `<span class="lv-sc">${pageHtml(l, pg, ed)}</span>`;
 const mini = (l, pg) => `<span class="lv-mini">${boite(l, pg, false)}</span>`;
-function ech(r) { (r || $("p04")).querySelectorAll(".lv-sc").forEach((sc) => { const w = sc.parentElement.clientWidth; if (w) sc.style.transform = `scale(${w / 420})`; }); }
+function ech(r) { (r || $("p04")).querySelectorAll(".lv-sc").forEach((sc) => { const w = sc.parentElement.clientWidth; if (w) { sc.style.transform = `scale(${w / 420})`; ajuste(sc); } }); }
+// rien ne dépasse : un titre trop large ou un texte trop long rapetisse jusqu'à tenir dans la page
+const TITRES = ".gbt1,.gbx,.gbt2,.gbnum,.gbtag,h1,h2,h3", TEXTES = ".gbp,.gbcol,.gban,.gbmot,.gbk,.gbcit,li,p";
+function ajuste(sc) {
+  if (!sc.clientHeight) return;
+  sc.querySelectorAll(TITRES).forEach((el) => { if (!/block|flex|grid/.test(getComputedStyle(el).display) || /inline/.test(getComputedStyle(el).display)) return; let n = 0; const P = el.parentElement; while (el.clientWidth && el.scrollWidth > el.clientWidth + 2 && P && el.scrollWidth > P.clientWidth + 2 && n++ < 16) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * .92 + "px"; });
+  const H = sc.clientHeight;
+  sc.querySelectorAll(".gbb").forEach((b) => {
+    const txt = [...b.querySelectorAll(TITRES + "," + TEXTES)].filter((e) => !e.closest(".gbb") || e.closest(".gbb") === b);
+    const bas = () => { let y = 0, e = b; while (e && e !== sc) { y += e.offsetTop; e = e.offsetParent; } return y; };
+    const trop = () => b.scrollHeight > b.clientHeight + 2 || bas() + b.offsetHeight > H + 2;
+    let n = 0; while (trop() && n++ < 14) txt.forEach((e) => { e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * .93 + "px"; });
+  });
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { if (LIV) { dessine(); dockLv(); } } catch (_) {} });
 function montreLv(e) {
   ecran = e; ["table", "wiz", "at"].forEach((k) => $("lv-" + k).classList.toggle("on", k === e));
   $("lb-ret").textContent = e === "table" ? "‹ PROTOTYPES" : e === "wiz" ? "‹ ANNULER" : "‹ MES LIVRETS";
@@ -872,13 +895,25 @@ let premiere = false, caseSel = null;
 function atelier() { dessine(); dockLv(); if (premiere) { premiere = false; aide("Touche un texte pour l'écrire. Touche une image pour la remplacer."); } }
 function aide(t) { const a = $("lv-aidef"); a.textContent = t; a.classList.add("on"); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("on"), 4200); }
 function dessine() {
-  polVars(LIV); $("lv-dock").classList.toggle("ferme", !dockOuvert); $("p04").style.setProperty("--dockl", dockOuvert ? "170px" : "64px");
+  polVars(LIV); $("lv-dock").classList.toggle("ferme", !dockOuvert); $("p04").style.setProperty("--dockl", dockOuvert ? "222px" : "64px");
   const sc = $("lv-scene"), [w, h] = FORMATS.a5, sw = sc.clientWidth - 20, sh = sc.clientHeight - 30;
   let pw = sw, ph = pw * h / w; if (ph > sh) { ph = sh; pw = ph * w / h; }
   sc.innerHTML = `<div class="lv-feuille" style="width:${Math.floor(pw)}px;height:${Math.floor(ph)}px">${boite(LIV, LIV.pages[cur], true)}</div>`; ech(sc);
   $("lv-num").textContent = `PAGE ${cur + 1} / ${LIV.pages.length}`;
   $("lb-nom").textContent = ttl(LIV);
 }
+// changer de page : les flèches, ou glisser la page du doigt
+function va(d) {
+  const j = cur + d; if (j < 0 || j >= LIV.pages.length) return;
+  cur = j; dessine(); dockLv();
+  const f = $("lv-scene").querySelector(".lv-feuille"); if (f) f.animate([{ transform: `translateX(${d * 36}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+(() => {
+  const sc = $("lv-scene"); let x0 = null, y0 = 0;
+  sc.addEventListener("touchstart", (e) => { if ($("p04").classList.contains("lv-ecrit") || e.touches.length > 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  sc.addEventListener("touchend", (e) => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) { sc._glisse = Date.now(); va(dx < 0 ? 1 : -1); } }, { passive: true });
+  sc.addEventListener("click", (e) => { if (sc._glisse && Date.now() - sc._glisse < 400) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+})();
 $("lv-scene").addEventListener("focusin", (e) => { if (e.target.isContentEditable) $("p04").classList.add("lv-ecrit"); });
 $("lv-scene").addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement || !document.activeElement.isContentEditable) $("p04").classList.remove("lv-ecrit"); }, 120));
 $("lv-scene").addEventListener("click", (e) => { const c = e.target.closest("[data-im]"); if (!c) return; caseSel = c.dataset.im; feuilleImages(); });
@@ -911,7 +946,7 @@ const ICO = { av: '<path d="M10 3 5 8l5 5"/>', ap: '<path d="m6 3 5 5-5 5"/>', s
 const ico = (k) => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
 function dockLv() {
   const n = LIV.pages.length;
-  $("lv-tabs").innerHTML = `<div class="lv-outils"><button type="button" data-mv="-1" ${cur ? "" : "disabled"} aria-label="Déplacer la page avant">${ico("av")}</button><button type="button" data-mv="1" ${cur < n - 1 ? "" : "disabled"} aria-label="Déplacer la page après">${ico("ap")}</button><button type="button" data-suppr="1" ${n > 1 ? "" : "disabled"}>${ico("sup")}<span>Retirer</span></button><button type="button" data-ajout="1" class="plusp">+ <span>Page</span></button><button type="button" data-pages="1" class="${dockOuvert ? "on" : ""}">${dockOuvert ? "▾" : "▴"} <span>Pages</span></button><button type="button" data-pol="1"><b style="font:600 15px 'Cormorant Garamond',serif">Aa</b> <span>Police</span></button><span style="flex:1"></span><button type="button" data-pdf="1" aria-label="Exporter en PDF">PDF</button><button type="button" data-reg="1">${ico("sty")}<span>Style</span></button><button type="button" data-lire="1" class="fort">${ico("lire")}<span>Feuilleter</span></button></div>`;
+  $("lv-tabs").innerHTML = `<div class="lv-outils"><button type="button" class="lv-fl" data-va="-1" ${cur ? "" : "disabled"} aria-label="Page précédente">${ico("av")}</button><button type="button" class="lv-pgs ${dockOuvert ? "on" : ""}" data-pages="1" aria-label="Toutes les pages"><b>${cur + 1}<small> / ${n}</small></b><span>${dockOuvert ? "Fermer" : "Les pages"}</span></button><button type="button" class="lv-fl" data-va="1" ${cur < n - 1 ? "" : "disabled"} aria-label="Page suivante">${ico("ap")}</button><span style="flex:1"></span><button type="button" data-ajout="1" class="plusp" aria-label="Ajouter une page">+ <span>Page</span></button><button type="button" data-pol="1" aria-label="Police"><b style="font:600 15px 'Cormorant Garamond',serif">Aa</b></button><button type="button" data-reg="1" aria-label="Style">${ico("sty")}</button><button type="button" data-lire="1" class="fort" aria-label="Feuilleter">${ico("lire")}<span>Feuilleter</span></button></div>${dockOuvert ? `<div class="lv-outils2"><button type="button" data-mv="-1" ${cur ? "" : "disabled"}>${ico("av")} Avancer</button><button type="button" data-mv="1" ${cur < n - 1 ? "" : "disabled"}>Reculer ${ico("ap")}</button><button type="button" data-suppr="1" ${n > 1 ? "" : "disabled"}>${ico("sup")} Retirer</button><span style="flex:1"></span><button type="button" data-pdf="1">PDF</button></div>` : ""}`;
   $("lv-pan").innerHTML = LIV.pages.map((p, i) => `<button type="button" class="lv-th ${i === cur ? "on" : ""}" data-pg="${i}"><i>${boite(LIV, p, false)}</i>${i + 1}</button>`).join("") + `<button type="button" class="lv-th plus" data-ajout="1"><i>+</i>AJOUTER</button>`;
   ech($("lv-pan")); const on = $("lv-pan").querySelector(".lv-th.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
 }
@@ -941,6 +976,7 @@ $("lv-dock").addEventListener("click", (e) => {
   if (b.dataset.pol) return feuillePolices();
   if (b.dataset.pdf) return exportPdf(LIV, ttl(LIV));
   if (b.dataset.pg) cur = +b.dataset.pg;
+  else if (b.dataset.va) return va(+b.dataset.va);
   else if (b.dataset.mv) { const j = cur + +b.dataset.mv; if (j < 0 || j >= LIV.pages.length) return; [LIV.pages[cur], LIV.pages[j]] = [LIV.pages[j], LIV.pages[cur]]; cur = j; }
   else if (b.dataset.suppr) { LIV.pages.splice(cur, 1); cur = Math.max(0, cur - 1); }
   else return;

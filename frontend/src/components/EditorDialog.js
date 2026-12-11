@@ -54,6 +54,7 @@ const LAUNCH = [
   ["film", "Film", "Lecture dans la plateforme", IoFilmOutline],
   ["reader", "Extrait", "Un texte court à lire", IoReaderOutline],
   ["link", "Lien", "Ouvre un autre site", IoLinkOutline],
+  // Pas de jeu vidéo pour l'instant : l'option ne reste visible que pour une création qui l'avait déjà
   ["game", "Jeu", "Le jeu d'arcade", IoGameControllerOutline],
   ["info", "Info", "Présentation seulement", IoInformationCircleOutline],
 ];
@@ -641,7 +642,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       <>
         <p className="rl-sub"><b>Ce que lance l'œuvre</b></p>
         <div className="rl-types" data-testid="editor-launch-type">
-          {LAUNCH.map(([v, l, d, Icon]) => (
+          {LAUNCH.filter(([v]) => v !== "game" || form.launch_type === "game").map(([v, l, d, Icon]) => (
             <button type="button" key={v} className={form.launch_type === v ? "on" : ""} onClick={() => set("launch_type", v)} data-testid={`editor-launch-${v}`}><Icon size={20} /><b>{l}</b><small>{d}</small></button>
           ))}
         </div>
