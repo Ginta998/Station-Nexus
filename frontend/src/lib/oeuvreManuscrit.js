@@ -1,6 +1,6 @@
 // Une œuvre écrite vit dans le Manuscrit : roman, feuilleton, scénario. Le Manuscrit est de base, il n'y a plus de doublon.
 import { uid } from "@/lib/manuscrit";
-import { getCreationFull } from "@/lib/api";
+import { getCreationFull, updateCreation } from "@/lib/api";
 import { linkFromChapter } from "@/lib/publish";
 import { DEF_SCRIPT, DEF_SHEET } from "@/components/atelier/Manuscrit";
 
@@ -28,12 +28,19 @@ export async function creerManuscrit(at, { title, universe_id = null, kind = "li
 export { versManuscrit } from "@/lib/versAtelier";
 
 // une œuvre écrite ? (des chapitres de texte ; un scénario se publie aussi en chapitre. Un simple extrait reste dans l'œuvre)
-export const estTexte = (c) => !!c && c.launch_type === "chapters" && !c.sens_lecture;
+// un feuilleton écrit rangé en « épisodes » : des épisodes sans lien vidéo (c'est du texte). Une série vidéo, elle, a ses liens.
+export const estFeuilleton = (c) => !!c && c.launch_type === "episodes" && (c.episodes || []).length > 0 && !(c.episodes || []).some((e) => String(e.url || "").trim())
+  && (c.episodes || []).some((e) => String(e.content || "").replace(/<[^>]+>/g, "").trim());
+export const estTexte = (c) => !!c && ((c.launch_type === "chapters" && !c.sens_lecture) || estFeuilleton(c));
+// un feuilleton écrit devient une œuvre en chapitres nommés « épisodes » : le même texte, la même liste, le Manuscrit peut le prendre
+export const episodesEnChapitres = (full) => ({ ...full, launch_type: "chapters", unit_label: full.unit_label || "Épisodes",
+  chapters: (full.episodes || []).map((e) => { const { url, ...r } = e; return { ...r, title: r.title || "", content: r.content || "", rich: r.rich ?? /<\/?(p|h\d|blockquote|br)/i.test(r.content || "") }; }), episodes: [] }); // eslint-disable-line no-unused-vars
 // les chapitres déjà sur la Station deviennent le manuscrit. Rien n'est perdu : le texte garde sa mise en forme et ses images,
 // chaque chapitre reste relié à celui qui est en ligne (« À jour »). Republier ne remplace que le texte : l'image, le résumé,
 // la musique et la date du chapitre sur la Station ne bougent pas.
 export async function manuscritDepuisStation(at, c, universe_id = null) {
-  const full = await getCreationFull(c.id);
+  let full = await getCreationFull(c.id);
+  if (estFeuilleton(full)) full = await updateCreation(c.id, episodesEnChapitres(full), true); // feuilleton écrit : ses épisodes deviennent des chapitres
   const chs = full.launch_type === "chapters" ? (full.chapters || []).map((ch, i) => { const { html, link } = linkFromChapter(ch, c.id, i); return { title: ch.title || `Chapitre ${i + 1}`, content: html || "<p></p>", published: { ...link, release_at: ch.release_at || "" } }; }) : [];
   const scr = /sc[ée]nario/i.test(`${full.launch_label || ""} ${full.unit_label || ""}`);
   return creerManuscrit(at, { title: c.title, universe_id, kind: scr ? "scenario" : "livre", creation_id: c.id, chapters: chs.length ? chs : null, jaq: !scr && full.jaquette && (!full.jaquette.format || ["livre", "codex"].includes(full.jaquette.format)) ? { ...full.jaquette } : null });

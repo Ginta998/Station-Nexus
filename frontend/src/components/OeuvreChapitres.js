@@ -9,7 +9,7 @@ import { chapitresDuManuscrit, etatChapitre, publierChapitre, depublierChapitre,
 const jour = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const demainMidi = () => { const d = new Date(Date.now() + 864e5); d.setHours(12, 0, 0, 0); const z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T12:00`; };
 
-export default function OeuvreChapitres({ c, ms, items, at, sortant, fermer, ecrire, nouveau, busyNouveau, versEnLigne, toutMs, change, sfx }) {
+export default function OeuvreChapitres({ c, ms, mot = "chapitre", typeLabel = "", changerType, items, at, sortant, fermer, ecrire, nouveau, busyNouveau, versEnLigne, toutMs, change, sfx }) {
   const M = ms.fields.manuscrit; const sc = M.kind === "scenario";
   const L = useMemo(() => chapitresDuManuscrit(ms, items), [ms, items]);
   const [ask, setAsk] = useState(null); // { id, quoi: "date" | "classe" | "depub" | "maj" | "voir", apres }
@@ -40,8 +40,9 @@ export default function OeuvreChapitres({ c, ms, items, at, sortant, fermer, ecr
     <div className={"of-pan" + (sortant ? " sort" : "")} role="dialog" aria-label="Le contenu" data-testid="fiche-chapitres">
       <header className="of-top"><button type="button" className="of-ico" onClick={fermer} aria-label="Revenir à la page de l'œuvre" data-testid="chap-close"><IoClose size={20} /></button><b>Le contenu</b></header>
       <div className="of-pan-c">
-        <p className="of-k">// {sc ? "LE SCÉNARIO" : `${L.length} CHAPITRE${L.length > 1 ? "S" : ""}`} · {L.filter((x) => x.ch.node.published).length} EN LIGNE</p>
-        <p className="of-pan-dit">Touche un titre pour l'écrire dans le Manuscrit. Le bouton à droite fait le geste : publier, mettre à jour, dépublier.</p>
+        <p className="of-k">// {sc ? "LE SCÉNARIO" : `${L.length} ${mot.toUpperCase()}${L.length > 1 ? "S" : ""}`} · {L.filter((x) => x.ch.node.published).length} EN LIGNE</p>
+        {changerType && <div className="of-chtype" data-testid="chap-type"><span>// TYPE</span><b>{sc ? "Scénario" : typeLabel}</b><button type="button" onClick={changerType} data-testid="chap-type-changer">Changer de type</button></div>}
+        <p className="of-pan-dit">Touche un titre pour l'écrire dans le Manuscrit. Le bouton à droite fait le geste : publier, programmer, mettre à jour, dépublier.</p>
         <ol className="of-chl of-chl2">{L.map((x, i) => { const e = etatChapitre(x); const id = x.ch.node.id; const a = ask?.id === id ? ask : null; const b = busy === id; return (
           <li key={id} style={{ "--i": i }} className={"k-" + e.k + (a ? " ouvert" : "")}>
             <div className="of-chr">
@@ -71,10 +72,10 @@ export default function OeuvreChapitres({ c, ms, items, at, sortant, fermer, ecr
               <div className="of-chrow"><button type="button" className="of-chb" onClick={() => setAsk(null)}>Plus tard</button><button type="button" className="of-chb pri" disabled={!rt.rating || !regle || b} onClick={() => go(x, a.apres, { rating: rt })} data-testid="chap-classe-ok">{a.apres === "prog" ? "Classer et programmer" : "Classer et publier"}</button></div></div>}
           </li>); })}</ol>
         {classee && <p className="of-chcl"><RatingBadge r={c.rating} size={18} /> Classée une fois pour toute l'œuvre · elle se change dans « La sortie ».</p>}
-        {!sc && <button type="button" className="of-chadd" onClick={nouveau} disabled={busyNouveau} data-testid="chap-nouveau">+ Écrire un nouveau chapitre</button>}
+        {!sc && <button type="button" className="of-chadd" onClick={nouveau} disabled={busyNouveau} data-testid="chap-nouveau">+ Écrire {mot === "épisode" ? "un nouvel épisode" : "un nouveau chapitre"}</button>}
         <div className="of-chlien">
           <button type="button" onClick={toutMs}><IoDocumentTextOutline /> Tout le manuscrit (plan, papier, musique)</button>
-          <button type="button" onClick={versEnLigne}><IoImageOutline /> Les chapitres en ligne : titres, images, musique</button>
+          <button type="button" onClick={versEnLigne}><IoImageOutline /> Les {mot}s en ligne : titres, images, musique</button>
         </div>
       </div>
     </div>

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getCreationFull, updateCreation } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
+import EpisodeFiche from "@/components/nexus/EpisodeFiche";
+import { estFeuilleton } from "@/lib/oeuvreManuscrit";
 import { useQueryClient } from "@tanstack/react-query";
 import { refleterDansManuscrit } from "@/lib/refleterManuscrit";
 
@@ -45,14 +47,25 @@ export default function ChapterQuickEdit({ creationId, unitKey = "chapters", ind
       const saved = await updateCreation(creationId, { ...full, [unitKey]: units }, true);
       // le Manuscrit suit la correction (un chapitre relié, d'une seule scène)
       let ms = "aucun"; if (!isNew && unitKey === "chapters") { try { ms = await refleterDansManuscrit(creationId, (saved?.[unitKey] || units)[index], html); qc.invalidateQueries({ queryKey: ["atelier"] }); } catch (_) { /* le Manuscrit pourra reprendre la version en ligne */ } }
-      toast.success(isNew ? `${word} ajouté` : ms === "ok" ? `${word} enregistré, et le Manuscrit suit` : ms === "plusieurs" ? `${word} enregistré. Le Manuscrit a plusieurs scènes ici : il garde les siennes` : `${word} enregistré`);
+      toast.success(isNew ? `${word} ajouté` : ms === "ok" ? `${word} enregistré, et le Manuscrit suit` : ms === "plusieurs" ? `${word} enregistré. Le Manuscrit a plusieurs scènes ici : il te propose la correction à la reprise` : `${word} enregistré`);
       onSaved?.(isNew ? units.length - 1 : index);
       onClose();
     } catch (_) { toast.error("Enregistrement impossible (reconnecte-toi en admin)"); }
     setSaving(false);
   };
 
+  // une série vidéo : une petite fiche (lien, titre, résumé, vignette, sortie), pas une page d'écriture
+  const saveEp = async (v) => {
+    if (!full || saving) return; setSaving(true);
+    try { const units = [...(full.episodes || [])]; const base = isNew ? { content: "", rich: false, has_music: false } : units[index];
+      const unit = { ...base, ...v }; if (isNew) units.push(unit); else units[index] = unit;
+      await updateCreation(creationId, { ...full, episodes: units }, true);
+      toast.success(isNew ? "Épisode ajouté" : "Épisode enregistré"); onSaved?.(isNew ? units.length - 1 : index); onClose();
+    } catch (_) { toast.error("Enregistrement impossible (reconnecte-toi en admin)"); }
+    setSaving(false);
+  };
   if (!full) return null;
+  if (unitKey === "episodes" && !estFeuilleton(full)) return <EpisodeFiche serie={full.title} numero={isNew ? (full.episodes || []).length + 1 : index + 1} ep={isNew ? null : (full.episodes || [])[index]} nouveau={isNew} onClose={onClose} onSave={saveEp} saving={saving} />;
   return (
     <PageWriter kicker={`${full.title} · ${isNew ? `Nouveau ${word.toLowerCase()}` : `${word} ${index + 1}`}`}
       title={title} onTitle={setTitle} html={html} onHtml={setHtml}

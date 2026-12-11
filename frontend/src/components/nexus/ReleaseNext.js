@@ -30,7 +30,7 @@ export default function ReleaseNext({ item, onSupport, compact = false }) {
   if (!nr || hide) return null;
   const at = new Date(nr.at).getTime(); const L = left(at - now);
   const watching = done || w?.watching;
-  const unit = nr.unit === "episode" ? "Épisode" : (item.unit_label || "Chapitre");
+  const unit = nr.unit === "episode" ? "Épisode" : (item.unit_label ? item.unit_label.replace(/s$/, "") : "Chapitre");
   const toggle = async () => {
     try {
       if (watching && user) { await unwatchCreation(item.id); setDone(false); qc.invalidateQueries({ queryKey: ["watch", item.id] }); toast("Tu ne seras plus prévenu pour cette œuvre"); return; }

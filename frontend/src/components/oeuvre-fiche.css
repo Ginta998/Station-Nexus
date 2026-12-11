@@ -384,3 +384,7 @@ html.eco .ob,html.eco .ob *{filter:none!important}
 /* l'Atelier en clair force ses champs en blanc : la page de l'œuvre garde les siens, transparents */
 .of.of .of-idt-f :is(input,textarea):not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),.of.of .of-chrow input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]){background:transparent!important;color:var(--of-ink)!important;color-scheme:dark}
 .of.of-clair .of-idt-f :is(input,textarea):not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),.of.of-clair .of-chrow input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]){color-scheme:light}
+.of-chtype{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;background:var(--of-card);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.of-chtype span{font:700 10px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--of-mute)}
+.of-chtype b{flex:1;min-width:0;font:400 12.5px "Michroma",sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--of-ink)}
+.of-chtype button{min-height:38px;padding:0 12px;border:0;background:var(--of-card2);color:var(--of-ink);font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}

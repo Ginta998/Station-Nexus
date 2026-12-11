@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { IoClose, IoCreateOutline, IoEyeOutline, IoChevronForward, IoJournalOutline, IoDocumentTextOutline, IoImageOutline, IoGlobeOutline, IoShieldCheckmarkOutline, IoMusicalNotesOutline, IoPeopleOutline, IoFilmOutline, IoTimeOutline, IoChatbubbleEllipsesOutline } from "react-icons/io5";
 import { getCreation, setBrouillon, posterUrl } from "@/lib/api";
 import { atelierApi, bootstrapAvecAttente, pickItem } from "@/lib/atelier";
-import { manuscritDe, manuscritDepuisStation, creerManuscrit, estTexte } from "@/lib/oeuvreManuscrit";
+import { manuscritDe, manuscritDepuisStation, creerManuscrit, estTexte, estFeuilleton } from "@/lib/oeuvreManuscrit";
 import { ficheSombre } from "@/lib/ficheTheme";
 import { useCouche } from "@/lib/couches";
 import { useApp } from "@/context/AppContext";
@@ -66,7 +66,8 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const { data: boot } = useQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: Infinity, enabled: !at });
   const items = at ? at.allItems || at.items : boot?.items || [];
   const ms = c ? manuscritDe(items, c.id) : null;
-  const texte = estTexte(c);
+  const texte = estTexte(c); const feuilleton = estFeuilleton(c);
+  const mot = feuilleton || /pisode/i.test(c?.unit_label || "") ? "épisode" : "chapitre"; // un feuilleton garde ses « épisodes »
   const n = !c ? 0 : c.launch_type === "episodes" ? (c.episodes || []).length : c.launch_type === "album" ? (c.tracks || []).length : (c.chapters || []).length || c.chapters_count || 0;
   // un seul objet : si l'atelier du livre a un objet que la Station n'a pas encore, on le recopie (une fois)
   useEffect(() => { const j = texte && ms ? ms.fields.manuscrit.jaq : null; if (!j || !c?.id) return;
@@ -85,6 +86,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       const deja = manuscritDe(frais, c.id);
       const m = deja || (n ? await manuscritDepuisStation(atLike, c) : await creerManuscrit(atLike, { title: c.title, creation_id: c.id }));
       qc.invalidateQueries({ queryKey: ["atelier"] });
+      if (feuilleton) await recharge(); // ses épisodes sont devenus des chapitres
       setChap(true);
     } catch (_) { toast.error("Le Manuscrit ne s'ouvre pas pour l'instant"); }
     setBusy(false);
@@ -97,7 +99,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     try {
       const M = ms.fields.manuscrit; const nb = (M.plan || []).filter((x) => x.type === "chapter").length + 1;
       const sc = await atLike.createItem({ kind: "scene", title: "Scène 1", content: "<p></p>", universe_id: ms.universe_id || null, fields: { ms: ms.id } });
-      const node = { id: Math.random().toString(36).slice(2, 10), type: "chapter", title: `Chapitre ${nb}` };
+      const node = { id: Math.random().toString(36).slice(2, 10), type: "chapter", title: `${mot === "épisode" ? "Épisode" : "Chapitre"} ${nb}` };
       await atLike.saveItem({ ...ms, fields: { ...ms.fields, manuscrit: { ...M, plan: [...(M.plan || []), node, { id: sc.id, type: "scene", title: "Scène 1", status: "idee" }] } } });
       await qc.invalidateQueries({ queryKey: ["atelier"] });
       setMsOuvert({ id: ms.id, ch: node.id }); setChap(false);
@@ -123,7 +125,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   useEffect(() => { try { const r = JSON.parse(sessionStorage.getItem("nx-fiche-reprise") || "null"); sessionStorage.removeItem("nx-fiche-reprise"); if (!r || r.cid !== c?.id) return; if (r.ms) setMsOuvert(r.ms); else if (r.chap) setChap(true); else if (r.sub) ouvre(ecranDe(r.sub.hist ? "historique" : r.sub.section)); } catch (_) { /* rien */ } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!c) return null;
-  const contenu = texte ? (ms ? `${n} chapitre${n > 1 ? "s" : ""} en ligne · le texte est dans le Manuscrit` : n ? `${n} chapitre${n > 1 ? "s" : ""} en ligne, écrits sur la Station` : "Le texte s'écrit dans le Manuscrit")
+  const contenu = texte ? (ms ? `${n} ${mot}${n > 1 ? "s" : ""} en ligne · le texte est dans le Manuscrit` : n ? `${n} ${mot}${n > 1 ? "s" : ""} en ligne, écrits sur la Station` : "Le texte s'écrit dans le Manuscrit")
     : c.launch_type === "episodes" ? `${n} épisode${n > 1 ? "s" : ""}` : c.launch_type === "album" ? `${n} titre${n > 1 ? "s" : ""}` : c.launch_type === "chapters" ? `${n} chapitre${n > 1 ? "s" : ""} de planches` : c.launch_type === "film" ? (c.film_url || c.has_film ? "Le film est là" : "Le film à ajouter") : c.launch_type === "reader" ? "Un extrait à lire" : "Une présentation";
   const sortie = c.coming_soon ? `Bientôt${c.release_month ? " · " + c.release_month + " " + (c.release_year || "") : ""}` : acces(c);
   const objet = (texte && ms) ? (ms.fields.manuscrit.jaq?.format === "codex" ? "Codex · pages de verre" : ms.fields.manuscrit.jaq?.reliure && ms.fields.manuscrit.jaq.reliure !== "aucune" ? "Livre relié" : "Livre à jaquette") : c.object_format ? { livre: "Livre", vhs: "Cassette VHS", vinyle: "Vinyle", codex: "Codex", manga: "Manga" }[c.object_format] || c.object_format : "Choisi selon l'œuvre";
@@ -146,7 +148,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const ws = worldStyleOf(c);
   // ce qui manque pour une fiche complète, dans l'ordre du chemin
   const manque = [
-    texte && !ms && n > 0 && { I: IoDocumentTextOutline, t: `Ramener les ${n} chapitres dans le Manuscrit`, s: "Ensuite tu écris et publies de là-bas", k: "manuscrit" },
+    texte && !ms && n > 0 && { I: IoDocumentTextOutline, t: `Ramener les ${n} ${feuilleton ? "épisodes" : "chapitres"} dans le Manuscrit`, s: "Ensuite tu écris et publies de là-bas", k: "manuscrit" },
     !c.tagline && { I: IoImageOutline, t: "Écrire une accroche", s: "La phrase qui donne envie, sous le titre", k: "id" },
     !c.rating && { I: IoShieldCheckmarkOutline, t: "Classer l'œuvre", s: "À partir de quel âge on peut la voir", k: "credits", a: "rl-classif" },
     !c.world_style && { I: IoGlobeOutline, t: "Choisir le monde de la fiche", s: "Cinéma, arcade, archives…", k: "world" },
@@ -251,14 +253,14 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       {/* la question avant de ramener des chapitres dans le Manuscrit */}
       {demande && <div className="of-voile" onClick={() => setDemande(false)}>
         <div className="of-q" role="alertdialog" aria-label="Ramener dans le Manuscrit" onClick={(e) => e.stopPropagation()} data-testid="fiche-demande">
-          <b>Ramener les {n} chapitres dans le Manuscrit ?</b>
-          <p>Ils y deviennent un manuscrit, avec leur mise en forme et leurs images. Sur ta Station rien ne bouge : tes lecteurs voient la même chose. Ensuite, tu écris et tu publies depuis le Manuscrit.</p>
+          <b>Ramener les {n} {feuilleton ? "épisodes" : "chapitres"} dans le Manuscrit ?</b>
+          <p>{feuilleton ? "Ce feuilleton est écrit : ses épisodes deviennent les chapitres d'un manuscrit (la liste garde le nom « Épisodes »), avec leur mise en forme et leurs images." : "Ils y deviennent un manuscrit, avec leur mise en forme et leurs images."} Sur ta Station rien ne bouge : tes lecteurs voient la même chose. Ensuite, tu écris et tu publies depuis le Manuscrit.</p>
           <div><button type="button" className="of-oui" onClick={creeManuscrit} data-testid="fiche-demande-oui">Les ramener</button><button type="button" className="of-non" onClick={() => setDemande(false)}>Pas maintenant</button></div>
         </div>
       </div>}
 
       {/* le sous-menu du contenu : tes chapitres, et tu vas pile où tu veux */}
-      {chap && ms && <OeuvreChapitres c={c} ms={ms} items={items} at={atLike} sortant={sortant === "chap"} fermer={fermerChap} ecrire={(id) => ecrire(id)} nouveau={nouveauChapitre} busyNouveau={busy}
+      {chap && ms && <OeuvreChapitres c={c} ms={ms} mot={mot} typeLabel={feuilleton ? "Feuilleton écrit" : mot === "épisode" ? "Feuilleton écrit" : "Livre en chapitres"} changerType={() => { setChap(false); ouvre(ecranDe("content")); }} items={items} at={atLike} sortant={sortant === "chap"} fermer={fermerChap} ecrire={(id) => ecrire(id)} nouveau={nouveauChapitre} busyNouveau={busy}
         toutMs={() => ecrire()} versEnLigne={() => { setChap(false); ouvre(ecranDe("content")); }} sfx={sfx} change={async () => { await qc.invalidateQueries({ queryKey: ["atelier"] }); if (at?.refresh) await at.refresh(); await recharge(); }} />}
       {msOuvert && <Suspense fallback={null}><ManuscritEmbarque msId={msOuvert.id} ch={msOuvert.ch} hote={!at} onClose={() => { setMsOuvert(null); setChap(true); qc.invalidateQueries({ queryKey: ["atelier"] }); recharge(); }} /></Suspense>}
       {objetOuvert && ms && <Suspense fallback={null}><ObjetEmbarque msId={ms.id} onClose={() => { setObjetOuvert(false); qc.invalidateQueries({ queryKey: ["atelier"] }); }} /></Suspense>}

@@ -24,7 +24,7 @@ export default function ShareCardDialog({ item, unit, onClose, poster, catLabel,
   const [url, setUrl] = useState(null); const [blob, setBlob] = useState(null);
   const pretty = item.id ? `${urlIci()}/oeuvre/${item.id}` : urlIci(); // le lien écrit sur l'image
   const link = shareLink(item.id, unit ? unit.index - 1 : null); // le lien envoyé : avec l'aperçu (image, titre) dans les messageries
-  const unitName = unit ? `${unit.kind === "episode" ? "Épisode" : (item.unit_label || "Chapitre")} ${unit.index}` : "";
+  const unitName = unit ? `${unit.kind === "episode" ? "Épisode" : (item.unit_label ? item.unit_label.replace(/s$/, "") : "Chapitre")} ${unit.index}` : "";
   const kicker = unit ? `${unitName}${unit.title && unit.title.toLowerCase() !== unitName.toLowerCase() ? " · " + unit.title : ""}` : (catLabel || "Nouvelle œuvre");
   const when = mode === "date" && unit?.release_at ? `Sortie ${longDate(unit.release_at)}` : unit ? "Disponible maintenant sur la station" : "À découvrir sur la station";
   const days = mode === "date" && unit?.release_at ? Math.max(0, Math.ceil((new Date(unit.release_at) - new Date()) / 864e5)) : -1;

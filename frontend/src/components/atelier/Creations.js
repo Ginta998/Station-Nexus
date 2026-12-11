@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
 import { toast } from "sonner";
 import { IoArrowBack, IoCloudUploadOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoSearch } from "react-icons/io5";
-import { listCreations, listCategories, getCreation, createCreation, posterUrl, uploadJournalImage } from "@/lib/api";
+import { listCreations, listCategories, getCreation, createCreation, posterUrl, uploadJournalImage, getCreationFull } from "@/lib/api";
 import { isOeuvre, isFolder, imgSrc } from "@/lib/atelier";
 import { oeuvreFromCreation } from "@/components/atelier/StationLink";
 import { CoverDialog } from "@/components/atelier/AlexCore";
@@ -77,7 +77,9 @@ export function Rapatriement({ at, go }) {
       let r = "ok";
       try { if (meme) { await at.saveItem({ ...meme, image: meme.image || posterUrl(c.id, c.updated_at), fields: { ...meme.fields, creation_id: c.id } }); r = "relie"; } else await oeuvreFromCreation(at, c, u?.id || null, true); } catch (_) { r = "erreur"; }
       // une œuvre écrite : ses chapitres deviennent son manuscrit, déjà reliés à ce qui est en ligne
-      if (r !== "erreur" && estTexte(c) && (c.chapters_count || (c.chapters || []).length) && !manuscritDe(at.allItems || at.items, c.id)) {
+      // (un feuilleton écrit rangé en épisodes aussi : la liste légère ne dit pas s'ils ont un lien, on regarde la création complète)
+      let cc = c; if (r !== "erreur" && c.launch_type === "episodes") { try { cc = await getCreationFull(c.id); } catch (_) { /* on laisse */ } }
+      if (r !== "erreur" && estTexte(cc) && (cc.chapters_count || (cc.chapters || []).length || (cc.episodes || []).length) && !manuscritDe(at.allItems || at.items, c.id)) {
         setMsEtat((m) => ({ ...m, [c.id]: "…" }));
         try { await manuscritDepuisStation(at, c, u?.id || null); setMsEtat((m) => ({ ...m, [c.id]: "ok" })); } catch (_) { setMsEtat((m) => ({ ...m, [c.id]: "plus tard" })); }
       }

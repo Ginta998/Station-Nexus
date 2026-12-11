@@ -53,9 +53,9 @@ const STYLE_HINT = {
   survivance: "Tons sourds, notes scotchées, sobriété", cristal: "Verre, lumière, typographie fine",
 };
 const LAUNCH = [
-  ["chapters", "Chapitres", "Un lecteur page par page", IoBookOutline],
+  ["chapters", "Texte", "Livre ou feuilleton écrit : se lit page par page", IoBookOutline],
   ["album", "Album", "Des titres à écouter", IoDiscOutline],
-  ["episodes", "Épisodes", "Une liste d'épisodes", IoListOutline],
+  ["episodes", "Série vidéo", "Des épisodes en liens (YouTube, Vimeo…)", IoListOutline],
   ["film", "Film", "Lecture dans la plateforme", IoFilmOutline],
   ["reader", "Extrait", "Un texte court à lire", IoReaderOutline],
   ["link", "Lien", "Ouvre un autre site", IoLinkOutline],
@@ -590,6 +590,18 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     </div>
   );
 
+  // changer de type sans rien perdre : des épisodes écrits (sans lien) deviennent les chapitres d'un feuilleton, et l'inverse
+  const changerType = (v) => {
+    const eps = form.episodes || []; const chs = form.chapters || [];
+    if (v === "chapters" && form.launch_type === "episodes" && eps.length && !chs.length && !eps.some((e) => String(e.url || "").trim())) {
+      set("chapters", eps.map((e) => { const { url, ...r } = e; return { ...r, content: r.content || "", rich: r.rich ?? /<\/?(p|h\d|blockquote|br)/i.test(r.content || "") }; })); // eslint-disable-line no-unused-vars
+      set("episodes", []); if (!form.unit_label) set("unit_label", "Épisodes");
+      toast.success("Tes épisodes écrits deviennent un feuilleton : le texte se travaille dans le Manuscrit");
+    } else if (v === "episodes" && form.launch_type === "chapters" && chs.length && !eps.length) {
+      toast.info("Tes chapitres restent rangés : une série vidéo a besoin d'un lien par épisode");
+    }
+    set("launch_type", v);
+  };
   const body = {
     themes: <WorldThemeLab form={form} set={set} creationId={isEdit ? initial.id : null} bg={bgPrev} cover={cover} onPeek={onPeek && isEdit ? () => setPeek(true) : undefined} full={wtFull} onFull={setWtFull} />,
     id: (
@@ -702,7 +714,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         ) : <><p className="rl-sub"><b>Ce que lance l'œuvre</b></p>
         <div className="rl-types" data-testid="editor-launch-type">
           {LAUNCH.filter(([v]) => v !== "game" || form.launch_type === "game").map(([v, l, d, Icon]) => (
-            <button type="button" key={v} className={form.launch_type === v ? "on" : ""} onClick={() => { set("launch_type", v); setTypeOpen(false); }} data-testid={`editor-launch-${v}`}><Icon size={20} /><b>{l}</b><small>{d}</small></button>
+            <button type="button" key={v} className={form.launch_type === v ? "on" : ""} onClick={() => { changerType(v); setTypeOpen(false); }} data-testid={`editor-launch-${v}`}><Icon size={20} /><b>{l}</b><small>{d}</small></button>
           ))}
         </div></>}
         {/* un livre s'écrit dans l'Atelier ; des planches ou des épisodes (des liens) se déposent directement */}

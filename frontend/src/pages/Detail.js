@@ -111,6 +111,8 @@ export default function Detail() {
   const [msReecrit, setMsReecrit] = useState(null); // « Réécrire le chapitre » : le Manuscrit s'ouvre par-dessus la lecture, sur ce chapitre
   // une œuvre reliée au Manuscrit se réécrit dans le Manuscrit ; sinon, l'éditeur de chapitre
   const reecrire = async (key, i) => {
+    // un feuilleton écrit, encore rangé en épisodes : il passe d'abord dans le Manuscrit (page de l'œuvre › Le contenu)
+    if (key === "episodes") { const { estFeuilleton } = await import("@/lib/oeuvreManuscrit"); if (estFeuilleton(item)) { setWorkRead(null); setEditorSec(""); setEditorOpen(true); toast.info("Ce feuilleton est écrit : « Le contenu » le ramène dans le Manuscrit, où il se travaille désormais."); return; } }
     if (key === "chapters") {
       try { const { bootstrapAvecAttente } = await import("@/lib/atelier"); const { manuscritDe } = await import("@/lib/oeuvreManuscrit");
         const ms = manuscritDe((await bootstrapAvecAttente())?.items, item.id);
