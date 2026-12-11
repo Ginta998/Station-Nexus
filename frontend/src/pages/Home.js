@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
+import { versAtelier } from "@/lib/versAtelier";
+import { sansBrouillon } from "@/lib/versAtelier";
 import { useQuery } from "@tanstack/react-query";
 import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoArrowForward } from "react-icons/io5";
 import { toast } from "sonner";
@@ -117,7 +119,7 @@ export default function Home() {
   const { user, openAuth } = useAuth();
   const { membershipActive } = useEntitlements();
 
-  const { data: all = [], refetch, isLoading } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
+  const { data: all = [], refetch, isLoading } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: sansBrouillon });
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const { data: memberPlan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
   const { data: settings, refetch: refetchSettings } = useQuery({ queryKey: ["site-settings"], queryFn: getSettings });
@@ -262,9 +264,10 @@ export default function Home() {
   // actions
   const pushRecent = (id) => { try { const r = JSON.parse(localStorage.getItem("sx_recent") || "[]"); const nx = [id, ...r.filter((x) => x !== id)].slice(0, 8); localStorage.setItem("sx_recent", JSON.stringify(nx)); } catch (_) {} };
   const open = (id) => { pushRecent(id); if (all.some((c) => c.id === id)) { window.dispatchEvent(new CustomEvent("nx-start", { detail: { id } })); return; } sfx("select"); nav(`/oeuvre/${id}`); };
-  const openCreate = () => { setEditing(null); setEditorOpen(true); };
+  // l'Atelier crée, la Station publie : créer ou modifier ouvre l'Atelier
+  const openCreate = () => versAtelier(nav, { nouvelle: true });
   const [editSec, setEditSec] = useState("");
-  const openEditItem = (it, sec = "") => { setEditing(it); setEditSec(sec); setEditorOpen(true); };
+  const openEditItem = (it, sec = "") => versAtelier(nav, { cid: it.id, sec });
   // les objets des blocs (accès rapide, univers…) ont aussi Modifier et Mettre à la une au clic droit, pour l'admin
   useEffect(() => { setBlocAdmin(isAdmin ? { edit: (it, sec) => openEditItem(it, sec), feature: (it) => setFeaturedItemR.current?.(it), featured: (id) => featuredIdsR.current.includes(id) } : null); return () => setBlocAdmin(null); }, [isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   const doDeleteItem = async (it) => {

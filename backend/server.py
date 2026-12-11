@@ -264,6 +264,7 @@ class Creation(BaseModel):
     has_reading_audio: bool = False
     has_poster: bool = False
     has_bg: bool = False
+    brouillon: bool = False             # pas encore sur la Station : la création vit dans l'Atelier, le public ne la voit pas
     coming_soon: bool = False
     release_month: Optional[str] = ""   # French month name or ""
     release_year: Optional[str] = ""    # e.g. "2026" or ""
@@ -346,6 +347,7 @@ class CreationInput(BaseModel):
     episodes: List[Episode] = Field(default_factory=list)
     tracks: List[Track] = Field(default_factory=list)
     chapters: List[Chapter] = Field(default_factory=list)
+    brouillon: bool = False
     coming_soon: bool = False
     release_month: Optional[str] = ""
     release_year: Optional[str] = ""
@@ -1054,8 +1056,12 @@ async def _light_creations(q: dict) -> list:
 
 # ---------------- Creations ----------------
 @api_router.get("/creations", response_model=List[Creation])
-async def list_creations(category: Optional[str] = None):
-    q = {"category": category} if category else {}
+async def list_creations(category: Optional[str] = None, authorization: Optional[str] = Header(None)):
+    q: Dict[str, Any] = {"category": category} if category else {}
+    # une création en brouillon (pas encore publiée depuis l'Atelier) n'existe que pour l'admin
+    uid = await _optional_uid(authorization)
+    if not (uid and await _admin_ici(uid)):
+        q["brouillon"] = {"$ne": True}
     return await _light_creations(q)
 
 
@@ -1104,6 +1110,8 @@ async def get_creation(cid: str, request: Request, media: bool = False, authoriz
     is_admin = False
     if uid:
         is_admin = await _admin_ici(uid)
+    if doc.get("brouillon") and not is_admin:
+        raise HTTPException(404, "Création introuvable")
     if not has_access and is_admin:
         # admin must always receive full content, otherwise saving the editor would wipe locked chapters
         has_access = True

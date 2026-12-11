@@ -219,7 +219,8 @@ function longPress(fn) {
   };
 }
 
-export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section }) {
+// embed : les sections à montrer, posées dans une page (l'œuvre dans l'Atelier) au lieu de la fenêtre
+export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, embed }) {
   const myThemes = useWorldThemes();
   const [jaqOpen, setJaqOpen] = useState(false); const jaqDef = useJaqDefault();
   const [lecteur, setLecteur] = useState(null); // aperçu fidèle : le vrai lecteur, avec le brouillon
@@ -274,6 +275,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   // Clavier : Échap pour fermer (avec confirmation si rien n'est enregistré), Ctrl/Cmd + S pour enregistrer
   keyRef.current = (e) => {
     if (!open || writing) return;
+    if (embed) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); } return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (peek) setPeek(false); else tryClose(); }
   };
@@ -390,7 +392,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       const garde = new Set((payload.tracks || []).map((t) => ids[t.id] || t.audio_id).filter(Boolean));
       for (const t of (initial?.tracks || [])) if (t.audio_id && !garde.has(t.audio_id)) deleteAsset(t.audio_id).catch(() => {});
       toast.success(isEdit ? "Création mise à jour" : "Création ajoutée");
-      dropDraft(isEdit ? initial.id : null); setDirty(false); onSaved?.(); close();
+      dropDraft(isEdit ? initial.id : null); setDirty(false); onSaved?.(saved); if (!embed) close();
     } catch { toast.error("Erreur lors de l'enregistrement"); } finally { setSaving(false); }
   };
 
@@ -796,9 +798,31 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     ),
   };
 
+  const embedded = embed && (
+    <div className={"rl rl-embed" + (dark ? " rl-dark" : "")} style={{ "--rl-acc": acc }} data-testid="editor-embed">
+      {draft && fullState === "ok" && (
+        <div className="rl-draft" data-testid="editor-draft">
+          <span>Un brouillon non enregistré existe.</span>
+          <button type="button" className="rl-btn go" onClick={() => { setForm((f) => ({ ...f, ...draft.form })); setDirty(true); setDraft(null); toast.success("Brouillon repris"); }}>Reprendre</button>
+          <button type="button" className="rl-btn ghost" onClick={() => { dropDraft(initial?.id); setDraft(null); }}>Ignorer</button>
+        </div>
+      )}
+      {embed.map((k) => (
+        <section className="rl-sec" key={k} data-testid={`editor-embed-${k}`}>
+          <header className="rl-sec-h"><h2>{SECTIONS.find(([x]) => x === k)?.[1]}</h2></header>
+          {body[k]}
+        </section>
+      ))}
+      <div className={"rl-embed-bar" + (dirty ? " on" : "")}>
+        <span className={"rl-state" + (fullState === "loading" ? " load" : dirty ? " dirty" : "")}>{fullState === "loading" ? "CHARGEMENT…" : fullState === "error" ? "INCOMPLET" : dirty ? "NON ENREGISTRÉ" : "À JOUR"}</span>
+        <button type="button" className="rl-btn go" onClick={save} disabled={saving || !dirty} data-testid="editor-save">{saving ? "Enregistrement…" : <><IoCheckmark /> Enregistrer</>}</button>
+      </div>
+    </div>
+  );
+
   return (
     <>
-      <div className={"rl" + (dark ? " rl-dark" : "") + (peek ? " rl-peeking" : "") + (sec === "themes" ? (wtFull ? " rl-full" : " rl-wide") : "")} style={{ "--rl-acc": acc }} data-testid={peek ? "editor-dialog-peek" : "editor-dialog"} role="dialog" aria-label={isEdit ? "Modifier la création" : "Nouvelle création"}>
+      {embedded || <div className={"rl" + (dark ? " rl-dark" : "") + (peek ? " rl-peeking" : "") + (sec === "themes" ? (wtFull ? " rl-full" : " rl-wide") : "")} style={{ "--rl-acc": acc }} data-testid={peek ? "editor-dialog-peek" : "editor-dialog"} role="dialog" aria-label={isEdit ? "Modifier la création" : "Nouvelle création"}>
         <header className="rl-top">
           <button type="button" className="rl-ico" onClick={tryClose} aria-label="Fermer" data-testid="editor-close"><IoClose size={20} /></button>
           <div className="rl-brand"><small>STATION NEXUS · ATELIER DE L'ŒUVRE</small><b>{form.title || (isEdit ? "Sans titre" : "Nouvelle création")}</b></div>
@@ -867,9 +891,9 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <button type="button" className="rl-btn ghost" onClick={() => setAskLeave(false)}>Rester</button>
           </div>
         )}
-      </div>
+      </div>}
 
-      {peek && (
+      {!embed && peek && (
         <div className="rl-peekbar" style={{ "--rl-acc": acc }}>
           <span><IoEyeOutline /> Aperçu en direct · rien n'est enregistré</span>
           <button type="button" className="rl-btn ghost" onClick={() => setPeek(false)} data-testid="editor-peek-back">Revenir à l'atelier</button>

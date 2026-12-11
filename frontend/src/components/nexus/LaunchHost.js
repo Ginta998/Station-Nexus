@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { sansBrouillon } from "@/lib/versAtelier";
 import { useQuery } from "@tanstack/react-query";
 import { listCreations, listCategories, posterUrl, bgUrl } from "@/lib/api";
 import { playLaunch, getLaunchSound, launchFormatOf } from "@/lib/launchSound";
@@ -25,7 +26,7 @@ const CTA = { vhs: "▶ PLAY", vinyle: "◉ FACE A", codex: "◈ CODEX", livre: 
 export default function LaunchHost() {
   const nav = useNavigate();
   const { sfx, uiVolume = 0.6, muted } = useApp();
-  const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
+  const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: sansBrouillon });
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const catOf = useMemo(() => Object.fromEntries(cats.map((c) => [c.key, c])), [cats]);
   const [launch, setLaunch] = useState(null);

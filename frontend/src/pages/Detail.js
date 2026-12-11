@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { AgeGate, adultOk } from "@/components/Classement";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { versAtelier } from "@/lib/versAtelier";
 import { openInAtelier } from "@/lib/publish";
 import { useQuery } from "@tanstack/react-query";
 import { IoArrowBack, IoHome, IoPlay, IoPause, IoClose, IoCart, IoCreateOutline, IoTrashOutline, IoMusicalNotes, IoOpenOutline, IoBookOutline, IoLogoYoutube, IoHeart, IoHeartOutline, IoFilmOutline, IoLockClosed, IoDownloadOutline, IoSparklesOutline } from "react-icons/io5";
@@ -415,8 +416,8 @@ export default function Detail() {
           intentionUrl={item.intention_file_id ? assetDownloadUrl(item.intention_file_id) : null}
           fav={isFavorite(item.id)} onFav={() => { sfx("nav"); toggleFavorite(item.id); }}
           onAmbient={item.has_audio ? () => { sfx("nav"); playAmbient(item.id); } : null} ambientOn={thisPlaying}
-          onAmbientSetup={() => { setEditorSec("sound"); setEditorOpen(true); }}
-          isAdmin={isAdmin} onEdit={() => { sfx("select"); setEditorSec("id"); setEditorOpen(true); }}
+          onAmbientSetup={() => versAtelier(nav, { cid: item.id, sec: "sound" })}
+          isAdmin={isAdmin} onEdit={() => { sfx("select"); versAtelier(nav, { cid: item.id, sec: "id" }); }}
           onExit={(n = 1) => { stopAmbient(); if (window.history.length > n) nav(-n); else nav("/"); }} onHome={() => { stopAmbient(); nav("/"); }} sfx={sfx} toComments={toComments}
           onEditUnit={isAdmin ? (i) => setQuickEdit({ key: item.launch_type === "episodes" ? "episodes" : "chapters", i }) : undefined}
           onDeleteUnit={isAdmin ? async (i) => { try { await deleteUnit(item.id, item.launch_type === "episodes" ? "episodes" : "chapters", i); toast.success("Supprimé"); refetch(); } catch (_) { toast.error("Suppression impossible"); } } : undefined} />
@@ -448,7 +449,7 @@ export default function Detail() {
             <ShareMenu item={item} cardRef={cardRef} testid="detail-share-icon" />
             {isAdmin && (
               <>
-                <button data-testid="detail-edit" onClick={() => setEditorOpen(true)} className="p-2.5 border" style={btn}><IoCreateOutline size={18} /></button>
+                <button data-testid="detail-edit" onClick={() => versAtelier(nav, { cid: item.id })} className="p-2.5 border" style={btn}><IoCreateOutline size={18} /></button>
                 <button data-testid="detail-atelier" onClick={() => openInAtelier(nav, item.id)} className="p-2.5 border" style={btn} title="Ouvrir son œuvre dans l'atelier" aria-label="Ouvrir dans l'atelier"><span style={{ display: "inline-block", width: 18, lineHeight: "18px", fontSize: 15 }}>工</span></button>
                 <button data-testid="detail-delete" onClick={doDelete} className="p-2.5 border" style={{ ...btn, color: "var(--brand)" }}><IoTrashOutline size={18} /></button>
               </>

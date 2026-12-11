@@ -29,12 +29,12 @@ export const creationOfItem = (at, it) => {
 };
 
 // Créer l'œuvre de l'atelier à partir d'une création déjà en ligne (titre, affiche, pitch repris, déjà reliée)
-export async function oeuvreFromCreation(at, c, universe_id) {
+export async function oeuvreFromCreation(at, c, universe_id, quiet = false) {
   const doc = await at.createItem({
     kind: "document", title: c.title, universe_id: universe_id || null, image: posterUrl(c.id, c.updated_at),
     fields: { oeuvre: true, format: c.launch_type === "episodes" || c.launch_type === "film" ? "serie" : "livre", status: "en cours", color: c.accent || "#ffb340", kanji: c.kanji || "", desc: c.tagline || stripHtml(c.synopsis || "").slice(0, 400), playlist: "", creation_id: c.id },
   });
-  toast.success(`Œuvre « ${c.title} » créée et reliée`);
+  if (!quiet) toast.success(`Œuvre « ${c.title} » créée et reliée`);
   return doc;
 }
 

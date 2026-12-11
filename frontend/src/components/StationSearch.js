@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
+import { sansBrouillon } from "@/lib/versAtelier";
 import { useQuery } from "@tanstack/react-query";
 import { IoSearch, IoClose } from "react-icons/io5";
 import { listCreations, listCategories, listJournal } from "@/lib/api";
@@ -21,7 +22,7 @@ export default function StationSearch({ onClose }) {
   const nav = useNavigate();
   const [q, setQ] = useState(""); const [tab, setTab] = useState("all"); const [sel, setSel] = useState(0);
   const input = useRef(null); const list = useRef(null);
-  const { data: creations = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
+  const { data: creations = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: sansBrouillon });
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const { data: journal = [] } = useQuery({ queryKey: ["journal-search"], queryFn: () => listJournal() });
   useEffect(() => { input.current?.focus(); sfx?.("open"); }, []); // eslint-disable-line react-hooks/exhaustive-deps

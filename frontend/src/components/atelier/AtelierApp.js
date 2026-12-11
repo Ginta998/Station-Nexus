@@ -39,7 +39,7 @@ import BunnyBrains from "@/components/atelier/BunnyBrains";
 import BunnyPanel from "@/components/atelier/BunnyPanel";
 import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
-import OeuvreView from "@/components/atelier/OeuvreView";
+import { CreationsHome, Rapatriement, NouvelleCreation, OeuvrePage } from "@/components/atelier/Creations";
 import OeuvreForm from "@/components/atelier/OeuvreForm";
 // la page Vision est sortie de l'Atelier : elle vit dans la tour de contrôle, avec les documents du projet
 function VisionDemenage() {
@@ -168,12 +168,12 @@ export default function AtelierApp({ onLeave }) {
   // arrivée depuis la station (« Ouvrir dans l'atelier ») : l'œuvre de la création, créée et reliée si elle n'existe pas encore
   useEffect(() => {
     if (!at.data) return;
-    let cid = ""; try { cid = sessionStorage.getItem("nx-at-open") || ""; sessionStorage.removeItem("nx-at-open"); } catch (_) {}
+    let cid = "", tab = ""; try { cid = sessionStorage.getItem("nx-at-open") || ""; tab = sessionStorage.getItem("nx-at-tab") || ""; sessionStorage.removeItem("nx-at-open"); sessionStorage.removeItem("nx-at-tab"); } catch (_) {}
     if (!cid) return;
     (async () => {
       let o = oeuvreOfCreation(at, cid);
-      if (!o) { try { const c = await getCreation(cid); o = await oeuvreFromCreation(at, c, at.universes.find((u) => (u.creation_ids || []).includes(cid))?.id || null); } catch (_) { return; } }
-      setView({ name: "oeuvre", id: o.id });
+      if (!o) { try { const c = await getCreation(cid); o = await oeuvreFromCreation(at, c, at.universes.find((u) => (u.creation_ids || []).includes(cid))?.id || null, true); } catch (_) { return; } }
+      setView({ name: "oeuvre", id: o.id, tab: tab || "creer" });
     })();
   }, [!!at.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const ctx = { at, go, open, launch, mini: (s) => setMini(s), editUniverse: setUForm, editOeuvre: setOForm, importDocs, openBrains: () => setBrains(true) };
@@ -261,7 +261,10 @@ export default function AtelierApp({ onLeave }) {
           {vn === "universes" && <UniversesHub {...ctx} />}
           {vn === "templates" && <TemplatesPage {...ctx} />}
           {vn === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
-          {vn === "oeuvre" && <OeuvreView {...ctx} id={view.id} />}
+          {vn === "oeuvre" && <OeuvrePage {...ctx} id={view.id} tab={view.tab} />}
+          {vn === "creations" && <CreationsHome {...ctx} rap={view.rap} />}
+          {vn === "rapatriement" && <Rapatriement {...ctx} />}
+          {vn === "nouvelle" && <NouvelleCreation {...ctx} />}
           {vn === "inbox" && (
             <section className="at-view">
               <header className="at-head"><p className="at-eyebrow mono">// IDÉES EN VRAC</p><h1>Inbox</h1><p className="at-sub">Tout ce que tu notes sans univers atterrit ici. Range-le quand tu veux.</p></header>

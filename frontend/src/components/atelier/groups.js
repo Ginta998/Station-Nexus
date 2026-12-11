@@ -20,6 +20,7 @@ import "@/components/atelier/groups.css";
 // "@focus", "@bunny" et "@shop" ne sont pas des pages : ils ouvrent le mode Focus, Bunny et le Nexus Shop.
 export const PAGES = {
   home: { label: "Pont", sub: "POSTE DE COMMANDEMENT", ic: "at-pont", Icon: IoPlanetOutline, kj: "艦" },
+  creations: { label: "Créations", sub: "CRÉER · PUBLIER · FORGER", ic: "at-manuscrit", Icon: IoCreateOutline, kj: "作" },
   universes: { label: "Nexus Drive", tab: "Mondes et fichiers", sub: "MONDES, ŒUVRES & FICHIERS", ic: "at-drive", Icon: IoGridOutline, kj: "界" , module: "drive" },
   inbox: { label: "Inbox", sub: "IDÉES EN VRAC", ic: "at-inbox", Icon: IoFileTrayOutline, kj: "箱" , module: "inbox" },
   templates: { label: "Templates", sub: "BIBLIOTHÈQUE", ic: "at-templates", Icon: IoLibraryOutline, kj: "型" , module: "tpl" },
@@ -68,6 +69,7 @@ export const tabLabel = (k) => PAGES[k]?.tab || PAGES[k]?.label || k;
 export const SALON_PAGES = ["cinema", "radio", "salon", "arcade", "alexandrie", "ensemble"];
 export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "home", pages: ["home"] },
+  { id: "creations", pages: ["creations"] },
   { id: "drive", label: "Nexus Drive", sub: "MONDES · INBOX · TEMPLATES", pages: ["universes", "inbox", "templates"] },
   { id: "tasks", pages: ["tasks"] },
   { id: "vision", pages: ["vision"] },
@@ -97,6 +99,8 @@ export function normMenu(m, mods) {
   const seen = new Set();
   const entries = m.entries.map((e) => ({ ...e, pages: (e.pages || []).filter((p) => ok(p) && !seen.has(p) && seen.add(p)) })).filter((e) => e.pages.length);
   const hidden = (m.hidden || []).filter((p) => ok(p) && !seen.has(p) && seen.add(p));
+  // les Créations, nouvelles venues, se rangent juste après le Pont (le cœur de l'Atelier)
+  if (!seen.has("creations")) { seen.add("creations"); const at = entries.findIndex((e) => e.pages.includes("home")); entries.splice(at + 1, 0, { id: "creations", pages: ["creations"] }); }
   PAGE_KEYS.forEach((p) => { if (ok(p) && !seen.has(p)) entries.push({ id: "p-" + p, pages: [p] }); });
   const icons = Object.fromEntries(Object.entries(m.icons || {}).filter(([p, r]) => PAGES[p] && r));
   return { v: 2, entries, hidden, icons };
@@ -121,7 +125,7 @@ export function useAtelierMenu(at) {
 }
 
 // La page affichée, ramenée à sa page du menu (une œuvre ou un univers ouverts sont dans le Nexus Drive)
-export const pageOf = (name) => (name === "universe" || name === "oeuvre" ? "universes" : name);
+export const pageOf = (name) => (name === "universe" ? "universes" : name === "oeuvre" || name === "nouvelle" || name === "rapatriement" ? "creations" : name);
 export const entryOf = (menu, name) => menu.entries.find((e) => e.pages.includes(pageOf(name)));
 export const entryLabel = (e) => e.label || (e.pages.length === 1 ? pageLabel(e.pages[0]) : pageLabel(e.pages[0]));
 export const entrySub = (e) => e.sub || (e.pages.length === 1 ? PAGES[e.pages[0]]?.sub : e.pages.map(tabLabel).join(" · ").toUpperCase());
