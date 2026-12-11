@@ -37,7 +37,7 @@
 .ki-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .ki-carte{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;cursor:pointer;text-align:center}
 .ki-carte.on{border-color:var(--acc);background:rgba(59,125,221,.12)}
-.ki-carte b{font:600 15px "Lexend",sans-serif}.ki-carte small{font-size:12px;line-height:1.35;color:rgba(241,235,224,.6)}
+.ki-carte>b{font:600 15px "Lexend",sans-serif}.ki-carte>small{font-size:12px;line-height:1.35;color:rgba(241,235,224,.6)}
 .ki-mini{position:relative;width:76px;height:104px;background:var(--f,#fff);box-shadow:0 8px 16px rgba(0,0,0,.5);display:grid;place-items:center;color:#c8323c}
 .ki-mini.wt{width:52px;height:104px;border-radius:6px}
 .ki-mini::before{content:"";position:absolute;inset:7%;border:1.5px solid rgba(0,0,0,.6)}
@@ -234,7 +234,7 @@
 /* ---- Kitano ---- */
 .ki-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .ki-carte{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px 14px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;cursor:pointer;text-align:center}
-.ki-carte.on{border-color:var(--acc);background:rgba(59,125,221,.14)}.ki-carte b{font:600 15px "Lexend",sans-serif}.ki-carte small{font-size:12.5px;color:rgba(241,235,224,.6)}
+.ki-carte.on{border-color:var(--acc);background:rgba(59,125,221,.14)}.ki-carte>b{font:600 15px "Lexend",sans-serif}.ki-carte>small{font-size:12.5px;color:rgba(241,235,224,.6)}
 .ki-tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media (min-width:700px){.ki-tuiles{grid-template-columns:repeat(3,1fr)}}
 .ki-tuiles button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px 12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;cursor:pointer;text-align:center}
@@ -592,7 +592,7 @@ button.ki-ptprev{display:block;padding:0;background:none;border:0;cursor:pointer
 @media (min-width:640px){.ki-cartes.obj.trois{grid-template-columns:repeat(3,1fr)}}
 .ki-cartes.obj.trois .ki-carte{flex-direction:row;justify-content:flex-start;gap:16px;text-align:left;padding:14px 16px;min-height:0;display:grid;grid-template-columns:130px 1fr;grid-template-rows:auto auto;align-items:center}
 .ki-cartes.obj.trois .ki-carte .ki-objw{grid-row:1/3;height:130px}
-.ki-cartes.obj.trois .ki-carte b{align-self:end;font:600 21px "Lexend",sans-serif}.ki-cartes.obj.trois .ki-carte small{align-self:start}
+.ki-cartes.obj.trois .ki-carte>b{align-self:end;font:600 21px "Lexend",sans-serif}.ki-cartes.obj.trois .ki-carte>small{align-self:start}
 @media (min-width:640px){.ki-cartes.obj.trois .ki-carte{grid-template-columns:1fr;grid-template-rows:200px auto auto;text-align:center;justify-items:center}.ki-cartes.obj.trois .ki-carte .ki-objw{grid-row:auto;height:200px}}
 .ki-cartes.obj.trois .ki-objw>.ki-scv{width:92px}
 .ki-oprep{position:relative;display:block;width:124px;height:110px}
@@ -726,6 +726,28 @@ button.ki-ptprev{display:block;padding:0;background:none;border:0;cursor:pointer
 .ki-aff:not(.m-cadre) .gen{text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .ki-aff.m-minimal:not(.petit) .ti{bottom:calc(4.5% + 16cqw)}
 .ki-aff .ti{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* la page de scénario des choix de départ */
+.ki-opage{display:block;width:96px;margin:0 auto}
+.ki-opage .pg{position:relative;display:flex;flex-direction:column;gap:3px;aspect-ratio:210/297;padding:14% 11% 10% 16%;background:#fbfaf6;color:#1a1a1a;font:7px/1.25 "Courier Prime","Courier New",monospace;box-shadow:2px 2px 0 #e6e2d8,4px 4px 0 #cfc9bc,0 14px 22px -8px rgba(0,0,0,.7);text-align:left;overflow:hidden}
+.ki-opage i{font-style:normal;display:block}
+.ki-opage .sl{font-weight:700;text-transform:uppercase}
+.ki-opage .pe{text-align:center;margin-top:3px;text-transform:uppercase}.ki-opage .di{margin:0 14%;text-align:center}.ki-opage .ac.c{margin-top:3px}
+.ki-opage .cur{width:1px;height:9px;background:#1a1a1a;animation:kiCur 1s steps(1) infinite;margin-top:-12px;margin-left:21px}
+@keyframes kiCur{50%{opacity:0}}
+.ki-opage .bt{margin-top:4px;font:600 6px "JetBrains Mono",monospace;letter-spacing:.12em;color:#fff;background:var(--acc);align-self:flex-start;padding:1px 3px}
+.ki-opage .vd{height:9px;background:repeating-linear-gradient(180deg,transparent 0 3px,#d9d4c8 3px 4px)}
+.ki-cartes.obj.trois .ki-opage,.ki-cartes.obj.trois .ki-impobj{width:84px}
+.ki-modch{display:flex;justify-content:center;gap:2px;margin:14px 0 6px}
+.ki-modch button{white-space:nowrap;background:none;border:0;border-bottom:2px solid rgba(241,235,224,.15);color:rgba(241,235,224,.6);padding:10px 8px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.ki-modch button.on{border-bottom-color:var(--acc);color:#f1ebe0}
+.ki-modbt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:6px 0 0;font-size:12.5px;color:rgba(241,235,224,.6)}
+.ki-modbt span{counter-increment:kib}.ki-modbt span::before{content:counter(kib) " · ";color:var(--acc);font:600 10px "JetBrains Mono",monospace}
+.ki-modbt{counter-reset:kib}
+/* les cartes de choix, sans cadre : un aplat, et le choix se marque d'un trait */
+#p11 .ki-carte{border:0;background:rgba(255,255,255,.04);position:relative}
+#p11 .ki-carte.on{background:rgba(59,125,221,.16);box-shadow:inset 3px 0 0 var(--acc)}
+#p11 .ki-carte.deco.on{box-shadow:inset 3px 0 0 var(--acc)}
+#p11 .ki-wiz .ki-go.creux,#p11 #ki-wiz .ki-go.creux{border:0;background:rgba(241,235,224,.08)}
 </style>
 
 <div class="ki-top"><button type="button" class="ki-b" id="ki-ret">‹ PROTOTYPES</button><span class="ki-t">P11 · KITANO<button type="button" id="ki-nom" aria-label="Réglages du film">Mes films</button></span></div>
@@ -977,6 +999,13 @@ function schema(k) {
   if (k === "heros") return `<span class="ki-sch cercle">${Array.from({ length: 12 }, (_, i) => `<i style="transform:rotate(${i * 30}deg) translateY(-30px)"></i>`).join("")}<b>12</b></span>`;
   return `<span class="ki-sch actes"><i style="flex:1">I</i><i style="flex:2">II</i><i style="flex:1">III</i></span>`;
 }
+// une page de scénario dactylographiée : écrite, vierge (le curseur attend) ou préparée par un modèle
+function objPage(m) {
+  const L = m === "scene" ? `<i class="sl">INT. CUISINE — NUIT</i><i class="ac">Cendrine trouve une clé.</i><i class="pe">CENDRINE</i><i class="di">On part.</i><i class="pe">THÉO</i><i class="di">Avec quoi ?</i>`
+    : m === "vierge" ? `<i class="sl">INT. </i><i class="cur"></i>`
+    : `<i class="bt">OUVERTURE</i><i class="sl">INT. </i><i class="vd"></i><i class="bt">TOURNANT</i><i class="sl">EXT. </i><i class="vd"></i><i class="bt">CLIMAX</i><i class="sl">INT. </i><i class="vd"></i>`;
+  return `<span class="ki-opage ${m}"><span class="pg">${L}</span></span>`;
+}
 // les objets des parcours : une planche de storyboard et son clap ; une timeline de montage
 function objPrepa() {
   const im = ["sb-c05.webp", "sb-c11.webp", "sb-c14.webp", "sb-c22.webp"];
@@ -988,7 +1017,7 @@ function objPost() {
 }
 // ===================== l'assistant =====================
 // trois parcours : écrire (structure), préparer ou finir un film (on part du scénario qu'on a, ou sans)
-const NOMS_PAS = { quoi: "Où en es-tu", film: "Le film", depart: "Départ", fichier: "Scénario", titre: "Affiche" };
+const NOMS_PAS = { quoi: "Étape", film: "Le film", depart: "Départ", fichier: "Scénario", titre: "Affiche" };
 const etapesW = () => W.depuisImp ? ["fichier", "quoi", "titre"]
   : W.quoi === "ecriture" ? ["quoi", "film", "depart", ...(W.structure === "import" ? ["fichier"] : []), "titre"]
   : ["quoi", "fichier", ...(W.imp ? [] : ["film"]), "titre"];
@@ -1010,9 +1039,11 @@ function wiz() {
   let h = "";
   const apercu = nouveauFilm({ titre: W.titre || "Ton film", auteur: W.auteur, type: W.type, ...affDe(W) }), P = pasW();
   if (P === "fichier") h = etapeFichier();
-  if (P === "quoi") h = `<p class="ki-q">${W.depuisImp ? "Où en est ce film ?" : "Où en est ton film ?"}</p><div class="ki-cartes obj trois">${[["ecriture", "J'écris", "Le scénario, ses versions", `<span class="ki-objw">${liasse(nouveauFilm({ titre: W.titre || (W.imp && W.imp.titre) || "Ton film", auteur: W.auteur }))}</span>`], ["prepa", "Je prépare", "Casting, découpage, tournage", `<span class="ki-objw">${objPrepa()}</span>`], ["post", "Postproduction", "Montage, son, étalonnage", `<span class="ki-objw">${objPost()}</span>`]].map(([k, l, d0, o]) => `<button type="button" class="ki-carte deco ${W.quoi === k ? "on" : ""}" data-quoi="${k}" style="--img:url(${I({ ecriture: "konett-dortoir-lune.webp", prepa: "ville-nuit.webp", post: "nocturne-052.webp" }[k])})">${o}<b>${l}</b><small>${d0}</small></button>`).join("")}</div>`;
+  if (P === "quoi") h = `<p class="ki-q">${W.depuisImp ? "Ce film en est à quelle étape ?" : "Ton film en est à quelle étape ?"}</p><div class="ki-cartes obj trois">${[["ecriture", "J'écris le scénario", "Rien n'est tourné : tout commence par l'écriture", `<span class="ki-objw">${objPage("scene")}</span>`], ["prepa", "Je prépare le tournage", "Le scénario est prêt : casting, découpage, tournage", `<span class="ki-objw">${objPrepa()}</span>`], ["post", "Je finis le film", "C'est tourné : montage, son, étalonnage", `<span class="ki-objw">${objPost()}</span>`]].map(([k, l, d0, o]) => `<button type="button" class="ki-carte deco ${W.quoi === k ? "on" : ""}" data-quoi="${k}" style="--img:url(${I({ ecriture: "konett-dortoir-lune.webp", prepa: "ville-nuit.webp", post: "nocturne-052.webp" }[k])})">${o}<b>${l}</b><small>${d0}</small></button>`).join("")}</div>`;
   if (P === "film") h = `<p class="ki-q">Quel film ?</p><div class="ki-cartes obj">${Object.entries(TYPES).map(([k, t], n) => `<button type="button" class="ki-carte ${W.type === k ? "on" : ""}" data-type="${k}"><span class="ki-objw">${affiche(nouveauFilm({ titre: t.l, type: k, teinte: TEINTES[n], affiche: t.img, policeAff: ["Anton", "Bebas Neue", "Cinzel", "Oswald", "Bebas Neue"][n] }), { petit: 1 })}</span><b>${t.l}</b><small>≈ ${t.d} min</small></button>`).join("")}</div><div class="ki-stepper centre"><button type="button" data-dur="-1" aria-label="Moins">−</button><b>${W.duree} min</b><button type="button" data-dur="1" aria-label="Plus">+</button></div>`;
-  if (P === "depart") h = `<p class="ki-q">Comment commencer ?</p><div class="ki-cartes obj"><button type="button" class="ki-carte ${W.structure === "import" ? "on" : ""}" data-wstruct="import"><span class="ki-objw"><span class="ki-impobj">${liasse(nouveauFilm({ titre: "Brouillon", auteur: "" }))}<em>⇪</em></span></span><b>J'ai un brouillon</b><small>Je l'importe et je continue</small></button>${Object.entries(STRUCTS).map(([k, x]) => `<button type="button" class="ki-carte ${W.structure === k ? "on" : ""}" data-wstruct="${k}"><span class="ki-objw">${schema(k)}</span><b>${k === "libre" ? "Page blanche" : x[0]}</b><small>${k === "libre" ? "Tu écris librement" : pluriel(x[1].length, "temps fort")}</small></button>`).join("")}</div><p class="ki-petit centre">${W.structure === "import" ? "PDF, Word, Final Draft, Fountain ou texte collé." : W.structure === "libre" ? "Une séquence vide, et tu écris." : "Tes séquences sont préparées, une par temps fort : tu n'as plus qu'à les remplir."}</p>`;
+  if (P === "depart") { const st = W.structure, mod = st !== "import" && st !== "libre", MODS = ["actes", "heros", "kishotenketsu"];
+    h = `<p class="ki-q">Comment commencer ?</p><div class="ki-cartes obj trois">${[["import", "J'importe mon scénario", "PDF, Word, Final Draft, Fountain", `<span class="ki-impobj">${liasse(nouveauFilm({ titre: "Mon film", auteur: "" }))}<em>⇪</em></span>`], ["libre", "Une page vierge", "Tu écris librement", objPage("vierge")], [mod ? st : "actes", "Avec un modèle", "Tes séquences sont déjà posées", objPage("modele")]].map(([k, l, d0, o]) => `<button type="button" class="ki-carte ${(k === st) ? "on" : ""}" data-wstruct="${k}"><span class="ki-objw">${o}</span><b>${l}</b><small>${d0}</small></button>`).join("")}</div>
+    ${mod ? `<div class="ki-modch">${MODS.map((k) => `<button type="button" class="${st === k ? "on" : ""}" data-wstruct="${k}">${{ actes: "3 actes", heros: "Voyage du héros", kishotenketsu: "Kishōtenketsu" }[k]}</button>`).join("")}</div><p class="ki-modbt">${STRUCTS[st][1].map((b) => `<span>${esc(b)}</span>`).join("")}</p>` : ""}`; }
   if (P === "titre") h = `<p class="ki-q">Son titre et son affiche</p><div class="ki-duoobj"><span id="ki-wl">${liasse(apercu, { grand: 1 })}</span><button type="button" class="ki-waff" data-waff="1"><span id="ki-wa">${affiche(apercu)}</span><em>✎ PERSONNALISER L'AFFICHE</em></button></div><input class="ki-in" id="ki-titre" maxlength="70" value="${esc(W.titre)}" placeholder="Le titre du film" autocomplete="off"><input class="ki-in" id="ki-auteur" maxlength="60" value="${esc(W.auteur)}" placeholder="Ton nom" autocomplete="off" style="margin-top:8px">`;
   $("ki-corps").innerHTML = h;
   $("ki-pied").innerHTML = `<button type="button" class="ki-go creux" data-rec="1">${e ? "RETOUR" : "ANNULER"}</button><button type="button" class="ki-go" data-av="1" ${P === "fichier" && !(W.imp && W.imp.out.length) && !W.sansFic ? "disabled" : ""}>${derniere() ? "CRÉER LE FILM" : "SUIVANT"}</button>`;
@@ -1807,7 +1838,7 @@ $("ki-listec").addEventListener("click", (e) => {
   const ae = e.target.closest("[data-affed]"); if (ae) return atelierAffiche(FILMS[+ae.dataset.affed], liste);
   const o = e.target.closest("[data-ouv]"); if (o) { F = FILMS[+o.dataset.ouv]; pal = F.etape === 0 ? "ecriture" : F.etape >= 3 ? "post" : "prepa"; sec = F.etape === 0 ? "scen" : null; focusL = -1; montre("proj"); if (o.dataset.go2) ouvre(o.dataset.go2); }
 });
-const nouvW = (depuisImp = false) => ({ etape: 0, depuisImp, quoi: depuisImp ? "prepa" : "ecriture", structure: "actes", type: "court", duree: 12, titre: "", auteur: "", imp: null, colle: false, sansFic: false });
+const nouvW = (depuisImp = false) => ({ etape: 0, depuisImp, quoi: depuisImp ? "prepa" : "ecriture", structure: "libre", type: "court", duree: 12, titre: "", auteur: "", imp: null, colle: false, sansFic: false });
 ["ki-liste", "ki-wiz"].forEach((id) => { const z = $(id);
   z.addEventListener("dragover", (e) => { if ([...(e.dataTransfer.types || [])].includes("Files")) { e.preventDefault(); z.classList.add("sur"); } });
   z.addEventListener("dragleave", (e) => { if (e.target === z) z.classList.remove("sur"); });
