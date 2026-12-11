@@ -40,6 +40,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const [busy, setBusy] = useState(false);
   const [demande, setDemande] = useState(false); // la question avant de créer le manuscrit
   const [tout, setTout] = useState(false); // Rei : tous les réglages
+  const [reiOuvert, setReiOuvert] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1000); // sur téléphone : une ligne, qui s'ouvre
   const [chap, setChap] = useState(false); // le sous-menu des chapitres (une œuvre écrite)
   const [msOuvert, setMsOuvert] = useState(null); // { id, ch } : le Manuscrit ouvert par-dessus la page
   const [sombre, setSombre] = useState(() => ficheSombre());
@@ -102,6 +103,10 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const kc = texte ? "txt" : c.launch_type === "episodes" || c.launch_type === "film" || c.launch_type === "link" ? "ep" : c.launch_type === "album" ? "son" : c.sens_lecture ? "pl" : "txt";
   const ko = c.object_format || (c.launch_type === "album" ? "vinyle" : c.launch_type === "episodes" || c.launch_type === "film" ? "vhs" : "livre");
   const R = EQUIPE.rei;
+  // ses données : un numéro de série et un code-barres tirés de son identifiant (toujours les mêmes pour elle)
+  const h = [...String(c.id)].reduce((x, ch) => (x * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  const serie = String(100 + (h % 900));
+  const barres = [...Array(22)].map((_, i) => `${((h >> (i % 24)) & 1) ? 3 : 1}px`).reduce((acc, w, i) => { const x = acc.x + parseInt(w, 10) + 2; acc.l.push(`currentColor ${acc.x}px ${acc.x + parseInt(w, 10)}px, transparent ${acc.x + parseInt(w, 10)}px ${x}px`); acc.x = x; return acc; }, { x: 0, l: [] }).l.join(",");
   const ws = worldStyleOf(c);
   // le contenu montre ses propres images (vignettes des épisodes, des chapitres) ; l'affiche seulement s'il n'y en a pas
   const vign = [...(c.episodes || []), ...(c.chapters || [])].map((u) => u?.image).filter((x) => typeof x === "string" && /^(https?:|\/|data:image)/.test(x)).slice(0, 3);
@@ -145,14 +150,20 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       </header>
       <div className="of-corps">
         <div className="of-haut">
-        {/* la carte de l'œuvre */}
+        {/* la carte de l'œuvre : l'affiche dans ses crochets, le titre, et ses données (N°, chapitres, âge, code-barres) */}
         <section className="of-carte" data-testid="fiche-carte">
           <span className="of-fond" style={{ backgroundImage: `url(${img})` }} />
-          <button type="button" className="of-aff" onClick={() => ouvre(ECRAN.id)} style={{ backgroundImage: `url(${img})` }} aria-label="Changer l'affiche" />
+          <button type="button" className="of-aff" onClick={() => ouvre(ECRAN.id)} aria-label="Changer l'affiche"><span className="of-aff-i" style={{ backgroundImage: `url(${img})` }} /><i className="of-cr tl" /><i className="of-cr tr" /><i className="of-cr bl" /><i className="of-cr br" /></button>
           <div className="of-id">
-            <p className="of-k">{[texte ? "Livre" : TYPE[c.launch_type] || "Œuvre", c.univers].filter(Boolean).join(" · ")}</p>
+            <p className="of-k">// {[texte ? "Livre" : TYPE[c.launch_type] || "Œuvre", c.univers].filter(Boolean).join(" · ")}</p>
             <h1>{c.title || "Sans titre"}</h1>
             {c.tagline ? <p className="of-tag">{c.tagline}</p> : <p className="of-tag vide">Une phrase pour donner envie…</p>}
+            <div className="of-data" aria-label="Données de l'œuvre">
+              <span><small>N°</small>{serie}</span>
+              {n > 0 && <span><small>{c.launch_type === "episodes" ? "EP" : c.launch_type === "album" ? "PIST" : "CH"}</small>{String(n).padStart(2, "0")}</span>}
+              <span><small>ÂGE</small>{c.rating ? (c.rating === "tp" ? "TP" : `${c.rating}+`) : "—"}</span>
+              <i className="of-bar" aria-hidden="true" style={{ "--bc": barres }} />
+            </div>
             <button type="button" role="switch" aria-checked={!c.brouillon} className={"of-etat" + (c.brouillon ? "" : " on")} onClick={() => enLigne(!!c.brouillon)} disabled={busy} data-testid="fiche-brouillon">
               <i aria-hidden="true" /><span>{c.brouillon ? "Brouillon · toi seul la vois" : "Sur ma Station · visible"}</span>
             </button>
@@ -160,19 +171,21 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
           </div>
         </section>
 
-        {/* Rei, là, avec ses options (comme Sayuri dans la tour de contrôle) */}
-        <section className="of-rei" data-testid="fiche-rei" style={{ "--eq": R.couleur }}>
-          <button type="button" className="of-rei-f" onClick={() => setTout((v) => !v)} aria-expanded={tout} aria-label="Tous les réglages" data-testid="fiche-rei-face"><Visage who="rei" expr={manque.length ? "neutre" : "heureuse"} /></button>
+        {/* Rei à son poste (comme Sayuri dans la tour) : sa console, ses voyants, ce qui manque ; repliée sur téléphone */}
+        <section className={"of-rei" + (reiOuvert ? " open" : "")} data-testid="fiche-rei" style={{ "--eq": R.couleur }}>
+          <header className="of-rei-h"><span>// REI TESLA · INGÉNIEURE DE BORD</span><i className={"of-led" + (manque.length ? " att" : " ok")} /><i className="of-led" /><i className="of-led" /></header>
+          <button type="button" className="of-rei-f" onClick={() => setReiOuvert((v) => !v)} aria-expanded={reiOuvert} aria-label="Ouvrir le poste de Rei" data-testid="fiche-rei-face"><Visage who="rei" expr={manque.length ? "neutre" : "heureuse"} /><i className="of-gr" aria-hidden="true" /></button>
           <div className="of-rei-d">
-            <small>REI TESLA · INGÉNIEURE DE BORD</small>
-            <p>{phrase}</p>
-            <ol className="of-rei-l">
-              {liste.map((x, i) => (
-                <li key={x.t} style={{ "--i": i }}><button type="button" onClick={() => aller(x.k, x.a)} data-testid={`rei-${x.k}${x.a ? "-" + x.a : ""}`}>
-                  <x.I size={19} /><span><b>{x.t}</b>{x.s && <small>{x.s}</small>}</span><IoChevronForward size={17} />
-                </button></li>))}
-            </ol>
-            <button type="button" className="of-rei-tout" onClick={() => setTout((v) => !v)} data-testid="fiche-rei-tout"><IoChatbubbleEllipsesOutline /> {tout ? "Seulement l'essentiel" : "Tous les réglages"}</button>
+            <button type="button" className="of-rei-p" onClick={() => setReiOuvert((v) => !v)} aria-expanded={reiOuvert} data-testid="fiche-rei-phrase">{phrase}<IoChevronForward className="ch" size={16} /></button>
+            {reiOuvert && <>
+              <ol className="of-rei-l">
+                {liste.map((x, i) => (
+                  <li key={x.t} style={{ "--i": i }}><button type="button" onClick={() => aller(x.k, x.a)} data-testid={`rei-${x.k}${x.a ? "-" + x.a : ""}`}>
+                    <span className="nn">{String(i + 1).padStart(2, "0")}</span><x.I size={18} /><span><b>{x.t}</b>{x.s && <small>{x.s}</small>}</span><IoChevronForward size={16} />
+                  </button></li>))}
+              </ol>
+              <button type="button" className="of-rei-tout" onClick={() => setTout((v) => !v)} data-testid="fiche-rei-tout"><IoChatbubbleEllipsesOutline /> {tout ? "Seulement l'essentiel" : "Tous les réglages"}</button>
+            </>}
           </div>
         </section>
         </div>

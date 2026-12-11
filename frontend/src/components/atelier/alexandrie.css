@@ -1180,3 +1180,35 @@ html.ax-reading [data-ax-under] [data-sonner-toaster]{visibility:visible}
 }
 @keyframes axPlus{from{opacity:0;transform:translateY(-6px)}}
 @media (max-width:819px){.ax-plus.open .ax-rb[title]:not(:has(> span))::after,.ax-plus.open .ax-rb-sq::after{content:attr(title);font:500 13px var(--lab-sans,system-ui);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}}
+/* DA Nexus : la musique réduite est un réticule gradué (les traits s'allument avec l'avancée), le temps restant en mono ; la barre a ses coins coupés */
+.wr-mm{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);padding:3px 6px 3px 3px;gap:6px}
+.wr-mm-art{width:44px;height:44px}
+.wr-mm-ring .tk{stroke:color-mix(in srgb,var(--lab-ink,#222) 30%,transparent);stroke-width:1.2}
+.wr-mm-ring .tk.on{stroke:var(--brand,#e2453a)}
+.wr-mm-ring circle{stroke-width:2.4}
+.wr-mm-pic{inset:8px}
+.wr-mm-t{font:700 11px "JetBrains Mono",monospace;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.wr-mb{border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.wr-mb-b{border-radius:0!important}
+.wr-mb time,.wr-mb .wr-mb-tm{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+/* les repères : une plaque aux coins coupés (livre) ou de verre (codex) */
+.ax-cue{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.cx-r .ax-cue{border-radius:0}
+.ax-cue-t small::before{content:"// "}
+/* le « … » du lecteur, aussi sur grand écran */
+@media (min-width:820px){
+  .ax-plus-b{display:inline-flex;font-size:18px}
+  .ax-plus{display:none}
+  .ax-plus.open{position:fixed;z-index:60;right:max(16px,env(safe-area-inset-right));top:64px;display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:260px;padding:6px;background:var(--lab-paper,#f6f1e6);color:var(--lab-ink,#222);box-shadow:0 18px 44px rgba(0,0,0,.28);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);animation:axPlus .18s ease both}
+  .ax-plus.open .ax-rb{width:100%;justify-content:flex-start;gap:10px;border:0;border-radius:0;background:transparent;padding:10px 12px;height:auto}
+  .ax-plus.open .ax-rb span{display:inline!important}
+  .ax-plus.open .ax-rb[title]:not(:has(> span))::after,.ax-plus.open .ax-rb-sq::after{content:attr(title);font:500 13px var(--lab-sans,system-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+}
+@media (max-width:819px){.ax-plus.open{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}.ax-plus.open .ax-rb{border-radius:0}}
+html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-ring .p{animation:none!important;transition:none!important}
+/* barre du lecteur sur téléphone : le titre se resserre, les boutons ne sortent jamais de l'écran */
+.ax-rbar{min-width:0}
+.ax-rbar>.ax-rb,.ax-rbar .ax-aa-wrap,.ax-rbar .wr-mm,.ax-rbar .ax-plus-b{flex-shrink:0}
+.ax-rbar .lb-tt,.ax-rbar .ax-rpath{min-width:0;flex:1 1 0;overflow:hidden}
+.ax-rbar .lb-tt b,.ax-rbar .lb-tt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.ax-rbar .wr-mm-t{display:none}.ax-rbar .wr-mm .wr-mm-b{display:none}.ax-rbar .grow{display:none}}

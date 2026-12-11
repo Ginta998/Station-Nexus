@@ -538,3 +538,16 @@ body:has(.rl) .ax-fiche-wrap{z-index:2700}
 .rl-dock-on .rl-nav{padding-bottom:80px}
 /* le fond de l'éditeur : le quadrillage de l'atelier et la lumière de l'œuvre (pas un aplat) */
 .rl.rl-only{background-image:radial-gradient(60% 45% at 100% 0%,color-mix(in srgb,var(--rl-acc) 16%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--rl-hair) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--rl-hair) 55%,transparent) 1px,transparent 1px);background-size:100% 100%,100% 48px,48px 100%;background-attachment:fixed}
+/* ---- DA Nexus dans les écrans de l'œuvre : coins coupés, titres du thème, données en mono, crème et noir ---- */
+.rl.rl-only{--rl-bg:#f3e9d6;--rl-panel:#f3e9d6;--rl-ink:#2b2b2b;--rl-mute:rgba(43,43,43,.62);--rl-hair:rgba(43,43,43,.12);--rl-hair2:rgba(43,43,43,.2);--rl-card:rgba(43,43,43,.05);--rl-card2:rgba(43,43,43,.09);
+  --cut:10px;--cutp:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.rl.rl-only.rl-dark{--rl-bg:#0b0b0d;--rl-panel:#0b0b0d;--rl-ink:#f3e9d6;--rl-mute:rgba(243,233,214,.58);--rl-hair:rgba(243,233,214,.09);--rl-hair2:rgba(243,233,214,.16);--rl-card:rgba(243,233,214,.05);--rl-card2:rgba(243,233,214,.09)}
+.rl-only .rl-brand b,.rl-only .rl-sec-h h2,.rl-only .rl-sub b{font-family:var(--font-display,"Chakra Petch"),"Chakra Petch",sans-serif;text-transform:var(--display-transform,none);letter-spacing:var(--display-spacing,.01em)}
+.rl-only .rl-brand small::before,.rl-only .rl-lbl::before{content:"// "}
+.rl-only .rl-btn,.rl-only .rl-ico,.rl-only .rl-wsc,.rl-only .rl-types button,.rl-only .rl-unit,.rl-only .rl-card,.rl-only .rl-check,.rl-only .rl-lic-o,.rl-only .rl-chip,.rl-only .rl-empty,.rl-only .rl-drop,.rl-only .rl-jr-nouv button,.rl-only .cl-levels button,.rl-only .cl-topics button,.rl-only .rl-menu,.rl-only textarea.rl-in{border-radius:0!important;clip-path:var(--cutp)}
+.rl-only .rl-btn,.rl-only .rl-ico{--cut:7px}
+.rl-only .rl-tg i,.rl-only .rl-tg i::after{border-radius:0}
+.rl-only .rl-dock button span{font-family:"JetBrains Mono",monospace}
+.rl-only .rl-dock button.on::before{left:30%;right:30%;height:3px;clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)}
+html.eco .rl.rl-only::after{display:none}
+html.eco .rl-only *{animation:none!important}

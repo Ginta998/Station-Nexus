@@ -124,3 +124,61 @@
 .of-chadd{margin:14px 0 0;padding:14px 0;width:100%;border:0;border-bottom:1px solid var(--of-hair);background:none;color:var(--of-acc);font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;text-align:left;cursor:pointer}
 .of-chlien{display:flex;flex-direction:column;margin-top:18px}
 .of-chlien button{display:flex;align-items:center;gap:10px;padding:12px 0;border:0;background:none;color:var(--of-mute);font:600 13.5px inherit;text-align:left;cursor:pointer}
+
+/* ======================================================================
+   DA Nexus (validée le 9 décembre) : coins coupés, repères (crochets, graduations, voyants), données en mono,
+   grande typo condensée du thème, noir profond / blanc cassé et une seule couleur qui claque. Jamais d'arrondi mélangé.
+   ====================================================================== */
+.of{--of-bg:#0b0b0d;--of-ink:#f3e9d6;--of-mute:rgba(243,233,214,.58);--of-card:rgba(243,233,214,.045);--of-card2:rgba(243,233,214,.085);--of-hair:rgba(243,233,214,.1);--of-paper:#f3e9d6;
+  --cut:12px;--cutp:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  --of-disp:var(--font-display,"Chakra Petch"),"Chakra Petch","Space Grotesk",sans-serif}
+.of.of-clair{--of-bg:#f3e9d6;--of-ink:#2b2b2b;--of-mute:rgba(43,43,43,.62);--of-card:rgba(43,43,43,.05);--of-card2:rgba(43,43,43,.09);--of-hair:rgba(43,43,43,.14);--of-paper:#fbf6ec}
+/* le fond : quadrillage fin et graduations, la couleur de l'œuvre seulement en haut (plus de lueurs partout) */
+.of::before{background:radial-gradient(55% 38% at 0% 0%,color-mix(in srgb,var(--of-acc) 16%,transparent),transparent 70%),linear-gradient(var(--of-hair) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,var(--of-hair) 1px,transparent 1px) 0 0/32px 100%}
+.of-top b,.of-id h1,.of-t>b,.of-jr b,.of-chl b,.of-q b{font-family:var(--of-disp);text-transform:var(--display-transform,none);letter-spacing:var(--display-spacing,.01em)}
+.of-id h1{font-weight:700;line-height:.98}
+.of-ico{clip-path:var(--cutp);--cut:8px}
+/* l'affiche dans ses crochets d'angle */
+.of-aff{position:relative;padding:10px;background:none;box-shadow:none;--cut:14px}
+.of-aff-i{display:block;width:100%;height:100%;background:center/cover #222;clip-path:var(--cutp);box-shadow:0 24px 50px -18px rgba(0,0,0,.85)}
+.of-cr{position:absolute;width:16px;height:16px;border:2px solid var(--of-acc)}
+.of-cr.tl{top:0;left:0;border-right:0;border-bottom:0}.of-cr.tr{top:0;right:0;border-left:0;border-bottom:0}.of-cr.bl{bottom:0;left:0;border-right:0;border-top:0}.of-cr.br{bottom:0;right:0;border-left:0;border-top:0}
+/* les données de l'œuvre */
+.of-data{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:0 0 16px}
+.of-data span{display:inline-flex;align-items:baseline;gap:6px;padding:5px 9px;background:var(--of-card2);font:700 13px "JetBrains Mono",monospace;clip-path:var(--cutp);--cut:6px}
+.of-data small{font-size:9px;letter-spacing:.16em;color:var(--of-acc)}
+.of-bar{width:70px;min-height:26px;color:var(--of-ink);opacity:.75;background:linear-gradient(90deg,var(--bc))}
+/* l'interrupteur et les liens : nets, en capitales espacées */
+.of-etat{font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.of-etat i{clip-path:var(--cutp);--cut:5px}
+/* les tuiles : coins coupés, une graduation en tête, un numéro en mono */
+.of-t{clip-path:var(--cutp);--cut:16px;background:var(--of-card);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.of-t::before{content:"";position:absolute;left:16px;right:16px;top:6px;height:6px;z-index:2;background:repeating-linear-gradient(90deg,var(--of-hair) 0 1px,transparent 1px 8px);pointer-events:none}
+.of-vis{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--of-acc) 9%,transparent))}
+.of-t>em{color:var(--of-acc)}
+.of-jr{clip-path:var(--cutp);--cut:12px;box-shadow:none}
+.of-ticket{transform:rotate(-3deg)}
+/* Rei à son poste : une console coupée, son étiquette, ses voyants, un réticule gradué sur son visage */
+.of-rei{grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto auto;padding:0 14px 12px;gap:0 14px;background:var(--of-card);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--of-hair);clip-path:var(--cutp);--cut:16px}
+.of-rei-h{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:0 -14px 12px;padding:8px 14px;border-bottom:1px solid var(--of-hair);background:color-mix(in srgb,var(--eq,#2bb3c0) 10%,transparent)}
+.of-rei-h span{flex:1;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--eq,#2bb3c0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of-led{width:7px;height:7px;border-radius:50%;background:var(--of-hair)}
+.of-led.ok{background:#2f9e63;box-shadow:0 0 8px #2f9e63}.of-led.att{background:#f2a33a;box-shadow:0 0 8px #f2a33a;animation:ofLed 1.6s ease-in-out infinite}
+@keyframes ofLed{50%{opacity:.35}}
+.of-rei-f{width:76px;clip-path:var(--cutp);--cut:10px}
+.of-gr{position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--eq,#2bb3c0),var(--eq,#2bb3c0)) 50% 0/1px 8px no-repeat,linear-gradient(var(--eq,#2bb3c0),var(--eq,#2bb3c0)) 50% 100%/1px 8px no-repeat,linear-gradient(var(--eq,#2bb3c0),var(--eq,#2bb3c0)) 0 50%/8px 1px no-repeat,linear-gradient(var(--eq,#2bb3c0),var(--eq,#2bb3c0)) 100% 50%/8px 1px no-repeat;opacity:.8}
+.of-rei-p{display:flex;align-items:center;gap:8px;width:100%;padding:2px 0 8px;border:0;background:none;color:var(--of-ink);font:600 15px/1.4 inherit;text-align:left;cursor:pointer}
+.of-rei-p .ch{flex-shrink:0;margin-left:auto;color:var(--eq,#2bb3c0);transition:transform .2s}
+.of-rei.open .of-rei-p .ch{transform:rotate(90deg)}
+.of-rei-l button{grid-template-columns:24px 20px minmax(0,1fr) 16px}
+.of-rei-l .nn{font:700 11px "JetBrains Mono",monospace;color:var(--of-mute)}
+.of-rei-d>small{display:none}
+@media (max-width:560px){.of-rei{grid-template-columns:52px minmax(0,1fr);gap:0 12px;padding:0 12px 10px}.of-rei-f{width:52px;grid-row:auto}.of-rei-d{display:block}.of-rei-p{font-size:14px;min-height:52px}.of-rei:not(.open) .of-rei-h{margin-bottom:8px}}
+/* le sous-menu des chapitres et la question : même langage */
+.of-q{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%,0 18px)}
+.of-oui,.of-non{clip-path:var(--cutp);--cut:8px}
+.of-chl .n{font-size:15px}
+/* le mode économe : pas de grain, pas de flou, pas d'animation décorative */
+html.eco .of-grain,html.eco .of::before{display:none}
+html.eco .of *,html.eco .of{animation:none!important;transition:none!important}
+@media (max-width:560px){.of-rei-l,.of-rei-tout{margin-left:-64px}}

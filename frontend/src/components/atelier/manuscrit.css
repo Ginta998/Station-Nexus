@@ -611,7 +611,7 @@
 .msx-musique{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;width:min(640px,calc(100% - 24px));animation:msxMus .3s cubic-bezier(.2,.8,.2,1) both}
 .msx-musique.mini{width:auto;left:auto;right:max(12px,env(safe-area-inset-right));bottom:auto;top:calc(64px + env(safe-area-inset-top));transform:none;animation:none}
 @keyframes msxMus{from{opacity:0;transform:translate(-50%,12px)}}
-@media (min-width:900px){.msx-musique{bottom:24px}}
+@media (min-width:900px){.msx-musique{bottom:96px}}
 .msx-flow .sx-music-cue{cursor:pointer}
 .msx-flow .sx-music-cue.on{background:color-mix(in srgb,var(--acc,#b8452f) 22%,transparent)}
 .msx-flow .sx-music-cue.on::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--acc,#b8452f);animation:msxPouls 1s ease-in-out infinite}
@@ -620,3 +620,7 @@
 .msx-flow .sx-music-cue{border:0!important;border-radius:2px!important;transform:none!important}
 .msx-flow .sx-music-cue:hover{box-shadow:inset 2px 0 0 var(--acc,#b8452f),0 4px 14px rgba(0,0,0,.12)}
 .msx-musique .wr-mb{margin:0;box-shadow:0 14px 34px rgba(0,0,0,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+/* DA Nexus dans les panneaux que la page de l'œuvre ouvre : coins coupés, plus de pastilles */
+.msx-cue,.msx-cuel button,.msx-panel .msx-chip,.msx-panel .ax-ghost,.msx-panel .msx-pri{border-radius:0!important;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.msx-flow .sx-music-cue{clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+html.eco .msx-flow .sx-music-cue.on::before,html.eco .msx-musique{animation:none!important}
