@@ -1,0 +1,1280 @@
+<section id="p11" class="vue" aria-label="P11 · Kitano">
+<style>
+#p11{position:fixed;inset:0;background:#0f0e0d;color:#f1ebe0;overflow:hidden;font-family:"Lexend",sans-serif;--acc:#3b7ddd}
+#p11.on{display:block}
+#p11 button{font-family:inherit}
+.ki-top{position:absolute;z-index:40;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ki-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer;white-space:nowrap}
+.ki-t{min-width:0;display:flex;flex-direction:column;align-items:flex-end;font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--acc)}.ki-t button{max-width:62vw;margin-top:2px;padding:4px 0 4px 8px;background:none;border:0;color:#f1ebe0;font:400 14px "Michroma",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.ki-t button:not(:disabled)::after{content:"  ✎";font-size:12px;color:rgba(241,235,224,.5)}.ki-t button:disabled{cursor:default}
+.ki-ecran{position:absolute;inset:calc(62px + env(safe-area-inset-top,0px)) 0 0;display:none;flex-direction:column}
+.ki-ecran.on{display:flex}
+.ki-go{min-height:44px;padding:10px 15px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#fff;background:var(--acc);border:0;cursor:pointer;white-space:nowrap}
+.ki-go.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.3)}
+.ki-go:disabled{opacity:.35;cursor:default}
+.ki-chip{flex-shrink:0;min-height:38px;padding:7px 12px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer;white-space:nowrap}
+.ki-chip.on{color:#0f0e0d;background:#f1ebe0;border-color:#f1ebe0}
+.ki-q{margin:0 0 12px;font:400 clamp(18px,4.6vw,24px)/1.25 "Michroma",sans-serif}
+.ki-dit{margin:-4px 0 14px;font-size:14px;line-height:1.5;color:rgba(241,235,224,.7);max-width:62ch}
+.ki-k{margin:18px 0 8px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(241,235,224,.55)}
+.ki-in{width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;font:500 16px "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)}
+/* ---- mes emaki ---- */
+.ki-liste{overflow-y:auto;padding:6px max(16px,env(safe-area-inset-left,0px)) 30px}
+.ki-tete{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px}
+.ki-tete h3{margin:0;font:400 18px "Michroma",sans-serif}
+.ki-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.ki-tuile{display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:#f1ebe0;text-align:left;cursor:pointer;font:600 14px "Lexend",sans-serif}
+.ki-tuile .p{aspect-ratio:.7;background:center/cover #1b1a19;border:1px solid rgba(255,255,255,.1);position:relative}
+.ki-tuile.nouv .p{display:grid;place-items:center;border:2px dashed rgba(59,125,221,.6);background:none;font:400 30px "Michroma",sans-serif;color:var(--acc)}
+.ki-tuile small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55)}
+/* ---- l'assistant ---- */
+.ki-steps{display:flex;gap:4px;padding:2px max(14px,env(safe-area-inset-left,0px)) 10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.ki-steps button{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px 8px;background:none;border:0;border-bottom:2px solid transparent;color:rgba(241,235,224,.5);font:600 14px "Lexend",sans-serif;cursor:pointer}
+.ki-steps button b{display:grid;place-items:center;width:24px;height:24px;font:700 12px "JetBrains Mono",monospace;border:1px solid currentColor}
+.ki-steps button.on{color:#fff;border-bottom-color:var(--acc)}.ki-steps button.on b{background:var(--acc);border-color:var(--acc)}
+.ki-corps{flex:1;min-height:0;overflow-y:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 16px}
+.ki-pied{display:flex;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.ki-pied .ki-go{flex:1}
+.ki-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ki-carte{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;cursor:pointer;text-align:center}
+.ki-carte.on{border-color:var(--acc);background:rgba(59,125,221,.12)}
+.ki-carte b{font:600 15px "Lexend",sans-serif}.ki-carte small{font-size:12px;line-height:1.35;color:rgba(241,235,224,.6)}
+.ki-mini{position:relative;width:76px;height:104px;background:var(--f,#fff);box-shadow:0 8px 16px rgba(0,0,0,.5);display:grid;place-items:center;color:#c8323c}
+.ki-mini.wt{width:52px;height:104px;border-radius:6px}
+.ki-mini::before{content:"";position:absolute;inset:7%;border:1.5px solid rgba(0,0,0,.6)}
+.ki-mini.wt::before{inset:8% 8%;border-radius:3px}
+.ki-mini svg{position:relative;width:46px;height:18px}
+.ki-mini.noir::before{border-color:rgba(255,255,255,.6)}
+.ki-tailles{display:flex;gap:8px;flex-wrap:wrap}
+.ki-quoi{display:flex;flex-direction:column;gap:10px;max-width:560px}
+.ki-qc{display:flex;gap:14px;align-items:center;padding:16px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-qc.on{border-color:var(--acc);background:rgba(59,125,221,.12)}
+.ki-qc i{flex-shrink:0;display:grid;place-items:center;width:46px;height:46px;font:400 22px "Lexend",sans-serif;font-style:normal;color:var(--acc);border:1px solid rgba(59,125,221,.5)}
+.ki-qc b{display:block;font:600 16px "Lexend",sans-serif;margin-bottom:3px}.ki-qc small{font-size:13px;line-height:1.4;color:rgba(241,235,224,.65)}
+/* ---- le projet ---- */
+.ki-zone{flex:1;min-height:0;overflow-y:auto;position:relative}
+.ki-barre{flex-shrink:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(12px,env(safe-area-inset-left,0px));border-top:1px solid rgba(255,255,255,.08);background:#141312}
+.ki-dock{flex-shrink:0;display:flex;background:#0a0a09;border-top:1px solid rgba(255,255,255,.1);padding-bottom:env(safe-area-inset-bottom,0px);overflow-x:auto;scrollbar-width:none}
+.ki-dock button{flex:1 0 auto;padding:12px 12px 10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.55);background:none;border:0;border-top:2px solid transparent;cursor:pointer;white-space:nowrap}
+.ki-dock button.on{color:#fff;border-top-color:var(--acc)}
+/* script : le format de Tengoku Dōjō */
+.ki-script{max-width:720px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.ki-l{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.ki-l .lab{flex-shrink:0;width:78px;padding-top:10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.45)}
+.ki-l .tx{flex:1;min-width:0;min-height:36px;padding:7px 10px;border:1px solid transparent;outline:none;font:400 15px/1.5 "Courier New",Courier,monospace;color:#f1ebe0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ki-l .tx:focus{border-color:rgba(241,235,224,.25);background:rgba(255,255,255,.03)}
+.ki-l .x{flex-shrink:0;width:32px;height:34px;background:none;border:0;color:rgba(241,235,224,.35);cursor:pointer;font-size:15px}
+.ki-l.planche{margin-top:18px;border-top:1px solid rgba(59,125,221,.5)}.ki-l.planche .tx{font:700 17px "Courier New",monospace;color:var(--acc);letter-spacing:.06em}
+.ki-l.ecran{margin-top:16px;border-top:1px solid rgba(59,125,221,.5)}.ki-l.ecran .tx{font-weight:700;color:var(--acc)}
+.ki-l.case .tx{font-weight:700}
+.ki-l.dial .tx{padding-left:34px}.ki-l.sfx .tx{padding-left:34px;font-style:italic;color:#ffcf6b}.ki-l.cart .tx{padding-left:34px;color:#9fd3ff}
+.ki-resume{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 6px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.55)}
+/* storyboard */
+.ki-sb{padding:14px max(16px,env(safe-area-inset-left,0px)) 30px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ki-sbnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.ki-page{position:relative;width:min(100%,520px);aspect-ratio:21/29.7;background:#fff;color:#111;box-shadow:0 18px 40px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none}
+.ki-page .hd{position:absolute;left:6%;right:6%;top:2.4%;display:flex;justify-content:space-between;align-items:center;font:700 clamp(7px,1.8vw,10px) "JetBrains Mono",monospace;letter-spacing:.16em}
+.ki-page .hd i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:6px;font-style:normal}
+.ki-page .sens{position:absolute;right:6%;top:6.4%;font:700 clamp(6px,1.6vw,9px) "JetBrains Mono",monospace;color:var(--acc);letter-spacing:.1em}
+.ki-page .cadre{position:absolute;left:6.6%;right:6.6%;top:9.5%;bottom:5.5%;border:1px solid #c9c9c9}
+.ki-page .ft{position:absolute;left:6%;right:6%;bottom:1.6%;display:flex;justify-content:space-between;font:600 clamp(6px,1.5vw,8.5px) "JetBrains Mono",monospace;color:#666}
+.ki-case{position:absolute;border:2px solid #111;box-sizing:border-box;cursor:pointer;overflow:hidden}
+.ki-case .n{position:absolute;top:4px;width:16px;height:16px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 9px "JetBrains Mono",monospace}
+.ki-case .nt{position:absolute;left:6px;right:6px;bottom:4px;font:500 clamp(7px,1.9vw,10px)/1.3 "Lexend",sans-serif;color:#333;max-height:46%;overflow:hidden}
+.ki-case.ecr{border-radius:8px}
+.ki-desc{position:absolute;border-top:1px solid #bbb;font:600 clamp(6px,1.5vw,8px) "JetBrains Mono",monospace;color:#888;padding-top:3px;overflow:hidden}
+.ki-desc p{margin:2px 0 0;font:500 clamp(7px,1.8vw,10px)/1.35 "Lexend",sans-serif;color:#333;letter-spacing:0}
+.ki-trait{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none}
+.ki-page.dessin .ki-trait{pointer-events:auto;cursor:crosshair}
+.ki-gabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.ki-gab{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;background:none;border:1px solid transparent;color:#f1ebe0;font:600 11.5px "Lexend",sans-serif;cursor:pointer;text-align:center}
+.ki-gab:hover,.ki-gab.on{border-color:rgba(241,235,224,.3)}
+.ki-gab .ki-page{width:78px;box-shadow:0 6px 12px rgba(0,0,0,.5);pointer-events:none}
+.ki-gab .ki-page .hd,.ki-gab .ki-page .ft,.ki-gab .ki-page .sens,.ki-gab .n,.ki-gab .ki-desc{display:none}
+.ki-gab .ki-case{border-width:1px}
+/* planches */
+.ki-pl{padding:12px max(16px,env(safe-area-inset-left,0px)) 30px}
+.ki-chaps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.ki-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;padding:14px;border:2px dashed rgba(241,235,224,.25);text-align:center;color:rgba(241,235,224,.75);font-size:13.5px;line-height:1.45;cursor:pointer}
+.ki-drop.sur{border-color:var(--acc);background:rgba(59,125,221,.08)}
+.ki-drop b{font:700 12px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0}
+.ki-bilan{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 10px;padding:10px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13.5px;line-height:1.4}
+.ki-bilan b{font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em}
+.ki-ok{color:#5fd18a}.ki-att{color:#ffb547}.ki-err{color:#ff6b6b}
+.ki-sens{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc)}
+.ki-pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 10px}
+.ki-pgr.rtl{direction:rtl}
+.ki-th{direction:ltr;display:flex;flex-direction:column;gap:5px;padding:0;background:none;border:0;color:#f1ebe0;cursor:pointer;text-align:left;font:700 10px "JetBrains Mono",monospace;letter-spacing:.08em}
+.ki-th i{position:relative;display:block;aspect-ratio:.7;background:center/contain no-repeat var(--f,#fff);border:2px solid transparent}
+.ki-th.double{grid-column:span 2}.ki-th.double i{aspect-ratio:1.4}
+.ki-th.on i{border-color:var(--acc)}
+.ki-th em{position:absolute;right:4px;top:4px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;display:grid;place-items:center;font:700 11px "JetBrains Mono",monospace;font-style:normal;color:#0f0e0d}
+.ki-th em.ok{background:#5fd18a}.ki-th em.att{background:#ffb547}.ki-th em.err{background:#ff6b6b}
+.ki-th span{display:flex;justify-content:space-between;color:rgba(241,235,224,.7)}
+.ki-wtl{max-width:420px;margin:0 auto;display:flex;flex-direction:column}
+.ki-wtl button{display:block;padding:0;border:0;background:none;cursor:pointer;position:relative}
+.ki-wtl img{display:block;width:100%}
+.ki-wtl em{position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:10px;font:700 11px "JetBrains Mono",monospace;font-style:normal;color:#0f0e0d}
+.ki-wtl em.ok{background:#5fd18a}.ki-wtl em.att{background:#ffb547}.ki-wtl em.err{background:#ff6b6b}
+/* la feuille du bas */
+.ki-feuil{position:absolute;inset:0;z-index:50;display:none;align-items:flex-end;background:rgba(0,0,0,.6)}
+.ki-feuil.on{display:flex}
+.ki-fc{width:100%;max-height:86%;overflow-y:auto;background:#151413;border-top:1px solid rgba(255,255,255,.12);padding:14px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:kiUp .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes kiUp{from{transform:translateY(30px);opacity:0}}
+.ki-fh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.ki-fh b{font:400 15px "Michroma",sans-serif}
+.ki-apercu{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.ki-apercu img{max-width:min(100%,260px);max-height:46vh;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.ki-apercu ul{flex:1;min-width:200px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.45}
+.ki-apercu li b{display:block;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;margin-bottom:2px}
+.ki-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ki-nt{display:flex;flex-direction:column;gap:8px}
+.ki-nt textarea{width:100%;box-sizing:border-box;min-height:58px;padding:8px 10px;font:500 14.5px "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);resize:vertical}
+/* lire : le lecteur de la Station */
+.ki-lect{position:absolute;inset:0;display:flex;flex-direction:column;background:#000}
+.ki-lect .sc{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:center;overflow:hidden;touch-action:pan-y}
+.ki-lect .pp{display:flex;height:100%;max-width:100%;align-items:center;justify-content:center;gap:0;animation:kiPage .35s ease-out}
+@keyframes kiPage{from{opacity:.2;transform:translateX(var(--dx,0))}}
+.ki-lect .pp img{max-height:100%;max-width:100%;object-fit:contain;background:var(--f,#fff)}
+.ki-lect .pp.duo img{max-width:50%}
+.ki-lect .bas{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.7);background:#0a0a09}
+.ki-lect .zone{position:absolute;top:0;bottom:0;width:32%;z-index:2;cursor:pointer;background:transparent;border:0;padding:0}
+.ki-lect .zone.g{left:0}.ki-lect .zone.d{right:0}
+.ki-lect .wt{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;background:var(--f,#fff)}
+.ki-lect .wt img{display:block;width:min(100%,560px)}
+/* publier */
+.ki-pub{padding:14px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:720px;margin:0 auto}
+.ki-pubr{display:flex;align-items:center;gap:12px;padding:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+.ki-pubr i{width:44px;height:62px;flex-shrink:0;background:center/cover #222}
+.ki-pubr div{flex:1;min-width:0}.ki-pubr b{display:block;font-size:14.5px}.ki-pubr small{font-size:12px;color:rgba(241,235,224,.6)}
+.ki-toast{position:absolute;z-index:70;left:50%;bottom:calc(130px + env(safe-area-inset-bottom,0px));translate:-50% 0;max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0f0e0d;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}.ki-toast.on{opacity:1}
+/* ---- autocritique : moins de barres, plus lisible ---- */
+.ki-tuile{font-size:15px}.ki-tuile b{font-weight:600}.ki-tuile small{font:500 12.5px "Lexend",sans-serif;letter-spacing:0;color:rgba(241,235,224,.6)}
+.ki-tuile .p em{position:absolute;inset:0;display:grid;place-items:center;font:700 12px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.14em;color:rgba(241,235,224,.4)}
+.ki-tuile .p u{position:absolute;left:6px;top:6px;padding:3px 6px;background:#0f0e0d;color:#f1ebe0;font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;text-decoration:none}
+.ki-steps button:disabled{opacity:.45;cursor:default}
+.ki-mini{background:#fff}
+.ki-pas{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.3);font-style:normal}
+.ki-barre{display:flex;gap:6px;overflow:visible;padding:8px max(10px,env(safe-area-inset-left,0px))}
+.ki-barre[hidden]{display:none}
+.ki-ins{flex:1;min-width:0;min-height:48px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(255,255,255,.04);border:1px solid rgba(241,235,224,.16);color:#f1ebe0;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ki-ins i{font:400 15px "Lexend",sans-serif;font-style:normal;color:var(--acc);line-height:1}
+.ki-ins.on{background:#f1ebe0;color:#0f0e0d}
+.ki-go.lire{flex:1;min-height:52px;font-size:13px}
+.ki-dock .plus{flex:0 0 auto;color:var(--acc)}
+.ki-dock button{font-size:11.5px}
+.ki-tetes{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.ki-resume{font-size:11.5px}
+.ki-actions{display:flex;gap:14px}
+.ki-lien{padding:8px 0;background:none;border:0;color:rgba(241,235,224,.8);font:600 14px "Lexend",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ki-lien.fort{color:#8fbaff}
+.ki-vide{max-width:560px;margin:20px auto;padding:22px 18px;border:1px solid rgba(241,235,224,.14);background:rgba(255,255,255,.03)}
+.ki-vide b{display:block;font:400 18px "Michroma",sans-serif;margin-bottom:8px}.ki-vide p{margin:0 0 14px;font-size:14.5px;line-height:1.55;color:rgba(241,235,224,.75)}
+.ki-vide .ki-acts{flex-direction:column}.ki-vide .ki-acts .ki-go{width:100%}
+.ki-petit{margin:12px 0 0;font-size:13px;line-height:1.45;color:rgba(241,235,224,.6)}
+.ki-vide .ki-petit{margin:14px 0 0}
+.ki-sbnav{display:flex;align-items:center;gap:16px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.12em}
+.ki-rond{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(241,235,224,.2);color:#f1ebe0;font-size:22px;cursor:pointer}.ki-rond:disabled{opacity:.3}
+.ki-aide{margin:0;text-align:center;font-size:14px;color:rgba(241,235,224,.7)}
+.ki-page.img{display:flex;align-items:center;justify-content:center}.ki-page.img img{max-width:100%;max-height:100%;object-fit:contain}
+.ki-page.noir{color:#eee}.ki-page.noir .ki-case{border-color:#eee}.ki-page.noir .ki-case .nt{color:#ddd}
+.ki-case .nt{font-size:clamp(9px,2.3vw,11px);color:#222;max-height:58%}
+.ki-case.pleine{background:rgba(59,125,221,.04)}
+.ki-desc{font-size:clamp(8px,2vw,9.5px)}.ki-desc p{font-size:clamp(9px,2.3vw,11px)}.ki-desc .dl{font-style:italic}.ki-desc .so{color:#8a5a00}
+.ki-gab span{font-size:12.5px}
+.ki-menu{display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,.08)}
+.ki-menu button{min-height:50px;padding:12px 4px;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:#f1ebe0;font:500 15.5px "Lexend",sans-serif;cursor:pointer;position:relative}
+.ki-menu button:disabled{opacity:.35;cursor:default}.ki-menu .rouge{color:#ff7a7a}
+.ki-nt label{display:flex;flex-direction:column;gap:6px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.6)}
+.ki-nt textarea{font-size:16px}
+.ki-chtete{display:flex;gap:8px;align-items:stretch;margin-bottom:14px}
+.ki-chsel{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(241,235,224,.16);color:#f1ebe0;cursor:pointer;text-align:left}
+.ki-chsel b{font:600 16px "Lexend",sans-serif}.ki-chsel span{font-size:13px;color:rgba(241,235,224,.6)}
+.ki-etat{flex-shrink:0;padding:0 14px;border:1px solid rgba(241,235,224,.2);background:none;color:#f1ebe0;font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.ki-etat::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#888}
+.ki-etat.e1::before{background:#ffb547}.ki-etat.e2::before{background:#9fd3ff}.ki-etat.e3::before{background:#5fd18a}
+.ki-drop.grand{min-height:260px;gap:10px;font-size:14.5px}.ki-drop i{font:400 34px "Lexend",sans-serif;font-style:normal;color:var(--acc)}.ki-drop b{font-size:13px}.ki-drop .ki-go{margin-top:6px;pointer-events:none}
+.ki-bilan{font-size:14px}.ki-bilan b{font-size:11.5px}.ki-bilan.err b{color:#ff6b6b}.ki-bilan.att b{color:#ffb547}.ki-bilan.ok b{color:#5fd18a}
+.ki-bandeau{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;background:rgba(59,125,221,.15);border:1px solid rgba(59,125,221,.5);font-size:14px}
+.ki-pgr.pose .ki-th:not(.on) i{outline:2px dashed rgba(241,235,224,.35);outline-offset:2px}
+.ki-pgr.wt{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}.ki-pgr.wt .ki-th i{aspect-ratio:.36}
+.ki-th{font:700 11.5px "JetBrains Mono",monospace}.ki-th span{color:rgba(241,235,224,.75)}
+.ki-th u{position:absolute;left:4px;bottom:4px;padding:2px 5px;background:#0f0e0d;color:#f1ebe0;font:700 9.5px "JetBrains Mono",monospace;text-decoration:none;letter-spacing:.1em}
+.ki-th.ajout{cursor:pointer}.ki-th.ajout i{display:grid;place-items:center;border:2px dashed rgba(241,235,224,.25);background:none;font:400 30px "Lexend",sans-serif;font-style:normal;color:var(--acc)}
+.ki-pgr.sur{outline:2px dashed var(--acc);outline-offset:6px}
+.ki-apercu li.fic{font-size:12.5px;color:rgba(241,235,224,.55)}
+.ki-chliste{display:flex;flex-direction:column;gap:6px}
+.ki-chliste button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 12px;background:rgba(255,255,255,.03);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;cursor:pointer;text-align:left}
+.ki-chliste button.on{border-color:var(--acc)}.ki-chliste b{font:600 15px "Lexend",sans-serif}.ki-chliste span{font-size:12.5px;color:rgba(241,235,224,.6)}.ki-chliste .nouv{justify-content:center;color:var(--acc);font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;border-style:dashed}
+/* le lecteur, en plein écran */
+.ki-lecteur{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;background:#000}
+.ki-lecteur.on{display:flex}
+.ki-lhaut{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.8);background:#0a0a09}
+.ki-lhaut span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ki-scene{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:center;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ki-scene .pp{display:flex;height:100%;max-width:100%;align-items:center;justify-content:center;animation:kiPage .35s ease-out}
+.ki-scene .pp img{max-height:100%;max-width:100%;object-fit:contain;background:var(--f,#fff)}
+.ki-scene .pp.duo img{max-width:50%}
+.ki-scene.zoom{overflow:auto;display:block;touch-action:auto}.ki-scene.zoom .pp{height:auto;max-width:none;width:220%;animation:none}.ki-scene.zoom .pp img{max-height:none;max-width:none;width:100%}.ki-scene.zoom .pp.duo img{width:50%}.ki-scene.zoom .zone{display:none}
+.ki-scene .zone{position:absolute;top:0;bottom:0;width:30%;z-index:2;background:transparent;border:0;padding:0;cursor:pointer}
+.ki-scene .zone.g{left:0}.ki-scene .zone.d{right:0}
+.ki-astuce{position:absolute;left:50%;bottom:12px;translate:-50% 0;z-index:3;margin:0;padding:8px 12px;background:rgba(0,0,0,.75);font-size:13px;color:#f1ebe0;text-align:center;width:max-content;max-width:86%;pointer-events:none}
+.ki-lbas{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#0a0a09;font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.6)}
+.ki-lbas input{flex:1;accent-color:#c8323c;min-height:30px}
+.ki-lbas span{white-space:nowrap}
+.ki-fin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:60vh;padding:30px;text-align:center;color:#f1ebe0}
+.ki-fin b{font:400 22px "Michroma",sans-serif}.ki-fin span{font-size:14px;color:rgba(241,235,224,.6);margin-bottom:8px}.ki-fin .ki-go{min-width:220px}
+.ki-lecteur .ki-wtl{flex:1;overflow-y:auto;max-width:none;display:flex;flex-direction:column;align-items:center;background:var(--f,#111)}
+.ki-lecteur .ki-wtl img{display:block;width:min(100%,640px)}
+.ki-lecteur .ki-wtl .ki-fin{width:100%;background:#000}
+.ki-prog{flex-shrink:0;height:4px;background:#222}.ki-prog i{display:block;height:100%;width:0;background:var(--acc)}
+.ki-sens svg{width:34px;height:12px;flex-shrink:0}
+.ki-pl{max-width:1100px;margin:0 auto}
+.ki-barre{justify-content:center}.ki-barre>*{max-width:560px}
+.ki-drop .ki-go{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px}
+.ki-apercu img{max-height:34vh}
+@media (max-width:420px){.ki-ins{font-size:9.5px;letter-spacing:.02em}}
+/* ---- Kitano ---- */
+#p11{--acc:#3b7ddd;--acc2:#8fbaff}
+.ki-films{display:flex;flex-direction:column;gap:10px}
+.ki-film{display:flex;gap:14px;align-items:stretch;padding:14px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-film .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.ki-film .l0{display:flex;gap:8px;align-items:center}.ki-film .l0 b{font:600 17px "Lexend",sans-serif}
+.ki-film u{padding:2px 6px;border:1px solid rgba(241,235,224,.3);font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-decoration:none;color:rgba(241,235,224,.7)}
+.ki-film small{font-size:13px;color:rgba(241,235,224,.6)}
+.ki-film em{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;font-style:normal;color:var(--acc2)}.ki-film em.ok{color:#5fd18a}
+.pipe{display:flex;gap:3px;margin:4px 0 2px}.pipe i{flex:1;padding-top:7px;border-top:3px solid rgba(241,235,224,.15);font:600 10px "Lexend",sans-serif;font-style:normal;color:rgba(241,235,224,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pipe i.fait{border-color:rgba(59,125,221,.6);color:rgba(241,235,224,.6)}.pipe i.ici{border-color:var(--acc);color:#fff;font-weight:700}
+.ki-h4{display:flex;align-items:center;gap:8px;margin:24px 0 10px;font:400 15px "Michroma",sans-serif}.ki-h4 span{padding:1px 8px;border-radius:10px;background:var(--acc);font:700 11px "JetBrains Mono",monospace}
+.ki-todo{display:flex;flex-direction:column;gap:6px}
+.ki-todo>button,.ki-todo .perso{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 12px;background:rgba(255,255,255,.03);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;text-align:left;cursor:pointer;font:500 14.5px "Lexend",sans-serif}
+.ki-todo>button>span,.ki-todo .txt{flex:1;min-width:0}.ki-todo small{display:block;font-size:12.5px;color:rgba(241,235,224,.55);margin-top:2px}
+.ki-todo i.auto{flex-shrink:0;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.ki-todo>button>b{color:rgba(241,235,224,.4)}
+.ki-todo .txt{background:none;border:0;color:inherit;font:inherit;text-align:left;padding:4px 0;cursor:pointer}
+.coche{flex-shrink:0;width:26px;height:26px;border:2px solid rgba(241,235,224,.4);border-radius:6px;background:none;cursor:pointer}
+.coche.on{background:var(--acc);border-color:var(--acc)}.coche.on::after{content:"✓";color:#fff;font-size:15px}
+.ki-faits{margin-top:10px;font-size:13.5px;color:rgba(241,235,224,.6)}.ki-faits summary{cursor:pointer;padding:6px 0}
+.ki-faits .perso{display:flex;gap:10px;align-items:center;padding:6px 0;text-decoration:line-through}
+.ki-pipe2{display:flex;gap:4px;flex-wrap:wrap}
+.ki-pipe2 button{flex:1;min-width:88px;min-height:44px;padding:6px;background:rgba(255,255,255,.03);border:1px solid rgba(241,235,224,.14);color:rgba(241,235,224,.6);font:600 13px "Lexend",sans-serif;cursor:pointer}
+.ki-pipe2 .fait{color:#f1ebe0;border-color:rgba(59,125,221,.4)}.ki-pipe2 .ici{background:var(--acc);border-color:var(--acc);color:#fff}
+.ki-paliers{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.ki-paliers button{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:14px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-paliers b{font:600 16px "Lexend",sans-serif}.ki-paliers small{display:block;font-size:13px;color:rgba(241,235,224,.6);margin-top:2px}
+.ki-paliers .pc,.ki-somtete .pc{grid-column:1/-1;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}.pc i{display:block;height:100%;background:var(--acc)}
+.ki-paliers em{grid-row:1;grid-column:2;font:700 13px "JetBrains Mono",monospace;font-style:normal;color:var(--acc2)}
+.ki-somtete{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.ki-somtete .pc{flex:1}.ki-somtete em{font:700 13px "JetBrains Mono",monospace;font-style:normal;color:var(--acc2)}
+.ki-ech{display:flex;flex-direction:column;gap:4px}.ki-ech div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}.ki-ech b{width:64px;flex-shrink:0;font:700 12px "JetBrains Mono",monospace;color:var(--acc2)}.ki-ech .passe{opacity:.5}
+.ki-dock sup{margin-left:4px;padding:1px 5px;border-radius:8px;background:var(--acc);color:#fff;font-size:9.5px;vertical-align:2px}
+.ki-secs{display:flex;flex-direction:column;gap:8px}
+.ki-secs button{display:flex;align-items:center;gap:14px;min-height:66px;padding:12px 14px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-secs i{flex-shrink:0;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(59,125,221,.5);font:400 19px "Lexend",sans-serif;font-style:normal;color:var(--acc2)}
+.ki-secs span{flex:1;min-width:0}.ki-secs b{display:block;font:600 16px "Lexend",sans-serif}.ki-secs small{display:block;margin-top:3px;font-size:13px;color:rgba(241,235,224,.62)}.ki-secs em{color:rgba(241,235,224,.4);font-style:normal;font-size:20px}
+.ki-fil{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px max(14px,env(safe-area-inset-left,0px));background:#0f0e0d;border-bottom:1px solid rgba(255,255,255,.06)}
+.ki-fil b{font:400 15px "Michroma",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ki-retour{flex-shrink:0;min-height:38px;padding:6px 10px;background:none;border:1px solid rgba(241,235,224,.22);color:#f1ebe0;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;cursor:pointer}
+.ki-switch{display:flex;margin:10px max(14px,env(safe-area-inset-left,0px)) 0;border:1px solid rgba(241,235,224,.18)}
+.ki-switch button{flex:1;min-height:42px;background:none;border:0;color:rgba(241,235,224,.6);font:600 14px "Lexend",sans-serif;cursor:pointer}.ki-switch .on{background:#f1ebe0;color:#0f0e0d}
+.ki-col{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 28px}
+.ki-resume{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.6)}
+.ki-resume.ki-col{padding-bottom:0;margin-bottom:0}
+.ki-actions{display:flex;gap:14px}
+.ki-lien{padding:6px 0;background:none;border:0;color:rgba(241,235,224,.8);font:600 14px "Lexend",sans-serif;letter-spacing:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ki-sep{width:1px;align-self:stretch;background:rgba(241,235,224,.15);margin:0 4px}
+.ki-ta{width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;font:500 15.5px/1.5 "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);resize:vertical}
+.ki-ta.grand{min-height:40vh}
+.ki-stepper{display:flex;align-items:center;gap:10px}.ki-stepper button{width:44px;height:44px;background:rgba(255,255,255,.06);border:1px solid rgba(241,235,224,.2);color:#f1ebe0;font-size:20px;cursor:pointer}.ki-stepper b{min-width:96px;text-align:center;font:700 15px "JetBrains Mono",monospace}
+.ki-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ki-trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ki-acts.mini{margin-top:8px;gap:6px}
+.ki-bandeau{margin:8px auto 0;padding:10px 12px !important;background:rgba(59,125,221,.12);border:1px solid rgba(59,125,221,.45);font-size:13.5px}
+/* séquencier */
+.ki-sq{display:flex;gap:12px;width:100%;margin-bottom:6px;padding:12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-sq .n{flex-shrink:0;width:28px;height:28px;display:grid;place-items:center;background:var(--acc);font:700 13px "JetBrains Mono",monospace}
+.ki-sq .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.ki-sq .c b{font:700 13.5px "Courier New",monospace;letter-spacing:.02em}.ki-sq .c span{font-size:14.5px;line-height:1.45;color:rgba(241,235,224,.85)}.ki-sq .vide{color:rgba(241,235,224,.4)!important}.ki-sq .c em{font-size:13px;font-style:normal;color:var(--acc2)}
+.ki-sq .d{flex-shrink:0;font:700 11px "JetBrains Mono",monospace;color:rgba(241,235,224,.5)}
+/* scénario : la page */
+.ki-papier{max-width:680px;margin:12px auto 30px;padding:34px clamp(16px,6vw,56px) 60px;background:#fbfaf6;color:#151515;box-shadow:0 14px 40px rgba(0,0,0,.5);font:400 15px/1.5 "Courier New",Courier,monospace}
+.ki-papier.lecture{margin:0;background:color-mix(in srgb,var(--tint,#fff) 40%,#fbfaf6);box-shadow:none}
+.ki-s{display:block;width:100%;box-sizing:border-box;margin:0;padding:2px 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;outline:none;min-height:1.5em;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.ki-s:focus{background:rgba(59,125,221,.08)}
+.ki-s:empty::before{content:attr(data-ph);color:#aaa}
+.ki-s.seq{margin-top:22px;font-weight:700;text-transform:uppercase;cursor:pointer}.ki-s.seq span{display:inline-block;min-width:2.2em}
+.ki-s.action{margin-top:10px}
+.ki-s.perso{margin-top:12px;padding-left:38%;text-transform:uppercase}
+.ki-s.paren{padding-left:30%;padding-right:22%}
+.ki-s.dial{padding-left:20%;padding-right:16%}
+.ki-s.trans{margin-top:12px;text-align:right;text-transform:uppercase}
+.ki-s.rev{background:color-mix(in srgb,var(--rev) 55%,transparent)}.ki-s.rev::after{content:"*";position:absolute;right:-18px;top:2px;font-weight:700;color:#3b7ddd}
+.ki-vchip{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;background:none;border:1px solid rgba(241,235,224,.25);color:#f1ebe0;font:700 11.5px "JetBrains Mono",monospace;cursor:pointer}
+.ki-pastille{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex-shrink:0}
+.ki-ins.nom{font-size:12px}
+/* versions */
+.ki-vcur{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;border:1px solid var(--acc);background:rgba(59,125,221,.1)}
+.ki-vcur>span{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center}.ki-vcur b{font:600 16px "Lexend",sans-serif}.ki-vcur small{grid-column:2;font-size:13px;color:rgba(241,235,224,.6)}
+.ki-ver{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-ver span{flex:1;min-width:0}.ki-ver b{display:block;font:600 15px "Lexend",sans-serif}.ki-ver small{font-size:13px;color:rgba(241,235,224,.6)}.ki-ver em{font-style:normal;color:rgba(241,235,224,.4)}
+/* synopsis */
+.ki-syn{display:flex;flex-direction:column;gap:6px;width:100%;margin-bottom:8px;padding:14px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-syn .h{display:flex;justify-content:space-between}.ki-syn b{font:600 15px "Lexend",sans-serif}.ki-syn em{font:700 11px "JetBrains Mono",monospace;font-style:normal;color:rgba(241,235,224,.5)}.ki-syn em.trop{color:#ffb547}
+.ki-syn .t{font-size:14.5px;line-height:1.55;color:rgba(241,235,224,.85);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.ki-syn .vide{color:rgba(241,235,224,.45)}
+/* structure */
+.ki-frise{display:flex;gap:2px;height:54px;margin-top:4px}
+.ki-frise button{min-width:0;padding:0;background:rgba(255,255,255,.08);border:0;color:rgba(241,235,224,.7);font:700 11px "JetBrains Mono",monospace;cursor:pointer}.ki-frise button.fort{background:var(--acc);color:#fff}
+.ki-reperes{position:relative;height:14px}.ki-reperes i{position:absolute;top:0;width:2px;height:12px;background:rgba(241,235,224,.45)}
+.ki-beats{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.ki-beats>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;background:rgba(255,255,255,.03);border-left:3px solid var(--acc)}
+.ki-beats>div.manque{border-left-color:rgba(241,235,224,.2)}
+.ki-beats b{font:600 14.5px "Lexend",sans-serif;min-width:150px}.ki-beats button{background:none;border:0;color:var(--acc2);font:600 13.5px "Lexend",sans-serif;text-decoration:underline;cursor:pointer;padding:4px 0}.ki-beats span{font-size:13px;color:rgba(241,235,224,.45)}.ki-beats em{font-size:12.5px;font-style:normal;color:#ffb547}
+/* casting, équipe */
+.ki-pers{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:6px;padding:12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-pers .av{flex-shrink:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(59,125,221,.25);font:700 16px "Lexend",sans-serif}.ki-pers .av.eq{border-radius:6px;background:rgba(255,255,255,.08)}
+.ki-pers .tx{flex:1;min-width:0}.ki-pers b{display:block;font:600 15px "Lexend",sans-serif}.ki-pers small{display:block;margin-top:2px;font-size:13px;color:rgba(241,235,224,.62)}.ki-pers small i{color:#ffb547;font-style:normal}.ki-pers .nt{color:rgba(241,235,224,.45)}
+.st{flex-shrink:0;padding:4px 8px;font:700 10.5px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.06em;border:1px solid rgba(241,235,224,.2);color:rgba(241,235,224,.7);white-space:nowrap}
+.st.s1,.st.p1{border-color:#ffb547;color:#ffb547}.st.s2,.st.p2{border-color:#9fd3ff;color:#9fd3ff}.st.s3,.st.s4,.st.p3{border-color:#5fd18a;color:#5fd18a}
+/* découpage */
+.ki-blocseq{margin-bottom:18px}.ki-blocseq h4{margin:14px 0 8px;font:700 13.5px "Courier New",monospace;letter-spacing:.02em}.ki-blocseq h4 span{color:var(--acc2)}
+.ki-plan{display:grid;grid-template-columns:128px 1fr;gap:10px 12px;width:100%;margin-bottom:6px;padding:10px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-plan .vg,.ki-vig .vg{position:relative;aspect-ratio:16/9;background:#fff;overflow:hidden;display:block}
+.vg img{width:100%;height:100%;object-fit:cover;display:block}
+.vg .ph,.ki-vgrand .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#f4f2ec;color:#777;font:500 10px "Lexend",sans-serif;text-align:center}.vg .ph b,.ki-vgrand .ph b{font:700 18px "JetBrains Mono",monospace;color:#444}
+.ki-plan .tx{min-width:0;display:flex;flex-direction:column;gap:4px}
+.ki-plan .l1{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.ki-plan .l1 b{font:700 13px "JetBrains Mono",monospace;color:var(--acc2)}.ki-plan .l1 em{font-size:12.5px;font-style:normal;color:rgba(241,235,224,.7)}
+.ki-plan .ac{font-size:14px;line-height:1.45}.ki-plan .ac i{color:rgba(241,235,224,.4)}
+.ki-plan .so{font-size:13px;line-height:1.4;color:rgba(241,235,224,.6);font-style:italic}
+.ki-plan .l3{display:flex;gap:12px;font:700 11px "JetBrains Mono",monospace;color:rgba(241,235,224,.5)}
+.ki-plan .ki-vdd{grid-column:1;grid-row:2;width:128px}
+.ki-vdd{display:block;height:auto}.ki-vdd .sol{fill:#1b1a19;stroke:rgba(241,235,224,.15)}.ki-vdd .table{fill:rgba(241,235,224,.12)}.ki-vdd .cone{fill:rgba(59,125,221,.25)}
+.ki-vdd .pers circle{fill:#f1ebe0}.ki-vdd .pers text{font:700 9px "Lexend",sans-serif;text-anchor:middle;fill:#0f0e0d}
+.ki-vdd .cam rect,.ki-vdd .cam path{fill:#3b7ddd}.ki-vdd .poignee{fill:#fff;stroke:#3b7ddd;stroke-width:2}
+.ki-vdd.grand{width:100%;max-width:520px;touch-action:none}.ki-vdd.grand .pers,.ki-vdd.grand .cam,.ki-vdd.grand .poignee{cursor:grab}
+.ki-plusplan{width:100%;min-height:46px;margin-top:4px;background:none;border:1px dashed rgba(59,125,221,.5);color:var(--acc2);font:600 14px "Lexend",sans-serif;cursor:pointer}
+.ki-vgrand{aspect-ratio:16/9;background:#fff;position:relative;overflow:hidden;cursor:pointer;max-width:560px}
+.ki-vgrand img{width:100%;height:100%;object-fit:contain}
+.ki-chip small{opacity:.6;font-weight:400}
+.ki-chip.bonne{background:#5fd18a;border-color:#5fd18a;color:#0f0e0d}.ki-chip.correcte{background:#ffb547;border-color:#ffb547;color:#0f0e0d}.ki-chip.mauvaise{background:#ff6b6b;border-color:#ff6b6b;color:#0f0e0d}
+.ki-prises{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ki-prise{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;width:100%;align-items:center}.ki-prise>b{font:700 14px "JetBrains Mono",monospace;color:var(--acc2)}.ki-prise .ki-in{grid-column:2;min-height:40px;font-size:14.5px}
+.ki-toile canvas{width:100%;max-width:720px;aspect-ratio:16/9;background:#fff;touch-action:none;display:block;cursor:crosshair}
+.ki-topw{max-width:520px}
+.ki-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;max-width:1100px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 28px}
+.ki-vig{display:flex;flex-direction:column;gap:5px;padding:0;background:none;border:0;color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-vig .vg{border:2px solid #f1ebe0}.ki-vig u{position:absolute;left:6px;top:6px;padding:2px 6px;background:var(--acc);color:#fff;font:700 11px "JetBrains Mono",monospace;text-decoration:none}
+.ki-vig .lg{font-size:13px;line-height:1.4;color:rgba(241,235,224,.8)}.ki-vig .lg b{display:inline-block;min-width:54px;font:700 10px "JetBrains Mono",monospace;color:rgba(241,235,224,.5);letter-spacing:.08em}
+/* dépouillement */
+.ki-chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.ki-chiffres div{padding:10px 6px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(241,235,224,.1)}.ki-chiffres b{display:block;font:700 18px "JetBrains Mono",monospace}.ki-chiffres span{font-size:11.5px;color:rgba(241,235,224,.6)}
+.ki-chiffres .fort{border-color:var(--acc);background:rgba(59,125,221,.12)}
+.ki-dep{display:flex;flex-direction:column;gap:6px;width:100%;margin-bottom:8px;padding:12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-dep .h{display:flex;justify-content:space-between;gap:10px}.ki-dep .h b{font:700 13.5px "Courier New",monospace}.ki-dep .h span{font:700 11px "JetBrains Mono",monospace;color:rgba(241,235,224,.5);white-space:nowrap}
+.ki-dep .al{display:flex;flex-wrap:wrap;gap:4px}.ki-dep .al i{padding:2px 6px;background:rgba(255,181,71,.15);border:1px solid rgba(255,181,71,.5);color:#ffcf80;font:700 10px "JetBrains Mono",monospace;font-style:normal}
+.ki-dep .li{display:grid;grid-template-columns:118px 1fr;gap:8px;font-size:13.5px;line-height:1.4}.ki-dep .li.vide{display:block}.ki-dep .li em{font-style:normal;color:rgba(241,235,224,.5);font-size:12.5px}.ki-dep .vide{color:rgba(241,235,224,.45)}
+.ki-decors{display:flex;flex-direction:column;gap:6px}.ki-decors div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-left:3px solid var(--acc);background:rgba(255,255,255,.03)}.ki-decors b{font:700 13px "Courier New",monospace}.ki-decors span{font-size:13px;color:rgba(241,235,224,.65)}
+/* plan de travail */
+.ki-jour{margin-bottom:12px;padding:12px;background:rgba(255,255,255,.03);border:1px solid rgba(241,235,224,.12)}
+.ki-jour header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ki-jour header b{font:400 15px "Michroma",sans-serif}.ki-jour header span{flex:1;font:700 11.5px "JetBrains Mono",monospace;color:rgba(241,235,224,.6)}.ki-jour .trop{color:#ffb547;font-style:normal}
+.ki-jour .lx{margin:6px 0;font:700 12.5px "Courier New",monospace;color:var(--acc2)}
+.ki-jour.libre{border-style:dashed}
+.ki-jseq{display:flex;gap:10px;align-items:flex-start;width:100%;padding:8px 0;background:none;border:0;border-top:1px solid rgba(255,255,255,.06);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-jseq>b{flex-shrink:0;width:26px;height:26px;display:grid;place-items:center;background:rgba(59,125,221,.3);font:700 12px "JetBrains Mono",monospace}
+.ki-jseq span{flex:1;min-width:0;font:700 13px "Courier New",monospace}.ki-jseq small{display:block;font:400 13px "Lexend",sans-serif;color:rgba(241,235,224,.6);margin-top:2px}.ki-jseq em{font:700 11px "JetBrains Mono",monospace;font-style:normal;color:rgba(241,235,224,.5)}
+.ki-jour .ca{margin:8px 0 0;font-size:13px;color:rgba(241,235,224,.7)}.ki-jour .ca em{font-style:normal;color:rgba(241,235,224,.45)}
+/* budget */
+.ki-total{display:flex;flex-direction:column;gap:4px;padding:16px;margin-bottom:10px;background:rgba(59,125,221,.12);border:1px solid var(--acc)}
+.ki-total span{font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.7)}.ki-total>b{font:700 28px "JetBrains Mono",monospace}.ki-total small{font-size:13.5px;color:rgba(241,235,224,.75)}
+.ki-total.manque{background:rgba(255,107,107,.1);border-color:#ff6b6b}.ki-total.manque>b{color:#ff8a8a}.ki-total.ok{background:rgba(95,209,138,.1);border-color:#5fd18a}
+.ki-jauge{margin:0 0 12px;font-size:13.5px;color:rgba(241,235,224,.7)}.ki-jauge.att{color:#ffcf80}
+.ki-poste{margin-bottom:12px}.ki-poste header{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(241,235,224,.2)}.ki-poste header b{font:600 14.5px "Lexend",sans-serif}.ki-poste header span{font:700 13px "JetBrains Mono",monospace}
+.ki-ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 4px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.06);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-ligne span{font-size:14px}.ki-ligne small{display:block;font-size:12px;color:rgba(241,235,224,.5);margin-top:2px}.ki-ligne>b{font:700 13px "JetBrains Mono",monospace;white-space:nowrap}
+.ki-ligne i{padding:1px 5px;border:1px solid #9fd3ff;color:#9fd3ff;font:700 9.5px "JetBrains Mono",monospace;font-style:normal;vertical-align:1px}
+.ki-ligne.apport>b{color:#9fd3ff}.ki-ligne.fixe{cursor:default}
+.ki-ligne .st{font-size:11px;padding:1px 6px;border:0}
+.ki-ligne .st.s0{color:rgba(241,235,224,.6)}.ki-ligne .st.s1,.ki-ligne .st.s2{color:#ffcf80}.ki-ligne .st.s3,.ki-ligne .st.s4{color:#5fd18a}
+.ki-coche{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px;background:rgba(255,255,255,.04);cursor:pointer}.ki-coche input{width:22px;height:22px;accent-color:#3b7ddd;flex-shrink:0}.ki-coche b{display:block;font-size:14.5px}.ki-coche small{font-size:13px;line-height:1.45;color:rgba(241,235,224,.65)}
+.ki-barres{display:flex;height:12px;background:rgba(255,255,255,.08);margin:4px 0 6px}.ki-barres .sur{background:#5fd18a}.ki-barres .att{background:repeating-linear-gradient(45deg,#ffb547 0 6px,rgba(255,181,71,.5) 6px 12px)}
+.ki-leg{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 6px;font-size:13px}.ki-leg .sur{color:#5fd18a}.ki-leg .att{color:#ffcf80}
+/* postproduction */
+.ki-posts{display:flex;flex-direction:column;gap:6px}
+.ki-postc{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;text-align:left;cursor:pointer}
+.ki-postc .n{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(241,235,224,.3);font:700 13px "JetBrains Mono",monospace}
+.ki-postc.s3 .n{background:#5fd18a;border-color:#5fd18a;color:#0f0e0d}.ki-postc.s1 .n,.ki-postc.s2 .n{border-color:var(--acc);color:var(--acc2)}
+.ki-postc .tx{flex:1;min-width:0}.ki-postc b{display:block;font:600 15px "Lexend",sans-serif}.ki-postc small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:rgba(241,235,224,.6)}.ki-postc .mt{color:var(--acc2)}
+.ki-postc .meta{display:flex;gap:6px;margin-top:6px}.ki-postc .meta i{padding:2px 7px;background:rgba(255,255,255,.07);font:600 11.5px "Lexend",sans-serif;font-style:normal}.ki-postc .meta .retard{background:rgba(255,107,107,.2);color:#ff9a9a}
+.ki-mont{display:grid;grid-template-columns:1fr 150px auto;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}.ki-mont .large{grid-column:1/3}.ki-mont .ki-in{min-height:42px;font-size:14.5px}
+@media (max-width:420px){.ki-plan{grid-template-columns:104px 1fr}.ki-plan .ki-vdd{width:104px}.ki-chiffres{grid-template-columns:repeat(2,1fr)}.ki-mont{grid-template-columns:1fr 1fr}.ki-mont .ki-chip{grid-column:1/-1}}
+</style>
+
+<div class="ki-top"><button type="button" class="ki-b" id="ki-ret">‹ PROTOTYPES</button><span class="ki-t">P11 · KITANO<button type="button" id="ki-nom" aria-label="Réglages du film">Mes films</button></span></div>
+<div class="ki-ecran on" id="ki-liste"><div class="ki-liste" id="ki-listec"></div></div>
+<div class="ki-ecran" id="ki-wiz"><div class="ki-steps" id="ki-steps"></div><div class="ki-corps" id="ki-corps"></div><div class="ki-pied" id="ki-pied"></div></div>
+<div class="ki-ecran" id="ki-proj"><div class="ki-zone" id="ki-zone"></div><div class="ki-barre" id="ki-barre" hidden></div><div class="ki-dock" id="ki-dock"></div></div>
+<div class="ki-feuil" id="ki-feuil"></div>
+<div class="ki-toast" id="ki-toast" role="status"></div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), root = $("p11"), I = (n) => (/^(data:|blob:)/.test(n) ? n : "img/" + n);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pluriel = (n, m, mp) => `${n} ${n > 1 ? mp || m + "s" : m}`;
+const eur = (n) => Math.round(n).toLocaleString("fr-FR") + " €";
+const mmss = (s) => { s = Math.round(s); return s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? " " + String(s % 60).padStart(2, "0") : ""}` : `${s} s`; };
+const uid = () => Math.random().toString(36).slice(2, 9);
+function toast(t) { const el = $("ki-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 3200); }
+const charge = (u) => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+let jsP = null, pdfP = null, zipP = null;
+const jspdf = async () => { jsP = jsP || charge("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"); await jsP; return window.jspdf.jsPDF; };
+const pdfjs = () => (pdfP = pdfP || charge("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js").then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }));
+async function telecharger(blob, nom) {
+  try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; if (!dl) throw 0; await dl.save({ filename: nom, data: blob }); toast(`« ${nom} » enregistré.`); }
+  catch (e) { toast(e && e.code === "declined" ? "Téléchargement annulé." : "Ici le téléchargement n'est pas possible ; dans la Station, le fichier part directement."); }
+}
+// jsPDF n'écrit que l'alphabet latin de base : on remplace les signes typographiques
+const pdfTxt = (s) => String(s || "").replace(/[’‘]/g, "'").replace(/[–—]/g, "-").replace(/…/g, "...").replace(/[“”]/g, '"').replace(/ | /g, " ").replace(/œ/g, "oe").replace(/Œ/g, "OE");
+const feuil = (titre, corps, ferme = "FERMER") => { $("ki-toast").classList.remove("on"); const F = $("ki-feuil"); F.innerHTML = `<div class="ki-fc" role="dialog" aria-label="${esc(titre)}"><div class="ki-fh"><b>${titre}</b><button type="button" class="ki-b" data-ferme="1">${ferme}</button></div>${corps}</div>`; F.classList.add("on"); ["_ok", "_seq", "_neuve", "_plan", "_ligne", "_src", "_jour", "_tache", "_cast", "_eq", "_post", "_ver", "_at"].forEach((k) => { F[k] = null; }); return F; };
+const fermeFeuil = () => $("ki-feuil").classList.remove("on");
+function choisir(accept, multi, fn) { const f = document.createElement("input"); f.type = "file"; f.accept = accept; f.multiple = multi; f.onchange = () => f.files.length && fn([...f.files]); f.click(); }
+// une image importée devient une petite image intégrée (elle part dans les PDF)
+const enImage = (file, max = 960) => new Promise((ok) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, max / im.naturalWidth), c = document.createElement("canvas"); c.width = im.naturalWidth * k; c.height = im.naturalHeight * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", .85)); URL.revokeObjectURL(u); }; im.onerror = () => ok(null); im.src = u; });
+
+// ===================== le vocabulaire du plateau =====================
+const TYPES = { court: { l: "Court-métrage", d: 12, r: 3 }, ep: { l: "Épisode de série", d: 6, r: 3 }, long: { l: "Long-métrage", d: 90, r: 2.5 }, clip: { l: "Clip ou pub", d: 3, r: 2 } };
+// trois paliers, comme sur un vrai film : écrire, préparer (et tourner), finir. Le suivi les relie.
+const PALIERS = [["suivi", "SUIVI"], ["ecriture", "ÉCRITURE"], ["prepa", "PRÉPARATION"], ["post", "POSTPROD"]];
+const ETAPES_FILM = ["Écriture", "Préparation", "Tournage", "Postproduction", "Terminé"];
+const SECTIONS = {
+  ecriture: [["synopsis", "Synopsis et intentions", "✦"], ["structure", "Structure", "◫"], ["seq", "Séquencier", "☰"], ["scen", "Scénario", "✎"], ["versions", "Versions", "⧉"]],
+  prepa: [["casting", "Casting", "☺"], ["equipe", "Équipe technique", "✚"], ["decoupage", "Découpage technique", "▭"], ["dep", "Dépouillement", "▤"], ["pdt", "Plan de travail", "▦"], ["budget", "Budget", "€"]],
+};
+const SOUS = { decoupage: [["plans", "Plans"], ["board", "Storyboard"]], budget: [["devis", "Devis"], ["fin", "Financement"]] };
+const OU = { post: ["post", null], synopsis: ["ecriture", "synopsis"], structure: ["ecriture", "structure"], seq: ["ecriture", "seq"], scen: ["ecriture", "scen"], versions: ["ecriture", "versions"], casting: ["prepa", "casting"], equipe: ["prepa", "equipe"], plans: ["prepa", "decoupage", "plans"], board: ["prepa", "decoupage", "board"], dep: ["prepa", "dep"], pdt: ["prepa", "pdt"], devis: ["prepa", "budget", "devis"], fin: ["prepa", "budget", "fin"] };
+// les révisions d'un scénario, dans l'ordre des couleurs de la WGA
+const COULEURS = [["Blanc", "#ffffff"], ["Bleu", "#cfe1ff"], ["Rose", "#ffd6e2"], ["Jaune", "#fff3b0"], ["Vert", "#d4f5d0"], ["Or", "#f3d98b"], ["Chamois", "#f1e0c5"], ["Saumon", "#ffc8b0"], ["Cerise", "#f7a8b4"]];
+const STRUCTS = { actes: ["Trois actes", ["Ouverture", "Incident déclencheur", "Premier tournant", "Milieu", "Tout est perdu", "Climax", "Résolution"], [0, 12, 25, 50, 75, 88, 97]], heros: ["Voyage du héros", ["Monde ordinaire", "L'appel", "Le mentor", "Le seuil", "Les épreuves", "L'épreuve suprême", "Le retour"], [0, 10, 20, 25, 45, 70, 90]], kishotenketsu: ["Kishōtenketsu", ["Ki · introduction", "Shō · développement", "Ten · retournement", "Ketsu · conclusion"], [0, 25, 55, 85]], libre: ["Libre", [], []] };
+const POSTES_EQ = ["Réalisation", "Production", "Direction de production", "1er assistant réalisateur", "Régie", "Chef opérateur", "Assistant caméra", "Électricien", "Machiniste", "Chef opérateur son", "Perchman", "Scripte", "Maquillage, coiffure", "Costumes", "Décoration, accessoires", "Photographe de plateau", "Montage", "Montage son, bruitage", "Mixage", "Étalonnage", "Musique originale"];
+const EQ_MIN = ["Réalisation", "Production", "1er assistant réalisateur", "Régie", "Chef opérateur", "Assistant caméra", "Électricien", "Chef opérateur son", "Perchman", "Scripte", "Maquillage, coiffure", "Montage"];
+const ST_EQ = ["À trouver", "Contacté", "Intéressé", "Confirmé", "Contrat signé"];
+const ST_CAST = ["À caster", "En audition", "Choisi", "Confirmé", "Contrat signé"];
+const ST_POST = ["À faire", "En cours", "À valider", "Fait"];
+const POST = [["derush", "Dérushage et synchro", "Trier les rushes, synchroniser image et son, nommer les plans."], ["montage", "Montage image", "Ours, puis bout-à-bout, puis montage final verrouillé (le PAT)."], ["son", "Montage son et bruitage", "Nettoyer les dialogues, ambiances, bruitages, doublages."], ["musique", "Musique", "Compositeur ou droits musicaux (SACEM), cue sheet."], ["vfx", "Effets, titres et générique", "VFX, cartons, générique de début et de fin."], ["etalo", "Étalonnage", "Raccords de couleur et direction de l'image."], ["mixage", "Mixage", "Le son final, stéréo ou 5.1, et la version internationale."], ["st", "Sous-titres", "Français pour sourds et malentendants, anglais pour les festivals."], ["livrables", "Livrables", "Master, DCP, fichier festival, teaser, affiche, photos, dossier de presse."], ["diffusion", "Festivals et diffusion", "Inscriptions, projections, plateformes, Station."]];
+const CADRES = [["TGP", "Très gros plan"], ["GP", "Gros plan"], ["PR", "Plan rapproché"], ["PM", "Plan taille"], ["PA", "Plan américain"], ["PE", "Plan en pied"], ["PL", "Plan large"], ["PG", "Plan d'ensemble"]];
+const AXES = ["Neutre", "Champ", "Contre-champ", "Amorce", "POV", "Insert", "Raccord dans l'axe"];
+const ANGLES = ["Plongée", "À hauteur", "Contre-plongée"];
+const MVTS = ["Fixe", "Panoramique", "Travelling", "Épaule", "Zoom"];
+const PRISES = [["bonne", "Bonne"], ["correcte", "Correcte"], ["mauvaise", "Mauvaise"]];
+const DEP = [["figu", "Figuration", "10 passants, 2 policiers"], ["acc", "Accessoires", "Urne, valise, baguette"], ["cost", "Costumes, maquillage", "Vieillissement de Cendrine"], ["deco", "Décor à fabriquer", "Faux guichet"], ["effets", "Effets, VFX", "Pluie, fond vert"], ["veh", "Véhicules", "Voiture, car"], ["ani", "Animaux", "Un chien"], ["enf", "Enfants", "Une fillette de 8 ans"], ["casc", "Cascades, armes", "Chute, bagarre"], ["rem", "Remarques, questions", "Autorisation du parc ?"]];
+// ce qui ralentit un tournage (cours de production) : chaque alerte se voit sur la séquence
+const ALERTES = [["NUIT", (s) => s.jn === "NUIT"], ["EXT.", (s) => /EXT/.test(s.ie)], ["FIGURATION", (s) => !!s.dep.figu], ["ENFANT", (s) => !!s.dep.enf], ["ANIMAL", (s) => !!s.dep.ani], ["VÉHICULE", (s) => !!s.dep.veh], ["CASCADE", (s) => !!s.dep.casc], ["VFX", (s) => !!s.dep.effets]];
+const alertes = (s) => ALERTES.filter(([, f]) => f(s)).map(([l]) => l);
+
+// ===================== les exemples =====================
+const SL = (ie, lieu, jn, resume, fonction, dep = {}, duree = 0) => ({ t: "seq", id: uid(), ie, lieu, jn, resume, fonction, dep, duree });
+const L = (t, x) => ({ t, x });
+const SAM_SEQ = SL("INT.", "BUREAU DU S.A.M", "JOUR", "Roland, mort d'une chute sur un caddie, exige qu'on change sa mort. Mika lui montre son dossier : tout ce qu'il a vécu.", "Le premier client : poser le ton et l'enjeu de la série.", { acc: "Bureau, dossier épais, tampon, néon", cost: "Uniforme du S.A.M pour Mika", rem: "Tenir le dernier plan plus long : la chaleur s'éteint." });
+const SAM_SCEN = [SAM_SEQ, L("action", "Un bureau administratif sans fenêtre. Un néon grésille. ROLAND (50 ans) s'assoit, énervé, et balaie la pièce du regard. Face à lui, MIKA, sourire forcé."), L("perso", "MIKA"), L("dial", "Bienvenue au Service Après-Mort, je suis Mika, votre agente de liaison. Paradis ou réincarnation ?"), L("perso", "ROLAND"), L("dial", "C'est vous qui gérez ma mort ?"), L("perso", "MIKA"), L("dial", "Euh oui, surtout l'après… je m'occupe de votre orientation."), L("action", "Roland pose violemment les mains sur le bureau."), L("perso", "ROLAND"), L("dial", "Tout est mal foutu ici ! L'accueil, l'attente, le café. Vous allez changer ma mort !"), L("perso", "MIKA"), L("dial", "Votre mort ? … Chute sur un caddie. Je peux pas changer ça."), L("action", "Roland arrache le dossier et en déchire les pages. Mika se lève, la main levée. Son ombre l'écrase."), L("perso", "MIKA"), L("dial", "Lâche ! Tu lâches !"), L("perso", "ROLAND"), L("paren", "(il sanglote)"), L("dial", "Un caddie. Cinquante ans. Deux enfants… Une vie pleine, mademoiselle. Pleine."), L("action", "Mika feuillette le dossier et s'arrête net."), L("perso", "MIKA"), L("dial", "Ouah, vous avez fait l'Everest ! Et un concert avec Johnny ? … Tout ça, c'est vous."), L("perso", "ROLAND"), L("dial", "Je choisis la réincarnation. J'ai encore envie de vivre, bordel !"), L("action", "Mika tamponne le dossier d'un coup net."), L("perso", "MIKA"), L("dial", "Essayez de réussir votre mort, cette fois."), L("action", "Roland a disparu. La chaise reste tirée, de travers. Mika, seule."), L("trans", "NOIR.")];
+const TOP = (cx, cy, ca, m, r) => ({ cam: [cx, cy, ca], p: [m && { n: "M", x: m[0], y: m[1] }, r && { n: "R", x: r[0], y: r[1] }].filter(Boolean) });
+const PSAM = [
+  ["1a", "PM", "Neutre", "À hauteur", "Fixe", "Roland s'assoit, énervé, balaie la pièce du regard. Mika entre dans l'échange, sourire forcé. Les deux au centre, sans amorce.", "MIKA : « Bienvenue au Service Après-Mort… Paradis ou réincarnation ? »", 6, TOP(80, 92, -90, [60, 40], [100, 40])],
+  ["2a", "PR", "Champ", "À hauteur", "Fixe", "Roland a posé violemment ses mains sur le bureau. On est sur Mika, qui encaisse et répond du tac au tac.", "ROLAND : « C'est vous qui gérez ma mort ? » / MIKA : « Euh oui, surtout l'après… »", 5, TOP(112, 70, -125, [70, 30], [100, 62])],
+  ["1b", "PR", "Contre-champ", "À hauteur", "Fixe", "Contre-champ sur Roland. L'agacement devient exigence.", "ROLAND : « Tout est mal foutu ici ! … Vous allez changer ma mort ! »", 6, TOP(48, 22, 55, [60, 30], [90, 62])],
+  ["3a", "PL", "Amorce", "Plongée", "Fixe", "Amorce sur Mika de dos. Roland arrache le dossier, déchire les pages. Mika se lève, la main levée : son ombre écrase Roland.", "ROLAND : « Eh ! » / MIKA : « Lâche ! » (papier déchiré)", 4, TOP(70, 12, 80, [75, 32], [80, 66])],
+  ["4a", "PM", "Contre-champ", "Contre-plongée", "Panoramique", "Roland, rassis de trois quarts, bras croisés, boude. Mika, debout, l'engueule. Pano vertical.", "MIKA : « C'est pas ma faute si votre mort est nulle ! »", 6, TOP(112, 82, -140, [68, 34], [92, 62])],
+  ["5a", "PR", "Raccord dans l'axe", "Contre-plongée", "Fixe", "Roland baisse la tête, ses mains entrent dans le cadre. Il s'effondre doucement.", "ROLAND (sanglote) : « Un caddie. Cinquante ans. Deux enfants… »", 10, TOP(104, 78, -135, [68, 34], [92, 62])],
+  ["4b", "PM", "Contre-champ", "Contre-plongée", "Fixe", "Mika devient triste à son tour, feuillette le dossier et s'arrête net.", "(pages qui tournent)", 3, TOP(112, 82, -140, [68, 34], [92, 62])],
+  ["6a", "PM", "POV", "À hauteur", "Fixe", "Point de vue de Roland : Mika s'agite, grand sourire, le dossier brandi.", "MIKA : « Ouah, vous avez fait l'Everest ! Et un concert avec Johnny ? »", 4, TOP(92, 64, -110, [68, 30], null)],
+  ["5b", "PR", "Champ", "Contre-plongée", "Fixe", "Roland se redresse, les épaules remontent, l'orgueil revient.", "ROLAND : « Ouais, le Johnny… je suis un battant. »", 4, TOP(104, 78, -135, [68, 34], [92, 62])],
+  ["5c", "PR", "Insert", "Contre-plongée", "Fixe", "Roland prend le dossier. Le doigt de Mika entre dans le champ et tape un endroit précis.", "MIKA : « Regardez. » / ROLAND : « 35 000 ? »", 6, TOP(104, 78, -135, [68, 34], [92, 62])],
+  ["8a", "GP", "Champ", "À hauteur", "Fixe", "Cadre serré sur son visage. Il sourit, essuie une larme, relève la tête avec détermination.", "ROLAND : « Je choisis la réincarnation ! »", 5, TOP(104, 70, -130, null, [90, 60])],
+  ["2b", "PR", "Contre-champ", "À hauteur", "Fixe", "Mika le « hype ».", "MIKA : « Tout ça, c'est vous. »", 2, TOP(112, 70, -125, [70, 30], [100, 62])],
+  ["2c", "PM", "Neutre", "À hauteur", "Fixe", "Retour au neutre frontal. Mika tamponne le dossier d'un coup net, hoche la tête.", "MIKA : « Essayez de réussir votre mort, cette fois. »", 5, TOP(80, 92, -90, [60, 40], [100, 40])],
+  ["8b", "GP", "Champ", "À hauteur", "Fixe", "Roland apaisé. Un dernier regard reconnaissant, avant de disparaître.", "ROLAND : « Je vais faire de mon mieux, merci madame. »", 3, TOP(104, 70, -130, null, [90, 60])],
+  ["10a", "PL", "Neutre", "Plongée", "Fixe", "Le bureau en diagonale. Roland a disparu, la chaise reste de travers. Mika seule. Tenir plus long.", "(néon seul)", 6, TOP(20, 12, 40, [70, 34], null)],
+  ["2d", "PR", "Raccord dans l'axe", "À hauteur", "Fixe", "Sur Mika, aux épaules. Tristesse, teintée d'un peu d'envie. FIN.", "(silence)", 5, TOP(100, 60, -120, [70, 30], null)],
+].map(([lab, cadre, axe, angle, mvt, action, son, duree, top]) => ({ id: uid(), seq: SAM_SEQ.id, lab, cadre, axe, angle, mvt, action, son, duree, top, img: "", prises: [] }));
+PSAM[0].prises = [{ n: 1, ok: "mauvaise", note: "Roland entré dans le champ trop tôt." }, { n: 2, ok: "correcte", note: "" }, { n: 3, ok: "bonne", note: "" }];
+const CEN_SEQ = [
+  SL("INT.", "APPARTEMENT DE CENDRINE", "JOUR", "Cendrine, 70 ans, rentre chez elle et prend l'urne de son mari sur la télé.", "Poser le deuil et la décision de partir.", { acc: "Urne brillante, télé, appartement rempli de souvenirs", cost: "Vieillissement", rem: "Séquence divisée en plusieurs parties." }, 120),
+  SL("EXT.", "RUE", "JOUR", "Cendrine croise Brigitte, une amie, valise à la main.", "Le départ devient public.", { acc: "Valise, baguette de pain", cost: "Vieillissement" }, 30),
+  SL("EXT.", "MAISON DE BRIGITTE / JARDIN", "JOUR", "Dans le jardin de Brigitte, un goûter entre voisines.", "Dernier moment avec le monde d'avant.", { figu: "5 voisines", acc: "Accordéon, vieille vaisselle, magazines", cost: "Vieillissement" }, 90),
+  SL("INT.", "CAR / ROUTE DE CAMPAGNE", "JOUR", "Dans le car, Cendrine s'assoupit. Tom, un ado, s'assoit à côté d'elle.", "La rencontre.", { figu: "5 passagers", veh: "Car", acc: "Affaires, valise", cost: "Vieillissement" }, 180),
+  SL("EXT.", "PARKING D'AIRE D'AUTOROUTE", "JOUR", "Cendrine et Tom font du stop, puis volent une voiture.", "La bascule : la vieille dame devient hors-la-loi.", { figu: "1 silhouette témoin", veh: "Voiture", acc: "Valise" }, 60),
+  SL("INT.", "VOITURE / ROUTE DE CAMPAGNE", "JOUR", "Sur la route, Cendrine et Tom se racontent.", "Le lien entre eux.", { veh: "Voiture", acc: "Affaires de Cendrine et de Tom" }, 150),
+  SL("EXT.", "ENTRÉE DU PARC D'ATTRACTIONS", "NUIT", "Ils arrivent au parc. La valise craque, son contenu s'étale.", "L'obstacle final.", { figu: "10 visiteurs", acc: "Valise craquée et son contenu", rem: "Autorisation de Nigloland à obtenir." }, 30),
+  SL("EXT.", "PARC D'ATTRACTIONS / GRANDE ROUE", "NUIT", "Au sommet de la grande roue, Cendrine disperse les cendres.", "La résolution : le dernier voyage promis.", { acc: "Urne avec cendres", effets: "Cendres au vent", rem: "Grande roue : sécurité et assurance." }, 60),
+];
+const CEN_SCEN = CEN_SEQ.flatMap((s) => [s, L("action", s.resume)]);
+// le devis : les 9 postes du formulaire CNC
+const POSTES = ["Droits artistiques", "Personnel", "Interprétation", "Charges sociales", "Décors et costumes", "Transports, défraiements, régie", "Moyens techniques", "Postproduction", "Assurances et divers"];
+const LG = (p, l, q, j, t, apport = false) => ({ id: uid(), p, l, q, j, t, apport });
+const CEN_DEVIS = [LG(0, "Achat du scénario", 1, 1, 1500), LG(0, "Droits d'auteur du réalisateur", 1, 1, 2500), LG(0, "Droits musicaux", 1, 1, 1500),
+  LG(1, "Producteur", 1, 20, 300), LG(1, "Réalisateur technicien", 1, 20, 96), LG(1, "Directeur de production", 1, 20, 96), LG(1, "Régie (général et adjoint)", 2, 8, 96), LG(1, "1er assistant réalisateur", 1, 12, 96), LG(1, "Image (chef op, assistant, électro, machino)", 4, 7, 96), LG(1, "Son (chef op son, perchman)", 2, 6, 96), LG(1, "Scripte", 1, 6, 96), LG(1, "HMC (habillage, maquillage, coiffure)", 2, 7, 96), LG(1, "Décoration, accessoires", 2, 8, 96), LG(1, "Montage", 1, 25, 96),
+  LG(2, "Rôles principaux (Cendrine, Tom)", 2, 5, 150), LG(2, "Rôle secondaire (Brigitte)", 1, 2, 150), LG(2, "Silhouettes", 3, 1, 120), LG(2, "Figuration", 20, 1, 90),
+  LG(4, "Décors naturels", 1, 1, 1500), LG(4, "Costumes, maquillage (vieillissement)", 1, 1, 1680), LG(4, "Accessoires", 1, 1, 500),
+  LG(5, "Repas (équipe et comédiens)", 25, 5, 15), LG(5, "Hébergement à Troyes", 10, 5, 70), LG(5, "Véhicules et essence", 1, 1, 3425),
+  LG(6, "Caméra et optiques", 1, 5, 900, true), LG(6, "Lumière et machinerie", 1, 5, 950), LG(6, "Son", 1, 5, 540),
+  LG(7, "Étalonnage, mixage, DCP", 1, 1, 4000),
+  LG(8, "Assurances, frais juridiques", 1, 1, 4000)];
+const CEN_FIN = [{ id: uid(), l: "CNC · aide avant réalisation", cat: "public", m: 40000, st: 0 }, { id: uid(), l: "CNC · aide à la création musicale", cat: "public", m: 2500, st: 0 }, { id: uid(), l: "Région Grand Est", cat: "public", m: 10000, st: 0 }, { id: uid(), l: "Apport producteur (numéraire)", cat: "prive", m: 3000, st: 4 }, { id: uid(), l: "Apport en industrie (caméra prêtée)", cat: "industrie", m: 4500, st: 3 }];
+const nouveauFilm = (o) => ({ titre: "Sans titre", auteur: "", type: "court", duree: 12, rend: 3, etape: 0, sub: { decoupage: "plans", budget: "devis" }, syn: { logline: "", pitch: "", court: "", long: "", intention: "", realisation: "" }, structure: "actes", vlab: 1, vcoul: 0, versions: [], revDe: "", contact: "", scen: [], plans: [], jours: [], devis: [], imprevus: 5, fg: 7, charges: 50, fin: [], cast: [], equipe: [], post: POST.map(([k]) => ({ k, st: 0, qui: "", date: "", note: "" })), montages: [], taches: [], ...o });
+const EQ = (poste, nom, st, contact = "") => ({ id: uid(), poste, nom, st, contact, jours: 0 });
+const CA = (role, nom, st, note = "") => ({ id: uid(), role, nom, st, contact: "", note });
+SAM_SEQ.beat = "Incident déclencheur";
+const SAM_V1 = JSON.parse(JSON.stringify(SAM_SCEN)); SAM_V1[22].x = "Je choisis la réincarnation."; SAM_V1.splice(26, 2);
+let FILMS = [
+  nouveauFilm({ ex: 1, titre: "S.A.M — Numéro 47", auteur: "Brichel", type: "ep", duree: 1.5, rend: 3, etape: 3, syn: { logline: "Au Service Après-Mort, une agente épuisée doit convaincre un homme mort bêtement que sa vie valait la peine.", pitch: "Chaque épisode, un nouveau mort, une nouvelle orientation : paradis ou réincarnation.", court: "Roland, mort d'une chute sur un caddie, exige qu'on change sa mort. Mika, agente de liaison, lui montre son dossier.", long: "", intention: "Rire de la mort pour parler de la vie : ce qu'on retient de quelqu'un, ce n'est pas sa fin.", realisation: "Un huis clos frontal, champ et contre-champ, et des bascules de hauteur quand le rapport de force change." }, structure: "actes", vlab: 2, vcoul: 1, versions: [{ id: uid(), lab: 1, coul: 0, date: "2026-10-02", note: "Première version, lue par Étienne.", scen: SAM_V1 }], revDe: "", scen: SAM_SCEN, plans: PSAM,
+    cast: [CA("MIKA", "", 3), CA("ROLAND", "", 4)], equipe: [EQ("Réalisation", "Brichel", 4), EQ("Chef opérateur", "", 3), EQ("Chef opérateur son", "", 1), EQ("Montage", "Brichel", 4)],
+    post: POST.map(([k], i) => ({ k, st: i < 1 ? 3 : i === 1 ? 2 : i < 4 ? 1 : 0, qui: i < 2 ? "Brichel" : "", date: i === 1 ? "2026-12-20" : "", note: "" })), montages: [{ id: uid(), lab: "Ours", date: "2026-11-28", note: "12 min, trop long au milieu.", lien: "" }, { id: uid(), lab: "Bout-à-bout V2", date: "2026-12-06", note: "Resserré à 1 min 40.", lien: "" }],
+    taches: [{ id: uid(), t: "Envoyer le bout-à-bout à Frédéric", fait: false, date: "2026-12-13", qui: "Brichel" }] }),
+  nouveauFilm({ ex: 1, titre: "Cendrine", auteur: "Mona Claude", type: "court", duree: 12, rend: 3, etape: 1, syn: { logline: "À 70 ans, Cendrine vole une voiture avec un ado pour disperser les cendres de son mari au sommet d'une grande roue.", pitch: "Un road movie naturaliste vers Nigloland.", court: "Cendrine raconte la dernière journée de…", long: "", intention: "", realisation: "Un road movie naturaliste." }, structure: "actes", scen: CEN_SCEN, devis: CEN_DEVIS, fin: CEN_FIN,
+    cast: [CA("CENDRINE", "", 1, "Comédienne de 70 ans, vieillissement léger"), CA("TOM", "", 0, "Ado de 15-16 ans : autorisation DDETS"), CA("BRIGITTE", "", 0)], equipe: EQ_MIN.map((p) => EQ(p, p === "Réalisation" ? "Mona Claude" : "", p === "Réalisation" ? 4 : 0)),
+    taches: [{ id: uid(), t: "Déposer l'aide avant réalisation (AVR1)", fait: false, date: "2027-01-15", qui: "" }, { id: uid(), t: "Demander l'autorisation de tournage à Nigloland", fait: false, date: "", qui: "" }] }),
+];
+CEN_SEQ.forEach((s, i) => { s.beat = ["Ouverture", "", "", "Incident déclencheur", "Premier tournant", "Milieu", "Tout est perdu", "Climax"][i] || ""; });
+let ecran = "liste", W = null, F = null, pal = "suivi", sec = null, focusL = -1;
+const vue = () => (sec === "decoupage" || sec === "budget" ? F.sub[sec] : sec);
+function ouvre(k) { const [p, s0, sub] = OU[k]; pal = p; sec = s0 || null; if (sub) F.sub[s0] = sub; focusL = -1; projet(); }
+function seqs(f) { return ((f && f.scen) || F.scen).filter((l) => l.t === "seq"); }
+const dateC = (d) => { try { return new Date(d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); } catch (_) { return d; } };
+const numSeq = (s) => seqs().indexOf(s) + 1;
+const titreSeq = (s) => `${s.ie} ${s.lieu || "LIEU"} – ${s.jn}`;
+const seqDe = (id) => seqs().find((s) => s.id === id);
+// les lignes d'une séquence, jusqu'à la suivante
+const lignesDe = (s) => { const i = F.scen.indexOf(s), out = []; for (let k = i + 1; k < F.scen.length && F.scen[k].t !== "seq"; k++) out.push(F.scen[k]); return out; };
+const persosDe = (s) => [...new Set(lignesDe(s).filter((l) => l.t === "perso").map((l) => l.x.replace(/\(.*?\)/g, "").trim().toUpperCase()).filter(Boolean))];
+const tousPersos = () => [...new Set(seqs().flatMap(persosDe))];
+// le préminutage : une page de scénario ≈ une minute (55 lignes)
+const dureeSeq = (s) => { if (s.duree) return s.duree; let n = 2; lignesDe(s).forEach((l) => { n += l.t === "dial" ? Math.ceil(l.x.length / 35) : l.t === "action" ? Math.ceil(l.x.length / 58) + 1 : 1; }); return Math.round(n * 60 / 55); };
+const dureeFilm = () => seqs().reduce((a, s) => a + dureeSeq(s), 0);
+const joursEstimes = () => Math.max(1, Math.ceil((dureeFilm() / 60 || F.duree) / F.rend));
+
+// ===================== mes films =====================
+function liste() {
+  const TT = FILMS.flatMap((f, i) => aFaire(f).slice(0, 2).map((t) => ({ ...t, f, i })));
+  $("ki-listec").innerHTML = `<div class="ki-tete"><h3>Mes films</h3><button type="button" class="ki-go" data-nouv="1">+ NOUVEAU</button></div>
+  <div class="ki-films">${FILMS.map((f, i) => { const n = seqs(f).length, A = aFaire(f).length; return `<button type="button" class="ki-film" data-ouv="${i}"><span class="tx"><span class="l0"><b>${esc(f.titre)}</b>${f.ex ? `<u>EXEMPLE</u>` : ""}</span><small>${TYPES[f.type].l} · ${String(f.duree).replace(".", ",")} min${n ? ` · ${pluriel(n, "séquence")}` : ""}${f.versions.length ? ` · scénario V${f.vlab}` : ""}</small><span class="pipe">${ETAPES_FILM.map((e, k) => `<i class="${k < f.etape ? "fait" : k === f.etape ? "ici" : ""}">${e}</i>`).join("")}</span>${A ? `<em>${pluriel(A, "chose")} à faire</em>` : `<em class="ok">Rien en attente</em>`}</span></button>`; }).join("")}</div>
+  ${TT.length ? `<h4 class="ki-h4">À faire en ce moment</h4><div class="ki-todo">${TT.map((t) => `<button type="button" data-ouv="${t.i}" ${t.go ? `data-go2="${t.go}"` : ""}><i class="${t.auto ? "auto" : ""}"></i><span>${esc(t.t)}<small>${esc(t.f.titre)}${t.date ? " · " + dateC(t.date) : ""}</small></span></button>`).join("")}</div>` : ""}`;
+}
+// ===================== l'assistant =====================
+const ETAPES = ["Quoi", "Film", "Titre"];
+function wiz() {
+  const e = W.etape;
+  $("ki-steps").innerHTML = ETAPES.map((t, k) => `<button type="button" data-go="${k}" class="${k === e ? "on" : ""}" ${k > e ? "disabled" : ""}><b>${k + 1}</b>${t}</button>`).join("");
+  let h = "";
+  if (e === 0) h = `<p class="ki-q">Où en est ce film ?</p><p class="ki-dit">Kitano s'ouvre là où tu en es. Les trois paliers restent toujours accessibles.</p><div class="ki-quoi">${[["ecriture", "J'écris", "Synopsis, structure, séquencier, scénario et ses versions.", "✎"], ["prepa", "Je prépare le tournage", "Mon scénario est prêt : casting, équipe, découpage, plan de travail, budget.", "▦"], ["post", "C'est tourné", "Montage, son, étalonnage, mixage, livrables, festivals.", "▶"]].map(([k, l, d, ic]) => `<button type="button" class="ki-qc ${W.quoi === k ? "on" : ""}" data-quoi="${k}"><i>${ic}</i><span><b>${l}</b><small>${d}</small></span></button>`).join("")}</div>`;
+  if (e === 1) h = `<p class="ki-q">Quel film ?</p><div class="ki-quoi">${Object.entries(TYPES).map(([k, t]) => `<button type="button" class="ki-qc ${W.type === k ? "on" : ""}" data-type="${k}"><i>${{ court: "◧", ep: "▤", long: "▬", clip: "♪" }[k]}</i><span><b>${t.l}</b><small>Environ ${t.d} min · ${String(t.r).replace(".", ",")} minutes utiles par jour de tournage</small></span></button>`).join("")}</div><p class="ki-k">DURÉE VISÉE</p><div class="ki-stepper"><button type="button" data-dur="-1" aria-label="Moins">−</button><b>${W.duree} min</b><button type="button" data-dur="1" aria-label="Plus">+</button></div>`;
+  if (e === 2) h = `<p class="ki-q">Son titre ?</p><p class="ki-k">TITRE</p><input class="ki-in" id="ki-titre" maxlength="70" value="${esc(W.titre)}" placeholder="Le titre du film" autocomplete="off"><p class="ki-k">AUTEUR, RÉALISATEUR</p><input class="ki-in" id="ki-auteur" maxlength="60" value="${esc(W.auteur)}" placeholder="Ton nom" autocomplete="off"><p class="ki-dit" style="margin-top:12px">Tout se change ensuite en touchant le titre en haut.</p>`;
+  $("ki-corps").innerHTML = h;
+  $("ki-pied").innerHTML = `<button type="button" class="ki-go creux" data-rec="1">${e ? "RETOUR" : "ANNULER"}</button><button type="button" class="ki-go" data-av="1">${e === 2 ? "CRÉER" : "SUIVANT"}</button>`;
+  if (e === 2) setTimeout(() => $("ki-titre") && !W.titre && $("ki-titre").focus(), 60);
+}
+function creer() {
+  F = nouveauFilm({ titre: W.titre.trim() || "Sans titre", auteur: W.auteur.trim(), type: W.type, duree: W.duree, rend: TYPES[W.type].r, etape: { ecriture: 0, prepa: 1, post: 3 }[W.quoi] });
+  FILMS.unshift(F); pal = W.quoi; sec = null; montre("proj");
+}
+
+// ===================== le film : quatre onglets fixes, et chaque palier commence par son sommaire =====================
+const barre = (h) => { $("ki-barre").innerHTML = h; $("ki-barre").hidden = !h; };
+function projet() {
+  $("ki-nom").textContent = F.titre;
+  $("ki-dock").innerHTML = PALIERS.map(([k, l]) => `<button type="button" class="${pal === k ? "on" : ""}" data-pal="${k}">${l}${k === "suivi" && aFaire(F).length ? `<sup>${aFaire(F).length}</sup>` : ""}</button>`).join("");
+  rendu(true);
+}
+function rendu(haut) {
+  const z = $("ki-zone"), y = z.scrollTop;
+  if (!sec) { z.innerHTML = `<div id="ki-v"></div>`; ({ suivi, ecriture: () => sommaire("ecriture"), prepa: () => sommaire("prepa"), post: postprod })[pal](); z.scrollTop = haut ? 0 : y; return; }
+  const nom = SECTIONS[pal].find((x) => x[0] === sec)[1];
+  z.innerHTML = `<div class="ki-fil"><button type="button" class="ki-retour" data-retour="1">‹ ${PALIERS.find((p) => p[0] === pal)[1]}</button><b>${nom}</b></div>${SOUS[sec] ? `<div class="ki-switch" role="tablist">${SOUS[sec].map(([k, l]) => `<button type="button" role="tab" aria-selected="${vue() === k}" class="${vue() === k ? "on" : ""}" data-vue="${k}">${l}</button>`).join("")}</div>` : ""}<div id="ki-v"></div>`;
+  ({ synopsis, structure, seq: sequencier, scen: scenario, versions, casting, equipe, plans, board, dep: depouillement, pdt: planTravail, devis, fin: financement })[vue()]();
+  z.scrollTop = haut ? 0 : y;
+}
+const V = () => $("ki-v");
+function reglages() {
+  feuil("Réglages", `<p class="ki-k" style="margin-top:0">TITRE</p><input class="ki-in" data-reg="titre" maxlength="70" value="${esc(F.titre)}"><p class="ki-k">AUTEUR, RÉALISATEUR</p><input class="ki-in" data-reg="auteur" maxlength="60" value="${esc(F.auteur)}">
+  <p class="ki-k">CONTACT (PAGE DE TITRE)</p><input class="ki-in" data-reg="contact" maxlength="120" value="${esc(F.contact)}" placeholder="E-mail, téléphone, production"><p class="ki-k">TYPE</p><div class="ki-tailles">${Object.entries(TYPES).map(([k, t]) => `<button type="button" class="ki-chip ${F.type === k ? "on" : ""}" data-rtype="${k}">${t.l}</button>`).join("")}</div>
+  <p class="ki-k">DURÉE VISÉE</p><div class="ki-stepper"><button type="button" data-rdur="-1" aria-label="Moins">−</button><b>${String(F.duree).replace(".", ",")} min</b><button type="button" data-rdur="1" aria-label="Plus">+</button></div>
+  <p class="ki-k">MINUTES UTILES PAR JOUR DE TOURNAGE</p><div class="ki-tailles">${[2, 2.5, 3, 4, 5].map((r) => `<button type="button" class="ki-chip ${F.rend === r ? "on" : ""}" data-rrend="${r}">${String(r).replace(".", ",")}</button>`).join("")}</div><p class="ki-petit">3 pour un film simple ; 2 à 2,5 s'il y a de la nuit, des extérieurs, des enfants, des cascades ou beaucoup de décors.</p>`, "OK");
+}
+
+// ===================== écrire : le séquencier =====================
+function sequencier() {
+  const S = seqs();
+  if (!S.length) { V().innerHTML = vide("Ton séquencier", "Une ligne par séquence : où, quand, ce qui s'y passe, et à quoi elle sert. C'est le pont entre le synopsis et le scénario.", [["seqadd", "PREMIÈRE SÉQUENCE", 1], ["import", "IMPORTER MON SCÉNARIO"]]); barre(""); return; }
+  V().innerHTML = `<div class="ki-col"><div class="ki-resume"><span>${pluriel(S.length, "SÉQUENCE")} · ≈ ${mmss(dureeFilm())}</span><span>VISÉ : ${String(F.duree).replace(".", ",")} MIN</span></div>
+    ${S.map((s, i) => `<button type="button" class="ki-sq" data-seq="${s.id}"><span class="n">${i + 1}</span><span class="c"><b>${esc(titreSeq(s))}</b>${s.resume ? `<span>${esc(s.resume)}</span>` : `<span class="vide">Ce qui se passe…</span>`}${s.fonction ? `<em>→ ${esc(s.fonction)}</em>` : ""}</span><span class="d">${mmss(dureeSeq(s))}</span></button>`).join("")}</div>`;
+  barre(`<button type="button" class="ki-ins" data-seqadd="1"><i>+</i>SÉQUENCE</button><button type="button" class="ki-ins" data-pdf="scen"><i>⇩</i>PDF</button>`);
+}
+function ficheSeq(s, neuve) {
+  const f = feuil(neuve ? "Nouvelle séquence" : `Séquence ${numSeq(s)}`, `<div class="ki-tailles">${["INT.", "EXT.", "INT./EXT."].map((x) => `<button type="button" class="ki-chip ${s.ie === x ? "on" : ""}" data-sie="${x}">${x}</button>`).join("")}<span class="ki-sep"></span>${["JOUR", "NUIT", "AUBE", "SOIR"].map((x) => `<button type="button" class="ki-chip ${s.jn === x ? "on" : ""}" data-sjn="${x}">${x}</button>`).join("")}</div>
+    <p class="ki-k">LIEU</p><input class="ki-in" data-sf="lieu" value="${esc(s.lieu)}" placeholder="ATELIER" list="ki-lieux" autocomplete="off" style="text-transform:uppercase"><datalist id="ki-lieux">${[...new Set(seqs().map((x) => x.lieu))].map((l) => `<option value="${esc(l)}">`).join("")}</datalist>
+    <p class="ki-k">CE QUI SE PASSE</p><textarea class="ki-ta" data-sf="resume" placeholder="Sora annonce à Nao qu'elle part. Il se ferme.">${esc(s.resume)}</textarea>
+    <p class="ki-k">FONCTION, ENJEU</p><textarea class="ki-ta" data-sf="fonction" placeholder="Pose le conflit : le départ contre le lien.">${esc(s.fonction)}</textarea>
+    ${STRUCTS[F.structure][1].length ? `<p class="ki-k">TEMPS FORT · ${STRUCTS[F.structure][0].toUpperCase()}</p><div class="ki-tailles">${STRUCTS[F.structure][1].map((b) => `<button type="button" class="ki-chip ${s.beat === b ? "on" : ""}" data-sbeat="${esc(b)}">${b}</button>`).join("")}</div>` : ""}
+    <div class="ki-menu" style="margin-top:14px">${neuve ? "" : `<button type="button" data-sgo="1">Écrire cette séquence ›</button><button type="button" data-smv="-1" ${numSeq(s) > 1 ? "" : "disabled"}>Déplacer avant</button><button type="button" data-smv="1" ${numSeq(s) < seqs().length ? "" : "disabled"}>Déplacer après</button><button type="button" class="rouge" data-sx="1">Supprimer la séquence et son texte</button>`}</div>`, neuve ? "AJOUTER" : "OK");
+  f._seq = s; f._neuve = neuve;
+  setTimeout(() => { const i = f.querySelector('[data-sf="lieu"]'); if (neuve && i && matchMedia("(pointer:fine)").matches) i.focus(); }, 80);
+}
+function ajouterSeq(at) { const s = SL("INT.", "", "JOUR", "", ""); ficheSeq(s, true); $("ki-feuil")._at = at; }
+function deplacerSeq(s, d) {
+  const S = seqs(), j = S.indexOf(s) + d; if (j < 0 || j >= S.length) return;
+  const bloc = (x) => [x, ...lignesDe(x)]; const a = bloc(s); F.scen = F.scen.filter((l) => !a.includes(l));
+  const cible = S[j], k = F.scen.indexOf(cible) + (d > 0 ? bloc(cible).length : 0); F.scen.splice(k, 0, ...a);
+}
+
+// ===================== écrire : le scénario, comme une vraie page =====================
+const TL = { seq: "SÉQUENCE", action: "ACTION", perso: "PERSONNAGE", paren: "(DIDASCALIE)", dial: "DIALOGUE", trans: "TRANSITION" };
+const SUITE = { action: "action", perso: "dial", paren: "dial", dial: "action", trans: "action" };
+function scenario() {
+  if (!F.scen.length) { V().innerHTML = vide("Ton scénario", "Mis en page comme une vraie page : séquences, actions, personnages au centre, dialogues. « Entrée » passe à la ligne suivante dans le bon format (personnage, puis dialogue, puis action).", [["seqadd", "PREMIÈRE SÉQUENCE", 1], ["import", "IMPORTER MON SCÉNARIO"], ["scenex", "VOIR UN EXEMPLE"]], "Import : Word (.docx), PDF ou texte. Les séquences (INT./EXT.), les personnages en capitales et les dialogues sont reconnus."); barre(""); return; }
+  let n = 0; const old = revSet(), rv = (l) => (old && !old.has(cle(l)) ? " rev" : "");
+  V().innerHTML = `<div class="ki-resume ki-col"><button type="button" class="ki-vchip" data-sec="versions"><i class="ki-pastille" style="background:${COULEURS[F.vcoul][1]}"></i>V${F.vlab} · ${COULEURS[F.vcoul][0]}</button><span>${pluriel(seqs().length, "SÉQ.")} · ≈ ${pluriel(Math.max(1, Math.round(dureeFilm() / 60)), "PAGE")}</span><button type="button" class="ki-lien" data-import="1">Importer</button></div>${old ? `<p class="ki-bandeau ki-col">Changements depuis la V${F.versions.find((v) => v.id === F.revDe).lab} marqués d'un astérisque. <button type="button" class="ki-lien" data-revx="1">Ne plus marquer</button></p>` : ""}<div class="ki-papier" style="--rev:${COULEURS[F.vcoul === 0 ? 1 : F.vcoul][1]}">${F.scen.map((l, i) => l.t === "seq" ? `<button type="button" class="ki-s seq${rv(l)}" data-seq="${l.id}"><span>${++n}.</span> ${esc(titreSeq(l))}</button>` : `<div class="ki-s ${l.t}${rv(l)}" contenteditable="true" spellcheck="true" data-li="${i}" data-ph="${TL[l.t]}">${esc(l.x)}</div>`).join("")}</div>`;
+  barreScen();
+}
+function barreScen() {
+  const l = F.scen[focusL], noms = l && l.t === "perso" && !l.x.trim() ? tousPersos().slice(0, 4) : [];
+  barre(noms.length ? noms.map((p) => `<button type="button" class="ki-ins nom" data-nom="${esc(p)}">${esc(p)}</button>`).join("") + `<button type="button" class="ki-ins" data-fin="1">AUTRE</button>` :
+    [["seq", "SÉQ."], ["action", "ACTION"], ["perso", "PERSO"], ["dial", "DIAL."], ["paren", "( )"], ["trans", "TRANS."]].map(([t, x]) => `<button type="button" class="ki-ins ${l && l.t === t ? "on" : ""}" data-ty="${t}">${x}</button>`).join(""));
+}
+function poserLigne(t, at, x = "") {
+  if (t === "seq") return ajouterSeq(at);
+  F.scen.splice(at, 0, { t, x }); focusL = at; scenario(); focusSur(at);
+}
+function focusSur(i, fin = true) { const el = V().querySelector(`[data-li="${i}"]`); if (!el) return; el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(!fin ? true : false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); el.scrollIntoView({ block: "nearest" }); }
+const cle = (l) => (l.t === "seq" ? "seq|" + titreSeq(l) : l.t + "|" + l.x.trim());
+const revSet = () => { const v = F.revDe && F.versions.find((x) => x.id === F.revDe); return v ? new Set(v.scen.map(cle)) : null; };
+// un bouton du bas : change le type d'une ligne vide, sinon ajoute une ligne après
+function typeLigne(t) {
+  const l = F.scen[focusL];
+  if (l && l.t !== "seq" && !l.x.trim() && t !== "seq") { l.t = t; const i = focusL; scenario(); return focusSur(i); }
+  poserLigne(t, focusL >= 0 ? focusL + 1 : F.scen.length);
+}
+// lire un scénario importé
+function lireScenario(txt) {
+  const out = []; let prev = null;
+  txt.split(/\r?\n/).map((x) => x.replace(/\s+/g, " ").trim()).forEach((x) => {
+    if (!x) { prev = null; return; }
+    const m = x.match(/^(\d+[.)]?\s*)?(INT\.?\s*\/\s*EXT\.?|INT\.?|EXT\.?|INTÉRIEUR|EXTÉRIEUR)\s*[-–.]?\s*(.+?)(?:\s*[-–—]\s*(JOUR|NUIT|AUBE|SOIR|MATIN|CRÉPUSCULE)\.?)?$/i);
+    if (m && x.length < 90) { const ie = /\//.test(m[2]) ? "INT./EXT." : /^E/i.test(m[2]) ? "EXT." : "INT."; out.push(prev = SL(ie, m[3].replace(/[-–—]\s*$/, "").trim().toUpperCase(), (m[4] || "JOUR").toUpperCase(), "", "")); return; }
+    if (/^\(.*\)$/.test(x)) { out.push(prev = { t: "paren", x }); return; }
+    if (/^(FONDU|CUT|NOIR|OUVERTURE|FERMETURE|ENCHAÎNÉ)\b.*$/i.test(x) && x === x.toUpperCase()) { out.push(prev = { t: "trans", x }); return; }
+    if (x === x.toUpperCase() && /[A-ZÀ-Ý]/.test(x) && x.length <= 30 && !/[.!?]$/.test(x)) { out.push(prev = { t: "perso", x }); return; }
+    if (prev && (prev.t === "perso" || prev.t === "paren")) { out.push(prev = { t: "dial", x }); return; }
+    if (prev && (prev.t === "dial" || prev.t === "action") && prev === out[out.length - 1]) { prev.x += " " + x; return; }
+    out.push(prev = { t: "action", x });
+  });
+  return out;
+}
+async function importer(f) {
+  let txt = "";
+  try {
+    if (/\.docx$/i.test(f.name)) { zipP = zipP || charge("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"); await zipP; const z = await window.JSZip.loadAsync(await f.arrayBuffer()); const xml = await z.file("word/document.xml").async("string"); txt = xml.split(/<\/w:p>/).map((p) => (p.match(/<w:t[^>]*>[^<]*<\/w:t>/g) || []).map((t) => t.replace(/<[^>]+>/g, "")).join("")).join("\n\n").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&apos;/g, "'").replace(/&quot;/g, '"'); }
+    else if (/\.pdf$/i.test(f.name)) { await pdfjs(); const doc = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise; for (let n = 1; n <= Math.min(doc.numPages, 200); n++) { const c = await (await doc.getPage(n)).getTextContent(); let y = null; c.items.forEach((it) => { if (y !== null && Math.abs(it.transform[5] - y) > 2) txt += Math.abs(it.transform[5] - y) > 16 ? "\n\n" : "\n"; txt += it.str; y = it.transform[5]; }); txt += "\n\n"; } }
+    else txt = await f.text();
+  } catch (_) { return toast("Ce fichier n'a pas pu être lu ici."); }
+  const out = lireScenario(txt); if (!out.length) return toast("Rien de lisible dans ce fichier.");
+  const go = () => { F.scen = out; focusL = -1; fermeFeuil(); ouvre("scen"); toast(`${pluriel(out.filter((l) => l.t === "seq").length, "séquence")} et ${pluriel(out.length, "ligne")} importées. Vérifie la mise en page.`); };
+  if (F.scen.length) feuil("Remplacer le scénario ?", `<p class="ki-dit">Ton scénario actuel sera remplacé par celui du fichier.</p><div class="ki-acts"><button type="button" class="ki-go" data-ok="1">REMPLACER</button><button type="button" class="ki-go creux" data-ferme="1">GARDER LE MIEN</button></div>`)._ok = go; else go();
+}
+async function pdfScenario() {
+  const S = seqs(); if (!S.length) return toast("Le scénario est vide.");
+  let J; try { J = await jspdf(); } catch (_) { return toast("Le PDF n'a pas pu se préparer ici."); }
+  const d = new J({ unit: "mm", format: "a4" }); let y = 0, page = 1;
+  const neuve = () => { if (page > 1 || y) { d.addPage(); page++; } y = 25; d.setFont("courier", "normal"); d.setFontSize(10); d.text(String(page) + ".", 190, 12, { align: "right" }); d.setFontSize(12); };
+  d.setFont("courier", "bold"); d.setFontSize(16); d.text(pdfTxt(F.titre.toUpperCase()), 105, 110, { align: "center" }); d.setFont("courier", "normal"); d.setFontSize(12); if (F.auteur) d.text("de " + pdfTxt(F.auteur), 105, 122, { align: "center" }); d.setFontSize(10); d.text(pdfTxt(`${TYPES[F.type].l} · V${F.vlab} (${COULEURS[F.vcoul][0].toLowerCase()}) · ${new Date().toLocaleDateString("fr-FR")}`), 105, 280, { align: "center" }); if (F.contact) d.text(pdfTxt(F.contact), 25, 268);
+  y = 1; page = 0; neuve();
+  const bloc = (txt, x, w, opts = {}) => { const ls = d.splitTextToSize(pdfTxt(txt), w); if (y + ls.length * 5 > 275) neuve(); ls.forEach((l) => { d.text(l, opts.right ? x + w : x, y, opts.right ? { align: "right" } : {}); y += 5; }); };
+  let n = 0; const old = revSet();
+  F.scen.forEach((l) => {
+    if (old && !old.has(cle(l))) { d.setFont("courier", "bold"); d.text("*", 196, y); d.setFont("courier", "normal"); }
+    if (l.t === "seq") { y += 4; d.setFont("courier", "bold"); bloc(`${++n}. ${titreSeq(l)}`, 25, 165); d.setFont("courier", "normal"); y += 2; }
+    else if (l.t === "action") { bloc(l.x, 25, 165); y += 3; }
+    else if (l.t === "perso") { if (y > 260) neuve(); bloc(l.x.toUpperCase(), 85, 80); }
+    else if (l.t === "paren") bloc(l.x, 72, 60);
+    else if (l.t === "dial") { bloc(l.x, 60, 90); y += 3; }
+    else if (l.t === "trans") { bloc(l.x.toUpperCase(), 25, 165, { right: true }); y += 3; }
+  });
+  telecharger(d.output("blob"), `${F.titre} — scénario.pdf`);
+}
+
+// ===================== découper : les plans =====================
+const plansDe = (s) => F.plans.filter((p) => p.seq === s.id);
+const labPlan = (p) => p.lab || `${numSeq(seqDe(p.seq)) || "?"}.${plansDe(seqDe(p.seq) || {}).indexOf(p) + 1}`;
+function topSvg(t, grand) {
+  if (!t) return "";
+  const [cx, cy, ca] = t.cam, r = (ca * Math.PI) / 180;
+  const cone = `M${cx} ${cy}L${cx + Math.cos(r - .45) * 60} ${cy + Math.sin(r - .45) * 60}L${cx + Math.cos(r + .45) * 60} ${cy + Math.sin(r + .45) * 60}Z`;
+  return `<svg viewBox="0 0 160 104" class="ki-vdd ${grand ? "grand" : ""}" aria-label="Vue de dessus"><rect x="1" y="1" width="158" height="102" rx="3" class="sol"/><rect x="58" y="44" width="44" height="14" class="table"/><path d="${cone}" class="cone"/>${t.p.map((p) => `<g class="pers" data-pid="${p.n}" transform="translate(${p.x} ${p.y})"><circle r="${grand ? 9 : 8}"/><text dy="3.5">${esc(p.n)}</text></g>`).join("")}<g class="cam" transform="translate(${cx} ${cy}) rotate(${ca})"><rect x="-7" y="-5" width="12" height="10" rx="2"/><path d="M5 -3 L11 -6 L11 6 L5 3Z"/></g>${grand ? `<circle class="poignee" cx="${cx + Math.cos(r) * 26}" cy="${cy + Math.sin(r) * 26}" r="6"/>` : ""}</svg>`;
+}
+const vignette = (p) => p.img ? `<img src="${I(p.img)}" alt="">` : `<span class="ph"><b>${p.cadre}</b>${(CADRES.find((c) => c[0] === p.cadre) || ["", ""])[1]}</span>`;
+function plans() {
+  const S = seqs();
+  if (!S.length) { V().innerHTML = vide("Découpe ton film", "Le découpage se fait séquence par séquence. Crée d'abord tes séquences : elles viennent du scénario, ou tu les tapes ici.", [["seqadd", "AJOUTER UNE SÉQUENCE", 1], ...(F.scen.length ? [] : [["import", "IMPORTER MON SCÉNARIO"]])]); barre(""); return; }
+  const tot = F.plans.reduce((a, p) => a + (+p.duree || 0), 0);
+  V().innerHTML = `<div class="ki-col"><div class="ki-resume"><span>${pluriel(F.plans.length, "PLAN")} · ≈ ${mmss(tot)}</span><span class="ki-actions"><button type="button" class="ki-lien" data-sbimport="1">Importer des vignettes</button></span></div>
+    ${S.map((s) => { const P = plansDe(s); return `<section class="ki-blocseq"><h4><span>${numSeq(s)}.</span> ${esc(titreSeq(s))}</h4>${P.map((p) => `<button type="button" class="ki-plan" data-plan="${p.id}"><span class="vg">${vignette(p)}</span><span class="tx"><span class="l1"><b>PLAN ${esc(labPlan(p))}</b><em>${p.cadre} · ${p.axe}${p.angle !== "À hauteur" ? " · " + p.angle : ""}${p.mvt !== "Fixe" ? " · " + p.mvt : ""}</em></span><span class="ac">${esc(p.action) || `<i>Action…</i>`}</span>${p.son ? `<span class="so">♪ ${esc(p.son)}</span>` : ""}<span class="l3"><span>≈ ${p.duree || 0} s</span>${p.prises.length ? `<span>${pluriel(p.prises.length, "prise")}${p.prises.some((x) => x.ok === "bonne") ? " · bonne : " + p.prises.filter((x) => x.ok === "bonne").map((x) => x.n).join(", ") : ""}</span>` : ""}</span></span>${topSvg(p.top)}</button>`).join("")}<button type="button" class="ki-plusplan" data-planadd="${s.id}">+ Plan dans la séquence ${numSeq(s)}</button></section>`; }).join("")}</div>`;
+  barre(F.plans.length ? `<button type="button" class="ki-ins" data-pdf="decoupage"><i>⇩</i>DÉCOUPAGE PDF</button><button type="button" class="ki-ins" data-pdf="gabarits"><i>⇩</i>GABARITS</button>` : "");
+}
+function nouveauPlan(sid) {
+  const s = seqDe(sid), P = plansDe(s), prev = P[P.length - 1], noms = persosDe(s).slice(0, 4);
+  const p = { id: uid(), seq: sid, lab: "", cadre: prev ? prev.cadre : "PL", axe: "Neutre", angle: "À hauteur", mvt: "Fixe", action: "", son: "", duree: 5, top: prev ? JSON.parse(JSON.stringify(prev.top)) : { cam: [80, 92, -90], p: noms.map((n, i) => ({ n: n[0], x: 50 + i * 60 / Math.max(1, noms.length - 1 || 1), y: 40 })) }, img: "", prises: [] };
+  if (!p.top.p.length) p.top.p = [{ n: "A", x: 70, y: 40 }];
+  const i = prev ? F.plans.indexOf(prev) + 1 : F.plans.length; F.plans.splice(i, 0, p); return p;
+}
+function fichePlan(p) {
+  const s = seqDe(p.seq), dial = lignesDe(s).filter((l) => l.t === "dial" || l.t === "perso");
+  const f = feuil(`Plan ${esc(labPlan(p))} · séq. ${numSeq(s)}`, `
+    <div class="ki-vgrand" data-dessin="1">${vignette(p)}</div><div class="ki-acts mini"><button type="button" class="ki-chip" data-dessin="1">✎ Dessiner</button><button type="button" class="ki-chip" data-pimg="1">Importer une image</button>${p.img ? `<button type="button" class="ki-chip" data-pimgx="1">Retirer</button>` : ""}</div>
+    <p class="ki-k">CADRE</p><div class="ki-tailles">${CADRES.map(([k, l]) => `<button type="button" class="ki-chip ${p.cadre === k ? "on" : ""}" data-pc="cadre" data-v="${k}" title="${l}">${k}<small> ${l.replace(/^Plan |^Très /, "")}</small></button>`).join("")}</div>
+    <p class="ki-k">AXE</p><div class="ki-tailles">${AXES.map((x) => `<button type="button" class="ki-chip ${p.axe === x ? "on" : ""}" data-pc="axe" data-v="${x}">${x}</button>`).join("")}</div>
+    <p class="ki-k">ANGLE · MOUVEMENT</p><div class="ki-tailles">${ANGLES.map((x) => `<button type="button" class="ki-chip ${p.angle === x ? "on" : ""}" data-pc="angle" data-v="${x}">${x}</button>`).join("")}<span class="ki-sep"></span>${MVTS.map((x) => `<button type="button" class="ki-chip ${p.mvt === x ? "on" : ""}" data-pc="mvt" data-v="${x}">${x}</button>`).join("")}</div>
+    <p class="ki-k">ACTION · CE QUI SE PASSE DANS LE PLAN</p><textarea class="ki-ta" data-pf="action">${esc(p.action)}</textarea>
+    <p class="ki-k">SON · DIALOGUES, BRUITS, MUSIQUE</p><textarea class="ki-ta" data-pf="son">${esc(p.son)}</textarea>${dial.length && !p.son ? `<button type="button" class="ki-lien" data-psonscen="1">Reprendre les dialogues de la séquence</button>` : ""}
+    <p class="ki-k">VUE DE DESSUS · DÉPLACE LA CAMÉRA, SA POIGNÉE, LES PERSONNAGES</p><div class="ki-topw" id="ki-topw">${topSvg(p.top, true)}</div><div class="ki-acts mini"><button type="button" class="ki-chip" data-pperso="1">+ Personnage</button>${p.top.p.length ? `<button type="button" class="ki-chip" data-ppersox="1">− Personnage</button>` : ""}</div>
+    <div class="ki-duo"><div><p class="ki-k">DURÉE</p><div class="ki-stepper"><button type="button" data-pdur="-1" aria-label="Moins">−</button><b>${p.duree} s</b><button type="button" data-pdur="1" aria-label="Plus">+</button></div></div><div><p class="ki-k">NUMÉRO</p><input class="ki-in" data-pf="lab" value="${esc(p.lab)}" placeholder="${esc(`${numSeq(s)}.${plansDe(s).indexOf(p) + 1}`)}" maxlength="8"></div></div>
+    <p class="ki-k">AU TOURNAGE · LES PRISES (FICHE SCRIPTE)</p><div class="ki-prises">${p.prises.map((x, i) => `<div class="ki-prise"><b>${x.n}</b><span class="ki-tailles">${PRISES.map(([k, l]) => `<button type="button" class="ki-chip ${x.ok === k ? "on " + k : ""}" data-prok="${i}" data-v="${k}">${l}</button>`).join("")}</span><input class="ki-in" data-prnote="${i}" value="${esc(x.note)}" placeholder="Pourquoi ? (regard caméra, la caméra a bougé…)"></div>`).join("")}<button type="button" class="ki-chip" data-prise="1">+ Prise ${p.prises.length + 1}</button></div>
+    <div class="ki-menu" style="margin-top:16px"><button type="button" data-pmv="-1">Déplacer avant</button><button type="button" data-pmv="1">Déplacer après</button><button type="button" data-pdup="1">Dupliquer (même axe, plan suivant)</button><button type="button" class="rouge" data-px="1">Retirer ce plan</button></div>`, "OK");
+  f._plan = p; topDrag(p);
+}
+// la vue de dessus : on attrape la caméra, sa poignée (l'orientation) ou un personnage
+function topDrag(p) {
+  const w = $("ki-topw"); if (!w) return; let prise = null;
+  const pt = (e) => { const svg = w.querySelector("svg"), r = svg.getBoundingClientRect(); return [Math.max(4, Math.min(156, (e.clientX - r.left) / r.width * 160)), Math.max(4, Math.min(100, (e.clientY - r.top) / r.height * 104))]; };
+  w.onpointerdown = (e) => { const g = e.target.closest(".poignee,.cam,.pers"); if (!g) return; e.preventDefault(); w.setPointerCapture(e.pointerId); prise = g.classList.contains("poignee") ? "rot" : g.classList.contains("cam") ? "cam" : g.dataset.pid; };
+  w.onpointermove = (e) => { if (!prise) return; const [x, y] = pt(e), t = p.top;
+    if (prise === "cam") { t.cam[0] = x; t.cam[1] = y; } else if (prise === "rot") t.cam[2] = Math.round(Math.atan2(y - t.cam[1], x - t.cam[0]) * 180 / Math.PI); else { const q = t.p.find((z) => z.n === prise); if (q) { q.x = x; q.y = y; } }
+    w.innerHTML = topSvg(t, true); };
+  w.onpointerup = w.onpointercancel = () => { prise = null; };
+}
+// dessiner la vignette : 16:9, au doigt
+function dessiner(p) {
+  const f = feuil(`Vignette du plan ${esc(labPlan(p))}`, `<div class="ki-toile"><canvas id="ki-cv" width="960" height="540"></canvas></div><div class="ki-acts"><button type="button" class="ki-chip" data-cvx="1">Tout effacer</button><button type="button" class="ki-chip" data-cvgomme="1">Gomme</button><button type="button" class="ki-go" data-cvok="1">GARDER</button></div><p class="ki-petit">Un trait simple suffit : silhouettes, horizon, direction du regard.</p>`, "ANNULER");
+  f._plan = p; const cv = $("ki-cv"), c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, 960, 540); c.lineCap = c.lineJoin = "round";
+  if (p.img) { const im = new Image(); im.onload = () => { const k = Math.min(960 / im.width, 540 / im.height); c.drawImage(im, (960 - im.width * k) / 2, (540 - im.height * k) / 2, im.width * k, im.height * k); }; im.src = I(p.img); }
+  let tient = false; f._gomme = false;
+  const at = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 960, (e.clientY - r.top) / r.height * 540]; };
+  cv.onpointerdown = (e) => { tient = true; cv.setPointerCapture(e.pointerId); c.strokeStyle = f._gomme ? "#fff" : "#111"; c.lineWidth = f._gomme ? 28 : 4; c.beginPath(); c.moveTo(...at(e)); };
+  cv.onpointermove = (e) => { if (!tient) return; c.lineTo(...at(e)); c.stroke(); };
+  cv.onpointerup = cv.onpointercancel = () => { tient = false; };
+}
+// ===================== découper : le storyboard (tes gabarits 16:9) =====================
+function board() {
+  if (!F.plans.length) { V().innerHTML = vide("Le storyboard", "Chaque plan du découpage devient une vignette 16:9, avec son action, sa caméra et son son, comme sur tes planches.", [["vueplans", "CRÉER DES PLANS", 1], ["sbimport", "IMPORTER MES VIGNETTES"], ["pdfgab", "GABARITS À IMPRIMER"]]); barre(""); return; }
+  V().innerHTML = `<div class="ki-board">${F.plans.map((p) => `<button type="button" class="ki-vig" data-plan="${p.id}"><span class="vg">${vignette(p)}<u>${esc(labPlan(p))}</u></span><span class="lg"><b>ACTION</b>${esc(p.action)}</span><span class="lg"><b>CAM.</b>${p.cadre} · ${p.axe} · ${p.mvt}</span>${p.son ? `<span class="lg"><b>SON</b>${esc(p.son)}</span>` : ""}</button>`).join("")}</div>`;
+  barre(`<button type="button" class="ki-ins" data-sbimport="1"><i>⇪</i>VIGNETTES</button><button type="button" class="ki-ins" data-pdf="decoupage"><i>⇩</i>DÉCOUPAGE PDF</button><button type="button" class="ki-ins" data-pdf="gabarits"><i>⇩</i>GABARITS</button>`);
+}
+async function importerVignettes(files) {
+  files.sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
+  const libres = F.plans.filter((p) => !p.img); let n = 0;
+  for (const f of files) { if (!/^image\//.test(f.type)) continue; let p = libres.shift(); if (!p) { const S = seqs(); if (!S.length) break; p = nouveauPlan(S[S.length - 1].id); } p.img = await enImage(f); n++; }
+  rendu(); toast(n ? `${pluriel(n, "vignette")} posée${n > 1 ? "s" : ""} sur les plans sans image, dans l'ordre.` : "Aucune image dans ces fichiers.");
+}
+async function pdfDecoupage() {
+  let J; try { J = await jspdf(); } catch (_) { return toast("Le PDF n'a pas pu se préparer ici."); }
+  const d = new J({ unit: "mm", format: "a4", orientation: "landscape" }); let row = 0, feuille = 1;
+  const entete = () => { d.setFillColor(59, 125, 221); d.rect(0, 0, 297, 3, "F"); d.setFont("helvetica", "bold"); d.setFontSize(11); d.setTextColor(20); d.text(pdfTxt(`DÉCOUPAGE TECHNIQUE — ${F.titre.toUpperCase()}`), 12, 12); d.setFont("helvetica", "normal"); d.setFontSize(8); d.setTextColor(110); d.text(`FEUILLE ${feuille}`, 285, 12, { align: "right" }); d.setDrawColor(200); d.line(12, 15, 285, 15); };
+  entete();
+  for (const p of F.plans) {
+    if (row === 4) { d.addPage(); feuille++; row = 0; entete(); }
+    const y = 19 + row * 46; d.setDrawColor(210); d.rect(12, y, 273, 43);
+    d.setFont("helvetica", "bold"); d.setFontSize(10); d.setTextColor(20); d.text(pdfTxt(`PLAN ${labPlan(p)}`), 15, y + 6); d.setFont("helvetica", "normal"); d.setFontSize(7.5); d.setTextColor(90); d.text(pdfTxt(`Séq. ${numSeq(seqDe(p.seq))} · ≈ ${p.duree || 0} s`), 15, y + 10);
+    if (p.img) { try { d.addImage(I(p.img), "JPEG", 15, y + 12, 51, 28.7); } catch (_) { d.rect(15, y + 12, 51, 28.7); } } else { d.setDrawColor(150); d.rect(15, y + 12, 51, 28.7); d.setTextColor(150); d.text(p.cadre, 40.5, y + 27, { align: "center" }); }
+    d.setTextColor(20); d.setFontSize(7); d.setTextColor(120); d.text("CADRE", 72, y + 6); d.text("ACTION", 72, y + 16); d.text("SON · DIALOGUES", 178, y + 6);
+    d.setFontSize(8.5); d.setTextColor(20); d.text(pdfTxt(`${(CADRES.find((c) => c[0] === p.cadre) || ["", p.cadre])[1]} · ${p.axe} · ${p.angle} · ${p.mvt}`), 72, y + 10.5);
+    d.text(d.splitTextToSize(pdfTxt(p.action), 100).slice(0, 6), 72, y + 20); d.text(d.splitTextToSize(pdfTxt(p.son), 70).slice(0, 8), 178, y + 10.5);
+    // la vue de dessus, en petit
+    const t = p.top, ox = 252, oy = y + 22, k = .18; d.setDrawColor(200); d.rect(ox - 1, y + 2, 30, 20); d.setFillColor(59, 125, 221); d.circle(ox - 1 + t.cam[0] * k, y + 2 + t.cam[1] * k * 1.05, 1.2, "F"); d.setFillColor(40); t.p.forEach((q) => d.circle(ox - 1 + q.x * k, y + 2 + q.y * k * 1.05, .9, "F")); void oy;
+    row++;
+  }
+  telecharger(d.output("blob"), `${F.titre} — découpage.pdf`);
+}
+async function pdfGabarits() {
+  let J; try { J = await jspdf(); } catch (_) { return toast("Le PDF n'a pas pu se préparer ici."); }
+  const d = new J({ unit: "mm", format: "a4" });
+  [[2, 1], [3, 1], [4, 1], [6, 2], [12, 3]].forEach(([n, cols], pi) => {
+    if (pi) d.addPage(); const rows = Math.ceil(n / cols), W0 = (182 - (cols - 1) * 6) / cols, hBloc = (250 - (rows - 1) * 4) / rows, hImg = Math.min(W0 * 9 / 16, hBloc - (cols === 1 ? 24 : 14));
+    d.setFillColor(59, 125, 221); d.circle(14, 12, 1.4, "F"); d.setFont("courier", "bold"); d.setFontSize(10); d.setTextColor(20); d.text("STORYBOARD", 18, 13.2); d.setFont("courier", "normal"); d.setFontSize(7); d.text(`Projet ${pdfTxt(F.titre)}   Séquence ____   Page ____`, 196, 13.2, { align: "right" });
+    for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols), x = 14 + c * (W0 + 6), y = 22 + r * (hBloc + 4); d.setDrawColor(17); d.setLineWidth(.5); d.rect(x, y, W0, hImg); d.setFontSize(6.5); d.setTextColor(110); d.text("PLAN N°", x, y + hImg + 4); if (cols === 1) { ["ACTION", "CAM.", "SON"].forEach((t, j) => { d.setDrawColor(190); d.setLineWidth(.2); d.line(x + 18, y + hImg + 9 + j * 6, x + W0, y + hImg + 9 + j * 6); d.text(t, x, y + hImg + 9 + j * 6); }); } }
+  });
+  telecharger(d.output("blob"), "Storyboard 16-9 — gabarits.pdf");
+}
+
+// ===================== préparer : le dépouillement =====================
+function depouillement() {
+  const S = seqs();
+  if (!S.length) { V().innerHTML = vide("Le dépouillement", "Pour chaque séquence : décor, personnages, accessoires, figuration, véhicules… C'est la base du plan de travail et du budget.", [["seqadd", "AJOUTER UNE SÉQUENCE", 1], ["import", "IMPORTER MON SCÉNARIO"]]); barre(""); return; }
+  const dur = dureeFilm(), decors = [...new Set(S.map((s) => `${s.ie} ${s.lieu}`))], nA = S.filter((s) => alertes(s).length).length;
+  V().innerHTML = `<div class="ki-col"><div class="ki-chiffres"><div><b>${S.length}</b><span>séquences</span></div><div><b>${decors.length}</b><span>décors</span></div><div><b>${mmss(dur)}</b><span>préminutage</span></div><div class="fort"><b>${joursEstimes()}</b><span>jours de tournage</span></div></div>
+    <p class="ki-petit" style="margin:0 0 12px">${mmss(dur)} ÷ ${String(F.rend).replace(".", ",")} minutes utiles par jour${nA ? ` · ${pluriel(nA, "séquence")} avec des contraintes qui ralentissent le tournage` : ""}. <button type="button" class="ki-lien" data-reglages="1">Changer le rendement</button></p>
+    ${S.map((s) => { const A = alertes(s), P = persosDe(s), rempli = DEP.filter(([k]) => s.dep[k]); return `<button type="button" class="ki-dep" data-dep="${s.id}"><span class="h"><b>${numSeq(s)}. ${esc(titreSeq(s))}</b><span>${mmss(dureeSeq(s))}</span></span>${A.length ? `<span class="al">${A.map((a) => `<i>${a}</i>`).join("")}</span>` : ""}<span class="li"><em>Personnages</em>${P.length ? esc(P.join(", ")) : "—"}</span>${rempli.map(([k, l]) => `<span class="li"><em>${l}</em>${esc(s.dep[k])}</span>`).join("")}${rempli.length ? "" : `<span class="li vide">Touche pour dépouiller cette séquence.</span>`}</button>`; }).join("")}
+    <h4 class="ki-h4">Par décor</h4><div class="ki-decors">${decors.map((d0) => { const D = S.filter((s) => `${s.ie} ${s.lieu}` === d0); return `<div><b>${esc(d0)}</b><span>Séq. ${D.map(numSeq).join(", ")} · ${mmss(D.reduce((a, s) => a + dureeSeq(s), 0))}${D.some((s) => s.jn === "NUIT") ? " · NUIT" : ""}</span><span>${esc([...new Set(D.flatMap(persosDe))].join(", ")) || "—"}</span></div>`; }).join("")}</div></div>`;
+  barre(`<button type="button" class="ki-ins" data-vue2="pdt"><i>›</i>PLAN DE TRAVAIL</button>`);
+}
+function ficheDep(s) {
+  const P = persosDe(s);
+  const f = feuil(`${numSeq(s)}. ${esc(titreSeq(s))}`, `<p class="ki-dit">${esc(s.resume) || ""}</p><p class="ki-k" style="margin-top:0">PERSONNAGES (DEPUIS LE SCÉNARIO)</p><p class="ki-dit" style="margin:0">${P.length ? esc(P.join(", ")) : "Aucun personnage ne parle dans cette séquence."}</p>
+    ${DEP.map(([k, l, ph]) => `<p class="ki-k">${l.toUpperCase()}</p><input class="ki-in" data-df="${k}" value="${esc(s.dep[k] || "")}" placeholder="${esc(ph)}">`).join("")}
+    <p class="ki-k">DURÉE À L'ÉCRAN</p><div class="ki-stepper"><button type="button" data-ddur="-15" aria-label="Moins">−</button><b>${mmss(dureeSeq(s))}${s.duree ? "" : " (calculée)"}</b><button type="button" data-ddur="15" aria-label="Plus">+</button></div>${s.duree ? `<button type="button" class="ki-lien" data-ddurx="1">Revenir à la durée calculée</button>` : ""}`, "OK");
+  f._seq = s;
+}
+// ===================== préparer : le plan de travail =====================
+function repartir() {
+  const cap = F.rend * 60, S = [...seqs()].sort((a, b) => (`${a.jn === "NUIT" ? 1 : 0}${a.ie}${a.lieu}`).localeCompare(`${b.jn === "NUIT" ? 1 : 0}${b.ie}${b.lieu}`));
+  const jours = []; let cur = null;
+  S.forEach((s) => { const d = dureeSeq(s), nuit = s.jn === "NUIT"; if (!cur || cur.nuit !== nuit || cur.min + d > cap * 1.08) { cur = { id: uid(), date: "", rdv: "08:00", adresse: "", seqs: [], min: 0, nuit, notes: "" }; jours.push(cur); } cur.seqs.push(s.id); cur.min += d; });
+  F.jours = jours.map(({ min, nuit, ...j }) => { void min; void nuit; return j; });
+}
+const lieuxJour = (j) => [...new Set(j.seqs.map(seqDe).filter(Boolean).map((s) => `${s.ie} ${s.lieu}`))];
+function planTravail() {
+  const S = seqs();
+  if (!S.length) { V().innerHTML = vide("Le plan de travail", "Les jours de tournage, regroupés par décor et par jour ou nuit. Il vient du dépouillement.", [["seqadd", "AJOUTER UNE SÉQUENCE", 1]]); barre(""); return; }
+  if (!F.jours.length) repartir();
+  const places = new Set(F.jours.flatMap((j) => j.seqs)), libres = S.filter((s) => !places.has(s.id));
+  V().innerHTML = `<div class="ki-col"><p class="ki-petit" style="margin:0 0 12px">On ne tourne pas dans l'ordre du scénario : les séquences sont regroupées par décor, sans mélanger jour et nuit, à ${String(F.rend).replace(".", ",")} minutes utiles par jour.</p>
+    ${F.jours.map((j, k) => { const SS = j.seqs.map(seqDe).filter(Boolean), m = SS.reduce((a, s) => a + dureeSeq(s), 0), cast = [...new Set(SS.flatMap(persosDe))], A = [...new Set(SS.flatMap(alertes))], trop = m > F.rend * 60 * 1.1; return `<section class="ki-jour"><header><b>Jour ${k + 1}</b><span>${j.date ? esc(j.date) + " · " : ""}${mmss(m)} ${trop ? `<i class="trop">trop chargé</i>` : ""}</span><button type="button" class="ki-chip" data-fds="${j.id}">Feuille de service</button></header><p class="lx">${esc(lieuxJour(j).join(" · "))}</p>${SS.map((s) => `<button type="button" class="ki-jseq" data-jseq="${s.id}"><b>${numSeq(s)}</b><span>${esc(titreSeq(s))}<small>${esc(s.resume || "")}</small></span><em>${mmss(dureeSeq(s))}</em></button>`).join("")}<p class="ca"><em>Comédiens</em> ${esc(cast.join(", ")) || "—"}${A.length ? ` · <em>Attention</em> ${A.join(", ")}` : ""}</p></section>`; }).join("")}
+    ${libres.length ? `<section class="ki-jour libre"><header><b>À placer</b></header>${libres.map((s) => `<button type="button" class="ki-jseq" data-jseq="${s.id}"><b>${numSeq(s)}</b><span>${esc(titreSeq(s))}</span><em>${mmss(dureeSeq(s))}</em></button>`).join("")}</section>` : ""}</div>`;
+  barre(`<button type="button" class="ki-ins" data-jouradd="1"><i>+</i>JOUR</button><button type="button" class="ki-ins" data-repartir="1"><i>↻</i>RÉPARTIR</button>`);
+}
+function ficheJourSeq(s) {
+  const k = F.jours.findIndex((j) => j.seqs.includes(s.id));
+  const f = feuil(`${numSeq(s)}. ${esc(titreSeq(s))}`, `<p class="ki-k" style="margin-top:0">TOURNER LE</p><div class="ki-tailles">${F.jours.map((j, i) => `<button type="button" class="ki-chip ${i === k ? "on" : ""}" data-versjour="${i}">Jour ${i + 1}</button>`).join("")}<button type="button" class="ki-chip" data-versjour="nouveau">+ Nouveau jour</button></div><div class="ki-menu" style="margin-top:14px">${k >= 0 ? `<button type="button" data-jmv="-1" ${F.jours[k].seqs.indexOf(s.id) ? "" : "disabled"}>Tourner plus tôt dans la journée</button><button type="button" data-jmv="1" ${F.jours[k].seqs.indexOf(s.id) < F.jours[k].seqs.length - 1 ? "" : "disabled"}>Tourner plus tard dans la journée</button><button type="button" data-versjour="aucun">Retirer du plan de travail</button>` : ""}<button type="button" data-depuis="1">Voir son dépouillement</button></div>`);
+  f._seq = s;
+}
+function ficheJour(j) {
+  const k = F.jours.indexOf(j);
+  const f = feuil(`Jour ${k + 1} · feuille de service`, `<div class="ki-duo"><div><p class="ki-k" style="margin-top:0">DATE</p><input class="ki-in" type="date" data-jf="date" value="${esc(j.date)}"></div><div><p class="ki-k" style="margin-top:0">RENDEZ-VOUS</p><input class="ki-in" type="time" data-jf="rdv" value="${esc(j.rdv)}"></div></div>
+    <p class="ki-k">ADRESSE DU DÉCOR</p><input class="ki-in" data-jf="adresse" value="${esc(j.adresse)}" placeholder="Rue, ville, accès, parking">
+    <p class="ki-k">CONSIGNES</p><textarea class="ki-ta" data-jf="notes" placeholder="Cantine à 13 h. Prévoir des vêtements chauds.">${esc(j.notes)}</textarea>
+    <div class="ki-acts"><button type="button" class="ki-go" data-fdspdf="1">⇩ FEUILLE DE SERVICE PDF</button></div><div class="ki-menu" style="margin-top:12px"><button type="button" class="rouge" data-jourx="1">Supprimer ce jour (ses séquences passent « à placer »)</button></div>`, "OK");
+  f._jour = j;
+}
+async function pdfFeuille(j) {
+  let J0; try { J0 = await jspdf(); } catch (_) { return toast("Le PDF n'a pas pu se préparer ici."); }
+  const d = new J0({ unit: "mm", format: "a4" }), k = F.jours.indexOf(j), SS = j.seqs.map(seqDe).filter(Boolean); let y = 14;
+  const ligne = (t, x, opts = {}) => { d.setFont("helvetica", opts.b ? "bold" : "normal"); d.setFontSize(opts.s || 9.5); d.setTextColor(opts.c || 20); const ls = d.splitTextToSize(pdfTxt(t), opts.w || 180); if (y + ls.length * 4.6 > 285) { d.addPage(); y = 16; } d.text(ls, x, y); y += ls.length * 4.6 + (opts.apres || 0); };
+  d.setFillColor(59, 125, 221); d.rect(0, 0, 210, 4, "F"); y = 16;
+  ligne(`FEUILLE DE SERVICE — ${F.titre.toUpperCase()}`, 14, { b: 1, s: 14, apres: 1 }); ligne(`Jour ${k + 1} sur ${F.jours.length}${j.date ? " · " + new Date(j.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : ""} · rendez-vous ${j.rdv || "—"}`, 14, { s: 11, apres: 2 });
+  ligne("DÉCOR", 14, { b: 1, s: 8, c: 110 }); ligne(lieuxJour(j).join(" · ") + (j.adresse ? " — " + j.adresse : ""), 14, { apres: 3 });
+  ligne("SÉQUENCES", 14, { b: 1, s: 8, c: 110 }); SS.forEach((s) => { ligne(`${numSeq(s)}. ${titreSeq(s)}   (${mmss(dureeSeq(s))})`, 14, { b: 1 }); if (s.resume) ligne(s.resume, 20, { c: 70 }); const det = DEP.filter(([key]) => s.dep[key] && key !== "rem").map(([key, l]) => `${l} : ${s.dep[key]}`); if (det.length) ligne(det.join(" · "), 20, { s: 8.5, c: 70 }); y += 1.5; });
+  y += 2; ligne("COMÉDIENS CONVOQUÉS", 14, { b: 1, s: 8, c: 110 }); ligne([...new Set(SS.flatMap(persosDe))].map((p) => { const c = F.cast.find((x) => x.role === p); return c && c.nom ? `${p} (${c.nom}${c.contact ? ", " + c.contact : ""})` : p; }).join(" · ") || "—", 14, { apres: 3 });
+  const eqn = F.equipe.filter((e) => e.nom); if (eqn.length) { ligne("ÉQUIPE", 14, { b: 1, s: 8, c: 110 }); ligne(eqn.map((e) => `${e.poste} : ${e.nom}${e.contact ? " (" + e.contact + ")" : ""}`).join(" · "), 14, { apres: 3 }); }
+  const A = [...new Set(SS.flatMap(alertes))]; if (A.length) { ligne("ATTENTION", 14, { b: 1, s: 8, c: 110 }); ligne(A.join(", "), 14, { apres: 3 }); }
+  if (j.notes) { ligne("CONSIGNES", 14, { b: 1, s: 8, c: 110 }); ligne(j.notes, 14); }
+  telecharger(d.output("blob"), `${F.titre} — feuille de service jour ${k + 1}.pdf`);
+}
+
+// ===================== budget : le devis (les 9 postes du CNC) =====================
+const totLigne = (l) => (+l.q || 0) * (+l.j || 0) * (+l.t || 0);
+function calcul(f = F) {
+  const P = POSTES.map((_, i) => f.devis.filter((l) => l.p === i).reduce((a, l) => a + totLigne(l), 0));
+  P[3] = (P[1] + P[2]) * f.charges / 100;
+  const sous = P.reduce((a, b) => a + b, 0), imp = sous * f.imprevus / 100, fg = sous * f.fg / 100, total = sous + imp + fg;
+  const apports = f.devis.filter((l) => l.apport).reduce((a, l) => a + totLigne(l), 0);
+  return { P, sous, imp, fg, total, apports, reel: total - apports, post: P[7] / Math.max(1, sous) };
+}
+function devis() {
+  if (!F.devis.length) { V().innerHTML = vide("Le devis", "Les 9 postes du formulaire CNC. Je le préremplis depuis ton dépouillement : jours de tournage, équipe minimale au SMIC, comédiens, figuration, régie. Tu ajustes ensuite chaque ligne.", [["preremplir", "PRÉREMPLIR", 1], ["devisvide", "PARTIR D'UN DEVIS VIDE"]], "Repères pour un court-métrage (cours de production) : SMIC ≈ 96 € par jour, cachet d'interprète 150 €, silhouette 120 €, figurant 90 €."); barre(""); return; }
+  const C = calcul();
+  V().innerHTML = `<div class="ki-col"><div class="ki-total"><span>COÛT TOTAL HORS TAXES</span><b>${eur(C.total)}</b>${C.apports ? `<small>dont ${eur(C.apports)} d'apports en industrie : <b>${eur(C.reel)}</b> à payer réellement</small>` : ""}</div>
+    <p class="ki-jauge ${C.post < .12 ? "att" : ""}">Postproduction : ${Math.round(C.post * 100)} % du devis. ${C.post < .12 ? "C'est peu : le cours conseille de garder environ un tiers pour la postproduction et la diffusion." : "Garde environ un tiers pour la postproduction et la diffusion."}</p>
+    ${POSTES.map((n, i) => { const LL = F.devis.filter((l) => l.p === i); return `<section class="ki-poste"><header><b>${i + 1}. ${n}</b><span>${eur(C.P[i])}</span></header>${i === 3 ? `<p class="ki-petit">≈ ${F.charges} % des salaires (personnel et interprétation). <button type="button" class="ki-lien" data-charges="1">Changer</button></p>` : LL.map((l) => `<button type="button" class="ki-ligne ${l.apport ? "apport" : ""}" data-ligne="${l.id}"><span>${esc(l.l)}${l.apport ? " <i>apport</i>" : ""}<small>${l.q} × ${l.j} j × ${eur(l.t)}</small></span><b>${eur(totLigne(l))}</b></button>`).join("") + `<button type="button" class="ki-plusplan" data-ligneadd="${i}">+ Ligne</button>`}</section>`; }).join("")}
+    <div class="ki-poste"><div class="ki-ligne fixe"><span>Imprévus (${F.imprevus} %)</span><b>${eur(C.imp)}</b></div><div class="ki-ligne fixe"><span>Frais généraux (${F.fg} %)</span><b>${eur(C.fg)}</b></div><button type="button" class="ki-lien" data-pourcents="1">Changer les pourcentages</button></div></div>`;
+  barre(`<button type="button" class="ki-ins" data-vue2="fin"><i>›</i>FINANCEMENT</button><button type="button" class="ki-ins" data-csv="1"><i>⇩</i>TABLEUR</button><button type="button" class="ki-ins" data-preremplir="1"><i>↻</i>PRÉREMPLIR</button>`);
+}
+function preremplir() {
+  const J = joursEstimes(), S = seqs(), cast = tousPersos(), nFigu = S.reduce((a, s) => a + (parseInt(s.dep.figu, 10) || (s.dep.figu ? 5 : 0)), 0), decors = new Set(S.map((s) => s.lieu)).size, prepa = Math.max(5, J * 2), equipe = 11;
+  F.devis = [LG(0, "Droits du scénario", 1, 1, 1500), LG(0, "Droits d'auteur du réalisateur", 1, 1, 2500), LG(0, "Droits musicaux", 1, 1, 1000),
+    LG(1, "Réalisateur technicien", 1, prepa + J, 96), LG(1, "Directeur de production", 1, prepa + J, 96), LG(1, "1er assistant réalisateur", 1, Math.ceil(prepa / 2) + J, 96), LG(1, "Régisseur", 1, Math.ceil(prepa / 2) + J, 96), LG(1, "Image (chef op, assistant, électro)", 3, J + 1, 96), LG(1, "Son (chef op son, perchman)", 2, J, 96), LG(1, "Scripte", 1, J, 96), LG(1, "HMC", 1, J, 96), LG(1, "Montage", 1, Math.max(10, Math.ceil(F.duree * 2)), 96),
+    LG(2, `Comédiens (${cast.length || 2})`, cast.length || 2, J, 150), ...(nFigu ? [LG(2, "Figuration", nFigu, 1, 90)] : []),
+    LG(4, `Décors (${decors})`, decors, 1, 250), LG(4, "Costumes, maquillage, accessoires", 1, 1, 800),
+    LG(5, "Repas (équipe et comédiens)", equipe + (cast.length || 2), J, 15), LG(5, "Transports, essence, parking", 1, J, 120),
+    LG(6, "Caméra et optiques", 1, J, 450), LG(6, "Lumière et machinerie", 1, J, 400), LG(6, "Son", 1, J, 150),
+    LG(7, "Étalonnage, mixage, sous-titres, DCP", 1, 1, 3500), LG(8, "Assurances, frais juridiques", 1, 1, 1500)];
+  rendu(true); toast(`Devis prérempli : ${pluriel(J, "jour")} de tournage, ${pluriel(cast.length || 2, "comédien")}. Ajuste chaque ligne.`);
+}
+function ficheLigne(l, neuve) {
+  const f = feuil(neuve ? `Nouvelle ligne · ${POSTES[l.p]}` : esc(POSTES[l.p]), `<p class="ki-k" style="margin-top:0">INTITULÉ</p><input class="ki-in" data-lf="l" value="${esc(l.l)}" placeholder="Chef opérateur">
+    <div class="ki-trio"><div><p class="ki-k">NOMBRE</p><input class="ki-in" inputmode="decimal" data-lf="q" value="${l.q}"></div><div><p class="ki-k">JOURS</p><input class="ki-in" inputmode="decimal" data-lf="j" value="${l.j}"></div><div><p class="ki-k">TARIF (€)</p><input class="ki-in" inputmode="decimal" data-lf="t" value="${l.t}"></div></div>
+    <p class="ki-dit" id="ki-ltot" style="margin-top:10px">Total : <b>${eur(totLigne(l))}</b></p>
+    <label class="ki-coche"><input type="checkbox" data-lapport="1" ${l.apport ? "checked" : ""}><span><b>Apport en industrie</b><small>Prêt, mise à disposition, bénévolat : valorisé dans le devis, mais pas payé. « Tu peux valoriser, mais tu ne dois pas mentir. »</small></span></label>
+    ${neuve ? "" : `<div class="ki-menu" style="margin-top:12px"><button type="button" class="rouge" data-lx="1">Retirer la ligne</button></div>`}`, neuve ? "AJOUTER" : "OK");
+  f._ligne = l; f._neuve = neuve;
+}
+function csvDevis() {
+  const C = calcul(), q = (s) => `"${String(s).replace(/"/g, '""')}"`, rows = [["Poste", "Intitulé", "Nombre", "Jours", "Tarif", "Total", "Apport en industrie"]];
+  POSTES.forEach((n, i) => { if (i === 3) rows.push([`${i + 1}. ${n}`, `${F.charges} % des salaires`, "", "", "", Math.round(C.P[3]), ""]); else F.devis.filter((l) => l.p === i).forEach((l) => rows.push([`${i + 1}. ${n}`, l.l, l.q, l.j, l.t, Math.round(totLigne(l)), l.apport ? "oui" : ""])); });
+  rows.push([], ["", "Total partiel", "", "", "", Math.round(C.sous)], ["", `Imprévus ${F.imprevus} %`, "", "", "", Math.round(C.imp)], ["", `Frais généraux ${F.fg} %`, "", "", "", Math.round(C.fg)], ["", "COÛT TOTAL HT", "", "", "", Math.round(C.total)], [], ["Financement", "Source", "Catégorie", "Statut", "", "Montant"]);
+  F.fin.forEach((s) => rows.push(["", s.l, { public: "Public", prive: "Privé", industrie: "Industrie" }[s.cat], STATUTS[s.st], "", s.m]));
+  telecharger(new Blob(["﻿" + rows.map((r) => r.map(q).join(";")).join("\n")], { type: "text/csv;charset=utf-8" }), `${F.titre} — devis et financement.csv`);
+}
+// ===================== budget : le plan de financement =====================
+const STATUTS = ["Envisagé", "Lettre d'intérêt", "Accord de principe", "Signé", "Reçu"];
+const SOURCES = [["CNC · aide avant réalisation", "public"], ["Région", "public"], ["Département, métropole", "public"], ["SACEM · musique", "prive"], ["ADAMI · interprètes", "prive"], ["Apport producteur", "prive"], ["Apport en industrie", "industrie"], ["Coproduction", "prive"], ["Financement participatif", "prive"], ["Mécénat, partenaires", "prive"], ["Préachat TV", "prive"]];
+function financement() {
+  const C = calcul(), tot = F.fin.reduce((a, s) => a + (+s.m || 0), 0), sur = F.fin.filter((s) => s.st >= 3).reduce((a, s) => a + (+s.m || 0), 0), pub = F.fin.filter((s) => s.cat === "public").reduce((a, s) => a + (+s.m || 0), 0), ecart = tot - C.total;
+  if (!F.fin.length) { V().innerHTML = vide("Le plan de financement", "En face du devis : qui met l'argent, combien, et où en est chaque source. Il doit être équilibré avec le devis, hors taxes.", [["finadd", "AJOUTER UNE SOURCE", 1]], F.devis.length ? `Devis à couvrir : ${eur(C.total)}.` : "Fais d'abord le devis pour connaître la somme à couvrir."); barre(""); return; }
+  V().innerHTML = `<div class="ki-col"><div class="ki-total ${Math.abs(ecart) < 1 ? "ok" : ecart < 0 ? "manque" : ""}"><span>${Math.abs(ecart) < 1 ? "ÉQUILIBRÉ" : ecart < 0 ? "IL MANQUE" : "EXCÉDENT"}</span><b>${Math.abs(ecart) < 1 ? eur(tot) : eur(Math.abs(ecart))}</b><small>${eur(tot)} trouvés sur ${eur(C.total)} de devis${F.devis.length ? "" : " (devis vide)"}</small></div>
+    <div class="ki-barres"><i class="sur" style="width:${Math.min(100, sur / Math.max(1, C.total) * 100)}%"></i><i class="att" style="width:${Math.max(0, Math.min(100 - sur / Math.max(1, C.total) * 100, (tot - sur) / Math.max(1, C.total) * 100))}%"></i></div>
+    <p class="ki-leg"><span class="sur">Signé ou reçu : ${eur(sur)}</span><span class="att">Pas encore sûr : ${eur(tot - sur)}</span></p>
+    <p class="ki-petit">Public : ${tot ? Math.round(pub / tot * 100) : 0} % · Le court-métrage se finance en général à 80 % d'aides publiques. Une lettre d'intérêt n'est pas de l'argent : seul ce qui est signé ou reçu est sûr.</p>
+    ${F.fin.map((s) => `<button type="button" class="ki-ligne src" data-src="${s.id}"><span>${esc(s.l)}<small>${{ public: "Public", prive: "Privé", industrie: "Apport en industrie" }[s.cat]} · <i class="st s${s.st}">${STATUTS[s.st]}</i></small></span><b>${eur(+s.m || 0)}</b></button>`).join("")}
+    ${C.apports && !F.fin.some((s) => s.cat === "industrie") ? `<button type="button" class="ki-plusplan" data-finindus="1">+ Reprendre les apports en industrie du devis (${eur(C.apports)})</button>` : ""}</div>`;
+  barre(`<button type="button" class="ki-ins" data-finadd="1"><i>+</i>SOURCE</button><button type="button" class="ki-ins" data-csv="1"><i>⇩</i>TABLEUR</button>`);
+}
+function ficheSource(s, neuve) {
+  const f = feuil(neuve ? "Nouvelle source" : esc(s.l), `${neuve ? `<div class="ki-tailles" style="margin-bottom:6px">${SOURCES.map(([l, c]) => `<button type="button" class="ki-chip" data-srcmod="${esc(l)}" data-cat="${c}">${l}</button>`).join("")}</div>` : ""}
+    <p class="ki-k">NOM</p><input class="ki-in" data-sf2="l" value="${esc(s.l)}" placeholder="Région Grand Est">
+    <p class="ki-k">MONTANT (€)</p><input class="ki-in" inputmode="decimal" data-sf2="m" value="${s.m || ""}" placeholder="10000">
+    <p class="ki-k">CATÉGORIE</p><div class="ki-tailles">${[["public", "Public"], ["prive", "Privé"], ["industrie", "Apport en industrie"]].map(([k, l]) => `<button type="button" class="ki-chip ${s.cat === k ? "on" : ""}" data-scat="${k}">${l}</button>`).join("")}</div>
+    <p class="ki-k">OÙ EN EST-ON ?</p><div class="ki-tailles">${STATUTS.map((l, i) => `<button type="button" class="ki-chip ${s.st === i ? "on" : ""}" data-sst="${i}">${l}</button>`).join("")}</div>
+    ${neuve ? "" : `<div class="ki-menu" style="margin-top:14px"><button type="button" class="rouge" data-srcx="1">Retirer la source</button></div>`}`, neuve ? "AJOUTER" : "OK");
+  f._src = s; f._neuve = neuve;
+}
+
+// ===================== le suivi : où en est le film, et ce qu'il reste à faire =====================
+const today = () => new Date().toISOString().slice(0, 10);
+function aFaire(f) {
+  const out = [], S = seqs(f), sans = S.filter((s) => !s.resume).length;
+  f.taches.filter((t) => !t.fait).sort((a, b) => (a.date || "9").localeCompare(b.date || "9")).forEach((t) => out.push({ t: t.t, date: t.date, id: t.id }));
+  if (!f.syn.logline) out.push({ t: "Écrire la logline", go: "synopsis", auto: 1 });
+  if (!S.length) out.push({ t: "Commencer le séquencier", go: "seq", auto: 1 }); else if (sans) out.push({ t: `${pluriel(sans, "séquence")} sans résumé`, go: "seq", auto: 1 });
+  if (!f.syn.intention && f.etape <= 1) out.push({ t: "Écrire la note d'intention", go: "synopsis", auto: 1 });
+  if (f.etape >= 1) {
+    const ac = f.cast.filter((c) => c.st < 3).length, eq = f.equipe.filter((e) => e.st < 3).length;
+    if (!f.cast.length && S.length) out.push({ t: "Lancer le casting", go: "casting", auto: 1 }); else if (ac) out.push({ t: `${pluriel(ac, "rôle")} à confirmer`, go: "casting", auto: 1 });
+    if (!f.equipe.length) out.push({ t: "Constituer l'équipe technique", go: "equipe", auto: 1 }); else if (eq) out.push({ t: `${pluriel(eq, "poste")} à confirmer dans l'équipe`, go: "equipe", auto: 1 });
+    const nd = S.filter((s) => !DEP.some(([k]) => s.dep[k])).length; if (nd) out.push({ t: `${pluriel(nd, "séquence")} à dépouiller`, go: "dep", auto: 1 });
+    if (!f.devis.length) out.push({ t: "Faire le devis", go: "devis", auto: 1 });
+    else { const C = calcul(f), tot = f.fin.reduce((a, x) => a + (+x.m || 0), 0); if (tot < C.total - 1) out.push({ t: `Financement : il manque ${eur(C.total - tot)}`, go: "fin", auto: 1 }); }
+    const sd = f.jours.filter((j) => !j.date).length; if (sd) out.push({ t: `${pluriel(sd, "jour")} de tournage sans date`, go: "pdt", auto: 1 });
+  }
+  if (f.etape >= 3) { const p = f.post.find((x) => x.st < 3); if (p) { const P = POST.find((x) => x[0] === p.k); out.push({ t: `Postproduction : ${P[1].toLowerCase()} (${ST_POST[p.st].toLowerCase()})`, go: "post", date: p.date, auto: 1 }); } }
+  return out;
+}
+function avancement() {
+  const S = seqs(), dia = F.scen.some((l) => l.t === "dial");
+  const ecr = [!!F.syn.logline, !!F.syn.intention, S.length > 0, S.length > 0 && S.every((s) => s.resume), dia].filter(Boolean).length / 5;
+  const r = (a, b) => (b ? a / b : 0);
+  const pre = [r(F.cast.filter((c) => c.st >= 3).length, F.cast.length), r(F.equipe.filter((e) => e.st >= 3).length, F.equipe.length), F.plans.length ? 1 : 0, r(S.filter((s) => DEP.some(([k]) => s.dep[k])).length, S.length), F.jours.length && F.jours.every((j) => j.date) ? 1 : F.jours.length ? .5 : 0, F.devis.length ? (calcul().total <= F.fin.reduce((a, x) => a + (+x.m || 0), 0) + 1 ? 1 : .5) : 0].reduce((a, b) => a + b, 0) / 6;
+  const post = F.post.reduce((a, p) => a + p.st / 3, 0) / F.post.length;
+  return { ecriture: ecr, prepa: pre, post };
+}
+function suivi() {
+  const A = avancement(), T = aFaire(F), echeances = [...F.jours.filter((j) => j.date).map((j) => ({ d: j.date, t: `Tournage · jour ${F.jours.indexOf(j) + 1}` })), ...F.taches.filter((t) => t.date && !t.fait).map((t) => ({ d: t.date, t: t.t })), ...F.post.filter((p) => p.date && p.st < 3).map((p) => ({ d: p.date, t: POST.find((x) => x[0] === p.k)[1] }))].sort((a, b) => a.d.localeCompare(b.d));
+  V().innerHTML = `<div class="ki-col">
+    <p class="ki-k" style="margin-top:4px">OÙ EN EST LE FILM ?</p><div class="ki-pipe2">${ETAPES_FILM.map((e, k) => `<button type="button" class="${k < F.etape ? "fait" : k === F.etape ? "ici" : ""}" data-etapef="${k}">${e}</button>`).join("")}</div>
+    <div class="ki-paliers">${[["ecriture", "Écriture", "Synopsis, structure, séquencier, scénario"], ["prepa", "Préparation", "Casting, équipe, découpage, plan de travail, budget"], ["post", "Postproduction", "Montage, son, étalonnage, livrables"]].map(([k, l, d]) => `<button type="button" data-pal="${k}"><span><b>${l}</b><small>${d}</small></span><span class="pc"><i style="width:${Math.round(A[k] * 100)}%"></i></span><em>${Math.round(A[k] * 100)} %</em></button>`).join("")}</div>
+    <h4 class="ki-h4">À faire ${T.length ? `<span>${T.length}</span>` : ""}</h4>
+    <div class="ki-todo">${T.length ? T.map((t) => t.id ? `<div class="perso"><button type="button" class="coche" data-tache="${t.id}" aria-label="Fait"></button><button type="button" class="txt" data-tacheed="${t.id}">${esc(t.t)}<small>${t.date ? dateC(t.date) : ""}${(F.taches.find((x) => x.id === t.id) || {}).qui ? " · " + esc(F.taches.find((x) => x.id === t.id).qui) : ""}</small></button></div>` : `<button type="button" data-go2="${t.go}"><i class="auto"></i><span>${esc(t.t)}${t.date ? `<small>${dateC(t.date)}</small>` : ""}</span><b>›</b></button>`).join("") : `<p class="ki-petit">Rien en attente.</p>`}</div>
+    ${F.taches.some((t) => t.fait) ? `<details class="ki-faits"><summary>${pluriel(F.taches.filter((t) => t.fait).length, "tâche faite", "tâches faites")}</summary>${F.taches.filter((t) => t.fait).map((t) => `<div class="perso fait"><button type="button" class="coche on" data-tache="${t.id}" aria-label="Pas fait"></button><span>${esc(t.t)}</span></div>`).join("")}</details>` : ""}
+    ${echeances.length ? `<h4 class="ki-h4">Échéances</h4><div class="ki-ech">${echeances.map((e) => `<div class="${e.d < today() ? "passe" : ""}"><b>${dateC(e.d)}</b><span>${esc(e.t)}</span></div>`).join("")}</div>` : ""}</div>`;
+  barre(`<button type="button" class="ki-ins" data-tacheadd="1"><i>+</i>TÂCHE</button>`);
+}
+function ficheTache(t, neuve) {
+  const noms = [...new Set(F.equipe.filter((e) => e.nom).map((e) => e.nom))];
+  const f = feuil(neuve ? "Nouvelle tâche" : "Tâche", `<p class="ki-k" style="margin-top:0">QUOI</p><input class="ki-in" data-tf="t" value="${esc(t.t)}" placeholder="Réserver la caméra" maxlength="120">
+    <p class="ki-k">POUR LE</p><input class="ki-in" type="date" data-tf="date" value="${esc(t.date)}">
+    ${noms.length ? `<p class="ki-k">QUI</p><div class="ki-tailles">${noms.map((n) => `<button type="button" class="ki-chip ${t.qui === n ? "on" : ""}" data-tqui="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : `<p class="ki-petit">Ajoute des noms dans l'équipe technique pour confier les tâches.</p>`}
+    ${neuve ? "" : `<div class="ki-menu" style="margin-top:14px"><button type="button" class="rouge" data-tachex="1">Supprimer la tâche</button></div>`}`, neuve ? "AJOUTER" : "OK");
+  f._tache = t; f._neuve = neuve;
+  setTimeout(() => { const i = f.querySelector('[data-tf="t"]'); if (neuve && i && matchMedia("(pointer:fine)").matches) i.focus(); }, 80);
+}
+// ===================== le sommaire d'un palier : une carte par étape, avec son état =====================
+function etatSection(k) {
+  const S = seqs(), C = F.devis.length ? calcul() : null, fin = F.fin.reduce((a, x) => a + (+x.m || 0), 0);
+  return {
+    synopsis: [F.syn.logline ? "Logline écrite" : "Logline à écrire", F.syn.intention ? "note d'intention écrite" : "note d'intention à écrire"].join(" · "),
+    structure: `${STRUCTS[F.structure][0]}${STRUCTS[F.structure][1].length ? ` · ${S.filter((s) => s.beat).length} / ${STRUCTS[F.structure][1].length} temps forts placés` : ""}`,
+    seq: S.length ? `${pluriel(S.length, "séquence")} · ≈ ${mmss(dureeFilm())} pour ${String(F.duree).replace(".", ",")} min visées` : "Vide",
+    scen: F.scen.length ? `V${F.vlab} · ${COULEURS[F.vcoul][0]} · ≈ ${pluriel(Math.max(1, Math.round(dureeFilm() / 60)), "page")}` : "Vide",
+    versions: F.versions.length ? `${pluriel(F.versions.length + 1, "version")} · la dernière figée le ${dateC(F.versions[F.versions.length - 1].date)}` : "Une seule version pour l'instant",
+    casting: F.cast.length ? `${pluriel(F.cast.length, "rôle")} · ${F.cast.filter((c) => c.st >= 3).length} confirmé${F.cast.filter((c) => c.st >= 3).length > 1 ? "s" : ""}` : tousPersos().length ? `${pluriel(tousPersos().length, "personnage")} dans le scénario` : "Aucun rôle",
+    equipe: F.equipe.length ? `${pluriel(F.equipe.length, "poste")} · ${F.equipe.filter((e) => e.st >= 3).length} confirmé${F.equipe.filter((e) => e.st >= 3).length > 1 ? "s" : ""}` : "Personne pour l'instant",
+    decoupage: F.plans.length ? `${pluriel(F.plans.length, "plan")} · ${F.plans.filter((p) => p.img).length} vignette${F.plans.filter((p) => p.img).length > 1 ? "s" : ""}` : "Aucun plan",
+    dep: S.length ? `${S.filter((s) => DEP.some(([key]) => s.dep[key])).length} / ${S.length} séquences dépouillées · ${pluriel(joursEstimes(), "jour")} estimé${joursEstimes() > 1 ? "s" : ""}` : "Il faut des séquences",
+    pdt: F.jours.length ? `${pluriel(F.jours.length, "jour")} · ${F.jours.filter((j) => j.date).length} daté${F.jours.filter((j) => j.date).length > 1 ? "s" : ""}` : "Pas encore réparti",
+    budget: C ? `${eur(C.total)} · ${fin >= C.total - 1 ? "financé" : "il manque " + eur(C.total - fin)}` : "Pas de devis",
+  }[k];
+}
+function sommaire(p) {
+  const A = avancement()[p];
+  V().innerHTML = `<div class="ki-col"><div class="ki-somtete"><span class="pc"><i style="width:${Math.round(A * 100)}%"></i></span><em>${Math.round(A * 100)} %</em></div><div class="ki-secs">${SECTIONS[p].map(([k, l, ic]) => `<button type="button" data-sec="${k === "decoupage" ? "plans" : k === "budget" ? "devis" : k}"><i>${ic}</i><span><b>${l}</b><small>${esc(etatSection(k))}</small></span><em>›</em></button>`).join("")}</div>
+    ${p === "ecriture" ? `<p class="ki-petit">Le séquencier et le scénario partagent les mêmes séquences : une séquence ajoutée ici apparaît là.</p>` : `<p class="ki-petit">Tout part du scénario : ses séquences nourrissent le dépouillement, le plan de travail et le devis ; ses personnages, le casting.</p>`}</div>`;
+  barre(p === "ecriture" && F.scen.length ? `<button type="button" class="ki-ins" data-pdf="scen"><i>⇩</i>SCÉNARIO PDF</button>` : "");
+}
+// ===================== écriture : synopsis et intentions =====================
+const SYN = [["logline", "Logline", "Une ou deux phrases : qui, ce qu'il veut, ce qui l'en empêche.", 300], ["pitch", "Pitch", "Ce qui donne envie, en quelques lignes.", 600], ["court", "Synopsis court", "Le « bref résumé » des dossiers (environ 300 caractères pour le CNC).", 400], ["long", "Synopsis long, traitement", "L'histoire entière, fin comprise, au présent.", 6000], ["intention", "Note d'intention", "Pourquoi ce film, pourquoi toi, pourquoi maintenant.", 4000], ["realisation", "Note de réalisation", "Comment tu vas le filmer : image, son, rythme, comédiens.", 4000]];
+function synopsis() {
+  V().innerHTML = `<div class="ki-col">${SYN.map(([k, l, d, max]) => { const v = F.syn[k] || ""; return `<button type="button" class="ki-syn" data-syn="${k}"><span class="h"><b>${l}</b><em class="${v.length > max ? "trop" : ""}">${v.length ? `${v.length} / ${max}` : ""}</em></span>${v ? `<span class="t">${esc(v)}</span>` : `<span class="t vide">${d}</span>`}</button>`; }).join("")}<p class="ki-petit">C'est le cœur du dossier de financement : logline, synopsis, note d'intention, note de réalisation.</p></div>`;
+  barre("");
+}
+function ficheSyn(k) {
+  const [, l, d, max] = SYN.find((x) => x[0] === k);
+  feuil(l, `<p class="ki-dit">${d}</p><textarea class="ki-ta grand" data-synf="${k}" maxlength="${max * 2}" placeholder="${l}…">${esc(F.syn[k])}</textarea><p class="ki-petit" id="ki-cpt">${(F.syn[k] || "").length} / ${max} caractères</p>`, "OK");
+  setTimeout(() => { const t = $("ki-feuil").querySelector("textarea"); t.oninput = () => { $("ki-cpt").textContent = `${t.value.length} / ${max} caractères`; }; if (matchMedia("(pointer:fine)").matches) t.focus(); }, 60);
+}
+// ===================== écriture : la structure =====================
+function structure() {
+  const S = seqs(), tot = Math.max(1, dureeFilm()), ST = STRUCTS[F.structure]; let acc = 0;
+  const pos = S.map((s) => { const p = acc / tot * 100; acc += dureeSeq(s); return { s, p, w: dureeSeq(s) / tot * 100 }; });
+  V().innerHTML = `<div class="ki-col"><div class="ki-tailles">${Object.entries(STRUCTS).map(([k, x]) => `<button type="button" class="ki-chip ${F.structure === k ? "on" : ""}" data-struct="${k}">${x[0]}</button>`).join("")}</div>
+    ${S.length ? `<p class="ki-k">LE FILM, SÉQUENCE PAR SÉQUENCE (À L'ÉCHELLE DU TEMPS)</p><div class="ki-frise">${pos.map(({ s, w }) => `<button type="button" data-seq="${s.id}" style="flex:${Math.max(w, 1.5)}" class="${s.beat ? "fort" : ""}" title="${esc(titreSeq(s))}"><span>${numSeq(s)}</span></button>`).join("")}</div>
+    ${ST[1].length ? `<div class="ki-reperes">${ST[2].map((p, i) => `<i style="left:${p}%" title="${ST[1][i]}"></i>`).join("")}</div><p class="ki-petit">Les repères gris : où ces temps forts tombent d'habitude. Touche une séquence pour lui donner un temps fort.</p>
+    <div class="ki-beats">${ST[1].map((b, i) => { const x = pos.find((q) => q.s.beat === b); const ec = x ? Math.round(x.p - ST[2][i]) : null; return `<div class="${x ? "" : "manque"}"><b>${b}</b>${x ? `<button type="button" data-seq="${x.s.id}">Séq. ${numSeq(x.s)} · à ${Math.round(x.p)} %</button>${Math.abs(ec) > 12 ? `<em>${ec > 0 ? "plus tard" : "plus tôt"} que d'habitude (vers ${ST[2][i]} %)</em>` : ""}` : `<span>pas encore placé</span>`}</div>`; }).join("")}</div>` : `<p class="ki-petit">Structure libre : pas de repères imposés.</p>`}` : vide("La structure", "Choisis une structure, puis donne à tes séquences leurs temps forts : tu verras où ils tombent dans la durée du film.", [["seqadd", "AJOUTER UNE SÉQUENCE", 1]])}</div>`;
+  barre("");
+}
+// ===================== écriture : les versions (V1, V2… en couleurs de révision) =====================
+function figer(silence, note = "") {
+  const v = { id: uid(), lab: F.vlab, coul: F.vcoul, date: today(), note, scen: JSON.parse(JSON.stringify(F.scen)) };
+  F.versions.push(v); F.vlab++; F.vcoul = (F.vcoul + 1) % COULEURS.length; F.revDe = v.id;
+  if (!silence) toast(`V${v.lab} figée. Tu écris maintenant la V${F.vlab} (${COULEURS[F.vcoul][0].toLowerCase()}) : les changements seront marqués.`);
+}
+function versions() {
+  const ch = (c) => `<i class="ki-pastille" style="background:${COULEURS[c][1]}"></i>`;
+  V().innerHTML = `<div class="ki-col"><div class="ki-vcur"><span>${ch(F.vcoul)}<b>V${F.vlab} · ${COULEURS[F.vcoul][0]}</b><small>En cours d'écriture · ${pluriel(seqs().length, "séquence")}</small></span><button type="button" class="ki-go" data-figer="1">FIGER LA V${F.vlab}</button></div>
+    <p class="ki-petit">Figer garde une copie intacte de la version (après une lecture, avant un dépôt) et ouvre la suivante, dans la couleur de révision d'après : blanc, bleu, rose, jaune, vert… Les lignes changées sont marquées d'un astérisque, comme sur un plateau.</p>
+    ${[...F.versions].reverse().map((v) => `<button type="button" class="ki-ver" data-ver="${v.id}">${ch(v.coul)}<span><b>V${v.lab} · ${COULEURS[v.coul][0]}</b><small>${dateC(v.date)} · ${pluriel(v.scen.filter((l) => l.t === "seq").length, "séquence")}${v.note ? " · " + esc(v.note) : ""}</small></span><em>›</em></button>`).join("")}</div>`;
+  barre("");
+}
+function ficheVersion(v) {
+  const f = feuil(`V${v.lab} · ${COULEURS[v.coul][0]}`, `<p class="ki-k" style="margin-top:0">NOTE</p><input class="ki-in" data-vnote="1" value="${esc(v.note)}" placeholder="Après la lecture d'Étienne"><div class="ki-menu" style="margin-top:14px"><button type="button" data-vlire="1">Lire cette version</button><button type="button" data-vcomp="1">Marquer ce qui a changé depuis</button><button type="button" data-vrest="1">Repartir de cette version</button><button type="button" class="rouge" data-vx="1">Supprimer cette version</button></div>`, "OK");
+  f._ver = v;
+}
+function lireVersion(v) {
+  let n = 0; const f = feuil(`V${v.lab} · lecture`, `<div class="ki-papier lecture" style="--tint:${COULEURS[v.coul][1]}">${v.scen.map((l) => l.t === "seq" ? `<div class="ki-s seq"><span>${++n}.</span> ${esc(titreSeq(l))}</div>` : `<div class="ki-s ${l.t}">${esc(l.x)}</div>`).join("")}</div>`, "FERMER");
+  f._ver = v;
+}
+// ===================== préparation : le casting =====================
+const seqsDuPerso = (p) => seqs().filter((s) => persosDe(s).includes(p));
+function casting() {
+  const manquent = tousPersos().filter((p) => !F.cast.some((c) => c.role === p));
+  if (!F.cast.length) { V().innerHTML = vide("Le casting", "Un rôle par personnage : qui le joue, où en est le choix (audition, choisi, confirmé, contrat), et ce qu'il faut savoir (âge, mineur, disponibilités).", [...(manquent.length ? [["castsync", `REPRENDRE LES ${manquent.length} PERSONNAGES DU SCÉNARIO`, 1]] : []), ["castadd", "AJOUTER UN RÔLE", !manquent.length]]); barre(""); return; }
+  V().innerHTML = `<div class="ki-col"><p class="ki-resume"><span>${pluriel(F.cast.length, "RÔLE")} · ${F.cast.filter((c) => c.st >= 3).length} CONFIRMÉ${F.cast.filter((c) => c.st >= 3).length > 1 ? "S" : ""}</span></p>
+    ${F.cast.map((c) => { const S = seqsDuPerso(c.role), J = F.jours.filter((j) => j.seqs.some((id) => S.some((s) => s.id === id))).length; return `<button type="button" class="ki-pers" data-cast="${c.id}"><span class="av">${esc((c.role || "?")[0])}</span><span class="tx"><b>${esc(c.role || "Rôle")}</b><small>${c.nom ? esc(c.nom) : "<i>Comédien à trouver</i>"}${S.length ? ` · ${pluriel(S.length, "séquence")}` : ""}${J ? ` · ${pluriel(J, "jour")} de tournage` : ""}</small>${c.note ? `<small class="nt">${esc(c.note)}</small>` : ""}</span><em class="st s${c.st}">${ST_CAST[c.st]}</em></button>`; }).join("")}
+    ${manquent.length ? `<button type="button" class="ki-plusplan" data-castsync="1">+ Reprendre ${manquent.length > 1 ? "les personnages" : "le personnage"} du scénario : ${esc(manquent.join(", "))}</button>` : ""}</div>`;
+  barre(`<button type="button" class="ki-ins" data-castadd="1"><i>+</i>RÔLE</button>`);
+}
+function ficheCast(c, neuve) {
+  const f = feuil(neuve ? "Nouveau rôle" : esc(c.role), `<p class="ki-k" style="margin-top:0">RÔLE</p><input class="ki-in" data-cf="role" value="${esc(c.role)}" placeholder="MIKA" style="text-transform:uppercase">
+    <p class="ki-k">COMÉDIEN, COMÉDIENNE</p><input class="ki-in" data-cf="nom" value="${esc(c.nom)}" placeholder="Prénom Nom">
+    <p class="ki-k">CONTACT (OU AGENT)</p><input class="ki-in" data-cf="contact" value="${esc(c.contact)}" placeholder="Téléphone, e-mail">
+    <p class="ki-k">OÙ EN EST-ON ?</p><div class="ki-tailles">${ST_CAST.map((l, i) => `<button type="button" class="ki-chip ${c.st === i ? "on" : ""}" data-cst="${i}">${l}</button>`).join("")}</div>
+    <p class="ki-k">À SAVOIR</p><textarea class="ki-ta" data-cf="note" placeholder="Âge, physique, disponibilités. Un mineur demande l'autorisation de la DDETS.">${esc(c.note)}</textarea>
+    ${neuve ? "" : `<div class="ki-menu" style="margin-top:14px"><button type="button" class="rouge" data-castx="1">Retirer le rôle</button></div>`}`, neuve ? "AJOUTER" : "OK");
+  f._cast = c; f._neuve = neuve;
+}
+// ===================== préparation : l'équipe technique =====================
+function equipe() {
+  if (!F.equipe.length) { V().innerHTML = vide("L'équipe technique", "Chaque poste, la personne qui le tient, son contact et où on en est (contacté, confirmé, contrat signé). Les noms servent ensuite pour les tâches, la postproduction et les feuilles de service.", [["eqmin", "PARTIR DE L'ÉQUIPE MINIMALE", 1], ["eqadd", "AJOUTER UN POSTE"]], "L'équipe minimale d'un court-métrage (cours de production) : réalisation, production, 1er assistant, régie, image, son, scripte, maquillage, montage."); barre(""); return; }
+  V().innerHTML = `<div class="ki-col"><p class="ki-resume"><span>${pluriel(F.equipe.length, "POSTE")} · ${F.equipe.filter((e) => e.st >= 3).length} CONFIRMÉ${F.equipe.filter((e) => e.st >= 3).length > 1 ? "S" : ""} · ${F.equipe.filter((e) => !e.nom).length} À TROUVER</span></p>
+    ${F.equipe.map((e) => `<button type="button" class="ki-pers" data-eq="${e.id}"><span class="av eq">${esc((e.poste || "?")[0])}</span><span class="tx"><b>${esc(e.poste || "Poste")}</b><small>${e.nom ? esc(e.nom) : "<i>À trouver</i>"}${e.contact ? " · " + esc(e.contact) : ""}${e.jours ? ` · ${e.jours} j` : ""}</small></span><em class="st s${e.st}">${ST_EQ[e.st]}</em></button>`).join("")}
+    ${EQ_MIN.some((p) => !F.equipe.some((e) => e.poste === p)) ? `<button type="button" class="ki-plusplan" data-eqmin="1">+ Compléter avec l'équipe minimale</button>` : ""}</div>`;
+  barre(`<button type="button" class="ki-ins" data-eqadd="1"><i>+</i>POSTE</button>`);
+}
+function ficheEq(e, neuve) {
+  const f = feuil(neuve ? "Nouveau poste" : esc(e.poste), `<p class="ki-k" style="margin-top:0">POSTE</p><input class="ki-in" data-ef="poste" value="${esc(e.poste)}" placeholder="Chef opérateur">${neuve ? `<div class="ki-tailles" style="margin-top:8px">${POSTES_EQ.filter((p) => !F.equipe.some((x) => x.poste === p)).slice(0, 12).map((p) => `<button type="button" class="ki-chip" data-eposte="${esc(p)}">${p}</button>`).join("")}</div>` : ""}
+    <p class="ki-k">NOM</p><input class="ki-in" data-ef="nom" value="${esc(e.nom)}" placeholder="Prénom Nom">
+    <p class="ki-k">CONTACT</p><input class="ki-in" data-ef="contact" value="${esc(e.contact)}" placeholder="Téléphone, e-mail">
+    <p class="ki-k">OÙ EN EST-ON ?</p><div class="ki-tailles">${ST_EQ.map((l, i) => `<button type="button" class="ki-chip ${e.st === i ? "on" : ""}" data-est="${i}">${l}</button>`).join("")}</div>
+    <p class="ki-k">JOURS (PRÉPARATION ET TOURNAGE)</p><input class="ki-in" inputmode="numeric" data-ef="jours" value="${e.jours || ""}" placeholder="${joursEstimes()}">
+    ${neuve ? "" : `<div class="ki-menu" style="margin-top:14px"><button type="button" class="rouge" data-eqx="1">Retirer le poste</button></div>`}`, neuve ? "AJOUTER" : "OK");
+  f._eq = e; f._neuve = neuve;
+}
+// ===================== postproduction =====================
+function postprod() {
+  const A = avancement().post;
+  V().innerHTML = `<div class="ki-col"><div class="ki-somtete"><span class="pc"><i style="width:${Math.round(A * 100)}%"></i></span><em>${Math.round(A * 100)} %</em></div><div class="ki-posts">${POST.map(([k, l, d], i) => { const p = F.post.find((x) => x.k === k); return `<button type="button" class="ki-postc s${p.st}" data-post="${k}"><span class="n">${p.st === 3 ? "✓" : i + 1}</span><span class="tx"><b>${l}</b><small>${p.note ? esc(p.note) : d}</small>${k === "montage" && F.montages.length ? `<small class="mt">${F.montages.map((m) => esc(m.lab)).join(" › ")}</small>` : ""}<span class="meta">${p.qui ? `<i>${esc(p.qui)}</i>` : ""}${p.date ? `<i class="${p.date < today() && p.st < 3 ? "retard" : ""}">${dateC(p.date)}</i>` : ""}</span></span><em class="st p${p.st}">${ST_POST[p.st]}</em></button>`; }).join("")}</div>
+    <p class="ki-petit">L'ordre habituel : on verrouille l'image (le PAT) avant le son, l'étalonnage et le mixage, qui avancent ensemble. Garde environ un tiers du budget pour la postproduction et la diffusion.</p></div>`;
+  barre("");
+}
+function fichePost(p) {
+  const [, l, d] = POST.find((x) => x[0] === p.k), noms = [...new Set(F.equipe.filter((e) => e.nom).map((e) => e.nom))];
+  const f = feuil(l, `<p class="ki-dit">${d}</p><p class="ki-k" style="margin-top:0">OÙ EN EST-ON ?</p><div class="ki-tailles">${ST_POST.map((x, i) => `<button type="button" class="ki-chip ${p.st === i ? "on" : ""}" data-pst="${i}">${x}</button>`).join("")}</div>
+    ${noms.length ? `<p class="ki-k">QUI</p><div class="ki-tailles">${noms.map((n) => `<button type="button" class="ki-chip ${p.qui === n ? "on" : ""}" data-pqui="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}
+    <p class="ki-k">POUR LE</p><input class="ki-in" type="date" data-postf="date" value="${esc(p.date)}">
+    <p class="ki-k">NOTES</p><textarea class="ki-ta" data-postf="note" placeholder="${p.k === "livrables" ? "Master ProRes, DCP, fichier festival H.264, sous-titres .srt, teaser, affiche, 5 photos" : "Prestataire, retours, ce qui reste"}">${esc(p.note)}</textarea>
+    ${p.k === "montage" ? `<p class="ki-k">LES VERSIONS DU MONTAGE</p>${F.montages.map((m, i) => `<div class="ki-mont"><input class="ki-in" data-mf="${i}|lab" value="${esc(m.lab)}"><input class="ki-in" type="date" data-mf="${i}|date" value="${esc(m.date)}"><input class="ki-in large" data-mf="${i}|note" value="${esc(m.note)}" placeholder="Durée, retours"><input class="ki-in large" data-mf="${i}|lien" value="${esc(m.lien)}" placeholder="Lien de visionnage (privé)"><button type="button" class="ki-chip" data-montx="${i}" aria-label="Retirer">✕</button></div>`).join("")}<button type="button" class="ki-chip" data-montadd="1">+ Version de montage</button>` : ""}`, "OK");
+  f._post = p;
+}
+// ===================== l'écran vide : dire quoi faire =====================
+const vide = (t, p, btns, petit) => `<div class="ki-vide"><b>${t}</b><p>${p}</p><div class="ki-acts">${btns.map(([k, l, fort]) => `<button type="button" class="ki-go ${fort ? "" : "creux"}" data-v0="${k}">${l}</button>`).join("")}</div>${petit ? `<p class="ki-petit">${petit}</p>` : ""}</div>`;
+
+// ===================== les gestes =====================
+function montre(e) { ecran = e; ["liste", "wiz", "proj"].forEach((k) => $("ki-" + k).classList.toggle("on", k === e)); $("ki-ret").textContent = e === "liste" ? "‹ PROTOTYPES" : e === "wiz" ? "‹ ANNULER" : "‹ MES FILMS"; $("ki-nom").disabled = e !== "proj"; if (e === "liste") { $("ki-nom").textContent = "Mes films"; liste(); } if (e === "wiz") { $("ki-nom").textContent = "Nouveau film"; wiz(); } if (e === "proj") projet(); }
+$("ki-ret").onclick = () => (ecran === "liste" ? aller("") : montre("liste"));
+$("ki-nom").onclick = () => ecran === "proj" && reglages();
+$("ki-listec").addEventListener("click", (e) => {
+  if (e.target.closest("[data-nouv]")) { W = { etape: 0, quoi: "ecriture", type: "court", duree: 12, titre: "", auteur: "" }; return montre("wiz"); }
+  const o = e.target.closest("[data-ouv]"); if (o) { F = FILMS[+o.dataset.ouv]; pal = "suivi"; sec = null; focusL = -1; montre("proj"); if (o.dataset.go2) ouvre(o.dataset.go2); }
+});
+$("ki-wiz").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.go) W.etape = +d.go; else if (d.quoi) W.quoi = d.quoi; else if (d.type) { W.type = d.type; W.duree = TYPES[d.type].d; } else if (d.dur) W.duree = Math.max(1, W.duree + +d.dur * (W.duree >= 20 ? 5 : 1));
+  else if (d.rec) { if (!W.etape) return montre("liste"); W.etape--; } else if (d.av) { if (W.etape < 2) W.etape++; else return creer(); } else return; wiz(); });
+$("ki-wiz").addEventListener("input", (e) => { if (e.target.id === "ki-titre") W.titre = e.target.value; if (e.target.id === "ki-auteur") W.auteur = e.target.value; });
+$("ki-wiz").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") creer(); });
+function action(b) {
+  const d = b.dataset;
+  if (d.pal) { pal = d.pal; sec = null; focusL = -1; return projet(); }
+  if (d.retour) { sec = null; focusL = -1; return rendu(true); }
+  if (d.sec) { if (d.sec === "versions" || OU[d.sec]) { const [p, s0] = OU[d.sec]; pal = p; sec = s0; focusL = -1; return projet(); } }
+  if (d.go2) return ouvre(d.go2);
+  if (d.vue) { F.sub[sec] = d.vue; focusL = -1; return rendu(true); }
+  if (d.vue2) return ouvre(d.vue2);
+  if (d.etapef) { F.etape = +d.etapef; return projet(); }
+  if (d.tache != null) { const t = F.taches.find((x) => x.id === d.tache); if (t) { t.fait = !t.fait; return rendu(); } return; }
+  if (d.tacheadd) return ficheTache({ id: uid(), t: "", fait: false, date: "", qui: "" }, true);
+  if (d.tacheed) return ficheTache(F.taches.find((x) => x.id === d.tacheed));
+  if (d.syn) return ficheSyn(d.syn);
+  if (d.struct) { F.structure = d.struct; return rendu(); }
+  if (d.figer) return feuil(`Figer la V${F.vlab}`, `<p class="ki-dit">Une copie intacte de la V${F.vlab} est gardée. Tu continues sur la V${F.vlab + 1} (${COULEURS[(F.vcoul + 1) % COULEURS.length][0].toLowerCase()}) ; ce que tu changes sera marqué.</p><p class="ki-k">POURQUOI CETTE VERSION ?</p><input class="ki-in" data-fnote="1" placeholder="Après la lecture d'Étienne, avant le dépôt CNC"><div class="ki-acts" style="margin-top:14px"><button type="button" class="ki-go" data-figerok="1">FIGER LA V${F.vlab}</button></div>`);
+  if (d.ver) return ficheVersion(F.versions.find((v) => v.id === d.ver));
+  if (d.revx) { F.revDe = ""; return rendu(); }
+  if (d.castadd) return ficheCast(CA("", "", 0), true);
+  if (d.castsync) { const have = new Set(F.cast.map((c) => c.role)); tousPersos().filter((p) => !have.has(p)).forEach((p) => F.cast.push(CA(p, "", 0))); return rendu(); }
+  if (d.cast) return ficheCast(F.cast.find((c) => c.id === d.cast));
+  if (d.eqadd) return ficheEq(EQ("", "", 0), true);
+  if (d.eqmin) { const have = new Set(F.equipe.map((x) => x.poste)); EQ_MIN.filter((p) => !have.has(p)).forEach((p) => F.equipe.push(EQ(p, "", 0))); return rendu(); }
+  if (d.eq) return ficheEq(F.equipe.find((x) => x.id === d.eq));
+  if (d.post) return fichePost(F.post.find((x) => x.k === d.post));
+  if (d.reglages) return reglages();
+  const v0 = d.v0;
+  if (v0 === "seqadd" || d.seqadd) return ajouterSeq(F.scen.length);
+  if (v0 === "import" || d.import) return choisir(".docx,.pdf,.txt,.fountain,text/plain,application/pdf", false, (f) => importer(f[0]));
+  if (v0 === "scenex") { F.scen = JSON.parse(JSON.stringify(SAM_SCEN)); return rendu(true); }
+  if (v0 === "vueplans") return ouvre("plans");
+  if (v0 === "sbimport" || d.sbimport) return choisir("image/*", true, importerVignettes);
+  if (v0 === "pdfgab") return pdfGabarits();
+  if (v0 === "preremplir") return preremplir();
+  if (v0 === "devisvide") { F.devis = [LG(1, "Réalisateur technicien", 1, 5, 96)]; return rendu(true); }
+  if (v0 === "finadd" || d.finadd) return ficheSource({ id: uid(), l: "", cat: "public", m: 0, st: 0 }, true);
+  if (d.seq) { const s = seqDe(d.seq); return ["seq", "scen", "structure"].includes(vue()) ? ficheSeq(s) : null; }
+  if (d.pdf === "scen") return pdfScenario();
+  if (d.pdf === "decoupage") return pdfDecoupage();
+  if (d.pdf === "gabarits") return pdfGabarits();
+  if (d.ty) return typeLigne(d.ty);
+  if (d.nom) { const l = F.scen[focusL]; if (l) { l.x = d.nom; poserLigne("dial", focusL + 1); } return; }
+  if (d.fin) { barre([["seq", "SÉQ."], ["action", "ACTION"], ["perso", "PERSO"], ["dial", "DIAL."], ["paren", "( )"], ["trans", "TRANS."]].map(([t, x]) => `<button type="button" class="ki-ins" data-ty="${t}">${x}</button>`).join("")); return focusSur(focusL); }
+  if (d.plan) return fichePlan(F.plans.find((p) => p.id === d.plan));
+  if (d.planadd) { const p = nouveauPlan(d.planadd); rendu(); return fichePlan(p); }
+  if (d.dep) return ficheDep(seqDe(d.dep));
+  if (d.jseq) return ficheJourSeq(seqDe(d.jseq));
+  if (d.fds) return ficheJour(F.jours.find((j) => j.id === d.fds));
+  if (d.jouradd) { F.jours.push({ id: uid(), date: "", rdv: "08:00", adresse: "", seqs: [], notes: "" }); rendu(); return toast(`Jour ${F.jours.length} ajouté : touche une séquence pour l'y mettre.`); }
+  if (d.repartir) { feuil("Répartir à nouveau ?", `<p class="ki-dit">Les séquences seront regroupées par décor et par jour ou nuit, à ${String(F.rend).replace(".", ",")} minutes utiles par jour. Tes changements à la main seront perdus ; les dates, adresses et consignes aussi.</p><div class="ki-acts"><button type="button" class="ki-go" data-ok="1">RÉPARTIR</button><button type="button" class="ki-go creux" data-ferme="1">ANNULER</button></div>`)._ok = () => { repartir(); fermeFeuil(); rendu(true); }; return; }
+  if (d.preremplir) { feuil("Préremplir le devis ?", `<p class="ki-dit">Le devis actuel sera remplacé par une estimation faite depuis le dépouillement (${pluriel(joursEstimes(), "jour")} de tournage).</p><div class="ki-acts"><button type="button" class="ki-go" data-ok="1">REMPLACER</button><button type="button" class="ki-go creux" data-ferme="1">GARDER LE MIEN</button></div>`)._ok = () => { fermeFeuil(); preremplir(); }; return; }
+  if (d.ligne) return ficheLigne(F.devis.find((l) => l.id === d.ligne));
+  if (d.ligneadd) return ficheLigne(LG(+d.ligneadd, "", 1, 1, 0), true);
+  if (d.charges) return feuil("Charges sociales", `<p class="ki-dit">Estimation en pourcentage des salaires du personnel et de l'interprétation.</p><div class="ki-tailles">${[0, 25, 40, 50, 55, 65].map((x) => `<button type="button" class="ki-chip ${F.charges === x ? "on" : ""}" data-chg="${x}">${x} %</button>`).join("")}</div>`, "OK");
+  if (d.pourcents) return feuil("Imprévus et frais généraux", `<p class="ki-k" style="margin-top:0">IMPRÉVUS</p><div class="ki-tailles">${[0, 5, 7, 10].map((x) => `<button type="button" class="ki-chip ${F.imprevus === x ? "on" : ""}" data-imp="${x}">${x} %</button>`).join("")}</div><p class="ki-k">FRAIS GÉNÉRAUX</p><div class="ki-tailles">${[0, 5, 7, 10].map((x) => `<button type="button" class="ki-chip ${F.fg === x ? "on" : ""}" data-fg="${x}">${x} %</button>`).join("")}</div><p class="ki-petit">5 à 10 % d'imprévus selon la fragilité du projet.</p>`, "OK");
+  if (d.csv) return csvDevis();
+  if (d.src) return ficheSource(F.fin.find((s) => s.id === d.src));
+  if (d.finindus) { F.fin.push({ id: uid(), l: "Apports en industrie (devis)", cat: "industrie", m: calcul().apports, st: 3 }); return rendu(); }
+}
+$("ki-proj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) action(b); });
+// le scénario : Entrée passe à la ligne suivante dans le bon format, Effacement sur une ligne vide la retire
+$("ki-proj").addEventListener("focusin", (e) => { if (e.target.dataset.li != null) { focusL = +e.target.dataset.li; barreScen(); } });
+$("ki-proj").addEventListener("input", (e) => { const t = e.target; if (t.dataset.li != null) { const l = F.scen[+t.dataset.li]; l.x = t.innerText.replace(/\n$/, ""); if (l.t === "perso") barreScen(); } });
+$("ki-proj").addEventListener("keydown", (e) => {
+  const t = e.target; if (t.dataset.li == null) return; const i = +t.dataset.li, l = F.scen[i];
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); l.x = t.innerText.trim(); if (l.t === "action" && l.x && l.x.length <= 24 && !/[.!?…,]$/.test(l.x) && (l.x === l.x.toUpperCase() && /[A-ZÀ-Ý]/.test(l.x) || tousPersos().includes(l.x.toUpperCase()))) l.t = "perso"; if (l.t === "perso") l.x = l.x.toUpperCase(); poserLigne(l.x ? SUITE[l.t] : l.t === "action" ? "perso" : "action", i + 1); if (!l.x) { F.scen.splice(i, 1); focusL = i; scenario(); focusSur(i); } }
+  if (e.key === "Backspace" && !t.innerText.trim()) { e.preventDefault(); F.scen.splice(i, 1); scenario(); let k = i - 1; while (k >= 0 && F.scen[k].t === "seq") k--; if (k >= 0) { focusL = k; focusSur(k); } }
+  if (e.key === "Tab") { e.preventDefault(); const ordreT = ["action", "perso", "dial", "paren", "trans"]; l.t = ordreT[(ordreT.indexOf(l.t) + 1) % ordreT.length]; scenario(); focusSur(i); }
+});
+$("ki-feuil").addEventListener("click", (e) => {
+  const Fe = $("ki-feuil");
+  if (e.target === Fe || e.target.closest("[data-ferme]")) {
+    if (Fe._neuve && Fe._seq && e.target.closest("[data-ferme]")) { const s = Fe._seq; s.lieu = (s.lieu || "").trim().toUpperCase() || "NOUVEAU LIEU"; F.scen.splice(Fe._at ?? F.scen.length, 0, s, { t: "action", x: "" }); }
+    if (Fe._neuve && Fe._ligne && e.target.closest("[data-ferme]")) F.devis.push(Fe._ligne);
+    if (Fe._neuve && Fe._src && e.target.closest("[data-ferme]") && (Fe._src.l || Fe._src.m)) F.fin.push(Fe._src);
+    if (Fe._neuve && Fe._tache && e.target.closest("[data-ferme]") && Fe._tache.t.trim()) F.taches.push(Fe._tache);
+    if (Fe._neuve && Fe._cast && e.target.closest("[data-ferme]") && Fe._cast.role.trim()) F.cast.push(Fe._cast);
+    if (Fe._neuve && Fe._eq && e.target.closest("[data-ferme]") && Fe._eq.poste.trim()) F.equipe.push(Fe._eq);
+    if (Fe._tache || Fe._post) { fermeFeuil(); return projet(); }
+    if (Fe._plan && Fe.querySelector("#ki-cv") && e.target.closest("[data-ferme]")) { fermeFeuil(); return fichePlan(Fe._plan); }
+    fermeFeuil(); if (ecran === "proj") { rendu(); if (Fe._neuve && Fe._seq && vue() === "scen") { const k = F.scen.indexOf(Fe._seq) + 1; focusL = k; focusSur(k); } } return;
+  }
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset, s = Fe._seq, p = Fe._plan, L0 = Fe._ligne, S0 = Fe._src;
+  if (d.ok) return Fe._ok && Fe._ok();
+  
+  if (d.rtype) { F.type = d.rtype; F.rend = TYPES[d.rtype].r; return reglages(); }
+  if (d.rdur) { F.duree = Math.max(1, F.duree + +d.rdur * (F.duree >= 20 ? 5 : F.duree < 3 ? .5 : 1)); return reglages(); }
+  if (d.rrend) { F.rend = +d.rrend; return reglages(); }
+  if (d.sie) { s.ie = d.sie; Fe.querySelectorAll("[data-sie]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (d.sbeat) { s.beat = s.beat === d.sbeat ? "" : d.sbeat; Fe.querySelectorAll("[data-sbeat]").forEach((x) => x.classList.toggle("on", x === b && !!s.beat)); return; }
+  if (d.sjn) { s.jn = d.sjn; Fe.querySelectorAll("[data-sjn]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (d.sgo) { fermeFeuil(); ouvre("scen"); const k = F.scen.indexOf(s) + 1; if (F.scen[k] && F.scen[k].t !== "seq") { focusL = k; focusSur(k); } return; }
+  if (d.smv) { deplacerSeq(s, +d.smv); fermeFeuil(); return rendu(); }
+  if (d.sx) { if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = `Touche encore : ${pluriel(lignesDe(s).length, "ligne")} et ${pluriel(plansDe(s).length, "plan")} seront retirés`; return; } const bl = [s, ...lignesDe(s)]; F.scen = F.scen.filter((l) => !bl.includes(l)); F.plans = F.plans.filter((x) => x.seq !== s.id); F.jours.forEach((j) => { j.seqs = j.seqs.filter((x) => x !== s.id); }); fermeFeuil(); return rendu(); }
+  // les tâches, les versions, le casting, l'équipe, la postproduction
+  const T0 = Fe._tache, C0 = Fe._cast, E0 = Fe._eq, P0 = Fe._post, V0 = Fe._ver;
+  if (d.tqui != null && T0) { T0.qui = T0.qui === d.tqui ? "" : d.tqui; Fe.querySelectorAll("[data-tqui]").forEach((x) => x.classList.toggle("on", x === b && !!T0.qui)); return; }
+  if (d.tachex) { F.taches.splice(F.taches.indexOf(T0), 1); fermeFeuil(); return projet(); }
+  if (d.cst) { C0.st = +d.cst; Fe.querySelectorAll("[data-cst]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (d.castx) { F.cast.splice(F.cast.indexOf(C0), 1); fermeFeuil(); return rendu(); }
+  if (d.est) { E0.st = +d.est; Fe.querySelectorAll("[data-est]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (d.eposte) { E0.poste = d.eposte; Fe.querySelector('[data-ef="poste"]').value = d.eposte; return; }
+  if (d.eqx) { F.equipe.splice(F.equipe.indexOf(E0), 1); fermeFeuil(); return rendu(); }
+  if (d.pst) { P0.st = +d.pst; Fe.querySelectorAll("[data-pst]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (d.pqui != null) { P0.qui = P0.qui === d.pqui ? "" : d.pqui; Fe.querySelectorAll("[data-pqui]").forEach((x) => x.classList.toggle("on", x === b && !!P0.qui)); return; }
+  if (d.montadd) { F.montages.push({ id: uid(), lab: ["Ours", "Bout-à-bout", "Montage V1", "Montage V2", "Montage final (PAT)"][Math.min(4, F.montages.length)], date: new Date().toISOString().slice(0, 10), note: "", lien: "" }); return fichePost(P0); }
+  if (d.montx) { F.montages.splice(+d.montx, 1); return fichePost(P0); }
+  if (d.vcomp) { F.revDe = V0.id; fermeFeuil(); return ouvre("scen"); }
+  if (d.vlire) return lireVersion(V0);
+  if (d.vrest) { if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = `Touche encore : la V${F.vlab} actuelle est d'abord gardée dans les versions`; return; } figer(true); F.scen = JSON.parse(JSON.stringify(V0.scen)); fermeFeuil(); toast(`Tu repars de la V${V0.lab}, devenue la V${F.vlab}.`); return ouvre("scen"); }
+  if (d.vx) { F.versions.splice(F.versions.indexOf(V0), 1); if (F.revDe === V0.id) F.revDe = ""; fermeFeuil(); return rendu(); }
+  if (d.figerok) { const n = Fe.querySelector("[data-fnote]").value; figer(false, n); fermeFeuil(); return rendu(); }
+  // le plan
+  if (d.pc) { p[d.pc] = d.v; Fe.querySelectorAll(`[data-pc="${d.pc}"]`).forEach((x) => x.classList.toggle("on", x === b)); if (d.pc === "cadre" && !p.img) Fe.querySelector(".ki-vgrand").innerHTML = vignette(p); return; }
+  if (d.pdur) { p.duree = Math.max(1, (+p.duree || 0) + +d.pdur); b.parentNode.querySelector("b").textContent = `${p.duree} s`; return; }
+  if (d.psonscen) { const s1 = seqDe(p.seq); let nom = ""; p.son = lignesDe(s1).filter((l) => l.t === "perso" || l.t === "dial").map((l) => { if (l.t === "perso") { nom = l.x; return null; } return `${nom} : « ${l.x} »`; }).filter(Boolean).join(" / "); return fichePlan(p); }
+  if (d.pperso) { const n = String.fromCharCode(65 + p.top.p.length); p.top.p.push({ n: persosDe(seqDe(p.seq))[p.top.p.length]?.[0] || n, x: 40 + Math.random() * 80, y: 30 + Math.random() * 20 }); return fichePlan(p); }
+  if (d.ppersox) { p.top.p.pop(); return fichePlan(p); }
+  if (d.prise) { p.prises.push({ n: p.prises.length + 1, ok: "", note: "" }); return fichePlan(p); }
+  if (d.prok) { p.prises[+d.prok].ok = d.v; return fichePlan(p); }
+  if (d.dessin) return dessiner(p);
+  if (d.pimg) return choisir("image/*", false, async (f) => { p.img = await enImage(f[0]); fichePlan(p); });
+  if (d.pimgx) { p.img = ""; return fichePlan(p); }
+  if (d.cvx) { const c = $("ki-cv").getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, 960, 540); return; }
+  if (d.cvgomme) { Fe._gomme = !Fe._gomme; b.classList.toggle("on", Fe._gomme); return; }
+  if (d.cvok) { p.img = $("ki-cv").toDataURL("image/jpeg", .85); return fichePlan(p); }
+  if (d.pmv) { const i = F.plans.indexOf(p), j = i + +d.pmv; if (j < 0 || j >= F.plans.length || F.plans[j].seq !== p.seq) return toast("C'est déjà le bout de la séquence."); [F.plans[i], F.plans[j]] = [F.plans[j], F.plans[i]]; rendu(); return fichePlan(p); }
+  if (d.pdup) { const q = JSON.parse(JSON.stringify(p)); q.id = uid(); q.lab = ""; q.img = ""; q.prises = []; q.action = ""; q.son = ""; F.plans.splice(F.plans.indexOf(p) + 1, 0, q); rendu(); return fichePlan(q); }
+  if (d.px) { if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = "Touche encore pour retirer"; return; } F.plans.splice(F.plans.indexOf(p), 1); fermeFeuil(); return rendu(); }
+  // le dépouillement
+  if (d.ddur) { s.duree = Math.max(5, dureeSeq(s) + +d.ddur); return ficheDep(s); }
+  if (d.ddurx) { s.duree = 0; return ficheDep(s); }
+  // le plan de travail
+  if (d.versjour) { F.jours.forEach((j) => { j.seqs = j.seqs.filter((x) => x !== s.id); }); if (d.versjour === "nouveau") F.jours.push({ id: uid(), date: "", rdv: "08:00", adresse: "", seqs: [s.id], notes: "" }); else if (d.versjour !== "aucun") F.jours[+d.versjour].seqs.push(s.id); fermeFeuil(); return rendu(); }
+  if (d.jmv) { const j = F.jours.find((x) => x.seqs.includes(s.id)), i = j.seqs.indexOf(s.id), k = i + +d.jmv; [j.seqs[i], j.seqs[k]] = [j.seqs[k], j.seqs[i]]; fermeFeuil(); return rendu(); }
+  if (d.depuis) { fermeFeuil(); ouvre("dep"); return ficheDep(s); }
+  if (d.fdspdf) return pdfFeuille(Fe._jour);
+  if (d.jourx) { F.jours.splice(F.jours.indexOf(Fe._jour), 1); fermeFeuil(); return rendu(); }
+  // le devis
+  if (d.lx) { F.devis.splice(F.devis.indexOf(L0), 1); fermeFeuil(); return rendu(); }
+  if (d.chg) { F.charges = +d.chg; Fe.querySelectorAll("[data-chg]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (d.imp) { F.imprevus = +d.imp; Fe.querySelectorAll("[data-imp]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (d.fg) { F.fg = +d.fg; Fe.querySelectorAll("[data-fg]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  // le financement
+  if (d.srcmod) { S0.l = d.srcmod; S0.cat = d.cat; if (d.cat === "industrie") S0.m = calcul().apports || S0.m; return ficheSource(S0, true); }
+  if (d.scat) { S0.cat = d.scat; Fe.querySelectorAll("[data-scat]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (d.sst) { S0.st = +d.sst; Fe.querySelectorAll("[data-sst]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (d.srcx) { F.fin.splice(F.fin.indexOf(S0), 1); fermeFeuil(); return rendu(); }
+});
+$("ki-feuil").addEventListener("input", (e) => {
+  const Fe = $("ki-feuil"), t = e.target, d = t.dataset;
+  if (d.reg) { F[d.reg] = t.value; if (d.reg === "titre") $("ki-nom").textContent = t.value || "Sans titre"; }
+  if (d.sf) Fe._seq[d.sf] = d.sf === "lieu" ? t.value.toUpperCase() : t.value;
+  if (d.pf) Fe._plan[d.pf] = t.value;
+  if (d.df) Fe._seq.dep[d.df] = t.value.trim();
+  if (d.jf) Fe._jour[d.jf] = t.value;
+  if (d.lf) { const L0 = Fe._ligne; L0[d.lf] = d.lf === "l" ? t.value : parseFloat(t.value.replace(",", ".")) || 0; $("ki-ltot").innerHTML = `Total : <b>${eur(totLigne(L0))}</b>`; }
+  if (d.lapport) Fe._ligne.apport = t.checked;
+  if (d.sf2) Fe._src[d.sf2] = d.sf2 === "m" ? parseFloat(t.value.replace(/\s/g, "").replace(",", ".")) || 0 : t.value;
+  if (d.prnote) Fe._plan.prises[+d.prnote].note = t.value;
+  if (d.synf) F.syn[d.synf] = t.value;
+  if (d.tf) Fe._tache[d.tf] = t.value;
+  if (d.cf) Fe._cast[d.cf] = d.cf === "role" ? t.value.toUpperCase() : t.value;
+  if (d.ef) Fe._eq[d.ef] = d.ef === "jours" ? parseFloat(t.value) || 0 : t.value;
+  if (d.postf) Fe._post[d.postf] = t.value;
+  if (d.mf) { const [k, f0] = d.mf.split("|"); F.montages[+k][f0] = t.value; }
+  if (d.vnote) Fe._ver.note = t.value;
+});
+$("ki-feuil").addEventListener("change", (e) => { if (e.target.dataset.lapport) $("ki-feuil")._ligne.apport = e.target.checked; });
+(window.PROTO = window.PROTO || {}).p11 = { open() { root.classList.add("on"); montre("liste"); }, close() { root.classList.remove("on"); fermeFeuil(); } };
+})();
+</script>
+</section>

@@ -21,13 +21,18 @@
 .lv-ombre{position:absolute;top:2%;bottom:-2%;left:4%;right:4%;background:rgba(0,0,0,.5);filter:blur(18px);transform:translateZ(-2px)}
 .lv-pli{position:absolute;top:0;bottom:0;width:36px;margin-left:-18px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.22) 48%,rgba(0,0,0,.3) 50%,rgba(0,0,0,.22) 52%,transparent);transform:translateZ(1px)}
 .lv-papier{background:var(--paper,#f3eee2)}
+/* sens japonais : le livre entier est retourné en miroir, le contenu des pages est remis à l'endroit */
+.lv-cadre.rtl .lv{transform:scaleX(-1)}
+.lv-cadre.rtl .page>.pgc{position:absolute;inset:0;transform:scaleX(-1)}
 </style>
 <script>
-// Livre(hôte, pages, options) : pages = [{html, cls, acc}] ; options = {pw, ph, deux, rigide}
+// Livre(hôte, pages, options) : pages = [{html, cls, acc}] ; options = {pw, ph, deux, rigide, rtl, depart}
+// rtl : un manga, qui s'ouvre et se tourne de droite à gauche. depart : la page (indice) où s'ouvrir.
 window.Livre = function (hote, pages, o) {
   const pw = o.pw, ph = o.ph, deux = o.deux, spine = pw, n = Math.ceil(pages.length / 2);
-  const cadre = document.createElement("div"); cadre.className = "lv-cadre" + (deux ? "" : " etroit"); cadre.style.width = (deux ? 2 * pw : pw) + "px"; cadre.style.height = ph + "px";
+  const cadre = document.createElement("div"); cadre.className = "lv-cadre" + (deux ? "" : " etroit") + (o.rtl ? " rtl" : ""); cadre.style.width = (deux ? 2 * pw : pw) + "px"; cadre.style.height = ph + "px";
   const lv = document.createElement("div"); lv.className = "lv"; lv.style.width = 2 * pw + "px"; lv.style.height = ph + "px"; cadre.appendChild(lv);
+  if (o.rtl) lv.style.transformOrigin = (deux ? pw : pw / 2) + "px 50%"; // le miroir tourne autour du milieu de ce qu'on voit
   const livre = document.createElement("div"); livre.className = "lv-livre"; lv.appendChild(livre);
   const ombre = document.createElement("div"); ombre.className = "lv-ombre"; livre.appendChild(ombre);
   const pli = document.createElement("div"); pli.className = "lv-pli"; pli.style.left = spine + "px"; livre.appendChild(pli);
@@ -45,7 +50,8 @@ window.Livre = function (hote, pages, o) {
     el.append(sIn, sOut); livre.appendChild(el);
     F.push({ el, sOut, ombres: el.querySelectorAll(".lv-c"), p: 0, dur: o.rigide && (i === 0 || i === n - 1), aVerso: !!pages[2 * i + 1] });
   }
-  let tourne = 0, focus = "R", anim = null, glisse = null, change = () => {};
+  const S = o.rtl ? -1 : 1, bordX = (r, cx) => (o.rtl ? r.right - cx : cx - r.left);
+  let tourne = Math.min(n, Math.ceil((o.depart || 0) / 2)), focus = o.depart && o.depart % 2 ? "L" : "R", anim = null, glisse = null, change = () => {};
   // où se place le livre : sur ordinateur, centré (fermé, il ne montre qu'une moitié) ; sur téléphone, la page regardée remplit l'écran
   const xRepos = () => deux ? (tourne === 0 ? -pw / 2 : tourne === n ? pw / 2 : 0) : (focus === "R" ? -pw : 0);
   function place(x, vite) { livre.classList.toggle("vite", !!vite); livre.style.transform = `translateX(${x}px)`; if (deux) { ombre.style.left = (x < 0 ? 52 : 4) + "%"; ombre.style.right = (x > 0 ? 52 : 4) + "%"; pli.style.opacity = x ? 0 : 1; } }
@@ -90,10 +96,10 @@ window.Livre = function (hote, pages, o) {
   });
   cadre.addEventListener("pointermove", (e) => {
     const g = glisse; if (!g || e.pointerId !== g.id) return;
-    const dx = e.clientX - g.x0, now = performance.now(); g.vx = (e.clientX - g.lx) / Math.max(1, now - g.lt); g.lx = e.clientX; g.lt = now;
+    const dx = S * (e.clientX - g.x0), now = performance.now(); g.vx = S * (e.clientX - g.lx) / Math.max(1, now - g.lt); g.lx = e.clientX; g.lt = now;
     if (!g.mode) {
       if (Math.abs(dx) < 8) return;
-      const r = cadre.getBoundingClientRect(), x = g.x0 - r.left;
+      const r = cadre.getBoundingClientRect(), x = bordX(r, g.x0);
       if (deux) { const s = x >= pw ? 1 : -1; g.mode = s > 0 && tourne < n ? "av" : s < 0 && tourne > 0 ? "ar" : "rien"; }
       else if (dx < 0) g.mode = focus === "R" ? (tourne < n && F[tourne].aVerso ? "av" : "rien") : (tourne < n ? "glR" : "rien");
       else g.mode = focus === "L" ? (tourne > 0 ? "ar" : "rien") : (tourne > 0 ? "glL" : "rien");
@@ -107,8 +113,8 @@ window.Livre = function (hote, pages, o) {
   });
   const lache = (e) => {
     const g = glisse; if (!g || e.pointerId !== g.id) return; glisse = null;
-    if (!g.mode) { if (performance.now() - g.t0 < 500) { const r = cadre.getBoundingClientRect(), x = e.clientX - r.left; (x > r.width / 2 ? suivante : precedente)(); } return; }
-    const dx = e.clientX - g.x0, vite = Math.abs(g.vx) > .35;
+    if (!g.mode) { if (performance.now() - g.t0 < 500) { const r = cadre.getBoundingClientRect(), x = bordX(r, e.clientX); (x > r.width / 2 ? suivante : precedente)(); } return; }
+    const dx = S * (e.clientX - g.x0), vite = Math.abs(g.vx) > .35;
     if (g.mode === "rien") return repos(true);
     if (g.mode === "glR" || g.mode === "glL") { if (Math.abs(dx) > pw * .25 || vite) focus = g.mode === "glR" ? "R" : "L"; place(xRepos()); return change(info()); }
     const p = g.f.p, fini = g.mode === "av" ? (p > .3 || g.vx < -.35) && g.vx < .35 : (p < .7 || g.vx > .35) && g.vx > -.35;
@@ -117,7 +123,7 @@ window.Livre = function (hote, pages, o) {
   cadre.addEventListener("pointerup", lache); cadre.addEventListener("pointercancel", lache);
   repos();
   // la couverture se soulève un instant pour dire « tourne-moi »
-  setTimeout(() => { if (tourne || anim || glisse) return; const f = F[0]; const a = (to, done) => { const t0 = performance.now(), de = f.p; const st = (t) => { const k = Math.min(1, (t - t0) / 380); pose(f, de + (to - de) * k, 1); if (k < 1) anim = requestAnimationFrame(st); else { anim = null; done && done(); } }; anim = requestAnimationFrame(st); }; a(.07, () => a(0, () => repos())); }, 700);
+  setTimeout(() => { if (tourne || anim || glisse || o.depart) return; const f = F[0]; const a = (to, done) => { const t0 = performance.now(), de = f.p; const st = (t) => { const k = Math.min(1, (t - t0) / 380); pose(f, de + (to - de) * k, 1); if (k < 1) anim = requestAnimationFrame(st); else { anim = null; done && done(); } }; anim = requestAnimationFrame(st); }; a(.07, () => a(0, () => repos())); }, 700);
   return { suivante, precedente, set onchange(fn) { change = fn; fn(info()); }, detruire() { cancelAnimationFrame(anim); hote.innerHTML = ""; } };
 };
 </script>
