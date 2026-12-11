@@ -721,10 +721,8 @@ button.ki-ptprev{display:block;padding:0;background:none;border:0;cursor:pointer
 .ki-aff .gen{display:flex;flex-direction:column;transform:none!important;font-size:3.2cqw!important;line-height:1.35!important;bottom:4.5%}
 .ki-aff .gen i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ki-aff .gen i.avec{font-size:.85em;opacity:.85}
-.ki-aff:not(.petit):not(.m-haut) .ti{bottom:calc(4.5% + 14cqw)}
 .ki-aff.m-bandeau .ki-ombre{background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 30%,transparent 62%,rgba(0,0,0,.9))}
 .ki-aff:not(.m-cadre) .gen{text-shadow:0 1px 3px rgba(0,0,0,.75)}
-.ki-aff.m-minimal:not(.petit) .ti{bottom:calc(4.5% + 16cqw)}
 .ki-aff .ti{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* la page de scénario des choix de départ */
 .ki-opage{display:block;width:96px;margin:0 auto}
@@ -795,6 +793,18 @@ button.ki-ptprev{display:block;padding:0;background:none;border:0;cursor:pointer
 #p11 .ki-catchips button{background:color-mix(in srgb,var(--c) 14%,transparent)}
 @media (max-width:560px){.ki-doc p.sp{margin-left:calc(var(--in) * 1.3);margin-right:calc(var(--in) * .5)}.ki-doc p.sd{margin-left:calc(var(--in) * .9);margin-right:calc(var(--in) * .4)}.ki-doc p.sc{margin-left:calc(var(--in) * 1.9)}}
 #p11 :is(.ki-tuile.nouv .p,.ki-drop,.ki-th.ajout i,.ki-plusplan,.ki-affc.nouv .plus,.ki-atc .ico,.ki-fdep .tg.plus,.ki-castph .ph,.ki-jour.libre){border:0!important;background-color:rgba(59,125,221,.09)}
+/* le titre et le générique empilés dans un même bloc en bas : ils ne peuvent plus se chevaucher */
+.ki-aff .ki-bloc{position:absolute;left:6%;right:6%;bottom:4.5%;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2.6cqw;text-align:center}
+.ki-aff .ki-bloc .ti,.ki-aff .ki-bloc .gen{position:static!important;left:auto;right:auto;bottom:auto;width:100%;margin:0}
+.ki-aff .ki-bloc .gen{align-items:center}
+.ki-aff.petit .ki-bloc{gap:2cqw}
+.ki-aff.m-bandeau .ki-bloc{left:0;right:0}
+.ki-aff.m-bandeau .ki-bloc .ti{width:auto;align-self:stretch}
+.ki-aff.m-bandeau .ki-bloc .gen{padding:0 7%;box-sizing:border-box}
+.ki-aff.m-cadre .ki-bloc{bottom:4%}
+.ki-aff.m-minimal .ki-bloc{gap:3.5cqw}
+.ki-aff.m-haut .ki-bloc{bottom:4.5%}
+.ki-aff.m-cadre .acc{color:#f4efe6;text-shadow:0 1px 6px rgba(0,0,0,.8);left:10%;right:10%;top:8%}
 </style>
 
 <div class="ki-top"><button type="button" class="ki-b" id="ki-ret">‹ PROTOTYPES</button><span class="ki-t">P11 · KITANO<button type="button" id="ki-nom" aria-label="Réglages du film">Mes films</button></span></div>
@@ -971,8 +981,9 @@ function affiche(f, o = {}) {
   const acc = f.affAcc === false || mod === "minimal" ? "" : f.syn && f.syn.logline ? f.syn.logline : "", type = TYPES[f.type] ? TYPES[f.type].l.toUpperCase() : "";
   const avec = f.cast && f.cast.some((c) => c.nom) ? ` · AVEC ${esc(f.cast.filter((c) => c.nom).slice(0, 3).map((c) => c.nom.toUpperCase()).join(", "))}` : "";
   const generique = o.petit && !f.auteur ? "" : `<span class="gen"><i>${f.auteur ? `UN FILM DE ${esc(f.auteur.toUpperCase())}` : "&nbsp;"}</i>${!o.petit && avec ? `<i class="avec">${avec.replace(/^ · /, "")}</i>` : ""}<i>${type}</i></span>`;
+  const titreA = `<b class="ti" style="${f.policeAff ? `font-family:'${f.policeAff}'` : ""}">${esc(f.titre || "Sans titre")}</b>`;
   const fond = f.affiche ? `<img class="fond" src="${I(f.affiche)}" alt="" draggable="false" style="object-position:${P.x}% ${P.y}%;transform:scale(${P.z});transform-origin:${P.x}% ${P.y}%"><i class="ki-ombre"></i>` : `<i class="fond"></i><i class="grain"></i>`;
-  return `<div class="ki-aff ${f.affiche ? "img" : "typo"} m-${mod} t-${tex} ${o.petit ? "petit" : ""} ${f.affTitre === false ? "sans-ti" : ""}" style="--t:${t}"><span class="cadre">${fond}</span>${acc && !o.petit ? `<span class="acc">${esc(acc.length > 90 ? acc.slice(0, 88) + "…" : acc)}</span>` : ""}<b class="ti" style="${f.policeAff ? `font-family:'${f.policeAff}'` : ""}">${esc(f.titre || "Sans titre")}</b>${generique}<i class="tex"></i></div>`;
+  return `<div class="ki-aff ${f.affiche ? "img" : "typo"} m-${mod} t-${tex} ${o.petit ? "petit" : ""} ${f.affTitre === false ? "sans-ti" : ""}" style="--t:${t}"><span class="cadre">${fond}</span>${acc && !o.petit ? `<span class="acc">${esc(acc.length > 90 ? acc.slice(0, 88) + "…" : acc)}</span>` : ""}${mod === "haut" ? `${titreA}<span class="ki-bloc">${generique}</span>` : `<span class="ki-bloc">${titreA}${generique}</span>`}<i class="tex"></i></div>`;
 }
 // ===================== l'atelier de l'affiche : l'affiche en grand, et des choix qu'on voit =====================
 let ATL = null;
