@@ -15,7 +15,8 @@ import { resolveVideoEmbed } from "@/lib/video";
 import StationCinema, { canStationPlay } from "@/components/StationCinema";
 import JournalOverlay from "@/components/journal/JournalOverlay";
 // l'éditeur d'œuvre (admin) ne se charge qu'à l'ouverture
-const EditorDialog = lazy(() => import("@/components/EditorDialog"));
+const OeuvreFiche = lazy(() => import("@/components/OeuvreFiche"));
+import { versManuscrit } from "@/lib/versAtelier";
 import MovixSelector from "@/components/MovixSelector";
 import CommentsSection from "@/components/CommentsSection";
 import { FicheSupport } from "@/components/SupportersWall";
@@ -377,7 +378,7 @@ export default function Detail() {
         </div>
       )}
 
-      {editorOpen && <Suspense fallback={null}><EditorDialog open={editorOpen} onClose={() => { setEditorOpen(false); setPvw(null); }} initial={item} categories={cats} onSaved={refetch} cover={hasImg ? posterSrc : null} onPeek={nexus ? setPvw : undefined} section={editorSec} /></Suspense>}
+      {editorOpen && item && <Suspense fallback={null}><OeuvreFiche key={item.id} initial={item} categories={cats} sec={editorSec || undefined} onClose={() => { setEditorOpen(false); setPvw(null); }} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
   </>);
 
   // Expérience Nexus : l'œuvre devient un monde en plein écran, avec ses écrans imbriqués
@@ -416,7 +417,7 @@ export default function Detail() {
           fav={isFavorite(item.id)} onFav={() => { sfx("nav"); toggleFavorite(item.id); }}
           onAmbient={item.has_audio ? () => { sfx("nav"); playAmbient(item.id); } : null} ambientOn={thisPlaying}
           onAmbientSetup={() => { setEditorSec("sound"); setEditorOpen(true); }}
-          isAdmin={isAdmin} onEdit={() => { sfx("select"); setEditorSec("id"); setEditorOpen(true); }}
+          isAdmin={isAdmin} onEdit={() => { sfx("select"); setEditorSec(""); setEditorOpen(true); }}
           onExit={(n = 1) => { stopAmbient(); if (window.history.length > n) nav(-n); else nav("/"); }} onHome={() => { stopAmbient(); nav("/"); }} sfx={sfx} toComments={toComments}
           onEditUnit={isAdmin ? (i) => setQuickEdit({ key: item.launch_type === "episodes" ? "episodes" : "chapters", i }) : undefined}
           onDeleteUnit={isAdmin ? async (i) => { try { await deleteUnit(item.id, item.launch_type === "episodes" ? "episodes" : "chapters", i); toast.success("Supprimé"); refetch(); } catch (_) { toast.error("Suppression impossible"); } } : undefined} />
@@ -448,7 +449,7 @@ export default function Detail() {
             <ShareMenu item={item} cardRef={cardRef} testid="detail-share-icon" />
             {isAdmin && (
               <>
-                <button data-testid="detail-edit" onClick={() => setEditorOpen(true)} className="p-2.5 border" style={btn}><IoCreateOutline size={18} /></button>
+                <button data-testid="detail-edit" onClick={() => { setEditorSec(""); setEditorOpen(true); }} className="p-2.5 border" style={btn}><IoCreateOutline size={18} /></button>
                 <button data-testid="detail-atelier" onClick={() => openInAtelier(nav, item.id)} className="p-2.5 border" style={btn} title="Ouvrir son œuvre dans l'atelier" aria-label="Ouvrir dans l'atelier"><span style={{ display: "inline-block", width: 18, lineHeight: "18px", fontSize: 15 }}>工</span></button>
                 <button data-testid="detail-delete" onClick={doDelete} className="p-2.5 border" style={{ ...btn, color: "var(--brand)" }}><IoTrashOutline size={18} /></button>
               </>

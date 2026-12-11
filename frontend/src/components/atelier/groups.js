@@ -35,7 +35,7 @@ export const PAGES = {
   salon: { label: "YouTube", tab: "YouTube", sub: "VIDÉOS, PLAYLISTS, SITES", ic: "at-salon", Icon: IoLogoYoutube, kj: "画" , module: "yt" },
   arcade: { label: "Arcade", sub: "MA LUDOTHÈQUE", ic: "at-arcade", Icon: IoGameControllerOutline, kj: "遊" , module: "emu" },
   alexandrie: { label: "Alexandrie", sub: "MA BIBLIOTHÈQUE", ic: "at-alexandrie", Icon: IoBookOutline, kj: "書", subs: ROOMS.map((r) => [r.key, r.label]) , module: "alex" },
-  manuscrit: { label: "Manuscrit", sub: "ÉCRIRE UN ROMAN", ic: "at-manuscrit", Icon: IoCreateOutline, kj: "稿", module: "pen" },
+  manuscrit: { label: "Manuscrit", sub: "ROMAN · FEUILLETON · SCÉNARIO", ic: "at-manuscrit", Icon: IoCreateOutline, kj: "稿" },
   carnet: { label: "Carnets", sub: "DESSINER · ÉCRIRE · PUBLIER", ic: "c-dessiner", Icon: IoBrushOutline, kj: "帳", module: "carnet" },
   comptes: { label: "Comptes", sub: "URSSAF · ÉCHÉANCES · ENCAISSEMENTS", ic: "menu", Icon: IoWalletOutline, kj: "算", module: "comptes" },
   simulateur: { label: "Simulateur", sub: "BOUGE UN CURSEUR", ic: "c-selection", Icon: IoCalculatorOutline, kj: "試", module: "simu" },

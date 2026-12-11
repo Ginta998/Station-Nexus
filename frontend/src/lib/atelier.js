@@ -225,13 +225,16 @@ export function useAtelier() {
   const up = (list, doc) => (list.some((x) => x.id === doc.id) ? list.map((x) => (x.id === doc.id ? doc : x)) : [doc, ...list]);
   // les scènes d'un manuscrit vivent dans le Manuscrit : le Drive montre le manuscrit comme un seul objet
   const all = data?.items; const items = useMemo(() => (all || []).filter((i) => !(i.kind === "scene" && i.fields?.ms)), [all]);
+  // le Manuscrit est de base : tout ce qui s'écrit y vit, il est installé pour tous
+  const config = useMemo(() => { const c = data?.config || {}; const m = c.modules || []; return m.includes("pen") ? c : { ...c, modules: [...m, "pen"] }; }, [data?.config]);
 
   return {
     data,
     universes: data?.universes || [],
     items, allItems: all || [],
     tasks: data?.tasks || [],
-    config: data?.config || {},
+    // le Manuscrit est de base : tout ce qui s'écrit y vit, il est installé pour tous
+    config,
     async saveUniverse(u) {
       const doc = u.id ? await atelierApi.updateUniverse(u.id, pick(u, UNIVERSE_FIELDS)) : await atelierApi.createUniverse(pick({ creation_ids: [], order: (data?.universes || []).length, ...u }, UNIVERSE_FIELDS));
       patch((d) => ({ ...d, universes: up(d.universes, doc) }));

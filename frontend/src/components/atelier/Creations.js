@@ -1,5 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoArrowBack, IoCloudUploadOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoSearch } from "react-icons/io5";
@@ -7,9 +6,10 @@ import { listCreations, listCategories, getCreation, createCreation, posterUrl, 
 import { isOeuvre, isFolder, imgSrc } from "@/lib/atelier";
 import { oeuvreFromCreation } from "@/components/atelier/StationLink";
 import { CoverDialog } from "@/components/atelier/AlexCore";
+import { creerManuscrit, manuscritDe, manuscritDepuisStation, estTexte } from "@/lib/oeuvreManuscrit";
+import OeuvreFiche from "@/components/OeuvreFiche";
 import "@/components/atelier/creations.css";
 
-const EditorDialog = lazy(() => import("@/components/EditorDialog"));
 
 /*
   L'Atelier crée, la Station publie.
@@ -26,7 +26,7 @@ export const TYPES = [
   { k: "livre", l: "Livre", s: "Un roman, un récit, des nouvelles", launch: "chapters", cat: /livre|roman/i, fmt: "livre", outil: "Manuscrit", texte: true },
   { k: "feuilleton", l: "Feuilleton", s: "Un chapitre de plus, de temps en temps", launch: "chapters", cat: /livre|roman|feuill/i, fmt: "livre", outil: "Manuscrit", texte: true },
   { k: "bd", l: "Manga · BD · Webtoon", s: "Des planches, en chapitres", launch: "chapters", cat: /manga|bd|livre/i, fmt: "bd", outil: "Emaki", planches: true },
-  { k: "scenario", l: "Scénario", s: "Un scénario à lire", launch: "reader", cat: /film|cin|livre/i, fmt: "film", outil: "Kitano", texte: true },
+  { k: "scenario", l: "Scénario", s: "Un scénario à lire", launch: "chapters", label: "Scénario", cat: /film|cin|livre/i, fmt: "film", outil: "Kitano", texte: true },
   { k: "album", l: "Album", s: "Des titres à écouter", launch: "album", cat: /musique|album|son/i, fmt: "autre", outil: "Album" },
   { k: "autre", l: "Une fiche", s: "Présenter un projet, un lien, une annonce", launch: "info", cat: /venir|dojo/i, fmt: "autre", outil: "" },
 ];
@@ -35,7 +35,7 @@ const typeOf = (c) => {
   if (c.launch_type === "film" || c.launch_type === "link") return TYPES[0];
   if (c.launch_type === "episodes") return TYPES[1];
   if (c.launch_type === "album") return TYPES[6];
-  if (c.launch_type === "chapters") return c.sens_lecture ? TYPES[4] : TYPES[2];
+  if (c.launch_type === "chapters") return c.sens_lecture ? TYPES[4] : /sc[ée]nario/i.test(c.unit_label || "") ? TYPES[5] : TYPES[2];
   if (c.launch_type === "reader") return TYPES[5];
   return TYPES[7];
 };
@@ -65,6 +65,8 @@ export function Rapatriement({ at, go }) {
         // une œuvre du même nom, déjà dans l'Atelier mais pas reliée : on la relie au lieu d'en faire une seconde
         const meme = at.items.find((i) => isOeuvre(i) && !i.fields?.creation_id && (i.title || "").trim().toLowerCase() === (c.title || "").trim().toLowerCase());
         try { if (meme) await at.saveItem({ ...meme, image: meme.image || posterUrl(c.id, c.updated_at), fields: { ...meme.fields, creation_id: c.id } }); else await oeuvreFromCreation(at, c, u?.id || null, true); } catch (_) { /* elle restera à ramener */ }
+        // une œuvre écrite : ses chapitres deviennent son manuscrit, déjà reliés à ce qui est en ligne
+        try { if (estTexte(c) && (c.chapters_count || (c.chapters || []).length) && !manuscritDe(at.allItems || at.items, c.id)) await manuscritDepuisStation(at, c, u?.id || null); } catch (_) { /* on pourra le faire depuis sa page */ }
         setFait((f) => ({ ...f, [c.id]: true }));
         await new Promise((r) => setTimeout(r, 260));
       }
@@ -77,7 +79,7 @@ export function Rapatriement({ at, go }) {
       <div className="ow-rap">
         <p className="at-eyebrow mono">// RAPATRIEMENT</p>
         <h1>On ramène tes créations dans l'Atelier</h1>
-        <p className="ow-dit">Tout ce que tu avais fait dans la Station arrive ici : les épisodes, les chapitres, les liens. Tes visiteurs ne voient aucune différence, les adresses ne changent pas. Désormais, tu crées ici, et tu publies sur ta Station.</p>
+        <p className="ow-dit">Tout ce que tu avais fait dans la Station arrive ici : les épisodes, les liens, et tes chapitres deviennent des manuscrits. Tes visiteurs ne voient aucune différence, les adresses ne changent pas. Désormais, tu crées ici, et tu publies sur ta Station.</p>
         {!liste ? <p className="ow-dit">Je regarde ce qu'il y a sur ta Station…</p> : liste.length === 0 ? <p className="ow-dit">Tout est déjà dans l'Atelier.</p> : (
           <ol className="ow-rl">
             {liste.map((c) => (
@@ -99,7 +101,7 @@ export function Rapatriement({ at, go }) {
 // ---------------------------------------------------------------- mes créations : « Nouvelle création » en haut
 export function CreationsHome({ at, go, rap, ouvre, sec }) {
   const { creations, manque, pret } = useRapatriement(at);
-  const [ouvrir, editeur] = useOuvrirOeuvre(at);
+  const [ouvrir, editeur] = useOuvrirOeuvre(at, go);
   const fait = useRef("");
   useEffect(() => { if (ouvre && fait.current !== ouvre && at.items.length) { fait.current = ouvre; ouvrir(at.items.find((i) => i.id === ouvre), sec); } }, [ouvre, at.items.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const [filtre, setFiltre] = useState("tout");
@@ -143,14 +145,14 @@ export function NouvelleCreation({ at, go }) {
   const file = useRef(null);
   const set = (k, v) => setW((w) => ({ ...w, [k]: v }));
   const ty = TYPES.find((t) => t.k === W.type);
-  const pen = (at.config?.modules || []).includes("pen");
   const docs = at.items.filter((i) => i.kind === "document" && !isOeuvre(i) && !isFolder(i) && !i.fields?.alexandrie && !i.fields?.oeuvre_id).slice(0, 30);
   const starts = !ty ? [] : [
-    ["vide", <IoCreateOutline />, "Commencer vide", "L'œuvre s'ouvre sur sa page : tu ajoutes ce que tu veux, quand tu veux."],
-    ...(ty.texte && pen && ty.k !== "scenario" ? [["manuscrit", <IoDocumentTextOutline />, "Écrire dans le Manuscrit", "Le Manuscrit s'ouvre ; tes chapitres partiront vers l'œuvre."]] : []),
+    ...(ty.texte ? [["manuscrit", <IoDocumentTextOutline />, ty.k === "scenario" ? "Écrire le scénario" : "Écrire le premier chapitre", "Le Manuscrit s'ouvre, déjà lié à l'œuvre. Tu publies chapitre par chapitre."]]
+      : [["vide", <IoCreateOutline />, "Commencer vide", "L'œuvre s'ouvre sur sa page : tu ajoutes ce que tu veux, quand tu veux."]]),
     ...(ty.liens ? [["liens", <IoLinkOutline />, ty.k === "film" ? "Avec le lien du film" : "Avec les liens des épisodes", "YouTube, Vimeo, Dailymotion : un lien par ligne."]] : []),
-    ...(ty.texte || ty.planches ? [["drive", <IoFolderOutline />, "Depuis ton Drive", "Des documents que tu as déjà écrits rejoignent l'œuvre."]] : []),
+    ...(ty.planches ? [["drive", <IoFolderOutline />, "Depuis ton Drive", "Des documents que tu as déjà écrits rejoignent l'œuvre."]] : []),
   ];
+  useEffect(() => { if (e === 1 && starts.length === 1 && W.start !== starts[0][0]) set("start", starts[0][0]); }, [e, W.type]); // eslint-disable-line react-hooks/exhaustive-deps
   const peut = e === 0 ? !!ty : e === 1 ? !!W.start && (W.start !== "liens" || !!W.liens.trim()) && (W.start !== "drive" || W.docs.length > 0) : e === 2 ? !!W.univers && (W.univers !== "+" || !!W.nouvU.trim()) : !!W.titre.trim();
   const envoie = async (f) => { if (!f) return; try { set("poster", (await uploadJournalImage(f)).url); } catch (_) { toast.error("Image refusée"); } };
 
@@ -162,7 +164,7 @@ export function NouvelleCreation({ at, go }) {
       else if (W.univers !== "-") u = at.universes.find((x) => x.id === W.univers) || null;
       const cat = (cats.find((c) => ty.cat.test(c.key) || ty.cat.test(c.label || "")) || cats[0] || { key: "livres" }).key;
       const liens = W.liens.split(/\s+/).map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
-      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", poster: W.poster || "", univers: u?.name || "", brouillon: true,
+      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || "", poster: W.poster || "", univers: u?.name || "", brouillon: true,
         sens_lecture: ty.planches ? "rtl" : "", episodes: ty.k === "serie" ? liens.map((url, i) => ({ title: `Épisode ${i + 1}`, description: "", url, image: "" })) : [],
         film_url: ty.k === "film" ? liens[0] || "" : "", chapters: [], tracks: [] };
       const c = await createCreation(p);
@@ -171,7 +173,10 @@ export function NouvelleCreation({ at, go }) {
       for (const id of W.docs) { const d = at.items.find((x) => x.id === id); if (d) await at.saveItem({ ...d, universe_id: d.universe_id || u?.id || null, fields: { ...d.fields, oeuvre_id: o.id } }); }
       qc.invalidateQueries({ queryKey: ["creations"] });
       toast.success(`« ${p.title} » est dans ton Atelier`);
-      if (W.start === "manuscrit") go({ name: "manuscrit" }); else go({ name: "creations", ouvre: o.id, sec: "content" });
+      if (ty.texte) { // une œuvre écrite naît avec son manuscrit, déjà lié : on écrit tout de suite
+        const m = await creerManuscrit(at, { title: p.title, universe_id: u?.id || null, kind: ty.k === "scenario" ? "scenario" : "livre", creation_id: c.id });
+        go({ name: "manuscrit", id: m.id });
+      } else go({ name: "creations", ouvre: o.id });
     } catch (_) { toast.error("Création impossible"); setBusy(false); }
   };
 
@@ -222,7 +227,7 @@ export function NouvelleCreation({ at, go }) {
 }
 
 // ---------------------------------------------------------------- ouvrir une œuvre : le même éditeur que sur la Station, en plein écran
-export function useOuvrirOeuvre(at) {
+export function useOuvrirOeuvre(at, go) {
   const qc = useQueryClient();
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const [ed, setEd] = useState(null); // { c, sec }
@@ -237,10 +242,10 @@ export function useOuvrirOeuvre(at) {
         const n = await createCreation({ title: o.title || "Sans titre", tagline: o.fields?.desc || "", category: cat, launch_type: t.launch, poster: o.image || "", univers: u?.name || "", brouillon: true, chapters: [], episodes: [], tracks: [] });
         await at.saveItem({ ...o, fields: { ...o.fields, creation_id: n.id } }); cid = n.id;
       }
-      setEd({ c: await getCreation(cid), sec: sec || "content" });
+      setEd({ c: await getCreation(cid), sec });
     } catch (_) { toast.error("Impossible d'ouvrir cette œuvre"); }
   };
   // en plein écran, au-dessus de tout l'Atelier (hors de la page, qui bouge)
-  const editeur = ed && createPortal(<Suspense fallback={null}><EditorDialog open initial={ed.c} section={ed.sec} categories={cats} onClose={() => setEd(null)} onSaved={() => { qc.invalidateQueries({ queryKey: ["creations"] }); }} /></Suspense>, document.body);
+  const editeur = ed && <OeuvreFiche key={ed.c.id} initial={ed.c} sec={ed.sec} categories={cats} at={at} onClose={() => setEd(null)} onSaved={() => qc.invalidateQueries({ queryKey: ["creations"] })} onManuscrit={(id) => { setEd(null); go?.({ name: "manuscrit", id }); }} />;
   return [ouvrir, editeur];
 }

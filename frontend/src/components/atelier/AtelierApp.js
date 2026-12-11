@@ -103,11 +103,11 @@ export default function AtelierApp({ onLeave }) {
   const atPack = useAtelierIconPack();
   // une page demandée depuis ailleurs (ex. Sayuri, dans les Paramètres : « ta page Sécurité »)
   const [view, setView] = useState(() => { if (window.__NX_ESSAI && ESSAI_PAGES[window.__NX_ESSAI]) return { name: ESSAI_PAGES[window.__NX_ESSAI] };
-    try { const v = sessionStorage.getItem("nx-at-view"); if (v) return { name: v }; } catch (_) { /* rien */ } return { name: "home" }; });
+    try { const v = sessionStorage.getItem("nx-at-view"); const ms = sessionStorage.getItem("nx-at-ms"); if (v) return ms && v === "manuscrit" ? { name: v, id: ms } : { name: v }; } catch (_) { /* rien */ } return { name: "home" }; });
   // un artefact mis en maintenance (ou indisponible) par l'admin, dans le Nexus Shop : sa page montre Rei et le mot de l'admin, rien d'autre
   const etatsArt = useEtatArtefacts(); const pauseP = (PAGES[view.name]?.module && etatsArt[PAGES[view.name].module]) || null; const vn = pauseP ? "@pause" : view.name;
   // la vue demandée (et le module en essai) restent lisibles le temps de l'entrée : l'Atelier peut se monter deux fois
-  useEffect(() => { const t = setTimeout(() => { try { sessionStorage.removeItem("nx-at-view"); sessionStorage.removeItem("nx-at-essai"); } catch (_) { /* rien */ } }, 6000); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => { try { sessionStorage.removeItem("nx-at-view"); sessionStorage.removeItem("nx-at-essai"); sessionStorage.removeItem("nx-at-ms"); } catch (_) { /* rien */ } }, 6000); return () => clearTimeout(t); }, []);
   const [editing, setEditing] = useState(null);
   // une piste ouverte depuis la tour › Vision : l'éditeur s'ouvre dès que les fiches sont là
   useEffect(() => { let id = null; try { id = sessionStorage.getItem("nx-at-edit"); } catch (_) { /* rien */ }
@@ -159,7 +159,7 @@ export default function AtelierApp({ onLeave }) {
     window.addEventListener("popstate", on); return () => window.removeEventListener("popstate", on);
   }, []);
   const open = (id, kind) => { sfx("select"); setPalette(false); const x = at.items.find((i) => i.id === id);
-    if (x?.fields?.manuscrit && (at.config?.modules || []).includes("pen")) return go({ name: "manuscrit", id }); // un manuscrit s'ouvre dans le Manuscrit, avec ses pages et ses versions
+    if (x?.fields?.manuscrit) return go({ name: "manuscrit", id }); // un manuscrit s'ouvre dans le Manuscrit, avec ses pages et ses versions
     if ((kind || x?.kind) === "file") setViewing(id); else setEditing(id); };
   const inbox = at.items.filter((i) => !i.universe_id && !i.fields?.template && !i.fields?.alexandrie && !i.fields?.vision);
   const pinned = at.universes.filter((u) => u.pinned);
@@ -282,7 +282,7 @@ export default function AtelierApp({ onLeave }) {
           {vn === "newsletter" && <NewsletterView />}
           {vn === "stats" && <StatsView />}
           {vn === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
-          {vn === "manuscrit" && (at.config?.modules || []).includes("pen") && <ManuscritView at={at} radio={radio} startId={view.id || null} startCh={view.ch || null} />}
+          {vn === "manuscrit" && <ManuscritView at={at} radio={radio} startId={view.id || null} startCh={view.ch || null} />}
           {vn === "carnet" && ((at.config?.modules || []).includes("carnet") || essaiModule === "carnet") && <CarnetView />}
           {vn === "publish" && <PublishView {...ctx} />}
           {vn === "network" && <NetworkView {...ctx} />}

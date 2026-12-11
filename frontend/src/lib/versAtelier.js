@@ -8,3 +8,5 @@ export const versAtelier = (nav, { cid = "", sec = "", nouvelle = false } = {}) 
 };
 // une création en brouillon vit dans l'Atelier : la Station ne la montre pas (même à l'admin)
 export const sansBrouillon = (l) => (l || []).filter((x) => !x.brouillon);
+// depuis la Station : ouvrir un manuscrit dans l'Atelier
+export const versManuscrit = (nav, msId) => { ss({ "nx-at-view": "manuscrit", ...(msId ? { "nx-at-ms": msId } : {}) }); nav("/atelier"); };

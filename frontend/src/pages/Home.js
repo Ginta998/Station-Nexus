@@ -14,7 +14,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useEntitlements } from "@/lib/useEntitlements";
 import TopBar from "@/components/TopBar";
 // l'éditeur d'œuvre (admin) ne se charge qu'à l'ouverture
-const EditorDialog = lazy(() => import("@/components/EditorDialog"));
+const OeuvreFiche = lazy(() => import("@/components/OeuvreFiche"));
+import { versManuscrit } from "@/lib/versAtelier";
 import StationSearch from "@/components/StationSearch";
 import JournalOverlay from "@/components/journal/JournalOverlay";
 import ProfileDialog from "@/components/ProfileDialog";
@@ -631,7 +632,7 @@ export default function Home() {
       </div>
 
       {noNexus && <ContextMenuHost />}
-      {editorOpen && <Suspense fallback={null}><EditorDialog open={editorOpen} onClose={() => setEditorOpen(false)} initial={editing} categories={cats} onSaved={refetch} section={editSec || undefined} /></Suspense>}
+      {editorOpen && editing && <Suspense fallback={null}><OeuvreFiche key={editing.id} initial={editing} categories={cats} sec={editSec || undefined} onClose={() => setEditorOpen(false)} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       {univOpen && createPortal(<UniversWindow name={univOpen} all={all} cats={cats} onClose={() => setUnivOpen("")} />, document.body)}
       {studioOpen && createPortal(<Suspense fallback={null}><ThemeStudio onClose={() => setStudioOpen(false)} /></Suspense>, document.body)}
