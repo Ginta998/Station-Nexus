@@ -1157,3 +1157,26 @@ html.ax-reading [data-ax-under] [data-sonner-toaster]{visibility:visible}
 .ax-cue-d .sx-eq{display:none}.ax-cue.on .ax-cue-d .sx-eq{display:inline-flex}.ax-cue.on .ax-cue-d svg{display:none}
 .ax-cue-t small em{font-style:normal}.ax-cue-t small .b{display:none}.ax-cue.on .ax-cue-t small .a{display:none}.ax-cue.on .ax-cue-t small .b{display:inline}
 .ax-cue-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* la musique réduite : un rond qui progresse autour de la pochette, jusqu'à la fin du morceau */
+.wr-mm{border:0;border-radius:999px;background:color-mix(in srgb,var(--lab-paper,#fff) 70%,transparent);box-shadow:0 4px 14px rgba(0,0,0,.14);padding:2px 4px 2px 2px}
+.wr-mm-art{position:relative;width:40px;height:40px;padding:0;border-radius:50%;background:none}
+.wr-mm-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.wr-mm-ring circle{fill:none;stroke-width:3}
+.wr-mm-ring .f{stroke:color-mix(in srgb,var(--lab-ink,#222) 14%,transparent)}
+.wr-mm-ring .p{stroke:var(--brand,#e2453a);stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.wr-mm-pic{position:absolute;inset:5px;border-radius:50%;background:#222 center/cover;display:grid;place-items:center;color:#fff;overflow:hidden}
+.wr-mm-pic .sx-eq{transform:scale(.7)}
+.wr-mm-b{border-radius:50%}
+/* la barre du lecteur, allégée : sur téléphone, l'essentiel (retour, musique, Aa, sommaire, marque-page) et le reste dans « … » */
+.ax-plus{display:contents}
+.ax-plus-b{display:none}
+@media (max-width:819px){
+  .ax-plus-b{display:inline-flex;font-size:18px;letter-spacing:.05em}
+  .ax-plus{display:none}
+  .ax-plus.open{position:fixed;z-index:60;right:max(10px,env(safe-area-inset-right));top:calc(58px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:230px;padding:6px;background:var(--lab-paper,#f6f1e6);color:var(--lab-ink,#222);box-shadow:0 18px 44px rgba(0,0,0,.28);border-radius:10px;animation:axPlus .18s ease both}
+  .ax-plus.open .ax-rb{width:100%;justify-content:flex-start;gap:10px;border:0;border-radius:6px;background:transparent;padding:10px 12px;height:auto}
+  .ax-plus.open .ax-rb span{display:inline!important}
+  .ax-plus.open .ax-rb-sq{width:100%}
+}
+@keyframes axPlus{from{opacity:0;transform:translateY(-6px)}}
+@media (max-width:819px){.ax-plus.open .ax-rb[title]:not(:has(> span))::after,.ax-plus.open .ax-rb-sq::after{content:attr(title);font:500 13px var(--lab-sans,system-ui);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}}

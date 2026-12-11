@@ -98,6 +98,10 @@ export function useRadio(at) {
     };
     window.addEventListener("message", on); return () => window.removeEventListener("message", on);
   }, []);
+  // une seule musique à la fois : si une autre radio (ou la musique de lecture) part, celle-ci se met en pause ; si celle-ci part, les autres se taisent
+  const uid = useRef(Math.random().toString(36).slice(2));
+  useEffect(() => { const f = (e) => { const c = live.current; if (e.detail !== uid.current && c.pl && c.info.state === 1) c.cmd("pauseVideo"); }; window.addEventListener("nx-une-musique", f); return () => window.removeEventListener("nx-une-musique", f); }, []);
+  useEffect(() => { if (info.state === 1) { try { window.dispatchEvent(new CustomEvent("nx-une-musique", { detail: uid.current })); } catch (_) { /* rien */ } } }, [info.state]);
   useEffect(() => {
     if (pl && !pl.cover && !pl.thumb && info.vid) at.saveConfig({ radio: list.map((x) => (x.id === pl.id ? { ...x, thumb: thumb(info.vid) } : x)) });
   }, [info.vid]); // eslint-disable-line

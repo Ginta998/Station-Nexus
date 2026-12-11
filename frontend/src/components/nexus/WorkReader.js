@@ -76,10 +76,16 @@ function MusicBar({ m, onMin }) {
     </div>
   );
 }
+// La musique réduite : sa pochette dans un rond qui se remplit jusqu'à la fin du morceau (on sait quand elle va s'arrêter)
 function MusicMini({ m, onOpen }) {
+  const R = 19, C = 2 * Math.PI * R; const p = m.d > 0 ? Math.min(1, Math.max(0, (m.t || 0) / m.d)) : 0;
+  const reste = m.d > 0 ? Math.max(0, m.d - (m.t || 0)) : 0;
   return (
     <span className="wr-mm" data-testid="reader-player-mini">
-      <button className="wr-mm-art" onClick={onOpen} aria-label="Afficher la barre de musique" style={m.art ? { backgroundImage: `url(${m.art})` } : undefined}>{m.playing ? <span className="sx-eq"><i /><i /><i /><i /></span> : !m.art && <IoMusicalNotes size={14} />}</button>
+      <button className="wr-mm-art" onClick={onOpen} aria-label={`Afficher la barre de musique${reste ? ` · encore ${fmtT(reste)}` : ""}`} title={reste ? `${m.title} · encore ${fmtT(reste)}` : m.title}>
+        <svg className="wr-mm-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r={R} className="f" /><circle cx="22" cy="22" r={R} className="p" style={{ strokeDasharray: C, strokeDashoffset: C * (1 - p) }} /></svg>
+        <span className="wr-mm-pic" style={m.art ? { backgroundImage: `url(${m.art})` } : undefined}>{m.playing ? <span className="sx-eq"><i /><i /><i /><i /></span> : !m.art && <IoMusicalNotes size={14} />}</span>
+      </button>
       <button className="wr-mm-b" onClick={m.toggle} aria-label={m.playing ? "Pause" : "Lecture"} data-testid="reader-player-mini-toggle">{m.playing ? <IoPause size={14} /> : <IoPlay size={14} />}</button>
     </span>
   );
@@ -116,7 +122,7 @@ export function useMusiqueLecture({ radio: ext = null, cover = null } = {}) {
   // quel repère joue (pour l'allumer dans la page)
   const cueOn = (u) => { if (!u) return false; const v = (String(u).match(YT) || [])[1]; if (v) return radio.pl?.id === "cue-" + v && !!radio.playing; return on && playingId === "cue:" + u; };
   return {
-    onCue, cueOn, playing: !!player?.playing, stopAll,
+    onCue, cueOn, playing: !!player?.playing, stopAll, reduire: () => setMin(true),
     engine: ext ? null : <RadioEngine radio={own} />,
     musicBar: player && !min ? <MusicBar m={player} onMin={() => setMin(true)} /> : null,
     musicMini: player && min ? <MusicMini m={player} onOpen={() => setMin(false)} /> : null,

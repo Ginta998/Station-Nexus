@@ -609,9 +609,7 @@
 .msx-cuel button{display:flex;align-items:center;gap:8px;padding:9px 4px;border:0;border-bottom:1px solid rgba(127,127,127,.18);background:none;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}
 /* la musique d'un repère, pendant qu'on écrit : la même barre que dans la lecture (on la réduit, on la coupe) */
 .msx-musique{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;width:min(640px,calc(100% - 24px));animation:msxMus .3s cubic-bezier(.2,.8,.2,1) both}
-.msx-musique .wr-mb{margin:0;background:color-mix(in srgb,#14110e 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.35)}
-.msx-musique.mini{width:auto;left:auto;right:max(14px,env(safe-area-inset-right));transform:none}
-.msx-musique.mini .wr-mm{background:color-mix(in srgb,#14110e 88%,transparent);color:#f3efe6;padding:4px}
+.msx-musique.mini{width:auto;left:auto;right:max(12px,env(safe-area-inset-right));bottom:auto;top:calc(64px + env(safe-area-inset-top));transform:none;animation:none}
 @keyframes msxMus{from{opacity:0;transform:translate(-50%,12px)}}
 @media (min-width:900px){.msx-musique{bottom:24px}}
 .msx-flow .sx-music-cue{cursor:pointer}
@@ -621,6 +619,4 @@
 .cx-r .msx-flow .sx-music-cue{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc,#7fd1ff) 45%,transparent),0 0 14px -6px var(--acc,#7fd1ff);background:rgba(255,255,255,.06)}
 .msx-flow .sx-music-cue{border:0!important;border-radius:2px!important;transform:none!important}
 .msx-flow .sx-music-cue:hover{box-shadow:inset 2px 0 0 var(--acc,#b8452f),0 4px 14px rgba(0,0,0,.12)}
-.msx-musique .wr-mb,.msx-musique .wr-mb b,.msx-musique .wr-mb small,.msx-musique .wr-mb-b{color:#f3efe6}
-.msx-musique .wr-mb-b{background:transparent;border:0}
-.msx-musique .wr-mb-b.main{background:var(--acc,#b8452f);color:#fff;border-radius:50%}
+.msx-musique .wr-mb{margin:0;box-shadow:0 14px 34px rgba(0,0,0,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}

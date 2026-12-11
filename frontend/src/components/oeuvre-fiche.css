@@ -1,7 +1,7 @@
 /* La page d'une œuvre, faite comme le Manuscrit. Préfixe of-. Pas de cadres : des aplats, de la lumière, l'affiche, le grain Nexus.
    Elle suit la Station : sombre par défaut, claire (of-clair) sur une Station claire. */
 .of{--of-bg:#0e0e11;--of-ink:#f1ebe0;--of-mute:rgba(241,235,224,.6);--of-card:rgba(241,235,224,.05);--of-card2:rgba(241,235,224,.09);--of-hair:rgba(241,235,224,.09);--of-paper:#f3ecdd;
-  position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--of-bg);color:var(--of-ink);font-family:"Manrope","Inter",system-ui,sans-serif;animation:ofIn .35s cubic-bezier(.2,.8,.2,1) both;isolation:isolate}
+  position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;background:var(--of-bg);color:var(--of-ink);font-family:"Manrope","Inter",system-ui,sans-serif;animation:ofIn .35s cubic-bezier(.2,.8,.2,1) both;isolation:isolate}
 .of.of-clair{--of-bg:#f3efe6;--of-ink:#1a1814;--of-mute:rgba(26,24,20,.6);--of-card:rgba(26,24,20,.045);--of-card2:rgba(26,24,20,.08);--of-hair:rgba(26,24,20,.1);--of-paper:#fffaf0}
 @keyframes ofIn{from{opacity:0;transform:translateY(14px)}}
 /* la lumière de l'affiche et le quadrillage de l'atelier, derrière tout */

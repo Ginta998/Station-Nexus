@@ -201,6 +201,8 @@ export function AppProvider({ children }) {
   const mediaActiveRef = useRef(false); // synchronous guard: immersive media (cinema) owns the audio
 
   if (!cardAudio.current && typeof Audio !== "undefined") { cardAudio.current = new Audio(); cardAudio.current.loop = true; }
+  // une seule musique à la fois : quand la musique de lecture (ou d'une carte) part, toutes les radios YouTube se taisent
+  if (cardAudio.current && !cardAudio.current.__nxUne) { cardAudio.current.__nxUne = true; cardAudio.current.addEventListener("play", () => { try { window.dispatchEvent(new CustomEvent("nx-une-musique", { detail: "carte" })); } catch (_) { /* rien */ } }); }
   if (!appAudio.current && typeof Audio !== "undefined") { appAudio.current = new Audio(); appAudio.current.loop = true; window.__nxAppAudio = appAudio.current; } // (les Effaceurs peuvent la retourner pendant une incursion)
 
   useEffect(() => { localStorage.removeItem(LS.pin); }, []);

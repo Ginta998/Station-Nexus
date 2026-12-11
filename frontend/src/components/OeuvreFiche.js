@@ -232,5 +232,6 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       {sub && <Suspense fallback={null}><EditorDialog key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
     </div>
   );
-  return createPortal(page, document.body);
+  // dans l'Atelier, la page vit dans sa racine : le Manuscrit et le lecteur (qui s'y ouvrent) passent bien par-dessus
+  return createPortal(page, (at && document.querySelector(".at-root")) || document.body);
 }

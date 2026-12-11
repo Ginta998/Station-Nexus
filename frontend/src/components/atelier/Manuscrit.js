@@ -539,7 +539,9 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   useEffect(() => {
     const fl = R.flow.current; if (!fl) return undefined;
     const f = (e) => { const c = e.target.closest?.(".sx-music-cue"); if (!c || !fl.contains(c) || !musR.current) return; e.preventDefault(); musR.current.onCue(c.getAttribute("data-track") || "", c.getAttribute("data-title") || "Musique"); };
-    fl.addEventListener("click", f); return () => fl.removeEventListener("click", f);
+    // on se met à écrire : la barre se réduit (le clavier prend la place), le rond reste en haut
+    const foc = () => musR.current?.reduire?.();
+    fl.addEventListener("click", f); fl.addEventListener("focusin", foc); return () => { fl.removeEventListener("click", f); fl.removeEventListener("focusin", foc); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { (R.flow.current?.querySelectorAll(".sx-music-cue") || []).forEach((c) => c.classList.toggle("on", !!musique?.cueOn?.(c.getAttribute("data-track") || ""))); });
 
@@ -799,7 +801,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
           {scr && panel === "texte" && <ScriptText SC={SC} saveSc={(o) => saveMs({ script: { ...SC, ...o } })} zoom={ui.zoom || 1} setZoom={(z) => setU("zoom", z)} mode={mode} setMode={(m) => { flush(); setU("mode", m); }} txt={txt} saveText={(o) => saveMs({ text: { ...txtR.current, ...o } })} sound={sound} setSound={(v) => { setSound(v); try { localStorage.setItem("nx-ms-son", v ? "1" : "0"); } catch (_) { /* rien */ } }} />}
           {scr && panel === "publier" && <ScriptExport ms={msR.current} SC={SC} flow={R.flow} flush={flush} />}
           {!scr && panel === "plan" && <PlanPanel checkCauses={checkCauses} ms={msR.current} chs={chs} ci={ci} counts={counts} scenes={store.scenes} read={read} flow={R.flow} goCh={goCh} W={W} addCh={addCh} saveMs={saveMs} store={store} flush={flush} onLoad={() => loadCh(ciR.current, 0)} close={() => setPanel(null)} />}
-          {panel === "papier" && <><button className="msx-pri msx-wide" style={{ marginTop: 0 }} onClick={() => setPicker("relier")} data-testid="ms-open-relier"><IoColorPaletteOutline size={16} /> L'atelier du livre : reliure, couverture, papier</button><PaperFields M={M} set={(o) => saveMs(o)} /></>}
+          {panel === "papier" && <>{!scr && <><Lab>LA FORME</Lab><div className="msx-chips" data-testid="ms-forme"><Chip on={M.jaq?.format !== "codex"} onClick={() => saveMs({ jaq: { ...(M.jaq || {}), format: "livre" } })}>Livre</Chip><Chip on={M.jaq?.format === "codex"} onClick={() => saveMs({ jaq: { ...(M.jaq || {}), format: "codex", codex: M.jaq?.codex || "lames" } })}>Codex · pages de verre</Chip></div></>}<button className="msx-pri msx-wide" style={{ marginTop: 10 }} onClick={() => setPicker("relier")} data-testid="ms-open-relier"><IoColorPaletteOutline size={16} /> L'atelier du livre : reliure, couverture, papier</button><PaperFields M={M} set={(o) => saveMs(o)} /></>}
           {!scr && panel === "texte" && <TextPanel PR={PR} fmtP={fmtP} setPt={(pt) => saveMs({ print: { ...PR, pt } })} zoom={ui.zoom || 1} setZoom={(z) => setU("zoom", z)} openPrint={() => setPicker("print")} txt={txt} mode={mode} setMode={(m) => { if (m === "livre") { flush(); setU("mode", m); } else openFocus(m); }} saveText={(o) => saveMs({ text: { ...txtR.current, ...o } })} sound={sound} setSound={(v) => { setSound(v); try { localStorage.setItem("nx-ms-son", v ? "1" : "0"); } catch (_) { /* rien */ } }} fixAll={() => fix(true)} read={read} />}
           {panel === "musique" && <MusicPanel radio={radio} />}
           {panel === "images" && <ImagesPanel flow={R.flow} pick={() => setPicker("img")} yt={insertYt} cue={insertCue} cid={M.creation_id || ""} reveal={(f) => W.current.reveal(f)} swap={(f) => setPicker({ swap: f })} remove={(f) => removeFig(f)} />}

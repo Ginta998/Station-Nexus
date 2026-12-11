@@ -56,7 +56,7 @@ export function cleanHtml(html) {
       const yt = c.getAttribute("data-yt") || ""; const ds = c.getAttribute("data-src") || ""; const al = /^(left|center|right|justify)$/.test(c.getAttribute("data-al") || "") ? c.getAttribute("data-al") : (c.getAttribute("style") || "").match(/text-align:\s*(left|center|right|justify)/)?.[1] || "";
       [...c.attributes].forEach((a) => c.removeAttribute(a.name));
       if (c.tagName === "A") { if (/^https?:\/\//i.test(href)) { c.setAttribute("href", href); c.setAttribute("target", "_blank"); c.setAttribute("rel", "noopener noreferrer"); if (/\bsx-yt\b/.test(cls)) c.className = "sx-yt"; } else c.replaceWith(...c.childNodes); }
-      if (cue) { if (/^(https?:\/\/|\/)/i.test(cue.t)) { c.className = "sx-music-cue"; c.setAttribute("contenteditable", "false"); c.setAttribute("data-track", cue.t); c.setAttribute("data-title", cue.n); c.textContent = cue.n; } else c.replaceWith(...c.childNodes); return; }
+      if (cue) { if (/^(https?:\/\/|\/)/i.test(cue.t) || /^[\w][\w\-./?=&%]*$/.test(cue.t)) { c.className = "sx-music-cue"; c.setAttribute("contenteditable", "false"); c.setAttribute("data-track", cue.t); c.setAttribute("data-title", cue.n); c.textContent = cue.n; } else c.replaceWith(...c.childNodes); return; }
       if (c.tagName === "P" && /\bms-sep\b/.test(cls)) c.className = "ms-sep";
       if (/^(P|H3|H4)$/.test(c.tagName) && al) c.setAttribute("style", `text-align:${al}` + (al === "justify" ? "" : ";text-indent:0"));
       if (c.tagName === "SPAN") { if (bg) { const m = doc.createElement("mark"); m.append(...c.childNodes); c.replaceWith(m); } else if (fs >= 8 && fs <= 96) c.setAttribute("style", `font-size:${Math.round(fs)}px`); else c.replaceWith(...c.childNodes); }
