@@ -693,6 +693,30 @@ button.ki-ptprev{display:block;padding:0;background:none;border:0;cursor:pointer
 .ki-catchips{display:flex;flex-wrap:wrap;gap:6px}.ki-catchips button{padding:7px 10px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:none;color:#f1ebe0;font:500 12.5px "Lexend",sans-serif;cursor:pointer}.ki-catchips button.on{background:var(--c);color:#111;border-color:var(--c);font-weight:600}
 .ki-ajel{display:flex;gap:8px;margin-top:10px}.ki-ajel .ki-in{flex:1}.ki-ajel .ki-go{padding:0 16px}
 .ki-drop .ki-scv .tt b{font:700 7.4cqw/1.25 "Courier New",Courier,monospace;letter-spacing:.05em;color:#141414}
+
+/* ---- casting : les visages ---- */
+.ki-pers .av.ph{background-size:cover;background-position:center;color:transparent}
+.ki-tetesp i.ph{background-size:cover;background-position:center 30%;border-color:#666}
+.ki-castph{display:flex;gap:14px;align-items:center;margin-bottom:6px}.ki-castph .ph{flex:0 0 92px;height:116px;background:#1b1a19 center/cover;border:1px dashed rgba(241,235,224,.35);color:rgba(241,235,224,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}.ki-castph .ph[style]{border-style:solid}.ki-castph .ph b{font:300 28px/1 "Lexend",sans-serif}.ki-castph .ph small{font:700 9px "JetBrains Mono",monospace;letter-spacing:.12em}
+/* ---- la barre du bas ---- */
+.ki-dock{overflow:visible}
+.ki-dock button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 8px;font:600 12px "Lexend",sans-serif!important;letter-spacing:0!important;color:rgba(241,235,224,.6);position:relative}
+.ki-dock button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.ki-dock button.on{color:#fff;background:linear-gradient(180deg,rgba(59,125,221,.16),transparent)}
+.ki-dock button sup{position:absolute;top:5px;left:calc(50% + 8px)}
+/* ---- le mouvement de caméra ---- */
+.ki-seg3{display:flex;border:1px solid rgba(241,235,224,.25)}.ki-seg3 button{flex:1;min-height:44px;background:none;border:0;border-right:1px solid rgba(241,235,224,.15);color:rgba(241,235,224,.75);font:500 14px "Lexend",sans-serif;cursor:pointer}.ki-seg3 button:last-child{border-right:0}.ki-seg3 button.on{background:#f1ebe0;color:#111;font-weight:600}.ki-seg3.petit button{min-height:36px;font-size:13px}
+.ki-mvph{padding:12px 14px;margin-bottom:10px;background:rgba(255,210,74,.08);border-left:3px solid #ffd24a;font:500 15px/1.45 "Lexend",sans-serif;color:#f1ebe0}
+.ki-mvs{display:flex;flex-direction:column;gap:10px}
+.ki-mv{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px;background:rgba(255,255,255,.025);border:1px solid rgba(241,235,224,.1)}
+.ki-mv .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffd24a;color:#111;font:700 13px "JetBrains Mono",monospace}
+.ki-mvk{margin:10px 0 6px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.5)}
+.ki-mvcad{display:flex;align-items:center;gap:8px}.ki-mvcad select{flex:1;min-width:0}.ki-mvcad span{color:#ffd24a;font-weight:700}
+.ki-vdd .mv,.ki-solsvg .mv{fill:none;stroke:#ffd24a;stroke-width:1.6;stroke-dasharray:3 2}
+.ki-vdd .mvt{font:700 8px "JetBrains Mono",monospace;fill:#ffd24a}
+
+/* le grain Nexus */
+#p11::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px}
 </style>
 
 <div class="ki-top"><button type="button" class="ki-b" id="ki-ret">‹ PROTOTYPES</button><span class="ki-t">P11 · KITANO<button type="button" id="ki-nom" aria-label="Réglages du film">Mes films</button></span></div>
@@ -752,6 +776,12 @@ const CADRES = [["TGP", "Très gros plan"], ["GP", "Gros plan"], ["PR", "Plan ra
 const AXES = ["Neutre", "Champ", "Contre-champ", "Amorce", "POV", "Insert", "Raccord dans l'axe"];
 const ANGLES = ["Plongée", "À hauteur", "Contre-plongée"];
 const MVTS = ["Fixe", "Panoramique", "Travelling", "Épaule", "Zoom"];
+// un mouvement = une suite d'étapes : son type, son sens, sa vitesse, le cadre au départ et à l'arrivée
+const MV_T = [["fixe", "Fixe", []], ["pano", "Panoramique", ["gauche", "droite", "haut", "bas"]], ["trav", "Travelling", ["avant", "arrière", "latéral gauche", "latéral droit", "circulaire"]], ["grue", "Grue", ["montée", "descente"]], ["steadi", "Steadicam", ["suit", "précède", "tourne autour"]], ["epaule", "Caméra épaule", ["suit", "précède", "libre"]], ["zoom", "Zoom", ["avant", "arrière"]], ["dolly", "Travelling compensé", ["avant", "arrière"]], ["drone", "Drone", ["monte", "descend", "avance", "recule", "survole"]]];
+const MV_V = [["lent", "Lent"], ["normal", "Normal"], ["rapide", "Rapide"]];
+const mvDef = (p) => { if (!p.mvts) { const k = { Panoramique: "pano", Travelling: "trav", Épaule: "epaule", Zoom: "zoom" }[p.mvt] || "fixe"; p.mvts = [{ t: k, d: (MV_T.find((x) => x[0] === k)[2] || [""])[0] || "", v: "normal", de: "", a: "" }]; } return p.mvts; };
+const phraseMv = (p) => mvDef(p).map((m, i) => { const T = MV_T.find((x) => x[0] === m.t); if (m.t === "fixe") return i ? "puis fixe" : "Plan fixe"; return `${i ? "puis " : ""}${i ? T[1].toLowerCase() : T[1]}${m.d ? " " + m.d : ""}${m.v !== "normal" ? " " + m.v : ""}${m.de && m.a && m.de !== m.a ? `, de ${m.de} à ${m.a}` : ""}`; }).join(", ");
+const majMvt = (p) => { p.mvt = phraseMv(p); };
 const PRISES = [["bonne", "Bonne"], ["correcte", "Correcte"], ["mauvaise", "Mauvaise"]];
 const DEP = [["figu", "Figuration", "10 passants, 2 policiers"], ["acc", "Accessoires", "Urne, valise, baguette"], ["cost", "Costumes, maquillage", "Vieillissement de Cendrine"], ["deco", "Décor à fabriquer", "Faux guichet"], ["effets", "Effets, VFX", "Pluie, fond vert"], ["veh", "Véhicules", "Voiture, car"], ["ani", "Animaux", "Un chien"], ["enf", "Enfants", "Une fillette de 8 ans"], ["casc", "Cascades, armes", "Chute, bagarre"], ["rem", "Remarques, questions", "Autorisation du parc ?"]];
 // ce qui ralentit un tournage (cours de production) : chaque alerte se voit sur la séquence
@@ -1015,7 +1045,8 @@ function creer() {
 const barre = (h) => { $("ki-barre").innerHTML = h; $("ki-barre").hidden = !h; };
 function projet() {
   $("ki-nom").textContent = F.titre;
-  $("ki-dock").innerHTML = PALIERS.map(([k, l]) => `<button type="button" class="${pal === k ? "on" : ""}" data-pal="${k}">${l}${k === "suivi" && aFaire(F).length ? `<sup>${aFaire(F).length}</sup>` : ""}</button>`).join("");
+  const ICO = { suivi: '<svg viewBox="0 0 24 24"><path d="M4 18h16M6 14l4-4 3 3 5-6"/></svg>', ecriture: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7"/></svg>', prepa: '<svg viewBox="0 0 24 24"><path d="M4 9h16v11H4z M4 9l2-5 14 0-2 5 M9 4l-2 5 M15 4l-2 5"/></svg>', post: '<svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z M7 6v12 M17 6v12 M3 10h4 M3 14h4 M17 10h4 M17 14h4"/></svg>' };
+  $("ki-dock").innerHTML = PALIERS.map(([k, l]) => `<button type="button" class="${pal === k ? "on" : ""}" data-pal="${k}">${ICO[k]}<span>${{ suivi: "Suivi", ecriture: "Écriture", prepa: "Préparation", post: "Postprod" }[k]}</span>${k === "suivi" && aFaire(F).length ? `<sup>${aFaire(F).length}</sup>` : ""}</button>`).join("");
   rendu(true);
 }
 function rendu(haut) {
@@ -1207,11 +1238,25 @@ async function pdfScenario() {
 // ===================== découper : les plans =====================
 const plansDe = (s) => F.plans.filter((p) => p.seq === s.id);
 const labPlan = (p) => p.lab || `${numSeq(seqDe(p.seq)) || "?"}.${plansDe(seqDe(p.seq) || {}).indexOf(p) + 1}`;
-function topSvg(t, grand) {
+// la flèche du mouvement sur le plan au sol
+function flecheMv(p, t) {
+  if (!p) return ""; const [cx, cy, ca] = t.cam, r = (ca * Math.PI) / 180; let x = cx, y = cy, h = "";
+  mvDef(p).forEach((m) => {
+    let dx = 0, dy = 0; const L = m.v === "rapide" ? 34 : m.v === "lent" ? 18 : 26;
+    if (["trav", "steadi", "epaule", "drone", "dolly"].includes(m.t)) { const dir = /arrière|recule|précède/.test(m.d) ? Math.PI : /gauche/.test(m.d) ? -Math.PI / 2 : /droit/.test(m.d) ? Math.PI / 2 : 0;
+      if (/circulaire|autour|survole/.test(m.d)) { h += `<path class="mv" d="M${x + 10} ${y} A 14 14 0 1 1 ${x - 10} ${y + 2}" marker-end="url(#ki-fl)"/>`; return; }
+      dx = Math.cos(r + dir) * L; dy = Math.sin(r + dir) * L; h += `<path class="mv" d="M${x} ${y}L${x + dx} ${y + dy}" marker-end="url(#ki-fl)"/>`; x += dx; y += dy; }
+    else if (m.t === "pano" && /gauche|droite/.test(m.d)) { const s = m.d === "droite" ? 1 : -1, a0 = r, a1 = r + s * .9; h += `<path class="mv" d="M${x + Math.cos(a0) * 16} ${y + Math.sin(a0) * 16} A 16 16 0 0 ${s > 0 ? 1 : 0} ${x + Math.cos(a1) * 16} ${y + Math.sin(a1) * 16}" marker-end="url(#ki-fl)"/>`; }
+    else if (m.t === "grue" || (m.t === "pano" && m.d)) h += `<text class="mvt" x="${x + 10}" y="${y - 8}">${/montée|haut/.test(m.d) ? "↑" : "↓"}</text>`;
+    else if (m.t === "zoom") h += `<text class="mvt" x="${x + 10}" y="${y - 8}">${m.d === "avant" ? "Z+" : "Z−"}</text>`;
+  });
+  return `<defs><marker id="ki-fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd24a"/></marker></defs>${h}`;
+}
+function topSvg(t, grand, pl) {
   if (!t) return "";
   const [cx, cy, ca] = t.cam, r = (ca * Math.PI) / 180;
   const cone = `M${cx} ${cy}L${cx + Math.cos(r - .45) * 60} ${cy + Math.sin(r - .45) * 60}L${cx + Math.cos(r + .45) * 60} ${cy + Math.sin(r + .45) * 60}Z`;
-  return `<svg viewBox="0 0 160 104" class="ki-vdd ${grand ? "grand" : ""}" aria-label="Vue de dessus"><rect x="1" y="1" width="158" height="102" rx="3" class="sol"/><rect x="58" y="44" width="44" height="14" class="table"/><path d="${cone}" class="cone"/>${t.p.map((p) => `<g class="pers" data-pid="${p.n}" transform="translate(${p.x} ${p.y})"><circle r="${grand ? 9 : 8}"/><text dy="3.5">${esc(p.n)}</text></g>`).join("")}<g class="cam" transform="translate(${cx} ${cy}) rotate(${ca})"><rect x="-7" y="-5" width="12" height="10" rx="2"/><path d="M5 -3 L11 -6 L11 6 L5 3Z"/></g>${grand ? `<circle class="poignee" cx="${cx + Math.cos(r) * 26}" cy="${cy + Math.sin(r) * 26}" r="6"/>` : ""}</svg>`;
+  return `<svg viewBox="0 0 160 104" class="ki-vdd ${grand ? "grand" : ""}" aria-label="Vue de dessus"><rect x="1" y="1" width="158" height="102" rx="3" class="sol"/><rect x="58" y="44" width="44" height="14" class="table"/><path d="${cone}" class="cone"/>${t.p.map((p) => `<g class="pers" data-pid="${p.n}" transform="translate(${p.x} ${p.y})"><circle r="${grand ? 9 : 8}"/><text dy="3.5">${esc(p.n)}</text></g>`).join("")}<g class="cam" transform="translate(${cx} ${cy}) rotate(${ca})"><rect x="-7" y="-5" width="12" height="10" rx="2"/><path d="M5 -3 L11 -6 L11 6 L5 3Z"/></g>${flecheMv(pl, t)}${grand ? `<circle class="poignee" cx="${cx + Math.cos(r) * 26}" cy="${cy + Math.sin(r) * 26}" r="6"/>` : ""}</svg>`;
 }
 const vignette = (p) => p.img ? `<img src="${I(p.img)}" alt="">` : `<span class="ph"><b>${p.cadre}</b>${(CADRES.find((c) => c[0] === p.cadre) || ["", ""])[1]}</span>`;
 function plans() {
@@ -1219,7 +1264,7 @@ function plans() {
   if (!S.length) { V().innerHTML = vide("Découpe ton film", "Le découpage se fait séquence par séquence. Crée d'abord tes séquences : elles viennent du scénario, ou tu les tapes ici.", [["seqadd", "AJOUTER UNE SÉQUENCE", 1], ...(F.scen.length ? [] : [["import", "IMPORTER MON SCÉNARIO"]])]); barre(""); return; }
   const tot = F.plans.reduce((a, p) => a + (+p.duree || 0), 0);
   V().innerHTML = `<div class="ki-col"><div class="ki-resume"><span>${pluriel(F.plans.length, "PLAN")} · ≈ ${mmss(tot)}</span><span class="ki-actions"><button type="button" class="ki-lien" data-sbimport="1">Importer des vignettes</button><button type="button" class="ki-lien" data-pdf="decoupage">PDF</button></span></div>
-    ${S.map((s) => { const P = plansDe(s); return `<section class="ki-blocseq" data-sid="${s.id}"><h4><span>${numSeq(s)}.</span> ${esc(titreSeq(s))}</h4>${P.length ? `<div class="ki-solseq">${solSeq(s)}<div class="ki-solinfo"><b>Le plan au sol</b><span>${pluriel(P.length, "plan")} · ${pluriel(new Set(P.map((p) => p.top.cam.map(Math.round).join())).size, "position")} de caméra</span><span>Touche un numéro pour ouvrir son plan.</span><button type="button" class="ki-chip" data-sbseq="${s.id}">⇪ Vignettes de la séquence</button></div></div>` : ""}${P.map((p) => `<button type="button" class="ki-plan" data-plan="${p.id}"><span class="vg">${vignette(p)}</span><span class="tx"><span class="l1"><b>PLAN ${esc(labPlan(p))}</b><em>${p.cadre} · ${p.axe}${p.angle !== "À hauteur" ? " · " + p.angle : ""}${p.mvt !== "Fixe" ? " · " + p.mvt : ""}</em></span><span class="ac">${esc(p.action) || `<i>Action…</i>`}</span>${p.son ? `<span class="so">♪ ${esc(p.son)}</span>` : ""}<span class="l3"><span>≈ ${p.duree || 0} s</span>${p.prises.length ? `<span>${pluriel(p.prises.length, "prise")}${p.prises.some((x) => x.ok === "bonne") ? " · bonne : " + p.prises.filter((x) => x.ok === "bonne").map((x) => x.n).join(", ") : ""}</span>` : ""}</span></span>${topSvg(p.top)}</button>`).join("")}<div class="ki-plusw"><button type="button" class="ki-plusplan" data-planadd="${s.id}">+ Plan</button><button type="button" class="ki-plusplan" data-sbseq="${s.id}">⇪ Vignettes</button></div></section>`; }).join("")}<p class="ki-petit">Glisse une image sur un plan pour en faire sa vignette, ou plusieurs sur une séquence : elles se posent dans l'ordre de leurs noms.</p></div>`;
+    ${S.map((s) => { const P = plansDe(s); return `<section class="ki-blocseq" data-sid="${s.id}"><h4><span>${numSeq(s)}.</span> ${esc(titreSeq(s))}</h4>${P.length ? `<div class="ki-solseq">${solSeq(s)}<div class="ki-solinfo"><b>Le plan au sol</b><span>${pluriel(P.length, "plan")} · ${pluriel(new Set(P.map((p) => p.top.cam.map(Math.round).join())).size, "position")} de caméra</span><span>Touche un numéro pour ouvrir son plan.</span><button type="button" class="ki-chip" data-sbseq="${s.id}">⇪ Vignettes de la séquence</button></div></div>` : ""}${P.map((p) => `<button type="button" class="ki-plan" data-plan="${p.id}"><span class="vg">${vignette(p)}</span><span class="tx"><span class="l1"><b>PLAN ${esc(labPlan(p))}</b><em>${p.cadre} · ${p.axe}${p.angle !== "À hauteur" ? " · " + p.angle : ""}${!/^(Fixe|Plan fixe)$/.test(p.mvt) ? " · " + p.mvt : ""}</em></span><span class="ac">${esc(p.action) || `<i>Action…</i>`}</span>${p.son ? `<span class="so">♪ ${esc(p.son)}</span>` : ""}<span class="l3"><span>≈ ${p.duree || 0} s</span>${p.prises.length ? `<span>${pluriel(p.prises.length, "prise")}${p.prises.some((x) => x.ok === "bonne") ? " · bonne : " + p.prises.filter((x) => x.ok === "bonne").map((x) => x.n).join(", ") : ""}</span>` : ""}</span></span>${topSvg(p.top, false, p)}</button>`).join("")}<div class="ki-plusw"><button type="button" class="ki-plusplan" data-planadd="${s.id}">+ Plan</button><button type="button" class="ki-plusplan" data-sbseq="${s.id}">⇪ Vignettes</button></div></section>`; }).join("")}<p class="ki-petit">Glisse une image sur un plan pour en faire sa vignette, ou plusieurs sur une séquence : elles se posent dans l'ordre de leurs noms.</p></div>`;
   barre(F.plans.length ? `<button type="button" class="ki-ins" data-pdf="decoupage"><i>⇩</i>DÉCOUPAGE PDF</button><button type="button" class="ki-ins" data-pdf="gabarits"><i>⇩</i>GABARITS</button>` : "");
 }
 // le plan au sol de toute la séquence : le décor, les personnages, et chaque caméra avec son numéro de plan
@@ -1238,11 +1283,18 @@ function nouveauPlan(sid) {
 function fichePlan(p) {
   const s = seqDe(p.seq), dial = lignesDe(s).filter((l) => l.t === "dial" || l.t === "perso");
   const f = feuil(`Plan ${esc(labPlan(p))} · séq. ${numSeq(s)}`, `
-    <p class="ki-k" style="margin-top:0">LE PLAN AU SOL · DÉPLACE LA CAMÉRA, SA POIGNÉE, LES PERSONNAGES</p><div class="ki-topw" id="ki-topw">${topSvg(p.top, true)}</div><div class="ki-acts mini"><button type="button" class="ki-chip" data-pperso="1">+ Personnage</button>${p.top.p.length ? `<button type="button" class="ki-chip" data-ppersox="1">− Personnage</button>` : ""}</div>
+    <p class="ki-k" style="margin-top:0">LE PLAN AU SOL · DÉPLACE LA CAMÉRA, SA POIGNÉE, LES PERSONNAGES</p><div class="ki-topw" id="ki-topw">${topSvg(p.top, true, p)}</div><div class="ki-acts mini"><button type="button" class="ki-chip" data-pperso="1">+ Personnage</button>${p.top.p.length ? `<button type="button" class="ki-chip" data-ppersox="1">− Personnage</button>` : ""}</div>
     <p class="ki-k">LA VIGNETTE</p>    <div class="ki-vgrand" data-dessin="1">${vignette(p)}</div><div class="ki-acts mini"><button type="button" class="ki-chip" data-pimg="1">⇪ Importer ma vignette</button><button type="button" class="ki-chip" data-dessin="1">✎ Dessiner</button>${p.img ? `<button type="button" class="ki-chip" data-pimgx="1">Retirer</button>` : ""}</div>
     <p class="ki-k">CADRE</p><div class="ki-tailles">${CADRES.map(([k, l]) => `<button type="button" class="ki-chip ${p.cadre === k ? "on" : ""}" data-pc="cadre" data-v="${k}" title="${l}">${k}<small> ${l.replace(/^Plan |^Très /, "")}</small></button>`).join("")}</div>
     <p class="ki-k">AXE</p><div class="ki-tailles">${AXES.map((x) => `<button type="button" class="ki-chip ${p.axe === x ? "on" : ""}" data-pc="axe" data-v="${x}">${x}</button>`).join("")}</div>
-    <p class="ki-k">ANGLE · MOUVEMENT</p><div class="ki-tailles">${ANGLES.map((x) => `<button type="button" class="ki-chip ${p.angle === x ? "on" : ""}" data-pc="angle" data-v="${x}">${x}</button>`).join("")}<span class="ki-sep"></span>${MVTS.map((x) => `<button type="button" class="ki-chip ${p.mvt === x ? "on" : ""}" data-pc="mvt" data-v="${x}">${x}</button>`).join("")}</div>
+    <p class="ki-k">ANGLE DE PRISE DE VUE · UN SEUL</p><div class="ki-seg3">${ANGLES.map((x) => `<button type="button" class="${p.angle === x ? "on" : ""}" data-pc="angle" data-v="${x}">${x}</button>`).join("")}</div>
+    <p class="ki-k">MOUVEMENT DE CAMÉRA · DANS L'ORDRE</p><div class="ki-mvph" id="ki-mvph">${esc(phraseMv(p))}.</div><div class="ki-mvs">${mvDef(p).map((m, i) => { const T = MV_T.find((x) => x[0] === m.t); return `<div class="ki-mv"><b class="n">${i + 1}</b><div>
+      <div class="ki-tailles">${MV_T.map(([k, l]) => `<button type="button" class="ki-chip ${m.t === k ? "on" : ""}" data-mvt="${i}" data-v="${k}">${l}</button>`).join("")}</div>
+      ${T[2].length ? `<p class="ki-mvk">SENS</p><div class="ki-tailles">${T[2].map((x) => `<button type="button" class="ki-chip ${m.d === x ? "on" : ""}" data-mvd="${i}" data-v="${x}">${x}</button>`).join("")}</div>
+      <p class="ki-mvk">VITESSE</p><div class="ki-seg3 petit">${MV_V.map(([k, l]) => `<button type="button" class="${m.v === k ? "on" : ""}" data-mvv="${i}" data-v="${k}">${l}</button>`).join("")}</div>
+      <p class="ki-mvk">LE CADRE · AU DÉPART → À L'ARRIVÉE</p><div class="ki-mvcad"><select class="ki-in" data-mvde="${i}"><option value="">—</option>${CADRES.map(([k, l]) => `<option value="${k}" ${m.de === k ? "selected" : ""}>${k} · ${l}</option>`).join("")}</select><span>→</span><select class="ki-in" data-mva="${i}"><option value="">—</option>${CADRES.map(([k, l]) => `<option value="${k}" ${m.a === k ? "selected" : ""}>${k} · ${l}</option>`).join("")}</select></div>` : ""}
+      ${mvDef(p).length > 1 ? `<button type="button" class="ki-lien" data-mvx="${i}">Retirer cette étape</button>` : ""}</div></div>`; }).join("")}</div>
+    <button type="button" class="ki-plusplan" data-mvadd="1">+ Puis un autre mouvement</button>
     <p class="ki-k">ACTION · CE QUI SE PASSE DANS LE PLAN</p><textarea class="ki-ta" data-pf="action">${esc(p.action)}</textarea>
     <p class="ki-k">SON · DIALOGUES, BRUITS, MUSIQUE</p><textarea class="ki-ta" data-pf="son">${esc(p.son)}</textarea>${dial.length && !p.son ? `<button type="button" class="ki-lien" data-psonscen="1">Reprendre les dialogues de la séquence</button>` : ""}
     <div class="ki-duo"><div><p class="ki-k">DURÉE</p><div class="ki-stepper"><button type="button" data-pdur="-1" aria-label="Moins">−</button><b>${p.duree} s</b><button type="button" data-pdur="1" aria-label="Plus">+</button></div></div><div><p class="ki-k">NUMÉRO</p><input class="ki-in" data-pf="lab" value="${esc(p.lab)}" placeholder="${esc(`${numSeq(s)}.${plansDe(s).indexOf(p) + 1}`)}" maxlength="8"></div></div>
@@ -1257,7 +1309,7 @@ function topDrag(p) {
   w.onpointerdown = (e) => { const g = e.target.closest(".poignee,.cam,.pers"); if (!g) return; e.preventDefault(); w.setPointerCapture(e.pointerId); prise = g.classList.contains("poignee") ? "rot" : g.classList.contains("cam") ? "cam" : g.dataset.pid; };
   w.onpointermove = (e) => { if (!prise) return; const [x, y] = pt(e), t = p.top;
     if (prise === "cam") { t.cam[0] = x; t.cam[1] = y; } else if (prise === "rot") t.cam[2] = Math.round(Math.atan2(y - t.cam[1], x - t.cam[0]) * 180 / Math.PI); else { const q = t.p.find((z) => z.n === prise); if (q) { q.x = x; q.y = y; } }
-    w.innerHTML = topSvg(t, true); };
+    w.innerHTML = topSvg(t, true, p); };
   w.onpointerup = w.onpointercancel = () => { prise = null; };
 }
 // dessiner la vignette : 16:9, au doigt
@@ -1622,7 +1674,7 @@ function apercuSec(k) {
   if (k === "synopsis") return `<span class="ki-fichep"><u>LOGLINE</u>${esc(F.syn.logline || "…")}</span>`;
   if (k === "seq") return `<span class="ki-cartesp">${(S.length ? S.slice(0, 3) : [null, null, null]).map((s0, i) => `<i style="transform:rotate(${[-6, 3, -2][i]}deg);left:${i * 14}px;top:${i * 14}px"><u>${s0 ? numSeq(s0) + ". " + esc(titreSeq(s0)) : ""}</u>${s0 ? esc(s0.resume || s0.beat || "") : ""}</i>`).join("")}</span>`;
   if (k === "structure") { const tot = Math.max(1, dureeFilm()); return `<span class="ki-frisep">${S.map((s0) => `<i style="flex:${Math.max(dureeSeq(s0) / tot, .04)}" class="${s0.beat ? "f" : ""}"></i>`).join("") || "<i></i>"}</span>`; }
-  if (k === "casting") return `<span class="ki-tetesp">${(F.cast.length ? F.cast.slice(0, 3) : [{ role: "?" }, { role: "?" }]).map((c) => `<i><u>${esc((c.role || "?").slice(0, 10))}</u></i>`).join("")}</span>`;
+  if (k === "casting") return `<span class="ki-tetesp">${(F.cast.length ? F.cast.slice(0, 3) : [{ role: "?" }, { role: "?" }]).map((c) => `<i ${c.photo ? `class="ph" style="background-image:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.85)),url(${I(c.photo)})"` : ""}><u>${esc((c.role || "?").slice(0, 10))}</u></i>`).join("")}</span>`;
   if (k === "equipe") return `<span class="ki-listep">${(F.equipe.length ? F.equipe.slice(0, 4) : [{ poste: "Réalisation" }, { poste: "Image" }, { poste: "Son" }]).map((e) => `<i><b>${esc(e.poste)}</b>${esc(e.nom || "—")}</i>`).join("")}</span>`;
   if (k === "decoupage") return `<span class="ki-vigsp">${(F.plans.length ? F.plans.slice(0, 4) : [{ lab: "1.1", cadre: "PL" }, { lab: "1.2", cadre: "PM" }, { lab: "1.3", cadre: "GP" }, { lab: "1.4", cadre: "PR" }]).map((p) => `<i>${p.img ? `<img src="${I(p.img)}" alt="">` : `<b>${p.cadre}</b>`}<u>${esc(p.lab || "")}</u></i>`).join("")}</span>`;
   if (k === "dep") return `<span class="ki-tagsp">${([...new Set(S.flatMap(alertes))].slice(0, 5).map((a) => `<i>${a}</i>`).join("") || "<i>INT.</i><i>JOUR</i>")}</span>`;
@@ -1684,12 +1736,12 @@ function casting() {
   const manquent = tousPersos().filter((p) => !F.cast.some((c) => c.role === p));
   if (!F.cast.length) { V().innerHTML = vide("Le casting", "Un rôle par personnage : qui le joue, où en est le choix (audition, choisi, confirmé, contrat), et ce qu'il faut savoir (âge, mineur, disponibilités).", [...(manquent.length ? [["castsync", `REPRENDRE LES ${manquent.length} PERSONNAGES DU SCÉNARIO`, 1]] : []), ["castadd", "AJOUTER UN RÔLE", !manquent.length]]); barre(""); return; }
   V().innerHTML = `<div class="ki-col"><p class="ki-resume"><span>${pluriel(F.cast.length, "RÔLE")} · ${F.cast.filter((c) => c.st >= 3).length} CONFIRMÉ${F.cast.filter((c) => c.st >= 3).length > 1 ? "S" : ""}</span></p>
-    ${F.cast.map((c) => { const S = seqsDuPerso(c.role), J = F.jours.filter((j) => j.seqs.some((id) => S.some((s) => s.id === id))).length; return `<button type="button" class="ki-pers" data-cast="${c.id}"><span class="av">${esc((c.role || "?")[0])}</span><span class="tx"><b>${esc(c.role || "Rôle")}</b><small>${c.nom ? esc(c.nom) : "<i>Comédien à trouver</i>"}${S.length ? ` · ${pluriel(S.length, "séquence")}` : ""}${J ? ` · ${pluriel(J, "jour")} de tournage` : ""}</small>${c.note ? `<small class="nt">${esc(c.note)}</small>` : ""}</span><em class="st s${c.st}">${ST_CAST[c.st]}</em></button>`; }).join("")}
+    ${F.cast.map((c) => { const S = seqsDuPerso(c.role), J = F.jours.filter((j) => j.seqs.some((id) => S.some((s) => s.id === id))).length; return `<button type="button" class="ki-pers" data-cast="${c.id}"><span class="av ${c.photo ? "ph" : ""}" ${c.photo ? `style="background-image:url(${I(c.photo)})"` : ""}>${c.photo ? "" : esc((c.role || "?")[0])}</span><span class="tx"><b>${esc(c.role || "Rôle")}</b><small>${c.nom ? esc(c.nom) : "<i>Comédien à trouver</i>"}${S.length ? ` · ${pluriel(S.length, "séquence")}` : ""}${J ? ` · ${pluriel(J, "jour")} de tournage` : ""}</small>${c.note ? `<small class="nt">${esc(c.note)}</small>` : ""}</span><em class="st s${c.st}">${ST_CAST[c.st]}</em></button>`; }).join("")}
     ${manquent.length ? `<button type="button" class="ki-plusplan" data-castsync="1">+ Reprendre ${manquent.length > 1 ? "les personnages" : "le personnage"} du scénario : ${esc(manquent.join(", "))}</button>` : ""}</div>`;
   barre(`<button type="button" class="ki-ins" data-castadd="1"><i>+</i>RÔLE</button>`);
 }
 function ficheCast(c, neuve) {
-  const f = feuil(neuve ? "Nouveau rôle" : esc(c.role), `<p class="ki-k" style="margin-top:0">RÔLE</p><input class="ki-in" data-cf="role" value="${esc(c.role)}" placeholder="MIKA" style="text-transform:uppercase">
+  const f = feuil(neuve ? "Nouveau rôle" : esc(c.role), `<div class="ki-castph"><button type="button" class="ph" data-cphoto="1" ${c.photo ? `style="background-image:url(${I(c.photo)})"` : ""}>${c.photo ? "" : "<b>+</b><small>PHOTO</small>"}</button><div><p class="ki-petit" style="margin:0 0 8px">La photo du comédien, ou une image de référence pour le rôle.</p><button type="button" class="ki-chip" data-cphoto="1">${c.photo ? "Changer la photo" : "Ajouter une photo"}</button>${c.photo ? `<button type="button" class="ki-chip" data-cphotox="1">Retirer</button>` : ""}</div></div><p class="ki-k">RÔLE</p><input class="ki-in" data-cf="role" value="${esc(c.role)}" placeholder="MIKA" style="text-transform:uppercase">
     <p class="ki-k">COMÉDIEN, COMÉDIENNE</p><input class="ki-in" data-cf="nom" value="${esc(c.nom)}" placeholder="Prénom Nom">${(() => { const D = connus("cast", c); return D.length ? `<p class="ki-petit" style="margin:8px 0 4px">Déjà dans tes films :</p><div class="ki-tailles">${D.map((x, i) => `<button type="button" class="ki-chip" data-reprend="${i}">${esc(x.nom)}<small> ${esc(x.role)}</small></button>`).join("")}</div>` : ""; })()}
     <p class="ki-k">CONTACT (OU AGENT)</p><input class="ki-in" data-cf="contact" value="${esc(c.contact)}" placeholder="Téléphone, e-mail">
     <p class="ki-k">OÙ EN EST-ON ?</p><div class="ki-tailles">${ST_CAST.map((l, i) => `<button type="button" class="ki-chip ${c.st === i ? "on" : ""}" data-cst="${i}">${l}</button>`).join("")}</div>
@@ -1893,6 +1945,8 @@ $("ki-feuil").addEventListener("click", (e) => {
   const T0 = Fe._tache, C0 = Fe._cast, E0 = Fe._eq, P0 = Fe._post, V0 = Fe._ver;
   if (d.tqui != null && T0) { T0.qui = T0.qui === d.tqui ? "" : d.tqui; Fe.querySelectorAll("[data-tqui]").forEach((x) => x.classList.toggle("on", x === b && !!T0.qui)); return; }
   if (d.tachex) { F.taches.splice(F.taches.indexOf(T0), 1); fermeFeuil(); return projet(); }
+  if (d.cphoto && C0) return choisir("image/*", false, async (fs) => { C0.photo = await enImage(fs[0], 600); ficheCast(C0, Fe._neuve); });
+  if (d.cphotox && C0) { C0.photo = ""; return ficheCast(C0, Fe._neuve); }
   if (d.cst) { C0.st = +d.cst; Fe.querySelectorAll("[data-cst]").forEach((x) => x.classList.toggle("on", x === b)); return; }
   if (d.castx) { F.cast.splice(F.cast.indexOf(C0), 1); fermeFeuil(); return rendu(); }
   if (d.est) { E0.st = +d.est; Fe.querySelectorAll("[data-est]").forEach((x) => x.classList.toggle("on", x === b)); return; }
@@ -1909,6 +1963,11 @@ $("ki-feuil").addEventListener("click", (e) => {
   if (d.vx) { F.versions.splice(F.versions.indexOf(V0), 1); if (F.revDe === V0.id) F.revDe = ""; fermeFeuil(); return rendu(); }
   if (d.figerok) { const n = Fe.querySelector("[data-fnote]").value; figer(false, n); fermeFeuil(); return rendu(); }
   // le plan
+  if (p && (d.mvt || d.mvd || d.mvv || d.mvx || d.mvadd)) { const M = mvDef(p);
+    if (d.mvt) { const m = M[+d.mvt]; m.t = d.v; m.d = (MV_T.find((x) => x[0] === d.v)[2] || [""])[0] || ""; }
+    if (d.mvd) M[+d.mvd].d = d.v; if (d.mvv) M[+d.mvv].v = d.v; if (d.mvx) M.splice(+d.mvx, 1);
+    if (d.mvadd) M.push({ t: "pano", d: "droite", v: "normal", de: "", a: "" });
+    majMvt(p); return fichePlan(p); }
   if (d.pc) { p[d.pc] = d.v; Fe.querySelectorAll(`[data-pc="${d.pc}"]`).forEach((x) => x.classList.toggle("on", x === b)); if (d.pc === "cadre" && !p.img) Fe.querySelector(".ki-vgrand").innerHTML = vignette(p); return; }
   if (d.pdur) { p.duree = Math.max(1, (+p.duree || 0) + +d.pdur); b.parentNode.querySelector("b").textContent = `${p.duree} s`; return; }
   if (d.psonscen) { const s1 = seqDe(p.seq); let nom = ""; p.son = lignesDe(s1).filter((l) => l.t === "perso" || l.t === "dial").map((l) => { if (l.t === "perso") { nom = l.x; return null; } return `${nom} : « ${l.x} »`; }).filter(Boolean).join(" / "); return fichePlan(p); }
@@ -1968,7 +2027,8 @@ $("ki-feuil").addEventListener("input", (e) => {
   if (d.synf) F.syn[d.synf] = t.value;
   if (d.tf) Fe._tache[d.tf] = t.value;
   if (d.cf) Fe._cast[d.cf] = d.cf === "role" ? t.value.toUpperCase() : t.value;
-  if (d.ef) Fe._eq[d.ef] = d.ef === "jours" ? parseFloat(t.value) || 0 : t.value;
+  if ((d.mvde || d.mva) && Fe._plan) { const m = mvDef(Fe._plan)[+(d.mvde || d.mva)]; m[d.mvde ? "de" : "a"] = t.value; majMvt(Fe._plan); $("ki-mvph").textContent = phraseMv(Fe._plan) + "."; const w = $("ki-topw"); if (w) w.innerHTML = topSvg(Fe._plan.top, true, Fe._plan); }
+  if (d.ef && Fe._eq) Fe._eq[d.ef] = d.ef === "jours" ? parseFloat(t.value) || 0 : t.value;
   if (d.postf) Fe._post[d.postf] = t.value;
   if (d.mf) { const [k, f0] = d.mf.split("|"); F.montages[+k][f0] = t.value; }
   if (d.vnote) Fe._ver.note = t.value;
@@ -2047,6 +2107,7 @@ $("ki-feuil").addEventListener("change", (e) => { if (e.target.dataset.lapport) 
   ];
   CEN_SEQ.forEach((s) => { s.dep = {}; }); CEN_SEQ[6].rem = "Autorisation de Nigloland à obtenir."; CEN_SEQ[7].rem = "Grande roue : sécurité et assurance."; CEN_SEQ[0].rem = "Séquence en plusieurs parties.";
   C.cast = [CA("CENDRINE", "Josiane Pinson", 3, "Vieillissement léger"), CA("TOM", "Malik Berthier", 2, "16 ans : autorisation DDETS"), CA("BRIGITTE", "Odile Ravel", 3)];
+  ["cast-cendrine.webp", "cast-tom.webp", "cast-brigitte.webp"].forEach((x, i) => { C.cast[i].photo = x; });
   const NOMS = { "Réalisation": "Mona Claude", "Production": "Tengoku Dōjō", "1er assistant réalisateur": "Yanis Ferré", "Régie": "Léa Morin", "Chef opérateur": "Hugo Lambert", "Assistant caméra": "Inès Caron", "Électricien": "Karim Saïdi", "Chef opérateur son": "Paul Girard", "Perchman": "Théo Brun", "Scripte": "Clara Vidal", "Maquillage, coiffure": "Sonia Mertens", "Montage": "Brichel" };
   C.equipe = EQ_MIN.map((p) => EQ(p, NOMS[p] || "", NOMS[p] ? (p === "Perchman" ? 1 : 3) : 0));
   C.syn = { ...C.syn, court: "Cendrine, 70 ans, a promis à son mari de disperser ses cendres du haut de la grande roue de Nigloland. Avec Tom, un ado en fugue, elle traverse la Champagne en car, en stop, puis dans une voiture volée.", intention: "Filmer la vieillesse comme un âge d'audace : une vieille dame hors-la-loi, tendre et têtue." };
