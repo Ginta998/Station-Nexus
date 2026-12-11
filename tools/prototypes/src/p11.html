@@ -1050,13 +1050,16 @@ function casting() {
 }
 function ficheCast(c, neuve) {
   const f = feuil(neuve ? "Nouveau rôle" : esc(c.role), `<p class="ki-k" style="margin-top:0">RÔLE</p><input class="ki-in" data-cf="role" value="${esc(c.role)}" placeholder="MIKA" style="text-transform:uppercase">
-    <p class="ki-k">COMÉDIEN, COMÉDIENNE</p><input class="ki-in" data-cf="nom" value="${esc(c.nom)}" placeholder="Prénom Nom">
+    <p class="ki-k">COMÉDIEN, COMÉDIENNE</p><input class="ki-in" data-cf="nom" value="${esc(c.nom)}" placeholder="Prénom Nom">${(() => { const D = connus("cast", c); return D.length ? `<p class="ki-petit" style="margin:8px 0 4px">Déjà dans tes films :</p><div class="ki-tailles">${D.map((x, i) => `<button type="button" class="ki-chip" data-reprend="${i}">${esc(x.nom)}<small> ${esc(x.role)}</small></button>`).join("")}</div>` : ""; })()}
     <p class="ki-k">CONTACT (OU AGENT)</p><input class="ki-in" data-cf="contact" value="${esc(c.contact)}" placeholder="Téléphone, e-mail">
     <p class="ki-k">OÙ EN EST-ON ?</p><div class="ki-tailles">${ST_CAST.map((l, i) => `<button type="button" class="ki-chip ${c.st === i ? "on" : ""}" data-cst="${i}">${l}</button>`).join("")}</div>
     <p class="ki-k">À SAVOIR</p><textarea class="ki-ta" data-cf="note" placeholder="Âge, physique, disponibilités. Un mineur demande l'autorisation de la DDETS.">${esc(c.note)}</textarea>
     ${neuve ? "" : `<div class="ki-menu" style="margin-top:14px"><button type="button" class="rouge" data-castx="1">Retirer le rôle</button></div>`}`, neuve ? "AJOUTER" : "OK");
   f._cast = c; f._neuve = neuve;
 }
+// les gens déjà croisés sur tes autres films : on les reprend avec leur contact
+let connusL = [];
+function connus(k, moi) { const vu = new Set(); connusL = FILMS.filter((f) => f !== F).flatMap((f) => f[k]).filter((x) => x.nom && x !== moi && !vu.has(x.nom) && vu.add(x.nom)); return connusL; }
 // ===================== préparation : l'équipe technique =====================
 function equipe() {
   if (!F.equipe.length) { V().innerHTML = vide("L'équipe technique", "Chaque poste, la personne qui le tient, son contact et où on en est (contacté, confirmé, contrat signé). Les noms servent ensuite pour les tâches, la postproduction et les feuilles de service.", [["eqmin", "PARTIR DE L'ÉQUIPE MINIMALE", 1], ["eqadd", "AJOUTER UN POSTE"]], "L'équipe minimale d'un court-métrage (cours de production) : réalisation, production, 1er assistant, régie, image, son, scripte, maquillage, montage."); barre(""); return; }
@@ -1067,7 +1070,7 @@ function equipe() {
 }
 function ficheEq(e, neuve) {
   const f = feuil(neuve ? "Nouveau poste" : esc(e.poste), `<p class="ki-k" style="margin-top:0">POSTE</p><input class="ki-in" data-ef="poste" value="${esc(e.poste)}" placeholder="Chef opérateur">${neuve ? `<div class="ki-tailles" style="margin-top:8px">${POSTES_EQ.filter((p) => !F.equipe.some((x) => x.poste === p)).slice(0, 12).map((p) => `<button type="button" class="ki-chip" data-eposte="${esc(p)}">${p}</button>`).join("")}</div>` : ""}
-    <p class="ki-k">NOM</p><input class="ki-in" data-ef="nom" value="${esc(e.nom)}" placeholder="Prénom Nom">
+    <p class="ki-k">NOM</p><input class="ki-in" data-ef="nom" value="${esc(e.nom)}" placeholder="Prénom Nom">${(() => { const D = connus("equipe", e); return D.length ? `<p class="ki-petit" style="margin:8px 0 4px">Déjà dans tes films :</p><div class="ki-tailles">${D.map((x, i) => `<button type="button" class="ki-chip" data-reprend="${i}">${esc(x.nom)}<small> ${esc(x.poste)}</small></button>`).join("")}</div>` : ""; })()}
     <p class="ki-k">CONTACT</p><input class="ki-in" data-ef="contact" value="${esc(e.contact)}" placeholder="Téléphone, e-mail">
     <p class="ki-k">OÙ EN EST-ON ?</p><div class="ki-tailles">${ST_EQ.map((l, i) => `<button type="button" class="ki-chip ${e.st === i ? "on" : ""}" data-est="${i}">${l}</button>`).join("")}</div>
     <p class="ki-k">JOURS (PRÉPARATION ET TOURNAGE)</p><input class="ki-in" inputmode="numeric" data-ef="jours" value="${e.jours || ""}" placeholder="${joursEstimes()}">
@@ -1207,6 +1210,7 @@ $("ki-feuil").addEventListener("click", (e) => {
   if (d.castx) { F.cast.splice(F.cast.indexOf(C0), 1); fermeFeuil(); return rendu(); }
   if (d.est) { E0.st = +d.est; Fe.querySelectorAll("[data-est]").forEach((x) => x.classList.toggle("on", x === b)); return; }
   if (d.eposte) { E0.poste = d.eposte; Fe.querySelector('[data-ef="poste"]').value = d.eposte; return; }
+  if (d.reprend != null) { const x = connusL[+d.reprend], cible = E0 || C0, pre = E0 ? "ef" : "cf"; if (x && cible) { cible.nom = x.nom; cible.contact = x.contact || ""; Fe.querySelector(`[data-${pre}="nom"]`).value = cible.nom; Fe.querySelector(`[data-${pre}="contact"]`).value = cible.contact; } return; }
   if (d.eqx) { F.equipe.splice(F.equipe.indexOf(E0), 1); fermeFeuil(); return rendu(); }
   if (d.pst) { P0.st = +d.pst; Fe.querySelectorAll("[data-pst]").forEach((x) => x.classList.toggle("on", x === b)); return; }
   if (d.pqui != null) { P0.qui = P0.qui === d.pqui ? "" : d.pqui; Fe.querySelectorAll("[data-pqui]").forEach((x) => x.classList.toggle("on", x === b && !!P0.qui)); return; }
