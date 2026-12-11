@@ -137,6 +137,14 @@
 .nc-cr{display:flex;gap:8px}.nc-cr input{flex:1;min-width:0;min-height:42px;padding:8px 10px;font:500 14px "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
 .nc-toast{position:absolute;z-index:60;left:50%;top:70px;translate:-50% 0;max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0d0d10;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
 .nc-toast.on{opacity:1}
+
+/* ---- les étapes : une ligne de progression, sans cases numérotées ---- */
+.nc-steps{display:flex;gap:8px;padding:12px max(16px,env(safe-area-inset-left,0px)) 14px;border-bottom:0;overflow:visible}
+.nc-steps button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:0;margin:0;padding:0;background:none;border:0;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(241,235,224,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+.nc-steps button::before{content:"";display:block;width:100%;height:3px;border-radius:2px;background:rgba(241,235,224,.13);transition:background .4s}
+.nc-steps button.on::before,.nc-steps button.fait::before{background:var(--acc)}
+.nc-steps button.on{color:#f1ebe0}.nc-steps button.fait{color:rgba(241,235,224,.55)}
+.nc-steps button b{display:none}.nc-steps button:disabled{opacity:1;cursor:default}
 </style>
 <div class="nc-top"><button type="button" class="nc-b" id="nc-ret">‹ PROTOTYPES</button><span class="nc-t">P08 · NOUVELLE CRÉATION<b id="nc-nom">Mes créations</b></span></div>
 <div class="nc-ecran on" id="nc-liste"><div class="nc-liste" id="nc-listec"></div></div>
