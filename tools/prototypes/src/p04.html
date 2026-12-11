@@ -247,7 +247,7 @@
 .lv-outils{display:flex;align-items:center;gap:6px;width:100%;padding:6px 0}
 .lv-outils button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 10px;font:600 12.5px "Lexend",sans-serif;color:#f1ebe0;background:rgba(255,255,255,.06);border:1px solid rgba(241,235,224,.18);cursor:pointer}
 .lv-outils button:disabled{opacity:.3;cursor:default}
-@media (max-width:440px){.lv-outils [data-suppr] span,.lv-outils [data-reg] span,.lv-outils [data-lire] span{display:none}.lv-outils button{padding:6px 8px}}
+@media (max-width:440px){.lv-outils [data-suppr] span,.lv-outils [data-reg] span,.lv-outils [data-lire] span,.lv-outils [data-pages] span,.lv-outils [data-pol] span{display:none}.lv-outils button{padding:6px 8px}}
 .lv-outils button.plusp{border-color:#e2453a;color:#ff8a7f;font-weight:700}
 .lv-outils button.fort{background:#e2453a;border-color:#e2453a;color:#0b0b0f}
 .lv-fmods{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding-bottom:2px}.lv-fmods .lb-chip{flex-shrink:0;min-height:38px}
@@ -467,6 +467,21 @@
 .lv-wsteps button.on::before,.lv-wsteps button.fait::before{background:#e2453a}
 .lv-wsteps button.on{color:#f1ebe0}.lv-wsteps button.fait{color:rgba(241,235,224,.55)}
 .lv-wsteps button b{display:none}.lv-wsteps button:disabled{opacity:1;cursor:default}
+
+/* ---- la police du livret, et la barre du bas qui se replie ---- */
+.lvp-t .gbt1,.lvp-t .gbt2{font-family:var(--polt)!important}
+.lvp-p .gbp,.lvp-p .gbq,.lvp-p .gbcit{font-family:var(--polp)!important}
+.lv-dock{transition:height .3s cubic-bezier(.2,.8,.2,1)}
+#lv-at{transition:bottom .3s cubic-bezier(.2,.8,.2,1)}
+.lv-dock.ferme .lb-pan{display:none}
+.lv-dock.ferme .lb-tabs{flex:1;align-items:center}
+.lv-outils [data-pages].on{color:#fff;border-color:#e2453a}
+#p04.lv-ecrit .lv-dock{display:none!important}#p04.lv-ecrit #lv-at{bottom:0}
+.lv-pols{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.lv-pols button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid rgba(241,235,224,.14);color:#f1ebe0;cursor:pointer;text-align:left;overflow:hidden}
+.lv-pols b{font-size:19px;font-weight:400;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.lv-pols small{font:600 10px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.5);text-transform:uppercase}
+.lv-pols button.on{border-color:#e2453a;background:rgba(226,69,58,.1)}
+.lv-outils{overflow-x:auto;scrollbar-width:none}.lv-outils>*{flex-shrink:0}
 </style>
 <div class="lb-top"><button type="button" class="lb-b" id="lb-ret">‹ PROTOTYPES</button><span class="lb-titre">P04 · LIVRETS<b id="lb-nom"></b></span></div>
 <div class="lb-scene" id="lb-scene"><div class="lb-hote" id="lb-hote"></div></div>
@@ -579,7 +594,8 @@ function construire() {
   let html = ex ? M.pages.map((f) => f()) : LIV.pages.map((pg) => gab(pg, false));
   const [pw, ph, deux] = taille();
   if (deux && html.length % 2) html.splice(html.length - 1, 0, `<div class="folio">NOTES</div>`); // couverture + doubles pages + dos
-  const pages = html.map((h) => ({ html: h, cls: ex ? `m-${O.mod} ${O.papier}` : `m-${LIV.style} ${LIV.papier} ${LIV.mat || ""}`, acc: ex ? O.acc : "" }));
+  if (!ex) polVars(LIV);
+  const pages = html.map((h) => ({ html: h, cls: ex ? `m-${O.mod} ${O.papier}` : `m-${LIV.style} ${LIV.papier} ${LIV.mat || ""} ${polCls(LIV)}`, acc: ex ? O.acc : "" }));
   pf = Livre(hote, pages, { pw, ph, deux, rigide: O.couv === "hard" });
   pf.onchange = (i) => { $("lb-n").textContent = i.b ? `${i.a}-${i.b} / ${i.N}` : `${i.a} / ${i.N}`; };
 }
@@ -700,7 +716,9 @@ const MES = [{ mod: "album", style: "indie", papier: "pap-grain", pages: clone(M
 MES[0].pages[0].t.titre = "Indigo Dream"; MES[0].pages[0].t.sous = "Purple Cat";
 let LIV = null, cur = 0, ecran = "table", W = null, retourLecture = "table";
 const ttl = (l) => l.pages[0]?.t?.titre || "Sans titre";
-const pageHtml = (l, pg, ed) => `<div class="page m-${l.style} ${l.papier} ${l.mat || ""}"><div class="pgc">${gab(pg, ed)}</div></div>`;
+const polCls = (l) => `${l.polT ? "lvp-t" : ""} ${l.polP ? "lvp-p" : ""}`;
+const polVars = (l) => { const r = $("p04"); r.style.setProperty("--polt", l.polT ? `"${l.polT}"` : "inherit"); r.style.setProperty("--polp", l.polP ? `"${l.polP}"` : "inherit"); };
+const pageHtml = (l, pg, ed) => `<div class="page m-${l.style} ${l.papier} ${l.mat || ""} ${polCls(l)}"><div class="pgc">${gab(pg, ed)}</div></div>`;
 // une page se dessine toujours en grand (420 px de large), puis se réduit : les petits textes ne sont jamais grossis par le téléphone
 const boite = (l, pg, ed) => `<span class="lv-sc">${pageHtml(l, pg, ed)}</span>`;
 const mini = (l, pg) => `<span class="lv-mini">${boite(l, pg, false)}</span>`;
@@ -801,12 +819,15 @@ let premiere = false, caseSel = null;
 function atelier() { dessine(); dockLv(); if (premiere) { premiere = false; aide("Touche un texte pour l'écrire. Touche une image pour la remplacer."); } }
 function aide(t) { const a = $("lv-aidef"); a.textContent = t; a.classList.add("on"); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("on"), 4200); }
 function dessine() {
+  polVars(LIV); $("lv-dock").classList.toggle("ferme", !dockOuvert); $("p04").style.setProperty("--dockl", dockOuvert ? "170px" : "64px");
   const sc = $("lv-scene"), [w, h] = FORMATS.a5, sw = sc.clientWidth - 20, sh = sc.clientHeight - 30;
   let pw = sw, ph = pw * h / w; if (ph > sh) { ph = sh; pw = ph * w / h; }
   sc.innerHTML = `<div class="lv-feuille" style="width:${Math.floor(pw)}px;height:${Math.floor(ph)}px">${boite(LIV, LIV.pages[cur], true)}</div>`; ech(sc);
   $("lv-num").textContent = `PAGE ${cur + 1} / ${LIV.pages.length}`;
   $("lb-nom").textContent = ttl(LIV);
 }
+$("lv-scene").addEventListener("focusin", (e) => { if (e.target.isContentEditable) $("p04").classList.add("lv-ecrit"); });
+$("lv-scene").addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement || !document.activeElement.isContentEditable) $("p04").classList.remove("lv-ecrit"); }, 120));
 $("lv-scene").addEventListener("click", (e) => { const c = e.target.closest("[data-im]"); if (!c) return; caseSel = c.dataset.im; feuilleImages(); });
 $("lv-scene").addEventListener("input", (e) => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; const pg = LIV.pages[cur]; pg.t = pg.t || {}; pg.t[k] = e.target.innerText.replace(/\n$/, ""); if (cur === 0) $("lb-nom").textContent = ttl(LIV); });
 $("lv-scene").addEventListener("focusout", () => { const th = $("lv-pan").querySelector(".lv-th.on i"); if (th) { th.innerHTML = boite(LIV, LIV.pages[cur], false); ech(th); } });
@@ -820,6 +841,7 @@ function feuilleImages() {
 $("lv-feuil").addEventListener("click", (e) => {
   if (e.target === $("lv-feuil") || e.target.closest("[data-ferme]")) return $("lv-feuil").classList.remove("on");
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.polt !== undefined || b.dataset.polp !== undefined) { if (b.dataset.polt !== undefined) LIV.polT = b.dataset.polt; else LIV.polP = b.dataset.polp; dessine(); dockLv(); return feuillePolices(); }
   if (b.dataset.pdfsave) { const m = $("lv-pdfm"), P = $("lv-feuil")._pdf; const dl = DL;
     if (!dl) { m.textContent = "Ici, le téléchargement n'est pas possible. Dans la Station, il part directement."; return; }
     dl.save({ filename: P.fic, data: P.blob }).then(() => { m.textContent = "Enregistré."; }).catch((er) => { m.textContent = er && er.code === "declined" ? "Téléchargement annulé." : er && er.code === "host_unavailable" ? "Cette appli ne peut pas enregistrer de fichier : ouvre le prototype dans un navigateur." : "Le téléchargement n'a pas pu se faire."; }); return; }
@@ -836,11 +858,20 @@ const ICO = { av: '<path d="M10 3 5 8l5 5"/>', ap: '<path d="m6 3 5 5-5 5"/>', s
 const ico = (k) => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
 function dockLv() {
   const n = LIV.pages.length;
-  $("lv-tabs").innerHTML = `<div class="lv-outils"><button type="button" data-mv="-1" ${cur ? "" : "disabled"} aria-label="Déplacer la page avant">${ico("av")}</button><button type="button" data-mv="1" ${cur < n - 1 ? "" : "disabled"} aria-label="Déplacer la page après">${ico("ap")}</button><button type="button" data-suppr="1" ${n > 1 ? "" : "disabled"}>${ico("sup")}<span>Retirer</span></button><button type="button" data-ajout="1" class="plusp">+ <span>Page</span></button><span style="flex:1"></span><button type="button" data-pdf="1" aria-label="Exporter en PDF">PDF</button><button type="button" data-reg="1">${ico("sty")}<span>Style</span></button><button type="button" data-lire="1" class="fort">${ico("lire")}<span>Feuilleter</span></button></div>`;
+  $("lv-tabs").innerHTML = `<div class="lv-outils"><button type="button" data-mv="-1" ${cur ? "" : "disabled"} aria-label="Déplacer la page avant">${ico("av")}</button><button type="button" data-mv="1" ${cur < n - 1 ? "" : "disabled"} aria-label="Déplacer la page après">${ico("ap")}</button><button type="button" data-suppr="1" ${n > 1 ? "" : "disabled"}>${ico("sup")}<span>Retirer</span></button><button type="button" data-ajout="1" class="plusp">+ <span>Page</span></button><button type="button" data-pages="1" class="${dockOuvert ? "on" : ""}">${dockOuvert ? "▾" : "▴"} <span>Pages</span></button><button type="button" data-pol="1"><b style="font:600 15px 'Cormorant Garamond',serif">Aa</b> <span>Police</span></button><span style="flex:1"></span><button type="button" data-pdf="1" aria-label="Exporter en PDF">PDF</button><button type="button" data-reg="1">${ico("sty")}<span>Style</span></button><button type="button" data-lire="1" class="fort">${ico("lire")}<span>Feuilleter</span></button></div>`;
   $("lv-pan").innerHTML = LIV.pages.map((p, i) => `<button type="button" class="lv-th ${i === cur ? "on" : ""}" data-pg="${i}"><i>${boite(LIV, p, false)}</i>${i + 1}</button>`).join("") + `<button type="button" class="lv-th plus" data-ajout="1"><i>+</i>AJOUTER</button>`;
   ech($("lv-pan")); const on = $("lv-pan").querySelector(".lv-th.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
 }
-let fpMod = null;
+let fpMod = null, dockOuvert = false;
+// la police : celle des titres, celle du texte ; chaque choix montre son allure
+const POLS = [["", "Celle du modèle"], ["Anton", "Anton"], ["Bebas Neue", "Bebas Neue"], ["Oswald", "Oswald"], ["Michroma", "Michroma"], ["Space Grotesk", "Space Grotesk"], ["Lexend", "Lexend"], ["Cinzel", "Cinzel"], ["Cormorant Garamond", "Cormorant"], ["Shippori Mincho", "Shippori Mincho"], ["Permanent Marker", "Marker"], ["JetBrains Mono", "Mono"], ["Silkscreen", "Pixel"]];
+function feuillePolices() {
+  const t = ttl(LIV) || "Titre";
+  $("lv-feuil").innerHTML = `<div class="lv-fc"><div class="lv-fh"><b>La police</b><button type="button" class="lb-b" data-ferme="1">OK</button></div>
+    <p class="lv-q" style="margin:0 0 8px">Les titres</p><div class="lv-pols">${POLS.map(([k, l]) => `<button type="button" class="${(LIV.polT || "") === k ? "on" : ""}" data-polt="${k}"><b style="${k ? `font-family:'${k}'` : ""}">${esc(t.slice(0, 14))}</b><small>${l}</small></button>`).join("")}</div>
+    <p class="lv-q" style="margin:14px 0 8px">Le texte</p><div class="lv-pols">${POLS.filter(([k]) => !["Anton", "Bebas Neue", "Michroma", "Permanent Marker", "Silkscreen"].includes(k)).map(([k, l]) => `<button type="button" class="${(LIV.polP || "") === k ? "on" : ""}" data-polp="${k}"><b style="${k ? `font-family:'${k}'` : ""};font-size:14px;font-weight:400">Il était une fois…</b><small>${l}</small></button>`).join("")}</div></div>`;
+  $("lv-feuil").classList.add("on");
+}
 function feuillePages() {
   if (!fpMod || !MODS[fpMod] || !MODS[fpMod].pages.length) fpMod = MODS[LIV.mod] && MODS[LIV.mod].pages.length ? LIV.mod : "dossier";
   const vus = new Set(), props = MODS[fpMod].pages.filter((p) => !vus.has(p.g) && vus.add(p.g));
@@ -853,6 +884,8 @@ $("lv-dock").addEventListener("click", (e) => {
   if (b.dataset.lire) { O.src = "livret"; return lire(); }
   if (b.dataset.reg) { W = { nouveau: false, etape: 0, style: LIV.style, papier: LIV.papier, mat: LIV.mat || "", scroll: 0 }; return montreLv("wiz"); }
   if (b.dataset.ajout) { fpMod = null; return feuillePages(); }
+  if (b.dataset.pages) { dockOuvert = !dockOuvert; dessine(); return dockLv(); }
+  if (b.dataset.pol) return feuillePolices();
   if (b.dataset.pdf) return exportPdf(LIV, ttl(LIV));
   if (b.dataset.pg) cur = +b.dataset.pg;
   else if (b.dataset.mv) { const j = cur + +b.dataset.mv; if (j < 0 || j >= LIV.pages.length) return; [LIV.pages[cur], LIV.pages[j]] = [LIV.pages[j], LIV.pages[cur]]; cur = j; }

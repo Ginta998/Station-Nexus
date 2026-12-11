@@ -199,6 +199,13 @@
 .ck-wst button.on::before,.ck-wst button.fait::before{background:var(--dk)}
 .ck-wst button.on{color:#f1ebe0}.ck-wst button.fait{color:rgba(241,235,224,.55)}
 .ck-wst button b{display:none}.ck-wst button:disabled{opacity:1;cursor:default}
+
+/* ---- deux vues : les cartes, le booster ---- */
+.ck-gtete{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 12px}.ck-gtete b{display:block;font:400 18px "Michroma",sans-serif}.ck-gtete small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--dk)}
+.ck-nouvc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:63/88;background:none;border:2px dashed color-mix(in srgb,var(--dk) 70%,transparent);color:var(--dk);cursor:pointer;border-radius:10px}.ck-nouvc b{font:300 40px/1 "Lexend",sans-serif}.ck-nouvc span{font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.ck-anim>*{animation:ckMonte .45s cubic-bezier(.2,.7,.2,1) both}.ck-anim>:nth-child(2){animation-delay:.05s}.ck-anim>:nth-child(3){animation-delay:.1s}.ck-anim>:nth-child(4){animation-delay:.15s}.ck-anim>:nth-child(n+5){animation-delay:.2s}
+@keyframes ckMonte{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.ck-expl{font-size:12.5px;color:rgba(241,235,224,.68);line-height:1.4;white-space:normal;min-width:160px}
 </style>
 <div class="ck-top"><button type="button" class="ck-b" id="ck-ret">‹ PROTOTYPES</button><span class="ck-t" id="ck-tt">P03 · CARTES<b id="ck-nom"></b></span></div>
 <div class="ck-zone">
@@ -312,7 +319,7 @@ function reveler() {
   const c = cs[vu]; if (!c) return;
   if (!c.classList.contains("ouverte")) { c.style.transform = ""; c.classList.add("tourne"); setTimeout(() => c.classList.add("ouverte"), 250); setTimeout(() => c.classList.remove("tourne"), 520); possedees[deck].add(tas[vu]); bruit(.5); $("ck-msg").textContent = `${R[DECKS[deck].cartes[tas[vu]][5]][0]} · ${vu + 1} / 5`; return; }
   c.classList.add("partie"); vu++;
-  if (vu >= cs.length) { $("ck-msg").textContent = "AJOUTÉES À TA COLLECTION"; setTimeout(() => montre("pile"), 1600); }
+  if (vu >= cs.length) { $("ck-msg").textContent = "VOILÀ CE QUE TES FANS DÉCOUVRENT"; }
   else $("ck-msg").textContent = `TOUCHE POUR RÉVÉLER · ${vu + 1} / 5`;
 }
 let AC = null; function bruit(v = 1) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = Math.floor(AC.sampleRate * .25), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1800; const g = AC.createGain(); g.gain.value = .18 * v; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); } catch (_) {} }
@@ -375,7 +382,7 @@ function creer() {
   ouvrirDeck(k, true); setTimeout(() => toast("Ton deck est prêt. Touche une carte, puis « Modifier », pour la remplacer par la tienne."), 1200);
 }
 // ouvrir un deck : la boîte s'ouvre et les cartes sortent, l'une derrière l'autre
-function ouvrirDeck(k, anim) { deck = k; ordre = DECKS[k].cartes.map((_, i) => i); fs = 0; montre("pile", anim); }
+function ouvrirDeck(k) { deck = k; ordre = DECKS[k].cartes.map((_, i) => i); fs = 0; montre("classeur"); }
 function pile(anim) {
   const D = DECKS[deck], O = $("ck-ouv");
   O.innerHTML = `<div class="ck-pile${anim ? " sort" : ""}" id="ck-pile">${ordre.map((i) => `<div class="c" data-i="${i}">${carte(deck, i)}</div>`).join("")}</div>
@@ -425,11 +432,11 @@ $("ck-evt").addEventListener("pointerup", (e) => { if (!ge) return; const g = ge
   if (!g.c) return; const i = +g.c.dataset.i; if (i === fs) zoomer(deck, i); else { fs = i; placer(fs); } });
 // le classeur
 function classeur() {
-  const D = DECKS[deck], P = possedees[deck];
-  $("ck-class").innerHTML = `<div class="ck-grille">${D.cartes.map((_, i) => P.has(i) ? `<div class="ck-poche" data-c="${i}">${carte(deck, i, false, true)}</div>` : `<div class="ck-manque">${String(i + 1).padStart(2, "0")}</div>`).join("")}</div>
-    <p style="font-size:13px;color:rgba(241,235,224,.6);line-height:1.5;margin:14px 2px 0">${P.size} / ${D.cartes.length} dans ta collection. Les cases vides s'obtiennent en ouvrant un booster, en achetant l'œuvre, ou en récompense de quête.</p>`;
+  const D = DECKS[deck];
+  $("ck-class").innerHTML = `<div class="ck-gtete"><span><b>${echap(D.nom)}</b><small>${D.cartes.length} CARTES · ${D.code}</small></span></div><div class="ck-grille ck-anim"><button type="button" class="ck-nouvc" data-plusc="1"><b>+</b><span>Nouvelle carte</span></button>${D.cartes.map((_, i) => `<div class="ck-poche" data-c="${i}">${carte(deck, i, false, true)}</div>`).join("")}</div>`;
 }
-$("ck-class").addEventListener("click", (e) => { const p = e.target.closest("[data-c]"); if (p) zoomer(deck, +p.dataset.c); });
+$("ck-class").addEventListener("click", (e) => { if (e.target.closest("[data-plusc]")) return nouvelleCarte(); const p = e.target.closest("[data-c]"); if (p) zoomer(deck, +p.dataset.c); });
+function nouvelleCarte() { const D = DECKS[deck]; D.cartes.push(["Nouvelle carte", "", "TYPE · FAMILLE", "Une phrase qui la raconte.", 2, "c"]); possedees[deck].add(D.cartes.length - 1); ordre.push(D.cartes.length - 1); return modifier(D.cartes.length - 1); }
 // modifier une carte : la carte en grand ; on touche le texte pour écrire, l'image pour la changer
 function modifier(i) { edI = i; $("ck-zoom").classList.remove("on"); montre("ed"); }
 function editeur() {
@@ -449,13 +456,15 @@ function toast(t) { let el = $("ck-toast"); if (!el) { el = document.createEleme
 // ---- le tiroir ----
 function dock() {
   const D = deck ? DECKS[deck] : null; root.style.setProperty("--dk", vue === "wiz" ? W.a : D ? D.a : "#c9a7ff");
-  $("ck-ret").textContent = vue === "lib" ? "‹ PROTOTYPES" : vue === "wiz" ? "‹ ANNULER" : vue === "ed" ? "‹ LE DECK" : "‹ MES DECKS";
+  $("ck-ret").textContent = vue === "lib" ? "‹ PROTOTYPES" : vue === "wiz" ? "‹ ANNULER" : vue === "ed" ? "‹ LES CARTES" : "‹ MES DECKS";
   $("ck-nom").textContent = vue === "lib" ? "Mes decks" : vue === "wiz" ? "Nouveau deck" : vue === "ed" ? "Modifier la carte" : D.nom;
   const T = $("ck-tabs"), P = $("ck-pan"); root.querySelector(".ck-dock").style.display = vue === "wiz" ? "none" : ""; root.querySelector(".ck-zone").style.bottom = vue === "wiz" ? "0" : "";
   if (vue === "lib") { T.innerHTML = ""; P.innerHTML = `<span style="font-size:13px;color:rgba(241,235,224,.7);line-height:1.45;white-space:normal">Tes decks sont rangés ici, comme les carnets. Ouvre une boîte, ou crée un nouveau deck en haut.</span>`; return; }
   if (vue === "ed") { const c = D.cartes[edI]; T.innerHTML = `<button type="button" class="on">${D.sansCout ? "RARETÉ" : "COÛT ET RARETÉ"}</button><button type="button" data-fini="1" style="margin-left:auto;color:var(--dk)">TERMINÉ ✓</button>`;
     P.innerHTML = (D.sansCout ? "" : [1, 2, 3, 4, 5, 6].map((n) => `<button type="button" class="ck-chip ${c[4] === n ? "on" : ""}" data-cout="${n}" style="min-width:42px">${n}</button>`).join("") + `<span style="width:10px;flex-shrink:0"></span>`) + Object.entries(R).map(([k, v]) => `<button type="button" class="ck-chip ${c[5] === k ? "on" : ""}" data-r="${k}">${v[0].charAt(0) + v[0].slice(1).toLowerCase()}</button>`).join(""); return; }
-  T.innerHTML = [["pile", "LA PILE"], ["evt", "L'ÉVENTAIL"], ["classeur", "LE CLASSEUR"], ["booster", "BOOSTER"]].map(([k, l]) => `<button type="button" data-v="${k}" class="${vue === k ? "on" : ""}">${l}</button>`).join("");
+  T.innerHTML = [["classeur", "LES CARTES"], ["booster", "LE BOOSTER"]].map(([k, l]) => `<button type="button" data-v="${k}" class="${vue === k ? "on" : ""}">${l}</button>`).join("");
+  if (vue === "classeur") { P.innerHTML = `<button type="button" class="ck-go" data-plus="1">+ CARTE</button><span class="ck-expl">Tout ton deck. Touche une carte pour la voir en grand et la modifier.</span>`; return; }
+  if (vue === "booster") { P.innerHTML = `<button type="button" class="ck-go" data-v="booster">NOUVEAU BOOSTER</button><span class="ck-expl">Ce que tes fans ouvrent sur ta Station : cinq cartes au hasard, la plus rare en dernier.</span>`; return; }
   P.innerHTML = `<button type="button" class="ck-go" data-plus="1">+ AJOUTER UNE CARTE</button><span style="font-size:12.5px;color:rgba(241,235,224,.65);line-height:1.4;white-space:normal;min-width:160px">${{ pile: "Les cartes l'une derrière l'autre. Glisse pour passer, touche pour ouvrir et modifier.", evt: "Toute la main. Glisse pour parcourir, touche la carte du centre pour l'ouvrir.", classeur: "Ta collection, avec les cases qui manquent.", booster: "Cinq cartes au hasard, la plus rare en dernier." }[vue]}</span>`;
 }
 function montre(v, anim) {
@@ -466,12 +475,12 @@ function montre(v, anim) {
 const dk = root.querySelector(".ck-dock");
 dk.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.v) return montre(b.dataset.v);
-  if (b.dataset.fini) { ordre = [edI, ...ordre.filter((i) => i !== edI)]; return montre("pile"); }
-  if (b.dataset.plus) { const D = DECKS[deck]; D.cartes.push(["Nouvelle carte", "", "TYPE · FAMILLE", "Une phrase qui la raconte.", 2, "c"]); possedees[deck].add(D.cartes.length - 1); ordre.push(D.cartes.length - 1); return modifier(D.cartes.length - 1); }
+  if (b.dataset.fini) return montre("classeur");
+  if (b.dataset.plus) return nouvelleCarte();
   if (b.dataset.cout) DECKS[deck].cartes[edI][4] = +b.dataset.cout; else if (b.dataset.r) DECKS[deck].cartes[edI][5] = b.dataset.r; else return;
   editeur(); dock(); });
 $("ck-zm").onclick = () => modifier(zI);
-$("ck-ret").onclick = () => { if (vue === "lib") return aller(""); if (vue === "ed") { ordre = [edI, ...ordre.filter((i) => i !== edI)]; return montre("pile"); } montre("lib"); };
+$("ck-ret").onclick = () => { if (vue === "lib") return aller(""); if (vue === "ed") return montre("classeur"); montre("lib"); };
 (window.PROTO = window.PROTO || {}).p03 = { open() { root.classList.add("on"); montre("lib"); }, close() { root.classList.remove("on"); if (son) son.pause(); } };
 })();
 </script>

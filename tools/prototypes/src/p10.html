@@ -224,7 +224,8 @@
 .em-q4{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:10%;color:#fff}.em-q4 b{font:400 clamp(12px,3vw,17px) "Michroma",sans-serif}.em-q4 span{font-size:12px;opacity:.8}
 .em-ean{display:block;width:34%;height:9%;margin-top:10px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 3px,#fff 3px 4px,transparent 4px 6px);border:4px solid #fff}
 .em-zoomv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#000}
-.em-zoomc{flex:1;overflow:auto;display:flex;gap:0;touch-action:auto}.em-zoomc img{height:200%;max-height:none;width:auto}
+.em-zoomc{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom}.em-zoomc .in{display:flex;width:calc(var(--z) * 100%);margin:0 auto}.em-zoomc img{flex:0 0 calc(100% / var(--n));width:calc(100% / var(--n));height:auto;max-width:none;object-fit:contain;user-select:none}
+.em-zoomb{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:6px;background:rgba(0,0,0,.7);border:1px solid rgba(241,235,224,.2)}.em-zoomb .em-b{min-width:44px;font-size:18px}.em-zoomb b{min-width:34px;text-align:center;font:600 13px "JetBrains Mono",monospace}
 .em-lbas .em-lien{color:#8fbaff;font-size:13px}
 /* la BD cartonnée : chasse, carton, mors, gardes à motif, page de titre, quatrième */
 .em-lp.chasse{background:transparent!important}
@@ -308,6 +309,60 @@
 .em-steps button.on::before,.em-steps button.fait::before{background:var(--acc)}
 .em-steps button.on{color:#f1ebe0}.em-steps button.fait{color:rgba(241,235,224,.55)}
 .em-steps button b{display:none}.em-steps button:disabled{opacity:1;cursor:default}
+/* ---- l'accueil : l'étagère ---- */
+.em-eyebrow{margin:0 0 4px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--acc)}
+.em-tete h3{font-size:22px}
+.em-etag{margin:6px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:0 max(16px,env(safe-area-inset-left,0px));background:radial-gradient(90% 120% at 50% 100%,rgba(200,50,60,.08),transparent 60%)}
+.em-rayon{position:relative;display:flex;align-items:flex-end;gap:14px;overflow-x:auto;scrollbar-width:none;padding:30px 6px 0;min-height:190px}
+.em-rayon::after{content:"";position:sticky;flex:0 0 1px}
+.em-etag{position:relative}
+.em-etag::after{content:"";display:block;height:14px;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));background:linear-gradient(180deg,#3a2c20,#231a12 60%,#140f0a);box-shadow:0 14px 24px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,220,170,.18)}
+.em-tome{position:relative;flex:0 0 auto;display:block;padding:0;margin:0 0 -1px;background:none;border:0;cursor:pointer;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+.em-tome .c{position:relative;display:block;width:var(--w);aspect-ratio:var(--r);background:#1d1b19 center/cover;box-shadow:inset 3px 0 0 rgba(255,255,255,.18),inset 6px 0 8px rgba(0,0,0,.35),3px 0 0 #ece5d6,4px 1px 0 #cfc6b4,5px 1px 0 #b9b09c,0 16px 18px -8px rgba(0,0,0,.75)}
+.em-tome.rtl .c{box-shadow:inset -3px 0 0 rgba(255,255,255,.18),inset -6px 0 8px rgba(0,0,0,.35),-3px 0 0 #ece5d6,-4px 1px 0 #cfc6b4,-5px 1px 0 #b9b09c,0 16px 18px -8px rgba(0,0,0,.75)}
+.em-tome.rigide .c{border-radius:1px 3px 3px 1px;box-shadow:inset 4px 0 0 rgba(0,0,0,.35),inset 5px 0 0 rgba(255,255,255,.2),2px 0 0 #2b2622,5px 0 0 #ece5d6,6px 1px 0 #cfc6b4,7px 2px 0 #2b2622,0 18px 20px -8px rgba(0,0,0,.8)}
+.em-tome.f-manga{--w:86px;--r:128/182}.em-tome.f-bd{--w:112px;--r:24/32}.em-tome.f-comics{--w:92px;--r:17/26}.em-tome.f-webtoon{--w:72px;--r:9/18}
+.em-tome .c{box-sizing:border-box}
+.em-tome.f-webtoon .c{border-radius:12px;border:4px solid #0c0c0e;box-shadow:0 0 0 1px #444,0 16px 18px -8px rgba(0,0,0,.75);background-position:top}
+.em-tome .c em{position:absolute;inset:12% 8% auto;font:400 13px/1.1 "Anton",sans-serif;font-style:normal;color:#f1ebe0;text-transform:uppercase;text-align:center}
+.em-tome u{position:absolute;right:5px;top:5px;padding:1px 5px;background:#c8323c;color:#fff;font:700 10px "JetBrains Mono",monospace;text-decoration:none}
+.em-tome:hover{transform:translateY(-4px)}
+.em-tome.on{transform:translateY(-12px) scale(1.06);filter:drop-shadow(0 0 18px rgba(200,50,60,.35))}
+.em-tome.nouv .c{--w:84px;--r:128/182;display:grid;place-content:center;justify-items:center;gap:4px;background:none;border:2px dashed rgba(200,50,60,.7);box-shadow:none;color:var(--acc)}
+.em-tome.nouv b{font:300 38px/1 "Lexend",sans-serif}.em-tome.nouv small{font:700 9px "JetBrains Mono",monospace;letter-spacing:.14em}
+.em-rayon>*{animation:emMonte .5s cubic-bezier(.2,.7,.2,1) both}.em-rayon>:nth-child(2){animation-delay:.07s}.em-rayon>:nth-child(3){animation-delay:.14s}.em-rayon>:nth-child(4){animation-delay:.21s}.em-rayon>:nth-child(n+5){animation-delay:.28s}
+@keyframes emMonte{from{opacity:0;transform:translateY(18px)}}
+.em-notice{margin-top:26px;padding:18px;border:1px solid rgba(241,235,224,.12);background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);animation:emMonte .4s ease-out both}
+.em-notice h2{margin:2px 0 4px;font:400 24px/1.2 "Michroma",sans-serif}.em-aut{margin:0 0 14px;color:rgba(241,235,224,.65);font-size:14px}
+.em-nacts{display:flex;gap:10px;flex-wrap:wrap}.em-nacts .em-go{flex:1;min-width:140px;min-height:52px;font-size:12px}
+/* ---- la page des planches ---- */
+.em-plbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}
+.em-plbar label.em-go{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;cursor:pointer;font-size:12px}.em-plbar label.em-go b{font:300 22px/1 "Lexend",sans-serif}
+.em-plbar .em-sens{margin:0;font-size:11px}
+.em-regcouv{display:flex;gap:14px;align-items:center;margin-bottom:6px}.em-regcouv .c{flex:0 0 74px;aspect-ratio:.7;background:#1b1a19 center/cover;border:1px solid rgba(255,255,255,.15);cursor:pointer;padding:0}.em-regcouv>div{display:flex;flex-direction:column;gap:8px;flex:1}
+.em-lact{display:flex;gap:6px}
+/* ---- l'assistant ---- */
+.em-formes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:640px){.em-formes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.em-forme{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:230px;padding:16px 8px 12px;background:rgba(255,255,255,.025);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;cursor:pointer}
+.em-forme .em-tome{margin-bottom:10px;pointer-events:none}.em-forme .em-tome.f-bd{--w:116px}
+.em-forme b{font:600 16px "Lexend",sans-serif}.em-forme small{font-size:12px;color:rgba(241,235,224,.55)}
+.em-forme.on{border-color:var(--acc);background:rgba(200,50,60,.08)}.em-forme.on .em-tome{transform:translateY(-6px) scale(1.04)}
+.em-departs{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:640px){.em-departs{grid-template-columns:repeat(3,1fr)}}
+.em-dep{display:grid;grid-template-columns:120px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:16px;padding:14px;background:rgba(255,255,255,.025);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;text-align:left;cursor:pointer}
+.em-dep .o{grid-row:1/3;display:grid;place-items:center;height:112px}.em-dep b{align-self:end;font:600 18px "Lexend",sans-serif}.em-dep small{align-self:start;font-size:13px;color:rgba(241,235,224,.6)}
+.em-dep.on{border-color:var(--acc);background:rgba(200,50,60,.08)}
+@media (min-width:640px){.em-dep{grid-template-columns:1fr;text-align:center;justify-items:center;row-gap:4px}.em-dep .o{grid-row:auto;height:150px}}
+.em-opl{position:relative;display:block;width:110px;height:104px}.em-opl i{position:absolute;left:calc(50% - 32px + var(--x));bottom:0;width:64px;aspect-ratio:.7;background:#f4efe4 center/cover;box-shadow:0 6px 14px rgba(0,0,0,.5);transform:rotate(var(--r));transform-origin:50% 100%}.em-opl.wt i{aspect-ratio:.4;width:44px;left:calc(50% - 22px + var(--x))}
+.em-oscr{display:flex;flex-direction:column;gap:2px;width:96px;height:106px;padding:8px 8px;background:#f6f2e8;color:#1a1a1a;font:7px/1.25 "Courier New",monospace;box-shadow:0 8px 16px rgba(0,0,0,.5);transform:rotate(-3deg);overflow:hidden;text-align:left}
+.em-oscr b{font-size:8px;text-decoration:underline}.em-oscr i{font-style:normal;font-weight:700;margin-top:3px}.em-oscr u{text-decoration:none}.em-oscr em{font-style:normal;font-weight:700;color:#c8323c;margin-top:3px}
+.em-osb{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:112px;padding:7px;background:#f6f2e8;box-shadow:0 8px 16px rgba(0,0,0,.5);transform:rotate(3deg)}.em-osb i{aspect-ratio:16/9;background:center/cover;border:1px solid #222}
+.em-titrew{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.em-tome.grand.f-manga{--w:120px}.em-tome.grand.f-bd{--w:150px}.em-tome.grand.f-comics{--w:126px}.em-tome.grand.f-webtoon{--w:96px}
+.em-tome .c.vide{display:flex;flex-direction:column;justify-content:space-between;padding:12% 8%;background:linear-gradient(160deg,#c8323c,#5d1419)}
+.em-tome .c.vide em{position:static;font-size:16px;overflow-wrap:anywhere}.em-tome .c.vide small{font:600 9px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;text-align:center;text-transform:uppercase}
+.em-petit.centre{text-align:center}
 </style>
 
 <div class="em-top"><button type="button" class="em-b" id="em-ret">‹ PROTOTYPES</button><span class="em-t">P10 · EMAKI<button type="button" id="em-nom" aria-label="Réglages de l'emaki">Mes emaki</button></span></div>
@@ -384,24 +439,43 @@ const feuil = (titre, corps, ferme = "FERMER") => { const F = $("em-feuil"); $("
 const fermeFeuil = () => $("em-feuil").classList.remove("on");
 
 // ===================== mes emaki =====================
-function liste() {
-  $("em-listec").innerHTML = `<div class="em-tete"><h3>Mes emaki</h3><button type="button" class="em-go" data-nouv="1">+ NOUVEAU</button></div>
-  <div class="em-grille">${MES.map((m, i) => { const n = m.chaps.reduce((a, c) => a + c.pl.length, 0); return `<button type="button" class="em-tuile" data-ouv="${i}"><span class="p" style="background-image:url(${I(m.couv || "")})">${m.couv ? "" : `<em>${FORMATS[m.format].l.toUpperCase()}</em>`}${m.ex ? `<u>EXEMPLE</u>` : ""}</span><b>${esc(m.titre)}</b><small>${FORMATS[m.format].l} · ${FORMATS[m.format].s.toLowerCase()}${n ? ` · ${n} p.` : ""}</small></button>`; }).join("")}</div>
-  <p class="em-dit" style="margin-top:20px">Les exemples sont montés avec tes images pour voir le sens de lecture. Touche-en un : il s'ouvre en lecture.</p>`;
+// l'accueil : tes tomes debout sur une étagère ; touche-en un, il s'avance et sa fiche s'ouvre dessous
+let SEL = 0;
+const pagesDe = (m) => m.chaps.reduce((a, c) => a + c.pl.length, 0);
+function tome(m, i) {
+  const f = m.format, rig = m.reliure === "rigide";
+  return `<button type="button" class="em-tome f-${f} ${rig ? "rigide" : ""} ${m.format === "manga" ? "rtl" : ""} ${i === SEL ? "on" : ""}" data-sel="${i}" aria-label="${esc(m.titre)}"><span class="c" style="background-image:url(${I(m.couv || (m.chaps[0].pl[0] || {}).src || "")})">${m.couv || m.chaps[0].pl.length ? "" : `<em>${esc(m.titre)}</em>`}</span>${m.tome ? `<u>${esc(m.tome)}</u>` : ""}</button>`;
 }
+function liste() {
+  if (SEL >= MES.length) SEL = 0;
+  const m = MES[SEL], n = m ? pagesDe(m) : 0, F = m && FORMATS[m.format];
+  $("em-listec").innerHTML = `<div class="em-tete"><div><p class="em-eyebrow">EMAKI · ${pluriel(MES.length, "ŒUVRE")}</p><h3>Mes emaki</h3></div><button type="button" class="em-go" data-nouv="1">+ NOUVEAU</button></div>
+  <div class="em-etag"><div class="em-rayon"><button type="button" class="em-tome nouv" data-nouv="1" aria-label="Nouvel emaki"><span class="c"><b>+</b><small>NOUVEAU</small></span></button>${MES.map(tome).join("")}</div></div>
+  ${m ? `<div class="em-notice"><p class="em-eyebrow">${F.l.toUpperCase()} · ${F.s.toUpperCase()} · ${pluriel(m.chaps.length, wt0(m) ? "ÉPISODE" : "CHAPITRE")}${n ? ` · ${n} PAGES` : ""}${m.ex ? " · EXEMPLE" : ""}</p><h2>${esc(m.titre)}</h2>${m.auteur ? `<p class="em-aut">de ${esc(m.auteur)}</p>` : ""}
+    <div class="em-nacts">${n ? `<button type="button" class="em-go" data-lirel="${SEL}">${wt0(m) ? "▶ LIRE" : "📖 LIRE"}</button>` : ""}<button type="button" class="em-go ${n ? "creux" : ""}" data-ouv="${SEL}">✎ ${n ? "MODIFIER" : "COMMENCER"}</button></div></div>` : ""}`;
+}
+const wt0 = (m) => m.format === "webtoon";
 // ===================== l'assistant : quoi, format, titre =====================
-const ETAPES = ["Quoi", "Format", "Titre"];
 const QUOI = [["pl", "Publier mes planches", "C'est dessiné : je dépose les pages.", "▤"], ["script", "Écrire le script", "Ou importer celui que j'ai déjà.", "✎"], ["sb", "Faire un storyboard", "Avec mes gabarits, ou mes pages déjà dessinées.", "▦"]];
 const NOMQ = { pl: "Planches", script: "Script", sb: "Storyboard" };
 const mini = (f) => `<span class="em-mini ${f === "webtoon" ? "wt" : ""}">${fleche(FORMATS[f].sens)}</span>`;
+// trois questions courtes, et des images : la forme, le départ, le titre
+const COUV_F = { manga: "up-79a083c1.webp", bd: "up-970b82b4.webp", comics: "art-cr7.webp", webtoon: "em-wt-02.webp" };
+function objDepart(k) {
+  const pg = W.format === "bd" ? ["em-bd-01", "em-bd-02", "em-bd-03"] : W.format === "webtoon" ? ["em-wt-01", "em-wt-02", "em-wt-03"] : ["em-manga-02", "em-manga-03", "em-manga-04"];
+  if (k === "pl") return `<span class="em-opl ${W.format === "webtoon" ? "wt" : ""}">${pg.map((x, i) => `<i style="background-image:url(${I(x + ".webp")});--r:${[-9, 0, 8][i]}deg;--x:${[-26, 0, 26][i]}px"></i>`).join("")}</span>`;
+  if (k === "script") return `<span class="em-oscr"><b>${W.format === "webtoon" ? "ÉCRAN 1" : "PLANCHE 1"}</b><i>CASE 1</i><u>Un dojo sur un toit, au crépuscule.</u><i>KAI</i><u>Encore une fois.</u><i>CASE 2</i><u>Gros plan sur le sabre.</u><em>SFX : SHIIN</em></span>`;
+  return `<span class="em-osb">${["sb-c22", "sb-c11", "sb-c05", "sb-c14"].map((x) => `<i style="background-image:url(${I(x + ".webp")})"></i>`).join("")}</span>`;
+}
+const ETAPES = ["La forme", "Le départ", "Le titre"];
 function wiz() {
   const e = W.etape, F = FORMATS[W.format];
   $("em-steps").innerHTML = ETAPES.map((t, k) => `<button type="button" data-go="${k}" class="${k === e ? "on" : k < e ? "fait" : ""}" ${k > e ? "disabled" : ""}>${t}</button>`).join("");
   let h = "";
-  if (e === 0) h = `<p class="em-q">Qu'est-ce que tu veux faire ?</p><p class="em-dit">Le reste s'ajoute plus tard, dans la même œuvre.</p><div class="em-quoi">${QUOI.map(([k, l, d, ic]) => `<button type="button" class="em-qc ${W.quoi === k ? "on" : ""}" data-quoi="${k}"><i>${ic}</i><span><b>${l}</b><small>${d}</small></span></button>`).join("")}</div>`;
-  if (e === 1) h = `<p class="em-q">Quel format ?</p><p class="em-dit">Il fixe le sens de lecture.</p><div class="em-cartes">${Object.entries(FORMATS).map(([k, f]) => `<button type="button" class="em-carte ${W.format === k ? "on" : ""}" data-fmt="${k}">${mini(k)}<b>${f.l}</b><small>${f.s}</small></button>`).join("")}</div>
-    ${EDITIONS[W.format] ? `<p class="em-k">L'ÉDITION · PAPIER, GRAMMAGE, COUVERTURE</p><div class="em-quoi">${EDITIONS[W.format].map((x) => `<button type="button" class="em-qc ${W.edition === x.k ? "on" : ""}" data-edition="${x.k}"><i style="font-size:13px">${x.g}<small style="font-size:9px">g</small></i><span><b>${x.l}</b><small>${x.d} ${PAPIERS[x.papier].l}, ${COUVS[x.reliure].toLowerCase()}${x.jaq ? ", jaquette" : ""}.</small></span></button>`).join("")}</div><p class="em-petit">Tout se règle ensuite en détail : papier, grammage, couverture, jaquette, pelliculage.</p>` : `<p class="em-k">LARGEUR</p><div class="em-tailles">${F.tailles.map(([k, l]) => `<button type="button" class="em-chip ${W.taille === k ? "on" : ""}" data-taille="${k}">${l}</button>`).join("")}</div>`}`;
-  if (e === 2) h = `<p class="em-q">Son titre ?</p><p class="em-k">TITRE</p><input class="em-in" id="em-titre" maxlength="60" value="${esc(W.titre)}" placeholder="Le titre de ton ${F.l.toLowerCase()}" autocomplete="off"><p class="em-k">AUTEUR</p><input class="em-in" id="em-auteur" maxlength="60" value="${esc(W.auteur)}" placeholder="Ton nom d'artiste" autocomplete="off"><p class="em-dit" style="margin-top:12px">Tout se change ensuite en touchant le titre en haut.</p>`;
+  if (e === 0) h = `<p class="em-q">Tu crées…</p><div class="em-formes">${Object.entries(FORMATS).map(([k, f]) => `<button type="button" class="em-forme f-${k} ${W.format === k ? "on" : ""}" data-fmt="${k}"><span class="em-tome f-${k} ${k === "bd" ? "rigide" : ""}"><span class="c" style="background-image:url(${I(COUV_F[k])})"></span></span><b>${k === "manga" ? "Un manga" : k === "bd" ? "Une BD" : k === "comics" ? "Un comics" : "Un webtoon"}</b><small>${f.s}</small></button>`).join("")}</div>
+    ${EDITIONS[W.format] ? `<p class="em-k">L'ÉDITION</p><div class="em-tailles">${EDITIONS[W.format].map((x) => `<button type="button" class="em-chip ${W.edition === x.k ? "on" : ""}" data-edition="${x.k}">${x.l}</button>`).join("")}</div><p class="em-petit">${(() => { const x = EDITIONS[W.format].find((y) => y.k === W.edition); return x ? `${x.d} ${PAPIERS[x.papier].l} ${x.g} g, ${COUVS[x.reliure].toLowerCase()}${x.jaq ? ", jaquette" : ""}.` : ""; })()}</p>` : `<p class="em-k">LARGEUR DES BANDES</p><div class="em-tailles">${F.tailles.map(([k, l]) => `<button type="button" class="em-chip ${W.taille === k ? "on" : ""}" data-taille="${k}">${l}</button>`).join("")}</div>`}`;
+  if (e === 1) h = `<p class="em-q">Tu commences par…</p><div class="em-departs">${[["pl", W.format === "webtoon" ? "Mes bandes" : "Mes planches", "Elles sont dessinées : je les dépose"], ["script", "Le script", "J'écris, ou j'importe le mien"], ["sb", "Le storyboard", "Je prépare mes pages"]].map(([k, l, d]) => `<button type="button" class="em-dep ${W.quoi === k ? "on" : ""}" data-quoi="${k}"><span class="o">${objDepart(k)}</span><b>${l}</b><small>${d}</small></button>`).join("")}</div><p class="em-petit centre">Le reste s'ajoute plus tard, dans la même œuvre.</p>`;
+  if (e === 2) h = `<p class="em-q">Son titre</p><div class="em-titrew"><span class="em-tome f-${W.format} ${W.format === "bd" ? "rigide" : ""} grand"><span class="c vide"><em id="em-tprev">${esc(W.titre) || "TITRE"}</em><small id="em-aprev">${esc(W.auteur)}</small></span></span><div><input class="em-in" id="em-titre" maxlength="60" value="${esc(W.titre)}" placeholder="Le titre" autocomplete="off"><input class="em-in" id="em-auteur" maxlength="60" value="${esc(W.auteur)}" placeholder="Ton nom d'artiste" autocomplete="off" style="margin-top:8px"><p class="em-petit">La couverture se pose ensuite : une image à toi, ou ta première page.</p></div></div>`;
   $("em-corps").innerHTML = h;
   $("em-pied").innerHTML = `<button type="button" class="em-go creux" data-rec="1">${e ? "RETOUR" : "ANNULER"}</button><button type="button" class="em-go" data-av="1">${e === 2 ? "CRÉER" : "SUIVANT"}</button>`;
   if (e === 2) setTimeout(() => $("em-titre") && !W.titre && $("em-titre").focus(), 60);
@@ -418,7 +492,7 @@ function projet() {
   $("em-nom").textContent = P.titre;
   P.outils.sort((a, c) => ORDRE.indexOf(a) - ORDRE.indexOf(c));
   if (!P.outils.includes(tab)) tab = P.outils[P.outils.length - 1];
-  $("em-dock").innerHTML = P.outils.map((k) => `<button type="button" class="${tab === k ? "on" : ""}" data-tab="${k}">${NOMQ[k].toUpperCase()}</button>`).join("") + (P.outils.length < 3 ? `<button type="button" class="plus" data-plus="1">+ AJOUTER</button>` : "");
+  $("em-dock").innerHTML = P.outils.length > 1 ? P.outils.map((k) => `<button type="button" class="${tab === k ? "on" : ""}" data-tab="${k}">${NOMQ[k].toUpperCase()}</button>`).join("") : ""; $("em-dock").hidden = P.outils.length < 2;
   $("em-zone").scrollTop = 0;
   ({ script, sb: storyboard, pl: planches })[tab]();
 }
@@ -430,7 +504,7 @@ function plus() {
 }
 function reglages() {
   const F = FORMATS[P.format];
-  feuil("Réglages", `<p class="em-k" style="margin-top:0">TITRE</p><input class="em-in" data-reg="titre" maxlength="60" value="${esc(P.titre)}"><p class="em-k">AUTEUR</p><input class="em-in" data-reg="auteur" maxlength="60" value="${esc(P.auteur)}">
+  feuil("Réglages", `<div class="em-regcouv"><button type="button" class="c" data-couvch="1" style="background-image:url(${I(P.couv || ((P.chaps[0] || {}).pl || [])[0]?.src || "")})" aria-label="Changer la couverture"></button><div><button type="button" class="em-go creux" data-couvch="1">CHANGER LA COUVERTURE</button>${P.outils.length < 3 ? `<button type="button" class="em-go creux" data-plus="1">+ ${ORDRE.filter((k) => !P.outils.includes(k)).map((k) => NOMQ[k].toUpperCase()).join(" OU ")}</button>` : ""}</div></div><p class="em-k">TITRE</p><input class="em-in" data-reg="titre" maxlength="60" value="${esc(P.titre)}"><p class="em-k">AUTEUR</p><input class="em-in" data-reg="auteur" maxlength="60" value="${esc(P.auteur)}">
     <p class="em-k">FORMAT · SENS DE LECTURE</p><div class="em-tailles">${Object.entries(FORMATS).map(([k, f]) => `<button type="button" class="em-chip ${P.format === k ? "on" : ""}" data-rfmt="${k}">${f.l} · ${f.s.toLowerCase()}</button>`).join("")}</div>
     ${F.tailles.length > 1 ? `<p class="em-k">TAILLE DE LA PAGE</p><div class="em-tailles">${F.tailles.map(([k, l]) => `<button type="button" class="em-chip ${P.taille === k ? "on" : ""}" data-rtaille="${k}">${l}</button>`).join("")}</div>` : ""}
     ${EDITIONS[P.format] ? `<p class="em-k">ÉDITION</p><div class="em-tailles">${EDITIONS[P.format].map((x) => `<button type="button" class="em-chip ${P.edition === x.k ? "on" : ""}" data-redition="${x.k}">${x.l}</button>`).join("")}</div>
@@ -579,11 +653,12 @@ const numeros = (ch) => { let n = 1; return ch.pl.map((p) => { const k = n; n +=
 function planches() {
   const ch = P.chaps[P.chap], nums = numeros(ch), w = wt(), sens = fm().sens, M = mot(), ctl = ch.pl.map(controle), nErr = ctl.filter((c) => pire(c) === "err").length, nAtt = ctl.filter((c) => pire(c) === "att").length;
   let h = `<div class="em-pl"><div class="em-chtete"><button type="button" class="em-chsel" data-chapitres="1"><b>${esc(ch.nom)}</b><span>${pluriel(ch.pl.length, M.pl)}${P.chaps.length > 1 ? ` · ${P.chap + 1}/${P.chaps.length}` : ""} ▾</span></button><button type="button" class="em-etat e${ETATS.indexOf(ch.etat)}" data-chapitres="1">${ch.etat === "En ligne" ? "En ligne" : ch.etat === "Programmée" ? "Programmé" : "Publier"}</button></div>`;
-  if (ch.pl.length && !w) h += `<div class="em-livrecard"><button type="button" class="couv" data-lire="1" style="background-image:url(${I(P.couv || ch.pl[0].src)})" aria-label="Ouvrir le livre"></button><div><b>${esc(P.titre)}</b><small>${EDITIONS[P.format] && P.edition ? EDITIONS[P.format].find((x) => x.k === P.edition).l + " · " : ""}${(PAPIERS[P.papier] || {}).l || ""} ${P.g} g · ${(COUVS[P.reliure] || "").toLowerCase()}</small><button type="button" class="em-go creux" data-lire="1">📖 OUVRIR LE LIVRE</button><button type="button" class="em-lien" data-couvch="1">Changer la couverture</button></div></div>`;
+  if (false) h += `<div class="em-livrecard"><button type="button" class="couv" data-lire="1" style="background-image:url(${I(P.couv || ch.pl[0].src)})" aria-label="Ouvrir le livre"></button><div><b>${esc(P.titre)}</b><small>${EDITIONS[P.format] && P.edition ? EDITIONS[P.format].find((x) => x.k === P.edition).l + " · " : ""}${(PAPIERS[P.papier] || {}).l || ""} ${P.g} g · ${(COUVS[P.reliure] || "").toLowerCase()}</small><button type="button" class="em-go creux" data-lire="1">📖 OUVRIR LE LIVRE</button><button type="button" class="em-lien" data-couvch="1">Changer la couverture</button></div></div>`;
   if (!ch.pl.length) h += `<label class="em-drop grand" id="em-drop"><i>⇪</i><b>Dépose toutes tes ${M.pls} d'un coup</b><span>Sélectionne-les toutes en même temps (images, un PDF, ou un ZIP / CBZ). Elles se rangent dans l'ordre de leurs noms : 01, 02, 03…</span><span class="em-go">CHOISIR MES ${M.pls.toUpperCase()}</span><input type="file" class="em-fic" accept="image/*,application/pdf,.zip,.cbz,application/zip" multiple hidden></label><label class="em-lien" style="margin-top:10px;display:inline-block;cursor:pointer">Ou tout un dossier<input type="file" class="em-fic" webkitdirectory multiple hidden></label><button type="button" class="em-lien" data-ex="1" style="margin-top:12px">Essayer avec des pages volontairement ratées, pour voir les contrôles</button>`;
   else {
-    h += `<div class="em-bilan ${nErr ? "err" : nAtt ? "att" : "ok"}"><b>${nErr ? `${nErr} À REFAIRE` : nAtt ? `${nAtt} À VÉRIFIER` : "TOUT EST LISIBLE"}</b><span>${nErr + nAtt ? "Touche une page marquée pour savoir pourquoi." : `Elles se liront comme un vrai ${FORMATS[P.format].l.toLowerCase()}.`}</span></div>`;
-    h += deplace >= 0 ? `<div class="em-bandeau">Touche la page où poser la ${M.pl} ${deplace + 1}. <button type="button" class="em-lien" data-annule="1">Annuler</button></div>` : `<div class="em-sens">${SENSL[sens]}</div>`;
+    h += `<div class="em-plbar"><label class="em-go"><b>+</b> ${M.PLS || M.pls.toUpperCase()}<input type="file" class="em-fic" accept="image/*,application/pdf,.zip,.cbz,application/zip" multiple hidden></label><span class="em-sens">${SENSL[sens]}</span></div>`;
+    if (nErr + nAtt) h += `<div class="em-bilan ${nErr ? "err" : "att"}"><b>${nErr ? `${nErr} À REFAIRE` : `${nAtt} À VÉRIFIER`}</b><span>Touche une page marquée : « Ajuster » la remet d'aplomb.</span></div>`;
+    if (deplace >= 0) h += `<div class="em-bandeau">Touche la page où poser la ${M.pl} ${deplace + 1}. <button type="button" class="em-lien" data-annule="1">Annuler</button></div>`;
     h += `<div class="em-pgr ${sens === "rtl" ? "rtl" : ""} ${w ? "wt" : ""} ${deplace >= 0 ? "pose" : ""}">${ch.pl.map((p, i) => `<button type="button" class="em-th ${p.double ? "double" : ""} ${i === deplace ? "on" : ""}" data-pl="${i}" draggable="true" style="--f:${feuille()}"><i style="background-image:url(${I(p.src)})"><em class="${pire(ctl[i])}">${pire(ctl[i]) === "ok" ? "✓" : "!"}</em>${p.src === P.couv ? `<u>COUV.</u>` : ""}</i><span>${String(nums[i]).padStart(2, "0")}${p.double ? "–" + String(nums[i] + 1).padStart(2, "0") + " · double" : ""}</span></button>`).join("")}<label class="em-th ajout"><i>+</i><span>Ajouter</span><input type="file" class="em-fic" accept="image/*,application/pdf" multiple hidden></label></div>`;
   }
   $("em-zone").innerHTML = h + "</div>";
@@ -646,10 +721,10 @@ async function exemplesControle() {
 // le lecteur : manga et BD se lisent comme un livre (le moteur du Carnet), le webtoon défile
 let livre = null, depLivre = 0, pagesL = [], labels = [];
 function lecteur(depart = 0) {
-  const ch = P.chaps[P.chap]; if (!ch.pl.length) return;
+  const ch = P.chaps[P.chap]; if (!ch.pl.length) return; if (ecran === "proj") lectDe = "proj";
   const L = $("em-lect"); L.classList.add("on"); L.style.setProperty("--f", feuille());
   if (wt()) { L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span>${esc(ch.nom)}</span></div><div class="em-wtl" id="em-wtl">${ch.pl.map((p, i) => `<img src="${I(p.src)}" alt="${mot().Pl} ${i + 1}" loading="lazy">`).join("")}${fin()}</div><div class="em-prog"><i id="em-progb"></i></div>`; const s = $("em-wtl"); s.onscroll = () => { $("em-progb").style.width = (100 * s.scrollTop / Math.max(1, s.scrollHeight - s.clientHeight)) + "%"; }; return; }
-  L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span id="em-linfo">${esc(ch.nom)}</span><button type="button" class="em-b" data-loupe="1" aria-label="Agrandir la page">⌕ LOUPE</button></div><div class="em-livrez" id="em-livrez"></div><div class="em-lbas"><span id="em-lnum"></span><span>${SENSL[fm().sens]}</span></div>`;
+  L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span id="em-linfo">${esc(ch.nom)}</span><span class="em-lact"><button type="button" class="em-b" data-loupe="1" aria-label="Agrandir la page">⌕ LOUPE</button>${lectDe === "liste" ? `<button type="button" class="em-b" data-lmod="1">✎ MODIFIER</button>` : ""}</span></div><div class="em-livrez" id="em-livrez"></div><div class="em-lbas"><span id="em-lnum"></span><span>${SENSL[fm().sens]}</span></div>`;
   if (depart) return monte(depart);
   // l'arrivée du Carnet et du Manuscrit : le livre fermé tombe devant toi, se pose avec un bruit sourd, puis sa couverture se soulève un instant
   monte(0); const z = $("em-livrez"); z.classList.remove("drop"); void z.offsetWidth; z.classList.add("drop");
@@ -705,25 +780,31 @@ function loupe() {
   const z = $("em-livrez"), info = z && z._info; if (!info) return; const idx = [info.a, info.b].filter(Boolean).map((k) => k - 1).filter((k) => pagesL[k] && /em-pgi/.test(pagesL[k].html));
   const srcs = idx.map((k) => (pagesL[k].html.match(/url\(([^)]+)\)/) || [])[1]).filter(Boolean), uniques = [...new Set(srcs)];
   if (!uniques.length) return toast("Rien à agrandir sur cette page.");
-  const o = document.createElement("div"); o.className = "em-zoomv"; o.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-zferme="1">✕ FERMER LA LOUPE</button><span>Fais glisser pour te déplacer</span></div><div class="em-zoomc">${(fm().sens === "rtl" ? uniques.slice().reverse() : uniques).map((u) => `<img src="${u}" alt="">`).join("")}</div>`;
+  const o = document.createElement("div"); o.className = "em-zoomv"; o.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-zferme="1">✕ FERMER LA LOUPE</button><span>Fais glisser pour te déplacer</span></div><div class="em-zoomc" style="--n:${uniques.length};--z:2"><div class="in">${(fm().sens === "rtl" ? uniques.slice().reverse() : uniques).map((u) => `<img src="${u}" alt="" draggable="false">`).join("")}</div></div><div class="em-zoomb"><button type="button" class="em-b" data-zp="-1" aria-label="Moins">−</button><b id="em-zv">×2</b><button type="button" class="em-b" data-zp="1" aria-label="Plus">+</button></div>`;
   $("em-lect").appendChild(o);
+  const c = o.querySelector(".em-zoomc"); requestAnimationFrame(() => { c.scrollLeft = (c.scrollWidth - c.clientWidth) / 2; });
 }
+function zoomLoupe(d) { const c = $("em-lect").querySelector(".em-zoomc"); if (!c) return; const z = Math.min(4, Math.max(1, (+getComputedStyle(c).getPropertyValue("--z") || 2) + d)); const cx = (c.scrollLeft + c.clientWidth / 2) / c.scrollWidth, cy = (c.scrollTop + c.clientHeight / 2) / c.scrollHeight; c.style.setProperty("--z", z); $("em-zv").textContent = "×" + z; c.scrollLeft = cx * c.scrollWidth - c.clientWidth / 2; c.scrollTop = cy * c.scrollHeight - c.clientHeight / 2; }
 function fin() { const n = P.chap + 1 < P.chaps.length && P.chaps[P.chap + 1].pl.length; return `<div class="em-fin"><b>Fin ${wt() ? "de l'épisode" : "du chapitre"}</b><span>${esc(P.chaps[P.chap].nom)} · ${esc(P.titre)}</span>${n ? `<button type="button" class="em-go" data-lsuiv="1">${mot().Ch.toUpperCase()} SUIVANT ›</button>` : ""}<button type="button" class="em-go creux" data-lferme="1">FERMER</button></div>`; }
 const tourne = (d) => { if (!livre || $("em-lect").querySelector(".em-zoomv")) return; const rtl = fm().sens === "rtl"; void rtl; (d > 0 ? livre.suivante : livre.precedente)(); };
-const fermeLecteur = () => { livre && livre.detruire && livre.detruire(); livre = null; $("em-lect").classList.remove("on"); $("em-lect").innerHTML = ""; if (ecran === "proj" && tab === "pl") planches(); };
+let lectDe = "proj";
+function lecteurDepuis(d) { lectDe = d; P.chap = Math.max(0, P.chaps.findIndex((c) => c.pl.length)); tab = "pl"; lecteur(0); }
+const fermeLecteur = () => { livre && livre.detruire && livre.detruire(); livre = null; $("em-lect").classList.remove("on"); $("em-lect").innerHTML = ""; if (lectDe === "liste") { lectDe = "proj"; return montre("liste"); } if (ecran === "proj" && tab === "pl") planches(); };
 
 // ===================== les gestes =====================
 function montre(e) { ecran = e; deplace = -1; ["liste", "wiz", "proj"].forEach((k) => $("em-" + k).classList.toggle("on", k === e)); $("em-ret").textContent = e === "liste" ? "‹ PROTOTYPES" : e === "wiz" ? "‹ ANNULER" : "‹ MES EMAKI"; $("em-nom").disabled = e !== "proj"; if (e === "liste") { $("em-nom").textContent = "Mes emaki"; liste(); } if (e === "wiz") { $("em-nom").textContent = "Nouvel emaki"; wiz(); } if (e === "proj") projet(); }
 $("em-ret").onclick = () => (ecran === "liste" ? aller("") : montre("liste"));
 $("em-nom").onclick = () => ecran === "proj" && reglages();
 $("em-listec").addEventListener("click", (e) => {
+  const sl = e.target.closest("[data-sel]"); if (sl) { const i = +sl.dataset.sel; if (i === SEL && pagesDe(MES[i])) { P = MES[i]; return lecteurDepuis("liste"); } SEL = i; return liste(); }
+  const lr = e.target.closest("[data-lirel]"); if (lr) { P = MES[+lr.dataset.lirel]; return lecteurDepuis("liste"); }
   if (e.target.closest("[data-nouv]")) { W = { etape: 0, quoi: "pl", format: "manga", taille: "b6", edition: "tanko", titre: "", auteur: "" }; return montre("wiz"); }
-  const o = e.target.closest("[data-ouv]"); if (o) { P = MES[+o.dataset.ouv]; tab = P.chaps.some((c) => c.pl.length) ? "pl" : P.outils[0]; sbi = 0; montre("proj"); if (P.ex) lecteur(0); }
+  const o = e.target.closest("[data-ouv]"); if (o) { P = MES[+o.dataset.ouv]; tab = P.chaps.some((c) => c.pl.length) ? "pl" : P.outils[0]; sbi = 0; montre("proj"); }
 });
 $("em-wiz").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.go) W.etape = +b.dataset.go; else if (b.dataset.fmt) { W.format = b.dataset.fmt; W.taille = FORMATS[W.format].tailles[0][0]; W.edition = EDITIONS[W.format] ? EDITIONS[W.format][0].k : ""; } else if (b.dataset.edition) W.edition = b.dataset.edition; else if (b.dataset.taille) W.taille = b.dataset.taille; else if (b.dataset.quoi) W.quoi = b.dataset.quoi;
   else if (b.dataset.rec) { if (!W.etape) return montre("liste"); W.etape--; } else if (b.dataset.av) { if (W.etape < 2) W.etape++; else return creer(); } else return; wiz(); });
-$("em-wiz").addEventListener("input", (e) => { if (e.target.id === "em-titre") W.titre = e.target.value; if (e.target.id === "em-auteur") W.auteur = e.target.value; });
+$("em-wiz").addEventListener("input", (e) => { if (e.target.id === "em-titre") { W.titre = e.target.value; $("em-tprev").textContent = W.titre || "TITRE"; } if (e.target.id === "em-auteur") { W.auteur = e.target.value; $("em-aprev").textContent = W.auteur; } });
 $("em-wiz").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") creer(); });
 // un fichier à choisir, pour le script ou le storyboard
 function choisir(accept, multi, fn) { const f = document.createElement("input"); f.type = "file"; f.accept = accept; f.multiple = multi; f.onchange = () => f.files.length && fn([...f.files]); f.click(); }
@@ -766,6 +847,8 @@ $("em-proj").addEventListener("dragend", () => { tire = -1; });
 $("em-feuil").addEventListener("click", (e) => {
   const F = $("em-feuil"); if (e.target === F || e.target.closest("[data-ferme]")) { fermeFeuil(); if (ecran === "proj") projet(); return; }
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset, ch = P.chaps[P.chap], i = F._pl;
+  if (d.couvch) return choixCouv();
+  if (d.plus) return plus();
   if (d.couvpl) { P.couv = ch.pl[+d.couvpl].src; F.classList.remove("on"); planches(); return toast("C'est ta couverture."); }
   if (d.couvimp) return choisir("image/*", false, async (fs) => { const [p0] = await fichiersEnPages(fs); if (p0) { P.couv = p0.src; F.classList.remove("on"); planches(); toast("Couverture importée."); } });
   if (d.confirme) return F._ok && F._ok();
@@ -803,7 +886,7 @@ $("em-feuil").addEventListener("input", (e) => {
   if (t.dataset.reg) { P[t.dataset.reg] = t.value; if (t.dataset.reg === "titre") $("em-nom").textContent = t.value || "Sans titre"; }
   if (t.dataset.chnom) P.chaps[P.chap].nom = t.value;
 });
-$("em-lect").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.lferme) return fermeLecteur(); if (b.dataset.lp) return tourne(+b.dataset.lp); if (b.dataset.loupe) return loupe(); if (b.dataset.zferme) return b.closest(".em-zoomv").remove(); if (b.dataset.lsuiv) { P.chap++; return lecteur(0); } });
+$("em-lect").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.lferme) return fermeLecteur(); if (b.dataset.lmod) { lectDe = "proj"; fermeLecteur(); return montre("proj"); } if (b.dataset.zp) return zoomLoupe(+b.dataset.zp); if (b.dataset.lp) return tourne(+b.dataset.lp); if (b.dataset.loupe) return loupe(); if (b.dataset.zferme) return b.closest(".em-zoomv").remove(); if (b.dataset.lsuiv) { P.chap++; return lecteur(0); } });
 addEventListener("keydown", (e) => { if (!root.classList.contains("on") || !$("em-lect").classList.contains("on") || wt()) return; const rtl = fm().sens === "rtl"; if (e.key === "ArrowLeft") tourne(rtl ? 1 : -1); if (e.key === "ArrowRight") tourne(rtl ? -1 : 1); if (e.key === "Escape") { const zv = $("em-lect").querySelector(".em-zoomv"); return zv ? zv.remove() : fermeLecteur(); } });
 let rt = 0; addEventListener("resize", () => { if (!root.classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(() => { if ($("em-lect").classList.contains("on") && !wt() && !$("em-lect").querySelector(".em-zoomv") ) { const z = $("em-livrez"), i0 = z && z._info ? (z._info.b || z._info.a) - 1 : 0; monte(0, Math.max(0, i0)); } else if (ecran === "proj" && tab === "sb") storyboard(); }, 250); });
 // ===================== ajuster une planche : recadrer, remplir ou montrer tout, pivoter, couper les bords =====================
