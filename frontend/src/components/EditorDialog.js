@@ -9,7 +9,6 @@ import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio
 import PageWriter from "@/components/PageWriter";
 import { JournalOeuvre } from "@/components/JournalOeuvre";
 import { ficheSombre, setFicheSombre } from "@/lib/ficheTheme";
-import { useNavigate } from "react-router-dom";
 import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/components/nexus/world";
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
@@ -65,6 +64,8 @@ const LAUNCH = [
 const SECTIONS = [
   ["content", "Contenu"], ["publish", "Publication"], ["objet", "Objet et reliure"], ["id", "Identité"], ["world", "Monde"], ["themes", "Thèmes"], ["media", "Médias"], ["credits", "Crédits et licence"], ["sound", "Son"], ["journal", "Journal de bord"],
 ];
+// le dock de la page de l'œuvre : [groupe, libellé court, titre, icône]
+const DOCK = [["Créer", "Contenu", "Le contenu", IoListOutline], ["Publier", "Sortie", "La sortie", IoTimeOutline], ["Forger", "Objet", "L'objet", IoBookOutline], ["Vitrine", "Vitrine", "La vitrine", IoImageOutline], ["Journal", "Journal", "Le journal", IoReaderOutline]];
 const ETAPES = [["Créer", ["content"]], ["Publier", ["publish"]], ["Forger", ["objet"]], ["Vitrine", ["id", "world", "themes", "media", "credits", "sound"]], ["Journal", ["journal"]]];
 export const CREDIT_ROLES = ["Illustrations", "Écriture", "Couverture", "Musique", "Montage", "Voix", "Animation", "Avec l'aimable autorisation de", "Réalisation", "Scénario", "Couleurs", "Lettrage", "Traduction", "Correction", "Image", "Son", "Inspiration"];
 const SWATCHES = ["#e8473f", "#f99e1a", "#e3c48d", "#3fbf7f", "#2bb3c0", "#4d8dff", "#9b6bff", "#f2f2f2"];
@@ -225,14 +226,12 @@ function longPress(fn) {
 }
 
 // only : un seul écran de la page de l'œuvre (Le contenu, La sortie, L'objet, La vitrine, La carte, Le journal) ; titre : son nom
-export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller }) {
+export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller, dock = false }) {
   const myThemes = useWorldThemes();
-  const nav = useNavigate();
   const [typeOpen, setTypeOpen] = useState(false);
   const [menu, setMenu] = useState(false); // le « … » du haut
   const [auto, setAuto] = useState(() => { try { return localStorage.getItem("nx-ed-auto") === "1"; } catch (_) { return false; } }); // le bouton (par défaut) ; enregistrer tout seul, au choix
   const setAutoP = (v) => { setAuto(v); try { localStorage.setItem("nx-ed-auto", v ? "1" : "0"); } catch (_) { /* rien */ } };
-  const SECS = only && only.length ? SECTIONS.filter(([k]) => only.includes(k)) : SECTIONS; // le type est choisi à la création : on ne le change que si on le demande
   const [jaqOpen, setJaqOpen] = useState(false); const jaqDef = useJaqDefault();
   const [lecteur, setLecteur] = useState(null); // aperçu fidèle : le vrai lecteur, avec le brouillon
   const [wsAsk, setWsAsk] = useState(null); // la carte de monde dont les actions sont ouvertes (appui long)
@@ -240,6 +239,9 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const setHid = (l) => { setHidden(l); try { localStorage.setItem(HID_KEY, JSON.stringify(l)); } catch (_) {} };
   const [form, setForm] = useState(empty);
   const [sec, setSec] = useState("id");
+  // dock : tout dans un même menu (comme avant). En bas, Contenu · Sortie · Objet · Vitrine · Journal ; on passe de l'un à l'autre et on enregistre une fois.
+  const groupeDe = (k) => (ETAPES.find(([, ks]) => ks.includes(k)) || ETAPES[0]);
+  const SECS = dock ? SECTIONS.filter(([k]) => groupeDe(sec)[1].includes(k)) : only && only.length ? SECTIONS.filter(([k]) => only.includes(k)) : SECTIONS;
   const [dirty, setDirty] = useState(false);
   const [askLeave, setAskLeave] = useState(false);
   const [peek, setPeek] = useState(false);
@@ -407,7 +409,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       const garde = new Set((payload.tracks || []).map((t) => ids[t.id] || t.audio_id).filter(Boolean));
       for (const t of (initial?.tracks || [])) if (t.audio_id && !garde.has(t.audio_id)) deleteAsset(t.audio_id).catch(() => {});
       if (!auto) toast.success(isEdit ? "Création mise à jour" : "Création ajoutée");
-      dropDraft(isEdit ? initial.id : null); setDirty(false); onSaved?.(saved); if (!only) close();
+      dropDraft(isEdit ? initial.id : null); setDirty(false); onSaved?.(saved); if (!only && !dock) close();
     } catch { toast.error("Erreur lors de l'enregistrement"); } finally { setSaving(false); }
   };
 
@@ -801,7 +803,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         {form.launch_type === "chapters" && <p className="rl-hint">Chaque chapitre peut aussi avoir sa propre musique (section Contenu).</p>}
       </>
     ),
-    journal: isEdit ? <JournalOeuvre c={form} nav={(u) => { close(); nav(u); }} /> : <p className="rl-hint">Le journal de bord s'ouvre une fois l'œuvre enregistrée.</p>,
+    journal: isEdit ? <JournalOeuvre c={form} /> : <p className="rl-hint">Le journal de bord s'ouvre une fois l'œuvre enregistrée.</p>,
     publish: (
       <>
         <Field label="Statut"><Seg value={form.status || ""} onChange={(v) => set("status", v)} options={[["", "Aucun"], ["en_cours", "En cours"], ["a_venir", "À venir"], ["termine", "Terminé"]]} testid="editor-status" /></Field>
@@ -823,13 +825,13 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
 
   return (
     <>
-      <div className={"rl" + (dark ? " rl-dark" : "") + (only ? " rl-only" + (only.length < 2 ? " rl-solo" : "") : "") + (peek ? " rl-peeking" : "") + (sec === "themes" ? (wtFull ? " rl-full" : " rl-wide") : "")} style={{ "--rl-acc": acc }} data-testid={peek ? "editor-dialog-peek" : "editor-dialog"} role="dialog" aria-label={isEdit ? "Modifier la création" : "Nouvelle création"}>
+      <div className={"rl" + (dark ? " rl-dark" : "") + (only || dock ? " rl-only" + (dock ? " rl-dock-on" + (SECS.length < 2 ? " rl-solo" : "") : only.length < 2 ? " rl-solo" : "") : "") + (peek ? " rl-peeking" : "") + (sec === "themes" ? (wtFull ? " rl-full" : " rl-wide") : "")} style={{ "--rl-acc": acc }} data-testid={peek ? "editor-dialog-peek" : "editor-dialog"} role="dialog" aria-label={isEdit ? "Modifier la création" : "Nouvelle création"}>
         <header className="rl-top">
           <button type="button" className="rl-ico" onClick={tryClose} aria-label="Fermer" data-testid="editor-close"><IoClose size={20} /></button>
-          <div className="rl-brand"><small>{only ? (form.title || "").toUpperCase() : "STATION NEXUS · ATELIER DE L'ŒUVRE"}</small><b>{only ? titre || SECS[0]?.[1] : form.title || (isEdit ? "Sans titre" : "Nouvelle création")}</b></div>
+          <div className="rl-brand"><small>{only || dock ? (form.title || "").toUpperCase() : "STATION NEXUS · ATELIER DE L'ŒUVRE"}</small><b>{dock ? (showHistory ? "L'historique" : DOCK.find(([g]) => g === groupeDe(sec)[0])?.[2]) : only ? titre || SECS[0]?.[1] : form.title || (isEdit ? "Sans titre" : "Nouvelle création")}</b></div>
           <span className={"rl-state" + (fullState === "loading" ? " load" : dirty ? " dirty" : "")}>{fullState === "loading" ? "CHARGEMENT…" : fullState === "error" ? "INCOMPLET" : dirty ? "NON ENREGISTRÉ" : "À JOUR"}</span>
-          {isEdit && !only && <div className="rl-pubseg" role="group" aria-label="Sur la Station" data-testid="editor-brouillon"><button type="button" className={form.brouillon ? "on" : ""} onClick={() => set("brouillon", true)}>Brouillon</button><button type="button" className={!form.brouillon ? "on" : ""} onClick={() => set("brouillon", false)}>Sur ma Station</button></div>}
-          {only ? <div className="rl-top-acts">
+          {isEdit && !only && !dock && <div className="rl-pubseg" role="group" aria-label="Sur la Station" data-testid="editor-brouillon"><button type="button" className={form.brouillon ? "on" : ""} onClick={() => set("brouillon", true)}>Brouillon</button><button type="button" className={!form.brouillon ? "on" : ""} onClick={() => set("brouillon", false)}>Sur ma Station</button></div>}
+          {only || dock ? <div className="rl-top-acts">
             {auto ? <span className={"rl-auto" + (saving ? " on" : dirty ? " att" : "")} data-testid="editor-auto">{saving ? "Enregistrement…" : dirty ? "Modifié" : "Enregistré"}</span>
               : <button type="button" className={"rl-btn go" + (dirty ? " att" : "")} onClick={save} disabled={saving || !dirty} data-testid="editor-save">{saving ? "…" : dirty ? <><IoCheckmark /> Enregistrer</> : "Enregistré"}</button>}
             <button type="button" className="rl-ico" onClick={() => setMenu((m) => !m)} aria-label="Plus" data-testid="editor-menu">⋯</button>
@@ -855,7 +857,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           </div>
         )}
         <nav className="rl-nav" aria-label="Sections">
-          {only ? SECS.map(([k, l]) => (
+          {only || dock ? SECS.map(([k, l]) => (
             <button type="button" key={k} className={sec === k ? "on" : ""} onClick={() => setSec(k)} data-testid={`editor-sec-${k}`}><span>{l}</span>{count[k] != null && <em>{count[k]}</em>}</button>
           )) : ETAPES.map(([g, ks], gi) => (
             <div className={"rl-etape" + (ks.includes(sec) ? " ici" : "")} key={g}>
@@ -885,6 +887,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           )}
         </main>
 
+        {dock && <nav className="rl-dock" aria-label="Ce que tu modifies" data-testid="editor-dock">{DOCK.map(([g, l, , I]) => { const on = groupeDe(sec)[0] === g && !showHistory; return (
+          <button type="button" key={g} className={on ? "on" : ""} aria-current={on ? "page" : undefined} onClick={() => { setShowHistory(false); setSec((ETAPES.find(([x]) => x === g) || ETAPES[0])[1][0]); }} data-testid={`dock-${l.toLowerCase()}`}><I size={20} /><span>{l}</span></button>); })}</nav>}
         <aside className="rl-side" aria-label="Aperçu">
           <p className="rl-lbl">APERÇU · {(wsMine ? wsMine.name : WORLD_STYLES[ws] || "").toUpperCase()}</p>
           <div className={"rl-mini big m-" + ws} style={{ "--a": acc, backgroundImage: bgPrev ? `url(${bgPrev})` : undefined }}>

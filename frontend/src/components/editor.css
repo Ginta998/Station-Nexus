@@ -416,8 +416,15 @@ body:has(.rl) .ax-fiche-wrap{z-index:2700}
 .rl-jr{display:flex;flex-direction:column;gap:12px}
 .rl-jr>.rl-btn{align-self:flex-start}
 .rl-jr-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.rl-jr-l li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--rl-card)}
-.rl-jr-l small{font:11px var(--rl-mono);color:var(--rl-mute)}.rl-jr-l b{flex:1}
+.rl-jr-l li{display:block}
+.rl-jr-l button{width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) 18px;gap:12px;align-items:center;padding:12px 4px;border:0;border-bottom:1px solid var(--rl-hair);background:none;color:var(--rl-ink);font:inherit;text-align:left;cursor:pointer}
+.rl-jr-l button>svg:first-child{color:var(--rl-acc)}
+.rl-jr-l b{display:block;font-size:14.5px}.rl-jr-l small{display:block;font:11px var(--rl-mono);color:var(--rl-mute);text-transform:uppercase;letter-spacing:.05em}
+.rl-jr-nouv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rl-jr-nouv button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 12px;border:0;background:var(--rl-card);color:var(--rl-ink);font:inherit;text-align:left;cursor:pointer}
+.rl-jr-nouv button svg{color:var(--rl-acc)}.rl-jr-nouv b{font-size:14px}.rl-jr-nouv small{font:10px var(--rl-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--rl-mute)}
+.rl-jr-nouv button:disabled{opacity:.45;cursor:default}
+@media (max-width:640px){.rl-jr-nouv{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
   .rl-nav{align-items:stretch}
   .rl-etape{flex-direction:row;align-items:center;margin:0;flex-shrink:0}
@@ -521,3 +528,13 @@ body:has(.rl) .ax-fiche-wrap{z-index:2700}
 .rl-only .rl-drop-s{border:0}
 .rl-only .rl-sub{flex-wrap:wrap}
 .rl-only .rl-btn:not(.ghost):not(.go){background:var(--rl-card2);color:var(--rl-ink)}
+/* le dock de la page de l'œuvre : tout dans un même menu, on enregistre une fois */
+.rl-dock{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;gap:2px;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:color-mix(in srgb,var(--rl-bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--rl-hair)}
+.rl-dock button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 6px;border:0;background:none;color:var(--rl-mute);font:600 10.5px var(--rl-mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;position:relative}
+.rl-dock button.on{color:var(--rl-ink)}
+.rl-dock button.on::before{content:"";position:absolute;top:-6px;left:22%;right:22%;height:2px;background:var(--rl-acc)}
+.rl-dock button.on svg{color:var(--rl-acc)}
+.rl-dock-on .rl-main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.rl-dock-on .rl-nav{padding-bottom:80px}
+/* le fond de l'éditeur : le quadrillage de l'atelier et la lumière de l'œuvre (pas un aplat) */
+.rl.rl-only{background-image:radial-gradient(60% 45% at 100% 0%,color-mix(in srgb,var(--rl-acc) 16%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--rl-hair) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--rl-hair) 55%,transparent) 1px,transparent 1px);background-size:100% 100%,100% 48px,48px 100%;background-attachment:fixed}

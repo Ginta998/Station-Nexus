@@ -13,7 +13,8 @@ import { THEMES as LOOKS, THEME_INFO as LOOK_INFO, lookFrom, WEB_FONTS, fontHref
 import { STRUCTURES, cleanHtml, fmtN, textToHtml, toBook, today, typewriter, uid, words } from "@/lib/manuscrit";
 import { createWriter, makeSound, typoFr } from "@/lib/ecriture";
 import { ambiance, AMBIANCES } from "@/lib/ambiance";
-import { uploadJournalImage, betaRead, betaPost } from "@/lib/api";
+import { uploadJournalImage, betaRead, betaPost, uploadAsset, listAssets, assetUrl, listAmbiences, ambienceUrl } from "@/lib/api";
+import { YtSearchBox } from "@/components/RichTextEditor";
 import { atelierApi } from "@/lib/atelier";
 import { RetoursPanel } from "@/components/atelier/ManuscritBeta";
 import { StoryBoard, storyScenes, causeIssues } from "@/components/atelier/ManuscritRecit";
@@ -154,17 +155,18 @@ export default function ManuscritView({ at, radio, startId = null, startCh = nul
   return <ManuscritStudio key={(startId || "") + (startCh || "")} store={store} radio={radio} startId={startId} startCh={startCh} />;
 }
 
-export function ManuscritStudio({ store, radio = null, startId = null, startCh = null }) {
+// onExit : ouvert depuis la page d'une œuvre, par-dessus elle. « Retour » y ramène (pas d'étagère, pas de splash).
+export function ManuscritStudio({ store, radio = null, startId = null, startCh = null, onExit = null }) {
   useFonts();
   const [openId, setOpenId] = useState(startId); const [readId, setReadId] = useState(null);
   const ms = store.list.find((m) => m.id === openId) || null;
-  useEffect(() => { if (openId && !ms) setOpenId(null); }, [openId, ms]);
+  useEffect(() => { if (openId && !ms && !onExit) setOpenId(null); }, [openId, ms, onExit]);
   const reading = store.list.find((m) => m.id === readId) || null;
   const book = useMemo(() => (reading ? readBook(reading, store.scenes, reading.fields.manuscrit.cover) : null), [reading]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      {ms ? <Writer key={ms.id} store={store} ms={ms} startCh={ms.id === startId ? startCh : null} radio={radio} hidden={!!book} onBack={() => setOpenId(null)} onRead={() => setReadId(ms.id)} onSwitch={setOpenId} />
-        : <Shelf store={store} onOpen={setOpenId} onRead={setReadId} />}
+      {ms ? <Writer key={ms.id} store={store} ms={ms} startCh={ms.id === startId ? startCh : null} radio={radio} hidden={!!book} onBack={() => (onExit ? onExit() : setOpenId(null))} onRead={() => setReadId(ms.id)} onSwitch={setOpenId} exitLabel={onExit ? "Revenir à la page de l'œuvre" : ""} />
+        : onExit ? null : <Shelf store={store} onOpen={setOpenId} onRead={setReadId} />}
       {book && <Reader key={book.id} book={book} at={null} radio={radio} cover={book.coverUrl} backLabel="Revenir au manuscrit" onClose={() => setReadId(null)} />}
     </>
   );
@@ -509,7 +511,7 @@ function splitFlow(flow) {
 
 /* ---------- Le bureau : écrire dans le livre ---------- */
 const readUi = () => { try { const u = { mode: "livre", ...JSON.parse(localStorage.getItem("nx-ms-ui") || "{}") }; if (!MODES.some((m) => m[0] === u.mode)) u.mode = "livre"; return u; } catch (_) { return { mode: "livre" }; } };
-function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRead, onSwitch }) {
+function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRead, onSwitch, exitLabel = "" }) {
   const msR = useRef(ms); msR.current = ms; const M = ms.fields.manuscrit; const storeR = useRef(store); storeR.current = store;
   const scr = M.kind === "scenario"; const SC = { ...DEF_SCRIPT, ...(M.script || {}) };
   const plan = useMemo(() => normPlan(M.plan), [M.plan]);
@@ -656,6 +658,8 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   const placeNode = (html) => { const fl = R.flow.current; let at = null; const s = window.getSelection(); if (s.rangeCount && fl.contains(s.anchorNode)) { at = s.anchorNode; while (at && at.parentNode !== fl) at = at.parentNode; } if (!at) at = lastBlock.current && fl.contains(lastBlock.current) ? lastBlock.current : fl.lastElementChild; if (at && at.matches && at.matches("h1.ms-ch")) at = at.nextElementSibling || at;
     const box = document.createElement("div"); box.innerHTML = cleanHtml(html) + "<p><br></p>"; const nodes = [...box.childNodes]; if (at) at.after(...nodes); else fl.append(...nodes); decorate(); markDirty(); W.current.paginate(); setTimeout(() => W.current.reveal(nodes[0]), 60); };
   const insertImg = (url) => { if (!url) return; placeNode(`<figure class="m"><img src="${esc(url)}" alt=""><figcaption></figcaption></figure>`); };
+  // un repère musique : le lecteur le lance d'un toucher (comme dans Alexandrie et l'ancien éditeur de chapitres)
+  const insertCue = (url, title) => { const e = (x) => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); const t = (title || "Musique").trim().slice(0, 120); placeNode(`<p><span class="sx-music-cue" contenteditable="false" data-track="${e(url)}" data-title="${e(t)}">${e(t)}</span></p>`); toast.success("Repère musique posé"); };
   const insertYt = (u) => { const id = ytId(u); if (!id) { toast("Ce lien n'est pas une vidéo YouTube"); return false; } placeNode(`<figure class="l ms-ytf" data-yt="${id}"><figcaption></figcaption></figure>`); return true; };
   const removeFig = (f) => { f.remove(); setFig(null); markDirty(); W.current.paginate(true); toast("Image retirée"); };
 
@@ -695,7 +699,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   return createPortal(
     <div ref={R.root} className={cls} style={style} data-testid="ms-writer" role="dialog" aria-modal="true" aria-label={ms.title}>
       <header ref={R.top} className="msx-top">
-        <button className="ax-rb msx-ib" onClick={back} title="Ranger le manuscrit" aria-label="Retour à tes manuscrits" data-testid="ms-back"><IoArrowBack size={16} /></button>
+        <button className="ax-rb msx-ib" onClick={back} title={exitLabel || "Ranger le manuscrit"} aria-label={exitLabel || "Retour à tes manuscrits"} data-testid="ms-back"><IoArrowBack size={16} /></button>
         <div className="msx-tt"><span className="mono">{read ? "LECTURE" : scr ? "SCÉNARIO" : "MANUSCRIT"} · {scr ? (mode === "livre" ? `≈ ${pgS.pc} MIN` : "COURIER 12") : phone ? `CH. ${ci + 1}/${chs.length}` : `CHAPITRE ${ci + 1} / ${chs.length}`}</span><b>{ms.title}</b></div>
         {!read && <VersionChip store={store} getMs={() => msR.current} getStore={() => storeR.current} flush={flush} onSwitch={onSwitch} saveMs={saveMs} chScenes={() => chs[ciR.current]?.scenes || []} chTitle={() => chs[ciR.current]?.node.title || ""} onRestored={() => setReTick((t) => t + 1)} />}
         <span className="grow" />
@@ -736,7 +740,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
         {railBtn("musique", "Musique", IoMusicalNotesOutline, () => openPanel("musique"), panel === "musique")}
         {railBtn("recit", "Récit", IoGitNetworkOutline, async () => { await flush(); setPanel(null); setWriting(false); setPicker("recit"); }, picker === "recit")}
         {railBtn("retours", "Retours", IoChatbubblesOutline, () => openPanel("retours"), panel === "retours")}
-        {!read && !scr && railBtn("images", "Images", IoImageOutline, () => openPanel("images"), panel === "images")}
+        {!read && !scr && railBtn("images", "Médias", IoImageOutline, () => openPanel("images"), panel === "images")}
         {railBtn("publier", scr ? "Exporter" : "Publier", IoShareOutline, () => openPanel("publier"), panel === "publier")}
 
       </nav>
@@ -775,7 +779,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
         onCap={() => { const cap = fig.el.querySelector("figcaption"); setFig(null); cap.textContent = cap.textContent || "Légende"; const r = document.createRange(); r.selectNodeContents(cap); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); cap.focus(); markDirty(); }}
         onSwap={fig.el.querySelector("img") ? () => setPicker({ swap: fig.el }) : null} onRemove={() => removeFig(fig.el)} />}
       {panel && <aside className="msx-panel" data-testid={`ms-panel-${panel}`}>
-        <div className="msx-ph"><h3>{scr ? { retours: "Notes et retours", plan: "Les séquences", texte: "Page et écriture", musique: "Musique", publier: "Exporter le scénario" }[panel] : { retours: "Notes et retours", plan: "Plan du manuscrit", papier: "Papier et reliure", texte: "Texte", musique: "Musique", images: "Images et vidéos", publier: "Publier" }[panel]}</h3><button className="ax-rb msx-ib" onClick={() => setPanel(null)} aria-label="Fermer"><IoClose size={16} /></button></div>
+        <div className="msx-ph"><h3>{scr ? { retours: "Notes et retours", plan: "Les séquences", texte: "Page et écriture", musique: "Musique", publier: "Exporter le scénario" }[panel] : { retours: "Notes et retours", plan: "Plan du manuscrit", papier: "Papier et reliure", texte: "Texte", musique: "Musique", images: "Médias : images, vidéos, musique", publier: "Publier" }[panel]}</h3><button className="ax-rb msx-ib" onClick={() => setPanel(null)} aria-label="Fermer"><IoClose size={16} /></button></div>
         <div className="msx-pb">
           {panel === "retours" && <RetoursPanel store={store} ms={msR.current} getMs={() => msR.current} saveMs={saveMs} chs={chs} ci={ci} scr={scr} quote={() => { const r = lastRange.current; return r && !r.collapsed && R.flow.current?.contains(r.commonAncestorContainer) ? r.toString().replace(/\s+/g, " ").trim().slice(0, 400) : ""; }} goTo={goTo} flush={flush} />}
           {scr && panel === "plan" && <ScriptPlan flow={R.flow} W={W} pc={pgS.pc} mode={mode} tick={saved} />}
@@ -785,7 +789,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
           {panel === "papier" && <><button className="msx-pri msx-wide" style={{ marginTop: 0 }} onClick={() => setPicker("relier")} data-testid="ms-open-relier"><IoColorPaletteOutline size={16} /> L'atelier du livre : reliure, couverture, papier</button><PaperFields M={M} set={(o) => saveMs(o)} /></>}
           {!scr && panel === "texte" && <TextPanel PR={PR} fmtP={fmtP} setPt={(pt) => saveMs({ print: { ...PR, pt } })} zoom={ui.zoom || 1} setZoom={(z) => setU("zoom", z)} openPrint={() => setPicker("print")} txt={txt} mode={mode} setMode={(m) => { if (m === "livre") { flush(); setU("mode", m); } else openFocus(m); }} saveText={(o) => saveMs({ text: { ...txtR.current, ...o } })} sound={sound} setSound={(v) => { setSound(v); try { localStorage.setItem("nx-ms-son", v ? "1" : "0"); } catch (_) { /* rien */ } }} fixAll={() => fix(true)} read={read} />}
           {panel === "musique" && <MusicPanel radio={radio} />}
-          {panel === "images" && <ImagesPanel flow={R.flow} pick={() => setPicker("img")} yt={insertYt} reveal={(f) => W.current.reveal(f)} swap={(f) => setPicker({ swap: f })} remove={(f) => removeFig(f)} />}
+          {panel === "images" && <ImagesPanel flow={R.flow} pick={() => setPicker("img")} yt={insertYt} cue={insertCue} cid={M.creation_id || ""} reveal={(f) => W.current.reveal(f)} swap={(f) => setPicker({ swap: f })} remove={(f) => removeFig(f)} />}
           {!scr && panel === "publier" && <PublishPanel ms={msR.current} chs={chs} store={store} saveMs={saveMs} getMs={() => msR.current} flush={flush} words={chs.reduce((a, c) => a + c.scenes.reduce((x, n) => x + words(store.scenes.get(n.id)?.content), 0), 0)} onRead={async () => { await flush(); onRead(); }} openPrint={async () => { await flush(); setPicker("print"); }} />}
         </div>
       </aside>}
@@ -962,15 +966,39 @@ function MusicPanel({ radio }) {
   );
 }
 
-function ImagesPanel({ flow, pick, yt, reveal, swap, remove }) {
-  const [, force] = useState(0); const [link, setLink] = useState(null);
+// un repère musique : depuis YouTube, les musiques de la Station, les pistes de l'œuvre, ou un fichier
+function CuePick({ cid, onPick, onClose }) {
+  const [t, setT] = useState(""); const [assets, setAssets] = useState([]); const [amb, setAmb] = useState([]); const [busy, setBusy] = useState(false); const inp = useRef(null);
+  useEffect(() => { if (cid) listAssets(cid).then((l) => setAssets(l.filter((x) => x.kind === "audio"))).catch(() => {}); listAmbiences().then(setAmb).catch(() => {}); }, [cid]);
+  const up = async (f) => { if (!f || !cid) return; setBusy(true); try { const n = t.trim() || f.name.replace(/\.[^.]+$/, ""); const a = await uploadAsset(cid, f, "audio", n); onPick(assetUrl(a.id), n); } catch (_) { toast.error("Envoi impossible"); } setBusy(false); };
+  const it = (k, n, fn) => <button key={k} onClick={fn}><IoMusicalNotesOutline size={15} /> {n}</button>;
+  return (
+    <div className="msx-confirm msx-cue" data-testid="ms-cue">
+      <p>Le titre affiché, puis la musique. Ton lecteur la lance d'un toucher, et elle continue pendant qu'il lit.</p>
+      <input className="ax-in" value={t} onChange={(e) => setT(e.target.value)} placeholder="Titre affiché (ex : Thème de bataille)" data-testid="ms-cue-title" />
+      <Lab>DEPUIS YOUTUBE</Lab>
+      <YtSearchBox placeholder="Chercher : Hisaishi, lo-fi, OST…" onPick={(v) => onPick(`https://www.youtube.com/watch?v=${v.id}`, t.trim() || v.title || "Musique")} />
+      {(assets.length > 0 || amb.length > 0) && <><Lab>DÉJÀ LÀ</Lab><div className="msx-cuel">{assets.map((a) => it(a.id, a.name, () => onPick(assetUrl(a.id), t.trim() || a.name)))}{amb.map((a) => it(a.id, a.title, () => onPick(ambienceUrl(a.id), t.trim() || a.title)))}</div></>}
+      {cid ? <button className="ax-ghost msx-wide" disabled={busy} onClick={() => inp.current?.click()}>{busy ? "Envoi…" : "Importer une piste (max 12 Mo)"}</button> : <p className="msx-m">Relie le manuscrit à une œuvre pour importer tes propres pistes.</p>}
+      <input ref={inp} type="file" accept="audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; up(f); }} />
+      <div className="msx-rowb"><button className="ax-ghost" onClick={onClose}>Fermer</button></div>
+    </div>
+  );
+}
+
+function ImagesPanel({ flow, pick, yt, cue, cid, reveal, swap, remove }) {
+  const [, force] = useState(0); const [link, setLink] = useState(null); const [mus, setMus] = useState(false);
+  const cues = [...(flow.current?.querySelectorAll(".sx-music-cue") || [])];
   const figs = [...(flow.current?.querySelectorAll("figure") || [])];
   return (
     <>
       <p className="msx-m">L'image se pose là où est ton curseur, entre deux paragraphes. Touche-la dans la page pour la redimensionner, la remplacer ou la retirer.</p>
       <button className="msx-pri msx-wide" onClick={pick} data-testid="ms-img-add"><IoImageOutline size={16} /> Ajouter une image ici</button>
       <button className="ax-ghost msx-wide" onClick={() => setLink("")}><IoLogoYoutube size={16} /> Insérer une vidéo YouTube</button>
+      <button className="ax-ghost msx-wide" onClick={() => setMus((v) => !v)} data-testid="ms-cue-add"><IoMusicalNotesOutline size={16} /> Une musique ici (à écouter en lisant)</button>
+      {mus && <CuePick cid={cid} onPick={(u, t) => { cue(u, t); setMus(false); force((x) => x + 1); }} onClose={() => setMus(false)} />}
       {link != null && <div className="msx-confirm"><p>Le lien d'une vidéo YouTube : elle se lira dans la page, sur ta Station.</p><input className="ax-in" autoFocus value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://youtu.be/…" /><div className="msx-rowb"><button className="ax-ghost" onClick={() => setLink(null)}>Annuler</button><button className="msx-pri" onClick={() => { if (yt(link)) { setLink(null); setTimeout(() => force((x) => x + 1), 120); } }}>Insérer</button></div></div>}
+      {cues.length > 0 && <><Lab>MUSIQUES DANS CE CHAPITRE ({cues.length})</Lab><div className="msx-cuel">{cues.map((c, k) => <button key={k} onClick={() => c.scrollIntoView({ behavior: "smooth", block: "center" })}><IoMusicalNotesOutline size={15} /> {c.getAttribute("data-title") || "Musique"}</button>)}</div></>}
       <Lab>DANS CE CHAPITRE ({figs.length})</Lab>
       {!figs.length && <p className="msx-m">Aucune image pour l'instant.</p>}
       <div className="msx-imgs">{figs.map((f, k) => { const im = f.querySelector("img"); return (

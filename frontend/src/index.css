@@ -3886,3 +3886,13 @@ nav.nx-seg > button > b,div.nx-seg > button > b{font-weight:600;font-size:10.5px
 nav.nx-seg > button:hover,div.nx-seg > button:hover{color:var(--text-primary)}
 nav.nx-seg > button.on,div.nx-seg > button.on{color:var(--text-primary);border-bottom-color:var(--qt,var(--brand));background:linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--qt,var(--brand)) 14%,transparent))}
 nav.nx-seg > button:focus-visible,div.nx-seg > button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+/* Journal de bord : ce que c'est (article, cassette, galerie, livret), puis l'objet facultatif */
+.jr-sortes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.jr-sorte{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 12px;border:0;background:color-mix(in srgb,var(--text-primary) 5%,transparent);color:var(--text-primary);font:inherit;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
+.jr-sorte svg{color:var(--brand);margin-bottom:4px}
+.jr-sorte b{font-size:15px}.jr-sorte small{font-size:12px;line-height:1.35;color:var(--text-secondary)}
+.jr-sorte.on{background:color-mix(in srgb,var(--brand) 12%,transparent);box-shadow:inset 0 -3px 0 var(--brand)}
+.jr-sorte:disabled{opacity:.45;cursor:default}
+.jr-objet{margin:0 0 6px;border-top:1px solid color-mix(in srgb,var(--text-primary) 12%,transparent)}
+.jr-objet summary{padding:12px 0;cursor:pointer;font:600 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary)}
+@media (max-width:640px){.jr-sortes{grid-template-columns:repeat(2,minmax(0,1fr))}}

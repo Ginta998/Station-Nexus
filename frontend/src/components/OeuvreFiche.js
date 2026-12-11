@@ -11,10 +11,12 @@ import { ficheSombre } from "@/lib/ficheTheme";
 import { WORLD_STYLES, worldStyleOf } from "@/components/nexus/world";
 import "@/components/editor.css";
 import Visage from "@/components/equipe/Visage";
+import { Face } from "@/components/atelier/AlexCore";
 import { EQUIPE } from "@/data/equipe";
 import "@/components/oeuvre-fiche.css";
 
 const EditorDialog = lazy(() => import("@/components/EditorDialog"));
+const ManuscritEmbarque = lazy(() => import("@/components/atelier/ManuscritEmbarque"));
 
 /*
   La page d'une œuvre, faite comme le Manuscrit : la même sur la Station et dans l'Atelier, en plein écran.
@@ -26,9 +28,10 @@ const TYPE = { chapters: "Chapitres", episodes: "Série", film: "Film", link: "F
 const prix = (p) => (Number(p) || 0).toFixed(2).replace(".", ",") + " €";
 const acces = (c) => { const a = c.acces || (c.is_paid ? "achat" : "libre"); return a === "libre" ? "Gratuit" : a === "abonnement" ? "Avec l'abonnement" : a === "les_deux" ? `${prix(c.price_eur)} ou abonnement` : prix(c.price_eur); };
 const VITRINE = ["world", "themes", "media", "credits", "sound"];
-// les écrans, nommés comme leurs tuiles
-const ECRAN = { content: { only: ["content"], titre: "Le contenu" }, publish: { only: ["publish"], titre: "La sortie" }, objet: { only: ["objet"], titre: "L'objet" }, id: { only: ["id"], titre: "La carte" }, journal: { only: ["journal"], titre: "Le journal de bord" }, historique: { only: ["id"], titre: "L'historique", hist: true } };
-const ecranDe = (k, ancre) => (ECRAN[k] ? { ...ECRAN[k], ancre } : VITRINE.includes(k) ? { only: VITRINE, section: k, titre: "La vitrine", ancre } : null);
+// un seul menu, comme avant : chaque tuile ouvre le même éditeur, sur la bonne section (dock en bas : Contenu · Sortie · Objet · Vitrine · Journal)
+const SECTION = { content: "content", publish: "publish", objet: "objet", id: "id", journal: "journal", historique: "id", world: "world", themes: "themes", media: "media", credits: "credits", sound: "sound" };
+const ECRAN = Object.fromEntries(Object.keys(SECTION).map((k) => [k, { dock: true, section: SECTION[k], hist: k === "historique" }]));
+const ecranDe = (k, ancre) => (ECRAN[k] ? { ...ECRAN[k], ancre } : null);
 
 export default function OeuvreFiche({ initial, categories = [], onClose, onSaved, sec, at = null, onManuscrit, nav }) {
   const qc = useQueryClient();
@@ -37,6 +40,8 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const [busy, setBusy] = useState(false);
   const [demande, setDemande] = useState(false); // la question avant de créer le manuscrit
   const [tout, setTout] = useState(false); // Rei : tous les réglages
+  const [chap, setChap] = useState(false); // le sous-menu des chapitres (une œuvre écrite)
+  const [msOuvert, setMsOuvert] = useState(null); // { id, ch } : le Manuscrit ouvert par-dessus la page
   const [sombre, setSombre] = useState(() => ficheSombre());
   useEffect(() => { const f = () => setSombre(ficheSombre()); window.addEventListener("nx-fiche-theme", f); return () => window.removeEventListener("nx-fiche-theme", f); }, []);
   const ouvre = (o) => o && setSub({ ...o, c }); // l'écran garde la version du moment où il s'ouvre
@@ -60,11 +65,25 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       const deja = manuscritDe(frais, c.id);
       const m = deja || (n ? await manuscritDepuisStation(atLike, c) : await creerManuscrit(atLike, { title: c.title, creation_id: c.id }));
       qc.invalidateQueries({ queryKey: ["atelier"] });
-      onManuscrit?.(m.id);
+      setChap(true);
     } catch (_) { toast.error("Le Manuscrit ne s'ouvre pas pour l'instant"); }
     setBusy(false);
   };
-  const ouvrirManuscrit = () => { if (ms) return onManuscrit?.(ms.id); if (n) return setDemande(true); creeManuscrit(); };
+  const ouvrirManuscrit = () => { if (ms) return setChap(true); if (n) return setDemande(true); creeManuscrit(); };
+  const ecrire = (ch = null) => { if (ms) { setMsOuvert({ id: ms.id, ch }); setChap(false); } };
+  // un nouveau chapitre, ajouté au bout du manuscrit, et on l'ouvre tout de suite
+  const nouveauChapitre = async () => {
+    if (!ms || busy) return; setBusy(true);
+    try {
+      const M = ms.fields.manuscrit; const nb = (M.plan || []).filter((x) => x.type === "chapter").length + 1;
+      const sc = await atLike.createItem({ kind: "scene", title: "Scène 1", content: "<p></p>", universe_id: ms.universe_id || null, fields: { ms: ms.id } });
+      const node = { id: Math.random().toString(36).slice(2, 10), type: "chapter", title: `Chapitre ${nb}` };
+      await atLike.saveItem({ ...ms, fields: { ...ms.fields, manuscrit: { ...M, plan: [...(M.plan || []), node, { id: sc.id, type: "scene", title: "Scène 1", status: "idee" }] } } });
+      await qc.invalidateQueries({ queryKey: ["atelier"] });
+      setMsOuvert({ id: ms.id, ch: node.id }); setChap(false);
+    } catch (_) { toast.error("Impossible d'ajouter un chapitre pour l'instant"); }
+    setBusy(false);
+  };
   const enLigne = async (v) => {
     if (busy) return; setBusy(true);
     try { await setBrouillon(c.id, !v); setC((x) => ({ ...x, brouillon: !v })); qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); toast.success(v ? "Elle est sur ta Station" : "En brouillon : plus personne ne la voit"); }
@@ -163,15 +182,15 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
           <button type="button" className="of-t" onClick={texte ? ouvrirManuscrit : () => ouvre(ECRAN.content)} disabled={busy} data-testid="fiche-contenu">
             <span className={"of-vis v-contenu k-" + kc} aria-hidden="true"><i style={{ "--im": imC(2) }} /><i style={{ "--im": imC(1) }} /><i style={{ "--im": imC(0) }} /></span>
             <span className="of-n">01 · CRÉER</span><b>Le contenu</b><small>{contenu}</small>
-            <em>{texte ? "Le Manuscrit" : "Ouvrir"} <IoChevronForward /></em>
+            <em>{texte ? "Les chapitres" : "Ouvrir"} <IoChevronForward /></em>
           </button>
           <button type="button" className="of-t" onClick={() => ouvre(ECRAN.publish)} data-testid="fiche-sortie">
-            <span className="of-vis v-sortie" aria-hidden="true"><i className={c.brouillon ? "" : "on"} /></span>
+            <span className="of-vis v-sortie" aria-hidden="true"><span className={"of-ticket" + (c.brouillon ? " off" : c.coming_soon ? " bientot" : "")}><small>{c.brouillon ? "BROUILLON" : c.coming_soon ? "BIENTÔT" : "EN LIGNE"}</small><b>{c.coming_soon && c.release_month ? `${c.release_month} ${c.release_year || ""}` : acces(c)}</b><i>{(c.title || "").toUpperCase()}</i></span></span>
             <span className="of-n">02 · PUBLIER</span><b>La sortie</b><small>{sortie}</small>
             <em>Régler <IoChevronForward /></em>
           </button>
-          <button type="button" className="of-t" onClick={(texte && ms) ? () => onManuscrit?.(ms.id) : () => ouvre(ECRAN.objet)} data-testid="fiche-objet">
-            <span className={"of-vis v-objet o-" + ko} style={{ "--im": `url(${img})` }} aria-hidden="true"><i /></span>
+          <button type="button" className="of-t" onClick={(texte && ms) ? () => ecrire() : () => ouvre(ECRAN.objet)} data-testid="fiche-objet">
+            <span className="of-vis v-objet3d" aria-hidden="true"><Face b={{ id: "of-" + c.id, title: c.title || "Sans titre", format: ["livre", "codex", "vhs", "vinyle"].includes(ko) ? ko : "livre", room: "lore" }} cover={img} /></span>
             <span className="of-n">03 · FORGER</span><b>L'objet</b><small>{objet}</small>
             <em>{(texte && ms) ? "Le Manuscrit" : "Habiller"} <IoChevronForward /></em>
           </button>
@@ -181,7 +200,6 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
             <em>Régler <IoChevronForward /></em>
           </button>
         </div>
-        {texte && <button type="button" className="of-lien" onClick={() => ouvre({ only: ["content"], titre: "Les chapitres en ligne" })}>Les chapitres en ligne : titres, images, musique <IoChevronForward /></button>}
         <button type="button" className="of-jr" onClick={() => ouvre(ECRAN.journal)} data-testid="fiche-journal"><IoJournalOutline size={20} /><span><b>Le journal de bord</b><small>En parallèle : il devient le making of de sa fiche</small></span><IoChevronForward /></button>
       </div>
 
@@ -194,7 +212,24 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
         </div>
       </div>}
 
-      {sub && <Suspense fallback={null}><EditorDialog key={`${sub.titre}|${sub.section || ""}|${sub.ancre || ""}`} open initial={sub.c || c} categories={categories} only={sub.only} section={sub.section} titre={sub.titre} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
+      {/* le sous-menu du contenu : tes chapitres, et tu vas pile où tu veux */}
+      {chap && ms && (() => { const M = ms.fields.manuscrit; const sc = M.kind === "scenario"; const L = (M.plan || []).filter((x) => x.type === "chapter"); const etat = (nd) => { const p = nd.published; if (!p) return ["", "Brouillon"]; const prog = p.release_at && new Date(p.release_at) > new Date(); return [prog ? "prog" : "ok", prog ? "Programmé" : "En ligne"]; }; return (
+        <div className="of-pan" role="dialog" aria-label="Le contenu" data-testid="fiche-chapitres">
+          <header className="of-top"><button type="button" className="of-ico" onClick={() => setChap(false)} aria-label="Revenir à la page de l'œuvre" data-testid="chap-close"><IoClose size={20} /></button><b>Le contenu</b></header>
+          <div className="of-pan-c">
+            <p className="of-k">{sc ? "LE SCÉNARIO" : `${L.length} CHAPITRE${L.length > 1 ? "S" : ""}`} · DANS LE MANUSCRIT</p>
+            <p className="of-pan-dit">Touche un chapitre : il s'ouvre dans le Manuscrit, par-dessus cette page. « Retour » te ramène ici.</p>
+            <ol className="of-chl">{L.map((nd, i) => { const [k, l] = etat(nd); return (
+              <li key={nd.id} style={{ "--i": i }}><button type="button" onClick={() => ecrire(nd.id)} data-testid={`chap-${i}`}><span className="n">{String(i + 1).padStart(2, "0")}</span><span className="t"><b>{nd.title || `Chapitre ${i + 1}`}</b><small className={k}>{l}{nd.published?.release_at && k === "prog" ? ` · ${new Date(nd.published.release_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}` : ""}</small></span><IoCreateOutline size={18} /></button></li>); })}</ol>
+            {!sc && <button type="button" className="of-chadd" onClick={nouveauChapitre} disabled={busy} data-testid="chap-nouveau">+ Écrire un nouveau chapitre</button>}
+            <div className="of-chlien">
+              <button type="button" onClick={() => ecrire()}><IoDocumentTextOutline /> Tout le manuscrit (plan, papier, musique, publier)</button>
+              <button type="button" onClick={() => { setChap(false); ouvre(ecranDe("content")); }}><IoImageOutline /> Les chapitres en ligne : titres, images, musique</button>
+            </div>
+          </div>
+        </div>); })()}
+      {msOuvert && <Suspense fallback={null}><ManuscritEmbarque msId={msOuvert.id} ch={msOuvert.ch} onClose={() => { setMsOuvert(null); setChap(true); qc.invalidateQueries({ queryKey: ["atelier"] }); recharge(); }} /></Suspense>}
+      {sub && <Suspense fallback={null}><EditorDialog key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
     </div>
   );
   return createPortal(page, document.body);

@@ -38,3 +38,4 @@ export async function manuscritDepuisStation(at, c, universe_id = null) {
   const scr = /sc[ée]nario/i.test(`${full.launch_label || ""} ${full.unit_label || ""}`);
   return creerManuscrit(at, { title: c.title, universe_id, kind: scr ? "scenario" : "livre", creation_id: c.id, chapters: chs.length ? chs : null });
 }
+
