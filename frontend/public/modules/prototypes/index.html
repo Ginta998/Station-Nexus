@@ -274,7 +274,11 @@ window.bunnySvg = (c = {}) => `<svg viewBox="286 64 430 570" xmlns="http://www.w
       <span class="v" aria-hidden="true">KITANO</span>
       <span><span class="code">P11 · NOUVEAU</span><b>Kitano</b><small>L'artefact du cinéma, en trois paliers. Écriture : synopsis, structure, séquencier, scénario et ses versions. Préparation : casting, équipe, découpage, dépouillement, plan de travail, budget. Postproduction. Et un suivi de tous tes films, avec ce qu'il reste à faire.</small><em>ESSAYER</em></span>
     </button>
-  </div>
+      <button type="button" class="proto" data-aller="p12" style="--c:#e2453a;--v:linear-gradient(160deg,#f1ebe0,#e2453a 60%,#0d0d10)">
+      <span class="v" aria-hidden="true">ATELIER</span>
+      <span><span class="code">P12 · NOUVEAU</span><b>De l'Atelier à la vitrine</b><small>Le nouveau modèle, de bout en bout. Tes créations de la Station rapatriées d'un coup ; « Nouvelle création » dans l'Atelier, en quatre étapes ; puis la même page pour toute œuvre : Créer, Publier, Forger, la Vitrine, et le Journal en parallèle. Jusqu'à la fiche vue comme un visiteur, dans son monde.</small><em>ESSAYER</em></span>
+    </button>
+</div>
   <div class="note"><b>Règle des prototypes :</b> le code ne dessine que la lumière, la matière, le mouvement et la typographie. Tout ce qui est figuratif (personnages, objets, lieux) viendra des images de l'artiste, posées en calques. Ici, on utilise tes images et des images de référence (Akira, Naruto, FMA…) seulement pour juger l'objet : elles restent dans ce prototype privé. Les textes sont des exemples.</div>
 </div>
 
@@ -8023,6 +8027,653 @@ $("ki-feuil").addEventListener("change", (e) => { if (e.target.dataset.lapport) 
   F = null;
 }
 (window.PROTO = window.PROTO || {}).p11 = { open() { root.classList.add("on"); montre("liste"); }, close() { root.classList.remove("on"); fermeFeuil(); $("ki-plat").classList.remove("on"); $("ki-atel").classList.remove("on"); PLAT = null; ATL = null; } };
+})();
+</script>
+</section>
+
+<section id="p12" class="vue" aria-label="P12 · De l'Atelier à la vitrine">
+<style>
+#p12{position:fixed;inset:0;background:#0d0d10;color:#f1ebe0;overflow:hidden;font-family:"Lexend",sans-serif;--acc:#e2453a}
+#p12.on{display:block}
+#p12 button{font-family:inherit}
+#p12::after{content:"";position:absolute;inset:0;z-index:95;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px}
+.cw-top{position:absolute;z-index:40;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cw-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(241,235,224,.08);border:0;cursor:pointer;white-space:nowrap}
+.cw-t{min-width:0;text-align:right;font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--acc)}.cw-t b{display:block;color:#f1ebe0;font:400 13px "Michroma",sans-serif;letter-spacing:0;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw;margin-left:auto}
+.cw-ecran{position:absolute;inset:calc(62px + env(safe-area-inset-top,0px)) 0 0;display:none;flex-direction:column}
+.cw-ecran.on{display:flex}
+.cw-scroll{flex:1;min-height:0;overflow-y:auto;padding:8px max(16px,env(safe-area-inset-left,0px)) 28px}
+.cw-go{min-height:48px;padding:12px 16px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:#0d0d10;background:var(--acc);border:0;cursor:pointer;white-space:nowrap}
+.cw-go.creux{color:#f1ebe0;background:rgba(241,235,224,.08)}
+.cw-go:disabled{opacity:.35;cursor:default}
+.cw-k{margin:22px 0 8px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(241,235,224,.5)}
+.cw-k:first-child{margin-top:6px}
+.cw-q{margin:0 0 6px;font:400 clamp(19px,5vw,24px)/1.25 "Michroma",sans-serif}
+.cw-dit{margin:0 0 16px;font-size:14px;line-height:1.5;color:rgba(241,235,224,.68);max-width:60ch}
+.cw-in{width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;font:500 16px "Lexend",sans-serif;color:#fff;background:rgba(241,235,224,.06);border:0;box-shadow:inset 0 -1px 0 rgba(241,235,224,.22);border-radius:0}
+.cw-in:focus{outline:0;box-shadow:inset 0 -2px 0 var(--acc)}
+textarea.cw-in{min-height:96px;line-height:1.5;resize:vertical}
+.cw-chips{display:flex;gap:6px;flex-wrap:wrap}
+.cw-chip{min-height:40px;padding:8px 12px;font:600 13px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:rgba(241,235,224,.07);border:0;cursor:pointer;white-space:nowrap}
+.cw-chip.on{color:#f1ebe0;background:color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:inset 0 -2px 0 var(--acc)}
+.cw-toast{position:absolute;z-index:120;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:max-content;max-width:86%;padding:11px 15px;background:#f1ebe0;color:#0d0d10;font:600 13px/1.4 "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+.cw-toast.on{opacity:1}
+/* ---- le rapatriement ---- */
+.cw-rap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:20px max(22px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;width:100%;box-sizing:border-box}
+.cw-rap h2{margin:0 0 6px;font:400 22px/1.25 "Michroma",sans-serif}
+.cw-rap>p{margin:0 0 18px;font-size:14.5px;line-height:1.55;color:rgba(241,235,224,.72)}
+.cw-rl{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;padding:10px 0}
+.cw-rl i{grid-row:span 2;width:44px;height:58px;background:var(--im) center/cover #222}
+.cw-rl b{font:600 15px "Lexend",sans-serif}.cw-rl small{grid-column:2;font-size:12.5px;color:rgba(241,235,224,.6)}
+.cw-rl em{grid-row:1/span 2;grid-column:3;font:700 11px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.1em;color:rgba(241,235,224,.4)}
+.cw-rl.fait em{color:#5fd18a}
+.cw-rl .ln{grid-column:2/4;height:2px;background:rgba(241,235,224,.1);position:relative;overflow:hidden}
+.cw-rl .ln::after{content:"";position:absolute;inset:0;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.cw-rl.fait .ln::after{background:#5fd18a}
+/* ---- l'Atelier ---- */
+.cw-nouv{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:4px 0 6px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:#0d0d10;background:var(--acc);border:0;cursor:pointer}
+.cw-nouv b{font:400 22px "Michroma",sans-serif;line-height:1}
+.cw-hint{margin:0 0 18px;font-size:12.5px;color:rgba(241,235,224,.55);text-align:center}
+.cw-bandeau{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin:0 0 18px;background:rgba(95,209,138,.1);box-shadow:inset 3px 0 0 #5fd18a;font-size:13.5px;line-height:1.5}
+.cw-bandeau b{display:block;font-size:14px;margin-bottom:2px}
+.cw-bandeau button{flex-shrink:0;margin-left:auto;min-height:34px;padding:6px 10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;color:#f1ebe0;background:rgba(241,235,224,.08);border:0;cursor:pointer}
+.cw-filtres{display:flex;gap:18px;margin:0 0 14px;border-bottom:1px solid rgba(241,235,224,.08)}
+.cw-filtres button{padding:8px 0 10px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.5);background:none;border:0;box-shadow:none;cursor:pointer}
+.cw-filtres button.on{color:#f1ebe0;box-shadow:inset 0 -2px 0 var(--acc)}
+.cw-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 12px}
+.cw-tuile{display:flex;flex-direction:column;gap:7px;padding:0;background:none;border:0;color:#f1ebe0;text-align:left;cursor:pointer;font:600 14.5px "Lexend",sans-serif;min-width:0}
+.cw-tuile .p{position:relative;aspect-ratio:3/4;background:var(--im) center/cover #1b1b20;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.cw-tuile .p em{position:absolute;left:0;bottom:0;padding:4px 7px;font:700 9.5px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.12em;color:#0d0d10;background:#f1ebe0}
+.cw-tuile small{display:flex;align-items:center;gap:6px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.55)}
+.cw-dot{display:inline-block;flex-shrink:0;width:7px;height:7px;border-radius:50%;background:var(--d,#777)}
+/* ---- l'assistant ---- */
+.cw-steps{display:flex;gap:8px;padding:10px max(16px,env(safe-area-inset-left,0px)) 14px;flex-shrink:0}
+.cw-steps button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0;background:none;border:0;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(241,235,224,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+.cw-steps button::before{content:"";display:block;width:100%;height:3px;border-radius:2px;background:rgba(241,235,224,.13);transition:background .4s}
+.cw-steps button.on::before,.cw-steps button.fait::before{background:var(--acc)}
+.cw-steps button.on{color:#f1ebe0}.cw-steps button.fait{color:rgba(241,235,224,.55)}
+.cw-steps button:disabled{cursor:default}
+.cw-pied{display:flex;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:rgba(10,10,12,.98);flex-shrink:0}
+.cw-pied .cw-go{flex:1}.cw-pied .cw-go.creux{flex:0 0 auto;min-width:110px}
+.cw-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:10px}
+.cw-type{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px 13px;background:rgba(241,235,224,.04);border:0;color:#f1ebe0;cursor:pointer;text-align:center}
+.cw-type.on{background:color-mix(in srgb,var(--acc) 18%,transparent);box-shadow:inset 0 -2px 0 var(--acc)}
+.cw-type b{font:600 15px "Lexend",sans-serif}.cw-type small{font-size:12px;line-height:1.35;color:rgba(241,235,224,.6)}
+.cw-type em{font:700 9.5px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.14em;color:var(--acc)}
+.cw-ob{position:relative;height:96px;width:110px;display:grid;place-items:center}
+.cw-starts{display:flex;flex-direction:column;gap:8px;max-width:620px}
+.cw-start{display:flex;gap:14px;align-items:center;padding:14px;background:rgba(241,235,224,.04);border:0;color:#f1ebe0;text-align:left;cursor:pointer}
+.cw-start.on{background:color-mix(in srgb,var(--acc) 16%,transparent);box-shadow:inset 3px 0 0 var(--acc)}
+.cw-start i{flex-shrink:0;display:grid;place-items:center;width:46px;height:46px;background:rgba(241,235,224,.06);font-style:normal;color:var(--acc)}
+.cw-start i svg{width:24px;height:24px}
+.cw-start b{display:block;font:600 15.5px "Lexend",sans-serif;margin-bottom:3px}.cw-start small{font-size:13px;line-height:1.4;color:rgba(241,235,224,.62)}
+.cw-sous{margin:6px 0 4px 60px;max-width:560px}
+.cw-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;padding:14px;background:color-mix(in srgb,var(--acc) 9%,transparent);text-align:center;color:rgba(241,235,224,.75);font-size:13.5px;line-height:1.45;cursor:pointer}
+.cw-drop b{font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0}
+.cw-li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;background:rgba(241,235,224,.04);margin-top:4px;font-size:14px}
+.cw-li .n{font:700 11px "JetBrains Mono",monospace;color:var(--acc);width:22px}
+.cw-li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cw-li small{font:700 10.5px "JetBrains Mono",monospace;color:rgba(241,235,224,.5)}
+.cw-li.on{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+button.cw-li{width:100%;border:0;color:#f1ebe0;text-align:left;cursor:pointer;font-family:inherit}
+.cw-mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cw-mod{padding:12px;background:rgba(241,235,224,.04);border:0;color:#f1ebe0;text-align:left;cursor:pointer}
+.cw-mod b{display:block;font:600 14px "Lexend",sans-serif}.cw-mod small{font-size:12px;color:rgba(241,235,224,.6);line-height:1.35}
+.cw-mod.on{background:color-mix(in srgb,var(--acc) 18%,transparent);box-shadow:inset 0 -2px 0 var(--acc)}
+.cw-univs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cw-univ{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:120px;padding:12px;background:linear-gradient(0deg,rgba(8,8,10,.92) 15%,rgba(8,8,10,.15) 80%),var(--im) center/cover #1b1b20;border:0;color:#f1ebe0;text-align:left;cursor:pointer}
+.cw-univ b{font:400 14px/1.25 "Michroma",sans-serif}.cw-univ small{margin-top:4px;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.6)}
+.cw-univ.on{box-shadow:inset 0 -4px 0 var(--acc);background-color:color-mix(in srgb,var(--acc) 16%,#1b1b20)}
+.cw-univ.vide.on{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.cw-univ.vide{background:rgba(241,235,224,.04);justify-content:center}
+.cw-titre{display:flex;gap:18px;align-items:center;margin:0 0 8px}
+.cw-titre .cw-ob{flex-shrink:0;width:120px;height:150px}.cw-titre .cw-ob .ob{transform:scale(1.4)}
+.cw-titre div{min-width:0}.cw-titre p{margin:0 0 4px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc)}.cw-titre h3{margin:0;font:400 20px/1.2 "Michroma",sans-serif;overflow-wrap:anywhere}
+.cw-aff{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.cw-aff button{flex-shrink:0;width:78px;aspect-ratio:3/4;padding:0;background:var(--im) center/cover #222;border:0;cursor:pointer;opacity:.75}
+.cw-aff button.on{opacity:1;box-shadow:inset 0 -5px 0 var(--acc)}
+.cw-aff .plus{display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 10%,transparent);color:#f1ebe0;font:700 9.5px/1.5 "JetBrains Mono",monospace;letter-spacing:.1em;text-align:center;opacity:1}
+/* ---- la page de l'œuvre ---- */
+.cw-oh{flex-shrink:0;padding:2px max(16px,env(safe-area-inset-left,0px)) 0}
+.cw-id{display:flex;gap:14px;align-items:center}
+.cw-id .p{flex-shrink:0;width:52px;height:70px;background:var(--im) center/cover #222;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.cw-id div{min-width:0}.cw-id p{margin:0 0 3px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-id h2{margin:0;font:400 19px/1.2 "Michroma",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-id .sta{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12.5px;color:rgba(241,235,224,.7)}
+.cw-chemin{display:flex;gap:6px;margin:14px 0 0;padding-bottom:12px;border-bottom:1px solid rgba(241,235,224,.07)}
+.cw-chemin button{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;padding:0;background:none;border:0;cursor:pointer;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.38);text-align:left}
+.cw-chemin button::before{content:"";height:3px;border-radius:2px;background:rgba(241,235,224,.13)}
+.cw-chemin button.fait::before{background:#5fd18a}.cw-chemin button.fait{color:rgba(241,235,224,.6)}
+.cw-chemin button.ici{color:#f1ebe0}.cw-chemin button.ici::before{background:var(--acc)}
+.cw-chemin button.fait.ici::before{background:linear-gradient(90deg,#5fd18a 50%,var(--acc) 50%)}
+.cw-chemin span{display:flex;align-items:center;gap:5px}.cw-chemin span::before{content:"→";opacity:.5}.cw-chemin button:first-child span::before{content:none}
+.cw-dock{flex-shrink:0;display:flex;background:rgba(10,10,12,.98);border-top:1px solid rgba(241,235,224,.08);padding:0 max(4px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px)}
+.cw-dock button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 11px;background:none;border:0;color:rgba(241,235,224,.5);font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.1em;cursor:pointer;box-shadow:none}
+.cw-dock button svg{width:21px;height:21px}
+.cw-dock button.on{color:#f1ebe0;box-shadow:inset 0 2px 0 var(--acc)}
+.cw-dock .sep{flex:0 0 1px;margin:12px 2px;background:rgba(241,235,224,.12)}
+.cw-dock button.jr{flex:.9}
+.cw-intro{margin:16px 0 4px;font-size:13.5px;line-height:1.5;color:rgba(241,235,224,.66)}
+.cw-pc{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 12px;margin-top:6px;background:rgba(241,235,224,.045);border:0;color:#f1ebe0;text-align:left;cursor:pointer}
+.cw-pc .ic{flex-shrink:0;display:grid;place-items:center;width:38px;height:38px;background:rgba(241,235,224,.06);color:rgba(241,235,224,.85)}
+.cw-pc .ic svg{width:19px;height:19px}
+.cw-pc>span:nth-child(2){flex:1;min-width:0}
+.cw-pc b{display:block;font:600 14.5px "Lexend",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-pc small{display:block;margin-top:2px;font-size:12px;color:rgba(241,235,224,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-et{display:flex;align-items:center;gap:6px;flex-shrink:0;font:700 10px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.75)}
+.cw-plus{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:8px;background:color-mix(in srgb,var(--acc) 10%,transparent);border:0;color:#f1ebe0;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;cursor:pointer}
+.cw-outils{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cw-outil{flex-shrink:0;width:132px;padding:12px;background:rgba(241,235,224,.04);border:0;color:#f1ebe0;text-align:left;cursor:pointer}
+.cw-outil b{display:block;font:600 14px "Lexend",sans-serif}.cw-outil small{display:block;margin-top:3px;font-size:11.5px;line-height:1.35;color:rgba(241,235,224,.55)}
+.cw-outil em{display:block;margin-bottom:8px;font:700 9.5px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.14em;color:var(--acc)}
+.cw-next{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:28px;padding:15px 16px;background:rgba(241,235,224,.06);border:0;color:#f1ebe0;cursor:pointer;text-align:left}
+.cw-next small{display:block;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.5);margin-bottom:3px}
+.cw-next b{font:400 15px "Michroma",sans-serif}.cw-next i{font-style:normal;font-size:20px;color:var(--acc)}
+/* publier */
+.cw-pp{padding:12px 12px 10px;margin-top:6px;background:rgba(241,235,224,.045)}
+.cw-pp>b{display:block;font:600 14.5px "Lexend",sans-serif;margin-bottom:9px}
+.cw-seg{display:flex;border-bottom:1px solid rgba(241,235,224,.1)}
+.cw-seg button{flex:1;min-width:0;padding:7px 2px 9px;background:none;border:0;color:rgba(241,235,224,.45);font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.08em;cursor:pointer;white-space:nowrap;box-shadow:none}
+.cw-seg button.on{color:#f1ebe0;box-shadow:inset 0 -2px 0 var(--d)}
+.cw-pp input{margin-top:8px}
+.cw-acces{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cw-acc{display:flex;flex-direction:column;gap:4px;padding:11px 10px;background:rgba(241,235,224,.04);border:0;color:#f1ebe0;text-align:left;cursor:pointer}
+.cw-acc b{font-size:14px}.cw-acc small{font-size:11.5px;line-height:1.35;color:rgba(241,235,224,.58)}
+.cw-acc.on{background:color-mix(in srgb,var(--acc) 18%,transparent);box-shadow:inset 0 -2px 0 var(--acc)}
+.cw-prix{display:flex;align-items:center;gap:8px;margin-top:10px}
+.cw-prix button{width:44px;height:44px;background:rgba(241,235,224,.08);border:0;color:#fff;font-size:20px;cursor:pointer}
+.cw-prix b{min-width:84px;text-align:center;font:700 17px "JetBrains Mono",monospace}
+.cw-prix span{font-size:12.5px;color:rgba(241,235,224,.55)}
+/* forger */
+.cw-forge{display:grid;place-items:center;height:210px;margin:6px 0 4px;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--jq,#e2453a) 24%,transparent),transparent 65%)}
+.cw-forge .ob{transform:scale(2.15)}
+.cw-coul{display:flex;gap:8px}
+.cw-coul button{width:36px;height:36px;padding:0;border:0;background:var(--c);cursor:pointer}
+.cw-coul button{transition:transform .2s}.cw-coul button.on{transform:translateY(-4px);box-shadow:0 6px 0 -2px #f1ebe0}
+.cw-ed{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* vitrine */
+.cw-vp{position:relative;display:flex;align-items:flex-end;gap:14px;width:100%;min-height:150px;padding:14px;border:0;background:var(--im) center/cover #222;color:#f1ebe0;cursor:pointer;text-align:left;overflow:hidden}
+.cw-vp::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,8,10,.95) 20%,rgba(8,8,10,.35))}
+.cw-vp>*{position:relative}
+.cw-vp b{display:block;font:400 18px/1.2 "Michroma",sans-serif}.cw-vp small{display:block;margin-top:6px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc)}
+.cw-vp em{margin-left:auto;flex-shrink:0;padding:10px 12px;font:700 10.5px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.12em;color:#0d0d10;background:#f1ebe0}
+.cw-mondes{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.cw-mbtn{flex-shrink:0;width:104px;display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:#f1ebe0;text-align:left;cursor:pointer}
+.cw-mbtn b{font:600 13px "Lexend",sans-serif}.cw-mbtn small{font-size:11px;line-height:1.3;color:rgba(241,235,224,.5)}
+.cw-mbtn.on .cw-mm{box-shadow:inset 0 -5px 0 var(--acc)}.cw-mbtn.on>b{color:var(--acc)}
+.cw-mm{position:relative;display:block;width:104px;height:136px;overflow:hidden;background:var(--im) center/cover #222}
+.cw-mm::before{content:"";position:absolute;inset:0}
+.cw-mm b{position:absolute;left:8px;right:8px;bottom:22px;font-size:13px;line-height:1.1;overflow:hidden;max-height:3.4em}
+.cw-mm i{position:absolute;left:8px;bottom:9px;width:40px;height:7px}
+.cw-mm.m-cinema::before{background:linear-gradient(0deg,#000 30%,rgba(0,0,0,.2));box-shadow:inset 0 14px 0 #000,inset 0 -14px 0 #000}.cw-mm.m-cinema b{font:600 15px "Cormorant Garamond",serif;bottom:26px;color:#fff}.cw-mm.m-cinema i{background:#fff;bottom:20px;height:5px}
+.cw-mm.m-vhs::before{background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px),linear-gradient(0deg,rgba(10,10,30,.92) 30%,rgba(10,10,30,.3))}.cw-mm.m-vhs b{font:400 17px "Bebas Neue",sans-serif;color:#fff;text-shadow:1.5px 0 #ff3b6b,-1.5px 0 #2fd3ff}.cw-mm.m-vhs i{background:#e8c76a}
+.cw-mm.m-yorha::before{background:rgba(217,212,196,.86)}.cw-mm.m-yorha b{font:500 11px "Space Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#4a4639}.cw-mm.m-yorha i{background:#4a4639;width:60px}
+.cw-mm.m-eve::before{background:linear-gradient(0deg,rgba(4,6,10,.95) 25%,rgba(4,6,10,.4)),linear-gradient(90deg,transparent 49%,rgba(255,255,255,.1) 50%,transparent 51%)}.cw-mm.m-eve b{font:200 11px "Lexend",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e8f4ff}.cw-mm.m-eve i{height:1px;background:#7fd0ff;width:60px}
+.cw-mm.m-hero::before{background:linear-gradient(0deg,#111 28%,transparent 60%)}.cw-mm.m-hero b{font:400 18px "Anton",sans-serif;font-style:italic;text-transform:uppercase;color:#fff}.cw-mm.m-hero i{background:var(--a,#e2453a);transform:skewX(-20deg);width:54px;height:9px}
+.cw-mm.m-sengoku::before{background:rgba(241,235,224,.9)}.cw-mm.m-sengoku b{font:800 15px "Shippori Mincho",serif;color:#16120e}.cw-mm.m-sengoku i{width:16px;height:16px;left:auto;right:8px;top:8px;bottom:auto;background:#b3261e}
+.cw-mm.m-auto::before{background:linear-gradient(0deg,rgba(13,13,16,.95) 30%,rgba(13,13,16,.3))}.cw-mm.m-auto b{font:400 11px "Michroma",sans-serif;color:#fff}.cw-mm.m-auto i{background:var(--acc)}
+.cw-cr{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;margin-top:4px;background:rgba(241,235,224,.04);font-size:14px}
+.cw-cr small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.5);min-width:96px}
+.cw-cr span{flex:1}
+.cw-cr button,.cw-x{width:34px;height:34px;flex-shrink:0;background:none;border:0;color:rgba(241,235,224,.55);font-size:16px;cursor:pointer}
+.cw-cradd{display:flex;gap:6px;margin-top:6px}.cw-cradd .cw-in{min-height:44px;font-size:14.5px}
+.cw-son{display:flex;gap:6px;flex-wrap:wrap}
+.cw-son button.on::after{content:" ♪"}
+/* journal */
+.cw-jr{position:relative;padding:4px 0 16px 22px}
+.cw-jr::before{content:"";position:absolute;left:5px;top:10px;bottom:0;width:1px;background:rgba(241,235,224,.14)}
+.cw-jr::after{content:"";position:absolute;left:1px;top:8px;width:9px;height:9px;background:var(--acc)}
+.cw-jr small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.5)}
+.cw-jr b{display:block;margin:3px 0 3px;font:600 15px "Lexend",sans-serif}
+.cw-jr p{margin:0;font-size:13.5px;line-height:1.5;color:rgba(241,235,224,.72)}
+.cw-jr .lvt{display:flex;gap:12px;align-items:center;margin-top:8px;padding:10px;background:rgba(241,235,224,.04)}
+.cw-jr .lvt i{width:40px;height:56px;flex-shrink:0;background:var(--im) center/cover #ddd;box-shadow:inset 0 0 0 2px #f1ebe0}
+.cw-bascule{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 12px;margin-top:6px;background:rgba(241,235,224,.045);border:0;color:#f1ebe0;font:500 14px "Lexend",sans-serif;text-align:left;cursor:pointer}
+.cw-bascule i{position:relative;flex-shrink:0;width:42px;height:24px;background:rgba(241,235,224,.18);transition:background .25s}
+.cw-bascule i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:#f1ebe0;transition:transform .25s}
+.cw-bascule.on i{background:#5fd18a}.cw-bascule.on i::after{transform:translateX(18px)}
+/* la feuille du bas */
+.cw-feuil{position:absolute;inset:0;z-index:90;display:none;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.55)}
+.cw-feuil.on{display:flex}
+.cw-fc{max-height:84%;overflow-y:auto;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));background:#141417;animation:cwMonte .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes cwMonte{from{transform:translateY(40px);opacity:0}}
+.cw-fh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.cw-fh b{font:400 16px "Michroma",sans-serif}
+.cw-fbtns{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+/* ---- la fiche telle que la voit le visiteur ---- */
+.cw-vue{position:absolute;inset:0;z-index:80;display:none;flex-direction:column;background:#000}
+.cw-vue.on{display:flex;animation:cwFonce .35s ease}
+@keyframes cwFonce{from{opacity:0}}
+.cw-fa{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-left,0px)) 8px;background:#f1ebe0;color:#0d0d10}
+.cw-fa span{font:700 10px/1.35 "JetBrains Mono",monospace;letter-spacing:.12em}
+.cw-fa button{min-height:38px;padding:8px 11px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;color:#f1ebe0;background:#0d0d10;border:0;cursor:pointer;white-space:nowrap}
+.cw-fi{position:relative;flex:1;min-height:0;overflow-y:auto;--a:#e2453a;--fg:#f1ebe0;--bg:#0d0d10;--mu:rgba(241,235,224,.62);background:var(--bg);color:var(--fg)}
+.cw-fi-fond{position:absolute;left:0;right:0;top:0;height:560px;background:var(--im) center 30%/cover;opacity:.55;filter:blur(2px) saturate(1.1);-webkit-mask-image:linear-gradient(180deg,#000 40%,transparent);mask-image:linear-gradient(180deg,#000 40%,transparent)}
+.cw-fi-hero{position:relative;padding:34px max(22px,env(safe-area-inset-left,0px)) 26px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.cw-fi-ob{display:grid;place-items:center;width:150px;height:170px;margin:0 0 10px}.cw-fi-ob .ob{transform:scale(1.65)}
+.cw-fi-k{margin:0;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--a)}
+.cw-fi h1{margin:4px 0 6px;font:400 clamp(30px,9vw,52px)/1.02 "Michroma",sans-serif;overflow-wrap:anywhere}
+.cw-fi-ph{margin:0 0 16px;max-width:40ch;font-size:16px;line-height:1.45;color:var(--mu)}
+.cw-fi-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cw-fi-go{min-height:50px;padding:12px 22px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.16em;color:#0d0d10;background:var(--fg);border:0;cursor:pointer}
+.cw-fi-l span{font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--mu)}
+.cw-fi-sec{position:relative;padding:20px max(22px,env(safe-area-inset-left,0px)) 6px}
+.cw-fi-sec h2{margin:0 0 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--a);text-transform:uppercase}
+.cw-fi-sec p{margin:0 0 10px;font-size:15px;line-height:1.6;color:var(--mu);max-width:62ch}
+.cw-fi-u{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 10%,transparent);font-size:15px}
+.cw-fi-u .n{font:700 12px "JetBrains Mono",monospace;color:var(--a);width:26px}
+.cw-fi-u span:not(.n){flex:1;min-width:0}
+.cw-fi-u small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--mu)}
+.cw-fi-u.tard{opacity:.55}
+.cw-fi-cr{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}.cw-fi-cr small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--mu);padding-top:3px}
+.cw-fi-mk{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
+.cw-fi-mk>div{flex-shrink:0;width:200px;padding:12px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.cw-fi-mk small{font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--mu)}.cw-fi-mk b{display:block;margin:4px 0;font-size:14px}.cw-fi-mk p{margin:0;font-size:12.5px;line-height:1.45}
+.cw-fi-obj{display:flex;gap:16px;align-items:center;padding:14px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.cw-fi-obj .cw-ob{flex-shrink:0;width:96px;height:110px}
+.cw-fi-obj b{display:block;font-size:15px;margin-bottom:4px}.cw-fi-obj small{display:block;font-size:12.5px;color:var(--mu);margin-bottom:10px}
+.cw-fi-obj button{min-height:42px;padding:9px 14px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--bg);background:var(--a);border:0;cursor:pointer}
+.cw-fi-fin{height:60px}
+/* les mondes de la fiche (ceux de la Station : Cinéma, VHS, YoRHa, Eve, Héros, Sengoku) */
+.cw-fi.m-cinema{--bg:#030303;--a:#d8b36a}
+.cw-fi.m-cinema .cw-fi-hero{padding-top:54px}
+.cw-fi.m-cinema .cw-fi-hero::before,.cw-fi.m-cinema .cw-fi-hero::after{content:"";position:absolute;left:0;right:0;height:22px;background:#000}.cw-fi.m-cinema .cw-fi-hero::before{top:0}.cw-fi.m-cinema .cw-fi-hero::after{bottom:-4px}
+.cw-fi.m-cinema h1{font:600 clamp(38px,11vw,64px)/1 "Cormorant Garamond",serif}
+.cw-fi.m-cinema .cw-fi-go{background:transparent;color:#fff;box-shadow:inset 0 -2px 0 var(--a)}
+.cw-fi.m-vhs{--bg:#0a0a1c;--a:#e8c76a}
+.cw-fi.m-vhs::before{content:"";position:sticky;top:0;display:block;height:0;z-index:3}
+.cw-fi.m-vhs .cw-fi-hero,.cw-fi.m-vhs .cw-fi-sec{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+.cw-fi.m-vhs h1{font:400 clamp(44px,13vw,72px)/.95 "Bebas Neue",sans-serif;text-shadow:2px 0 #ff3b6b,-2px 0 #2fd3ff}
+.cw-fi.m-vhs .cw-fi-k,.cw-fi.m-vhs .cw-fi-sec h2,.cw-fi.m-vhs .cw-fi-go,.cw-fi.m-vhs .cw-fi-u .n{font-family:"Silkscreen",monospace;letter-spacing:.06em}
+.cw-fi.m-vhs .cw-fi-go{background:var(--a);color:#0a0a1c}.cw-fi.m-vhs .cw-fi-go:not([data-ecoute])::before{content:"▶ "}
+.cw-fi.m-yorha{--bg:#d9d4c4;--fg:#4a4639;--mu:rgba(74,70,57,.78);--a:#4a4639}
+.cw-fi.m-yorha .cw-fi-fond{opacity:.28;filter:grayscale(1) sepia(.3)}
+.cw-fi.m-yorha h1{font:500 clamp(24px,7vw,40px)/1.15 "Space Grotesk",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.cw-fi.m-yorha .cw-fi-sec h2{display:inline-block;padding:5px 10px;color:#d9d4c4;background:#4a4639;letter-spacing:.14em}
+.cw-fi.m-yorha .cw-fi-go{color:#d9d4c4;background:#4a4639}.cw-fi.m-yorha .cw-fi-go:not([data-ecoute])::before{content:"■  "}
+.cw-fi.m-eve{--bg:#04060a;--fg:#e8f4ff;--mu:rgba(232,244,255,.6);--a:#7fd0ff}
+.cw-fi.m-eve h1{font:200 clamp(26px,7.4vw,44px)/1.2 "Lexend",sans-serif;letter-spacing:.24em;text-transform:uppercase}
+.cw-fi.m-eve .cw-fi-k::before,.cw-fi.m-eve .cw-fi-sec h2::before{content:"◆ "}
+.cw-fi.m-eve .cw-fi-sec{border-top:1px solid rgba(127,208,255,.18);margin:0 max(22px,env(safe-area-inset-left,0px));padding-left:0;padding-right:0}
+.cw-fi.m-eve .cw-fi-go{background:rgba(127,208,255,.12);color:#e8f4ff;box-shadow:inset 0 0 0 1px rgba(127,208,255,.5);backdrop-filter:blur(6px)}
+.cw-fi.m-hero{--bg:#111}
+.cw-fi.m-hero h1{font:400 clamp(40px,12vw,68px)/.95 "Anton",sans-serif;font-style:italic;text-transform:uppercase}
+.cw-fi.m-hero .cw-fi-k{display:inline-block;padding:5px 12px;color:#111;background:#ffd23f;transform:skewX(-14deg)}
+.cw-fi.m-hero .cw-fi-sec h2{display:inline-block;padding:5px 12px;color:#fff;background:var(--a);transform:skewX(-14deg)}
+.cw-fi.m-hero .cw-fi-go{background:var(--a);color:#fff;transform:skewX(-10deg)}
+.cw-fi.m-sengoku{--bg:#f1ebe0;--fg:#16120e;--mu:rgba(22,18,14,.72);--a:#b3261e}
+.cw-fi.m-sengoku .cw-fi-fond{opacity:.2;filter:grayscale(1) contrast(1.3)}
+.cw-fi.m-sengoku h1{font:800 clamp(32px,9vw,54px)/1.1 "Shippori Mincho",serif}
+.cw-fi.m-sengoku .cw-fi-hero::after{content:"作";position:absolute;right:max(22px,env(safe-area-inset-left,0px));top:30px;display:grid;place-items:center;width:46px;height:46px;font:800 26px "Shippori Mincho",serif;color:#f1ebe0;background:var(--a)}
+.cw-fi.m-sengoku .cw-fi-sec h2{font:800 17px "Shippori Mincho",serif;letter-spacing:.1em;color:var(--fg);padding-bottom:6px;background:linear-gradient(90deg,var(--fg),transparent) 0 100%/100% 3px no-repeat}
+.cw-fi.m-sengoku .cw-fi-go{color:#f1ebe0;background:var(--fg)}
+@media (min-width:760px){.cw-fi-hero{display:grid;grid-template-columns:auto 1fr;column-gap:36px;align-items:center}.cw-fi-ob{grid-row:span 5;width:220px;height:260px}.cw-fi-ob .ob{transform:scale(2.3)}}
+</style>
+<div class="cw-top"><button type="button" class="cw-b" id="cw-ret">‹ PROTOTYPES</button><span class="cw-t">P12 · L'ATELIER<b id="cw-nom">Mes œuvres</b></span></div>
+<div class="cw-ecran" id="cw-rap"></div>
+<div class="cw-ecran" id="cw-home"><div class="cw-scroll" id="cw-homec"></div></div>
+<div class="cw-ecran" id="cw-wiz"><div class="cw-steps" id="cw-steps"></div><div class="cw-scroll" id="cw-corps"></div><div class="cw-pied" id="cw-pied"></div></div>
+<div class="cw-ecran" id="cw-oe"><div class="cw-oh" id="cw-oh"></div><div class="cw-scroll" id="cw-oc"></div><nav class="cw-dock" id="cw-dock" aria-label="La création"></nav></div>
+<div class="cw-vue" id="cw-vue"></div>
+<div class="cw-feuil" id="cw-feuil"></div>
+<div class="cw-toast" id="cw-toast"></div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), root = $("p12"), I = (n) => (n && n.startsWith("data:") ? n : "img/" + n);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const SVG = {
+  creer: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  publier: '<path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v5h14v-5"/>',
+  forger: '<path d="M4 9h11l4-3v6l-4-3"/><path d="M8 9v4a4 4 0 0 0 8 0"/><path d="M7 21h10"/><path d="M12 17v4"/>',
+  vitrine: '<rect x="3" y="4" width="18" height="13"/><path d="M8 21h8M12 17v4"/>',
+  journal: '<path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2z"/><path d="M6 19a2 2 0 0 1 2-2h11"/><path d="M10 7h5M10 10h5"/>',
+  vierge: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+  outil: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  modele: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><path d="M13 16.5h7M16.5 13v7"/>',
+  importer: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/>',
+  drive: '<path d="M3 7h6l2 2h10v10H3z"/>',
+  lien: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L12 6.3"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7L12 17.7"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 15h6M9 18h4"/>',
+  son: '<circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V5l10-2v12"/>',
+  img: '<rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>',
+  livret: '<path d="M4 5h7v15H4zM13 5h7v15h-7z"/>',
+};
+const ico = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG[k] || SVG.doc}</svg>`;
+// les objets : les mêmes que ceux de la Station (P08)
+const obj = (ob, im, titre = "") => ob === "vhs" || ob === "film" ? `<span class="ob ob-${ob}" style="--im:url(${I(im)})"><i></i></span>`
+  : ob === "vinyle" ? `<span class="ob ob-vinyle" style="--im:url(${I(im)})"><i></i></span>`
+  : ob === "cartes" ? `<span class="ob ob-cartes" style="--im:url(${I(im)})"><i></i><i></i><i></i></span>`
+  : ob === "scenario" ? `<span class="ob ob-scenario">${esc((titre || "TITRE").toUpperCase()).slice(0, 18)}<br><br>écrit par<br>…</span>`
+  : `<span class="ob ob-${ob}" style="--im:url(${I(im)})"></span>`;
+// ce qu'on peut créer (pas de jeu vidéo pour l'instant)
+const TYPES = [
+  { k: "film", l: "Film", s: "Une œuvre d'un seul tenant", ob: "film", outil: "Kitano", premiere: "Scénario", u: null, imp: "MP4, MOV, ou un lien YouTube / Vimeo", text: true, formes: [["film", "Blu-ray"], ["vhs", "VHS"]], mods: [["Court métrage", "10 à 30 minutes"], ["Long métrage", "Plus d'une heure"], ["Clip", "Une chanson, une image"]], bouton: "Regarder", im: "nocturne-052.webp" },
+  { k: "serie", l: "Série", s: "Des épisodes", ob: "vhs", outil: "Kitano", premiere: "Épisode 1", u: ["épisode", "épisodes"], imp: "MP4, MOV, ou des liens", text: true, formes: [["vhs", "VHS"], ["film", "Coffret Blu-ray"]], mods: [["Série courte", "Épisodes de 1 à 5 minutes"], ["Série classique", "Épisodes de 20 minutes"]], bouton: "Regarder", im: "konett-dortoir-lune.webp" },
+  { k: "livre", l: "Livre", s: "Un roman, un récit, des nouvelles", ob: "livre", outil: "Manuscrit", premiere: "Chapitre 1", u: ["chapitre", "chapitres"], imp: "PDF, EPUB, DOCX", text: true, formes: [["livre", "Relié"], ["livret", "Poche"]], mods: [["Roman", "Des chapitres"], ["Nouvelles", "Des histoires courtes"]], bouton: "Lire", im: "foret-peinte.webp" },
+  { k: "feuilleton", l: "Feuilleton", s: "Un chapitre de plus, de temps en temps", ob: "livre", outil: "Manuscrit", premiere: "Chapitre 1", u: ["chapitre", "chapitres"], imp: "PDF, DOCX", text: true, formes: [["livre", "Relié"], ["livret", "Poche"]], mods: null, bouton: "Lire", im: "ville-violette.webp" },
+  { k: "bd", l: "Manga · BD · Webtoon", s: "Des planches, en chapitres", ob: "manga", outil: "Emaki", premiere: "Chapitre 1", u: ["chapitre", "chapitres"], imp: "PDF, CBZ, ZIP ou images", formes: [["manga", "Tankōbon"], ["livre", "Album BD"]], mods: [["Manga", "De droite à gauche"], ["BD", "De gauche à droite"], ["Webtoon", "En défilement"]], bouton: "Lire", im: "up-66e60c16.webp" },
+  { k: "scenario", l: "Scénario", s: "Un scénario à lire, bien mis en page", ob: "scenario", outil: "Kitano", premiere: "Scénario", u: null, imp: "PDF, FDX, Fountain", text: true, formes: [["scenario", "Relié à 2 attaches"]], mods: [["Court métrage", "Le modèle Tengoku Dōjō"], ["Épisode", "Pour une série"]], bouton: "Lire", im: "" },
+  { k: "album", l: "Album", s: "Des titres à écouter", ob: "vinyle", outil: "Album", premiere: "Titre 1", u: ["titre", "titres"], imp: "MP3, WAV, FLAC", formes: [["vinyle", "Vinyle"], ["livret", "CD"]], mods: [["EP", "3 à 6 titres"], ["Album", "7 titres et plus"]], bouton: "Écouter", im: "alb-indigo.webp" },
+  { k: "son", l: "Expérience sonore", s: "Un monde à écouter au casque", ob: "vinyle", outil: "Expérience sonore", premiere: "Premier monde", u: ["monde", "mondes"], imp: "MP3, WAV et des images", formes: [["vinyle", "Vinyle"]], mods: [["Très doux", "Pour la nuit"], ["Brutal", "Pour secouer"]], bouton: "Écouter", im: "desert.webp" },
+  { k: "livret", l: "Livret", s: "Une bible, un dossier, un programme", ob: "livret", outil: "Livret", premiere: "Livret", u: null, imp: "PDF", formes: [["livret", "Livret agrafé"]], mods: [["Bible d'univers", "14 pages"], ["Dossier de présentation", "6 pages"], ["Programme de spectacle", "8 pages"]], bouton: "Ouvrir", im: "up-8e7ec7a8.webp" },
+  { k: "cartes", l: "Deck de cartes", s: "Personnages, lieux, objets", ob: "cartes", outil: "Deck", premiere: "Deck", u: null, imp: "", formes: [["cartes", "Boîte de cartes"]], mods: [["Personnages", "6 cartes"], ["Bestiaire", "8 cartes"]], bouton: "Ouvrir", im: "nocturne-009.webp" },
+  { k: "multi", l: "Plusieurs créations", s: "Une série, son film, sa BO… dans une Capsule", ob: "capsule", outil: "Capsule", premiere: "", u: ["création", "créations"], imp: "", formes: [["capsule", "Capsule"]], mods: null, bouton: "Lancer", im: "ville-minuit.webp" },
+];
+const T = (k) => TYPES.find((x) => x.k === k);
+// les pièces qu'on peut ajouter, selon le type
+const PIECES = {
+  film: [["Le film", "Lien", "YouTube, Vimeo, ou un fichier", "lien"], ["Bande-annonce", "Lien", "Elle passe en haut de la fiche", "lien"], ["Scénario", "Kitano", "Écrit dans Kitano, lisible sur la fiche si tu veux", "doc"], ["Storyboard", "Kitano", "Les planches du découpage", "img"], ["Livret", "Livret", "Une bible, un dossier de presse", "livret"]],
+  serie: [["Épisode", "Lien", "YouTube, Vimeo, ou un fichier", "lien"], ["Scénario d'épisode", "Kitano", "Écrit dans Kitano", "doc"], ["Bande-annonce", "Lien", "Elle passe en haut de la fiche", "lien"], ["Livret", "Livret", "La bible de la série", "livret"]],
+  livre: [["Chapitre", "Manuscrit", "Écrit dans le Manuscrit", "doc"], ["Chapitre", "Document", "Un document de ton Drive", "doc"], ["Livret", "Livret", "Une bible d'univers", "livret"]],
+  feuilleton: [["Chapitre", "Manuscrit", "Écrit dans le Manuscrit", "doc"], ["Chapitre", "Document", "Un document de ton Drive", "doc"]],
+  bd: [["Chapitre", "Emaki", "Des planches déposées dans Emaki", "img"], ["Script", "Emaki", "Le script avant les planches", "doc"], ["Livret", "Livret", "Un artbook, des fiches", "livret"]],
+  scenario: [["Scénario", "Kitano", "Une nouvelle version", "doc"], ["Livret", "Livret", "Un dossier de présentation", "livret"]],
+  album: [["Titre", "Fichier son", "MP3, WAV, FLAC", "son"], ["Paroles", "Document", "Pour un titre", "doc"], ["Livret d'album", "Livret", "Les crédits, les paroles, les images", "livret"]],
+  son: [["Monde sonore", "Expérience sonore", "Des sons, des décors en couches", "son"]],
+  livret: [["Livret", "Livret", "Un autre livret", "livret"]],
+  cartes: [["Deck", "Deck", "Un autre deck", "img"]],
+  multi: [["Une création de l'Atelier", "Atelier", "Une de tes œuvres entre dans la Capsule", "doc"]],
+};
+const ICS = { Lien: "lien", Kitano: "doc", Manuscrit: "doc", Document: "doc", Emaki: "img", Livret: "livret", Deck: "img", "Fichier son": "son", "Expérience sonore": "son", Fichier: "importer", Atelier: "doc", Album: "son" };
+const ETATS = [["En cours", "#8a8a93"], ["Prête", "#e8c76a"], ["Programmée", "#4d8dff"], ["En ligne", "#5fd18a"]];
+const MONDES = [["cinema", "Cinéma", "Bandes noires, grand titre"], ["vhs", "VHS", "Écran cathodique"], ["yorha", "YoRHa", "Papier crème, menus carrés"], ["eve", "Eve", "Verre sombre, lignes fines"], ["hero", "Héros", "Panneaux inclinés, couleurs vives"], ["sengoku", "Sengoku", "Encre et sceau rouge"]];
+const AUTO = { film: "cinema", scenario: "cinema", serie: "vhs", livre: "yorha", feuilleton: "yorha", bd: "hero", album: "eve", son: "eve", livret: "sengoku", cartes: "sengoku", multi: "eve" };
+const COULS = ["#e8473f", "#f99e1a", "#e3c48d", "#3fbf7f", "#2bb3c0", "#4d8dff", "#9b6bff", "#f2f2f2"];
+const SONS = [["", "Aucun"], ["lit-pluie.mp3", "Pluie"], ["lit-vent.mp3", "Vent"], ["ukiyo-01.mp3", "Ukiyo"], ["indigo-01.mp3", "Indigo"], ["cendres-01.mp3", "Cendres"]];
+const UNIVERS = [["United Sanctum Forces", "up-8c21b88a.webp", "2 ŒUVRES"], ["S.A.M", "up-87dbbcd6.webp", "1 ŒUVRE"], ["Tengoku Dōjō", "estampe-018.webp", "1 ŒUVRE"]];
+const DRIVE = [["Katana Kid — scénario v3", "DOCX · modifié hier"], ["USF — Chapitre 5", "Document Nexus · 2 400 mots"], ["Notes — Born X Burn", "Document Nexus"]];
+const LIVRETS = [["Bible d'univers", "Livret · 14 pages", "nocturne-052.webp"], ["Dossier de présentation", "Livret · 6 pages", "up-66e60c16.webp"]];
+const SUGG = ["up-9ad2742a.webp", "up-87dbbcd6.webp", "up-8c21b88a.webp", "nocturne-052.webp", "ville-minuit.webp", "up-7682ee3d.webp", "ocean-couchant.webp"];
+const EX = { film: ["le-film.mp4"], serie: ["ep01-le-guichet.mp4", "ep02-la-file.mp4", "ep03-le-formulaire.mp4"], livre: ["mon-roman.pdf"], feuilleton: ["chapitre-01.docx", "chapitre-02.docx"], bd: ["chapitre-01.cbz", "chapitre-02.cbz"], scenario: ["katana-kid.fountain"], album: ["01-regarder-les-nuages.mp3", "02-reves-indigo.mp3", "03-retour.mp3"], son: ["mirage.zip"], livret: ["livret.pdf"] };
+// ---- les œuvres : celles de la Station sont rapatriées ----
+const P = (t, src, etat, x = {}) => ({ t, src, etat, ...x });
+const base = (o) => ({ resume: "", univers: "", monde: "auto", coul: 0, acces: { mode: "libre", prix: 0 }, sortie: { bientot: false, date: "" }, objet: { forme: 0, edition: "sobre", prix: 0, lien: "", fait: false }, credits: [["Brichel", "Réalisation"]], son: "", journal: [], making: true, bouton: "", annonce: "", ...o });
+let OE = [
+  base({ id: "sam", titre: "S.A.M", type: "serie", affiche: "up-87dbbcd6.webp", phrase: "On meurt, puis on fait la queue.", resume: "Une administration de l'au-delà, avec ses guichets, ses files d'attente et ses formulaires. Des épisodes verticaux, drôles et tendres.", univers: "S.A.M", monde: "vhs", rapat: "12 épisodes, 12 scénarios", acces: { mode: "abo", prix: 0 }, objet: { forme: 0, edition: "sobre", prix: 24.99, lien: "", fait: true }, credits: [["Brichel", "Réalisation"], ["Brichel", "Scénario"]], son: "lit-pluie.mp3",
+    pieces: ["Le guichet", "La file", "Le formulaire", "Le tampon", "L'appel"].map((t, i) => P(`Épisode ${i + 1} · ${t}`, "Lien", 3, { note: "YouTube · scénario dans Kitano" })).concat([P("Épisode 6 · Le dossier perdu", "Lien", 2, { date: "2026-12-18", note: "YouTube · scénario dans Kitano" }), P("Épisode 7 · La fermeture", "Kitano", 0, { note: "Le scénario s'écrit" })]),
+    journal: [{ d: "2026-11-20", t: "Le décor du guichet", x: "Trois jours pour fabriquer le comptoir. Il tient avec du scotch et de la bonne volonté." }] }),
+  base({ id: "usf", titre: "United Sanctum Forces", type: "feuilleton", affiche: "up-8c21b88a.webp", phrase: "Ceux qui gardent les sanctuaires n'ont pas de nom.", resume: "Une force armée au service des sanctuaires, et les soldats qui commencent à douter.", univers: "United Sanctum Forces", monde: "eve", rapat: "4 chapitres écrits dans la Station, devenus des documents",
+    pieces: [1, 2, 3, 4].map((n) => P(`Chapitre ${n}`, "Document", 3, { note: "Écrit dans la Station, rapatrié" })).concat([P("Chapitre 5", "Document", 0, { note: "Dans ton Drive" })]), objet: { forme: 0, edition: "sobre", prix: 0, lien: "", fait: true } }),
+  base({ id: "lc", titre: "Liberty's Chroma", type: "film", affiche: "ocean-couchant.webp", phrase: "Des femmes qui ont traversé des violences, et qui reprennent la couleur.", resume: "Un documentaire de portraits.", monde: "cinema", rapat: "le film et sa bande-annonce", pieces: [P("Le film", "Lien", 3, { note: "Vimeo" }), P("Bande-annonce", "Lien", 3, { note: "YouTube" })], objet: { forme: 0, edition: "sobre", prix: 0, lien: "", fait: true } }),
+  base({ id: "bf", titre: "Blue Flower", type: "film", affiche: "nuages-rose.webp", phrase: "Un film fait avec un collège, pour découvrir le cinéma.", monde: "cinema", rapat: "le film", pieces: [P("Le film", "Lien", 3, { note: "YouTube" })], objet: { forme: 0, edition: "sobre", prix: 0, lien: "", fait: true } }),
+  base({ id: "bxb", titre: "Born X Burn", type: "bd", affiche: "up-7682ee3d.webp", phrase: "", univers: "", pieces: [P("Script · Chapitre 1", "Emaki", 1, { note: "Le script est prêt" }), P("Chapitre 1", "Emaki", 0, { note: "Planches de Camila Ramos · 8 / 24" })], credits: [["Brichel", "Scénario"], ["Camila Ramos", "Illustrations"]] }),
+];
+let vu = false, ecran = "home", filtre = "tout", W = null, O = null, tab = "creer", audio = null;
+// ---- l'état d'une œuvre ----
+const enLigne = (o) => o.pieces.filter((p) => p.etat === 3).length;
+const surStation = (o) => enLigne(o) > 0 || o.sortie.bientot;
+const fiche_ok = (o) => !!(o.titre && o.phrase && o.affiche);
+const chemin = (o) => ({ creer: o.pieces.some((p) => p.etat >= 1), publier: o.pieces.some((p) => p.etat >= 2) || o.sortie.bientot, forger: o.objet.fait, vitrine: fiche_ok(o) && surStation(o) });
+const monde = (o) => (o.monde === "auto" ? AUTO[o.type] : o.monde);
+const prixTxt = (p) => p.toFixed(2).replace(".", ",") + " €";
+const dateTxt = (d) => { if (!d) return ""; const [y, m, j] = d.split("-"); return `${+j} ${["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][+m - 1]}`; };
+// ---- le rapatriement, une seule fois, tout d'un coup ----
+function rapatriement() {
+  const R = OE.filter((o) => o.rapat);
+  $("cw-rap").innerHTML = `<div class="cw-rap"><h2>On ramène tes créations dans l'Atelier</h2><p>Tout ce que tu avais fait dans la Station arrive ici : les épisodes, les textes, les liens. Tes visiteurs ne voient aucune différence, les adresses ne changent pas.</p>
+    ${R.map((o, i) => `<div class="cw-rl" id="cw-rl${i}" style="--im:url(${I(o.affiche)})"><i></i><b>${esc(o.titre)}</b><em>…</em><small>${esc(o.rapat)}</small><span class="ln"></span></div>`).join("")}
+    <button type="button" class="cw-go" id="cw-rapok" style="margin-top:22px;visibility:hidden">VOIR MON ATELIER ›</button></div>`;
+  R.forEach((o, i) => setTimeout(() => { const el = $("cw-rl" + i); if (!el) return; el.style.setProperty("--p", 1); setTimeout(() => { el.classList.add("fait"); el.querySelector("em").textContent = "✓ ICI"; if (i === R.length - 1) $("cw-rapok").style.visibility = "visible"; }, 560); }, 350 + i * 650));
+}
+// ---- l'Atelier : « Nouvelle création » en haut ----
+function home() {
+  const L = OE.filter((o) => filtre === "tout" || (filtre === "ligne" ? surStation(o) : !surStation(o)));
+  $("cw-homec").innerHTML = `<button type="button" class="cw-nouv" data-nouv="1"><b>+</b>NOUVELLE CRÉATION</button><p class="cw-hint">Tout commence ici. Tu publies ensuite sur ta Station.</p>
+    ${vu === "bandeau" ? `<div class="cw-bandeau"><div><b>${OE.filter((o) => o.rapat).length} créations rapatriées</b>Elles viennent de ta Station. Tu les gères ici, de A à Z.</div><button type="button" data-ferme="1">OK</button></div>` : ""}
+    <div class="cw-filtres">${[["tout", "TOUT"], ["cours", "EN COURS"], ["ligne", "SUR LA STATION"]].map(([k, l]) => `<button type="button" class="${filtre === k ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}</div>
+    <div class="cw-grille">${L.map((o) => { const n = enLigne(o), ty = T(o.type); return `<button type="button" class="cw-tuile" data-o="${o.id}"><span class="p" style="--im:url(${I(o.affiche || ty.im)})">${o.rapat ? "<em>RAPATRIÉE</em>" : ""}</span>${esc(o.titre)}<small><span class="cw-dot" style="--d:${surStation(o) ? "#5fd18a" : "#8a8a93"}"></span>${ty.l.toUpperCase()} · ${surStation(o) ? (ty.u ? `${n} ${(n > 1 ? ty.u[1] : ty.u[0]).toUpperCase()} EN LIGNE` : "EN LIGNE") : "EN COURS"}</small></button>`; }).join("")}</div>
+    <p class="cw-hint" style="margin-top:26px"><button type="button" class="cw-chip" data-rejouer="1">Revoir le rapatriement</button></p>`;
+}
+// ---- l'assistant : 4 étapes ----
+const ETAPES = ["Quoi", "Comment", "Univers", "Titre"];
+const nouveau = () => ({ etape: 0, type: "", start: "", mod: "", parts: [], doc: "", univers: "", nouvU: "", titre: "", phrase: "", affiche: "" });
+function starts(ty) {
+  const s = [["vierge", "outil", `Commencer vide dans ${ty.outil}`, `Une première pièce, « ${ty.premiere} », s'ouvre dans ${ty.outil}. Tu écris quand tu veux.`]];
+  if (ty.mods) s.push(["modele", "modele", "Avec un modèle", "Déjà rempli : tu remplaces au lieu de partir de rien."]);
+  if (ty.imp) s.push(["importer", "importer", "Importer ce que tu as déjà", ty.imp + "."]);
+  if (ty.text) s.push(["drive", "drive", "Depuis ton Drive", "Un document que tu as déjà écrit devient la première pièce."]);
+  if (ty.k === "multi") return [["vierge", "outil", "Choisir les créations", "Tes œuvres de l'Atelier entrent dans la Capsule."]];
+  return s;
+}
+function wiz() {
+  const e = W.etape, ty = T(W.type);
+  $("cw-steps").innerHTML = ETAPES.map((t, k) => `<button type="button" data-go="${k}" class="${k === e ? "on" : k < e ? "fait" : ""}" ${k > e ? "disabled" : ""}>${t}</button>`).join("");
+  let h = "";
+  if (e === 0) h = `<p class="cw-q">Qu'est-ce que tu crées ?</p><p class="cw-dit">Choisis ce que ce sera à la fin. Tu pourras y ajouter d'autres pièces.</p><div class="cw-types">${TYPES.map((x) => `<button type="button" class="cw-type ${W.type === x.k ? "on" : ""}" data-ty="${x.k}"><span class="cw-ob">${obj(x.ob, x.im, "Scénario")}</span><b>${x.l}</b><small>${x.s}</small><em>${x.outil.toUpperCase()}</em></button>`).join("")}</div>`;
+  if (e === 1) {
+    h = `<p class="cw-q">Comment tu commences ?</p><p class="cw-dit">Quel que soit ton choix, la suite est la même : créer, publier, forger, la vitrine.</p><div class="cw-starts">`;
+    starts(ty).forEach(([k, ic, l, s]) => {
+      h += `<button type="button" class="cw-start ${W.start === k ? "on" : ""}" data-st="${k}"><i>${ico(ic)}</i><span><b>${l}</b><small>${s}</small></span></button>`;
+      if (W.start !== k) return;
+      if (k === "modele") h += `<div class="cw-sous"><div class="cw-mods">${ty.mods.map(([n, d]) => `<button type="button" class="cw-mod ${W.mod === n ? "on" : ""}" data-mod="${esc(n)}"><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>`;
+      if (k === "importer") h += `<div class="cw-sous"><label class="cw-drop"><b>DÉPOSE TES FICHIERS</b>${ty.imp}${ty.u ? `<br>Chaque fichier devient un ${ty.u[0]}.` : ""}<input type="file" id="cw-fic" multiple hidden></label><button type="button" class="cw-chip" data-ex="1" style="margin-top:8px">Essayer avec des exemples</button>${W.parts.map((p, i) => `<div class="cw-li"><span class="n">${String(i + 1).padStart(2, "0")}</span><span>${esc(p)}</span><small>PRÊT</small></div>`).join("")}</div>`;
+      if (k === "drive") h += `<div class="cw-sous">${DRIVE.map(([n, d]) => `<button type="button" class="cw-li ${W.doc === n ? "on" : ""}" data-doc="${esc(n)}"><span>${esc(n)}</span><small>${d}</small></button>`).join("")}</div>`;
+      if (k === "vierge" && ty.k === "multi") h += `<div class="cw-sous">${OE.map((o) => `<button type="button" class="cw-li ${W.parts.includes(o.titre) ? "on" : ""}" data-cap="${esc(o.titre)}"><span>${esc(o.titre)}</span><small>${T(o.type).l.toUpperCase()}</small></button>`).join("")}</div>`;
+    });
+    h += `</div>`;
+  }
+  if (e === 2) h = `<p class="cw-q">Dans quel univers ?</p><p class="cw-dit">L'œuvre rejoint sa Bible : les lieux, les personnages, les autres œuvres du même monde.</p><div class="cw-univs">${UNIVERS.map(([n, im, c]) => `<button type="button" class="cw-univ ${W.univers === n ? "on" : ""}" data-u="${esc(n)}" style="--im:url(${I(im)})"><b>${esc(n)}</b><small>${c}</small></button>`).join("")}<button type="button" class="cw-univ vide ${W.univers === "+" ? "on" : ""}" data-u="+"><b>+ Nouvel univers</b><small>SA BIBLE COMMENCE VIDE</small></button><button type="button" class="cw-univ vide ${W.univers === "-" ? "on" : ""}" data-u="-"><b>Aucun pour l'instant</b><small>TU POURRAS LE RELIER</small></button></div>${W.univers === "+" ? `<p class="cw-k">LE NOM DE L'UNIVERS</p><input class="cw-in" id="cw-nu" value="${esc(W.nouvU)}" placeholder="Le nom de ton monde">` : ""}`;
+  if (e === 3) h = `<div class="cw-titre"><span class="cw-ob">${obj(ty.ob, W.affiche || ty.im, W.titre)}</span><div><p>${ty.l.toUpperCase()}</p><h3 id="cw-tv">${esc(W.titre || "Sans titre")}</h3></div></div>
+    <p class="cw-k">LE TITRE</p><input class="cw-in" id="cw-ti" maxlength="60" value="${esc(W.titre)}" placeholder="Le titre de ton œuvre">
+    <p class="cw-k">EN UNE PHRASE · TU PEUX LE FAIRE PLUS TARD</p><input class="cw-in" id="cw-ph" maxlength="120" value="${esc(W.phrase)}" placeholder="Ce qui donne envie d'ouvrir">
+    <p class="cw-k">L'AFFICHE · TU PEUX LA CHANGER PLUS TARD</p><div class="cw-aff"><button type="button" class="plus" data-choix="1">CHOISIR<br>UNE IMAGE</button>${[...new Set([W.affiche, ...SUGG].filter(Boolean))].map((f) => `<button type="button" class="${W.affiche === f ? "on" : ""}" data-aff="${esc(f)}" style="--im:url(${I(f)})" aria-label="Affiche"></button>`).join("")}</div>`;
+  $("cw-corps").innerHTML = h;
+  const peut = e === 0 ? !!W.type : e === 1 ? !!W.start && (W.start !== "drive" || !!W.doc) && (W.start !== "importer" || W.parts.length > 0) && (W.start !== "modele" || !!W.mod) : e === 2 ? !!W.univers : !!W.titre.trim();
+  $("cw-pied").innerHTML = `<button type="button" class="cw-go creux" data-rec="1">${e ? "RETOUR" : "ANNULER"}</button><button type="button" class="cw-go" data-av="1" ${peut ? "" : "disabled"}>${e === 3 ? "CRÉER L'ŒUVRE ✓" : "SUIVANT : " + ETAPES[e + 1].toUpperCase()}</button>`;
+}
+function creerOeuvre() {
+  const ty = T(W.type), num = (n) => (ty.u ? `${ty.u[0][0].toUpperCase() + ty.u[0].slice(1)} ${n}` : ty.premiere);
+  let pieces = [];
+  if (W.start === "vierge") pieces = ty.k === "multi" ? W.parts.map((t) => P(t, "Atelier", 1, { note: "Une œuvre de ton Atelier" })) : [P(ty.premiere, ty.outil, 0, { note: `Vide · s'ouvre dans ${ty.outil}` })];
+  if (W.start === "modele") pieces = [P(ty.u ? num(1) : ty.premiere, ty.outil, 0, { note: `Modèle « ${W.mod} » · dans ${ty.outil}` })];
+  if (W.start === "importer") pieces = W.parts.map((f, i) => P(ty.u ? num(i + 1) : ty.k === "film" ? "Le film" : ty.premiere, ty.k === "album" ? "Fichier son" : "Fichier", 1, { note: f }));
+  if (W.start === "drive") pieces = [P(ty.k === "film" || ty.k === "scenario" ? "Scénario" : num(1), "Document", 0, { note: W.doc })];
+  const u = W.univers === "+" ? (W.nouvU.trim() || "Nouvel univers") : W.univers === "-" ? "" : W.univers;
+  const o = base({ id: "o" + Date.now(), titre: W.titre.trim(), type: ty.k, affiche: W.affiche || ty.im, phrase: W.phrase.trim(), univers: u, pieces, credits: [["Brichel", ty.k === "film" || ty.k === "serie" ? "Réalisation" : "Auteur"]], journal: [{ d: new Date().toISOString().slice(0, 10), t: "Le début", x: "L'œuvre est née dans l'Atelier." }] });
+  if (u && !UNIVERS.some(([n]) => n === u)) UNIVERS.push([u, o.affiche, "1 ŒUVRE"]);
+  OE.unshift(o); return o;
+}
+// ---- la page de l'œuvre : le même menu pour tout ----
+const TABS = [["creer", "CRÉER", "Créer"], ["publier", "PUBLIER", "Publier"], ["forger", "FORGER", "Forger"], ["vitrine", "VITRINE", "Vitrine"]];
+function oeuvre() {
+  const o = O, ty = T(o.type), ch = chemin(o), n = enLigne(o);
+  $("cw-oh").innerHTML = `<div class="cw-id"><span class="p" style="--im:url(${I(o.affiche || ty.im)})"></span><div><p>${ty.l.toUpperCase()}${o.univers ? " · " + esc(o.univers.toUpperCase()) : ""}</p><h2>${esc(o.titre)}</h2><span class="sta"><span class="cw-dot" style="--d:${surStation(o) ? "#5fd18a" : "#8a8a93"}"></span>${surStation(o) ? `Sur ta Station${ty.u ? ` · ${n} ${n > 1 ? ty.u[1] : ty.u[0]} en ligne` : ""}` : "Pas encore sur ta Station"}</span></div></div>
+    <div class="cw-chemin">${TABS.map(([k, l]) => `<button type="button" data-tab="${k}" class="${ch[k] ? "fait" : ""} ${tab === k ? "ici" : ""}"><span>${l}</span></button>`).join("")}</div>`;
+  $("cw-dock").innerHTML = TABS.map(([k, , l]) => `<button type="button" data-tab="${k}" class="${tab === k ? "on" : ""}">${ico(k)}${l.toUpperCase()}</button>`).join("") + `<span class="sep"></span><button type="button" class="jr ${tab === "journal" ? "on" : ""}" data-tab="journal">${ico("journal")}JOURNAL</button>`;
+  const h = { creer: tCreer, publier: tPublier, forger: tForger, vitrine: tVitrine, journal: tJournal }[tab](o, ty);
+  $("cw-oc").innerHTML = h; $("cw-oc").scrollTop = 0;
+  $("cw-nom").textContent = o.titre;
+}
+const suivant = (k, l, s) => `<button type="button" class="cw-next" data-tab="${k}"><span><small>ENSUITE</small><b>${l}</b>${s ? `<small style="margin:5px 0 0;letter-spacing:.04em;font:400 12.5px Lexend,sans-serif;color:rgba(241,235,224,.6)">${s}</small>` : ""}</span><i>›</i></button>`;
+function tCreer(o, ty) {
+  return `<p class="cw-intro">Les pièces de ton œuvre. Chacune s'ouvre dans son outil ; quand elle est prête, tu la publies.</p>
+    <p class="cw-k">${o.pieces.length} PIÈCE${o.pieces.length > 1 ? "S" : ""}</p>
+    ${o.pieces.map((p, i) => `<button type="button" class="cw-pc" data-pc="${i}"><span class="ic">${ico(ICS[p.src] || "doc")}</span><span><b>${esc(p.t)}</b><small>${esc(p.src)}${p.note ? " · " + esc(p.note) : ""}</small></span><span class="cw-et"><span class="cw-dot" style="--d:${ETATS[p.etat][1]}"></span>${ETATS[p.etat][0].toUpperCase()}</span></button>`).join("")}
+    <button type="button" class="cw-plus" data-ajout="1">+ AJOUTER UNE PIÈCE</button>
+    <p class="cw-k">LES OUTILS DE CETTE ŒUVRE</p><div class="cw-outils">${[...new Set([ty.outil, ...PIECES[ty.k].map((x) => x[1])])].filter((x) => !["Lien", "Document", "Fichier son", "Atelier"].includes(x)).map((x) => `<button type="button" class="cw-outil" data-outil="${esc(x)}"><em>ARTEFACT</em><b>${esc(x)}</b><small>${{ Kitano: "Scénario, découpage, tournage", Manuscrit: "Écrire, relier, imprimer", Emaki: "Script, storyboard, planches", Livret: "Bible, dossier, programme", Deck: "Des cartes à collectionner", Album: "Titres, paroles, versions", "Expérience sonore": "Des mondes à écouter", Capsule: "Plusieurs créations en une" }[x] || ""}</small></button>`).join("")}<button type="button" class="cw-outil" data-outil="Drive"><em>DE BASE</em><b>Nexus Drive</b><small>Tes fichiers et documents</small></button></div>
+    <p class="cw-k">SON UNIVERS</p>${o.univers ? `<button type="button" class="cw-pc" data-outil="Bible"><span class="ic">${ico("livret")}</span><span><b>${esc(o.univers)}</b><small>La Bible : lieux, personnages, autres œuvres</small></span><span class="cw-et">›</span></button>` : `<div class="cw-chips">${UNIVERS.map(([n]) => `<button type="button" class="cw-chip" data-relie="${esc(n)}">${esc(n)}</button>`).join("")}</div>`}
+    ${suivant("publier", "Publier", o.pieces.some((p) => p.etat >= 1) ? "Une pièce est prête : tu peux la mettre en ligne." : "Quand une pièce est prête, tu la mets en ligne.")}`;
+}
+function tPublier(o, ty) {
+  const a = o.acces;
+  return `<p class="cw-intro">Ce que ta Station montre, et quand. Seul ce qui est « En ligne » se voit.</p>
+    <p class="cw-k">CHAQUE PIÈCE</p>
+    ${o.pieces.map((p, i) => `<div class="cw-pp"><b>${esc(p.t)}</b><div class="cw-seg">${ETATS.map(([l, c], k) => `<button type="button" class="${p.etat === k ? "on" : ""}" style="--d:${c}" data-et="${i}:${k}">${l.toUpperCase()}</button>`).join("")}</div>${p.etat === 2 ? `<input type="date" class="cw-in" data-date="${i}" value="${esc(p.date || "")}" aria-label="Date de sortie">` : ""}</div>`).join("")}
+    <p class="cw-k">QUI PEUT OUVRIR</p><div class="cw-acces">${[["libre", "Tout le monde", "Gratuit"], ["abo", "Abonnés", "Ceux qui soutiennent ta Station"], ["payant", "À l'achat", "Un prix pour l'œuvre"]].map(([k, l, s]) => `<button type="button" class="cw-acc ${a.mode === k ? "on" : ""}" data-acc="${k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>
+    ${a.mode === "payant" ? `<div class="cw-prix"><button type="button" data-px="-1" aria-label="Moins cher">−</button><b>${prixTxt(a.prix)}</b><button type="button" data-px="1" aria-label="Plus cher">+</button><span>${ty.u ? `le premier ${ty.u[0]} reste offert` : ""}</span></div>` : ""}
+    <p class="cw-k">AVANT LA SORTIE</p><button type="button" class="cw-bascule ${o.sortie.bientot ? "on" : ""}" data-bientot="1"><span>Montrer « Bientôt » sur ta Station<br><small style="color:rgba(241,235,224,.55);font-size:12px">La fiche se voit, on peut être prévenu.</small></span><i></i></button>
+    ${suivant("forger", "Forger l'objet", "Ce qui représente ton œuvre sur l'étagère, et ce qu'on peut acheter.")}`;
+}
+function tForger(o, ty) {
+  const ob = o.objet, f = ty.formes[ob.forme] || ty.formes[0];
+  return `<p class="cw-intro">L'objet de ton œuvre : sur ton étagère, dans la vitrine, et à vendre si tu veux.</p>
+    <div class="cw-forge" style="--jq:${COULS[o.coul]}">${obj(f[0], o.affiche || ty.im, o.titre)}</div>
+    <p class="cw-k">LA FORME</p><div class="cw-chips">${ty.formes.map(([, l], i) => `<button type="button" class="cw-chip ${ob.forme === i ? "on" : ""}" data-forme="${i}">${l}</button>`).join("")}</div>
+    <p class="cw-k">L'ÉDITION</p><div class="cw-ed">${[["sobre", "Sobre", "Belle et simple, de base pour tous"], ["riche", "Riche", `Avec ${ty.outil} : reliure, papier, jaquette…`]].map(([k, l, s]) => `<button type="button" class="cw-acc ${ob.edition === k ? "on" : ""}" data-ed="${k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>
+    <p class="cw-k">LA COULEUR DE L'OBJET</p><div class="cw-coul">${COULS.map((c, i) => `<button type="button" class="${o.coul === i ? "on" : ""}" style="--c:${c}" data-coul="${i}" aria-label="Couleur ${i + 1}"></button>`).join("")}</div>
+    <p class="cw-k">VENDRE L'OBJET · ${ob.prix ? "OUI" : "PAS POUR L'INSTANT"}</p><div class="cw-prix" style="margin-top:0"><button type="button" data-opx="-1" aria-label="Moins cher">−</button><b>${ob.prix ? prixTxt(ob.prix) : "—"}</b><button type="button" data-opx="1" aria-label="Plus cher">+</button><span>${ty.text || ty.k === "bd" ? "Impression : KDP, IngramSpark" : "Un objet de collection"}</span></div>
+    <input class="cw-in" id="cw-lien" style="margin-top:8px" value="${esc(ob.lien)}" placeholder="Ou un lien d'achat ailleurs (ta boutique)">
+    ${ob.fait ? "" : `<button type="button" class="cw-go" style="width:100%;margin-top:18px" data-forge="1">FORGER L'OBJET ✓</button>`}
+    ${suivant("vitrine", "La vitrine", "La fiche que voient tes visiteurs.")}`;
+}
+function tVitrine(o, ty) {
+  const m = monde(o);
+  return `<p class="cw-intro">La fiche de ton œuvre sur ta Station. ${surStation(o) ? "Elle est visible." : "Elle sera visible dès qu'une pièce est en ligne, ou avec « Bientôt »."}</p>
+    <button type="button" class="cw-vp" data-voir="1" style="--im:url(${I(o.affiche || ty.im)})"><span><b>${esc(o.titre)}</b><small>MONDE ${MONDES.find((x) => x[0] === m)[1].toUpperCase()}</small></span><em>VOIR LA FICHE</em></button>
+    <p class="cw-k">L'IDENTITÉ</p><input class="cw-in" data-champ="titre" value="${esc(o.titre)}" placeholder="Titre">
+    <input class="cw-in" data-champ="phrase" style="margin-top:6px" value="${esc(o.phrase)}" placeholder="En une phrase : ce qui donne envie d'ouvrir">
+    <textarea class="cw-in" data-champ="resume" style="margin-top:6px" placeholder="Le résumé">${esc(o.resume)}</textarea>
+    <p class="cw-k">LE MONDE DE LA FICHE</p><div class="cw-mondes"><button type="button" class="cw-mbtn ${o.monde === "auto" ? "on" : ""}" data-monde="auto"><span class="cw-mm m-${AUTO[o.type]}" style="--im:url(${I(o.affiche || ty.im)});--a:${COULS[o.coul]}"><b>${esc(o.titre)}</b><i></i></span><b>Automatique</b><small>${MONDES.find((x) => x[0] === AUTO[o.type])[1]}, d'après le type</small></button>${MONDES.map(([k, l, s]) => `<button type="button" class="cw-mbtn ${o.monde === k ? "on" : ""}" data-monde="${k}"><span class="cw-mm m-${k}" style="--im:url(${I(o.affiche || ty.im)});--a:${COULS[o.coul]}"><b>${esc(o.titre)}</b><i></i></span><b>${l}</b><small>${s}</small></button>`).join("")}</div>
+    <p class="cw-k">L'AFFICHE</p><div class="cw-aff"><button type="button" class="plus" data-choix="1">CHOISIR<br>UNE IMAGE</button>${[...new Set([o.affiche, ...SUGG].filter(Boolean))].map((f) => `<button type="button" class="${o.affiche === f ? "on" : ""}" data-aff="${esc(f)}" style="--im:url(${I(f)})" aria-label="Affiche"></button>`).join("")}</div>
+    <p class="cw-k">LE BOUTON</p><input class="cw-in" data-champ="bouton" value="${esc(o.bouton)}" placeholder="${ty.bouton}">
+    <p class="cw-k">LES CRÉDITS</p>${o.credits.map(([n, r], i) => `<div class="cw-cr"><small>${esc(r.toUpperCase())}</small><span>${esc(n)}</span><button type="button" data-crx="${i}" aria-label="Retirer">✕</button></div>`).join("")}
+    <div class="cw-cradd"><input class="cw-in" id="cw-crn" placeholder="Nom"><input class="cw-in" id="cw-crr" placeholder="Rôle"><button type="button" class="cw-chip" data-cradd="1">+</button></div>
+    <p class="cw-k">LE SON DE LA FICHE</p><div class="cw-son">${SONS.map(([f, l]) => `<button type="button" class="cw-chip ${o.son === f ? "on" : ""}" data-son="${f}">${l}</button>`).join("")}</div>
+    <button type="button" class="cw-go" style="width:100%;margin-top:26px" data-voir="1">VOIR LA FICHE COMME UN VISITEUR</button>`;
+}
+function tJournal(o) {
+  return `<p class="cw-intro">Le journal de bord de cette œuvre : ce que tu fais en parallèle. Il devient le making of de la fiche, et les livrets s'y rangent.</p>
+    <div class="cw-chips" style="margin:14px 0 18px"><button type="button" class="cw-chip" data-note="1">+ Une note</button><button type="button" class="cw-chip" data-livret="1">+ Un livret</button></div>
+    ${o.journal.slice().reverse().map((j) => `<div class="cw-jr"><small>${dateTxt(j.d).toUpperCase()}</small><b>${esc(j.t)}</b>${j.x ? `<p>${esc(j.x)}</p>` : ""}${j.lv ? `<div class="lvt" style="--im:url(${I(j.lv[2])})"><i></i><span><b style="margin:0">${esc(j.lv[0])}</b><small>${esc(j.lv[1].toUpperCase())} · RATTACHÉ À L'ŒUVRE</small></span></div>` : ""}</div>`).join("") || `<p class="cw-dit">Rien pour l'instant.</p>`}
+    <button type="button" class="cw-bascule ${o.making ? "on" : ""}" data-making="1"><span>Montrer le making of sur la fiche</span><i></i></button>`;
+}
+// ---- la fiche, comme la voit un visiteur ----
+function vue() {
+  const o = O, ty = T(o.type), m = monde(o), f = ty.formes[o.objet.forme] || ty.formes[0];
+  const vis = o.pieces.filter((p) => p.etat >= 2), ok = enLigne(o) > 0;
+  const acc = o.acces.mode === "libre" ? "GRATUIT" : o.acces.mode === "abo" ? "AVEC L'ABONNEMENT" : prixTxt(o.acces.prix);
+  $("cw-vue").innerHTML = `<div class="cw-fa"><span>CE QUE VOIT LE VISITEUR${surStation(o) ? "" : "<br>PAS ENCORE PUBLIÉE"}</span><button type="button" data-fermevue="1">MODIFIER DANS L'ATELIER ›</button></div>
+  <div class="cw-fi m-${m}"${m === "hero" ? ` style="--a:${COULS[o.coul]}"` : ""}>
+    <span class="cw-fi-fond" style="--im:url(${I(o.affiche || ty.im)})"></span>
+    <div class="cw-fi-hero"><span class="cw-fi-ob">${obj(f[0], o.affiche || ty.im, o.titre)}</span><p class="cw-fi-k">${ty.l.toUpperCase()}${o.univers ? " · " + esc(o.univers.toUpperCase()) : ""}</p><h1>${esc(o.titre)}</h1>${o.phrase ? `<p class="cw-fi-ph">${esc(o.phrase)}</p>` : ""}
+      <div class="cw-fi-l"><button type="button" class="cw-fi-go" data-lance="1">${ok ? esc((o.bouton || ty.bouton).toUpperCase()) : "ME PRÉVENIR"}</button><span>${ok ? acc : "BIENTÔT"}</span>${o.son ? `<button type="button" class="cw-fi-go" data-ecoute="1" style="min-height:40px;padding:8px 12px;font-size:10px">♪ LE SON</button>` : ""}</div></div>
+    ${o.resume ? `<section class="cw-fi-sec"><h2>L'histoire</h2><p>${esc(o.resume)}</p></section>` : ""}
+    ${vis.length ? `<section class="cw-fi-sec"><h2>${ty.u ? ty.u[1] : "À voir"}</h2>${vis.map((p, i) => `<div class="cw-fi-u ${p.etat === 2 ? "tard" : ""}"><span class="n">${String(i + 1).padStart(2, "0")}</span><span>${esc(p.t)}</span><small>${p.etat === 2 ? "LE " + esc(dateTxt(p.date).toUpperCase() || "BIENTÔT") : ""}</small></div>`).join("")}</section>` : ""}
+    ${o.making && o.journal.length ? `<section class="cw-fi-sec"><h2>Le making of</h2><div class="cw-fi-mk">${o.journal.slice().reverse().map((j) => `<div><small>${dateTxt(j.d).toUpperCase()}</small><b>${esc(j.lv ? j.lv[0] : j.t)}</b><p>${esc(j.lv ? "Livret · à feuilleter" : j.x || "")}</p></div>`).join("")}</div></section>` : ""}
+    ${o.objet.fait && (o.objet.prix || o.objet.lien) ? `<section class="cw-fi-sec"><h2>L'objet</h2><div class="cw-fi-obj"><span class="cw-ob">${obj(f[0], o.affiche || ty.im, o.titre)}</span><span><b>${esc(f[1])} · édition ${o.objet.edition}</b><small>${o.objet.prix ? prixTxt(o.objet.prix) : "Chez l'artiste"}</small><button type="button" data-lance="1">ACHETER L'OBJET</button></span></div></section>` : ""}
+    <section class="cw-fi-sec"><h2>Crédits</h2><div class="cw-fi-cr">${o.credits.map(([n, r]) => `<small>${esc(r.toUpperCase())}</small><span>${esc(n)}</span>`).join("")}</div></section><div class="cw-fi-fin"></div>
+  </div>`;
+  $("cw-vue").classList.add("on");
+}
+function stopSon() { if (audio) { audio.pause(); audio = null; } }
+// ---- la feuille du bas ----
+const feuil = (h) => { $("cw-feuil").innerHTML = `<div class="cw-fc">${h}</div>`; $("cw-feuil").classList.add("on"); };
+const fermeFeuil = () => $("cw-feuil").classList.remove("on");
+function feuilPiece(i) {
+  const p = O.pieces[i];
+  feuil(`<div class="cw-fh"><b>La pièce</b><button type="button" class="cw-b" data-ff="1">FERMER</button></div>
+    <p class="cw-k">SON NOM</p><input class="cw-in" id="cw-pn" value="${esc(p.t)}">
+    <p class="cw-k">OÙ ELLE VIT</p><div class="cw-li" style="margin:0"><span>${esc(p.src)}${p.note ? " · " + esc(p.note) : ""}</span></div>
+    ${p.src === "Lien" ? `<input class="cw-in" style="margin-top:6px" placeholder="https://youtube.com/…" value="${esc(p.url || "")}" id="cw-pu">` : ""}
+    <p class="cw-k">OÙ ELLE EN EST</p><div class="cw-seg">${ETATS.map(([l, c], k) => `<button type="button" class="${p.etat === k ? "on" : ""}" style="--d:${c}" data-fet="${k}">${l.toUpperCase()}</button>`).join("")}</div>
+    <div class="cw-fbtns">${p.src !== "Lien" && p.src !== "Fichier" && p.src !== "Fichier son" ? `<button type="button" class="cw-go" data-ouvre="${i}">OUVRIR DANS ${esc(p.src === "Document" ? "LE DRIVE" : p.src.toUpperCase())} ›</button>` : ""}<button type="button" class="cw-go creux" data-pret="${i}">${p.etat >= 1 ? "ELLE EST PRÊTE ✓" : "ELLE EST PRÊTE"}</button><button type="button" class="cw-go creux" data-retire="${i}" style="color:#ff8a80">RETIRER LA PIÈCE</button></div>`);
+  $("cw-feuil")._i = i;
+}
+function feuilAjout() {
+  const ty = T(O.type);
+  feuil(`<div class="cw-fh"><b>Ajouter une pièce</b><button type="button" class="cw-b" data-ff="1">FERMER</button></div><p class="cw-dit">Elle rejoint « ${esc(O.titre)} » et suit le même chemin.</p>
+    ${PIECES[ty.k].map(([l, s, d, ic], k) => `<button type="button" class="cw-pc" data-np="${k}"><span class="ic">${ico(ic)}</span><span><b>${esc(l)}</b><small>${esc(s)} · ${esc(d)}</small></span><span class="cw-et">+</span></button>`).join("")}`);
+}
+function feuilNote() {
+  feuil(`<div class="cw-fh"><b>Une note</b><button type="button" class="cw-b" data-ff="1">FERMER</button></div><p class="cw-k">LE TITRE</p><input class="cw-in" id="cw-nt" placeholder="Le jour du tournage"><p class="cw-k">CE QUI S'EST PASSÉ</p><textarea class="cw-in" id="cw-nx" placeholder="Quelques lignes, une anecdote, une photo plus tard…"></textarea><div class="cw-fbtns"><button type="button" class="cw-go" data-nadd="1">AJOUTER AU JOURNAL</button></div>`);
+}
+function feuilLivret() {
+  feuil(`<div class="cw-fh"><b>Un livret</b><button type="button" class="cw-b" data-ff="1">FERMER</button></div><p class="cw-dit">Un livret fait dans l'artefact Livret, rattaché à cette œuvre. Il paraît dans son making of.</p>
+    ${LIVRETS.map(([n, s, im], k) => `<button type="button" class="cw-pc" data-lv="${k}"><span class="ic" style="background:url(${I(im)}) center/cover"></span><span><b>${esc(n)}</b><small>${esc(s)}</small></span><span class="cw-et">+</span></button>`).join("")}
+    <button type="button" class="cw-plus" data-lvnouv="1">+ UN NOUVEAU LIVRET</button>`);
+}
+function toast(t) { const el = $("cw-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 3000); }
+function montre(e) {
+  ecran = e; ["rap", "home", "wiz", "oe"].forEach((k) => $("cw-" + k).classList.toggle("on", k === e));
+  $("cw-ret").textContent = e === "home" || e === "rap" ? "‹ PROTOTYPES" : e === "wiz" ? "‹ ANNULER" : "‹ L'ATELIER";
+  $("cw-nom").textContent = e === "home" ? "Mes œuvres" : e === "rap" ? "Rapatriement" : e === "wiz" ? "Nouvelle création" : O ? O.titre : "";
+  if (e === "rap") rapatriement(); if (e === "home") home(); if (e === "wiz") wiz(); if (e === "oe") oeuvre();
+}
+// ---- les gestes ----
+$("cw-ret").onclick = () => { stopSon(); if (ecran === "home" || ecran === "rap") return aller(""); montre("home"); };
+$("cw-rap").addEventListener("click", (e) => { if (e.target.closest("#cw-rapok")) { vu = "bandeau"; montre("home"); } });
+$("cw-homec").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.nouv) { W = nouveau(); return montre("wiz"); }
+  if (b.dataset.ferme) { vu = true; return home(); }
+  if (b.dataset.f) { filtre = b.dataset.f; return home(); }
+  if (b.dataset.rejouer) return montre("rap");
+  if (b.dataset.o) { O = OE.find((o) => o.id === b.dataset.o); tab = "creer"; return montre("oe"); }
+});
+$("cw-wiz").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.go) { W.etape = +b.dataset.go; return wiz(); }
+  if (b.dataset.ty) { if (W.type !== b.dataset.ty) { W.type = b.dataset.ty; W.start = ""; W.mod = ""; W.parts = []; W.doc = ""; } return wiz(); }
+  if (b.dataset.st) { if (W.start !== b.dataset.st) { W.start = b.dataset.st; W.parts = []; W.doc = ""; W.mod = ""; } return wiz(); }
+  if (b.dataset.mod) { W.mod = b.dataset.mod; return wiz(); }
+  if (b.dataset.ex) { W.parts = (EX[W.type] || ["fichier.pdf"]).slice(); return wiz(); }
+  if (b.dataset.doc) { W.doc = b.dataset.doc; if (!W.titre) W.titre = W.doc.split(" — ")[0]; return wiz(); }
+  if (b.dataset.cap) { const t = b.dataset.cap; W.parts = W.parts.includes(t) ? W.parts.filter((x) => x !== t) : [...W.parts, t]; return wiz(); }
+  if (b.dataset.u) { W.univers = b.dataset.u; wiz(); if (W.univers === "+") $("cw-nu").focus(); return; }
+  if (b.dataset.aff) { W.affiche = b.dataset.aff; return wiz(); }
+  if (b.dataset.choix) return window.choixImage({ titre: "L'affiche", actuelle: W.affiche, onChoix: (v) => { if (v) { W.affiche = v; wiz(); } } });
+  if (b.dataset.rec) { if (W.etape) { W.etape--; return wiz(); } return montre("home"); }
+  if (b.dataset.av) { if (W.etape < 3) { W.etape++; $("cw-corps").scrollTop = 0; return wiz(); } O = creerOeuvre(); tab = "creer"; montre("oe"); return toast(`« ${O.titre} » est dans ton Atelier.`); }
+});
+$("cw-wiz").addEventListener("input", (e) => {
+  if (e.target.id === "cw-ti") { W.titre = e.target.value; $("cw-tv").textContent = W.titre || "Sans titre"; const g = $("cw-pied").querySelector("[data-av]"); if (g) g.disabled = !W.titre.trim(); }
+  if (e.target.id === "cw-ph") W.phrase = e.target.value;
+  if (e.target.id === "cw-nu") W.nouvU = e.target.value;
+});
+$("cw-wiz").addEventListener("change", (e) => { if (e.target.id === "cw-fic") { W.parts = [...e.target.files].map((f) => f.name).sort((a, b) => a.localeCompare(b, "fr", { numeric: true })); wiz(); } });
+$("cw-oe").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return; const o = O, ty = T(o.type);
+  if (b.dataset.tab) { stopSon(); tab = b.dataset.tab; return oeuvre(); }
+  if (b.dataset.pc) return feuilPiece(+b.dataset.pc);
+  if (b.dataset.ajout) return feuilAjout();
+  if (b.dataset.outil) return toast(b.dataset.outil === "Bible" ? `La Bible de « ${o.univers} » s'ouvre.` : b.dataset.outil === "Drive" ? "Le Nexus Drive s'ouvre, sur le dossier de cette œuvre." : `${b.dataset.outil} s'ouvre sur « ${o.titre} ».`);
+  if (b.dataset.relie) { o.univers = b.dataset.relie; toast(`Reliée à ${o.univers}.`); return oeuvre(); }
+  if (b.dataset.et) { const [i, k] = b.dataset.et.split(":").map(Number); o.pieces[i].etat = k; if (k === 2 && !o.pieces[i].date) o.pieces[i].date = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10); if (k === 3) toast(`« ${o.pieces[i].t} » est en ligne sur ta Station.`); return oeuvre(); }
+  if (b.dataset.acc) { o.acces.mode = b.dataset.acc; if (b.dataset.acc === "payant" && !o.acces.prix) o.acces.prix = 4.99; return oeuvre(); }
+  if (b.dataset.px) { o.acces.prix = Math.max(.99, Math.round((o.acces.prix + +b.dataset.px) * 100) / 100); return oeuvre(); }
+  if (b.dataset.bientot) { o.sortie.bientot = !o.sortie.bientot; return oeuvre(); }
+  if (b.dataset.forme) { o.objet.forme = +b.dataset.forme; return oeuvre(); }
+  if (b.dataset.ed) { o.objet.edition = b.dataset.ed; if (b.dataset.ed === "riche") toast(`L'édition riche se fait dans ${ty.outil}.`); return oeuvre(); }
+  if (b.dataset.coul) { o.coul = +b.dataset.coul; return oeuvre(); }
+  if (b.dataset.opx) { o.objet.prix = Math.max(0, Math.round((o.objet.prix + +b.dataset.opx * (o.objet.prix ? 1 : 19.99)) * 100) / 100); if (o.objet.prix < 1) o.objet.prix = 0; return oeuvre(); }
+  if (b.dataset.forge) { o.objet.fait = true; toast("L'objet est forgé. Il est sur ton étagère."); return oeuvre(); }
+  if (b.dataset.monde) { o.monde = b.dataset.monde; return oeuvre(); }
+  if (b.dataset.aff) { o.affiche = b.dataset.aff; return oeuvre(); }
+  if (b.dataset.choix) return window.choixImage({ titre: "L'affiche", actuelle: o.affiche, onChoix: (v) => { if (v) { o.affiche = v; oeuvre(); } } });
+  if (b.dataset.crx) { o.credits.splice(+b.dataset.crx, 1); return oeuvre(); }
+  if (b.dataset.cradd) { const n = $("cw-crn").value.trim(), r = $("cw-crr").value.trim(); if (n) o.credits.push([n, r || "Avec"]); return oeuvre(); }
+  if (b.dataset.son != null) { o.son = b.dataset.son; stopSon(); if (o.son) { audio = new Audio("son/" + o.son); audio.volume = .6; audio.play().catch(() => {}); } const y = $("cw-oc").scrollTop; oeuvre(); $("cw-oc").scrollTop = y; return; }
+  if (b.dataset.voir) { stopSon(); return vue(); }
+  if (b.dataset.note) return feuilNote();
+  if (b.dataset.livret) return feuilLivret();
+  if (b.dataset.making) { o.making = !o.making; return oeuvre(); }
+});
+$("cw-oe").addEventListener("input", (e) => {
+  const c = e.target.dataset.champ; if (c) { O[c] = e.target.value; if (c === "titre") { $("cw-nom").textContent = O.titre; const h = $("cw-oh").querySelector("h2"); if (h) h.textContent = O.titre; } }
+  if (e.target.id === "cw-lien") O.objet.lien = e.target.value;
+  if (e.target.dataset.date != null) O.pieces[+e.target.dataset.date].date = e.target.value;
+});
+$("cw-feuil").addEventListener("click", (e) => {
+  if (e.target === $("cw-feuil")) return fermeFeuil();
+  const b = e.target.closest("button"); if (!b) return; const o = O, i = $("cw-feuil")._i;
+  if (b.dataset.ff) return fermeFeuil();
+  if (b.dataset.fet) { o.pieces[i].etat = +b.dataset.fet; feuilPiece(i); return oeuvre(); }
+  if (b.dataset.pret) { o.pieces[i].etat = Math.max(1, o.pieces[i].etat); fermeFeuil(); toast("Prête. Tu peux la publier."); return oeuvre(); }
+  if (b.dataset.ouvre) { const p = o.pieces[i]; return toast(p.src === "Document" ? "Le document s'ouvre dans ton Drive." : `${p.src} s'ouvre sur « ${p.t} ».`); }
+  if (b.dataset.retire) { o.pieces.splice(i, 1); fermeFeuil(); return oeuvre(); }
+  if (b.dataset.np) { const ty = T(o.type), [l, s, , ] = PIECES[ty.k][+b.dataset.np]; const nb = o.pieces.filter((p) => p.t.startsWith(l)).length; const multi = ["Épisode", "Chapitre", "Titre", "Monde sonore"].includes(l); o.pieces.push(P(multi ? `${l} ${nb + 1}` : l, s, 0, { note: s === "Lien" ? "Le lien à coller" : `Vide · dans ${s === "Document" ? "le Drive" : s}` })); fermeFeuil(); tab = "creer"; oeuvre(); $("cw-oc").scrollTop = 1e5; return toast("Pièce ajoutée."); }
+  if (b.dataset.nadd) { const t = $("cw-nt").value.trim(), x = $("cw-nx").value.trim(); if (!t && !x) return; o.journal.push({ d: new Date().toISOString().slice(0, 10), t: t || "Une note", x }); fermeFeuil(); return oeuvre(); }
+  if (b.dataset.lv) { const lv = LIVRETS[+b.dataset.lv]; o.journal.push({ d: new Date().toISOString().slice(0, 10), t: "Un livret", lv }); fermeFeuil(); toast("Le livret est rattaché à l'œuvre."); return oeuvre(); }
+  if (b.dataset.lvnouv) return toast("L'artefact Livret s'ouvre : à la fin, le livret revient ici.");
+});
+$("cw-feuil").addEventListener("input", (e) => { const i = $("cw-feuil")._i; if (e.target.id === "cw-pn") { O.pieces[i].t = e.target.value; oeuvre(); } if (e.target.id === "cw-pu") O.pieces[i].url = e.target.value; });
+$("cw-vue").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.fermevue) { stopSon(); $("cw-vue").classList.remove("on"); tab = "vitrine"; return oeuvre(); }
+  if (b.dataset.ecoute) { if (audio) { stopSon(); b.textContent = "♪ LE SON"; } else { audio = new Audio("son/" + O.son); audio.loop = true; audio.volume = .6; audio.play().catch(() => {}); b.textContent = "■ COUPER"; } return; }
+  if (b.dataset.lance) return toast("Ici, le visiteur ouvre l'œuvre.");
+});
+(window.PROTO = window.PROTO || {}).p12 = { open() { root.classList.add("on"); if (!vu) montre("rap"); else montre("home"); }, close() { root.classList.remove("on"); stopSon(); fermeFeuil(); $("cw-vue").classList.remove("on"); } };
 })();
 </script>
 </section>
