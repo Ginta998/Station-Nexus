@@ -16,6 +16,7 @@ import { ambiance, AMBIANCES } from "@/lib/ambiance";
 import { uploadJournalImage, betaRead, betaPost, uploadAsset, listAssets, assetUrl, listAmbiences, ambienceUrl } from "@/lib/api";
 import { YtSearchBox } from "@/components/RichTextEditor";
 import { useMusiqueLecture } from "@/components/nexus/WorkReader";
+import { useCouche } from "@/lib/couches";
 import { atelierApi } from "@/lib/atelier";
 import { RetoursPanel } from "@/components/atelier/ManuscritBeta";
 import { StoryBoard, storyScenes, causeIssues } from "@/components/atelier/ManuscritRecit";
@@ -166,6 +167,8 @@ export function ManuscritStudio({ store, radio = null, startId = null, startCh =
   const book = useMemo(() => (reading ? readBook(reading, store.scenes, reading.fields.manuscrit.cover) : null), [reading]); // eslint-disable-line react-hooks/exhaustive-deps
   // les repères musique : un toucher les lance, en écrivant comme en lisant ; la barre se réduit dans le haut
   const mus = useMusiqueLecture({ radio });
+  // ouvert par-dessus une œuvre : la lecture est une couche (le geste retour la ferme, sans quitter le Manuscrit)
+  useCouche(!!book && !!onExit, () => setReadId(null));
   return (
     <>
       {mus.engine}
@@ -699,6 +702,8 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openPanel = (k) => { flush(); setPanel((p) => (p === k ? null : k)); setWriting(false); };
+  const [cueDirect, setCueDirect] = useState(false); // « Poser une musique ici » depuis Musique : Médias s'ouvre déjà sur le choix
+  const poserMusique = () => { setCueDirect(true); flush(); setPanel("images"); setWriting(false); };
   const back = async () => { await flush(); onBack(); };
   const off = chs.slice(0, ci).reduce((a, c) => a + Math.ceil((counts[c.node.id] || 1) / pgS.nv) * pgS.nv, 0); const total = chs.reduce((a, c, i) => a + Math.ceil(((i === ci ? pgS.pc : counts[c.node.id]) || 1) / pgS.nv) * pgS.nv, 0);
   const pa = off + pgS.pg + 1; const pb = Math.min(off + pgS.pg + pgS.nv, off + pgS.pc);
@@ -803,8 +808,8 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
           {!scr && panel === "plan" && <PlanPanel checkCauses={checkCauses} ms={msR.current} chs={chs} ci={ci} counts={counts} scenes={store.scenes} read={read} flow={R.flow} goCh={goCh} W={W} addCh={addCh} saveMs={saveMs} store={store} flush={flush} onLoad={() => loadCh(ciR.current, 0)} close={() => setPanel(null)} />}
           {panel === "papier" && <>{!scr && <><Lab>LA FORME</Lab><div className="msx-chips" data-testid="ms-forme"><Chip on={M.jaq?.format !== "codex"} onClick={() => saveMs({ jaq: { ...(M.jaq || {}), format: "livre" } })}>Livre</Chip><Chip on={M.jaq?.format === "codex"} onClick={() => saveMs({ jaq: { ...(M.jaq || {}), format: "codex", codex: M.jaq?.codex || "lames" } })}>Codex · pages de verre</Chip></div></>}<button className="msx-pri msx-wide" style={{ marginTop: 10 }} onClick={() => setPicker("relier")} data-testid="ms-open-relier"><IoColorPaletteOutline size={16} /> L'atelier du livre : reliure, couverture, papier</button><PaperFields M={M} set={(o) => saveMs(o)} /></>}
           {!scr && panel === "texte" && <TextPanel PR={PR} fmtP={fmtP} setPt={(pt) => saveMs({ print: { ...PR, pt } })} zoom={ui.zoom || 1} setZoom={(z) => setU("zoom", z)} openPrint={() => setPicker("print")} txt={txt} mode={mode} setMode={(m) => { if (m === "livre") { flush(); setU("mode", m); } else openFocus(m); }} saveText={(o) => saveMs({ text: { ...txtR.current, ...o } })} sound={sound} setSound={(v) => { setSound(v); try { localStorage.setItem("nx-ms-son", v ? "1" : "0"); } catch (_) { /* rien */ } }} fixAll={() => fix(true)} read={read} />}
-          {panel === "musique" && <MusicPanel radio={radio} />}
-          {panel === "images" && <ImagesPanel flow={R.flow} pick={() => setPicker("img")} yt={insertYt} cue={insertCue} cid={M.creation_id || ""} reveal={(f) => W.current.reveal(f)} swap={(f) => setPicker({ swap: f })} remove={(f) => removeFig(f)} />}
+          {panel === "musique" && <MusicPanel radio={radio} flow={R.flow} scr={scr} onPose={poserMusique} />}
+          {panel === "images" && <ImagesPanel ouvrirCue={cueDirect} onCueVu={() => setCueDirect(false)} flow={R.flow} pick={() => setPicker("img")} yt={insertYt} cue={insertCue} cid={M.creation_id || ""} reveal={(f) => W.current.reveal(f)} swap={(f) => setPicker({ swap: f })} remove={(f) => removeFig(f)} />}
           {!scr && panel === "publier" && <PublishPanel ms={msR.current} chs={chs} store={store} saveMs={saveMs} getMs={() => msR.current} flush={flush} words={chs.reduce((a, c) => a + c.scenes.reduce((x, n) => x + words(store.scenes.get(n.id)?.content), 0), 0)} onRead={async () => { await flush(); onRead(); }} openPrint={async () => { await flush(); setPicker("print"); }} />}
         </div>
       </aside>}
@@ -965,12 +970,21 @@ function TextPanel({ PR, fmtP, setPt, zoom, setZoom, openPrint, txt, mode, setMo
   );
 }
 
-function MusicPanel({ radio }) {
+// Une seule entrée pour la musique : ce que tes lecteurs entendront (les repères), puis ce que toi seul entends en écrivant
+function MusicPanel({ radio, flow, scr, onPose }) {
   const [cur, setCur] = useState(ambiance.cur); useEffect(() => ambiance.sub(setCur), []);
   const [vol, setVol] = useState(ambiance.vol);
   const IC = { pluie: IoRainyOutline, feu: IoFlameOutline, vent: IoCloudyOutline };
+  const cues = [...(flow?.current?.querySelectorAll(".sx-music-cue") || [])];
   return (
     <>
+      {!scr && <>
+        <Lab>CE QUE TES LECTEURS ENTENDENT</Lab>
+        <p className="msx-m">Une musique posée dans le texte apparaît au bon passage : ton lecteur la lance d'un toucher, elle continue pendant qu'il lit. Elle remplace le temps du passage la musique du chapitre (celle des « chapitres en ligne », sur la page de l'œuvre). Une seule musique à la fois, toujours.</p>
+        {cues.length > 0 && <div className="msx-cuel">{cues.map((c, k) => <button key={k} onClick={() => c.scrollIntoView({ behavior: "smooth", block: "center" })}><IoMusicalNotesOutline size={15} /> {c.getAttribute("data-title") || "Musique"}</button>)}</div>}
+        <button className="msx-pri msx-wide" onClick={onPose} data-testid="ms-musique-poser"><IoMusicalNotesOutline size={16} /> Poser une musique ici</button>
+        <Lab>CE QUE TOI SEUL ENTENDS EN ÉCRIVANT</Lab>
+      </>}
       <p className="msx-m">La musique continue quand tu écris, tournes les pages, changes de chapitre ou quittes le manuscrit.</p>
       <Lab>AMBIANCES</Lab>
       <div className="msx-amb">{AMBIANCES.map(([k, n]) => { const I = IC[k]; return <button key={k} className={cur === k ? "on" : ""} onClick={() => ambiance.play(cur === k ? null : k)} data-testid={`ms-amb-${k}`}><I size={22} /><span>{n}</span></button>; })}</div>
@@ -1001,8 +1015,9 @@ function CuePick({ cid, onPick, onClose }) {
   );
 }
 
-function ImagesPanel({ flow, pick, yt, cue, cid, reveal, swap, remove }) {
-  const [, force] = useState(0); const [link, setLink] = useState(null); const [mus, setMus] = useState(false);
+function ImagesPanel({ flow, pick, yt, cue, cid, reveal, swap, remove, ouvrirCue = false, onCueVu }) {
+  const [, force] = useState(0); const [link, setLink] = useState(null); const [mus, setMus] = useState(!!ouvrirCue);
+  useEffect(() => { if (ouvrirCue) onCueVu?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const cues = [...(flow.current?.querySelectorAll(".sx-music-cue") || [])];
   const figs = [...(flow.current?.querySelectorAll("figure") || [])];
   return (

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoNewspaperOutline, IoMicOutline, IoImagesOutline, IoBookOutline, IoCreateOutline } from "react-icons/io5";
 import { listJournal } from "@/lib/api";
+import { useCouche } from "@/lib/couches";
 
 const JournalEditor = lazy(() => import("@/pages/JournalEditor"));
 const ICONE = { cassette: IoMicOutline, galerie: IoImagesOutline, article: IoNewspaperOutline };
@@ -17,6 +18,7 @@ export function JournalOeuvre({ c }) {
   const mine = l.filter((j) => j.creation_id === c.id);
   const [ed, setEd] = useState(null); // { id } ou { sorte }
   const fin = () => { setEd(null); qc.invalidateQueries({ queryKey: ["journal"] }); };
+  useCouche(!!ed, () => fin()); // le geste retour referme l'entrée, pas l'œuvre
   return (
     <div className="rl-jr" data-testid="editor-journal">
       <p className="rl-sub"><b>En parallèle</b><span>Le journal de bord de cette œuvre devient le making of de sa fiche.</span></p>

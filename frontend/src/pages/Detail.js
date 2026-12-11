@@ -17,6 +17,7 @@ import JournalOverlay from "@/components/journal/JournalOverlay";
 // l'éditeur d'œuvre (admin) ne se charge qu'à l'ouverture
 const OeuvreFiche = lazy(() => import("@/components/OeuvreFiche"));
 import { versManuscrit } from "@/lib/versAtelier";
+import { repriseFiche } from "@/lib/repriseFiche";
 import MovixSelector from "@/components/MovixSelector";
 import CommentsSection from "@/components/CommentsSection";
 import { FicheSupport } from "@/components/SupportersWall";
@@ -103,6 +104,8 @@ export default function Detail() {
   // Expérience Nexus : la fiche devient le « monde » de l'œuvre (l'objet en grand, puis des onglets)
   const nexus = useExperience() === "nexus";
   const [editorSec, setEditorSec] = useState("id");
+  // un rechargement : la page de l'œuvre se rouvre où tu étais
+  useEffect(() => { if (!isAdmin || !item?.id) return; if (repriseFiche(location.pathname) === item.id) { setEditorSec(""); setEditorOpen(true); } }, [isAdmin, item?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [workRead, setWorkRead] = useState(null); // Nexus : lecture dans le lecteur d'Alexandrie
   const [quickEdit, setQuickEdit] = useState(null); // Nexus admin : modifier un chapitre sur place ({ key, i } ; i = null : nouveau)
   const [toComments, setToComments] = useState(0);

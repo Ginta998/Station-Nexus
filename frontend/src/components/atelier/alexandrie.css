@@ -1212,3 +1212,4 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .ax-rbar .lb-tt,.ax-rbar .ax-rpath{min-width:0;flex:1 1 0;overflow:hidden}
 .ax-rbar .lb-tt b,.ax-rbar .lb-tt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:480px){.ax-rbar .wr-mm-t{display:none}.ax-rbar .wr-mm .wr-mm-b{display:none}.ax-rbar .grow{display:none}}
+@media (prefers-reduced-motion:reduce){.ax-plus.open,.wr-mm-ring .p{animation:none!important;transition:none!important}}

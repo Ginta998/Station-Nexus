@@ -182,3 +182,25 @@
 html.eco .of-grain,html.eco .of::before{display:none}
 html.eco .of *,html.eco .of{animation:none!important;transition:none!important}
 @media (max-width:560px){.of-rei-l,.of-rei-tout{margin-left:-64px}}
+
+/* ---- Un seul système de mouvement : 0,3 s pour une couche, 0,2 s pour un menu, la même courbe ; chaque entrée a sa sortie ---- */
+.of{--nx-ease:cubic-bezier(.2,.8,.2,1);animation:ofIn .3s var(--nx-ease) both}
+.of.sort{animation:ofOut .2s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.of-pan{animation:ofPanIn .3s var(--nx-ease) both}
+.of-pan.sort{animation:ofPanOut .2s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.of-voile{animation:ofFade .2s both}.of-q{animation:ofQ .3s var(--nx-ease) both}
+@keyframes ofOut{to{opacity:0;transform:translateY(14px)}}
+@keyframes ofPanIn{from{opacity:0;transform:translateX(28px)}}
+@keyframes ofPanOut{to{opacity:0;transform:translateX(28px)}}
+@keyframes ofFade{from{opacity:0}}
+@keyframes ofQ{from{transform:translateY(100%)}}
+/* l'enfoncement au toucher (le son de sélection de la Station part avec) */
+.of-t,.of-jr,.of-chl button,.of-rei-l button,.of-ico,.of-oui,.of-non,.of-aff,.of-etat,.of-rei-p{transition:transform .12s var(--nx-ease),background .2s}
+.of-t:active,.of-jr:active,.of-oui:active,.of-non:active,.of-ico:active,.of-aff:active{transform:scale(.97)}
+.of-chl button:active,.of-rei-l button:active,.of-rei-p:active{transform:translateX(3px)}
+/* moins de boucles : le voyant de Rei clignote trois fois puis reste allumé */
+.of-led.att{animation:ofLed 1.6s ease-in-out 3}
+/* le réglage du téléphone « réduire les animations » : tout s'arrête, comme en mode économe */
+@media (prefers-reduced-motion:reduce){.of,.of *{animation:none!important;transition:none!important}}
+.of-etat span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.of-imm{font:600 9px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--of-mute)}

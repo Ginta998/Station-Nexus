@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { versAtelier } from "@/lib/versAtelier";
 import { sansBrouillon } from "@/lib/versAtelier";
 import { useQuery } from "@tanstack/react-query";
@@ -16,6 +16,7 @@ import TopBar from "@/components/TopBar";
 // l'éditeur d'œuvre (admin) ne se charge qu'à l'ouverture
 const OeuvreFiche = lazy(() => import("@/components/OeuvreFiche"));
 import { versManuscrit } from "@/lib/versAtelier";
+import { repriseFiche } from "@/lib/repriseFiche";
 import StationSearch from "@/components/StationSearch";
 import JournalOverlay from "@/components/journal/JournalOverlay";
 import ProfileDialog from "@/components/ProfileDialog";
@@ -269,6 +270,9 @@ export default function Home() {
   const openCreate = () => versAtelier(nav, { nouvelle: true });
   const [editSec, setEditSec] = useState("");
   const openEditItem = (it, sec = "") => { setEditing(it); setEditSec(sec); setEditorOpen(true); }; // modifier : le même éditeur, sur place, tout de suite
+  // un rechargement : la page de l'œuvre se rouvre où tu étais
+  const repris = useRef(false); const locR = useLocation();
+  useEffect(() => { if (repris.current || !isAdmin || !all?.length) return; repris.current = true; const cid = repriseFiche(locR.pathname); const it = cid && all.find((x) => x.id === cid); if (it) openEditItem(it); }, [isAdmin, all]); // eslint-disable-line react-hooks/exhaustive-deps
   // les objets des blocs (accès rapide, univers…) ont aussi Modifier et Mettre à la une au clic droit, pour l'admin
   useEffect(() => { setBlocAdmin(isAdmin ? { edit: (it, sec) => openEditItem(it, sec), feature: (it) => setFeaturedItemR.current?.(it), featured: (id) => featuredIdsR.current.includes(id) } : null); return () => setBlocAdmin(null); }, [isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   const doDeleteItem = async (it) => {

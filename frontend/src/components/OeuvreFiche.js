@@ -3,11 +3,13 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoClose, IoCreateOutline, IoEyeOutline, IoChevronForward, IoJournalOutline, IoDocumentTextOutline, IoRocketOutline, IoCubeOutline, IoImageOutline, IoGlobeOutline, IoShieldCheckmarkOutline, IoMusicalNotesOutline, IoPeopleOutline, IoFilmOutline, IoTimeOutline, IoChatbubbleEllipsesOutline } from "react-icons/io5";
+import { IoClose, IoCreateOutline, IoEyeOutline, IoChevronForward, IoJournalOutline, IoDocumentTextOutline, IoImageOutline, IoGlobeOutline, IoShieldCheckmarkOutline, IoMusicalNotesOutline, IoPeopleOutline, IoFilmOutline, IoTimeOutline, IoChatbubbleEllipsesOutline } from "react-icons/io5";
 import { getCreation, setBrouillon, posterUrl } from "@/lib/api";
 import { atelierApi, bootstrapAvecAttente, pickItem } from "@/lib/atelier";
 import { manuscritDe, manuscritDepuisStation, creerManuscrit, estTexte } from "@/lib/oeuvreManuscrit";
 import { ficheSombre } from "@/lib/ficheTheme";
+import { useCouche } from "@/lib/couches";
+import { useApp } from "@/context/AppContext";
 import { WORLD_STYLES, worldStyleOf } from "@/components/nexus/world";
 import "@/components/editor.css";
 import Visage from "@/components/equipe/Visage";
@@ -44,8 +46,15 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const [chap, setChap] = useState(false); // le sous-menu des chapitres (une œuvre écrite)
   const [msOuvert, setMsOuvert] = useState(null); // { id, ch } : le Manuscrit ouvert par-dessus la page
   const [sombre, setSombre] = useState(() => ficheSombre());
+  const { sfx } = useApp();
+  // un seul système de mouvement : chaque couche sort comme elle est entrée (0,2 s), puis se ferme
+  const [sortant, setSortant] = useState("");
+  const sortir = (k, fn) => { setSortant(k); setTimeout(() => { setSortant(""); fn(); }, 200); };
+  const fermerFiche = () => sortir("fiche", onClose);
+  const fermerChap = () => sortir("chap", () => setChap(false));
+  const tap = () => { try { sfx?.("select"); } catch (_) { /* rien */ } };
   useEffect(() => { const f = () => setSombre(ficheSombre()); window.addEventListener("nx-fiche-theme", f); return () => window.removeEventListener("nx-fiche-theme", f); }, []);
-  const ouvre = (o) => o && setSub({ ...o, c }); // l'écran garde la version du moment où il s'ouvre
+  const ouvre = (o) => { if (!o) return; tap(); setSub({ ...o, c }); }; // l'écran garde la version du moment où il s'ouvre
   const loc = useLocation(); const p0 = useState(loc.pathname)[0];
   useEffect(() => { if (loc.pathname !== p0) onClose(); }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const { data: boot } = useQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: Infinity, enabled: !at });
@@ -70,8 +79,8 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     } catch (_) { toast.error("Le Manuscrit ne s'ouvre pas pour l'instant"); }
     setBusy(false);
   };
-  const ouvrirManuscrit = () => { if (ms) return setChap(true); if (n) return setDemande(true); creeManuscrit(); };
-  const ecrire = (ch = null) => { if (ms) { setMsOuvert({ id: ms.id, ch }); setChap(false); } };
+  const ouvrirManuscrit = () => { tap(); if (ms) return setChap(true); if (n) return setDemande(true); creeManuscrit(); };
+  const ecrire = (ch = null) => { tap(); if (ms) { setMsOuvert({ id: ms.id, ch }); setChap(false); } };
   // un nouveau chapitre, ajouté au bout du manuscrit, et on l'ouvre tout de suite
   const nouveauChapitre = async () => {
     if (!ms || busy) return; setBusy(true);
@@ -93,6 +102,16 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   };
   // Rei t'emmène : une destination = un écran (et parfois l'endroit précis dans l'écran)
   const aller = (k, anc) => (k === "manuscrit" ? ouvrirManuscrit() : ouvre(ecranDe(k, anc)));
+  // le fil d'Ariane : le geste retour du téléphone ferme la couche du dessus, jamais toute la page
+  useCouche(true, () => fermerFiche());
+  useCouche(chap, () => fermerChap());
+  useCouche(demande, () => setDemande(false));
+  useCouche(!!msOuvert, () => { setMsOuvert(null); setChap(true); });
+  // un rechargement te remet au même endroit (sur la Station)
+  useEffect(() => { try { sessionStorage.setItem("nx-fiche", JSON.stringify({ cid: c?.id, path: loc.pathname, chap, ms: msOuvert, sub: sub ? { section: sub.section, hist: !!sub.hist } : null })); } catch (_) { /* rien */ } }, [chap, msOuvert, sub]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { try { sessionStorage.removeItem("nx-fiche"); } catch (_) { /* rien */ } }, []);
+  useEffect(() => { try { const r = JSON.parse(sessionStorage.getItem("nx-fiche-reprise") || "null"); sessionStorage.removeItem("nx-fiche-reprise"); if (!r || r.cid !== c?.id) return; if (r.ms) setMsOuvert(r.ms); else if (r.chap) setChap(true); else if (r.sub) ouvre(ecranDe(r.sub.hist ? "historique" : r.sub.section)); } catch (_) { /* rien */ } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!c) return null;
   const contenu = texte ? (ms ? `${n} chapitre${n > 1 ? "s" : ""} en ligne · le texte est dans le Manuscrit` : n ? `${n} chapitre${n > 1 ? "s" : ""} en ligne, écrits sur la Station` : "Le texte s'écrit dans le Manuscrit")
     : c.launch_type === "episodes" ? `${n} épisode${n > 1 ? "s" : ""}` : c.launch_type === "album" ? `${n} titre${n > 1 ? "s" : ""}` : c.launch_type === "chapters" ? `${n} chapitre${n > 1 ? "s" : ""} de planches` : c.launch_type === "film" ? (c.film_url || c.has_film ? "Le film est là" : "Le film à ajouter") : c.launch_type === "reader" ? "Un extrait à lire" : "Une présentation";
@@ -121,9 +140,6 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     !c.has_audio && { I: IoMusicalNotesOutline, t: "Une musique d'ambiance", s: "Elle joue sur la fiche et dans le monde", k: "sound" },
   ].filter(Boolean);
   const DEST = [
-    { I: IoDocumentTextOutline, t: texte ? "Le texte et les chapitres" : "Le contenu", k: texte ? "manuscrit" : "content" },
-    { I: IoRocketOutline, t: "La sortie : date, prix, accès", k: "publish" },
-    { I: IoCubeOutline, t: "L'objet", k: texte && ms ? "manuscrit" : "objet" },
     { I: IoImageOutline, t: "L'affiche, le titre, l'accroche", k: "id" },
     { I: IoGlobeOutline, t: "Le monde de la fiche", k: "world" },
     { I: IoShieldCheckmarkOutline, t: "La classification", k: "credits", a: "rl-classif" },
@@ -141,10 +157,10 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const allerDepuis = DEST.filter((d) => d.k !== "manuscrit").map((d) => [d.t, () => aller(d.k, d.a)]);
 
   const page = (
-    <div className={"of" + (sombre ? "" : " of-clair")} role="dialog" aria-label={`L'œuvre ${c.title}`} data-testid="oeuvre-fiche" style={{ "--of-acc": c.accent || "var(--brand,#e2453a)" }}>
+    <div className={"of" + (sombre ? "" : " of-clair") + (sortant === "fiche" ? " sort" : "")} role="dialog" aria-label={`L'œuvre ${c.title}`} data-testid="oeuvre-fiche" style={{ "--of-acc": c.accent || "var(--brand,#e2453a)" }}>
       <span className="of-grain" aria-hidden="true" />
       <header className="of-top">
-        <button type="button" className="of-ico" onClick={onClose} aria-label="Fermer" data-testid="fiche-close"><IoClose size={20} /></button>
+        <button type="button" className="of-ico" onClick={fermerFiche} aria-label="Fermer" data-testid="fiche-close"><IoClose size={20} /></button>
         <b>{c.title || "Sans titre"}</b>
         <button type="button" className="of-ico" onClick={() => { onClose(); nav?.(`/oeuvre/${c.id}`); }} aria-label="Voir sur la Station" title="Voir sur la Station"><IoEyeOutline size={18} /></button>
       </header>
@@ -165,7 +181,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
               <i className="of-bar" aria-hidden="true" style={{ "--bc": barres }} />
             </div>
             <button type="button" role="switch" aria-checked={!c.brouillon} className={"of-etat" + (c.brouillon ? "" : " on")} onClick={() => enLigne(!!c.brouillon)} disabled={busy} data-testid="fiche-brouillon">
-              <i aria-hidden="true" /><span>{c.brouillon ? "Brouillon · toi seul la vois" : "Sur ma Station · visible"}</span>
+              <i aria-hidden="true" /><span>{c.brouillon ? "Brouillon · toi seul la vois" : "Sur ma Station · visible"}<small className="of-imm">S'applique tout de suite</small></span>
             </button>
             <button type="button" className="of-mod" onClick={() => ouvre(ECRAN.id)} data-testid="fiche-carte-mod"><IoCreateOutline /> Modifier la carte</button>
           </div>
@@ -227,11 +243,11 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
 
       {/* le sous-menu du contenu : tes chapitres, et tu vas pile où tu veux */}
       {chap && ms && (() => { const M = ms.fields.manuscrit; const sc = M.kind === "scenario"; const L = (M.plan || []).filter((x) => x.type === "chapter"); const etat = (nd) => { const p = nd.published; if (!p) return ["", "Brouillon"]; const prog = p.release_at && new Date(p.release_at) > new Date(); return [prog ? "prog" : "ok", prog ? "Programmé" : "En ligne"]; }; return (
-        <div className="of-pan" role="dialog" aria-label="Le contenu" data-testid="fiche-chapitres">
-          <header className="of-top"><button type="button" className="of-ico" onClick={() => setChap(false)} aria-label="Revenir à la page de l'œuvre" data-testid="chap-close"><IoClose size={20} /></button><b>Le contenu</b></header>
+        <div className={"of-pan" + (sortant === "chap" ? " sort" : "")} role="dialog" aria-label="Le contenu" data-testid="fiche-chapitres">
+          <header className="of-top"><button type="button" className="of-ico" onClick={fermerChap} aria-label="Revenir à la page de l'œuvre" data-testid="chap-close"><IoClose size={20} /></button><b>Le contenu</b></header>
           <div className="of-pan-c">
             <p className="of-k">{sc ? "LE SCÉNARIO" : `${L.length} CHAPITRE${L.length > 1 ? "S" : ""}`} · DANS LE MANUSCRIT</p>
-            <p className="of-pan-dit">Touche un chapitre : il s'ouvre dans le Manuscrit, par-dessus cette page. « Retour » te ramène ici.</p>
+            <p className="of-pan-dit">Touche un chapitre : il s'ouvre dans le Manuscrit, par-dessus cette page. « Retour » te ramène ici. Le Manuscrit enregistre tout seul ; pour que tes lecteurs voient un changement, tu le publies (« Publier » dans le Manuscrit).</p>
             <ol className="of-chl">{L.map((nd, i) => { const [k, l] = etat(nd); return (
               <li key={nd.id} style={{ "--i": i }}><button type="button" onClick={() => ecrire(nd.id)} data-testid={`chap-${i}`}><span className="n">{String(i + 1).padStart(2, "0")}</span><span className="t"><b>{nd.title || `Chapitre ${i + 1}`}</b><small className={k}>{l}{nd.published?.release_at && k === "prog" ? ` · ${new Date(nd.published.release_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}` : ""}</small></span><IoCreateOutline size={18} /></button></li>); })}</ol>
             {!sc && <button type="button" className="of-chadd" onClick={nouveauChapitre} disabled={busy} data-testid="chap-nouveau">+ Écrire un nouveau chapitre</button>}

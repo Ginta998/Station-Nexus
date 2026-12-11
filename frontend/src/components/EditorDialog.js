@@ -9,6 +9,7 @@ import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio
 import PageWriter from "@/components/PageWriter";
 import { JournalOeuvre } from "@/components/JournalOeuvre";
 import { ficheSombre, setFicheSombre } from "@/lib/ficheTheme";
+import { useCouche } from "@/lib/couches";
 import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/components/nexus/world";
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
@@ -243,6 +244,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const groupeDe = (k) => (ETAPES.find(([, ks]) => ks.includes(k)) || ETAPES[0]);
   const SECS = dock ? SECTIONS.filter(([k]) => groupeDe(sec)[1].includes(k)) : only && only.length ? SECTIONS.filter(([k]) => only.includes(k)) : SECTIONS;
   const [dirty, setDirty] = useState(false);
+  const dirtyR = useRef(false); dirtyR.current = dirty;
   const [askLeave, setAskLeave] = useState(false);
   const [peek, setPeek] = useState(false);
   const [wtFull, setWtFull] = useState(false); // atelier des thèmes en plein écran
@@ -307,8 +309,12 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const isEdit = Boolean(initial && initial.id);
   const upd = (fn) => { setDirty(true); setForm(fn); };
   const set = (k, v) => upd((f) => ({ ...f, [k]: v }));
-  const close = () => { onPeek?.(null); onClose(); };
+  // dans la page de l'œuvre, l'éditeur sort comme il est entré (0,2 s)
+  const [sortant, setSortant] = useState(false);
+  const close = () => { onPeek?.(null); if (dock) { setSortant(true); setTimeout(onClose, 200); } else onClose(); };
   const tryClose = () => (dirty ? setAskLeave(true) : close());
+  // le geste retour du téléphone : il ferme l'éditeur, sauf s'il reste des changements (on pose la question)
+  useCouche(!!open && dock, () => { if (dirtyR.current) { setAskLeave(true); return false; } close(); return true; });
 
   // listes (chapitres, épisodes) : ajouter, modifier, retirer, déplacer
   const addEp = () => set("episodes", [...(form.episodes || []), { title: "", description: "", url: "", image: "" }]);
@@ -825,7 +831,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
 
   return (
     <>
-      <div className={"rl" + (dark ? " rl-dark" : "") + (only || dock ? " rl-only" + (dock ? " rl-dock-on" + (SECS.length < 2 ? " rl-solo" : "") : only.length < 2 ? " rl-solo" : "") : "") + (peek ? " rl-peeking" : "") + (sec === "themes" ? (wtFull ? " rl-full" : " rl-wide") : "")} style={{ "--rl-acc": acc }} data-testid={peek ? "editor-dialog-peek" : "editor-dialog"} role="dialog" aria-label={isEdit ? "Modifier la création" : "Nouvelle création"}>
+      <div className={"rl" + (dark ? " rl-dark" : "") + (sortant ? " rl-sort" : "") + (only || dock ? " rl-only" + (dock ? " rl-dock-on" + (SECS.length < 2 ? " rl-solo" : "") : only.length < 2 ? " rl-solo" : "") : "") + (peek ? " rl-peeking" : "") + (sec === "themes" ? (wtFull ? " rl-full" : " rl-wide") : "")} style={{ "--rl-acc": acc }} data-testid={peek ? "editor-dialog-peek" : "editor-dialog"} role="dialog" aria-label={isEdit ? "Modifier la création" : "Nouvelle création"}>
         <header className="rl-top">
           <button type="button" className="rl-ico" onClick={tryClose} aria-label="Fermer" data-testid="editor-close"><IoClose size={20} /></button>
           <div className="rl-brand"><small>{only || dock ? (form.title || "").toUpperCase() : "STATION NEXUS · ATELIER DE L'ŒUVRE"}</small><b>{dock ? (showHistory ? "L'historique" : DOCK.find(([g]) => g === groupeDe(sec)[0])?.[2]) : only ? titre || SECS[0]?.[1] : form.title || (isEdit ? "Sans titre" : "Nouvelle création")}</b></div>

@@ -624,3 +624,4 @@
 .msx-cue,.msx-cuel button,.msx-panel .msx-chip,.msx-panel .ax-ghost,.msx-panel .msx-pri{border-radius:0!important;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
 .msx-flow .sx-music-cue{clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 html.eco .msx-flow .sx-music-cue.on::before,html.eco .msx-musique{animation:none!important}
+@media (prefers-reduced-motion:reduce){.msx-musique,.msx-flow .sx-music-cue.on::before{animation:none!important}}
