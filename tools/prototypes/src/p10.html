@@ -209,7 +209,7 @@
 .em-lp .pgc{background:var(--acc,#fff)}
 .em-pgi{position:absolute;inset:0;background:center/contain no-repeat}
 .em-pgi.couv{background-size:cover;background-position:center top}.em-pgi.dos4{filter:blur(14px) brightness(.55);transform:scale(1.2)}
-.em-transp{position:absolute;inset:0;background:center/contain no-repeat;transform:scaleX(-1);opacity:.06;pointer-events:none}
+.em-transp{position:absolute;inset:0;background:center/contain no-repeat;transform:scaleX(-1);opacity:.035;pointer-events:none}
 .em-grain{position:absolute;inset:0;pointer-events:none;opacity:0}
 .pap-bouffant .em-grain,.pap-journal .em-grain,.pap-offset .em-grain{opacity:.22;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
 .pap-journal .em-grain{opacity:.35}.pap-offset .em-grain{opacity:.1}
@@ -226,6 +226,45 @@
 .em-zoomv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#000}
 .em-zoomc{flex:1;overflow:auto;display:flex;gap:0;touch-action:auto}.em-zoomc img{height:200%;max-height:none;width:auto}
 .em-lbas .em-lien{color:#8fbaff;font-size:13px}
+/* l'arrivée du livre */
+.em-arr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;width:100%;height:100%}
+.em-arrsc{position:relative;width:var(--w);height:var(--h);perspective:1600px}
+.em-b3{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-24deg) rotateX(8deg);animation:emArr 1.3s cubic-bezier(.16,1,.3,1) both;transition:transform .8s cubic-bezier(.3,.7,.2,1);cursor:pointer}
+.em-b3.rtl{transform:rotateY(24deg) rotateX(8deg);animation-name:emArrR}
+@keyframes emArr{from{transform:translateZ(-700px) translateY(30%) rotateY(-80deg) rotateX(30deg)}}
+@keyframes emArrR{from{transform:translateZ(-700px) translateY(30%) rotateY(80deg) rotateX(30deg)}}
+.em-b3.v-dos{transform:rotateY(70deg) rotateX(6deg)}.em-b3.rtl.v-dos{transform:rotateY(-70deg) rotateX(6deg)}
+.em-b3.v-q4,.em-b3.rtl.v-q4{transform:rotateY(180deg) rotateX(6deg)}
+.em-b3.ouvre,.em-b3.rtl.ouvre{transform:rotateY(0) rotateX(0) translateZ(40px)}
+.em-b3 .f{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:center/cover no-repeat}
+.em-b3 .lid{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc(var(--t) / 2));transform-origin:left center;transition:transform 1s cubic-bezier(.55,0,.2,1) .15s}
+.em-b3.rtl .lid{transform-origin:right center}
+.em-b3.ouvre .lid{transform:translateZ(calc(var(--t) / 2)) rotateY(-165deg)}.em-b3.rtl.ouvre .lid{transform:translateZ(calc(var(--t) / 2)) rotateY(165deg)}
+.em-b3 .c1{inset:0;overflow:hidden;border-radius:1px 3px 3px 1px;box-shadow:inset 4px 0 7px rgba(0,0,0,.35)}.em-b3.rtl .c1{box-shadow:inset -4px 0 7px rgba(0,0,0,.35)}
+.em-passe{animation:emPasse 1.4s .9s ease-in-out both}@keyframes emPasse{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+.em-b3 .c1in{inset:0;transform:rotateY(180deg)}
+.em-b3 .dedans{position:absolute;inset:0;transform:translateZ(calc(var(--t) / 2 - 1px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#2b241d;text-align:center;padding:14%}
+.em-b3 .dedans b{font:400 clamp(13px,3vw,18px) "Michroma",sans-serif}.em-b3 .dedans span{font-size:13px}.em-b3 .dedans small{font-size:11px;opacity:.6}
+.em-b3 .q4{inset:0;transform:rotateY(180deg) translateZ(calc(var(--t) / 2));overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:10%;color:#fff;background:#111}
+.em-b3 .q4 i{position:absolute;inset:-10%;background:center/cover no-repeat;filter:blur(12px) brightness(.5)}.em-b3 .q4 b,.em-b3 .q4 span{position:relative}.em-b3 .q4 b{font:400 15px "Michroma",sans-serif}
+/* le dos : à gauche pour une BD, à droite pour un manga */
+.em-b3 .dos3{width:var(--t);height:100%;left:calc(50% - var(--t) / 2);transform:rotateY(-90deg) translateZ(calc(var(--w) / 2));background-size:auto 100%;background-position:left center;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.em-b3.rtl .dos3{transform:rotateY(90deg) translateZ(calc(var(--w) / 2));background-position:right center}
+.em-b3 .dos3 b{writing-mode:vertical-rl;font:700 calc(var(--t) * .42) "Lexend",sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;max-height:90%;overflow:hidden}
+.em-b3 .tr{width:var(--t);height:96%;top:2%;left:calc(50% - var(--t) / 2);transform:rotateY(90deg) translateZ(calc(var(--w) / 2 - 2px))}
+.em-b3.rtl .tr{transform:rotateY(-90deg) translateZ(calc(var(--w) / 2 - 2px))}
+.em-b3 .haut{height:var(--t);width:98%;top:calc(50% - var(--t) / 2);transform:rotateX(90deg) translateZ(calc(var(--h) / 2 - 2px))}
+.em-b3 .bas{height:var(--t);width:98%;top:calc(50% - var(--t) / 2);transform:rotateX(-90deg) translateZ(calc(var(--h) / 2 - 2px))}
+.em-b3.rig .tr,.em-b3.rig .haut,.em-b3.rig .bas{width:94%;height:94%}
+.em-b3.rig .tr{height:94%;top:3%}.em-b3.rig .haut,.em-b3.rig .bas{width:94%;left:3%}
+.em-ombre3{position:absolute;left:8%;right:8%;bottom:-8%;height:10%;background:rgba(0,0,0,.6);border-radius:50%;filter:blur(14px);z-index:-1}
+.em-arrinfo{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 16px}.em-arrinfo b{font:400 17px "Michroma",sans-serif}.em-arrinfo small{font-size:13px;color:rgba(241,235,224,.65)}
+.em-arrinfo .em-acts{justify-content:center;margin-top:8px}.em-arrinfo .em-go{min-width:170px}
+/* la carte du livre dans Planches */
+.em-livrecard{display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:12px;background:linear-gradient(120deg,rgba(200,50,60,.16),rgba(255,255,255,.03));border:1px solid rgba(200,50,60,.45)}
+.em-livrecard .couv{flex-shrink:0;width:86px;aspect-ratio:.7;padding:0;border:0;background:center/cover #222;box-shadow:4px 6px 14px rgba(0,0,0,.6),inset 3px 0 6px rgba(0,0,0,.35);cursor:pointer}
+.em-livrecard>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.em-livrecard b{font:600 16px "Lexend",sans-serif}.em-livrecard small{font-size:12.5px;color:rgba(241,235,224,.65)}
+.em-etat{color:#fff}
 /* le lecteur, en plein écran */
 .em-lecteur{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;background:#000}
 .em-lecteur.on{display:flex}
@@ -286,12 +325,12 @@ const COUVS = { souple: "Souple", rabats: "Souple à rabats", rigide: "Rigide (c
 const FINITIONS = { brillant: "Pelliculage brillant", mat: "Pelliculage mat", soft: "Soft touch" };
 const ED = (k, l, d, o) => ({ k, l, d, ...o });
 const EDITIONS = {
-  manga: [ED("tanko", "Tankōbon", "Le volume courant, souple avec jaquette.", { taille: "b6", papier: "bouffant", g: 65, couv: "souple", jaq: 1, fin: "brillant" }), ED("grand", "Grand format · kanzenban", "A5, pages couleur d'origine, papier blanc.", { taille: "a5", papier: "offset", g: 90, couv: "souple", jaq: 1, fin: "mat" }), ED("bunko", "Bunko", "Le poche : petit, épais, beaucoup de pages.", { taille: "bunko", papier: "bouffant", g: 55, couv: "souple", jaq: 1, fin: "brillant" }), ED("magazine", "Magazine de prépublication", "Grand, papier journal, cahiers de couleur par série.", { taille: "b5", papier: "journal", g: 45, couv: "souple", jaq: 0, fin: "brillant" }), ED("collector", "Collector · aizōban", "Couverture rigide, papier premium, pour la collection.", { taille: "a5", papier: "mat", g: 120, couv: "rigide", jaq: 1, fin: "soft" })],
-  bd: [ED("cartonne", "Album cartonné", "Le classique franco-belge : couverture rigide, papier couché.", { taille: "album", papier: "mat", g: 135, couv: "rigide", jaq: 0, fin: "mat" }), ED("souple", "Album souple", "Plus léger, moins cher.", { taille: "album", papier: "mat", g: 115, couv: "souple", jaq: 0, fin: "brillant" }), ED("rg", "Roman graphique", "Souple à rabats, papier offset, texture.", { taille: "rg", papier: "offset", g: 120, couv: "rabats", jaq: 0, fin: "soft" }), ED("integrale", "Intégrale", "Plusieurs tomes en un, rigide, plus de pages.", { taille: "a4", papier: "mat", g: 115, couv: "rigide", jaq: 0, fin: "mat" })],
-  comics: [ED("single", "Fascicule", "Le single américain, agrafé, papier glacé.", { taille: "us", papier: "brillant", g: 70, couv: "souple", jaq: 0, fin: "brillant" }), ED("tpb", "Recueil souple", "Plusieurs épisodes, dos carré collé.", { taille: "us", papier: "brillant", g: 80, couv: "souple", jaq: 0, fin: "brillant" }), ED("hc", "Relié", "Couverture rigide, papier épais.", { taille: "us", papier: "mat", g: 115, couv: "rigide", jaq: 1, fin: "mat" })],
+  manga: [ED("tanko", "Tankōbon", "Le volume courant, souple avec jaquette.", { taille: "b6", papier: "bouffant", g: 65, reliure: "souple", jaq: 1, fin: "brillant" }), ED("grand", "Grand format · kanzenban", "A5, pages couleur d'origine, papier blanc.", { taille: "a5", papier: "offset", g: 90, reliure: "souple", jaq: 1, fin: "mat" }), ED("bunko", "Bunko", "Le poche : petit, épais, beaucoup de pages.", { taille: "bunko", papier: "bouffant", g: 55, reliure: "souple", jaq: 1, fin: "brillant" }), ED("magazine", "Magazine de prépublication", "Grand, papier journal, cahiers de couleur par série.", { taille: "b5", papier: "journal", g: 45, reliure: "souple", jaq: 0, fin: "brillant" }), ED("collector", "Collector · aizōban", "Couverture rigide, papier premium, pour la collection.", { taille: "a5", papier: "mat", g: 120, reliure: "rigide", jaq: 1, fin: "soft" })],
+  bd: [ED("cartonne", "Album cartonné", "Le classique franco-belge : couverture rigide, papier couché.", { taille: "album", papier: "mat", g: 135, reliure: "rigide", jaq: 0, fin: "mat" }), ED("souple", "Album souple", "Plus léger, moins cher.", { taille: "album", papier: "mat", g: 115, reliure: "souple", jaq: 0, fin: "brillant" }), ED("rg", "Roman graphique", "Souple à rabats, papier offset, texture.", { taille: "rg", papier: "offset", g: 120, reliure: "rabats", jaq: 0, fin: "soft" }), ED("integrale", "Intégrale", "Plusieurs tomes en un, rigide, plus de pages.", { taille: "a4", papier: "mat", g: 115, reliure: "rigide", jaq: 0, fin: "mat" })],
+  comics: [ED("single", "Fascicule", "Le single américain, agrafé, papier glacé.", { taille: "us", papier: "brillant", g: 70, reliure: "souple", jaq: 0, fin: "brillant" }), ED("tpb", "Recueil souple", "Plusieurs épisodes, dos carré collé.", { taille: "us", papier: "brillant", g: 80, reliure: "souple", jaq: 0, fin: "brillant" }), ED("hc", "Relié", "Couverture rigide, papier épais.", { taille: "us", papier: "mat", g: 115, reliure: "rigide", jaq: 1, fin: "mat" })],
 };
 const CAHIERS = ["#f3d6d6", "#f2ecc0", "#d4e4f2", "#dcefd6", "#ead9f0"];
-const appliqueEd = (o, e) => { o.edition = e.k; ["taille", "papier", "g", "couv", "jaq", "fin"].forEach((k) => { o[k] = e[k]; }); };
+const appliqueEd = (o, e) => { o.edition = e.k; ["taille", "papier", "g", "reliure", "jaq", "fin"].forEach((k) => { o[k] = e[k]; }); };
 const FEUILLES = [["blanc", "Blanc", "#ffffff"], ["ivoire", "Ivoire", "#f6f0e1"], ["manga", "Papier manga", "#ecebe6"], ["noir", "Noir", "#141414"]];
 const SENSL = { rtl: "← DE DROITE À GAUCHE", ltr: "DE GAUCHE À DROITE →", vertical: "↓ DE HAUT EN BAS" };
 const fleche = (s) => `<svg viewBox="0 0 110 40" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round"><path d="${{ rtl: "M100 20H14M30 6 14 20l16 14", ltr: "M10 20h86M80 6l16 14-16 14", vertical: "M55 4v32M43 24l12 12 12-12" }[s]}"/></svg>`;
@@ -312,8 +351,8 @@ const CONTROLE = ["up-66e60c16.webp", "up-8e7ec7a8.webp", "up-dd2cdee0.webp", "n
 const PL = (pre, n, w, h, dbl = []) => Array.from({ length: n }, (_, i) => ({ src: `${pre}-${String(i + 1).padStart(2, "0")}.webp`, nom: `${pre}-${String(i + 1).padStart(2, "0")}.webp`, w: dbl.includes(i) ? w * 2 : w, h: Array.isArray(h) ? h[i] : h, kb: 300, double: dbl.includes(i) }));
 const lignes = (L) => L.map(([t, x]) => ({ t, x }));
 let MES = [
-  { ex: 1, titre: "Le dojo du ciel rouge", auteur: "Brichel", format: "manga", taille: "b6", feuille: "manga", edition: "tanko", papier: "bouffant", g: 65, couv: "souple", jaq: 1, fin: "brillant", outils: ["script", "sb", "pl"], script: lignes(SCRIPT_MANGA), sb: [], chaps: [{ nom: "Chapitre 1", etat: "En ligne", pl: PL("em-manga", 6, 1200, 1706, [3]) }], chap: 0, couv: "up-79a083c1.webp" },
-  { ex: 1, titre: "Paname 87", auteur: "Brichel", format: "bd", taille: "album", feuille: "ivoire", edition: "cartonne", papier: "mat", g: 135, couv: "rigide", jaq: 0, fin: "mat", outils: ["pl"], script: [], sb: [], chaps: [{ nom: "Chapitre 1", etat: "En ligne", pl: PL("em-bd", 3, 1275, 1700) }], chap: 0, couv: "up-970b82b4.webp" },
+  { ex: 1, titre: "Le dojo du ciel rouge", auteur: "Brichel", format: "manga", taille: "b6", feuille: "manga", edition: "tanko", papier: "bouffant", g: 65, reliure: "souple", jaq: 1, fin: "brillant", outils: ["script", "sb", "pl"], script: lignes(SCRIPT_MANGA), sb: [], chaps: [{ nom: "Chapitre 1", etat: "En ligne", pl: PL("em-manga", 6, 1200, 1706, [3]) }], chap: 0, couv: "up-79a083c1.webp" },
+  { ex: 1, titre: "Paname 87", auteur: "Brichel", format: "bd", taille: "album", feuille: "ivoire", edition: "cartonne", papier: "mat", g: 135, reliure: "rigide", jaq: 0, fin: "mat", outils: ["pl"], script: [], sb: [], chaps: [{ nom: "Chapitre 1", etat: "En ligne", pl: PL("em-bd", 3, 1275, 1700) }], chap: 0, couv: "up-970b82b4.webp" },
   { ex: 1, titre: "Néon", auteur: "Brichel", format: "webtoon", taille: "800", feuille: "noir", outils: ["pl"], script: [], sb: [], chaps: [{ nom: "Épisode 1", etat: "En ligne", pl: PL("em-wt", 3, 800, [2200, 2400, 2000]) }], chap: 0, couv: "em-wt-02.webp" },
 ];
 let ecran = "liste", W = null, P = null, tab = "pl", sbi = 0, dessin = false, lectP = 0, deplace = -1, focusL = -1;
@@ -345,7 +384,7 @@ function wiz() {
   let h = "";
   if (e === 0) h = `<p class="em-q">Qu'est-ce que tu veux faire ?</p><p class="em-dit">Le reste s'ajoute plus tard, dans la même œuvre.</p><div class="em-quoi">${QUOI.map(([k, l, d, ic]) => `<button type="button" class="em-qc ${W.quoi === k ? "on" : ""}" data-quoi="${k}"><i>${ic}</i><span><b>${l}</b><small>${d}</small></span></button>`).join("")}</div>`;
   if (e === 1) h = `<p class="em-q">Quel format ?</p><p class="em-dit">Il fixe le sens de lecture.</p><div class="em-cartes">${Object.entries(FORMATS).map(([k, f]) => `<button type="button" class="em-carte ${W.format === k ? "on" : ""}" data-fmt="${k}">${mini(k)}<b>${f.l}</b><small>${f.s}</small></button>`).join("")}</div>
-    ${EDITIONS[W.format] ? `<p class="em-k">L'ÉDITION · PAPIER, GRAMMAGE, COUVERTURE</p><div class="em-quoi">${EDITIONS[W.format].map((x) => `<button type="button" class="em-qc ${W.edition === x.k ? "on" : ""}" data-edition="${x.k}"><i style="font-size:13px">${x.g}<small style="font-size:9px">g</small></i><span><b>${x.l}</b><small>${x.d} ${PAPIERS[x.papier].l}, ${COUVS[x.couv].toLowerCase()}${x.jaq ? ", jaquette" : ""}.</small></span></button>`).join("")}</div><p class="em-petit">Tout se règle ensuite en détail : papier, grammage, couverture, jaquette, pelliculage.</p>` : `<p class="em-k">LARGEUR</p><div class="em-tailles">${F.tailles.map(([k, l]) => `<button type="button" class="em-chip ${W.taille === k ? "on" : ""}" data-taille="${k}">${l}</button>`).join("")}</div>`}`;
+    ${EDITIONS[W.format] ? `<p class="em-k">L'ÉDITION · PAPIER, GRAMMAGE, COUVERTURE</p><div class="em-quoi">${EDITIONS[W.format].map((x) => `<button type="button" class="em-qc ${W.edition === x.k ? "on" : ""}" data-edition="${x.k}"><i style="font-size:13px">${x.g}<small style="font-size:9px">g</small></i><span><b>${x.l}</b><small>${x.d} ${PAPIERS[x.papier].l}, ${COUVS[x.reliure].toLowerCase()}${x.jaq ? ", jaquette" : ""}.</small></span></button>`).join("")}</div><p class="em-petit">Tout se règle ensuite en détail : papier, grammage, couverture, jaquette, pelliculage.</p>` : `<p class="em-k">LARGEUR</p><div class="em-tailles">${F.tailles.map(([k, l]) => `<button type="button" class="em-chip ${W.taille === k ? "on" : ""}" data-taille="${k}">${l}</button>`).join("")}</div>`}`;
   if (e === 2) h = `<p class="em-q">Son titre ?</p><p class="em-k">TITRE</p><input class="em-in" id="em-titre" maxlength="60" value="${esc(W.titre)}" placeholder="Le titre de ton ${F.l.toLowerCase()}" autocomplete="off"><p class="em-k">AUTEUR</p><input class="em-in" id="em-auteur" maxlength="60" value="${esc(W.auteur)}" placeholder="Ton nom d'artiste" autocomplete="off"><p class="em-dit" style="margin-top:12px">Tout se change ensuite en touchant le titre en haut.</p>`;
   $("em-corps").innerHTML = h;
   $("em-pied").innerHTML = `<button type="button" class="em-go creux" data-rec="1">${e ? "RETOUR" : "ANNULER"}</button><button type="button" class="em-go" data-av="1">${e === 2 ? "CRÉER" : "SUIVANT"}</button>`;
@@ -353,7 +392,7 @@ function wiz() {
 }
 function creer() {
   const w = W.format === "webtoon";
-  P = { titre: W.titre.trim() || "Sans titre", auteur: W.auteur.trim(), format: W.format, taille: W.taille, feuille: W.format === "manga" ? "manga" : "blanc", outils: [W.quoi], script: [], sb: [], edition: "", papier: "offset", g: 90, couv: "souple", jaq: 0, fin: "brillant", chaps: [{ nom: w ? "Épisode 1" : "Chapitre 1", etat: "En cours", pl: [] }], chap: 0, couv: "" };
+  P = { titre: W.titre.trim() || "Sans titre", auteur: W.auteur.trim(), format: W.format, taille: W.taille, feuille: W.format === "manga" ? "manga" : "blanc", outils: [W.quoi], script: [], sb: [], edition: "", papier: "offset", g: 90, reliure: "souple", jaq: 0, fin: "brillant", chaps: [{ nom: w ? "Épisode 1" : "Chapitre 1", etat: "En cours", pl: [] }], chap: 0, couv: "" };
   const e0 = EDITIONS[W.format] && EDITIONS[W.format].find((x) => x.k === W.edition); if (e0) appliqueEd(P, e0); MES.unshift(P); tab = W.quoi; sbi = 0; montre("proj");
 }
 
@@ -381,7 +420,7 @@ function reglages() {
     ${EDITIONS[P.format] ? `<p class="em-k">ÉDITION</p><div class="em-tailles">${EDITIONS[P.format].map((x) => `<button type="button" class="em-chip ${P.edition === x.k ? "on" : ""}" data-redition="${x.k}">${x.l}</button>`).join("")}</div>
     <p class="em-k">PAPIER</p><div class="em-tailles">${Object.entries(PAPIERS).map(([k, x]) => `<button type="button" class="em-chip ${P.papier === k ? "on" : ""}" data-rpapier="${k}"><i class="em-pas" style="background:${x.c}"></i>${x.l}</button>`).join("")}</div><p class="em-petit" style="margin-top:6px">${PAPIERS[P.papier].d}</p>
     <p class="em-k">GRAMMAGE</p><div class="em-tailles">${[45, 55, 65, 80, 90, 115, 135, 150].map((x) => `<button type="button" class="em-chip ${P.g === x ? "on" : ""}" data-rg="${x}">${x} g</button>`).join("")}</div><p class="em-petit" style="margin-top:6px">${P.g < 70 ? "Papier fin : on devine la page d'après par transparence, comme dans un vrai manga." : P.g >= 115 ? "Papier épais : les pages tournent avec plus de tenue." : "Papier courant."}</p>
-    <p class="em-k">COUVERTURE</p><div class="em-tailles">${Object.entries(COUVS).map(([k, l]) => `<button type="button" class="em-chip ${P.couv === k ? "on" : ""}" data-rcouv="${k}">${l}</button>`).join("")}<button type="button" class="em-chip ${P.jaq ? "on" : ""}" data-rjaq="1">${P.jaq ? "✓ " : ""}Jaquette</button></div>
+    <p class="em-k">COUVERTURE</p><div class="em-tailles">${Object.entries(COUVS).map(([k, l]) => `<button type="button" class="em-chip ${P.reliure === k ? "on" : ""}" data-rcouv="${k}">${l}</button>`).join("")}<button type="button" class="em-chip ${P.jaq ? "on" : ""}" data-rjaq="1">${P.jaq ? "✓ " : ""}Jaquette</button></div>
     <p class="em-k">PELLICULAGE</p><div class="em-tailles">${Object.entries(FINITIONS).map(([k, l]) => `<button type="button" class="em-chip ${P.fin === k ? "on" : ""}" data-rfin="${k}">${l}</button>`).join("")}</div>` : ""}
     <p class="em-k">FOND DU STORYBOARD</p><div class="em-tailles">${FEUILLES.map(([k, l, c]) => `<button type="button" class="em-chip ${P.feuille === k ? "on" : ""}" data-rfeuille="${k}"><i class="em-pas" style="background:${c}"></i>${l}</button>`).join("")}</div>`, "OK");
 }
@@ -505,15 +544,15 @@ async function gabaritsPdf() {
 
 // ===================== planches : déposer, vérifier, ordonner =====================
 function controle(pl) {
-  const r = pl.w / pl.h, cible = ratio(), out = [];
-  if (wt()) { if (pl.w < cible * .75) out.push(["err", "Trop étroite", `${pl.w} px de large pour ${cible} attendus : floue sur téléphone.`]); else if (pl.w < cible) out.push(["att", "Un peu étroite", `${pl.w} px au lieu de ${cible} : légèrement agrandie.`]); }
+  const r = pl.w / pl.h, cible = ratio(), out = [], forme = (x) => (x > 1.1 ? "en largeur" : x < .9 ? "en hauteur" : "presque carrée");
+  if (wt()) { if (pl.w < cible * .75) out.push(["err", "Trop étroite", `Elle fait ${pl.w} pixels de large : sur un téléphone, elle sera floue. Exporte-la en ${cible} pixels de large.`]); else if (pl.w < cible) out.push(["att", "Un peu étroite", `${pl.w} pixels de large au lieu de ${cible} : elle sera un peu agrandie.`]); }
   else {
-    if (pl.double) { if (Math.abs(r / 2 - cible) / cible > .06) out.push(["att", "Double page à vérifier", "Les proportions ne font pas exactement deux pages du format."]); }
-    else if (Math.abs(r - cible) / cible > .05) out.push(["att", "Hors format", `Proportions ${r.toFixed(2)} au lieu de ${cible.toFixed(2)} : des marges apparaîtront autour.`]);
-    if (pl.h < 1100) out.push(["err", "Trop petite", `${pl.w} × ${pl.h} px : floue dès qu'on zoome. Vise au moins 1 600 px de haut.`]); else if (pl.h < 1600) out.push(["att", "Résolution juste", `${pl.h} px de haut : lisible, mais les bulles seront douces au zoom. 1 600 px conseillés.`]);
+    if (pl.double) { if (Math.abs(r / 2 - cible) / cible > .06) out.push(["att", "Double page à vérifier", "Elle n'a pas tout à fait la forme de deux pages côte à côte : des bandes vides peuvent apparaître."]); }
+    else if (Math.abs(r - cible) / cible > .05) out.push(["att", "Pas la bonne forme", `Ta page est ${forme(r)}, alors qu'une page de ${FORMATS[P.format].l.toLowerCase()} est plus haute que large. Des bandes vides apparaîtront autour.`]);
+    if (pl.h < 1100) out.push(["err", "Trop petite", `Elle fait ${pl.h} pixels de haut : elle sera floue quand on zoome sur les bulles. Exporte-la plus grande, au moins 1 600 pixels de haut.`]); else if (pl.h < 1600) out.push(["att", "Un peu petite", `Elle se lit bien, mais les bulles seront un peu floues au zoom. Idéal : 1 600 pixels de haut ou plus.`]);
   }
-  if (pl.kb > 6000) out.push(["att", "Lourde", `${(pl.kb / 1024).toFixed(1)} Mo : elle sera allégée à l'envoi, sans perte visible.`]);
-  return out.length ? out : [["ok", "Prête", wt() ? "Bonne largeur pour le défilement." : "Bon format, bonne résolution : nette en plein écran et au zoom."]];
+  if (pl.kb > 6000) out.push(["att", "Fichier lourd", `${(pl.kb / 1024).toFixed(1)} Mo : elle sera allégée à l'envoi, sans que ça se voie.`]);
+  return out.length ? out : [["ok", "Parfaite", wt() ? "Bonne largeur pour le téléphone." : "Bonne forme, assez grande : nette même quand on zoome."]];
 }
 const pire = (c) => (c.some((x) => x[0] === "err") ? "err" : c.some((x) => x[0] === "att") ? "att" : "ok");
 const ETATS = ["En cours", "Prête", "Programmée", "En ligne"];
@@ -521,7 +560,8 @@ const ETATS = ["En cours", "Prête", "Programmée", "En ligne"];
 const numeros = (ch) => { let n = 1; return ch.pl.map((p) => { const k = n; n += p.double ? 2 : 1; return k; }); };
 function planches() {
   const ch = P.chaps[P.chap], nums = numeros(ch), w = wt(), sens = fm().sens, M = mot(), ctl = ch.pl.map(controle), nErr = ctl.filter((c) => pire(c) === "err").length, nAtt = ctl.filter((c) => pire(c) === "att").length;
-  let h = `<div class="em-pl"><div class="em-chtete"><button type="button" class="em-chsel" data-chapitres="1"><b>${esc(ch.nom)}</b><span>${pluriel(ch.pl.length, M.pl)}${P.chaps.length > 1 ? ` · ${P.chap + 1}/${P.chaps.length}` : ""} ▾</span></button><button type="button" class="em-etat e${ETATS.indexOf(ch.etat)}" data-chapitres="1">${ch.etat}</button></div>`;
+  let h = `<div class="em-pl"><div class="em-chtete"><button type="button" class="em-chsel" data-chapitres="1"><b>${esc(ch.nom)}</b><span>${pluriel(ch.pl.length, M.pl)}${P.chaps.length > 1 ? ` · ${P.chap + 1}/${P.chaps.length}` : ""} ▾</span></button><button type="button" class="em-etat e${ETATS.indexOf(ch.etat)}" data-chapitres="1">${ch.etat === "En ligne" ? "En ligne" : ch.etat === "Programmée" ? "Programmé" : "Publier"}</button></div>`;
+  if (ch.pl.length && !w) h += `<div class="em-livrecard"><button type="button" class="couv" data-lire="1" style="background-image:url(${I(P.couv || ch.pl[0].src)})" aria-label="Ouvrir le livre"></button><div><b>${esc(P.titre)}</b><small>${EDITIONS[P.format] && P.edition ? EDITIONS[P.format].find((x) => x.k === P.edition).l + " · " : ""}${(PAPIERS[P.papier] || {}).l || ""} ${P.g} g · ${(COUVS[P.reliure] || "").toLowerCase()}</small><button type="button" class="em-go creux" data-lire="1">📖 OUVRIR LE LIVRE</button><button type="button" class="em-lien" data-couvch="1">Changer la couverture</button></div></div>`;
   if (!ch.pl.length) h += `<label class="em-drop grand" id="em-drop"><i>⇪</i><b>Dépose tes ${M.pls}</b><span>Images ou PDF, une page par fichier ou tout d'un coup. Elles se rangent dans l'ordre des noms de fichiers.</span><span class="em-go">CHOISIR DES FICHIERS</span><input type="file" class="em-fic" accept="image/*,application/pdf" multiple hidden></label><button type="button" class="em-lien" data-ex="1" style="margin-top:12px">Essayer avec des pages volontairement ratées, pour voir les contrôles</button>`;
   else {
     h += `<div class="em-bilan ${nErr ? "err" : nAtt ? "att" : "ok"}"><b>${nErr ? `${nErr} À REFAIRE` : nAtt ? `${nAtt} À VÉRIFIER` : "TOUT EST LISIBLE"}</b><span>${nErr + nAtt ? "Touche une page marquée pour savoir pourquoi." : `Elles se liront comme un vrai ${FORMATS[P.format].l.toLowerCase()}.`}</span></div>`;
@@ -529,7 +569,11 @@ function planches() {
     h += `<div class="em-pgr ${sens === "rtl" ? "rtl" : ""} ${w ? "wt" : ""} ${deplace >= 0 ? "pose" : ""}">${ch.pl.map((p, i) => `<button type="button" class="em-th ${p.double ? "double" : ""} ${i === deplace ? "on" : ""}" data-pl="${i}" draggable="true" style="--f:${feuille()}"><i style="background-image:url(${I(p.src)})"><em class="${pire(ctl[i])}">${pire(ctl[i]) === "ok" ? "✓" : "!"}</em>${p.src === P.couv ? `<u>COUV.</u>` : ""}</i><span>${String(nums[i]).padStart(2, "0")}${p.double ? "–" + String(nums[i] + 1).padStart(2, "0") + " · double" : ""}</span></button>`).join("")}<label class="em-th ajout"><i>+</i><span>Ajouter</span><input type="file" class="em-fic" accept="image/*,application/pdf" multiple hidden></label></div>`;
   }
   $("em-zone").innerHTML = h + "</div>";
-  barre(ch.pl.length ? `<button type="button" class="em-go lire" data-lire="1">▶ LIRE ${w ? "L'ÉPISODE" : "LE CHAPITRE"}</button>` : "");
+  barre(ch.pl.length ? `<button type="button" class="em-go lire" data-lire="1">${w ? "▶ LIRE L'ÉPISODE" : "📖 LIRE COMME UN LIVRE"}</button>` : "");
+}
+function choixCouv() {
+  const ch = P.chaps[P.chap];
+  feuil("La couverture", `<p class="em-dit">Une image à part (ta vraie couverture), ou une de tes pages.</p><div class="em-acts" style="margin-bottom:12px"><button type="button" class="em-go" data-couvimp="1">IMPORTER MA COUVERTURE</button></div><div class="em-pgr">${ch.pl.map((p, i) => `<button type="button" class="em-th ${p.src === P.couv ? "on" : ""}" data-couvpl="${i}" style="--f:${feuille()}"><i style="background-image:url(${I(p.src)})"></i><span>${i + 1}</span></button>`).join("")}</div>`);
 }
 function fichePlanche(i) {
   const ch = P.chaps[P.chap], p = ch.pl[i], c = controle(p), M = mot(), rtl = fm().sens === "rtl";
@@ -582,8 +626,34 @@ function lecteur(depart = 0) {
   const ch = P.chaps[P.chap]; if (!ch.pl.length) return;
   const L = $("em-lect"); L.classList.add("on"); L.style.setProperty("--f", feuille());
   if (wt()) { L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span>${esc(ch.nom)}</span></div><div class="em-wtl" id="em-wtl">${ch.pl.map((p, i) => `<img src="${I(p.src)}" alt="${mot().Pl} ${i + 1}" loading="lazy">`).join("")}${fin()}</div><div class="em-prog"><i id="em-progb"></i></div>`; const s = $("em-wtl"); s.onscroll = () => { $("em-progb").style.width = (100 * s.scrollTop / Math.max(1, s.scrollHeight - s.clientHeight)) + "%"; }; return; }
-  L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span id="em-linfo">${esc(ch.nom)}</span><button type="button" class="em-b" data-loupe="1" aria-label="Agrandir la page">⌕ LOUPE</button></div><div class="em-livrez" id="em-livrez"></div><div class="em-lbas"><span id="em-lnum"></span><span>${SENSL[fm().sens]}</span></div>`;
-  monte(depart);
+  L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span id="em-linfo">${esc(ch.nom)}</span><button type="button" class="em-b" data-loupe="1" aria-label="Agrandir la page" hidden>⌕ LOUPE</button></div><div class="em-livrez" id="em-livrez"></div><div class="em-lbas"><span id="em-lnum"></span><span>${SENSL[fm().sens]}</span></div>`;
+  if (depart) { L.querySelector("[data-loupe]").hidden = false; return monte(depart); }
+  arrivee();
+}
+// l'arrivée : le livre vient vers toi, couverture d'abord, avec son épaisseur, son dos et sa tranche ; il s'ouvre quand tu le touches
+function arrivee() {
+  const z = $("em-livrez"), ch = P.chaps[P.chap], r = ratio(), rtl = fm().sens === "rtl", rig = P.reliure === "rigide";
+  const H = Math.min(z.clientHeight * .6, (z.clientWidth * .56) / r), Wb = H * r, nb = ch.pl.reduce((a, p) => a + (p.double ? 2 : 1), 0) + 4;
+  const t = Math.max(8, Math.min(48, nb * P.g / 60)), couv = I(P.couv || ch.pl[0].src), pap = (PAPIERS[P.papier] || PAPIERS.offset).c;
+  const tr = (dir) => `repeating-linear-gradient(${dir},${pap} 0 1px,#d8cfbb 1px 2px)`;
+  z.innerHTML = `<div class="em-arr"><div class="em-arrsc" style="--w:${Wb}px;--h:${H}px;--t:${t}px"><div class="em-b3 ${rtl ? "rtl" : ""} ${rig ? "rig" : ""}" id="em-b3" role="button" aria-label="Ouvrir le livre">
+      <div class="f dos3" style="background-image:url(${couv})"><b>${esc(P.titre)}</b></div>
+      <div class="f tr" style="background:${tr("90deg")}"></div>
+      <div class="f haut" style="background:${tr("0deg")}"></div>
+      <div class="f bas" style="background:${tr("0deg")}"></div>
+      <div class="f q4"><i style="background-image:url(${couv})"></i><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span></div>
+      <div class="dedans" style="background:${pap}"><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span><small>${esc(ch.nom)}</small></div>
+      <div class="lid"><div class="f c1" style="background-image:url(${couv})"><i class="em-reflet fort em-passe"></i>${P.jaq ? `<i class="em-jaqpli"></i>` : ""}</div><div class="f c1in" style="background:${rig ? "#e9e1d0" : pap}"></div></div>
+    </div><i class="em-ombre3"></i></div>
+    <div class="em-arrinfo"><b>${esc(P.titre)}</b><small>${esc(ch.nom)} · ${FORMATS[P.format].l}${EDITIONS[P.format] && P.edition ? " · " + EDITIONS[P.format].find((x) => x.k === P.edition).l : ""} · ${(PAPIERS[P.papier] || {}).l} ${P.g} g</small>
+    <div class="em-acts"><button type="button" class="em-go" data-ouvrir="1">📖 OUVRIR</button><button type="button" class="em-chip" data-vue3="face">1re</button><button type="button" class="em-chip" data-vue3="dos">Dos</button><button type="button" class="em-chip" data-vue3="q4">4e</button></div></div></div>`;
+  $("em-lnum").textContent = "Touche le livre pour l'ouvrir";
+  $("em-b3").onclick = () => ouvrir();
+}
+function ouvrir() {
+  const b = $("em-b3"); if (!b || b.classList.contains("ouvre")) return;
+  b.classList.remove("v-dos", "v-q4"); b.classList.add("ouvre");
+  setTimeout(() => { const L = $("em-lect"); if (!L.classList.contains("on") || !$("em-b3")) return; L.querySelector("[data-loupe]").hidden = false; const deux = innerWidth > innerHeight * 1.05; monte(0, deux ? 1 : 2); }, 1200);
 }
 // les pages du livre : couverture, garde, les planches (une double page sur deux pages en vis-à-vis), garde, quatrième
 function pagesDuLivre() {
@@ -591,8 +661,8 @@ function pagesDuLivre() {
   const couv = I(P.couv || ch.pl[0].src), cls = `em-lp pap-${P.papier} ${P.g < 70 ? "fin" : ""}`;
   const out = [], lab = [], num = numeros(ch);
   const img = (src, moitie, dos) => `<div class="em-pgi" style="background-image:url(${I(src)});${moitie ? `background-size:200% 100%;background-position:${moitie === "g" ? "0" : "100%"} 0` : ""}"></div>${dos ? `<div class="em-transp" style="background-image:url(${I(dos)})"></div>` : ""}<i class="em-grain"></i>${pap.reflet ? `<i class="em-reflet"></i>` : ""}`;
-  out.push({ html: `<div class="em-pgi couv" style="background-image:url(${couv})"></div>${P.fin === "brillant" ? `<i class="em-reflet fort"></i>` : P.fin === "soft" ? `<i class="em-soft"></i>` : ""}${P.couv === "rigide" ? `<i class="em-carton"></i>` : ""}${P.jaq ? `<i class="em-jaqpli"></i>` : ""}`, cls: "em-lp couvp" }); lab.push("Couverture");
-  out.push({ html: P.jaq || P.couv === "rabats" ? `<div class="em-rabat" style="background-image:url(${couv})"></div>` : "", cls: `em-lp garde ${P.couv === "rigide" ? "dure" : ""}`, acc: fond }); lab.push("");
+  out.push({ html: `<div class="em-pgi couv" style="background-image:url(${couv})"></div>${P.fin === "brillant" ? `<i class="em-reflet fort"></i>` : P.fin === "soft" ? `<i class="em-soft"></i>` : ""}${P.reliure === "rigide" ? `<i class="em-carton"></i>` : ""}${P.jaq ? `<i class="em-jaqpli"></i>` : ""}`, cls: "em-lp couvp" }); lab.push("Couverture");
+  out.push({ html: P.jaq || P.reliure === "rabats" ? `<div class="em-rabat" style="background-image:url(${couv})"></div>` : "", cls: `em-lp garde ${P.reliure === "rigide" ? "dure" : ""}`, acc: fond }); lab.push("");
   ch.pl.forEach((p, k) => {
     if (p.double) { if (out.length % 2 === 0) { out.push({ html: `<i class="em-grain"></i>`, cls }); lab.push(""); } const premier = rtl ? "d" : "g"; out.push({ html: img(p.src, premier), cls }); out.push({ html: img(p.src, premier === "d" ? "g" : "d"), cls }); lab.push(String(num[k]), String(num[k] + 1)); return; }
     out.push({ html: "", cls, src: p.src }); lab.push(String(num[k]));
@@ -600,8 +670,8 @@ function pagesDuLivre() {
   // la transparence d'un papier fin : on devine, à l'envers, la page imprimée au dos de la feuille
   out.forEach((pg, i) => { if (pg.src) { const dos = P.g < 70 ? out[i % 2 === 0 ? i + 1 : i - 1] : null; pg.html = img(pg.src, null, dos && dos.src); } });
   if (out.length % 2 === 1) { out.push({ html: `<i class="em-grain"></i>`, cls }); lab.push(""); }
-  out.push({ html: `<div class="em-fin4"><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span><small>${esc(ch.nom)} · ${FORMATS[P.format].l}${P.edition && EDITIONS[P.format] ? " · " + EDITIONS[P.format].find((x) => x.k === P.edition).l : ""}</small></div>`, cls: `em-lp garde ${P.couv === "rigide" ? "dure" : ""}`, acc: fond }); lab.push("");
-  out.push({ html: `<div class="em-pgi couv dos4" style="background-image:url(${couv})"></div><div class="em-q4"><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span><i class="em-ean"></i></div>${P.couv === "rigide" ? `<i class="em-carton"></i>` : ""}`, cls: "em-lp couvp" }); lab.push("Quatrième");
+  out.push({ html: `<div class="em-fin4"><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span><small>${esc(ch.nom)} · ${FORMATS[P.format].l}${P.edition && EDITIONS[P.format] ? " · " + EDITIONS[P.format].find((x) => x.k === P.edition).l : ""}</small></div>`, cls: `em-lp garde ${P.reliure === "rigide" ? "dure" : ""}`, acc: fond }); lab.push("");
+  out.push({ html: `<div class="em-pgi couv dos4" style="background-image:url(${couv})"></div><div class="em-q4"><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span><i class="em-ean"></i></div>${P.reliure === "rigide" ? `<i class="em-carton"></i>` : ""}`, cls: "em-lp couvp" }); lab.push("Quatrième");
   out.forEach((pg) => { pg.acc = pg.acc || fond; });
   return { out, lab };
 }
@@ -615,7 +685,7 @@ function monte(depart, brut) {
   if (brut != null) pi = brut;
   livre && livre.detruire && livre.detruire();
   z.style.setProperty("--paper", (PAPIERS[P.papier] || PAPIERS.offset).c);
-  livre = window.Livre(z, out.map((p) => ({ html: p.html, cls: p.cls, acc: p.acc })), { pw: Math.round(pw), ph: Math.round(ph), deux, rigide: P.couv === "rigide", rtl: fm().sens === "rtl", depart: pi });
+  livre = window.Livre(z, out.map((p) => ({ html: p.html, cls: p.cls, acc: p.acc })), { pw: Math.round(pw), ph: Math.round(ph), deux, rigide: P.reliure === "rigide", rtl: fm().sens === "rtl", depart: pi });
   livre.onchange = (info) => { if (!$("em-lnum")) return; const a = labels[info.a - 1], b = info.b ? labels[info.b - 1] : ""; const fin0 = info.a >= info.N - 1; $("em-lnum").innerHTML = fin0 ? `<span>Fin ${wt() ? "de l'épisode" : "du chapitre"}</span>${P.chap + 1 < P.chaps.length && P.chaps[P.chap + 1].pl.length ? ` <button type="button" class="em-lien" data-lsuiv="1">${mot().Ch} suivant ›</button>` : ""}` : [a, b].some((x) => /^\d/.test(x || "")) ? `Page ${[a, b].filter((x) => /^\d/.test(x || "")).join(" – ")} / ${numeros(ch).length ? numeros(ch)[numeros(ch).length - 1] + (ch.pl[ch.pl.length - 1].double ? 1 : 0) : 0}` : info.a === 1 ? "Couverture · touche ou fais glisser pour l'ouvrir" : ""; z._info = info; };
 }
 function loupe() {
@@ -667,6 +737,7 @@ function action(b) {
   if (d.annule) { deplace = -1; return planches(); }
   if (d.pl) { const i = +d.pl; if (deplace >= 0) { const [p] = ch.pl.splice(deplace, 1); ch.pl.splice(i, 0, p); deplace = -1; planches(); return toast("Page déplacée."); } return fichePlanche(i); }
   if (d.lire) return lecteur(0);
+  if (d.couvch) return choixCouv();
 }
 $("em-proj").addEventListener("click", (e) => { const b = e.target.closest("button,[data-case]"); if (b) action(b); });
 $("em-proj").addEventListener("focusin", (e) => { if (e.target.dataset.li != null) focusL = +e.target.dataset.li; });
@@ -682,6 +753,8 @@ $("em-proj").addEventListener("dragend", () => { tire = -1; });
 $("em-feuil").addEventListener("click", (e) => {
   const F = $("em-feuil"); if (e.target === F || e.target.closest("[data-ferme]")) { fermeFeuil(); if (ecran === "proj") projet(); return; }
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset, ch = P.chaps[P.chap], i = F._pl;
+  if (d.couvpl) { P.couv = ch.pl[+d.couvpl].src; F.classList.remove("on"); planches(); return toast("C'est ta couverture."); }
+  if (d.couvimp) return choisir("image/*", false, async (fs) => { const [p0] = await fichiersEnPages(fs); if (p0) { P.couv = p0.src; F.classList.remove("on"); planches(); toast("Couverture importée."); } });
   if (d.confirme) return F._ok && F._ok();
   if (d.import) return action(b);
   if (d.ajout && !d.gab) { P.outils.push(d.ajout); tab = d.ajout; fermeFeuil(); return projet(); }
@@ -691,7 +764,7 @@ $("em-feuil").addEventListener("click", (e) => {
   if (d.redition) { appliqueEd(P, EDITIONS[P.format].find((x) => x.k === d.redition)); return reglages(); }
   if (d.rpapier) { P.papier = d.rpapier; return reglages(); }
   if (d.rg) { P.g = +d.rg; return reglages(); }
-  if (d.rcouv) { P.couv = d.rcouv; return reglages(); }
+  if (d.rcouv) { P.reliure = d.rcouv; return reglages(); }
   if (d.rjaq) { P.jaq = P.jaq ? 0 : 1; return reglages(); }
   if (d.rfin) { P.fin = d.rfin; return reglages(); }
   if (d.gab) { if (d.gnouv) { P.sb.splice(P.sb.length ? sbi + 1 : 0, 0, { tpl: d.gab, notes: {}, trait: "" }); sbi = P.sb.length === 1 ? 0 : sbi + 1; } else { P.sb[sbi].tpl = d.gab; P.sb[sbi].notes = {}; } fermeFeuil(); return storyboard(); }
@@ -716,9 +789,9 @@ $("em-feuil").addEventListener("input", (e) => {
   if (t.dataset.reg) { P[t.dataset.reg] = t.value; if (t.dataset.reg === "titre") $("em-nom").textContent = t.value || "Sans titre"; }
   if (t.dataset.chnom) P.chaps[P.chap].nom = t.value;
 });
-$("em-lect").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.lferme) return fermeLecteur(); if (b.dataset.lp) return tourne(+b.dataset.lp); if (b.dataset.loupe) return loupe(); if (b.dataset.zferme) return b.closest(".em-zoomv").remove(); if (b.dataset.lsuiv) { P.chap++; return lecteur(0); } });
+$("em-lect").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.lferme) return fermeLecteur(); if (b.dataset.lp) return tourne(+b.dataset.lp); if (b.dataset.loupe) return loupe(); if (b.dataset.ouvrir) return ouvrir(); if (b.dataset.vue3) { const b3 = $("em-b3"); b3.classList.remove("v-dos", "v-q4"); if (b.dataset.vue3 !== "face") b3.classList.add("v-" + b.dataset.vue3); return; } if (b.dataset.zferme) return b.closest(".em-zoomv").remove(); if (b.dataset.lsuiv) { P.chap++; return lecteur(0); } });
 addEventListener("keydown", (e) => { if (!root.classList.contains("on") || !$("em-lect").classList.contains("on") || wt()) return; const rtl = fm().sens === "rtl"; if (e.key === "ArrowLeft") tourne(rtl ? 1 : -1); if (e.key === "ArrowRight") tourne(rtl ? -1 : 1); if (e.key === "Escape") { const zv = $("em-lect").querySelector(".em-zoomv"); return zv ? zv.remove() : fermeLecteur(); } });
-let rt = 0; addEventListener("resize", () => { if (!root.classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(() => { if ($("em-lect").classList.contains("on") && !wt() && !$("em-lect").querySelector(".em-zoomv")) { const z = $("em-livrez"), i0 = z && z._info ? (z._info.b || z._info.a) - 1 : 0; monte(0, Math.max(0, i0)); } else if (ecran === "proj" && tab === "sb") storyboard(); }, 250); });
+let rt = 0; addEventListener("resize", () => { if (!root.classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(() => { if ($("em-lect").classList.contains("on") && !wt() && !$("em-lect").querySelector(".em-zoomv") && !$("em-b3")) { const z = $("em-livrez"), i0 = z && z._info ? (z._info.b || z._info.a) - 1 : 0; monte(0, Math.max(0, i0)); } else if (ecran === "proj" && tab === "sb") storyboard(); }, 250); });
 (window.PROTO = window.PROTO || {}).p10 = { open() { root.classList.add("on"); montre("liste"); }, close() { root.classList.remove("on"); fermeLecteur(); } };
 })();
 </script>
