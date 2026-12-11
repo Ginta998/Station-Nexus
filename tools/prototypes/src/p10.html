@@ -375,7 +375,7 @@
 .em-livap.rig .cv{border-radius:2px 4px 4px 2px;box-shadow:inset 5px 0 0 rgba(0,0,0,.35),inset 6px 0 0 rgba(255,255,255,.2),0 0 0 3px #2b2622,0 24px 30px -10px rgba(0,0,0,.8)}
 .em-livap.rig .tr{top:5px;bottom:5px}
 .em-livap.rab .cv::after{content:"";position:absolute;right:0;top:0;bottom:0;width:18%;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.05));border-left:1px solid rgba(255,255,255,.25)}
-.em-livap .jq{position:absolute;left:0;right:0;bottom:7%;height:22%;background:rgba(200,50,60,.85);mix-blend-mode:multiply}
+.em-livap .jq{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(255,255,255,.18) 3%,transparent 7%),linear-gradient(115deg,rgba(255,255,255,.14),transparent 35%);pointer-events:none}
 .em-livap .sh{position:absolute;inset:0;pointer-events:none}
 .em-livap.fin-brillant .sh{background:linear-gradient(118deg,transparent 25%,rgba(255,255,255,.4) 40%,transparent 52%);animation:kiRefletE 5s ease-in-out infinite alternate;background-size:220% 100%}
 @keyframes kiRefletE{from{background-position:100% 0}to{background-position:0 0}}
@@ -487,6 +487,52 @@
 .em-cv.f-bd .fc .edi{position:absolute;left:6%;top:4%;font:700 clamp(6px,1.2vw,9px) "JetBrains Mono",monospace;font-style:normal;letter-spacing:.18em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .em-cv.f-webtoon .fc{border-radius:12px;box-shadow:0 0 0 4px #0c0c0e,0 0 0 5px #444,0 14px 18px -8px rgba(0,0,0,.8);background-position:top}
 .em-cv.xs .dos b,.em-cv.xs .dos u,.em-cv.xs .fc .edi{display:none}.em-cv.xs .fc .vol{font-size:9px}
+/* ---- la création, comme le Manuscrit : peu de mots, l'objet en grand, des gestes doux ---- */
+.em-corps:has(.em-w0),.em-corps:has(.em-wl),.em-corps:has(.em-w2){display:flex;flex-direction:column}
+.em-w0,.em-w2{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px max(16px,env(safe-area-inset-left,0px)) 20px}
+.em-w0 .em-q,.em-w2 .em-q{text-align:center;margin-bottom:22px;animation:emMonteF .5s both}
+.em-wf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:720px;margin:0 auto;width:100%}
+.em-wfc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 6px 14px;background:none;border:0;color:#f1ebe0;cursor:pointer;animation:emMonteF .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.em-wfc .o{height:clamp(130px,30vw,230px);display:grid;place-items:end center;margin-bottom:8px}
+.em-wfc b{font:600 clamp(14px,3.6vw,18px) "Lexend",sans-serif}.em-wfc small{font-size:12px;color:rgba(241,235,224,.55);text-align:center}
+.em-wfc:hover .em-cv .bk{transform:rotateY(8deg) translateY(-6px)}
+.em-wfc.on b{color:var(--acc)}
+.em-cv.w0{height:100%}
+.em-cv.xl{height:min(30vh,250px)}
+.em-cv.ch{height:var(--hh,64px)}
+.em-cv.ch .dos b,.em-cv.ch .dos u,.em-cv.ch .fc .edi{display:none}.em-cv.ch .fc .vol{font-size:9px}
+.em-wl{flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;overflow-y:auto;padding:4px 0 10px}
+.em-wst{position:relative;width:100%;display:grid;place-items:center;padding:18px 0 14px;background:radial-gradient(60% 70% at 50% 60%,rgba(200,50,60,.16),transparent 70%)}
+.em-wst.arrive{animation:emArrive .7s cubic-bezier(.2,.8,.2,1) both}
+.em-wbk{display:block;perspective:1100px}
+.em-wbk .em-cv .bk{animation:emTourne 7s ease-in-out infinite alternate}
+.em-wbk.pop .em-cv .bk{animation:emPop .5s cubic-bezier(.2,.8,.2,1),emTourne 7s ease-in-out .5s infinite alternate}
+@keyframes emTourne{from{transform:rotateY(30deg) translateX(7%)}to{transform:rotateY(12deg) translateX(3%)}}
+@keyframes emPop{0%{transform:rotateY(22deg) scale(.94)}60%{transform:rotateY(22deg) scale(1.04)}100%{transform:rotateY(22deg) scale(1)}}
+@keyframes emArrive{from{opacity:0;transform:translateY(26px) scale(.96)}}
+.em-wpg{display:block;height:min(30vh,250px);animation:emArrive .45s both}.em-wpg .em-pages{height:100%}
+.em-wseg{display:flex;gap:2px;margin:2px 0 8px;background:rgba(241,235,224,.06)}
+.em-wseg button{min-height:36px;padding:0 16px;background:none;border:0;color:rgba(241,235,224,.6);font:600 12.5px "Lexend",sans-serif;cursor:pointer}.em-wseg button.on{background:#f1ebe0;color:#0f0e0d}
+.em-wti{width:min(560px,calc(100% - 32px));margin:6px 0 0;padding:6px 0;background:none;border:0;box-shadow:inset 0 -1px 0 rgba(241,235,224,.18);color:#f1ebe0;font:600 clamp(22px,6vw,30px)/1.15 "Cormorant Garamond",serif;text-align:center;outline:none}
+.em-wti:focus{box-shadow:inset 0 -2px 0 var(--acc)}
+.em-wau{width:min(360px,calc(100% - 32px));margin:4px 0 0;padding:6px 0;background:none;border:0;color:rgba(241,235,224,.75);font:italic 500 16px "Cormorant Garamond",serif;text-align:center;outline:none}
+.em-wdit{margin:10px 16px 6px;text-align:center;font:500 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,235,224,.55)}.em-wdit b{color:var(--acc);font-weight:600}
+.em-wtabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;width:100%;justify-content:center;padding:0 10px}
+.em-wtabs button{flex:0 0 auto;min-height:40px;padding:0 12px;background:none;border:0;box-shadow:inset 0 -2px 0 transparent;color:rgba(241,235,224,.55);font:600 13px "Lexend",sans-serif;cursor:pointer;transition:color .2s,box-shadow .2s}
+.em-wtabs button.on{color:#fff;box-shadow:inset 0 -2px 0 var(--acc)}
+.em-wl .em-astrip{width:100%;justify-content:safe center;padding-top:10px;animation:emArrive .4s both}
+.em-wl .em-atc{animation:emArrive .45s cubic-bezier(.2,.8,.2,1) both}
+.em-wl .em-atc:nth-child(2){animation-delay:40ms}.em-wl .em-atc:nth-child(3){animation-delay:80ms}.em-wl .em-atc:nth-child(4){animation-delay:120ms}.em-wl .em-atc:nth-child(5){animation-delay:160ms}
+.em-cvimg{display:grid;place-items:center;width:46px;height:62px;background:rgba(241,235,224,.07) center/cover;color:var(--acc);font-size:20px;font-style:normal}
+.em-w2 .em-dep{animation:emMonteF .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d);background:none!important}
+.em-w2 .em-dep.on{background:rgba(200,50,60,.12)!important;box-shadow:inset 0 -2px 0 var(--acc)}
+.em-wvide{align-self:center;margin-top:18px;padding:10px 14px;background:none;border:0;color:rgba(241,235,224,.6);font:600 13px "Lexend",sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.em-go[disabled]{opacity:.35}
+@media (max-width:560px){.em-wf{gap:4px}.em-wfc{padding:10px 2px}}
+.em-wl>*{flex-shrink:0}
+.em-wst{padding:12px 0 10px}
+.em-alivre{display:flex;align-items:flex-end;justify-content:center;gap:28px;flex-wrap:wrap}.em-alivre .em-wpg{height:min(22vh,190px)}
+@media (max-width:560px){.em-alivre .em-wpg{display:none}}
 </style>
 
 <div class="em-top"><button type="button" class="em-b" id="em-ret">‹ PROTOTYPES</button><span class="em-t">P10 · EMAKI<button type="button" id="em-nom" aria-label="Réglages de l'emaki">Mes emaki</button></span></div>
@@ -611,25 +657,34 @@ function objDepart(k) {
   if (k === "script") return `<span class="em-oscr"><b>${W.format === "webtoon" ? "ÉCRAN 1" : "PLANCHE 1"}</b><i>CASE 1</i><u>Un dojo sur un toit, au crépuscule.</u><i>KAI</i><u>Encore une fois.</u><i>CASE 2</i><u>Gros plan sur le sabre.</u><em>SFX : SHIIN</em></span>`;
   return `<span class="em-osb">${["sb-c22", "sb-c11", "sb-c05", "sb-c14"].map((x) => `<i style="background-image:url(${I(x + ".webp")})"></i>`).join("")}</span>`;
 }
-const ETAPES = ["La forme", "Le départ", "Le titre"];
-function wiz() {
-  const e = W.etape, F = FORMATS[W.format];
-  $("em-steps").innerHTML = ETAPES.map((t, k) => `<button type="button" data-go="${k}" class="${k === e ? "on" : k < e ? "fait" : ""}" ${k > e ? "disabled" : ""}>${t}</button>`).join("");
+// la création, comme le Manuscrit : ce que tu crées, puis le livre (l'objet), puis l'intérieur
+const ETAPES = () => ["Ta création", W.format === "webtoon" ? "L'écran" : "Le livre", "L'intérieur"];
+const NOMS_F = { manga: ["Un manga", "Se lit de droite à gauche"], bd: ["Une BD", "Un album, de gauche à droite"], comics: ["Un comics", "Le format américain"], webtoon: ["Un webtoon", "Se lit de haut en bas"] };
+function brouillon(f) {
+  const w = f === "webtoon", D = { titre: "", auteur: W.auteur || "", format: f, taille: FORMATS[f].tailles[0][0], feuille: f === "manga" ? "manga" : "blanc", outils: [], script: [], sb: [], edition: "", papier: "offset", g: 90, reliure: "souple", jaq: 0, fin: "brillant", chaps: [{ nom: w ? "Épisode 1" : "Chapitre 1", etat: "En cours", pl: [] }], chap: 0, couv: "", tome: 1, dos: DOS[MES.length % DOS.length] };
+  if (EDITIONS[f]) appliqueEd(D, EDITIONS[f][0]); return D;
+}
+function wiz(anim) {
+  const e = W.etape, D = W.D;
+  $("em-steps").innerHTML = ETAPES().map((t, k) => `<button type="button" data-go="${k}" class="${k === e ? "on" : k < e ? "fait" : ""}" ${k > e ? "disabled" : ""}>${t}</button>`).join("");
   let h = "";
-  if (e === 0) h = `<p class="em-q">Tu crées…</p><div class="em-formes">${Object.entries(FORMATS).map(([k, f]) => `<button type="button" class="em-forme f-${k} ${W.format === k ? "on" : ""}" data-fmt="${k}"><span class="em-tome f-${k} ${k === "bd" ? "rigide" : ""}"><span class="c" style="background-image:url(${I(COUV_F[k])})"></span></span><b>${k === "manga" ? "Un manga" : k === "bd" ? "Une BD" : k === "comics" ? "Un comics" : "Un webtoon"}</b><small>${f.s}</small></button>`).join("")}</div>
-    <p class="em-petit centre">${W.format === "webtoon" ? "Il se lit de haut en bas, bande après bande." : "Le papier, la couverture et l'édition se choisissent ensuite, dans « Le livre »."}</p>`;
-  if (e === 1) h = `<p class="em-q">Tu commences par…</p><div class="em-departs">${[["pl", W.format === "webtoon" ? "Mes bandes" : "Mes planches", "Elles sont dessinées : je les dépose"], ["script", "Le script", "J'écris, ou j'importe le mien"], ["sb", "Le storyboard", "Je prépare mes pages"]].map(([k, l, d]) => `<button type="button" class="em-dep ${W.quoi === k ? "on" : ""}" data-quoi="${k}"><span class="o">${objDepart(k)}</span><b>${l}</b><small>${d}</small></button>`).join("")}</div><p class="em-petit centre">Le reste s'ajoute plus tard, dans la même œuvre.</p>`;
-  if (e === 2) h = `<p class="em-q">Son titre</p><div class="em-titrew"><span class="em-tome f-${W.format} ${W.format === "bd" ? "rigide" : ""} grand"><span class="c vide"><em id="em-tprev">${esc(W.titre) || "TITRE"}</em><small id="em-aprev">${esc(W.auteur)}</small></span></span><div><input class="em-in" id="em-titre" maxlength="60" value="${esc(W.titre)}" placeholder="Le titre" autocomplete="off"><input class="em-in" id="em-auteur" maxlength="60" value="${esc(W.auteur)}" placeholder="Ton nom d'artiste" autocomplete="off" style="margin-top:8px"><p class="em-petit">La couverture se pose ensuite : une image à toi, ou ta première page.</p></div></div>`;
+  if (e === 0) h = `<div class="em-w0"><p class="em-q">Qu'est-ce que tu crées ?</p><div class="em-wf">${["manga", "bd", "webtoon"].map((k, i) => `<button type="button" class="em-wfc ${W.format === k ? "on" : ""}" data-fmt="${k}" style="--d:${i * 90}ms"><span class="o">${couv({ format: k, titre: NOMS_F[k][0], auteur: "", couv: COUV_F[k], tome: 1, dos: DOS[i], reliure: k === "bd" ? "rigide" : "souple", chaps: [{ pl: [] }] }, "w0")}</span><b>${NOMS_F[k][0]}</b><small>${NOMS_F[k][1]}</small></button>`).join("")}</div></div>`;
+  if (e === 1) { const on = W.on || (EDITIONS[D.format] ? "ed" : "fmt"), ed = EDITIONS[D.format] && EDITIONS[D.format].find((x) => x.k === D.edition);
+    h = `<div class="em-wl"><div class="em-wst ${anim ? "arrive" : ""}">${W.vue === "pages" && D.format !== "webtoon" ? `<span class="em-wpg">${livreApercu({}, D).split("</span>\n").pop()}</span>` : `<span class="em-wbk">${couv({ ...D, titre: D.titre || NOMS_F[D.format][0].replace(/^Une? /, "Ton ").replace("Ton BD", "Ta BD") }, "xl")}</span>`}</div>
+      ${D.format !== "webtoon" ? `<div class="em-wseg"><button type="button" class="${W.vue !== "pages" ? "on" : ""}" data-wvue="livre">Le livre</button><button type="button" class="${W.vue === "pages" ? "on" : ""}" data-wvue="pages">Les pages</button></div>` : ""}
+      <input class="em-wti" id="em-titre" maxlength="60" value="${esc(D.titre)}" placeholder="Le titre" autocomplete="off"><input class="em-wau" id="em-auteur" maxlength="60" value="${esc(D.auteur)}" placeholder="Ton nom d'artiste" autocomplete="off">
+      ${D.format === "webtoon" ? `<p class="em-wdit">La largeur de tes bandes.</p><div class="em-astrip">${stripLivre(D, "fmt")}</div>` : `<p class="em-wdit">${ed ? `<b>${ed.l}</b> · ` : ""}${(PAPIERS[D.papier] || {}).l} ${D.g} g · ${COUVS[D.reliure].toLowerCase()}${D.jaq ? ", jaquette" : ""}</p>
+      <div class="em-wtabs">${ONGLETS_W(D).map(([k, l]) => `<button type="button" class="${on === k ? "on" : ""}" data-wong="${k}">${l}</button>`).join("")}</div><div class="em-astrip" key="${on}">${stripLivre(D, on)}</div>`}</div>`; }
+  if (e === 2) { const n = D.chaps[0].pl.length, M0 = D.format === "webtoon" ? "bandes" : "planches";
+    h = `<div class="em-w2"><p class="em-q">Et dedans ?</p><div class="em-departs">${[["pl", n ? `${n} ${M0} prêtes` : `Mes ${M0}`, n ? "Touche pour en ajouter" : "PDF, images ou ZIP : je les dépose"], ["script", "Le script", "J'écris, ou j'importe le mien"], ["sb", "Le storyboard", "Je prépare mes pages"]].map(([k, l, d0], i) => `<button type="button" class="em-dep ${W.quoi === k ? "on" : ""}" data-quoi="${k}" style="--d:${i * 80}ms"><span class="o">${k === "pl" && n ? `<span class="em-opl">${D.chaps[0].pl.slice(0, 3).map((p, j) => `<i style="background-image:url(${I(p.src)});--r:${[-9, 0, 8][j]}deg;--x:${[-26, 0, 26][j]}px"></i>`).join("")}</span>` : objDepart(k)}</span><b>${l}</b><small>${d0}</small></button>`).join("")}</div><button type="button" class="em-wvide" data-quoi="vide">Je commence vide</button></div>`; }
   $("em-corps").innerHTML = h;
-  $("em-pied").innerHTML = `<button type="button" class="em-go creux" data-rec="1">${e ? "RETOUR" : "ANNULER"}</button><button type="button" class="em-go" data-av="1">${e === 2 ? "CRÉER" : "SUIVANT"}</button>`;
-  if (e === 2) setTimeout(() => $("em-titre") && !W.titre && $("em-titre").focus(), 60);
+  $("em-pied").innerHTML = `<button type="button" class="em-go creux" data-rec="1">${e ? "RETOUR" : "ANNULER"}</button><button type="button" class="em-go" data-av="1" ${e === 0 && !W.format ? "disabled" : ""}>${e === 2 ? "CRÉER" : "SUIVANT"}</button>`;
 }
 function creer() {
-  const w = W.format === "webtoon";
-  P = { titre: W.titre.trim() || "Sans titre", auteur: W.auteur.trim(), format: W.format, taille: W.taille, feuille: W.format === "manga" ? "manga" : "blanc", outils: [W.quoi], script: [], sb: [], edition: "", papier: "offset", g: 90, reliure: "souple", jaq: 0, fin: "brillant", chaps: [{ nom: w ? "Épisode 1" : "Chapitre 1", etat: "En cours", pl: [] }], chap: 0, couv: "" };
-  const e0 = EDITIONS[W.format] && EDITIONS[W.format].find((x) => x.k === W.edition); if (e0) appliqueEd(P, e0); MES.unshift(P); tab = W.quoi; sbi = 0; montre("proj");
+  const D = W.D; D.titre = D.titre.trim() || "Sans titre"; D.auteur = D.auteur.trim(); D.outils = W.quoi && W.quoi !== "vide" ? [W.quoi] : ["pl"]; if (D.chaps[0].pl.length && !D.outils.includes("pl")) D.outils.push("pl");
+  if (!D.couv && D.chaps[0].pl[0]) D.couv = D.chaps[0].pl[0].src;
+  P = D; MES.unshift(P); tab = P.chaps[0].pl.length ? "pl" : P.outils[0]; sbi = 0; montre("proj");
 }
-
 // ===================== le projet : le dock ne montre que ce que tu utilises =====================
 const ORDRE = ["script", "sb", "pl"];
 function projet() {
@@ -946,14 +1001,21 @@ $("em-listec").addEventListener("click", (e) => {
   if (e.target.closest(".em-res") && !e.target.closest("button")) { FICHE = -1; }
   const sl = e.target.closest("[data-sel]"); if (sl) { const i = +sl.dataset.sel; if (i === SEL && pagesDe(MES[i])) { P = MES[i]; return lecteurDepuis("liste"); } SEL = i; return liste(); }
   const lr = e.target.closest("[data-lirel]"); if (lr) { P = MES[+lr.dataset.lirel]; return lecteurDepuis("liste"); }
-  if (e.target.closest("[data-nouv]")) { W = { etape: 0, quoi: "pl", format: "manga", taille: "b6", edition: "tanko", titre: "", auteur: "" }; return montre("wiz"); }
+  if (e.target.closest("[data-nouv]")) { W = { etape: 0, quoi: "pl", format: "", D: null, vue: "livre", on: null, auteur: "" }; return montre("wiz"); }
   const o = e.target.closest("[data-ouv]"); if (o) { P = MES[+o.dataset.ouv]; tab = P.chaps.some((c) => c.pl.length) ? "pl" : P.outils[0]; sbi = 0; montre("proj"); }
 });
-$("em-wiz").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.go) W.etape = +b.dataset.go; else if (b.dataset.fmt) { W.format = b.dataset.fmt; W.taille = FORMATS[W.format].tailles[0][0]; W.edition = EDITIONS[W.format] ? EDITIONS[W.format][0].k : ""; } else if (b.dataset.edition) W.edition = b.dataset.edition; else if (b.dataset.taille) W.taille = b.dataset.taille; else if (b.dataset.quoi) W.quoi = b.dataset.quoi;
-  else if (b.dataset.rec) { if (!W.etape) return montre("liste"); W.etape--; } else if (b.dataset.av) { if (W.etape < 2) W.etape++; else return creer(); } else return; wiz(); });
-$("em-wiz").addEventListener("input", (e) => { if (e.target.id === "em-titre") { W.titre = e.target.value; $("em-tprev").textContent = W.titre || "TITRE"; } if (e.target.id === "em-auteur") { W.auteur = e.target.value; $("em-aprev").textContent = W.auteur; } });
-$("em-wiz").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") creer(); });
+$("em-wiz").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset; let anim = false;
+  if (d.go) W.etape = +d.go;
+  else if (d.fmt) { if (W.format !== d.fmt || !W.D) { W.format = d.fmt; W.D = brouillon(d.fmt); W.on = null; } W.etape = 1; anim = true; }
+  else if (d.wong) W.on = d.wong; else if (d.wvue) W.vue = d.wvue;
+  else if (d.acimg) return choisir("image/*", false, (f) => { W.D.couv = URL.createObjectURL(f[0]); wiz(); });
+  else if (W.D && appliqueChoix(W.D, d)) { setTimeout(() => { const k = $("em-corps").querySelector(".em-wbk"); if (k) { k.classList.remove("pop"); void k.offsetWidth; k.classList.add("pop"); } }, 0); }
+  else if (d.quoi) { W.quoi = d.quoi; if (d.quoi === "pl") return choisir("image/*,application/pdf,.zip,.cbz,application/zip", true, async (fs) => { toast("Lecture des fichiers…"); const out = await fichiersEnPages(fs); out.forEach((p) => { if (W.D.format !== "webtoon" && p.w / p.h > 1.1) p.double = true; W.D.chaps[0].pl.push(p); }); if (out.length) toast(`${out.length} page${out.length > 1 ? "s" : ""} prête${out.length > 1 ? "s" : ""}.`); wiz(); }); if (d.quoi === "vide") return creer(); }
+  else if (d.rec) { if (!W.etape) return montre("liste"); W.etape--; }
+  else if (d.av) { if (W.etape === 0 && !W.D) return; if (W.etape < 2) { W.etape++; anim = true; } else return creer(); } else return;
+  wiz(anim); });
+$("em-wiz").addEventListener("input", (e) => { if (!W.D) return; if (e.target.id === "em-titre") { W.D.titre = e.target.value; const t = $("em-corps").querySelector(".em-wbk .fc>b"); if (t) t.textContent = W.D.titre || "Ton titre"; } if (e.target.id === "em-auteur") W.D.auteur = e.target.value; });
+$("em-wiz").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur(); });
 // un fichier à choisir, pour le script ou le storyboard
 function choisir(accept, multi, fn) { const f = document.createElement("input"); f.type = "file"; f.accept = accept; f.multiple = multi; f.onchange = () => f.files.length && fn([...f.files]); f.click(); }
 async function importerSB(files) { fermeFeuil(); toast("Lecture des fichiers…"); const out = await fichiersEnPages(files); if (!out.length) return; const at = P.sb.length ? sbi + 1 : 0; P.sb.splice(at, 0, ...out.map((p) => ({ img: p.src }))); sbi = at; dessin = false; storyboard(); toast(`${pluriel(out.length, "page")} de storyboard importée${out.length > 1 ? "s" : ""}.`); }
@@ -1150,33 +1212,44 @@ function atelierLivre() {
   ATB = { avant: JSON.stringify({ edition: P.edition, taille: P.taille, papier: P.papier, g: P.g, reliure: P.reliure, jaq: P.jaq, fin: P.fin }), on: EDITIONS[P.format] ? "ed" : "pap" };
   $("em-atl").classList.add("on"); atlRendu(true);
 }
-function livreApercu(o = {}) {
-  const pap = PAPIERS[o.papier || P.papier] || PAPIERS.offset, g = o.g || P.g, rig = (o.reliure || P.reliure) === "rigide", rab = (o.reliure || P.reliure) === "rabats", jaq = o.jaq ?? P.jaq, fin = o.fin || P.fin;
-  const r = (FORMATS[P.format].tailles.find((t) => t[0] === (o.taille || P.taille)) || FORMATS[P.format].tailles[0])[2], pg = P.chaps.reduce((a, c) => a + c.pl.length, 0) || 24;
-  const ep = Math.max(6, Math.min(26, Math.round(pg * g / 220))), pl = (P.chaps[0].pl[1] || P.chaps[0].pl[0] || {}).src, cov = P.couv || (P.chaps[0].pl[0] || {}).src || "";
+function livreApercu(o = {}, T = P) {
+  const pap = PAPIERS[o.papier || T.papier] || PAPIERS.offset, g = o.g || T.g, rig = (o.reliure || T.reliure) === "rigide", rab = (o.reliure || T.reliure) === "rabats", jaq = o.jaq ?? T.jaq, fin = o.fin || T.fin;
+  const r = (FORMATS[T.format].tailles.find((t) => t[0] === (o.taille || T.taille)) || FORMATS[T.format].tailles[0])[2], pg = T.chaps.reduce((a, c) => a + c.pl.length, 0) || 24;
+  const ep = Math.max(6, Math.min(26, Math.round(pg * g / 220))), pl = (T.chaps[0].pl[1] || T.chaps[0].pl[0] || {}).src, cov = T.couv || (T.chaps[0].pl[0] || {}).src || "";
   return `<span class="em-livap ${rig ? "rig" : ""} ${rab ? "rab" : ""} fin-${fin}" style="--r:${r};--ep:${ep}px;--pap:${pap.c}"><span class="cv" style="background-image:url(${I(cov)})">${jaq ? `<i class="jq"></i>` : ""}<i class="sh"></i></span><span class="tr"></span></span>
     <span class="em-pages" style="--pap:${pap.c};--r:${r}"><i class="g" style="${pl ? `background-image:url(${I(pl)})` : ""}"></i><i class="d" style="${pl ? `--tr:url(${I(pl)});` : ""}--o:${g < 60 ? .14 : g < 75 ? .07 : 0}"><u>${pap.l} · ${g} g</u></i></span>`;
 }
+// les choix du livre en images, pour l'atelier comme pour la création
+const miniC = (o, lab, attr, act) => `<button type="button" class="em-atc ${act ? "on" : ""}" ${attr}><span class="v">${o}</span><span>${lab}</span></button>`;
+function stripLivre(T, on) {
+  const cv = T.couv || (T.chaps[0].pl[0] || {}).src || COUV_F[T.format] || "";
+  if (on === "ed") return EDITIONS[T.format].map((x) => miniC(`<span style="--hh:${{ a6: 50, b6: 62, a5: 74, album: 76, us: 66 }[x.taille] || 64}px">${couv({ ...T, couv: cv, reliure: x.reliure, taille: x.taille, edition: x.k }, "ch")}</span>`, x.l.split(" · ")[0], `data-aed="${x.k}"`, T.edition === x.k)).join("");
+  if (on === "fmt") return FORMATS[T.format].tailles.map(([k, l, r]) => miniC(`<i class="em-fmtv" style="aspect-ratio:${r};height:${Math.round(40 + r * 20)}px"></i>`, l.split(" · ")[0], `data-ataille="${k}"`, T.taille === k)).join("");
+  if (on === "pap") return Object.entries(PAPIERS).map(([k, x]) => miniC(`<i class="em-papv ${x.grain ? "grain" : ""} ${k === "brillant" ? "glace" : ""}" style="--pap:${x.c}"></i>`, x.l, `data-apap="${k}"`, T.papier === k)).join("") + [55, 65, 90, 135].map((x) => miniC(`<i class="em-gv" style="--e:${Math.round(x / 12)}px;--pap:${(PAPIERS[T.papier] || {}).c || "#f4efe4"}"></i>`, `${x} g`, `data-ag="${x}"`, T.g === x)).join("");
+  if (on === "g") return [45, 55, 65, 80, 90, 115, 135, 150].map((x) => miniC(`<i class="em-gv" style="--e:${Math.round(x / 12)}px;--pap:${(PAPIERS[T.papier] || {}).c || "#f4efe4"}"></i>`, `${x} g`, `data-ag="${x}"`, T.g === x)).join("");
+  if (on === "couv") return miniC(`<i class="em-cvimg" style="${T.couv ? `background-image:url(${I(T.couv)})` : ""}">${T.couv ? "" : "⇪"}</i>`, T.couv ? "Changer l'image" : "Ton image", `data-acimg="1"`, false) + Object.entries(COUVS).map(([k, l]) => miniC(`<i class="em-cvv ${k}"></i>`, l.split(" (")[0], `data-acouv="${k}"`, T.reliure === k)).join("") + miniC(`<i class="em-cvv jaq ${T.jaq ? "on" : ""}"></i>`, T.jaq ? "Avec jaquette" : "Sans jaquette", `data-ajaq="1"`, !!T.jaq);
+  if (on === "fin") return Object.entries(FINITIONS).map(([k, l]) => miniC(`<i class="em-finv ${k}" style="background-image:url(${I(cv)})"></i>`, l.replace("Pelliculage ", ""), `data-afin="${k}"`, T.fin === k)).join("");
+  return "";
+}
+const ONGLETS_W = (T) => [...(EDITIONS[T.format] ? [["ed", "Édition"]] : []), ["fmt", "Format"], ["pap", "Papier"], ["couv", "Couverture"], ["fin", "Finition"]];
+function appliqueChoix(T, d) {
+  if (d.aed) appliqueEd(T, EDITIONS[T.format].find((x) => x.k === d.aed)); else if (d.ataille) T.taille = d.ataille; else if (d.apap) T.papier = d.apap; else if (d.ag) T.g = +d.ag; else if (d.acouv) T.reliure = d.acouv; else if (d.ajaq) T.jaq = T.jaq ? 0 : 1; else if (d.afin) T.fin = d.afin; else return false;
+  try { window.Trois && window.Trois.Son.papier(); } catch (_) {}
+  return true;
+}
 function atlRendu(arrive) {
-  const on = ATB.on, mini = (o, lab, attr, act) => `<button type="button" class="em-atc ${act ? "on" : ""}" ${attr}><span class="v">${o}</span><span>${lab}</span></button>`;
-  let strip = "";
-  if (on === "ed") strip = EDITIONS[P.format].map((x) => mini(`<span class="em-tome f-${P.format} ${x.reliure === "rigide" ? "rigide" : ""}" style="--w:44px"><span class="c" style="background-image:url(${I(P.couv || (P.chaps[0].pl[0] || {}).src || "")})"></span></span>`, x.l, `data-aed="${x.k}"`, P.edition === x.k)).join("");
-  if (on === "fmt") strip = FORMATS[P.format].tailles.map(([k, l, r]) => mini(`<i class="em-fmtv" style="aspect-ratio:${r};height:${Math.round(40 + r * 20)}px"></i>`, l.split(" · ")[0], `data-ataille="${k}"`, P.taille === k)).join("");
-  if (on === "pap") strip = Object.entries(PAPIERS).map(([k, x]) => mini(`<i class="em-papv ${x.grain ? "grain" : ""} ${k === "brillant" ? "glace" : ""}" style="--pap:${x.c}"></i>`, x.l, `data-apap="${k}"`, P.papier === k)).join("");
-  if (on === "g") strip = [45, 55, 65, 80, 90, 115, 135, 150].map((x) => mini(`<i class="em-gv" style="--e:${Math.round(x / 12)}px;--pap:${(PAPIERS[P.papier] || {}).c || "#f4efe4"}"></i>`, `${x} g`, `data-ag="${x}"`, P.g === x)).join("");
-  if (on === "couv") strip = Object.entries(COUVS).map(([k, l]) => mini(`<i class="em-cvv ${k}"></i>`, l.split(" (")[0], `data-acouv="${k}"`, P.reliure === k)).join("") + mini(`<i class="em-cvv jaq ${P.jaq ? "on" : ""}"></i>`, P.jaq ? "Avec jaquette" : "Sans jaquette", `data-ajaq="1"`, !!P.jaq);
-  if (on === "fin") strip = Object.entries(FINITIONS).map(([k, l]) => mini(`<i class="em-finv ${k}" style="background-image:url(${I(P.couv || (P.chaps[0].pl[0] || {}).src || "")})"></i>`, l.replace("Pelliculage ", ""), `data-afin="${k}"`, P.fin === k)).join("");
+  const on = ATB.on, strip = stripLivre(P, on);
   const ed = EDITIONS[P.format] && EDITIONS[P.format].find((x) => x.k === P.edition);
   $("em-atl").innerHTML = `<div class="em-atop"><button type="button" class="em-b" data-atx="1">ANNULER</button><b>Le livre</b><button type="button" class="em-go" data-atok="1">OK</button></div>
-    <div class="em-ascene"><div class="em-alivre ${arrive ? "arrive" : ""}">${livreApercu()}</div><p class="em-adit">${ed ? `<b>${ed.l}</b> · ` : ""}${(PAPIERS[P.papier] || {}).l} ${P.g} g · ${COUVS[P.reliure].toLowerCase()}${P.jaq ? ", jaquette" : ""} · ${FINITIONS[P.fin].toLowerCase()}<br><span>${{ ed: ed ? ed.d : "", fmt: "La taille de la page.", pap: (PAPIERS[P.papier] || {}).d || "", g: P.g < 70 ? "Papier fin : on devine la page suivante par transparence." : P.g > 110 ? "Épais et rigide : pour les albums." : "Le grammage courant.", couv: P.reliure === "rigide" ? "Cartonnée : la couverture tient debout, comme un album." : "Souple : elle se plie, comme un tankōbon.", fin: "Le pelliculage protège la couverture et change son toucher." }[on]}</span></p></div>
+    <div class="em-ascene"><div class="em-alivre ${arrive ? "arrive" : ""}"><span class="em-wbk">${couv(P, "xl")}</span><span class="em-wpg">${livreApercu().split("</span>\n").pop()}</span></div><p class="em-adit">${ed ? `<b>${ed.l}</b> · ` : ""}${(PAPIERS[P.papier] || {}).l} ${P.g} g · ${COUVS[P.reliure].toLowerCase()}${P.jaq ? ", jaquette" : ""} · ${FINITIONS[P.fin].toLowerCase()}<br><span>${{ ed: ed ? ed.d : "", fmt: "La taille de la page.", pap: (PAPIERS[P.papier] || {}).d || "", g: P.g < 70 ? "Papier fin : on devine la page suivante par transparence." : P.g > 110 ? "Épais et rigide : pour les albums." : "Le grammage courant.", couv: P.reliure === "rigide" ? "Cartonnée : la couverture tient debout, comme un album." : "Souple : elle se plie, comme un tankōbon.", fin: "Le pelliculage protège la couverture et change son toucher." }[on]}</span></p></div>
     <div class="em-abas"><div class="em-astrip">${strip}</div><div class="em-atabs">${ONGLETS_L().map(([k, l]) => `<button type="button" class="${on === k ? "on" : ""}" data-aong="${k}">${l}</button>`).join("")}</div></div>`;
 }
 $("em-atl").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || !ATB) return; const d = b.dataset;
   if (d.atx) { Object.assign(P, JSON.parse(ATB.avant)); ATB = null; return $("em-atl").classList.remove("on"); }
   if (d.atok) { ATB = null; $("em-atl").classList.remove("on"); toast("Ton livre est réglé. Il se lit avec ce papier et cette couverture."); return ecran === "proj" && projet(); }
-  if (d.aong) ATB.on = d.aong; else if (d.aed) appliqueEd(P, EDITIONS[P.format].find((x) => x.k === d.aed)); else if (d.ataille) P.taille = d.ataille; else if (d.apap) P.papier = d.apap; else if (d.ag) P.g = +d.ag; else if (d.acouv) P.reliure = d.acouv; else if (d.ajaq) P.jaq = P.jaq ? 0 : 1; else if (d.afin) P.fin = d.afin; else return;
-  try { window.Trois && window.Trois.Son.papier(); } catch (_) {}
+  if (d.acimg) return choisir("image/*", false, (f) => { P.couv = URL.createObjectURL(f[0]); atlRendu(); });
+  if (d.aong) ATB.on = d.aong; else if (!appliqueChoix(P, d)) return;
   atlRendu(); const l = $("em-atl").querySelector(".em-alivre"); if (l && !d.aong) { l.classList.add("pop"); }
 });
 (window.PROTO = window.PROTO || {}).p10 = { open() { root.classList.add("on"); montre("liste"); }, close() { root.classList.remove("on"); fermeLecteur(); } };
