@@ -278,6 +278,28 @@
 .em-drop .em-go{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px}
 .em-apercu img{max-height:34vh}
 @media (max-width:420px){.em-ins{font-size:9.5px;letter-spacing:.02em}}
+/* ---- ajuster une planche ---- */
+.em-aj{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;background:#0b0a09}
+.em-aj.on{display:flex}
+.em-ajtop{display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid rgba(255,255,255,.08)}
+.em-ajtop b{flex:1;text-align:center;font:600 15px "Lexend",sans-serif}
+.em-ajscene{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;touch-action:none;background:repeating-conic-gradient(#15130f 0 25%,#100e0c 0 50%) 0 0/22px 22px}
+.em-ajscene canvas{box-shadow:0 14px 40px rgba(0,0,0,.6);cursor:grab;touch-action:none}
+.em-ajaide{margin:0;font-size:12px;color:rgba(241,235,224,.55);text-align:center}
+.em-ajbas{display:flex;flex-direction:column;gap:10px;padding:12px max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08)}
+.em-ajmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.em-ajm{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 9px;background:rgba(255,255,255,.03);border:1px solid rgba(241,235,224,.14);color:#f1ebe0;cursor:pointer;text-align:center}
+.em-ajm.on{border-color:var(--acc);background:rgba(59,125,221,.14)}
+.em-ajm b{font:600 12.5px "Lexend",sans-serif}.em-ajm small{font-size:11px;color:rgba(241,235,224,.55)}
+.em-ajm .vis{position:relative;width:30px;height:42px;background:#f4efe4;overflow:hidden;margin-bottom:3px}
+.em-ajm .vis i{position:absolute;background:linear-gradient(135deg,#3b7ddd,#d24d3a)}
+.em-ajm .vis.remplir i{left:-30%;right:-30%;top:0;bottom:0}
+.em-ajm .vis.montrer i{left:0;right:0;top:30%;bottom:30%}
+.em-ajm .vis.etirer i{inset:0;background:linear-gradient(135deg,#3b7ddd,#d24d3a);transform:scaleY(1)}.em-ajm .vis.etirer::after{content:"↕";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px}
+.em-ajzoom{display:flex;align-items:center;gap:10px;color:rgba(241,235,224,.7);font:600 18px "Lexend",sans-serif}.em-ajzoom input{flex:1;accent-color:var(--acc)}
+.em-ajchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.em-pastille{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.em-ajuste{display:block;width:100%;margin:12px 0 4px}
 </style>
 
 <div class="em-top"><button type="button" class="em-b" id="em-ret">‹ PROTOTYPES</button><span class="em-t">P10 · EMAKI<button type="button" id="em-nom" aria-label="Réglages de l'emaki">Mes emaki</button></span></div>
@@ -286,6 +308,7 @@
 <div class="em-ecran" id="em-proj"><div class="em-zone" id="em-zone"></div><div class="em-barre" id="em-barre" hidden></div><div class="em-dock" id="em-dock"></div></div>
 <div class="em-lecteur" id="em-lect"></div>
 <div class="em-feuil" id="em-feuil"></div>
+<div class="em-aj" id="em-aj" role="dialog" aria-label="Ajuster une page"></div>
 <div class="em-toast" id="em-toast" role="status"></div>
 <script>
 (() => {
@@ -534,8 +557,8 @@ function controle(pl) {
   const r = pl.w / pl.h, cible = ratio(), out = [], forme = (x) => (x > 1.1 ? "en largeur" : x < .9 ? "en hauteur" : "presque carrée");
   if (wt()) { if (pl.w < cible * .75) out.push(["err", "Trop étroite", `Elle fait ${pl.w} pixels de large : sur un téléphone, elle sera floue. Exporte-la en ${cible} pixels de large.`]); else if (pl.w < cible) out.push(["att", "Un peu étroite", `${pl.w} pixels de large au lieu de ${cible} : elle sera un peu agrandie.`]); }
   else {
-    if (pl.double) { if (Math.abs(r / 2 - cible) / cible > .06) out.push(["att", "Double page à vérifier", "Elle n'a pas tout à fait la forme de deux pages côte à côte : des bandes vides peuvent apparaître."]); }
-    else if (Math.abs(r - cible) / cible > .05) out.push(["att", "Pas la bonne forme", `Ta page est ${forme(r)}, alors qu'une page de ${FORMATS[P.format].l.toLowerCase()} est plus haute que large. Des bandes vides apparaîtront autour.`]);
+    if (pl.double) { if (Math.abs(r / 2 - cible) / cible > .06) out.push(["att", "Double page à vérifier", "Elle n'a pas tout à fait la forme de deux pages côte à côte : touche « Ajuster » pour la recadrer."]); }
+    else if (Math.abs(r - cible) / cible > .05) out.push(["att", "Pas la bonne forme", `Ta page est ${forme(r)}, alors qu'une page de ${FORMATS[P.format].l.toLowerCase()} est plus haute que large. Des bandes vides apparaîtront autour : touche « Ajuster » pour la recadrer ou choisir la couleur des marges.`]);
     if (pl.h < 1100) out.push(["err", "Trop petite", `Elle fait ${pl.h} pixels de haut : elle sera floue quand on zoome sur les bulles. Exporte-la plus grande, au moins 1 600 pixels de haut.`]); else if (pl.h < 1600) out.push(["att", "Un peu petite", `Elle se lit bien, mais les bulles seront un peu floues au zoom. Idéal : 1 600 pixels de haut ou plus.`]);
   }
   if (pl.kb > 6000) out.push(["att", "Fichier lourd", `${(pl.kb / 1024).toFixed(1)} Mo : elle sera allégée à l'envoi, sans que ça se voie.`]);
@@ -564,7 +587,8 @@ function choixCouv() {
 }
 function fichePlanche(i) {
   const ch = P.chaps[P.chap], p = ch.pl[i], c = controle(p), M = mot(), rtl = fm().sens === "rtl";
-  feuil(`${M.Pl} ${numeros(ch)[i]}${p.double ? "–" + (numeros(ch)[i] + 1) : ""}`, `<div class="em-apercu"><img src="${I(p.src)}" alt="${M.Pl} ${i + 1}" style="background:${feuille()}"><ul>${c.map(([k, t, d]) => `<li><b class="em-${k}">${t.toUpperCase()}</b>${d}</li>`).join("")}<li class="fic">${esc(p.nom)} · ${p.w} × ${p.h} px</li></ul></div>
+  feuil(`${M.Pl} ${numeros(ch)[i]}${p.double ? "–" + (numeros(ch)[i] + 1) : ""}`, `<div class="em-apercu"><img src="${I(p.src)}" alt="${M.Pl} ${i + 1}" style="background:${feuille()}"><ul>${c.map(([k, t, d]) => `<li><b class="em-${k}">${t.toUpperCase()}</b>${d}</li>`).join("")}<li class="fic">${esc(p.nom)} · ${p.w} × ${p.h} px${p.orig ? " · ajustée" : ""}</li></ul></div>
+    <button type="button" class="em-go em-ajuste" data-ajuster="1">✂ AJUSTER : RECADRER, MARGES, PIVOTER</button>
     <div class="em-menu"><button type="button" data-lireici="1">Lire à partir d'ici</button><button type="button" data-deplacer="1" ${ch.pl.length > 1 ? "" : "disabled"}>Déplacer…</button>${wt() ? "" : `<button type="button" data-double="1">${p.double ? "Ce n'est pas une double page" : "C'est une double page"}</button>`}<button type="button" data-couv="1" ${p.src === P.couv ? "disabled" : ""}>${p.src === P.couv ? "C'est la couverture" : "En faire la couverture"}</button><button type="button" data-remplace="1">Remplacer par un autre fichier<input type="file" class="em-fic1" accept="image/*" hidden></button><button type="button" data-plx="1" class="rouge">Retirer</button></div>`)._pl = i;
   void rtl;
 }
@@ -759,6 +783,7 @@ $("em-feuil").addEventListener("click", (e) => {
   if (d.chx) { if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = `Touche encore : ${pluriel(ch.pl.length, mot().pl)} seront retirées`; return; } P.chaps.splice(P.chap, 1); P.chap = Math.max(0, P.chap - 1); return chapitres(); }
   if (d.lireici) { fermeFeuil(); return lecteur(i); }
   if (d.deplacer) { deplace = i; fermeFeuil(); planches(); return; }
+  if (d.ajuster) return ajuster(i);
   if (d.double) { ch.pl[i].double = !ch.pl[i].double; planches(); return fichePlanche(i); }
   if (d.couv) { P.couv = ch.pl[i].src; planches(); toast("C'est la couverture."); return fichePlanche(i); }
   if (d.remplace) return choisir("image/*", false, async (f) => { const [p] = await fichiersEnPages(f); if (p) { p.double = ch.pl[i].double; ch.pl[i] = p; planches(); fichePlanche(i); toast("Page remplacée."); } });
@@ -773,6 +798,109 @@ $("em-feuil").addEventListener("input", (e) => {
 $("em-lect").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.lferme) return fermeLecteur(); if (b.dataset.lp) return tourne(+b.dataset.lp); if (b.dataset.loupe) return loupe(); if (b.dataset.zferme) return b.closest(".em-zoomv").remove(); if (b.dataset.lsuiv) { P.chap++; return lecteur(0); } });
 addEventListener("keydown", (e) => { if (!root.classList.contains("on") || !$("em-lect").classList.contains("on") || wt()) return; const rtl = fm().sens === "rtl"; if (e.key === "ArrowLeft") tourne(rtl ? 1 : -1); if (e.key === "ArrowRight") tourne(rtl ? -1 : 1); if (e.key === "Escape") { const zv = $("em-lect").querySelector(".em-zoomv"); return zv ? zv.remove() : fermeLecteur(); } });
 let rt = 0; addEventListener("resize", () => { if (!root.classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(() => { if ($("em-lect").classList.contains("on") && !wt() && !$("em-lect").querySelector(".em-zoomv") ) { const z = $("em-livrez"), i0 = z && z._info ? (z._info.b || z._info.a) - 1 : 0; monte(0, Math.max(0, i0)); } else if (ecran === "proj" && tab === "sb") storyboard(); }, 250); });
+// ===================== ajuster une planche : recadrer, remplir ou montrer tout, pivoter, couper les bords =====================
+// le réglage est « cuit » dans une nouvelle image à la bonne forme : le livre, les vignettes et la Station la lisent telle quelle ; l'originale est gardée
+let AJ = null;
+const AJ_FONDS = [["papier", "Papier"], ["blanc", "Blanc"], ["noir", "Noir"]];
+const ajFond = (k) => (k === "blanc" ? "#ffffff" : k === "noir" ? "#111111" : feuille());
+function ajuster(i) {
+  const ch = P.chaps[P.chap], p = ch.pl[i], src = p.orig || p.src, im = new Image(), a = p.aj || {};
+  im.onload = () => {
+    const r = im.naturalWidth / im.naturalHeight, c = wt() ? null : ratio() * (p.double ? 2 : 1);
+    AJ = { i, im, mode: a.mode || (c && Math.abs(r - c) / c > .05 ? "remplir" : "montrer"), x: a.x ?? .5, y: a.y ?? .5, z: a.z || 1, rot: a.rot || 0, fond: a.fond || "papier", rogne: a.rogne || null };
+    fermeFeuil(); $("em-aj").classList.add("on"); ajRendu();
+  };
+  im.onerror = () => toast("Cette image n'a pas pu s'ouvrir ici.");
+  im.src = I(src);
+}
+// la source utile (bords coupés) et sa taille une fois pivotée
+function ajSource() { const im = AJ.im, W = im.naturalWidth, H = im.naturalHeight, r = AJ.rogne || { l: 0, t: 0, r: 0, b: 0 }; const sx = W * r.l, sy = H * r.t, sw = W * (1 - r.l - r.r), sh = H * (1 - r.t - r.b); return { sx, sy, sw, sh, ew: AJ.rot % 180 ? sh : sw, eh: AJ.rot % 180 ? sw : sh }; }
+const ajCible = () => { const p = P.chaps[P.chap].pl[AJ.i], s = ajSource(); return wt() ? s.ew / s.eh : ratio() * (p.double ? 2 : 1); };
+function ajDessine(ctx, W, H) {
+  const s = ajSource(), m = wt() ? "etirer" : AJ.mode;
+  ctx.fillStyle = ajFond(AJ.fond); ctx.fillRect(0, 0, W, H);
+  let kx, ky;
+  if (m === "etirer") { kx = W / s.ew; ky = H / s.eh; } else { kx = ky = (m === "remplir" ? Math.max(W / s.ew, H / s.eh) : Math.min(W / s.ew, H / s.eh)) * AJ.z; }
+  const dw = s.ew * kx, dh = s.eh * ky, left = m === "etirer" ? 0 : (W - dw) * AJ.x, top = m === "etirer" ? 0 : (H - dh) * AJ.y;
+  ctx.save(); ctx.imageSmoothingQuality = "high"; ctx.translate(left + dw / 2, top + dh / 2); ctx.rotate((AJ.rot * Math.PI) / 180);
+  const iw = AJ.rot % 180 ? dh : dw, ih = AJ.rot % 180 ? dw : dh;
+  ctx.drawImage(AJ.im, s.sx, s.sy, s.sw, s.sh, -iw / 2, -ih / 2, iw, ih); ctx.restore();
+  return { dw, dh };
+}
+// la hauteur de sortie : la vraie finesse de l'image, jamais gonflée (la vérification reste honnête)
+function ajTaille() {
+  const s = ajSource(), c = ajCible(), m = wt() ? "etirer" : AJ.mode;
+  let h = m === "etirer" ? s.eh : 1 / ((m === "remplir" ? Math.max(c / s.ew, 1 / s.eh) : Math.min(c / s.ew, 1 / s.eh)) * AJ.z);
+  h = Math.round(Math.min(3200, Math.max(300, h))); return [Math.round(h * c), h];
+}
+function ajRendu() {
+  const p = P.chaps[P.chap].pl[AJ.i], M = mot(), w = wt(), m = AJ.mode, num = numeros(P.chaps[P.chap])[AJ.i];
+  const carte = (k, l, d, vis) => `<button type="button" class="em-ajm ${m === k ? "on" : ""}" data-ajmode="${k}"><span class="vis ${k}">${vis}</span><b>${l}</b><small>${d}</small></button>`;
+  $("em-aj").innerHTML = `<div class="em-ajtop"><button type="button" class="em-go creux" data-ajx="1">ANNULER</button><b>Ajuster la ${M.pl} ${num}</b><button type="button" class="em-go" data-ajok="1">APPLIQUER</button></div>
+    <div class="em-ajscene" id="em-ajscene"><canvas id="em-ajcv"></canvas><p class="em-ajaide">${w || m === "etirer" ? "" : "Glisse pour placer l'image · pince ou fais rouler pour zoomer"}</p></div>
+    <div class="em-ajbas">
+      ${w ? "" : `<div class="em-ajmodes">${carte("remplir", "Remplir la page", "Coupe ce qui dépasse", "<i></i>")}${carte("montrer", "Tout montrer", "Ajoute des marges", "<i></i>")}${carte("etirer", "Étirer", "Déforme un peu", "<i></i>")}</div>`}
+      ${w || m === "etirer" ? "" : `<label class="em-ajzoom"><span>−</span><input type="range" id="em-ajz" min="${m === "remplir" ? 1 : .5}" max="${m === "remplir" ? 3 : 1}" step=".01" value="${AJ.z}" aria-label="Zoom"><span>+</span></label>`}
+      <div class="em-ajchips"><button type="button" class="em-chip" data-ajrot="1">↻ Pivoter</button><button type="button" class="em-chip ${AJ.rogne ? "on" : ""}" data-ajrogne="1">✂ Couper les bords vides</button>${!w && m === "montrer" ? AJ_FONDS.map(([k, l]) => `<button type="button" class="em-chip ${AJ.fond === k ? "on" : ""}" data-ajfond="${k}"><i class="em-pastille" style="background:${ajFond(k)}"></i>${l}</button>`).join("") : ""}${p.orig ? `<button type="button" class="em-chip" data-ajorig="1">Revenir à l'originale</button>` : ""}</div>
+    </div>`;
+  ajPreview();
+}
+function ajPreview() {
+  const sc = $("em-ajscene"), cv = $("em-ajcv"); if (!sc || !cv) return;
+  const c = ajCible(), mw = sc.clientWidth - 28, mh = sc.clientHeight - 40; let W = mw, H = W / c; if (H > mh) { H = mh; W = H * c; }
+  const d = devicePixelRatio || 1; cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.width = W + "px"; cv.style.height = H + "px";
+  const ctx = cv.getContext("2d"); ctx.scale(d, d); AJ.vue = { W, H, ...ajDessine(ctx, W, H) };
+  // le filet de la page : ce qui sera lu
+  ctx.strokeStyle = "rgba(59,125,221,.9)"; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
+}
+// couper les bords vides : on lit l'image en petit et on enlève les bandes de la couleur des coins
+function ajRogne() {
+  const im = AJ.im, k = Math.min(1, 500 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const x = cv.getContext("2d"); x.drawImage(im, 0, 0, w, h);
+  let D; try { D = x.getImageData(0, 0, w, h).data; } catch (_) { return null; }
+  const px = (i, j) => { const o = (j * w + i) * 4; return [D[o], D[o + 1], D[o + 2]]; }, fond = px(0, 0), loin = (c) => Math.abs(c[0] - fond[0]) + Math.abs(c[1] - fond[1]) + Math.abs(c[2] - fond[2]) > 48;
+  const ligne = (j) => { let n = 0; for (let i = 0; i < w; i++) if (loin(px(i, j))) n++; return n > w * .01; }, col = (i) => { let n = 0; for (let j = 0; j < h; j++) if (loin(px(i, j))) n++; return n > h * .01; };
+  let t = 0, b = h - 1, l = 0, r = w - 1; while (t < b && !ligne(t)) t++; while (b > t && !ligne(b)) b--; while (l < r && !col(l)) l++; while (r > l && !col(r)) r--;
+  const R = { l: l / w, t: t / h, r: (w - 1 - r) / w, b: (h - 1 - b) / h };
+  return R.l + R.t + R.r + R.b < .01 ? null : R;
+}
+async function ajAppliquer() {
+  const ch = P.chaps[P.chap], p = ch.pl[AJ.i], [W, H] = ajTaille(), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  ajDessine(cv.getContext("2d"), W, H);
+  const blob = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", .92)); if (!blob) return toast("La page n'a pas pu être enregistrée ici.");
+  const ancien = p.src, src = URL.createObjectURL(blob);
+  Object.assign(p, { orig: p.orig || p.src, src, w: W, h: H, kb: Math.round(blob.size / 1024), aj: { mode: AJ.mode, x: AJ.x, y: AJ.y, z: AJ.z, rot: AJ.rot, fond: AJ.fond, rogne: AJ.rogne } });
+  if (P.couv === ancien) P.couv = src;
+  ajFerme(); planches(); fichePlanche(AJ_I); toast("Page ajustée. L'originale est gardée.");
+}
+let AJ_I = 0;
+const ajFerme = () => { AJ_I = AJ ? AJ.i : 0; $("em-aj").classList.remove("on"); };
+$("em-aj").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || !AJ) return; const d = b.dataset;
+  if (d.ajx) { ajFerme(); return fichePlanche(AJ.i); }
+  if (d.ajok) return ajAppliquer();
+  if (d.ajmode) { AJ.mode = d.ajmode; AJ.z = 1; AJ.x = AJ.y = .5; }
+  if (d.ajrot) AJ.rot = (AJ.rot + 90) % 360;
+  if (d.ajfond) AJ.fond = d.ajfond;
+  if (d.ajrogne) { if (AJ.rogne) AJ.rogne = null; else { AJ.rogne = ajRogne(); if (!AJ.rogne) toast("Pas de bord vide à couper sur cette image."); } }
+  if (d.ajorig) { const ch = P.chaps[P.chap], p = ch.pl[AJ.i]; if (P.couv === p.src) P.couv = p.orig; p.src = p.orig; delete p.orig; delete p.aj; const im = AJ.im; p.w = im.naturalWidth; p.h = im.naturalHeight; ajFerme(); planches(); toast("L'originale est revenue."); return fichePlanche(AJ_I); }
+  ajRendu();
+});
+$("em-aj").addEventListener("input", (e) => { if (e.target.id === "em-ajz" && AJ) { AJ.z = +e.target.value; ajPreview(); } });
+// glisser pour placer, pincer ou la molette pour zoomer
+{ const pts = new Map(); let d0 = 0, z0 = 1;
+  $("em-aj").addEventListener("pointerdown", (e) => { if (e.target.id !== "em-ajcv" || !AJ) return; e.target.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = AJ.z; } });
+  $("em-aj").addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId) || !AJ || !AJ.vue || wt() || AJ.mode === "etirer") return; const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const zmin = AJ.mode === "remplir" ? 1 : .5, zmax = AJ.mode === "remplir" ? 3 : 1;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; AJ.z = Math.min(zmax, Math.max(zmin, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1))); }
+    else { const { W, H, dw, dh } = AJ.vue; if (Math.abs(W - dw) > 1) AJ.x = Math.min(1, Math.max(0, AJ.x + (e.clientX - prev[0]) / (W - dw))); if (Math.abs(H - dh) > 1) AJ.y = Math.min(1, Math.max(0, AJ.y + (e.clientY - prev[1]) / (H - dh))); }
+    const z = $("em-ajz"); if (z) z.value = AJ.z; ajPreview();
+  });
+  const fin = (e) => pts.delete(e.pointerId); $("em-aj").addEventListener("pointerup", fin); $("em-aj").addEventListener("pointercancel", fin);
+  $("em-aj").addEventListener("wheel", (e) => { if (e.target.id !== "em-ajcv" || !AJ || AJ.mode === "etirer") return; e.preventDefault(); const zmin = AJ.mode === "remplir" ? 1 : .5, zmax = AJ.mode === "remplir" ? 3 : 1; AJ.z = Math.min(zmax, Math.max(zmin, AJ.z * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); const z = $("em-ajz"); if (z) z.value = AJ.z; ajPreview(); }, { passive: false });
+  addEventListener("resize", () => { if (AJ && $("em-aj").classList.contains("on")) ajPreview(); });
+}
 (window.PROTO = window.PROTO || {}).p10 = { open() { root.classList.add("on"); montre("liste"); }, close() { root.classList.remove("on"); fermeLecteur(); } };
 })();
 </script>
