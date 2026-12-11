@@ -11,9 +11,9 @@ import "@/components/nexus/episode-fiche.css";
 const yid = (u) => (String(u || "").match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1] || "";
 const versLocal = (iso) => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
 
-export default function EpisodeFiche({ creationId = "", serie, numero, ep, nouveau, onClose, onSave, onDelete = null, saving }) {
+export default function EpisodeFiche({ acc = "", creationId = "", serie, numero, ep, nouveau, onClose, onSave, onDelete = null, saving }) {
   const [f, setF] = useState(() => ({ url: ep?.url || "", title: ep?.title || "", description: ep?.description || "", image: ep?.image || "", release_at: versLocal(ep?.release_at), early_days: ep?.early_days || 0, early_tier: ep?.early_tier || "" }));
-  const [suppr, setSuppr] = useState(false);
+  const [suppr, setSuppr] = useState(false); const [autre, setAutre] = useState(false);
   const { data: plan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan, staleTime: 60000 }); const paliers = plan?.tiers || [];
   const [envoi, setEnvoi] = useState(false);
   const file = useRef(null);
@@ -26,7 +26,7 @@ export default function EpisodeFiche({ creationId = "", serie, numero, ep, nouve
     onSave({ url: f.url.trim(), title: f.title.trim() || `Épisode ${numero}`, description: f.description.trim(), image: f.image || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ""), release_at: f.release_at ? new Date(f.release_at).toISOString() : "", early_days: f.release_at ? Number(f.early_days) || 0 : 0, early_tier: f.release_at && Number(f.early_days) ? f.early_tier || "" : "" });
   };
   return createPortal(
-    <div className="epf" role="dialog" aria-label={`Épisode ${numero}`} data-testid="episode-fiche">
+    <div className="epf" style={/^#[0-9a-f]{3,8}$/i.test(acc || "") ? { "--epf-acc": acc } : undefined} role="dialog" aria-label={`Épisode ${numero}`} data-testid="episode-fiche">
       <header className="epf-top">
         <button type="button" className="epf-ico" onClick={onClose} aria-label="Fermer sans enregistrer"><IoClose size={20} /></button>
         <div><small>// {String(serie || "").toUpperCase()}</small><b>{nouveau ? "Nouvel épisode" : `Épisode ${numero}`}</b></div>
@@ -46,7 +46,9 @@ export default function EpisodeFiche({ creationId = "", serie, numero, ep, nouve
         <label><span><IoTimeOutline /> // SORTIE · laisse vide pour tout de suite</span><input type="datetime-local" value={f.release_at} onChange={(e) => set("release_at", e.target.value)} /></label>
         {f.release_at && <button type="button" className="epf-lien" onClick={() => set("release_at", "")}>Sortir tout de suite</button>}
         {f.release_at && <div className="epf-avp"><span>// AVANT-PREMIÈRE POUR TES SOUTIENS</span>
-          <div className="epf-avp-r">{[0, 1, 3, 7].map((n) => <button type="button" key={n} className={Number(f.early_days) === n ? "on" : ""} onClick={() => set("early_days", n)}>{n ? `${n} j avant` : "Non"}</button>)}</div>
+          <div className="epf-avp-r">{[...new Set([0, 1, 3, 7, Number(f.early_days) || 0])].sort((a, b) => a - b).map((n) => <button type="button" key={n} className={Number(f.early_days) === n && !autre ? "on" : ""} onClick={() => { setAutre(false); set("early_days", n); }}>{n ? `${n} j avant` : "Non"}</button>)}
+            <button type="button" className={autre ? "on" : ""} onClick={() => setAutre(true)}>Autre</button></div>
+          {autre && <label><span>// NOMBRE DE JOURS AVANT (1 À 30)</span><input type="number" min="1" max="30" value={f.early_days || ""} onChange={(e) => set("early_days", Math.max(0, Math.min(30, Number(e.target.value) || 0)))} /></label>}
           {Number(f.early_days) > 0 && paliers.length > 0 && <label><span>// À PARTIR DU PALIER</span><select value={f.early_tier} onChange={(e) => set("early_tier", e.target.value)}><option value="">Tout abonné</option>{paliers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}</div>}
         {onDelete && (!suppr ? <button type="button" className="epf-suppr" onClick={() => setSuppr(true)} data-testid="episode-fiche-suppr"><IoTrashOutline /> Supprimer cet épisode</button>
           : <div className="epf-avp"><span>// IL QUITTE TA STATION · la vidéo reste sur YouTube</span><div className="epf-avp-r"><button type="button" onClick={() => setSuppr(false)}>Garder</button><button type="button" className="dang" onClick={onDelete} disabled={saving}>Supprimer</button></div></div>)}

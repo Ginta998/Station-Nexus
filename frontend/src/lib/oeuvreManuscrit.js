@@ -3,6 +3,10 @@ import { uid } from "@/lib/manuscrit";
 import { getCreationFull, updateCreation } from "@/lib/api";
 import { linkFromChapter } from "@/lib/publish";
 import { DEF_SCRIPT, DEF_SHEET } from "@/components/atelier/Manuscrit";
+import { worldStyleOf } from "@/components/nexus/world";
+import { fmtOfCreation } from "@/components/nexus/NexusHome";
+// changer de rangement ne change pas ce que voient les visiteurs : l'ambiance et l'objet automatiques sont figés tels qu'ils étaient
+export const figerApparence = (full) => ({ world_style: full.world_style || worldStyleOf(full), object_format: full.object_format || fmtOfCreation(full) });
 
 // le manuscrit d'une création (relié par fields.manuscrit.creation_id)
 export const manuscritDe = (items, cid) => (items || []).find((i) => i.kind === "document" && i.fields?.manuscrit && i.fields.manuscrit.creation_id === cid && !i.fields.manuscrit.vgroup) || (items || []).find((i) => i.kind === "document" && i.fields?.manuscrit?.creation_id === cid);
@@ -35,7 +39,7 @@ export const estFeuilleton = naturePasDite; // (ancien nom)
 export const estTexte = (c) => !!c && c.launch_type === "chapters" && !c.sens_lecture;
 export const estSerieVideo = (c) => !!c && c.launch_type === "episodes" && !naturePasDite(c);
 // un feuilleton écrit devient une œuvre en chapitres nommés « épisodes » : le même texte, la même liste, le Manuscrit peut le prendre
-export const episodesEnChapitres = (full) => ({ ...full, launch_type: "chapters", unit_label: full.unit_label || "Épisodes",
+export const episodesEnChapitres = (full) => ({ ...full, ...figerApparence(full), launch_type: "chapters", unit_label: full.unit_label || "Épisodes",
   chapters: (full.episodes || []).map((e) => { const { url, ...r } = e; return { ...r, title: r.title || "", content: r.content || "", rich: r.rich ?? /<\/?(p|h\d|blockquote|br)/i.test(r.content || "") }; }), episodes: [] }); // eslint-disable-line no-unused-vars
 // les chapitres déjà sur la Station deviennent le manuscrit. Rien n'est perdu : le texte garde sa mise en forme et ses images,
 // chaque chapitre reste relié à celui qui est en ligne (« À jour »). Republier ne remplace que le texte : l'image, le résumé,
@@ -50,5 +54,5 @@ export async function manuscritDepuisStation(at, c, universe_id = null, { feuill
 
 
 // l'inverse : un feuilleton redevient une série en épisodes (les chapitres gardent leur texte ; on ajoutera les liens)
-export const chapitresEnEpisodes = (full) => ({ ...full, launch_type: "episodes", serie_video: true,
+export const chapitresEnEpisodes = (full) => ({ ...full, ...figerApparence(full), launch_type: "episodes", serie_video: true,
   episodes: (full.chapters || []).map((ch) => { const { planches, pages, has_music, locked, ...r } = ch; return { ...r, url: r.url || "", rich: !!r.rich }; }), chapters: [] }); // eslint-disable-line no-unused-vars

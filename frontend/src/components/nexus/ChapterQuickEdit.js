@@ -65,7 +65,7 @@ export default function ChapterQuickEdit({ creationId, unitKey = "chapters", ind
     setSaving(false);
   };
   if (!full) return null;
-  if (unitKey === "episodes" && !naturePasDite(full)) return <EpisodeFiche creationId={creationId} serie={full.title} numero={isNew ? (full.episodes || []).length + 1 : index + 1} ep={isNew ? null : (full.episodes || [])[index]} nouveau={isNew} onClose={onClose} onSave={saveEp} saving={saving}
+  if (unitKey === "episodes" && !naturePasDite(full)) return <EpisodeFiche creationId={creationId} acc={full.accent} serie={full.title} numero={isNew ? (full.episodes || []).length + 1 : index + 1} ep={isNew ? null : (full.episodes || [])[index]} nouveau={isNew} onClose={onClose} onSave={saveEp} saving={saving}
     onDelete={isNew ? null : async () => { try { await deleteUnit(creationId, "episodes", index); toast.success("Épisode supprimé"); onSaved?.(null); onClose(); } catch (_) { toast.error("Suppression impossible"); } }} />;
   return (
     <PageWriter kicker={`${full.title} · ${isNew ? `Nouveau ${word.toLowerCase()}` : `${word} ${index + 1}`}`}

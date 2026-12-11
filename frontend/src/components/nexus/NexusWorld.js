@@ -67,7 +67,7 @@ export default function NexusWorld(p) {
   // Choisir un épisode parmi beaucoup : par tranches de 10 (ou 25 au-delà de 100) et par recherche (numéro ou titre)
   const [uq, setUq] = useState(""); const [band, setBand] = useState(-1);
   const isUnits = (item.launch_type === "chapters" && item.chapters?.length > 0) || (item.launch_type === "episodes" && item.episodes?.length > 0);
-  const unitWord = item.launch_type === "chapters" ? "chapitre" : "épisode";
+  const unitWord = item.launch_type === "chapters" && !/pisode/i.test(item.unit_label || "") ? "chapitre" : "épisode"; // un feuilleton garde ses « épisodes »
   const cols = Math.max(0, Math.min(5, Number(item.units_cols) || 0)); // vignettes par ligne choisies dans l'atelier (0 = automatique)
   const pcols = Math.max(0, Math.min(3, Number(item.units_cols_phone) || 0)); // pareil, sur téléphone
   const unitsLabel = item.unit_label || (item.launch_type === "chapters" ? "Chapitres" : "Épisodes");
@@ -546,7 +546,7 @@ export default function NexusWorld(p) {
         {isAdmin && onEditUnit && (
           <button className="nw-u nw-u-new" onClick={() => onEditUnit(null)} data-testid="nw-unew">
             <span className="nw-u-img"><IoAdd size={30} /></span>
-            <span className="nw-u-t"><b>Nouveau {unitWord}</b><small>Écrire la suite, tout de suite.</small></span>
+            <span className="nw-u-t"><b>{unitWord === "épisode" ? "Nouvel épisode" : "Nouveau chapitre"}</b><small>Écrire la suite, tout de suite.</small></span>
           </button>
         )}
       </div>

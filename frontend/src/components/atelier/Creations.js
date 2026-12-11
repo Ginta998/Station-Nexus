@@ -211,7 +211,7 @@ export function NouvelleCreation({ at, go }) {
       const cat = (cats.find((c) => ty.cat.test(c.key) || ty.cat.test(c.label || "")) || cats[0] || { key: "livres" }).key;
       const liens = W.liens.split(/\s+/).map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
       const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || "", poster: W.poster || "", univers: u?.name || "", brouillon: W.visible !== "maintenant",
-        sens_lecture: ty.planches ? "rtl" : "", episodes: ty.k === "serie" ? liens.map((url, i) => ({ title: `Épisode ${i + 1}`, description: "", url, image: "" })) : [],
+        sens_lecture: ty.planches ? "rtl" : "", serie_video: ty.launch === "episodes", episodes: ty.k === "serie" ? liens.map((url, i) => ({ title: `Épisode ${i + 1}`, description: "", url, image: "" })) : [],
         film_url: ty.k === "film" ? liens[0] || "" : "", chapters: [], tracks: [] };
       const c = await createCreation(p);
       const o = await at.createItem({ kind: "document", title: p.title, universe_id: u?.id || null, image: W.poster || posterUrl(c.id, c.updated_at),
@@ -287,7 +287,7 @@ export function useOuvrirOeuvre(at, go) {
         const fmt = o.fields?.format; const t = fmt === "serie" ? TYPES[1] : fmt === "film" || fmt === "court" ? TYPES[0] : fmt === "bd" ? TYPES[4] : TYPES[2];
         const u = at.universes.find((x) => x.id === o.universe_id);
         const cat = (cats.find((x) => t.cat.test(x.key) || t.cat.test(x.label || "")) || cats[0] || { key: "livres" }).key;
-        const n = await createCreation({ title: o.title || "Sans titre", tagline: o.fields?.desc || "", category: cat, launch_type: t.launch, poster: o.image || "", univers: u?.name || "", brouillon: true, chapters: [], episodes: [], tracks: [] });
+        const n = await createCreation({ title: o.title || "Sans titre", tagline: o.fields?.desc || "", category: cat, launch_type: t.launch, serie_video: t.launch === "episodes", poster: o.image || "", univers: u?.name || "", brouillon: true, chapters: [], episodes: [], tracks: [] });
         await at.saveItem({ ...o, fields: { ...o.fields, creation_id: n.id } }); cid = n.id;
       }
       setEd({ c: await getCreation(cid), sec });

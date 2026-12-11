@@ -11,7 +11,12 @@ const yid = (u) => (String(u || "").match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([
 const jour = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export default function OeuvreEpisodes({ c, sortant, fermer, change, changerType, sfx }) {
-  const L = c.episodes || [];
+  const L0 = c.episodes || [];
+  const [ordre, setOrdre] = useState(null); // l'ordre en cours de rangement (indices) : envoyé en une fois avec « Enregistrer l'ordre »
+  const L = ordre ? ordre.map((k) => L0[k]).filter(Boolean) : L0;
+  const [glisse, setGlisse] = useState(null); // { de, sur } : glisser-déposer à la souris
+  const ranger = (fn) => setOrdre((o) => { const a = [...(o || L0.map((_, k) => k))]; fn(a); return a; });
+  const deplacer = (a, de, vers) => { const [x] = a.splice(de, 1); a.splice(vers, 0, x); };
   const [fiche, setFiche] = useState(null); // { i } (i = null : nouvel épisode)
   const [ask, setAsk] = useState(null); // { i, quoi: "suppr" } ou { quoi: "playlist" }
   const [pl, setPl] = useState("");
@@ -22,7 +27,8 @@ export default function OeuvreEpisodes({ c, sortant, fermer, change, changerType
     try { const full = await getCreationFull(c.id); const eps = fn([...(full.episodes || [])]); await updateCreation(c.id, { ...full, episodes: eps, serie_video: true }, true); if (ok) toast.success(ok); await change(); setBusy(false); return true; }
     catch (_) { toast.error("Ça n'a pas pu être enregistré"); setBusy(false); return false; }
   };
-  const bouger = (i, d) => ecrire((eps) => { const j = i + d; if (j < 0 || j >= eps.length) return eps; [eps[i], eps[j]] = [eps[j], eps[i]]; return eps; });
+  const bouger = (i, d) => ranger((a) => { const j = i + d; if (j >= 0 && j < a.length) [a[i], a[j]] = [a[j], a[i]]; });
+  const enregistrerOrdre = async () => { const o = ordre; if (!o) return; if (await ecrire((eps) => (eps.length === o.length ? o.map((k) => eps[k]) : eps), "Ordre enregistré")) setOrdre(null); };
   const enregistrer = async (v) => { const i = fiche?.i; const ok = await ecrire((eps) => { if (i == null) eps.push({ content: "", rich: false, ...v }); else eps[i] = { ...eps[i], ...v }; return eps; }, i == null ? "Épisode ajouté" : "Épisode enregistré"); if (ok) setFiche(null); };
   const playlist = async () => {
     const l = (pl.match(/[?&]list=([\w-]+)/) || [])[1]; if (!l) { toast.error("Ce lien ne contient pas de playlist (« list= »)"); return; }
@@ -43,10 +49,18 @@ export default function OeuvreEpisodes({ c, sortant, fermer, change, changerType
         <p className="of-k">// {L.length} ÉPISODE{L.length > 1 ? "S" : ""} · {L.filter((e) => !e.release_at || new Date(e.release_at) <= new Date()).length} EN LIGNE</p>
         {changerType && <div className="of-chtype" data-testid="eps-type"><span>// TYPE</span><b>Série vidéo</b><button type="button" onClick={changerType}>Changer de type</button></div>}
         <p className="of-pan-dit">Touche un épisode pour ouvrir sa fiche : le lien, le titre, le résumé, la vignette, la date de sortie. Ce que tu enregistres part tout de suite sur ta Station.</p>
+        {L.length > 1 && <div className="of-eprange">
+          <button type="button" className="of-chb" disabled={busy} onClick={() => ranger((a) => a.reverse())} data-testid="ep-inverser">⇅ Inverser l'ordre</button>
+          {ordre && <><button type="button" className="of-chb" disabled={busy} onClick={() => setOrdre(null)}>Annuler</button><button type="button" className="of-chb pri" disabled={busy} onClick={enregistrerOrdre} data-testid="ep-ordre-ok">{busy ? "…" : "Enregistrer l'ordre"}</button></>}
+          {!ordre && <small>Range avec les flèches{typeof window !== "undefined" && window.matchMedia?.("(hover:hover)").matches ? " ou en glissant une ligne" : ""} : rien ne part avant « Enregistrer l'ordre ».</small>}
+        </div>}
         <ol className="of-chl of-chl2 of-epl">{L.map((e, i) => { const v = e.image || (yid(e.url) ? `https://i.ytimg.com/vi/${yid(e.url)}/mqdefault.jpg` : ""); const prog = e.release_at && new Date(e.release_at) > new Date(); const a = ask?.i === i ? ask : null; return (
-          <li key={e.id || i} style={{ "--i": i }} className={prog ? "k-prog" : e.url ? "k-ok" : "k-brouillon"}>
+          <li key={e.id || i} style={{ "--i": i }} className={(prog ? "k-prog" : e.url ? "k-ok" : "k-brouillon") + (glisse && glisse.sur === i && glisse.de !== i ? " of-drop" : "")}
+            draggable={!busy} onDragStart={(ev) => { try { ev.dataTransfer.setData("text/plain", String(i)); ev.dataTransfer.effectAllowed = "move"; } catch (_) { /* rien */ } setGlisse({ de: i, sur: i }); }}
+            onDragOver={(ev) => { if (!glisse) return; ev.preventDefault(); if (glisse.sur !== i) setGlisse({ ...glisse, sur: i }); }}
+            onDrop={(ev) => { ev.preventDefault(); if (glisse && glisse.de !== i) ranger((a) => deplacer(a, glisse.de, i)); setGlisse(null); }} onDragEnd={() => setGlisse(null)}>
             <div className="of-chr">
-              <button type="button" className="of-chw of-epw" onClick={() => { tap(); setFiche({ i }); }} data-testid={`ep-${i}`}>
+              <button type="button" className="of-chw of-epw" onClick={() => { if (ordre) { toast.info("Enregistre d'abord le nouvel ordre"); return; } tap(); setFiche({ i }); }} data-testid={`ep-${i}`}>
                 <span className="of-epv" style={v ? { backgroundImage: `url(${v})` } : undefined}>{!v && <IoImageOutline />}<em>{String(i + 1).padStart(2, "0")}</em></span>
                 <span className="t"><b>{e.title || `Épisode ${i + 1}`}</b><small className={prog ? "prog" : e.url ? "ok" : ""}><i className="of-led" />{!e.url ? "Sans lien" : prog ? `Programmé · ${jour(e.release_at)}` : "En ligne"}</small></span>
                 <IoCreateOutline size={17} className="of-chpen" />
@@ -54,7 +68,7 @@ export default function OeuvreEpisodes({ c, sortant, fermer, change, changerType
               <div className="of-cha of-epa">
                 <button type="button" className="of-chb ico" disabled={busy || i === 0} onClick={() => bouger(i, -1)} aria-label="Monter"><IoChevronUp /></button>
                 <button type="button" className="of-chb ico" disabled={busy || i === L.length - 1} onClick={() => bouger(i, 1)} aria-label="Descendre"><IoChevronDown /></button>
-                <button type="button" className="of-chb ico" disabled={busy} onClick={() => setAsk(a ? null : { i, quoi: "suppr" })} aria-label="Supprimer" data-testid={`ep-suppr-${i}`}><IoTrashOutline /></button>
+                <button type="button" className="of-chb ico" disabled={busy || !!ordre} onClick={() => setAsk(a ? null : { i, quoi: "suppr" })} aria-label="Supprimer" data-testid={`ep-suppr-${i}`}><IoTrashOutline /></button>
               </div>
             </div>
             {a && <div className="of-chask"><p>« {e.title || `Épisode ${i + 1}`} » quitte ta Station. La vidéo, elle, reste sur YouTube.</p><div className="of-chrow"><button type="button" className="of-chb" onClick={() => setAsk(null)}>Garder</button><button type="button" className="of-chb dang" disabled={busy} onClick={async () => { if (await ecrire((eps) => eps.filter((_, k) => k !== i), "Épisode supprimé")) setAsk(null); }} data-testid={`ep-suppr-ok-${i}`}>Supprimer</button></div></div>}
@@ -65,7 +79,7 @@ export default function OeuvreEpisodes({ c, sortant, fermer, change, changerType
         {ask?.quoi === "playlist" && <div className="of-chask"><p>// LE LIEN DE LA PLAYLIST · il contient « list= »</p><div className="of-chrow"><input type="url" value={pl} onChange={(e) => setPl(e.target.value)} placeholder="https://youtube.com/playlist?list=…" className="of-epin" /><button type="button" className="of-chb pri" disabled={busy || !pl.trim()} onClick={playlist}>{busy ? "…" : "Importer"}</button></div></div>}
         <div className="of-chlien"><button type="button" onClick={changerType}><IoListOutline /> Le type, le bouton, l'affichage de la liste</button></div>
       </div>
-      {fiche && <EpisodeFiche creationId={c.id} serie={c.title} numero={fiche.i == null ? L.length + 1 : fiche.i + 1} ep={fiche.i == null ? null : L[fiche.i]} nouveau={fiche.i == null} onClose={() => setFiche(null)} onSave={enregistrer} saving={busy}
+      {fiche && <EpisodeFiche creationId={c.id} acc={c.accent} serie={c.title} numero={fiche.i == null ? L.length + 1 : fiche.i + 1} ep={fiche.i == null ? null : L[fiche.i]} nouveau={fiche.i == null} onClose={() => setFiche(null)} onSave={enregistrer} saving={busy}
         onDelete={fiche.i == null ? null : async () => { if (await ecrire((eps) => eps.filter((_, k) => k !== fiche.i), "Épisode supprimé")) setFiche(null); }} />}
     </div>
   );

@@ -258,7 +258,7 @@ function longPress(fn) {
 }
 
 // only : un seul écran de la page de l'œuvre (Le contenu, La sortie, L'objet, La vitrine, La carte, Le journal) ; titre : son nom
-export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller, dock = false, objetLivre = null, listeEpisodes = null }) {
+export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller, dock = false, objetLivre = null, listeEpisodes = null, enFeuilleton = null }) {
   const myThemes = useWorldThemes();
   const [typeOpen, setTypeOpen] = useState(false);
   const [menu, setMenu] = useState(false); // le « … » du haut
@@ -600,12 +600,15 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   // changer de type sans rien perdre : entre « Texte » et « Série vidéo », un écran dit d'abord ce qui change
   const changerType = (v) => {
     const eps = form.episodes || []; const chs = form.chapters || [];
-    if (v === "chapters" && form.launch_type === "episodes" && eps.length && !chs.length) { setTypeAsk({ v, sens: "feuilleton" }); return; }
-    if (v === "episodes" && form.launch_type === "chapters" && chs.length && !eps.length && !form.sens_lecture) { setTypeAsk({ v, sens: "serie" }); return; }
-    set("launch_type", v);
+    if (v === "chapters" && form.launch_type === "episodes" && eps.length && !chs.length) { setTypeAsk({ v, sens: "feuilleton" }); return false; }
+    if (v === "episodes" && form.launch_type === "chapters" && chs.length && !eps.length && !form.sens_lecture) { setTypeAsk({ v, sens: "serie" }); return false; }
+    setTypeAsk(null); set("launch_type", v); return true;
   };
-  const appliquerType = () => {
+  const appliquerType = async () => {
     const t = typeAsk; if (!t) return;
+    // depuis la page de l'œuvre : un seul geste, comme la question — on enregistre ce qui attend, puis le feuilleton passe dans le Manuscrit
+    if (t.sens === "feuilleton" && enFeuilleton && initial?.launch_type === "episodes") { setTypeAsk(null); if (dirtyR.current) await save(); enFeuilleton(); return; }
+    if (!form.world_style) set("world_style", worldStyleOf(form, catLabel)); if (!form.object_format) set("object_format", fmtOfCreation(form, catLabel)); // ce que voient les visiteurs ne bouge pas
     if (t.sens === "feuilleton") { set("chapters", (form.episodes || []).map((e) => { const { url, ...r } = e; return { ...r, content: r.content || "", rich: r.rich ?? /<\/?(p|h\d|blockquote|br)/i.test(r.content || "") }; })); set("episodes", []); if (!form.unit_label) set("unit_label", "Épisodes"); set("serie_video", false); } // eslint-disable-line no-unused-vars
     else { set("episodes", (form.chapters || []).map((ch) => { const { planches, pages, has_music, locked, ...r } = ch; return { ...r, url: r.url || "", rich: !!r.rich }; })); set("chapters", []); set("serie_video", true); } // eslint-disable-line no-unused-vars
     set("launch_type", t.v); setTypeAsk(null); setTypeOpen(false);
@@ -728,7 +731,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         </div>}<p className="rl-sub"><b>Ce que lance l'œuvre</b></p>
         <div className="rl-types" data-testid="editor-launch-type">
           {LAUNCH.filter(([v]) => v !== "game" || form.launch_type === "game").map(([v, l, d, Icon]) => (
-            <button type="button" key={v} className={form.launch_type === v ? "on" : ""} onClick={() => { changerType(v); setTypeOpen(false); }} data-testid={`editor-launch-${v}`}><Icon size={20} /><b>{l}</b><small>{d}</small></button>
+            <button type="button" key={v} className={form.launch_type === v ? "on" : ""} onClick={() => { if (changerType(v)) setTypeOpen(false); }} data-testid={`editor-launch-${v}`}><Icon size={20} /><b>{l}</b><small>{d}</small></button>
           ))}
         </div></>}
         {/* un livre s'écrit dans l'Atelier ; des planches ou des épisodes (des liens) se déposent directement */}

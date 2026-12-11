@@ -31,7 +31,7 @@ export const LOOK_OF_WORLD = { cinema: "ombre", vhs: "terminal", arcade: "neon",
 
 // Œuvre → livre d'Alexandrie (un chapitre du livre par chapitre ou épisode lisible)
 export function bookOfCreation(item, { unitKey, catLabel, format, locked, look }) {
-  const word = unitKey === "episodes" ? "Épisode" : "Chapitre";
+  const word = unitKey === "episodes" || /pisode/i.test(item.unit_label || "") ? "Épisode" : "Chapitre";
   const units = unitKey ? item[unitKey] || [] : [{ title: "", content: item.launch_content, rich: false }];
   const map = []; const chapters = []; let held = false;
   units.forEach((u, i) => {
