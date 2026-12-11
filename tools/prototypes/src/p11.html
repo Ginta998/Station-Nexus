@@ -717,6 +717,15 @@ button.ki-ptprev{display:block;padding:0;background:none;border:0;cursor:pointer
 
 /* le grain Nexus */
 #p11::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px}
+/* le générique : une ligne par information, jamais sous le titre */
+.ki-aff .gen{display:flex;flex-direction:column;transform:none!important;font-size:3.2cqw!important;line-height:1.35!important;bottom:4.5%}
+.ki-aff .gen i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ki-aff .gen i.avec{font-size:.85em;opacity:.85}
+.ki-aff:not(.petit):not(.m-haut) .ti{bottom:calc(4.5% + 14cqw)}
+.ki-aff.m-bandeau .ki-ombre{background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 30%,transparent 62%,rgba(0,0,0,.9))}
+.ki-aff:not(.m-cadre) .gen{text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.ki-aff.m-minimal:not(.petit) .ti{bottom:calc(4.5% + 16cqw)}
+.ki-aff .ti{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 
 <div class="ki-top"><button type="button" class="ki-b" id="ki-ret">‹ PROTOTYPES</button><span class="ki-t">P11 · KITANO<button type="button" id="ki-nom" aria-label="Réglages du film">Mes films</button></span></div>
@@ -892,7 +901,7 @@ function affiche(f, o = {}) {
   const t = f.teinte || TEINTES[0], mod = f.affMod || "classique", tex = f.affTex || "mat", P = f.affPos || { x: 50, y: 50, z: 1 };
   const acc = f.affAcc === false || mod === "minimal" ? "" : f.syn && f.syn.logline ? f.syn.logline : "", type = TYPES[f.type] ? TYPES[f.type].l.toUpperCase() : "";
   const avec = f.cast && f.cast.some((c) => c.nom) ? ` · AVEC ${esc(f.cast.filter((c) => c.nom).slice(0, 3).map((c) => c.nom.toUpperCase()).join(", "))}` : "";
-  const generique = o.petit && !f.auteur ? "" : `<span class="gen">${f.auteur ? `UN FILM DE ${esc(f.auteur.toUpperCase())}` : ""}${o.petit ? "" : avec}<br>${type}</span>`;
+  const generique = o.petit && !f.auteur ? "" : `<span class="gen"><i>${f.auteur ? `UN FILM DE ${esc(f.auteur.toUpperCase())}` : "&nbsp;"}</i>${!o.petit && avec ? `<i class="avec">${avec.replace(/^ · /, "")}</i>` : ""}<i>${type}</i></span>`;
   const fond = f.affiche ? `<img class="fond" src="${I(f.affiche)}" alt="" draggable="false" style="object-position:${P.x}% ${P.y}%;transform:scale(${P.z});transform-origin:${P.x}% ${P.y}%"><i class="ki-ombre"></i>` : `<i class="fond"></i><i class="grain"></i>`;
   return `<div class="ki-aff ${f.affiche ? "img" : "typo"} m-${mod} t-${tex} ${o.petit ? "petit" : ""} ${f.affTitre === false ? "sans-ti" : ""}" style="--t:${t}"><span class="cadre">${fond}</span>${acc && !o.petit ? `<span class="acc">${esc(acc.length > 90 ? acc.slice(0, 88) + "…" : acc)}</span>` : ""}<b class="ti" style="${f.policeAff ? `font-family:'${f.policeAff}'` : ""}">${esc(f.titre || "Sans titre")}</b>${generique}<i class="tex"></i></div>`;
 }

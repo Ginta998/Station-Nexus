@@ -416,6 +416,42 @@
 .em-large{display:block;width:100%;margin:4px 0 8px}
 .em-livap{height:min(36vh,40vw)}.em-pages{height:min(26vh,30vw)}.em-alivre{max-width:100%;gap:min(18px,4vw)}
 #p10 .em-chsel,#p10 .em-etat{border:0;background:rgba(241,235,224,.06)}#p10 .em-th.ajout{border:0;background:rgba(200,50,60,.08)}
+
+/* ---- l'accueil, comme le Manuscrit et le Carnet ---- */
+.em-shead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:4px 0 18px}
+.em-shead h3{margin:2px 0 6px;font:600 34px/1 "Cormorant Garamond",serif}
+.em-pri{min-height:46px;padding:0 18px;background:var(--acc);border:0;color:#fff;font:600 14px "Lexend",sans-serif;cursor:pointer}
+.em-ghost{min-height:46px;padding:0 18px;background:rgba(241,235,224,.08);border:0;color:#f1ebe0;font:600 14px "Lexend",sans-serif;cursor:pointer}
+.em-rack{position:relative;display:flex;align-items:center;gap:4px;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:0 6px 34px;overflow:hidden;border-bottom:1px solid rgba(241,235,224,.08)}
+.em-rack::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(55% 85% at 50% 0%,rgba(200,50,60,.12),transparent 72%)}
+.em-rack::after{content:"";position:absolute;left:0;right:0;bottom:25px;height:9px;pointer-events:none;background:linear-gradient(180deg,#4a3d33,#221b15);box-shadow:0 1px 0 var(--acc),0 12px 18px -6px rgba(0,0,0,.7)}
+.em-rack-k{position:absolute;right:4%;top:44%;transform:translateY(-50%);font:600 260px/1 "Shippori Mincho",serif;color:#f1ebe0;opacity:.04;pointer-events:none;user-select:none}
+.em-rack-tag{position:absolute;left:14px;right:14px;bottom:5px;margin:0;display:flex;gap:14px;font:600 9px "JetBrains Mono",monospace;letter-spacing:.22em;color:rgba(241,235,224,.5)}.em-rack-tag b{color:var(--acc);font-weight:600}.em-rack-tag i{margin-left:auto;font-style:normal}
+.em-rail{flex:1;min-width:0;display:flex;align-items:flex-end;gap:5px;overflow-x:auto;scrollbar-width:none;padding:30px 18px 0;min-height:330px;position:relative;scroll-behavior:smooth}
+.em-step{flex:0 0 auto;width:36px;height:36px;display:grid;place-items:center;position:relative;z-index:2;background:rgba(15,14,13,.7);border:0;color:#f1ebe0;font-size:20px;cursor:pointer}
+.em-dos{flex:0 0 auto;padding:0;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:var(--c);color:#f4efe6;border-radius:2px 2px 0 0;transform:rotate(var(--lean));transform-origin:50% 100%;box-shadow:inset 3px 0 0 rgba(255,255,255,.14),inset -3px 0 6px rgba(0,0,0,.35),4px 0 8px -4px rgba(0,0,0,.6);transition:transform .3s cubic-bezier(.2,.8,.2,1);animation:emMonte .5s both}
+.em-dos:hover{transform:translateY(-12px)}
+.em-dos .t{flex:1;min-height:0;writing-mode:vertical-rl;display:flex;align-items:center;padding:14px 0;overflow:hidden;white-space:nowrap;font:400 16px "Anton",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.em-dos .f{display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:10px}.em-dos .f b{font:600 13px "JetBrains Mono",monospace}.em-dos .f i{font:600 13px "Shippori Mincho",serif;font-style:normal;opacity:.8}
+.em-dos.f-manga .t{border-top:3px double rgba(255,255,255,.35);border-bottom:3px double rgba(255,255,255,.35);margin:8px 0}
+.em-dos.f-webtoon{border-radius:8px;background:#0c0c0e;box-shadow:inset 0 0 0 2px #333}.em-dos.f-webtoon .t{color:#7fe0d6}
+.em-dos.nouv{width:34px;height:150px;background:rgba(200,50,60,.12);box-shadow:none;color:var(--acc);justify-content:center;font:300 26px "Lexend",sans-serif}
+.em-cov{position:relative;flex:0 0 auto;height:286px;aspect-ratio:var(--r);margin:0 14px;padding:0;border:0;cursor:pointer;background:#1d1b19 center/cover;border-radius:2px 4px 4px 2px;box-shadow:inset 4px 0 0 rgba(255,255,255,.2),inset 9px 0 12px rgba(0,0,0,.3),5px 0 0 #ece5d6,6px 1px 0 #cfc6b4,0 22px 30px -10px rgba(0,0,0,.85);animation:emCov .45s cubic-bezier(.2,.8,.2,1) both;max-width:62vw}
+.em-cov.rigide{box-shadow:inset 5px 0 0 rgba(0,0,0,.35),inset 6px 0 0 rgba(255,255,255,.2),0 0 0 3px #2b2622,6px 0 0 #ece5d6,0 22px 30px -10px rgba(0,0,0,.85)}
+.em-cov.f-webtoon{border-radius:16px;border:5px solid #0c0c0e;box-shadow:0 0 0 1px #444,0 22px 30px -10px rgba(0,0,0,.85);background-position:top}
+.em-cov:hover{transform:translateY(-10px)}
+.em-cov u{position:absolute;right:8px;bottom:8px;padding:3px 6px;background:#0f0e0d;color:#f1ebe0;font:700 9px "JetBrains Mono",monospace;letter-spacing:.12em;text-decoration:none}
+.em-cov b{position:absolute;inset:14% 10% auto;font:400 22px/1 "Anton",sans-serif;color:#f1ebe0;text-transform:uppercase}
+@keyframes emCov{from{opacity:.3;transform:translateY(16px) scale(.96)}}
+.em-notice{display:grid!important;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px!important;padding:18px 18px 18px 20px!important;background:rgba(255,255,255,.025)!important;border:0!important;border-left:2px solid var(--acc)!important}
+@media (min-width:700px){.em-notice{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+.em-meta{margin:0 0 6px;font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.2em;color:rgba(241,235,224,.55)}
+.em-notice h2{margin:0;font:600 34px/1 "Cormorant Garamond",serif!important}
+.em-notice .em-aut{margin:6px 0 0;font:italic 500 18px "Cormorant Garamond",serif;color:var(--acc)}
+.em-ab{margin:8px 0 0;max-width:62ch;font-size:14px;line-height:1.55;color:rgba(241,235,224,.65)}
+.em-nacts{display:flex;gap:8px;flex-wrap:wrap}.em-nacts>*{flex:1;min-width:130px}
+@media (min-width:700px){.em-nacts{flex-direction:column}}
+.em-vide{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:40px 16px;background:rgba(200,50,60,.06);border:0;color:#f1ebe0;cursor:pointer}.em-vide b{font:300 40px "Lexend",sans-serif;color:var(--acc)}.em-vide small{color:rgba(241,235,224,.55)}
 </style>
 
 <div class="em-top"><button type="button" class="em-b" id="em-ret">‹ PROTOTYPES</button><span class="em-t">P10 · EMAKI<button type="button" id="em-nom" aria-label="Réglages de l'emaki">Mes emaki</button></span></div>
@@ -480,6 +516,9 @@ let MES = [
   { ex: 1, titre: "Paname 87", auteur: "Brichel", format: "bd", taille: "album", feuille: "ivoire", edition: "cartonne", papier: "mat", g: 135, reliure: "rigide", jaq: 0, fin: "mat", outils: ["pl"], script: [], sb: [], chaps: [{ nom: "Chapitre 1", etat: "En ligne", pl: PL("em-bd", 3, 1275, 1700) }], chap: 0, couv: "up-970b82b4.webp" },
   { ex: 1, titre: "Néon", auteur: "Brichel", format: "webtoon", taille: "800", feuille: "noir", outils: ["pl"], script: [], sb: [], chaps: [{ nom: "Épisode 1", etat: "En ligne", pl: PL("em-wt", 3, 800, [2200, 2400, 2000]) }], chap: 0, couv: "em-wt-02.webp" },
 ];
+MES[0].resume = "Sur le toit d'un dojo, sous un ciel rouge, un élève s'entraîne encore et encore. Ce soir, le maître ne viendra pas."; MES[0].tome = 1;
+MES[1].resume = "Paname, 1987. La nuit où tout a commencé : une course, un avion rouge, et une ville qui ne dort jamais.";
+MES[2].resume = "Néon, épisode 1 : qui est là ? Un webtoon à lire du bout du pouce, de haut en bas.";
 let ecran = "liste", W = null, P = null, tab = "pl", sbi = 0, dessin = false, lectP = 0, deplace = -1, focusL = -1;
 const fm = () => FORMATS[P.format], wt = () => P.format === "webtoon", feuille = () => (FEUILLES.find((f) => f[0] === P.feuille) || FEUILLES[0])[2], ratio = () => (fm().tailles.find((t) => t[0] === P.taille) || fm().tailles[0])[2];
 const mot = () => (wt() ? { ch: "épisode", Ch: "Épisode", pl: "bande", Pl: "Bande", pls: "bandes" } : { ch: "chapitre", Ch: "Chapitre", pl: "planche", Pl: "Planche", pls: "planches" });
@@ -493,20 +532,25 @@ const feuil = (titre, corps, ferme = "FERMER") => { const F = $("em-feuil"); $("
 const fermeFeuil = () => $("em-feuil").classList.remove("on");
 
 // ===================== mes emaki =====================
-// l'accueil : tes tomes debout sur une étagère ; touche-en un, il s'avance et sa fiche s'ouvre dessous
+// l'accueil, comme le Manuscrit et le Carnet : un rayon de dos ; le volume choisi montre sa couverture, sa notice s'ouvre dessous
 let SEL = 0;
 const pagesDe = (m) => m.chaps.reduce((a, c) => a + c.pl.length, 0);
-function tome(m, i) {
-  const f = m.format, rig = m.reliure === "rigide";
-  return `<button type="button" class="em-tome f-${f} ${rig ? "rigide" : ""} ${m.format === "manga" ? "rtl" : ""} ${i === SEL ? "on" : ""}" data-sel="${i}" aria-label="${esc(m.titre)}"><span class="c" style="background-image:url(${I(m.couv || (m.chaps[0].pl[0] || {}).src || "")})">${m.couv || m.chaps[0].pl.length ? "" : `<em>${esc(m.titre)}</em>`}</span>${m.tome ? `<u>${esc(m.tome)}</u>` : ""}</button>`;
+const DOS = ["#c8323c", "#1f4e79", "#14161a", "#2f5d3a", "#5b2a6e", "#c8811a"];
+const couvDe = (m) => m.couv || (m.chaps[0].pl[0] || {}).src || "";
+function volume(m, i) {
+  const f = m.format, c = m.dos || DOS[i % DOS.length], r = (FORMATS[f].tailles.find((t) => t[0] === m.taille) || FORMATS[f].tailles[0])[2];
+  if (i === SEL) return `<button type="button" class="em-cov f-${f} ${m.reliure === "rigide" ? "rigide" : ""}" data-sel="${i}" style="--r:${f === "webtoon" ? .5 : r};background-image:url(${I(couvDe(m))})" aria-label="${esc(m.titre)} : lire">${couvDe(m) ? "" : `<b>${esc(m.titre)}</b>`}${m.ex ? `<u>EXEMPLE</u>` : ""}</button>`;
+  const h = f === "bd" ? 250 : f === "webtoon" ? 214 : 226, w = f === "bd" ? 40 : f === "webtoon" ? 30 : 34 + (pagesDe(m) % 3) * 4;
+  return `<button type="button" class="em-dos f-${f}" data-sel="${i}" style="--c:${c};width:${w}px;height:${h}px;--lean:${[0, -2, 1.5, 0, -1][i % 5]}deg" title="${esc(m.titre)}"><span class="t">${esc(m.titre)}</span><span class="f">${f === "manga" ? `<b>${esc(m.tome || 1)}</b>` : ""}<i>${f === "manga" ? "漫" : f === "bd" ? "BD" : f === "comics" ? "C" : "W"}</i></span></button>`;
 }
 function liste() {
   if (SEL >= MES.length) SEL = 0;
-  const m = MES[SEL], n = m ? pagesDe(m) : 0, F = m && FORMATS[m.format];
-  $("em-listec").innerHTML = `<div class="em-tete"><div><p class="em-eyebrow">// EMAKI · ${pluriel(MES.length, "ŒUVRE")}</p><h3>Tes emaki</h3><p class="em-sub">Un manga, une BD ou un webtoon, lu à son vrai format. Tout reste privé jusqu'à ce que tu le publies.</p></div><button type="button" class="em-go" data-nouv="1">+ NOUVEAU</button></div>
-  <p class="em-sect">SUR TON ÉTAGÈRE</p><div class="em-etag"><div class="em-rayon"><button type="button" class="em-tome nouv" data-nouv="1" aria-label="Nouvel emaki"><span class="c"><b>+</b><small>NOUVEAU</small></span></button>${MES.map(tome).join("")}</div></div>
-  ${m ? `<div class="em-notice"><p class="em-eyebrow">${F.l.toUpperCase()} · ${F.s.toUpperCase()} · ${pluriel(m.chaps.length, wt0(m) ? "ÉPISODE" : "CHAPITRE")}${n ? ` · ${n} PAGES` : ""}${m.ex ? " · EXEMPLE" : ""}</p><h2>${esc(m.titre)}</h2>${m.auteur ? `<p class="em-aut">de ${esc(m.auteur)}</p>` : ""}
-    <div class="em-nacts">${n ? `<button type="button" class="em-go" data-lirel="${SEL}">${wt0(m) ? "▶ LIRE" : "📖 LIRE"}</button>` : ""}<button type="button" class="em-go ${n ? "creux" : ""}" data-ouv="${SEL}">✎ ${n ? "MODIFIER" : "COMMENCER"}</button></div></div>` : ""}`;
+  const m = MES[SEL], n = m ? pagesDe(m) : 0, F = m && FORMATS[m.format], ed = m && EDITIONS[m.format] && EDITIONS[m.format].find((x) => x.k === m.edition);
+  $("em-listec").innerHTML = `<header class="em-shead"><div><p class="em-eyebrow">// EMAKI · ${MES.length} ŒUVRE${MES.length > 1 ? "S" : ""}</p><h3>Tes emaki</h3><p class="em-sub">Un manga, une BD ou un webtoon, lu à son vrai format. Tout reste privé jusqu'à ce que tu le publies.</p></div><button type="button" class="em-pri" data-nouv="1">+ Nouvel emaki</button></header>
+  ${MES.length ? `<div class="em-rack"><span class="em-rack-k" aria-hidden="true">絵</span><button type="button" class="em-step" data-pas="-1" aria-label="Précédent">‹</button><div class="em-rail" id="em-rail">${MES.map(volume).join("")}<button type="button" class="em-dos nouv" data-nouv="1" aria-label="Nouvel emaki"><span>+</span></button></div><button type="button" class="em-step" data-pas="1" aria-label="Suivant">›</button><p class="em-rack-tag"><b>RAYON 01-A</b><span>MES EMAKI</span><i>${MES.length} VOLUME${MES.length > 1 ? "S" : ""}</i></p></div>` : `<button type="button" class="em-vide" data-nouv="1"><b>+</b><span>Ton premier emaki</span><small>Un manga, une BD ou un webtoon</small></button>`}
+  ${m ? `<div class="em-notice" key="${SEL}"><div><p class="em-meta">${F.l.toUpperCase()} · ${F.s.toUpperCase()}${ed ? " · " + ed.l.toUpperCase() : ""} · ${pluriel(m.chaps.length, wt0(m) ? "ÉPISODE" : "CHAPITRE")}${n ? ` · ${n} PAGES` : ""}${m.ex ? " · EXEMPLE" : ""}</p><h2>${esc(m.titre)}</h2>${m.auteur ? `<p class="em-aut">${esc(m.auteur)}</p>` : ""}${m.resume ? `<p class="em-ab">${esc(m.resume)}</p>` : ""}</div>
+    <div class="em-nacts">${n ? `<button type="button" class="em-pri" data-lirel="${SEL}">${wt0(m) ? "▶ Lire" : "📖 Lire"}</button>` : ""}<button type="button" class="em-ghost" data-ouv="${SEL}">✎ ${n ? "Modifier" : "Commencer"}</button></div></div>` : ""}`;
+  const r = $("em-rail"), c = r && r.querySelector(".em-cov"); if (c) r.scrollLeft = c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2;
 }
 const wt0 = (m) => m.format === "webtoon";
 // ===================== l'assistant : quoi, format, titre =====================
@@ -846,6 +890,7 @@ function montre(e) { ecran = e; deplace = -1; ["liste", "wiz", "proj"].forEach((
 $("em-ret").onclick = () => (ecran === "liste" ? aller("") : montre("liste"));
 $("em-nom").onclick = () => ecran === "proj" && reglages();
 $("em-listec").addEventListener("click", (e) => {
+  const ps = e.target.closest("[data-pas]"); if (ps) { SEL = Math.max(0, Math.min(MES.length - 1, SEL + +ps.dataset.pas)); return liste(); }
   const sl = e.target.closest("[data-sel]"); if (sl) { const i = +sl.dataset.sel; if (i === SEL && pagesDe(MES[i])) { P = MES[i]; return lecteurDepuis("liste"); } SEL = i; return liste(); }
   const lr = e.target.closest("[data-lirel]"); if (lr) { P = MES[+lr.dataset.lirel]; return lecteurDepuis("liste"); }
   if (e.target.closest("[data-nouv]")) { W = { etape: 0, quoi: "pl", format: "manga", taille: "b6", edition: "tanko", titre: "", auteur: "" }; return montre("wiz"); }
