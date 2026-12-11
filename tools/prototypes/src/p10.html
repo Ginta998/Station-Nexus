@@ -623,6 +623,104 @@
 .bo-in{background:linear-gradient(270deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 7%,transparent 14%),var(--pap)!important}
 .em-cv.bo.droite .bo-in{background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 7%,transparent 14%),var(--pap)!important}
 .bo-in i{position:absolute;inset:7% 9% 8%;background:center/contain no-repeat;mix-blend-mode:multiply}
+/* ---- lisibilité : onglets entiers, taille réelle, finitions visibles ---- */
+.em-wtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;width:100%;max-width:560px;padding:0 6px;box-sizing:border-box}
+.em-wtabs button{min-width:0;padding:0 1px;font-size:11.5px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-wseg{margin-top:18px!important}
+.em-wst{min-height:calc(min(28vh,240px) + 18px);align-content:end;padding:6px 0 4px!important}
+.em-cv.bo.xl{height:calc(min(28vh,240px) * var(--hs,1))}
+.em-astrip.coul{min-height:0;padding-top:0}.em-astrip.coul .em-atc{min-width:40px}.em-astrip.coul .em-atc .v{height:34px;min-width:34px}
+.em-sw{display:block;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.em-wdit{text-transform:none!important;letter-spacing:.02em!important;font:400 12.5px/1.5 "Lexend",sans-serif!important;max-width:520px;color:rgba(241,235,224,.6)!important}
+.em-wdit b{font-weight:600;color:#f1ebe0!important}
+.em-cv.bo.fin-brillant .bo-lus{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.32) 42%,transparent 54%) 0 0/250% 100%,linear-gradient(115deg,rgba(255,255,255,.14),transparent 32%);animation:boReflet 4.5s ease-in-out infinite alternate}
+@keyframes boReflet{from{background-position:100% 0,0 0}to{background-position:-60% 0,0 0}}
+.em-cv.bo.fin-mat .bo-lus{background:rgba(255,255,255,.03)}.em-cv.bo.fin-mat .bo-fc{filter:saturate(.9) contrast(.96)}
+.em-cv.bo.fin-soft .bo-lus{background:rgba(255,255,255,.06);backdrop-filter:blur(.3px)}.em-cv.bo.fin-soft .bo-fc{filter:saturate(.82) brightness(.97)}
+.em-cv.bo.rabats .bo-fc::before{content:"";position:absolute;top:0;bottom:0;right:0;width:2px;background:rgba(0,0,0,.25);box-shadow:-1px 0 0 rgba(255,255,255,.2)}
+.em-cv.bo.droite.rabats .bo-fc::before{right:auto;left:0}
+/* ---- les modèles de couverture : tout en unités du livre (cqw), donc nets en vignette comme en grand ---- */
+.bo-fc.tp{container-type:size;overflow:hidden;background:#fff}
+.tp .art{position:absolute;background:var(--a) center top/cover no-repeat}
+.tp .art.vide{background:repeating-conic-gradient(from 0deg at 50% 60%,color-mix(in srgb,var(--a) 30%,#141414) 0 4deg,color-mix(in srgb,var(--a) 55%,#141414) 4deg 9deg)}
+.tp .art.vide::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(0,0,0,.22) 1px,transparent 1.6px) 0 0/6px 6px;mix-blend-mode:multiply}
+.tp .mq{position:absolute;left:6cqw;top:4cqw;z-index:3;font:700 4.4cqw/1 "Michroma",sans-serif;font-style:normal;padding:1.2cqw 1.6cqw;background:#111;color:#fff}
+.tp .lg{position:absolute;z-index:3;text-transform:uppercase;overflow-wrap:anywhere;line-height:.9}
+.tp .no{position:absolute;z-index:3;font-style:normal;line-height:1}
+.tp .au{position:absolute;z-index:3;font:700 3.6cqw/1.2 "Oswald",sans-serif;letter-spacing:.08em}
+.tp .au span{display:block;font-size:2.4cqw;letter-spacing:.14em;opacity:.8}
+/* Shōnen : fond blanc, l'image dans une fenêtre, un gros logo en bas, le numéro dans un rond */
+.tp-shonen{background:#fbfaf6!important}
+.tp-shonen .art{inset:9cqw 7cqw 34cqh;box-shadow:0 0 0 1.2cqw #fff,0 0 0 2cqw var(--a)}
+.tp-shonen .lg{left:5cqw;right:5cqw;bottom:15cqh;font:400 15cqw/.88 "Anton",sans-serif;color:var(--a);transform:rotate(-4deg);text-shadow:.8cqw .8cqw 0 #111,-.4cqw -.4cqw 0 #fff;letter-spacing:.01em}
+.tp-shonen .no{right:5cqw;bottom:3.5cqh;width:15cqw;height:15cqw;display:grid;place-items:center;border-radius:50%;background:var(--a);color:#fff;font:400 9cqw "Anton",sans-serif}
+.tp-shonen .au{left:6cqw;bottom:4cqh;color:#111}
+/* Pleine page : l'image à fond perdu, le titre en haut, le numéro énorme en bas */
+.tp-pleine .art{inset:0}
+.tp-pleine .lg{left:5cqw;right:5cqw;top:14cqw;font:400 14cqw/.9 "Permanent Marker",sans-serif;color:var(--a);text-shadow:.6cqw .6cqw 0 #111,-.3cqw -.3cqw 0 #111,.3cqw -.3cqw 0 #111}
+.tp-pleine .no{left:5cqw;bottom:9cqh;font:400 18cqw "Anton",sans-serif;color:#fff;text-shadow:0 .6cqw 2cqw rgba(0,0,0,.6)}
+.tp-pleine .au{left:5cqw;bottom:4cqh;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.tp-pleine .mq{background:var(--a);color:#111}
+/* Seinen : noir, l'image sombre, le titre à la verticale, un trait rouge */
+.tp-seinen{background:#0c0c0d!important}
+.tp-seinen .art{inset:0 0 0 0;filter:grayscale(.5) brightness(.7) contrast(1.1)}
+.tp-seinen::after{content:"";position:absolute;right:20cqw;top:0;bottom:0;width:1.4cqw;background:var(--a);z-index:2}
+.tp-seinen .lg{right:5cqw;top:8cqw;bottom:20cqh;writing-mode:vertical-rl;font:600 11cqw/1 "Shippori Mincho",serif;color:#fff;letter-spacing:.08em;text-transform:none}
+.tp-seinen .no{left:6cqw;bottom:6cqh;font:400 12cqw "Anton",sans-serif;color:var(--a)}
+.tp-seinen .au{left:6cqw;bottom:2.5cqh;color:#ddd;font-size:3cqw}
+.tp-seinen .mq{background:#fff;color:#111}
+/* Shōjo : pastel, l'image dans une arche, un titre en italique */
+.tp-shojo{background:color-mix(in srgb,var(--a) 22%,#fff)!important}
+.tp-shojo::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 2px) 0 0/9cqw 9cqw;opacity:.7}
+.tp-shojo .art{left:12cqw;right:12cqw;top:10cqw;bottom:32cqh;border-radius:40cqw 40cqw 2cqw 2cqw;box-shadow:0 0 0 1.5cqw #fff}
+.tp-shojo .lg{left:6cqw;right:6cqw;bottom:12cqh;text-align:center;font:italic 600 12cqw/.95 "Cormorant Garamond",serif;color:var(--a);text-transform:none;text-shadow:0 0 2cqw #fff}
+.tp-shojo .no{left:50%;transform:translateX(-50%);bottom:4cqh;font:600 6cqw "Cormorant Garamond",serif;color:#fff;background:var(--a);border-radius:50%;width:10cqw;height:10cqw;display:grid;place-items:center}
+.tp-shojo .au{right:6cqw;top:4cqw;color:var(--a)}
+.tp-shojo .mq{background:var(--a)}
+/* Collector : blanc, de grandes bandes diagonales, le titre à la verticale, le numéro sur deux chiffres */
+.tp-collector{background:repeating-linear-gradient(-55deg,#fbfbf8 0 9cqw,color-mix(in srgb,var(--a) 30%,#fff) 9cqw 13cqw)!important}
+.tp-collector .art{left:22cqw;right:0;top:6cqw;bottom:20cqh;-webkit-mask:linear-gradient(90deg,transparent,#000 12%);mask:linear-gradient(90deg,transparent,#000 12%)}
+.tp-collector .lg{left:4cqw;top:10cqw;bottom:22cqh;writing-mode:vertical-rl;transform:rotate(180deg);font:400 11cqw/1 "Oswald",sans-serif;color:#151515;letter-spacing:.04em}
+.tp-collector .no{right:6cqw;bottom:4cqh;font:400 20cqw "Oswald",sans-serif;color:transparent;-webkit-text-stroke:.6cqw #151515}
+.tp-collector .au{left:22cqw;bottom:5cqh;color:#151515}
+/* Épuré : une couleur, une petite image carrée, le titre espacé */
+.tp-minimal{background:var(--a)!important}
+.tp-minimal .art{left:24cqw;right:24cqw;top:30cqh;aspect-ratio:1;bottom:auto}
+.tp-minimal .lg{left:6cqw;right:6cqw;top:14cqh;text-align:center;font:400 6.4cqw/1.2 "Michroma",sans-serif;color:#fff;letter-spacing:.3em}
+.tp-minimal .no{left:0;right:0;bottom:12cqh;text-align:center;font:400 6cqw "Michroma",sans-serif;color:#fff}
+.tp-minimal .au{left:0;right:0;bottom:5cqh;text-align:center;color:rgba(255,255,255,.8)}
+.tp-minimal .mq{background:#fff;color:#111}
+/* BD franco-belge : l'auteur puis le titre en haut, l'image en dessous, la marque en bas */
+.tp-franco .art{inset:0}
+.tp-franco::before{content:"";position:absolute;left:0;right:0;top:0;height:34cqh;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);z-index:1}
+.tp-franco .au{left:0;right:0;top:5cqw;text-align:center;color:#fff;font-size:3.4cqw}
+.tp-franco .lg{left:5cqw;right:5cqw;top:10cqw;text-align:center;font:400 13cqw/.9 "Anton",sans-serif;color:var(--a);text-shadow:.5cqw .5cqw 0 #111}
+.tp-franco .no{left:5cqw;bottom:4cqh;font:400 5cqw "Oswald",sans-serif;color:#fff;background:#111;padding:.6cqw 2cqw}
+.tp-franco .mq{left:auto;right:5cqw;top:auto;bottom:4cqh}
+/* Comics : la marque en haut à gauche, un énorme logo, l'image à fond perdu */
+.tp-comics .art{inset:0}
+.tp-comics .mq{background:var(--a);color:#fff;font-size:5cqw}
+.tp-comics .lg{left:4cqw;right:4cqw;top:14cqw;font:400 16cqw/.85 "Bebas Neue","Anton",sans-serif;color:#fff;text-shadow:.8cqw .8cqw 0 var(--a),1.4cqw 1.4cqw 0 #111}
+.tp-comics .no{left:22cqw;top:4.4cqw;font:700 4cqw "JetBrains Mono",monospace;color:#fff;background:#111;padding:.6cqw 1.2cqw}
+.tp-comics .au{left:4cqw;bottom:3cqh;color:#fff;text-shadow:0 1px 3px #000}
+/* Roman graphique : crème, l'image encadrée au centre, un titre à empattements */
+.tp-graphique{background:#efe9dc!important}
+.tp-graphique .art{left:10cqw;right:10cqw;top:10cqw;bottom:30cqh}
+.tp-graphique .lg{left:6cqw;right:6cqw;bottom:13cqh;text-align:center;font:600 10cqw/.95 "Cormorant Garamond",serif;color:#1d1d1d;text-transform:none}
+.tp-graphique .au{left:0;right:0;bottom:6cqh;text-align:center;color:#1d1d1d;font-family:"Cormorant Garamond",serif;font-style:italic;letter-spacing:.04em}
+.tp-graphique .no{display:none}
+.tp-graphique .mq{left:auto;right:6cqw;top:auto;bottom:2.5cqh;font-size:3cqw}
+/* Intégrale : noir, titre doré, l'image dans un cartouche */
+.tp-integrale{background:#121212!important}
+.tp-integrale .art{left:12cqw;right:12cqw;top:30cqh;bottom:18cqh;box-shadow:0 0 0 .8cqw var(--a)}
+.tp-integrale .lg{left:6cqw;right:6cqw;top:8cqw;text-align:center;font:500 10cqw/1 "Cinzel",serif;color:var(--a)}
+.tp-integrale .no::before{content:"INTÉGRALE";display:block;font:600 3cqw "JetBrains Mono",monospace;letter-spacing:.3em}
+.tp-integrale .no{left:0;right:0;bottom:7cqh;text-align:center;color:var(--a);font-size:0}
+.tp-integrale .au{left:0;right:0;top:calc(8cqw + 24cqw);text-align:center;color:#ddd;font-size:3cqw}
+.tp-integrale .mq{background:var(--a);color:#111}
+.em-dim{display:block;font:500 9.5px "JetBrains Mono",monospace;color:rgba(241,235,224,.45);margin-top:2px}
+.em-wl .em-atc .v{height:88px}
+.em-wti{margin-top:2px!important;font-size:24px!important}.em-wau{font-size:15px!important}.em-wl .em-astrip{min-height:0!important;padding-bottom:4px}.em-wl .em-atc .v{height:80px}
 </style>
 
 <div class="em-top"><button type="button" class="em-b" id="em-ret">‹ PROTOTYPES</button><span class="em-t">P10 · EMAKI<button type="button" id="em-nom" aria-label="Réglages de l'emaki">Mes emaki</button></span></div>
@@ -716,16 +814,29 @@ const tailleR = (m) => (m.format === "webtoon" ? .5 : (FORMATS[m.format].tailles
 // avec la marque de l'éditeur en haut, le titre à la verticale, le numéro du tome en bas ; l'image vit sur la jaquette.
 // Une BD se relie à gauche, cartonnée. Le livre peut s'ouvrir pour montrer son papier.
 const PAGE_EX = { manga: "em-manga-02.webp", bd: "em-bd-01.webp", comics: "em-bd-02.webp" };
+// des modèles de couverture, comme les éditeurs : ils mettent en page TON image (ou un motif en attendant), ton titre, ton numéro
+const TPLS = {
+  manga: [["shonen", "Shōnen", "#ef5a1d"], ["pleine", "Pleine page", "#ffffff"], ["seinen", "Seinen", "#d21f3c"], ["shojo", "Shōjo", "#e46a9a"], ["collector", "Collector", "#3fa7c9"], ["minimal", "Épuré", "#1f2a44"]],
+  bd: [["franco", "Franco-belge", "#f2c230"], ["comics", "Comics", "#d8262c"], ["graphique", "Roman graphique", "#1d1d1d"], ["integrale", "Intégrale", "#c9a24a"]],
+};
+TPLS.comics = TPLS.bd;
+const ACCENTS = ["#ef5a1d", "#d21f3c", "#e46a9a", "#3fa7c9", "#f2c230", "#2f9e6a", "#7a4fd1", "#1d1d1d", "#ffffff"];
+const tplDe = (m) => m.tpl || (TPLS[m.format] || [[""]])[0][0];
+const accDe = (m) => m.acc || ((TPLS[m.format] || []).find((x) => x[0] === tplDe(m)) || [0, 0, "#ef5a1d"])[2];
+function faceTpl(m, img, t = tplDe(m)) {
+  const n = String(m.tome || 1), au = esc((m.auteur || "").toUpperCase()), ti = esc(m.titre || "Titre"), art = `<i class="art ${img ? "" : "vide"}" style="${img ? `background-image:url(${I(img)})` : ""}"></i>`;
+  return `<span class="bo-fc tp tp-${t}" style="--a:${accDe(m)}">${art}<em class="mq">N</em><b class="lg">${ti}</b><i class="no">${t === "collector" ? n.padStart(2, "0") : n}</i>${au ? `<small class="au">${t === "shonen" ? `<span>STORY AND ART BY</span>` : ""}${au}</small>` : ""}${m.jaq ? `<i class="bo-jq"></i>` : ""}<i class="bo-lus"></i></span>`;
+}
 const couv = (m, cl = "") => { const img = couvDe(m), c = m.dos || DOS[MES.indexOf(m) % DOS.length] || "#c8323c", n = m.tome || 1, wt = m.format === "webtoon", mg = m.format === "manga";
   // ta couverture telle quelle ; sans image, une couverture typographique (titre, numéro, auteur, marque)
-  const face = img ? `<span class="bo-fc" style="background-image:url(${I(img)})">${m.jaq ? `<i class="bo-jq"></i>` : ""}<i class="bo-lus"></i></span>`
-    : `<span class="bo-fc typo" style="--c:${c}"><em class="bo-mq">N</em><b>${esc(m.titre)}</b>${mg ? `<i class="bo-vol">${n}</i>` : ""}${m.auteur ? `<small>${esc(m.auteur)}</small>` : ""}<i class="bo-lus"></i></span>`;
+  const face = img && !m.tpl ? `<span class="bo-fc" style="background-image:url(${I(img)})">${m.jaq ? `<i class="bo-jq"></i>` : ""}<i class="bo-lus"></i></span>` : faceTpl(m, img);
   if (wt) return `<span class="em-cv ${cl} f-webtoon" style="--r:${tailleR(m)}"><span class="fc" style="${img ? `background-image:url(${I(img)})` : `--c:${c}`}"></span></span>`;
   const pap = (PAPIERS[m.papier] || PAPIERS.offset || {}).c || "#f4efe4", pls = ((m.chaps && m.chaps[0] && m.chaps[0].pl) || []).map((p) => p.src), ex = { manga: ["em-manga-02.webp", "em-manga-03.webp"], bd: ["em-bd-01.webp", "em-bd-02.webp"], comics: ["em-bd-02.webp", "em-bd-03.webp"] }[m.format] || [];
-  const p1 = pls[0] || ex[0], p2 = pls[1] || ex[1] || p1, k = `em-cv bo ${cl} f-${m.format} ${mg ? "droite" : "gauche"} ${m.reliure === "rigide" ? "rigide" : "souple"}`;
+  const p1 = pls[0] || ex[0], p2 = pls[1] || ex[1] || p1, k = `em-cv bo ${cl} f-${m.format} ${mg ? "droite" : "gauche"} ${m.reliure === "rigide" ? "rigide" : "souple"} ${m.reliure === "rabats" ? "rabats" : ""} fin-${m.fin || "brillant"}`;
+  const hcm = parseFloat(((FORMATS[m.format].tailles.find((t) => t[0] === m.taille) || FORMATS[m.format].tailles[0])[1].match(/× ([\d,]+) cm/) || [0, "1"])[1].replace(",", ".")), hmax = Math.max(...FORMATS[m.format].tailles.map((t) => parseFloat(((t[1].match(/× ([\d,]+) cm/) || [0, "1"])[1]).replace(",", "."))));
   if (!cl.includes("xl")) return `<span class="${k}" style="--r:${tailleR(m)};--pap:${pap}"><span class="bo-ferme">${face}</span></span>`;
   // en grand : une double page à plat ; fermé, la couverture est posée dessus et le livre est recentré
-  return `<span class="${k}" style="--r:${tailleR(m)};--pap:${pap};--dc:${c}"><span class="bo-sp">
+  return `<span class="${k}" style="--r:${tailleR(m)};--pap:${pap};--dc:${c};--hs:${Math.pow(hcm / hmax, .8).toFixed(3)}"><span class="bo-sp">
     <span class="bo-pg a"><i style="background-image:url(${I(mg ? p2 : p1)})"></i></span><span class="bo-pg b"><i style="background-image:url(${I(mg ? p1 : p2)})"></i></span>
     <span class="bo-cv">${face}<span class="bo-in"><i style="background-image:url(${I(mg ? p1 : p1)})"></i></span></span></span></span>`; };
 const meta = (m) => { const n = pagesDe(m); return `<span class="em-mt"><span>${FORMATS[m.format].l}</span><span>${n ? n + " pages" : "à commencer"}</span><span class="em-st">${m.ex ? "Exemple" : "Privé"}</span></span>`; };
@@ -764,7 +875,7 @@ function objDepart(k) {
 const ETAPES = () => ["Ta création", W.format === "webtoon" ? "L'écran" : "Le livre", "L'intérieur"];
 const NOMS_F = { manga: ["Un manga", "Se lit de droite à gauche"], bd: ["Une BD", "Un album, de gauche à droite"], comics: ["Un comics", "Le format américain"], webtoon: ["Un webtoon", "Se lit de haut en bas"] };
 function brouillon(f) {
-  const w = f === "webtoon", D = { titre: "", auteur: W.auteur || "", format: f, taille: FORMATS[f].tailles[0][0], feuille: f === "manga" ? "manga" : "blanc", outils: [], script: [], sb: [], edition: "", papier: "offset", g: 90, reliure: "souple", jaq: 0, fin: "brillant", chaps: [{ nom: w ? "Épisode 1" : "Chapitre 1", etat: "En cours", pl: [] }], chap: 0, couv: "", tome: 1, dos: DOS[MES.length % DOS.length] };
+  const w = f === "webtoon", D = { titre: "", auteur: W.auteur || "", format: f, taille: FORMATS[f].tailles[0][0], feuille: f === "manga" ? "manga" : "blanc", outils: [], script: [], sb: [], edition: "", papier: "offset", g: 90, reliure: "souple", jaq: 0, fin: "brillant", chaps: [{ nom: w ? "Épisode 1" : "Chapitre 1", etat: "En cours", pl: [] }], chap: 0, couv: "", tome: 1, dos: "#1d1d1d", tpl: (TPLS[f] || [[""]])[0][0], acc: "" };
   if (EDITIONS[f]) appliqueEd(D, EDITIONS[f][0]); return D;
 }
 function wiz(anim) {
@@ -776,8 +887,8 @@ function wiz(anim) {
     h = `<div class="em-wl"><div class="em-wst ${anim ? "arrive" : ""}"><span class="em-wbk">${couv({ ...D, titre: D.titre || NOMS_F[D.format][0].replace(/^Une? /, "Ton ").replace("Ton BD", "Ta BD") }, "xl" + (W._ouv ? " ouvert" : ""))}</span></div>
       ${D.format !== "webtoon" ? `<div class="em-wseg"><button type="button" class="${W.vue !== "pages" ? "on" : ""}" data-wvue="livre">Le livre</button><button type="button" class="${W.vue === "pages" ? "on" : ""}" data-wvue="pages">Les pages</button></div>` : ""}
       <input class="em-wti" id="em-titre" maxlength="60" value="${esc(D.titre)}" placeholder="Le titre" autocomplete="off"><input class="em-wau" id="em-auteur" maxlength="60" value="${esc(D.auteur)}" placeholder="Ton nom d'artiste" autocomplete="off">
-      ${D.format === "webtoon" ? `<p class="em-wdit">La largeur de tes bandes.</p><div class="em-astrip">${stripLivre(D, "fmt")}</div>` : `<p class="em-wdit">${ed ? `<b>${ed.l}</b> · ` : ""}${(PAPIERS[D.papier] || {}).l} ${D.g} g · ${COUVS[D.reliure].toLowerCase()}${D.jaq ? ", jaquette" : ""}</p>
-      <div class="em-wtabs">${ONGLETS_W(D).map(([k, l]) => `<button type="button" class="${on === k ? "on" : ""}" data-wong="${k}">${l}</button>`).join("")}</div><div class="em-astrip" key="${on}">${stripLivre(D, on)}</div>`}</div>`; }
+      ${D.format === "webtoon" ? `<p class="em-wdit">La largeur de tes bandes.</p><div class="em-astrip">${stripLivre(D, "fmt")}</div>` : `
+      <div class="em-wtabs">${ONGLETS_W(D).map(([k, l]) => `<button type="button" class="${on === k ? "on" : ""}" data-wong="${k}">${l}</button>`).join("")}</div><div class="em-astrip" key="${on}">${stripLivre(D, on)}</div>${on === "couv" ? `<div class="em-astrip coul">${stripLivre(D, "coul")}</div>` : ""}<p class="em-wdit">${ditLivre(D, on)}</p>`}</div>`; }
   if (e === 2) { const n = D.chaps[0].pl.length, M0 = D.format === "webtoon" ? "bandes" : "planches";
     h = `<div class="em-w2"><p class="em-q">Et dedans ?</p><div class="em-departs">${[["pl", n ? `${n} ${M0} prêtes` : `Mes ${M0}`, n ? "Touche pour en ajouter" : "PDF, images ou ZIP : je les dépose"], ["script", "Le script", "J'écris, ou j'importe le mien"], ["sb", "Le storyboard", "Je prépare mes pages"]].map(([k, l, d0], i) => `<button type="button" class="em-dep ${W.quoi === k ? "on" : ""}" data-quoi="${k}" style="--d:${i * 80}ms"><span class="o">${k === "pl" && n ? `<span class="em-opl">${D.chaps[0].pl.slice(0, 3).map((p, j) => `<i style="background-image:url(${I(p.src)});--r:${[-9, 0, 8][j]}deg;--x:${[-26, 0, 26][j]}px"></i>`).join("")}</span>` : objDepart(k)}</span><b>${l}</b><small>${d0}</small></button>`).join("")}</div><button type="button" class="em-wvide" data-quoi="vide">Je commence vide</button></div>`; }
   $("em-corps").innerHTML = h;
@@ -1327,17 +1438,30 @@ function livreApercu(o = {}, T = P) {
 const miniC = (o, lab, attr, act) => `<button type="button" class="em-atc ${act ? "on" : ""}" ${attr}><span class="v">${o}</span><span>${lab}</span></button>`;
 function stripLivre(T, on) {
   const cv = T.couv || (T.chaps[0].pl[0] || {}).src || COUV_F[T.format] || "";
-  if (on === "ed") return EDITIONS[T.format].map((x) => miniC(`<span style="--hh:${{ a6: 50, b6: 62, a5: 74, album: 76, us: 66 }[x.taille] || 64}px">${couv({ ...T, couv: cv, reliure: x.reliure, taille: x.taille, edition: x.k }, "ch")}</span>`, x.l.split(" · ")[0], `data-aed="${x.k}"`, T.edition === x.k)).join("");
-  if (on === "fmt") return FORMATS[T.format].tailles.map(([k, l, r]) => miniC(`<i class="em-fmtv" style="aspect-ratio:${r};height:${Math.round(40 + r * 20)}px"></i>`, l.split(" · ")[0], `data-ataille="${k}"`, T.taille === k)).join("");
+  if (on === "ed") return EDITIONS[T.format].map((x) => miniC(`<span style="--hh:${{ bunko: 50, b6: 60, a5: 70, b5: 78, album: 78, a4: 72, rg: 62, us: 66 }[x.taille] || 64}px">${couv({ ...T, reliure: x.reliure, taille: x.taille, edition: x.k, fin: x.fin }, "ch")}</span>`, x.l.split(" · ")[0], `data-aed="${x.k}"`, T.edition === x.k)).join("");
+  if (on === "fmt") return FORMATS[T.format].tailles.map(([k, l, r]) => { const h = parseFloat(((l.match(/× ([\d,]+) cm/) || [0, "20"])[1]).replace(",", ".")); return miniC(T.format === "webtoon" ? `<i class="em-fmtv" style="aspect-ratio:${r};height:${Math.round(40 + r * 20)}px"></i>` : `<span style="--hh:${Math.round(h * 2.6)}px">${couv({ ...T, taille: k }, "ch")}</span>`, `${l.split(" · ")[0]}<small class="em-dim">${(l.split(" · ")[1] || "").replace(" cm", "")}</small>`, `data-ataille="${k}"`, T.taille === k); }).join("");
   if (on === "pap") return Object.entries(PAPIERS).map(([k, x]) => miniC(`<i class="em-papv ${x.grain ? "grain" : ""} ${k === "brillant" ? "glace" : ""}" style="--pap:${x.c}"></i>`, x.l, `data-apap="${k}"`, T.papier === k)).join("") + [55, 65, 90, 135].map((x) => miniC(`<i class="em-gv" style="--e:${Math.round(x / 12)}px;--pap:${(PAPIERS[T.papier] || {}).c || "#f4efe4"}"></i>`, `${x} g`, `data-ag="${x}"`, T.g === x)).join("");
   if (on === "g") return [45, 55, 65, 80, 90, 115, 135, 150].map((x) => miniC(`<i class="em-gv" style="--e:${Math.round(x / 12)}px;--pap:${(PAPIERS[T.papier] || {}).c || "#f4efe4"}"></i>`, `${x} g`, `data-ag="${x}"`, T.g === x)).join("");
-  if (on === "couv") return miniC(`<i class="em-cvimg" style="${T.couv ? `background-image:url(${I(T.couv)})` : ""}">${T.couv ? "" : "⇪"}</i>`, T.couv ? "Changer l'image" : "Ton image", `data-acimg="1"`, false) + Object.entries(COUVS).map(([k, l]) => miniC(`<i class="em-cvv ${k}"></i>`, l.split(" (")[0], `data-acouv="${k}"`, T.reliure === k)).join("") + miniC(`<i class="em-cvv jaq ${T.jaq ? "on" : ""}"></i>`, T.jaq ? "Avec jaquette" : "Sans jaquette", `data-ajaq="1"`, !!T.jaq);
-  if (on === "fin") return Object.entries(FINITIONS).map(([k, l]) => miniC(`<i class="em-finv ${k}" style="background-image:url(${I(cv)})"></i>`, l.replace("Pelliculage ", ""), `data-afin="${k}"`, T.fin === k)).join("");
+  if (on === "couv") return miniC(`<i class="em-cvimg" style="${T.couv ? `background-image:url(${I(T.couv)})` : ""}">${T.couv ? "" : "⇪"}</i>`, T.couv ? "Changer l'image" : "Ton image", `data-acimg="1"`, false)
+    + (TPLS[T.format] || []).map(([k, l]) => miniC(couv({ ...T, tpl: k, acc: T.acc && T.tpl === k ? T.acc : "", couv: T.couv }, "ch"), l, `data-atpl="${k}"`, tplDe(T) === k && (T.tpl || !T.couv))).join("")
+    + (T.couv ? miniC(`<i class="em-cvimg" style="background-image:url(${I(T.couv)})"></i>`, "Image seule", `data-atpl="aucun"`, !T.tpl) : "");
+  if (on === "coul") return ACCENTS.map((c) => miniC(`<i class="em-sw" style="background:${c}"></i>`, "", `data-aacc="${c}"`, accDe(T) === c)).join("");
+  if (on === "fin") return Object.entries(COUVS).map(([k, l]) => miniC(`<i class="em-cvv ${k}"></i>`, l.split(" (")[0], `data-acouv="${k}"`, T.reliure === k)).join("") + miniC(`<i class="em-cvv jaq ${T.jaq ? "on" : ""}"></i>`, T.jaq ? "Avec jaquette" : "Sans jaquette", `data-ajaq="1"`, !!T.jaq) + Object.entries(FINITIONS).map(([k, l]) => miniC(`<i class="em-finv ${k}" style="background-image:url(${I(cv)})"></i>`, l.replace("Pelliculage ", ""), `data-afin="${k}"`, T.fin === k)).join("");
+  return "";
+}
+// une phrase, celle du choix en cours : ce qui change vraiment
+function ditLivre(T, on) {
+  const ed = EDITIONS[T.format] && EDITIONS[T.format].find((x) => x.k === T.edition), t = (FORMATS[T.format].tailles.find((x) => x[0] === T.taille) || FORMATS[T.format].tailles[0])[1];
+  if (on === "ed") return ed ? `<b>${ed.l}</b> · ${ed.d}` : "";
+  if (on === "fmt") return `<b>${t.split(" · ")[0]}</b> · ${t.split(" · ")[1] || ""}`;
+  if (on === "pap") return `<b>${(PAPIERS[T.papier] || {}).l} ${T.g} g</b> · ${(PAPIERS[T.papier] || {}).d || ""}`;
+  if (on === "couv") return T.tpl || !T.couv ? `<b>Modèle ${((TPLS[T.format] || []).find((x) => x[0] === tplDe(T)) || [0, ""])[1]}</b> · ${T.couv ? "avec ton image" : "ajoute ton image : le modèle la met en page"}` : "<b>Ton image seule</b> · sans titre ajouté";
+  if (on === "fin") return `<b>${COUVS[T.reliure]}${T.jaq ? ", jaquette" : ""}</b> · ${FINITIONS[T.fin]}. ${T.reliure === "rigide" ? "Elle tient debout, comme un album." : T.reliure === "rabats" ? "Les rabats se replient à l'intérieur." : "Elle se plie, comme un tankōbon."}`;
   return "";
 }
 const ONGLETS_W = (T) => [...(EDITIONS[T.format] ? [["ed", "Édition"]] : []), ["fmt", "Format"], ["pap", "Papier"], ["couv", "Couverture"], ["fin", "Finition"]];
 function appliqueChoix(T, d) {
-  if (d.aed) appliqueEd(T, EDITIONS[T.format].find((x) => x.k === d.aed)); else if (d.ataille) T.taille = d.ataille; else if (d.apap) T.papier = d.apap; else if (d.ag) T.g = +d.ag; else if (d.acouv) T.reliure = d.acouv; else if (d.ajaq) T.jaq = T.jaq ? 0 : 1; else if (d.afin) T.fin = d.afin; else return false;
+  if (d.atpl) T.tpl = d.atpl === "aucun" ? "" : d.atpl; else if (d.aacc) T.acc = d.aacc; else if (d.aed) appliqueEd(T, EDITIONS[T.format].find((x) => x.k === d.aed)); else if (d.ataille) T.taille = d.ataille; else if (d.apap) T.papier = d.apap; else if (d.ag) T.g = +d.ag; else if (d.acouv) T.reliure = d.acouv; else if (d.ajaq) T.jaq = T.jaq ? 0 : 1; else if (d.afin) T.fin = d.afin; else return false;
   try { window.Trois && window.Trois.Son.papier(); } catch (_) {}
   return true;
 }
