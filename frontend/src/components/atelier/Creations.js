@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { IoArrowBack, IoCloudUploadOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoSearch } from "react-icons/io5";
 import { listCreations, listCategories, getCreation, createCreation, posterUrl, uploadJournalImage } from "@/lib/api";
@@ -228,7 +229,7 @@ export function NouvelleCreation({ at, go }) {
 
 // ---------------------------------------------------------------- ouvrir une œuvre : le même éditeur que sur la Station, en plein écran
 export function useOuvrirOeuvre(at, go) {
-  const qc = useQueryClient();
+  const qc = useQueryClient(); const navigate = useNavigate();
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const [ed, setEd] = useState(null); // { c, sec }
   const ouvrir = async (o, sec) => {
@@ -246,6 +247,6 @@ export function useOuvrirOeuvre(at, go) {
     } catch (_) { toast.error("Impossible d'ouvrir cette œuvre"); }
   };
   // en plein écran, au-dessus de tout l'Atelier (hors de la page, qui bouge)
-  const editeur = ed && <OeuvreFiche key={ed.c.id} initial={ed.c} sec={ed.sec} categories={cats} at={at} onClose={() => setEd(null)} onSaved={() => qc.invalidateQueries({ queryKey: ["creations"] })} onManuscrit={(id) => { setEd(null); go?.({ name: "manuscrit", id }); }} />;
+  const editeur = ed && <OeuvreFiche key={ed.c.id} initial={ed.c} sec={ed.sec} categories={cats} at={at} onClose={() => setEd(null)} onSaved={() => qc.invalidateQueries({ queryKey: ["creations"] })} onManuscrit={(id) => { setEd(null); go?.({ name: "manuscrit", id }); }} nav={navigate} />;
   return [ouvrir, editeur];
 }

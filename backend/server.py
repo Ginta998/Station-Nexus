@@ -1290,6 +1290,19 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
     return Creation(**doc)
 
 
+class BrouillonInput(BaseModel):
+    brouillon: bool
+
+
+# l'interrupteur Brouillon / Sur ma Station : ne touche qu'à ce champ (rien d'autre n'est renvoyé, rien ne peut être vidé)
+@api_router.put("/creations/{cid}/brouillon")
+async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(require_admin)):
+    res = await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), "updated_at": now_iso()}})
+    if res.matched_count == 0:
+        raise HTTPException(404, "Création introuvable")
+    return {"ok": True, "brouillon": bool(payload.brouillon)}
+
+
 @api_router.delete("/creations/{cid}")
 async def delete_creation(cid: str, _admin=Depends(require_admin)):
     res = await db.creations.delete_one({"id": cid})

@@ -7,7 +7,8 @@ import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, 
 import { toast } from "sonner";
 import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry, getMembershipPlan } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
-import { JournalOeuvre } from "@/components/PiecesAtelier";
+import { JournalOeuvre } from "@/components/JournalOeuvre";
+import { ficheSombre, setFicheSombre } from "@/lib/ficheTheme";
 import { useNavigate } from "react-router-dom";
 import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/components/nexus/world";
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
@@ -223,14 +224,13 @@ function longPress(fn) {
   };
 }
 
-// embed : les sections à montrer, posées dans une page (l'œuvre dans l'Atelier) au lieu de la fenêtre
 // only : un seul écran de la page de l'œuvre (Le contenu, La sortie, L'objet, La vitrine, La carte, Le journal) ; titre : son nom
-export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, embed, only, titre }) {
+export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre }) {
   const myThemes = useWorldThemes();
   const nav = useNavigate();
   const [typeOpen, setTypeOpen] = useState(false);
   const [menu, setMenu] = useState(false); // le « … » du haut
-  const [auto, setAuto] = useState(() => { try { return localStorage.getItem("nx-ed-auto") === "1"; } catch (_) { return false; } }); // enregistrer tout seul, au choix
+  const [auto, setAuto] = useState(() => { try { return localStorage.getItem("nx-ed-auto") !== "0"; } catch (_) { return true; } }); // enregistrer tout seul (par défaut), ou le bouton, au choix
   const setAutoP = (v) => { setAuto(v); try { localStorage.setItem("nx-ed-auto", v ? "1" : "0"); } catch (_) { /* rien */ } };
   const SECS = only && only.length ? SECTIONS.filter(([k]) => only.includes(k)) : SECTIONS; // le type est choisi à la création : on ne le change que si on le demande
   const [jaqOpen, setJaqOpen] = useState(false); const jaqDef = useJaqDefault();
@@ -245,8 +245,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const [peek, setPeek] = useState(false);
   const [wtFull, setWtFull] = useState(false); // atelier des thèmes en plein écran
   const [draft, setDraft] = useState(null); // brouillon trouvé à l'ouverture
-  const [dark, setDark] = useState(() => { try { return localStorage.getItem("sx_atelier_dark") !== "0"; } catch (_) { return true; } });
-  const toggleDark = () => setDark((d) => { try { localStorage.setItem("sx_atelier_dark", d ? "0" : "1"); } catch (_) {} return !d; });
+  const [dark, setDark] = useState(() => ficheSombre());
+  const toggleDark = () => setDark((d) => { setFicheSombre(!d); return !d; });
   const [showHistory, setShowHistory] = useState(false);
   const [fullState, setFullState] = useState("ok"); // ok | loading | error — on n'enregistre jamais une version incomplète
   const [saving, setSaving] = useState(false);
@@ -282,6 +282,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   // Enregistrer tout seul (au choix) : peu après chaque changement, sans fermer
   useEffect(() => { if (!open || !auto || !dirty || saving || fullState !== "ok" || !initial?.id) return; const t = setTimeout(() => saveRef.current?.(), 1400); return () => clearTimeout(t); }, [open, auto, dirty, form, saving, fullState]); // eslint-disable-line
   const saveRef = useRef(null);
+  // Rei t'emmène à un endroit précis (la classification, les crédits…) : on y descend
+  useEffect(() => { if (!open || !ancre || fullState !== "ok") return; const t = setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "start" }), 350); return () => clearTimeout(t); }, [open, ancre, fullState]);
   // Aperçu en direct : le monde derrière l'atelier suit tes réglages
   useEffect(() => { if (open && onPeek) onPeek(form); }, [open, form]); // eslint-disable-line
   useEffect(() => () => onPeek?.(null), []); // eslint-disable-line
@@ -289,7 +291,6 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   // Clavier : Échap pour fermer (avec confirmation si rien n'est enregistré), Ctrl/Cmd + S pour enregistrer
   keyRef.current = (e) => {
     if (!open || writing) return;
-    if (embed) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); } return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (peek) setPeek(false); else tryClose(); }
   };
@@ -406,7 +407,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       const garde = new Set((payload.tracks || []).map((t) => ids[t.id] || t.audio_id).filter(Boolean));
       for (const t of (initial?.tracks || [])) if (t.audio_id && !garde.has(t.audio_id)) deleteAsset(t.audio_id).catch(() => {});
       if (!auto) toast.success(isEdit ? "Création mise à jour" : "Création ajoutée");
-      dropDraft(isEdit ? initial.id : null); setDirty(false); onSaved?.(saved); if (!embed && !only) close();
+      dropDraft(isEdit ? initial.id : null); setDirty(false); onSaved?.(saved); if (!only) close();
     } catch { toast.error("Erreur lors de l'enregistrement"); } finally { setSaving(false); }
   };
 
@@ -657,7 +658,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     ),
     content: (
       <>
-        {form.launch_type && form.launch_type !== "info" && !typeOpen ? (
+        {form.launch_type && (form.launch_type !== "info" || isEdit) && !typeOpen ? (
           <div className="rl-kind" data-testid="editor-kind">{(() => { const L = LAUNCH.find(([v]) => v === form.launch_type); const I = L?.[3]; return <>{I && <I size={20} />}<span><b>{L?.[1] || form.launch_type}</b><small>{L?.[2]}</small></span></>; })()}<button type="button" className="rl-btn ghost" onClick={() => setTypeOpen(true)}>Changer de type</button></div>
         ) : <><p className="rl-sub"><b>Ce que lance l'œuvre</b></p>
         <div className="rl-types" data-testid="editor-launch-type">
@@ -781,13 +782,13 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           </div>
         ))}
         <button type="button" className="rl-btn" onClick={() => addCredit("")} data-testid="editor-credit-add"><IoAddOutline /> Ajouter une personne</button>
-        <p className="rl-sub" style={{ marginTop: 26 }}><b>Licence et droits d'auteur</b><span>Ce que le public a le droit de faire de ton œuvre. Sans choix, c'est « Tous droits réservés ». Elle s'affiche dans le Générique.</span></p>
+        <p className="rl-sub" id="rl-licence" style={{ marginTop: 26 }}><b>Licence et droits d'auteur</b><span>Ce que le public a le droit de faire de ton œuvre. Sans choix, c'est « Tous droits réservés ». Elle s'affiche dans le Générique.</span></p>
         <div className="rl-lic" role="radiogroup" aria-label="Licence">{LICENSES.map((l) => (
           <button type="button" key={l.k} role="radio" aria-checked={(form.license || DEFAULT_LICENSE) === l.k} className={"rl-lic-o" + ((form.license || DEFAULT_LICENSE) === l.k ? " on" : "")} onClick={() => set("license", l.k === DEFAULT_LICENSE ? "" : l.k)} data-testid={`editor-license-${l.k}`}>
             <b><i>{l.s}</i>{l.n}</b><span>{l.d}</span>
           </button>))}</div>
         <input className="rl-in" value={form.license_note || ""} onChange={(e) => set("license_note", e.target.value.slice(0, 300))} placeholder="Une précision (facultatif) : « usage en classe autorisé », « contacte-moi pour une licence »…" data-testid="editor-license-note" />
-        <p className="rl-sub" style={{ marginTop: 26 }}><b>Classification</b><span>À partir de quel âge on peut la voir, et pourquoi. Elle s'affiche sur la fiche et sur l'objet ; un 18+ demande au visiteur de confirmer son âge.</span></p>
+        <p className="rl-sub" id="rl-classif" style={{ marginTop: 26 }}><b>Classification</b><span>À partir de quel âge on peut la voir, et pourquoi. Elle s'affiche sur la fiche et sur l'objet ; un 18+ demande au visiteur de confirmer son âge.</span></p>
         <RatingFields rating={form.rating || ""} topics={form.rating_topics || []} blur={!!form.rating_blur} set={(o) => { if (o.rating !== undefined) set("rating", o.rating); if (o.topics) set("rating_topics", o.topics); if (o.blur !== undefined) set("rating_blur", o.blur); }} />
       </>
     ),
@@ -820,38 +821,17 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     ),
   };
 
-  const embedded = embed && (
-    <div className={"rl rl-embed" + (dark ? " rl-dark" : "")} style={{ "--rl-acc": acc }} data-testid="editor-embed">
-      {draft && fullState === "ok" && (
-        <div className="rl-draft" data-testid="editor-draft">
-          <span>Un brouillon non enregistré existe.</span>
-          <button type="button" className="rl-btn go" onClick={() => { setForm((f) => ({ ...f, ...draft.form })); setDirty(true); setDraft(null); toast.success("Brouillon repris"); }}>Reprendre</button>
-          <button type="button" className="rl-btn ghost" onClick={() => { dropDraft(initial?.id); setDraft(null); }}>Ignorer</button>
-        </div>
-      )}
-      {embed.map((k) => (
-        <section className="rl-sec" key={k} data-testid={`editor-embed-${k}`}>
-          <header className="rl-sec-h"><h2>{SECTIONS.find(([x]) => x === k)?.[1]}</h2></header>
-          {body[k]}
-        </section>
-      ))}
-      <div className={"rl-embed-bar" + (dirty ? " on" : "")}>
-        <span className={"rl-state" + (fullState === "loading" ? " load" : dirty ? " dirty" : "")}>{fullState === "loading" ? "CHARGEMENT…" : fullState === "error" ? "INCOMPLET" : dirty ? "NON ENREGISTRÉ" : "À JOUR"}</span>
-        <button type="button" className="rl-btn go" onClick={save} disabled={saving || !dirty} data-testid="editor-save">{saving ? "Enregistrement…" : <><IoCheckmark /> Enregistrer</>}</button>
-      </div>
-    </div>
-  );
-
   return (
     <>
-      {embedded || <div className={"rl" + (dark ? " rl-dark" : "") + (only ? " rl-only" + (only.length < 2 ? " rl-solo" : "") : "") + (peek ? " rl-peeking" : "") + (sec === "themes" ? (wtFull ? " rl-full" : " rl-wide") : "")} style={{ "--rl-acc": acc }} data-testid={peek ? "editor-dialog-peek" : "editor-dialog"} role="dialog" aria-label={isEdit ? "Modifier la création" : "Nouvelle création"}>
+      <div className={"rl" + (dark ? " rl-dark" : "") + (only ? " rl-only" + (only.length < 2 ? " rl-solo" : "") : "") + (peek ? " rl-peeking" : "") + (sec === "themes" ? (wtFull ? " rl-full" : " rl-wide") : "")} style={{ "--rl-acc": acc }} data-testid={peek ? "editor-dialog-peek" : "editor-dialog"} role="dialog" aria-label={isEdit ? "Modifier la création" : "Nouvelle création"}>
         <header className="rl-top">
           <button type="button" className="rl-ico" onClick={tryClose} aria-label="Fermer" data-testid="editor-close"><IoClose size={20} /></button>
           <div className="rl-brand"><small>{only ? (form.title || "").toUpperCase() : "STATION NEXUS · ATELIER DE L'ŒUVRE"}</small><b>{only ? titre || SECS[0]?.[1] : form.title || (isEdit ? "Sans titre" : "Nouvelle création")}</b></div>
           <span className={"rl-state" + (fullState === "loading" ? " load" : dirty ? " dirty" : "")}>{fullState === "loading" ? "CHARGEMENT…" : fullState === "error" ? "INCOMPLET" : dirty ? "NON ENREGISTRÉ" : "À JOUR"}</span>
           {isEdit && !only && <div className="rl-pubseg" role="group" aria-label="Sur la Station" data-testid="editor-brouillon"><button type="button" className={form.brouillon ? "on" : ""} onClick={() => set("brouillon", true)}>Brouillon</button><button type="button" className={!form.brouillon ? "on" : ""} onClick={() => set("brouillon", false)}>Sur ma Station</button></div>}
           {only ? <div className="rl-top-acts">
-            {!auto && <button type="button" className="rl-btn go" onClick={save} disabled={saving || !dirty} data-testid="editor-save">{saving ? "…" : <><IoCheckmark /> Enregistrer</>}</button>}
+            {auto ? <span className={"rl-auto" + (saving ? " on" : dirty ? " att" : "")} data-testid="editor-auto">{saving ? "Enregistrement…" : dirty ? "Modifié" : "Enregistré"}</span>
+              : dirty && <button type="button" className="rl-btn go" onClick={save} disabled={saving} data-testid="editor-save">{saving ? "…" : <><IoCheckmark /> Enregistrer</>}</button>}
             <button type="button" className="rl-ico" onClick={() => setMenu((m) => !m)} aria-label="Plus" data-testid="editor-menu">⋯</button>
             {menu && <div className="rl-menu" onClick={() => setMenu(false)}>
               <button type="button" onClick={() => setAutoP(!auto)}>{auto ? "✓ " : ""}Enregistrer tout seul</button>
@@ -929,9 +909,9 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <button type="button" className="rl-btn ghost" onClick={() => setAskLeave(false)}>Rester</button>
           </div>
         )}
-      </div>}
+      </div>
 
-      {!embed && peek && (
+      {peek && (
         <div className="rl-peekbar" style={{ "--rl-acc": acc }}>
           <span><IoEyeOutline /> Aperçu en direct · rien n'est enregistré</span>
           <button type="button" className="rl-btn ghost" onClick={() => setPeek(false)} data-testid="editor-peek-back">Revenir à l'atelier</button>

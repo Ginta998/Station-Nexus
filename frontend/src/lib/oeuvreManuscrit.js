@@ -1,6 +1,7 @@
 // Une œuvre écrite vit dans le Manuscrit : roman, feuilleton, scénario. Le Manuscrit est de base, il n'y a plus de doublon.
 import { uid } from "@/lib/manuscrit";
 import { getCreationFull } from "@/lib/api";
+import { linkFromChapter } from "@/lib/publish";
 import { DEF_SCRIPT, DEF_SHEET } from "@/components/atelier/Manuscrit";
 
 // le manuscrit d'une création (relié par fields.manuscrit.creation_id)
@@ -26,12 +27,12 @@ export { versManuscrit } from "@/lib/versAtelier";
 
 // une œuvre écrite ? (des chapitres de texte ; un scénario se publie aussi en chapitre. Un simple extrait reste dans l'œuvre)
 export const estTexte = (c) => !!c && c.launch_type === "chapters" && !c.sens_lecture;
-const enHtml = (ch) => ch.rich ? ch.content || "<p></p>" : String(ch.content || "").split(/\n{2,}/).filter((x) => x.trim()).map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`).join("") || "<p></p>";
-// les chapitres déjà sur la Station deviennent le manuscrit (rien n'est perdu : ils restent en ligne, reliés)
+// les chapitres déjà sur la Station deviennent le manuscrit. Rien n'est perdu : le texte garde sa mise en forme et ses images,
+// chaque chapitre reste relié à celui qui est en ligne (« À jour »). Republier ne remplace que le texte : l'image, le résumé,
+// la musique et la date du chapitre sur la Station ne bougent pas.
 export async function manuscritDepuisStation(at, c, universe_id = null) {
   const full = await getCreationFull(c.id);
-  const chs = full.launch_type === "chapters" ? (full.chapters || []).map((ch, i) => ({ title: ch.title || `Chapitre ${i + 1}`, content: enHtml(ch),
-    published: { target: "chapter", unit: "chapters", creation_id: c.id, chapter_id: ch.id || "", index: i, unit_word: "chapitre", title: ch.title || "", date: new Date().toISOString() } })) : [];
+  const chs = full.launch_type === "chapters" ? (full.chapters || []).map((ch, i) => { const { html, link } = linkFromChapter(ch, c.id, i); return { title: ch.title || `Chapitre ${i + 1}`, content: html || "<p></p>", published: { ...link, release_at: ch.release_at || "" } }; }) : [];
   const scr = /sc[ée]nario/i.test(`${full.launch_label || ""} ${full.unit_label || ""}`);
   return creerManuscrit(at, { title: c.title, universe_id, kind: scr ? "scenario" : "livre", creation_id: c.id, chapters: chs.length ? chs : null });
 }
