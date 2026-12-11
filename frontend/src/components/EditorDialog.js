@@ -225,12 +225,12 @@ function longPress(fn) {
 }
 
 // only : un seul écran de la page de l'œuvre (Le contenu, La sortie, L'objet, La vitrine, La carte, Le journal) ; titre : son nom
-export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre }) {
+export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller }) {
   const myThemes = useWorldThemes();
   const nav = useNavigate();
   const [typeOpen, setTypeOpen] = useState(false);
   const [menu, setMenu] = useState(false); // le « … » du haut
-  const [auto, setAuto] = useState(() => { try { return localStorage.getItem("nx-ed-auto") !== "0"; } catch (_) { return true; } }); // enregistrer tout seul (par défaut), ou le bouton, au choix
+  const [auto, setAuto] = useState(() => { try { return localStorage.getItem("nx-ed-auto") === "1"; } catch (_) { return false; } }); // le bouton (par défaut) ; enregistrer tout seul, au choix
   const setAutoP = (v) => { setAuto(v); try { localStorage.setItem("nx-ed-auto", v ? "1" : "0"); } catch (_) { /* rien */ } };
   const SECS = only && only.length ? SECTIONS.filter(([k]) => only.includes(k)) : SECTIONS; // le type est choisi à la création : on ne le change que si on le demande
   const [jaqOpen, setJaqOpen] = useState(false); const jaqDef = useJaqDefault();
@@ -247,7 +247,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const [draft, setDraft] = useState(null); // brouillon trouvé à l'ouverture
   const [dark, setDark] = useState(() => ficheSombre());
   const toggleDark = () => setDark((d) => { setFicheSombre(!d); return !d; });
-  const [showHistory, setShowHistory] = useState(false);
+  const [showHistory, setShowHistory] = useState(!!histoire);
   const [fullState, setFullState] = useState("ok"); // ok | loading | error — on n'enregistre jamais une version incomplète
   const [saving, setSaving] = useState(false);
   const [audioFile, setAudioFile] = useState(null);
@@ -266,7 +266,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   useEffect(() => {
     if (open) {
       const base = initial ? { ...empty, ...initial } : { ...empty, category: categories[0]?.key || "livres" };
-      setFullState("ok"); setSec(section && (!only || only.includes(section)) ? section : only?.[0] || "content"); setTypeOpen(false); setDraft(readDraft(initial?.id)); setDirty(false); setAskLeave(false); setPeek(false); setShowHistory(false);
+      setFullState("ok"); setSec(section && (!only || only.includes(section)) ? section : only?.[0] || "content"); setTypeOpen(false); setDraft(readDraft(initial?.id)); setDirty(false); setAskLeave(false); setPeek(false); setShowHistory(!!histoire);
       setForm(base); setAudioFile(null); setReadingFile(null); setChapterFiles({}); setFilmFile(null); setTrailerFile(null); setIntentionFile(null); setVideoProg({ film: 0, trailer: 0 }); setWriting(null);
       // on charge la version complète (images comprises) pour ne rien perdre en enregistrant
       if (initial && initial.id) {
@@ -831,12 +831,13 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           {isEdit && !only && <div className="rl-pubseg" role="group" aria-label="Sur la Station" data-testid="editor-brouillon"><button type="button" className={form.brouillon ? "on" : ""} onClick={() => set("brouillon", true)}>Brouillon</button><button type="button" className={!form.brouillon ? "on" : ""} onClick={() => set("brouillon", false)}>Sur ma Station</button></div>}
           {only ? <div className="rl-top-acts">
             {auto ? <span className={"rl-auto" + (saving ? " on" : dirty ? " att" : "")} data-testid="editor-auto">{saving ? "Enregistrement…" : dirty ? "Modifié" : "Enregistré"}</span>
-              : dirty && <button type="button" className="rl-btn go" onClick={save} disabled={saving} data-testid="editor-save">{saving ? "…" : <><IoCheckmark /> Enregistrer</>}</button>}
+              : <button type="button" className={"rl-btn go" + (dirty ? " att" : "")} onClick={save} disabled={saving || !dirty} data-testid="editor-save">{saving ? "…" : dirty ? <><IoCheckmark /> Enregistrer</> : "Enregistré"}</button>}
             <button type="button" className="rl-ico" onClick={() => setMenu((m) => !m)} aria-label="Plus" data-testid="editor-menu">⋯</button>
             {menu && <div className="rl-menu" onClick={() => setMenu(false)}>
               <button type="button" onClick={() => setAutoP(!auto)}>{auto ? "✓ " : ""}Enregistrer tout seul</button>
               <button type="button" onClick={toggleDark}>{dark ? "Mode clair" : "Mode sombre"}</button>
-              {isEdit && <button type="button" onClick={() => setShowHistory((v) => !v)}>Historique</button>}
+              {isEdit && <button type="button" onClick={() => setShowHistory((v) => !v)}>{showHistory ? "Fermer l'historique" : "Historique : revenir en arrière"}</button>}
+              {aller?.length > 0 && <><p className="rl-menu-h">REI · ALLER À</p>{aller.filter(([t]) => t !== titre).map(([t, fn]) => <button type="button" key={t} onClick={() => (dirty ? toast("Enregistre d'abord tes changements (ou ferme sans garder)") : fn())}>{t}</button>)}</>}
             </div>}
           </div> : <div className="rl-top-acts">
             <button type="button" className="rl-ico" onClick={toggleDark} title={dark ? "Mode clair" : "Mode sombre"} aria-label={dark ? "Mode clair" : "Mode sombre"} data-testid="editor-dark">{dark ? <IoSunnyOutline size={17} /> : <IoMoonOutline size={17} />}</button>

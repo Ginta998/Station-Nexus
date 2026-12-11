@@ -9,6 +9,7 @@ import { oeuvreFromCreation } from "@/components/atelier/StationLink";
 import { CoverDialog } from "@/components/atelier/AlexCore";
 import { creerManuscrit, manuscritDe, manuscritDepuisStation, estTexte } from "@/lib/oeuvreManuscrit";
 import OeuvreFiche from "@/components/OeuvreFiche";
+import Visage from "@/components/equipe/Visage";
 import "@/components/atelier/creations.css";
 
 
@@ -56,6 +57,7 @@ export function Rapatriement({ at, go }) {
   const { manque, pret } = useRapatriement(at);
   const [liste, setListe] = useState(null); // les créations ramenées, figées au départ
   const [fait, setFait] = useState({});
+  const [msEtat, setMsEtat] = useState({}); // la conversion en manuscrit, œuvre par œuvre
   const lance = useRef(false);
   useEffect(() => {
     if (!pret || lance.current) return; lance.current = true;
@@ -67,7 +69,10 @@ export function Rapatriement({ at, go }) {
         const meme = at.items.find((i) => isOeuvre(i) && !i.fields?.creation_id && (i.title || "").trim().toLowerCase() === (c.title || "").trim().toLowerCase());
         try { if (meme) await at.saveItem({ ...meme, image: meme.image || posterUrl(c.id, c.updated_at), fields: { ...meme.fields, creation_id: c.id } }); else await oeuvreFromCreation(at, c, u?.id || null, true); } catch (_) { /* elle restera à ramener */ }
         // une œuvre écrite : ses chapitres deviennent son manuscrit, déjà reliés à ce qui est en ligne
-        try { if (estTexte(c) && (c.chapters_count || (c.chapters || []).length) && !manuscritDe(at.allItems || at.items, c.id)) await manuscritDepuisStation(at, c, u?.id || null); } catch (_) { /* on pourra le faire depuis sa page */ }
+        if (estTexte(c) && (c.chapters_count || (c.chapters || []).length) && !manuscritDe(at.allItems || at.items, c.id)) {
+          setMsEtat((m) => ({ ...m, [c.id]: "…" }));
+          try { await manuscritDepuisStation(at, c, u?.id || null); setMsEtat((m) => ({ ...m, [c.id]: "ok" })); } catch (_) { setMsEtat((m) => ({ ...m, [c.id]: "plus tard" })); /* on pourra le faire depuis sa page */ }
+        }
         setFait((f) => ({ ...f, [c.id]: true }));
         await new Promise((r) => setTimeout(r, 260));
       }
@@ -86,8 +91,8 @@ export function Rapatriement({ at, go }) {
             {liste.map((c) => (
               <li key={c.id} className={fait[c.id] ? "fait" : ""}>
                 <i style={{ backgroundImage: `url(${posterUrl(c.id, c.updated_at, 200)})` }} />
-                <b>{c.title}</b><em className="mono">{fait[c.id] ? "✓ ICI" : "…"}</em>
-                <small>{[typeOf(c).l, unitWord(c, unitsOf(c).length)].filter(Boolean).join(" · ")}</small>
+                <b>{c.title}</b><em className="mono">{fait[c.id] ? "✓ ICI" : msEtat[c.id] === "…" ? "MANUSCRIT…" : "…"}</em>
+                <small>{[typeOf(c).l, unitWord(c, unitsOf(c).length), msEtat[c.id] === "…" ? "ses chapitres deviennent un manuscrit" : msEtat[c.id] === "ok" ? "dans le Manuscrit" : msEtat[c.id] === "plus tard" ? "le Manuscrit : depuis sa page" : ""].filter(Boolean).join(" · ")}</small>
                 <span className="ln" />
               </li>
             ))}
@@ -132,6 +137,11 @@ export function CreationsHome({ at, go, rap, ouvre, sec }) {
       {editeur}
     </section>
   );
+}
+
+// Rei accompagne la nouvelle création : une phrase par étape, elle est là, pas dans une bulle
+function ReiDit({ children }) {
+  return <div className="ow-rei"><span className="f"><Visage who="rei" expr="sourire" /></span><p><small className="mono">REI</small>{children}</p></div>;
 }
 
 // ---------------------------------------------------------------- nouvelle création : 4 étapes
@@ -187,11 +197,11 @@ export function NouvelleCreation({ at, go }) {
       <nav className="ow-steps" aria-label="Étapes">{ETAPES.map((t, k) => <button key={t} className={k === e ? "on" : k < e ? "fait" : ""} disabled={k > e} onClick={() => setE(k)}>{t}</button>)}</nav>
       <div className="ow-corps">
         {e === 0 && <>
-          <h1 className="ow-q">Qu'est-ce que tu crées ?</h1><p className="ow-dit">Ce que ce sera à la fin. Tu pourras y ajouter d'autres pièces.</p>
+          <h1 className="ow-q">Qu'est-ce que tu crées ?</h1><ReiDit>Dis-moi ce que ce sera à la fin. Je prépare l'établi qui va avec.</ReiDit>
           <div className="ow-types">{TYPES.map((t) => <button key={t.k} className={"ow-type" + (W.type === t.k ? " on" : "")} onClick={() => setW((w) => ({ ...w, type: t.k, start: "" }))} data-testid={`nouvelle-type-${t.k}`}><span className={"ow-ob ob-" + t.k} style={W.poster ? { backgroundImage: `url(${imgSrc(W.poster)})` } : undefined} /><b>{t.l}</b><small>{t.s}</small>{t.outil && <em className="mono">{t.outil.toUpperCase()}</em>}</button>)}</div>
         </>}
         {e === 1 && <>
-          <h1 className="ow-q">Comment tu commences ?</h1><p className="ow-dit">Quel que soit ton choix, la suite est la même : créer, publier, forger, la vitrine.</p>
+          <h1 className="ow-q">Comment tu commences ?</h1><ReiDit>{ty?.texte ? "Un texte s'écrit dans le Manuscrit. Je l'ouvre déjà relié à ton œuvre : tu publieras chapitre par chapitre." : "Quel que soit ton choix, la suite est la même : créer, publier, forger, la vitrine."}</ReiDit>
           <div className="ow-starts">{starts.map(([k, ic, l, s]) => (
             <div key={k}>
               <button className={"ow-start" + (W.start === k ? " on" : "")} onClick={() => set("start", k)} data-testid={`nouvelle-start-${k}`}><i>{ic}</i><span><b>{l}</b><small>{s}</small></span></button>
@@ -201,7 +211,7 @@ export function NouvelleCreation({ at, go }) {
           ))}</div>
         </>}
         {e === 2 && <>
-          <h1 className="ow-q">Dans quel univers ?</h1><p className="ow-dit">L'œuvre rejoint sa Bible : les lieux, les personnages, les autres œuvres du même monde.</p>
+          <h1 className="ow-q">Dans quel univers ?</h1><ReiDit>Elle rejoint sa Bible : les lieux, les personnages, les autres œuvres du même monde.</ReiDit>
           <div className="ow-univs">
             {at.universes.map((u) => <button key={u.id} className={"ow-univ" + (W.univers === u.id ? " on" : "")} style={{ "--u": u.color || "var(--brand)", backgroundImage: u.cover ? `url(${imgSrc(u.cover)})` : undefined }} onClick={() => set("univers", u.id)}><b>{u.name}</b><small className="mono">{at.items.filter((i) => isOeuvre(i) && i.universe_id === u.id).length} ŒUVRE(S)</small></button>)}
             <button className={"ow-univ vide" + (W.univers === "+" ? " on" : "")} onClick={() => set("univers", "+")}><b>+ Nouvel univers</b><small className="mono">SA BIBLE COMMENCE VIDE</small></button>

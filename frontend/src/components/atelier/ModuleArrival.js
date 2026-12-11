@@ -6,7 +6,7 @@ import { SALON_PAGES, pageOn, pageLabel, menuOps } from "@/components/atelier/gr
 // et propose de l'essayer (sa bulle s'ouvre au-dessus de son icône, en bas à droite).
 export const MODULES = {
   carnet: { n: "Carnet", page: "carnet", text: "Ton étagère est prête. Un bouton, et ton premier carnet s'ouvre.", try: "On en crée un ?" },
-  pen: { n: "Manuscrit", page: "manuscrit", text: "Ton livre ou ton scénario s'écrit directement à son vrai format.", try: "On l'essaie ?" },
+  // le Manuscrit est de base : il n'arrive pas, il est là (pas d'annonce)
   comptes: { n: "Comptes", page: "comptes", text: "Mina va te poser deux ou trois questions, une seule fois, puis elle tient tes échéances.", try: "On commence ?" },
   commandes: { n: "Commandes", page: "commandes", text: "Tes offres, les demandes et le suivi. Il y a des exemples pour voir : modifie-les ou supprime-les, c'est à toi.", try: "On regarde ?" },
   stand: { n: "Stand", page: "stand", text: "Ta caisse de salon. Prépare ton stand la veille, et le soir tu as le bilan.", try: "On prépare ?" },

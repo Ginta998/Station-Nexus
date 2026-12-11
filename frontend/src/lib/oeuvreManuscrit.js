@@ -16,8 +16,10 @@ export async function creerManuscrit(at, { title, universe_id = null, kind = "li
   for (const ch of list) {
     const node = { id: uid(), type: "chapter", title: ch.title || "Chapitre", ...(ch.published ? { published: ch.published } : {}) };
     plan.push(node);
-    const sc = await at.createItem({ kind: "scene", title: scr ? "Scénario" : ch.title || "Scène", content: ch.content || "<p></p>", universe_id, fields: { ms: ms.id } });
-    plan.push({ id: sc.id, type: "scene", title: scr ? "Scénario" : ch.title || "Scène", status: ch.published ? "fini" : "idee" });
+    // la scène ne répète pas le titre du chapitre (il est déjà au-dessus)
+    const st = scr ? "Scénario" : "Scène 1";
+    const sc = await at.createItem({ kind: "scene", title: st, content: ch.content || "<p></p>", universe_id, fields: { ms: ms.id } });
+    plan.push({ id: sc.id, type: "scene", title: st, status: ch.published ? "fini" : "idee" });
   }
   const fin = { ...ms, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, plan } } };
   return (await at.saveItem(fin)) || fin;

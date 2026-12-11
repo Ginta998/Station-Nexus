@@ -1228,15 +1228,16 @@ async def create_creation(payload: CreationInput, _admin=Depends(require_admin))
 PROTECTED_CONTENT_FIELDS = ("episodes", "chapters", "tracks", "gallery", "poster", "bg_image", "intention_images", "intention_text")
 
 
-MAX_VERSIONS = 10
+MAX_VERSIONS = 20
 
 
-async def _snapshot_creation(doc: dict):
-    """Garde une copie de la création avant chaque modification (10 dernières)."""
+async def _snapshot_creation(doc: dict, raison: str = ""):
+    """Garde une copie de la création avant chaque modification (20 dernières), avec ce qui allait changer."""
     cid = doc["id"]
     await db.creation_versions.insert_one({
         "id": str(uuid.uuid4()), "creation_id": cid, "saved_at": now_iso(), "title": doc.get("title", ""),
         "episodes_count": len(doc.get("episodes") or []), "chapters_count": len(doc.get("chapters") or []), "snapshot": doc,
+        "raison": (raison or "")[:80], "brouillon": bool(doc.get("brouillon")),
     })
     old_ids = [v["id"] async for v in db.creation_versions.find({"creation_id": cid}, {"_id": 0, "id": 1}).sort("saved_at", -1).skip(MAX_VERSIONS)]
     if old_ids:
@@ -1254,8 +1255,9 @@ async def restore_creation_version(cid: str, vid: str, _admin=Depends(require_ad
     cur = await db.creations.find_one({"id": cid}, {"_id": 0})
     if not v or not cur:
         raise HTTPException(404, "Version introuvable")
-    await _snapshot_creation(cur)  # la version actuelle reste récupérable
+    await _snapshot_creation(cur, "avant un retour en arrière")  # la version actuelle reste récupérable
     snap = {k: val for k, val in v["snapshot"].items() if k != "id"}
+    snap["brouillon"] = bool(snap.get("brouillon"))  # une version d'avant le brouillon était en ligne : elle le redevient
     snap["updated_at"] = now_iso()
     await db.creations.update_one({"id": cid}, {"$set": snap})
     return Creation(**await db.creations.find_one({"id": cid}, {"_id": 0}))
@@ -1266,7 +1268,7 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
     old = await db.creations.find_one({"id": cid}, {"_id": 0})
     if not old:
         raise HTTPException(404, "Création introuvable")
-    await _snapshot_creation(old)
+    await _snapshot_creation(old, "avant un enregistrement")
     data = payload.model_dump()
     # garde-fou : un enregistrement ne vide jamais épisodes/chapitres/images existants sans demande explicite
     if not allow_clear:
@@ -1297,9 +1299,12 @@ class BrouillonInput(BaseModel):
 # l'interrupteur Brouillon / Sur ma Station : ne touche qu'à ce champ (rien d'autre n'est renvoyé, rien ne peut être vidé)
 @api_router.put("/creations/{cid}/brouillon")
 async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(require_admin)):
-    res = await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), "updated_at": now_iso()}})
-    if res.matched_count == 0:
+    old = await db.creations.find_one({"id": cid}, {"_id": 0})
+    if not old:
         raise HTTPException(404, "Création introuvable")
+    if bool(old.get("brouillon")) != bool(payload.brouillon):  # noté dans l'historique : on peut revenir en arrière
+        await _snapshot_creation(old, "avant le passage en brouillon" if payload.brouillon else "avant la mise en ligne")
+    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), "updated_at": now_iso()}})
     return {"ok": True, "brouillon": bool(payload.brouillon)}
 
 

@@ -3,17 +3,15 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoClose, IoCreateOutline, IoEyeOutline, IoChevronForward, IoJournalOutline } from "react-icons/io5";
+import { IoClose, IoCreateOutline, IoEyeOutline, IoChevronForward, IoJournalOutline, IoDocumentTextOutline, IoRocketOutline, IoCubeOutline, IoImageOutline, IoGlobeOutline, IoShieldCheckmarkOutline, IoMusicalNotesOutline, IoPeopleOutline, IoFilmOutline, IoTimeOutline, IoChatbubbleEllipsesOutline } from "react-icons/io5";
 import { getCreation, setBrouillon, posterUrl } from "@/lib/api";
 import { atelierApi, bootstrapAvecAttente, pickItem } from "@/lib/atelier";
 import { manuscritDe, manuscritDepuisStation, creerManuscrit, estTexte } from "@/lib/oeuvreManuscrit";
 import { ficheSombre } from "@/lib/ficheTheme";
-import { WORLD_STYLES } from "@/components/nexus/world";
-import Dialogue from "@/components/equipe/Dialogue";
+import { WORLD_STYLES, worldStyleOf } from "@/components/nexus/world";
+import "@/components/editor.css";
 import Visage from "@/components/equipe/Visage";
 import { EQUIPE } from "@/data/equipe";
-import { REI_OEUVRE } from "@/data/equipe/reiOeuvre";
-import "@/components/equipe/equipe.css";
 import "@/components/oeuvre-fiche.css";
 
 const EditorDialog = lazy(() => import("@/components/EditorDialog"));
@@ -29,7 +27,7 @@ const prix = (p) => (Number(p) || 0).toFixed(2).replace(".", ",") + " €";
 const acces = (c) => { const a = c.acces || (c.is_paid ? "achat" : "libre"); return a === "libre" ? "Gratuit" : a === "abonnement" ? "Avec l'abonnement" : a === "les_deux" ? `${prix(c.price_eur)} ou abonnement` : prix(c.price_eur); };
 const VITRINE = ["world", "themes", "media", "credits", "sound"];
 // les écrans, nommés comme leurs tuiles
-const ECRAN = { content: { only: ["content"], titre: "Le contenu" }, publish: { only: ["publish"], titre: "La sortie" }, objet: { only: ["objet"], titre: "L'objet" }, id: { only: ["id"], titre: "La carte" }, journal: { only: ["journal"], titre: "Le journal de bord" } };
+const ECRAN = { content: { only: ["content"], titre: "Le contenu" }, publish: { only: ["publish"], titre: "La sortie" }, objet: { only: ["objet"], titre: "L'objet" }, id: { only: ["id"], titre: "La carte" }, journal: { only: ["journal"], titre: "Le journal de bord" }, historique: { only: ["id"], titre: "L'historique", hist: true } };
 const ecranDe = (k, ancre) => (ECRAN[k] ? { ...ECRAN[k], ancre } : VITRINE.includes(k) ? { only: VITRINE, section: k, titre: "La vitrine", ancre } : null);
 
 export default function OeuvreFiche({ initial, categories = [], onClose, onSaved, sec, at = null, onManuscrit, nav }) {
@@ -38,8 +36,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const [sub, setSub] = useState(null); // { only, section, titre, ancre, c }
   const [busy, setBusy] = useState(false);
   const [demande, setDemande] = useState(false); // la question avant de créer le manuscrit
-  const [rei, setRei] = useState(false);
-  const [mood, setMood] = useState({ expr: "sourire", talking: false });
+  const [tout, setTout] = useState(false); // Rei : tous les réglages
   const [sombre, setSombre] = useState(() => ficheSombre());
   useEffect(() => { const f = () => setSombre(ficheSombre()); window.addEventListener("nx-fiche-theme", f); return () => window.removeEventListener("nx-fiche-theme", f); }, []);
   const ouvre = (o) => o && setSub({ ...o, c }); // l'écran garde la version du moment où il s'ouvre
@@ -74,25 +71,50 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     catch (_) { toast.error("Impossible pour l'instant"); }
     setBusy(false);
   };
-  // ce que Rei fait pour toi
-  const reiAgit = (a) => {
-    const s = String(a || "");
-    if (s.startsWith("sub:")) { const [k, anc] = s.slice(4).split("#"); setTimeout(() => { setRei(false); ouvre(ecranDe(k, anc)); }, 700); return; }
-    if (s === "manuscrit") { setTimeout(() => { setRei(false); ouvrirManuscrit(); }, 700); return; }
-    if (s === "etat:ligne") enLigne(true);
-    if (s === "etat:brouillon") enLigne(false);
-  };
-
+  // Rei t'emmène : une destination = un écran (et parfois l'endroit précis dans l'écran)
+  const aller = (k, anc) => (k === "manuscrit" ? ouvrirManuscrit() : ouvre(ecranDe(k, anc)));
   if (!c) return null;
   const contenu = texte ? (ms ? `${n} chapitre${n > 1 ? "s" : ""} en ligne · le texte est dans le Manuscrit` : n ? `${n} chapitre${n > 1 ? "s" : ""} en ligne, écrits sur la Station` : "Le texte s'écrit dans le Manuscrit")
     : c.launch_type === "episodes" ? `${n} épisode${n > 1 ? "s" : ""}` : c.launch_type === "album" ? `${n} titre${n > 1 ? "s" : ""}` : c.launch_type === "chapters" ? `${n} chapitre${n > 1 ? "s" : ""} de planches` : c.launch_type === "film" ? (c.film_url || c.has_film ? "Le film est là" : "Le film à ajouter") : c.launch_type === "reader" ? "Un extrait à lire" : "Une présentation";
   const sortie = c.coming_soon ? `Bientôt${c.release_month ? " · " + c.release_month + " " + (c.release_year || "") : ""}` : acces(c);
   const objet = (texte && ms) ? "Sa reliure se fait dans le Manuscrit" : c.object_format ? { livre: "Livre", vhs: "Cassette VHS", vinyle: "Vinyle", codex: "Codex", manga: "Manga" }[c.object_format] || c.object_format : "Choisi selon l'œuvre";
-  const monde = WORLD_STYLES[c.world_style] ? "Monde choisi" : c.world_style ? "Ton thème" : "Monde automatique";
+  const monde = c.world_style ? `Monde : ${WORLD_STYLES[c.world_style] || "ton thème"}` : "Monde automatique (selon le type)";
   const img = posterUrl(c.id, c.updated_at, 600);
   const kc = texte ? "txt" : c.launch_type === "episodes" || c.launch_type === "film" || c.launch_type === "link" ? "ep" : c.launch_type === "album" ? "son" : c.sens_lecture ? "pl" : "txt";
   const ko = c.object_format || (c.launch_type === "album" ? "vinyle" : c.launch_type === "episodes" || c.launch_type === "film" ? "vhs" : "livre");
   const R = EQUIPE.rei;
+  const ws = worldStyleOf(c);
+  // le contenu montre ses propres images (vignettes des épisodes, des chapitres) ; l'affiche seulement s'il n'y en a pas
+  const vign = [...(c.episodes || []), ...(c.chapters || [])].map((u) => u?.image).filter((x) => typeof x === "string" && /^(https?:|\/|data:image)/.test(x)).slice(0, 3);
+  const imC = (i) => `url(${vign.length ? vign[i % vign.length] : img})`;
+  // ce qui manque pour une fiche complète, dans l'ordre du chemin
+  const manque = [
+    texte && !ms && n > 0 && { I: IoDocumentTextOutline, t: `Ramener les ${n} chapitres dans le Manuscrit`, s: "Ensuite tu écris et publies de là-bas", k: "manuscrit" },
+    !c.tagline && { I: IoImageOutline, t: "Écrire une accroche", s: "La phrase qui donne envie, sous le titre", k: "id" },
+    !c.rating && { I: IoShieldCheckmarkOutline, t: "Classer l'œuvre", s: "À partir de quel âge on peut la voir", k: "credits", a: "rl-classif" },
+    !c.world_style && { I: IoGlobeOutline, t: "Choisir le monde de la fiche", s: "Cinéma, arcade, archives…", k: "world" },
+    !(c.credits || []).some((x) => x?.name) && { I: IoPeopleOutline, t: "Ajouter les crédits", s: "Qui a travaillé sur l'œuvre", k: "credits" },
+    !c.has_audio && { I: IoMusicalNotesOutline, t: "Une musique d'ambiance", s: "Elle joue sur la fiche et dans le monde", k: "sound" },
+  ].filter(Boolean);
+  const DEST = [
+    { I: IoDocumentTextOutline, t: texte ? "Le texte et les chapitres" : "Le contenu", k: texte ? "manuscrit" : "content" },
+    { I: IoRocketOutline, t: "La sortie : date, prix, accès", k: "publish" },
+    { I: IoCubeOutline, t: "L'objet", k: texte && ms ? "manuscrit" : "objet" },
+    { I: IoImageOutline, t: "L'affiche, le titre, l'accroche", k: "id" },
+    { I: IoGlobeOutline, t: "Le monde de la fiche", k: "world" },
+    { I: IoShieldCheckmarkOutline, t: "La classification", k: "credits", a: "rl-classif" },
+    { I: IoMusicalNotesOutline, t: "La musique", k: "sound" },
+    { I: IoPeopleOutline, t: "Les crédits et la licence", k: "credits" },
+    { I: IoFilmOutline, t: "Les images et les vidéos", k: "media" },
+    { I: IoJournalOutline, t: "Le journal de bord", k: "journal" },
+    { I: IoTimeOutline, t: "L'historique : revenir en arrière", k: "historique" },
+  ];
+  const liste = tout ? DEST : manque.slice(0, 3);
+  const phrase = c.brouillon && !manque.length ? "Tout est prêt. Il ne reste qu'à la mettre sur ta Station, l'interrupteur est juste au-dessus."
+    : manque.length ? (manque.length > 1 ? `Il manque ${manque.length} choses pour une fiche complète. Je les ai mises dans l'ordre.` : "Il manque une chose pour une fiche complète.")
+    : "Tout est en place. Dis-moi ce que tu veux changer, je t'y emmène.";
+  // dans un écran ouvert, Rei reste là (le « … ») : on passe d'un réglage à l'autre sans revenir
+  const allerDepuis = DEST.filter((d) => d.k !== "manuscrit").map((d) => [d.t, () => aller(d.k, d.a)]);
 
   const page = (
     <div className={"of" + (sombre ? "" : " of-clair")} role="dialog" aria-label={`L'œuvre ${c.title}`} data-testid="oeuvre-fiche" style={{ "--of-acc": c.accent || "var(--brand,#e2453a)" }}>
@@ -103,6 +125,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
         <button type="button" className="of-ico" onClick={() => { onClose(); nav?.(`/oeuvre/${c.id}`); }} aria-label="Voir sur la Station" title="Voir sur la Station"><IoEyeOutline size={18} /></button>
       </header>
       <div className="of-corps">
+        <div className="of-haut">
         {/* la carte de l'œuvre */}
         <section className="of-carte" data-testid="fiche-carte">
           <span className="of-fond" style={{ backgroundImage: `url(${img})` }} />
@@ -118,10 +141,27 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
           </div>
         </section>
 
+        {/* Rei, là, avec ses options (comme Sayuri dans la tour de contrôle) */}
+        <section className="of-rei" data-testid="fiche-rei" style={{ "--eq": R.couleur }}>
+          <button type="button" className="of-rei-f" onClick={() => setTout((v) => !v)} aria-expanded={tout} aria-label="Tous les réglages" data-testid="fiche-rei-face"><Visage who="rei" expr={manque.length ? "neutre" : "heureuse"} /></button>
+          <div className="of-rei-d">
+            <small>REI TESLA · INGÉNIEURE DE BORD</small>
+            <p>{phrase}</p>
+            <ol className="of-rei-l">
+              {liste.map((x, i) => (
+                <li key={x.t} style={{ "--i": i }}><button type="button" onClick={() => aller(x.k, x.a)} data-testid={`rei-${x.k}${x.a ? "-" + x.a : ""}`}>
+                  <x.I size={19} /><span><b>{x.t}</b>{x.s && <small>{x.s}</small>}</span><IoChevronForward size={17} />
+                </button></li>))}
+            </ol>
+            <button type="button" className="of-rei-tout" onClick={() => setTout((v) => !v)} data-testid="fiche-rei-tout"><IoChatbubbleEllipsesOutline /> {tout ? "Seulement l'essentiel" : "Tous les réglages"}</button>
+          </div>
+        </section>
+        </div>
+
         {/* le chemin : quatre tuiles */}
         <div className="of-tuiles">
           <button type="button" className="of-t" onClick={texte ? ouvrirManuscrit : () => ouvre(ECRAN.content)} disabled={busy} data-testid="fiche-contenu">
-            <span className={"of-vis v-contenu k-" + kc} style={{ "--im": `url(${img})` }} aria-hidden="true"><i /><i /><i /></span>
+            <span className={"of-vis v-contenu k-" + kc} aria-hidden="true"><i style={{ "--im": imC(2) }} /><i style={{ "--im": imC(1) }} /><i style={{ "--im": imC(0) }} /></span>
             <span className="of-n">01 · CRÉER</span><b>Le contenu</b><small>{contenu}</small>
             <em>{texte ? "Le Manuscrit" : "Ouvrir"} <IoChevronForward /></em>
           </button>
@@ -136,7 +176,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
             <em>{(texte && ms) ? "Le Manuscrit" : "Habiller"} <IoChevronForward /></em>
           </button>
           <button type="button" className="of-t" onClick={() => ouvre(ecranDe("world"))} data-testid="fiche-vitrine">
-            <span className="of-vis v-vitrine" style={{ "--im": `url(${img})` }} aria-hidden="true"><b>{c.title}</b></span>
+            <span className="of-vis v-vitrine" aria-hidden="true"><span className={"rl-mini m-" + ws} style={{ "--a": c.accent || "var(--brand,#e2453a)", backgroundImage: c.bg_image ? `url(${c.bg_image})` : undefined }}><b>{c.title}</b><i /><i /><i /></span><em>{WORLD_STYLES[ws]}</em></span>
             <span className="of-n">04 · VITRINE</span><b>La vitrine</b><small>{monde}</small>
             <em>Régler <IoChevronForward /></em>
           </button>
@@ -154,15 +194,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
         </div>
       </div>}
 
-      {/* Rei, pour aller vite */}
-      {!sub && !demande && <div className="eqh eqa of-rei" style={{ "--eq": R.couleur }} data-testid="fiche-rei">
-        {rei && <Dialogue who="rei" script={REI_OEUVRE} ctx={{ t: c.title, texte, brouillon: !!c.brouillon }} onClose={() => { setRei(false); setMood({ expr: "sourire", talking: false }); }} onAction={reiAgit} onMood={(expr, talking) => setMood({ expr, talking })} testid="fiche-rei-bulle" />}
-        <button type="button" className={"eqh-btn" + (rei ? " on" : "")} onClick={() => setRei((v) => !v)} aria-label={`${R.nom} : t'emmener à un réglage`} aria-expanded={rei} title={`${R.nom} · aller vite`} data-testid="fiche-rei-open">
-          <Visage who="rei" expr={rei ? mood.expr : "sourire"} talking={rei && mood.talking} />
-        </button>
-      </div>}
-
-      {sub && <Suspense fallback={null}><EditorDialog open initial={sub.c || c} categories={categories} only={sub.only} section={sub.section} titre={sub.titre} ancre={sub.ancre} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
+      {sub && <Suspense fallback={null}><EditorDialog key={`${sub.titre}|${sub.section || ""}|${sub.ancre || ""}`} open initial={sub.c || c} categories={categories} only={sub.only} section={sub.section} titre={sub.titre} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
     </div>
   );
   return createPortal(page, document.body);
