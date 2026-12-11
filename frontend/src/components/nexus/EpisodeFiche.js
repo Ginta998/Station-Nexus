@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
-import { IoClose, IoLogoYoutube, IoImageOutline, IoTimeOutline } from "react-icons/io5";
-import { uploadJournalImage } from "@/lib/api";
+import { IoClose, IoLogoYoutube, IoImageOutline, IoTimeOutline, IoTrashOutline } from "react-icons/io5";
+import { useQuery } from "@tanstack/react-query";
+import { uploadAsset, assetUrl, uploadJournalImage, getMembershipPlan } from "@/lib/api";
 import "@/components/nexus/episode-fiche.css";
 
 // Un épisode d'une série vidéo (S.A.M…) : il n'y a rien à écrire. Une petite fiche : le lien, le titre, le résumé,
@@ -10,8 +11,10 @@ import "@/components/nexus/episode-fiche.css";
 const yid = (u) => (String(u || "").match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1] || "";
 const versLocal = (iso) => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
 
-export default function EpisodeFiche({ serie, numero, ep, nouveau, onClose, onSave, saving }) {
-  const [f, setF] = useState(() => ({ url: ep?.url || "", title: ep?.title || "", description: ep?.description || "", image: ep?.image || "", release_at: versLocal(ep?.release_at) }));
+export default function EpisodeFiche({ creationId = "", serie, numero, ep, nouveau, onClose, onSave, onDelete = null, saving }) {
+  const [f, setF] = useState(() => ({ url: ep?.url || "", title: ep?.title || "", description: ep?.description || "", image: ep?.image || "", release_at: versLocal(ep?.release_at), early_days: ep?.early_days || 0, early_tier: ep?.early_tier || "" }));
+  const [suppr, setSuppr] = useState(false);
+  const { data: plan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan, staleTime: 60000 }); const paliers = plan?.tiers || [];
   const [envoi, setEnvoi] = useState(false);
   const file = useRef(null);
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
@@ -20,7 +23,7 @@ export default function EpisodeFiche({ serie, numero, ep, nouveau, onClose, onSa
   const enregistrer = () => {
     if (!f.url.trim()) { toast.error("Il faut le lien de la vidéo"); return; }
     if (!/^https?:\/\/\S+\.\S+/.test(f.url.trim())) { toast.error("Le lien doit commencer par https://"); return; }
-    onSave({ url: f.url.trim(), title: f.title.trim() || `Épisode ${numero}`, description: f.description.trim(), image: f.image || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ""), release_at: f.release_at ? new Date(f.release_at).toISOString() : "" });
+    onSave({ url: f.url.trim(), title: f.title.trim() || `Épisode ${numero}`, description: f.description.trim(), image: f.image || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ""), release_at: f.release_at ? new Date(f.release_at).toISOString() : "", early_days: f.release_at ? Number(f.early_days) || 0 : 0, early_tier: f.release_at && Number(f.early_days) ? f.early_tier || "" : "" });
   };
   return createPortal(
     <div className="epf" role="dialog" aria-label={`Épisode ${numero}`} data-testid="episode-fiche">
@@ -35,13 +38,18 @@ export default function EpisodeFiche({ serie, numero, ep, nouveau, onClose, onSa
           <em><IoImageOutline /> {envoi ? "Envoi…" : f.image ? "Ta vignette · changer" : id ? "Vignette YouTube · changer" : "Ajouter une vignette"}</em>
           <i className="epf-cr tl" /><i className="epf-cr br" />
         </button>
-        <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const fl = e.target.files?.[0]; e.target.value = ""; if (!fl) return; setEnvoi(true); try { set("image", (await uploadJournalImage(fl)).url); } catch (_) { toast.error("Image refusée"); } setEnvoi(false); }} />
+        <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const fl = e.target.files?.[0]; e.target.value = ""; if (!fl) return; setEnvoi(true); try { if (creationId) { const a = await uploadAsset(creationId, fl, "image", fl.name || "vignette.jpg"); set("image", assetUrl(a.id)); } else set("image", (await uploadJournalImage(fl)).url); } catch (_) { toast.error("Image refusée"); } setEnvoi(false); }} />
         {f.image && <button type="button" className="epf-lien" onClick={() => set("image", "")}>Reprendre la vignette YouTube</button>}
         <label><span>// LIEN DE LA VIDÉO</span><input value={f.url} onChange={(e) => set("url", e.target.value)} placeholder="https://youtube.com/watch?v=…" inputMode="url" autoFocus={nouveau} data-testid="episode-fiche-url" /></label>
         <label><span>// TITRE</span><input value={f.title} onChange={(e) => set("title", e.target.value)} maxLength={140} placeholder={`Épisode ${numero}`} data-testid="episode-fiche-titre" /></label>
         <label><span>// RÉSUMÉ</span><textarea rows={4} value={f.description} onChange={(e) => set("description", e.target.value)} maxLength={600} placeholder="Deux ou trois lignes pour donner envie" /></label>
         <label><span><IoTimeOutline /> // SORTIE · laisse vide pour tout de suite</span><input type="datetime-local" value={f.release_at} onChange={(e) => set("release_at", e.target.value)} /></label>
         {f.release_at && <button type="button" className="epf-lien" onClick={() => set("release_at", "")}>Sortir tout de suite</button>}
+        {f.release_at && <div className="epf-avp"><span>// AVANT-PREMIÈRE POUR TES SOUTIENS</span>
+          <div className="epf-avp-r">{[0, 1, 3, 7].map((n) => <button type="button" key={n} className={Number(f.early_days) === n ? "on" : ""} onClick={() => set("early_days", n)}>{n ? `${n} j avant` : "Non"}</button>)}</div>
+          {Number(f.early_days) > 0 && paliers.length > 0 && <label><span>// À PARTIR DU PALIER</span><select value={f.early_tier} onChange={(e) => set("early_tier", e.target.value)}><option value="">Tout abonné</option>{paliers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}</div>}
+        {onDelete && (!suppr ? <button type="button" className="epf-suppr" onClick={() => setSuppr(true)} data-testid="episode-fiche-suppr"><IoTrashOutline /> Supprimer cet épisode</button>
+          : <div className="epf-avp"><span>// IL QUITTE TA STATION · la vidéo reste sur YouTube</span><div className="epf-avp-r"><button type="button" onClick={() => setSuppr(false)}>Garder</button><button type="button" className="dang" onClick={onDelete} disabled={saving}>Supprimer</button></div></div>)}
       </div>
     </div>, document.body);
 }

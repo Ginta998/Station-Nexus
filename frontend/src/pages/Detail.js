@@ -112,7 +112,8 @@ export default function Detail() {
   // une œuvre reliée au Manuscrit se réécrit dans le Manuscrit ; sinon, l'éditeur de chapitre
   const reecrire = async (key, i) => {
     // un feuilleton écrit, encore rangé en épisodes : il passe d'abord dans le Manuscrit (page de l'œuvre › Le contenu)
-    if (key === "episodes") { const { estFeuilleton } = await import("@/lib/oeuvreManuscrit"); if (estFeuilleton(item)) { setWorkRead(null); setEditorSec(""); setEditorOpen(true); toast.info("Ce feuilleton est écrit : « Le contenu » le ramène dans le Manuscrit, où il se travaille désormais."); return; } }
+    // des épisodes sans lien : on demande une fois « feuilleton écrit ou série vidéo ? », sur place
+    if (key === "episodes") { const { naturePasDite } = await import("@/lib/oeuvreManuscrit"); if (naturePasDite(item)) { setWorkRead(null); setEditorSec("nature"); setEditorOpen(true); return; } }
     if (key === "chapters") {
       try { const { bootstrapAvecAttente } = await import("@/lib/atelier"); const { manuscritDe } = await import("@/lib/oeuvreManuscrit");
         const ms = manuscritDe((await bootstrapAvecAttente())?.items, item.id);

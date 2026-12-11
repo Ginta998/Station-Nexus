@@ -22,3 +22,12 @@
 .epf.epf :is(input,textarea):focus{border-bottom-color:#e2453a}
 .epf textarea{resize:vertical;min-height:90px}
 .epf-lien{align-self:flex-start;margin-top:-8px;padding:4px 0;border:0;background:none;color:#e2453a;font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;cursor:pointer}
+.epf-avp{display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:rgba(241,235,224,.04);border-left:2px solid #e2453a}
+.epf-avp>span{font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.6)}
+.epf-avp-r{display:flex;flex-wrap:wrap;gap:8px}
+.epf-avp-r button{min-height:40px;padding:0 14px;border:0;background:#1a1a1d;color:#f1ebe0;font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.epf-avp-r button.on{background:#e2453a;color:#fff}
+.epf-avp-r button.dang{background:#3a1512;color:#ff8a7e;box-shadow:inset 0 0 0 1px #e2453a}
+.epf.epf select{width:100%;min-height:44px;border:0;border-bottom:1px solid rgba(241,235,224,.16);background:transparent!important;color:#f1ebe0!important;font:500 15px "Lexend",sans-serif;color-scheme:dark}
+.epf select option{color:#111}
+.epf-suppr{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:10px 0;border:0;background:none;color:#ff8a7e;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}

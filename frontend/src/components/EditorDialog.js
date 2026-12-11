@@ -258,7 +258,7 @@ function longPress(fn) {
 }
 
 // only : un seul écran de la page de l'œuvre (Le contenu, La sortie, L'objet, La vitrine, La carte, Le journal) ; titre : son nom
-export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller, dock = false, objetLivre = null }) {
+export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller, dock = false, objetLivre = null, listeEpisodes = null }) {
   const myThemes = useWorldThemes();
   const [typeOpen, setTypeOpen] = useState(false);
   const [menu, setMenu] = useState(false); // le « … » du haut
@@ -336,6 +336,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const universList = useMemo(() => [...new Set(allCreations.map((c) => (c.univers || "").trim()).filter(Boolean))].sort(), [allCreations]);
   const [plBusy, setPlBusy] = useState(false);
   const [dragU, setDragU] = useState(null); // { k, i, over }
+  const [typeAsk, setTypeAsk] = useState(null); // changer de type : { v, sens: "feuilleton" | "serie" }, l'écran qui dit ce qui change
   if (!open) return null;
   const isEdit = Boolean(initial && initial.id);
   const upd = (fn) => { setDirty(true); setForm(fn); };
@@ -420,6 +421,12 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       }
       if (isEdit && hasData(payload)) payload = await offloadImages(initial.id, payload);
       let saved = isEdit ? await updateCreation(initial.id, payload, true) : await createCreation(payload);
+      // un feuilleton devenu série vidéo : son manuscrit reste dans l'Atelier, mais n'est plus relié à cette œuvre
+      if (isEdit && initial.launch_type === "chapters" && payload.launch_type === "episodes") {
+        try { const A = await import("@/lib/atelier"); const items = (await A.bootstrapAvecAttente())?.items || [];
+          for (const m of items.filter((i) => i.kind === "document" && i.fields?.manuscrit?.creation_id === initial.id)) await A.atelierApi.updateItem(m.id, A.pickItem({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, creation_id: "", plan: (m.fields.manuscrit.plan || []).map(({ published, ...n }) => n) } } })); // eslint-disable-line no-unused-vars
+        } catch (_) { /* le manuscrit pourra être délié à la main */ }
+      }
       if (!isEdit && hasData(payload)) { payload = await offloadImages(saved.id, payload); saved = await updateCreation(saved.id, payload, true); }
       if (audioFile) await uploadAudio(saved.id, audioFile);
       if (readingFile) await uploadReadingAudio(saved.id, readingFile);
@@ -556,7 +563,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
               <textarea className="rl-in" rows={2} value={u.description || ""} onChange={(e) => (isCh ? updCh(i, "description", e.target.value) : updEp(i, "description", e.target.value))} placeholder="Résumé affiché dans la liste" data-testid={isCh ? `editor-chapter-desc-${i}` : undefined} />
               {!isCh && <input className="rl-in" value={u.url || ""} onChange={(e) => updEp(i, "url", e.target.value)} placeholder="Lien (optionnel)" />}
               <div className="rl-unit-acts">
-                <button type="button" className="rl-btn" onClick={() => setWriting({ key: k, i })} data-testid={isCh ? `editor-chapter-write-${i}` : `editor-episode-write-${i}`}><IoCreateOutline /> {u.content ? "Modifier le texte" : "Rédiger"}</button>
+                {(isCh || (u.content && !u.url)) && <button type="button" className="rl-btn" onClick={() => setWriting({ key: k, i })} data-testid={isCh ? `editor-chapter-write-${i}` : `editor-episode-write-${i}`}><IoCreateOutline /> {u.content ? "Modifier le texte" : "Rédiger"}</button>}
                 {isCh && <FilePick icon={<IoMusicalNotes />} label="Musique du chapitre" present={u.has_music} file={chapterFiles[i]} accept="audio/*" testid={`editor-chapter-music-${i}`} removeTestid={`editor-chapter-music-remove-${i}`}
                   onPick={(f) => { setDirty(true); setChapterFiles((cf) => ({ ...cf, [i]: f })); }} onRemove={() => removeChapterMusic(i)} />}
                 {isCh && <PlanchesPick cid={isEdit ? initial.id : null} ch={u} i={i} onPages={(n) => setForm((f) => ({ ...f, chapters: f.chapters.map((c, x) => (x === i ? { ...c, pages: n } : c)) }))} />}
@@ -590,17 +597,19 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     </div>
   );
 
-  // changer de type sans rien perdre : des épisodes écrits (sans lien) deviennent les chapitres d'un feuilleton, et l'inverse
+  // changer de type sans rien perdre : entre « Texte » et « Série vidéo », un écran dit d'abord ce qui change
   const changerType = (v) => {
     const eps = form.episodes || []; const chs = form.chapters || [];
-    if (v === "chapters" && form.launch_type === "episodes" && eps.length && !chs.length && !eps.some((e) => String(e.url || "").trim())) {
-      set("chapters", eps.map((e) => { const { url, ...r } = e; return { ...r, content: r.content || "", rich: r.rich ?? /<\/?(p|h\d|blockquote|br)/i.test(r.content || "") }; })); // eslint-disable-line no-unused-vars
-      set("episodes", []); if (!form.unit_label) set("unit_label", "Épisodes");
-      toast.success("Tes épisodes écrits deviennent un feuilleton : le texte se travaille dans le Manuscrit");
-    } else if (v === "episodes" && form.launch_type === "chapters" && chs.length && !eps.length) {
-      toast.info("Tes chapitres restent rangés : une série vidéo a besoin d'un lien par épisode");
-    }
+    if (v === "chapters" && form.launch_type === "episodes" && eps.length && !chs.length) { setTypeAsk({ v, sens: "feuilleton" }); return; }
+    if (v === "episodes" && form.launch_type === "chapters" && chs.length && !eps.length && !form.sens_lecture) { setTypeAsk({ v, sens: "serie" }); return; }
     set("launch_type", v);
+  };
+  const appliquerType = () => {
+    const t = typeAsk; if (!t) return;
+    if (t.sens === "feuilleton") { set("chapters", (form.episodes || []).map((e) => { const { url, ...r } = e; return { ...r, content: r.content || "", rich: r.rich ?? /<\/?(p|h\d|blockquote|br)/i.test(r.content || "") }; })); set("episodes", []); if (!form.unit_label) set("unit_label", "Épisodes"); set("serie_video", false); } // eslint-disable-line no-unused-vars
+    else { set("episodes", (form.chapters || []).map((ch) => { const { planches, pages, has_music, locked, ...r } = ch; return { ...r, url: r.url || "", rich: !!r.rich }; })); set("chapters", []); set("serie_video", true); } // eslint-disable-line no-unused-vars
+    set("launch_type", t.v); setTypeAsk(null); setTypeOpen(false);
+    toast.success(t.sens === "feuilleton" ? "C'est un feuilleton : enregistre, puis « Le contenu » le ramène dans le Manuscrit" : "C'est une série vidéo : enregistre, puis ajoute un lien à chaque épisode");
   };
   const body = {
     themes: <WorldThemeLab form={form} set={set} creationId={isEdit ? initial.id : null} bg={bgPrev} cover={cover} onPeek={onPeek && isEdit ? () => setPeek(true) : undefined} full={wtFull} onFull={setWtFull} />,
@@ -711,14 +720,21 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       <>
         {form.launch_type && (form.launch_type !== "info" || isEdit) && !typeOpen ? (
           <div className="rl-kind" data-testid="editor-kind">{(() => { const L = LAUNCH.find(([v]) => v === form.launch_type); const I = L?.[3]; return <>{I && <I size={20} />}<span><b>{L?.[1] || form.launch_type}</b><small>{L?.[2]}</small></span></>; })()}<button type="button" className="rl-btn ghost" onClick={() => setTypeOpen(true)}>Changer de type</button></div>
-        ) : <><p className="rl-sub"><b>Ce que lance l'œuvre</b></p>
+        ) : <>{typeAsk && <div className="rl-typeask" role="alertdialog" data-testid="editor-type-ask">
+          <p className="rl-sub"><b>{typeAsk.sens === "feuilleton" ? "En faire un feuilleton écrit ?" : "En faire une série vidéo ?"}</b></p>
+          {typeAsk.sens === "feuilleton" ? <ul><li>Tes {(form.episodes || []).length} épisodes deviennent des chapitres ; la liste garde le nom « Épisodes ».</li><li>Ce qui suit : les titres, le texte, les images, les résumés, les dates de sortie, les commentaires et les liens partagés (le numéro ne change pas).</li><li>Ce qui part : les liens vidéo (il n'y en a pas, ou ils seront retirés).</li><li>Ensuite, « Le contenu » ramène le texte dans le Manuscrit.</li></ul>
+            : <ul><li>Tes {(form.chapters || []).length} chapitres deviennent des épisodes ; tu ajoutes un lien vidéo à chacun.</li><li>Ce qui suit : les titres, les images, les résumés, les dates, les commentaires.</li><li>Ce qui part : la musique de chaque chapitre ; le Manuscrit reste dans ton Atelier mais n'est plus relié à cette œuvre.</li></ul>}
+          <div className="rl-typeask-b"><button type="button" className="rl-btn ghost" onClick={() => setTypeAsk(null)}>Garder comme avant</button><button type="button" className="rl-btn go" onClick={appliquerType} data-testid="editor-type-ok">{typeAsk.sens === "feuilleton" ? "C'est un feuilleton" : "C'est une série vidéo"}</button></div>
+        </div>}<p className="rl-sub"><b>Ce que lance l'œuvre</b></p>
         <div className="rl-types" data-testid="editor-launch-type">
           {LAUNCH.filter(([v]) => v !== "game" || form.launch_type === "game").map(([v, l, d, Icon]) => (
             <button type="button" key={v} className={form.launch_type === v ? "on" : ""} onClick={() => { changerType(v); setTypeOpen(false); }} data-testid={`editor-launch-${v}`}><Icon size={20} /><b>{l}</b><small>{d}</small></button>
           ))}
         </div></>}
         {/* un livre s'écrit dans l'Atelier ; des planches ou des épisodes (des liens) se déposent directement */}
-        {form.launch_type === "episodes" && UnitList({ k: "episodes" })}
+        {form.launch_type === "episodes" && (listeEpisodes && initial?.launch_type === "episodes"
+          ? <div className="rl-objet-livre" data-testid="editor-episodes-liste"><p className="rl-sub"><b>Les épisodes</b><span>Ils se règlent dans leur liste : chaque épisode a sa fiche (lien, titre, résumé, vignette, sortie, avant-première).</span></p><button type="button" className="rl-btn go rl-wide" onClick={listeEpisodes} data-testid="editor-episodes-go">Ouvrir la liste des épisodes</button></div>
+          : UnitList({ k: "episodes" }))}
         {form.launch_type === "chapters" && form.sens_lecture && UnitList({ k: "chapters" })}
         {/* un texte s'écrit dans le Manuscrit ; ici, les chapitres en ligne : titres, images, musique */}
         {form.launch_type === "chapters" && !form.sens_lecture && <p className="rl-hint" data-testid="editor-ms-note">Le texte de chaque chapitre s'écrit et se publie dans le Manuscrit. Ici : leurs titres, images et musiques sur la Station.</p>}

@@ -4,9 +4,10 @@ import { useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IoClose, IoCreateOutline, IoEyeOutline, IoChevronForward, IoJournalOutline, IoDocumentTextOutline, IoImageOutline, IoGlobeOutline, IoShieldCheckmarkOutline, IoMusicalNotesOutline, IoPeopleOutline, IoFilmOutline, IoTimeOutline, IoChatbubbleEllipsesOutline } from "react-icons/io5";
-import { getCreation, setBrouillon, posterUrl } from "@/lib/api";
+import { getCreation, getCreationFull, updateCreation, setBrouillon, posterUrl } from "@/lib/api";
 import { atelierApi, bootstrapAvecAttente, pickItem } from "@/lib/atelier";
-import { manuscritDe, manuscritDepuisStation, creerManuscrit, estTexte, estFeuilleton } from "@/lib/oeuvreManuscrit";
+import { manuscritDe, manuscritDepuisStation, creerManuscrit, estTexte, naturePasDite, estSerieVideo } from "@/lib/oeuvreManuscrit";
+import OeuvreEpisodes from "@/components/OeuvreEpisodes";
 import { ficheSombre } from "@/lib/ficheTheme";
 import { useCouche } from "@/lib/couches";
 import { useApp } from "@/context/AppContext";
@@ -66,8 +67,11 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const { data: boot } = useQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: Infinity, enabled: !at });
   const items = at ? at.allItems || at.items : boot?.items || [];
   const ms = c ? manuscritDe(items, c.id) : null;
-  const texte = estTexte(c); const feuilleton = estFeuilleton(c);
-  const mot = feuilleton || /pisode/i.test(c?.unit_label || "") ? "épisode" : "chapitre"; // un feuilleton garde ses « épisodes »
+  const texte = estTexte(c); const video = estSerieVideo(c); const aDemander = naturePasDite(c);
+  const feuilleton = texte && /pisode/i.test(c?.unit_label || ""); // un feuilleton garde ses « épisodes »
+  const mot = feuilleton ? "épisode" : "chapitre";
+  const [nature, setNature] = useState(false); // la question : feuilleton écrit ou série vidéo ?
+  const [eps, setEps] = useState(false); // la liste des épisodes d'une série vidéo
   const n = !c ? 0 : c.launch_type === "episodes" ? (c.episodes || []).length : c.launch_type === "album" ? (c.tracks || []).length : (c.chapters || []).length || c.chapters_count || 0;
   // un seul objet : si l'atelier du livre a un objet que la Station n'a pas encore, on le recopie (une fois)
   useEffect(() => { const j = texte && ms ? ms.fields.manuscrit.jaq : null; if (!j || !c?.id) return;
@@ -75,7 +79,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     if (norm(j) !== norm(c.jaquette)) import("@/components/atelier/Manuscrit").then((m) => m.objetVersStation(c.id, j)).then((sv) => sv?.id && setC((x) => ({ ...x, jaquette: sv.jaquette }))).catch(() => {}); }, [ms?.id, ms?.fields?.manuscrit?.jaq, c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const recharge = async () => { try { setC(await getCreation(c.id)); } catch (_) { /* rien */ } qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); };
   // ouverte avec une section précise (« Modifier l'ambiance » depuis la fiche du monde…) : l'écran qui la contient
-  useEffect(() => { if (sec) ouvre(ecranDe(sec)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (sec === "nature") { if (naturePasDite(initial)) setNature(true); else if (estSerieVideo(initial)) setEps(true); } else if (sec) ouvre(ecranDe(sec)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const atLike = at || { createItem: (b) => atelierApi.createItem(b), saveItem: (it) => atelierApi.updateItem(it.id, pickItem(it)) };
   // un manuscrit à créer : une fois, et jamais en double (on revérifie ce qui existe vraiment avant)
@@ -86,9 +90,24 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       const deja = manuscritDe(frais, c.id);
       const m = deja || (n ? await manuscritDepuisStation(atLike, c) : await creerManuscrit(atLike, { title: c.title, creation_id: c.id }));
       qc.invalidateQueries({ queryKey: ["atelier"] });
-      if (feuilleton) await recharge(); // ses épisodes sont devenus des chapitres
       setChap(true);
     } catch (_) { toast.error("Le Manuscrit ne s'ouvre pas pour l'instant"); }
+    setBusy(false);
+  };
+  // la réponse à « feuilleton écrit ou série vidéo ? » : gardée, on ne la redemande plus
+  const choisirFeuilleton = async () => {
+    if (busy) return; setBusy(true);
+    try { const frais = at ? items : (await qc.fetchQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: 0 }))?.items || [];
+      if (!manuscritDe(frais, c.id)) await manuscritDepuisStation(atLike, c, null, { feuilleton: true });
+      qc.invalidateQueries({ queryKey: ["atelier"] }); await recharge(); setNature(false); setChap(true);
+      toast.success("C'est un feuilleton : ses épisodes sont dans le Manuscrit"); }
+    catch (_) { toast.error("Le passage n'a pas pu se faire : rien n'a changé, réessaie"); }
+    setBusy(false);
+  };
+  const choisirVideo = async () => {
+    if (busy) return; setBusy(true);
+    try { const full = await getCreationFull(c.id); await updateCreation(c.id, { ...full, serie_video: true }, true); await recharge(); setNature(false); setEps(true); }
+    catch (_) { toast.error("Ça n'a pas pu être enregistré"); }
     setBusy(false);
   };
   const ouvrirManuscrit = () => { tap(); if (ms) return setChap(true); if (n) return setDemande(true); creeManuscrit(); };
@@ -113,11 +132,13 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     setBusy(false);
   };
   // Rei t'emmène : une destination = un écran (et parfois l'endroit précis dans l'écran)
-  const aller = (k, anc) => (k === "manuscrit" ? ouvrirManuscrit() : ouvre(ecranDe(k, anc)));
+  const aller = (k, anc) => (k === "manuscrit" ? ouvrirManuscrit() : k === "nature" ? setNature(true) : ouvre(ecranDe(k, anc)));
   // le fil d'Ariane : le geste retour du téléphone ferme la couche du dessus, jamais toute la page
   useCouche(true, () => fermerFiche());
   useCouche(chap, () => fermerChap());
   useCouche(demande, () => setDemande(false));
+  useCouche(nature, () => setNature(false));
+  useCouche(eps, () => sortir("eps", () => setEps(false)));
   useCouche(!!msOuvert, () => { setMsOuvert(null); setChap(true); });
   // un rechargement te remet au même endroit (sur la Station)
   useEffect(() => { try { sessionStorage.setItem("nx-fiche", JSON.stringify({ cid: c?.id, at: !!at, path: loc.pathname, chap, ms: msOuvert, sub: sub ? { section: sub.section, hist: !!sub.hist } : null })); } catch (_) { /* rien */ } }, [chap, msOuvert, sub]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -148,6 +169,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const ws = worldStyleOf(c);
   // ce qui manque pour une fiche complète, dans l'ordre du chemin
   const manque = [
+    aDemander && { I: IoDocumentTextOutline, t: "Feuilleton écrit ou série vidéo ?", s: "Dis-le une fois, je range l'œuvre au bon endroit", k: "nature" },
     texte && !ms && n > 0 && { I: IoDocumentTextOutline, t: `Ramener les ${n} ${feuilleton ? "épisodes" : "chapitres"} dans le Manuscrit`, s: "Ensuite tu écris et publies de là-bas", k: "manuscrit" },
     !c.tagline && { I: IoImageOutline, t: "Écrire une accroche", s: "La phrase qui donne envie, sous le titre", k: "id" },
     !c.rating && { I: IoShieldCheckmarkOutline, t: "Classer l'œuvre", s: "À partir de quel âge on peut la voir", k: "credits", a: "rl-classif" },
@@ -226,7 +248,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
 
         {/* le chemin : quatre tuiles */}
         <div className="of-tuiles">
-          <button type="button" className="of-t" onClick={texte ? ouvrirManuscrit : () => ouvre(ECRAN.content)} disabled={busy} data-testid="fiche-contenu">
+          <button type="button" className="of-t" onClick={texte ? ouvrirManuscrit : aDemander ? () => { tap(); setNature(true); } : video ? () => { tap(); setEps(true); } : () => ouvre(ECRAN.content)} disabled={busy} data-testid="fiche-contenu">
             <span className="of-vis v-som" aria-hidden="true"><span className="of-som"><small>// {texte ? "SOMMAIRE" : c.launch_type === "episodes" ? "ÉPISODES" : c.launch_type === "album" ? "PISTES" : "CONTENU"}<em>{String(n).padStart(2, "0")}</em></small>{som.length ? som.slice(0, 4).map((x, i) => <span key={i} className={"r" + (x.on ? " on" : "")}><b>{String(i + 1).padStart(2, "0")}</b><i>{x.t}</i><u /></span>) : <span className="r vide"><i>{texte ? "Écris le chapitre 1" : "Ajoute la première pièce"}</i></span>}{som.length > 4 && <span className="r plus">+ {som.length - 4}</span>}</span></span>
             <span className="of-n">01 · CRÉER</span><b>Le contenu</b><small>{contenu}</small>
             <em>{texte ? "Les chapitres" : "Ouvrir"} <IoChevronForward /></em>
@@ -254,17 +276,27 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       {demande && <div className="of-voile" onClick={() => setDemande(false)}>
         <div className="of-q" role="alertdialog" aria-label="Ramener dans le Manuscrit" onClick={(e) => e.stopPropagation()} data-testid="fiche-demande">
           <b>Ramener les {n} {feuilleton ? "épisodes" : "chapitres"} dans le Manuscrit ?</b>
-          <p>{feuilleton ? "Ce feuilleton est écrit : ses épisodes deviennent les chapitres d'un manuscrit (la liste garde le nom « Épisodes »), avec leur mise en forme et leurs images." : "Ils y deviennent un manuscrit, avec leur mise en forme et leurs images."} Sur ta Station rien ne bouge : tes lecteurs voient la même chose. Ensuite, tu écris et tu publies depuis le Manuscrit.</p>
+          <p>{feuilleton ? "Ils y deviennent les chapitres d'un manuscrit (la liste garde le nom « Épisodes »), avec leur mise en forme et leurs images." : "Ils y deviennent un manuscrit, avec leur mise en forme et leurs images."} Sur ta Station rien ne bouge : tes lecteurs voient la même chose. Ensuite, tu écris et tu publies depuis le Manuscrit.</p>
           <div><button type="button" className="of-oui" onClick={creeManuscrit} data-testid="fiche-demande-oui">Les ramener</button><button type="button" className="of-non" onClick={() => setDemande(false)}>Pas maintenant</button></div>
         </div>
       </div>}
 
       {/* le sous-menu du contenu : tes chapitres, et tu vas pile où tu veux */}
-      {chap && ms && <OeuvreChapitres c={c} ms={ms} mot={mot} typeLabel={feuilleton ? "Feuilleton écrit" : mot === "épisode" ? "Feuilleton écrit" : "Livre en chapitres"} changerType={() => { setChap(false); ouvre(ecranDe("content")); }} items={items} at={atLike} sortant={sortant === "chap"} fermer={fermerChap} ecrire={(id) => ecrire(id)} nouveau={nouveauChapitre} busyNouveau={busy}
+      {nature && <div className="of-voile" onClick={() => setNature(false)}>
+        <div className="of-q of-nat" role="alertdialog" aria-label="Ce que c'est" onClick={(e) => e.stopPropagation()} data-testid="fiche-nature">
+          <b>« {c.title} », c'est…</b>
+          <p>{n ? `${n > 1 ? `Tes ${n} épisodes n'ont` : "Ton épisode n'a"} pas de lien vidéo.` : "Elle n'a pas encore d'épisode."} Dis-moi ce que c'est, une fois : je range l'œuvre au bon endroit.</p>
+          <button type="button" className="of-natc" onClick={choisirFeuilleton} disabled={busy} data-testid="nature-feuilleton"><b>Un feuilleton écrit</b><small>Des épisodes qu'on lit. Ils passent dans le Manuscrit : tu écris, tu publies épisode par épisode. Sur ta Station, rien ne change pour tes lecteurs.</small></button>
+          <button type="button" className="of-natc" onClick={choisirVideo} disabled={busy} data-testid="nature-video"><b>Une série vidéo</b><small>Des épisodes qu'on regarde. Chacun a son lien (YouTube, Vimeo…) : tu les ajoutes dans la liste.</small></button>
+          <div><button type="button" className="of-non" onClick={() => setNature(false)}>Plus tard</button></div>
+        </div>
+      </div>}
+      {eps && <OeuvreEpisodes c={c} sortant={sortant === "eps"} fermer={() => sortir("eps", () => setEps(false))} sfx={sfx} changerType={() => { setEps(false); ouvre(ecranDe("content")); }} change={async () => { await recharge(); }} />}
+      {chap && ms && <OeuvreChapitres c={c} ms={ms} mot={mot} typeLabel={feuilleton ? "Feuilleton écrit" : "Livre en chapitres"} changerType={() => { setChap(false); ouvre(ecranDe("content")); }} items={items} at={atLike} sortant={sortant === "chap"} fermer={fermerChap} ecrire={(id) => ecrire(id)} nouveau={nouveauChapitre} busyNouveau={busy}
         toutMs={() => ecrire()} versEnLigne={() => { setChap(false); ouvre(ecranDe("content")); }} sfx={sfx} change={async () => { await qc.invalidateQueries({ queryKey: ["atelier"] }); if (at?.refresh) await at.refresh(); await recharge(); }} />}
       {msOuvert && <Suspense fallback={null}><ManuscritEmbarque msId={msOuvert.id} ch={msOuvert.ch} hote={!at} onClose={() => { setMsOuvert(null); setChap(true); qc.invalidateQueries({ queryKey: ["atelier"] }); recharge(); }} /></Suspense>}
       {objetOuvert && ms && <Suspense fallback={null}><ObjetEmbarque msId={ms.id} onClose={() => { setObjetOuvert(false); qc.invalidateQueries({ queryKey: ["atelier"] }); }} /></Suspense>}
-      {sub && <Suspense fallback={null}><EditorDialog objetLivre={texte && ms ? () => setObjetOuvert(true) : null} key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
+      {sub && <Suspense fallback={null}><EditorDialog objetLivre={texte && ms ? () => setObjetOuvert(true) : null} listeEpisodes={video || aDemander ? () => { setSub(null); recharge(); if (video) setEps(true); else setNature(true); } : null} key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
     </div>
   );
   // dans l'Atelier, la page vit dans sa racine : le Manuscrit et le lecteur (qui s'y ouvrent) passent bien par-dessus

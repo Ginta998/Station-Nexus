@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { getCreationFull, updateCreation } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
 import EpisodeFiche from "@/components/nexus/EpisodeFiche";
-import { estFeuilleton } from "@/lib/oeuvreManuscrit";
+import { naturePasDite } from "@/lib/oeuvreManuscrit";
 import { useQueryClient } from "@tanstack/react-query";
 import { refleterDansManuscrit } from "@/lib/refleterManuscrit";
 
@@ -59,13 +59,14 @@ export default function ChapterQuickEdit({ creationId, unitKey = "chapters", ind
     if (!full || saving) return; setSaving(true);
     try { const units = [...(full.episodes || [])]; const base = isNew ? { content: "", rich: false, has_music: false } : units[index];
       const unit = { ...base, ...v }; if (isNew) units.push(unit); else units[index] = unit;
-      await updateCreation(creationId, { ...full, episodes: units }, true);
+      await updateCreation(creationId, { ...full, episodes: units, serie_video: true }, true);
       toast.success(isNew ? "Épisode ajouté" : "Épisode enregistré"); onSaved?.(isNew ? units.length - 1 : index); onClose();
     } catch (_) { toast.error("Enregistrement impossible (reconnecte-toi en admin)"); }
     setSaving(false);
   };
   if (!full) return null;
-  if (unitKey === "episodes" && !estFeuilleton(full)) return <EpisodeFiche serie={full.title} numero={isNew ? (full.episodes || []).length + 1 : index + 1} ep={isNew ? null : (full.episodes || [])[index]} nouveau={isNew} onClose={onClose} onSave={saveEp} saving={saving} />;
+  if (unitKey === "episodes" && !naturePasDite(full)) return <EpisodeFiche creationId={creationId} serie={full.title} numero={isNew ? (full.episodes || []).length + 1 : index + 1} ep={isNew ? null : (full.episodes || [])[index]} nouveau={isNew} onClose={onClose} onSave={saveEp} saving={saving}
+    onDelete={isNew ? null : async () => { try { await deleteUnit(creationId, "episodes", index); toast.success("Épisode supprimé"); onSaved?.(null); onClose(); } catch (_) { toast.error("Suppression impossible"); } }} />;
   return (
     <PageWriter kicker={`${full.title} · ${isNew ? `Nouveau ${word.toLowerCase()}` : `${word} ${index + 1}`}`}
       title={title} onTitle={setTitle} html={html} onHtml={setHtml}

@@ -388,3 +388,17 @@ html.eco .ob,html.eco .ob *{filter:none!important}
 .of-chtype span{font:700 10px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--of-mute)}
 .of-chtype b{flex:1;min-width:0;font:400 12.5px "Michroma",sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--of-ink)}
 .of-chtype button{min-height:38px;padding:0 12px;border:0;background:var(--of-card2);color:var(--of-ink);font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+/* la liste des épisodes vidéo */
+.of-epl .of-epw{grid-template-columns:96px minmax(0,1fr) 18px}
+.of-epv{position:relative;display:grid;place-items:center;width:96px;aspect-ratio:16/9;background:#141417 center/cover no-repeat;color:var(--of-mute);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.of-epv em{position:absolute;left:4px;bottom:3px;font:700 10px "JetBrains Mono",monospace;font-style:normal;color:#fff;text-shadow:0 1px 3px #000}
+.of-epa{gap:4px}.of-chl .of-epa .of-chb.ico{width:34px;min-height:34px}
+@media (max-width:420px){.of-epl .of-epw{grid-template-columns:72px minmax(0,1fr)}.of-epv{width:72px}.of-epa{flex-direction:column}}
+.of.of .of-epin:not([type=checkbox]){flex:1;min-width:180px;min-height:40px;padding:0 4px;border:0;border-bottom:1px solid var(--of-hair);background:transparent!important;color:var(--of-ink)!important;font:500 14px "Lexend",sans-serif}
+.of-nat{display:flex;flex-direction:column;gap:10px}
+.of-natc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:14px;border:0;background:var(--of-card2);color:var(--of-ink);text-align:left;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:inset 0 0 0 1px var(--of-hair)}
+.of-natc b{font:400 13px "Michroma",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.of-natc small{font:500 12.5px/1.45 "Lexend",sans-serif;color:var(--of-mute)}
+.of-natc:active{transform:scale(.98)}
+@media (hover:hover){.of-natc:hover{box-shadow:inset 0 0 0 2px var(--of-acc)}}
+@media (max-width:420px){.of-epa{flex-direction:row}.of-chl .of-epa .of-chb.ico{width:32px;min-height:36px}.of-epl .of-epw{grid-template-columns:64px minmax(0,1fr)}.of-epv{width:64px}}

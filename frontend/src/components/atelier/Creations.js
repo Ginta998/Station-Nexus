@@ -8,7 +8,7 @@ import { listCreations, listCategories, getCreation, createCreation, posterUrl, 
 import { isOeuvre, isFolder, imgSrc } from "@/lib/atelier";
 import { oeuvreFromCreation } from "@/components/atelier/StationLink";
 import { CoverDialog } from "@/components/atelier/AlexCore";
-import { creerManuscrit, manuscritDe, manuscritDepuisStation, estTexte } from "@/lib/oeuvreManuscrit";
+import { creerManuscrit, manuscritDe, manuscritDepuisStation, estTexte, naturePasDite } from "@/lib/oeuvreManuscrit";
 import OeuvreFiche from "@/components/OeuvreFiche";
 import Visage from "@/components/equipe/Visage";
 import "@/components/atelier/creations.css";
@@ -79,7 +79,8 @@ export function Rapatriement({ at, go }) {
       // une œuvre écrite : ses chapitres deviennent son manuscrit, déjà reliés à ce qui est en ligne
       // (un feuilleton écrit rangé en épisodes aussi : la liste légère ne dit pas s'ils ont un lien, on regarde la création complète)
       let cc = c; if (r !== "erreur" && c.launch_type === "episodes") { try { cc = await getCreationFull(c.id); } catch (_) { /* on laisse */ } }
-      if (r !== "erreur" && estTexte(cc) && (cc.chapters_count || (cc.chapters || []).length || (cc.episodes || []).length) && !manuscritDe(at.allItems || at.items, c.id)) {
+      if (r !== "erreur" && naturePasDite(cc) && (cc.episodes || []).length) setMsEtat((m) => ({ ...m, [c.id]: "nature" })); // on ne devine pas : sa page le demandera
+      if (r !== "erreur" && estTexte(cc) && (cc.chapters_count || (cc.chapters || []).length) && !manuscritDe(at.allItems || at.items, c.id)) {
         setMsEtat((m) => ({ ...m, [c.id]: "…" }));
         try { await manuscritDepuisStation(at, c, u?.id || null); setMsEtat((m) => ({ ...m, [c.id]: "ok" })); } catch (_) { setMsEtat((m) => ({ ...m, [c.id]: "plus tard" })); }
       }
@@ -110,7 +111,7 @@ export function Rapatriement({ at, go }) {
               <li key={c.id} className={(fait[c.id] ? "fait " + fait[c.id] : "") + (cur === c.id ? " cur" : "")} style={{ "--k": k }}>
                 <i style={{ backgroundImage: `url(${posterUrl(c.id, c.updated_at, 200)})` }} />
                 <b>{c.title}</b><em className="mono">{fait[c.id] === "erreur" ? "À REFAIRE" : fait[c.id] ? "✓ ICI" : cur === c.id ? (msEtat[c.id] === "…" ? "MANUSCRIT…" : "EN ROUTE…") : phase === "pret" ? "" : "EN ATTENTE"}</em>
-                <small>{[typeOf(c).l, unitWord(c, unitsOf(c).length), msEtat[c.id] === "…" ? "ses chapitres deviennent un manuscrit" : msEtat[c.id] === "ok" ? "devenue un manuscrit" : ""].filter(Boolean).join(" · ")}</small>
+                <small>{[typeOf(c).l, unitWord(c, unitsOf(c).length), msEtat[c.id] === "…" ? "ses chapitres deviennent un manuscrit" : msEtat[c.id] === "ok" ? "devenue un manuscrit" : msEtat[c.id] === "nature" ? "feuilleton ou série vidéo ? sa page te le demandera" : ""].filter(Boolean).join(" · ")}</small>
                 <span className="ln" />
               </li>
             ))}
@@ -122,7 +123,7 @@ export function Rapatriement({ at, go }) {
           <div className="ow-bilan-n"><b>{ok.length}</b><span>création{ok.length > 1 ? "s" : ""} ramenée{ok.length > 1 ? "s" : ""} dans l'Atelier</span></div>
           <dl>
             <div><dt className="mono">// OÙ</dt><dd>Atelier › <b>Créations</b>. Chacune a sa page : le contenu, la sortie, l'objet, la vitrine.{mss.length > 0 && <> Les textes sont aussi dans <b>Manuscrit</b>.</>}</dd></div>
-            <div><dt className="mono">// COMMENT</dt><dd>{ok.filter((c) => fait[c.id] === "relie").length > 0 ? `${ok.filter((c) => fait[c.id] === "relie").length} reliée${ok.filter((c) => fait[c.id] === "relie").length > 1 ? "s" : ""} à une œuvre qui existait déjà (même nom), les autres créées. ` : "Une œuvre créée pour chacune. "}{mss.length > 0 ? `${mss.length} texte${mss.length > 1 ? "s" : ""} devenu${mss.length > 1 ? "s" : ""} manuscrit${mss.length > 1 ? "s" : ""} (${mss.reduce((t, c) => t + chOf(c), 0)} chapitres, mise en forme, images et musiques gardées, toujours reliés à ce qui est en ligne).` : ""}</dd></div>
+            <div><dt className="mono">// COMMENT</dt><dd>{ok.filter((c) => fait[c.id] === "relie").length > 0 ? `${ok.filter((c) => fait[c.id] === "relie").length} reliée${ok.filter((c) => fait[c.id] === "relie").length > 1 ? "s" : ""} à une œuvre qui existait déjà (même nom), les autres créées. ` : "Une œuvre créée pour chacune. "}{mss.length > 0 ? `${mss.length} texte${mss.length > 1 ? "s" : ""} devenu${mss.length > 1 ? "s" : ""} manuscrit${mss.length > 1 ? "s" : ""} (${mss.reduce((t, c) => t + chOf(c), 0)} chapitres, mise en forme, images et musiques gardées, toujours reliés à ce qui est en ligne).` : ""}{liste.filter((c) => msEtat[c.id] === "nature").length > 0 ? ` ${liste.filter((c) => msEtat[c.id] === "nature").length} œuvre${liste.filter((c) => msEtat[c.id] === "nature").length > 1 ? "s" : ""} en épisodes sans lien vidéo (${liste.filter((c) => msEtat[c.id] === "nature").map((c) => c.title).join(", ")}) : feuilleton écrit ou série vidéo ? Sa page te le demandera, rien n'a été rangé à ta place.` : ""}</dd></div>
             <div><dt className="mono">// TES VISITEURS</dt><dd>Rien n'a changé pour eux : mêmes adresses, mêmes chapitres, même vitrine.</dd></div>
           </dl>
           <ol className="ow-bilan-l">{liste.map((c) => <li key={c.id} className={fait[c.id] === "erreur" ? "err" : ""}><i style={{ backgroundImage: `url(${posterUrl(c.id, c.updated_at, 120)})` }} /><b>{c.title}</b><small className="mono">{fait[c.id] === "erreur" ? "À REFAIRE · réessaie plus tard" : msEtat[c.id] === "ok" ? "CRÉATIONS · MANUSCRIT" : "CRÉATIONS"}</small></li>)}</ol>

@@ -41,6 +41,8 @@ export function bookOfCreation(item, { unitKey, catLabel, format, locked, look }
     map.push(i); chapters.push({ title: unitKey ? u.title || `${word} ${i + 1}` : "", blocks: blocks.length ? blocks : [{ t: "p", x: "Ce texte est encore vide." }] });
   });
   if (held) chapters.push({ title: "La suite", blocks: [{ t: "box", label: "RÉSERVÉ", x: `Les chapitres suivants se débloquent avec l'achat de l'œuvre ou l'abonnement : « Débloquer », dans le menu de l'œuvre.${item.buy_url ? " Tu peux aussi commander le livre : le lien est juste en dessous." : ""}` }] });
+  // un feuilleton passé d'épisodes en chapitres : le lecteur retrouve sa page (la progression suit)
+  if (unitKey === "chapters") { try { const P = JSON.parse(localStorage.getItem("nx-alex-progress") || "{}"); const a = `sn:${item.id}:episodes`, b = `sn:${item.id}:chapters`; if (P[a] && !P[b]) { P[b] = P[a]; localStorage.setItem("nx-alex-progress", JSON.stringify(P)); } } catch (_) { /* rien */ } }
   return {
     map,
     book: { id: `sn:${item.id}:${unitKey || "texte"}`, title: item.title, sub: item.tagline || "", room: "station", roomLabel: catLabel || "Station", type: "recit", about: item.synopsis || "",

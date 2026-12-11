@@ -245,6 +245,7 @@ class Creation(BaseModel):
     unit_view: str = ""             # vue par défaut des épisodes dans le monde : "" (auto) | grid | list
     text_size: str = "m"            # taille du texte par défaut : s | m | l | xl
     unit_label: Optional[str] = ""   # libellé de section personnalisable (Épisodes, Saisons, Tomes, Volumes…)
+    serie_video: bool = False        # une œuvre en épisodes que l'auteur a dite « série vidéo » (sinon : on lui demande)
     chapter_size: str = "md"         # sm | md | lg | xl — size of chapter/episode cards on the fiche
     button_size: str = "md"          # md | lg — size of the main action buttons
     world_style: Optional[str] = ""
@@ -344,6 +345,7 @@ class CreationInput(BaseModel):
     unit_view: str = ""
     text_size: str = "m"
     unit_label: Optional[str] = ""
+    serie_video: bool = False
     episodes: List[Episode] = Field(default_factory=list)
     tracks: List[Track] = Field(default_factory=list)
     chapters: List[Chapter] = Field(default_factory=list)
@@ -4105,10 +4107,16 @@ def _og_card(c: dict, kicker: str, accent: str, marque: str = "STATION NEXUS", a
     return buf.getvalue()
 
 
+def _mot_unite(c: dict) -> str:
+    """Le nom d'un chapitre au singulier (« Épisodes » → « Épisode ») : un feuilleton garde ses épisodes."""
+    w = (c.get("unit_label") or "Chapitre").strip() or "Chapitre"
+    return w[:-1] if len(w) > 3 and w.endswith("s") else w
+
+
 def _released_unit(c: dict, u: Optional[int]):
     if u is None or u < 0:
         return None, ""
-    for key, word in (("chapters", (c.get("unit_label") or "Chapitre").strip() or "Chapitre"), ("episodes", "Épisode")):
+    for key, word in (("chapters", _mot_unite(c)), ("episodes", "Épisode")):
         if c.get("launch_type") == key or (key == "episodes" and c.get("launch_type") != "chapters"):
             units = c.get(key) or []
             if 0 <= u < len(units):
@@ -4267,7 +4275,7 @@ class WatchIn(BaseModel):
 
 
 def _unit_label(c: dict, u: dict, kind: str, i: int) -> str:
-    word = "Épisode" if kind == "episode" else ((c.get("unit_label") or "Chapitre").strip() or "Chapitre")
+    word = "Épisode" if kind == "episode" else (_mot_unite(c))
     return f"{word} {i}" + (f" · {u.get('title')}" if u.get("title") else "")
 
 

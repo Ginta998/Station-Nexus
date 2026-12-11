@@ -155,7 +155,7 @@ function PublishDialog({ at, it, virt, onClose, initialDest }) {
   const { data: cats = [] } = useQuery({ queryKey: ["journal-cats"], queryFn: listJournalCategories });
   const vid = videoOf(it);
   const [dest, setDest] = useState(initialDest || (prevC ? (prevC.unit === "episodes" ? "episode" : "chapter") : linkedCid ? (vid && !stripHtml(it.content || "").replace(/https?:\/\/\S+/g, "").trim() ? "episode" : "chapter") : "journal"));
-  const unit = dest === "episode" ? "episodes" : "chapters"; const word = dest === "episode" ? "épisode" : "chapitre";
+  const unit = dest === "episode" ? "episodes" : "chapters"; const word = dest === "episode" || virt?.mot === "épisode" ? "épisode" : "chapitre"; // un feuilleton publie des « épisodes » (texte)
   const isUnit = dest !== "journal";
   const prev = isUnit ? (prevC && (prevC.unit || "chapters") === unit ? prevC : null) : prevJ;
   // sortie : maintenant, ou programmée (le chapitre part tout de suite mais reste caché au public jusqu'à l'heure dite)

@@ -217,7 +217,7 @@ function Shelf({ store, onOpen, onRead }) {
       {ms && (
         <div className="msx-notice" data-testid="ms-notice">
           <div className="msx-nb">
-            <p className="mono msx-k">{sc ? "SCÉNARIO" : b.format === "codex" ? "CODEX" : "LIVRE"} · {sc ? "" : `${chs.length} CHAPITRE${chs.length > 1 ? "S" : ""} · `}{fmtN(b.n)} MOTS{vs.length > 1 ? ` · ${M.vlabel || "V1"} SUR ${vs.length} VERSIONS` : ""}{M.out ? " · SORTI" : pub && !sc ? ` · ${pub} PUBLIÉ${pub > 1 ? "S" : ""}` : ""}</p>
+            <p className="mono msx-k">{sc ? "SCÉNARIO" : b.format === "codex" ? "CODEX" : "LIVRE"} · {sc ? "" : `${chs.length} ${uniteDe(M).Mot.toUpperCase()}${chs.length > 1 ? "S" : ""} · `}{fmtN(b.n)} MOTS{vs.length > 1 ? ` · ${M.vlabel || "V1"} SUR ${vs.length} VERSIONS` : ""}{M.out ? " · SORTI" : pub && !sc ? ` · ${pub} PUBLIÉ${pub > 1 ? "S" : ""}` : ""}</p>
             <h2>{ms.title}</h2>
             {M.goal && !sc ? <p className="msx-prog"><i style={{ width: Math.min(100, (b.n / M.goal) * 100) + "%" }} /><em className="mono">{Math.round(Math.min(100, (b.n / M.goal) * 100))} % DE {fmtN(M.goal)} MOTS</em></p> : null}
             {vs.length > 1 && <div className="msx-vers">{vs.map((v) => <button key={v.id} className={v.id === ms.id ? "on" : ""} onClick={() => onOpen(v.id)} title={`Ouvrir ${v.fields.manuscrit.vlabel}`}>{v.fields.manuscrit.vlabel || "V1"}</button>)}</div>}
@@ -595,7 +595,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
   const htmlOf = (ch) => (scr ? cleanScript(store.scenes.get(ch.scenes[0]?.id)?.content || "") || '<p class="sh"><br></p>' : chapterHtml(ch, store.scenes, read));
   const relayout = (keepPg = true) => { const w = W.current; if (!w) return; const k = keepPg && w.S.pc ? w.S.pg / w.S.pc : 0; w.layout(cfg()); if (keepPg) w.setPg(Math.round(k * w.S.pc)); measureAll(); };
   const measureAll = () => { const w = W.current; if (!w) return; const c = {}; chs.forEach((ch, i) => { c[ch.node.id] = i === ciR.current ? w.S.pc : w.measure(htmlOf(ch)); }); setCounts(c); setTimeout(() => w.heads(), 0); };
-  const decorate = () => { const fl = R.flow.current; if (scr) { markContinued(fl); return; } const h = fl.querySelector("h1.ms-ch"); if (h) h.dataset.kick = "Chapitre " + (ciR.current + 1);
+  const decorate = () => { const fl = R.flow.current; if (scr) { markContinued(fl); return; } const h = fl.querySelector("h1.ms-ch"); if (h) h.dataset.kick = uniteDe(msR.current?.fields?.manuscrit).Mot + " " + (ciR.current + 1);
     fl.querySelectorAll("figure").forEach((f) => { f.contentEditable = "false"; const yt = f.dataset.yt; if (yt && !f.querySelector(".ms-yt")) f.insertAdjacentHTML("afterbegin", ytCard(yt)); let cap = f.querySelector("figcaption"); if (!cap) { cap = document.createElement("figcaption"); f.append(cap); } cap.contentEditable = read ? "false" : "true"; }); };
   const loadCh = (i, pg = 0) => { const w = W.current; const ch = chs[i]; if (!w || !ch) return; ciR.current = i; w.load(htmlOf(ch), pg); decorate(); w.paginate(true); if (pg) w.setPg(pg); wordsR.current = ch.scenes.reduce((a, n) => a + words(store.scenes.get(n.id)?.content), 0); };
   useLayoutEffect(() => { const w = W.current; if (!w) return; w.layout(cfg()); loadCh(ci, M.last?.ci === ci && !startCh ? M.last?.pg || 0 : 0); measureAll(); }, [mode, read]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -607,7 +607,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
 
   const goCh = async (i, end = false) => { if (i < 0 || i >= chs.length || i === ciR.current) return; await flush(); const b = R.book.current; b.classList.add("fade"); sfx.rustle(0.8); setTimeout(() => { setCi(i); ciR.current = i; loadCh(i, end ? 1e6 : 0); b.classList.remove("fade"); setTimeout(() => sfx.land(), 150); }, 200); };
   const turn = (d) => { const w = W.current; if (!w) return; if (!w.turn(d)) goCh(ciR.current + d, d < 0); };
-  const addCh = async () => { await flush(); const p = normPlan(msR.current.fields.manuscrit.plan); const n = chaptersOf(p).length + 1; p.push({ id: uid(), type: "chapter", title: "Chapitre " + n, state: "brouillon" }); await saveMs({ plan: p }); toast("Nouveau chapitre : son titre s'écrit sur sa première page"); };
+  const addCh = async () => { await flush(); const p = normPlan(msR.current.fields.manuscrit.plan); const n = chaptersOf(p).length + 1; p.push({ id: uid(), type: "chapter", title: uniteDe(msR.current.fields.manuscrit).Mot + " " + n, state: "brouillon" }); await saveMs({ plan: p }); toast("Nouveau " + uniteDe(msR.current.fields.manuscrit).mot + " : son titre s'écrit sur sa première page"); };
   useEffect(() => { if (reTick) { loadCh(ciR.current, 0); measureAll(); } }, [reTick]); // eslint-disable-line react-hooks/exhaustive-deps
   const prevLen = useRef(chs.length); useEffect(() => { if (chs.length > prevLen.current) { const i = chs.length - 1; setCi(i); ciR.current = i; loadCh(i, 0); measureAll(); } prevLen.current = chs.length; }, [chs.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -724,7 +724,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
     <div ref={R.root} className={cls} style={style} data-testid="ms-writer" role="dialog" aria-modal="true" aria-label={ms.title}>
       <header ref={R.top} className="msx-top">
         <button className="ax-rb msx-ib" onClick={back} title={exitLabel || "Ranger le manuscrit"} aria-label={exitLabel || "Retour à tes manuscrits"} data-testid="ms-back"><IoArrowBack size={16} /></button>
-        <div className="msx-tt"><span className="mono">{read ? "LECTURE" : scr ? "SCÉNARIO" : "MANUSCRIT"} · {scr ? (mode === "livre" ? `≈ ${pgS.pc} MIN` : "COURIER 12") : phone ? `CH. ${ci + 1}/${chs.length}` : `CHAPITRE ${ci + 1} / ${chs.length}`}</span><b>{ms.title}</b></div>
+        <div className="msx-tt"><span className="mono">{read ? "LECTURE" : scr ? "SCÉNARIO" : "MANUSCRIT"} · {scr ? (mode === "livre" ? `≈ ${pgS.pc} MIN` : "COURIER 12") : phone ? `${uniteDe(ms.fields.manuscrit).abr.toUpperCase()} ${ci + 1}/${chs.length}` : `CHAPITRE ${ci + 1} / ${chs.length}`}</span><b>{ms.title}</b></div>
         {!read && <VersionChip store={store} getMs={() => msR.current} getStore={() => storeR.current} flush={flush} onSwitch={onSwitch} saveMs={saveMs} chScenes={() => chs[ciR.current]?.scenes || []} chTitle={() => chs[ciR.current]?.node.title || ""} onRestored={() => setReTick((t) => t + 1)} />}
         <span className="grow" />
         <div className="msx-wl" role="tablist" aria-label="Écrire ou lire">
@@ -747,8 +747,8 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
             <div className="msx-gutter" aria-hidden="true" />
 
             <div className="msx-tabs" role="tablist" aria-label="Chapitres">
-              {chs.map((c, i) => <button key={c.node.id} role="tab" aria-selected={i === ci} className={"msx-tab" + (i === ci ? " on" : "")} data-t={c.node.title} aria-label={`Chapitre ${i + 1} : ${c.node.title}`} onClick={() => goCh(i)} data-testid={`ms-tab-${i}`}>{i + 1}</button>)}
-              {!read && <button className="msx-tab add" title="Nouveau chapitre" aria-label="Nouveau chapitre" onClick={addCh} data-testid="ms-addch">+</button>}
+              {chs.map((c, i) => <button key={c.node.id} role="tab" aria-selected={i === ci} className={"msx-tab" + (i === ci ? " on" : "")} data-t={c.node.title} aria-label={`${uniteDe(ms.fields.manuscrit).Mot} ${i + 1} : ${c.node.title}`} onClick={() => goCh(i)} data-testid={`ms-tab-${i}`}>{i + 1}</button>)}
+              {!read && <button className="msx-tab add" title={`Nouveau ${uniteDe(ms.fields.manuscrit).mot}`} aria-label={`Nouveau ${uniteDe(ms.fields.manuscrit).mot}`} onClick={addCh} data-testid="ms-addch">+</button>}
             </div>
           </div>
         </div>
@@ -822,7 +822,7 @@ function Writer({ store, ms, startCh = null, radio, hidden = false, onBack, onRe
       {picker === "img" && <CoverDialog b={msBook(msR.current, store.scenes)} current="" onClose={() => setPicker(null)} onSave={(u) => { setPicker(null); insertImg(u); }} />}
       {picker?.swap && <CoverDialog b={msBook(msR.current, store.scenes)} current={picker.swap.querySelector("img")?.getAttribute("src") || ""} onClose={() => setPicker(null)} onSave={(u) => { const im = picker.swap.querySelector("img"); setPicker(null); if (u && im) { im.src = u; markDirty(); W.current.paginate(true); toast("Image remplacée"); } }} />}
       {picker === "print" && <PrintStudio ms={msR.current} chapters={printChapters(msR.current, store.scenes)} saveMs={saveMs} onClose={() => { setPicker(null); relayout(); }} />}
-      {focus && <FocusWriter top={R.top.current?.offsetHeight || 56} html={R.flow.current?.innerHTML || ""} kicker={`CHAPITRE ${ci + 1}`} daily={M.daily || 0} dayBase={(M.stats || {})[today()] || 0} onChange={(h) => fromFocus(h, false)} onExit={(h) => fromFocus(h, true)} />}
+      {focus && <FocusWriter top={R.top.current?.offsetHeight || 56} html={R.flow.current?.innerHTML || ""} kicker={`${uniteDe(ms.fields.manuscrit).Mot.toUpperCase()} ${ci + 1}`} daily={M.daily || 0} dayBase={(M.stats || {})[today()] || 0} onChange={(h) => fromFocus(h, false)} onExit={(h) => fromFocus(h, true)} />}
       {picker === "recit" && <StoryBoard ms={msR.current} list={storyList()} saveMs={saveMs} scr={scr} onClose={() => setPicker(null)} onGo={goScene} />}
       {picker === "relier" && <BookAtelier store={store} ms={msR.current} onClose={() => setPicker(null)} onDone={() => setPicker(null)} />}
     </div>, document.querySelector(".at-root") || document.body);
@@ -915,7 +915,7 @@ function PlanPanel({ checkCauses, ms, chs, ci, counts, scenes, read, flow, goCh,
       <input className="ax-in msx-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher dans tout le manuscrit" aria-label="Chercher dans tout le manuscrit" data-testid="ms-search" />
       {hits.map((h, k) => <button key={k} className="msx-hit" onClick={() => goHit(h)}><small className="mono">CH. {h.i + 1} · {h.ch}</small>…{h.a}<mark>{h.m}</mark>{h.z}…</button>)}
       {q.trim().length > 1 && !hits.length && <p className="msx-m">Rien trouvé.</p>}
-      <p className="msx-m">{chs.length} chapitre{chs.length > 1 ? "s" : ""} · {fmtN(tot)} mots{M.goal ? ` sur ${fmtN(M.goal)}` : ""} · aujourd'hui {fmtN(day)}{M.daily ? ` / ${fmtN(M.daily)}` : ""} mots</p>
+      <p className="msx-m">{chs.length} {uniteDe(M).mot}{chs.length > 1 ? "s" : ""} · {fmtN(tot)} mots{M.goal ? ` sur ${fmtN(M.goal)}` : ""} · aujourd'hui {fmtN(day)}{M.daily ? ` / ${fmtN(M.daily)}` : ""} mots</p>
       {chs.map((c, i) => { const prevParts = parts.filter((p) => (M.plan || []).indexOf(p) < (M.plan || []).indexOf(c.node) && (i === 0 || (M.plan || []).indexOf(p) > (M.plan || []).indexOf(chs[i - 1].node)));
         return (
           <div key={c.node.id}>
@@ -931,7 +931,7 @@ function PlanPanel({ checkCauses, ms, chs, ci, counts, scenes, read, flow, goCh,
             {del === i && <div className="msx-confirm"><p>Supprimer « {c.node.title} » et ses {fmtN(wOf(c))} mots ? Ce n'est pas annulable.</p><div className="msx-rowb"><button className="ax-ghost" onClick={() => setDel(null)}>Garder</button><button className="msx-pri" onClick={() => remove(i)}>Supprimer</button></div></div>}
             {i === ci && !read && [...(flow.current?.querySelectorAll("h2.ms-sc") || [])].map((h, k) => <button key={k} className="msx-scn" onClick={() => W.current.reveal(h)}>{h.textContent || "Scène"}</button>)}
           </div>); })}
-      {!read && <button className="ax-ghost msx-wide" onClick={() => { close(); addCh(); }} data-testid="ms-plan-add"><IoAdd size={15} /> Nouveau chapitre</button>}
+      {!read && <button className="ax-ghost msx-wide" onClick={() => { close(); addCh(); }} data-testid="ms-plan-add"><IoAdd size={15} /> Nouveau {uniteDe(ms.fields.manuscrit).mot}</button>}
       <p className="msx-m">Le titre d'un chapitre s'écrit sur sa première page ; une scène commence avec le bouton « Scène » de la barre d'écriture.</p>
     </>
   );
@@ -1043,8 +1043,10 @@ function ImagesPanel({ flow, pick, yt, cue, cid, reveal, swap, remove, ouvrirCue
   );
 }
 
+// un feuilleton dit « épisode » partout ; un livre, « chapitre »
+export const uniteDe = (M) => (M?.unite === "épisode" ? { Mot: "Épisode", mot: "épisode", abr: "ép." } : { Mot: "Chapitre", mot: "chapitre", abr: "ch." });
 // l'état d'un chapitre : ce qu'il est devenu sur la Station (noté sur le chapitre par la fenêtre « Publier » de l'Atelier)
-const chState = (n) => { const p = n.published; if (!p) return ["brouillon", "Brouillon"]; const sch = p.release_at && new Date(p.release_at) > new Date(); return [sch ? "soutien" : "station", `${sch ? "Programmé" : "En ligne"} · ch. ${(p.index ?? 0) + 1}`]; };
+const chState = (n, U = uniteDe()) => { const p = n.published; if (!p) return ["brouillon", "Brouillon"]; const sch = p.release_at && new Date(p.release_at) > new Date(); return [sch ? "soutien" : "station", `${sch ? "Programmé" : "En ligne"} · ${U.abr} ${(p.index ?? 0) + 1}`]; };
 // le chapitre tel qu'il part : son texte de lecture (sans les titres de scène), sous la forme d'un élément que la fenêtre « Publier » sait envoyer
 export const chItem = (ms, ch, scenes) => ({ id: "msch-" + ch.node.id, kind: "document", title: ch.node.title || "Chapitre", universe_id: ms.universe_id || null, content: chapterHtml(ch, scenes, true).replace(/^<h1 class="ms-ch">[\s\S]*?<\/h1>/, ""), fields: { published: ch.node.published || null, published_j: ch.node.published_j || null } });
 
@@ -1067,7 +1069,7 @@ function PublishPanel({ ms, chs, store, saveMs, getMs, flush, words: nw, onRead,
     const cur = getMs(); const CM = cur.fields.manuscrit; const node = normPlan(CM.plan).find((n) => n.id === c.node.id) || c.node;
     const ch = { ...c, node };
     const save = async (v, rt) => { const now = getMs(); const NM = now.fields.manuscrit; const plan = normPlan(NM.plan).map((n) => (n.id === node.id ? { ...n, published: v.fields.published || null, published_j: v.fields.published_j || null } : n)); await saveMs({ plan, ...(v.fields.published?.creation_id ? { creation_id: v.fields.published.creation_id } : {}), ...(rt?.rating ? { rating: rt.rating, ratingTopics: rt.topics || [], ratingBlur: !!rt.blur } : {}) }); return v; };
-    askPublish("msch-" + node.id, "chapter", { it: chItem(cur, ch, store.scenes), save, creation_id: CM.creation_id || "", rating: CM.rating ? { rating: CM.rating, topics: CM.ratingTopics || [], blur: !!CM.ratingBlur } : null });
+    askPublish("msch-" + node.id, "chapter", { it: chItem(cur, ch, store.scenes), save, mot: uniteDe(CM).mot, creation_id: CM.creation_id || "", rating: CM.rating ? { rating: CM.rating, topics: CM.ratingTopics || [], blur: !!CM.ratingBlur } : null });
   };
   const out = () => { saveMs({ out: Date.now() }); setAsk(false); toast("Ton livre est marqué comme terminé"); };
   const [warn, setWarn] = useState(null); // { id, quoi: "maj" | "depub" }
@@ -1084,8 +1086,8 @@ function PublishPanel({ ms, chs, store, saveMs, getMs, flush, words: nw, onRead,
   };
   return (
     <>
-      <p className="msx-m">Publie ton histoire chapitre après chapitre, pendant que tu l'écris. Chaque chapitre part par la fenêtre « Publier » de l'Atelier : la même partout, avec la sortie programmée et l'accès anticipé de tes soutiens.</p>
-      {chs.map((c, i) => { const [k, lab] = chState(c.node); const corr = c.node.published?.corrige_en_ligne; const w = warn?.id === c.node.id ? warn.quoi : null; return (
+      <p className="msx-m">Publie ton histoire {uniteDe(M).mot} après {uniteDe(M).mot}, pendant que tu l'écris. Chaque {uniteDe(M).mot} part par la fenêtre « Publier » de l'Atelier : la même partout, avec la sortie programmée et l'accès anticipé de tes soutiens.</p>
+      {chs.map((c, i) => { const [k, lab] = chState(c.node, uniteDe(M)); const corr = c.node.published?.corrige_en_ligne; const w = warn?.id === c.node.id ? warn.quoi : null; return (
         <div key={c.node.id} className="msx-pubrow"><b>{i + 1}. {c.node.title}</b>
           {corr && <p className="msx-corr">Corrigé dans le livre le {new Date(corr.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} : une partie n'a pas trouvé sa scène. Reprends-la ici avant de mettre à jour.</p>}
           <div className="msx-pubact"><em className={"msx-st " + k}>{lab}</em>
@@ -1100,9 +1102,9 @@ function PublishPanel({ ms, chs, store, saveMs, getMs, flush, words: nw, onRead,
 
       <Lab>LE LIVRE TERMINÉ</Lab>
       {M.out ? <p className="msx-m">Terminé le {new Date(M.out).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.</p>
-        : <><p className="msx-m">{pub}/{chs.length} chapitre{chs.length > 1 ? "s" : ""} en ligne. Quand l'histoire est finie et tous ses chapitres publiés, marque-la comme terminée.</p>
+        : <><p className="msx-m">{pub}/{chs.length} {uniteDe(M).mot}{chs.length > 1 ? "s" : ""} en ligne. Quand l'histoire est finie et tous ses {uniteDe(M).mot}s publiés, marque-la comme terminée.</p>
           <button className="msx-pri msx-wide" onClick={() => setAsk(true)} disabled={!chs.length || pub < chs.length} data-testid="ms-out"><IoBookOutline size={16} /> Le livre est terminé</button>
-          {ask && <div className="msx-confirm"><p>« {ms.title} » : {chs.length} chapitre{chs.length > 1 ? "s" : ""}, {fmtN(nw)} mots.</p><div className="msx-rowb"><button className="ax-ghost" onClick={() => setAsk(false)}>Pas encore</button><button className="msx-pri" onClick={out}>C'est terminé</button></div></div>}</>}
+          {ask && <div className="msx-confirm"><p>« {ms.title} » : {chs.length} {uniteDe(M).mot}{chs.length > 1 ? "s" : ""}, {fmtN(nw)} mots.</p><div className="msx-rowb"><button className="ax-ghost" onClick={() => setAsk(false)}>Pas encore</button><button className="msx-pri" onClick={out}>C'est terminé</button></div></div>}</>}
       <button className="ax-ghost msx-wide" onClick={onRead}><IoEyeOutline size={15} /> Le voir comme un lecteur</button>
       <Lab>IMPRIMER</Lab>
       <button className="msx-pri msx-wide" onClick={openPrint} data-testid="ms-pub-print"><IoBookOutline size={16} /> Le livre imprimé : couverture, 3D, PDF</button>

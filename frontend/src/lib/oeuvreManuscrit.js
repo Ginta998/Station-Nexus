@@ -8,11 +8,11 @@ import { DEF_SCRIPT, DEF_SHEET } from "@/components/atelier/Manuscrit";
 export const manuscritDe = (items, cid) => (items || []).find((i) => i.kind === "document" && i.fields?.manuscrit && i.fields.manuscrit.creation_id === cid && !i.fields.manuscrit.vgroup) || (items || []).find((i) => i.kind === "document" && i.fields?.manuscrit?.creation_id === cid);
 
 // créer le manuscrit d'une œuvre ; chapters : [{ title, content, published }] pour reprendre des chapitres déjà écrits
-export async function creerManuscrit(at, { title, universe_id = null, kind = "livre", creation_id = "", chapters = null, jaq = null }) {
+export async function creerManuscrit(at, { title, universe_id = null, kind = "livre", creation_id = "", chapters = null, jaq = null, unite = "" }) {
   const scr = kind === "scenario";
-  const ms = await at.createItem({ kind: "document", title, universe_id, fields: { manuscrit: { v: 2, kind: scr ? "scenario" : "livre", ...(scr ? { script: { ...DEF_SCRIPT }, sheet: { ...DEF_SHEET } } : {}), plan: [], goal: 0, daily: scr ? 0 : 500, stats: {}, hue: Math.floor(Math.random() * 360), jaq: jaq || null, look: "", paper: "", lines: "", creation_id } } });
+  const ms = await at.createItem({ kind: "document", title, universe_id, fields: { manuscrit: { v: 2, kind: scr ? "scenario" : "livre", ...(scr ? { script: { ...DEF_SCRIPT }, sheet: { ...DEF_SHEET } } : {}), plan: [], goal: 0, daily: scr ? 0 : 500, stats: {}, hue: Math.floor(Math.random() * 360), jaq: jaq || null, ...(unite ? { unite } : {}), look: "", paper: "", lines: "", creation_id } } });
   const plan = [];
-  const list = chapters && chapters.length ? chapters : [{ title: scr ? title : "Chapitre 1", content: scr ? '<p class="sh"><br></p>' : "<p></p>" }];
+  const list = chapters && chapters.length ? chapters : [{ title: scr ? title : unite === "épisode" ? "Épisode 1" : "Chapitre 1", content: scr ? '<p class="sh"><br></p>' : "<p></p>" }];
   for (const ch of list) {
     const node = { id: uid(), type: "chapter", title: ch.title || "Chapitre", ...(ch.published ? { published: ch.published } : {}) };
     plan.push(node);
@@ -28,21 +28,27 @@ export async function creerManuscrit(at, { title, universe_id = null, kind = "li
 export { versManuscrit } from "@/lib/versAtelier";
 
 // une œuvre écrite ? (des chapitres de texte ; un scénario se publie aussi en chapitre. Un simple extrait reste dans l'œuvre)
-// un feuilleton écrit rangé en « épisodes » : des épisodes sans lien vidéo (c'est du texte). Une série vidéo, elle, a ses liens.
-export const estFeuilleton = (c) => !!c && c.launch_type === "episodes" && (c.episodes || []).length > 0 && !(c.episodes || []).some((e) => String(e.url || "").trim())
-  && (c.episodes || []).some((e) => String(e.content || "").replace(/<[^>]+>/g, "").trim());
-export const estTexte = (c) => !!c && ((c.launch_type === "chapters" && !c.sens_lecture) || estFeuilleton(c));
+// Une œuvre en épisodes sans aucun lien vidéo : feuilleton écrit ou série vidéo pas encore remplie ? On ne devine pas, on demande
+// une fois (réponse gardée : serie_video pour une série, ou le passage en « Texte » pour un feuilleton).
+export const naturePasDite = (c) => !!c && c.launch_type === "episodes" && !c.serie_video && !(c.episodes || []).some((e) => String(e.url || "").trim());
+export const estFeuilleton = naturePasDite; // (ancien nom)
+export const estTexte = (c) => !!c && c.launch_type === "chapters" && !c.sens_lecture;
+export const estSerieVideo = (c) => !!c && c.launch_type === "episodes" && !naturePasDite(c);
 // un feuilleton écrit devient une œuvre en chapitres nommés « épisodes » : le même texte, la même liste, le Manuscrit peut le prendre
 export const episodesEnChapitres = (full) => ({ ...full, launch_type: "chapters", unit_label: full.unit_label || "Épisodes",
   chapters: (full.episodes || []).map((e) => { const { url, ...r } = e; return { ...r, title: r.title || "", content: r.content || "", rich: r.rich ?? /<\/?(p|h\d|blockquote|br)/i.test(r.content || "") }; }), episodes: [] }); // eslint-disable-line no-unused-vars
 // les chapitres déjà sur la Station deviennent le manuscrit. Rien n'est perdu : le texte garde sa mise en forme et ses images,
 // chaque chapitre reste relié à celui qui est en ligne (« À jour »). Republier ne remplace que le texte : l'image, le résumé,
 // la musique et la date du chapitre sur la Station ne bougent pas.
-export async function manuscritDepuisStation(at, c, universe_id = null) {
+export async function manuscritDepuisStation(at, c, universe_id = null, { feuilleton = false } = {}) {
   let full = await getCreationFull(c.id);
-  if (estFeuilleton(full)) full = await updateCreation(c.id, episodesEnChapitres(full), true); // feuilleton écrit : ses épisodes deviennent des chapitres
+  if (feuilleton && full.launch_type === "episodes") full = await updateCreation(c.id, episodesEnChapitres(full), true); // feuilleton écrit (choisi) : ses épisodes deviennent des chapitres
   const chs = full.launch_type === "chapters" ? (full.chapters || []).map((ch, i) => { const { html, link } = linkFromChapter(ch, c.id, i); return { title: ch.title || `Chapitre ${i + 1}`, content: html || "<p></p>", published: { ...link, release_at: ch.release_at || "" } }; }) : [];
   const scr = /sc[ée]nario/i.test(`${full.launch_label || ""} ${full.unit_label || ""}`);
-  return creerManuscrit(at, { title: c.title, universe_id, kind: scr ? "scenario" : "livre", creation_id: c.id, chapters: chs.length ? chs : null, jaq: !scr && full.jaquette && (!full.jaquette.format || ["livre", "codex"].includes(full.jaquette.format)) ? { ...full.jaquette } : null });
+  return creerManuscrit(at, { title: c.title, universe_id, kind: scr ? "scenario" : "livre", creation_id: c.id, chapters: chs.length ? chs : null, unite: /pisode/i.test(full.unit_label || "") ? "épisode" : "", jaq: !scr && full.jaquette && (!full.jaquette.format || ["livre", "codex"].includes(full.jaquette.format)) ? { ...full.jaquette } : null });
 }
 
+
+// l'inverse : un feuilleton redevient une série en épisodes (les chapitres gardent leur texte ; on ajoutera les liens)
+export const chapitresEnEpisodes = (full) => ({ ...full, launch_type: "episodes", serie_video: true,
+  episodes: (full.chapters || []).map((ch) => { const { planches, pages, has_music, locked, ...r } = ch; return { ...r, url: r.url || "", rich: !!r.rich }; }), chapters: [] }); // eslint-disable-line no-unused-vars

@@ -614,3 +614,6 @@ html.eco .rl-only *{animation:none!important}
 .rl-ol-obj{--z:.72;--zv:.6;filter:drop-shadow(0 26px 30px rgba(0,0,0,.45))}
 @media (max-width:560px){.rl-ol-obj{--z:.6;--zv:.5}}
 .rl.rl .rls-row :is(input,select):not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]){background:transparent!important;color:var(--rl-ink)!important}
+.rl-typeask{margin:0 0 16px;padding:14px 16px;background:color-mix(in srgb,var(--rl-acc) 10%,transparent);border-left:2px solid var(--rl-acc)}
+.rl-typeask ul{margin:6px 0 12px;padding-left:18px;line-height:1.55;font-size:13.5px;color:var(--rl-ink)}
+.rl-typeask-b{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
