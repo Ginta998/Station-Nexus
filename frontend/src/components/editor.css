@@ -389,3 +389,59 @@ body:has(.rl) .ax-fiche-wrap{z-index:2700}
 .rl-embed .rl-sec{width:100%;min-width:0;align-self:stretch}
 .rl-embed .rl-sec>*,.rl-embed .rl-row>*{min-width:0}
 @media (max-width:760px){.rl-embed .rl-row{grid-template-columns:1fr}.rl-embed .rl-types{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+
+/* ---- le chemin de l'œuvre dans le menu : Créer › Publier › Forger › Vitrine, et le Journal ---- */
+.rl-etape{display:flex;flex-direction:column;gap:1px;margin-bottom:10px}
+.rl-grp{display:flex;align-items:center;gap:8px;margin:6px 0 4px;padding:0 14px 0 12px;font:700 10px var(--rl-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--rl-mute)}
+.rl-grp i{font-style:normal;color:var(--rl-hair2)}
+.rl-etape.ici .rl-grp{color:var(--rl-ink)}.rl-etape.ici .rl-grp i{color:var(--rl-acc)}
+.rl-etape button{padding-left:40px!important}
+.rl-etape:last-child{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rl-hair2)}
+.rl-sec-h i{text-transform:uppercase;letter-spacing:.16em}
+/* le type, choisi à la création */
+.rl-kind{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--rl-card);box-shadow:inset 3px 0 0 var(--rl-acc)}
+.rl-kind>svg{color:var(--rl-acc);flex-shrink:0}
+.rl-kind span{flex:1;min-width:0}.rl-kind b{display:block;font-family:var(--rl-head);font-size:16px}.rl-kind small{font-size:12.5px;color:var(--rl-mute)}
+.rl-more{border-top:1px solid var(--rl-hair2);padding-top:10px}
+.rl-more summary{cursor:pointer;font:700 11px var(--rl-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--rl-mute);padding:6px 0}
+.rl-more[open] summary{margin-bottom:14px}
+.rl-more>*:not(summary){margin-bottom:16px}
+/* brouillon ou sur la Station */
+.rl-pubseg{display:inline-flex;flex-shrink:0;background:var(--rl-card);box-shadow:inset 0 0 0 1px var(--rl-hair2)}
+.rl-pubseg button{padding:8px 12px;border:0;background:none;font:700 10.5px var(--rl-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--rl-mute);cursor:pointer;white-space:nowrap}
+.rl-pubseg button.on{color:var(--rl-on-ink);background:var(--rl-ink)}
+.rl-pubseg button:last-child.on{background:#2f9e63;color:#fff}
+/* les pièces écrites dans l'Atelier */
+.rl-pieces{display:flex;flex-direction:column;gap:10px;padding:16px;background:color-mix(in srgb,var(--rl-acc) 7%,var(--rl-card))}
+.rl-pieces .rl-sub{margin:0}
+.rl-pieces-new{align-self:flex-start;min-height:46px;font-size:14px}
+.rl-pieces-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rl-pieces-l li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;background:var(--rl-card);box-shadow:inset 3px 0 0 #8a8a93}
+.rl-pieces-l li.e-pret{box-shadow:inset 3px 0 0 #e8b54a}.rl-pieces-l li.e-ligne{box-shadow:inset 3px 0 0 #2f9e63}.rl-pieces-l li.e-prog{box-shadow:inset 3px 0 0 #4d8dff}
+.rl-pieces-l .t{flex:1;min-width:140px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;color:var(--rl-ink);text-align:left;cursor:pointer;padding:0}
+.rl-pieces-l .t b{font-size:14.5px}.rl-pieces-l .t small{font:11px var(--rl-mono);color:var(--rl-mute)}
+.rl-pieces-l .et{display:inline-flex;align-items:center;gap:6px;font:700 10px var(--rl-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--rl-mute)}
+.rl-pieces-l .et i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.rl-pieces-l .e-ligne .et{color:#2f9e63}.rl-pieces-l .e-pret .et{color:#b8862a}.rl-pieces-l .e-prog .et{color:#4d8dff}
+.rl-pieces-l .acts{display:flex;gap:6px}
+.rl-jr{display:flex;flex-direction:column;gap:12px}
+.rl-jr>.rl-btn{align-self:flex-start}
+.rl-jr-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rl-jr-l li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--rl-card)}
+.rl-jr-l small{font:11px var(--rl-mono);color:var(--rl-mute)}.rl-jr-l b{flex:1}
+@media (max-width:760px){
+  .rl-nav{align-items:stretch}
+  .rl-etape{flex-direction:row;align-items:center;margin:0;flex-shrink:0}
+  .rl-grp{margin:0;padding:0 4px 0 12px;font-size:9px}
+  .rl-grp i{display:none}
+  .rl-etape button{padding-left:10px!important}
+  .rl-etape:last-child{margin:0;padding:0;border:0;border-left:1px dashed var(--rl-hair2)}
+  .rl-pubseg{order:4}
+  .rl-pubseg button{padding:7px 9px;font-size:9.5px}
+}
+.rl-pieces .rl-sub{display:block}.rl-pieces .rl-sub span{display:block;margin-top:4px}
+.rl-kind{flex-wrap:wrap}
+@media (max-width:760px){
+  .rl-brand small{display:none}
+  .rl-pubseg{order:5;width:100%}.rl-pubseg button{flex:1}
+}

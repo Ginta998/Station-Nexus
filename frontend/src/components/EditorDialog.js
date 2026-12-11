@@ -7,6 +7,8 @@ import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, 
 import { toast } from "sonner";
 import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry, getMembershipPlan } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
+import PiecesAtelier, { JournalOeuvre } from "@/components/PiecesAtelier";
+import { useNavigate } from "react-router-dom";
 import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/components/nexus/world";
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
@@ -58,9 +60,11 @@ const LAUNCH = [
   ["game", "Jeu", "Le jeu d'arcade", IoGameControllerOutline],
   ["info", "Info", "Présentation seulement", IoInformationCircleOutline],
 ];
+// les sections suivent le chemin d'une œuvre : Créer › Publier › Forger › Vitrine, et le Journal en parallèle
 const SECTIONS = [
-  ["id", "Identité"], ["world", "Monde"], ["themes", "Thèmes"], ["content", "Contenu"], ["objet", "Objet et reliure"], ["media", "Médias"], ["credits", "Crédits et licence"], ["sound", "Son"], ["publish", "Publication"],
+  ["content", "Contenu"], ["publish", "Publication"], ["objet", "Objet et reliure"], ["id", "Identité"], ["world", "Monde"], ["themes", "Thèmes"], ["media", "Médias"], ["credits", "Crédits et licence"], ["sound", "Son"], ["journal", "Journal de bord"],
 ];
+const ETAPES = [["Créer", ["content"]], ["Publier", ["publish"]], ["Forger", ["objet"]], ["Vitrine", ["id", "world", "themes", "media", "credits", "sound"]], ["Journal", ["journal"]]];
 export const CREDIT_ROLES = ["Illustrations", "Écriture", "Couverture", "Musique", "Montage", "Voix", "Animation", "Avec l'aimable autorisation de", "Réalisation", "Scénario", "Couleurs", "Lettrage", "Traduction", "Correction", "Image", "Son", "Inspiration"];
 const SWATCHES = ["#e8473f", "#f99e1a", "#e3c48d", "#3fbf7f", "#2bb3c0", "#4d8dff", "#9b6bff", "#f2f2f2"];
 
@@ -222,6 +226,8 @@ function longPress(fn) {
 // embed : les sections à montrer, posées dans une page (l'œuvre dans l'Atelier) au lieu de la fenêtre
 export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, embed }) {
   const myThemes = useWorldThemes();
+  const nav = useNavigate();
+  const [typeOpen, setTypeOpen] = useState(false); // le type est choisi à la création : on ne le change que si on le demande
   const [jaqOpen, setJaqOpen] = useState(false); const jaqDef = useJaqDefault();
   const [lecteur, setLecteur] = useState(null); // aperçu fidèle : le vrai lecteur, avec le brouillon
   const [wsAsk, setWsAsk] = useState(null); // la carte de monde dont les actions sont ouvertes (appui long)
@@ -255,7 +261,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   useEffect(() => {
     if (open) {
       const base = initial ? { ...empty, ...initial } : { ...empty, category: categories[0]?.key || "livres" };
-      setFullState("ok"); setSec(section || "id"); setDraft(readDraft(initial?.id)); setDirty(false); setAskLeave(false); setPeek(false); setShowHistory(false);
+      setFullState("ok"); setSec(section || "content"); setTypeOpen(false); setDraft(readDraft(initial?.id)); setDirty(false); setAskLeave(false); setPeek(false); setShowHistory(false);
       setForm(base); setAudioFile(null); setReadingFile(null); setChapterFiles({}); setFilmFile(null); setTrailerFile(null); setIntentionFile(null); setVideoProg({ film: 0, trailer: 0 }); setWriting(null);
       // on charge la version complète (images comprises) pour ne rien perdre en enregistrant
       if (initial && initial.id) {
@@ -642,19 +648,26 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     ),
     content: (
       <>
-        <p className="rl-sub"><b>Ce que lance l'œuvre</b></p>
+        {form.launch_type && form.launch_type !== "info" && !typeOpen ? (
+          <div className="rl-kind" data-testid="editor-kind">{(() => { const L = LAUNCH.find(([v]) => v === form.launch_type); const I = L?.[3]; return <>{I && <I size={20} />}<span><b>{L?.[1] || form.launch_type}</b><small>{L?.[2]}</small></span></>; })()}<button type="button" className="rl-btn ghost" onClick={() => setTypeOpen(true)}>Changer de type</button></div>
+        ) : <><p className="rl-sub"><b>Ce que lance l'œuvre</b></p>
         <div className="rl-types" data-testid="editor-launch-type">
           {LAUNCH.filter(([v]) => v !== "game" || form.launch_type === "game").map(([v, l, d, Icon]) => (
-            <button type="button" key={v} className={form.launch_type === v ? "on" : ""} onClick={() => set("launch_type", v)} data-testid={`editor-launch-${v}`}><Icon size={20} /><b>{l}</b><small>{d}</small></button>
+            <button type="button" key={v} className={form.launch_type === v ? "on" : ""} onClick={() => { set("launch_type", v); setTypeOpen(false); }} data-testid={`editor-launch-${v}`}><Icon size={20} /><b>{l}</b><small>{d}</small></button>
           ))}
-        </div>
+        </div></>}
+        {/* un livre s'écrit dans l'Atelier ; des planches ou des épisodes (des liens) se déposent directement */}
+        {form.launch_type === "episodes" && UnitList({ k: "episodes" })}
+        {form.launch_type === "chapters" && form.sens_lecture && UnitList({ k: "chapters" })}
+        {isEdit && (form.launch_type === "chapters" || form.launch_type === "episodes") && <PiecesAtelier c={form} unit={form.launch_type} script={form.launch_type === "episodes" || !!form.sens_lecture} onRemote={(full) => setForm((f) => ({ ...f, [form.launch_type]: full[form.launch_type] || [] }))} />}
+        {form.launch_type === "chapters" && !form.sens_lecture && (isEdit
+          ? <details className="rl-more" data-testid="editor-enligne"><summary>Sur la Station · {(form.chapters || []).length} chapitre{(form.chapters || []).length > 1 ? "s" : ""} en ligne · titres, images, musique</summary>{UnitList({ k: "chapters" })}</details>
+          : UnitList({ k: "chapters" }))}
+        <details className="rl-more"><summary>Réglages de lecture</summary>
         <div className="rl-row">
           <Field label="Texte du bouton"><input className="rl-in" data-testid="editor-launch-label" value={form.launch_label} onChange={(e) => set("launch_label", e.target.value)} placeholder="Lancer" /></Field>
           {units && <Field label="Nom de la liste" hint="Chapitres, Tomes, Saisons…"><input className="rl-in" data-testid="editor-unit-label" value={form.unit_label || ""} onChange={(e) => set("unit_label", e.target.value)} placeholder={form.launch_type === "episodes" ? "Épisodes" : "Chapitres"} /></Field>}
         </div>
-        <Field label="Objet et reliure" hint="Le format (livre, BD, manga, tableau, VHS, vinyle, CD), la reliure, l'étui, les couleurs : tout est sur sa page.">
-          <button type="button" className="rl-btn" onClick={() => setSec("objet")} data-testid="editor-jaquette">{form.jaquette && Object.keys(form.jaquette).length ? "Objet personnalisé · modifier" : "Habiller l'objet"} ›</button>
-        </Field>
         <Field label="Lecture (expérience Nexus)" hint="Comment le texte se lit, indépendamment de l'objet : en livre (papier) ou en Codex (pages de verre). Auto : un Codex ou une cassette se lisent en Codex, le reste en livre."><Seg value={readerSeg(form.reader_format)} onChange={(v) => set("reader_format", v)} options={[["", "Auto"], ["livre", "Livre"], ["codex", "Codex"]]} testid="editor-reader-format" /></Field>
         {(units || form.launch_type === "reader") && (
           <div className="rl-f wide">
@@ -669,6 +682,13 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             </div>
           </div>
         )}
+        {form.launch_type === "chapters" && <Field label="Sens de lecture des planches">
+          <select className="rl-in" value={form.sens_lecture || ""} onChange={(e) => set("sens_lecture", e.target.value)} data-testid="editor-sens-lecture">
+            <option value="">BD : de gauche à droite (par défaut)</option>
+            <option value="rtl">Manga : de droite à gauche</option>
+            <option value="vertical">Webtoon : défilement de haut en bas</option>
+          </select></Field>}
+        </details>
         {form.launch_type === "reader" && <Field label="Texte à lire" wide><textarea className="rl-in" rows={8} data-testid="editor-launch-content" value={form.launch_content} onChange={(e) => set("launch_content", e.target.value)} /></Field>}
         {form.launch_type === "link" && <Field label="Adresse" wide><input className="rl-in" data-testid="editor-launch-url" value={form.launch_url} onChange={(e) => set("launch_url", e.target.value)} placeholder="https://…" /></Field>}
         {form.launch_type === "film" && (
@@ -678,14 +698,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             {videoProg.film > 0 && videoProg.film < 100 && <p className="rl-prog"><i style={{ width: `${videoProg.film}%` }} />Envoi… {videoProg.film}%</p>}
           </div>
         )}
-        {form.launch_type === "chapters" && <Field label="Sens de lecture des planches">
-          <select className="rl-in" value={form.sens_lecture || ""} onChange={(e) => set("sens_lecture", e.target.value)} data-testid="editor-sens-lecture">
-            <option value="">BD : de gauche à droite (par défaut)</option>
-            <option value="rtl">Manga : de droite à gauche</option>
-            <option value="vertical">Webtoon : défilement de haut en bas</option>
-          </select></Field>}
-        {form.launch_type === "chapters" && UnitList({ k: "chapters" })}
-        {form.launch_type === "episodes" && UnitList({ k: "episodes" })}
+
         {isAlb && TrackList()}
         {(form.launch_type === "episodes" || form.launch_type === "film") && (
           <Field label="Format de l'image" hint="Vertical pour une série pensée pour le téléphone (Shorts, Reels). Sans réglage, un lien Shorts passe en vertical tout seul." wide>
@@ -779,6 +792,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         {form.launch_type === "chapters" && <p className="rl-hint">Chaque chapitre peut aussi avoir sa propre musique (section Contenu).</p>}
       </>
     ),
+    journal: isEdit ? <JournalOeuvre c={form} nav={(u) => { close(); nav(u); }} /> : <p className="rl-hint">Le journal de bord s'ouvre une fois l'œuvre enregistrée.</p>,
     publish: (
       <>
         <Field label="Statut"><Seg value={form.status || ""} onChange={(v) => set("status", v)} options={[["", "Aucun"], ["en_cours", "En cours"], ["a_venir", "À venir"], ["termine", "Terminé"]]} testid="editor-status" /></Field>
@@ -827,6 +841,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           <button type="button" className="rl-ico" onClick={tryClose} aria-label="Fermer" data-testid="editor-close"><IoClose size={20} /></button>
           <div className="rl-brand"><small>STATION NEXUS · ATELIER DE L'ŒUVRE</small><b>{form.title || (isEdit ? "Sans titre" : "Nouvelle création")}</b></div>
           <span className={"rl-state" + (fullState === "loading" ? " load" : dirty ? " dirty" : "")}>{fullState === "loading" ? "CHARGEMENT…" : fullState === "error" ? "INCOMPLET" : dirty ? "NON ENREGISTRÉ" : "À JOUR"}</span>
+          {isEdit && <div className="rl-pubseg" role="group" aria-label="Sur la Station" data-testid="editor-brouillon"><button type="button" className={form.brouillon ? "on" : ""} onClick={() => set("brouillon", true)}>Brouillon</button><button type="button" className={!form.brouillon ? "on" : ""} onClick={() => set("brouillon", false)}>Sur ma Station</button></div>}
           <div className="rl-top-acts">
             <button type="button" className="rl-ico" onClick={toggleDark} title={dark ? "Mode clair" : "Mode sombre"} aria-label={dark ? "Mode clair" : "Mode sombre"} data-testid="editor-dark">{dark ? <IoSunnyOutline size={17} /> : <IoMoonOutline size={17} />}</button>
             {isEdit && <button type="button" className={"rl-btn ghost" + (showHistory ? " set" : "")} onClick={() => setShowHistory((v) => !v)} data-testid="editor-history"><IoTimeOutline /> <span>Historique</span></button>}
@@ -843,10 +858,15 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           </div>
         )}
         <nav className="rl-nav" aria-label="Sections">
-          {SECTIONS.map(([k, l], i) => (
-            <button type="button" key={k} className={sec === k ? "on" : ""} onClick={() => setSec(k)} data-testid={`editor-sec-${k}`}>
-              <i>{String(i + 1).padStart(2, "0")}</i><span>{l}</span>{count[k] != null && <em>{count[k]}</em>}
-            </button>
+          {ETAPES.map(([g, ks], gi) => (
+            <div className={"rl-etape" + (ks.includes(sec) ? " ici" : "")} key={g}>
+              <p className="rl-grp"><i>{String(gi + 1).padStart(2, "0")}</i>{g}</p>
+              {ks.map((k) => (
+                <button type="button" key={k} className={sec === k ? "on" : ""} onClick={() => setSec(k)} data-testid={`editor-sec-${k}`}>
+                  <span>{SECTIONS.find(([x]) => x === k)[1]}</span>{count[k] != null && <em>{count[k]}</em>}
+                </button>
+              ))}
+            </div>
           ))}
           <p className="rl-keys"><kbd>Ctrl</kbd>+<kbd>S</kbd> enregistrer · <kbd>Échap</kbd> fermer</p>
         </nav>
@@ -856,11 +876,11 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <section className="rl-hist"><VersionHistory creationId={initial.id} onRestored={(full) => { setForm({ ...empty, ...full }); setFullState("ok"); setDirty(false); onSaved?.(full); }} /></section>
           ) : (
             <section className="rl-sec">
-              <header className="rl-sec-h"><i>{String(SECTIONS.findIndex(([k]) => k === sec) + 1).padStart(2, "0")}</i><h2>{SECTIONS.find(([k]) => k === sec)[1]}</h2></header>
+              <header className="rl-sec-h"><i>{(ETAPES.find(([, ks]) => ks.includes(sec)) || [""])[0].toUpperCase()}</i><h2>{SECTIONS.find(([k]) => k === sec)[1]}</h2></header>
               {body[sec]}
               <footer className="rl-sec-f">
-                {sec !== "id" && <button type="button" className="rl-btn ghost" onClick={() => setSec(SECTIONS[SECTIONS.findIndex(([k]) => k === sec) - 1][0])}><IoArrowBack /> {SECTIONS[SECTIONS.findIndex(([k]) => k === sec) - 1][1]}</button>}
-                {sec !== "publish" && <button type="button" className="rl-btn" onClick={() => setSec(SECTIONS[SECTIONS.findIndex(([k]) => k === sec) + 1][0])}>{SECTIONS[SECTIONS.findIndex(([k]) => k === sec) + 1][1]} →</button>}
+                {sec !== SECTIONS[0][0] && <button type="button" className="rl-btn ghost" onClick={() => setSec(SECTIONS[SECTIONS.findIndex(([k]) => k === sec) - 1][0])}><IoArrowBack /> {SECTIONS[SECTIONS.findIndex(([k]) => k === sec) - 1][1]}</button>}
+                {sec !== SECTIONS[SECTIONS.length - 1][0] && <button type="button" className="rl-btn" onClick={() => setSec(SECTIONS[SECTIONS.findIndex(([k]) => k === sec) + 1][0])}>{SECTIONS[SECTIONS.findIndex(([k]) => k === sec) + 1][1]} →</button>}
               </footer>
             </section>
           )}

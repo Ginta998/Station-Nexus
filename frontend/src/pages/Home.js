@@ -267,7 +267,7 @@ export default function Home() {
   // l'Atelier crée, la Station publie : créer ou modifier ouvre l'Atelier
   const openCreate = () => versAtelier(nav, { nouvelle: true });
   const [editSec, setEditSec] = useState("");
-  const openEditItem = (it, sec = "") => versAtelier(nav, { cid: it.id, sec });
+  const openEditItem = (it, sec = "") => { setEditing(it); setEditSec(sec); setEditorOpen(true); }; // modifier : le même éditeur, sur place, tout de suite
   // les objets des blocs (accès rapide, univers…) ont aussi Modifier et Mettre à la une au clic droit, pour l'admin
   useEffect(() => { setBlocAdmin(isAdmin ? { edit: (it, sec) => openEditItem(it, sec), feature: (it) => setFeaturedItemR.current?.(it), featured: (id) => featuredIdsR.current.includes(id) } : null); return () => setBlocAdmin(null); }, [isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   const doDeleteItem = async (it) => {

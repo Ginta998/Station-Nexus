@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoArrowBack, IoCloudUploadOutline, IoCreateOutline, IoDocumentTextOutline, IoEyeOutline, IoFolderOutline, IoJournalOutline, IoLinkOutline, IoSearch } from "react-icons/io5";
-import { listCreations, listCategories, getCreation, createCreation, updateCreation, getCreationFull, posterUrl, listJournal, uploadJournalImage } from "@/lib/api";
-import { isOeuvre, isFolder, imgSrc, stripHtml } from "@/lib/atelier";
-import { oeuvreFromCreation, OeuvreStation, goStation } from "@/components/atelier/StationLink";
-import DriveSpace from "@/components/atelier/DriveSpace";
+import { IoArrowBack, IoCloudUploadOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoSearch } from "react-icons/io5";
+import { listCreations, listCategories, getCreation, createCreation, posterUrl, uploadJournalImage } from "@/lib/api";
+import { isOeuvre, isFolder, imgSrc } from "@/lib/atelier";
+import { oeuvreFromCreation } from "@/components/atelier/StationLink";
 import { CoverDialog } from "@/components/atelier/AlexCore";
 import "@/components/atelier/creations.css";
 
@@ -97,8 +97,11 @@ export function Rapatriement({ at, go }) {
 }
 
 // ---------------------------------------------------------------- mes créations : « Nouvelle création » en haut
-export function CreationsHome({ at, go, rap }) {
+export function CreationsHome({ at, go, rap, ouvre, sec }) {
   const { creations, manque, pret } = useRapatriement(at);
+  const [ouvrir, editeur] = useOuvrirOeuvre(at);
+  const fait = useRef("");
+  useEffect(() => { if (ouvre && fait.current !== ouvre && at.items.length) { fait.current = ouvre; ouvrir(at.items.find((i) => i.id === ouvre), sec); } }, [ouvre, at.items.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const [filtre, setFiltre] = useState("tout");
   const [bandeau, setBandeau] = useState(!!rap);
   const deja = (() => { try { return localStorage.getItem(RAP_KEY) === "1"; } catch (_) { return true; } })();
@@ -115,7 +118,7 @@ export function CreationsHome({ at, go, rap }) {
       <div className="ow-filtres" role="tablist">{[["tout", "Tout"], ["cours", "En cours"], ["ligne", "Sur la Station"]].map(([k, l]) => <button key={k} role="tab" aria-selected={filtre === k} className={filtre === k ? "on" : ""} onClick={() => setFiltre(k)}>{l}</button>)}</div>
       <div className="ow-grille">
         {vues.map((o) => { const c = cOf(o); const n = unitsOf(c).length; return (
-          <button key={o.id} className="ow-tuile" onClick={() => go({ name: "oeuvre", id: o.id })} data-testid={`creation-${o.id}`}>
+          <button key={o.id} className="ow-tuile" onClick={() => ouvrir(o)} data-testid={`creation-${o.id}`}>
             <span className="p" style={{ backgroundImage: coverOf(o, c) ? `url(${coverOf(o, c)})` : undefined, "--u": o.fields?.color || "var(--brand)" }}>{!coverOf(o, c) && <b>{(o.title || "·")[0]}</b>}</span>
             <span className="t">{o.title || "Sans titre"}</span>
             <small className="mono"><i className={surStation(c) ? "on" : ""} />{c ? typeOf(c).l.toUpperCase() : "PAS ENCORE DE VITRINE"}{c ? ` · ${surStation(c) ? (n ? unitWord(c, n).toUpperCase() : "EN LIGNE") : "EN COURS"}` : ""}</small>
@@ -123,6 +126,7 @@ export function CreationsHome({ at, go, rap }) {
         ); })}
         {!vues.length && <p className="ow-dit">Rien ici pour l'instant.</p>}
       </div>
+      {editeur}
     </section>
   );
 }
@@ -167,7 +171,7 @@ export function NouvelleCreation({ at, go }) {
       for (const id of W.docs) { const d = at.items.find((x) => x.id === id); if (d) await at.saveItem({ ...d, universe_id: d.universe_id || u?.id || null, fields: { ...d.fields, oeuvre_id: o.id } }); }
       qc.invalidateQueries({ queryKey: ["creations"] });
       toast.success(`« ${p.title} » est dans ton Atelier`);
-      if (W.start === "manuscrit") go({ name: "manuscrit" }); else go({ name: "oeuvre", id: o.id, tab: "creer" });
+      if (W.start === "manuscrit") go({ name: "manuscrit" }); else go({ name: "creations", ouvre: o.id, sec: "content" });
     } catch (_) { toast.error("Création impossible"); setBusy(false); }
   };
 
@@ -217,111 +221,26 @@ export function NouvelleCreation({ at, go }) {
   );
 }
 
-// ---------------------------------------------------------------- la page d'une œuvre : le même menu pour tout
-const TABS = [["creer", "Créer"], ["publier", "Publier"], ["forger", "Forger"], ["vitrine", "Vitrine"]];
-export function OeuvrePage({ at, go, open, importDocs, id, tab: tab0 }) {
+// ---------------------------------------------------------------- ouvrir une œuvre : le même éditeur que sur la Station, en plein écran
+export function useOuvrirOeuvre(at) {
   const qc = useQueryClient();
-  const o = at.items.find((i) => i.id === id);
-  const cid = o?.fields?.creation_id || "";
-  const [tab, setTab] = useState(tab0 || "creer");
-  useEffect(() => { if (tab0) setTab(tab0); }, [tab0]);
-  const { data: c, refetch } = useQuery({ queryKey: ["creation-atelier", cid], queryFn: () => getCreation(cid), enabled: !!cid });
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
-  const { data: journal = [] } = useQuery({ queryKey: ["journal", "oeuvre", cid], queryFn: () => listJournal({ creation_id: cid, limit: 200 }), enabled: !!cid && tab === "journal" });
-  const [busy, setBusy] = useState(false);
-  if (!o || !isOeuvre(o)) return <section className="at-view"><p className="at-empty big">Cette œuvre est introuvable. <button className="at-link" onClick={() => go({ name: "creations" })}>Retour aux créations</button></p></section>;
-  const u = at.universes.find((x) => x.id === o.universe_id);
-  const ty = c ? typeOf(c) : null;
-  const units = unitsOf(c);
-  const docs = at.items.filter((i) => i.fields?.oeuvre_id === o.id && !isFolder(i));
-  const ch = {
-    creer: units.length > 0 || docs.length > 0 || !!c?.film_url || !!c?.launch_content || !!c?.has_film,
-    publier: surStation(c),
-    forger: !!(c && (c.object_format || (c.jaquette && Object.keys(c.jaquette).length))),
-    vitrine: !!(c && c.tagline && (c.synopsis || "").trim() && (c.has_poster || c.poster)),
-  };
-  const saved = () => { refetch(); qc.invalidateQueries({ queryKey: ["creations"] }); };
-  const editeur = (secs) => (c ? <Suspense fallback={<p className="ow-dit">Chargement…</p>}><EditorDialog key={secs.join() + c.id} open embed={secs} initial={c} categories={cats} onClose={() => {}} onSaved={saved} /></Suspense> : null);
-  const publier = async (v) => {
-    if (!c || busy) return; setBusy(true);
-    try { const full = await getCreationFull(c.id); await updateCreation(c.id, { ...full, brouillon: !v }, true); saved(); toast.success(v ? "Elle est sur ta Station" : "Retirée de ta Station : elle reste dans l'Atelier"); }
-    catch (_) { toast.error("Impossible pour l'instant"); } setBusy(false);
-  };
-  const creerVitrine = async () => {
-    if (busy) return; setBusy(true);
+  const [ed, setEd] = useState(null); // { c, sec }
+  const ouvrir = async (o, sec) => {
+    if (!o) return;
+    let cid = o.fields?.creation_id;
     try {
-      const fmt = o.fields?.format; const t = fmt === "serie" ? TYPES[1] : fmt === "film" || fmt === "court" ? TYPES[0] : fmt === "bd" ? TYPES[4] : TYPES[2];
-      const cat = (cats.find((x) => t.cat.test(x.key) || t.cat.test(x.label || "")) || cats[0] || { key: "livres" }).key;
-      const n = await createCreation({ title: o.title || "Sans titre", tagline: o.fields?.desc || "", category: cat, launch_type: t.launch, poster: o.image || "", univers: u?.name || "", brouillon: true, chapters: [], episodes: [], tracks: [] });
-      await at.saveItem({ ...o, fields: { ...o.fields, creation_id: n.id } }); qc.invalidateQueries({ queryKey: ["creations"] }); toast.success("Sa vitrine est prête : elle attend que tu publies");
-    } catch (_) { toast.error("Impossible pour l'instant"); } setBusy(false);
+      if (!cid) { // une œuvre née dans le Drive, sans vitrine : on la prépare, en brouillon
+        const fmt = o.fields?.format; const t = fmt === "serie" ? TYPES[1] : fmt === "film" || fmt === "court" ? TYPES[0] : fmt === "bd" ? TYPES[4] : TYPES[2];
+        const u = at.universes.find((x) => x.id === o.universe_id);
+        const cat = (cats.find((x) => t.cat.test(x.key) || t.cat.test(x.label || "")) || cats[0] || { key: "livres" }).key;
+        const n = await createCreation({ title: o.title || "Sans titre", tagline: o.fields?.desc || "", category: cat, launch_type: t.launch, poster: o.image || "", univers: u?.name || "", brouillon: true, chapters: [], episodes: [], tracks: [] });
+        await at.saveItem({ ...o, fields: { ...o.fields, creation_id: n.id } }); cid = n.id;
+      }
+      setEd({ c: await getCreation(cid), sec: sec || "content" });
+    } catch (_) { toast.error("Impossible d'ouvrir cette œuvre"); }
   };
-  const sansVitrine = <div className="ow-vide"><p>Cette œuvre n'a pas encore de vitrine sur ta Station. Tu peux la préparer maintenant : elle restera invisible tant que tu ne publies pas.</p><button className="ow-go" onClick={creerVitrine} disabled={busy}>Préparer sa vitrine</button></div>;
-  const suivant = (k, l, s) => <button className="ow-next" onClick={() => { setTab(k); document.querySelector(".at-main")?.scrollTo?.({ top: 0 }); }}><span><small className="mono">ENSUITE</small><b>{l}</b>{s && <em>{s}</em>}</span><i>›</i></button>;
-
-  return (
-    <section className="at-view ow ow-page" data-testid="atelier-oeuvre" style={{ "--u": o.fields?.color || u?.color || "var(--brand)" }}>
-      <button className="at-link at-back" onClick={() => go({ name: "creations" })}><IoArrowBack size={13} /> Créations</button>
-      <header className="ow-head">
-        <span className="p" style={{ backgroundImage: coverOf(o, c) ? `url(${coverOf(o, c)})` : undefined }}>{!coverOf(o, c) && <b>{(o.title || "·")[0]}</b>}</span>
-        <div>
-          <p className="mono">{[ty?.l, u?.name].filter(Boolean).join(" · ").toUpperCase() || "ŒUVRE"}</p>
-          <h1 data-testid="atelier-oeuvre-name">{o.title || "Sans titre"}</h1>
-          <span className="sta"><i className={surStation(c) ? "on" : ""} />{!c ? "Pas encore de vitrine" : surStation(c) ? `Sur ta Station${units.length ? " · " + unitWord(c, units.length) : ""}` : "Pas encore sur ta Station"}</span>
-        </div>
-      </header>
-      <nav className="ow-chemin" aria-label="Le chemin de l'œuvre">
-        {TABS.map(([k, l]) => <button key={k} className={(ch[k] ? "fait " : "") + (tab === k ? "ici" : "")} onClick={() => setTab(k)} data-testid={`oeuvre-tab-${k}`}><span>{l}</span></button>)}
-        <button className={"jr" + (tab === "journal" ? " ici" : "")} onClick={() => setTab("journal")} data-testid="oeuvre-tab-journal"><span><IoJournalOutline /> Journal</span></button>
-      </nav>
-
-      {tab === "creer" && <div className="ow-tab">
-        <p className="ow-dit">Les pièces de ton œuvre. Ce qui est en ligne est là, ce qui se prépare aussi. Quand une pièce est prête, tu la publies.</p>
-        {c ? editeur(["content"]) : sansVitrine}
-        <p className="ow-k mono">DANS L'ATELIER · CE QUI SE PRÉPARE</p>
-        <DriveSpace at={at} open={open} importDocs={importDocs} universe_id={o.universe_id} oeuvre_id={o.id} label={o.title || "Œuvre"} />
-        <p className="ow-k mono">LES OUTILS DE CETTE ŒUVRE</p>
-        <div className="ow-outils">
-          {(at.config?.modules || []).includes("pen") && <button onClick={() => go({ name: "manuscrit" })}><em className="mono">ARTEFACT</em><b>Manuscrit</b><small>Écrire, relier, imprimer</small></button>}
-          {(at.config?.modules || []).includes("carnet") && <button onClick={() => go({ name: "carnet" })}><em className="mono">ARTEFACT</em><b>Carnets</b><small>Dessiner, écrire</small></button>}
-          <button onClick={() => go({ name: "@shop" })}><em className="mono">NEXUS SHOP</em><b>D'autres artefacts</b><small>{ty?.outil && !["Manuscrit"].includes(ty.outil) ? `${ty.outil}, et les autres` : "Livret, Deck, Coffret…"}</small></button>
-          {u && <button onClick={() => go({ name: "universe", id: u.id })}><em className="mono">UNIVERS</em><b>{u.name}</b><small>La Bible : lieux, personnages</small></button>}
-        </div>
-        {suivant("publier", "Publier", "Ce que ta Station montre, et quand.")}
-      </div>}
-
-      {tab === "publier" && <div className="ow-tab">
-        {c ? <>
-          <div className={"ow-pub" + (surStation(c) ? " on" : "")}>
-            <div><b>{surStation(c) ? "Sur ta Station" : "Pas encore sur ta Station"}</b><small>{surStation(c) ? "Tes visiteurs la voient. Tu peux la retirer : elle reste ici." : "Tant que tu ne publies pas, elle n'existe que dans l'Atelier."}</small></div>
-            <button className="ow-go" onClick={() => publier(!surStation(c))} disabled={busy} data-testid="oeuvre-publier">{surStation(c) ? "Retirer" : "Publier sur ma Station"}</button>
-          </div>
-          <OeuvreStation at={at} o={o} />
-          {editeur(["publish"])}
-        </> : sansVitrine}
-        {suivant("forger", "Forger l'objet", "Ce qui la représente sur l'étagère, et ce qu'on peut acheter.")}
-      </div>}
-
-      {tab === "forger" && <div className="ow-tab">
-        <p className="ow-dit">L'objet de ton œuvre : sur ton étagère, dans la vitrine, et à vendre si tu veux.</p>
-        {c ? editeur(["objet"]) : sansVitrine}
-        {suivant("vitrine", "La vitrine", "La fiche que voient tes visiteurs.")}
-      </div>}
-
-      {tab === "vitrine" && <div className="ow-tab">
-        {c ? <>
-          <button className="ow-voir" onClick={() => goStation(`/oeuvre/${c.id}`)} style={{ backgroundImage: `url(${posterUrl(c.id, c.updated_at, 600)})` }} data-testid="oeuvre-voir"><span><b>{c.title}</b><small className="mono">{surStation(c) ? "SUR TA STATION" : "APERÇU · PAS ENCORE PUBLIÉE"}</small></span><em className="mono"><IoEyeOutline /> VOIR LA FICHE</em></button>
-          {editeur(["id", "world", "themes", "media", "credits", "sound"])}
-        </> : sansVitrine}
-      </div>}
-
-      {tab === "journal" && <div className="ow-tab">
-        <p className="ow-dit">Le journal de bord de cette œuvre, en parallèle : il devient le making of de sa fiche. Les livrets s'y rangeront aussi.</p>
-        <div className="ow-outils"><button onClick={() => go({ name: "journal", edit: "" })}><em className="mono">JOURNAL</em><b>+ Une entrée</b><small>Raconte une étape, une photo, une anecdote</small></button></div>
-        <ol className="ow-jr">{journal.filter((j) => !cid || j.creation_id === cid).map((j) => <li key={j.id}><small className="mono">{(j.date || "").split("-").reverse().join(".")}</small><b>{j.title}</b>{j.body && <p>{stripHtml(j.body).slice(0, 180)}</p>}<button className="at-link" onClick={() => go({ name: "journal", edit: j.id })}>Modifier ›</button></li>)}</ol>
-        {cid && !journal.some((j) => j.creation_id === cid) && <p className="ow-dit">Rien pour l'instant.</p>}
-      </div>}
-    </section>
-  );
+  // en plein écran, au-dessus de tout l'Atelier (hors de la page, qui bouge)
+  const editeur = ed && createPortal(<Suspense fallback={null}><EditorDialog open initial={ed.c} section={ed.sec} categories={cats} onClose={() => setEd(null)} onSaved={() => { qc.invalidateQueries({ queryKey: ["creations"] }); }} /></Suspense>, document.body);
+  return [ouvrir, editeur];
 }
-

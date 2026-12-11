@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoArrowBack, IoSaveOutline } from "react-icons/io5";
 import { toast } from "sonner";
@@ -60,9 +60,10 @@ function CategoryManager({ cats, refetch }) {
 // on reste alors dans l'atelier, « Retour » et « Enregistrer » ramènent à la liste.
 export default function JournalEditor({ id: idProp, onDone }) {
   const params = useParams(); const id = idProp !== undefined ? idProp || undefined : params.id;
-  const nav = useNavigate(); const qc = useQueryClient();
+  const nav = useNavigate(); const qc = useQueryClient(); const loc = useLocation();
   const { sfx, isAdmin } = useApp();
-  const [f, setF] = useState(blank); const [saving, setSaving] = useState(false); const [showCats, setShowCats] = useState(false);
+  // une entrée écrite depuis l'œuvre (/journal/nouveau?creation=…) lui est rattachée d'office
+  const [f, setF] = useState(() => { try { const c = new URLSearchParams(loc.search).get("creation"); return c ? { ...blank, creation_id: c } : blank; } catch (_) { return blank; } }); const [saving, setSaving] = useState(false); const [showCats, setShowCats] = useState(false);
   const { data: entry } = useQuery({ queryKey: ["journal-entry", id], queryFn: () => getJournalEntry(id), enabled: !!id });
   const { data: cats = [], refetch: refetchCats } = useQuery({ queryKey: ["journal-cats"], queryFn: listJournalCategories });
   const { data: creations = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
