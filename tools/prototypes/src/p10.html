@@ -226,40 +226,9 @@
 .em-zoomv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#000}
 .em-zoomc{flex:1;overflow:auto;display:flex;gap:0;touch-action:auto}.em-zoomc img{height:200%;max-height:none;width:auto}
 .em-lbas .em-lien{color:#8fbaff;font-size:13px}
-/* l'arrivée du livre */
-.em-arr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;width:100%;height:100%}
-.em-arrsc{position:relative;width:var(--w);height:var(--h);perspective:1600px}
-.em-b3{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-24deg) rotateX(8deg);animation:emArr 1.3s cubic-bezier(.16,1,.3,1) both;transition:transform .8s cubic-bezier(.3,.7,.2,1);cursor:pointer}
-.em-b3.rtl{transform:rotateY(24deg) rotateX(8deg);animation-name:emArrR}
-@keyframes emArr{from{transform:translateZ(-700px) translateY(30%) rotateY(-80deg) rotateX(30deg)}}
-@keyframes emArrR{from{transform:translateZ(-700px) translateY(30%) rotateY(80deg) rotateX(30deg)}}
-.em-b3.v-dos{transform:rotateY(70deg) rotateX(6deg)}.em-b3.rtl.v-dos{transform:rotateY(-70deg) rotateX(6deg)}
-.em-b3.v-q4,.em-b3.rtl.v-q4{transform:rotateY(180deg) rotateX(6deg)}
-.em-b3.ouvre,.em-b3.rtl.ouvre{transform:rotateY(0) rotateX(0) translateZ(40px)}
-.em-b3 .f{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:center/cover no-repeat}
-.em-b3 .lid{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc(var(--t) / 2));transform-origin:left center;transition:transform 1s cubic-bezier(.55,0,.2,1) .15s}
-.em-b3.rtl .lid{transform-origin:right center}
-.em-b3.ouvre .lid{transform:translateZ(calc(var(--t) / 2)) rotateY(-165deg)}.em-b3.rtl.ouvre .lid{transform:translateZ(calc(var(--t) / 2)) rotateY(165deg)}
-.em-b3 .c1{inset:0;overflow:hidden;border-radius:1px 3px 3px 1px;box-shadow:inset 4px 0 7px rgba(0,0,0,.35)}.em-b3.rtl .c1{box-shadow:inset -4px 0 7px rgba(0,0,0,.35)}
-.em-passe{animation:emPasse 1.4s .9s ease-in-out both}@keyframes emPasse{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
-.em-b3 .c1in{inset:0;transform:rotateY(180deg)}
-.em-b3 .dedans{position:absolute;inset:0;transform:translateZ(calc(var(--t) / 2 - 1px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#2b241d;text-align:center;padding:14%}
-.em-b3 .dedans b{font:400 clamp(13px,3vw,18px) "Michroma",sans-serif}.em-b3 .dedans span{font-size:13px}.em-b3 .dedans small{font-size:11px;opacity:.6}
-.em-b3 .q4{inset:0;transform:rotateY(180deg) translateZ(calc(var(--t) / 2));overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:10%;color:#fff;background:#111}
-.em-b3 .q4 i{position:absolute;inset:-10%;background:center/cover no-repeat;filter:blur(12px) brightness(.5)}.em-b3 .q4 b,.em-b3 .q4 span{position:relative}.em-b3 .q4 b{font:400 15px "Michroma",sans-serif}
-/* le dos : à gauche pour une BD, à droite pour un manga */
-.em-b3 .dos3{width:var(--t);height:100%;left:calc(50% - var(--t) / 2);transform:rotateY(-90deg) translateZ(calc(var(--w) / 2));background-size:auto 100%;background-position:left center;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.em-b3.rtl .dos3{transform:rotateY(90deg) translateZ(calc(var(--w) / 2));background-position:right center}
-.em-b3 .dos3 b{writing-mode:vertical-rl;font:700 calc(var(--t) * .42) "Lexend",sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;max-height:90%;overflow:hidden}
-.em-b3 .tr{width:var(--t);height:96%;top:2%;left:calc(50% - var(--t) / 2);transform:rotateY(90deg) translateZ(calc(var(--w) / 2 - 2px))}
-.em-b3.rtl .tr{transform:rotateY(-90deg) translateZ(calc(var(--w) / 2 - 2px))}
-.em-b3 .haut{height:var(--t);width:98%;top:calc(50% - var(--t) / 2);transform:rotateX(90deg) translateZ(calc(var(--h) / 2 - 2px))}
-.em-b3 .bas{height:var(--t);width:98%;top:calc(50% - var(--t) / 2);transform:rotateX(-90deg) translateZ(calc(var(--h) / 2 - 2px))}
-.em-b3.rig .tr,.em-b3.rig .haut,.em-b3.rig .bas{width:94%;height:94%}
-.em-b3.rig .tr{height:94%;top:3%}.em-b3.rig .haut,.em-b3.rig .bas{width:94%;left:3%}
-.em-ombre3{position:absolute;left:8%;right:8%;bottom:-8%;height:10%;background:rgba(0,0,0,.6);border-radius:50%;filter:blur(14px);z-index:-1}
-.em-arrinfo{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 16px}.em-arrinfo b{font:400 17px "Michroma",sans-serif}.em-arrinfo small{font-size:13px;color:rgba(241,235,224,.65)}
-.em-arrinfo .em-acts{justify-content:center;margin-top:8px}.em-arrinfo .em-go{min-width:170px}
+/* l'arrivée : le livre tombe et se pose, comme dans le Carnet */
+.em-livrez.drop .lv-cadre{animation:emDrop .78s cubic-bezier(.3,.1,.3,1) both}
+@keyframes emDrop{0%{transform:translateY(-62vh) rotateZ(-11deg) scale(1.12);opacity:0}12%{opacity:1}66%{transform:translateY(0) rotateZ(1.6deg) scale(1)}78%{transform:translateY(-12px) rotateZ(-.6deg)}90%{transform:translateY(0) rotateZ(.2deg)}100%{transform:none}}
 /* la carte du livre dans Planches */
 .em-livrecard{display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:12px;background:linear-gradient(120deg,rgba(200,50,60,.16),rgba(255,255,255,.03));border:1px solid rgba(200,50,60,.45)}
 .em-livrecard .couv{flex-shrink:0;width:86px;aspect-ratio:.7;padding:0;border:0;background:center/cover #222;box-shadow:4px 6px 14px rgba(0,0,0,.6),inset 3px 0 6px rgba(0,0,0,.35);cursor:pointer}
@@ -626,34 +595,12 @@ function lecteur(depart = 0) {
   const ch = P.chaps[P.chap]; if (!ch.pl.length) return;
   const L = $("em-lect"); L.classList.add("on"); L.style.setProperty("--f", feuille());
   if (wt()) { L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span>${esc(ch.nom)}</span></div><div class="em-wtl" id="em-wtl">${ch.pl.map((p, i) => `<img src="${I(p.src)}" alt="${mot().Pl} ${i + 1}" loading="lazy">`).join("")}${fin()}</div><div class="em-prog"><i id="em-progb"></i></div>`; const s = $("em-wtl"); s.onscroll = () => { $("em-progb").style.width = (100 * s.scrollTop / Math.max(1, s.scrollHeight - s.clientHeight)) + "%"; }; return; }
-  L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span id="em-linfo">${esc(ch.nom)}</span><button type="button" class="em-b" data-loupe="1" aria-label="Agrandir la page" hidden>⌕ LOUPE</button></div><div class="em-livrez" id="em-livrez"></div><div class="em-lbas"><span id="em-lnum"></span><span>${SENSL[fm().sens]}</span></div>`;
-  if (depart) { L.querySelector("[data-loupe]").hidden = false; return monte(depart); }
-  arrivee();
-}
-// l'arrivée : le livre vient vers toi, couverture d'abord, avec son épaisseur, son dos et sa tranche ; il s'ouvre quand tu le touches
-function arrivee() {
-  const z = $("em-livrez"), ch = P.chaps[P.chap], r = ratio(), rtl = fm().sens === "rtl", rig = P.reliure === "rigide";
-  const H = Math.min(z.clientHeight * .6, (z.clientWidth * .56) / r), Wb = H * r, nb = ch.pl.reduce((a, p) => a + (p.double ? 2 : 1), 0) + 4;
-  const t = Math.max(8, Math.min(48, nb * P.g / 60)), couv = I(P.couv || ch.pl[0].src), pap = (PAPIERS[P.papier] || PAPIERS.offset).c;
-  const tr = (dir) => `repeating-linear-gradient(${dir},${pap} 0 1px,#d8cfbb 1px 2px)`;
-  z.innerHTML = `<div class="em-arr"><div class="em-arrsc" style="--w:${Wb}px;--h:${H}px;--t:${t}px"><div class="em-b3 ${rtl ? "rtl" : ""} ${rig ? "rig" : ""}" id="em-b3" role="button" aria-label="Ouvrir le livre">
-      <div class="f dos3" style="background-image:url(${couv})"><b>${esc(P.titre)}</b></div>
-      <div class="f tr" style="background:${tr("90deg")}"></div>
-      <div class="f haut" style="background:${tr("0deg")}"></div>
-      <div class="f bas" style="background:${tr("0deg")}"></div>
-      <div class="f q4"><i style="background-image:url(${couv})"></i><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span></div>
-      <div class="dedans" style="background:${pap}"><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span><small>${esc(ch.nom)}</small></div>
-      <div class="lid"><div class="f c1" style="background-image:url(${couv})"><i class="em-reflet fort em-passe"></i>${P.jaq ? `<i class="em-jaqpli"></i>` : ""}</div><div class="f c1in" style="background:${rig ? "#e9e1d0" : pap}"></div></div>
-    </div><i class="em-ombre3"></i></div>
-    <div class="em-arrinfo"><b>${esc(P.titre)}</b><small>${esc(ch.nom)} · ${FORMATS[P.format].l}${EDITIONS[P.format] && P.edition ? " · " + EDITIONS[P.format].find((x) => x.k === P.edition).l : ""} · ${(PAPIERS[P.papier] || {}).l} ${P.g} g</small>
-    <div class="em-acts"><button type="button" class="em-go" data-ouvrir="1">📖 OUVRIR</button><button type="button" class="em-chip" data-vue3="face">1re</button><button type="button" class="em-chip" data-vue3="dos">Dos</button><button type="button" class="em-chip" data-vue3="q4">4e</button></div></div></div>`;
-  $("em-lnum").textContent = "Touche le livre pour l'ouvrir";
-  $("em-b3").onclick = () => ouvrir();
-}
-function ouvrir() {
-  const b = $("em-b3"); if (!b || b.classList.contains("ouvre")) return;
-  b.classList.remove("v-dos", "v-q4"); b.classList.add("ouvre");
-  setTimeout(() => { const L = $("em-lect"); if (!L.classList.contains("on") || !$("em-b3")) return; L.querySelector("[data-loupe]").hidden = false; const deux = innerWidth > innerHeight * 1.05; monte(0, deux ? 1 : 2); }, 1200);
+  L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span id="em-linfo">${esc(ch.nom)}</span><button type="button" class="em-b" data-loupe="1" aria-label="Agrandir la page">⌕ LOUPE</button></div><div class="em-livrez" id="em-livrez"></div><div class="em-lbas"><span id="em-lnum"></span><span>${SENSL[fm().sens]}</span></div>`;
+  if (depart) return monte(depart);
+  // l'arrivée du Carnet et du Manuscrit : le livre fermé tombe devant toi, se pose avec un bruit sourd, puis sa couverture se soulève un instant
+  monte(0); const z = $("em-livrez"); z.classList.remove("drop"); void z.offsetWidth; z.classList.add("drop");
+  setTimeout(() => { try { window.Trois && window.Trois.Son.pose(0, 1.2); } catch (_) { /* pas de son */ } }, 510);
+  setTimeout(() => z.classList.remove("drop"), 820);
 }
 // les pages du livre : couverture, garde, les planches (une double page sur deux pages en vis-à-vis), garde, quatrième
 function pagesDuLivre() {
@@ -685,8 +632,9 @@ function monte(depart, brut) {
   if (brut != null) pi = brut;
   livre && livre.detruire && livre.detruire();
   z.style.setProperty("--paper", (PAPIERS[P.papier] || PAPIERS.offset).c);
-  livre = window.Livre(z, out.map((p) => ({ html: p.html, cls: p.cls, acc: p.acc })), { pw: Math.round(pw), ph: Math.round(ph), deux, rigide: P.reliure === "rigide", rtl: fm().sens === "rtl", depart: pi });
-  livre.onchange = (info) => { if (!$("em-lnum")) return; const a = labels[info.a - 1], b = info.b ? labels[info.b - 1] : ""; const fin0 = info.a >= info.N - 1; $("em-lnum").innerHTML = fin0 ? `<span>Fin ${wt() ? "de l'épisode" : "du chapitre"}</span>${P.chap + 1 < P.chaps.length && P.chaps[P.chap + 1].pl.length ? ` <button type="button" class="em-lien" data-lsuiv="1">${mot().Ch} suivant ›</button>` : ""}` : [a, b].some((x) => /^\d/.test(x || "")) ? `Page ${[a, b].filter((x) => /^\d/.test(x || "")).join(" – ")} / ${numeros(ch).length ? numeros(ch)[numeros(ch).length - 1] + (ch.pl[ch.pl.length - 1].double ? 1 : 0) : 0}` : info.a === 1 ? "Couverture · touche ou fais glisser pour l'ouvrir" : ""; z._info = info; };
+  livre = window.Livre(z, out.map((p) => ({ html: p.html, cls: p.cls, acc: p.acc })), { pw: Math.round(pw), ph: Math.round(ph), deux, rigide: P.reliure === "rigide", rtl: fm().sens === "rtl", depart: pi, attente: 1000 });
+  let derniere = null;
+  livre.onchange = (info) => { if (!$("em-lnum")) return; if (derniere !== null && derniere !== info.a) { try { window.Trois && window.Trois.Son.papier(); } catch (_) { /* pas de son */ } } const venait = derniere; derniere = info.a; if (!deux && info.a === 2 && venait === 1) setTimeout(() => livre && livre.suivante(), 60); /* sur téléphone, après la couverture, on glisse tout de suite vers la première page */ const a = labels[info.a - 1], b = info.b ? labels[info.b - 1] : ""; const fin0 = info.a >= info.N - 1; $("em-lnum").innerHTML = fin0 ? `<span>Fin ${wt() ? "de l'épisode" : "du chapitre"}</span>${P.chap + 1 < P.chaps.length && P.chaps[P.chap + 1].pl.length ? ` <button type="button" class="em-lien" data-lsuiv="1">${mot().Ch} suivant ›</button>` : ""}` : [a, b].some((x) => /^\d/.test(x || "")) ? `Page ${[a, b].filter((x) => /^\d/.test(x || "")).join(" – ")} / ${numeros(ch).length ? numeros(ch)[numeros(ch).length - 1] + (ch.pl[ch.pl.length - 1].double ? 1 : 0) : 0}` : info.a === 1 ? "Couverture · touche ou fais glisser pour l'ouvrir" : ""; z._info = info; };
 }
 function loupe() {
   const z = $("em-livrez"), info = z && z._info; if (!info) return; const idx = [info.a, info.b].filter(Boolean).map((k) => k - 1).filter((k) => pagesL[k] && /em-pgi/.test(pagesL[k].html));
@@ -789,9 +737,9 @@ $("em-feuil").addEventListener("input", (e) => {
   if (t.dataset.reg) { P[t.dataset.reg] = t.value; if (t.dataset.reg === "titre") $("em-nom").textContent = t.value || "Sans titre"; }
   if (t.dataset.chnom) P.chaps[P.chap].nom = t.value;
 });
-$("em-lect").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.lferme) return fermeLecteur(); if (b.dataset.lp) return tourne(+b.dataset.lp); if (b.dataset.loupe) return loupe(); if (b.dataset.ouvrir) return ouvrir(); if (b.dataset.vue3) { const b3 = $("em-b3"); b3.classList.remove("v-dos", "v-q4"); if (b.dataset.vue3 !== "face") b3.classList.add("v-" + b.dataset.vue3); return; } if (b.dataset.zferme) return b.closest(".em-zoomv").remove(); if (b.dataset.lsuiv) { P.chap++; return lecteur(0); } });
+$("em-lect").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.lferme) return fermeLecteur(); if (b.dataset.lp) return tourne(+b.dataset.lp); if (b.dataset.loupe) return loupe(); if (b.dataset.zferme) return b.closest(".em-zoomv").remove(); if (b.dataset.lsuiv) { P.chap++; return lecteur(0); } });
 addEventListener("keydown", (e) => { if (!root.classList.contains("on") || !$("em-lect").classList.contains("on") || wt()) return; const rtl = fm().sens === "rtl"; if (e.key === "ArrowLeft") tourne(rtl ? 1 : -1); if (e.key === "ArrowRight") tourne(rtl ? -1 : 1); if (e.key === "Escape") { const zv = $("em-lect").querySelector(".em-zoomv"); return zv ? zv.remove() : fermeLecteur(); } });
-let rt = 0; addEventListener("resize", () => { if (!root.classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(() => { if ($("em-lect").classList.contains("on") && !wt() && !$("em-lect").querySelector(".em-zoomv") && !$("em-b3")) { const z = $("em-livrez"), i0 = z && z._info ? (z._info.b || z._info.a) - 1 : 0; monte(0, Math.max(0, i0)); } else if (ecran === "proj" && tab === "sb") storyboard(); }, 250); });
+let rt = 0; addEventListener("resize", () => { if (!root.classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(() => { if ($("em-lect").classList.contains("on") && !wt() && !$("em-lect").querySelector(".em-zoomv") ) { const z = $("em-livrez"), i0 = z && z._info ? (z._info.b || z._info.a) - 1 : 0; monte(0, Math.max(0, i0)); } else if (ecran === "proj" && tab === "sb") storyboard(); }, 250); });
 (window.PROTO = window.PROTO || {}).p10 = { open() { root.classList.add("on"); montre("liste"); }, close() { root.classList.remove("on"); fermeLecteur(); } };
 })();
 </script>
