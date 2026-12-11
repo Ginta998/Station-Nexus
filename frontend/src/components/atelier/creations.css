@@ -187,3 +187,9 @@ html.eco .ow-rap *{animation:none!important}
 .ow-el-n i{width:7px;height:7px;border-radius:50%;background:#8a8178}.ow-el-n i.on{background:#2f9e63;box-shadow:0 0 6px #2f9e63}
 .ow-enligne em{font:700 11px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.08em;color:var(--ow-acc);white-space:nowrap}
 .ow-enligne{background:color-mix(in srgb,var(--bg-primary,#fff) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 3px 0 0 #2f9e63}
+.ow-nat{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;padding:14px;background:var(--ow-bg);box-shadow:inset 3px 0 0 var(--ow-acc)}
+.ow-nat>p{margin:0;font-size:13px;color:var(--text-secondary)}.ow-nat>p.mono{font-size:10px;letter-spacing:.14em;color:var(--ow-acc)}
+.ow-nat-l{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
+.ow-nat-l i{width:34px;height:48px;background:center/cover #222}
+.ow-nat-l b{font-size:14px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ow-nat-l button{min-height:38px;padding:0 12px;border:0;background:var(--ow-acc);color:#fff;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}

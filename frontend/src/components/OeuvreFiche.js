@@ -19,6 +19,7 @@ import "@/components/oeuvre-fiche.css";
 import OeuvreChapitres from "@/components/OeuvreChapitres";
 import OeuvreIdentite from "@/components/OeuvreIdentite";
 import Box3D from "@/components/nexus/Box3D";
+import { fmtOfCreation } from "@/components/nexus/NexusHome";
 import { legacyRel } from "@/lib/jaquette";
 import "@/components/nexus/launch.css";
 
@@ -32,6 +33,7 @@ const ObjetEmbarque = lazy(() => import("@/components/atelier/ObjetEmbarque"));
   Chaque tuile ouvre un seul écran. Une œuvre écrite vit dans le Manuscrit : c'est lui qui décide du texte, du papier et de l'objet.
   Rei est là : « Rei, je veux changer la classification » et elle t'y emmène.
 */
+const OBJ_NOM = { vhs: "cassette", vinyle: "pochette de disque", cd: "CD", bd: "BD", manga: "manga", tableau: "toile" };
 const TYPE = { chapters: "Chapitres", episodes: "Série", film: "Film", link: "Film", album: "Album", reader: "Extrait", info: "Fiche" };
 const prix = (p) => (Number(p) || 0).toFixed(2).replace(".", ",") + " €";
 const acces = (c) => { const a = c.acces || (c.is_paid ? "achat" : "libre"); return a === "libre" ? "Gratuit" : a === "abonnement" ? "Avec l'abonnement" : a === "les_deux" ? `${prix(c.price_eur)} ou abonnement` : prix(c.price_eur); };
@@ -70,11 +72,12 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const texte = estTexte(c); const video = estSerieVideo(c); const aDemander = naturePasDite(c);
   const feuilleton = texte && /pisode/i.test(c?.unit_label || ""); // un feuilleton garde ses « épisodes »
   const mot = feuilleton ? "épisode" : "chapitre";
+  const [objQ, setObjQ] = useState(false); // l'objet d'un texte qui n'est pas un livre (une cassette…) : on demande
   const [nature, setNature] = useState(false); // la question : feuilleton écrit ou série vidéo ?
   const [eps, setEps] = useState(false); // la liste des épisodes d'une série vidéo
   const n = !c ? 0 : c.launch_type === "episodes" ? (c.episodes || []).length : c.launch_type === "album" ? (c.tracks || []).length : (c.chapters || []).length || c.chapters_count || 0;
   // un seul objet : si l'atelier du livre a un objet que la Station n'a pas encore, on le recopie (une fois)
-  useEffect(() => { const j = texte && ms ? ms.fields.manuscrit.jaq : null; if (!j || !c?.id) return;
+  useEffect(() => { const j = texte && ms && ["livre", "codex"].includes(fmtOfCreation(c)) ? ms.fields.manuscrit.jaq : null; if (!j || !c?.id) return;
     const norm = (o) => JSON.stringify(Object.keys(o || {}).sort().reduce((a, k) => (o[k] === "" || o[k] == null ? a : { ...a, [k]: o[k] }), {}));
     if (norm(j) !== norm(c.jaquette)) import("@/components/atelier/Manuscrit").then((m) => m.objetVersStation(c.id, j)).then((sv) => sv?.id && setC((x) => ({ ...x, jaquette: sv.jaquette }))).catch(() => {}); }, [ms?.id, ms?.fields?.manuscrit?.jaq, c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const recharge = async () => { try { setC(await getCreation(c.id)); } catch (_) { /* rien */ } qc.invalidateQueries({ queryKey: ["creations"] }); onSaved?.(); };
@@ -102,6 +105,13 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       qc.invalidateQueries({ queryKey: ["atelier"] }); await recharge(); setNature(false); setChap(true);
       toast.success("C'est un feuilleton : ses épisodes sont dans le Manuscrit"); }
     catch (_) { toast.error("Le passage n'a pas pu se faire : rien n'a changé, réessaie"); }
+    setBusy(false);
+  };
+  const enLivre = async () => {
+    if (busy) return; setBusy(true);
+    try { const full = await getCreationFull(c.id); const j = { ...(full.jaquette || {}) }; if (j.format && !["livre", "codex"].includes(j.format)) delete j.format;
+      await updateCreation(c.id, { ...full, object_format: "livre", jaquette: j }, true); await recharge(); setObjQ(false); setObjetOuvert(true); }
+    catch (_) { toast.error("Ça n'a pas pu être enregistré"); }
     setBusy(false);
   };
   const choisirVideo = async () => {
@@ -138,6 +148,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   useCouche(chap, () => fermerChap());
   useCouche(demande, () => setDemande(false));
   useCouche(nature, () => setNature(false));
+  useCouche(objQ, () => setObjQ(false));
   useCouche(eps, () => sortir("eps", () => setEps(false)));
   useCouche(!!msOuvert, () => { setMsOuvert(null); setChap(true); });
   // un rechargement te remet au même endroit (sur la Station)
@@ -149,15 +160,18 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
   const contenu = texte ? (ms ? `${n} ${mot}${n > 1 ? "s" : ""} en ligne · le texte est dans le Manuscrit` : n ? `${n} ${mot}${n > 1 ? "s" : ""} en ligne, écrits sur la Station` : "Le texte s'écrit dans le Manuscrit")
     : c.launch_type === "episodes" ? `${n} épisode${n > 1 ? "s" : ""}` : c.launch_type === "album" ? `${n} titre${n > 1 ? "s" : ""}` : c.launch_type === "chapters" ? `${n} chapitre${n > 1 ? "s" : ""} de planches` : c.launch_type === "film" ? (c.film_url || c.has_film ? "Le film est là" : "Le film à ajouter") : c.launch_type === "reader" ? "Un extrait à lire" : "Une présentation";
   const sortie = c.coming_soon ? `Bientôt${c.release_month ? " · " + c.release_month + " " + (c.release_year || "") : ""}` : acces(c);
-  const objet = (texte && ms) ? (ms.fields.manuscrit.jaq?.format === "codex" ? "Codex · pages de verre" : ms.fields.manuscrit.jaq?.reliure && ms.fields.manuscrit.jaq.reliure !== "aucune" ? "Livre relié" : "Livre à jaquette") : c.object_format ? { livre: "Livre", vhs: "Cassette VHS", vinyle: "Vinyle", codex: "Codex", manga: "Manga" }[c.object_format] || c.object_format : "Choisi selon l'œuvre";
+  const objet = (texte && ms && ["livre", "codex"].includes(fmtOfCreation(c))) ? (ms.fields.manuscrit.jaq?.format === "codex" ? "Codex · pages de verre" : ms.fields.manuscrit.jaq?.reliure && ms.fields.manuscrit.jaq.reliure !== "aucune" ? "Livre relié" : "Livre à jaquette") : c.object_format ? { livre: "Livre", vhs: "Cassette VHS", vinyle: "Vinyle", codex: "Codex", manga: "Manga" }[c.object_format] || c.object_format : "Choisi selon l'œuvre";
   const monde = c.world_style ? `Monde : ${WORLD_STYLES[c.world_style] || "ton thème"}` : "Monde automatique (selon le type)";
   const img = posterUrl(c.id, c.updated_at, 600);
   // le vrai objet, celui que tes visiteurs voient : pour une œuvre écrite, celui de l'atelier du livre (Manuscrit)
-  const Mj = texte && ms ? ms.fields.manuscrit : null;
+  // l'objet que voient tes visiteurs ; l'atelier du livre n'en est le maître que si c'est un livre ou un codex
+  const objVisiteur = fmtOfCreation(c);
+  const livreish = ["livre", "codex"].includes(objVisiteur);
+  const Mj = texte && ms && livreish ? ms.fields.manuscrit : null;
   const objCover = (Mj && Mj.cover) || img;
   const ko = c.object_format || (c.launch_type === "album" ? "vinyle" : c.launch_type === "episodes" || c.launch_type === "film" ? "vhs" : "livre");
   const objet3d = Mj ? { id: "ms:" + ms.id, title: c.title, sub: Mj.sub || c.tagline || "", author: Mj.author || "", room: "atelier", roomLabel: "Manuscrit", mine: true, kind: (Mj.genre || "Roman").toUpperCase(), house: (c.univers || "STATION NEXUS").toUpperCase(), format: Mj.jaq?.format === "codex" ? "codex" : "livre", spine: Mj.jaq || { format: "livre", reliure: "toile", color: "#2f4a3a", ink: "#e9dcc0", embl: "lettre" }, words: 60000, cote: "SN" }
-    : { id: c.id, title: c.title, sub: c.tagline || "", format: ["livre", "codex", "vhs", "vinyle", "cd", "bd", "manga"].includes(ko) ? ko : "livre", spine: legacyRel(c.jaquette) || {}, emblem: c.kanji || "核", house: (c.univers || "STATION NEXUS").toUpperCase(), cote: "SN" };
+    : { id: c.id, title: c.title, sub: c.tagline || "", format: ["livre", "codex", "vhs", "vinyle", "cd", "bd", "manga"].includes(objVisiteur) ? objVisiteur : "livre", spine: legacyRel(c.jaquette) || {}, emblem: c.kanji || "核", house: (c.univers || "STATION NEXUS").toUpperCase(), cote: "SN" };
   const R = EQUIPE.rei;
   // le sommaire de la tuile Contenu : les vrais titres (chapitres du Manuscrit, épisodes, pistes), allumés quand ils sont en ligne
   const som = texte && ms ? (ms.fields.manuscrit.plan || []).filter((x) => x.type === "chapter").map((x) => ({ t: x.title || "Chapitre", on: !!x.published }))
@@ -258,7 +272,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
             <span className="of-n">02 · PUBLIER</span><b>La sortie</b><small>{sortie}</small>
             <em>Régler <IoChevronForward /></em>
           </button>
-          <button type="button" className="of-t" onClick={(texte && ms) ? () => { tap(); setObjetOuvert(true); } : () => ouvre(ECRAN.objet)} data-testid="fiche-objet">
+          <button type="button" className="of-t" onClick={(texte && ms) ? () => { tap(); if (livreish) setObjetOuvert(true); else setObjQ(true); } : () => ouvre(ECRAN.objet)} data-testid="fiche-objet">
             <span className="of-vis v-obj" aria-hidden="true"><span className="of-b3 nx-ov-obj" style={{ "--rx": "-6deg", "--ry": "-26deg" }}><Box3D b={objet3d} cover={objCover} /></span></span>
             <span className="of-n">03 · FORGER</span><b>L'objet</b><small>{objet}</small>
             <em>Habiller <IoChevronForward /></em>
@@ -282,11 +296,20 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
       </div>}
 
       {/* le sous-menu du contenu : tes chapitres, et tu vas pile où tu veux */}
+      {objQ && <div className="of-voile" onClick={() => setObjQ(false)}>
+        <div className="of-q of-nat" role="alertdialog" aria-label="L'objet" onClick={(e) => e.stopPropagation()} data-testid="fiche-objet-q">
+          <b>Tes visiteurs voient une {OBJ_NOM[objVisiteur] || "autre forme"}</b>
+          <p>« {c.title} » s'écrit dans le Manuscrit, mais son objet sur ta Station est une {OBJ_NOM[objVisiteur] || "autre forme"}. Tu la gardes, ou tu en fais un livre ?</p>
+          <button type="button" className="of-natc" onClick={() => { setObjQ(false); ouvre(ECRAN.objet); }} data-testid="objet-garder"><b>Garder la {OBJ_NOM[objVisiteur] || "forme actuelle"}</b><small>Tu l'habilles comme avant : sa jaquette, ses couleurs. Le Manuscrit ne la remplace jamais.</small></button>
+          <button type="button" className="of-natc" onClick={enLivre} disabled={busy} data-testid="objet-livre"><b>En faire un livre</b><small>L'objet devient un livre, habillé dans l'atelier du livre (reliure, couverture, papier ou codex). Tes visiteurs verront ce livre.</small></button>
+          <div><button type="button" className="of-non" onClick={() => setObjQ(false)}>Plus tard</button></div>
+        </div>
+      </div>}
       {nature && <div className="of-voile" onClick={() => setNature(false)}>
         <div className="of-q of-nat" role="alertdialog" aria-label="Ce que c'est" onClick={(e) => e.stopPropagation()} data-testid="fiche-nature">
           <b>« {c.title} », c'est…</b>
           <p>{n ? `${n > 1 ? `Tes ${n} épisodes n'ont` : "Ton épisode n'a"} pas de lien vidéo.` : "Elle n'a pas encore d'épisode."} Dis-moi ce que c'est, une fois : je range l'œuvre au bon endroit.</p>
-          <button type="button" className="of-natc" onClick={choisirFeuilleton} disabled={busy} data-testid="nature-feuilleton"><b>Un feuilleton écrit</b><small>Des épisodes qu'on lit. Ils passent dans le Manuscrit : tu écris, tu publies épisode par épisode. Sur ta Station, rien ne change pour tes lecteurs.</small></button>
+          <button type="button" className="of-natc" onClick={choisirFeuilleton} disabled={busy} data-testid="nature-feuilleton"><b>Un feuilleton écrit</b><small>Des épisodes qu'on lit. Ils passent dans le Manuscrit : tu écris, tu publies épisode par épisode. Sur ta Station, rien ne change pour tes lecteurs : l'ambiance et l'objet restent figés tels qu'ils sont (tu pourras les remettre en automatique dans La vitrine et L'objet).</small></button>
           <button type="button" className="of-natc" onClick={choisirVideo} disabled={busy} data-testid="nature-video"><b>Une série vidéo</b><small>Des épisodes qu'on regarde. Chacun a son lien (YouTube, Vimeo…) : tu les ajoutes dans la liste.</small></button>
           <div><button type="button" className="of-non" onClick={() => setNature(false)}>Plus tard</button></div>
         </div>
@@ -296,7 +319,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
         toutMs={() => ecrire()} versEnLigne={() => { setChap(false); ouvre(ecranDe("content")); }} sfx={sfx} change={async () => { await qc.invalidateQueries({ queryKey: ["atelier"] }); if (at?.refresh) await at.refresh(); await recharge(); }} />}
       {msOuvert && <Suspense fallback={null}><ManuscritEmbarque msId={msOuvert.id} ch={msOuvert.ch} hote={!at} onClose={() => { setMsOuvert(null); setChap(true); qc.invalidateQueries({ queryKey: ["atelier"] }); recharge(); }} /></Suspense>}
       {objetOuvert && ms && <Suspense fallback={null}><ObjetEmbarque msId={ms.id} onClose={() => { setObjetOuvert(false); qc.invalidateQueries({ queryKey: ["atelier"] }); }} /></Suspense>}
-      {sub && <Suspense fallback={null}><EditorDialog objetLivre={texte && ms ? () => setObjetOuvert(true) : null} listeEpisodes={video || aDemander ? () => { setSub(null); recharge(); if (video) setEps(true); else setNature(true); } : null} enFeuilleton={() => { setSub(null); choisirFeuilleton(); }} key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
+      {sub && <Suspense fallback={null}><EditorDialog objetLivre={texte && ms && livreish ? () => setObjetOuvert(true) : null} listeEpisodes={video || aDemander ? () => { setSub(null); recharge(); if (video) setEps(true); else setNature(true); } : null} enFeuilleton={() => { setSub(null); choisirFeuilleton(); }} key={`${sub.section || ""}|${sub.ancre || ""}|${sub.hist ? "h" : ""}`} open initial={sub.c || c} categories={categories} dock section={sub.section} ancre={sub.ancre} histoire={!!sub.hist} aller={allerDepuis} onClose={() => { setSub(null); recharge(); }} onSaved={() => recharge()} /></Suspense>}
     </div>
   );
   // dans l'Atelier, la page vit dans sa racine : le Manuscrit et le lecteur (qui s'y ouvrent) passent bien par-dessus

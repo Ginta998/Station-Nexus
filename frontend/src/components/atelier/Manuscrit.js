@@ -31,7 +31,10 @@ import "@/components/nexus/launch.css";
 import "@/components/atelier/manuscrit.css";
 import { urlIci } from "@/lib/station";
 // l'objet choisi dans l'atelier du livre, recopié sur la création de la Station (la même jaquette partout)
-export async function objetVersStation(cid, jaq) { const full = await getCreationFull(cid); return updateCreation(cid, { ...full, jaquette: { ...jaq } }, true); }
+export async function objetVersStation(cid, jaq) { const full = await getCreationFull(cid);
+  // l'atelier du livre ne remplace jamais un objet qui n'est pas un livre (une cassette, un disque) : c'est à l'auteur de le décider
+  const f = (full.jaquette || {}).format || full.object_format || ""; if (f && !["livre", "codex"].includes(f)) return null;
+  return updateCreation(cid, { ...full, jaquette: { ...jaq } }, true); }
 
 // ============ MANUSCRIT — écrire un livre ============
 // Un manuscrit est un livre d'Alexandrie qu'on écrit : sa jaquette, sa reliure (ou un Codex), son papier.
@@ -395,7 +398,7 @@ export function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone
     try {
       if (ms) { await store.saveMs({ ...ms, title, fields: { ...ms.fields, manuscrit: { ...ms.fields.manuscrit, ...meta, jaq, look: d.look, paper: d.paper, lines: d.lines, cover: d.cover, ...(scr ? { script: d.script, sheet: d.sheet } : {}), print: { ...(ms.fields.manuscrit.print || {}), ...d.print } } } }); toast(scr ? "Page de titre enregistrée" : "Livre relié à neuf");
         // un seul objet : celui du Manuscrit devient celui que tes visiteurs voient (vitrine, étagère, lecture)
-        const cid = ms.fields.manuscrit.creation_id; if (cid && !store.demo) objetVersStation(cid, jaq).catch(() => toast.error("L'objet n'a pas pu être envoyé sur ta Station"));
+        const cid = ms.fields.manuscrit.creation_id; if (cid && !store.demo) objetVersStation(cid, jaq).then((r) => { if (r === null) toast("Sur ta Station, l'objet reste celui que tu as choisi (pas un livre) : change-le depuis la page de l'œuvre, « L'objet »"); }).catch(() => toast.error("L'objet n'a pas pu être envoyé sur ta Station"));
         onDone && onDone(ms); }
       else if (scr) { const m = await store.createMs({ title, goal: 0, daily: 0, jaq, look: "", paper: d.paper, lines: "", kind: "scenario", script: d.script, first: { chapter: title, scene: "Scénario", content: '<p class="sh"><br></p>' } }); const m2 = await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, sheet: d.sheet } } }); onDone && onDone(m2 || m); }
       else { const m = await store.createMs({ title, goal: Math.max(0, Math.min(2000000, Number(d.goal) || 0)), daily: 500, jaq, look: d.look, paper: d.paper, lines: d.lines }); await store.saveMs({ ...m, fields: { ...m.fields, manuscrit: { ...m.fields.manuscrit, ...meta, cover: d.cover || "", print: { ...DEF_PRINT, ...d.print } } } }); onDone && onDone(m); }

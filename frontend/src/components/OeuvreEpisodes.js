@@ -28,7 +28,17 @@ export default function OeuvreEpisodes({ c, sortant, fermer, change, changerType
     catch (_) { toast.error("Ça n'a pas pu être enregistré"); setBusy(false); return false; }
   };
   const bouger = (i, d) => ranger((a) => { const j = i + d; if (j >= 0 && j < a.length) [a[i], a[j]] = [a[j], a[i]]; });
-  const enregistrerOrdre = async () => { const o = ordre; if (!o) return; if (await ecrire((eps) => (eps.length === o.length ? o.map((k) => eps[k]) : eps), "Ordre enregistré")) setOrdre(null); };
+  const sig = (eps) => eps.map((e) => e.id || e.url || e.title).join("|");
+  const enregistrerOrdre = async () => {
+    const o = ordre; if (!o || busy) return; setBusy(true);
+    try { const full = await getCreationFull(c.id); const eps = full.episodes || [];
+      // la liste a bougé ailleurs (un autre appareil) depuis que tu ranges : on ne mélange rien, on recharge
+      if (sig(eps) !== sig(L0)) { setOrdre(null); setBusy(false); await change(); toast.warning("La liste a changé ailleurs entre-temps : je l'ai rechargée, range-la à nouveau"); return; }
+      await updateCreation(c.id, { ...full, episodes: o.map((k) => eps[k]), serie_video: true }, true);
+      setOrdre(null); toast.success("Ordre enregistré"); await change();
+    } catch (_) { toast.error("L'ordre n'a pas pu être enregistré"); }
+    setBusy(false);
+  };
   const enregistrer = async (v) => { const i = fiche?.i; const ok = await ecrire((eps) => { if (i == null) eps.push({ content: "", rich: false, ...v }); else eps[i] = { ...eps[i], ...v }; return eps; }, i == null ? "Épisode ajouté" : "Épisode enregistré"); if (ok) setFiche(null); };
   const playlist = async () => {
     const l = (pl.match(/[?&]list=([\w-]+)/) || [])[1]; if (!l) { toast.error("Ce lien ne contient pas de playlist (« list= »)"); return; }

@@ -275,7 +275,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const groupeDe = (k) => (ETAPES.find(([, ks]) => ks.includes(k)) || ETAPES[0]);
   const SECS = dock ? SECTIONS.filter(([k]) => groupeDe(sec)[1].includes(k)) : only && only.length ? SECTIONS.filter(([k]) => only.includes(k)) : SECTIONS;
   const [dirty, setDirty] = useState(false);
-  const dirtyR = useRef(false); dirtyR.current = dirty;
+  const dirtyR = useRef(false); dirtyR.current = dirty; const saveOkR = useRef(false); // le dernier enregistrement a-t-il réussi ?
   const [askLeave, setAskLeave] = useState(false);
   const [peek, setPeek] = useState(false);
   const [wtFull, setWtFull] = useState(false); // atelier des thèmes en plein écran
@@ -402,6 +402,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const moveCredit = (i, d) => { const l = [...(form.credits || [])]; const j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; set("credits", l); };
 
   const save = async () => {
+    saveOkR.current = false;
     if (saving) return;
     if (!form.title.trim()) { setSec("id"); return toast.error("Le titre est requis"); }
     if (isEdit && fullState !== "ok") return toast.error(fullState === "loading" ? "Chargement de la création en cours… réessaie dans un instant" : "La création complète n'a pas pu être chargée : ferme et rouvre l'éditeur");
@@ -453,7 +454,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
       const garde = new Set((payload.tracks || []).map((t) => ids[t.id] || t.audio_id).filter(Boolean));
       for (const t of (initial?.tracks || [])) if (t.audio_id && !garde.has(t.audio_id)) deleteAsset(t.audio_id).catch(() => {});
       if (!auto) toast.success(isEdit ? "Création mise à jour" : "Création ajoutée");
-      dropDraft(isEdit ? initial.id : null); setDirty(false); onSaved?.(saved); if (!only && !dock) close();
+      dropDraft(isEdit ? initial.id : null); setDirty(false); saveOkR.current = true; onSaved?.(saved); if (!only && !dock) close();
     } catch { toast.error("Erreur lors de l'enregistrement"); } finally { setSaving(false); }
   };
 
@@ -607,7 +608,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const appliquerType = async () => {
     const t = typeAsk; if (!t) return;
     // depuis la page de l'œuvre : un seul geste, comme la question — on enregistre ce qui attend, puis le feuilleton passe dans le Manuscrit
-    if (t.sens === "feuilleton" && enFeuilleton && initial?.launch_type === "episodes") { setTypeAsk(null); if (dirtyR.current) await save(); enFeuilleton(); return; }
+    if (t.sens === "feuilleton" && enFeuilleton && initial?.launch_type === "episodes") { setTypeAsk(null); if (dirtyR.current) { await save(); if (!saveOkR.current) { toast.error("Tes réglages en attente n'ont pas pu être enregistrés : le passage en feuilleton attend. Réessaie."); return; } } enFeuilleton(); return; }
     if (!form.world_style) set("world_style", worldStyleOf(form, catLabel)); if (!form.object_format) set("object_format", fmtOfCreation(form, catLabel)); // ce que voient les visiteurs ne bouge pas
     if (t.sens === "feuilleton") { set("chapters", (form.episodes || []).map((e) => { const { url, ...r } = e; return { ...r, content: r.content || "", rich: r.rich ?? /<\/?(p|h\d|blockquote|br)/i.test(r.content || "") }; })); set("episodes", []); if (!form.unit_label) set("unit_label", "Épisodes"); set("serie_video", false); } // eslint-disable-line no-unused-vars
     else { set("episodes", (form.chapters || []).map((ch) => { const { planches, pages, has_music, locked, ...r } = ch; return { ...r, url: r.url || "", rich: !!r.rich }; })); set("chapters", []); set("serie_video", true); } // eslint-disable-line no-unused-vars
@@ -725,8 +726,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           <div className="rl-kind" data-testid="editor-kind">{(() => { const L = LAUNCH.find(([v]) => v === form.launch_type); const I = L?.[3]; return <>{I && <I size={20} />}<span><b>{L?.[1] || form.launch_type}</b><small>{L?.[2]}</small></span></>; })()}<button type="button" className="rl-btn ghost" onClick={() => setTypeOpen(true)}>Changer de type</button></div>
         ) : <>{typeAsk && <div className="rl-typeask" role="alertdialog" data-testid="editor-type-ask">
           <p className="rl-sub"><b>{typeAsk.sens === "feuilleton" ? "En faire un feuilleton écrit ?" : "En faire une série vidéo ?"}</b></p>
-          {typeAsk.sens === "feuilleton" ? <ul><li>Tes {(form.episodes || []).length} épisodes deviennent des chapitres ; la liste garde le nom « Épisodes ».</li><li>Ce qui suit : les titres, le texte, les images, les résumés, les dates de sortie, les commentaires et les liens partagés (le numéro ne change pas).</li><li>Ce qui part : les liens vidéo (il n'y en a pas, ou ils seront retirés).</li><li>Ensuite, « Le contenu » ramène le texte dans le Manuscrit.</li></ul>
-            : <ul><li>Tes {(form.chapters || []).length} chapitres deviennent des épisodes ; tu ajoutes un lien vidéo à chacun.</li><li>Ce qui suit : les titres, les images, les résumés, les dates, les commentaires.</li><li>Ce qui part : la musique de chaque chapitre ; le Manuscrit reste dans ton Atelier mais n'est plus relié à cette œuvre.</li></ul>}
+          {typeAsk.sens === "feuilleton" ? <ul><li>Tes {(form.episodes || []).length} épisodes deviennent des chapitres ; la liste garde le nom « Épisodes ».</li><li>Ce qui suit : les titres, le texte, les images, les résumés, les dates de sortie, les commentaires et les liens partagés (le numéro ne change pas).</li><li>Ce qui part : les liens vidéo (il n'y en a pas, ou ils seront retirés).</li><li>L'ambiance du monde et l'objet restent figés tels que tes visiteurs les voient ; tu pourras les remettre en automatique (La vitrine, L'objet).</li><li>Le texte passe dans le Manuscrit, d'un coup.</li></ul>
+            : <ul><li>Tes {(form.chapters || []).length} chapitres deviennent des épisodes ; tu ajoutes un lien vidéo à chacun.</li><li>Ce qui suit : les titres, les images, les résumés, les dates, les commentaires.</li><li>Ce qui part : la musique de chaque chapitre ; le Manuscrit reste dans ton Atelier mais n'est plus relié à cette œuvre.</li><li>L'ambiance et l'objet restent figés tels qu'ils sont ; tu pourras les remettre en automatique.</li></ul>}
           <div className="rl-typeask-b"><button type="button" className="rl-btn ghost" onClick={() => setTypeAsk(null)}>Garder comme avant</button><button type="button" className="rl-btn go" onClick={appliquerType} data-testid="editor-type-ok">{typeAsk.sens === "feuilleton" ? "C'est un feuilleton" : "C'est une série vidéo"}</button></div>
         </div>}<p className="rl-sub"><b>Ce que lance l'œuvre</b></p>
         <div className="rl-types" data-testid="editor-launch-type">

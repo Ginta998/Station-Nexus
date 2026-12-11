@@ -27,7 +27,7 @@ export const TYPES = [
   { k: "film", l: "Film", s: "Une œuvre d'un seul tenant", launch: "film", cat: /film|cin/i, fmt: "film", outil: "Kitano", liens: true },
   { k: "serie", l: "Série", s: "Des épisodes", launch: "episodes", cat: /s[ée]rie/i, fmt: "serie", outil: "Kitano", liens: true },
   { k: "livre", l: "Livre", s: "Un roman, un récit, des nouvelles", launch: "chapters", cat: /livre|roman/i, fmt: "livre", outil: "Manuscrit", texte: true },
-  { k: "feuilleton", l: "Feuilleton", s: "Un chapitre de plus, de temps en temps", launch: "chapters", cat: /livre|roman|feuill/i, fmt: "livre", outil: "Manuscrit", texte: true },
+  { k: "feuilleton", l: "Feuilleton", s: "Un épisode de plus, de temps en temps", launch: "chapters", cat: /livre|roman|feuill/i, fmt: "livre", outil: "Manuscrit", texte: true },
   { k: "bd", l: "Manga · BD · Webtoon", s: "Des planches, en chapitres", launch: "chapters", cat: /manga|bd|livre/i, fmt: "bd", outil: "Emaki", planches: true },
   { k: "scenario", l: "Scénario", s: "Un scénario à lire", launch: "chapters", label: "Scénario", cat: /film|cin|livre/i, fmt: "film", outil: "Kitano", texte: true },
   { k: "album", l: "Album", s: "Des titres à écouter", launch: "album", cat: /musique|album|son/i, fmt: "autre", outil: "Album" },
@@ -123,11 +123,13 @@ export function Rapatriement({ at, go }) {
           <div className="ow-bilan-n"><b>{ok.length}</b><span>création{ok.length > 1 ? "s" : ""} ramenée{ok.length > 1 ? "s" : ""} dans l'Atelier</span></div>
           <dl>
             <div><dt className="mono">// OÙ</dt><dd>Atelier › <b>Créations</b>. Chacune a sa page : le contenu, la sortie, l'objet, la vitrine.{mss.length > 0 && <> Les textes sont aussi dans <b>Manuscrit</b>.</>}</dd></div>
-            <div><dt className="mono">// COMMENT</dt><dd>{ok.filter((c) => fait[c.id] === "relie").length > 0 ? `${ok.filter((c) => fait[c.id] === "relie").length} reliée${ok.filter((c) => fait[c.id] === "relie").length > 1 ? "s" : ""} à une œuvre qui existait déjà (même nom), les autres créées. ` : "Une œuvre créée pour chacune. "}{mss.length > 0 ? `${mss.length} texte${mss.length > 1 ? "s" : ""} devenu${mss.length > 1 ? "s" : ""} manuscrit${mss.length > 1 ? "s" : ""} (${mss.reduce((t, c) => t + chOf(c), 0)} chapitres, mise en forme, images et musiques gardées, toujours reliés à ce qui est en ligne).` : ""}{liste.filter((c) => msEtat[c.id] === "nature").length > 0 ? ` ${liste.filter((c) => msEtat[c.id] === "nature").length} œuvre${liste.filter((c) => msEtat[c.id] === "nature").length > 1 ? "s" : ""} en épisodes sans lien vidéo (${liste.filter((c) => msEtat[c.id] === "nature").map((c) => c.title).join(", ")}) : feuilleton écrit ou série vidéo ? Sa page te le demandera, rien n'a été rangé à ta place.` : ""}</dd></div>
+            <div><dt className="mono">// COMMENT</dt><dd>{ok.filter((c) => fait[c.id] === "relie").length > 0 ? `${ok.filter((c) => fait[c.id] === "relie").length} reliée${ok.filter((c) => fait[c.id] === "relie").length > 1 ? "s" : ""} à une œuvre qui existait déjà (même nom), les autres créées. ` : "Une œuvre créée pour chacune. "}{mss.length > 0 ? `${mss.length} texte${mss.length > 1 ? "s" : ""} devenu${mss.length > 1 ? "s" : ""} manuscrit${mss.length > 1 ? "s" : ""} (${mss.reduce((t, c) => t + chOf(c), 0)} chapitres, mise en forme, images et musiques gardées, toujours reliés à ce qui est en ligne).` : ""}</dd></div>
             <div><dt className="mono">// TES VISITEURS</dt><dd>Rien n'a changé pour eux : mêmes adresses, mêmes chapitres, même vitrine.</dd></div>
           </dl>
           <ol className="ow-bilan-l">{liste.map((c) => <li key={c.id} className={fait[c.id] === "erreur" ? "err" : ""}><i style={{ backgroundImage: `url(${posterUrl(c.id, c.updated_at, 120)})` }} /><b>{c.title}</b><small className="mono">{fait[c.id] === "erreur" ? "À REFAIRE · réessaie plus tard" : msEtat[c.id] === "ok" ? "CRÉATIONS · MANUSCRIT" : "CRÉATIONS"}</small></li>)}</ol>
           {err.length > 0 && <p className="ow-dit">{err.length} n'{err.length > 1 ? "ont" : "a"} pas pu venir : le bandeau des Créations te proposera de les ramener.</p>}
+          {liste.some((c) => msEtat[c.id] === "nature") && <div className="ow-nat" data-testid="rapatriement-nature"><p className="mono">// À PRÉCISER · FEUILLETON ÉCRIT OU SÉRIE VIDÉO ?</p><p>Leurs épisodes n'ont pas de lien vidéo. Rien n'a été rangé à ta place.</p>
+            {liste.filter((c) => msEtat[c.id] === "nature").map((c) => { const o = at.items.find((i) => isOeuvre(i) && i.fields?.creation_id === c.id); return <div key={c.id} className="ow-nat-l"><i style={{ backgroundImage: `url(${posterUrl(c.id, c.updated_at, 120)})` }} /><b>{c.title}</b><button onClick={() => go({ name: "creations", ouvre: o?.id || "", sec: "nature" })} disabled={!o} data-testid={`rapatriement-repondre-${c.id}`}>Répondre ›</button></div>; })}</div>}
           <button className="ow-go ow-go-big" onClick={() => go({ name: "creations", rap: true })} data-testid="rapatriement-ok">Voir mes créations ›</button>
         </div>}
         {liste && nb === 0 && <button className="ow-go" onClick={() => go({ name: "creations" })} data-testid="rapatriement-ok">Voir mes créations ›</button>}
@@ -210,7 +212,7 @@ export function NouvelleCreation({ at, go }) {
       else if (W.univers !== "-") u = at.universes.find((x) => x.id === W.univers) || null;
       const cat = (cats.find((c) => ty.cat.test(c.key) || ty.cat.test(c.label || "")) || cats[0] || { key: "livres" }).key;
       const liens = W.liens.split(/\s+/).map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
-      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || "", poster: W.poster || "", univers: u?.name || "", brouillon: W.visible !== "maintenant",
+      const p = { title: W.titre.trim(), tagline: W.phrase.trim(), synopsis: "", category: cat, launch_type: ty.launch, launch_label: "", unit_label: ty.label || (ty.k === "feuilleton" ? "Épisodes" : ""), poster: W.poster || "", univers: u?.name || "", brouillon: W.visible !== "maintenant",
         sens_lecture: ty.planches ? "rtl" : "", serie_video: ty.launch === "episodes", episodes: ty.k === "serie" ? liens.map((url, i) => ({ title: `Épisode ${i + 1}`, description: "", url, image: "" })) : [],
         film_url: ty.k === "film" ? liens[0] || "" : "", chapters: [], tracks: [] };
       const c = await createCreation(p);
@@ -220,7 +222,7 @@ export function NouvelleCreation({ at, go }) {
       qc.invalidateQueries({ queryKey: ["creations"] });
       toast.success(p.brouillon ? `« ${p.title} » est dans ton Atelier · en brouillon, toi seul la vois` : `« ${p.title} » est dans ton Atelier et sur ta Station`);
       if (ty.texte) { // une œuvre écrite naît avec son manuscrit, déjà lié : on écrit tout de suite
-        const m = await creerManuscrit(at, { title: p.title, universe_id: u?.id || null, kind: ty.k === "scenario" ? "scenario" : "livre", creation_id: c.id });
+        const m = await creerManuscrit(at, { title: p.title, universe_id: u?.id || null, kind: ty.k === "scenario" ? "scenario" : "livre", creation_id: c.id, unite: ty.k === "feuilleton" ? "épisode" : "" });
         go({ name: "manuscrit", id: m.id });
       } else go({ name: "creations", ouvre: o.id });
     } catch (_) { toast.error("Création impossible"); setBusy(false); }
