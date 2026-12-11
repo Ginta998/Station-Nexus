@@ -1213,3 +1213,11 @@ html.eco .ax-cue.on .ax-cue-d,html.eco .cx-r .ax-cue.on::after,html.eco .wr-mm-r
 .ax-rbar .lb-tt b,.ax-rbar .lb-tt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:480px){.ax-rbar .wr-mm-t{display:none}.ax-rbar .wr-mm .wr-mm-b{display:none}.ax-rbar .grow{display:none}}
 @media (prefers-reduced-motion:reduce){.ax-plus.open,.wr-mm-ring .p{animation:none!important;transition:none!important}}
+/* le « … » du lecteur : toujours lisible, quelle que soit l'ambiance (un panneau Nexus sombre, comme la barre) */
+.ax-plus.open{background:#141417!important;color:#f1ebe0!important;box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 2px 0 var(--brand,#e2453a)!important}
+.ax-plus.open .ax-rb,.ax-plus.open .ax-rb span,.ax-plus.open .ax-rb svg{color:#f1ebe0!important}
+.ax-plus.open .ax-rb::after{color:#f1ebe0}
+.ax-plus.open .ax-rb:hover{background:rgba(241,235,224,.08)!important}
+.ax-plus.open .ax-rb:disabled{opacity:.4}
+.ax-rb-fix{background:var(--brand,#e2453a)!important;color:#fff!important;border-color:transparent!important}
+.ax-rb-fix svg,.ax-rb-fix span{color:#fff!important}

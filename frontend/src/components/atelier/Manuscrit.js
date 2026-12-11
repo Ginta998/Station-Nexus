@@ -374,7 +374,7 @@ function TurnStage({ children, label = "OBJET" }) {
     </div>
   );
 }
-function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
+export function BookAtelier({ store, ms = null, kind0 = "livre", onClose, onDone }) {
   const M0 = ms?.fields.manuscrit || {};
   const [d, setD] = useState(() => ({ kind: M0.kind || kind0, script: { ...DEF_SCRIPT, ...(M0.script || {}) }, sheet: { ...DEF_SHEET, ...(M0.sheet || {}) }, title: ms?.title || "", sub: M0.sub || "", author: M0.author || "", genre: M0.genre || "Roman", rating: M0.rating || "tp", ratingTopics: M0.ratingTopics || [], ratingBlur: !!M0.ratingBlur,
     jaq: M0.jaq || { ...DEF_JAQ }, look: M0.look || "", paper: M0.paper || {}, lines: M0.lines || "", cover: M0.cover || "", goal: M0.goal ?? 80000, print: M0.print || { fmt: "a5" } }));

@@ -147,3 +147,32 @@ textarea.ow-in{line-height:1.5;resize:vertical}
 .ow-rei .f .eq-visage,.ow-rei .f img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .ow-rei p{margin:0;font-size:14.5px;line-height:1.45;color:var(--text-secondary,#666)}
 .ow-rei small{display:block;font-size:9.5px;letter-spacing:.18em;color:#2bb3c0;margin-bottom:2px}
+/* Le rapatriement, animé : la jauge se remplit, chaque création glisse jusqu'à « ICI », puis le bilan (quoi, où, comment) */
+.ow-jauge{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.ow-jauge span{font-size:10.5px;letter-spacing:.16em;color:var(--ow-acc)}
+.ow-jauge i{height:6px;background:var(--ow-bg2);position:relative;overflow:hidden;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.ow-jauge i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ow-acc),#5fd18a);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.ow-rap .ow-rl li{animation:owIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0) * 60ms)}
+@keyframes owIn{from{opacity:0;transform:translateY(10px)}}
+.ow-rl li.cur{background:linear-gradient(90deg,color-mix(in srgb,var(--ow-acc) 12%,transparent),transparent)}
+.ow-rl li.cur i{animation:owVole .9s ease-in-out infinite alternate}
+@keyframes owVole{to{transform:translateX(6px) rotate(-3deg)}}
+.ow-rl li.fait i{animation:owPose .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes owPose{0%{transform:scale(1.15)}100%{transform:none}}
+.ow-rl li.erreur em{color:#e0621f}
+.ow-go-big{min-height:54px;padding:14px 22px;font-size:13px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);border-radius:0!important}
+.ph-pret .ow-rl li{opacity:.85}
+.ow-bilan{display:flex;flex-direction:column;gap:16px;animation:owIn .5s cubic-bezier(.2,.8,.2,1) both}
+.ow-bilan-n{display:flex;align-items:baseline;gap:12px}
+.ow-bilan-n b{font:700 64px/1 var(--font-display,"Chakra Petch"),sans-serif;color:#5fd18a}
+.ow-bilan-n span{font-size:16px;color:var(--text-secondary)}
+.ow-bilan dl{margin:0;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--ow-bg2);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.ow-bilan dt{font-size:9.5px;letter-spacing:.18em;color:var(--ow-acc);margin-bottom:3px}
+.ow-bilan dd{margin:0;font-size:14px;line-height:1.5}
+.ow-bilan-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ow-bilan-l li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px;background:var(--ow-bg2)}
+.ow-bilan-l i{grid-row:span 2;width:32px;height:44px;background:center/cover #222}
+.ow-bilan-l b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ow-bilan-l small{font-size:9px;letter-spacing:.1em;color:#5fd18a}.ow-bilan-l li.err small{color:#e0621f}
+@media (prefers-reduced-motion:reduce){.ow-rap *,.ow-bilan{animation:none!important;transition:none!important}}
+html.eco .ow-rap *{animation:none!important}

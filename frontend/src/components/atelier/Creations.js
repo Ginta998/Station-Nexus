@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import { useApp } from "@/context/AppContext";
 import { toast } from "sonner";
 import { IoArrowBack, IoCloudUploadOutline, IoCreateOutline, IoDocumentTextOutline, IoFolderOutline, IoLinkOutline, IoSearch } from "react-icons/io5";
 import { listCreations, listCategories, getCreation, createCreation, posterUrl, uploadJournalImage } from "@/lib/api";
@@ -53,58 +54,85 @@ export function useRapatriement(at) {
   const manque = useMemo(() => (creations || []).filter((c) => !at.items.some((i) => isOeuvre(i) && i.fields?.creation_id === c.id)), [creations, at.items]);
   return { creations: creations || [], manque, pret: !!creations && !at.loading };
 }
+// Le rapatriement : on voit ce qui va venir, on appuie, chaque création rejoint l'Atelier sous nos yeux,
+// puis un panneau confirme ce qui est arrivé, où, et comment (rien ne change pour les visiteurs).
 export function Rapatriement({ at, go }) {
   const { manque, pret } = useRapatriement(at);
+  const { sfx } = useApp();
   const [liste, setListe] = useState(null); // les créations ramenées, figées au départ
-  const [fait, setFait] = useState({});
+  const [phase, setPhase] = useState("pret"); // pret → cours → fini
+  const [fait, setFait] = useState({}); // id → "ok" | "relie" | "erreur"
   const [msEtat, setMsEtat] = useState({}); // la conversion en manuscrit, œuvre par œuvre
-  const lance = useRef(false);
-  useEffect(() => {
-    if (!pret || lance.current) return; lance.current = true;
-    const L = manque.slice(); setListe(L);
-    (async () => {
-      for (const c of L) {
-        const u = at.universes.find((x) => (x.name || "").trim().toLowerCase() === (c.univers || "").trim().toLowerCase());
-        // une œuvre du même nom, déjà dans l'Atelier mais pas reliée : on la relie au lieu d'en faire une seconde
-        const meme = at.items.find((i) => isOeuvre(i) && !i.fields?.creation_id && (i.title || "").trim().toLowerCase() === (c.title || "").trim().toLowerCase());
-        try { if (meme) await at.saveItem({ ...meme, image: meme.image || posterUrl(c.id, c.updated_at), fields: { ...meme.fields, creation_id: c.id } }); else await oeuvreFromCreation(at, c, u?.id || null, true); } catch (_) { /* elle restera à ramener */ }
-        // une œuvre écrite : ses chapitres deviennent son manuscrit, déjà reliés à ce qui est en ligne
-        if (estTexte(c) && (c.chapters_count || (c.chapters || []).length) && !manuscritDe(at.allItems || at.items, c.id)) {
-          setMsEtat((m) => ({ ...m, [c.id]: "…" }));
-          try { await manuscritDepuisStation(at, c, u?.id || null); setMsEtat((m) => ({ ...m, [c.id]: "ok" })); } catch (_) { setMsEtat((m) => ({ ...m, [c.id]: "plus tard" })); /* on pourra le faire depuis sa page */ }
-        }
-        setFait((f) => ({ ...f, [c.id]: true }));
-        await new Promise((r) => setTimeout(r, 260));
+  const [cur, setCur] = useState(null);
+  useEffect(() => { if (pret && !liste) setListe(manque.slice()); }, [pret]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lancer = async () => {
+    if (phase !== "pret" || !liste?.length) return;
+    try { sfx?.("select"); } catch (_) { /* rien */ }
+    setPhase("cours");
+    for (const c of liste) {
+      setCur(c.id);
+      const u = at.universes.find((x) => (x.name || "").trim().toLowerCase() === (c.univers || "").trim().toLowerCase());
+      // une œuvre du même nom, déjà dans l'Atelier mais pas reliée : on la relie au lieu d'en faire une seconde
+      const meme = at.items.find((i) => isOeuvre(i) && !i.fields?.creation_id && (i.title || "").trim().toLowerCase() === (c.title || "").trim().toLowerCase());
+      let r = "ok";
+      try { if (meme) { await at.saveItem({ ...meme, image: meme.image || posterUrl(c.id, c.updated_at), fields: { ...meme.fields, creation_id: c.id } }); r = "relie"; } else await oeuvreFromCreation(at, c, u?.id || null, true); } catch (_) { r = "erreur"; }
+      // une œuvre écrite : ses chapitres deviennent son manuscrit, déjà reliés à ce qui est en ligne
+      if (r !== "erreur" && estTexte(c) && (c.chapters_count || (c.chapters || []).length) && !manuscritDe(at.allItems || at.items, c.id)) {
+        setMsEtat((m) => ({ ...m, [c.id]: "…" }));
+        try { await manuscritDepuisStation(at, c, u?.id || null); setMsEtat((m) => ({ ...m, [c.id]: "ok" })); } catch (_) { setMsEtat((m) => ({ ...m, [c.id]: "plus tard" })); }
       }
-      try { localStorage.setItem(RAP_KEY, "1"); } catch (_) { /* rien */ }
-    })();
-  }, [pret]); // eslint-disable-line react-hooks/exhaustive-deps
-  const fini = liste && liste.every((c) => fait[c.id]);
+      setFait((f) => ({ ...f, [c.id]: r }));
+      try { sfx?.("hover"); } catch (_) { /* rien */ }
+      await new Promise((res) => setTimeout(res, 380));
+    }
+    setCur(null);
+    try { localStorage.setItem(RAP_KEY, "1"); } catch (_) { /* rien */ }
+    setTimeout(() => { setPhase("fini"); try { sfx?.("select"); } catch (_) { /* rien */ } }, 450);
+  };
+  const nb = liste?.length || 0; const nf = Object.keys(fait).length;
+  const ok = liste?.filter((c) => fait[c.id] && fait[c.id] !== "erreur") || [];
+  const err = liste?.filter((c) => fait[c.id] === "erreur") || [];
+  const mss = liste?.filter((c) => msEtat[c.id] === "ok") || [];
+  const chOf = (c) => c.chapters_count || (c.chapters || []).length;
   return (
     <section className="at-view ow" data-testid="atelier-rapatriement">
-      <div className="ow-rap">
+      <div className={"ow-rap ph-" + phase}>
         <p className="at-eyebrow mono">// RAPATRIEMENT</p>
-        <h1>On ramène tes créations dans l'Atelier</h1>
-        <p className="ow-dit">Tout ce que tu avais fait dans la Station arrive ici : les épisodes, les liens, et tes chapitres deviennent des manuscrits. Tes visiteurs ne voient aucune différence, les adresses ne changent pas. Désormais, tu crées ici, et tu publies sur ta Station.</p>
-        {!liste ? <p className="ow-dit">Je regarde ce qu'il y a sur ta Station…</p> : liste.length === 0 ? <p className="ow-dit">Tout est déjà dans l'Atelier.</p> : (
+        <h1>{phase === "fini" ? "C'est fait." : "On ramène tes créations dans l'Atelier"}</h1>
+        {phase !== "fini" && <p className="ow-dit">Tout ce que tu as fait sur ta Station arrive ici : les épisodes, les liens, et tes chapitres deviennent des manuscrits. Tes visiteurs ne voient aucune différence, les adresses ne changent pas.</p>}
+        {!liste ? <p className="ow-dit">Je regarde ce qu'il y a sur ta Station…</p> : nb === 0 ? <p className="ow-dit">Tout est déjà dans l'Atelier.</p> : phase !== "fini" && <>
+          {/* la jauge : combien sont arrivées */}
+          <div className="ow-jauge" aria-live="polite"><span className="mono">{phase === "pret" ? `${nb} CRÉATION${nb > 1 ? "S" : ""} À RAMENER` : `${nf} / ${nb} DANS L'ATELIER`}</span><i style={{ "--p": nb ? nf / nb : 0 }} /></div>
           <ol className="ow-rl">
-            {liste.map((c) => (
-              <li key={c.id} className={fait[c.id] ? "fait" : ""}>
+            {liste.map((c, k) => (
+              <li key={c.id} className={(fait[c.id] ? "fait " + fait[c.id] : "") + (cur === c.id ? " cur" : "")} style={{ "--k": k }}>
                 <i style={{ backgroundImage: `url(${posterUrl(c.id, c.updated_at, 200)})` }} />
-                <b>{c.title}</b><em className="mono">{fait[c.id] ? "✓ ICI" : msEtat[c.id] === "…" ? "MANUSCRIT…" : "…"}</em>
-                <small>{[typeOf(c).l, unitWord(c, unitsOf(c).length), msEtat[c.id] === "…" ? "ses chapitres deviennent un manuscrit" : msEtat[c.id] === "ok" ? "dans le Manuscrit" : msEtat[c.id] === "plus tard" ? "le Manuscrit : depuis sa page" : ""].filter(Boolean).join(" · ")}</small>
+                <b>{c.title}</b><em className="mono">{fait[c.id] === "erreur" ? "À REFAIRE" : fait[c.id] ? "✓ ICI" : cur === c.id ? (msEtat[c.id] === "…" ? "MANUSCRIT…" : "EN ROUTE…") : phase === "pret" ? "" : "EN ATTENTE"}</em>
+                <small>{[typeOf(c).l, unitWord(c, unitsOf(c).length), msEtat[c.id] === "…" ? "ses chapitres deviennent un manuscrit" : msEtat[c.id] === "ok" ? "devenue un manuscrit" : ""].filter(Boolean).join(" · ")}</small>
                 <span className="ln" />
               </li>
             ))}
           </ol>
-        )}
-        {(fini || (liste && !liste.length)) && <button className="ow-go" onClick={() => go({ name: "creations", rap: true })} data-testid="rapatriement-ok">Voir mes créations ›</button>}
+          {phase === "pret" && <button className="ow-go ow-go-big" onClick={lancer} data-testid="rapatriement-go">Tout ramener dans l'Atelier ›</button>}
+        </>}
+        {/* le panneau de confirmation : quoi, où, comment */}
+        {phase === "fini" && <div className="ow-bilan" data-testid="rapatriement-bilan">
+          <div className="ow-bilan-n"><b>{ok.length}</b><span>création{ok.length > 1 ? "s" : ""} ramenée{ok.length > 1 ? "s" : ""} dans l'Atelier</span></div>
+          <dl>
+            <div><dt className="mono">// OÙ</dt><dd>Atelier › <b>Créations</b>. Chacune a sa page : le contenu, la sortie, l'objet, la vitrine.{mss.length > 0 && <> Les textes sont aussi dans <b>Manuscrit</b>.</>}</dd></div>
+            <div><dt className="mono">// COMMENT</dt><dd>{ok.filter((c) => fait[c.id] === "relie").length > 0 ? `${ok.filter((c) => fait[c.id] === "relie").length} reliée${ok.filter((c) => fait[c.id] === "relie").length > 1 ? "s" : ""} à une œuvre qui existait déjà (même nom), les autres créées. ` : "Une œuvre créée pour chacune. "}{mss.length > 0 ? `${mss.length} texte${mss.length > 1 ? "s" : ""} devenu${mss.length > 1 ? "s" : ""} manuscrit${mss.length > 1 ? "s" : ""} (${mss.reduce((t, c) => t + chOf(c), 0)} chapitres, mise en forme, images et musiques gardées, toujours reliés à ce qui est en ligne).` : ""}</dd></div>
+            <div><dt className="mono">// TES VISITEURS</dt><dd>Rien n'a changé pour eux : mêmes adresses, mêmes chapitres, même vitrine.</dd></div>
+          </dl>
+          <ol className="ow-bilan-l">{liste.map((c) => <li key={c.id} className={fait[c.id] === "erreur" ? "err" : ""}><i style={{ backgroundImage: `url(${posterUrl(c.id, c.updated_at, 120)})` }} /><b>{c.title}</b><small className="mono">{fait[c.id] === "erreur" ? "À REFAIRE · réessaie plus tard" : msEtat[c.id] === "ok" ? "CRÉATIONS · MANUSCRIT" : "CRÉATIONS"}</small></li>)}</ol>
+          {err.length > 0 && <p className="ow-dit">{err.length} n'{err.length > 1 ? "ont" : "a"} pas pu venir : le bandeau des Créations te proposera de les ramener.</p>}
+          <button className="ow-go ow-go-big" onClick={() => go({ name: "creations", rap: true })} data-testid="rapatriement-ok">Voir mes créations ›</button>
+        </div>}
+        {liste && nb === 0 && <button className="ow-go" onClick={() => go({ name: "creations" })} data-testid="rapatriement-ok">Voir mes créations ›</button>}
       </div>
     </section>
   );
 }
 
-// ---------------------------------------------------------------- mes créations : « Nouvelle création » en haut
 export function CreationsHome({ at, go, rap, ouvre, sec }) {
   const { creations, manque, pret } = useRapatriement(at);
   const [ouvrir, editeur] = useOuvrirOeuvre(at, go);

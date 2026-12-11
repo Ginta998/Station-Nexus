@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { IoArrowBack, IoHome, IoPlay, IoPause, IoClose, IoCart, IoCreateOutline, IoTrashOutline, IoMusicalNotes, IoOpenOutline, IoBookOutline, IoLogoYoutube, IoHeart, IoHeartOutline, IoFilmOutline, IoLockClosed, IoDownloadOutline, IoSparklesOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import useVideoLink from "@/lib/useVideoLink";
-import { getCreation, deleteCreation, listCategories, listCreations, posterUrl, bgUrl, videoUrl, startCheckout, getMembershipPlan, assetDownloadUrl, getSettings, hit } from "@/lib/api";
+import { getCreation, getCreationFull, updateCreation, deleteCreation, listCategories, listCreations, posterUrl, bgUrl, videoUrl, startCheckout, getMembershipPlan, assetDownloadUrl, getSettings, hit } from "@/lib/api";
 import { markSeen } from "@/lib/shelf";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -333,7 +333,8 @@ export default function Detail() {
         next={nextWork} nextCover={nextWork ? (nextWork.has_poster ? posterUrl(nextWork.id, nextWork.updated_at, 360) : null) : null}
         onNext={(n) => { setWorkRead(null); stopAmbient(); nav(`/oeuvre/${n.id}`); }}
         onComment={() => { if (!nexus) { goToComments(); return; } setWorkRead(null); setToComments((n) => n + 1); }}
-        onEditUnit={isAdmin ? (i) => setQuickEdit({ key: workRead.unitKey || "chapters", i }) : undefined} noPdf={!isAdmin} />}
+        onEditUnit={isAdmin ? (i) => setQuickEdit({ key: workRead.unitKey || "chapters", i }) : undefined} noPdf={!isAdmin}
+        onFix={isAdmin && (workRead.unitKey || "chapters") === "chapters" ? async (edits) => { try { const { corrigerDansLeLivre } = await import("@/lib/refleterManuscrit"); const r = await corrigerDansLeLivre(item.id, "chapters", edits, { getCreationFull, updateCreation }); if (r.faits) toast.success(`${r.faits} correction${r.faits > 1 ? "s" : ""} enregistrée${r.faits > 1 ? "s" : ""}${r.suit ? ", et le Manuscrit suit" : ""}`); if (r.miss) toast.warning(`${r.miss} passage${r.miss > 1 ? "s" : ""} non retrouvé${r.miss > 1 ? "s" : ""} : « Réécrire le chapitre » pour ${r.miss > 1 ? "ceux-là" : "celui-là"}.`); refetch(); return r.faits > 0 || !r.miss; } catch (_) { toast.error("La correction n'a pas pu être enregistrée"); return false; } } : undefined} />}
       {tape && <TapePlayer entry={tape} onClose={() => setTape(null)} />}
       {quickEdit && <ChapterQuickEdit creationId={item.id} unitKey={quickEdit.key} index={quickEdit.i} onClose={() => setQuickEdit(null)} onSaved={() => refetch()} />}
       {gateOpen && <LaunchGate onClose={() => setGateOpen(false)} />}

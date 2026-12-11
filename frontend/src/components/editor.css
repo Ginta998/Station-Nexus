@@ -563,3 +563,10 @@ html.eco .rl-only *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.rl-only,.rl-only *{animation:none!important;transition:none!important}}
 /* la question « garder les changements ? » passe au-dessus du dock, aux coins coupés */
 .rl-dock-on .rl-ask{position:fixed;z-index:25;border:0;box-shadow:inset 0 0 0 1px var(--rl-hair2),inset 0 3px 0 var(--rl-acc);bottom:calc(84px + env(safe-area-inset-bottom));border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);animation:rlMenu .2s cubic-bezier(.2,.8,.2,1) both}
+.rl-objet-livre{display:flex;flex-direction:column;gap:14px;max-width:560px}
+.rl-wide{width:100%;justify-content:center;min-height:48px}
+/* les écrans de l'œuvre, comme le Nexus Shop (jamais selon le thème de la Station) */
+.rl.rl-only{--rl-bg:#f1ebe0;--rl-ink:#0e0e0e;--rl-acc:var(--brand-of,#e2453a);font-family:"Lexend",system-ui,sans-serif}
+.rl.rl-only.rl-dark{--rl-bg:#0a0a0a;--rl-panel:#0a0a0a;--rl-ink:#f1ebe0;--rl-mute:rgba(241,235,224,.6);--rl-card:rgba(241,235,224,.06);--rl-card2:rgba(241,235,224,.1)}
+.rl-only .rl-brand b,.rl-only .rl-sec-h h2,.rl-only .rl-sub b{font-family:"Michroma","Lexend",sans-serif!important;text-transform:uppercase!important;letter-spacing:.04em!important;font-weight:400}
+.rl-only .rl-brand b{font-size:13px}

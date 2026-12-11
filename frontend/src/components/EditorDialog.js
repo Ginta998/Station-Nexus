@@ -227,7 +227,7 @@ function longPress(fn) {
 }
 
 // only : un seul écran de la page de l'œuvre (Le contenu, La sortie, L'objet, La vitrine, La carte, Le journal) ; titre : son nom
-export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller, dock = false }) {
+export default function EditorDialog({ open, onClose, initial, categories = [], onSaved, onPeek, cover: coverHint, section, only, titre, ancre, histoire, aller, dock = false, objetLivre = null }) {
   const myThemes = useWorldThemes();
   const [typeOpen, setTypeOpen] = useState(false);
   const [menu, setMenu] = useState(false); // le « … » du haut
@@ -751,6 +751,13 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
     ),
     // Objet et reliure : la page complète (format, reliure, étui, couleurs, titre), l'aperçu en grand à côté
     objet: (() => {
+      // une œuvre écrite : son objet (reliure, couverture, papier, codex) a un seul maître, le Manuscrit ; on l'ouvre d'ici, sans détour
+      if (objetLivre) return (
+        <div className="rl-objet-livre" data-testid="editor-objet-livre">
+          <p className="rl-sub"><b>L'objet de ce livre</b><span>Sa reliure, sa couverture, son papier ou ses pages de verre (codex). Ils voyagent avec le texte : ce que tu choisis ici, tes lecteurs le tiennent.</span></p>
+          <button type="button" className="rl-btn go rl-wide" onClick={objetLivre} data-testid="editor-objet-livre-go">Habiller le livre</button>
+        </div>
+      );
       const jb = { id: "jaq-" + (form.id || "nouveau"), title: form.title || "Sans titre", sub: form.tagline || "", format: fmtOfCreation({ ...form, jaquette: { ...(form.jaquette || {}), format: "" } }, catLabel), roomLabel: catLabel || "Station", cote: "SN-000", house: "STATION NEXUS", emblem: form.kanji };
       const sp = { ...(form.jaquette || {}) };
       const setSp = (fn) => { const n = typeof fn === "function" ? fn(sp) : fn; const { inkSet, ...v } = n; set("jaquette", v); if (v.format) set("object_format", v.format); };

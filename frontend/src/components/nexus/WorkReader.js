@@ -136,7 +136,7 @@ export default function WorkReader(props) {
   if (!props.entry && aPlanches(props.item)) return <PlancheReader {...props} />;
   return <WorkReaderLivre {...props} />;
 }
-function WorkReaderLivre({ item, entry, unitKey = "chapters", catLabel, format = "livre", look, cover, startUnit = null, resume = false, locked, onClose, next, nextCover, onNext, onComment, onEditUnit, noPdf = true }) {
+function WorkReaderLivre({ item, entry, unitKey = "chapters", catLabel, format = "livre", look, cover, startUnit = null, resume = false, locked, onClose, next, nextCover, onNext, onComment, onEditUnit, onFix, noPdf = true }) {
   const [ended, setEnded] = useState(false); // fin de l'œuvre : écran de fin et œuvre suivante
   const { playReadingUrl, toggleReadingUrl, pauseReading, resumeReading, endReading, isPlaying, playingId, getReadingAudio, musicVolume, setMusicVolume } = useApp();
   const built = useMemo(() => (entry ? { book: bookOfEntry(entry), map: [0] } : bookOfCreation(item, { unitKey, catLabel, format, locked, look })), [item, entry, unitKey, catLabel, format, look]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -233,6 +233,7 @@ function WorkReaderLivre({ item, entry, unitKey = "chapters", catLabel, format =
     {curUnit && <PassageLayer item={item} unit={curUnit} unitIndex={map[ci]} unitLabel={`${unitKey === "episodes" ? "Épisode" : "Chapitre"} ${map[ci] + 1}`} />}
     <Reader book={book} cover={cover || (entry?.cover ? mediaUrl(entry.cover) : null)} onClose={onClose} backLabel={entry ? "Retour" : "Retour au monde"} path={where}
       startCh={startCh} keepSaved={resume} onProgress={onProgress} workMusic={music} noPdf={noPdf}
+      onFix={onFix ? (edits) => onFix(edits.map((e) => ({ ...e, unit: entry ? 0 : map[e.ch] ?? null }))) : undefined}
       onEditChapter={onEditUnit ? (entry ? () => onEditUnit(0) : (c) => onEditUnit(map[c] ?? map[0] ?? 0)) : undefined}
       radio={radio}
       musicBar={player && !barMin ? <MusicBar m={player} onMin={() => setBarMin(true)} /> : null}

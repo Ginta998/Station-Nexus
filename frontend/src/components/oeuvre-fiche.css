@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Michroma&family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
 /* La page d'une œuvre, faite comme le Manuscrit. Préfixe of-. Pas de cadres : des aplats, de la lumière, l'affiche, le grain Nexus.
    Elle suit la Station : sombre par défaut, claire (of-clair) sur une Station claire. */
 .of{--of-bg:#0e0e11;--of-ink:#f1ebe0;--of-mute:rgba(241,235,224,.6);--of-card:rgba(241,235,224,.05);--of-card2:rgba(241,235,224,.09);--of-hair:rgba(241,235,224,.09);--of-paper:#f3ecdd;
@@ -204,3 +205,86 @@ html.eco .of *,html.eco .of{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.of,.of *{animation:none!important;transition:none!important}}
 .of-etat span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
 .of-imm{font:600 9px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--of-mute)}
+
+/* ---- Les objets des tuiles, en DA Nexus ---- */
+/* le contenu : un vrai sommaire (les titres, allumés quand ils sont en ligne) sur une tablette coupée */
+.v-som{padding:14px 14px 0}
+.of-som{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;max-width:240px;height:100%;padding:10px 12px;background:#141417;color:#f3e9d6;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:inset 0 0 0 1px rgba(243,233,214,.08)}
+.of-clair .of-som{background:#2b2b2b}
+.of-som small{display:flex;justify-content:space-between;margin-bottom:4px;font:700 8.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--of-acc)}
+.of-som small em{font-style:normal;color:#f3e9d6}
+.of-som .r{display:grid;grid-template-columns:18px minmax(0,1fr) 6px;gap:6px;align-items:center;font-size:10.5px;line-height:1.5;opacity:.55}
+.of-som .r b{font:700 9px "JetBrains Mono",monospace;color:rgba(243,233,214,.6)}
+.of-som .r i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of-som .r u{width:6px;height:6px;border-radius:50%;background:rgba(243,233,214,.25)}
+.of-som .r.on{opacity:1}.of-som .r.on u{background:#2f9e63;box-shadow:0 0 6px #2f9e63}
+.of-som .r.plus{display:block;font:700 9px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(243,233,214,.5)}
+.of-som .r.vide{display:block;opacity:.7;font-style:italic}
+/* la sortie : un panneau de statut (le mot, le signal, le prix ou la date) */
+.v-statut{padding:14px}
+.of-statut{display:flex;flex-direction:column;gap:4px;width:100%;max-width:240px;padding:10px 12px;background:#141417;color:#f3e9d6;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);--st:#2f9e63}
+.of-clair .of-statut{background:#2b2b2b}
+.of-statut.off{--st:#8a8178}.of-statut.bientot{--st:var(--of-acc)}
+.of-statut small{font:700 8.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(243,233,214,.55)}
+.of-statut b{font:700 clamp(20px,4.6vw,30px)/1 var(--of-disp);text-transform:uppercase;letter-spacing:.02em;color:var(--st);text-shadow:0 0 18px color-mix(in srgb,var(--st) 45%,transparent)}
+.of-statut .sig{display:flex;align-items:flex-end;gap:3px;height:16px}
+.of-statut .sig i{flex:1;background:rgba(243,233,214,.14)}
+.of-statut .sig i:nth-child(1){height:20%}.of-statut .sig i:nth-child(2){height:30%}.of-statut .sig i:nth-child(3){height:40%}.of-statut .sig i:nth-child(4){height:52%}.of-statut .sig i:nth-child(5){height:64%}.of-statut .sig i:nth-child(6){height:76%}.of-statut .sig i:nth-child(7){height:88%}.of-statut .sig i:nth-child(8){height:100%}
+.of-statut.on .sig i{background:var(--st)}
+.of-statut.bientot .sig i:nth-child(-n+4){background:var(--st)}
+.of-statut em{font:700 11px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.06em}
+/* Publier / Dépublier : un grand interrupteur, pleine largeur, qui dit ce qu'il fera */
+.of-pub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;max-width:520px;margin:0 0 12px;padding:14px 16px;border:0;background:var(--of-card2);color:var(--of-ink);font:inherit;text-align:left;cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:inset 3px 0 0 #8a8178;transition:background .2s,box-shadow .2s,transform .12s}
+.of-pub.on{background:color-mix(in srgb,#2f9e63 14%,transparent);box-shadow:inset 3px 0 0 #2f9e63}
+.of-pub:active{transform:scale(.98)}
+.of-pub:disabled{opacity:.6}
+.of-pub .sw{position:relative;width:58px;height:32px;background:rgba(127,127,127,.3);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.of-pub .sw i{position:absolute;top:4px;left:4px;width:24px;height:24px;background:#f3e9d6;transition:transform .25s cubic-bezier(.16,1,.3,1);clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+.of-pub.on .sw{background:#2f9e63}.of-pub.on .sw i{transform:translateX(26px)}
+.of-pub .tx b{display:block;font:700 17px/1.1 var(--of-disp);text-transform:var(--display-transform,none)}
+.of-pub .tx small{display:block;margin-top:3px;font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--of-mute)}
+.of-pub .act{padding:9px 12px;background:var(--of-ink);color:var(--of-bg);font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.of-pub.on .act{background:transparent;color:var(--of-ink);box-shadow:inset 0 0 0 1px var(--of-hair)}
+@media (max-width:420px){.of-pub{gap:10px;padding:12px}.of-pub .act{padding:8px 9px;font-size:9.5px}}
+
+/* ======================================================================
+   Comme le Nexus Shop, et jamais selon le thème de la Station : noir #0a0a0a, crème #f1ebe0, rouge #e2453a,
+   panneaux en métal brossé aux coins coupés, Michroma pour les titres, Lexend pour le texte, JetBrains Mono pour les données.
+   ====================================================================== */
+.of{--of-bg:#0a0a0a;--of-ink:#f1ebe0;--of-mute:rgba(241,235,224,.6);--of-card:linear-gradient(180deg,#2a2c30,#1d1f22);--of-card2:rgba(241,235,224,.08);--of-hair:rgba(255,255,255,.09);--of-paper:#f1ebe0;
+  --of-disp:"Michroma","Lexend",sans-serif;font-family:"Lexend","Manrope",system-ui,sans-serif}
+.of.of-clair{--of-bg:#f1ebe0;--of-ink:#0e0e0e;--of-mute:rgba(14,14,14,.6);--of-card:linear-gradient(180deg,#fbf7ef,#e9e2d4);--of-card2:rgba(14,14,14,.07);--of-hair:rgba(14,14,14,.12);--of-paper:#fffaf2}
+.of::before{background:radial-gradient(60% 40% at 0% 0%,color-mix(in srgb,var(--of-acc) 14%,transparent),transparent 70%),linear-gradient(var(--of-hair) 1px,transparent 1px) 0 0/100% 40px,linear-gradient(90deg,var(--of-hair) 1px,transparent 1px) 0 0/40px 100%}
+.of-top b,.of-id h1,.of-t>b,.of-jr b,.of-chl b,.of-q b,.of-pub .tx b,.of-statut b{font-family:var(--of-disp);text-transform:uppercase;letter-spacing:.04em}
+.of-id h1{font-size:clamp(22px,5.4vw,44px);line-height:1.08;font-weight:400}
+.of-t>b{font-size:15px}.of-jr b,.of-chl b{font-size:14px}.of-top b{font-size:13px}.of-pub .tx b{font-size:14px}.of-statut b{font-size:clamp(16px,3.8vw,22px)}
+/* les panneaux : métal brossé, liseré clair en haut, coins coupés comme au Shop (haut droit, bas gauche) */
+.of-t,.of-rei,.of-jr,.of-pub,.of-data span{background:var(--of-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06)}
+.of-clair .of-t,.of-clair .of-rei,.of-clair .of-jr,.of-clair .of-pub,.of-clair .of-data span{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(14,14,14,.08)}
+.of-t,.of-rei,.of-jr{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.of-vis{background:rgba(0,0,0,.18)}
+.of-clair .of-vis{background:rgba(14,14,14,.05)}
+.of-pub{background:var(--of-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 4px 0 0 #8a8178}
+.of-pub.on{background:linear-gradient(180deg,#1e3a2a,#15261c);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 4px 0 0 #2f9e63}
+.of-clair .of-pub.on{background:linear-gradient(180deg,#dff0e5,#cbe5d4)}
+.of-rei-h{background:rgba(0,0,0,.25)}
+.of-som,.of-statut{background:#0a0a0a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+/* l'objet, dessiné ici : un livre relié, un codex de verre, une cassette, un vinyle */
+.v-obj{perspective:700px}
+.ob{position:relative;display:block}
+.ob-livre{width:86px;height:118px;transform:rotateY(-24deg) rotateX(4deg);transform-style:preserve-3d;filter:drop-shadow(0 18px 16px rgba(0,0,0,.5))}
+.ob-livre .cv{position:absolute;inset:0;background:var(--im) center/cover,var(--rc,#2f4a3a);border-radius:2px 5px 5px 2px;box-shadow:inset 6px 0 0 rgba(0,0,0,.35),inset 7px 0 0 rgba(255,255,255,.12)}
+.ob-livre.relie .cv{background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 40%),var(--rc,#2f4a3a)}
+.ob-livre.relie .cv::after{content:"";position:absolute;inset:12px 10px 12px 16px;border:1.5px solid color-mix(in srgb,var(--ri,#e9dcc0) 80%,transparent)}
+.ob-livre.relie .cv b{position:absolute;left:18px;right:12px;top:42%;font:400 7px/1.2 "Michroma",sans-serif;text-align:center;letter-spacing:.06em;color:var(--ri,#e9dcc0);text-transform:uppercase}
+.ob-livre .tr{position:absolute;top:2px;bottom:2px;right:-10px;width:10px;background:repeating-linear-gradient(180deg,#f3ecdd 0 1px,#d9cfbd 1px 2px);transform:rotateY(90deg);transform-origin:left}
+.ob-codex{width:84px;height:116px;transform:rotateY(-20deg);filter:drop-shadow(0 18px 18px rgba(0,0,0,.55))}
+.ob-codex .cv{position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.25),rgba(255,255,255,.04) 45%,rgba(255,255,255,.12)),var(--im) center/cover #1a1d22;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(160,220,255,.5),0 0 22px -6px rgba(127,209,255,.6)}
+.ob-codex .cv::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(255,255,255,.06) 6px 7px);border-radius:4px}
+.ob-vhs{width:72px;height:118px;background:#111;border-radius:3px;padding:6px;transform:rotate(-4deg);filter:drop-shadow(0 16px 16px rgba(0,0,0,.5))}
+.ob-vhs .cv{position:absolute;inset:6px;background:var(--im) center/cover #333}
+.ob-vhs .cv::after{content:"";position:absolute;left:10%;right:10%;top:44%;height:18%;background:#0a0a0a;border-radius:2px;box-shadow:inset 0 0 0 2px #222}
+.ob-vinyle{width:120px;height:96px}
+.ob-vinyle .cv{position:absolute;left:0;top:0;width:96px;height:96px;background:var(--im) center/cover #222;z-index:1;box-shadow:0 14px 22px rgba(0,0,0,.5)}
+.ob-vinyle .dq{position:absolute;right:0;top:4px;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,#ddd 0 4%,var(--of-acc) 5% 18%,#111 19%,#1d1d1d 60%,#111 61%)}
+html.eco .ob,html.eco .ob *{filter:none!important}
