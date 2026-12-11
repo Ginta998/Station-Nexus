@@ -125,7 +125,7 @@ export function useAtelierMenu(at) {
 }
 
 // La page affichée, ramenée à sa page du menu (une œuvre ou un univers ouverts sont dans le Nexus Drive)
-export const pageOf = (name) => (name === "universe" ? "universes" : name === "oeuvre" || name === "nouvelle" || name === "rapatriement" ? "creations" : name);
+export const pageOf = (name) => (name === "universe" ? "universes" : name === "oeuvre" || name === "nouvelle" || name === "rapatriement" || name === "controle" ? "creations" : name);
 export const entryOf = (menu, name) => menu.entries.find((e) => e.pages.includes(pageOf(name)));
 export const entryLabel = (e) => e.label || (e.pages.length === 1 ? pageLabel(e.pages[0]) : pageLabel(e.pages[0]));
 export const entrySub = (e) => e.sub || (e.pages.length === 1 ? PAGES[e.pages[0]]?.sub : e.pages.map(tabLabel).join(" · ").toUpperCase());

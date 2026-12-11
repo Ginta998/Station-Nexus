@@ -211,7 +211,21 @@ def rapatriement(c):
     assert pg.locator("[data-testid=fiche-nature]").count() == 1, "« Répondre » n'ouvre pas la question"
 
 
-PARCOURS = [modifier_livre, fiche_oeuvre, sortie, reecrire, feuilleton, feuilleton_commentaires, serie_video, serie_sans_lien, editeur_type, rapatriement]
+def controle(c):
+    """Contrôle de la Station : chaque création passe sous le scanner ; le bilan propose « Aller voir »."""
+    pg = c.rapatrier(); pg.click("[data-testid=rapatriement-ok]"); pg.wait_for_timeout(1500)
+    pg.evaluate("document.querySelectorAll('button').forEach(b=>{if(/Plus tard/.test(b.textContent))b.click()})")
+    pg.click("[data-testid=creations-controle]"); pg.wait_for_timeout(1000)
+    pg.click("[data-testid=controle-go]"); pg.wait_for_selector("[data-testid=controle-bilan], .ow-rap.ph-fini", timeout=120000); pg.wait_for_timeout(800)
+    c.capture("controle")
+    n = pg.locator("[data-testid^=controle-cr]").count()
+    assert n >= 5, f"trop peu de créations contrôlées : {n}"
+    assert pg.locator("[data-testid=controle-bilan]").count() == 1, "pas de bilan « à regarder » (l'aperçu en a forcément)"
+    pg.locator("[data-testid^=controle-aller-cr2-]").first.click(); pg.wait_for_timeout(4000)
+    assert pg.locator("[data-testid=fiche-nature]").count() == 1, "« Aller voir » n'ouvre pas la bonne page"
+
+
+PARCOURS = [modifier_livre, fiche_oeuvre, sortie, reecrire, feuilleton, feuilleton_commentaires, serie_video, serie_sans_lien, editeur_type, rapatriement, controle]
 
 if __name__ == "__main__":
     noms = [a for a in sys.argv[1:] if not a.isdigit()]; tailles = [int(a) for a in sys.argv[1:] if a.isdigit()] or [390, 1280]

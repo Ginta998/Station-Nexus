@@ -40,6 +40,7 @@ import BunnyPanel from "@/components/atelier/BunnyPanel";
 import FocusView from "@/components/atelier/FocusView";
 import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/components/atelier/Radio";
 import { CreationsHome, Rapatriement, NouvelleCreation } from "@/components/atelier/Creations";
+import { ControleStation } from "@/components/atelier/Controle";
 import OeuvreForm from "@/components/atelier/OeuvreForm";
 // la page Vision est sortie de l'Atelier : elle vit dans la tour de contrôle, avec les documents du projet
 function VisionDemenage() {
@@ -265,6 +266,7 @@ export default function AtelierApp({ onLeave }) {
           {vn === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
           {(vn === "oeuvre" || vn === "creations") && <CreationsHome {...ctx} rap={view.rap} fiche={view.fiche || ""} ouvre={view.ouvre || (vn === "oeuvre" ? view.id : "")} sec={view.sec || ({ creer: "content", publier: "publish", forger: "objet", vitrine: "id" })[view.tab] || ""} />}
           {vn === "rapatriement" && <Rapatriement {...ctx} />}
+          {vn === "controle" && <ControleStation {...ctx} />}
           {vn === "nouvelle" && <NouvelleCreation {...ctx} />}
           {vn === "inbox" && (
             <section className="at-view">

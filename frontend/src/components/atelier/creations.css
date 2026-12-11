@@ -193,3 +193,12 @@ html.eco .ow-rap *{animation:none!important}
 .ow-nat-l i{width:34px;height:48px;background:center/cover #222}
 .ow-nat-l b{font-size:14px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ow-nat-l button{min-height:38px;padding:0 12px;border:0;background:var(--ow-acc);color:#fff;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+/* le Contrôle de la Station : vert en ordre, orange à regarder ; le scanner passe sur la ligne en cours */
+.ow-ctl li.fait.orange em{color:#e0a43a}
+.ow-ctl li.fait.orange .ln::after{background:#e0a43a}
+.ow-ctl li small{display:block;grid-column:2/-1}
+.ow-ctl li.cur{position:relative;overflow:hidden}
+.ow-ctl li.cur::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ow-acc) 28%,transparent),transparent);animation:owScan 1s linear infinite}
+@keyframes owScan{to{left:100%}}
+@media (prefers-reduced-motion:reduce){.ow-ctl li.cur::after{animation:none;display:none}}
+.ow-ctlb{box-shadow:inset 3px 0 0 var(--ow-acc)}
