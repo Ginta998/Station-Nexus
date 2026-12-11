@@ -805,6 +805,14 @@ button.ki-ptprev{display:block;padding:0;background:none;border:0;cursor:pointer
 .ki-aff.m-minimal .ki-bloc{gap:3.5cqw}
 .ki-aff.m-haut .ki-bloc{bottom:4.5%}
 .ki-aff.m-cadre .acc{color:#f4efe6;text-shadow:0 1px 6px rgba(0,0,0,.8);left:10%;right:10%;top:8%}
+#p11 .ki-solsvg .sol{stroke:none}
+#p11 :is(.ki-solseq,.ki-tagsp i,.ki-tetesp i,.ki-vigsp i,.ki-listep i,.ki-blocseq){border:0!important}
+#p11 .ki-solseq{background:rgba(241,235,224,.03)}
+#p11 .ki-tagsp i{background:rgba(255,181,71,.14)}
+#p11 .ki-listep i{background:rgba(241,235,224,.05);padding:3px 5px}
+#p11 .ki-listep .po{font-style:normal;font-weight:600;color:#f1ebe0;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#p11 .ki-listep .no{font-style:normal;flex-shrink:0;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+#p11 .ki-solsvg .pers text{font-size:7.5px}
 </style>
 
 <div class="ki-top"><button type="button" class="ki-b" id="ki-ret">‹ PROTOTYPES</button><span class="ki-t">P11 · KITANO<button type="button" id="ki-nom" aria-label="Réglages du film">Mes films</button></span></div>
@@ -1538,10 +1546,11 @@ function plans() {
 }
 // le plan au sol de toute la séquence : le décor, les personnages, et chaque caméra avec son numéro de plan
 function solSeq(s) {
-  const P = plansDe(s), base = P[0].top, vus = new Map();
-  P.forEach((p) => { const k = p.top.cam.map(Math.round).join(); if (!vus.has(k)) vus.set(k, { cam: p.top.cam, labs: [], ids: [] }); vus.get(k).labs.push(labPlan(p)); vus.get(k).ids.push(p.id); });
-  const cams = [...vus.values()].map((c) => { const [cx, cy, ca] = c.cam, r = (ca * Math.PI) / 180; return `<g class="cam" data-plan="${c.ids[0]}" transform="translate(${cx} ${cy})"><path class="cone" d="M0 0L${Math.cos(r - .4) * 34} ${Math.sin(r - .4) * 34}L${Math.cos(r + .4) * 34} ${Math.sin(r + .4) * 34}Z"/><g transform="rotate(${ca})"><rect x="-6" y="-4.5" width="10" height="9" rx="2"/><path d="M4 -2.5 L9 -5 L9 5 L4 2.5Z"/></g><text y="-9">${esc(c.labs.slice(0, 3).join(" "))}${c.labs.length > 3 ? "…" : ""}</text></g>`; }).join("");
-  return `<svg viewBox="0 0 160 104" class="ki-solsvg" aria-label="Plan au sol de la séquence"><defs><pattern id="ki-parq" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8H8M8 0V8" class="trame"/></pattern></defs><rect x="1" y="1" width="158" height="102" rx="3" class="sol"/><rect x="1" y="1" width="158" height="102" rx="3" fill="url(#ki-parq)"/><rect x="58" y="44" width="44" height="14" class="table"/>${base.p.map((q) => `<g class="pers" transform="translate(${q.x} ${q.y})"><circle r="7.5"/><text dy="3.2">${esc(q.n)}</text></g>`).join("")}${cams}</svg>`;
+  const P = plansDe(s), vus = new Map(), pers = new Map();
+  P.forEach((p) => { (p.top.p || []).forEach((q) => { if (!pers.has(q.n)) pers.set(q.n, q); }); const k = p.top.cam.map(Math.round).join(); if (!vus.has(k)) vus.set(k, { cam: p.top.cam, labs: [], ids: [] }); vus.get(k).labs.push(labPlan(p)); vus.get(k).ids.push(p.id); });
+  const cams = [...vus.values()].map((c) => { const [cx, cy, ca] = c.cam, r = (ca * Math.PI) / 180, lx = -Math.cos(r) * 15, ly = -Math.sin(r) * 15 + 2;
+    return `<g class="cam" data-plan="${c.ids[0]}" transform="translate(${cx} ${cy})"><path class="cone" d="M0 0L${Math.cos(r - .4) * 30} ${Math.sin(r - .4) * 30}L${Math.cos(r + .4) * 30} ${Math.sin(r + .4) * 30}Z"/><g transform="rotate(${ca})"><rect x="-6" y="-4.5" width="10" height="9" rx="2"/><path d="M4 -2.5 L9 -5 L9 5 L4 2.5Z"/></g><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${esc(c.labs.slice(0, 3).join(" "))}${c.labs.length > 3 ? "…" : ""}</text></g>`; }).join("");
+  return `<svg viewBox="-16 -14 192 132" class="ki-solsvg" aria-label="Plan au sol de la séquence"><defs><pattern id="ki-parq" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8H8M8 0V8" class="trame"/></pattern></defs><rect x="-16" y="-14" width="192" height="132" class="sol"/><rect x="-16" y="-14" width="192" height="132" fill="url(#ki-parq)"/><rect x="58" y="44" width="44" height="14" class="table"/>${cams}${[...pers.values()].map((q) => `<g class="pers" transform="translate(${q.x} ${q.y})"><circle r="7.5"/><text dy="3.2">${esc(q.n)}</text></g>`).join("")}</svg>`;
 }
 function nouveauPlan(sid) {
   const s = seqDe(sid), P = plansDe(s), prev = P[P.length - 1], noms = persosDe(s).slice(0, 4);
@@ -1944,7 +1953,7 @@ function apercuSec(k) {
   if (k === "seq") return `<span class="ki-cartesp">${(S.length ? S.slice(0, 3) : [null, null, null]).map((s0, i) => `<i style="transform:rotate(${[-6, 3, -2][i]}deg);left:${i * 14}px;top:${i * 14}px"><u>${s0 ? numSeq(s0) + ". " + esc(titreSeq(s0)) : ""}</u>${s0 ? esc(s0.resume || s0.beat || "") : ""}</i>`).join("")}</span>`;
   if (k === "structure") { const tot = Math.max(1, dureeFilm()); return `<span class="ki-frisep">${S.map((s0) => `<i style="flex:${Math.max(dureeSeq(s0) / tot, .04)}" class="${s0.beat ? "f" : ""}"></i>`).join("") || "<i></i>"}</span>`; }
   if (k === "casting") return `<span class="ki-tetesp">${(F.cast.length ? F.cast.slice(0, 3) : [{ role: "?" }, { role: "?" }]).map((c) => `<i ${c.photo ? `class="ph" style="background-image:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.85)),url(${I(c.photo)})"` : ""}><u>${esc((c.role || "?").slice(0, 10))}</u></i>`).join("")}</span>`;
-  if (k === "equipe") return `<span class="ki-listep">${(F.equipe.length ? F.equipe.slice(0, 4) : [{ poste: "Réalisation" }, { poste: "Image" }, { poste: "Son" }]).map((e) => `<i><b>${esc(e.poste)}</b>${esc(e.nom || "—")}</i>`).join("")}</span>`;
+  if (k === "equipe") return `<span class="ki-listep">${(F.equipe.length ? F.equipe.slice(0, 4) : [{ poste: "Réalisation" }, { poste: "Image" }, { poste: "Son" }]).map((e) => `<i><em class="po">${esc(e.poste)}</em><em class="no">${esc(e.nom || "—")}</em></i>`).join("")}</span>`;
   if (k === "decoupage") return `<span class="ki-vigsp">${(F.plans.length ? F.plans.slice(0, 4) : [{ lab: "1.1", cadre: "PL" }, { lab: "1.2", cadre: "PM" }, { lab: "1.3", cadre: "GP" }, { lab: "1.4", cadre: "PR" }]).map((p) => `<i>${p.img ? `<img src="${I(p.img)}" alt="">` : `<b>${p.cadre}</b>`}<u>${esc(p.lab || "")}</u></i>`).join("")}</span>`;
   if (k === "dep") return `<span class="ki-tagsp">${([...new Set(S.flatMap(alertes))].slice(0, 5).map((a) => `<i>${a}</i>`).join("") || "<i>INT.</i><i>JOUR</i>")}</span>`;
   if (k === "pdt") return `<span class="ki-calp">${Array.from({ length: 7 }, (_, i) => `<i class="${i < (F.jours.length || joursEstimes()) ? "on" : ""}">${i + 1}</i>`).join("")}</span>`;
