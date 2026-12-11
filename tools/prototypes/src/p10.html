@@ -226,6 +226,22 @@
 .em-zoomv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#000}
 .em-zoomc{flex:1;overflow:auto;display:flex;gap:0;touch-action:auto}.em-zoomc img{height:200%;max-height:none;width:auto}
 .em-lbas .em-lien{color:#8fbaff;font-size:13px}
+/* la BD cartonnée : chasse, carton, mors, gardes à motif, page de titre, quatrième */
+.em-lp.chasse{background:transparent!important}
+.em-lp.chasse .pgc{background:var(--acc)!important;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.lv-c>.page.chasse>.pgc{top:2.2%!important;bottom:2.2%!important;height:auto!important}
+.lv-c>.page.chasse.ch-d>.pgc{left:0!important;right:2.6%!important;width:auto!important}
+.lv-c>.page.chasse.ch-g>.pgc{left:2.6%!important;right:0!important;width:auto!important}
+.em-lp.garde.dure .pgc{box-shadow:inset 0 0 0 3px rgba(0,0,0,.18),inset 0 0 0 4px rgba(255,255,255,.15)}
+.em-gardepat{position:absolute;inset:0;background-size:22% auto;background-repeat:repeat;filter:grayscale(1) contrast(1.4)}
+.em-gardevoile{position:absolute;inset:0;opacity:.82}
+.couvp.rigide .pgc{border-radius:2px 4px 4px 2px}
+.em-mors{position:absolute;top:0;bottom:0;width:3px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.3));pointer-events:none}.em-mors.g{left:4.5%}.em-mors.d{right:4.5%;transform:scaleX(-1)}
+.em-jaqpli.d{left:auto;right:3%}
+.em-titre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12%;text-align:center;color:#222}
+.em-titre small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:#888}.em-titre b{font:400 clamp(16px,4.2vw,30px)/1.15 "Michroma",sans-serif}.em-titre em{font:600 14px "Lexend",sans-serif;font-style:normal;color:#c8323c}.em-titre span{font-size:14px}.em-titre i{position:absolute;bottom:8%;font:700 9px "JetBrains Mono",monospace;letter-spacing:.3em;font-style:normal;color:#999}
+.em-q4 p{margin:0;font-size:11.5px;line-height:1.45;max-height:40%;overflow:hidden}
+.em-tomes{display:flex;gap:4px;margin-top:6px}.em-tomes i{position:relative;width:16%;aspect-ratio:.72;background:center/cover;box-shadow:0 2px 5px rgba(0,0,0,.5)}.em-tomes u{position:absolute;right:2px;bottom:1px;font:700 9px "Lexend",sans-serif;text-decoration:none;color:#fff;text-shadow:0 1px 2px #000}
 /* l'arrivée : le livre tombe et se pose, comme dans le Carnet */
 .em-livrez.drop .lv-cadre{animation:emDrop .78s cubic-bezier(.3,.1,.3,1) both}
 @keyframes emDrop{0%{transform:translateY(-62vh) rotateZ(-11deg) scale(1.12);opacity:0}12%{opacity:1}66%{transform:translateY(0) rotateZ(1.6deg) scale(1)}78%{transform:translateY(-12px) rotateZ(-.6deg)}90%{transform:translateY(0) rotateZ(.2deg)}100%{transform:none}}
@@ -391,6 +407,8 @@ function reglages() {
     <p class="em-k">GRAMMAGE</p><div class="em-tailles">${[45, 55, 65, 80, 90, 115, 135, 150].map((x) => `<button type="button" class="em-chip ${P.g === x ? "on" : ""}" data-rg="${x}">${x} g</button>`).join("")}</div><p class="em-petit" style="margin-top:6px">${P.g < 70 ? "Papier fin : on devine la page d'après par transparence, comme dans un vrai manga." : P.g >= 115 ? "Papier épais : les pages tournent avec plus de tenue." : "Papier courant."}</p>
     <p class="em-k">COUVERTURE</p><div class="em-tailles">${Object.entries(COUVS).map(([k, l]) => `<button type="button" class="em-chip ${P.reliure === k ? "on" : ""}" data-rcouv="${k}">${l}</button>`).join("")}<button type="button" class="em-chip ${P.jaq ? "on" : ""}" data-rjaq="1">${P.jaq ? "✓ " : ""}Jaquette</button></div>
     <p class="em-k">PELLICULAGE</p><div class="em-tailles">${Object.entries(FINITIONS).map(([k, l]) => `<button type="button" class="em-chip ${P.fin === k ? "on" : ""}" data-rfin="${k}">${l}</button>`).join("")}</div>` : ""}
+    <p class="em-k">TOME</p><input class="em-in" data-reg="tome" inputmode="numeric" maxlength="4" value="${esc(P.tome || "")}" placeholder="1">
+    <p class="em-k">RÉSUMÉ (QUATRIÈME DE COUVERTURE)</p><textarea class="em-in" data-reg="resume" maxlength="500" style="min-height:90px" placeholder="Ce que le lecteur découvre en retournant le livre">${esc(P.resume || "")}</textarea>
     <p class="em-k">FOND DU STORYBOARD</p><div class="em-tailles">${FEUILLES.map(([k, l, c]) => `<button type="button" class="em-chip ${P.feuille === k ? "on" : ""}" data-rfeuille="${k}"><i class="em-pas" style="background:${c}"></i>${l}</button>`).join("")}</div>`, "OK");
 }
 
@@ -531,7 +549,7 @@ function planches() {
   const ch = P.chaps[P.chap], nums = numeros(ch), w = wt(), sens = fm().sens, M = mot(), ctl = ch.pl.map(controle), nErr = ctl.filter((c) => pire(c) === "err").length, nAtt = ctl.filter((c) => pire(c) === "att").length;
   let h = `<div class="em-pl"><div class="em-chtete"><button type="button" class="em-chsel" data-chapitres="1"><b>${esc(ch.nom)}</b><span>${pluriel(ch.pl.length, M.pl)}${P.chaps.length > 1 ? ` · ${P.chap + 1}/${P.chaps.length}` : ""} ▾</span></button><button type="button" class="em-etat e${ETATS.indexOf(ch.etat)}" data-chapitres="1">${ch.etat === "En ligne" ? "En ligne" : ch.etat === "Programmée" ? "Programmé" : "Publier"}</button></div>`;
   if (ch.pl.length && !w) h += `<div class="em-livrecard"><button type="button" class="couv" data-lire="1" style="background-image:url(${I(P.couv || ch.pl[0].src)})" aria-label="Ouvrir le livre"></button><div><b>${esc(P.titre)}</b><small>${EDITIONS[P.format] && P.edition ? EDITIONS[P.format].find((x) => x.k === P.edition).l + " · " : ""}${(PAPIERS[P.papier] || {}).l || ""} ${P.g} g · ${(COUVS[P.reliure] || "").toLowerCase()}</small><button type="button" class="em-go creux" data-lire="1">📖 OUVRIR LE LIVRE</button><button type="button" class="em-lien" data-couvch="1">Changer la couverture</button></div></div>`;
-  if (!ch.pl.length) h += `<label class="em-drop grand" id="em-drop"><i>⇪</i><b>Dépose tes ${M.pls}</b><span>Images ou PDF, une page par fichier ou tout d'un coup. Elles se rangent dans l'ordre des noms de fichiers.</span><span class="em-go">CHOISIR DES FICHIERS</span><input type="file" class="em-fic" accept="image/*,application/pdf" multiple hidden></label><button type="button" class="em-lien" data-ex="1" style="margin-top:12px">Essayer avec des pages volontairement ratées, pour voir les contrôles</button>`;
+  if (!ch.pl.length) h += `<label class="em-drop grand" id="em-drop"><i>⇪</i><b>Dépose toutes tes ${M.pls} d'un coup</b><span>Sélectionne-les toutes en même temps (images, un PDF, ou un ZIP / CBZ). Elles se rangent dans l'ordre de leurs noms : 01, 02, 03…</span><span class="em-go">CHOISIR MES ${M.pls.toUpperCase()}</span><input type="file" class="em-fic" accept="image/*,application/pdf,.zip,.cbz,application/zip" multiple hidden></label><label class="em-lien" style="margin-top:10px;display:inline-block;cursor:pointer">Ou tout un dossier<input type="file" class="em-fic" webkitdirectory multiple hidden></label><button type="button" class="em-lien" data-ex="1" style="margin-top:12px">Essayer avec des pages volontairement ratées, pour voir les contrôles</button>`;
   else {
     h += `<div class="em-bilan ${nErr ? "err" : nAtt ? "att" : "ok"}"><b>${nErr ? `${nErr} À REFAIRE` : nAtt ? `${nAtt} À VÉRIFIER` : "TOUT EST LISIBLE"}</b><span>${nErr + nAtt ? "Touche une page marquée pour savoir pourquoi." : `Elles se liront comme un vrai ${FORMATS[P.format].l.toLowerCase()}.`}</span></div>`;
     h += deplace >= 0 ? `<div class="em-bandeau">Touche la page où poser la ${M.pl} ${deplace + 1}. <button type="button" class="em-lien" data-annule="1">Annuler</button></div>` : `<div class="em-sens">${SENSL[sens]}</div>`;
@@ -560,7 +578,11 @@ function chapitres() {
 }
 // déposer : les images telles quelles, les PDF page par page
 async function fichiersEnPages(files) {
+  files = [...files];
   const out = [];
+  // un ZIP ou un CBZ : on l'ouvre et on prend ses images, dans l'ordre
+  const zips = files.filter((f) => /\.(zip|cbz)$/i.test(f.name)); files = files.filter((f) => !zips.includes(f));
+  for (const zf of zips) { try { window.__zipP = window.__zipP || charge("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"); await window.__zipP; const z = await window.JSZip.loadAsync(await zf.arrayBuffer()); const noms = Object.keys(z.files).filter((n) => !z.files[n].dir && /\.(jpe?g|png|webp|gif)$/i.test(n) && !/(^|\/)__MACOSX\//.test(n)); for (const n of noms) { const b = await z.files[n].async("blob"); files.push(new File([b], n.split("/").pop(), { type: /png$/i.test(n) ? "image/png" : /webp$/i.test(n) ? "image/webp" : "image/jpeg" })); } } catch (_) { toast("Ce ZIP n'a pas pu être ouvert ici."); } }
   files.sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
   for (const f of files) {
     if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
@@ -603,22 +625,33 @@ function lecteur(depart = 0) {
   setTimeout(() => z.classList.remove("drop"), 820);
 }
 // les pages du livre : couverture, garde, les planches (une double page sur deux pages en vis-à-vis), garde, quatrième
+// les gardes : sur une BD, le papier collé dans la couverture porte un motif (des vignettes de la série, à la manière des albums classiques)
+const GARDES = { bd: "#2f5f8f", comics: "#7a1f1f", manga: "" };
 function pagesDuLivre() {
   const ch = P.chaps[P.chap], rtl = fm().sens === "rtl", pap = PAPIERS[P.papier] || PAPIERS.offset, fond = P.format === "manga" && P.papier === "journal" ? CAHIERS[P.chap % CAHIERS.length] : pap.c;
-  const couv = I(P.couv || ch.pl[0].src), cls = `em-lp pap-${P.papier} ${P.g < 70 ? "fin" : ""}`;
-  const out = [], lab = [], num = numeros(ch);
+  const couv = I(P.couv || ch.pl[0].src), rig = P.reliure === "rigide", cls0 = `em-lp pap-${P.papier} ${P.g < 70 ? "fin" : ""}`;
+  // la chasse : sur une couverture rigide, le carton dépasse des pages (en haut, en bas, côté tranche)
+  const cls = (i) => cls0 + (rig ? ` chasse ${i % 2 === 0 ? "ch-d" : "ch-g"}` : "");
+  const out = [], lab = [], num = numeros(ch), teinte = P.gardeC || GARDES[P.format] || "";
   const img = (src, moitie, dos) => `<div class="em-pgi" style="background-image:url(${I(src)});${moitie ? `background-size:200% 100%;background-position:${moitie === "g" ? "0" : "100%"} 0` : ""}"></div>${dos ? `<div class="em-transp" style="background-image:url(${I(dos)})"></div>` : ""}<i class="em-grain"></i>${pap.reflet ? `<i class="em-reflet"></i>` : ""}`;
-  out.push({ html: `<div class="em-pgi couv" style="background-image:url(${couv})"></div>${P.fin === "brillant" ? `<i class="em-reflet fort"></i>` : P.fin === "soft" ? `<i class="em-soft"></i>` : ""}${P.reliure === "rigide" ? `<i class="em-carton"></i>` : ""}${P.jaq ? `<i class="em-jaqpli"></i>` : ""}`, cls: "em-lp couvp" }); lab.push("Couverture");
-  out.push({ html: P.jaq || P.reliure === "rabats" ? `<div class="em-rabat" style="background-image:url(${couv})"></div>` : "", cls: `em-lp garde ${P.reliure === "rigide" ? "dure" : ""}`, acc: fond }); lab.push("");
+  const garde = () => teinte && (rig || P.format === "bd") ? `<div class="em-gardepat" style="background-image:url(${couv})"></div><i class="em-gardevoile" style="background:${teinte}"></i>` : P.jaq || P.reliure === "rabats" ? `<div class="em-rabat" style="background-image:url(${couv})"></div>` : "";
+  const mors = (cote) => (rig ? `<i class="em-mors ${cote}"></i>` : "");
+  out.push({ html: `<div class="em-pgi couv" style="background-image:url(${couv})"></div>${P.fin === "brillant" ? `<i class="em-reflet fort"></i>` : P.fin === "soft" ? `<i class="em-soft"></i>` : ""}${rig ? `<i class="em-carton"></i>${mors(rtl ? "d" : "g")}` : ""}${P.jaq ? `<i class="em-jaqpli ${rtl ? "d" : ""}"></i>` : ""}`, cls: `em-lp couvp ${rig ? "rigide" : ""}` }); lab.push("Couverture");
+  out.push({ html: garde(), cls: `em-lp garde ${rig ? "dure" : ""}`, acc: teinte && (rig || P.format === "bd") ? teinte : fond }); lab.push("");
+  // la page de titre, comme dans un vrai album ou un vrai tome ; on s'en passe si elle décalerait la première double page
+  const avant = ch.pl.findIndex((p) => p.double), avecTitre = avant < 0 || (3 + ch.pl.slice(0, avant).length) % 2 === 1;
+  if (avecTitre) out.push({ html: `<div class="em-titre"><small>${esc(FORMATS[P.format].l.toUpperCase())}</small><b>${esc(P.titre)}</b>${P.chaps.length > 1 || P.tome ? `<em>${esc(P.tome ? "Tome " + P.tome : ch.nom)}</em>` : ""}<span>${esc(P.auteur || "")}</span><i>STATION NEXUS</i></div><i class="em-grain"></i>`, cls: cls(2) }); if (avecTitre) lab.push("Titre");
   ch.pl.forEach((p, k) => {
-    if (p.double) { if (out.length % 2 === 0) { out.push({ html: `<i class="em-grain"></i>`, cls }); lab.push(""); } const premier = rtl ? "d" : "g"; out.push({ html: img(p.src, premier), cls }); out.push({ html: img(p.src, premier === "d" ? "g" : "d"), cls }); lab.push(String(num[k]), String(num[k] + 1)); return; }
-    out.push({ html: "", cls, src: p.src }); lab.push(String(num[k]));
+    if (p.double) { if (out.length % 2 === 0) { out.push({ html: `<i class="em-grain"></i>`, cls: cls(out.length) }); lab.push(""); } const premier = rtl ? "d" : "g"; out.push({ html: img(p.src, premier), cls: cls(out.length) }); out.push({ html: img(p.src, premier === "d" ? "g" : "d"), cls: cls(out.length) }); lab.push(String(num[k]), String(num[k] + 1)); return; }
+    out.push({ html: "", cls: cls(out.length), src: p.src }); lab.push(String(num[k]));
   });
   // la transparence d'un papier fin : on devine, à l'envers, la page imprimée au dos de la feuille
   out.forEach((pg, i) => { if (pg.src) { const dos = P.g < 70 ? out[i % 2 === 0 ? i + 1 : i - 1] : null; pg.html = img(pg.src, null, dos && dos.src); } });
-  if (out.length % 2 === 1) { out.push({ html: `<i class="em-grain"></i>`, cls }); lab.push(""); }
-  out.push({ html: `<div class="em-fin4"><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span><small>${esc(ch.nom)} · ${FORMATS[P.format].l}${P.edition && EDITIONS[P.format] ? " · " + EDITIONS[P.format].find((x) => x.k === P.edition).l : ""}</small></div>`, cls: `em-lp garde ${P.reliure === "rigide" ? "dure" : ""}`, acc: fond }); lab.push("");
-  out.push({ html: `<div class="em-pgi couv dos4" style="background-image:url(${couv})"></div><div class="em-q4"><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span><i class="em-ean"></i></div>${P.reliure === "rigide" ? `<i class="em-carton"></i>` : ""}`, cls: "em-lp couvp" }); lab.push("Quatrième");
+  if (out.length % 2 === 1) { out.push({ html: `<i class="em-grain"></i>`, cls: cls(out.length) }); lab.push(""); }
+  out.push({ html: garde() || `<div class="em-fin4"><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span></div>`, cls: `em-lp garde ${rig ? "dure" : ""}`, acc: teinte && (rig || P.format === "bd") ? teinte : fond }); lab.push("");
+  // la quatrième : le résumé, les autres tomes ou chapitres, le code-barres
+  const autres = P.chaps.filter((c) => c.pl.length).slice(0, 6);
+  out.push({ html: `<div class="em-pgi couv dos4" style="background-image:url(${couv})"></div><div class="em-q4"><b>${esc(P.titre)}</b>${P.resume ? `<p>${esc(P.resume)}</p>` : `<span>${esc(P.auteur || "")}</span>`}${autres.length > 1 ? `<div class="em-tomes">${autres.map((c, n) => `<i style="background-image:url(${I(c.pl[0].src)})"><u>${n + 1}</u></i>`).join("")}</div>` : ""}<i class="em-ean"></i></div>${rig ? `<i class="em-carton"></i>${mors(rtl ? "g" : "d")}` : ""}`, cls: `em-lp couvp ${rig ? "rigide" : ""}` }); lab.push("Quatrième");
   out.forEach((pg) => { pg.acc = pg.acc || fond; });
   return { out, lab };
 }
@@ -628,7 +661,7 @@ function monte(depart, brut) {
   if (!deux) { pw = Math.min(W0, ph * r); ph = pw / r; } else if (2 * pw > W0) { pw = W0 / 2; ph = pw / r; }
   const { out, lab } = pagesDuLivre(); pagesL = out; labels = lab;
   // de l'indice d'une planche à l'indice de sa page dans le livre
-  let pi = 0; if (depart) { let k = 2, n = 0; for (const p of ch.pl) { if (n === depart) break; if (p.double) { if (k % 2 === 0) k++; k += 2; } else k++; n++; } pi = k; }
+  let pi = 0; if (depart) { const av = ch.pl.findIndex((p) => p.double); let k = av < 0 || (3 + av) % 2 === 1 ? 3 : 2, n = 0; for (const p of ch.pl) { if (n === depart) break; if (p.double) { if (k % 2 === 0) k++; k += 2; } else k++; n++; } pi = k; }
   if (brut != null) pi = brut;
   livre && livre.detruire && livre.detruire();
   z.style.setProperty("--paper", (PAPIERS[P.papier] || PAPIERS.offset).c);
