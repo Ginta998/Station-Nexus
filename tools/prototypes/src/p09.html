@@ -212,9 +212,9 @@ async function ouvrirCaps(o) {
 }
 function remettre() { const g = C && C.sel; if (!g) return; C.sel = null; g.classList.remove("sel"); $("bx-sc").classList.remove("choisi"); g.style.transform = `translate3d(${g.dataset.x}px,${g.dataset.y}px,${g.dataset.z}px)`; Son() && Son().range(); $("bx-info").classList.remove("on"); }
 function vueCaps() {
-  $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">LA CAPSULE · ${versant === "90" ? "OLD SCHOOL · 90s" : "CODEX · AN 4026"}</p><h2>S.A.M</h2></div>
+  $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">LA CAPSULE</p><h2>S.A.M</h2></div>
     <div class="bx-scene" id="bx-sc"><div class="bx-stage" id="bx-st"></div><div class="bx-aide" id="bx-aide"></div><div class="bx-info" id="bx-info"></div></div>
-    ${VERS2()}<div class="bx-mods">${MODS.filter((m) => m[2] === versant).map(([k, l]) => `<button type="button" class="${k === modele ? "on" : ""}" data-mod="${k}">${l}</button>`).join("")}</div>
+    ${VERS2()}<div class="bx-mods">${MODS.map(([k, l]) => `<button type="button" class="${k === modele ? "on" : ""}" data-mod="${k}">${l}</button>`).join("")}</div>
     <div class="bx-bas"><span><b>59 €</b><br>7 objets</span><button type="button" class="bx-go creux" data-fermer="1">FERMER</button><button type="button" class="bx-go" data-cmd="1">COMMANDER</button></div>`;
   const sc = $("bx-sc"), st = $("bx-st"); orbite(sc, st, { ry: -28, rx: -32 }); capsule();
   sc.addEventListener("click", async (e) => {
@@ -246,7 +246,7 @@ const CMODS = {
   nexus: { l: "Module Nexus", v: "codex", art: "ville-nuit.webp", ouv: "coulisse", dit: "Un module de la Station : châssis de métal, panneau qui coulisse, tranches lumineuses." },
 };
 let cmod = "toile", T7 = null;
-const VERS2 = () => `<div class="bx-vers" role="tablist">${[["90", "OLD SCHOOL · 90s"], ["codex", "CODEX · AN 4026"]].map(([k, l]) => `<button type="button" role="tab" data-vers="${k}" class="${versant === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+const VERS2 = () => ""; // une seule catégorie : le papier et le Codex se mélangent dans la même liste
 const VERROU = 4; // à partir du tome V : il faut l'acheter
 function coffretHTML(u, m, id = "ct") {
   const M = CMODS[m], W = .93 * u, H = .67 * u, D = .27 * u, t = .025 * u, n = 6, art = I(M.art);
@@ -336,9 +336,9 @@ function montageCoffret(sc, st, id = "ct", ech = 1) {
   T7 = { ...C, id, ouvert: CMODS[cmod].ouv === "etui", anime: false, sel: null };
 }
 function vueCoffrets() {
-  $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">LES COFFRETS · ${versant === "90" ? "OLD SCHOOL · 90s" : "CODEX · AN 4026"}</p><h2>S.A.M</h2></div>
+  $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">LES COFFRETS</p><h2>S.A.M</h2></div>
     <div class="bx-scene" id="bx-sc"><div class="bx-stage" id="bx-st" style="top:66%"></div><div class="bx-aide" id="bx-aide"></div><div class="bx-lect" id="bx-lect"></div></div>
-    ${VERS2()}<div class="bx-mods">${Object.entries(CMODS).filter(([, m]) => m.v === versant).map(([k, m]) => `<button type="button" class="${k === cmod ? "on" : ""}" data-cmod="${k}">${m.l}</button>`).join("")}</div>
+    ${VERS2()}<div class="bx-mods">${Object.entries(CMODS).map(([k, m]) => `<button type="button" class="${k === cmod ? "on" : ""}" data-cmod="${k}">${m.l}</button>`).join("")}</div>
     <div class="bx-bas"><span id="ct-dit">${CMODS[cmod].dit}</span><button type="button" class="bx-go creux" id="ct-lire" hidden>LIRE</button><button type="button" class="bx-go" id="ct-tg">OUVRIR</button></div>`;
   const sc = $("bx-sc"), st = $("bx-st"); orbite(sc, st, { ry: -26, rx: -14 }); montageCoffret(sc, st); majBas();
   $("bx-aide").textContent = T7.ouvert ? "TOUCHE UN TOME POUR LE SORTIR" : "TOUCHE LE COFFRET POUR L'OUVRIR · GLISSE POUR TOURNER";
@@ -352,7 +352,7 @@ function vueCoffrets() {
 function vueEtagere() {
   $("bx-zone").innerHTML = `<div class="bx-tete"><p class="k">SUR L'ÉTAGÈRE DE LA STATION</p><h2>Coffrets et Capsules</h2></div>
     <div class="bx-scene et-scene" id="bx-sc"><div class="bx-stage" id="bx-st" style="top:70%"></div><div class="bx-aide" id="bx-aide">TOUCHE LE COFFRET</div><div class="bx-lect" id="bx-lect"></div></div>
-    ${VERS2()}<div class="bx-mods">${Object.entries(CMODS).filter(([, m]) => m.v === versant).map(([k, m]) => `<button type="button" class="${k === cmod ? "on" : ""}" data-cmod="${k}">${m.l}</button>`).join("")}</div>
+    ${VERS2()}<div class="bx-mods">${Object.entries(CMODS).map(([k, m]) => `<button type="button" class="${k === cmod ? "on" : ""}" data-cmod="${k}">${m.l}</button>`).join("")}</div>
     <div class="bx-bas"><span id="ct-dit">Touche le coffret ou la Capsule : il vient vers toi. Ouvre-le ici, ou entre dans sa fiche.</span><button type="button" class="bx-go creux" id="ct-lire" hidden>LIRE</button><button type="button" class="bx-go creux" id="et-rang" hidden>REMETTRE</button><button type="button" class="bx-go creux" id="et-fiche" hidden>LA FICHE ›</button><button type="button" class="bx-go" id="ct-tg" hidden>OUVRIR</button></div>`;
   const sc = $("bx-sc"), st = $("bx-st"); const v = orbite(sc, st, { ry: -8, rx: -10 });
   const u = Math.min(sc.clientWidth * .95, sc.clientHeight * 1.25, 640) * .42, C = coffretHTML(u, cmod, "et");

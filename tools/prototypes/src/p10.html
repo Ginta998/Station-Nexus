@@ -445,7 +445,7 @@
 .em-cv{position:relative;display:block;height:100%;max-width:100%;aspect-ratio:var(--r);background:var(--c,#1d1b19) center/cover;border-radius:2px 4px 4px 2px;box-shadow:inset 4px 0 0 rgba(255,255,255,.18),inset 9px 0 12px rgba(0,0,0,.28),4px 0 0 #ece5d6,5px 1px 0 #cfc6b4,0 14px 18px -8px rgba(0,0,0,.8);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .em-cv.f-webtoon{border-radius:12px;box-shadow:0 0 0 4px #0c0c0e,0 0 0 5px #444,0 14px 18px -8px rgba(0,0,0,.8);background-position:top}
 .em-cv.rigide{box-shadow:inset 5px 0 0 rgba(0,0,0,.35),0 0 0 2px #2b2622,5px 0 0 #ece5d6,0 14px 18px -8px rgba(0,0,0,.8)}
-.em-cv b{position:absolute;inset:12% 10% auto;font:400 18px/1 "Anton",sans-serif;color:#f1ebe0;text-transform:uppercase}
+.em-cv>b{position:absolute;inset:12% 10% auto;font:400 18px/1 "Anton",sans-serif;color:#f1ebe0;text-transform:uppercase}
 .em-it:hover .em-cv,.em-it:focus-visible .em-cv{transform:translateY(-6px) rotate(-1deg)}
 .em-cv.s{height:120px}.em-cv.xs{height:62px}.em-cv.m{height:200px;margin:0 auto}
 .em-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:3/4;background:rgba(200,50,60,.08);border:0;color:#f1ebe0;cursor:pointer;font:600 14px "Lexend",sans-serif}
@@ -721,6 +721,54 @@
 .em-dim{display:block;font:500 9.5px "JetBrains Mono",monospace;color:rgba(241,235,224,.45);margin-top:2px}
 .em-wl .em-atc .v{height:88px}
 .em-wti{margin-top:2px!important;font-size:24px!important}.em-wau{font-size:15px!important}.em-wl .em-astrip{min-height:0!important;padding-bottom:4px}.em-wl .em-atc .v{height:80px}
+/* ---- modèles de couverture v2 : sobres, typographiques, de la place pour l'image ---- */
+.tp .art.vide{background:radial-gradient(120% 90% at 30% 20%,color-mix(in srgb,var(--a) 55%,#fff),var(--a) 60%,color-mix(in srgb,var(--a) 70%,#000))!important}
+.tp .art.vide::after{background:radial-gradient(circle,rgba(0,0,0,.16) .6px,transparent 1px) 0 0/4px 4px!important;opacity:.6}
+.tp .mq{font-size:3.6cqw;padding:1cqw 1.4cqw}
+/* Bandeau : l'image à fond perdu, une bande de papier en bas avec le titre et le numéro */
+.tp-bandeau .art{inset:0 0 19cqh 0}
+.tp-bandeau{background:#f6f2e9!important}
+.tp-bandeau::after{content:"";position:absolute;left:0;right:0;bottom:19cqh;height:.9cqw;background:var(--a);z-index:2}
+.tp-bandeau .lg{left:6cqw;right:24cqw;bottom:7.5cqh;font:400 5.6cqw/1.15 "Michroma",sans-serif;color:#151515;letter-spacing:.12em}
+.tp-bandeau .no{right:6cqw;bottom:5cqh;font:400 15cqw/1 "Oswald",sans-serif;color:var(--a)}
+.tp-bandeau .au{left:6cqw;bottom:3.4cqh;color:#555;font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.16em}
+.tp-bandeau .mq{background:#fff;color:#111}
+/* Marge : papier, l'image posée avec des marges, le titre à empattements dessous */
+.tp-marge{background:#f3efe6!important}
+.tp-marge .art{left:8cqw;right:8cqw;top:8cqw;bottom:27cqh;box-shadow:0 .4cqw 1.6cqw rgba(0,0,0,.18)}
+.tp-marge .lg{left:8cqw;right:8cqw;bottom:11cqh;font:600 9.5cqw/1 "Cormorant Garamond",serif;color:#1a1a1a;text-transform:none;letter-spacing:.005em}
+.tp-marge .au{left:8cqw;bottom:5.5cqh;color:#6a6358;font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.18em}
+.tp-marge .no{right:8cqw;bottom:5.5cqh;font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--a)}
+.tp-marge .mq{left:auto;right:8cqw;top:auto;bottom:10.6cqh;background:var(--a)}
+/* Colonne : l'image à fond perdu, une colonne sombre à droite, le titre vertical */
+.tp-colonne .art{inset:0}
+.tp-colonne::after{content:"";position:absolute;top:0;bottom:0;right:0;width:19cqw;background:color-mix(in srgb,var(--a) 88%,transparent);z-index:1;box-shadow:-1px 0 0 rgba(255,255,255,.18)}
+.tp-colonne .lg{right:4.5cqw;top:7cqw;bottom:22cqh;writing-mode:vertical-rl;font:600 8.6cqw/1 "Shippori Mincho",serif;color:#fff;letter-spacing:.1em;text-transform:none}
+.tp-colonne .no{right:0;width:19cqw;bottom:5cqh;text-align:center;font:400 8cqw "Oswald",sans-serif;color:#fff}
+.tp-colonne .au{left:6cqw;bottom:4cqh;color:#fff;font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.16em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tp-colonne .mq{background:#fff;color:#111}
+/* Grand chiffre : papier blanc, l'image en haut, un énorme numéro tracé au trait */
+.tp-chiffre{background:#fbfaf6!important}
+.tp-chiffre .art{left:0;right:0;top:0;bottom:40cqh}
+.tp-chiffre .lg{left:7cqw;right:7cqw;bottom:29cqh;font:600 5.2cqw/1.15 "Oswald",sans-serif;color:#151515;letter-spacing:.06em}
+.tp-chiffre .no{left:5cqw;bottom:2cqh;font:400 34cqw/1 "Oswald",sans-serif;color:transparent;-webkit-text-stroke:.45cqw var(--a)}
+.tp-chiffre .au{right:7cqw;bottom:5cqh;color:#151515;font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.16em;text-align:right}
+.tp-chiffre .mq{left:auto;right:6cqw;top:auto;bottom:33cqh;background:#151515}
+/* Nuit : presque noir, l'image qui sort de l'ombre, un titre fin et doré */
+.tp-nuit{background:#0d0d0f!important}
+.tp-nuit .art{left:6cqw;right:6cqw;top:24cqw;bottom:24cqh;-webkit-mask:radial-gradient(75% 70% at 50% 50%,#000 55%,transparent);mask:radial-gradient(75% 70% at 50% 50%,#000 55%,transparent)}
+.tp-nuit .lg{left:6cqw;right:6cqw;top:6cqw;text-align:center;font:400 5.2cqw/1.2 "Michroma",sans-serif;color:var(--a);letter-spacing:.28em}
+.tp-nuit .no{left:0;right:0;bottom:10cqh;text-align:center;font:500 7cqw "Cinzel",serif;color:var(--a)}
+.tp-nuit .au{left:0;right:0;bottom:5cqh;text-align:center;color:rgba(255,255,255,.6);font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.2em}
+.tp-nuit .mq{background:var(--a);color:#111}
+/* Album (BD) : l'image à fond perdu, l'auteur puis le titre en haut, francs et lisibles */
+.tp-album .art{inset:0}
+.tp-album::before{content:"";position:absolute;left:0;right:0;top:0;height:30cqh;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent);z-index:1}
+.tp-album .au{left:7cqw;right:7cqw;top:6cqw;color:#fff;font:600 3cqw "JetBrains Mono",monospace;letter-spacing:.2em}
+.tp-album .lg{left:7cqw;right:7cqw;top:11cqw;font:600 11cqw/.95 "Oswald",sans-serif;color:#fff;text-shadow:0 .3cqw 1.5cqw rgba(0,0,0,.5);letter-spacing:.01em}
+.tp-album .no{left:7cqw;bottom:5cqh;font:600 3cqw "JetBrains Mono",monospace;color:#fff;letter-spacing:.2em}
+.tp-album .no::before{content:"TOME ";}
+.tp-album .mq{left:auto;right:7cqw;top:auto;bottom:4.4cqh;background:#fff;color:#111}
 </style>
 
 <div class="em-top"><button type="button" class="em-b" id="em-ret">‹ PROTOTYPES</button><span class="em-t">P10 · EMAKI<button type="button" id="em-nom" aria-label="Réglages de l'emaki">Mes emaki</button></span></div>
@@ -816,16 +864,16 @@ const tailleR = (m) => (m.format === "webtoon" ? .5 : (FORMATS[m.format].tailles
 const PAGE_EX = { manga: "em-manga-02.webp", bd: "em-bd-01.webp", comics: "em-bd-02.webp" };
 // des modèles de couverture, comme les éditeurs : ils mettent en page TON image (ou un motif en attendant), ton titre, ton numéro
 const TPLS = {
-  manga: [["shonen", "Shōnen", "#ef5a1d"], ["pleine", "Pleine page", "#ffffff"], ["seinen", "Seinen", "#d21f3c"], ["shojo", "Shōjo", "#e46a9a"], ["collector", "Collector", "#3fa7c9"], ["minimal", "Épuré", "#1f2a44"]],
-  bd: [["franco", "Franco-belge", "#f2c230"], ["comics", "Comics", "#d8262c"], ["graphique", "Roman graphique", "#1d1d1d"], ["integrale", "Intégrale", "#c9a24a"]],
+  manga: [["minimal", "Épuré", "#1f2a44"], ["bandeau", "Bandeau", "#c8323c"], ["marge", "Marge", "#1d1d1d"], ["colonne", "Colonne", "#14161a"], ["chiffre", "Grand chiffre", "#1d1d1d"], ["nuit", "Nuit", "#c9b48a"]],
+  bd: [["album", "Album", "#2f5d3a"], ["minimal", "Épuré", "#1f2a44"], ["marge", "Marge", "#1d1d1d"], ["bandeau", "Bandeau", "#c8323c"], ["nuit", "Nuit", "#c9b48a"]],
 };
 TPLS.comics = TPLS.bd;
-const ACCENTS = ["#ef5a1d", "#d21f3c", "#e46a9a", "#3fa7c9", "#f2c230", "#2f9e6a", "#7a4fd1", "#1d1d1d", "#ffffff"];
+const ACCENTS = ["#1f2a44", "#c8323c", "#2f5d3a", "#b0742a", "#5b2a6e", "#0f6e7a", "#1d1d1d", "#c9b48a"];
 const tplDe = (m) => m.tpl || (TPLS[m.format] || [[""]])[0][0];
 const accDe = (m) => m.acc || ((TPLS[m.format] || []).find((x) => x[0] === tplDe(m)) || [0, 0, "#ef5a1d"])[2];
 function faceTpl(m, img, t = tplDe(m)) {
   const n = String(m.tome || 1), au = esc((m.auteur || "").toUpperCase()), ti = esc(m.titre || "Titre"), art = `<i class="art ${img ? "" : "vide"}" style="${img ? `background-image:url(${I(img)})` : ""}"></i>`;
-  return `<span class="bo-fc tp tp-${t}" style="--a:${accDe(m)}">${art}<em class="mq">N</em><b class="lg">${ti}</b><i class="no">${t === "collector" ? n.padStart(2, "0") : n}</i>${au ? `<small class="au">${t === "shonen" ? `<span>STORY AND ART BY</span>` : ""}${au}</small>` : ""}${m.jaq ? `<i class="bo-jq"></i>` : ""}<i class="bo-lus"></i></span>`;
+  return `<span class="bo-fc tp tp-${t}" style="--a:${accDe(m)}">${art}<em class="mq">N</em><b class="lg">${ti}</b><i class="no">${t === "chiffre" ? n.padStart(2, "0") : t === "marge" ? "VOL. " + n : n}</i>${au ? `<small class="au">${au}</small>` : ""}${m.jaq ? `<i class="bo-jq"></i>` : ""}<i class="bo-lus"></i></span>`;
 }
 const couv = (m, cl = "") => { const img = couvDe(m), c = m.dos || DOS[MES.indexOf(m) % DOS.length] || "#c8323c", n = m.tome || 1, wt = m.format === "webtoon", mg = m.format === "manga";
   // ta couverture telle quelle ; sans image, une couverture typographique (titre, numéro, auteur, marque)

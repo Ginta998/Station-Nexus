@@ -12,9 +12,20 @@
     document.body.classList.toggle("proto-ouvert", !!actif);
     if (!actif) window.scrollTo(0, 0);
   };
-  window.aller = (h) => { try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (_) { /* rien */ } montrer(h); };
+  // ouvert depuis le Nexus Shop (« Essayer » un prototype) : revenir au sommaire referme l'essai et ramène au Shop
+  const essai = /[?&]mode=essai\b/.test(location.search) && window.parent !== window;
+  if (essai) document.body.classList.add("proto-essai");
+  window.aller = (h) => { if (essai && !h) { try { window.parent.postMessage({ nx: "essai-close" }, location.origin); } catch (_) { /* rien */ } return; } try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (_) { /* rien */ } montrer(h); };
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-aller]"); if (b) { e.preventDefault(); window.aller(b.dataset.aller); } });
   addEventListener("hashchange", () => montrer(location.hash.slice(1)));
   montrer(location.hash.slice(1));
+  if (essai) {
+    // le bouton de sortie ramène au Shop : il le dit
+    const nommer = () => document.querySelectorAll("button").forEach((b) => { if (b.textContent.trim() === "‹ PROTOTYPES") b.textContent = "‹ NEXUS SHOP"; });
+    let att = 0; nommer(); new MutationObserver(() => { if (att) return; att = requestAnimationFrame(() => { att = 0; nommer(); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    // les coffrets s'ouvrent directement sur les coffrets (la capsule n'est pas un prototype)
+    const v = new URLSearchParams(location.search).get("vue");
+    if (v && /^[a-z]+$/.test(v)) setTimeout(() => { const b = document.querySelector(`[data-v="${v}"]`); if (b) b.click(); if (v === "tomes") { const c = document.querySelector('#bx-seg [data-v="caps"]'); if (c) c.remove(); } }, 60);
+  }
 })();
 </script>
