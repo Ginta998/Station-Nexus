@@ -3896,3 +3896,5 @@ nav.nx-seg > button:focus-visible,div.nx-seg > button:focus-visible{outline:2px 
 .jr-objet{margin:0 0 6px;border-top:1px solid color-mix(in srgb,var(--text-primary) 12%,transparent)}
 .jr-objet summary{padding:12px 0;cursor:pointer;font:600 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary)}
 @media (max-width:640px){.jr-sortes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* dans l'Atelier, le bouton Thème suit l'encre de l'Atelier (et non celle du thème de la Station, blanche sur un fond clair) */
+.at-root [data-testid=theme-btn][aria-expanded=false]{color:var(--text-primary)!important}
