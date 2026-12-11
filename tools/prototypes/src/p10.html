@@ -570,6 +570,59 @@
   .em-wfc b{align-self:end;font-size:22px}.em-wfc small{align-self:start;text-align:left;font-size:13.5px}
   .em-w0{justify-content:flex-start}.em-w0 .em-q{margin:10px 0 8px}
 }
+/* ---- les livres, v4 : vus de face comme sur une table. L'épaisseur des pages, la reliure, une ombre ; ils s'ouvrent à plat ---- */
+.em-cv.bo{position:relative;display:block;aspect-ratio:var(--r);perspective:none;overflow:visible;background:none!important;box-shadow:none!important}
+.em-cv.bo .bo-ferme{position:absolute;inset:0;display:block;animation:boFlotte 6s ease-in-out infinite alternate}
+.em-cv.bo .bo-fc{position:absolute;inset:0;display:block;background:var(--c,#222) center top/cover;border-radius:1px 3px 3px 1px}
+/* l'épaisseur : les pages dépassent sous la couverture, du côté opposé à la reliure */
+.em-cv.bo.gauche .bo-fc{box-shadow:2px 2px 0 #f3efe6,3px 3px 0 #d6cfc0,4px 4px 0 #efeadf,5px 5px 0 #cbc3b2,6px 6px 0 #e9e3d6,0 22px 26px -12px rgba(0,0,0,.75)}
+.em-cv.bo.droite .bo-fc{border-radius:3px 1px 1px 3px;box-shadow:-2px 2px 0 #f3efe6,-3px 3px 0 #d6cfc0,-4px 4px 0 #efeadf,-5px 5px 0 #cbc3b2,0 22px 26px -12px rgba(0,0,0,.75)}
+/* la reliure : la rainure d'un cartonné, le pli d'une couverture souple */
+.em-cv.bo.rigide .bo-fc::before{content:"";position:absolute;top:0;bottom:0;left:5.5%;width:1.6%;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.22));pointer-events:none}
+.em-cv.bo.rigide .bo-fc::after{content:"";position:absolute;top:0;bottom:0;left:0;width:5.5%;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.08));pointer-events:none}
+.em-cv.bo.souple .bo-fc::after{content:"";position:absolute;top:0;bottom:0;left:0;width:3%;background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.12) 60%,transparent);pointer-events:none}
+.em-cv.bo.droite.souple .bo-fc::after{left:auto;right:0;background:linear-gradient(270deg,rgba(0,0,0,.3),rgba(255,255,255,.12) 60%,transparent)}
+.em-cv.bo .bo-lus{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 32%,transparent 70%,rgba(255,255,255,.05));pointer-events:none}
+.em-cv.bo .bo-jq{position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.22),transparent 26%);pointer-events:none}
+/* sans image : une couverture typographique, comme celles des éditeurs */
+.bo-fc.typo{display:flex!important;flex-direction:column;padding:10% 9%;box-sizing:border-box;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000))!important;color:#fff;overflow:hidden}
+.bo-fc.typo b{margin-top:14%;font:400 clamp(12px,3.4vw,30px)/.95 "Anton",sans-serif;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+.bo-fc.typo small{margin-top:auto;font:600 clamp(6px,1.4vw,11px) "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.bo-fc.typo .bo-vol{position:absolute;right:9%;bottom:7%;font:400 clamp(16px,5vw,44px)/1 "Anton",sans-serif;font-style:normal}
+.bo-fc.typo .bo-mq{position:absolute;left:9%;top:5%;font:700 clamp(6px,1.2vw,9px) "Michroma",sans-serif;font-style:normal;padding:2px 4px;background:#fff;color:#111}
+.em-cv.bo.droite .bo-fc.typo small{margin-right:24%}
+@keyframes boFlotte{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.em-it:hover .em-cv.bo .bo-ferme,.em-wfc:hover .em-cv.bo .bo-ferme{transform:translateY(-8px);animation:none;transition:transform .3s}
+.em-cv.bo.s .bo-ferme,.em-cv.bo.xs .bo-ferme,.em-cv.bo.ch .bo-ferme{animation:none}
+/* en grand : la double page */
+.em-cv.bo.xl{aspect-ratio:calc(var(--r) * 2);height:min(30vh,250px);max-width:calc(100vw - 32px)}
+.em-cv.bo.xl .bo-sp{position:absolute;inset:0;display:block;transform-style:preserve-3d;perspective:1800px;transition:transform 1s cubic-bezier(.3,.7,.2,1);transform:translateX(-25%)}
+.em-cv.bo.xl.droite .bo-sp{transform:translateX(25%)}
+.em-cv.bo.xl.ouvert .bo-sp{transform:none}
+.bo-pg{position:absolute;top:0;bottom:0;width:50%;display:block;background:var(--pap);transition:opacity .5s .35s}
+.bo-pg.a{left:0;background:linear-gradient(270deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 7%,transparent 14%),var(--pap);box-shadow:-2px 2px 0 #e9e3d6,-3px 3px 0 #cbc3b2,-4px 4px 0 #e9e3d6,0 22px 26px -12px rgba(0,0,0,.7)}
+.bo-pg.b{left:50%;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 7%,transparent 14%),var(--pap);box-shadow:2px 2px 0 #e9e3d6,3px 3px 0 #cbc3b2,4px 4px 0 #e9e3d6,0 22px 26px -12px rgba(0,0,0,.7)}
+.bo-pg i{position:absolute;inset:7% 9% 8%;background:center/contain no-repeat;mix-blend-mode:multiply}
+.em-cv.bo.xl.gauche .bo-pg.a,.em-cv.bo.xl.droite .bo-pg.b{opacity:0}
+.em-cv.bo.xl.ouvert .bo-pg.a,.em-cv.bo.xl.ouvert .bo-pg.b{opacity:1}
+/* la couverture : posée sur la page de droite (BD) ou de gauche (manga), elle tourne sur la reliure */
+.bo-cv{position:absolute;top:0;bottom:0;width:50%;display:block;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+.em-cv.bo.gauche .bo-cv{left:50%;transform-origin:left center}
+.em-cv.bo.droite .bo-cv{left:0;transform-origin:right center}
+.bo-cv .bo-fc{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bo-in{position:absolute;inset:0;display:block;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:color-mix(in srgb,var(--dc) 30%,var(--pap))}
+.em-cv.bo.gauche.ouvert .bo-cv{transform:rotateY(-180deg)}
+.em-cv.bo.droite.ouvert .bo-cv{transform:rotateY(180deg)}
+/* une fois ouverte, la couverture disparaît derrière la page : on voit une vraie double page */
+.em-cv.bo.ouvert .bo-cv{visibility:hidden;transition:transform 1s cubic-bezier(.3,.7,.2,1),visibility 0s 1s}
+.em-wbk .em-cv.bo .bo-sp{animation:none}
+.em-wpaplab{display:block;margin-top:8px;text-align:center;font:600 10px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(241,235,224,.5);text-transform:uppercase}
+.bo-cv{transition:transform 1s cubic-bezier(.3,.7,.2,1),visibility 0s}
+.em-wbk.pop{animation:boPop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes boPop{40%{transform:scale(1.035)}}
+.bo-in{background:linear-gradient(270deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 7%,transparent 14%),var(--pap)!important}
+.em-cv.bo.droite .bo-in{background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 7%,transparent 14%),var(--pap)!important}
+.bo-in i{position:absolute;inset:7% 9% 8%;background:center/contain no-repeat;mix-blend-mode:multiply}
 </style>
 
 <div class="em-top"><button type="button" class="em-b" id="em-ret">‹ PROTOTYPES</button><span class="em-t">P10 · EMAKI<button type="button" id="em-nom" aria-label="Réglages de l'emaki">Mes emaki</button></span></div>
@@ -664,13 +717,17 @@ const tailleR = (m) => (m.format === "webtoon" ? .5 : (FORMATS[m.format].tailles
 // Une BD se relie à gauche, cartonnée. Le livre peut s'ouvrir pour montrer son papier.
 const PAGE_EX = { manga: "em-manga-02.webp", bd: "em-bd-01.webp", comics: "em-bd-02.webp" };
 const couv = (m, cl = "") => { const img = couvDe(m), c = m.dos || DOS[MES.indexOf(m) % DOS.length] || "#c8323c", n = m.tome || 1, wt = m.format === "webtoon", mg = m.format === "manga";
-  const face = `<span class="fc" style="${img ? `background-image:url(${I(img)})` : `--c:${c}`}">${img ? "" : `<b>${esc(m.titre)}</b>`}${mg ? `<i class="vol">${n}</i>` : ""}${m.auteur ? `<i class="edi">${esc(m.auteur.toUpperCase())}</i>` : ""}${m.jaq ? `<i class="jaq"></i>` : ""}<i class="lus"></i></span>`;
-  if (wt) return `<span class="em-cv ${cl} f-webtoon" style="--r:${tailleR(m)}">${face}</span>`;
-  const pap = (PAPIERS[m.papier] || PAPIERS.offset || {}).c || "#f4efe4", pl = ((m.chaps && m.chaps[0] && m.chaps[0].pl[0]) || {}).src || PAGE_EX[m.format];
-  return `<span class="em-cv ${cl} f-${m.format} ${mg ? "droite" : "gauche"} ${m.reliure === "rigide" ? "rigide" : ""}" style="--r:${tailleR(m)};--dc:${c};--pap:${pap}"><span class="bk">
-    <span class="dos"><em class="mq">N</em><b>${esc(m.titre)}</b>${mg ? `<i>${n}</i>` : `<u>BD</u>`}</span>
-    ${cl.includes("xl") ? `<span class="pg"><i style="background-image:url(${I(pl)})"></i><u>${esc(((PAPIERS[m.papier] || {}).l || "") + (m.g ? " · " + m.g + " g" : ""))}</u></span>` : ""}
-    <span class="cov">${face}<span class="inv"></span></span><span class="tr"></span></span></span>`; };
+  // ta couverture telle quelle ; sans image, une couverture typographique (titre, numéro, auteur, marque)
+  const face = img ? `<span class="bo-fc" style="background-image:url(${I(img)})">${m.jaq ? `<i class="bo-jq"></i>` : ""}<i class="bo-lus"></i></span>`
+    : `<span class="bo-fc typo" style="--c:${c}"><em class="bo-mq">N</em><b>${esc(m.titre)}</b>${mg ? `<i class="bo-vol">${n}</i>` : ""}${m.auteur ? `<small>${esc(m.auteur)}</small>` : ""}<i class="bo-lus"></i></span>`;
+  if (wt) return `<span class="em-cv ${cl} f-webtoon" style="--r:${tailleR(m)}"><span class="fc" style="${img ? `background-image:url(${I(img)})` : `--c:${c}`}"></span></span>`;
+  const pap = (PAPIERS[m.papier] || PAPIERS.offset || {}).c || "#f4efe4", pls = ((m.chaps && m.chaps[0] && m.chaps[0].pl) || []).map((p) => p.src), ex = { manga: ["em-manga-02.webp", "em-manga-03.webp"], bd: ["em-bd-01.webp", "em-bd-02.webp"], comics: ["em-bd-02.webp", "em-bd-03.webp"] }[m.format] || [];
+  const p1 = pls[0] || ex[0], p2 = pls[1] || ex[1] || p1, k = `em-cv bo ${cl} f-${m.format} ${mg ? "droite" : "gauche"} ${m.reliure === "rigide" ? "rigide" : "souple"}`;
+  if (!cl.includes("xl")) return `<span class="${k}" style="--r:${tailleR(m)};--pap:${pap}"><span class="bo-ferme">${face}</span></span>`;
+  // en grand : une double page à plat ; fermé, la couverture est posée dessus et le livre est recentré
+  return `<span class="${k}" style="--r:${tailleR(m)};--pap:${pap};--dc:${c}"><span class="bo-sp">
+    <span class="bo-pg a"><i style="background-image:url(${I(mg ? p2 : p1)})"></i></span><span class="bo-pg b"><i style="background-image:url(${I(mg ? p1 : p2)})"></i></span>
+    <span class="bo-cv">${face}<span class="bo-in"><i style="background-image:url(${I(mg ? p1 : p1)})"></i></span></span></span></span>`; };
 const meta = (m) => { const n = pagesDe(m); return `<span class="em-mt"><span>${FORMATS[m.format].l}</span><span>${n ? n + " pages" : "à commencer"}</span><span class="em-st">${m.ex ? "Exemple" : "Privé"}</span></span>`; };
 function liste() {
   const tot = MES.reduce((a, m) => a + pagesDe(m), 0);
