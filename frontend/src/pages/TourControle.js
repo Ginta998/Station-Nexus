@@ -25,6 +25,7 @@ import TourVision from "@/pages/TourVision";
 import TourQuetes, { Cinematiques } from "@/pages/TourQuetes";
 import { DirectionArtistique } from "@/pages/TourVision";
 import TourEvenements from "@/pages/TourEvenements";
+import TourVerifications from "@/pages/TourVerifications";
 import "@/pages/tour.css";
 import CHANGELOG from "@/data/changelog.json";
 
@@ -62,10 +63,10 @@ const GROUPES = [
   { k: "argent", t: "Argent", I: IoWalletOutline, p: ["finances", "licences"] },
   { k: "histoire", t: "Équipe", I: IoSparklesOutline, p: ["equipe", "quetes", "cine"] },
   { k: "projet", t: "Projet", I: IoCompassOutline, p: ["vision", "da", "carte", "nouveautes", "dev"] },
-  { k: "securite", t: "Sécurité", I: IoShieldHalfOutline, p: ["sentinelle", "code", "donnees", "journal"] },
+  { k: "securite", t: "Sécurité", I: IoShieldHalfOutline, p: ["sentinelle", "verifs", "code", "donnees", "journal"] },
 ];
-const NOMS = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.t])), vue: "Accueil", code: "Code de la tour", da: "Direction artistique", carte: "Carte", cine: "Cinématiques" };
-const ICONES = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.I])), code: IoKeyOutline, da: IoColorPaletteOutline, carte: IoLocateOutline, cine: IoFilmOutline };
+const NOMS = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.t])), verifs: "Vérifications", vue: "Accueil", code: "Code de la tour", da: "Direction artistique", carte: "Carte", cine: "Cinématiques" };
+const ICONES = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.I])), code: IoKeyOutline, verifs: IoShieldHalfOutline, da: IoColorPaletteOutline, carte: IoLocateOutline, cine: IoFilmOutline };
 
 const groupeDe = (k) => GROUPES.find((g) => g.p.includes(k)) || GROUPES[0];
 
@@ -256,6 +257,7 @@ export default function TourControle() {
         {tab === "remplir" && <TourARemplir go={setTab} />}
         {tab === "finances" && <TourFinances />}
         {tab === "sentinelle" && <SecuriteView />}
+        {tab === "verifs" && <TourVerifications />}
         {tab === "comptes" && <Comptes />}
         {tab === "moderation" && <div className="tc-card"><ReportsAdmin /></div>}
         {tab === "donnees" && <Donnees />}

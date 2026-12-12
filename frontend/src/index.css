@@ -3898,3 +3898,4 @@ nav.nx-seg > button:focus-visible,div.nx-seg > button:focus-visible{outline:2px 
 @media (max-width:640px){.jr-sortes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* dans l'Atelier, le bouton Thème suit l'encre de l'Atelier (et non celle du thème de la Station, blanche sur un fond clair) */
 .at-root [data-testid=theme-btn][aria-expanded=false]{color:var(--text-primary)!important}
+.at-root [data-testid=sound-btn]:not(:has(.sx-eq)){color:var(--text-secondary)!important}

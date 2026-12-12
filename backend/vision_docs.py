@@ -112,6 +112,15 @@ def build_vision_docs(db, require_admin, storage_put=None, storage_get=None):
             raise HTTPException(404, "Cinématiques introuvables")
         return {"html": html}
 
+    # les vérifications d'avant push (parcours dans l'aperçu + test de sécurité), pour les relire dans la tour
+    @r.get("/admin/vision/verifications")
+    async def verifications(_a=Depends(require_admin)):
+        try:
+            import json as _json
+            return _json.loads((Path(__file__).parent / "tour" / "verifications.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {"date": "", "parcours": [], "securite": None}
+
     @r.get("/admin/vision/medias")
     async def medias(_a=Depends(require_admin)):
         return [m async for m in db.vision_medias.find({}, {"_id": 0, "chemin": 0}).sort("le", 1)]

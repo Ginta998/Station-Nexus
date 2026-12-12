@@ -205,7 +205,7 @@ def rapatriement(c):
     pg = c.rapatrier()
     assert pg.locator("[data-testid=rapatriement-nature]").count() == 1, "les œuvres à préciser ne sont pas listées"
     c.capture("rapatriement")
-    pg.evaluate("document.querySelectorAll('button').forEach(b=>{if(/Plus tard/.test(b.textContent))b.click()})"); pg.wait_for_timeout(600)  # la bulle de Rei peut couvrir le bas
+    # la bulle de Rei peut être ouverte : le bouton doit rester atteignable sans la fermer
     pg.locator("[data-testid=rapatriement-repondre-cr2]").scroll_into_view_if_needed()
     pg.click("[data-testid=rapatriement-repondre-cr2]"); pg.wait_for_timeout(4000)
     assert pg.locator("[data-testid=fiche-nature]").count() == 1, "« Répondre » n'ouvre pas la question"
@@ -221,11 +221,44 @@ def controle(c):
     n = pg.locator("[data-testid^=controle-cr]").count()
     assert n >= 5, f"trop peu de créations contrôlées : {n}"
     assert pg.locator("[data-testid=controle-bilan]").count() == 1, "pas de bilan « à regarder » (l'aperçu en a forcément)"
+    assert pg.locator("[data-testid=controle-completer]").count() <= 1
     pg.locator("[data-testid^=controle-aller-cr2-]").first.click(); pg.wait_for_timeout(4000)
     assert pg.locator("[data-testid=fiche-nature]").count() == 1, "« Aller voir » n'ouvre pas la bonne page"
 
 
-PARCOURS = [modifier_livre, fiche_oeuvre, sortie, reecrire, feuilleton, feuilleton_commentaires, serie_video, serie_sans_lien, editeur_type, rapatriement, controle]
+def pales(pg, sel):
+    """Les éléments trop pâles : la couleur de l'icône comparée au fond réellement affiché (pris dans une capture)."""
+    import io
+    from collections import Counter
+    from PIL import Image
+    els = pg.evaluate("""(sel) => [...document.querySelectorAll(sel)].map((b) => { const r = b.getBoundingClientRect(); const s = b.querySelector("svg"); if (!s || b.querySelector("img")) return { w: 0 };
+      return { n: b.dataset.testid || b.getAttribute("aria-label") || b.className, x: r.left, y: r.top, w: r.width, h: r.height, c: getComputedStyle(s).color }; })
+      .filter((e) => e.w > 4 && e.h > 4 && e.y >= 0 && e.y + e.h <= innerHeight)""", sel)
+    img = Image.open(io.BytesIO(pg.screenshot())).convert("RGB"); k0 = img.width / pg.viewport_size["width"]
+    lum = lambda c: sum(w * ((v / 255) / 12.92 if v / 255 <= .03928 else (((v / 255) + .055) / 1.055) ** 2.4) for w, v in zip((.2126, .7152, .0722), c))
+    out = []
+    for e in els:
+        try: c = tuple(int(float(v)) for v in e["c"][e["c"].index("(") + 1:e["c"].index(")")].replace("/", ",").split(",")[:3])
+        except Exception: continue
+        crop = img.crop((int(e["x"] * k0) + 2, int(e["y"] * k0) + 2, int((e["x"] + e["w"]) * k0) - 2, int((e["y"] + e["h"]) * k0) - 2)).resize((24, 24))
+        fond = Counter(crop.getdata()).most_common(1)[0][0]
+        L1, L2 = lum(c), lum(fond); k = (max(L1, L2) + .05) / (min(L1, L2) + .05)
+        if k < 2.2: out.append(f"{e['n']} ({k:.1f})")
+    return out
+
+
+def lisibilite(c):
+    """Lisibilité : Station au thème sombre (encre blanche) et Atelier clair ; aucune icône de la barre ni du dock ne disparaît."""
+    pg = c.ouvrir(atelier=True)
+    pg.evaluate("document.querySelectorAll('button').forEach(b=>{if(/Plus tard/.test(b.textContent))b.click()})")
+    pg.add_style_tag(content=":root,html,body{--on-media:#ffffff!important;--on-media-2:rgba(255,255,255,.72)!important}")
+    pg.wait_for_timeout(400)
+    p = pales(pg, "[data-testid=theme-btn],[data-testid=sound-btn],.at-icon,.at-search,.at-dock-b")
+    c.capture("lisibilite")
+    assert not p, "trop pâle sur son fond : " + ", ".join(p[:6])
+
+
+PARCOURS = [modifier_livre, fiche_oeuvre, sortie, reecrire, feuilleton, feuilleton_commentaires, serie_video, serie_sans_lien, editeur_type, rapatriement, controle, lisibilite]
 
 if __name__ == "__main__":
     noms = [a for a in sys.argv[1:] if not a.isdigit()]; tailles = [int(a) for a in sys.argv[1:] if a.isdigit()] or [390, 1280]

@@ -119,9 +119,17 @@ export default function Dialogue({ who, script: base, ctx: ctx0, inline = false,
   const prevSpk = useRef(who);
   useEffect(() => { if (me) return; if (spk !== prevSpk.current) { prevSpk.current = spk; playVoix(spk, "entre"); return; } if (["surprise", "heureuse", "inquiete", "rougit"].includes(expr)) playVoix(spk, expr); }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (spk === who) onMood && onMood(expr, !me && !done); else if (EQUIPE[spk]?.ennemi) onMood && onMood("neutre", false, spk); else onMood && onMood("surprise", false); }, [expr, me, done, spk]); // eslint-disable-line react-hooks/exhaustive-deps
+  // une bulle flottante ne cache jamais les boutons : la page réserve sa hauteur en bas (on peut faire défiler au-dessus)
+  const bulleR = useRef(null);
+  useEffect(() => {
+    if (inline) return undefined; const el = bulleR.current; if (!el) return undefined; const R = document.documentElement;
+    const maj = () => { const r = el.getBoundingClientRect(); R.style.setProperty("--nx-bulle-h", Math.max(0, Math.round(window.innerHeight - r.top)) + "px"); };
+    R.classList.add("nx-bulle-ouverte"); maj(); const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(maj) : null; ro?.observe(el); window.addEventListener("resize", maj);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", maj); if (!document.querySelector(".eq-bulle:not(.inline)") || document.querySelectorAll(".eq-bulle:not(.inline)").length <= 1) { R.classList.remove("nx-bulle-ouverte"); R.style.removeProperty("--nx-bulle-h"); } };
+  }, [inline, !!m]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return null;
   return (
-    <div className={"eq-bulle" + (inline ? " inline" : "") + (spk !== who ? " guest" : "") + (radio ? " radio" : "") + (m.ennemi ? " ennemi" : "") + (inv && creator && !EQUIPE[who]?.ennemi ? " envahie st" + inv.stade : "")} style={{ "--eq": m.couleur }} role="dialog" aria-label={`${m.nom}, ${m.role}`} data-testid={testid}>
+    <div ref={bulleR} className={"eq-bulle" + (inline ? " inline" : "") + (spk !== who ? " guest" : "") + (radio ? " radio" : "") + (m.ennemi ? " ennemi" : "") + (inv && creator && !EQUIPE[who]?.ennemi ? " envahie st" + inv.stade : "")} style={{ "--eq": m.couleur }} role="dialog" aria-label={`${m.nom}, ${m.role}`} data-testid={testid}>
       <div className="eq-head">
         <span className="eq-face" key={spk}><Visage who={spk} expr={expr} talking={!me && !done} /></span>
         <div className="eq-id"><b>{m.nom}</b><small className="mono">{m.ennemi ? <span className="eq-inconnu">{m.role.toUpperCase()} · HORS ÉQUIPE</span> : radio ? <span className="eq-radio" title="Elle est à son poste, ailleurs dans le vaisseau : elle parle dans l'oreillette">◉ À L'OREILLETTE · {LIEU[spk] || ""}</span> : <>{m.role.toUpperCase()} · <span className="eq-badge" title="Un membre de l'Équipe Nexus : seule la Station peut l'afficher">ÉQUIPE NEXUS</span>{lienVu(m) && <LienBadge who={m.id} />}</>}</small></div>
