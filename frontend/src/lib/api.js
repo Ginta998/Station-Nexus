@@ -1,9 +1,20 @@
+import { noterMission } from "@/lib/missions";
 import axios from "axios";
+import { preuveGarde, prepareGarde, GARDE_URLS } from "@/lib/garde";
+import { ICI, urlIci } from "@/lib/station";
 
 // le lanceur (public/index.html) donne l'adresse du serveur : une version publiée depuis GitHub n'a pas la sienne
 const BACKEND_URL = typeof window !== "undefined" && typeof window.__NX_BACKEND === "string" ? window.__NX_BACKEND : process.env.REACT_APP_BACKEND_URL;
-export const API = `${BACKEND_URL}/api`;
+// la Station de la page voyage dans l'adresse du serveur (/api/~ada/…) : images, sons et modules la portent tout seuls
+export const API = `${BACKEND_URL}/api${ICI ? `/~${ICI}` : ""}`;
+// les modules ouverts dans la Station (ex. le Carnet) lisent ici l'adresse du serveur, jamais dans leur URL
+if (typeof window !== "undefined") window.__NX_API = API;
 export const api = axios.create({ baseURL: API, timeout: 20000 });
+
+// une adresse de Station qui n'existe pas (faute de frappe, Station fermée) : l'app affiche un message au lieu d'une page cassée
+api.interceptors.response.use((r) => r, (e) => { if (e?.response?.status === 404 && e.response.data?.detail === "Station inconnue") { try { window.dispatchEvent(new Event("nx-station-inconnue")); } catch (_) { /* rien */ } }
+  if (e?.response?.status === 403 && e.response.data?.quarantaine === true && !String(e.config?.url || "").includes("/auth/secours")) { try { window.dispatchEvent(new Event("nx-quarantaine")); } catch (_) { /* rien */ } } // Sayuri a fermé la porte : SayuriGarde affiche la quarantaine
+  return Promise.reject(e); });
 
 // attach auth token if present
 api.interceptors.request.use((config) => {
@@ -11,11 +22,64 @@ api.interceptors.request.use((config) => {
   if (t) config.headers.Authorization = `Bearer ${t}`;
   return config;
 });
+// la garde anti-robot : les formulaires sensibles portent une preuve résolue en silence (lib/garde.js)
+const defiGarde = () => axios.get(`${API}/garde/defi`, { timeout: 10000 }).then((r) => r.data);
+api.interceptors.request.use(async (config) => {
+  if ((config.method || "").toLowerCase() === "post" && GARDE_URLS.test(String(config.url || "").split("?")[0])) {
+    try { config.headers["X-Garde"] = await preuveGarde(defiGarde); } catch (_) { /* sans preuve : le serveur répondra, et on réessaiera */ }
+  }
+  return config;
+});
+// les gestes de création : quand un enregistrement réussit, on le dit à la Station (les incursions des Effaceurs écoutent)
+const NOMS = /^(character|place|lore)$/;
+function gestes(c) {
+  const m = (c.method || "").toLowerCase(); if (m !== "post" && m !== "put") return [];
+  const u = String(c.url || "").split("?")[0]; let b = c.data;
+  if (typeof b === "string") { try { b = JSON.parse(b); } catch (_) { b = null; } }
+  if (/^\/atelier\/items(\/[^/]+)?$/.test(u)) { const g = ["brouillon"]; if (b && b.fields && b.fields.manuscrit) g.push(c.method.toLowerCase() === "post" ? "manuscrit_cree" : "manuscrit"); if (b && NOMS.test(b.kind || "")) g.push("nom"); if (b && (b.image || (b.media && b.media.length))) g.push("image"); return g; }
+  if (/^\/atelier\/universes(\/[^/]+)?$/.test(u)) return ["nom"];
+  if (u === "/atelier/files") { const f = b && typeof b.get === "function" ? b.get("file") : null; return f && /^image\//.test(f.type || "") ? ["image"] : []; }
+  if (/^\/creations(\/[^/]+)?$/.test(u)) return b && (b.cover || b.image) ? ["oeuvre", "image"] : ["oeuvre"];
+  if (/^\/(newsletters|announcements|journal)(\/[^/]+)?$/.test(u)) return ["porte"];
+  return [];
+}
+api.interceptors.response.use((r) => {
+  // les missions du public : un commentaire, un abonnement (lib/missions.js)
+  try { const u = String((r.config || {}).url || "").split("?")[0]; if ((r.config || {}).method === "post") { if (u === "/comments") noterMission("commente"); if (u === "/subscribers") noterMission("abonne"); } } catch (_) { /* rien */ }
+  try { const g = gestes(r.config || {}); if (g.length && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("nx-geste", { detail: { g } })); } catch (_) { /* rien */ }
+  return r;
+});
+// on prépare la première preuve tôt, en silence, quand la page est calme
+if (typeof window !== "undefined") setTimeout(() => { try { (window.requestIdleCallback || setTimeout)(() => prepareGarde(defiGarde).catch(() => {})); } catch (_) { /* rien */ } }, 4000);
 
 // auth
 export const authRegister = (p) => api.post("/auth/register", p).then((r) => r.data);
 export const authLogin = (p) => api.post("/auth/login", p).then((r) => r.data);
 export const authGoogleSession = (session_id) => api.post("/auth/google/session", { session_id }).then((r) => r.data);
+export const auth2faVerify = (ticket, code) => api.post("/auth/2fa/verify", { ticket, code }).then((r) => r.data);
+export const get2fa = () => api.get("/auth/2fa").then((r) => r.data);
+export const setup2fa = () => api.post("/auth/2fa/setup").then((r) => r.data);
+export const enable2fa = (code) => api.post("/auth/2fa/enable", { code }).then((r) => r.data);
+export const disable2fa = (code) => api.post("/auth/2fa/disable", { code }).then((r) => r.data);
+export const getAdminJournal = () => api.get("/admin/journal").then((r) => r.data);
+export const forgetDevice = (fp) => api.delete(`/admin/journal/devices/${encodeURIComponent(fp)}`).then((r) => r.data);
+export const getTour = () => api.get("/admin/tour").then((r) => r.data);
+// le registre des licences (tour de contrôle)
+export const getLicences = () => api.get("/admin/licences").then((r) => r.data);
+export const saveLicence = (l) => (l.id ? api.put(`/admin/licences/${l.id}`, l) : api.post("/admin/licences", l)).then((r) => r.data);
+export const retirerLicence = (id) => api.delete(`/admin/licences/${id}`).then((r) => r.data);
+export const addPreuve = (id, p) => api.post(`/admin/licences/${id}/preuves`, p).then((r) => r.data);
+export const getPreuve = (pid) => api.get(`/admin/licences/preuves/${pid}`, { responseType: "blob" }).then((r) => r.data);
+export const exportLicences = () => api.get("/admin/licences/export").then((r) => r.data);
+export const getTourStockage = () => api.get("/admin/tour/stockage").then((r) => r.data);
+export const getTourComptes = (q = "", skip = 0) => api.get("/admin/tour/comptes", { params: { q, skip } }).then((r) => r.data);
+export const getNuke = () => api.get("/admin/station/nuke").then((r) => r.data);
+export const askNuke = (station, phrase, code) => api.post("/admin/station/nuke", { station, phrase, code: code || null }).then((r) => r.data);
+export const cancelNuke = () => api.delete("/admin/station/nuke").then((r) => r.data);
+export const decodeFiligrane = (text) => api.post("/admin/filigrane/decode", { text }).then((r) => r.data);
+export const videoLink = (id, kind = "film") => api.post(`/creations/${id}/video/link`, null, { params: { kind } }).then((r) => `${API}${r.data.url.replace(/^\/api/, "")}`);
+// un titre d'album : un lien éphémère, entier si on y a droit, sinon l'extrait de 30 secondes
+export const trackLink = (cid, tid) => api.post(`/creations/${cid}/tracks/${tid}/link`).then((r) => ({ ...r.data, url: /^(blob|data):/.test(r.data.url) ? r.data.url : `${API}${r.data.url.replace(/^\/api/, "")}` }));
 export const authMe = () => api.get("/auth/me").then((r) => r.data);
 export const authSync = (p) => api.put("/auth/sync", p).then((r) => r.data);
 export const authClaimAdmin = (pin) => api.post("/auth/claim-admin", { pin }).then((r) => r.data);
@@ -29,6 +93,7 @@ export const posterUrl = (id, v, w) => `${API}/creations/${id}/poster?${v ? `v=$
 export const bgUrl = (id, v) => `${API}/creations/${id}/bg${v ? `?v=${encodeURIComponent(v)}` : ""}`;
 export const createCreation = (p) => api.post("/creations", p).then((r) => r.data);
 // allowClear : uniquement quand l'éditeur a chargé la version complète (on peut alors vraiment vider une liste)
+export const setBrouillon = (id, v) => api.put(`/creations/${id}/brouillon`, { brouillon: !!v }).then((r) => r.data);
 export const updateCreation = (id, p, allowClear = false) => api.put(`/creations/${id}`, p, { params: allowClear ? { allow_clear: 1 } : {}, timeout: 120000 }).then((r) => r.data);
 export const deleteCreation = (id) => api.delete(`/creations/${id}`).then((r) => r.data);
 export const uploadAudio = (id, file) => {
@@ -53,13 +118,22 @@ export const uploadVideo = (id, kind, file, onProgress) => {
   }).then((r) => r.data);
 };
 export const deleteVideo = (id, kind) => api.delete(`/creations/${id}/video`, { params: { kind } }).then((r) => r.data);
-export const videoUrl = (id, kind, v) => `${API}/creations/${id}/video?kind=${kind}${v ? `&v=${encodeURIComponent(v)}` : ""}`;
+// le film payant se vérifie côté serveur : la balise vidéo ne peut pas envoyer d'en-tête, le jeton passe dans l'adresse
+const tokQ = () => { try { const t = localStorage.getItem("sx_token"); return t ? `&t=${encodeURIComponent(t)}` : ""; } catch (_) { return ""; } };
+export const videoUrl = (id, kind, v) => `${API}/creations/${id}/video?kind=${kind}${v ? `&v=${encodeURIComponent(v)}` : ""}${kind === "film" ? tokQ() : ""}`;
 
 export const uploadChapterAudio = (cid, chid, file) => {
   const fd = new FormData(); fd.append("file", file);
   return api.post(`/creations/${cid}/chapters/${chid}/audio`, fd).then((r) => r.data);
 };
 export const deleteChapterAudio = (cid, chid) => api.delete(`/creations/${cid}/chapters/${chid}/audio`).then((r) => r.data);
+// Les planches d'un chapitre (manga, BD, webtoon) : envoi du document, liens de lecture signés
+export const uploadPlanches = (cid, chid, files, mode = "ajouter", onProg) => {
+  const fd = new FormData(); [...files].forEach((f) => fd.append("files", f)); fd.append("mode", mode);
+  return api.post(`/creations/${cid}/chapters/${chid}/planches`, fd, { timeout: 0, onUploadProgress: (e) => onProg?.(e.total ? e.loaded / e.total : 0) }).then((r) => r.data);
+};
+export const deletePlanches = (cid, chid) => api.delete(`/creations/${cid}/chapters/${chid}/planches`).then((r) => r.data);
+export const plancheLinks = (cid, chid) => api.post(`/creations/${cid}/chapters/${chid}/planches/lien`).then((r) => r.data);
 export const chapterAudioUrl = (cid, chid) => `${API}/creations/${cid}/chapters/${chid}/audio`;
 
 // inline media assets (images + music cues placed inside chapters)
@@ -166,6 +240,10 @@ export const pushSubscribe = (subscription, pref) => api.post("/push/subscribe",
 export const pushPref = (pref) => api.post("/push/pref", { pref }).then((r) => r.data);
 export const pushUnsubscribe = (endpoint) => api.post("/push/unsubscribe", endpoint ? { endpoint } : {}).then((r) => r.data);
 export const pushTest = () => api.post("/push/test").then((r) => r.data);
+// les notifications du créateur (un commentaire sur une création…)
+export const mesNotifs = () => api.get("/notifications").then((r) => r.data);
+export const notifsLues = (id) => api.post("/notifications/lues", id ? { id } : {}).then((r) => r.data);
+export const notifsMail = (on) => api.put("/notifications/mail", { on }).then((r) => r.data);
 
 // journal de bord
 export const listJournal = (params = {}) => api.get("/journal", { params }).then((r) => r.data);
@@ -177,6 +255,9 @@ export const listJournalCategories = () => api.get("/journal/categories").then((
 export const createJournalCategory = (p) => api.post("/journal/categories", p).then((r) => r.data);
 export const updateJournalCategory = (id, p) => api.put(`/journal/categories/${id}`, p).then((r) => r.data);
 export const deleteJournalCategory = (id) => api.delete(`/journal/categories/${id}`).then((r) => r.data);
+// la bêta-lecture côté lecteur : un lien privé (32 caractères), rien d'autre
+export const betaRead = (token) => api.get(`/beta/${encodeURIComponent(token)}`).then((r) => r.data);
+export const betaPost = (token, body) => api.post(`/beta/${encodeURIComponent(token)}/retours`, body).then((r) => r.data);
 export const uploadJournalImage = (file) => { const fd = new FormData(); fd.append("file", file); return api.post("/journal-files", fd, { timeout: 120000 }).then((r) => r.data); };
 // les URLs d'images du journal sont relatives (/api/...) : on les rend absolues
 export const mediaUrl = (u) => (u && u.startsWith("/api/") ? `${BACKEND_URL}${u}` : u || "");
@@ -188,6 +269,10 @@ export const exportMyData = () => api.get("/me/export", { responseType: "blob" }
 export const deleteMyAccount = (confirm) => api.delete("/me", { data: { confirm } }).then((r) => r.data);
 export const reportContent = (p) => api.post("/reports", p).then((r) => r.data);
 export const listReports = () => api.get("/reports").then((r) => r.data);
+export const getDefense = () => api.get("/admin/defense").then((r) => r.data);
+export const blockIp = (ip, hours) => api.post("/admin/defense/blocks", { ip, hours }).then((r) => r.data);
+export const dismissIp = (ip) => api.post(`/admin/defense/dismiss/${encodeURIComponent(ip)}`).then((r) => r.data);
+export const unblockIp = (ip) => api.delete(`/admin/defense/blocks/${encodeURIComponent(ip)}`).then((r) => r.data);
 export const decideReport = (id, p) => api.put(`/reports/${id}`, p).then((r) => r.data);
 export const getLegalInfo = () => api.get("/legal-info").then((r) => r.data);
 export const saveLegalInfo = (p) => api.put("/legal-info", p).then((r) => r.data);
@@ -219,7 +304,7 @@ export const downloadBackup = async () => {
 
 // ---- Le lien à partager : il passe par la page d'aperçu du serveur (titre, texte et image dans WhatsApp, Messages, Discord…)
 export const shareLink = (id, unitIndex) => {
-  if (!id) return window.location.origin;
+  if (!id) return /^https?:\/\//.test(API) ? `${API}/s` : urlIci(); // la Station elle-même : son nom, son accroche, sa bannière
   if (/^https?:\/\//.test(API)) return `${API}/s/${id}${unitIndex != null && unitIndex >= 0 ? `?u=${unitIndex}` : ""}`;
-  return `${window.location.origin}/oeuvre/${id}`;
+  return `${urlIci()}/oeuvre/${id}`;
 };

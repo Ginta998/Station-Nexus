@@ -1,0 +1,10 @@
+/* Les Stations amies, en bas de la Station publique */
+.sam{max-width:1100px;margin:28px auto 0;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.sam h2{font-family:var(--font-display,inherit);font-size:clamp(20px,3vw,26px);margin:0;color:var(--text-primary)}
+.sam-sous{margin:4px 0 12px;color:var(--text-secondary);font-size:14px}
+.sam-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.sam-c{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:170px;padding:16px;border-radius:var(--radius-base,10px);background:center/cover;color:#fff;text-decoration:none;box-shadow:0 14px 30px -18px rgba(0,0,0,.6);transition:transform .25s}
+.sam-c:hover,.sam-c:focus-visible{transform:translateY(-3px)}
+.sam-c b{font-family:var(--font-display,inherit);font-size:20px;line-height:1.1}
+.sam-c span{font-size:13px;opacity:.85}
+.sam-c em{font-style:normal;font-size:14px;opacity:.92}

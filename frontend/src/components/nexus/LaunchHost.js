@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { sansBrouillon } from "@/lib/versAtelier";
 import { useQuery } from "@tanstack/react-query";
 import { listCreations, listCategories, posterUrl, bgUrl } from "@/lib/api";
 import { playLaunch, getLaunchSound, launchFormatOf } from "@/lib/launchSound";
@@ -20,12 +21,12 @@ import "@/components/nexus/launch.css";
 // N'importe quel endroit demande l'entrée avec l'événement nx-start { id, quick }.
 const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 const resumable = (it) => (it.launch_type === "chapters" && it.chapters?.length && readJ("sx_progress_" + it.id)) || (it.launch_type === "episodes" && it.episodes?.length && readJ("sx_eplast_" + it.id) != null);
-const CTA = { vhs: "▶ PLAY", vinyle: "◉ FACE A", livre: "OUVERTURE" };
+const CTA = { vhs: "▶ PLAY", vinyle: "◉ FACE A", codex: "◈ CODEX", livre: "OUVERTURE" };
 
 export default function LaunchHost() {
   const nav = useNavigate();
   const { sfx, uiVolume = 0.6, muted } = useApp();
-  const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
+  const { data: all = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: sansBrouillon });
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const catOf = useMemo(() => Object.fromEntries(cats.map((c) => [c.key, c])), [cats]);
   const [launch, setLaunch] = useState(null);
@@ -36,6 +37,8 @@ export default function LaunchHost() {
 
   const go = useCallback((x) => {
     setLaunch(null);
+    // l'essai depuis la salle des splashs : on regarde la cinématique et le son, sans entrer dans l'œuvre
+    if (x.essai) return;
     // Un voile tient l'écran le temps que le monde se charge (il est retiré par le monde, ou au bout de 4 s au plus tard)
     if (!document.getElementById("nx-veil")) { const v = document.createElement("div"); v.id = "nx-veil"; v.setAttribute("aria-hidden", "true"); document.body.appendChild(v); setTimeout(() => v.remove(), 4000); }
     nav(`/oeuvre/${x.id}`, { state: quickR.current && resumable(x.it) ? { resume: true } : undefined });
@@ -43,17 +46,18 @@ export default function LaunchHost() {
 
   useEffect(() => {
     const h = (ev) => {
-      const id = ev.detail?.id; if (!id) return;
+      const id = ev.detail?.id; if (!id) return; const essai = !!ev.detail?.essai;
       const all = allR.current; const it = all.find((c) => c.id === id);
-      if (!it) { sfx?.("select"); nav(`/oeuvre/${id}`); return; }
+      if (!it) { if (essai) return; sfx?.("select"); nav(`/oeuvre/${id}`); return; }
       const c = catOf[it.category];
-      const x = { id, it, title: it.title || "Sans titre", sub: it.tagline || "", format: fmtOfCreation(it, c?.label), emblem: it.kanji || c?.kanji || "核", house: (it.univers || "STATION NEXUS").toUpperCase(), cote: `SN-${String((it.order ?? all.indexOf(it)) + 1).padStart(3, "0")}`, kind: kindOfCreation(it), spine: mergeJaq(jdR.current, it.jaquette), ...edOfIt(it, jdR.current), up: it.category === "avenir", cover: it.has_poster ? posterUrl(it.id, it.updated_at, 480) : "" };
+      const x = { id, it, essai, rect: essai && Array.isArray(ev.detail?.rect) ? ev.detail.rect : null, title: it.title || "Sans titre", sub: it.tagline || "", format: fmtOfCreation(it, c?.label), emblem: it.kanji || c?.kanji || "核", house: (it.univers || "STATION NEXUS").toUpperCase(), cote: `SN-${String((it.order ?? all.indexOf(it)) + 1).padStart(3, "0")}`, kind: kindOfCreation(it), spine: mergeJaq(jdR.current, it.jaquette), ...edOfIt(it, jdR.current), up: it.category === "avenir", cover: it.has_poster ? posterUrl(it.id, it.updated_at, 480) : "" };
       try { const r = readJ("sx_recent") || []; localStorage.setItem("sx_recent", JSON.stringify([id, ...r.filter((y) => y !== id)].slice(0, 8))); } catch (_) {}
       try { [posterUrl(id, it.updated_at), it.has_bg ? bgUrl(id, it.updated_at) : null].filter(Boolean).forEach((u) => { const im = new Image(); im.decoding = "async"; im.src = u; im.decode?.().catch(() => {}); }); } catch (_) {}
       quickR.current = !!ev.detail?.quick;
-      sfx?.("select");
+      // un seul son : celui du lancement (l'objet qui s'ouvre et l'animation derrière vont ensemble), sans clic avant ni son d'entrée après
+      window.__nxLaunchAt = Date.now();
       playLaunch(muted ? 0 : uiVolume, getLaunchSound(launchFormatOf(x.format)));
-      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { go(x); return; }
+      if (!essai && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { go(x); return; }
       setLaunch(x);
     };
     window.addEventListener("nx-start", h); return () => window.removeEventListener("nx-start", h);
@@ -71,11 +75,20 @@ export default function LaunchHost() {
 
   if (!launch) return null;
   // Rendu dans <body> : au-dessus de tout ce qui est ouvert (fenêtre d'univers, notice…), quel que soit l'empilement de l'App
-  return createPortal(
+  const fx = (
     <div className={"nx-launchfx f-" + launch.format + (leaving ? " out" : "")} onClick={() => go(launch)} data-testid="nx-launchfx" role="status" aria-label={`Lancement de ${launch.title}`}>
       <i className="nx-lf-glow" aria-hidden="true" />
       <div className="nx-lf-obj">{edOf(launch)?.etui ? <EtuiLaunch b={launch} em={launch.emblem} cover={launch.cover}><Face b={launch} cover={launch.cover} /></EtuiLaunch> : <Box3D b={launch} cover={launch.cover} open />}</div>
       <p className="nx-lf-t"><span className="mono">{CTA[launch.format] || CTA.livre}</span>{launch.title}</p>
-      <small className="mono nx-lf-skip">TOUCHE OU CLIC POUR PASSER</small>
-    </div>, document.body);
+      <small className="mono nx-lf-skip">{launch.essai ? "ESSAI · TOUCHE POUR FERMER" : "TOUCHE OU CLIC POUR PASSER"}</small>
+    </div>);
+  // l'essai depuis la salle des splashs : la même cinématique, réduite pour tenir dans l'écran de la salle (rien ne se ferme autour)
+  if (launch.rect) {
+    const [x, y, w, h] = launch.rect, W = window.innerWidth, H = window.innerHeight, s = Math.min(w / W, h / H);
+    return createPortal(
+      <div className="nx-launch-mini" style={{ position: "fixed", left: x, top: y, width: w, height: h, overflow: "hidden", zIndex: 3200, background: "#000" }}>
+        <div style={{ position: "absolute", left: (w - W * s) / 2, top: (h - H * s) / 2, width: W, height: H, transform: `scale(${s})`, transformOrigin: "0 0" }}>{fx}</div>
+      </div>, document.body);
+  }
+  return createPortal(fx, document.body);
 }

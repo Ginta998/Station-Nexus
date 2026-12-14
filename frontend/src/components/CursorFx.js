@@ -1,3 +1,4 @@
+import { eco } from "@/lib/eco";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import "@/components/cursorFx.css";
@@ -9,7 +10,7 @@ import "@/components/cursorFx.css";
 */
 export default function CursorFx({ type, color, layer = "world" }) {
   const root = useRef(null); const a = useRef(null); const b = useRef(null); const txt = useRef(null); const trail = useRef([]);
-  const on = type && type !== "none";
+  const on = type && type !== "none" && !eco();
   useEffect(() => {
     if (!on) return undefined;
     if (window.matchMedia?.("(hover: none)").matches) return undefined;

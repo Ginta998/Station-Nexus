@@ -202,20 +202,20 @@ function Fiche({ r, at, onClose, onPlay, onEdit, onNote, patch }) {
               <button type="button" className={"cn-btn ic" + (r.fav ? " on" : "")} onClick={() => patch(r, { fav: !r.fav })} title="Coup de cœur" data-testid="cinema-fiche-fav">{r.fav ? <IoHeart /> : <IoHeartOutline />}</button>
               <button type="button" className="cn-btn ic" onClick={() => onEdit(r)} title="Modifier"><IoCreateOutline /></button>
             </div>
+            {r.kind === "serie" && r.eps?.length > 0 && (
+              <><p className="mono cn-eps-k">LES ÉPISODES · CHOISIS CELUI QUE TU VEUX</p><ol className="cn-eps" data-testid="cinema-fiche-eps">{r.eps.map((e, i) => { const p = num("nx-pos:" + e.url); const d = num("nx-dur:" + e.url); return (
+                <li key={i}><button type="button" onClick={() => { onClose(); onPlay(r, i); }}>
+                  <span className="cn-ep-th" style={{ backgroundImage: `url(${yt(e.url)})` }}>{p > 5 && <i style={{ width: Math.min(100, (p / (d || p * 4)) * 100) + "%" }} />}</span>
+                  <span className="cn-ep-tx"><small className="mono">ÉPISODE {i + 1}</small><b>{e.title || `Épisode ${i + 1}`}</b></span>
+                  <IoPlay />
+                </button></li>); })}</ol></>
+            )}
             <div className="cn-stars" aria-label="Ma note">{[1, 2, 3, 4, 5].map((k) => <button key={k} type="button" onClick={() => patch(r, { rating: r.rating === k ? 0 : k })} aria-label={`${k} sur 5`} data-testid={`cinema-star-${k}`}>{(r.rating || 0) >= k ? <IoStar /> : <IoStarOutline />}</button>)}<small className="mono">MA NOTE</small></div>
             <div className="cn-fnote">
               <p className="mono">CE QUI M'INSPIRE</p>
               {txt ? <p className="cn-fnote-t">{txt.slice(0, 600)}{txt.length > 600 ? "…" : ""}</p> : <p className="cn-fnote-t dim">Une scène, une façon de raconter, une surprise…</p>}
               <button type="button" className="cn-btn sm" onClick={() => onNote(r)} data-testid="cinema-fiche-note">{txt ? "Reprendre mes notes" : "Écrire ce qui m'inspire"}</button>
             </div>
-            {r.kind === "serie" && r.eps?.length > 0 && (
-              <ol className="cn-eps">{r.eps.map((e, i) => { const p = num("nx-pos:" + e.url); const d = num("nx-dur:" + e.url); return (
-                <li key={i}><button type="button" onClick={() => { onClose(); onPlay(r, i); }}>
-                  <span className="cn-ep-th" style={{ backgroundImage: `url(${yt(e.url)})` }}>{p > 5 && <i style={{ width: Math.min(100, (p / (d || p * 4)) * 100) + "%" }} />}</span>
-                  <span className="cn-ep-tx"><small className="mono">ÉPISODE {i + 1}</small><b>{e.title || `Épisode ${i + 1}`}</b></span>
-                  <IoPlay />
-                </button></li>); })}</ol>
-            )}
           </div>
         </div>
         <Gallery r={r} patch={patch} />

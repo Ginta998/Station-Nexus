@@ -7,6 +7,7 @@ import "@/components/atelier/radio.css";
 import { useSel, SelBtn, BulkBar } from "@/components/atelier/Bulk";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 import AlbumsShelf from "@/components/atelier/Albums";
+import { CoverDialog } from "@/components/atelier/AlexCore";
 
 const RD_CATS = ["Calme", "Épique", "Écriture", "Combat", "Mélancolie", "Nuit", "Lo-fi", "Bandes originales"];
 const ORIGIN = typeof window !== "undefined" ? window.location.origin : "";
@@ -98,6 +99,10 @@ export function useRadio(at) {
     };
     window.addEventListener("message", on); return () => window.removeEventListener("message", on);
   }, []);
+  // une seule musique à la fois : si une autre radio (ou la musique de lecture) part, celle-ci se met en pause ; si celle-ci part, les autres se taisent
+  const uid = useRef(Math.random().toString(36).slice(2));
+  useEffect(() => { const f = (e) => { const c = live.current; if (e.detail !== uid.current && c.pl && c.info.state === 1) c.cmd("pauseVideo"); }; window.addEventListener("nx-une-musique", f); return () => window.removeEventListener("nx-une-musique", f); }, []);
+  useEffect(() => { if (info.state === 1) { try { window.dispatchEvent(new CustomEvent("nx-une-musique", { detail: uid.current })); } catch (_) { /* rien */ } } }, [info.state]);
   useEffect(() => {
     if (pl && !pl.cover && !pl.thumb && info.vid) at.saveConfig({ radio: list.map((x) => (x.id === pl.id ? { ...x, thumb: thumb(info.vid) } : x)) });
   }, [info.vid]); // eslint-disable-line
@@ -186,24 +191,30 @@ export function Progress({ r }) {
   );
 }
 
-export default function RadioView({ radio: r }) {
+// Les étagères de la Radio : un seul fonctionnement. Une playlist (un lien YouTube, ou une fusion) se range sur une étagère,
+// sous la forme d'un vinyle ou d'un CD gravé. Tes catégories (Réglages : « Organiser »), tes favoris tout en haut,
+// et la recherche toujours là : elle filtre tes disques, et Entrée cherche sur YouTube.
+const catsDe = (r, cfg) => { const used = [...new Set(r.list.map((p) => p.cat).filter(Boolean))]; const ord = (cfg || []).filter(Boolean); return [...ord, ...used.filter((c) => !ord.includes(c))]; };
+export default function RadioView({ radio: r, at }) {
   const [adding, setAdding] = useState(false);
-  const [yt, setYt] = useState(false);
   const [edit, setEdit] = useState(null);
   const [full, setFull] = useState(false);
-  const [cat, setCat] = useState("");
+  const [orga, setOrga] = useState(false);
+  const [q, setQ] = useState("");
   const sel = useSel();
   const cur = r.pl; const i = r.info;
   const picked = r.list.filter((p) => sel.has(p.id));
+  const cfgCats = at?.config?.radio_cats; const cats = catsDe(r, cfgCats);
+  const saveCats = (l) => at?.saveConfig({ radio_cats: l });
   const merge = async () => {
     if (picked.length < 2) return toast.error("Choisis au moins 2 playlists à fusionner");
-    const name = (await labPrompt("Nom de la nouvelle station", picked.map((p) => p.title).join(" + ").slice(0, 60))); if (!name || !name.trim()) return;
+    const name = (await labPrompt("Nom de la nouvelle playlist", picked.map((p) => p.title).join(" + ").slice(0, 60))); if (!name || !name.trim()) return;
     const t = toast.loading("Fusion des playlists…");
     const vids = [...new Set((await Promise.all(picked.map(idsOf))).flat())];
     toast.dismiss(t);
     if (!vids.length) return toast.error("Aucun morceau trouvé");
-    r.save([...r.list, { id: Date.now().toString(36), title: name.trim(), url: `https://www.youtube.com/watch?v=${vids[0]}`, vids, thumb: thumb(vids[0]), color: picked[0].color }]);
-    toast.success(`Station créée · ${vids.length} morceaux${vids.length > 200 ? " (200 lus à la suite)" : ""}`); sel.clear();
+    r.save([...r.list, { id: Date.now().toString(36), title: name.trim(), url: `https://www.youtube.com/watch?v=${vids[0]}`, vids, thumb: thumb(vids[0]), color: picked[0].color, forme: "cd", cat: picked[0].cat || "" }]);
+    toast.success(`CD gravé · ${vids.length} morceaux${vids.length > 200 ? " (200 lus à la suite)" : ""}`); sel.clear();
   };
   const delMany = async () => {
     if (!(await labConfirm(`Supprimer ${picked.length} playlist(s) ?`))) return;
@@ -211,23 +222,24 @@ export default function RadioView({ radio: r }) {
     r.save(r.list.filter((p) => !sel.has(p.id))); toast.success("Supprimées"); sel.clear();
   };
   const hero = cur ? artOf(cur, i.vid) : coverOf(r.list[0]);
-  const cats = [...new Set(r.list.map((p) => p.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const n = norm(q.trim());
+  const vis = (p) => !n || norm(`${p.title} ${p.cat || ""}`).includes(n);
+  const favs = r.list.filter((p) => p.fav && vis(p));
+  const etageres = [...(favs.length ? [["@fav", "Favoris", favs]] : []), ...cats.map((c) => [c, c, r.list.filter((p) => p.cat === c && vis(p))]), ["", "Sans catégorie", r.list.filter((p) => !p.cat && vis(p))]].filter(([k, , l]) => l.length || (k && k !== "@fav" && !n));
+  const tri = (l) => [...l.filter((p) => p.fav), ...l.filter((p) => !p.fav)];
   return (
     <section className="at-view rd-view" style={{ "--rc": cur?.color || r.list[0]?.color || "var(--brand)" }} data-testid="radio-view">
       <div className="rd-hero" style={{ "--art": hero ? `url(${hero})` : "none" }}>
         <div className="rd-hero-bg" />
         <div className="rd-hero-in">
-          {/* Disque : la pochette remplit tout le vinyle (les vignettes YouTube ont des bandes noires : on les recadre) */}
           <span className={"rd-hero-art rd-disc" + (r.playing ? " spin" : "")}>
             {hero ? <span className={"rd-disc-art" + (/ytimg\.com/.test(hero) ? " yt" : "")} style={{ backgroundImage: `url(${hero})` }} /> : <IoRadioOutline size={64} />}
-            <span className="rd-disc-grooves" aria-hidden="true" />
-            <span className="rd-disc-gloss" aria-hidden="true" />
-            <span className="rd-disc-hole" aria-hidden="true" />
+            <span className="rd-disc-grooves" aria-hidden="true" /><span className="rd-disc-gloss" aria-hidden="true" /><span className="rd-disc-hole" aria-hidden="true" />
           </span>
           <div className="rd-hero-txt">
             <p className="mono rd-eye"><span className={"rd-live" + (r.playing ? " on" : "")} /> {cur ? (r.playing ? "EN ONDE" : "EN PAUSE") : "RADIO NEXUS"}{r.station ? " · MODE STATION" : ""}</p>
             <h1 data-testid="radio-now-title">{cur ? i.title || cur.title : "Ta radio personnelle"}</h1>
-            <p className="rd-sub">{cur ? `${i.author ? i.author + " · " : ""}${cur.title}${i.n ? ` · ${(i.i || 0) + 1}/${i.n}` : ""}` : `${r.list.length} playlist${r.list.length > 1 ? "s" : ""} · lance-en une ou laisse la Station choisir.`}</p>
+            <p className="rd-sub">{cur ? `${i.author ? i.author + " · " : ""}${cur.title}${i.n ? ` · ${(i.i || 0) + 1}/${i.n}` : ""}` : `${r.list.length} playlist${r.list.length > 1 ? "s" : ""} sur tes étagères · lance-en une ou laisse la Station choisir.`}</p>
             {cur ? <><Controls r={r} /><Progress r={r} /><div className="rd-hero-x">
               <button className="rd-btn sm ghost" onClick={() => setFull(true)} data-testid="radio-full"><IoExpandOutline size={15} /> Plein écran</button>
               {!r.kept() && <button className="rd-btn sm ghost" onClick={r.keep} data-testid="radio-hero-keep"><IoAdd size={15} /> Ajouter à ma radio</button>}
@@ -238,27 +250,49 @@ export default function RadioView({ radio: r }) {
               </div>
             )}
           </div>
+          {cur && i.ids?.length > 1 && <aside className="rd-face" aria-label="La face en cours"><p className="rd-face-h mono"><span>{cur.forme === "cd" ? "LE CD" : "FACE A"}</span><span>{i.ids.length} TITRES</span></p><Queue r={r} compact /></aside>}
         </div>
       </div>
 
-      <AlbumsShelf radio={r} />
-      <div className="rd-sec-h"><h2>Tes playlists</h2><div className="rd-sec-a">{r.list.length > 1 && <SelBtn sel={sel} className="rd-btn sm ghost" />}<button className={"rd-btn sm ghost" + (yt ? " on" : "")} onClick={() => { setYt((v) => !v); setAdding(false); }} data-testid="radio-yt-toggle"><IoSearch size={15} /> Chercher sur YouTube</button><button className="rd-btn sm" onClick={() => { setAdding(true); setYt(false); }} data-testid="radio-add"><IoAdd size={16} /> Ajouter un lien</button></div></div>
-      {yt && <RadioYt r={r} />}
-      {r.list.length > 0 && <SearchAll r={r} />}
-      {adding && <AddForm r={r} onDone={() => setAdding(false)} />}
-      {!r.list.length && !adding && <p className="rd-empty">Colle le lien d'une playlist YouTube (ou d'une vidéo) pour créer ta première station.</p>}
-      {cats.length > 0 && <div className="rd-cats" role="tablist">{["", ...cats].map((c) => <button key={c || "all"} role="tab" aria-selected={cat === c} className={cat === c ? "on" : ""} onClick={() => setCat(c)} data-testid={`radio-cat-${c || "tout"}`}>{c || "Tout"}</button>)}</div>}
-      <div className="rd-grid">
-        {r.list.filter((p) => !cat || p.cat === cat).map((p, k) => <PlCard key={p.id} p={p} k={k} r={r} on={cur?.id === p.id} onEdit={() => setEdit(p)} sel={sel} />)}
-      </div>
+      <RadioYt r={r} q={q} setQ={setQ} />
+      <div className="rd-sec-h"><h2>Tes étagères</h2><div className="rd-sec-a">{r.list.length > 1 && <SelBtn sel={sel} className="rd-btn sm ghost" />}<button className="rd-btn sm ghost" onClick={() => setOrga(true)} data-testid="radio-orga"><IoListOutline size={15} /> Organiser</button><button className="rd-btn sm" onClick={() => setAdding((v) => !v)} data-testid="radio-add"><IoAdd size={15} /> Ajouter une playlist</button></div></div>
+      {adding && <AddForm r={r} cats={cats} onDone={() => setAdding(false)} />}
+      {!r.list.length && !adding && <p className="rd-empty">Ajoute une playlist (un lien YouTube) : elle prendra sa place sur une étagère, en vinyle ou en CD gravé.</p>}
+      {etageres.map(([k, nom, l]) => (
+        <section key={k || "@sans"} className="rd-etag" data-testid={`radio-etag-${k || "sans"}`}>
+          <div className="rd-etag-h"><h3>{nom}</h3><small className="mono">{l.length} DISQUE{l.length > 1 ? "S" : ""}</small></div>
+          <div className="rd-rang">{tri(l).map((p, kk) => (p.forme === "cd" ? <CdCard key={p.id} p={p} k={kk} r={r} on={cur?.id === p.id} onEdit={() => setEdit(p)} sel={sel} /> : <PlCard key={p.id} p={p} k={kk} r={r} on={cur?.id === p.id} onEdit={() => setEdit(p)} sel={sel} />))}
+            {!l.length && <p className="rd-empty">Étagère vide : range un disque ici depuis sa fiche (clic droit).</p>}</div>
+        </section>))}
       <BulkBar sel={sel} all={r.list.map((p) => p.id)}>
-        <button onClick={merge} data-testid="radio-bulk-merge"><IoInfinite size={14} /> Fusionner</button>
+        <button onClick={merge} data-testid="radio-bulk-merge"><IoInfinite size={14} /> Graver en un CD</button>
         <button className="danger" onClick={delMany} data-testid="radio-bulk-delete"><IoTrashOutline size={14} /> Supprimer</button>
       </BulkBar>
-      {cur && i.ids?.length > 1 && <><div className="rd-sec-h"><h2>À suivre</h2></div><Queue r={r} /></>}
-      {edit && <PlEditor p={edit} r={r} onClose={() => setEdit(null)} />}
+      <AlbumsShelf radio={r} />
+      {edit && <PlEditor p={edit} r={r} cats={cats} onClose={() => setEdit(null)} />}
+      {orga && <Organiser r={r} cats={cats} save={saveCats} onClose={() => setOrga(false)} />}
       {full && cur && <RadioFull r={r} art={hero} onClose={() => setFull(false)} />}
     </section>
+  );
+}
+
+// Organiser les étagères : renommer, ranger dans l'ordre voulu, ajouter, retirer (les disques d'une étagère retirée restent, sans catégorie)
+function Organiser({ r, cats, save, onClose }) {
+  const [l, setL] = useState(cats); const [neuf, setNeuf] = useState("");
+  const renomme = (k, v) => setL(l.map((c, j) => (j === k ? v : c)));
+  const ok = () => { const ren = {}; cats.forEach((c, j) => { if (l[j] !== undefined && l[j] !== c) ren[c] = l[j].trim(); });
+    const finale = l.map((c) => c.trim()).filter(Boolean); const gone = cats.filter((c) => !l.includes(c) && !(c in ren));
+    if (Object.keys(ren).length || gone.length) r.save(r.list.map((p) => (p.cat in ren ? { ...p, cat: ren[p.cat] } : gone.includes(p.cat) ? { ...p, cat: "" } : p)));
+    save(finale); onClose(); };
+  const bouge = (k, d) => { const j = k + d; if (j < 0 || j >= l.length) return; const n = [...l]; [n[k], n[j]] = [n[j], n[k]]; setL(n); };
+  return (
+    <div className="rd-modal" onClick={onClose} data-testid="radio-orga-dlg"><div className="rd-modal-in rd-orga" onClick={(e) => e.stopPropagation()}>
+      <div className="rd-modal-f"><p className="mono rd-eye">TES ÉTAGÈRES</p><h3>Organiser</h3>
+        <ol className="rd-orga-l">{l.map((c, k) => <li key={k}><input value={c} onChange={(e) => renomme(k, e.target.value)} aria-label="Nom de l'étagère" /><small className="mono">{r.list.filter((p) => p.cat === cats[k]).length}</small>
+          <button className="rd-ic" disabled={!k} onClick={() => bouge(k, -1)} aria-label="Monter"><IoChevronDown size={15} style={{ transform: "rotate(180deg)" }} /></button><button className="rd-ic" disabled={k === l.length - 1} onClick={() => bouge(k, 1)} aria-label="Descendre"><IoChevronDown size={15} /></button><button className="rd-ic" onClick={() => setL(l.filter((_, j) => j !== k))} aria-label="Retirer l'étagère"><IoClose size={15} /></button></li>)}</ol>
+        <form className="rd-add" onSubmit={(e) => { e.preventDefault(); if (neuf.trim() && !l.includes(neuf.trim())) { setL([...l, neuf.trim()]); setNeuf(""); } }}><input value={neuf} onChange={(e) => setNeuf(e.target.value)} placeholder="Nouvelle étagère (Calme, Écriture…)" data-testid="radio-orga-new" /><button className="rd-btn sm" type="submit"><IoAdd size={14} /> Ajouter</button></form>
+        <div className="rd-modal-a"><button className="rd-btn ghost sm" onClick={onClose}>Annuler</button><button className="rd-btn sm" onClick={ok} data-testid="radio-orga-save">Enregistrer</button></div></div>
+    </div></div>
   );
 }
 
@@ -273,40 +307,16 @@ const loadTitles = async (ids) => {
 const norm = (s = "") => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const match = (v, q) => norm(`${titles[v]?.title} ${titles[v]?.author}`).includes(norm(q));
 
-function SearchAll({ r }) {
-  const [q, setQ] = useState(""); const [idx, setIdx] = useState(null); const [busy, setBusy] = useState(false);
-  const prep = async () => {
-    if (idx || busy) return; setBusy(true);
-    const out = await Promise.all(r.list.map(async (p) => {
-      return { p, ids: await idsOf(p) };
-    }));
-    await loadTitles(out.flatMap((x) => x.ids)); setIdx(out); setBusy(false);
-  };
-  const res = idx && q.trim().length > 1 ? idx.flatMap(({ p, ids }) => ids.map((v, k) => ({ p, v, k })).filter(({ v }) => match(v, q))).slice(0, 40) : [];
-  return (
-    <div className="rd-search">
-      <input value={q} onFocus={prep} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un morceau dans toutes tes playlists…" data-testid="radio-search-all" />
-      {busy && <p className="rd-empty">Indexation de tes playlists…</p>}
-      {res.length > 0 && <ol className="rd-queue" data-testid="radio-search-results">{res.map(({ p, v, k }) => (
-        <li key={p.id + v + k} onClick={() => r.playAt(p, k)}>
-          <span className="n mono">{k + 1}</span><img src={thumb(v, "default")} alt="" loading="lazy" />
-          <span className="t"><b>{titles[v]?.title}</b><small>{titles[v]?.author} · {p.title}</small></span>
-        </li>))}</ol>}
-      {idx && q.trim().length > 1 && !res.length && <p className="rd-empty">Aucun morceau trouvé.</p>}
-    </div>
-  );
-}
-
 // Recherche YouTube directement dans la radio : écoute en un clic ou ajoute à tes playlists.
-function RadioYt({ r }) {
-  const [q, setQ] = useState(""); const [res, setRes] = useState(null); const [busy, setBusy] = useState(false);
+function RadioYt({ r, q, setQ }) {
+  const [res, setRes] = useState(null); const [busy, setBusy] = useState(false);
   const have = new Set(r.list.map((p) => vidOf(p.url)).filter(Boolean));
   const go = async (e) => { e.preventDefault(); if (!q.trim()) return; setBusy(true); try { setRes(await atelierApi.ytSearch(q.trim())); } catch (_) { toast.error("Recherche impossible"); } setBusy(false); };
   const playNow = (v) => r.play({ id: "yt" + v.id, url: `https://www.youtube.com/watch?v=${v.id}`, title: v.title, thumb: thumb(v.id) });
   const add = (v) => { if (have.has(v.id)) return; r.save([...r.list, { id: Date.now().toString(36), url: `https://www.youtube.com/watch?v=${v.id}`, title: v.title, thumb: thumb(v.id) }]); toast.success("Ajouté à la radio"); };
   return (
-    <div className="rd-yt" data-testid="radio-ytsearch">
-      <form className="rd-yt-form" onSubmit={go}><IoLogoYoutube size={18} /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Un titre, un artiste, un mix lo-fi d'écriture…" data-testid="radio-ytsearch-input" />{res && <button type="button" className="rd-ic" onClick={() => { setRes(null); setQ(""); }}><IoClose size={16} /></button>}<button className="rd-btn sm" type="submit" disabled={busy} data-testid="radio-ytsearch-submit">{busy ? "…" : "Chercher"}</button></form>
+    <div className="rd-yt rd-cherche" data-testid="radio-ytsearch">
+      <form className="rd-yt-form" onSubmit={go} role="search"><IoSearch size={18} /><input value={q} onChange={(e) => { setQ(e.target.value); if (!e.target.value) setRes(null); }} placeholder="Filtrer tes disques, ou chercher un son sur YouTube (Entrée)" data-testid="radio-ytsearch-input" />{(res || q) && <button type="button" className="rd-ic" onClick={() => { setRes(null); setQ(""); }} aria-label="Effacer"><IoClose size={16} /></button>}<button className="rd-btn sm" disabled={busy || !q.trim()} data-testid="radio-ytsearch-go"><IoLogoYoutube size={15} /> {busy ? "…" : "YouTube"}</button></form>
       {res && <div className="rd-yt-grid">{res.map((v) => (
         <div key={v.id} className="rd-yt-card" data-testid={`radio-ytres-${v.id}`}>
           <span className="th" style={{ backgroundImage: `url(${thumb(v.id)})` }} onClick={() => playNow(v)}>{v.length && <em>{v.length}</em>}<span className="pl"><IoPlay size={20} /></span></span>
@@ -361,7 +371,7 @@ function RadioFull({ r, art, onClose }) {
   );
 }
 
-export function Queue({ r }) {
+export function Queue({ r, compact = false }) {
   const { ids = [], i = 0, vid } = r.info;
   const [, tick] = useState(0);
   const [q, setQ] = useState("");
@@ -372,7 +382,7 @@ export function Queue({ r }) {
   const rows = ids.map((v, k) => ({ v, k })).filter(({ v }) => !q.trim() || match(v, q));
   return (
     <>
-      <input className="rd-qsearch" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher dans la file…" data-testid="radio-queue-search" />
+      {!compact && <input className="rd-qsearch" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher dans la file…" data-testid="radio-queue-search" />}
       <ol className="rd-queue" ref={box} data-testid="radio-queue">
         {rows.map(({ v, k }) => (
           <li key={v + k} className={(v === vid ? "on" : "") + (k < i ? " past" : "")} onClick={() => r.jump(k)} data-testid={`radio-queue-item-${k}`}>
@@ -386,46 +396,72 @@ export function Queue({ r }) {
   );
 }
 
-function PlEditor({ p, r, onClose }) {
+// La fiche d'un disque (clic droit) : son nom, sa forme (vinyle ou CD gravé), son étagère, favori, sa couleur,
+// et la pochette avec le même choix d'image que partout dans la Station (glisser, importer, coller un lien, chercher ailleurs)
+function PlEditor({ p, r, cats = [], onClose }) {
   const [title, setTitle] = useState(p.title); const [color, setColor] = useState(p.color || "#3f86ff"); const [cover, setCover] = useState(p.cover || ""); const [cat, setCat] = useState(p.cat || "");
-  const file = useRef(null);
-  const up = async (f) => { if (!f) return; try { setCover((await uploadJournalImage(f)).url); } catch (_) { toast.error("Envoi impossible"); } };
-  const save = () => { r.save(r.list.map((x) => (x.id === p.id ? { ...x, title: title.trim() || x.title, color, cover, cat: cat.trim() } : x))); onClose(); };
+  const [forme, setForme] = useState(p.forme || "vinyle"); const [fav, setFav] = useState(!!p.fav); const [img, setImg] = useState(false);
+  const save = () => { r.save(r.list.map((x) => (x.id === p.id ? { ...x, title: title.trim() || x.title, color, cover, cat: cat.trim(), forme, fav } : x))); onClose(); };
   const c = cover ? imgSrc(cover) : p.thumb || thumb(vidOf(p.url));
   return (
     <div className="rd-modal" onClick={onClose} data-testid="radio-editor">
       <div className="rd-modal-in" onClick={(e) => e.stopPropagation()} style={{ "--rc": color }}>
-        <div className="rd-cov" style={c ? { backgroundImage: `url(${c})` } : undefined} onClick={() => file.current?.click()}>
+        <div className={"rd-cov" + (forme === "cd" ? " cd" : "")} style={c ? { backgroundImage: `url(${c})` } : undefined} onClick={() => setImg(true)}>
           {!c && <span className="rd-cov-k">{title.slice(0, 2)}</span>}
-          <span className="rd-cov-edit"><IoImageOutline size={20} /> Changer</span>
+          <span className="rd-cov-edit"><IoImageOutline size={20} /> Changer la pochette</span>
         </div>
         <div className="rd-modal-f">
           <label>Nom<input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} data-testid="radio-editor-title" /></label>
-          <label>Couleur d'ambiance<span className="rd-colors">{["#3f86ff", "#ff3b5c", "#ffb020", "#2ecc8f", "#a35cff", "#ff6a3c", "#e2e7ef"].map((x) => <i key={x} className={x === color ? "on" : ""} style={{ background: x }} onClick={() => setColor(x)} />)}<input type="color" value={color} onChange={(e) => setColor(e.target.value)} data-testid="radio-editor-color" /></span></label>
-          <label>Catégorie <small>une humeur ou un univers : Calme, Épique, Écriture, Combat, Les Fonctionnaires de la Mort…</small><input value={cat} onChange={(e) => setCat(e.target.value)} list="rd-cats" placeholder="Calme" data-testid="radio-editor-cat" /><datalist id="rd-cats">{[...new Set([...RD_CATS, ...r.list.map((x) => x.cat).filter(Boolean)])].map((c) => <option key={c} value={c} />)}</datalist></label>
-          {cover && <button className="rd-btn ghost sm" onClick={() => setCover("")}>Retirer la couverture</button>}
+          <span className="rd-lab">Sa forme sur l'étagère</span>
+          <span className="rd-forme" role="radiogroup">{[["vinyle", "Vinyle"], ["cd", "CD gravé"]].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={forme === k} className={forme === k ? "on" : ""} onClick={() => setForme(k)} data-testid={`radio-forme-${k}`}>{l}</button>)}</span>
+          <label>Étagère<select value={cat} onChange={(e) => setCat(e.target.value)} data-testid="radio-editor-cat"><option value="">Sans catégorie</option>{[...new Set([...cats, ...RD_CATS])].map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
+          <label>Couleur d'ambiance<span className="rd-colors">{["#3f86ff", "#ff3b5c", "#ffb020", "#2ecc8f", "#a35cff", "#ff6a3c", "#e2e7ef"].map((x) => <i key={x} className={x === color ? "on" : ""} style={{ background: x }} onClick={() => setColor(x)} />)}<input type="color" value={color} onChange={(e) => setColor(e.target.value)} /></span></label>
+          <button type="button" className={"rd-btn ghost sm rd-fav-b" + (fav ? " on" : "")} onClick={() => setFav(!fav)} aria-pressed={fav} data-testid="radio-editor-fav">{fav ? "★ Dans tes favoris" : "☆ Mettre en favori"}</button>
+          {cover && <button className="rd-btn ghost sm" onClick={() => setCover("")}>Revenir à la pochette d'origine</button>}
           <div className="rd-modal-a"><button className="rd-btn ghost sm" onClick={onClose}>Annuler</button><button className="rd-btn sm" onClick={save} data-testid="radio-editor-save">Enregistrer</button></div>
         </div>
-        <input ref={file} hidden type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; up(f); }} />
       </div>
+      {img && <CoverDialog b={{ id: p.id, title: title || "Pochette", room: "cinema", format: "livre" }} current={cover} onSave={(u) => { if (u) setCover(u); setImg(false); }} onClose={() => setImg(false)} root={document.body} />}
     </div>
   );
 }
 
-function AddForm({ r, onDone }) {
-  const [url, setUrl] = useState(""); const [title, setTitle] = useState("");
+// Ajouter une playlist : un lien YouTube, un nom, sa forme sur l'étagère, et son étagère
+function AddForm({ r, cats = [], onDone }) {
+  const [url, setUrl] = useState(""); const [title, setTitle] = useState(""); const [forme, setForme] = useState("vinyle"); const [cat, setCat] = useState("");
   const add = (e) => {
     e.preventDefault();
     if (!listOf(url) && !vidOf(url)) return toast.error("Colle un lien de playlist ou de vidéo YouTube");
-    r.save([...r.list, { id: Date.now().toString(36), url: url.trim(), title: title.trim() || "Nouvelle playlist" }]); onDone();
+    r.save([...r.list, { id: Date.now().toString(36), url: url.trim(), title: title.trim() || "Nouvelle playlist", forme, cat }]); toast.success("Rangée sur l'étagère"); onDone();
   };
   return (
-    <form className="rd-add" onSubmit={add} data-testid="radio-add-form">
-      <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Lien de la playlist YouTube" data-testid="radio-add-url" />
-      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Nom (ex. Lo-fi d'écriture)" data-testid="radio-add-title" />
-      <button className="rd-btn sm" type="submit" data-testid="radio-add-save">Créer</button>
-      <button className="rd-ic" type="button" onClick={onDone}><IoClose size={18} /></button>
+    <form className="rd-add rd-add2" onSubmit={add} data-testid="radio-add-form">
+      <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Lien de la playlist (ou de la vidéo) YouTube" data-testid="radio-add-url" />
+      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Son nom (ex. Lo-fi d'écriture)" data-testid="radio-add-title" />
+      <span className="rd-forme" role="radiogroup" aria-label="Sa forme">{[["vinyle", "Vinyle"], ["cd", "CD gravé"]].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={forme === k} className={forme === k ? "on" : ""} onClick={() => setForme(k)}>{l}</button>)}</span>
+      <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Son étagère" data-testid="radio-add-cat"><option value="">Sans catégorie</option>{[...new Set([...cats, ...RD_CATS])].map((x) => <option key={x} value={x}>{x}</option>)}</select>
+      <button className="rd-btn sm" type="submit" data-testid="radio-add-save">Ranger</button>
+      <button className="rd-ic" type="button" onClick={onDone} aria-label="Annuler"><IoClose size={18} /></button>
     </form>
+  );
+}
+
+// Un CD gravé : le boîtier, le disque argenté qui dépasse, le nom écrit au feutre
+function CdCard({ p, k, r, on, onEdit, sel }) {
+  const c = p.cover ? imgSrc(p.cover) : "";
+  const n = p.vids?.length;
+  return (
+    <div className={"rd-cdc2" + (sel.has(p.id) ? " bk-on" : "")} style={{ animationDelay: `${k * 40}ms` }} onContextMenu={(e) => { e.preventDefault(); onEdit(); }} data-testid={`radio-pl-${p.id}`}>
+      <button type="button" className={"bk-case cdr" + (on ? " joue" : "")} style={{ "--bc": p.color || "var(--brand)" }} onClick={() => (sel.on ? sel.toggle(p.id) : on ? r.toggle() : r.play(p))} aria-label={`${p.title}, CD gravé : ${on && r.playing ? "pause" : "écouter"}. Clic droit : la fiche`} data-testid={`radio-pl-play-${p.id}`}>
+        <span className="bk-in">
+          <span className="bk-dw"><span className="bk-well" /><span className={"bk-cd r" + (on && r.playing ? " spin" : "")}>{c && <span className="face" style={{ backgroundImage: `url(${c})` }} />}<span className="mk">{p.title}</span></span></span>
+          <span className="bk-lab"><span className="hw">{p.title}</span><span className="cr"><span>{n ? "Mix" : "Playlist YouTube"}</span><span>{p.cat ? p.cat + " · " : ""}{n ? `${n} titres` : "YouTube"}</span></span>{on && <span className="etat on">{r.playing ? "EN ONDE" : "EN PAUSE"}</span>}<span className="logo">CD-R</span></span>
+        </span>
+        {sel.on && <span className="bk-selbox">{sel.has(p.id) ? "✓" : ""}</span>}
+        {p.fav && <span className="rd-favm" aria-label="Favori">★</span>}
+      </button>
+      <div className="rd-card-a"><button className="rd-ic" onClick={onEdit} title="La fiche (ou clic droit)" data-testid={`radio-pl-edit-${p.id}`}><IoPencil size={14} /></button></div>
+    </div>
   );
 }
 
@@ -440,6 +476,7 @@ function PlCard({ p, k, r, on, onEdit, sel }) {
         {!c && <span className="rd-cov-k">{p.title.slice(0, 2)}</span>}
         <button className="rd-cov-play" data-testid={`radio-pl-play-${p.id}`}>{on && r.playing ? <IoPause size={22} /> : <IoPlay size={22} />}</button>
         {on && r.playing && <span className="rd-eq"><i /><i /><i /></span>}
+        {p.fav && <span className="rd-favm" aria-label="Favori">★</span>}
       </div>
       </div>
       <div className="rd-card-t" onDoubleClick={onEdit}>{p.title}</div>

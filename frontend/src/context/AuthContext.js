@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { toast } from "sonner";
-import { authRegister, authLogin, authGoogleSession, authMe, authSync, authClaimAdmin, upsertProfile, listProfiles } from "@/lib/api";
+import { api, authRegister, authLogin, authGoogleSession, authMe, authSync, authClaimAdmin, upsertProfile, listProfiles, auth2faVerify } from "@/lib/api";
+import DoubleCle from "@/components/DoubleCle";
+import { setPlateforme } from "@/lib/plateforme";
+import { SecoursQuestion } from "@/components/equipe/SayuriGarde";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -12,7 +15,7 @@ const PREF_KEYS = [
   "sx_postersize", "sx_postersize_desktop", "sx_postersize_mobile", "sx_layout",
   "sx_textscale", "sx_textscale_desktop", "sx_textscale_mobile",
   "sx_reader_font", "sx_reader_size", "sx_reader_line", "sx_reader_width", "sx_reader_dropcap",
-  "sx_profile", "sx_visitor_id", "sx_wishlist", "sx_wish_seen",
+  "sx_profile", "sx_visitor_id", "sx_wishlist", "sx_wish_seen", "sx_eq_mem",
 ];
 
 const buildPrefs = () => {
@@ -29,10 +32,13 @@ const snapshot = () => JSON.stringify({ p: buildPrefs(), f: readFavorites() });
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  useEffect(() => { setPlateforme(!!user?.plateforme); }, [user]); // la voix de l'Équipe pour son créateur
   const [ready, setReady] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const lastSync = useRef("");
+  const [twoFa, setTwoFa] = useState(null); // { ticket, greet, resolve } : la double clé attend son code
+  const [secours, setSecours] = useState(null); // { ticket, question, indice, restants, greet, resolve } : Sayuri pose la question de secours
 
   const setToken = (t) => { if (t) localStorage.setItem("sx_token", t); else localStorage.removeItem("sx_token"); };
 
@@ -48,6 +54,10 @@ export function AuthProvider({ children }) {
   };
 
   const finishAuth = useCallback(async (res, greet) => {
+    // double clé : le serveur demande le code avant de donner le jeton
+    if (res && res.need_2fa) { setAuthOpen(false); return new Promise((resolve) => setTwoFa({ ticket: res.ticket, greet, resolve })); }
+    // connexion suspecte : Sayuri coupe la parole et pose la question de secours ; rien ne s'ouvre avant la bonne réponse
+    if (res && res.need_secours) { setAuthOpen(false); return new Promise((resolve) => setSecours({ ...res, greet, resolve })); }
     setToken(res.token);
     const u = res.user;
     const empty = !(u.preferences && Object.keys(u.preferences).length) && !(u.favorites && u.favorites.length);
@@ -82,8 +92,8 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const register = useCallback(async (email, password, name, birthdate, newsletter = false) => {
-    const res = await authRegister({ email, password, name, birthdate, newsletter });
+  const register = useCallback(async (email, password, name, birthdate, newsletter = false, sec = {}) => {
+    const res = await authRegister({ email, password, name, birthdate, newsletter, secours_q: sec.q || "", secours_r: sec.r || "", secours_i: sec.i || "" });
     await finishAuth(res, "Compte créé — tes favoris te suivront partout ! 🐰");
   }, [finishAuth]);
 
@@ -129,6 +139,14 @@ export function AuthProvider({ children }) {
         }
       }
       if (sessionStorage.getItem("sx_auth_applied")) sessionStorage.removeItem("sx_auth_applied");
+      // arrivée par le Voyage : le billet (une fois, deux minutes, pour cette Station) ouvre la session du voyageur ici
+      try {
+        const q = new URLSearchParams(window.location.search); const billet = q.get("billet");
+        if (billet) {
+          q.delete("billet"); window.history.replaceState(null, "", window.location.pathname + (q.toString() ? "?" + q : "") + window.location.hash); // le billet ne reste pas dans l'adresse
+          const r = await api.post("/voyage/billet/echange", { billet }); if (r?.data?.token) setToken(r.data.token);
+        }
+      } catch (_) { toast.error("Ce billet n'est plus valable : connecte-toi pour entrer"); }
       if (localStorage.getItem("sx_token")) {
         try { const d = await authMe(); setUser(d.user); lastSync.current = snapshot();  }
         catch (e) { if (e?.response?.status === 401) setToken(null); }
@@ -156,23 +174,26 @@ export function AuthProvider({ children }) {
     (async () => {
       let p = null;
       try { p = JSON.parse(localStorage.getItem("sx_profile") || "null"); } catch { p = null; }
-      if (p && p.id && p.account_id !== user.id) {
+      // Le profil du compte vit sur le serveur : à chaque connexion, cet appareil reprend la version du serveur
+      // (portrait, nom…). Sinon un vieil appareil gardait l'ancienne photo et la renvoyait au prochain enregistrement.
+      let mine = null;
+      try { const all = await listProfiles(); mine = all.find((x) => x.account_id === user.id) || null; } catch { mine = null; }
+      if (mine) {
+        if (JSON.stringify(mine) !== JSON.stringify(p)) { localStorage.setItem("sx_profile", JSON.stringify(mine)); window.dispatchEvent(new CustomEvent("sx-hydrate-profile")); }
+      } else if (p && p.id) {
         const linked = { ...p, account_id: user.id };
         localStorage.setItem("sx_profile", JSON.stringify(linked));
         upsertProfile(linked).catch(() => {});
         window.dispatchEvent(new CustomEvent("sx-hydrate-profile"));
-      } else if (!p) {
-        try {
-          const all = await listProfiles();
-          const mine = all.find((x) => x.account_id === user.id);
-          if (mine) { localStorage.setItem("sx_profile", JSON.stringify(mine)); window.dispatchEvent(new CustomEvent("sx-hydrate-profile")); }
-        } catch { /* ignore */ }
       }
     })();
   }, [user]);
 
   return (
     <AuthContext.Provider value={{ user, ready, authOpen, authMode, openAuth: (m) => { setAuthMode(m === "register" ? "register" : "login"); setAuthOpen(true); }, closeAuth: () => setAuthOpen(false), updateUser: setUser, register, login, startGoogle, logout, claimAdmin }}>
+      {twoFa && <DoubleCle onCancel={() => { twoFa.resolve(); setTwoFa(null); }} onCode={async (code) => {
+        const res = await auth2faVerify(twoFa.ticket, code); const t = twoFa; setTwoFa(null); await finishAuth(res, t.greet); t.resolve(); }} />}
+      {secours && <SecoursQuestion data={secours} onClose={() => { secours.resolve(); setSecours(null); }} onToken={async (res) => { const t = secours; setSecours(null); await finishAuth(res, t.greet); t.resolve(); }} />}
       {children}
     </AuthContext.Provider>
   );

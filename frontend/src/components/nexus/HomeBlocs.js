@@ -9,6 +9,7 @@ import { useJaqDefault, mergeJaq, edOfIt, kindOfCreation } from "@/lib/jaquette"
 import Box3D from "@/components/nexus/Box3D";
 import { editUnivers } from "@/components/nexus/UniversHost";
 import "@/components/nexus/blocs.css";
+import { urlIci } from "@/lib/station";
 
 // Les blocs de Nexus OS qui n'existaient pas dans l'accueil d'origine (accès rapide en objets, univers, une en affiche ou en cinéma).
 // Ils utilisent les VRAIS objets de la Station (la face d'Alexandrie : livre, VHS, vinyle) et prennent
@@ -50,7 +51,7 @@ const objMenu = (o) => () => ({ title: o.title, entries: [
   { label: "Lancer", onClick: () => launch(o.id) },
   { label: "Reprendre où j'en étais", onClick: () => launch(o.id, true) },
   { label: "Voir l'objet en 3D", onClick: () => window.dispatchEvent(new CustomEvent("nx-objet", { detail: { b: o, cover: o.cover } })) },
-  { label: "Copier le lien", onClick: () => navigator.clipboard?.writeText(`${window.location.origin}/oeuvre/${o.id}`).catch(() => {}) },
+  { label: "Copier le lien", onClick: () => navigator.clipboard?.writeText(`${urlIci()}/oeuvre/${o.id}`).catch(() => {}) },
   ...(ADMIN && o.it ? ["-", { label: "Jaquette et reliure…", onClick: () => (ADMIN.edit ? ADMIN.edit(o.it, "objet") : openJaquette({ id: o.id, b: o, cover: o.cover })) }, { label: "Modifier la création", onClick: () => ADMIN.edit(o.it) }, { label: "Crédits…", onClick: () => ADMIN.edit(o.it, "credits") }, { label: "Ranger dans un univers…", onClick: () => editUnivers({ ids: [o.id] }) }, { label: ADMIN.featured(o.id) ? "Retirer de la une" : "Mettre à la une", onClick: () => ADMIN.feature(o.it) }] : []),
 ] });
 

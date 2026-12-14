@@ -1,4 +1,5 @@
-import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, famOf, FORMATS } from "@/lib/jaquette";
+import { JAQ_PRESETS, JAQ_PRESETS_VHS, RELIURES, ETUIS, FORMATS, CODEX_TEX, COUVS, cxTex, cxFam, readFmtOf } from "@/lib/jaquette";
+import "@/components/atelier/codex.css";
 import "@/components/atelier/formats.css";
 /*
   Les pièces d'Alexandrie partagées avec la station (face d'un livre, lecteur, rail, recherche d'artwork) :
@@ -6,6 +7,9 @@ import "@/components/atelier/formats.css";
 */
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { playPageTurn } from "@/lib/sound";
+import { createFeuilleteur } from "@/lib/feuilleteur";
+import { paginer, pageNode } from "@/lib/paginer";
+import { IoBulbOutline, IoBookOutline, IoTabletPortraitOutline, IoChatboxEllipsesOutline, IoCheckmarkDoneOutline, IoColorWandOutline, IoDocumentTextOutline, IoLinkOutline } from "react-icons/io5";
 import { createPortal } from "react-dom";
 import { IoArrowBack, IoArrowForward, IoClose, IoAdd, IoBookmark, IoBookmarkOutline, IoList, IoSearch, IoStar, IoStarOutline, IoOpenOutline, IoImageOutline, IoMusicalNotes, IoPlay, IoPause, IoLogoYoutube, IoCreateOutline, IoTrashOutline, IoCloudUploadOutline, IoHeart, IoHeartOutline, IoExpandOutline, IoContractOutline, IoImagesOutline } from "react-icons/io5";
 import { toast } from "sonner";
@@ -19,6 +23,8 @@ import { Controls, Progress, Queue, thumb as ytThumb, coverOf } from "@/componen
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
 // le PDF ne se charge qu'au moment de l'export
+// l'icône « au début » : une barre et un chevron, la même que dans le Carnet (aucune autre icône de la Station ne lui ressemble)
+const ToStart = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6" /></svg>;
 export const exportBook = (...a) => import("@/lib/exportPdf").then((m) => m.exportBook(...a));
 import { ROOMS, TYPES, parseBook, readingTime, figPrefix } from "@/data/alexandrie/meta";
 import { EditionCover, EditionSpine, edOf, edCls, Etui as EtuiPrev } from "@/components/atelier/AlexEdition";
@@ -26,6 +32,7 @@ import { stripHtml } from "@/lib/atelier";
 import { useApp } from "@/context/AppContext";
 import { playLaunch, getLaunchSound, useLaunchSync } from "@/lib/launchSound";
 import "@/components/nexus/nexus.css";
+import { RatingBadge, AgeGate, adultOk } from "@/components/Classement";
 import "@/components/atelier/alexandrie.css";
 
 // ALEXANDRIE — la bibliothèque de l'Atelier. Des salles, des rayonnages, des livres qui s'ouvrent.
@@ -196,12 +203,14 @@ const mdOf = (el) => {
 
 // Un volume sur le rayonnage : tranche (illustration, titre vertical, étiquette de cote) ou, s'il est choisi, boîtier de face.
 const TONES = ["ink", "color", "paper", "color", "ink", "deep", "color"];
-const fmtOf = (b) => b.format || (b.room === "lore" ? "vhs" : b.room === "musique" ? "vinyle" : "livre");
+const fmtOf = (b) => b.format || (b.room === "lore" ? "codex" : b.room === "musique" ? "vinyle" : "livre");
+// Trois épaisseurs, selon la longueur du texte : fin (moins de 4 000 mots), moyen, gros (plus de 10 000 mots)
+export const sizeOf = (b) => { const w = b.words || 0; return !w ? "m" : w < 4000 ? "s" : w > 10000 ? "l" : "m"; };
 const volLook = (b, upcoming) => {
-  const r = hue(b.title + "r"); const fmt = fmtOf(b);
+  const r = hue(b.title + "r"); const fmt = fmtOf(b); const sz = sizeOf(b);
   // BD : album fin et grand ; manga : petit volume épais ; tableau : la tranche d'un cadre ; CD : la charnière d'un boîtier
-  const w = fmt === "vhs" ? 62 : fmt === "vinyle" ? 30 + (r % 3) * 4 : fmt === "bd" ? 30 + (r % 3) * 3 : fmt === "manga" ? 36 + (r % 4) * 3 : fmt === "tableau" ? 44 : fmt === "cd" ? 24 : upcoming ? 54 + (r % 22) : 54 + Math.min(28, Math.round((b.words || 1500) / 280));
-  const hgt = fmt === "vhs" ? 336 : fmt === "vinyle" ? 318 : fmt === "bd" ? 340 : fmt === "manga" ? 262 : fmt === "tableau" ? 300 : fmt === "cd" ? 236 : 312 + (r % 5) * 7;
+  const w = fmt === "codex" ? { s: 24, m: 30, l: 38 }[sz] + (r % 2) * 2 : fmt === "vhs" ? 62 : fmt === "vinyle" ? 30 + (r % 3) * 4 : fmt === "bd" ? 30 + (r % 3) * 3 : fmt === "manga" ? 36 + (r % 4) * 3 : fmt === "tableau" ? 44 : fmt === "cd" ? 24 : { s: 34, m: 42, l: 50 }[sz] + (r % 3) * 2;
+  const hgt = fmt === "codex" ? { s: 296, m: 316, l: 334 }[sz] : fmt === "vhs" ? 336 : fmt === "vinyle" ? 318 : fmt === "bd" ? 340 : fmt === "manga" ? 262 : fmt === "tableau" ? 300 : fmt === "cd" ? 236 : { s: 296, m: 314, l: 332 }[sz] + (r % 3) * 4;
   return { r, fmt, w, hgt, tone: (fmt === "vhs" ? ["color", "deep", "ink", "color", "deep"] : TONES)[hue(b.title + "t") % (fmt === "vhs" ? 5 : TONES.length)], lean: ((r % 9) - 4) * 0.12 };
 };
 // Habillage choisi pour un livre (Habiller la tranche) : couleur, encre, police, style. Gardé avec la bibliothèque.
@@ -224,11 +233,32 @@ export const SPINE_FONTS = ["", "Cinzel", "Cormorant Garamond", "Playfair Displa
 const SPINE_LOCAL = new Set(SPINE_FONTS.slice(1, 19));
 const loadedSpineFonts = new Set();
 export const useSpineFont = (font) => { useEffect(() => { if (!font || SPINE_LOCAL.has(font) || loadedSpineFonts.has(font)) return; loadedSpineFonts.add(font); const l = document.createElement("link"); l.rel = "stylesheet"; l.href = fontHref(font); document.head.appendChild(l); }, [font]); };
-const spineVars = (sp) => (sp ? { ...(sp.color ? { "--bg": sp.color, "--art": sp.ink || "#f4ecdb" } : {}), ...(sp.ink ? { "--fg": sp.ink } : {}), ...(sp.font ? { "--spf": `"${sp.font}"` } : {}), ...(sp.bandeC ? { "--spc": sp.bandeC } : {}) } : {});
+const spineVars = (sp) => (sp ? { ...(sp.titreS && +sp.titreS !== 1 ? { "--tsc": +sp.titreS } : {}), ...(sp.color ? { "--bg": sp.color, "--art": sp.ink || "#f4ecdb" } : {}), ...(sp.ink ? { "--fg": sp.ink } : {}), ...(sp.font ? { "--spf": `"${sp.font}"` } : {}), ...(sp.bandeC ? { "--spc": sp.bandeC } : {}) } : {});
 // Un style ne vaut que pour son format : cuir, toile, poche (livres) ; boîtier, clamshell, location, collector (VHS)
 const BOOK_ONLY = new Set(["cuir", "toile", "poche"]); const VHS_ONLY = new Set(["boitier", "clamshell", "location", "collector"]);
 const styleFor = (st, fmt) => (!st ? "" : fmt === "vhs" ? (BOOK_ONLY.has(st) ? "" : st) : VHS_ONLY.has(st) ? "" : st);
-const spineCls = (sp, fmt) => { const st = fmt === "cd" || fmt === "tableau" ? "" : styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (sp?.font ? " sp-font" : "") + (fmt === "cd" ? ` cd-${sp?.boitier || "cristal"}${sp?.bande === "non" ? " cd-noband" : ""}` : "") + (fmt === "tableau" ? ` tb-${sp?.cadre || "dore"}${sp?.cartel === "non" ? " tb-nocartel" : ""}` : ""); };
+// Le Codex : sa matière (cxt-*) et sa famille (cxf-lames : verre au cœur mat ; cxf-strates : verre fumé, tirage technique)
+export const cxCls = (sp) => { const t = cxTex(sp); return ` cxt-${t} cxf-${cxFam(t)}`; };
+const COUV_K = new Set(COUVS.map(([k]) => k).filter(Boolean));
+const couvOf = (b, fmt) => (fmt === "livre" && COUV_K.has(b?.spine?.couv) ? b.spine.couv : "");
+// une couverture composée : des emplacements (image, filets ou bandes, auteur, titre, sous-titre, genre, accroche) que la mise en page place
+function CouvLayout({ b, cover, em, c }) {
+  const sp = b.spine || {}; const k = sp.bandeC || "#b3271f";
+  return (
+    <span className={`cv cv-${c}` + (cover ? " has-img" : "")} style={{ "--cvc": k, "--cvk": inkFor(k) }} aria-hidden="true">
+      <span className="cv-img" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>{!cover && <i>{em}</i>}</span>
+      <i className="cv-b1" /><i className="cv-b2" />
+      <span className="cv-txt">{b.author && <span className="cv-au">{b.author}</span>}<span className="cv-t">{b.title}</span>{b.sub && <span className="cv-s">{b.sub}</span>}</span>
+      <span className="cv-k">{c === "obi" ? sp.obiT || (b.kind || "").toLowerCase() : (b.kind || "").toLowerCase()}</span>
+    </span>
+  );
+}
+// le titre (taille, casse) et l'emblème de la couverture : réglages de jaquette communs à tous les objets
+const titleCls = (sp) => (sp?.casse ? ` cs-${sp.casse}` : "") + (sp?.embl ? ` em-${sp.embl}` : "");
+export const lettreOf = (t) => (String(t || "").replace(/^(Le |La |Les |L'|L’|The |A |Un |Une )/i, "").trim()[0] || "·").toUpperCase();
+const emOf = (b, upcoming, R) => (b.spine?.embl === "lettre" ? lettreOf(b.title) : b.emblem || (upcoming ? b.title.replace(/^(Le |La |Les |L')/, "")[0].toUpperCase() : R?.kanji || "書"));
+const spineCls = (sp, fmt) => titleCls(sp) + spineCls0(sp, fmt);
+const spineCls0 = (sp, fmt) => { const st = fmt === "cd" || fmt === "tableau" || fmt === "codex" ? "" : styleFor(sp?.style, fmt); return (st ? ` sp-${st}` : "") + (fmt === "codex" ? cxCls(sp) : "") + (sp?.font ? " sp-font" : "") + (fmt === "cd" ? ` cd-${sp?.boitier || "cristal"}${sp?.bande === "non" ? " cd-noband" : ""}` : "") + (fmt === "tableau" ? ` tb-${sp?.cadre || "dore"} tbs-${["caisse", "plexi", "dibond", "papier"].includes(sp?.support) ? sp.support : "toile"}${sp?.cartel === "non" ? " tb-nocartel" : ""}` : ""); };
 // Le boîtier de face (livre, cassette, pochette) : utilisé sur le rayon, dans la grille et dans la notice.
 // Étiquette discrète : lu, à lire, coup de cœur
 const StTag = ({ st }) => (st && (st.read || st.want || st.fav) ? <span className="ax-stag mono" aria-label={[st.read && "lu", st.want && "à lire", st.fav && "coup de cœur"].filter(Boolean).join(", ")}>{st.read ? "✓ LU" : st.want ? "À LIRE" : ""}{st.fav && <i>♥</i>}</span> : null);
@@ -290,7 +320,40 @@ function FmtDress({ b, fmt, cover, em }) {
   </>); }
   return null;
 }
+// La couverture d'un Codex : un plat usiné. Lames : coins de métal, grille, emblème en relief, plaque gravée.
+// Strates : un tirage technique (grandes lettres en contour, un aplat de couleur, la cote). Pas d'usure : de la précision,
+// un reflet de studio qui glisse, un chanfrein poli, un contre-jour froid, une gravure minuscule au pied.
+export function CodexCover({ b, cover, em, upcoming, wished }) {
+  const t = cxTex(b.spine); const fam = cxFam(t); const cote = b.cote || "SN-000"; const house = b.house || "STATION NEXUS";
+  const tag = upcoming ? <span className="cxc-tag mono">{wished ? "★ DEMANDÉ" : "À PARAÎTRE"}</span> : null;
+  // une image : elle prend tout le plat (comme une jaquette de VHS), sous le verre ; le titre reste lisible sur sa plaque
+  const art = cover ? <span className="cxc-full" style={{ backgroundImage: `url(${cover})` }} aria-hidden="true" /> : null;
+  return fam === "lames" ? (<>
+    {art || <span className="cxc-em">{em}</span>}
+    {!cover && <span className="cxc-vent" aria-hidden="true" />}
+    <span className="cxc-k a" aria-hidden="true" /><span className="cxc-k b" aria-hidden="true" /><span className="cxc-k c" aria-hidden="true" /><span className="cxc-k d" aria-hidden="true" />
+    <span className="cxc-plate"><b>{b.title}</b><small className="mono">{cote} · {(b.sub || house).slice(0, 36)}</small></span>
+    {tag}
+    <u className="cxc-rf" aria-hidden="true" /><u className="cxc-cf" aria-hidden="true" /><u className="cxc-rim" aria-hidden="true" />
+    <u className="cxc-en mono" aria-hidden="true">CODEX · {cote} · {house}</u>
+  </>) : (<>
+    {art || <span className="cxc-big" aria-hidden="true">{String(b.title).replace(/^(Le |La |Les |L')/i, "").slice(0, 3).toUpperCase()}</span>}
+    <span className="cxc-cd mono">{cote}</span>
+    <span className="cxc-ttl"><b>{b.title}</b><small className="mono">{(b.sub || house).slice(0, 48)}</small></span>
+    {tag}
+    <u className="cxc-rf" aria-hidden="true" /><u className="cxc-cf" aria-hidden="true" /><u className="cxc-rim" aria-hidden="true" />
+  </>);
+}
 function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
+  const cv = couvOf(b, fmt); const kb = !cv && fmt !== "vhs" && ((b.kind && b.spine?.bande !== "non") || b.spine?.bande === "oui");
+  if (fmt === "codex" && !edOf(b)) return (
+    <>
+      {!upcoming && isShort(b) && <span className="ax-todo mono" title={`${b.words} mots : ce livre n'est pas encore complet`} data-testid={`alex-todo-${b.id}`}>À COMPLÉTER</span>}
+      {!upcoming && b.fresh && <span className="ax-new mono" title="Une version plus récente de ce livre est arrivée" data-testid={`alex-new-${b.id}`}>NOUVELLE VERSION</span>}
+      <CodexCover b={b} cover={cover} em={em} upcoming={upcoming} wished={wished} />
+      <StTag st={st} />
+    </>
+  );
   if (edOf(b)) return (
     <>
       {!upcoming && isShort(b) && <span className="ax-todo mono" title={`${b.words} mots : ce livre n'est pas encore complet`}>À COMPLÉTER</span>}
@@ -304,14 +367,15 @@ function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
       {!upcoming && isShort(b) && <span className="ax-todo mono" title={`${b.words} mots : ce livre n'est pas encore complet`} data-testid={`alex-todo-${b.id}`}>À COMPLÉTER</span>}
       {!upcoming && b.fresh && <span className="ax-new mono" title="Une version plus récente de ce livre est arrivée" data-testid={`alex-new-${b.id}`}>NOUVELLE VERSION</span>}
       {fmt === "vinyle" && <span className="ax-disc" aria-hidden="true"><i /></span>}
-      {cover && <span className="ax-cover-img" style={{ backgroundImage: `url(${cover})` }} />}
+      {cv && <CouvLayout b={b} cover={cover} em={em} c={cv} />}
+      {cover && !cv && <span className="ax-cover-img" style={{ backgroundImage: `url(${cover})` }} />}
       <FmtDress b={b} fmt={fmt} cover={cover} em={em} />
       {fmt === "vhs" && b.spine?.bande !== "non" && <span className="ax-cover-band mono" style={b.spine?.bandeC ? { background: b.spine.bandeC, color: inkFor(b.spine.bandeC) } : undefined}><b>VHS</b><span>{(b.kind && b.kind !== "VHS" ? b.kind : b.roomLabel || R?.label || "LORE").toUpperCase()}</span><i>{b.cote || "À PARAÎTRE"}</i></span>}
-      {fmt !== "vhs" && ((b.kind && b.spine?.bande !== "non") || b.spine?.bande === "oui") && <span className="ax-cover-kind mono" style={b.spine?.bandeC ? { "--kb": b.spine.bandeC, "--kf": inkFor(b.spine.bandeC) } : undefined}><b>{b.kind || "LIVRE"}</b><span>{(() => { const r = (b.roomLabel || R?.label || "").toUpperCase(); return r.startsWith((b.kind || "LIVRE").slice(0, 4)) ? "" : r; })()}</span><i>{b.cote || ""}</i></span>}
-      {cover && b.spine?.titre && <CoverTitle b={b} cover={cover} />}
-      {!cover && (
+      {kb && <span className="ax-cover-kind mono" style={b.spine?.bandeC ? { "--kb": b.spine.bandeC, "--kf": inkFor(b.spine.bandeC) } : undefined}><b>{b.kind || "LIVRE"}</b><span>{(() => { const r = (b.roomLabel || R?.label || "").toUpperCase(); return r.startsWith((b.kind || "LIVRE").slice(0, 4)) ? "" : r; })()}</span><i>{b.cote || ""}</i></span>}
+      {cover && !cv && b.spine?.titre && <CoverTitle b={b} cover={cover} />}
+      {!cover && !cv && (
         <>
-          {fmt === "livre" && <span className="ax-cover-top mono">{b.house || "ALEXANDRIE"} · {(b.roomLabel || R?.label || "MES LIVRES").toUpperCase()}</span>}
+          {fmt === "livre" && <span className="ax-cover-top mono" style={kb ? { visibility: "hidden" } : undefined}>{b.house || "ALEXANDRIE"} · {(b.roomLabel || R?.label || "MES LIVRES").toUpperCase()}</span>}
           <span className="ax-cover-t" style={{ "--fs": cfs }}>{b.title}</span>
           <span className="ax-cover-sun"><i>{em}</i></span>
           {b.sub && <span className="ax-cover-sub">{b.sub}</span>}
@@ -326,13 +390,14 @@ function CoverInner({ b, cover, upcoming, wished, fmt, R, em, cfs, st }) {
 // Partagé avec la station publique (expérience Nexus) : le même objet physique partout.
 export function Face({ b, cover, upcoming, wished, st }) {
   const L = volLook(b, upcoming); const fmt = L.fmt; const R = ROOMS.find((r) => r.key === b.room);
-  const em = b.emblem || (upcoming ? b.title.replace(/^(Le |La |Les |L')/, "")[0].toUpperCase() : R?.kanji || "書");
+  const em = emOf(b, upcoming, R);
   const len = b.title.length; const longest = Math.max(...b.title.split(/[\s-]+/).map((w) => w.length));
   const cfs = Math.max(17, Math.min(40, Math.floor((fmt === "vhs" ? 168 : 190) / (longest * 0.8)), len > 22 ? 22 : 40));
   return (
     <span className={`ax-face f-${fmt}`} aria-hidden="true">
-      <span className={`ax-cover t-${L.tone} f-${fmt}` + (upcoming ? " up" : "") + (cover ? " img" : "") + spineCls(b.spine, fmt) + edCls(b)} style={{ "--h": b.color ?? hue(b.title), "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) }}>
+      <span className={`ax-cover t-${L.tone} f-${fmt}` + (upcoming ? " up" : "") + (cover ? " img" : "") + spineCls(b.spine, fmt) + edCls(b) + (blurOf(b) ? " rate-blur" : "")} style={{ "--h": b.color ?? hue(b.title), "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) }}>
         <CoverInner b={b} cover={cover} upcoming={upcoming} wished={wished} fmt={fmt} R={R} em={em} cfs={cfs} st={st} />
+        {rtOf(b) && rtOf(b) !== "tp" && <RatingBadge r={rtOf(b)} />}
       </span>
     </span>
   );
@@ -348,19 +413,20 @@ function FitTitle({ fs, text }) {
   }, [fs, text]);
   return <span className="ax-vol-t" ref={r} style={{ fontSize: fs }}>{text}</span>;
 }
-function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
+export function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
   const pm = menu ? pressMenu(menu) : {};
   const ctx = menu ? { ...pm, onContextMenu: (e) => { if (!sel) onPick?.(); pm.onContextMenu(e); } } : {};
   const h = b.color ?? hue(b.title); const L = volLook(b, upcoming); const fmt = L.fmt;
-  const R = ROOMS.find((r) => r.key === b.room); const em = b.emblem || (upcoming ? b.title.replace(/^(Le |La |Les |L')/, "")[0].toUpperCase() : R?.kanji || "書");
+  const R = ROOMS.find((r) => r.key === b.room); const em = emOf(b, upcoming, R);
   useSpineFont(b.spine?.font);
-  const cls = ` t-${L.tone} f-${fmt}` + (upcoming ? " up" : "") + (b.mine ? " mine" : "") + spineCls(b.spine, fmt) + edCls(b);
+  const cls = ` t-${L.tone} f-${fmt}` + (upcoming ? " up" : "") + (b.mine ? " mine" : "") + spineCls(b.spine, fmt) + edCls(b) + (fmt === "codex" && cover ? " cx-img" : "");
   const len = b.title.length; const fs = Math.max(11.5, Math.min(21, Math.floor(196 / (len * 0.66))));
   const longest = Math.max(...b.title.split(/[\s-]+/).map((w) => w.length)); const cfs = Math.max(17, Math.min(40, Math.floor((fmt === "vhs" ? 168 : 190) / (longest * 0.8)), len > 22 ? 22 : 40));
   const vars = { "--h": h, "--r": L.r % 40, "--c": 18 + (L.r % 60), ...spineVars(b.spine) };
   if (sel) return (
-    <button className={"ax-cover" + cls + (cover ? " img" : "")} style={vars} onClick={onOpen} data-testid={`alex-cover-${b.id}`} aria-label={`${b.title} : ${upcoming ? "à paraître" : "ouvrir"}`} {...ctx}>
+    <button className={"ax-cover" + cls + (cover ? " img" : "") + (blurOf(b) ? " rate-blur" : "")} style={vars} onClick={onOpen} data-testid={`alex-cover-${b.id}`} aria-label={`${b.title} : ${upcoming ? "à paraître" : "ouvrir"}`} {...ctx}>
       <CoverInner b={b} cover={cover} upcoming={upcoming} wished={wished} fmt={fmt} R={R} em={em} cfs={cfs} st={st} />
+      {rtOf(b) && rtOf(b) !== "tp" && <RatingBadge r={rtOf(b)} />}
     </button>
   );
   return (
@@ -369,8 +435,10 @@ function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
       {fmt === "manga" && <span className="fx-vmg-no" aria-hidden="true">{volNo(b)}</span>}
       {fmt === "cd" && <span className="fx-vcd" aria-hidden="true" />}
       {fmt === "tableau" && <span className="fx-vtb" aria-hidden="true" />}
+      {fmt === "codex" && cover && <span className="fx-vcx-art" style={{ backgroundImage: `url(${cover})` }} aria-hidden="true" />}
+      {fmt === "codex" && <span className="fx-vcx" aria-hidden="true"><u className="j" /><u className="v a" /><u className="v b" /><u className="rim" /><em /></span>}
       {fmt === "livre" && <span className="ax-vol-hd mono" aria-hidden="true">{b.kind ? b.kind.slice(0, 6) : (b.house || "ALEXANDRIE").slice(0, 4)}<i>{(b.roomLabel || R?.label || "").slice(0, 3).toUpperCase()}</i></span>}
-      <span className="ax-vol-art" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>{!cover && <i>{em}</i>}</span>
+      {fmt !== "codex" && <span className="ax-vol-art" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>{!cover && <i>{em}</i>}</span>}
       {!upcoming && isShort(b) && <span className="ax-vtodo" title="À compléter" aria-hidden="true" />}
       {!upcoming && b.fresh && <span className="ax-vnew" title="Nouvelle version" aria-hidden="true" />}
       {st && (st.read || st.want || st.fav) && <span className="ax-vmark mono" aria-hidden="true">{st.read ? "✓" : st.want ? "◷" : ""}{st.fav ? "♥" : ""}</span>}
@@ -378,7 +446,7 @@ function Volume({ b, sel, cover, upcoming, wished, onPick, onOpen, menu, st }) {
       {fmt === "vhs"
         ? <span className="ax-vol-f"><em className="ax-dot" />{upcoming && <small className="ax-soon">{wished ? "★" : "BIENTÔT"}</small>}<b className="ax-vhs">VHS</b></span>
         : <span className="ax-vol-f"><small className="ax-cote mono">{upcoming ? (wished ? "★" : "···") : (b.cote || "").replace("-", "\n")}</small></span>}
-      <span className="ax-wear" aria-hidden="true" />
+      {fmt !== "codex" && <span className="ax-wear" aria-hidden="true" />}
     </button>
   );
 }
@@ -464,7 +532,7 @@ function NowPlaying({ r }) {
 }
 // Musique pendant la lecture : recherche YouTube, lecture par la Radio de l'Atelier.
 // Un résultat lancé devient une file : les autres résultats suivent, on peut passer au suivant.
-function ReaderMusic({ radio, onClose }) {
+export function ReaderMusic({ radio, onClose }) {
   const [q, setQ] = useState(""); const [res, setRes] = useState(null); const [busy, setBusy] = useState(false);
   const go = async (e) => { e.preventDefault(); if (!q.trim()) return; setBusy(true); try { setRes(await api.get("/yt-search", { params: { q: q.trim() } }).then((r) => r.data)); } catch (_) { toast.error("Recherche impossible"); } setBusy(false); };
   const play = (v) => { const ids = res.map((x) => x.id); const k = ids.indexOf(v.id); const vids = [...ids.slice(k), ...ids.slice(0, k)];
@@ -709,13 +777,23 @@ function YtFig({ b, onSwap, onRemove, si }) {
   );
 }
 
-export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix }) {
+// la classification d'un objet : la sienne, ou celle de l'œuvre (création de la Station, élément du Drive) qu'il montre
+export const rtOf = (b) => b?.rating || b?.it?.rating || b?.it?.fields?.rating || "";
+const blurOf = (b) => rtOf(b) === "18" && !!(b?.ratingBlur || b?.it?.rating_blur || b?.it?.fields?.rating_blur);
+// un livre 18+ s'ouvre seulement après la confirmation de l'âge (une fois par session)
+export function Reader(props) {
+  const [ok, setOk] = useState(() => rtOf(props.book) !== "18" || adultOk());
+  if (!ok) return <AgeGate title={props.book.title} onOk={() => setOk(true)} onBack={props.onClose} />;
+  return <ReaderInner {...props} />;
+}
+function ReaderInner({ book, onClose, onEdit, onModify, onImage, onIllustrate, onSwap, onRemoveVideo, onAddVideo, onDone, paused, radio, cover, at, startNotes, onCover, startCh = null, keepSaved = false, onProgress, workMusic, onCue, cueOn, backLabel = "Rayonnages", path, noPdf = false, onEditChapter, musicBar, musicMini, edition = null, onFix }) {
   const ed = edition?.style || "";
   // Corriger : le texte du livre devient modifiable sur place (gras, italique, souligné, lien), puis on enregistre
   const [fix, setFix] = useState(false); const fixR = useRef(false); fixR.current = fix;
   const [fixGen, setFixGen] = useState(0); const [fixBusy, setFixBusy] = useState(false);
   const { sfx } = useApp();
   const flow = useRef(null);
+  const lbOnR = useRef(false); // format livre : le feuilleteur du Carnet est en place
   const spreadR = useRef(0); const stepR = useRef(0); const glide = useRef(0);
   // Taille du texte (Aa) : gardée pour toutes les lectures de ce navigateur
   const [fs, setFs] = useState(() => { const v = Number(read("nx-alex-fs", 1)); return v >= 0.8 && v <= 1.6 ? v : 1; });
@@ -731,6 +809,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   }, [cf]); // eslint-disable-line react-hooks/exhaustive-deps
   const relayoutRef = useRef(null);
   const [aa, setAa] = useState(false);
+  const [plus, setPlus] = useState(false); // les options rangées (téléphone)
   // Plein écran : le livre (ou la cassette) prend tout l'écran, les barres se cachent et reviennent quand on bouge
   const [full, setFull] = useState(false);
   const [ui, setUi] = useState(true);
@@ -748,24 +827,133 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
   const geom = () => {
     const el = flow.current; const cs = getComputedStyle(el);
     const pad = parseFloat(cs.paddingLeft) || 0; const gap = parseFloat(cs.columnGap) || 0;
-    const p = window.innerWidth < 900 ? 1 : 2;
+    const p = lbOnR.current ? 1 : window.innerWidth < 900 ? 1 : 2;
     const colW = (el.clientWidth - pad * 2 - gap * (p - 1)) / p;
     return { el, pad, gap, p, step: colW + gap };
   };
   // Tourner les pages : au doigt (la page suit le doigt), en touchant le bord de la page, ou au clavier.
   const drag = useRef(null); const anim = useRef(0); const wheel = useRef({ x: 0, lock: 0 });
   const [turn, setTurn] = useState(null); const turnT = useRef(0);
-  const fmt = famOf(fmtOf(book)); const look = useMemo(() => lookOf(book), [book]);
+  // Un texte se lit en livre (papier) ou en Codex (pages de verre) ; un texte rangé en cassette se lit en Codex
+  const fmt = readFmtOf(fmtOf(book)); const look = useMemo(() => lookOf(book), [book]);
+  const cxT = fmt === "codex" ? cxTex(book.spine) : ""; const cxF = cxT ? cxFam(cxT) : "";
+  // l'intérieur choisi dans le Manuscrit : le cœur des pages et le liseré (book.cxInt = { cxPage, cxTint })
+  const cxU = useMemo(() => { const P = book.cxInt || {}; const lum = (h) => { const n = parseInt(String(h).slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+    const ok = (h) => /^#[0-9a-f]{6}$/i.test(h || ""); return { core: ok(P.cxPage) ? P.cxPage : "", sombre: ok(P.cxPage) && lum(P.cxPage) < 0.5, lis: ok(P.cxTint) ? P.cxTint : "" }; }, [book.cxInt]);
   const [turnSound, setTurnSound] = useState(() => read("nx-alex-turn-sound", true) !== false);
   const turnFx = (d) => { if (turnSound) playPageTurn(fmt, d); };
   const bookEl = useRef(null);
   useEffect(() => () => clearTimeout(turnT.current), []);
+  // ===== Format livre : la vraie page qui tourne (la technologie du Carnet) =====
+  // Trois copies fantômes du texte (inertes) servent de faces au feuillet : le recto (page qu'on quitte), le verso (page
+  // qui arrive) et le dessous (la page d'en face, gardée le temps que le feuillet retombe). Elles ne se montent qu'une fois.
+  const paper = fmt === "livre" || fmt === "codex";
+  // ===== Le livre se lit exactement comme un Carnet : le même feuilleteur (couverture, feuillets, ombre, son, zoom) =====
+  // Le texte est d'abord mis en page, caché, en colonnes de la taille d'une page ; chaque colonne devient une vraie page.
+  const lbOn = paper && !fix; lbOnR.current = lbOn;
+  const lbR = useRef(null); const lbHost = useRef(null); const coverSrc = useRef(null); const lbGeo = useRef(null);
+  const lbPages = useRef({ starts: [], cache: new Map() }); const lbFromR = useRef(-1); const lbBuildR = useRef(null); const lbT = useRef(0);
+  const [lbInfo, setLbInfo] = useState(null); const [ytOpen, setYtOpen] = useState(null);
+  const [amb, setAmb] = useState(() => read("nx-alex-amb", "station"));
+  // à l'ordinateur : une page à la fois (comme au téléphone) ou le livre ouvert sur deux pages
+  const [onePage, setOnePage] = useState(() => read("nx-alex-onepage", false) === true); const onePageR = useRef(onePage); onePageR.current = onePage;
+  const cfR = useRef(cf); cfR.current = cf; const pageR = useRef(0); const lbOpenedR = useRef(false);
+  const turnSoundR = useRef(true);
+  const lbGeometry = (W, H, narrow) => {
+    const maxW = narrow ? Math.min(W - 30, 760) : (W - 100) / 2; const maxH = H - (narrow ? 40 : 80);
+    // les proportions d'un vrai livre (celles de sa couverture) ; au téléphone, la page s'allonge un peu pour l'écran
+    const ratio = window.innerWidth < 820 ? Math.max(1.42, Math.min(1.62, maxH / Math.max(1, maxW))) : (cxT ? 324 : 336) / 226; const pw = Math.max(200, Math.floor(Math.min(maxW, maxH / ratio))); const ph = Math.floor(pw * ratio);
+    const px = Math.round(pw * ({ s: 0.075, l: 0.13 }[cfR.current.mg] || 0.1)); const py = Math.round(ph * 0.072); const pb = py + 20;
+    lbGeo.current = { pw, ph, px, py, pb, fs: Math.max(13.5, Math.min(20, pw * 0.043)) }; return { pw, ph };
+  };
+  const LBP = ["position", "left", "top", "width", "max-width", "height", "padding", "column-count", "column-gap", "visibility", "pointer-events", "z-index", "font-size"];
+  const lbApply = (on) => {
+    const f = flow.current; const bk = bookEl.current; if (!f || !bk) return;
+    if (!on) { LBP.forEach((k) => f.style.removeProperty(k)); bk.style.removeProperty("--lb-fs"); return; }
+    const g = lbGeo.current; if (!g) return; const set = (k, v) => f.style.setProperty(k, v, "important");
+    set("position", "absolute"); set("left", "0px"); set("top", "0px"); set("width", g.pw + "px"); set("max-width", "none"); set("height", g.ph + "px");
+    set("padding", `${g.py}px ${g.px}px ${g.pb}px`); set("column-count", "1"); set("column-gap", 2 * g.px + "px"); set("visibility", "hidden"); set("pointer-events", "none"); set("z-index", "-1");
+    bk.style.setProperty("--lb-fs", g.fs + "px"); const colh = g.ph - g.py - g.pb - 2 + "px"; f.style.setProperty("--colh", colh); bk.style.setProperty("--colh", colh);
+  };
+  const lbPage = (i) => {
+    const C = lbPages.current; let t = C.cache.get(i);
+    if (!t) { const g = lbGeo.current; t = document.createElement("div"); t.className = "lb-pg"; t.style.cssText = `width:${g.pw}px;height:${g.ph}px;padding:${g.py}px ${g.px}px ${g.pb}px`;
+      try { const inner = pageNode(flow.current, C.starts, i, { cls: "ax-flow lb-flow" }); if (inner) t.append(inner); } catch (_) { /* page vide */ }
+      const num = document.createElement("span"); num.className = "lb-num mono"; num.textContent = String(i + 1); t.append(num); C.cache.set(i, t); }
+    return t.cloneNode(true);
+  };
+  const lbCover = () => { const g = lbGeo.current; const w = document.createElement("div"); w.className = "lb-cov"; w.style.cssText = `width:${g.pw}px;height:${g.ph}px`;
+    // la couverture à plat, à la taille de la page (pas l'objet posé sur l'étagère, avec son ombre et son épaisseur)
+    const src = coverSrc.current?.querySelector(".ax-cover"); const c = src?.cloneNode(true);
+    if (c) { const z = Math.max(g.pw / (src.offsetWidth || 226), g.ph / (src.offsetHeight || 336)); const set = (k, v) => c.style.setProperty(k, v, "important");
+      set("position", "absolute"); set("left", "50%"); set("top", "50%"); set("margin", "0"); set("animation", "none"); set("box-shadow", "none"); set("transform-origin", "50% 50%"); set("transform", `translate(-50%,-50%) scale(${z})`); set("pointer-events", "none"); w.append(c); }
+    return w; };
+  const lbBack = () => { const w = document.createElement("div"); w.className = "lb-backc"; return w; };
+  // un bouton de la page (musique, vidéo, image) : le clic part vers le vrai bouton du livre
+  const lbForward = (k) => {
+    const o = flow.current?.querySelector(`[data-nxk="${k}"]`); if (!o) return;
+    const yt = o.closest(".ax-yt"); if (yt && !o.closest("figcaption")) { const m = (yt.querySelector('a[href*="watch?v="]')?.getAttribute("href") || "").match(/v=([\w-]{11})/); if (m) setYtOpen(m[1]); return; }
+    o.click();
+  };
+  const [ghostOn, setGhostOn] = useState(false);
+  const flipR = useRef(null); const flipAnim = useRef(null);
+  useEffect(() => { if (!paper || ghostOn) return undefined; const t = setTimeout(() => setGhostOn(true), 450); return () => clearTimeout(t); }, [paper, ghostOn]);
+  // Le feuillet, comme dans le Carnet : il est en deux segments (près du dos, puis le bord) ; le bord se courbe pendant qu'il
+  // tourne, une ombre court sur la page d'en face, il suit le doigt, puis il se pose et le papier frémit un instant.
+  // Faces : quatre copies inertes du texte (recto et verso de chaque segment) et une cinquième pour la page qu'on quitte.
+  const leafR = useRef(null);
+  const prepLeaf = (dir, from, to) => {
+    const w = flipR.current; if (!w || !flow.current) return null;
+    flipAnim.current && cancelAnimationFrame(flipAnim.current); w.classList.add("on");
+    // téléphone : le feuillet tourne à plat (sans 3D), sinon certains téléphones peignent les copies du texte en noir
+    w.classList.toggle("flat", window.innerWidth < 900); // affiché seulement pendant qu'une page tourne (sinon rien n'est peint)
+    const g = geom(); const single = g.p === 1; const BW = w.clientWidth, BH = w.clientHeight; if (!BW || !BH) { w.classList.remove("on"); return null; }
+    const under = w.querySelector(".pl-under"), leaf = w.querySelector(".pl-leaf"); const segIn = leaf.querySelector(".pl-seg.in"), segOut = leaf.querySelector(".pl-seg.out");
+    const F = { inF: segIn.querySelector(":scope > .pl-face.f"), inB: segIn.querySelector(":scope > .pl-face.b"), outF: segOut.querySelector(".pl-face.f"), outB: segOut.querySelector(".pl-face.b") };
+    const colh = flow.current.style.getPropertyValue("--colh");
+    const h = single ? 0 : BW / 2, W = single ? BW : BW / 2;
+    try { const bs = getComputedStyle(bookEl.current); [under, ...Object.values(F)].forEach((el) => { el.style.backgroundColor = bs.backgroundColor; el.style.backgroundImage = bs.backgroundImage; el.style.backgroundSize = `${BW}px ${BH}px`; el.style.color = bs.color; }); } catch (_) { /* rien */ }
+    const put = (face, X, sp) => { const gh = face.querySelector(".pl-ghost"); gh.style.left = -X + "px"; gh.style.width = BW + "px"; gh.style.height = BH + "px"; if (colh) gh.style.setProperty("--colh", colh); gh.scrollLeft = Math.round(sp * g.step); face.style.backgroundPosition = `${-X}px 0`; };
+    const fr = dir > 0 ? from : to, bk = dir > 0 ? to : from;
+    put(F.inF, h, fr); put(F.outF, h + W / 2, fr); put(F.inB, h - W / 2, bk); put(F.outB, h - W, bk);
+    if (single && dir > 0) under.style.display = "none";
+    else { under.style.display = ""; under.style.clipPath = single ? "none" : dir > 0 ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)"; put(under, 0, from); }
+    leaf.style.left = h + "px"; leaf.style.width = W + "px";
+    const shades = [...leaf.querySelectorAll(".pl-shade")]; const cast = w.querySelector(".pl-cast");
+    const L = { dir, from, to, single, W, h, p: dir > 0 ? 0 : 1, drag: false,
+      set(p, extra = 0) { L.p = p; const curl = (Math.sin(p * Math.PI) * (L.drag ? 24 : single ? 26 : 16) + extra) * (dir < 0 ? -1 : 1);
+        if (single) { // à plat : la page se replie vers la tranche gauche ; le bord se replie plus vite, comme une page qui se courbe
+          const c = Math.cos(Math.min(p, 0.5) * Math.PI); const bend = Math.sin(p * Math.PI) * (L.drag ? 0.42 : 0.34) + Math.abs(extra) / 60;
+          leaf.style.transform = `scaleX(${Math.max(0.001, c).toFixed(4)}) skewY(${(-(1 - c) * 3).toFixed(2)}deg)`; segOut.style.transform = `scaleX(${Math.max(0.05, 1 - bend).toFixed(4)})`;
+          leaf.style.opacity = p >= 0.5 ? "0" : "1";
+        } else { leaf.style.transform = `rotateY(${-180 * p}deg)`; segOut.style.transform = `rotateY(${-curl}deg)`; leaf.style.opacity = ""; }
+        const sn = Math.sin(p * Math.PI); shades.forEach((x) => { x.style.opacity = (sn * 0.7).toFixed(3); });
+        if (sn < 0.01) { cast.style.opacity = 0; return; }
+        const toLeft = p > 0.5; const cw = Math.abs(Math.cos(p * Math.PI)) * W; cast.style.left = (toLeft ? h - W : h) + "px"; cast.style.width = W + "px"; cast.style.right = "auto";
+        cast.style.background = toLeft ? `linear-gradient(270deg,rgba(0,0,0,0) 0,rgba(0,0,0,.3) ${Math.max(1, (W - cw) / W * 100 - 1)}%,rgba(0,0,0,0) ${Math.min(100, (W - cw) / W * 100 + 18)}%)` : `linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,.3) ${Math.max(1, cw / W * 100 - 1)}%,rgba(0,0,0,0) ${Math.min(100, cw / W * 100 + 18)}%)`;
+        cast.style.opacity = (sn * 0.9).toFixed(3); },
+      end() { w.classList.remove("on"); cast.style.opacity = 0; leaf.style.opacity = ""; leafR.current = null;
+        try { bookEl.current?.animate([{ transform: "translateY(0)" }, { transform: "translateY(1.2px)" }, { transform: "translateY(0)" }], { duration: 240, easing: "ease-out" }); } catch (_) { /* rien */ } } };
+    L.set(L.p); leafR.current = L; return L;
+  };
+  // la page tombe avec son poids, puis le papier frémit (même minutage que le Carnet)
+  const animLeaf = (L, to, done) => {
+    const from = L.p; const dur = L.single ? (260 + 520 * Math.abs(to - from)) : (240 + 480 * Math.abs(to - from)); const t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur); const e = L.single ? (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 2.4); L.set(from + (to - from) * e);
+      if (k < 1) { flipAnim.current = requestAnimationFrame(step); return; }
+      L.drag = false; const t1 = performance.now(); const amp = 5.5 * (to ? 1 : -1);
+      const wob = (n2) => { const t = (n2 - t1) / 1000; if (t > 0.32) { L.set(to); L.end(); done && done(); return; } L.set(to, amp * Math.sin(t * 26) * Math.exp(-t * 9)); flipAnim.current = requestAnimationFrame(wob); };
+      flipAnim.current = requestAnimationFrame(wob); };
+    flipAnim.current = requestAnimationFrame(step);
+  };
+  const runFlip = (dir, from, to) => { const L = prepLeaf(dir, from, to); if (!L) return false; animLeaf(L, dir > 0 ? 1 : 0); return true; };
   useEffect(() => { // polices de l'identité du livre qui ne sont pas embarquées
     if (!look) return;
     [look.d, look.r].filter((f) => WEB_FONTS.includes(f) || look.web?.includes(f)).forEach((f) => { const id = "axf-" + f.replace(/\W/g, ""); if (document.getElementById(id)) return; const l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; l.href = fontHref(f); document.head.appendChild(l); });
   }, [look]);
   const measure = () => {
     if (!flow.current) return;
+    if (lbOnR.current) { clearTimeout(lbT.current); lbT.current = setTimeout(() => lbBuildR.current?.(), 140); return; }
     const g = geom(); setPer(g.p);
     // hauteur d'une page (pour les illustrations en pleine page)
     try { const cs = getComputedStyle(g.el); g.el.style.setProperty("--colh", Math.floor(g.el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2) + "px"); } catch (_) { /* rien */ }
@@ -783,6 +971,49 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     requestAnimationFrame(run); setTimeout(run, 380);
   };
   relayoutRef.current = () => relayout();
+  // le feuilleteur : monté une fois par livre, reconstruit quand la mise en page change (taille du texte, polices, images, fenêtre)
+  useEffect(() => {
+    if (!lbOn) { if (lbOpenedR.current) { lbApply(false); requestAnimationFrame(() => { measure(); const g = geom(); if (flow.current) flow.current.scrollLeft = Math.round(Math.floor(pageR.current / g.p) * g.p * g.step); }); } return undefined; }
+    const host = lbHost.current; const f = flow.current; if (!host || !f) return undefined;
+    const back = lbOpenedR.current; lbOpenedR.current = true; // retour de « Corriger » : on rouvre à la même page, sans l'arrivée du livre
+    f.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = "eager"; });
+    const saved = read(LS.prog, {})[book.id]?.page || 0; const toCh = !startedR.current;
+    let fb = null;
+    const build = (keep) => {
+      // jamais pendant qu'une page tourne : on refait la mise en page juste après
+      if (fb.busy()) { clearTimeout(lbT.current); lbT.current = setTimeout(() => build(keep), 250); return; }
+      const r = host.getBoundingClientRect(); if (!r.width || !r.height || !flow.current) return;
+      lbGeometry(r.width, r.height, r.width < 820); lbApply(true); const g = lbGeo.current; const fl = flow.current;
+      fl.querySelectorAll("button").forEach((b, i) => { b.dataset.nxk = String(i); });
+      const n0 = Math.max(1, Math.round(fl.scrollWidth / g.pw) + 1);
+      const P = paginer(fl, { pw: g.pw, padX: g.px }); const starts = [];
+      for (let k = 0; k < n0; k++) { const st = P.startOf(k); if (!st) break; const pr = starts[k - 1]; if (pr && pr.node === st.node && pr.offset === st.offset && pr.before === st.before) break; starts.push(st); }
+      if (!starts.length) starts.push({ node: fl, offset: 0 });
+      lbPages.current = { starts, cache: new Map() }; fb.setCount(starts.length); fb.layout(keep);
+      setPer(1); setPages(starts.length); setPage((x) => Math.min(x, starts.length - 1));
+    };
+    fb = createFeuilleteur({ host, count: 1, single: () => onePageR.current, geometry: lbGeometry, page: lbPage, cover: lbCover, back: lbBack, sound: turnSoundR.current, material: cxT ? "glass" : "paper", forward: lbForward,
+      onResize: () => build(),
+      onChange: (info) => { setLbInfo(info); if (info.first != null && info.first !== pageR.current) { lbFromR.current = info.first; pageR.current = info.first; setPage(info.first); } } });
+    lbR.current = fb; lbBuildR.current = () => build(); fb.setAmb(read("nx-alex-amb", "station"));
+    if (back) build(pageR.current); else { build(toCh ? 0 : -1); if (!toCh) fb.arrive(saved); }
+    document.fonts?.ready?.then(() => { if (lbR.current === fb) build(); }).catch(() => {});
+    return () => { clearTimeout(lbT.current); fb.destroy(); if (lbR.current === fb) lbR.current = null; lbBuildR.current = null; lbApply(false); };
+  }, [lbOn, book]); // eslint-disable-line react-hooks/exhaustive-deps
+  // une page choisie ailleurs (sommaire, notes, recherche) : le livre s'ouvre à cette page
+  // pendant la lecture, ce qui est sous le livre n'est plus peint (sinon chaque image du feuillet le recompose)
+  const readerEl = useRef(null);
+  useEffect(() => { const h = document.documentElement; h.classList.add("ax-reading");
+    // ce qui était déjà ouvert sous le lecteur (l'Atelier, la page d'essai) n'est plus peint ; les fenêtres ouvertes ensuite restent visibles
+    const me = readerEl.current; const under = me?.parentElement ? [...me.parentElement.children].filter((c) => c !== me && !c.hasAttribute("data-ax-under") && c.style.visibility !== "hidden" && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName)) : [];
+    under.forEach((c) => { c.setAttribute("data-ax-under", ""); c.style.visibility = "hidden"; });
+    return () => { h.classList.remove("ax-reading"); under.forEach((c) => { c.removeAttribute("data-ax-under"); c.style.visibility = ""; }); }; }, []);
+  const pagePrevR = useRef(page);
+  useEffect(() => { pageR.current = page; if (pagePrevR.current === page) return; pagePrevR.current = page; const fb = lbR.current; if (!fb) return; if (lbFromR.current === page) { lbFromR.current = -1; return; } if (!fb.busy() && fb.current() !== page) fb.goTo(page); }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { turnSoundR.current = turnSound; lbR.current?.setSound(turnSound); }, [turnSound]);
+  useEffect(() => { write("nx-alex-amb", amb); lbR.current?.setAmb(amb); }, [amb]);
+  const onePageFirst = useRef(true);
+  useEffect(() => { write("nx-alex-onepage", onePage); if (onePageFirst.current) { onePageFirst.current = false; return; } lbBuildR.current?.(); }, [onePage]);
   const fsFirst = useRef(true);
   useEffect(() => {
     if (fsFirst.current) { fsFirst.current = false; return; }
@@ -846,15 +1077,26 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     return () => clearTimeout(t);
   }, [spread, pages, per]); // eslint-disable-line react-hooks/exhaustive-deps
   const cueR = useRef(onCue); cueR.current = onCue;
+  // les pages du livre sont des copies du texte : on allume chaque repère qui joue, par son adresse (et on l'éteint en pause)
+  useEffect(() => { document.querySelectorAll(".ax-cue[data-url]").forEach((el) => el.classList.toggle("on", !!cueOn?.(el.getAttribute("data-url")))); });
+
   useEffect(() => { const t = setTimeout(() => window.dispatchEvent(new Event("resize")), 30); return () => clearTimeout(t); }, [!!musicBar, !!musicMini]); // eslint-disable-line react-hooks/exhaustive-deps
   const doneR = useRef(false); // arrivé à la dernière page : le livre passe dans « Lus »
-  useEffect(() => { if (!doneR.current && pages > 2 && page + per >= pages && onDone) { doneR.current = true; onDone(); } }, [page, pages, per]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!doneR.current && pages > 2 && page + (lbOnR.current ? (lbInfo?.pages?.length || 1) : per) >= pages && onDone) { doneR.current = true; onDone(); } }, [page, pages, per]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (d) => {
+    if (lbR.current) { if (d > 0) lbR.current.next(); else if (d < 0) lbR.current.prev(); return; }
     const n = Math.max(0, Math.min(pages - 1, spread + d * per));
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     // Téléphone : la page glisse sous le doigt, quel que soit le format. Pas d'effet par-dessus le texte
     // (les calques animés sur une colonne aussi large faisaient clignoter l'écran).
     const phone = per === 1;
+    if (paper && !fixR.current) { // format livre : comme le Carnet, seul le feuillet bouge ; le texte ne défile jamais
+      if (n === spread) return;
+      if (leafR.current) { if (leafR.current.drag) return; const L0 = leafR.current; cancelAnimationFrame(flipAnim.current); L0.set(L0.dir > 0 ? 1 : 0); L0.end(); } // on tape vite : la page en cours se pose aussitôt, la suivante part
+      clearTimeout(anim.current); anim.current = 0; cancelAnimationFrame(glide.current);
+      const dir = n > spread ? 1 : -1; setPage(n); turnFx(dir); if (ghostOn && !reduce) runFlip(dir, spread, n);
+      return;
+    }
     if (!phone && n !== spread) { // ordinateur, cassette, disque : la page change d'un coup, une courte animation l'accompagne
       clearTimeout(anim.current); anim.current = 0; setPage(n); turnFx(n > spread ? 1 : -1);
       if (!reduce) {
@@ -870,32 +1112,52 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
         if (fmt !== "livre") setTimeout(() => { const fl = flow.current; try { fl?.animate?.(fmt === "vhs" ? VHS_KF : VINYL_KF, fmt === "vhs" ? { duration: 340, easing: "linear" } : { duration: 520, easing: "cubic-bezier(.25,.7,.3,1)" }); } catch (_) {} }, 200);
       }
     } else if (flow.current) { const g = geom(); flow.current.scrollTo({ left: Math.round(spread * g.step), behavior: "smooth" }); anim.current = setTimeout(() => { anim.current = 0; }, 420); } };
+  // Au doigt ou à la souris, en format livre : on attrape le feuillet et il suit, comme dans le Carnet
+  const paperDrag = () => paper && ghostOn && !fixR.current && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const leafMove = (d, dx) => {
+    if (!d.leaf) { const dir = dx < 0 ? 1 : -1; const n = Math.max(0, Math.min(pages - 1, spread + dir * per)); if (n === spread) return; clearTimeout(anim.current); anim.current = 0;
+      const L = prepLeaf(dir, spread, n); if (!L) return; L.drag = true; d.leaf = L; setPage(n); }
+    const L = d.leaf; const span = (flipR.current?.clientWidth || 600) * (L.single ? 0.75 : 0.5);
+    const pr = Math.max(0, Math.min(1, (L.dir > 0 ? -dx : dx) / span)); const target = L.dir > 0 ? pr : 1 - pr; L.drag = true; L.set(L.p + (target - L.p) * 0.6);
+  };
+  const leafEnd = (d, dx, dt) => {
+    const L = d.leaf; const v = dx / Math.max(1, dt); let done = L.dir > 0 ? L.p > 0.5 : L.p < 0.5;
+    if (L.dir > 0 && v < -0.35) done = true; if (L.dir < 0 && v > 0.35) done = true; if (L.dir > 0 && v > 0.35) done = false; if (L.dir < 0 && v < -0.35) done = false;
+    if (done) { turnFx(L.dir); animLeaf(L, L.dir > 0 ? 1 : 0); }
+    else animLeaf(L, L.dir > 0 ? 0 : 1, () => setPage(L.from));
+  };
   // À la souris : on attrape la page et on la fait glisser, comme au doigt. Au pavé tactile : un glissement horizontal à deux doigts.
   const onMouseDown = (e) => {
-    if (fixR.current) return;
+    if (fixR.current || lbR.current) return;
     if (e.button !== 0 || e.target.closest?.("a,button,iframe,input,textarea,figure,.ax-yt-ed")) return;
     drag.current = { x: e.clientX, y: e.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false };
     const move = (ev) => { const d = drag.current; if (!d || !flow.current) return; const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
       if (!d.on && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { d.on = true; document.body.classList.add("ax-grabbing"); window.getSelection?.()?.removeAllRanges(); }
-      if (d.on) ev.preventDefault(); };
+      if (d.on) { ev.preventDefault(); if (paperDrag()) leafMove(d, dx); } };
     const up = (ev) => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); document.body.classList.remove("ax-grabbing");
       const d = drag.current; drag.current = null; if (!d?.on) return; const dx = ev.clientX - d.x, dt = Date.now() - d.t; const fast = Math.abs(dx) / Math.max(1, dt) > 0.35;
+      if (d.leaf) { leafEnd(d, dx, dt); return; } if (paper) { if (!paperDrag() && Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); return; }
       if (Math.abs(dx) > 50 || (fast && Math.abs(dx) > 25)) go(dx < 0 ? 1 : -1); };
     window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
   };
   const onWheel = (e) => {
+    if (lbR.current) return;
+    if (paper) { const w = wheel.current; const now = Date.now(); if (now < w.lock || leafR.current) return; const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; w.x += v; if (Math.abs(w.x) > 60) { go(w.x > 0 ? 1 : -1); w.x = 0; w.lock = now + 700; } return; }
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; const w = wheel.current; const now = Date.now();
     if (now < w.lock) return; w.x += e.deltaX; if (Math.abs(w.x) > 70) { go(w.x > 0 ? 1 : -1); w.x = 0; w.lock = now + 550; }
   };
-  const onTouchStart = (e) => { if (fixR.current) return; cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
+  const onTouchStart = (e) => { if (fixR.current || lbR.current) return; if (leafR.current) return; cancelAnimationFrame(glide.current); if (anim.current) { clearTimeout(anim.current); anim.current = 0; } const t = e.touches[0]; drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), base: flow.current?.scrollLeft || 0, on: false }; };
   const onTouchMove = (e) => {
     const d = drag.current; if (!d || !flow.current) return; const t = e.touches[0]; const dx = t.clientX - d.x, dy = t.clientY - d.y;
     if (!d.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) d.on = true;
-    if (d.on) { const atEdge = (dx > 0 && spread === 0) || (dx < 0 && spread + per >= pages); flow.current.scrollLeft = d.base - dx * (atEdge ? 0.25 : 1); }
+    if (d.on && paperDrag()) { leafMove(d, dx); return; }
+    if (d.on && !paper) { const atEdge = (dx > 0 && spread === 0) || (dx < 0 && spread + per >= pages); flow.current.scrollLeft = d.base - dx * (atEdge ? 0.25 : 1); }
   };
   const onTouchEnd = (e) => {
-    if (fixR.current) return;
+    if (fixR.current || lbR.current) return;
     const d = drag.current; drag.current = null; if (!d) return; const t = e.changedTouches[0]; const dx = t.clientX - d.x, dt = Date.now() - d.t;
+    if (d.leaf) { leafEnd(d, dx, dt); return; }
+    if (d.on && paper) { if (!paperDrag()) go(dx < 0 ? 1 : -1); return; }
     if (d.on) { const fast = Math.abs(dx) / Math.max(1, dt) > 0.35; go(Math.abs(dx) > (flow.current?.clientWidth || 300) * 0.22 || (fast && Math.abs(dx) > 30) ? (dx < 0 ? 1 : -1) : 0); return; }
     // toucher les bords de la page la tourne (sauf sur un lien, une vidéo, une image)
     if (Math.abs(dx) < 8 && dt < 400 && !e.target.closest?.("a,button,iframe,input,textarea,figure,.ax-yt-ed")) { const r = e.currentTarget.getBoundingClientRect(); const x = (t.clientX - r.left) / r.width; if (x > 0.66) go(1); else if (x < 0.34) go(-1); }
@@ -904,19 +1166,74 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
     const k = (e) => { if (paused) return; if (e.key === "Escape") { e.stopPropagation(); if (linkAsk) { setLinkAsk(null); return; } fixR.current ? endFix() : vid ? setVid(false) : notes ? setNotes(false) : music ? setMusic(false) : toc ? setToc(false) : onClose(); return; } if (/^(INPUT|TEXTAREA)$/.test(e.target?.tagName) || e.target?.isContentEditable) return; if ((e.key === "n" || e.key === "N") && at && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); setNotes((x) => !x); setToc(false); setMusic(false); return; } if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); } };
     window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true);
   });
-  // Corriger : chaque paragraphe, intertitre, citation, encadré devient modifiable ; on garde le texte d'origine pour comparer
+  // Modifier dans le livre : chaque chapitre devient UNE page continue (pas de cadres par paragraphe). On tape, on colle un long
+  // texte : il coule sur les pages suivantes. Les images, vidéos et musiques restent des blocs fixes.
   const fixBlocks = useMemo(() => { const m = new Map(); book.chapters.forEach((c) => c.blocks.forEach((b) => { if (b.si != null && typeof b.x === "string" && /^(p|h|q|box)?$/.test(b.t || "")) m.set(String(b.si), b.x); })); return m; }, [book]);
-  const fixEls = () => [...(flow.current?.querySelectorAll("p[data-si]:not(.ax-cue-p), h3[data-si], blockquote[data-si] > p, aside.ax-box[data-si] > p") || [])];
+  const fixSecs = () => [...(flow.current?.querySelectorAll("section.ax-ch[data-ch]") || [])].filter((s) => /^\d+$/.test(s.dataset.ch));
+  const fixT = useRef(0);
+  const fixFollow = () => { // la page suit le curseur : on écrit en bas d'une page, la suivante s'ouvre
+    clearTimeout(fixT.current);
+    fixT.current = setTimeout(() => { try {
+      measure(); const sel = window.getSelection(); if (!sel?.rangeCount || !flow.current?.contains(sel.anchorNode)) return;
+      const r0 = sel.getRangeAt(0); let rc = r0.getClientRects()[0] || r0.getBoundingClientRect();
+      if (!rc || (!rc.width && !rc.height && !rc.left)) { const n = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement; rc = n?.getBoundingClientRect(); }
+      if (!rc) return; const g = geom(); const fr = g.el.getBoundingClientRect();
+      const x = rc.left - fr.left + g.el.scrollLeft - g.pad; const pg = Math.max(0, Math.floor((x + 2) / g.step));
+      setPage((cur) => (Math.floor(cur / g.p) === Math.floor(pg / g.p) ? cur : pg));
+    } catch (_) {} }, 60);
+  };
   useEffect(() => {
     if (!fix) return undefined;
-    try { document.execCommand("styleWithCSS", false, false); } catch (_) {}
-    fixEls().forEach((el) => { el.contentEditable = "true"; el.spellcheck = true; });
-    return undefined;
+    try { document.execCommand("styleWithCSS", false, false); document.execCommand("defaultParagraphSeparator", false, "p"); } catch (_) {}
+    const secs = fixSecs();
+    secs.forEach((sec) => { sec.contentEditable = "true"; sec.spellcheck = true;
+      sec.querySelectorAll(":scope > header, :scope > figure, :scope > .ax-cue-p, :scope > .ax-sp, :scope > aside > b, :scope > blockquote > cite").forEach((n) => { n.contentEditable = "false"; }); });
+    // coller : du texte propre, un paragraphe par ligne, jamais la mise en forme d'ailleurs
+    const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const onPaste = (e) => { const t = e.clipboardData?.getData("text/plain"); if (t == null) return; e.preventDefault();
+      const ps = t.replace(/\r/g, "").split(/\n\s*\n|\n/).map((x) => x.trim()).filter(Boolean);
+      if (ps.length <= 1) document.execCommand("insertText", false, ps[0] || "");
+      else { // au bout d'un paragraphe déjà écrit : le texte collé commence sur une nouvelle ligne
+        try { const sel = window.getSelection(); const r = sel.getRangeAt(0); const blk = (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement)?.closest("p,h3,blockquote,div"); if (blk && blk.textContent.trim()) { const t = document.createRange(); t.selectNodeContents(blk); t.setStart(r.endContainer, r.endOffset); if (!t.toString().trim()) document.execCommand("insertParagraph"); } } catch (_) { /* rien */ }
+        document.execCommand("insertHTML", false, ps.map((x) => `<p>${esc(x)}</p>`).join("")); }
+      fixFollow(); };
+    const onInput = () => fixFollow();
+    const onSel = () => { if (flow.current?.contains(window.getSelection()?.anchorNode)) fixFollow(); };
+    secs.forEach((sec) => { sec.addEventListener("paste", onPaste); sec.addEventListener("input", onInput); });
+    document.addEventListener("selectionchange", onSel);
+    // on pose le curseur au début de la page affichée, pour écrire tout de suite
+    requestAnimationFrame(() => { try { const g = geom(); const x0 = spread * g.step + g.pad; const el = [...flow.current.querySelectorAll("section.ax-ch p[data-si]:not(.ax-cue-p)")].find((n) => n.offsetLeft + n.offsetWidth > x0); if (el) { const r = document.createRange(); r.setStart(el, 0); r.collapse(true); const s2 = window.getSelection(); s2.removeAllRanges(); s2.addRange(r); el.closest("section")?.focus({ preventScroll: true }); } } catch (_) {} });
+    return () => { clearTimeout(fixT.current); secs.forEach((sec) => { sec.removeEventListener("paste", onPaste); sec.removeEventListener("input", onInput); }); document.removeEventListener("selectionchange", onSel); };
   }, [fix]); // eslint-disable-line react-hooks/exhaustive-deps
   const endFix = () => { setFix(false); setFixGen((g) => g + 1); relayoutRef.current?.(); };
+  // Ce qui a changé, paragraphe par paragraphe : un passage modifié, des paragraphes ajoutés après lui (x contient alors
+  // plusieurs paragraphes séparés par une ligne vide), un passage effacé (x vide).
+  const fixDiff = () => {
+    const edits = [];
+    fixSecs().forEach((sec) => {
+      const ch = Number(sec.dataset.ch); const orig = (book.chapters[ch]?.blocks || []).filter((b) => fixBlocks.has(String(b.si))).map((b) => String(b.si));
+      const anchors = []; const seen = new Set(); let cur = null; const avant = [];
+      const txt = (n) => (n.nodeType === 3 ? n.nodeValue.replace(/\u00a0/g, " ").trim() : mdOf(n));
+      [...sec.childNodes].forEach((n) => {
+        if (n.nodeType === 1 && (n.contentEditable === "false" || n.matches("header, figure, .ax-cue-p, .ax-sp"))) return;
+        if (n.nodeType !== 1 && n.nodeType !== 3) return;
+        const si = n.nodeType === 1 ? n.dataset?.si : null;
+        if (si != null && fixBlocks.has(si) && !seen.has(si)) { seen.add(si);
+          const t = n.matches("blockquote, aside") ? [...n.querySelectorAll(":scope > p")].map(mdOf).filter(Boolean).join(" ") : mdOf(n);
+          cur = { si, parts: [...(cur ? [] : avant.splice(0)), t] }; anchors.push(cur); return; }
+        const t = txt(n); if (!t) return;
+        if (cur) cur.parts.push(t); else avant.push(t);
+      });
+      if (avant.length && orig.length) anchors.push({ si: orig[0], parts: avant });
+      anchors.forEach((a) => { const old = fixBlocks.get(a.si); const x = a.parts.filter(Boolean).join("\n\n");
+        if (x.trim() !== String(old).trim()) edits.push({ si: Number(a.si), old, x, ch }); });
+      orig.filter((si) => !seen.has(si) && !anchors.some((a) => a.si === si)).forEach((si) => edits.push({ si: Number(si), old: fixBlocks.get(si), x: "", ch }));
+    });
+    return edits;
+  };
   const saveFix = async () => {
-    const edits = []; fixEls().forEach((el) => { const si = el.closest("[data-si]")?.dataset.si; const old = fixBlocks.get(si); if (old == null) return; const x = mdOf(el); if (x && x !== old.trim()) edits.push({ si: Number(si), old, x }); });
-    if (!edits.length) { endFix(); toast.info("Aucune correction à enregistrer"); return; }
+    const edits = fixDiff();
+    if (!edits.length) { endFix(); toast.info("Rien n'a changé"); return; }
     setFixBusy(true);
     try { if (await onFix(edits)) endFix(); } finally { setFixBusy(false); }
   };
@@ -964,7 +1281,7 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
                   : b.t === "yt" ? <YtFig key={j} b={b} si={b.si} onSwap={swapS} onRemove={removeS} />
                   : b.t === "art" ? <ArtFig key={j} b={b} si={b.si} term={artTerm} pick={plan ? plan.get(b.si) || null : undefined} onImage={imgS} />
                   : b.t === "box" ? <aside className="ax-box" key={j} data-si={b.si}><b className="mono">{b.label || "À RETENIR"}</b><p>{inline(b.x)}</p></aside>
-                  : b.t === "mus" ? <p key={j} data-si={b.si} className="ax-cue-p"><button type="button" className="ax-cue" data-url={b.url} onClick={() => cueR.current?.(b.url, b.x)} data-testid="alex-cue"><IoMusicalNotes size={14} /> <span>{b.x}</span></button></p>
+                  : b.t === "mus" ? <p key={j} data-si={b.si} className="ax-cue-p"><button type="button" className="ax-cue" data-url={b.url} onClick={() => cueR.current?.(b.url, b.x)} data-testid="alex-cue"><i className="ax-cue-d" aria-hidden="true"><span className="sx-eq"><i /><i /><i /><i /></span><IoMusicalNotes size={14} /></i><span className="ax-cue-t"><small><em className="a">À ÉCOUTER EN LISANT</em><em className="b">EN COURS · TOUCHE POUR LA PAUSE</em></small><b>{b.x}</b></span></button></p>
                   : <p key={j} data-si={b.si} className={[j === 0 && c.title ? "first" : "", b.al || b.x.includes("\n") ? "ax-al" : "", b.k ? "ax-kp" : ""].join(" ").trim() || undefined}
                       style={b.al || b.w || b.it ? { textAlign: b.al || undefined, fontWeight: b.w ? 700 : undefined, fontStyle: b.it ? "italic" : undefined } : undefined}>{inline(b.x)}</p>)}
               </section>
@@ -977,25 +1294,39 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
             )}
   </>), [book, fmt, cover, swapS, imgS, plan, ed]); // eslint-disable-line react-hooks/exhaustive-deps
   const noteMarks = notesOf(notesItemOf(at, book.id)).map((n) => ({ id: n.id, t: n.t, at: Math.max(0, Math.min(pages - 1, n.n ? Math.round((n.p / n.n) * pages) : n.p)) }));
+  const lbVis = lbInfo?.pages || [];
+  const lbLabel = !lbInfo ? "" : lbInfo.cover ? "COUVERTURE" : lbInfo.back ? "DOS" : lbVis.length ? `${lbVis.length > 1 ? `PAGES ${lbVis[0] + 1}–${lbVis[1] + 1}` : `PAGE ${lbVis[0] + 1}`} / ${pages}` : "INTÉRIEUR";
+  const AMBS = [["station", "Station"], ["nuit", "Fond éteint"], ["lampe", "Petite lampe"]];
   return createPortal(
-    <div onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + cf.bg : "") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
+    <div ref={readerEl} onMouseMove={full ? wake : undefined} onTouchStart={full ? wake : undefined} className={(full ? "ax-full" + (ui ? " ui" : "") + " " : "") + (ed ? "ed-relie ed-" + ed + " " : "") + "ax-reader ax-view fmt-" + fmt + (lbOn ? " lb amb-" + amb : "") + ` cf-lh-${cf.lh || "m"} cf-mg-${cf.mg || "m"}` + (cf.ff ? " cf-ff-" + cf.ff : "") + (cf.bg ? " cf-bg-" + cf.bg : "") + (fmt === "vhs" ? " skin-vhs" : "") + (fmt === "vinyle" ? " skin-vinyle" : "") + (cxT ? ` cx-r cxt-${cxT} cxf-${cxF}` + (cxU.core ? " cxu-core" + (cxU.sombre ? " cxu-sombre" : " cxu-clair") : "") + (cxU.lis ? " cxu-lis" : "") : "") + (look ? ` has-look look-${look.key} tex-${look.tex}` + (look.dark ? " look-dark" : " look-light") : "")} style={{ "--h": book.color ?? hue(book.title), "--ax-fs": fs, ...(look ? { "--bk-d": `"${look.d}"`, "--bk-r": `"${look.r}"`, "--paper": look.p, "--paper-2": look.p2, "--paper-3": look.p3, "--ink": look.ink, "--ink-2": look.ink2, "--acc": look.acc, "--orn": `"${look.orn}"` } : {}), ...(cxU.core ? { "--cxu-core": cxU.core } : {}), ...(cxU.lis ? { "--cxu-lis": cxU.lis } : {}) }} data-testid="alex-reader" role="dialog" aria-modal="true" aria-label={book.title}>
       <header className="ax-rbar">
-        <button className="ax-rb" onClick={onClose} data-testid="alex-close"><IoArrowBack size={15} /> <span>{backLabel}</span></button>
+        <button className="ax-rb" onClick={onClose} title={backLabel} aria-label={backLabel} data-testid="alex-close"><IoArrowBack size={15} /> <span>{backLabel}</span></button>
         {musicMini}
-        <p className="mono ax-rpath">{path || <>ALEXANDRIE / {(R?.label || "MES LIVRES").toUpperCase()} / <b>{book.cote}</b></>}</p>
+        {lbOn ? <div className="lb-tt"><span className="mono">LIRE · {(R?.label || "ALEXANDRIE").toUpperCase()}</span><b>{book.title}</b></div>
+          : <p className="mono ax-rpath">{path || <>ALEXANDRIE / {(R?.label || "MES LIVRES").toUpperCase()} / <b>{book.cote}</b></>}</p>}
         <span className="grow" />
         {!onModify && book.mine && !book.src ? onEdit && <button className="ax-rb" onClick={() => onEdit(book.itemId)}><IoCreateOutline size={15} /> <span>Écrire</span></button>
           : onModify && <button className="ax-rb" onClick={onModify} title="Modifier le texte, les images, les vidéos" data-testid="alex-modify"><IoCreateOutline size={15} /> <span>Modifier</span></button>}
-        {onIllustrate && <button className="ax-rb" onClick={onIllustrate} title="Ajouter une image à chaque chapitre qui n'en a pas (SteamGridDB, MyAnimeList, Open Library, Wikimedia Commons), jamais deux fois la même" data-testid="alex-illustrate"><IoImagesOutline size={15} /> <span>Illustrer</span></button>}
-        {at && <button className={"ax-rb" + (notes ? " on" : "")} onClick={() => { setNotes((n) => !n); setToc(false); setMusic(false); }} aria-expanded={notes} title="Notes (touche N)" data-testid="alex-notes"><IoPencil size={14} /> <span>Notes{noteMarks.length ? ` · ${noteMarks.length}` : ""}</span></button>}
         {radio && <button className={"ax-rb" + (radio.playing ? " on" : "")} onClick={() => { setMusic((m) => !m); setToc(false); setNotes(false); }} aria-expanded={music} data-testid="alex-music" title={radio.pl ? radio.info?.title || radio.pl.title : "Musique"}><IoMusicalNotes size={15} /> <span>{radio.pl ? <span className="ax-rb-now">{radio.info?.title || radio.pl.title}</span> : "Musique"}</span></button>}
         {workMusic && <button className={"ax-rb" + (workMusic.playing ? " on" : "")} onClick={workMusic.toggle} title={workMusic.playing ? "Mettre la musique en pause" : "Lancer la musique de lecture"} data-testid="alex-work-music">{workMusic.playing ? <IoPause size={15} /> : <IoMusicalNotes size={15} />} <span>{workMusic.playing ? <span className="ax-rb-now">{workMusic.title || "Musique"}</span> : "Musique"}</span></button>}
         {radio?.pl && !radio.pub && <button className="ax-rb ax-rb-sq" onClick={radio.toggle} title={radio.playing ? "Pause" : "Lecture"} data-testid="alex-music-toggle">{radio.playing ? <IoPause size={15} /> : <IoPlay size={15} />}</button>}
         {radio?.pl && !radio.pub && <button className="ax-rb ax-rb-sq" onClick={radio.next} title="Morceau suivant" data-testid="alex-music-next"><IoPlaySkipForward size={15} /></button>}
+        {/* le reste, rangé : sur téléphone dans « … », sur grand écran dans la barre */}
+        {onFix && !fix && <button className="ax-rb ax-rb-fix" onClick={() => { sfx?.("select"); setFix(true); setToc(false); setNotes(false); setMusic(false); setVid(false); }} title="Modifier le texte ici, sur la page : corrige un mot, une phrase" data-testid="alex-fix"><IoCreateOutline size={15} /> <span>Modifier</span></button>}
+        <button className={"ax-rb ax-rb-sq ax-plus-b" + (plus ? " on" : "")} onClick={() => setPlus((v) => !v)} aria-expanded={plus} aria-label="Plus d'options" title="Plus d'options" data-testid="alex-plus">⋯</button>
+        <span className={"ax-plus" + (plus ? " open" : "")} onClick={() => setPlus(false)}>
+        {onIllustrate && <button className="ax-rb" onClick={onIllustrate} title="Ajouter une image à chaque chapitre qui n'en a pas (SteamGridDB, MyAnimeList, Open Library, Wikimedia Commons), jamais deux fois la même" data-testid="alex-illustrate"><IoColorWandOutline size={15} /> <span>Illustrer</span></button>}
+        {at && <button className={"ax-rb" + (notes ? " on" : "")} onClick={() => { setNotes((n) => !n); setToc(false); setMusic(false); }} aria-expanded={notes} title="Notes (touche N)" data-testid="alex-notes"><IoChatboxEllipsesOutline size={15} /> <span>Notes{noteMarks.length ? ` · ${noteMarks.length}` : ""}</span></button>}
         {onAddVideo && <button className={"ax-rb" + (vid ? " on" : "")} onClick={() => { setVid((v) => !v); setToc(false); setMusic(false); setNotes(false); }} aria-expanded={vid} title="Ajouter une vidéo YouTube à cette page" data-testid="alex-addvid"><IoLogoYoutube size={15} /> <span>Vidéo</span></button>}
         {!noPdf && <button className="ax-rb" onClick={() => exportBook(book, cover, bookNotes(at, book.id, pages))} title="Exporter le livre en PDF, avec tes notes" data-testid="alex-pdf"><IoPrintOutline size={15} /> <span>PDF</span></button>}
-        {onFix && !fix && <button className="ax-rb" onClick={() => { sfx?.("select"); setFix(true); setToc(false); setNotes(false); setMusic(false); setVid(false); }} title="Corriger le texte directement dans le livre" data-testid="alex-fix"><IoPencil size={14} /> <span>Corriger</span></button>}
-        {onEditChapter && <button className="ax-rb" onClick={() => onEditChapter(chIdxAt())} title="Modifier ce chapitre ici même" data-testid="alex-edit-chapter"><IoCreateOutline size={15} /> <span>Modifier</span></button>}
+        {onEditChapter && <button className="ax-rb" onClick={() => onEditChapter(chIdxAt())} title="Réécrire le chapitre (modifications plus profondes)" data-testid="alex-edit-chapter"><IoDocumentTextOutline size={15} /> <span>Réécrire le chapitre</span></button>}
+        <button className="ax-rb ax-rb-sq" onClick={() => { sfx?.("select"); if (lbR.current) lbR.current.goTo(0); else setPage(0); }} disabled={lbOn ? !!lbInfo?.atStart || lbInfo?.first === 0 : page === 0} title="Revenir au début du livre" aria-label="Revenir au début du livre" data-testid="alex-start"><ToStart /></button>
+        {lbOn && window.innerWidth >= 820 && <button className={"ax-rb ax-rb-sq" + (onePage ? " on" : "")} onClick={() => setOnePage((v) => !v)} title={onePage ? "Voir le livre ouvert sur deux pages" : "Une page à la fois"} aria-pressed={onePage} data-testid="alex-onepage">{onePage ? <IoTabletPortraitOutline size={15} /> : <IoBookOutline size={15} />}</button>}
+        {lbOn && <button className={"ax-rb ax-rb-sq" + (amb !== "station" ? " on" : "")} onClick={() => setAmb((a) => AMBS[(AMBS.findIndex((x) => x[0] === a) + 1) % AMBS.length][0])} title={`Ambiance de lecture : ${AMBS.find((x) => x[0] === amb)?.[1]}`} data-testid="alex-amb"><IoBulbOutline size={15} /></button>}
+        {onCover && <button className="ax-rb" onClick={onCover} title="Changer l'artwork du livre" data-testid="alex-reader-cover"><IoImageOutline size={15} /> <span>Artwork</span></button>}
+        <button className={"ax-rb ax-rb-sq" + (full ? " on" : "")} onClick={toggleFull} title={full ? "Quitter le plein écran" : "Plein écran : le livre prend tout l'écran"} aria-pressed={full} data-testid="alex-fullscreen">{full ? <IoContractOutline size={15} /> : <IoExpandOutline size={15} />}</button>
+        <button className="ax-rb" onClick={() => { const v = !turnSound; setTurnSound(v); write("nx-alex-turn-sound", v); if (v) playPageTurn(fmt, 1); }} aria-pressed={!turnSound} title={turnSound ? "Couper le bruit des pages" : "Remettre le bruit des pages"} data-testid="alex-turn-sound">{turnSound ? <IoVolumeHighOutline size={16} /> : <IoVolumeMuteOutline size={16} />}</button>
+        </span>
         <span className="ax-aa-wrap">
           <button className={"ax-rb ax-rb-sq ax-aa-b" + (aa ? " on" : "")} onClick={() => setAa((v) => !v)} aria-expanded={aa} title="Confort de lecture : taille, interligne, police, page" data-testid="alex-aa">Aa</button>
           {aa && createPortal(<>
@@ -1014,16 +1345,17 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
             </span>
           </>, document.body)}
         </span>
-        {onCover && <button className="ax-rb" onClick={onCover} title="Changer l'artwork du livre" data-testid="alex-reader-cover"><IoImageOutline size={15} /> <span>Artwork</span></button>}
-        <button className={"ax-rb ax-rb-sq" + (full ? " on" : "")} onClick={toggleFull} title={full ? "Quitter le plein écran" : "Plein écran : le livre prend tout l'écran"} aria-pressed={full} data-testid="alex-fullscreen">{full ? <IoContractOutline size={15} /> : <IoExpandOutline size={15} />}</button>
-        <button className="ax-rb" onClick={() => { setToc((t) => !t); setMusic(false); setVid(false); }} aria-expanded={toc} data-testid="alex-toc"><IoList size={16} /> <span>Sommaire</span></button>
-        <button className="ax-rb" onClick={() => { const v = !turnSound; setTurnSound(v); write("nx-alex-turn-sound", v); if (v) playPageTurn(fmt, 1); }} aria-pressed={!turnSound} title={turnSound ? "Couper le bruit des pages" : "Remettre le bruit des pages"} data-testid="alex-turn-sound">{turnSound ? <IoVolumeHighOutline size={16} /> : <IoVolumeMuteOutline size={16} />}</button>
+        <button className="ax-rb" onClick={() => { setToc((t) => !t); setMusic(false); setVid(false); }} aria-expanded={toc} title="Sommaire" data-testid="alex-toc"><IoList size={16} /> <span>Sommaire</span></button>
         <button className={"ax-rb" + (mark ? " on" : "")} onClick={() => { setMark((m) => !m); sfx?.("select"); }} aria-pressed={mark} title="Marque-page">{mark ? <IoBookmark size={16} /> : <IoBookmarkOutline size={16} />}</button>
       </header>
       <div className="ax-stage">
         <button className="ax-turn l" onClick={() => go(-1)} disabled={spread === 0} aria-label="Page précédente"><IoArrowBack size={20} /></button>
-        <div ref={bookEl} className={"ax-book" + (per === 1 ? " single" : "") + (ready ? "" : " ax-pending")} onMouseDown={onMouseDown} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={() => { drag.current = null; go(0); }}>
-          {turn && <i key={turn.k} className={"ax-turnfx " + turn.dir} aria-hidden="true"><b /><em>{turn.dir === "next" ? "▶▶ FF" : "◀◀ REW"}</em></i>}
+        <div ref={bookEl} className={"ax-book" + (per === 1 ? " single" : "") + (ready ? "" : " ax-pending") + (lbOn ? " lb-on" : "")} onMouseDown={onMouseDown} onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={() => { drag.current = null; go(0); }}>
+          {turn && !paper && <i key={turn.k} className={"ax-turnfx " + turn.dir} aria-hidden="true"><b /><em>{turn.dir === "next" ? "▶▶ FF" : "◀◀ REW"}</em></i>}
+          {paper && <div className="lb-host" ref={lbHost} data-testid="alex-book" />}
+          {paper && !lbOn && <><i className="ax-stk l" aria-hidden="true" style={{ "--n": Math.min(1, spread / Math.max(1, pages - per)) }} /><i className="ax-stk r" aria-hidden="true" style={{ "--n": 1 - Math.min(1, spread / Math.max(1, pages - per)) }} />
+            <i className={"ax-ribbon" + (mark ? " on" : "")} aria-hidden="true" /></>}
+          
           <div className={"ax-flow" + (fix ? " ax-fixing" : "")} ref={flow} onScroll={() => { try { if (drag.current?.on || anim.current) return; const g = geom(); const want = Math.round(spread * g.step); if (Math.abs(g.el.scrollLeft - want) > 2) g.el.scrollLeft = want; } catch (_) {} }}>
             <Fragment key={fixGen}>{body}</Fragment>
           </div>
@@ -1031,18 +1363,22 @@ export function Reader({ book, onClose, onEdit, onModify, onImage, onIllustrate,
         <button className="ax-turn r" onClick={() => go(1)} disabled={spread + per >= pages} aria-label="Page suivante"><IoArrowForward size={20} /></button>
       </div>
       {fix && <div className="ax-fixbar" role="toolbar" aria-label="Corriger le texte" data-testid="alex-fixbar" onMouseDown={(e) => { if (!e.target.closest("input")) e.preventDefault(); }}>
-        <span className="mono ax-fix-h">CORRECTION</span>
+        <span className="mono ax-fix-h">// ÉCRIS SUR LA PAGE</span>
         <button onClick={() => fmtCmd("bold")} title="Gras (Ctrl+B)" aria-label="Gras"><b>G</b></button>
         <button onClick={() => fmtCmd("italic")} title="Italique (Ctrl+I)" aria-label="Italique"><i>I</i></button>
         <button onClick={() => fmtCmd("underline")} title="Souligné (Ctrl+U)" aria-label="Souligné"><u>S</u></button>
-        <button onClick={askLink} title="Lien : sélectionne des mots, puis colle l'adresse" aria-label="Lien" data-testid="alex-fix-link">🔗</button>
+        <button onClick={askLink} title="Lien : sélectionne des mots, puis colle l'adresse" aria-label="Lien" data-testid="alex-fix-link"><IoLinkOutline size={16} /></button>
         {linkAsk && <form className="ax-fix-link" onSubmit={putLink}><input autoFocus value={linkAsk.v} onChange={(e) => setLinkAsk((o) => ({ ...o, v: e.target.value }))} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setLinkAsk(null); } }} aria-label="Adresse du lien" /><button type="submit">OK</button></form>}
         <span className="grow" />
         <button className="ax-fix-no" onClick={() => { endFix(); sfx?.("close"); }} disabled={fixBusy}>Annuler</button>
         <button className="ax-fix-ok" onClick={saveFix} disabled={fixBusy} data-testid="alex-fix-save">{fixBusy ? "…" : "Enregistrer"}</button>
       </div>}
+      {paper && <div className="lb-cover-src" ref={coverSrc} aria-hidden="true"><Face b={book} cover={cover} /></div>}
+      {ytOpen && <div className="lb-video" onClick={() => setYtOpen(null)} role="dialog" aria-label="Vidéo"><iframe src={`https://www.youtube-nocookie.com/embed/${ytOpen}?autoplay=1&rel=0`} title="Vidéo" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /><button type="button" aria-label="Fermer" onClick={() => setYtOpen(null)}><IoClose size={20} /></button></div>}
       {musicBar}
-      <footer className="ax-rfoot mono"><button className="ax-fturn" onClick={() => go(-1)} disabled={spread === 0} aria-label="Page précédente" data-testid="alex-prev"><IoArrowBack size={18} /></button><span>{book.title.toUpperCase()}</span><span className="ax-prog"><i style={{ width: `${Math.min(100, ((spread + per) / pages) * 100)}%` }} />{noteMarks.map((n) => <button key={n.id} className="ax-pmark" style={{ left: `${(n.at / Math.max(1, pages - 1)) * 100}%` }} onClick={() => { setPage(n.at); setNotes(true); }} title={`Note page ${n.at + 1} : ${n.t.slice(0, 80)}`} aria-label={`Note page ${n.at + 1}`} />)}</span><span>{fmt === "vinyle" ? (spread < pages / 2 ? "FACE A · " : "FACE B · ") : ""}PAGE {Math.min(pages, spread + 1)}{per === 2 && spread + 2 <= pages ? `–${spread + 2}` : ""} / {pages}</span><button className="ax-fturn" onClick={() => go(1)} disabled={spread + per >= pages} aria-label="Page suivante" data-testid="alex-next"><IoArrowForward size={18} /></button></footer>
+      {cxF === "strates" && lbOn && book.chapters.length > 1 && (() => { const cur = chIdxAt(); return (
+        <nav className="cx-tabs mono" aria-label="Chapitres" data-testid="cx-tabs">{book.chapters.map((c, i) => <button key={i} type="button" className={i === cur ? "on" : ""} onClick={() => jump(i)} title={c.title || `Chapitre ${i + 1}`} aria-current={i === cur ? "true" : undefined}>{String(i + 1).padStart(2, "0")}<span>{c.title}</span></button>)}</nav>); })()}
+      <footer className="ax-rfoot mono"><button className="ax-fturn" onClick={() => go(-1)} disabled={lbOn ? !!lbInfo?.atStart : spread === 0} aria-label="Page précédente" data-testid="alex-prev"><IoArrowBack size={18} /></button><span>{book.title.toUpperCase()}</span><span className="ax-prog"><i style={{ width: `${Math.min(100, ((lbOn ? (lbInfo?.cover ? 0 : lbInfo?.back ? pages : spread + (lbInfo?.pages?.length || 1)) : spread + per) / pages) * 100)}%` }} />{noteMarks.map((n) => <button key={n.id} className="ax-pmark" style={{ left: `${(n.at / Math.max(1, pages - 1)) * 100}%` }} onClick={() => { setPage(n.at); setNotes(true); }} title={`Note page ${n.at + 1} : ${n.t.slice(0, 80)}`} aria-label={`Note page ${n.at + 1}`} />)}</span><span className="ax-pnum">{lbOn ? lbLabel : <>{fmt === "vinyle" ? (spread < pages / 2 ? "FACE A · " : "FACE B · ") : ""}PAGE {Math.min(pages, spread + 1)}{per === 2 && spread + 2 <= pages ? `–${spread + 2}` : ""} / {pages}</>}</span><button className="ax-fturn" onClick={() => go(1)} disabled={lbOn ? !!lbInfo?.atEnd : spread + per >= pages} aria-label="Page suivante" data-testid="alex-next"><IoArrowForward size={18} /></button></footer>
       {vid && onAddVideo && <VideoAdd book={book} page={spread + 1} onClose={() => setVid(false)} onAdd={async (id, cap) => { if (await onAddVideo(hereSi(), id, cap)) setVid(false); }} />}
       {music && radio && <ReaderMusic radio={radio} onClose={() => setMusic(false)} />}
       {notes && at && <ReaderNotes at={at} book={book} page={spread} pages={pages} chapter={chapterAt()} onClose={() => setNotes(false)} onJump={(p) => { setPage(Math.max(0, Math.min(pages - 1, p))); sfx?.("nav"); }} />}
@@ -1091,7 +1427,7 @@ export function AlexSearch({ books, upcoming = [], onClose, onOpen, onGoto }) {
     <div className="ai-wrap ax-search" onClick={close} data-testid="alex-search">
       <div className="ai" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="axs-t">
         <div className="ai-top"><span>ALEXANDRIE / RÉPERTOIRE DES RAYONNAGES</span><button onClick={close} aria-label="Fermer">FERMER <IoClose size={13} /></button></div>
-        <h2 id="axs-t" className="ai-title">INDEX DE LA BIBLIOTHÈQUE <small>蔵書検索</small></h2>
+        <h2 id="axs-t" className="ai-title">INDEX DE LA BIBLIOTHÈQUE</h2>
         <label className="ai-in"><IoSearch size={17} aria-hidden="true" /><input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Titre, nom, idée, ou un mot à l'intérieur d'un livre…" aria-label="Chercher dans la bibliothèque" data-testid="alex-search-input" /><kbd>ÉCHAP</kbd></label>
         <div className="ai-tabs" role="tablist" aria-label="Filtrer">{STABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { setTab(k); sfx?.("nav"); input.current?.focus(); }}>{l}</button>)}</div>
         <div className="ai-head" aria-hidden="true"><span>COTE</span><span>TITRE / 題名</span><span>GENRE</span><span>SALLE</span><span>DURÉE</span></div>
@@ -1178,7 +1514,7 @@ function Room({ r, n, here, up, selId, onSel, covers, wish, prog, onRead, onWish
           {isUp && <p className="ab">Pas encore écrit. Écris-le toi-même, marque-le d'une étoile pour qu'il passe en premier, ou retire-le des rayons.</p>}
           <div className="ax-acts">
             {isUp ? <button className="at-btn" onClick={() => onWish(cur.id)} data-testid="alex-wish">{wish.includes(cur.id) ? <><IoStar size={15} /> Demandé</> : <><IoStarOutline size={15} /> Je veux le lire</>}</button>
-              : <button className="at-btn" onClick={() => onRead(cur)} data-testid="alex-read"><IoPlay size={14} /> {pg && pg.page > 0 ? `Reprendre page ${pg.page + 1}` : fmt === "vhs" ? "Lancer" : "Lire"}</button>}
+              : <button className="at-btn" onClick={() => onRead(cur)} data-testid="alex-read"><IoPlay size={14} /> {pg && pg.page > 0 ? `Reprendre page ${pg.page + 1}` : "Lire"}</button>}
             {isUp && <button className="ax-ghost" onClick={() => onWriteUp(cur)} data-testid="alex-up-write"><IoCreateOutline size={15} /> Écrire ce livre</button>}
             {isUp && <button className="ax-ghost" onClick={() => onHideUp(cur)} data-testid="alex-up-hide"><IoTrashOutline size={15} /> Retirer</button>}
             {!isUp && noteCount(cur.id) > 0 && <button className="ax-ghost" onClick={() => onNotes(cur)} data-testid="alex-notes-notice"><IoPencil size={14} /> Mes notes · {noteCount(cur.id)}</button>}
@@ -1188,7 +1524,7 @@ function Room({ r, n, here, up, selId, onSel, covers, wish, prog, onRead, onWish
             </>; })()}
             {!isUp && <button className={"ax-ghost" + (favs.includes(cur.id) ? " on" : "")} onClick={() => onFav(cur.id)} aria-pressed={favs.includes(cur.id)} data-testid="alex-fav">{favs.includes(cur.id) ? <IoHeart size={15} /> : <IoHeartOutline size={15} />} Coup de cœur</button>}
             {!isUp && <button className="ax-ghost" onClick={() => onModify(cur)} data-testid="alex-modify-notice"><IoCreateOutline size={15} /> Modifier</button>}
-            {!isUp && fmt === "livre" && onSpine && <button className="ax-ghost" onClick={() => onSpine(cur)} data-testid="alex-spine-edit"><IoColorPaletteOutline size={15} /> Tranche</button>}
+            {!isUp && (fmt === "livre" || fmt === "codex") && onSpine && <button className="ax-ghost" onClick={() => onSpine(cur)} data-testid="alex-spine-edit"><IoColorPaletteOutline size={15} /> Tranche</button>}
             <button className="ax-ghost" onClick={() => onCover(cur)} data-testid="alex-cover-edit"><IoImageOutline size={15} /> {covers[cur.id] ? "Changer l'artwork" : "Mettre un artwork"}</button>
           </div>
         </div>
@@ -1245,7 +1581,8 @@ export function JaqPreview({ b, sp, cover, big = false }) {
     </div>
   );
 }
-export function JaquetteFields({ b, sp, setSp, lockFormat = false }) {
+export function JaquetteFields({ b, sp, setSp, lockFormat = false, formats = null, only = "", hide = "" }) {
+  const hid = (k) => hide.split(",").includes(k);
   const set = (k, v) => setSp((x) => ({ ...x, [k]: v, ...(k === "color" && !x.inkSet ? { ink: v ? inkFor(v) : "" } : {}) }));
   useSpineFont(sp.font);
   const fmt = sp.format || b.format || "livre"; const bookish = isBookish(fmt); const rel = jaqRel(sp, fmt); const isVhs = fmt === "vhs";
@@ -1258,77 +1595,92 @@ export function JaquetteFields({ b, sp, setSp, lockFormat = false }) {
       <label className="jq-pick"><input type="color" value={sp[k] || def} onChange={(e) => (onPick ? onPick(e.target.value) : set(k, e.target.value))} />Autre</label>
     </div>);
   let k = 0; const num = () => String(++k).padStart(2, "0");
-  const bandLabel = rel ? "Le cartouche de la tranche" : fmt === "cd" ? "La bande du côté" : fmt === "manga" ? "Les bandes et le numéro" : fmt === "bd" ? "Le dos toilé et le logo" : "La bande du haut";
+  const bandLabel = rel ? "Le cartouche de la tranche" : fmt === "codex" ? "L'accent (aplat, diodes, onglets)" : fmt === "cd" ? "La bande du côté" : fmt === "manga" ? "Les bandes et le numéro" : fmt === "bd" ? "Le dos toilé et le logo" : "La bande du haut";
   return (
     <div className="jq-fields">
-      {!lockFormat && <G n={num()} t="L'objet" sub="Chaque objet a ses propres réglages : un CD n'a pas de reliure, un tableau a un cadre." id="jq-g-format">
-        <div className="jq-fmt">{FORMATS.map(([f, l]) => <button type="button" key={f} className={fmt === f ? "on" : ""} onClick={() => setSp((x) => ({ ...x, format: f }))} data-testid={`jaq-fmt-${f}`}><i className={"fmt-ic fi-" + f} />{l.replace("Cassette ", "")}</button>)}</div>
+      {!only && !lockFormat && <G n={num()} t="L'objet" sub="Chaque objet a ses propres réglages : un CD n'a pas de reliure, un tableau a un cadre." id="jq-g-format">
+        <div className="jq-fmt">{FORMATS.filter(([f]) => !formats || formats.includes(f)).map(([f, l]) => <button type="button" key={f} className={fmt === f ? "on" : ""} onClick={() => setSp((x) => ({ ...x, format: f }))} data-testid={`jaq-fmt-${f}`}><i className={"fmt-ic fi-" + f} />{l.replace("Cassette ", "")}</button>)}</div>
       </G>}
-      {fmt === "cd" && <G n={num()} t="Le boîtier et le disque" id="jq-g-cd">
+      {!only && fmt === "codex" && <G n={num()} t="La matière du Codex" sub="Un écrin usiné et des pages de verre. Lames : le texte vit dans un cœur mat, serti de verre. Strates : du verre fumé opaque, imprimé comme un tirage technique." id="jq-g-cx">
+        {!hid("cards") && [["lames", "Lames · verre au cœur mat"], ["strates", "Strates · verre fumé, tirage technique"]].map(([fam, lab]) => <div key={fam}><p className="jq-l">{lab}</p>
+          <div className="jq-cards">{CODEX_TEX.filter((x) => x.fam === fam).map((x) => <button type="button" key={x.k} className={cxTex(sp) === x.k ? "on" : ""} onClick={() => set("codex", x.k)} data-testid={`jaq-cx-${x.k}`}><i style={{ background: x.sw }} /><b>{x.label}</b><small>{x.hint}</small></button>)}</div></div>)}
+      </G>}
+      {!only && fmt === "cd" && <G n={num()} t="Le boîtier et le disque" id="jq-g-cd">
         <p className="jq-l">Boîtier</p>{seg("boitier", [["", "Cristal (transparent)"], ["noir", "Plateau noir"], ["digipack", "Digipack carton"]], "jaq-cd-boitier")}
         <p className="jq-l">Bande du côté (texte, emblème, cote)</p>{seg("bande", [["", "Avec"], ["non", "Sans"]], "jaq-cd-bande")}
         {sp.bande !== "non" && <input className="ax-in jq-in" value={sp.bandeT || ""} onChange={(e) => set("bandeT", e.target.value.slice(0, 28))} placeholder="Le texte de la bande (sinon : Station Nexus)" data-testid="jaq-cd-bande-t" />}
         <p className="jq-l">Le disque</p>{seg("disque", [["", "Sérigraphie couleur"], ["encre", "Une seule encre"]], "jaq-cd-disque")}
         {sp.disque === "encre" && colors("ink", ["#2b55b8", "#111111", "#b3261e", "#1f6b4a", "#6a3fa0"], "#2b55b8", "Bleu")}
       </G>}
-      {fmt === "tableau" && <G n={num()} t="Le cadre" id="jq-g-tb">
-        {seg("cadre", [["", "Doré mouluré"], ["noir", "Noir laqué"], ["chene", "Chêne"], ["blanc", "Blanc de galerie"], ["aucun", "Toile nue"]], "jaq-tb-cadre")}
+      {!only && fmt === "tableau" && <G n={num()} t="Le cadre" id="jq-g-tb">
+        <p className="jq-l">Le support</p>{seg("support", [["", "Toile sur châssis"], ["caisse", "Caisse américaine"], ["plexi", "Sous plexiglas"], ["dibond", "Alu dibond"], ["papier", "Papier, passe-partout"]], "jaq-tb-support")}
+        {(!sp.support || sp.support === "papier") && <><p className="jq-l">{sp.support === "papier" ? "La baguette du cadre" : "Le cadre"}</p>{seg("cadre", [["", "Doré mouluré"], ["noir", "Noir laqué"], ["chene", "Chêne"], ["blanc", "Blanc de galerie"], ...(sp.support === "papier" ? [] : [["aucun", "Toile nue"]])], "jaq-tb-cadre")}</>}
+        {!sp.support && <><p className="jq-l">L'épaisseur du châssis</p>{seg("chassis", [["", "2 cm"], ["4", "4 cm (galerie)"]], "jaq-tb-chassis")}</>}
+        {!sp.support && sp.cadre === "aucun" && <><p className="jq-l">Le bord de la toile</p>{seg("bord", [["", "Image pliée"], ["miroir", "Effet miroir"], ["couleur", "Couleur unie"]], "jaq-tb-bord")}
+          {sp.bord === "couleur" && colors("bordC", ["#f2efe8", "#111111", "#7a5a3a", "#2b55b8"], "#f2efe8", "Blanc")}</>}
         <p className="jq-l">Le cartel</p>{seg("cartel", [["", "Avec"], ["non", "Sans"]], "jaq-tb-cartel")}
       </G>}
-      {bookish && <G n={num()} t="La reliure" sub="Une édition de luxe : la couverture devient une reliure, la tranche porte ses médaillons." id="jq-g-rel">
-        <div className="jq-cards">
+      {!only && bookish && <G n={num()} t="La reliure" sub="Une édition de luxe : la couverture devient une reliure, la tranche porte ses médaillons." id="jq-g-rel">
+        {!hid("cards") && <div className="jq-cards">
           <button type="button" className={!rel ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: "aucune", etui: "", reflet: "" }))} data-testid="jaq-rel-none"><i className="none" /><b>Aucune</b><small>La jaquette illustrée</small></button>
           {RELIURES.map((r) => <button type="button" key={r.k} className={sp.reliure === r.k ? "on" : ""} onClick={() => setSp((x) => ({ ...x, reliure: r.k }))} data-testid={`jaq-rel-${r.k}`}><i style={{ background: r.sw }} /><b>{r.label}</b><small>{r.hint}</small></button>)}
-        </div>
+        </div>}
         {rel && <>
           <p className="jq-l">Reflet</p>{seg("reflet", [["", "Qui suit le geste"], ["non", "Sans reflet"]])}
           <p className="jq-l">Étui</p>
           <div className="jq-seg">{[["oui", "Dans un étui"], ["non", "Sans étui"]].map(([v, l]) => <button type="button" key={v} className={(sp.etui === "oui" ? "oui" : "non") === v ? "on" : ""} onClick={() => set("etui", v)} data-testid={`jaq-etui-${v}`}>{l}</button>)}</div>
         </>}
       </G>}
-      {rel && sp.etui === "oui" && <G n={num()} t="L'étui" sub="Le livre en sort à l'ouverture." id="jq-g-etui">
+      {!only && rel && sp.etui === "oui" && <G n={num()} t="L'étui" sub="Le livre en sort à l'ouverture." id="jq-g-etui">
         <div className="jq-cards">{ETUIS.map((e) => <button type="button" key={e.k} className={(sp.etuiS || "") === e.k ? "on" : ""} onClick={() => set("etuiS", e.k)} data-testid={`jaq-etui-s-${e.k || "rayons"}`}><i style={{ background: e.sw }} /><b>{e.label}</b><small>{e.hint}</small></button>)}</div>
         <p className="jq-l">Couleur de l'étui</p>{colors("etuiC", ["#16110e", "#4a0f17", "#14213d", "#1f3a2c", "#eeebe4", "#2a2a2e"], "#16110e")}
         <p className="jq-l">Dorure de l'étui</p>{colors("etuiI", ["#d9b25a", "#c9c9c9", "#b87333", "#f1e7d2", "#16130f"], "#d9b25a", "Or")}
       </G>}
-      {!rel && (bookish || isVhs) && <G n={num()} t="Le modèle et le style" sub="Un modèle pose tout d'un clic ; on affine ensuite." id="jq-g-style">
-        <div className="jq-pre">{PRESETS.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (sp[kk] || "") === v); return (
+      {!only && !rel && (bookish || isVhs) && <G n={num()} t="Le modèle et le style" sub="Un modèle pose tout d'un clic ; on affine ensuite." id="jq-g-style">
+        {!hid("cards") && <div className="jq-pre">{PRESETS.map((x) => { const on = Object.entries(x.v).every(([kk, v]) => (sp[kk] || "") === v); return (
           <button type="button" key={x.k} className={on ? "on" : ""} onClick={() => setSp((y) => ({ format: y.format, ...x.v, inkSet: true }))} title={x.hint} data-testid={`jaq-preset-${x.k}`}>
             <i style={{ background: x.v.color, color: x.v.ink, fontFamily: `"${x.v.font}"`, borderTop: x.v.bande === "oui" ? `5px solid ${x.v.bandeC}` : "5px solid transparent" }}>Aa</i><b>{x.label}</b>
-          </button>); })}</div>
+          </button>); })}</div>}
+        {fmt === "livre" && <><p className="jq-l">La couverture</p>{seg("couv", COUVS, "jaq-couv")}
+          {sp.couv === "obi" && <input className="ax-in jq-in" value={sp.obiT || ""} onChange={(e) => set("obiT", e.target.value.slice(0, 60))} placeholder="L'accroche de la bande (« Le roman de l'année »…)" data-testid="jaq-obi-t" />}
+          {sp.couv && <p className="jq-l" style={{ opacity: .75 }}>La couleur de la bande du haut colore les filets, les bandes et le bandeau.</p>}</>}
         <p className="jq-l">Style de la tranche</p>
         <div className="jq-cards sm">{STYLES.map((x) => <button type="button" key={x.k} className={(sp.style || "") === x.k ? "on" : ""} onClick={() => set("style", x.k)} data-testid={`alex-spine-style-${x.k || "classique"}`}><b>{x.label}</b><small>{x.hint}</small></button>)}</div>
       </G>}
-      <G n={num()} t="Les couleurs" id="jq-g-col">
-        <p className="jq-l">{rel ? "La matière (cuir, toile, papier)" : fmt === "cd" ? "Le fond du livret" : "La couleur"}</p>
-        {colors("color", SWATCHES, "#5a1a1a", "Auto", (c) => setSp((x) => ({ ...x, color: c, ...(x.inkSet ? {} : { ink: c ? inkFor(c) : "" }) })))}
-        {!(fmt === "cd" && sp.disque === "encre") && <><p className="jq-l">{rel ? "Les dorures et le titre" : "L'encre du titre"}</p>
+      {!hid("col") && <G n={num()} t={fmt === "codex" ? "La couleur" : "Les couleurs"} id="jq-g-col">
+        {fmt !== "codex" && <><p className="jq-l">{rel ? "La matière (cuir, toile, papier)" : fmt === "cd" ? "Le fond du livret" : "La couleur"}</p>
+        {colors("color", SWATCHES, "#5a1a1a", "Auto", (c) => setSp((x) => ({ ...x, color: c, ...(x.inkSet ? {} : { ink: c ? inkFor(c) : "" }) })))}</>}
+        {fmt !== "codex" && !(fmt === "cd" && sp.disque === "encre") && <><p className="jq-l">{rel ? "Les dorures et le titre" : "L'encre du titre"}</p>
         {colors("ink", ["#f1e7d2", "#d9b45a", "#c9c9c9", "#211c16", "#7a1414"], "#f1e7d2", "Auto", (c) => setSp((x) => ({ ...x, ink: c, inkSet: !!c })))}</>}
         {fmt !== "tableau" && <><p className="jq-l">{bandLabel}</p>
-        {!rel && !["cd", "bd", "manga"].includes(fmt) && seg("bande", [["", "Auto"], ["oui", "Toujours"], ["non", "Jamais"]], "jaq-bande")}
+        {!rel && !["cd", "bd", "manga", "codex"].includes(fmt) && seg("bande", [["", "Auto"], ["oui", "Toujours"], ["non", "Jamais"]], "jaq-bande")}
         {colors("bandeC", SWATCHES, "#c4472f", "Thème")}
         {fmt === "bd" && <input className="ax-in jq-in" value={sp.bandeT || ""} onChange={(e) => set("bandeT", e.target.value.slice(0, 22))} placeholder="Le texte du logo (sinon : Nexus)" />}</>}
-      </G>
-      <G n={num()} t="Le titre" id="jq-g-titre">
+      </G>}
+      {!hid("titre") && <G n={num()} t="Le titre" id="jq-g-titre">
         <p className="jq-l">Police</p>
         <select className="ax-in" value={sp.font || ""} onChange={(e) => set("font", e.target.value)} data-testid="alex-spine-font">
           {SPINE_FONTS.map((f) => <option key={f || "auto"} value={f} style={f ? { fontFamily: `"${f}"` } : undefined}>{f || "Celle de la bibliothèque"}</option>)}
         </select>
+        {fmt !== "codex" && <><p className="jq-l">Taille du titre</p>
+          <div className="jq-range"><input type="range" min="0.6" max="1.6" step="0.05" value={sp.titreS || 1} onChange={(e) => set("titreS", +e.target.value === 1 ? "" : String(e.target.value))} aria-label="Taille du titre" data-testid="jaq-titre-s" /><b className="mono">{Math.round((+sp.titreS || 1) * 100)} %</b></div>
+          <p className="jq-l">Les lettres</p>{seg("casse", [["", "Selon le modèle"], ["libre", "Comme tu l'écris"], ["maj", "Majuscules"]], "jaq-casse")}
+          <p className="jq-l">L'emblème</p>{seg("embl", [["", "Symbole de la salle"], ["lettre", "Lettrine"], ["non", "Aucun"]], "jaq-embl")}</>}
         {rel && <><p className="jq-l">Sur la reliure</p>
         {seg("edTitre", [["", "Titre affiché"], ["non", "Sans titre"]], "jaq-ed-titre")}
         {sp.edTitre !== "non" && <><input className="ax-in jq-in" value={sp.edTitreT || ""} onChange={(e) => set("edTitreT", e.target.value.slice(0, 40))} placeholder={`Le texte du titre (sinon : ${b.title || "le titre"})`} data-testid="jaq-ed-titre-t" />
         <p className="jq-l">Sous-titre</p>{seg("edSous", [["", "Affiché"], ["non", "Masqué"]], "jaq-ed-sous")}</>}</>}
-        {!rel && <><p className="jq-l">Sur l'image de couverture</p>
+        {!rel && fmt !== "codex" && <><p className="jq-l">Sur l'image de couverture</p>
         {seg("titre", [["", "Non"], ["auto", "Auto (lisible)"], ["haut", "En haut"], ["milieu", "Au milieu"], ["bas", "En bas"]], "jaq-titre")}
         {sp.titre && <>{seg("titreFond", [["", "Auto"], ["ombre", "Ombre"], ["bande", "Bandeau"], ["aucun", "Rien"]])}{colors("titreC", ["#fbf6ec", "#d9b45a", "#16130f", "#7a1414", "#9fd8ff"], "#fbf6ec")}</>}</>}
-      </G>
+      </G>}
     </div>
   );
 }
 // ce qu'on enregistre : rien de vide, sauf les choix « aucune » qui comptent
 export const jaqClean = (sp) => { const { inkSet, ...v } = sp; const keep = Object.fromEntries(Object.entries(v).filter(([, x]) => x)); return Object.keys(keep).length ? keep : null; };
 
-export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE · 装丁", note, resetLabel = "Tranche d'origine", onFull }) {
+export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQUETTE ET RELIURE", note, resetLabel = "Tranche d'origine", onFull, formats = null }) {
   const [sp, setSp] = useState(() => ({ ...(current || {}) }));
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>
@@ -1337,7 +1689,7 @@ export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQ
         <div className="jq-layout">
           <div className="jq-left"><JaqPreview b={b} sp={sp} cover={cover} /><h3>{b.title}</h3>{note && <p className="jq-sub">{note}</p>}
             {onFull && <button type="button" className="ax-ghost" onClick={() => onFull(sp)} data-testid="jaq-open-full">Ouvrir la page complète ›</button>}</div>
-          <div className="jq-right"><JaquetteFields b={b} sp={sp} setSp={setSp} /></div>
+          <div className="jq-right"><JaquetteFields b={b} sp={sp} setSp={setSp} formats={formats} /></div>
         </div>
         <div className="ax-acts">
           <button className="at-btn" type="button" onClick={() => onSave(jaqClean(sp))} data-testid="alex-spine-save">Enregistrer</button>
@@ -1349,7 +1701,7 @@ export function SpineDialog({ b, current, onSave, onClose, cover, heading = "JAQ
     document.querySelector(".at-root") || document.body
   );
 }
-export function CoverDialog({ b, current, def, onSave, onClose, multi = false, onSaveMany, root }) {
+export function CoverDialog({ b, current, def, onSave, onClose, multi = false, onSaveMany, root, wide = false }) {
   const [url, setUrl] = useState(current || ""); const [busy, setBusy] = useState(false);
   // Plusieurs images d'un coup (moodboard) : chaque image touchée est cochée, puis « Ajouter N images »
   const [picks, setPicks] = useState([]);
@@ -1363,11 +1715,12 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const term = encodeURIComponent(b.title);
   const [src, setSrc] = useState(() => artDefault(b)); const S = ART_SOURCES.find((x) => x.k === src);
+  const [sgKind, setSgKind] = useState(wide ? "heroes" : "grids");
   const [sq, setSq] = useState(() => sgdbTerm(b)); const [res, setRes] = useState(null); const [games, setGames] = useState(null); const [sBusy, setSBusy] = useState(false); const [sErr, setSErr] = useState("");
-  const go = async (game, k = src) => {
+  const go = async (game, k = src, kind = sgKind) => {
     const q = sq.trim(); if (!q) return; setSBusy(true); setSErr(""); setRes(null);
     try {
-      if (k === "sgdb") { const r = await atelierApi.sgdbSearch(q, game); setGames(r.games?.length > 1 ? { list: r.games, cur: r.game } : null); setRes((r.items || []).map((a) => ({ id: a.id, url: a.url, thumb: a.thumb, title: a.author ? `par ${a.author}` : "" }))); }
+      if (k === "sgdb") { const r = await atelierApi.sgdbSearch(q, game, kind); setGames(r.games?.length > 1 ? { list: r.games, cur: r.game } : null); setRes((r.items || []).map((a) => ({ id: a.id, url: a.url, thumb: a.thumb, title: a.author ? `par ${a.author}` : "" }))); }
       else { setGames(null); setRes(await ART_SOURCES.find((x) => x.k === k).run(q)); }
     } catch (e) { setSErr(k === "sgdb" ? (e?.response?.status === 404 ? "La recherche SteamGridDB n'est pas encore installée sur le serveur de la Station (backend Emergent)." : e?.response?.data?.detail || "SteamGridDB ne répond pas.") : "Cette source ne répond pas pour l'instant. Essaie une autre source ou les liens ci-dessus."); }
     setSBusy(false);
@@ -1377,7 +1730,7 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
   return createPortal(
     <div className="ax-fiche-wrap sx-pal" onClick={onClose}>
       <form className="ax-fiche ax-coverdlg" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); onSave(url.trim()); }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f && multi) sendMany(e.dataTransfer.files); else if (f) send(f); else { const u = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain"); if (/^https?:/.test(u)) setUrl(u.trim()); } }} role="dialog" aria-modal="true" aria-label="Artwork">
-        <p className="mono ax-fiche-top"><span>ARTWORK · 表紙</span><button type="button" onClick={onClose} aria-label="Fermer"><IoClose size={15} /></button></p>
+        <p className="mono ax-fiche-top"><span>ARTWORK</span><button type="button" onClick={onClose} aria-label="Fermer"><IoClose size={15} /></button></p>
         <div className="ax-cd">
           <span className="ax-cd-prev" style={url ? { backgroundImage: `url(${url})` } : undefined}>{!url && <i>Glisse une image ici</i>}</span>
           <div>
@@ -1388,7 +1741,7 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
             <div className="ax-acts">
               <a className="ax-ghost" href={`https://www.google.com/search?tbm=isch&q=${term}+affiche+poster`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> Google Images</a>
               <a className="ax-ghost" href={`https://www.themoviedb.org/search?query=${term}`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> TMDB</a>
-              <a className="ax-ghost" href={`https://www.steamgriddb.com/search/grids?term=${term}`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> SteamGridDB</a>
+              <a className="ax-ghost" href={`https://www.steamgriddb.com/search/${sgKind}?term=${term}`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> SteamGridDB</a>
               <a className="ax-ghost" href={`https://www.pinterest.com/search/pins/?q=${term}+poster`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> Pinterest</a>
               <a className="ax-ghost" href={`https://www.metmuseum.org/art/collection/search?q=${term}&showOnly=openAccess`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> The Met (libre)</a>
               <a className="ax-ghost" href={`https://www.rijksmuseum.nl/en/search?q=${term}`} target="_blank" rel="noreferrer"><IoOpenOutline size={14} /> Rijksmuseum</a>
@@ -1401,6 +1754,7 @@ export function CoverDialog({ b, current, def, onSave, onClose, multi = false, o
             <p className="mono ax-cd-l">{S.hint.toUpperCase()}</p>
             <label className="ax-ytq"><IoSearch size={15} /><input value={sq} onChange={(e) => setSq(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }} placeholder={S.ph} data-testid="alex-sgdb-q" /><button type="button" onClick={() => go()} disabled={sBusy}>{sBusy ? "…" : "Chercher"}</button></label>
           </div>
+          {src === "sgdb" && <div className="ax-sg-games ax-sg-kind" role="tablist" aria-label="Format">{[["grids", "Affiches · verticales"], ["heroes", "Bannières · horizontales"]].map(([k, l]) => <button type="button" key={k} role="tab" aria-selected={sgKind === k} className={sgKind === k ? "on" : ""} onClick={() => { setSgKind(k); go(games?.cur, "sgdb", k); }} data-testid={`alex-sgdb-kind-${k}`}>{l}</button>)}</div>}
           {games && <div className="ax-sg-games">{games.list.map((g) => <button type="button" key={g.id} className={g.id === games.cur ? "on" : ""} onClick={() => go(g.id)}>{g.name}</button>)}</div>}
           {sErr && <p className="ax-empty" style={{ padding: "12px 0" }}>{sErr}</p>}
           {!sErr && res && !res.length && <p className="ax-empty" style={{ padding: "12px 0" }}>Rien trouvé. Essaie le titre original ou une autre source.</p>}

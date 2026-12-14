@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
+import { sansBrouillon } from "@/lib/versAtelier";
 import { useQuery } from "@tanstack/react-query";
 import { IoSearch, IoClose } from "react-icons/io5";
 import { listCreations, listCategories, listJournal } from "@/lib/api";
@@ -10,7 +11,7 @@ import "@/components/atelier/labo.css";
 // La recherche de la station, comme l'index des archives de l'Atelier (esprit Rhine Lab) : on tape, on filtre, on ouvre au clavier.
 const TABS = [["all", "TOUT"], ["o", "ŒUVRES"], ["c", "CHAPITRES"], ["j", "JOURNAL"], ["p", "PAGES"]];
 const PAGES = [
-  ["Journal de bord", "/journal", "Coulisses et nouveautés"], ["Planning de sortie", "/planning", "Les prochaines sorties"], ["Salon", "/salon", "Discuter en direct"],
+  ["Journal de bord", "/journal", "Coulisses et nouveautés"], ["Planning de sortie", "/planning", "Les prochaines sorties"], ["Salon", "/salon", "Discuter en direct"], ["Nexus Shop", "/shop", "Modules et thèmes pour ta Station"],
   ["Membres", "/membres", "La communauté"], ["Soutien", "/soutien", "Faire grandir la station"], ["À propos", "/a-propos", "La station"], ["Paramètres", "/parametres", "Apparence, son, compte"],
 ];
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -21,7 +22,7 @@ export default function StationSearch({ onClose }) {
   const nav = useNavigate();
   const [q, setQ] = useState(""); const [tab, setTab] = useState("all"); const [sel, setSel] = useState(0);
   const input = useRef(null); const list = useRef(null);
-  const { data: creations = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
+  const { data: creations = [] } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: sansBrouillon });
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const { data: journal = [] } = useQuery({ queryKey: ["journal-search"], queryFn: () => listJournal() });
   useEffect(() => { input.current?.focus(); sfx?.("open"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -58,7 +59,7 @@ export default function StationSearch({ onClose }) {
     <div className="ai-wrap sx-pal" onClick={close} data-testid="station-search">
       <div className="ai" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="sx-pal-t">
         <div className="ai-top"><span>STATION / INDEX</span><button onClick={close} aria-label="Fermer">FERMER <IoClose size={13} /></button></div>
-        <h2 id="sx-pal-t" className="ai-title">RECHERCHE <small>検索</small></h2>
+        <h2 id="sx-pal-t" className="ai-title">RECHERCHE</h2>
         <label className="ai-in">
           <IoSearch size={17} aria-hidden="true" />
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Une œuvre, un chapitre, une entrée du journal, une page…" aria-label="Rechercher dans la station" data-testid="station-search-input" />

@@ -61,7 +61,7 @@ export default function CommandPalette({ at, go, open, onClose, newUniverse }) {
     <div className="ai-wrap" onClick={close} data-testid="atelier-palette">
       <div className="ai" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="ai-t">
         <div className="ai-top"><span>ATELIER / RÉPERTOIRE DES ARCHIVES</span><button onClick={close} aria-label="Fermer">FERMER <IoClose size={13} /></button></div>
-        <h2 id="ai-t" className="ai-title">INDEX DES ARCHIVES <small>記録検索</small></h2>
+        <h2 id="ai-t" className="ai-title">INDEX DES ARCHIVES</h2>
         <label className="ai-in">
           <IoSearch size={17} aria-hidden="true" />
           <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); }} onKeyDown={onKey} placeholder="Code, titre, mot dans un texte, univers…" aria-label="Rechercher dans les archives" data-testid="atelier-palette-input" />

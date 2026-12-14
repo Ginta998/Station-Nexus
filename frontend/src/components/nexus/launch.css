@@ -101,14 +101,14 @@ html[data-lancement="ejecte"] .nx-lf-obj .nx-box.opening .ax-disc{animation:lfDi
 
 /* Voir l'objet en 3D */
 .nx-ov{position:fixed;inset:0;z-index:3200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(70% 60% at 50% 45%,color-mix(in srgb,var(--brand) 18%,#111),#070708 80%);color:#f2efe9;animation:nxVeil .35s ease-out both}
-.nx-ov-stage{width:min(92vw,620px);height:min(62vh,560px);display:grid;place-items:center;perspective:1400px;cursor:grab;touch-action:none}
+.nx-ov-stage{width:min(calc(92 * var(--vw,1vw)),620px);height:min(calc(62 * var(--vh,1vh)),560px);display:grid;place-items:center;perspective:1400px;cursor:grab;touch-action:none}
 .nx-ov-stage:active{cursor:grabbing}
 .nx-ov-obj{--z:1.1;--zv:.8}
 .nx-ov-obj .nx-box-in{transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .nx-ov-stage:active .nx-ov-obj .nx-box-in{transition:none}
 .nx-ov-obj .nx-box-front,.nx-ov-obj .nx-box-side,.nx-ov-obj .nx-box-back{backface-visibility:hidden}
 .nx-ov-t{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;text-align:center}
-.nx-ov-t b{font:600 clamp(20px,3vw,30px) var(--font-display,serif)}
+.nx-ov-t b{font:600 clamp(20px,calc(3 * var(--vw,1vw)),30px) var(--font-display,serif)}
 .nx-ov-t small{font-size:10px;letter-spacing:.24em;opacity:.6}
 .nx-ov-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .nx-ov-acts button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:600 12px var(--font-body,sans-serif);cursor:pointer;display:inline-flex;align-items:center}

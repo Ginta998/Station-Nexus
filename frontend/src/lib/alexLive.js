@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { BOOKS as BUNDLED } from "@/data/alexandrie";
+import { BOOKS as RAW } from "@/data/alexandrie";
 import VERSIONS_BUNDLED from "@/data/alexandrie/versions.json";
 
 // Alexandrie à jour sans republier la Station : « Actualiser la bibliothèque » va chercher les livres
@@ -24,15 +24,18 @@ let LIVE = null; // { at, sha, versions, books }
 const subs = new Set(); const emit = () => subs.forEach((f) => f());
 idb("readonly", (s) => s.get(KEY)).then((v) => { if (v?.books) { LIVE = v; emit(); } }).catch(() => {});
 
+// Les livres rangés en cassette sont des textes : la VHS est pour les films, un texte se range en Codex
+const asCodex = (b) => (b.format === "vhs" ? { ...b, format: "codex" } : b);
+const BUNDLED = RAW.map(asCodex);
 // Le catalogue : les livres de la Station, remplacés par leur version de GitHub quand elle est différente, puis les nouveaux
 let cache = { live: undefined, books: BUNDLED, versions: VERSIONS_BUNDLED };
 const compute = () => {
   if (cache.live === LIVE) return cache;
   if (!LIVE) { cache = { live: LIVE, books: BUNDLED, versions: VERSIONS_BUNDLED }; return cache; }
-  const byId = new Map(LIVE.books.map((b) => [b.id, b]));
+  const byId = new Map(LIVE.books.map((b) => [b.id, asCodex(b)]));
   const books = BUNDLED.map((b) => byId.get(b.id) || b);
   const known = new Set(BUNDLED.map((b) => b.id));
-  LIVE.books.forEach((b) => { if (!known.has(b.id)) books.push(b); });
+  LIVE.books.forEach((b) => { if (!known.has(b.id)) books.push(asCodex(b)); });
   cache = { live: LIVE, books, versions: { ...VERSIONS_BUNDLED, ...(LIVE.versions || {}) } };
   return cache;
 };

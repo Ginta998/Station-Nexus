@@ -7,11 +7,13 @@ import { toast } from "sonner";
 import { getSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 
-export const CB_PAGES = ["home", "detail", "reader", "cinema", "settings", "members", "novelties", "contact", "tutorial", "bunny_story"];
+export const CB_PAGES = ["home", "detail", "reader", "cinema", "settings", "members", "novelties", "contact", "tutorial", "bunny_story", "planning", "support", "library", "about", "univers", "shelf", "salon", "legal"];
 export const CB_PAGE_LABELS = {
   home: "Accueil", detail: "Fiche d'une création", reader: "Mode lecture", cinema: "Mode cinéma (film)", settings: "Paramètres",
   members: "Membres", novelties: "Nouveautés", contact: "Contact", tutorial: "Tutoriel",
   bunny_story: "Fiche Cosmic Bunny (son aventure)",
+  planning: "Planning", support: "Soutien", library: "Bibliothèque", about: "À propos",
+  univers: "Page d'un univers", shelf: "Étagère", salon: "Salon (chat)", legal: "Pages légales",
 };
 
 export const CB_DEFAULT_TIPS = {
@@ -71,6 +73,41 @@ export const CB_DEFAULT_TIPS = {
   ],
 };
 
+// Conseils ajoutés après coup (n: 2) : ils rejoignent aussi les listes que l'admin a déjà personnalisées
+export const CB_MORE_TIPS = {
+  home: [
+    "La palette 🎨 en haut ouvre les thèmes ET les décors : change d'ambiance en un clic, sans quitter la page.",
+    "Le bouton ♪ ouvre la musique : albums, pistes, et trois volumes séparés (bruitages, musique, ambiance). Touche l'icône d'une ligne pour la couper.",
+    "« Ta pile » garde ta liste et tes coups de cœur côte à côte. Bascule d'un onglet à l'autre, je retiens ton choix ! 📌",
+    "Un clic droit (ou un appui long sur téléphone) sur une affiche ouvre plein de raccourcis. Essaie, c'est magique ✨",
+    "Si je m'endors (zzz…), bouge juste la souris : je me réveille en sursaut ! 😴",
+  ],
+  detail: [
+    "Les épisodes peuvent s'afficher en liste ou en grille : choisis la vue qui te plaît au-dessus de la liste.",
+    "Le bouton Aa règle la taille du texte de la fiche. Lis à ton aise ! 👓",
+  ],
+  settings: [
+    "Dans Son, tu règles séparément les bruitages, la musique et l'ambiance. Le même réglage existe dans le menu ♪ en haut.",
+    "Le thème se change aussi depuis la palette 🎨 en haut de chaque page, pas besoin de revenir ici.",
+  ],
+  planning: ["Un clic droit sur une sortie pour l'ouvrir ou l'ajouter à ton agenda. 📅"],
+  support: ["Tu peux changer de palier plus tard sans rien perdre : tes favoris et ta progression te suivent. 💛"],
+  library: ["Reprends là où tu t'étais arrêté·e : ta progression est gardée sur tous tes appareils."],
+  about: ["Envie de voir l'univers en musique ? Ouvre le menu ♪ et lance un album de la Station. 🎶"],
+  univers: [
+    "Bienvenue dans un univers ! 🪐 Toutes les œuvres qui partagent ce monde sont réunies ici.",
+    "Clique sur une œuvre pour plonger dedans, ou change de thème 🎨 pour coller à l'ambiance.",
+  ],
+  shelf: [
+    "Ton étagère : tes œuvres rangées comme des livres et des jeux. Un clic pour en sortir une ! 📚",
+    "L'habillage des rayons (bois, métal…) se règle dans le thème. Chaque Station a son mobilier !",
+  ],
+  salon: ["Le salon, c'est l'endroit pour papoter avec la communauté. Reste courtois·e, je surveille 👀"],
+  legal: ["Les pages légales, c'est pas très fun… mais c'est important ! Je reste sage pendant que tu lis. 🤐"],
+  novelties: ["Le Journal de bord raconte les coulisses : nouvelles sorties, croquis, avancées. Reviens souvent ! 📓"],
+  contact: ["Un souci technique ? Dis-le ici avec un maximum de détails, le créateur te répondra. 🛠️"],
+};
+
 // Common navigation targets offered in the admin editor (label -> path)
 export const CB_TARGETS = [
   { v: "", label: "Aucun bouton" },
@@ -100,6 +137,10 @@ function pathToKey(pathname) {
   if (pathname.startsWith("/soutien")) return "support";
   if (pathname.startsWith("/bibliotheque")) return "library";
   if (pathname.startsWith("/a-propos")) return "about";
+  if (pathname.startsWith("/univers/")) return "univers";
+  if (pathname.startsWith("/etagere")) return "shelf";
+  if (pathname.startsWith("/salon")) return "salon";
+  if (pathname.startsWith("/legal") || pathname.startsWith("/resiliation") || pathname.startsWith("/retractation")) return "legal";
   return null;
 }
 
@@ -151,21 +192,32 @@ export default function CosmicBunny() {
   const enabledGlobal = settings ? settings.cosmic_bunny_enabled !== false : true;
   const tipsMap = (settings && settings.cosmic_bunny_tips) || CB_DEFAULT_TIPS;
   const key = ctxKey || pathToKey(pathname);
-  const tips = (key && ((tipsMap[key] && tipsMap[key].length ? tipsMap[key] : null) || CB_DEFAULT_TIPS[key])) || [];
+  const base = (key && ((tipsMap[key] && tipsMap[key].length ? tipsMap[key] : null) || CB_DEFAULT_TIPS[key])) || [];
+  const seenTxt = new Set(base.map((t) => normalizeTip(t).text));
+  const tips = [...base, ...((key && CB_MORE_TIPS[key]) || []).filter((t) => !seenTxt.has(t)).map((text) => ({ text }))];
 
   useEffect(() => {
     const onEntered = () => setEntered(true);
     const onPref = () => { setHidden(localStorage.getItem("sx_cb_hidden") === "1"); setTipsOff(localStorage.getItem("sx_cb_tips_off") === "1"); };
     const onCtx = (e) => setCtxKey(e.detail || null);
+    // une annonce de la Station (ex. un module installé depuis le Nexus Shop) : Bunny l'écrit dans sa bulle
+    const onSay = (e) => {
+      const d = e.detail || {}; if (!d.text) return;
+      if (localStorage.getItem("sx_cb_hidden") === "1") { toast.success(d.text); return; }
+      setGreet({ text: d.text, typing: true, cta: d.cta || null }); setOpen(true); setPose("excited"); try { sfx("select"); } catch (_) { /* rien */ }
+      setTimeout(() => setGreet((g) => g && { ...g, typing: false }), 900);
+    };
     window.addEventListener("sx-entered", onEntered);
     window.addEventListener("sx-cb-pref", onPref);
     window.addEventListener("sx-cb-context", onCtx);
+    window.addEventListener("sx-cb-say", onSay);
     return () => {
+      window.removeEventListener("sx-cb-say", onSay);
       window.removeEventListener("sx-entered", onEntered);
       window.removeEventListener("sx-cb-pref", onPref);
       window.removeEventListener("sx-cb-context", onCtx);
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const markSeen = (k) => { const s = readSeen(); if (!s.includes(k)) localStorage.setItem("sx_cb_seen", JSON.stringify([...s, k])); };
 
@@ -229,7 +281,10 @@ export default function CosmicBunny() {
             : <p className="cb-text cb-say" data-testid="cb-hello">{greet.text}</p>}
           {!greet.typing && (
             <div className="cb-actions">
-              {pendingTips
+              {greet.cta
+                ? <><button className="cb-next" onClick={() => { setGreet(null); setOpen(false); setPose("excited", 2000); try { sfx("select"); } catch (_) { /* rien */ } nav(greet.cta.to); }} data-testid="cb-say-go">{greet.cta.label} <IoArrowForward size={14} /></button>
+                  <button className="cb-mute" onClick={() => { setGreet(null); setOpen(false); }}>Plus tard</button></>
+                : pendingTips
                 ? <><button className="cb-next" onClick={() => afterGreet(true)} data-testid="cb-greet-tips">Tu me fais visiter ? <IoArrowForward size={14} /></button>
                   <button className="cb-mute" onClick={() => afterGreet(false)} data-testid="cb-greet-later">Plus tard</button></>
                 : <button className="cb-next" onClick={() => afterGreet(false)} data-testid="cb-greet-ok">Merci Bunny !</button>}

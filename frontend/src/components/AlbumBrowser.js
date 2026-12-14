@@ -8,6 +8,8 @@ import { ALBUMS, albumCover, albumKeyOf, isAlbumId, fmtDur, loadMusicStatus, alb
 import { useThemeList, useThemeState, themeDef, saveTheme, isOsKey, isCustomKey } from "@/lib/themeStore";
 import AlbumCoverPicker from "@/components/AlbumCoverPicker";
 import AlbumImport from "@/components/AlbumImport";
+import { verrouilles } from "@/lib/recompenses";
+import { useJournal } from "@/components/equipe/memoire";
 
 // Les albums et leurs morceaux : on ouvre un album pour voir ses titres et choisir celui qu'on veut.
 // Dans le menu ♪ (compact) et dans Paramètres › Son (avec, pour l'admin, « Masquer de la Station »).
@@ -19,12 +21,14 @@ export function useMusicStatus() {
 }
 // Les pochettes choisies par l'admin : à appeler dans tout composant qui affiche des pochettes
 export const useAlbumsMeta = () => { const { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); syncAlbumsMeta(st?.albums_meta); return st?.albums_meta || {}; };
-export const useHiddenAlbums = () => { const { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); return st?.albums_hidden || []; };
+// les albums masqués par l'admin, et ceux promis à une quête pas encore finie (récompense)
+export const useHiddenAlbums = () => { const { data: st } = useQuery({ queryKey: ["settings"], queryFn: getSettings }); const m = useJournal(); return [...(st?.albums_hidden || []), ...verrouilles("album", st, m)]; };
 
 export default function AlbumBrowser({ admin = false, compact = false }) {
   const { playAlbum, albumTrack, ambienceId, appPlaying, muted, muteMusic, toggleMusic, sfx, isAdmin } = useApp();
   const { data: st, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
-  const hidden = st?.albums_hidden || [];
+  const jm = useJournal();
+  const hidden = [...(st?.albums_hidden || []), ...verrouilles("album", st, jm)]; // promis à une quête : caché jusqu'à la récompense
   syncAlbumsMeta(st?.albums_meta);
   useMusicStatus();
   const [coverFor, setCoverFor] = useState(null);
@@ -40,7 +44,7 @@ export default function AlbumBrowser({ admin = false, compact = false }) {
   const showAdmin = admin && isAdmin;
   const list = ALBUMS.filter((a) => showAdmin || !hidden.includes(a.key)).filter((a) => showAdmin || canPlay(a));
   const toggleHidden = async (k) => {
-    const next = hidden.includes(k) ? hidden.filter((x) => x !== k) : [...hidden, k];
+    const raw = st?.albums_hidden || []; const next = raw.includes(k) ? raw.filter((x) => x !== k) : [...raw, k];
     try { await updateSettings({ ...st, albums_hidden: next }); refetch(); toast.success(next.includes(k) ? "Album masqué de la Station" : "Album de retour sur la Station"); }
     catch (_) { toast.error("Enregistrement impossible"); }
   };

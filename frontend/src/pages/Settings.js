@@ -1,8 +1,16 @@
 import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
+import { SecoursForm } from "@/components/equipe/SayuriGarde";
 import { LAUNCH_SOUNDS, LAUNCH_FORMATS, getLaunchSound, setStationLaunchSounds, playLaunch, useLaunchSync } from "@/lib/launchSound";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
-import { MyData, ReportsAdmin, LegalInfoAdmin } from "@/components/PrivacyTools";
+import { MyData, ReportsAdmin } from "@/components/PrivacyTools";
+import PaiementsCreateur from "@/components/PaiementsCreateur";
+import { ICI } from "@/lib/station";
+import EquipeReglages from "@/components/equipe/EquipeReglages";
+import SecuriteVisiteur from "@/components/equipe/SecuriteVisiteur";
+import Dialogue from "@/components/equipe/Dialogue";
+import { SAYURI_PUBLIC } from "@/data/equipe/sayuri";
+import { RULE_EQUIPE } from "@/data/equipe";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoArrowUp, IoArrowDown, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline , IoDocumentTextOutline } from "react-icons/io5";
@@ -11,39 +19,40 @@ import { useThemeList, baseOf as baseOfTheme, themeDef } from "@/lib/themeStore"
 import { decorOf } from "@/lib/decors";
 import { UI_SCALES } from "@/lib/uiScale";
 import { getCover, setCover, fileToCover, registerAmbiences } from "@/lib/covers";
-import { SOUND_PACKS, packForTheme, playUiSound } from "@/lib/sound";
-import { INTROS } from "@/lib/intro";
+import { SOUND_PACKS, packForTheme, playUiSound, playSon, sonNom, setBranchements, SONS_LISTE } from "@/lib/sound";
+import { FAMILLES } from "@/data/branchements";
+import SFX_MAN from "@/assets/sfx/sfx.json";
 import { DEFAULT_WELCOME_MESSAGES } from "@/lib/social";
 import { useAmbient, setAmbientVol, setAmbientMuted } from "@/lib/ambient";
-import BootIntro from "@/components/BootIntro";
 import MobileMenu from "@/components/MobileMenu";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
-import { CB_PAGES, CB_PAGE_LABELS, CB_DEFAULT_TIPS, CB_TARGETS, normalizeTip } from "@/components/CosmicBunny";
 import {
   listAmbiences, createAmbience, updateAmbience, uploadAmbienceAudio, deleteAmbience, ambienceUrl,
   listCategories, createCategory, updateCategory, deleteCategory,
   listSubscribers, deleteSubscriber, getSettings, updateSettings, api, API,
-  uploadIntroVideo, deleteIntroVideo,
+
   listAnnouncements, createAnnouncement, deleteAnnouncement, listCreations, emailStatus,
-  getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl } from "@/lib/api";
+  getLibrary, getMembershipPlan, pushTest, downloadBackup, posterUrl, notifsMail } from "@/lib/api";
 import { SpineDialog } from "@/components/atelier/AlexCore";
 import { kindOfCreation } from "@/lib/jaquette";
 import { CREDITS } from "@/data/credits";
 import AlbumBrowser from "@/components/AlbumBrowser";
 import { IoArrowForward } from "react-icons/io5";
 import { pushSupported, getPermission, getNotifPref, getSoundPref, setSoundPref, enablePush, updatePref, disablePush, isSubscribed } from "@/lib/push";
-import { IoPhonePortraitOutline, IoSaveOutline, IoSparkles, IoMoonOutline, IoSunnyOutline } from "react-icons/io5";
+import { IoPhonePortraitOutline, IoSaveOutline, IoSparkles, IoMoonOutline, IoSunnyOutline, IoPartlySunnyOutline } from "react-icons/io5";
+import { ficheMode, setFicheMode, nextFicheMode } from "@/lib/ficheTheme";
 import Celebration from "@/components/Celebration";
-import { StartupSetting } from "@/components/Startup";
 import LiveUpdates from "@/components/LiveUpdates";
 import { TOUR_STEPS } from "@/lib/tourSteps";
 import "@/components/editor.css";
 import { EXPERIENCES, useExperience, setExperience, worldAmbientAuto, setWorldAmbientAuto } from "@/lib/experience";
+import { eco, setEco } from "@/lib/eco";
+import Demarrage from "@/components/settings/Demarrage";
 const ThemeStudio = lazy(() => import("@/components/ThemeStudio"));
 
 const fs = { background: "var(--bg-primary)", color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" };
-const Section = ({ title, extra, children }) => (
+export const Section = ({ title, extra, children }) => (
   <section className="mb-12">
     <h2 className="font-display text-2xl mb-4 flex items-baseline gap-2" style={{ color: "var(--text-primary)" }}>{title}{extra && <span className="text-base" style={{ color: "var(--text-secondary)" }}>{extra}</span>}</h2>
     {children}
@@ -107,7 +116,7 @@ function themeFam(k, over = {}) {
   if (b?.type === "scene" || /cosmos|espace|space|star|galax/i.test(b?.layers?.decor || "")) return "espace";
   return "nature";
 }
-function ThemeAccordion({ themes, theme, isAdmin, defTheme, hasard, onPick, onDefault, onHasard, fams = {}, onFam }) {
+export function ThemeAccordion({ themes, theme, isAdmin, defTheme, hasard, onPick, onDefault, onHasard, fams = {}, onFam }) {
   const [open, setOpen] = useState(theme);
   // le thème actif est ouvert et amené à l'écran dans sa rangée
   useEffect(() => { document.querySelectorAll(".tha-row .tha-p.op").forEach((el) => { el.parentElement.scrollLeft = Math.max(0, el.offsetLeft - el.parentElement.offsetLeft - 8); }); }, []);
@@ -338,113 +347,8 @@ function SubscribersManager() {
   );
 }
 
-function IntroManager() {
-  const { isAdmin } = useApp();
-  const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
-  const [off, setOff] = useState(localStorage.getItem("sx_intro_off") === "1");
-  const [preview, setPreview] = useState(null);
-  const curType = settings?.intro_type || "tengoku";
-  const hasVideo = !!settings?.intro_has_video;
-  const hidden = settings?.intro_hidden || [];
-  const visibleIntros = INTROS.filter((it) => !hidden.includes(it.key));
-
-  const toggleOff = () => { const nv = !off; setOff(nv); localStorage.setItem("sx_intro_off", nv ? "1" : "0"); };
-  const chooseType = async (t) => { await updateSettings({ ...settings, intro_type: t }); toast.success("Intro par défaut mise à jour"); refetch(); };
-  const hideIntro = async (key) => {
-    const nh = [...new Set([...hidden, key])];
-    const patch = { ...settings, intro_hidden: nh };
-    if (curType === key) patch.intro_type = INTROS.find((i) => !nh.includes(i.key))?.key || "tengoku";
-    await updateSettings(patch); toast.success("Écran de démarrage supprimé"); refetch();
-  };
-  const restoreAll = async () => { await updateSettings({ ...settings, intro_hidden: [] }); toast.success("Écrans réaffichés"); refetch(); };
-  const upload = async (file) => {
-    if (!file) return;
-    try { await uploadIntroVideo(file); toast.success("Vidéo d'intro importée"); refetch(); }
-    catch { toast.error("Vidéo trop lourde (max 10 Mo) ?"); }
-  };
-  const delVideo = async () => {
-    await deleteIntroVideo();
-    if (curType === "video") await updateSettings({ ...settings, intro_type: "tengoku", intro_has_video: false });
-    toast.success("Vidéo supprimée"); refetch();
-  };
-
-  return (
-    <div data-testid="intro-manager">
-      {isAdmin && (
-        <div className="mb-5">
-          <p className="text-sm mb-2" style={{ color: "var(--text-primary)" }}>Au démarrage de l'app, ouvrir (sur cet appareil) :</p>
-          <StartupSetting />
-        </div>
-      )}
-      <label className="flex items-center gap-2 text-sm cursor-pointer mb-4" style={{ color: "var(--text-primary)" }}>
-        <input type="checkbox" data-testid="intro-enabled" checked={!off} onChange={toggleOff} /> Afficher l'écran de démarrage (une fois par session)
-      </label>
-
-      {/* Random mode */}
-      <div data-testid="intro-random" className="p-4 border mb-3 flex items-center justify-between gap-3 flex-wrap"
-        style={{ ...fs, background: "var(--bg-secondary)", outline: curType === "random" ? "2px solid var(--brand)" : "none" }}>
-        <div className="flex items-center gap-3">
-          <span className="text-2xl">🎲</span>
-          <div>
-            <span className="font-display text-lg block" style={{ color: "var(--text-primary)" }}>Aléatoire</span>
-            <span className="text-[11px]" style={{ color: "var(--text-secondary)" }}>Un écran de démarrage différent à chaque session</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          {isAdmin && curType !== "random" && <button data-testid="intro-choose-random" onClick={() => chooseType("random")} className="text-xs px-3 py-1.5 border" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }}>Définir par défaut</button>}
-          {curType === "random" && <span className="text-xs flex items-center gap-1" style={{ color: "var(--brand)" }}><IoStar size={11} /> Par défaut</span>}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {visibleIntros.map((it) => (
-          <div key={it.key} data-testid={`intro-${it.key}`} className="p-4 border" style={{ ...fs, background: "var(--bg-secondary)", outline: curType === it.key ? "2px solid var(--brand)" : "none" }}>
-            <div className="flex items-baseline justify-between">
-              <span className="font-display text-lg" style={{ color: "var(--text-primary)" }}>{it.label}</span>
-              <span className="font-display" style={{ color: "var(--brand)" }}>{it.kanji}</span>
-            </div>
-            <p className="text-[11px] mt-1" style={{ color: "var(--text-secondary)" }}>{it.tagline}</p>
-            <div className="flex items-center gap-3 mt-3 flex-wrap">
-              <button data-testid={`intro-preview-${it.key}`} onClick={() => setPreview({ type: it.key, hasVideo: false })} className="text-xs" style={{ color: "var(--brand)" }}><IoPlay /> Aperçu</button>
-              {isAdmin && curType !== it.key && <button data-testid={`intro-choose-${it.key}`} onClick={() => chooseType(it.key)} className="text-xs" style={{ color: "var(--text-secondary)" }}>Définir</button>}
-              {curType === it.key && <span className="text-xs flex items-center gap-1" style={{ color: "var(--brand)" }}><IoStar size={11} /> Par défaut</span>}
-              {isAdmin && <button data-testid={`intro-delete-${it.key}`} onClick={() => hideIntro(it.key)} className="text-xs ml-auto" style={{ color: "var(--brand)" }} title="Supprimer cet écran"><IoTrashOutline /></button>}
-            </div>
-          </div>
-        ))}
-
-        {/* video card */}
-        <div className="p-4 border" style={{ ...fs, background: "var(--bg-secondary)", outline: curType === "video" ? "2px solid var(--brand)" : "none" }} data-testid="intro-video-card">
-          <div className="flex items-baseline justify-between">
-            <span className="font-display text-lg" style={{ color: "var(--text-primary)" }}>Ma vidéo</span>
-            <span className="font-display" style={{ color: "var(--brand)" }}>🎬</span>
-          </div>
-          <p className="text-[11px] mt-1" style={{ color: "var(--text-secondary)" }}>{hasVideo ? "Vidéo importée" : "Aucune vidéo (max 10 Mo)"}</p>
-          <div className="flex items-center gap-3 mt-3 flex-wrap">
-            {hasVideo && <button onClick={() => setPreview({ type: "video", hasVideo: true })} className="text-xs" style={{ color: "var(--brand)" }} data-testid="intro-preview-video"><IoPlay /> Aperçu</button>}
-            {isAdmin && (
-              <>
-                <label className="text-xs cursor-pointer" style={{ color: "var(--brand)" }} data-testid="intro-video-upload">
-                  <IoCloudUploadOutline /> {hasVideo ? "Remplacer" : "Importer"}
-                  <input type="file" accept="video/*" hidden onChange={(e) => upload(e.target.files?.[0])} />
-                </label>
-                {hasVideo && curType !== "video" && <button onClick={() => chooseType("video")} className="text-xs" style={{ color: "var(--text-secondary)" }} data-testid="intro-choose-video">Définir</button>}
-                {hasVideo && <button onClick={delVideo} className="text-xs" style={{ color: "var(--brand)" }}><IoTrashOutline /></button>}
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {isAdmin && hidden.length > 0 && (
-        <button data-testid="intro-restore-all" onClick={restoreAll} className="mt-3 text-xs underline" style={{ color: "var(--text-secondary)" }}>Réafficher les écrans supprimés ({hidden.length})</button>
-      )}
-
-      {preview && <BootIntro type={preview.type} hasVideo={preview.hasVideo} onDone={() => setPreview(null)} />}
-    </div>
-  );
-}
-
+/* Entrée de la Station : la matérialisation jouée quand on entre chez toi depuis le Marketplace.
+   (Les splashs de Bunny, eux, accueillent à l'entrée de Station Nexus.) */
 function WelcomeMessagesManager() {
   const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const [draft, setDraft] = useState(null);
@@ -500,126 +404,27 @@ function AccountManager() {
         </div>
       </div>
 
+      {!user.plateforme && <QuestionSecours />}
       <button data-testid="account-logout" onClick={logout} className="px-5 py-2 border text-sm" style={bx}>Se déconnecter</button>
     </div>
   );
 }
 
-function CosmicBunnyManager() {
-  const { isAdmin } = useApp();
-  const { data: settings, refetch } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
-  const [hidden, setHidden] = useState(() => localStorage.getItem("sx_cb_hidden") === "1");
-  const [tipsOff, setTipsOff] = useState(() => localStorage.getItem("sx_cb_tips_off") === "1");
-  const [draft, setDraft] = useState(null);
-
-  const notify = () => window.dispatchEvent(new Event("sx-cb-pref"));
-  const setHiddenPref = (v) => { localStorage.setItem("sx_cb_hidden", v ? "1" : "0"); setHidden(v); notify(); };
-  const setTipsOffPref = (v) => { localStorage.setItem("sx_cb_tips_off", v ? "1" : "0"); setTipsOff(v); notify(); };
-  const replay = () => { localStorage.removeItem("sx_cb_seen"); notify(); toast.success("Conseils réinitialisés — Cosmic Bunny va revenir te guider ! 🐰"); };
-
-  const enabledGlobal = settings ? settings.cosmic_bunny_enabled !== false : true;
-  const toggleGlobal = async (v) => { await updateSettings({ ...settings, cosmic_bunny_enabled: v }); refetch(); toast.success(v ? "Cosmic Bunny activée" : "Cosmic Bunny désactivée pour tous"); };
-
-  const mascotSrc = (settings && settings.cosmic_bunny_image) || "/cosmic-bunny/wave.png";
-  const setImage = (file) => {
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) return toast.error("Image trop lourde (max 2 Mo)");
-    const r = new FileReader();
-    r.onload = async () => { await updateSettings({ ...settings, cosmic_bunny_image: r.result }); toast.success("Image de Cosmic Bunny mise à jour"); refetch(); };
-    r.readAsDataURL(file);
-  };
-  const resetImage = async () => { await updateSettings({ ...settings, cosmic_bunny_image: "" }); toast.success("Image par défaut restaurée"); refetch(); };
-
-  const baseMap = () => {
-    const src = (settings?.cosmic_bunny_tips && Object.keys(settings.cosmic_bunny_tips).length) ? settings.cosmic_bunny_tips : CB_DEFAULT_TIPS;
-    const m = {}; CB_PAGES.forEach((p) => { m[p] = (src[p] || []).map(normalizeTip); }); return m;
-  };
-  const tipsMap = draft ?? baseMap();
-  const update = (page, list) => setDraft({ ...tipsMap, [page]: list });
-  const setField = (page, i, field, val) => update(page, tipsMap[page].map((t, x) => (x === i ? { ...t, [field]: val } : t)));
-  const addTip = (page) => update(page, [...(tipsMap[page] || []), { text: "", button_label: "", button_target: "" }]);
-  const removeTip = (page, i) => update(page, tipsMap[page].filter((_, x) => x !== i));
-  const move = (page, i, dir) => { const list = [...tipsMap[page]]; const j = i + dir; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; update(page, list); };
-  const savePhrases = async () => {
-    const clean = {};
-    CB_PAGES.forEach((p) => {
-      clean[p] = (tipsMap[p] || []).map((t) => ({ text: (t.text || "").trim(), button_label: (t.button_label || "").trim(), button_target: (t.button_target || "").trim() })).filter((t) => t.text);
-    });
-    await updateSettings({ ...settings, cosmic_bunny_tips: clean });
-    toast.success("Phrases de Cosmic Bunny enregistrées"); refetch(); setDraft(null);
-  };
-
+// la question de secours : Sayuri la pose si une connexion paraît suspecte. La changer demande le mot de passe.
+function QuestionSecours() {
+  const { user, updateUser } = useAuth();
+  const [edit, setEdit] = useState(false);
   return (
-    <div data-testid="cosmic-bunny-manager">
-      <div className="flex items-center gap-3 mb-4">
-        <img src={mascotSrc} alt="" className="w-14 h-14 rounded-full object-contain" style={{ background: "var(--bg-secondary)", border: "2px solid var(--brand)" }} />
-        <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Cosmic Bunny t'accueille et te glisse des petits conseils sur chaque page. Sans IA, juste plein d'entrain ! 🐰</p>
-      </div>
-      <div className="space-y-3">
-        <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="cb-toggle-show">
-          <span className="text-sm" style={{ color: "var(--text-primary)" }}>Afficher Cosmic Bunny <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Sa bulle reste en bas à gauche, prête à aider.</span></span>
-          <input type="checkbox" checked={!hidden} onChange={(e) => setHiddenPref(!e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
-        </label>
-        <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="cb-toggle-auto">
-          <span className="text-sm" style={{ color: "var(--text-primary)" }}>Conseils automatiques <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Elle parle d'elle-même à la 1ʳᵉ visite d'une page.</span></span>
-          <input type="checkbox" checked={!tipsOff} onChange={(e) => setTipsOffPref(!e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
-        </label>
-        <button data-testid="cb-replay" onClick={replay} className="px-5 py-2.5 border font-medium" style={fs}>Revoir tous les conseils</button>
-      </div>
-
-      {isAdmin && (
-        <div className="mt-6 pt-5 border-t" style={{ borderColor: "var(--border-c)" }}>
-          <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer mb-5" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="cb-toggle-global">
-            <span className="text-sm" style={{ color: "var(--text-primary)" }}>Activer Cosmic Bunny pour tous les visiteurs</span>
-            <input type="checkbox" checked={enabledGlobal} onChange={(e) => toggleGlobal(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
-          </label>
-
-          <p className="text-xs uppercase tracking-widest mb-2" style={{ color: "var(--text-secondary)" }}>Image de Cosmic Bunny</p>
-          <div className="flex items-center gap-3 mb-2">
-            <img src={mascotSrc} alt="" className="w-16 h-16 rounded-full object-contain" style={{ background: "var(--bg-secondary)", border: "2px solid var(--brand)" }} />
-            <label data-testid="cb-image-upload" className="flex items-center gap-2 px-4 py-2.5 border cursor-pointer text-sm" style={fs}><IoImageOutline /> Changer l'image
-              <input type="file" accept="image/*" hidden onChange={(e) => setImage(e.target.files?.[0])} />
-            </label>
-            {settings?.cosmic_bunny_image ? <button data-testid="cb-image-reset" onClick={resetImage} className="px-4 py-2.5 border text-sm" style={fs}>Réinitialiser</button> : null}
-          </div>
-          <p className="text-xs mb-5" style={{ color: "var(--text-secondary)" }}>PNG transparent conseillé, max 2 Mo.</p>
-
-          <p className="text-xs uppercase tracking-widest mb-3" style={{ color: "var(--text-secondary)" }}>Modifier ses phrases (texte, bouton, ordre) — par page</p>
-          <div className="space-y-6">
-            {CB_PAGES.map((page) => (
-              <div key={page} data-testid={`cb-page-${page}`}>
-                <p className="text-sm font-display mb-2" style={{ color: "var(--brand)" }}>{CB_PAGE_LABELS[page]}</p>
-                <div className="space-y-3">
-                  {(tipsMap[page] || []).map((t, i, arr) => (
-                    <div key={i} className="p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid={`cb-tip-${page}-${i}`}>
-                      <div className="flex items-start gap-2">
-                        <textarea data-testid={`cb-tiptext-${page}-${i}`} value={t.text} onChange={(e) => setField(page, i, "text", e.target.value)} rows={2} className="flex-1 px-3 py-2 border outline-none text-sm resize-y" style={fs} placeholder="Phrase de Cosmic Bunny" />
-                        <div className="flex flex-col gap-1">
-                          <button data-testid={`cb-tip-up-${page}-${i}`} onClick={() => move(page, i, -1)} disabled={i === 0} className="p-1.5 border" style={{ ...fs, opacity: i === 0 ? 0.4 : 1 }} title="Monter"><IoArrowUp size={14} /></button>
-                          <button data-testid={`cb-tip-down-${page}-${i}`} onClick={() => move(page, i, 1)} disabled={i === arr.length - 1} className="p-1.5 border" style={{ ...fs, opacity: i === arr.length - 1 ? 0.4 : 1 }} title="Descendre"><IoArrowDown size={14} /></button>
-                          <button data-testid={`cb-tip-remove-${page}-${i}`} onClick={() => removeTip(page, i)} className="p-1.5 border" style={fs} title="Supprimer"><IoTrashOutline size={14} /></button>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 mt-2">
-                        <span className="text-[11px] uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>Bouton</span>
-                        <input data-testid={`cb-tipbtn-${page}-${i}`} value={t.button_label} onChange={(e) => setField(page, i, "button_label", e.target.value)} placeholder="Libellé (ex: Personnaliser ⚙️)" className="flex-1 min-w-[150px] px-3 py-1.5 border outline-none text-xs" style={fs} />
-                        <select data-testid={`cb-tiptarget-${page}-${i}`} value={t.button_target} onChange={(e) => setField(page, i, "button_target", e.target.value)} className="px-2 py-1.5 border outline-none text-xs" style={fs}>
-                          {CB_TARGETS.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
-                        </select>
-                      </div>
-                    </div>
-                  ))}
-                  <button data-testid={`cb-tip-add-${page}`} onClick={() => addTip(page)} className="flex items-center gap-1.5 px-3 py-1.5 border text-xs" style={fs}><IoAddOutline /> Ajouter un conseil</button>
-                </div>
-              </div>
-            ))}
-          </div>
-          <button onClick={savePhrases} data-testid="cb-save-phrases" className="mt-5 px-5 py-2.5 font-semibold" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>Enregistrer les phrases</button>
-        </div>
-      )}
+    <div className="mb-5" data-testid="account-secours">
+      <p className="font-display text-base mb-1" style={{ color: "var(--text-primary)" }}>Question de secours</p>
+      <p className="text-sm mb-2" style={{ color: "var(--text-secondary)" }}>{user.secours_set ? "Choisie. Sayuri la posera si quelqu'un tente d'entrer à ta place." : "Pas encore choisie : sans elle, Sayuri ne peut pas vérifier que c'est bien toi."}</p>
+      {edit ? <div className="sg-form sg-auth" style={{ maxWidth: 440 }}><SecoursForm demandeMdp={!!user.secours_set} onDone={() => { updateUser({ ...user, secours_set: true }); setEdit(false); toast.success("Question de secours enregistrée"); }} /></div>
+        : <button className="text-sm underline" style={{ color: "var(--brand)" }} onClick={() => setEdit(true)}>{user.secours_set ? "Changer ma question" : "Choisir ma question"}</button>}
     </div>
   );
 }
+
+
 
 function AnnouncementsManager() {
   const { data: list = [], refetch } = useQuery({ queryKey: ["announcements"], queryFn: listAnnouncements });
@@ -745,6 +550,20 @@ function MySubscription() {
   );
 }
 
+// le créateur : les commentaires sur ses créations arrivent aussi par mail (au plus un par heure) ; il peut le couper
+function MailCommentaires() {
+  const { isAdmin } = useApp();
+  const [on, setOn] = useState(() => { try { return localStorage.getItem("nx-notif-mail") !== "0"; } catch (_) { return true; } });
+  if (!isAdmin) return null;
+  const set = async (v) => { setOn(v); try { localStorage.setItem("nx-notif-mail", v ? "1" : "0"); await notifsMail(v); toast.success(v ? "Tu recevras un mail pour les nouveaux commentaires" : "Plus de mail pour les commentaires"); } catch (_) { toast.error("Réglage non enregistré"); } };
+  return (
+    <label className="flex items-center justify-between gap-3 p-3 border mb-4 cursor-pointer" style={{ borderColor: "var(--border)", borderRadius: "var(--radius-base)", background: "var(--bg-secondary)" }} data-testid="notif-mail-commentaires">
+      <span className="text-sm" style={{ color: "var(--text-primary)" }}>Les commentaires sur mes créations, aussi par mail
+        <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Au plus un mail par heure. Dans la Station, un bandeau t'attend toujours à l'arrivée.</span></span>
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} style={{ width: 20, height: 20, accentColor: "var(--brand)" }} />
+    </label>
+  );
+}
 function NotificationsManager() {
   const { user, openAuth } = useAuth();
   const [supported] = useState(() => pushSupported());
@@ -808,7 +627,8 @@ function NotificationsManager() {
 
   return (
     <div data-testid="notifications-manager">
-      <p className="text-xs mb-4" style={{ color: "var(--text-secondary)" }} data-testid="notif-explain">Les notifications servent uniquement à te prévenir des messages du salon, selon le choix ci-dessous. En les activant, ton navigateur te demandera ton autorisation ; tu peux les couper à tout moment ici. <a href="/legal/confidentialite" style={{ textDecoration: "underline" }}>En savoir plus</a></p>
+      <MailCommentaires />
+      <p className="text-xs mb-4" style={{ color: "var(--text-secondary)" }} data-testid="notif-explain">Les notifications te préviennent des messages du salon (selon le choix ci-dessous) et, si tu es le créateur, des commentaires sur tes créations. En les activant, tu acceptes de recevoir ces alertes sur cet appareil ; tu peux les couper à tout moment.</p>
       {!user && (
         <div className="mb-4 p-3 border" style={{ ...fs, background: "var(--bg-secondary)" }}>
           <p className="text-sm mb-2" style={{ color: "var(--text-secondary)" }}>Connecte-toi pour recevoir des notifications du salon sur cet appareil.</p>
@@ -978,10 +798,21 @@ function JaquetteEntry({ siteSettings, refetch }) {
   </>);
 }
 
+// le mode économe (lib/eco.js) : moins d'effets pour un appareil qui peine ; l'Équipe le propose quand la Station rame
+function ModeEconome({ fs }) {
+  const [on, setOn] = useState(eco());
+  return (
+    <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer mt-2" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="toggle-eco">
+      <span className="text-sm" style={{ color: "var(--text-primary)" }}>Mode économe <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Moins d'effets (curseur, particules, décor de saison, flous) pour un appareil qui peine. Les œuvres n'en souffrent pas.</span></span>
+      <input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); setEco(e.target.checked); }} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
+    </label>
+  );
+}
+
 export default function Settings() {
   const THEMES = useThemeList();
   const nav = useNavigate();
-  const { theme, setTheme, isAdmin, musicVolume, setMusicVolume, uiVolume, setUiVolume, muted, toggleMute, soundPack, setPack, themeSfx, setThemeSfx, sfx,
+  const { theme, setTheme, isAdmin, realAdmin, musicVolume, setMusicVolume, uiVolume, setUiVolume, muted, toggleMute, soundPack, setPack, themeSfx, setThemeSfx, sfx,
     accent, setAccent, radius, setRadius, posterSize, setPosterSize, reduceMotion, setReduceMotion, cardTagline, setCardTagline, textScale, setTextScale,
     posterDesktop, posterMobile, setPosterSizeFor, textDesktop, textMobile, setTextScaleFor, layout, setLayout } = useApp();
   const { data: siteSettings, refetch: refetchSite } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
@@ -1006,29 +837,34 @@ export default function Settings() {
   const TEXT_SCALES = UI_SCALES.map((t) => ({ ...t, label: `${t.label} · ${t.pct}`, pct: "A" }));
   const TEXT_SCALE_SIZE = { petit: 12, normal: 15, grand: 17, xl: 20, max: 23, ultra: 27 };
 
-  const [tab, setTab] = useState("apparence");
-  const [setDark, setSetDark] = useState(() => { try { return localStorage.getItem("sx_atelier_dark") !== "0"; } catch (_) { return true; } });
-  const toggleSetDark = () => setSetDark((d) => { try { localStorage.setItem("sx_atelier_dark", d ? "0" : "1"); } catch (_) {} return !d; });
+  // l'onglet ouvert survit à un aller-retour (ex. l'aperçu d'une entrée sur l'accueil)
+  const [tab, setTabRaw] = useState(() => { try { return sessionStorage.getItem("nx_set_tab") || "apparence"; } catch (_) { return "apparence"; } });
+  const setTab = (t) => { setTabRaw(t); try { sessionStorage.setItem("nx_set_tab", t); } catch (_) { /* rien */ } };
+  const [setMode, setSetMode] = useState(() => ficheMode()); const setDark = setMode === "noir";
+  const toggleSetDark = () => setSetMode((m) => { const n = nextFicheMode(m); setFicheMode(n); return n; });
   const experience = useExperience();
   const TABS = [
     { key: "apparence", label: "Apparence", icon: <IoColorPaletteOutline size={15} /> },
     { key: "son", label: "Son", icon: <IoMusicalNotes size={15} /> },
-    { key: "bunny", label: "Bunny", icon: <IoSparkles size={15} /> },
+    { key: "demarrage", label: "Démarrage", icon: <IoPlay size={15} /> },
+    { key: "bunny", label: "Équipe", icon: <IoSparkles size={15} /> },
     { key: "compte", label: "Compte", icon: <IoPersonOutline size={15} /> },
+    { key: "securite", label: "Sécurité", icon: <IoShieldHalfOutline size={15} /> },
     { key: "legal", label: "Légal", icon: <IoDocumentTextOutline size={15} /> },
     { key: "admin", label: "Admin", icon: <IoShieldHalfOutline size={15} />, admin: true },
     { key: "maj", label: "Mises à jour", icon: <IoCloudUploadOutline size={15} />, admin: true },
   ];
   const tabs = TABS.filter((t) => !t.admin || isAdmin);
+  useEffect(() => { if (!tabs.some((t) => t.key === tab)) setTabRaw("apparence"); }, [isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   const ti = Math.max(0, tabs.findIndex((t) => t.key === tab));
   return (
     // Les paramètres de la station, rangés comme l'atelier de l'œuvre (esprit Rhine Lab) : sections numérotées à gauche
-    <div className={"rl rl-set" + (setDark ? " rl-dark" : "")} style={{ "--rl-acc": "var(--brand)" }} data-testid="settings-page">
+    <div className={"rl rl-set" + (setDark ? " rl-dark" : " rl-" + setMode)} style={{ "--rl-acc": "var(--brand)" }} data-testid="settings-page">
       <header className="rl-top">
         <button type="button" className="rl-ico" data-testid="settings-back" onClick={() => { sfx("back"); nav("/"); }} aria-label="Retour à l'accueil"><IoArrowBack size={18} /></button>
         <div className="rl-brand"><small>STATION NEXUS · PARAMÈTRES</small><b>Paramètres</b></div>
         <div className="rl-top-acts">
-          <button type="button" className="rl-ico" onClick={toggleSetDark} title={setDark ? "Mode clair" : "Mode sombre"} aria-label={setDark ? "Mode clair" : "Mode sombre"} data-testid="settings-dark">{setDark ? <IoSunnyOutline size={17} /> : <IoMoonOutline size={17} />}</button>
+          <button type="button" className="rl-ico" onClick={toggleSetDark} title={"Ambiance : " + setMode + " (touche pour changer)"} aria-label={"Ambiance " + setMode + ", passer à la suivante"} data-testid="settings-dark">{setMode === "blanc" ? <IoSunnyOutline size={17} /> : setMode === "beige" ? <IoPartlySunnyOutline size={17} /> : <IoMoonOutline size={17} />}</button>
           <MobileMenu />
         </div>
       </header>
@@ -1112,6 +948,7 @@ export default function Settings() {
               <span className="text-sm" style={{ color: "var(--text-primary)" }}>Réduire les animations <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Confort / économie de batterie</span></span>
               <input type="checkbox" checked={reduceMotion} onChange={(e) => setReduceMotion(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
             </label>
+            <ModeEconome fs={fs} />
         </Section>
 
         <Section title="Crédits" extra="— les artistes derrière l'apparence">
@@ -1119,6 +956,12 @@ export default function Settings() {
           <CreditList cat="apparence" testid="credits" />
         </Section>
 
+        </>)}
+
+        {/* Démarrage : le même réglage que dans l'Atelier (Réglages › Démarrage). L'écran de démarrage de Station Nexus (Bunny) pour le compte de la plateforme. */}
+        {tab === "demarrage" && (<>
+          {realAdmin && <Section title="Écran de démarrage" extra="— le splash de Station Nexus, avec Bunny"><Demarrage part="nexus" /></Section>}
+          <Section title="Entrées et lancement" extra="— l'entrée de ta Station, de ton Atelier, le lancement d'une œuvre"><Demarrage part="atelier" /></Section>
         </>)}
 
         {tab === "son" && (<>
@@ -1133,6 +976,7 @@ export default function Settings() {
           <AmbientVolume />
           {isAdmin && <LaunchSoundPick vol={muted ? 0 : uiVolume} />}
         </Section>
+        {isAdmin && <Section title="Sons de la Station" extra="— un son pour chaque moment"><BranchementsPick vol={muted ? 0 : uiVolume} /></Section>}
 
         <Section title="Albums" extra="— ouvre un album pour voir ses titres">
           <AlbumBrowser admin />
@@ -1153,6 +997,13 @@ export default function Settings() {
         </Section>
         </>)}
 
+        {tab === "securite" && (
+        <Section title="Sécurité" extra="— Sayuri, de l'Équipe Nexus">
+          <div style={{ maxWidth: 560 }}><Dialogue who="sayuri" script={SAYURI_PUBLIC} ctx={{ h: new Date().getHours(), admin: !!isAdmin }} place="parametres" creator={!!isAdmin} inline testid="set-sayuri"
+            onAction={(a) => { if (a === "page-securite") window.dispatchEvent(new Event("nx-securite")); }} /></div>
+          {isAdmin && <button className="text-sm px-4 py-2 border mt-3" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }} onClick={() => window.dispatchEvent(new Event("nx-securite"))} data-testid="set-open-securite">Ouvrir ma page Sécurité</button>}
+          <SecuriteVisiteur />
+        </Section>)}
         {tab === "compte" && (<>
         <Section title="Mon compte" extra="— sauvegarde partout">
           <AccountManager />
@@ -1198,11 +1049,11 @@ export default function Settings() {
         </>)}
 
         {tab === "bunny" && (<>
-        <Section title="Cosmic Bunny" extra="— ton guide 🐰">
-          <CosmicBunnyManager />
+        <Section title="L'Équipe Nexus" extra="— tes guides">
+          <EquipeReglages />
         </Section>
 
-        <Section title="Visite guidée" extra="— avec Cosmic Bunny 🐰">
+        <Section title="Visite guidée" extra="— la Station page par page">
           <p className="text-sm mb-4" style={{ color: "var(--text-secondary)" }}>Redécouvre toute la station page par page, avec la personnalisation en direct.</p>
           <button data-testid="restart-tour" onClick={() => { localStorage.removeItem("sx_tour_done"); window.dispatchEvent(new Event("sx-start-tour")); nav("/"); }} className="flex items-center gap-2 px-5 py-3 font-semibold" style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>
             <IoPlay /> Refaire la visite guidée
@@ -1217,6 +1068,7 @@ export default function Settings() {
           </Section>
         )}
 
+
         {isAdmin && tab === "admin" && (<>
         <Section title="Sauvegarde" extra="— toute ta station dans un fichier">
           <BackupBox />
@@ -1227,16 +1079,18 @@ export default function Settings() {
         <Section title="Signalements" extra="— contenus signalés par les membres">
           <ReportsAdmin />
         </Section>
-        <Section title="Informations légales" extra="— SIRET, contact, médiateur, TVA…">
-          <LegalInfoAdmin />
+        {ICI && <Section title="Recevoir mes paiements" extra="— ventes et abonnements de ta Station">
+          <PaiementsCreateur />
+        </Section>}
+        <Section title="Tour de contrôle" extra="— diriger toute la Station">
+          <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Comptes, modération, Sentinelle, journal, données, et « À remplir » (informations légales, sécurité, expérience) : tout se pilote depuis la tour de contrôle, avec Sayuri.</p>
+          <button onClick={() => nav("/tour")} className="text-sm px-4 py-2 border" style={{ color: "var(--text-primary)", borderColor: "var(--border-c)", borderRadius: "var(--radius-base)" }} data-testid="admin-tour">Ouvrir la tour de contrôle</button>
         </Section>
         <Section title="Identité du site" extra="— favicon & description (Google, appli, liens partagés)">
           <SiteIdentity />
         </Section>
 
-        <Section title="Écran de démarrage" extra="— intro type PS2 / Steam">
-          <IntroManager />
-        </Section>
+
 
           <Section title="Monétisation" extra="— gagne de l'argent avec ton art">
             <MembershipSettings settings={siteSettings} refetch={refetchSite} />
@@ -1394,8 +1248,62 @@ function LaunchSoundPick({ vol }) {
   );
 }
 
+// Les branchements : le son de chaque moment de la Station (splash, entrer dans un univers, quêtes, Équipe, Effaceurs, tour, gestes…).
+// Réservé à l'admin, entendu par tous. Candy est l'identité, Next Gen UI les machines ; les compositions superposent plusieurs sons.
+const OLD_EV_ORDRE = ["hover", "nav", "select", "back", "open", "close", "grant", "oops"];
+const SON_GROUPES = [
+  ["Compositions", SONS_LISTE.filter((x) => x.pack === "compo").map((x) => x.id)],
+  ["Candy", SONS_LISTE.filter((x) => x.pack === "candy").map((x) => x.id)],
+  ["Next Gen UI", SONS_LISTE.filter((x) => x.pack === "nextgen").map((x) => x.id)],
+  ...[...SFX_MAN].sort((a, b) => (b.key === "crepuscule") - (a.key === "crepuscule")).map((p) => [p.key === "crepuscule" ? "Crépuscule (proche de Candy)" : `Ancien pack · ${p.label}`, OLD_EV_ORDRE.flatMap((e) => (p.ev[e] || []).map((f) => `o:${p.key}/${f.replace(/\.mp3$/, "")}`))]),
+];
+function BranchementsPick({ vol }) {
+  const qc = useQueryClient();
+  const settings = useLaunchSync();
+  const [cur, setCur] = useState({});
+  const [fam, setFam] = useState(FAMILLES[0].k);
+  useEffect(() => { if (settings) setCur(settings.branchements || {}); }, [settings]);
+  const ecoute = (id) => { if (vol > 0) playSon(id, { gain: Math.max(0.6, vol) }); };
+  const pick = async (k, id) => {
+    const next = { ...cur }; const m = FAMILLES.flatMap((f) => f.m).find((x) => x.k === k);
+    if (!id || id === m?.def) delete next[k]; else next[k] = id;
+    setCur(next); setBranchements(next); ecoute(id || m?.def);
+    try { await updateSettings({ ...(settings || {}), branchements: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success("Son enregistré pour toute la station"); }
+    catch (_) { toast.error("Son non enregistré (reconnecte-toi en admin)"); }
+  };
+  const f = FAMILLES.find((x) => x.k === fam) || FAMILLES[0];
+  return (
+    <div data-testid="branchements-pick">
+      <p className="text-[12px] mb-3" style={{ color: "var(--text-secondary)" }}>Chaque moment a un son proposé (Candy, Next Gen UI, une composition ou un ancien pack). Écoute, puis change si besoin : tous les visiteurs entendront ton choix.</p>
+      <div className="flex flex-wrap gap-1 mb-3" role="group" aria-label="Familles de moments">
+        {FAMILLES.map((x) => (
+          <button key={x.k} type="button" onClick={() => setFam(x.k)} aria-pressed={fam === x.k} className="px-3 py-2 text-[13px]"
+            style={{ background: fam === x.k ? "var(--text-primary)" : "color-mix(in srgb, var(--text-primary) 7%, transparent)", color: fam === x.k ? "var(--bg-primary)" : "var(--text-primary)", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)" }}>{x.t}</button>
+        ))}
+      </div>
+      <div className="grid gap-1">
+        {f.m.map((m) => { const id = cur[m.k] || m.def; const mine = !!cur[m.k]; return (
+          <div key={m.k} className="grid gap-2 items-center py-2" style={{ gridTemplateColumns: "minmax(0,1fr) auto", borderTop: "1px solid color-mix(in srgb, var(--text-primary) 8%, transparent)" }}>
+            <div style={{ minWidth: 0 }}>
+              <p className="text-[14px] font-medium" style={{ color: "var(--text-primary)" }}>{m.t}{mine && <span className="ml-2 text-[10px] uppercase tracking-widest" style={{ color: "var(--brand)" }}>ton choix</span>}</p>
+              <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>{m.d}</p>
+              <select value={id} onChange={(e) => pick(m.k, e.target.value)} aria-label={`Son : ${m.t}`} className="mt-2 w-full text-[13px] px-2 py-2" style={{ background: "color-mix(in srgb, var(--text-primary) 7%, transparent)", color: "var(--text-primary)", border: 0, maxWidth: 520 }}>
+                <optgroup label="Proposés">{m.sug.map((x) => <option key={"p" + x} value={x}>{sonNom(x)}{x === m.def ? " · proposé" : ""}</option>)}</optgroup>
+                {SON_GROUPES.map(([g, ids]) => <optgroup key={g} label={g}>{ids.map((x) => <option key={g + x} value={x}>{sonNom(x)}</option>)}</optgroup>)}
+                <option value="aucun">Aucun son</option>
+              </select>
+            </div>
+            <button type="button" onClick={() => ecoute(id)} disabled={id === "aucun"} aria-label={`Écouter : ${m.t}`} className="px-3 py-2 text-[12px] uppercase tracking-widest"
+              style={{ background: "var(--brand)", color: "#fff", clipPath: "polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)", opacity: id === "aucun" ? 0.4 : 1 }}>▶ Écouter</button>
+          </div>
+        ); })}
+      </div>
+    </div>
+  );
+}
+
 // Sauvegarde complète : œuvres, chapitres, journal, atelier, réglages, abonnés… (sans mots de passe ni paiements)
-function BackupBox() {
+export function BackupBox() {
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true);
@@ -1427,3 +1335,4 @@ function NexusOsEntry() {
     </div>
   );
 }
+

@@ -46,6 +46,8 @@ export default function ThemeStudio({ onClose }) {
   const drop = async (k) => { if (!window.confirm(`Supprimer « ${nameOf(k)} » ? Il disparaît des listes de la Station. Tu pourras le remettre depuis la Corbeille, en bas de Nexus OS.`)) return;
     await flag(k, { deleted: true, enabled: false }); if (theme === k) setTheme(osList(s).find((t) => t.key !== k && !t.deleted)?.key || "abysse"); toast.success(`« ${nameOf(k)} » supprimé`); };
   const restore = async (k) => { await flag(k, { deleted: false, enabled: true }); toast.success(`« ${nameOf(k)} » remis`); };
+  // Supprimer définitivement (depuis la Corbeille) : il ne revient plus, nulle part
+  const purge = async (k) => { if (!window.confirm(`Supprimer « ${nameOf(k)} » définitivement ? Il ne pourra plus être remis.`)) return; await flag(k, { deleted: true, enabled: false, purged: true }); toast.success(`« ${nameOf(k)} » supprimé définitivement`); };
   const isGone = (k) => !!docOf(k)?.deleted;
   const del = async (k) => { if (!window.confirm(isCustomKey(k) ? "Supprimer définitivement ce thème ?" : "Revenir à la version d'origine ?")) return; if (theme === k && isCustomKey(k)) setTheme("abysse"); await deleteTheme(k); };
 
@@ -79,11 +81,11 @@ export default function ThemeStudio({ onClose }) {
         </div>
         <h3>Thèmes d'origine <small>masqués, l'œil les réaffiche</small></h3>
         {THEMES.filter((t) => !isGone(t.key)).map((t) => <Row key={t.key} t={t} doc={docOf(t.key)} on={theme === t.key} builtin acts={{ drop: () => drop(t.key), apply: () => setTheme(t.key), edit: () => editBuiltin(t.key), dup: () => dup(t.key), flag, exp: () => exp(t.key), del: () => del(t.key) }} />)}
-        {s.docs.some((d) => d.deleted) && <>
+        {s.docs.some((d) => d.deleted && !d.purged) && <>
           <h3>Corbeille <small>thèmes supprimés, à remettre d'un clic</small></h3>
-          {s.docs.filter((d) => d.deleted).map((d) => <div key={d.key} className="ts-row off" data-testid={`theme-gone-${d.key}`} onContextMenu={(e) => { e.preventDefault(); restore(d.key); }}>
+          {s.docs.filter((d) => d.deleted && !d.purged).map((d) => <div key={d.key} className="ts-row off" data-testid={`theme-gone-${d.key}`} onContextMenu={(e) => { e.preventDefault(); restore(d.key); }}>
             <div className="ts-info"><b>{nameOf(d.key)}</b><small>supprimé</small></div>
-            <div className="ts-ra"><button onClick={() => restore(d.key)} title="Remettre" data-testid={`theme-restore-${d.key}`}><IoRefresh size={14} /> Remettre</button></div>
+            <div className="ts-ra"><button onClick={() => restore(d.key)} title="Remettre" data-testid={`theme-restore-${d.key}`}><IoRefresh size={14} /> Remettre</button><button onClick={() => purge(d.key)} title="Supprimer définitivement" data-testid={`theme-purge-${d.key}`}><IoTrashOutline size={14} /> Supprimer définitivement</button></div>
           </div>)}
         </>}
       </div>

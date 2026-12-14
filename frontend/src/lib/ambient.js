@@ -6,9 +6,12 @@ import { AMBIANCES, trackUrl } from "@/lib/albums";
 // Les sons synthétisés (toujours là), puis les vrais enregistrements de pluie et de vent (Weather Elements, CC BY 4.0),
 // lus depuis le stockage de musique (R2) : « rec-<clé> ».
 const REC_AMBIANCES = AMBIANCES.filter((a) => !a.key.startsWith("tonnerre"));
-export const AMBIENTS = [["rain", "Pluie"], ["storm", "Orage"], ["wind", "Vent"], ["fire", "Feu de bois"], ["waves", "Vagues"], ["stream", "Ruisseau"], ["forest", "Forêt"], ["night", "Grillons"], ["cafe", "Café"], ["city", "Ville"], ["space", "Vaisseau"],
-  ...REC_AMBIANCES.map((a) => ["rec-" + a.key, a.label + " · enregistrée"])];
-export const ambientLabel = (l) => l.name || AMBIENTS.find((a) => a[0] === l.id)?.[1] || "Son";
+// Proposés : les enregistrements d'abord (ils sonnent juste), puis les sons fabriqués qui n'ont pas encore d'enregistrement.
+// La pluie, l'orage et le vent fabriqués par code ne sont plus proposés : ils faisaient mal à la tête, les enregistrements les remplacent.
+export const AMBIENTS = [...REC_AMBIANCES.map((a) => ["rec-" + a.key, a.label]), ["fire", "Feu de bois"], ["waves", "Vagues"], ["stream", "Ruisseau"], ["forest", "Forêt"], ["night", "Grillons"], ["cafe", "Café"], ["city", "Ville"], ["space", "Vaisseau"]];
+const REC_DE = { rain: "rec-pluie-douce", storm: "rec-averse", wind: "rec-vent" }; // un ancien réglage (thème, monde) joue l'enregistrement à la place
+const SYNTH_LABEL = { rain: "Pluie", storm: "Orage", wind: "Vent" };
+export const ambientLabel = (l) => l.name || AMBIENTS.find((a) => a[0] === (REC_DE[l.id] || l.id))?.[1] || SYNTH_LABEL[l.id] || "Son";
 
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } };
 let st = { muted: read("nx-amb-muted", false), vol: read("nx-amb-vol", 0.6), layers: [], off: read("nx-amb-off", {}) };
@@ -18,7 +21,7 @@ export const useAmbient = () => useSyncExternalStore((f) => { subs.add(f); retur
 export const setAmbientMuted = (m) => { localStorage.setItem("nx-amb-muted", JSON.stringify(m)); emit({ muted: m }); };
 export const setAmbientVol = (v) => { localStorage.setItem("nx-amb-vol", JSON.stringify(v)); emit({ vol: v }); };
 export const toggleLayer = (key) => { const off = { ...st.off, [key]: !st.off[key] }; localStorage.setItem("nx-amb-off", JSON.stringify(off)); emit({ off }); };
-export const setAmbientLayers = (layers) => { if (JSON.stringify(layers || []) !== JSON.stringify(st.layers)) emit({ layers: layers || [] }); };
+export const setAmbientLayers = (layers) => { const l = (layers || []).map((x) => (x && REC_DE[x.id] ? { ...x, id: REC_DE[x.id] } : x)); if (JSON.stringify(l) !== JSON.stringify(st.layers)) emit({ layers: l }); };
 export const holdAmbient = (h) => emit({ hold: !!h }); // lecture d'une œuvre : les sons d'ambiance se taisent
 export const layerKey = (l) => l.id === "file" ? l.url : l.id;
 

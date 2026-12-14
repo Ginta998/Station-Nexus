@@ -33,7 +33,7 @@ const FILTERS = [["all", "Tout"], ["fav", "Favoris"], ["cours", "En cours"], ["t
 const SORTS = [["az", "A → Z"], ["recent", "Joués récemment"], ["temps", "Temps de jeu"], ["ajout", "Derniers ajoutés"]];
 
 // Le son d'allumage de chaque console : un des sons d'ouverture de la Station (ou aucun), gardé avec l'Atelier
-const SON_DEF = "halo";
+const SON_DEF = "c08"; // « Lancer un jeu » : Initiate puis un éclat de signature
 export default function ArcadeView({ start = null, at = null }) {
   const { uiVolume = 0.6, muted } = useApp();
   const [sons, setSons] = useState(() => { try { return at?.config?.arcade?.sons || JSON.parse(localStorage.getItem("nx-arc-sons") || "{}") || {}; } catch (_) { return {}; } });

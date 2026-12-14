@@ -7,7 +7,7 @@ API = "https://tengoku-launcher.preview.emergentagent.com/api"
 EXE = "/pw-browsers/chromium_headless_shell-1208/chrome-linux/headless_shell"
 SS = "/app/.screenshots"
 os.makedirs(SS, exist_ok=True)
-tok = requests.post(f"{API}/auth/login", json={"email": "louzalabrichel@gmail.com", "password": "Nexus-434b58"}).json()["token"]
+tok = requests.post(f"{API}/auth/login", json={"email": os.environ.get("TEST_ADMIN_EMAIL", ""), "password": os.environ.get("TEST_ADMIN_PASSWORD", "")}).json()["token"]
 H = {"Authorization": f"Bearer {tok}"}
 res = {}
 

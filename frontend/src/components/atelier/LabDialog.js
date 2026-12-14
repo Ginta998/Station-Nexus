@@ -31,7 +31,7 @@ export function LabDialogHost() {
   return (
     <div className="ld-wrap" onMouseDown={(e) => e.target === e.currentTarget && done(false)} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); done(false); } }} data-testid="lab-dialog">
       <form className={"ld" + (danger ? " danger" : "")} role="alertdialog" aria-modal="true" aria-labelledby="ld-msg" onSubmit={(e) => { e.preventDefault(); done(true); }}>
-        <p className="ld-top mono"><span>{danger ? "AVERTISSEMENT · 警告" : d.kind === "prompt" ? "SAISIE · 入力" : "CONFIRMATION · 確認"}</span><i aria-hidden="true" /></p>
+        <p className="ld-top mono"><span>{danger ? "AVERTISSEMENT" : d.kind === "prompt" ? "SAISIE" : "CONFIRMATION"}</span><i aria-hidden="true" /></p>
         <p id="ld-msg" className="ld-msg">{d.msg}</p>
         {d.kind === "prompt" && <input ref={input} value={val} onChange={(e) => setVal(e.target.value)} className="ld-in" aria-label={d.msg} data-testid="lab-dialog-input" />}
         <div className="ld-acts">

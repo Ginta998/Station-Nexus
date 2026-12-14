@@ -1,0 +1,1535 @@
+<section id="p10" class="vue" aria-label="P10 · Emaki">
+<style>
+#p10{position:fixed;inset:0;background:#0f0e0d;color:#f1ebe0;overflow:hidden;font-family:"Lexend",sans-serif;--acc:#c8323c}
+#p10.on{display:block}
+#p10 button{font-family:inherit}
+.em-top{position:absolute;z-index:40;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:10px}
+.em-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer;white-space:nowrap}
+.em-t{min-width:0;display:flex;flex-direction:column;align-items:flex-end;font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--acc)}.em-t button{max-width:62vw;margin-top:2px;padding:4px 0 4px 8px;background:none;border:0;color:#f1ebe0;font:400 14px "Michroma",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.em-t button:not(:disabled)::after{content:"  ✎";font-size:12px;color:rgba(241,235,224,.5)}.em-t button:disabled{cursor:default}
+.em-ecran{position:absolute;inset:calc(62px + env(safe-area-inset-top,0px)) 0 0;display:none;flex-direction:column}
+.em-ecran.on{display:flex}
+.em-go{min-height:44px;padding:10px 15px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#fff;background:var(--acc);border:0;cursor:pointer;white-space:nowrap}
+.em-go.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.3)}
+.em-go:disabled{opacity:.35;cursor:default}
+.em-chip{flex-shrink:0;min-height:38px;padding:7px 12px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22);cursor:pointer;white-space:nowrap}
+.em-chip.on{color:#0f0e0d;background:#f1ebe0;border-color:#f1ebe0}
+.em-q{margin:0 0 12px;font:400 clamp(18px,4.6vw,24px)/1.25 "Michroma",sans-serif}
+.em-dit{margin:-4px 0 14px;font-size:14px;line-height:1.5;color:rgba(241,235,224,.7);max-width:62ch}
+.em-k{margin:18px 0 8px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(241,235,224,.55)}
+.em-in{width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;font:500 16px "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)}
+/* ---- mes emaki ---- */
+.em-liste{overflow-y:auto;padding:6px max(16px,env(safe-area-inset-left,0px)) 30px}
+.em-tete{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px}
+.em-tete h3{margin:0;font:400 18px "Michroma",sans-serif}
+.em-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.em-tuile{display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:#f1ebe0;text-align:left;cursor:pointer;font:600 14px "Lexend",sans-serif}
+.em-tuile .p{aspect-ratio:.7;background:center/cover #1b1a19;border:1px solid rgba(255,255,255,.1);position:relative}
+.em-tuile.nouv .p{display:grid;place-items:center;border:2px dashed rgba(200,50,60,.6);background:none;font:400 30px "Michroma",sans-serif;color:var(--acc)}
+.em-tuile small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55)}
+/* ---- l'assistant ---- */
+.em-steps{display:flex;gap:4px;padding:2px max(14px,env(safe-area-inset-left,0px)) 10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.em-steps button{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px 8px;background:none;border:0;border-bottom:2px solid transparent;color:rgba(241,235,224,.5);font:600 14px "Lexend",sans-serif;cursor:pointer}
+.em-steps button b{display:grid;place-items:center;width:24px;height:24px;font:700 12px "JetBrains Mono",monospace;border:1px solid currentColor}
+.em-steps button.on{color:#fff;border-bottom-color:var(--acc)}.em-steps button.on b{background:var(--acc);border-color:var(--acc)}
+.em-corps{flex:1;min-height:0;overflow-y:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 16px}
+.em-pied{display:flex;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.em-pied .em-go{flex:1}
+.em-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.em-carte{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 12px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.1);color:#f1ebe0;cursor:pointer;text-align:center}
+.em-carte.on{border-color:var(--acc);background:rgba(200,50,60,.12)}
+.em-carte b{font:600 15px "Lexend",sans-serif}.em-carte small{font-size:12px;line-height:1.35;color:rgba(241,235,224,.6)}
+.em-mini{position:relative;width:76px;height:104px;background:var(--f,#fff);box-shadow:0 8px 16px rgba(0,0,0,.5);display:grid;place-items:center;color:#c8323c}
+.em-mini.wt{width:52px;height:104px;border-radius:6px}
+.em-mini::before{content:"";position:absolute;inset:7%;border:1.5px solid rgba(0,0,0,.6)}
+.em-mini.wt::before{inset:8% 8%;border-radius:3px}
+.em-mini svg{position:relative;width:46px;height:18px}
+.em-mini.noir::before{border-color:rgba(255,255,255,.6)}
+.em-tailles{display:flex;gap:8px;flex-wrap:wrap}
+.em-quoi{display:flex;flex-direction:column;gap:10px;max-width:560px}
+.em-qc{display:flex;gap:14px;align-items:center;padding:16px;background:rgba(255,255,255,.035);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;text-align:left;cursor:pointer}
+.em-qc.on{border-color:var(--acc);background:rgba(200,50,60,.12)}
+.em-qc i{flex-shrink:0;display:grid;place-items:center;width:46px;height:46px;font:400 22px "Lexend",sans-serif;font-style:normal;color:var(--acc);border:1px solid rgba(200,50,60,.5)}
+.em-qc b{display:block;font:600 16px "Lexend",sans-serif;margin-bottom:3px}.em-qc small{font-size:13px;line-height:1.4;color:rgba(241,235,224,.65)}
+/* ---- le projet ---- */
+.em-zone{flex:1;min-height:0;overflow-y:auto;position:relative}
+.em-barre{flex-shrink:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px max(12px,env(safe-area-inset-left,0px));border-top:1px solid rgba(255,255,255,.08);background:#141312}
+.em-dock{flex-shrink:0;display:flex;background:#0a0a09;border-top:1px solid rgba(255,255,255,.1);padding-bottom:env(safe-area-inset-bottom,0px);overflow-x:auto;scrollbar-width:none}
+.em-dock button{flex:1 0 auto;padding:12px 12px 10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.55);background:none;border:0;border-top:2px solid transparent;cursor:pointer;white-space:nowrap}
+.em-dock button.on{color:#fff;border-top-color:var(--acc)}
+/* script : le format de Tengoku Dōjō */
+.em-script{max-width:720px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.em-l{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.em-l .lab{flex-shrink:0;width:78px;padding-top:10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.45)}
+.em-l .tx{flex:1;min-width:0;min-height:36px;padding:7px 10px;border:1px solid transparent;outline:none;font:400 15px/1.5 "Courier New",Courier,monospace;color:#f1ebe0;white-space:pre-wrap;overflow-wrap:anywhere}
+.em-l .tx:focus{border-color:rgba(241,235,224,.25);background:rgba(255,255,255,.03)}
+.em-l .x{flex-shrink:0;width:32px;height:34px;background:none;border:0;color:rgba(241,235,224,.35);cursor:pointer;font-size:15px}
+.em-l.planche{margin-top:18px;border-top:1px solid rgba(200,50,60,.5)}.em-l.planche .tx{font:700 17px "Courier New",monospace;color:var(--acc);letter-spacing:.06em}
+.em-l.ecran{margin-top:16px;border-top:1px solid rgba(200,50,60,.5)}.em-l.ecran .tx{font-weight:700;color:var(--acc)}
+.em-l.case .tx{font-weight:700}
+.em-l.dial .tx{padding-left:34px}.em-l.sfx .tx{padding-left:34px;font-style:italic;color:#ffcf6b}.em-l.cart .tx{padding-left:34px;color:#9fd3ff}
+.em-resume{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 6px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.55)}
+/* storyboard */
+.em-sb{padding:14px max(16px,env(safe-area-inset-left,0px)) 30px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.em-sbnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.em-page{position:relative;width:min(100%,520px);aspect-ratio:21/29.7;background:#fff;color:#111;box-shadow:0 18px 40px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none}
+.em-page .hd{position:absolute;left:6%;right:6%;top:2.4%;display:flex;justify-content:space-between;align-items:center;font:700 clamp(7px,1.8vw,10px) "JetBrains Mono",monospace;letter-spacing:.16em}
+.em-page .hd i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:6px;font-style:normal}
+.em-page .sens{position:absolute;right:6%;top:6.4%;font:700 clamp(6px,1.6vw,9px) "JetBrains Mono",monospace;color:var(--acc);letter-spacing:.1em}
+.em-page .cadre{position:absolute;left:6.6%;right:6.6%;top:9.5%;bottom:5.5%;border:1px solid #c9c9c9}
+.em-page .ft{position:absolute;left:6%;right:6%;bottom:1.6%;display:flex;justify-content:space-between;font:600 clamp(6px,1.5vw,8.5px) "JetBrains Mono",monospace;color:#666}
+.em-case{position:absolute;border:2px solid #111;box-sizing:border-box;cursor:pointer;overflow:hidden}
+.em-case .n{position:absolute;top:4px;width:16px;height:16px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 9px "JetBrains Mono",monospace}
+.em-case .nt{position:absolute;left:6px;right:6px;bottom:4px;font:500 clamp(7px,1.9vw,10px)/1.3 "Lexend",sans-serif;color:#333;max-height:46%;overflow:hidden}
+.em-case.ecr{border-radius:8px}
+.em-desc{position:absolute;border-top:1px solid #bbb;font:600 clamp(6px,1.5vw,8px) "JetBrains Mono",monospace;color:#888;padding-top:3px;overflow:hidden}
+.em-desc p{margin:2px 0 0;font:500 clamp(7px,1.8vw,10px)/1.35 "Lexend",sans-serif;color:#333;letter-spacing:0}
+.em-trait{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none}
+.em-page.dessin .em-trait{pointer-events:auto;cursor:crosshair}
+.em-gabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.em-gab{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;background:none;border:1px solid transparent;color:#f1ebe0;font:600 11.5px "Lexend",sans-serif;cursor:pointer;text-align:center}
+.em-gab:hover,.em-gab.on{border-color:rgba(241,235,224,.3)}
+.em-gab .em-page{width:78px;box-shadow:0 6px 12px rgba(0,0,0,.5);pointer-events:none}
+.em-gab .em-page .hd,.em-gab .em-page .ft,.em-gab .em-page .sens,.em-gab .n,.em-gab .em-desc{display:none}
+.em-gab .em-case{border-width:1px}
+/* planches */
+.em-pl{padding:12px max(16px,env(safe-area-inset-left,0px)) 30px}
+.em-chaps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.em-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;padding:14px;border:2px dashed rgba(241,235,224,.25);text-align:center;color:rgba(241,235,224,.75);font-size:13.5px;line-height:1.45;cursor:pointer}
+.em-drop.sur{border-color:var(--acc);background:rgba(200,50,60,.08)}
+.em-drop b{font:700 12px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0}
+.em-bilan{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 10px;padding:10px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13.5px;line-height:1.4}
+.em-bilan b{font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em}
+.em-ok{color:#5fd18a}.em-att{color:#ffb547}.em-err{color:#ff6b6b}
+.em-sens{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc)}
+.em-pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 10px}
+.em-pgr.rtl{direction:rtl}
+.em-th{direction:ltr;display:flex;flex-direction:column;gap:5px;padding:0;background:none;border:0;color:#f1ebe0;cursor:pointer;text-align:left;font:700 10px "JetBrains Mono",monospace;letter-spacing:.08em}
+.em-th i{position:relative;display:block;aspect-ratio:.7;background:center/contain no-repeat var(--f,#fff);border:2px solid transparent}
+.em-th.double{grid-column:span 2}.em-th.double i{aspect-ratio:1.4}
+.em-th.on i{border-color:var(--acc)}
+.em-th em{position:absolute;right:4px;top:4px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;display:grid;place-items:center;font:700 11px "JetBrains Mono",monospace;font-style:normal;color:#0f0e0d}
+.em-th em.ok{background:#5fd18a}.em-th em.att{background:#ffb547}.em-th em.err{background:#ff6b6b}
+.em-th span{display:flex;justify-content:space-between;color:rgba(241,235,224,.7)}
+.em-wtl{max-width:420px;margin:0 auto;display:flex;flex-direction:column}
+.em-wtl button{display:block;padding:0;border:0;background:none;cursor:pointer;position:relative}
+.em-wtl img{display:block;width:100%}
+.em-wtl em{position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:10px;font:700 11px "JetBrains Mono",monospace;font-style:normal;color:#0f0e0d}
+.em-wtl em.ok{background:#5fd18a}.em-wtl em.att{background:#ffb547}.em-wtl em.err{background:#ff6b6b}
+/* la feuille du bas */
+.em-feuil{position:absolute;inset:0;z-index:50;display:none;align-items:flex-end;background:rgba(0,0,0,.6)}
+.em-feuil.on{display:flex}
+.em-fc{width:100%;max-height:86%;overflow-y:auto;background:#151413;border-top:1px solid rgba(255,255,255,.12);padding:14px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:emUp .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes emUp{from{transform:translateY(30px);opacity:0}}
+.em-fh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.em-fh b{font:400 15px "Michroma",sans-serif}
+.em-apercu{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.em-apercu img{max-width:min(100%,260px);max-height:46vh;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.em-apercu ul{flex:1;min-width:200px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.45}
+.em-apercu li b{display:block;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;margin-bottom:2px}
+.em-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.em-nt{display:flex;flex-direction:column;gap:8px}
+.em-nt textarea{width:100%;box-sizing:border-box;min-height:58px;padding:8px 10px;font:500 14.5px "Lexend",sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);resize:vertical}
+/* lire : le lecteur de la Station */
+.em-lect{position:absolute;inset:0;display:flex;flex-direction:column;background:#000}
+.em-lect .sc{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:center;overflow:hidden;touch-action:pan-y}
+.em-lect .pp{display:flex;height:100%;max-width:100%;align-items:center;justify-content:center;gap:0;animation:emPage .35s ease-out}
+@keyframes emPage{from{opacity:.2;transform:translateX(var(--dx,0))}}
+.em-lect .pp img{max-height:100%;max-width:100%;object-fit:contain;background:var(--f,#fff)}
+.em-lect .pp.duo img{max-width:50%}
+.em-lect .bas{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.7);background:#0a0a09}
+.em-lect .zone{position:absolute;top:0;bottom:0;width:32%;z-index:2;cursor:pointer;background:transparent;border:0;padding:0}
+.em-lect .zone.g{left:0}.em-lect .zone.d{right:0}
+.em-lect .wt{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;background:var(--f,#fff)}
+.em-lect .wt img{display:block;width:min(100%,560px)}
+/* publier */
+.em-pub{padding:14px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:720px;margin:0 auto}
+.em-pubr{display:flex;align-items:center;gap:12px;padding:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+.em-pubr i{width:44px;height:62px;flex-shrink:0;background:center/cover #222}
+.em-pubr div{flex:1;min-width:0}.em-pubr b{display:block;font-size:14.5px}.em-pubr small{font-size:12px;color:rgba(241,235,224,.6)}
+.em-toast{position:absolute;z-index:70;left:50%;bottom:calc(130px + env(safe-area-inset-bottom,0px));translate:-50% 0;max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0f0e0d;font:600 13px "Lexend",sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}.em-toast.on{opacity:1}
+/* ---- autocritique : moins de barres, plus lisible ---- */
+.em-tuile{font-size:15px}.em-tuile b{font-weight:600}.em-tuile small{font:500 12.5px "Lexend",sans-serif;letter-spacing:0;color:rgba(241,235,224,.6)}
+.em-tuile .p em{position:absolute;inset:0;display:grid;place-items:center;font:700 12px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.14em;color:rgba(241,235,224,.4)}
+.em-tuile .p u{position:absolute;left:6px;top:6px;padding:3px 6px;background:#0f0e0d;color:#f1ebe0;font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;text-decoration:none}
+.em-steps button:disabled{opacity:.45;cursor:default}
+.em-mini{background:#fff}
+.em-pas{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.3);font-style:normal}
+.em-barre{display:flex;gap:6px;overflow:visible;padding:8px max(10px,env(safe-area-inset-left,0px))}
+.em-barre[hidden]{display:none}
+.em-ins{flex:1;min-width:0;min-height:48px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(255,255,255,.04);border:1px solid rgba(241,235,224,.16);color:#f1ebe0;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-ins i{font:400 15px "Lexend",sans-serif;font-style:normal;color:var(--acc);line-height:1}
+.em-ins.on{background:#f1ebe0;color:#0f0e0d}
+.em-go.lire{flex:1;min-height:52px;font-size:13px}
+.em-dock .plus{flex:0 0 auto;color:var(--acc)}
+.em-dock button{font-size:11.5px}
+.em-tetes{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.em-resume{font-size:11.5px}
+.em-actions{display:flex;gap:14px}
+.em-lien{padding:8px 0;background:none;border:0;color:rgba(241,235,224,.8);font:600 14px "Lexend",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.em-lien.fort{color:#ff8a8f}
+.em-vide{max-width:560px;margin:20px auto;padding:22px 18px;border:1px solid rgba(241,235,224,.14);background:rgba(255,255,255,.03)}
+.em-vide b{display:block;font:400 18px "Michroma",sans-serif;margin-bottom:8px}.em-vide p{margin:0 0 14px;font-size:14.5px;line-height:1.55;color:rgba(241,235,224,.75)}
+.em-vide .em-acts{flex-direction:column}.em-vide .em-acts .em-go{width:100%}
+.em-petit{margin:12px 0 0;font-size:13px;line-height:1.45;color:rgba(241,235,224,.6)}
+.em-vide .em-petit{margin:14px 0 0}
+.em-sbnav{display:flex;align-items:center;gap:16px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.12em}
+.em-rond{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(241,235,224,.2);color:#f1ebe0;font-size:22px;cursor:pointer}.em-rond:disabled{opacity:.3}
+.em-aide{margin:0;text-align:center;font-size:14px;color:rgba(241,235,224,.7)}
+.em-page.img{display:flex;align-items:center;justify-content:center}.em-page.img img{max-width:100%;max-height:100%;object-fit:contain}
+.em-page.noir{color:#eee}.em-page.noir .em-case{border-color:#eee}.em-page.noir .em-case .nt{color:#ddd}
+.em-case .nt{font-size:clamp(9px,2.3vw,11px);color:#222;max-height:58%}
+.em-case.pleine{background:rgba(200,50,60,.04)}
+.em-desc{font-size:clamp(8px,2vw,9.5px)}.em-desc p{font-size:clamp(9px,2.3vw,11px)}.em-desc .dl{font-style:italic}.em-desc .so{color:#8a5a00}
+.em-gab span{font-size:12.5px}
+.em-menu{display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,.08)}
+.em-menu button{min-height:50px;padding:12px 4px;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:#f1ebe0;font:500 15.5px "Lexend",sans-serif;cursor:pointer;position:relative}
+.em-menu button:disabled{opacity:.35;cursor:default}.em-menu .rouge{color:#ff7a7a}
+.em-nt label{display:flex;flex-direction:column;gap:6px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.6)}
+.em-nt textarea{font-size:16px}
+.em-chtete{display:flex;gap:8px;align-items:stretch;margin-bottom:14px}
+.em-chsel{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(241,235,224,.16);color:#f1ebe0;cursor:pointer;text-align:left}
+.em-chsel b{font:600 16px "Lexend",sans-serif}.em-chsel span{font-size:13px;color:rgba(241,235,224,.6)}
+.em-etat{flex-shrink:0;padding:0 14px;border:1px solid rgba(241,235,224,.2);background:none;color:#f1ebe0;font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.em-etat::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#888}
+.em-etat.e1::before{background:#ffb547}.em-etat.e2::before{background:#9fd3ff}.em-etat.e3::before{background:#5fd18a}
+.em-drop.grand{min-height:260px;gap:10px;font-size:14.5px}.em-drop i{font:400 34px "Lexend",sans-serif;font-style:normal;color:var(--acc)}.em-drop b{font-size:13px}.em-drop .em-go{margin-top:6px;pointer-events:none}
+.em-bilan{font-size:14px}.em-bilan b{font-size:11.5px}.em-bilan.err b{color:#ff6b6b}.em-bilan.att b{color:#ffb547}.em-bilan.ok b{color:#5fd18a}
+.em-bandeau{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;background:rgba(200,50,60,.15);border:1px solid rgba(200,50,60,.5);font-size:14px}
+.em-pgr.pose .em-th:not(.on) i{outline:2px dashed rgba(241,235,224,.35);outline-offset:2px}
+.em-pgr.wt{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}.em-pgr.wt .em-th i{aspect-ratio:.36}
+.em-th{font:700 11.5px "JetBrains Mono",monospace}.em-th span{color:rgba(241,235,224,.75)}
+.em-th u{position:absolute;left:4px;bottom:4px;padding:2px 5px;background:#0f0e0d;color:#f1ebe0;font:700 9.5px "JetBrains Mono",monospace;text-decoration:none;letter-spacing:.1em}
+.em-th.ajout{cursor:pointer}.em-th.ajout i{display:grid;place-items:center;border:2px dashed rgba(241,235,224,.25);background:none;font:400 30px "Lexend",sans-serif;font-style:normal;color:var(--acc)}
+.em-pgr.sur{outline:2px dashed var(--acc);outline-offset:6px}
+.em-apercu li.fic{font-size:12.5px;color:rgba(241,235,224,.55)}
+.em-chliste{display:flex;flex-direction:column;gap:6px}
+.em-chliste button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 12px;background:rgba(255,255,255,.03);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;cursor:pointer;text-align:left}
+.em-chliste button.on{border-color:var(--acc)}.em-chliste b{font:600 15px "Lexend",sans-serif}.em-chliste span{font-size:12.5px;color:rgba(241,235,224,.6)}.em-chliste .nouv{justify-content:center;color:var(--acc);font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;border-style:dashed}
+/* le livre : papier, grain, transparence, reflets, carton, jaquette */
+.em-livrez{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a2724,#0b0a09 75%)}
+.em-lp{background:var(--acc,#fff)}
+.em-lp .pgc{background:var(--acc,#fff)}
+.em-pgi{position:absolute;inset:0;background:center/contain no-repeat}
+.em-pgi.couv{background-size:cover;background-position:center top}.em-pgi.dos4{filter:blur(14px) brightness(.55);transform:scale(1.2)}
+.em-transp{position:absolute;inset:0;background:center/contain no-repeat;transform:scaleX(-1);opacity:.035;pointer-events:none}
+.em-grain{position:absolute;inset:0;pointer-events:none;opacity:0}
+.pap-bouffant .em-grain,.pap-journal .em-grain,.pap-offset .em-grain{opacity:.22;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.pap-journal .em-grain{opacity:.35}.pap-offset .em-grain{opacity:.1}
+.pap-bouffant .em-pgi,.pap-journal .em-pgi{opacity:.94}
+.em-reflet{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 45%,transparent 60%)}.em-reflet.fort{background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.28) 42%,transparent 58%)}
+.em-soft{position:absolute;inset:0;pointer-events:none;background:rgba(0,0,0,.06)}
+.em-carton{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),inset 6px 0 10px rgba(0,0,0,.25)}
+.em-jaqpli{position:absolute;top:0;bottom:0;left:3%;width:2px;background:rgba(255,255,255,.35);box-shadow:1px 0 0 rgba(0,0,0,.25);pointer-events:none}
+.em-rabat{position:absolute;top:0;bottom:0;right:0;width:42%;background:center/cover no-repeat;box-shadow:-6px 0 12px rgba(0,0,0,.3)}
+.garde.dure .pgc{box-shadow:inset 0 0 0 6px rgba(0,0,0,.08)}
+.em-fin4{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#333;text-align:center;padding:12%}.em-fin4 b{font:400 clamp(12px,3vw,18px) "Michroma",sans-serif}.em-fin4 span{font-size:13px}.em-fin4 small{font-size:11px;color:#777}
+.em-q4{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:10%;color:#fff}.em-q4 b{font:400 clamp(12px,3vw,17px) "Michroma",sans-serif}.em-q4 span{font-size:12px;opacity:.8}
+.em-ean{display:block;width:34%;height:9%;margin-top:10px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 3px,#fff 3px 4px,transparent 4px 6px);border:4px solid #fff}
+.em-zoomv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#000}
+.em-zoomc{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom}.em-zoomc .in{display:flex;width:calc(var(--z) * 100%);margin:0 auto}.em-zoomc img{flex:0 0 calc(100% / var(--n));width:calc(100% / var(--n));height:auto;max-width:none;object-fit:contain;user-select:none}
+.em-zoomb{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:6px;background:rgba(0,0,0,.7);border:1px solid rgba(241,235,224,.2)}.em-zoomb .em-b{min-width:44px;font-size:18px}.em-zoomb b{min-width:34px;text-align:center;font:600 13px "JetBrains Mono",monospace}
+.em-lbas .em-lien{color:#8fbaff;font-size:13px}
+/* la BD cartonnée : chasse, carton, mors, gardes à motif, page de titre, quatrième */
+.em-lp.chasse{background:transparent!important}
+.em-lp.chasse .pgc{background:var(--acc)!important;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.lv-c>.page.chasse>.pgc{top:2.2%!important;bottom:2.2%!important;height:auto!important}
+.lv-c>.page.chasse.ch-d>.pgc{left:0!important;right:2.6%!important;width:auto!important}
+.lv-c>.page.chasse.ch-g>.pgc{left:2.6%!important;right:0!important;width:auto!important}
+.em-lp.garde.dure .pgc{box-shadow:inset 0 0 0 3px rgba(0,0,0,.18),inset 0 0 0 4px rgba(255,255,255,.15)}
+.em-gardepat{position:absolute;inset:0;background-size:22% auto;background-repeat:repeat;filter:grayscale(1) contrast(1.4)}
+.em-gardevoile{position:absolute;inset:0;opacity:.82}
+.couvp.rigide .pgc{border-radius:2px 4px 4px 2px}
+.em-mors{position:absolute;top:0;bottom:0;width:3px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.3));pointer-events:none}.em-mors.g{left:4.5%}.em-mors.d{right:4.5%;transform:scaleX(-1)}
+.em-jaqpli.d{left:auto;right:3%}
+.em-titre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12%;text-align:center;color:#222}
+.em-titre small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:#888}.em-titre b{font:400 clamp(16px,4.2vw,30px)/1.15 "Michroma",sans-serif}.em-titre em{font:600 14px "Lexend",sans-serif;font-style:normal;color:#c8323c}.em-titre span{font-size:14px}.em-titre i{position:absolute;bottom:8%;font:700 9px "JetBrains Mono",monospace;letter-spacing:.3em;font-style:normal;color:#999}
+.em-q4 p{margin:0;font-size:11.5px;line-height:1.45;max-height:40%;overflow:hidden}
+.em-tomes{display:flex;gap:4px;margin-top:6px}.em-tomes i{position:relative;width:16%;aspect-ratio:.72;background:center/cover;box-shadow:0 2px 5px rgba(0,0,0,.5)}.em-tomes u{position:absolute;right:2px;bottom:1px;font:700 9px "Lexend",sans-serif;text-decoration:none;color:#fff;text-shadow:0 1px 2px #000}
+/* l'arrivée : le livre tombe et se pose, comme dans le Carnet */
+.em-livrez.drop .lv-cadre{animation:emDrop .78s cubic-bezier(.3,.1,.3,1) both}
+@keyframes emDrop{0%{transform:translateY(-62vh) rotateZ(-11deg) scale(1.12);opacity:0}12%{opacity:1}66%{transform:translateY(0) rotateZ(1.6deg) scale(1)}78%{transform:translateY(-12px) rotateZ(-.6deg)}90%{transform:translateY(0) rotateZ(.2deg)}100%{transform:none}}
+/* la carte du livre dans Planches */
+.em-livrecard{display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:12px;background:linear-gradient(120deg,rgba(200,50,60,.16),rgba(255,255,255,.03));border:1px solid rgba(200,50,60,.45)}
+.em-livrecard .couv{flex-shrink:0;width:86px;aspect-ratio:.7;padding:0;border:0;background:center/cover #222;box-shadow:4px 6px 14px rgba(0,0,0,.6),inset 3px 0 6px rgba(0,0,0,.35);cursor:pointer}
+.em-livrecard>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.em-livrecard b{font:600 16px "Lexend",sans-serif}.em-livrecard small{font-size:12.5px;color:rgba(241,235,224,.65)}
+.em-etat{color:#fff}
+/* le lecteur, en plein écran */
+.em-lecteur{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;background:#000}
+.em-lecteur.on{display:flex}
+.em-lhaut{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.8);background:#0a0a09}
+.em-lhaut span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-scene{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:center;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.em-scene .pp{display:flex;height:100%;max-width:100%;align-items:center;justify-content:center;animation:emPage .35s ease-out}
+.em-scene .pp img{max-height:100%;max-width:100%;object-fit:contain;background:var(--f,#fff)}
+.em-scene .pp.duo img{max-width:50%}
+.em-scene.zoom{overflow:auto;display:block;touch-action:auto}.em-scene.zoom .pp{height:auto;max-width:none;width:220%;animation:none}.em-scene.zoom .pp img{max-height:none;max-width:none;width:100%}.em-scene.zoom .pp.duo img{width:50%}.em-scene.zoom .zone{display:none}
+.em-scene .zone{position:absolute;top:0;bottom:0;width:30%;z-index:2;background:transparent;border:0;padding:0;cursor:pointer}
+.em-scene .zone.g{left:0}.em-scene .zone.d{right:0}
+.em-astuce{position:absolute;left:50%;bottom:12px;translate:-50% 0;z-index:3;margin:0;padding:8px 12px;background:rgba(0,0,0,.75);font-size:13px;color:#f1ebe0;text-align:center;width:max-content;max-width:86%;pointer-events:none}
+.em-lbas{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#0a0a09;font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;color:rgba(241,235,224,.6)}
+.em-lbas input{flex:1;accent-color:#c8323c;min-height:30px}
+.em-lbas span{white-space:nowrap}
+.em-fin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:60vh;padding:30px;text-align:center;color:#f1ebe0}
+.em-fin b{font:400 22px "Michroma",sans-serif}.em-fin span{font-size:14px;color:rgba(241,235,224,.6);margin-bottom:8px}.em-fin .em-go{min-width:220px}
+.em-lecteur .em-wtl{flex:1;overflow-y:auto;max-width:none;display:flex;flex-direction:column;align-items:center;background:var(--f,#111)}
+.em-lecteur .em-wtl img{display:block;width:min(100%,640px)}
+.em-lecteur .em-wtl .em-fin{width:100%;background:#000}
+.em-prog{flex-shrink:0;height:4px;background:#222}.em-prog i{display:block;height:100%;width:0;background:var(--acc)}
+.em-sens svg{width:34px;height:12px;flex-shrink:0}
+.em-pl{max-width:1100px;margin:0 auto}
+.em-barre{justify-content:center}.em-barre>*{max-width:560px}
+.em-drop .em-go{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px}
+.em-apercu img{max-height:34vh}
+@media (max-width:420px){.em-ins{font-size:9.5px;letter-spacing:.02em}}
+/* ---- ajuster une planche ---- */
+.em-aj{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;background:#0b0a09}
+.em-aj.on{display:flex}
+.em-ajtop{display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid rgba(255,255,255,.08)}
+.em-ajtop b{flex:1;text-align:center;font:600 15px "Lexend",sans-serif}
+.em-ajscene{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;touch-action:none;background:repeating-conic-gradient(#15130f 0 25%,#100e0c 0 50%) 0 0/22px 22px}
+.em-ajscene canvas{box-shadow:0 14px 40px rgba(0,0,0,.6);cursor:grab;touch-action:none}
+.em-ajaide{margin:0;font-size:12px;color:rgba(241,235,224,.55);text-align:center}
+.em-ajbas{display:flex;flex-direction:column;gap:10px;padding:12px max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08)}
+.em-ajmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.em-ajm{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 9px;background:rgba(255,255,255,.03);border:1px solid rgba(241,235,224,.14);color:#f1ebe0;cursor:pointer;text-align:center}
+.em-ajm.on{border-color:var(--acc);background:rgba(59,125,221,.14)}
+.em-ajm b{font:600 12.5px "Lexend",sans-serif}.em-ajm small{font-size:11px;color:rgba(241,235,224,.55)}
+.em-ajm .vis{position:relative;width:30px;height:42px;background:#f4efe4;overflow:hidden;margin-bottom:3px}
+.em-ajm .vis i{position:absolute;background:linear-gradient(135deg,#3b7ddd,#d24d3a)}
+.em-ajm .vis.remplir i{left:-30%;right:-30%;top:0;bottom:0}
+.em-ajm .vis.montrer i{left:0;right:0;top:30%;bottom:30%}
+.em-ajm .vis.etirer i{inset:0;background:linear-gradient(135deg,#3b7ddd,#d24d3a);transform:scaleY(1)}.em-ajm .vis.etirer::after{content:"↕";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px}
+.em-ajzoom{display:flex;align-items:center;gap:10px;color:rgba(241,235,224,.7);font:600 18px "Lexend",sans-serif}.em-ajzoom input{flex:1;accent-color:var(--acc)}
+.em-ajchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.em-pastille{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.em-ajuste{display:block;width:100%;margin:12px 0 4px}
+
+/* ---- les étapes : une ligne de progression, sans cases numérotées ---- */
+.em-steps{display:flex;gap:8px;padding:12px max(16px,env(safe-area-inset-left,0px)) 14px;border-bottom:0;overflow:visible}
+.em-steps button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:0;margin:0;padding:0;background:none;border:0;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(241,235,224,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+.em-steps button::before{content:"";display:block;width:100%;height:3px;border-radius:2px;background:rgba(241,235,224,.13);transition:background .4s}
+.em-steps button.on::before,.em-steps button.fait::before{background:var(--acc)}
+.em-steps button.on{color:#f1ebe0}.em-steps button.fait{color:rgba(241,235,224,.55)}
+.em-steps button b{display:none}.em-steps button:disabled{opacity:1;cursor:default}
+/* ---- l'accueil : l'étagère ---- */
+.em-eyebrow{margin:0 0 4px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--acc)}
+.em-tete h3{font-size:22px}
+.em-etag{margin:6px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:0 max(16px,env(safe-area-inset-left,0px));background:radial-gradient(90% 120% at 50% 100%,rgba(200,50,60,.08),transparent 60%)}
+.em-rayon{position:relative;display:flex;align-items:flex-end;gap:14px;overflow-x:auto;scrollbar-width:none;padding:30px 6px 0;min-height:190px}
+.em-rayon::after{content:"";position:sticky;flex:0 0 1px}
+.em-etag{position:relative}
+.em-etag::after{content:"";display:block;height:14px;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));background:linear-gradient(180deg,#3a2c20,#231a12 60%,#140f0a);box-shadow:0 14px 24px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,220,170,.18)}
+.em-tome{position:relative;flex:0 0 auto;display:block;padding:0;margin:0 0 -1px;background:none;border:0;cursor:pointer;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+.em-tome .c{position:relative;display:block;width:var(--w);aspect-ratio:var(--r);background:#1d1b19 center/cover;box-shadow:inset 3px 0 0 rgba(255,255,255,.18),inset 6px 0 8px rgba(0,0,0,.35),3px 0 0 #ece5d6,4px 1px 0 #cfc6b4,5px 1px 0 #b9b09c,0 16px 18px -8px rgba(0,0,0,.75)}
+.em-tome.rtl .c{box-shadow:inset -3px 0 0 rgba(255,255,255,.18),inset -6px 0 8px rgba(0,0,0,.35),-3px 0 0 #ece5d6,-4px 1px 0 #cfc6b4,-5px 1px 0 #b9b09c,0 16px 18px -8px rgba(0,0,0,.75)}
+.em-tome.rigide .c{border-radius:1px 3px 3px 1px;box-shadow:inset 4px 0 0 rgba(0,0,0,.35),inset 5px 0 0 rgba(255,255,255,.2),2px 0 0 #2b2622,5px 0 0 #ece5d6,6px 1px 0 #cfc6b4,7px 2px 0 #2b2622,0 18px 20px -8px rgba(0,0,0,.8)}
+.em-tome.f-manga{--w:86px;--r:128/182}.em-tome.f-bd{--w:112px;--r:24/32}.em-tome.f-comics{--w:92px;--r:17/26}.em-tome.f-webtoon{--w:72px;--r:9/18}
+.em-tome .c{box-sizing:border-box}
+.em-tome.f-webtoon .c{border-radius:12px;border:4px solid #0c0c0e;box-shadow:0 0 0 1px #444,0 16px 18px -8px rgba(0,0,0,.75);background-position:top}
+.em-tome .c em{position:absolute;inset:12% 8% auto;font:400 13px/1.1 "Anton",sans-serif;font-style:normal;color:#f1ebe0;text-transform:uppercase;text-align:center}
+.em-tome u{position:absolute;right:5px;top:5px;padding:1px 5px;background:#c8323c;color:#fff;font:700 10px "JetBrains Mono",monospace;text-decoration:none}
+.em-tome:hover{transform:translateY(-4px)}
+.em-tome.on{transform:translateY(-12px) scale(1.06);filter:drop-shadow(0 0 18px rgba(200,50,60,.35))}
+.em-tome.nouv .c{--w:84px;--r:128/182;display:grid;place-content:center;justify-items:center;gap:4px;background:none;border:2px dashed rgba(200,50,60,.7);box-shadow:none;color:var(--acc)}
+.em-tome.nouv b{font:300 38px/1 "Lexend",sans-serif}.em-tome.nouv small{font:700 9px "JetBrains Mono",monospace;letter-spacing:.14em}
+.em-rayon>*{animation:emMonte .5s cubic-bezier(.2,.7,.2,1) both}.em-rayon>:nth-child(2){animation-delay:.07s}.em-rayon>:nth-child(3){animation-delay:.14s}.em-rayon>:nth-child(4){animation-delay:.21s}.em-rayon>:nth-child(n+5){animation-delay:.28s}
+@keyframes emMonte{from{opacity:0;transform:translateY(18px)}}
+.em-notice{margin-top:26px;padding:18px;border:1px solid rgba(241,235,224,.12);background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);animation:emMonte .4s ease-out both}
+.em-notice h2{margin:2px 0 4px;font:400 24px/1.2 "Michroma",sans-serif}.em-aut{margin:0 0 14px;color:rgba(241,235,224,.65);font-size:14px}
+.em-nacts{display:flex;gap:10px;flex-wrap:wrap}.em-nacts .em-go{flex:1;min-width:140px;min-height:52px;font-size:12px}
+/* ---- la page des planches ---- */
+.em-plbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}
+.em-plbar label.em-go{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;cursor:pointer;font-size:12px}.em-plbar label.em-go b{font:300 22px/1 "Lexend",sans-serif}
+.em-plbar .em-sens{margin:0;font-size:11px}
+.em-regcouv{display:flex;gap:14px;align-items:center;margin-bottom:6px}.em-regcouv .c{flex:0 0 74px;aspect-ratio:.7;background:#1b1a19 center/cover;border:1px solid rgba(255,255,255,.15);cursor:pointer;padding:0}.em-regcouv>div{display:flex;flex-direction:column;gap:8px;flex:1}
+.em-lact{display:flex;gap:6px}
+/* ---- l'assistant ---- */
+.em-formes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:640px){.em-formes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.em-forme{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:230px;padding:16px 8px 12px;background:rgba(255,255,255,.025);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;cursor:pointer}
+.em-forme .em-tome{margin-bottom:10px;pointer-events:none}.em-forme .em-tome.f-bd{--w:116px}
+.em-forme b{font:600 16px "Lexend",sans-serif}.em-forme small{font-size:12px;color:rgba(241,235,224,.55)}
+.em-forme.on{border-color:var(--acc);background:rgba(200,50,60,.08)}.em-forme.on .em-tome{transform:translateY(-6px) scale(1.04)}
+.em-departs{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:640px){.em-departs{grid-template-columns:repeat(3,1fr)}}
+.em-dep{display:grid;grid-template-columns:120px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:16px;padding:14px;background:rgba(255,255,255,.025);border:1px solid rgba(241,235,224,.12);color:#f1ebe0;text-align:left;cursor:pointer}
+.em-dep .o{grid-row:1/3;display:grid;place-items:center;height:112px}.em-dep b{align-self:end;font:600 18px "Lexend",sans-serif}.em-dep small{align-self:start;font-size:13px;color:rgba(241,235,224,.6)}
+.em-dep.on{border-color:var(--acc);background:rgba(200,50,60,.08)}
+@media (min-width:640px){.em-dep{grid-template-columns:1fr;text-align:center;justify-items:center;row-gap:4px}.em-dep .o{grid-row:auto;height:150px}}
+.em-opl{position:relative;display:block;width:110px;height:104px}.em-opl i{position:absolute;left:calc(50% - 32px + var(--x));bottom:0;width:64px;aspect-ratio:.7;background:#f4efe4 center/cover;box-shadow:0 6px 14px rgba(0,0,0,.5);transform:rotate(var(--r));transform-origin:50% 100%}.em-opl.wt i{aspect-ratio:.4;width:44px;left:calc(50% - 22px + var(--x))}
+.em-oscr{display:flex;flex-direction:column;gap:2px;width:96px;height:106px;padding:8px 8px;background:#f6f2e8;color:#1a1a1a;font:7px/1.25 "Courier New",monospace;box-shadow:0 8px 16px rgba(0,0,0,.5);transform:rotate(-3deg);overflow:hidden;text-align:left}
+.em-oscr b{font-size:8px;text-decoration:underline}.em-oscr i{font-style:normal;font-weight:700;margin-top:3px}.em-oscr u{text-decoration:none}.em-oscr em{font-style:normal;font-weight:700;color:#c8323c;margin-top:3px}
+.em-osb{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:112px;padding:7px;background:#f6f2e8;box-shadow:0 8px 16px rgba(0,0,0,.5);transform:rotate(3deg)}.em-osb i{aspect-ratio:16/9;background:center/cover;border:1px solid #222}
+.em-titrew{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.em-tome.grand.f-manga{--w:120px}.em-tome.grand.f-bd{--w:150px}.em-tome.grand.f-comics{--w:126px}.em-tome.grand.f-webtoon{--w:96px}
+.em-tome .c.vide{display:flex;flex-direction:column;justify-content:space-between;padding:12% 8%;background:linear-gradient(160deg,#c8323c,#5d1419)}
+.em-tome .c.vide em{position:static;font-size:16px;overflow-wrap:anywhere}.em-tome .c.vide small{font:600 9px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;text-align:center;text-transform:uppercase}
+.em-petit.centre{text-align:center}
+/* ---- l'atelier du livre ---- */
+.em-atl{position:absolute;inset:0;z-index:62;display:none;flex-direction:column;background:radial-gradient(90% 60% at 50% 40%,#221d18,#0b0a09)}.em-atl.on{display:flex}
+.em-atop{display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px))}.em-atop b{flex:1;text-align:center;font:400 16px "Michroma",sans-serif}.em-atop .em-go{padding:0 22px}
+.em-ascene{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px}
+.em-alivre{display:flex;align-items:flex-end;gap:18px}.em-alivre.arrive{animation:emDrop .78s cubic-bezier(.3,.1,.3,1) both}.em-alivre.pop{animation:emPop .35s ease-out}
+@keyframes emPop{0%{transform:scale(.97);filter:brightness(1.2)}100%{transform:none}}
+.em-livap{position:relative;display:block;height:min(36vh,280px);aspect-ratio:var(--r)}
+.em-livap .cv{position:absolute;inset:0;background:#222 center/cover;box-shadow:inset 3px 0 0 rgba(255,255,255,.2),inset 7px 0 10px rgba(0,0,0,.35),0 24px 30px -10px rgba(0,0,0,.8);z-index:2}
+.em-livap .tr{position:absolute;top:2px;bottom:2px;right:calc(-1 * var(--ep));width:var(--ep);background:repeating-linear-gradient(0deg,var(--pap) 0 1px,color-mix(in srgb,var(--pap) 82%,#000) 1px 2px);transform:skewY(-8deg);transform-origin:left;z-index:1}
+.em-livap.rig .cv{border-radius:2px 4px 4px 2px;box-shadow:inset 5px 0 0 rgba(0,0,0,.35),inset 6px 0 0 rgba(255,255,255,.2),0 0 0 3px #2b2622,0 24px 30px -10px rgba(0,0,0,.8)}
+.em-livap.rig .tr{top:5px;bottom:5px}
+.em-livap.rab .cv::after{content:"";position:absolute;right:0;top:0;bottom:0;width:18%;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.05));border-left:1px solid rgba(255,255,255,.25)}
+.em-livap .jq{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(255,255,255,.18) 3%,transparent 7%),linear-gradient(115deg,rgba(255,255,255,.14),transparent 35%);pointer-events:none}
+.em-livap .sh{position:absolute;inset:0;pointer-events:none}
+.em-livap.fin-brillant .sh{background:linear-gradient(118deg,transparent 25%,rgba(255,255,255,.4) 40%,transparent 52%);animation:kiRefletE 5s ease-in-out infinite alternate;background-size:220% 100%}
+@keyframes kiRefletE{from{background-position:100% 0}to{background-position:0 0}}
+.em-livap.fin-mat .sh{background:rgba(255,255,255,.05);filter:none}.em-livap.fin-mat .cv{filter:saturate(.85) contrast(.95)}
+.em-livap.fin-soft .sh{background:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.08),transparent 60%)}.em-livap.fin-soft .cv{filter:saturate(.8) contrast(.9) brightness(.97)}
+.em-pages{position:relative;display:flex;height:min(26vh,200px);aspect-ratio:calc(var(--r) * 2);box-shadow:0 18px 26px -10px rgba(0,0,0,.8)}
+.em-pages i{flex:1;background:var(--pap) center/cover;position:relative}.em-pages .g{background-blend-mode:multiply;background-color:var(--pap)}
+.em-pages .d{background:var(--pap)}.em-pages .d::before{content:"";position:absolute;inset:0;background:var(--tr) center/cover;transform:scaleX(-1);opacity:var(--o);mix-blend-mode:multiply}
+.em-pages .d::after{content:"";position:absolute;left:0;top:0;bottom:0;width:18%;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent)}
+.em-pages u{position:absolute;left:10%;right:10%;bottom:10%;text-decoration:none;font:600 9px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(0,0,0,.5);text-align:center;text-transform:uppercase}
+.em-adit{margin:0;max-width:520px;text-align:center;font-size:13.5px;line-height:1.5;color:#f1ebe0}.em-adit span{color:rgba(241,235,224,.6)}
+.em-abas{background:rgba(8,8,8,.92);padding:10px 0 calc(6px + env(safe-area-inset-bottom,0px))}
+.em-astrip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:4px max(16px,env(safe-area-inset-left,0px)) 10px;min-height:112px;align-items:flex-end}
+.em-atc{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:76px;padding:6px 4px;background:none;border:0;color:rgba(241,235,224,.7);font:500 11.5px "Lexend",sans-serif;cursor:pointer;text-align:center}
+.em-atc .v{display:grid;place-items:end center;height:76px;min-width:60px;padding:4px;border-bottom:2px solid transparent}.em-atc.on{color:#fff}.em-atc.on .v{border-bottom-color:var(--acc)}
+.em-fmtv{display:block;background:#f4efe4;box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.em-papv{display:block;width:52px;height:64px;background:var(--pap);box-shadow:0 4px 8px rgba(0,0,0,.5);position:relative}.em-papv.grain::after{content:"";position:absolute;inset:0;opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}.em-papv.glace{background-image:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.9) 45%,transparent 60%)}
+.em-gv{display:block;width:54px;height:var(--e);background:repeating-linear-gradient(0deg,var(--pap) 0 1px,#bdb4a2 1px 2px);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.em-cvv{display:block;width:46px;height:64px;background:linear-gradient(160deg,#c8323c,#5d1419);box-shadow:0 4px 8px rgba(0,0,0,.5);position:relative}
+.em-cvv.rigide{box-shadow:0 0 0 3px #2b2622,0 4px 8px rgba(0,0,0,.5);border-radius:1px 3px 3px 1px}
+.em-cvv.rabats::after{content:"";position:absolute;right:-12px;top:0;bottom:0;width:12px;background:#8f1d24;transform:skewY(10deg);transform-origin:left}
+.em-cvv.jaq{background:linear-gradient(160deg,#444,#222)}.em-cvv.jaq::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:16px;background:#c8323c;opacity:.4}.em-cvv.jaq.on::after{opacity:1}
+.em-finv{display:block;width:46px;height:64px;background:#333 center/cover;box-shadow:0 4px 8px rgba(0,0,0,.5);position:relative}.em-finv.brillant::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,transparent 25%,rgba(255,255,255,.55) 42%,transparent 55%)}.em-finv.mat{filter:saturate(.8) contrast(.92)}.em-finv.soft{filter:saturate(.7) contrast(.85) brightness(.95)}
+.em-atabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 max(10px,env(safe-area-inset-left,0px))}
+.em-atabs button{flex:1 0 auto;min-height:44px;padding:0 10px;background:none;border:0;border-top:2px solid transparent;color:rgba(241,235,224,.55);font:600 13px "Lexend",sans-serif;cursor:pointer}.em-atabs button.on{color:#fff;border-top-color:var(--acc)}
+/* ---- l'accueil, comme le Manuscrit : sans cadres ---- */
+.em-tete{align-items:flex-end;margin-bottom:6px}.em-tete .em-sub{margin:6px 0 0;max-width:420px;font-size:13.5px;line-height:1.5;color:rgba(241,235,224,.6)}
+.em-sect{margin:22px 0 0;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(241,235,224,.5)}
+.em-notice{border:0!important;padding:20px 0 0!important;background:none!important}
+.em-nacts .em-go.creux{border:0;background:rgba(241,235,224,.08)}
+#p10 .em-b{border:0;background:rgba(241,235,224,.08)}
+#p10 .em-go.creux{border:0;background:rgba(241,235,224,.08)}
+#p10 .em-forme,#p10 .em-dep{border:0;background:rgba(255,255,255,.035)}#p10 .em-forme.on,#p10 .em-dep.on{box-shadow:inset 0 -3px 0 var(--acc);background:rgba(200,50,60,.08)}
+.em-tome.nouv .c{border:0;background:rgba(200,50,60,.1)}
+.em-etag::after{background:linear-gradient(180deg,#2a221a,#14100c);height:10px}
+/* le grain Nexus */
+#p10::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px}
+.em-large{display:block;width:100%;margin:4px 0 8px}
+.em-livap{height:min(36vh,40vw)}.em-pages{height:min(26vh,30vw)}.em-alivre{max-width:100%;gap:min(18px,4vw)}
+#p10 .em-chsel,#p10 .em-etat{border:0;background:rgba(241,235,224,.06)}#p10 .em-th.ajout{border:0;background:rgba(200,50,60,.08)}
+
+/* ---- l'accueil, comme celui des Carnets : sans étagère, sans cadre ---- */
+.em-hero{position:relative;overflow:hidden;padding:22px 20px;background:rgba(241,235,224,.035);margin-top:4px}
+.em-hero .kj{position:absolute;right:10px;top:-30px;font:600 150px/1 "Shippori Mincho",serif;color:#f1ebe0;opacity:.05;pointer-events:none}
+.em-k{margin:0;font:600 10.5px/1.4 "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+.em-hero h1{margin:6px 0;font:600 clamp(30px,5vw,44px)/1.05 "Cormorant Garamond",serif;color:#f1ebe0}
+.em-hero p:not(.em-k){margin:0;max-width:56ch;color:rgba(241,235,224,.65);font-size:14.5px;line-height:1.55}
+.em-pri{min-height:44px;padding:0 18px;background:var(--acc);border:0;color:#fff;font:600 14px "Lexend",sans-serif;cursor:pointer}
+.em-ghost{min-height:44px;padding:0 16px;background:rgba(241,235,224,.08);border:0;color:#f1ebe0;font:600 14px "Lexend",sans-serif;cursor:pointer}
+.em-res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:14px;padding:16px;background:linear-gradient(110deg,rgba(200,50,60,.14),rgba(241,235,224,.03) 60%);box-shadow:inset 3px 0 0 var(--acc);cursor:pointer}
+.em-res h2{margin:4px 0 6px;font:600 22px/1.15 "Cormorant Garamond",serif;color:#f1ebe0}
+.em-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.em-mt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font:500 11px/1.3 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:rgba(241,235,224,.55)}
+.em-mt .em-st{padding:2px 7px;border:0;background:rgba(241,235,224,.08);color:rgba(241,235,224,.75)}
+.em-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:14px;padding:8px 0;background:color-mix(in srgb,#0f0e0d 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.em-chip{height:38px;padding:0 12px;background:none;border:0;color:rgba(241,235,224,.6);font:600 13px "Lexend",sans-serif;box-shadow:inset 0 -2px 0 transparent;cursor:pointer}
+.em-chip.on{color:#f1ebe0;background:rgba(200,50,60,.14);box-shadow:inset 0 -2px 0 var(--acc)}
+.em-vw{display:inline-flex;margin-left:auto;background:rgba(241,235,224,.06)}
+.em-vw button{height:38px;padding:0 12px;background:none;border:0;color:rgba(241,235,224,.6);font:600 12.5px "Lexend",sans-serif;cursor:pointer}.em-vw button.on{background:#f1ebe0;color:#0f0e0d}
+.em-nb{min-height:38px}
+@media (max-width:560px){.em-nb{order:-1;width:100%;margin-bottom:6px}.em-vw{margin-left:auto}}
+.em-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px;padding-top:12px}
+@media (max-width:520px){.em-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}}
+.em-it{display:flex;flex-direction:column;gap:8px;text-align:left;background:none;border:0;padding:0;color:#f1ebe0;cursor:pointer;min-width:0}
+.em-it>b{font:600 15px/1.25 "Lexend",sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.em-cvw{display:grid;place-items:end center;aspect-ratio:3/4;padding:10px 8px 6px;background:radial-gradient(80% 60% at 50% 85%,rgba(241,235,224,.08),transparent 70%)}
+.em-cv{position:relative;display:block;height:100%;max-width:100%;aspect-ratio:var(--r);background:var(--c,#1d1b19) center/cover;border-radius:2px 4px 4px 2px;box-shadow:inset 4px 0 0 rgba(255,255,255,.18),inset 9px 0 12px rgba(0,0,0,.28),4px 0 0 #ece5d6,5px 1px 0 #cfc6b4,0 14px 18px -8px rgba(0,0,0,.8);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.em-cv.f-webtoon{border-radius:12px;box-shadow:0 0 0 4px #0c0c0e,0 0 0 5px #444,0 14px 18px -8px rgba(0,0,0,.8);background-position:top}
+.em-cv.rigide{box-shadow:inset 5px 0 0 rgba(0,0,0,.35),0 0 0 2px #2b2622,5px 0 0 #ece5d6,0 14px 18px -8px rgba(0,0,0,.8)}
+.em-cv>b{position:absolute;inset:12% 10% auto;font:400 18px/1 "Anton",sans-serif;color:#f1ebe0;text-transform:uppercase}
+.em-it:hover .em-cv,.em-it:focus-visible .em-cv{transform:translateY(-6px) rotate(-1deg)}
+.em-cv.s{height:120px}.em-cv.xs{height:62px}.em-cv.m{height:200px;margin:0 auto}
+.em-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:3/4;background:rgba(200,50,60,.08);border:0;color:#f1ebe0;cursor:pointer;font:600 14px "Lexend",sans-serif}
+.em-new b{font:300 40px/1 "Lexend",sans-serif;color:var(--acc)}.em-new small{color:rgba(241,235,224,.55);font-weight:400}
+.em-grid.list{grid-template-columns:1fr;gap:2px}
+.em-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 8px;background:rgba(241,235,224,.03);cursor:pointer}
+.em-row .t{min-width:0;display:flex;flex-direction:column;gap:4px}.em-row .t b{font:600 15px/1.25 "Lexend",sans-serif;color:#f1ebe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-row .em-act{margin:0}.em-row .em-ghost{min-height:38px;padding:0 12px;font-size:13px}
+@media (max-width:520px){.em-row{grid-template-columns:auto minmax(0,1fr)}.em-row .em-act{grid-column:1/-1}}
+.em-hint{margin:16px 0 0;color:rgba(241,235,224,.5);font-size:13px}
+.em-sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);animation:emFond .25s both}
+.em-sh{display:grid;grid-template-columns:1fr;gap:16px;width:min(620px,100%);max-height:88vh;overflow:auto;padding:22px max(18px,env(safe-area-inset-left,0px)) calc(22px + env(safe-area-inset-bottom,0px));background:#151413;animation:emMonteF .35s cubic-bezier(.2,.8,.2,1) both}
+@media (min-width:640px){.em-sh{grid-template-columns:auto 1fr;align-items:start}}
+.em-sh h3{margin:6px 0 2px;font:600 30px/1.05 "Cormorant Garamond",serif;color:#f1ebe0}
+.em-sh .em-aut{margin:0 0 8px;font:italic 500 18px "Cormorant Garamond",serif;color:var(--acc)}
+.em-sh .em-ab{margin:10px 0 0;font-size:14px;line-height:1.55;color:rgba(241,235,224,.65)}
+.em-fa{display:flex;flex-direction:column;gap:6px;margin-top:16px}.em-fa>*{width:100%}
+@keyframes emFond{from{opacity:0}}@keyframes emMonteF{from{transform:translateY(40px);opacity:0}}
+/* les couvertures : des objets, pas des carnets */
+.em-cv{background:none!important;box-shadow:none!important;border-radius:0!important;perspective:900px;overflow:visible}
+.em-cv .bk{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(24deg) translateX(7%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.em-it:hover .em-cv .bk,.em-it:focus-visible .em-cv .bk{transform:rotateY(10deg) translateX(3%)}
+.em-cv .fc{position:absolute;inset:0;display:block;background:var(--c,#1d1b19) center/cover;transform:translateZ(0);box-shadow:0 18px 22px -10px rgba(0,0,0,.85)}
+.em-cv .fc .lus{position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,.16) 0,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 70%,rgba(255,255,255,.08) 100%);pointer-events:none}
+.em-cv .fc>b{position:absolute;inset:12% 10% auto;font:400 clamp(14px,2.6vw,22px)/1 "Anton",sans-serif;color:#f1ebe0;text-transform:uppercase}
+.em-cv .dos{position:absolute;left:0;top:0;bottom:0;width:var(--ep,15%);transform-origin:left center;transform:rotateY(90deg);background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 70%,#000),var(--dc) 40%,color-mix(in srgb,var(--dc) 80%,#000));display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6% 0 5%;box-sizing:border-box;overflow:hidden;color:#fff}
+.em-cv .dos b{writing-mode:vertical-rl;font:400 clamp(8px,1.6vw,12px)/1 "Anton",sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;max-height:62%}
+.em-cv .dos i{font:600 clamp(8px,1.5vw,11px) "JetBrains Mono",monospace;font-style:normal}
+.em-cv .dos u{text-decoration:none;font:600 clamp(7px,1.3vw,10px) "Shippori Mincho",serif;opacity:.8}
+/* la tranche du haut, pour l'épaisseur */
+.em-cv .tr{position:absolute;left:0;right:0;top:0;height:var(--ep,15%);transform-origin:top center;transform:rotateX(-90deg);background:repeating-linear-gradient(90deg,#efe9dc 0 1px,#d8d0bf 1px 2px)}
+.em-cv.f-manga{--ep:13%}
+.em-cv.f-manga .fc .vol{position:absolute;left:6%;top:5%;min-width:15%;padding:2% 3%;background:#fff;color:#111;font:400 clamp(11px,2.4vw,18px)/1 "Anton",sans-serif;font-style:normal;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.em-cv.f-manga .fc .edi{position:absolute;left:0;right:0;bottom:0;padding:3% 6%;background:color-mix(in srgb,var(--dc) 88%,#000);color:#fff;font:600 clamp(6px,1.3vw,9px) "JetBrains Mono",monospace;font-style:normal;letter-spacing:.16em;text-align:right}
+.em-cv.f-bd{--ep:6%}
+.em-cv.f-bd .dos{background:linear-gradient(90deg,#1a1410,color-mix(in srgb,var(--dc) 60%,#000) 30%,#1a1410)}
+.em-cv.f-bd .dos b{font-size:clamp(7px,1.2vw,10px)}
+.em-cv.f-bd .fc{box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 18px 22px -10px rgba(0,0,0,.85)}
+.em-cv.f-bd .fc .edi{position:absolute;left:6%;top:4%;font:700 clamp(6px,1.2vw,9px) "JetBrains Mono",monospace;font-style:normal;letter-spacing:.18em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.em-cv.f-webtoon .fc{border-radius:12px;box-shadow:0 0 0 4px #0c0c0e,0 0 0 5px #444,0 14px 18px -8px rgba(0,0,0,.8);background-position:top}
+.em-cv.xs .dos b,.em-cv.xs .dos u,.em-cv.xs .fc .edi{display:none}.em-cv.xs .fc .vol{font-size:9px}
+/* ---- la création, comme le Manuscrit : peu de mots, l'objet en grand, des gestes doux ---- */
+.em-corps:has(.em-w0),.em-corps:has(.em-wl),.em-corps:has(.em-w2){display:flex;flex-direction:column}
+.em-w0,.em-w2{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px max(16px,env(safe-area-inset-left,0px)) 20px}
+.em-w0 .em-q,.em-w2 .em-q{text-align:center;margin-bottom:22px;animation:emMonteF .5s both}
+.em-wf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:720px;margin:0 auto;width:100%}
+.em-wfc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 6px 14px;background:none;border:0;color:#f1ebe0;cursor:pointer;animation:emMonteF .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.em-wfc .o{height:clamp(130px,30vw,230px);display:grid;place-items:end center;margin-bottom:8px}
+.em-wfc b{font:600 clamp(14px,3.6vw,18px) "Lexend",sans-serif}.em-wfc small{font-size:12px;color:rgba(241,235,224,.55);text-align:center}
+.em-wfc:hover .em-cv .bk{transform:rotateY(8deg) translateY(-6px)}
+.em-wfc.on b{color:var(--acc)}
+.em-cv.w0{height:100%}
+.em-cv.xl{height:min(30vh,250px)}
+.em-cv.ch{height:var(--hh,64px)}
+.em-cv.ch .dos b,.em-cv.ch .dos u,.em-cv.ch .fc .edi{display:none}.em-cv.ch .fc .vol{font-size:9px}
+.em-wl{flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;overflow-y:auto;padding:4px 0 10px}
+.em-wst{position:relative;width:100%;display:grid;place-items:center;padding:18px 0 14px;background:radial-gradient(60% 70% at 50% 60%,rgba(200,50,60,.16),transparent 70%)}
+.em-wst.arrive{animation:emArrive .7s cubic-bezier(.2,.8,.2,1) both}
+.em-wbk{display:block;perspective:1100px}
+.em-wbk .em-cv .bk{animation:emTourne 7s ease-in-out infinite alternate}
+.em-wbk.pop .em-cv .bk{animation:emPop .5s cubic-bezier(.2,.8,.2,1),emTourne 7s ease-in-out .5s infinite alternate}
+@keyframes emTourne{from{transform:rotateY(30deg) translateX(7%)}to{transform:rotateY(12deg) translateX(3%)}}
+@keyframes emPop{0%{transform:rotateY(22deg) scale(.94)}60%{transform:rotateY(22deg) scale(1.04)}100%{transform:rotateY(22deg) scale(1)}}
+@keyframes emArrive{from{opacity:0;transform:translateY(26px) scale(.96)}}
+.em-wpg{display:block;height:min(30vh,250px);animation:emArrive .45s both}.em-wpg .em-pages{height:100%}
+.em-wseg{display:flex;gap:2px;margin:2px 0 8px;background:rgba(241,235,224,.06)}
+.em-wseg button{min-height:36px;padding:0 16px;background:none;border:0;color:rgba(241,235,224,.6);font:600 12.5px "Lexend",sans-serif;cursor:pointer}.em-wseg button.on{background:#f1ebe0;color:#0f0e0d}
+.em-wti{width:min(560px,calc(100% - 32px));margin:6px 0 0;padding:6px 0;background:none;border:0;box-shadow:inset 0 -1px 0 rgba(241,235,224,.18);color:#f1ebe0;font:600 clamp(22px,6vw,30px)/1.15 "Cormorant Garamond",serif;text-align:center;outline:none}
+.em-wti:focus{box-shadow:inset 0 -2px 0 var(--acc)}
+.em-wau{width:min(360px,calc(100% - 32px));margin:4px 0 0;padding:6px 0;background:none;border:0;color:rgba(241,235,224,.75);font:italic 500 16px "Cormorant Garamond",serif;text-align:center;outline:none}
+.em-wdit{margin:10px 16px 6px;text-align:center;font:500 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,235,224,.55)}.em-wdit b{color:var(--acc);font-weight:600}
+.em-wtabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;width:100%;justify-content:center;padding:0 10px}
+.em-wtabs button{flex:0 0 auto;min-height:40px;padding:0 12px;background:none;border:0;box-shadow:inset 0 -2px 0 transparent;color:rgba(241,235,224,.55);font:600 13px "Lexend",sans-serif;cursor:pointer;transition:color .2s,box-shadow .2s}
+.em-wtabs button.on{color:#fff;box-shadow:inset 0 -2px 0 var(--acc)}
+.em-wl .em-astrip{width:100%;justify-content:safe center;padding-top:10px;animation:emArrive .4s both}
+.em-wl .em-atc{animation:emArrive .45s cubic-bezier(.2,.8,.2,1) both}
+.em-wl .em-atc:nth-child(2){animation-delay:40ms}.em-wl .em-atc:nth-child(3){animation-delay:80ms}.em-wl .em-atc:nth-child(4){animation-delay:120ms}.em-wl .em-atc:nth-child(5){animation-delay:160ms}
+.em-cvimg{display:grid;place-items:center;width:46px;height:62px;background:rgba(241,235,224,.07) center/cover;color:var(--acc);font-size:20px;font-style:normal}
+.em-w2 .em-dep{animation:emMonteF .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d);background:none!important}
+.em-w2 .em-dep.on{background:rgba(200,50,60,.12)!important;box-shadow:inset 0 -2px 0 var(--acc)}
+.em-wvide{align-self:center;margin-top:18px;padding:10px 14px;background:none;border:0;color:rgba(241,235,224,.6);font:600 13px "Lexend",sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.em-go[disabled]{opacity:.35}
+@media (max-width:560px){.em-wf{gap:4px}.em-wfc{padding:10px 2px}}
+.em-wl>*{flex-shrink:0}
+.em-wst{padding:12px 0 10px}
+.em-alivre{display:flex;align-items:flex-end;justify-content:center;gap:28px;flex-wrap:wrap}.em-alivre .em-wpg{height:min(22vh,190px)}
+@media (max-width:560px){.em-alivre .em-wpg{display:none}}
+/* ---- les livres, v3 : sens de reliure réel, jaquette, ouverture ---- */
+.em-cv .bk{--ry:24deg;--tx:7%;transform:rotateY(var(--ry)) translateX(var(--tx))}
+.em-cv.droite .bk{--ry:-24deg;--tx:-7%}
+.em-it:hover .em-cv .bk,.em-it:focus-visible .em-cv .bk,.em-wfc:hover .em-cv .bk{transform:rotateY(calc(var(--ry) * .45)) translateX(calc(var(--tx) * .5))}
+@keyframes emTourne{from{transform:rotateY(calc(var(--ry) * 1.25)) translateX(var(--tx))}to{transform:rotateY(calc(var(--ry) * .5)) translateX(calc(var(--tx) * .5))}}
+@keyframes emPop{0%{transform:rotateY(var(--ry)) scale(.94)}60%{transform:rotateY(var(--ry)) scale(1.04)}100%{transform:rotateY(var(--ry)) scale(1)}}
+.em-cv .cov{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:left center;transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+.em-cv.droite .cov{transform-origin:right center}
+.em-cv .cov .fc{backface-visibility:hidden;-webkit-backface-visibility:hidden;background-position:center top}
+.em-cv .inv{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 40%,var(--pap)),var(--pap) 30%)}
+.em-cv .pg{position:absolute;inset:1.5% 0;transform:translateZ(-1px);background:var(--pap);display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.em-cv .pg i{position:absolute;inset:7% 8% 12%;background:center/contain no-repeat;filter:grayscale(.2)}
+.em-cv .pg u{position:absolute;left:0;right:0;bottom:3%;text-align:center;text-decoration:none;font:600 clamp(7px,1.2vw,9px) "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.45)}
+.em-cv.droite .dos{left:auto;right:0;transform-origin:right center;transform:rotateY(-90deg)}
+.em-cv .dos .mq{font:700 clamp(6px,1.1vw,8px) "Michroma",sans-serif;font-style:normal;padding:2px 3px;background:#fff;color:#111}
+.em-cv.f-manga .dos{justify-content:flex-start;gap:6%}
+.em-cv.f-manga .dos i{margin-top:auto;min-width:70%;padding:2px 0;background:#fff;color:#111;text-align:center}
+.em-cv .fc .jaq{position:absolute;inset:0;background:linear-gradient(90deg,transparent 93%,rgba(0,0,0,.25) 96%,rgba(255,255,255,.18) 98%,transparent),linear-gradient(118deg,rgba(255,255,255,.12),transparent 30%);pointer-events:none}
+.em-cv.droite .fc .jaq{background:linear-gradient(270deg,transparent 93%,rgba(0,0,0,.25) 96%,rgba(255,255,255,.18) 98%,transparent),linear-gradient(242deg,rgba(255,255,255,.12),transparent 30%)}
+.em-cv.f-manga .fc .vol{left:auto;right:auto;left:6%}
+.em-cv.droite .fc .vol{left:auto;right:6%}
+.em-cv .fc .edi{position:absolute;left:0;right:0;bottom:0;padding:3% 6%;background:color-mix(in srgb,var(--dc) 88%,#000);color:#fff;font:600 clamp(6px,1.3vw,9px) "JetBrains Mono",monospace;font-style:normal;letter-spacing:.16em;text-align:center}
+.em-cv.f-bd .fc .edi{top:auto;background:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+/* le livre s'ouvre : la couverture pivote sur sa reliure, le papier apparaît */
+.em-cv.ouvert .cov{transform:rotateY(-165deg)}
+.em-cv.droite.ouvert .cov{transform:rotateY(165deg)}
+.em-wbk .em-cv.ouvert .bk{animation:none;transform:rotateY(calc(var(--ry) * -.25)) translateX(50%) rotateX(8deg);transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+.em-wbk .em-cv.droite.ouvert .bk{transform:rotateY(calc(var(--ry) * -.25)) translateX(-50%) rotateX(8deg)}
+.em-wbk .em-cv .bk{transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+/* le premier choix : des objets en grand, un par ligne sur téléphone */
+@media (max-width:640px){
+  .em-wf{grid-template-columns:1fr;gap:4px}
+  .em-wfc{display:grid;grid-template-columns:46% 1fr;grid-template-rows:auto auto;align-items:center;column-gap:16px;padding:12px 10px;text-align:left}
+  .em-wfc .o{grid-row:1/3;height:clamp(128px,19vh,170px);margin:0;place-items:center;padding:0 8%}
+  .em-wfc b{align-self:end;font-size:22px}.em-wfc small{align-self:start;text-align:left;font-size:13.5px}
+  .em-w0{justify-content:flex-start}.em-w0 .em-q{margin:10px 0 8px}
+}
+/* ---- les livres, v4 : vus de face comme sur une table. L'épaisseur des pages, la reliure, une ombre ; ils s'ouvrent à plat ---- */
+.em-cv.bo{position:relative;display:block;aspect-ratio:var(--r);perspective:none;overflow:visible;background:none!important;box-shadow:none!important}
+.em-cv.bo .bo-ferme{position:absolute;inset:0;display:block;animation:boFlotte 6s ease-in-out infinite alternate}
+.em-cv.bo .bo-fc{position:absolute;inset:0;display:block;background:var(--c,#222) center top/cover;border-radius:1px 3px 3px 1px}
+/* l'épaisseur : les pages dépassent sous la couverture, du côté opposé à la reliure */
+.em-cv.bo.gauche .bo-fc{box-shadow:2px 2px 0 #f3efe6,3px 3px 0 #d6cfc0,4px 4px 0 #efeadf,5px 5px 0 #cbc3b2,6px 6px 0 #e9e3d6,0 22px 26px -12px rgba(0,0,0,.75)}
+.em-cv.bo.droite .bo-fc{border-radius:3px 1px 1px 3px;box-shadow:-2px 2px 0 #f3efe6,-3px 3px 0 #d6cfc0,-4px 4px 0 #efeadf,-5px 5px 0 #cbc3b2,0 22px 26px -12px rgba(0,0,0,.75)}
+/* la reliure : la rainure d'un cartonné, le pli d'une couverture souple */
+.em-cv.bo.rigide .bo-fc::before{content:"";position:absolute;top:0;bottom:0;left:5.5%;width:1.6%;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.22));pointer-events:none}
+.em-cv.bo.rigide .bo-fc::after{content:"";position:absolute;top:0;bottom:0;left:0;width:5.5%;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.08));pointer-events:none}
+.em-cv.bo.souple .bo-fc::after{content:"";position:absolute;top:0;bottom:0;left:0;width:3%;background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.12) 60%,transparent);pointer-events:none}
+.em-cv.bo.droite.souple .bo-fc::after{left:auto;right:0;background:linear-gradient(270deg,rgba(0,0,0,.3),rgba(255,255,255,.12) 60%,transparent)}
+.em-cv.bo .bo-lus{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 32%,transparent 70%,rgba(255,255,255,.05));pointer-events:none}
+.em-cv.bo .bo-jq{position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.22),transparent 26%);pointer-events:none}
+/* sans image : une couverture typographique, comme celles des éditeurs */
+.bo-fc.typo{display:flex!important;flex-direction:column;padding:10% 9%;box-sizing:border-box;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000))!important;color:#fff;overflow:hidden}
+.bo-fc.typo b{margin-top:14%;font:400 clamp(12px,3.4vw,30px)/.95 "Anton",sans-serif;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+.bo-fc.typo small{margin-top:auto;font:600 clamp(6px,1.4vw,11px) "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.bo-fc.typo .bo-vol{position:absolute;right:9%;bottom:7%;font:400 clamp(16px,5vw,44px)/1 "Anton",sans-serif;font-style:normal}
+.bo-fc.typo .bo-mq{position:absolute;left:9%;top:5%;font:700 clamp(6px,1.2vw,9px) "Michroma",sans-serif;font-style:normal;padding:2px 4px;background:#fff;color:#111}
+.em-cv.bo.droite .bo-fc.typo small{margin-right:24%}
+@keyframes boFlotte{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.em-it:hover .em-cv.bo .bo-ferme,.em-wfc:hover .em-cv.bo .bo-ferme{transform:translateY(-8px);animation:none;transition:transform .3s}
+.em-cv.bo.s .bo-ferme,.em-cv.bo.xs .bo-ferme,.em-cv.bo.ch .bo-ferme{animation:none}
+/* en grand : la double page */
+.em-cv.bo.xl{aspect-ratio:calc(var(--r) * 2);height:min(30vh,250px);max-width:calc(100vw - 32px)}
+.em-cv.bo.xl .bo-sp{position:absolute;inset:0;display:block;transform-style:preserve-3d;perspective:1800px;transition:transform 1s cubic-bezier(.3,.7,.2,1);transform:translateX(-25%)}
+.em-cv.bo.xl.droite .bo-sp{transform:translateX(25%)}
+.em-cv.bo.xl.ouvert .bo-sp{transform:none}
+.bo-pg{position:absolute;top:0;bottom:0;width:50%;display:block;background:var(--pap);transition:opacity .5s .35s}
+.bo-pg.a{left:0;background:linear-gradient(270deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 7%,transparent 14%),var(--pap);box-shadow:-2px 2px 0 #e9e3d6,-3px 3px 0 #cbc3b2,-4px 4px 0 #e9e3d6,0 22px 26px -12px rgba(0,0,0,.7)}
+.bo-pg.b{left:50%;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 7%,transparent 14%),var(--pap);box-shadow:2px 2px 0 #e9e3d6,3px 3px 0 #cbc3b2,4px 4px 0 #e9e3d6,0 22px 26px -12px rgba(0,0,0,.7)}
+.bo-pg i{position:absolute;inset:7% 9% 8%;background:center/contain no-repeat;mix-blend-mode:multiply}
+.em-cv.bo.xl.gauche .bo-pg.a,.em-cv.bo.xl.droite .bo-pg.b{opacity:0}
+.em-cv.bo.xl.ouvert .bo-pg.a,.em-cv.bo.xl.ouvert .bo-pg.b{opacity:1}
+/* la couverture : posée sur la page de droite (BD) ou de gauche (manga), elle tourne sur la reliure */
+.bo-cv{position:absolute;top:0;bottom:0;width:50%;display:block;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+.em-cv.bo.gauche .bo-cv{left:50%;transform-origin:left center}
+.em-cv.bo.droite .bo-cv{left:0;transform-origin:right center}
+.bo-cv .bo-fc{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bo-in{position:absolute;inset:0;display:block;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:color-mix(in srgb,var(--dc) 30%,var(--pap))}
+.em-cv.bo.gauche.ouvert .bo-cv{transform:rotateY(-180deg)}
+.em-cv.bo.droite.ouvert .bo-cv{transform:rotateY(180deg)}
+/* une fois ouverte, la couverture disparaît derrière la page : on voit une vraie double page */
+.em-cv.bo.ouvert .bo-cv{visibility:hidden;transition:transform 1s cubic-bezier(.3,.7,.2,1),visibility 0s 1s}
+.em-wbk .em-cv.bo .bo-sp{animation:none}
+.em-wpaplab{display:block;margin-top:8px;text-align:center;font:600 10px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(241,235,224,.5);text-transform:uppercase}
+.bo-cv{transition:transform 1s cubic-bezier(.3,.7,.2,1),visibility 0s}
+.em-wbk.pop{animation:boPop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes boPop{40%{transform:scale(1.035)}}
+.bo-in{background:linear-gradient(270deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 7%,transparent 14%),var(--pap)!important}
+.em-cv.bo.droite .bo-in{background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 7%,transparent 14%),var(--pap)!important}
+.bo-in i{position:absolute;inset:7% 9% 8%;background:center/contain no-repeat;mix-blend-mode:multiply}
+/* ---- lisibilité : onglets entiers, taille réelle, finitions visibles ---- */
+.em-wtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;width:100%;max-width:560px;padding:0 6px;box-sizing:border-box}
+.em-wtabs button{min-width:0;padding:0 1px;font-size:11.5px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-wseg{margin-top:18px!important}
+.em-wst{min-height:calc(min(28vh,240px) + 18px);align-content:end;padding:6px 0 4px!important}
+.em-cv.bo.xl{height:calc(min(28vh,240px) * var(--hs,1))}
+.em-astrip.coul{min-height:0;padding-top:0}.em-astrip.coul .em-atc{min-width:40px}.em-astrip.coul .em-atc .v{height:34px;min-width:34px}
+.em-sw{display:block;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.em-wdit{text-transform:none!important;letter-spacing:.02em!important;font:400 12.5px/1.5 "Lexend",sans-serif!important;max-width:520px;color:rgba(241,235,224,.6)!important}
+.em-wdit b{font-weight:600;color:#f1ebe0!important}
+.em-cv.bo.fin-brillant .bo-lus{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.32) 42%,transparent 54%) 0 0/250% 100%,linear-gradient(115deg,rgba(255,255,255,.14),transparent 32%);animation:boReflet 4.5s ease-in-out infinite alternate}
+@keyframes boReflet{from{background-position:100% 0,0 0}to{background-position:-60% 0,0 0}}
+.em-cv.bo.fin-mat .bo-lus{background:rgba(255,255,255,.03)}.em-cv.bo.fin-mat .bo-fc{filter:saturate(.9) contrast(.96)}
+.em-cv.bo.fin-soft .bo-lus{background:rgba(255,255,255,.06);backdrop-filter:blur(.3px)}.em-cv.bo.fin-soft .bo-fc{filter:saturate(.82) brightness(.97)}
+.em-cv.bo.rabats .bo-fc::before{content:"";position:absolute;top:0;bottom:0;right:0;width:2px;background:rgba(0,0,0,.25);box-shadow:-1px 0 0 rgba(255,255,255,.2)}
+.em-cv.bo.droite.rabats .bo-fc::before{right:auto;left:0}
+/* ---- les modèles de couverture : tout en unités du livre (cqw), donc nets en vignette comme en grand ---- */
+.bo-fc.tp{container-type:size;overflow:hidden;background:#fff}
+.tp .art{position:absolute;background:var(--a) center top/cover no-repeat}
+.tp .art.vide{background:repeating-conic-gradient(from 0deg at 50% 60%,color-mix(in srgb,var(--a) 30%,#141414) 0 4deg,color-mix(in srgb,var(--a) 55%,#141414) 4deg 9deg)}
+.tp .art.vide::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(0,0,0,.22) 1px,transparent 1.6px) 0 0/6px 6px;mix-blend-mode:multiply}
+.tp .mq{position:absolute;left:6cqw;top:4cqw;z-index:3;font:700 4.4cqw/1 "Michroma",sans-serif;font-style:normal;padding:1.2cqw 1.6cqw;background:#111;color:#fff}
+.tp .lg{position:absolute;z-index:3;text-transform:uppercase;overflow-wrap:anywhere;line-height:.9}
+.tp .no{position:absolute;z-index:3;font-style:normal;line-height:1}
+.tp .au{position:absolute;z-index:3;font:700 3.6cqw/1.2 "Oswald",sans-serif;letter-spacing:.08em}
+.tp .au span{display:block;font-size:2.4cqw;letter-spacing:.14em;opacity:.8}
+/* Shōnen : fond blanc, l'image dans une fenêtre, un gros logo en bas, le numéro dans un rond */
+.tp-shonen{background:#fbfaf6!important}
+.tp-shonen .art{inset:9cqw 7cqw 34cqh;box-shadow:0 0 0 1.2cqw #fff,0 0 0 2cqw var(--a)}
+.tp-shonen .lg{left:5cqw;right:5cqw;bottom:15cqh;font:400 15cqw/.88 "Anton",sans-serif;color:var(--a);transform:rotate(-4deg);text-shadow:.8cqw .8cqw 0 #111,-.4cqw -.4cqw 0 #fff;letter-spacing:.01em}
+.tp-shonen .no{right:5cqw;bottom:3.5cqh;width:15cqw;height:15cqw;display:grid;place-items:center;border-radius:50%;background:var(--a);color:#fff;font:400 9cqw "Anton",sans-serif}
+.tp-shonen .au{left:6cqw;bottom:4cqh;color:#111}
+/* Pleine page : l'image à fond perdu, le titre en haut, le numéro énorme en bas */
+.tp-pleine .art{inset:0}
+.tp-pleine .lg{left:5cqw;right:5cqw;top:14cqw;font:400 14cqw/.9 "Permanent Marker",sans-serif;color:var(--a);text-shadow:.6cqw .6cqw 0 #111,-.3cqw -.3cqw 0 #111,.3cqw -.3cqw 0 #111}
+.tp-pleine .no{left:5cqw;bottom:9cqh;font:400 18cqw "Anton",sans-serif;color:#fff;text-shadow:0 .6cqw 2cqw rgba(0,0,0,.6)}
+.tp-pleine .au{left:5cqw;bottom:4cqh;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.tp-pleine .mq{background:var(--a);color:#111}
+/* Seinen : noir, l'image sombre, le titre à la verticale, un trait rouge */
+.tp-seinen{background:#0c0c0d!important}
+.tp-seinen .art{inset:0 0 0 0;filter:grayscale(.5) brightness(.7) contrast(1.1)}
+.tp-seinen::after{content:"";position:absolute;right:20cqw;top:0;bottom:0;width:1.4cqw;background:var(--a);z-index:2}
+.tp-seinen .lg{right:5cqw;top:8cqw;bottom:20cqh;writing-mode:vertical-rl;font:600 11cqw/1 "Shippori Mincho",serif;color:#fff;letter-spacing:.08em;text-transform:none}
+.tp-seinen .no{left:6cqw;bottom:6cqh;font:400 12cqw "Anton",sans-serif;color:var(--a)}
+.tp-seinen .au{left:6cqw;bottom:2.5cqh;color:#ddd;font-size:3cqw}
+.tp-seinen .mq{background:#fff;color:#111}
+/* Shōjo : pastel, l'image dans une arche, un titre en italique */
+.tp-shojo{background:color-mix(in srgb,var(--a) 22%,#fff)!important}
+.tp-shojo::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 2px) 0 0/9cqw 9cqw;opacity:.7}
+.tp-shojo .art{left:12cqw;right:12cqw;top:10cqw;bottom:32cqh;border-radius:40cqw 40cqw 2cqw 2cqw;box-shadow:0 0 0 1.5cqw #fff}
+.tp-shojo .lg{left:6cqw;right:6cqw;bottom:12cqh;text-align:center;font:italic 600 12cqw/.95 "Cormorant Garamond",serif;color:var(--a);text-transform:none;text-shadow:0 0 2cqw #fff}
+.tp-shojo .no{left:50%;transform:translateX(-50%);bottom:4cqh;font:600 6cqw "Cormorant Garamond",serif;color:#fff;background:var(--a);border-radius:50%;width:10cqw;height:10cqw;display:grid;place-items:center}
+.tp-shojo .au{right:6cqw;top:4cqw;color:var(--a)}
+.tp-shojo .mq{background:var(--a)}
+/* Collector : blanc, de grandes bandes diagonales, le titre à la verticale, le numéro sur deux chiffres */
+.tp-collector{background:repeating-linear-gradient(-55deg,#fbfbf8 0 9cqw,color-mix(in srgb,var(--a) 30%,#fff) 9cqw 13cqw)!important}
+.tp-collector .art{left:22cqw;right:0;top:6cqw;bottom:20cqh;-webkit-mask:linear-gradient(90deg,transparent,#000 12%);mask:linear-gradient(90deg,transparent,#000 12%)}
+.tp-collector .lg{left:4cqw;top:10cqw;bottom:22cqh;writing-mode:vertical-rl;transform:rotate(180deg);font:400 11cqw/1 "Oswald",sans-serif;color:#151515;letter-spacing:.04em}
+.tp-collector .no{right:6cqw;bottom:4cqh;font:400 20cqw "Oswald",sans-serif;color:transparent;-webkit-text-stroke:.6cqw #151515}
+.tp-collector .au{left:22cqw;bottom:5cqh;color:#151515}
+/* Épuré : une couleur, une petite image carrée, le titre espacé */
+.tp-minimal{background:var(--a)!important}
+.tp-minimal .art{left:24cqw;right:24cqw;top:30cqh;aspect-ratio:1;bottom:auto}
+.tp-minimal .lg{left:6cqw;right:6cqw;top:14cqh;text-align:center;font:400 6.4cqw/1.2 "Michroma",sans-serif;color:#fff;letter-spacing:.3em}
+.tp-minimal .no{left:0;right:0;bottom:12cqh;text-align:center;font:400 6cqw "Michroma",sans-serif;color:#fff}
+.tp-minimal .au{left:0;right:0;bottom:5cqh;text-align:center;color:rgba(255,255,255,.8)}
+.tp-minimal .mq{background:#fff;color:#111}
+/* BD franco-belge : l'auteur puis le titre en haut, l'image en dessous, la marque en bas */
+.tp-franco .art{inset:0}
+.tp-franco::before{content:"";position:absolute;left:0;right:0;top:0;height:34cqh;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);z-index:1}
+.tp-franco .au{left:0;right:0;top:5cqw;text-align:center;color:#fff;font-size:3.4cqw}
+.tp-franco .lg{left:5cqw;right:5cqw;top:10cqw;text-align:center;font:400 13cqw/.9 "Anton",sans-serif;color:var(--a);text-shadow:.5cqw .5cqw 0 #111}
+.tp-franco .no{left:5cqw;bottom:4cqh;font:400 5cqw "Oswald",sans-serif;color:#fff;background:#111;padding:.6cqw 2cqw}
+.tp-franco .mq{left:auto;right:5cqw;top:auto;bottom:4cqh}
+/* Comics : la marque en haut à gauche, un énorme logo, l'image à fond perdu */
+.tp-comics .art{inset:0}
+.tp-comics .mq{background:var(--a);color:#fff;font-size:5cqw}
+.tp-comics .lg{left:4cqw;right:4cqw;top:14cqw;font:400 16cqw/.85 "Bebas Neue","Anton",sans-serif;color:#fff;text-shadow:.8cqw .8cqw 0 var(--a),1.4cqw 1.4cqw 0 #111}
+.tp-comics .no{left:22cqw;top:4.4cqw;font:700 4cqw "JetBrains Mono",monospace;color:#fff;background:#111;padding:.6cqw 1.2cqw}
+.tp-comics .au{left:4cqw;bottom:3cqh;color:#fff;text-shadow:0 1px 3px #000}
+/* Roman graphique : crème, l'image encadrée au centre, un titre à empattements */
+.tp-graphique{background:#efe9dc!important}
+.tp-graphique .art{left:10cqw;right:10cqw;top:10cqw;bottom:30cqh}
+.tp-graphique .lg{left:6cqw;right:6cqw;bottom:13cqh;text-align:center;font:600 10cqw/.95 "Cormorant Garamond",serif;color:#1d1d1d;text-transform:none}
+.tp-graphique .au{left:0;right:0;bottom:6cqh;text-align:center;color:#1d1d1d;font-family:"Cormorant Garamond",serif;font-style:italic;letter-spacing:.04em}
+.tp-graphique .no{display:none}
+.tp-graphique .mq{left:auto;right:6cqw;top:auto;bottom:2.5cqh;font-size:3cqw}
+/* Intégrale : noir, titre doré, l'image dans un cartouche */
+.tp-integrale{background:#121212!important}
+.tp-integrale .art{left:12cqw;right:12cqw;top:30cqh;bottom:18cqh;box-shadow:0 0 0 .8cqw var(--a)}
+.tp-integrale .lg{left:6cqw;right:6cqw;top:8cqw;text-align:center;font:500 10cqw/1 "Cinzel",serif;color:var(--a)}
+.tp-integrale .no::before{content:"INTÉGRALE";display:block;font:600 3cqw "JetBrains Mono",monospace;letter-spacing:.3em}
+.tp-integrale .no{left:0;right:0;bottom:7cqh;text-align:center;color:var(--a);font-size:0}
+.tp-integrale .au{left:0;right:0;top:calc(8cqw + 24cqw);text-align:center;color:#ddd;font-size:3cqw}
+.tp-integrale .mq{background:var(--a);color:#111}
+.em-dim{display:block;font:500 9.5px "JetBrains Mono",monospace;color:rgba(241,235,224,.45);margin-top:2px}
+.em-wl .em-atc .v{height:88px}
+.em-wti{margin-top:2px!important;font-size:24px!important}.em-wau{font-size:15px!important}.em-wl .em-astrip{min-height:0!important;padding-bottom:4px}.em-wl .em-atc .v{height:80px}
+/* ---- modèles de couverture v2 : sobres, typographiques, de la place pour l'image ---- */
+.tp .art.vide{background:radial-gradient(120% 90% at 30% 20%,color-mix(in srgb,var(--a) 55%,#fff),var(--a) 60%,color-mix(in srgb,var(--a) 70%,#000))!important}
+.tp .art.vide::after{background:radial-gradient(circle,rgba(0,0,0,.16) .6px,transparent 1px) 0 0/4px 4px!important;opacity:.6}
+.tp .mq{font-size:3.6cqw;padding:1cqw 1.4cqw}
+/* Bandeau : l'image à fond perdu, une bande de papier en bas avec le titre et le numéro */
+.tp-bandeau .art{inset:0 0 19cqh 0}
+.tp-bandeau{background:#f6f2e9!important}
+.tp-bandeau::after{content:"";position:absolute;left:0;right:0;bottom:19cqh;height:.9cqw;background:var(--a);z-index:2}
+.tp-bandeau .lg{left:6cqw;right:24cqw;bottom:7.5cqh;font:400 5.6cqw/1.15 "Michroma",sans-serif;color:#151515;letter-spacing:.12em}
+.tp-bandeau .no{right:6cqw;bottom:5cqh;font:400 15cqw/1 "Oswald",sans-serif;color:var(--a)}
+.tp-bandeau .au{left:6cqw;bottom:3.4cqh;color:#555;font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.16em}
+.tp-bandeau .mq{background:#fff;color:#111}
+/* Marge : papier, l'image posée avec des marges, le titre à empattements dessous */
+.tp-marge{background:#f3efe6!important}
+.tp-marge .art{left:8cqw;right:8cqw;top:8cqw;bottom:27cqh;box-shadow:0 .4cqw 1.6cqw rgba(0,0,0,.18)}
+.tp-marge .lg{left:8cqw;right:8cqw;bottom:11cqh;font:600 9.5cqw/1 "Cormorant Garamond",serif;color:#1a1a1a;text-transform:none;letter-spacing:.005em}
+.tp-marge .au{left:8cqw;bottom:5.5cqh;color:#6a6358;font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.18em}
+.tp-marge .no{right:8cqw;bottom:5.5cqh;font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--a)}
+.tp-marge .mq{left:auto;right:8cqw;top:auto;bottom:10.6cqh;background:var(--a)}
+/* Colonne : l'image à fond perdu, une colonne sombre à droite, le titre vertical */
+.tp-colonne .art{inset:0}
+.tp-colonne::after{content:"";position:absolute;top:0;bottom:0;right:0;width:19cqw;background:color-mix(in srgb,var(--a) 88%,transparent);z-index:1;box-shadow:-1px 0 0 rgba(255,255,255,.18)}
+.tp-colonne .lg{right:4.5cqw;top:7cqw;bottom:22cqh;writing-mode:vertical-rl;font:600 8.6cqw/1 "Shippori Mincho",serif;color:#fff;letter-spacing:.1em;text-transform:none}
+.tp-colonne .no{right:0;width:19cqw;bottom:5cqh;text-align:center;font:400 8cqw "Oswald",sans-serif;color:#fff}
+.tp-colonne .au{left:6cqw;bottom:4cqh;color:#fff;font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.16em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tp-colonne .mq{background:#fff;color:#111}
+/* Grand chiffre : papier blanc, l'image en haut, un énorme numéro tracé au trait */
+.tp-chiffre{background:#fbfaf6!important}
+.tp-chiffre .art{left:0;right:0;top:0;bottom:40cqh}
+.tp-chiffre .lg{left:7cqw;right:7cqw;bottom:29cqh;font:600 5.2cqw/1.15 "Oswald",sans-serif;color:#151515;letter-spacing:.06em}
+.tp-chiffre .no{left:5cqw;bottom:2cqh;font:400 34cqw/1 "Oswald",sans-serif;color:transparent;-webkit-text-stroke:.45cqw var(--a)}
+.tp-chiffre .au{right:7cqw;bottom:5cqh;color:#151515;font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.16em;text-align:right}
+.tp-chiffre .mq{left:auto;right:6cqw;top:auto;bottom:33cqh;background:#151515}
+/* Nuit : presque noir, l'image qui sort de l'ombre, un titre fin et doré */
+.tp-nuit{background:#0d0d0f!important}
+.tp-nuit .art{left:6cqw;right:6cqw;top:24cqw;bottom:24cqh;-webkit-mask:radial-gradient(75% 70% at 50% 50%,#000 55%,transparent);mask:radial-gradient(75% 70% at 50% 50%,#000 55%,transparent)}
+.tp-nuit .lg{left:6cqw;right:6cqw;top:6cqw;text-align:center;font:400 5.2cqw/1.2 "Michroma",sans-serif;color:var(--a);letter-spacing:.28em}
+.tp-nuit .no{left:0;right:0;bottom:10cqh;text-align:center;font:500 7cqw "Cinzel",serif;color:var(--a)}
+.tp-nuit .au{left:0;right:0;bottom:5cqh;text-align:center;color:rgba(255,255,255,.6);font:600 2.8cqw "JetBrains Mono",monospace;letter-spacing:.2em}
+.tp-nuit .mq{background:var(--a);color:#111}
+/* Album (BD) : l'image à fond perdu, l'auteur puis le titre en haut, francs et lisibles */
+.tp-album .art{inset:0}
+.tp-album::before{content:"";position:absolute;left:0;right:0;top:0;height:30cqh;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent);z-index:1}
+.tp-album .au{left:7cqw;right:7cqw;top:6cqw;color:#fff;font:600 3cqw "JetBrains Mono",monospace;letter-spacing:.2em}
+.tp-album .lg{left:7cqw;right:7cqw;top:11cqw;font:600 11cqw/.95 "Oswald",sans-serif;color:#fff;text-shadow:0 .3cqw 1.5cqw rgba(0,0,0,.5);letter-spacing:.01em}
+.tp-album .no{left:7cqw;bottom:5cqh;font:600 3cqw "JetBrains Mono",monospace;color:#fff;letter-spacing:.2em}
+.tp-album .no::before{content:"TOME ";}
+.tp-album .mq{left:auto;right:7cqw;top:auto;bottom:4.4cqh;background:#fff;color:#111}
+</style>
+
+<div class="em-top"><button type="button" class="em-b" id="em-ret">‹ PROTOTYPES</button><span class="em-t">P10 · EMAKI<button type="button" id="em-nom" aria-label="Réglages de l'emaki">Mes emaki</button></span></div>
+<div class="em-ecran on" id="em-liste"><div class="em-liste" id="em-listec"></div></div>
+<div class="em-ecran" id="em-wiz"><div class="em-steps" id="em-steps"></div><div class="em-corps" id="em-corps"></div><div class="em-pied" id="em-pied"></div></div>
+<div class="em-ecran" id="em-proj"><div class="em-zone" id="em-zone"></div><div class="em-barre" id="em-barre" hidden></div><div class="em-dock" id="em-dock"></div></div>
+<div class="em-lecteur" id="em-lect"></div>
+<div class="em-feuil" id="em-feuil"></div>
+<div class="em-atl" id="em-atl" role="dialog" aria-label="Le livre"></div>
+<div class="em-aj" id="em-aj" role="dialog" aria-label="Ajuster une page"></div>
+<div class="em-toast" id="em-toast" role="status"></div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), root = $("p10"), I = (n) => (/^(data:|blob:)/.test(n) ? n : "img/" + n);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// ---- les formats : le sens de lecture et la taille de la page ----
+const FORMATS = {
+  manga: { l: "Manga", s: "De droite à gauche", sens: "rtl", tailles: [["b6", "Tankōbon · 12,8 × 18,2 cm", 128 / 182], ["a5", "A5 · 14,8 × 21 cm", 148 / 210], ["b5", "Magazine · 18,2 × 25,7 cm", 182 / 257], ["bunko", "Bunko · 10,5 × 14,8 cm", 105 / 148]] },
+  bd: { l: "BD", s: "De gauche à droite", sens: "ltr", tailles: [["album", "Album · 24 × 32 cm", 24 / 32], ["a4", "A4 · 21 × 29,7 cm", 21 / 29.7], ["rg", "Roman graphique · 17 × 24 cm", 17 / 24]] },
+  comics: { l: "Comics", s: "De gauche à droite", sens: "ltr", tailles: [["us", "Comics US · 17 × 26 cm", 17 / 26]] },
+  webtoon: { l: "Webtoon", s: "De haut en bas", sens: "vertical", tailles: [["800", "800 px de large", 800], ["1080", "1080 px de large", 1080]] },
+};
+// ---- les éditions : chaque forme a son papier, son grammage, sa couverture (repères des éditeurs français) ----
+const PAPIERS = {
+  bouffant: { l: "Bouffant", c: "#f1ead9", d: "Léger mais épais au toucher, crème : le papier des mangas.", grain: 1 },
+  journal: { l: "Papier journal", c: "#e6e1d3", d: "Recyclé, gris, un peu transparent : la prépublication.", grain: 2 },
+  offset: { l: "Offset blanc", c: "#f8f6f0", d: "Mat, sans couchage : romans graphiques, éditions soignées." },
+  mat: { l: "Couché mat", c: "#fbfbf8", d: "Lisse, couleurs denses, sans reflet : le papier des albums." },
+  brillant: { l: "Couché brillant", c: "#ffffff", d: "Glacé, couleurs éclatantes, reflète la lumière : comics, artbooks.", reflet: 1 },
+};
+const COUVS = { souple: "Souple", rabats: "Souple à rabats", rigide: "Rigide (cartonnée)" };
+const FINITIONS = { brillant: "Pelliculage brillant", mat: "Pelliculage mat", soft: "Soft touch" };
+const ED = (k, l, d, o) => ({ k, l, d, ...o });
+const EDITIONS = {
+  manga: [ED("tanko", "Tankōbon", "Le volume courant, souple avec jaquette.", { taille: "b6", papier: "bouffant", g: 65, reliure: "souple", jaq: 1, fin: "brillant" }), ED("grand", "Grand format · kanzenban", "A5, pages couleur d'origine, papier blanc.", { taille: "a5", papier: "offset", g: 90, reliure: "souple", jaq: 1, fin: "mat" }), ED("bunko", "Bunko", "Le poche : petit, épais, beaucoup de pages.", { taille: "bunko", papier: "bouffant", g: 55, reliure: "souple", jaq: 1, fin: "brillant" }), ED("magazine", "Magazine de prépublication", "Grand, papier journal, cahiers de couleur par série.", { taille: "b5", papier: "journal", g: 45, reliure: "souple", jaq: 0, fin: "brillant" }), ED("collector", "Collector · aizōban", "Couverture rigide, papier premium, pour la collection.", { taille: "a5", papier: "mat", g: 120, reliure: "rigide", jaq: 1, fin: "soft" })],
+  bd: [ED("cartonne", "Album cartonné", "Le classique franco-belge : couverture rigide, papier couché.", { taille: "album", papier: "mat", g: 135, reliure: "rigide", jaq: 0, fin: "mat" }), ED("souple", "Album souple", "Plus léger, moins cher.", { taille: "album", papier: "mat", g: 115, reliure: "souple", jaq: 0, fin: "brillant" }), ED("rg", "Roman graphique", "Souple à rabats, papier offset, texture.", { taille: "rg", papier: "offset", g: 120, reliure: "rabats", jaq: 0, fin: "soft" }), ED("integrale", "Intégrale", "Plusieurs tomes en un, rigide, plus de pages.", { taille: "a4", papier: "mat", g: 115, reliure: "rigide", jaq: 0, fin: "mat" })],
+  comics: [ED("single", "Fascicule", "Le single américain, agrafé, papier glacé.", { taille: "us", papier: "brillant", g: 70, reliure: "souple", jaq: 0, fin: "brillant" }), ED("tpb", "Recueil souple", "Plusieurs épisodes, dos carré collé.", { taille: "us", papier: "brillant", g: 80, reliure: "souple", jaq: 0, fin: "brillant" }), ED("hc", "Relié", "Couverture rigide, papier épais.", { taille: "us", papier: "mat", g: 115, reliure: "rigide", jaq: 1, fin: "mat" })],
+};
+const CAHIERS = ["#f3d6d6", "#f2ecc0", "#d4e4f2", "#dcefd6", "#ead9f0"];
+const appliqueEd = (o, e) => { o.edition = e.k; ["taille", "papier", "g", "reliure", "jaq", "fin"].forEach((k) => { o[k] = e[k]; }); };
+const FEUILLES = [["blanc", "Blanc", "#ffffff"], ["ivoire", "Ivoire", "#f6f0e1"], ["manga", "Papier manga", "#ecebe6"], ["noir", "Noir", "#141414"]];
+const SENSL = { rtl: "← DE DROITE À GAUCHE", ltr: "DE GAUCHE À DROITE →", vertical: "↓ DE HAUT EN BAS" };
+const fleche = (s) => `<svg viewBox="0 0 110 40" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round"><path d="${{ rtl: "M100 20H14M30 6 14 20l16 14", ltr: "M10 20h86M80 6l16 14-16 14", vertical: "M55 4v32M43 24l12 12 12-12" }[s]}"/></svg>`;
+// ---- les gabarits de storyboard de Tengoku Dōjō (cases en part du cadre : x, y, l, h) ----
+const g = (r, c, gap = .02) => { const o = []; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) o.push([j * (1 + gap) / c, i * (1 + gap) / r, (1 - gap * (c - 1)) / c, (1 - gap * (r - 1)) / r]); return o; };
+const GABS = {
+  page: [["c2", "2 cases", [[0, 0, 1, .49], [0, .51, 1, .49]]], ["c3", "3 cases", [[0, 0, 1, .42], [0, .44, .49, .56], [.51, .44, .49, .56]]], ["c4", "4 cases", g(2, 2)], ["g6", "Gaufrier 6", g(3, 2)], ["g9", "Gaufrier 9", g(3, 3)], ["b8", "4 bandes", g(4, 2)], ["mini", "Miniatures", g(7, 6, .03)], ["vierge", "Vierge", []]],
+  webtoon: [["e2", "2 écrans", "ecr", 2], ["e3", "3 écrans", "ecr", 3], ["e4", "4 écrans", "ecr", 4], ["grand", "Grand écran", "ecr", 1], ["mini", "Miniatures", g(4, 7, .05)]],
+};
+const gabsDe = (f) => (f === "webtoon" ? GABS.webtoon : GABS.page);
+const casesDe = (f, k) => { const G = gabsDe(f).find((x) => x[0] === k) || gabsDe(f)[0]; if (G[2] !== "ecr") return { cases: G[2], ecr: false, mini: k === "mini" }; const n = G[3], hh = (1 - .03 * (n - 1)) / n, w = Math.min(n === 1 ? .62 : .4, hh * .779); return { cases: Array.from({ length: n }, (_, i) => [0, i * (hh + .03), w, hh]), ecr: true, mini: false, w }; };
+// l'ordre de lecture : en manga, de droite à gauche dans chaque bande
+const ordre = (cases, sens) => cases.map((c, i) => ({ c, i })).sort((a, b) => (Math.abs(a.c[1] - b.c[1]) > .02 ? a.c[1] - b.c[1] : sens === "rtl" ? b.c[0] - a.c[0] : a.c[0] - b.c[0])).map((x, n) => ({ ...x, n: n + 1 }));
+// ---- les exemples ----
+const SCRIPT_MANGA = [["planche", "PLANCHE 1"], ["case", "CASE 1 — Plan large. Une cour d'entraînement au crépuscule. KAI, sabre de bois en main, fait face au MAÎTRE TÔ, immobile."], ["cart", "CARTOUCHE : Mille fois il avait perdu. Ce soir serait la mille-et-unième."], ["case", "CASE 2 — Gros plan sur les pieds de Kai qui glissent en position."], ["case", "CASE 3 — Kai s'élance."], ["sfx", "SFX : DAN !"], ["dial", "KAI : Cette fois, je ne recule pas !"], ["case", "CASE 4 — Tô dévie le coup d'un seul geste, sans bouger les pieds."], ["case", "CASE 5 — Kai, au sol, relève les yeux. Tô lui tend la main."], ["dial", "TÔ : Tu n'as pas reculé. C'est déjà autre chose."], ["case", "CASE 6 — Plan large. Les deux silhouettes, le sabre de bois relevé vers le ciel rouge."]];
+const SCRIPT_WT = [["ecran", "ÉCRAN 1"], ["case", "Plan large, vertical. La cour au crépuscule, le ciel rouge occupe tout le haut."], ["cart", "CARTOUCHE : Mille fois il avait perdu."], ["ecran", "ÉCRAN 2"], ["case", "Les pieds de Kai glissent en position."], ["sfx", "SFX : DAN !"], ["ecran", "ÉCRAN 3"], ["case", "Tô dévie le coup d'un seul geste."], ["dial", "TÔ : Tu n'as pas reculé. C'est déjà autre chose."]];
+const CONTROLE = ["up-66e60c16.webp", "up-8e7ec7a8.webp", "up-dd2cdee0.webp", "nocturne-052.webp", "alb-indigo.webp"];
+const PL = (pre, n, w, h, dbl = []) => Array.from({ length: n }, (_, i) => ({ src: `${pre}-${String(i + 1).padStart(2, "0")}.webp`, nom: `${pre}-${String(i + 1).padStart(2, "0")}.webp`, w: dbl.includes(i) ? w * 2 : w, h: Array.isArray(h) ? h[i] : h, kb: 300, double: dbl.includes(i) }));
+const lignes = (L) => L.map(([t, x]) => ({ t, x }));
+let MES = [
+  { ex: 1, titre: "Le dojo du ciel rouge", auteur: "Brichel", format: "manga", taille: "b6", feuille: "manga", edition: "tanko", papier: "bouffant", g: 65, reliure: "souple", jaq: 1, fin: "brillant", outils: ["script", "sb", "pl"], script: lignes(SCRIPT_MANGA), sb: [], chaps: [{ nom: "Chapitre 1", etat: "En ligne", pl: PL("em-manga", 6, 1200, 1706, [3]) }], chap: 0, couv: "up-79a083c1.webp" },
+  { ex: 1, titre: "Paname 87", auteur: "Brichel", format: "bd", taille: "album", feuille: "ivoire", edition: "cartonne", papier: "mat", g: 135, reliure: "rigide", jaq: 0, fin: "mat", outils: ["pl"], script: [], sb: [], chaps: [{ nom: "Chapitre 1", etat: "En ligne", pl: PL("em-bd", 3, 1275, 1700) }], chap: 0, couv: "up-970b82b4.webp" },
+  { ex: 1, titre: "Néon", auteur: "Brichel", format: "webtoon", taille: "800", feuille: "noir", outils: ["pl"], script: [], sb: [], chaps: [{ nom: "Épisode 1", etat: "En ligne", pl: PL("em-wt", 3, 800, [2200, 2400, 2000]) }], chap: 0, couv: "em-wt-02.webp" },
+];
+MES[0].resume = "Sur le toit d'un dojo, sous un ciel rouge, un élève s'entraîne encore et encore. Ce soir, le maître ne viendra pas."; MES[0].tome = 1;
+MES[1].resume = "Paname, 1987. La nuit où tout a commencé : une course, un avion rouge, et une ville qui ne dort jamais.";
+MES[2].resume = "Néon, épisode 1 : qui est là ? Un webtoon à lire du bout du pouce, de haut en bas.";
+let ecran = "liste", W = null, P = null, tab = "pl", sbi = 0, dessin = false, lectP = 0, deplace = -1, focusL = -1;
+const fm = () => FORMATS[P.format], wt = () => P.format === "webtoon", feuille = () => (FEUILLES.find((f) => f[0] === P.feuille) || FEUILLES[0])[2], ratio = () => (fm().tailles.find((t) => t[0] === P.taille) || fm().tailles[0])[2];
+const mot = () => (wt() ? { ch: "épisode", Ch: "Épisode", pl: "bande", Pl: "Bande", pls: "bandes" } : { ch: "chapitre", Ch: "Chapitre", pl: "planche", Pl: "Planche", pls: "planches" });
+const pluriel = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
+function toast(t) { const el = $("em-toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 3000); }
+const charge = (u) => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+let jsP = null, pdfP = null, zipP = null;
+const pdfjs = () => (pdfP = pdfP || charge("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js").then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }));
+// la feuille du bas : un seul endroit pour les réglages, jamais un panneau qui défile
+const feuil = (titre, corps, ferme = "FERMER") => { const F = $("em-feuil"); $("em-toast").classList.remove("on"); F.innerHTML = `<div class="em-fc" role="dialog" aria-label="${esc(titre)}"><div class="em-fh"><b>${titre}</b><button type="button" class="em-b" data-ferme="1">${ferme}</button></div>${corps}</div>`; F.classList.add("on"); return F; };
+const fermeFeuil = () => $("em-feuil").classList.remove("on");
+
+// ===================== mes emaki =====================
+// l'accueil, comme le Manuscrit et le Carnet : un rayon de dos ; le volume choisi montre sa couverture, sa notice s'ouvre dessous
+let SEL = 0;
+const pagesDe = (m) => m.chaps.reduce((a, c) => a + c.pl.length, 0);
+const DOS = ["#c8323c", "#1f4e79", "#14161a", "#2f5d3a", "#5b2a6e", "#c8811a"];
+const couvDe = (m) => m.couv || (m.chaps[0].pl[0] || {}).src || "";
+// l'accueil, comme celui des Carnets : reprendre le dernier, chercher et filtrer, puis toutes les couvertures
+let FILT = "tout", VUEL = "grille", FICHE = -1;
+const tailleR = (m) => (m.format === "webtoon" ? .5 : (FORMATS[m.format].tailles.find((t) => t[0] === m.taille) || FORMATS[m.format].tailles[0])[2]);
+// une couverture qui ressemble à ce qu'elle est : un tankōbon vu de trois quarts (son dos, son numéro, son éditeur), un album de BD cartonné, un écran de webtoon
+// une couverture qui ressemble à ce qu'elle est. Un manga se relie à DROITE (il se lit de droite à gauche) : son dos se voit à droite,
+// avec la marque de l'éditeur en haut, le titre à la verticale, le numéro du tome en bas ; l'image vit sur la jaquette.
+// Une BD se relie à gauche, cartonnée. Le livre peut s'ouvrir pour montrer son papier.
+const PAGE_EX = { manga: "em-manga-02.webp", bd: "em-bd-01.webp", comics: "em-bd-02.webp" };
+// des modèles de couverture, comme les éditeurs : ils mettent en page TON image (ou un motif en attendant), ton titre, ton numéro
+const TPLS = {
+  manga: [["minimal", "Épuré", "#1f2a44"], ["bandeau", "Bandeau", "#c8323c"], ["marge", "Marge", "#1d1d1d"], ["colonne", "Colonne", "#14161a"], ["chiffre", "Grand chiffre", "#1d1d1d"], ["nuit", "Nuit", "#c9b48a"]],
+  bd: [["album", "Album", "#2f5d3a"], ["minimal", "Épuré", "#1f2a44"], ["marge", "Marge", "#1d1d1d"], ["bandeau", "Bandeau", "#c8323c"], ["nuit", "Nuit", "#c9b48a"]],
+};
+TPLS.comics = TPLS.bd;
+const ACCENTS = ["#1f2a44", "#c8323c", "#2f5d3a", "#b0742a", "#5b2a6e", "#0f6e7a", "#1d1d1d", "#c9b48a"];
+const tplDe = (m) => m.tpl || (TPLS[m.format] || [[""]])[0][0];
+const accDe = (m) => m.acc || ((TPLS[m.format] || []).find((x) => x[0] === tplDe(m)) || [0, 0, "#ef5a1d"])[2];
+function faceTpl(m, img, t = tplDe(m)) {
+  const n = String(m.tome || 1), au = esc((m.auteur || "").toUpperCase()), ti = esc(m.titre || "Titre"), art = `<i class="art ${img ? "" : "vide"}" style="${img ? `background-image:url(${I(img)})` : ""}"></i>`;
+  return `<span class="bo-fc tp tp-${t}" style="--a:${accDe(m)}">${art}<em class="mq">N</em><b class="lg">${ti}</b><i class="no">${t === "chiffre" ? n.padStart(2, "0") : t === "marge" ? "VOL. " + n : n}</i>${au ? `<small class="au">${au}</small>` : ""}${m.jaq ? `<i class="bo-jq"></i>` : ""}<i class="bo-lus"></i></span>`;
+}
+const couv = (m, cl = "") => { const img = couvDe(m), c = m.dos || DOS[MES.indexOf(m) % DOS.length] || "#c8323c", n = m.tome || 1, wt = m.format === "webtoon", mg = m.format === "manga";
+  // ta couverture telle quelle ; sans image, une couverture typographique (titre, numéro, auteur, marque)
+  const face = img && !m.tpl ? `<span class="bo-fc" style="background-image:url(${I(img)})">${m.jaq ? `<i class="bo-jq"></i>` : ""}<i class="bo-lus"></i></span>` : faceTpl(m, img);
+  if (wt) return `<span class="em-cv ${cl} f-webtoon" style="--r:${tailleR(m)}"><span class="fc" style="${img ? `background-image:url(${I(img)})` : `--c:${c}`}"></span></span>`;
+  const pap = (PAPIERS[m.papier] || PAPIERS.offset || {}).c || "#f4efe4", pls = ((m.chaps && m.chaps[0] && m.chaps[0].pl) || []).map((p) => p.src), ex = { manga: ["em-manga-02.webp", "em-manga-03.webp"], bd: ["em-bd-01.webp", "em-bd-02.webp"], comics: ["em-bd-02.webp", "em-bd-03.webp"] }[m.format] || [];
+  const p1 = pls[0] || ex[0], p2 = pls[1] || ex[1] || p1, k = `em-cv bo ${cl} f-${m.format} ${mg ? "droite" : "gauche"} ${m.reliure === "rigide" ? "rigide" : "souple"} ${m.reliure === "rabats" ? "rabats" : ""} fin-${m.fin || "brillant"}`;
+  const hcm = parseFloat(((FORMATS[m.format].tailles.find((t) => t[0] === m.taille) || FORMATS[m.format].tailles[0])[1].match(/× ([\d,]+) cm/) || [0, "1"])[1].replace(",", ".")), hmax = Math.max(...FORMATS[m.format].tailles.map((t) => parseFloat(((t[1].match(/× ([\d,]+) cm/) || [0, "1"])[1]).replace(",", "."))));
+  if (!cl.includes("xl")) return `<span class="${k}" style="--r:${tailleR(m)};--pap:${pap}"><span class="bo-ferme">${face}</span></span>`;
+  // en grand : une double page à plat ; fermé, la couverture est posée dessus et le livre est recentré
+  return `<span class="${k}" style="--r:${tailleR(m)};--pap:${pap};--dc:${c};--hs:${Math.pow(hcm / hmax, .8).toFixed(3)}"><span class="bo-sp">
+    <span class="bo-pg a"><i style="background-image:url(${I(mg ? p2 : p1)})"></i></span><span class="bo-pg b"><i style="background-image:url(${I(mg ? p1 : p2)})"></i></span>
+    <span class="bo-cv">${face}<span class="bo-in"><i style="background-image:url(${I(mg ? p1 : p1)})"></i></span></span></span></span>`; };
+const meta = (m) => { const n = pagesDe(m); return `<span class="em-mt"><span>${FORMATS[m.format].l}</span><span>${n ? n + " pages" : "à commencer"}</span><span class="em-st">${m.ex ? "Exemple" : "Privé"}</span></span>`; };
+function liste() {
+  const tot = MES.reduce((a, m) => a + pagesDe(m), 0);
+  const last = MES[0];
+  const list = MES.map((m, i) => [m, i]).filter(([m]) => FILT === "tout" || m.format === FILT);
+  $("em-listec").innerHTML = `<div class="em-hero"><span class="kj" aria-hidden="true">絵</span><div><p class="em-k">${MES.length} EMAKI · ${tot} PAGES · 0 PUBLIÉ</p><h1>Tes emaki</h1><p>Un manga, une BD ou un webtoon, lu à son vrai format. Tes planches restent privées tant que tu ne les publies pas.</p></div></div>
+  ${last ? `<div class="em-res" data-ouv="0">${couv(last, "s")}<div><p class="em-k">Reprendre</p><h2>${esc(last.titre)}</h2>${meta(last)}<div class="em-act"><button type="button" class="em-pri" data-ouv="0">Continuer</button>${pagesDe(last) ? `<button type="button" class="em-ghost" data-lirel="0">Lire</button>` : ""}</div></div></div>` : ""}
+  <div class="em-bar">${[["tout", "Tout"], ["manga", "Manga"], ["bd", "BD"], ["comics", "Comics"], ["webtoon", "Webtoon"]].filter(([k]) => k === "tout" || MES.some((m) => m.format === k)).map(([k, l]) => `<button type="button" class="em-chip ${FILT === k ? "on" : ""}" data-filt="${k}">${l}</button>`).join("")}<span class="em-vw">${[["grille", "Grille"], ["liste", "Liste"]].map(([k, l]) => `<button type="button" class="${VUEL === k ? "on" : ""}" data-vuel="${k}">${l}</button>`).join("")}</span><button type="button" class="em-pri em-nb" data-nouv="1">+ Nouvel emaki</button></div>
+  <div class="em-grid ${VUEL === "liste" ? "list" : ""}">${VUEL === "grille" ? `<button type="button" class="em-new" data-nouv="1"><b>+</b><span>Nouvel emaki</span><small>Manga, BD ou webtoon</small></button>` : ""}${list.map(([m, i]) => VUEL === "liste"
+    ? `<div class="em-row" data-fiche="${i}">${couv(m, "xs")}<span class="t"><b>${esc(m.titre)}</b>${meta(m)}</span><span class="em-act"><button type="button" class="em-ghost" data-ouv="${i}">Modifier</button>${pagesDe(m) ? `<button type="button" class="em-ghost" data-lirel="${i}">Lire</button>` : ""}</span></div>`
+    : `<button type="button" class="em-it" data-fiche="${i}"><span class="em-cvw">${couv(m)}</span><b>${esc(m.titre)}</b>${meta(m)}</button>`).join("")}</div>
+  <p class="em-hint">Touche un emaki pour l'ouvrir : lire, modifier, choisir son édition.</p>
+  ${FICHE >= 0 && MES[FICHE] ? fiche(MES[FICHE], FICHE) : ""}`;
+}
+function fiche(m, i) {
+  const ed = EDITIONS[m.format] && EDITIONS[m.format].find((x) => x.k === m.edition);
+  return `<div class="em-sheet" data-fermef="1"><div class="em-sh" role="dialog" aria-label="${esc(m.titre)}">${couv(m, "m")}<div><p class="em-k">${FORMATS[m.format].l.toUpperCase()} · ${FORMATS[m.format].s.toUpperCase()}${ed ? " · " + ed.l.toUpperCase() : ""}</p><h3>${esc(m.titre)}</h3>${m.auteur ? `<p class="em-aut">${esc(m.auteur)}</p>` : ""}${meta(m)}${m.resume ? `<p class="em-ab">${esc(m.resume)}</p>` : ""}
+    <div class="em-fa">${pagesDe(m) ? `<button type="button" class="em-pri" data-lirel="${i}">${wt0(m) ? "▶" : "📖"} Lire</button>` : ""}<button type="button" class="em-ghost" data-ouv="${i}">✎ ${pagesDe(m) ? "Modifier" : "Commencer"}</button><button type="button" class="em-ghost" data-atlivre2="${i}">Le livre : papier, couverture</button></div></div></div></div>`;
+}
+const wt0 = (m) => m.format === "webtoon";
+// ===================== l'assistant : quoi, format, titre =====================
+const QUOI = [["pl", "Publier mes planches", "C'est dessiné : je dépose les pages.", "▤"], ["script", "Écrire le script", "Ou importer celui que j'ai déjà.", "✎"], ["sb", "Faire un storyboard", "Avec mes gabarits, ou mes pages déjà dessinées.", "▦"]];
+const NOMQ = { pl: "Planches", script: "Script", sb: "Storyboard" };
+const mini = (f) => `<span class="em-mini ${f === "webtoon" ? "wt" : ""}">${fleche(FORMATS[f].sens)}</span>`;
+// trois questions courtes, et des images : la forme, le départ, le titre
+const COUV_F = { manga: "up-79a083c1.webp", bd: "up-970b82b4.webp", comics: "art-cr7.webp", webtoon: "em-wt-02.webp" };
+function objDepart(k) {
+  const pg = W.format === "bd" ? ["em-bd-01", "em-bd-02", "em-bd-03"] : W.format === "webtoon" ? ["em-wt-01", "em-wt-02", "em-wt-03"] : ["em-manga-02", "em-manga-03", "em-manga-04"];
+  if (k === "pl") return `<span class="em-opl ${W.format === "webtoon" ? "wt" : ""}">${pg.map((x, i) => `<i style="background-image:url(${I(x + ".webp")});--r:${[-9, 0, 8][i]}deg;--x:${[-26, 0, 26][i]}px"></i>`).join("")}</span>`;
+  if (k === "script") return `<span class="em-oscr"><b>${W.format === "webtoon" ? "ÉCRAN 1" : "PLANCHE 1"}</b><i>CASE 1</i><u>Un dojo sur un toit, au crépuscule.</u><i>KAI</i><u>Encore une fois.</u><i>CASE 2</i><u>Gros plan sur le sabre.</u><em>SFX : SHIIN</em></span>`;
+  return `<span class="em-osb">${["sb-c22", "sb-c11", "sb-c05", "sb-c14"].map((x) => `<i style="background-image:url(${I(x + ".webp")})"></i>`).join("")}</span>`;
+}
+// la création, comme le Manuscrit : ce que tu crées, puis le livre (l'objet), puis l'intérieur
+const ETAPES = () => ["Ta création", W.format === "webtoon" ? "L'écran" : "Le livre", "L'intérieur"];
+const NOMS_F = { manga: ["Un manga", "Se lit de droite à gauche"], bd: ["Une BD", "Un album, de gauche à droite"], comics: ["Un comics", "Le format américain"], webtoon: ["Un webtoon", "Se lit de haut en bas"] };
+function brouillon(f) {
+  const w = f === "webtoon", D = { titre: "", auteur: W.auteur || "", format: f, taille: FORMATS[f].tailles[0][0], feuille: f === "manga" ? "manga" : "blanc", outils: [], script: [], sb: [], edition: "", papier: "offset", g: 90, reliure: "souple", jaq: 0, fin: "brillant", chaps: [{ nom: w ? "Épisode 1" : "Chapitre 1", etat: "En cours", pl: [] }], chap: 0, couv: "", tome: 1, dos: "#1d1d1d", tpl: (TPLS[f] || [[""]])[0][0], acc: "" };
+  if (EDITIONS[f]) appliqueEd(D, EDITIONS[f][0]); return D;
+}
+function wiz(anim) {
+  const e = W.etape, D = W.D;
+  $("em-steps").innerHTML = ETAPES().map((t, k) => `<button type="button" data-go="${k}" class="${k === e ? "on" : k < e ? "fait" : ""}" ${k > e ? "disabled" : ""}>${t}</button>`).join("");
+  let h = "";
+  if (e === 0) h = `<div class="em-w0"><p class="em-q">Qu'est-ce que tu crées ?</p><div class="em-wf">${["manga", "bd", "webtoon"].map((k, i) => `<button type="button" class="em-wfc ${W.format === k ? "on" : ""}" data-fmt="${k}" style="--d:${i * 90}ms"><span class="o">${couv({ format: k, titre: NOMS_F[k][0], auteur: "", couv: COUV_F[k], tome: 1, dos: DOS[i], reliure: k === "bd" ? "rigide" : "souple", chaps: [{ pl: [] }] }, "w0")}</span><b>${NOMS_F[k][0]}</b><small>${NOMS_F[k][1]}</small></button>`).join("")}</div></div>`;
+  if (e === 1) { const on = W.on || (EDITIONS[D.format] ? "ed" : "fmt"), ed = EDITIONS[D.format] && EDITIONS[D.format].find((x) => x.k === D.edition);
+    h = `<div class="em-wl"><div class="em-wst ${anim ? "arrive" : ""}"><span class="em-wbk">${couv({ ...D, titre: D.titre || NOMS_F[D.format][0].replace(/^Une? /, "Ton ").replace("Ton BD", "Ta BD") }, "xl" + (W._ouv ? " ouvert" : ""))}</span></div>
+      ${D.format !== "webtoon" ? `<div class="em-wseg"><button type="button" class="${W.vue !== "pages" ? "on" : ""}" data-wvue="livre">Le livre</button><button type="button" class="${W.vue === "pages" ? "on" : ""}" data-wvue="pages">Les pages</button></div>` : ""}
+      <input class="em-wti" id="em-titre" maxlength="60" value="${esc(D.titre)}" placeholder="Le titre" autocomplete="off"><input class="em-wau" id="em-auteur" maxlength="60" value="${esc(D.auteur)}" placeholder="Ton nom d'artiste" autocomplete="off">
+      ${D.format === "webtoon" ? `<p class="em-wdit">La largeur de tes bandes.</p><div class="em-astrip">${stripLivre(D, "fmt")}</div>` : `
+      <div class="em-wtabs">${ONGLETS_W(D).map(([k, l]) => `<button type="button" class="${on === k ? "on" : ""}" data-wong="${k}">${l}</button>`).join("")}</div><div class="em-astrip" key="${on}">${stripLivre(D, on)}</div>${on === "couv" ? `<div class="em-astrip coul">${stripLivre(D, "coul")}</div>` : ""}<p class="em-wdit">${ditLivre(D, on)}</p>`}</div>`; }
+  if (e === 2) { const n = D.chaps[0].pl.length, M0 = D.format === "webtoon" ? "bandes" : "planches";
+    h = `<div class="em-w2"><p class="em-q">Et dedans ?</p><div class="em-departs">${[["pl", n ? `${n} ${M0} prêtes` : `Mes ${M0}`, n ? "Touche pour en ajouter" : "PDF, images ou ZIP : je les dépose"], ["script", "Le script", "J'écris, ou j'importe le mien"], ["sb", "Le storyboard", "Je prépare mes pages"]].map(([k, l, d0], i) => `<button type="button" class="em-dep ${W.quoi === k ? "on" : ""}" data-quoi="${k}" style="--d:${i * 80}ms"><span class="o">${k === "pl" && n ? `<span class="em-opl">${D.chaps[0].pl.slice(0, 3).map((p, j) => `<i style="background-image:url(${I(p.src)});--r:${[-9, 0, 8][j]}deg;--x:${[-26, 0, 26][j]}px"></i>`).join("")}</span>` : objDepart(k)}</span><b>${l}</b><small>${d0}</small></button>`).join("")}</div><button type="button" class="em-wvide" data-quoi="vide">Je commence vide</button></div>`; }
+  $("em-corps").innerHTML = h;
+  if (e === 1) { const ouv = W.vue === "pages" || (W.on || "") === "pap"; requestAnimationFrame(() => requestAnimationFrame(() => { const c = $("em-corps").querySelector(".em-wbk .em-cv"); if (c) c.classList.toggle("ouvert", ouv); })); W._ouv = ouv; }
+  $("em-pied").innerHTML = `<button type="button" class="em-go creux" data-rec="1">${e ? "RETOUR" : "ANNULER"}</button><button type="button" class="em-go" data-av="1" ${e === 0 && !W.format ? "disabled" : ""}>${e === 2 ? "CRÉER" : "SUIVANT"}</button>`;
+}
+function creer() {
+  const D = W.D; D.titre = D.titre.trim() || "Sans titre"; D.auteur = D.auteur.trim(); D.outils = W.quoi && W.quoi !== "vide" ? [W.quoi] : ["pl"]; if (D.chaps[0].pl.length && !D.outils.includes("pl")) D.outils.push("pl");
+  if (!D.couv && D.chaps[0].pl[0]) D.couv = D.chaps[0].pl[0].src;
+  P = D; MES.unshift(P); tab = P.chaps[0].pl.length ? "pl" : P.outils[0]; sbi = 0; montre("proj");
+}
+// ===================== le projet : le dock ne montre que ce que tu utilises =====================
+const ORDRE = ["script", "sb", "pl"];
+function projet() {
+  $("em-nom").textContent = P.titre;
+  P.outils.sort((a, c) => ORDRE.indexOf(a) - ORDRE.indexOf(c));
+  if (!P.outils.includes(tab)) tab = P.outils[P.outils.length - 1];
+  $("em-dock").innerHTML = P.outils.length > 1 ? P.outils.map((k) => `<button type="button" class="${tab === k ? "on" : ""}" data-tab="${k}">${NOMQ[k].toUpperCase()}</button>`).join("") : ""; $("em-dock").hidden = P.outils.length < 2;
+  $("em-zone").scrollTop = 0;
+  ({ script, sb: storyboard, pl: planches })[tab]();
+}
+const barre = (h) => { $("em-barre").innerHTML = h; $("em-barre").hidden = !h; };
+function plus() {
+  const manque = ORDRE.filter((k) => !P.outils.includes(k));
+  const D = { pl: "Déposer les pages dessinées, les lire, les publier.", script: "Écrire planche par planche, ou importer ton script.", sb: "Préparer les pages avec tes gabarits, ou importer tes storyboards." };
+  feuil(`Ajouter à « ${esc(P.titre)} »`, `<div class="em-quoi">${manque.map((k) => `<button type="button" class="em-qc" data-ajout="${k}"><i>${QUOI.find((q) => q[0] === k)[3]}</i><span><b>${NOMQ[k]}</b><small>${D[k]}</small></span></button>`).join("")}</div>`);
+}
+function reglages() {
+  const F = FORMATS[P.format];
+  feuil("Réglages", `<div class="em-regcouv"><button type="button" class="c" data-couvch="1" style="background-image:url(${I(P.couv || ((P.chaps[0] || {}).pl || [])[0]?.src || "")})" aria-label="Changer la couverture"></button><div><button type="button" class="em-go creux" data-couvch="1">CHANGER LA COUVERTURE</button>${P.outils.length < 3 ? `<button type="button" class="em-go creux" data-plus="1">+ ${ORDRE.filter((k) => !P.outils.includes(k)).map((k) => NOMQ[k].toUpperCase()).join(" OU ")}</button>` : ""}</div></div><p class="em-k">TITRE</p><input class="em-in" data-reg="titre" maxlength="60" value="${esc(P.titre)}"><p class="em-k">AUTEUR</p><input class="em-in" data-reg="auteur" maxlength="60" value="${esc(P.auteur)}">
+    <p class="em-k">FORMAT · SENS DE LECTURE</p><div class="em-tailles">${Object.entries(FORMATS).map(([k, f]) => `<button type="button" class="em-chip ${P.format === k ? "on" : ""}" data-rfmt="${k}">${f.l} · ${f.s.toLowerCase()}</button>`).join("")}</div>
+    ${F.tailles.length > 1 ? `<p class="em-k">TAILLE DE LA PAGE</p><div class="em-tailles">${F.tailles.map(([k, l]) => `<button type="button" class="em-chip ${P.taille === k ? "on" : ""}" data-rtaille="${k}">${l}</button>`).join("")}</div>` : ""}
+    ${wt() ? "" : `<button type="button" class="em-go em-large" data-atlivre="1">LE LIVRE · ÉDITION, PAPIER, COUVERTURE ›</button>`}
+    <p class="em-k">TOME</p><input class="em-in" data-reg="tome" inputmode="numeric" maxlength="4" value="${esc(P.tome || "")}" placeholder="1">
+    <p class="em-k">RÉSUMÉ (QUATRIÈME DE COUVERTURE)</p><textarea class="em-in" data-reg="resume" maxlength="500" style="min-height:90px" placeholder="Ce que le lecteur découvre en retournant le livre">${esc(P.resume || "")}</textarea>
+    <p class="em-k">FOND DU STORYBOARD</p><div class="em-tailles">${FEUILLES.map(([k, l, c]) => `<button type="button" class="em-chip ${P.feuille === k ? "on" : ""}" data-rfeuille="${k}"><i class="em-pas" style="background:${c}"></i>${l}</button>`).join("")}</div>`, "OK");
+}
+
+// ===================== script =====================
+const LAB = { planche: "PLANCHE", ecran: "ÉCRAN", case: "CASE", dial: "DIALOGUE", sfx: "SFX", cart: "CARTOUCHE" };
+function script() {
+  const w = wt(), nP = P.script.filter((l) => l.t === (w ? "ecran" : "planche")).length, nC = P.script.filter((l) => l.t === "case").length;
+  let h = `<div class="em-script"><div class="em-tetes"><span class="em-resume">${pluriel(nP, w ? "ÉCRAN" : "PLANCHE")} · ${pluriel(nC, w ? "VUE" : "CASE")}</span><span class="em-actions">${P.script.length ? `<button type="button" class="em-lien" data-import="script">Importer</button>` : ""}${nC ? `<button type="button" class="em-lien fort" data-versb="1">Vers le storyboard ›</button>` : ""}</span></div>`;
+  if (!P.script.length) h += `<div class="em-vide"><b>Écris ton script ici</b><p>Une ligne par élément : la planche, ses cases, les dialogues. Les boutons du bas ajoutent chaque ligne au bon format, numérotée.</p><div class="em-acts"><button type="button" class="em-go" data-add="${w ? "ecran" : "planche"}">COMMENCER</button><button type="button" class="em-go creux" data-import="script">IMPORTER MON SCRIPT</button><button type="button" class="em-go creux" data-exemple="1">VOIR UN EXEMPLE</button></div><p class="em-petit">Import : Word (.docx), PDF ou texte. Les lignes qui commencent par PLANCHE, CASE, SFX, CARTOUCHE ou « NOM : » sont reconnues.</p></div>`;
+  else h += P.script.map((l, i) => `<div class="em-l ${l.t}"><span class="lab">${LAB[l.t]}</span><div class="tx" contenteditable="true" spellcheck="true" data-li="${i}">${esc(l.x)}</div><button type="button" class="x" data-lx="${i}" aria-label="Retirer la ligne">✕</button></div>`).join("");
+  $("em-zone").innerHTML = h + `</div>`;
+  barre(P.script.length ? (w ? [["ecran", "ÉCRAN"], ["case", "VUE"]] : [["planche", "PLANCHE"], ["case", "CASE"]]).concat([["dial", "DIALOGUE"], ["sfx", "SFX"], ["cart", "CARTOUCHE"]]).map(([t, l]) => `<button type="button" class="em-ins" data-add="${t}"><i>+</i>${l}</button>`).join("") : "");
+}
+function ajouterLigne(t) {
+  const w = wt(), at = focusL >= 0 && focusL < P.script.length ? focusL + 1 : P.script.length;
+  const nP = P.script.slice(0, at).filter((l) => l.t === (w ? "ecran" : "planche")).length;
+  let nC = 0; for (let i = at - 1; i >= 0; i--) { if (P.script[i].t === "planche" || P.script[i].t === "ecran") break; if (P.script[i].t === "case") nC++; }
+  const x = { planche: `PLANCHE ${nP + 1}`, ecran: `ÉCRAN ${nP + 1}`, case: w ? "" : `CASE ${nC + 1} — `, dial: "NOM : ", sfx: "SFX : ", cart: "CARTOUCHE : " }[t];
+  P.script.splice(at, 0, { t, x }); focusL = at; script();
+  const el = $("em-zone").querySelector(`[data-li="${at}"]`); if (el && t !== "planche" && t !== "ecran") { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  if (el) el.scrollIntoView({ block: "center" });
+}
+// reconnaître un script importé, ligne par ligne
+function lireScript(txt) {
+  const out = [];
+  txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).forEach((l) => {
+    let t = "case";
+    if (/^(PLANCHE|PAGE)\s*\d*/i.test(l)) t = "planche"; else if (/^(É|E)CRAN\s*\d*/i.test(l)) t = "ecran";
+    else if (/^(CASE|VIGNETTE)\s*\d*/i.test(l)) t = "case"; else if (/^SFX\b/i.test(l)) t = "sfx"; else if (/^(CARTOUCHE|RÉCITATIF|NARRATION)\b/i.test(l)) t = "cart";
+    else if (/^[A-ZÀ-ÖØ-Ý' .-]{2,24}(\s*\([^)]*\))?\s*:/.test(l)) t = "dial";
+    else if (out.length && out[out.length - 1].t === "case") { out[out.length - 1].x += " " + l; return; }
+    out.push({ t, x: l });
+  });
+  return out;
+}
+async function importerScript(f) {
+  let txt = "";
+  try {
+    if (/\.docx$/i.test(f.name)) { zipP = zipP || charge("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"); await zipP; const z = await window.JSZip.loadAsync(await f.arrayBuffer()); const xml = await z.file("word/document.xml").async("string"); txt = xml.split(/<\/w:p>/).map((p) => (p.match(/<w:t[^>]*>[^<]*<\/w:t>/g) || []).map((t) => t.replace(/<[^>]+>/g, "")).join("")).join("\n").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&apos;/g, "'").replace(/&quot;/g, '"'); }
+    else if (/\.pdf$/i.test(f.name)) { await pdfjs(); const doc = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise; for (let n = 1; n <= Math.min(doc.numPages, 200); n++) { const c = await (await doc.getPage(n)).getTextContent(); let y = null; c.items.forEach((it) => { if (y !== null && Math.abs(it.transform[5] - y) > 2) txt += "\n"; txt += it.str; y = it.transform[5]; }); txt += "\n"; } }
+    else txt = await f.text();
+  } catch (_) { return toast("Ce fichier n'a pas pu être lu ici."); }
+  const L = lireScript(txt); if (!L.length) return toast("Rien de lisible dans ce fichier.");
+  P.script = L; focusL = -1; script(); toast(`${pluriel(L.length, "ligne")} importée${L.length > 1 ? "s" : ""}. Vérifie les étiquettes à gauche.`);
+}
+// le pont vers le storyboard : chaque planche du script devient une page, ses cases et ses notes
+function versStoryboard() {
+  const w = wt(), pages = []; let cur = null;
+  P.script.forEach((l) => {
+    if (l.t === "planche" || l.t === "ecran") { if (!w || !cur || cur.n >= 3) { cur = { cases: [], n: 0 }; pages.push(cur); } if (w) { cur.cases.push({ d: "", dl: "", s: "" }); cur.n++; } return; }
+    if (!cur) { cur = { cases: [], n: 0 }; pages.push(cur); }
+    if (l.t === "case" && !w) { cur.cases.push({ d: l.x.replace(/^(CASE|VIGNETTE)\s*\d*\s*[—:-]?\s*/i, ""), dl: "", s: "" }); return; }
+    const c = cur.cases[cur.cases.length - 1] || (cur.cases.push({ d: "", dl: "", s: "" }), cur.cases[0]);
+    if (l.t === "case") c.d = (c.d ? c.d + " " : "") + l.x; if (l.t === "dial" || l.t === "cart") c.dl = (c.dl ? c.dl + " / " : "") + l.x; if (l.t === "sfx") c.s = (c.s ? c.s + " " : "") + l.x.replace(/^SFX\s*:\s*/i, "");
+  });
+  const neuves = pages.map((p) => { const n = p.cases.length, k = w ? ["grand", "e2", "e3"][Math.min(2, Math.max(0, n - 1))] : n <= 2 ? "c2" : n === 3 ? "c3" : n === 4 ? "c4" : n <= 6 ? "g6" : n <= 8 ? "b8" : "g9"; const ord = ordre(casesDe(P.format, k).cases, fm().sens), notes = {}; ord.forEach(({ i, n: num }) => { if (p.cases[num - 1]) notes[i] = p.cases[num - 1]; }); return { tpl: k, notes, trait: "" }; });
+  const go = () => { P.sb = neuves; sbi = 0; if (!P.outils.includes("sb")) P.outils.push("sb"); tab = "sb"; fermeFeuil(); projet(); toast(`${pluriel(neuves.length, "page")} de storyboard, cases et notes reprises du script.`); };
+  if (P.sb.length) feuil("Remplacer le storyboard ?", `<p class="em-dit">Ton storyboard a déjà ${pluriel(P.sb.length, "page")}. Elles seront remplacées par ${pluriel(neuves.length, "page")} faites depuis le script.</p><div class="em-acts"><button type="button" class="em-go" data-confirme="versb">REMPLACER</button><button type="button" class="em-go creux" data-ferme="1">GARDER LE MIEN</button></div>`)._ok = go;
+  else go();
+}
+
+// ===================== storyboard =====================
+function pageSB(pg, petit = false) {
+  const fond = feuille(), noir = P.feuille === "noir", sens = fm().sens;
+  if (pg.img) return `<div class="em-page img" style="background:${fond}"><img src="${I(pg.img)}" alt="Page de storyboard"></div>`;
+  const { cases, ecr, mini, w } = casesDe(P.format, pg.tpl), ord = ordre(cases, sens), G = gabsDe(P.format).find((x) => x[0] === pg.tpl);
+  let h = `<div class="em-page ${noir ? "noir" : ""}" style="background:${fond}">${petit ? "" : `<div class="hd"><span><i></i>STORYBOARD</span><span>${esc(P.titre.toUpperCase()).slice(0, 28)}</span></div><div class="sens">${SENSL[sens]}</div>`}<div class="cadre">`;
+  ord.forEach(({ c, i, n }) => { const nt = (pg.notes || {})[i] || {};
+    h += `<div class="em-case ${ecr ? "ecr" : ""} ${nt.d ? "pleine" : ""}" data-case="${i}" style="left:${c[0] * 100}%;top:${c[1] * 100}%;width:${c[2] * 100}%;height:${c[3] * 100}%">${mini ? "" : `<span class="n" style="${sens === "rtl" ? "right:4px" : "left:4px"}">${n}</span>`}${!ecr && nt.d && !petit ? `<span class="nt">${esc(nt.d)}</span>` : ""}</div>`;
+    if (ecr) h += `<div class="em-desc" style="left:${(w + .05) * 100}%;right:0;top:${c[1] * 100}%;height:${c[3] * 100}%">ÉCRAN ${n}<p>${esc(nt.d || "")}</p>${nt.dl ? `<p class="dl">${esc(nt.dl)}</p>` : ""}${nt.s ? `<p class="so">♪ ${esc(nt.s)}</p>` : ""}</div>`; });
+  h += `</div>${petit ? "" : `<div class="ft"><span>PAGE ${sbi + 1}</span><span>${(G || ["", ""])[1].toUpperCase()}</span></div><canvas class="em-trait" id="em-trait"></canvas>`}</div>`;
+  return h;
+}
+function storyboard() {
+  if (!P.sb.length) { $("em-zone").innerHTML = `<div class="em-sb"><div class="em-vide"><b>Ton storyboard</b><p>Choisis un gabarit pour chaque page, note ce que montre chaque case, crayonne au doigt. Ou importe les pages que tu as déjà dessinées.</p><div class="em-acts"><button type="button" class="em-go" data-sbadd="1">PREMIÈRE PAGE</button><button type="button" class="em-go creux" data-import="sb">IMPORTER MES PAGES</button>${P.script.some((l) => l.t === "case") ? `<button type="button" class="em-go creux" data-versb="1">DEPUIS LE SCRIPT</button>` : ""}<button type="button" class="em-go creux" data-sbpdf="1">GABARITS À IMPRIMER</button></div></div></div>`; barre(""); return; }
+  sbi = Math.max(0, Math.min(sbi, P.sb.length - 1)); const pg = P.sb[sbi], s = fm().sens === "rtl";
+  $("em-zone").innerHTML = `<div class="em-sb"><div class="em-sbnav"><button type="button" class="em-rond" data-sbp="-1" ${sbi ? "" : "disabled"} aria-label="Page précédente">‹</button><span>PAGE ${sbi + 1} / ${P.sb.length}</span><button type="button" class="em-rond" data-sbp="1" ${sbi < P.sb.length - 1 ? "" : "disabled"} aria-label="Page suivante">›</button></div>${pageSB(pg)}<p class="em-aide">${pg.img ? "Page importée." : dessin ? "Crayonne au doigt. « Crayon » encore pour revenir aux notes." : "Touche une case pour noter ce qu'elle montre."}</p></div>`;
+  barre(`<button type="button" class="em-ins" data-sbadd="1"><i>+</i>PAGE</button>${pg.img ? "" : `<button type="button" class="em-ins" data-sbgab="1">GABARIT</button><button type="button" class="em-ins ${dessin ? "on" : ""}" data-crayon="1">✎ CRAYON</button>`}<button type="button" class="em-ins" data-sbplus="1" aria-label="Plus d'options">• • •</button>`);
+  const pe = $("em-zone").querySelector(".em-page"); pe.classList.toggle("dessin", dessin); trait(pe, pg);
+  void s;
+}
+function trait(pe, pg) {
+  const cv = $("em-trait"); if (!cv) return; const r = pe.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); cv.width = r.width * k; cv.height = r.height * k; const c = cv.getContext("2d"); c.scale(k, k); c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = P.feuille === "noir" ? "#eee" : "#222"; c.lineWidth = 1.8;
+  if (pg.trait) { const im = new Image(); im.onload = () => c.drawImage(im, 0, 0, r.width, r.height); im.src = pg.trait; }
+  let tient = false;
+  cv.onpointerdown = (e) => { if (!dessin) return; tient = true; cv.setPointerCapture(e.pointerId); const b = cv.getBoundingClientRect(); c.beginPath(); c.moveTo(e.clientX - b.left, e.clientY - b.top); };
+  cv.onpointermove = (e) => { if (!tient) return; const b = cv.getBoundingClientRect(); c.lineTo(e.clientX - b.left, e.clientY - b.top); c.stroke(); };
+  cv.onpointerup = cv.onpointercancel = () => { if (!tient) return; tient = false; pg.trait = cv.toDataURL("image/png"); };
+}
+function noteCase(i) {
+  const pg = P.sb[sbi], nt = (pg.notes || {})[i] || {}, n = ordre(casesDe(P.format, pg.tpl).cases, fm().sens).find((x) => x.i === i).n, w = wt();
+  feuil(`${w ? "Écran" : "Case"} ${n}`, `<div class="em-nt"><label>CE QU'ON VOIT<textarea data-nt="d" placeholder="Plan large. Kai s'élance…">${esc(nt.d || "")}</textarea></label><label>${w ? "TEXTE" : "DIALOGUE, CARTOUCHE"}<textarea data-nt="dl" placeholder="KAI : Cette fois, je ne recule pas !">${esc(nt.dl || "")}</textarea></label><label>${w ? "SON" : "SFX"}<textarea data-nt="s" placeholder="DAN !">${esc(nt.s || "")}</textarea></label></div>`, "OK")._case = i;
+  setTimeout(() => { const t = $("em-feuil").querySelector("textarea"); if (t && matchMedia("(pointer:fine)").matches) t.focus(); }, 80);
+}
+function choixGabarit(ajout) {
+  feuil(ajout ? "Nouvelle page" : "Changer de gabarit", `${ajout ? `<button type="button" class="em-qc" data-import="sb" style="width:100%;margin-bottom:14px"><i>⇪</i><span><b>Mes pages déjà dessinées</b><small>Images ou PDF : une page de storyboard par page.</small></span></button><p class="em-k" style="margin-top:0">OU UN GABARIT</p>` : `<p class="em-dit">Les notes de cette page seront effacées.</p>`}<div class="em-gabs">${gabsDe(P.format).map(([k, l]) => `<button type="button" class="em-gab ${!ajout && P.sb[sbi] && P.sb[sbi].tpl === k ? "on" : ""}" data-gab="${k}" data-gnouv="${ajout ? 1 : ""}">${pageSB({ tpl: k, notes: {} }, true)}<span>${l}</span></button>`).join("")}</div>`);
+}
+function sbOptions() {
+  const pg = P.sb[sbi];
+  feuil(`Page ${sbi + 1}`, `<div class="em-menu">${pg.img ? "" : `<button type="button" data-efface="1" ${pg.trait ? "" : "disabled"}>Effacer le crayon</button>`}<button type="button" data-sbmv="-1" ${sbi ? "" : "disabled"}>Déplacer avant</button><button type="button" data-sbmv="1" ${sbi < P.sb.length - 1 ? "" : "disabled"}>Déplacer après</button><button type="button" data-sbpdf="1">Gabarits à imprimer (PDF)</button><button type="button" data-sbx="1" class="rouge">Retirer cette page</button></div>`);
+}
+// les gabarits à imprimer : un PDF en traits, une page par gabarit
+async function gabaritsPdf() {
+  toast("Préparation du PDF…");
+  try { jsP = jsP || charge("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"); await jsP; } catch (_) { return toast("Le PDF n'a pas pu se préparer ici."); }
+  const { jsPDF } = window.jspdf, d = new jsPDF({ unit: "mm", format: "a4" }), sens = fm().sens;
+  gabsDe(P.format).forEach(([k, l], pi) => {
+    if (pi) d.addPage(); const { cases, ecr, mini, w } = casesDe(P.format, k), X = 14, Y = 28, Wd = 182, Hd = 255;
+    d.setFillColor(200, 50, 60); d.circle(14, 12, 1.4, "F"); d.setFont("courier", "bold"); d.setFontSize(10); d.setTextColor(20); d.text("STORYBOARD", 18, 13.2); d.setFontSize(8); d.setTextColor(200, 50, 60); d.text({ rtl: "<- DE DROITE A GAUCHE", ltr: "DE GAUCHE A DROITE ->", vertical: "DE HAUT EN BAS" }[sens], 196, 21, { align: "right" });
+    d.setDrawColor(201); d.setLineWidth(.2); d.rect(X, Y, Wd, Hd);
+    ordre(cases, sens).forEach(({ c, n }) => { d.setDrawColor(17); d.setLineWidth(.6); const x = X + c[0] * Wd, y = Y + c[1] * Hd, cw = c[2] * Wd, ch = c[3] * Hd; if (ecr) d.roundedRect(x, y, cw, ch, 2, 2); else d.rect(x, y, cw, ch);
+      if (!mini) { d.setFillColor(200, 50, 60); const cx = sens === "rtl" ? x + cw - 5 : x + 5; d.circle(cx, y + 5, 2.6, "F"); d.setTextColor(255); d.setFontSize(7); d.text(String(n), cx, y + 6.1, { align: "center" }); }
+      if (ecr) { d.setTextColor(120); d.setFontSize(6.5); const dx = X + (w + .05) * Wd; ["ECRAN " + n + " - DESCRIPTION", "TEXTE / DIALOGUE", "SON"].forEach((t, j) => { const yy = y + j * ch / 3; d.setDrawColor(190); d.line(dx, yy, X + Wd, yy); d.text(t, dx, yy + 3.5); }); } });
+    d.setFontSize(7); d.setTextColor(110); d.text(`Projet ${P.titre}     ${mot().Ch} ____     Page ____     Date ________`, 14, 290); d.text(`${FORMATS[P.format].l.toUpperCase()} - ${l.toUpperCase()}`, 196, 290, { align: "right" });
+  });
+  const blob = d.output("blob"), nom = `Storyboard ${FORMATS[P.format].l} — gabarits.pdf`;
+  try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; if (!dl) throw 0; await dl.save({ filename: nom, data: blob }); toast("Gabarits enregistrés : imprime-les et dessine dessus."); }
+  catch (e) { toast(e && e.code === "declined" ? "Téléchargement annulé." : "Ici le téléchargement n'est pas possible ; dans la Station, le PDF part directement."); }
+}
+
+// ===================== planches : déposer, vérifier, ordonner =====================
+function controle(pl) {
+  const r = pl.w / pl.h, cible = ratio(), out = [], forme = (x) => (x > 1.1 ? "en largeur" : x < .9 ? "en hauteur" : "presque carrée");
+  if (wt()) { if (pl.w < cible * .75) out.push(["err", "Trop étroite", `Elle fait ${pl.w} pixels de large : sur un téléphone, elle sera floue. Exporte-la en ${cible} pixels de large.`]); else if (pl.w < cible) out.push(["att", "Un peu étroite", `${pl.w} pixels de large au lieu de ${cible} : elle sera un peu agrandie.`]); }
+  else {
+    if (pl.double) { if (Math.abs(r / 2 - cible) / cible > .06) out.push(["att", "Double page à vérifier", "Elle n'a pas tout à fait la forme de deux pages côte à côte : touche « Ajuster » pour la recadrer."]); }
+    else if (Math.abs(r - cible) / cible > .05) out.push(["att", "Pas la bonne forme", `Ta page est ${forme(r)}, alors qu'une page de ${FORMATS[P.format].l.toLowerCase()} est plus haute que large. Des bandes vides apparaîtront autour : touche « Ajuster » pour la recadrer ou choisir la couleur des marges.`]);
+    if (pl.h < 1100) out.push(["err", "Trop petite", `Elle fait ${pl.h} pixels de haut : elle sera floue quand on zoome sur les bulles. Exporte-la plus grande, au moins 1 600 pixels de haut.`]); else if (pl.h < 1600) out.push(["att", "Un peu petite", `Elle se lit bien, mais les bulles seront un peu floues au zoom. Idéal : 1 600 pixels de haut ou plus.`]);
+  }
+  if (pl.kb > 6000) out.push(["att", "Fichier lourd", `${(pl.kb / 1024).toFixed(1)} Mo : elle sera allégée à l'envoi, sans que ça se voie.`]);
+  return out.length ? out : [["ok", "Parfaite", wt() ? "Bonne largeur pour le téléphone." : "Bonne forme, assez grande : nette même quand on zoome."]];
+}
+const pire = (c) => (c.some((x) => x[0] === "err") ? "err" : c.some((x) => x[0] === "att") ? "att" : "ok");
+const ETATS = ["En cours", "Prête", "Programmée", "En ligne"];
+// les numéros de page : une double page en compte deux
+const numeros = (ch) => { let n = 1; return ch.pl.map((p) => { const k = n; n += p.double ? 2 : 1; return k; }); };
+function planches() {
+  const ch = P.chaps[P.chap], nums = numeros(ch), w = wt(), sens = fm().sens, M = mot(), ctl = ch.pl.map(controle), nErr = ctl.filter((c) => pire(c) === "err").length, nAtt = ctl.filter((c) => pire(c) === "att").length;
+  let h = `<div class="em-pl"><div class="em-chtete"><button type="button" class="em-chsel" data-chapitres="1"><b>${esc(ch.nom)}</b><span>${pluriel(ch.pl.length, M.pl)}${P.chaps.length > 1 ? ` · ${P.chap + 1}/${P.chaps.length}` : ""} ▾</span></button><button type="button" class="em-etat e${ETATS.indexOf(ch.etat)}" data-chapitres="1">${ch.etat === "En ligne" ? "En ligne" : ch.etat === "Programmée" ? "Programmé" : "Publier"}</button></div>`;
+  if (false) h += `<div class="em-livrecard"><button type="button" class="couv" data-lire="1" style="background-image:url(${I(P.couv || ch.pl[0].src)})" aria-label="Ouvrir le livre"></button><div><b>${esc(P.titre)}</b><small>${EDITIONS[P.format] && P.edition ? EDITIONS[P.format].find((x) => x.k === P.edition).l + " · " : ""}${(PAPIERS[P.papier] || {}).l || ""} ${P.g} g · ${(COUVS[P.reliure] || "").toLowerCase()}</small><button type="button" class="em-go creux" data-lire="1">📖 OUVRIR LE LIVRE</button><button type="button" class="em-lien" data-couvch="1">Changer la couverture</button></div></div>`;
+  if (!ch.pl.length) h += `<label class="em-drop grand" id="em-drop"><i>⇪</i><b>Dépose toutes tes ${M.pls} d'un coup</b><span>Sélectionne-les toutes en même temps (images, un PDF, ou un ZIP / CBZ). Elles se rangent dans l'ordre de leurs noms : 01, 02, 03…</span><span class="em-go">CHOISIR MES ${M.pls.toUpperCase()}</span><input type="file" class="em-fic" accept="image/*,application/pdf,.zip,.cbz,application/zip" multiple hidden></label><label class="em-lien" style="margin-top:10px;display:inline-block;cursor:pointer">Ou tout un dossier<input type="file" class="em-fic" webkitdirectory multiple hidden></label><button type="button" class="em-lien" data-ex="1" style="margin-top:12px">Essayer avec des pages volontairement ratées, pour voir les contrôles</button>`;
+  else {
+    h += `<div class="em-plbar"><label class="em-go"><b>+</b> ${M.PLS || M.pls.toUpperCase()}<input type="file" class="em-fic" accept="image/*,application/pdf,.zip,.cbz,application/zip" multiple hidden></label><span class="em-sens">${SENSL[sens]}</span></div>`;
+    if (nErr + nAtt) h += `<div class="em-bilan ${nErr ? "err" : "att"}"><b>${nErr ? `${nErr} À REFAIRE` : `${nAtt} À VÉRIFIER`}</b><span>Touche une page marquée : « Ajuster » la remet d'aplomb.</span></div>`;
+    if (deplace >= 0) h += `<div class="em-bandeau">Touche la page où poser la ${M.pl} ${deplace + 1}. <button type="button" class="em-lien" data-annule="1">Annuler</button></div>`;
+    h += `<div class="em-pgr ${sens === "rtl" ? "rtl" : ""} ${w ? "wt" : ""} ${deplace >= 0 ? "pose" : ""}">${ch.pl.map((p, i) => `<button type="button" class="em-th ${p.double ? "double" : ""} ${i === deplace ? "on" : ""}" data-pl="${i}" draggable="true" style="--f:${feuille()}"><i style="background-image:url(${I(p.src)})"><em class="${pire(ctl[i])}">${pire(ctl[i]) === "ok" ? "✓" : "!"}</em>${p.src === P.couv ? `<u>COUV.</u>` : ""}</i><span>${String(nums[i]).padStart(2, "0")}${p.double ? "–" + String(nums[i] + 1).padStart(2, "0") + " · double" : ""}</span></button>`).join("")}<label class="em-th ajout"><i>+</i><span>Ajouter</span><input type="file" class="em-fic" accept="image/*,application/pdf" multiple hidden></label></div>`;
+  }
+  $("em-zone").innerHTML = h + "</div>";
+  barre(ch.pl.length ? `${w ? "" : `<button type="button" class="em-go creux" data-atlivre="1">LE LIVRE</button>`}<button type="button" class="em-go lire" data-lire="1">${w ? "▶ LIRE L'ÉPISODE" : "📖 LIRE"}</button>` : "");
+}
+function choixCouv() {
+  const ch = P.chaps[P.chap];
+  feuil("La couverture", `<p class="em-dit">Une image à part (ta vraie couverture), ou une de tes pages.</p><div class="em-acts" style="margin-bottom:12px"><button type="button" class="em-go" data-couvimp="1">IMPORTER MA COUVERTURE</button></div><div class="em-pgr">${ch.pl.map((p, i) => `<button type="button" class="em-th ${p.src === P.couv ? "on" : ""}" data-couvpl="${i}" style="--f:${feuille()}"><i style="background-image:url(${I(p.src)})"></i><span>${i + 1}</span></button>`).join("")}</div>`);
+}
+function fichePlanche(i) {
+  const ch = P.chaps[P.chap], p = ch.pl[i], c = controle(p), M = mot(), rtl = fm().sens === "rtl";
+  feuil(`${M.Pl} ${numeros(ch)[i]}${p.double ? "–" + (numeros(ch)[i] + 1) : ""}`, `<div class="em-apercu"><img src="${I(p.src)}" alt="${M.Pl} ${i + 1}" style="background:${feuille()}"><ul>${c.map(([k, t, d]) => `<li><b class="em-${k}">${t.toUpperCase()}</b>${d}</li>`).join("")}<li class="fic">${esc(p.nom)} · ${p.w} × ${p.h} px${p.orig ? " · ajustée" : ""}</li></ul></div>
+    <button type="button" class="em-go em-ajuste" data-ajuster="1">✂ AJUSTER : RECADRER, MARGES, PIVOTER</button>
+    <div class="em-menu"><button type="button" data-lireici="1">Lire à partir d'ici</button><button type="button" data-deplacer="1" ${ch.pl.length > 1 ? "" : "disabled"}>Déplacer…</button>${wt() ? "" : `<button type="button" data-double="1">${p.double ? "Ce n'est pas une double page" : "C'est une double page"}</button>`}<button type="button" data-couv="1" ${p.src === P.couv ? "disabled" : ""}>${p.src === P.couv ? "C'est la couverture" : "En faire la couverture"}</button><button type="button" data-remplace="1">Remplacer par un autre fichier<input type="file" class="em-fic1" accept="image/*" hidden></button><button type="button" data-plx="1" class="rouge">Retirer</button></div>`)._pl = i;
+  void rtl;
+}
+function chapitres() {
+  const M = mot(), ch = P.chaps[P.chap], ctl = ch.pl.map(controle), err = ctl.some((x) => pire(x) === "err");
+  feuil(`${M.Ch}s`, `<div class="em-chliste">${P.chaps.map((c, i) => `<button type="button" class="${i === P.chap ? "on" : ""}" data-chap="${i}"><b>${esc(c.nom)}</b><span>${pluriel(c.pl.length, M.pl)} · ${c.etat}</span></button>`).join("")}<button type="button" data-chapadd="1" class="nouv">+ ${M.Ch} ${P.chaps.length + 1}</button></div>
+    <p class="em-k">CE ${M.ch.toUpperCase()}</p><input class="em-in" data-chnom="1" maxlength="60" value="${esc(ch.nom)}">
+    <p class="em-k">SUR TA STATION</p><div class="em-tailles">${ETATS.map((e) => `<button type="button" class="em-chip ${ch.etat === e ? "on" : ""}" data-etat="${e}" ${(e === "En ligne" || e === "Programmée") && (!ch.pl.length || err) ? "disabled" : ""}>${e}</button>`).join("")}</div>
+    <p class="em-petit">${!ch.pl.length ? `Ajoute des ${M.pls} pour pouvoir le mettre en ligne.` : err ? `Des ${M.pls} sont à refaire : il ne peut pas encore passer en ligne.` : "Seul « En ligne » se lit sur ta Station. Le prix et l'accès se règlent dans la Vitrine de l'œuvre."}</p>
+    ${P.chaps.length > 1 ? `<div class="em-menu" style="margin-top:10px"><button type="button" class="rouge" data-chx="1">Supprimer ce ${M.ch}</button></div>` : ""}`, "OK");
+}
+// déposer : les images telles quelles, les PDF page par page
+async function fichiersEnPages(files) {
+  files = [...files];
+  const out = [];
+  // un ZIP ou un CBZ : on l'ouvre et on prend ses images, dans l'ordre
+  const zips = files.filter((f) => /\.(zip|cbz)$/i.test(f.name)); files = files.filter((f) => !zips.includes(f));
+  for (const zf of zips) { try { window.__zipP = window.__zipP || charge("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"); await window.__zipP; const z = await window.JSZip.loadAsync(await zf.arrayBuffer()); const noms = Object.keys(z.files).filter((n) => !z.files[n].dir && /\.(jpe?g|png|webp|gif)$/i.test(n) && !/(^|\/)__MACOSX\//.test(n)); for (const n of noms) { const b = await z.files[n].async("blob"); files.push(new File([b], n.split("/").pop(), { type: /png$/i.test(n) ? "image/png" : /webp$/i.test(n) ? "image/webp" : "image/jpeg" })); } } catch (_) { toast("Ce ZIP n'a pas pu être ouvert ici."); } }
+  files.sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
+  for (const f of files) {
+    if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+      try { await pdfjs(); const doc = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise;
+        for (let n = 1; n <= Math.min(doc.numPages, 120); n++) { const pg = await doc.getPage(n), v = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(3, 2000 / v.height) }), cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height; await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise; const src = cv.toDataURL("image/jpeg", .9); out.push({ src, nom: `${f.name} · p. ${n}`, w: Math.round(vp.width), h: Math.round(vp.height), kb: Math.round(src.length * .75 / 1024) }); }
+      } catch (_) { toast("Ce PDF n'a pas pu être lu ici."); }
+      continue;
+    }
+    if (!/^image\//.test(f.type)) continue;
+    const src = URL.createObjectURL(f), dim = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([0, 0]); im.src = src; });
+    out.push({ src, nom: f.name, w: dim[0], h: dim[1], kb: Math.round(f.size / 1024) });
+  }
+  return out;
+}
+async function deposer(files) {
+  const ch = P.chaps[P.chap]; toast("Lecture des fichiers…");
+  const out = await fichiersEnPages(files);
+  out.forEach((p) => { if (!wt() && p.w / p.h > 1.1) p.double = true; ch.pl.push(p); });
+  if (!P.couv && ch.pl[0]) P.couv = ch.pl[0].src;
+  planches(); if (out.length) toast(`${pluriel(out.length, mot().pl)} ajoutée${out.length > 1 ? "s" : ""}${out.some((p) => p.double) ? ". Les pages larges sont reconnues comme doubles pages" : ""}.`);
+}
+async function exemplesControle() {
+  const ch = P.chaps[P.chap];
+  for (const n of CONTROLE) { const dim = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([0, 0]); im.src = I(n); }); const p = { src: n, nom: n, w: dim[0], h: dim[1], kb: 180 }; if (!wt() && p.w / p.h > 1.1) p.double = true; ch.pl.push(p); }
+  if (!P.couv) P.couv = CONTROLE[0]; planches(); toast("Ces pages sont trop petites ou hors format : touche-les pour voir pourquoi.");
+}
+
+// ===================== lire : le lecteur, en plein écran =====================
+// le lecteur : manga et BD se lisent comme un livre (le moteur du Carnet), le webtoon défile
+let livre = null, depLivre = 0, pagesL = [], labels = [];
+function lecteur(depart = 0) {
+  const ch = P.chaps[P.chap]; if (!ch.pl.length) return; if (ecran === "proj") lectDe = "proj";
+  const L = $("em-lect"); L.classList.add("on"); L.style.setProperty("--f", feuille());
+  if (wt()) { L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span>${esc(ch.nom)}</span></div><div class="em-wtl" id="em-wtl">${ch.pl.map((p, i) => `<img src="${I(p.src)}" alt="${mot().Pl} ${i + 1}" loading="lazy">`).join("")}${fin()}</div><div class="em-prog"><i id="em-progb"></i></div>`; const s = $("em-wtl"); s.onscroll = () => { $("em-progb").style.width = (100 * s.scrollTop / Math.max(1, s.scrollHeight - s.clientHeight)) + "%"; }; return; }
+  L.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-lferme="1">✕ FERMER</button><span id="em-linfo">${esc(ch.nom)}</span><span class="em-lact"><button type="button" class="em-b" data-loupe="1" aria-label="Agrandir la page">⌕ LOUPE</button>${lectDe === "liste" ? `<button type="button" class="em-b" data-lmod="1">✎ MODIFIER</button>` : ""}</span></div><div class="em-livrez" id="em-livrez"></div><div class="em-lbas"><span id="em-lnum"></span><span>${SENSL[fm().sens]}</span></div>`;
+  if (depart) return monte(depart);
+  // l'arrivée du Carnet et du Manuscrit : le livre fermé tombe devant toi, se pose avec un bruit sourd, puis sa couverture se soulève un instant
+  monte(0); const z = $("em-livrez"); z.classList.remove("drop"); void z.offsetWidth; z.classList.add("drop");
+  setTimeout(() => { try { window.Trois && window.Trois.Son.pose(0, 1.2); } catch (_) { /* pas de son */ } }, 510);
+  setTimeout(() => z.classList.remove("drop"), 820);
+}
+// les pages du livre : couverture, garde, les planches (une double page sur deux pages en vis-à-vis), garde, quatrième
+// les gardes : sur une BD, le papier collé dans la couverture porte un motif (des vignettes de la série, à la manière des albums classiques)
+const GARDES = { bd: "#2f5f8f", comics: "#7a1f1f", manga: "" };
+function pagesDuLivre() {
+  const ch = P.chaps[P.chap], rtl = fm().sens === "rtl", pap = PAPIERS[P.papier] || PAPIERS.offset, fond = P.format === "manga" && P.papier === "journal" ? CAHIERS[P.chap % CAHIERS.length] : pap.c;
+  const couv = I(P.couv || ch.pl[0].src), rig = P.reliure === "rigide", cls0 = `em-lp pap-${P.papier} ${P.g < 70 ? "fin" : ""}`;
+  // la chasse : sur une couverture rigide, le carton dépasse des pages (en haut, en bas, côté tranche)
+  const cls = (i) => cls0 + (rig ? ` chasse ${i % 2 === 0 ? "ch-d" : "ch-g"}` : "");
+  const out = [], lab = [], num = numeros(ch), teinte = P.gardeC || GARDES[P.format] || "";
+  const img = (src, moitie, dos) => `<div class="em-pgi" style="background-image:url(${I(src)});${moitie ? `background-size:200% 100%;background-position:${moitie === "g" ? "0" : "100%"} 0` : ""}"></div>${dos ? `<div class="em-transp" style="background-image:url(${I(dos)})"></div>` : ""}<i class="em-grain"></i>${pap.reflet ? `<i class="em-reflet"></i>` : ""}`;
+  const garde = () => teinte && (rig || P.format === "bd") ? `<div class="em-gardepat" style="background-image:url(${couv})"></div><i class="em-gardevoile" style="background:${teinte}"></i>` : P.jaq || P.reliure === "rabats" ? `<div class="em-rabat" style="background-image:url(${couv})"></div>` : "";
+  const mors = (cote) => (rig ? `<i class="em-mors ${cote}"></i>` : "");
+  out.push({ html: `<div class="em-pgi couv" style="background-image:url(${couv})"></div>${P.fin === "brillant" ? `<i class="em-reflet fort"></i>` : P.fin === "soft" ? `<i class="em-soft"></i>` : ""}${rig ? `<i class="em-carton"></i>${mors(rtl ? "d" : "g")}` : ""}${P.jaq ? `<i class="em-jaqpli ${rtl ? "d" : ""}"></i>` : ""}`, cls: `em-lp couvp ${rig ? "rigide" : ""}` }); lab.push("Couverture");
+  out.push({ html: garde(), cls: `em-lp garde ${rig ? "dure" : ""}`, acc: teinte && (rig || P.format === "bd") ? teinte : fond }); lab.push("");
+  // la page de titre, comme dans un vrai album ou un vrai tome ; on s'en passe si elle décalerait la première double page
+  const avant = ch.pl.findIndex((p) => p.double), avecTitre = avant < 0 || (3 + ch.pl.slice(0, avant).length) % 2 === 1;
+  if (avecTitre) out.push({ html: `<div class="em-titre"><small>${esc(FORMATS[P.format].l.toUpperCase())}</small><b>${esc(P.titre)}</b>${P.chaps.length > 1 || P.tome ? `<em>${esc(P.tome ? "Tome " + P.tome : ch.nom)}</em>` : ""}<span>${esc(P.auteur || "")}</span><i>STATION NEXUS</i></div><i class="em-grain"></i>`, cls: cls(2) }); if (avecTitre) lab.push("Titre");
+  ch.pl.forEach((p, k) => {
+    if (p.double) { if (out.length % 2 === 0) { out.push({ html: `<i class="em-grain"></i>`, cls: cls(out.length) }); lab.push(""); } const premier = rtl ? "d" : "g"; out.push({ html: img(p.src, premier), cls: cls(out.length) }); out.push({ html: img(p.src, premier === "d" ? "g" : "d"), cls: cls(out.length) }); lab.push(String(num[k]), String(num[k] + 1)); return; }
+    out.push({ html: "", cls: cls(out.length), src: p.src }); lab.push(String(num[k]));
+  });
+  // la transparence d'un papier fin : on devine, à l'envers, la page imprimée au dos de la feuille
+  out.forEach((pg, i) => { if (pg.src) { const dos = P.g < 70 ? out[i % 2 === 0 ? i + 1 : i - 1] : null; pg.html = img(pg.src, null, dos && dos.src); } });
+  if (out.length % 2 === 1) { out.push({ html: `<i class="em-grain"></i>`, cls: cls(out.length) }); lab.push(""); }
+  out.push({ html: garde() || `<div class="em-fin4"><b>${esc(P.titre)}</b><span>${esc(P.auteur || "")}</span></div>`, cls: `em-lp garde ${rig ? "dure" : ""}`, acc: teinte && (rig || P.format === "bd") ? teinte : fond }); lab.push("");
+  // la quatrième : le résumé, les autres tomes ou chapitres, le code-barres
+  const autres = P.chaps.filter((c) => c.pl.length).slice(0, 6);
+  out.push({ html: `<div class="em-pgi couv dos4" style="background-image:url(${couv})"></div><div class="em-q4"><b>${esc(P.titre)}</b>${P.resume ? `<p>${esc(P.resume)}</p>` : `<span>${esc(P.auteur || "")}</span>`}${autres.length > 1 ? `<div class="em-tomes">${autres.map((c, n) => `<i style="background-image:url(${I(c.pl[0].src)})"><u>${n + 1}</u></i>`).join("")}</div>` : ""}<i class="em-ean"></i></div>${rig ? `<i class="em-carton"></i>${mors(rtl ? "g" : "d")}` : ""}`, cls: `em-lp couvp ${rig ? "rigide" : ""}` }); lab.push("Quatrième");
+  out.forEach((pg) => { pg.acc = pg.acc || fond; });
+  return { out, lab };
+}
+function monte(depart, brut) {
+  const z = $("em-livrez"); if (!z) return; const ch = P.chaps[P.chap], r = ratio(), W0 = z.clientWidth - 16, H0 = z.clientHeight - 16;
+  let ph = H0, pw = ph * r, deux = innerWidth > innerHeight * 1.05 && 2 * pw <= W0;
+  if (!deux) { pw = Math.min(W0, ph * r); ph = pw / r; } else if (2 * pw > W0) { pw = W0 / 2; ph = pw / r; }
+  const { out, lab } = pagesDuLivre(); pagesL = out; labels = lab;
+  // de l'indice d'une planche à l'indice de sa page dans le livre
+  let pi = 0; if (depart) { const av = ch.pl.findIndex((p) => p.double); let k = av < 0 || (3 + av) % 2 === 1 ? 3 : 2, n = 0; for (const p of ch.pl) { if (n === depart) break; if (p.double) { if (k % 2 === 0) k++; k += 2; } else k++; n++; } pi = k; }
+  if (brut != null) pi = brut;
+  livre && livre.detruire && livre.detruire();
+  z.style.setProperty("--paper", (PAPIERS[P.papier] || PAPIERS.offset).c);
+  livre = window.Livre(z, out.map((p) => ({ html: p.html, cls: p.cls, acc: p.acc })), { pw: Math.round(pw), ph: Math.round(ph), deux, rigide: P.reliure === "rigide", rtl: fm().sens === "rtl", depart: pi, attente: 1000 });
+  let derniere = null;
+  livre.onchange = (info) => { if (!$("em-lnum")) return; if (derniere !== null && derniere !== info.a) { try { window.Trois && window.Trois.Son.papier(); } catch (_) { /* pas de son */ } } const venait = derniere; derniere = info.a; if (!deux && info.a === 2 && venait === 1) setTimeout(() => livre && livre.suivante(), 60); /* sur téléphone, après la couverture, on glisse tout de suite vers la première page */ const a = labels[info.a - 1], b = info.b ? labels[info.b - 1] : ""; const fin0 = info.a >= info.N - 1; $("em-lnum").innerHTML = fin0 ? `<span>Fin ${wt() ? "de l'épisode" : "du chapitre"}</span>${P.chap + 1 < P.chaps.length && P.chaps[P.chap + 1].pl.length ? ` <button type="button" class="em-lien" data-lsuiv="1">${mot().Ch} suivant ›</button>` : ""}` : [a, b].some((x) => /^\d/.test(x || "")) ? `Page ${[a, b].filter((x) => /^\d/.test(x || "")).join(" – ")} / ${numeros(ch).length ? numeros(ch)[numeros(ch).length - 1] + (ch.pl[ch.pl.length - 1].double ? 1 : 0) : 0}` : info.a === 1 ? "Couverture · touche ou fais glisser pour l'ouvrir" : ""; z._info = info; };
+}
+function loupe() {
+  const z = $("em-livrez"), info = z && z._info; if (!info) return; const idx = [info.a, info.b].filter(Boolean).map((k) => k - 1).filter((k) => pagesL[k] && /em-pgi/.test(pagesL[k].html));
+  const srcs = idx.map((k) => (pagesL[k].html.match(/url\(([^)]+)\)/) || [])[1]).filter(Boolean), uniques = [...new Set(srcs)];
+  if (!uniques.length) return toast("Rien à agrandir sur cette page.");
+  const o = document.createElement("div"); o.className = "em-zoomv"; o.innerHTML = `<div class="em-lhaut"><button type="button" class="em-b" data-zferme="1">✕ FERMER LA LOUPE</button><span>Fais glisser pour te déplacer</span></div><div class="em-zoomc" style="--n:${uniques.length};--z:2"><div class="in">${(fm().sens === "rtl" ? uniques.slice().reverse() : uniques).map((u) => `<img src="${u}" alt="" draggable="false">`).join("")}</div></div><div class="em-zoomb"><button type="button" class="em-b" data-zp="-1" aria-label="Moins">−</button><b id="em-zv">×2</b><button type="button" class="em-b" data-zp="1" aria-label="Plus">+</button></div>`;
+  $("em-lect").appendChild(o);
+  const c = o.querySelector(".em-zoomc"); requestAnimationFrame(() => { c.scrollLeft = (c.scrollWidth - c.clientWidth) / 2; });
+}
+function zoomLoupe(d) { const c = $("em-lect").querySelector(".em-zoomc"); if (!c) return; const z = Math.min(4, Math.max(1, (+getComputedStyle(c).getPropertyValue("--z") || 2) + d)); const cx = (c.scrollLeft + c.clientWidth / 2) / c.scrollWidth, cy = (c.scrollTop + c.clientHeight / 2) / c.scrollHeight; c.style.setProperty("--z", z); $("em-zv").textContent = "×" + z; c.scrollLeft = cx * c.scrollWidth - c.clientWidth / 2; c.scrollTop = cy * c.scrollHeight - c.clientHeight / 2; }
+function fin() { const n = P.chap + 1 < P.chaps.length && P.chaps[P.chap + 1].pl.length; return `<div class="em-fin"><b>Fin ${wt() ? "de l'épisode" : "du chapitre"}</b><span>${esc(P.chaps[P.chap].nom)} · ${esc(P.titre)}</span>${n ? `<button type="button" class="em-go" data-lsuiv="1">${mot().Ch.toUpperCase()} SUIVANT ›</button>` : ""}<button type="button" class="em-go creux" data-lferme="1">FERMER</button></div>`; }
+const tourne = (d) => { if (!livre || $("em-lect").querySelector(".em-zoomv")) return; const rtl = fm().sens === "rtl"; void rtl; (d > 0 ? livre.suivante : livre.precedente)(); };
+let lectDe = "proj";
+function lecteurDepuis(d) { lectDe = d; P.chap = Math.max(0, P.chaps.findIndex((c) => c.pl.length)); tab = "pl"; lecteur(0); }
+const fermeLecteur = () => { livre && livre.detruire && livre.detruire(); livre = null; $("em-lect").classList.remove("on"); $("em-lect").innerHTML = ""; if (lectDe === "liste") { lectDe = "proj"; return montre("liste"); } if (ecran === "proj" && tab === "pl") planches(); };
+
+// ===================== les gestes =====================
+function montre(e) { ecran = e; deplace = -1; ["liste", "wiz", "proj"].forEach((k) => $("em-" + k).classList.toggle("on", k === e)); $("em-ret").textContent = e === "liste" ? "‹ PROTOTYPES" : e === "wiz" ? "‹ ANNULER" : "‹ MES EMAKI"; $("em-nom").disabled = e !== "proj"; if (e === "liste") { $("em-nom").textContent = "Mes emaki"; liste(); } if (e === "wiz") { $("em-nom").textContent = "Nouvel emaki"; wiz(); } if (e === "proj") projet(); }
+$("em-ret").onclick = () => (ecran === "liste" ? aller("") : montre("liste"));
+$("em-nom").onclick = () => ecran === "proj" && reglages();
+$("em-listec").addEventListener("click", (e) => {
+  const fl = e.target.closest("[data-filt]"); if (fl) { FILT = fl.dataset.filt; return liste(); }
+  const vl = e.target.closest("[data-vuel]"); if (vl) { VUEL = vl.dataset.vuel; return liste(); }
+  if (e.target.closest(".em-row") && !e.target.closest("button")) { FICHE = +e.target.closest(".em-row").dataset.fiche; return liste(); }
+  const fc = e.target.closest("[data-fiche]"); if (fc && !e.target.closest(".em-row")) { FICHE = +fc.dataset.fiche; return liste(); }
+  if (e.target.matches("[data-fermef]")) { FICHE = -1; return liste(); }
+  const al = e.target.closest("[data-atlivre2]"); if (al) { FICHE = -1; P = MES[+al.dataset.atlivre2]; tab = P.chaps.some((c) => c.pl.length) ? "pl" : P.outils[0]; sbi = 0; montre("proj"); const b = document.querySelector("#p10 [data-atlivre]"); if (b) b.click(); return; }
+  if (e.target.closest("[data-lirel],[data-ouv]")) FICHE = -1;
+  if (e.target.closest(".em-res") && !e.target.closest("button")) { FICHE = -1; }
+  const sl = e.target.closest("[data-sel]"); if (sl) { const i = +sl.dataset.sel; if (i === SEL && pagesDe(MES[i])) { P = MES[i]; return lecteurDepuis("liste"); } SEL = i; return liste(); }
+  const lr = e.target.closest("[data-lirel]"); if (lr) { P = MES[+lr.dataset.lirel]; return lecteurDepuis("liste"); }
+  if (e.target.closest("[data-nouv]")) { W = { etape: 0, quoi: "pl", format: "", D: null, vue: "livre", on: null, auteur: "" }; return montre("wiz"); }
+  const o = e.target.closest("[data-ouv]"); if (o) { P = MES[+o.dataset.ouv]; tab = P.chaps.some((c) => c.pl.length) ? "pl" : P.outils[0]; sbi = 0; montre("proj"); }
+});
+$("em-wiz").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset; let anim = false;
+  if (d.go) W.etape = +d.go;
+  else if (d.fmt) { if (W.format !== d.fmt || !W.D) { W.format = d.fmt; W.D = brouillon(d.fmt); W.on = null; W.vue = "livre"; W._ouv = false; } W.etape = 1; anim = true; }
+  else if (d.wong) { W.on = d.wong; W.vue = d.wong === "pap" ? "pages" : "livre"; } else if (d.wvue) W.vue = d.wvue;
+  else if (d.acimg) return choisir("image/*", false, (f) => { W.D.couv = URL.createObjectURL(f[0]); wiz(); });
+  else if (W.D && appliqueChoix(W.D, d)) { setTimeout(() => { const k = $("em-corps").querySelector(".em-wbk"); if (k) { k.classList.remove("pop"); void k.offsetWidth; k.classList.add("pop"); } }, 0); }
+  else if (d.quoi) { W.quoi = d.quoi; if (d.quoi === "pl") return choisir("image/*,application/pdf,.zip,.cbz,application/zip", true, async (fs) => { toast("Lecture des fichiers…"); const out = await fichiersEnPages(fs); out.forEach((p) => { if (W.D.format !== "webtoon" && p.w / p.h > 1.1) p.double = true; W.D.chaps[0].pl.push(p); }); if (out.length) toast(`${out.length} page${out.length > 1 ? "s" : ""} prête${out.length > 1 ? "s" : ""}.`); wiz(); }); if (d.quoi === "vide") return creer(); }
+  else if (d.rec) { if (!W.etape) return montre("liste"); W.etape--; }
+  else if (d.av) { if (W.etape === 0 && !W.D) return; if (W.etape < 2) { W.etape++; anim = true; } else return creer(); } else return;
+  wiz(anim); });
+$("em-wiz").addEventListener("input", (e) => { if (!W.D) return; if (e.target.id === "em-titre") { W.D.titre = e.target.value; const t = $("em-corps").querySelector(".em-wbk .fc>b"); if (t) t.textContent = W.D.titre || "Ton titre"; } if (e.target.id === "em-auteur") W.D.auteur = e.target.value; });
+$("em-wiz").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur(); });
+// un fichier à choisir, pour le script ou le storyboard
+function choisir(accept, multi, fn) { const f = document.createElement("input"); f.type = "file"; f.accept = accept; f.multiple = multi; f.onchange = () => f.files.length && fn([...f.files]); f.click(); }
+async function importerSB(files) { fermeFeuil(); toast("Lecture des fichiers…"); const out = await fichiersEnPages(files); if (!out.length) return; const at = P.sb.length ? sbi + 1 : 0; P.sb.splice(at, 0, ...out.map((p) => ({ img: p.src }))); sbi = at; dessin = false; storyboard(); toast(`${pluriel(out.length, "page")} de storyboard importée${out.length > 1 ? "s" : ""}.`); }
+function action(b) {
+  const d = b.dataset, ch = P.chaps[P.chap];
+  if (d.tab) { tab = d.tab; dessin = false; deplace = -1; return projet(); }
+  if (d.plus) return plus();
+  if (d.atlivre) return atelierLivre();
+  if (d.import === "script") return choisir(".docx,.pdf,.txt,.md,text/plain,application/pdf", false, (f) => importerScript(f[0]));
+  if (d.import === "sb") return choisir("image/*,application/pdf", true, importerSB);
+  if (d.exemple) { P.script = lignes(wt() ? SCRIPT_WT : SCRIPT_MANGA); return script(); }
+  if (d.lx) { P.script.splice(+d.lx, 1); return script(); }
+  if (d.add) return ajouterLigne(d.add);
+  if (d.versb) return versStoryboard();
+  if (d.sbp) { sbi += +d.sbp; return storyboard(); }
+  if (d.sbadd) return choixGabarit(true);
+  if (d.sbgab) return choixGabarit(false);
+  if (d.sbplus) return sbOptions();
+  if (d.crayon) { dessin = !dessin; return storyboard(); }
+  if (d.sbpdf) return gabaritsPdf();
+  if (d.case != null && !dessin) return noteCase(+d.case);
+  if (d.chapitres) return chapitres();
+  if (d.ex) return exemplesControle();
+  if (d.annule) { deplace = -1; return planches(); }
+  if (d.pl) { const i = +d.pl; if (deplace >= 0) { const [p] = ch.pl.splice(deplace, 1); ch.pl.splice(i, 0, p); deplace = -1; planches(); return toast("Page déplacée."); } return fichePlanche(i); }
+  if (d.lire) return lecteur(0);
+  if (d.couvch) return choixCouv();
+}
+$("em-proj").addEventListener("click", (e) => { const b = e.target.closest("button,[data-case]"); if (b) action(b); });
+$("em-proj").addEventListener("focusin", (e) => { if (e.target.dataset.li != null) focusL = +e.target.dataset.li; });
+$("em-proj").addEventListener("input", (e) => { if (e.target.dataset.li != null) P.script[+e.target.dataset.li].x = e.target.innerText; });
+$("em-proj").addEventListener("change", (e) => { if (e.target.classList.contains("em-fic")) { deposer([...e.target.files]); e.target.value = ""; } });
+["dragover", "dragleave", "drop"].forEach((ev) => $("em-proj").addEventListener(ev, (e) => { const d = e.target.closest("#em-drop,.em-pgr"); if (!d || (ev !== "dragleave" && !e.dataTransfer.types.includes("Files"))) return; e.preventDefault(); d.classList.toggle("sur", ev === "dragover"); if (ev === "drop") deposer([...e.dataTransfer.files]); }));
+// sur ordinateur, on peut aussi glisser une page pour la ranger
+let tire = -1;
+$("em-proj").addEventListener("dragstart", (e) => { const t = e.target.closest(".em-th[data-pl]"); if (t) { tire = +t.dataset.pl; e.dataTransfer.effectAllowed = "move"; } });
+$("em-proj").addEventListener("dragover", (e) => { if (tire >= 0 && e.target.closest(".em-th[data-pl]")) e.preventDefault(); });
+$("em-proj").addEventListener("drop", (e) => { const t = e.target.closest(".em-th[data-pl]"); if (tire < 0 || !t) return; e.preventDefault(); const ch = P.chaps[P.chap], [p] = ch.pl.splice(tire, 1); ch.pl.splice(+t.dataset.pl, 0, p); tire = -1; planches(); });
+$("em-proj").addEventListener("dragend", () => { tire = -1; });
+$("em-feuil").addEventListener("click", (e) => {
+  const F = $("em-feuil"); if (e.target === F || e.target.closest("[data-ferme]")) { fermeFeuil(); if (ecran === "proj") projet(); return; }
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset, ch = P.chaps[P.chap], i = F._pl;
+  if (d.couvch) return choixCouv();
+  if (d.plus) return plus();
+  if (d.atlivre) { F.classList.remove("on"); return atelierLivre(); }
+  if (d.couvpl) { P.couv = ch.pl[+d.couvpl].src; F.classList.remove("on"); planches(); return toast("C'est ta couverture."); }
+  if (d.couvimp) return choisir("image/*", false, async (fs) => { const [p0] = await fichiersEnPages(fs); if (p0) { P.couv = p0.src; F.classList.remove("on"); planches(); toast("Couverture importée."); } });
+  if (d.confirme) return F._ok && F._ok();
+  if (d.import) return action(b);
+  if (d.ajout && !d.gab) { P.outils.push(d.ajout); tab = d.ajout; fermeFeuil(); return projet(); }
+  if (d.rfmt) { P.format = d.rfmt; P.taille = FORMATS[P.format].tailles[0][0]; if (EDITIONS[P.format]) appliqueEd(P, EDITIONS[P.format][0]); return reglages(); }
+  if (d.rtaille) { P.taille = d.rtaille; return reglages(); }
+  if (d.rfeuille) { P.feuille = d.rfeuille; return reglages(); }
+  if (d.redition) { appliqueEd(P, EDITIONS[P.format].find((x) => x.k === d.redition)); return reglages(); }
+  if (d.rpapier) { P.papier = d.rpapier; return reglages(); }
+  if (d.rg) { P.g = +d.rg; return reglages(); }
+  if (d.rcouv) { P.reliure = d.rcouv; return reglages(); }
+  if (d.rjaq) { P.jaq = P.jaq ? 0 : 1; return reglages(); }
+  if (d.rfin) { P.fin = d.rfin; return reglages(); }
+  if (d.gab) { if (d.gnouv) { P.sb.splice(P.sb.length ? sbi + 1 : 0, 0, { tpl: d.gab, notes: {}, trait: "" }); sbi = P.sb.length === 1 ? 0 : sbi + 1; } else { P.sb[sbi].tpl = d.gab; P.sb[sbi].notes = {}; } fermeFeuil(); return storyboard(); }
+  if (d.efface) { P.sb[sbi].trait = ""; fermeFeuil(); return storyboard(); }
+  if (d.sbmv) { const j = sbi + +d.sbmv; [P.sb[sbi], P.sb[j]] = [P.sb[j], P.sb[sbi]]; sbi = j; fermeFeuil(); return storyboard(); }
+  if (d.sbx) { if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = "Touche encore pour retirer"; return; } P.sb.splice(sbi, 1); sbi = Math.max(0, sbi - 1); fermeFeuil(); return storyboard(); }
+  if (d.sbpdf) { fermeFeuil(); return gabaritsPdf(); }
+  if (d.chap) { P.chap = +d.chap; return chapitres(); }
+  if (d.chapadd) { P.chaps.push({ nom: `${mot().Ch} ${P.chaps.length + 1}`, etat: "En cours", pl: [] }); P.chap = P.chaps.length - 1; return chapitres(); }
+  if (d.etat) { ch.etat = d.etat; chapitres(); return toast(d.etat === "En ligne" ? "En ligne : il se lit sur ta Station." : d.etat === "Programmée" ? "Programmé : il paraîtra à la date choisie." : `Marqué « ${d.etat} ».`); }
+  if (d.chx) { if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = `Touche encore : ${pluriel(ch.pl.length, mot().pl)} seront retirées`; return; } P.chaps.splice(P.chap, 1); P.chap = Math.max(0, P.chap - 1); return chapitres(); }
+  if (d.lireici) { fermeFeuil(); return lecteur(i); }
+  if (d.deplacer) { deplace = i; fermeFeuil(); planches(); return; }
+  if (d.ajuster) return ajuster(i);
+  if (d.double) { ch.pl[i].double = !ch.pl[i].double; planches(); return fichePlanche(i); }
+  if (d.couv) { P.couv = ch.pl[i].src; planches(); toast("C'est la couverture."); return fichePlanche(i); }
+  if (d.remplace) return choisir("image/*", false, async (f) => { const [p] = await fichiersEnPages(f); if (p) { p.double = ch.pl[i].double; ch.pl[i] = p; planches(); fichePlanche(i); toast("Page remplacée."); } });
+  if (d.plx) { if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = "Touche encore pour retirer"; return; } ch.pl.splice(i, 1); fermeFeuil(); return planches(); }
+});
+$("em-feuil").addEventListener("input", (e) => {
+  const F = $("em-feuil"), t = e.target;
+  if (t.dataset.nt) { const pg = P.sb[sbi], c = F._case; pg.notes = pg.notes || {}; pg.notes[c] = { ...(pg.notes[c] || {}), [t.dataset.nt]: t.value }; }
+  if (t.dataset.reg) { P[t.dataset.reg] = t.value; if (t.dataset.reg === "titre") $("em-nom").textContent = t.value || "Sans titre"; }
+  if (t.dataset.chnom) P.chaps[P.chap].nom = t.value;
+});
+$("em-lect").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.lferme) return fermeLecteur(); if (b.dataset.lmod) { lectDe = "proj"; fermeLecteur(); return montre("proj"); } if (b.dataset.zp) return zoomLoupe(+b.dataset.zp); if (b.dataset.lp) return tourne(+b.dataset.lp); if (b.dataset.loupe) return loupe(); if (b.dataset.zferme) return b.closest(".em-zoomv").remove(); if (b.dataset.lsuiv) { P.chap++; return lecteur(0); } });
+addEventListener("keydown", (e) => { if (!root.classList.contains("on") || !$("em-lect").classList.contains("on") || wt()) return; const rtl = fm().sens === "rtl"; if (e.key === "ArrowLeft") tourne(rtl ? 1 : -1); if (e.key === "ArrowRight") tourne(rtl ? -1 : 1); if (e.key === "Escape") { const zv = $("em-lect").querySelector(".em-zoomv"); return zv ? zv.remove() : fermeLecteur(); } });
+let rt = 0; addEventListener("resize", () => { if (!root.classList.contains("on")) return; clearTimeout(rt); rt = setTimeout(() => { if ($("em-lect").classList.contains("on") && !wt() && !$("em-lect").querySelector(".em-zoomv") ) { const z = $("em-livrez"), i0 = z && z._info ? (z._info.b || z._info.a) - 1 : 0; monte(0, Math.max(0, i0)); } else if (ecran === "proj" && tab === "sb") storyboard(); }, 250); });
+// ===================== ajuster une planche : recadrer, remplir ou montrer tout, pivoter, couper les bords =====================
+// le réglage est « cuit » dans une nouvelle image à la bonne forme : le livre, les vignettes et la Station la lisent telle quelle ; l'originale est gardée
+let AJ = null;
+const AJ_FONDS = [["papier", "Papier"], ["blanc", "Blanc"], ["noir", "Noir"]];
+const ajFond = (k) => (k === "blanc" ? "#ffffff" : k === "noir" ? "#111111" : feuille());
+function ajuster(i) {
+  const ch = P.chaps[P.chap], p = ch.pl[i], src = p.orig || p.src, im = new Image(), a = p.aj || {};
+  im.onload = () => {
+    const r = im.naturalWidth / im.naturalHeight, c = wt() ? null : ratio() * (p.double ? 2 : 1);
+    AJ = { i, im, mode: a.mode || (c && Math.abs(r - c) / c > .05 ? "remplir" : "montrer"), x: a.x ?? .5, y: a.y ?? .5, z: a.z || 1, rot: a.rot || 0, fond: a.fond || "papier", rogne: a.rogne || null };
+    fermeFeuil(); $("em-aj").classList.add("on"); ajRendu();
+  };
+  im.onerror = () => toast("Cette image n'a pas pu s'ouvrir ici.");
+  im.src = I(src);
+}
+// la source utile (bords coupés) et sa taille une fois pivotée
+function ajSource() { const im = AJ.im, W = im.naturalWidth, H = im.naturalHeight, r = AJ.rogne || { l: 0, t: 0, r: 0, b: 0 }; const sx = W * r.l, sy = H * r.t, sw = W * (1 - r.l - r.r), sh = H * (1 - r.t - r.b); return { sx, sy, sw, sh, ew: AJ.rot % 180 ? sh : sw, eh: AJ.rot % 180 ? sw : sh }; }
+const ajCible = () => { const p = P.chaps[P.chap].pl[AJ.i], s = ajSource(); return wt() ? s.ew / s.eh : ratio() * (p.double ? 2 : 1); };
+function ajDessine(ctx, W, H) {
+  const s = ajSource(), m = wt() ? "etirer" : AJ.mode;
+  ctx.fillStyle = ajFond(AJ.fond); ctx.fillRect(0, 0, W, H);
+  let kx, ky;
+  if (m === "etirer") { kx = W / s.ew; ky = H / s.eh; } else { kx = ky = (m === "remplir" ? Math.max(W / s.ew, H / s.eh) : Math.min(W / s.ew, H / s.eh)) * AJ.z; }
+  const dw = s.ew * kx, dh = s.eh * ky, left = m === "etirer" ? 0 : (W - dw) * AJ.x, top = m === "etirer" ? 0 : (H - dh) * AJ.y;
+  ctx.save(); ctx.imageSmoothingQuality = "high"; ctx.translate(left + dw / 2, top + dh / 2); ctx.rotate((AJ.rot * Math.PI) / 180);
+  const iw = AJ.rot % 180 ? dh : dw, ih = AJ.rot % 180 ? dw : dh;
+  ctx.drawImage(AJ.im, s.sx, s.sy, s.sw, s.sh, -iw / 2, -ih / 2, iw, ih); ctx.restore();
+  return { dw, dh };
+}
+// la hauteur de sortie : la vraie finesse de l'image, jamais gonflée (la vérification reste honnête)
+function ajTaille() {
+  const s = ajSource(), c = ajCible(), m = wt() ? "etirer" : AJ.mode;
+  let h = m === "etirer" ? s.eh : 1 / ((m === "remplir" ? Math.max(c / s.ew, 1 / s.eh) : Math.min(c / s.ew, 1 / s.eh)) * AJ.z);
+  h = Math.round(Math.min(3200, Math.max(300, h))); return [Math.round(h * c), h];
+}
+function ajRendu() {
+  const p = P.chaps[P.chap].pl[AJ.i], M = mot(), w = wt(), m = AJ.mode, num = numeros(P.chaps[P.chap])[AJ.i];
+  const carte = (k, l, d, vis) => `<button type="button" class="em-ajm ${m === k ? "on" : ""}" data-ajmode="${k}"><span class="vis ${k}">${vis}</span><b>${l}</b><small>${d}</small></button>`;
+  $("em-aj").innerHTML = `<div class="em-ajtop"><button type="button" class="em-go creux" data-ajx="1">ANNULER</button><b>Ajuster la ${M.pl} ${num}</b><button type="button" class="em-go" data-ajok="1">APPLIQUER</button></div>
+    <div class="em-ajscene" id="em-ajscene"><canvas id="em-ajcv"></canvas><p class="em-ajaide">${w || m === "etirer" ? "" : "Glisse pour placer l'image · pince ou fais rouler pour zoomer"}</p></div>
+    <div class="em-ajbas">
+      ${w ? "" : `<div class="em-ajmodes">${carte("remplir", "Remplir la page", "Coupe ce qui dépasse", "<i></i>")}${carte("montrer", "Tout montrer", "Ajoute des marges", "<i></i>")}${carte("etirer", "Étirer", "Déforme un peu", "<i></i>")}</div>`}
+      ${w || m === "etirer" ? "" : `<label class="em-ajzoom"><span>−</span><input type="range" id="em-ajz" min="${m === "remplir" ? 1 : .5}" max="${m === "remplir" ? 3 : 1}" step=".01" value="${AJ.z}" aria-label="Zoom"><span>+</span></label>`}
+      <div class="em-ajchips"><button type="button" class="em-chip" data-ajrot="1">↻ Pivoter</button><button type="button" class="em-chip ${AJ.rogne ? "on" : ""}" data-ajrogne="1">✂ Couper les bords vides</button>${!w && m === "montrer" ? AJ_FONDS.map(([k, l]) => `<button type="button" class="em-chip ${AJ.fond === k ? "on" : ""}" data-ajfond="${k}"><i class="em-pastille" style="background:${ajFond(k)}"></i>${l}</button>`).join("") : ""}${p.orig ? `<button type="button" class="em-chip" data-ajorig="1">Revenir à l'originale</button>` : ""}</div>
+    </div>`;
+  ajPreview();
+}
+function ajPreview() {
+  const sc = $("em-ajscene"), cv = $("em-ajcv"); if (!sc || !cv) return;
+  const c = ajCible(), mw = sc.clientWidth - 28, mh = sc.clientHeight - 40; let W = mw, H = W / c; if (H > mh) { H = mh; W = H * c; }
+  const d = devicePixelRatio || 1; cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.width = W + "px"; cv.style.height = H + "px";
+  const ctx = cv.getContext("2d"); ctx.scale(d, d); AJ.vue = { W, H, ...ajDessine(ctx, W, H) };
+  // le filet de la page : ce qui sera lu
+  ctx.strokeStyle = "rgba(59,125,221,.9)"; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
+}
+// couper les bords vides : on lit l'image en petit et on enlève les bandes de la couleur des coins
+function ajRogne() {
+  const im = AJ.im, k = Math.min(1, 500 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const x = cv.getContext("2d"); x.drawImage(im, 0, 0, w, h);
+  let D; try { D = x.getImageData(0, 0, w, h).data; } catch (_) { return null; }
+  const px = (i, j) => { const o = (j * w + i) * 4; return [D[o], D[o + 1], D[o + 2]]; }, fond = px(0, 0), loin = (c) => Math.abs(c[0] - fond[0]) + Math.abs(c[1] - fond[1]) + Math.abs(c[2] - fond[2]) > 48;
+  const ligne = (j) => { let n = 0; for (let i = 0; i < w; i++) if (loin(px(i, j))) n++; return n > w * .01; }, col = (i) => { let n = 0; for (let j = 0; j < h; j++) if (loin(px(i, j))) n++; return n > h * .01; };
+  let t = 0, b = h - 1, l = 0, r = w - 1; while (t < b && !ligne(t)) t++; while (b > t && !ligne(b)) b--; while (l < r && !col(l)) l++; while (r > l && !col(r)) r--;
+  const R = { l: l / w, t: t / h, r: (w - 1 - r) / w, b: (h - 1 - b) / h };
+  return R.l + R.t + R.r + R.b < .01 ? null : R;
+}
+async function ajAppliquer() {
+  const ch = P.chaps[P.chap], p = ch.pl[AJ.i], [W, H] = ajTaille(), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  ajDessine(cv.getContext("2d"), W, H);
+  const blob = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", .92)); if (!blob) return toast("La page n'a pas pu être enregistrée ici.");
+  const ancien = p.src, src = URL.createObjectURL(blob);
+  Object.assign(p, { orig: p.orig || p.src, src, w: W, h: H, kb: Math.round(blob.size / 1024), aj: { mode: AJ.mode, x: AJ.x, y: AJ.y, z: AJ.z, rot: AJ.rot, fond: AJ.fond, rogne: AJ.rogne } });
+  if (P.couv === ancien) P.couv = src;
+  ajFerme(); planches(); fichePlanche(AJ_I); toast("Page ajustée. L'originale est gardée.");
+}
+let AJ_I = 0;
+const ajFerme = () => { AJ_I = AJ ? AJ.i : 0; $("em-aj").classList.remove("on"); };
+$("em-aj").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || !AJ) return; const d = b.dataset;
+  if (d.ajx) { ajFerme(); return fichePlanche(AJ.i); }
+  if (d.ajok) return ajAppliquer();
+  if (d.ajmode) { AJ.mode = d.ajmode; AJ.z = 1; AJ.x = AJ.y = .5; }
+  if (d.ajrot) AJ.rot = (AJ.rot + 90) % 360;
+  if (d.ajfond) AJ.fond = d.ajfond;
+  if (d.ajrogne) { if (AJ.rogne) AJ.rogne = null; else { AJ.rogne = ajRogne(); if (!AJ.rogne) toast("Pas de bord vide à couper sur cette image."); } }
+  if (d.ajorig) { const ch = P.chaps[P.chap], p = ch.pl[AJ.i]; if (P.couv === p.src) P.couv = p.orig; p.src = p.orig; delete p.orig; delete p.aj; const im = AJ.im; p.w = im.naturalWidth; p.h = im.naturalHeight; ajFerme(); planches(); toast("L'originale est revenue."); return fichePlanche(AJ_I); }
+  ajRendu();
+});
+$("em-aj").addEventListener("input", (e) => { if (e.target.id === "em-ajz" && AJ) { AJ.z = +e.target.value; ajPreview(); } });
+// glisser pour placer, pincer ou la molette pour zoomer
+{ const pts = new Map(); let d0 = 0, z0 = 1;
+  $("em-aj").addEventListener("pointerdown", (e) => { if (e.target.id !== "em-ajcv" || !AJ) return; e.target.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = AJ.z; } });
+  $("em-aj").addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId) || !AJ || !AJ.vue || wt() || AJ.mode === "etirer") return; const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const zmin = AJ.mode === "remplir" ? 1 : .5, zmax = AJ.mode === "remplir" ? 3 : 1;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; AJ.z = Math.min(zmax, Math.max(zmin, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1))); }
+    else { const { W, H, dw, dh } = AJ.vue; if (Math.abs(W - dw) > 1) AJ.x = Math.min(1, Math.max(0, AJ.x + (e.clientX - prev[0]) / (W - dw))); if (Math.abs(H - dh) > 1) AJ.y = Math.min(1, Math.max(0, AJ.y + (e.clientY - prev[1]) / (H - dh))); }
+    const z = $("em-ajz"); if (z) z.value = AJ.z; ajPreview();
+  });
+  const fin = (e) => pts.delete(e.pointerId); $("em-aj").addEventListener("pointerup", fin); $("em-aj").addEventListener("pointercancel", fin);
+  $("em-aj").addEventListener("wheel", (e) => { if (e.target.id !== "em-ajcv" || !AJ || AJ.mode === "etirer") return; e.preventDefault(); const zmin = AJ.mode === "remplir" ? 1 : .5, zmax = AJ.mode === "remplir" ? 3 : 1; AJ.z = Math.min(zmax, Math.max(zmin, AJ.z * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); const z = $("em-ajz"); if (z) z.value = AJ.z; ajPreview(); }, { passive: false });
+  addEventListener("resize", () => { if (AJ && $("em-aj").classList.contains("on")) ajPreview(); });
+}
+// ===================== l'atelier du livre : comme le Manuscrit et le Carnet — le livre en grand, des choix en images, une barre fixe =====================
+let ATB = null;
+const ONGLETS_L = () => [...(EDITIONS[P.format] ? [["ed", "Édition"]] : []), ["fmt", "Format"], ["pap", "Papier"], ["g", "Grammage"], ["couv", "Couverture"], ["fin", "Finition"]];
+function atelierLivre() {
+  if (wt()) return toast("Un webtoon se lit en bandes : il n'a ni papier ni couverture.");
+  ATB = { avant: JSON.stringify({ edition: P.edition, taille: P.taille, papier: P.papier, g: P.g, reliure: P.reliure, jaq: P.jaq, fin: P.fin }), on: EDITIONS[P.format] ? "ed" : "pap" };
+  $("em-atl").classList.add("on"); atlRendu(true);
+}
+function livreApercu(o = {}, T = P) {
+  const pap = PAPIERS[o.papier || T.papier] || PAPIERS.offset, g = o.g || T.g, rig = (o.reliure || T.reliure) === "rigide", rab = (o.reliure || T.reliure) === "rabats", jaq = o.jaq ?? T.jaq, fin = o.fin || T.fin;
+  const r = (FORMATS[T.format].tailles.find((t) => t[0] === (o.taille || T.taille)) || FORMATS[T.format].tailles[0])[2], pg = T.chaps.reduce((a, c) => a + c.pl.length, 0) || 24;
+  const ep = Math.max(6, Math.min(26, Math.round(pg * g / 220))), pl = (T.chaps[0].pl[1] || T.chaps[0].pl[0] || {}).src, cov = T.couv || (T.chaps[0].pl[0] || {}).src || "";
+  return `<span class="em-livap ${rig ? "rig" : ""} ${rab ? "rab" : ""} fin-${fin}" style="--r:${r};--ep:${ep}px;--pap:${pap.c}"><span class="cv" style="background-image:url(${I(cov)})">${jaq ? `<i class="jq"></i>` : ""}<i class="sh"></i></span><span class="tr"></span></span>
+    <span class="em-pages" style="--pap:${pap.c};--r:${r}"><i class="g" style="${pl ? `background-image:url(${I(pl)})` : ""}"></i><i class="d" style="${pl ? `--tr:url(${I(pl)});` : ""}--o:${g < 60 ? .14 : g < 75 ? .07 : 0}"><u>${pap.l} · ${g} g</u></i></span>`;
+}
+// les choix du livre en images, pour l'atelier comme pour la création
+const miniC = (o, lab, attr, act) => `<button type="button" class="em-atc ${act ? "on" : ""}" ${attr}><span class="v">${o}</span><span>${lab}</span></button>`;
+function stripLivre(T, on) {
+  const cv = T.couv || (T.chaps[0].pl[0] || {}).src || COUV_F[T.format] || "";
+  if (on === "ed") return EDITIONS[T.format].map((x) => miniC(`<span style="--hh:${{ bunko: 50, b6: 60, a5: 70, b5: 78, album: 78, a4: 72, rg: 62, us: 66 }[x.taille] || 64}px">${couv({ ...T, reliure: x.reliure, taille: x.taille, edition: x.k, fin: x.fin }, "ch")}</span>`, x.l.split(" · ")[0], `data-aed="${x.k}"`, T.edition === x.k)).join("");
+  if (on === "fmt") return FORMATS[T.format].tailles.map(([k, l, r]) => { const h = parseFloat(((l.match(/× ([\d,]+) cm/) || [0, "20"])[1]).replace(",", ".")); return miniC(T.format === "webtoon" ? `<i class="em-fmtv" style="aspect-ratio:${r};height:${Math.round(40 + r * 20)}px"></i>` : `<span style="--hh:${Math.round(h * 2.6)}px">${couv({ ...T, taille: k }, "ch")}</span>`, `${l.split(" · ")[0]}<small class="em-dim">${(l.split(" · ")[1] || "").replace(" cm", "")}</small>`, `data-ataille="${k}"`, T.taille === k); }).join("");
+  if (on === "pap") return Object.entries(PAPIERS).map(([k, x]) => miniC(`<i class="em-papv ${x.grain ? "grain" : ""} ${k === "brillant" ? "glace" : ""}" style="--pap:${x.c}"></i>`, x.l, `data-apap="${k}"`, T.papier === k)).join("") + [55, 65, 90, 135].map((x) => miniC(`<i class="em-gv" style="--e:${Math.round(x / 12)}px;--pap:${(PAPIERS[T.papier] || {}).c || "#f4efe4"}"></i>`, `${x} g`, `data-ag="${x}"`, T.g === x)).join("");
+  if (on === "g") return [45, 55, 65, 80, 90, 115, 135, 150].map((x) => miniC(`<i class="em-gv" style="--e:${Math.round(x / 12)}px;--pap:${(PAPIERS[T.papier] || {}).c || "#f4efe4"}"></i>`, `${x} g`, `data-ag="${x}"`, T.g === x)).join("");
+  if (on === "couv") return miniC(`<i class="em-cvimg" style="${T.couv ? `background-image:url(${I(T.couv)})` : ""}">${T.couv ? "" : "⇪"}</i>`, T.couv ? "Changer l'image" : "Ton image", `data-acimg="1"`, false)
+    + (TPLS[T.format] || []).map(([k, l]) => miniC(couv({ ...T, tpl: k, acc: T.acc && T.tpl === k ? T.acc : "", couv: T.couv }, "ch"), l, `data-atpl="${k}"`, tplDe(T) === k && (T.tpl || !T.couv))).join("")
+    + (T.couv ? miniC(`<i class="em-cvimg" style="background-image:url(${I(T.couv)})"></i>`, "Image seule", `data-atpl="aucun"`, !T.tpl) : "");
+  if (on === "coul") return ACCENTS.map((c) => miniC(`<i class="em-sw" style="background:${c}"></i>`, "", `data-aacc="${c}"`, accDe(T) === c)).join("");
+  if (on === "fin") return Object.entries(COUVS).map(([k, l]) => miniC(`<i class="em-cvv ${k}"></i>`, l.split(" (")[0], `data-acouv="${k}"`, T.reliure === k)).join("") + miniC(`<i class="em-cvv jaq ${T.jaq ? "on" : ""}"></i>`, T.jaq ? "Avec jaquette" : "Sans jaquette", `data-ajaq="1"`, !!T.jaq) + Object.entries(FINITIONS).map(([k, l]) => miniC(`<i class="em-finv ${k}" style="background-image:url(${I(cv)})"></i>`, l.replace("Pelliculage ", ""), `data-afin="${k}"`, T.fin === k)).join("");
+  return "";
+}
+// une phrase, celle du choix en cours : ce qui change vraiment
+function ditLivre(T, on) {
+  const ed = EDITIONS[T.format] && EDITIONS[T.format].find((x) => x.k === T.edition), t = (FORMATS[T.format].tailles.find((x) => x[0] === T.taille) || FORMATS[T.format].tailles[0])[1];
+  if (on === "ed") return ed ? `<b>${ed.l}</b> · ${ed.d}` : "";
+  if (on === "fmt") return `<b>${t.split(" · ")[0]}</b> · ${t.split(" · ")[1] || ""}`;
+  if (on === "pap") return `<b>${(PAPIERS[T.papier] || {}).l} ${T.g} g</b> · ${(PAPIERS[T.papier] || {}).d || ""}`;
+  if (on === "couv") return T.tpl || !T.couv ? `<b>Modèle ${((TPLS[T.format] || []).find((x) => x[0] === tplDe(T)) || [0, ""])[1]}</b> · ${T.couv ? "avec ton image" : "ajoute ton image : le modèle la met en page"}` : "<b>Ton image seule</b> · sans titre ajouté";
+  if (on === "fin") return `<b>${COUVS[T.reliure]}${T.jaq ? ", jaquette" : ""}</b> · ${FINITIONS[T.fin]}. ${T.reliure === "rigide" ? "Elle tient debout, comme un album." : T.reliure === "rabats" ? "Les rabats se replient à l'intérieur." : "Elle se plie, comme un tankōbon."}`;
+  return "";
+}
+const ONGLETS_W = (T) => [...(EDITIONS[T.format] ? [["ed", "Édition"]] : []), ["fmt", "Format"], ["pap", "Papier"], ["couv", "Couverture"], ["fin", "Finition"]];
+function appliqueChoix(T, d) {
+  if (d.atpl) T.tpl = d.atpl === "aucun" ? "" : d.atpl; else if (d.aacc) T.acc = d.aacc; else if (d.aed) appliqueEd(T, EDITIONS[T.format].find((x) => x.k === d.aed)); else if (d.ataille) T.taille = d.ataille; else if (d.apap) T.papier = d.apap; else if (d.ag) T.g = +d.ag; else if (d.acouv) T.reliure = d.acouv; else if (d.ajaq) T.jaq = T.jaq ? 0 : 1; else if (d.afin) T.fin = d.afin; else return false;
+  try { window.Trois && window.Trois.Son.papier(); } catch (_) {}
+  return true;
+}
+function atlRendu(arrive) {
+  const on = ATB.on, strip = stripLivre(P, on);
+  const ed = EDITIONS[P.format] && EDITIONS[P.format].find((x) => x.k === P.edition);
+  $("em-atl").innerHTML = `<div class="em-atop"><button type="button" class="em-b" data-atx="1">ANNULER</button><b>Le livre</b><button type="button" class="em-go" data-atok="1">OK</button></div>
+    <div class="em-ascene"><div class="em-alivre ${arrive ? "arrive" : ""}"><span class="em-wbk">${couv(P, "xl" + (ATB._ouv ? " ouvert" : ""))}</span></div><p class="em-adit">${ed ? `<b>${ed.l}</b> · ` : ""}${(PAPIERS[P.papier] || {}).l} ${P.g} g · ${COUVS[P.reliure].toLowerCase()}${P.jaq ? ", jaquette" : ""} · ${FINITIONS[P.fin].toLowerCase()}<br><span>${{ ed: ed ? ed.d : "", fmt: "La taille de la page.", pap: (PAPIERS[P.papier] || {}).d || "", g: P.g < 70 ? "Papier fin : on devine la page suivante par transparence." : P.g > 110 ? "Épais et rigide : pour les albums." : "Le grammage courant.", couv: P.reliure === "rigide" ? "Cartonnée : la couverture tient debout, comme un album." : "Souple : elle se plie, comme un tankōbon.", fin: "Le pelliculage protège la couverture et change son toucher." }[on]}</span></p></div>
+    <div class="em-abas"><div class="em-astrip">${strip}</div><div class="em-atabs">${ONGLETS_L().map(([k, l]) => `<button type="button" class="${on === k ? "on" : ""}" data-aong="${k}">${l}</button>`).join("")}</div></div>`;
+  const ouv = on === "pap" || on === "g"; requestAnimationFrame(() => requestAnimationFrame(() => { const c = $("em-atl").querySelector(".em-wbk .em-cv"); if (c) c.classList.toggle("ouvert", ouv); })); ATB._ouv = ouv;
+}
+$("em-atl").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || !ATB) return; const d = b.dataset;
+  if (d.atx) { Object.assign(P, JSON.parse(ATB.avant)); ATB = null; return $("em-atl").classList.remove("on"); }
+  if (d.atok) { ATB = null; $("em-atl").classList.remove("on"); toast("Ton livre est réglé. Il se lit avec ce papier et cette couverture."); return ecran === "proj" && projet(); }
+  if (d.acimg) return choisir("image/*", false, (f) => { P.couv = URL.createObjectURL(f[0]); atlRendu(); });
+  if (d.aong) ATB.on = d.aong; else if (!appliqueChoix(P, d)) return;
+  atlRendu(); const l = $("em-atl").querySelector(".em-alivre"); if (l && !d.aong) { l.classList.add("pop"); }
+});
+(window.PROTO = window.PROTO || {}).p10 = { open() { root.classList.add("on"); montre("liste"); }, close() { root.classList.remove("on"); fermeLecteur(); } };
+})();
+</script>
+</section>

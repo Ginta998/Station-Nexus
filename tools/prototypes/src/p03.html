@@ -1,0 +1,498 @@
+<section id="p03" class="vue" aria-label="P03 · Les cartes">
+<style>
+#p03{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#1d1a2c,#08080b 65%);color:#f1ebe0;overflow:hidden}
+#p03.on{display:block}
+.ck-top{position:absolute;z-index:30;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ck-b{min-height:40px;padding:9px 12px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#f1ebe0;background:rgba(0,0,0,.45);border:1px solid rgba(241,235,224,.28);cursor:pointer}
+.ck-t{font:700 11px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--dk,#c9a7ff);text-align:right}.ck-t b{display:block;color:#f1ebe0;font:400 13px "Michroma",sans-serif;letter-spacing:.06em;margin-top:2px}
+.ck-zone{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));bottom:var(--dock,150px);overflow:hidden}
+.ck-dock{position:absolute;z-index:30;left:0;right:0;bottom:0;height:var(--dock,150px);background:rgba(8,8,10,.96);border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+.ck-tabs{display:flex;gap:2px;padding:0 max(10px,env(safe-area-inset-left,0px));overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.ck-tabs button{padding:12px 12px 10px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.ck-tabs button.on{color:#f1ebe0;border-bottom-color:var(--dk,#c9a7ff)}
+.ck-pan{flex:1;display:flex;gap:8px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px max(10px,env(safe-area-inset-left,0px))}
+.ck-pan button{flex-shrink:0;cursor:pointer}
+.ck-deckb{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;padding:0;background:none;border:0;color:rgba(241,235,224,.75);font:600 11px "Lexend",sans-serif}
+.ck-deckb i{width:52px;height:72px;background:var(--v) center/cover;border-radius:4px;border:2px solid transparent;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.ck-deckb.on{color:#fff}.ck-deckb.on i{border-color:var(--dk,#fff)}
+.ck-chip{min-height:40px;padding:8px 14px;font:600 12.5px "Lexend",sans-serif;color:rgba(241,235,224,.85);background:transparent;border:1px solid rgba(241,235,224,.22)}
+.ck-chip.on{color:#0b0b0f;background:#f1ebe0;border-color:#f1ebe0}
+/* ---- la carte (lisible d'abord) ---- */
+.k7{--a:#e2453a;--a2:#7fe0d6;--fond:#101014;--ink:#f4efe6;position:relative;width:var(--w,240px);aspect-ratio:63/88;container-type:inline-size;border-radius:4.5cqw;overflow:hidden;background:var(--fond);color:var(--ink);box-shadow:0 2cqw 6cqw rgba(0,0,0,.55);font-family:"Lexend",sans-serif;-webkit-user-select:none;user-select:none}
+.k7 .art{position:absolute;left:4.5%;right:4.5%;top:4%;height:56%;background:#222 center/cover;border-radius:2.5cqw;overflow:hidden}
+.k7 .art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.12)}
+.k7 .cout{position:absolute;left:7%;top:6.5%;width:13cqw;height:13cqw;display:grid;place-items:center;font:700 8cqw "Oswald",sans-serif;color:#fff;background:var(--a);border-radius:50%;box-shadow:0 0 0 1cqw var(--fond)}
+.k7 .nom{position:absolute;left:4.5%;right:4.5%;top:61.5%;padding:1.8cqw 3cqw;font:700 7.4cqw/1.05 "Oswald",sans-serif;letter-spacing:.01em;text-transform:uppercase;background:var(--a);color:#fff;border-radius:1.6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k7 .type{position:absolute;left:8%;right:8%;top:71.5%;font:700 3.4cqw "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--a2)}
+.k7 .txt{position:absolute;left:8%;right:8%;top:77%;bottom:11%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;margin:0;font-size:4.4cqw;line-height:1.32;color:var(--ink)}
+.k7 .pied{position:absolute;left:8%;right:8%;bottom:3.2%;display:flex;justify-content:space-between;align-items:center;font:700 3.1cqw "JetBrains Mono",monospace;letter-spacing:.08em;opacity:.8}
+.k7 .gem{width:3.6cqw;height:3.6cqw;transform:rotate(45deg);background:var(--g,#9aa)}
+.k7 .sc{width:4.6cqw;aspect-ratio:430/570;color:var(--a)}
+.k7 .holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:0;background:repeating-linear-gradient(115deg,#ff8fb1 0%,#ffd58a 7%,#9ff0c8 14%,#8fd3ff 21%,#c9a7ff 28%,#ff8fb1 35%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);transition:opacity .3s}
+.k7 .holo{left:4.5%;right:4.5%;top:4%;bottom:auto;height:56%;inset:auto;border-radius:2.5cqw;mix-blend-mode:soft-light}
+.ck-zoom .k7.rare .holo{opacity:.35}.ck-zoom .k7.leg .holo{opacity:.55}
+/* petite carte (classeur, booster) : l'image et le nom, rien d'autre ; le texte se lit quand on ouvre la carte */
+.k7.mini .txt,.k7.mini .type,.k7.mini .pied{display:none}
+.k7.mini .art{height:76%}.k7.mini .nom{top:auto;bottom:4%;font-size:9.5cqw;padding:2.4cqw 3cqw}
+.k7.mini .cout{width:17cqw;height:17cqw;font-size:10cqw}
+.k7.leg{box-shadow:0 0 0 .8cqw #e8c76a,0 2cqw 7cqw rgba(232,199,106,.35)}
+.k7 .dos{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 3cqw,transparent 3cqw 6cqw),radial-gradient(circle,var(--a),var(--fond) 70%)}
+.k7 .dos span{width:34%;aspect-ratio:430/570;color:#fff;opacity:.92}
+.k7 .dos b{position:absolute;bottom:9%;font:400 3.6cqw "Michroma",sans-serif;letter-spacing:.3em}
+/* les styles des decks */
+/* le coût, habillé par le style du deck */
+.st-neon .cout{border-radius:0;background:#0a0608;color:var(--a);box-shadow:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);outline:none;text-shadow:0 0 2.4cqw var(--a);font-family:"Bebas Neue",sans-serif}
+.st-neon .cout::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--a);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%,6% 50%,28% 92%,72% 92%,94% 50%,72% 8%,28% 8%,6% 50%,0 50%)}
+.st-nexus .cout{border-radius:0;clip-path:polygon(0 0,75% 0,100% 25%,100% 100%,25% 100%,0 75%);box-shadow:none;font-family:"Silkscreen",monospace;font-size:6.4cqw}
+.st-goth .cout{background:rgba(9,9,11,.85);color:#e2ded6;border:1px solid #8c867c;box-shadow:none;font:700 6cqw "Cinzel",serif}
+.st-washi .cout{border-radius:.8cqw;background:var(--a);color:#efe6d2;box-shadow:none;font:700 7cqw "Shippori Mincho",serif}
+.st-labo .cout{border-radius:0;width:auto;height:auto;padding:.6cqw 1.8cqw;background:#121214;color:#f4f2ee;box-shadow:none;font:700 5cqw "JetBrains Mono",monospace;letter-spacing:.06em}
+
+.st-neon{--fond:#0a0608}.st-neon .art{border-radius:0;clip-path:polygon(0 0,92% 0,100% 7%,100% 100%,8% 100%,0 93%)}.st-neon .nom{border-radius:0;background:none;color:var(--a);text-shadow:0 0 3cqw var(--a);border-top:.5cqw solid var(--a);border-bottom:.5cqw solid var(--a)}
+.st-neon::before{content:"";position:absolute;inset:1.6%;border:.5cqw solid var(--a);border-radius:3.5cqw;box-shadow:0 0 3cqw var(--a),inset 0 0 3cqw color-mix(in srgb,var(--a) 40%,transparent);pointer-events:none;z-index:3}
+.st-nexus{--fond:#0e0e12}.st-nexus .art{border-radius:0;clip-path:polygon(0 0,calc(100% - 5cqw) 0,100% 5cqw,100% 100%,5cqw 100%,0 calc(100% - 5cqw))}.st-nexus .nom{border-radius:0;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}.st-nexus .art{image-rendering:pixelated}
+.st-goth{--fond:#09090b;--ink:#e2ded6}.st-goth .art{border-radius:40cqw 40cqw 1cqw 1cqw;filter:saturate(.85) contrast(1.05)}.st-goth .nom{background:none;color:#e2ded6;text-align:center;font:700 6.6cqw "Cinzel",serif;letter-spacing:.06em;border-top:1px solid #8c867c;border-bottom:1px solid #8c867c;border-radius:0}.st-goth .type{text-align:center;color:#a29a8d}.st-goth .txt{font:italic 400 5cqw/1.25 "Cormorant Garamond",serif;text-align:center;color:#d8d2c7}
+.st-goth::before{content:"";position:absolute;inset:2.4%;border:1px solid #8c867c;outline:1px solid #4d4943;outline-offset:-1.8cqw;border-radius:3.5cqw;pointer-events:none;z-index:3}
+.st-washi{--fond:#efe6d2;--ink:#2a221a}.st-washi .art{border-radius:0;box-shadow:inset 0 0 0 1px rgba(42,34,26,.3);filter:sepia(.1)}.st-washi .nom{background:none;color:#2a221a;font:700 7cqw "Shippori Mincho",serif;text-transform:none;border-bottom:1px solid rgba(42,34,26,.4);border-radius:0}.st-washi .type{color:var(--a)}.st-washi .txt{font-family:"Shippori Mincho",serif;color:#3a3025}.st-washi .cout{border-radius:1cqw;font-family:"Shippori Mincho",serif}
+.st-labo{--fond:#f4f2ee;--ink:#121214}.st-labo .art{border-radius:0;left:0;right:0;top:0;height:60%}.st-labo .nom{background:#121214;color:#f4f2ee;border-radius:0;clip-path:polygon(0 0,100% 0,95% 100%,0 100%)}.st-labo .type{color:#121214}.st-labo .cout{border-radius:0;background:#121214}
+.ck-sc .k7 .holo{opacity:0}
+/* ---- les vues ---- */
+.ck-vue{position:absolute;inset:0;display:none}.ck-vue.on{display:block}
+/* mes decks : comme la table des carnets */
+.ck-lib{position:absolute;inset:0;overflow-y:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 24px;box-sizing:border-box}
+.ck-lib h3{margin:2px 0 4px;font:400 18px "Michroma",sans-serif;letter-spacing:.03em}
+.ck-lib .sous{margin:0 0 16px;font-size:13.5px;color:rgba(241,235,224,.65);line-height:1.5}
+.ck-etag{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 16px}
+.ck-bt{display:flex;flex-direction:column;gap:8px;padding:0;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.ck-bt .bxd{position:relative;aspect-ratio:70/95;border-radius:4px;background:var(--v) center/cover;box-shadow:6px 8px 0 -1px var(--fondb,#15151b),6px 8px 0 0 rgba(255,255,255,.12),0 14px 28px rgba(0,0,0,.55);transition:transform .25s}
+.ck-bt:hover .bxd{transform:translateY(-4px) rotate(-1deg)}
+.ck-bt .bxd::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent 55%),linear-gradient(115deg,rgba(255,255,255,.18),transparent 30%)}
+.ck-bt .bxd b{position:absolute;z-index:2;left:10px;right:10px;bottom:28px;font:400 14px/1.15 "Michroma",sans-serif;color:#fff}
+.ck-bt .bxd small{position:absolute;z-index:2;left:10px;bottom:10px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--a)}
+.ck-bt .bxd i{position:absolute;z-index:2;top:8px;right:8px;width:22px;aspect-ratio:430/570;color:#fff;opacity:.9}
+.ck-bt .bxd,.ck-bt .meta,.ck-bt .jauge{display:block}
+.ck-bt .meta{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(241,235,224,.6)}
+.ck-bt .jauge{height:3px;background:rgba(255,255,255,.12)}.ck-bt .jauge b{display:block;height:100%;background:var(--a)}
+.ck-nouv .bxd{background:transparent;border:2px dashed rgba(241,235,224,.3);box-shadow:none;display:grid;place-items:center}
+.ck-nouv .bxd::after{display:none}
+.ck-nouv .bxd span{font:400 40px "Michroma",sans-serif;color:rgba(241,235,224,.6)}
+/* un deck ouvert : la boîte s'ouvre, les cartes sortent en pile */
+.ck-ouv{position:absolute;inset:0;display:grid;place-items:center;perspective:1200px;overflow:hidden;touch-action:pan-y}
+.ck-pile{position:relative;width:var(--w);aspect-ratio:63/88;--w:min(66vw,300px,calc((100dvh - 330px) * .716))}
+.ck-pile .c{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s;will-change:transform}
+.ck-pile .c .k7{--w:100%}
+.ck-pile .c.vole{transition:none}
+.ck-couv{position:absolute;z-index:50;left:50%;top:50%;width:calc(var(--w) * 1.08);aspect-ratio:70/95;transform:translate(-50%,-50%);border-radius:4px;background:var(--v) center/cover;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .6s .4s;pointer-events:none;--w:min(66vw,300px,calc((100dvh - 330px) * .716))}
+.ck-couv::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 55%)}
+.ck-couv b{position:absolute;z-index:2;left:8%;bottom:8%;font:400 16px "Michroma",sans-serif;color:#fff}
+.ck-couv.ouvre{transform:translate(-50%,-160%) rotate(-8deg);opacity:0}
+.ck-pile.sort .c{transform:translateY(40%) scale(.9)!important;opacity:0}
+.ck-fl{position:absolute;z-index:40;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer}
+.ck-fl.g{left:max(8px,env(safe-area-inset-left,0px))}.ck-fl.d{right:max(8px,env(safe-area-inset-right,0px))}
+.ck-cpt{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.7)}
+.ck-vide{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+.ck-vide p{max-width:30ch;margin:0 auto 14px;color:rgba(241,235,224,.75);line-height:1.5}
+/* le classeur */
+.ck-class{position:absolute;inset:0;overflow-y:auto;padding:12px max(12px,env(safe-area-inset-left,0px)) 24px;box-sizing:border-box}
+.ck-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.ck-poche{cursor:pointer}.ck-poche .k7{--w:100%}
+.ck-manque{aspect-ratio:63/88;border-radius:8px;border:2px dashed rgba(255,255,255,.15);display:grid;place-items:center;font:700 22px "Oswald",sans-serif;color:rgba(255,255,255,.25)}
+@media (max-width:520px){.ck-grille{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+/* l'éventail : une main de cartes qu'on fait glisser */
+.ck-evt{position:absolute;inset:0;overflow:hidden;touch-action:pan-y}
+.ck-evt .c{position:absolute;left:50%;top:50%;width:var(--cw);margin:calc(var(--cw) * -.7) 0 0 calc(var(--cw) * -.5);transition:transform .38s cubic-bezier(.2,.8,.2,1),filter .3s;cursor:pointer;will-change:transform}
+.ck-evt.glisse .c{transition:none}
+.ck-evt .c .k7{--w:100%}
+.ck-evt .info{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.7)}
+/* l'assistant de création, comme la reliure du Carnet */
+#ck-v-wiz.on{display:flex;flex-direction:column}
+.ck-wst{display:flex;gap:2px;padding:4px max(12px,env(safe-area-inset-left,0px)) 8px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.ck-wst button{display:flex;align-items:center;gap:7px;padding:6px 10px 8px 4px;font:600 13.5px "Space Grotesk",sans-serif;color:rgba(241,235,224,.5);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer}
+.ck-wst b{display:grid;place-items:center;width:22px;height:22px;font:700 11px "JetBrains Mono",monospace;border:1px solid currentColor}
+.ck-wst .on{color:#f1ebe0;border-bottom-color:var(--dk)}.ck-wst .on b{background:var(--dk);border-color:var(--dk);color:#0b0b0f}.ck-wst .fait{color:#f1ebe0}
+.ck-wpv{flex:1;min-height:0;position:relative}
+.ck-car{position:absolute;inset:0;display:flex;gap:18px;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;box-sizing:border-box}
+.ck-car::-webkit-scrollbar{display:none}
+.ck-it{position:relative;flex-shrink:0;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ck-it>span{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(241,235,224,.6)}
+.ck-gl{position:absolute;left:0;right:0;top:6px;text-align:center;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55);pointer-events:none}
+.ck-wpv .bxp{position:relative;flex-shrink:0;width:var(--pw);aspect-ratio:70/95;border-radius:4px;background:var(--v) center/cover;box-shadow:6px 8px 0 -1px #15151b,0 14px 28px rgba(0,0,0,.55)}
+.ck-wpv .bxp::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(0deg,rgba(0,0,0,.88),transparent 55%)}
+.ck-wpv .bxp b{position:absolute;z-index:2;left:8%;right:8%;bottom:9%;font:400 14px/1.15 "Michroma",sans-serif;color:#fff;word-break:break-word}
+.ck-wpv .k7{--w:var(--pw);flex-shrink:0}
+.ck-wop{flex-shrink:0;padding:10px 0 4px;border-top:1px solid rgba(255,255,255,.08);background:#0e0e13}
+.ck-q{margin:0 max(14px,env(safe-area-inset-left,0px)) 8px;font-size:13px;color:rgba(241,235,224,.7)}
+.ck-rang{display:flex;gap:12px;overflow-x:auto;padding:2px max(14px,env(safe-area-inset-left,0px)) 8px;align-items:flex-start}
+.ck-tu{flex-shrink:0;width:118px;display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:rgba(241,235,224,.75);text-align:left;cursor:pointer}
+.ck-tu .im{display:block;width:76px;aspect-ratio:70/95;border-radius:3px;background:center/cover;outline:2px solid transparent;outline-offset:3px}
+.ck-tu .k7{--w:76px;outline:2px solid transparent;outline-offset:3px}
+.ck-tu b{font:600 12.5px "Lexend",sans-serif;color:#f1ebe0}.ck-tu small{font-size:11px;line-height:1.35;color:rgba(241,235,224,.55)}
+.ck-tu.on .im,.ck-tu.on .k7{outline-color:var(--dk)}
+.ck-wft{flex-shrink:0;display:flex;gap:10px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#0e0e13}
+.ck-wft button{flex:1}
+.ck-go{min-height:42px;padding:10px 14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#0b0b0f;background:var(--dk,#c9a7ff);border:0;cursor:pointer}
+.ck-go.creux{color:#f1ebe0;background:transparent;border:1px solid rgba(241,235,224,.35)}
+.ck-in{min-height:44px;padding:8px 12px;font:500 15px "Lexend",sans-serif;color:#f1ebe0;background:rgba(255,255,255,.06);border:1px solid rgba(241,235,224,.25);width:min(80vw,300px)}
+.ck-sw{width:40px;height:40px;padding:0;border:2px solid transparent;background:var(--c);flex-shrink:0;cursor:pointer}.ck-sw.on{border-color:#fff}
+.ck-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px}
+/* modifier une carte : la carte en grand, on touche pour écrire */
+.ck-ed{position:absolute;inset:0;display:grid;place-items:center}
+.ck-ed .k7{--w:min(70vw,300px,calc((100dvh - 330px) * .716))}
+.ck-ed .k7 [contenteditable]{outline:none;cursor:text;background-image:linear-gradient(90deg,rgba(255,255,255,.55) 50%,transparent 50%);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%}
+.ck-ed .k7 [contenteditable]:focus{box-shadow:0 0 0 2px #fff}
+.ck-ed .k7 .art{cursor:pointer}
+.ck-ed .k7 .art::before{content:"✎ IMAGE";position:absolute;z-index:3;right:3cqw;top:3cqw;padding:1cqw 2cqw;font:700 3.4cqw "JetBrains Mono",monospace;background:rgba(0,0,0,.65);color:#fff}
+.ck-ed .aide{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:90%;padding:8px 12px;background:#f1ebe0;color:#0b0b0f;font:600 12.5px "Lexend",sans-serif;text-align:center}
+.ck-feuil{position:absolute;z-index:40;inset:0;display:none;align-items:flex-end;background:rgba(0,0,0,.6)}
+.ck-feuil.on{display:flex}
+.ck-fc{width:100%;max-height:78%;overflow-y:auto;background:#121217;border-top:1px solid rgba(255,255,255,.12);padding:14px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+.ck-fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.ck-fh b{font:400 15px "Michroma",sans-serif}
+.ck-igr{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.ck-ig{aspect-ratio:3/4;padding:0;border:2px solid transparent;background:center/cover #222;cursor:pointer}.ck-ig.on{border-color:var(--dk)}
+.ck-zoom .mod{position:relative}
+/* le zoom */
+.ck-zoom{position:absolute;inset:0;z-index:300;flex-direction:column;gap:14px;display:none;place-items:center;background:rgba(4,4,6,.82);backdrop-filter:blur(6px);perspective:1000px}
+.ck-zoom.on{display:flex;align-items:center;justify-content:center}
+.ck-zoom .tilt{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s;touch-action:none}
+.ck-zoom .tilt.vif{transition:none}
+.ck-zoom .k7{--w:min(74vw,320px,calc((100dvh - 330px) * .716))}
+.ck-zoom .x{position:absolute;top:10px;right:12px}
+.ck-zoom .dit{text-align:center;font-size:12px;color:rgba(241,235,224,.6)}
+/* le booster */
+.ck-boost{position:absolute;inset:0;display:grid;place-items:center;perspective:1200px}
+.ck-paq{position:relative;width:min(56vw,230px);aspect-ratio:63/100;cursor:pointer;transition:transform .5s}
+.ck-paq:hover{transform:translateY(-4px) rotate(-1deg)}
+.ck-paq .corps{position:absolute;inset:0;border-radius:6px;background:linear-gradient(115deg,#c7ccd4,#f4f7fb 20%,#9aa3ad 40%,#e9edf2 60%,#a3abb5 80%,#eef2f6);overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.ck-paq .corps::before{content:"";position:absolute;inset:8% 6% 14%;background:var(--v) center/cover;border-radius:3px}
+.ck-paq .corps::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 10px,rgba(255,255,255,.14) 10px 11px)}
+.ck-paq .lab{position:absolute;left:0;right:0;bottom:3.5%;text-align:center;font:400 13px "Michroma",sans-serif;letter-spacing:.16em;color:#14161a;z-index:2}
+.ck-paq .haut{position:absolute;left:0;right:0;top:0;height:7%;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,#b9bfc8 0 4px,#e6eaee 4px 8px);z-index:3;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .7s}
+.ck-paq.ouvert .haut{transform:translate(40%,-120%) rotate(18deg);opacity:0}
+.ck-paq.ouvert{animation:paqSort .6s .5s ease-in forwards}
+@keyframes paqSort{to{transform:translateY(60vh) rotate(6deg);opacity:0}}
+.ck-tas{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.ck-tas .c{position:absolute;pointer-events:auto;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s;cursor:pointer}
+.ck-tas .c .k7{--w:min(60vw,250px,calc((100dvh - 330px) * .716))}
+.ck-tas .c .face{display:none}.ck-tas .c.ouverte .face{display:block}.ck-tas .c.ouverte .rev{display:none}
+.ck-tas .c.tourne{animation:retourne .5s ease-in-out}
+@keyframes retourne{0%{transform:scaleX(1)}50%{transform:scaleX(0) scaleY(1.04)}100%{transform:scaleX(1)}}
+.ck-tas .c.partie{transform:translateX(120vw) rotate(18deg);opacity:0}
+.ck-eclat{position:absolute;inset:-30%;z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(255,220,140,.55),transparent 60%);opacity:0;transition:opacity .6s}
+.ck-tas .c.leg.ouverte .ck-eclat{opacity:1;animation:eclat 1.6s ease-out}
+/* lisible sur téléphone : le texte de la carte plus grand */
+.k7 .type{top:72%;font-size:4cqw}
+.k7 .txt{top:77.2%;bottom:8.6%;font-size:5.2cqw;line-height:1.28}
+.k7 .pied{font-size:3.7cqw;opacity:.9}
+.ck-tas .c .k7{--w:min(74vw,300px,calc((100dvh - 300px) * .716))}
+/* la lumière ne passe jamais sur le texte : seulement autour de la carte et sur l'image */
+.ck-tas .c .face{position:relative;z-index:1}
+.st-neon .nom{text-shadow:none!important;color:#fff!important;background:color-mix(in srgb,var(--a) 22%,#0a0608)!important}
+.st-neon .cout{text-shadow:none!important}
+.k7 .txt,.k7 .type,.k7 .pied{z-index:2}
+@keyframes eclat{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.3);opacity:.5}}
+.ck-msg{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.7)}
+
+/* ---- les étapes : une ligne de progression, sans cases numérotées ---- */
+.ck-wst{display:flex;gap:8px;padding:12px max(16px,env(safe-area-inset-left,0px)) 14px;border-bottom:0;overflow:visible}
+.ck-wst button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:0;margin:0;padding:0;background:none;border:0;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(241,235,224,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+.ck-wst button::before{content:"";display:block;width:100%;height:3px;border-radius:2px;background:rgba(241,235,224,.13);transition:background .4s}
+.ck-wst button.on::before,.ck-wst button.fait::before{background:var(--dk)}
+.ck-wst button.on{color:#f1ebe0}.ck-wst button.fait{color:rgba(241,235,224,.55)}
+.ck-wst button b{display:none}.ck-wst button:disabled{opacity:1;cursor:default}
+
+/* ---- deux vues : les cartes, le booster ---- */
+.ck-gtete{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 12px}.ck-gtete b{display:block;font:400 18px "Michroma",sans-serif}.ck-gtete small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--dk)}
+.ck-nouvc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:63/88;background:none;border:2px dashed color-mix(in srgb,var(--dk) 70%,transparent);color:var(--dk);cursor:pointer;border-radius:10px}.ck-nouvc b{font:300 40px/1 "Lexend",sans-serif}.ck-nouvc span{font:700 10px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.ck-anim>*{animation:ckMonte .45s cubic-bezier(.2,.7,.2,1) both}.ck-anim>:nth-child(2){animation-delay:.05s}.ck-anim>:nth-child(3){animation-delay:.1s}.ck-anim>:nth-child(4){animation-delay:.15s}.ck-anim>:nth-child(n+5){animation-delay:.2s}
+@keyframes ckMonte{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.ck-expl{font-size:12.5px;color:rgba(241,235,224,.68);line-height:1.4;white-space:normal;min-width:160px}
+
+.ck-vch{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:72px;padding:8px 6px;background:rgba(255,255,255,.03);border:1px solid rgba(241,235,224,.14);color:rgba(241,235,224,.75);cursor:pointer;font:600 11.5px "Lexend",sans-serif}
+.ck-vch i svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}.ck-vch.on{border-color:var(--dk);color:#fff;background:color-mix(in srgb,var(--dk) 16%,transparent)}
+
+/* le grain Nexus */
+#p03::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px}
+</style>
+<div class="ck-top"><button type="button" class="ck-b" id="ck-ret">‹ PROTOTYPES</button><span class="ck-t" id="ck-tt">P03 · CARTES<b id="ck-nom"></b></span></div>
+<div class="ck-zone">
+  <div class="ck-vue" id="ck-v-lib"><div class="ck-lib" id="ck-lib"></div></div>
+  <div class="ck-vue" id="ck-v-pile"><div class="ck-ouv" id="ck-ouv"></div></div>
+  <div class="ck-vue" id="ck-v-evt"><div class="ck-evt" id="ck-evt"></div></div>
+  <div class="ck-vue" id="ck-v-classeur"><div class="ck-class" id="ck-class"></div></div>
+  <div class="ck-vue" id="ck-v-booster"><div class="ck-boost" id="ck-boost"></div><div class="ck-tas" id="ck-tas"></div><div class="ck-msg" id="ck-msg"></div></div>
+  <div class="ck-vue" id="ck-v-wiz"><div class="ck-wst" id="ck-wst"></div><div class="ck-wpv" id="ck-wpv"></div><div class="ck-wop" id="ck-wop"></div><div class="ck-wft" id="ck-wft"></div></div>
+  <div class="ck-vue" id="ck-v-ed"><div class="ck-ed" id="ck-ed"></div></div>
+  <div class="ck-feuil" id="ck-feuil"></div>
+  <div class="ck-zoom" id="ck-zoom"><button type="button" class="ck-b x" id="ck-zx">FERMER</button><div class="tilt" id="ck-tilt"></div><button type="button" class="ck-go mod" id="ck-zm">✎ MODIFIER CETTE CARTE</button><div class="dit">Incline la carte avec le doigt : le reflet suit.</div></div>
+</div>
+<div class="ck-dock"><div class="ck-tabs" id="ck-tabs"></div><div class="ck-pan" id="ck-pan"></div></div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), root = $("p03");
+const I = (n) => `img/${n}`;
+const R = { c: ["COMMUNE", "#9aa3ad", ""], r: ["RARE", "#5fb6ff", "rare"], e: ["ÉPIQUE", "#c9a7ff", "rare"], l: ["LÉGENDAIRE", "#e8c76a", "leg"] };
+// cinq decks : de quoi voir une collection de cartes en produit (images : nos décors et pochettes, et des images d'inspiration pour l'essai)
+const DECKS = {
+  neo: { nom: "Néo-Tokyo", st: "st-neon", a: "#ff2f5f", a2: "#38d6ff", code: "NTK", cartes: [
+    ["Le Motard", "art-cr1.webp", "PILOTE · RUE", "Quand il démarre, toute la ville se retourne.", 3, "l"],
+    ["Pilule rose", "art-cr2.webp", "OBJET · CAPSULE", "Avale-la, et le néon devient bruit.", 1, "c"],
+    ["La Hackeuse", "art-cr3.webp", "PIRATE · RÉSEAU", "Elle entre partout. Elle laisse toujours un mot.", 4, "e"],
+    ["L'Œil vert", "art-cr8.webp", "MACHINE · GARDE", "Il ne dort pas. Il compte.", 5, "r"],
+    ["La Pistolera", "art-cr11.webp", "CHASSEUSE · PRIME", "Deux balles, un seul avertissement.", 3, "r"],
+    ["Vol de nuit", "art-cr99.webp", "LIEU · TOITS", "Les toits sont à ceux qui n'ont pas peur.", 2, "c"],
+    ["La Nonne", "art-cr4.webp", "LAME · ORDRE", "Elle prie en silence. Sa lame non.", 4, "e"],
+    ["Course-poursuite", "art-cr12.webp", "ACTION · RUE", "On ne s'arrête qu'au port.", 2, "c"]] },
+  gard: { nom: "Gardiennes", st: "st-nexus", a: "#e2453a", a2: "#7fe0d6", code: "GRD", cartes: [
+    ["Sayuri", "s-sayuri-tesla.png", "GARDIENNE · TOUR", "Elle dit toujours bonjour d'abord. Puis elle vérifie tout.", 5, "l"],
+    ["Rei", "s-rei-tesla.png", "GARDIENNE · ATELIER", "Elle installe chaque artefact à la main. Quatre sucres.", 3, "e"],
+    ["Élise", "s-elise-maren.png", "GARDIENNE · SHOP", "Elle ne presse jamais. Ses machines ont une histoire.", 3, "r"],
+    ["Inès", "s-ines-kjoran.png", "GARDIENNE · STATION", "La seule à vouvoyer. Elle garde vos tickets.", 4, "r"],
+    ["Mina", "s-mina-akami.png", "GARDIENNE · MARKETPLACE", "Viens, viens, viens. Elle ralentit au Grand Noir.", 2, "c"],
+    ["Le sceau", "", "EMBLÈME · SENTINELLES", "Là où il est posé, l'Effacement recule.", 6, "l"]] },
+  noct: { nom: "Nocturnes", st: "st-goth", a: "#8c1f1f", a2: "#c9b28a", code: "NCT", cartes: [
+    ["La Lune noyée", "nocturne-009.webp", "LIEU · RIVAGE", "Elle se lève dans l'eau, jamais dans le ciel.", 3, "r"],
+    ["Le Port endormi", "nocturne-052.webp", "LIEU · PORT", "Les navires attendent un ordre qui ne vient pas.", 2, "c"],
+    ["Les Feux", "nocturne-078.webp", "RITE · VEILLE", "Tant qu'ils brûlent, rien n'approche.", 4, "e"],
+    ["La Tempête", "nocturne-015.webp", "ÉPREUVE · MER", "Elle ne prend pas. Elle rend.", 5, "l"],
+    ["Le Bal", "vienne-027.webp", "LIEU · SALON", "On y danse avec des gens qui n'existent plus.", 3, "r"],
+    ["La Gisante", "vienne-037.webp", "RELIQUE · TABLEAU", "Elle rêve de la Station d'avant.", 4, "e"]] },
+  est: { nom: "Estampes", st: "st-washi", a: "#b8342a", a2: "#2f5d7c", code: "UKY", cartes: [
+    ["Le Mont rouge", "estampe-006.webp", "LIEU · 富嶽", "Au matin, quand le vent tombe.", 5, "l"],
+    ["La Grande route", "estampe-008.webp", "VOYAGE · 道", "On y croise tout le monde, et personne.", 2, "c"],
+    ["Le Moulin", "estampe-018.webp", "LIEU · 水", "L'eau fait tourner le monde.", 3, "r"],
+    ["Le Fuji d'orage", "estampe-036.webp", "ÉPREUVE · 雷", "Le tonnerre en bas, la paix en haut.", 4, "e"],
+    ["Les Fleurs", "estampe-005.webp", "SAISON · 花", "Une saison, une seule fois.", 1, "c"],
+    ["Le Marché", "estampe-020.webp", "LIEU · 市", "Tout s'y vend, sauf le temps.", 2, "c"]] },
+  radio: { nom: "Radio Nexus", st: "st-labo", a: "#e2453a", a2: "#121214", code: "RDO", son: true, cartes: [
+    ["Desert", "alb-dunes.webp", "ALBUM · 6 TITRES", "Le silence des dunes, puis le vent. Touche pour écouter.", 6, "l"],
+    ["Indigo Dream", "alb-indigo.webp", "ALBUM · 7 TITRES", "La ville la nuit, à trois heures du matin.", 7, "e"],
+    ["Fantasy RPG", "alb-fantasy-1.webp", "ALBUM · 25 TITRES", "Des mondes qui ne dorment jamais.", 25, "r"],
+    ["Vol. 2", "alb-fantasy-2.webp", "ALBUM · 25 TITRES", "Les forêts, les cavernes, les rois.", 25, "r"],
+    ["Vol. 3", "alb-fantasy-3.webp", "ALBUM · 25 TITRES", "Les cristaux qui chantent.", 25, "e"],
+    ["Cosmos", "alb-cosmos.webp", "ALBUM · 30 TITRES", "Trente pistes pour l'espace.", 30, "c"],
+    ["Asian Pack", "alb-orient.webp", "ALBUM · 20 TITRES", "Le vent de l'est.", 20, "c"],
+    ["Snowfall", "alb-neige.webp", "ALBUM · 10 TITRES", "La neige qui étouffe tout.", 10, "c"]] },
+};
+const possedees = {}; Object.keys(DECKS).forEach((k) => (possedees[k] = new Set([0, 2, 3, 5].filter((i) => i < DECKS[k].cartes.length))));
+const echap = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function carte(k, i, dos = false, mini = false) {
+  const D = DECKS[k], [nom, im, type, txt, cout, r] = D.cartes[i], RR = R[r];
+  const art = im ? `background-image:url(${im.startsWith("data:") ? im : I(im)})` : `background:radial-gradient(circle,${D.a},#0e0e12 70%)`;
+  const sceauArt = im ? "" : `<span style="position:absolute;left:30%;right:30%;top:18%;aspect-ratio:430/570;color:#fff;display:block">${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: "#0e0e12", eyes: "currentColor" })}</span>`;
+  return `<div class="k7 ${D.st} ${RR[2]}${mini ? " mini" : ""}" style="--a:${D.a};--a2:${D.a2};--g:${RR[1]}">
+    ${dos ? `<div class="dos"><span>${bunnySvg({ body: "currentColor", inner: "rgba(0,0,0,.2)", visor: D.a, eyes: "currentColor" })}</span><b>STATION NEXUS</b></div>` : `
+    <div class="art${im.startsWith("s-") ? " pix" : ""}" style="${art}${im.startsWith("s-") ? ";image-rendering:pixelated" : ""}">${sceauArt}</div>${D.sansCout ? "" : `<span class="cout">${D.st === "st-goth" ? ["", "I", "II", "III", "IV", "V", "VI", "VII"][cout] || cout : D.st === "st-washi" ? "〇一二三四五六七"[cout] || cout : D.st === "st-labo" ? String(cout).padStart(2, "0") : cout}</span>`}
+    <div class="nom">${echap(nom)}</div><div class="type">${echap(type)}</div><p class="txt">${echap(txt)}</p>
+    <div class="pied"><span>${D.code} · ${String(i + 1).padStart(2, "0")}/${String(D.cartes.length).padStart(2, "0")}</span><span style="display:flex;align-items:center;gap:1.6cqw"><i class="gem"></i>${RR[0]}</span><span class="sc">${bunnySvg({ body: "currentColor" })}</span></div>
+    <i class="holo"></i>`}</div>`;
+}
+// ---- le zoom ----
+let son = null;
+let zI = 0;
+function zoomer(k, i) {
+  zI = i;
+  $("ck-tilt").innerHTML = carte(k, i); $("ck-zoom").classList.add("on");
+  if (DECKS[k].son && i === 0) { try { son = son || new Audio("son/dunes-01.mp3"); son.currentTime = 0; son.play(); } catch (_) {} }
+}
+$("ck-zx").onclick = () => { $("ck-zoom").classList.remove("on"); if (son) son.pause(); };
+const tilt = $("ck-tilt");
+tilt.addEventListener("pointermove", (e) => { const r = tilt.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; tilt.classList.add("vif"); tilt.style.setProperty("--ry", `${(x - .5) * 30}deg`); tilt.style.setProperty("--rx", `${(.5 - y) * 24}deg`); const c = tilt.querySelector(".k7"); if (c) { c.style.setProperty("--mx", x * 100 + "%"); c.style.setProperty("--my", y * 100 + "%"); } });
+tilt.addEventListener("pointerleave", () => { tilt.classList.remove("vif"); tilt.style.setProperty("--ry", "0deg"); tilt.style.setProperty("--rx", "0deg"); });
+// ---- le booster ----
+let tas = [], vu = 0;
+function booster() {
+  const D = DECKS[deck];
+  $("ck-tas").innerHTML = ""; $("ck-msg").textContent = "TOUCHE LE BOOSTER POUR L'OUVRIR";
+  $("ck-boost").innerHTML = `<div class="ck-paq" id="ck-paq" style="--v:url(${I(D.cartes[0][1] || D.cartes[1][1])})"><div class="corps"></div><div class="haut"></div><div class="lab">${D.nom.toUpperCase()}<br><span style="font:700 9px 'JetBrains Mono',monospace;letter-spacing:.2em">BOOSTER · 5 CARTES</span></div></div>`;
+  $("ck-paq").onclick = ouvrir;
+}
+function ouvrir() {
+  const D = DECKS[deck], paq = $("ck-paq"); if (paq.classList.contains("ouvert")) return;
+  paq.classList.add("ouvert"); bruit();
+  // cinq cartes : la dernière est la plus rare
+  const idx = D.cartes.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 5).sort((a, b) => "clre".indexOf(D.cartes[a][5]) - "clre".indexOf(D.cartes[b][5]));
+  const leg = D.cartes.findIndex((c) => c[5] === "l"); if (leg >= 0 && !idx.includes(leg)) idx[4] = leg;
+  tas = idx; vu = 0;
+  setTimeout(() => {
+    $("ck-boost").innerHTML = "";
+    $("ck-tas").innerHTML = idx.map((i, n) => `<div class="c ${D.cartes[i][5] === "l" ? "leg" : ""}" data-n="${n}" style="z-index:${10 - n};transform:translate(${n * 3}px,${n * -3}px)"><div class="face">${carte(deck, i)}<i class="ck-eclat"></i></div><div class="rev">${carte(deck, i, true)}</div></div>`).join("");
+    $("ck-msg").textContent = "TOUCHE POUR RÉVÉLER · 1 / 5";
+    $("ck-tas").querySelectorAll(".c").forEach((c) => (c.onclick = reveler));
+  }, 1000);
+}
+function reveler() {
+  const cs = [...$("ck-tas").querySelectorAll(".c")];
+  const c = cs[vu]; if (!c) return;
+  if (!c.classList.contains("ouverte")) { c.style.transform = ""; c.classList.add("tourne"); setTimeout(() => c.classList.add("ouverte"), 250); setTimeout(() => c.classList.remove("tourne"), 520); possedees[deck].add(tas[vu]); bruit(.5); $("ck-msg").textContent = `${R[DECKS[deck].cartes[tas[vu]][5]][0]} · ${vu + 1} / 5`; return; }
+  c.classList.add("partie"); vu++;
+  if (vu >= cs.length) { $("ck-msg").textContent = "VOILÀ CE QUE TES FANS DÉCOUVRENT"; }
+  else $("ck-msg").textContent = `TOUCHE POUR RÉVÉLER · ${vu + 1} / 5`;
+}
+let AC = null; function bruit(v = 1) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = Math.floor(AC.sampleRate * .25), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1800; const g = AC.createGain(); g.gain.value = .18 * v; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); } catch (_) {} }
+// ---- l'état : mes decks, le deck ouvert, la vue ----
+let deck = null, vue = "lib", ordre = [], W = null, edI = -1, fs = 0;
+const STYLES = [["st-neon", "Néon"], ["st-nexus", "Nexus"], ["st-goth", "Gothique"], ["st-washi", "Estampe"], ["st-labo", "Labo"]];
+const TEINTES = ["#ff2f5f", "#e2453a", "#e8c76a", "#7fe0d6", "#5fb6ff", "#c9a7ff", "#3f9a3a", "#f4efe6"];
+const IMAGES = ["art-cr1.webp", "art-cr3.webp", "art-cr8.webp", "art-cr11.webp", "up-e69b5a43.webp", "up-63e7b8a7.webp", "up-907dc8f1.webp", "up-390f5014.webp", "up-115797db.webp", "s-sayuri-tesla.png", "s-rei-tesla.png", "s-elise-maren.png", "s-ines-kjoran.png", "s-mina-akami.png", "nocturne-052.webp", "nocturne-009.webp", "estampe-006.webp", "alb-indigo.webp", "alb-dunes.webp", "alb-fantasy-3.webp", "sommet.webp", "desert.webp", "ville-violette.webp", "ville-minuit.webp", "ocean-couchant.webp", "foret-peinte.webp"];
+// les modèles de deck : déjà écrits et illustrés ; tu remplaces par les tiens
+const MODS = {
+  persos: { nom: "Personnages", dit: "Un héros, une rivale, un mentor… une carte par personnage.", st: "st-nexus", a: "#e2453a", cartes: [
+    ["Le héros", "s-mina-akami.png", "HÉROS · VILLE", "Ce qu'il veut, en une phrase.", 3, "l"], ["La rivale", "s-rei-tesla.png", "RIVALE · ATELIER", "Pourquoi elle lui barre la route.", 3, "e"], ["Le mentor", "s-ines-kjoran.png", "MENTOR · STATION", "Ce qu'il sait, et qu'il ne dit pas.", 4, "r"], ["L'ombre", "art-cr8.webp", "ENNEMI · NUIT", "Ce qu'elle a pris au héros.", 5, "e"], ["La messagère", "s-elise-maren.png", "ALLIÉE · SHOP", "Elle arrive toujours trop tard.", 2, "c"], ["La gardienne", "s-sayuri-tesla.png", "ALLIÉE · TOUR", "Elle protège, et elle vérifie tout.", 3, "r"]] },
+  bestiaire: { nom: "Bestiaire", cout: true, dit: "Les créatures de ton monde, leur force, leur faiblesse.", st: "st-goth", a: "#e8c76a", cartes: [
+    ["La bête des dunes", "desert.webp", "CRÉATURE · DÉSERT", "Elle dort sous le sable chaud.", 4, "e"], ["Le veilleur", "nocturne-052.webp", "CRÉATURE · NUIT", "Il ne sort qu'à minuit.", 3, "r"], ["L'esprit du sommet", "sommet.webp", "ESPRIT · MONTAGNE", "On l'entend avant de le voir.", 5, "l"], ["Le passeur", "ocean-couchant.webp", "ESPRIT · MER", "Il demande toujours un prix.", 2, "c"], ["La sylve", "foret-peinte.webp", "CRÉATURE · FORÊT", "Elle change de couleur avec toi.", 2, "c"], ["Le corbeau", "nocturne-009.webp", "BÊTE · CIEL", "Il apporte les nouvelles.", 1, "c"]] },
+  lieux: { nom: "Lieux", dit: "Les endroits de ton univers, à collectionner.", st: "st-labo", a: "#5fb6ff", cartes: [
+    ["La ville violette", "ville-violette.webp", "LIEU · VILLE", "Elle ne dort jamais vraiment.", 2, "r"], ["Le sommet", "sommet.webp", "LIEU · MONTAGNE", "Là-haut, l'air est rare.", 4, "e"], ["Le désert", "desert.webp", "LIEU · SABLE", "Une soif qui marche vers la mer.", 3, "c"], ["Minuit", "ville-minuit.webp", "LIEU · NUIT", "L'heure où tout se décide.", 3, "r"], ["La plage", "ocean-couchant.webp", "LIEU · MER", "On y arrive à la fin.", 1, "c"], ["La forêt peinte", "foret-peinte.webp", "LIEU · FORÊT", "On s'y perd volontiers.", 5, "l"]] },
+  album: { nom: "Album en cartes", dit: "Une carte par morceau : le titre, la durée, son histoire.", st: "st-neon", a: "#c9a7ff", cartes: [
+    ["Titre 01", "alb-indigo.webp", "MORCEAU · 3:12", "Ce que raconte ce morceau.", 1, "c"], ["Titre 02", "ville-violette.webp", "MORCEAU · 2:48", "Où tu l'as écrit.", 2, "c"], ["Titre 03", "ville-minuit.webp", "MORCEAU · 4:05", "Le son que tu cherchais.", 3, "r"], ["Titre 04", "alb-dunes.webp", "MORCEAU · 3:30", "À qui il s'adresse.", 2, "c"], ["Titre 05", "alb-fantasy-3.webp", "MORCEAU · 2:59", "Le moment où il a changé.", 4, "e"], ["Le dernier", "ocean-couchant.webp", "MORCEAU · 5:10", "Celui qui ferme l'album.", 5, "l"]] },
+  objets: { nom: "Objets et artefacts", dit: "Les objets de ton histoire, et ce qu'ils permettent.", st: "st-washi", a: "#e2453a", cartes: [
+    ["La clé", "estampe-006.webp", "OBJET · RARE", "Elle n'ouvre qu'une seule porte.", 3, "r"], ["La lanterne", "nocturne-009.webp", "OBJET · LUMIÈRE", "Elle montre ce qui est caché.", 2, "c"], ["Le carnet", "konett-dortoir-lune.webp", "OBJET · MÉMOIRE", "Tout ce qu'on y écrit arrive.", 4, "e"], ["La boussole", "sommet.webp", "OBJET · VOYAGE", "Elle indique ce qu'on cherche.", 2, "c"], ["Le masque", "nocturne-052.webp", "OBJET · SECRET", "Qui le porte devient un autre.", 5, "l"], ["La pièce", "desert.webp", "OBJET · PRIX", "Le prix du passeur.", 1, "c"]] },
+};
+const couvDe = (k) => I(DECKS[k].couv || DECKS[k].cartes.find((c) => c[1])?.[1] || "sommet.webp");
+const sceau = (c = "#fff") => bunnySvg({ body: c, inner: "rgba(0,0,0,.2)", visor: "#000", eyes: c });
+// mes decks : « Nouveau deck » en premier, en haut
+function lib() {
+  const ks = Object.keys(DECKS);
+  $("ck-lib").innerHTML = `<div class="ck-tete"><h3>Mes decks</h3><button type="button" class="ck-go" data-nouv="1" style="--dk:#c9a7ff">+ NOUVEAU DECK</button></div><p class="sous">Touche une boîte pour l'ouvrir et voir ses cartes.</p><div class="ck-etag"><button type="button" class="ck-bt ck-nouv" data-nouv="1"><span class="bxd"><span>+</span></span><span class="meta">NOUVEAU DECK</span></button>${ks.map((k) => { const D = DECKS[k], n = D.cartes.length, p = possedees[k].size;
+    return `<button type="button" class="ck-bt" data-deck="${k}" style="--v:url(${couvDe(k)});--a:${D.a}"><span class="bxd"><i>${sceau()}</i><b>${echap(D.nom)}</b><small>${D.code} · ${n} CARTES</small></span><span class="meta">${p} / ${n} DANS TA COLLECTION</span><span class="jauge"><b style="width:${n ? p / n * 100 : 0}%"></b></span></button>`; }).join("")}</div>`;
+}
+$("ck-lib").addEventListener("click", (e) => { if (e.target.closest("[data-nouv]")) { W = { etape: 0, mod: "persos", st: MODS.persos.st, a: MODS.persos.a, nom: "" }; return montre("wiz"); } const b = e.target.closest("[data-deck]"); if (b) ouvrirDeck(b.dataset.deck); });
+// l'assistant : 1 Modèle, 2 Style, 3 Nom ; l'aperçu montre la boîte, une carte et son dos
+const ET = ["Modèle", "Style", "Nom"];
+function wiz() {
+  const M = MODS[W.mod], c0 = M.cartes[0], nom = W.nom || M.nom, code = codeDe(nom);
+  root.style.setProperty("--dk", W.a);
+  DECKS.__apercu = { nom, st: W.st, a: W.a, a2: "#f4efe6", code, sansCout: !M.cout, cartes: M.cartes };
+  $("ck-wst").innerHTML = ET.map((t, k) => `<button type="button" data-go="${k}" class="${k === W.etape ? "on" : k < W.etape ? "fait" : ""}"><b>${k + 1}</b>${t}</button>`).join("");
+  // l'aperçu : on voit tout l'intérieur du modèle, en grand, en glissant
+  const items = W.etape === 0 ? M.cartes.map((_, i) => carte("__apercu", i)) : [carte("__apercu", 0), carte("__apercu", 0, true), `<div class="bxp" style="--v:url(${I(c0[1])})"><b>${echap(nom)}</b></div>`, ...M.cartes.slice(1).map((_, i) => carte("__apercu", i + 1))];
+  const lab = W.etape === 0 ? M.cartes.map((c) => c[0]) : ["Le recto", "Le dos", "La boîte", ...M.cartes.slice(1).map((c) => c[0])];
+  $("ck-wpv").innerHTML = `<div class="ck-car" id="ck-car">${items.map((h, i) => `<div class="ck-it">${h}<span>${echap(lab[i])}</span></div>`).join("")}</div><div class="ck-gl">GLISSE POUR VOIR TOUT LE DECK · ${items.length}</div>`;
+  requestAnimationFrame(() => { const z = $("ck-wpv"), H = z.clientHeight - 56; let w = Math.min(H * 63 / 88, z.clientWidth * .66, 300); z.style.setProperty("--pw", w + "px"); const car = $("ck-car"); car.style.paddingInline = Math.max(12, (z.clientWidth - w) / 2) + "px"; car.scrollLeft = W.scroll || 0; car.onscroll = () => (W.scroll = car.scrollLeft); });
+  const O2 = $("ck-wop");
+  if (W.etape === 0) O2.innerHTML = `<p class="ck-q">Quel genre de deck ? Il arrive déjà rempli : tu remplaceras par tes cartes.</p><div class="ck-rang">${Object.entries(MODS).map(([k, m]) => `<button type="button" class="ck-tu ${W.mod === k ? "on" : ""}" data-mod="${k}"><span class="im" style="background-image:url(${I(m.cartes[0][1])})"></span><b>${m.nom}</b><small>${m.dit}</small></button>`).join("")}</div>`;
+  if (W.etape === 1) O2.innerHTML = `<p class="ck-q">Quel style de carte, et quelle couleur ?</p><div class="ck-rang">${STYLES.map(([k, l]) => { DECKS.__s = { nom, st: k, a: W.a, a2: "#f4efe6", code, sansCout: !M.cout, cartes: [c0] }; return `<button type="button" class="ck-tu ${W.st === k ? "on" : ""}" data-st="${k}" style="width:86px">${carte("__s", 0, false, true)}<b>${l}</b></button>`; }).join("")}</div><div class="ck-rang">${TEINTES.map((c) => `<button type="button" class="ck-sw ${W.a === c ? "on" : ""}" data-sw="${c}" style="--c:${c}" aria-label="Couleur ${c}"></button>`).join("")}</div>`;
+  if (W.etape === 2) O2.innerHTML = `<p class="ck-q">Comment s'appelle ton deck ?</p><div class="ck-rang"><input class="ck-in" id="ck-wnom" maxlength="24" placeholder="${esc2(M.nom)}" value="${esc2(W.nom)}" aria-label="Nom du deck"></div>`;
+  $("ck-wft").innerHTML = `<button type="button" class="ck-go creux" data-rec="1">${W.etape ? "RETOUR" : "ANNULER"}</button><button type="button" class="ck-go" data-av="1">${W.etape === 2 ? "CRÉER LE DECK ✓" : "SUIVANT : " + ET[W.etape + 1].toUpperCase()}</button>`;
+  const on = O2.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+}
+const esc2 = echap;
+const codeDe = (n) => n.normalize("NFD").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "DCK";
+$("ck-v-wiz").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.go) { W.etape = +b.dataset.go; W.scroll = 0; } else if (b.dataset.mod) { W.mod = b.dataset.mod; W.st = MODS[W.mod].st; W.a = MODS[W.mod].a; W.scroll = 0; } else if (b.dataset.go) W.scroll = 0; else if (b.dataset.st) W.st = b.dataset.st; else if (b.dataset.sw) W.a = b.dataset.sw;
+  else if (b.dataset.rec) { if (!W.etape) return montre("lib"); W.etape--; W.scroll = 0; } else if (b.dataset.av) { W.scroll = 0; if (W.etape < 2) W.etape++; else return creer(); } else return; wiz(); });
+$("ck-v-wiz").addEventListener("input", (e) => { if (e.target.id !== "ck-wnom") return; W.nom = e.target.value; const b = $("ck-wpv").querySelector(".bxp b"); if (b) b.textContent = W.nom || MODS[W.mod].nom; });
+function creer() {
+  const M = MODS[W.mod], k = "d" + Date.now().toString(36), nom = W.nom || M.nom;
+  DECKS[k] = { nom, st: W.st, a: W.a, a2: "#f4efe6", code: codeDe(nom), sansCout: !M.cout, cartes: M.cartes.map((c) => c.slice()) };
+  possedees[k] = new Set(DECKS[k].cartes.map((_, i) => i)); delete DECKS.__apercu; delete DECKS.__s;
+  ouvrirDeck(k, true); setTimeout(() => toast("Ton deck est prêt. Touche une carte, puis « Modifier », pour la remplacer par la tienne."), 1200);
+}
+// ouvrir un deck : la boîte s'ouvre et les cartes sortent, l'une derrière l'autre
+function ouvrirDeck(k) { deck = k; ordre = DECKS[k].cartes.map((_, i) => i); fs = 0; montre("classeur"); }
+function pile(anim) {
+  const D = DECKS[deck], O = $("ck-ouv");
+  O.innerHTML = `<div class="ck-pile${anim ? " sort" : ""}" id="ck-pile">${ordre.map((i) => `<div class="c" data-i="${i}">${carte(deck, i)}</div>`).join("")}</div>
+    ${anim ? `<div class="ck-couv" id="ck-couv" style="--v:url(${couvDe(deck)})"><b>${echap(D.nom)}</b></div>` : ""}
+    <button type="button" class="ck-fl g" data-f="-1" aria-label="Carte précédente">‹</button><button type="button" class="ck-fl d" data-f="1" aria-label="Carte suivante">›</button><div class="ck-cpt" id="ck-cpt"></div>`;
+  ranger();
+  if (anim) requestAnimationFrame(() => requestAnimationFrame(() => { $("ck-couv").classList.add("ouvre"); bruit(.4); setTimeout(() => $("ck-pile").classList.remove("sort"), 350); }));
+}
+function ranger() {
+  const cs = [...$("ck-ouv").querySelectorAll(".ck-pile .c")], n = ordre.length;
+  cs.forEach((c) => { const pos = ordre.indexOf(+c.dataset.i); c.style.zIndex = 100 - pos; c.style.transform = pos > 4 ? `translate(0,-${5 * 2.2}%) scale(${1 - 5 * .045})` : `translate(${pos * 3}%,-${pos * 2.2}%) scale(${1 - pos * .045}) rotate(${pos * 1.2}deg)`; c.style.opacity = pos > 5 ? 0 : 1; c.style.filter = pos ? `brightness(${1 - pos * .12})` : ""; });
+  const cpt = $("ck-cpt"); if (cpt) cpt.textContent = `${ordre[0] + 1} / ${n} · GLISSE POUR PASSER, TOUCHE POUR OUVRIR`;
+}
+function tourne(sens) {
+  const cs = [...$("ck-ouv").querySelectorAll(".ck-pile .c")]; if (ordre.length < 2) return;
+  if (sens > 0) { const c = cs.find((x) => +x.dataset.i === ordre[0]); c.style.transform = `translate(-115%,4%) rotate(-14deg)`; setTimeout(() => { ordre.push(ordre.shift()); ranger(); }, 260); }
+  else { ordre.unshift(ordre.pop()); const c = cs.find((x) => +x.dataset.i === ordre[0]); c.classList.add("vole"); c.style.transform = `translate(115%,4%) rotate(14deg)`; c.style.zIndex = 200; requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.remove("vole"); ranger(); })); }
+  bruit(.25);
+}
+let gl = null;
+$("ck-ouv").addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; const c = e.target.closest(".ck-pile .c"); if (!c || +c.dataset.i !== ordre[0]) return; gl = { c, x0: e.clientX, bouge: false }; c.classList.add("vole"); $("ck-ouv").setPointerCapture(e.pointerId); });
+$("ck-ouv").addEventListener("pointermove", (e) => { if (!gl) return; const dx = e.clientX - gl.x0; if (Math.abs(dx) > 6) gl.bouge = true; gl.c.style.transform = `translate(${dx}px,0) rotate(${dx / 18}deg)`; });
+$("ck-ouv").addEventListener("pointerup", (e) => { if (!gl) return; const g = gl; gl = null; g.c.classList.remove("vole"); const dx = e.clientX - g.x0;
+  if (!g.bouge) { ranger(); return zoomer(deck, +g.c.dataset.i); }
+  if (dx < -60) tourne(1); else if (dx > 60) { ranger(); tourne(-1); } else ranger(); });
+$("ck-ouv").addEventListener("click", (e) => { const f = e.target.closest("[data-f]"); if (f) tourne(+f.dataset.f); });
+// l'éventail : une main ; la carte choisie se lève au centre, les autres s'écartent ; on glisse pour parcourir
+function eventail() {
+  const D = DECKS[deck]; fs = Math.max(0, Math.min(D.cartes.length - 1, fs));
+  $("ck-evt").innerHTML = D.cartes.map((_, i) => `<div class="c" data-i="${i}">${carte(deck, i, false, true)}</div>`).join("") + `<div class="info" id="ck-evi"></div>`;
+  placer(fs);
+}
+function placer(f) {
+  const Z = $("ck-evt"), cw = Math.min(Z.clientWidth * .42, (Z.clientHeight - 60) * .62, 230); Z.style.setProperty("--cw", cw + "px");
+  const esp = cw * .46;
+  Z.querySelectorAll(".c").forEach((c) => { const i = +c.dataset.i, d = i - f, a = Math.abs(d);
+    c.style.zIndex = 100 - Math.round(a * 2);
+    c.style.transform = `translateX(${d * esp}px) translateY(${a < .5 ? -14 : a * a * 4 + 10}px) rotate(${d * 5}deg) scale(${a < .5 ? 1.08 : Math.max(.78, 1 - a * .07)})`;
+    c.style.filter = a < .5 ? "" : `brightness(${Math.max(.45, 1 - a * .14)})`; c.style.visibility = a > 4.5 ? "hidden" : ""; });
+  const n = DECKS[deck].cartes.length, r = Math.round(f); $("ck-evi").textContent = `${r + 1} / ${n} · ${echap(DECKS[deck].cartes[r][0]).toUpperCase()} · TOUCHE-LA POUR L'OUVRIR`;
+}
+let ge = null;
+$("ck-evt").addEventListener("pointerdown", (e) => { ge = { x0: e.clientX, f0: fs, bouge: false, c: e.target.closest(".c") }; $("ck-evt").setPointerCapture(e.pointerId); });
+$("ck-evt").addEventListener("pointermove", (e) => { if (!ge) return; const dx = e.clientX - ge.x0; if (Math.abs(dx) > 6) { ge.bouge = true; $("ck-evt").classList.add("glisse"); } if (!ge.bouge) return; const Z = $("ck-evt"), esp = parseFloat(Z.style.getPropertyValue("--cw")) * .46; const n = DECKS[deck].cartes.length; placer(Math.max(-.4, Math.min(n - .6, ge.f0 - dx / esp))); });
+$("ck-evt").addEventListener("pointerup", (e) => { if (!ge) return; const g = ge; ge = null; $("ck-evt").classList.remove("glisse");
+  if (g.bouge) { const Z = $("ck-evt"), esp = parseFloat(Z.style.getPropertyValue("--cw")) * .46; fs = Math.max(0, Math.min(DECKS[deck].cartes.length - 1, Math.round(g.f0 - (e.clientX - g.x0) / esp))); return placer(fs); }
+  if (!g.c) return; const i = +g.c.dataset.i; if (i === fs) zoomer(deck, i); else { fs = i; placer(fs); } });
+// le classeur
+function classeur(fan) {
+  const D = DECKS[deck], P = possedees[deck];
+  if (fan) { $("ck-class").innerHTML = `<div class="ck-grille ck-anim">${D.cartes.map((_, i) => P.has(i) ? `<div class="ck-poche" data-c="${i}">${carte(deck, i, false, true)}</div>` : `<div class="ck-manque">${String(i + 1).padStart(2, "0")}</div>`).join("")}</div><p class="ck-expl" style="margin:14px 2px 0">Un fan voit sa collection : ${P.size} / ${D.cartes.length}. Les cases vides se gagnent en ouvrant un booster, en achetant l'œuvre, ou en quête.</p>`; return; }
+  $("ck-class").innerHTML = `<div class="ck-gtete"><span><b>${echap(D.nom)}</b><small>${D.cartes.length} CARTES · ${D.code}</small></span></div><div class="ck-grille ck-anim"><button type="button" class="ck-nouvc" data-plusc="1"><b>+</b><span>Nouvelle carte</span></button>${D.cartes.map((_, i) => `<div class="ck-poche" data-c="${i}">${carte(deck, i, false, true)}</div>`).join("")}</div>`;
+}
+$("ck-class").addEventListener("click", (e) => { if (e.target.closest("[data-plusc]")) return nouvelleCarte(); const p = e.target.closest("[data-c]"); if (p) zoomer(deck, +p.dataset.c); });
+function nouvelleCarte() { const D = DECKS[deck]; D.cartes.push(["Nouvelle carte", "", "TYPE · FAMILLE", "Une phrase qui la raconte.", 2, "c"]); possedees[deck].add(D.cartes.length - 1); ordre.push(D.cartes.length - 1); return modifier(D.cartes.length - 1); }
+// modifier une carte : la carte en grand ; on touche le texte pour écrire, l'image pour la changer
+function modifier(i) { edI = i; $("ck-zoom").classList.remove("on"); montre("ed"); }
+function editeur() {
+  const E = $("ck-ed"); E.innerHTML = `<div class="aide">Touche un texte pour l'écrire, l'image pour la changer.</div>${carte(deck, edI)}`;
+  const k = E.querySelector(".k7"); [["nom", 0, 22], ["type", 2, 26], ["txt", 3, 90]].forEach(([cl, idx, max]) => { const el = k.querySelector("." + cl); el.contentEditable = "true"; el.spellcheck = false; el.dataset.idx = idx; el.dataset.max = max; });
+}
+$("ck-ed").addEventListener("input", (e) => { const el = e.target; if (!el.dataset.idx) return; let t = el.innerText.replace(/\n/g, " "); if (t.length > +el.dataset.max) { t = t.slice(0, +el.dataset.max); el.innerText = t; } DECKS[deck].cartes[edI][+el.dataset.idx] = t; });
+$("ck-ed").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+$("ck-ed").addEventListener("click", (e) => { if (e.target.closest(".art")) feuille(); });
+function feuille() {
+  const c = DECKS[deck].cartes[edI];
+  window.choixImage({ titre: c[0] || "Image de la carte", actuelle: c[1], onChoix: (v) => { if (!v) return; c[1] = v; editeur(); } });
+}
+$("ck-feuil").addEventListener("click", (e) => { if (e.target === $("ck-feuil") || e.target.closest("[data-ferme]")) return $("ck-feuil").classList.remove("on"); const b = e.target.closest("[data-img]"); if (!b) return; DECKS[deck].cartes[edI][1] = b.dataset.img; $("ck-feuil").classList.remove("on"); editeur(); });
+$("ck-feuil").addEventListener("change", (e) => { if (e.target.id !== "ck-up") return; const f = e.target.files[0]; if (!f || !/^image\//.test(f.type) || f.size > 15e6) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); DECKS[deck].cartes[edI][1] = c.toDataURL("image/jpeg", .85); $("ck-feuil").classList.remove("on"); editeur(); }; im.src = r.result; }; r.readAsDataURL(f); });
+function toast(t) { let el = $("ck-toast"); if (!el) { el = document.createElement("div"); el.id = "ck-toast"; el.style.cssText = "position:absolute;z-index:60;left:50%;bottom:calc(var(--dock,150px) + 12px);transform:translateX(-50%);max-width:86%;padding:10px 14px;background:#f1ebe0;color:#0b0b0f;font:600 13px/1.4 Lexend,sans-serif;text-align:center;transition:opacity .4s;pointer-events:none"; root.appendChild(el); } el.textContent = t; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => (el.style.opacity = 0), 4200); }
+// ---- le tiroir ----
+function dock() {
+  const D = deck ? DECKS[deck] : null; root.style.setProperty("--dk", vue === "wiz" ? W.a : D ? D.a : "#c9a7ff");
+  $("ck-ret").textContent = vue === "lib" ? "‹ PROTOTYPES" : vue === "wiz" ? "‹ ANNULER" : vue === "ed" ? "‹ LES CARTES" : "‹ MES DECKS";
+  $("ck-nom").textContent = vue === "lib" ? "Mes decks" : vue === "wiz" ? "Nouveau deck" : vue === "ed" ? "Modifier la carte" : D.nom;
+  const T = $("ck-tabs"), P = $("ck-pan"); root.querySelector(".ck-dock").style.display = vue === "wiz" ? "none" : ""; root.querySelector(".ck-zone").style.bottom = vue === "wiz" ? "0" : "";
+  if (vue === "lib") { T.innerHTML = ""; P.innerHTML = `<span style="font-size:13px;color:rgba(241,235,224,.7);line-height:1.45;white-space:normal">Tes decks sont rangés ici, comme les carnets. Ouvre une boîte, ou crée un nouveau deck en haut.</span>`; return; }
+  if (vue === "ed") { const c = D.cartes[edI]; T.innerHTML = `<button type="button" class="on">${D.sansCout ? "RARETÉ" : "COÛT ET RARETÉ"}</button><button type="button" data-fini="1" style="margin-left:auto;color:var(--dk)">TERMINÉ ✓</button>`;
+    P.innerHTML = (D.sansCout ? "" : [1, 2, 3, 4, 5, 6].map((n) => `<button type="button" class="ck-chip ${c[4] === n ? "on" : ""}" data-cout="${n}" style="min-width:42px">${n}</button>`).join("") + `<span style="width:10px;flex-shrink:0"></span>`) + Object.entries(R).map(([k, v]) => `<button type="button" class="ck-chip ${c[5] === k ? "on" : ""}" data-r="${k}">${v[0].charAt(0) + v[0].slice(1).toLowerCase()}</button>`).join(""); return; }
+  const fanV = vue !== "classeur";
+  T.innerHTML = `<button type="button" data-v="classeur" class="${!fanV ? "on" : ""}">LES CARTES</button><button type="button" data-v="${D.vue || "pile"}" class="${fanV ? "on" : ""}">LA VUE</button>`;
+  if (!fanV) { P.innerHTML = `<button type="button" class="ck-go" data-plus="1">+ CARTE</button><span class="ck-expl">Tout ton deck. Touche une carte pour la voir en grand et la modifier.</span>`; return; }
+  P.innerHTML = VUES.map(([k, l, ic]) => `<button type="button" class="ck-vch ${vue === k ? "on" : ""}" data-vue="${k}"><i>${ic}</i><b>${l}</b></button>`).join("") + `<span class="ck-expl">${{ pile: "Les cartes l'une derrière l'autre : on glisse pour passer.", evt: "Toute la main en éventail : on glisse pour parcourir.", coll: "Le classeur : sa collection, avec les cases qui manquent.", booster: "Le booster : cinq cartes au hasard, la plus rare en dernier." }[vue]} C'est ainsi que tes fans découvrent ton deck.</span>`; return;
+  P.innerHTML = `<button type="button" class="ck-go" data-plus="1">+ AJOUTER UNE CARTE</button><span style="font-size:12.5px;color:rgba(241,235,224,.65);line-height:1.4;white-space:normal;min-width:160px">${{ pile: "Les cartes l'une derrière l'autre. Glisse pour passer, touche pour ouvrir et modifier.", evt: "Toute la main. Glisse pour parcourir, touche la carte du centre pour l'ouvrir.", classeur: "Ta collection, avec les cases qui manquent.", booster: "Cinq cartes au hasard, la plus rare en dernier." }[vue]}</span>`;
+}
+const VUES = [["pile", "Pile", '<svg viewBox="0 0 24 24"><rect x="7" y="4" width="11" height="15" rx="1.5"/><path d="M5 7v13h10"/></svg>'], ["evt", "Éventail", '<svg viewBox="0 0 24 24"><rect x="9" y="4" width="7" height="11" rx="1"/><path d="M8 6l-4 2 3 10 5-2 M17 6l4 2-3 10-5-2"/></svg>'], ["coll", "Classeur", '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M9 4v16M15 4v16M3 12h18"/></svg>'], ["booster", "Booster", '<svg viewBox="0 0 24 24"><path d="M6 3h12l-1 3 1 3v12H6V9l1-3z M6 6h12"/></svg>']];
+function montre(v, anim) {
+  vue = v; if (["pile", "evt", "coll", "booster"].includes(v) && deck) DECKS[deck].vue = v;
+  ["lib", "wiz", "pile", "evt", "classeur", "booster", "ed"].forEach((k) => $("ck-v-" + k).classList.toggle("on", k === (v === "coll" ? "classeur" : v)));
+  dock();
+  if (v === "lib") lib(); if (v === "wiz") wiz(); if (v === "pile") pile(anim); if (v === "evt") eventail(); if (v === "classeur") classeur(); if (v === "coll") classeur(true); if (v === "booster") booster(); if (v === "ed") editeur();
+}
+const dk = root.querySelector(".ck-dock");
+dk.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.v) return montre(b.dataset.v);
+  if (b.dataset.vue) return montre(b.dataset.vue);
+  if (b.dataset.fini) return montre("classeur");
+  if (b.dataset.plus) return nouvelleCarte();
+  if (b.dataset.cout) DECKS[deck].cartes[edI][4] = +b.dataset.cout; else if (b.dataset.r) DECKS[deck].cartes[edI][5] = b.dataset.r; else return;
+  editeur(); dock(); });
+$("ck-zm").onclick = () => modifier(zI);
+$("ck-ret").onclick = () => { if (vue === "lib") return aller(""); if (vue === "ed") return montre("classeur"); montre("lib"); };
+(window.PROTO = window.PROTO || {}).p03 = { open() { root.classList.add("on"); montre("lib"); }, close() { root.classList.remove("on"); if (son) son.pause(); } };
+})();
+</script>
+</section>

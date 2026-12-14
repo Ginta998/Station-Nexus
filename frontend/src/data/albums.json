@@ -403,7 +403,8 @@
    "themes": [
     "os-cozy",
     "os-pluie",
-    "os-salon"
+    "os-salon",
+    "k-dorm"
    ],
    "cover": "pluie",
    "tracks": [
@@ -560,7 +561,8 @@
    "url": "https://purrplecat.com",
    "themes": [
     "os-brume",
-    "os-soirs"
+    "os-soirs",
+    "k-nuit"
    ],
    "cover": "nocturne",
    "tracks": [
@@ -1361,7 +1363,8 @@
    "url": "https://alkakrab.itch.io",
    "themes": [
     "os-prairie",
-    "os-nostalgie"
+    "os-nostalgie",
+    "m-studio-vert"
    ],
    "cover": "clairiere",
    "tracks": [
@@ -1450,7 +1453,8 @@
     "os-belle",
     "os-vienne",
     "os-nocturne",
-    "os-grandtour"
+    "os-grandtour",
+    "m-chambre-bleue"
    ],
    "cover": "vienne",
    "tracks": [
@@ -1524,7 +1528,8 @@
    "themes": [
     "m-nuages",
     "os-ciel",
-    "os-retro"
+    "os-retro",
+    "k-ecole"
    ],
    "cover": "cosmos",
    "tracks": [
@@ -1713,7 +1718,8 @@
    "themes": [
     "os-ocean",
     "m-vacances",
-    "m-archipel"
+    "m-archipel",
+    "k-rue"
    ],
    "cover": "ete",
    "tracks": [

@@ -55,24 +55,24 @@ export default function Revenue() {
               </div>
               <div className="p-5" style={card} data-testid="revenue-unit">
                 <div className="flex items-center gap-2 mb-2" style={{ color: "var(--text-secondary)" }}><IoCartOutline size={20} /> <span className="text-xs uppercase tracking-widest">Ventes à l'unité</span></div>
-                <p className="font-display text-3xl">{eur(data.unit.revenue)}</p>
-                <p className="text-xs mt-1" style={{ color: "var(--text-secondary)" }}>{data.unit.count} achat{data.unit.count > 1 ? "s" : ""}</p>
+                <p className="font-display text-3xl">{eur(data.unit?.revenue)}</p>
+                <p className="text-xs mt-1" style={{ color: "var(--text-secondary)" }}>{data.unit?.count} achat{data.unit?.count > 1 ? "s" : ""}</p>
               </div>
               <div className="p-5" style={card} data-testid="revenue-subs">
                 <div className="flex items-center gap-2 mb-2" style={{ color: "var(--text-secondary)" }}><IoTrendingUpOutline size={20} /> <span className="text-xs uppercase tracking-widest">Revenu mensuel (MRR)</span></div>
-                <p className="font-display text-3xl">{eur(data.subscriptions.mrr)}</p>
-                <p className="text-xs mt-1" style={{ color: "var(--text-secondary)" }}>{data.subscriptions.active_count} abonné{data.subscriptions.active_count > 1 ? "s" : ""} actif{data.subscriptions.active_count > 1 ? "s" : ""}</p>
+                <p className="font-display text-3xl">{eur(data.subscriptions?.mrr)}</p>
+                <p className="text-xs mt-1" style={{ color: "var(--text-secondary)" }}>{data.subscriptions?.active_count} abonné{data.subscriptions?.active_count > 1 ? "s" : ""} actif{data.subscriptions?.active_count > 1 ? "s" : ""}</p>
               </div>
             </div>
 
             {/* Subscriptions by tier */}
             <div className="p-6 mb-8" style={card} data-testid="revenue-by-tier">
               <h2 className="font-display text-xl mb-4 flex items-center gap-2"><IoPeopleOutline style={{ color: "var(--brand)" }} /> Abonnements par palier</h2>
-              {data.subscriptions.by_tier.length === 0 ? (
+              {(data.subscriptions?.by_tier || []).length === 0 ? (
                 <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Aucun abonné actif pour l'instant.</p>
               ) : (
                 <div className="space-y-3">
-                  {data.subscriptions.by_tier.map((t) => (
+                  {(data.subscriptions?.by_tier || []).map((t) => (
                     <div key={t.id} className="flex items-center justify-between gap-3 flex-wrap">
                       <div>
                         <span className="font-semibold">{t.name}</span>
@@ -88,11 +88,11 @@ export default function Revenue() {
             {/* Top creations */}
             <div className="p-6 mb-8" style={card} data-testid="revenue-top-creations">
               <h2 className="font-display text-xl mb-4 flex items-center gap-2"><IoCartOutline style={{ color: "var(--brand)" }} /> Créations les plus vendues</h2>
-              {data.top_creations.length === 0 ? (
+              {(data.top_creations || []).length === 0 ? (
                 <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Aucune vente à l'unité pour l'instant.</p>
               ) : (
                 <div className="space-y-2">
-                  {data.top_creations.map((c, i) => (
+                  {(data.top_creations || []).map((c, i) => (
                     <div key={i} className="flex items-center justify-between gap-3 py-1.5 border-b" style={{ borderColor: "var(--border-c)" }}>
                       <span className="truncate">{c.title}</span>
                       <span className="text-sm whitespace-nowrap" style={{ color: "var(--text-secondary)" }}>{c.count} vente{c.count > 1 ? "s" : ""} · <b style={{ color: "var(--text-primary)" }}>{eur(c.revenue)}</b></span>
@@ -105,11 +105,11 @@ export default function Revenue() {
             {/* Recent transactions */}
             <div className="p-6" style={card} data-testid="revenue-recent">
               <h2 className="font-display text-xl mb-4">Transactions récentes</h2>
-              {data.recent.length === 0 ? (
+              {(data.recent || []).length === 0 ? (
                 <p className="text-sm" style={{ color: "var(--text-secondary)" }}>Aucune transaction pour l'instant.</p>
               ) : (
                 <div className="space-y-2">
-                  {data.recent.map((r, i) => (
+                  {(data.recent || []).map((r, i) => (
                     <div key={i} className="flex items-center justify-between gap-3 py-1.5 border-b" style={{ borderColor: "var(--border-c)" }}>
                       <div className="min-w-0">
                         <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 mr-2" style={{ background: "color-mix(in srgb, var(--brand) 18%, transparent)", color: "var(--brand)", borderRadius: "999px" }}>{r.kind}</span>

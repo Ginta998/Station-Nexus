@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { audioUrl, ambienceUrl, readingAudioUrl, getSettings, upsertProfile, listAmbiences } from "@/lib/api";
 import { zoomOf, resetUiRatio } from "@/lib/uiScale";
-import { configureSound, playUiSound, primeAudioCtx, isValidPack } from "@/lib/sound";
+import { configureSound, playUiSound, primeAudioCtx, isValidPack, setBranchements, prechargerSons, prechargerSon } from "@/lib/sound";
 
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
@@ -97,7 +97,8 @@ export function AppProvider({ children }) {
     const next = { id, name: data.name ?? profile?.name ?? "", avatar: data.avatar ?? profile?.avatar ?? "", email: data.email ?? profile?.email ?? "", instagram: data.instagram ?? profile?.instagram ?? "", account_id: data.account_id ?? profile?.account_id ?? "", hide_tier: data.hide_tier ?? profile?.hide_tier ?? false };
     localStorage.setItem("sx_profile", JSON.stringify(next));
     setProfileState(next);
-    upsertProfile(next).catch(() => {});
+    // le serveur rend le profil canonique du compte : on garde son identifiant pour viser toujours le même
+    upsertProfile(next).then((doc) => { if (doc?.id && doc.id !== next.id) { const n2 = { ...next, id: doc.id }; localStorage.setItem("sx_profile", JSON.stringify(n2)); setProfileState(n2); } }).catch(() => {});
     return next;
   }, [profile]);
   const clearProfile = useCallback(() => { localStorage.removeItem("sx_profile"); setProfileState(null); }, []);
@@ -200,7 +201,9 @@ export function AppProvider({ children }) {
   const mediaActiveRef = useRef(false); // synchronous guard: immersive media (cinema) owns the audio
 
   if (!cardAudio.current && typeof Audio !== "undefined") { cardAudio.current = new Audio(); cardAudio.current.loop = true; }
-  if (!appAudio.current && typeof Audio !== "undefined") { appAudio.current = new Audio(); appAudio.current.loop = true; if (window.__NX_PREVIEW) window.__nxAppAudio = appAudio.current; }
+  // une seule musique à la fois : quand la musique de lecture (ou d'une carte) part, toutes les radios YouTube se taisent
+  if (cardAudio.current && !cardAudio.current.__nxUne) { cardAudio.current.__nxUne = true; cardAudio.current.addEventListener("play", () => { try { window.dispatchEvent(new CustomEvent("nx-une-musique", { detail: "carte" })); } catch (_) { /* rien */ } }); }
+  if (!appAudio.current && typeof Audio !== "undefined") { appAudio.current = new Audio(); appAudio.current.loop = true; window.__nxAppAudio = appAudio.current; } // (les Effaceurs peuvent la retourner pendant une incursion)
 
   useEffect(() => { localStorage.removeItem(LS.pin); }, []);
   const tstate = useThemeState();
@@ -277,6 +280,8 @@ export function AppProvider({ children }) {
     const needTheme = storedTheme === null;
     const needMode = storedMode === null;
     getSettings().then((s) => {
+      setBranchements(s?.branchements); // le son de chaque moment, choisi par l'admin
+      prechargerSons(); prechargerSon(s?.demarrage?.shop_son || "s079"); Object.values(s?.demarrage || {}).forEach((v) => { if (/^([sc]\d{2,3}|o:[\w/-]+)$/.test(String(v))) prechargerSon(v); }); // chargés d'avance : aucun son en retard (et celui du Shop)
       // taille aA par défaut choisie par l'admin (gardée pour le prochain démarrage, sans flash)
       [[false, s?.default_scale_desktop], [true, s?.default_scale_mobile]].forEach(([ph, v]) => {
         if (!v) return; localStorage.setItem("sx_scale_default_" + (ph ? "m" : "d"), v);
@@ -300,7 +305,7 @@ export function AppProvider({ children }) {
   const loadAlbumTrack = useCallback(async (a, key, i) => {
     const al = albumOf(key); if (!al || !al.tracks.length) return false;
     await loadMusicStatus();
-    const N = al.tracks.length; let k = i ?? (hourTrack(al) >= 0 ? hourTrack(al) : albumPos(key)); k = ((k % N) + N) % N;
+    const N = al.tracks.length; let k = i ?? (hourTrack(al) >= 0 ? hourTrack(al) : jbRef.current?.mode === "shuffle" ? Math.floor(Math.random() * N) : albumPos(key)); k = ((k % N) + N) % N; // en aléatoire, le premier morceau est tiré au sort
     // seuls les morceaux présents sur le serveur (ou R2) jouent : on passe à celui d'après
     let tries = 0; while (!hasTrack(al.tracks[k].file) && tries++ < N) k = (k + 1) % N;
     if (!hasTrack(al.tracks[k].file)) return false;
@@ -445,6 +450,7 @@ export function AppProvider({ children }) {
       return;
     }
     // starting (or switching) a card ambient — take exclusive ownership
+    window.dispatchEvent(new Event("nx-album-pause")); // un album en cours se met en pause
     cardActiveRef.current = true;
     stopAppAmbience(true); // cut app ambience immediately, no overlap
     a.src = audioUrl(id);

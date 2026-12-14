@@ -3,9 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
-import { atelierApi, imgSrc } from "@/lib/atelier";
+import { atelierApi, imgSrc, bootstrapAvecAttente } from "@/lib/atelier";
 import { mediaUrl } from "@/lib/api";
 import AtelierLoader from "@/components/atelier/AtelierLoader";
+import AtelierHangar from "@/components/atelier/AtelierHangar";
+import { urlDemarrage, jouerSonDem } from "@/lib/demarrage";
+import { tirer } from "@/data/demarrage";
 import { configureSound, startPortalAmbience, PORTAL_AMBIENCES } from "@/lib/sound";
 
 const loadApp = () => import("@/components/atelier/AtelierApp");
@@ -16,12 +19,15 @@ const fadeOut = (a, ms, done) => {
   const step = (t) => { const k = Math.min(1, (t - t0) / ms); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(step); else { a.pause(); done(); } };
   requestAnimationFrame(step);
 };
-const STEPS = ["Identification", "Synchronisation des archives", "Assemblage des modules", "Chargement des visuels", "Ouverture du pont"];
+const STEPS = ["Identification", "Synchronisation des archives", "Assemblage des artefacts", "Chargement des visuels", "Ouverture du pont"];
 const MIN_TRAVEL = 5200;
 
 // Vrai chargement façon voyage : données, code et images prêts avant d'entrer ; la musique du voyage s'estompe à l'arrivée
 export default function Atelier() {
-  const { isAdmin, enterMediaMode, exitMediaMode, musicVolume, muted } = useApp();
+  const { isAdmin, enterMediaMode, exitMediaMode, musicVolume, muted, uiVolume, theme } = useApp();
+  // le splash de l'Atelier choisi dans Paramètres › Apparence › Démarrage (sinon le Laboratoire)
+  const [dem, setDem] = useState(null); const [reel, setReel] = useState("labo"); // les splashs qui montrent le vrai chargement : Laboratoire ou Seuil
+  const [demDone, setDemDone] = useState(false); const demR = useRef(null);
   const { ready } = useAuth();
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -49,6 +55,8 @@ export default function Atelier() {
     const SYN = PORTAL_AMBIENCES.map((a) => a.key);
     const pref = localStorage.getItem("nx-portal-amb");
     let ambKind = SYN.includes(pref) ? pref : pref ? null : "archives";
+    const dmA = (qc.getQueryData(["settings"]) || {}).demarrage || {}; const tir = direct ? null : tirer(dmA, "atelier"), choisi = tir && !["labo", "hangar"].includes(tir.tile) ? tir : null;
+    if (choisi) { setDem(choisi); ambKind = null; } else if (tir && tir.tile === "hangar") setReel("hangar");
     if (!direct && ambKind) amb.current = startPortalAmbience(ambKind);
     finishRef.current = () => {
       if (!alive) return; alive = false;
@@ -74,17 +82,17 @@ export default function Atelier() {
           requestAnimationFrame(tick);
         });
         setStep(1);
-        const data = cached || await qc.fetchQuery({ queryKey: ["atelier"], queryFn: atelierApi.bootstrap, staleTime: Infinity });
+        const data = cached || await qc.fetchQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: Infinity });
         if (!alive) return;
         if (direct) { await loadApp(); if (alive) setPhase("ready"); return; }
         const cfg = data.config || {};
         try { if (cfg.portal_key) localStorage.setItem("nx-portal-key", cfg.portal_key); } catch (_) {}
         const choice = cfg.portal_ambience || pref || (cfg.music_url ? "music" : "archives");
-        if (choice !== ambKind) {
+        if (choisi) { /* la scène choisie a son propre son : pas d'ambiance ni de musique du portail en plus */ } else if (choice !== ambKind) {
           amb.current?.stop(choice === "music" ? 1500 : 500); amb.current = null;
           if (SYN.includes(choice) && alive) { ambKind = choice; amb.current = startPortalAmbience(choice); }
         }
-        if (choice === "music" && cfg.music_url && !muted) {
+        if (!choisi && choice === "music" && cfg.music_url && !muted) {
           enterMediaMode(); inMedia.current = true;
           const a = new Audio(mediaUrl(cfg.music_url));
           a.volume = musicVolume * 0.85; audio.current = a;
@@ -127,6 +135,13 @@ export default function Atelier() {
   useEffect(() => { configureSound({ zone: "atelier" }); document.documentElement.classList.add("in-atelier"); return () => { configureSound({ zone: "" }); document.documentElement.classList.remove("in-atelier"); }; }, []);
   useEffect(() => { if (audio.current && phase === "loading") audio.current.volume = muted ? 0 : musicVolume * 0.85; }, [muted, musicVolume, phase]);
 
+  useEffect(() => {
+    if (!dem) return undefined;
+    const h = (e) => { if (e.source !== demR.current?.contentWindow || e.origin !== window.location.origin) return; const d = e.data || {};
+      if (d.nx === "demarrage-son" && !muted && uiVolume > 0) jouerSonDem(d.id, uiVolume); if (d.nx === "demarrage-fini") setDemDone(true); };
+    window.addEventListener("message", h); const t = setTimeout(() => setDemDone(true), 9000);
+    return () => { window.removeEventListener("message", h); clearTimeout(t); };
+  }, [dem, muted, uiVolume]);
   const leave = () => nav("/");
   // Passer le splash : dès que le code de l'Atelier est chargé (sinon dès qu'il l'est)
   const skip = () => { if (appReady.current) finishRef.current?.(); else skipRef.current = true; };
@@ -135,7 +150,8 @@ export default function Atelier() {
       {phase !== "loading" && phase !== "error" && (
         <Suspense fallback={null}><AtelierApp onLeave={leave} /></Suspense>
       )}
-      {phase !== "ready" && <AtelierLoader progress={progress} label={STEPS[step]} steps={STEPS} step={step} granted={granted} error={phase === "error"} leaving={phase === "arrive"} onLeave={leave} onSkip={phase === "loading" ? skip : undefined} />}
+      {dem && !(demDone && phase === "ready") && <iframe ref={demR} className={"at-dem" + (demDone && phase !== "loading" ? " out" : "")} title="Entrée dans l'Atelier" src={urlDemarrage({ jouer: dem.tile, son: dem.son, sonparent: "1" }, theme)} data-testid="atelier-dem" />}
+      {phase !== "ready" && !dem && (() => { const Splash = reel === "hangar" ? AtelierHangar : AtelierLoader; return <Splash progress={progress} label={STEPS[step]} steps={STEPS} step={step} granted={granted} error={phase === "error"} leaving={phase === "arrive"} onLeave={leave} onSkip={phase === "loading" ? skip : undefined} />; })()}
     </div>
   );
 }

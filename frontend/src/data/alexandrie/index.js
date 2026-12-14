@@ -96,39 +96,85 @@ import roisDesOmbres from "./rois-des-ombres";
 import outlawStar from "./outlaw-star";
 import joeHisaishi from "./joe-hisaishi";
 import fullmetalAlchemist from "./fullmetal-alchemist";
+import leNombreDOr from "./le-nombre-d-or";
+import lesFractales from "./les-fractales";
+import lesProbabilites from "./les-probabilites";
+import laRelativite from "./la-relativite";
+import godel from "./godel";
+import alanTuring from "./alan-turing";
+import evaristeGalois from "./evariste-galois";
+import mishima from "./mishima";
+import lesMiserables from "./les-miserables";
+import dostoievski from "./dostoievski";
+import dante from "./dante";
+import homere from "./homere";
+import rilke from "./rilke";
+import hildegardVonBingen from "./hildegard-von-bingen";
+import vashtiBunyan from "./vashti-bunyan";
+import hiroshiYoshimura from "./hiroshi-yoshimura";
+import midoriTakada from "./midori-takada";
+import arthurRussell from "./arthur-russell";
+import echantillonnage from "./echantillonnage";
+import napoleon from "./napoleon";
+import scandaleDePanama from "./scandale-de-panama";
+import collierDeLaReine from "./collier-de-la-reine";
+import alexandreLeGrand from "./alexandre-le-grand";
+import julesCesar from "./jules-cesar";
+import neron from "./neron";
+import merleauPonty from "./merleau-ponty";
+import kant from "./kant";
+import bergson from "./bergson";
+import simoneWeil from "./simone-weil";
+import kierkegaard from "./kierkegaard";
+import platon from "./platon";
+import camus from "./camus";
+import marcAurele from "./marc-aurele";
+import moondog from "./moondog";
+import nickDrake from "./nick-drake";
+import robertJohnson from "./robert-johnson";
+import liliBoulanger from "./lili-boulanger";
+import leMontage from "./le-montage";
+import nouvelleVague from "./nouvelle-vague";
+import nouvelHollywood from "./nouvel-hollywood";
+import belaTarr from "./bela-tarr";
+import bergman from "./bergman";
+import laComposition from "./la-composition";
+import franquin from "./franquin";
+import gustaveDore from "./gustave-dore";
+import caravage from "./caravage";
+import yoshitakaAmano from "./yoshitaka-amano";
+import leZen from "./le-zen";
+import odaNobunaga from "./oda-nobunaga";
+import wabiSabi from "./wabi-sabi";
+import ronin47 from "./47-ronin";
+import hiroshige from "./hiroshige";
+import mucha from "./mucha";
+import kimJungGi from "./kim-jung-gi";
+import takehikoInoue from "./takehiko-inoue";
+import erikSatie from "./erik-satie";
+import bach from "./bach";
+import ninaSimone from "./nina-simone";
+import daftPunk from "./daft-punk";
+import publicEnemy from "./public-enemy";
+import mfDoom from "./mf-doom";
+import jDilla from "./j-dilla";
+import ryuichiSakamoto from "./ryuichi-sakamoto";
+import felaKuti from "./fela-kuti";
+import wongKarWai from "./wong-kar-wai";
+import kubrick from "./kubrick";
+import ozu from "./ozu";
+import hagakure from "./hagakure";
+import kentaroMiura from "./kentaro-miura";
+import miyazaki from "./miyazaki";
+import satoshiKon from "./satoshi-kon";
+import kurosawa from "./kurosawa";
+import katsuhiroOtomo from "./katsuhiro-otomo";
+import gantz from "./gantz";
+import claymore from "./claymore";
+import manhunt from "./manhunt";
 
 export { ROOMS, TYPES, parseBook, readingTime } from "./meta";
-export const BOOKS = [nietzsche, hegel, stavisky, boulanger, robespierre, dreyfus, commune, cleopatre, tarkovski, bresson, kitano, hokusai, quatrevingtTreize, bushido, infini, bloodborne, eldenRing, dune, meridien, soma, psychoPass, signalis, hellraiser, deusEx, ff13, xenoblade, skyrim, airGear, darkSouls, hollowKnight, nier, berserk, outerWilds, evangelion, discoElysium, madeInAbyss, sekiro, pathologic, rainWorld, lain, limbo, inside, shadowColossus, silentHill2, akira, blame, hyperLight, kentucky, ergoProxy, planescape, darkwood, dorohedoro, texhnolyze, stalker, alien, bladeRunner, fearHunger, warhammer, twinPeaks, madMax, hordeContrevent, hyperion, gormenghast, annihilation, nouveauSoleil, fondation, nausicaa, lumumba, kimpaVita, kongo, ff12, ff14, toussaint, soundiata, saintJust, danton, rumbaCongolaise, meroe, musashi, ramanujan, spinoza, moebius, deadSpace, guru, roisDesOmbres, outlawStar, joeHisaishi, fullmetalAlchemist, rodriguez, wuTang, nwa, michaelJackson, mozart, debussy];
+export const BOOKS = [nietzsche, hegel, stavisky, boulanger, robespierre, dreyfus, commune, cleopatre, tarkovski, bresson, kitano, hokusai, quatrevingtTreize, bushido, infini, bloodborne, eldenRing, dune, meridien, soma, psychoPass, signalis, hellraiser, deusEx, ff13, xenoblade, skyrim, airGear, darkSouls, hollowKnight, nier, berserk, outerWilds, evangelion, discoElysium, madeInAbyss, sekiro, pathologic, rainWorld, lain, limbo, inside, shadowColossus, silentHill2, akira, blame, hyperLight, kentucky, ergoProxy, planescape, darkwood, dorohedoro, texhnolyze, stalker, alien, bladeRunner, fearHunger, warhammer, twinPeaks, madMax, hordeContrevent, hyperion, gormenghast, annihilation, nouveauSoleil, fondation, nausicaa, lumumba, kimpaVita, kongo, ff12, ff14, toussaint, soundiata, saintJust, danton, rumbaCongolaise, meroe, musashi, ramanujan, spinoza, moebius, deadSpace, guru, roisDesOmbres, outlawStar, joeHisaishi, fullmetalAlchemist, leNombreDOr, lesFractales, lesProbabilites, laRelativite, godel, alanTuring, evaristeGalois, mishima, lesMiserables, dostoievski, dante, homere, rilke, hildegardVonBingen, vashtiBunyan, hiroshiYoshimura, midoriTakada, arthurRussell, echantillonnage, napoleon, scandaleDePanama, collierDeLaReine, alexandreLeGrand, julesCesar, neron, merleauPonty, kant, bergson, simoneWeil, kierkegaard, platon, camus, marcAurele, moondog, nickDrake, robertJohnson, liliBoulanger, leMontage, nouvelleVague, nouvelHollywood, belaTarr, bergman, laComposition, franquin, gustaveDore, caravage, yoshitakaAmano, leZen, odaNobunaga, wabiSabi, ronin47, hiroshige, mucha, kimJungGi, takehikoInoue, erikSatie, bach, ninaSimone, daftPunk, publicEnemy, mfDoom, jDilla, ryuichiSakamoto, felaKuti, wongKarWai, kubrick, ozu, hagakure, kentaroMiura, miyazaki, satoshiKon, kurosawa, katsuhiroOtomo, gantz, claymore, manhunt, rodriguez, wuTang, nwa, michaelJackson, mozart, debussy];
 
-const up = (room, type, title, sub, format) => ({ id: "up-" + title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-"), room, type, title, sub, format: format || (room === "lore" ? "vhs" : room === "musique" ? "vinyle" : "livre") });
-export const UPCOMING = [
-  up("philo", "pensee", "Merleau-Ponty", "Le corps qui voit"), up("philo", "pensee", "Kierkegaard", "Le saut"),
-  up("philo", "pensee", "Simone Weil", "L'attention"), up("philo", "apprentissage", "Kant", "Que puis-je savoir ?"), up("philo", "pensee", "Marc Aurèle", "Pensées pour soi"),
-  up("philo", "apprentissage", "Platon", "La caverne et après"), up("philo", "pensee", "Camus", "L'absurde et la révolte"), up("philo", "apprentissage", "Bergson", "La durée"),
-  up("histoire", "recit", "Néron", "L'empereur qui voulait être artiste"),
-  up("histoire", "recit", "Napoléon", "Les Cent-Jours"), up("histoire", "recit", "Alexandre le Grand", "Jusqu'au bout du monde"),
-  up("histoire", "recit", "L'affaire du collier de la reine", "L'escroquerie qui fit tomber un trône"),   up("histoire", "recit", "Le scandale de Panama", "Les chéquards"), up("histoire", "recit", "Jules César", "Le Rubicon"),
-  up("cinema", "recit", "Le Nouvel Hollywood", "Dix ans où les fous ont eu les clés"), up("cinema", "pensee", "Kurosawa", "Le mouvement et la pluie"), up("cinema", "pensee", "Ozu", "La hauteur du tatami"),
-  up("cinema", "recit", "La Nouvelle Vague", "Caméra à l'épaule"), up("cinema", "pensee", "Kubrick", "Le contrôle"), up("cinema", "pensee", "Bergman", "Les visages"),
-  up("cinema", "pensee", "Satoshi Kon", "Le montage du rêve"), up("cinema", "pensee", "Miyazaki", "Le vent se lève"), up("cinema", "apprentissage", "Le montage", "D'Eisenstein à Murch"),
-  up("cinema", "pensee", "Béla Tarr", "Le temps d'après"), up("cinema", "pensee", "Wong Kar-wai", "Le temps perdu"),
-  // Musique : des plus connus aux plus cachés
-  up("musique", "pensee", "Bach", "Le cantor de Leipzig"), up("musique", "pensee", "Nina Simone", "La colère et la grâce"), up("musique", "recit", "Public Enemy", "Le bruit qui dérange"),
-  up("musique", "recit", "Daft Punk", "Les robots de Paris"), up("musique", "pensee", "Erik Satie", "Le velours et l'ennui"), up("musique", "recit", "Robert Johnson", "Le carrefour"),
-  up("musique", "recit", "Fela Kuti", "La république de Kalakuta"), up("musique", "pensee", "Ryuichi Sakamoto", "Le son et le temps"), up("musique", "recit", "J Dilla", "Le temps qui boite"),
-  up("musique", "recit", "MF DOOM", "L'homme au masque de fer"), up("musique", "recit", "Nick Drake", "Trois albums dans le silence"), up("musique", "recit", "Moondog", "Le Viking de la 6e Avenue"),
-  up("musique", "recit", "Lili Boulanger", "Vingt-quatre ans pour tout écrire"), up("musique", "pensee", "Hildegard von Bingen", "La lumière vivante"), up("musique", "recit", "Arthur Russell", "Le violoncelle et la boule à facettes"),
-  up("musique", "recit", "Vashti Bunyan", "Trente ans de silence"), up("musique", "recit", "Midori Takada", "À travers le miroir"), up("musique", "recit", "Hiroshi Yoshimura", "La musique d'environnement"),
-  up("musique", "apprentissage", "L'échantillonnage", "Du breakbeat au sampler"),
-  up("art", "recit", "Gustave Doré", "L'homme qui illustra tout"), up("art", "recit", "Katsuhiro Ōtomo", "Akira"),
-  up("art", "recit", "Kim Jung Gi", "Dessiner sans esquisse"), up("art", "recit", "Yoshitaka Amano", "Les brumes"), up("art", "recit", "Mucha", "L'Art nouveau"),
-  up("art", "recit", "Hiroshige", "La pluie sur le pont"), up("art", "recit", "Caravage", "La lumière et le couteau"), up("art", "recit", "Takehiko Inoue", "Vagabond"),
-  up("art", "apprentissage", "La composition", "Où va l'œil"), up("art", "recit", "Franquin", "Le mouvement"), up("art", "recit", "Kentarō Miura", "Berserk"),
-  up("lettres", "recit", "Les Misérables", "Hugo et le peuple"), up("lettres", "recit", "Dostoïevski", "Crime et châtiment"), up("lettres", "recit", "Homère", "La colère d'Achille"),
-  up("lettres", "recit", "Dante", "Descendre pour remonter"), up("lettres", "pensee", "Rilke", "Lettres à un jeune poète"), up("lettres", "recit", "Mishima", "La mer de la fertilité"),
-  up("japon", "pensee", "Hagakure", "À l'ombre des feuilles"), up("japon", "recit", "Les 47 rōnin", "La vengeance d'Akō"),
-  up("japon", "apprentissage", "Wabi-sabi", "La beauté de l'imparfait"), up("japon", "recit", "Oda Nobunaga", "Le démon du sixième ciel"), up("japon", "apprentissage", "Le zen", "S'asseoir"),
-  up("sciences", "apprentissage", "Gödel", "Ce qu'on ne peut pas prouver"), up("sciences", "apprentissage", "Le nombre d'or", "Mythe et géométrie"), up("sciences", "recit", "Évariste Galois", "Une nuit pour tout écrire"),
-  up("sciences", "apprentissage", "La relativité", "Le temps n'est pas le même pour tous"), up("sciences", "apprentissage", "Les probabilités", "Penser le hasard"), 
-  up("sciences", "apprentissage", "Les fractales", "La côte de Bretagne"), up("sciences", "recit", "Alan Turing", "La machine"),
-];
+// Tous les volumes annoncés sont écrits. Ajoute ici les prochains : { id, room, type, title, sub, format }.
+export const UPCOMING = [];

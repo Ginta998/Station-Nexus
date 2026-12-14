@@ -1,16 +1,26 @@
 import "@/App.css";
+import { Garde } from "@/components/garde/Garde";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { EntreeStation } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AppProvider } from "@/context/AppContext";
 import { AuthProvider } from "@/context/AuthContext";
 import AuthDialog from "@/components/AuthDialog";
+import { Quarantaine, AlerteRouge, InviteSecours } from "@/components/equipe/SayuriGarde";
 import Home from "@/pages/Home";
 import Detail from "@/pages/Detail";
 const Settings = lazy(() => import("@/pages/Settings"));
+const NexusShop = lazy(() => import("@/pages/NexusShop"));
+const CarnetPage = lazy(() => import("@/pages/CarnetPage"));
+const AlexTrial = lazy(() => import("@/pages/AlexTrial"));
+const ManuTrial = lazy(() => import("@/pages/ManuTrial"));
+const Marketplace = lazy(() => import("@/pages/Marketplace"));
+const Voyage = lazy(() => import("@/pages/Voyage"));
 const Partage = lazy(() => import("@/pages/Partage"));
 const Contact = lazy(() => import("@/pages/Contact"));
+const TourControle = lazy(() => import("@/pages/TourControle"));
 const Members = lazy(() => import("@/pages/Members"));
 const Journal = lazy(() => import("@/pages/Journal"));
 const JournalEntry = lazy(() => import("@/pages/JournalEntry"));
@@ -32,13 +42,18 @@ import { CheckoutConfirmHost } from "@/components/CheckoutConfirm";
 import AgeGate from "@/components/AgeGate";
 import { ReportHost } from "@/components/ReportDialog";
 import BootIntro from "@/components/BootIntro";
-import CosmicBunny from "@/components/CosmicBunny";
+import { setDemarrage } from "@/lib/demarrage";
+import { tirer } from "@/data/demarrage";
+import EquipeHost from "@/components/equipe/EquipeHost";
+import NotifsCreateur from "@/components/NotifsCreateur";
+import SecuriteHost from "@/components/SecuriteHost";
 import GlobalSound from "@/components/GlobalSound";
 import SpectatorBadge from "@/components/SpectatorBadge";
 import YtMini from "@/components/YtMini";
 import PortalListener from "@/components/atelier/PortalListener";
 const Atelier = lazy(() => import("@/pages/Atelier"));
 const SharedDoc = lazy(() => import("@/pages/SharedDoc"));
+const BetaRoute = lazy(() => import("@/pages/BetaRoute"));
 const Shelf = lazy(() => import("@/pages/Shelf"));
 const Univers = lazy(() => import("@/pages/Univers"));
 const SharePage = lazy(() => import("@/pages/SharePage"));
@@ -51,11 +66,19 @@ import JaquetteHost from "@/components/nexus/JaquetteHost";
 import ObjectViewer from "@/components/nexus/ObjectViewer";
 import { ThemeLoader } from "@/components/ThemeStudio";
 import SiteMeta from "@/components/SiteMeta";
+import EssaiBar from "@/lib/essai/EssaiBar";
 import GuidedTour from "@/components/GuidedTour";
-import { getSettings, listCreations, listCategories, posterUrl, hit } from "@/lib/api";
-import { INTROS } from "@/lib/intro";
+import { API, getSettings, listCreations, listCategories, posterUrl, hit } from "@/lib/api";
 import { StartupRedirect, startTarget } from "@/components/Startup";
 import { useQueryClient } from "@tanstack/react-query";
+import TourCode from "@/components/TourCode";
+import QuestJournal from "@/components/equipe/QuestJournal";
+import QuestBanner from "@/components/equipe/QuestBanner";
+import AlbumHost from "@/components/nexus/AlbumHost";
+import Incursion from "@/components/equipe/Incursion";
+import Saison from "@/components/Saison";
+import { BASE, urlIci } from "@/lib/station";
+import RetourEssai from "@/components/RetourEssai";
 
 const markEntered = () => { sessionStorage.setItem("sx_entered", "1"); window.dispatchEvent(new Event("sx-entered")); };
 
@@ -66,7 +89,7 @@ function PushClickNav() {
     if (!("serviceWorker" in navigator)) return;
     const onMsg = (e) => {
       if (e.data && e.data.type === "navigate" && e.data.url) {
-        try { nav(e.data.url.replace(window.location.origin, "")); } catch (_) {}
+        try { nav(e.data.url.replace(urlIci(), "").replace(window.location.origin, "")); } catch (_) {}
       }
     };
     navigator.serviceWorker.addEventListener("message", onMsg);
@@ -81,11 +104,17 @@ function IntroGate() {
   const qc = useQueryClient();
 
   useEffect(() => {
+    // Un seul écran d'ouverture par entrée : l'intro ne se joue qu'une fois par visite, seulement sur l'accueil,
+    // jamais quand l'Atelier (qui a son splash) ou une entrée de Station (sa matérialisation) prend le relais.
+    const skip = () => { try { sessionStorage.setItem("sx_intro_shown", "1"); } catch (_) { /* rien */ } markEntered(); };
     if (sessionStorage.getItem("sx_intro_shown") === "1") { markEntered(); return; }
-    // L'Atelier a son propre splash : jamais l'intro publique par-dessus
-    if (window.location.pathname.startsWith("/atelier")) { markEntered(); return; }
-    if (localStorage.getItem("sx_intro_off") === "1") { markEntered(); return; }
-    if (startTarget() === "atelier" && window.location.pathname === "/" && !sessionStorage.getItem("sx_start_done")) { markEntered(); return; }
+    if (window.location.pathname !== "/") { skip(); return; }
+    if (localStorage.getItem("sx_intro_off") === "1") { skip(); return; }
+    if (sessionStorage.getItem("nx_entree")) { skip(); return; }
+    if (startTarget() === "atelier" && !sessionStorage.getItem("sx_start_done")) { skip(); return; }
+    // une entrée demandée pendant l'intro l'interrompt (jamais deux ouvertures l'une après l'autre)
+    const stop = () => { skip(); setShow(false); };
+    window.addEventListener("nx-entree", stop);
 
     // Prefetch the Home data + warm poster images while the intro animation plays,
     // so the launcher appears instantly (no loading spinner) once the intro ends.
@@ -97,27 +126,22 @@ function IntroGate() {
 
     qc.fetchQuery({ queryKey: ["settings"], queryFn: getSettings })
       .then((s) => {
-        let type = s.intro_type || "tengoku";
-        const hasVideo = !!s.intro_has_video;
-        if (type === "random") {
-          const hidden = s.intro_hidden || [];
-          const pool = INTROS.filter((i) => !hidden.includes(i.key)).map((i) => i.key);
-          if (hasVideo) pool.push("video");
-          type = pool.length ? pool[Math.floor(Math.random() * pool.length)] : "tengoku";
-        }
-        setConfig({ type, hasVideo, welcomeMessages: s.welcome_messages || [] });
+        // l'ouverture : la vidéo d'intro si elle est choisie, sinon le splash choisi (ou tiré au hasard), sinon Velours
+        const dm = s.demarrage || {}; setDemarrage(dm);
+        const video = s.intro_type === "video" && !!s.intro_has_video;
+        setConfig({ video, dem: tirer(dm, "splash") || { tile: "velours", son: "s124" } });
         setShow(true);
       })
       .catch(() => {});
+    return () => window.removeEventListener("nx-entree", stop);
     // eslint-disable-next-line
   }, []);
 
   if (!show || !config) return null;
   return (
     <BootIntro
-      type={config.type}
-      hasVideo={config.hasVideo}
-      welcomeMessages={config.welcomeMessages}
+      dem={config.dem}
+      video={config.video}
       onDone={() => { sessionStorage.setItem("sx_intro_shown", "1"); markEntered(); setShow(false); }}
     />
   );
@@ -147,15 +171,35 @@ function LiveBanner() {
   return <div className="nx-testbar" role="status" data-testid="live-test-bar"><span>Version de test · {L.version}</span><button onClick={quit}>Quitter le test</button></div>;
 }
 
+// une adresse de Station qui n'existe pas : un message clair, et le chemin du retour
+function StationInconnue() {
+  return (
+    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#0b0d12", color: "#eef1f4", textAlign: "center" }} data-testid="station-inconnue">
+      <div style={{ maxWidth: 440 }}><p style={{ letterSpacing: ".2em", fontSize: 12, opacity: 0.7 }}>STATION NEXUS</p>
+        <h1 style={{ fontSize: 30, margin: "10px 0" }}>Cette Station n'existe pas</h1>
+        <p style={{ opacity: 0.8, lineHeight: 1.6 }}>L'adresse a peut-être une faute de frappe, ou la Station n'est pas encore ouverte.</p>
+        <a href="/" style={{ display: "inline-block", marginTop: 18, padding: "12px 18px", borderRadius: 10, background: "#3f86ff", color: "#fff", textDecoration: "none", fontWeight: 700 }}>Aller à l'accueil</a></div>
+    </main>
+  );
+}
+
 function App() {
   // le lanceur attend ce signal : sans lui, une version GitHub est jugée cassée et la station revient au socle
   useEffect(() => { window.__NX_BOOTED = true; }, []);
+  // le Nexus Shop est un gros fichier : une fois la Station posée et au calme, le navigateur le met de côté, pour que son ouverture soit immédiate
+  useEffect(() => { const go = () => { try { if (document.querySelector("link[data-nx-shop]") || navigator.connection?.saveData) return; const l = document.createElement("link"); l.rel = "prefetch"; l.as = "document"; l.href = `${process.env.PUBLIC_URL || ""}/nexus-shop/index.html`; l.setAttribute("data-nx-shop", ""); document.head.appendChild(l); } catch (_) { /* rien */ } };
+    const t = setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 4000 }) : go()), 7000); return () => clearTimeout(t); }, []);
+  const [inconnue, setInconnue] = useState(false);
+  // l'icône de l'onglet : celle de la Station de l'adresse (stationexus.store/ada), pas celle de la première
+  useEffect(() => { if (!BASE) return; document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((l) => { const t = (l.getAttribute("href") || "").match(/size=(\d+)/); l.setAttribute("href", `${API}/site/icon?size=${t ? t[1] : 64}`); }); }, []);
+  useEffect(() => { const f = () => setInconnue(true); window.addEventListener("nx-station-inconnue", f); return () => window.removeEventListener("nx-station-inconnue", f); }, []);
+  if (inconnue) return <StationInconnue />;
   return (
     <div className="App">
       <AuthProvider>
       <AppProvider>
         <ChatProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={BASE || undefined}>
           <CosmicBackground />
           <ThemeRuntime />
           <LaunchHost />
@@ -166,6 +210,12 @@ function App() {
           <SiteMeta />
           <VisitHit />
           <StartupRedirect />
+          <EntreeStation />
+          <TourCode />
+          <QuestJournal />
+          <QuestBanner />
+          <Incursion />
+          <Saison />
           <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -184,9 +234,11 @@ function App() {
             <Route path="/partager" element={<SharePage />} />
             <Route path="/soutien" element={<SupportPage />} />
             <Route path="/a-propos" element={<About />} />
-            <Route path="/atelier" element={<Atelier />} />
+            <Route path="/atelier" element={<Garde nom="ATELIER"><Atelier /></Garde>} />
             <Route path="/d/:token" element={<SharedDoc />} />
+            <Route path="/beta/:token" element={<BetaRoute />} />
             <Route path="/revenus" element={<Revenue />} />
+            <Route path="/tour" element={<TourControle />} />
             <Route path="/salon" element={<Chat />} />
             <Route path="/partage" element={<Partage />} />
             <Route path="/payment/success" element={<PaymentResult mode="success" />} />
@@ -194,13 +246,23 @@ function App() {
             <Route path="/legal/:doc" element={<Legal />} />
             <Route path="/resiliation" element={<Resiliation />} />
             <Route path="/retractation" element={<Retractation />} />
+            <Route path="/shop" element={<NexusShop />} />
+            <Route path="/carnet/:id" element={<CarnetPage />} />
+            <Route path="/essai/alexandrie" element={<AlexTrial />} />
+            <Route path="/essai/manuscrit" element={<ManuTrial />} />
+            <Route path="/marketplace" element={<Marketplace />} />
+            <Route path="/voyage" element={<Voyage />} />
           </Routes>
           </Suspense>
           <LegalFooter />
+          <RetourEssai />
+          <AlbumHost />
           <CheckoutConfirmHost />
           <AgeGate />
           <ReportHost />
-          <CosmicBunny />
+          <EquipeHost />
+          <NotifsCreateur />
+          <SecuriteHost />
           <GlobalSound />
           <SpectatorBadge />
           <YtMini />
@@ -208,11 +270,13 @@ function App() {
           <PushClickNav />
           <GuidedTour />
           <LiveBanner />
+          <AuthDialog />{/* dans le routeur : ses liens (conditions, confidentialité) en ont besoin, sinon « Créer un compte » cassait la page */}
+          <Quarantaine /><AlerteRouge /><InviteSecours />
         </BrowserRouter>
         <CyberOverlay />
         <IntroGate />
-        <AuthDialog />
         <Toaster position="top-center" theme="dark" richColors />
+        <EssaiBar />
         </ChatProvider>
       </AppProvider>
       </AuthProvider>

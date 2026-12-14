@@ -83,6 +83,36 @@ Morte cache le pire : il vient du Pilier des Crânes, une colonne de têtes de m
 
 Chacun d'eux est le fruit d'une décision prise par une ancienne incarnation du Sans-Nom. Le jeu est, au fond, un procès : celui d'un homme qui doit répondre de tous les autres qu'il a été.
 
+# Morte, le crâne qui parle
+
+De tous les compagnons du Sans-Nom, il y en a un qu'on rencontre dès les premières secondes, et qu'on n'oublie jamais : Morte. Un crâne. Un crâne flottant, bavard, sarcastique, qui vole à côté de toi et commente tout.
+
+@art g 1
+
+Morte est le premier visage que voit le Sans-Nom en se réveillant sur sa table de la Morgue. Il lui explique où il est, lui donne quelques conseils, se moque de lui, drague tout ce qui passe, et ment, beaucoup. Il est drôle, et dans un jeu aussi sombre, cette drôlerie est un souffle d'air. Mais Morte a un secret, comme tous ceux qui entourent le Sans-Nom. Il sait des choses sur ses vies passées qu'il ne dit pas. Et sa présence aux côtés du héros n'est pas tout à fait un hasard.
+
+Il est l'exemple parfait de ce que Planescape fait de ses personnages : chacun commence comme une silhouette pittoresque, un crâne qui parle, une démone chaste, un githzerai silencieux, un homme en feu, et chacun se révèle, au fil des conversations, porteur d'une histoire profonde, souvent tragique, toujours liée à celle du Sans-Nom.
+
+# Un jeu fait de mots
+
+Planescape: Torment est un des jeux les plus écrits de l'histoire. Il contient une quantité de texte immense, plus que beaucoup de romans réunis. Les dialogues s'étendent sur des pages, avec des dizaines de réponses possibles, des branches, des souvenirs qui reviennent, des descriptions de gestes et de pensées.
+
+@art g 2
+
+Dans la plupart des jeux de rôle de son époque, on avance en se battant. Dans Planescape, on avance en parlant. Presque tous les problèmes peuvent se résoudre par la conversation, la ruse, la persuasion, la mémoire. Certains des moments les plus intenses du jeu sont de simples échanges, des dialogues où le Sans-Nom affronte ce qu'il a été, ce qu'il a fait, ceux qu'il a trahis.
+
+Et ces mots ont un poids. Ce que tu dis change qui tu es. Le jeu suit ton alignement, la nature morale de ton personnage, au fil de tes réponses. Mentir, promettre, trahir, consoler : chaque choix laisse une trace. C'est un jeu où le langage est l'action principale, et c'est pour cela que tant d'écrivains de jeux vidéo le citent comme une révélation.
+
+# Le moteur et l'époque
+
+Planescape: Torment sort en 1999, développé par Black Isle Studios, la division d'Interplay qui a aussi créé Fallout. Il utilise le moteur Infinity Engine, celui de Baldur's Gate : une vue isométrique, des décors peints à la main, des combats en temps réel qu'on peut mettre en pause.
+
+@art g 3
+
+Mais là où Baldur's Gate raconte une aventure de fantasy classique, avec ses elfes, ses dragons et ses donjons, Planescape prend tous les codes du genre pour les retourner. Le héros n'est pas un jeune élu, mais un immortel amnésique et couvert de cicatrices. L'épée magique n'est pas le meilleur trésor, et les combats ne sont pas le cœur du jeu. Le décor n'est pas une forêt enchantée, mais une ville impossible, à la croisée de tous les mondes.
+
+À sa sortie, il se vend modestement. Puis il devient une légende. En 2017, une réédition améliorée le rend à nouveau accessible, et une nouvelle génération de joueurs découvre pourquoi tant de créateurs le considèrent comme un des sommets de l'écriture dans le jeu vidéo.
+
 # Les anciennes vies
 
 Peu à peu, le Sans-Nom retrouve des fragments. Il découvre qu'il a été, selon les vies, un homme bon, un homme cruel, un homme calculateur, un homme paranoïaque.
@@ -134,6 +164,96 @@ La Forteresse des Regrets est faite des regrets de tous ceux qui sont morts à c
 S'il reprend sa mortalité, le Sans-Nom redevient un homme. Il peut mourir. Et il meurt. Il se réveille alors dans les plans inférieurs, au milieu de la Guerre sanglante. Il ramasse une arme. Il accepte sa peine. Il sait enfin qui il est.
 
 !! CE QUE LE JEU DIT :: Le Sans-Nom a fui la conséquence de ses actes pendant des siècles, et chaque fuite a fait des victimes. La seule fin vraiment juste est celle où il cesse de fuir. Le jeu fait d'une mort assumée le sommet de son histoire.
+
+# L'esprit plutôt que l'épée
+
+Dans la plupart des jeux de rôle de son époque, on choisit d'être fort. On augmente sa force, son endurance, son habileté, pour mieux frapper et mieux encaisser. Planescape: Torment renverse cette logique. Les caractéristiques qui comptent vraiment sont l'intelligence, la sagesse et le charisme.
+
+@art g 2
+
+Plus ton personnage est intelligent, plus il a d'options dans les dialogues, plus il comprend ce qu'on lui dit, plus il peut démasquer un mensonge ou poser la bonne question. Plus il est sage, plus il retrouve de souvenirs de ses vies passées, plus il perçoit ce qui se cache derrière les apparences. Plus il est charismatique, plus il peut convaincre, apaiser, séduire, retourner un adversaire.
+
+Le jeu peut presque entièrement se traverser en parlant. Il y a des combats, mais beaucoup peuvent être évités, et certains des moments les plus importants se résolvent par une conversation. Même l'affrontement final peut se terminer par des mots. C'est une rareté, encore aujourd'hui : un jeu qui récompense la réflexion plus que la force.
+
+# Les factions de Sigil
+
+Sigil, la cité des portes, est dominée par des factions. Ce ne sont pas de simples guildes ou des partis politiques. Ce sont des philosophies organisées, qui ont chacune leur vision du monde, et qui se disputent le contrôle de la ville.
+
+@art g 3
+
+Il y a ceux qui pensent que la vie n'est qu'une étape douloureuse avant la mort, et qui travaillent à la Morgue, où tu te réveilles au début du jeu. Il y a ceux qui veulent tout ressentir, toutes les sensations possibles, pour comprendre l'univers. Il y a ceux qui croient que tout est chaos, ceux qui croient que tout obéit à un ordre, ceux qui pensent que chacun est un dieu en devenir, ceux qui veulent punir tous les crimes sans exception. Chaque faction contrôle un service de la ville, une prison, un tribunal, une salle de réunion.
+
+Tu peux rejoindre certaines d'entre elles. Et en le faisant, tu ne gagnes pas seulement des avantages : tu adoptes une manière de voir le monde. Le jeu te fait vivre de l'intérieur des philosophies différentes. C'est un cours d'histoire des idées déguisé en aventure.
+
+# Un corps comme un carnet
+
+Le héros du jeu, l'Anonyme, se réveille sur une table de la Morgue sans aucun souvenir. Et son corps est couvert de cicatrices et de tatouages. Certains de ces tatouages sont des messages. Ils ont été écrits par lui-même, ou par d'autres sur sa demande, dans une vie précédente, pour qu'il puisse se souvenir de l'essentiel à son réveil.
+
+@art g 4
+
+C'est une idée magnifique : le corps comme carnet de notes. Un homme qui oublie tout, régulièrement, et qui se laisse des instructions sur sa propre peau. Le film Memento, de Christopher Nolan, sorti un an plus tard, en 2000, reprendra une idée proche, avec un homme qui ne forme plus de nouveaux souvenirs et se tatoue des indices pour retrouver un meurtrier.
+
+Au fil du jeu, on découvre que l'Anonyme a vécu des dizaines de vies, sous des personnalités différentes. Certaines étaient bonnes, d'autres cruelles, d'autres calculatrices. Chacune a laissé des traces, des journaux, des pièges, des amis, des ennemis. Le héros doit enquêter sur lui-même, comme sur un inconnu. Qui étais-je ? Et suis-je responsable de ce qu'ont fait ces autres moi ?
+
+# Les compagnons, de plus près
+
+Les compagnons de Planescape: Torment sont souvent cités parmi les plus mémorables de l'histoire du jeu vidéo. Chacun est une question philosophique incarnée.
+
+@art g 5
+
+Il y a Dak'kon, un guerrier githzerai, d'un peuple qui a échappé à l'esclavage. Il suit une philosophie exigeante, gravée dans un cercle de métal qu'il porte, et il doute. Il ne sait plus si ce qu'il croit est vrai, et ce doute menace littéralement son esprit. Il y a Annah, une jeune femme des bas-fonds, vive et méfiante, dont le sang mêle l'humain et le démoniaque. Il y a Fall-from-Grace, une créature venue des plans infernaux, qui a choisi de renoncer à sa nature et tient une maison où l'on vient satisfaire non pas ses désirs physiques, mais ses désirs intellectuels, en conversant. Il y a Ignus, un mage qui brûle en permanence, fou et dangereux. Il y a Nordom, une petite machine pensante, échappée d'une race de robots parfaitement ordonnés, qui découvre l'individualité. Et il y a Vhailor, une armure vide animée par la seule volonté de punir.
+
+Chacun d'eux a un lien caché avec les vies passées du héros. Et chacun pose, à sa manière, la grande question du jeu : qu'est-ce qui peut changer la nature d'un être ? La foi, la volonté, l'amour, la souffrance, le choix ?
+
+# Un jeu qu'on lit
+
+Planescape: Torment contient une quantité de texte immense, souvent estimée à plusieurs centaines de milliers, voire autour d'un million de mots. Beaucoup plus qu'un roman. Les dialogues sont longs, ramifiés, pleins de descriptions, de pensées, de souvenirs. Chaque personnage, même secondaire, a quelque chose à raconter.
+
+@art g 6
+
+Cela fait peur à certains joueurs. Il faut lire, beaucoup, attentivement. Mais pour ceux qui acceptent, c'est une expérience littéraire unique. On ne regarde pas l'histoire, on la lit, et on y participe. On choisit ses réponses, ses mensonges, ses aveux. On peut être cruel ou tendre, sincère ou manipulateur. Et le texte s'adapte.
+
+C'est pour cela qu'on compare souvent Planescape: Torment à un grand roman. Pas parce qu'il imite la littérature, mais parce qu'il utilise ce qu'elle a de plus puissant, les mots, au service d'une forme que seul le jeu vidéo permet : un récit où le lecteur décide.
+
+# Un échec, puis un culte
+
+À sa sortie, en 1999, Planescape: Torment s'est mal vendu. Le public de l'époque attendait des jeux de rôle plus classiques, plus héroïques, plus centrés sur le combat. La couverture de la boîte, dit-on, ne laissait pas deviner ce qu'était le jeu. Et son univers, très étrange, déroutait.
+
+@art g 7
+
+Mais les critiques l'ont adoré. Et au fil des années, il est devenu un classique absolu, cité par des générations de scénaristes et de créateurs de jeux comme une référence. Beaucoup de jeux narratifs d'aujourd'hui, qui accordent une place centrale aux dialogues, aux choix moraux, aux personnages complexes, lui doivent quelque chose.
+
+En 2017, une version améliorée, adaptée aux écrans modernes, l'a rendu à nouveau accessible. La même année, un successeur spirituel est sorti, Torment: Tides of Numenera, financé par les joueurs eux-mêmes, avec certains membres de l'équipe d'origine.
+
+C'est une histoire qu'on retrouve souvent dans cette bibliothèque : une œuvre trop singulière pour son époque, qui trouve son public plus tard, grâce à ceux qui l'ont aimée et n'ont pas cessé d'en parler.
+
+# La mort qui ne finit rien
+
+Dans presque tous les jeux, la mort du héros est un échec. On recharge une sauvegarde, on recommence. Dans Planescape: Torment, l'Anonyme est immortel. Quand il meurt, il se réveille un peu plus tard, souvent à la Morgue, parfois ailleurs. La mort n'est pas une fin de partie.
+
+@art g 8
+
+Le jeu s'en sert de manière brillante. Certaines énigmes ne peuvent être résolues qu'en mourant. Certains lieux ne sont accessibles qu'à travers la mort. Et surtout, cette immortalité devient le cœur de l'histoire. Pourquoi l'Anonyme ne peut-il pas mourir ? Qu'est-ce qu'il a perdu en échange ? Et qui paie le prix de chacune de ses résurrections ?
+
+On découvre peu à peu que son immortalité a un coût, et qu'il n'est pas le seul à le payer. C'est une idée profonde : rien n'est gratuit, même pas l'éternité. Et derrière chaque avantage, il y a quelqu'un, quelque part, qui souffre pour le rendre possible.
+
+# Le décor comme philosophie
+
+Dans l'univers de Planescape, la croyance façonne la réalité. Si assez de gens croient en quelque chose, cela devient vrai. Des villes entières peuvent glisser d'un plan à un autre si leurs habitants changent de convictions. Des dieux naissent et meurent selon le nombre de leurs fidèles.
+
+@art g 1
+
+Cette règle donne au jeu une richesse incroyable. Les décors ne sont pas seulement des lieux : ce sont des idées devenues des pierres. Une ville qui ne croit plus en rien se désagrège. Un lieu où règne l'ordre absolu devient géométrique, froid. Le monde entier est une sorte de miroir des esprits qui l'habitent.
+
+Pour un créateur d'univers, c'est une source d'inspiration immense. Et si, dans ton propre monde de fiction, les lieux reflétaient les croyances de ceux qui y vivent ? Si l'architecture, le climat, la lumière changeaient selon ce que pensent les personnages ?
+
+# Choisir qui l'on est
+
+À la fin d'une partie, chaque joueur a vécu une histoire légèrement différente. Pas seulement parce qu'il a pris d'autres chemins, mais parce qu'il a construit un autre Anonyme. Le jeu suit discrètement tes choix, tes mensonges, tes promesses tenues ou trahies, et il fait évoluer le caractère moral du héros en conséquence.
+
+@art g 2
+
+Certains joueurs finissent avec un Anonyme compatissant, qui a réparé une partie du mal de ses vies passées. D'autres avec un manipulateur froid, qui ressemble à ses pires incarnations. Le jeu ne te juge pas à l'écran. Il te laisse te regarder dans le miroir. Et c'est peut-être sa réponse, discrète, à sa grande question : ce qui change la nature d'un être, ce sont les choix qu'il fait, un par un, chaque jour.
 
 # Ce que tu peux en prendre
 

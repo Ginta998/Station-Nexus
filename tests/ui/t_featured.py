@@ -1,3 +1,4 @@
+import os
 # Iteration 28: admin multi "À la une" toggle via Home poster star
 import asyncio
 from pw_common import *
@@ -7,7 +8,7 @@ async def toasts(page): return await page.evaluate("()=>[...document.querySelect
 async def main():
     async with async_playwright() as pw:
         import requests
-        tok = requests.post(B + "/api/auth/login", json={"email": "louzalabrichel@gmail.com", "password": "Nexus-434b58"}).json()["token"]
+        tok = requests.post(B + "/api/auth/login", json={"email": os.environ.get("TEST_ADMIN_EMAIL", ""), "password": os.environ.get("TEST_ADMIN_PASSWORD", "")}).json()["token"]
         br, page = await new_page(pw, token=tok)
         await page.route("**/api/chat/unread*", lambda r: r.abort())
         await page.goto(B + "/", wait_until="domcontentloaded"); await page.wait_for_timeout(5000); await dismiss(page)
@@ -18,8 +19,8 @@ async def main():
             if await ca.count(): await ca.click(); await page.wait_for_timeout(600)
             sw = page.locator('[data-testid="auth-switch-login"]')
             if await sw.count() and await sw.is_visible(): await sw.click(); await page.wait_for_timeout(300)
-            await page.fill('[data-testid="auth-email"]', "louzalabrichel@gmail.com")
-            await page.fill('[data-testid="auth-password"]', "Nexus-434b58")
+            await page.fill('[data-testid="auth-email"]', os.environ.get("TEST_ADMIN_EMAIL", ""))
+            await page.fill('[data-testid="auth-password"]', os.environ.get("TEST_ADMIN_PASSWORD", ""))
             await page.click('[data-testid="auth-submit"]'); await page.wait_for_timeout(3000)
             print("token stored:", bool(await page.evaluate("localStorage.getItem('sx_token')")))
         except Exception as e:

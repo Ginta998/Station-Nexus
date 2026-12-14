@@ -73,7 +73,7 @@ export function LaboScene() {
       <div className="slats" /><div className="fade" />
       <div className="spot" />
       <div className="orbit" /><div className="orbit o2" /><div className="axis h" /><div className="axis v" />
-      <span className="tick t1">X-000 · 研究所</span><span className="tick t2">ARCHIVE · 記録</span><span className="tick t3">RHINE · 04</span>
+      <span className="tick t1">X-000</span><span className="tick t2">ARCHIVE</span><span className="tick t3">RHINE · 04</span>
     </div>
   );
 }

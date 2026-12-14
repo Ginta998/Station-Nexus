@@ -145,7 +145,7 @@ export async function pullRemote(at, it, p) {
 export const stripMentions = (html = "") => String(html).replace(/<a[^>]*class="nx-mention"[^>]*>@?([^<]*)<\/a>/g, "$1");
 
 // ---- vers un chapitre (nouveau, ou remplace celui choisi ; republier retrouve le chapitre par son identifiant)
-export async function publishChapter(it, { creation_id, mode, chapter_id, title, unit = "chapters", release_at, early }) {
+export async function publishChapter(it, { creation_id, mode, chapter_id, title, unit = "chapters", release_at, early, extra }) {
   const full = await getCreationFull(creation_id);
   const units = [...(full[unit] || [])];
   let idx = mode === "replace" ? units.findIndex((u) => u.id === chapter_id) : -1;
@@ -158,7 +158,7 @@ export async function publishChapter(it, { creation_id, mode, chapter_id, title,
   } else body = { content: stripMentions(it.content || ""), rich: true };
   if (idx >= 0) units[idx] = { ...units[idx], title: title || units[idx].title, ...body, ...rel };
   else { units.push({ title: title || it.title || "Sans titre", description: "", image: "", has_music: false, ...body, ...rel }); idx = units.length - 1; }
-  const saved = await updateCreation(creation_id, { ...full, [unit]: units }, true);
+  const saved = await updateCreation(creation_id, { ...full, ...(extra || {}), [unit]: units }, true);
   const ch = (saved?.[unit] || [])[idx] || units[idx];
   return { target: "chapter", unit, creation_id, chapter_id: ch.id || chapter_id || "", index: idx, unit_word: unit === "episodes" ? "épisode" : "chapitre", title: ch.title, release_at: ch.release_at || "", date: nowIso(), local_hash: hashOf(unit === "episodes" ? epSig(it) : it.content || ""), remote_hash: remoteOfChapter(ch, unit) };
 }
@@ -177,11 +177,11 @@ export async function publishJournal(it, { entry_id, title, creation_id, categor
 }
 
 // ---- republier en un geste, avec les mêmes réglages qu'à la dernière fois
-export async function republish(at, it, p) {
+export async function republish(at, it, p, save) {
   const np = p.target === "journal"
     ? await publishJournal(it, { entry_id: p.entry_id, title: p.title || it.title, creation_id: p.creation_id, category_id: p.category_id, format: p.format, published: p.published, show_home: p.show_home })
     : await publishChapter(it, { creation_id: p.creation_id, mode: "replace", chapter_id: p.chapter_id, title: p.title || it.title, unit: p.unit || "chapters" });
-  return at.saveItem({ ...it, fields: { ...(it.fields || {}), [p.target === "journal" ? "published_j" : "published"]: np } });
+  return (save || at.saveItem)({ ...it, fields: { ...(it.fields || {}), [p.target === "journal" ? "published_j" : "published"]: np } });
 }
 
 // ---- « écrit sur la station » → ramené dans l'atelier comme brouillon déjà relié (republier mettra à jour au même endroit)

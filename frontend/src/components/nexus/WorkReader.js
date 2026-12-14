@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoArrowForward, IoChatbubbleEllipsesOutline, IoClose } from "react-icons/io5";
 import { Reader, htmlToAlexBlocks } from "@/components/atelier/AlexCore";
@@ -6,6 +6,7 @@ import { useApp } from "@/context/AppContext";
 import { chapterAudioUrl, readingAudioUrl, mediaUrl, hit } from "@/lib/api";
 import { markDone } from "@/lib/shelf";
 import PassageLayer from "@/components/nexus/PassageLayer";
+import PlancheReader, { aPlanches } from "@/components/nexus/PlancheReader";
 import { blocksToHtml } from "@/lib/blocks";
 import { useRadio, RadioEngine, artOf } from "@/components/atelier/Radio";
 import { IoPause, IoPlay, IoPlaySkipForward, IoChevronUp, IoMusicalNotes } from "react-icons/io5";
@@ -24,13 +25,13 @@ const YT = /(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/;
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const unitHtml = (u) => (u.rich ? u.content || "" : String(u.content || "").split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p>${esc(p).replace(/\n/g, "<br/>")}</p>`).join(""));
 const words = (chs) => chs.reduce((n, c) => n + c.blocks.reduce((m, b) => m + String(b.x || "").split(/\s+/).filter(Boolean).length, 0), 0);
-export const READER_FORMATS = [["livre", "Livre"], ["vhs", "VHS"], ["vinyle", "Vinyle"]];
+export { READ_FORMATS as READER_FORMATS } from "@/lib/jaquette";
 // Le thème de page vient des ambiances d'Alexandrie ; par défaut, celle qui va avec le thème du monde
 export const LOOK_OF_WORLD = { cinema: "ombre", vhs: "terminal", arcade: "neon", yorha: "didone", eve: "cosmos", hero: "manga", cathedrale: "gothique", couronne: "cendre", trait: "manga", sengoku: "washi", survivance: "brume", cristal: "givre" };
 
 // Œuvre → livre d'Alexandrie (un chapitre du livre par chapitre ou épisode lisible)
 export function bookOfCreation(item, { unitKey, catLabel, format, locked, look }) {
-  const word = unitKey === "episodes" ? "Épisode" : "Chapitre";
+  const word = unitKey === "episodes" || /pisode/i.test(item.unit_label || "") ? "Épisode" : "Chapitre";
   const units = unitKey ? item[unitKey] || [] : [{ title: "", content: item.launch_content, rich: false }];
   const map = []; const chapters = []; let held = false;
   units.forEach((u, i) => {
@@ -40,10 +41,12 @@ export function bookOfCreation(item, { unitKey, catLabel, format, locked, look }
     map.push(i); chapters.push({ title: unitKey ? u.title || `${word} ${i + 1}` : "", blocks: blocks.length ? blocks : [{ t: "p", x: "Ce texte est encore vide." }] });
   });
   if (held) chapters.push({ title: "La suite", blocks: [{ t: "box", label: "RÉSERVÉ", x: `Les chapitres suivants se débloquent avec l'achat de l'œuvre ou l'abonnement : « Débloquer », dans le menu de l'œuvre.${item.buy_url ? " Tu peux aussi commander le livre : le lien est juste en dessous." : ""}` }] });
+  // un feuilleton passé d'épisodes en chapitres : le lecteur retrouve sa page (la progression suit)
+  if (unitKey === "chapters") { try { const P = JSON.parse(localStorage.getItem("nx-alex-progress") || "{}"); const a = `sn:${item.id}:episodes`, b = `sn:${item.id}:chapters`; if (P[a] && !P[b]) { P[b] = P[a]; localStorage.setItem("nx-alex-progress", JSON.stringify(P)); } } catch (_) { /* rien */ } }
   return {
     map,
     book: { id: `sn:${item.id}:${unitKey || "texte"}`, title: item.title, sub: item.tagline || "", room: "station", roomLabel: catLabel || "Station", type: "recit", about: item.synopsis || "",
-      cote: `SN-${String((item.order ?? 0) + 1).padStart(3, "0")}`, format, house: "STATION NEXUS", chapters, words: words(chapters), links: item.buy_url ? [{ label: "Commander le livre", url: item.buy_url, note: "chez l'éditeur ou le vendeur" }] : [], ...(look ? { look: { theme: look } } : {}) },
+      cote: `SN-${String((item.order ?? 0) + 1).padStart(3, "0")}`, format, ...(format === "codex" && item.jaquette?.codex ? { spine: { codex: item.jaquette.codex } } : {}), house: "STATION NEXUS", chapters, words: words(chapters), links: item.buy_url ? [{ label: "Commander le livre", url: item.buy_url, note: "chez l'éditeur ou le vendeur" }] : [], ...(look ? { look: { theme: look } } : {}) },
   };
 }
 // Entrée du journal de bord → livre d'Alexandrie
@@ -75,10 +78,17 @@ function MusicBar({ m, onMin }) {
     </div>
   );
 }
+// La musique réduite : sa pochette dans un rond qui se remplit jusqu'à la fin du morceau (on sait quand elle va s'arrêter)
 function MusicMini({ m, onOpen }) {
+  const R = 17, C = 2 * Math.PI * R; const p = m.d > 0 ? Math.min(1, Math.max(0, (m.t || 0) / m.d)) : 0;
+  const reste = m.d > 0 ? Math.max(0, m.d - (m.t || 0)) : 0;
   return (
     <span className="wr-mm" data-testid="reader-player-mini">
-      <button className="wr-mm-art" onClick={onOpen} aria-label="Afficher la barre de musique" style={m.art ? { backgroundImage: `url(${m.art})` } : undefined}>{m.playing ? <span className="sx-eq"><i /><i /><i /><i /></span> : !m.art && <IoMusicalNotes size={14} />}</button>
+      <button className="wr-mm-art" onClick={onOpen} aria-label={`Afficher la barre de musique${reste ? ` · encore ${fmtT(reste)}` : ""}`} title={reste ? `${m.title} · encore ${fmtT(reste)}` : m.title}>
+        <svg className="wr-mm-ring" viewBox="0 0 44 44" aria-hidden="true">{[...Array(24)].map((_, i) => <line key={i} x1="22" y1="0.6" x2="22" y2={i % 6 ? 2.2 : 3.6} className={i / 24 < p ? "tk on" : "tk"} transform={`rotate(${i * 15} 22 22)`} />)}<circle cx="22" cy="22" r={R} className="f" /><circle cx="22" cy="22" r={R} className="p" style={{ strokeDasharray: C, strokeDashoffset: C * (1 - p) }} /></svg>
+        <span className="wr-mm-pic" style={m.art ? { backgroundImage: `url(${m.art})` } : undefined}>{m.playing ? <span className="sx-eq"><i /><i /><i /><i /></span> : !m.art && <IoMusicalNotes size={14} />}</span>
+      </button>
+      {reste > 0 && <span className="wr-mm-t" aria-hidden="true">-{fmtT(reste)}</span>}
       <button className="wr-mm-b" onClick={m.toggle} aria-label={m.playing ? "Pause" : "Lecture"} data-testid="reader-player-mini-toggle">{m.playing ? <IoPause size={14} /> : <IoPlay size={14} />}</button>
     </span>
   );
@@ -89,7 +99,46 @@ function useAudioClock(a, on) {
   useEffect(() => { if (!on || !a) return undefined; const f = () => tick((x) => x + 1); a.addEventListener("timeupdate", f); a.addEventListener("loadedmetadata", f); a.addEventListener("pause", f); a.addEventListener("play", f); return () => { ["timeupdate", "loadedmetadata", "pause", "play"].forEach((e) => a.removeEventListener(e, f)); }; }, [a, on]);
 }
 
-export default function WorkReader({ item, entry, unitKey = "chapters", catLabel, format = "livre", look, cover, startUnit = null, resume = false, locked, onClose, next, nextCover, onNext, onComment, onEditUnit, noPdf = true }) {
+// Les repères musique d'un texte (Manuscrit, lecture) : un toucher lance la musique, la barre apparaît, on la réduit dans la barre du haut.
+// YouTube passe par la radio (celle de l'Atelier si elle est là), un fichier par la musique de lecture. Jamais deux musiques à la fois.
+export function useMusiqueLecture({ radio: ext = null, cover = null } = {}) {
+  const { toggleReadingUrl, pauseReading, resumeReading, isPlaying, playingId, getReadingAudio, musicVolume, setMusicVolume } = useApp();
+  const own = useRadio(PUB_AT); const radio = ext || own;
+  const [title, setTitle] = useState("Musique"); const [min, setMin] = useState(false);
+  useEffect(() => { if (radio.playing) pauseReading(); }, [radio.playing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const on = isPlaying && typeof playingId === "string" && playingId.startsWith("cue:");
+  const aud = getReadingAudio(); const audOn = !radio.pl && !!aud?.src && !!aud.dataset?.rsrc && String(playingId || "").startsWith("cue:");
+  useAudioClock(aud, audOn);
+  const ri = radio.info || {};
+  const player = radio.pl ? { title: ri.title || radio.pl.title, sub: ri.author || "YouTube", art: artOf(radio.pl, ri.vid), playing: radio.playing, toggle: radio.toggle, t: ri.t, d: ri.d, seek: radio.seek, next: null, vol: radio.muted ? 0 : radio.vol, setVol: radio.setVol, stop: radio.stop }
+    : audOn ? { title, art: cover || null, playing: on, toggle: () => (on ? pauseReading() : resumeReading()), t: aud.currentTime, d: Number.isFinite(aud.duration) ? aud.duration : 0, seek: (v) => { aud.currentTime = v; }, vol: Math.round(musicVolume * 100), setVol: (v) => setMusicVolume(v / 100), stop: () => { pauseReading(); aud.dataset.rsrc = ""; aud.removeAttribute("src"); aud.load(); } }
+    : null;
+  const onCue = (url, t) => {
+    const v = (String(url).match(YT) || [])[1]; setMin(false);
+    if (v) { if (radio.info?.vid === v || radio.pl?.id === "cue-" + v) return radio.toggle(); pauseReading(); return radio.play({ id: "cue-" + v, url: `https://www.youtube.com/watch?v=${v}`, title: t || "Musique", thumb: `https://i.ytimg.com/vi/${v}/mqdefault.jpg` }); }
+    radio.pause?.(); setTitle(t || "Musique"); toggleReadingUrl(/^https?:/i.test(url) ? url : mediaUrl(url), "cue:" + url, { loop: false, title: t || "Musique" });
+  };
+  const stopAll = () => { try { player?.stop?.(); } catch (_) { /* rien */ } };
+  // en refermant (le Manuscrit, la lecture), la musique d'un repère se tait
+  const pidR = useRef(playingId); pidR.current = playingId;
+  useEffect(() => () => { if (String(pidR.current || "").startsWith("cue:")) pauseReading(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // quel repère joue (pour l'allumer dans la page)
+  const cueOn = (u) => { if (!u) return false; const v = (String(u).match(YT) || [])[1]; if (v) return radio.pl?.id === "cue-" + v && !!radio.playing; return on && playingId === "cue:" + u; };
+  return {
+    onCue, cueOn, playing: !!player?.playing, stopAll, reduire: () => setMin(true),
+    engine: ext ? null : <RadioEngine radio={own} />,
+    musicBar: player && !min ? <MusicBar m={player} onMin={() => setMin(true)} /> : null,
+    musicMini: player && min ? <MusicMini m={player} onOpen={() => setMin(false)} /> : null,
+  };
+}
+
+const filigraneName = () => { try { const p = JSON.parse(localStorage.getItem("sx_profile") || "null"); return (p?.name || "LECTEUR").toUpperCase().slice(0, 24); } catch (_) { return "LECTEUR"; } };
+// Un manga, une BD ou un webtoon envoyé en planches se lit page à page, dans son sens ; le reste, en livre
+export default function WorkReader(props) {
+  if (!props.entry && aPlanches(props.item)) return <PlancheReader {...props} />;
+  return <WorkReaderLivre {...props} />;
+}
+function WorkReaderLivre({ item, entry, unitKey = "chapters", catLabel, format = "livre", look, cover, startUnit = null, resume = false, locked, onClose, next, nextCover, onNext, onComment, onEditUnit, onFix, noPdf = true }) {
   const [ended, setEnded] = useState(false); // fin de l'œuvre : écran de fin et œuvre suivante
   const { playReadingUrl, toggleReadingUrl, pauseReading, resumeReading, endReading, isPlaying, playingId, getReadingAudio, musicVolume, setMusicVolume } = useApp();
   const built = useMemo(() => (entry ? { book: bookOfEntry(entry), map: [0] } : bookOfCreation(item, { unitKey, catLabel, format, locked, look })), [item, entry, unitKey, catLabel, format, look]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -176,16 +225,22 @@ export default function WorkReader({ item, entry, unitKey = "chapters", catLabel
       </div>
     </div>, document.body);
   const curUnit = !entry && item && unitKey ? item[unitKey]?.[map[ci]] : null;
+  // le filigrane visible : très discret sur un extrait (la suite est verrouillée) ; le pseudo du lecteur si l'artiste l'a voulu
+  const extrait = !entry && item?.is_paid && (item[unitKey] || []).some((u) => u && u.locked);
+  const wm = !entry && item?.is_paid && (extrait || item.filigrane_visible) && createPortal(
+    <div className={"wr-wm" + (extrait ? " ex" : "")} aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <span key={i}>{extrait ? "EXTRAIT · STATION NEXUS" : `${filigraneName()} · STATION NEXUS`}</span>)}</div>, document.body);
   return (<>
-    {endCard}
+    {endCard}{wm}
     <RadioEngine radio={radio} />
     {curUnit && <PassageLayer item={item} unit={curUnit} unitIndex={map[ci]} unitLabel={`${unitKey === "episodes" ? "Épisode" : "Chapitre"} ${map[ci] + 1}`} />}
     <Reader book={book} cover={cover || (entry?.cover ? mediaUrl(entry.cover) : null)} onClose={onClose} backLabel={entry ? "Retour" : "Retour au monde"} path={where}
       startCh={startCh} keepSaved={resume} onProgress={onProgress} workMusic={music} noPdf={noPdf}
+      onFix={onFix ? (edits) => onFix(edits.map((e) => ({ ...e, unit: entry ? 0 : map[e.ch] ?? null }))) : undefined}
       onEditChapter={onEditUnit ? (entry ? () => onEditUnit(0) : (c) => onEditUnit(map[c] ?? map[0] ?? 0)) : undefined}
       radio={radio}
       musicBar={player && !barMin ? <MusicBar m={player} onMin={() => setBarMin(true)} /> : null}
       musicMini={player && barMin ? <MusicMini m={player} onOpen={() => setBarMin(false)} /> : null}
+      cueOn={(u) => { const v = (String(u || "").match(YT) || [])[1]; if (v) return radio.pl?.id === "cue-" + v && !!radio.playing; return isPlaying && playingId === "cue:" + u; }}
       onCue={(url, t) => {
         const v = (String(url).match(YT) || [])[1];
         if (v) { if (radio.info?.vid === v || radio.pl?.id === "cue-" + v) return radio.toggle(); pauseReading(); return radio.play({ id: "cue-" + v, url: `https://www.youtube.com/watch?v=${v}`, title: t || "Musique", thumb: `https://i.ytimg.com/vi/${v}/mqdefault.jpg` }); }

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { pseudoInterdit } from "@/lib/pseudos";
 import { IoClose, IoLogoGoogle, IoMailOutline, IoHeart, IoNotifications } from "react-icons/io5";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import Piege from "@/components/Piege";
+import { SecoursChamps, QUESTIONS } from "@/components/equipe/SayuriGarde";
 
 export default function AuthDialog() {
   const { authOpen, authMode, closeAuth, register, login, startGoogle } = useAuth();
@@ -13,6 +16,7 @@ export default function AuthDialog() {
   const [name, setName] = useState("");
   const [birthdate, setBirthdate] = useState("");
   const [newsletter, setNewsletter] = useState(false);
+  const [sq, setSq] = useState(QUESTIONS[0]); const [sl, setSl] = useState(""); const [sr, setSr] = useState(""); const [si, setSi] = useState(""); // la question de secours
   const [busy, setBusy] = useState(false);
 
   if (!authOpen) return null;
@@ -20,9 +24,11 @@ export default function AuthDialog() {
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
+    if (mode === "register" && pseudoInterdit(name)) { toast.error("Ce pseudo n'est pas accepté sur la Station. Choisis-en un autre."); return; }
+    if (mode === "register" && (sr.trim().length < 2 || (sq === "autre" && sl.trim().length < 6))) { toast.error("Choisis ta question de secours et sa réponse."); return; }
     setBusy(true);
     try {
-      if (mode === "register") await register(email, password, name, birthdate, newsletter);
+      if (mode === "register") await register(email, password, name, birthdate, newsletter, { q: sq === "autre" ? sl.trim() : sq, r: sr, i: si });
       else await login(email, password);
     } catch (err) {
       toast.error(err?.response?.data?.detail || "Une erreur est survenue");
@@ -55,6 +61,7 @@ export default function AuthDialog() {
         </div>
 
         <form onSubmit={submit} className="space-y-3">
+          <Piege />
           {mode === "register" && (
             <input data-testid="auth-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ton nom / pseudo" className="w-full px-4 py-3 text-sm outline-none" style={fld} />
           )}
@@ -64,6 +71,10 @@ export default function AuthDialog() {
             <label className="block text-xs" style={{ color: "var(--text-secondary)" }}>Date de naissance — la Station est ouverte à partir de 15 ans
               <input data-testid="auth-birthdate" type="date" required value={birthdate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setBirthdate(e.target.value)} className="w-full mt-1 px-4 py-3 text-sm outline-none" style={{ ...fld, colorScheme: "dark" }} />
             </label>
+            <div className="sg-form sg-auth" data-testid="auth-secours">
+              <p className="text-xs" style={{ color: "var(--text-secondary)" }}>Si quelqu'un tente d'entrer à ta place, Sayuri, la Sentinelle, lui posera cette question.</p>
+              <SecoursChamps q={sq} setQ={setSq} libre={sl} setLibre={setSl} r={sr} setR={setSr} ind={si} setInd={setSi} />
+            </div>
             <label className="flex items-start gap-2 text-xs cursor-pointer" style={{ color: "var(--text-secondary)" }}>
               <input data-testid="auth-newsletter" type="checkbox" checked={newsletter} onChange={(e) => setNewsletter(e.target.checked)} className="mt-0.5" style={{ accentColor: "var(--brand)" }} />
               <span>Je veux recevoir la newsletter de la Station (nouveautés, sorties). Désinscription en un clic dans chaque email.</span>

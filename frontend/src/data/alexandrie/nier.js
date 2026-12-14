@@ -167,6 +167,28 @@ Pour l'obtenir, il faut traverser le générique de fin, devenu un jeu de tir im
 
 !! CE QUE LE JEU TE DEMANDE :: Automata parle d'êtres qui cherchent un sens après la disparition de leurs maîtres. Il finit par te demander d'en donner un, toi, de manière concrète : effacer ton propre travail pour qu'un inconnu, quelque part, puisse finir le sien.
 
+# Pascal
+
+Au milieu de la guerre entre androïdes et machines, NieR: Automata cache un village. Un village de machines, construit dans une forêt, où des robots ronds et maladroits ont décidé de ne plus se battre. Leur chef s'appelle Pascal.
+
+@art g 1
+
+Pascal est une machine pacifiste. Il lit les philosophes humains, il s'occupe des petites machines du village comme d'enfants, il leur apprend à lire, à jouer, à vivre ensemble. Il accueille 2B et 9S, les ennemis de son peuple, avec une gentillesse désarmante. Il veut la paix. Il croit qu'elle est possible.
+
+Pascal est un des personnages les plus aimés du jeu, et c'est précisément pour cela que son histoire est si cruelle. Car le jeu de Yoko Taro ne protège personne, et surtout pas les personnages qu'on aime. Ce qui arrive au village de Pascal, je ne te le raconterai pas en détail. Sache seulement que c'est un des moments les plus déchirants du jeu, et qu'il pose une question insupportable : que devient la bonté dans un monde qui ne la récompense jamais ?
+
+À travers Pascal, Automata montre que les machines, ces ennemis qu'on abat par centaines, peuvent avoir une vie intérieure, des rêves, des peurs, une morale. Elles imitent les humains disparus, maladroitement, parfois de manière absurde, parfois de manière bouleversante. Et en les imitant, elles deviennent peut-être plus humaines que leurs modèles.
+
+# Un jeu qui change de forme
+
+Les jeux NieR ont une particularité : ils ne restent jamais longtemps dans le même genre. On croit jouer à un jeu d'action, et soudain la caméra bascule, et l'on se retrouve dans un jeu de plateforme vu de côté. Puis dans un jeu de tir spatial, à bord d'un petit vaisseau, comme dans les bornes d'arcade des années quatre-vingt. Puis dans un jeu vu de dessus, où l'on esquive des pluies de projectiles.
+
+@art g 2
+
+Dans le premier NieR, il y a même un passage entier qui devient un roman. L'écran se couvre de texte, le décor disparaît, et l'on lit une histoire en choisissant parfois une réponse, comme dans un livre dont on serait le héros. Dans Automata, le piratage des machines par 9S prend la forme d'un petit jeu de tir abstrait, où l'on pénètre dans l'esprit de l'ennemi.
+
+Ces changements ne sont pas des gadgets. Ils disent quelque chose de la vision de Yoko Taro : un jeu vidéo n'est pas une forme figée, c'est un langage qui peut tout emprunter, tout mélanger, pour servir l'émotion du moment. Ils disent aussi l'ironie du créateur, qui s'amuse avec les codes du médium et rappelle sans cesse au joueur qu'il est en train de jouer. Jusqu'à la fin E, où le jeu tout entier devient un message.
+
 # Ce que le jeu pense
 
 NieR:Automata est un jeu sur l'existentialisme. Les machines portent des noms de philosophes : Pascal, Kierkegaard, Sartre, Beauvoir, Marx, Engels. Elles se posent les questions des humains : pourquoi vivre, pourquoi mourir, pourquoi aimer. Les androïdes, fabriqués pour servir, découvrent qu'il n'y a personne à servir.
@@ -174,6 +196,104 @@ NieR:Automata est un jeu sur l'existentialisme. Les machines portent des noms de
 @art 3 | Ce que le jeu pense.
 
 Et la réponse du jeu est celle de Camus, plus ou moins. Il n'y a pas de sens donné. Il faut en créer un, malgré tout, sans garantie. Les Pods le font. Les joueurs qui sacrifient leur sauvegarde le font.
+
+# L'homme au masque
+
+Yoko Taro, le créateur de NieR, n'aime pas montrer son visage. Lors des conférences, des interviews, des événements publics, il apparaît le plus souvent caché derrière un masque géant : une grosse tête ronde, souriante, aux yeux vides, qui reprend le visage d'Emil, l'un des personnages de ses jeux. Parfois, il envoie même une marionnette à sa place.
+
+@art g 4
+
+On pourrait y voir un simple caprice. Mais cela dit quelque chose de sa manière de travailler. Yoko Taro préfère que l'on parle de ses œuvres plutôt que de lui. Il se méfie de la figure de l'auteur génial, du créateur star. Il se présente volontiers comme quelqu'un d'ordinaire, un peu bizarre, qui fait des jeux étranges. Et il aime brouiller les pistes, plaisanter, dire des choses absurdes en interview.
+
+Cette pudeur est aussi une manière de protéger l'œuvre. Ses jeux posent des questions graves sur la mort, la guerre, le sens de l'existence. En se cachant derrière un masque comique, il refuse de jouer le rôle du philosophe qui aurait les réponses. Il laisse les joueurs seuls avec leurs questions.
+
+# Une langue qu'on ne comprend pas
+
+La musique de NieR a une particularité frappante : les chansons sont chantées dans des langues qui n'existent pas. La chanteuse Emi Evans, avec le compositeur Keiichi Okabe, a inventé des langages imaginaires, construits à partir de langues réelles déformées, transformées, mélangées. On croit reconnaître des sonorités françaises, gaéliques, japonaises, portugaises, sans jamais comprendre les mots.
+
+@art g 5
+
+Ce choix est profondément lié aux thèmes des jeux. Dans un monde où l'humanité a disparu ou s'est transformée, où des machines imitent des comportements dont elles ont oublié le sens, une langue qu'on ne comprend plus est l'image parfaite de ce qui reste. Des mots qui ont perdu leur signification, mais qui gardent leur émotion.
+
+Et l'effet est saisissant. Comme on ne comprend pas les paroles, on écoute la voix, la mélodie, l'émotion pure. La musique devient universelle. Des joueurs du monde entier pleurent sur des chansons dont personne ne connaît le texte. C'est peut-être la meilleure preuve que la musique peut parler sans mots.
+
+# Emil
+
+Parmi les personnages de NieR, Emil occupe une place particulière. Dans le premier jeu, c'est un garçon aux yeux bandés, qui vit enfermé dans un manoir, parce que son regard transforme en pierre tout ce qu'il touche. Il a été l'objet d'expériences, il a perdu sa sœur, il souffre d'être un danger pour ceux qu'il aime.
+
+@art g 6
+
+Au fil de l'histoire, il se transforme, physiquement et moralement. Il devient une sorte de créature au visage de crâne, à la fois effrayante et attendrissante, qui accompagne le héros avec une loyauté absolue. Il est l'un des cœurs émotionnels du jeu.
+
+Et il revient, des milliers d'années plus tard, dans Automata. On le croise sous la forme d'une étrange tête souriante sur un petit véhicule, un marchand ambulant qui chante une chanson joyeuse. Les joueurs du premier jeu le reconnaissent avec émotion. Il a vécu si longtemps qu'il a presque tout oublié. Il a créé des copies de lui-même, qui se sont dispersées et se sont battues entre elles. Il est la mémoire vivante, et abîmée, de toute la série.
+
+# Devola et Popola
+
+Deux jumelles aux cheveux rouges traversent elles aussi la série. Dans le premier NieR, Devola et Popola sont des androïdes chargées de veiller sur le village, l'une chantant à la taverne, l'autre aidant les habitants. Elles semblent bienveillantes, et pourtant elles cachent un rôle bien plus sombre dans le plan qui gouverne ce monde.
+
+@art g 7
+
+Dans Automata, on retrouve d'autres exemplaires du même modèle. Et on apprend que tous les androïdes de ce type sont méprisés, maltraités, punis pour une faute commise par d'autres exemplaires, des siècles plus tôt. Elles portent une culpabilité qui n'est pas la leur, transmise à tout leur modèle comme une malédiction.
+
+C'est une idée glaçante, qui parle de discriminations bien réelles : juger quelqu'un pour ce qu'ont fait d'autres qui lui ressemblent. Devola et Popola, dans Automata, essaient de se racheter pour une faute qu'elles n'ont pas commise. Et le jeu nous laisse sentir à quel point cette situation est injuste.
+
+# Les petites histoires
+
+Dans NieR, les quêtes secondaires ne sont pas des corvées. Ce sont souvent les moments les plus marquants. Une machine qui veut devenir belle et se fabrique des parures avec des pièces récupérées. Une autre qui cherche son frère. Un androïde qui veut comprendre ce qu'est l'amour. Une mère qui attend un fils qui ne reviendra pas.
+
+@art g 8
+
+Beaucoup de ces histoires finissent mal. Le joueur aide quelqu'un, croit avoir bien fait, et découvre une fin cruelle, absurde, ou simplement triste. Yoko Taro aime ces renversements. Il ne punit pas le joueur gratuitement : il lui montre que, dans ce monde, les bonnes intentions ne suffisent pas toujours.
+
+Ces petites histoires enrichissent le monde d'une manière que l'histoire principale ne pourrait pas faire seule. Elles montrent des machines et des androïdes qui ont chacun leur vie, leurs rêves, leurs manies. Peu à peu, le joueur cesse de voir les ennemis comme des cibles. Il les voit comme des êtres. Et c'est exactement ce que le jeu voulait.
+
+# Rejouer, autrement
+
+Les jeux NieR sont faits pour être joués plusieurs fois. Après une première fin, on recommence, mais l'histoire change. Dans le premier NieR, la deuxième partie fait entendre les pensées des ennemis qu'on croyait muets, et ce qu'on prenait pour des monstres se révèle bien plus complexe. Dans Automata, on revit les mêmes événements du point de vue d'un autre personnage, puis l'histoire continue bien au-delà.
+
+@art g 9
+
+C'est une structure audacieuse. Beaucoup de joueurs s'arrêtent à la première fin, sans savoir qu'ils n'ont vu qu'une partie du jeu, parfois moins de la moitié. Ceux qui continuent découvrent que chaque nouvelle partie éclaire et retourne la précédente. Les certitudes s'effondrent. Les gentils et les méchants échangent leurs places.
+
+Cette répétition a un sens. Elle montre que la vérité dépend du point de vue. Qu'un même événement peut être vécu comme une victoire par l'un et comme une tragédie par l'autre. Et que pour comprendre vraiment un conflit, il faut accepter de le regarder depuis l'autre camp.
+
+# Pleurer devant des robots
+
+Il est étrange de pleurer pour une machine. Et pourtant, des milliers de joueurs ont pleuré devant NieR:Automata. Devant un petit robot qui garde un village pacifique, devant des machines enfants qui imitent des jeux qu'elles ne comprennent pas, devant des androïdes qui découvrent des sentiments qu'on leur avait interdits.
+
+@art 3
+
+Le jeu y parvient en prenant ses personnages au sérieux. Il ne se moque jamais de leur désir d'être humains. Il montre leur maladresse, leurs imitations ratées, leurs rituels absurdes, avec une tendresse sincère. Et il pose une question qui résonne de plus en plus aujourd'hui : si une machine imite parfaitement la peur, l'amour, le deuil, à partir de quand doit-on la traiter comme un être qui ressent ?
+
+NieR ne répond pas. Mais il fait sentir que la frontière est floue, et qu'il vaut peut-être mieux se tromper du côté de la compassion.
+
+# La ville rendue à la nature
+
+L'image la plus célèbre de NieR:Automata, c'est peut-être celle de sa ville en ruine. Des immeubles effondrés, envahis par les arbres et les herbes hautes. Des voitures rouillées sous la mousse. Des rues transformées en prairies, où paissent des animaux sauvages. Une lumière douce, presque paisible, sur un monde où l'humanité a disparu depuis des milliers d'années.
+
+@art g 1
+
+C'est une esthétique qu'on retrouve dans beaucoup d'œuvres, des photos de lieux abandonnés aux films post-apocalyptiques. Mais Automata lui donne une mélancolie particulière. Ce n'est pas un décor d'horreur. C'est un monde qui a continué sans nous, et qui est beau. Les machines y ont construit leurs villages, les androïdes y installent leurs camps, la nature reprend ses droits.
+
+Pour un joueur, traverser cette ville est une expérience étrange. On se promène dans les restes de notre propre civilisation, comme des archéologues du futur. On reconnaît des panneaux, des escalators, un parc d'attractions. Et l'on se demande ce qui restera vraiment de nous.
+
+# Faire un jeu étrange chez les grands
+
+NieR est un paradoxe. C'est une série publiée par l'un des plus grands éditeurs de jeux japonais, avec des budgets importants, des équipes nombreuses. Et pourtant, ce sont des jeux d'une étrangeté totale, qui cassent les règles, changent de genre, punissent le joueur, finissent mal, demandent de sacrifier sa sauvegarde.
+
+@art g 2
+
+Le premier NieR, en 2010, n'a pas été un grand succès. Les critiques étaient partagées, le jeu avait des défauts techniques évidents. Il est resté une curiosité, aimée d'un petit cercle. Puis Automata, en 2017, avec un studio réputé pour ses combats spectaculaires, est devenu un succès mondial, vendu à des millions d'exemplaires. Et ce succès a permis de refaire le premier jeu, quelques années plus tard.
+
+C'est une leçon d'obstination. Yoko Taro a continué à faire des jeux étranges, à sa manière, même quand ils ne se vendaient pas. Et un jour, le public l'a rejoint.
+
+# Le combat comme une danse
+
+Il ne faut pas oublier qu'Automata est aussi un excellent jeu d'action. Les combats sont rapides, fluides, élégants. 2B virevolte, enchaîne les coups d'épée, esquive au dernier moment, tire avec son petit robot flottant. C'est un plaisir immédiat, presque chorégraphique.
+
+@art g 3
+
+Ce plaisir n'est pas en contradiction avec la profondeur du jeu. Il la sert. Plus on prend de plaisir à combattre, plus on se sent mal quand on découvre ce que sont vraiment les ennemis qu'on a détruits avec tant d'aisance. Le jeu utilise le plaisir du joueur contre lui, pour le faire réfléchir à ce qu'il fait.
 
 # Ce que tu peux en prendre
 

@@ -4,9 +4,9 @@ import { StationWord, LiveBunny } from "@/components/StationLogo";
 import { NxIcon } from "@/lib/icons";
 import { createPortal } from "react-dom";
 import AmbientMixer from "@/components/AmbientMixer";
-import { useAmbient, setAmbientMuted } from "@/lib/ambient";
+import { useAmbient, setAmbientMuted, setAmbientVol } from "@/lib/ambient";
 import { useQuery } from "@tanstack/react-query";
-import { IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown } from "react-icons/io5";
+import { IoCompassOutline, IoBriefcaseOutline, IoStarOutline, IoBrushOutline, IoAlbumsOutline, IoEyeOutline, IoLibraryOutline, IoShareSocialOutline, IoChevronDown, IoStorefrontOutline, IoShieldCheckmarkOutline, IoGridOutline, IoChevronUp, IoEyeOffOutline } from "react-icons/io5";
 import { IoSettingsOutline, IoAddOutline, IoVolumeHigh, IoVolumeMute, IoPersonCircle, IoMenu, IoClose, IoPeople, IoMegaphone, IoLogInOutline, IoLogOutOutline, IoExpand, IoContract, IoSparklesOutline, IoPlanetOutline, IoChatbubbles, IoCalendarOutline, IoMusicalNotes, IoMusicalNote, IoRepeat, IoShuffle, IoListOutline, IoPlaySkipForward } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -17,8 +17,53 @@ import { albumCover, isAlbumId, albumKeyOf, musicReady } from "@/lib/albums";
 import AlbumBrowser from "@/components/AlbumBrowser";
 import { getCover, registerAmbiences } from "@/lib/covers";
 import { listJournal } from "@/lib/api";
+import { IoColorPaletteOutline, IoBookOutline, IoPaperPlaneOutline, IoExitOutline } from "react-icons/io5";
+import { useThemeList, useThemeState, themeDef } from "@/lib/themeStore";
+import { decorList, useDecorCourant, setDecorPick, useDecorPick } from "@/lib/lumiere";
+import { decorOf } from "@/lib/decors";
 
 const btn = { borderColor: "rgba(255,255,255,0.25)", borderRadius: "var(--radius-base)", color: "var(--on-media)", background: "rgba(0,0,0,0.25)" };
+
+/* Bouton Apparence : décor du thème + choix du thème, dans un seul menu (comme le menu musique) */
+export function ThemeBtn({ btn: bstyle = btn }) {
+  const nav = useNavigate();
+  const { sfx, theme, setTheme, isAdmin } = useApp();
+  const THEMES = useThemeList(); const st = useThemeState();
+  const d = themeDef(theme, st); const L = d?.bg?.type === "compose" ? d.bg.layers : null;
+  const cur = useDecorCourant(theme, L); const picked = useDecorPick(theme);
+  const decors = L && L.decorPublic !== false ? decorList(L) : [];
+  const [open, setOpen] = useState(false);
+  useEffect(() => { document.body.classList.toggle("sx-picking", open); return () => document.body.classList.remove("sx-picking"); }, [open]);
+  return (
+    <div className="relative">
+      <button data-testid="theme-btn" onClick={() => { sfx("nav"); setOpen((o) => !o); }} title="Thème et décor" aria-expanded={open}
+        className="p-2.5 border transition-colors" style={{ ...bstyle, color: open ? "var(--brand)" : "var(--on-media)" }}>
+        <NxIcon name="theme"><IoColorPaletteOutline size={18} /></NxIcon>
+      </button>
+      {open && createPortal(<>
+        <div className="fixed inset-0 z-[60]" onClick={() => setOpen(false)} />
+        <div className="sx-sound-menu sx-theme-menu" data-testid="theme-menu">
+          {decors.length > 1 && <>
+            <p className="stm-h mono">DÉCOR</p>
+            <div className="stm-dec">
+              {decors.map((id) => { const x = decorOf(id); return x && <button key={id} type="button" className={id === cur ? "on" : ""} title={x.label} onClick={() => { sfx("select"); setDecorPick(theme, id); }}><img src={x.thumb} alt="" /></button>; })}
+              <button type="button" className={"auto" + (!picked ? " on" : "")} onClick={() => { sfx("select"); setDecorPick(theme, ""); }}>Auto</button>
+            </div>
+          </>}
+          <p className="stm-h mono">THÈMES · {THEMES.length}</p>
+          <div className="sx-themepick stm-list">
+            {THEMES.map((t) => (
+              <button type="button" key={t.key} data-testid={`theme-pick-${t.key}`} className={"sx-tpk" + (t.key === theme ? " on" : "")} onClick={() => { sfx("select"); setTheme(t.key); }}>
+                <span className="sw" style={{ background: `linear-gradient(135deg, ${t.swatch[0]}, ${t.swatch[1]} 55%, ${t.swatch[2]})` }} />
+                <span className="nm">{t.name}</span><span className="kj">{t.kanji}</span>
+              </button>))}
+            {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setOpen(false); nav("/"); setTimeout(() => window.dispatchEvent(new Event("nx-studio")), 250); }} data-testid="theme-open-nexus-os"><span className="nm">Nexus OS</span><span className="kj">→</span></button>}
+          </div>
+        </div>
+      </>, document.body)}
+    </div>
+  );
+}
 
 /* Bouton son : égaliseur animé quand la musique joue + sélecteur de pistes */
 // vignette de couverture (image d'album) ou icône de repli
@@ -34,7 +79,7 @@ const MODES = [["loop", "En boucle", IoRepeat], ["sequence", "À la suite", IoLi
 
 export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
   const nav = useNavigate();
-  const { muted, toggleMute, ambienceId, selectAmbience, appPlaying, sfx, playMode, setPlayMode, nextAmbience, muteSfx, muteMusic, toggleSfx, toggleMusic, albumTrack } = useApp();
+  const { muted, toggleMute, ambienceId, selectAmbience, appPlaying, sfx, playMode, setPlayMode, nextAmbience, muteSfx, muteMusic, toggleSfx, toggleMusic, albumTrack, musicVolume, setMusicVolume, uiVolume, setUiVolume } = useApp();
   const amb = useAmbient();
   const [albumsOn, setAlbumsOn] = useState(false);
   useEffect(() => { musicReady().then(setAlbumsOn); }, []);
@@ -87,13 +132,20 @@ export function SoundBtn({ btn: bstyle = btn, up = false, className }) {
               <span className="ic"><IoPlaySkipForward size={16} /></span> Piste suivante
             </button>
           )}
-          <div className="ssm-h">COUPER PAR TYPE</div>
-          <div style={{ display: "flex", gap: 6, padding: "2px 2px 8px" }} data-testid="sound-cuts">
-            {[["SFX", muteSfx, toggleSfx, "cut-sfx"], ["Musique", muteMusic, toggleMusic, "cut-music"], ["Ambiance", amb.muted, () => setAmbientMuted(!amb.muted), "cut-amb"]].map(([lbl, off, fn, tid]) => (
-              <button key={tid} data-testid={tid} onClick={() => { fn(); if (!off) sfx("select"); }} title={off ? `${lbl} coupé` : `Couper ${lbl}`}
-                style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "7px 4px", borderRadius: 9, border: "1px solid var(--border-c)", background: off ? "transparent" : "color-mix(in srgb, var(--brand) 14%, transparent)", color: off ? "var(--on-media-2)" : "var(--brand)", fontSize: 11, cursor: "pointer", opacity: off ? 0.6 : 1 }}>
-                {off ? <IoVolumeMute size={15} /> : <IoVolumeHigh size={15} />}{lbl}
-              </button>
+          <div className="ssm-h">VOLUMES · TOUCHE L'ICÔNE POUR COUPER</div>
+          <div className="ssm-vols" data-testid="sound-cuts">
+            {[["SFX", muteSfx, toggleSfx, "cut-sfx", uiVolume, setUiVolume],
+              ["Musique", muteMusic, toggleMusic, "cut-music", musicVolume, setMusicVolume],
+              ["Ambiance", amb.muted, () => setAmbientMuted(!amb.muted), "cut-amb", amb.vol, setAmbientVol]].map(([lbl, off, fn, tid, v, setV]) => (
+              <div key={tid} className={"ssm-vol" + (off ? " off" : "")}>
+                <button data-testid={tid} onClick={() => { fn(); if (!off) sfx("select"); }} title={off ? `${lbl} coupé · réactiver` : `Couper ${lbl}`} aria-label={off ? `Réactiver ${lbl}` : `Couper ${lbl}`}>
+                  {off ? <IoVolumeMute size={15} /> : <IoVolumeHigh size={15} />}
+                </button>
+                <span>{lbl}</span>
+                <input type="range" min="0" max="1" step="0.01" value={off ? 0 : (v ?? 1)} aria-label={`Volume ${lbl}`} data-testid={`vol-${tid.slice(4)}`}
+                  onChange={(e) => { const x = +e.target.value; if (off && x > 0) fn(); setV?.(x); }} />
+                <em>{off ? "—" : Math.round((v ?? 1) * 100)}</em>
+              </div>
             ))}
           </div>
           <div className="ssm-h">AMBIANCE SONORE</div>
@@ -158,7 +210,15 @@ function FsBtn({ style }) {
  *   onAdd     : (admin) ouvre la création d'une œuvre — optionnel
  *   onProfile : ouvre l'édition du profil — si absent, renvoie vers /parametres
  */
-export default function StationMenu({ onAdd, onProfile, trigger }) {
+// ext : le même menu, avec d'autres entrées (le Marketplace l'emprunte : { items: [{ label, sub, ic, go }], profile, onGo })
+const EXT_IC = { commu: IoChatbubbles, creators: IoPeople, pro: IoBriefcaseOutline, cur: IoStarOutline, cal: IoCalendarOutline, ws: IoBrushOutline, queue: IoAlbumsOutline, conv: IoStorefrontOutline, station: IoPlanetOutline, promo: IoMegaphone, nshop: IoStorefrontOutline, sayuri: IoShieldCheckmarkOutline, securite: IoShieldCheckmarkOutline, gear: IoSettingsOutline, vision: IoCompassOutline };
+// Hors de la Station (Marketplace) : le tiroir prend les couleurs du sélecteur du Marketplace, plus celles du thème de la Station
+const COUL = /^#[0-9a-fA-F]{3,8}$/;
+function extVars(p) {
+  const v = (k, d) => (p && COUL.test(p[k] || "") ? p[k] : d);
+  return { "--brand": v("acc", "#e2453a"), "--bg-primary": v("bg", "#0b0b0c"), "--bg-secondary": v("card", "#17171a"), "--border-c": v("line", "#2a2a2e"), "--text-primary": v("ink", "#f3eee5"), "--text-secondary": v("mute", "#a49d93"), "--on-media": v("ink", "#f3eee5"), "--on-media-2": v("mute", "#a49d93"), colorScheme: p && !p.dark ? "light" : "dark" };
+}
+export default function StationMenu({ onAdd, onProfile, trigger, ext }) {
   const nav = useNavigate();
   const { isAdmin, realAdmin, spectator, setSpectator, sfx, profile, seenAnnouncements } = useApp();
   const { user, openAuth, logout } = useAuth();
@@ -176,26 +236,44 @@ export default function StationMenu({ onAdd, onProfile, trigger }) {
   const go = (p) => { sfx("select"); setMenuOpen(false); nav(p); };
   // Échap referme le menu (et rien d'autre ne réagit derrière lui)
   useEffect(() => { if (!menuOpen) return undefined; const k = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); setMenuOpen(false); } }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }, [menuOpen]);
-  const openProfile = () => { setMenuOpen(false); if (onProfile) onProfile(); else nav("/parametres"); };
+  const openProfile = () => { setMenuOpen(false); if (ext) return ext.onGo(ext.profile?.go || "profile"); if (onProfile) onProfile(); else nav("/parametres"); };
 
   const menuItems = [
-    { label: "Journal de bord", sub: "COULISSES & NOUVEAUTÉS", icon: <NxIcon name="journal"><IoMegaphone size={18} /></NxIcon>, badge: unread, onClick: () => go("/journal") },
-    { label: "Partager", sub: "CARTES · STORIES · MESSAGES", icon: <NxIcon name="partager"><IoShareSocialOutline size={18} /></NxIcon>, onClick: () => go("/partager") },
-    { label: "Mon étagère", sub: "CE QUE TU AS LU", icon: <NxIcon name="etagere"><IoLibraryOutline size={18} /></NxIcon>, onClick: () => go("/etagere") },
-    { label: "Planning de sortie", sub: "UNE SORTIE CHAQUE DIMANCHE", icon: <NxIcon name="planning"><IoCalendarOutline size={18} /></NxIcon>, onClick: () => go("/planning") },
-    { label: "Salon", sub: "DISCUTE EN DIRECT", icon: <NxIcon name="salon"><IoChatbubbles size={18} /></NxIcon>, badge: salonUnread, onClick: () => go("/salon") },
-    { label: "Membres", sub: "LA COMMUNAUTÉ", icon: <NxIcon name="membres"><IoPeople size={18} /></NxIcon>, onClick: () => go("/membres") },
-    { label: "Soutien", sub: "FAIS GRANDIR LA STATION", icon: <NxIcon name="soutien"><IoSparklesOutline size={18} /></NxIcon>, onClick: () => go("/soutien") },
-    { label: "À propos", sub: "LA STATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/a-propos") },
-    { label: "Paramètres", sub: "COMPTE · THÈME · AMBIANCE", icon: <NxIcon name="parametres"><IoSettingsOutline size={18} /></NxIcon>, onClick: () => go("/parametres") },
-    ...(isAdmin && onAdd ? [{ label: "Créer une création", sub: "MODE CRÉATION", icon: <NxIcon name="creer"><IoAddOutline size={18} /></NxIcon>, onClick: () => { setMenuOpen(false); onAdd(); } }] : []),
-    ...(isAdmin ? [{ label: "Portail · Atelier", sub: "TON ESPACE DE CRÉATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/atelier") }] : []),
-    ...(realAdmin ? [{ label: spectator ? "Revenir en admin" : "Voir comme un visiteur", sub: spectator ? "MODE SPECTATEUR ACTIF" : "MODE SPECTATEUR", icon: <NxIcon name="voir"><IoEyeOutline size={18} /></NxIcon>, onClick: () => { sfx("select"); setMenuOpen(false); setSpectator(!spectator); } }] : []),
+    // le Voyage : l'outil du créateur pour aller d'une Station à l'autre (au lancement, le seul chemin). Le public ne le voit pas.
+    ...(isAdmin ? [{ id: "voyage", label: "Voyage", sub: "LES AUTRES STATIONS · TES VISITEURS", icon: <NxIcon name="at-pont"><IoPaperPlaneOutline size={18} /></NxIcon>, onClick: () => go("/voyage") }] : []),
+    { id: "journal", label: "Journal de bord", sub: "COULISSES & NOUVEAUTÉS", icon: <NxIcon name="journal"><IoMegaphone size={18} /></NxIcon>, badge: unread, onClick: () => go("/journal") },
+    { id: "partager", label: "Partager", sub: "CARTES · STORIES · MESSAGES", icon: <NxIcon name="partager"><IoShareSocialOutline size={18} /></NxIcon>, onClick: () => go("/partager") },
+    { id: "etagere", label: "Mon étagère", sub: "CE QUE TU AS LU", icon: <NxIcon name="etagere"><IoLibraryOutline size={18} /></NxIcon>, onClick: () => go("/etagere") },
+    { id: "planning", label: "Planning de sortie", sub: "UNE SORTIE CHAQUE DIMANCHE", icon: <NxIcon name="planning"><IoCalendarOutline size={18} /></NxIcon>, onClick: () => go("/planning") },
+    { id: "salon", label: "Salon", sub: "DISCUTE EN DIRECT", icon: <NxIcon name="salon"><IoChatbubbles size={18} /></NxIcon>, badge: salonUnread, onClick: () => go("/salon") },
+    { id: "membres", label: "Membres", sub: "LA COMMUNAUTÉ", icon: <NxIcon name="membres"><IoPeople size={18} /></NxIcon>, onClick: () => go("/membres") },
+    { id: "shop", label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", icon: <NxIcon name="at-shop"><IoStorefrontOutline size={18} /></NxIcon>, onClick: () => go("/shop") },
+    { id: "soutien", label: "Soutien", sub: "FAIS GRANDIR LA STATION", icon: <NxIcon name="soutien"><IoSparklesOutline size={18} /></NxIcon>, onClick: () => go("/soutien") },
+    { id: "apropos", label: "À propos", sub: "LA STATION", icon: <NxIcon name="apropos"><IoPlanetOutline size={18} /></NxIcon>, onClick: () => go("/a-propos") },
+    { id: "parametres", label: "Paramètres", sub: "COMPTE · THÈME · AMBIANCE", icon: <NxIcon name="parametres"><IoSettingsOutline size={18} /></NxIcon>, onClick: () => go("/parametres") },
+    ...(isAdmin && onAdd ? [{ id: "creer", label: "Nouvelle création", sub: "UNE ŒUVRE DE PLUS SUR TA STATION", icon: <NxIcon name="creer"><IoAddOutline size={18} /></NxIcon>, onClick: () => { setMenuOpen(false); onAdd(); } }] : []),
+    ...(realAdmin ? [{ id: "quetes", label: "Journal des quêtes", sub: "EN COURS · PAUSE · RÉCOMPENSES", icon: <NxIcon name="at-arcade"><IoBookOutline size={18} /></NxIcon>, onClick: () => { setMenuOpen(false); try { window.dispatchEvent(new Event("nx-journal")); } catch (_) { /* rien */ } } }] : []),
+    ...(realAdmin ? [{ id: "tour", label: "Tour de contrôle", sub: "TOUTE LA STATION · COMPTES · DONNÉES", icon: <NxIcon name="at-stats"><IoGridOutline size={18} /></NxIcon>, onClick: () => go("/tour") }] : []),
+    ...(realAdmin ? [{ id: "securite", label: "Sécurité", sub: "SAYURI · TA PAGE SÉCURITÉ", icon: <NxIcon name="at-cockpit"><IoShieldCheckmarkOutline size={18} /></NxIcon>, onClick: () => { sfx("select"); setMenuOpen(false); window.dispatchEvent(new Event("nx-securite")); } }] : []),
+    ...(isAdmin ? [{ id: "atelier", label: "Portail · Atelier", sub: "TON ESPACE DE CRÉATION", icon: <NxIcon name="c-pinceau"><IoColorPaletteOutline size={18} /></NxIcon>, onClick: () => go("/atelier") }] : []),
+    ...(realAdmin ? [{ id: "quitter", label: "Quitter la Station", sub: "MARKETPLACE · EN TEST, VISIBLE PAR TOI SEUL", icon: <NxIcon name="at-quitter"><IoExitOutline size={18} /></NxIcon>, onClick: () => go("/marketplace") }] : []),
+    ...(realAdmin ? [{ id: "spectateur", label: spectator ? "Revenir en admin" : "Voir comme un visiteur", sub: spectator ? "MODE SPECTATEUR ACTIF" : "MODE SPECTATEUR", icon: <NxIcon name="voir"><IoEyeOutline size={18} /></NxIcon>, onClick: () => { sfx("select"); setMenuOpen(false); setSpectator(!spectator); } }] : []),
   ];
 
+  // Le menu se réorganise et s'allège : l'ordre et les entrées masquées sont gardés sur cet appareil ; ce qui est masqué reste dans « Masqués »
+  const [ordre, setOrdre] = useState(() => { try { return JSON.parse(localStorage.getItem("sx_menu_ordre") || "[]") || []; } catch (_) { return []; } });
+  const [caches, setCaches] = useState(() => { try { return JSON.parse(localStorage.getItem("sx_menu_caches") || "[]") || []; } catch (_) { return []; } });
+  const [edition, setEdition] = useState(false); const [voirCaches, setVoirCaches] = useState(false);
+  const garder = (o, c) => { setOrdre(o); setCaches(c); try { localStorage.setItem("sx_menu_ordre", JSON.stringify(o)); localStorage.setItem("sx_menu_caches", JSON.stringify(c)); } catch (_) { /* rien */ } };
+  const tries = [...menuItems].sort((a, b) => { const ia = ordre.indexOf(a.id), ib = ordre.indexOf(b.id); return (ia < 0 ? 999 + menuItems.indexOf(a) : ia) - (ib < 0 ? 999 + menuItems.indexOf(b) : ib); });
+  const bouger = (id, d) => { const l = tries.map((x) => x.id); const i = l.indexOf(id), j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; sfx("nav"); garder(l, caches); };
+  const basculer = (id) => { sfx("select"); garder(tries.map((x) => x.id), caches.includes(id) ? caches.filter((x) => x !== id) : [...caches, id]); };
+  const visibles = tries.filter((m) => !caches.includes(m.id)), masques = tries.filter((m) => caches.includes(m.id));
+  const items = ext ? (ext.items || []).map((it) => { const I = EXT_IC[it.ic] || IoSparklesOutline; return { label: it.label, sub: it.sub, icon: <I size={18} />, onClick: () => { sfx("select"); setMenuOpen(false); ext.onGo(it.go); } }; }) : edition ? tries : visibles;
+  const prof = ext ? ext.profile || profile : profile; // le même compte : le profil de la Station vaut pour le Marketplace
   return (
     <>
-      {trigger ? trigger(() => { sfx("nav"); setMenuOpen(true); }, unread + salonUnread) : (
+      {ext ? null : trigger ? trigger(() => { sfx("nav"); setMenuOpen(true); }, unread + salonUnread) : (
       <button data-testid="mobile-menu-btn" onClick={() => { sfx("nav"); setMenuOpen(true); }}
           className="relative flex items-center gap-1.5 px-4 py-2.5 font-semibold text-sm transition-transform hover:scale-105 flex-shrink-0"
           style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>
@@ -205,7 +283,7 @@ export default function StationMenu({ onAdd, onProfile, trigger }) {
       )}
 
       {menuOpen && createPortal(
-        <div className="sx-menu-scrim" onClick={() => setMenuOpen(false)} data-testid="mobile-menu">
+        <div className={"sx-menu-scrim" + (ext ? " sx-menu-nx" : "")} style={ext ? extVars(ext.pal) : undefined} onClick={() => setMenuOpen(false)} data-testid="mobile-menu">
           <aside className="sx-menu" onClick={(e) => e.stopPropagation()}>
             {/* HUD : balayage scanline + coins d'encadrement */}
             <span className="sm-scan" />
@@ -219,18 +297,32 @@ export default function StationMenu({ onAdd, onProfile, trigger }) {
             <div className="sx-menu-sys mono"><i />SYSTÈME EN LIGNE<b>v2.0</b></div>
 
             <button data-testid="menu-profile" className="sx-menu-profile" onClick={openProfile}>
-              {profile?.avatar
-                ? <img src={profile.avatar} alt="" className="av" />
+              {prof?.avatar
+                ? <img src={prof.avatar} alt="" className="av" />
                 : <span className="av av-ph"><IoPersonCircle size={30} /></span>}
               <div className="pid">
-                <div className="nm">{profile?.name || "Créer mon profil"}</div>
-                <div className="lb mono">{profile ? "VOIR / MODIFIER" : "PERSONNALISE TON EXPÉRIENCE"}</div>
+                <div className="nm">{prof?.name || (ext ? "Se connecter" : "Créer mon profil")}</div>
+                <div className="lb mono">{prof ? "VOIR / MODIFIER" : ext ? "CRÉER UN COMPTE · PUBLIC OU CRÉATEUR" : "PERSONNALISE TON EXPÉRIENCE"}</div>
               </div>
               <span className="ar">→</span>
             </button>
 
+            {!ext && <div className="sx-menu-org">
+              <span className="mono">{edition ? "ORGANISE TON MENU" : `${visibles.length} PAGES${masques.length ? ` · ${masques.length} MASQUÉE${masques.length > 1 ? "S" : ""}` : ""}`}</span>
+              <button type="button" onClick={() => { sfx("nav"); setEdition((e) => !e); }} data-testid="menu-organiser" aria-pressed={edition}>{edition ? "Terminé" : "Organiser"}</button>
+            </div>}
             <div className="sx-menu-list" ref={listRef} onScroll={checkMore}>
-              {menuItems.map((m, i) => (
+              {items.map((m, i) => edition ? (
+                <div key={m.id || m.label} className={"sx-menu-card sx-menu-ed" + (caches.includes(m.id) ? " off" : "")} style={{ animationDelay: `${i * 0.02}s` }}>
+                  <span className="mc-ic">{m.icon}</span>
+                  <span className="mc-tx"><span className="mc-t">{m.label}</span><span className="mc-s mono">{caches.includes(m.id) ? "// MASQUÉE" : `// ${m.sub}`}</span></span>
+                  <span className="sm-ed">
+                    <button type="button" onClick={() => bouger(m.id, -1)} disabled={i === 0} aria-label={`Monter ${m.label}`}><IoChevronUp size={16} /></button>
+                    <button type="button" onClick={() => bouger(m.id, 1)} disabled={i === items.length - 1} aria-label={`Descendre ${m.label}`}><IoChevronDown size={16} /></button>
+                    <button type="button" className={caches.includes(m.id) ? "" : "on"} onClick={() => basculer(m.id)} aria-label={caches.includes(m.id) ? `Afficher ${m.label}` : `Masquer ${m.label}`} aria-pressed={!caches.includes(m.id)}>{caches.includes(m.id) ? <IoEyeOffOutline size={16} /> : <IoEyeOutline size={16} />}</button>
+                  </span>
+                </div>
+              ) : (
                 <button key={m.label} className="sx-menu-card" style={{ animationDelay: `${0.08 + i * 0.045}s` }} onClick={m.onClick}>
                   <span className="mc-ic">{m.icon}</span>
                   <span className="mc-tx">
@@ -239,6 +331,10 @@ export default function StationMenu({ onAdd, onProfile, trigger }) {
                   </span>
                 </button>
               ))}
+              {!ext && !edition && masques.length > 0 && <>
+                <button type="button" className="sx-menu-caches mono" onClick={() => { sfx("nav"); setVoirCaches((v) => !v); }} aria-expanded={voirCaches}>{voirCaches ? <IoChevronUp size={14} /> : <IoChevronDown size={14} />} MASQUÉES · {masques.length}</button>
+                {voirCaches && masques.map((m) => <button key={m.label} className="sx-menu-card petit" onClick={m.onClick}><span className="mc-ic">{m.icon}</span><span className="mc-tx"><span className="mc-t">{m.label}{m.badge > 0 && <span className="mc-badge">{m.badge > 9 ? "9+" : m.badge}</span>}</span></span></button>)}
+              </>}
             </div>
 
             {more && <button className="sx-menu-more" onClick={() => listRef.current?.scrollBy({ top: listRef.current.clientHeight * 0.7, behavior: "smooth" })} aria-label="Voir la suite du menu" data-testid="menu-more"><IoChevronDown size={18} /></button>}

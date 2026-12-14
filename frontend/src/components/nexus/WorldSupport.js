@@ -6,13 +6,14 @@ import { IoCheckmark, IoHeart, IoHeartOutline, IoLinkOutline, IoShareSocialOutli
 import { getMembershipPlan, getLibrary, listProfiles, startCheckout } from "@/lib/api";
 import { confirmCheckout } from "@/components/CheckoutConfirm";
 import { useAuth } from "@/context/AuthContext";
+import { urlIci } from "@/lib/station";
 
 /*
   « Soutenir la station », dans le monde de l'œuvre : on ne sort pas.
   Les paliers (réglés sur la page Soutien), les autres façons d'aider, et le mur de ceux qui soutiennent déjà.
   L'habillage suit le monde (ses couleurs, ses polices) : chaque monde a sa version de la page.
 */
-const WS_KICK = { dock: "SOUTIEN · 応援", panorama: "RAVITAILLEMENT DE LA STATION", sommaire: "Appel aux lecteurs", vhs: "▶ SOUTIEN · SP", arcade: "CONTINUE ?", yorha: "SOUTIEN // ARCHIVES", sengoku: "応援", cinema: "Entracte · Soutien" };
+const WS_KICK = { dock: "SOUTIEN", panorama: "RAVITAILLEMENT DE LA STATION", sommaire: "Appel aux lecteurs", vhs: "▶ SOUTIEN · SP", arcade: "CONTINUE ?", yorha: "SOUTIEN // ARCHIVES", sengoku: "応援", cinema: "Entracte · Soutien" };
 
 export default function WorldSupport({ item, ws, isAdmin, unlock, onComments, onShare, onFav, fav, sfx = () => {} }) {
   const nav = useNavigate();
@@ -34,7 +35,7 @@ export default function WorldSupport({ item, ws, isAdmin, unlock, onComments, on
     try { const r = await startCheckout({ kind: "membership", tier_id: t.id, consents }); window.location.href = r.checkout_url; }
     catch (e) { toast.error(e?.response?.data?.detail || "Impossible de démarrer l'abonnement"); setBusy(false); }
   };
-  const share = () => { navigator.clipboard?.writeText(`${window.location.origin}/oeuvre/${item.id}`).then(() => toast.success("Lien de l'œuvre copié : partage-le"), () => toast.info(`${window.location.origin}/oeuvre/${item.id}`)); };
+  const share = () => { navigator.clipboard?.writeText(`${urlIci()}/oeuvre/${item.id}`).then(() => toast.success("Lien de l'œuvre copié : partage-le"), () => toast.info(`${urlIci()}/oeuvre/${item.id}`)); };
 
   return (
     <div className={"nw-sup nw-scroll s-" + ws} data-testid="nw-support-page">
@@ -64,7 +65,7 @@ export default function WorldSupport({ item, ws, isAdmin, unlock, onComments, on
       <section className="nw-sup-ways">
         <h3 className="nw-sup-h">Les autres façons d'aider</h3>
         <div className="nw-sup-grid">
-          {unlock && <button onClick={unlock.onBuy} disabled={unlock.buying}><IoLockOpenOutline size={18} /><b>Acheter « {item.title} »</b><small>Accès définitif à cette œuvre · {unlock.price}</small></button>}
+          {unlock?.onBuy && <button onClick={unlock.onBuy} disabled={unlock.buying}><IoLockOpenOutline size={18} /><b>Acheter « {item.title} »</b><small>Accès définitif à cette œuvre · {unlock.price}</small></button>}
           <button onClick={onShare || share} data-testid="nw-support-share"><IoShareSocialOutline size={18} /><b>Partager l'œuvre</b><small>Une carte pour ta story ou un message : le bouche-à-oreille est le meilleur soutien</small></button>
           <button onClick={onComments}><IoChatbubbleOutline size={18} /><b>Laisser un mot</b><small>Un commentaire, ça compte vraiment</small></button>
           {onFav && <button onClick={onFav}>{fav ? <IoHeart size={18} /> : <IoHeartOutline size={18} />}<b>{fav ? "Dans tes coups de cœur" : "Ajouter aux coups de cœur"}</b><small>Pour la retrouver vite, et savoir ce qui plaît</small></button>}

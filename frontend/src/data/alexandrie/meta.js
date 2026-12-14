@@ -8,7 +8,7 @@ export const ROOMS = [
   { key: "lettres", label: "Littérature", kanji: "文", about: "Des livres qui parlent d'autres livres, pour donner envie de les ouvrir." },
   { key: "japon", label: "Japon", kanji: "和", about: "Samouraïs, voies, esthétiques." },
   { key: "sciences", label: "Mathématiques & sciences", kanji: "数", about: "Les idées vertigineuses, pas à pas." },
-  { key: "lore", label: "Lore & mondes", kanji: "伝", format: "vhs", about: "Jeux, films, romans, mangas : leurs mythes, leurs personnages, ce qu'ils cachent." },
+  { key: "lore", label: "Lore & mondes", kanji: "伝", format: "codex", about: "Jeux, films, romans, mangas : leurs mythes, leurs personnages, ce qu'ils cachent." },
   { key: "atelier", label: "Mes livres", kanji: "私", about: "Ceux que tu écris ou que tu ajoutes." },
 ];
 export const TYPES = {

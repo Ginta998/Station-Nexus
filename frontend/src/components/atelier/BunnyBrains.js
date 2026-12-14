@@ -51,7 +51,7 @@ function AddBrain({ presets, refresh }) {
   const [v, setV] = useState({});
   const pick = (x) => { setP(x); setV({ name: x.name, base: x.base, model: x.model, key: "", note: x.note }); };
   const save = async () => {
-    try { await atelierApi.addBrain(v); toast.success(`${v.name} rejoint le cerveau de Bunny !`); setP(null); await refresh(); }
+    try { await atelierApi.addBrain(v); toast.success(`${v.name} rejoint le terminal de Rei.`); setP(null); await refresh(); }
     catch (e) { toast.error(e?.response?.data?.detail?.[0]?.msg || e?.response?.data?.detail || "Ajout impossible"); }
   };
   const f = (k, ph, type = "text") => <input type={type} value={v[k] || ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} placeholder={ph} data-testid={`brain-add-${k}`} />;
@@ -69,7 +69,7 @@ function AddBrain({ presets, refresh }) {
   );
 }
 
-// Les cerveaux de Bunny : sur quoi elle tourne, dans quel ordre, ce qu'elle lit, et ajout de clés
+// Les cerveaux du terminal de Rei : sur quoi elle tourne, dans quel ordre, ce qu'elle lit, et ajout de clés
 export default function BunnyBrains({ onClose }) {
   const [d, setD] = useState(null);
   const refresh = () => atelierApi.brains().then(setD);
@@ -79,7 +79,7 @@ export default function BunnyBrains({ onClose }) {
   return (
     <div className="at-pal-wrap" onClick={onClose} data-testid="bunny-brains">
       <div className="at-pal bn-brains" onClick={(e) => e.stopPropagation()}>
-        <header className="bn-head"><div className="bn-title"><b>Cerveaux de Bunny</b><small className="mono">// CE QUI LA COMPOSE AUJOURD'HUI</small></div><button className="at-icon" onClick={onClose} data-testid="bunny-brains-close"><IoClose size={18} /></button></header>
+        <header className="bn-head"><div className="bn-title"><b>Les cerveaux du terminal</b><small className="mono">// CE QUI LA COMPOSE AUJOURD'HUI</small></div><button className="at-icon" onClick={onClose} data-testid="bunny-brains-close"><IoClose size={18} /></button></header>
         {!d ? <p className="at-empty">Chargement…</p> : (
           <div className="bn-brains-body">
             <section>
@@ -92,7 +92,7 @@ export default function BunnyBrains({ onClose }) {
             <BunnyMind />
             <section>
               <h3 className="mono">// SES CERVEAUX · ESSAYÉS DANS CET ORDRE</h3>
-              <p className="at-sub">Si un cerveau est saturé ou en panne, Bunny passe au suivant. Un cerveau saturé se repose 10 minutes.</p>
+              <p className="at-sub">Si un cerveau est saturé ou en panne, le terminal passe au suivant. Un cerveau saturé se repose 10 minutes.</p>
               {d.brains.map((b, i) => <BrainRow key={b.id} b={b} i={i} n={d.brains.length} move={move} refresh={refresh} />)}
             </section>
             <section>

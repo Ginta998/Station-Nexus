@@ -7,6 +7,7 @@ const book = {
     { label: "Limbo (Playdead, 2010)", note: "Le premier jeu du studio, avec lequel Inside dialogue." },
     { label: "Martin Stig Andersen, création sonore", note: "Une partie des sons du jeu a été diffusée à travers un crâne humain pour obtenir leur texture." },
   ],
+  pics: ["sgdb:Inside"],
   text: String.raw`
 # Avant de commencer
 
@@ -90,6 +91,36 @@ Elle aussi sort d'un laboratoire. Elle est attachée à une chaîne au fond d'un
 
 Et au cœur du complexe, les chercheurs gardent leur expérience principale. Une masse.
 
+# Le rouge au milieu du gris
+
+Inside est presque sans couleur. Le monde y est gris, bleu-gris, vert-gris, beige délavé, comme une photo laissée au soleil ou un vieux film de science-fiction. Les forêts, les fermes, les usines, les laboratoires : tout baigne dans une lumière froide, diffuse, sans chaleur.
+
+@art g 1
+
+Au milieu de ce monde éteint, il n'y a qu'une tache vive : le pull rouge du garçon. Un petit point de couleur qui court, qui tombe, qui se cache. On ne le perd jamais des yeux. Il est la seule chose vivante, au sens fort, dans un monde où tout le reste semble mort ou endormi.
+
+C'est un choix d'une grande simplicité et d'une grande force. Le rouge dit au joueur où regarder. Il dit aussi qui est différent. Dans ce monde de gris, d'uniformes, de corps sans volonté, le garçon est le seul à porter une couleur, et donc le seul à avoir encore, peut-être, une volonté à lui. Jusqu'au moment où l'on se demande si c'est vrai.
+
+# Les casques
+
+Une des mécaniques les plus troublantes d'Inside, ce sont les casques. Dans certaines salles, le garçon trouve des appareils qu'il peut coiffer. Dès qu'il les met, il prend le contrôle de corps sans vie, des humains vides, au regard éteint, qui se mettent à bouger à sa place.
+
+@art g 2
+
+Le joueur s'en sert pour résoudre des énigmes : faire marcher une file de corps, les faire sauter, les faire tirer un câble, les faire tomber dans le vide. C'est ingénieux, et c'est profondément dérangeant. On manipule des êtres humains comme des pièces d'un mécanisme, sans y penser, parce que le jeu le demande.
+
+Et c'est là qu'Inside pose sa question la plus inquiétante. Le garçon contrôle des corps. Mais qui contrôle le garçon ? Le joueur, bien sûr, qui le dirige avec sa manette. Et peut-être autre chose. Le jeu ne répond jamais, mais il laisse cette idée grandir, salle après salle : la chaîne de contrôle ne s'arrête peut-être pas où l'on croit. Celui qui tient le casque est peut-être, lui aussi, quelqu'un qu'on manipule.
+
+# Un corps qui pèse
+
+Le garçon d'Inside ne bouge pas comme un héros de jeu vidéo. Il bouge comme un enfant. Il court les bras ballants, trébuche quand il atterrit d'une hauteur, se rattrape mal, hésite au bord d'un vide. Quand il se cache, il se fait tout petit. Quand il nage, il s'essouffle. Quand il meurt, et il meurt souvent, son corps tombe avec un poids qui serre le cœur.
+
+@art g 3
+
+Playdead a passé des années à travailler cette animation. Chaque mouvement est fluide, enchaîné, naturel, sans les coupures habituelles entre une action et une autre. Le résultat est une présence physique rare : on ne dirige pas un personnage, on accompagne un petit être fragile dans un monde trop grand pour lui.
+
+C'est cette fragilité qui rend Inside si angoissant. On n'a pas peur pour un héros. On a peur pour un enfant. Et quand, à la fin, ce corps fragile rejoint quelque chose d'immense et de monstrueux, le contraste devient vertigineux.
+
 # La masse
 
 C'est une sphère de chair, faite de dizaines de corps humains fusionnés. Des bras, des jambes, des torses, reliés entre eux. Elle vit. Elle est enfermée dans une cuve, attachée par des câbles. Les joueurs l'appellent la Masse, ou le Huddle.
@@ -135,6 +166,102 @@ Inside a été accueilli comme l'un des grands jeux de sa décennie, salué pour
 Les deux jeux se répondent. Dans Limbo, un garçon cherche sa sœur dans un monde noir et blanc qui veut sa mort. Dans Inside, un garçon traverse un monde en couleurs éteintes où les adultes ont trouvé pire que tuer : ils commandent les corps des autres. Limbo parle de la peur. Inside parle du pouvoir. Playdead a depuis annoncé travailler sur un troisième jeu, un projet de science-fiction encore entouré de secret.
 
 Une partie de l'équipe est partie fonder d'autres studios. Dino Patti a cofondé Jumpship, qui a sorti Somerville en 2022, un jeu qui reprend clairement l'héritage de Limbo et d'Inside : un personnage qui fuit, sans un mot, un monde envahi par une force inconnue.
+
+# Raconter sans un mot
+
+Inside ne contient pas une seule ligne de texte. Pas de dialogue, pas de sous-titre, pas de carnet à lire, pas de menu qui explique quoi que ce soit. Pas même de barre de vie ou de compteur à l'écran. Le titre apparaît une fois, au début, puis plus rien. Tout ce que tu comprends, tu le comprends en regardant.
+
+@art g 1
+
+C'est un pari énorme. La plupart des jeux, même les plus silencieux, finissent par expliquer leur histoire à un moment : une cinématique, un document, une voix. Inside refuse. Il te montre un garçon qui court, des hommes qui le poursuivent, des corps sans volonté, des machines, et il te laisse reconstruire le sens. Chaque joueur sort du jeu avec sa propre version de ce qu'il a vu.
+
+Pour quiconque raconte des histoires en images, c'est une leçon. Le cinéma muet l'avait compris, l'animation aussi : un regard, un geste, une composition peuvent tout dire. Si tu supprimais tous les dialogues de ton prochain projet, que resterait-il ? C'est souvent dans ce qui reste qu'on trouve le cœur de l'histoire.
+
+# Le son comme un personnage
+
+Le son d'Inside a été conçu par Martin Stig Andersen, qui avait déjà travaillé sur Limbo. Il n'y a presque pas de musique au sens habituel. Il y a des bruits : les pas du garçon sur le sol, sa respiration qui s'accélère quand il court, le vent, l'eau, les machines qui grondent, les chiens qui aboient au loin.
+
+@art g 2
+
+Et pourtant, le son guide constamment le joueur. Il annonce les dangers avant qu'on les voie. Il marque le rythme des énigmes, quand il faut sauter au bon moment, au rythme d'une onde qui revient. Il crée de l'angoisse avec presque rien : un silence soudain, un souffle, un bourdonnement grave qui monte.
+
+On raconte que l'équipe a enregistré certains sons de manière très physique, en faisant passer des sons à travers un crâne humain artificiel pour obtenir une résonance étrange, comme venue de l'intérieur du corps. Que l'anecdote soit exacte dans ses détails ou non, elle dit bien l'intention : un son qui ne vient pas seulement du monde, mais de la chair.
+
+# Les foules qui marchent
+
+Au milieu du jeu, il y a une séquence que tous les joueurs retiennent. Le garçon traverse une ville où des rangées d'hommes et de femmes sans volonté avancent en marchant au pas, sous le regard de gardes. Pour ne pas être repéré, il doit se glisser dans la file et imiter leurs mouvements exactement : avancer quand ils avancent, s'arrêter quand ils s'arrêtent, sauter quand ils sautent. Au moindre décalage, il est découvert.
+
+@art g 3
+
+C'est un moment à la fois drôle et glaçant. Drôle, parce que le joueur se surprend à faire des petits sauts en rythme avec des pantins. Glaçant, parce qu'il comprend ce que la scène dit : pour survivre dans ce monde, il faut devenir comme eux, se fondre dans la masse, obéir. L'individu doit disparaître.
+
+Inside parle beaucoup d'obéissance. Des corps contrôlés à distance, des foules qui suivent sans savoir où elles vont, des scientifiques qui observent sans intervenir. Le jeu ne désigne pas un régime précis. Il montre un mécanisme : comment une société peut transformer les êtres humains en outils.
+
+# La caméra et la profondeur
+
+Inside se joue de côté, comme un jeu de plateformes classique : le garçon avance de gauche à droite. Mais le monde, lui, est en trois dimensions. Il y a des choses devant, derrière, très loin au fond. Des silhouettes qui passent à l'arrière-plan, des usines immenses dans le brouillard, des projecteurs qui balaient la profondeur.
+
+@art g 4
+
+La caméra suit le garçon avec une douceur de cinéma. Elle recule pour montrer l'ampleur d'un lieu, se rapproche quand le danger est proche, glisse latéralement comme un travelling. Chaque écran est composé comme un plan : avec un premier plan, un sujet, un fond, une lumière précise.
+
+Et cette profondeur raconte l'histoire. Ce qui se passe au fond de l'image, loin du garçon, donne des indices sur le monde : des files de camions, des cages, des laboratoires, des gens qui regardent. Le joueur avance sur une ligne, mais il voit un monde entier, qu'il ne peut pas atteindre.
+
+# Le joueur et le garçon
+
+Tout au long du jeu, le garçon prend le contrôle d'autres corps. Grâce à des casques, il dirige des pantins sans volonté, les fait marcher, tirer des leviers, se sacrifier pour lui ouvrir le chemin. Le joueur contrôle le garçon, qui contrôle d'autres corps.
+
+@art g 5
+
+Beaucoup de joueurs ont vu dans ce jeu de miroirs un commentaire sur le jeu vidéo lui-même. Que fait un joueur, sinon diriger un personnage, lui faire faire des choses dangereuses, le laisser mourir et recommencer, sans lui demander son avis ? Et si le garçon lui-même était contrôlé, depuis le début, par quelqu'un d'autre, qui le guide vers un but qu'il ignore ?
+
+La fin du jeu, et surtout sa fin secrète, renforcent cette lecture. Le jeu ne la confirme jamais. Mais il pose une question inconfortable : qui tient vraiment les commandes ? Et qu'est-ce que ça fait, d'être celui qui dirige les corps des autres ?
+
+# Ce qu'on apprend d'une énigme
+
+Les énigmes d'Inside sont simples à comprendre, difficiles à résoudre, et toujours ancrées dans le monde. Pousser une caisse, tirer une corde, attirer un chien dans une direction, ouvrir une vanne, synchroniser son saut avec une onde. Jamais de symbole abstrait, de code à trouver, de boîte de dialogue. Tout est physique.
+
+@art g 6
+
+Et chaque énigme apprend quelque chose. Une règle du monde, une manière dont les choses fonctionnent, qui servira plus tard, de façon plus complexe. Le jeu n'explique jamais : il montre une situation, laisse le joueur essayer, échouer, comprendre. Puis il reprend la même idée en la retournant.
+
+C'est un principe de conception que les créateurs de jeux appellent parfois apprendre en jouant. Mais il vaut pour toute œuvre : présenter une idée simplement, puis la développer, puis la surprendre. Le spectateur, le lecteur, le joueur aiment comprendre par eux-mêmes. On leur vole ce plaisir quand on explique trop.
+
+# Six ans pour quelques heures
+
+Inside se termine en trois ou quatre heures. Il a fallu environ six ans pour le faire. Le studio danois Playdead l'a commencé juste après le succès de Limbo, avec une équipe plus nombreuse et plus de moyens, mais avec la même obsession du détail.
+
+@art g 1
+
+Chaque animation du garçon a été travaillée pour qu'il paraisse vivant : la manière dont il trébuche, dont il reprend son équilibre, dont il se hisse sur un rebord, dont il hésite devant le vide. Chaque écran a été retouché, épuré, pour que rien ne soit de trop. Beaucoup d'idées ont été abandonnées en route.
+
+C'est un rapport particulier entre le temps de création et le temps de l'œuvre. Quelques heures de jeu, des années de travail. On retrouve ça dans les grands films d'animation, où chaque seconde a coûté des semaines. Ce qui paraît simple et fluide est souvent le résultat d'un tri immense.
+
+# La peur sans monstres
+
+Inside fait peur, mais presque jamais avec des monstres. Il y a des chiens, des hommes armés de lampes, une créature dans l'eau. Mais la vraie peur vient d'ailleurs : de l'atmosphère, du gris, du silence, des corps vides qui pendent, des pièces où des scientifiques regardent quelque chose qu'on ne voit pas.
+
+@art g 2
+
+C'est une peur froide, administrative, industrielle. Celle des usines, des laboratoires, des files d'attente. Le monde d'Inside ne veut pas de mal au garçon par méchanceté : il le broierait par indifférence, comme une machine broie ce qui passe dans ses engrenages. C'est peut-être la forme de peur la plus moderne : non pas l'horreur d'une bête, mais celle d'un système.
+
+Et c'est pour cela que les rares moments de beauté frappent autant. Une lumière qui perce le brouillard. Un champ de blé. Le garçon qui respire enfin sous l'eau. Dans un monde aussi gris, le moindre éclat devient précieux.
+
+# Un jeu qui se regarde aussi
+
+Inside est souvent conseillé à des gens qui ne jouent pas aux jeux vidéo. Sa prise en main est simple : avancer, sauter, attraper. Ses énigmes sont rarement bloquantes longtemps. Et il se regarde presque comme un film. Beaucoup l'ont découvert en regardant quelqu'un d'autre y jouer, assis à côté, en commentant à deux.
+
+@art g 3
+
+C'est une bonne manière de l'aborder si tu n'es pas joueur : à deux, un qui tient la manette, l'autre qui regarde et propose des idées. En une soirée, vous aurez traversé tout le jeu. Et vous passerez sans doute la suivante à discuter de ce que vous avez vu.
+
+# Le garçon sans visage
+
+Le garçon d'Inside n'a pas de visage. On voit une silhouette, un pull rouge, des cheveux, mais pas d'yeux, pas de bouche, pas d'expression. On ne sait pas son nom, ni son âge exact, ni d'où il vient, ni pourquoi il court.
+
+@art g 4
+
+C'est un choix qui fonctionne comme dans beaucoup de bandes dessinées : moins un personnage a de traits précis, plus le lecteur peut s'y projeter. Le garçon pourrait être n'importe qui. Il devient le joueur lui-même, ou un enfant qu'il a été. Et c'est par son corps seul, sa démarche, ses hésitations, ses chutes, qu'il exprime la peur, l'épuisement, la détermination.
 
 # Ce que tu peux en prendre
 

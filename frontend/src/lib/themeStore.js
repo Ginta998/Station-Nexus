@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { api } from "@/lib/api";
 import { THEMES } from "@/lib/themes";
+import { decorOf } from "@/lib/decors";
 
 // Bibliothèques de l'Atelier de thèmes
 export const FONTS = ["Space Grotesk", "Orbitron", "Rajdhani", "Audiowide", "Exo 2", "Oxanium", "Chakra Petch", "Syncopate", "Michroma", "Unbounded", "Sora", "Outfit", "Manrope", "Cinzel", "Cormorant Garamond", "Playfair Display", "Marcellus", "DM Serif Display", "Shippori Mincho", "Noto Serif JP", "Zen Kaku Gothic New", "Bebas Neue", "Anton", "Righteous", "Monoton", "Major Mono Display", "IBM Plex Mono", "JetBrains Mono", "VT323", "Press Start 2P",
@@ -125,7 +126,7 @@ export const PRESETS = [
   // ===== Lot du 2 décembre : thèmes complets tirés des packs reçus (décors animés, tableaux, interfaces Cozy et Holo, sons enregistrés) =====
   { key: "os-cozy", habillage: "cozy", name: "Cozy", kanji: "暖", tagline: "Un plaid, un thé, la pluie qui tape doucement", base: "biome", sfx_pack: "s-bois",
     colors: { bg: "#fbefdc", bg2: "#fff8ea", brand: "#d9785a", brand2: "#5fae9a", text: "#4a2f24", text2: "#8a6a55", border: "rgba(122,72,52,.22)" },
-    font_display: "Fredoka", font_body: "Lexend", radius: 18, blur: 8, shadow: 22, souris: "lucioles", cursor: "cozy",
+    font_display: "Fredoka", font_body: "Lexend", radius: 6, blur: 8, shadow: 22, souris: "lucioles", cursor: "cozy",
     bg: compose({ decor: "windrise", decors: ["anim-prairie", "anim-foret-rose", "anim-pluie"], decorMode: "heure", grain: 6, vignette: 10, lum: 104 }),
     fx: { petals: 8 }, fx_color: "#ffd1b8", key_sound: "doux",
     blocs: { v: { entete: "discret", une: "cadre", rapide: "carnet", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
@@ -390,6 +391,49 @@ export const MODELES = [
     bg: { type: "scene", scene: "helios" }, fx: { embers: 12 }, fx_color: "#ffd36a", key_sound: "doux", font_display: "Bodoni Moda", font_body: "Manrope",
     blocs: { v: { entete: "geant", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "cartes", vision: "citation", soutien: "bandeau" }, off: [], hab: hab({ entree: "zoom", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "verre" },
     menu: { pos: "dock", mat: "verre", icones: "bloc" }, anim: { parallaxe: "forte", lancement: "envol" }, pages: { panneaux: "verre", titres: "centre", transition: "iris" } },
+  // Campus (Konett, CC BY 4.0) et chambres (décors réservés : masqués s'ils ne sont pas là). Aucun décor fait par IA.
+  { key: "k-dorm", habillage: "cozy", name: "Dortoir", kanji: "寮", tagline: "La lumière tourne avec la journée, la lampe prend le relais", base: "albatre", sfx_pack: "s-bois",
+    colors: { bg: "#f6efe4", bg2: "#fffaf2", brand: "#d0643f", brand2: "#5a8fb0", text: "#2c241d", text2: "#6e6255", border: "rgba(44,36,29,.14)" },
+    font_display: "Fredoka", font_body: "Lexend", radius: 16, blur: 10, shadow: 35, souris: "profondeur",
+    bg: vie(["konett-dortoir", "konett-dortoir", "konett-dortoir-lampe", "konett-dortoir-lune"], "heure", { grain: 6, vignette: 20 }),
+    fx: { particles: 6 }, fx_color: "#fff1d6", key_sound: "bulle",
+    blocs: { v: { entete: "discret", une: "cadre", rapide: "carnet", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "cozy", icones: "arrondi" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "cozy", titres: "centre", transition: "fondu" } },
+  { key: "k-nuit", habillage: "verre", name: "Nuit blanche", kanji: "夜", tagline: "Encore un chapitre, la lune peut attendre", base: "neant", sfx_pack: "s-crepuscule",
+    colors: { bg: "#0e1020", bg2: "#171a30", brand: "#9fb3ff", brand2: "#ffc37a", text: "#eceffd", text2: "#9aa1c2", border: "rgba(159,179,255,.18)" },
+    font_display: "Cormorant Garamond", font_body: "Lexend", radius: 14, blur: 10, shadow: 35, souris: "lampe",
+    bg: vie(["konett-dortoir-lune", "konett-dortoir-lampe"], "minutes", { decorMin: 6, grain: 8, vignette: 40 }),
+    fx: { stars: 10 }, fx_color: "#dfe6ff", key_sound: "doux",
+    blocs: { v: { entete: "discret", une: "cadre", rapide: "carnet", univers: "accordeon", journal: "liste", vision: "citation", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "verre", icones: "craie" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "verre", titres: "centre", transition: "voile" } },
+  { key: "k-ecole", habillage: "papier", name: "Lycée", kanji: "学", tagline: "La cloche sonne, le préau se vide", base: "albatre", sfx_pack: "s-cristal",
+    colors: { bg: "#eef4ec", bg2: "#fbfdf9", brand: "#3f8f5a", brand2: "#e07a5f", text: "#1f2a22", text2: "#5c6b60", border: "rgba(31,42,34,.14)" },
+    font_display: "Outfit", font_body: "Lexend", radius: 14, blur: 10, shadow: 35, souris: "profondeur",
+    bg: vie(["konett-lycee"], "", { grain: 4, vignette: 15 }),
+    fx: { petals: 8 }, fx_color: "#ffd9e2", key_sound: "bulle",
+    blocs: { v: { entete: "discret", une: "cadre", rapide: "comptoir", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "papier", icones: "arrondi" }, anim: { parallaxe: "leger", lancement: "envol" }, pages: { panneaux: "papier", titres: "centre", transition: "fondu" } },
+  { key: "k-rue", habillage: "verre", name: "Le quartier", kanji: "町", tagline: "Le chemin du retour, sac sur l'épaule", base: "albatre", sfx_pack: "s-moderne",
+    colors: { bg: "#eef2f6", bg2: "#fbfcfe", brand: "#d1495b", brand2: "#2e86ab", text: "#1d2430", text2: "#5c6676", border: "rgba(29,36,48,.14)" },
+    font_display: "Sora", font_body: "Manrope", radius: 12, blur: 10, shadow: 35, souris: "profondeur",
+    bg: vie(["konett-quartier"], "", { grain: 4, vignette: 15 }),
+    fx: {}, fx_color: "#ffffff", key_sound: "doux",
+    blocs: { v: { entete: "discret", une: "cadre", rapide: "vitrines", univers: "galerie", journal: "cartes", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "verre", icones: "arrondi" }, anim: { parallaxe: "leger", lancement: "envol" }, pages: { panneaux: "verre", titres: "centre", transition: "fondu" } },
+  { key: "m-chambre-bleue", habillage: "verre", name: "Chambre bleue", kanji: "青", tagline: "Le soleil traverse la pièce, puis la lampe de bureau", base: "abysse", sfx_pack: "s-piano", prive: true,
+    colors: { bg: "#0f1a26", bg2: "#16243a", brand: "#f0a35e", brand2: "#7fb6d9", text: "#eef3f8", text2: "#9fb0c2", border: "rgba(127,182,217,.18)" },
+    font_display: "Fraunces", font_body: "Lexend", radius: 12, blur: 10, shadow: 35, souris: "lampe",
+    bg: vie(["ch-bleue-matin", "ch-bleue-jour", "ch-bleue-soir", "ch-bleue-nuit"], "heure", { grain: 6, vignette: 30 }),
+    fx: { particles: 5 }, fx_color: "#ffe2b8", key_sound: "doux",
+    blocs: { v: { entete: "discret", une: "cadre", rapide: "carnet", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "verre", icones: "carnet" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "verre", titres: "centre", transition: "fondu" } },
+  { key: "m-studio-vert", habillage: "cozy", name: "Studio vert", kanji: "緑", tagline: "Des plantes, un lit fait, la journée devant soi", base: "biome", sfx_pack: "s-bois", prive: true,
+    colors: { bg: "#f1f5ee", bg2: "#fbfdf9", brand: "#4e8f6a", brand2: "#d98b4e", text: "#1f2a24", text2: "#5b6a60", border: "rgba(31,42,36,.14)" },
+    font_display: "Fredoka", font_body: "Manrope", radius: 16, blur: 10, shadow: 35, souris: "profondeur",
+    bg: vie(["ch-verte-matin", "ch-verte-jour", "ch-verte-soir", "ch-verte-nuit"], "heure", { grain: 6, vignette: 20 }),
+    fx: { particles: 4 }, fx_color: "#fff4d6", key_sound: "bulle",
+    blocs: { v: { entete: "discret", une: "cadre", rapide: "carnet", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
+    menu: { pos: "fixe", mat: "cozy", icones: "arrondi" }, anim: { parallaxe: "leger", lancement: "feuillette" }, pages: { panneaux: "cozy", titres: "centre", transition: "fondu" } },
   // Les thèmes Nexus OS arrivés depuis la 0.81 servent aussi de modèles : on part de leur ambiance pour faire la sienne
   ...["os-cozy", "os-holo", "os-sakura", "os-pluie", "os-clairiere", "os-prairie", "os-cosmos", "os-retro", "os-jardins", "os-belle", "os-vienne", "os-estampe", "os-nocturne", "os-nostalgie", "os-sanspeur", "os-grandtour", "os-edo", "os-soirs", "os-espaces", "os-orbite", "os-stx-creme", "os-stx-bleu", "os-stx-anthracite"]
     .map((k) => PRESETS.find((p) => p.key === k)).filter(Boolean).map((p) => ({ ...p, key: "mo-" + p.key.slice(3), from: p.key })),
@@ -398,6 +442,22 @@ export const MODELES = [
 const PAGES_OF = { "os-ciel": ["papier", "centre", "fondu"], "os-salon": ["plein", "barre", "fondu"], "os-brume": ["verre", "centre", "iris"], "os-royaume": ["plein", "barre", "voile"], "os-maudites": ["verre", "geant", "iris"],
   "os-seance": ["plein", "geant", "voile"], "os-tokyo": ["verre", "barre", "voile"], "os-foret": ["verre", "centre", "fondu"], "os-labo": ["terminal", "barre", "voile"], "os-ocean": ["verre", "centre", "fondu"] };
 PRESETS.forEach((p) => { const g = PAGES_OF[p.key]; if (g) p.pages = { panneaux: g[0], titres: g[1], transition: g[2] }; });
+// Fond chargé (tableau, pixel art, scène animée, vidéo) : sans surface, le texte devient illisible.
+// Tout bloc et toute page laissés « sans fond » reçoivent du verre par défaut (un choix explicite reste respecté).
+export const bgBusy = (bg) => !!bg && (bg.type === "compose" ? !!(bg.layers?.decor || bg.layers?.decors?.length) : bg.type !== "gradient" && bg.type !== "color");
+// La matière suit la DA du thème : papier pour les habillages de papier, surface pleine pour les habillages solides, verre sinon.
+const FOND_DA = { papier: "papier", washi: "papier", grimoire: "papier", cozy: "papier", artiste: "papier", musee: "plein", borne: "plein", terminal: "plein", holo: "plein" };
+const lisible = (p) => {
+  if (!bgBusy(p.bg)) return p;
+  const f = FOND_DA[p.habillage] || "verre";
+  const hb = p.blocs?.hab;
+  if (hb) KEYS.forEach((k) => { hb[k] = { ...(hb[k] || {}) }; if (!hb[k].fond) hb[k].fond = f; });
+  else if (p.blocs) p.blocs.hab = hab({ fond: f });
+  p.pages = { ...(p.pages || {}) }; if (!p.pages.panneaux) p.pages.panneaux = f === "papier" ? "papier" : f;
+  return p;
+};
+PRESETS.forEach(lisible); MODELES.forEach(lisible);
+for (let i = MODELES.length - 1; i >= 0; i--) { const L = MODELES[i].bg?.layers; if (MODELES[i].prive && !(L && decorOf(L.decor))) MODELES.splice(i, 1); }
 // Les 10 thèmes Nexus OS, intégrés au code : on peut les retoucher (la retouche est enregistrée par-dessus)
 export const isOsKey = (k) => typeof k === "string" && k.startsWith("os-");
 const OS_BY_KEY = Object.fromEntries(PRESETS.map((p) => [p.key, p]));
@@ -424,6 +484,8 @@ export async function loadThemes(admin) {
   } catch (_) {}
 }
 export const saveTheme = async (t) => { const d = (await api.put(`/admin/themes/${t.key}`, t)).data; emit({ docs: [...state.docs.filter((x) => x.key !== t.key), d] }); return d; };
+// une récompense de quête : un thème d'origine (masqué par défaut) apparaît dans la liste, sans toucher au reste de son réglage
+export const debloquerTheme = async (key) => { const d = state.docs.find((x) => x.key === key); if (d && (d.purged || (d.enabled === true && !d.deleted))) return d; /* supprimé définitivement : ne revient pas */ return saveTheme({ ...(d || { key }), enabled: true, deleted: false }); };
 export const deleteTheme = async (key) => { await api.delete(`/admin/themes/${key}`); emit({ docs: state.docs.filter((x) => x.key !== key) }); };
 export const isCustomKey = (k) => typeof k === "string" && k.startsWith("c-");
 export const themeDef = (key, s = state) => {

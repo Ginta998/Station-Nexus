@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
+import { AgeGate, adultOk } from "@/components/Classement";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { openInAtelier } from "@/lib/publish";
 import { useQuery } from "@tanstack/react-query";
 import { IoArrowBack, IoHome, IoPlay, IoPause, IoClose, IoCart, IoCreateOutline, IoTrashOutline, IoMusicalNotes, IoOpenOutline, IoBookOutline, IoLogoYoutube, IoHeart, IoHeartOutline, IoFilmOutline, IoLockClosed, IoDownloadOutline, IoSparklesOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { getCreation, deleteCreation, listCategories, listCreations, posterUrl, bgUrl, videoUrl, startCheckout, getMembershipPlan, assetDownloadUrl, getSettings, hit } from "@/lib/api";
+import useVideoLink from "@/lib/useVideoLink";
+import { getCreation, getCreationFull, updateCreation, deleteCreation, listCategories, listCreations, posterUrl, bgUrl, videoUrl, startCheckout, getMembershipPlan, assetDownloadUrl, getSettings, hit } from "@/lib/api";
 import { markSeen } from "@/lib/shelf";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
@@ -13,12 +15,13 @@ import { resolveVideoEmbed } from "@/lib/video";
 import StationCinema, { canStationPlay } from "@/components/StationCinema";
 import JournalOverlay from "@/components/journal/JournalOverlay";
 // l'éditeur d'œuvre (admin) ne se charge qu'à l'ouverture
-const EditorDialog = lazy(() => import("@/components/EditorDialog"));
+const OeuvreFiche = lazy(() => import("@/components/OeuvreFiche"));
+import { versManuscrit } from "@/lib/versAtelier";
+import { repriseFiche } from "@/lib/repriseFiche";
 import MovixSelector from "@/components/MovixSelector";
 import CommentsSection from "@/components/CommentsSection";
 import { FicheSupport } from "@/components/SupportersWall";
 import LaunchGate from "@/components/LaunchGate";
-import ChapterReader from "@/components/ChapterReader";
 import CosmicBunnyGame from "@/components/CosmicBunnyGame";
 import CinemaPlayer from "@/components/CinemaPlayer";
 import ShareMenu from "@/components/ShareMenu";
@@ -27,11 +30,13 @@ import { confirmCheckout } from "@/components/CheckoutConfirm";
 import CreationJournal from "@/components/journal/CreationJournal";
 import { useExperience, worldAmbientAuto } from "@/lib/experience";
 import { fmtOfCreation } from "@/components/nexus/NexusHome";
-import { famOf } from "@/lib/jaquette";
+import { readFmtOf } from "@/lib/jaquette";
 import NexusWorld from "@/components/nexus/NexusWorld";
 import WorkReader, { LOOK_OF_WORLD } from "@/components/nexus/WorkReader";
 import ChapterQuickEdit, { deleteUnit } from "@/components/nexus/ChapterQuickEdit";
+const ManuscritEmbarque = lazy(() => import("@/components/atelier/ManuscritEmbarque"));
 import TapePlayer from "@/components/journal/TapePlayer";
+import { ouvrir as ouvrirAlbum, majItem as majAlbum } from "@/lib/albumStore";
 import { useWorldDraft, worldThemeOf } from "@/lib/worldThemes";
 import { useThemeState } from "@/lib/themeStore";
 import WorldComments from "@/components/nexus/WorldComments";
@@ -86,14 +91,12 @@ export default function Detail() {
 
   const [readerOpen, setReaderOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
-  const [chaptersOpen, setChaptersOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
   const [cinemaKind, setCinemaKind] = useState(null); // "film" | "trailer" | null
+  const filmSrc = useVideoLink(item, "film", cinemaKind === "film" && !!item?.has_film); // le film : par un lien éphémère
   useEffect(() => { if (item?.id && cinemaKind === "film") { hit("play", { creation_id: item.id, unit_index: -1 }); markSeen(item.id); } }, [cinemaKind]); // eslint-disable-line react-hooks/exhaustive-deps
   const [epPlay, setEpPlay] = useState(null);
   const [jEntry, setJEntry] = useState(""); // une entrée du Making of, ouverte par-dessus (l'admin la modifie d'un seul bouton) // épisode lu dans le lecteur de la station (index)
-  const [readerStart, setReaderStart] = useState(null);
-  const [readerUnit, setReaderUnit] = useState("chapters");
   const [showEpisodes, setShowEpisodes] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [lightbox, setLightbox] = useState(null);
@@ -102,7 +105,23 @@ export default function Detail() {
   // Expérience Nexus : la fiche devient le « monde » de l'œuvre (l'objet en grand, puis des onglets)
   const nexus = useExperience() === "nexus";
   const [editorSec, setEditorSec] = useState("id");
+  // un rechargement : la page de l'œuvre se rouvre où tu étais
+  useEffect(() => { if (!isAdmin || !item?.id) return; if (repriseFiche(location.pathname) === item.id) { setEditorSec(""); setEditorOpen(true); } }, [isAdmin, item?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [workRead, setWorkRead] = useState(null); // Nexus : lecture dans le lecteur d'Alexandrie
+  const [msReecrit, setMsReecrit] = useState(null); // « Réécrire le chapitre » : le Manuscrit s'ouvre par-dessus la lecture, sur ce chapitre
+  // une œuvre reliée au Manuscrit se réécrit dans le Manuscrit ; sinon, l'éditeur de chapitre
+  const reecrire = async (key, i) => {
+    // un feuilleton écrit, encore rangé en épisodes : il passe d'abord dans le Manuscrit (page de l'œuvre › Le contenu)
+    // des épisodes sans lien : on demande une fois « feuilleton écrit ou série vidéo ? », sur place
+    if (key === "episodes") { const { naturePasDite } = await import("@/lib/oeuvreManuscrit"); if (naturePasDite(item)) { setWorkRead(null); setEditorSec("nature"); setEditorOpen(true); return; } }
+    if (key === "chapters") {
+      try { const { bootstrapAvecAttente } = await import("@/lib/atelier"); const { manuscritDe } = await import("@/lib/oeuvreManuscrit");
+        const ms = manuscritDe((await bootstrapAvecAttente())?.items, item.id);
+        if (ms) { const chId = (item.chapters || [])[i]?.id; const node = (ms.fields.manuscrit.plan || []).find((n) => n.type === "chapter" && chId && n.published?.chapter_id === chId); setMsReecrit({ id: ms.id, ch: node?.id || null }); return; }
+      } catch (_) { /* l'éditeur de chapitre prend le relais */ }
+    }
+    setQuickEdit({ key, i });
+  };
   const [quickEdit, setQuickEdit] = useState(null); // Nexus admin : modifier un chapitre sur place ({ key, i } ; i = null : nouveau)
   const [toComments, setToComments] = useState(0);
   const [tape, setTape] = useState(null); // entrée du journal au format cassette
@@ -116,6 +135,7 @@ export default function Detail() {
 
   // l'ambiance de la création ne démarre qu'au bouton ; on la coupe en quittant la fiche
   useEffect(() => () => stopAmbient(), [item?.id]); // eslint-disable-line
+  useEffect(() => { if (item) majAlbum(item); }, [item]); // le lecteur d'album suit la fiche (après un achat, par exemple)
   // Nexus : l'ambiance sonore démarre seule en entrant dans le monde (réglable dans Paramètres)
   useEffect(() => { if (nexus && item?.has_audio && worldAmbientAuto()) { const t = setTimeout(() => playAmbient(item.id), 600); return () => clearTimeout(t); } }, [item?.id, nexus]); // eslint-disable-line
 
@@ -133,12 +153,21 @@ export default function Detail() {
   useEffect(() => {
     if (location.state?.resume && item && item.launch_type === "chapters") {
       // Nexus : on reprend dans le lecteur d'Alexandrie, le monde de l'œuvre derrière
-      if (nexus) { let sp = null; try { sp = JSON.parse(localStorage.getItem("sx_progress_" + item.id) || "null"); } catch (_) {} setWorkRead({ unitKey: "chapters", start: sp?.chapter ?? 0, resume: true }); }
-      else { setReaderStart(null); setChaptersOpen(true); }
+      // format livre partout : on reprend dans le lecteur commun (celui d'Alexandrie)
+      { let sp = null; try { sp = JSON.parse(localStorage.getItem("sx_progress_" + item.id) || "null"); } catch (_) {} setWorkRead({ unitKey: "chapters", start: sp?.chapter ?? 0, resume: true }); }
       nav(location.pathname, { replace: true, state: {} });
     }
     // eslint-disable-next-line
   }, [location.state?.resume, item?.id]);
+
+  // essai depuis la Tour : on ouvre directement la lecture du chapitre demandé (planches)
+  useEffect(() => {
+    if (location.state?.lire != null && item && item.launch_type === "chapters") {
+      setWorkRead({ unitKey: "chapters", start: location.state.lire });
+      nav(location.pathname, { replace: true, state: {} });
+    }
+    // eslint-disable-next-line
+  }, [location.state?.lire, item?.id]);
 
   useEffect(() => {
     if (location.state?.trailer && item) {
@@ -152,6 +181,7 @@ export default function Detail() {
     // eslint-disable-next-line
   }, [location.state?.trailer, item?.id]);
 
+  const [ok18, setOk18] = useState(() => adultOk());
   const recommendations = useMemo(() => {
     const others = allCreations.filter((c) => c.id !== id);
     for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
@@ -162,6 +192,8 @@ export default function Detail() {
     return <div className="h-screen flex items-center justify-center" style={{ color: "var(--text-secondary)" }}>Chargement…</div>;
   }
 
+  // une œuvre 18+ : le visiteur confirme son âge avant d'entrer
+  if (item.rating === "18" && !ok18) return <AgeGate title={item.title} onOk={() => setOk18(true)} onBack={() => nav(-1)} />;
   const hasImg = item.has_poster || (item.poster && item.poster.length > 4);
   const posterSrc = item.poster && item.poster.length > 4 ? item.poster : posterUrl(item.id, item.updated_at);
   const bgSrc = item.has_bg ? bgUrl(item.id, item.updated_at) : (hasImg ? posterSrc : null);
@@ -214,6 +246,18 @@ export default function Detail() {
 
   const access = hasAccess(item);
   const isPaidLocked = item.is_paid && !access;
+  // le mode d'accès : ce qu'on propose à celui qui n'y a pas accès
+  const accMode = item.acces || (item.is_paid ? "les_deux" : "libre");
+  const vend = accMode === "achat" || accMode === "les_deux";
+  const abo = (accMode === "abonnement" || accMode === "les_deux") && !!plan?.enabled;
+  const palierNom = (plan?.tiers || []).find((t) => t.id === item.acces_palier)?.name || "";
+  const unitesNom = { chapters: "chapitres", episodes: "épisodes", album: "titres" }[item.launch_type] || "parties";
+  const accNote = [
+    vend && abo ? `Accès définitif à l'œuvre, ou l'abonnement${palierNom ? ` ${palierNom} ou plus` : ""} pour tout le catalogue.`
+      : vend ? "Accès définitif à l'œuvre, en l'achetant." : `Réservée aux abonnés${palierNom ? ` ${palierNom} et plus` : ""}.`,
+    (item.free_chapters || 0) > 0 && ["chapters", "album"].includes(item.launch_type) ? `Les ${item.free_chapters} premiers ${unitesNom} sont offerts.` : "",
+    item.caches ? `${item.caches} ${unitesNom} de plus s'ouvrent avec l'œuvre.` : "",
+  ].filter(Boolean).join(" ");
 
   const buyThis = async () => {
     if (!user) { toast.info("Connecte-toi pour acheter cette création."); openAuth(); return; }
@@ -225,6 +269,7 @@ export default function Detail() {
   };
   const subscribe = async () => { sfx("select"); nav("/soutien"); };
 
+
   const launch = () => {
     sfx("select");
     // Lecture libre : pas besoin de compte pour le contenu gratuit (le paywall gère le payant).
@@ -234,9 +279,10 @@ export default function Detail() {
       document.querySelector('[data-testid="detail-paywall"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    if (item.launch_type === "chapters") { setReaderUnit("chapters"); setReaderStart(null); setChaptersOpen(true); }
+    if (item.launch_type === "album") { stopAmbient(); ouvrirAlbum(item, hasImg ? posterSrc : null, accNow); }
+    else if (item.launch_type === "chapters") { sfx("select"); setWorkRead({ unitKey: "chapters", start: null }); }
     else if (item.launch_type === "game") setGameOpen(true);
-    else if (item.launch_type === "reader") setReaderOpen(true);
+    else if (item.launch_type === "reader") { if (item.launch_content) { sfx("select"); setWorkRead({ unitKey: null }); } else setReaderOpen(true); }
     else if (item.launch_type === "episodes") setShowEpisodes(true);
     else if (item.launch_type === "film") { stopAmbient(); setCinemaKind("film"); }
     else if (item.launch_type === "link") {
@@ -260,21 +306,21 @@ export default function Detail() {
       document.querySelector('[data-testid="detail-paywall"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    sfx("select"); setReaderUnit("chapters"); setReaderStart(i); setChaptersOpen(true);
+    sfx("select"); setWorkRead({ unitKey: "chapters", start: i });
   };
 
   const openEpisode = (i) => {
     const ep = item.episodes?.[i];
     if (!ep) return;
     try { localStorage.setItem("sx_eplast_" + item.id, String(i)); } catch (_) {}
-    if (ep.content) { sfx("select"); setReaderUnit("episodes"); setReaderStart(i); setChaptersOpen(true); }
+    if (ep.content) { sfx("select"); setWorkRead({ unitKey: "episodes", start: i }); }
     else if (canStationPlay(ep.url)) { sfx("select"); stopAmbient(); setEpPlay(i); }
     else if (ep.url) { sfx("select"); window.open(ep.url, "_blank", "noopener,noreferrer"); }
     else { toast.info("Aucun lien pour cet épisode."); }
   };
 
   const goToComments = () => {
-    setChaptersOpen(false);
+    setWorkRead(null);
     setTimeout(() => {
       const el = document.querySelector('[data-testid="comments-section"]');
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -290,7 +336,8 @@ export default function Detail() {
 
   const btn = { borderColor: "color-mix(in srgb, var(--brand) 30%, var(--border-c))", borderRadius: "var(--radius-base)", color: "var(--on-media)", background: "color-mix(in srgb, var(--bg-primary) 42%, transparent)" };
 
-  const readerFormat = ["livre", "vhs", "vinyle"].includes(item.reader_format) ? item.reader_format : famOf(fmtOfCreation(item, catLabel));
+  // livre par défaut ; cassette ou disque seulement si l'œuvre l'a choisi
+  const readerFormat = readFmtOf(item.reader_format || fmtOfCreation(item, catLabel));
   // Œuvre suivante : la suivante du même rayon, sinon la suivante de la station
   const nextWork = (() => { const list = (allCreations || []).filter((c) => !c.coming_soon && c.id !== item.id).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     return list.find((c) => c.category === item.category && (c.order ?? 0) > (item.order ?? 0)) || list.find((c) => (c.order ?? 0) > (item.order ?? 0)) || list[0] || null; })();
@@ -300,9 +347,11 @@ export default function Detail() {
         locked={(i) => workRead.unitKey === "chapters" && chapterLocked(item, i)} onClose={() => setWorkRead(null)}
         next={nextWork} nextCover={nextWork ? (nextWork.has_poster ? posterUrl(nextWork.id, nextWork.updated_at, 360) : null) : null}
         onNext={(n) => { setWorkRead(null); stopAmbient(); nav(`/oeuvre/${n.id}`); }}
-        onComment={() => { setWorkRead(null); setToComments((n) => n + 1); }}
-        onEditUnit={isAdmin ? (i) => setQuickEdit({ key: workRead.unitKey || "chapters", i }) : undefined} noPdf={!isAdmin} />}
+        onComment={() => { if (!nexus) { goToComments(); return; } setWorkRead(null); setToComments((n) => n + 1); }}
+        onEditUnit={isAdmin ? (i) => reecrire(workRead.unitKey || "chapters", i) : undefined} noPdf={!isAdmin}
+        onFix={isAdmin && (workRead.unitKey || "chapters") === "chapters" ? async (edits) => { try { const { corrigerDansLeLivre } = await import("@/lib/refleterManuscrit"); const r = await corrigerDansLeLivre(item.id, "chapters", edits, { getCreationFull, updateCreation }); if (r.faits) toast.success(`${r.faits} correction${r.faits > 1 ? "s" : ""} enregistrée${r.faits > 1 ? "s" : ""}${r.suit ? ", et le Manuscrit suit" : ""}`); if (r.prevenu) toast.info("Une partie de la correction n'a pas trouvé sa scène : le Manuscrit te la propose à la reprise, rien n'est écrasé."); if (r.miss) toast.warning(`${r.miss} passage${r.miss > 1 ? "s" : ""} non retrouvé${r.miss > 1 ? "s" : ""} : « Réécrire le chapitre » pour ${r.miss > 1 ? "ceux-là" : "celui-là"}.`); refetch(); return r.faits > 0 || !r.miss; } catch (_) { toast.error("La correction n'a pas pu être enregistrée"); return false; } } : undefined} />}
       {tape && <TapePlayer entry={tape} onClose={() => setTape(null)} />}
+      {msReecrit && <Suspense fallback={null}><ManuscritEmbarque msId={msReecrit.id} ch={msReecrit.ch} onClose={() => { setMsReecrit(null); refetch(); }} /></Suspense>}
       {quickEdit && <ChapterQuickEdit creationId={item.id} unitKey={quickEdit.key} index={quickEdit.i} onClose={() => setQuickEdit(null)} onSaved={() => refetch()} />}
       {gateOpen && <LaunchGate onClose={() => setGateOpen(false)} />}
 
@@ -318,13 +367,13 @@ export default function Detail() {
         </div>
       )}
 
-      {chaptersOpen && <ChapterReader key={readerUnit} item={item} unitKey={readerUnit} startChapter={readerStart} onClose={() => setChaptersOpen(false)} onComment={goToComments} />}
 
       {cinemaKind && (() => {
         // le beau lecteur (YouTube caché derrière nos contrôles) dès que la source s'y prête ; sinon l'ancien lecteur (Vimeo, Dailymotion…)
         const link = ((cinemaKind === "film" ? item.film_url : item.trailer_url) || "").trim();
         const up = cinemaKind === "film" ? item.has_film : item.has_trailer;
-        const src = link || (up ? videoUrl(item.id, cinemaKind, item.updated_at) : "");
+        const src = link || (up ? (cinemaKind === "film" ? filmSrc : videoUrl(item.id, cinemaKind, item.updated_at)) : "");
+        if (!link && up && cinemaKind === "film" && !filmSrc) return null; // le lien éphémère arrive
         if (canStationPlay(src) || (!link && up)) return <StationCinema queue={[{ url: src, title: cinemaKind === "trailer" ? `${item.title} · bande-annonce` : item.title }]} vertical={item.video_ratio === "9:16" ? true : undefined} onClose={() => setCinemaKind(null)} />;
         return <CinemaPlayer item={item} kind={cinemaKind} onClose={() => setCinemaKind(null)} />;
       })()}
@@ -341,6 +390,7 @@ export default function Detail() {
 
       {gameOpen && <CosmicBunnyGame item={item} onClose={() => setGameOpen(false)} />}
 
+
       {lightbox && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.92)" }} onClick={() => setLightbox(null)} data-testid="lightbox">
           <button className="absolute top-4 right-4" style={{ color: "#fff" }} onClick={() => setLightbox(null)}><IoClose size={28} /></button>
@@ -348,7 +398,7 @@ export default function Detail() {
         </div>
       )}
 
-      {editorOpen && <Suspense fallback={null}><EditorDialog open={editorOpen} onClose={() => { setEditorOpen(false); setPvw(null); }} initial={item} categories={cats} onSaved={refetch} cover={hasImg ? posterSrc : null} onPeek={nexus ? setPvw : undefined} section={editorSec} /></Suspense>}
+      {editorOpen && item && <Suspense fallback={null}><OeuvreFiche key={item.id} initial={item} categories={cats} sec={editorSec || undefined} onClose={() => { setEditorOpen(false); setPvw(null); }} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
   </>);
 
   // Expérience Nexus : l'œuvre devient un monde en plein écran, avec ses écrans imbriqués
@@ -370,15 +420,15 @@ export default function Detail() {
           cover={viewCover} bg={viewBg}
           box={{ id: item.id, title: view.title, sub: view.tagline || "", format: fmtOfCreation(view, catLabel), emblem: view.kanji || "核", cote: "SN", roomLabel: catLabel || "Station", house: "STATION NEXUS" }}
           making={making} trailer={trailerSource} onTrailer={() => { stopAmbient(); setCinemaKind("trailer"); }}
-          launchLabel={item.launch_label && item.launch_label !== "Lancer" ? item.launch_label : "Lancer"} onLaunch={() => (item.launch_type === "reader" && item.launch_content ? (sfx("select"), setWorkRead({ unitKey: null })) : launch())}
+          launchLabel={item.launch_label && item.launch_label !== "Lancer" ? item.launch_label : item.launch_type === "album" ? "Écouter" : "Lancer"} onLaunch={() => (item.launch_type === "reader" && item.launch_content ? (sfx("select"), setWorkRead({ unitKey: null })) : launch())}
           current={current} progress={progress}
           locked={isPaidLocked} unitLocked={(i) => item.launch_type === "chapters" && chapterLocked(item, i)}
           onChapter={(i, o) => { sfx("select"); setWorkRead({ unitKey: "chapters", start: i, resume: !!o?.resume }); }}
           onEpisode={(i, o) => { const ep = item.episodes?.[i]; try { localStorage.setItem("sx_eplast_" + item.id, String(i)); } catch (_) {} if (ep?.content) { sfx("select"); setWorkRead({ unitKey: "episodes", start: i, resume: !!o?.resume }); } else openEpisode(i); }}
           onEntry={(e) => { sfx("select"); setJEntry(e.id); }}
-          unlock={{ price: `${Number(item.price_eur || 0).toFixed(2)} €`, buying, onBuy: buyThis, onSubscribe: plan?.enabled ? subscribe : null,
+          unlock={{ price: vend ? `${Number(item.price_eur || 0).toFixed(2)} €` : "abonnés", buying, onBuy: vend ? buyThis : null, onSubscribe: abo ? subscribe : null, desc: accNote,
             subLabel: plan?.enabled ? `S'abonner · dès ${Math.min(...((plan.tiers && plan.tiers.length ? plan.tiers.map((t) => t.price_eur) : [plan.price_eur || 5])))} €/mois` : "",
-            note: item.launch_type === "chapters" && (item.free_chapters || 0) > 0 ? `Les ${item.free_chapters} premiers chapitres sont libres. Pour la suite : accès définitif à l'œuvre, ou l'abonnement pour tout le catalogue.` : null }}
+            note: accNote }}
           comments={<WorldComments creationId={item.id} ws={wsNow} units={item.launch_type === "chapters" ? (item.chapters || []) : (item.episodes || [])} term={item.launch_type === "chapters" ? "Chapitre" : "Épisode"} />}
           neighbors={recommendations.map((c) => ({ ...c, catLabel: catOf(c), fmt: fmtOfCreation(c, catOf(c)) }))}
           coverOf={(c) => (c.poster && c.poster.length > 4 ? c.poster : c.has_poster ? posterUrl(c.id, c.updated_at, 360) : null)}
@@ -387,9 +437,9 @@ export default function Detail() {
           fav={isFavorite(item.id)} onFav={() => { sfx("nav"); toggleFavorite(item.id); }}
           onAmbient={item.has_audio ? () => { sfx("nav"); playAmbient(item.id); } : null} ambientOn={thisPlaying}
           onAmbientSetup={() => { setEditorSec("sound"); setEditorOpen(true); }}
-          isAdmin={isAdmin} onEdit={() => { sfx("select"); setEditorSec("id"); setEditorOpen(true); }}
+          isAdmin={isAdmin} onEdit={() => { sfx("select"); setEditorSec(""); setEditorOpen(true); }}
           onExit={(n = 1) => { stopAmbient(); if (window.history.length > n) nav(-n); else nav("/"); }} onHome={() => { stopAmbient(); nav("/"); }} sfx={sfx} toComments={toComments}
-          onEditUnit={isAdmin ? (i) => setQuickEdit({ key: item.launch_type === "episodes" ? "episodes" : "chapters", i }) : undefined}
+          onEditUnit={isAdmin ? (i) => reecrire(item.launch_type === "episodes" ? "episodes" : "chapters", i) : undefined}
           onDeleteUnit={isAdmin ? async (i) => { try { await deleteUnit(item.id, item.launch_type === "episodes" ? "episodes" : "chapters", i); toast.success("Supprimé"); refetch(); } catch (_) { toast.error("Suppression impossible"); } } : undefined} />
         {overlays}
       </>
@@ -419,7 +469,7 @@ export default function Detail() {
             <ShareMenu item={item} cardRef={cardRef} testid="detail-share-icon" />
             {isAdmin && (
               <>
-                <button data-testid="detail-edit" onClick={() => setEditorOpen(true)} className="p-2.5 border" style={btn}><IoCreateOutline size={18} /></button>
+                <button data-testid="detail-edit" onClick={() => { setEditorSec(""); setEditorOpen(true); }} className="p-2.5 border" style={btn}><IoCreateOutline size={18} /></button>
                 <button data-testid="detail-atelier" onClick={() => openInAtelier(nav, item.id)} className="p-2.5 border" style={btn} title="Ouvrir son œuvre dans l'atelier" aria-label="Ouvrir dans l'atelier"><span style={{ display: "inline-block", width: 18, lineHeight: "18px", fontSize: 15 }}>工</span></button>
                 <button data-testid="detail-delete" onClick={doDelete} className="p-2.5 border" style={{ ...btn, color: "var(--brand)" }}><IoTrashOutline size={18} /></button>
               </>
@@ -434,7 +484,7 @@ export default function Detail() {
             style={{ borderColor: "var(--card-bd, color-mix(in srgb, var(--brand) 40%, var(--border-c)))", borderRadius: "var(--card-r, calc(var(--radius-base)*1.3))", boxShadow: "0 30px 80px rgba(0,0,0,0.6), var(--card-sh, 0 0 60px -14px color-mix(in srgb, var(--brand) 55%, transparent))" }} data-testid="detail-poster">
             <span className="poster-scan" aria-hidden="true" />
             {hasImg ? (
-              <img src={posterSrc} alt={item.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src={posterSrc} alt={item.title} className={"absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" + (item.rating === "18" && item.rating_blur ? " rate-blur-img" : "")} />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ background: "linear-gradient(160deg, var(--bg-secondary), var(--bg-primary))" }}>
                 <span className="font-display text-8xl" style={{ color: "var(--brand)" }}>{item.kanji || item.title[0]}</span>
@@ -448,7 +498,7 @@ export default function Detail() {
             <span style={{ position: "absolute", bottom: 10, right: 10, width: 18, height: 18, borderBottom: "1.5px solid var(--brand)", borderRight: "1.5px solid var(--brand)", opacity: 0.85, zIndex: 2, pointerEvents: "none" }} />
             <div className="absolute inset-x-0 bottom-0 p-4" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.92), transparent)", zIndex: 1 }}>
               <p className="font-display text-2xl" style={{ color: "#fff" }}>{item.title}</p>
-              <p className="text-[10px] tracking-[0.2em]" style={{ color: "rgba(255,255,255,0.72)", fontFamily: "var(--font-mono, monospace)" }}>// STATION NEXUS · 天</p>
+              <p className="text-[10px] tracking-[0.2em]" style={{ color: "rgba(255,255,255,0.72)", fontFamily: "var(--font-mono, monospace)" }}>// STATION NEXUS</p>
             </div>
           </div>
           )}
@@ -536,14 +586,14 @@ export default function Detail() {
                 <p className="font-display text-2xl mb-1" style={{ color: "#fff" }}>
                   Débloque « {item.title} »{item.launch_type === "chapters" && (item.free_chapters || 0) > 0 ? ` · ${item.free_chapters} chapitre(s) gratuit(s)` : ""}
                 </p>
-                <p className="text-sm mb-4" style={{ color: "rgba(255,255,255,0.7)" }}>Accès définitif à cette création, ou soutiens le créateur avec l'abonnement (accès à tout le catalogue).</p>
+                <p className="text-sm mb-4" style={{ color: "rgba(255,255,255,0.7)" }} data-testid="detail-paywall-note">{accNote}</p>
                 <div className="flex flex-wrap items-center gap-3">
-                  <button data-testid="detail-buy-unit" disabled={buying} onClick={buyThis}
+                  {vend && <button data-testid="detail-buy-unit" disabled={buying} onClick={buyThis}
                     className="flex items-center gap-2 px-6 py-3 font-semibold transition-transform hover:scale-105 disabled:opacity-60"
                     style={{ background: "var(--brand)", color: "var(--bg-primary)", borderRadius: "var(--radius-base)" }}>
                     <IoCart size={18} /> Acheter · {Number(item.price_eur || 0).toFixed(2)}€
-                  </button>
-                  {plan?.enabled && (
+                  </button>}
+                  {abo && (
                     <button data-testid="detail-subscribe" disabled={buying} onClick={subscribe}
                       className="flex items-center gap-2 px-6 py-3 font-medium border transition-transform hover:scale-105 disabled:opacity-60"
                       style={{ ...btn }}>

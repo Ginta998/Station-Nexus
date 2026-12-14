@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  IoPlanetOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
+  IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
-  IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline,
+  IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
+  IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline, IoLayersOutline,
 } from "react-icons/io5";
 import { NxIcon, PackIcon, packNames } from "@/lib/icons";
 import { LibIcon } from "@/lib/iconlib";
@@ -16,57 +17,93 @@ import "@/components/atelier/groups.css";
 // Chaque page garde son adresse (go({ name: "stats" }) marche toujours). Le menu, lui, est une liste d'« espaces » :
 // un espace = une ou plusieurs pages ; à plusieurs, des onglets en haut passent de l'une à l'autre.
 // On peut séparer une page, la masquer, créer un espace, y ranger d'autres pages, renommer, réordonner.
-// "@focus" et "@bunny" ne sont pas des pages : ils ouvrent le mode Focus et Bunny.
+// "@focus", "@bunny" et "@shop" ne sont pas des pages : ils ouvrent le mode Focus, Bunny et le Nexus Shop.
 export const PAGES = {
   home: { label: "Pont", sub: "POSTE DE COMMANDEMENT", ic: "at-pont", Icon: IoPlanetOutline, kj: "艦" },
-  universes: { label: "Nexus Drive", tab: "Mondes et fichiers", sub: "MONDES, ŒUVRES & FICHIERS", ic: "at-drive", Icon: IoGridOutline, kj: "界" },
-  inbox: { label: "Inbox", sub: "IDÉES EN VRAC", ic: "at-inbox", Icon: IoFileTrayOutline, kj: "箱" },
-  templates: { label: "Templates", sub: "BIBLIOTHÈQUE", ic: "at-templates", Icon: IoLibraryOutline, kj: "型" },
-  tasks: { label: "Cockpit", sub: "MES TÂCHES", ic: "at-cockpit", Icon: IoCheckboxOutline, kj: "務" },
-  vision: { label: "Vision", sub: "CAP · PISTES · CONSEILS", ic: "at-vision", Icon: IoTelescopeOutline, kj: "志" },
-  bureau: { label: "Bureau", tab: "Outils", sub: "MES OUTILS À BORD", ic: "at-bureau", Icon: IoAppsOutline, kj: "机" },
-  "@focus": { label: "Focus", sub: "ESPACE IMMERSIF", ic: "at-focus", Icon: IoMoonOutline, kj: "禅" },
-  "@bunny": { label: "Bunny", sub: "MON COPILOTE", Icon: IoSparklesOutline, kj: "兎" },
-  cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] },
-  radio: { label: "Radio", sub: "MA RADIO NEXUS", ic: "at-radio", Icon: IoRadioOutline, kj: "音" },
-  salon: { label: "YouTube", tab: "YouTube et liens", sub: "VIDÉOS, PLAYLISTS, SITES", ic: "at-salon", Icon: IoLogoYoutube, kj: "画" },
-  arcade: { label: "Arcade", sub: "MA LUDOTHÈQUE", ic: "at-arcade", Icon: IoGameControllerOutline, kj: "遊" },
-  alexandrie: { label: "Alexandrie", sub: "MA BIBLIOTHÈQUE", ic: "at-alexandrie", Icon: IoBookOutline, kj: "書", subs: ROOMS.map((r) => [r.key, r.label]) },
+  creations: { label: "Créations", sub: "CRÉER · PUBLIER · FORGER", ic: "creer", Icon: IoShapesOutline, kj: "作" },
+  universes: { label: "Nexus Drive", tab: "Mondes et fichiers", sub: "MONDES, ŒUVRES & FICHIERS", ic: "at-drive", Icon: IoGridOutline, kj: "界" , module: "drive" },
+  inbox: { label: "Inbox", sub: "IDÉES EN VRAC", ic: "at-inbox", Icon: IoFileTrayOutline, kj: "箱" , module: "inbox" },
+  templates: { label: "Templates", sub: "BIBLIOTHÈQUE", ic: "at-templates", Icon: IoLibraryOutline, kj: "型" , module: "tpl" },
+  tasks: { label: "Cockpit", sub: "MES TÂCHES", ic: "at-cockpit", Icon: IoCheckboxOutline, kj: "務" , module: "cock" },
+  vision: { label: "Vision", sub: "CAP · PISTES · CONSEILS", ic: "c-lampe", Icon: IoTelescopeOutline, kj: "志" , module: "vis" },
+  bureau: { label: "Bureau", tab: "Outils", sub: "MES OUTILS À BORD", ic: "at-bureau", Icon: IoAppsOutline, kj: "机" , module: "focus" },
+  "@focus": { label: "Focus", sub: "ESPACE IMMERSIF", ic: "at-focus", Icon: IoMoonOutline, kj: "禅" , module: "focus" },
+  "@shop": { label: "Nexus Shop", sub: "ARTEFACTS · THÈMES", ic: "at-shop", Icon: IoStorefrontOutline, kj: "店" },
+  "@bunny": { label: "Rei", sub: "INGÉNIEURE DE BORD", Icon: IoSparklesOutline },
+  cinema: { label: "Cinéma", sub: "FILMS ET SÉRIES", ic: "at-cinema", Icon: IoVideocamOutline, kj: "映", subs: [["films", "Films"], ["series", "Séries"], ["liste", "À voir"], ["notes", "Mes notes"]] , module: "cine" },
+  radio: { label: "Radio", sub: "MA RADIO NEXUS", ic: "at-radio", Icon: IoRadioOutline, kj: "音" , module: "radio" },
+  salon: { label: "YouTube", tab: "YouTube", sub: "VIDÉOS, PLAYLISTS, SITES", ic: "at-salon", Icon: IoLogoYoutube, kj: "画" , module: "yt" },
+  arcade: { label: "Arcade", sub: "MA LUDOTHÈQUE", ic: "at-arcade", Icon: IoGameControllerOutline, kj: "遊" , module: "emu" },
+  alexandrie: { label: "Alexandrie", sub: "MA BIBLIOTHÈQUE", ic: "at-alexandrie", Icon: IoBookOutline, kj: "書", subs: ROOMS.map((r) => [r.key, r.label]) , module: "alex" },
+  manuscrit: { label: "Manuscrit", sub: "ROMAN · FEUILLETON · SCÉNARIO", ic: "at-manuscrit", Icon: IoCreateOutline, kj: "稿" },
+  carnet: { label: "Carnets", sub: "DESSINER · ÉCRIRE · PUBLIER", ic: "c-dessiner", Icon: IoBrushOutline, kj: "帳", module: "carnet" },
+  comptes: { label: "Comptes", sub: "URSSAF · ÉCHÉANCES · ENCAISSEMENTS", ic: "menu", Icon: IoWalletOutline, kj: "算", module: "comptes" },
+  simulateur: { label: "Simulateur", sub: "BOUGE UN CURSEUR", ic: "c-selection", Icon: IoCalculatorOutline, kj: "試", module: "simu" },
+  commandes: { label: "Commandes", sub: "OFFRES · DEMANDES · SUIVI", ic: "at-carnet", Icon: IoReceiptOutline, kj: "注", module: "commandes" },
+  stand: { label: "Stand", sub: "TA CAISSE DE SALON", ic: "soutien", Icon: IoCashOutline, kj: "屋", module: "stand" },
+  sorties: { label: "Sorties", sub: "PLANNING · AVANT-PREMIÈRES", ic: "planning", Icon: IoCalendarOutline, kj: "幕", module: "sorties" },
+  presse: { label: "Dossier de presse", tab: "Presse", sub: "TROIS PAGES A4", ic: "c-lire", Icon: IoNewspaperOutline, kj: "報", module: "presse" },
+  kit: { label: "Kit de promotion", tab: "Kit", sub: "VISUELS POUR LES RÉSEAUX", ic: "journal", Icon: IoMegaphoneOutline, kj: "宣", module: "kit" },
+  candidatures: { label: "Candidatures", sub: "RÉSIDENCES · PRIX · FESTIVALS", ic: "at-newsletter", Icon: IoMailOpenOutline, kj: "応", module: "candid" },
+  podcasts: { label: "Podcasts", sub: "À L'ANTENNE", ic: "volume", Icon: IoMicOutline, kj: "声", module: "podcast" },
+  storyboard: { label: "Storyboard", sub: "CALQUES · CASES · PLANS", ic: "c-calques", Icon: IoLayersOutline, kj: "層", module: "calques" },
+  galerie: { label: "Galerie", sub: "L'ŒUVRE, COMME UN OBJET", ic: "c-inserer", Icon: IoImagesOutline, kj: "廊", module: "galerie" },
+  avantapres: { label: "Avant / après", tab: "Avant / après", sub: "LE CHEMIN DE L'ŒUVRE", ic: "c-retablir", Icon: IoGitCompareOutline, kj: "比", module: "avap" },
+  gribouille: { label: "Gribouille du jour", tab: "Gribouille", sub: "UN PETIT DÉFI PAR JOUR", ic: "c-couleur", Icon: IoColorPaletteOutline, kj: "描", module: "grib" },
+  ensemble: { label: "Détente à plusieurs", tab: "À plusieurs", sub: "LA SALLE PARTAGÉE", ic: "membres", Icon: IoPeopleOutline, kj: "共", module: "ensemble" },
   journal: { label: "Journal de bord", tab: "Journal", sub: "MES COULISSES PUBLIQUES", ic: "at-journal", Icon: IoJournalOutline, kj: "誌" },
   publish: { label: "Publication", sub: "ATELIER → STATION", ic: "at-publication", Icon: IoCloudUploadOutline, kj: "発" },
-  stats: { label: "Tes chiffres", tab: "Chiffres", sub: "CE QUI MARCHE", ic: "at-stats", Icon: IoStatsChartOutline, kj: "数" },
-  newsletter: { label: "Newsletter", sub: "LETTRE AUX ABONNÉS", ic: "at-newsletter", Icon: IoMailOutline, kj: "便" },
-  network: { label: "Réseau narratif", tab: "Réseau", sub: "QUI EST RELIÉ À QUOI", ic: "at-reseau", Icon: IoGitNetworkOutline, kj: "網" },
+  stats: { label: "Tes chiffres", tab: "Chiffres", sub: "CE QUI MARCHE", ic: "at-stats", Icon: IoStatsChartOutline, kj: "数" , module: "stats" },
+  newsletter: { label: "Newsletter", sub: "LETTRE AUX ABONNÉS", ic: "partager", Icon: IoMailOutline, kj: "便" , module: "news" },
+  network: { label: "Réseau narratif", tab: "Réseau", sub: "QUI EST RELIÉ À QUOI", ic: "at-reseau", Icon: IoGitNetworkOutline, kj: "網" , module: "net" },
   settings: { label: "Réglages", sub: "COMPTE · THÈME", ic: "at-reglages", Icon: IoSettingsOutline, kj: "設" },
   devlog: { label: "Dev", sub: "BACKLOG · PATCH NOTES", ic: "at-dev", Icon: IoCodeSlashOutline, kj: "開" },
+  securite: { label: "Sécurité", sub: "SAYURI · LA SENTINELLE", ic: "voir", Icon: IoShieldCheckmarkOutline, kj: "" },
 };
 export const PAGE_KEYS = Object.keys(PAGES);
 export const pageLabel = (k) => PAGES[k]?.label || k;
 export const tabLabel = (k) => PAGES[k]?.tab || PAGES[k]?.label || k;
 
-export const DEFAULT_MENU = { v: 1, hidden: [], icons: {}, entries: [
+// Chaque Artefact est un module indépendant, avec sa propre place : installer Alexandrie n'apporte qu'Alexandrie.
+// Le Salon (plusieurs modules dans un même espace, un onglet chacun) n'est qu'une façon de les ranger : Bunny le propose.
+export const SALON_PAGES = ["cinema", "radio", "salon", "arcade", "alexandrie", "ensemble"];
+export const DEFAULT_MENU = { v: 2, hidden: [], icons: {}, entries: [
   { id: "home", pages: ["home"] },
+  { id: "creations", pages: ["creations"] },
   { id: "drive", label: "Nexus Drive", sub: "MONDES · INBOX · TEMPLATES", pages: ["universes", "inbox", "templates"] },
   { id: "tasks", pages: ["tasks"] },
   { id: "vision", pages: ["vision"] },
   { id: "bureau", label: "Bureau", sub: "OUTILS · FOCUS", pages: ["bureau", "@focus"] },
+  { id: "comptes", label: "Comptes", sub: "COMPTES · SIMULATEUR · CANDIDATURES", pages: ["comptes", "simulateur", "candidatures"] },
+  { id: "boutique", label: "Boutique", sub: "COMMANDES · STAND · SORTIES", pages: ["commandes", "stand", "sorties"] },
+  { id: "promo", label: "Faire connaître", sub: "PRESSE · KIT · PODCASTS", pages: ["presse", "kit", "podcasts"] },
+  { id: "images", label: "Images", sub: "GALERIE · AVANT / APRÈS · GRIBOUILLE", pages: ["galerie", "avantapres", "gribouille"] },
   { id: "bunny", pages: ["@bunny"] },
-  { id: "salon", label: "Salon", sub: "CINÉMA · RADIO · JEUX · LIVRES", icon: "cinema", pages: ["cinema", "radio", "salon", "arcade", "alexandrie"] },
+  ...SALON_PAGES.map((p) => ({ id: "p-" + p, pages: [p] })),
   { id: "journal", pages: ["journal"] },
+  { id: "carnet", label: "Carnets", pages: ["carnet", "storyboard"] },
   { id: "diffusion", label: "Diffusion", sub: "PUBLIER · CHIFFRES · LETTRE", pages: ["publish", "stats", "newsletter", "network"] },
-  { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · DEV", pages: ["settings", "devlog"], foot: true },
+  { id: "shop", pages: ["@shop"] },
+  { id: "settings", label: "Réglages", sub: "COMPTE · THÈME · SÉCURITÉ", pages: ["settings", "securite"], foot: true },
 ] };
 
 // Un menu toujours complet : chaque page apparaît une seule fois (dans un espace ou parmi les masquées) ;
 // une page nouvelle, inconnue du menu enregistré, prend sa propre place.
-export function normMenu(m) {
-  if (!m || !Array.isArray(m.entries)) return DEFAULT_MENU;
+// Une page venue du Nexus Shop (module) n'existe que si le module est installé.
+export const pageOn = (p, mods) => !!PAGES[p] && (!PAGES[p].module || (mods || []).includes(PAGES[p].module));
+export function normMenu(m, mods) {
+  if (!m || !Array.isArray(m.entries)) m = DEFAULT_MENU;
+  // ancien menu : le Salon d'origine regroupait d'office tous ces modules ; on le défait une fois (un Salon choisi ensuite reste)
+  if ((m.v || 1) < 2) m = { ...m, entries: m.entries.flatMap((e) => (e.id === "salon" && !e.grouped ? e.pages.map((p) => ({ id: "p-" + p, pages: [p] })) : [e])) };
+  const ok = (p) => pageOn(p, mods);
   const seen = new Set();
-  const entries = m.entries.map((e) => ({ ...e, pages: (e.pages || []).filter((p) => PAGES[p] && !seen.has(p) && seen.add(p)) })).filter((e) => e.pages.length);
-  const hidden = (m.hidden || []).filter((p) => PAGES[p] && !seen.has(p) && seen.add(p));
-  PAGE_KEYS.forEach((p) => { if (!seen.has(p)) entries.push({ id: "p-" + p, pages: [p] }); });
+  const entries = m.entries.map((e) => ({ ...e, pages: (e.pages || []).filter((p) => ok(p) && !seen.has(p) && seen.add(p)) })).filter((e) => e.pages.length);
+  const hidden = (m.hidden || []).filter((p) => ok(p) && !seen.has(p) && seen.add(p));
+  // les Créations, nouvelles venues, se rangent juste après le Pont (le cœur de l'Atelier)
+  if (!seen.has("creations")) { seen.add("creations"); const at = entries.findIndex((e) => e.pages.includes("home")); entries.splice(at + 1, 0, { id: "creations", pages: ["creations"] }); }
+  PAGE_KEYS.forEach((p) => { if (ok(p) && !seen.has(p)) entries.push({ id: "p-" + p, pages: [p] }); });
   const icons = Object.fromEntries(Object.entries(m.icons || {}).filter(([p, r]) => PAGES[p] && r));
-  return { v: 1, entries, hidden, icons };
+  return { v: 2, entries, hidden, icons };
 }
 
 // Où vit le menu : la config de l'Atelier (suit le compte) ; une copie sur l'appareil en attendant le serveur
@@ -76,9 +113,10 @@ const readLocal = () => { try { return JSON.parse(localStorage.getItem(LS) || "n
 export function useAtelierMenu(at) {
   const [, tick] = useState(0);
   useEffect(() => { const f = () => tick((n) => n + 1); subs.add(f); return () => subs.delete(f); }, []);
-  const menu = normMenu(at?.config?.menu || readLocal());
+  const mods = at?.config?.modules || [];
+  const menu = normMenu(at?.config?.menu || readLocal(), mods);
   const save = async (m) => {
-    const n = m ? normMenu(m) : null;
+    const n = m ? normMenu(m, mods) : null;
     try { if (n) localStorage.setItem(LS, JSON.stringify(n)); else localStorage.removeItem(LS); } catch (_) {}
     subs.forEach((f) => f());
     try { await at.saveConfig({ menu: n || DEFAULT_MENU }); } catch (_) { /* le serveur ne connaît pas encore ce réglage : la copie locale suffit */ }
@@ -87,7 +125,7 @@ export function useAtelierMenu(at) {
 }
 
 // La page affichée, ramenée à sa page du menu (une œuvre ou un univers ouverts sont dans le Nexus Drive)
-export const pageOf = (name) => (name === "universe" || name === "oeuvre" ? "universes" : name);
+export const pageOf = (name) => (name === "universe" ? "universes" : name === "oeuvre" || name === "nouvelle" || name === "rapatriement" || name === "controle" ? "creations" : name);
 export const entryOf = (menu, name) => menu.entries.find((e) => e.pages.includes(pageOf(name)));
 export const entryLabel = (e) => e.label || (e.pages.length === 1 ? pageLabel(e.pages[0]) : pageLabel(e.pages[0]));
 export const entrySub = (e) => e.sub || (e.pages.length === 1 ? PAGES[e.pages[0]]?.sub : e.pages.map(tabLabel).join(" · ").toUpperCase());
@@ -108,6 +146,10 @@ export function EntryIcon({ e, menu, pack, size = 18 }) { return <RefIcon r={ico
 // ===== Modifier le menu =====
 const uid = () => "e" + Math.random().toString(36).slice(2, 8);
 export const menuOps = {
+  // le Salon : les modules de détente installés, rangés ensemble (un onglet chacun), à la place du premier
+  salon: (m, pages) => { const i = m.entries.findIndex((e) => e.pages.some((p) => pages.includes(p))); if (i < 0) return m;
+    const entries = []; m.entries.forEach((e, k) => { if (k === i) entries.push({ id: "salon", label: "Salon", grouped: true, icon: pages[0], pages }); const left = e.pages.filter((p) => !pages.includes(p)); if (left.length) entries.push({ ...e, pages: left }); });
+    return { ...m, hidden: m.hidden.filter((p) => !pages.includes(p)), entries }; },
   // sortir une page de son espace : elle devient une entrée à part, juste après
   separate: (m, p) => { const i = m.entries.findIndex((e) => e.pages.includes(p)); if (i < 0) return { ...m, hidden: m.hidden.filter((x) => x !== p), entries: [...m.entries, { id: uid(), pages: [p] }] };
     const e = m.entries[i]; if (e.pages.length === 1) return m;
@@ -135,6 +177,7 @@ export function pageMenu({ at, menu, save, p, openEditor }) {
     const e = menu.entries.find((x) => x.pages.includes(p));
     const others = menu.entries.filter((x) => x !== e && !x.pages.some((q) => q.startsWith("@") && x.pages.length === 1));
     return { title: pageLabel(p), entries: [
+      ...(p.startsWith("@") || p === "home" ? [] : [{ label: "Ouvrir sur le côté", onClick: () => window.dispatchEvent(new CustomEvent("nx-cote", { detail: p })) }, "-"]),
       { label: "Ajouter aux raccourcis", icon: <IoBookmarkOutline size={14} />, onClick: () => addShortcut(at, pageShortcut(p)) },
       ...(PAGES[p]?.subs || []).map(([k, l]) => ({ label: `   Raccourci : ${pageLabel(p)} › ${l}`, onClick: () => addShortcut(at, pageShortcut(p, k, `${pageLabel(p)} › ${l}`)) })),
       "-",
@@ -157,7 +200,7 @@ export function GroupTabs({ view, go, onFocus, onBunny, badges = {}, menu, menuF
   return (
     <nav className="at-gtabs" role="tablist" data-testid={`atelier-group-${e.id}`}>
       {e.pages.map((k) => (
-        <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? "on" : ""} onClick={() => (k === "@focus" ? onFocus() : k === "@bunny" ? onBunny() : go({ name: k }))} {...(menuFor ? pressMenu(menuFor(k)) : {})} data-testid={`atelier-gtab-${k.replace("@", "")}`}>
+        <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? "on" : ""} onClick={() => (k === "@focus" ? onFocus() : k === "@bunny" ? onBunny() : k === "@shop" ? window.dispatchEvent(new CustomEvent("at-station-go", { detail: { url: "/shop" } })) : go({ name: k }))} {...(menuFor ? pressMenu(menuFor(k)) : {})} data-testid={`atelier-gtab-${k.replace("@", "")}`}>
           <RefIcon r={pageIconRef(menu, k)} pack={pack} size={15} fallback={k} />{tabLabel(k)}{badges[k] ? <i>{badges[k]}</i> : null}
         </button>))}
     </nav>

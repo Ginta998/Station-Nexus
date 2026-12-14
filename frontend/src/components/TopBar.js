@@ -3,17 +3,19 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { NxIcon } from "@/lib/icons";
 import { useQuery } from "@tanstack/react-query";
-import { IoPersonCircle, IoExpand, IoContract } from "react-icons/io5";
+import { IoPersonCircle, IoExpand, IoContract, IoNotificationsOutline, IoSettingsOutline } from "react-icons/io5";
+import { useNotifs, ouvrirNotifs } from "@/components/NotifsCreateur";
 import { useApp } from "@/context/AppContext";
 import { TextSizeButton } from "@/components/TextSizeButton";
 import { listAnnouncements } from "@/lib/api";
-import StationMenu, { SoundBtn } from "@/components/StationMenu";
+import StationMenu, { SoundBtn, ThemeBtn } from "@/components/StationMenu";
 import { LiveBunny, StationWord } from "@/components/StationLogo";
 import { bunnyReact } from "@/lib/bunnyMood";
 
 export default function TopBar({ onAdd, onProfile }) {
   const nav = useNavigate();
-  const { sfx, profile, seenAnnouncements } = useApp();
+  const { sfx, profile, seenAnnouncements, isAdmin } = useApp();
+  const { n: notifsN } = useNotifs();
   const [isFs, setIsFs] = useState(typeof document !== "undefined" && !!document.fullscreenElement);
   useEffect(() => {
     const h = () => setIsFs(!!document.fullscreenElement);
@@ -76,6 +78,20 @@ export default function TopBar({ onAdd, onProfile }) {
         )}
         <Cadran />
         <SoundBtn btn={btn} />
+        <ThemeBtn btn={btn} />
+        {/* les Paramètres, à côté des thèmes : un geste, sans ouvrir le menu */}
+        <button data-testid="settings-top-btn" onClick={() => { sfx("nav"); nav("/parametres"); }} title="Paramètres" aria-label="Paramètres"
+          className="p-2.5 border transition-colors" style={btn}>
+          <NxIcon name="parametres"><IoSettingsOutline size={18} /></NxIcon>
+        </button>
+        {/* le créateur : ses notifications (commentaires, achats, abonnés) — l'icône suit le pack du thème */}
+        {isAdmin && (
+          <button data-testid="notifs-btn" onClick={() => { sfx("nav"); ouvrirNotifs(); }} title={notifsN ? `Notifications : ${notifsN} non lue${notifsN > 1 ? "s" : ""}` : "Notifications"} aria-label="Notifications"
+            className="relative p-2.5 border transition-colors" style={{ ...btn, color: notifsN ? "var(--brand)" : "var(--on-media)" }}>
+            <IoNotificationsOutline size={18} />
+            <Dot n={notifsN} />
+          </button>
+        )}
         <button data-testid="fullscreen-toggle" onClick={toggleFs} title={isFs ? "Quitter le plein écran" : "Plein écran"}
           className="p-2.5 border transition-colors" style={{ ...btn, color: isFs ? "var(--brand)" : "var(--on-media)" }}>
           {isFs ? <NxIcon name="reduire"><IoContract size={18} /></NxIcon> : <NxIcon name="plein"><IoExpand size={18} /></NxIcon>}

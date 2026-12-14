@@ -53,7 +53,7 @@ function UniversDialog({ all, name: start, ids, onClose }) {
   return createPortal(
     <div className="uve-wrap" onClick={onClose}>
       <div className="uve" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Univers" data-testid="univers-edit">
-        <header><div><small className="mono">UNIVERS · 世界</small><h3>{first ? "Modifier l'univers" : "Nouvel univers"}</h3></div><button onClick={onClose} aria-label="Fermer"><IoClose size={18} /></button></header>
+        <header><div><small className="mono">UNIVERS</small><h3>{first ? "Modifier l'univers" : "Nouvel univers"}</h3></div><button onClick={onClose} aria-label="Fermer"><IoClose size={18} /></button></header>
         <label className="uve-f"><span className="mono">NOM</span>
           <input value={name} onChange={(e) => setName(e.target.value)} list="uve-names" placeholder="Les Fonctionnaires de la Mort" autoFocus data-testid="univers-edit-name" />
           <datalist id="uve-names">{names.map((x) => <option key={x} value={x} />)}</datalist>

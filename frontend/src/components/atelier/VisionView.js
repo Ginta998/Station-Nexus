@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IoAdd, IoGridOutline, IoAlbumsOutline, IoShuffle, IoPin, IoSparklesOutline } from "react-icons/io5";
+import { IoChevronDown, IoAdd, IoGridOutline, IoAlbumsOutline, IoShuffle, IoPin, IoSparklesOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { stripHtml } from "@/lib/atelier";
 import { pressMenu } from "@/components/atelier/ContextMenu";
 import { labConfirm } from "@/components/atelier/LabDialog";
-import { AXES, STATUTS, HORIZONS, SEEDS, CONSEILS, QUESTIONS } from "@/data/vision";
+import { AXES, STATUTS, HORIZONS, SEEDS, SEED_V, CONSEILS, QUESTIONS, boussoleTexte } from "@/data/vision";
 import "@/components/atelier/vision.css";
 
 // ============ Vision ============
@@ -14,7 +14,6 @@ const AX = Object.fromEntries(AXES.map(([k, l, kj]) => [k, { l, kj }]));
 const ST = Object.fromEntries(STATUTS);
 const HZ = Object.fromEntries(HORIZONS);
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const SEEDED = "nx-vision-seeded";
 let seeding = false;
 
 export default function VisionView({ at, open }) {
@@ -29,23 +28,26 @@ export default function VisionView({ at, open }) {
   const pick = (k) => { setAxe(k); try { localStorage.setItem("nx-vision-axe", k); } catch (_) {} if (k) setNewAxe(k); };
   const view = (m) => { setMode(m); try { localStorage.setItem("nx-vision-mode", m); } catch (_) {} };
 
-  // Premier passage : la page se remplit des pistes de départ (une seule fois, sur tous les appareils)
+  // Premier passage (pas encore de cap) : la page se remplit des pistes de départ.
+  // Quand les pistes de départ changent de version, celles que tu n'as jamais touchées sont remplacées.
+  const capV = cap ? cap.fields.vision.seedV || 1 : 0;
   useEffect(() => {
-    if (all.length || seeding) return;
-    try { if (localStorage.getItem(SEEDED)) return; } catch (_) {}
+    if (seeding || !at.data || capV >= SEED_V) return;
     seeding = true;
     (async () => {
       try {
-        await at.createItem({ kind: "note", title: "", content: "", tags: ["vision"], fields: { vision: { cap: true, h1: "", h3: "", h10: "" } } });
-        for (const [a, title, text, horizon, impact] of SEEDS) {
-          await at.createItem({ kind: "note", title, content: `<p>${esc(text)}</p>`, tags: ["vision"], fields: { vision: { axe: a, statut: "idee", horizon, impact, seed: true } } });
+        let c = cap;
+        if (!c) c = await at.createItem({ kind: "note", title: "", content: "", tags: ["vision"], fields: { vision: { cap: true, h1: "", h3: "", h10: "" } } });
+        for (const it of ideas.filter((i) => i.fields.vision.seed && !i.fields.vision.pin && (i.fields.vision.statut || "idee") === "idee")) await at.removeItem(it.id);
+        for (const [a, title, html, horizon, impact] of SEEDS) {
+          await at.createItem({ kind: "note", title, content: html, tags: ["vision"], fields: { vision: { axe: a, statut: "idee", horizon, impact, seed: true, seedV: SEED_V } } });
         }
-        try { localStorage.setItem(SEEDED, "1"); } catch (_) {}
-        toast.success(`Ta page Vision est prête : ${SEEDS.length} pistes pour démarrer`);
+        if (c) await at.saveItem({ ...c, fields: { ...c.fields, vision: { ...c.fields.vision, seedV: SEED_V } } });
+        toast.success(`${SEEDS.length} pistes stratégiques ajoutées à ta vision`);
       } catch (_) { toast.error("Les pistes n'ont pas pu être créées"); }
       seeding = false;
     })();
-  }, [all.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [capV, !!at.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setV = (it, p) => at.saveItem({ ...it, fields: { ...it.fields, vision: { ...it.fields.vision, ...p } } }).catch(() => toast.error("Pas enregistré"));
   const add = async (title, a = newAxe, body = "") => {
@@ -83,7 +85,7 @@ export default function VisionView({ at, open }) {
       onClick={() => open(it.id)} {...pressMenu(menu(it))} data-testid={`vision-card-${it.id}`}>
       <p className="vi-k mono"><span className="kj">{AX[v.axe]?.kj}</span>{AX[v.axe]?.l || "—"}{v.pin && <IoPin size={11} />}{v.seed && <span className="vi-seed" title="Piste proposée au départ"><IoSparklesOutline size={10} /></span>}</p>
       <h3>{it.title || "Sans titre"}</h3>
-      {x && <p className="vi-x">{x.slice(0, 220)}{x.length > 220 ? "…" : ""}</p>}
+      {x && <p className="vi-x">{x.slice(0, 300)}{x.length > 300 ? "…" : ""}</p>}
       <footer>
         <button type="button" className={"vi-st s-" + (v.statut || "idee")} title="Changer le statut" onClick={(e) => { e.stopPropagation(); const i = STATUTS.findIndex(([k]) => k === (v.statut || "idee")); setV(it, { statut: STATUTS[(i + 1) % STATUTS.length][0] }); }} data-testid={`vision-st-${it.id}`}>{ST[v.statut || "idee"]}</button>
         <span className="mono">{HZ[v.horizon] || ""}</span>
@@ -99,6 +101,8 @@ export default function VisionView({ at, open }) {
         <h1>Vision</h1>
         <p className="at-sub">Ton cap, tes horizons, et toutes les pistes pour la Station, ton économie, ta carrière et tes mondes. Note ce qui te traverse, trie plus tard.</p>
       </header>
+
+      <Boussole cap={cap} setV={setV} />
 
       <div className="vi-cap" data-testid="vision-cap">
         <label className="vi-cap-main"><span className="mono">MON CAP</span>
@@ -165,4 +169,52 @@ function Field({ value, onSave, placeholder, big, testid }) {
   useEffect(() => { const t = ref.current; if (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; } }, [v]);
   const save = () => { if (v !== last.current) { last.current = v; onSave(v.trim()); } };
   return <textarea ref={ref} className={"vi-field" + (big ? " big" : "")} rows={1} value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }} data-testid={testid} />;
+}
+
+// LA BOUSSOLE : le but de la Station, en un seul texte que Brichel réécrit comme il veut (gardé sur la fiche du cap).
+const inl = (t) => t.split(/(\*\*[^*]+\*\*)/g).map((x, i) => (x.startsWith("**") && x.endsWith("**") ? <b key={i}>{x.slice(2, -2)}</b> : x));
+function Boussole({ cap, setV }) {
+  const mine = cap?.fields?.vision?.boussoleTxt;
+  const txt = typeof mine === "string" && mine.trim() ? mine : boussoleTexte();
+  const blocs = txt.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const titre = (blocs.find((b) => b.startsWith("# ")) || "# La Boussole").slice(2);
+  const corps = blocs.filter((b) => !b.startsWith("# "));
+  const [ed, setEd] = useState(null);
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem("nx-vi-bous") === "1"; } catch (_) { return false; } });
+  const tog = (o) => { setOpen(o); try { localStorage.setItem("nx-vi-bous", o ? "1" : "0"); } catch (_) {} };
+  const edit = () => { tog(true); setEd(txt); };
+  const save = () => { if (!cap) return; setV(cap, { boussoleTxt: ed }); setEd(null); toast.success("Boussole enregistrée"); };
+  const reset = async () => { if (!cap || !(await labConfirm("Revenir au texte de départ de la Boussole ?"))) return; setV(cap, { boussoleTxt: "" }); setEd(null); };
+  const menu = () => ({ title: "La Boussole", entries: [{ label: "Modifier", onClick: edit }, ...(mine ? [{ label: "Revenir au texte de départ", onClick: reset }] : []), { label: open ? "Replier" : "Déplier", onClick: () => tog(!open) }] });
+  return (
+    <details className="vi-bous" data-testid="vision-boussole" open={open} onToggle={(e) => tog(e.currentTarget.open)} {...pressMenu(menu)}>
+      <summary data-testid="vision-boussole-toggle">
+        <span className="vi-bous-k mono">LE BUT DE LA STATION</span>
+        <b className="vi-bous-t">{titre}</b>
+        <span className="vi-bous-s">{(corps[0] || "").replace(/\*\*/g, "")}</span>
+        <IoChevronDown className="vi-bous-chev" size={16} aria-hidden="true" />
+      </summary>
+      {ed != null ? (
+        <div className="vi-bous-body vi-bous-ed" data-testid="vision-boussole-edit">
+          <textarea autoFocus value={ed} onChange={(e) => setEd(e.target.value)} rows={18} spellCheck data-testid="vision-boussole-txt"
+            onKeyDown={(e) => { if (e.key === "Escape") setEd(null); if ((e.metaKey || e.ctrlKey) && e.key === "Enter") save(); }} />
+          <p className="vi-bous-aide">Écris librement. Une ligne qui commence par « # » devient le titre, « - » fait une liste, **entre deux étoiles** met en gras. Une ligne vide sépare les paragraphes.</p>
+          <div className="vi-bous-acts">
+            <button type="button" className="at-btn" onClick={save} data-testid="vision-boussole-save">Enregistrer</button>
+            <button type="button" className="at-btn ghost" onClick={() => setEd(null)}>Annuler</button>
+            {mine && <button type="button" className="at-btn ghost" onClick={reset}>Texte de départ</button>}
+          </div>
+        </div>
+      ) : (
+        <div className="vi-bous-body" onDoubleClick={edit}>
+          {corps.map((b, i) => {
+            const ls = b.split("\n").map((l) => l.trim()).filter(Boolean); const tete = ls.filter((l) => !l.startsWith("- ")); const li = ls.filter((l) => l.startsWith("- "));
+            return <div key={i} className="vi-bous-bloc">{tete.length > 0 && <p className={i === 0 ? "vi-bous-p" : "vi-bous-inv"}>{inl(tete.join(" "))}</p>}
+              {li.length > 0 && <ul className="vi-bous-ul">{li.map((l, j) => <li key={j}>{inl(l.slice(2))}</li>)}</ul>}</div>;
+          })}
+          <div className="vi-bous-acts"><button type="button" className="at-btn ghost" onClick={edit} data-testid="vision-boussole-modifier">Modifier la Boussole</button></div>
+        </div>
+      )}
+    </details>
+  );
 }

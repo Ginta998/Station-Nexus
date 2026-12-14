@@ -23,8 +23,8 @@ export default function Legal() {
           {DOC_ORDER.map(([k, l]) => <Link key={k} to={`/legal/${k}`} className={k === key ? "on" : ""}>{l}</Link>)}
         </nav>
         <h1 className="lg-title">{d.title}</h1>
-        <p className="lg-meta mono">Version du {LEGAL.maj}</p>
-        {d.sections.filter((s) => visibleLines(s.p, v, isAdmin).length).map((s, i) => (
+        <p className="lg-meta mono">Version du {d.maj || LEGAL.maj}</p>
+        {d.sections.filter((s) => (!s.si || v[s.si]) && (!s.admin || isAdmin) && visibleLines(s.p, v, isAdmin).length).map((s, i) => (
           <section key={i} className={"lg-sec" + (s.box ? " box" : "")}>
             {s.h && <h2>{s.h}</h2>}
             <Paras lines={s.p} />

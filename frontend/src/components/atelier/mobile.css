@@ -148,3 +148,9 @@
 .at-hero-av{width:1.25em;height:1.25em;flex:none;border-radius:.22em;object-fit:cover;border:2px solid color-mix(in srgb,var(--brand) 60%,transparent);box-shadow:0 8px 30px rgba(0,0,0,.45)}
 :is(.at-brand-av,.at-hero-av).px{image-rendering:pixelated}
 @media (max-width:640px){.at-brand-av{width:30px;height:30px;border-radius:8px}}
+
+.at-brand-av{cursor:pointer}
+/* En-tête téléphone : le portrait s'il existe, sinon le lapin ; jamais les deux, jamais par-dessus la recherche */
+@media (max-width:640px){.at-brand{flex:none}.at-brand:has(.at-brand-av) .at-mark{display:none}.at-top .at-search{flex:0 1 auto;min-width:0}}
+/* la barre du bas : menu, Pont, Bunny, répartis sur toute la largeur (le son, le thème et les réglages sont en haut) */
+.at-root .nx-tools{justify-content:space-evenly}

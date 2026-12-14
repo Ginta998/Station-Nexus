@@ -1,3 +1,4 @@
+import os
 # Shared helpers for local Playwright runs (iteration 28)
 import asyncio, json
 from playwright.async_api import async_playwright
@@ -29,5 +30,5 @@ async def dismiss(page):
         except Exception: pass
 
 async def login_token(page):
-    r = await page.request.post(B + "/api/auth/login", data={"email": "louzalabrichel@gmail.com", "password": "Nexus-434b58"})
+    r = await page.request.post(B + "/api/auth/login", data={"email": os.environ.get("TEST_ADMIN_EMAIL", ""), "password": os.environ.get("TEST_ADMIN_PASSWORD", "")})
     return (await r.json())["token"]

@@ -18,9 +18,14 @@ export function useEntitlements() {
     membershipActive,
     refetch,
     // has full access to a creation's paid content
-    hasAccess: (item) => !item?.is_paid || owned.has(item.id) || membershipActive,
+    // le mode d'accès de l'œuvre : achat, abonnement (palier minimum), ou les deux ; la fiche détaillée dit le dernier mot (acces_ok)
+    hasAccess: (item) => {
+      if (!item?.is_paid || item.acces_ok) return true;
+      const a = item.acces || "les_deux";
+      return (a !== "abonnement" && owned.has(item.id)) || (a !== "achat" && membershipActive && !item.acces_palier);
+    },
     // is a given chapter index locked for this viewer
     chapterLocked: (item, index) =>
-      !!item?.is_paid && !owned.has(item.id) && !membershipActive && index >= (item.free_chapters || 0),
+      !!item?.is_paid && !item.acces_ok && !(item.acces !== "abonnement" && owned.has(item.id)) && !(item.acces !== "achat" && membershipActive && !item.acces_palier) && index >= (item.free_chapters || 0),
   };
 }

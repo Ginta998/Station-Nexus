@@ -105,6 +105,9 @@ let webpackConfig = {
         if (hwp) { if (hwp.userOptions) hwp.userOptions.inject = false; if (hwp.options) hwp.options.inject = false; }
       }
 
+      // En production : pas de cartes des sources (elles livreraient le code d'origine, commentaires compris, à qui les demande)
+      if (process.env.NODE_ENV === "production") webpackConfig.devtool = false;
+
       // Add health check plugin to webpack if enabled
       if (config.enableHealthCheck && healthPluginInstance) {
         webpackConfig.plugins.push(healthPluginInstance);

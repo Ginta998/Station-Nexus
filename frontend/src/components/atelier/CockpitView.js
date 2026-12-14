@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { IoAdd, IoTrashOutline, IoCreateOutline, IoCheckmark, IoMailOutline, IoCallOutline } from "react-icons/io5";
+import { IoAdd, IoTrashOutline, IoCreateOutline, IoCheckmark, IoMailOutline, IoCallOutline, IoOptionsOutline } from "react-icons/io5";
 import { toast } from "sonner";
 import { todayStr } from "@/lib/atelier";
 import TasksView from "@/components/atelier/TasksView";
 import { CockpitToday, CockpitBoard, CockpitCalendar, CockpitList, CockpitTemplates, TaskEditor } from "@/components/atelier/CockpitNext";
+import { ProfilePicker, TodayStrip, CockpitUnivers, CockpitFrise, PROFILES, ckConf } from "@/components/atelier/CockpitPlan";
 import RoadmapView from "@/components/atelier/RoadmapView";
 import GCalPanel from "@/components/atelier/GCalPanel";
 import { labConfirm, labPrompt } from "@/components/atelier/LabDialog";
@@ -98,7 +99,7 @@ function Overview({ at, setTab }) {
   return (
     <div className="at-view">
       <div className="at-stats big">
-        <div onClick={() => setTab("tasks")}><b className={late ? "neg" : ""}>{late}</b><small className="mono">TÂCHES EN RETARD</small></div>
+        <div onClick={() => setTab("list")}><b>{late}</b><small className="mono">À REPRENDRE</small></div>
         <div onClick={() => setTab("events")}><b>{ev.length}</b><small className="mono">RENDEZ-VOUS À VENIR</small></div>
         <div onClick={() => setTab("goals")}><b>{goals.length}</b><small className="mono">OBJECTIFS ACTIFS</small></div>
         <div onClick={() => setTab("budget")}><b className={sold < 0 ? "neg" : ""}>{eur(sold)}</b><small className="mono">SOLDE DU MOIS</small></div>
@@ -111,28 +112,42 @@ function Overview({ at, setTab }) {
   );
 }
 
-// Le Cockpit : d'abord ce qui se remplit tout seul (Aujourd'hui) et les vues de tâches, puis les outils de carrière
-const TABS = [["today", "Aujourd'hui"], ["board", "Tableau"], ["calendar", "Calendrier"], ["list", "Liste"], ["templates", "Modèles"], "|", ["overview", "Carrière"], ["roadmap", "Roadmap"], ["goals", "Objectifs"], ["events", "Agenda"], ["budget", "Budget"], ["contacts", "Collaborations"]];
+// Le Cockpit : d'abord ce qui se remplit tout seul (Aujourd'hui), la vue de ta façon de travailler, les vues de tâches, puis les outils de carrière
+const TASK_TABS = { univers: "Univers", frise: "Frise", board: "Tableau", calendar: "Calendrier", list: "Liste", templates: "Modèles" };
+const CAREER = [["overview", "Carrière"], ["roadmap", "Roadmap"], ["goals", "Objectifs"], ["events", "Agenda"], ["budget", "Budget"], ["contacts", "Collaborations"]];
+const STRIP = ["univers", "frise", "board", "calendar", "list"];
 
 // Cockpit de carrière : savoir ce qui avance, ce qui bloque, ce qui approche
 export default function CockpitView(props) {
-  const [tab, setTab] = useState("today");
+  const at = props.at;
+  const prof = PROFILES.find((p) => p.k === ckConf(at).profile);
+  const [tab, setTab] = useState(() => prof?.tab || "today");
   const [edit, setEdit] = useState(null);
+  const [asking, setAsking] = useState(false);
+  const first = !ckConf(at).profile && !!at.data;
+  const order = ["today", ...(prof ? [prof.tab] : []), ...Object.keys(TASK_TABS).filter((k) => k !== prof?.tab)];
+  const tabs = [...order.map((k) => [k, k === "today" ? "Aujourd'hui" : TASK_TABS[k]]), "|", ...CAREER];
   return (
     <section className="at-view" data-testid="atelier-cockpit">
-      <header className="at-head"><p className="at-eyebrow mono">// COCKPIT</p><h1>Cockpit</h1></header>
-      <nav className="at-tabs">{TABS.map((x, i) => x === "|" ? <span key={i} className="ck-sep" /> : x).map((x) => (x.type ? x : <button key={x[0]} className={tab === x[0] ? "on" : ""} onClick={() => setTab(x[0])} data-testid={`cockpit-tab-${x[0]}`}>{x[1]}</button>))}</nav>
+      <header className="at-head ck-head"><div><p className="at-eyebrow mono">// COCKPIT{prof ? " · " + prof.t.toUpperCase() : ""}</p><h1>Cockpit</h1></div>
+        <button className="at-btn ghost" onClick={() => setAsking(true)} data-testid="cockpit-profile-open"><IoOptionsOutline /> Ma façon de travailler</button></header>
+      {(first || asking) ? <ProfilePicker at={at} onPick={(p) => { setTab(p.tab); setAsking(false); }} onClose={() => setAsking(false)} /> : <>
+      <nav className="at-tabs">{tabs.map((x, i) => x === "|" ? <span key={i} className="ck-sep" /> : <button key={x[0]} className={(tab === x[0] ? "on" : "") + (prof && x[0] === prof.tab ? " ck-mine" : "")} onClick={() => setTab(x[0])} data-testid={`cockpit-tab-${x[0]}`}>{x[1]}</button>)}</nav>
+      {STRIP.includes(tab) && <TodayStrip at={at} onEdit={setEdit} />}
       {tab === "today" && <CockpitToday {...props} setTab={setTab} />}
-      {tab === "board" && <CockpitBoard at={props.at} onEdit={setEdit} />}
-      {tab === "calendar" && <CockpitCalendar at={props.at} onEdit={setEdit} />}
-      {tab === "list" && <CockpitList at={props.at} onEdit={setEdit} />}
-      {tab === "templates" && <CockpitTemplates at={props.at} />}
-      {edit && <TaskEditor at={props.at} t={edit} onClose={() => setEdit(null)} />}
-      {tab === "overview" && <Overview at={props.at} setTab={setTab} />}
+      {tab === "univers" && <CockpitUnivers at={at} onEdit={setEdit} />}
+      {tab === "frise" && <CockpitFrise at={at} onEdit={setEdit} />}
+      {tab === "board" && <CockpitBoard at={at} onEdit={setEdit} />}
+      {tab === "calendar" && <CockpitCalendar at={at} onEdit={setEdit} />}
+      {tab === "list" && <CockpitList at={at} onEdit={setEdit} />}
+      {tab === "templates" && <CockpitTemplates at={at} />}
+      {tab === "overview" && <Overview at={at} setTab={setTab} />}
       {tab === "tasks" && <TasksView {...props} />}
-      {tab === "roadmap" && <RoadmapView at={props.at} />}
+      {tab === "roadmap" && <RoadmapView at={at} />}
       {tab === "events" && <div className="at-view"><GCalPanel days={30} /></div>}
-      {["goals", "events", "budget", "contacts"].includes(tab) && <RecordTab key={tab} rk={tab} at={props.at} />}
+      {["goals", "events", "budget", "contacts"].includes(tab) && <RecordTab key={tab} rk={tab} at={at} />}
+      </>}
+      {edit && <TaskEditor at={at} t={edit} onClose={() => setEdit(null)} />}
     </section>
   );
 }

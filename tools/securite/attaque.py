@@ -1,0 +1,798 @@
+# Passe d attaque du backend : base simulée (mongomock), aucune donnée réelle touchée.
+# Lancer : pip install mongomock-motor ; python3 tools/securite/attaque.py
+import os,sys,asyncio
+os.environ.update(MONGO_URL="mongodb://x",DB_NAME="t",JWT_SECRET="s"*32,ADMIN_PIN="9999",GARDE="off")  # la garde anti-robot est testée à part (section 32)
+import mongomock_motor, motor.motor_asyncio
+motor.motor_asyncio.AsyncIOMotorClient=mongomock_motor.AsyncMongoMockClient
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","backend"))
+import server
+from fastapi.testclient import TestClient
+c=TestClient(server.app)
+res=[]
+def chk(name,cond):res.append((name,cond));print(("OK  " if cond else "FAIL"),name)
+db=server.db
+async def seed():
+    await db.creations.insert_one({"id":"film1","title":"Film","is_paid":True,"category":"film","order":0})
+    await db.film_media.insert_one({"creation_id":"film1","kind":"film","storage_path":"x","content_type":"video/mp4"})
+    await db.creations.insert_one({"id":"free1","title":"Libre","is_paid":False,"order":1})
+asyncio.get_event_loop().run_until_complete(seed()) if False else None
+import anyio
+anyio.run(seed)
+# 1 envois de fichiers sans être admin
+for path in ["/api/creations/free1/audio","/api/creations/free1/video","/api/creations/free1/reading-audio","/api/creations/free1/assets","/api/intro/video","/api/ambiences/a1/audio"]:
+    r=c.post(path,files={"file":("x.mp3",b"abc","audio/mpeg")})
+    chk(f"envoi refusé sans admin {path} ({r.status_code})",r.status_code in (401,403))
+# 2 film payant
+async def fake_get(p): return (b"VIDEO",'video/mp4')
+server._storage_get=fake_get
+r=c.get("/api/creations/film1/video?kind=film");chk(f"film payant refusé sans compte ({r.status_code})",r.status_code==403)
+r=c.post("/api/auth/register",json={"email":"a@b.fr","password":"12345678","birthdate":"1990-01-01"},headers={"x-forwarded-for":"1.1.1.1, 10.0.0.1"});tok=r.json().get("token")
+r=c.get(f"/api/creations/film1/video?kind=film&t={tok}");chk(f"film payant refusé à un compte qui ne l'a pas ({r.status_code})",r.status_code==403)
+r=c.get("/api/creations/film1/video?kind=trailer");chk(f"bande-annonce reste publique ou absente ({r.status_code})",r.status_code in (200,206,404))
+# 3 mot de passe faible
+r=c.post("/api/auth/register",json={"email":"w@b.fr","password":"123","birthdate":"1990-01-01"},headers={"x-forwarded-for":"9.9.9.9, 10.0.0.2"});chk(f"mot de passe trop court refusé ({r.status_code})",r.status_code==400)
+# 4 l'en-tête X-Forwarded-For falsifié ne contourne plus la limite
+codes=[]
+for i in range(12):
+    r=c.post("/api/auth/login",json={"email":"a@b.fr","password":"faux"},headers={"x-forwarded-for":f"5.5.5.{i}, 10.0.0.9"});codes.append(r.status_code)
+chk(f"force brute bloquée malgré l'IP falsifiée ({codes[-2:]})",429 in codes)
+# 5 commentaires en rafale
+codes=[]
+for i in range(9):
+    r=c.post("/api/comments",json={"creation_id":"free1","name":"x","text":"spam"},headers={"x-forwarded-for":"7.7.7.7, 10.0.0.3"});codes.append(r.status_code)
+chk(f"spam de commentaires bloqué ({codes})",429 in codes)
+r=c.post("/api/comments",json={"creation_id":"nope","name":"x","text":"y"},headers={"x-forwarded-for":"8.8.8.1, 10.0.0.4"});chk(f"commentaire sur une œuvre inexistante refusé ({r.status_code})",r.status_code==404)
+# 6 recherche YouTube
+async def fake_yt(q): return [{"q":q}]
+server.yt_search_core=fake_yt
+codes=[c.get("/api/yt-search?q=a",headers={"x-forwarded-for":"6.6.6.6, 10.0.0.5"}).status_code for _ in range(22)]
+chk(f"recherche YouTube limitée ({codes[-1]})",codes[-1]==429)
+# 7 le jeton de vérification ne fuit pas
+r=c.get("/api/auth/me",headers={"Authorization":f"Bearer {tok}"});j=r.json();u=j.get("user",j)
+chk("le jeton de vérification n'est pas renvoyé","verify_token" not in str(j) and "password_hash" not in str(j))
+# 8 routes admin sans jeton
+for m,p in [("put","/api/settings"),("post","/api/creations"),("delete","/api/creations/free1")]:
+    r=getattr(c,m)(p,json={}) if m!="delete" else c.delete(p);chk(f"{m.upper()} {p} refusé sans admin ({r.status_code})",r.status_code in (401,403,422))
+# 9 carnets : une page privée ne sort jamais, une page soutiens ne sort pas sans soutien, l'Atelier est fermé
+async def seed_carnet():
+    await db.carnets.insert_one({"id":"cpub1","title":"Public","pages":["pa1","pa2","pa3"],"pub":{"on":True}})
+    await db.carnets.insert_one({"id":"cpriv1","title":"Privé","pages":["pb1"],"pub":{"on":False}})
+    await db.carnet_pages.insert_many([{"id":"pa1","vis":"public","layers":[{"items":[{"type":"text","text":"bonjour"}]}]},
+        {"id":"pa2","vis":"prive","layers":[{"items":[{"type":"text","text":"SECRETPRIVE"}]}]},
+        {"id":"pa3","vis":"soutien","layers":[{"items":[{"type":"text","text":"SECRETSOUTIEN"}]}]},
+        {"id":"pb1","vis":"public","layers":[{"items":[{"type":"text","text":"BROUILLON"}]}]}])
+anyio.run(seed_carnet)
+r=c.get("/api/carnets/cpub1");t=r.text
+chk(f"carnet publié lisible ({r.status_code})",r.status_code==200 and "bonjour" in t)
+chk("page privée jamais envoyée","SECRETPRIVE" not in t and "pa2" not in t)
+chk("page soutiens verrouillée sans soutien","SECRETSOUTIEN" not in t and '"locked":true' in t.replace(" ",""))
+r=c.get("/api/carnets/cpub1",headers={"Authorization":f"Bearer {tok}"});chk("page soutiens verrouillée pour un compte sans abonnement","SECRETSOUTIEN" not in r.text)
+r=c.get("/api/carnets/cpriv1");chk(f"carnet non publié introuvable ({r.status_code})",r.status_code==404 and "BROUILLON" not in r.text)
+r=c.get("/api/carnets");chk("la liste publique ne montre pas les carnets privés","cpriv1" not in r.text and "BROUILLON" not in r.text)
+for m,p in [("get","/api/atelier-carnets"),("get","/api/atelier-carnets/cpub1/pages"),("put","/api/atelier-carnets/cx1"),("put","/api/atelier-carnet-pages/px1"),("delete","/api/atelier-carnets/cpub1")]:
+    r=getattr(c,m)(p,json={}) if m=="put" else getattr(c,m)(p);chk(f"{m.upper()} {p} refusé sans admin ({r.status_code})",r.status_code in (401,403))
+    r=getattr(c,m)(p,json={},headers={"Authorization":f"Bearer {tok}"}) if m=="put" else getattr(c,m)(p,headers={"Authorization":f"Bearer {tok}"});chk(f"{m.upper()} {p} refusé à un compte non admin ({r.status_code})",r.status_code==403)
+r=c.get("/api/carnets/..%2F..%2Fx");chk(f"identifiant de carnet piégé refusé ({r.status_code})",r.status_code in (400,404))
+# 10 Nexus Shop : installer un module ou changer un prix est réservé à l'admin ; un prix piégé est refusé
+r=c.put("/api/atelier/config",json={"modules":["carnet"]});chk(f"installer un module sans compte refusé ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/atelier/config",json={"shop_prices":{"carnet":0}},headers={"Authorization":f"Bearer {tok}"});chk(f"changer un prix sans être admin refusé ({r.status_code})",r.status_code==403)
+r=c.get("/api/atelier/config",headers={"Authorization":f"Bearer {tok}"});chk(f"la config de l'Atelier (code compris) reste fermée ({r.status_code})",r.status_code==403)
+async def mkadm(): await db.users.insert_one({"id":"adm1","email":"adm@b.fr","is_admin":True})
+anyio.run(mkadm)
+atok=server._mint_token("adm1","adm@b.fr")
+if atok:
+    A={"Authorization":f"Bearer {atok}"}
+    r=c.put("/api/atelier/config",json={"shop_prices":{"carnet":-5}},headers=A);chk(f"prix négatif refusé ({r.status_code})",r.status_code==400)
+    r=c.put("/api/atelier/config",json={"shop_prices":{"../x":3}},headers=A);chk(f"identifiant de prix piégé refusé ({r.status_code})",r.status_code==400)
+    r=c.put("/api/atelier/config",json={"modules":["carnet","<script>","carnet"]},headers=A);chk("modules nettoyés (pas de doublon ni de code)",r.status_code==200 and r.json().get("modules")==["carnet"])
+# 11 Nexus Shop public : les codes promo ne sortent jamais en clair ; les avis demandent un compte, sans HTML ni e-mail affiché
+if atok:
+    r=c.put("/api/atelier/config",json={"shop":{"hidden":["news","<x>"],"featured":["carnet"],"promos":[{"code":"BIENVENUE","pct":20}],"items":[{"id":"pack-x","n":"<b>Pack</b>","url":"javascript:alert(1)","img":"http://x/<y>","pr":3}],"trial":{"radio":[{"title":"Ok","url":"https://www.youtube.com/watch?v=jfKfPfyJRdk"},{"title":"Piège","url":"javascript:alert(1)"}]}}},headers=A)
+    chk(f"config du Shop enregistrée et nettoyée ({r.status_code})",r.status_code==200)
+    r=c.get("/api/shop");t=r.text;j=r.json()
+    chk("Shop public lisible sans compte",r.status_code==200)
+    chk("code promo jamais en clair","BIENVENUE" not in t and len(j["promos"])==1 and len(j["promos"][0]["h"])==64)
+    chk("article ajouté sans HTML ni lien piégé","<b>" not in t and "javascript" not in t and j["items"][0]["url"]=="" and j["items"][0]["img"]=="")
+    chk("identifiants piégés retirés",j["hidden"]==["news"] and len(j["trial"]["radio"])==1)
+# 12 un nom d'article laissé ouvert (« <img » sans « > ») ne doit pas pouvoir se refermer sur le HTML de la vitrine
+if atok:
+    r=c.put("/api/atelier/config",json={"shop":{"featured":["carnet"],"items":[{"id":"x-ouvert","n":"Tirage <img src=x onerror=alert(1) ","d":"<svg onload=alert(1)","url":"/atelier\"><x","pr":1}]}},headers=A)
+    j=c.get("/api/shop").json();it=(j.get("items") or [{}])[0]
+    chk("aucun chevron dans un article (nom, texte)","<" not in it.get("n","")+it.get("d","") and ">" not in it.get("n","")+it.get("d",""))
+    chk("lien interne piégé refusé",it.get("url","")=="")
+    r=c.put("/api/atelier/config",json={"shop":{"promos":[{"h":"z"*64,"pct":50},{"code":"A","pct":500}],"sale":{"carnet":150,"<x>":10}}},headers=A)
+    j=c.get("/api/shop").json();chk("empreinte promo invalide et remise absurde refusées",j["promos"]==[] and j["sale"]=={})
+# 13 la licence d'une œuvre : seule une licence connue passe, la précision sans HTML
+if atok:
+    r=c.post("/api/creations",json={"title":"Test licence","category":"films","license":"<script>","license_note":"<b>usage</b> <img src=x onerror=alert(1) libre"},headers=A)
+    j=r.json() if r.status_code<300 else {}
+    chk(f"licence inconnue refusée, précision nettoyée ({r.status_code})",r.status_code<300 and j.get("license")=="" and "<" not in (j.get("license_note") or "") and ">" not in (j.get("license_note") or ""))
+    r=c.post("/api/creations",json={"title":"Test licence 2","category":"films","license":"cc-by-nc"},headers=A)
+    chk("licence Creative Commons acceptée",r.status_code<300 and r.json().get("license")=="cc-by-nc")
+r=c.post("/api/shop/reviews",json={"item":"carnet","rating":5,"text":"super"});chk(f"avis sans compte refusé ({r.status_code})",r.status_code==401)
+r=c.post("/api/shop/reviews",json={"item":"carnet","rating":5,"text":"<script>x</script>Top"},headers={"Authorization":f"Bearer {tok}"});chk(f"avis avec compte accepté ({r.status_code})",r.status_code==201 and "<script>" not in r.text)
+c.post("/api/shop/reviews",json={"item":"carnet","rating":3,"text":"bis"},headers={"Authorization":f"Bearer {tok}"})
+r=c.get("/api/shop/reviews?item=carnet");j=r.json();chk("un seul avis par personne, sans e-mail ni identifiant",len(j)==1 and "@" not in r.text and "user_id" not in r.text)
+r=c.post("/api/shop/reviews",json={"item":"../x","rating":9},headers={"Authorization":f"Bearer {tok}"});chk(f"avis piégé refusé ({r.status_code})",r.status_code in (400,422))
+r=c.get("/api/shop/reviews/summary");chk("résumé des avis public sans e-mail ni identifiant",r.status_code==200 and "@" not in r.text and "user_id" not in r.text and "<script>" not in r.text)
+rid=j[0]["id"] if j else "x"*10
+r=c.delete(f"/api/shop/reviews/{rid}");chk(f"supprimer un avis sans compte refusé ({r.status_code})",r.status_code==401)
+# 14 Cockpit : tâches (heure, sous-tâches, lien Google) et événements Google
+r=c.post("/api/atelier/tasks",json={"title":"x"});chk(f"tâche sans compte refusée ({r.status_code})",r.status_code in (401,403))
+if atok:
+    r=c.post("/api/atelier/tasks",json={"title":"x","time":"25:99"},headers=A);chk(f"heure absurde refusée ({r.status_code})",r.status_code==422)
+    r=c.post("/api/atelier/tasks",json={"title":"x","gcal":"../../calendars/primary"},headers=A);chk(f"lien Google piégé refusé ({r.status_code})",r.status_code==422)
+    r=c.post("/api/atelier/tasks",json={"title":"x","subs":[{"t":"a"}]*41},headers=A);chk(f"trop de sous-tâches refusées ({r.status_code})",r.status_code==422)
+    r=c.post("/api/atelier/tasks",json={"title":"x","dur":100000},headers=A);chk(f"durée absurde refusée ({r.status_code})",r.status_code==422)
+    r=c.patch("/api/atelier/calendar/events/..%2F..%2Fx",json={"title":"x","start":"2026-01-01","end":"2026-01-02","allDay":True},headers=A);chk(f"événement Google piégé refusé ({r.status_code})",r.status_code in (400,404,409))
+r=c.delete("/api/atelier/calendar/events/abc");chk(f"événement Google sans compte refusé ({r.status_code})",r.status_code in (401,403))
+# 15 Bêta-lecture : un lien par lecteur, révocable ; le texte sort nettoyé ; le nom n'est jamais celui du lecteur
+async def seed_ms():
+    await db.atelier_items.insert_one({"id":"ms1","kind":"document","title":"Mon livre","fields":{"manuscrit":{"plan":[{"id":"c1","type":"chapter","title":"Un"},{"id":"s1","type":"scene"}],"vlabel":"V2"}}})
+    await db.atelier_items.insert_one({"id":"s1","kind":"scene","content":'<p onclick="x()">Bonjour <script>alert(1)</script><img src="javascript:alert(1)"><img src=x onerror=alert(1)><a href="javascript:x">lien</a><iframe src="//evil"></iframe></p><p class="sh evil">INT.</p>'})
+    await db.atelier_items.insert_one({"id":"doc2","kind":"document","title":"Pas un manuscrit","fields":{}})
+anyio.run(seed_ms)
+r=c.post("/api/atelier/beta/ms1",json={"name":"Étienne"});chk(f"inviter un bêta-lecteur sans compte refusé ({r.status_code})",r.status_code in (401,403))
+r=c.get("/api/atelier/beta/ms1",headers={"Authorization":f"Bearer {tok}"});chk(f"liste des retours refusée à un compte non admin ({r.status_code})",r.status_code==403)
+if atok:
+    r=c.post("/api/atelier/beta/doc2",json={"name":"x"},headers=A);chk(f"inviter sur autre chose qu'un manuscrit refusé ({r.status_code})",r.status_code==404)
+    r=c.post("/api/atelier/beta/ms1",json={"name":"<b>Étienne</b>"},headers=A);inv=r.json()
+    chk("lien privé long et aléatoire",r.status_code==200 and len(inv.get("token",""))==32)
+    T=inv.get("token","");r=c.get(f"/api/beta/{T}");t=r.text
+    chk(f"le bêta-lecteur lit le manuscrit ({r.status_code})",r.status_code==200 and "Bonjour" in t)
+    chk("texte nettoyé : ni script, ni événement, ni lien piégé, ni iframe","<script" not in t and "onclick" not in t and "onerror" not in t and "javascript" not in t and "iframe" not in t and "evil" not in t)
+    import beta as _b; _p=_b._Strict(); _p.feed('<blockquote class="ms-box evil" onclick="x()"><p>À retenir</p></blockquote>'); _o="".join(_p.out)
+    chk("l'encadré « À retenir » garde sa classe chez le bêta-lecteur, sans rien d'autre",'class="ms-box"' in _o and "evil" not in _o and "onclick" not in _o)
+    chk("classes de scénario gardées, inventées retirées",'class=\\"sh\\"' in t or 'class="sh"' in r.json()["chapters"][0]["html"])
+    r=c.post(f"/api/beta/{T}/retours",json={"text":"<img src=x onerror=alert(1)>Trop long ici","quote":"Bonjour","who":"Admin","kind":"<x>","ci":"9e99"})
+    j=r.json() if r.status_code==200 else {}
+    chk(f"retour accepté, nom imposé par l'invitation ({r.status_code})",r.status_code==200 and j.get("who")=="<b>Étienne</b>" and j.get("kind")=="note" and j.get("ci")==0)
+    r=c.post(f"/api/beta/{T}/retours",json={"text":"encore"});chk(f"retours en rafale freinés ({r.status_code})",r.status_code==429)
+    r=c.get("/api/beta/"+"0"*32);chk(f"lien inventé refusé ({r.status_code})",r.status_code==404)
+    r=c.get("/api/beta/..%2F..%2Fatelier");chk(f"lien piégé refusé ({r.status_code})",r.status_code==404)
+    c.delete(f"/api/atelier/beta/ms1/{inv.get('id')}",headers=A)
+    r=c.get(f"/api/beta/{T}");chk(f"lien révoqué refusé ({r.status_code})",r.status_code==404)
+    r=c.post(f"/api/beta/{T}/retours",json={"text":"x"});chk(f"retour sur lien révoqué refusé ({r.status_code})",r.status_code==404)
+    r=c.put("/api/atelier/beta/ms1/retours/x",json={"status":"<x>"},headers=A);chk(f"statut de retour inventé refusé ({r.status_code})",r.status_code==400)
+# 16 Classification et signalements
+if atok:
+    r=c.post("/api/creations",json={"title":"Classée","category":"films","rating":"<x>","rating_topics":["violence","<script>","violence"],"rating_blur":True},headers=A);j=r.json() if r.status_code<300 else {}
+    chk(f"classement inventé refusé, thèmes nettoyés, pas de flou hors 18+ ({r.status_code})",r.status_code<300 and j.get("rating")=="" and j.get("rating_topics")==["violence"] and j.get("rating_blur") is False)
+    r=c.post("/api/creations",json={"title":"Adulte","category":"films","rating":"18","rating_blur":True},headers=A);j=r.json() if r.status_code<300 else {}
+    chk("18+ flouté sur demande",j.get("rating")=="18" and j.get("rating_blur") is True)
+    rid_c=j.get("id","x")
+    r=c.post("/api/reports",json={"target_type":"oeuvre","target_id":rid_c,"reason":"porno","details":"<script>alert(1)</script>contenu","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.4, 10.0.0.7"})
+    chk(f"signaler une œuvre (contenu pornographique) ({r.status_code})",r.status_code==200 and "ref" in r.json())
+    r=c.get("/api/reports",headers=A);chk("le signalement d'œuvre arrive à l'admin, avec le titre de l'œuvre",any(x.get("target_type")=="oeuvre" and "Adulte" in str(x.get("snapshot")) for x in r.json()))
+# 17 une œuvre 18+ ne sort jamais vers un compte mineur (ni texte, ni film), même en appelant l'API directement
+async def seed18():
+    await db.creations.insert_one({"id":"adult1","title":"Adulte","category":"livres","rating":"18","is_paid":False,"order":9,"launch_type":"chapters","film_url":"https://x.y/film","chapters":[{"id":"c1","title":"Un","content":"texte adulte"}]})
+    await db.film_media.insert_one({"creation_id":"adult1","kind":"film","storage_path":"y","content_type":"video/mp4"})
+anyio.run(seed18)
+r=c.post("/api/auth/register",json={"email":"mineur@b.fr","password":"Mot2passe!long","birthdate":"2010-01-01"},headers={"x-forwarded-for":"5.5.5.1, 10.0.0.9"});mt=r.json().get("token")
+r=c.post("/api/auth/register",json={"email":"majeur@b.fr","password":"Mot2passe!long","birthdate":"1990-01-01"},headers={"x-forwarded-for":"5.5.5.2, 10.0.0.9"});mj=r.json().get("token")
+if mt:
+    j=c.get("/api/creations/adult1?media=1",headers={"Authorization":f"Bearer {mt}"}).json()
+    chk("18+ : un compte mineur ne reçoit ni le texte ni le lien du film",all(not ch.get("content") for ch in j.get("chapters",[])) and not j.get("film_url"))
+    r=c.get(f"/api/creations/adult1/video?kind=film&t={mt}");chk(f"18+ : le film est refusé à un compte mineur ({r.status_code})",r.status_code==403)
+else: chk("compte mineur créé pour le test",False)
+if mj:
+    j=c.get("/api/creations/adult1?media=1",headers={"Authorization":f"Bearer {mj}"}).json()
+    import re as _re
+    chk("18+ : un compte majeur reçoit le texte",any(_re.sub("[\u200b\u200c\u2060]","",ch.get("content") or "")=="texte adulte" for ch in j.get("chapters",[])))
+    chk("filigrane : le texte du lecteur porte une marque invisible",any("\u2060" in (ch.get("content") or "") for ch in j.get("chapters",[])))
+else: chk("compte majeur créé pour le test",False)
+# 18 Sentinelle : une adresse piège est notée avec un niveau, sans bloquer ; l'admin bloque, lève, classe ; il ne peut pas bloquer sa propre adresse
+H={"x-forwarded-for":"6.6.6.6, 10.0.0.66"}
+r=c.get("/api/internal/keys",headers=H);chk(f"adresse piège : rien à voir ({r.status_code})",r.status_code==404)
+r=c.get("/api/creations/adult1",headers=H);chk(f"adresse piège : personne n'est bloqué sans décision ({r.status_code})",r.status_code==200)
+c.get("/api/debug/env",headers={**H,"user-agent":"curl/8.4"})
+if atok:
+    j=c.get("/api/admin/defense",headers=A).json();s1=[x for x in j.get("suspects",[]) if x.get("ip")=="10.0.0.66"]
+    chk("l'admin voit la fouille, au niveau Fouille (deux adresses dont un outil)",bool(s1) and s1[0].get("level")>=2)
+    r=c.post("/api/admin/defense/blocks",json={"ip":"10.0.0.66","hours":6},headers=A);r=c.get("/api/creations/adult1",headers=H);chk(f"l'admin bloque sur décision ({r.status_code})",r.status_code==403)
+    r=c.get("/api/creations/adult1",headers={"x-forwarded-for":"6.6.6.7, 10.0.0.67"});chk(f"un autre visiteur n'est pas touché ({r.status_code})",r.status_code==200)
+    r=c.delete("/api/admin/defense/blocks/10.0.0.66",headers=A);r=c.get("/api/creations/adult1",headers=H);chk(f"l'admin lève le blocage ({r.status_code})",r.status_code==200)
+    r=c.post("/api/admin/defense/blocks",json={"ip":"10.0.0.70","hours":0},headers=A);r2=c.get("/api/creations/adult1",headers={"x-forwarded-for":"6.6.6.70, 10.0.0.70"});j=c.get("/api/admin/defense",headers=A).json();chk(f"bloquer jusqu'à nouvel ordre ({r2.status_code})",r2.status_code==403 and any(b.get("forever") for b in j.get("blocks",[])))
+    c.delete("/api/admin/defense/blocks/10.0.0.70",headers=A)
+    r=c.post("/api/admin/defense/blocks",json={"ip":"testclient","hours":6},headers=A);chk(f"l'admin ne peut pas bloquer sa propre adresse ({r.status_code})",r.status_code==400)
+    r=c.post("/api/admin/defense/blocks",json={"ip":"1.2.3.4","hours":99999},headers=A);chk(f"une durée de blocage absurde est refusée ({r.status_code})",r.status_code==422)
+r=c.get("/api/admin/defense",headers={"x-forwarded-for":"6.6.6.8, 10.0.0.68"});chk(f"la sentinelle est fermée sans admin ({r.status_code})",r.status_code in (401,403))
+r=c.post("/api/admin/defense/blocks",json={"ip":"1.2.3.4","hours":6},headers={"x-forwarded-for":"6.6.6.8, 10.0.0.68"});chk(f"bloquer est réservé à l'admin ({r.status_code})",r.status_code in (401,403))
+# 19 les portraits de l'Équipe Nexus ne se prennent pas (personne ne peut se faire passer pour elles)
+if tok:
+    r=c.put("/api/auth/sync",json={"avatar":"/portraits/retro/s-sayuri-tesla.png"},headers={"Authorization":f"Bearer {tok}"});chk(f"portrait de l'Équipe refusé comme avatar ({r.status_code})",r.status_code==422)
+    r=c.put("/api/auth/sync",json={"avatar":"/portraits/retro/h-01.png"},headers={"Authorization":f"Bearer {tok}"});chk(f"un portrait ordinaire passe ({r.status_code})",r.status_code==200)
+r=c.post("/api/reports",json={"target_type":"<x>","target_id":"a","reason":"porno","email":"t@b.fr","good_faith":True},headers={"x-forwarded-for":"4.4.4.5, 10.0.0.8"});chk(f"type de signalement inventé refusé ({r.status_code})",r.status_code==400)
+r=c.get("/api/reports");chk(f"liste des signalements fermée sans admin ({r.status_code})",r.status_code in (401,403))
+
+# 20 le bouclier du navigateur : en-têtes sur les réponses de l'API
+r=c.get("/api/creations/film1",headers={"x-forwarded-for":"3.3.3.1, 10.0.1.1"});h=r.headers
+chk("en-têtes du bouclier (HSTS, permissions, CSP sur le JSON)","max-age" in h.get("strict-transport-security","") and "camera=()" in h.get("permissions-policy","") and "default-src 'none'" in h.get("content-security-policy",""))
+# 21 l'aspiration : un outil qui enchaîne les pages est ralenti, puis signalé à la Sentinelle
+codes=[c.get("/api/creations/film1",headers={"x-forwarded-for":"3.3.3.2, 10.0.1.2","user-agent":"python-requests/2.31"}).status_code for _ in range(45)]
+chk(f"aspiration par un outil ralentie ({codes[-1]})",codes[-1]==429)
+r=c.get("/api/creations/film1",headers={"x-forwarded-for":"3.3.3.3, 10.0.1.3"});chk(f"un lecteur ordinaire n'est pas touché ({r.status_code})",r.status_code==200)
+if atok:
+    j=c.get("/api/admin/defense",headers=A).json();chk("l'aspiration apparaît dans le rapport de la Sentinelle",any(x.get("ip")=="10.0.1.2" and any("aspiration" in p for p in x.get("paths",[])) for x in j.get("suspects",[])))
+# 22 le journal : les actions de l'admin sont notées ; il est fermé aux autres
+if atok:
+    c.put("/api/atelier/config",json={"modules":["carnet"]},headers=A)
+    j=c.get("/api/admin/journal",headers=A).json();chk("le journal note les modifications de l'admin",any(x.get("path")=="/api/atelier/config" and x.get("method")=="PUT" for x in j.get("items",[])))
+r=c.get("/api/admin/journal",headers={"Authorization":f"Bearer {tok}"});chk(f"le journal est fermé à un compte non admin ({r.status_code})",r.status_code==403)
+# 23 la double clé : sans le code, pas de jeton ; un code faux est refusé ; un code de secours ne sert qu'une fois
+import remparts
+async def mkadm2():
+    await db.users.insert_one({"id":"adm2","email":"adm2@b.fr","is_admin":True,"password_hash":server.pwd.hash("Mot2passe!long")})
+anyio.run(mkadm2)
+r=c.post("/api/auth/login",json={"email":"adm2@b.fr","password":"Mot2passe!long"},headers={"x-forwarded-for":"3.3.4.1, 10.0.2.1"});a2=r.json().get("token")
+A2={"Authorization":f"Bearer {a2}"}
+r=c.post("/api/auth/2fa/setup",headers=A2);sec=r.json().get("secret","")
+r=c.post("/api/auth/2fa/enable",json={"code":"000000" if remparts.totp_now(sec)!="000000" else "111111"},headers=A2);chk(f"activer la double clé avec un faux code refusé ({r.status_code})",r.status_code==400)
+r=c.post("/api/auth/2fa/enable",json={"code":remparts.totp_now(sec)},headers=A2);bk=r.json().get("backup",[])
+chk(f"double clé activée, dix codes de secours ({r.status_code})",r.status_code==200 and len(bk)==10)
+r=c.post("/api/auth/login",json={"email":"adm2@b.fr","password":"Mot2passe!long"},headers={"x-forwarded-for":"3.3.4.2, 10.0.2.2"});j=r.json()
+chk("avec la double clé, le mot de passe seul ne donne pas de jeton",j.get("need_2fa") is True and "token" not in j)
+tk=j.get("ticket","")
+r=c.post("/api/auth/2fa/verify",json={"ticket":tk,"code":"123456" if remparts.totp_now(sec)!="123456" else "654321"},headers={"x-forwarded-for":"3.3.4.3, 10.0.2.3"});chk(f"code faux refusé ({r.status_code})",r.status_code==401)
+r=c.post("/api/auth/2fa/verify",json={"ticket":tk+"x","code":remparts.totp_now(sec)},headers={"x-forwarded-for":"3.3.4.4, 10.0.2.4"});chk(f"ticket falsifié refusé ({r.status_code})",r.status_code==401)
+r=c.post("/api/auth/2fa/verify",json={"ticket":tk,"code":bk[0]},headers={"x-forwarded-for":"3.3.4.5, 10.0.2.5"});chk(f"un code de secours ouvre la porte ({r.status_code})",r.status_code==200 and r.json().get("token"))
+r=c.post("/api/auth/2fa/verify",json={"ticket":tk,"code":bk[0]},headers={"x-forwarded-for":"3.3.4.6, 10.0.2.6"});chk(f"le même code de secours ne sert qu'une fois ({r.status_code})",r.status_code==401)
+j=c.get("/api/admin/journal",headers=A2).json();chk("le journal note les connexions de l'admin",any(x.get("kind") in ("nouvel_appareil","connexion") for x in j.get("items",[])))
+# 24 les liens éphémères : le film se lit par un lien signé ; falsifié ou expiré, il ne sert à rien
+r=c.post("/api/creations/film1/video/link",headers={"x-forwarded-for":"3.3.5.1, 10.0.3.1"});chk(f"lien de film payant refusé sans compte ({r.status_code})",r.status_code==403)
+r=c.post("/api/creations/film1/video/link",headers={**A2,"x-forwarded-for":"3.3.5.2, 10.0.3.2"});u=r.json().get("url","")
+chk("lien éphémère sans jeton de compte dans l'adresse",r.status_code==200 and "&l=" in u and "t=" not in u.split("?")[1].replace("&l=","&"))
+r=c.get(u,headers={"x-forwarded-for":"3.3.5.3, 10.0.3.3"});chk(f"le lien éphémère ouvre le film ({r.status_code})",r.status_code in (200,206))
+r=c.get(u[:-3]+"abc",headers={"x-forwarded-for":"3.3.5.4, 10.0.3.4"});chk(f"lien falsifié refusé ({r.status_code})",r.status_code==403)
+old=remparts.sign_link("film1","film","adm2",ttl=-10);r=c.get(f"/api/creations/film1/video?kind=film&l={old}",headers={"x-forwarded-for":"3.3.5.5, 10.0.3.5"});chk(f"lien expiré refusé ({r.status_code})",r.status_code==403)
+r=c.get(u.replace("film1","free1"),headers={"x-forwarded-for":"3.3.5.6, 10.0.3.6"});chk(f"un lien ne sert que pour son film ({r.status_code})",r.status_code in (403,404))
+# 25 le filigrane se retrouve : l'admin colle un texte, il sait à qui il a été servi
+if mj and atok:
+    j=c.get("/api/creations/adult1?media=1",headers={"Authorization":f"Bearer {mj}"}).json();txt=" ".join(ch.get("content") or "" for ch in j.get("chapters",[]))
+    r=c.post("/api/admin/filigrane/decode",json={"text":"copié ailleurs : "+txt},headers=A);m=r.json().get("marks",[])
+    chk("le filigrane désigne le lecteur à qui le texte a été servi",r.status_code==200 and len(m)==1 and m[0].get("cid")=="adult1" and not m[0].get("inconnu"))
+r=c.post("/api/admin/filigrane/decode",json={"text":"x"},headers={"Authorization":f"Bearer {tok}"});chk(f"la recherche de filigrane est réservée à l'admin ({r.status_code})",r.status_code==403)
+# 26 les nouveaux portraits de l'Équipe ne se prennent pas non plus
+if tok:
+    r=c.put("/api/auth/sync",json={"avatar":"/portraits/equipe/sayuri/neutre.png"},headers={"Authorization":f"Bearer {tok}"});chk(f"portrait détouré de l'Équipe refusé ({r.status_code})",r.status_code==422)
+    # les visages 1-bit sont réservés aux Effaceurs et aux personnages : un compte ne peut pas en prendre un (il est retiré)
+    r=c.put("/api/auth/sync",json={"avatar":"/portraits/mono/n02.webp"},headers={"Authorization":f"Bearer {tok}"});chk(f"visage 1-bit des Effaceurs non gardé ({r.status_code})",r.status_code in (200,422) and "mono/" not in str((r.json() if r.status_code==200 else {}).get("avatar","")))
+
+# 27 la tour de contrôle : fermée aux autres ; la suppression totale exige le nom exact, se programme avec un délai et s'annule
+r=c.get("/api/admin/tour",headers={"Authorization":f"Bearer {tok}"});chk(f"la tour de contrôle est fermée à un compte non admin ({r.status_code})",r.status_code==403)
+r=c.get("/api/admin/tour/stockage",headers={"Authorization":f"Bearer {tok}"});chk(f"la pesée de la Station est fermée à un compte non admin ({r.status_code})",r.status_code==403)
+r=c.get("/api/admin/tour/comptes");chk(f"la liste des comptes est fermée sans compte ({r.status_code})",r.status_code in (401,403))
+r=c.get("/api/admin/vision/docs",headers={"Authorization":f"Bearer {tok}"});chk(f"les documents de la Vision sont fermés à un compte non admin ({r.status_code})",r.status_code==403)
+r=c.get("/api/admin/vision/docs");chk(f"les documents de la Vision sont fermés sans compte ({r.status_code})",r.status_code in (401,403))
+r=c.post("/api/equipe/retour",json={"k":"<script>"});chk(f"un retour de l'Équipe hors de la liste est refusé ({r.status_code})",r.status_code in (400,422))
+r=c.post("/api/equipe/retour",json={"k":"site.lent","texte":"libre"});chk(f"un retour de l'Équipe ne garde aucun texte libre ({r.status_code})",r.status_code==200 and "texte" not in str(c.get("/api/admin/equipe/retours",headers={"Authorization":f"Bearer {tok}"}).text))
+r=c.get("/api/admin/equipe/retours",headers={"Authorization":f"Bearer {tok}"});chk(f"ce qu'on nous dit (retours de l'Équipe) est fermé à un compte non admin ({r.status_code})",r.status_code==403)
+r=c.put("/api/admin/vision/docs/bible",json={"texte":"x"},headers={"Authorization":f"Bearer {tok}"});chk(f"un document de la Vision ne se réécrit pas sans être admin ({r.status_code})",r.status_code==403)
+if atok:
+    j=c.get("/api/admin/equipe/retours",headers=A).json();chk("la tour compte les retours de l'Équipe, sans texte ni compte",isinstance(j,list) and any(x["k"]=="site.lent" and x["n"]>=1 for x in j) and "user" not in str(j))
+    j=c.get("/api/admin/vision/docs",headers=A).json();chk("la tour donne les vingt-trois documents de la Vision",isinstance(j,list) and len(j)==23 and all(d.get("texte") for d in j))
+    r=c.put("/api/admin/vision/docs/..%2Fserver",json={"texte":"x"},headers=A);chk(f"un document inconnu (chemin piégé) est refusé ({r.status_code})",r.status_code==404)
+    j=c.get("/api/admin/tour",headers=A).json();chk("la tour de contrôle donne le tableau de bord",j.get("comptes",0)>=1 and "oeuvres" in j)
+    j=c.get("/api/admin/tour/comptes?q=majeur",headers=A).json();chk("recherche de comptes, sans mot de passe ni secret",j.get("total")==1 and "password" not in str(j) and "totp_secret" not in str(j))
+    j=c.get("/api/admin/tour/stockage",headers=A).json();chk("la pesée de la Station donne un total et ne montre aucun contenu",j.get("total",0)>0 and all(set(l)=={"nom","cle","docs","octets"} for l in j.get("lignes",[])) and "users" not in [l["cle"] for l in j["lignes"]])
+    r=c.post("/api/admin/station/nuke",json={"station":"Mauvais nom","phrase":"SUPPRIMER TOUT"},headers=A);chk(f"suppression totale refusée si le nom ne correspond pas ({r.status_code})",r.status_code==400)
+    st=c.get("/api/admin/station/nuke",headers=A).json().get("station","")
+    r=c.post("/api/admin/station/nuke",json={"station":st,"phrase":"oui"},headers=A);chk(f"suppression totale refusée sans la phrase ({r.status_code})",r.status_code==400)
+    r=c.post("/api/admin/station/nuke",json={"station":st,"phrase":"SUPPRIMER TOUT"},headers=A);chk(f"suppression totale programmée avec délai de grâce ({r.status_code})",r.status_code==200)
+    done=anyio.run(server.TOUR_RUN_DUE);n=anyio.run(lambda: db.creations.count_documents({}))
+    chk("rien n'est supprimé pendant le délai de grâce",done is False and n>0)
+    r=c.delete("/api/admin/station/nuke",headers=A);j=c.get("/api/admin/station/nuke",headers=A).json();chk("la suppression programmée s'annule",j.get("nuke") is None)
+r=c.post("/api/admin/station/nuke",json={"station":"x","phrase":"SUPPRIMER TOUT"},headers={"Authorization":f"Bearer {tok}"});chk(f"suppression totale réservée à l'admin ({r.status_code})",r.status_code==403)
+
+# 29 les textes de l'Équipe réécrits par l'admin : réservés à l'admin, sans HTML, clés piégées refusées
+if atok:
+    st=c.get("/api/settings").json();st["equipe_textes"]={"rei_atelier.bonjour":"Salut <script>x</script>|Hé","../x":"piège","sayuri_page.fin":"Va."}
+    r=c.put("/api/settings",json=st,headers=A);j=c.get("/api/settings").json().get("equipe_textes",{})
+    chk(f"textes de l'Équipe enregistrés et nettoyés ({r.status_code})",r.status_code==200 and "<" not in j.get("rei_atelier.bonjour","x") and "../x" not in j and j.get("sayuri_page.fin")=="Va.")
+r=c.put("/api/settings",json={"equipe_textes":{"rei_atelier.bonjour":"pirate"}},headers={"Authorization":f"Bearer {tok}"});chk(f"réécrire l'Équipe est réservé à l'admin ({r.status_code})",r.status_code==403)
+
+# 30 le Salon : les derniers messages, dans l'ordre ; fermé sans compte
+if tok:
+    H2={"Authorization":f"Bearer {tok}","x-forwarded-for":"3.3.6.1, 10.0.4.1"}
+    for i in range(3): c.post("/api/chat/messages",json={"text":f"msg{i}","channel_id":"general"},headers=H2)
+    j=c.get("/api/chat/messages?channel=general&limit=2",headers=H2).json()
+    chk("le Salon renvoie les derniers messages, dans l'ordre",[m.get("text") for m in j]==["msg1","msg2"])
+r=c.get("/api/chat/messages?channel=general");chk(f"le Salon est fermé sans compte ({r.status_code})",r.status_code==401)
+
+# 31 le registre des licences : réservé à l'admin, liens en https, preuves limitées aux images et PDF, avec empreinte, et gardées après « retirer »
+r=c.get("/api/admin/licences");chk(f"le registre des licences est fermé sans compte ({r.status_code})",r.status_code in (401,403))
+if tok:
+    r=c.get("/api/admin/licences",headers={"Authorization":f"Bearer {tok}"});chk(f"le registre des licences est réservé à l'admin ({r.status_code})",r.status_code in (401,403))
+if atok:
+    r=c.post("/api/admin/licences",json={"asset":"Pack","lien":"javascript:alert(1)"},headers=A);chk(f"lien piégé refusé dans le registre ({r.status_code})",r.status_code==400)
+    r=c.post("/api/admin/licences",json={"asset":"Pack","lien":"https://x.itch.io/pack","termes":"Commercial use OK"},headers=A);lid=r.json().get("id")
+    import base64 as _b
+    r=c.post(f"/api/admin/licences/{lid}/preuves",json={"nom":"x.html","data":_b.b64encode(b"<html><script>x</script>").decode()},headers=A);chk(f"preuve qui n'est ni image ni PDF refusée ({r.status_code})",r.status_code==415)
+    r=c.post(f"/api/admin/licences/{lid}/preuves",json={"nom":"cap.png","sorte":"capture","data":_b.b64encode(b"\x89PNG\r\n\x1a\n"+b"0"*40).decode()},headers=A);j=r.json()
+    chk(f"preuve PNG gardée avec son empreinte ({r.status_code})",r.status_code==200 and len(j.get("sha256",""))==64 and "data" not in j)
+    c.put(f"/api/admin/licences/{lid}",json={"asset":"Pack","lien":"https://x.itch.io/pack","termes":"Personal use only"},headers=A)
+    c.delete(f"/api/admin/licences/{lid}",headers=A);ex=c.get("/api/admin/licences/export",headers=A).json()
+    f=[x for x in ex.get("fiches",[]) if x.get("id")==lid]
+    chk("fiche retirée gardée avec l'historique des termes d'origine et ses preuves",bool(f) and f[0].get("retire") is True and any(h.get("avant")=="Commercial use OK" for h in f[0].get("historique",[])) and len(f[0].get("preuves",[]))==1)
+
+# 32 la garde anti-robot : sans preuve, trop rapide, preuve fausse, champ piège, preuve réutilisée → refusé ; preuve juste → accepté
+import garde as _g, hashlib as _h, json as _j, base64 as _b64, time as _t
+_g.ACTIF=True
+def _sol(d,hp="",age=3):
+    d=dict(d);d["at"]=d["at"]-age;d["sig"]=_g._sig(d["salt"],d["at"],d["diff"]);n=0
+    while _g._zeros(_h.sha256(f"{d['salt']}{n}".encode()).digest())<d["diff"]: n+=1
+    d["nonce"]=str(n);d["hp"]=hp;return _b64.b64encode(_j.dumps(d).encode()).decode()
+H5={"x-forwarded-for":"5.5.5.5, 10.0.5.5"}
+r=c.post("/api/subscribers",json={"email":"robot@x.fr"},headers=H5);chk(f"garde : sans preuve, refusé ({r.status_code})",r.status_code==403)
+d=c.get("/api/garde/defi").json()
+r=c.post("/api/subscribers",json={"email":"robot@x.fr"},headers={**H5,"x-garde":_sol(d,age=0)});chk(f"garde : trop rapide, refusé ({r.status_code})",r.status_code==403)
+bad=_j.loads(_b64.b64decode(_sol(c.get("/api/garde/defi").json())));bad["nonce"]="0" if bad["nonce"]!="0" else "1"
+r=c.post("/api/subscribers",json={"email":"robot@x.fr"},headers={**H5,"x-garde":_b64.b64encode(_j.dumps(bad).encode()).decode()});chk(f"garde : preuve fausse, refusée ({r.status_code})",r.status_code==403)
+r=c.post("/api/subscribers",json={"email":"robot@x.fr"},headers={**H5,"x-garde":_sol(c.get("/api/garde/defi").json(),hp="http://spam")});chk(f"garde : champ piège rempli, refusé ({r.status_code})",r.status_code==403)
+ok=_sol(c.get("/api/garde/defi").json())
+r=c.post("/api/subscribers",json={"email":"humain@x.fr"},headers={**H5,"x-garde":ok});chk(f"garde : preuve juste, acceptée ({r.status_code})",r.status_code<300)
+r=c.post("/api/subscribers",json={"email":"humain2@x.fr"},headers={"x-forwarded-for":"5.5.5.6, 10.0.5.6","x-garde":ok});chk(f"garde : une preuve ne sert qu'une fois ({r.status_code})",r.status_code==403)
+_g.ACTIF=False
+
+# 27b le Voyage : sans visa, rien ne sort de l'Atelier ; les endroits masqués restent cachés ; chaque niveau a ses portes
+async def mkvoy():
+    await db.users.insert_one({"id":"v1","email":"v@b.fr","name":"Visiteuse"})
+    await db.stations.insert_one({"slug":"atelier-visiteuse","nom":"Atelier de la visiteuse","proprietaires":["v1"],"ouverte":False})  # une créatrice (sa Station n'est pas encore ouverte)
+    await db.atelier_universes.insert_many([{"id":"uv1","name":"Monde ouvert"},{"id":"uv2","name":"Monde secret"}])
+    await db.atelier_items.insert_many([{"id":"iv1","title":"Fiche ouverte","universe_id":"uv1","content":"<b>ok</b>","fields":{}},{"id":"iv2","title":"Fiche secrète","universe_id":"uv2","content":"x","fields":{}},{"id":"iv3","title":"Brouillon","universe_id":None,"content":"y","fields":{}}])
+anyio.run(mkvoy)
+vt=server._mint_token("v1","v@b.fr");V={"Authorization":f"Bearer {vt}"}
+r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : l'Atelier est fermé sans visa ({r.status_code})",r.status_code==403)
+r=c.get("/api/admin/voyage",headers=V);chk(f"Voyage : le guichet de l'hôte est fermé aux autres ({r.status_code})",r.status_code==403)
+r=c.post("/api/voyage/demande",json={"niveau":"regard","duree":"7j"},headers=V);chk(f"Voyage : guichet fermé tant que l'hôte ne l'a pas ouvert ({r.status_code})",r.status_code==403)
+r=c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=V);chk(f"Voyage : un invité n'ouvre pas le guichet ({r.status_code})",r.status_code==403)
+if atok: c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=A)
+r=c.post("/api/voyage/demande",json={"niveau":"dieu","duree":"7j"},headers=V);chk(f"Voyage : un niveau inventé est refusé ({r.status_code})",r.status_code==422)
+r=c.post("/api/voyage/demande",json={"niveau":"ensemble","duree":"30j","message":"Bonjour"},headers=V);vid=r.json().get("id");chk(f"Voyage : une demande de visa part ({r.status_code})",r.status_code==200 and r.json().get("statut")=="demande")
+r=c.post("/api/voyage/demande",json={"niveau":"regard","duree":"7j"},headers=V);chk(f"Voyage : une seule demande en attente ({r.status_code})",r.status_code==409)
+r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : une demande n'ouvre rien ({r.status_code})",r.status_code==403)
+if atok:
+    r=c.post(f"/api/admin/voyage/{vid}/accepter",json={"niveau":"regard","duree":"7j"},headers=A);chk("Voyage : l'hôte accepte, en baissant le niveau",r.status_code==200 and r.json().get("statut")=="actif" and r.json().get("niveau")=="regard")
+    c.put("/api/admin/voyage-masques",json={"univers":["uv2"],"sections":["inbox","<x>"]},headers=A)
+    j=c.get("/api/voyage/atelier",headers=V).json();ids=[f["id"] for f in j.get("fiches",[])];un=[u["id"] for u in j.get("univers",[])]
+    chk("Voyage : le monde masqué et ses fiches restent cachés",("iv1" in ids) and ("iv2" not in ids) and ("uv2" not in un))
+    chk("Voyage : au regard, ni brouillons ni manuscrits",("inbox" not in j) and ("manuscrits" not in j))
+    chk("Voyage : le texte des fiches sort sans HTML","<b>" not in str(j))
+    r=c.post("/api/voyage/notes",json={"texte":"Coucou"},headers=V);chk(f"Voyage : au regard, pas de note ({r.status_code})",r.status_code==403)
+    r=c.get("/api/voyage/commun",headers=V);chk(f"Voyage : au regard, pas de table commune ({r.status_code})",r.status_code==403)
+    c.put(f"/api/admin/voyage/{vid}",json={"niveau":"ensemble"},headers=A)
+    r=c.post("/api/voyage/notes",json={"texte":"Coucou"},headers=V);chk(f"Voyage : avec le bon niveau, la note part ({r.status_code})",r.status_code==200)
+    j=c.get("/api/voyage/atelier",headers=V).json();chk("Voyage : une section masquée reste cachée même en coulisses","inbox" not in j and "manuscrits" in j)
+    r=c.post("/api/voyage/commun",json={"titre":"Ensemble","texte":"a"},headers=V);chk(f"Voyage : la table commune s'écrit à plusieurs ({r.status_code})",r.status_code==200)
+    r=c.post("/api/admin/voyage/inviter",json={"email":"personne@x.fr","niveau":"regard","duree":"24h"},headers=A);chk(f"Voyage : on n'invite qu'un compte qui existe ({r.status_code})",r.status_code==404)
+    c.post(f"/api/admin/voyage/{vid}/retirer",headers=A)
+    r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : un visa retiré ferme l'Atelier aussitôt ({r.status_code})",r.status_code==403)
+    j=c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"regard","duree":"24h"},headers=A).json()
+    async def vieillir(): await db.visas.update_one({"id":j.get("id")},{"$set":{"fin":"2000-01-01T00:00:00+00:00"}})
+    anyio.run(vieillir)
+    r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : un visa expiré ne sert plus ({r.status_code})",r.status_code==403)
+    c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"regard","duree":"30j"},headers=A)
+    r=c.post("/api/voyage/prolonger",json={"niveau":"regard","duree":"7j"},headers=V);chk(f"Voyage : on ne prolonge pas un visa loin de sa fin ({r.status_code})",r.status_code==409)
+    j=c.post("/api/admin/voyage/inviter",json={"email":"v@b.fr","niveau":"notes","duree":"24h"},headers=A).json()
+    r=c.post("/api/voyage/prolonger",json={"niveau":"notes","duree":"7j"},headers=V);chk(f"Voyage : un visa qui expire se prolonge sur demande ({r.status_code})",r.status_code==200 and r.json().get("origine")=="prolongation")
+    c.put("/api/admin/voyage-essai",json={"ouvert":False},headers=A)
+    r=c.get("/api/voyage/atelier",headers=V);chk(f"Voyage : guichet refermé, l'Atelier se ferme aussi ({r.status_code})",r.status_code==403)
+# 27c le registre des Stations : public, sans rien de privé ; seuls l'admin inscrit et retire
+r=c.post("/api/admin/stations/essais",headers=V);chk(f"Registre : un visiteur n'ajoute pas de Station ({r.status_code})",r.status_code==403)
+if atok:
+    c.post("/api/admin/stations/essais",headers=A)
+    r=c.put("/api/admin/stations/ici",json={"slug":"../brichel","nom":"x"},headers=A);chk(f"Registre : identifiant de Station piégé refusé ({r.status_code})",r.status_code==422)
+    r=c.put("/api/admin/stations/ici",json={"slug":"brichel","nom":"Station Brichel","couleurs":["#0a0609","javascript:x"],"email":"secret@x.fr"},headers=A);chk("Registre : couleurs piégées retirées",r.status_code==200 and r.json().get("couleurs")==["#0a0609"])
+    j=c.get("/api/stations?q=sakura").json();chk("Registre : la recherche trouve une Station par son nom",len(j)==1 and j[0]["slug"]=="hana-sato")
+    j=c.get("/api/stations").json();chk("Registre : rien de privé dans les fiches publiques","secret@x.fr" not in str(j) and "_id" not in str(j) and len(j)>=6)
+    r=c.get("/api/stations?q=.*");chk(f"Registre : une recherche piégée ne casse rien ({r.status_code})",r.status_code==200 and r.json()==[])
+    c.delete("/api/admin/stations/essais",headers=A);j=c.get("/api/stations").json();chk("Registre : les Stations d'essai se retirent d'un geste",len(j)==1)
+
+# 27d la plateforme : chaque Station ne voit que ses données ; les rôles sont par Station ; la plateforme reste à son admin
+MI={"host":"ada-okonkwo.stationexus.store"}
+r=c.get("/api/creations/film1",headers={"host":"inconnue.stationexus.store"});chk(f"Plateforme : une Station inconnue ne répond pas ({r.status_code})",r.status_code==404)
+if atok:
+    r=c.post("/api/admin/stations",json={"slug":"ada-okonkwo","nom":"Station Okonkwo","proprietaires":["v@b.fr"]},headers={**A,**MI});chk(f"Plateforme : on n'ouvre pas une Station depuis une autre ({r.status_code})",r.status_code in (403,404))
+    r=c.post("/api/admin/stations",json={"slug":"ada-okonkwo","nom":"Station Okonkwo","artiste":"Ada","proprietaires":["v@b.fr"]},headers=A);chk(f"Plateforme : l'admin ouvre une nouvelle Station ({r.status_code})",r.status_code==200 and "proprietaires" not in r.json())
+    r=c.post("/api/admin/stations",json={"slug":"ada-okonkwo","nom":"Doublon"},headers=A);chk(f"Plateforme : une adresse de Station ne sert qu'une fois ({r.status_code})",r.status_code==409)
+    j=c.get("/api/stations/ada-okonkwo").json();chk("Plateforme : la fiche publique ne montre pas les propriétaires","proprietaires" not in j)
+    r=c.get("/api/creations/film1",headers=MI);chk(f"Plateforme : les œuvres de Brichel n'apparaissent pas chez Ada ({r.status_code})",r.status_code==404)
+    r=c.get("/api/creations/film1");chk(f"Plateforme : chez Brichel, ses œuvres sont toujours là ({r.status_code})",r.status_code==200)
+    r=c.post("/api/creations",json={"title":"Les Lanternes","category":"bd"},headers={**V,**MI});mid=r.json().get("id") if r.status_code<300 else None
+    chk(f"Plateforme : Ada publie dans sa Station ({r.status_code})",bool(mid))
+    r=c.get(f"/api/creations/{mid}",headers=MI);chk(f"Plateforme : Ada retrouve son œuvre chez elle ({r.status_code})",r.status_code==200)
+    r=c.post("/api/creations",json={"title":"Intrus","category":"bd"},headers=V);chk(f"Plateforme : Ada n'est pas admin chez Brichel ({r.status_code})",r.status_code==403)
+    # 27e la Station dans le chemin (stationexus.store/ada : l'app appelle /api/~ada/…), comme les pages des studios sur Steam
+    r=c.get(f"/api/~ada-okonkwo/creations/{mid}");chk(f"Chemin : l'œuvre de Ada s'ouvre par son chemin ({r.status_code})",r.status_code==200)
+    r=c.get("/api/~ada-okonkwo/creations/film1");chk(f"Chemin : les œuvres de Brichel n'apparaissent pas par le chemin de Ada ({r.status_code})",r.status_code==404)
+    r=c.get(f"/api/creations/{mid}");chk(f"Chemin : sans chemin, l'œuvre de Ada n'est pas chez Brichel ({r.status_code})",r.status_code==404)
+    r=c.get("/api/~inconnue/creations/film1");chk(f"Chemin : une Station inconnue ne répond pas ({r.status_code})",r.status_code==404)
+    r=c.get("/api/~voyage/creations/film1");chk(f"Chemin : un mot réservé n'est pas une Station (on reste chez Brichel) ({r.status_code})",r.status_code==200)
+    r=c.post("/api/~ada-okonkwo/creations",json={"title":"Par le chemin","category":"bd"},headers=V);chk(f"Chemin : Ada publie chez elle par son chemin ({r.status_code})",r.status_code<300)
+    r=c.post("/api/~ada-okonkwo/creations",json={"title":"Intrus","category":"bd"},headers=A);chk(f"Chemin : l'admin de la plateforme n'écrit pas chez Ada par le chemin ({r.status_code})",r.status_code==403)
+    r=c.get("/api/~ada-okonkwo/creations/film1",headers={"host":"ada-okonkwo.stationexus.store"});chk(f"Chemin : le sous-domaine et le chemin disent la même Station ({r.status_code})",r.status_code==404)
+    r=c.post("/api/admin/stations",json={"slug":"voyage","nom":"Pirate"},headers=A);chk(f"Chemin : aucune Station ne prend le nom d'une page de la plateforme ({r.status_code})",r.status_code==422)
+    r=c.post("/api/creations",json={"title":"Intrus","category":"bd"},headers={**A,**MI});chk(f"Plateforme : l'admin de la plateforme n'écrit pas chez Ada à sa place ({r.status_code})",r.status_code==403)
+    r=c.get("/api/admin/tour",headers={**V,**MI});chk(f"Plateforme : la tour de contrôle reste fermée à une propriétaire ({r.status_code})",r.status_code==403)
+    r=c.get(f"/api/creations/{mid}",headers={"host":"atelier-sauvage.stationexus.store"});chk(f"Plateforme : une Station fermée ou absente ne sert rien ({r.status_code})",r.status_code==404)
+    r=c.get(f"/api/creations/{mid}");chk(f"Plateforme : l'œuvre de Ada introuvable depuis l'adresse de Brichel ({r.status_code})",r.status_code==404)
+    c.put("/api/atelier/config",json={"modules":["carnet"]},headers={**V,**MI})
+    mb=(c.get("/api/atelier/config",headers=A).json() or {}).get("modules") or []
+    mm=(c.get("/api/atelier/config",headers={**V,**MI}).json() or {}).get("modules") or []
+    chk("Plateforme : chaque Station a sa propre configuration d'Atelier",mm==["carnet"] or set(mm)!=set(mb))
+    async def compte():
+        return await server.db_brute.creations.count_documents({"station":{"$exists":False}})
+    chk("Plateforme : toute donnée porte sa Station",anyio.run(compte)==0)
+
+# 33 Planches : un manga envoyé en PDF ou en CBZ se lit page à page ; un chapitre payant ne laisse sortir aucune page
+if atok:
+    import io as _io,zipfile as _zf,pymupdf as _pm
+    from PIL import Image as _Im
+    async def mkpl():
+        await db.creations.insert_one({"id":"manga1","title":"Manga","category":"manga","is_paid":True,"free_chapters":1,"order":20,"launch_type":"chapters","sens_lecture":"rtl",
+            "chapters":[{"id":"m1","title":"Un","content":""},{"id":"m2","title":"Deux","content":""}]})
+    anyio.run(mkpl)
+    d=_pm.open();[d.new_page(width=400,height=600).insert_text((40,80),f"Page {i+1}",fontsize=30) for i in range(3)];pdf=d.tobytes()
+    r=c.post("/api/creations/manga1/chapters/m1/planches",files=[("files",("tome1.pdf",pdf,"application/pdf"))],headers=A);chk(f"Planches : un PDF devient 3 pages ({r.status_code})",r.status_code==200 and r.json().get("pages")==3)
+    zb=_io.BytesIO();z=_zf.ZipFile(zb,"w")
+    for n in ("p10.png","p2.png","p1.png"):
+        ib=_io.BytesIO();_Im.new("RGB",(300,450),(int(n[1:-4])*20,0,0)).save(ib,"PNG");z.writestr("chap/"+n,ib.getvalue())
+    z.writestr("__MACOSX/._p1.png",b"x");z.writestr("lisez-moi.txt",b"x");z.close()
+    r=c.post("/api/creations/manga1/chapters/m2/planches",files=[("files",("ch2.cbz",zb.getvalue(),"application/zip"))],headers=A);chk(f"Planches : une archive CBZ donne ses images seules, dans l'ordre naturel ({r.status_code})",r.status_code==200 and r.json().get("pages")==3)
+    r=c.post("/api/creations/manga1/chapters/m2/planches",files=[("files",("x.exe",b"MZ\x90\x00","application/octet-stream"))],headers=A);chk(f"Planches : un fichier qui n'est ni PDF, ni archive, ni image est refusé ({r.status_code})",r.status_code==400)
+    r=c.post("/api/creations/manga1/chapters/m1/planches",files=[("files",("t.pdf",pdf,"application/pdf"))],headers={"Authorization":f"Bearer {tok}"});chk(f"Planches : seul l'artiste envoie des pages ({r.status_code})",r.status_code==403)
+    j=c.post("/api/creations/manga1/chapters/m1/planches/lien").json();chk("Planches : le chapitre gratuit se lit sans compte, dans son sens",j.get("sens")=="rtl" and len(j.get("pages",[]))==3)
+    r=c.get(j["pages"][0]["url"]);chk(f"Planches : la page arrive en image légère ({r.status_code})",r.status_code==200 and r.headers.get("content-type")=="image/webp")
+    r=c.post("/api/creations/manga1/chapters/m2/planches/lien");chk(f"Planches : le chapitre payant reste fermé sans achat ({r.status_code})",r.status_code==403)
+    ja=c.post("/api/creations/manga1/chapters/m2/planches/lien",headers=A).json()
+    pid=ja["pages"][0]["url"].split("/planches/")[1].split("?")[0]
+    r=c.get(f"/api/creations/manga1/planches/{pid}");chk(f"Planches : une page payante sans lien signé est refusée ({r.status_code})",r.status_code==403)
+    r=c.get(f"/api/creations/manga1/planches/{pid}?"+j["pages"][0]["url"].split("?")[1]);chk(f"Planches : le lien d'un chapitre gratuit n'ouvre pas un chapitre payant ({r.status_code})",r.status_code==403)
+    g=c.get("/api/creations/manga1").json();chk("Planches : un chapitre verrouillé ne montre que son nombre de pages",g["chapters"][1]["planches"]==[] and g["chapters"][1]["pages"]==3)
+    full=c.get("/api/creations/manga1",headers=A).json();full["chapters"][0]["planches"]=["piege"];full["chapters"][1]["planches"]=[]
+    r=c.put("/api/creations/manga1",json=full,headers=A);g=c.get("/api/creations/manga1",headers=A).json()
+    chk(f"Planches : enregistrer l'œuvre ne touche jamais aux pages ({r.status_code})",r.status_code==200 and len(g["chapters"][0]["planches"])==3 and "piege" not in g["chapters"][0]["planches"] and len(g["chapters"][1]["planches"])==3)
+
+# 34 le Voyage entre Stations : le visa vise une Station précise, le passeport est à soi, l'hôte bloque, l'image piégée ne passe pas
+async def mkvoy2():
+    await db.users.insert_many([{"id":"w1","email":"w@b.fr","name":"Voyageur"},{"id":"nc1","email":"nc@b.fr","name":"Lecteur"}])
+    await db.stations.insert_one({"slug":"atelier-voyageur","nom":"Atelier du voyageur","proprietaires":["w1"],"ouverte":False})
+anyio.run(mkvoy2)
+W={"Authorization":f"Bearer {server._mint_token('w1','w@b.fr')}"};VM={**V,**MI}
+NC={"Authorization":f"Bearer {server._mint_token('nc1','nc@b.fr')}"}
+r=c.get("/api/voyage/destinations",headers=NC);chk(f"Voyage+ : un lecteur sans Station ne voit pas les départs ({r.status_code})",r.status_code==403)
+r=c.get("/api/voyage/passeport",headers=NC);chk(f"Voyage+ : un lecteur sans Station n'a pas de passeport ({r.status_code})",r.status_code==403)
+r=c.post("/api/voyage/demande",json={"niveau":"regard","duree":"7j"},headers=NC);chk(f"Voyage+ : un lecteur sans Station ne demande pas de visa ({r.status_code})",r.status_code==403 and "créateurs" in r.json().get("detail",""))
+import io as _io, base64 as _b64
+from PIL import Image as _Im
+_bf=_io.BytesIO();_Im.new("RGB",(900,600),(200,40,40)).save(_bf,"PNG");PNG="data:image/png;base64,"+_b64.b64encode(_bf.getvalue()).decode()
+j=c.get("/api/voyage/passeport",headers=W).json();chk("Voyage+ : le passeport a son numéro et sa matière par défaut",j.get("numero","").startswith("NX-") and j.get("matiere")=="lames")
+r=c.put("/api/voyage/passeport",json={"photo":"data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="},headers=W);chk(f"Voyage+ : une image SVG est refusée ({r.status_code})",r.status_code==422)
+r=c.put("/api/voyage/passeport",json={"photo":"data:image/png;base64,PHNjcmlwdD4="},headers=W);chk(f"Voyage+ : un faux PNG est refusé ({r.status_code})",r.status_code==422)
+r=c.put("/api/voyage/passeport",json={"matiere":"or-massif"},headers=W);chk(f"Voyage+ : une matière inventée est refusée ({r.status_code})",r.status_code==422)
+r=c.put("/api/voyage/passeport",json={"photo":PNG,"matiere":"cristal"},headers=W);j=c.get("/api/voyage/passeport",headers=W).json()
+chk(f"Voyage+ : la photo est réduite et réécrite en JPEG ({r.status_code})",r.status_code==200 and j["photo"].startswith("data:image/jpeg") and j["matiere"]=="cristal")
+chk("Voyage+ : le passeport d'un autre ne montre pas ta photo",c.get("/api/voyage/passeport",headers=V).json().get("photo")=="")
+r=c.post("/api/voyage/demande?station=nulle-part",json={"niveau":"regard","duree":"7j"},headers=W);chk(f"Voyage+ : une Station inconnue ne prend pas de demande ({r.status_code})",r.status_code==404)
+r=c.post("/api/voyage/demande?station=../x",json={"niveau":"regard","duree":"7j"},headers=W);chk(f"Voyage+ : une adresse de Station piégée est refusée ({r.status_code})",r.status_code==422)
+if atok:
+    r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"notes","duree":"7j"},headers=W);chk(f"Voyage+ : guichet fermé chez Ada tant qu'elle ne l'ouvre pas ({r.status_code})",r.status_code==403)
+    r=c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=W|MI);chk(f"Voyage+ : un voyageur n'ouvre pas le guichet de Ada ({r.status_code})",r.status_code==403)
+    c.put("/api/admin/voyage-essai",json={"ouvert":True},headers=VM)
+    r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"notes","duree":"7j","message":"Salut"},headers=V);chk(f"Voyage+ : Ada ne demande pas de visa chez elle, même depuis ailleurs ({r.status_code})",r.status_code==400)
+    r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"notes","duree":"7j","message":"Salut"},headers=W);wid=r.json().get("id");chk(f"Voyage+ : la demande part vers Ada depuis une autre Station ({r.status_code})",r.status_code==200)
+    chk("Voyage+ : la demande arrive chez Ada",any(x["id"]==wid for x in c.get("/api/admin/voyage",headers=VM).json()["visas"]))
+    chk("Voyage+ : la demande n'arrive pas chez Brichel",not any(x["id"]==wid for x in c.get("/api/admin/voyage",headers=A).json()["visas"]))
+    r=c.post(f"/api/admin/voyage/{wid}/accepter",json={},headers=A);chk(f"Voyage+ : Brichel ne valide pas un visa de chez Ada ({r.status_code})",r.status_code==404)
+    r=c.post(f"/api/admin/voyage/{wid}/accepter",json={},headers=VM);chk(f"Voyage+ : Ada valide chez elle ({r.status_code})",r.status_code==200)
+    r=c.get("/api/voyage/atelier?station=ada-okonkwo",headers=W);chk(f"Voyage+ : avec le visa, l'Atelier de Ada s'ouvre ({r.status_code})",r.status_code==200)
+    r=c.get("/api/voyage/atelier",headers=W);chk(f"Voyage+ : le visa de Ada n'ouvre pas l'Atelier de Brichel ({r.status_code})",r.status_code==403)
+    j=c.get("/api/admin/voyage",headers=VM).json();chk("Voyage+ : Ada voit ce que le voyageur a consulté",any(x["user_id"]=="w1" and "Atelier" in x["t"] for x in j.get("journal",[])))
+    chk("Voyage+ : Brichel ne voit pas le journal de Ada",not any(x.get("user_id")=="w1" for x in c.get("/api/admin/voyage",headers=A).json().get("journal",[])))
+    j=c.get("/api/voyage/passeport",headers=W).json();chk("Voyage+ : le sceau de Ada est dans le passeport",any(x["station"]=="ada-okonkwo" for x in j["sceaux"]) and j["visas"].get("ada-okonkwo",{}).get("statut")=="actif")
+    j=c.get("/api/voyage/destinations",headers=W).json();chk("Voyage+ : les départs montrent le guichet ouvert de Ada",any(x["slug"]=="ada-okonkwo" and x["guichet"] for x in j))
+    chk("Voyage+ : les départs ne montrent jamais les propriétaires","proprietaires" not in str(j) and "v@b.fr" not in str(j))
+    chk("Voyage+ : Ada voit sa Station marquée « chez toi »",any(x["slug"]=="ada-okonkwo" and x["chez_toi"] for x in c.get("/api/voyage/destinations",headers=V).json()))
+    r=c.put("/api/admin/voyage-arrivee",json={"style":"<script>"},headers=VM);chk(f"Voyage+ : une animation inventée est refusée ({r.status_code})",r.status_code==422)
+    r=c.put("/api/admin/voyage-arrivee",json={"style":"pinceau"},headers=W|MI);chk(f"Voyage+ : un voyageur ne change pas l'arrivée de Ada ({r.status_code})",r.status_code==403)
+    c.put("/api/admin/voyage-arrivee",json={"style":"pinceau"},headers=VM);chk("Voyage+ : Ada choisit son animation d'arrivée",c.get("/api/voyage/ouvert?station=ada-okonkwo").json().get("arrivee")=="pinceau")
+    r=c.post(f"/api/admin/voyage/{wid}/bloquer",headers=A);chk(f"Voyage+ : Brichel ne bloque pas chez Ada ({r.status_code})",r.status_code==404)
+    c.post(f"/api/admin/voyage/{wid}/bloquer",headers=VM)
+    r=c.get("/api/voyage/atelier?station=ada-okonkwo",headers=W);chk(f"Voyage+ : bloqué, l'Atelier se ferme aussitôt ({r.status_code})",r.status_code==403)
+    r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"regard","duree":"24h"},headers=W);chk(f"Voyage+ : bloqué, ses demandes n'arrivent plus ({r.status_code})",r.status_code==403)
+    c.delete("/api/admin/voyage-bloques/w1",headers=VM)
+    r=c.post("/api/voyage/demande?station=ada-okonkwo",json={"niveau":"regard","duree":"24h"},headers=W);chk(f"Voyage+ : débloqué, il peut redemander ({r.status_code})",r.status_code==200)
+    c.post("/api/voyage/annuler?station=ada-okonkwo",headers=W);j=c.get("/api/voyage/moi?station=ada-okonkwo",headers=W).json()
+    chk("Voyage+ : le voyageur retire sa demande",j["visas"][0]["statut"]=="annule")
+    r=c.post("/api/admin/voyage/inviter",json={"email":"nc@b.fr","niveau":"regard","duree":"24h"},headers=VM);chk(f"Voyage+ : on n'invite qu'un créateur qui a sa Station ({r.status_code})",r.status_code==404)
+    # 35 l'affiche, les amies, les suivies, le billet
+    r=c.put("/api/voyage/ma-station",json={"accroche":"Un fleuve d'or <script>x</script>","genres":["BD"],"amies":["ada-okonkwo","nulle-part","../x"]},headers=VM)
+    j=r.json();chk(f"Affiche : Ada règle son accroche, sans balise ({r.status_code})",r.status_code==200 and "<script>" not in j.get("accroche","") and j.get("accroche","").startswith("Un fleuve"))
+    chk("Affiche : une Station ne s'ajoute pas à ses amies, et les inconnues sont ignorées",j.get("amies")==[])
+    r=c.put("/api/voyage/ma-station",json={"accroche":"pirate"},headers=W|MI);chk(f"Affiche : un voyageur ne change pas l'affiche de Ada ({r.status_code})",r.status_code==403)
+    r=c.put("/api/voyage/ma-station/banniere",json={"image":"data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="},headers=VM);chk(f"Affiche : une bannière SVG est refusée ({r.status_code})",r.status_code==422)
+    r=c.put("/api/voyage/ma-station/banniere",json={"image":PNG},headers=VM);v=r.json().get("banniere")
+    g=c.get("/api/voyage/banniere/ada-okonkwo");chk(f"Affiche : la bannière est réécrite en JPEG et servie à tous ({r.status_code}/{g.status_code})",bool(v) and g.status_code==200 and g.headers.get("content-type")=="image/jpeg" and g.content[:2]==b"\xff\xd8")
+    r=c.get("/api/voyage/banniere/..%2Fx");chk(f"Affiche : un chemin de bannière piégé ne sort rien ({r.status_code})",r.status_code==404)
+    chk("Affiche : les départs montrent la bannière de Ada",any(x["slug"]=="ada-okonkwo" and x.get("banniere")==v for x in c.get("/api/voyage/destinations",headers=W).json()))
+    async def mkami(): await db.stations.insert_one({"slug":"hana-sato","nom":"Station Sakura","artiste":"Hana","ouverte":True,"proprietaires":["nc-hana"]})
+    anyio.run(mkami)
+    c.put("/api/voyage/ma-station",json={"amies":["hana-sato"]},headers=VM)
+    j=c.get("/api/voyage/amies",headers=MI).json();chk("Amies : la Station de Ada montre Hana à ses lecteurs, sans ses propriétaires",len(j)==1 and j[0]["slug"]=="hana-sato" and "proprietaires" not in str(j) and j[0]["adresse"]=="/hana-sato")
+    chk("Amies : la Station de Brichel n'a pas les amies de Ada",c.get("/api/voyage/amies").json()==[])
+    c.put("/api/voyage/passeport",json={"suivies":["ada-okonkwo","../x","ada-okonkwo"]},headers=W)
+    chk("Suivies : le passeport garde les Stations suivies, propres et sans doublon",c.get("/api/voyage/passeport",headers=W).json().get("suivies")==["ada-okonkwo"])
+    r=c.post("/api/voyage/billet",json={"station":"ada-okonkwo"},headers=NC);chk(f"Billet : un lecteur sans Station n'en a pas ({r.status_code})",r.status_code==403)
+    r=c.post("/api/voyage/billet",json={"station":"nulle-part"},headers=W);chk(f"Billet : pas de billet pour une Station inconnue ({r.status_code})",r.status_code==404)
+    b=c.post("/api/voyage/billet",json={"station":"ada-okonkwo"},headers=W).json();bt=b.get("billet","")
+    chk("Billet : il mène à l'adresse de la Station",b.get("url","").startswith("/ada-okonkwo?billet="))
+    r=c.get("/api/auth/me",headers={"Authorization":f"Bearer {bt}"});chk(f"Billet : un billet n'est jamais une session ({r.status_code})",r.status_code==401)
+    r=c.post("/api/voyage/billet/echange",json={"billet":bt});chk(f"Billet : il n'ouvre pas une autre Station que la sienne ({r.status_code})",r.status_code==401)
+    r=c.post("/api/voyage/billet/echange",json={"billet":bt},headers=MI);tk=r.json().get("token","")
+    me=c.get("/api/auth/me",headers={"Authorization":f"Bearer {tk}"});chk(f"Billet : à l'arrivée, il devient une session du voyageur ({r.status_code})",r.status_code==200 and me.status_code==200 and me.json()["user"]["id"]=="w1")
+    r=c.post("/api/voyage/billet/echange",json={"billet":bt},headers=MI);chk(f"Billet : il ne sert qu'une fois ({r.status_code})",r.status_code==401)
+    b2=c.post("/api/voyage/billet",json={"station":"ada-okonkwo"},headers=W).json()["billet"]
+    async def vieux(): await db.brute.billets.update_many({"utilise":False},{"$set":{"fin":"2000-01-01T00:00:00+00:00"}}) if hasattr(db,"brute") else await db.billets.update_many({"utilise":False},{"$set":{"fin":"2000-01-01T00:00:00+00:00"}})
+    anyio.run(vieux)
+    r=c.post("/api/voyage/billet/echange",json={"billet":b2},headers=MI);chk(f"Billet : expiré, il ne vaut plus rien ({r.status_code})",r.status_code==401)
+    r=c.post("/api/voyage/billet/echange",json={"billet":bt[:-4]+"AAAA"},headers=MI);chk(f"Billet : un billet falsifié est refusé ({r.status_code})",r.status_code==401)
+
+# 36 les aperçus de liens (WhatsApp, Discord…) : chaque Station a son nom, son adresse et son image ; rien ne fuit d'une Station à l'autre
+import re as _re
+def og(h,k):
+    m=_re.search(r'<meta property="og:'+k+r'" content="([^"]*)"',h);return m.group(1) if m else None
+h=c.get("/api/s").text
+chk("Aperçu : la première Station répond à la racine",og(h,"url")==server._site_url() and og(h,"site_name")=="Station Nexus")
+async def fiche_ada(): await db.brute.stations.update_one({"slug":"ada-okonkwo"},{"$set":{"accroche":'BD "><script>alert(1)</script>'}})
+anyio.run(fiche_ada)
+r=c.get("/api/~ada-okonkwo/s");h=r.text
+chk("Aperçu : la Station de Ada porte son nom et son adresse",r.status_code==200 and "Station Okonkwo" in og(h,"title") and og(h,"url").endswith("/ada-okonkwo"))
+chk("Aperçu : son image vient de sa propre Station",(og(h,"image") or "").startswith(server._site_url()+"/api/~ada-okonkwo/s.jpg"))
+chk("Aperçu : l'accroche est échappée (pas de balise injectée)","<script>alert" not in h)
+r=c.get("/api/~ada-okonkwo/s.jpg");chk(f"Aperçu : la carte de la Station est une image ({r.status_code})",r.status_code==200 and r.content[:2]==b"\xff\xd8")
+r=c.get("/api/~ada-okonkwo/s/film1",follow_redirects=False)
+chk(f"Aperçu : une œuvre d'une autre Station ne s'affiche pas chez Ada ({r.status_code})",r.status_code in (302,307) and "Film" not in r.text and r.headers.get("location","").endswith("/ada-okonkwo"))
+h=c.get("/api/s/free1").text
+chk("Aperçu : une œuvre de la première Station mène à son adresse",og(h,"url")==server._site_url()+"/oeuvre/free1" and og(h,"title")=="Libre")
+r=c.get("/api/~nulle-part/s");chk(f"Aperçu : une Station inconnue n'a pas d'aperçu ({r.status_code})",r.status_code==404)
+
+# 37 les tâches automatiques passent dans chaque Station, et les annonces ne débordent jamais chez la voisine
+from tenancy import STATION as _ST
+from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+envois=[]
+async def faux_push(sub,data): envois.append((sub.get("endpoint"),data.get("url"),_ST.get()))
+_vrai_push=server._send_push_sub; server._send_push_sub=faux_push
+async def prep37():
+    await db.brute.push_subscriptions.insert_one({"id":"p-old","user_id":"lecteur-b","endpoint":"ancien-brichel","subscription":{},"pref":"all"})
+    await db.brute.push_subscriptions.insert_one({"id":"p-ada","user_id":"lecteur-m","endpoint":"chez-ada","subscription":{},"pref":"all","stations":["ada-okonkwo"]})
+    demain=(_dt.now(_tz.utc)+_td(days=1)).strftime("%Y-%m-%d")
+    for st,rid in (("brichel","r-b"),("ada-okonkwo","r-m")):
+        j=_ST.set(st)
+        try: await db.roadmap.insert_one({"id":rid,"title":"Sortie "+st,"date_type":"exact","release_date":demain})
+        finally: _ST.reset(j)
+anyio.run(prep37)
+anyio.run(server._dans_chaque_station,"test",server._roadmap_pass)
+chk("Tâches : le rappel J-1 de Brichel ne part qu'à ses abonnés",("ancien-brichel","/planning","brichel") in envois and not any(e[0]=="chez-ada" and e[2]=="brichel" for e in envois))
+chk("Tâches : le rappel J-1 de Ada passe aussi, chez ses seuls abonnés",any(e[0]=="chez-ada" and e[2]=="ada-okonkwo" for e in envois) and not any(e[0]=="ancien-brichel" and e[2]=="ada-okonkwo" for e in envois))
+envois.clear()
+async def salon_ada():
+    j=_ST.set("ada-okonkwo")
+    try: await server._broadcast_chat_push({"author_id":"x","author_name":"Ada","text":"Coucou","channel_id":"general"})
+    finally: _ST.reset(j)
+anyio.run(salon_ada)
+chk("Tâches : un message du salon de Ada n'arrive pas chez les lecteurs de Brichel",[e[0] for e in envois]==["chez-ada"])
+server._send_push_sub=_vrai_push
+pris=[]
+async def capte(data): pris.append((_ST.get(),data.get("url")))
+server._webpush_send=lambda sub,payload: pris.append((_ST.get(),__import__("json").loads(payload)["url"]))
+server.VAPID_PRIVATE_KEY=server.VAPID_PRIVATE_KEY or "x"
+async def lien_ada():
+    j=_ST.set("ada-okonkwo")
+    try: await server._send_push_sub({"id":"z","subscription":{}},{"url":"/oeuvre/abc"})
+    finally: _ST.reset(j)
+anyio.run(lien_ada)
+chk("Tâches : une notification de Ada ouvre la page dans SA Station",pris and pris[-1][1]=="/ada-okonkwo/oeuvre/abc")
+vus=[]
+async def faux_notif(c,u,kind,i,early=False,tier=""): vus.append((_ST.get(),c["id"]))
+server._notify_release=faux_notif
+async def prep_sortie():
+    t=(_dt.now(_tz.utc)-_td(minutes=1)).isoformat()
+    for st,cid in (("brichel","sortie-b"),("ada-okonkwo","sortie-m")):
+        j=_ST.set(st)
+        try: await db.creations.insert_one({"id":cid,"title":cid,"launch_type":"chapters","chapters":[{"id":"ch-"+cid,"title":"Un","release_at":t}]})
+        finally: _ST.reset(j)
+anyio.run(prep_sortie)
+anyio.run(server._dans_chaque_station,"test",server._release_pass)
+chk("Tâches : les sorties programmées sont annoncées dans chaque Station, chacune chez elle",("brichel","sortie-b") in vus and ("ada-okonkwo","sortie-m") in vus and ("brichel","sortie-m") not in vus and ("ada-okonkwo","sortie-b") not in vus)
+anyio.run(server._dans_chaque_station,"test",server._release_pass)
+chk("Tâches : une sortie n'est annoncée qu'une fois",len(vus)==2)
+async def abo_ada():
+    r=c.post("/api/push/subscribe",json={"subscription":{"endpoint":"ancien-brichel"},"pref":"all"},headers={**MI,**{"Authorization":f"Bearer {tok}"}})
+    d=await db.brute.push_subscriptions.find_one({"endpoint":"ancien-brichel"})
+    return r.status_code,d
+code,d=anyio.run(abo_ada)
+chk(f"Tâches : un appareil abonné chez Brichel qui s'abonne chez Ada garde les deux ({code})",code==200 and set(d.get("stations",[]))=={"brichel","ada-okonkwo"})
+
+# 38 signalements : sur une Station hébergée, le créateur ET Station Nexus (l'hébergeur) sont prévenus ; ailleurs, personne d'autre
+mails=[]
+_vk=server.RESEND_API_KEY; server.RESEND_API_KEY="test"
+_vs=server.resend.Emails.send; server.resend.Emails.send=lambda p: mails.append(p["to"][0])
+r=c.post("/api/reports",json={"target_type":"autre","target_id":"","reason":"spam","details":"x","url":"/ada-okonkwo","email":"temoin@b.fr","good_faith":True},headers=MI)
+chk(f"Signalement chez Ada : Ada (créatrice) est prévenue ({r.status_code})",r.status_code==200 and "v@b.fr" in mails)
+chk("Signalement chez Ada : Station Nexus (hébergeur) reçoit sa copie","adm@b.fr" in mails)
+mails.clear()
+r=c.post("/api/reports",json={"target_type":"autre","target_id":"","reason":"spam","details":"x","url":"/","email":"temoin@b.fr","good_faith":True})
+chk("Signalement chez Brichel : la créatrice d'une autre Station n'en sait rien",r.status_code==200 and "v@b.fr" not in mails and "adm@b.fr" in mails)
+r=c.get("/api/reports",headers=A).json() if 'A' in dir() else []
+chk("Signalement : chaque Station voit les siens (celui de Ada n'est pas chez Brichel)",all(x.get("url")!="/ada-okonkwo" for x in r))
+server.RESEND_API_KEY=_vk; server.resend.Emails.send=_vs
+
+# 39 l'identité légale de la plateforme et la liste « À remplir » : lecture publique pour l'une, écriture réservée à la plateforme
+r=c.put("/api/legal-info",json={"telephone":"0102030405"});chk(f"Légal : sans compte, on ne modifie pas l'identité légale ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/legal-info",json={"telephone":"0102030405"},headers=V);chk(f"Légal : une créatrice ne modifie pas l'identité de la plateforme ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/legal-info",json={"telephone":"01 02 03 04 05","editeur":"<script>x</script>Brichel","pirate":"x","tva_regime":"franchise"},headers=A)
+j=c.get("/api/legal-info").json()
+chk(f"Légal : la plateforme enregistre, la lecture est publique ({r.status_code})",r.status_code==200 and j.get("telephone")=="01 02 03 04 05")
+chk("Légal : balises retirées, champ inconnu ignoré","<" not in j.get("editeur","") and "pirate" not in j)
+r=c.put("/api/legal-info",json={"tva_regime":"n'importe"},headers=A);chk(f"Légal : un régime de TVA inconnu est refusé ({r.status_code})",r.status_code==422)
+chk("Légal : la même identité sur toutes les Stations",c.get("/api/legal-info",headers=MI).json().get("telephone")=="01 02 03 04 05")
+r=c.get("/api/admin/tour/checklist",headers=V);chk(f"À remplir : réservé à la plateforme ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/admin/tour/checklist",json={"faits":{"relecture":"2026-12-09","../x":"1"}},headers=A)
+chk(f"À remplir : la plateforme coche, les clés douteuses sont écartées ({r.status_code})",r.status_code==200 and r.json()["faits"]=={"relecture":"2026-12-09"})
+
+# 40 l'argent : la commission sur les ventes des créateurs, le registre des revenus, les seuils
+import finances as _fin
+from datetime import date as _date
+chk("Finances : la commission ne vaut jamais le prix entier",_fin.fee_de(1000,10)==100 and _fin.fee_de(100,100)==99 and _fin.fee_de(1,10)==0)
+L=[{"annee":2026,"mois":3,"at":"2026-03-01T10:00:00+00:00","source":"commission_vente","montant":1_000_00,"brut":10_000_00,"station":"ada-okonkwo"},
+   {"annee":2026,"mois":6,"at":"2026-06-01T10:00:00+00:00","source":"propre_vente","montant":36_000_00,"brut":36_000_00,"station":"brichel"},
+   {"annee":2026,"mois":6,"at":"2026-06-02T10:00:00+00:00","source":"commission_abonnement","montant":1_000_00,"brut":10_000_00,"station":"ada-okonkwo","rembourse":500_00,"brut_rembourse":5_000_00},
+   {"annee":2025,"mois":6,"at":"2025-06-02T10:00:00+00:00","source":"propre_vente","montant":99_000_00,"brut":99_000_00}]
+B=_fin.bilan(L,_fin.config_propre({}),2026,_date(2026,7,1))
+tva=next(x for x in B["seuils"] if x["k"]=="tva_services")
+chk("Finances : seuls les revenus de l'année comptent, remboursements déduits",B["total"]==37_500_00)
+chk("Finances : la franchise de TVA est atteinte le jour où le cumul la touche",tva["etat"]=="depasse" and tva["depasse_le"]=="2026-06-02")
+chk("Finances : le scénario prudent ajoute les ventes des créateurs",B["scenario_tva"]["total"]==36_000_00+10_000_00+5_000_00)
+mic=next(x for x in B["seuils"] if x["k"]=="micro_services")
+chk("Finances : la date prévue de dépassement est calculée au rythme de l'année",mic["prevu_le"] is None or mic["prevu_le"]>"2026-07-01")
+r=c.get("/api/admin/finances",headers=V);chk(f"Finances : réservées à la plateforme ({r.status_code})",r.status_code in (401,403))
+r=c.put("/api/admin/finances/config",json={"commission_vente":80},headers=A);chk(f"Finances : une commission absurde est refusée ({r.status_code})",r.status_code==422)
+r=c.put("/api/admin/finances/config",json={"commission_vente":12,"commission_abonnement":8,"taux_cotisations":24.6,"seuils":{"tva_services":37500,"pirate":1}},headers=A)
+chk(f"Finances : la plateforme règle ses commissions ({r.status_code})",r.status_code==200 and r.json()["commission_vente"]==12 and "pirate" not in r.json()["seuils"])
+chk("Finances : les commissions en vigueur sont publiques (le créateur doit les connaître)",c.get("/api/finances/commissions").json()=={"commission_vente":12.0,"commission_abonnement":8.0})
+async def prep40():
+    j=_ST.set("ada-okonkwo")
+    try: await db.creations.insert_one({"id":"bd-ada","title":"BD de Ada","is_paid":True,"price_eur":10})
+    finally: _ST.reset(j)
+    await db.brute.users.update_one({"id":"w1"},{"$set":{"birthdate":"1990-01-01"}})
+anyio.run(prep40)
+wt=server._mint_token("w1","w@b.fr") if True else None
+W2={**MI,"Authorization":f"Bearer {wt}"}
+CO={"kind":"creation","creation_id":"bd-ada","origin_url":"https://x","consents":{"cgv_accepted":True,"immediate_access_waiver":True}}
+r=c.post("/api/payments/checkout",json=CO,headers=W2);chk(f"Paiement : une Station sans compte de paiement n'encaisse pas ({r.status_code})",r.status_code==400 and "encaisser" in r.text)
+async def compte_ada(): await db.brute.stations.update_one({"slug":"ada-okonkwo"},{"$set":{"stripe_compte":{"id":"acct_ada123456","pret":True}}})
+anyio.run(compte_ada)
+vu={}
+class _S: id="cs_test_mira"; url="https://checkout"
+def faux_create(**kw): vu.update(kw); return _S()
+_vc=server.stripe.checkout.Session.create; server.stripe.checkout.Session.create=faux_create
+r=c.post("/api/payments/checkout",json=CO,headers=W2)
+chk(f"Paiement : la vente part sur le compte de la créatrice ({r.status_code})",r.status_code==200 and vu.get("stripe_account")=="acct_ada123456")
+chk("Paiement : la commission (12 %) est prélevée au passage",vu.get("payment_intent_data",{}).get("application_fee_amount")==120)
+server.stripe.checkout.Session.create=_vc
+anyio.run(server._evenement_connect,{"type":"checkout.session.completed","account":"acct_autre12345","data":{"object":{"id":"cs_test_mira","payment_status":"paid"}}})
+async def achat():
+    j=_ST.set("ada-okonkwo")
+    try: return await db.purchases.find_one({"user_id":"w1","creation_id":"bd-ada"})
+    finally: _ST.reset(j)
+chk("Paiement : un autre compte ne peut pas valider la vente de Ada",anyio.run(achat) is None)
+anyio.run(server._evenement_connect,{"type":"checkout.session.completed","account":"acct_ada123456","data":{"object":{"id":"cs_test_mira","payment_status":"paid","payment_intent":"pi_mira"}}})
+chk("Paiement : payé chez Ada, l'accès s'ouvre chez Ada",anyio.run(achat) is not None)
+async def lignes(ref): return [x async for x in db.revenus.find({"ref":ref},{"_id":0})]
+L1=anyio.run(lignes,"cs:cs_test_mira")
+chk("Registre : la commission est calculée à l'achat, d'après le prix de la Station",len(L1)==1 and L1[0]["source"]=="commission_vente" and L1[0]["montant"]==120 and L1[0]["brut"]==1000 and L1[0]["station"]=="ada-okonkwo")
+_vr=server.stripe.Charge.retrieve; _vi=server.stripe.Invoice.retrieve
+server.stripe.Charge.retrieve=lambda *a,**k: {"amount":1000,"invoice":None,"payment_intent":"pi_mira","amount_refunded":1000}
+anyio.run(server._evenement_revenus,{"type":"application_fee.created","data":{"object":{"id":"fee_1","account":"acct_ada123456","amount":120,"charge":"ch_1"}}})
+async def n(): return await db.revenus.count_documents({"station":"ada-okonkwo"})
+chk("Registre : la notification de Stripe ne compte pas la vente une deuxième fois",anyio.run(n)==1)
+anyio.run(server._evenement_revenus,{"type":"application_fee.refunded","data":{"object":{"id":"fee_1","account":"acct_ada123456","amount_refunded":120,"charge":"ch_1"}}})
+chk("Registre : un remboursement est déduit",anyio.run(lignes,"cs:cs_test_mira")[0]["rembourse"]==120)
+server.stripe.Charge.retrieve=lambda *a,**k: {"amount":500,"invoice":"in_1","payment_intent":"pi_r"}
+server.stripe.Invoice.retrieve=lambda *a,**k: {"billing_reason":"subscription_cycle"}
+ev={"type":"application_fee.created","data":{"object":{"id":"fee_r","account":"acct_ada123456","amount":40,"charge":"ch_r","created":1796000000}}}
+anyio.run(server._evenement_revenus,ev); anyio.run(server._evenement_revenus,ev)
+Lr=anyio.run(lignes,"fee:fee_r")
+chk("Registre : le renouvellement mensuel d'un abonnement est compté, une seule fois",len(Lr)==1 and Lr[0]["source"]=="commission_abonnement" and Lr[0]["montant"]==40)
+anyio.run(server._evenement_revenus,{"type":"application_fee.created","data":{"object":{"id":"fee_2","account":"acct_inconnu999","amount":50,"charge":"ch_2"}}})
+chk("Registre : une commission d'un compte inconnu n'est pas inscrite",len(anyio.run(lignes,"fee:fee_2"))==0)
+server.stripe.Charge.retrieve=_vr; server.stripe.Invoice.retrieve=_vi
+r=c.get("/api/paiements/compte",headers={**MI,**V});j=r.json()
+chk(f"Paiements : la créatrice voit son compte et la commission ({r.status_code})",r.status_code==200 and j.get("pret") is True and j.get("commission_vente")==12.0)
+r=c.get("/api/paiements/compte",headers=W2);chk(f"Paiements : un lecteur n'y a pas accès ({r.status_code})",r.status_code in (401,403))
+j=c.get("/api/admin/finances?annee=2026",headers=A).json()
+chk("Tour : les finances montrent les ventes de Ada, avec son nom",any(p["station"]=="ada-okonkwo" and p["nom"]=="Station Okonkwo" for p in j.get("par_station",[])))
+
+# 41 les notifications du créateur : un commentaire le prévient ; personne d'autre ne les lit
+r=c.post("/api/comments",json={"creation_id":"free1","name":"Lou","text":"Magnifique chapitre"},headers={**W,"x-forwarded-for":"41.0.0.1, 10.0.0.41"})
+j=c.get("/api/notifications",headers=A).json()
+chk(f"Notif : un commentaire prévient le créateur ({r.status_code})",r.status_code==201 and j.get("non_lues",0)>=1 and any(i["kind"]=="comment" and "Lou" in i["title"] for i in j["items"]))
+r=c.get("/api/notifications",headers=W);chk(f"Notif : un lecteur ne lit pas les notifications ({r.status_code})",r.status_code in (401,403))
+r=c.get("/api/notifications");chk(f"Notif : sans compte, rien ({r.status_code})",r.status_code in (401,403))
+n0=c.get("/api/notifications",headers=A).json()["non_lues"]
+c.post("/api/comments",json={"creation_id":"free1","name":"Brichel","text":"Merci !"},headers={**A,"x-forwarded-for":"41.0.0.2, 10.0.0.42"})
+chk("Notif : le créateur qui répond ne se notifie pas lui-même",c.get("/api/notifications",headers=A).json()["non_lues"]==n0)
+j=c.get("/api/notifications",headers=VM)
+chk(f"Notif : la créatrice d'une autre Station ne voit pas celles de Brichel ({j.status_code})",j.status_code==200 and not any("Lou" in i["title"] for i in j.json()["items"]))
+c.post("/api/notifications/lues",json={},headers=A)
+chk("Notif : tout marquer comme lu",c.get("/api/notifications",headers=A).json()["non_lues"]==0)
+r=c.post("/api/notifications/lues",json={},headers=W);chk(f"Notif : un lecteur ne peut pas les marquer ({r.status_code})",r.status_code in (401,403))
+
+# 41 les titres d'un album : le fichier entier ne sort jamais sans droit ; l'extrait n'est qu'un morceau ; un titre acheté seul s'ouvre seul
+import base64 as _b64
+MP3=bytes(range(256))*400  # 102 400 octets
+async def seed_album():
+    await db.creations.insert_one({"id":"alb1","title":"Album","is_paid":True,"price_eur":9,"category":"musique","launch_type":"album","order":9,
+        "tracks":[{"id":"t1","title":"Un","audio_id":"au1","duration":100,"lyrics":"la la","price_eur":1},{"id":"t2","title":"Deux","audio_id":"au2","duration":100,"lyrics":"lo lo","price_eur":0}]})
+    for a in ("au1","au2"): await db.media_assets.insert_one({"id":a,"creation_id":"alb1","kind":"track","name":"x.mp3","content_type":"audio/mpeg","data":_b64.b64encode(MP3).decode()})
+anyio.run(seed_album)
+H41={"x-forwarded-for":"4.1.4.1, 10.4.1.1"}
+r=c.get("/api/assets/au1",headers=H41);chk(f"Album : le fichier d'un titre ne sort pas par /assets ({r.status_code})",r.status_code==404)
+j=c.get("/api/creations/alb1",headers=H41).json();t=j["tracks"][0]
+chk("Album : la fiche ne donne ni le fichier ni les paroles d'un titre verrouillé",t["audio_id"]=="" and t["lyrics"]=="" and t["locked"] and t["has_audio"])
+r=c.get("/api/creations/alb1/tracks/t1/audio?m=entier",headers=H41);chk(f"Album : écoute sans lien refusée ({r.status_code})",r.status_code==403)
+j=c.post("/api/creations/alb1/tracks/t1/link",headers=H41).json();u=j.get("url","")
+chk("Album : sans achat, seulement l'extrait",j.get("entier") is False and "m=extrait" in u)
+r=c.get(u,headers=H41);chk(f"Album : l'extrait n'est qu'un morceau ({len(r.content)} octets sur {len(MP3)})",r.status_code in (200,206) and 0<len(r.content)<=len(MP3)*0.31)
+r=c.get(u.replace("m=extrait","m=entier"),headers=H41);chk(f"Album : un lien d'extrait ne sert pas le titre entier ({r.status_code})",r.status_code==403)
+uid41=c.get("/api/auth/me",headers={"Authorization":f"Bearer {tok}"}).json();uid41=uid41.get("user",uid41).get("id")
+async def achat_titre(): await db.purchases.insert_one({"user_id":uid41,"creation_id":"alb1#t1"})
+anyio.run(achat_titre)
+TK={"Authorization":f"Bearer {tok}",**H41}
+j=c.get("/api/creations/alb1",headers=TK).json();T={x["id"]:x for x in j["tracks"]}
+chk("Album : le titre acheté seul s'ouvre (paroles), l'autre reste fermé",T["t1"]["owned"] and not T["t1"]["locked"] and T["t1"]["lyrics"]=="la la" and T["t2"]["locked"] and T["t2"]["lyrics"]=="" and T["t1"]["audio_id"]=="")
+j=c.post("/api/creations/alb1/tracks/t1/link",headers=TK).json();r=c.get(j.get("url",""),headers=H41)
+chk(f"Album : le titre acheté s'écoute en entier ({len(r.content)} octets)",j.get("entier") is True and len(r.content)==len(MP3))
+j=c.post("/api/creations/alb1/tracks/t2/link",headers=TK).json();chk("Album : un titre acheté n'ouvre pas les autres",j.get("entier") is False)
+r=c.post("/api/payments/checkout",json={"kind":"track","creation_id":"alb1","track_id":"t2","origin_url":"http://x","consents":{"cgv_accepted":True,"immediate_access_waiver":True}},headers=TK)
+chk(f"Album : un titre sans prix seul ne se vend pas seul ({r.status_code})",r.status_code==400)
+
+# 41b télécharger un titre : seulement l'acheteur ; un lien d'écoute ne sert pas de téléchargement
+r=c.post("/api/creations/alb1/tracks/t1/download",headers=H41);chk(f"Album : téléchargement refusé sans compte ({r.status_code})",r.status_code==401)
+r=c.post("/api/creations/alb1/tracks/t2/download",headers=TK);chk(f"Album : téléchargement refusé pour un titre pas acheté ({r.status_code})",r.status_code==403)
+j=c.post("/api/creations/alb1/tracks/t1/download",headers=TK).json();r=c.get(j.get("url",""),headers=H41)
+chk("Album : le titre acheté se télécharge en entier","attachment" in r.headers.get("content-disposition","") and len(r.content)==len(MP3))
+u=c.post("/api/creations/alb1/tracks/t1/link",headers=TK).json().get("url","")
+r=c.get(u.replace("m=entier","m=dl"),headers=H41);chk(f"Album : un lien d'écoute ne devient pas un téléchargement ({r.status_code})",r.status_code==403)
+
+# 42 les niveaux d'accès : achat seul, abonnés (palier minimum), les deux ; fiche ouverte ou fermée
+async def seed_acces():
+    chs=[{"id":f"c{i}","title":f"Ch {i}","content":f"texte {i}"} for i in range(4)]
+    await db.creations.insert_many([
+        {"id":"ach1","title":"Achat seul","is_paid":True,"acces":"achat","price_eur":5,"category":"livres","launch_type":"chapters","free_chapters":1,"chapters":chs,"order":20},
+        {"id":"abo1","title":"Abonnés Mécène","is_paid":True,"acces":"abonnement","acces_palier":"mecene","price_eur":5,"category":"livres","launch_type":"chapters","chapters":chs,"order":21},
+        {"id":"fer1","title":"Fermée","is_paid":True,"acces":"les_deux","fiche":"fermee","price_eur":5,"category":"livres","launch_type":"chapters","free_chapters":1,"chapters":chs,"order":22}])
+    await db.memberships.insert_one({"user_id":uid41,"status":"active","tier_id":"soutien"})
+anyio.run(seed_acces)
+j=c.get("/api/creations/ach1",headers=TK).json();chk("Accès : une œuvre « à l'achat » ne s'ouvre pas avec l'abonnement",not j["acces_ok"] and j["chapters"][1]["content"]=="" and "texte 0" in j["chapters"][0]["content"])
+j=c.get("/api/creations/abo1",headers=TK).json();chk("Accès : un abonné Soutien n'ouvre pas une œuvre réservée aux Mécènes",not j["acces_ok"] and j["chapters"][0]["content"]=="")
+async def monte(): await db.memberships.update_one({"user_id":uid41},{"$set":{"tier_id":"legende"}})
+anyio.run(monte)
+j=c.get("/api/creations/abo1",headers=TK).json();chk("Accès : un abonné Légende ouvre l'œuvre des Mécènes",j["acces_ok"] and "texte 3" in j["chapters"][3]["content"])
+r=c.post("/api/payments/checkout",json={"kind":"creation","creation_id":"abo1","origin_url":"http://x","consents":{"cgv_accepted":True,"immediate_access_waiver":True}},headers=TK)
+chk(f"Accès : une œuvre réservée aux abonnés ne se vend pas à l'unité ({r.status_code})",r.status_code==400)
+j=c.get("/api/creations/fer1",headers=H41).json()
+chk(f"Accès : fiche fermée, le visiteur ne voit que l'aperçu ({len(j['chapters'])} chapitre, {j['caches']} cachés)",len(j["chapters"])==1 and j["caches"]==3 and "Ch 2" not in str(j))
+j=c.get("/api/creations/fer1",headers=TK).json();chk("Accès : fiche fermée, l'abonné voit tout",j["acces_ok"] and len(j["chapters"])==4)
+r=c.get("/api/creations/abo1/planches/c2/0",headers=H41) if False else None
+
+# 28 (en dernier : elle vide la base simulée) une suppression arrivée à échéance efface le contenu, garde les comptes et le journal
+async def due():
+    await db.station_nuke.insert_one({"at":"2000-01-01T00:00:00+00:00","asked":"x","ip":"t"})
+    nu=await db.users.count_documents({})
+    ok=await server.TOUR_RUN_DUE()
+    return ok,nu,await db.users.count_documents({}),await db.creations.count_documents({}),await db.admin_journal.count_documents({"kind":"station_supprimee"})
+ok,nu,nu2,nc,nj=anyio.run(due)
+chk("suppression échue : le contenu est effacé, les comptes et le journal restent",ok and nc==0 and nu==nu2 and nj==1)
+print("\n",sum(1 for _,x in res if x),"/",len(res))

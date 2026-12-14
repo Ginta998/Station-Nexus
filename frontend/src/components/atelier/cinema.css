@@ -111,3 +111,35 @@ body:has(.at-appwin.cine-win) .nx-launcher:not(.open){display:none}
 .room-ambiance{background:#050506}
 .room-ambiance.lum-noir .cr-amb{opacity:.75}.room-ambiance.lum-allumee .cr-amb{opacity:1;filter:brightness(1.2)}
 @media (max-width:760px){.cr-amb{width:94vw;top:42%}}
+/* ===== 1.3.3 · la salle : rideaux écartés de l'écran, vraie pénombre, la lumière du film sur les murs, le sol et les rideaux ===== */
+@property --amb-l{syntax:"<color>";inherits:true;initial-value:#222233}
+@property --amb-r{syntax:"<color>";inherits:true;initial-value:#222233}
+@property --amb-t{syntax:"<color>";inherits:true;initial-value:#222233}
+@property --amb-b{syntax:"<color>";inherits:true;initial-value:#222233}
+.cine.salle{--scrw:min(66vw,112vh);--li:.55;transition:--amb-l 1.2s linear,--amb-r 1.2s linear,--amb-t 1.2s linear,--amb-b 1.2s linear}
+.cine.salle.lum-allumee{--li:.8}.cine.salle.lum-tamise{--li:.5}.cine.salle.lum-noir{--li:.32}
+/* les rideaux : ouverts jusqu'à laisser un vrai mur noir de chaque côté de l'écran */
+.cr-curt{width:max(3vw,calc((100vw - var(--scrw)) / 2 - 8vw))}
+@keyframes crOpen{from{width:50.5vw}to{width:max(3vw,calc((100vw - var(--scrw)) / 2 - 8vw))}}
+/* la lumière du film sur les rideaux : le côté tourné vers l'écran prend la couleur de l'image */
+.cr-curt::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:calc(var(--li) * .9);transition:opacity .8s}
+.cr-curt.l::before{background:linear-gradient(90deg,transparent 20%,var(--amb-l))}
+.cr-curt.r::before{background:linear-gradient(270deg,transparent 20%,var(--amb-r))}
+.cine.salle:not(.amb-on) .cr-curt::before{opacity:0}
+/* le mur derrière : la couleur de l'image déborde loin autour de l'écran */
+.cr-wall{position:absolute;inset:0;pointer-events:none;opacity:calc(var(--li) * .55);transition:opacity .8s;
+  background:radial-gradient(38% 60% at 18% 44%,var(--amb-l),transparent 70%),radial-gradient(38% 60% at 82% 44%,var(--amb-r),transparent 70%),radial-gradient(60% 34% at 50% 6%,var(--amb-t),transparent 70%),radial-gradient(70% 40% at 50% 92%,var(--amb-b),transparent 70%)}
+.cine.salle:not(.amb-on) .cr-wall{opacity:0}
+/* tamisée : vraiment sombre, rideaux et fauteuils compris */
+.lum-tamise.salle{background:radial-gradient(120% 80% at 50% 30%,#0c0607,#020101 70%)}
+.lum-tamise .cr-curt{filter:brightness(.42) saturate(.9)}
+.lum-tamise .cr-seats{filter:brightness(.5)}
+.lum-tamise .cr-glow{opacity:.3}
+.lum-noir .cr-wall{opacity:.12}
+/* ambiance : la pièce entière suit l'image ; le sol la reflète */
+.room-ambiance .cr-wall{opacity:calc(var(--li) * 1.25)}
+.room-ambiance .cr-amb{box-shadow:-90px 0 180px 60px var(--amb-l),90px 0 180px 60px var(--amb-r),0 -70px 160px 40px var(--amb-t),0 80px 170px 40px var(--amb-b)!important;opacity:calc(var(--li) * 1.7)}
+.room-ambiance:not(.amb-on) .cr-amb{box-shadow:none!important}
+.cr-floor{position:absolute;left:0;right:0;bottom:0;height:30vh;pointer-events:none;background:linear-gradient(0deg,color-mix(in srgb,var(--amb-b) 45%,transparent),transparent);opacity:calc(var(--li) * .9);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+@media (max-width:760px){.cine.salle{--scrw:94vw}.cr-curt{width:3vw}@keyframes crOpen{from{width:50.5vw}to{width:3vw}}}
+@media (prefers-reduced-motion:reduce){.cine.salle{transition:none}}

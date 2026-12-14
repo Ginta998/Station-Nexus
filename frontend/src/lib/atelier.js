@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, mediaUrl } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
+import { horsLigne, garderEnAttente, retirerAttente, enAttente, quandRetour } from "@/lib/horsLigne";
 
 const get = (u) => api.get(u).then((r) => r.data);
 const send = (m, u, b) => api[m](u, b).then((r) => r.data);
@@ -11,17 +12,23 @@ const pollJob = async (start) => {
   for (let i = 0; i < 150; i++) {
     await new Promise((r) => setTimeout(r, 1600));
     const j = await get(`/atelier/bunny/jobs/${id}`).catch((e) => {
-      if (e?.response?.status === 404) return { status: "error", error: "Bunny a été interrompue par un redémarrage de la station. Réessaie !" };
+      if (e?.response?.status === 404) return { status: "error", error: "Rei a été interrompue par un redémarrage de la station. Réessaie !" };
       throw e;
     });
     if (j.status === "done") return j.result;
     if (j.status === "error") throw Object.assign(new Error(j.error), { response: { data: { detail: j.error } } });
   }
-  throw Object.assign(new Error("timeout"), { response: { data: { detail: "Bunny met trop de temps à répondre, réessaie dans un instant." } } });
+  throw Object.assign(new Error("timeout"), { response: { data: { detail: "Rei met trop de temps à répondre, réessaie dans un instant." } } });
 };
 
 export const atelierApi = {
   bootstrap: () => get("/atelier/bootstrap"),
+  // la bêta-lecture d'un manuscrit : les lecteurs invités et leurs retours
+  betaList: (msId) => get(`/atelier/beta/${encodeURIComponent(msId)}`),
+  betaInvite: (msId, name) => send("post", `/atelier/beta/${encodeURIComponent(msId)}`, { name }),
+  betaRevoke: (msId, id) => send("delete", `/atelier/beta/${encodeURIComponent(msId)}/${encodeURIComponent(id)}`),
+  retourSet: (msId, id, status) => send("put", `/atelier/beta/${encodeURIComponent(msId)}/retours/${encodeURIComponent(id)}`, { status }),
+  retourDel: (msId, id) => send("delete", `/atelier/beta/${encodeURIComponent(msId)}/retours/${encodeURIComponent(id)}`),
   config: () => get("/atelier/config"),
   ytTitles: (ids) => get(`/atelier/yt-titles?ids=${ids}`),
   ytPlaylist: (l) => get(`/atelier/yt-playlist?list=${l}`),
@@ -191,7 +198,7 @@ export const KIND_FIELDS = {
 export const ITEM_FIELDS = ["kind", "title", "content", "universe_id", "fields", "tags", "links", "image", "date", "pinned", "media"];
 export const pickItem = (it) => Object.fromEntries(ITEM_FIELDS.map((k) => [k, it[k]]));
 export const UNIVERSE_FIELDS = ["name", "kanji", "color", "cover", "description", "creation_ids", "order", "group", "pinned"];
-export const TASK_FIELDS = ["title", "universe_id", "item_id", "due", "priority", "done", "notes", "status", "group", "order"];
+export const TASK_FIELDS = ["title", "universe_id", "item_id", "due", "priority", "done", "notes", "status", "group", "order", "time", "dur", "subs", "gcal"];
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 
 // Un lien Google Drive vers un FICHIER (image) ne s'affiche proprement qu'en passant par
@@ -203,19 +210,31 @@ export const imgSrc = (u) => (u ? mediaUrl(driveImg(u)) : "");
 export const todayStr = () => new Date().toLocaleDateString("sv-SE");
 export const stripHtml = (h) => (h || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 
+// les textes écrits hors ligne, pas encore envoyés : ils passent devant ce que dit le serveur (ils sont plus récents)
+quandRetour("item:", (v) => atelierApi.updateItem(v.id, pickItem(v)));
+export async function bootstrapAvecAttente() {
+  const d = await atelierApi.bootstrap(); const att = enAttente("item:"); if (!att.length || !d?.items) return d;
+  const m = new Map(att.map(([, v]) => [v.id, v]));
+  return { ...d, items: d.items.map((x) => (m.has(x.id) ? { ...x, ...m.get(x.id) } : x)) };
+}
 // Données de l'Atelier : chargées une fois par l'écran de chargement, puis mises à jour localement
 export function useAtelier() {
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ["atelier"], queryFn: atelierApi.bootstrap, staleTime: Infinity });
+  const { data } = useQuery({ queryKey: ["atelier"], queryFn: bootstrapAvecAttente, staleTime: Infinity });
   const patch = (fn) => qc.setQueryData(["atelier"], (d) => (d ? fn(d) : d));
   const up = (list, doc) => (list.some((x) => x.id === doc.id) ? list.map((x) => (x.id === doc.id ? doc : x)) : [doc, ...list]);
+  // les scènes d'un manuscrit vivent dans le Manuscrit : le Drive montre le manuscrit comme un seul objet
+  const all = data?.items; const items = useMemo(() => (all || []).filter((i) => !(i.kind === "scene" && i.fields?.ms)), [all]);
+  // le Manuscrit est de base : tout ce qui s'écrit y vit, il est installé pour tous
+  const config = useMemo(() => { const c = data?.config || {}; const m = c.modules || []; return m.includes("pen") ? c : { ...c, modules: [...m, "pen"] }; }, [data?.config]);
 
   return {
     data,
     universes: data?.universes || [],
-    items: data?.items || [],
+    items, allItems: all || [],
     tasks: data?.tasks || [],
-    config: data?.config || {},
+    // le Manuscrit est de base : tout ce qui s'écrit y vit, il est installé pour tous
+    config,
     async saveUniverse(u) {
       const doc = u.id ? await atelierApi.updateUniverse(u.id, pick(u, UNIVERSE_FIELDS)) : await atelierApi.createUniverse(pick({ creation_ids: [], order: (data?.universes || []).length, ...u }, UNIVERSE_FIELDS));
       patch((d) => ({ ...d, universes: up(d.universes, doc) }));
@@ -250,7 +269,10 @@ export function useAtelier() {
     async reload() { await qc.invalidateQueries({ queryKey: ["atelier"] }); },
     async removeLink(id) { await atelierApi.deleteLink(id); patch((d) => ({ ...d, links: (d.links || []).filter((x) => x.id !== id) })); },
     async saveItem(it) {
-      const doc = await atelierApi.updateItem(it.id, pickItem({ media: [], ...it }));
+      // sans connexion : la copie est gardée sur l'appareil et part au retour du réseau (lib/horsLigne)
+      let doc;
+      try { doc = await atelierApi.updateItem(it.id, pickItem({ media: [], ...it })); retirerAttente("item:" + it.id); }
+      catch (e) { if (!horsLigne(e) || !garderEnAttente("item:" + it.id, { media: [], ...it })) throw e; doc = { ...it, updated_at: new Date().toISOString() }; }
       patch((d) => ({ ...d, items: [doc, ...d.items.filter((x) => x.id !== doc.id)] }));
       return doc;
     },
@@ -259,7 +281,7 @@ export function useAtelier() {
       patch((d) => ({ ...d, items: d.items.filter((x) => x.id !== id).map((x) => ({ ...x, links: (x.links || []).filter((l) => l !== id) })) }));
     },
     async saveTask(t) {
-      const body = pick({ universe_id: null, item_id: null, due: "", priority: "normal", done: false, notes: "", status: t.done ? "done" : "todo", group: "", order: 0, ...t }, TASK_FIELDS);
+      const body = pick({ universe_id: null, item_id: null, due: "", priority: "normal", done: false, notes: "", status: t.done ? "done" : "todo", group: "", order: 0, time: "", dur: 60, subs: [], gcal: "", ...t }, TASK_FIELDS);
       const doc = t.id ? await atelierApi.updateTask(t.id, body) : await atelierApi.createTask(body);
       patch((d) => ({ ...d, tasks: up(d.tasks, doc) }));
       return doc;

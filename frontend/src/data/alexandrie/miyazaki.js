@@ -1,0 +1,132 @@
+const book = {
+  id: "miyazaki", title: "Miyazaki", sub: "Le vent se lève", room: "cinema", type: "pensee", cote: "CI-006", color: 150, emblem: "風",
+  about: "Hayao Miyazaki a dessiné des avions, des forêts, des sorcières et des dieux pendant soixante ans. Fils d'un fabricant de pièces pour avions de guerre, il a fait des films contre la guerre où l'on rêve de voler. Il parle ici de ce qui l'a fait : le dessin à la main, le vent, les enfants, et la contradiction qu'il n'a jamais résolue.",
+  links: [
+    { label: "Nausicaä de la vallée du vent (1984)", note: "Le manga, puis le film qui a permis la naissance du studio Ghibli." },
+    { label: "Mon voisin Totoro (1988)", note: "Deux sœurs, une maison à la campagne, une mère à l'hôpital, et l'esprit de la forêt." },
+    { label: "Princesse Mononoké (1997)", note: "La forêt contre les forges. Personne n'a entièrement tort." },
+    { label: "Le Voyage de Chihiro (2001)", note: "Ours d'or à Berlin, Oscar du meilleur film d'animation." },
+    { label: "Le vent se lève (2013) et Le Garçon et le Héron (2023)", note: "L'ingénieur des avions Zero, puis le film qu'il a fait après avoir annoncé sa retraite." },
+  ],
+  pics: ["anime:Kaze no Tani no Nausicaa", "anime:Tonari no Totoro", "anime:Mononoke Hime", "anime:Sen to Chihiro no Kamikakushi", "anime:Kaze Tachinu", "anime:Kimitachi wa Dou Ikiru ka"],
+  text: String.raw`
+# Le vent
+
+Il y a du vent dans tous mes films. Il soulève les cheveux d'une jeune fille sur une colline, il fait tourner les ailes d'un moulin, il gonfle une cape, il porte un planeur au-dessus d'une forêt toxique. On m'a souvent demandé pourquoi. Je crois que c'est parce que le vent est la chose la plus difficile à dessiner. On ne le voit pas. On ne voit que ce qu'il fait. Et dessiner ce qu'on ne voit pas, c'est peut-être tout le travail.
+
+@art 1
+
+Je m'appelle Hayao Miyazaki. Je suis né à Tokyo, en janvier 1941, l'année où le Japon est entré en guerre contre les États-Unis. Je fais des films d'animation depuis plus de soixante ans. Je les dessine à la main, avec un crayon, sur du papier. J'ai annoncé ma retraite plusieurs fois. Je suis toujours revenu. Je vais te dire pourquoi, et ce que j'ai cherché tout ce temps.
+
+# Les avions de mon père
+
+Ma famille possédait une entreprise qui fabriquait des pièces pour les avions de guerre. Des gouvernails, pour les chasseurs Zero, entre autres. Pendant que le Japon perdait la guerre et que les villes brûlaient, mon père gagnait de l'argent avec ces avions. Je l'ai compris plus tard, et je n'ai jamais su quoi faire de ce sentiment.
+
+Mais enfant, j'aimais les avions. Je les aimais passionnément. Leurs formes, leurs ailes, leurs moteurs, le simple fait qu'une machine aussi lourde puisse se tenir dans l'air. J'ai dessiné des avions toute ma vie. Et j'ai fait toute ma vie des films contre la guerre. Ces deux choses vivent en moi ensemble, et elles ne se réconcilient pas. Je ne cherche plus à les réconcilier. Je les dessine.
+
+Ma mère, elle, est restée alitée pendant des années, malade, quand j'étais enfant. Elle était intelligente, sceptique, elle avait une volonté de fer. Je crois qu'on la retrouve dans beaucoup de mes vieilles femmes têtues, et dans la mère absente de Mon voisin Totoro, celle qu'on attend à l'hôpital.
+
+# Le dessin
+
+Adolescent, j'ai vu un film d'animation en couleur, Le Serpent blanc. Je suis tombé amoureux de son héroïne. C'était un peu honteux de tomber amoureux d'un dessin, mais c'est ce jour-là que j'ai compris qu'un dessin pouvait toucher quelqu'un aussi profondément qu'une personne réelle.
+
+@art g 2
+
+J'ai fait des études d'économie, parce qu'il fallait faire quelque chose de sérieux. Puis, en 1963, je suis entré à la Tōei, le grand studio d'animation de l'époque, comme intervalliste : celui qui dessine les images entre les images clés, des milliers de fois le même personnage, avec un tout petit changement. C'est là que j'ai appris le métier, image après image.
+
+C'est là aussi que j'ai rencontré Isao Takahata, mon aîné de quelques années. Nous avons travaillé ensemble pendant des décennies, nous nous sommes disputés, nous nous sommes admirés. Il réfléchissait, je dessinais. Il était plus intelligent que moi, je crois, et il ne dessinait pas du tout. Sans lui, je n'aurais pas été le même réalisateur. Nous avons fait ensemble des séries pour la télévision, Heidi, Conan le fils du futur, et beaucoup d'autres, avant que je réalise mon premier long métrage, en 1979, Le Château de Cagliostro, une aventure du gentleman cambrioleur Lupin III.
+
+# Nausicaä
+
+Au début des années 1980, j'ai commencé un manga dans un magazine, Nausicaä de la vallée du vent. Mille ans après une guerre qui a détruit la civilisation, une forêt toxique recouvre la Terre. Les humains survivent dans de petits royaumes, au bord de cette forêt pleine d'insectes géants. Une princesse, Nausicaä, vole sur un planeur et essaie de comprendre la forêt plutôt que de la combattre.
+
+@art 1
+
+En 1984, j'ai tiré un film de ce manga. Le film a eu du succès. Grâce à lui, avec Takahata et le producteur Toshio Suzuki, nous avons fondé en 1985 notre propre studio : Ghibli. Le nom vient d'un vent chaud du désert, et d'un avion italien. Bien sûr, un avion.
+
+J'ai continué le manga pendant plus de dix ans après le film. Il est devenu beaucoup plus sombre, beaucoup plus compliqué que le film. Nausicaä y découvre que la forêt elle-même a été créée, que l'histoire de son monde est un mensonge, et elle doit choisir entre une pureté artificielle et une vie impure mais libre. Elle choisit la vie. Je crois que c'est ce que je pense moi aussi, au fond.
+
+# Totoro
+
+En 1988, nous avons sorti deux films le même jour : Le Tombeau des lucioles, de Takahata, et Mon voisin Totoro, le mien. Le premier raconte deux enfants qui meurent de faim pendant la guerre. Le second raconte deux petites filles qui découvrent un esprit de la forêt. Les deux films ont été montrés ensemble. C'était une idée de producteur, et ce fut l'une des plus étranges doubles séances de l'histoire du cinéma.
+
+@art g 2
+
+Dans Totoro, il ne se passe presque rien. Deux sœurs, Satsuki et Mei, s'installent avec leur père dans une vieille maison à la campagne, pour être près de l'hôpital où leur mère est soignée. Elles explorent, elles attendent le bus sous la pluie, elles grimpent dans un camphrier géant. Et un grand esprit gris et doux, Totoro, apparaît, s'assoit à côté d'elles à l'arrêt du bus, et découvre le bruit de la pluie sur un parapluie.
+
+Je voulais faire un film pour les enfants japonais, pour leur rendre le paysage qu'ils avaient perdu : les rizières, les forêts, les chemins de terre. Je voulais que les enfants, après avoir vu le film, sortent jouer dehors et cherchent eux-mêmes Totoro. Je ne voulais pas qu'ils regardent le film en boucle. Je le dis encore aujourd'hui : une fois suffit, ensuite il faut aller dehors.
+
+# Les jeunes filles
+
+On me demande souvent pourquoi mes héros sont si souvent des jeunes filles. Nausicaä, Sheeta, Kiki, San, Chihiro. Je crois que c'est parce qu'une jeune fille n'a pas encore d'armure. Un héros masculin de film d'action doit se battre, gagner, être fort. Une jeune fille peut avoir peur, se tromper, pleurer, et grandir quand même. Elle peut être courageuse sans être brutale.
+
+@art g 3
+
+Kiki, la petite sorcière, part de chez elle à treize ans, comme le veut la tradition, pour vivre seule dans une ville inconnue. Elle ouvre un service de livraison sur son balai. Un jour, elle perd ses pouvoirs. Elle ne sait plus voler. C'est un film sur ce moment de la vie, que tout artiste connaît, où l'on ne sait plus pourquoi on fait ce qu'on fait, et où il faut attendre que l'envie revienne.
+
+# Mononoké
+
+Princesse Mononoké, en 1997, est le film où j'ai mis le plus de colère.
+
+Dans le Japon ancien, un jeune prince, Ashitaka, est maudit par un dieu sanglier rendu fou par une balle de fer. Il part vers l'ouest pour comprendre. Il trouve une forge, dirigée par une femme, Dame Eboshi, qui a recueilli des lépreux et des prostituées pour leur donner du travail et de la dignité. Mais pour faire du fer, la forge détruit la forêt, et les dieux de la forêt, les loups, les sangliers, se battent contre elle. Une jeune fille élevée par les loups, San, déteste les humains.
+
+@art g 3
+
+Personne n'a entièrement tort dans ce film. Eboshi est cruelle envers la forêt et généreuse envers les rejetés. Les dieux sont sacrés et ils sont aussi violents. Ashitaka ne choisit pas de camp : il essaie de voir avec des yeux sans haine, ce qui est la chose la plus difficile. À la fin, il n'y a pas de victoire. La forêt renaît un peu, la forge sera reconstruite, et San et Ashitaka vivront chacun de leur côté, en se rendant visite. C'est tout ce qu'on peut espérer.
+
+# Chihiro
+
+Le Voyage de Chihiro, en 2001, est né en regardant les filles de mes amis, à la campagne, l'été. Des filles de dix ans, un peu boudeuses, un peu molles, que rien n'intéressait. Je voulais faire un film pour elles, qui leur dise : tu as en toi plus de force que tu ne crois.
+
+@art g 4
+
+Chihiro s'égare avec ses parents dans une ville abandonnée. Ses parents mangent la nourriture des esprits et se transforment en cochons. Elle doit travailler dans des bains publics fréquentés par les dieux, sous les ordres d'une sorcière qui lui vole son nom. Pour sauver ses parents et se sauver elle-même, elle doit se souvenir de son nom, et de celui d'un garçon-dragon, Haku, qui a oublié le sien.
+
+Il y a dans ce film un dieu putride, couvert de boue, qui sent si mauvais que personne ne veut le servir. Chihiro le lave. Et on découvre que c'est un esprit de rivière, encombré de toutes les ordures que les hommes y ont jetées : un vélo, des déchets, des objets rouillés. Une fois libéré, il s'envole en riant. J'ai moi-même nettoyé une rivière près de chez moi avec des voisins. On en a sorti un vélo.
+
+Le film a reçu l'Ours d'or à Berlin et l'Oscar du meilleur film d'animation. Je ne suis pas allé à la cérémonie des Oscars. Les États-Unis étaient en train de bombarder l'Irak, et je ne voulais pas aller dans un pays qui faisait cela.
+
+# La main
+
+À Ghibli, nous avons longtemps tout dessiné à la main. Des centaines de milliers de dessins par film. Je vérifiais, je corrigeais moi-même énormément de dessins. Je redessinais les plans des autres jusqu'à ce qu'ils bougent comme je voulais. Ce n'était pas toujours agréable pour mes collaborateurs. Je le sais.
+
+@art g 5
+
+Je crois que la main sait des choses que l'esprit ignore. Quand je dessine un personnage qui se lève, mon propre corps sent le poids, l'effort, l'équilibre. Les gestes de la vie quotidienne, faire la cuisine, ouvrir une porte, porter un enfant, sont ce qu'il y a de plus difficile à animer, et ce qu'il y a de plus beau. Un dragon, tout le monde peut l'inventer. Une femme qui noue ses cheveux, il faut l'avoir regardée.
+
+Un jour, on m'a montré une animation créée par une intelligence artificielle : une créature qui se traînait de façon grotesque. On me disait que cela pourrait servir pour des films de zombies. J'ai répondu que je trouvais cela insultant envers la vie elle-même. Je pensais à un ami handicapé, qui a du mal à bouger, et à qui je dis bonjour chaque matin. Je ne voulais pas que l'on fasse de la souffrance un jouet.
+
+# Le vent se lève
+
+En 2013, j'ai fait un film sur un homme réel : Jirō Horikoshi, l'ingénieur qui a conçu le chasseur Zero. L'avion que fabriquait aussi, en partie, l'entreprise de ma famille. L'avion qui a servi aux attaques kamikazes.
+
+Le titre vient d'un vers de Paul Valéry, dans Le Cimetière marin : le vent se lève, il faut tenter de vivre.
+
+@art g 5
+
+Jirō rêve depuis l'enfance de faire de beaux avions. Il rencontre en rêve l'ingénieur italien Caproni, qui lui dit que les avions sont un rêve magnifique et maudit. Il travaille, il conçoit, il cherche la courbe parfaite d'une aile, comme on cherche la ligne parfaite d'un dessin. Et pendant ce temps, son pays prépare la guerre, et la femme qu'il aime meurt de la tuberculose.
+
+Ce film a été attaqué de toutes parts. Les uns trouvaient que je glorifiais un fabricant d'armes. Les autres trouvaient que j'étais trop critique envers le Japon. Mais je voulais justement montrer cette contradiction, qui est la mienne : on peut aimer passionnément une chose belle qui sera utilisée pour tuer. Un créateur ne contrôle pas ce que le monde fait de son rêve. Il doit quand même rêver. Il doit quand même tenter de vivre.
+
+J'ai annoncé ma retraite après ce film. C'était sincère.
+
+# Le garçon et le héron
+
+Je suis revenu. Pendant sept ans, avec une petite équipe, j'ai dessiné un dernier film, Le Garçon et le Héron, sorti en 2023. Son titre japonais reprend celui d'un roman que ma mère m'a offert quand j'étais enfant : Et vous, comment vivrez-vous ?
+
+@art g 6
+
+Un garçon perd sa mère dans l'incendie d'un hôpital, pendant la guerre. Son père, qui fabrique des pièces pour les avions, épouse la sœur de la morte. Le garçon, en colère, suit un héron cendré qui lui parle et l'attire dans une tour, puis dans un autre monde, où un vieil homme empile des blocs pour maintenir l'équilibre de l'univers. Le vieil homme veut que le garçon prenne sa suite.
+
+On a dit que c'était mon film le plus personnel. Peut-être. Le garçon a perdu sa mère, comme j'ai cru perdre la mienne. Le père fabrique des pièces d'avion, comme le mien. Et le vieil homme qui empile ses blocs, qui veut léguer son monde et dont l'héritier refuse, je crois qu'il me ressemble beaucoup. À la fin, le garçon refuse. Il choisit de revenir dans le monde réel, imparfait, avec ses blessures, et de vivre avec les autres. Il a raison. Le film a reçu l'Oscar en 2024.
+
+# Ce que je voudrais te laisser
+
+Je n'ai jamais pensé que le monde allait bien. Je suis plutôt pessimiste. Je vois les forêts disparaître, les guerres recommencer, les enfants enfermés devant des écrans. Mais quand je fais un film pour les enfants, je ne peux pas leur dire que le monde est perdu. Ce serait un mensonge, et une lâcheté. Alors je leur dis : le monde est difficile, mais il vaut la peine qu'on y vive.
+
+Si tu crées, regarde la vie autour de toi avant de regarder les autres œuvres. Les gestes des gens, la lumière à quatre heures de l'après-midi, la manière dont un enfant court. Dessine ce que tu as vu, pas ce que tu as vu dessiner. Et si tu portes en toi une contradiction que tu ne peux pas résoudre, n'aie pas honte : mets-la dans ton travail. Les contradictions font les meilleures histoires.
+
+Le vent se lève. Il faut tenter de vivre.
+`,
+};
+export default book;

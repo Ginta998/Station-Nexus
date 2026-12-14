@@ -61,6 +61,26 @@ Son père lui offre un nouvel ordinateur, un Navi. Elle l'améliore, encore et e
 
 Il y a plusieurs Lain.
 
+# Les ombres tachées de rouge
+
+Lain a une image qu'on n'oublie pas : ses ombres. Dans les rues, sur les murs, sous les personnages, les ombres ne sont pas noires et pleines. Elles sont parsemées de petites taches rouges, comme des grains de sang, ou de lumière, ou de bruit électrique. Personne n'explique pourquoi. C'est le monde qui est légèrement malade, légèrement faux, comme une image dont le signal serait parasité.
+
+@art g 6
+
+Toute la série est faite de ce genre de détails. Des plans fixes qui durent trop longtemps. Des feux rouges qui clignotent sans fin. Des silences pesants, seulement troublés par le bourdonnement des câbles. Des visages filmés en gros plan, immobiles. Des couleurs délavées, puis soudain saturées. Lain ne cherche pas à être agréable à regarder. Elle cherche à installer un malaise, une sensation de décalage, comme si la réalité elle-même était une connexion instable.
+
+Ce style a fait école. Beaucoup d'œuvres qui ont suivi, dans l'animation comme dans le jeu vidéo ou la musique, ont repris cette esthétique du signal brouillé, du quotidien inquiétant, de la ville saturée de câbles. Lain a inventé une manière de montrer le monde connecté qui ressemble moins à la science-fiction qu'à un rêve fiévreux.
+
+# La famille qui n'en est pas une
+
+La famille de Lain est l'un des éléments les plus inquiétants de la série. Son père parle d'ordinateurs avec passion et la regarde à peine. Sa mère est froide, absente, comme une figurante. Sa sœur aînée, Mika, est une adolescente ordinaire, un peu méprisante, qui ne s'intéresse pas à elle.
+
+@art g 7
+
+Puis, peu à peu, quelque chose craque. Mika commence à voir des choses, à recevoir des messages, à être poursuivie par quelque chose qu'elle ne comprend pas. Elle s'effondre. Elle devient une coquille vide, qui erre dans la maison sans plus rien dire. Les parents, eux, finissent par partir, sans explication, comme des acteurs à la fin d'une pièce. On comprend que cette famille n'était peut-être pas vraiment une famille. Qu'elle était là pour surveiller Lain, ou pour lui donner l'illusion d'une vie normale.
+
+C'est une des idées les plus cruelles de la série : la petite fille timide qui ne se sentait chez elle nulle part avait raison. Elle n'avait pas de maison. On lui en avait joué une.
+
 # Le Wired
 
 Le Wired n'est pas Internet tel qu'on le connaît. C'est un réseau plus vaste, qui relie les ordinateurs, les téléphones, les jeux, et, peut-être, les esprits.
@@ -107,6 +127,28 @@ Elle n'est pas une petite fille comme les autres. Elle est née du Wired. Un êt
 
 Eiri dit l'avoir créée. Il veut qu'elle l'aide à effacer la frontière entre le réseau et le monde, à abandonner les corps, à faire de lui un dieu.
 
+# Les trois Lain
+
+Il n'y a pas une Lain. Il y en a au moins trois, et la série joue sans cesse de cette multiplication.
+
+Il y a la Lain du quotidien, celle de la maison et de l'école : timide, effacée, qui parle à peine et s'excuse d'exister. Il y a la Lain du Wired, assurée, joueuse, presque arrogante, qui sait des choses qu'elle ne devrait pas savoir et que tout le monde, dans le réseau, semble connaître. Et il y a une troisième Lain, inquiétante, malveillante, qui répand des rumeurs, révèle les secrets des autres, fait du mal à ceux qui l'entourent, et que la vraie Lain, si elle existe, ne reconnaît pas.
+
+@art g 10
+
+Laquelle est la vraie ? La série ne répond pas. Ou plutôt, elle suggère qu'aucune ne l'est plus qu'une autre. Chaque Lain existe dans le regard de ceux qui la voient, dans les souvenirs qu'ils ont d'elle, dans ce qu'on dit d'elle. Quand quelqu'un raconte qu'il a vu Lain faire quelque chose, elle l'a fait, même si elle ne s'en souvient pas.
+
+C'est une idée d'une modernité troublante. Sur les réseaux, aujourd'hui, nous avons tous plusieurs versions de nous-mêmes : celle de la vie réelle, celle de nos profils, celle que les autres construisent à partir de ce qu'ils voient de nous. Lain l'avait pressenti avant l'heure. Et elle en avait vu la part de vertige : quand les autres versions de toi agissent sans toi, qui es-tu encore ?
+
+# Ce que Lain dit de la mémoire
+
+La série pose une dernière question, plus profonde encore : si tout le monde oublie quelqu'un, existe-t-il encore ?
+
+@art g 11
+
+Dans le Wired, les souvenirs peuvent être modifiés. Lain découvre qu'elle peut effacer ce que les gens savent d'elle, ou ajouter des souvenirs, ou réécrire ce qui s'est passé. Et elle comprend que la réalité elle-même n'est peut-être qu'un ensemble de souvenirs partagés. Ce dont personne ne se souvient n'a pas eu lieu.
+
+C'est une pensée vertigineuse, et la série en tire une fin d'une tristesse immense, que je t'ai racontée plus haut. Mais elle dit aussi quelque chose de très simple, de très humain : nous existons par la mémoire des autres. Par ceux qui pensent à nous, qui se souviennent de notre visage, de notre voix. Lain, à la fin, choisit de disparaître des mémoires pour sauver le monde. Et c'est peut-être le plus grand sacrifice qu'on puisse imaginer : renoncer non pas à la vie, mais au souvenir.
+
 # Alice
 
 Au milieu de tout cela, il y a Alice Mizuki. La seule vraie amie de Lain. Une collégienne ordinaire, chaleureuse, qui la défend.
@@ -129,6 +171,26 @@ Dans la dernière couche, Lain parle avec elle-même, puis retrouve, dans un lie
 
 Dans la dernière scène, Alice, devenue adulte, croise une petite fille dans la rue. Elle a l'impression de la connaître. Elle ne sait pas d'où.
 
+# Les fantômes de l'histoire
+
+Au milieu de la série, un épisode entier quitte presque l'histoire de Lain pour faire un détour par l'histoire réelle. On y voit, comme dans un documentaire, des figures et des événements du vingtième siècle : l'ingénieur américain Vannevar Bush, qui avait imaginé dès 1945 une machine capable de relier entre eux tous les savoirs, le Memex ; Ted Nelson et son projet Xanadu, un rêve d'hypertexte universel antérieur au web ; l'incident de Roswell et ses légendes d'extraterrestres ; le scientifique John C. Lilly et ses expériences sur la conscience dans des caissons d'isolation.
+
+@art g 8
+
+La série y ajoute les résonances de Schumann, ces ondes électromagnétiques très basses qui entourent la Terre, et elle imagine qu'on pourrait s'en servir pour relier toutes les consciences humaines entre elles. Tout cela est mêlé, réel et inventé, sans prévenir le spectateur. C'est déroutant, et c'est voulu.
+
+Chiaki J. Konaka, le scénariste, était passionné par ces histoires de pionniers de l'informatique et de théories marginales. Il en a fait le soubassement de Lain. La série dit, en somme : le réseau n'est pas né de nulle part. Il a été rêvé, depuis longtemps, par des ingénieurs, des visionnaires et des illuminés. Et ce rêve contenait déjà, dès le départ, l'idée d'un esprit collectif, d'une conscience partagée, d'un dieu fait de connexions.
+
+# Le culte
+
+À sa sortie, Lain était une série confidentielle, diffusée tard, regardée par peu de monde, et souvent mal comprise. Elle est devenue, avec les années, une œuvre culte.
+
+@art g 9
+
+Les premières générations d'internautes se la sont passée sur des forums, en cassettes, en fichiers. Elle a été disséquée, commentée, théorisée. Puis, dans les années 2020, elle a connu une seconde vie, auprès de jeunes gens qui n'étaient pas nés à sa sortie. Sur les réseaux sociaux, la chanson du générique, Duvet, de Bôa, a refait surface et touché des millions de personnes. L'image de Lain, avec sa mèche et son pyjama d'ourson, est devenue une icône de toute une culture d'Internet.
+
+Il y a une ironie magnifique dans ce retour. Une série qui annonçait un monde où le réseau dissoudrait les frontières entre le réel et le virtuel, où les identités se multiplieraient, où l'on vivrait de plus en plus en ligne, est redécouverte précisément par ceux qui vivent dans ce monde-là. Lain ne parle plus du futur. Elle parle d'eux.
+
 # Ce que la série annonçait
 
 Revue aujourd'hui, Lain semble avoir tout vu. Les réseaux sociaux, où chacun a une version en ligne de lui-même plus assurée que la vraie. Les rumeurs qui détruisent quelqu'un en quelques heures. Les communautés en ligne qui deviennent des sectes. Les adolescents qui vivent plus derrière leur écran que dans leur chambre. Et l'idée qu'on existe dans la mesure où les autres se souviennent de nous.
@@ -144,6 +206,66 @@ La même année, 1998, sort au Japon un jeu sur PlayStation, intitulé lui aussi
 @art g 14
 
 Le jeu n'est jamais sorti hors du Japon. Il est devenu une légende pour les admirateurs de la série, qui l'ont traduit eux-mêmes et l'ont fait circuler en ligne, des années plus tard. Exactement comme Lain l'aurait voulu.
+
+# Internet en 1998
+
+Pour comprendre à quel point Lain était étrange à sa sortie, il faut se souvenir de ce qu'était Internet en 1998. Peu de foyers étaient connectés. On se branchait par la ligne téléphonique, avec un modem qui faisait un bruit de sifflements et de grésillements, et pendant ce temps, personne ne pouvait téléphoner dans la maison. Les pages mettaient de longues secondes à s'afficher. Les images arrivaient ligne par ligne.
+
+@art g 9
+
+Il n'y avait pas de réseaux sociaux comme aujourd'hui. On discutait sur des forums, dans des salons de discussion en texte, par courrier électronique. On se donnait des pseudonymes. On rencontrait des inconnus à l'autre bout du monde. Pour beaucoup, c'était un espace mystérieux, à la fois exaltant et inquiétant, dont on ne savait pas encore ce qu'il allait devenir.
+
+Lain prend cet espace naissant au sérieux, comme peu d'œuvres l'ont fait à l'époque. Là où d'autres films montraient Internet comme un décor de jeu vidéo en trois dimensions, avec des couloirs lumineux et des virus en forme de monstres, Lain montre quelque chose de plus subtil et de plus juste : un réseau qui se mêle peu à peu à la vie réelle, jusqu'à ce qu'on ne sache plus où l'un s'arrête et où l'autre commence.
+
+# La banlieue et non la mégapole
+
+Les grandes œuvres du cyberpunk japonais d'avant Lain se passaient dans des mégapoles gigantesques. Akira, en 1988, montrait un Néo-Tokyo reconstruit après une explosion, avec ses tours, ses gangs de motards, ses manifestations. Ghost in the Shell, en 1995, montrait une ville portuaire asiatique dense, pluvieuse, pleine de néons et de corps cybernétiques.
+
+@art g 10
+
+Lain, elle, se passe dans une banlieue tranquille. Des petites maisons, des rues résidentielles, des poteaux électriques, un collège ordinaire, une famille qui dîne en silence. Pas de néons, pas de robots, pas de policiers en armure. Le futur n'est pas dans un décor spectaculaire : il est déjà là, dans les fils qui passent au-dessus des maisons, dans l'ordinateur posé dans la chambre d'une collégienne.
+
+C'est un choix décisif. En plaçant la science-fiction dans le quotidien le plus banal, la série la rend beaucoup plus proche et beaucoup plus inquiétante. Le spectateur se dit que ce n'est pas un monde lointain. C'est sa propre rue, sa propre chambre.
+
+# La chambre qui se remplit
+
+Au début de la série, la chambre de Lain est une chambre d'enfant, avec des peluches, un lit, un vieil ordinateur à peine utilisé. Au fil des épisodes, elle se transforme. Des machines s'accumulent, des écrans, des câbles qui courent partout sur le sol, des systèmes de refroidissement qui fument, des ventilateurs, des boîtiers ouverts. La chambre devient une sorte de serre électronique, une jungle de fils.
+
+@art g 11
+
+C'est une des images les plus fortes de la série. Elle montre visuellement ce qui arrive au personnage : Lain s'enfonce dans le Wired, et le Wired envahit son espace. La petite fille aux peluches devient une silhouette assise au milieu des machines, éclairée par la lumière des écrans, dans la pénombre.
+
+Beaucoup de spectateurs y ont reconnu une réalité qui allait devenir courante : ces chambres d'adolescents, ou d'adultes, où l'on passe des journées entières devant les écrans, coupé du reste de la maison, de la famille, du dehors. La série ne juge pas. Elle montre la fascination, et la solitude.
+
+# Être quelqu'un en ligne
+
+La question centrale de Lain, c'est celle de l'identité en ligne. Dans le Wired, il existe une autre Lain. Elle est plus sûre d'elle, plus provocante, parfois cruelle. Elle fait des choses que la vraie Lain ne ferait jamais. Et les autres, dans la vraie vie, commencent à confondre les deux. On reproche à Lain ce qu'a fait l'autre Lain. Sa réputation lui échappe.
+
+@art g 12
+
+En 1998, c'était de la science-fiction. Aujourd'hui, c'est une expérience que beaucoup de gens connaissent. Le profil qu'on montre sur les réseaux n'est pas tout à fait soi. On y est plus drôle, plus beau, plus sûr de soi, ou au contraire plus agressif. Des inconnus se font une image de nous à partir de quelques publications. Des rumeurs naissent, circulent, se déforment. Une capture d'écran peut nous suivre pendant des années.
+
+Pour un créateur qui vit en partie de son image en ligne, Lain pose des questions concrètes. Qui es-tu, derrière ton compte ? Que reste-t-il de toi quand l'écran s'éteint ? Et qu'est-ce que les autres croient savoir de toi, que tu n'as jamais dit ? La série ne donne pas de mode d'emploi. Mais elle rappelle une chose simple : il y a des gens dans la vraie vie, comme Alice pour Lain, qui te connaissent autrement que par ton reflet en ligne. Garde-les près de toi.
+
+# Comment regarder Lain
+
+Lain ne se comprend pas en un seul visionnage. Personne ne la comprend entièrement la première fois. Les épisodes sont fragmentés, les scènes se répètent avec des variations, certaines informations sont données par des textes à l'écran, des voix off, des images qui passent très vite. La chronologie est floue, et la série joue avec la confusion du spectateur.
+
+@art g 13
+
+Voici une manière de faire. Regarde-la une première fois sans chercher à tout comprendre. Laisse-toi porter par l'atmosphère, le son, les images. Note seulement ce qui te frappe. Puis, si elle t'a marqué, regarde-la une deuxième fois, en sachant déjà où elle va. Tu verras des détails que tu n'avais pas remarqués, des répliques qui prennent un autre sens, des indices semés dès les premiers épisodes.
+
+Treize épisodes, c'est court. Cinq heures, à peu près. C'est une des raisons pour lesquelles la série a traversé le temps : elle tient dans un week-end, et pourtant elle laisse des questions pour des années.
+
+# Le silence comme mise en scène
+
+Une des choses qui frappent le plus dans Lain, c'est le peu de choses qui s'y passent à l'écran, par moments. Des plans fixes qui durent. Une rue vide, où l'on n'entend que le bourdonnement des câbles. Une famille à table, où personne ne parle. Lain qui marche vers l'école, longtemps, sans rien dire.
+
+@art g 14
+
+Ce n'est pas de la paresse. Avec un budget de série télévisée, l'équipe a transformé la contrainte en style. Moins d'animation, mais des cadres très composés, des ombres travaillées, un son omniprésent. Le silence et l'immobilité créent une tension que l'action n'aurait pas produite. Le spectateur attend, guette, s'inquiète.
+
+C'est une leçon pour quiconque fait des images avec peu de moyens. On n'a pas toujours besoin de faire bouger les choses pour captiver. Un plan qui dure, un son bien choisi, un silence placé au bon moment peuvent dire plus qu'une séquence spectaculaire.
 
 # Ce que tu peux en prendre
 

@@ -20,7 +20,7 @@ const KEYS = {
 const ROOM_ALIAS = { philosophie: "philo", cinema: "cinema", litterature: "lettres", "mes livres": "atelier", mathematiques: "sciences", "lore & mondes": "lore", "art & illustration": "art", illustration: "art" };
 const roomOf = (v) => { const n = norm(v); return ROOMS.find((r) => r.key === n || norm(r.label) === n)?.key || ROOM_ALIAS[n] || ROOMS.find((r) => n && norm(r.label).startsWith(n))?.key || ""; };
 const typeOf = (v) => { const n = norm(v); return Object.keys(TYPES).find((k) => k === n || norm(TYPES[k].label) === n) || ""; };
-const fmtOf = (v) => { const n = norm(v); return /vhs|cassette/.test(n) ? "vhs" : /vinyle|vinyl/.test(n) ? "vinyle" : /\bcd\b|compact/.test(n) ? "cd" : /manga/.test(n) ? "manga" : /\bbd\b|bande dessinee|comic/.test(n) ? "bd" : /tableau|peinture|toile/.test(n) ? "tableau" : /disque/.test(n) ? "vinyle" : /livre|book/.test(n) ? "livre" : ""; };
+const fmtOf = (v) => { const n = norm(v); return /codex|verre|strate/.test(n) ? "codex" : /vhs|cassette/.test(n) ? "vhs" : /vinyle|vinyl/.test(n) ? "vinyle" : /\bcd\b|compact/.test(n) ? "cd" : /manga/.test(n) ? "manga" : /\bbd\b|bande dessinee|comic/.test(n) ? "bd" : /tableau|peinture|toile/.test(n) ? "tableau" : /disque/.test(n) ? "vinyle" : /livre|book/.test(n) ? "livre" : ""; };
 const hueOf = (v) => { const s = String(v || "").trim(); if (/^\d{1,3}$/.test(s)) return Number(s) % 360; const m = s.match(/^#?([0-9a-f]{6})$/i); if (!m) return undefined;
   const n = parseInt(m[1], 16); const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx === mn) return 0;
   const d = mx - mn; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(((h * 60) + 360) % 360); };
@@ -55,7 +55,7 @@ export function parsePaste(text) {
   if (!meta.title) errors.push("Il manque la ligne TITRE.");
   const room = meta.room ? roomOf(meta.room) : "atelier"; if (meta.room && !room) errors.push(`Salle inconnue : « ${meta.room} ».`);
   const type = meta.type ? typeOf(meta.type) : "recit"; if (meta.type && !type) errors.push(`Genre inconnu : « ${meta.type} » (récit, pensée ou apprentissage).`);
-  const format = meta.format ? fmtOf(meta.format) : ""; if (meta.format && !format) errors.push(`Format inconnu : « ${meta.format} » (livre, BD, manga, tableau, VHS, vinyle ou CD).`);
+  const format = meta.format ? fmtOf(meta.format) : ""; if (meta.format && !format) errors.push(`Format inconnu : « ${meta.format} » (livre, Codex, BD, manga, tableau, VHS, vinyle ou CD).`);
   const th = meta.theme ? themeOf(meta.theme) : null; if (meta.theme && !th) errors.push(`Thème inconnu : « ${meta.theme} ».`);
   const over = {}; ["d", "r", "p", "p2", "p3", "ink", "ink2", "acc", "orn"].forEach((k) => { if (meta[k]) over[k] = meta[k]; });
   if (meta.tex) { const tx = norm(meta.tex); if (TEXTURES.includes(tx)) over.tex = tx; else errors.push(`Texture inconnue : « ${meta.tex} ».`); }
@@ -143,7 +143,7 @@ Un paragraphe. Une ligne vide sépare les paragraphes. Les mots en *italique* ou
 
 Chaque ligne qui commence par # ouvre un chapitre.
 ` },
-  vhs: { label: "VHS", text: HEAD({ title: "Nom de l'œuvre", sub: "Ce que la cassette raconte", room: "lore", type: "récit", format: "vhs", em: "伝", theme: "cendre", art: true }) + `
+  codex: { label: "Codex", text: HEAD({ title: "Nom de l'œuvre", sub: "Ce que le Codex raconte", room: "lore", type: "récit", format: "codex", em: "伝", theme: "cendre", art: true }) + `
 # Le monde
 
 Le texte du chapitre. Les créateurs (studio, auteurs, compositeurs) sont cités dès le début.

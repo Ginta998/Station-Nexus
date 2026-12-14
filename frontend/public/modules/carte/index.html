@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carte de la Station · Station Nexus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Base des essais v2 : les artefacts vivent dans la Station, ils prennent SON thème.
+   Sept thèmes réels de la Station (couleurs et polices de lib/themeStore.js), un décor dessiné au CSS derrière, des panneaux en verre. */
+:root{--r:10px;--blur:12px}
+:root,[data-th="neon"]{--bg:#04060d;--bg2:#070b15;--acc:#3f86ff;--acc2:#4fd6ff;--ink:#eaf1ff;--ink2:#a9b6ca;--hair:rgba(170,195,235,.16);--glass:rgba(7,11,21,.78);--glass2:rgba(10,17,32,.88);--fd:"Chakra Petch",sans-serif;--fb:"Rajdhani",sans-serif;--r:6px;--sky:linear-gradient(180deg,#04060d 0%,#0b1838 55%,#173a7a 100%);--glow:0 0 22px rgba(79,214,255,.35);--on:#fff;color-scheme:dark}
+[data-th="lanterne"]{--bg:#17110d;--bg2:#231a13;--acc:#e2a45c;--acc2:#c9775b;--ink:#f3e6d2;--ink2:#cdb89d;--hair:rgba(243,230,210,.12);--glass:rgba(35,26,19,.8);--glass2:rgba(42,31,22,.9);--fd:"Cormorant Garamond",serif;--fb:"Manrope",sans-serif;--r:10px;--sky:radial-gradient(ellipse at 18% 85%,rgba(255,182,108,.35),transparent 55%),linear-gradient(180deg,#110b08,#291a11 60%,#5b3722);--glow:0 0 26px rgba(226,164,92,.35);--on:#1b120b;color-scheme:dark}
+[data-th="large"]{--bg:#eaf1f4;--bg2:#fbf8f1;--acc:#cf4f36;--acc2:#2f7fa8;--ink:#1f2a33;--ink2:#4a5863;--hair:rgba(31,42,51,.14);--glass:rgba(251,248,241,.86);--glass2:rgba(255,255,255,.94);--fd:"Fraunces",serif;--fb:"Inter",sans-serif;--r:14px;--sky:linear-gradient(180deg,#bfe3f2 0%,#e8f4f6 45%,#f6ead2 100%);--glow:0 10px 30px rgba(47,127,168,.18);--on:#fff;color-scheme:light}
+[data-th="akatsuki"]{--bg:#08070a;--bg2:#120f14;--acc:#c0302f;--acc2:#d7c3a0;--ink:#ece4dc;--ink2:#b8aca4;--hair:rgba(192,48,47,.22);--glass:rgba(18,15,20,.82);--glass2:rgba(24,18,22,.9);--fd:"Cinzel",serif;--fb:"Manrope",sans-serif;--r:4px;--sky:radial-gradient(circle at 78% 22%,rgba(220,60,50,.55) 0 5%,rgba(192,48,47,.18) 6%,transparent 26%),linear-gradient(180deg,#08070a,#1a0d10 60%,#2b1014);--glow:0 0 24px rgba(192,48,47,.35);--on:#fff;color-scheme:dark}
+[data-th="cozy"]{--bg:#fbefdc;--bg2:#fff8ea;--acc:#d9785a;--acc2:#5fae9a;--ink:#4a2f24;--ink2:#74563f;--hair:rgba(122,72,52,.22);--glass:rgba(255,248,234,.88);--glass2:rgba(255,252,244,.96);--fd:"Fredoka",sans-serif;--fb:"Nunito",sans-serif;--r:18px;--sky:linear-gradient(180deg,#f7d9b8,#fbefdc 50%,#e8f0dc);--glow:0 10px 26px rgba(217,120,90,.22);--on:#fff;color-scheme:light}
+[data-th="holo"]{--bg:#020b0c;--bg2:#051a1b;--acc:#2ff0c8;--acc2:#7fd8ff;--ink:#dffcf6;--ink2:#a2cdc6;--hair:rgba(47,240,200,.22);--glass:rgba(5,26,27,.8);--glass2:rgba(5,30,30,.9);--fd:"Orbitron",sans-serif;--fb:"Rajdhani",sans-serif;--r:2px;--sky:radial-gradient(ellipse at 50% 120%,rgba(47,240,200,.25),transparent 60%),linear-gradient(180deg,#020b0c,#04191a);--glow:0 0 22px rgba(47,240,200,.4);--on:#022;color-scheme:dark}
+[data-th="hotaru"]{--bg:#030906;--bg2:#07140d;--acc:#3ddc84;--acc2:#a6f4c5;--ink:#e8fff1;--ink2:#a9c6b6;--hair:rgba(166,244,197,.16);--glass:rgba(7,20,13,.8);--glass2:rgba(9,26,17,.9);--fd:"Marcellus",serif;--fb:"Manrope",sans-serif;--r:14px;--sky:radial-gradient(ellipse at 50% 110%,rgba(61,220,132,.18),transparent 60%),linear-gradient(180deg,#020604,#07140d 60%,#0d2418);--glow:0 0 24px rgba(61,220,132,.35);--on:#03140a;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.55 var(--fb);background:var(--bg);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 90px;transition:background .5s}
+#scene{position:fixed;inset:0;z-index:-1;background:var(--sky);overflow:hidden;transition:background .6s}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%}
+#scene::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.35));pointer-events:none}
+[data-th="large"] #scene::after,[data-th="cozy"] #scene::after{background:none}
+.wrap{max-width:1120px;margin:0 auto}
+.glass{background:var(--glass);backdrop-filter:blur(var(--blur)) saturate(1.2);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.2);border:1px solid var(--hair);border-radius:var(--r)}
+.panel{background:var(--glass2);border:1px solid var(--hair);border-radius:var(--r);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+.k{font:600 12px/1.3 var(--fb);letter-spacing:.28em;text-transform:uppercase;color:var(--acc2);margin:0}
+h1,h2,h3{font-family:var(--fd);font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6.4vw,64px);line-height:1;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--acc);text-shadow:var(--glow)}
+h2{font-size:clamp(20px,3vw,28px);line-height:1.15}
+h3{font-size:19px;line-height:1.25}
+p{margin:0}
+.muted{color:var(--ink2)}
+.small{font-size:14.5px}
+.hero{padding:42px 0 26px;display:flex;flex-direction:column;gap:12px}
+.hero .lead{max-width:62ch;color:var(--ink2);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:var(--r);background:var(--acc);color:var(--on);border:0;font:700 15px var(--fb);letter-spacing:.02em;cursor:pointer;box-shadow:var(--glow);transition:transform .15s,filter .15s;text-decoration:none}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair);box-shadow:none}
+.btn.sm{padding:8px 12px;font-size:13.5px}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--hair);background:transparent;color:var(--ink);font:600 14px var(--fb);cursor:pointer}
+.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.seg{display:inline-flex;padding:4px;border-radius:calc(var(--r) + 4px);gap:4px}
+.seg button{padding:10px 16px;border:0;border-radius:var(--r);background:none;color:var(--ink2);font:700 14.5px var(--fb);cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--on);box-shadow:var(--glow)}
+label.f{display:flex;flex-direction:column;gap:6px;font:600 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.in{width:100%;padding:12px 13px;border-radius:var(--r);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--ink);font:500 16px var(--fb);text-transform:none;letter-spacing:0}
+textarea.in{min-height:110px;resize:vertical;line-height:1.5}
+.in:focus,.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:700 11.5px var(--fb);letter-spacing:.08em;text-transform:uppercase;background:color-mix(in srgb,var(--c,var(--acc)) 18%,transparent);color:var(--c,var(--acc));border:1px solid color-mix(in srgb,var(--c,var(--acc)) 40%,transparent)}
+.big{font:600 clamp(28px,4.4vw,42px)/1 var(--fd)}
+.stat small{display:block;font:600 12px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.note{padding:14px 16px;border-radius:var(--r);border:1px dashed var(--hair);color:var(--ink2);font-size:14.5px}
+.note b{color:var(--ink)}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.foot b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:12px 18px;border-radius:var(--r);background:var(--ink);color:var(--bg);font:600 14.5px var(--fb);z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 32px)}
+.essai{font:700 11px var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--ink2)}
+/* le sélecteur de thème : pour voir que l'artefact suit la Station */
+#thsw{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:999px;max-width:calc(100vw - 28px);overflow-x:auto}
+#thsw span{font:700 10.5px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);padding:0 6px;white-space:nowrap}
+#thsw button{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid transparent;cursor:pointer;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50%)}
+#thsw button.on{border-color:var(--ink);transform:scale(1.08)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v3 : lisibilité et confort */
+.muted,.small{font-weight:500}
+[data-th="neon"] body,[data-th="holo"] body{font-weight:600}
+.k{font-size:12.5px}
+.btn{min-height:44px}.btn.sm{min-height:36px}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+input[type=range]{accent-color:var(--acc);width:100%}
+#thsw{padding:5px 6px;gap:4px}#thsw button{width:24px;height:24px}#thsw span{display:none}
+#thsw .snd{width:30px;height:30px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--ink);font:700 12px var(--fb);cursor:pointer;display:grid;place-items:center}
+#thsw:hover span,#thsw:focus-within span{display:inline}
+#haut{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;padding:10px 14px;border-radius:999px;font:700 13px var(--fb);color:var(--ink);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+#haut.on{opacity:1;pointer-events:auto}
+.voix{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.voix .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--fd);background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.voix b{display:block;font:700 13px var(--fb);letter-spacing:.06em;color:var(--acc2)}
+.voix p{font-size:15.5px}
+
+/* sur téléphone, le sélecteur se replie : une seule pastille, qui s'ouvre au toucher, pour ne jamais cacher un bouton */
+@media (max-width:700px){#thsw:not(.open) button[data-k]:not(.on){display:none}#thsw:not(.open)>span{display:none}#thsw{opacity:.85}}
+
+/* v5 : le mode lisible (texte plus grand, plus de contraste, aucun décor qui bouge) */
+html.lisible{font-size:118%}
+html.lisible body{font-size:18px;line-height:1.6}
+html.lisible .k,html.lisible small,html.lisible .small,html.lisible .muted{font-size:max(14px,.9em)!important;letter-spacing:.04em}
+html.lisible #scene,html.lisible .cosmic{display:none!important}
+html.lisible *{animation-duration:0s!important;transition-duration:0s!important}
+html.lisible .muted,html.lisible small{color:var(--ink)!important;opacity:.85}
+html.lisible .btn,html.lisible button{min-height:44px}
+.snd.aa{font:800 13px var(--fb)}.snd.aa.on{background:var(--acc);color:var(--on)}
+/* le glossaire au toucher */
+.gl{border-bottom:1.5px dotted var(--acc2);cursor:help}
+.glb{position:absolute;z-index:120;max-width:min(320px,calc(100vw - 20px));padding:10px 12px;border-radius:var(--r);border:1px solid var(--acc2);background:var(--glass2);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.4);font:500 14.5px/1.45 var(--fb);color:var(--ink)}
+.glb b{display:block;color:var(--acc2);margin-bottom:2px}
+/* l'aide en trois étapes */
+.aide{padding:14px 16px;margin:0 0 16px;border-left:4px solid var(--acc)}
+.aide-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aide ol{margin:8px 0 0;padding-left:22px;display:grid;gap:4px;font-size:15.5px}
+/* plus jamais de texte minuscule */
+.k{font-size:max(12px,.78rem)}
+
+/* v11 : les boutons flottants du bas ne cachent plus la fin de la page */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+
+/* mode économe (vieux téléphones) : pas de flou de verre, des ombres simples, des animations courtes */
+.nx-lite *,.nx-lite *::before,.nx-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.nx-lite .glass{background:var(--glass2)!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* la performance : la bulle de Rei ou d'Inès, et le petit menu */
+.perfb{background:var(--bg)!important;position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;width:min(420px,calc(100vw - 24px));display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:14px;border-radius:var(--r);border:1px solid var(--acc);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.perfb img{width:56px;height:56px;image-rendering:pixelated;border-radius:6px;background:color-mix(in srgb,var(--acc) 20%,transparent)}.perfb b{color:var(--acc);font:700 13px var(--fb);letter-spacing:.14em;text-transform:uppercase}.perfb p{margin:4px 0 10px;font:500 15px/1.4 var(--fb);color:var(--ink)}
+.perfb .row{display:flex;gap:8px;flex-wrap:wrap}.perfb button{padding:9px 12px;border-radius:8px;border:1px solid var(--hair);background:none;color:var(--ink);font:700 14px var(--fb);cursor:pointer}.perfb .oui{background:var(--acc);color:var(--on);border-color:transparent}
+.perfm{background:var(--bg)!important;position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:96;width:min(300px,calc(100vw - 28px));padding:10px;border-radius:var(--r);display:flex;flex-direction:column;gap:4px;border:1px solid var(--hair)}
+.perfm>b{font:700 11px var(--fb);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);padding:4px 6px}
+.perfm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;text-align:left}.perfm button span{font:700 15px var(--fb)}.perfm button small{font:500 12.5px var(--fb);color:var(--ink2)}.perfm button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.perfbtn{display:grid!important;place-items:center}
+[data-perf="performance"] .glass{backdrop-filter:blur(var(--blur)) saturate(1.2)}
+
+/* le grain Nexus : un grain argentique fixe, des crochets aux coins des panneaux, des étiquettes techniques */
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-th="large"] body::after,[data-th="cozy"] body::after{mix-blend-mode:multiply;opacity:.14}
+.panel,.glass.pad,section.glass{--cr:color-mix(in srgb,var(--acc) 85%,transparent);background-image:linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr)),linear-gradient(var(--cr),var(--cr));background-size:28px 3px,3px 28px,28px 3px,3px 28px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.wrap>.top .k::before,.top>.k::before{content:"//\00a0";color:var(--acc);letter-spacing:0}
+h1 em{font-style:normal;color:var(--acc)}
+.nx-lite body::after{display:none}
+.panel,.glass.pad,section.glass{position:relative}
+.panel::before,.glass.pad::before,section.glass::before{content:"";position:absolute;right:14px;top:-1px;width:56px;height:4px;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 10px);opacity:.8;pointer-events:none}
+h1{letter-spacing:-.01em}.k{letter-spacing:.22em}
+
+/* la bulle de Rei, à la place des encarts d'aide */
+.reib{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:94;width:min(440px,calc(100vw - 24px));display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--acc);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);box-shadow:0 20px 40px rgba(0,0,0,.5);animation:reibIn .35s cubic-bezier(.2,.9,.3,1.2) both}
+.reib.part{animation:reibOut .25s ease forwards}@keyframes reibIn{from{opacity:0;transform:translate(-50%,24px)}}@keyframes reibOut{to{opacity:0;transform:translate(-50%,24px)}}
+.reib img{width:64px;height:64px;image-rendering:pixelated;background:color-mix(in srgb,var(--acc) 18%,transparent);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.reib .rh{display:flex;align-items:center;gap:8px}.reib .rh b{font:700 13px "Chakra Petch",var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}.reib .rh small{font:600 11px var(--fb);color:var(--ink2);letter-spacing:.1em}
+.reib .rx{margin-left:auto;width:28px;height:28px;border:0;background:none;color:var(--ink2);font-size:20px;cursor:pointer}
+.reib p{margin:4px 0 10px;font:500 15px/1.45 var(--fb);color:var(--ink)}.reib p strong{color:var(--ink)}
+.reib .rr{display:flex;gap:8px}.reib .rr button{padding:8px 14px;border:1px solid var(--hair);background:none;color:var(--ink);font:700 14px var(--fb);cursor:pointer}.reib .r1{background:var(--acc)!important;color:var(--on)!important;border-color:transparent!important}
+.voix .avi{width:52px;height:52px;border-radius:6px;image-rendering:pixelated;object-fit:cover;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+
+/* la passe Nexus : boutons découpés avec reflet, titres qui accrochent, entrées animées */
+.btn:not(.ghost){clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);position:relative;overflow:hidden;border-radius:0}
+.btn:not(.ghost)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .5s;pointer-events:none}
+.btn:not(.ghost):hover::after,.btn:not(.ghost):focus-visible::after{left:130%}
+.btn.ghost{border-radius:0;background-image:linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc));background-size:10px 2px,2px 10px,10px 2px,2px 10px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+.seg button.on{clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);border-radius:0}
+.k::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;vertical-align:middle;background:var(--acc);transform:rotate(45deg) translateY(-1px)}
+.top>.k::before,.wrap>.top .k::before{display:none}
+h1 em{position:relative}
+:root:not([data-th="large"]):not([data-th="cozy"]) h1 em{animation:nxGlitch 7s steps(1) infinite}
+@keyframes nxGlitch{0%,93%,100%{text-shadow:var(--glow)}94%{text-shadow:-3px 0 0 rgba(255,40,90,.7),3px 0 0 var(--acc2)}95%{text-shadow:3px 0 0 rgba(255,40,90,.7),-3px 0 0 var(--acc2)}96%{text-shadow:none}}
+.nx-in{opacity:0;transform:translateY(14px)}.nx-in.vu{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.9,.3,1)}
+.nx-lite .nx-in,.lisible .nx-in{opacity:1!important;transform:none!important}
+.nx-lite h1 em{animation:none}
+
+/* Rei, toujours au même endroit */
+.reibtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:93;width:58px;height:58px;padding:0;border:2px solid var(--acc);background:var(--bg);cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.reibtn img{width:100%;height:100%;image-rendering:pixelated;display:block;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.reibtn .pt{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg);opacity:0}
+.reibtn.neuf .pt{opacity:1;animation:reiPt 1.4s ease-in-out infinite}@keyframes reiPt{50%{transform:scale(1.35)}}
+.reib{left:auto!important;right:max(12px,env(safe-area-inset-right,0px));transform:none!important;bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+@keyframes reibIn{from{opacity:0;transform:translateY(24px)}}@keyframes reibOut{to{opacity:0;transform:translateY(24px)}}
+.reib .rch{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}.reib .rch button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;border:1px solid var(--hair);background:none;color:var(--ink);text-align:left;cursor:pointer}.reib .rch button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.reib .rch b{font:700 14.5px var(--fb)}.reib .rch small{font:500 12.5px var(--fb);color:var(--ink2)}
+.reib .num{color:var(--ink2);font-size:12px}
+#haut{right:calc(84px + env(safe-area-inset-right,0px))!important}
+
+.top{padding:34px 0 18px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end}
+.top .lead{color:var(--ink2);max-width:58ch;margin-top:8px}
+.prog{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.prog b{font:600 26px var(--fd)}
+.prog .bar{width:140px;height:8px;border-radius:999px;background:var(--hair);overflow:hidden}.prog .bar i{display:block;height:100%;background:var(--acc);box-shadow:var(--glow)}
+.lay{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
+.plan{padding:16px;display:grid;gap:12px;position:relative}
+.deck{position:relative;padding:14px;border-radius:calc(var(--r) + 4px);border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 35%,transparent)}
+.deck.bientot{border-style:dashed;opacity:.85}
+.deck>header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.deck>header b{font:700 12px var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--acc2)}
+.deck>header span{font-size:13px;color:var(--ink2)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media (max-width:420px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.room{position:relative;display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:14px 12px 12px;min-height:118px;border-radius:var(--r);border:1px solid var(--hair);background:var(--glass2);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;overflow:hidden}
+.room::before{content:"";position:absolute;inset:auto -30% -60% auto;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c,var(--acc)) 28%,transparent),transparent 70%);pointer-events:none}
+.room:hover{transform:translateY(-2px);box-shadow:var(--glow)}
+.room.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent),var(--glow)}
+.room svg{width:30px;height:30px;stroke:var(--c,var(--acc));fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.room b{font:600 16px/1.2 var(--fd)}
+.room small{font-size:12.5px;color:var(--ink2);line-height:1.3}
+.room .todo{position:absolute;top:10px;right:10px;min-width:22px;height:22px;padding:0 7px;border-radius:999px;font:800 12px/22px var(--fb);text-align:center;background:var(--acc);color:var(--on)}
+.room .todo.ok{background:#3ddc84;color:#04140a}
+.room.ferme{cursor:default;filter:saturate(.4)}
+.fiche{position:sticky;top:14px;padding:18px;display:grid;gap:14px}
+.fiche .hd{display:flex;gap:12px;align-items:center}
+.fiche .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c,var(--acc)) 18%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--acc)) 40%,transparent)}
+.fiche .ic svg{width:28px;height:28px;stroke:var(--c,var(--acc));fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fiche h2{font-size:26px}
+.vis{display:inline-flex;align-items:center;gap:6px;font:700 11.5px var(--fb);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--hair);color:var(--ink2)}
+.vis i{width:8px;height:8px;border-radius:50%;background:var(--c2,#3ddc84)}
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.liste li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;font-size:15px}
+.liste li i{width:20px;height:20px;border-radius:50%;border:2px solid var(--hair);margin-top:2px;cursor:pointer;display:grid;place-items:center;font:800 11px var(--fb);font-style:normal}
+.liste li.fait i{background:#3ddc84;border-color:#3ddc84;color:#04140a}.liste li.fait span{color:var(--ink2);text-decoration:line-through}
+.sert{list-style:none;margin:0;padding:0;display:grid;gap:4px}.sert li{font-size:15px;padding-left:16px;position:relative}.sert li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin-top:2px}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:10px;height:10px;border-radius:3px}
+
+.room svg{stroke:var(--ink2)!important;color:var(--ink2)!important}.room.on svg{stroke:var(--acc)!important}
+.fiche .ic svg{stroke:var(--ink)!important}
+.room.next{box-shadow:0 0 0 2px var(--acc2),var(--glow);animation:pls 2s infinite}
+@keyframes pls{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--acc2) 30%,transparent),var(--glow)}}
+.semaine{padding:16px;margin-bottom:16px}
+.semaine .hd2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.jours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.jours{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:150px;overflow-x:auto;padding-bottom:6px}}
+.jr{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:var(--r);border:1px solid var(--hair);background:none;color:var(--ink);text-align:left;cursor:pointer;font:600 14px/1.3 var(--fb)}
+.jr small{font:700 11px var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.jr span{color:var(--ink2);font-size:13px;font-weight:500}
+.jr.ok{opacity:.6}.jr.ok small::after{content:" · fait";color:var(--acc2)}
+.jr.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+
+/* v5 : le plan dessiné (comme l'ancienne carte), aux couleurs du thème */
+.plan{padding:10px}
+.mapw{overflow-x:auto;border-radius:var(--r);-webkit-overflow-scrolling:touch}
+.map{display:block;width:100%;height:auto;user-select:none}
+.map .hit{pointer-events:all;fill:transparent;stroke:none}
+.mapw{overflow:visible}
+.map .mer{fill:color-mix(in srgb,var(--bg) 80%,var(--acc2) 20%)}
+.map .grille{stroke:color-mix(in srgb,var(--ink) 9%,transparent);stroke-width:1}
+.map .houle{fill:none;stroke:color-mix(in srgb,var(--acc2) 30%,transparent);stroke-width:1.2}
+.map .ile{fill:color-mix(in srgb,var(--bg2) 75%,var(--ink) 12%);stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:2.2}
+.map .ile.priv{fill:color-mix(in srgb,var(--bg2) 70%,var(--acc) 10%)}
+.map .brume{fill:url(#hach);stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:1.6;stroke-dasharray:6 6}
+.map .route{fill:none;stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}
+.map .pont{fill:none;stroke:color-mix(in srgb,var(--ink) 60%,transparent);stroke-width:7;stroke-linecap:round}
+.map .pont2{fill:none;stroke:color-mix(in srgb,var(--bg2) 85%,transparent);stroke-width:3;stroke-dasharray:4 4}
+.map .sem{fill:none;stroke:var(--acc);stroke-width:3.5;stroke-dasharray:10 8;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--acc))}
+.map .sem.fait{stroke-dasharray:none;opacity:.55}
+.map .zone{font:700 13px var(--fb);letter-spacing:.24em;text-transform:uppercase;fill:color-mix(in srgb,var(--ink) 55%,transparent)}
+.map .mer-t{font:italic 600 16px var(--fd);fill:color-mix(in srgb,var(--ink) 45%,transparent)}
+.map .pin{cursor:pointer;outline:none}
+.map .pin circle.b{fill:var(--glass2);stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:2;transition:stroke .2s}
+.map .pin .ic{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.map .pin text{font:700 15px var(--fb);fill:var(--ink);paint-order:stroke;stroke:color-mix(in srgb,var(--bg2) 85%,transparent);stroke-width:5px;stroke-linejoin:round}
+.map .pin text.s{font:600 11.5px var(--fb);fill:var(--ink2)}
+.map .pin:hover circle.b,.map .pin:focus-visible circle.b{stroke:var(--acc)}
+.map .pin.on circle.b{stroke:var(--acc);stroke-width:4;filter:drop-shadow(0 0 8px var(--acc))}
+.map .pin.on .ic{stroke:var(--acc)}
+.map .pin.ferme{opacity:.6}
+.map .pin .anneau{fill:none;stroke:var(--acc2);stroke-width:3;animation:ann 1.8s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ann{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.map .pin .bd{fill:var(--acc)}.map .pin .bd.ok{fill:#3ddc84}
+.map .pin .bt{font:800 12px var(--fb);fill:var(--on);stroke:none;text-anchor:middle}
+.map .pin .bt.ok{fill:#04140a}
+.map .num{font:800 12px var(--fb);fill:var(--on);text-anchor:middle;stroke:none!important}
+.map .rose path{fill:color-mix(in srgb,var(--ink) 50%,transparent)}.map .rose path.n{fill:var(--acc)}
+.map .rose text{font:700 14px var(--fd);fill:var(--ink);text-anchor:middle}
+.map .tour-h{fill:none;stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:1.5}
+
+.map .etoile{fill:color-mix(in srgb,var(--ink) 55%,transparent)}
+.map .ile{fill:color-mix(in srgb,var(--bg2) 82%,var(--ink) 8%);stroke:color-mix(in srgb,var(--ink) 60%,transparent);stroke-width:2.5}
+.map .ile.priv{fill:color-mix(in srgb,var(--bg2) 75%,var(--acc) 8%);stroke:none}
+.map .hublot{fill:color-mix(in srgb,var(--acc2) 22%,transparent);stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:1.5}
+.map .cloison{stroke:color-mix(in srgb,var(--ink) 60%,transparent);stroke-width:4;stroke-linecap:round}
+.map .moteur{fill:color-mix(in srgb,var(--ink) 30%,transparent);stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:2}
+.map .bras{stroke:color-mix(in srgb,var(--ink) 50%,transparent);stroke-width:3}
+.map .brume{stroke-dasharray:none}
+.map .zone.s{font-size:11px;letter-spacing:.2em}
+
+.map .lum{fill:var(--acc2)}
+.map .rayon{stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:22;stroke-linecap:round}
+.map .rayon2{stroke:color-mix(in srgb,var(--bg2) 80%,var(--ink) 10%);stroke-width:16;stroke-linecap:round}
+.map .moyeu{fill:color-mix(in srgb,var(--bg2) 80%,var(--acc) 8%);stroke:color-mix(in srgb,var(--ink) 60%,transparent);stroke-width:3}
+.map .moyeu2{fill:none;stroke:color-mix(in srgb,var(--ink) 25%,transparent);stroke-width:1.5;stroke-dasharray:4 6}
+.map .quai{fill:none;stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:3}
+.map .nef{fill:color-mix(in srgb,var(--ink) 80%,transparent)}
+.map .echaf{stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:1.5}
+.map .echelle{fill:none;stroke:var(--ink2);stroke-width:2}
+.map .ile,.map .ile.priv{stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:2.5}
+.map .fille{cursor:pointer}
+.map .fille .fb{fill:var(--bg2);stroke:var(--acc2);stroke-width:3}
+.map .fille text{font:700 13px var(--fb);fill:var(--ink);paint-order:stroke;stroke:color-mix(in srgb,var(--bg2) 85%,transparent);stroke-width:4px}
+.filles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fl2{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r);border:1px solid var(--hair);background:none;color:var(--ink);text-align:left;cursor:pointer;font:600 14px var(--fb)}
+.fl2.on{border-color:var(--acc)}
+.fl2 img{width:40px;height:40px;border-radius:50%;image-rendering:pixelated;background:var(--bg2);border:2px solid var(--acc2);flex:none}
+.fl2 span{display:flex;flex-direction:column;min-width:0}.fl2 small{color:var(--ink2);font-size:12.5px;font-weight:500}
+.voix2{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:var(--r)}
+.voix2 img{width:64px;height:64px;border-radius:50%;image-rendering:pixelated;background:var(--bg2);border:2px solid var(--acc2)}
+.voix2 b{font:700 13px var(--fb);color:var(--acc2);letter-spacing:.04em}
+
+.vues{display:inline-flex;margin-bottom:10px}
+.map .flux{fill:none;stroke:color-mix(in srgb,var(--acc2) 16%,transparent);stroke-width:90;stroke-linecap:round}
+.map .flux2{fill:none;stroke:color-mix(in srgb,var(--acc2) 30%,transparent);stroke-width:2;stroke-dasharray:3 9}
+.map .loin{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent)}
+.map .anneauS{fill:none;stroke:color-mix(in srgb,var(--bg2) 75%,var(--ink) 18%)}
+.map .anneauS.moi{stroke:color-mix(in srgb,var(--bg2) 60%,var(--acc) 30%)}
+.map .anneauS.off,.map .moyeuS.off{stroke:color-mix(in srgb,var(--ink) 18%,transparent);fill:none}
+.map .moyeuS{fill:color-mix(in srgb,var(--bg2) 80%,var(--acc) 8%);stroke:color-mix(in srgb,var(--ink) 50%,transparent);stroke-width:2}
+.map .rayS{stroke:color-mix(in srgb,var(--ink) 40%,transparent)}
+.map .st:hover .anneauS,.map .st.on .anneauS{stroke:color-mix(in srgb,var(--acc) 55%,var(--bg2))}
+
+.map .tourne{transform-origin:500px 500px;animation:tourne 240s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.map .tourne{animation:none}}
+.map .voie{fill:none;stroke:color-mix(in srgb,var(--acc2) 40%,transparent);stroke-width:2;stroke-dasharray:3 8}
+.map .lect{fill:#3ddc84;stroke:var(--bg2);stroke-width:1}
+.lecteurs{display:flex;gap:6px;align-items:center;font-size:15px}.lecteurs::before{content:"";width:9px;height:9px;border-radius:50%;background:#3ddc84}
+#voile{position:fixed;inset:0;background:transparent;z-index:70}
+@media (max-width:899px){
+  .fiche{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:71;max-height:58vh;box-shadow:0 -12px 40px rgba(0,0,0,.35);overflow-y:auto;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .3s ease;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+  .fiche.ouverte{transform:none}
+  .fiche::before{content:"";justify-self:center;width:44px;height:5px;border-radius:999px;background:var(--hair)}
+}
+.map .venus{font:700 15px var(--fb);fill:#3ddc84;paint-order:stroke;stroke:color-mix(in srgb,var(--bg) 85%,transparent);stroke-width:5px}
+
+#scene{display:none!important}
+body{background:#0a0a0a}
+.cosmic{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;--star:rgba(255,255,255,.72)}
+[data-th="large"] .cosmic,[data-th="cozy"] .cosmic{--star:rgba(14,14,14,.3)}
+.cosmic>*{position:absolute}
+.cosmic .cb-halo{inset:0;background:radial-gradient(130% 82% at 50% -12%,var(--acc) 0%,transparent 44%);opacity:.12}
+.cosmic .cb-neb{width:72vmax;height:72vmax;border-radius:50%;filter:blur(80px);opacity:.08}
+.cosmic .cb-neb.a{background:radial-gradient(circle,var(--acc),transparent 60%);top:-22vmax;left:-16vmax;animation:cbA 36s ease-in-out infinite}
+.cosmic .cb-neb.b{background:radial-gradient(circle,var(--acc2),transparent 60%);bottom:-26vmax;right:-18vmax;animation:cbB 44s ease-in-out infinite}
+@keyframes cbA{50%{transform:translate(6vmax,4vmax)}}@keyframes cbB{50%{transform:translate(-5vmax,-4vmax)}}
+.cosmic .layer{inset:-10% 0}.cosmic .layer i{position:absolute;border-radius:50%;background:var(--star)}
+.cosmic .l1 i{animation:drift 26s linear infinite}.cosmic .l2 i{animation:drift 17s linear infinite}.cosmic .l3 i{animation:drift 11s linear infinite}
+@keyframes drift{to{transform:translateY(8vh)}}
+.cosmic .comets{inset:0}
+.cosmic .comet{position:absolute;left:-14%;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px var(--acc),0 0 4px 1px #fff;opacity:0;animation:comet 26s cubic-bezier(.4,.05,.35,1) infinite}
+.cosmic .comet::before{content:"";position:absolute;right:3px;top:50%;width:180px;height:2px;transform:translateY(-50%);background:linear-gradient(270deg,color-mix(in srgb,var(--acc) 85%,#fff),transparent);border-radius:2px}
+@keyframes comet{0%{transform:translate(0,0) rotate(13deg);opacity:0}2%{opacity:1}30%{opacity:1}52%,100%{transform:translate(132vw,44vh) rotate(13deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cosmic .comets,.cosmic .layer i{animation:none;display:none}}
+/* le cadre « laboratoire » autour de la carte */
+.hudw{position:relative;border:1px solid var(--hair);border-radius:var(--r);overflow:hidden}
+.hud{position:absolute;z-index:2;font:600 10.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;color:var(--ink2);text-transform:uppercase;pointer-events:none;background:color-mix(in srgb,var(--bg) 60%,transparent);padding:4px 6px;border-radius:3px}
+.hud.htl{left:14px;top:14px}.hud.htr{right:14px;top:14px;color:var(--acc)}.hud.hbl{left:14px;bottom:14px}.hud.hbr{right:14px;bottom:14px}
+.coin{position:absolute;z-index:2;width:18px;height:18px;border:2px solid var(--acc);pointer-events:none}
+.coin.c1{left:4px;top:4px;border-right:0;border-bottom:0}.coin.c2{right:4px;top:4px;border-left:0;border-bottom:0}.coin.c3{left:4px;bottom:4px;border-right:0;border-top:0}.coin.c4{right:4px;bottom:4px;border-left:0;border-top:0}
+.tele{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+@media (max-width:760px){.tele{grid-template-columns:repeat(2,minmax(0,1fr))}.tele .tl:last-child{grid-column:1/-1}}
+.tl{padding:10px 12px;border-radius:var(--r);border:1px solid var(--hair);background:var(--glass);position:relative;overflow:hidden}
+.tl::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+.tl small{display:block;font:600 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.tl b{display:block;font:700 22px var(--fd);margin-top:4px;font-variant-numeric:tabular-nums}
+.tl.vif b::after{content:" ●";color:#3ddc84;font-size:12px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.2}}
+.tl.attn::after{background:#e8493d}.tl.attn b{color:#e8493d}.tl.ok::after{background:#3ddc84}
+.calques{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;font:600 14px var(--fb)}
+.calques label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.calques input{width:18px;height:18px;accent-color:var(--acc)}
+.map .alerte{fill:#e8493d;stroke:var(--bg2);stroke-width:2}
+.map .alt{font:900 13px var(--fb);fill:#fff;text-anchor:middle;stroke:none!important}
+.alerte-f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--r);border:1px solid #e8493d;background:color-mix(in srgb,#e8493d 12%,transparent);font-size:14.5px}
+.map .balayage{animation:tourne 12s linear infinite}
+.map .faisceau{fill:color-mix(in srgb,var(--acc) 18%,transparent)}
+.map .cercle{fill:none;stroke:color-mix(in srgb,var(--acc) 25%,transparent);stroke-width:1.2;stroke-dasharray:2 6}
+.map .signal{cursor:pointer}.map .sg{fill:#e8493d}.map .sg2{fill:none;stroke:#e8493d;stroke-width:3;animation:ann 1.6s infinite;transform-box:fill-box;transform-origin:center}
+.map .signal text{font:700 15px var(--fb);fill:#e8493d;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.routes{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.rt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(60px,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:var(--r);border:1px solid var(--hair)}
+.rt span{display:flex;flex-direction:column;min-width:0}.rt small{color:var(--ink2);font-size:12.5px}
+.rtb{height:8px;border-radius:999px;background:var(--hair);overflow:hidden}.rtb i{display:block;height:100%;background:#3ddc84}
+.rtn{color:#3ddc84;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.rt{grid-template-columns:minmax(0,1fr) auto}.rt .rtb{grid-column:1/-1;order:3}}
+
+.map .grad{stroke:color-mix(in srgb,var(--acc) 40%,transparent);stroke-width:1.5}
+.map .couloir{fill:none;stroke-width:1.6;stroke-dasharray:2 6}
+.map .c-pub{stroke:color-mix(in srgb,#3ddc84 45%,transparent)}.map .c-voy{stroke:color-mix(in srgb,var(--acc2) 55%,transparent)}.map .c-shop,.map .c-atel{stroke:color-mix(in srgb,var(--acc) 50%,transparent)}
+.map .vol{stroke:var(--bg);stroke-width:1.5}.map .v-pub{fill:#3ddc84}.map .v-voy{fill:var(--acc2)}.map .v-shop,.map .v-atel{fill:var(--acc)}
+.map .lectbd{fill:#3ddc84;stroke:var(--bg);stroke-width:2}
+.map .bt2{font:800 14px var(--fb);fill:#04140a;text-anchor:middle;stroke:none!important}
+.chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chiffres div{padding:8px 10px;border-radius:var(--r);border:1px solid var(--hair)}.chiffres b{display:block;font:700 22px var(--fd)}.chiffres small{color:var(--ink2);font-size:12px}
+.jhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}.jhead .k{flex:1 1 100%}.jhead select{flex:1 1 160px;min-width:0}
+.jhead select{max-width:180px;padding:6px 30px 6px 10px}
+.journal{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font:500 14px/1.35 var(--fb)}
+.journal li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;padding:7px 10px;border-radius:var(--r);border-left:3px solid var(--hair);background:color-mix(in srgb,var(--bg) 40%,transparent);animation:in .4s ease}
+.journal time{font:600 12px "JetBrains Mono",ui-monospace,monospace;color:var(--ink2)}
+.journal .j-pub{border-left-color:#3ddc84}.journal .j-vente{border-left-color:var(--acc)}.journal .j-secu{border-left-color:#e8493d}.journal .j-equipe{border-left-color:var(--acc2)}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+@media (max-width:700px){.hud.htl,.hud.hbl,.hud.hbr{display:none}.tl b{font-size:18px}}
+
+.oreillette{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:65;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;border:1px solid var(--hair);background:var(--glass2);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.4);max-width:calc(100vw - 24px)}
+.or-k{font:700 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.or-canaux{display:flex;gap:6px}
+.or-c{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink2);font:700 10.5px var(--fb)}
+.or-c img{width:38px;height:38px;border-radius:50%;image-rendering:pixelated;background:var(--bg2);border:2px solid var(--hair)}
+.or-c.on img{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+.or-go{display:flex;align-items:center;gap:6px;font:700 11px var(--fb);color:var(--ink2);text-transform:uppercase;letter-spacing:.1em}
+.or-go select{max-width:170px;padding:6px 28px 6px 10px;font-size:13.5px}
+@media (max-width:700px){.or-k,.or-c small{display:none}.or-go{font-size:0;gap:0}.or-go select{max-width:110px}.or-c img{width:36px;height:36px}.oreillette{gap:6px;padding:6px 8px}}
+.comms{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:66;width:min(400px,calc(100vw - 24px));max-height:min(70vh,620px);display:flex;flex-direction:column;border-radius:var(--r);border:1px solid var(--acc);background:var(--glass2);backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden}
+@media (max-width:700px){.comms{right:12px;left:12px;width:auto;max-height:62vh}}
+.comms header{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--hair);background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 16%,transparent),transparent)}
+.comms header img{width:44px;height:44px;border-radius:50%;image-rendering:pixelated;border:2px solid var(--acc2);background:var(--bg2)}
+.comms header div{flex:1;min-width:0}.comms header small{display:block;font:600 11px "JetBrains Mono",ui-monospace,monospace;color:var(--ink2);letter-spacing:.06em}
+.or-x{background:none;border:0;color:var(--ink2);font-size:18px;cursor:pointer;padding:6px}
+.c-fil{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.c-fil p{max-width:88%;padding:8px 11px;border-radius:12px 12px 12px 3px;background:color-mix(in srgb,var(--ink) 8%,transparent);font-size:15px;line-height:1.45}
+.c-fil p.moi{align-self:flex-end;border-radius:12px 12px 3px 12px;background:var(--acc);color:var(--on)}
+.c-fil p.scan{align-self:center;background:none;border:1px dashed var(--acc2);color:var(--acc2);font:600 12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;padding:4px 10px}
+.c-act{display:flex;flex-wrap:wrap;gap:6px}
+.c-q{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--hair)}
+.chipq{flex:none;padding:7px 11px;border-radius:999px;border:1px solid var(--hair);background:none;color:var(--ink);font:600 13px var(--fb);cursor:pointer;white-space:nowrap}
+.chipq:hover{border-color:var(--acc)}
+.c-f{display:flex;gap:6px;padding:8px 12px 12px}.c-f input{flex:1;min-width:0}
+.map .onde{fill:none;stroke:var(--acc2);stroke-width:4;animation:onde 1.4s ease-out forwards}
+@keyframes onde{to{r:140;opacity:0;stroke-width:1}}
+.wrap{padding-bottom:110px}
+/* v8 : le calme par défaut — le décor ne bouge que si on le demande */
+html:not(.vivant) .cosmic .comets,html:not(.vivant) .cosmic .comet{display:none}
+html:not(.vivant) .cosmic .l1 i,html:not(.vivant) .cosmic .l2 i,html:not(.vivant) .cosmic .l3 i,html:not(.vivant) .cosmic .cb-neb{animation:none}
+html:not(.vivant) .tourne{animation-duration:60s}
+/* v9 : Sayuri tient le poste de sécurité, au cœur de la tour */
+.map .poste{fill:var(--bg2);stroke:#ff5a6a;stroke-width:3}
+.map .poste-pl{fill:#ff5a6a}
+.map .poste-t{font:800 11px var(--fb);letter-spacing:.16em;fill:#fff;stroke:none!important}
+/* les petites lunes d'une Station : lectures, commentaires, ventes */
+.map .sat circle{fill:var(--bg2);stroke-width:2}
+.map .sat g{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.map .sat text{font:700 12px var(--fb);fill:var(--ink2);stroke:none!important}
+.map .s-lu circle,.map .s-lu g{stroke:#5aa8ff}.map .s-co circle,.map .s-co g{stroke:#3ddc84}.map .s-ve circle,.map .s-ve g{stroke:#ff8a5c}
+/* en direct chez toi */
+.journal.vive li{display:grid;grid-template-columns:22px 44px minmax(0,1fr);gap:8px;align-items:center}
+.vive .vi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vive .v-lu .vi{color:#5aa8ff}.vive .v-co .vi,.vive .v-sa .vi{color:#3ddc84}.vive .v-ve .vi{color:#ff8a5c}.vive .v-ar .vi{color:var(--acc2)}
+.map .pouls{animation:pouls 1.2s ease-out}
+@keyframes pouls{30%{filter:drop-shadow(0 0 14px #3ddc84)}}
+#role{margin-left:auto}
+/* v11 : l'oreillette se pose au-dessus des boutons du bas, rien ne se chevauche */
+.oreillette{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+.journal li>span,.journal li{overflow-wrap:anywhere}
+</style>
+<div class="cosmic" aria-hidden="true"><div class="cb-halo"></div><div class="cb-neb a"></div><div class="cb-neb b"></div><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div><div class="comets"><i class="comet" style="top:12%;animation-delay:2s"></i><i class="comet" style="top:48%;animation-delay:11s"></i><i class="comet" style="top:70%;animation-delay:19s"></i></div></div>
+<div class="wrap" style="position:relative;z-index:1">
+  <div class="top">
+    <div><p class="k">Tour de contrôle · En direct</p><h1>La carte du <em>Nexus</em></h1><p class="lead">Comme une tour de contrôle suit les avions : toutes les Stations, le public qui circule, les ventes, l'Équipe et les alertes, en temps réel. Touche un point pour agir.</p></div>
+    <div class="seg glass" id="role" aria-label="Tu regardes comme"><button data-r="admin" class="on">L'admin · la tour</button><button data-r="createur">Un créateur · Brichel</button></div>
+    <div class="glass prog"><div><small class="muted small">Ta Station est prête à</small><div style="display:flex;align-items:center;gap:10px"><b id="pg-v"></b><div class="bar"><i id="pg-b"></i></div></div></div></div>
+  </div>
+  <section class="tele" id="tele" aria-live="off"></section>
+  <p class="muted small" id="role-note" hidden style="margin:-4px 0 12px">Ta carte à toi : ta Station seulement, en direct. Les lecteurs restent anonymes, sauf les membres qui ont choisi d'être visibles. La tour du Nexus (les autres Stations, la sécurité, la plateforme) reste à l'admin.</p>
+  <section class="glass semaine" id="semaine"></section>
+  <div class="lay">
+    <div class="glass plan" id="plan"></div>
+    <div class="panel fiche" id="fiche" aria-live="polite"></div>
+  </div>
+  <p class="foot"><b>La tour voit tout.</b> Ici, les Stations autres que celles de Brichel et d'Ada, les chiffres et le journal sont des exemples qui bougent tout seuls ; dans la tour de contrôle, ce seront les vrais mouvements du Nexus, en direct. Portraits de l'Équipe : The Spec-Tacular Pack, par Fritzenko.</p>
+</div>
+<div class="oreillette" id="oreil" aria-label="L'oreillette : parler à l'Équipe">
+  <span class="or-k">Oreillette</span><div class="or-canaux" id="or-canaux"></div>
+  <label class="or-go">Aller à<select class="in" id="aller" aria-label="Aller dans un secteur"></select></label>
+</div>
+<section class="comms" id="comms" hidden aria-live="polite"></section>
+<script src="../_nx/pont.js"></script><script>// Base des essais v2 : le thème de la Station (sélecteur en bas à gauche) et un décor vivant derrière.
+(() => {
+  const TH = [
+    ["neon", "Ville néon", "#04060d", "#3f86ff"], ["lanterne", "Lanterne", "#231a13", "#e2a45c"], ["large", "Grand Large", "#bfe3f2", "#cf4f36"],
+    ["akatsuki", "Akatsuki", "#08070a", "#c0302f"], ["cozy", "Cozy", "#fbefdc", "#d9785a"], ["holo", "Holo", "#020b0c", "#2ff0c8"], ["hotaru", "Hotaru", "#030906", "#3ddc84"],
+  ];
+  let cur = "neon"; try { cur = localStorage.getItem("nx-essai-th") || window.NX_TH_DEFAULT || "neon"; } catch (_) { cur = window.NX_TH_DEFAULT || "neon"; }
+  const set = (k) => { cur = k; document.documentElement.setAttribute("data-th", k); try { localStorage.setItem("nx-essai-th", k); } catch (_) { /* rien */ } sw.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === k)); lab.textContent = "Thème · " + TH.find((t) => t[0] === k)[1]; window.dispatchEvent(new CustomEvent("nx-theme", { detail: k })); };
+  const scene = document.createElement("div"); scene.id = "scene"; const cv = document.createElement("canvas"); scene.append(cv); document.body.prepend(scene);
+  const sw = document.createElement("div"); sw.id = "thsw"; sw.className = "glass"; const lab = document.createElement("span"); sw.append(lab);
+  TH.forEach(([k, n, a, b]) => { const bt = document.createElement("button"); bt.dataset.k = k; bt.title = n; bt.setAttribute("aria-label", "Thème " + n); bt.style.setProperty("--a", a); bt.style.setProperty("--b", b); bt.onclick = () => { if (innerWidth < 700 && !sw.classList.contains("open")) { sw.classList.add("open"); return; } set(k); sw.classList.remove("open"); }; sw.append(bt); });
+  document.body.append(sw);
+  // le décor : pluie (néon), braises (lanterne), nuages (grand large), cendres rouges (akatsuki), poussière dorée (cozy), lignes de scan (holo), lucioles (hotaru)
+  // la performance, comme sur un PC : Fluide, Équilibré, Économe. Si ça rame, Rei (ou Inès côté visiteur) le propose ; rien ne bascule en silence.
+  const nav = navigator, lent = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 3 || !!nav.connection?.saveData;
+  let perf = "auto"; try { perf = localStorage.getItem("nx-perf") || "auto"; if (perf === "fluide") perf = "performance"; } catch (_) { /* rien */ }
+  let lite = perf === "econome" || (perf === "auto" && lent); const litePose = (v) => { lite = v; window.NX_LITE = v; document.documentElement.classList.toggle("nx-lite", v); document.documentElement.dataset.perf = perf; };
+  litePose(lite);
+  window.nxPerf = (m) => { perf = m; try { localStorage.setItem("nx-perf", m); } catch (_) { /* rien */ } litePose(m === "econome" || (m === "equilibre" && lent)); fit(); };
+  const VISAGE = {"rei":"/portraits/equipe/rei/neutre.png","mina":"/portraits/equipe/mina/neutre.png","ines":"/portraits/equipe/ines/neutre.png","elise":"/portraits/equipe/elise/neutre.png","sayuri":"/portraits/equipe/sayuri/neutre.png"}; window.NX_VISAGE = VISAGE;
+  const propose = window.__nxPropose = () => { try { if (sessionStorage.getItem("nx-perf-non") || perf === "econome") return; } catch (_) { /* rien */ } const qui = window.NX_GUIDE === "ines" ? ["ines", "Inès"] : ["rei", "Rei"];
+    const b = document.createElement("div"); b.className = "perfb"; b.setAttribute("role", "dialog"); b.innerHTML = `<img src="${VISAGE[qui[0]]}" alt=""><div><b>${qui[1]}</b><p>${qui[0] === "rei" ? "J'ai observé ton appareil quelques secondes : il peine ici. Je passe l'affichage en Économe ? Tout reste là, juste plus léger." : "J'ai regardé : la Station rame un peu sur ton appareil. Je te mets l'affichage Économe ? Tu ne perds rien."}</p><div class="row"><button class="oui">Oui, Économe</button><button class="non">Garder comme ça</button></div></div>`;
+    b.querySelector(".oui").onclick = () => { window.nxPerf("econome"); b.remove(); window.toast?.("Mode économe. Tu peux le changer dans Paramètres (la jauge, en bas)."); };
+    b.querySelector(".non").onclick = () => { try { sessionStorage.setItem("nx-perf-non", "1"); } catch (_) { /* rien */ } b.remove(); }; document.body.append(b); };
+  const g = cv.getContext("2d"); let W = 0, H = 0, P = [];
+  const fit = () => { const d = lite ? 1 : Math.min(2, window.devicePixelRatio || 1); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d; seed(); };
+  function seed() { const n = { neon: 120, lanterne: 40, large: 7, akatsuki: 60, cozy: 30, holo: 26, hotaru: 46 }[cur] || 40; P = Array.from({ length: lite ? Math.ceil(n / 2) : n }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.3 + Math.random(), s: Math.random(), p: Math.random() * 6.28 })); }
+  window.addEventListener("resize", fit); window.addEventListener("nx-theme", seed);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let der = 0, n0 = 0, t0 = 0, mesure = true; const fen = []; // l'analyse : six fenêtres de 4 s ; il faut deux fenêtres lentes, pas un seul creux, pour qu'elle propose
+  function frame(t) {
+    if (document.hidden) { t0 = 0; n0 = 0; requestAnimationFrame(frame); return; }
+    if (mesure) { if (!t0) t0 = t; n0++; if (t - t0 > 4000) { const ips = n0 / ((t - t0) / 1000); fen.push(ips); n0 = 0; t0 = t; const lents = fen.filter((v) => v < 40).length; if (lents >= 2 && !lite && perf !== "performance") { mesure = false; propose(); } if (fen.length >= 6) mesure = false; } }
+    if (lite && t - der < 32) { if (!reduce) requestAnimationFrame(frame); return; } der = t;
+    g.clearRect(0, 0, W, H); const d = W / innerWidth;
+    P.forEach((q) => {
+      if (cur === "neon") { g.strokeStyle = `rgba(150,200,255,${0.12 + q.s * 0.2})`; g.lineWidth = d; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - 3 * d, q.y + 18 * d * (0.6 + q.s)); g.stroke(); q.y += (9 + q.v * 6) * d; q.x -= 1.2 * d; if (q.y > H) { q.y = -20; q.x = Math.random() * W * 1.1; } }
+      else if (cur === "lanterne" || cur === "akatsuki") { const c = cur === "lanterne" ? "255,180,100" : "230,70,60"; g.fillStyle = `rgba(${c},${0.25 + 0.5 * Math.abs(Math.sin(t / 900 + q.p))})`; g.beginPath(); g.arc(q.x, q.y, (1 + q.s * 2) * d, 0, 7); g.fill(); q.y -= (0.4 + q.v * 0.6) * d; q.x += Math.sin(t / 1400 + q.p) * 0.4 * d; if (q.y < -10) { q.y = H + 10; q.x = Math.random() * W; } }
+      else if (cur === "large") { g.fillStyle = "rgba(255,255,255,.55)"; const w = (140 + q.s * 220) * d; g.beginPath(); g.ellipse(q.x, q.y * 0.45, w, w * 0.22, 0, 0, 7); g.fill(); q.x += (0.15 + q.v * 0.15) * d; if (q.x - w > W) q.x = -w; }
+      else if (cur === "cozy") { g.fillStyle = `rgba(217,140,90,${0.15 + 0.3 * Math.abs(Math.sin(t / 1600 + q.p))})`; g.beginPath(); g.arc(q.x, q.y, (1.5 + q.s * 2.5) * d, 0, 7); g.fill(); q.y += 0.2 * d; q.x += Math.sin(t / 2000 + q.p) * 0.3 * d; if (q.y > H) q.y = -5; }
+      else if (cur === "holo") { g.fillStyle = `rgba(47,240,200,${0.05 + q.s * 0.08})`; g.fillRect(0, q.y, W, 1.2 * d); q.y += (0.5 + q.v) * d; if (q.y > H) q.y = 0; }
+      else if (cur === "hotaru") { const a = 0.2 + 0.8 * Math.max(0, Math.sin(t / 700 + q.p)); g.fillStyle = `rgba(180,255,150,${a})`; g.shadowColor = "rgba(160,255,140,.9)"; g.shadowBlur = 12 * d; g.beginPath(); g.arc(q.x, q.y, 1.8 * d, 0, 7); g.fill(); g.shadowBlur = 0; q.x += Math.cos(t / 1500 + q.p) * 0.5 * d; q.y += Math.sin(t / 1700 + q.p) * 0.4 * d; }
+    });
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  fit(); set(cur); requestAnimationFrame(frame);
+  // petits outils communs
+  window.$ = (s, r = document) => r.querySelector(s);
+  window.$$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // v11 : append sans null (un « null » ne s'affiche plus jamais)
+  { const ap = Element.prototype.append, pp = Element.prototype.prepend; Element.prototype.append = function (...a) { return ap.apply(this, a.filter((x) => x != null && x !== false)); }; Element.prototype.prepend = function (...a) { return pp.apply(this, a.filter((x) => x != null && x !== false)); }; }
+  window.el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (n === "on") for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (n === "style") e.style.cssText = v; else if (n === "html") e.innerHTML = v; else if (n in e && n !== "list") e[n] = v; else e.setAttribute(n, v); } k.flat().forEach((c) => c != null && c !== false && e.append(c.nodeType ? c : document.createTextNode(c))); return e; };
+  window.toast = (m) => { const t = el("div", { className: "toast" }, m); document.body.append(t); setTimeout(() => t.remove(), 2400); };
+
+  // v3 : un son discret à chaque clic (synthétisé, aucun fichier), coupable ; « Revenir au début » ; la voix de l'Équipe
+  let ac = null, muet = false; try { muet = localStorage.getItem("nx-essai-muet") === "1"; } catch (_) { /* rien */ }
+  const tic = (f = 660, d = 0.05, v = 0.05) => { if (muet) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); const o = ac.createOscillator(), gn = ac.createGain(); o.type = "triangle"; o.frequency.value = f; gn.gain.setValueAtTime(v, ac.currentTime); gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d); o.connect(gn).connect(ac.destination); o.start(); o.stop(ac.currentTime + d + 0.02); } catch (_) { /* rien */ } };
+  window.tic = tic; window.ding = () => { tic(784, 0.09, 0.05); setTimeout(() => tic(1046, 0.14, 0.045), 90); };
+  document.addEventListener("click", (e) => { const b = e.target.closest("button,a,.chip,[role=button],summary,label.pick"); if (b && !b.closest("#thsw")) tic(b.classList.contains("btn") && !b.classList.contains("ghost") ? 720 : 560); }, true);
+  document.addEventListener("change", (e) => { if (e.target.matches("select,input[type=checkbox],input[type=radio]")) tic(500); }, true);
+  let lastR = 0; document.addEventListener("input", (e) => { if (e.target.matches("input[type=range]") && performance.now() - lastR > 70) { lastR = performance.now(); tic(380 + (e.target.value - e.target.min) / ((e.target.max - e.target.min) || 1) * 500, 0.03, 0.025); } }, true);
+  const snd = document.createElement("button"); snd.className = "snd"; snd.setAttribute("aria-label", "Couper ou remettre le son"); const maj = () => { snd.textContent = muet ? "♪̸" : "♪"; snd.title = muet ? "Son coupé" : "Son actif"; }; maj();
+  snd.onclick = () => { muet = !muet; try { localStorage.setItem("nx-essai-muet", muet ? "1" : "0"); } catch (_) { /* rien */ } maj(); if (!muet) tic(660); }; sw.prepend(snd);
+  const pb = document.createElement("button"); pb.className = "snd perfbtn"; pb.title = "Paramètres · Performance, Équilibré, Économe"; pb.setAttribute("aria-label", "Paramètres d'affichage : Performance, Équilibré ou Économe"); pb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/></svg>';
+  pb.onclick = (e) => { e.stopPropagation(); document.querySelector(".perfm")?.remove(); const M = document.createElement("div"); M.className = "perfm"; M.setAttribute("role", "menu"); M.innerHTML = '<b>Paramètres · Affichage</b>' + [["performance", "Performance", "Tout, à fond : effets, particules, flous"], ["equilibre", "Équilibré", "S'adapte à ton appareil"], ["econome", "Économe", "Plus léger : pour un vieux téléphone ou la batterie"]].map(([k, n, d]) => `<button data-k="${k}" class="${(perf === "auto" ? "equilibre" : perf) === k ? "on" : ""}"><span>${n}</span><small>${d}</small></button>`).join("");
+    M.querySelectorAll("button").forEach((x) => (x.onclick = () => { window.nxPerf(x.dataset.k); M.remove(); window.toast?.("Affichage : " + x.querySelector("span").textContent); })); document.body.append(M); setTimeout(() => addEventListener("click", function f(ev) { if (!M.contains(ev.target)) { M.remove(); removeEventListener("click", f); } }), 0); };
+  sw.prepend(pb);
+  const haut = document.createElement("button"); haut.id = "haut"; haut.className = "glass"; haut.textContent = "↑ Revenir au début"; haut.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.append(haut);
+  addEventListener("scroll", () => haut.classList.toggle("on", scrollY > innerHeight * 1.2), { passive: true });
+  window.voix = (qui, texte, role = "") => el("div", { className: "voix glass" }, VISAGE[qui.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")] ? el("img", { className: "av avi", src: VISAGE[qui.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")], alt: "" }) : el("span", { className: "av", "aria-hidden": "true" }, qui[0]), el("div", {}, el("b", {}, qui + (role ? " · " + role : "")), el("p", {}, texte)));
+  window.eur = (n, d) => Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: d ?? (n % 1 ? 2 : 0), maximumFractionDigits: 2 });
+
+  // v5 (test des trois artistes) — pour Jeanne, 71 ans : un mode lisible, un glossaire au toucher, et l'aide en trois étapes
+  let lis = false; try { lis = localStorage.getItem("nx-essai-lisible") === "1"; } catch (_) { /* rien */ }
+  const aa = document.createElement("button"); aa.className = "snd aa"; aa.textContent = "Aa"; aa.title = "Texte plus grand, sans animation"; aa.setAttribute("aria-label", "Mode lisible : texte plus grand, sans animation");
+  const majL = () => { document.documentElement.classList.toggle("lisible", lis); aa.classList.toggle("on", lis); aa.setAttribute("aria-pressed", lis); };
+  aa.onclick = () => { lis = !lis; try { localStorage.setItem("nx-essai-lisible", lis ? "1" : "0"); } catch (_) { /* rien */ } majL(); window.toast?.(lis ? "Texte plus grand, animations coupées" : "Affichage normal"); }; sw.prepend(aa); majL();
+  const GLOSS = { "Urssaf": "L'organisme à qui tu déclares ce que tu as gagné, pour payer tes cotisations (retraite, santé).", "BNC": "Bénéfices non commerciaux : la case des artistes et auteurs qui vendent leur travail intellectuel.", "BIC": "Bénéfices industriels et commerciaux : la case quand tu vends des objets ou des services.", "CFE": "Cotisation foncière des entreprises : un petit impôt local payé une fois par an, en décembre.", "Stripe": "Le service qui encaisse les paiements par carte, en toute sécurité.", "SumUp": "Un petit lecteur de carte bancaire pour encaisser sur un salon.", "RSS": "Une adresse qui permet d'écouter un podcast dans n'importe quelle appli.", "CC BY": "Une licence libre : on peut réutiliser l'œuvre en citant son auteur.", "A4": "Le format d'une feuille d'imprimante : 21 × 29,7 cm.", "Figure 10": "Un format de toile standard en France : 46 × 55 cm.", "passe-partout": "Le carton blanc entre le cadre et l'image, qui lui donne de l'air.", "commission": "La petite part que garde la Station sur une vente : 12 %.", "artefact": "Un outil qu'on ajoute à sa Station, comme une appli.", "versement libératoire": "Payer l'impôt sur le revenu en même temps que l'Urssaf, chaque mois ou trimestre.", "fond de caisse": "La monnaie que tu emportes pour pouvoir rendre la monnaie dès le premier client." };
+  const RX = new RegExp("\\b(" + Object.keys(GLOSS).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b");
+  const glossaire = () => { const W = document.querySelector("body > .wrap") || document.querySelector(".wrap"); if (!W) return; const tw = document.createTreeWalker(W, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (!n.parentElement || n.parentElement.closest("button,a,input,select,textarea,option,svg,script,style,.gl,h1,label,[contenteditable]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) }); const L = []; let n; while ((n = tw.nextNode())) L.push(n);
+    L.forEach((t) => { const m = t.textContent.match(RX); const pd = t.parentElement && getComputedStyle(t.parentElement).display; if (pd === "grid" || pd === "flex" || pd === "inline-grid" || pd === "inline-flex") return; if (!m || document.querySelector(`.gl[data-k="${m[1]}"]`)) return; const i = m.index, sp = document.createElement("span"); sp.className = "gl"; sp.tabIndex = 0; sp.textContent = m[1]; sp.dataset.def = GLOSS[m[1]]; sp.dataset.k = m[1]; const r = t.splitText(i); r.textContent = r.textContent.slice(m[1].length); t.parentNode.insertBefore(sp, r); }); };
+  let gT = 0; new MutationObserver(() => { clearTimeout(gT); gT = setTimeout(glossaire, 400); }).observe(document.body, { childList: true, subtree: true }); setTimeout(glossaire, 600);
+  let bulle = null; const ferme = () => { bulle?.remove(); bulle = null; };
+  document.addEventListener("click", (e) => { const g = e.target.closest(".gl"); ferme(); if (!g) return; e.preventDefault(); const r = g.getBoundingClientRect(); bulle = el("div", { className: "glb", role: "tooltip" }, el("b", {}, g.textContent), g.dataset.def); document.body.append(bulle); const w = bulle.offsetWidth; bulle.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + "px"; bulle.style.top = (r.bottom + 8 + scrollY) + "px"; }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") ferme(); if (e.key === "Enter" && e.target.classList?.contains("gl")) e.target.click(); });
+  // l'Équipe : la fille de la section (Rei à l'Atelier, Mina aux comptes et au voyage, Inès pour les visiteurs) est toujours au même endroit, en bas à droite.
+  // Sa façon de venir est un réglage général : demandé une fois (dans la Station, par Mina à l'arrivée), il vaut pour toutes les filles.
+  const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
+  let AIDE = null; const pageId = "nx-aide-" + location.pathname.split("/").slice(-2, -1)[0] + document.title;
+  const heure = new Date().getHours(), revient = !!LS("nx-rei-vu");
+  const QUI = () => window.NX_GUIDE || "rei", NOM = { rei: "Rei", mina: "Mina", ines: "Inès", elise: "Élise", sayuri: "Sayuri" }, ROLE = { rei: "de l'Atelier", mina: "l'hôtesse de la Station", ines: "à l'accueil", elise: "au labo", sayuri: "à la sécurité" };
+  const SALUT_REI = revient ? (heure < 6 ? ["Encore debout ? Moi aussi. Je suis là si tu as besoin.", "La Station dort, pas toi. On fait quoi ?"] : heure < 12 ? ["Re-bonjour ! J'ai rangé l'Atelier pendant ton absence.", "Te revoilà. Le café est encore chaud, enfin presque."] : heure < 18 ? ["Bon retour ! Je t'ai gardé ta place.", "Tiens, te revoilà. Je testais un truc, rien de grave."] : ["Bonsoir ! On termine la journée ensemble ?", "Te revoilà. La lumière de l'Atelier est plus douce le soir, tu as vu ?"])
+    : (heure < 6 ? ["Oh, une visite à cette heure-ci ! Je suis Rei, je tiens l'Atelier."] : heure < 12 ? ["Bonjour ! Moi, c'est Rei. C'est moi qui installe tout ici, dans l'Atelier."] : heure < 18 ? ["Salut ! Je suis Rei. Si un truc te bloque, c'est moi qu'il faut appeler."] : ["Bonsoir ! Je suis Rei, de l'Atelier. Tu tombes bien, je finissais une installation."]);
+  const salut = () => { if (QUI() === "rei") return SALUT_REI[Math.floor(Math.random() * SALUT_REI.length)]; const n = NOM[QUI()], r = ROLE[QUI()]; return revient ? (heure < 12 ? "Bonjour ! Contente de te revoir." : heure < 18 ? "Te revoilà ! Je m'occupe de tout ici, tu sais où me trouver." : "Bonsoir ! On s'occupe de ça ensemble ?") : `${heure < 18 ? "Bonjour" : "Bonsoir"} ! Je suis ${n}, ${r}. C'est moi qui m'occupe de cette partie.`; };
+  const reiBtn = el("button", { className: "reibtn", "aria-label": "Parler à l'Équipe" }, el("img", { src: VISAGE.rei, alt: "" }), el("i", { className: "pt" }));
+  const majVisage = () => { reiBtn.querySelector("img").src = VISAGE[QUI()] || VISAGE.rei; reiBtn.title = NOM[QUI()]; reiBtn.setAttribute("aria-label", "Parler à " + NOM[QUI()]); };
+  document.body.append(reiBtn); setTimeout(majVisage, 0);
+  const reiDit = (contenu) => { document.querySelector(".reib")?.remove(); const B = el("div", { className: "reib", role: "dialog", "aria-label": "Rei" }); const ferme = () => { B.classList.add("part"); setTimeout(() => B.remove(), 250); };
+    B.append(el("img", { src: VISAGE[QUI()] || VISAGE.rei, alt: "" }), el("div", { className: "rb" }, el("div", { className: "rh" }, el("b", {}, NOM[QUI()]), el("button", { className: "rx", "aria-label": "Fermer", on: { click: ferme } }, "×")), ...contenu(ferme))); document.body.append(B); return B; };
+  const etapes = (ferme) => { let i = 0; const box = el("div", {}); const rend = () => { box.innerHTML = ""; const E = AIDE[1], der = i >= E.length - 1; box.append(el("p", {}, i === 0 ? el("strong", {}, AIDE[0] + ". ") : null, E[i], el("small", { className: "num" }, ` ${i + 1}/${E.length}`)), el("div", { className: "rr" }, i > 0 ? el("button", { className: "r2", on: { click: () => { i--; rend(); } } }, "←") : null, el("button", { className: "r1", on: { click: () => { if (der) { LS(pageId, "1"); ferme(); } else { i++; window.tic?.(700, .03); rend(); } } } }, der ? "Compris" : "Suivant →"))); }; rend(); return box; };
+  const reglages = (ferme) => [el("p", {}, "Sur une nouvelle page, on vient t'expliquer ? (Pour toute l'Équipe.)"), el("div", { className: "rch" }, ...[["vient", "Oui", "à chaque nouvelle page"], ["peu", "Oui, en bref", "une phrase, pas plus"], ["appelle", "Non", "je vous appelle si besoin"]].map(([k, n, d]) => el("button", { className: LS("nx-rei") === k ? "on" : "", on: { click: () => { LS("nx-rei", k); ferme(); window.toast?.(k === "vient" ? "On viendra t'expliquer chaque nouvelle page." : k === "appelle" ? "On attend que tu nous appelles." : "On viendra, mais en une phrase."); } } }, el("b", {}, n), el("small", {}, d))))];
+  const menuRei = () => { majVisage(); LS("nx-rei-vu", "1"); reiBtn.classList.remove("neuf"); reiDit((ferme) => { const sal = salut(); if (!LS("nx-rei")) return [el("p", {}, sal), ...reglages(ferme)];
+    return [el("p", {}, LS("nx-rei") === "peu" ? "Oui ?" : sal), el("div", { className: "rch" }, AIDE ? el("button", { on: { click: () => { ferme(); setTimeout(() => reiDit(etapes), 260); } } }, el("b", {}, "Comment ça marche ici ?"), el("small", {}, AIDE[0])) : null,
+      el("button", { on: { click: () => window.toast?.("Le guide complet de cet outil : Élise l'a écrit et nous l'a confié. Dans la Station, il s'ouvre ici.") } }, el("b", {}, "Le guide d'Élise"), el("small", {}, "tout sur cet outil, étape par étape")),
+      el("button", { on: { click: () => { ferme(); setTimeout(() => reiDit(reglages), 260); } } }, el("b", {}, "Comment on vient"), el("small", {}, ({ vient: "d'elles-mêmes", appelle: "quand je vous appelle", peu: "en parlant peu" }[LS("nx-rei")] || "") + " · pour toute l'Équipe")))]; }); };
+  reiBtn.onclick = menuRei;
+  window.aide = (titre, et) => { majVisage(); AIDE = [titre, et]; const vu = LS(pageId) === "1", mode = LS("nx-rei");
+    if (!mode) { reiBtn.classList.add("neuf"); setTimeout(menuRei, 900); return; } // la toute première fois : elle se présente et demande comment on la préfère
+    if (mode === "vient" && !vu) setTimeout(() => reiDit(etapes), 700); else if (!vu) reiBtn.classList.add("neuf"); };
+  // les entrées : les panneaux montent doucement quand ils arrivent à l'écran (pas en mode économe)
+  try { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { const io = new IntersectionObserver((L) => L.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("vu"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" }); let n = 0; const arme = () => { document.querySelectorAll(".panel:not(.nx-o),section.glass:not(.nx-o),.glass.pad:not(.nx-o)").forEach((x) => { x.classList.add("nx-o"); if (x.getBoundingClientRect().top > innerHeight) { x.classList.add("nx-in"); x.style.transitionDelay = (n++ % 3) * 60 + "ms"; io.observe(x); } }); }; arme(); let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(arme, 300); }).observe(document.body, { childList: true, subtree: true }); } } catch (_) { /* rien */ }
+})();
+</script>
+<script>
+const I = { // icônes au trait, dessinées ici
+  porte: '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-7h6v7"/>', livre: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/>',
+  plume: '<path d="M20 4c-6 0-11 5-12 12l-3 4"/><path d="M8 16c3 0 6-1 8-4"/>', bulle: '<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  outils: '<path d="M14 6l4 4-9 9H5v-4z"/><path d="M13 7l4 4"/><path d="M4 4l4 4"/>', tour: '<path d="M8 21l2-12h4l2 12"/><path d="M7 9h10"/><path d="M12 3v3"/><circle cx="12" cy="6" r="1.5"/>',
+  avion: '<path d="M3 13l18-8-6 16-3-7z"/><path d="M12 14l9-9"/>', sac: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+  colonnes: '<path d="M3 21h18"/><path d="M5 18V9M10 18V9M14 18V9M19 18V9"/><path d="M3 9l9-5 9 5"/>', etals: '<path d="M3 10l2-5h14l2 5"/><path d="M4 10v10h16V10"/><path d="M9 20v-6h6v6"/>',
+  cadenas: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', etoile: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+};
+const ico = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const D = [
+  { k: "public", t: "Ce que voient tes lecteurs", s: "ta Station publique", L: [
+    { id: "accueil", x: 300, y: 330, n: "L'accueil", s: "La vitrine", i: "porte", c: "#5aa8ff", qui: "Mina, la guide", vis: "Public", d: "La première chose que voit un lecteur : ton univers, tes œuvres du moment, et le chemin vers la suite.", sert: ["Ton thème et ton décor", "Les œuvres à la une", "Les Stations amies, en bas"], todo: ["Choisir ton thème", "Poser ta bannière", "Écrire ton accroche"] },
+    { id: "oeuvres", x: 170, y: 215, n: "Les œuvres", s: "Lire, regarder, écouter", i: "livre", c: "#ff8a5c", qui: "Inès, la conservatrice", vis: "Public", d: "Tes livres, BD, films, séries et albums, avec leur lecteur : le livre, la VHS, le vinyle, les planches.", sert: ["Publier une œuvre et ses chapitres", "Fixer un prix ou la laisser libre", "Programmer une sortie"], todo: ["Publier ta première œuvre", "Programmer un chapitre"] },
+    { id: "journal", x: 400, y: 190, n: "Le journal de bord", s: "Tes nouvelles", i: "plume", c: "#c9a0ff", qui: "Toi", vis: "Public", d: "Ce que tu racontes à tes lecteurs : les coulisses, une annonce, un dessin du jour.", sert: ["Écrire une entrée", "Prévenir tes abonnés"], todo: ["Écrire ta première entrée"] },
+    { id: "salon", x: 205, y: 455, n: "Le salon", s: "Ta communauté", i: "bulle", c: "#3ddc84", qui: "Sayuri veille", vis: "Membres", d: "Là où tes lecteurs se parlent, réagissent aux sorties et votent pour la suite.", sert: ["Des salles par œuvre", "Sondages, réactions, messages privés", "La modération"], todo: ["Ouvrir le salon", "Épingler un message de bienvenue"] },
+  ] },
+  { k: "prive", t: "Tes coulisses", s: "toi seul", L: [
+    { id: "atelier", x: 690, y: 250, n: "L'Atelier", s: "Là où tu crées", i: "outils", c: "#2fe0c8", qui: "Rei, la mécano", vis: "Toi seul", d: "Ton espace de travail : tes artefacts, ton bureau, tes carnets, tes comptes.", sert: ["Installer des artefacts", "Écrire, dessiner, organiser"], todo: ["Installer un premier artefact"] },
+    { id: "tour", x: 835, y: 165, n: "La tour de contrôle", s: "Diriger la Station", i: "tour", c: "#ff5a6a", qui: "Sayuri, la sentinelle", vis: "Toi seul", d: "Les comptes, la modération, la sécurité, tes finances et ce qu'il reste à remplir.", sert: ["Tes revenus et tes seuils", "Les signalements", "La Sentinelle"], todo: ["Remplir tes informations légales", "Ouvrir tes paiements"] },
+    { id: "voyage", x: 640, y: 470, n: "Le Voyage", s: "Visiter d'autres Stations", i: "avion", c: "#f0a58a", qui: "Inès, au guichet", vis: "Toi seul", d: "Le quai, au moyeu de la Station : la seule partie qui ne tourne pas, alors les vaisseaux s'y amarrent. C'est d'ici que tu pars visiter la Station d'un autre créateur, et que tu poses ton affiche.", sert: ["Les départs du jour", "Ton passeport et tes visas", "Ton affiche et tes Stations amies"], todo: ["Faire ton passeport", "Choisir trois Stations amies"] },
+    { id: "shop", x: 790, y: 395, n: "Le Nexus Shop", s: "Les artefacts", i: "sac", c: "#a67cff", qui: "Élise", vis: "Toi seul", d: "La boutique des outils : chaque artefact s'installe dans ton Atelier et suit ton thème.", sert: ["Découvrir des artefacts", "Les installer ou les retirer"], todo: [] },
+  ] },
+  { k: "bientot", t: "Bientôt", s: "pas encore ouvert", L: [
+    { id: "market", x: 420, y: 590, n: "Le Marketplace", s: "La grande rue", i: "etals", c: "#8892a6", qui: "Mina", vis: "Bientôt", ferme: true, d: "La vitrine de toutes les Stations, quand elle sera prête. En attendant, le Voyage et les Stations amies font le lien.", sert: [], todo: [] },
+    { id: "soutes", x: 860, y: 590, n: "Les Soutes", s: "Fermées", i: "cadenas", c: "#5f6675", qui: "—", vis: "Fermé", ferme: true, d: "On n'en parle pas à voix haute.", sert: [], todo: [] },
+  ] },
+];
+const ALL = D.flatMap((d) => d.L);
+let faits = {}; try { faits = JSON.parse(localStorage.getItem("nx-carte-faits") || "{}"); } catch (_) { faits = {}; }
+let cur = "accueil";
+const reste = (r) => r.todo.filter((t) => !faits[r.id + ":" + t]).length;
+// v4 : la première semaine, un lieu par jour, dans l'ordre où on en a besoin
+const SEM = [["accueil", 0], ["oeuvres", 0], ["salon", 0], ["atelier", 0], ["tour", 0], ["journal", 0], ["voyage", 0]];
+function semaine() { const S = $("#semaine"); S.innerHTML = ""; const st = SEM.map(([id, i]) => { const r = ALL.find((x) => x.id === id); return r && r.todo[i] ? { r, t: r.todo[i], ok: !!faits[id + ":" + r.todo[i]] } : null; }).filter(Boolean);
+  const k = st.findIndex((x) => !x.ok), nb = st.filter((x) => x.ok).length;
+  S.append(el("div", { className: "hd2" }, el("h2", {}, "Ta première semaine"), el("span", { className: "muted small" }, k < 0 ? "Bravo : ta Station est lancée." : `Jour ${k + 1} : ${st[k].t.toLowerCase()}. Une chose par jour, pas plus.`)),
+    el("div", { className: "jours" }, st.map((x, i) => el("button", { className: "jr" + (x.ok ? " ok" : "") + (i === k ? " cur" : ""), on: { click: () => { vue = "station"; cur = x.r.id; plan(); fiche(); $("#fiche").scrollIntoView({ behavior: "smooth", block: "nearest" }); } } }, el("small", {}, `Jour ${i + 1}`), x.r.n, el("span", {}, x.t)))));
+  window.__next = k < 0 ? null : st[k].r.id; }
+const NS = "http://www.w3.org/2000/svg";
+const sv = (t, a = {}, ...k) => { const e = document.createElementNS(NS, t); for (const [x, v] of Object.entries(a)) e.setAttribute(x, v); k.flat().forEach((c) => c != null && e.append(c)); return e; };
+// L'Équipe : portraits de The Spec-Tacular Pack (Fritzenko), recadrés
+const PORT = {"mina": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAD70lEQVR42u2cv2vbQBTHn4wwJmOh4KFp/wF7aj12bgabgvGW7J0yGC/NYETo4Ml4yOS56Wa81BQ6d0wLBXcuNOngqWMIHuwuOXGS9ePd3dNJst+bjJDuzk/fz3vvTic5QGSNVmcrfl+uH6Do5lVr/u9fN58d3XYqwGZkDpX6yqC6JDXqqtA5FGSxSKs6khG2jbBQ3j6ojgJn55BiXRY4M8I2EN53bE1wdhhbM5wZ4awQPlRsVXF2GVszY4TZgXbscv0AjVZnK09hdxDWjXtetXawsZIVyA60i7FAeaeM0cm8osg0xZeqnTwKbFYgI5yvuSaZdznuAQBAczDjLMxmyYFetRZQHwDActzzj1M9alQdDyuQET7QJKIS/MPoykaRUJbjHjQHs1LUhGJ8rkpsinOeiROSborNolj3hjHC+xYDl+Oen9XZgYaOxJQoYoKfl8MZYdMsnEWQp5rilWGqWMmywqeaoVC1wwgfYhKhyqpFzc5O1HJWeJDtVbqfR5+6qedEFdhJMfbidB55fFHfQNTmTt2VbS6ki5yFseoSakk6VyWrXpzOY9sapai6cA6kcnLUfDkOX2x78k2hfv0Bc1MYYardWeEtC6bFr4pRqSdquUlVdfL4MaGGXIGqzsjCeTbn44xwFgh7z+7M8Pl7nIqzUJ5pX+E+dRGWz+9enUWON6rN2Cz84/uLnWPD26n/+8Pzd5HXDW+nAN2TVDyF43r9fuD4/es3O+cm9fXlsS9Km59fxzqSES7KXLj15N7aIG32lWkhffTtawAx8cdu/h0plzSzySS2jyiU0/rSjX9RcU8gzHPhIiN88vPjTkAf3k59BZma3E5cX6VDOPzHhOy7AABEjsurL16RLtKbSo1WZysXuKImxKyQzCaTndqO8vxwApKv1V3aSlrUTWvTxVT23qs/iZkzIOnfT5UG3+v3Ue2Gr7FhuSwmAK9IQ+A5yKK+8RF++ajEJOVhpj9xisIo0Zb6yLJwe1XxH+KMEgbvPwA6v9ZyYpGcoxJLGWHKLCyWtOIeYy7qG9SKs8pqRl7KSdqbLf4/Zg7uys7DPP/dd1P1AXuM6kUbjOfbq0rq48g80M1DeaxAnguX1IHtVSWAMiYbY85TWcQs0uNRV5d9TDzsXp2hHFPGmMkIUxXS74/fGm/pwBbYWRbPOm85iQI6jkKlQrqM1hzMtG+cV60BxcSBES7C/kBsgZ0FtoVyoFi20pG2uMYEq6yxxcQ92Q+tNSNcni2+WeNM0SZV4pCV7GLLFBW0ZZxBcedq3IzCFraqn49nhIuGcNwSEXaumkdmXdQ3kV+n9EL7xhO/YImRsHyO7BzMtWU0/o60BfsPscQiRxmf6P4AAAAASUVORK5CYII=", "ines": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAADNklEQVR42u1cvW7bMBA+CpqCwnOeIFO3NC0y9QGCZOiSqVPQrnmNrF0DeOrUtXmMdEwXP4HnDF4CxJ2U0gJP5pE88gR/NxmWRFKfvo/3Q0qOjNj7s8tt6rVPjw+u1bidFfBOXp+Tr191i2ZgdgSzzUBOmk+PD244lsM+jo21mOi0QePAWXWLosCF2vdBDD3IEiBDwlYYGMO62uY7l9CY/OOpjHSlwgwroNWePyFhTQlblGUtJsay0GkFt4ciZ0g403pOtofMviwAYaM53/MDITlDwiW98KE7jpSqj8O8lxfqQMJwIg2dzNnlFgwklLMA4Jxl7BC6gIFtAQT7wEAACAABIAwAAkAASONyz3jhGgDC8gGUsqokCy2yupcCcXN8RMt1eLHdv7mb46O338P5OVVvv23tnV2QsPWK9MAun1lj1nH/S9noM/9/GxszALovp5+3MTfBgZNjMUBw/Q7XtpYyJDznRaUcVnPTSO3dZLNfleMlXgdMSFgTwDmnYxpOL0vCnMfUHmiOp4YXnoFNxoGhIFbKxuV6k8yQKfZJ2lyuN2qOpE/JK7mswP8tBW2fVFvKFBLWdCK51E7NUUvJkxQ2T0piR3YOTAlfSsuWNPc+R87z+4CEhC2lchIn0rIkxRV+uVx7ioX9FNVDHX3//WPnvLvzCyIi+vvyTix/rs2Q3Z1f7PTh288/v4iI6NPHbywwwwPjSnOpEQQkbLUaY6lqHDPOcTQRy8K+dlIfAvb+6jZKxqXHwwEFCVvLhcdPhWPL1w/X0Wso3NOPYeLQz+BAppxHyhgkeXQfE3SOver91W3wZkPeUGoxch768cfSKoOBhGsta8Y8ZWksFfKAKV40p1ymKuFwZF6uQixpUyP/jiEDcmFrgXSshC0uAEmmlthyFt7WzNwuAglbyoV9p2BtDYPz+P60k1Kdjwpjpiq3c5Nn6T00kDBe+W+7LtxpDnpfWBNzDuE1B+TCWdt9W67/1tgGLAZQyyOXKCzUmvcg4dYM1N69Xyre02bgqlvsMlC6nePk9dmUJ605Dnw7q2QgvfO9UOGX3Ibzlus2aR5XIK3Fxl7yxdr9ctYNUUKglOon9QXGfwlUzrdeJT+xAAAAAElFTkSuQmCC", "rei": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAE10lEQVR42u1cv2sUQRR+K1tICoOQ/yBgdRewuCZGIvmBqNlGrghYHUKaICm2srCylC0WueZEbFOENJtGMNFgDOghKe5ACVxvsZ0gFsJZxN3M7c3szo83O3vnTJVc9t7lvv2++d57MzsAdigNx9QH1xreECNOvxs5JgF0TQG1Ffko8TseDE0CesWKsIISJlmHxTR+RgalytyZBtB4QNUFopWwaQYmzKsa61jSxmaiowpe1YHTLWcrYRMMnBTZliFnh3RPnoCTKFudcrYSxijlEkZ1PBjS7kiVczyVsRX5aSkoy0SXFVBH3VpVEPPIYyVchgtPuquaNBRH11yXpAqTdFNk0hsrYeyG6v8s46nIA2n9PJ73yLzP1sJVlLApFuHkcoHSFCSTE1oGWglPkYQT6faCZvpaXVBWF+Xk5OSQLlYl0vGCEeDMNQfKBd9KuOoA9oKmdJ5mKrer1NYOck7kmQ+zU0FdUJIYKY1In9BK2DQDac4LAFD398Ze7wVNLkaR7yXZK1Kvl2UoWiScAKAqZzIOTdZF4KjImbcqsRI2ycCxCZ/BGBYTWUyixcyyWkTaOuXMBPD1zkt4HD4Rkusf+AkAAN+ClpA7Z4FgXSMbQ+c8aCVs2kSwyjeMOFnpY7CuKCd0ZRaDyAqB5rgqYOQ5OMZnZKsb3pQoux87AdNKWFXCopuFyJyK1YGp+3vCDKEl3pjXMxN+AXcmr0nY6PKCx5I2S8IiX5AEXFTCPNfntdpEEnsamFbCmC7Mah/ltZU+f3mV/vzg/gsqo1h3n1Uv/7p9dyxmHJ+PfubHt1KyPdo9HrlmZXNZqZBwSXD63cihPVlEZvI6nRU7jaEBpwIYbS+NlbCqhMt8tozV8oIJ23xE5oFudnfWtZnr2oErI76Oz6RNZVbCGIl08svc3I30D/utCB6+8SrFuDQuhwOLGpxs3eySoMks1swQX+b904XcGEe7xyMuyEp16DEXlIDCct9sp9pKWGc7a78VAQCMSJmcSPOkKlLKiZZ+MrUwK4Zqy8vVvXgkvHasuZ2FMe9ZFy67I81yZFEWrGwuF5ZUvaAJEJ/9SwtuallmxVwfEZbw4bvfQE2247PRL8wAgcsNacBxxqcBN7+zDXZ3VkWHc+eez3UAzuyj9bHXBmFbb5mWZV3R6xn20Zi3unYV9WEcN47PoSiZjuNzmIV1vi+MOHcx4xiSLe1xMCthVRNZWtyAk9ODsVqY7ACz7ub8zjbU/fale3Iwj6exid381J7GLC1uAACkQOp0rgSUbGsdo27F7C/y7qWxEsbMA0k5846EqXVfzJEx5UnWxSwWirgvaRYdD3LXzUcAPDk9uHSZEIY0GQ/CNlXeY/NhSUNmEV/keeF+N3Ly9sZYCesq5frdyIHwAnleQ5GVs6psi8YgbMPqms+9UCRyfJ5Lui/vCt0gbIulNwZkm/yPNCflAc3WwmXVwrWGV/hsbK3hpYYyCNvpXSMXpFhsxKyXbz07BACAT89XC6XN2mWBfQSeI3NCZdHpRlkwSTnJbnsT2elV5mG0VsJVP4Q2ywbR86NVGFsGC52q3dFawxuKgJatPGgNEZ1AWglPCwNlj4bPawb/iL8CAMD37gdnoudAVSBkBtnP1JnGWAljnqGKNXjZlLAEk308MUl2qrLxL4Xa8cperhuzAAAAAElFTkSuQmCC", "elise": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAElUlEQVR42u1cIWzbQBT9rowKp00jLQqYJtVgoHBSyTRkqaAhlYaqoIGpijQpaCoyqqKBqKBwqKrBJJOVTSoMTKRpwKQrLhzNgHve5WKf//n+Xc7pHfK8+jt+/u/e//++LwALY28/XlSdn4162rajJK88P59mgY1nC2wARgGULrCmAN0CP9zwQN7r1uFxKh5J6Y0BFXAugtYEJgWQnsLr9MC9/XjRJc+r8kRdLwyeCm1N0dlT2DaFu05bajpvqQCnC15d1tDl4SmsOcKnTFsx3YySQhxVqByuIy/1FPYDp8IU8V6U5DA7PyqOh2knYkcVRQ5N05aBx46jYQqbEoR7CptUYR3l5Wm76cO6B87OjwoqW1DmKMlb3Wc26pWJg6ewC4G0jnDIPHETBCWkCl3azHtdC288hV2ksAptMXTuGqVDXfCowhXeTpfmRk9h6lwYIyJNsZWqV/L0lcVmWkzRSApkeXFIRTsREAyIJVUV/tY1ansK2xYRjHBgKaxC9SqRccEbW1G4ac4yMQfydl0C01OY2gOZ4kTJcjmLKW/v00eER02UhAFjk9ltS20+cqD01ABTD4ySfOkh86+Tymuq/kam1BibTfbr7kEZGsnaPzyFbSwqiW+evfG/b9/Du4PPK9e9GBw3epTMJhtVtrH2McKGrQLJPBCtwt+3fxTGhPPPXr8qjx9+/VZ6qCaa87bb2G+KCihqkp7CLlWkMW8fG/OR0JM7n47H5fHR6Wl3AHRhpOOxFmj/o5F4Ic6DnsK2M5HZqAfRMIVomML27Q1cXZzA1cUJ2Q/avr0pjzF2ZQJhooNLXO4MsWp5uJQtTFYeODveAYAdAAA4vKMDsbDLBo19nwt3TYWL5sNJGQCzILjOE/jAuH4pc1LawebOh3cvwYVGTF5QlNvbMK0S2PlHtZjQlP9Ci7Kc7lKBp7CNakybtWAWuGLiL9WCKoXnUZS1oiR3I5A23QonviCqeuBs1PMUdqa5SByMurppFIXXfdn5I/yvoYo0tis1/fYTAADO7ned60RlwK2C9vhiPxz4QPpJlbNcGdSet0RhlX4YkRpn97tSJcXMgVTzZDRMl36fCdDKEO4RK09hGxSOkrx2UsaoMV8Nlik2VZzXqTmQASvryDIZxvD35YE0Ned5FbbpgXXCUeeJKv1+ZPnsmuNQ0jAGQ2dq2tr+ilMs7XkKm0zl+OKpqgo3xYc6SittLTbQI8i3dvALSvNpFqAoPJ9mwRkUF2KBpKDzSrva8zck2w6o9MOIPTF+XdikiMynWcB2rhDfEkOeeWIVtRlt+XO8OkPLBRwAaOV9Ves32M83sJ/8B9hdKOsMinOCyrWoMpoCcOKLqrqv7BtgozsX+WFxD1XQ3Y+rpVhEwxSy68vy33F/YHxD2nDdwOmCJhsMzLg/WPhNaMF/rbnifdn15RLlTN8Ps4mE0xTmH8AWcOxebD6siho8hTd5UUnmdcwrdPNlFv9hvFpQ6YVuHBja2DPfJl3bqHQVoFgwPYXXSWHR46qC2Drvi/sD57oaZPSu88rAhJLG/UEjbakAFLOPpoH5bbJrRTD/AdDQqF46WNdRAAAAAElFTkSuQmCC", "sayuri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAEMklEQVR42u1cvW7bMBAmCyEI+gReDA9ZbSCL26lzl2rzK/QJDGQ1sgbwE+QVsqlL506JlyD22sHwoiFzEXiou5QCQ5MU7/gn2UcgQBw4lPX5+/jdnY7kLNAYT8uD/LrebVnqMRiO3r3erCoe+5o8FGg5AIMAGgvMD4xGegYK5nWRdW1sDM1EfipyhYzX+oWThPsk4fG0PPSddbHkzE9trYMC6QsiSdhzFOci21jjrBlY77ZsPC0PahZFAOaUsI9xCHc7J+kXIR3NBTg5P+0C0OIzjKflAePIJOGQDEzhvGJ+tfR0ti48GI7YYDhi6+Ws+Z3CGBppTEQwryu5rc/yI2JCaI5chMx5BZiT+QPIkfsc9pCEc0hYMMdXvlDGujh7ajZHYSDUkfvs4CTh1BKO5bwh5FzvtsmNKRoD18tZI02s/PsgaZJwKglDnXcyf0DHe/I15HkgVRyMI2MqM6gwRndTNhDk/9PdlG0+0zwmQOWQJsV6SBJOIWHZeeVvH+rG6+VMyzbbPC7vF+/RMTF2gM1d6oFdKRq4LC0moKCVcNeH7yThVC7sYhyusvSd23X+FHFkAf0A0DDGZX2DLg+T+UPrWix/djUscnFn15CGJBy6uUgurtq+xZD5LybGNL1PjgNNzNa5NrZVuMA8QXt8uj967+dP343FAQhQ8tymOW1ZS6hapSlQV8v+JOHQmchmVfHNquJQB9Ox0ndA5zSx7rm6a36SufBmVXFI15IqtxADM6cMogDsurwJAp6uIZMkHDMOFGj79M+xE++pRpWzPv76yRhj7M+Xr95ZiG5uMe/j030jY9Vtode4Lm+i9FGThFNtc+hCKodN/VwrNphqTAEFzjULcbnJGHPSQ6VTkjBGuqzDxVbM85E2E3HeJ4Jdf56rO7QD+gClunaskj5JuCtd+rb4S06pUj0TkY3Jh31gF46xwTClhENtoRBhzGv9QhLuxDYHWRpdc2Qfh/VlahF7X7CrC6daJ0PvIyYJ+wbSmN1J0OcOLsVMLPMwMZ6pSwFzFAD3kXDOlg/sumcCELv9nyScornI1iQZ4zEipBXEJ7eVc33s4RO87RAxXXk/RweXraky58lFJOHUZ2fZjoAytYKEYB2mupLi9LbCJ7m2yX0yZ6BaIrRztSvnB5KEcx7AiD3dkkVqyEzBuCwA6sDErJECuNv9W/O3xcVlFuBIwn2pSId0Ypl5JxHGQMvgmB6bNtAWF5fBrku5cB9aO77V7Zj/GPzVxoshJSgzz5fFEDY7AwgFTQDHGGNX9YH9HnD0jUBu9Kp+r05xXd9riWvQTqVcx9+5sk5mn8wG+XcdG32HyrzQQzB40bLR5uipHBS4thESPJd1L3Soc7t/YwvLiUYk4dyBtDCOWFI1sU9c62ip2GcIY3zWPZdAt1lPAKGHVkr//1/NhWNKWL0XVcb/AAcVzyysCqCxAAAAAElFTkSuQmCC"};
+const FILLES = [{ k: "mina", n: "Mina", role: "l'hôtesse", ou: "accueil", dit: "J'accueille le public qui arrive dans le Nexus et je l'oriente vers les Stations. Tout est rangé, étiqueté." },
+  { k: "ines", n: "Inès", role: "la conservatrice", ou: "oeuvres", dit: "Je veille sur les Stations, sur ce que créent les artistes, et sur le public qui vient les voir. En ce moment, je suis là où il y a le plus de monde." },
+  { k: "rei", n: "Rei", role: "l'ingénieure de bord", ou: "atelier", dit: "*essuie ses mains* J'allume les nouvelles Stations et j'installe les artefacts. Il y en a une en préparation, là." },
+  { k: "elise", n: "Élise", role: "l'inventrice", ou: "shop", dit: "Mon laboratoire. J'invente les artefacts ; les créateurs viennent s'équiper ici. Prends ton temps." },
+  { k: "sayuri", n: "Sayuri", role: "la sentinelle", ou: "tour", dit: "Bonjour. Je garde les portes du Nexus. Rien à signaler. Pour l'instant." }];
+// où elles sont en ce moment : le jeudi après-midi, thé au salon (sans Sayuri) ; la nuit, Rei descend aux Soutes
+function ouElles() { const d = new Date(), h = d.getHours(), the = d.getDay() === 4 && h >= 16 && h < 18;
+  return FILLES.map((f) => { if (the && f.k !== "sayuri") return { ...f, ou: "salon", dit: f.k === "mina" ? "Le thé du jeudi. Sayuri ne viendra pas, comme d'habitude." : f.dit, the: true };
+    if (f.k === "rei" && (h < 6 || h >= 23)) return { ...f, ou: "soutes", dit: "*chuchote* Je répare un truc dans les Soutes. Dis rien à Sayuri." };
+    return f; }); }
+// la Station : un grand anneau habité autour d'un moyeu, vu de dessus
+const C0 = 500, RA = 375, ANG = { salon: 175, journal: 220, accueil: 265, oeuvres: 315, atelier: 25, shop: 100 };
+const COURT = { accueil: "L'accueil", oeuvres: "Les œuvres", journal: "Le journal", salon: "Le salon", atelier: "L'Atelier", tour: "La tour", voyage: "Le Voyage", shop: "Le Nexus Shop", alex: "Alexandrie", market: "Marketplace", soutes: "Les Soutes" };
+const pol = (deg, r) => [C0 + r * Math.cos(deg * Math.PI / 180), C0 + r * Math.sin(deg * Math.PI / 180)];
+ALL.forEach((r) => { if (ANG[r.id] != null) [r.x, r.y] = pol(ANG[r.id], RA); });
+Object.assign(ALL.find((r) => r.id === "tour"), { x: 500, y: 425 }); Object.assign(ALL.find((r) => r.id === "voyage"), { x: 430, y: 545 }); Object.assign(ALL.find((r) => r.id === "soutes"), { x: 575, y: 548 }); Object.assign(ALL.find((r) => r.id === "market"), { x: 865, y: 92 });
+const P = (id) => ALL.find((r) => r.id === id);
+const arc = (r, a1, a2) => { const [x1, y1] = pol(a1, r), [x2, y2] = pol(a2, r); return `M${x1} ${y1}A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2} ${y2}`; };
+const secteur = (r1, r2, a1, a2) => { const [x1, y1] = pol(a1, r2), [x2, y2] = pol(a2, r2), [x3, y3] = pol(a2, r1), [x4, y4] = pol(a1, r1), g = a2 - a1 > 180 ? 1 : 0; return `M${x1} ${y1}A${r2} ${r2} 0 ${g} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${g} 0 ${x4} ${y4}Z`; };
+function courbe(a, b, k = 0.18) { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y; return `M${a.x} ${a.y}Q${mx - dy * k} ${my + dx * k} ${b.x} ${b.y}`; }
+
+// —— la tour de contrôle : tout le Nexus, en direct, comme une tour qui suit les avions ——
+let vue = "nexus";
+const pc = (deg, r) => [500 + r * Math.cos(deg * Math.PI / 180), 500 + r * Math.sin(deg * Math.PI / 180)];
+const mk = (o) => ({ i: "porte", vis: "Le Nexus", sert: [], todo: [], ...o });
+// les Stations des créateurs (Brichel et Ada sont réelles ; les autres sont des exemples)
+const STN = [
+  mk({ id: "s-brichel", a: 205, n: "Brichel", s: "Station ouverte", lect: 12, ventes: 2, oeuvres: 5, comm: 9, alerte: "Un message signalé dans le salon", entrer: 1, d: "La Station de Brichel. Touche « Entrer » pour voir ses lieux de l'intérieur : qui y est, ce qu'il reste à faire." }),
+  mk({ id: "s-ada", a: 255, n: "Ada Okonkwo", s: "Station de test", lect: 1, ventes: 0, oeuvres: 1, d: "La Station de test, pour essayer ce que voit un nouveau créateur." }),
+  mk({ id: "s-noa", a: 310, n: "Les Encres de Noa", s: "Station ouverte · exemple", lect: 6, ventes: 1, oeuvres: 3, comm: 4, d: "Une Station de créatrice (exemple)." }),
+  mk({ id: "s-lumen", a: 20, n: "Atelier Lumen", s: "Station ouverte · exemple", lect: 4, ventes: 0, oeuvres: 2, comm: 2, d: "Une Station de créateur (exemple)." }),
+  mk({ id: "s-kumo", a: 115, n: "Studio Kumo", s: "Station ouverte · exemple", lect: 2, ventes: 0, oeuvres: 4, comm: 1, alerte: "Une œuvre sans affiche", d: "Une Station de studio (exemple)." }),
+  mk({ id: "s-prep", a: 160, n: "En préparation", s: "Pas encore ouverte · exemple", lect: 0, ventes: 0, oeuvres: 0, prep: 1, i: "outils", d: "Un créateur prépare sa Station. Rei l'aide à l'allumer ; elle ouvrira au public quand il sera prêt." }),
+];
+STN.forEach((t) => { [t.x, t.y] = pc(t.a, 262); t.R = 30 + Math.min(26, t.lect * 2); t.vis = t.prep ? "En préparation" : "Station"; });
+// les lieux du Nexus autour de la tour
+const LIEUX = [
+  mk({ id: "tour", x: 500, y: 500, R: 70, n: "La tour de contrôle", s: "Le poste de sécurité de Sayuri", i: "tour", vis: "La tour", d: "Le centre de tout. Sayuri y tient le poste de sécurité et garde les portes : connexions, signalements, défenses. D'ici, on voit tout le Nexus en direct.", sert: ["Les alertes de sécurité", "Les signalements", "Les finances de la plateforme"] }),
+  mk({ id: "entree", x: 500, y: 70, R: 46, n: "L'entrée du Nexus", s: "Mina accueille le public", i: "porte", vis: "Public", d: "Là où arrivent les visiteurs, par un lien partagé ou une recherche. Mina les accueille et les oriente vers les Stations.", sert: ["D'où arrivent les visiteurs", "Les nouveaux comptes"] }),
+  mk({ id: "shop", x: 905, y: 470, R: 50, n: "Le Nexus Shop", s: "Le laboratoire d'Élise", i: "sac", vis: "Créateurs", d: "Le laboratoire où Élise invente les artefacts. Les créateurs viennent s'équiper ; chaque installation passe par ici.", sert: ["Les artefacts installés", "Les ventes du Shop"] }),
+  mk({ id: "hangar", x: 860, y: 860, R: 44, n: "L'Atelier", s: "Rei entretient les Stations", i: "outils", vis: "Créateurs", d: "Le hangar de Rei : elle allume les nouvelles Stations, installe les artefacts et répare ce qui casse.", sert: ["Les Stations en préparation", "Les installations en cours"] }),
+  mk({ id: "alex", x: 130, y: 860, R: 50, n: "Alexandrie", s: "La grande bibliothèque", i: "colonnes", d: "La grande bibliothèque du Nexus. Elle recueille les œuvres sans nom retrouvées dans le Flux, pour essayer de leur rendre un auteur.", sert: ["Les lectures en cours"] }),
+  mk({ id: "mkt", x: 120, y: 150, R: 56, n: "Le Marketplace", s: "En construction", i: "etals", vis: "Bientôt", ferme: true, chantier: 1, d: "La grande rue de toutes les Stations, en construction. En attendant, le Voyage et les Stations amies font le lien." }),
+  mk({ id: "eteinte", x: 880, y: 140, R: 30, n: "Une Station éteinte", s: "Dans les Soutes", i: "cadenas", vis: "Éteinte", ferme: true, eteinte: 1, d: "Une Station éteinte. On n'en parle pas à voix haute." }),
+];
+const SIGNAL = mk({ id: "signal", x: 600, y: 930, n: "Signal inconnu", s: "Aux abords du Nexus", i: "cadenas", vis: "Alerte", d: "Un Effaceur du Black Gate rôde. Plus les Stations sont vivantes (des sorties, des soutiens, des lecteurs qui reviennent), moins il a de prise. Sayuri le surveille.", sert: ["Prévenir Sayuri", "Pousser une sortie à la une"] });
+const NX = () => [...LIEUX, ...STN];
+const ALLN = () => [...ALL, ...NX(), SIGNAL];
+// où est l'Équipe dans le Nexus : Inès suit le public, là où il y en a le plus
+function ouNexus() { const busy = STN.slice().sort((a, b) => b.lect - a.lect)[0], h = new Date().getHours();
+  return [{ k: "sayuri", ou: "tour" }, { k: "mina", ou: "entree" }, { k: "elise", ou: "shop" }, { k: "rei", ou: h < 6 || h >= 23 ? "eteinte" : "hangar" }, { k: "ines", ou: busy.id }].map((x) => ({ ...FILLES.find((f) => f.k === x.k), ...x })); }
+// le journal de la tour : chaque mouvement du Nexus, en direct (simulé ici)
+const LOG = []; let logF = "tout", logS = "";
+const EVT = [["pub", () => { const t = STN.filter((x) => !x.prep)[Math.floor(Math.random() * 5)]; t.lect++; return `Un visiteur entre chez ${t.n}`; }], ["pub", () => { const i = Math.floor(Math.random() * 5), a = STN[i], b = STN[(i + 1 + Math.floor(Math.random() * 4)) % 5]; return `Voyage : un lecteur passe de ${a.n} à ${b.n}`; }],
+  ["vente", () => { const t = STN.filter((x) => !x.prep)[Math.floor(Math.random() * 3)]; t.ventes++; ventesJour++; return `Vente chez ${t.n} · 8 € (commission 0,96 €)`; }], ["vente", () => `Nexus Shop : un créateur installe le Carnet`],
+  ["secu", () => `Sayuri : connexion refusée (mot de passe faux, 3 fois)`], ["equipe", () => `Rei termine une installation chez Studio Kumo`], ["pub", () => `Mina accueille 4 nouveaux visiteurs à l'entrée`], ["pub", () => { const t = STN[0]; t.lect = Math.max(0, t.lect - 1); return `Un lecteur quitte ${t.n}`; }]];
+let ventesJour = 7;
+function journal(add) { if (add) { const [k, f] = EVT[Math.floor(Math.random() * EVT.length)]; LOG.unshift({ k, t: f(), h: new Date().toTimeString().slice(0, 5) }); LOG.length = Math.min(LOG.length, 40); }
+  const J = $("#journal"); if (!J) return; J.innerHTML = ""; LOG.filter((x) => (logF === "tout" || x.k === logF) && (!logS || x.t.includes(logS))).slice(0, 8).forEach((x) => J.append(el("li", { className: "j-" + x.k }, el("time", {}, x.h), el("span", {}, x.t)))); }
+for (let i = 0; i < 6; i++) journal(true);
+function nexus() { const p = $("#plan"); const V = innerWidth < 700, F = V ? 28 : 18;
+  const S = sv("svg", { viewBox: "0 0 1000 1000", class: "map", role: "group", "aria-label": "Le Nexus en direct" });
+  S.append(sv("defs", {}, sv("pattern", { id: "hach", width: "12", height: "12", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, sv("rect", { width: "12", height: "12", style: "fill:color-mix(in srgb, var(--bg2) 55%, transparent)" }), sv("line", { x1: 0, y1: 0, x2: 0, y2: 12, "stroke-width": 3, style: "stroke:color-mix(in srgb, var(--ink) 25%, transparent)" }))));
+  S.append(sv("rect", { class: "mer", width: 1000, height: 1000 }));
+  let sd = 5; const rnd = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 180; i++) S.append(sv("circle", { class: "etoile", cx: Math.round(rnd() * 1000), cy: Math.round(rnd() * 1000), r: (rnd() * 1.4 + 0.3).toFixed(1) }));
+  // l'écran radar : cercles de portée, graduations, balayage depuis la tour
+  [150, 262, 380, 470].forEach((r) => S.append(sv("circle", { class: "cercle", cx: 500, cy: 500, r })));
+  for (let a = 0; a < 360; a += 10) { const [x1, y1] = pc(a, 462), [x2, y2] = pc(a, a % 30 ? 470 : 480); S.append(sv("line", { class: "grad", x1, y1, x2, y2 })); }
+  const bal = sv("g", { class: "balayage", style: "transform-origin:500px 500px" }, sv("path", { class: "faisceau", d: `M500 500L970 500A470 470 0 0 0 ${pc(-28, 470).join(" ")}Z` })); S.append(bal);
+  // les couloirs : de l'entrée vers les Stations, entre Stations (le Voyage), des Stations vers le Shop
+  const routes = []; STN.forEach((t) => { if (!t.prep) routes.push(["pub", LIEUX[1], t]); }); STN.forEach((t, i) => { const u = STN[(i + 1) % STN.length]; if (!t.prep && !u.prep) routes.push(["voy", t, u]); }); routes.push(["shop", STN[0], LIEUX[2]], ["shop", STN[2], LIEUX[2]], ["atel", LIEUX[3], STN[5]]);
+  routes.forEach(([k, a, b], j) => { const d = courbe(a, b, k === "voy" ? 0.12 : 0.06); S.append(sv("path", { class: "couloir c-" + k, d }));
+    const n = k === "pub" ? (CAL.mvt ? Math.max(1, Math.ceil(b.lect / 4)) : 1) : 1; for (let q = 0; q < n; q++) S.append(sv("circle", { class: "vol v-" + k, r: k === "pub" ? 4.5 : 5.5 }, sv("animateMotion", { dur: `${(k === "pub" ? 5 : 8) + (j % 4)}s`, begin: `${q * 1.7 + j * 0.3}s`, repeatCount: "indefinite", path: d }))); });
+  // les lieux et les Stations
+  NX().forEach((n) => { const on = cur === n.id, st = !!n.lect || n.lect === 0;
+    const g = sv("g", { class: "pin st" + (on ? " on" : "") + (n.ferme ? " ferme" : ""), transform: `translate(${n.x} ${n.y})`, tabindex: 0, role: "button", "aria-label": n.n });
+    if (n.chantier) { g.append(sv("circle", { r: n.R, class: "brume", style: "fill:url(#hach)" })); }
+    else if (n.id === "tour") { g.append(sv("circle", { r: n.R, class: "moyeuS" }), sv("circle", { r: n.R - 10, class: "cercle" }));
+      if (CAL.equipe) { const R0 = n.R - 26; g.append(sv("circle", { r: R0 + 3, class: "poste" }), sv("clipPath", { id: "cq-tour" }, sv("circle", { r: R0 })), sv("image", { href: PORT.sayuri, x: -R0, y: -R0, width: 2 * R0, height: 2 * R0, "clip-path": "url(#cq-tour)", style: "image-rendering:pixelated" }), sv("rect", { class: "poste-pl", x: -46, y: R0 - 6, width: 92, height: 18, rx: 4 }), sv("text", { class: "poste-t", y: R0 + 7, "text-anchor": "middle" }, "SÉCURITÉ")); }
+      else { const ic = sv("g", { class: "ic", transform: "translate(-21 -21) scale(1.75)" }); ic.innerHTML = I.tour; g.append(ic); } }
+    else if (n.STN || STN.includes(n) || n.eteinte) { g.append(sv("circle", { r: n.R, class: "anneauS" + (n.eteinte || n.prep ? " off" : "") + (n.id === "s-brichel" ? " moi" : ""), "stroke-width": n.R * 0.3 }), sv("circle", { r: n.R * 0.34, class: "moyeuS" + (n.eteinte ? " off" : "") }));
+      [45, 135, 225, 315].forEach((a) => { const c = Math.cos(a * Math.PI / 180), s2 = Math.sin(a * Math.PI / 180); g.append(sv("line", { class: "rayS", x1: c * n.R * 0.34, y1: s2 * n.R * 0.34, x2: c * n.R * 0.82, y2: s2 * n.R * 0.82, "stroke-width": n.R * 0.08 })); });
+      if (n.lect) { g.append(sv("circle", { class: "lectbd", cx: n.R * 0.8, cy: -n.R * 0.8, r: 15 }), sv("text", { class: "bt2", x: n.R * 0.8, y: -n.R * 0.8 + 5 }, String(n.lect))); }
+      if (!n.prep && !n.eteinte && !V) [["livre", n.lect + 2 * n.oeuvres, "lu"], ["bulle", n.comm || 0, "co"], ["sac", n.ventes, "ve"]].forEach(([ic, v, c], k) => { if (!v) return; const ax = (k - 1) * 30, ay = n.R + 52; const sat = sv("g", { class: "sat s-" + c, transform: `translate(${ax} ${ay})` }, sv("circle", { r: 12 }), (() => { const q = sv("g", { transform: "translate(-7 -7) scale(.58)" }); q.innerHTML = I[ic]; return q; })(), sv("text", { y: 26, "text-anchor": "middle" }, String(v))); g.append(sat); });
+      if (n.alerte && CAL.alertes) g.append(sv("path", { class: "alerte", d: `M${-n.R * 0.8 - 12} ${-n.R * 0.6 + 10}L${-n.R * 0.8} ${-n.R * 0.6 - 11}L${-n.R * 0.8 + 12} ${-n.R * 0.6 + 10}Z` }), sv("text", { class: "alt", x: -n.R * 0.8, y: -n.R * 0.6 + 7 }, "!")); }
+    else { g.append(sv("circle", { r: n.R, class: "b" })); const ic = sv("g", { class: "ic", transform: `translate(${-n.R * 0.55} ${-n.R * 0.55}) scale(${n.R * 1.1 / 24})` }); ic.innerHTML = I[n.i]; g.append(ic); }
+    g.append(sv("text", { y: n.R + 24, "text-anchor": "middle", style: `font-size:${F}px` }, n.n)); if (!V) g.append(sv("text", { class: "s", y: n.R + 24 + F * 0.95, "text-anchor": "middle", style: `font-size:${F * 0.72}px` }, n.s));
+    g.append(sv("circle", { r: n.R + 26, class: "hit" }));
+    g.addEventListener("click", () => { cur = n.id; plan(); fiche(); ouvrir(); }); S.append(g); });
+  // le signal inconnu
+  const sig = sv("g", { class: "signal", transform: `translate(${SIGNAL.x} ${SIGNAL.y})`, tabindex: 0, role: "button", "aria-label": "Signal inconnu" }, sv("circle", { r: 10, class: "sg" }), sv("circle", { r: 10, class: "sg2" }), sv("text", { y: 34, "text-anchor": "middle", style: `font-size:${F * 0.8}px` }, "Signal inconnu"), sv("circle", { r: 40, class: "hit" }));
+  sig.addEventListener("click", () => { cur = "signal"; plan(); fiche(); ouvrir(); }); S.append(sig);
+  // l'Équipe, là où elle est dans le Nexus
+  if (CAL.equipe) { const R = V ? 30 : 21; ouNexus().filter((f) => f.k !== "sayuri").forEach((f) => { const n = NX().find((x) => x.id === f.ou); if (!n) return; const dx = n.x > 500 ? -1 : 1, x = n.x + dx * (n.R + R + 8), y = n.y - n.R * 0.5;
+    const g = sv("g", { class: "fille", transform: `translate(${x.toFixed(0)} ${y.toFixed(0)})`, tabindex: 0, role: "button", "aria-label": f.n }, sv("circle", { r: R + 3, class: "fb" }), sv("clipPath", { id: "cq-" + f.k }, sv("circle", { r: R })), sv("image", { href: PORT[f.k], x: -R, y: -R, width: 2 * R, height: 2 * R, "clip-path": `url(#cq-${f.k})`, style: "image-rendering:pixelated" }));
+    g.addEventListener("click", () => { cur = f.ou; fille = f.k; plan(); fiche(); ouvrir(); }); S.append(g); }); }
+  const W = el("div", { className: "mapw" }); W.append(S); p.append(W); hud(W, "TOUR · LE NEXUS EN DIRECT", horloge(), `${STN.filter((x) => !x.prep).length} STATIONS OUVERTES`, "BALAYAGE · 12 S");
+  // le journal de la tour
+  p.append(el("div", { className: "jhead" }, el("p", { className: "k" }, "Le journal de la tour"), el("select", { className: "in", "aria-label": "Filtrer le journal", on: { change: (e) => { logF = e.target.value; journal(); } } }, [["tout", "Tout"], ["pub", "Le public"], ["vente", "Les ventes"], ["secu", "La sécurité"], ["equipe", "L'Équipe"]].map(([v, t]) => el("option", { value: v, selected: v === logF }, t))),
+    el("select", { className: "in", "aria-label": "Une seule Station", on: { change: (e) => { logS = e.target.value; journal(); if (!$("#journal").children.length) $("#journal").append(el("li", {}, "Rien pour l'instant ici. Ça arrive en direct.")); } } }, el("option", { value: "" }, "Toutes les Stations"), ...STN.filter((x) => !x.prep).map((x) => el("option", { value: x.n, selected: x.n === logS }, x.n)))), el("ul", { className: "journal", id: "journal" }));
+  journal();
+}
+function entrer(id) { const t = STN.find((x) => x.id === id) || STN[0], S = $("#plan svg"); if (S) { S.style.transition = "transform .45s ease-in, opacity .45s"; S.style.transformOrigin = `${t.x / 10}% ${t.y / 10}%`; S.style.transform = "scale(4)"; S.style.opacity = "0"; } window.ding?.(); fermer(); setTimeout(() => { vue = "station"; cur = "accueil"; plan(); fiche(); }, 430); }
+const CAL = { lect: true, equipe: true, sem: true, alertes: true, mvt: false }; // v8 : calme par défaut (les critiques : « tout bouge »)
+document.documentElement.classList.toggle("vivant", CAL.mvt);
+const ALERTE = { oeuvres: ["Une œuvre n'a pas d'affiche", "Ajouter l'affiche"], salon: ["Un message signalé à regarder", "Voir le signalement"], tour: ["La double clé n'est pas activée", "L'activer"] };
+function hud(W, a, b, c, d) { W.classList.add("hudw"); [["htl", a], ["htr", b], ["hbl", c], ["hbr", d]].forEach(([k, t]) => W.append(el("span", { className: "hud " + k, id: "hud-" + k }, t))); ["c1", "c2", "c3", "c4"].forEach((k) => W.append(el("i", { className: "coin " + k }))); }
+function calques() { const p = $("#plan"); p.append(el("div", { className: "calques" }, el("span", { className: "k" }, "Calques"), ...(vue === "nexus" ? [["equipe", "L'Équipe"], ["alertes", "Alertes"]] : [["lect", "Lecteurs"], ["equipe", "L'Équipe"], ["sem", "Sa première semaine"], ["alertes", "Alertes"]]).map(([k, l]) => el("label", {}, el("input", { type: "checkbox", checked: CAL[k], on: { change: (e) => { CAL[k] = e.target.checked; plan(); } } }), l)),
+  el("label", {}, el("input", { type: "checkbox", checked: CAL.mvt, on: { change: (e) => { CAL.mvt = e.target.checked; document.documentElement.classList.toggle("vivant", CAL.mvt); plan(); } } }), "Le décor en mouvement"))); }
+function bascule() { const p = $("#plan"); if (role === "createur") return p.append(el("p", { className: "k", style: "margin-bottom:10px" }, "Ma Station · en direct")); p.append(el("div", { className: "seg glass vues" }, el("button", { className: vue === "nexus" ? "on" : "", on: { click: () => { vue = "nexus"; cur = "tour"; plan(); fiche(); } } }, "Le Nexus en direct"), el("button", { className: vue === "station" ? "on" : "", on: { click: () => { vue = "station"; cur = "accueil"; plan(); fiche(); } } }, "Dans la Station de Brichel"))); }
+function plan() { $("#semaine").hidden = vue !== "station"; $(".prog").hidden = vue !== "station"; semaine(); const p = $("#plan"); p.innerHTML = ""; bascule(); calques(); if (vue === "nexus") return nexus(); const V = innerWidth < 700, F = V ? 30 : 19, PS = V ? 1.45 : 1;
+  const S = sv("svg", { viewBox: "0 0 1000 1000", class: "map" + (V ? " v" : ""), role: "group", "aria-label": "Le plan de ta Station" });
+  S.append(sv("defs", {}, sv("filter", { id: "grain" }, sv("feTurbulence", { type: "fractalNoise", baseFrequency: ".9", numOctaves: "2" }), sv("feColorMatrix", { type: "saturate", values: "0" }), sv("feComponentTransfer", {}, sv("feFuncA", { type: "linear", slope: ".07" }))),
+    sv("pattern", { id: "hach", width: "12", height: "12", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, sv("rect", { width: "12", height: "12", style: "fill:color-mix(in srgb, var(--bg2) 55%, transparent)" }), sv("line", { x1: 0, y1: 0, x2: 0, y2: 12, "stroke-width": 3, style: "stroke:color-mix(in srgb, var(--ink) 25%, transparent)" })),
+    sv("path", { id: "arcHaut", d: arc(452, 195, 335) }), sv("path", { id: "arcBas", d: "M" + pol(100, 455).join(" ") + "A455 455 0 0 0 " + pol(30, 455).join(" ") })));
+  // l'espace
+  S.append(sv("rect", { class: "mer", width: 1000, height: 1000 }));
+  let sd = 11; const rnd = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 140; i++) S.append(sv("circle", { class: "etoile", cx: Math.round(rnd() * 1000), cy: Math.round(rnd() * 1000), r: (rnd() * 1.5 + 0.3).toFixed(1) }));
+  // le Marketplace en chantier : un anneau qu'on construit, au nord-ouest
+  S.append(sv("path", { class: "brume", d: secteur(462, 492, 278, 330) }));
+  for (let a = 282; a < 330; a += 8) { const [x1, y1] = pol(a, 455), [x2, y2] = pol(a, 498); S.append(sv("line", { class: "echaf", x1, y1, x2, y2 })); }
+  // l'anneau habité : la moitié publique, la moitié des coulisses
+  S.append(sv("path", { class: "ile", d: secteur(322, 428, 160, 340) }), sv("path", { class: "ile priv", d: secteur(322, 428, -20, 160) }));
+  const tourne = sv("g", { class: "tourne" }); S.append(tourne);
+  for (let a = 0; a < 360; a += 7.5) { const [x1, y1] = pol(a, 322), [x2, y2] = pol(a, 428); tourne.append(sv("line", { class: "grille", x1, y1, x2, y2 })); }
+  for (let a = 0; a < 360; a += 2.5) { [338, 412].forEach((r) => { const [x, y] = pol(a + (r > 400 ? 1.25 : 0), r); tourne.append(sv("circle", { class: "lum", cx: x.toFixed(1), cy: y.toFixed(1), r: 1.6, opacity: (0.35 + rnd() * 0.65).toFixed(2) })); }); }
+  [160, 340].forEach((a) => { const [x1, y1] = pol(a, 318), [x2, y2] = pol(a, 432); S.append(sv("line", { class: "cloison", x1, y1, x2, y2 })); });
+  // les rayons et le moyeu
+  [45, 135, 225, 315].forEach((a) => { const [x1, y1] = pol(a, 150), [x2, y2] = pol(a, 322); S.append(sv("line", { class: "rayon", x1, y1, x2, y2 }), sv("line", { class: "rayon2", x1, y1, x2, y2 })); });
+  S.append(sv("circle", { class: "moyeu", cx: 500, cy: 500, r: 150 }), sv("circle", { class: "moyeu2", cx: 500, cy: 500, r: 112 }), sv("circle", { class: "brume", cx: 575, cy: 548, r: 34 }));
+  // le quai du Voyage est au moyeu : c'est la seule partie qui ne tourne pas, les vaisseaux s'y amarrent par l'axe
+  S.append(sv("path", { class: "voie", d: "M15 985L445 560" }));
+  [[70, 930, -45], [190, 812, -45], [320, 684, -45]].forEach(([x, y, r], i) => S.append(sv("path", { class: "nef", d: "M0 -5L14 0L0 5L3 0Z", transform: `translate(${x} ${y}) rotate(${r}) scale(${1.8 - i * 0.3})` })));
+  // la barre d'échelle
+  S.append(sv("path", { class: "echelle", d: "M40 960H200M40 952V968M200 952V968M120 956V964" }), sv("text", { class: "zone", x: 40, y: 940, style: `font-size:${V ? 22 : 14}px` }, "1 km"));
+  S.append(sv("text", { class: "zone", style: `font-size:${V ? 24 : 15}px` }, sv("textPath", { href: "#arcHaut", startOffset: "50%", "text-anchor": "middle" }, "Ta Station publique")), sv("text", { class: "zone", style: `font-size:${V ? 24 : 15}px` }, sv("textPath", { href: "#arcBas", startOffset: "50%", "text-anchor": "middle" }, "Tes coulisses")));
+  S.append(sv("text", { class: "mer-t", x: 30, y: 80, style: `font-size:${V ? 26 : 17}px` }, "Le Grand Flux"));
+  // la première semaine : un trajet numéroté
+  const st = SEM.map(([id, i]) => { const r = P(id); return { r, ok: !!faits[id + ":" + r.todo[i]] }; });
+  // les lieux
+  ALL.forEach((r) => { const n = reste(r), on = r.id === cur, k = st.findIndex((x) => x.r === r);
+    const g = sv("g", { class: "pin" + (on ? " on" : "") + (r.ferme ? " ferme" : ""), transform: `translate(${r.x} ${r.y}) scale(${PS})`, tabindex: 0, role: "button", "aria-label": `${r.n}${n ? `, ${n} chose${n > 1 ? "s" : ""} à faire` : ""}` });
+    if (r.id === window.__next && !on) g.append(sv("circle", { class: "anneau", r: 27 }));
+    g.append(sv("circle", { class: "b", r: 27 }));
+    const ic = sv("g", { class: "ic", transform: "translate(-14 -14) scale(1.17)" }); ic.innerHTML = I[r.i]; g.append(ic);
+    g.setAttribute("data-lieu", r.id); const nb = CAL.lect && LECT[r.id]; if (nb) for (let j = 0; j < Math.min(nb, 9); j++) { const a = (200 + j * 17) * Math.PI / 180; g.append(sv("circle", { class: "lect", cx: (Math.cos(a) * 36).toFixed(1), cy: (Math.sin(a) * 36).toFixed(1), r: 3.2 })); }
+    g.append(sv("text", { y: 47, "text-anchor": "middle", style: `font-size:${F / PS}px` }, V ? COURT[r.id] : r.n));
+    if (r.todo.length) g.append(sv("circle", { class: "bd" + (n ? "" : " ok"), cx: 21, cy: -21, r: 11 }), sv("text", { class: "bt" + (n ? "" : " ok"), x: 21, y: -17 }, n ? String(n) : "✓"));
+    if (CAL.alertes && ALERTE[r.id]) g.append(sv("path", { class: "alerte", d: "M-30 14L-18 -7L-6 14Z" }), sv("text", { class: "alt", x: -18, y: 11 }, "!"));
+    if (CAL.sem && k >= 0) g.append(sv("rect", { x: -52, y: -36, width: 34, height: 20, rx: 10, style: "fill:var(--acc2)" }), sv("text", { class: "num", x: -35, y: -21.5, style: "fill:var(--bg);font:800 12.5px var(--fb)" }, "J" + (k + 1)));
+    g.append(sv("circle", { r: 44, class: "hit" }));
+    const go = () => { cur = r.id; plan(); fiche(); ouvrir(); };
+    g.addEventListener("click", go); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    S.append(g); });
+  // les filles, là où elles sont en ce moment
+  const ici = {}; (CAL.equipe ? ouElles() : []).forEach((f) => { const r = P(f.ou), i = (ici[f.ou] = (ici[f.ou] || 0) + 1) - 1, R = V ? 34 : 24;
+    // vers l'intérieur de l'anneau (il y a de la place), en éventail si elles sont plusieurs au même endroit
+    const dxc = r.x - 500, dyc = r.y - 500, L0 = Math.hypot(dxc, dyc), ux = L0 > 60 ? dxc / L0 : 0.7, uy = L0 > 60 ? dyc / L0 : -0.7, d = L0 > 60 ? -(V ? 100 : 74) : (V ? 100 : 80);
+    const lat = (i + 0.9) * R * 2.1, moy = L0 < 160, x = moy ? r.x + (V ? 95 : 72) + i * R * 2.2 : r.x + ux * d - uy * lat, y = moy ? r.y - (V ? 10 : 6) : r.y + uy * d + ux * lat;
+    const g = sv("g", { class: "fille", transform: `translate(${x} ${y})`, tabindex: 0, role: "button", "aria-label": `${f.n}, ${f.role}, ici : ${r.n}` });
+    g.append(sv("circle", { r: R + 3, class: "fb" }), sv("clipPath", { id: "cp-" + f.k }, sv("circle", { r: R })), sv("image", { href: PORT[f.k], x: -R, y: -R, width: 2 * R, height: 2 * R, "clip-path": `url(#cp-${f.k})`, style: "image-rendering:pixelated" }));
+    if (!V) g.append(sv("text", { y: R + 16, "text-anchor": "middle" }, f.n));
+    g.addEventListener("click", () => { cur = f.ou; fille = f.k; plan(); fiche(); ouvrir(); });
+    S.append(g); });
+  S.append(sv("rect", { width: 1000, height: 1000, filter: "url(#grain)", "pointer-events": "none" }));
+  const W = el("div", { className: "mapw" }); W.append(S); p.append(W); hud(W, "STN-01 · TA STATION", horloge(), "ÉCHELLE · 1 KM", "ROTATION · 0,25 TR/MIN");
+  // où sont-elles : la liste, lisible partout
+  const L = el("div", { className: "filles" }); ouElles().forEach((f) => L.append(el("button", { className: "fl2" + (fille === f.k ? " on" : ""), on: { click: () => { cur = f.ou; fille = f.k; plan(); fiche(); } } }, el("img", { src: PORT[f.k], alt: "" }), el("span", {}, el("b", {}, f.n), el("small", {}, `${P(f.ou).n}${f.the ? " · le thé du jeudi" : ""}`)))));
+  p.append(el("div", { className: "jhead" }, el("p", { className: "k" }, "En direct chez toi"), el("select", { className: "in", "aria-label": "Filtrer", on: { change: (e) => { viveF = e.target.value; vive(); } } }, [["tout", "Tout"], ["lu", "Qui lit"], ["co", "Qui commente"], ["ve", "Qui achète"], ["ar", "D'où ils viennent"]].map(([v, t]) => el("option", { value: v, selected: v === viveF }, t)))), el("ul", { className: "journal vive", id: "vive" }));
+  vive();
+  p.append(el("p", { className: "k", style: "margin:14px 0 8px" }, "Où sont-elles en ce moment"), L);
+  p.append(el("div", { className: "leg" }, el("span", {}, el("i", { style: "background:var(--acc)" }), "Ce qu'il reste à faire"), el("span", {}, el("i", { style: "background:#3ddc84" }), "Tout est prêt"), el("span", {}, el("i", { style: "background:var(--acc2);border-radius:50%" }), "J1 à J7 : ta première semaine"), el("span", {}, el("i", { style: "background:#3ddc84;border-radius:50%" }), "Des lecteurs là en ce moment (exemple)"), el("span", {}, el("i", { style: "border:1px dashed var(--ink2)" }), "Hachuré : pas encore ouvert")));
+  const tot = ALL.reduce((a, r) => a + r.todo.length, 0), ok = ALL.reduce((a, r) => a + r.todo.length - reste(r), 0);
+  $("#pg-v").textContent = Math.round(ok / tot * 100) + " %"; $("#pg-b").style.width = (ok / tot * 100) + "%";
+}
+let fille = null;
+// —— en direct chez toi : ce que font les lecteurs dans ta Station (exemples ; anonymes sauf les membres visibles) ——
+let role = "admin"; const VIVE = []; let viveF = "tout";
+const QUI = ["Un lecteur", "Une lectrice", "Lou (membre)", "Mila (soutien)", "Un lecteur", "Noé (membre)", "Un visiteur"], DE = ["Instagram", "le Voyage (Les Encres de Noa)", "un lien WhatsApp", "TikTok", "une recherche"];
+const OEU = ["Born X Burn · ch. 12", "Requiem District · ch. 3", "S.A.M · épisode 5", "Born X Burn II · le prologue"];
+const VEV = [["lu", "livre", "oeuvres", () => `${pick(QUI)} lit ${pick(OEU)}`], ["co", "bulle", "salon", () => `${pick(QUI)} commente ${pick(OEU)} : « ${pick(["trop bien ce passage", "la planche du train !!", "vivement la suite", "le guichetier 😭"])} »`], ["ve", "sac", "oeuvres", () => `${pick(QUI)} achète ${pick(["le tome 1 en numérique · 6 €", "un fond d'écran · 2 €", "le soutien du mois · 4 €"])}`], ["ar", "avion", "accueil", () => `${pick(QUI)} arrive par ${pick(DE)}`], ["sa", "bulle", "salon", () => `${pick(QUI)} entre dans le salon`]];
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function vive(add) { if (add) { const [k, ic, ou, f] = pick(VEV); VIVE.unshift({ k, ic, ou, t: f(), h: new Date().toTimeString().slice(0, 5) }); VIVE.length = Math.min(VIVE.length, 30); LECT[ou] = Math.max(1, (LECT[ou] || 0) + (k === "ar" || k === "lu" ? 1 : 0)); if (vue === "station") { const g = document.querySelector(`.map [data-lieu="${ou}"]`); if (g) { g.classList.remove("pouls"); void g.getBBox(); g.classList.add("pouls"); } } }
+  const L = $("#vive"); if (!L) return; L.innerHTML = ""; VIVE.filter((x) => viveF === "tout" || x.k === viveF).slice(0, 7).forEach((x) => L.append(el("li", { className: "v-" + x.k }, el("span", { className: "vi", html: ico(x.ic) }), el("time", {}, x.h), el("span", {}, x.t)))); }
+// les lecteurs présents en ce moment (exemple ; dans la tour, ce sont les vrais chiffres)
+const LECT = { accueil: 7, oeuvres: 12, salon: 4, journal: 2 };
+for (let i = 0; i < 6; i++) vive(true);
+function fiche() { const r = (vue === "nexus" ? [...NX(), SIGNAL, ...ALL] : [...ALL, ...NX(), SIGNAL]).find((x) => x.id === cur), f = $("#fiche"); f.innerHTML = ""; f.style.setProperty("--c", "var(--acc)");
+  f.append(el("div", { className: "hd" }, el("div", { className: "ic", html: ico(r.i) }), el("div", {}, el("span", { className: "vis", style: `--c2:${r.vis === "Public" ? "#3ddc84" : r.vis === "Membres" ? "#5aa8ff" : r.ferme ? "#8892a6" : "#f0a58a"}` }, el("i"), r.vis), el("h2", { style: "margin-top:6px" }, r.n))));
+  f.append(el("p", {}, r.d));
+  if (r.lect != null && STN.includes(r)) f.append(el("div", { className: "chiffres" }, ...[["Lecteurs en ce moment", r.lect], ["Ventes aujourd'hui", r.ventes], ["Œuvres publiées", r.oeuvres]].map(([l, v]) => el("div", {}, el("b", {}, String(v)), el("small", {}, l)))));
+  if (r.alerte) f.append(el("div", { className: "alerte-f" }, el("b", {}, "⚠ " + r.alerte), el("button", { className: "btn sm", on: { click: () => { delete r.alerte; window.ding?.(); toast("Pris en charge. L'alerte disparaît de la carte."); plan(); fiche(); } } }, "Regarder")));
+  if (ALERTE[r.id]) f.append(el("div", { className: "alerte-f" }, el("b", {}, "⚠ " + ALERTE[r.id][0]), el("button", { className: "btn sm", on: { click: () => { delete ALERTE[r.id]; window.ding?.(); toast("C'est réglé. L'alerte disparaît de la carte."); plan(); fiche(); } } }, ALERTE[r.id][1])));
+  if (LECT[r.id]) f.append(el("p", { className: "lecteurs" }, el("b", {}, `${LECT[r.id]} lecteur${LECT[r.id] > 1 ? "s" : ""}`), " ici en ce moment"));
+  const la = (vue === "nexus" ? ouNexus() : ouElles()).filter((x) => x.ou === r.id), vf = fille && la.find((x) => x.k === fille) ? la.find((x) => x.k === fille) : la[0];
+  if (vf) f.append(el("div", { className: "voix2 glass" }, el("img", { src: PORT[vf.k], alt: "" }), el("div", {}, el("b", {}, `${vf.n} · ${vf.role}`), el("p", {}, vf.dit), la.length > 1 ? el("small", { className: "muted" }, "Aussi ici : " + la.filter((x) => x !== vf).map((x) => x.n).join(", ")) : null)));
+  else f.append(el("p", { className: "muted small" }, r.ferme ? "Personne ici pour l'instant. Ce lieu ouvrira plus tard." : "Personne de l'Équipe ici en ce moment."));
+  fille = null;
+  if (r.sert.length) f.append(el("p", { className: "k" }, "Ce qu'on y fait"), el("ul", { className: "sert" }, ...r.sert.map((t) => el("li", {}, t))));
+  if (r.todo.length) f.append(el("p", { className: "k" }, "Ce qu'il te reste à faire"), el("ul", { className: "liste" }, ...r.todo.map((t) => { const k = r.id + ":" + t, ok = !!faits[k];
+    return el("li", { className: ok ? "fait" : "" }, el("i", { role: "checkbox", "aria-checked": ok, tabindex: 0, title: ok ? "Fait" : "À faire", on: { click: () => { faits[k] = !ok; if (!faits[k]) delete faits[k]; try { localStorage.setItem("nx-carte-faits", JSON.stringify(faits)); } catch (_) { /* rien */ } if (!ok) window.ding?.(); plan(); fiche(); } } }, ok ? "✓" : ""), el("span", {}, t)); })));
+  f.append(el("div", { className: "row" }, r.ferme ? el("span", { className: "muted small" }, "Ce lieu ouvrira plus tard.") : el("button", { className: "btn", on: { click: () => (r.entrer ? entrer(r.id) : toast(`Dans la tour, ce bouton ouvre : ${r.n}.`)) } }, r.entrer ? "Entrer dans la Station" : "Ouvrir →"), innerWidth < 900 ? el("button", { className: "btn ghost", on: { click: fermer } }, "Revenir à la carte") : null)); }
+
+// la télémétrie : ce qui se passe dans ta Station en ce moment (exemples ; dans la tour, les vrais chiffres)
+const T0 = Date.now(); let lectNow = 25;
+function horloge() { const t = Math.floor((Date.now() - T0) / 1000); return "T+" + [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map((x) => String(x).padStart(2, "0")).join(":"); }
+function tele() { const T = $("#tele"); if (!T) return; if (role === "createur") { const n = (k) => VIVE.filter((x) => x.k === k).length; T.innerHTML = ""; [["Chez toi maintenant", String(Object.values(LECT).reduce((a, b) => a + b, 0)), "vif"], ["Lectures aujourd'hui", String(84 + n("lu")), ""], ["Commentaires", String(9 + n("co")), ""], ["Ventes du jour", String(2 + n("ve")), ""], ["Ils viennent surtout de", "Instagram", ""]].forEach(([l, v, c]) => T.append(el("div", { className: "tl " + c }, el("small", {}, l), el("b", {}, v)))); return; } const vig = STN.filter((x) => x.alerte).length + Object.keys(ALERTE).length, lec = STN.reduce((a, x) => a + x.lect, 0);
+  T.innerHTML = ""; [["Stations ouvertes", `${STN.filter((x) => !x.prep).length} · 1 en prépa`, ""], ["Public en ligne", String(lec), "vif"], ["Ventes du jour", `${ventesJour} · ${(ventesJour * 0.96).toFixed(2).replace(".", ",")} € de part`, ""], ["Nexus Shop", "2 installations", ""], ["Vigilance Black Gate", vig ? `Moyenne · ${vig} alertes` : "Faible", vig ? "attn" : "ok"]].forEach(([l, v, c]) => T.append(el("div", { className: "tl " + c }, el("small", {}, l), el("b", {}, v)))); }
+setInterval(() => { const h = $("#hud-htr"); if (h) h.textContent = horloge(); }, 1000);
+
+// les étoiles du fond, en trois couches qui dérivent (comme au Nexus Shop)
+document.querySelectorAll(".cosmic .layer").forEach((L, k) => { for (let i = 0; i < 60 - k * 15; i++) { const s = 1 + k * 0.6 + Math.random(); L.append(el("i", { style: `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${s}px;height:${s}px;opacity:${0.3 + Math.random() * 0.7}` })); } });
+
+// —— l'oreillette : on parle à l'Équipe, elle scanne le Nexus et répond selon ce qu'elle gère (sans IA : réponses écrites, chiffres en direct) ——
+const TICKETS = [{ q: "Je n'arrive pas à me connecter", qui: "Camille", h: "10:42" }, { q: "J'ai payé mais le chapitre reste fermé", qui: "Yanis", h: "11:05" }, { q: "Comment je change ma photo ?", qui: "Lou", h: "11:20" }];
+const COMS = [{ qui: "Lou", ou: "Brichel · Born X Burn", t: "Le chapitre 12 m'a mis une claque.", h: "11:31" }, { qui: "Kader", ou: "Brichel · S.A.M", t: "Le guichetier mérite sa série.", h: "09:14" }, { qui: "Noé", ou: "Les Encres de Noa · Carnet 3", t: "Les aquarelles, magnifiques.", h: "08:50" }];
+const SERVICES = [["Paiements (Stripe)", true], ["Mails", true], ["Stockage des fichiers", true], ["Notifications", true], ["Sauvegarde de la nuit", false]];
+const lecTot = () => STN.reduce((a, x) => a + x.lect, 0);
+const eurs = (x) => x.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+// chaque membre : ce qu'on peut lui demander (et ce qu'elle peut faire pour toi)
+const CANAUX = {
+  sayuri: { canal: 1, salut: "Bonjour. Canal de la tour. Je t'écoute.", q: [
+    ["Combien de personnes connectées ?", () => ({ scan: "tour", t: `Bonjour. ${lecTot() + 9} personnes connectées en ce moment : ${lecTot()} dans les Stations, 9 qui passent par l'entrée ou le Shop. Rien d'anormal.` })],
+    ["Des tentatives suspectes ?", () => ({ scan: "tour", t: "Trois connexions refusées ce matin, la même adresse, des mots de passe au hasard. Je l'ai mise en observation. Je la bloque ?", act: [["Bloque-la", () => "C'est fait. Bloquée vingt-quatre heures. Je note dans le journal."], ["Laisse en observation", () => "D'accord. Je te préviens si elle revient."]] })],
+    ["Le signal inconnu, c'est quoi ?", () => ({ scan: "signal", t: "Un Effaceur. Il rôde, il n'entre pas. Il prend de la place quand les Stations s'éteignent. Une sortie, des soutiens remerciés : il recule." })],
+    ["Où en est la sécurité ?", () => ({ scan: "tour", t: `Les portes tiennent. ${Object.keys(ALERTE).includes("tour") ? "Une seule chose : ta double clé n'est pas activée. Fais-le aujourd'hui." : "La double clé est active. Rien à signaler."}`, act: Object.keys(ALERTE).includes("tour") ? [["Active-la", () => { delete ALERTE.tour; plan(); return "Je t'envoie le code sur ton téléphone. Une fois entré, c'est actif. Bien."; }]] : [] })]] },
+  mina: { canal: 2, salut: "Mina à l'entrée du Nexus. Je vous écoute, monsieur.", q: [
+    ["Des tickets à l'aide ?", () => ({ scan: "entree", t: `${TICKETS.length} demandes en attente, monsieur. ${TICKETS.map((x) => `${x.qui} (${x.h}) : « ${x.q} »`).join(" · ")}. Celle du paiement est la plus urgente.`, act: [["Réponds à celle du paiement", () => { const k = TICKETS.findIndex((x) => /payé/.test(x.q)); if (k >= 0) TICKETS.splice(k, 1); return "C'est fait. Je lui ai rouvert l'accès et je lui ai écrit, avec vos excuses. Le reçu est vérifié."; }], ["Réponds aux simples", () => { const n = TICKETS.length; TICKETS.splice(0, TICKETS.length, ...TICKETS.filter((x) => /payé/.test(x.q))); return `${n - TICKETS.length} réponses envoyées, avec le bon lien d'aide. Je garde la plus délicate pour vous.`; }]] })],
+    ["D'où arrivent les visiteurs ?", () => ({ scan: "entree", t: "Aujourd'hui : 46 % par Instagram, 21 % par un lien partagé, 18 % par le Voyage entre Stations, le reste par une recherche. Le lien de votre dernier Reel marche très bien." })],
+    ["Combien de nouveaux comptes ?", () => ({ scan: "entree", t: "Onze nouveaux comptes aujourd'hui. Huit lecteurs, deux soutiens, et une créatrice qui prépare sa Station : Rei s'en occupe." })],
+    ["Quel est le trafic en ce moment ?", () => ({ scan: "entree", t: `${lecTot()} personnes dans les Stations. Le couloir le plus chargé va de l'entrée vers ${STN.slice().sort((a, b) => b.lect - a.lect)[0].n}. Tout circule bien.` })]] },
+  ines: { canal: 3, salut: "Inès. Je suis avec le public. Que voulez-vous savoir ?", q: [
+    ["Combien de Stations existent ?", () => ({ scan: STN[0].id, t: `${STN.length} Stations : ${STN.filter((x) => !x.prep).length} ouvertes, ${STN.filter((x) => x.prep).length} en préparation. Une éteinte, dans les Soutes. On n'en parle pas.` })],
+    ["Des commentaires reçus ?", () => ({ scan: STN[0].id, t: `Trois depuis ce matin. ${COMS.map((x) => `${x.qui}, chez ${x.ou} : « ${x.t} »`).join(" · ")}. Lou attend une réponse, à mon avis.`, act: [["Ouvre celui de Lou", () => { vue = "nexus"; cur = STN[0].id; plan(); fiche(); return "Voilà. Sa Station est ouverte à droite. Répondez-lui, ça compte."; }]] })],
+    ["Quelle Station marche le mieux ?", () => { const t = STN.slice().sort((a, b) => b.lect - a.lect)[0]; return { scan: t.id, t: `${t.n}, avec ${t.lect} lecteurs en ce moment et ${t.ventes} ventes aujourd'hui. Ce n'est pas une surprise : il y a eu une sortie hier.` }; }],
+    ["Une œuvre a un souci ?", () => { const t = STN.find((x) => x.alerte && /affiche/.test(x.alerte)); return t ? { scan: t.id, t: `Oui. Chez ${t.n} : une œuvre sans affiche. Les visiteurs passent devant sans la voir.`, act: [["Préviens le créateur", () => { delete t.alerte; plan(); return "Message envoyé, poliment. Enfin, presque."; }]] } : { t: "Non. Tout est en ordre. Pour l'instant." }; }]] },
+  elise: { canal: 4, salut: "Élise, au laboratoire. Prends ton temps, je t'écoute.", q: [
+    ["Combien d'argent aujourd'hui ?", () => ({ scan: "shop", t: `Aujourd'hui : ${ventesJour} ventes dans les Stations, ta part (12 %) fait ${eurs(ventesJour * 0.96)}. Le Shop : deux artefacts installés. Sur le mois, tu es à 31 % du seuil de TVA, tout va bien.` })],
+    ["Le flux d'argent, en clair ?", () => ({ scan: "shop", t: "Le lecteur paie le créateur directement. Stripe garde 1,5 % et 25 centimes, la Station garde 12 %, le créateur reçoit le reste. Toi, tu ne déclares que les 12 %." })],
+    ["Quels artefacts s'installent ?", () => ({ scan: "shop", t: "Le Carnet, encore et toujours. Puis le Manuscrit. Personne n'a encore essayé les Podcasts : je crois qu'on ne les voit pas assez.", act: [["Mets les Podcasts en avant", () => "C'est fait : ils sont à la une du Shop jusqu'à dimanche. Je te dirai si ça change quelque chose."]] })]] },
+  rei: { canal: 5, salut: "*l'oreillette grésille* Rei ! Euh, oui, Rei. Je t'entends.", q: [
+    ["Des Stations en préparation ?", () => ({ scan: "s-prep", t: "*pose sa clé* Une seule. La créatrice a choisi son thème et posé sa bannière. Il lui manque une première œuvre.", act: [["Aide-la à publier", () => "Je lui ai laissé un papier plié avec les trois étapes. Et une clé, au cas où."]] })],
+    ["Quelque chose est cassé ?", () => ({ scan: "hangar", t: SERVICES.some((x) => !x[1]) ? `*vérifie ses écrans* Tout tourne : paiements, mails, fichiers, notifications. Sauf une chose : la sauvegarde de cette nuit a raté. Je la relance ?` : "*vérifie ses écrans* Tout tourne. Même la sauvegarde. Je touche à rien.", act: SERVICES.some((x) => !x[1]) ? [["Relance-la", () => { SERVICES.forEach((x) => (x[1] = true)); return "*tape sur une machine* Elle repart. Voilà. Je crois. Oui, c'est bon."; }]] : [] })],
+    ["Les artefacts installés ?", () => ({ scan: "hangar", t: "Deux installations aujourd'hui, chez Studio Kumo. Rien n'a explosé." })]] },
+};
+// les mots qu'on tape : la bonne personne répond, ou passe le relais (comme les appels de la Bible)
+const MOTS = [[/connect|en ligne|combien de (gens|personnes)/i, "sayuri", 0], [/suspect|attaque|pirat|s[ée]curit/i, "sayuri", 1], [/effaceur|black gate|signal/i, "sayuri", 2], [/ticket|aide|support|question/i, "mina", 0], [/d.o[uù] (viennent|arrivent)|source|instagram/i, "mina", 1], [/compte|inscri/i, "mina", 2], [/trafic|circul/i, "mina", 3],
+  [/combien de station|stations existent/i, "ines", 0], [/comment(aire)?/i, "ines", 1], [/meilleure|marche le mieux|populaire/i, "ines", 2], [/argent|vente|revenu|gagn|€/i, "elise", 0], [/flux|commission|tva/i, "elise", 1], [/artefact|shop|install/i, "elise", 2], [/pr[ée]paration|nouvelle station/i, "rei", 0], [/cass|panne|bug|sauvegarde/i, "rei", 1]];
+let canal = null; const FIL = {};
+function canaux() { const C = $("#or-canaux"); C.innerHTML = ""; FILLES.forEach((f) => C.append(el("button", { className: "or-c" + (canal === f.k ? " on" : ""), "aria-label": "Parler à " + f.n, on: { click: () => ouvrirCanal(f.k) } }, el("img", { src: PORT[f.k], alt: "" }), el("small", {}, f.n)))); }
+function ouvrirCanal(k) { fermer(); if (canal === k) { canal = null; $("#comms").hidden = true; canaux(); return; } canal = k; FIL[k] = FIL[k] || [{ de: k, t: CANAUX[k].salut }]; window.tic?.(520, 0.08); comms(); canaux(); }
+function comms() { const k = canal, f = FILLES.find((x) => x.k === k), C = $("#comms"); C.hidden = false; C.innerHTML = "";
+  C.append(el("header", {}, el("img", { src: PORT[k], alt: "" }), el("div", {}, el("b", {}, f.n), el("small", {}, `Canal ${CANAUX[k].canal} · ${f.role} · en ligne`)), el("button", { className: "or-x", "aria-label": "Couper le canal", on: { click: () => ouvrirCanal(k) } }, "✕")));
+  const L = el("div", { className: "c-fil" }); FIL[k].forEach((m) => L.append(el("p", { className: m.de === "moi" ? "moi" : m.scan ? "scan" : "" }, m.t)));
+  const dern = FIL[k][FIL[k].length - 1]; if (dern.act && dern.act.length) L.append(el("div", { className: "c-act" }, dern.act.map(([l, fn]) => el("button", { className: "btn sm", on: { click: () => { dire(l); dern.act = []; setTimeout(() => repondre({ t: fn() }), 700); } } }, l))));
+  C.append(L, el("div", { className: "c-q" }, CANAUX[k].q.map(([l, fn]) => el("button", { className: "chipq", on: { click: () => demander(l, fn) } }, l))),
+    el("form", { className: "c-f", on: { submit: (e) => { e.preventDefault(); const i = e.target.querySelector("input"), t = i.value.trim(); if (!t) return; i.value = ""; libre(t); } } }, el("input", { className: "in", placeholder: `Demander à ${f.n}…`, "aria-label": "Ta question" }), el("button", { className: "btn sm" }, "Envoyer")));
+  requestAnimationFrame(() => (L.scrollTop = L.scrollHeight)); }
+function dire(t) { FIL[canal].push({ de: "moi", t }); comms(); }
+function demander(l, fn) { dire(l); const r = fn(); scanner(r.scan, () => repondre(r)); }
+function repondre(r) { FIL[canal].push({ de: canal, t: r.t, act: r.act }); window.tic?.(700, 0.05); comms(); journal(); tele(); }
+function scanner(id, puis) { if (!id) return setTimeout(puis, 500); FIL[canal].push({ de: canal, scan: 1, t: "Scan en cours…" }); comms();
+  const surNexus = NX().some((x) => x.id === id) || id === "signal"; if (surNexus && vue !== "nexus") { vue = "nexus"; } cur = id; plan();
+  const S = $("#plan svg"), t = [...NX(), SIGNAL].find((x) => x.id === id); if (S && t) S.append(sv("circle", { class: "onde", cx: t.x, cy: t.y, r: 10 }));
+  setTimeout(() => { FIL[canal] = FIL[canal].filter((m) => !(m.scan && m.t === "Scan en cours…")); FIL[canal].push({ de: canal, scan: 1, t: `Scan terminé · ${t ? t.n : "le Nexus"}` }); puis(); fiche(); }, 1400); }
+function libre(t) { dire(t); const m = MOTS.find(([re]) => re.test(t));
+  if (!m) return setTimeout(() => repondre({ t: canal === "ines" ? "Je ne comprends pas la question. Reformulez." : canal === "sayuri" ? "Pas compris. Plus court." : canal === "rei" ? "*se gratte la tête* J'ai pas compris… tu peux redire autrement ?" : canal === "mina" ? "Pardon, monsieur, je n'ai pas saisi. Pouvez-vous préciser ?" : "Je n'ai pas compris. Dis-le-moi autrement, on a le temps." }), 600);
+  const [, qui, i] = m, [l, fn] = CANAUX[qui].q[i];
+  if (qui !== canal) { const autre = FILLES.find((x) => x.k === qui); repondre({ t: `Ça, c'est pour ${autre.n}. Je te la passe.` }); setTimeout(() => { canal = qui; FIL[qui] = FIL[qui] || [{ de: qui, t: CANAUX[qui].salut }]; FIL[qui].push({ de: "moi", t }); canaux(); const r = fn(); scanner(r.scan, () => repondre(r)); }, 900); return; }
+  const r = fn(); scanner(r.scan, () => repondre(r)); }
+// aller dans n'importe quel secteur
+function allerA() { const A = $("#aller"); A.innerHTML = ""; A.append(el("option", { value: "" }, "Choisir un secteur…"));
+  const og = (lab, items, v) => { const g = el("optgroup", { label: lab }); items.forEach((x) => g.append(el("option", { value: v + ":" + x.id }, x.n))); A.append(g); };
+  og("Le Nexus", LIEUX, "n"); og("Les Stations", STN, "n"); og("Dans la Station de Brichel", ALL, "s");
+  A.onchange = () => { const [v, id] = A.value.split(":"); if (!id) return; vue = v === "n" ? "nexus" : "station"; cur = id; plan(); fiche(); ouvrir(); A.value = ""; }; }
+canaux(); allerA();
+$$("#role button").forEach((b) => (b.onclick = () => { role = b.dataset.r; $$("#role button").forEach((x) => x.classList.toggle("on", x === b)); $("#role-note").hidden = role !== "createur";
+  $(".top h1").innerHTML = role === "createur" ? "La carte de <em>ta Station</em>" : "La carte du <em>Nexus</em>"; $(".top .k").textContent = role === "createur" ? "Atelier · En direct" : "Tour de contrôle · En direct";
+  $(".top .lead").textContent = role === "createur" ? "Qui lit, qui commente, qui achète, et d'où ils arrivent : ta Station en temps réel. Touche un lieu pour agir." : "Comme une tour de contrôle suit les avions : toutes les Stations, le public qui circule, les ventes, l'Équipe et les alertes, en temps réel. Touche un point pour agir.";
+  $("#aller").hidden = role === "createur"; vue = role === "createur" ? "station" : "nexus"; cur = role === "createur" ? "accueil" : "tour"; plan(); fiche(); tele(); window.tic?.(660); }));
+function ouvrir() { if (innerWidth >= 900) return; if (canal) { canal = null; $("#comms").hidden = true; canaux(); } $("#fiche").classList.add("ouverte"); $("#voile").hidden = false; }
+function fermer() { $("#fiche").classList.remove("ouverte"); $("#voile").hidden = true; }
+document.body.append(el("div", { id: "voile", hidden: true, on: { click: fermer } }));
+cur = "tour"; plan(); fiche(); tele(); setInterval(() => { journal(true); vive(true); tele(); if (vue === "nexus") document.querySelectorAll(".map .bt2").forEach((b, i) => { const t = STN.filter((x) => x.lect)[i]; if (t) b.textContent = t.lect; }); }, 3500);
+let large = innerWidth < 700; addEventListener("resize", () => { if ((innerWidth < 700) !== large) { large = innerWidth < 700; plan(); } });
+</script>
+<script>aide("La carte, en trois gestes", ["Regarde : chaque point qui bouge, c'est quelqu'un qui circule dans le Nexus.", "Touche une Station ou un lieu pour voir ce qui s'y passe et agir.", "En bas, l'oreillette : touche un visage pour parler à l'Équipe."]);</script>

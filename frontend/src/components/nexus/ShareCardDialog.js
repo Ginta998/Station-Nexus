@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { IoClose, IoDownloadOutline, IoShareSocialOutline, IoCopyOutline, IoLogoWhatsapp, IoMailOutline, IoChatbubbleOutline, IoPaperPlaneOutline, IoLogoFacebook, IoLogoTwitter, IoLinkOutline } from "react-icons/io5";
 import { shareCardBlob, worldPalette, CARD_SIZES, CARD_LAYOUTS } from "@/lib/shareCard";
 import { shareLink } from "@/lib/api";
+import { urlIci } from "@/lib/station";
 
 /*
   Partager une œuvre, un chapitre ou un épisode : de belles cartes (six dessins, trois formats) aux couleurs du monde,
@@ -21,9 +22,9 @@ export default function ShareCardDialog({ item, unit, onClose, poster, catLabel,
   const [mode, setMode] = useState(future ? "date" : "now");
   const [quote, setQuote] = useState(() => { const first = (item.synopsis || "").split(/(?<=[.!?…])\s/)[0] || ""; return first.length > 20 ? first : item.tagline || first; });
   const [url, setUrl] = useState(null); const [blob, setBlob] = useState(null);
-  const pretty = item.id ? `${window.location.origin}/oeuvre/${item.id}` : window.location.origin; // le lien écrit sur l'image
+  const pretty = item.id ? `${urlIci()}/oeuvre/${item.id}` : urlIci(); // le lien écrit sur l'image
   const link = shareLink(item.id, unit ? unit.index - 1 : null); // le lien envoyé : avec l'aperçu (image, titre) dans les messageries
-  const unitName = unit ? `${unit.kind === "episode" ? "Épisode" : (item.unit_label || "Chapitre")} ${unit.index}` : "";
+  const unitName = unit ? `${unit.kind === "episode" ? "Épisode" : (item.unit_label ? item.unit_label.replace(/s$/, "") : "Chapitre")} ${unit.index}` : "";
   const kicker = unit ? `${unitName}${unit.title && unit.title.toLowerCase() !== unitName.toLowerCase() ? " · " + unit.title : ""}` : (catLabel || "Nouvelle œuvre");
   const when = mode === "date" && unit?.release_at ? `Sortie ${longDate(unit.release_at)}` : unit ? "Disponible maintenant sur la station" : "À découvrir sur la station";
   const days = mode === "date" && unit?.release_at ? Math.max(0, Math.ceil((new Date(unit.release_at) - new Date()) / 864e5)) : -1;
@@ -67,6 +68,7 @@ export default function ShareCardDialog({ item, unit, onClose, poster, catLabel,
     <div className="sc-wrap" onClick={onClose} data-testid="share-card">
       <div className="sc-box" onClick={(e) => e.stopPropagation()}>
         <div className="sc-h"><b>Partager {unit ? unitName.toLowerCase() : item.id ? "l'œuvre" : "la station"}</b><button onClick={onClose} aria-label="Fermer"><IoClose size={18} /></button></div>
+        <div className="sc-link" data-testid="share-link-top"><span title={link}>{String(link).replace(/^https?:\/\//, "")}</span><button type="button" onClick={() => copy(link, "Lien copié")} data-testid="share-copy-top"><IoLinkOutline size={16} /> Copier le lien</button></div>
         <div className="sc-cols">
           <div className="sc-left">
             <div className="sc-prev" style={{ aspectRatio: ratio }}>{url ? <img src={url} alt={`Carte ${layout} de ${item.title}`} /> : <span className="sc-wait">Dessin de la carte…</span>}</div>

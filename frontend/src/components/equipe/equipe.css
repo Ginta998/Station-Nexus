@@ -1,0 +1,205 @@
+/* Le cadre suit le thème (--accent) ; le portrait, le liseré du haut, le nom et le témoin gardent la couleur de chacune. */
+.eq-bulle,.eqh,.eq-chip,.eq-float{--eqt:var(--brand,var(--accent,var(--eq)))}
+/* La bulle de l'Équipe Nexus : compacte, aux couleurs du thème, l'accent de la personne qui parle */
+.eq-bulle{--eq:var(--brand);position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:min(380px,calc(100vw - 24px));max-height:min(52vh,460px);
+  background:var(--bg-primary,#121419);color:var(--text-primary,var(--lab-ink,#eee));border:1px solid color-mix(in srgb,var(--eqt) 40%,var(--border-c,rgba(127,127,127,.3)));
+  box-shadow:0 18px 44px rgba(0,0,0,.35);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);font-size:14px}
+.eq-bulle.inline{width:100%;max-height:none;box-shadow:none}
+.eq-bulle::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--eq);opacity:.85}
+.eq-head{display:flex;align-items:center;gap:10px;padding:10px 12px 8px;border-bottom:1px solid color-mix(in srgb,var(--eqt) 18%,transparent)}
+.eq-face{width:44px;height:44px;flex:none;object-fit:cover;object-position:50% 18%;image-rendering:pixelated;background:color-mix(in srgb,var(--eqt) 16%,var(--bg-secondary,var(--bg-primary,#1a1c22)));
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.eq-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.eq-id b{font-size:14.5px;font-weight:600}
+.eq-id small{font-size:9px;letter-spacing:.16em;color:var(--text-secondary,var(--lab-mute,#999));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-badge{color:var(--eq)}
+.eq-x{flex:none;width:28px;height:28px;display:grid;place-items:center;background:none;border:0;color:var(--text-secondary,#999);cursor:pointer}
+.eq-log{flex:1;min-height:0;overflow:auto;padding:12px 14px 6px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.eq-say{margin:0;line-height:1.55;font-size:14.5px;cursor:default;white-space:pre-line}
+.eq-me{align-self:flex-end;max-width:88%;margin:0;padding:6px 10px;line-height:1.45;font-size:13.5px;border:1px solid color-mix(in srgb,var(--eqt) 30%,transparent);background:color-mix(in srgb,var(--eqt) 8%,transparent)}
+.eq-me span,.eq-say span{display:block;font-size:8.5px;letter-spacing:.2em;color:var(--eqt);margin-bottom:2px}
+.eq-log .old{opacity:.5;font-size:13px}
+.eq-caret{display:inline-block;width:7px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--eqt);animation:eqcaret .8s steps(1) infinite}
+@keyframes eqcaret{50%{opacity:0}}
+.eq-choices{display:flex;flex-direction:column;gap:4px;padding:6px 10px 10px}
+.eq-choices button{display:flex;align-items:baseline;gap:8px;width:100%;padding:8px 10px;text-align:left;background:none;border:1px solid transparent;color:var(--text-primary,#eee);font-size:13.5px;line-height:1.35;cursor:pointer}
+.eq-choices button span{color:var(--eqt);flex:none}
+.eq-choices button:hover,.eq-choices button:focus-visible{border-color:color-mix(in srgb,var(--eqt) 45%,transparent);background:color-mix(in srgb,var(--eqt) 9%,transparent)}
+.eq-choices .more{justify-content:center;font-size:18px;letter-spacing:.2em;color:var(--eqt)}
+@media (prefers-reduced-motion:reduce){.eq-caret{animation:none}}
+/* la bulle posée en bas à droite (elle suit la page sans la couvrir), et sa pastille quand on l'a refermée */
+.eq-float{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:1300;animation:eqin .25s ease-out}
+@keyframes eqin{from{opacity:0;transform:translateY(10px)}}
+.eq-chip{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:1300;width:58px;height:58px;padding:0;border:2px solid var(--eqt);background:var(--bg-primary,#111);cursor:pointer;background:color-mix(in srgb,var(--eqt) 16%,var(--bg-secondary,var(--bg-primary,#1a1c22)));clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.eq-chip img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;image-rendering:pixelated}
+@media (max-width:760px){.eq-float,.eq-chip{bottom:calc(92px + env(safe-area-inset-bottom,0px))}.eq-float{left:12px;right:12px}.eq-float .eq-bulle{width:100%;max-height:44vh}}
+/* dans la Station : l'icône de la personne du lieu (à la place de Bunny), et sa bulle au-dessus */
+.eqh{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.eqh>*{pointer-events:auto}
+.eqh-btn{position:relative;width:62px;height:62px;padding:0;border:2px solid var(--eqt);background:color-mix(in srgb,var(--eqt) 16%,var(--bg-secondary,var(--bg-primary,#1a1c22)));cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);
+  clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);transition:transform .2s}
+.eqh-btn:hover{transform:translateY(-2px)}
+.eqh-btn img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;image-rendering:pixelated}
+.eqh-dot{display:none}
+@media (max-width:760px){.eqh{bottom:calc(84px + env(safe-area-inset-bottom,0px));right:12px}.eqh .eq-bulle{width:calc(100vw - 24px)}}
+.eq-act{font-style:italic;color:var(--eqt);opacity:.9}
+/* le visage : il respire, sursaute quand l'humeur change */
+.eq-face{display:block;overflow:hidden}
+/* le visage reste dans son cadre : seuls les yeux (clignements, regards) et la bouche bougent */
+.eq-visage{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%;image-rendering:pixelated}
+.eq-head .eq-face{width:58px;height:58px}
+/* le temps de lire : un petit trait qui se remplit avant la suite */
+.eq-wait{display:block;height:2px;width:0;margin-top:8px;background:var(--eqt);opacity:.55;animation:eqwait 2s linear forwards}
+@keyframes eqwait{to{width:100%}}
+/* Rei dans l'Atelier, et son petit visage dans les annonces / le dock */
+.eq-mini{width:22px;height:22px;object-fit:cover;object-position:50% 16%;image-rendering:pixelated;border-radius:3px;vertical-align:middle;margin-right:7px;border:1px solid rgba(255,255,255,.25)}
+.eq-mini.sm{width:18px;height:18px;margin:0}
+.eqh-btn .eq-visage{width:100%;height:100%;object-fit:cover;object-position:50% 16%;image-rendering:pixelated}
+.eq-mini.rei-live{display:inline-block;overflow:hidden;width:30px;height:30px}
+
+/* lisibilité : la réplique en cours est toujours visible ; les choix défilent s'il y en a beaucoup */
+.eq-log{min-height:4.8em}
+.eq-choices{flex:none;max-height:42%;overflow:auto}
+@media (max-width:760px){.eq-bulle{max-height:62vh}.eq-log .old{display:none}.eq-log .old:last-of-type{display:block}}
+
+/* Le fond des portraits : une petite scène aux couleurs du thème (lumière de l'accent, ombre du fond, fines lignes d'écran).
+   Elle change avec chaque thème, comme le décor de Bunny autrefois. Aucune image : que des dégradés. */
+.eq-face,.eqh-btn,.eq-chip{--eq-a:var(--brand,var(--eqt));--eq-a2:var(--brand-2,var(--eq-a));--eq-g:var(--bg-primary,#101218);
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),
+    radial-gradient(70% 55% at 50% 30%,color-mix(in srgb,var(--eq-a) 70%,#fff 10%) 0%,transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--eq-a) 45%,var(--eq-g)) 0%,color-mix(in srgb,var(--eq-a2) 35%,var(--eq-g)) 62%,color-mix(in srgb,var(--eq-a2) 12%,var(--eq-g)) 100%) !important}
+
+/* La bulle épouse le thème : son fond est teinté de la couleur du thème, l'en-tête s'éclaire de son accent,
+   les polices et les arrondis sont ceux du thème, les choix ont un vrai cadre. */
+.eq-bulle{background:linear-gradient(180deg,color-mix(in srgb,var(--eqt) 12%,var(--bg-secondary,var(--bg-primary,#121419))) 0%,color-mix(in srgb,var(--eqt) 5%,var(--bg-primary,#121419)) 100%);
+  border:1px solid color-mix(in srgb,var(--eqt) 55%,transparent);font-family:var(--font-body,inherit);
+  box-shadow:0 18px 44px rgba(0,0,0,.35),0 0 0 1px color-mix(in srgb,var(--eqt) 12%,transparent),0 0 28px color-mix(in srgb,var(--eqt) 18%,transparent)}
+.eq-bulle::before{height:3px;background:linear-gradient(90deg,var(--eq) 0 22%,var(--eqt) 22% 100%)}
+.eq-head{background:linear-gradient(90deg,color-mix(in srgb,var(--eqt) 22%,transparent),transparent 85%);border-bottom-color:color-mix(in srgb,var(--eqt) 30%,transparent)}
+.eq-id b{font-family:var(--font-display,inherit);color:var(--text-primary,#eee)}
+.eq-id small{color:color-mix(in srgb,var(--eqt) 55%,var(--text-secondary,#999))}
+.eq-say{color:var(--text-primary,#eee)}
+.eq-choices{border-top:1px solid color-mix(in srgb,var(--eqt) 16%,transparent)}
+.eq-choices button{border:1px solid color-mix(in srgb,var(--eqt) 18%,transparent);background:color-mix(in srgb,var(--eqt) 5%,transparent);border-radius:min(var(--radius-base,0px),6px);font-family:var(--font-body,inherit)}
+.eq-choices button:hover,.eq-choices button:focus-visible{border-color:var(--eqt);background:color-mix(in srgb,var(--eqt) 16%,transparent)}
+.eq-x{color:var(--eqt)}
+/* Paramètres › Équipe */
+.eqr-intro{font-size:14px;color:var(--text-secondary);margin:0 0 14px;max-width:62ch}
+.eqr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:16px}
+.eqr-card{--eqt:var(--brand,var(--eq));display:flex;gap:12px;align-items:center;padding:10px;border:1px solid color-mix(in srgb,var(--eqt) 30%,var(--border-c,transparent));background:color-mix(in srgb,var(--eqt) 6%,var(--bg-secondary,transparent));border-radius:var(--radius-base,0)}
+.eqr-card .eqr-face{width:56px;height:56px;flex:none}
+.eqr-card b{display:block;font-size:14px;color:var(--text-primary)}
+.eqr-card small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--eq)}
+.eqr-card p{margin:3px 0 0;font-size:12.5px;color:var(--text-secondary)}
+.eqr-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--border-c);background:var(--bg-secondary);border-radius:var(--radius-base,0);margin-bottom:8px;cursor:pointer;color:var(--text-primary);font-size:14px}
+.eqr-row small{display:block;font-size:12px;color:var(--text-secondary)}
+.eqr-row input{width:18px;height:18px;accent-color:var(--brand)}
+/* Paramètres › Sécurité : les cartes pour tout le monde */
+.secv{margin-top:18px}
+.secv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:10px}
+.secv-card{padding:14px;border:1px solid color-mix(in srgb,var(--brand) 26%,var(--border-c,transparent));background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 9%,var(--bg-secondary,transparent)),var(--bg-secondary,transparent));border-radius:var(--radius-base,0)}
+.secv-card b{display:block;margin:8px 0 4px;font-size:15px;color:var(--text-primary);font-family:var(--font-display,inherit)}
+.secv-card p{margin:0;font-size:13px;line-height:1.5;color:var(--text-secondary)}
+.secv-ic{display:inline-grid;place-items:center;width:34px;height:34px;color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,transparent);border-radius:min(var(--radius-base,0px),8px)}
+/* la double clé */
+.dc-ov{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
+.dc{width:min(400px,100%);padding:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 12%,var(--bg-secondary,#15171d)),var(--bg-primary,#101218));border:1px solid color-mix(in srgb,var(--brand) 50%,transparent);border-radius:var(--radius-base,0);color:var(--text-primary,#eee)}
+.dc-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}.dc-h img{width:52px;height:52px;object-fit:cover;object-position:50% 18%;image-rendering:pixelated;background:color-mix(in srgb,var(--brand) 25%,var(--bg-primary,#000))}
+.dc-h b{display:block;font-size:16px}.dc-h small{font-size:10px;letter-spacing:.16em;color:#c0392b}
+.dc p{font-size:14px;line-height:1.5;color:var(--text-secondary,#aaa);margin:0 0 12px}
+.dc input{width:100%;box-sizing:border-box;padding:12px;font-size:22px;letter-spacing:.3em;text-align:center;background:var(--bg-primary,#000);color:var(--text-primary,#fff);border:1px solid var(--border-c,#444);border-radius:var(--radius-base,0)}
+.dc .dc-err{color:#ff8fa3;margin:8px 0 0}
+.dc-a{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.dc-a button{padding:9px 16px;border:1px solid var(--border-c,#444);background:none;color:inherit;border-radius:var(--radius-base,0);cursor:pointer}
+.dc-a .on{background:var(--brand);border-color:var(--brand);color:var(--bg-primary,#000);font-weight:600}.dc-a .on:disabled{opacity:.5}
+/* une autre de l'Équipe entre dans la bulle : son visage glisse, son nom s'affiche au-dessus de ses anciennes répliques */
+.eq-bulle .eq-face{animation:eqfacein .3s ease-out}
+@keyframes eqfacein{from{opacity:0;transform:translateX(-8px)}}
+.eq-who{display:block;font-size:8.5px;letter-spacing:.2em;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){.eq-bulle .eq-face{animation:none}}
+
+/* prendre son temps : la pause (toucher la réplique), revenir en arrière, passer */
+.eq-wait.paused{animation-play-state:paused;opacity:.25}
+.eq-ctl{display:flex;align-items:center;gap:4px;padding:0 12px 8px;flex:none}
+.eq-ctl button{width:30px;height:26px;display:grid;place-items:center;background:none;border:1px solid color-mix(in srgb,var(--eqt) 28%,transparent);color:var(--eqt);cursor:pointer;padding:0}
+.eq-ctl button:disabled{opacity:.3;cursor:default}
+.eq-ctl button:hover:not(:disabled){background:color-mix(in srgb,var(--eqt) 12%,transparent)}
+.eq-ctl span{font-size:8.5px;letter-spacing:.2em;color:var(--text-secondary,#999);margin-left:6px}
+@media (max-width:760px){.eqa.docked .eqh-btn{display:none}}
+
+/* le « ! » d'une quête : celle qui a besoin de toi */
+.eqh-btn,[data-testid=mobile-bunny]{position:relative}
+.eq-quest{position:absolute;top:-6px;right:-6px;z-index:2;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#ffcf3f;color:#2a1c00;font:800 14px/1 system-ui,sans-serif;box-shadow:0 0 0 2px var(--bg-primary,#000),0 0 12px rgba(255,207,63,.7);animation:eqq 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes eqq{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.eq-quest{animation:none}}
+/* la carte d'une quête proposée (titre, résumé, récompense), façon FF14 */
+.eq-qcard{margin:4px 10px 6px;padding:10px 12px;border:1px solid color-mix(in srgb,#f5c76a 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,#f5c76a 14%,transparent),transparent);border-radius:8px;animation:eqQc .45s cubic-bezier(.2,.8,.2,1)}
+.eq-qcard small{display:block;font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.16em;color:#c99428}
+.eq-qcard b{display:block;font-size:15px;margin:2px 0 4px}
+.eq-qcard p{margin:0;font-size:13px;line-height:1.45;opacity:.85}
+.eq-qrec{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed color-mix(in srgb,#f5c76a 50%,transparent);font-size:12.5px}
+.eq-qrec span{font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.14em;color:#c99428}.eq-qrec em{font-style:normal;opacity:.7}.eq-qrec strong{font-weight:600}
+@keyframes eqQc{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.eq-qcard{animation:none}}
+/* une autre de l'Équipe, à son poste ailleurs dans le vaisseau : elle parle dans l'oreillette */
+.eq-radio{color:var(--eq);letter-spacing:.08em}
+.eq-bulle.guest .eq-face{position:relative}
+.eq-bulle.guest.radio .eq-face img{filter:saturate(.85) contrast(1.05)}
+.eq-bulle.guest.radio .eq-face::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);pointer-events:none;mix-blend-mode:multiply}
+.eq-face img[src*="r-default"]{image-rendering:pixelated;background:#0d0f12;object-fit:contain}
+/* le Cercle Monochrome : des visages 1-bit, vides, qui respirent et qui regardent */
+.eq-bulle.ennemi{--eq:#d6d6d6}
+.eq-inconnu{color:#9a9a9a;letter-spacing:.12em}
+.eq-bulle.ennemi .eq-face{position:relative;background:#050505;overflow:hidden}
+.eq-bulle.ennemi .eq-face img{image-rendering:pixelated;object-fit:contain;filter:grayscale(1) contrast(1.2);animation:eqRespire 4.2s ease-in-out infinite,eqRegard 7s steps(1,end) infinite;transform-origin:50% 70%}
+.eq-bulle.ennemi .eq-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);animation:eqGrain .9s steps(2,end) infinite}
+@keyframes eqRespire{0%,100%{transform:scale(1)}50%{transform:scale(1.035) translateY(-1px)}}
+/* le regard : il ne bouge presque jamais, puis il glisse d'un pixel et revient, et une fois sur sept il « cligne » (l'image s'éteint une fraction de seconde) */
+@keyframes eqRegard{0%,61%,64%,86%,88%,100%{translate:0 0;opacity:1}62%{translate:-2px 0}63%{translate:-2px 0}87%{opacity:.08}}
+@keyframes eqGrain{0%{opacity:.6}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.eq-bulle.ennemi .eq-face img,.eq-bulle.ennemi .eq-face::after{animation:none}}
+/* Quand un Effaceur parle, la bulle ne suit plus les règles de la Station : elle perd le thème (noir, gris, une police à lui),
+   penche, laisse le visage déborder du cadre, et le nom sort de la bulle. Le froid suinte autour. */
+.eq-bulle.ennemi{--eqt:#d6d6d6;background:#070707!important;color:#e6e6e6;border-color:rgba(255,255,255,.18)!important;font-family:"JetBrains Mono",ui-monospace,monospace;rotate:-.8deg;overflow:visible;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 90px 30px rgba(0,0,0,.6)!important;animation:eqEffSouffle 7s ease-in-out infinite}
+.eq-bulle.ennemi::before{background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 11px)!important;opacity:.5}
+.eq-bulle.ennemi .eq-head{overflow:visible}
+.eq-bulle.ennemi .eq-face{width:64px;height:64px;margin:-22px 0 0 -18px;outline:1px solid rgba(255,255,255,.14);outline-offset:5px}
+.eq-bulle.ennemi .eq-id b{font-size:18px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;margin-right:-60px;mix-blend-mode:difference;color:#fff}
+.eq-bulle.ennemi .eq-say{color:#dcdcdc;letter-spacing:.01em}
+.eq-bulle.ennemi .eq-choices button,.eq-bulle.ennemi .eq-ctl button{background:#0e0e0e!important;color:#cfcfcf!important;border-color:rgba(255,255,255,.2)!important}
+@keyframes eqEffSouffle{0%,100%{scale:1}45%{scale:1.012}}
+@media (prefers-reduced-motion:reduce){.eq-bulle.ennemi{animation:none}}
+/* un Effaceur a pris la bulle : son visage remplace celui de l'Équipe sur le bouton, un moment, comme s'il l'avait chassée */
+.eq-prise{filter:grayscale(1) contrast(1.25);image-rendering:pixelated;animation:eqRespire 4.2s ease-in-out infinite,eqRegard 7s steps(1,end) infinite}
+/* un Effaceur a pris la bulle : son visage remplace celui de l'Équipe sur le bouton, un moment, comme s'il l'avait chassée */
+.eq-prise{filter:grayscale(1) contrast(1.25);image-rendering:pixelated;animation:eqRespire 4.2s ease-in-out infinite,eqRegard 7s steps(1,end) infinite}
+.eq-qtemp{margin:4px 0 0!important;font:500 11px/1.4 "JetBrains Mono",monospace!important;color:#e2a23a!important;letter-spacing:.04em}
+.eq-quest{background:var(--qt,#ffcf3f);box-shadow:0 0 0 2px var(--bg-primary,#000),0 0 12px var(--qt,rgba(255,207,63,.7))}
+.eq-qcard{border-left:3px solid var(--qt,transparent)}
+.eq-lien{color:var(--eq-acc,var(--brand));letter-spacing:.06em;white-space:nowrap}
+/* l'humeur du moment (lib/affinite.js) : distante, méfiante, complice */
+.eq-hum{font-style:normal}.eq-hum.froid,.eq-hum.mefiance{color:#e2574c}.eq-hum.complice{color:#3ddc84}
+
+/* 1.20 — sur téléphone, la bulle reste discrète : environ 45 % de l'écran, en-tête court, réponses serrées */
+@media (max-width:760px){
+  .eq-bulle:not(.inline){max-height:46vh}
+  .eq-bulle:not(.inline) .eq-head{padding:6px 10px 5px;gap:8px}
+  .eq-bulle:not(.inline) .eq-head .eq-face{width:40px;height:40px}
+  .eq-bulle:not(.inline) .eq-log{padding:8px 11px 4px}
+  .eq-bulle:not(.inline) .eq-say{font-size:13.5px;line-height:1.45}
+  .eq-bulle:not(.inline) .eq-choices{padding:4px 8px 8px;gap:3px;max-height:none}
+  .eq-bulle:not(.inline) .eq-choices button{padding:6px 9px;font-size:12.5px;line-height:1.3}
+}
+/* une carte de quête dans la bulle, sur téléphone : la bulle défile d'un bloc, pour toujours atteindre « Plus tard » */
+@media (max-width:760px){
+  .eq-bulle:not(.inline):has(.eq-qcard){max-height:66vh;overflow-y:auto;overscroll-behavior:contain}
+  .eq-bulle:not(.inline):has(.eq-qcard) .eq-log{flex:none;min-height:0;overflow:visible}
+  .eq-bulle:not(.inline):has(.eq-qcard) .eq-choices{flex:none;overflow:visible}
+  .eq-bulle:not(.inline) .eq-qcard{margin:6px 10px;padding:10px 12px}
+  .eq-bulle:not(.inline) .eq-qcard p{font-size:13px;line-height:1.4}
+  .eq-bulle:not(.inline) .eq-qcard b{font-size:16px}
+}
+.eq-quest-out{position:absolute;top:-13px;left:-13px;right:auto;z-index:3;pointer-events:none}
+/* dans le monde d'une œuvre, sur téléphone : le guide se fait petit et discret, pour ne pas couvrir les textes du bas */
+@media (max-width:760px){body:has(.nw) .eqh{bottom:calc(8px + env(safe-area-inset-bottom,0px));right:max(8px,env(safe-area-inset-right,0px))}body:has(.nw) .eqh-btn{width:44px;height:44px;opacity:.85}body:has(.nw) .eqh-btn:hover,body:has(.nw) .eqh-btn.on{opacity:1}}

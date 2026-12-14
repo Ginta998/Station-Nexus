@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { versAtelier } from "@/lib/versAtelier";
+import { sansBrouillon } from "@/lib/versAtelier";
 import { useQuery } from "@tanstack/react-query";
-import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoArrowForward, IoColorPaletteOutline } from "react-icons/io5";
+import { IoPlay, IoSearch, IoCreateOutline, IoTrashOutline, IoStar, IoStarOutline, IoArrowForward } from "react-icons/io5";
 import { toast } from "sonner";
 import { listCreations, listCategories, deleteCreation, getMembershipPlan, getSettings, updateSettings, posterUrl, bgUrl, listAnnouncements, listJournal, listJournalCategories, mediaUrl } from "@/lib/api";
 import { fmtDate as fmtJournalDate } from "@/components/journal/JournalParts";
@@ -12,7 +14,9 @@ import { useAuth } from "@/context/AuthContext";
 import { useEntitlements } from "@/lib/useEntitlements";
 import TopBar from "@/components/TopBar";
 // l'éditeur d'œuvre (admin) ne se charge qu'à l'ouverture
-const EditorDialog = lazy(() => import("@/components/EditorDialog"));
+const OeuvreFiche = lazy(() => import("@/components/OeuvreFiche"));
+import { versManuscrit } from "@/lib/versAtelier";
+import { repriseFiche } from "@/lib/repriseFiche";
 import StationSearch from "@/components/StationSearch";
 import JournalOverlay from "@/components/journal/JournalOverlay";
 import ProfileDialog from "@/components/ProfileDialog";
@@ -23,7 +27,6 @@ import { ContextMenuHost, pressMenu } from "@/components/atelier/ContextMenu";
 import { useExperience } from "@/lib/experience";
 import { useBlocs, blocOf } from "@/lib/blocs";
 import HomeBloc, { UneAffiche, setBlocAdmin } from "@/components/nexus/HomeBlocs";
-import LumierePastille from "@/components/nexus/LumierePastille";
 import { SupportersStrip } from "@/components/SupportersWall";
 import SectionRail from "@/components/nexus/SectionRail";
 import UniversWindow from "@/components/nexus/UniversWindow";
@@ -117,7 +120,7 @@ export default function Home() {
   const { user, openAuth } = useAuth();
   const { membershipActive } = useEntitlements();
 
-  const { data: all = [], refetch, isLoading } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations() });
+  const { data: all = [], refetch, isLoading } = useQuery({ queryKey: ["creations"], queryFn: () => listCreations(), select: sansBrouillon });
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: listCategories });
   const { data: memberPlan } = useQuery({ queryKey: ["membership-plan"], queryFn: getMembershipPlan });
   const { data: settings, refetch: refetchSettings } = useQuery({ queryKey: ["site-settings"], queryFn: getSettings });
@@ -139,8 +142,8 @@ export default function Home() {
   const [arcCat, setArcCat] = useState("__all__");
   const [arcSel, setArcSel] = useState(0);
   const [openJ, setOpenJ] = useState(null);
-  const [themeOpen, setThemeOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
+  useEffect(() => { const h = () => setStudioOpen(true); window.addEventListener("nx-studio", h); return () => window.removeEventListener("nx-studio", h); }, []);
   const [univOpen, setUnivOpen] = useState(""); // fenêtre d'un univers
   useEffect(() => { const h = (e) => { sfx("select"); setUnivOpen(e.detail?.name || ""); }; window.addEventListener("nx-univers", h); return () => window.removeEventListener("nx-univers", h); }, []); // eslint-disable-line -- Nexus OS (admin) ouvert par-dessus l'accueil
   const experience = useExperience();
@@ -176,7 +179,6 @@ export default function Home() {
   }, [habKey, all.length]);
 
   const requireProfile = () => { if (!user) { toast.info("Crée un compte pour sauvegarder ton profil partout."); openAuth(); } else setProfileOpen(true); };
-  useEffect(() => { document.body.classList.toggle("sx-picking", themeOpen); return () => document.body.classList.remove("sx-picking"); }, [themeOpen]);
   // Le thème en cours d'édition (pas encore enregistré) n'est pas dans la liste : on prend son brouillon
   const themeDraft = useThemeState().draft;
   const themeMeta = useMemo(() => THEMES.find((t) => t.key === theme) || (themeDraft?.key === theme ? themeDraft : null) || THEMES[0], [theme, THEMES, themeDraft]);
@@ -208,6 +210,7 @@ export default function Home() {
     return [...cats]
       .sort((a, b) => (a.order || 0) - (b.order || 0))
       .map((c) => ({ ...c, items: filtered.filter((x) => x.category === c.key) }))
+      .concat(cats.length || filtered.length ? [{ key: "__autres__", label: cats.length ? "Autres créations" : "Créations", order: 999, items: filtered.filter((x) => !cats.some((c) => c.key === x.category)) }] : []) // une création dont le rayon n'existe pas (ou plus) reste visible
       .filter((r) => r.items.length);
   }, [cats, filtered]);
 
@@ -262,9 +265,13 @@ export default function Home() {
   // actions
   const pushRecent = (id) => { try { const r = JSON.parse(localStorage.getItem("sx_recent") || "[]"); const nx = [id, ...r.filter((x) => x !== id)].slice(0, 8); localStorage.setItem("sx_recent", JSON.stringify(nx)); } catch (_) {} };
   const open = (id) => { pushRecent(id); if (all.some((c) => c.id === id)) { window.dispatchEvent(new CustomEvent("nx-start", { detail: { id } })); return; } sfx("select"); nav(`/oeuvre/${id}`); };
-  const openCreate = () => { setEditing(null); setEditorOpen(true); };
+  // l'Atelier crée, la Station publie : créer ou modifier ouvre l'Atelier
+  const openCreate = () => versAtelier(nav, { nouvelle: true });
   const [editSec, setEditSec] = useState("");
-  const openEditItem = (it, sec = "") => { setEditing(it); setEditSec(sec); setEditorOpen(true); };
+  const openEditItem = (it, sec = "") => { setEditing(it); setEditSec(sec); setEditorOpen(true); }; // modifier : le même éditeur, sur place, tout de suite
+  // un rechargement : la page de l'œuvre se rouvre où tu étais
+  const repris = useRef(false); const locR = useLocation();
+  useEffect(() => { if (repris.current || !isAdmin || !all?.length) return; repris.current = true; const cid = repriseFiche(locR.pathname); const it = cid && all.find((x) => x.id === cid); if (it) openEditItem(it); }, [isAdmin, all]); // eslint-disable-line react-hooks/exhaustive-deps
   // les objets des blocs (accès rapide, univers…) ont aussi Modifier et Mettre à la une au clic droit, pour l'admin
   useEffect(() => { setBlocAdmin(isAdmin ? { edit: (it, sec) => openEditItem(it, sec), feature: (it) => setFeaturedItemR.current?.(it), featured: (id) => featuredIdsR.current.includes(id) } : null); return () => setBlocAdmin(null); }, [isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   const doDeleteItem = async (it) => {
@@ -335,27 +342,6 @@ export default function Home() {
             <span>Rechercher une œuvre, un chapitre, le journal…</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <div className="sx-tools">
-            <LumierePastille theme={theme} />
-            <button className="sbtn sx-tool" data-testid="home-theme-toggle" onClick={() => { sfx("nav"); setThemeOpen((v) => !v); }} aria-expanded={themeOpen}>
-              <IoColorPaletteOutline size={20} /><span><b>Thèmes</b><small>{THEMES.length} au choix</small></span>
-            </button>
-          </div>
-          {themeOpen && (
-            <>
-              <div style={{ position: "fixed", inset: 0, zIndex: 89 }} onClick={() => setThemeOpen(false)} />
-              <div className="sx-themepick">
-                {THEMES.map((t) => (
-                  <button type="button" key={t.key} data-testid={`home-theme-pick-${t.key}`} className={"sx-tpk" + (t.key === theme ? " on" : "")} onClick={() => { sfx("select"); setTheme(t.key); setThemeOpen(false); }}>
-                    <span className="sw" style={{ background: `linear-gradient(135deg, ${t.swatch[0]}, ${t.swatch[1]} 55%, ${t.swatch[2]})` }} />
-                    <span className="nm">{t.name}</span>
-                    <span className="kj">{t.kanji}</span>
-                  </button>
-                ))}
-                {isAdmin && <button type="button" className="sx-tpk sx-tpk-os" onClick={() => { sfx("select"); setThemeOpen(false); setStudioOpen(true); }} data-testid="home-open-nexus-os"><span className="nm">Nexus OS</span><span className="kj">→</span></button>}
-              </div>
-            </>
-          )}
         </div>
 
         {/* VIEW TOGGLE */}
@@ -648,7 +634,7 @@ export default function Home() {
       </div>
 
       {noNexus && <ContextMenuHost />}
-      {editorOpen && <Suspense fallback={null}><EditorDialog open={editorOpen} onClose={() => setEditorOpen(false)} initial={editing} categories={cats} onSaved={refetch} section={editSec || undefined} /></Suspense>}
+      {editorOpen && editing && <Suspense fallback={null}><OeuvreFiche key={editing.id} initial={editing} categories={cats} sec={editSec || undefined} onClose={() => setEditorOpen(false)} onSaved={refetch} nav={nav} onManuscrit={(id) => { setEditorOpen(false); versManuscrit(nav, id); }} /></Suspense>}
       <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       {univOpen && createPortal(<UniversWindow name={univOpen} all={all} cats={cats} onClose={() => setUnivOpen("")} />, document.body)}
       {studioOpen && createPortal(<Suspense fallback={null}><ThemeStudio onClose={() => setStudioOpen(false)} /></Suspense>, document.body)}

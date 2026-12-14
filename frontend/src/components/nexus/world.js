@@ -7,9 +7,10 @@ export const WORLD_STYLES = {
   cinema: "Salle de cinéma", vhs: "Magnétoscope", arcade: "Borne d'arcade", yorha: "Archives", eve: "Orbite", hero: "Arène",
   cathedrale: "Cathédrale", couronne: "Couronne", trait: "Trait", sengoku: "Sengoku", survivance: "Survivance", cristal: "Cristal",
   dock: "Shibuya", panorama: "Hangar", sommaire: "Gazette",
+  eclats: "Éclats", veillee: "Veillée", odyssee: "Signal", grimoire: "Averse", cadran: "Astrolabe", escadre: "Escadre", manifeste: "Manifeste", reliques: "Reliques", cozy: "Cozy", dossier: "Confidentiel", selection: "Néon", lacere: "Lacéré", brume: "Brume", manoir: "Manoir", fresque: "Fresque", base: "Base", sillon: "Vinyle",
 };
 // Masqués : gardés (une œuvre qui les utilise les garde), mais rangés à part dans l'atelier
-export const WORLD_MASKED = [];
+export const WORLD_MASKED = ["cinema", "vhs", "yorha", "eve", "hero", "cathedrale", "couronne", "trait", "sengoku", "survivance", "cristal", "dock", "panorama", "sommaire", "base"];
 // Anciennes ambiances (avant la 0.17) : on les ramène vers les nouvelles
 const LEGACY = { manga: "hero", vinyle: "eve", roman: "yorha" };
 export function worldStyleOf(item, catLabel = "") {
@@ -19,11 +20,12 @@ export function worldStyleOf(item, catLabel = "") {
   if (typeof w === "string" && w.startsWith("w-")) { const d = themeDef(w); if (d?.base && WORLD_STYLES[d.base]) return d.base; }
   if (item.launch_type === "game") return "arcade";
   const f = fmtOfCreation(item, catLabel);
-  if (f === "vinyle" || /musique|music|album|ost/i.test(`${item.category} ${catLabel}`)) return "eve";
-  if (item.launch_type === "film") return "cinema";
-  if (item.launch_type === "episodes") return "vhs";
-  if (/manga|bd|comic|webtoon|manhwa/i.test(`${item.category} ${catLabel}`)) return "hero";
-  return "yorha";
+  // l'automatique prend les mondes de la refonte : la musique sur sa platine, le film en lames, la série en signal, le manga en affiche, le livre en reliques
+  if (f === "vinyle" || /musique|music|album|ost/i.test(`${item.category} ${catLabel}`)) return "sillon";
+  if (item.launch_type === "film") return "eclats";
+  if (item.launch_type === "episodes") return "odyssee";
+  if (/manga|bd|comic|webtoon|manhwa/i.test(`${item.category} ${catLabel}`)) return "manifeste";
+  return "reliques";
 }
 
 // La couleur de l'œuvre, tirée de son affiche (la teinte la plus vive). Sans affiche lisible : la couleur du thème.

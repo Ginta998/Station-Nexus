@@ -1,0 +1,46 @@
+/* ============ la session Immersion : un autre espace, rien que la feuille et le texte ============ */
+.imx{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:5000;background:#060505;color:#f1ebe0;display:grid;place-items:center;font-family:"Lexend",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.imx .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.imx-card{position:relative;z-index:3;width:min(560px,calc(100vw - 32px));padding:30px 30px 26px;background:#141210;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));animation:imxIn .35s ease-out both}
+.imx-k{margin:0 0 10px;color:#e2453a;font-size:11px;letter-spacing:.28em}
+.imx-card h2{margin:0 0 14px;font:400 clamp(24px,4.4vw,34px)/1.1 "Anton","Oswald",sans-serif;letter-spacing:.01em;text-wrap:balance}
+.imx-card p{margin:0 0 10px;color:rgba(241,235,224,.78);font-size:15px;line-height:1.55}
+.imx-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.imx-acts button{min-height:44px;padding:0 20px;border:0;background:#24201c;color:#f1ebe0;font:600 13px/44px "Space Grotesk","Lexend",sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.imx-acts .imx-go{background:#e2453a;color:#0a0a0a}
+.imx-acts button:focus-visible{outline:2px solid #f1ebe0;outline-offset:2px}
+.imx-sure{position:fixed;left:50%;top:50%;translate:-50% -50%}
+.imx-sure{z-index:6}
+.imx.is-bilan .imx-space,.imx.is-quit .imx-space{filter:brightness(.35);transition:filter .25s}
+.imx-space{position:absolute;inset:0}
+.imx-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;display:flex;justify-content:center;padding:max(6vh,28px) max(16px,env(safe-area-inset-right,0px)) 40vh max(16px,env(safe-area-inset-left,0px))}
+.imx-sheet{position:relative;width:min(760px,100%);min-height:120vh;margin:0;padding:clamp(28px,7vw,88px) clamp(22px,7vw,96px) 30vh;background:#f4efe4;color:#1a1612;font:400 19px/1.75 "Spectral",Georgia,serif;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.imx-sheet.ln-ligne{background-image:repeating-linear-gradient(transparent 0,transparent calc(var(--lh) - 1px),rgba(40,60,120,.14) calc(var(--lh) - 1px),rgba(40,60,120,.14) var(--lh))!important;background-position:0 calc(clamp(28px,7vw,88px) - 6px)!important}
+.imx-sheet.ln-quadrille{background-image:linear-gradient(rgba(40,60,120,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(40,60,120,.1) 1px,transparent 1px)!important;background-size:var(--lh) var(--lh)!important}
+.imx-sheet.ln-points{background-image:radial-gradient(rgba(40,60,120,.22) 1px,transparent 1.4px)!important;background-size:var(--lh) var(--lh)!important}
+.imx-prev{margin:0 0 .6em;opacity:.38;user-select:none}
+.imx-ed{min-height:60vh;outline:none;white-space:pre-wrap;word-wrap:break-word;caret-color:#e2453a}
+.imx-ed *{font:inherit!important;color:inherit!important;background:none!important;margin:0}
+.imx-ed:empty::before{content:"Écris.";opacity:.3}
+.imx-quit{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:4;min-height:40px;padding:0 14px;border:0;background:rgba(10,10,10,.6);color:rgba(241,235,224,.6);font:600 11px/40px "Space Grotesk","Lexend",sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:color .2s,background .2s}
+.imx-quit:hover,.imx-quit:focus-visible{color:#f1ebe0;background:#0a0a0a}
+.imx-quit{opacity:.55}.imx.is-in .imx-quit:hover{opacity:1}
+/* l'ouverture : le noir, une ligne de lumière qui s'étire, puis l'espace s'ouvre sur la feuille */
+.imx-open{position:absolute;inset:0;z-index:5;pointer-events:none;background:#060505;opacity:0}
+.imx.is-enter .imx-open{opacity:1;animation:imxOpen 1.25s cubic-bezier(.65,0,.2,1) forwards}
+.imx.is-enter .imx-open::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,#e2453a 25%,#f1ebe0 50%,#e2453a 75%,transparent);box-shadow:0 0 24px rgba(226,69,58,.7);scale:0 1;animation:imxLine 1.25s cubic-bezier(.65,0,.2,1) forwards}
+.imx.is-enter .imx-sheet{animation:imxSheet 1.25s cubic-bezier(.2,.7,.2,1) both}
+.imx.is-out{animation:imxOut .52s ease-in forwards}
+@keyframes imxOpen{0%,42%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(50% 0 50% 0)}}
+@keyframes imxLine{0%{scale:0 1;opacity:1}40%{scale:1 1;opacity:1}100%{scale:1 1;opacity:0}}
+@keyframes imxSheet{0%,40%{opacity:0;translate:0 24px}100%{opacity:1;translate:0 0}}
+@keyframes imxIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes imxOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.imx.is-enter .imx-open,.imx.is-enter .imx-open::before,.imx.is-enter .imx-sheet,.imx-card,.imx.is-out{animation-duration:.01s!important}}
+
+/* le bilan de la session : deux chiffres, sans cadre */
+.imx-chiffres{display:flex;flex-wrap:wrap;gap:12px 40px;margin:6px 0 16px}
+.imx-chiffres span{display:grid;gap:2px}
+.imx-chiffres b{font:400 clamp(36px,8vw,56px)/1 "Anton","Oswald",sans-serif;color:#f1ebe0;letter-spacing:.01em}
+.imx-chiffres small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(241,235,224,.6)}
+.imx.is-bilan .imx-quit{display:none}
