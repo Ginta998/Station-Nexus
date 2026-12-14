@@ -362,16 +362,16 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const [wsTab, setWsTab] = useState(() => conceptOf(LEGACY[form.world_style] || form.world_style) || "classique");
   const [wsReplay, setWsReplay] = useState(0);
   useEffect(() => { if (open) setWsTab(conceptOf(LEGACY[form.world_style] || form.world_style) || "classique"); }, [open, initial?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!open) return null;
-  const isEdit = Boolean(initial && initial.id);
-  const upd = (fn) => { setDirty(true); setForm(fn); };
-  const set = (k, v) => upd((f) => ({ ...f, [k]: v }));
   // dans la page de l'œuvre, l'éditeur sort comme il est entré (0,2 s)
   const [sortant, setSortant] = useState(false);
   const close = () => { onPeek?.(null); if (dock) { setSortant(true); setTimeout(onClose, 200); } else onClose(); };
   const tryClose = () => (dirty ? setAskLeave(true) : close());
   // le geste retour du téléphone : il ferme l'éditeur, sauf s'il reste des changements (on pose la question)
   useCouche(!!open && dock, () => { if (dirtyR.current) { setAskLeave(true); return false; } close(); return true; });
+  if (!open) return null;
+  const isEdit = Boolean(initial && initial.id);
+  const upd = (fn) => { setDirty(true); setForm(fn); };
+  const set = (k, v) => upd((f) => ({ ...f, [k]: v }));
 
   // listes (chapitres, épisodes) : ajouter, modifier, retirer, déplacer
   const addEp = () => set("episodes", [...(form.episodes || []), { title: "", description: "", url: "", image: "" }]);
