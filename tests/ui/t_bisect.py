@@ -1,9 +1,10 @@
+import os
 import asyncio, sys, requests
 from pw_common import *
 css = sys.argv[1]
 async def main():
     async with async_playwright() as pw:
-        tok = requests.post(B + "/api/auth/login", json={"email": "louzalabrichel@gmail.com", "password": "Nexus-434b58"}).json()["token"]
+        tok = requests.post(B + "/api/auth/login", json={"email": os.environ.get("TEST_ADMIN_EMAIL", ""), "password": os.environ.get("TEST_ADMIN_PASSWORD", "")}).json()["token"]
         br, page = await new_page(pw, token=tok)
         await page.context.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=%r;document.head.appendChild(s)})" % css)
         try:

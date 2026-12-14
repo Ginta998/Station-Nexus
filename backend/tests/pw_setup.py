@@ -2,7 +2,7 @@
 import os, sys, json, requests
 API = os.environ["REACT_APP_BACKEND_URL"].rstrip("/") + "/api"
 s = requests.Session()
-tok = s.post(f"{API}/auth/login", json={"email": "paytest@stationexus.com", "password": "password123"}).json()["token"]
+tok = s.post(f"{API}/auth/login", json={"email": os.environ.get("TEST_USER_EMAIL", ""), "password": os.environ.get("TEST_USER_PASSWORD", "")}).json()["token"]
 s.headers["Authorization"] = f"Bearer {tok}"
 if sys.argv[1] == "create":
     a = s.post(f"{API}/creations", json={"title": "TEST_PW Chapitres", "category": "livres", "launch_type": "chapters",

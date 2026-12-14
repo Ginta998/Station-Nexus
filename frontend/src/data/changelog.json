@@ -7,6 +7,7 @@
       "title": "La Station trouve sa voix : Candy et Next Gen UI",
       "groups": {
         "Nouveau": [
+          "robots.txt : les moteurs de recherche voient la vitrine, les robots d'IA (entraînement, agents) sont refusés ; l'Atelier et l'API ne s'indexent jamais.",
           "Téléphone : « Modifier » à côté de « Tes espaces » dans le menu du milieu : choisis les tuiles, leur ordre, ajoute ou retire (16 au plus).",
           "Réglages › Menu : le menu de gauche (PC, tablette) et les espaces du téléphone se modifient directement dans la page, sans en sortir.",
           "Tablette : le panneau rapide propose le côte à côte à gauche, à droite, en haut ou en bas, d'un toucher (pas besoin de glisser).",
@@ -175,6 +176,10 @@
           "Les navigations QG, Console et le Bureau à widgets (elles mènent à l'Antre), et Cristal."
         ],
         "Corrigé": [
+          "Sécurité : le plan complet de l'API (/docs, /openapi.json) n'est plus publié.",
+          "Sécurité : un compte ne peut plus remplir la base (préférences limitées à 32 Ko, favoris à 500), un pseudo ne contient plus de balises, un avatar « javascript: » est ignoré.",
+          "Sécurité : les adresses que l'Atelier va chercher (aperçus de sites, images d'export) ne peuvent jamais viser le réseau interne, même après une redirection.",
+          "Sécurité : les identifiants de test et l'adresse de l'admin ne sont plus écrits dans les fichiers du dépôt.",
           "Réglages › Menu : l'organisation du menu classique s'ouvre au premier plan.",
           "Téléphone : l'appui long ouvre le panneau au-dessus de tout (il passait derrière le Lanceur), avec un fond qui le ferme ; plus de sélection de texte ni de loupe pendant l'appui.",
           "Téléphone : les pages de l'Atelier ne collent plus au bord de l'écran.",

@@ -205,6 +205,36 @@ async def yt_search_core(q: str):
     return out[:24]
 
 
+# ---- aller chercher une adresse donnée par quelqu'un (SSRF) : jamais vers le réseau interne, même après une redirection ----
+def _hote_public(host):
+    import ipaddress
+    import socket
+    try:
+        for info in socket.getaddrinfo(host, None):
+            ip = ipaddress.ip_address(info[4][0])
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
+                return False
+        return True
+    except Exception:
+        return False
+
+
+async def _get_public(url, timeout=8, headers=None, max_redir=4):
+    import httpx
+    from urllib.parse import urlparse, urljoin
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False, headers=headers or {}) as c:
+        for _ in range(max_redir + 1):
+            u = urlparse(url)
+            if u.scheme not in ("http", "https") or not u.hostname or not _hote_public(u.hostname):
+                raise ValueError("adresse interne refusée")
+            res = await c.get(url)
+            if res.is_redirect and res.headers.get("location"):
+                url = urljoin(url, res.headers["location"])
+                continue
+            return res
+    raise ValueError("trop de redirections")
+
+
 def build_public_files_router(db, storage_get) -> APIRouter:
     r = APIRouter(prefix="/atelier-files")
 
@@ -330,8 +360,7 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         except Exception:
             return {"embeddable": None, "title": "", "image": "", "site": u.hostname}
         try:
-            async with httpx.AsyncClient(timeout=7, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0 (StationNexus)", "Accept-Language": "fr-FR,fr;q=0.9"}) as c:
-                res = await c.get(url)
+            res = await _get_public(url, timeout=7, headers={"User-Agent": "Mozilla/5.0 (StationNexus)", "Accept-Language": "fr-FR,fr;q=0.9"})
             xfo = res.headers.get("x-frame-options", "").lower()
             csp = res.headers.get("content-security-policy", "").lower()
             blocked = "deny" in xfo or "sameorigin" in xfo
@@ -441,11 +470,13 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         import httpx
         async def grab(src):
             try:
-                url = f"http://localhost:8001{src}" if src.startswith("/") else src
-                if not url.startswith("http"):
+                if src.startswith("/"):
+                    async with httpx.AsyncClient(timeout=15, follow_redirects=False) as c:  # nos propres images, par l'intérieur
+                        res = await c.get(f"http://localhost:8001{src}")
+                elif src.startswith("http"):
+                    res = await _get_public(src, timeout=15)  # ailleurs : jamais le réseau interne
+                else:
                     return None
-                async with httpx.AsyncClient(timeout=15, follow_redirects=True) as c:
-                    res = await c.get(url)
                 return io.BytesIO(res.content) if res.status_code == 200 and res.headers.get("content-type", "").startswith("image") else None
             except Exception:
                 return None

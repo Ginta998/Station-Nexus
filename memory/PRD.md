@@ -232,7 +232,7 @@ Un créateur unique gérant sa bibliothèque personnelle depuis PC / tablette / 
 - Ces features sont en PREVIEW : nécessitent un redéploiement pour apparaître en production.
 
 ## Social v2 — 23/07/2026
-- Resend email : envoi d'emails aux abonnés lors d'une annonce (case "Envoyer aussi par email aux abonnés" dans AnnouncementsManager). Backend: resend lib, /api/email/status, _broadcast_email via BackgroundTasks. Env: RESEND_API_KEY, SENDER_EMAIL (onboarding@resend.dev), REPLY_TO_EMAIL (gmail user), PUBLIC_APP_URL. LIMITE: mode test Resend n'envoie qu'à l'email du compte tant qu'un domaine n'est pas vérifié. Envoi réel testé OK vers louzalabrichel@gmail.com.
+- Resend email : envoi d'emails aux abonnés lors d'une annonce (case "Envoyer aussi par email aux abonnés" dans AnnouncementsManager). Backend: resend lib, /api/email/status, _broadcast_email via BackgroundTasks. Env: RESEND_API_KEY, SENDER_EMAIL (onboarding@resend.dev), REPLY_TO_EMAIL (gmail user), PUBLIC_APP_URL. LIMITE: mode test Resend n'envoie qu'à l'email du compte tant qu'un domaine n'est pas vérifié. Envoi réel testé OK vers [adresse retirée].
 - Menu mobile (TopBar réécrit, responsive): en mobile, bouton hamburger (mobile-menu-btn) ouvre un drawer avec header profil + Membres/Contact/Paramètres/Créer(admin) + son & Aa dupliqués en bas. Son (mute) et Aa (TextSizeButton) restent AUSSI visibles hors menu. Desktop = boutons complets + bouton Membres.
 - Page Membres /membres (Members.js, publique): grille des profils (avatar/initiale, nom, lien Instagram). Admin peut retirer un membre (deleteProfile).
 - Champ Instagram ajouté au profil (ProfileDialog + Profile model + saveProfile).
@@ -492,7 +492,7 @@ Modèle choisi par l'utilisateur : vente à l'unité + abonnement mensuel type P
   - Backend : GET /api/admin/revenue (dépendance get_admin_user, exige compte is_admin). Calcule depuis la BDD (PAS Stripe) : ventes à l'unité (count + Σ price_eur des créations via purchases), abonnements actifs groupés par palier + MRR (Σ count×prix palier), total estimé (achats + 1 mois d'abo), top créations vendues, transactions récentes payées (payment_transactions.amount).
   - Frontend : KPIs (total/unit/MRR), abonnés par palier, top créations, transactions récentes, bannière Sandbox. Gère 403 (revenue-forbidden) si non-admin.
   - Liens admin-only : TopBar desktop (revenue-btn) + drawer mobile TopBar (menu-revenue) + MobileMenu des pages secondaires (page-menu-revenue). Route /revenus ajoutée dans App.js.
-- **Compte admin de test** : paytest@stationexus.com est désormais is_admin=true (claim PIN 1234) — noté dans test_credentials.md. A 1 achat test (3,50€ United Sanctum Force).
+- **Compte admin de test** : [compte de test retiré] est désormais is_admin=true (claim PIN 1234) — noté dans test_credentials.md. A 1 achat test (3,50€ United Sanctum Force).
 - Tests : testing_agent iteration_19.json → frontend 100% (4 features). Backend vérifié via curl (revenue: unit 3,50€/1 achat, about: 3 piliers).
 
 ## Revenus sans Stripe — 01/08/2026
@@ -744,7 +744,7 @@ Modèle choisi par l'utilisateur : vente à l'unité + abonnement mensuel type P
 - L intro tengoku (animation de démarrage) est conservée, ce n est pas un thème.
 
 ## 2026-10-23 — Accès propriétaire preview
-- Compte louzalabrichel@gmail.com créé dans la base preview avec mot de passe et droits admin (aucun changement de code).
+- Compte [adresse retirée] créé dans la base preview avec mot de passe et droits admin (aucun changement de code).
 - Admin activé immédiatement après connexion (événement sx-admin-on), plus besoin de recharger.
 - Phrases thèmes fournies par l utilisateur : Abysse, Akira, Neptune. 14 autres en attente de ses textes.
 - 17 phrases de thèmes posées (fournies par l utilisateur ; Néant = "Quelque chose respire dans le noir", inventée). Trou noir renommé Black Hole, Olympe affiché Elysium (clé olympe inchangée).

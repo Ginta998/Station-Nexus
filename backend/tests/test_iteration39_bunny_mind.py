@@ -30,7 +30,7 @@ def poll(s, jid, limit=200):
 @pytest.fixture(scope="module")
 def s():
     ss = requests.Session()
-    r = ss.post(f"{BASE_URL}/api/auth/login", json={"email": "paytest@stationexus.com", "password": "password123"})
+    r = ss.post(f"{BASE_URL}/api/auth/login", json={"email": os.environ.get("TEST_USER_EMAIL", ""), "password": os.environ.get("TEST_USER_PASSWORD", "")})
     if r.status_code != 200:
         pytest.skip("admin login failed")
     ss.headers["Authorization"] = f"Bearer {r.json()['token']}"

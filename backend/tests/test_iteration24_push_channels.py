@@ -9,8 +9,8 @@ frontend_env = dotenv_values("/app/frontend/.env")
 BASE_URL = (os.environ.get("REACT_APP_BACKEND_URL") or frontend_env.get("REACT_APP_BACKEND_URL")).rstrip("/")
 API = f"{BASE_URL}/api"
 
-ADMIN_EMAIL = "paytest@stationexus.com"
-ADMIN_PASSWORD = "password123"
+ADMIN_EMAIL = os.environ.get("TEST_USER_EMAIL", "")
+ADMIN_PASSWORD = os.environ.get("TEST_USER_PASSWORD", "")
 
 
 @pytest.fixture(scope="module")
@@ -158,7 +158,7 @@ class TestChannelsAndChatRegression:
         # Create a temp user then DM them
         temp_email = f"TEST_dm_{uuid.uuid4().hex[:8]}@example.com"
         r = requests.post(f"{API}/auth/register",
-                          json={"email": temp_email, "password": "password123", "name": "DM Target"}, timeout=15)
+                          json={"email": temp_email, "password": os.environ.get("TEST_USER_PASSWORD", ""), "name": "DM Target"}, timeout=15)
         if r.status_code != 200:
             pytest.skip(f"register failed {r.status_code}")
         partner = r.json()["user"]["id"]

@@ -42,7 +42,10 @@ import finances as fin  # noqa: E402
 db_brute = client[os.environ['DB_NAME']]
 db = BaseCloisonnee(db_brute)  # chaque Station ne voit que ses données (tenancy.py) ; les comptes et le registre sont communs
 
-app = FastAPI(title="Stationexus API")
+# le plan complet de l'API (/docs, /openapi.json) ne se publie pas : il guiderait un attaquant route par route.
+# En développement seulement : API_DOCS=1.
+_docs = os.environ.get("API_DOCS") == "1"
+app = FastAPI(title="Stationexus API", docs_url="/docs" if _docs else None, redoc_url="/redoc" if _docs else None, openapi_url="/openapi.json" if _docs else None)
 api_router = APIRouter(prefix="/api")
 
 MAX_AUDIO_BYTES = 12 * 1024 * 1024
@@ -504,6 +507,9 @@ def _pseudo_ok(v):
     """Un pseudo nazi, sexuel ou insultant n'est pas accepté (même écrit de travers) : voir pseudos.py."""
     if v and _pseudo_interdit(v):
         raise ValueError("Ce pseudo n'est pas accepté sur la Station. Choisis-en un autre.")
+    # pas de balises, pas de caractères de contrôle, une longueur raisonnable : un pseudo n'est jamais du code
+    if v and (re.search(r"[<>]|[\x00-\x1f\x7f]", v) or len(v) > 60):
+        raise ValueError("Un pseudo ne contient ni « < » ni « > », et fait 60 caractères au plus.")
     return v
 
 
@@ -2595,6 +2601,29 @@ class SyncInput(BaseModel):
     _team = field_validator("avatar")(classmethod(lambda cls, v: _no_team_portrait(v)))
     favorites: Optional[List[str]] = None
     preferences: Optional[Dict] = None
+
+    # un compte ne remplit pas la base : préférences 32 Ko au plus, 500 favoris, un avatar d'image raisonnable
+    @field_validator("preferences")
+    @classmethod
+    def _prefs_taille(cls, v):
+        if v is not None and len(json.dumps(v, default=str)) > 32_000:
+            raise ValueError("Préférences trop lourdes")
+        return v
+
+    @field_validator("favorites")
+    @classmethod
+    def _favs_taille(cls, v):
+        if v is not None and (len(v) > 500 or any(len(str(x)) > 120 for x in v)):
+            raise ValueError("Trop de favoris")
+        return v
+
+    @field_validator("avatar")
+    @classmethod
+    def _avatar_taille(cls, v):
+        # trop lourd, ou un lien qui n'est pas une image (javascript:, data: autre qu'une image…) : on l'ignore sans bloquer la connexion
+        if v and (len(v) > 400_000 or re.match(r"^\s*(javascript|vbscript|file):", v, re.I) or (v.strip().lower().startswith("data:") and not re.match(r"^data:image/(png|jpe?g|webp|gif);base64,", v.strip(), re.I))):
+            return ""
+        return v
 
 
 class ClaimAdminInput(BaseModel):

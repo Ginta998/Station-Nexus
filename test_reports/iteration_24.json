@@ -27,7 +27,7 @@
   "seed_data_creation": "Utilisateur temporaire TEST_dm_*@example.com créé pour tester DM regression (non nettoyé — pas d'endpoint public delete-user; laissé pour cohérence avec précédentes itérations).",
   "should_call_test_agent_after_fix": false,
   "should_main_agent_self_test": true,
-  "test_credentials": "paytest@stationexus.com / password123",
+  "test_credentials": "[compte de test retiré] / password123",
   "context_for_next_testing_agent": "Backend push endpoints + multi-channels validés. En headless, l'abonnement push réel (pushManager.subscribe) ne peut pas être testé — seuls les endpoints et l'UI sont testables. L'écran d'intro se bypasse via localStorage.sx_intro_off=1 + sessionStorage.sx_entered=1 + injection de sx_token/sx_user en localStorage après un POST /api/auth/login.",
   "rca_of_the_issue": "choosePref() appelle updatePref() UNIQUEMENT si subscribed=true; sinon il tente enable() qui, en cas de refus/headless, jette une exception avant que localStorage.sx_chat_notif ne soit écrit dans enablePush (ligne 49 push.js). Pour 'off', disablePush() écrit toujours localStorage. D'où le décalage visuel/LS observé en test."
 }

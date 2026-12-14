@@ -23,7 +23,7 @@
   "seed_data_creation": "Sent 1 DM 'Test DM from admin' from PayTest → MembreB. Pinned and unpinned messages multiple times (final state: nothing pinned). Existing seed conversation and MembreB salon message consumed for tests.",
   "should_call_test_agent_after_fix": false,
   "should_main_agent_self_test": true,
-  "test_credentials": "paytest@stationexus.com / password123 (admin); dmtest_b@test.com / password123 (MembreB)",
+  "test_credentials": "[compte de test retiré] / password123 (admin); dmtest_b@test.com / password123 (MembreB)",
   "context_for_next_testing_agent": "Phase 2 verified: tabs (chat-tab-salon, chat-tab-dm), pin/unpin (chat-pin-<id>, chat-pinned, chat-unpin), DM (dm-conversations, dm-convo-<id>, dm-thread, dm-partner-name, dm-input, dm-send, dm-back, dm-msg-<id>), start-DM via chat-author-<id>, member-dm-<profileId> nav from /membres to /salon?tab=dm, unread Dot on TopBar salon-btn + dm-unread-<partnerId> badge + read-marking clear-on-open. Tip: after login as MembreB the ProfileDialog auto-opens and blocks TopBar — either dismiss via cancel-btn or navigate directly via URL /salon?tab=dm. PayTest login is clean.",
   "rca_of_the_issue": "No Phase-2 blocking issues. The single test-runtime failure was ProfileDialog auto-open blocking TopBar for the freshly-logged MembreB account; unrelated to Phase 2 features."
 }

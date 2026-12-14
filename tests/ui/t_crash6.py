@@ -1,8 +1,9 @@
+import os
 import asyncio, sys, requests
 from pw_common import *
 async def main():
     async with async_playwright() as pw:
-        tok = requests.post(B + "/api/auth/login", json={"email": "louzalabrichel@gmail.com", "password": "Nexus-434b58"}).json()["token"]
+        tok = requests.post(B + "/api/auth/login", json={"email": os.environ.get("TEST_ADMIN_EMAIL", ""), "password": os.environ.get("TEST_ADMIN_PASSWORD", "")}).json()["token"]
         br, page = await new_page(pw, token=tok)
         mode=sys.argv[1]
         if mode=="fulfill": await page.route("**/api/chat/unread*", lambda r: r.fulfill(status=200, content_type="application/json", body='{"public":0,"dm":0,"total":0}'))
