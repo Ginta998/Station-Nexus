@@ -8,6 +8,7 @@ import { useApp } from "@/context/AppContext";
 import QuickControls from "@/components/QuickControls";
 import MobileMenu from "@/components/MobileMenu";
 import Chronologie from "@/components/tour/Chronologie";
+import "@/pages/about.css";
 
 const PILLAR_ICONS = [IoBookOutline, IoFilmOutline, IoHeartOutline];
 
@@ -42,6 +43,8 @@ export default function About() {
   };
 
   const view = edit && draft ? draft : data;
+  const [onglet, setOnglet] = useState(() => (typeof window !== "undefined" && window.location.hash === "#chronologie" ? "chronologie" : "vision"));
+  const choisir = (k) => { sfx("select"); setOnglet(k); try { window.history.replaceState(null, "", k === "chronologie" ? "#chronologie" : window.location.pathname); } catch (_) { /* rien */ } };
   const pillars = (view?.pillars || []);
 
   return (
@@ -68,7 +71,7 @@ export default function About() {
 
       {/* Hero with cosmic image */}
       <div className="relative h-[62vh] min-h-[420px] flex items-end overflow-hidden">
-        <img src={view?.hero_image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        {view?.hero_image && <img src={view.hero_image} alt="" className="absolute inset-0 w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
         <div className="absolute inset-0" style={{ background: "linear-gradient(to top, var(--bg-primary) 4%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.55))" }} />
         {edit && (
           <>
@@ -95,12 +98,17 @@ export default function About() {
         </div>
       </div>
 
-      {/* Vision */}
-      <div className="max-w-4xl mx-auto px-5 md:px-12 mt-10">
+      {/* Deux sections : la vision (le texte, avec Mina qui explique) et la chronologie (l'évolution de la Station) */}
+      {!edit && <nav className="apv-onglets" role="tablist" aria-label="À propos">
+        {[["vision", "La vision"], ["chronologie", "La chronologie"]].map(([k, t], i) => (
+          <button key={k} role="tab" aria-selected={onglet === k} className={onglet === k ? "on" : ""} onClick={() => choisir(k)} data-testid={`apv-${k}`}><i className="mono">{String(i + 1).padStart(2, "0")}</i>{t}</button>))}
+      </nav>}
+      {onglet === "chronologie" && !edit ? <div className="apv-chrono"><Chronologie publique /></div> : (
+      <div className="apv max-w-4xl mx-auto px-5 md:px-12 mt-8">
         {edit ? (
           <textarea data-testid="about-body-input" rows={8} value={draft?.body || ""} onChange={(e) => set("body", e.target.value)} className="w-full px-3 py-2 border outline-none resize-none" style={btn} />
         ) : (
-          <div className="space-y-4 text-lg md:text-xl leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+          <div className="apv-texte space-y-4 text-lg md:text-xl leading-relaxed">
             {(data?.body || "").split("\n").filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
           </div>
         )}
@@ -110,7 +118,7 @@ export default function About() {
           {pillars.map((p, i) => {
             const Icon = PILLAR_ICONS[i % PILLAR_ICONS.length];
             return (
-              <div key={i} data-testid={`about-pillar-${i}`} className="p-6" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-c)", borderRadius: "var(--radius-base)" }}>
+              <div key={i} data-testid={`about-pillar-${i}`} className="apv-pilier p-6">
                 <Icon size={26} style={{ color: "var(--brand)" }} />
                 {edit ? (
                   <>
@@ -129,9 +137,9 @@ export default function About() {
         </div>
 
         {/* Creator */}
-        <div className="mt-14 grid md:grid-cols-[280px_1fr] gap-8 items-center p-6 md:p-8" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--brand) 12%, var(--bg-secondary)), var(--bg-secondary))", border: "1px solid var(--border-c)", borderRadius: "var(--radius-base)" }} data-testid="about-creator">
-          <div className="relative aspect-[3/4] overflow-hidden mx-auto w-full max-w-[280px]" style={{ borderRadius: "var(--radius-base)", border: "1px solid var(--brand)" }}>
-            <img src={view?.creator_image} alt="Le créateur" className="w-full h-full object-cover" />
+        <div className="apv-createur mt-14 grid md:grid-cols-[280px_1fr] gap-8 items-center p-6 md:p-8" data-testid="about-creator">
+          <div className="apv-portrait relative aspect-[3/4] overflow-hidden mx-auto w-full max-w-[280px]">
+            {view?.creator_image && <img src={view.creator_image} alt="Le créateur" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
             <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55), transparent 55%)" }} />
             {edit && (
               <>
@@ -157,9 +165,6 @@ export default function About() {
           </div>
         </div>
 
-        {/* La Chronologie : toute l'évolution de la Station, étape par étape (publique) */}
-        {!edit && <Chronologie publique />}
-
         {/* CTA */}
         <div className="text-center mt-12">
           <button data-testid="about-support-cta" onClick={() => { sfx("select"); nav("/soutien"); }} className="sx-support-cta inline-flex items-center gap-2.5 px-7 py-3.5 font-semibold" style={{ border: "2px solid var(--brand)", color: "var(--brand)", borderRadius: "999px", background: "transparent" }}>
@@ -167,6 +172,7 @@ export default function About() {
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 }

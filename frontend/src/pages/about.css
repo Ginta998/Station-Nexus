@@ -1,0 +1,16 @@
+/* À propos : deux sections (la vision, la chronologie). Toujours une surface sous le texte, même sur les thèmes à fond chargé. */
+.apv-onglets{position:relative;z-index:2;display:flex;gap:4px;max-width:56rem;margin:-6px auto 0;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.apv-onglets::-webkit-scrollbar{display:none}
+.apv-onglets button{flex:0 0 auto;display:flex;align-items:baseline;gap:10px;min-height:52px;padding:0 20px;border:0;cursor:pointer;
+  background:color-mix(in srgb,var(--bg-secondary) 92%,transparent);color:var(--text-secondary);font-family:var(--font-display,inherit);font-size:clamp(17px,2.4vw,21px);
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);transition:background .25s,color .25s}
+.apv-onglets button i{font-style:normal;font-size:11px;letter-spacing:.14em;color:var(--brand)}
+.apv-onglets button.on{background:var(--brand);color:var(--bg-primary)}
+.apv-onglets button.on i{color:inherit;opacity:.75}
+.apv-onglets button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.apv-texte{color:var(--text-primary);padding:clamp(20px,4vw,36px);background:color-mix(in srgb,var(--bg-secondary) 94%,transparent);
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.apv-pilier{background:color-mix(in srgb,var(--bg-secondary) 94%,transparent);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.apv-createur{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 12%,var(--bg-secondary)),var(--bg-secondary));clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+.apv-portrait{background:color-mix(in srgb,var(--brand) 14%,var(--bg-secondary));clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.apv-chrono{max-width:72rem;margin:0 auto;padding:0 20px}

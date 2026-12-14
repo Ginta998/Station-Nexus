@@ -14,6 +14,7 @@ import Visage from "@/components/equipe/Visage";
 import { useQuest, mem } from "@/components/equipe/memoire";
 import { EQUIPE } from "@/data/equipe";
 import { INES_VISITEUR, INES_CREATEUR } from "@/data/equipe/ines";
+import { MINA_VISION } from "@/data/equipe/minaVision";
 import CHANGELOG from "@/data/changelog.json";
 import "@/components/equipe/equipe.css";
 
@@ -21,7 +22,7 @@ import "@/components/equipe/equipe.css";
 // Inès, la conservatrice, accueille partout dans la Station ; ce qu'elle dit dépend de qui écoute
 // (le créateur de la Station, ou un visiteur : jamais de reproche ni de conseil de gestion à un visiteur).
 const HIDE = ["/salon", "/atelier", "/marketplace", "/essai", "/beta/", "/tour", "/voyage", "/legal"]; // au terminal du Voyage, Inès tient déjà le guichet
-const whoOf = () => "ines"; // Inès, la conservatrice, accueille sur toute la Station (Rei travaille dans l'Atelier)
+const whoOf = (p) => (p.startsWith("/a-propos") ? "mina" : "ines"); // Inès accueille sur toute la Station ; Mina explique la vision (À propos)
 
 // Paramètres › Équipe : « Elles parlent d'elles-mêmes ». Coupé, la bulle ne s'ouvre plus seule (bonjour, annonces) ; le bouton marche toujours.
 export const parleSeule = () => { try { return localStorage.getItem("sx_eq_auto") !== "off"; } catch (_) { return true; } };
@@ -66,7 +67,7 @@ export default function EquipeHost() {
     manque: cur ? [!(cur.has_poster || (cur.poster && cur.poster.length > 4)) && "une affiche", !String(cur.tagline || cur.synopsis || "").trim() && "un résumé", !cur.rating && "une classification"].filter(Boolean) : [],
   }), [settings, profile, all, cur, sorties]);
   const script = say ? { start: () => "a", nodes: { a: { say: say.text, choices: [...(say.cta ? [{ me: say.cta.label, act: "cta", go: null }] : []), { me: say.cta ? "Plus tard." : "Merci !", go: null }] } } }
-    : (creator ? INES_CREATEUR : INES_VISITEUR);
+    : who === "mina" ? MINA_VISION : (creator ? INES_CREATEUR : INES_VISITEUR);
   // un bonjour, une fois par visite, juste après l'entrée
   useEffect(() => {
     if (!entered || hidden || settings?.cosmic_bunny_enabled === false || (!isAdmin && !sortiesLues)) return undefined; // elle attend de savoir s'il y a du nouveau

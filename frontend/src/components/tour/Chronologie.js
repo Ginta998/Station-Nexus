@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoArrowBack, IoArrowForward, IoClose, IoMusicalNotesOutline, IoSwapHorizontalOutline, IoSwapVerticalOutline, IoExpandOutline } from "react-icons/io5";
 import { api } from "@/lib/api";
@@ -31,7 +31,7 @@ function Appareil({ img, actif, i, n, ouvrir }) {
   );
 }
 
-function Etape({ e, n, couleur, ouvrir }) {
+const Etape = memo(function Etape({ e, n, couleur, ouvrir }) {
   const ref = useRef(null); const [vu, setVu] = useState(false);
   useEffect(() => {
     const el = ref.current; if (!el || vu) return undefined;
@@ -58,7 +58,7 @@ function Etape({ e, n, couleur, ouvrir }) {
       </div>
     </article>
   );
-}
+});
 
 function Visionneuse({ e, i, fermer, aller }) {
   const img = e.images[i]; const u = useImage(img[0], true); const dep = useRef(null);
@@ -87,42 +87,41 @@ export default function Chronologie({ publique = false }) {
   const [sens, setSens] = useState(() => { try { return localStorage.getItem("nx-chrono-sens") || "frise"; } catch (_) { return "frise"; } });
   const choisir = (s) => { setSens(s); try { localStorage.setItem("nx-chrono-sens", s); } catch (_) { /* rien */ } };
   const racine = useRef(null); const piste = useRef(null);
-  const [prog, setProg] = useState(0); const [vis, setVis] = useState(null); const [chap, setChap] = useState(CHAPITRES[0].k);
+  const [vis, setVis] = useState(null); const [chap, setChap] = useState(CHAPITRES[0].k);
   const groupes = useMemo(() => CHAPITRES.map((c) => ({ ...c, etapes: ETAPES.filter((e) => e.ch === c.k) })).filter((c) => c.etapes.length), []);
   const numero = useMemo(() => Object.fromEntries(ETAPES.map((e, i) => [e.id, i + 1])), []);
   const couleur = useMemo(() => Object.fromEntries(CHAPITRES.map((c) => [c.k, c.c])), []);
   const nbCaps = ETAPES.reduce((a, e) => a + (e.images?.length || 0), 0);
   const amb = couleur[chap] || "#e2453a";
 
-  // à chaque mouvement : la barre de visite, la salle la plus proche du centre s'éclaire, et la couleur du chapitre
-  const mesurer = useCallback(() => {
-    const el = piste.current; if (!el) return;
-    const fr = sens === "frise"; const W = window.innerWidth; const H = window.innerHeight;
-    const r0 = el.getBoundingClientRect();
-    if (fr) { const m = el.scrollWidth - el.clientWidth; setProg(m > 0 ? el.scrollLeft / m : 0); }
-    else setProg(Math.min(1, Math.max(0, -r0.top / Math.max(1, r0.height - H))));
-    let best = null; let bd = 1e9;
-    el.querySelectorAll(".chr-etape,.chr-chap").forEach((x) => {
-      const r = x.getBoundingClientRect(); const c = fr ? (r.left + r.width / 2 - W / 2) / W : (r.top + r.height / 2 - H / 2) / H;
-      const f = Math.max(0, 1 - Math.abs(c) * 1.6); x.style.setProperty("--f", f.toFixed(3)); x.style.setProperty("--px", c.toFixed(3));
-      if (Math.abs(c) < bd) { bd = Math.abs(c); best = x; }
-    });
-    const k = best?.dataset.chap; if (k) setChap((o) => (o === k ? o : k));
-  }, [sens]);
+  // la salle au centre (et la couleur de son chapitre) : un seul observateur, rien de calculé pendant le défilement
+  const barre = useRef(null);
   useEffect(() => {
-    const el = piste.current; if (!el) return undefined; let raf = 0;
-    const tick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(mesurer); };
-    const roue = (ev) => { if (sens !== "frise" || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return; const m = el.scrollWidth - el.clientWidth; if ((ev.deltaY > 0 && el.scrollLeft >= m - 1) || (ev.deltaY < 0 && el.scrollLeft <= 0)) return; ev.preventDefault(); el.scrollLeft += ev.deltaY; };
-    el.addEventListener("scroll", tick, { passive: true }); window.addEventListener("scroll", tick, { passive: true, capture: true }); window.addEventListener("resize", tick);
-    el.addEventListener("wheel", roue, { passive: false }); tick();
-    return () => { cancelAnimationFrame(raf); el.removeEventListener("scroll", tick); window.removeEventListener("scroll", tick, { capture: true }); window.removeEventListener("resize", tick); el.removeEventListener("wheel", roue); };
-  }, [sens, mesurer]);
+    const el = piste.current; if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const fr = sens === "frise";
+    const o = new IntersectionObserver((xs) => {
+      xs.forEach((x) => x.target.classList.toggle("centre", x.isIntersecting));
+      const v = xs.filter((x) => x.isIntersecting).sort((p, q) => q.intersectionRatio - p.intersectionRatio)[0];
+      const k = v?.target.dataset.chap; if (k) setChap((c) => (c === k ? c : k));
+    }, fr ? { root: el, rootMargin: "0px -30% 0px -30%", threshold: [0, 0.3, 0.6] } : { rootMargin: "-35% 0px -35% 0px", threshold: [0, 0.3] });
+    el.querySelectorAll(".chr-etape,.chr-chap").forEach((x) => o.observe(x));
+    // la barre de visite : posée directement, sans redessiner la page
+    let raf = 0;
+    const maj = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      let t = 0; if (fr) { const m = el.scrollWidth - el.clientWidth; t = m > 0 ? el.scrollLeft / m : 0; } else { const r = el.getBoundingClientRect(); t = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight))); }
+      if (barre.current) barre.current.style.transform = `scaleX(${t})`; }); };
+    const roue = (ev) => { if (!fr || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return; const m = el.scrollWidth - el.clientWidth; if ((ev.deltaY > 0 && el.scrollLeft >= m - 1) || (ev.deltaY < 0 && el.scrollLeft <= 0)) return; ev.preventDefault(); el.scrollLeft += ev.deltaY; };
+    const cible = fr ? el : window;
+    cible.addEventListener("scroll", maj, { passive: true }); el.addEventListener("wheel", roue, { passive: false }); maj();
+    return () => { o.disconnect(); cancelAnimationFrame(raf); cible.removeEventListener("scroll", maj); el.removeEventListener("wheel", roue); };
+  }, [sens]);
 
   const glisser = (d) => { const el = piste.current; if (!el) return; el.scrollBy({ left: d * Math.min(el.clientWidth * 0.75, 640), behavior: "smooth" }); };
   const aller = (id) => { const t = document.getElementById(id); if (!t) return; if (sens === "frise") { const el = piste.current; el.scrollTo({ left: t.offsetLeft - (el.clientWidth - t.offsetWidth) / 2, behavior: "smooth" }); racine.current?.scrollIntoView({ behavior: "smooth", block: "start" }); } else t.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const clavier = (ev) => { if (sens !== "frise") return; if (ev.key === "ArrowRight") { ev.preventDefault(); glisser(1); } if (ev.key === "ArrowLeft") { ev.preventDefault(); glisser(-1); } };
   const allerVis = useCallback((d) => setVis((v) => ({ ...v, i: (v.i + d + v.e.images.length) % v.e.images.length })), []);
   const fermerVis = useCallback(() => setVis(null), []);
+  const ouvrir = useCallback((et, i) => setVis({ e: et, i }), []);
 
   return (
     <section ref={racine} className={"chr " + sens + (publique ? " publique" : "")} style={{ "--amb": amb }} data-testid="chronologie">
@@ -145,7 +144,7 @@ export default function Chronologie({ publique = false }) {
 
       <nav className="chr-chaps" aria-label="Chapitres">
         {groupes.map((c) => <button key={c.k} className={c.k === chap ? "on" : ""} style={{ "--c": c.c }} onClick={() => aller("chap-" + c.k)}><b>{c.n}</b><span>{c.t}</span></button>)}
-        <span className="chr-prog" aria-hidden="true"><i style={{ transform: `scaleX(${prog})` }} /></span>
+        <span className="chr-prog" aria-hidden="true"><i ref={barre} /></span>
       </nav>
 
       <div className="chr-cadre">
@@ -159,7 +158,7 @@ export default function Chronologie({ publique = false }) {
                 <h3>{c.t}</h3>
                 <p>{c.x}</p>
               </div>
-              {c.etapes.map((e) => <Etape key={e.id} e={e} n={numero[e.id]} couleur={c.c} ouvrir={(et, i) => setVis({ e: et, i })} />)}
+              {c.etapes.map((e) => <Etape key={e.id} e={e} n={numero[e.id]} couleur={c.c} ouvrir={ouvrir} />)}
             </div>
           ))}
           <div className="chr-fin" data-chap="voix"><small className="mono">// LA SUITE</small><p>La prochaine grande étape s'écrira ici.</p></div>

@@ -9,7 +9,8 @@
 | Fichier | Rôle |
 |---|---|
 | `backend/server.py` | `require_admin`, `rate_limit`, `_client_ip`, contrôles d'accès des œuvres (payant, 18+, mineurs), `_filigrane`, liens éphémères des films (`/creations/{id}/video/link`, paramètre `l`), validateur `_no_team_portrait`. |
-| `backend/sentinelle.py` | La Sentinelle : adresses pièges notées avec un niveau (Curieux / Fouille / Attaque), blocage **uniquement sur décision de l'admin**, quarantaine. |
+| `backend/sentinelle.py` | La Sentinelle (Sayuri) : adresses pièges notées avec un niveau (Curieux / Fouille / Attaque) ; **quarantaine automatique seulement au niveau Attaque ou pour une énumération de routes**, levée uniquement par l'admin ; alerte rouge (`defense_alertes`) ; message de déblocage `/api/quarantaine/message` (gardé par Punk). |
+| `backend/garde.py` | Punk, la garde anti-robot : preuve de travail signée, difficulté qui monte pour une adresse qui réclame trop de défis, champ piège. |
 | `backend/remparts.py` | En-têtes du navigateur, détection d'aspiration, journal des actions admin et des connexions, double clé (TOTP + codes de secours, alerte nouvel appareil), signature des liens éphémères, filigrane invisible. |
 | `backend/tour.py` | Tour de contrôle (admin) : tableau de bord, comptes, suppression totale **avec délai de grâce de 7 jours**. |
 | `tools/securite/attaque.py` | La passe d'attaque (base simulée, aucune donnée réelle). **Doit rester à 100 %.** |
@@ -21,7 +22,8 @@ Côté frontend : `components/atelier/SecuriteView.js` (page Sécurité), `compo
 ## Ce qu'il ne faut jamais faire
 
 1. **Ne jamais retirer ni contourner** un middleware de `sentinelle.py` ou `remparts.py`, ni `require_admin` sur une route d'administration.
-2. **Ne jamais bloquer automatiquement** un visiteur : la Sentinelle note, l'admin décide. Ne pas ajouter de bannissement automatique.
+2. **Blocage automatique limité aux vraies attaques** (niveau Attaque, énumération, ou trois mauvaises réponses à la question de secours) : quarantaine jusqu'à décision de l'admin, jamais levée seule. Un curieux n'est jamais bloqué automatiquement. Ne pas élargir ce blocage, ne pas le retirer.
+2 bis. **Question de secours** (`backend/remparts.py`) : réponse jamais en clair (PBKDF2 salé, champ `users.secours`, exclu de la sauvegarde) ; posée à une connexion suspecte (nouvel appareil, 3 échecs dans l'heure, adresse repérée) ; 3 erreurs = `users.quarantaine` + adresse en quarantaine. L'admin (double clé) n'est pas concerné.
 3. **Ne jamais remettre un jeton de compte dans une adresse** (`?t=...`) pour les nouveaux lecteurs vidéo : utiliser `/video/link` (lien signé, expirant).
 4. **Ne jamais renvoyer** `password_hash`, `totp_secret`, `totp_backup`, `totp_pending`, `verify_token` dans une réponse.
 5. **Ne jamais donner le jeton de connexion** à un compte qui a la double clé tant que le code n'est pas vérifié (`/auth/2fa/verify`).
@@ -38,7 +40,7 @@ Côté frontend : `components/atelier/SecuriteView.js` (page Sécurité), `compo
 
 ## Collections MongoDB liées à la sécurité
 
-`defense_hits`, `defense_blocks` (Sentinelle) · `admin_journal`, `admin_devices` (journal, appareils) · `filigranes` (codes du filigrane → lecteur)
+`defense_hits`, `defense_blocks`, `defense_alertes` (Sentinelle) · `admin_journal`, `admin_devices` (journal, appareils) · `filigranes` (codes du filigrane → lecteur)
 · `station_nuke` (suppression programmée). Champs de `users` : `totp_on`, `totp_secret`, `totp_backup`, `totp_last`, `totp_pending`.
 
 ## Avant de dire « c'est fini »
