@@ -1,4 +1,5 @@
 import "@/App.css";
+import { Garde } from "@/components/garde/Garde";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { EntreeStation } from "@/lib/entree";
@@ -40,7 +41,10 @@ import { CheckoutConfirmHost } from "@/components/CheckoutConfirm";
 import AgeGate from "@/components/AgeGate";
 import { ReportHost } from "@/components/ReportDialog";
 import BootIntro from "@/components/BootIntro";
+import { setDemarrage } from "@/lib/demarrage";
+import { tirer } from "@/data/demarrage";
 import EquipeHost from "@/components/equipe/EquipeHost";
+import NotifsCreateur from "@/components/NotifsCreateur";
 import SecuriteHost from "@/components/SecuriteHost";
 import GlobalSound from "@/components/GlobalSound";
 import SpectatorBadge from "@/components/SpectatorBadge";
@@ -64,7 +68,6 @@ import SiteMeta from "@/components/SiteMeta";
 import EssaiBar from "@/lib/essai/EssaiBar";
 import GuidedTour from "@/components/GuidedTour";
 import { API, getSettings, listCreations, listCategories, posterUrl, hit } from "@/lib/api";
-import { INTROS } from "@/lib/intro";
 import { StartupRedirect, startTarget } from "@/components/Startup";
 import { useQueryClient } from "@tanstack/react-query";
 import TourCode from "@/components/TourCode";
@@ -94,7 +97,6 @@ function PushClickNav() {
   return null;
 }
 
-const FLASHY = new Set(["hud", "warp", "eclipse", "kanji", "pulse", "towers", "slash", "hanabi"]);
 function IntroGate() {
   const [show, setShow] = useState(false);
   const [config, setConfig] = useState(null);
@@ -123,17 +125,10 @@ function IntroGate() {
 
     qc.fetchQuery({ queryKey: ["settings"], queryFn: getSettings })
       .then((s) => {
-        let type = s.intro_type || "tengoku";
-        const hasVideo = !!s.intro_has_video;
-        // les anciennes intros à éclairs (tempête, onde, colonnes, sabre, explosion, hyperespace…) ne sont plus tirées au sort :
-        // elles clignotaient trop fort. Choisies une par une dans les réglages, elles restent possibles.
-        if (type === "random") {
-          const hidden = s.intro_hidden || [];
-          const pool = INTROS.filter((i) => !hidden.includes(i.key) && !FLASHY.has(i.key)).map((i) => i.key);
-          if (hasVideo) pool.push("video");
-          type = pool.length ? pool[Math.floor(Math.random() * pool.length)] : "tengoku";
-        }
-        setConfig({ type, hasVideo, welcomeMessages: s.welcome_messages || [] });
+        // l'ouverture : la vidéo d'intro si elle est choisie, sinon le splash choisi (ou tiré au hasard), sinon Velours
+        const dm = s.demarrage || {}; setDemarrage(dm);
+        const video = s.intro_type === "video" && !!s.intro_has_video;
+        setConfig({ video, dem: tirer(dm, "splash") || { tile: "velours", son: "s124" } });
         setShow(true);
       })
       .catch(() => {});
@@ -144,9 +139,8 @@ function IntroGate() {
   if (!show || !config) return null;
   return (
     <BootIntro
-      type={config.type}
-      hasVideo={config.hasVideo}
-      welcomeMessages={config.welcomeMessages}
+      dem={config.dem}
+      video={config.video}
       onDone={() => { sessionStorage.setItem("sx_intro_shown", "1"); markEntered(); setShow(false); }}
     />
   );
@@ -191,6 +185,9 @@ function StationInconnue() {
 function App() {
   // le lanceur attend ce signal : sans lui, une version GitHub est jugée cassée et la station revient au socle
   useEffect(() => { window.__NX_BOOTED = true; }, []);
+  // le Nexus Shop est un gros fichier : une fois la Station posée et au calme, le navigateur le met de côté, pour que son ouverture soit immédiate
+  useEffect(() => { const go = () => { try { if (document.querySelector("link[data-nx-shop]") || navigator.connection?.saveData) return; const l = document.createElement("link"); l.rel = "prefetch"; l.as = "document"; l.href = `${process.env.PUBLIC_URL || ""}/nexus-shop/index.html`; l.setAttribute("data-nx-shop", ""); document.head.appendChild(l); } catch (_) { /* rien */ } };
+    const t = setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 4000 }) : go()), 7000); return () => clearTimeout(t); }, []);
   const [inconnue, setInconnue] = useState(false);
   // l'icône de l'onglet : celle de la Station de l'adresse (stationexus.store/ada), pas celle de la première
   useEffect(() => { if (!BASE) return; document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((l) => { const t = (l.getAttribute("href") || "").match(/size=(\d+)/); l.setAttribute("href", `${API}/site/icon?size=${t ? t[1] : 64}`); }); }, []);
@@ -236,7 +233,7 @@ function App() {
             <Route path="/partager" element={<SharePage />} />
             <Route path="/soutien" element={<SupportPage />} />
             <Route path="/a-propos" element={<About />} />
-            <Route path="/atelier" element={<Atelier />} />
+            <Route path="/atelier" element={<Garde nom="ATELIER"><Atelier /></Garde>} />
             <Route path="/d/:token" element={<SharedDoc />} />
             <Route path="/beta/:token" element={<BetaRoute />} />
             <Route path="/revenus" element={<Revenue />} />
@@ -263,6 +260,7 @@ function App() {
           <AgeGate />
           <ReportHost />
           <EquipeHost />
+          <NotifsCreateur />
           <SecuriteHost />
           <GlobalSound />
           <SpectatorBadge />

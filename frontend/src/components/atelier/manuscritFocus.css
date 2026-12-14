@@ -1,39 +1,46 @@
-/* La machine à écrire du manuscrit : aux couleurs de la Station (thème), la feuille du livre (son papier, son encre) */
-.fw{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;flex-direction:column;background:var(--bg-primary);color:var(--lab-ink,var(--text-primary));--fw-mono:"JetBrains Mono","Space Mono",ui-monospace,monospace}
-.fw::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 60%,color-mix(in srgb,var(--lab-acc,var(--brand)) 10%,transparent),transparent 70%)}
-.fw .mono{font-family:var(--fw-mono);letter-spacing:.16em}
-.fw-stage{position:relative;flex:1;min-height:0}
-.fw-scroll{position:absolute;inset:0;overflow:auto;scrollbar-width:none;padding:calc(55vh - 60px) 14px 40vh;box-sizing:border-box;-webkit-mask:linear-gradient(transparent 0,#000 14%,#000 100%);mask:linear-gradient(transparent 0,#000 14%,#000 100%)}
-.fw-scroll::-webkit-scrollbar{display:none}
-.fw-paper{position:relative;margin:0 auto;max-width:700px;padding:52px clamp(24px,7vw,80px) 80px;background:var(--paper,#f4efe4);color:var(--ink,#1e1b17);box-shadow:0 30px 60px -30px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--ink,#000) 8%,transparent)}
-.fw-kick{margin:0 0 .6em;font-size:10.5px;letter-spacing:.3em;color:var(--acc,var(--lab-acc));opacity:.85}
-.fw-ed{outline:none;word-wrap:break-word;min-height:30vh;font:400 19px/1.9 "Courier Prime","Courier New",monospace;text-align:left;hyphens:manual;letter-spacing:.01em;color:var(--ink,#1e1b17);text-shadow:0 0 .6px color-mix(in srgb,var(--ink,#1e1b17) 55%,transparent);caret-color:var(--lab-acc,var(--brand))}
-.fw.ruban-rouge .fw-ed{color:#a3231a;text-shadow:0 0 .6px rgba(163,35,26,.5)}
-.fw-ed p{margin:0}.fw-ed p+p{text-indent:2.2em}
-.fw-ed h1{font:700 26px/1.3 "Courier Prime",monospace;margin:0 0 .4em;text-indent:0;letter-spacing:.02em}
-.fw-ed h1::before{display:none}
-.fw-ed h2{font:500 10px/1.4 var(--fw-mono);letter-spacing:.24em;text-transform:uppercase;margin:2em 0 .8em;text-indent:0;color:var(--acc,var(--lab-acc));opacity:.85}
-.fw-ed h2::after{content:"";display:block;width:56px;height:1px;margin-top:10px;background:currentColor;opacity:.5}
-.fw-ed h3{font:700 1.12em/1.3 "Courier Prime",monospace;margin:1.4em 0 .5em;text-indent:0}
-.fw-ed h4{font:italic 700 1em/1.3 "Courier Prime",monospace;margin:1em 0 .4em;text-indent:0}
-.fw-ed blockquote{margin:1em 0;padding:.1em 0 .1em 1em;border-left:2px solid var(--acc,var(--lab-acc));font-style:italic}
-.fw-ed .ms-sep{text-align:center;text-indent:0;margin:1.1em 0;letter-spacing:.4em}
-.fw-ed figure{margin:1em auto;opacity:.6;text-align:center}.fw-ed figure img{max-width:100%;max-height:40vh}.fw-ed .ms-yt{display:none}
-/* la machine : un rouleau usiné, son repère à la couleur de la Station, un pupitre de verre */
-.fw-platen{position:absolute;left:0;right:0;top:60%;bottom:0;z-index:3;display:flex;flex-direction:column;align-items:center;pointer-events:none}
-.fw-roll{position:relative;display:block;width:min(780px,calc(100% - 16px));height:34px;border-radius:17px;background:linear-gradient(180deg,color-mix(in srgb,var(--text-primary) 30%,var(--bg-primary)) 0,color-mix(in srgb,var(--text-primary) 8%,var(--bg-primary)) 45%,color-mix(in srgb,#000 35%,var(--bg-primary)) 100%);border:1px solid var(--lab-hair-2);box-shadow:0 12px 28px -10px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,#fff 25%,transparent)}
-.fw-roll::before,.fw-roll::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,#fff 60%,var(--lab-acc)),var(--lab-acc) 60%);box-shadow:0 0 12px color-mix(in srgb,var(--lab-acc) 60%,transparent)}
-.fw-roll::before{left:-12px}.fw-roll::after{right:-12px}
-.fw-roll b{position:absolute;left:50%;top:-9px;width:2px;height:12px;margin-left:-1px;background:var(--lab-acc);box-shadow:0 0 8px var(--lab-acc)}
-.fw-deck{pointer-events:auto;margin-top:14px;width:min(740px,calc(100% - 24px));display:grid;gap:10px;justify-items:center;padding:14px 16px;background:color-mix(in srgb,var(--bg-primary) 75%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--lab-hair-2);position:relative}
-.fw-deck::before,.fw-deck::after{content:"";position:absolute;width:14px;height:14px;border:1.5px solid var(--lab-acc);pointer-events:none}
-.fw-deck::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.fw-deck::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
-.fw-id{font-size:9px;letter-spacing:.4em;color:var(--lab-mute)}
-.fw-meter{font-size:10px;color:var(--lab-mute);text-align:center}.fw-meter b{color:var(--lab-ink);font-weight:600}
-.fw-keys{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.fw-keys button{height:34px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:1px solid var(--lab-hair-2);background:none;color:var(--lab-ink);font:inherit;font-size:12.5px;cursor:pointer}
-.fw-keys button.on{border-color:var(--lab-acc);background:color-mix(in srgb,var(--lab-acc) 14%,transparent)}
-.fw-keys .fw-out{background:var(--lab-acc);border-color:var(--lab-acc);color:#fff}
-.fw-rub{display:inline-block;width:14px;height:8px;background:linear-gradient(#1e1b17 50%,#a3231a 50%);border-radius:1px}
-@media (max-width:640px){.fw-ed{font-size:16px}.fw-paper{padding:34px 20px 60px}.fw-deck{padding:10px}.fw-keys button{height:30px;padding:0 9px;font-size:11.5px}}
-.fw-platen::before{content:"";position:absolute;left:0;right:0;top:17px;bottom:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--bg-primary) 96%,var(--lab-acc)) 0,var(--bg-primary) 40%)}
+/* ============ la session Immersion : un autre espace, rien que la feuille et le texte ============ */
+.imx{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:5000;background:#060505;color:#f1ebe0;display:grid;place-items:center;font-family:"Lexend",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.imx .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.imx-card{position:relative;z-index:3;width:min(560px,calc(100vw - 32px));padding:30px 30px 26px;background:#141210;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));animation:imxIn .35s ease-out both}
+.imx-k{margin:0 0 10px;color:#e2453a;font-size:11px;letter-spacing:.28em}
+.imx-card h2{margin:0 0 14px;font:400 clamp(24px,4.4vw,34px)/1.1 "Anton","Oswald",sans-serif;letter-spacing:.01em;text-wrap:balance}
+.imx-card p{margin:0 0 10px;color:rgba(241,235,224,.78);font-size:15px;line-height:1.55}
+.imx-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.imx-acts button{min-height:44px;padding:0 20px;border:0;background:#24201c;color:#f1ebe0;font:600 13px/44px "Space Grotesk","Lexend",sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.imx-acts .imx-go{background:#e2453a;color:#0a0a0a}
+.imx-acts button:focus-visible{outline:2px solid #f1ebe0;outline-offset:2px}
+.imx-sure{position:fixed;left:50%;top:50%;translate:-50% -50%}
+.imx-sure{z-index:6}
+.imx.is-bilan .imx-space,.imx.is-quit .imx-space{filter:brightness(.35);transition:filter .25s}
+.imx-space{position:absolute;inset:0}
+.imx-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;display:flex;justify-content:center;padding:max(6vh,28px) max(16px,env(safe-area-inset-right,0px)) 40vh max(16px,env(safe-area-inset-left,0px))}
+.imx-sheet{position:relative;width:min(760px,100%);min-height:120vh;margin:0;padding:clamp(28px,7vw,88px) clamp(22px,7vw,96px) 30vh;background:#f4efe4;color:#1a1612;font:400 19px/1.75 "Spectral",Georgia,serif;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.imx-sheet.ln-ligne{background-image:repeating-linear-gradient(transparent 0,transparent calc(var(--lh) - 1px),rgba(40,60,120,.14) calc(var(--lh) - 1px),rgba(40,60,120,.14) var(--lh))!important;background-position:0 calc(clamp(28px,7vw,88px) - 6px)!important}
+.imx-sheet.ln-quadrille{background-image:linear-gradient(rgba(40,60,120,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(40,60,120,.1) 1px,transparent 1px)!important;background-size:var(--lh) var(--lh)!important}
+.imx-sheet.ln-points{background-image:radial-gradient(rgba(40,60,120,.22) 1px,transparent 1.4px)!important;background-size:var(--lh) var(--lh)!important}
+.imx-prev{margin:0 0 .6em;opacity:.38;user-select:none}
+.imx-ed{min-height:60vh;outline:none;white-space:pre-wrap;word-wrap:break-word;caret-color:#e2453a}
+.imx-ed *{font:inherit!important;color:inherit!important;background:none!important;margin:0}
+.imx-ed:empty::before{content:"Écris.";opacity:.3}
+.imx-quit{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:4;min-height:40px;padding:0 14px;border:0;background:rgba(10,10,10,.6);color:rgba(241,235,224,.6);font:600 11px/40px "Space Grotesk","Lexend",sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:color .2s,background .2s}
+.imx-quit:hover,.imx-quit:focus-visible{color:#f1ebe0;background:#0a0a0a}
+.imx-quit{opacity:.55}.imx.is-in .imx-quit:hover{opacity:1}
+/* l'ouverture : le noir, une ligne de lumière qui s'étire, puis l'espace s'ouvre sur la feuille */
+.imx-open{position:absolute;inset:0;z-index:5;pointer-events:none;background:#060505;opacity:0}
+.imx.is-enter .imx-open{opacity:1;animation:imxOpen 1.25s cubic-bezier(.65,0,.2,1) forwards}
+.imx.is-enter .imx-open::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,#e2453a 25%,#f1ebe0 50%,#e2453a 75%,transparent);box-shadow:0 0 24px rgba(226,69,58,.7);scale:0 1;animation:imxLine 1.25s cubic-bezier(.65,0,.2,1) forwards}
+.imx.is-enter .imx-sheet{animation:imxSheet 1.25s cubic-bezier(.2,.7,.2,1) both}
+.imx.is-out{animation:imxOut .52s ease-in forwards}
+@keyframes imxOpen{0%,42%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(50% 0 50% 0)}}
+@keyframes imxLine{0%{scale:0 1;opacity:1}40%{scale:1 1;opacity:1}100%{scale:1 1;opacity:0}}
+@keyframes imxSheet{0%,40%{opacity:0;translate:0 24px}100%{opacity:1;translate:0 0}}
+@keyframes imxIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes imxOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.imx.is-enter .imx-open,.imx.is-enter .imx-open::before,.imx.is-enter .imx-sheet,.imx-card,.imx.is-out{animation-duration:.01s!important}}
+
+/* le bilan de la session : deux chiffres, sans cadre */
+.imx-chiffres{display:flex;flex-wrap:wrap;gap:12px 40px;margin:6px 0 16px}
+.imx-chiffres span{display:grid;gap:2px}
+.imx-chiffres b{font:400 clamp(36px,8vw,56px)/1 "Anton","Oswald",sans-serif;color:#f1ebe0;letter-spacing:.01em}
+.imx-chiffres small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(241,235,224,.6)}
+.imx.is-bilan .imx-quit{display:none}

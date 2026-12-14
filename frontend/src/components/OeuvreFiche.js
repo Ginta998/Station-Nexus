@@ -174,7 +174,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     : { id: c.id, title: c.title, sub: c.tagline || "", format: ["livre", "codex", "vhs", "vinyle", "cd", "bd", "manga"].includes(objVisiteur) ? objVisiteur : "livre", spine: legacyRel(c.jaquette) || {}, emblem: c.kanji || "核", house: (c.univers || "STATION NEXUS").toUpperCase(), cote: "SN" };
   const R = EQUIPE.rei;
   // le sommaire de la tuile Contenu : les vrais titres (chapitres du Manuscrit, épisodes, pistes), allumés quand ils sont en ligne
-  const som = texte && ms ? (ms.fields.manuscrit.plan || []).filter((x) => x.type === "chapter").map((x) => ({ t: x.title || "Chapitre", on: !!x.published }))
+  const som = texte && ms ? (ms.fields.manuscrit.plan || []).filter((x) => x.type === "chapter").map((x) => ({ t: x.title || "Chapitre", on: !!x.published && !(c.chapters || []).find((u) => u.id === x.published.chapter_id)?.masque }))
     : ((c.launch_type === "episodes" ? c.episodes : c.launch_type === "album" ? c.tracks : c.chapters) || []).map((x) => ({ t: x?.title || "Sans titre", on: true }));
   // ses données : un numéro de série et un code-barres tirés de son identifiant (toujours les mêmes pour elle)
   const h = [...String(c.id)].reduce((x, ch) => (x * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -187,7 +187,7 @@ export default function OeuvreFiche({ initial, categories = [], onClose, onSaved
     texte && !ms && n > 0 && { I: IoDocumentTextOutline, t: `Ramener les ${n} ${feuilleton ? "épisodes" : "chapitres"} dans le Manuscrit`, s: "Ensuite tu écris et publies de là-bas", k: "manuscrit" },
     !c.tagline && { I: IoImageOutline, t: "Écrire une accroche", s: "La phrase qui donne envie, sous le titre", k: "id" },
     !c.rating && { I: IoShieldCheckmarkOutline, t: "Classer l'œuvre", s: "À partir de quel âge on peut la voir", k: "credits", a: "rl-classif" },
-    !c.world_style && { I: IoGlobeOutline, t: "Choisir le monde de la fiche", s: "Cinéma, arcade, archives…", k: "world" },
+    !c.world_style && { I: IoGlobeOutline, t: "Choisir le monde de la fiche", s: "Classique, centré, grille ou cadran", k: "world" },
     !(c.credits || []).some((x) => x?.name) && { I: IoPeopleOutline, t: "Ajouter les crédits", s: "Qui a travaillé sur l'œuvre", k: "credits" },
     !c.has_audio && { I: IoMusicalNotesOutline, t: "Une musique d'ambiance", s: "Elle joue sur la fiche et dans le monde", k: "sound" },
   ].filter(Boolean);

@@ -1,4 +1,6 @@
 import SFX_MAN from "@/assets/sfx/sfx.json";
+import SONS from "@/data/sons.json";
+import { MOMENTS, ANCIENS_DEFAUTS } from "@/data/branchements";
 // Sons d'interface synthétisés — un pack par thème (Monolithe, Abysse, Elysium).
 let ctx = null;
 let noiseBuf = null;
@@ -293,7 +295,8 @@ const PACKS = {
 
 // thème -> pack (les thèmes sans pack dédié prennent Abysse)
 export const THEME_SOUND = { tengoku: "tengoku", monolithe: "monolithe", abysse: "abysse", olympe: "elysium", olympia: "elysium", neant: "neant", glacier: "glacier", neptune: "neptune", singularite: "singularite", blackhole: "blackhole", supernova: "supernova", helios: "helios", akira: "akira", aurum: "aurum", megapole: "megapole", biome: "biome", albatre: "albatre", yorha: "yorha", aincrad: "elysium", aincradnight: "glacier", frontiere: "supernova", terra: "biome", labo: "laboratoire", laboclair: "laboratoire" };
-export const packForTheme = (theme) => THEME_SOUND[theme] || "abysse";
+// « auto » : la Station parle Candy et Next Gen UI (les branchements) ; les sons fabriqués par code ne jouent plus par défaut
+export const packForTheme = () => "nexus";
 // Packs enregistrés (de vrais sons, voir Crédits) : Atelier Magicae, Nathan Gibson, JDSherbert.
 // Chaque son est chargé à la première utilisation du pack, puis gardé ; le premier clic peut donc être muet.
 const sfxCtx = require.context("@/assets/sfx", true, /\.mp3$/);
@@ -314,7 +317,17 @@ const getHall = (c) => {
 };
 /* Joue un son enregistré mis en scène : vitesse (plus lent = plus grave et ample), filtre, réverbération, panoramique, départ différé.
    Sert aux entrées de Station, où l'on superpose plusieurs prises comme en sound design. */
-export function playSfx(pack, ev, { rate = 1, gain = 1, lp = 0, hp = 0, verb = 0, pan = 0, at = 0, idx } = {}) {
+const SFX_AN = new WeakMap();
+function sfxAnalyse(b) {
+  let r = SFX_AN.get(b); if (r) return r;
+  const d = b.getChannelData(0); let pk = 0;
+  for (let i = 0; i < d.length; i += 2) { const v = Math.abs(d[i]); if (v > pk) pk = v; }
+  let on = 0; const th = pk * 0.1;
+  for (let i = 0; i < d.length; i++) { if (Math.abs(d[i]) > th) { on = i; break; } }
+  r = { onset: Math.max(0, on / b.sampleRate - 0.004), norm: pk > 0.001 ? Math.min(3, Math.max(0.35, 0.5 / pk)) : 1 };
+  SFX_AN.set(b, r); return r;
+}
+export function playSfx(pack, ev, { rate = 1, gain = 1, lp = 0, hp = 0, verb = 0, pan = 0, at = 0, idx, dur = 0 } = {}) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
   const c = getCtx(); const l = FILES[pack]?.[ev]; if (!c || !l || !l.length) return;
   const u = l[idx != null ? idx % l.length : Math.floor(Math.random() * l.length)];
@@ -325,17 +338,24 @@ export function playSfx(pack, ev, { rate = 1, gain = 1, lp = 0, hp = 0, verb = 0
     let node = src;
     if (lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = lp; node.connect(f); node = f; }
     if (hp) { const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = hp; node.connect(f); node = f; }
-    const g = c.createGain(); g.gain.value = 0.42 * gain; node.connect(g);
+    // chaque son est mesuré une fois : où il devient audible (on saute le silence ou la montée du début, souvent 40 à 600 ms,
+    // qui donnait l'impression d'un son en retard) et à quel volume (on ramène tous les packs au même niveau de crête)
+    const an = sfxAnalyse(b);
+    const lv = 0.42 * gain * an.norm;
+    const g = c.createGain(); g.gain.value = lv; node.connect(g);
     let last = g;
     if (pan && c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = pan; g.connect(pn); last = pn; }
     last.connect(out(c));
     if (verb) { const w = c.createGain(); w.gain.value = verb; last.connect(w); w.connect(getHall(c)); }
-    if (c.currentTime - when > 0.25) return; // arrivé trop tard : mieux vaut se taire qu'être à contretemps
-    src.start(Math.max(when, c.currentTime));
+    if (c.currentTime - when > (dur ? 0.08 : 0.25)) return; // arrivé trop tard : mieux vaut se taire qu'être à contretemps (un clic court ne tolère presque aucun retard)
+    const t0 = Math.max(when, c.currentTime); src.start(t0, an.onset);
+    // un son de clic reste un clic : coupé net (avec un fondu très bref) à la durée demandée, comptée depuis le moment où on l'entend
+    if (dur && b.duration - an.onset > dur) { g.gain.setValueAtTime(lv, t0 + Math.max(0, dur - 0.05)); g.gain.linearRampToValueAtTime(0.0001, t0 + dur); src.stop(t0 + dur + 0.02); }
   });
 }
 // précharge un pack enregistré (pour qu'un son joué juste après parte à l'heure)
 export const warmPack = (key) => { const c = getCtx(); if (c && WARM[key]) WARM[key](c); };
+const CLICK_CAP = { hover: 0.12, nav: 0.2, select: 0.32, back: 0.28 }; // un clic reste un clic, partout dans la Station
 const SFX_GAIN = { hover: 0.12, nav: 0.3, select: 0.4, back: 0.34, open: 0.4, close: 0.34, grant: 0.45, oops: 0.36, chirp: 0.3 };
 const SFX_FALLBACK = { close: "back", open: "select", grant: "select", chirp: "nav", oops: "back", hover: null };
 SFX_MAN.forEach((p) => {
@@ -351,21 +371,86 @@ SFX_MAN.forEach((p) => {
       const l = files[ev]?.length ? files[ev] : files[SFX_FALLBACK[ev]] || [];
       if (!l.length) return;
       const u = l[Math.floor(Math.random() * l.length)];
-      const go = (b) => { if (!b) return; const src = c.createBufferSource(); src.buffer = b; const g = c.createGain(); g.gain.value = SFX_GAIN[ev] ?? 0.3; src.connect(g); g.connect(out(c)); src.start(); };
+      const go = (b) => { if (!b) return; const an = sfxAnalyse(b); const src = c.createBufferSource(); src.buffer = b; const g = c.createGain(); const lv = (SFX_GAIN[ev] ?? 0.3) * an.norm; g.gain.value = lv; src.connect(g); g.connect(out(c)); const t0 = c.currentTime; src.start(t0, an.onset); const cap = CLICK_CAP[ev]; if (cap && b.duration - an.onset > cap) { g.gain.setValueAtTime(lv, t0 + cap - 0.05); g.gain.linearRampToValueAtTime(0.0001, t0 + cap); src.stop(t0 + cap + 0.02); } };
       const b = sfxBufs.get(u);
       if (b) go(b); else { const t0 = Date.now(); sfxGet(c, u).then((x) => { if (Date.now() - t0 < 700) go(x); }); }
     },
   };
 });
-export const SOUND_PACKS = Object.entries(PACKS).map(([key, v]) => ({ key, label: v.label, hint: v.hint }));
+// ===== La sonothèque : Candy (l'identité), Next Gen UI (les machines), les compositions, et les anciens packs (Atelier Magicae, Nathan Gibson, JDSherbert) =====
+// Chaque moment de la Station (splash, quête, Effaceurs, clic…) a un son ; l'admin le choisit (les branchements), sinon la proposition joue.
+const SON_BASE = (process.env.PUBLIC_URL || "") + "/sons/";
+const SON = Object.fromEntries(SONS.map((x) => [x.id, x]));
+let BRANCH = {};
+export const setBranchements = (m) => { BRANCH = m && typeof m === "object" ? m : {}; };
+export const sonDuMoment = (k) => { const b = BRANCH[k]; return (b && b !== ANCIENS_DEFAUTS[k] ? b : "") || MOMENTS[k]?.def || ""; };
+export const sonUrl = (id) => { if (!id || id === "aucun" || id === "none") return ""; if (id.startsWith("o:")) return sfxUrl(id.slice(2) + ".mp3"); const x = SON[id]; return x ? SON_BASE + x.f : ""; };
+const OLD_EV = { hover: "Survol", nav: "Naviguer", select: "Choisir", back: "Retour", open: "Ouvrir", close: "Fermer", grant: "Réussite", oops: "Oups" };
+export const sonNom = (id) => { if (!id || id === "aucun" || id === "none") return "Aucun son"; if (id === "labo") return "Laboratoire · le son d'origine"; if (id.startsWith("o:")) { const [pk, f] = id.slice(2).split("/"); const p = SFX_MAN.find((x) => x.key === pk); return `${p ? p.label : pk} · ${OLD_EV[(f || "").replace(/\d+$/, "")] || f}`; } return SON[id]?.n || id; };
+export const SONS_LISTE = SONS;
+const MOMENT_CAP = { survol: 0.14, onglet: 0.4, choisir: 0.45, clavier: 0.08 }; // un clic reste un clic
+const MOMENT_GAIN = { survol: 0.3, onglet: 0.55, choisir: 0.6, clavier: 0.5, ouvrir: 0.6, fermer: 0.6, revenir: 0.6, ajouter: 0.7, enregistrer: 0.7, erreur: 0.6 };
+const lastM = {};
+export function playSon(id, { gain = 1, dur = 0 } = {}) {
+  if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
+  // le son d'origine du Laboratoire : fabriqué par code, il part à l'instant
+  if (id === "labo") { const c0 = getCtx(); if (!c0) return; // l'accord du Laboratoire, joué assez fort pour un splash (le son d'interface d'origine était un murmure)
+    const room = out(c0, { time: 0.09, fb: 0.12, tone: 1800 }), dry = out(c0), k = 4 * gain;
+    [523.25, 659.25, 783.99, 987.77].forEach((f, i) => tone(c0, room, { f, at: i * 0.06, dur: 1.8, gain: 0.018 * k, attack: 0.04, lp: 2400 }));
+    tone(c0, dry, { f: 65.4, dur: 1.6, gain: 0.07 * k, attack: 0.08, lp: 220 }); return; }
+  const c = getCtx(); const u = sonUrl(id); if (!c || !u) return;
+  const t0 = performance.now();
+  sfxGet(c, u).then((b) => {
+    // arrivé trop tard : on se tait plutôt que de jouer à contretemps (les sons sont préchargés à l'ouverture, voir prechargerSons)
+    if (!b || performance.now() - t0 > (dur ? 250 : 1500)) return;
+    const an = sfxAnalyse(b); const src = c.createBufferSource(); src.buffer = b;
+    const g = c.createGain(); const lv = 0.42 * gain * an.norm; g.gain.value = lv; src.connect(g); g.connect(out(c));
+    const t = c.currentTime; src.start(t, an.onset);
+    if (dur && b.duration - an.onset > dur) { g.gain.setValueAtTime(lv, t + Math.max(0, dur - 0.05)); g.gain.linearRampToValueAtTime(0.0001, t + dur); src.stop(t + dur + 0.02); }
+  });
+}
+// joue le son d'un moment ; renvoie true si le moment est branché (« aucun » compte : le silence est un choix)
+export function playMoment(k, o = {}) {
+  const id = sonDuMoment(k); if (!id) return false;
+  const n = performance.now(); if (n - (lastM[k] || 0) < (k === "clavier" ? 28 : 70)) return true; lastM[k] = n;
+  playSon(id, { gain: MOMENT_GAIN[k] ?? 1, dur: MOMENT_CAP[k] || 0, ...o }); return true;
+}
+// précharge (pour qu'un clic parte à l'heure)
+export const warmMoments = (ks) => { const c = getCtx(); if (!c) return; ks.forEach((k) => { const u = sonUrl(sonDuMoment(k)); if (u) sfxGet(c, u); }); };
+// à l'ouverture de la Station : les sons des clics et des grands moments sont chargés tout de suite, les autres quand le navigateur souffle.
+// Un son déjà en mémoire part à l'image près ; c'était la cause des sons en retard (chargés seulement au moment de les jouer).
+const MOMENTS_VITE = ["survol", "onglet", "choisir", "revenir", "ouvrir", "fermer", "enregistrer", "erreur", "message", "clavier", "splash", "atelier_entrer", "materialisation", "shop_entrer", "lancer_jeu", "lancer_livre", "lancer_vinyle", "lancer_vhs", "lancer_codex", "monde_ouvrir"];
+export const prechargerSon = (id) => { const c = getCtx(); const u = sonUrl(id); if (c && u) sfxGet(c, u); };
+let precharge = false;
+export function prechargerSons() {
+  if (precharge || typeof window === "undefined") return; precharge = true;
+  warmMoments(MOMENTS_VITE.filter((k) => MOMENTS[k]));
+  const pk = settings.pack === "auto" ? packForTheme(settings.theme) : settings.pack; if (pk === "s-crepuscule") warmPack("s-crepuscule");
+  const reste = Object.keys(MOMENTS).filter((k) => !MOMENTS_VITE.includes(k));
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+  const lot = () => { const l = reste.splice(0, 6); if (!l.length) return; warmMoments(l); idle(lot); };
+  setTimeout(() => idle(lot), 1500);
+}
+if (typeof window !== "undefined") window.__nxMoment = (k) => playMoment(k);
+const UI_MOMENT = { hover: "survol", nav: "onglet", select: "choisir", back: "revenir", open: "ouvrir", close: "fermer", grant: "enregistrer", oops: "erreur", chirp: "message", type: "clavier" };
+let uiWarm = false;
+PACKS.nexus = {
+  label: "Nexus", hint: "Candy et Crépuscule · les sons de la Station (Next Gen UI par moments)", recorded: true,
+  play(c, ev) { if (!uiWarm) { uiWarm = true; warmMoments(Object.values(UI_MOMENT)); } const k = UI_MOMENT[ev]; if (k) playMoment(k); },
+};
+// la liste proposée : Nexus d'abord, puis les packs enregistrés ; les packs fabriqués par code ne sont plus proposés
+// « Nexus · Crépuscule » a existé un soir : Nexus contient maintenant Crépuscule, l'ancien choix joue Nexus
+PACKS["nexus-crepuscule"] = { ...PACKS.nexus, recorded: false };
+export const SOUND_PACKS = [["nexus", PACKS.nexus], ...Object.entries(PACKS).filter(([k, v]) => v.recorded && k !== "nexus")].map(([key, v]) => ({ key, label: v.label, hint: v.hint }));
 export const isValidPack = (p) => p === "auto" || p === "silence" || !!PACKS[p];
 
 export function playUiSound(event, forcePack) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
-  const key = forcePack || (settings.pack === "auto" ? packForTheme(settings.theme) : settings.pack);
+  let key = forcePack || (settings.pack === "auto" ? packForTheme(settings.theme) : settings.pack);
   if (key === "silence") return;
+  if (!PACKS[key]?.recorded) key = "nexus"; // un ancien réglage sur un son fabriqué par code : on passe aux sons de la Station
   const c = getCtx(); if (!c) return;
-  (PACKS[key] || PACKS.abysse).play(c, event);
+  (PACKS[key] || PACKS.nexus).play(c, event);
 }
 
 
@@ -376,6 +461,7 @@ function playKeyOn(c, dest, k = 1) {
 }
 // Claviers du démarrage (Réglages de l'Atelier → Ambiance du portail)
 export const PORTAL_KEYS = [
+  { key: "nexus", label: "Nexus", hint: "Frappe Next Gen UI, nette et douce (son de la Station)" },
   { key: "feutre", label: "Mécanique feutré", hint: "Thock grave, clic doux" },
   { key: "machine", label: "Machine à écrire", hint: "Frappe sèche, ruban" },
   { key: "verre", label: "Touches de verre", hint: "Tapotement cristallin, doux" },
@@ -392,14 +478,14 @@ export function playKey(k = 1, kind) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
   const n = performance.now(); if (n - lastKey < 28) return; lastKey = n;
   const c = getCtx(); if (!c) return;
-  let v = kind; if (!v) { try { v = localStorage.getItem("nx-portal-key") || "feutre"; } catch (_) { v = "feutre"; } }
+  let v = kind; if (!v) { try { v = localStorage.getItem("nx-portal-key") || "nexus"; } catch (_) { v = "nexus"; } }
+  if (v === "nexus") { playSon(sonDuMoment("clavier"), { gain: 0.5 * k, dur: 0.08 }); return; }
   keyVariant(c, out(c), v, k);
 }
 
 // Ambiances du portail (démarrage de l'Atelier). Renvoie { stop(ms) }.
 export const PORTAL_AMBIENCES = [
   { key: "archives", label: "Salle des archives", hint: "Nappe chaude, souffle de la salle" },
-  { key: "pluie", label: "Pluie sur le labo", hint: "Pluie douce derrière la vitre" },
   { key: "orbite", label: "Orbite", hint: "Nappe aérienne, carillon lointain" },
 ];
 export function startPortalAmbience(kind = "archives") {
@@ -418,12 +504,6 @@ export function startPortalAmbience(kind = "archives") {
     const lp = lowpass(520); lfo(0.05, 140, lp.frequency);
     osc(110, "triangle", 0.09, lp); osc(164.81, "triangle", 0.05, lp, 4); osc(220, "sine", 0.04, lp, -5); osc(55, "sine", 0.08, lp);
     noiseLoop("lowpass", 900, 0.4, 0.03, master);
-  } else if (kind === "pluie") {
-    const rain = noiseLoop("bandpass", 2600, 0.35, 0.09, master); lfo(0.13, 0.025, rain.gg.gain);
-    noiseLoop("lowpass", 380, 0.5, 0.06, master);
-    const lp = lowpass(360); osc(73.42, "triangle", 0.07, lp); osc(110, "sine", 0.035, lp, 3);
-    const drop = () => { if (!alive) return; noise(c, master, { dur: 0.02, gain: 0.04 + Math.random() * 0.04, f: 1800 + Math.random() * 2600, q: 6 }); timers.push(setTimeout(drop, 60 + Math.random() * 260)); };
-    timers.push(setTimeout(drop, 400));
   } else {
     const lp = lowpass(1400); lfo(0.04, 500, lp.frequency);
     osc(146.83, "sine", 0.06, lp); osc(220, "sine", 0.045, lp, 6); osc(329.63, "sine", 0.03, lp, -6); osc(440, "sine", 0.012, lp, 3);
@@ -498,8 +578,11 @@ const VOIX = {
 };
 const voixNiveau = () => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : Math.max(0, Math.min(1.5, +v)); } catch (_) { return 1; } };
 let lastBlip = 0;
+// les grands moments de l'Équipe et des Effaceurs passent par les branchements (Candy) ; les voix (les « blips ») restent les leurs
+const VOIX_MOMENT = { quete_accepte: "quete_nouvelle", quete_fin: "quete_finie", quete: "quete_nouvelle", secret: "secret", entre: "equipe_bulle", choix: "equipe_suite", aspire: "effaceurs_arrivent" };
 export function playVoix(who, ev = "blip", ch = "", radio = false) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
+  if (VOIX_MOMENT[ev] && playMoment(VOIX_MOMENT[ev])) return;
   const lvl = voixNiveau(); if (!lvl) return;
   const c = getCtx(); if (!c) return;
   const v = VOIX[who] || VOIX.ines; const d = out(c); const k = v.k * lvl;
@@ -595,4 +678,42 @@ export async function musiqueEnvers(on) {
     if (!envers) return;
     el.preservesPitch = false; el.playbackRate = 0.6; envers = { el, relance: false };
   }
+}
+
+// ============ la partition du Seuil (l’entrée de l'Atelier façon NieR / Marathon) ============
+// Pas de nappe : chaque son répond à ce qu'on voit. L'écran s'allume (un bip et un balayage), chaque case de la jauge
+// qui s'allume fait un petit tic qui monte, chaque étape validée sonne deux notes, la bande « ACCÈS AUTORISÉ » balaie
+// l'étiquette avec un souffle, l'accord se pose, puis l'écran se referme d'un déclic.
+export function partitionSeuil() {
+  const c = getCtx(); const vide = { progress() {}, step() {}, arrive() {}, close() {}, stop() {} };
+  if (!c || settings.muted) return vide;
+  const bus = out(c, { time: 0.12, fb: 0.18, tone: 2600 });
+  let vivant = true, cases = 0, dernier = 0;
+  // l'écran s'allume
+  tone(c, bus, { type: "square", f: 1760, dur: 0.05, gain: 0.025, lp: 4000 });
+  tone(c, bus, { type: "sine", f: 220, f2: 880, at: 0.04, dur: 0.35, gain: 0.03, attack: 0.02, lp: 3000 });
+  noise(c, bus, { at: 0.02, dur: 0.25, gain: 0.02, type: "highpass", f: 3000, q: 0.7, attack: 0.05 });
+  const GAMME = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  return {
+    progress(v) { if (!vivant) return; const n = Math.floor(Math.max(0, Math.min(1, v)) * 40); const now = c.currentTime;
+      while (cases < n) { cases++; if (now - dernier < 0.045) continue; dernier = now;
+        tone(c, bus, { type: "triangle", f: 900 + cases * 22, dur: 0.035, gain: 0.018, attack: 0.002, lp: 5000 }); } },
+    step(i) { if (!vivant || i <= 0) return; const f = GAMME[Math.min(i - 1, GAMME.length - 1)];
+      tone(c, bus, { type: "sine", f, dur: 0.22, gain: 0.04, attack: 0.005, lp: 3200, mod: { ratio: 3, index: 0.25 } });
+      tone(c, bus, { type: "sine", f: f * 1.5, at: 0.09, dur: 0.3, gain: 0.03, attack: 0.005, lp: 3200 });
+      noise(c, bus, { dur: 0.03, gain: 0.02, type: "bandpass", f: 4200, q: 4 }); },
+    arrive() { if (!vivant) return;
+      // la bande balaie l'étiquette (0,5 s), puis le trait rouge se trace et le carré clignote trois fois
+      const t = c.currentTime, s = c.createBufferSource(); s.buffer = getNoise(c); const fl = c.createBiquadFilter(); fl.type = "bandpass"; fl.Q.value = 1.2;
+      fl.frequency.setValueAtTime(500, t); fl.frequency.exponentialRampToValueAtTime(6000, t + 0.5); const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      s.connect(fl); fl.connect(g); g.connect(bus); s.start(t); s.stop(t + 0.6);
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => tone(c, bus, { f, at: 0.45 + k * 0.035, dur: 1.1, gain: 0.03, attack: 0.01, lp: 3600 }));
+      tone(c, bus, { f: 130.8, at: 0.45, dur: 0.6, gain: 0.07, attack: 0.01, lp: 400 });
+      [0, 1, 2].forEach((k) => tone(c, bus, { type: "square", f: 1320, at: 0.55 + k * 0.25, dur: 0.04, gain: 0.015, lp: 3500 })); },
+    close() { if (!vivant) return; vivant = false;
+      tone(c, bus, { type: "triangle", f: 700, f2: 180, dur: 0.18, gain: 0.04, attack: 0.003, lp: 2400 });
+      noise(c, bus, { at: 0.12, dur: 0.06, gain: 0.03, type: "lowpass", f: 900, q: 1 }); },
+    stop() { vivant = false; },
+  };
 }

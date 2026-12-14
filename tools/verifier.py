@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Les vérifications d'avant push, en une commande : le test de sécurité, puis les parcours dans l'aperçu.
+Les vérifications d'avant push, en une commande : le test de sécurité, les parcours dans l'aperçu, puis les parcours des artefacts.
 Le résultat est écrit dans backend/tour/verifications.json : la tour de contrôle (Sécurité › Vérifications) l'affiche.
     python3 tools/verifier.py            (l'aperçu doit être servi sur http://localhost:8766, voir tools/parcours/parcours.py)
 Rien de privé : des noms de parcours, des OK / échecs et des scores.
@@ -38,9 +38,14 @@ def parcours():
                 print(("OK   " if ok else "ÉCHEC"), W, f.__name__, msg)
     return out
 
+def artefacts():
+    sys.path.insert(0, str(ICI / "tools" / "parcours"))
+    import artefacts as A
+    return A.lancer()
+
 if __name__ == "__main__":
     s = securite(); print("sécurité", s)
-    pr = parcours()
+    pr = parcours() + artefacts()
     SORTIE.write_text(json.dumps({"date": datetime.now(timezone.utc).isoformat(timespec="seconds"), "securite": s, "parcours": pr}, ensure_ascii=False, indent=1), encoding="utf-8")
     ko = sum(1 for x in pr if not x["ok"]) + (0 if s and s["ok"] == s["total"] else 1)
     print(f"\n{len(pr) - sum(1 for x in pr if not x['ok'])} / {len(pr)} parcours · sécurité {s['ok'] if s else '?'} / {s['total'] if s else '?'}")

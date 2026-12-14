@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/context/AppContext";
-import { playKey, playUiSound } from "@/lib/sound";
+import { playKey, playMoment, playSon, playUiSound, sonDuMoment } from "@/lib/sound";
 import { toCss } from "@/lib/uiScale";
 import "@/components/atelier/labo.css";
 
@@ -29,12 +29,15 @@ export function Decode({ text, speed = 34, tick, className, onDone }) {
 // Splash de l'Atelier — style « Laboratoire » : anneaux lents, vérification des accès, progression réelle.
 // Les couleurs et polices viennent du thème actif. Passable (bouton, Échap, Entrée, Espace).
 const ATELIER_WORDS = { word: "ATELIER NEXUS", sub: "ESPACE DE CRÉATION", os: "OS", osSub: "工房", checking: "VÉRIFICATION DES ACCÈS", granted: "ACCÈS AUTORISÉ", smallA: "認証 · SESSION EN COURS", smallB: "許可 · BIENVENUE AU PONT", done: "ACCÈS AUTORISÉ" };
-export default function AtelierLoader({ progress, label, steps = [], step = 0, granted, error, leaving, onLeave, onSkip }) {
+export default function AtelierLoader({ progress, label, steps = [], step = 0, granted, error, leaving, onLeave, onSkip, son }) {
   const W = ATELIER_WORDS;
   const { muted } = useApp();
   const [canSkip, setCanSkip] = useState(false);
   useEffect(() => { const t = setTimeout(() => setCanSkip(true), 400); return () => clearTimeout(t); }, []);
-  useEffect(() => { if (granted && !muted) playUiSound("grant", "laboratoire"); }, [granted]); // eslint-disable-line react-hooks/exhaustive-deps
+  // le Laboratoire garde son son d'origine (l'ancien réglage par défaut, c11, y revient)
+  // le Laboratoire d'origine : la frappe « feutre » lettre par lettre, et le petit accord d'accès d'avant
+  const labo = !son && ["c11", "labo", ""].includes(sonDuMoment("atelier_entrer"));
+  useEffect(() => { if (!granted || muted) return; if (son) playSon(son); else if (labo) playUiSound("grant", "laboratoire"); else playMoment("atelier_entrer"); }, [granted]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!onSkip) return undefined;
     const k = (e) => { if (canSkip && ["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); onSkip(); } };
@@ -42,7 +45,7 @@ export default function AtelierLoader({ progress, label, steps = [], step = 0, g
     return () => window.removeEventListener("keydown", k);
   }, [onSkip, canSkip]);
   // Une frappe de clavier par lettre affichée
-  const tick = () => { if (!muted) playKey(0.9); };
+  const tick = () => { if (!muted) playKey(0.9, labo ? "feutre" : undefined); };
   // Parallaxe douce des anneaux + coordonnées du pointeur
   const root = useRef(null);
   useEffect(() => {

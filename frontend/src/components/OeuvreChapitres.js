@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { IoClose, IoCreateOutline, IoDocumentTextOutline, IoImageOutline, IoTimeOutline, IoCloudUploadOutline, IoCloudOfflineOutline, IoRefreshOutline, IoAlertCircleOutline } from "react-icons/io5";
+import { IoClose, IoCreateOutline, IoDocumentTextOutline, IoImageOutline, IoTimeOutline, IoCloudUploadOutline, IoCloudOfflineOutline, IoRefreshOutline, IoAlertCircleOutline, IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
 import { RatingFields, RatingBadge } from "@/components/Classement";
-import { chapitresDuManuscrit, etatChapitre, publierChapitre, depublierChapitre, oublierCorrection } from "@/lib/publierChapitre";
+import { chapitresDuManuscrit, etatChapitre, publierChapitre, depublierChapitre, oublierCorrection, masquerChapitre } from "@/lib/publierChapitre";
 
 // La liste des chapitres d'une œuvre écrite : chaque ligne dit où en est le chapitre et fait le geste en un toucher.
 // Publier · Programmer · Mettre à jour · Dépublier. La classification se demande une seule fois, à la première publication.
@@ -27,6 +27,7 @@ export default function OeuvreChapitres({ c, ms, mot = "chapitre", typeLabel = "
     setBusy(x.ch.node.id);
     try {
       if (quoi === "depub") { await depublierChapitre(at, ms, x); toast.success("Chapitre retiré de ta Station : il reste dans le Manuscrit"); }
+      else if (quoi === "masquer" || quoi === "afficher") { await masquerChapitre(c.id, x.ch.node.published.chapter_id, quoi === "masquer"); toast.success(quoi === "masquer" ? "Masqué : tes lecteurs ne le voient plus, rien n'est supprimé" : "Réaffiché : il est de nouveau sur ta Station"); }
       else { const rel = quoi === "prog" ? new Date(opt.date || date).toISOString() : "";
         await publierChapitre(at, ms, x, { creation_id: c.id, release_at: rel, rating: opt.rating || null });
         toast.success(quoi === "prog" ? `Programmé : il sort le ${jour(rel)}` : quoi === "maj" ? "Mis à jour sur ta Station" : "Publié : il est sur ta Station"); }
@@ -40,10 +41,10 @@ export default function OeuvreChapitres({ c, ms, mot = "chapitre", typeLabel = "
     <div className={"of-pan" + (sortant ? " sort" : "")} role="dialog" aria-label="Le contenu" data-testid="fiche-chapitres">
       <header className="of-top"><button type="button" className="of-ico" onClick={fermer} aria-label="Revenir à la page de l'œuvre" data-testid="chap-close"><IoClose size={20} /></button><b>Le contenu</b></header>
       <div className="of-pan-c">
-        <p className="of-k">// {sc ? "LE SCÉNARIO" : `${L.length} ${mot.toUpperCase()}${L.length > 1 ? "S" : ""}`} · {L.filter((x) => x.ch.node.published).length} EN LIGNE</p>
+        <p className="of-k">// {sc ? "LE SCÉNARIO" : `${L.length} ${mot.toUpperCase()}${L.length > 1 ? "S" : ""}`} · {L.filter((x) => x.ch.node.published && etatChapitre(x, c).k !== "masque").length} EN LIGNE</p>
         {changerType && <div className="of-chtype" data-testid="chap-type"><span>// TYPE</span><b>{sc ? "Scénario" : typeLabel}</b><button type="button" onClick={changerType} data-testid="chap-type-changer">Changer de type</button></div>}
         <p className="of-pan-dit">Touche un titre pour l'écrire dans le Manuscrit. Le bouton à droite fait le geste : publier, programmer, mettre à jour, dépublier.</p>
-        <ol className="of-chl of-chl2">{L.map((x, i) => { const e = etatChapitre(x); const id = x.ch.node.id; const a = ask?.id === id ? ask : null; const b = busy === id; return (
+        <ol className="of-chl of-chl2">{L.map((x, i) => { const e = etatChapitre(x, c); const id = x.ch.node.id; const a = ask?.id === id ? ask : null; const b = busy === id; return (
           <li key={id} style={{ "--i": i }} className={"k-" + e.k + (a ? " ouvert" : "")}>
             <div className="of-chr">
               <button type="button" className="of-chw" onClick={() => ecrire(id)} data-testid={`chap-${i}`}>
@@ -57,12 +58,14 @@ export default function OeuvreChapitres({ c, ms, mot = "chapitre", typeLabel = "
                 {e.k === "brouillon" && <><button type="button" className="of-chb pri" disabled={b} onClick={() => { tap(); go(x, "pub"); }} data-testid={`chap-pub-${i}`}><IoCloudUploadOutline /> {b ? "…" : "Publier"}</button>
                   <button type="button" className="of-chb ico" disabled={b} onClick={() => { tap(); setAsk(a?.quoi === "date" ? null : { id, quoi: "date" }); }} aria-label="Programmer une date de sortie" title="Programmer" data-testid={`chap-prog-${i}`}><IoTimeOutline /></button></>}
                 {e.k !== "brouillon" && e.change && <button type="button" className="of-chb pri" disabled={b} onClick={() => { tap(); e.corrige ? setAsk({ id, quoi: "maj" }) : go(x, "maj"); }} data-testid={`chap-maj-${i}`}><IoRefreshOutline /> {b ? "…" : "Mettre à jour"}</button>}
+                {e.k === "masque" && <button type="button" className="of-chb pri" disabled={b} onClick={() => { tap(); go(x, "afficher"); }} data-testid={`chap-afficher-${i}`}><IoEyeOutline /> {b ? "…" : "Réafficher"}</button>}
+                {e.k !== "brouillon" && e.k !== "masque" && <button type="button" className="of-chb ico" disabled={b} onClick={() => { tap(); go(x, "masquer"); }} aria-label="Masquer (le public ne le voit plus, rien n'est supprimé)" title="Masquer" data-testid={`chap-masquer-${i}`}><IoEyeOffOutline /></button>}
                 {e.k !== "brouillon" && <button type="button" className="of-chb" disabled={b} onClick={() => { tap(); setAsk(a?.quoi === "depub" ? null : { id, quoi: "depub" }); }} data-testid={`chap-depub-${i}`}><IoCloudOfflineOutline /> {e.k === "prog" ? "Annuler" : "Dépublier"}</button>}
               </div>
             </div>
             {a?.quoi === "date" && <div className="of-chask"><p>// QUAND IL SORT</p><div className="of-chrow"><input type="datetime-local" value={date} min={demainMidi().slice(0, 10) + "T00:00"} onChange={(ev) => setDate(ev.target.value)} aria-label="Date et heure de sortie" />
               <button type="button" className="of-chb pri" disabled={b || !date} onClick={() => go(x, "prog")} data-testid={`chap-prog-ok-${i}`}>Programmer</button></div></div>}
-            {a?.quoi === "depub" && <div className="of-chask"><p>Il quitte ta Station (avec son image et sa musique de lecture). Son texte reste dans le Manuscrit : tu pourras le republier.</p><div className="of-chrow"><button type="button" className="of-chb" onClick={() => setAsk(null)}>Garder en ligne</button><button type="button" className="of-chb dang" disabled={b} onClick={() => go(x, "depub")} data-testid={`chap-depub-ok-${i}`}>{e.k === "prog" ? "Annuler la sortie" : "Dépublier"}</button></div></div>}
+            {a?.quoi === "depub" && <div className="of-chask"><p>Il quitte ta Station (avec son image et sa musique de lecture). Son texte reste dans le Manuscrit : tu pourras le republier. Pour le cacher sans rien perdre, « Masquer » suffit.</p><div className="of-chrow"><button type="button" className="of-chb" onClick={() => setAsk(null)}>Garder en ligne</button>{e.k !== "masque" && e.k !== "prog" && <button type="button" className="of-chb" disabled={b} onClick={() => go(x, "masquer")}><IoEyeOffOutline /> Masquer plutôt</button>}<button type="button" className="of-chb dang" disabled={b} onClick={() => go(x, "depub")} data-testid={`chap-depub-ok-${i}`}>{e.k === "prog" ? "Annuler la sortie" : "Dépublier"}</button></div></div>}
             {a?.quoi === "maj" && <div className="of-chask"><p>Ce chapitre a été corrigé dans le livre le {jour(e.corrige.date)}, et une partie n'a pas trouvé sa place dans le Manuscrit. Mettre à jour remplacera cette correction en ligne.</p><div className="of-chrow"><button type="button" className="of-chb" onClick={() => setAsk({ id, quoi: "voir" })}>Voir la correction</button><button type="button" className="of-chb dang" disabled={b} onClick={() => go(x, "maj")} data-testid={`chap-maj-ok-${i}`}>Remplacer quand même</button></div></div>}
             {a?.quoi === "voir" && <div className="of-chask"><p>// LA VERSION CORRIGÉE DANS LE LIVRE · copie ce qu'il te faut dans le Manuscrit</p><div className="of-chvoir" dangerouslySetInnerHTML={{ __html: e.corrige?.html || "" }} />
               <div className="of-chrow"><button type="button" className="of-chb" onClick={() => ecrire(id)}>Ouvrir le Manuscrit</button><button type="button" className="of-chb pri" onClick={async () => { await oublierCorrection(at, ms, id); setAsk(null); await change(); toast.success("Noté : la correction est reprise"); }}>C'est repris</button></div></div>}

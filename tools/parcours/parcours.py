@@ -101,6 +101,54 @@ def fiche_oeuvre(c):
     assert pg.locator("[data-testid=chap-classe]").count() == 1, "la classification n'est pas demandée pour une œuvre non classée"
 
 
+def masquer(c):
+    """Masquer un chapitre : il quitte la vitrine sans être dépublié, se réaffiche ; même chose pour un épisode vidéo."""
+    pg = c.rapatrier(); pg.click("[data-testid=rapatriement-ok]"); pg.wait_for_timeout(1500)
+    pg.locator(".ow-tuile", has_text="Born X Burn").last.click(); pg.wait_for_timeout(3000)
+    pg.click("[data-testid=fiche-contenu]"); pg.wait_for_timeout(1500)
+    pg.locator("[data-testid^=chap-masquer-]").first.click(); pg.wait_for_timeout(2500)
+    assert c.db("window.__NX_DB.creations.find(x=>x.id==='cr1').chapters[0].masque") is True, "le chapitre n'est pas masqué"
+    assert pg.locator(".k-masque").count() >= 1, "l'état « Masqué » ne s'affiche pas"
+    c.capture("masquer")
+    pg.locator("[data-testid^=chap-afficher-]").first.click(); pg.wait_for_timeout(2500)
+    assert not c.db("window.__NX_DB.creations.find(x=>x.id==='cr1').chapters[0].masque"), "le chapitre ne se réaffiche pas"
+    pg = c.fiche("cr13")
+    pg.click("[data-testid=fiche-contenu]"); pg.wait_for_timeout(1500)
+    pg.click("[data-testid=ep-masquer-0]"); pg.wait_for_timeout(2000)
+    assert c.db("window.__NX_DB.creations.find(x=>x.id==='cr13').episodes[0].masque") is True, "l'épisode n'est pas masqué"
+    c.capture("masquer_episode")
+
+
+def manuscrit_marge(c):
+    """Manuscrit : note du chapitre, fiche personnage depuis un modèle, version de scène comparée, export EPUB et Word."""
+    import zipfile, io
+    pg = c.rapatrier(); pg.click("[data-testid=rapatriement-ok]"); pg.wait_for_timeout(1500)
+    pg.locator(".ow-tuile", has_text="Born X Burn").last.click(); pg.wait_for_timeout(3000)
+    pg.click("[data-testid=fiche-contenu]"); pg.wait_for_timeout(1500)
+    pg.click("[data-testid=chap-0]"); pg.wait_for_timeout(5000)
+    pg.click("[data-testid=ms-rail-fiches]"); pg.wait_for_timeout(800)
+    pg.fill("[data-testid=ms-note]", "Placer la cicatrice avant la scène du toit."); pg.click("[data-testid=ms-note-ok]"); pg.wait_for_timeout(1200)
+    pg.click("[data-testid=ms-fiche-add-character]"); pg.fill("[data-testid=ms-fiche-nom]", "Kaï"); pg.click("[data-testid=ms-tpl-personnage-express]"); pg.wait_for_timeout(1500)
+    assert "Note du chapitre enregistrée" in c.toasts() and pg.locator("[data-testid=ms-fiches] .mf-f").count() == 1, f"fiches : {c.toasts()}"
+    c.capture("manuscrit_marge")
+    pg.click(".msx-ph button[aria-label=Fermer]"); pg.wait_for_timeout(400)
+    pg.click("[data-testid=ms-ver]"); pg.wait_for_timeout(600)
+    pg.fill("[data-testid=ms-vscene-nom]", "Fin sombre"); pg.click("[data-testid=ms-vscene-garder]"); pg.wait_for_timeout(1500)
+    pg.click("[data-testid=ms-ver]"); pg.wait_for_timeout(400)
+    pg.evaluate("""(()=>{const f=document.querySelector('.msx-flow[contenteditable=true]'); const p=f.querySelector('p'); p.textContent='Une phrase toute neuve ouvre la scène. '+p.textContent; f.dispatchEvent(new InputEvent('input',{bubbles:true}));})()""")
+    pg.wait_for_timeout(2000)
+    pg.click("[data-testid=ms-ver]"); pg.wait_for_timeout(600)
+    pg.locator("[data-testid^=ms-vscene-cmp-]").first.click(); pg.wait_for_timeout(800)
+    assert "Une phrase toute neuve" in (pg.locator("[data-testid=ms-cmp] .mf-cmpb ins").first.text_content() or ""), "la comparaison ne montre pas l'ajout"
+    pg.click("[data-testid=ms-ver]"); pg.wait_for_timeout(400)
+    if pg.locator(".msx-done").count(): pg.click(".msx-done"); pg.wait_for_timeout(500)
+    pg.click("[data-testid=ms-rail-publier]"); pg.wait_for_timeout(800)
+    for k, part in (("epub", "OEBPS/ch001.xhtml"), ("docx", "word/document.xml")):
+        with pg.expect_download() as d: pg.click(f"[data-testid=ms-export-{k}]")
+        z = zipfile.ZipFile(io.BytesIO(open(d.value.path(), "rb").read()))
+        assert "Une phrase toute neuve" in z.read(part).decode(), f"l'export {k} n'a pas le texte"
+
+
 def sortie(c):
     """La sortie : trois grands choix et le récapitulatif."""
     pg = c.fiche("cr1")
@@ -258,7 +306,7 @@ def lisibilite(c):
     assert not p, "trop pâle sur son fond : " + ", ".join(p[:6])
 
 
-PARCOURS = [modifier_livre, fiche_oeuvre, sortie, reecrire, feuilleton, feuilleton_commentaires, serie_video, serie_sans_lien, editeur_type, rapatriement, controle, lisibilite]
+PARCOURS = [modifier_livre, fiche_oeuvre, masquer, manuscrit_marge, sortie, reecrire, feuilleton, feuilleton_commentaires, serie_video, serie_sans_lien, editeur_type, rapatriement, controle, lisibilite]
 
 if __name__ == "__main__":
     noms = [a for a in sys.argv[1:] if not a.isdigit()]; tailles = [int(a) for a in sys.argv[1:] if a.isdigit()] or [390, 1280]

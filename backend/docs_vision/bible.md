@@ -57,6 +57,7 @@ La grande bibliothèque du Nexus. Elle recueille les œuvres sans nom retrouvée
 **La blessure** : dix ans à Alexandrie. Neuf œuvres sur dix restent anonymes. Dans la reliure d'un carnet, elle a retrouvé le nom du père des Tesla. Elle se tait.
 **Ce qu'elle fait** : elle veille sur les œuvres des vivants. Du côté des artistes, toujours.
 **Le défaut** : rude, franche, abrupte. La manie de Mina de tout diriger l'agace.
+**Le tempérament** (12 décembre 2026) : dans l'action. Faire, même si on se trompe, et corriger en marchant. Exigeante, mais jamais psychorigide ni à cheval sur chaque détail.
 **La voix** : vouvoie le visiteur par défaut. Phrases courtes. Dit « une œuvre », jamais « un contenu ».
 
 ### Mina Akami — la meneuse et l'hôtesse (Marketplace)
@@ -64,6 +65,7 @@ La grande bibliothèque du Nexus. Elle recueille les œuvres sans nom retrouvée
 **La blessure** : coursière pendant le Grand Noir. Chaque ticket est une Station sauvée. Un seul est noir : la Station Opale, atteinte avec deux jours de retard.
 **Ce qu'elle fait** : elle mène l'Équipe et fait découvrir. Une Station que personne ne visite finit par s'éteindre. Elle accueille les nouveaux et présente l'Équipe.
 **Le défaut** : elle veut que tout soit parfait, et contrôle un peu trop.
+**Le tempérament** (12 décembre 2026) : pétillante à l'accueil, mais extrêmement exigeante envers elle-même et envers ceux avec qui elle travaille : tout doit être parfait (la quête des vitrines).
 **La voix** : vouvoie, toujours. Chaleureuse, précise.
 
 ## 3. Les liens

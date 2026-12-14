@@ -1,6 +1,6 @@
 import { setModules } from "@/lib/modulesEtat";
 import { useEffect, useRef, useState } from "react";
-import { IoSettingsOutline, IoExitOutline, IoSearch, IoExpandOutline, IoContractOutline } from "react-icons/io5";
+import { IoClose, IoSettingsOutline, IoExitOutline, IoSearch, IoExpandOutline, IoContractOutline } from "react-icons/io5";
 import { LiveBunny } from "@/components/StationLogo";
 import { NxIcon, useAtelierIconPack } from "@/lib/icons";
 import { useApp } from "@/context/AppContext";
@@ -42,6 +42,10 @@ import RadioView, { useRadio, RadioEngine, RadioBar, RadioMini } from "@/compone
 import { CreationsHome, Rapatriement, NouvelleCreation } from "@/components/atelier/Creations";
 import { ControleStation } from "@/components/atelier/Controle";
 import OeuvreForm from "@/components/atelier/OeuvreForm";
+import { navModeDe } from "@/components/atelier/Coques";
+import { NavHome, NavPageRail, NavLauncher, isNav, useRailStyle } from "@/components/atelier/navs/Navs";
+import { PanneauRapide, CoteACote, useGlisse, useArbre, poser, appliGeste, APP_MIME } from "@/components/atelier/navs/Volets";
+import { useCoque } from "@/components/atelier/Coques";
 // la page Vision est sortie de l'Atelier : elle vit dans la tour de contrôle, avec les documents du projet
 function VisionDemenage() {
   const go = () => { try { sessionStorage.setItem("nx-tour-onglet", "vision"); } catch (_) { /* rien */ } window.dispatchEvent(new CustomEvent("nx-go-tour")); };
@@ -72,8 +76,11 @@ import NetworkView from "@/components/atelier/NetworkView";
 import { PublishHost, oeuvreOfCreation, oeuvreFromCreation, goStation } from "@/components/atelier/StationLink";
 import { getCreation } from "@/lib/api";
 
-const Dock = ({ icon, label, sub, on, onClick, testid, color, kanji, badge, drop, menu }) => (
-  <button className={"at-dock-b" + (on ? " on" : "")} onClick={onClick} data-testid={testid} title={label} {...(drop ? itemDrop(drop) : {})} {...(menu ? pressMenu(menu) : {})}>
+// le volet de côté : l'Atelier se charge dans une petite fenêtre (?cote=page), qui se comporte comme un écran étroit
+const COTE = (() => { try { return new URLSearchParams(window.location.search).get("cote") || ""; } catch (_) { return ""; } })();
+if (COTE) { try { document.documentElement.classList.add("nx-en-cote"); } catch (_) { /* rien */ } }
+const Dock = ({ icon, label, sub, on, onClick, testid, color, kanji, badge, drop, menu, geste }) => (
+  <button className={"at-dock-b" + (on ? " on" : "")} onClick={onClick} data-testid={testid} title={label} {...(drop ? itemDrop(drop) : {})} {...(menu ? pressMenu(menu) : {})} {...(geste || {})}>
     <span className="ic" style={color ? { color } : undefined}>{kanji ? <b>{kanji}</b> : icon}</span>
     <span className="tx"><span className="lb">{label}{badge > 0 && <span className="bd">{badge}</span>}</span>{sub && <span className="sb mono">// {sub}</span>}</span>
   </button>
@@ -85,7 +92,7 @@ function FsBtn() {
   const [fs, setFs] = useState(typeof document !== "undefined" && !!document.fullscreenElement);
   useEffect(() => { const h = () => setFs(!!document.fullscreenElement); document.addEventListener("fullscreenchange", h); return () => document.removeEventListener("fullscreenchange", h); }, []);
   const toggle = () => { try { if (document.fullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); else { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); } } catch (_) {} };
-  return <button className="at-icon at-fs" onClick={toggle} title={fs ? "Quitter le plein écran" : "Plein écran"} data-testid="atelier-fullscreen">{fs ? <NxIcon pack={fp || undefined} name="reduire" size={18}><IoContractOutline size={17} /></NxIcon> : <NxIcon pack={fp || undefined} name="plein" size={18}><IoExpandOutline size={17} /></NxIcon>}</button>;
+  return <button className="at-icon at-fs at-fsb" onClick={toggle} title={fs ? "Quitter le plein écran" : "Plein écran"} data-testid="atelier-fullscreen">{fs ? <NxIcon pack={fp || undefined} name="reduire" size={18}><IoContractOutline size={17} /></NxIcon> : <NxIcon pack={fp || undefined} name="plein" size={18}><IoExpandOutline size={17} /></NxIcon>}</button>;
 }
 
 function ShipClock() {
@@ -104,6 +111,7 @@ export default function AtelierApp({ onLeave }) {
   const atPack = useAtelierIconPack();
   // une page demandée depuis ailleurs (ex. Sayuri, dans les Paramètres : « ta page Sécurité »)
   const [view, setView] = useState(() => { if (window.__NX_ESSAI && ESSAI_PAGES[window.__NX_ESSAI]) return { name: ESSAI_PAGES[window.__NX_ESSAI] };
+    if (COTE) return { name: COTE }; // l'Atelier ouvert dans le volet de côté : une seule appli, en version réduite
     // un rechargement pendant que la page d'une œuvre était ouverte dans l'Atelier : on la rouvre, au même écran
     try { const r = JSON.parse(sessionStorage.getItem("nx-fiche") || "null"); if (r?.at && r.cid) { sessionStorage.removeItem("nx-fiche"); sessionStorage.setItem("nx-fiche-reprise", JSON.stringify(r)); return { name: "creations", fiche: r.cid }; } } catch (_) { /* rien */ }
     try { const v = sessionStorage.getItem("nx-at-view"); const ms = sessionStorage.getItem("nx-at-ms"); if (v) return ms && v === "manuscrit" ? { name: v, id: ms } : { name: v }; } catch (_) { /* rien */ } return { name: "home" }; });
@@ -148,8 +156,16 @@ export default function AtelierApp({ onLeave }) {
   const [dockOpen, setDockOpen] = useState(() => { try { return localStorage.getItem("nexus-dock") !== "0"; } catch (_) { return true; } });
   const toggleDock = () => setDockOpen((o) => { const n = !o; try { localStorage.setItem("nexus-dock", n ? "1" : "0"); } catch (_) {} return n; });
   const [menuOpen, setMenuOpen] = useState(false);
-  const [navHub, setNavHub] = useState(() => { try { return (localStorage.getItem("nexus-nav-mode") || "hub") === "hub"; } catch (_) { return true; } });
-  useEffect(() => { const on = () => setNavHub((localStorage.getItem("nexus-nav-mode") || "hub") === "hub"); window.addEventListener("nexus-nav-mode", on); return () => window.removeEventListener("nexus-nav-mode", on); }, []);
+  // la façon de naviguer (Réglages › Navigation) : Cristal, le Hub (téléphone) ou le Classique
+  const [navMode, setNavMode] = useState(() => { try { return navModeDe(localStorage.getItem("nexus-nav-mode")); } catch (_) { return "hub"; } });
+  useEffect(() => { const on = () => setNavMode(navModeDe(localStorage.getItem("nexus-nav-mode"))); window.addEventListener("nexus-nav-mode", on); return () => window.removeEventListener("nexus-nav-mode", on); }, []);
+  const [petit, setPetit] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width:760px)").matches);
+  useEffect(() => { const m = window.matchMedia("(max-width:760px)"); const f = () => setPetit(m.matches); m.addEventListener?.("change", f); return () => m.removeEventListener?.("change", f); }, []);
+  useEffect(() => { const f = (e) => { if (e.detail === "rei") setBunny(true); }; window.addEventListener("nx-parler", f); return () => window.removeEventListener("nx-parler", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const navHub = navMode === "hub"; const lay = isNav(navMode); const railSt = useRailStyle();
+  // navigation classique : le menu de gauche peut aussi être le nouveau (icônes seules, icônes et noms), si tu le choisis
+  const railNeuf = !lay && !navHub && !petit && ["icones", "noms"].includes(railSt);
+  const setMode = (k) => { try { localStorage.setItem("nexus-nav-mode", k); } catch (_) { /* rien */ } setNavMode(k); window.dispatchEvent(new Event("nexus-nav-mode")); };
   const launch = (s) => { sfx("select"); setScreen(s); };
   const setMini = (s) => setScreen(s && { ...s, mini: true });
   const [dragging, setDragging] = useState(false);
@@ -180,6 +196,7 @@ export default function AtelierApp({ onLeave }) {
     })();
   }, [!!at.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const ctx = { at, go, open, launch, mini: (s) => setMini(s), editUniverse: setUForm, editOeuvre: setOForm, importDocs, openBrains: () => setBrains(true) };
+  const navD = useCoque(ctx); // les données des navigations (œuvres, fiches récentes, tâches, favoris)
 
   useEffect(() => {
     let depth = 0;
@@ -213,13 +230,55 @@ export default function AtelierApp({ onLeave }) {
     <Dock key={e.id} icon={p === "@bunny" && e.pages.length === 1 && !e.icon && !menu.icons?.["@bunny"] ? <img className="eq-mini sm" src={faceUrl("rei", "sourire")} alt="" draggable="false" /> : <EntryIcon e={e} menu={menu} pack={atPack || undefined} />} label={entryLabel(e)} sub={entrySub(e)}
       badge={(e.pages.includes("inbox") ? inbox.length : 0) + (e.pages.includes("tasks") ? at.tasks.filter((t) => !t.done).length : 0)}
       on={(e.pages.includes("@focus") && focusMode) || (e.pages.includes("@bunny") && bunny) || (!focusMode && e.pages.includes(here))}
-      onClick={() => openPage(p)} testid={`atelier-nav-${p.replace("@", "")}`} drop={e.pages.includes("universes") || e.pages.includes("inbox") ? dropToUniverse(at, null) : undefined} menu={menuFor(p)} />); };
+      onClick={() => openPage(p)} testid={`atelier-nav-${p.replace("@", "")}`} drop={e.pages.includes("universes") || e.pages.includes("inbox") ? dropToUniverse(at, null) : undefined} {...(p.startsWith("@") || p === "home" ? { menu: menuFor(p) } : { geste: appliGeste(p, () => menuFor(p)().entries) })} />); };
   const crumb = { home: "PONT DE COMMANDEMENT", universes: "NEXUS DRIVE", templates: "BIBLIOTHÈQUE", inbox: "INBOX", tasks: "COCKPIT", settings: "RÉGLAGES", bureau: "BUREAU NUMÉRIQUE", salon: "SALON", cinema: "CINÉMA", radio: "RADIO NEXUS", alexandrie: "ALEXANDRIE", arcade: "NEXUS ARCADE", oeuvre: "ŒUVRE", carnet: "CARNETS", devlog: "DEV & PATCH NOTES", securite: "SÉCURITÉ" }[view.name] || (cur?.name || "").toUpperCase();
 
   useLabFx(view.name + (view.id || ""), sfx);
 
+  // une page de l'Atelier, pour le grand panneau ou pour le volet de côté (version réduite)
+  // le volet de côté : une appli en version réduite, à droite, pendant que tu restes sur ta page
+  // clic droit : le panneau rapide de l'artefact ; glisser : le côte à côte (3 au plus)
+  const [cote, setCote] = useState(null);
+  useEffect(() => { const f = (e) => { const d = e.detail; const p = typeof d === "string" ? d : d?.p; if (!p) return setCote(null); if (p === "@shop" || p === "@focus" || p === "@bunny" || p === "home") return; sfx("select"); setCote({ name: p, opts: typeof d === "object" ? d.opts : null }); }; window.addEventListener("nx-cote", f); return () => window.removeEventListener("nx-cote", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [arbre, setArbre] = useArbre(); const glisse = useGlisse();
+  const coteOk = !COTE && !petit;
+  const mettreCote = (p, z = "droite") => { if (lay && vn === "home") return openPage(p); const n = JSON.stringify(arbre).split('"t":"f"').length - 1; if (n >= 3 || JSON.stringify(arbre).includes(`"k":"${p}"`)) return; sfx("select"); setArbre(poser(arbre, "main", z, p)); };
+  const pageDe = (view, vn, ctx) => { const cur = view.name === "universe" ? at.universes.find((u) => u.id === view.id) : null; return (<>
+          {vn === "universes" && <UniversesHub {...ctx} />}
+          {vn === "templates" && <TemplatesPage {...ctx} />}
+          {vn === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
+          {(vn === "oeuvre" || vn === "creations") && <CreationsHome {...ctx} rap={view.rap} fiche={view.fiche || ""} ouvre={view.ouvre || (vn === "oeuvre" ? view.id : "")} sec={view.sec || ({ creer: "content", publier: "publish", forger: "objet", vitrine: "id" })[view.tab] || ""} />}
+          {vn === "rapatriement" && <Rapatriement {...ctx} />}
+          {vn === "controle" && <ControleStation {...ctx} />}
+          {vn === "nouvelle" && <NouvelleCreation {...ctx} />}
+          {vn === "inbox" && (
+            <section className="at-view">
+              <header className="at-head"><p className="at-eyebrow mono">// IDÉES EN VRAC</p><h1>Inbox</h1><p className="at-sub">Tout ce que tu notes sans univers atterrit ici. Range-le quand tu veux.</p></header>
+              <ItemsGrid {...ctx} items={inbox} newDefaults={{ universe_id: null }} empty="Rien en attente — l'esprit est clair." />
+            </section>
+          )}
+          {vn === "tasks" && <CockpitView {...ctx} />}
+          {vn === "vision" && <VisionDemenage />}
+          {vn === "settings" && <AtelierSettings {...ctx} />}
+          {vn === "bureau" && <BureauView {...ctx} launch={launch} />}
+          {vn === "salon" && <SalonView {...ctx} launch={launch} mini={(s) => setMini(s)} />}
+          {vn === "cinema" && <CinemaView {...ctx} launch={launch} sub={view.sub} rec={view.rec} />}
+          {vn === "radio" && <RadioView radio={radio} at={at} />}
+          {vn === "alexandrie" && <Alexandrie {...ctx} radio={radio} room={view.room} book={view.book} />}
+          {vn === "arcade" && <ArcadeView at={at} start={view.play ? { id: view.play, resume: view.resume, t: view.t } : null} />}
+          {vn === "newsletter" && <NewsletterView />}
+          {vn === "stats" && <StatsView />}
+          {vn === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
+          {vn === "manuscrit" && <ManuscritView at={at} radio={radio} startId={view.id || null} startCh={view.ch || null} />}
+          {vn === "carnet" && ((at.config?.modules || []).includes("carnet") || essaiModule === "carnet") && <CarnetView />}
+          {vn === "publish" && <PublishView {...ctx} />}
+          {vn === "network" && <NetworkView {...ctx} />}
+          {vn === "devlog" && <DevDemenage />}
+          {vn === "securite" && <SecuriteView at={at} />}
+          {MODULE_PAGES[vn] && (at.config?.modules || []).includes(MODULE_PAGES[vn].mod) && <ModuleFrame page={vn} />}
+  </>); };
   return (
-    <div className={"at-app cov-" + (at.config.cover_ratio || "std") + " bnm-" + bnMode + (scrolling ? " is-scrolling" : "") + (radio.pl && !radioMini ? " has-radio" : "") + (menuOpen ? " menu-open" : "") + (navHub ? " nav-hub" : "")} data-testid="atelier-app">
+    <div className={"at-app cov-" + (at.config.cover_ratio || "std") + (lay ? " nav-lay" + (vn === "home" ? " lay-home" : "") + (railSt === "classique" ? " rail-classique" : "") : "") + (railNeuf ? " rail-neuf" : "") + " bnm-" + bnMode + (scrolling ? " is-scrolling" : "") + (radio.pl && !radioMini ? " has-radio" : "") + (cote ? " has-cote" : "") + (coteOk && (arbre.t !== "f" || glisse) ? " has-split" : "") + (menuOpen ? " menu-open" : "") + (navHub ? " nav-hub" : "")} data-testid="atelier-app">
       <div className="at-hudlines" aria-hidden="true" />
       <header className="at-top">
         <div className="at-brand" onClick={() => go({ name: "home" })} role="button" style={{ cursor: "pointer" }} data-testid="atelier-logo-home">{profile?.avatar && <img className={"at-brand-av" + (isPortrait(profile.avatar) ? " px" : "")} src={profile.avatar} alt="" data-testid="atelier-brand-avatar" onClick={(e) => { e.stopPropagation(); setProfileOpen(true); }} title="Mon profil" />}<LiveBunny className="at-mark" /><span><em>ATELIER NEXUS</em><small className="mono">// {crumb}</small></span></div>
@@ -259,43 +318,22 @@ export default function AtelierApp({ onLeave }) {
           <div className="at-frame" aria-hidden="true"><i /><i /><i /><i /></div>
           <p className="at-coord" aria-hidden="true">X 0000 · Y 0000</p>
           <GroupTabs view={view} go={go} menu={menu} menuFor={menuFor} pack={atPack || undefined} onFocus={() => { sfx("select"); setFocusMode(true); }} onBunny={() => { sfx("select"); setBunny(true); }} badges={{ inbox: inbox.length, tasks: at.tasks.filter((t) => !t.done).length }} />
+          {coteOk ? <CoteACote tree={arbre} setTree={setArbre} glisse={glisse} onGrand={(k) => openPage(k)} main={<>
           {pauseP && <ArtefactEnPause nom={pageLabel(view.name)} etat={pauseP} />}
-          {vn === "home" && <QuartierView {...ctx} />}
-          {vn === "universes" && <UniversesHub {...ctx} />}
-          {vn === "templates" && <TemplatesPage {...ctx} />}
-          {vn === "universe" && cur && <UniverseView {...ctx} universe={cur} />}
-          {(vn === "oeuvre" || vn === "creations") && <CreationsHome {...ctx} rap={view.rap} fiche={view.fiche || ""} ouvre={view.ouvre || (vn === "oeuvre" ? view.id : "")} sec={view.sec || ({ creer: "content", publier: "publish", forger: "objet", vitrine: "id" })[view.tab] || ""} />}
-          {vn === "rapatriement" && <Rapatriement {...ctx} />}
-          {vn === "controle" && <ControleStation {...ctx} />}
-          {vn === "nouvelle" && <NouvelleCreation {...ctx} />}
-          {vn === "inbox" && (
-            <section className="at-view">
-              <header className="at-head"><p className="at-eyebrow mono">// IDÉES EN VRAC</p><h1>Inbox</h1><p className="at-sub">Tout ce que tu notes sans univers atterrit ici. Range-le quand tu veux.</p></header>
-              <ItemsGrid {...ctx} items={inbox} newDefaults={{ universe_id: null }} empty="Rien en attente — l'esprit est clair." />
-            </section>
-          )}
-          {vn === "tasks" && <CockpitView {...ctx} />}
-          {vn === "vision" && <VisionDemenage />}
-          {vn === "settings" && <AtelierSettings {...ctx} />}
-          {vn === "bureau" && <BureauView {...ctx} launch={launch} />}
-          {vn === "salon" && <SalonView {...ctx} launch={launch} mini={(s) => setMini(s)} />}
-          {vn === "cinema" && <CinemaView {...ctx} launch={launch} sub={view.sub} rec={view.rec} />}
-          {vn === "radio" && <RadioView radio={radio} />}
-          {vn === "alexandrie" && <Alexandrie {...ctx} radio={radio} room={view.room} book={view.book} />}
-          {vn === "arcade" && <ArcadeView at={at} start={view.play ? { id: view.play, resume: view.resume, t: view.t } : null} />}
-          {vn === "newsletter" && <NewsletterView />}
-          {vn === "stats" && <StatsView />}
-          {vn === "journal" && <JournalView key={view.edit || "j"} initialEdit={view.edit ?? null} />}
-          {vn === "manuscrit" && <ManuscritView at={at} radio={radio} startId={view.id || null} startCh={view.ch || null} />}
-          {vn === "carnet" && ((at.config?.modules || []).includes("carnet") || essaiModule === "carnet") && <CarnetView />}
-          {vn === "publish" && <PublishView {...ctx} />}
-          {vn === "network" && <NetworkView {...ctx} />}
-          {vn === "devlog" && <DevDemenage />}
-          {vn === "securite" && <SecuriteView at={at} />}
-          {MODULE_PAGES[vn] && (at.config?.modules || []).includes(MODULE_PAGES[vn].mod) && <ModuleFrame page={vn} />}
+          {vn === "home" && !lay && <QuartierView {...ctx} />}
+          {pageDe(view, vn, ctx)}</>} /> : <>
+          {pauseP && <ArtefactEnPause nom={pageLabel(view.name)} etat={pauseP} />}
+          {vn === "home" && !lay && <QuartierView {...ctx} />}
+          {pageDe(view, vn, ctx)}</>}
         </main>
+        {coteOk && glisse && lay && vn === "home" && <div className="sp-drop sp-drop-accueil" onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }} onDrop={(e) => { e.preventDefault(); const p = e.dataTransfer.getData(APP_MIME) || glisse; if (p) openPage(p); }}><div className="sp-zone z-centre" style={{ inset: "12% 18%" }}><span>Dépose ici pour ouvrir {pageLabel(glisse)} ; ensuite, glisse une autre appli pour le côte à côte</span></div></div>}
+        {cote && !COTE && <PanneauRapide p={cote.name} opts={cote.opts} D={navD} ctx={ctx} radio={radio} openPage={openPage} petit={petit} onCote={coteOk ? mettreCote : null} onClose={() => { sfx("back"); setCote(null); }} />}
       </div>
 
+      {lay && vn === "home" && !focusMode && <NavHome mode={navMode} ctx={ctx} D={navD} openPage={openPage} radio={radio} pseudo={String(profile?.name || "").trim().split(/\s+/)[0] || "toi"} onLeave={() => { sfx("back"); onLeave(); }} onSearch={() => { sfx("nav"); setPalette(true); }} onBunny={() => { sfx("select"); setBunny(true); }} />}
+      {lay && !focusMode && <NavLauncher ctx={ctx} D={navD} view={view} openPage={openPage} onBunny={() => { sfx("select"); setBunny(true); }} run={(x) => runShortcut(x, { at, go, open, launch, action: (v) => (v === "search" ? setPalette(true) : v === "bunny" ? setBunny(true) : setFocusMode(true)) })} />}
+      {railNeuf && !focusMode && <NavPageRail mode="classic" ctx={ctx} D={navD} view={view} openPage={openPage} onSearch={() => { sfx("nav"); setPalette(true); }} onLeave={() => { sfx("back"); onLeave(); }} />}
+      {lay && vn !== "home" && !focusMode && <NavPageRail mode={navMode} ctx={ctx} D={navD} view={view} openPage={openPage} onSearch={() => { sfx("nav"); setPalette(true); }} onLeave={() => { sfx("back"); onLeave(); }} />}
       <ShortcutBar onBunny={bnMode === "bar" ? () => { sfx("select"); setBunny(true); } : null} at={at} onAdd={() => go({ name: "settings" })} run={(s) => runShortcut(s, { at, go, open, launch, action: (v) => (v === "search" ? setPalette(true) : v === "bunny" ? setBunny(true) : setFocusMode(true)) })} />
       <input ref={pick} type="file" multiple hidden onChange={(e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) setDrop({ files, text: "", defaults: pickDefaults.current }); }} data-testid="atelier-import-input" />
       {dragging && <div className="at-dropzone" data-testid="atelier-dropzone"><div><b>工</b><p>Dépose ici — tu choisiras où le ranger</p><small className="mono">PDF · WORD · EXCEL · IMAGES · MUSIQUES · VIDÉOS · LIENS · TOUT FICHIER</small></div></div>}
@@ -306,7 +344,7 @@ export default function AtelierApp({ onLeave }) {
       {!focusMode && !radioMini && <RadioBar radio={radio} onOpen={() => go({ name: "radio" })} onMini={() => setRadioSmall(true)} />}
       {palette && <CommandPalette {...ctx} onClose={() => setPalette(false)} newUniverse={() => { setPalette(false); setUForm({}); }} />}
       {/* Rei, l'ingénieure de bord, à la place de Bunny : elle connaît ton pseudo, te dit ce qui t'attend, t'emmène où tu veux */}
-      {!ia && <EquipeAtelier docked={!!navHub} at={at} open={bunny} setOpen={setBunny} pseudo={profile?.name || ""} onAction={(a) => { if (!a) return; if (a === "securite") window.dispatchEvent(new Event("nx-securite")); else if (a === "focus") { sfx("select"); setFocusMode(true); setBunny(false); } else if (a === "search") { setPalette(true); setBunny(false); } else if (a === "ia") { setBunny(false); setIa(true); } else if (a.startsWith("go:")) go({ name: a.slice(3) }); }} />}
+      {!ia && <EquipeAtelier docked={!!navHub || (lay && petit)} at={at} open={bunny} setOpen={setBunny} pseudo={profile?.name || ""} onAction={(a) => { if (!a) return; if (a === "securite") window.dispatchEvent(new Event("nx-securite")); else if (a === "focus") { sfx("select"); setFocusMode(true); setBunny(false); } else if (a === "search") { setPalette(true); setBunny(false); } else if (a === "ia") { setBunny(false); setIa(true); } else if (a.startsWith("go:")) go({ name: a.slice(3) }); }} />}
       {ia && <BunnyPanel at={at} universeId={view.name === "universe" ? view.id : null} onClose={() => setIa(false)} openBrains={() => setBrains(true)} />}
       {brains && <BunnyBrains onClose={() => setBrains(false)} />}
       {focusMode && <FocusView at={at} onClose={() => setFocusMode(false)} />}

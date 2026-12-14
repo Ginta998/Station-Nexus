@@ -31,6 +31,40 @@ def _ids(v: Any, n: int = 200) -> List[str]:
     return list(dict.fromkeys(x for x in (v or []) if isinstance(x, str) and ITEM_RE.match(x)))[:n]
 
 
+OBS_ID = re.compile(r"^[a-z0-9-]{4,40}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(T[\d:.]{5,15}Z?)?$")
+
+
+def clean_observations(raw: Any) -> List[Dict[str, Any]]:
+    """Les observations de l'admin sur les artefacts et prototypes (correctifs, améliorations). Rien d'autre ne passe."""
+    if not isinstance(raw, list):
+        raise HTTPException(400, "Observations invalides")
+    out, seen = [], set()
+    for o in raw[:500]:
+        if not isinstance(o, dict):
+            continue
+        oid, cible = str(o.get("id") or ""), str(o.get("cible") or "")
+        txt = _txt(o.get("t"), 1200)
+        if not OBS_ID.match(oid) or oid in seen or not ITEM_RE.match(cible) or not txt:
+            continue
+        seen.add(oid)
+        d = str(o.get("d") or "")
+        out.append({"id": oid, "cible": cible, "k": "fix" if o.get("k") == "fix" else "idee", "t": txt,
+                    "d": d if DATE_RE.match(d) else "", "fait": bool(o.get("fait")), "src": "elise" if o.get("src") == "elise" else ""})
+    return out
+
+
+def clean_elise(raw: Any) -> Dict[str, Any]:
+    """Ce qu'Élise a déjà proposé : gardé ou « pas maintenant » (avec la date), pour ne pas se répéter."""
+    if not isinstance(raw, dict):
+        raise HTTPException(400, "Réglage d'Élise invalide")
+    vu = {}
+    for k, v in list((raw.get("vu") or {}).items())[:400]:
+        if OBS_ID.match(str(k)) and isinstance(v, str) and DATE_RE.match(v):
+            vu[str(k)] = v
+    return {"vu": vu}
+
+
 def clean_shop(raw: Dict[str, Any]) -> Dict[str, Any]:
     """Nettoie la configuration du Shop envoyée par l'admin (rien d'autre ne passe)."""
     if not isinstance(raw, dict):

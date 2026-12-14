@@ -13,6 +13,10 @@ const VIDE = { asset: "", auteur: "", lien: "", plateforme: "itch.io", licence: 
 const CONNUS = [
   { asset: "The Spec-Tacular Pack (portraits de l'Équipe)", auteur: "Fritzenko", plateforme: "itch.io", licence: "Usage personnel et commercial ; modifier, recolorer, redimensionner autorisé",
     commercial: true, modification: true, ou: "Portraits de l'Équipe Nexus (Sayuri, Rei, Élise, Inès, Mina), dans toute la Station, le Shop et le Marketplace", notes: "Retouches : portraits détourés, 7 expressions, bouche ouverte, clignement, regard de côté ; Rei retouchée." },
+  { asset: "Candy (identité sonore de la Station)", auteur: "Ocular Sounds", plateforme: "achat", licence: "Usage commercial inclus ; ne pas redistribuer les fichiers tels quels",
+    commercial: true, modification: true, ou: "Splash, entrer dans un univers, quêtes, Équipe, Effaceurs, lancements, Radio ; et les compositions (plusieurs sons superposés)", notes: "Fichiers convertis en MP3 courts (coupés après la fin du son) ; rangés dans sons/candy et sons/compositions." },
+  { asset: "Next Gen UI", auteur: "Ocular Sounds", plateforme: "achat", licence: "Usage commercial inclus ; ne pas redistribuer les fichiers tels quels",
+    commercial: true, modification: true, ou: "Interface (clics, ouvrir, fermer, revenir, clavier), la tour, Nexus OS, les alertes", notes: "Fichiers convertis en MP3 courts ; rangés dans sons/nextgen." },
 ];
 const SORTES = [["capture", "Capture de la page"], ["recu", "Reçu ou e-mail d'achat"], ["fichier", "Fichier de licence du pack"], ["courriel", "Réponse écrite de l'auteur"], ["autre", "Autre"]];
 // les six preuves qui protègent

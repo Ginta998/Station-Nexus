@@ -474,7 +474,19 @@ function apercuChap() { const P = $("#u-p"); P.innerHTML = ""; const l = $("#u-c
   if (!l.length) return P.append(el("p", { className: "muted small" }, "Écris « 04:30 Le titre » sur chaque ligne."));
   l.forEach((m) => P.append(el("button", { type: "button" }, el("span", {}, m[3] ? `${m[1]}:${m[2]}:${m[3]}` : `${m[1]}:${m[2]}`), m[4]))); P.append(el("p", { className: "muted small" }, `${l.length} chapitres reconnus`)); }
 $("#u-c").addEventListener("input", apercuChap); apercuChap();
-$("#u-go").onclick = () => { if (!$("#u-t").value.trim()) return toast("Il faut un titre."); ding(); toast(`« ${$("#u-t").value.trim()} » est publié dans « Les coulisses ». ${$("#u-a").value}.`); $("#pub").open = false; };
+// publier : l'épisode rejoint ton podcast (titre, chapitres, transcription, qui peut l'écouter) et il est gardé.
+// Le fichier audio, lui, partira vers le stockage de la Station quand il sera branché (R2) : en attendant, la durée vient du fichier.
+const enSec = (t) => { const p = String(t).trim().split(":").map(Number); return p.some(isNaN) ? 0 : p.reduce((a, v) => a * 60 + v, 0); };
+$("#u-go").onclick = async () => {
+  const t = $("#u-t").value.trim(); if (!t) return toast("Il faut un titre.");
+  const ch = $("#u-c").value.split("\n").map((l) => l.match(/^\s*(\d{1,2}(?::\d{2}){1,2})\s+(.+)$/)).filter(Boolean).map((m) => [enSec(m[1]), m[2].trim()]);
+  let d = 0; const f = $("#u-f").files && $("#u-f").files[0];
+  if (f) d = await new Promise((ok) => { const a = new Audio(); a.preload = "metadata"; a.onloadedmetadata = () => ok(Math.round(a.duration) || 0); a.onerror = () => ok(0); a.src = URL.createObjectURL(f); });
+  if (!d) d = (ch.length ? ch[ch.length - 1][0] : 0) + 300;
+  SHOWS[0].eps.unshift({ t, d, ch: ch.length ? ch : [[0, t]], tr: $("#u-tr").value.trim(), qui: $("#u-a").value, neuf: true });
+  ding(); toast(`« ${t} » est publié dans ton podcast. ${$("#u-a").value}.${f ? "" : " (Sans fichier audio pour l'instant.)"}`); $("#pub").open = false;
+  if (show === SHOWS[0]) { ep = 0; pos = 0; player(); } try { shelves(); } catch (_) { /* rien */ }
+};
 $("#play").onclick = () => { if (!show.eps) return sheet(show); playing = !playing; run(); player(); };
 $("#back").onclick = () => { pos = Math.max(0, pos - 15); player(); }; $("#fwd").onclick = () => { const E = show.eps && show.eps[ep]; if (E) pos = Math.min(E.d, pos + 30); player(); };
 $("#spd").onclick = () => { speed = { 1: 1.25, 1.25: 1.5, 1.5: 2, 2: 0.8, 0.8: 1 }[speed]; player(); };
@@ -533,7 +545,7 @@ setInterval(() => { if (playing) try { localStorage.setItem(MEMO, JSON.stringify
 if ("mediaSession" in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: "Les coulisses de Born X Burn", artist: "Brichel", album: "Station de Brichel" }); navigator.mediaSession.setActionHandler("play", () => $("#play").click()); navigator.mediaSession.setActionHandler("pause", () => $("#play").click()); navigator.mediaSession.setActionHandler("seekbackward", () => $("#back").click()); navigator.mediaSession.setActionHandler("seekforward", () => $("#fwd").click()); } catch (_) { /* rien */ } }
 player(); shelves();
 
-;window.NXPONT && NXPONT.etat("podcast", { objets: () => ({ progress }), rendre: () => { try { shelves(); } catch (_) {} } });
+;window.NXPONT && NXPONT.etat("podcast", { objets: () => ({ progress, eps: SHOWS[0].eps }), rendre: () => { try { shelves(); player(); } catch (_) {} } }); // eps : les épisodes publiés de ton podcast
 })();
 </script>
 <script>aide("Les podcasts, en trois gestes", ["Appuie sur le grand bouton rond pour écouter.", "Touche un chapitre pour aller directement au bon moment.", "En bas, tous les épisodes : reprends là où tu t'étais arrêté.", "Au clavier : espace pour lire ou mettre en pause, flèches pour reculer de 15 s ou avancer de 30 s."]);</script>

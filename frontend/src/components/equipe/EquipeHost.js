@@ -80,11 +80,12 @@ export default function EquipeHost() {
   return (
     <div className="eqh" data-testid="equipe-host" style={{ "--eq": m.couleur }}>
       {open && <Dialogue key={who + (say ? say.text : "") + (creator ? "c" : "v") + ouv} who={who} script={script} ctx={ctx} place={say ? "" : "station"} creator={creator} onClose={close} onMood={(expr, talking, par) => setMood({ expr, talking, par: par || null })} testid="eqh-bulle"
-        onAction={(a) => { if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
+        onAction={(a) => { if (a === "cta" && say?.cta?.event) { try { window.dispatchEvent(new CustomEvent(say.cta.event)); } catch (_) { /* rien */ } close(); } else if (a === "cta" && say?.cta?.to) nav(say.cta.to); else if (a && a.startsWith("nav:")) { nav(a.slice(4)); close(); } }} />}
+      {/* le point d'exclamation d'une quête : posé à l'extérieur du portrait, jamais rogné par son cadre */}
+      {!open && quest && <span className="eq-quest eq-quest-out" style={{ "--qt": TYPES_QUETE[quest]?.couleur }} title={`Quête ${TYPES_QUETE[quest]?.nom.toLowerCase() || ""}`} aria-label={`Une quête : ${TYPES_QUETE[quest]?.nom || ""}`}>!</span>}
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => { try { sfx("nav"); } catch (_) { /* rien */ } open ? close() : setOpen(true); }} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} data-testid="eqh-btn">
         <Visage who={open && mood.par ? mood.par : who} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />
         {!open && <span className="eqh-dot" aria-hidden="true" />}
-        {!open && quest && <span className="eq-quest" style={{ "--qt": TYPES_QUETE[quest]?.couleur }} title={`Quête ${TYPES_QUETE[quest]?.nom.toLowerCase() || ""}`} aria-label={`Une quête : ${TYPES_QUETE[quest]?.nom || ""}`}>!</span>}
       </button>
     </div>
   );

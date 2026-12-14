@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { SECRETS } from "@/data/equipe/secrets";
 import { EVENTS } from "@/data/equipe/events";
 import { choisirAccueil } from "@/data/equipe/accueil";
+import { ACCUEIL_CREATEUR, VISION_CREATEUR, remarqueCreateur } from "@/data/equipe/createur";
+import { estPlateforme } from "@/lib/plateforme";
 import { ajouterAppels } from "@/data/equipe/appels";
 import { QUETES, POEMES_REI } from "@/data/equipe/quetes";
 import { CONNAITRE, PERMISSION } from "@/data/equipe/connaitre";
@@ -90,6 +92,14 @@ export function withAccueil(who, s, ctx, before) {
   const name = ctx.pseudo || ctx.nom;
   // froissée : un accueil plus court, plus froid (lib/affinite.js)
   if (humeur(mem(), who) === "froid" && ACCUEIL_FROID[who]) { const L = ACCUEIL_FROID[who]; return { ...s, nodes: { ...s.nodes, bonjour: { ...b, expr: "neutre", say: L[Math.floor(Math.random() * L.length)] } } }; }
+  // leur créateur (l'administrateur de la plateforme) : elles lui parlent d'égal à égal, comme les satellites de Vegapunk
+  const C = estPlateforme() && ACCUEIL_CREATEUR[who];
+  if (C && before.talks && Math.random() < 0.55) {
+    const pk = (L) => L[Math.floor(Math.random() * L.length)]; const V = VISION_CREATEUR[who];
+    const rq = Math.random() < 0.5 ? remarqueCreateur(who, ctx) : ""; // ce qu'elle voit en ce moment dans la Station
+    const say = pk(C) + (rq ? "\n" + rq : V && Math.random() < 0.45 ? "\n" + pk(V) : ""); // sinon, parfois, ce qu'elle sait de sa vision
+    return { ...s, nodes: { ...s.nodes, bonjour: { ...b, say } } };
+  }
   const a = choisirAccueil(who, { now: new Date(), last: before.last, talks: before.talks, qui: name ? ", " + name : "" });
   if (!a) return s;
   if (!a.ask) return { ...s, nodes: { ...s.nodes, bonjour: { ...b, say: a.say } } };
@@ -284,7 +294,10 @@ export function compose(who, base0, ctx, place, creator) {
   }
   // les Effaceurs : jamais si l'artiste les a coupés ; pour l'artiste, seulement après les avoir rencontrés
   let sansEff = false; try { sansEff = localStorage.getItem("sx_incursions") === "off"; } catch (_) { /* rien */ }
-  const pool = EVENTS.filter((e) => e.host === who && e.where.includes(place) && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && (!e.need || e.need(m)) && !(e.ton && sansEff) && !(e.ton && e.effaceur && !peutVenir(m)) && !(m.ev || []).includes(e.id) && !(e.annuel && (m.evAn || {})[e.id] === new Date().getFullYear()));
+  const cap = estPlateforme();
+  const pool = EVENTS.filter((e) => e.host === who && e.where.includes(place) && (!e.capitaine || cap) && (!e.createur || creator) && (!e.visiteur || !creator) && (!e.if || e.if(ctx)) && (!e.need || e.need(m)) && !(e.ton && sansEff) && !(e.ton && e.effaceur && !peutVenir(m)) && !(m.ev || []).includes(e.id) && !(e.annuel && (m.evAn || {})[e.id] === new Date().getFullYear()));
+  // le Capitaine : ses conversations passent devant une fois sur deux (les autres events restent possibles)
+  const pc = cap ? pool.filter((e) => e.capitaine) : []; if (pc.length && Math.random() < 0.5) pool.splice(0, pool.length, ...pc);
   // le jour d'une fête ou d'un anniversaire : il passe devant (presque toujours)
   const fete = pool.filter((e) => e.date);
   if (fete.length && Math.random() < 0.85) pool.splice(0, pool.length, ...fete);

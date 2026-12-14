@@ -1,6 +1,10 @@
 // Polices hébergées par la Station (plus aucun appel à Google Fonts côté public).
 // Sous-ensemble latin uniquement (français) ; les kanji utilisent la police du système.
 import "@fontsource/anton/latin-400.css";
+import "@fontsource/lexend/latin-400.css";
+import "@fontsource/lexend/latin-500.css";
+import "@fontsource/lexend/latin-600.css";
+import "@fontsource/permanent-marker/latin-400.css";
 import "@fontsource/azeret-mono/latin-400.css"; import "@fontsource/azeret-mono/latin-600.css";
 import "@fontsource/bebas-neue/latin-400.css";
 import "@fontsource/bodoni-moda/latin-400.css"; import "@fontsource/bodoni-moda/latin-700.css"; import "@fontsource/bodoni-moda/latin-500-italic.css";

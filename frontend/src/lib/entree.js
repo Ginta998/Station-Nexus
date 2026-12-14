@@ -83,16 +83,19 @@ const SCORE = {
 };
 const prechauffer = (style) => [MAT_PACK[style] || "s-scifi", ...(EXTRA[style] || [])].forEach(warmPack);
 
-function sonsDe(style) {
+// une entrée courte (le Shop) : le son est coupé en fondu à la fin de la cinématique, pour ne jamais déborder
+function sonsDe(style, son, fast) {
+  const u = son || (typeof window !== "undefined" && window.__nxDemUniv ? window.__nxDemUniv(style) : "");
+  if (u && window.__nxDemSon && window.__nxDemSon(u, fast ? { dur: 1.5 } : undefined)) return () => {};
   prechauffer(style);
   try { (SCORE[style] || SCORE.futur)(playSfx); } catch (_) { /* le son n'empêche jamais d'entrer */ }
   return () => {};
 }
 
-export function jouerEntree(style, { title, sub, wait } = {}, fini) {
+export function jouerEntree(style, { title, sub, wait, waitMax, onWait, fast, son, prep } = {}, fini) {
   return import("@/lib/materialize").then(({ default: M }) => {
     let stop = () => {};
-    M.play(style, { live: true, title, sub, wait, sound: (s) => { stop = sonsDe(s); } }, () => { stop(); fini && fini(); });
+    M.play(style, { live: true, title, sub, wait, waitMax, onWait, fast, prep, sound: (s) => { stop = sonsDe(s, son, fast); } }, () => { stop(); fini && fini(); });
   });
 }
 const enHaut = () => { try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (_) { window.scrollTo(0, 0); } };

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  IoPlanetOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
+  IoPlanetOutline, IoShapesOutline, IoCashOutline, IoGridOutline, IoFileTrayOutline, IoLibraryOutline, IoCheckboxOutline, IoAppsOutline, IoMoonOutline, IoVideocamOutline,
   IoRadioOutline, IoLogoYoutube, IoGameControllerOutline, IoBookOutline, IoJournalOutline, IoCloudUploadOutline, IoStatsChartOutline,
   IoMailOutline, IoGitNetworkOutline, IoTelescopeOutline, IoSettingsOutline, IoCodeSlashOutline, IoSparklesOutline, IoBookmarkOutline, IoListOutline, IoEyeOffOutline, IoBrushOutline, IoStorefrontOutline, IoCreateOutline,
   IoShieldCheckmarkOutline, IoWalletOutline, IoCalculatorOutline, IoReceiptOutline, IoCalendarOutline, IoNewspaperOutline, IoMegaphoneOutline, IoMailOpenOutline, IoMicOutline, IoImagesOutline, IoGitCompareOutline, IoColorPaletteOutline, IoPeopleOutline, IoLayersOutline,
@@ -20,7 +20,7 @@ import "@/components/atelier/groups.css";
 // "@focus", "@bunny" et "@shop" ne sont pas des pages : ils ouvrent le mode Focus, Bunny et le Nexus Shop.
 export const PAGES = {
   home: { label: "Pont", sub: "POSTE DE COMMANDEMENT", ic: "at-pont", Icon: IoPlanetOutline, kj: "艦" },
-  creations: { label: "Créations", sub: "CRÉER · PUBLIER · FORGER", ic: "at-manuscrit", Icon: IoCreateOutline, kj: "作" },
+  creations: { label: "Créations", sub: "CRÉER · PUBLIER · FORGER", ic: "creer", Icon: IoShapesOutline, kj: "作" },
   universes: { label: "Nexus Drive", tab: "Mondes et fichiers", sub: "MONDES, ŒUVRES & FICHIERS", ic: "at-drive", Icon: IoGridOutline, kj: "界" , module: "drive" },
   inbox: { label: "Inbox", sub: "IDÉES EN VRAC", ic: "at-inbox", Icon: IoFileTrayOutline, kj: "箱" , module: "inbox" },
   templates: { label: "Templates", sub: "BIBLIOTHÈQUE", ic: "at-templates", Icon: IoLibraryOutline, kj: "型" , module: "tpl" },
@@ -40,7 +40,7 @@ export const PAGES = {
   comptes: { label: "Comptes", sub: "URSSAF · ÉCHÉANCES · ENCAISSEMENTS", ic: "menu", Icon: IoWalletOutline, kj: "算", module: "comptes" },
   simulateur: { label: "Simulateur", sub: "BOUGE UN CURSEUR", ic: "c-selection", Icon: IoCalculatorOutline, kj: "試", module: "simu" },
   commandes: { label: "Commandes", sub: "OFFRES · DEMANDES · SUIVI", ic: "at-carnet", Icon: IoReceiptOutline, kj: "注", module: "commandes" },
-  stand: { label: "Stand", sub: "TA CAISSE DE SALON", ic: "soutien", Icon: IoStorefrontOutline, kj: "屋", module: "stand" },
+  stand: { label: "Stand", sub: "TA CAISSE DE SALON", ic: "soutien", Icon: IoCashOutline, kj: "屋", module: "stand" },
   sorties: { label: "Sorties", sub: "PLANNING · AVANT-PREMIÈRES", ic: "planning", Icon: IoCalendarOutline, kj: "幕", module: "sorties" },
   presse: { label: "Dossier de presse", tab: "Presse", sub: "TROIS PAGES A4", ic: "c-lire", Icon: IoNewspaperOutline, kj: "報", module: "presse" },
   kit: { label: "Kit de promotion", tab: "Kit", sub: "VISUELS POUR LES RÉSEAUX", ic: "journal", Icon: IoMegaphoneOutline, kj: "宣", module: "kit" },
@@ -177,6 +177,7 @@ export function pageMenu({ at, menu, save, p, openEditor }) {
     const e = menu.entries.find((x) => x.pages.includes(p));
     const others = menu.entries.filter((x) => x !== e && !x.pages.some((q) => q.startsWith("@") && x.pages.length === 1));
     return { title: pageLabel(p), entries: [
+      ...(p.startsWith("@") || p === "home" ? [] : [{ label: "Ouvrir sur le côté", onClick: () => window.dispatchEvent(new CustomEvent("nx-cote", { detail: p })) }, "-"]),
       { label: "Ajouter aux raccourcis", icon: <IoBookmarkOutline size={14} />, onClick: () => addShortcut(at, pageShortcut(p)) },
       ...(PAGES[p]?.subs || []).map(([k, l]) => ({ label: `   Raccourci : ${pageLabel(p)} › ${l}`, onClick: () => addShortcut(at, pageShortcut(p, k, `${pageLabel(p)} › ${l}`)) })),
       "-",

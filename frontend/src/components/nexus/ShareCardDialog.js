@@ -68,6 +68,7 @@ export default function ShareCardDialog({ item, unit, onClose, poster, catLabel,
     <div className="sc-wrap" onClick={onClose} data-testid="share-card">
       <div className="sc-box" onClick={(e) => e.stopPropagation()}>
         <div className="sc-h"><b>Partager {unit ? unitName.toLowerCase() : item.id ? "l'œuvre" : "la station"}</b><button onClick={onClose} aria-label="Fermer"><IoClose size={18} /></button></div>
+        <div className="sc-link" data-testid="share-link-top"><span title={link}>{String(link).replace(/^https?:\/\//, "")}</span><button type="button" onClick={() => copy(link, "Lien copié")} data-testid="share-copy-top"><IoLinkOutline size={16} /> Copier le lien</button></div>
         <div className="sc-cols">
           <div className="sc-left">
             <div className="sc-prev" style={{ aspectRatio: ratio }}>{url ? <img src={url} alt={`Carte ${layout} de ${item.title}`} /> : <span className="sc-wait">Dessin de la carte…</span>}</div>

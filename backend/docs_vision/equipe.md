@@ -8,8 +8,8 @@ Portraits : The Spec-Tacular Pack (Fritzenko), licence « usage personnel et com
 | Sayuri Tesla (armure rouge) | Sécurité et tour de contrôle | Brève, précise, protectrice. Tutoie. Dit toujours bonjour d'abord. |
 | Rei Tesla (mécano, sa sœur cadette) | L'Atelier | Un peu gauche, sincère, très compétente ; connaît le pseudo du créateur ; gestes entre astérisques. |
 | Élise Maren (blouse) | Nexus Shop (créateurs) | Douce, maternelle ; ne presse jamais. |
-| Inès Kjoran | La Station publique et ses œuvres | Conservatrice, rude, du côté des artistes ; vouvoie par défaut. |
-| Mina Akami (rousse) | Marketplace | La meneuse et l'hôtesse, qui contrôle ; vouvoie ; ralentit quand elle parle du Grand Noir. |
+| Inès Kjoran | La Station publique et ses œuvres | Conservatrice, rude, du côté des artistes ; dans l'action (faire, quitte à se tromper), exigeante sans être psychorigide ; vouvoie par défaut. |
+| Mina Akami (rousse) | Marketplace | La meneuse et l'hôtesse, pétillante à l'accueil, extrêmement exigeante avec elle-même et les autres (tout doit être parfait) ; vouvoie ; ralentit quand elle parle du Grand Noir. |
 
 ## Comment ça marche
 - **Dialogue façon visual novel**, sans IA : tout est écrit à l'avance et suit les vraies données de la Station.
@@ -26,3 +26,12 @@ Portraits : The Spec-Tacular Pack (Fritzenko), licence « usage personnel et com
 3. Bouclier complet des scripts (CSP stricte).
 4. Les guides des artefacts racontés par l'Équipe, avec « ce qu'ils ne font pas ».
 5. D'autres secrets, events et embranchements au fil du temps.
+
+## La voix du Capitaine (12 décembre 2026)
+Avec leur créateur (l'administrateur de la plateforme), l'Équipe parle comme les satellites de Vegapunk avec Stella : chacune porte une part de lui, a sa propre personnalité, partage sa mémoire (toute la Station, toute sa vision, et ce qu'il a confié à Bunny dans son entretien), le contredit et vote parfois contre lui. Elles l'appellent **Capitaine** (la Station est un vaisseau ; un surnom, pas un grade), d'égal à égal, sans soumission ni hiérarchie.
+- Sayuri : sa vigilance. Rei : ses mains, l'envie de fabriquer. Élise : sa douceur. Mina : son exigence. Inès : son envie de partager et son insolence. Inès et Mina le vouvoient, les autres le tutoient.
+- Ce qu'elles savent de lui : le corps comme moteur (la cité, l'anime), USF, S.A.M, Katana Kid, Ippo, Gurren Lagann, Air Gear, Eternal Zéro, le sakuga comme méthode, la série (créer beaucoup avec peu), la voie du pirate (le cap, le rythme, l'équipage), l'objectif à trois ans, montrer plutôt que bavarder.
+- Accueils : environ un sur deux à partir de la deuxième conversation, suivis parfois d'une phrase de sa vision ou d'une remarque sur les vraies données (affiches, résumés, classifications manquants).
+- Conversations : 12 scènes (Atelier, Station, tour), qui passent une fois sur deux devant les autres events.
+- Réservé au compte de la plateforme : les autres créateurs et les visiteurs ne les voient jamais.
+- Sources : `frontend/src/data/equipe/createur.js`, `frontend/src/data/equipe/events_capitaine.js`.

@@ -227,9 +227,9 @@ function adapt(t, who) { if (!t) return t; t = genre(t); if (String(t).indexOf("
       var N = script.nodes[id]; if (!N) { o.onClose && o.onClose(); return; }
       hist.push({ id: id, html: log.innerHTML });
       if (N.act && !backing) act(fn(N.act, ctx));
-      var spk = fn(N.who, ctx) || who; hereNow = !!N.ici; if (hereNow) curSpk = null; speaker(spk); line = adapt(line, spk);
+      var spk = fn(N.who, ctx) || who; hereNow = !!N.ici; if (hereNow) curSpk = null; speaker(spk);
       var key = N._k || (script.id ? script.id + "." + id : ""), ov = OVER[key];
-      var line = ov ? pick(ov.split("|").map(function (x) { return x.trim(); }).filter(Boolean), ctx) : pick(N.say, ctx), expr = fn(N.expr, ctx) || DEF[spk];
+      var line = ov ? pick(ov.split("|").map(function (x) { return x.trim(); }).filter(Boolean), ctx) : pick(N.say, ctx), expr = fn(N.expr, ctx) || DEF[spk]; line = adapt(line, spk); // tu ou vous, et le genre : après avoir choisi la réplique (avant, il n'y avait encore rien à adapter)
       if (spk !== who && log.lastElementChild) { /* rien */ }
       var p = document.createElement("p"); p.className = "nxq-say"; log.appendChild(p); trim(); ch.innerHTML = "";
       if (spk !== who) p.innerHTML = ""; p.dataset.who = spk;

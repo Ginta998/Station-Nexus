@@ -131,3 +131,9 @@ Chaque essai est testé sur téléphone et ordinateur et dans plusieurs thèmes.
 - Données : une boîte par artefact et par Station sur le serveur (300 Ko ; 4 Mo pour le storyboard, qui garde des dessins).
 - Un artefact privé, « Ma Station · essai », rejoue la Station de bout en bout (Shop → installation → Atelier → données gardées dans le navigateur), avec sept thèmes, pour tout vérifier.
 - Reste à faire : exemples génériques (plus de noms de Brichel dans les exemples), ce que voit le public de chaque artefact, vrai paiement (SumUp) pour Commandes et Stand.
+
+## Observations et idées d'Élise (13 décembre 2026, 1.35.0)
+- L'admin note ses observations sur chaque artefact et prototype : « Noter » sur la fiche, sur la carte du prototype, ou la languette rouge pendant un essai. Une note = Correctif ou Amélioration, un texte, une date.
+- Tout se retrouve dans l'atelier d'Élise, onglet Observations : rangé par artefact, filtres, « Fait », « Retirer » (en deux temps), « Copier la liste » (pour la donner à corriger).
+- Élise propose des pistes pour les prototypes et rappelle les idées de Brichel (écrites à la main, sans IA, à renouveler). Une proposition par visite des Prototypes et après chaque essai : « Je garde » (dans les observations, « proposé par Élise ») ou « Pas maintenant » (revient au bout d'une semaine).
+- Stockage : réglages de l'Atelier (`observations`, `elise`), admin seulement, nettoyés par le serveur (shop.clean_observations, shop.clean_elise).

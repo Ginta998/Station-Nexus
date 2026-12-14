@@ -44,9 +44,12 @@ export default function ModuleArrival({ modules = [], go, menu, saveMenu }) {
     <div className="at-arrive" role="status" data-testid={testid}>
       <Dialogue who="rei" script={{ id: sid, start: () => "a", nodes: { a: { say, expr: "heureuse", choices } } }} ctx={{}} onAction={onAct} onClose={() => onAct("later")} testid={testid + "-b"} />
     </div>);
+  // après avoir rangé le Salon toute seule, Rei montre comment le faire soi-même (et comment tout réarranger)
+  if (id === "@salon-aide") return bubble("rei_salon_aide", "C'est rangé. Pour le faire toi-même : clic droit sur le menu (appui long sur téléphone), puis « Organiser ». Tu poses une page sur une autre pour en faire des onglets, tu la tires dehors pour la séparer, et tu peux renommer ou masquer chaque espace.",
+    [{ me: "Montre-moi", go: null, act: "show" }, { me: "Compris", go: null, act: "ok" }], (a) => { setId(null); if (a === "show") window.dispatchEvent(new CustomEvent("nx-menu-edit", { detail: {} })); }, "salon-aide");
   if (id === "@salon") {
     const pages = salonPages(menu, modules) || [];
-    const done = (yes) => { try { localStorage.setItem(SALON_ASKED, "1"); } catch (_) { /* rien */ } setId(null); if (yes && pages.length > 1) saveMenu?.(menuOps.salon(menu, pages)); };
+    const done = (yes) => { try { localStorage.setItem(SALON_ASKED, "1"); } catch (_) { /* rien */ } if (yes && pages.length > 1) { saveMenu?.(menuOps.salon(menu, pages)); setId("@salon-aide"); } else setId(null); };
     return bubble("rei_salon", `Tu as ${pages.map(pageLabel).join(", ").replace(/, ([^,]*)$/, " et $1")}. Je peux les ranger ensemble dans un Salon, un onglet chacun. Tu pourras toujours les séparer.`,
       [{ me: "Range-les dans un Salon", go: null, act: "yes" }, { me: "Garde-les séparés", go: null, act: "no" }], (a) => done(a === "yes"), "salon-offer");
   }

@@ -29,14 +29,16 @@ const NXMat=window.NXMat=(()=>{
  #nxmat.cap-off .cap{opacity:0;transform:translate(-50%,-6px);transition:opacity 1s ease,transform 1s ease}
  #nxmat.thru{pointer-events:none}#nxmat.thru .skip{opacity:0;transition:opacity .4s}
  #nxmat .skip{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));font:500 9px/1 "Space Mono",monospace;letter-spacing:.24em;color:#fff;opacity:.4}
- #nxmat.out{opacity:0;transition:opacity .7s ease}#nxmat.live{background:transparent}`;
+ #nxmat.out{opacity:0;transition:opacity .7s ease}#nxmat.live{background:transparent}
+ #nxmat .wt{position:absolute;left:50%;top:50%;width:min(46vw,46vh);aspect-ratio:1;margin:calc(min(46vw,46vh)/-2) 0 0 calc(min(46vw,46vh)/-2);border-radius:50%;border:1.5px solid transparent;border-top-color:rgba(255,255,255,.55);border-right-color:rgba(255,255,255,.12);opacity:0;transition:opacity .4s;pointer-events:none;will-change:transform}
+ #nxmat.attente .wt{opacity:1;animation:nxwt 1.1s linear infinite}@keyframes nxwt{to{transform:rotate(360deg)}}`;
  function css(){if(document.getElementById("nxmat-css"))return;const s=document.createElement("style");s.id="nxmat-css";s.textContent=CSS;document.head.appendChild(s)}
  const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3),inout=t=>t<0?0:t>1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,cl=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
  function grainTile(){const g=document.createElement("canvas");g.width=g.height=160;const x=g.getContext("2d"),d=x.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);return g}
  function play(style,o={},done){style=STYLES[style]?style:"futur";css();const old=document.getElementById("nxmat");if(old)old.remove();
   const el=document.createElement("div");el.id="nxmat";if(o.live)el.classList.add("live");el.setAttribute("role","status");el.setAttribute("aria-label","Entrée dans "+(o.title||"la Station"));
   el.innerHTML=`<canvas></canvas><div class="cap"><small>${String(o.sub||"STATION").replace(/</g,"&lt;")}</small><b>${String(o.title||"").replace(/</g,"&lt;")}</b></div><span class="skip">TOUCHE POUR PASSER</span>`;
-  document.body.appendChild(el);const cv=el.querySelector("canvas"),x=cv.getContext("2d");const dp=Math.min(2,devicePixelRatio||1);let W,H;const R=()=>{W=cv.width=innerWidth*dp;H=cv.height=innerHeight*dp};R();
+  {const w=document.createElement("i");w.className="wt";w.setAttribute("aria-hidden","true");el.appendChild(w)}document.body.appendChild(el);const cv=el.querySelector("canvas"),x=cv.getContext("2d");const dp=Math.min(o.live||innerWidth<820?1.25:2,devicePixelRatio||1)/* en direct (la Station se construit derrière) ou sur téléphone : moins de pixels à peindre à chaque image, pour rester fluide */;let W,H;const R=()=>{W=cv.width=innerWidth*dp;H=cv.height=innerHeight*dp};R();
   const img=new Image();let ok=false;img.onload=()=>{ok=true};if(o.img)img.src=o.img;const grain=grainTile();const small=document.createElement("canvas"),sx=small.getContext("2d");const mask=document.createElement("canvas"),mx=mask.getContext("2d");
   const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
   const P=Array.from({length:90},()=>({x:rnd(),y:rnd(),r:rnd(),s:rnd(),a:rnd()*6.28}));
@@ -124,15 +126,22 @@ const NXMat=window.NXMat=(()=>{
    if(o.live){x.globalCompositeOperation="destination-out";x.drawImage(mask,0,0);x.globalCompositeOperation="source-over"}
    else{toSmall(1.08-.08*ease(cl(t,.8,2.8)),"#2a3346");sx.globalCompositeOperation="destination-in";sx.drawImage(mask,0,0);sx.globalCompositeOperation="source-over";x.drawImage(small,0,0)}
    S.deco(t)}
-  try{if(o.sound)o.sound(style);else SND[style]()}catch(_){}
+  /* juste après le lancement d'une œuvre, son seul son suffit : pas de deuxième son pour l'entrée dans le monde */
+  const sonner=()=>{  try{if(Date.now()-(window.__nxLaunchAt||0)<6000){}else if(o.sound)o.sound(style);else if(window.__nxDemUniv&&window.__nxDemUniv(style)&&window.__nxDemSon&&window.__nxDemSon(window.__nxDemUniv(style))){}else if(!(on()&&window.__nxMoment&&window.__nxMoment("materialisation")))SND[style]()}catch(_){}};
+  /* « prep » (le Shop) : la page derrière se prépare ; on tient la première image, au plus 0,9 s, puis l'animation et son son partent ensemble, sans saccade */
+  let pret=!o.prep;if(o.prep)Promise.resolve(o.prep).then(()=>{pret=true},()=>{pret=true});if(!(o.fast&&o.prep))sonner();
   let t0=performance.now();let raf=0,ended=false,capped=false;
   /* « wait » : la page derrière n'est pas encore prête (le Shop qui se charge) ; l'anneau tourne au ralenti avant d'ouvrir le voile, 4 s au plus */
-  let waiting=!!o.wait,tv=0,lastN=null;if(o.wait){Promise.resolve(o.wait).then(()=>{waiting=false},()=>{waiting=false});setTimeout(()=>{waiting=false},4000)}
-  /* en mode live, le voile attend que la Station derrière soit dessinée (deux images calmes, 900 ms au plus) avant de lancer l'horloge */
-  let hold=o.live?performance.now():0,calm=0,last=performance.now();
-  (function loop(){const now=performance.now();if(hold){calm=now-last<40?calm+1:0;last=now;if(calm>=2&&now-hold>250||now-hold>900){hold=0;t0=now}else t0=now}
-   const dt=lastN==null||hold?0:Math.min(.1,(now-lastN)/1000);lastN=now;tv=waiting&&tv>=.95?Math.min(1.1,tv+dt*.08):tv+dt;const t=window.__NXMAT_T!=null?window.__NXMAT_T:tv;x.save();x.clearRect(0,0,W,H);try{frame(t)}catch(_){}x.restore();finish(t);if(!capped&&t>1.9){capped=true;el.classList.add("cap-on")}if(o.live&&window.__NXMAT_T==null){if(t>3&&!el.classList.contains("thru"))el.classList.add("thru");if(t>4.1)el.classList.add("cap-off");if(t>5.1){end();return}}if(!ended)raf=requestAnimationFrame(loop)})();
+  /* une fois la page prête, on attend encore qu'elle se calme (huit images fluides d'affilée, 1,5 s au plus) avant de reprendre : sinon l'ouverture saccade pendant que le Shop finit de se dessiner */
+  let waiting=!!o.wait,tv=0,lastN=null,waitOn=false,settle=0,sCalm=0,sLast=0;const relache=()=>{if(!waiting||settle)return;settle=performance.now();sLast=settle};if(o.wait){Promise.resolve(o.wait).then(relache,relache);setTimeout(()=>{waiting=false},o.waitMax||4000)}
+  /* en mode live, le voile attend que la Station derrière soit dessinée (six images calmes d'affilée, 1,8 s au plus) avant de lancer l'horloge : sinon l'animation part, puis gèle pendant que la page se construit */
+  /* « fast » : une entrée courte (le Shop) ; pas d'attente, l'horloge va presque deux fois plus vite */
+  const sp=o.fast?1.9:1;let hold=(o.live&&!o.fast)||(o.fast&&o.prep)?performance.now():0,calm=0,last=performance.now();
+  (function loop(){const now=performance.now();if(hold){calm=now-last<34?calm+1:0;last=now;if(o.fast?(pret&&calm>=3)||now-hold>900:(calm>=6&&now-hold>300||now-hold>1800)){hold=0;t0=now;if(o.fast&&o.prep)sonner()}else t0=now}
+   const dt=lastN==null||hold?0:Math.min(.1,(now-lastN)/1000);lastN=now;if(settle&&waiting){sCalm=now-sLast<34?sCalm+1:0;sLast=now;if(sCalm>=3||now-settle>400)waiting=false}
+   if(waiting&&tv>=.95&&!waitOn){waitOn=true;el.classList.add("attente");try{o.onWait&&o.onWait()}catch(_){}}if(!waiting&&waitOn){waitOn=false;el.classList.remove("attente")}
+   tv=waiting&&tv>=.95?Math.min(1.1,tv+dt*.08):tv+dt*sp;const t=window.__NXMAT_T!=null?window.__NXMAT_T:tv;x.save();x.clearRect(0,0,W,H);try{frame(t)}catch(_){}x.restore();finish(t);if(!capped&&t>1.9){capped=true;el.classList.add("cap-on")}if(o.live&&window.__NXMAT_T==null){if(t>3&&!el.classList.contains("thru"))el.classList.add("thru");if(t>4.1)el.classList.add("cap-off");if(t>5.1){end();return}}if(!ended)raf=requestAnimationFrame(loop)})();
   const end=()=>{if(ended)return;ended=true;el.classList.add("out");setTimeout(()=>{cancelAnimationFrame(raf);el.remove();done&&done()},600)};
-  el.addEventListener("click",end);addEventListener("resize",R,{once:true});setTimeout(end,matchMedia("(prefers-reduced-motion: reduce)").matches?500:DUR+(o.live?4500:900)+(o.wait?4000:0));return end}
+  el.addEventListener("click",end);addEventListener("resize",R,{once:true});setTimeout(end,matchMedia("(prefers-reduced-motion: reduce)").matches?500:o.fast?3800:DUR+(o.live?4500:900)+(o.wait?(o.waitMax||4000)+1500:0));return end}
  return{STYLES,DESC,play}})();
 export default NXMat;

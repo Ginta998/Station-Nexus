@@ -928,7 +928,7 @@ function render() { const a = $("#app"); a.innerHTML = ""; a.append(view === "cl
 render();
 window.__t = { acheter, nouvelArticle, ARTS };
 
-;window.NXPONT && NXPONT.etat("commandes", { objets: () => ({ OFFERS, ORD }), rendre: () => render() });
+;window.NXPONT && NXPONT.etat("commandes", { objets: () => ({ OFFERS, ORD, ARTS }), rendre: () => render() }); // ARTS : les articles de la boutique (prix, en vente, liens) étaient perdus au rechargement
 })();
 </script>
 <script>aide("Les commandes, en trois gestes", ["« Ce que voit le public » : la fiche d'une création, avec le bon bouton pour chaque article.", "« Ta boutique » : ce que tu vends, relié à tes créations. « Tes commandes » : la plus urgente en premier.", "Touche une commande pour écrire au client ou avancer d'une étape.", "« Se projeter » (en haut) : tourne ton tableau, ton livre ou ton manga avant de l'imprimer. Tes clients voient aussi l'objet avant de commander."]);</script>

@@ -9,9 +9,10 @@ const scenesDe = (items) => new Map((items || []).filter((i) => i.kind === "scen
 export const chapitresDuManuscrit = (ms, items) => (ms ? msChapters(ms, scenesDe(items)) : []);
 
 // l'état d'un chapitre : brouillon, en ligne, programmé ; modifié dans le Manuscrit depuis ; corrigé dans le livre
-export function etatChapitre({ ch, it }) {
+export function etatChapitre({ ch, it }, creation = null) {
   const p = ch.node.published;
   if (!p) return { k: "brouillon", l: "Brouillon" };
+  if ((creation?.chapters || []).find((u) => u.id === p.chapter_id)?.masque) return { k: "masque", l: "Masqué", masque: true, change: !!p.local_hash && hashOf(it.content || "") !== p.local_hash, corrige: p.corrige_en_ligne || null };
   const prog = p.release_at && new Date(p.release_at) > new Date();
   return { k: prog ? "prog" : "ok", l: prog ? "Programmé" : "En ligne", date: prog ? p.release_at : "", change: !!p.local_hash && hashOf(it.content || "") !== p.local_hash, corrige: p.corrige_en_ligne || null };
 }
@@ -51,4 +52,11 @@ export async function oublierCorrection(at, ms, nodeId) {
   const M = ms.fields.manuscrit;
   const plan = (M.plan || []).map((n) => { if (n.id !== nodeId || !n.published?.corrige_en_ligne) return n; const { corrige_en_ligne, ...p } = n.published; return { ...n, published: p }; }); // eslint-disable-line no-unused-vars
   return at.saveItem({ ...ms, fields: { ...ms.fields, manuscrit: { ...M, plan } } });
+}
+
+// masquer : le chapitre quitte la vue du public, sans rien supprimer (image, musique, commentaires) ; réafficher d'un geste
+export async function masquerChapitre(creation_id, chapter_id, masque, unit = "chapters") {
+  const full = await getCreationFull(creation_id);
+  const units = (full[unit] || []).map((u) => (u.id === chapter_id ? { ...u, masque: !!masque } : u));
+  return updateCreation(creation_id, { ...full, [unit]: units }, true);
 }

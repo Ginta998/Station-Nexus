@@ -208,3 +208,10 @@ html.nx-bulle-ouverte .ow-pied{bottom:var(--nx-bulle-h,0px)}
 .ow-ctl li.fait.gris em{color:var(--text-secondary)}
 .ow-ctl li.fait.gris .ln::after{background:var(--text-secondary)}
 .ow-ctl-info{font-size:13px}
+/* sur PC, le rapatriement prend la largeur : les créations en colonnes, avec leur affiche */
+@media (min-width:1000px){
+  .ow-rap{max-width:min(1200px,100%);margin-top:3vh}
+  .ow-rap>h1,.ow-rap>.ow-dit{max-width:760px}
+  .ow-rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 28px}
+  .ow-rl li i{background-color:color-mix(in srgb,var(--brand) 18%,transparent)}
+}

@@ -200,3 +200,6 @@
   .eq-bulle:not(.inline) .eq-qcard p{font-size:13px;line-height:1.4}
   .eq-bulle:not(.inline) .eq-qcard b{font-size:16px}
 }
+.eq-quest-out{position:absolute;top:-13px;left:-13px;right:auto;z-index:3;pointer-events:none}
+/* dans le monde d'une œuvre, sur téléphone : le guide se fait petit et discret, pour ne pas couvrir les textes du bas */
+@media (max-width:760px){body:has(.nw) .eqh{bottom:calc(8px + env(safe-area-inset-bottom,0px));right:max(8px,env(safe-area-inset-right,0px))}body:has(.nw) .eqh-btn{width:44px;height:44px;opacity:.85}body:has(.nw) .eqh-btn:hover,body:has(.nw) .eqh-btn.on{opacity:1}}

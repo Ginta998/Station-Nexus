@@ -648,7 +648,7 @@ draw(); addEventListener("resize", () => draw());
 // un petit balancement au départ, pour montrer qu'on peut tourner
 setTimeout(() => { ry = 22; pose(); setTimeout(() => { ry = -18; pose(); }, 700); }, 600);
 
-;window.NXPONT && NXPONT.etat("galerie", { lets: { get: () => ({ offre, lum }), set: (o) => { if (o.offre) offre = o.offre; if (o.lum) lum = o.lum; } }, rendre: () => draw() });
+;window.NXPONT && NXPONT.etat("galerie", { lets: { get: () => ({ offre, lum, fiches: Object.fromEntries(ART.map((a) => [a.id, { t: a.t, annee: a.annee, tech: a.tech, dim: a.dim, ratio: a.ratio, cfg: a.cfg }])) }), set: (o) => { if (o.offre) offre = o.offre; if (o.lum) lum = o.lum; if (o.fiches) ART.forEach((a) => { const f = o.fiches[a.id]; if (f) Object.assign(a, f); }); } }, rendre: () => draw() }); // fiches : le titre, l'année, la technique, le format de chaque œuvre (perdus au rechargement avant)
 })();
 </script>
 <script>aide("La galerie, en trois gestes", ["Touche une œuvre dans la bande du haut.", "Choisis sa forme : toile, plat ou souple, puis le format. Tourne-la avec le doigt, ou avec « Voir le dos ».", "En bas, « À l'échelle » montre sa vraie taille, même sur ton propre mur en photo."]);</script>

@@ -102,6 +102,8 @@ class ConfigIn(BaseModel):
     portal_key: Optional[str] = None
     meteo: Optional[Dict[str, Any]] = None
     securite: Optional[Dict[str, Any]] = None  # la page Sécurité : ce que l'admin a coché (dépôt privé, dernière sauvegarde)
+    observations: Optional[List[Dict[str, Any]]] = None  # les notes de l'admin sur les artefacts et prototypes (Nexus Shop)
+    elise: Optional[Dict[str, Any]] = None  # ce qu'Élise a déjà proposé dans le Shop (pour ne pas se répéter)
     cockpit: Optional[Dict[str, Any]] = None  # le Cockpit : façon de travailler (profil), vue du calendrier, couleurs
 
 
@@ -682,6 +684,12 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         if "shop" in patch:
             from shop import clean_shop
             patch["shop"] = clean_shop(patch["shop"])
+        if "observations" in patch:
+            from shop import clean_observations
+            patch["observations"] = clean_observations(patch["observations"])
+        if "elise" in patch:
+            from shop import clean_elise
+            patch["elise"] = clean_elise(patch["elise"])
         if "shop_prices" in patch:
             if len(patch["shop_prices"]) > 200 or any(not re.fullmatch(r"[a-z0-9-]{2,24}", k) or not (0 <= v < 1000) for k, v in patch["shop_prices"].items()):
                 raise HTTPException(400, "Prix invalide (entre 0 et 999 €)")

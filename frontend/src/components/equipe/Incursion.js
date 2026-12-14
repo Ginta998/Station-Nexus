@@ -14,7 +14,7 @@ import { BLACKGATE_URL } from "@/data/equipe/blackgate";
 import { setIncursion, modeEssai, essaiRapide } from "@/lib/incursionEtat";
 import { peutVenir, gestesPourChasser, cedes } from "@/lib/vitalite";
 import { EQUIPE, faceUrl } from "@/data/equipe";
-import { playVoix, presenceEffaceur, musiqueEnvers } from "@/lib/sound";
+import { playVoix, playMoment, presenceEffaceur, musiqueEnvers } from "@/lib/sound";
 import "@/components/equipe/equipe.css";
 import "@/components/equipe/quetes.css";
 
@@ -110,7 +110,7 @@ export default function Incursion() {
       setLigne({ who: "punk", say: PUNK_BROUILLE[Math.floor(Math.random() * PUNK_BROUILLE.length)], radio: true });
       setTimeout(() => { if (xr.current?.id === i.id) setLigne({ who: "sayuri", say: SAYURI_PERDUE[Math.floor(Math.random() * SAYURI_PERDUE.length)], radio: true }); }, 2600);
       setTimeout(() => { if (xr.current?.id === i.id) setLigne((l) => (l && (l.who === "sayuri" || l.who === "punk") ? premiere : l)); }, 6200);
-      playVoix(ar.who, "blip", "", true); setTimeout(() => playVoix(i.ennemi, "aspire"), 900);
+      playVoix(ar.who, "blip", "", true); setTimeout(() => playMoment("incursion"), 900); // l’incursion (Candy, choisie dans les branchements)
       // s'il y a une bulle de l'Équipe ouverte (ou si l'essai le demande), il y entre
       let ouvrir = !!document.querySelector(".eq-bulle"); try { if (sessionStorage.getItem("nx-inc-ouvrir") === "1") { sessionStorage.removeItem("nx-inc-ouvrir"); ouvrir = true; } } catch (_) { /* rien */ }
       if (ouvrir) setTimeout(() => window.dispatchEvent(new Event("nx-eq-ouvrir")), 2600);

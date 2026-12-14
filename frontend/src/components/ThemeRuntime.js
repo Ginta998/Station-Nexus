@@ -201,7 +201,7 @@ export default function ThemeRuntime() {
   </>);
 }
 
-function ThemeFx({ fx, color }) {
+export function ThemeFx({ fx, color }) {
   const cv = useRef(null);
   const { reduceMotion } = useApp();
   const sig = JSON.stringify(fx) + color + reduceMotion;

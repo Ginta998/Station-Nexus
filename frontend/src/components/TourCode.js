@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
-import { playUiSound } from "@/lib/sound";
+import { playMoment } from "@/lib/sound";
 import { api } from "@/lib/api";
 
 /* Le code de la tour de contrôle : où qu'on soit dans la Station, taper le code ouvre la tour (administration seulement).
@@ -23,7 +23,7 @@ export default function TourCode() {
   const { realAdmin } = useApp(); const nav = useNavigate(); const { pathname } = useLocation();
   const [pad, setPad] = useState(false); const [val, setVal] = useState(""); const [err, setErr] = useState(false);
   const buf = useRef(""); const last = useRef(0);
-  const ouvrir = () => { setPad(false); setVal(""); try { playUiSound("select"); } catch (_) { /* rien */ } if (pathname !== "/tour") nav("/tour"); };
+  const ouvrir = () => { setPad(false); setVal(""); try { playMoment("tour_entrer"); } catch (_) { /* rien */ } if (pathname !== "/tour") nav("/tour"); };
 
   // l'empreinte gardée dans la config de l'Atelier (lue une fois, admin seulement)
   useEffect(() => {
@@ -63,7 +63,7 @@ export default function TourCode() {
 
   const tape = async (d) => {
     const v = (val + d).slice(0, 4); setVal(v); setErr(false);
-    if (v.length === 4) { if (await bon(v)) ouvrir(); else { setErr(true); try { playUiSound("oops"); } catch (_) { /* rien */ } setTimeout(() => setVal(""), 450); } }
+    if (v.length === 4) { if (await bon(v)) ouvrir(); else { setErr(true); try { playMoment("code_faux"); } catch (_) { /* rien */ } setTimeout(() => setVal(""), 450); } }
   };
   if (!realAdmin || !pad) return null;
   return (

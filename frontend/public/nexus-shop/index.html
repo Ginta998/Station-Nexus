@@ -1153,6 +1153,17 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 .pmini span{font:400 13px/1.2 Michroma,sans-serif;text-transform:uppercase;letter-spacing:.03em}
 .pmini small{font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.8}
 @media(max-width:760px){.pband{grid-template-columns:1fr}.prail{grid-template-columns:repeat(2,minmax(0,1fr))}.pgrid{grid-template-columns:1fr}}
+
+/* le menu du clic droit (appui long sur téléphone) sur un artefact */
+.ctxm{position:fixed;z-index:99990;min-width:230px;max-width:min(300px,calc(100vw - 16px));padding:6px;background:rgba(14,13,16,.96);color:#f1ebe0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 24px 60px rgba(0,0,0,.55);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);animation:ctxIn .14s ease-out;font-family:Lexend,system-ui,sans-serif}
+@keyframes ctxIn{from{opacity:0;transform:translateY(-4px)}}
+.ctxm .ch{display:block;padding:8px 10px 6px;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:rgba(241,235,224,.55);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctxm button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;background:none;color:inherit;font:500 13.5px Lexend,sans-serif;text-align:left;cursor:pointer}
+.ctxm button:hover,.ctxm button:focus-visible{background:rgba(226,69,58,.18);outline:0}
+.ctxm button i{width:8px;height:8px;flex:0 0 auto;background:currentColor;opacity:.5;transform:rotate(45deg)}
+.ctxm button.on i{background:#e2453a;opacity:1}
+.ctxm hr{border:0;height:1px;margin:4px 6px;background:rgba(241,235,224,.12)}
+.ctxm .ak{padding:8px 10px 4px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:#e2453a}
 </style>
 
 <div class="grain" aria-hidden="true"></div>
@@ -1226,7 +1237,7 @@ const MD={
  alex:{p:"Une bibliothèque de connaissances.",why:"Des livres de savoir, à lire comme de vrais livres : le lore caché d'un jeu ou d'un manga, un moment d'histoire raconté de l'intérieur, une philosophie qui te parle à la première personne, les mathématiques sans l'école. De quoi ouvrir ton esprit entre deux séances de création.",can:["Entrer dans les salles : Philosophie, Histoire, Lore, Cinéma, Art, Mathématiques…","Lire de vrais livres : la page tourne, le livre a son épaisseur et son signet","Garder tes lectures en cours, tes coups de cœur, tes notes","Écouter une musique de lecture choisie pour chaque livre"],who:["Curieux","Créateurs en pause","Lecteurs de lore"],at:"Une bibliothèque immersive dans ton Atelier : des salles, des rayons, des livres qui ont du poids.",st:"Rien n'est montré sur ta Station : Alexandrie est pour toi.",w:['focus','radio','emu'],pv:'shelf'},
  net:{p:"La carte de ton univers.",why:"Quand une histoire grandit, on perd vite le fil. Le réseau narratif relie tes personnages, tes lieux et tes intrigues pour que tu saches toujours qui est qui et qui sait quoi.",can:["Créer des fiches de personnages, lieux, objets","Relier les fiches entre elles","Voir la carte de toutes les relations","Retrouver une fiche depuis n'importe quel chapitre"],who:["Écrivains","Scénaristes","Créateurs d'univers"],at:"Une carte interactive et des fiches liées.",st:"Optionnel : tu peux rendre certaines fiches publiques.",w:['alex','tpl'],pv:'graph'},
  tpl:{p:"Ne pars jamais d'une page blanche.",why:"Des modèles prêts à l'emploi pour démarrer vite : un chapitre, une fiche personnage, un synopsis, une note de production. Et tu peux créer les tiens.",can:["Démarrer un document depuis un modèle","Créer et enregistrer tes propres modèles","Utiliser les modèles dans tes autres artefacts","Partager un modèle avec ton équipe"],who:["Écrivains","Réalisateurs","Tous les créateurs"],at:"Une galerie de modèles.",st:"Rien de visible.",w:['alex','net','journal'],pv:'doc'},
- pen:{p:"Écrire un roman, de la première scène au livre.",why:"Un plan en parties, chapitres et scènes, trois façons d'écrire (la page, l'immersion, la machine à écrire), un compteur sans culpabilité, et ton manuscrit qui se lit comme un vrai livre.",can:["Partir d'une structure : trois actes, voyage du héros, kishōtenketsu","Écrire à la machine à écrire, avec le bruit des touches et la cloche","Suivre tes mots du jour et de tout le livre","Relire ton manuscrit comme un livre qu'on feuillette"],who:["Romanciers","Scénaristes","Auteurs de séries"],at:"Un bureau d'écriture pour chaque roman.",st:"Rien de visible tant que tu ne publies pas.",w:['alex','net','tpl'],pv:'doc'},
+ pen:{p:"Écrire un roman, de la première scène au livre.",why:"Un plan en parties, chapitres et scènes, trois façons d'écrire (le livre, le fluide, la session Immersion), un compteur sans culpabilité, et ton manuscrit qui se lit comme un vrai livre.",can:["Partir d'une structure : trois actes, voyage du héros, kishōtenketsu","Une session Immersion : ta feuille, ton texte, rien d'autre","Suivre tes mots du jour et de tout le livre","Relire ton manuscrit comme un livre qu'on feuillette"],who:["Romanciers","Scénaristes","Auteurs de séries"],at:"Un bureau d'écriture pour chaque roman.",st:"Rien de visible tant que tu ne publies pas.",w:['alex','net','tpl'],pv:'doc'},
  carnet:{p:"Ton carnet, page après page.",why:"Un vrai carnet dans ton Atelier : on choisit la couverture, le papier, la reliure, puis on dessine, on écrit à la main, on colle ses images. Tes lecteurs le feuillettent sur ta Station, page après page.",can:["Dessiner avec 17 pinceaux, calques et couleurs","Écrire à la main : les mots se rangent sur la ligne","Coller les images de ton Nexus Drive","Pages privées, publiques ou réservées aux soutiens","Publier le carnet dans ton journal de bord"],who:["Illustrateurs","Auteurs de BD","Carnettistes","Scénaristes"],at:"Une étagère de carnets, à feuilleter ou à remplir.",st:"Tes carnets publiés se feuillettent en plein écran, depuis ton journal de bord.",w:['journal','drive'],pv:'canvas'},
  bd:{p:"Des planches comme sur papier.",why:"Un carnet pour composer tes planches, case par case, avec un vrai tourner de page pour tes lecteurs.",can:["Composer des planches et des cases","Ajouter des bulles","Feuilleter avec un vrai tourner de page","Publier chapitre par chapitre"],who:["Auteurs de BD","Mangakas"],at:"Un carnet de planches.",st:"Une lecture page à page pour tes lecteurs.",w:['sketch','pub'],pv:'canvas'},
  radio:{p:"Ta radio, tes albums.",why:"Publie tes albums et tes pistes avec leurs pochettes. Les visiteurs les écoutent sur ta Station, et la musique continue pendant qu'ils naviguent.",can:["Publier des albums et des pistes","Ajouter pochettes et crédits","Proposer un lecteur qui suit la navigation","Mettre une piste en avant"],who:["Musiciens","Podcasteurs","Compositeurs"],at:"La gestion de tes albums et pistes.",st:"Un lecteur radio et une étagère d'albums.",w:['news','stats'],pv:'player'},
@@ -1283,7 +1294,7 @@ const MD2={
   gain:[["Temps","Tu passes directement à l'écriture."],["Méthode","Tes documents se ressemblent et se retrouvent facilement."],["Équipe","Tout le monde part de la même base."]],
   ex:["Une fiche personnage toujours remplie dans le même ordre.","La bible d'une série : pitch, arches, épisodes, personnages.","Un modèle de note de tournage partagé avec ton équipe."],
   try:"Choisis un modèle pour voir la page se remplir."},
- pen:{long:["Manuscrit est ton bureau d'écriture. Ton roman a un plan (parties, chapitres, scènes) que tu réorganises quand tu veux, chaque scène a son état, son point de vue et son résumé, et une vue en tableau montre tout le livre d'un coup d'œil.","Tu écris comme tu veux : sur la page, en immersion (seul le paragraphe en cours reste éclairé, une pluie douce si tu veux), ou à la machine à écrire, avec le bruit des touches, le retour du chariot, la cloche en bout de ligne et le mode « sans retour » pour un premier jet. À tout moment, « Lire » ouvre ton manuscrit comme un livre qu'on feuillette."],
+ pen:{long:["Manuscrit est ton bureau d'écriture. Ton roman a un plan (parties, chapitres, scènes) que tu réorganises quand tu veux, chaque scène a son état, son point de vue et son résumé, et une vue en tableau montre tout le livre d'un coup d'œil.","Tu écris comme tu veux : dans les pages du livre, en fluide comme dans un document, ou en session Immersion : en grand écran, ta feuille et ton texte, sans gras, sans titres, sans images, pour avancer sans te relire ; tout se remet en forme en revenant au livre. À tout moment, « Lire » ouvre ton manuscrit comme un livre qu'on feuillette."],
   vis:"Rien tant que tu ne publies pas : c'est ton atelier.",
   gain:[["Élan","Une structure de départ : tu n'es jamais devant une page blanche."],["Plaisir","La machine à écrire et l'immersion donnent envie de s'y remettre."],["Régularité","Un compteur par jour et pour tout le livre, sans culpabilité : un jour sans écrire est un jour neutre."]],
   ex:["Un premier jet à la machine à écrire, sans revenir en arrière.","Réorganiser l'acte II en déplaçant les cartes des scènes.","Relire le chapitre de la veille comme un lecteur, page après page."],
@@ -1434,17 +1445,22 @@ const st=m=>m.soon?'soon':inst.has(m.id)?'on':(window.NX_ETAT||{})[m.id]?'pause'
 // L'essai : la vraie application du module, en plein écran, avec ses modèles ; rien n'est enregistré.
 const TRIALS=['pen','alex','net','tpl','radio','cine','yt','news','stats','drive','inbox','cock','vis','focus','emu'];M.forEach(m=>{if(!m.trial&&TRIALS.includes(m.id))m.trial='../?essai='+m.id});
 const MODX={comptes:'comptes',simu:'simulateur',commandes:'commandes',stand:'stand',sorties:'sorties',presse:'presse',kit:'kit',candid:'candidatures',podcast:'podcasts',galerie:'galerie',avap:'avantapres',grib:'grib',ensemble:'ensemble',calques:'carnet-sb'};M.forEach(m=>{if(!m.trial&&MODX[m.id])m.trial='../modules/'+MODX[m.id]+'/index.html?mode=essai'});
-let trialEl=null;function openTrial(m){if(!m||!m.trial)return;SND.open&&SND.open();closeTrial();trialEl=document.createElement('div');trialEl.className='trial-ov';trialEl.innerHTML=`<div class="trial-load"><span class="lbl">Ouverture de l’essai · ${m.n}</span><i></i></div><iframe title="Essai de ${m.n}" src="${m.trial}" allow="fullscreen"></iframe>`;trialEl.dataset.id=m.id;(document.getElementById('k')||document.body).append(trialEl);const f=trialEl.querySelector('iframe');f.onload=()=>trialEl&&trialEl.classList.add('ready');document.body.classList.add('trial-on')}
-function closeTrial(){if(trialEl){trialEl.remove();trialEl=null;document.body.classList.remove('trial-on')}}
+let trialEl=null;function openTrial(m){if(!m||!m.trial)return;SND.open&&SND.open();closeTrial();trialEl=document.createElement('div');trialEl.className='trial-ov';trialEl.innerHTML=`<div class="trial-load"><span class="lbl">Ouverture de l’essai · ${m.n}</span><i></i></div><iframe title="Essai de ${m.n}" src="${m.trial}" allow="fullscreen"></iframe>`;trialEl.dataset.id=m.id;(document.getElementById('k')||document.body).append(trialEl);const f=trialEl.querySelector('iframe');f.onload=()=>trialEl&&trialEl.classList.add('ready');document.body.classList.add('trial-on');window.OBSX&&OBSX.trial(trialEl,m)}
+function closeTrial(){if(trialEl){const id=trialEl.dataset.id;trialEl.remove();trialEl=null;document.body.classList.remove('trial-on');window.OBSX&&OBSX.closed(id)}}
 addEventListener('message',e=>{if(!trialEl||e.origin!==location.origin)return;const f=trialEl.querySelector('iframe');if(e.source!==f.contentWindow)return;const d=e.data||{};const id=trialEl.dataset.id;
   if(d.nx==='essai-close'){closeTrial();return}
+  if(d.nx==='essai-lancer'){const fmt=['livre','codex','vhs','vinyle'].includes(d.fmt)?d.fmt:'livre';const son=typeof d.son==='string'&&/^(?:none|[sc]\d{2,3}|o:[a-z]+\/[a-z]+\d*)$/.test(d.son)?d.son:'none';let rect=null;if(Array.isArray(d.rect)&&d.rect.length===4&&d.rect.every(Number.isFinite)){const o=f.getBoundingClientRect();rect=[d.rect[0]+o.left,d.rect[1]+o.top,d.rect[2],d.rect[3]]}toHost({nx:'shop-lancer',fmt,son,rect});return}
   if(d.nx==='essai-install'){closeTrial();const m=byId(id);if(st(m)==='on'){bunny.say('thumbs',`${m.n} est déjà dans ta Station.`);return}openSheet(id);setTimeout(()=>{const b=document.querySelector(`.sh [data-ins="${id}"]`);b&&b.click()},500)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&trialEl)closeTrial()});
 const HOST=window.parent!==window?window.parent:null;const REAL={admin:false,ready:false};let unAsk=null;
 const toHost=d=>{try{HOST&&HOST.postMessage(d,location.origin)}catch(e){}};
 addEventListener('message',e=>{if(!HOST||e.source!==HOST||e.origin!==location.origin)return;const d=e.data||{};if(d.nx!=='shop-state')return;
   REAL.admin=!!d.admin;REAL.ready=true;const qu=d.quetes&&typeof d.quetes==='object'?d.quetes:{};M.forEach(m=>{m.quete=typeof qu[m.id]==='string'?qu[m.id].slice(0,80):''});const on=new Set(Array.isArray(d.installed)?d.installed:[]);M.forEach(m=>{if(m.real){on.has(m.id)?inst.add(m.id):inst.delete(m.id)}const v=d.prices&&+d.prices[m.id];if(v>0&&v<1000)m.pr=Math.round(v*100)/100});try{render(1)}catch(_){}});
-setTimeout(()=>toHost({nx:'shop-ready'}),0);
+/* « prêt » quand le Shop a fini de se construire : la page chargée, puis trois images fluides (0,9 s au plus après le chargement, 2,5 s en tout au plus).
+   La Station garde sa cinématique en attente jusque-là, au lieu d'ouvrir sur une page qui saccade encore */
+(()=>{let sent=false;const go=()=>{if(sent)return;sent=true;toHost({nx:'shop-ready'})};const t0=performance.now();
+  const calm=()=>{let n=0,l=performance.now(),s=l;const f=now=>{n=now-l<34?n+1:0;l=now;if(n>=3||now-s>900)go();else requestAnimationFrame(f)};requestAnimationFrame(f)};
+  if(document.readyState==='complete')calm();else addEventListener('load',calm,{once:true});setTimeout(go,2500)})();
 
 /* étiquettes risographie, au format portrait */
 const LBL={},ART2={};const PAPER='#f1ece0';
@@ -1822,7 +1838,7 @@ function vMine(){const mine=M.filter(m=>st(m)==='on');const sug=M.filter(m=>st(m
  const eqHTML=m=>{const [e,r]=eqx(m);return `<div class="eqx"><div class="eqb"><img src="../portraits/equipe/elise/sourire.png" alt=""><div><b>Élise · elle l’a fabriqué</b><p>${e}</p></div></div><div class="eqb"><img src="../portraits/equipe/rei/heureuse.png" alt=""><div><b>Rei · elle l’installe</b><p>${r}</p></div></div></div>`};
  const etatHTML=m=>{const x=(window.NX_ETAT||{})[m.id];return x?`<div class="etat ${x.s}"><b>${x.s==='maintenance'?'EN MAINTENANCE':'INDISPONIBLE'}</b><span>${x.msg?esc(x.msg):x.s==='maintenance'?'Rei répare quelque chose. Les données sont à l’abri.':'Cet artefact est mis de côté pour l’instant.'}</span></div>`:''};
 function sheet(m){if(m.custom)return SHX.cSheet(m);const d=MD[m.id],e=MD2[m.id],dm=DEMO[m.id];const w=(d.w||[]).filter(byId);let n=0;const H=t=>`<h3><small>${String(++n).padStart(2,'0')}</small>${t}</h3>`;
- return `<div class="sh" style="--fc:${m.c}"><div class="x"><span class="lbl">${code(m)} · <b>${catOf(m.k).n}</b></span><button data-xs>FERMER ✕</button></div>
+ return `<div class="sh" style="--fc:${m.c}"><div class="x"><span class="lbl">${code(m)} · <b>${catOf(m.k).n}</b></span>${window.OBSX?OBSX.btn(m.id):''}<button data-xs>FERMER ✕</button></div>
  <div class="tp"><div><h2>${m.n}</h2><p class="pitch">${d.p}</p><div class="meta"><div><span class="lbl">Pour</span><b>${d.who.join(', ')}</b></div><div><span class="lbl">Version</span><b>${SHX.ver(m)}${m.soon?' · en préparation':''}</b></div><div><span class="lbl">C’est</span><b>${natOf(m)}</b></div><div><span class="lbl">Où</span><b>${ouOf(m)}</b></div></div>${etatHTML(m)}${SHX.buyBox(m)}</div>${vit(m)}</div>
  <div class="bdy">
  <section class="ss">${H('Élise et Rei')}${eqHTML(m)}</section>
@@ -1840,6 +1856,8 @@ function fsView(k){const p=PACKS.find(x=>x.t.includes(k)),t=thm(k),d=decImg(k),i
    On les essaie pour de vrai (dans le même cadre que les essais d'artefacts), on les fait essayer, on note ce qui coince.
    Ils ne s'installent pas : ils deviendront des artefacts quand ils seront prêts. */
 const PROTOS=[
+ {id:'p-atelier',n:'Les mises en page de l’Atelier',code:'P14',k:'atelier',c:'#e2453a',l:'室',v:'linear-gradient(160deg,#1a1715,#3a332c 50%,#e2453a)',d:'Quatre façons d’entrer dans ton Atelier, avec tes vraies œuvres : le Hall de verre, le Lanceur, l’Antre et le Cristal, façon Final Fantasy XIV.',t:['Passer d’une mise en page à l’autre','Écouter tes vinyles et tes CD gravés dans la Radio','Clic droit sur le menu : une page en panneau','Choisir un cadran pour l’écran de veille'],h:'p14'},
+ {id:'p-splash',n:'La salle des splashs',code:'P13',k:'son',c:'#e2453a',l:'起',v:'linear-gradient(160deg,#0a0a0a,#1a1715 55%,#e2453a)',d:'Tous les splashs à tester : la Station, l’entrée dans un univers, l’entrée dans l’Atelier, l’ouverture d’une création. Chacun avec son son.',t:['Comparer Aube, Surtension et Velours','Les splashs de l’Atelier : Laboratoire, Sas, Plan','Lancer une vraie œuvre et changer son son'],h:'p13'},
  {id:'p-emaki',n:'Emaki',code:'P10',k:'image',c:'#c8323c',l:'絵',v:'linear-gradient(160deg,#1a1d22,#0e0f12 55%,#c8323c)',d:'Manga, BD et webtoon : tu choisis le livre, tu déposes tes planches, elles se lisent au bon format.',t:['Créer un manga jusqu’au bout','Le livre : édition, papier, couverture','Lire au doigt, à la loupe'],h:'p10'},
  {id:'p-kitano',n:'Kitano',code:'P11',k:'video',c:'#3b7ddd',l:'映',v:'linear-gradient(160deg,#0b1424,#0a0b0e 55%,#3b7ddd)',d:'Le cinéma, de l’écriture au montage : scénario, découpage, dépouillement, casting, affiche.',t:['Écrire un scénario d’un bloc','Le découpage et le plan au sol','L’affiche et ses modèles'],h:'p11'},
  {id:'p-deck',n:'Decks de cartes',code:'P03',k:'image',c:'#c9a7ff',l:'札',v:'conic-gradient(from 200deg,#3b2a6b,#c9a7ff,#7fe0d6,#ffd58a,#3b2a6b)',d:'Personnages, bestiaire, lieux : un deck se crée comme un carnet, puis se montre en pile, en éventail ou en booster.',t:['Créer un deck depuis un modèle','Choisir la vue de son deck','Modifier une carte'],h:'p03'},
@@ -1849,18 +1867,18 @@ const PROTOS=[
  {id:'p-blue',n:'La Plongée « Blue »',code:'P01',k:'son',c:'#4fb6e8',l:'青',v:'radial-gradient(circle at 50% 30%,#6fc6ef,#0b4a76 45%,#02060c)',d:'Une expérience en sept mouvements : la lumière qui descend, les mots en trois langues, un silence, la remontée.',t:['Aller jusqu’au bout, avec le son','Le rythme des mouvements'],h:'p01'},
 ];
 const protoTrial=p=>({id:p.id,n:p.n,trial:`../modules/prototypes/index.html?mode=essai${p.q?'&'+p.q:''}#${p.h}`});
-function protoCard(p,i){return `<article class="pcard rv" style="--i:${i};--pc:${p.c}"><button class="pv" data-proto="${p.id}" style="--pv:${p.v}" aria-label="Essayer ${p.n}"><b>${p.l}</b><span class="lbl">${p.code} · PROTOTYPE</span></button><div class="pt"><span class="lbl">${({image:'Image',video:'Vidéo',son:'Musique',publier:'Objet'})[p.k]||''} · <b>EN TEST</b></span><h3>${p.n}</h3><p>${p.d}</p><ul>${p.t.map(x=>`<li>${x}</li>`).join('')}</ul><div class="ft"><button class="get" data-proto="${p.id}">ESSAYER →</button><span class="price">Pas encore à installer</span></div></div></article>`}
+function protoCard(p,i){return `<article class="pcard rv" style="--i:${i};--pc:${p.c}"><button class="pv" data-proto="${p.id}" style="--pv:${p.v}" aria-label="Essayer ${p.n}"><b>${p.l}</b><span class="lbl">${p.code} · PROTOTYPE</span></button><div class="pt"><span class="lbl">${({image:'Image',video:'Vidéo',son:'Musique',publier:'Objet',atelier:'Atelier'})[p.k]||''} · <b>EN TEST</b></span><h3>${p.n}</h3><p>${p.d}</p><ul>${p.t.map(x=>`<li>${x}</li>`).join('')}</ul><div class="ft"><button class="get" data-proto="${p.id}">ESSAYER →</button>${window.OBSX?OBSX.btn(p.id):''}<span class="price">Pas encore à installer</span></div></div></article>`}
 let protoDit=0;
-function vProtos(){if(!protoDit){protoDit=1;setTimeout(()=>{try{bunny.say('thumbs','Mon atelier ! Ce sont des essais : ouvre-les, pousse-les dans leurs retranchements, et dis-moi ce qui coince. Ils deviendront des artefacts quand ils seront prêts.',8000)}catch(_){}},700)}return `<div class="chd">${ico('proto')}<div><h1>Prototypes</h1><p>Ce qui se prépare dans l’atelier d’Élise. Pas encore finalisé : on essaie, on fait essayer, on note ce qui coince.</p></div></div>
+function vProtos(){if(!protoDit){protoDit=1;setTimeout(()=>{try{if(window.OBSX&&OBSX.visite())return;bunny.say('thumbs','Mon atelier ! Ce sont des essais : ouvre-les, pousse-les dans leurs retranchements, et dis-moi ce qui coince. Ils deviendront des artefacts quand ils seront prêts.',8000)}catch(_){}},700)}return `<div class="chd">${ico('proto')}<div><h1>Prototypes</h1><p>Ce qui se prépare dans l’atelier d’Élise. Pas encore finalisé : on essaie, on fait essayer, on note ce qui coince.</p></div></div>
  <div class="pintro"><span class="lbl">${PROTOS.length} prototypes · <b>en test</b></span><span class="lbl">Ils ne s’installent pas encore : ils deviendront des artefacts quand ils seront prêts.</span></div>
  <div class="pgrid">${PROTOS.map(protoCard).join('')}</div>`}
 addEventListener('click',e=>{const b=e.target.closest('[data-proto]');if(!b)return;const p=PROTOS.find(x=>x.id===b.dataset.proto);if(p){e.stopPropagation();openTrial(protoTrial(p))}},true);
 function render(keep){const K=$('#k');const y=scrollY;let h='';
  if(V.v==='home')h=vHome();else if(V.v==='mods')h=vMods();else if(V.v==='themes')h=vThemes();else if(V.v==='lot')h=vLot();else if(V.v==='apparence')h=vApp();else if(SHX.views[V.v])h=SHX.views[V.v]();else h=vMine();
  const NAV=[['home','Accueil','home'],['mods','Artefacts','grid'],['themes','Thèmes','img'],['mine','Atelier','box']];const NAVH=[...NAV.slice(0,3),['prototypes','Prototypes','proto'],NAV[3]];const on=k=>V.v===k||(k==='themes'&&V.v==='lot');const clair=document.body.classList.contains('clair');
- K.innerHTML=`<header class="hd"><button class="ic shb" data-shopback aria-label="Retour à ta Station" title="Retour à ta Station">${ico('l')}<span>STATION</span></button><span class="lg" data-v="home"><b>NEXUS<i>/</i>SHOP</b><span>STATION NEXUS · BOUTIQUE</span></span><nav>${NAVH.map(([k,t],i)=>`<button class="${on(k)?'on':''}" data-v="${k}"><small>0${i+1}</small>${t}</button>`).join('')}</nav><span class="sp"></span><button class="ic srb" data-search aria-label="Rechercher">${ico('search')}<span>RECHERCHER</span><kbd>⌘K</kbd></button><button class="ic mus ${MUS.playing?'on':''}" id="mus" aria-label="Musique d’ambiance"><b class="eqm"><i></i><i></i><i></i></b></button><button class="ic ${V.app?'on':''}" data-app aria-label="Apparence">${ico('pal')}<span>APPARENCE</span></button>${REAL.admin?`<button class="ic adm ${V.v==='gerer'?'on':''}" data-v="gerer" aria-label="L’atelier d’Élise : gérer les artefacts" title="L’atelier d’Élise">${ico('gear')}<span>ÉLISE</span></button>`:''}<button class="ic hw" data-v="envies" aria-label="Mes envies" title="Mes envies">${ico('heart')}<i class="ct" data-wn>${SHX.wish.size||''}</i></button><button class="ic cartic" data-v="panier" aria-label="Panier" title="Panier">${ico('bag')}<i class="ct" data-cn>${SHX.cart.size||''}</i></button><button class="ic bag" data-v="mine">ATELIER<i>${cnt()}</i></button></header>
+ K.innerHTML=`<header class="hd"><button class="ic shb" data-shopback aria-label="Retour à ta Station" title="Retour à ta Station">${ico('l')}<span>STATION</span></button><span class="lg" data-v="home"><b>NEXUS<i>/</i>SHOP</b><span>STATION NEXUS · BOUTIQUE</span></span><nav>${NAVH.map(([k,t],i)=>`<button class="${on(k)?'on':''}" data-v="${k}"><small>0${i+1}</small>${t}</button>`).join('')}</nav><span class="sp"></span><button class="ic srb" data-search aria-label="Rechercher">${ico('search')}<span>RECHERCHER</span><kbd>⌘K</kbd></button><button class="ic mus ${MUS.playing?'on':''}" id="mus" aria-label="Couper ou remettre la musique" title="Musique"><svg class="ico v-on" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M232 416a23.88 23.88 0 01-14.2-4.68 8.27 8.27 0 01-.66-.51L125.76 336H56a24 24 0 01-24-24V200a24 24 0 0124-24h69.75l91.37-74.81a8.27 8.27 0 01.66-.51A24 24 0 01256 120v272a24 24 0 01-24 24z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M320 320c9.74-19.38 16-40.84 16-64 0-23.48-6-44.42-16-64M368 368c19.48-33.92 32-64.06 32-112s-12-77.74-32-112M416 416c30-46 48-91.43 48-160s-18-113-48-160"/></svg><svg class="ico v-off" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M232 416a23.88 23.88 0 01-14.2-4.68 8.27 8.27 0 01-.66-.51L125.76 336H56a24 24 0 01-24-24V200a24 24 0 0124-24h69.75l91.37-74.81a8.27 8.27 0 01.66-.51A24 24 0 01256 120v272a24 24 0 01-24 24z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M416 432L64 80"/></svg><span>MUSIQUE</span></button><button class="ic ${V.app?'on':''}" data-app aria-label="Apparence">${ico('pal')}<span>APPARENCE</span></button>${REAL.admin?`<button class="ic adm ${V.v==='gerer'?'on':''}" data-v="gerer" aria-label="L’atelier d’Élise : gérer les artefacts" title="L’atelier d’Élise">${ico('gear')}<span>ÉLISE</span></button>`:''}<button class="ic hw" data-v="envies" aria-label="Mes envies" title="Mes envies">${ico('heart')}<i class="ct" data-wn>${SHX.wish.size||''}</i></button><button class="ic cartic" data-v="panier" aria-label="Panier" title="Panier">${ico('bag')}<i class="ct" data-cn>${SHX.cart.size||''}</i></button><button class="ic bag" data-v="mine">ATELIER<i>${cnt()}</i></button></header>
  <main class="main"><div class="view">${h}</div></main>
- <nav class="tabs">${[...NAV.slice(0,3),['panier','Panier','bag'],NAV[3]].map(([k,t,i])=>`<button class="${on(k)||(k==='panier'&&V.v==='envies')?'on':''}${k==='panier'?' tcart':''}" data-v="${k}">${ico(i)}${t}${k==='mine'?`<i>${cnt()}</i>`:k==='panier'?`<i data-cn>${SHX.cart.size||''}</i>`:''}</button>`).join('')}</nav>
+ <nav class="tabs${REAL.admin?' t6':''}">${[...NAV.slice(0,3),['panier','Panier','bag'],...(REAL.admin?[['prototypes','Protos','proto']]:[]),NAV[3]].map(([k,t,i])=>`<button class="${on(k)||(k==='panier'&&V.v==='envies')?'on':''}${k==='panier'?' tcart':''}" data-v="${k}">${ico(i)}${t}${k==='mine'?`<i>${cnt()}</i>`:k==='panier'?`<i data-cn>${SHX.cart.size||''}</i>`:''}</button>`).join('')}</nav>
  <div class="menu ${V.menu?'open':''}" id="menu"><div class="box"><span class="lbl">Choisis une catégorie</span>${[CATALL,...CATS].map(c=>{const n=c.k==='all'?M.length:M.filter(m=>m.k===c.k).length;return `<button class="${c.k===V.cat?'on':''}" data-cat="${c.k}">${ico(c.k)}<b>${c.n}</b><span>${n} ARTEFACT${n>1?'S':''}</span></button>`}).join('')}<button class="${V.v==='prototypes'?'on':''}" data-v="prototypes">${ico('proto')}<b>Prototypes</b><span>${PROTOS.length} EN TEST</span></button></div></div>
  <div class="sheet ${V.sheet?'open':''}" id="sheet">${V.sheet?sheet(byId(V.sheet)):''}</div>
  <div class="fs ${V.fs?'open':''}" id="fs">${V.fs?fsView(V.fs):''}</div>
@@ -1969,7 +1987,7 @@ const SHX=(()=>{
  const ALL=M.slice(),DEF_FEAT=FEAT.slice(),DEF_NW={};ALL.forEach(m=>{if(m.nw)DEF_NW[m.id]=m.nw});
  const today=new Date().toISOString().slice(0,10);
  let BOOKS=[];const ALEXDEF=['outer-wilds','commune-de-paris','kurosawa'];let cfg={hidden:[],featured:[],nw:[],sale:{},items:[],promos:[],trial:{radio:[]}},customs=[],promo=null,user=null,USER=()=>user,D=null,rvDraft={r:0,t:''};
- const F={f:'all'};const RV={};let SUM={},localRv=false;
+ const F={f:'all'};window.SHX_TRI=(k,v)=>{F[k]=v;try{SND.sel&&SND.sel()}catch(_){}render(1)};const RV={};let SUM={},localRv=false;
  const LRV=()=>{try{const v=JSON.parse(localStorage.getItem('nx-shop-rv')||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
  const rvSum=id=>{if(localRv||!HOST){const L=LRV()[id]||[];if(!L.length)return null;const lt=L.find(x=>x.text);return {n:L.length,avg:L.reduce((a,x)=>a+(+x.rating||0),0)/L.length,last:lt?{name:lt.name,text:lt.text}:null}}const r=SUM[id];return r&&r.n?r:null};
  /* ce qui a changé, version par version */
@@ -2064,8 +2082,10 @@ const SHX=(()=>{
   :`<div class="cempty glass">${ico('heart','ico big')}<b>Aucune envie pour l’instant</b><p>Touche le cœur d’un artefact pour le garder ici.</p><button class="get" data-cat="all">PARCOURIR LES ARTEFACTS</button></div>`}`}
  /* filtres de la page Artefacts */
  const FL=[['all','Tout'],['new','Nouveautés'],['sale','En promo'],['free','Gratuits'],['mine','Pas encore à moi'],['wish','Mes envies']];
- const fil=list=>list.filter(m=>F.f==='all'||(F.f==='new'&&m.nw)||(F.f==='sale'&&sale(m))||(F.f==='free'&&!m.pr)||(F.f==='mine'&&st(m)==='off')||(F.f==='wish'&&wish.has(m.id)));
- const filtBar=()=>`<div class="fbar" role="group" aria-label="Filtrer">${FL.map(([k,t])=>`<button class="${F.f===k?'on':''}" data-flt="${k}" aria-pressed="${F.f===k}">${t}</button>`).join('')}</div>`;
+ const TRI=[['def','Recommandés'],['new','Nouveautés d’abord'],['az','De A à Z'],['prix','Prix croissant'],['prixd','Prix décroissant']];
+ const triFn={new:(a,b)=>(b.nw?1:0)-(a.nw?1:0),az:(a,b)=>a.n.localeCompare(b.n,'fr'),prix:(a,b)=>(a.pr||0)-(b.pr||0),prixd:(a,b)=>(b.pr||0)-(a.pr||0)};
+ const fil=list=>{const l=list.filter(m=>F.f==='all'||(F.f==='new'&&m.nw)||(F.f==='sale'&&sale(m))||(F.f==='free'&&!m.pr)||(F.f==='mine'&&st(m)==='off')||(F.f==='wish'&&wish.has(m.id)));return triFn[F.s]?l.slice().sort(triFn[F.s]):l};
+ const filtBar=()=>`<div class="tribar"><label><span>Afficher</span><select data-fltsel aria-label="Afficher">${FL.map(([k,t])=>`<option value="${k}"${F.f===k?' selected':''}>${t}</option>`).join('')}</select></label><label><span>Trier</span><select data-trisel aria-label="Trier">${TRI.map(([k,t])=>`<option value="${k}"${(F.s||'def')===k?' selected':''}>${t}</option>`).join('')}</select></label></div>`;
  const noRes=()=>`<div class="cempty glass"><b>Rien ici avec ce filtre</b><p>Essaie un autre filtre, ou regarde tout le catalogue.</p><button class="get gh" data-flt="all">TOUT AFFICHER</button></div>`;
  /* la fiche : versions, avis, ils ont aussi pris */
  const stars=(n,cls='')=>`<span class="stars ${cls}" aria-label="${n} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(n)?'on':''}">${ico('star')}</i>`).join('')}</span>`;
@@ -2078,7 +2098,7 @@ const SHX=(()=>{
   return `${m.custom?'':`<section class="ss"><h3><small>V</small>Mises à jour</h3><ol class="upd">${up.map(([v,d,t],i)=>`<li class="${i?'':'cur'}"><b>${v}</b><span class="lbl">${d?fdate(d):''}${i?'':' · version actuelle'}</span><p>${t}</p></li>`).join('')}</ol></section>`}
   <section class="ss"><h3><small>★</small>Avis et commentaires</h3><div id="rvbox" data-rv="${m.id}">${rvHTML(m.id)}</div></section>
   ${also.length?`<section class="ss"><h3><small>+</small>Ils ont aussi pris</h3><div class="with">${also.map(x=>`<button data-open="${x.id}">${nx(x)}<span>${x.n}</span></button>`).join('')}</div></section>`:''}`}
- function cSheet(m){return `<div class="sh" style="--fc:${m.c}"><div class="x"><span class="lbl">${code(m)} · <b>${catOf(m.k).n}</b></span><button data-xs>FERMER ✕</button></div>
+ function cSheet(m){return `<div class="sh" style="--fc:${m.c}"><div class="x"><span class="lbl">${code(m)} · <b>${catOf(m.k).n}</b></span>${window.OBSX?OBSX.btn(m.id):''}<button data-xs>FERMER ✕</button></div>
   <div class="tp"><div><h2>${m.n}</h2><p class="pitch">${MD[m.id].p}</p><div class="meta"><div><span class="lbl">Prix</span><b>${m.pr?eur(m.pr):'Gratuit'}</b></div><div><span class="lbl">Ajouté par</span><b>l’admin de la Station</b></div></div></div><div class="cimg glass"><img src="${LBL[m.id]}" alt=""></div></div>
   <div class="bdy"><section class="ss"><h3><small>01</small>En bref</h3><div class="long"><div><p>${m.d}</p></div></div></section>${extra(m)}
   <div class="sbuy"><b>${m.n}</b><div class="r">${priceTag(m)}${heart(m,1)}${btn(m)}</div></div></div></div>`}
@@ -2109,9 +2129,9 @@ const SHX=(()=>{
    const n=lignes.length;ETR.__rapport=`Rapport d’Élise · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}\n${bons===n?`J’ai essayé ${n>1?'les '+n+' artefacts':'cet artefact'}. Tout fonctionne, sur téléphone aussi.`:`J’ai essayé ${n} artefact${n>1?'s':''} : ${bons} vont bien, ${n-bons} ont besoin de Rei.`}\n\n${lignes.join('\n')}`;
    ETR.__enCours=false;render(1);bunny.say(bons===n?'happy':'neutral',bons===n?'J’ai tout essayé : tout va bien, même sur téléphone.':'J’ai trouvé quelque chose. Mon rapport est en haut de la page.')}
  let ATAB='essais';
-const ATABS=[['essais','Essais',[1]],['musique','Musique',[2]],['vitrine','Vitrine',[3]],['ajouter','Ajouter',[4]],['promos','Promos',[5]],['demos','Démos',[6,7]]];
+const ATABS=[['essais','Essais',[1]],['musique','Musique',[2]],['vitrine','Vitrine',[3]],['ajouter','Ajouter',[4]],['promos','Promos',[5]],['demos','Démos',[6,7]]];ATABS.splice(1,0,['obs','Observations',[]]);
 function vAdmin(){const h=vAdmin0();if(!REAL.admin)return h;const i=h.indexOf('<div class="asave');const corps=i>0?h.slice(0,i):h,bas=i>0?h.slice(i):'';const P=corps.split('<div class="sec">');const tab=ATABS.find(x=>x[0]===ATAB)||ATABS[0];
-  return P[0]+`<nav class="atabs" role="tablist">${ATABS.map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===tab[0]}" class="${k===tab[0]?'on':''}" data-atab="${k}">${n}</button>`).join('')}</nav>`+tab[2].map(j=>P[j]?'<div class="sec">'+P[j]:'').join('')+bas}
+  return P[0]+`<nav class="atabs" role="tablist">${ATABS.map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===tab[0]}" class="${k===tab[0]?'on':''}" data-atab="${k}">${n}</button>`).join('')}</nav>`+(tab[0]==='obs'?(window.OBSX?OBSX.vue():''):tab[2].map(j=>P[j]?'<div class="sec">'+P[j]:'').join('')+bas)}
 function vAdmin0(){if(!REAL.admin)return `<div class="cempty glass">${ico('gear','ico big')}<b>Réservé à l’admin</b><p>Ouvre le Shop depuis ta Station, connecté avec le compte admin.</p></div>`;if(!D)D=draft();
   const list=ALL.concat(customs);const opts=CATS.concat(CATS.some(c=>c.k==='autre')?[]:[{k:'autre',n:'En plus'}]).map(c=>`<option value="${c.k}">${c.n}</option>`).join('');
   return `<div class="chd eli"><img class="eli-f" src="${ELISE_F}" alt=""><div><h1>L’atelier d’Élise</h1><p>« Ici, tu règles chaque artefact : ce qu’on voit, son image, sa description, son prix, s’il est en vente. Et si tu veux, je les essaie tous et je te fais un rapport. »</p></div></div>
@@ -2146,7 +2166,34 @@ function vAdmin0(){if(!REAL.admin)return `<div class="cempty glass">${ico('gear'
   apply({...out,promos:out.promos.filter(p=>p.h)});D=null;render(1);bunny.say('thumbs','Le Shop est enregistré : tes visiteurs voient la nouvelle vitrine.',6000)}
  async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
  const ytOK=u=>/^https:\/\/(www\.)?(youtube\.com\/(watch\?v=|playlist\?list=)|youtu\.be\/)[\w\-=&?]{6,200}$/.test(u);
- /* ---------- les clics de la boutique (avant ceux du reste de la page) ---------- */
+/* ---------- le clic droit (ou l'appui long) sur un artefact : ses actions, et pour l'admin la vitrine ---------- */
+ const CTX=(()=>{let el=null,lp=0,x0=0,y0=0,long=0;
+  const close=()=>{if(el){el.remove();el=null}};
+  const act=(k,id)=>{const m=byId(id);close();if(!m)return;
+   if(k==='open'){openSheet(id);return}
+   if(k==='get'){openSheet(id);setTimeout(()=>{const b=document.querySelector(`.sh [data-ins="${id}"]`);b&&b.click()},450);return}
+   if(k==='rm'){inst.delete(id);toHost({nx:'shop-uninstall',id});render(1);bunny.say('neutral',`${m.n} est retiré de ton Atelier. Ton travail reste enregistré : il revient si tu le réinstalles.`,7000);return}
+   if(k==='wish'){if(wish.has(id))wish.delete(id);else wish.add(id);sv('nx-shop-wish',wish);counts();render(1);return}
+   if(!REAL.admin)return;if(!D)D=draft();
+   if(k==='feat'){if(D.featured.includes(id))D.featured=D.featured.filter(x=>x!==id);else{if(D.featured.length>=12){bunny.say('neutral','Douze articles à la une au maximum.');return}D.featured.unshift(id)}}
+   if(k==='nw'){D.nw.has(id)?D.nw.delete(id):D.nw.add(id)}
+   if(k==='vis'){D.hidden.has(id)?D.hidden.delete(id):D.hidden.add(id)}
+   if(k==='mnt'){const e=D.etat[id];if(e&&e.s==='maintenance')delete D.etat[id];else D.etat[id]={s:'maintenance',msg:(e&&e.msg)||''}}
+   saveAdmin()};
+  const open=(id,x,y)=>{const m=byId(id);if(!m)return;close();SND.sel&&SND.sel();const s=st(m);const d=REAL.admin?(D||draft()):null;const fe=d?(d.featured||[]).includes(id):FEAT.includes(id);
+   const b=(k,t,on)=>`<button type="button" data-ctx="${k}" class="${on?'on':''}"><i></i>${t}</button>`;
+   el=document.createElement('div');el.className='ctxm';el.setAttribute('role','menu');el.setAttribute('aria-label','Actions : '+m.n);
+   el.innerHTML=`<span class="ch">${esc(m.n)}</span>${b('open','Voir la fiche')}${s==='off'&&!m.custom?b('get','Obtenir'):''}${s==='on'?b('rm','Retirer de mon Atelier'):''}${b('wish',wish.has(id)?'Retirer de mes envies':'Ajouter à mes envies',wish.has(id))}
+    ${REAL.admin?`<hr><p class="ak">VITRINE · ADMIN</p>${b('feat',fe?'Retirer de la une':'Mettre à la une',fe)}${b('nw',d.nw.has(id)?'Ne plus marquer « Nouveau »':'Marquer « Nouveau »',d.nw.has(id))}${b('vis',d.hidden.has(id)?'Montrer dans la vitrine':'Masquer de la vitrine',d.hidden.has(id))}${b('mnt',d.etat[id]&&d.etat[id].s==='maintenance'?'Remettre en service':'Mettre en maintenance',d.etat[id]&&d.etat[id].s==='maintenance')}`:''}`;
+   document.body.appendChild(el);const r=el.getBoundingClientRect();el.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';el.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
+   el.addEventListener('click',e=>{const t=e.target.closest('[data-ctx]');if(t){e.stopPropagation();act(t.dataset.ctx,id)}});setTimeout(()=>{const f=el&&el.querySelector('button');f&&f.focus()},20)};
+  addEventListener('contextmenu',e=>{const c=e.target.closest('[data-open]');if(!c)return;e.preventDefault();if(Date.now()-long<1200)return;open(c.dataset.open,e.clientX,e.clientY)});
+  addEventListener('pointerdown',e=>{if(el&&!el.contains(e.target))close();if(e.pointerType==='mouse')return;const c=e.target.closest('[data-open]');if(!c)return;x0=e.clientX;y0=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{long=Date.now();open(c.dataset.open,x0,y0);navigator.vibrate&&navigator.vibrate(12)},480)},true);
+  ['pointerup','pointercancel'].forEach(v=>addEventListener(v,()=>clearTimeout(lp),true));addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)clearTimeout(lp)},{passive:true,capture:true});
+  addEventListener('click',e=>{if(Date.now()-long<650){e.preventDefault();e.stopPropagation()}},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&el){close();e.stopPropagation()}},true);addEventListener('scroll',close,true);addEventListener('resize',close);
+  return {close}})();
+  /* ---------- les clics de la boutique (avant ceux du reste de la page) ---------- */
  $('#k').addEventListener('click',e=>{const t=e.target;let b;
   if(b=t.closest('[data-wish]')){e.stopPropagation();const id=b.dataset.wish,m=byId(id);if(wish.has(id))wish.delete(id);else{wish.add(id);if(wish.size===1)bunny.say('thumbs',`${m.n} est gardé dans tes envies. Je te préviens s’il passe en promo.`,6000,['Mes envies','envies'])}sv('nx-shop-wish',wish);SND.sel&&SND.sel();
    $$(`[data-wish="${id}"]`).forEach(x=>{const on=wish.has(id);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});counts();pop('.hd .hw');if(V.v==='envies')render(1);return}
@@ -2158,6 +2205,7 @@ function vAdmin0(){if(!REAL.admin)return `<div class="cempty glass">${ico('gear'
    if(HOST&&!REAL.admin&&todo.some(m=>m.real)){bunny.say('neutral','Pour installer ces artefacts, connecte-toi avec le compte de ta Station.',7000);return}
    (async()=>{for(const m of todo){pend.add(m.id);await INS.insert(m,null,()=>{pend.delete(m.id);inst.add(m.id);cart.delete(m.id);if(m.real)toHost({nx:'shop-install',id:m.id,n:m.n});bump()})}sv('nx-shop-cart',cart);promo=null;render(1);counts();bunny.say('excited',`C’est fait : ${todo.map(m=>m.n).join(', ')} ${todo.length>1?'sont':'est'} dans ta Station.`,8000,['Ouvrir mon Atelier','mine'])})();return}
   if(b=t.closest('[data-flt]')){e.stopPropagation();F.f=b.dataset.flt;SND.sel&&SND.sel();render(1);return}
+  if(t.closest('[data-fltsel],[data-trisel]'))return;
   if(b=t.closest('[data-rvs]')){e.stopPropagation();rvDraft.r=+b.dataset.rvs;const ta=$('#rvt');rvDraft.t=ta?ta.value:rvDraft.t;$$('[data-rvs]').forEach((x,i)=>{x.classList.toggle('on',i<rvDraft.r);x.setAttribute('aria-checked',i+1===rvDraft.r)});return}
   if(t.closest('[data-rvlogin]')){e.stopPropagation();toHost({nx:'shop-login'});return}
      if(b=t.closest('[data-fup]')){e.stopPropagation();choisirImage(b.dataset.fup);return}
@@ -2231,8 +2279,8 @@ function vAdmin0(){if(!REAL.admin)return `<div class="cempty glass">${ico('gear'
   ctx:function(){var off=M.filter(function(m){return st(m)==='off'});var tip=TIPS.map(function(t){return t[1]}).filter(function(id){return id&&byId(id)&&st(byId(id))==='off'})[0];var sg=tip?byId(tip):off[0];
    var who='';try{who=(JSON.parse(localStorage.getItem('sx_profile')||'null')||{}).name||''}catch(e){}
    return{h:new Date().getHours(),nom:who,admin:!!(REAL.admin||!HOST),inst:M.filter(function(m){return st(m)==='on'}).length,dispo:off.length,envies:ld('nx-shop-wish').length,panier:ld('nx-shop-cart').length,sugg:sg?{id:sg.id,n:sg.n,p:(MD[sg.id]&&MD[sg.id].p)||''}:null}},
-  onAction:function(a){if(!a)return;if(a.indexOf('open:')===0)openSheet(a.slice(5));else if(a.indexOf('go:')===0)go(a.slice(3))}});
- document.body.classList.add('nxq-on');
+  onAction:function(a){if(!a)return;if(window.OBSX&&OBSX.act(a))return;if(a.indexOf('open:')===0)openSheet(a.slice(5));else if(a.indexOf('go:')===0)go(a.slice(3))}});
+ document.body.classList.add('nxq-on');window.NXE_SHOP=E;
  bunny.say=function(p,t,ms,act){if(bunny.quiet&&!act)return;var txt=String(t);
   var m=/^(.+) est connecté à ta Station\. Tu le retrouves dans ton Atelier\.$/.exec(txt);
   if(m)txt='*sourit* « '+m[1]+' » est parti chez Rei. Elle l’installe dans ton Atelier et vérifie que tout tourne. Elle te fera signe quand ce sera prêt.';
@@ -2242,3 +2290,219 @@ function vAdmin0(){if(!REAL.admin)return `<div class="cempty glass">${ico('gear'
 SHX.views.prototypes=vProtos; // la section Prototypes du Shop
 if(location.hash.slice(1)==='prototypes'&&V.v!=='prototypes'){V.v='prototypes';try{render()}catch(_){}}
 </script>
+<style>
+/* Observations de l'admin (correctifs, améliorations) et propositions d'Élise : réservé à l'admin */
+.obs-b{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 2px;color:var(--ink2);font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.obs-b:hover,.obs-b:focus-visible{color:var(--ink)}
+.obs-b svg{width:13px;height:13px;flex:none}
+.obs-b i{font-style:normal;color:var(--acc)}
+.sh .x .obs-b{margin-left:auto;margin-right:14px;border:0;padding:8px 2px;font-size:10.5px}
+.obs-tab{position:fixed;left:0;top:50%;z-index:2600;transform:translateY(-50%);display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 12px;background:rgba(10,10,10,.9);color:#f1ebe0;border:0;font:700 11px/40px "JetBrains Mono",monospace;letter-spacing:.16em;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+@media (max-width:760px){.obs-tab{top:auto;bottom:150px;transform:none;min-height:40px;padding:0 10px;gap:4px;font-size:0;opacity:.88}.obs-tab i{font-size:10px}}
+.obs-tab:hover,.obs-tab:focus-visible{background:#0a0a0a}
+.obs-tab svg{width:14px;height:14px;color:#e2453a}
+.obs-tab i{font-style:normal;color:#e2453a}
+.obs-ov{position:fixed;inset:0;z-index:2700;font-family:Lexend,sans-serif;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,5,5,.62);backdrop-filter:blur(3px);animation:obsIn .22s ease both}
+@keyframes obsIn{from{opacity:0}to{opacity:1}}
+.obs-p{width:min(620px,100%);max-height:min(88dvh,780px);overflow:auto;background:var(--bg2,var(--bg));color:var(--ink);padding:22px max(20px,env(safe-area-inset-left,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-right,0px));clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);animation:obsUp .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes obsUp{from{transform:translateY(24px)}to{transform:none}}
+@media (min-width:760px){.obs-ov{align-items:center}.obs-p{padding:28px 30px}}
+.obs-p .sur{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin:0 0 6px}
+.obs-p h2{font:400 clamp(22px,5vw,28px)/1.15 "Archivo Black",Impact,sans-serif;margin:0 0 16px;text-wrap:balance}
+.obs-k{display:flex;gap:22px;margin:0 0 12px}
+.obs-k button{background:none;border:0;padding:6px 0;color:var(--ink2);font:600 11px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 -2px 0 transparent}
+.obs-k button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.obs-p textarea{display:block;width:100%;min-height:120px;resize:vertical;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);border:0;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--ink) 28%,transparent);padding:12px;font:400 16px/1.5 Lexend,sans-serif;outline:none}
+.obs-p textarea:focus{box-shadow:inset 0 -2px 0 var(--acc)}
+.obs-p .act{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:16px}
+.obs-p .act .get{flex:none}
+.obs-p .act .nn{background:none;border:0;color:var(--ink2);font:600 11px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:10px 0}
+.obs-l{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.obs-dj{margin-top:22px}
+.obs-dj h3{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);margin:0 0 8px}
+.obs-i{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:12px 0;border-top:1px solid var(--hair)}
+.obs-i .otag{font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;padding:4px 7px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,0 100%)}
+.obs-i .otag.fix{background:var(--acc);color:#fff}
+.obs-i p{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.obs-i small{grid-column:2;color:var(--ink2);font:500 10px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+.obs-i .ops{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.obs-i .ops button{background:none;border:0;padding:4px 0;color:var(--ink2);font:600 10px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.obs-i .ops button:hover{color:var(--ink)}
+.obs-i .ops button.sur-r{color:var(--acc)}
+.obs-i.fait p{color:var(--ink2);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--ink2) 60%,transparent)}
+/* l'onglet Observations de l'atelier d'Élise */
+.obs-v{display:grid;gap:22px;margin-top:14px}
+.obs-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.obs-f{display:flex;flex-wrap:wrap;gap:4px 20px}
+.obs-f button{background:none;border:0;padding:6px 0;color:var(--ink2);font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 -2px 0 transparent}
+.obs-f button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.obs-f .sep{width:1px;background:var(--hair2);margin:4px 2px}
+.obs-tools{display:flex;flex-wrap:wrap;gap:6px 20px}
+.obs-g h3{display:flex;align-items:baseline;gap:10px;margin:0 0 4px;font:400 18px "Archivo Black",Impact,sans-serif}
+.obs-g h3 span{font:600 10px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--ink2);text-transform:uppercase}
+.obs-g h3 .obs-b{margin-left:auto}
+.obs-eli{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;background:color-mix(in srgb,var(--acc) 10%,transparent);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.obs-eli img{width:52px;height:52px;object-fit:cover;object-position:top}
+.obs-eli p{margin:0 0 6px;line-height:1.5}
+.obs-eli .obs-b{color:var(--acc);padding:4px 0}
+.obs-vide{color:var(--ink2);line-height:1.6;max-width:60ch}
+@media (max-width:560px){.obs-i{grid-template-columns:minmax(0,1fr) auto}.obs-i .otag{grid-column:1;justify-self:start}.obs-i p,.obs-i small{grid-column:1}.obs-i .ops{grid-column:2;grid-row:1/4}}
+@media (min-width:1600px){.obs-v{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.obs-v>.obs-top,.obs-v>.obs-eli,.obs-v>.obs-vide{grid-column:1/-1}}
+</style>
+<script>
+/* Les observations de l'admin sur les artefacts et prototypes, et les propositions d'Élise.
+   Enregistré par la Station (réglages de l'Atelier, réservés à l'admin) ; sans Station (aperçu seul), sur cet appareil. */
+window.OBSX=(function(){
+ var OBS=[],VU={},CHARGE=false,LK='nx-shop-obs',LV='nx-shop-elise',GARDE='2999-01-01',PLUS_TARD=7;
+ var ELISE_IMG='/portraits/equipe/elise/neutre.png';
+ var adm=function(){return !!(REAL.admin||!HOST)};
+ var auj=function(){var d=new Date(),z=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+ var nid=function(){return 'o-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+ var e=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ var PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>';
+ var COPIE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M8 8h11v11H8z"/><path d="M5 16V5h11"/></svg>';
+ if(!HOST){try{OBS=JSON.parse(localStorage.getItem(LK)||'[]')||[];VU=(JSON.parse(localStorage.getItem(LV)||'{}')||{}).vu||{}}catch(_){OBS=[];VU={}}CHARGE=true}
+ addEventListener('message',function(ev){if(!HOST||ev.source!==HOST||ev.origin!==location.origin)return;var d=ev.data||{};if(d.nx!=='shop-state')return;
+  if(Array.isArray(d.obs)){OBS=d.obs;CHARGE=true}if(d.elise&&typeof d.elise==='object')VU=d.elise.vu||{};maj()});
+ function garder(avecVu){if(HOST){var m={nx:'shop-obs',obs:OBS};if(avecVu)m.elise={vu:VU};toHost(m)}else{try{localStorage.setItem(LK,JSON.stringify(OBS));localStorage.setItem(LV,JSON.stringify({vu:VU}))}catch(_){}}maj()}
+ // le nom de ce qu'on note : un prototype, un artefact, ou le Shop lui-même
+ function nom(id){if(id==='shop')return 'Le Shop';var p=PROTOS.find(function(x){return x.id===id});if(p)return p.n;var m=byId(id);return m?m.n:id}
+ function ouvertes(id){return OBS.filter(function(o){return o.cible===id&&!o.fait})}
+ function btn(id){if(!adm())return '';var n=ouvertes(id).length;return '<button type="button" class="obs-b" data-obs="'+e(id)+'" aria-label="Noter une observation sur '+e(nom(id))+'">'+PEN+'<span>Noter</span>'+(n?'<i>· '+n+'</i>':'')+'</button>'}
+ // ---- la feuille « Noter » : correctif ou amélioration, et les notes déjà prises sur la même chose
+ var ov=null,cible='',kind='fix';
+ function item(o,court){var src=o.src==='elise'?' · proposé par Élise':'';return '<li class="obs-i'+(o.fait?' fait':'')+'" data-oid="'+e(o.id)+'"><span class="otag '+(o.k==='fix'?'fix':'')+'">'+(o.k==='fix'?'Correctif':'Amélioration')+'</span><p>'+e(o.t)+'</p><span class="ops"><button type="button" data-ofait>'+(o.fait?'Rouvrir':'Fait')+'</button><button type="button" data-oret>Retirer</button></span><small>'+(court?'':e(nom(o.cible))+' · ')+(o.d?e(o.d.split('-').reverse().join('/')):'')+src+'</small></li>'}
+ function feuille(){var deja=OBS.filter(function(o){return o.cible===cible}).sort(function(a,b){return (a.fait-b.fait)||String(b.d).localeCompare(a.d)});
+  return '<div class="obs-p" role="dialog" aria-modal="true" aria-label="Noter une observation"><p class="sur">// Observation · '+e(nom(cible))+'</p><h2>Qu’est-ce que tu as vu ?</h2>'
+  +'<div class="obs-k" role="group" aria-label="Genre"><button type="button" data-ok="fix" aria-pressed="'+(kind==='fix')+'">Correctif</button><button type="button" data-ok="idee" aria-pressed="'+(kind==='idee')+'">Amélioration</button></div>'
+  +'<textarea id="obs-t" maxlength="1200" aria-label="Ton observation" placeholder="'+(kind==='fix'?'Ce qui ne marche pas, et où (ex. sur téléphone, le bouton Suivant est coupé).':'Ce qui serait mieux (ex. pouvoir déposer toutes les planches d’un coup).')+'"></textarea>'
+  +'<div class="act"><button type="button" class="get" data-osave>ENREGISTRER</button><button type="button" class="nn" data-oclose>Fermer</button></div>'
+  +(deja.length?'<div class="obs-dj"><h3>Déjà noté · '+deja.length+'</h3><ul class="obs-l">'+deja.map(function(o){return item(o,true)}).join('')+'</ul></div>':'')+'</div>'}
+ function ouvrir(id){if(!adm())return;cible=id;fermer(true);ov=document.createElement('div');ov.className='obs-ov';try{var K=getComputedStyle(document.getElementById('k'));['--bg','--bg2','--ink','--ink2','--acc','--hair','--hair2'].forEach(function(v){ov.style.setProperty(v,K.getPropertyValue(v))})}catch(_){}ov.innerHTML=feuille();document.body.appendChild(ov);try{SND.open()}catch(_){}
+  setTimeout(function(){var t=ov&&ov.querySelector('#obs-t');t&&t.focus({preventScroll:true})},60)}
+ function redessiner(){if(!ov)return;var t=ov.querySelector('#obs-t'),v=t?t.value:'';ov.innerHTML=feuille();var t2=ov.querySelector('#obs-t');if(t2)t2.value=v}
+ function fermer(quiet){if(ov){ov.remove();ov=null;if(!quiet)try{SND.close()}catch(_){}}}
+ function enregistrer(){var t=ov&&ov.querySelector('#obs-t');var v=t?t.value.trim():'';if(!v){t&&t.focus();return}
+  var c=cible;OBS.unshift({id:nid(),cible:c,k:kind,t:v.slice(0,1200),d:auj(),fait:false,src:''});fermer();garder(false);
+  try{bunny.say('thumbs','*Elle le note.* C’est rangé avec '+nom(c)+', dans tes observations.',4000)}catch(_){}}
+ function basculer(oid){var o=OBS.find(function(x){return x.id===oid});if(o){o.fait=!o.fait;garder(false)}}
+ function retirer(oid){OBS=OBS.filter(function(x){return x.id!==oid});garder(false)}
+ document.addEventListener('click',function(ev){var t=ev.target,b;if(!t||!t.closest)return;
+  if(b=t.closest('[data-obs]')){ev.preventDefault();ev.stopPropagation();ouvrir(b.dataset.obs);return}
+  if(ov&&t===ov){fermer();return}
+  if(b=t.closest('[data-ok]')){kind=b.dataset.ok;redessiner();return}
+  if(t.closest('[data-osave]')){enregistrer();return}
+  if(t.closest('[data-oclose]')){fermer();return}
+  if(b=t.closest('[data-ofait]')){ev.stopPropagation();basculer(b.closest('[data-oid]').dataset.oid);return}
+  if(b=t.closest('[data-oret]')){ev.stopPropagation();if(b.classList.contains('sur-r'))retirer(b.closest('[data-oid]').dataset.oid);else{b.classList.add('sur-r');b.textContent='Sûr ?';setTimeout(function(){if(b.isConnected){b.classList.remove('sur-r');b.textContent='Retirer'}},3000)}return}
+  if(b=t.closest('[data-of]')){F[b.dataset.of]=b.dataset.v;maj(true);return}
+  if(t.closest('[data-ocopie]')){copier();return}
+  if(t.closest('[data-oecoute]')){ecouter(null,true);return}
+ },true);
+ addEventListener('keydown',function(ev){if(ev.key==='Escape'&&ov){ev.stopPropagation();fermer()}},true);
+ // ---- pendant un essai : une languette sur le bord, pour noter sur le moment
+ function trial(el,m){if(!adm()||!el||!m)return;var n=ouvertes(m.id).length;var b=document.createElement('button');b.type='button';b.className='obs-tab';b.dataset.obs=m.id;b.setAttribute('aria-label','Noter une observation sur '+nom(m.id));b.innerHTML=PEN+'<span>NOTER</span>'+(n?'<i>'+n+'</i>':'');el.appendChild(b)}
+ // ---- l'onglet Observations de l'atelier d'Élise
+ var F={k:'tout',e:'ouv'};
+ function vue(){if(!CHARGE)return '<p class="obs-vide">Je récupère tes notes…</p>';
+  var L=OBS.filter(function(o){return (F.k==='tout'||o.k===F.k)&&(F.e==='tout'||(F.e==='ouv'?!o.fait:o.fait))});
+  var groupes={};L.forEach(function(o){(groupes[o.cible]=groupes[o.cible]||[]).push(o)});
+  var ordre=Object.keys(groupes).sort(function(a,b){return groupes[b].length-groupes[a].length||nom(a).localeCompare(nom(b))});
+  var f=function(k,v,t){return '<button type="button" data-of="'+k+'" data-v="'+v+'" aria-pressed="'+(F[k]===v)+'">'+t+'</button>'};
+  var ouv=OBS.filter(function(o){return !o.fait}),nf=ouv.filter(function(o){return o.k==='fix'}).length,ni=ouv.length-nf;
+  var reste=dispo(null).length;
+  return '<div class="obs-v"><div class="obs-top"><div><span class="lbl">'+ouv.length+' ouverte'+(ouv.length>1?'s':'')+' · <b>'+nf+' correctif'+(nf>1?'s':'')+'</b> · '+ni+' amélioration'+(ni>1?'s':'')+'</span>'
+  +'<div class="obs-f" role="group" aria-label="Filtrer">'+f('k','tout','Tout')+f('k','fix','Correctifs')+f('k','idee','Améliorations')+'<span class="sep"></span>'+f('e','ouv','Ouvertes')+f('e','fait','Faites')+f('e','tout','Toutes')+'</div></div>'
+  +'<div class="obs-tools">'+btn('shop')+(ouv.length?'<button type="button" class="obs-b" data-ocopie>'+COPIE+'<span>Copier la liste</span></button>':'')+'</div></div>'
+  +(reste?'<div class="obs-eli"><img src="'+ELISE_IMG+'" alt=""><div><p>« J’ai encore '+reste+' idée'+(reste>1?'s':'')+' pour tes prototypes, Capitaine. Une à la fois, promis. »</p><button type="button" class="obs-b" data-oecoute><span>L’écouter</span></button></div></div>':'')
+  +(ordre.length?ordre.map(function(id){return '<section class="obs-g"><h3>'+e(nom(id))+'<span>'+groupes[id].length+'</span>'+btn(id)+'</h3><ul class="obs-l">'+groupes[id].map(function(o){return item(o,true)}).join('')+'</ul></section>'}).join('')
+   :'<p class="obs-vide">'+(OBS.length?'Rien dans ce filtre.':'Pas encore d’observation. Touche « Noter » sur la fiche d’un artefact, sur la carte d’un prototype, ou pendant un essai (le bouton « Noter » sur le bord gauche).')+'</p>')+'</div>'}
+ function copier(){var ouv=OBS.filter(function(o){return !o.fait});var g={};ouv.forEach(function(o){(g[o.cible]=g[o.cible]||[]).push(o)});
+  var txt='Observations du Nexus Shop ('+auj()+')\n'+Object.keys(g).map(function(id){return '\n'+nom(id)+'\n'+g[id].map(function(o){return '- ['+(o.k==='fix'?'Correctif':'Amélioration')+'] '+o.t}).join('\n')}).join('\n');
+  var ok=function(){try{bunny.say('thumbs','*Elle te tend la feuille.* La liste est copiée : '+ouv.length+' observation'+(ouv.length>1?'s':'')+' ouverte'+(ouv.length>1?'s':'')+'.',4000)}catch(_){}};
+  try{navigator.clipboard.writeText(txt).then(ok,function(){repli(txt,ok)})}catch(_){repli(txt,ok)}}
+ function repli(txt,ok){var a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();ok()}
+ // ---- les propositions d'Élise : les siennes, et tes idées qu'elle te rappelle (« toi »). Écrites à la main, sans IA ; à renouveler de temps en temps.
+ var P=[
+  ['el-emaki-1','p-emaki','elise','Pour Emaki : et si on pouvait déposer un dossier entier de planches d’un coup ? Je les rangerais d’après leur numéro, et tu n’aurais plus qu’à vérifier l’ordre.'],
+  ['el-emaki-2','p-emaki','toi','Tu as dit que l’essentiel d’Emaki, c’est des pages lisibles au bon format. Je pourrais prévenir quand une planche est trop petite pour l’impression, ou trop lourde pour un téléphone.'],
+  ['el-emaki-3','p-emaki','elise','Dans Emaki, le sens de lecture : un manga se lit de droite à gauche. Je le demanderais une seule fois, au début du projet, comme la classification.'],
+  ['el-kitano-1','p-kitano','toi','Kitano lit le scénario du Manuscrit. Et si chaque plan du découpage gardait un lien vers sa scène ? Un geste pour passer de l’un à l’autre.'],
+  ['el-kitano-2','p-kitano','elise','Dans Kitano, les feuilles de service : je les enverrais en un lien à toute l’équipe de tournage. Lisibles sur téléphone, sans compte à créer.'],
+  ['el-kitano-3','p-kitano','elise','Pour l’affiche de Kitano, un modèle « festival » : les lauriers, le bloc de crédits en bas, la date de sortie. C’est ce qu’on regarde en premier.'],
+  ['el-deck-1','p-deck','toi','Après le prototype des decks, tu voulais l’artefact « créer une carte ». Je commencerais par un seul cadre et une seule finition, puis j’ajouterais le reste.'],
+  ['el-deck-2','p-deck','toi','Pour les decks : une carte par titre de musique, qui lance le morceau. C’était dans tes notes. Elle irait bien dans l’album, en bonus pour ceux qui l’achètent.'],
+  ['el-deck-3','p-deck','elise','Le booster qu’on déchire, c’est le meilleur moment des decks. Je le réserverais à un achat : un booster offert avec une œuvre.'],
+  ['el-coffrets-1','p-coffrets','toi','Pour les Coffrets : les coffrets Tolem t’avaient plu, un étui en toile, un seul motif par livre. Je peux proposer ce style d’étui pour les livres reliés d’Alexandrie.'],
+  ['el-coffrets-2','p-coffrets','elise','Dans un coffret, « Lire le tome » ouvre déjà le premier chapitre. Et si le coffret se souvenait du tome où le lecteur s’est arrêté ?'],
+  ['el-coffrets-3','p-coffrets','toi','Pour les Coffrets, sur le Marketplace, tu imaginais « compose ton coffret » avec trois Stations. On pourrait d’abord l’essayer avec deux créateurs que tu connais.'],
+  ['el-son-1','p-son','elise','Dans l’Expérience sonore, le lit de pluie ou de vent suit le volume de la musique. Un réglage à part serait mieux : certains veulent plus de pluie, d’autres moins.'],
+  ['el-son-2','p-son','toi','Dans l’Expérience sonore, les mots gardés dans le carnet de fin : tu voulais qu’on les retrouve. Je les rangerais dans la Station du visiteur, avec la date de l’écoute.'],
+  ['el-son-3','p-son','elise','Sans casque, l’Expérience sonore perd beaucoup. Je le dirais une fois au début, « mets un casque », sans insister.'],
+  ['el-album-1','p-album','toi','Les versions d’un titre (démo, live, instru) et les commentaires à un moment précis : c’est la suite que tu as choisie pour la musique. Le Lecteur d’album est l’endroit.'],
+  ['el-album-2','p-album','toi','Les paroles synchronisées, tu les gardais pour plus tard. Elles iraient dans le Lecteur d’album, juste après les versions.'],
+  ['el-album-3','p-album','elise','Dans le Lecteur d’album, le mini-lecteur pourrait montrer la pochette en tout petit. On reconnaît un album à son image avant son titre.'],
+  ['el-blue-1','p-blue','elise','Dans la Plongée « Blue », le silence du milieu est fort, mais certains vont croire que ça a planté. Un souffle léger, ou le temps qui reste, rassurerait sans casser le moment.'],
+  ['el-blue-2','p-blue','toi','Tu as testé Blue le 10 décembre. Est-ce qu’elle doit devenir un modèle, pour que d’autres créateurs la fassent avec leur propre musique ?'],
+  ['el-shop-1','shop','toi','Pour le Shop : une vidéo par artefact, légère, dans sa fiche. Tu l’avais acceptée. Je commencerais par les prototypes, pour que tes testeurs sachent où aller.'],
+  ['el-shop-2','shop','toi','Pour le Shop : des fiches plus courtes, et l’essai en plein écran avec « Installer » toujours visible. C’est encore dans ta file.']
+ ];
+ var jours=function(d){return (Date.now()-new Date(d).getTime())/864e5};
+ function dispo(id){return P.filter(function(p){var v=VU[p[0]];return (!id||p[1]===id)&&(!v||(v!==GARDE&&jours(v)>=PLUS_TARD))})}
+ var dejaDit=false;
+ // une proposition, dans sa bulle : « Je garde » la range dans tes observations, « Pas maintenant » la met de côté une semaine
+ function ecouter(id,force){if(!adm()||!CHARGE)return false;var L=dispo(id);if(!L.length&&id)L=dispo(null);if(!L.length)return false;
+  var E=window.NXE_SHOP;if(!E)return false;
+  var toi=L.filter(function(x){return x[2]==='toi'});var p=toi.length&&Math.random()<.5?toi[0]:L[0];
+  var debut=dejaDit?'':'Dis, Capitaine. ';dejaDit=true;var geste=p[2]==='toi'?'*Elle ouvre son carnet.* ':'*Elle tapote son stylo.* ';
+  var sc={start:function(){return 'a'},nodes:{
+   a:{expr:'sourire',say:geste+debut+p[3],choices:[{me:'Je garde.',act:'eli-keep:'+p[0],go:'k'},{me:'Pas maintenant.',act:'eli-later:'+p[0],go:'l'}]},
+   k:{expr:'heureuse',say:'*Elle le note.* C’est dans tes observations, avec '+nom(p[1])+'.',choices:[{me:'Merci.',go:null}]},
+   l:{expr:'neutre',say:'D’accord. Je la garde de côté, je t’en reparle dans quelques jours.',choices:[{me:'Merci.',go:null}]}}};
+  if(force)E.ouvrir(sc,{});else E.open(sc,{});return true}
+ function act(a){var m=/^eli-(keep|later):([a-z0-9-]{4,40})$/.exec(a||'');if(!m)return false;var p=P.find(function(x){return x[0]===m[2]});if(!p)return true;
+  if(m[1]==='keep'){VU[p[0]]=GARDE;OBS.unshift({id:nid(),cible:p[1],k:'idee',t:p[3],d:auj(),fait:false,src:'elise'})}else VU[p[0]]=auj();garder(true);return true}
+ // en arrivant sur les Prototypes, et en revenant d'un essai de prototype : une proposition, pas plus
+ function visite(){return ecouter(null,false)}
+ function closed(id){if(!adm()||!PROTOS.some(function(x){return x.id===id}))return;setTimeout(function(){ecouter(id,false)},700)}
+ function maj(force){try{if(V.v==='gerer'||V.v==='prototypes'||V.sheet||force)render(1)}catch(_){}if(ov)redessiner()}
+ return{btn:btn,trial:trial,vue:vue,act:act,visite:visite,closed:closed,ouvrir:ouvrir}
+})();
+</script>
+<style id="sans-ovales">
+/* Règle de la Station : ni ovales ni cadres autour des boutons. Coins coupés et aplats, comme partout dans le Nexus. */
+#k .ctabs button,#k .fbar button,#k .tg{border:0!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+#k .ctabs button[aria-pressed="false"],#k .fbar button:not(.on):not([aria-pressed="true"]){background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#k .tg:has(input:checked){box-shadow:inset 3px 0 0 var(--acc)}
+#k .asave{border-radius:0!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+#k .hrt,#k .ra2 .rail-a{border:0!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.hd .ic,#k .hd .ic{border:0!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.hd .ic:hover,#k .hd .ic:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)!important}
+.catsw em,#k .catsw em{border:0!important;background:color-mix(in srgb,var(--acc) 16%,transparent);clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%)}
+.get.gh,#k .get.gh,.imm .ctas .get.gh{box-shadow:none!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important}
+.get.ok,#k .get.ok{box-shadow:none!important;background:color-mix(in srgb,var(--acc2,var(--acc)) 14%,transparent)!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)!important}
+#k .grid>.card,.grid>.card{border:0!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+#k .tribar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+#k .tribar label{flex:1 1 160px;display:flex;align-items:center;gap:10px;min-width:0;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:0 0 0 12px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+#k .tribar span{font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);flex:none}
+#k .tribar select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23e2453a'/%3E%3C/svg%3E") no-repeat right 12px center;border:0;color:var(--ink);font:500 14px Lexend,sans-serif;padding:11px 30px 11px 0;cursor:pointer;outline:none}
+#k .tribar select option{background:#141210;color:#f1ebe0}
+#k .tribar label:focus-within{box-shadow:inset 0 -2px 0 var(--acc)}
+#k .tabs.t6,.tabs.t6{grid-template-columns:repeat(6,minmax(0,1fr))!important;flex-wrap:nowrap!important}
+#k .tabs.t6 button,.tabs.t6 button{font-size:10.5px!important;min-width:0!important;flex:1 1 0!important;padding-left:2px!important;padding-right:2px!important}
+#k .hd .mus .eqm{display:none!important}#k .hd .mus .v-off{display:block}#k .hd .mus .v-on{display:none}#k .hd .mus.on .v-on{display:block}#k .hd .mus.on .v-off{display:none}
+#k .hd .mus.on{color:var(--acc)}
+.muspn{position:fixed;z-index:90;top:calc(64px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:min(320px,calc(100vw - 24px));background:#141210;color:#f1ebe0;padding:14px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);box-shadow:0 20px 50px rgba(0,0,0,.5);font-family:Lexend,sans-serif}
+.muspn[hidden]{display:none}
+.muspn .k{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--acc,#e2453a);text-transform:uppercase}
+.muspn .t{margin:6px 0 12px;font:500 15px/1.3 Lexend,sans-serif;overflow-wrap:anywhere}
+.muspn .r{display:flex;gap:6px;margin-bottom:12px}
+.muspn button{flex:1;padding:11px 8px;background:#24211d;color:#f1ebe0;border:0;cursor:pointer;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.muspn button.p{background:var(--acc,#e2453a);color:#fff}
+.muspn label{display:flex;align-items:center;gap:10px;font:500 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:#9c968c;text-transform:uppercase}
+.muspn input{flex:1;accent-color:var(--acc,#e2453a)}
+@media (max-width:720px){#k .hd .mus{display:grid!important;place-items:center}#k .hd .ic{min-width:38px!important;padding:0 6px!important}}
+@media (max-width:440px){#k .hd{gap:4px!important}#k .hd .ic{min-width:33px!important;padding:0 4px!important}#k .hd .lg b{font-size:14px!important}}
+@media (max-width:380px){#k .hd .lg b{font-size:12px!important;letter-spacing:0!important}#k .hd .ic{min-width:31px!important;padding:0 3px!important}#k .hd{padding-left:8px!important;padding-right:8px!important}}
+</style><script>document.addEventListener('change',e=>{const t=e.target;if(!t||!t.matches)return;if(t.matches('[data-fltsel],[data-trisel]')&&window.SHX_TRI)window.SHX_TRI(t.matches('[data-fltsel]')?'f':'s',t.value)});</script>
+

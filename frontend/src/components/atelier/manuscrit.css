@@ -114,7 +114,6 @@
 .msx-tab.on{background:var(--acc,var(--lab-acc));color:#fff;transform:translateX(0)}
 .msx-tab.add{background:transparent;box-shadow:none;border:1px dashed var(--lab-hair-2);border-left:0;color:var(--lab-mute);flex:0 0 26px}
 .msx-tab[data-t]:hover::after{content:attr(data-t);position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--lab-ink);color:var(--bg-primary);padding:6px 9px;font-weight:500;font-size:12px;line-height:1;font-family:inherit;pointer-events:none;z-index:5}
-/* la machine à écrire : le rouleau en haut, la feuille en sort et remonte */
 .msx-roller{position:absolute;left:-14px;right:-14px;top:-6px;height:30px;z-index:8;pointer-events:none;border-radius:14px;background:linear-gradient(180deg,#3a3a3e,#18181b 45%,#060607 55%,#2a2a2e);box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .msx-roller i{position:absolute;left:-10px;top:4px;width:18px;height:22px;border-radius:5px;background:linear-gradient(180deg,#c9c9cc,#6e6e73)}
 .msx-roller u{position:absolute;right:-10px;top:4px;width:18px;height:22px;border-radius:5px;background:linear-gradient(180deg,#c9c9cc,#6e6e73)}
@@ -123,8 +122,6 @@
 .msx.ms-scroll .msx-papers{height:auto}
 .msx.ms-scroll .ms-sheet{position:absolute;top:0}
 .msx.ms-scroll .msx-flow{position:relative}
-.msx.m-machine .msx-flow{caret-color:var(--ink)}
-.msx.m-machine .msx-clip{-webkit-mask:linear-gradient(transparent 0,#000 16%,#000 100%);mask:linear-gradient(transparent 0,#000 16%,#000 100%)}
 /* rail : de vrais boutons, avec leur nom */
 .msx-rail{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--lab-hair);background:var(--lab-panel);box-shadow:0 10px 30px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:opacity .35s}
 .msx-rail button{width:66px;padding:8px 2px 7px;display:grid;justify-items:center;gap:4px;font-weight:500;font-size:11px;line-height:1.05;font-family:inherit;color:var(--lab-ink);background:none;border:0;cursor:pointer}
@@ -230,7 +227,7 @@
   .msx-tt b{font-size:13.5px;max-width:30vw}.msx-saved{display:none}
   .msx-num{min-width:50px;font-size:10.5px}.msx-pager{gap:2px}.msx-ib{width:32px;height:32px}
   .msx-rail{left:0;right:0;top:auto;bottom:0;transform:none;flex-direction:row;justify-content:space-around;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));border-left:0;border-right:0;border-bottom:0}
-  .msx-rail button{width:auto;flex:1;min-width:0;padding:6px 0 5px;font-size:10.5px}
+  .msx-rail button{width:auto;flex:1;min-width:0;padding:6px 0 5px;font-size:10px;letter-spacing:-.01em}
   .msx-rail hr{display:none}
   .msx-body{padding:0 0 calc(62px + env(safe-area-inset-bottom,0px)) 0}
   .msx.writing .msx-rail{display:none}
@@ -529,9 +526,13 @@
 .msx-mode{position:relative;flex:0 0 auto}
 .msx-fmt .msx-modeb{border:1px solid var(--lab-hair-2)!important;gap:4px!important;flex-direction:row!important}
 .msx-fmt .msx-modeb span{font-size:12px!important;font-weight:600}
-.msx-modepop{position:fixed;z-index:1300;width:min(300px,calc(100vw - 16px));display:grid;gap:4px;padding:8px;background:var(--bg-primary);border:1px solid var(--lab-hair-2);box-shadow:0 14px 34px rgba(0,0,0,.35)}
-.msx-modepop button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;text-align:left;background:none;border:1px solid transparent;color:var(--lab-ink);font:inherit;cursor:pointer}
-.msx-modepop button.on{border-color:var(--lab-acc)}
+.msx-modepop{position:fixed;z-index:1300;width:min(300px,calc(100vw - 16px));display:grid;gap:4px;padding:8px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg-primary);box-shadow:0 14px 34px rgba(0,0,0,.35);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.msx-modepop button{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;text-align:left;background:none;border:0;color:var(--lab-ink);font:inherit;cursor:pointer}
+.msx-modepop button>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.msx-mico{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;color:var(--lab-mute);font-style:normal}
+.msx-modepop button:hover{background:color-mix(in srgb,var(--lab-ink) 6%,transparent)}
+.msx-modepop button.on{background:color-mix(in srgb,var(--lab-acc) 14%,transparent)}
+.msx-modepop button.on .msx-mico{color:var(--lab-acc)}
 .msx-modepop b{font-size:14px}.msx-modepop small{font-size:12px;color:var(--lab-mute);white-space:normal}
 
 .msx-rulechk{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;margin:4px 0}
@@ -627,3 +628,67 @@ html.eco .msx-flow .sx-music-cue.on::before,html.eco .msx-musique{animation:none
 @media (prefers-reduced-motion:reduce){.msx-musique,.msx-flow .sx-music-cue.on::before{animation:none!important}}
 .msx-corr{margin:6px 0 4px;padding:8px 10px;border-left:2px solid #e0a43a;background:rgba(224,164,58,.1);font-size:12.5px;line-height:1.45}
 .msx-corr-v{margin:6px 0 10px}.msx-corr-v summary{cursor:pointer;font-size:12.5px;opacity:.8}.msx-corr-v div{max-height:220px;overflow:auto;margin-top:6px;padding:8px 10px;background:rgba(255,255,255,.06);font-size:13.5px;line-height:1.55;user-select:text}
+
+/* ---------- En marge : la note du chapitre, les fiches, les trames ; les versions d'une scène et la comparaison ---------- */
+.mf{display:grid;gap:4px}
+.mf-ta{width:100%;min-height:96px;resize:vertical;font:inherit;line-height:1.45}
+.mf-gr{margin-top:6px}
+.mf-f{border:1px solid var(--lab-hair);margin:0 0 6px;background:color-mix(in srgb,var(--lab-ink) 3%,transparent)}
+.mf-f.on{border-color:color-mix(in srgb,var(--lab-acc) 55%,var(--lab-hair))}
+.mf-fh{width:100%;display:flex;align-items:center;gap:8px;padding:10px 10px;min-height:44px;background:none;border:0;color:var(--lab-ink);font:inherit;text-align:left;cursor:pointer}
+.mf-fh b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mf-fh em{font-style:normal;font-size:10.5px;letter-spacing:.06em;color:var(--lab-acc)}
+.mf-body{padding:2px 12px 10px;font-size:13.5px;line-height:1.5;color:var(--lab-ink);overflow-wrap:anywhere}
+.mf-body h1,.mf-body h2,.mf-body h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:12px 0 4px;color:var(--lab-dim,inherit);opacity:.85}
+.mf-body p{margin:0 0 6px}.mf-body .tpl-hint{opacity:.6}
+.mf-body img{max-width:100%;height:auto}
+.mf-edit{outline:1px dashed color-mix(in srgb,var(--lab-acc) 60%,transparent);outline-offset:-4px;min-height:120px;padding-top:10px;margin-bottom:8px}
+.mf-edit:focus{outline-style:solid}
+.mf-f .ax-ghost.msx-wide{margin:0 10px 10px;width:calc(100% - 20px)}
+.mf-add{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 4px;background:none;border:0;color:var(--lab-acc);font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+.mf-new{border:1px solid var(--lab-hair);padding:10px;display:grid;gap:6px;margin-bottom:6px}
+.mf-tpl{display:grid;gap:2px;text-align:left;padding:9px 10px;min-height:44px;border:1px solid var(--lab-hair);background:none;color:var(--lab-ink);font:inherit;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.mf-tpl:hover{border-color:var(--lab-acc)}
+.mf-tpl b{font-size:13px;font-weight:600}.mf-tpl small{font-size:11.5px;opacity:.7}
+.mf-pied{margin-top:10px;opacity:.75}
+.mf-garder{display:flex;gap:6px;margin:6px 0 8px}.mf-garder .ax-in{flex:1;min-width:0}
+.mf-vact{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.mf-vrow{flex-wrap:wrap}
+.mf-cmp{flex-basis:100%;margin-top:8px;border:1px solid var(--lab-hair);background:color-mix(in srgb,var(--lab-ink) 3%,transparent)}
+.mf-cmph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 10px;border-bottom:1px solid var(--lab-hair)}
+.mf-leg{margin:6px 10px 0}
+.mf-cmpb{padding:8px 10px 12px;font-size:13.5px;line-height:1.6;max-height:46vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.mf-cmp ins,.mf-leg ins{text-decoration:none;background:color-mix(in srgb,#2f9e6a 26%,transparent);color:inherit;border-bottom:1px solid #2f9e6a}
+.mf-cmp del,.mf-leg del{background:color-mix(in srgb,#e2453a 20%,transparent);color:inherit;text-decoration:line-through;text-decoration-color:#e2453a}
+.mf-cut{opacity:.5;font-style:italic}
+.mf-export{margin-bottom:4px}.mf-export .ax-ghost{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:6px;min-height:42px}
+/* le choix de la façon d'écrire, dans l'en-tête, à côté des versions */
+.msx-modeb.msx-modeh{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px;border:0;background:color-mix(in srgb,var(--lab-ink) 7%,transparent);color:var(--lab-ink);font-family:inherit;font-size:12px;font-weight:600;line-height:1;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+.msx-modeb.msx-modeh[aria-expanded="true"]{background:color-mix(in srgb,var(--lab-acc) 18%,transparent);color:var(--lab-acc)}
+/* les versions : rien ne déborde ; sur téléphone, la fenêtre prend la largeur de l'écran sous l'en-tête */
+.msx-vpop,.msx-vpop *{box-sizing:border-box}
+.msx-vpop>*{min-width:0}
+.msx-vpop .msx-vrow{flex-wrap:wrap}
+.msx-vpop .msx-vrow>button:first-child{min-width:0}
+.msx-vpop input{min-width:0;max-width:100%}
+.msx-vpop .msx-m,.msx-vpop p{overflow-wrap:anywhere}
+.msx-vpop{overflow-x:hidden}
+@media (max-width:640px){
+  .msx-vpop{position:fixed;top:var(--vtop,64px);left:8px;right:8px;width:auto;max-height:calc(100dvh - var(--vtop,64px) - 12px)}
+  .msx-start{display:none!important}
+}
+.msx-vpop .mf-garder{display:flex;gap:6px}.msx-vpop .mf-garder input{flex:1 1 auto}.msx-vpop .mf-garder button{flex:0 0 auto}
+/* téléphone : l'en-tête tient sur une ligne (en Livre, les flèches des bords tournent les pages ; en Fluide, les flèches changent de chapitre) */
+@media (max-width:640px){.msx:not(.m-fluide) .msx-pager .msx-pv{display:none!important}.msx.m-fluide .msx-num{display:none!important}}
+
+/* le registre des immersions, sous les modes */
+.msx-reg{display:grid;gap:8px;margin-top:4px;padding:12px 10px 6px;background:color-mix(in srgb,var(--lab-ink) 4%,transparent)}
+.msx-reg-k{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;letter-spacing:.2em;color:var(--lab-acc)}
+.msx-reg-tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.msx-reg-tot>span{display:grid;gap:1px;min-width:0}
+.msx-reg-tot b{font-size:15px;color:var(--lab-ink);line-height:1.2}
+.msx-reg-tot small,.msx-reg-mots,.msx-reg-vide{font-size:11.5px;color:var(--lab-mute);line-height:1.4}
+.msx-reg-list{display:grid;max-height:168px;overflow-y:auto;overscroll-behavior:contain}
+.msx-reg-list>span{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:6px 0;font-size:12px;color:var(--lab-ink);border-top:1px solid color-mix(in srgb,var(--lab-ink) 9%,transparent)}
+.msx-reg-list em{font-style:normal;color:var(--lab-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msx-modeb svg{flex:0 0 auto}

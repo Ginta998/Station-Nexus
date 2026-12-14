@@ -17,6 +17,7 @@ export default function TourVerifications() {
   const lancerControle = () => { try { sessionStorage.setItem("nx-at-view", "controle"); } catch (_) { /* rien */ } nav("/atelier"); };
   const P = v?.parcours || [];
   const noms = [...new Set(P.map((x) => x.nom))];
+  const nomsStation = noms.filter((n) => !n.startsWith("artefact_")); const nomsArt = noms.filter((n) => n.startsWith("artefact_"));
   const ko = P.filter((x) => !x.ok);
   const s = v?.securite;
   return (
@@ -36,8 +37,8 @@ export default function TourVerifications() {
             <div className={"tv-score" + (s && s.ok === s.total ? " ok" : " ko")}><IoShieldCheckmarkOutline /><b>{s ? `${s.ok} / ${s.total}` : "?"}</b><span>test de sécurité</span><small>Le « bunker » : chaque attaque connue est rejouée contre le serveur.</small></div>
             <div className={"tv-score" + (!ko.length ? " ok" : " ko")}>{!ko.length ? <IoCheckmarkCircle /> : <IoAlertCircle />}<b>{P.length - ko.length} / {P.length}</b><span>parcours</span><small>Un robot rejoue les gestes importants dans l'aperçu, au téléphone et à l'ordinateur.</small></div>
           </div>
-          <ol className="tv-list">
-            {noms.map((n) => { const L = P.filter((x) => x.nom === n); const tous = L.every((x) => x.ok); return (
+          {[["La Station et l'Atelier", nomsStation], ["Les artefacts", nomsArt]].filter(([, L]) => L.length).map(([titre, L0]) => <div key={titre}><p className="tv-groupe">{titre}</p><ol className="tv-list">
+            {L0.map((n) => { const L = P.filter((x) => x.nom === n); const tous = L.every((x) => x.ok); return (
               <li key={n} className={tous ? "ok" : "ko"}>
                 <span className="tv-led" aria-hidden="true" />
                 <div><b>{L[0].quoi}</b>
@@ -45,7 +46,7 @@ export default function TourVerifications() {
                   {L.filter((x) => !x.ok).map((x) => <small key={x.taille} className="tv-msg">{x.taille < 600 ? "Téléphone" : "Ordinateur"} : {x.msg}</small>)}
                 </div>
               </li>); })}
-          </ol>
+          </ol></div>)}
         </>}
       </section>
     </div>

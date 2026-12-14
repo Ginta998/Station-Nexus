@@ -61,7 +61,7 @@ async function thumb(u8) {
 }
 const timeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
 
-export default function ArcadePlayer({ game, resume = null, onClose, onUpdate, power = "halo" }) {
+export default function ArcadePlayer({ game, resume = null, onClose, onUpdate, power = "c08" }) {
   // Le jeu prend le son : la radio et l'ambiance s'éteignent en fondu, et reviennent à la sortie
   const { uiVolume, muted, muteSfx } = useApp();
   const sndVol = muted || muteSfx ? 0 : Math.max(0, Math.min(1, (uiVolume ?? 0.6))) ;

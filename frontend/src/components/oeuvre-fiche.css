@@ -410,3 +410,11 @@ html.eco .ob,html.eco .ob *{filter:none!important}
 .of-eprange .of-chb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border:0;background:var(--of-card2);color:var(--of-ink);font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);white-space:nowrap}
 .of-eprange .of-chb.pri{background:var(--of-acc);color:#fff}
 .of-eprange .of-chb:disabled{opacity:.5}
+.of-chl2 .k-masque small .of-led{background:#8a8178}
+.of-chl2 .k-masque .of-chw b{opacity:.6}
+/* Sur ordinateur, le poste de Rei reste à droite de l'affiche (aligné), l'identité passe dessous sur toute la largeur */
+@media (min-width:1000px){
+  .of-haut{grid-template-rows:auto auto}
+  .of-haut .of-rei{grid-column:2;grid-row:1;align-self:end;margin:0 max(18px,4vw) 28px 0}
+  .of-haut .of-idt{grid-row:2}
+}

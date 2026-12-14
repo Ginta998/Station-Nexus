@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { playVoix } from "@/lib/sound";
+import { playVoix, playMoment } from "@/lib/sound";
 import { nomDe, SORTES, OU_REC } from "@/lib/recompenses";
 import "@/components/equipe/quetes.css";
 import { StationMark } from "@/components/StationLogo";
@@ -40,7 +40,7 @@ export default function QuestBanner() {
   useEffect(() => { if (!document.getElementById("qbx-fonts")) { const l = document.createElement("link"); l.id = "qbx-fonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Michroma&family=JetBrains+Mono:wght@500;700&display=swap"; document.head.append(l); } }, []);
   useEffect(() => {
     let t = 0;
-    const f = (e) => { const d = e.detail || {}; clearTimeout(t); setB({ ...d, k: Date.now() }); playVoix("rei", d.sorte === "fin" ? "quete_fin" : "quete_accepte"); if (d.sorte !== "fin") t = setTimeout(() => setB(null), 3200); };
+    const f = (e) => { const d = e.detail || {}; clearTimeout(t); setB({ ...d, k: Date.now() }); if (d.sorte === "fin" && d.recompense?.type === "artefact") playMoment("artefact"); else playVoix("rei", d.sorte === "fin" ? "quete_fin" : "quete_accepte"); if (d.sorte !== "fin") t = setTimeout(() => setB(null), 3200); };
     window.addEventListener("nx-quest-banner", f); return () => { clearTimeout(t); window.removeEventListener("nx-quest-banner", f); };
   }, []);
   if (!b) return null;

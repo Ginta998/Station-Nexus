@@ -6,13 +6,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { atelierApi } from "@/lib/atelier";
 import { alexCatalog } from "@/lib/alexLive";
 import { jouerEntree } from "@/lib/entree";
-import { api, getSettings } from "@/lib/api";
+import { api, getSettings, listCreations, listCategories } from "@/lib/api";
+import { sansBrouillon } from "@/lib/versAtelier";
+import { fmtOfCreation } from "@/components/nexus/NexusHome";
+import { launchFormatOf, getLaunchSound, setStationLaunchSounds } from "@/lib/launchSound";
 import { QUETES } from "@/data/equipe/quetes";
 import { recompenseDe } from "@/lib/recompenses";
 import { mem } from "@/components/equipe/memoire";
 import { useAuth } from "@/context/AuthContext";
 import { pseudoInterdit } from "@/lib/pseudos";
 import { ALBUMS, albumOf, playable, trackUrls, albumCover } from "@/lib/albums";
+import { SHOP_SONS } from "@/data/demarrage";
+import { prechargerSon } from "@/lib/sound";
 
 // Le Nexus Shop : une page à part entière (public/nexus-shop), ouverte en plein écran depuis la Station.
 // Il a sa propre musique, ses sons et son Bunny : la musique et l'ambiance de la Station se taisent pendant la visite.
@@ -29,8 +34,13 @@ export default function NexusShop() {
     enterMediaMode?.(); holdAmbient(true); document.body.classList.add("nx-shop-open");
     // l'ouverture : la même matérialisation futuriste que l'entrée dans une Station, jouée par-dessus le vrai Shop qui se charge derrière
     // le voile ne s'ouvre qu'une fois le Shop prêt derrière (sinon on verrait la page se construire après la cinématique)
-    let shopReady = null; const ready = new Promise((r) => { shopReady = r; });
-    try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Nexus Shop", sub: "Artefacts · Thèmes · Nouveautés", wait: ready }); } catch (_) { /* on entre sans cinématique */ }
+    let shopReady = null; const pret = new Promise((r) => { shopReady = r; });
+    // le Shop (un gros fichier qui occupe le fil principal en se construisant) ne commence à se charger qu'une fois la cinématique
+    // arrivée à son palier d'attente : à ce moment l'image est presque immobile et l'anneau d'attente tourne sans le fil principal
+    const charger = () => window.dispatchEvent(new Event("nx-shop-charger"));
+    // le son du Shop est chargé avant la cinématique : il part pile à l'ouverture
+    const sonShop = (qc.getQueryData(["settings"]) || {}).demarrage?.shop_son || SHOP_SONS[0]; prechargerSon(sonShop);
+    charger(); try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("futur", { title: "Nexus Shop", sub: "Artefacts · Thèmes · Nouveautés", fast: true, prep: pret, son: sonShop }); } catch (_) { /* rien */ }
     let cfg = null; let pub = null; const fresh = []; // modules installés pendant la visite : Bunny les annonce au retour sur la Station
     // le Shop reçoit : ce qui est installé et si l'on est l'admin (config de l'Atelier), et pour tout le monde la vitrine réglée par l'admin (/api/shop)
     let quetes = {}; // les artefacts promis à une quête pas encore finie : le Shop les montre « récompense de quête », pas en vente
@@ -41,7 +51,7 @@ export default function NexusShop() {
     const reply = async (src) => { const shop = cfg?.shop || pub || null; const pistes = await pistesDe(shop?.album);
       src?.postMessage({ nx: "shop-state", quetes, albums: cfg ? albums : undefined, pistes, admin: !!cfg, installed: cfg?.modules || [], prices: { ...(pub?.prices || {}), ...(cfg?.shop_prices || {}) },
       books: cfg ? (alexCatalog().books || []).map((b) => ({ id: b.id, t: String(b.title || "").slice(0, 60), r: b.room || "" })) : undefined,
-      shop, user: userR.current ? { name: (() => { const n = String(userR.current.name || "").split(" ")[0].slice(0, 30); return n && !pseudoInterdit(n) ? n : "Créateur"; })() } : null }, window.location.origin); };
+      shop, obs: cfg ? cfg.observations || [] : undefined, elise: cfg ? cfg.elise || { vu: {} } : undefined, user: userR.current ? { name: (() => { const n = String(userR.current.name || "").split(" ")[0].slice(0, 30); return n && !pseudoInterdit(n) ? n : "Créateur"; })() } : null }, window.location.origin); };
     const save = async (src, patch) => {
       try { cfg = await atelierApi.setConfig(patch); qc.setQueryData(["atelier"], (d) => (d ? { ...d, config: cfg } : d)); } catch (_) { /* hors ligne ou pas admin : le Shop retrouve l'état réel */ }
       reply(src);
@@ -52,7 +62,7 @@ export default function NexusShop() {
       // l'admin essaie un album pour le Shop : on le lui fait entendre tout de suite (enregistré avec le reste)
       if (d.nx === "shop-album" && cfg) { const pistes = await pistesDe(typeof d.key === "string" ? d.key : ""); e.source?.postMessage({ nx: "shop-pistes", pistes: pistes || [] }, window.location.origin); return; }
       if (d.nx === "shop-back") { if (loc.key && loc.key !== "default") nav(-1); else nav("/"); return; }
-      if (d.nx === "shop-ready") { setTimeout(() => shopReady?.(), 350); await lireQuetes(); try { pub = (await api.get("/shop")).data; } catch (_) { pub = null; } try { cfg = await atelierApi.config(); } catch (_) { cfg = null; } reply(e.source); return; }
+      if (d.nx === "shop-ready") { shopReady?.(); await lireQuetes(); try { pub = (await api.get("/shop")).data; } catch (_) { pub = null; } try { cfg = await atelierApi.config(); } catch (_) { cfg = null; } reply(e.source); return; }
       // les avis : lus par tous, écrits avec un compte (le serveur vérifie)
       if (d.nx === "shop-reviews" && typeof d.item === "string" && /^[a-z0-9-]{2,24}$/.test(d.item)) {
         try { const list = (await api.get("/shop/reviews", { params: { item: d.item } })).data; e.source?.postMessage({ nx: "shop-reviews", item: d.item, list }, window.location.origin); } catch (_) { /* rien */ }
@@ -81,6 +91,24 @@ export default function NexusShop() {
         Object.entries(d.prices && typeof d.prices === "object" ? d.prices : {}).forEach(([k, v]) => { if (/^[a-z0-9-]{2,24}$/.test(k) && Number.isFinite(v) && v >= 0 && v < 1000) pr[k] = Math.round(v * 100) / 100; });
         save(e.source, { shop: d.shop, shop_prices: pr }); return;
       }
+      // les observations de l'admin (correctifs, améliorations) et ce qu'Élise a déjà proposé : un seul enregistrement, nettoyé par le serveur
+      // P13 (la salle des splashs) : l'admin teste l'ouverture d'une vraie œuvre d'un format, avec le son choisi dans l'essai (pour cette fois seulement)
+      if (d.nx === "shop-lancer" && cfg) {
+        const fmt = ["livre", "codex", "vhs", "vinyle"].includes(d.fmt) ? d.fmt : "livre";
+        try {
+          const [all, cats] = await Promise.all([listCreations().then(sansBrouillon), listCategories()]);
+          const lab = Object.fromEntries((cats || []).map((c) => [c.key, c.label]));
+          const it = (all || []).find((c) => launchFormatOf(fmtOfCreation(c, lab[c.category])) === fmt) || (all || [])[0];
+          if (!it) return;
+          const avant = Object.fromEntries(["livre", "codex", "vhs", "vinyle"].map((f) => [f, getLaunchSound(f)]));
+          if (typeof d.son === "string" && /^(?:none|[sc]\d{2,3}|o:[a-z]+\/[a-z]+\d*)$/.test(d.son)) setStationLaunchSounds({ ...avant, [fmt]: d.son });
+          document.body.classList.add("nx-lancer-essai"); setTimeout(() => { setStationLaunchSounds(avant); document.body.classList.remove("nx-lancer-essai"); }, 9000);
+          let rect = null; if (Array.isArray(d.rect) && d.rect.length === 4 && d.rect.every(Number.isFinite)) { const fr = document.querySelector(".nx-shop-page iframe"); const o = fr ? fr.getBoundingClientRect() : { left: 0, top: 0 }; rect = [d.rect[0] + o.left, d.rect[1] + o.top, Math.max(80, d.rect[2]), Math.max(80, d.rect[3])]; }
+          window.dispatchEvent(new CustomEvent("nx-start", { detail: { id: it.id, essai: true, rect } }));
+        } catch (_) { /* rien à lancer */ }
+        return;
+      }
+      if (d.nx === "shop-obs" && cfg && Array.isArray(d.obs)) { const patch = { observations: d.obs.slice(0, 500) }; if (d.elise && typeof d.elise === "object") patch.elise = d.elise; save(e.source, patch); return; }
       if (!cfg || typeof d.id !== "string" || !/^[a-z0-9-]{2,24}$/.test(d.id)) return;
       const mods = cfg.modules || [];
       if (d.nx === "shop-install" && !mods.includes(d.id)) { fresh.push(typeof d.n === "string" ? d.n.slice(0, 40) : d.id); save(e.source, { modules: [...mods, d.id] }); }
@@ -99,9 +127,13 @@ export default function NexusShop() {
   // un essai depuis la tour peut ouvrir le Shop directement sur une vue (ex. « gerer », l'atelier d'Élise)
   const [vue] = useState(() => { try { const v = sessionStorage.getItem("nx-shop-vue"); sessionStorage.removeItem("nx-shop-vue"); return /^[a-z-]{2,30}$/.test(v || "") ? v : ""; } catch (_) { return ""; } });
   const src = `${process.env.PUBLIC_URL || ""}/nexus-shop/index.html${vue ? "#" + vue : ""}`;
+  // le Shop (un gros fichier) se construit sur le même fil que la cinématique : on le charge une fois la matérialisation lancée,
+  // pour qu'elle démarre tout de suite et reste fluide (elle attend de toute façon que le Shop soit prêt pour s'ouvrir)
+  const [charge, setCharge] = useState(false);
+  useEffect(() => { const go = () => setCharge(true); window.addEventListener("nx-shop-charger", go); const t = setTimeout(go, 0); return () => { clearTimeout(t); window.removeEventListener("nx-shop-charger", go); }; }, []); // le Shop se charge presque tout de suite, pendant la cinématique (au plus vite, sans attendre son palier)
   return (
     <div className="nx-shop-page" data-testid="nexus-shop">
-      <iframe title="Nexus Shop" src={src} allow="autoplay; fullscreen" />
+      <iframe title="Nexus Shop" src={charge ? src : "about:blank"} allow="autoplay; fullscreen" />
     </div>
   );
 }

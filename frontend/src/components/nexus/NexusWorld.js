@@ -1,14 +1,57 @@
 import CollectorVitrine from "@/components/nexus/CollectorVitrine";
+import { jouer as jouerPiste } from "@/lib/albumStore";
+const NEWW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir", "base", "sillon"];
+const LISTW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir"]; // les mondes dont les écrans intérieurs gardent leur mise en scène
+// Manifeste : un seul curseur (l'étoile) qui suit la ligne choisie, avec un rebond
+function MfCursor({ sel, tick, cls = "mf-cur" }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current; const nav = el && el.parentElement; if (!nav) return undefined;
+    const place = () => { const b = nav.querySelector("button.on"); if (!b) { el.style.opacity = "0"; return; } el.style.opacity = "1"; el.style.setProperty("--x", b.offsetLeft + "px"); el.style.setProperty("--y", b.offsetTop + "px"); el.style.setProperty("--w", b.offsetWidth + "px"); el.style.setProperty("--h", b.offsetHeight + "px"); };
+    place(); const t = setTimeout(place, 420); window.addEventListener("resize", place);
+    return () => { clearTimeout(t); window.removeEventListener("resize", place); };
+  }, [sel, tick]);
+  return <span ref={ref} className={cls} aria-hidden="true"><i key={sel} /></span>;
+}
+// Pack d'icônes et pack de sons de chaque monde (Nexus OS)
+const WPACK = { lacere: "craie", fresque: "pinceau", dossier: "arrondi", selection: "pixel", cozy: "carnet", manifeste: "bloc", escadre: "hexa", veillee: "pinceau", odyssee: "hud", reliques: "aventure", eclats: "cyber", cadran: "", grimoire: "", base: "hud" };
+const WSND = { lacere: "neant", fresque: "rei", dossier: "laboratoire", selection: "megapole", cozy: "biome", manifeste: "punk", escadre: "neptune", veillee: "tengoku", odyssee: "yorha", reliques: "albatre", eclats: "akira", cadran: "elysium", grimoire: "glacier", base: "megapole" };
+const PNAME = { start: "c-lire", resume: "c-lire", launch: "at-manuscrit", coulisses: "at-journal", boutique: "at-shop", neighbors: "at-reseau", making: "journal", credits: "membres", buy: "at-shop", collector: "etagere", support: "soutien", unlock: "c-selection", wish: "etagere", gallery: "voir", trailer: "at-cinema", intention: "c-ecrire", embeds: "partager", share: "partager", quit: "at-quitter" };
+// Les rubriques rangées par familles : l'accueil garde cinq lignes
+const GROUPS = { boutique: ["buy", "collector", "merch", "unlock"] }; // « Soutenir » reste toujours à l'accueil, bien en vue : c'est le bouton le plus important
+// Sélection : la carte choisie vient se placer à l'écran
+function SeScroll({ sel }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => { const row = ref.current && ref.current.parentElement; const c = row && row.querySelector(".se-c.on"); if (!c) return; const x = c.offsetLeft - row.clientWidth * 0.12; row.scrollTo({ left: Math.max(0, x), behavior: "smooth" }); }, [sel]);
+  return <span ref={ref} hidden />;
+}
+// Les sons enregistrés de Nexus OS (vrais instruments, pas de synthèse) : un pack par monde
+// la durée maximale d'un son d'interface : un clic doit rester un clic, jamais une « ouverture »
+const SFX_DUR = { hover: 0.1, nav: 0.16, select: 0.26, back: 0.22, open: 0.32, close: 0.26, grant: 0.5, oops: 0.3 };
+// Les effets de Nexus OS, à petite dose et seulement là où ils apportent quelque chose (coupés en mode économe)
+const WFX = { veillee: { fx: { petals: 14 }, c: "#f4c4d2" }, grimoire: { fx: { rain: 34 }, c: "#c9dbe6" }, manoir: { fx: { embers: 7 }, c: "#ffb064" }, cadran: { fx: { stars: 18 }, c: "#f3d9a0" }, escadre: { fx: { stars: 26 }, c: "#cfeaff" }, brume: { fx: { particles: 8 }, c: "#d8d6cf" } };
+// Les réglages du créateur pour son monde (éditeur › Monde) : accent, effet et quantité, ouverture
+const FX_BASE = { petals: [14, "#f4c4d2"], rain: [34, "#c9dbe6"], embers: [7, "#ffb064"], stars: [20, "#f3d9a0"], particles: [8, "#d8d6cf"], snow: [20, "#ffffff"], fireflies: [10, "#ffe28a"] };
+const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
+const fxOf = (ws, wl) => { const f = wl?.fx; if (f === "none") return null; const q = { peu: 0.5, beaucoup: 2 }[wl?.fx_q] || 1; if (f && FX_BASE[f]) return { fx: { [f]: Math.round(FX_BASE[f][0] * q) }, c: FX_BASE[f][1] }; const d = WFX[ws]; if (!d) return null; return q === 1 ? d : { fx: Object.fromEntries(Object.entries(d.fx).map(([k, v]) => [k, Math.round(v * q)])), c: d.c }; };
+const WREC = { brume: "s-ames", manoir: "s-piano", manifeste: "s-heros", lacere: "s-ames", fresque: "s-sacre", escadre: "s-scifi", cozy: "s-bois", dossier: "s-minimal", veillee: "s-sirene", odyssee: "s-moderne", reliques: "s-piano", eclats: "s-grimoire", selection: "s-retro", cadran: "s-cristal", grimoire: "s-crepuscule" };
+// L'ouverture de chaque monde : un vrai décor de Nexus OS sous l'image de l'œuvre, un mouvement de caméra, le titre ; une seconde
+
+const CK = (R) => Math.min(0.15, 1.7 / Math.max(R, 1)); // Cadran : l'écart entre deux titres, en part du rayon
+const RQ = { x: null, y: 0, sw: false, drag: false, tick: 0, wh: 0 }; // le glissé au doigt de Reliques
+const VMW = ["cadran", "escadre", "cozy", "veillee", "odyssee", "grimoire"]; // les mondes « liste de haut en bas »
 import { relOf, legacyRel } from "@/lib/jaquette";
 import { creditsOf, CreditsRoll } from "@/components/nexus/Credits";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { playUiSound, playSfx, warmPack } from "@/lib/sound";
+import { PackIcon } from "@/lib/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 import WorldSupport from "@/components/nexus/WorldSupport";
 import ReleaseNext from "@/components/nexus/ReleaseNext";
 import ShareCardDialog from "@/components/nexus/ShareCardDialog";
-import { IoShareSocialOutline, IoSearch, IoClose } from "react-icons/io5";
-import { IoChatbubbleOutline, IoFilmOutline, IoImagesOutline, IoJournalOutline, IoPlanetOutline, IoLockOpenOutline } from "react-icons/io5";
+import { IoShareSocialOutline, IoSearch, IoClose, IoTvOutline } from "react-icons/io5";
+import { IoChatbubbleOutline, IoFilmOutline, IoImagesOutline, IoJournalOutline, IoPlanetOutline, IoLockOpenOutline, IoCartOutline, IoBookmarkOutline, IoPeopleOutline, IoDiamondOutline, IoBulbOutline, IoMenu } from "react-icons/io5";
 import { licenseOf } from "@/lib/licenses";
 import { IoArrowBack, IoHeart, IoHeartOutline, IoCreateOutline, IoLockClosed, IoChevronBack, IoChevronForward, IoDownloadOutline, IoOpenOutline, IoLinkOutline, IoPlay, IoHomeOutline, IoExitOutline, IoChevronDown, IoGridOutline, IoListOutline, IoEllipsisHorizontal, IoDiscOutline, IoAdd, IoTrashOutline, IoPencil } from "react-icons/io5";
 import { toast } from "sonner";
@@ -19,7 +62,9 @@ import { ContextMenuHost, pressMenu, showMenu } from "@/components/atelier/Conte
 import { SoundBtn } from "@/components/StationMenu";
 import { Face } from "@/components/atelier/AlexCore";
 import "@/components/nexus/world.css";
+import "@/components/nexus/mondes.css";
 import CursorFx from "@/components/CursorFx";
+import { ThemeFx } from "@/components/ThemeRuntime";
 import TapeObject from "@/components/journal/TapeObject";
 import { wtLook } from "@/lib/worldThemes";
 import { urlIci } from "@/lib/station";
@@ -38,6 +83,8 @@ const roman = (i) => ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X
 const WIDE = "(min-width: 1100px)";
 // les icônes de la barre du monde « Application »
 const DOCK_IC = { share: <IoShareSocialOutline />, support: <IoHeartOutline />, launch: <IoPlay />, trailer: <IoFilmOutline />, gallery: <IoImagesOutline />, making: <IoJournalOutline />, embeds: <IoLinkOutline />, neighbors: <IoPlanetOutline />, unlock: <IoLockOpenOutline /> };
+// Grand écran : tout le monde grandit avec l'écran (zoom), base pensée pour 1440×860
+const ZM = { z: 1 };
 function useWide() {
   const [w, setW] = useState(() => typeof window !== "undefined" && window.matchMedia?.(WIDE).matches);
   useEffect(() => { const m = window.matchMedia?.(WIDE); if (!m) return; const h = () => setW(m.matches); m.addEventListener?.("change", h); return () => m.removeEventListener?.("change", h); }, []);
@@ -47,7 +94,7 @@ function useWide() {
 const colsOf = (el) => { if (!el) return 1; const t = getComputedStyle(el).gridTemplateColumns; return t && t !== "none" ? t.split(" ").length : 1; };
 const VIEW_KEY = "sx_units_view";
 // La vue (grille / liste) : le choix du visiteur pour cette œuvre, sinon celui du créateur (atelier), sinon son dernier choix
-const readView = (it) => { try { const own = localStorage.getItem(VIEW_KEY + "_" + it.id); if (own) return own === "list" ? "list" : "grid"; if (it.unit_view === "list" || it.unit_view === "grid") return it.unit_view; return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid"; } catch (_) { return it.unit_view === "list" ? "list" : "grid"; } };
+const readView = (it) => { try { const own = localStorage.getItem(VIEW_KEY + "_" + it.id); const ok = (v) => (v === "list" || v === "grid" || v === "poster" ? v : null); if (ok(own)) return own; if (ok(it.unit_view)) return it.unit_view; return ok(localStorage.getItem(VIEW_KEY)) || "poster"; } catch (_) { return it.unit_view === "list" || it.unit_view === "grid" ? it.unit_view : "poster"; } };
 // Taille du texte du monde : réglée par le visiteur (Aa), sinon celle choisie par le créateur
 const FS_KEY = "sx_world_fs";
 const FS = [["s", "Petit", 0.9], ["m", "Normal", 1], ["l", "Grand", 1.14], ["xl", "Très grand", 1.3]];
@@ -55,11 +102,17 @@ const readFs = (it) => { try { return localStorage.getItem(FS_KEY) || it.text_si
 
 export default function NexusWorld(p) {
   const { item, ws, catLabel, cover, bg, making = [], trailer, launchLabel, progress, onLaunch, locked, unitLocked, onChapter, onEpisode,
-    current, unlock, comments, commentsCount = 0, neighbors = [], coverOf, onNeighbor, fav, onFav, onAmbient, ambientOn, onAmbientSetup, isAdmin, onEdit, onExit, onHome, onTrailer, onEntry, sfx = () => {}, intentionUrl, toComments = 0, onEditUnit, onDeleteUnit, wt = null, onAtelier } = p;
+    current, unlock, comments, commentsCount = 0, neighbors = [], coverOf, onNeighbor, fav, onFav, onAmbient, ambientOn, onAmbientSetup, isAdmin, onEdit, onExit, onHome, onTrailer, onEntry, sfx: sfx0 = () => {}, intentionUrl, toComments = 0, onEditUnit, onDeleteUnit, wt = null, onAtelier } = p;
 
+  // chaque monde de la refonte a son propre pack de sons (Nexus OS)
+  const sfx = (ev) => (NEWW.includes(ws) && WREC[ws] ? playSfx(WREC[ws], ev, { gain: ev === "hover" ? 0.5 : 0.85, dur: SFX_DUR[ev] ?? 0.3 }) : NEWW.includes(ws) && WSND[ws] ? playUiSound(ev, WSND[ws]) : sfx0(ev));
   const wide = useWide();
+  const [nz, setNz] = useState(1);
+  useEffect(() => { if (p.preview) return undefined; const f = () => { const W = window.innerWidth, H = window.innerHeight; const z = W < 861 ? 1 : Math.max(1, Math.min(2, W / 1280, H / 800)); ZM.z = z; setNz(Math.round(z * 1000) / 1000); }; f(); window.addEventListener("resize", f); return () => { window.removeEventListener("resize", f); ZM.z = 1; }; }, [p.preview]);
   const { toggleWish, isWished } = useApp() || {};
   const [view, setViewS] = useState(() => readView(item));
+  const [epDesc, setEpDescS] = useState(() => { try { return localStorage.getItem("sx_ep_desc") !== "0"; } catch (_) { return true; } });
+  const setEpDesc = (v) => { setEpDescS(v); try { localStorage.setItem("sx_ep_desc", v ? "1" : "0"); } catch (_) {} };
   const setView = (v) => { setViewS(v); sfx("nav"); try { localStorage.setItem(VIEW_KEY, v); localStorage.setItem(VIEW_KEY + "_" + item.id, v); } catch (_) {} };
   const [fs, setFsS] = useState(() => readFs(item));
   const setFs = (v) => { setFsS(v); sfx("nav"); try { localStorage.setItem(FS_KEY, v); } catch (_) {} };
@@ -73,13 +126,30 @@ export default function NexusWorld(p) {
   const unitsLabel = item.unit_label || (item.launch_type === "chapters" ? "Chapitres" : "Épisodes");
 
   // Transition d'entrée propre au thème (rideau, bande qui défile, encre qui se répand…)
-  const [intro, setIntro] = useState(() => !(typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
-  useEffect(() => { const t = setTimeout(() => setIntro(false), 1800); return () => clearTimeout(t); }, []);
+  const wl = { ...((p.wt && p.wt.look) || {}), ...(item.world_look || {}) }; const wfx = fxOf(ws, wl); /* un monde créé garde ses réglages ; ceux de l'œuvre passent devant */
+  // Tout ce que le créateur règle pour son monde (éditeur › Monde) devient des classes et des variables sur la racine
+  const wlFont = (f) => (typeof f === "string" && /^[A-Za-z0-9 ]{2,40}$/.test(f) ? `"${f}",serif` : null);
+  const wlVeil = Number.isFinite(+wl.veil) && wl.veil !== "" && wl.veil != null ? Math.max(0, Math.min(95, +wl.veil)) / 100 : null;
+  const wlBlur = Number.isFinite(+wl.blur) && +wl.blur > 0 ? Math.min(24, +wl.blur) : 0;
+  const wlFilt = wl.img === "nb" || wl.img === "couleur" || wlBlur ? `${wl.img === "nb" ? "grayscale(1) " : ""}${wlBlur ? `blur(${wlBlur}px)` : ""}`.trim() || "none" : null;
+  const wlCls = [+wl.ts > 0 && "wl-ts", +wl.ms > 0 && "wl-ms", isHex(wl.hl) && "wl-acc", isHex(wl.bg) && "wl-bg", isHex(wl.title) && "wl-title", isHex(wl.ink) && "wl-ink", isHex(wl.sel) && "wl-sel", wlFont(wl.font_t) && "wl-ft", wlFont(wl.font_b) && "wl-fb", wlFilt && "wl-filt"].filter(Boolean).join(" ");
+  const wlSz = { ...(+wl.ts > 0 ? { "--wlt": +wl.ts / 100 } : {}), ...(+wl.ms > 0 ? { "--wlm": +wl.ms / 100 } : {}) };
+  const wlSty = { ...wlSz, ...(isHex(wl.hl) ? { "--hl": wl.hl, "--brand": wl.hl, "--epa": wl.hl, "--wl-hl": wl.hl } : {}), ...(isHex(wl.bg) ? { "--wl-bg": wl.bg, "--paper": wl.bg } : {}), ...(isHex(wl.title) ? { "--wl-title": wl.title } : {}), ...(isHex(wl.ink) ? { "--wl-ink": wl.ink } : {}), ...(isHex(wl.sel) ? { "--wl-sel": wl.sel } : {}), ...(wlFont(wl.font_t) ? { "--wl-ft": wlFont(wl.font_t) } : {}), ...(wlFont(wl.font_b) ? { "--wl-fb": wlFont(wl.font_b) } : {}), ...(wlFilt ? { "--wl-filt": wlFilt } : {}) };
+  const [intro, setIntro] = useState(() => wl.intro !== "off" && !(typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
+  useEffect(() => { const t = setTimeout(() => setIntro(false), NEWW.includes(ws) ? 2600 : 1800); return () => clearTimeout(t); }, []);
+  // Pendant l'ouverture, le menu attend (ses animations en pause) ; il entre, rubrique après rubrique, quand l'ouverture s'efface.
+  const [introHold, setIntroHold] = useState(intro);
+  useEffect(() => { if (!introHold) return undefined; const t = setTimeout(() => setIntroHold(false), 2450); return () => clearTimeout(t); }, [introHold]);
+  useEffect(() => { if (!intro) setIntroHold(false); }, [intro]);
+  useEffect(() => { if (WREC[ws]) warmPack(WREC[ws]); }, [ws]); // les sons du monde sont chargés d'avance : un clic part à l'heure
+  useEffect(() => { if (intro && WREC[ws]) { playSfx(WREC[ws], "open", { gain: 0.8 }); playSfx(WREC[ws], "grant", { at: 0.95, gain: 0.5 }); } }, [ws]); // eslint-disable-line react-hooks/exhaustive-deps
   // L'atelier des thèmes peut rejouer la transition d'entrée
-  useEffect(() => { if (!wt?.replay) return undefined; setIntro(true); const t = setTimeout(() => setIntro(false), 1800); return () => clearTimeout(t); }, [wt?.replay]);
+  useEffect(() => { if (!wt?.replay) return undefined; setIntro(true); setIntroHold(true); const t = setTimeout(() => setIntro(false), NEWW.includes(ws) ? 2600 : 1800); return () => clearTimeout(t); }, [wt?.replay]);
   const introKey = wt?.intro && wt.intro !== "auto" ? wt.intro : ws;
   const look = wtLook(wt);
-  const INTRO_TXT = { dock: item.kanji || "夜", panorama: "OUVERTURE DE LA BAIE", sommaire: "Édition spéciale", vhs: "▶ PLAY", arcade: "INSERT COIN", cinema: item.title, yorha: "CONNEXION", sengoku: item.kanji || "始", cristal: "", hero: "", eve: "", cathedrale: "", couronne: "", trait: "", survivance: "" };
+  // L'ouverture prend son temps : l'image s'installe d'abord, puis le geste du monde et le titre, ralentis d'un tiers.
+  const slowIntro = (el) => { if (!el || !NEWW.includes(ws) || !el.querySelectorAll || el.dataset.slow) return; el.dataset.slow = "1"; requestAnimationFrame(() => { try { el.querySelectorAll(".a,.b,b").forEach((n) => n.getAnimations().forEach((a) => { a.playbackRate = 0.7; a.currentTime = -350; })); } catch (e) {} }); };
+  const INTRO_TXT = { base: "", brume: item.title, manoir: item.title, eclats: item.title, veillee: item.title, odyssee: item.title, grimoire: item.title, cadran: item.title, escadre: item.title, manifeste: item.title, reliques: item.title, cozy: item.title, dossier: "Confidentiel", selection: item.title, lacere: item.title, fresque: item.title, sillon: "", dock: item.kanji || "夜", panorama: "OUVERTURE DE LA BAIE", sommaire: "Édition spéciale", vhs: "▶ PLAY", arcade: "INSERT COIN", cinema: item.title, yorha: "CONNEXION", sengoku: item.kanji || "始", cristal: "", hero: "", eve: "", cathedrale: "", couronne: "", trait: "", survivance: "" };
 
   // ---------- la pile d'écrans ----------
   const [stack, setStack] = useState([{ k: "home", sel: 0, n: 0 }]);
@@ -165,12 +235,71 @@ export default function NexusWorld(p) {
     { id: "quit", label: "Quitter l'univers", desc: "Revenir au menu principal de la Station.", go: exitWorld },
   ].filter(Boolean);
 
+  // ---------- les mondes de la refonte : des rubriques en grand, une barre du haut à eux ----------
+  const isNew = NEWW.includes(ws);
+  const [hudMenu, setHudMenu] = useState(false);
+  // Reliques : la carte ouverte en fiche (elle grandit depuis sa place)
+  const [rqOpen, setRqOpen] = useState(null);
+  const closeRq = () => { if (!rqOpen || rqOpen.closing) return; sfx("back"); setRqOpen({ ...rqOpen, closing: true }); setTimeout(() => setRqOpen(null), 430); };
+  const rootR = useRef(null); const dragR = useRef(null);
+  useEffect(() => { // le décor suit la souris (Escadre, Veillée)
+    if (ws !== "escadre" && ws !== "veillee") return;
+    const el = rootR.current; if (!el) return;
+    const mv = (e) => { const p = e.touches ? e.touches[0] : e; el.style.setProperty("--mx", (p.clientX / window.innerWidth - 0.5).toFixed(3)); el.style.setProperty("--my", (p.clientY / window.innerHeight - 0.5).toFixed(3)); };
+    window.addEventListener("pointermove", mv, { passive: true }); window.addEventListener("touchmove", mv, { passive: true });
+    return () => { window.removeEventListener("pointermove", mv); window.removeEventListener("touchmove", mv); };
+  }, [ws]);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const bgu = (u) => (u ? { backgroundImage: `url(${JSON.stringify(u)})` } : undefined);
+  const ICO = { coulisses: IoFilmOutline, boutique: IoCartOutline, start: IoPlay, resume: IoPlay, launch: IoGridOutline, buy: IoCartOutline, unlock: IoLockOpenOutline, wish: IoBookmarkOutline, trailer: IoFilmOutline, gallery: IoImagesOutline, making: IoJournalOutline, embeds: IoLinkOutline, neighbors: IoPlanetOutline, credits: IoPeopleOutline, collector: IoDiamondOutline, support: IoHeartOutline, share: IoShareSocialOutline, intention: IoBulbOutline };
+  const KJ = { coulisses: "幕", boutique: "店", start: "始", resume: "続", launch: item.launch_type === "chapters" ? "読" : "観", buy: "買", unlock: "鍵", wish: "願", trailer: "映", gallery: "画", making: "作", embeds: "網", neighbors: "界", credits: "名", collector: "宝", support: "援", share: "送", intention: "志" };
+  // ce qu'il y a dedans, en un chiffre : pour les cartes et les livres
+  const COUNT = { start: units.length ? (item.launch_type === "chapters" ? "Chapitre 1" : "Épisode 1") : "", launch: isUnits ? plural(units.length, unitWord, unitWord + "s") : "", resume: progress?.label || "", gallery: plural(item.gallery?.length || 0, "image", "images"), making: plural(making.length, "entrée", "entrées"), neighbors: plural(neighbors.length, "monde", "mondes"), credits: plural(creditsOf(item).length, "nom", "noms"), embeds: plural(item.embeds?.length || 0, "lien", "liens") };
+  // le menu façon jeu vidéo : Continuer, Commencer, Chapitres, puis les rubriques
+  const gameItems = !isNew ? homeItems : homeItems.flatMap((it) => {
+    if (it.id === "resume") return [{ ...it, label: "Continuer", desc: `Reprendre là où tu t'étais arrêté : ${progress.label.toLowerCase()}.` }];
+    if (it.id === "launch" && isUnits) return [
+      ...(current == null && !unitLocked(0) ? [{ id: "start", label: "Commencer", sub: item.launch_type === "chapters" ? "Chapitre 1" : "Épisode 1", desc: `Ouvrir le premier ${unitWord} et entrer dans l'histoire.`, win: units[0]?.image, go: () => openUnit(0), main: true }] : []),
+      { ...it, label: item.launch_type === "chapters" ? "Chapitres" : "Épisodes", desc: `Choisir parmi ${plural(units.length, unitWord, unitWord + "s")}.` }];
+    return [it];
+  });
+  const groupOf = (id) => (wide ? undefined : Object.keys(GROUPS).find((g) => GROUPS[g].includes(id))); // sur ordinateur : pas de menu dans le menu, tout est dans la colonne
+  const grouped = !isNew ? gameItems : (() => {
+    const out = []; const seen = {};
+    gameItems.forEach((it) => {
+      if (it.id === "quit" || it.id === "share" || it.id === "wish" || it.id === "credits") return; // « Ma liste » est le cœur de la barre du haut, le générique un bouton en haut aussi
+      const g = groupOf(it.id); const members = g ? gameItems.filter((x) => groupOf(x.id) === g) : null;
+      if (!g) { out.push(it); return; }
+      if (seen[g]) return; seen[g] = true;
+      out.push({ id: "boutique", label: "Boutique", desc: "Commander l'œuvre, l'édition collector, les affiches et le merch.", sub: plural(members.length, "rubrique", "rubriques"), go: () => push({ k: "boutique" }) });
+    });
+    // Toujours les mêmes portes, d'une œuvre à l'autre : Coulisses et Boutique sont là même vides (« bientôt »), juste avant « Autres mondes »
+    [].forEach(([g, label, desc]) => {
+      if (seen[g]) return;
+      const at = out.findIndex((x) => x.id === "neighbors"); const e = { id: g, label, desc, sub: "Bientôt", go: () => push({ k: g }) };
+      if (at < 0) out.push(e); else out.splice(at, 0, e);
+    });
+    // « Autres mondes » ferme toujours la liste
+    // puis « Soutenir », toujours visible, juste avant « Autres mondes » qui ferme la liste
+    const si = out.findIndex((x) => x.id === "support"); if (si >= 0) out.push(out.splice(si, 1)[0]);
+    const ni = out.findIndex((x) => x.id === "neighbors"); if (ni >= 0) out.push(out.splice(ni, 1)[0]);
+    return out;
+  })();
+  const toE = (it, i) => ({ ...it, i, n: pad2(i + 1), img: it.win || null, Ic: ICO[it.id] || IoChevronForward, kj: KJ[it.id] || "◆", pn: PNAME[it.id], count: COUNT[it.id] || it.sub || "" });
+  const groupE = (g) => { const l = gameItems.filter((x) => groupOf(x.id) === g); return (l.length ? l : [{ id: g + "-vide", label: "Bientôt", desc: g === "boutique" ? "La boutique de cette œuvre ouvre bientôt." : "Les coulisses de cette œuvre arrivent bientôt.", sub: "", lock: true, go: () => {} }]).map(toE); };
+  const secE = grouped.filter((it) => it.id !== "quit").map(toE);
+  const unitE = units.map((u, i) => ({ id: "u" + i, i, n: pad2(i + 1), label: u.title || `${unitWord[0].toUpperCase() + unitWord.slice(1)} ${i + 1}`, sub: item.launch_type === "chapters" ? `CH. ${pad2(i + 1)}` : `EP. ${pad2(i + 1)}`, desc: u.description || "", img: u.image || null, lock: unitLocked(i), cur: i === current, Ic: unitLocked(i) ? IoLockClosed : IoPlay, pn: "c-lire", kj: String(i + 1), count: i === current && progress ? progress.label : "", go: () => openUnit(i) }));
+  const SUBIC = { making: IoJournalOutline, neighbors: IoPlanetOutline, embeds: IoLinkOutline };
+  const subE = (scr, its) => its.map((it, i) => ({ ...it, i, n: pad2(i + 1), Ic: SUBIC[scr.k] || IoChevronForward, pn: { making: "journal", neighbors: "at-reseau", embeds: "partager" }[scr.k], kj: String(i + 1), count: it.sub || "", img: it.img || null }));
+  const doneRatio = isUnits && units.length && current != null ? Math.min(1, (current + (progress?.inUnit ?? 0)) / units.length) : 0;
+
   // ---------- chaque écran : son titre (fil d'Ariane), ses éléments (clavier) ----------
   const entryQ = useQuery({ queryKey: ["journal-entry", top.e?.id], queryFn: () => getJournalEntry(top.e.id), enabled: top.k === "entry" && !!top.e?.id });
 
   const itemsOf = (s) => {
     switch (s.k) {
-      case "home": return homeItems;
+      case "home": return isNew ? grouped : homeItems;
+      case "coulisses": case "boutique": return gameItems.filter((x) => groupOf(x.id) === s.k);
       case "units": return units.map((u, i) => ({ id: "u" + i, idx: i, label: u.title || `${unitWord[0].toUpperCase() + unitWord.slice(1)} ${i + 1}`, sub: item.launch_type === "chapters" ? `CH. ${String(i + 1).padStart(2, "0")}` : `EP. ${String(i + 1).padStart(2, "0")}`, desc: u.description || "", img: u.image, lock: unitLocked(i), mark: current === i, early: !!u.early, sched: isAdmin && !!u.release_at && new Date(u.release_at) > new Date(), go: () => openUnit(i) }));
       case "gallery": return (item.gallery || []).map((g, i) => ({ id: "g" + i, img: g, go: () => push({ k: "image", list: item.gallery, i }) }));
       case "making": return making.map((e) => ({ id: e.id, tape: e.format === "cassette" ? e : null, label: e.title, sub: fmtDate(e.date), desc: e.subtitle || e.excerpt || "", img: e.cover ? mediaUrl(e.cover) : null, go: () => (onEntry ? onEntry(e) : push({ k: "entry", e })) }));
@@ -180,7 +309,7 @@ export default function NexusWorld(p) {
     }
   };
   const titleOf = (s) => ({
-    home: item.title, units: unitsLabel, gallery: "Moodboard", making: "Making of", entry: s.e?.title || "Entrée", intention: item.intention_title || "Intentions",
+    home: item.title, coulisses: "Coulisses", boutique: "Boutique", units: unitsLabel, gallery: "Moodboard", making: "Making of", entry: s.e?.title || "Entrée", intention: item.intention_title || "Intentions",
     embeds: "Réseaux", comments: "Commentaires", support: "Soutenir la station", collector: "Édition collector", credits: "Générique", neighbors: "Autres mondes", trailer: "Bande-annonce", unlock: "Débloquer", image: `Image ${(s.i || 0) + 1} / ${s.list?.length || 1}`,
   })[s.k];
 
@@ -192,6 +321,9 @@ export default function NexusWorld(p) {
   keyRef.current = (e) => {
     if (typing(e.target) || document.querySelector(OVERLAYS)) return;
     const k = e.key;
+    if (rqOpen && (k === "Escape" || k === "Backspace")) { e.preventDefault(); closeRq(); return; }
+    if (rqOpen && k === "Enter") { e.preventDefault(); const go = rqOpen.go; setRqOpen(null); sfx("select"); go(); return; }
+    if (hudMenu && k === "Escape") { e.preventDefault(); setHudMenu(false); return; }
     if (k === "Escape" || (k === "Backspace" && !typing(e.target))) { e.preventDefault(); pop(); return; }
     if (top.k === "image") {
       const n = top.list.length;
@@ -203,6 +335,7 @@ export default function NexusWorld(p) {
     const gridEl = stage.current?.querySelector(".nw-cur .nw-ugrid, .nw-cur .nw-gal");
     const grid = gridEl ? colsOf(gridEl) : 1;
     let d = 0;
+    if (NEWW.includes(ws) && (top.k === "home" || top.k === "units") && (k === "ArrowRight" || k === "ArrowLeft")) { e.preventDefault(); sfx("nav"); setSel(Math.max(0, Math.min(items.length - 1, sel + (k === "ArrowRight" ? 1 : -1)))); return; }
     if (k === "ArrowDown") d = grid; if (k === "ArrowUp") d = -grid;
     if (k === "ArrowRight" && grid > 1) d = 1; if (k === "ArrowLeft" && grid > 1) d = -1;
     if (k === "ArrowLeft" && grid === 1 && stack.length > 1) { e.preventDefault(); pop(); return; }
@@ -219,7 +352,7 @@ export default function NexusWorld(p) {
     let box = el.parentElement; while (box && box !== stage.current && !(box.scrollHeight > box.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
     if (!box || box === stage.current) return;
     const r = el.getBoundingClientRect(); const b = box.getBoundingClientRect();
-    if (r.top < b.top) box.scrollBy({ top: r.top - b.top - 8, behavior: "smooth" }); else if (r.bottom > b.bottom) box.scrollBy({ top: r.bottom - b.bottom + 8, behavior: "smooth" });
+    if (r.top < b.top) box.scrollBy({ top: (r.top - b.top) / ZM.z - 8, behavior: "smooth" }); else if (r.bottom > b.bottom) box.scrollBy({ top: (r.bottom - b.bottom) / ZM.z + 8, behavior: "smooth" });
   }, [sel, top.n, top.k]);
 
   // ---------- menu contextuel ----------
@@ -297,9 +430,282 @@ export default function NexusWorld(p) {
     {tag && item.tagline && <p className="nw-tag">{item.tagline}</p>}
   </>);
   // l'écran d'accueil : une mise en page par thème, la même fenêtre partout
+  // ===== Les six mondes de la refonte : une même liste (les rubriques, ou les chapitres dans « Lire »), six mises en scène =====
+  const IMG_POOL = useMemo(() => { const u = (x) => (typeof x === "string" ? x : x?.url || x?.image || x?.src || x?.img || ""); const l = [...(item.gallery || []), ...(item.intention_images || []), ...units.map((x) => x.image)].map(u).filter((x) => x && typeof x === "string"); return [...new Set(l)].slice(0, 24); }, [item, units]); // eslint-disable-line
+  const WorldList = (E, sel0, level) => {
+    const sel = Math.max(0, Math.min(sel0 || 0, E.length - 1)); const cur = E[sel] || {};
+    const pick = (i) => { if (i !== sel) setSel(i); };
+    const enter = (e) => { sfx("select"); e.go(); };
+    // les flèches des grilles : précédent / suivant, au doigt comme à la souris (la carte choisie revient au centre)
+    const arrows = (cls) => E.length > 1 && <div className={"gr-arw " + cls} role="group" aria-label="Naviguer">
+      <button type="button" onClick={(ev) => { ev.stopPropagation(); if (sel > 0) { sfx("nav"); pick(sel - 1); requestAnimationFrame(() => document.querySelector(".lm-b.on")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })); } }} disabled={sel === 0} aria-label="Précédent" data-testid="gr-prev"><IoChevronBack size={20} /></button>
+      <button type="button" onClick={(ev) => { ev.stopPropagation(); if (sel < E.length - 1) { sfx("nav"); pick(sel + 1); requestAnimationFrame(() => document.querySelector(".lm-b.on")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })); } }} disabled={sel >= E.length - 1} aria-label="Suivant" data-testid="gr-next"><IoChevronForward size={20} /></button>
+    </div>;
+    const art = bg || cover;
+    // Sur ordinateur, dans le panneau de droite : de grandes cartes avec image (pas un second menu dans le menu)
+    if (wide && level !== "home") {
+      const im = (e, i) => (e.img ? bgu(e.img) : (IMG_POOL.length ? bgu(IMG_POOL[i % IMG_POOL.length]) : art ? bgu(art) : undefined));
+      return <div className={"pc-cards n" + Math.min(E.length, 4)} data-testid={"pc-cards-" + level}>
+        {E.map((e, i) => <button type="button" key={e.id || i} className={"pc-card" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} data-testid={"nw-" + (e.id || i)}>
+          <span className="pc-img" style={im(e, i)}>{e.n ? <em>{e.n}</em> : null}{e.lock ? <IoLockClosed size={18} /> : null}</span>
+          <span className="pc-tx">{e.count ? <small>{e.count}</small> : null}<b>{e.label}</b>{e.desc ? <span>{e.desc}</span> : null}</span>
+        </button>)}
+      </div>;
+    }
+    const xOf = (i) => `${E.length > 1 ? Math.round((i / (E.length - 1)) * 100) : 50}%`;
+    // l'image d'une rubrique : la sienne (le making of, l'autre monde, l'épisode…), sinon une image de l'œuvre prise à tour de rôle
+    // (moodboard, intentions, images des épisodes ou chapitres), sinon l'affiche cadrée autrement
+    const imgOf = (e, i) => { if (e.img) return { ...bgu(e.img) }; const p = IMG_POOL.filter((u) => u !== art); if (p.length && i > 0) return { ...bgu(p[(i - 1) % p.length]) }; return art ? { ...bgu(art), backgroundPosition: `${xOf(i)} 30%` } : undefined; };
+    const fitL = (t) => Math.max(String(t || "").length, 6); // la longueur du titre : sur téléphone, sa taille en dépend (une ligne si possible)
+    const title = level === "home"
+      ? <><p className="nw-k">{catLabel} · {isUnits ? plural(units.length, unitWord, unitWord + "s") : year}</p><h1 className="nw-title" data-testid="detail-title" style={{ "--tl": fitL(item.title) }}>{item.title}</h1>{item.tagline && <p className="nw-tag">{item.tagline}</p>}</>
+      : level === "units" ? <><p className="nw-k">{item.title}</p><h1 className="nw-title" style={{ "--tl": fitL(unitsLabel) }}>{unitsLabel}</h1><p className="nw-tag">{plural(units.length, unitWord, unitWord + "s")}{progress ? ` · ${progress.label}` : ""}</p></>
+        : <><p className="nw-k">{item.title}</p><h1 className="nw-title" style={{ "--tl": fitL(titleOf({ k: level })) }}>{titleOf({ k: level })}</h1><p className="nw-tag">{plural(E.length, "élément", "éléments")}</p></>;
+    const lab = (e) => (level === "units" ? (e.lock ? "Verrouillé" : e.cur ? "Reprendre" : item.launch_type === "chapters" ? "Lire" : "Regarder") : level === "making" ? "Ouvrir" : level === "neighbors" ? "Y aller" : level === "embeds" ? "Ouvrir le lien" : e.id === "launch" || e.id === "resume" || e.id === "start" ? e.label : "Entrer");
+    const Icn = ({ e, size }) => (e.lock ? <IoLockClosed size={size} /> : WPACK[ws] && e.pn ? <PackIcon pack={WPACK[ws]} name={e.pn} size={size} /> : <e.Ic size={size} />);
+    const prog = isUnits && units.length > 0 && level === "home" && <div className="wx-prog"><span>{progress ? progress.label : `${plural(units.length, unitWord, unitWord + "s")} à découvrir`}</span><b><i style={{ width: `${Math.round(Math.max(0, doneRatio) * 100)}%` }} /></b></div>;
+    switch (ws) {
+      // ---- MANIFESTE (d'après Persona 3 Reload et Metaphor) : de grands mots empilés en biais, un seul choix en rouge, le personnage en grand
+      case "manifeste": return (
+        <div className={"nw-home h-mx lv-" + level} data-testid="nw-manifeste">
+          <div className="mx-head">{title}</div>
+          <nav className="mx-list" aria-label={level === "home" ? item.title : titleOf({ k: level })}>
+            {E.map((e, i) => <button key={e.id} className={"mx-it" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--i": i }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}><span className="mx-w">{e.label}</span>{i === sel && (e.count || e.sub) && <small>{e.count || e.sub}</small>}</button>)}
+          </nav>
+          <p className="mx-desc" key={"d" + cur.id}><b>{cur.label}</b>{cur.desc || ""}</p>
+        </div>
+      );
+      // ---- LACÉRÉ (classique, d'après Dishonored) : des bandes de papier noir déchiré, la choisie en crème ; le mot « Menu » à la verticale
+      case "lacere": return (
+        <div className={"nw-home h-lc lv-" + level} data-testid="nw-lacere">
+          <div className="lc-head">{title}</div>
+          <div className="lc-block">
+            <span className="lc-vert" aria-hidden="true">{level === "home" ? "Menu" : titleOf({ k: level })}</span>
+            <nav className="lc-list" aria-label={level === "home" ? item.title : titleOf({ k: level })}>
+              {E.map((e, i) => <button key={e.id} className={"lc-it" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--i": i }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}><b>{e.label}</b>{i === sel && (e.count || e.sub) && <small>{e.count || e.sub}</small>}</button>)}
+            </nav>
+          </div>
+          <p className="lc-desc" key={"d" + cur.id}>{cur.desc || ""}</p>
+        </div>
+      );
+      // ---- FRESQUE (classique, d'après Metaphor et Persona 3 Reload) : de grandes capitales à empattements en cascade, la choisie sur un bandeau blanc qui traverse l'écran
+      case "fresque": return (
+        <div className={"nw-home h-fq lv-" + level} data-testid="nw-fresque">
+          <div className="fq-head">{title}</div>
+          <nav className="fq-list" aria-label={level === "home" ? item.title : titleOf({ k: level })}>
+            {E.map((e, i) => <button key={e.id} className={"fq-it" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--i": i, "--d": Math.abs(i - sel) }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}>{i === sel && <span className="fq-band" aria-hidden="true" />}<b>{e.label}</b>{i === sel && (e.count || e.sub) && <small>{e.count || e.sub}</small>}</button>)}
+          </nav>
+          <p className="fq-desc" key={"d" + cur.id}>{cur.desc || ""}</p>
+        </div>
+      );
+      // ---- RELIQUES : de hautes cartes encadrées ; on les fait tourner au doigt ; celle du milieu avance, sa fiche s'ouvre à côté
+      case "reliques": {
+        const go = (d) => pick(Math.max(0, Math.min(E.length - 1, sel + d)));
+        const openRq = (btn, e, i) => {
+          const r = btn.getBoundingClientRect(); const R0 = rootR.current ? rootR.current.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+          sfx("select");
+          setRqOpen({ id: e.id, rect: { t: (r.top - R0.top) / ZM.z, l: (r.left - R0.left) / ZM.z, r: (R0.width - (r.right - R0.left)) / ZM.z, b: (R0.height - (r.bottom - R0.top)) / ZM.z }, img: imgOf(e, i), kj: e.kj, label: e.label, sub: level === "home" ? "la voie" : (e.sub || e.n), desc: e.desc || (level === "home" ? item.synopsis : ""), count: e.count, n: e.n, total: pad2(E.length), cta: lab(e), lock: e.lock, go: e.go, work: item.title });
+        };
+        const stepOf = (row) => { const c = row.querySelector(".rq-c"); return c ? c.offsetWidth * (window.innerWidth < 861 ? 0.78 : 0.68) : 160; };
+        const down = (ev) => { RQ.x = (ev.clientX / ZM.z); RQ.y = (ev.clientY / ZM.z); RQ.sw = false; RQ.drag = false; };
+        const move = (ev) => { if (RQ.x == null) return; const dx = (ev.clientX / ZM.z) - RQ.x, dy = (ev.clientY / ZM.z) - RQ.y; const row = ev.currentTarget; if (!RQ.drag && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { RQ.drag = true; try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (_) {} row.classList.add("dragging"); } if (RQ.drag) { const st = stepOf(row); row.style.setProperty("--dg", Math.max(-st * (E.length - 1 - sel + 0.3), Math.min(st * (sel + 0.3), dx)) + "px"); } };
+        const up = (ev) => { if (RQ.x == null) return; const row = ev.currentTarget; const dx = (ev.clientX / ZM.z) - RQ.x; RQ.x = null; row.classList.remove("dragging"); row.style.setProperty("--dg", "0px"); if (!RQ.drag) return; RQ.drag = false; RQ.sw = true; const n = Math.round(-dx / stepOf(row)); if (n) { sfx("nav"); go(n); } };
+        return (
+        <div className={"nw-home h-rq lv-" + level} data-testid="nw-reliques">
+          <header className="rq-top"><button onClick={() => go(-1)} aria-label="Précédent" disabled={sel === 0}><kbd>‹</kbd></button><b>{level === "home" ? "CHOISIS TA VOIE" : (level === "units" ? unitsLabel : titleOf({ k: level })).toUpperCase()}</b><span className="rq-pos">{pad2(sel + 1)} / {pad2(E.length)}</span><button onClick={() => go(1)} aria-label="Suivant" disabled={sel >= E.length - 1}><kbd>›</kbd></button></header>
+          <div className="rq-info" key={"i" + cur.id}>
+            <div className="rq-tt">{title}</div>
+            <h2><small>{level === "home" ? "la voie" : cur.sub || cur.n}</small>{cur.label}</h2>
+            <p>{cur.desc || (level === "home" ? item.synopsis : "")}</p>
+            {cur.count && <p className="rq-stat"><span>{cur.count}</span></p>}
+            <button className="rq-go" onClick={(ev) => { const c = level !== "home" && ev.currentTarget.closest(".h-rq")?.querySelector(".rq-c.on"); if (c) openRq(c, cur, sel); else enter(cur); }} data-testid="nw-rq-go">{lab(cur)} <IoChevronForward size={14} /></button>
+          </div>
+          <div className="rq-row" role="list" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(ev) => { RQ.x = null; RQ.drag = false; ev.currentTarget.classList.remove("dragging"); ev.currentTarget.style.setProperty("--dg", "0px"); }}>
+            {E.map((e, i) => { const d = i - sel; if (Math.abs(d) > 4) return null; return (
+              <button key={e.id} role="listitem" className={"rq-c" + (d === 0 ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--d": d, "--ad": Math.abs(d), zIndex: 20 - Math.abs(d) }} onClick={(ev) => { if (RQ.sw) { RQ.sw = false; return; } if (d !== 0) { sfx("nav"); pick(i); return; } if (level === "home") enter(e); else openRq(ev.currentTarget, e, i); }} aria-label={e.label} data-testid={`nw-${e.id}`} draggable={false}>
+                <span className="rq-art" style={imgOf(e, i)} /><span className="rq-fr" /><i className="rq-k">{e.kj}</i>
+                {e.count && <span className="rq-n">{e.count}</span>}
+                <span className="rq-l"><small>{level === "home" ? "la voie" : e.sub || e.n}</small><b>{e.label}</b></span>
+              </button>); })}
+          </div>
+          <div className="rq-dots" aria-hidden="true">{E.map((e, i) => <i key={e.id} className={i === sel ? "on" : ""} />)}</div>
+        </div>
+      ); }
+      // ---- LAMES : une lame par rubrique ; l'affiche découpée sur toutes ; celle qu'on vise s'ouvre et dit ce qu'il y a dedans
+      case "eclats": return (
+        <div className={"nw-home h-lm lv-" + level} data-testid="nw-eclats">
+          <div className="lm-head">{title}</div>
+          <div className="lm-strip" style={{ "--n": E.length }}>
+            {E.map((e, i) => (
+              <button key={e.id} className={"lm-b" + (i === sel ? " on" : "") + (e.lock ? " lock" : "") + (e.cur ? " cur" : "")} style={{ "--i": i }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} data-testid={`nw-${e.id}`}>
+                <span className="lm-img" style={imgOf(e, i)} /><span className="lm-shade" />
+                <span className="lm-n">{e.n}</span>
+                <span className="lm-lab"><b>{e.lock && <IoLockClosed size={13} />} {e.label}</b>{e.count && <small>{e.count}</small>}</span>
+                <span className="lm-open"><span className="lm-desc">{e.desc || (level === "units" ? e.sub : "")}</span><em>{lab(e)} <IoChevronForward size={14} /></em></span>
+                {e.cur && <span className="lm-cur">EN COURS</span>}
+              </button>))}
+          </div>
+          {arrows("gr-lm")}
+        </div>
+      );
+      // ---- VEILLÉE, ODYSSÉE, GRIMOIRE, CADRAN, ESCADRE : la même liste de haut en bas, cinq mises en scène
+      // ---- DOSSIER (classique) : la fiche du personnel — la photo agrafée à gauche, la feuille à droite, le tampon
+      case "dossier": return (
+        <div className={"nw-home h-ds lv-" + level} data-testid="nw-dossier">
+          <div className="ds-folder">
+            <figure className="ds-photo" key={"p" + (level !== "home" && cur.img ? cur.id : "x")}><span style={level !== "home" && cur.img ? bgu(cur.img) : bgu(art)} /><i className="ds-tape" aria-hidden="true" /><b className="ds-tag" aria-hidden="true">{cur.kj || item.kanji || "◆"}</b></figure>
+            <div className="ds-sheet">
+              <header className="ds-hd"><span className="ds-logo" aria-hidden="true">{item.kanji || "✦"}</span><div><small>{level === "home" ? "Dossier de l'œuvre" : titleOf({ k: level })}</small><b>FICHE · {String(catLabel || "œuvre").toUpperCase()}</b></div><em>{pad2(sel + 1)} / {pad2(E.length)}</em></header>
+              <div className="ds-title">{title}</div>
+              <p className="ds-info">Information</p>
+              <nav className="ds-list" aria-label={level === "home" ? item.title : titleOf({ k: level })}>
+                <MfCursor sel={sel} tick={level + E.length} cls="ds-cur" />
+                {E.map((e, i) => <button key={e.id} className={"ds-it" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--i": i }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}><i>{e.n}</i><b>{e.label}</b><span className="ds-dots" aria-hidden="true" /><small>{e.cur ? "EN COURS" : e.count || e.sub || ""}</small></button>)}
+              </nav>
+              <p className="ds-desc" key={"d" + cur.id}>{cur.desc || ""}</p>
+              <footer className="ds-ft"><span className="ds-sign">{item.title}</span><span className="ds-stamp">Confidentiel</span></footer>
+            </div>
+          </div>
+        </div>
+      );
+      // ---- SÉLECTION (grille) : l'écran de choix d'un jeu de rythme — le grand numéro, la carte choisie en grand, les autres en file
+      case "selection": {
+        const stepS = (row) => { const c = row.querySelector(".se-c:not(.on)"); return c ? c.getBoundingClientRect().width / ZM.z + 14 : 180; }; // la taille vue (la carte est réduite par transformation)
+        const down = (ev) => { RQ.x = (ev.clientX / ZM.z); RQ.y = (ev.clientY / ZM.z); RQ.sw = false; RQ.drag = false; };
+        const move = (ev) => { if (RQ.x == null) return; const dx = (ev.clientX / ZM.z) - RQ.x, dy = (ev.clientY / ZM.z) - RQ.y; const row = ev.currentTarget; if (!RQ.drag && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { RQ.drag = true; try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (_) {} row.classList.add("dragging"); } if (RQ.drag) { const st = stepS(row); row.style.setProperty("--dg", Math.max(-st * (E.length - 1 - sel + 0.3), Math.min(st * (sel + 0.3), dx)) + "px"); } };
+        const up = (ev) => { if (RQ.x == null) return; const row = ev.currentTarget; const dx = (ev.clientX / ZM.z) - RQ.x; RQ.x = null; row.classList.remove("dragging"); row.style.setProperty("--dg", "0px"); if (!RQ.drag) return; RQ.drag = false; RQ.sw = true; const n = Math.round(-dx / stepS(row)); if (n) { sfx("nav"); pick(Math.max(0, Math.min(E.length - 1, sel + n))); } };
+        return (
+          <div className={"nw-home h-se lv-" + level} data-testid="nw-selection">
+            <div className="se-head">{title}</div>
+            <div className="se-side" aria-hidden="true"><b className="se-num" key={"n" + sel}>{pad2(sel + 1)}</b><span className="se-lab" key={"l" + sel}>{cur.label}</span><small>{cur.count || cur.sub || ""}</small></div>
+            <div className="se-row" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(ev) => { RQ.x = null; RQ.drag = false; ev.currentTarget.classList.remove("dragging"); ev.currentTarget.style.setProperty("--dg", "0px"); }}>
+              {E.map((e, i) => { const d = i - sel; if (d < -2 || d > 5) return null; return (
+                <button key={e.id} className={"se-c" + (d === 0 ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--xd": d < 0 ? d : d === 0 ? 0 : d - 1, "--big": d > 0 ? 1 : 0, "--i": i }} onClick={() => { if (RQ.sw) { RQ.sw = false; return; } if (d === 0) enter(e); else { sfx("nav"); pick(i); } }} onFocus={() => pick(i)} data-testid={`nw-${e.id}`}>
+                  <span className="se-img" style={imgOf(e, i)} /><span className="se-t"><b>{e.label}</b><small>{e.count || e.sub || ""}</small></span>
+                  {(e.cur || (level === "units" && i === E.length - 1)) && <em className="se-new">{e.cur ? "En cours" : "Nouveau"}</em>}
+                  <span className="se-go"><Icn e={e} size={16} /> {lab(e)}</span>
+                </button>); })}
+            </div>
+            {arrows("gr-se")}
+          </div>
+        );
+      }
+      // ---- CENTRÉ : Veillée (le menu d'un conte, l'image encadrée de papier déchiré) et Signal (le menu de science-fiction, des crochets qui glissent)
+      case "veillee": case "odyssee": case "brume": case "manoir": return (
+        <div className={"nw-home h-ct c-" + ws + " lv-" + level} data-testid={"nw-" + ws}>
+          {ws === "veillee" && <p className="ct-top">{level === "home" ? "Menu principal" : titleOf({ k: level })}<span className="ct-orn" aria-hidden="true"><i /><b /><i /></span></p>}
+          <div className="ct-frame">
+            <span className="ct-art" key={"a" + (level !== "home" && cur.img ? cur.id : "x")} style={level !== "home" && cur.img ? bgu(cur.img) : bgu(art)} aria-hidden="true" />
+            <div className="ct-head">{title}</div>
+            <nav className="ct-list" aria-label={level === "home" ? item.title : titleOf({ k: level })}>
+              <MfCursor sel={sel} tick={level + E.length} cls="ct-cur" />
+              {E.map((e, i) => <button key={e.id} className={"ct-it" + (i === sel ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--i": i }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}><b>{e.label}</b></button>)}
+            </nav>
+            <p className="ct-desc" key={"d" + cur.id}>{cur.desc || cur.count || cur.sub || ""}</p>
+            {ws === "odyssee" && <p className="ct-legend" aria-hidden="true"><kbd>Entrée</kbd> Choisir <kbd>Échap</kbd> Retour</p>}
+          </div>
+        </div>
+      );
+      // ---- CADRAN, deuxième : Éclipse — l'image dans la lune, les médaillons tout autour ; l'anneau tourne pour amener le choix en haut
+      // ---- CADRAN et ÉCLIPSE : une roue (un barillet) qu'on fait tourner au doigt ; un cran par rubrique, le choix toujours au milieu
+      case "cadran": case "grimoire": {
+        const N = Math.max(1, E.length); const ST = N > 10 ? 11 : 14;
+        const cancel = (ev) => { RQ.x = null; RQ.drag = false; ev.currentTarget.classList.remove("dragging"); ev.currentTarget.style.setProperty("--dg", "0"); };
+        const dn = (ev) => { RQ.x = (ev.clientX / ZM.z); RQ.y = (ev.clientY / ZM.z); RQ.sw = false; RQ.drag = false; RQ.tick = 0; RQ.hz = false; }; // les deux cadrans tournent comme un barillet, de haut en bas, sur le côté
+        const per = (w) => (RQ.hz ? Math.max(48, w.offsetWidth * 0.13) : Math.max(40, (w.querySelector(".cw-it.on")?.offsetHeight || 0) + w.offsetHeight * 0.1));
+        const mv = (ev) => { if (RQ.x == null) return; const dx0 = (ev.clientX / ZM.z) - RQ.x; const dy0 = (ev.clientY / ZM.z) - RQ.y; const dy = RQ.hz ? dx0 : dy0; const w = ev.currentTarget; if (!RQ.drag && Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(RQ.hz ? dy0 : dx0)) { RQ.drag = true; try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (_) {} w.classList.add("dragging"); } if (!RQ.drag) return; const g = Math.max(-sel - 0.35, Math.min(N - 1 - sel + 0.35, -dy / per(w))); w.style.setProperty("--dg", g.toFixed(3)); const t = Math.round(g); if (t !== RQ.tick) { RQ.tick = t; sfx("nav"); } };
+        const up = (ev) => { if (RQ.x == null) return; const w = ev.currentTarget; RQ.x = null; w.classList.remove("dragging"); const g = parseFloat(w.style.getPropertyValue("--dg") || "0"); w.style.setProperty("--dg", "0"); if (!RQ.drag) return; RQ.drag = false; RQ.sw = true; const n = Math.round(g); if (n) pick(Math.max(0, Math.min(N - 1, sel + n))); };
+        const wh = (ev) => { RQ.wh = (RQ.wh || 0) + ev.deltaY; if (Math.abs(RQ.wh) < 50) return; const n = RQ.wh > 0 ? 1 : -1; RQ.wh = 0; const j = Math.max(0, Math.min(N - 1, sel + n)); if (j !== sel) { sfx("nav"); pick(j); } };
+        return (
+          <div className={"nw-home h-cw w-" + ws + " lv-" + level} data-testid={"nw-" + ws} style={{ "--st": ST + "deg" }}>
+            <div className="cw-head">{title}</div>
+            <div className="cw-wheel" onPointerDown={dn} onPointerMove={mv} onPointerUp={up} onPointerCancel={cancel} onWheel={wh}>
+              <div className="cw-orb" aria-hidden="true"><span className="cw-img" key={"o" + (cur.img ? cur.id : "x")} style={cur.img ? bgu(cur.img) : bgu(art)} /><span className="cw-ring" /><span className="cw-ring r2" /></div>
+              <span className="cw-notch" aria-hidden="true" />
+              <div className="cw-ctl"><button type="button" onClick={(ev) => { ev.stopPropagation(); if (sel > 0) { sfx("nav"); pick(sel - 1); } }} disabled={sel === 0} aria-label="Rubrique précédente" data-testid="cw-up"><IoChevronForward size={18} style={{ transform: "rotate(-90deg)" }} /></button><button type="button" onClick={(ev) => { ev.stopPropagation(); if (sel < N - 1) { sfx("nav"); pick(sel + 1); } }} disabled={sel >= N - 1} aria-label="Rubrique suivante" data-testid="cw-down"><IoChevronForward size={18} style={{ transform: "rotate(90deg)" }} /></button></div>
+              <div className="cw-items">
+                {E.map((e, i) => { const d = i - sel; if (Math.abs(d) > 6) return null; return (
+                  <button key={e.id} className={"cw-it" + (d === 0 ? " on" : "") + (e.lock ? " lock" : "")} style={{ "--d": d, "--ad": Math.abs(d) }} onClick={() => { if (RQ.sw) { RQ.sw = false; return; } if (d === 0) enter(e); else { sfx("nav"); pick(i); } }} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}>
+                    <span className="cw-md">{level !== "home" && e.img ? <span className="cw-th" style={bgu(e.img)} /> : <Icn e={e} size={22} />}</span>
+                    <span className="cw-tx"><b>{e.label}</b>{d === 0 && (e.count || e.sub) && <small>{e.count || e.sub}</small>}</span>
+                  </button>); })}
+              </div>
+            </div>
+            <div className="cw-info" key={"i" + cur.id}>
+              <p className="cw-k">{cur.n} / {pad2(N)}</p>
+              <h2>{cur.label}</h2>
+              {cur.desc && <p className="cw-d">{cur.desc}</p>}
+              <button className="cw-go" onClick={() => enter(cur)} data-testid="nw-cw-go">{lab(cur)} <IoChevronForward size={14} /></button>
+            </div>
+          </div>
+        );
+      }
+      case "escadre": case "cozy": {
+        const R = E.length > 1 ? E.length - 1 : 1;
+        return (
+          <div className={"nw-home h-vm v-" + ws + " lv-" + level} data-testid={"nw-" + ws}>
+            {ws === "cadran" && <div className="cd-orb" aria-hidden="true"><span className="cd-img" key={"o" + cur.id} style={cur.img ? bgu(cur.img) : bgu(art)} /><span className="cd-ring" /><span className="cd-ring r2" /></div>}
+            <div className="vm-head">{title}</div>
+            <nav className="vm-list" style={{ "--k": CK(E.length - 1) }} aria-label={level === "home" ? item.title : titleOf({ k: level })}>
+              {E.map((e, i) => (
+                <button key={e.id} className={"vm-it" + (i === sel ? " on" : "") + (e.lock ? " lock" : "") + (e.cur ? " cur" : "")} style={{ "--i": i, "--t": i / R, "--f": Math.sqrt(Math.max(0, 1 - (CK(R) * (i - R / 2)) ** 2)) }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} {...(level === "home" ? pressMenu(menuFor(e)) : {})} data-testid={`nw-${e.id}`}>
+                  {level !== "home" && e.img && ws !== "veillee" && ws !== "grimoire" ? <span className="vm-th" style={bgu(e.img)} /> : <span className="vm-ic"><Icn e={e} size={18} /></span>}
+                  <span className="vm-tx"><b>{e.label}</b>{(level === "home" ? e.count : e.sub) && <small>{level === "home" ? e.count : e.sub}</small>}</span>
+                  {e.cur && <em>EN COURS</em>}
+                  <span className="vm-go" aria-hidden="true"><IoChevronForward size={16} /></span>
+                </button>))}
+            </nav>
+            {(ws === "odyssee" || ws === "cadran" || ws === "escadre") && <aside className="vm-side" key={"s" + cur.id}>
+              <p className="vm-k">{cur.n} / {pad2(E.length)}{cur.count && level === "home" ? ` · ${cur.count}` : ""}</p>
+              <h2>{cur.label}</h2>
+              {(cur.desc || level === "home") && <p className="vm-d">{cur.desc || item.synopsis}</p>}
+              <button className="vm-cta" onClick={() => enter(cur)} data-testid="nw-vm-go">{lab(cur)} <IoChevronForward size={14} /></button>
+              {level === "home" && prog}
+            </aside>}
+            {ws === "grimoire" && <b className="gr-giant" aria-hidden="true">{level === "home" ? item.title : titleOf({ k: level })}</b>}
+          </div>
+        );
+      }
+      // ---- BASE : l'écran d'accueil d'un jeu mobile ; l'affiche en grand, la tuile « Continuer », les rubriques en mosaïque
+      case "base": {
+        if (level === "units") return (
+          <div className="nw-home h-bs lv-units" data-testid="nw-base">
+            <div className="bs-uhead">{title}</div>
+            <div className="bs-stages">{E.map((e, i) => (
+              <button key={e.id} className={"bs-st" + (i === sel ? " on" : "") + (e.lock ? " lock" : "") + (e.cur ? " cur" : "")} style={{ "--i": i }} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => enter(e)} data-testid={`nw-${e.id}`}>
+                <span className="bs-sti" style={imgOf(e, i)} /><b className="bs-stn">{item.launch_type === "chapters" ? "CH" : "EP"}-{e.n}</b>
+                <span className="bs-stl">{e.lock && <IoLockClosed size={12} />} {e.label}</span>{e.cur && <em>EN COURS</em>}
+              </button>))}</div>
+          </div>
+        );
+        const big = E.find((e) => e.id === "resume") || E.find((e) => e.id === "start") || E.find((e) => e.id === "launch") || E[0];
+        const second = E.filter((e) => e !== big && ["launch", "buy", "unlock", "wish", "trailer"].includes(e.id));
+        const small = E.filter((e) => e !== big && !second.includes(e));
+        const T = (e, cls, extra) => <button key={e.id} className={"bs-t " + cls + (e.i === sel ? " on" : "")} style={{ "--k": e.i }} onMouseEnter={() => pick(e.i)} onFocus={() => pick(e.i)} onClick={() => enter(e)} data-testid={`nw-${e.id}`}>{extra}<i className="bs-kj">{e.kj}</i><b>{e.label}</b>{e.count && <small>{e.count}</small>}</button>;
+        return (
+          <div className="nw-home h-bs" data-testid="nw-base">
+            <div className="bs-res"><span><b>{isUnits ? units.length : "—"}</b>{isUnits ? unitWord + "s" : "format"}</span><span><b>{item.gallery?.length || 0}</b>images</span><span><b>{making.length}</b>coulisses</span><span><b>{commentsCount || 0}</b>avis</span></div>
+            <div className="bs-hero"><span className="bs-cut" style={bgu(cover || art)} /><div className="bs-name">{title}</div></div>
+            <div className="bs-tiles">
+              <button className={"bs-t bs-big" + (big.i === sel ? " on" : "")} onMouseEnter={() => pick(big.i)} onFocus={() => pick(big.i)} onClick={() => enter(big)} data-testid={`nw-${big.id}`}>
+                <span className="bs-bigi" style={imgOf(big, 0)} />
+                <span className="bs-num">{isUnits ? pad2((current ?? 0) + 1) : "▶"}</span>
+                <span className="bs-bigt"><b>{big.label}</b><small>{big.count || big.sub || ""}</small></span>
+                <i className="bs-kj">{big.kj}</i>
+              </button>
+              {second.map((e) => T(e, "bs-mid"))}
+              {small.map((e) => T(e, "bs-sm", <span className="bs-ic"><e.Ic size={17} /></span>))}
+            </div>
+            {making[0] && <button className="bs-news" onClick={() => push({ k: "making" })}><small>DERNIÈRE COULISSE</small><b>{making[0].title}</b></button>}
+          </div>
+        );
+      }
+      default: return null;
+    }
+  };
   const Home = (c) => {
     // les épisodes (ou chapitres) en accès direct, sous le menu : on choisit celui qu'on veut sans passer par « Regarder »
-    const eRail = isUnits && units.length > 1 && ws !== "panorama" && ws !== "sommaire" && (
+    const eRail = isUnits && units.length > 1 && !["panorama", "sommaire"].includes(ws) && !NEWW.includes(ws) && (
       <div className="nw-erail" data-testid="nw-erail">
         <p className="nw-erail-k">{unitsLabel} · accès direct</p>
         <div className="nw-erail-s" role="list">{units.map((u, i) => (
@@ -467,6 +873,52 @@ export default function NexusWorld(p) {
           {Win(c, "w-crys")}
         </div>
       );
+      case "base": case "eclats": case "veillee": case "odyssee": case "grimoire": case "cadran": case "escadre": case "manifeste": case "reliques": case "cozy": case "dossier": case "selection": case "lacere": case "fresque": case "brume": case "manoir": return WorldList(secE, c.sel, "home");
+      // ---- Vinyle : la pochette, le disque qui sort et tourne, la liste des pistes ; en bas, le bandeau qui défile comme des paroles
+      case "sillon": {
+        const isAlb = item.launch_type === "album" && (item.tracks || []).length > 0;
+        const mmss = (d) => (d ? `${Math.floor(d / 60)}:${String(Math.round(d % 60)).padStart(2, "0")}` : "");
+        const tracks = isAlb ? item.tracks.map((t, i) => ({ id: "t" + i, n: String(i + 1).padStart(2, "0"), label: t.title || `Titre ${i + 1}`, sub: mmss(t.duration) || "titre", img: cover, lock: t.locked && !t.owned, go: () => { homeItems[0]?.go(); setTimeout(() => jouerPiste(i), 400); } }))
+          : isUnits ? units.map((u, i) => ({ id: "u" + i, n: String(i + 1).padStart(2, "0"), label: u.title || `${unitWord[0].toUpperCase() + unitWord.slice(1)} ${i + 1}`, sub: u.duration || (item.launch_type === "chapters" ? `CH. ${String(i + 1).padStart(2, "0")}` : `EP. ${String(i + 1).padStart(2, "0")}`), img: u.image || cover, lock: unitLocked(i), cur: i === current, go: () => openUnit(i) }))
+          : homeItems.filter((it) => it.id !== "quit").map((it, i) => ({ id: it.id, n: String(i + 1).padStart(2, "0"), label: it.label, sub: it.sub || "", img: it.win || cover, go: it.go }));
+        const extra = isUnits || isAlb ? homeItems.filter((it) => it.id !== "launch" && it.id !== "quit") : [];
+        const first = homeItems[0];
+        const pos = isUnits && units.length ? ((current ?? 0) + (progress?.inUnit ?? 0)) / units.length : 0;
+        return (
+          <div className="nw-home h-sillon">
+            <span className="s2-mist" aria-hidden="true" />
+            <div className="s2-deck">
+              <div className="s2-rec" aria-hidden="true">
+                <span className="s2-disc"><span className="s2-lab" style={cover ? { backgroundImage: `url(${JSON.stringify(cover)})` } : undefined} /></span>
+                <span className="s2-sleeve" style={cover ? { backgroundImage: `url(${JSON.stringify(cover)})` } : undefined}>{!cover && <b>{item.title}</b>}</span>
+              </div>
+            </div>
+            <div className="s2-list">
+              <p className="s2-k"><span>{isAlb ? "TITRES" : isUnits ? "SÉLECTION" : "MENU"}</span><i />{catLabel}</p>
+              <h1 className="nw-title" data-testid="detail-title">{item.title}</h1>
+              {extra.length > 0 && <div className="s2-chips">{extra.map((it) => <button key={it.id} onClick={it.go} data-testid={`nw-${it.id}`}>{it.label}</button>)}</div>}
+              <ol className="s2-tracks" data-testid="nw-sillon">
+                {tracks.map((t, i) => (
+                  <li key={t.id}><button className={(t.cur ? "cur " : "") + (t.lock ? "lock" : "")} style={{ "--i": i }} onClick={() => { sfx("select"); t.go(); }} data-testid={`nw-piste-${t.id}`}>
+                    <span className="s2-th" style={t.img ? { backgroundImage: `url(${JSON.stringify(t.img)})` } : undefined} />
+                    <span className="s2-tt"><b>{t.label}</b><small>{t.n} · {t.sub}</small></span>
+                    {t.cur && <em>EN COURS</em>}
+                    <span className="s2-go" aria-hidden="true">{t.lock ? <IoLockClosed size={14} /> : <IoPlay size={14} />}</span>
+                  </button></li>))}
+              </ol>
+            </div>
+            <div className="s2-band">
+              <div className="s2-now"><b>{(isUnits && current != null ? units[current]?.title : null) || item.title}</b><span className="s2-marq"><span>{[item.tagline, item.synopsis].filter(Boolean).join("   ·   ") || item.title}</span></span></div>
+              <div className="s2-time"><span>{isUnits ? String((current ?? 0) + 1).padStart(2, "0") : isAlb ? "01" : "00"}</span><b><i style={{ width: `${Math.round(pos * 100)}%` }} /></b><span>{isUnits ? String(units.length).padStart(2, "0") : isAlb ? String(item.tracks.length).padStart(2, "0") : "01"}</span></div>
+              <div className="s2-ctl">
+                <button onClick={() => isUnits && current > 0 && openUnit(current - 1)} disabled={!isUnits || !(current > 0)} aria-label="Précédent"><IoChevronBack size={18} /></button>
+                <button className="play" onClick={first?.go} aria-label={first?.label || "Lancer"} data-testid="nw-sillon-play"><IoPlay size={18} /></button>
+                <button onClick={() => isUnits && current != null && current < units.length - 1 && openUnit(current + 1)} disabled={!isUnits || current == null || current >= units.length - 1} aria-label="Suivant"><IoChevronForward size={18} /></button>
+              </div>
+            </div>
+          </div>
+        );
+      }
       default: return ( // hero
         <div className="nw-home h-hero">
           <div className="hh-left">{Head({ k: false })}{Menu({ c, className: "m-skew" })}{phoneResume}</div>
@@ -494,11 +946,69 @@ export default function NexusWorld(p) {
 
 
   // ---------- chapitres / épisodes : grille de vignettes ou liste avec visuel ----------
+  // ---- Les épisodes et chapitres, façon plateforme (Netflix, Apple TV) : la grande image de celui qu'on choisit, son résumé,
+  // « Regarder » ; puis la liste avec vignettes et résumés. Le même écran pour tous les mondes, à leurs couleurs et leurs polices.
+  const EpScreen = (c) => {
+    const n = unitE.length; const sel = Math.max(0, Math.min(n - 1, c.sel ?? 0)); const e = unitE[sel] || unitE[0];
+    const word = unitWord === "chapitre" ? "Chapitre" : "Épisode";
+    const nameOf = (u) => { const t = String(u.label || ""); const parts = t.split(/\s[—–-]\s/); return parts.length > 1 ? parts.slice(1).join(" — ") : t; };
+    const verb = item.launch_type === "chapters" ? "Lire" : "Regarder";
+    const pickU = (i) => { if (i === sel || i < 0 || i >= n) return; sfx("nav"); setSel(i); if (typeof window !== "undefined" && window.innerWidth <= 860) requestAnimationFrame(() => document.querySelector(".ep-hero")?.scrollIntoView({ block: "start", behavior: "smooth" })); };
+    const play = (u) => { sfx("select"); u.go(); };
+    const pct = e.cur && progress?.inUnit ? Math.round(Math.min(1, progress.inUnit) * 100) : 0;
+    return (
+      <div className={"nw-homewrap nw-scroll ep-wrap ep-" + ws} data-testid="nw-episodes">
+        <div className="ep">
+          {(view === "poster" || !wide) && <section className="ep-hero">
+            <span className="ep-img" key={"i" + sel} style={e.img ? bgu(e.img) : bgu(bg || cover)} aria-hidden="true" />
+            <span className="ep-shade" aria-hidden="true" />
+            <div className="ep-info" key={"t" + sel}>
+              <p className="ep-k">{word} {e.n}<span> / {pad2(n)}</span>{e.cur && progress ? <em> · {progress.label}</em> : null}</p>
+              <h2 className="ep-t">{nameOf(e)}</h2>
+              {e.desc ? <p className="ep-d">{e.desc}</p> : null}
+              {pct > 0 && <div className="ep-prog" aria-label={`Vu à ${pct} %`}><i style={{ width: pct + "%" }} /></div>}
+              <div className="ep-act">
+                <button type="button" className="ep-play" onClick={() => play(e)} data-testid="ep-play">{e.lock ? <><IoLockClosed size={16} /> Débloquer</> : <><IoPlay size={16} /> {e.cur ? "Reprendre" : verb}</>}</button>
+                <span className="ep-nav">
+                  <button type="button" onClick={() => pickU(sel - 1)} disabled={sel === 0} aria-label={word + " précédent"} data-testid="ep-prev"><IoChevronBack size={18} /></button>
+                  <button type="button" onClick={() => pickU(sel + 1)} disabled={sel >= n - 1} aria-label={word + " suivant"} data-testid="ep-next"><IoChevronForward size={18} /></button>
+                </span>
+              </div>
+            </div>
+          </section>}
+          <div className="ep-head"><b>{unitsLabel}</b><small>{plural(n, unitWord, unitWord + "s")}</small>
+            <span className="ep-tools">
+              {n > 12 && <label className="ep-q"><IoSearch size={14} /><input value={uq} onChange={(ev) => setUq(ev.target.value)} placeholder="N° ou titre" aria-label={`Chercher un ${unitWord}`} data-testid="ep-search" /></label>}
+              <button type="button" className={"ep-tg" + (epDesc ? " on" : "")} aria-pressed={epDesc} onClick={() => { sfx("nav"); setEpDesc(!epDesc); }} data-testid="ep-desc">Résumés</button>
+              <span className="ep-vt ep-vt3" role="radiogroup" aria-label="Affichage">
+                <button type="button" role="radio" aria-checked={view === "poster"} className={view === "poster" ? "on" : ""} onClick={() => setView("poster")} title="Affiche" aria-label="Affiche" data-testid="ep-poster"><IoTvOutline size={16} /></button>
+                <button type="button" role="radio" aria-checked={view === "grid"} className={view === "grid" ? "on" : ""} onClick={() => setView("grid")} title="Grille" aria-label="Grille" data-testid="ep-grid"><IoGridOutline size={16} /></button>
+                <button type="button" role="radio" aria-checked={view === "list"} className={view === "list" ? "on" : ""} onClick={() => setView("list")} title="Liste" aria-label="Liste" data-testid="ep-list"><IoListOutline size={17} /></button>
+              </span>
+            </span>
+          </div>
+          <div className="ep-rail">
+          {view === "poster" && wide && n > 3 && <><button type="button" className="ep-ra l" aria-label="Défiler vers la gauche" onClick={(ev) => { const l = ev.currentTarget.parentNode.querySelector(".ep-list"); l && l.scrollBy({ left: -l.clientWidth * 0.8, behavior: "smooth" }); }} data-testid="ep-rail-prev"><IoChevronBack size={26} /></button>
+          <button type="button" className="ep-ra r" aria-label="Défiler vers la droite" onClick={(ev) => { const l = ev.currentTarget.parentNode.querySelector(".ep-list"); l && l.scrollBy({ left: l.clientWidth * 0.8, behavior: "smooth" }); }} data-testid="ep-rail-next"><IoChevronForward size={26} /></button></>}
+          <ol className={"ep-list " + (view === "list" ? "l" : "g") + (view === "poster" && wide ? " r" : "") + (epDesc ? "" : " nodesc") + (cols ? " c" + cols : "") + (pcols ? " p" + pcols : "")}>
+            {unitE.filter((u, i) => { const q = uq.trim().toLowerCase(); return !q || (/^\d+$/.test(q) ? String(i + 1).startsWith(q) : String(u.label).toLowerCase().includes(q)); }).map((u) => { const i = u.i; return (
+              <li key={u.id}>
+                <button type="button" className={"ep-row" + (i === sel ? " on" : "") + (u.lock ? " lock" : "") + (u.cur ? " cur" : "")} onClick={() => (i === sel ? play(u) : pickU(i))} data-testid={"nw-" + u.id}>
+                  <span className="ep-th" style={u.img ? bgu(u.img) : bgu(bg || cover)}><em>{u.n}</em>{u.lock ? <IoLockClosed className="ep-lk" size={16} /> : <IoPlay className="ep-pl" size={18} />}{u.cur && <i className="ep-now">En cours</i>}</span>
+                  <span className="ep-tx"><small>{word} {u.n}</small><b>{nameOf(u)}</b>{u.desc ? <span>{u.desc}</span> : null}</span>
+                </button>
+              </li>); })}
+          </ol>
+          </div>
+        </div>
+      </div>
+    );
+  };
   const Units = (c) => { const step = c.its.length > 100 ? 25 : 10; const bands = c.its.length > 15 ? Math.ceil(c.its.length / step) : 0;
     const q = uq.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const shown = c.its.map((it, i) => [it, i]).filter(([it, i]) => (q ? (/^\d+$/.test(q) ? String(i + 1).startsWith(q) : String(it.label || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q)) : band < 0 || (i >= band * step && i < (band + 1) * step)));
     return (
-    <div className={"nw-units v-" + view} data-testid="nw-units">
+    <div className={"nw-units v-" + (view === "list" ? "list" : "grid")} data-testid="nw-units">
       <div className="nw-utools">
         <p className="nw-k">{plural(units.length, unitWord, unitWord + "s")}{current != null ? ` · en cours : ${unitWord} ${current + 1}` : ""}</p>
         {c.its.length > 8 && <label className="nw-uq"><IoSearch size={14} /><input value={uq} onChange={(e) => setUq(e.target.value)} placeholder={`N° ou titre d'${unitWord}`} aria-label={`Chercher un ${unitWord}`} data-testid="nw-unit-search" />{uq && <button type="button" onClick={() => setUq("")} aria-label="Effacer"><IoClose size={13} /></button>}</label>}
@@ -516,7 +1026,7 @@ export default function NexusWorld(p) {
         {Array.from({ length: bands }, (_, b) => <button key={b} role="tab" aria-selected={band === b} className={(band === b ? "on" : "") + (current != null && Math.floor(current / step) === b ? " cur" : "")} onClick={() => setBand(b)} data-testid={`nw-band-${b}`}>{b * step + 1}–{Math.min(c.its.length, (b + 1) * step)}</button>)}
       </div>}
       {q && !shown.length && <p className="nw-k nw-unone">Aucun {unitWord} ne correspond à « {uq} ».</p>}
-      <div className={view === "grid" ? "nw-ugrid" + (cols ? " colsfix c" + cols : "") + (pcols ? " pcolsfix p" + pcols : "") : "nw-ulist"} style={view === "grid" ? { "--cols": cols || undefined, "--pcols": pcols || undefined } : undefined}>
+      <div className={view !== "list" ? "nw-ugrid" + (cols ? " colsfix c" + cols : "") + (pcols ? " pcolsfix p" + pcols : "") : "nw-ulist"} style={view !== "list" ? { "--cols": cols || undefined, "--pcols": pcols || undefined } : undefined}>
         {shown.map(([it, i]) => {
           const n = ws === "yorha" ? roman(i) : String(i + 1).padStart(2, "0"); const img = it.img || cover;
           return (
@@ -567,7 +1077,12 @@ export default function NexusWorld(p) {
           <section className="nw-cm" data-testid="nw-comments">{comments}</section>
         </div>
       );
-      case "units": return Units(c);
+      case "units": return isNew && ws !== "sillon" && units.length <= 60 ? EpScreen(c) : Units(c);
+      case "coulisses": case "boutique": return <div className="nw-homewrap nw-scroll"><div className="nw-homefill">{WorldList(groupE(s.k), c.sel, s.k)}</div></div>;
+      case "making": case "neighbors": case "embeds": if (LISTW.includes(ws)) return <div className="nw-homewrap nw-scroll"><div className="nw-homefill">{WorldList(subE(s, c.its), c.sel, s.k)}</div></div>; break;
+      default: break;
+    }
+    switch (s.k) {
       case "making": return Selector({ c, kind: "making" });
       case "embeds": return Selector({ c, kind: "embeds" });
       case "neighbors": return Selector({ c, kind: "neighbors" });
@@ -641,13 +1156,14 @@ export default function NexusWorld(p) {
   const chrome = { vhs: <><span className="nw-osd l">▶ PLAY<em>SP</em></span><span className="nw-osd r">{titleOf(top).toUpperCase().slice(0, 22)}</span></>, arcade: <span className="nw-osd r">HI-SCORE 099999</span> }[ws];
 
   // Grand écran : colonne du menu de l'œuvre + grand panneau de la section (comme un menu de jeu sur PC)
-  const splitMode = wide && stack.length > 1;
+  const splitFor = (sc, depth) => wide && depth > 1; // sur ordinateur, comme Salle de cinéma : le menu reste à gauche, la rubrique s'ouvre à droite
+  const splitMode = splitFor(top, stack.length);
   const colPick = (it) => {
     if (it.id === "resume") { it.go(); return; }
     if (it.id === "launch") { if (isUnits) replaceAt1({ k: "units", sel: current ?? 0 }); else start(); return; }
     replaceAt1({ k: it.id });
   };
-  const colCtx = () => { const its = homeItems; const key = stack[1]?.k === "units" ? "launch" : stack[1]?.k; const i = Math.max(0, its.findIndex((x) => x.id === key)); return { s: stack[0], its, sel: i, cur: its[i] }; };
+  const colCtx = () => { const its = homeItems.filter((x) => x.id !== "wish"); /* le cœur est en haut */ const key = stack[1]?.k === "units" ? "launch" : stack[1]?.k; const i = Math.max(0, its.findIndex((x) => x.id === key)); return { s: stack[0], its, sel: i, cur: its[i] }; };
   const Split = (body, cls = "") => (
     <div className={"nw-split " + cls}>
       <aside className="nw-col">
@@ -665,13 +1181,20 @@ export default function NexusWorld(p) {
       </section>
     </div>
   );
-  const leavingWasSplit = !!leaving && wide && leaving.depth > 1;
+  const leavingWasSplit = !!leaving && splitFor(leaving.s, leaving.depth);
   const curLayer = <div className={"nw-scr nw-cur in-" + (leaving?.dir || "f")} key={"c" + top.n}>{screen(top)}</div>;
   const leaveLayer = leaving && <div className={"nw-scr out-" + leaving.dir} key={"l" + leaving.n} aria-hidden="true">{screen(leaving.s)}</div>;
 
   return (
-    <div className={"nw ws-" + ws + " at-" + top.k + (splitMode ? " is-split" : "") + (item.has_bg || (item.bg_image && item.bg_image.length > 4) ? " own-bg" : "") + (look.cls ? " " + look.cls : "")} data-ws={ws} data-testid="nexus-world" style={{ ...p.style, ...look.style, "--nw-fs": fsScale, "--bgimg": bg ? `url(${bg})` : undefined }}>
+    <div className={"nw ws-" + ws + (wlCls ? " " + wlCls : "") + (isNew ? " nw-new" : "") + (isNew && introHold && intro ? " intro-hold" : "") + " at-" + top.k + (splitMode ? " is-split" : "") + (item.has_bg || (item.bg_image && item.bg_image.length > 4) ? " own-bg" : "") + (look.cls ? " " + look.cls : "")} data-ws={ws} ref={rootR} data-testid="nexus-world" style={{ ...p.style, ...look.style, ...wlSty, ...(nz !== 1 ? { zoom: nz } : null), "--nz": nz, "--tlen": String(item.title || "").length, "--nw-fs": fsScale, "--bgimg": bg ? `url(${bg})` : undefined }}>
       {bg && <div className="nw-bg" aria-hidden="true" style={{ backgroundImage: `url(${bg})` }} />}
+      {VMW.includes(ws) && <div className={"vm-world w-" + ws + (top.k === "home" ? "" : " dim")} aria-hidden="true"><span className="vm-art" style={bgu(bg || cover)} /><span className="vm-fx">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ "--i": i }} />)}</span><span className="vm-vig" /></div>}
+      {(ws === "lacere" || ws === "fresque" || ws === "veillee" || ws === "brume" || ws === "manoir" || ws === "grimoire") && <div className={"mx-world x-" + ws} aria-hidden="true"><span className="mx-hero" style={bgu(bg || cover)} /><span className="mx-veil" />{ws === "brume" && <><i className="mx-fog f1" /><i className="mx-fog f2" /></>}</div>}
+      {wlVeil != null && <div className="nw-wlveil" aria-hidden="true" style={{ opacity: wlVeil, background: isHex(wl.bg) ? wl.bg : "#000" }} />}
+      {wfx && !(typeof document !== "undefined" && document.documentElement.classList.contains("eco")) && <div className="nw-wfx" aria-hidden="true"><ThemeFx fx={wfx.fx} color={wfx.c} /></div>}
+      {ws === "manifeste" && <div className="mx-world" aria-hidden="true"><span className="mx-hero" style={bgu(bg || cover)} /><span className="mx-veil" /></div>}
+      {ws === "manifeste" && <div className="mf-world" aria-hidden="true"><span className="mf-dots" /><span className="mf-band" /></div>}
+      {ws === "base" && <div className="bs-world" aria-hidden="true"><span className="bs-beam b1" /><span className="bs-beam b2" /><span className="bs-grid" /></div>}
       <div className="nw-fx" aria-hidden="true" />
       {wt?.pt && wt.pt !== "auto" && wt.pt !== "none"
         ? <div className={"nw-ptw ws-" + wt.pt} aria-hidden="true"><div className="nw-pt" /></div>
@@ -700,7 +1223,15 @@ export default function NexusWorld(p) {
           <button onClick={exitWorld} className="c0">Station</button>
           {stack.map((s, i) => <button key={i} onClick={() => goto(i)} className={i === stack.length - 1 ? "here" : ""} aria-current={i === stack.length - 1 ? "page" : undefined}>{titleOf(s)}</button>)}
         </nav>
-        <div className="nw-tools">
+        {isNew ? <div className="nw-tools nw-tools2">
+          {onAmbient && <button onClick={onAmbient} className={ambientOn ? "on" : ""} data-testid="nw-ambient" aria-label="Ambiance sonore de l'œuvre" title={ambientOn ? "Couper l'ambiance" : "Lancer l'ambiance"}>{ambientOn ? <span className="sx-eq"><i /><i /><i /><i /></span> : <IoDiscOutline size={16} />}</button>}
+          <SoundBtn className="nw-tb" />
+          {(item.coming_soon ? !!toggleWish : !!onFav) && (() => { const on = item.coming_soon ? !!isWished?.(item.id) : !!fav; return <button onClick={() => { sfx("select"); if (item.coming_soon) { toggleWish(item.id); toast.success(on ? "Retirée de ta liste" : "Ajoutée à ta liste : tu seras prévenu à sa sortie"); } else onFav?.(); }} className={"nw-hh" + (on ? " on" : "")} aria-pressed={on} aria-label={item.coming_soon ? (on ? "Retirer de ma liste" : "Ajouter à ma liste") : (on ? "Retirer des favoris" : "Ajouter aux favoris")} title={item.coming_soon ? "Ma liste" : "Favori"} data-testid="nw-hud-heart">{on ? <IoHeart size={17} /> : <IoHeartOutline size={17} />}</button>; })()}
+          {isNew && <button onClick={() => push({ k: "credits" })} className="nw-hc" aria-label={creditsOf(item).length ? "Générique et licence" : "Licence"} title={creditsOf(item).length ? "Générique" : "Licence"} data-testid="nw-hud-credits"><IoPeopleOutline size={17} /></button>}
+          <button onClick={() => { sfx("select"); setCard({}); }} className="nw-hs" aria-label="Partager l'œuvre" title="Partager" data-testid="nw-hud-share">{WPACK[ws] ? <PackIcon pack={WPACK[ws]} name="partager" size={17} /> : <IoShareSocialOutline size={17} />}</button>
+          <button onClick={exitWorld} className="nw-hq" aria-label="Quitter l'univers" title="Quitter l'univers" data-testid="nw-hud-quit">{WPACK[ws] ? <PackIcon pack={WPACK[ws]} name="at-quitter" size={17} /> : <IoExitOutline size={17} />}</button>
+          <button onClick={() => { sfx("nav"); setHudMenu(!hudMenu); }} className={"nw-hm" + (hudMenu ? " on" : "")} aria-expanded={hudMenu} aria-label="Menu de l'œuvre" data-testid="nw-hudmenu"><IoMenu size={18} /><span>Menu</span></button>
+        </div> : <div className="nw-tools">
           {(onAmbient || isAdmin) && (
             <button onClick={onAmbient || onAmbientSetup} className={(ambientOn ? "on" : "") + (onAmbient ? "" : " off")} data-testid="nw-ambient"
               title={onAmbient ? (ambientOn ? "Couper l'ambiance de l'œuvre" : "Lancer l'ambiance de l'œuvre") : "Pas encore de musique : l'ajouter (atelier › Son)"} aria-label="Ambiance sonore de l'œuvre">
@@ -714,8 +1245,30 @@ export default function NexusWorld(p) {
           {isAdmin && onAtelier && <button onClick={onAtelier} title="Ouvrir son œuvre dans l'atelier" aria-label="Ouvrir dans l'atelier" data-testid="detail-atelier" className="nw-at">工</button>}
           <button onClick={() => { sfx("back"); goWorldHome(); }} title="Accueil de l'œuvre" aria-label="Accueil de l'œuvre" data-testid="nw-home"><IoHomeOutline size={17} /></button>
           <button className="nw-quit" onClick={exitWorld} title="Quitter l'univers (retour au menu principal)" data-testid="nw-exit"><IoExitOutline size={16} /><span>Quitter l'univers</span></button>
-        </div>
+        </div>}
       </header>
+      {rqOpen && <div className={"rq-fiche" + (rqOpen.closing ? " closing" : "")} style={{ "--t": rqOpen.rect.t + "px", "--l": rqOpen.rect.l + "px", "--r": rqOpen.rect.r + "px", "--b": rqOpen.rect.b + "px" }} role="dialog" aria-modal="true" aria-label={rqOpen.label} data-testid="rq-fiche">
+        <div className="rq-fbg"><span className="rq-fa" style={rqOpen.img} /><span className="rq-fsh" /></div>
+        <button className="rq-fx" onClick={closeRq} aria-label="Fermer la fiche" data-testid="rq-fiche-close"><IoClose size={20} /></button>
+        <i className="rq-fk" aria-hidden="true">{rqOpen.kj}</i>
+        <div className="rq-fp">
+          <p className="rq-fn">{rqOpen.work} · {rqOpen.n} / {rqOpen.total}</p>
+          <p className="rq-fs">{rqOpen.sub}</p>
+          <h2>{rqOpen.label}</h2>
+          <span className="rq-fl" aria-hidden="true"><i /></span>
+          {rqOpen.desc && <p className="rq-fd">{rqOpen.desc}</p>}
+          {rqOpen.count && <p className="rq-stat"><span>{rqOpen.count}</span></p>}
+          <button className="rq-go rq-fgo" disabled={rqOpen.lock} onClick={() => { const go = rqOpen.go; setRqOpen(null); sfx("select"); go(); }} data-testid="rq-fiche-go" autoFocus>{rqOpen.cta} <IoChevronForward size={14} /></button>
+        </div>
+      </div>}
+          {isNew && hudMenu && <div className="nw-hscrim" onClick={() => setHudMenu(false)} data-testid="nw-hudscrim"><div className="nw-hmenu" role="menu" aria-label="Menu de l'œuvre" onClick={(e) => { e.stopPropagation(); setHudMenu(false); }} data-testid="nw-hudpanel"><p className="nw-hmt">{item.title}</p>
+            <button role="menuitem" onClick={() => { sfx("back"); goWorldHome(); }} data-testid="nw-home"><IoHomeOutline size={16} /> Accueil de l'œuvre</button>
+            <button role="menuitem" onClick={onFav} data-testid="nw-fav">{fav ? <IoHeart size={16} /> : <IoHeartOutline size={16} />} {fav ? "Dans mes favoris" : "Ajouter aux favoris"}</button>
+            {isAdmin && <button role="menuitem" onClick={onEdit} data-testid="detail-edit"><IoCreateOutline size={16} /> Modifier l'œuvre</button>}
+            {isAdmin && onAtelier && <button role="menuitem" onClick={onAtelier} data-testid="detail-atelier"><b className="nw-hk">工</b> Ouvrir dans l'Atelier</button>}
+            {isAdmin && !onAmbient && <button role="menuitem" onClick={onAmbientSetup}><IoDiscOutline size={16} /> Ajouter une ambiance</button>}
+            <button role="menuitem" className="q" onClick={exitWorld} data-testid="nw-exit"><IoExitOutline size={16} /> Quitter l'univers</button>
+          </div></div>}
 
       <main className="nw-stage" ref={stage}>
         {chrome}
@@ -735,7 +1288,7 @@ export default function NexusWorld(p) {
         <span className="nw-depth">{"◆".repeat(stack.length)}{"◇".repeat(Math.max(0, 3 - stack.length))}</span>
       </footer>
       <ContextMenuHost />
-      {intro && introKey !== "none" && <div key={"in" + (wt?.replay || 0) + introKey} className={"nw-intro i-" + introKey} aria-hidden="true" onClick={() => setIntro(false)}><span className="a" /><span className="b" /><b>{INTRO_TXT[introKey]}</b></div>}
+      {intro && introKey !== "none" && <div key={"in" + (wt?.replay || 0) + introKey} className={"nw-intro i-" + introKey + ((bg || cover) ? " has-art" : "")} aria-hidden="true" ref={slowIntro} onClick={() => setIntro(false)}>{(bg || cover) && <span className="i-art" style={bgu(bg || cover)} />}<span className="a" /><span className="b" /><b>{INTRO_TXT[introKey]}</b></div>}
     </div>
   );
 }

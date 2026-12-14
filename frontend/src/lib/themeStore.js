@@ -126,7 +126,7 @@ export const PRESETS = [
   // ===== Lot du 2 décembre : thèmes complets tirés des packs reçus (décors animés, tableaux, interfaces Cozy et Holo, sons enregistrés) =====
   { key: "os-cozy", habillage: "cozy", name: "Cozy", kanji: "暖", tagline: "Un plaid, un thé, la pluie qui tape doucement", base: "biome", sfx_pack: "s-bois",
     colors: { bg: "#fbefdc", bg2: "#fff8ea", brand: "#d9785a", brand2: "#5fae9a", text: "#4a2f24", text2: "#8a6a55", border: "rgba(122,72,52,.22)" },
-    font_display: "Fredoka", font_body: "Lexend", radius: 18, blur: 8, shadow: 22, souris: "lucioles", cursor: "cozy",
+    font_display: "Fredoka", font_body: "Lexend", radius: 6, blur: 8, shadow: 22, souris: "lucioles", cursor: "cozy",
     bg: compose({ decor: "windrise", decors: ["anim-prairie", "anim-foret-rose", "anim-pluie"], decorMode: "heure", grain: 6, vignette: 10, lum: 104 }),
     fx: { petals: 8 }, fx_color: "#ffd1b8", key_sound: "doux",
     blocs: { v: { entete: "discret", une: "cadre", rapide: "carnet", univers: "galerie", journal: "polaroids", vision: "lettre", soutien: "lettre" }, off: [], hab: hab({ entree: "fondu", titre: "centre" }), repos: "flotte", survol: "eclaire", etagere: "bois" },
@@ -485,7 +485,7 @@ export async function loadThemes(admin) {
 }
 export const saveTheme = async (t) => { const d = (await api.put(`/admin/themes/${t.key}`, t)).data; emit({ docs: [...state.docs.filter((x) => x.key !== t.key), d] }); return d; };
 // une récompense de quête : un thème d'origine (masqué par défaut) apparaît dans la liste, sans toucher au reste de son réglage
-export const debloquerTheme = async (key) => { const d = state.docs.find((x) => x.key === key); if (d && d.enabled === true && !d.deleted) return d; return saveTheme({ ...(d || { key }), enabled: true, deleted: false }); };
+export const debloquerTheme = async (key) => { const d = state.docs.find((x) => x.key === key); if (d && (d.purged || (d.enabled === true && !d.deleted))) return d; /* supprimé définitivement : ne revient pas */ return saveTheme({ ...(d || { key }), enabled: true, deleted: false }); };
 export const deleteTheme = async (key) => { await api.delete(`/admin/themes/${key}`); emit({ docs: state.docs.filter((x) => x.key !== key) }); };
 export const isCustomKey = (k) => typeof k === "string" && k.startsWith("c-");
 export const themeDef = (key, s = state) => {

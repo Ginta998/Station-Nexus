@@ -19,7 +19,7 @@ html[data-menu-pos="fixe"]:not([data-menu-mat]) .sx-header{background:color-mix(
 
 /* Sur le côté (ordinateur) : une colonne fixe, l'index des sections en bas */
 @media (min-width:900px){
-  html[data-menu-pos="cote"]{--fullw:calc(100vw - 88px)}
+  html[data-menu-pos="cote"]{--fullw:calc(calc(100 * var(--vw,1vw)) - 88px)}
   html[data-menu-pos="cote"] body{padding-left:88px}
   html[data-menu-pos="cote"] .sx-header{position:fixed!important;z-index:60;left:0;top:0;bottom:0;width:88px;flex-direction:column;justify-content:flex-start;gap:22px;padding:22px 0!important;box-shadow:1px 0 0 color-mix(in srgb,var(--border-c) 80%,transparent)}
   html[data-menu-pos="cote"]:not([data-menu-mat]) .sx-header{background:color-mix(in srgb,var(--bg-primary) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -86,7 +86,7 @@ html[data-lancement="plongee"] .nx-lf-obj .nx-box-in{animation:lfFace 1.75s ease
 @keyframes lfFace{from{transform:rotateY(32deg)}40%,to{transform:rotateY(0)}}
 html[data-lancement="plongee"] .nx-launchfx .nx-lf-t{animation-delay:1.1s}
 html[data-lancement="envol"] .nx-lf-obj{animation:lfCome 1.5s cubic-bezier(.16,1,.3,1) both}
-@keyframes lfCome{from{transform:translateY(38vh) scale(.12);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
+@keyframes lfCome{from{transform:translateY(calc(38 * var(--vh,1vh))) scale(.12);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
 html[data-lancement="envol"] .nx-lf-obj .nx-box-in{animation:lfTilt 1.5s cubic-bezier(.16,1,.3,1) both}
 @keyframes lfTilt{from{transform:rotateX(55deg) rotateY(-40deg) rotateZ(-12deg)}to{transform:none}}
 html[data-cadre="sans"] .sx-header [data-testid=mobile-menu-btn]{color:var(--brand)!important}
@@ -136,10 +136,10 @@ html[data-tiroir="minimal"] :is(.sx-menu-foot,.sx-menu-themes){border-top-color:
 
 /* Apparition du tiroir */
 html[data-tiroir-pos="haut"] .sx-menu-scrim{justify-content:center;align-items:flex-start}
-html[data-tiroir-pos="haut"] .sx-menu{width:100%;max-width:100%;height:auto;max-height:88dvh;border-left:0;border-bottom:1px solid color-mix(in srgb,var(--brand) 45%,var(--border-c));border-radius:0 0 22px 22px;animation:smDrop .5s cubic-bezier(.16,.84,.3,1)}
+html[data-tiroir-pos="haut"] .sx-menu{width:100%;max-width:100%;height:auto;max-height:calc(88 * var(--vh,1vh));border-left:0;border-bottom:1px solid color-mix(in srgb,var(--brand) 45%,var(--border-c));border-radius:0 0 22px 22px;animation:smDrop .5s cubic-bezier(.16,.84,.3,1)}
 @keyframes smDrop{from{transform:translateY(-100%)}to{transform:none}}
 html[data-tiroir-pos="centre"] .sx-menu-scrim{justify-content:center;align-items:center;padding:16px}
-html[data-tiroir-pos="centre"] .sx-menu{width:min(620px,100%);max-width:100%;height:auto;max-height:calc(100dvh - 32px);border:1px solid color-mix(in srgb,var(--brand) 45%,var(--border-c));border-radius:22px;animation:smPop .42s cubic-bezier(.2,.9,.3,1.15)}
+html[data-tiroir-pos="centre"] .sx-menu{width:min(620px,100%);max-width:100%;height:auto;max-height:calc(calc(100 * var(--vh,1vh)) - 32px);border:1px solid color-mix(in srgb,var(--brand) 45%,var(--border-c));border-radius:22px;animation:smPop .42s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes smPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 html[data-tiroir-pos="plein"] .sx-menu-scrim{justify-content:center}
 html[data-tiroir-pos="plein"] .sx-menu{width:100%;max-width:100%;height:100%;border-left:0;animation:smFull .45s ease}

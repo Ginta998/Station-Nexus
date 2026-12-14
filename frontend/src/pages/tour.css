@@ -589,3 +589,5 @@ body.nx-tour-open .eq-id b{font-family:"Michroma","Lexend",sans-serif;font-weigh
 .tv-tailles{display:flex;gap:12px;margin-top:4px}
 .tv-tailles em{display:inline-flex;align-items:center;gap:4px;font:700 11px "JetBrains Mono",monospace;font-style:normal;color:#2f9e63}.tv-tailles em.ko{color:#e0a43a}
 .tv-msg{display:block;margin-top:4px;color:#e0a43a;font-size:12px}
+.tv-groupe{margin:16px 0 4px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--brand)}
+.tc-dem-sub{margin:4px 0 26px;max-width:760px;font-size:14px;line-height:1.55;opacity:.72}

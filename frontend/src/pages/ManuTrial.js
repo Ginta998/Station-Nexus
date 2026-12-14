@@ -42,7 +42,7 @@ export default function ManuTrial() {
       </section>
       <section className="axt-sec">
         <h2><i>01</i>Le bureau</h2>
-        <p className="axt-p">Deux livres d'exemple sont sur l'étagère. Ouvre-en un : tu écris directement dans ses pages, la page tourne toute seule. « Relier » change la jaquette, la reliure ou le Codex ; « Texte » passe à la machine à écrire ou au mode fluide. « Nouveau manuscrit » propose aussi un scénario.</p>
+        <p className="axt-p">Deux livres d'exemple sont sur l'étagère. Ouvre-en un : tu écris directement dans ses pages, la page tourne toute seule. « Relier » change la jaquette, la reliure ou le Codex ; « Texte » passe au mode Fluide, sans pages, ou lance une session Immersion : ta feuille, ton texte, rien d’autre. « Nouveau manuscrit » propose aussi un scénario.</p>
         <div className="mst-win hud"><ManuscritStudio store={store} /></div>
       </section>
       <section className="axt-sec axt-end glass hud">

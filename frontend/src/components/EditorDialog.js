@@ -3,12 +3,12 @@ import { LICENSES, DEFAULT_LICENSE } from "@/lib/licenses";
 import { RatingFields } from "@/components/Classement";
 import { useQuery } from "@tanstack/react-query";
 import VersionHistory from "@/components/VersionHistory";
-import { IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline, IoDiscOutline, IoGlobeOutline, IoPricetagOutline, IoStarOutline, IoKeyOutline } from "react-icons/io5";
+import { IoPencil, IoSearch, IoClose, IoCloudUploadOutline, IoTrashOutline, IoAddOutline, IoMusicalNotes, IoImageOutline, IoBookOutline, IoCreateOutline, IoChevronUp, IoChevronDown, IoEyeOutline, IoTimeOutline, IoFilmOutline, IoLinkOutline, IoGameControllerOutline, IoInformationCircleOutline, IoListOutline, IoReaderOutline, IoCheckmark, IoArrowBack, IoMoonOutline, IoSunnyOutline, IoDiscOutline, IoGlobeOutline, IoPricetagOutline, IoStarOutline, IoKeyOutline, IoPartlySunnyOutline, IoRefreshOutline, IoBanOutline, IoFlowerOutline, IoRainyOutline, IoSnowOutline, IoFlameOutline, IoSparklesOutline, IoCloudOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry, getMembershipPlan } from "@/lib/api";
+import { getSettings, updateSettings, createCreation, listCreations, updateCreation, uploadAudio, deleteAudio, uploadReadingAudio, deleteReadingAudio, getCreationFull, uploadChapterAudio, deleteChapterAudio, uploadPlanches, deletePlanches, uploadVideo, deleteVideo, uploadAsset, deleteAsset, assetUrl, createJournalEntry, getMembershipPlan } from "@/lib/api";
 import PageWriter from "@/components/PageWriter";
 import { JournalOeuvre } from "@/components/JournalOeuvre";
-import { ficheSombre, setFicheSombre } from "@/lib/ficheTheme";
+import { ficheMode, setFicheMode, nextFicheMode } from "@/lib/ficheTheme";
 import { useCouche } from "@/lib/couches";
 import { WORLD_STYLES, WORLD_MASKED, worldStyleOf, usePosterAccent } from "@/components/nexus/world";
 import { THEMES as BOOK_LOOKS, THEME_INFO as BOOK_LOOK_INFO } from "@/data/alexandrie/looks";
@@ -19,7 +19,8 @@ import { kindOfCreation, mergeJaq, useJaqDefault, FORMATS, readFmtOf } from "@/l
 import { jaqPreview as jaqPreviewB } from "@/components/atelier/AlexCore";
 import { atelierApi } from "@/lib/atelier";
 import { labPrompt } from "@/components/atelier/LabDialog";
-import { useWorldThemes, deleteWorldTheme } from "@/lib/worldThemes";
+import { useWorldThemes, deleteWorldTheme, saveWorldTheme, newWorldKey, WT_BLANK, WT_FONTS } from "@/lib/worldThemes";
+import WorldPreview from "@/components/nexus/WorldPreview";
 import WorldThemeLab from "@/components/nexus/WorldThemeLab";
 import "@/components/editor.css";
 import Box3D from "@/components/nexus/Box3D";
@@ -44,6 +45,14 @@ const empty = {
 
 const MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 const LEGACY = { manga: "hero", vinyle: "eve", roman: "yorha" };
+// Les mondes rangés par concept : on choisit d'abord une façon de naviguer, puis un monde, sur l'aperçu réel de l'œuvre
+const CONCEPTS = [
+  ["classique", "Classique", "La liste à gauche, comme la plupart des jeux", ["manifeste", "lacere", "fresque", "escadre", "cozy", "dossier"]],
+  ["centre", "Centré", "Le titre et le menu au milieu, l'image autour", ["veillee", "odyssee", "brume", "manoir"]],
+  ["grille", "Grille", "Des cartes ou des lames qu'on fait défiler au doigt", ["reliques", "eclats", "selection"]],
+  ["cadran", "Cadran", "Les rubriques posées sur un cercle", ["cadran", "grimoire"]],
+];
+const conceptOf = (k) => (CONCEPTS.find((c) => c[3].includes(k)) || [null])[0];
 const STYLE_HINT = {
   cinema: "Bandes noires, grand titre, menu de DVD", vhs: "Écran cathodique, menus d'affichage",
   arcade: "Écran titre, police pixel, PRESS START", yorha: "Papier crème, menus carrés",
@@ -51,6 +60,9 @@ const STYLE_HINT = {
   cathedrale: "Noir et rouge sang, gothique, cadre gravé", couronne: "Noir et or, halo, filets dorés",
   trait: "Aplats, contours encrés, trames", sengoku: "Encre, coup de pinceau, sceau rouge",
   survivance: "Tons sourds, notes scotchées, sobriété", cristal: "Verre, lumière, typographie fine",
+  eclats: "Une lame par rubrique, l'affiche découpée", brume: "Centré, horreur : l'image noyée dans un brouillard qui dérive, un trait rouge sous le choix", manoir: "Centré, horreur : la machine à écrire du manoir, une lumière qui vacille", veillee: "Centré, façon conte : l'image dans un papier déchiré, un ovale orné", odyssee: "Centré, science-fiction : des crochets qui glissent, un écran à lignes",
+  grimoire: "Le même barillet sur le côté, en mélancolie : l'image dans un médaillon d'argent, la pluie qui tombe", cadran: "L'image dans un cercle doré, les titres le long de l'anneau", escadre: "Panneaux inclinés, l'affiche comme une planète", manifeste: "Lettres géantes en diagonale, le choix sur une étoile rouge", reliques: "De hautes cartes encadrées qu'on fait tourner au doigt", cozy: "Un carnet à spirale, des cadres crème et bois, des lucioles", lacere: "Des bandes de papier noir déchiré, la choisie en crème", fresque: "De grandes capitales en cascade, la choisie sur un bandeau blanc", dossier: "La fiche du personnel : la photo agrafée, la feuille, le tampon", selection: "Le grand numéro, la carte choisie en grand, les autres en file",
+  base: "L'accueil d'un jeu : l'affiche en grand, la tuile Continuer, la mosaïque", sillon: "Pour la musique : la pochette, le disque, les titres",
 };
 const LAUNCH = [
   ["chapters", "Texte", "Livre ou feuilleton écrit : se lit page par page", IoBookOutline],
@@ -65,11 +77,11 @@ const LAUNCH = [
 ];
 // les sections suivent le chemin d'une œuvre : Créer › Publier › Forger › Vitrine, et le Journal en parallèle
 const SECTIONS = [
-  ["content", "Contenu"], ["publish", "Publication"], ["objet", "Objet et reliure"], ["id", "Identité"], ["world", "Monde"], ["themes", "Thèmes"], ["media", "Médias"], ["credits", "Crédits et licence"], ["sound", "Son"], ["journal", "Journal de bord"],
+  ["content", "Contenu"], ["publish", "Publication"], ["objet", "Objet et reliure"], ["id", "Identité"], ["world", "Mondes"], ["wsedit", "Éditeur de monde"], ["themes", "Atelier des mondes"], ["media", "Médias"], ["credits", "Crédits et licence"], ["sound", "Son"], ["journal", "Journal de bord"],
 ];
 // le dock de la page de l'œuvre : [groupe, libellé court, titre, icône]
 const DOCK = [["Créer", "Contenu", "Le contenu", IoListOutline], ["Publier", "Sortie", "La sortie", IoTimeOutline], ["Forger", "Objet", "L'objet", IoBookOutline], ["Vitrine", "Vitrine", "La vitrine", IoImageOutline], ["Journal", "Journal", "Le journal", IoReaderOutline]];
-const ETAPES = [["Créer", ["content"]], ["Publier", ["publish"]], ["Forger", ["objet"]], ["Vitrine", ["id", "world", "themes", "media", "credits", "sound"]], ["Journal", ["journal"]]];
+const ETAPES = [["Créer", ["content"]], ["Publier", ["publish"]], ["Forger", ["objet"]], ["Vitrine", ["id", "world", "media", "credits", "sound"]], ["Journal", ["journal"]]];
 export const CREDIT_ROLES = ["Illustrations", "Écriture", "Couverture", "Musique", "Montage", "Voix", "Animation", "Avec l'aimable autorisation de", "Réalisation", "Scénario", "Couleurs", "Lettrage", "Traduction", "Correction", "Image", "Son", "Inspiration"];
 const SWATCHES = ["#e8473f", "#f99e1a", "#e3c48d", "#3fbf7f", "#2bb3c0", "#4d8dff", "#9b6bff", "#f2f2f2"];
 
@@ -113,6 +125,9 @@ const dropDraft = (id) => { try { localStorage.removeItem(DRAFT(id)); } catch (_
 // Petits éléments de l'atelier
 const Field = ({ label, hint, children, wide }) => (
   <label className={"rl-f" + (wide ? " wide" : "")}><span className="rl-lbl">{label}</span>{children}{hint && <small className="rl-hint">{hint}</small>}</label>
+);
+const WRow = ({ label, hint, children }) => (
+  <div className="rl-f rl-wrow"><span className="rl-lbl">{label}</span>{children}{hint && <small className="rl-hint">{hint}</small>}</div>
 );
 const Toggle = ({ on, onChange, children, testid }) => (
   <button type="button" role="switch" aria-checked={!!on} className={"rl-tg" + (on ? " on" : "")} onClick={() => onChange(!on)} data-testid={testid}><i /><span>{children}</span></button>
@@ -237,11 +252,11 @@ function PlanchesPick({ cid, ch, i, onPages }) {
 const HID_KEY = "nx-ws-hidden";
 const readHidden = () => { try { return JSON.parse(localStorage.getItem(HID_KEY) || "[]"); } catch (_) { return []; } };
 // Les actions d'une carte de monde, posées sur la carte elle-même
-function WsAsk({ label, sub, ok, danger, onOk, onNo, testid }) {
+function WsAsk({ label, sub, ok, danger, onOk, onNo, testid, alt, onAlt }) {
   return (
     <span className="rl-wsask" role="dialog" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}>
       <b>{label}</b>{sub && <small>{sub}</small>}
-      <span><span role="button" tabIndex={0} className={"rl-wsask-ok" + (danger ? " danger" : "")} onClick={onOk} onKeyDown={(e) => e.key === "Enter" && onOk()} data-testid={testid}>{ok}</span><span role="button" tabIndex={0} onClick={onNo} onKeyDown={(e) => e.key === "Enter" && onNo()}>Annuler</span></span>
+      <span>{alt && <span role="button" tabIndex={0} className="rl-wsask-ok danger" onClick={onAlt} onKeyDown={(e) => e.key === "Enter" && onAlt()} data-testid="wsask-alt">{alt}</span>}<span role="button" tabIndex={0} className={"rl-wsask-ok" + (danger ? " danger" : "")} onClick={onOk} onKeyDown={(e) => e.key === "Enter" && onOk()} data-testid={testid}>{ok}</span><span role="button" tabIndex={0} onClick={onNo} onKeyDown={(e) => e.key === "Enter" && onNo()}>Annuler</span></span>
     </span>
   );
 }
@@ -268,11 +283,16 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const [lecteur, setLecteur] = useState(null); // aperçu fidèle : le vrai lecteur, avec le brouillon
   const [wsAsk, setWsAsk] = useState(null); // la carte de monde dont les actions sont ouvertes (appui long)
   const [hidden, setHidden] = useState(readHidden);
+  // mondes supprimés définitivement (pour toute la Station : réglage de l'admin)
+  const { data: siteSet, refetch: refetchSet } = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 30000 });
+  const gone = siteSet?.worlds_deleted || [];
+  const [wsDel, setWsDel] = useState(null);
+  const delWorld = async (k) => { try { const cur = await getSettings(); await updateSettings({ ...cur, worlds_deleted: [...new Set([...(cur.worlds_deleted || []), k])] }); setWsDel(null); setWsAsk(null); refetchSet(); if ((form.world_style || "") === k) set("world_style", ""); toast.success(`« ${WORLD_STYLES[k] || k} » est supprimé définitivement`); } catch (_) { toast.error("La suppression n'a pas marché (réservée à l'admin)"); } };
   const setHid = (l) => { setHidden(l); try { localStorage.setItem(HID_KEY, JSON.stringify(l)); } catch (_) {} };
   const [form, setForm] = useState(empty);
   const [sec, setSec] = useState("id");
   // dock : tout dans un même menu (comme avant). En bas, Contenu · Sortie · Objet · Vitrine · Journal ; on passe de l'un à l'autre et on enregistre une fois.
-  const groupeDe = (k) => (ETAPES.find(([, ks]) => ks.includes(k)) || ETAPES[0]);
+  const groupeDe = (k) => (ETAPES.find(([, ks]) => ks.includes(k === "themes" || k === "wsedit" ? "world" : k)) || ETAPES[0]); // l'atelier des mondes vit dans « Mondes »
   const SECS = dock ? SECTIONS.filter(([k]) => groupeDe(sec)[1].includes(k)) : only && only.length ? SECTIONS.filter(([k]) => only.includes(k)) : SECTIONS;
   const [dirty, setDirty] = useState(false);
   const dirtyR = useRef(false); dirtyR.current = dirty; const saveOkR = useRef(false); // le dernier enregistrement a-t-il réussi ?
@@ -280,8 +300,8 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const [peek, setPeek] = useState(false);
   const [wtFull, setWtFull] = useState(false); // atelier des thèmes en plein écran
   const [draft, setDraft] = useState(null); // brouillon trouvé à l'ouverture
-  const [dark, setDark] = useState(() => ficheSombre());
-  const toggleDark = () => setDark((d) => { setFicheSombre(!d); return !d; });
+  const [mode, setMode] = useState(() => ficheMode()); const dark = mode === "noir";
+  const toggleDark = () => setMode((m) => { const n = nextFicheMode(m); setFicheMode(n); return n; });
   const [showHistory, setShowHistory] = useState(!!histoire);
   const [fullState, setFullState] = useState("ok"); // ok | loading | error — on n'enregistre jamais une version incomplète
   const [saving, setSaving] = useState(false);
@@ -337,6 +357,11 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
   const [plBusy, setPlBusy] = useState(false);
   const [dragU, setDragU] = useState(null); // { k, i, over }
   const [typeAsk, setTypeAsk] = useState(null); // changer de type : { v, sens: "feuilleton" | "serie" }, l'écran qui dit ce qui change
+  const [pvDev, setPvDev] = useState(() => (typeof window !== "undefined" && window.innerWidth <= 760 ? "phone" : "pc"));
+  const [wsNew, setWsNew] = useState(false); const [wsName, setWsName] = useState(""); const [wsSaving, setWsSaving] = useState(false);
+  const [wsTab, setWsTab] = useState(() => conceptOf(LEGACY[form.world_style] || form.world_style) || "classique");
+  const [wsReplay, setWsReplay] = useState(0);
+  useEffect(() => { if (open) setWsTab(conceptOf(LEGACY[form.world_style] || form.world_style) || "classique"); }, [open, initial?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return null;
   const isEdit = Boolean(initial && initial.id);
   const upd = (fn) => { setDirty(true); setForm(fn); };
@@ -635,40 +660,148 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         <Field label="Résumé" hint={`${form.synopsis.length} caractères — 300 à 500, c'est l'idéal pour la notice.`} wide><textarea className="rl-in" rows={5} data-testid="editor-synopsis" value={form.synopsis} onChange={(e) => set("synopsis", e.target.value)} /></Field>
       </>
     ),
+    wsedit: (
+      <>
+        <div className="rl-wsed-top">
+          <button type="button" className="rl-btn" onClick={() => { setWsNew(false); setWsName(""); setSec("world"); }} data-testid="ws-back"><IoArrowBack size={15} /> Tous les mondes</button>
+          <span className="rl-wsed-name"><small>Éditeur de monde</small><b>{wsMine ? wsMine.name : WORLD_STYLES[ws]}</b></span>
+        </div>
+        {(() => {
+          const look = form.world_look || {};
+          const saveAs = async () => { const name = wsName.trim(); if (!name || wsSaving) return; setWsSaving(true);
+            try { const key = newWorldKey(); await saveWorldTheme({ ...WT_BLANK, key, name, base: ws, look: { ...((wsMine && wsMine.look) || {}), ...look } }); set("world_style", key); set("world_look", {}); setWsNew(false); setWsName(""); toast.success(`« ${name} » est dans tes mondes`); }
+            catch (_) { toast.error("Le monde n'a pas pu être enregistré"); } finally { setWsSaving(false); } };
+          const update = async () => { if (!wsMine || wsSaving) return; setWsSaving(true);
+            try { await saveWorldTheme({ ...wsMine, look: { ...(wsMine.look || {}), ...look } }); set("world_look", {}); toast.success(`« ${wsMine.name} » est à jour`); }
+            catch (_) { toast.error("Le monde n'a pas pu être enregistré"); } finally { setWsSaving(false); } };
+          return (
+            !wsNew && !wsName ? <div className="rl-wsave mini" data-testid="ws-save">
+              <span className="rl-wsave-t"><small>Ces réglages s'appliquent à cette œuvre.</small></span>
+              <span className="rl-wsave-f">
+                <button type="button" className="rl-btn" onClick={() => setWsName(" ")} data-testid="ws-save-open">Enregistrer comme nouveau monde…</button>
+                {wsMine && <button type="button" className="rl-btn" onClick={update} disabled={wsSaving} data-testid="ws-save-update">Mettre à jour « {wsMine.name} »</button>}
+              </span>
+            </div> :
+            <div className={"rl-wsave" + (wsNew ? " new" : "")} data-testid="ws-save">
+              <div className="rl-wsave-t"><b>{wsNew ? "Nouveau monde" : "Garder ces réglages"}</b><small>{wsNew ? `Il part de ${wsMine ? wsMine.name : WORLD_STYLES[ws]}. Règle tout en dessous, puis donne-lui un nom : il rejoint « Mes mondes » et sert pour tes autres œuvres.` : "Ce que tu règles s'applique à cette œuvre. Pour le réutiliser ailleurs, enregistre-le comme un monde."}</small></div>
+              <div className="rl-wsave-f">
+                <input className="rl-in" value={wsName.trimStart()} onChange={(e) => setWsName(e.target.value || " ")} onKeyDown={(e) => { if (e.key === "Enter") saveAs(); }} placeholder="Nom du monde" maxLength={40} aria-label="Nom du nouveau monde" autoFocus data-testid="ws-name" />
+                <button type="button" className="rl-btn primary" onClick={saveAs} disabled={!wsName.trim() || wsSaving} data-testid="ws-save-new">Enregistrer comme monde</button>
+                <button type="button" className="rl-btn ghost" onClick={() => { setWsNew(false); setWsName(""); }} data-testid="ws-save-cancel">Annuler</button>
+                {wsMine && !wsNew && <button type="button" className="rl-btn" onClick={update} disabled={wsSaving} data-testid="ws-save-update">Mettre à jour « {wsMine.name} »</button>}
+              </div>
+            </div>);
+        })()}
+        <div className="rl-wsed">
+        <div className={"rl-wsreal dev-" + pvDev} data-testid="ws-real">
+          <WorldPreview key={ws + ":" + wsReplay + pvDev} t={{ ...WT_BLANK, base: ws, look: wsMine ? wsMine.look : undefined }} form={form} cover={cover} bg={bgPrev} replay={wsReplay} device={pvDev} />
+          <div className="rl-wsreal-bar">
+            <span><b>{wsMine ? wsMine.name : WORLD_STYLES[ws]}</b>{!wsCur && <em>automatique</em>}</span>
+            <span className="rl-pvdev" role="radiogroup" aria-label="Aperçu sur">{[["phone", "Téléphone"], ["pc", "Ordinateur"]].map(([k, l]) => <button type="button" role="radio" key={k} aria-checked={pvDev === k} className={pvDev === k ? "on" : ""} onClick={() => setPvDev(k)} data-testid={"ws-dev-" + k}>{l}</button>)}</span><button type="button" onClick={() => setWsReplay((n) => n + 1)} data-testid="ws-replay">Rejouer l'entrée</button>
+            {onPeek && isEdit && <button type="button" onClick={() => setPeek(true)} data-testid="ws-peek">Voir en grand</button>}
+          </div>
+        </div>
+        {(() => { const wl = form.world_look || {}; const setWl = (k, v) => set("world_look", { ...wl, [k]: v }); const setMany = (o) => set("world_look", { ...wl, ...o });
+          const COLS = [["hl", "Accent", "Boutons, choix, traits"], ["bg", "Fond", "Derrière l'image et les voiles"], ["title", "Titres", "Le nom de l'œuvre, les grands titres"], ["ink", "Texte", "Les rubriques et les résumés"], ["sel", "Texte du choix", "La rubrique sélectionnée"]];
+          const PALS = [["Nuit", { hl: "#d4a64a", bg: "#0b0d14", title: "#f3e6c8", ink: "#d9d2c3", sel: "#ffffff" }], ["Papier", { hl: "#c0392b", bg: "#f1ebe0", title: "#1d1a16", ink: "#3a332a", sel: "#ffffff" }], ["Sang", { hl: "#b3241c", bg: "#0d0605", title: "#efdcae", ink: "#d8c7a8", sel: "#fff6e2" }], ["Néon", { hl: "#e6ff2b", bg: "#120f24", title: "#ffffff", ink: "#c9c2ff", sel: "#14132b" }], ["Glace", { hl: "#8fd0ff", bg: "#06121a", title: "#eaf6ff", ink: "#bcd3df", sel: "#06121a" }], ["Forêt", { hl: "#7fbf6a", bg: "#0c140e", title: "#eef5e6", ink: "#c6d3bf", sel: "#0c140e" }]];
+          const FX = [["", "D'origine", IoRefreshOutline], ["none", "Aucun", IoBanOutline], ["petals", "Pétales", IoFlowerOutline], ["rain", "Pluie", IoRainyOutline], ["snow", "Neige", IoSnowOutline], ["embers", "Braises", IoFlameOutline], ["stars", "Étoiles", IoStarOutline], ["fireflies", "Lucioles", IoSparklesOutline], ["particles", "Poussières", IoCloudOutline]];
+          const hex6 = (v) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v : "");
+          const any = Object.values(wl).some((v) => v !== "" && v != null);
+          return (
+          <div className="rl-wlook" data-testid="ws-look">
+            <div className="rl-wl-head">
+              <span className="rl-wl-mini" aria-hidden="true"><WorldPreview thumb key={"mini" + ws} t={{ ...WT_BLANK, base: ws }} form={form} cover={cover} bg={bgPrev} /></span>
+              <div><h4>{wsNew ? "Réglages du nouveau monde" : "Réglages de ce monde"}</h4><p>{wsNew ? "Ils partent avec le monde quand tu l'enregistres." : "Pour cette œuvre. La miniature suit chaque réglage."}</p>
+                {any && <button type="button" className="rl-wl-reset" onClick={() => set("world_look", {})} data-testid="ws-reset">Tout remettre d'origine</button>}</div>
+            </div>
+            <section className="rl-wl-sec"><h5>Couleurs</h5>
+              <div className="rl-wl-pals">{PALS.map(([n, o]) => <button type="button" key={n} className="rl-wl-pal" onClick={() => setMany(o)} data-testid={"ws-pal-" + n}><i style={{ background: o.bg }}><b style={{ background: o.hl }} /><em style={{ background: o.title }} /></i>{n}</button>)}</div>
+              {COLS.map(([k, l, h]) => (
+                <div className="rl-wl-col" key={k}>
+                  <label className="rl-wl-sw" style={{ "--c": hex6(wl[k]) || "transparent" }}><input type="color" value={hex6(wl[k]) || "#888888"} onChange={(e) => setWl(k, e.target.value)} aria-label={"Couleur : " + l} data-testid={"ws-c-" + k} />{!wl[k] && <span>?</span>}</label>
+                  <span className="rl-wl-ct"><b>{l}</b><small>{wl[k] ? wl[k].toUpperCase() : "D'origine"} · {h}</small></span>
+                  {wl[k] && <button type="button" className="rl-wl-x" onClick={() => setWl(k, "")} aria-label={"Remettre " + l + " d'origine"}>D'origine</button>}
+                </div>))}
+            </section>
+            <section className="rl-wl-sec"><h5>Image de fond</h5>
+              <div className="rl-wl-seg" role="radiogroup" aria-label="Couleurs de l'image">{[["", "D'origine"], ["couleur", "En couleur"], ["nb", "Noir et blanc"]].map(([v, l]) => <button type="button" role="radio" aria-checked={(wl.img || "") === v} key={v} className={(wl.img || "") === v ? "on" : ""} onClick={() => setWl("img", v)} data-testid={"ws-img-" + (v || "auto")}>{l}</button>)}</div>
+              <div className="rl-wl-rng"><span><b>Voile</b><small>{wl.veil == null || wl.veil === "" ? "D'origine" : wl.veil + " %"}</small></span><input type="range" min="0" max="90" step="5" value={wl.veil == null || wl.veil === "" ? 0 : wl.veil} onChange={(e) => setWl("veil", +e.target.value)} aria-label="Voile sur l'image" data-testid="ws-veil" />{wl.veil != null && wl.veil !== "" && <button type="button" className="rl-wl-x" onClick={() => setWl("veil", "")}>D'origine</button>}</div>
+              <div className="rl-wl-rng"><span><b>Flou</b><small>{wl.blur ? wl.blur + " px" : "Aucun"}</small></span><input type="range" min="0" max="20" step="1" value={wl.blur || 0} onChange={(e) => setWl("blur", +e.target.value)} aria-label="Flou de l'image" data-testid="ws-blur" /></div>
+            </section>
+            <section className="rl-wl-sec"><h5>Polices</h5>
+              {[["font_t", "Titres", "ts", "Taille du titre"], ["font_b", "Menu et texte", "ms", "Taille du menu"]].map(([k, l, sk, sl]) => (
+                <div className="rl-wl-font" key={k}><span className="rl-wl-ct"><b>{l}</b><small>{wl[k] || "D'origine"}</small></span>
+                  <div className="rl-wl-ftiles" role="radiogroup" aria-label={l}>
+                    <button type="button" role="radio" aria-checked={!wl[k]} className={!wl[k] ? "on" : ""} onClick={() => setWl(k, "")} data-testid={"ws-" + k + "-auto"}><b>Aa</b><small>D'origine</small></button>
+                    {WT_FONTS.map(([f, d]) => <button type="button" role="radio" key={f} aria-checked={wl[k] === f} className={wl[k] === f ? "on" : ""} onClick={() => setWl(k, f)} style={{ fontFamily: `"${f}"` }} title={d} data-testid={"ws-" + k + "-" + f}><b>{k === "font_t" ? (form.title || "Titre de l'œuvre") : "Commencer"}</b><small style={{ fontFamily: "inherit" }}>{f}</small></button>)}
+                  </div>
+                  <div className="rl-wl-rng"><span><b>{sl}</b><small>{wl[sk] ? wl[sk] + " %" : "D'origine"}</small></span><input type="range" min="50" max="160" step="5" value={wl[sk] || 100} onChange={(e) => setWl(sk, +e.target.value === 100 ? "" : +e.target.value)} aria-label={sl} data-testid={"ws-" + sk} /></div>
+                </div>))}
+            </section>
+            <section className="rl-wl-sec"><h5>Effet</h5>
+              <div className="rl-wl-fx">{FX.map(([v, l, Ic]) => <button type="button" key={v || "auto"} className={(wl.fx || "") === v ? "on" : ""} onClick={() => setWl("fx", v)} aria-pressed={(wl.fx || "") === v} data-testid={"ws-fx-" + (v || "auto")}><Ic size={22} /><span>{l}</span></button>)}</div>
+              {wl.fx !== "none" && <div className="rl-wl-seg" role="radiogroup" aria-label="Quantité">{[["peu", "Peu"], ["", "Normal"], ["beaucoup", "Beaucoup"]].map(([v, l]) => <button type="button" role="radio" aria-checked={(wl.fx_q || "") === v} key={v} className={(wl.fx_q || "") === v ? "on" : ""} onClick={() => setWl("fx_q", v)} data-testid={"ws-fxq-" + (v || "n")}>{l}</button>)}</div>}
+            </section>
+            <section className="rl-wl-sec"><h5>Ouverture</h5>
+              <button type="button" role="switch" aria-checked={wl.intro !== "off"} className={"rl-wl-sw2" + (wl.intro !== "off" ? " on" : "")} onClick={() => setWl("intro", wl.intro === "off" ? "" : "off")} data-testid="ws-intro"><i /><span>{wl.intro === "off" ? "Sans cinématique : on entre directement" : "La cinématique joue à l'entrée du monde"}</span></button>
+            </section>
+          </div>); })()}
+        </div>
+      </>
+    ),
     world: (
       <>
-        <p className="rl-sub"><b>Ambiance</b><span>Le menu de jeu de l'œuvre en expérience Nexus.</span></p>
-        <div className="rl-ws">
-          <button type="button" className={"rl-wsc" + (!wsCur ? " on" : "")} onClick={() => set("world_style", "")} data-testid="wst-style-auto">
-            <span className={"rl-mini m-" + wsAuto} style={{ "--a": acc, backgroundImage: bgPrev ? `url(${bgPrev})` : undefined }}><b>{form.title || "Titre"}</b><i /><i /><i /></span>
-            <strong>Automatique</strong><small>{WORLD_STYLES[wsAuto]}, d'après le type</small>
+        <p className="rl-sub rl-sub-col"><b>Le monde de l'œuvre</b><span>Choisis ton monde, c'est appliqué tout de suite. Le crayon ouvre l'éditeur de monde (couleurs, polices, tailles, effets). Appui long : le retirer de la liste, ou le supprimer définitivement.</span></p>
+        <div className="rl-concepts" role="tablist" aria-label="Façon de naviguer">
+          {CONCEPTS.map(([ck, cl, cd]) => (
+            <button type="button" role="tab" key={ck} aria-selected={wsTab === ck} className={"rl-concept c-" + ck + (wsTab === ck ? " on" : "")} onClick={() => setWsTab(ck)} data-testid={`ws-concept-${ck}`}>
+              <span className="rl-cpt-sch" aria-hidden="true"><i /><i /><i /><i /></span>
+              <b>{cl}</b><small>{cd}</small>
+            </button>
+          ))}
+          <button type="button" role="tab" aria-selected={wsTab === "autres"} className={"rl-concept c-autres" + (wsTab === "autres" ? " on" : "")} onClick={() => setWsTab("autres")} data-testid="ws-concept-autres">
+            <span className="rl-cpt-sch" aria-hidden="true"><i /><i /><i /><i /></span>
+            <b>Autres</b><small>L'automatique et les mondes d'avant</small>
           </button>
-          {Object.entries(WORLD_STYLES).filter(([k]) => !(WORLD_MASKED.includes(k) || hidden.includes(k)) || wsCur === k).map(([k, label]) => (
+        </div>
+        <div className="rl-ws rl-ws-real">
+          {wsTab === "autres" && (
+            <button type="button" className={"rl-wsc" + (!wsCur ? " on" : "")} onClick={() => set("world_style", "")} data-testid="wst-style-auto">
+              <span className="rl-wsthumb"><WorldPreview thumb t={{ ...WT_BLANK, base: wsAuto }} form={form} cover={cover} bg={bgPrev} /></span>
+              <strong>Automatique</strong><small>{WORLD_STYLES[wsAuto]}, d'après le type</small>
+            </button>
+          )}
+          {Object.entries(WORLD_STYLES).filter(([k]) => k !== "sillon" || form.launch_type === "album" || form.category === "musique" || wsCur === k).filter(([k]) => !gone.includes(k)).filter(([k]) => !(WORLD_MASKED.includes(k) || hidden.includes(k)) || wsCur === k)
+            .filter(([k]) => (wsTab === "autres" ? !conceptOf(k) : (CONCEPTS.find((c) => c[0] === wsTab) || [, , , []])[3].includes(k))).map(([k, label]) => (
             <button type="button" key={k} className={"rl-wsc" + (wsCur === k ? " on" : "")} onClick={() => set("world_style", k)} {...longPress(() => setWsAsk(k))} data-testid={`wst-style-${k}`}>
-              {wsAsk === k && <WsAsk label={`Retirer « ${label} » de la liste ?`} sub="Il reste disponible dans « Ambiances masquées »." ok="Retirer" onOk={() => { setHid([...hidden, k]); setWsAsk(null); toast.success(`« ${label} » retiré de la liste`); }} onNo={() => setWsAsk(null)} />}
-              <span className={"rl-mini m-" + k} style={{ "--a": acc, backgroundImage: bgPrev ? `url(${bgPrev})` : undefined }}><b>{form.title || "Titre"}</b><i /><i /><i /></span>
-              <strong>{label}</strong><small>{STYLE_HINT[k]}</small>
+              {wsDel === k && <WsAsk label={`Supprimer « ${label} » définitivement ?`} sub="Il disparaît de l'éditeur pour toute la Station, sans retour. Les œuvres qui l'utilisaient repassent en automatique." ok="Supprimer" danger testid={`ws-del-${k}`} onOk={() => delWorld(k)} onNo={() => setWsDel(null)} />}
+              {wsAsk === k && <WsAsk alt="Supprimer définitivement" onAlt={() => { setWsAsk(null); setWsDel(k); }} label={`Retirer « ${label} » de la liste ?`} sub="Il reste disponible dans « Mondes masqués »." ok="Retirer" onOk={() => { setHid([...hidden, k]); setWsAsk(null); toast.success(`« ${label} » retiré de la liste`); }} onNo={() => setWsAsk(null)} />}
+              <span className="rl-wsthumb"><WorldPreview thumb t={{ ...WT_BLANK, base: k }} form={form} cover={cover} bg={bgPrev} /></span>
+              <strong>{label}{wsCur === k && <em className="rl-wsc-on">choisi</em>}</strong><small>{STYLE_HINT[k]}</small>
+              <span role="button" tabIndex={0} className="rl-wsc-pen" aria-label={"Modifier " + label} title="Modifier ce monde" onClick={(e) => { e.stopPropagation(); set("world_style", k); setWsNew(false); setSec("wsedit"); }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); set("world_style", k); setSec("wsedit"); } }} data-testid={"ws-edit-" + k}><IoPencil size={15} /></span>
             </button>
           ))}
         </div>
-        <p className="rl-sub"><b>Mes thèmes</b><span>Créés dans la section Thèmes (juste en dessous).</span></p>
+        <p className="rl-sub"><b>Mes mondes</b><span>Ceux que tu as créés avec l'éditeur de monde. Le crayon les modifie.</span></p>
         <div className="rl-ws" data-testid="editor-my-themes">
           {myThemes.map((d) => (
             <button type="button" key={d.key} className={"rl-wsc" + (form.world_style === d.key ? " on" : "")} onClick={() => set("world_style", d.key)} {...longPress(() => setWsAsk(d.key))} data-testid={`wst-style-${d.key}`}>
               {wsAsk === d.key && <WsAsk label={`Supprimer le monde « ${d.name} » ?`} sub="Les œuvres qui l'utilisent repassent en automatique." ok="Supprimer" danger testid={`wst-del-${d.key}`} onOk={async () => { setWsAsk(null); try { await deleteWorldTheme(d.key); if (form.world_style === d.key) set("world_style", ""); toast.success("Monde supprimé"); } catch (_) { toast.error("Suppression impossible (reconnecte-toi en admin)"); } }} onNo={() => setWsAsk(null)} />}
-              <span className={"rl-mini m-" + (d.base || "cinema")} style={{ "--a": d.hl || acc, backgroundImage: bgPrev ? `url(${bgPrev})` : undefined, fontFamily: d.font_title ? `"${d.font_title}"` : undefined }}><b>{form.title || "Titre"}</b><i /><i /><i /></span>
+              <span className="rl-wsthumb"><WorldPreview thumb t={{ ...WT_BLANK, base: WORLD_STYLES[d.base] ? d.base : wsAuto, look: d.look }} form={form} cover={cover} bg={bgPrev} /></span>
               <strong>{d.name}</strong><small>D'après {WORLD_STYLES[d.base] || d.base}</small>
+              <span role="button" tabIndex={0} className="rl-wsc-pen" aria-label={"Modifier " + d.name} title="Modifier ce monde" onClick={(e) => { e.stopPropagation(); set("world_style", d.key); setWsNew(false); setSec("wsedit"); }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); set("world_style", d.key); setWsNew(false); setSec("wsedit"); } }} data-testid={"ws-edit-" + d.key}><IoPencil size={15} /></span>
             </button>
           ))}
-          {<button type="button" className="rl-wsc rl-wsc-new" onClick={() => setSec("themes")} data-testid="editor-open-studio"><span className="rl-mini rl-mini-new">+</span><strong>Atelier des thèmes</strong><small>Créer ou modifier un thème, en direct sur le monde</small></button>}
+          {<button type="button" className="rl-wsc rl-wsc-new" onClick={() => { setWsNew(true); setWsName(""); setSec("wsedit"); }} data-testid="editor-open-studio"><span className="rl-mini rl-mini-new">+</span><strong>Créer un monde</strong><small>Pars du monde choisi, règle tout, donne-lui un nom</small></button>}
         </div>
-        {[...WORLD_MASKED, ...hidden].some((k) => k !== wsCur) && (
+        {[...WORLD_MASKED, ...hidden].some((k) => k !== wsCur && !gone.includes(k)) && (
           <details className="rl-masked">
-            <summary>Ambiances masquées ({[...new Set([...WORLD_MASKED, ...hidden])].filter((k) => k !== wsCur).length})</summary>
+            <summary>Mondes masqués ({[...new Set([...WORLD_MASKED, ...hidden])].filter((k) => k !== wsCur && !gone.includes(k)).length})</summary>
             <div className="rl-ws">
-              {[...new Set([...WORLD_MASKED, ...hidden])].filter((k) => k !== wsCur && WORLD_STYLES[k]).map((k) => (
-                <button type="button" key={k} className="rl-wsc" onClick={() => set("world_style", k)} {...(hidden.includes(k) ? longPress(() => setWsAsk(k)) : {})} data-testid={`wst-style-${k}`}>
-                  {wsAsk === k && hidden.includes(k) && <WsAsk label={`Remettre « ${WORLD_STYLES[k]} » dans la liste ?`} ok="Remettre" onOk={() => { setHid(hidden.filter((x) => x !== k)); setWsAsk(null); }} onNo={() => setWsAsk(null)} />}
+              {[...new Set([...WORLD_MASKED, ...hidden])].filter((k) => k !== wsCur && WORLD_STYLES[k] && !gone.includes(k)).map((k) => (
+                <button type="button" key={k} className="rl-wsc" onClick={() => set("world_style", k)} {...longPress(() => setWsAsk(k))} data-testid={`wst-style-${k}`}>
+                  {wsDel === k && <WsAsk label={`Supprimer « ${WORLD_STYLES[k]} » définitivement ?`} sub="Il disparaît de l'éditeur pour toute la Station, sans retour." ok="Supprimer" danger testid={`ws-del-${k}`} onOk={() => delWorld(k)} onNo={() => setWsDel(null)} />}
+                  {wsAsk === k && (hidden.includes(k) ? <WsAsk label={`Remettre « ${WORLD_STYLES[k]} » dans la liste ?`} ok="Remettre" alt="Supprimer définitivement" onAlt={() => { setWsAsk(null); setWsDel(k); }} onOk={() => { setHid(hidden.filter((x) => x !== k)); setWsAsk(null); }} onNo={() => setWsAsk(null)} /> : <WsAsk label={`« ${WORLD_STYLES[k]} »`} sub="Un ancien monde, gardé à part." ok="Supprimer définitivement" danger onOk={() => { setWsAsk(null); setWsDel(k); }} onNo={() => setWsAsk(null)} />)}
                   <span className={"rl-mini m-" + k} style={{ "--a": acc, backgroundImage: bgPrev ? `url(${bgPrev})` : undefined }}><b>{form.title || "Titre"}</b><i /><i /><i /></span>
                   <strong>{WORLD_STYLES[k]}</strong><small>{STYLE_HINT[k]}</small>
                 </button>
@@ -886,7 +1019,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
 
   return (
     <>
-      <div className={"rl" + (dark ? " rl-dark" : "") + (sortant ? " rl-sort" : "") + (only || dock ? " rl-only" + (dock ? " rl-dock-on" + (SECS.length < 2 ? " rl-solo" : "") : only.length < 2 ? " rl-solo" : "") : "") + (peek ? " rl-peeking" : "") + (sec === "themes" ? (wtFull ? " rl-full" : " rl-wide") : "")} style={{ "--rl-acc": acc }} data-testid={peek ? "editor-dialog-peek" : "editor-dialog"} role="dialog" aria-label={isEdit ? "Modifier la création" : "Nouvelle création"}>
+      <div className={"rl" + (dark ? " rl-dark" : " rl-" + mode) + (sortant ? " rl-sort" : "") + (only || dock ? " rl-only" + (dock ? " rl-dock-on" + (SECS.length < 2 ? " rl-solo" : "") : only.length < 2 ? " rl-solo" : "") : "") + (peek ? " rl-peeking" : "") + (sec === "themes" ? (wtFull ? " rl-full" : " rl-wide") : "")} style={{ "--rl-acc": acc }} data-testid={peek ? "editor-dialog-peek" : "editor-dialog"} role="dialog" aria-label={isEdit ? "Modifier la création" : "Nouvelle création"}>
         <header className="rl-top">
           <button type="button" className="rl-ico" onClick={tryClose} aria-label="Fermer" data-testid="editor-close"><IoClose size={20} /></button>
           <div className="rl-brand"><small>{only || dock ? (form.title || "").toUpperCase() : "STATION NEXUS · ATELIER DE L'ŒUVRE"}</small><b>{dock ? (showHistory ? "L'historique" : DOCK.find(([g]) => g === groupeDe(sec)[0])?.[2]) : only ? titre || SECS[0]?.[1] : form.title || (isEdit ? "Sans titre" : "Nouvelle création")}</b></div>
@@ -898,12 +1031,12 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
             <button type="button" className="rl-ico" onClick={() => setMenu((m) => !m)} aria-label="Plus" data-testid="editor-menu">⋯</button>
             {menu && <div className="rl-menu" onClick={() => setMenu(false)}>
               <button type="button" onClick={() => setAutoP(!auto)}>{auto ? "✓ " : ""}Enregistrer tout seul</button>
-              <button type="button" onClick={toggleDark}>{dark ? "Mode clair" : "Mode sombre"}</button>
+              <div className="rl-modes" role="radiogroup" aria-label="Ambiance">{[["blanc", "Blanc", IoSunnyOutline], ["beige", "Beige", IoPartlySunnyOutline], ["noir", "Noir", IoMoonOutline]].map(([k, l, Ic]) => <button type="button" role="radio" aria-checked={mode === k} key={k} className={mode === k ? "on" : ""} onClick={() => { setMode(k); setFicheMode(k); }} data-testid={"editor-mode-" + k}><Ic size={16} /> {l}</button>)}</div>
               {isEdit && <button type="button" onClick={() => setShowHistory((v) => !v)}>{showHistory ? "Fermer l'historique" : "Historique : revenir en arrière"}</button>}
               {aller?.length > 0 && <><p className="rl-menu-h">REI · ALLER À</p>{aller.filter(([t]) => t !== titre).map(([t, fn]) => <button type="button" key={t} onClick={() => (dirty ? toast("Enregistre d'abord tes changements (ou ferme sans garder)") : fn())}>{t}</button>)}</>}
             </div>}
           </div> : <div className="rl-top-acts">
-            <button type="button" className="rl-ico" onClick={toggleDark} title={dark ? "Mode clair" : "Mode sombre"} aria-label={dark ? "Mode clair" : "Mode sombre"} data-testid="editor-dark">{dark ? <IoSunnyOutline size={17} /> : <IoMoonOutline size={17} />}</button>
+            <button type="button" className="rl-ico" onClick={toggleDark} title={"Ambiance : " + ({ blanc: "blanc", beige: "beige", noir: "noir" }[mode]) + " (touche pour changer)"} aria-label={"Ambiance " + mode + ", passer à la suivante"} data-testid="editor-mode">{mode === "blanc" ? <IoSunnyOutline size={17} /> : mode === "beige" ? <IoPartlySunnyOutline size={17} /> : <IoMoonOutline size={17} />}</button>
             {isEdit && <button type="button" className={"rl-btn ghost" + (showHistory ? " set" : "")} onClick={() => setShowHistory((v) => !v)} data-testid="editor-history"><IoTimeOutline /> <span>Historique</span></button>}
             {onPeek && <button type="button" className="rl-btn ghost" onClick={() => setPeek(true)} data-testid="editor-peek"><IoEyeOutline /> <span>Voir dans le monde</span></button>}
             <button type="button" className="rl-btn go" onClick={save} disabled={saving} data-testid="editor-save" title={!isEdit && !form.coming_soon ? "Elle sera visible sur ta Station dès maintenant" : undefined}>{saving ? "Enregistrement…" : <><IoCheckmark /> {!isEdit && !form.coming_soon ? "Publier" : "Enregistrer"}</>}</button>
@@ -919,12 +1052,12 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
         )}
         <nav className="rl-nav" aria-label="Sections">
           {only || dock ? SECS.map(([k, l]) => (
-            <button type="button" key={k} className={sec === k ? "on" : ""} onClick={() => setSec(k)} data-testid={`editor-sec-${k}`}><span>{l}</span>{count[k] != null && <em>{count[k]}</em>}</button>
+            <button type="button" key={k} className={sec === k || (k === "world" && (sec === "wsedit" || sec === "themes")) ? "on" : ""} onClick={() => setSec(k)} data-testid={`editor-sec-${k}`}><span>{l}</span>{count[k] != null && <em>{count[k]}</em>}</button>
           )) : ETAPES.map(([g, ks], gi) => (
             <div className={"rl-etape" + (ks.includes(sec) ? " ici" : "")} key={g}>
               <p className="rl-grp"><i>{String(gi + 1).padStart(2, "0")}</i>{g}</p>
               {ks.map((k) => (
-                <button type="button" key={k} className={sec === k ? "on" : ""} onClick={() => setSec(k)} data-testid={`editor-sec-${k}`}>
+                <button type="button" key={k} className={sec === k || (k === "world" && (sec === "wsedit" || sec === "themes")) ? "on" : ""} onClick={() => setSec(k)} data-testid={`editor-sec-${k}`}>
                   <span>{SECTIONS.find(([x]) => x === k)[1]}</span>{count[k] != null && <em>{count[k]}</em>}
                 </button>
               ))}
@@ -952,9 +1085,7 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           <button type="button" key={g} className={on ? "on" : ""} aria-current={on ? "page" : undefined} onClick={() => { setShowHistory(false); setSec((ETAPES.find(([x]) => x === g) || ETAPES[0])[1][0]); }} data-testid={`dock-${l.toLowerCase()}`}><I size={20} /><span>{l}</span></button>); })}</nav>}
         <aside className="rl-side" aria-label="Aperçu">
           <p className="rl-lbl">APERÇU · {(wsMine ? wsMine.name : WORLD_STYLES[ws] || "").toUpperCase()}</p>
-          <div className={"rl-mini big m-" + ws} style={{ "--a": acc, backgroundImage: bgPrev ? `url(${bgPrev})` : undefined }}>
-            <b>{form.title || "Titre"}</b>{form.tagline && <small>{form.tagline}</small>}<i /><i /><i />
-          </div>
+          <div className="rl-sideprev" data-testid="editor-side-preview"><WorldPreview thumb key={"side" + ws + (wsMine ? wsMine.key : "")} t={wsMine ? { ...WT_BLANK, ...wsMine } : { ...WT_BLANK, base: ws }} form={form} cover={cover} bg={bgPrev} /></div>
           <div className="rl-card">
             {cover ? <img src={cover} alt="" /> : <span className="rl-card-ph">{form.kanji || "?"}</span>}
             <div><small>{catLabel}</small><b>{form.title || "Sans titre"}</b>{units && <span>{units.length} {form.launch_type === "chapters" ? "chapitre(s)" : "épisode(s)"}</span>}</div>

@@ -1,3 +1,4 @@
+import { EVENTS_CAPITAINE } from "@/data/equipe/events_capitaine";
 // Les events croisés : une autre de l'Équipe entre dans la bulle, quelques répliques, puis la conversation reprend (« @start »).
 // host = la personne de la bulle ; where = station (Inès), atelier (Rei), securite (page Sécurité), parametres, tour.
 // visiteur / createur : seulement pour l'un ou l'autre. if(ctx) : seulement si la situation s'y prête.
@@ -162,4 +163,4 @@ const EVENTS1 = [
     d: { who: "ines", expr: "sourire", say: "*Inès vous regarde. Pour une fois, elle ne trouve rien de rude à dire.*\n« Il a raison. Venez, je vous présente l'artiste. »", next: "@start" },
   } },
 ];
-export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3, ...avecLiens(EVENTS_RATURE), ...EVENTS_PIQUES, ...EVENTS_CALENDRIER];
+export const EVENTS = [...EVENTS1, ...EVENTS2, ...EVENTS3, ...avecLiens(EVENTS_RATURE), ...EVENTS_PIQUES, ...EVENTS_CALENDRIER, ...EVENTS_CAPITAINE];

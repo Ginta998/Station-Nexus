@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { audioUrl, ambienceUrl, readingAudioUrl, getSettings, upsertProfile, listAmbiences } from "@/lib/api";
 import { zoomOf, resetUiRatio } from "@/lib/uiScale";
-import { configureSound, playUiSound, primeAudioCtx, isValidPack } from "@/lib/sound";
+import { configureSound, playUiSound, primeAudioCtx, isValidPack, setBranchements, prechargerSons, prechargerSon } from "@/lib/sound";
 
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
@@ -280,6 +280,8 @@ export function AppProvider({ children }) {
     const needTheme = storedTheme === null;
     const needMode = storedMode === null;
     getSettings().then((s) => {
+      setBranchements(s?.branchements); // le son de chaque moment, choisi par l'admin
+      prechargerSons(); prechargerSon(s?.demarrage?.shop_son || "s079"); Object.values(s?.demarrage || {}).forEach((v) => { if (/^([sc]\d{2,3}|o:[\w/-]+)$/.test(String(v))) prechargerSon(v); }); // chargés d'avance : aucun son en retard (et celui du Shop)
       // taille aA par défaut choisie par l'admin (gardée pour le prochain démarrage, sans flash)
       [[false, s?.default_scale_desktop], [true, s?.default_scale_mobile]].forEach(([ph, v]) => {
         if (!v) return; localStorage.setItem("sx_scale_default_" + (ph ? "m" : "d"), v);

@@ -172,6 +172,7 @@ class Episode(BaseModel):
     early_days: int = 0             # avant-première : visible X jours plus tôt pour les soutiens
     early_tier: Optional[str] = ""  # palier minimum pour l'avant-première ("" = tout abonné actif)
     early: bool = False             # calculé : visible en avant-première pour ce visiteur
+    masque: bool = False            # masqué : le public ne le voit plus, rien n'est supprimé (image, musique, commentaires gardés)
 
 
 class Track(BaseModel):
@@ -203,6 +204,7 @@ class Chapter(BaseModel):
     early_days: int = 0             # avant-première : visible X jours plus tôt pour les soutiens
     early_tier: Optional[str] = ""  # palier minimum pour l'avant-première ("" = tout abonné actif)
     early: bool = False             # calculé : visible en avant-première pour ce visiteur
+    masque: bool = False            # masqué : le public ne le voit plus, rien n'est supprimé (image, musique, commentaires gardés)
     locked: bool = False        # computed: chapter requires purchase/subscription (content stripped)
     planches: List[str] = []    # les pages d'un manga, d'une BD ou d'un webtoon (planches.py) ; seul l'envoi les change
     pages: int = 0              # leur nombre, visible même quand le chapitre est verrouillé
@@ -253,6 +255,7 @@ class Creation(BaseModel):
     object_format: Optional[str] = ""  # objet sur les étagères : livre, vhs, vinyle ("" = selon l'œuvre)
     univers: Optional[str] = ""        # univers (monde) qui regroupe plusieurs œuvres ; page /univers/<nom>
     jaquette: Dict[str, Any] = Field(default_factory=dict)  # jaquette propre à l\'œuvre (tranche, bande du haut, titre sur l\'image)
+    world_look: Dict[str, Any] = Field(default_factory=dict)  # réglages du monde de l'œuvre : accent, effet, quantité, ouverture
     credits: List[Dict[str, Any]] = Field(default_factory=list)  # qui a travaillé sur l'œuvre : [{ name, role, link }]
     reader_look: Optional[str] = ""    # thème de page du lecteur (ambiances d'Alexandrie : gothique, washi…) ("" = selon le thème du monde)
     units_cols: Optional[int] = 0      # vignettes de chapitres par ligne sur ordinateur (0 = automatique, 1 à 5)
@@ -337,6 +340,7 @@ class CreationInput(BaseModel):
     object_format: Optional[str] = ""  # objet sur les étagères : livre, vhs, vinyle ("" = selon l'œuvre)
     univers: Optional[str] = ""        # univers (monde) qui regroupe plusieurs œuvres ; page /univers/<nom>
     jaquette: Dict[str, Any] = Field(default_factory=dict)  # jaquette propre à l\'œuvre (tranche, bande du haut, titre sur l\'image)
+    world_look: Dict[str, Any] = Field(default_factory=dict)  # réglages du monde de l'œuvre : accent, effet, quantité, ouverture
     credits: List[Dict[str, Any]] = Field(default_factory=list)  # qui a travaillé sur l'œuvre : [{ name, role, link }]
     reader_look: Optional[str] = ""    # thème de page du lecteur (ambiances d'Alexandrie : gothique, washi…) ("" = selon le thème du monde)
     units_cols: Optional[int] = 0      # vignettes de chapitres par ligne sur ordinateur (0 = automatique, 1 à 5)
@@ -547,6 +551,8 @@ DEFAULT_SITE_DESCRIPTION = "Station Nexus — la station cosmique de Brichel Lou
 class SiteSettings(BaseModel):
     site_description: str = DEFAULT_SITE_DESCRIPTION
     launch_sounds: Dict[str, str] = Field(default_factory=dict)
+    demarrage: Dict[str, str] = Field(default_factory=dict)  # Paramètres › Apparence › Démarrage : le splash de la Station et celui de l'Atelier (scène + son), le son du Shop, de chaque univers, du lancement d'une œuvre
+    branchements: Dict[str, str] = Field(default_factory=dict)  # le son de chaque moment de la Station (splash, quêtes, Effaceurs…) : choisi par l'admin, entendu par tous
     release_mail_all: bool = False  # à chaque sortie, prévenir aussi tous les abonnés de la newsletter (pas seulement « Me prévenir »)  # son du lancement par format (livre, vhs, vinyle) : choisi par l'admin, entendu par tous
     name: str = "Brichel Louzala"
     bio: str = "Créateur d'histoires, d'univers et d'émotions. Bienvenue dans ma station."
@@ -556,6 +562,7 @@ class SiteSettings(BaseModel):
     youtube: str = "Brichel Louzala"
     default_ambience_id: Optional[str] = ""
     albums_hidden: List[str] = Field(default_factory=list)  # albums de la Station masqués par l'admin (clés de data/albums.json)
+    worlds_deleted: List[str] = Field(default_factory=list)  # mondes supprimés définitivement par l'admin (ils disparaissent de l'éditeur ; une œuvre qui l'utilisait repasse en automatique)
     albums_meta: Dict[str, Any] = Field(default_factory=dict)  # par album : pochette choisie par l'admin (decor:<id>, album:<clé> ou adresse)
     default_play_mode: str = "loop"           # loop | sequence | shuffle (jukebox)
     experience: str = "nexus"                  # expérience de la station publique, choisie par l'admin pour tout le monde
@@ -931,6 +938,8 @@ def _hide_unreleased(doc: dict, member_tier: Optional[str] = None, tiers: Option
     for key in ("chapters", "episodes"):
         keep = []
         for i, u in enumerate(doc.get(key) or []):
+            if u.get("masque"):
+                continue  # masqué par l'auteur : il n'existe pas pour le public
             t = _parse_iso(u.get("release_at"))
             if not t or t <= now:
                 keep.append(u)
@@ -1080,14 +1089,14 @@ async def recent_releases(days: int = 30):
     est passée depuis moins de `days` jours, les œuvres ajoutées récemment, et la prochaine sortie à venir.
     Lecture seule, rien d'autre que des titres et des dates publiques."""
     now = datetime.now(timezone.utc); since = now - timedelta(days=max(1, min(int(days or 30), 90)))
-    proj = {"_id": 0, "id": 1, "title": 1, "created_at": 1, "chapters.id": 1, "chapters.title": 1, "chapters.release_at": 1,
-            "episodes.id": 1, "episodes.title": 1, "episodes.release_at": 1}
+    proj = {"_id": 0, "id": 1, "title": 1, "created_at": 1, "chapters.id": 1, "chapters.title": 1, "chapters.release_at": 1, "chapters.masque": 1,
+            "episodes.id": 1, "episodes.title": 1, "episodes.release_at": 1, "episodes.masque": 1}
     out, nxt = [], None
     async for d in db.creations.find({}, proj):
         for key, unit in (("chapters", "chapter"), ("episodes", "episode")):
             for i, u in enumerate(d.get(key) or []):
                 t = _parse_iso(u.get("release_at"))
-                if not t:
+                if not t or u.get("masque"):
                     continue
                 item = {"id": d["id"], "titre": d.get("title") or "", "unit": unit, "index": i + 1, "title": (u.get("title") or "")[:120], "at": t.isoformat()}
                 if since <= t <= now:
@@ -1899,6 +1908,10 @@ async def add_subscriber(payload: SubscriberInput, request: Request):
         return Subscriber(**existing)
     obj = Subscriber(email=email)
     await db.subscribers.insert_one(obj.model_dump())
+    try:
+        await notifs.prevenir("newsletter", "Nouvel abonné à la newsletter", "Une personne vient de s'inscrire à ta newsletter.", "/")
+    except Exception as e:  # noqa: BLE001
+        logger.error("notification newsletter : %s", e)
     return obj
 
 
@@ -2309,12 +2322,30 @@ async def get_settings():
     return SiteSettings(**doc)
 
 
+_BR_KEY = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+_BR_VAL = re.compile(r"^(?:none|aucun|[a-z][a-z0-9_]{0,23}|[sc][0-9]{3}|o:[a-z]{2,16}/[a-z]{2,10}[0-9]{0,2})$")
+
+
+def _clean_branchements(d):
+    """Le son de chaque moment : des identifiants courts et connus de forme, rien d'autre (au plus 120 moments)."""
+    out = {}
+    if not isinstance(d, dict):
+        return out
+    for k, v in list(d.items())[:120]:
+        if isinstance(k, str) and isinstance(v, str) and _BR_KEY.match(k) and _BR_VAL.match(v):
+            out[k] = v
+    return out
+
+
 @api_router.put("/settings", response_model=SiteSettings)
 async def update_settings(payload: SiteSettings, _admin=Depends(require_admin)):
     data = payload.model_dump()
+    data["branchements"] = _clean_branchements(data.get("branchements"))
+    data["launch_sounds"] = _clean_branchements(data.get("launch_sounds"))
+    data["demarrage"] = _clean_branchements(data.get("demarrage"))
     data["key"] = "site"
     await db.settings.update_one({"key": "site"}, {"$set": data}, upsert=True)
-    return payload
+    return SiteSettings(**{k: v for k, v in data.items() if k != "key"})
 
 
 # ---------------- Roadmap / Planning des sorties ----------------
@@ -2993,6 +3024,15 @@ async def _grant(session_id: str):
             upsert=True,
         )
     await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {"granted": True}})
+    # le créateur le sait tout de suite (la fenêtre Notifications, le téléphone, le mail) — jamais l'adresse de l'acheteur
+    try:
+        if rec.get("kind") in ("creation", "track"):
+            cr = await db.creations.find_one({"id": rec.get("creation_id")}, {"_id": 0, "title": 1}) or {}
+            await notifs.prevenir("achat", f"Nouvel achat : « {str(cr.get('title') or 'une création')[:60]} »", "Quelqu'un vient de l'acheter sur ta Station.", f"/oeuvre/{rec.get('creation_id')}", uid or "")
+        elif rec.get("kind") == "membership":
+            await notifs.prevenir("abonnement", "Nouvel abonnement", "Quelqu'un vient de s'abonner à ta Station.", "/", uid or "")
+    except Exception as e:  # noqa: BLE001
+        logger.error("notification d'achat (%s) : %s", session_id, e)
     # Le registre des revenus, à partir de nos propres données (le prix de la Station au moment de la vente) :
     # la première Station garde toute la vente ; une Station hébergée laisse la commission calculée à l'achat.
     if rec.get("amount"):
@@ -4122,8 +4162,8 @@ def _released_unit(c: dict, u: Optional[int]):
             if 0 <= u < len(units):
                 x = units[u]
                 t = _parse_iso(x.get("release_at"))
-                if t and t > datetime.now(timezone.utc):
-                    return None, ""  # pas encore sorti : on ne dévoile rien
+                if (t and t > datetime.now(timezone.utc)) or x.get("masque"):
+                    return None, ""  # pas encore sorti, ou masqué : on ne dévoile rien
                 base = f"{word} {u + 1}"
                 return x, base + (f" · {x.get('title')}" if x.get("title") and x.get("title").strip().lower() != base.lower() else "")
     return None, ""
@@ -4378,11 +4418,12 @@ async def _release_pass():
     async for c in db.creations.find({"$or": [{"chapters.release_at": {"$gt": ""}}, {"episodes.release_at": {"$gt": ""}}]},
                                      {"_id": 0, "id": 1, "title": 1, "tagline": 1, "unit_label": 1, "chapters.id": 1, "chapters.title": 1,
                                       "chapters.release_at": 1, "chapters.early_days": 1, "chapters.early_tier": 1, "episodes.id": 1,
-                                      "episodes.title": 1, "episodes.release_at": 1, "episodes.early_days": 1, "episodes.early_tier": 1}):
+                                      "episodes.title": 1, "episodes.release_at": 1, "episodes.early_days": 1, "episodes.early_tier": 1,
+                                      "chapters.masque": 1, "episodes.masque": 1}):
         for key, kind in (("chapters", "chapter"), ("episodes", "episode")):
             for i, u in enumerate(c.get(key) or []):
                 t = _parse_iso(u.get("release_at"))
-                if not t or not u.get("id"):
+                if not t or not u.get("id") or u.get("masque"):
                     continue
                 steps = [("pub", t, False)]
                 days = int(u.get("early_days") or 0)

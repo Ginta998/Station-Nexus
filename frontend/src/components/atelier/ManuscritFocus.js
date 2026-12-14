@@ -1,80 +1,76 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IoBookOutline, IoVolumeHighOutline, IoVolumeMuteOutline } from "react-icons/io5";
-import { typewriter, words } from "@/lib/manuscrit";
+import { textToHtml, words } from "@/lib/manuscrit";
 import "@/components/atelier/manuscritFocus.css";
 
-// ============ La machine à écrire : une façon d'écrire du manuscrit, aux couleurs de la Station ============
-// Le chapitre en cours sur une feuille (le papier du livre) engagée dans une machine Nexus : la ligne frappée reste juste
-// au-dessus du rouleau, la feuille déjà tapée remonte ; le bruit des touches, le retour du chariot, la cloche en bout de ligne,
-// le ruban noir ou rouge, et « Sans retour » pour un premier jet. Le bandeau du manuscrit reste en haut.
-const PREF = "nx-ms-focus";
-const readPrefs = () => { try { return { son: true, ruban: "noir", strict: false, ...JSON.parse(localStorage.getItem(PREF) || "{}") }; } catch (_) { return { son: true, ruban: "noir", strict: false }; } };
+// ============ La session Immersion : ta feuille, ton texte, et c'est tout ============
+// On y entre comme dans un autre espace (une confirmation, une courte ouverture), en grand écran.
+// Pas de gras, pas de titres, pas d'images : on saute à la ligne, on a les raccourcis de base (annuler, copier, coller), on avance.
+// On ne relit pas : la feuille commence là où le chapitre s'est arrêté (sa dernière phrase, en pâle), le nouveau texte s'ajoute à la fin.
+// La mise en forme se fait ensuite toute seule, en revenant au livre. Pour sortir, il faut le confirmer.
+const plein = () => { try { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) return d.requestFullscreen().catch(() => {}); } catch (_) { /* rien */ } return null; };
+const sortirPlein = () => { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (_) { /* rien */ } };
+const derniere = (html) => { const d = document.createElement("div"); d.innerHTML = html || ""; const ps = [...d.querySelectorAll("p")].map((p) => p.textContent.trim()).filter(Boolean); const t = ps.pop() || ""; return t.length > 220 ? "…" + t.slice(-220) : t; };
 
-export function FocusWriter({ html, kicker, top = 56, daily = 0, dayBase = 0, onChange, onExit }) {
-  const ed = useRef(null); const wrap = useRef(null); const [prefs, setPrefs] = useState(readPrefs); const pR = useRef(prefs); pR.current = prefs;
-  const [n, setN] = useState(() => words(html)); const n0 = useRef(words(html));
-  const lineTop = useRef(null); const enterR = useRef(false); const typingR = useRef(false); const tR = useRef(0);
-  const setP = (k, v) => setPrefs((p) => { const x = { ...p, [k]: v }; try { localStorage.setItem(PREF, JSON.stringify(x)); } catch (_) { /* rien */ } return x; });
-  const machine = true; const [lines, setLines] = useState(0);
-  useEffect(() => { const el = ed.current; el.innerHTML = html || "<p><br></p>"; el.querySelectorAll("figure").forEach((f) => { f.contentEditable = "false"; });
-    try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (_) { /* rien */ }
-    // le curseur attend à la fin du chapitre
-    const last = [...el.children].pop(); if (last) { const r = document.createRange(); r.selectNodeContents(last); r.collapse(false); el.focus({ preventScroll: true }); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
-    requestAnimationFrame(follow); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const changed = () => { const el = ed.current; if (!el.firstChild) el.innerHTML = "<p><br></p>"; setN(words(el.innerHTML)); clearTimeout(tR.current); tR.current = setTimeout(() => onChange(el.innerHTML), 900); };
-  const exit = () => { clearTimeout(tR.current); onExit(ed.current.innerHTML); };
-  // la ligne où l'on écrit : au milieu (immersion), juste au-dessus du rouleau (machine) ; l'immersion n'éclaire que son paragraphe
-  const follow = () => {
-    const el = ed.current; const sel = window.getSelection(); if (!el || !sel || !sel.rangeCount || !el.contains(sel.anchorNode)) return;
-    let p = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement; while (p && p.parentElement !== el) p = p.parentElement;
-    el.querySelectorAll(".fw-cur").forEach((x) => x !== p && x.classList.remove("fw-cur")); p?.classList.add("fw-cur");
-    const r = sel.getRangeAt(0).cloneRange(); r.collapse(false); let rc = r.getClientRects()[0];
-    // un curseur en fin de ligne n'a parfois pas de rectangle : on pose un repère invisible le temps de le mesurer
-    if (!rc || (!rc.top && !rc.height)) { const mk = document.createElement("span"); mk.textContent = "\u200b"; r.insertNode(mk); rc = mk.getBoundingClientRect(); const par = mk.parentNode; mk.remove(); par && par.normalize(); const s2 = window.getSelection(); if (s2.rangeCount) { /* la sélection reste où elle était */ } }
-    if (!rc && p) rc = p.getBoundingClientRect(); if (!rc) return;
-    const w = wrap.current; const box = w.getBoundingClientRect(); const lh2 = parseFloat(getComputedStyle(el).lineHeight) || 30; const target = box.top + box.height * 0.6 - lh2 * 1.1;
-    const dy = rc.top - target; if (Math.abs(dy) > 2) w.scrollTop += dy;
-    // la cloche : quand la frappe passe d'elle-même à la ligne suivante (pas sur un retour chariot)
-    if (machine) { const lh = parseFloat(getComputedStyle(el).lineHeight) || 30; setLines(Math.max(1, Math.round((rc.top - el.getBoundingClientRect().top) / lh) + 1)); if (pR.current.son && typingR.current && !enterR.current && lineTop.current != null && rc.top > lineTop.current + 4) typewriter.bell(0.7); lineTop.current = rc.top; }
-    enterR.current = false; typingR.current = false;
+// la durée et les mots d'une session, pour le registre
+const dureeTxt = (sec) => { const m = Math.round((sec || 0) / 60); if (m < 1) return "< 1 min"; if (m < 60) return m + " min"; const h = Math.floor(m / 60), r = m % 60; return h + " h" + (r ? " " + String(r).padStart(2, "0") : ""); };
+
+export function Immersion({ html, sheet = {}, lines = "", onChange, onExit, onSession }) {
+  const [phase, setPhase] = useState("ask"); // ask : la confirmation · enter : l'ouverture · in : la session · quit : « êtes-vous sûr ? » · bilan : ce que la session a donné · out : la sortie
+  // le temps ne compte que pendant l'écriture (pas pendant « êtes-vous sûr ? »)
+  const tps = useRef({ acc: 0, t0: 0, debut: 0 }); const [bilan, setBilan] = useState(null);
+  const ed = useRef(null); const tR = useRef(0); const base = useRef(html || ""); const fin = useRef(derniere(html)); const phR = useRef(phase); phR.current = phase;
+  const texte = () => { const el = ed.current; return el ? el.innerText.replace(/ /g, " ") : ""; };
+  const tout = () => { const neuf = textToHtml(texte()); return neuf ? base.current + neuf : base.current; };
+  const focusFin = () => { const el = ed.current; if (!el) return; el.focus({ preventScroll: true }); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); };
+  const entrer = () => { plein(); setPhase("enter"); setTimeout(() => { setPhase("in"); requestAnimationFrame(focusFin); }, 1250); };
+  const rester = () => { plein(); setPhase("in"); requestAnimationFrame(focusFin); };
+  const sortir = () => { setPhase("out"); const h = tout(); setTimeout(() => onExit(h), 520); };
+  // quitter : la session s'inscrit au registre (si elle a vraiment eu lieu), puis le bilan
+  const quitter = () => {
+    clearTimeout(tR.current); sortirPlein(); const T = tps.current; if (T.t0) { T.acc += Date.now() - T.t0; T.t0 = 0; }
+    const rec = { d: new Date(T.debut || Date.now()).toISOString(), s: Math.round(T.acc / 1000), m: words(texte()) };
+    if (rec.m > 0 || rec.s >= 30) { onSession && onSession(rec); setBilan(rec); setPhase("bilan"); } else sortir();
   };
-  useEffect(() => { const f = () => requestAnimationFrame(follow); document.addEventListener("selectionchange", f); return () => document.removeEventListener("selectionchange", f); }); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.preventDefault(); exit(); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }); // eslint-disable-line react-hooks/exhaustive-deps
-  const onKey = (e) => {
-    if ((e.metaKey || e.ctrlKey) && !e.altKey) { const k = e.key.toLowerCase(); if (k === "b" || k === "i" || k === "u") { e.preventDefault(); document.execCommand(k === "b" ? "bold" : k === "i" ? "italic" : "underline"); changed(); } return; }
-    if (!machine) return;
-    // « sans retour » : on ne revient pas sur ce qui est frappé
-    if (prefs.strict && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); if (prefs.son) typewriter.back(0.5); return; }
-    if (!prefs.son) return;
-    typingR.current = e.key.length === 1; if (e.key === "Enter") enterR.current = true;
-    if (e.key === "Enter") typewriter.ret(); else if (e.key === " ") typewriter.space(); else if (e.key === "Backspace" || e.key === "Delete") typewriter.back(); else if (e.key.length === 1) typewriter.key(0.9 + Math.random() * 0.2);
-  };
-  const onBefore = (e) => { if (machine && prefs.strict && /^delete|^historyUndo/.test(e.inputType || "")) e.preventDefault(); };
-  const onPaste = (e) => { e.preventDefault(); if (machine && prefs.strict) return; const t = e.clipboardData?.getData("text/plain") || ""; document.execCommand("insertText", false, t); changed(); };
-  const today = Math.max(0, dayBase + n - n0.current);
+  useEffect(() => { const T = tps.current; if (phase === "in") { T.t0 = Date.now(); if (!T.debut) T.debut = T.t0; } else if (T.t0) { T.acc += Date.now() - T.t0; T.t0 = 0; } }, [phase]);
+  const changed = () => { clearTimeout(tR.current); tR.current = setTimeout(() => onChange(tout()), 900); };
+  // sortir du grand écran (Échap du navigateur) ne fait pas sortir de la session : on demande
+  useEffect(() => { const f = () => { if (!document.fullscreenElement && phR.current === "in") setPhase("quit"); }; document.addEventListener("fullscreenchange", f); return () => document.removeEventListener("fullscreenchange", f); }, []);
+  useEffect(() => { const k = (e) => { if (e.key !== "Escape") return; e.preventDefault(); e.stopPropagation(); if (phR.current === "ask") onExit(null); else if (phR.current === "in") setPhase("quit"); else if (phR.current === "quit") rester(); else if (phR.current === "bilan") sortir(); }; window.addEventListener("keydown", k, true); return () => window.removeEventListener("keydown", k, true); }); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => clearTimeout(tR.current), []);
+  // rien que du texte : aucun raccourci de mise en forme, le collé devient du texte simple, rien ne se dépose
+  const onKey = (e) => { if ((e.metaKey || e.ctrlKey) && !e.altKey && /^[biukeljr]$/i.test(e.key)) e.preventDefault(); if (e.key === "Tab") { e.preventDefault(); document.execCommand("insertText", false, "\t"); } };
+  const onBefore = (e) => { const t = e.inputType || ""; if (/^format/.test(t) || t === "insertFromDrop" || t === "insertLink") e.preventDefault(); };
+  const onPaste = (e) => { e.preventDefault(); const t = e.clipboardData?.getData("text/plain") || ""; document.execCommand("insertText", false, t); changed(); };
+  const lh = parseFloat(sheet.lineHeight) || 32;
+  const style = { background: sheet.background || undefined, color: sheet.color || undefined, fontFamily: sheet.fontFamily || undefined, fontSize: sheet.fontSize || undefined, lineHeight: sheet.lineHeight || undefined, "--lh": lh + "px" };
   const host = document.querySelector("[data-testid=ms-writer]") || document.body;
   return createPortal(
-    <div className={"fw fw-machine" + (prefs.ruban === "rouge" ? " ruban-rouge" : "")} style={{ top }} role="region" aria-label="Machine à écrire" data-testid="ms-focus">
-      <div className="fw-stage"><div className="fw-scroll" ref={wrap}>
-        <article className="fw-paper">
-          {kicker && <p className="fw-kick mono">{kicker}</p>}
-          <div ref={ed} className="fw-ed" contentEditable suppressContentEditableWarning spellCheck lang="fr" onInput={changed} onKeyDown={onKey} onBeforeInput={onBefore} onPaste={onPaste} onKeyUp={() => requestAnimationFrame(follow)} onClick={() => requestAnimationFrame(follow)} data-testid="fw-ed" />
-        </article>
-      </div>
-      {/* la machine : le rouleau, le guide et son repère, le pupitre (compteurs, ruban, sans retour, son) */}
-      <div className="fw-platen" aria-hidden="false">
-        <i className="fw-roll" aria-hidden="true"><b /></i>
-        <div className="fw-deck">
-          <span className="mono fw-id">NEXUS · TYPE 07</span>
-          <span className="mono fw-meter"><b>{n.toLocaleString("fr-FR")}</b> MOTS · LIGNE <b>{lines}</b>{daily ? <> · AUJOURD'HUI <b>{today.toLocaleString("fr-FR")}</b> / {daily.toLocaleString("fr-FR")}</> : null}</span>
-          <div className="fw-keys">
-            <button className={prefs.ruban === "rouge" ? "on" : ""} onClick={() => setP("ruban", prefs.ruban === "rouge" ? "noir" : "rouge")} title="Le ruban : noir ou rouge"><i className="fw-rub" />Ruban {prefs.ruban === "rouge" ? "rouge" : "noir"}</button>
-            <button className={prefs.strict ? "on" : ""} onClick={() => setP("strict", !prefs.strict)} title="Premier jet : on ne revient pas en arrière" data-testid="fw-strict">Sans retour</button>
-            <button className={prefs.son ? "on" : ""} onClick={() => setP("son", !prefs.son)} title={prefs.son ? "Couper le son" : "Le son"} aria-label="Le son">{prefs.son ? <IoVolumeHighOutline size={15} /> : <IoVolumeMuteOutline size={15} />}</button>
-            <button className="fw-out" onClick={exit} title="Revenir au livre (Échap)" data-testid="fw-exit"><IoBookOutline size={15} />Retour au livre</button>
-          </div>
-        </div>
-      </div></div>
+    <div className={"imx is-" + phase} role="dialog" aria-modal="true" aria-label="Session Immersion" data-testid="ms-immersion">
+      {phase === "ask" && <div className="imx-card" data-testid="imx-ask">
+        <p className="imx-k mono">// SESSION IMMERSION</p>
+        <h2>Vous allez lancer une session immersion.</h2>
+        <p>Ta feuille et ton texte, rien d'autre : pas de gras, pas de titres, pas d'images. On avance sans se relire, le reste se mettra en forme tout seul en revenant au livre.</p>
+        <p>Pour en sortir, il faudra le confirmer.</p>
+        <div className="imx-acts"><button className="imx-go" onClick={entrer} data-testid="imx-go">Lancer la session</button><button onClick={() => onExit(null)}>Pas maintenant</button></div>
+      </div>}
+      {phase !== "ask" && <div className="imx-space">
+        <div className="imx-scroll"><article className={"imx-sheet" + (lines ? " ln-" + lines : "")} style={style}>
+          {fin.current && <p className="imx-prev" aria-label="Là où tu t'étais arrêté">{fin.current}</p>}
+          <div ref={ed} className="imx-ed" contentEditable={phase === "in" || phase === "quit"} suppressContentEditableWarning spellCheck={false} lang="fr" onInput={changed} onKeyDown={onKey} onBeforeInput={onBefore} onPaste={onPaste} onDrop={(e) => e.preventDefault()} data-testid="imx-ed" />
+        </article></div>
+        <button className="imx-quit" onClick={() => setPhase("quit")} data-testid="imx-quit">Quitter la session</button>
+        <i className="imx-open" aria-hidden="true" />
+      </div>}
+      {phase === "bilan" && bilan && <div className="imx-card imx-bilan" data-testid="imx-bilan">
+        <p className="imx-k mono">// FIN DE LA SESSION</p>
+        <div className="imx-chiffres"><span><b>{dureeTxt(bilan.s)}</b><small>dans l'espace</small></span><span><b>{bilan.m.toLocaleString("fr-FR")}</b><small>mot{bilan.m > 1 ? "s" : ""} écrit{bilan.m > 1 ? "s" : ""}</small></span></div>
+        <p>La session est inscrite au registre des immersions (menu des modes).</p>
+        <div className="imx-acts"><button className="imx-go" onClick={sortir} autoFocus data-testid="imx-back">Revenir au livre</button></div>
+      </div>}
+      {phase === "quit" && <div className="imx-card imx-sure" data-testid="imx-sure">
+        <h2>Êtes-vous sûr de vouloir quitter le mode immersion ?</h2>
+        <div className="imx-acts"><button className="imx-go" onClick={rester} data-testid="imx-stay">Rester</button><button onClick={quitter} data-testid="imx-leave">Quitter</button></div>
+      </div>}
     </div>, host);
 }

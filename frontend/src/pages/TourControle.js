@@ -3,7 +3,7 @@ import { jouerEntree } from "@/lib/entree";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoCompassOutline, IoChevronForward, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoFlagOutline, IoShieldHalfOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline, IoKeyOutline, IoColorPaletteOutline, IoFilmOutline, IoLocateOutline } from "react-icons/io5";
+import { IoPlayCircleOutline, IoCompassOutline, IoChevronForward, IoMegaphoneOutline, IoMapOutline, IoFlashOutline, IoArrowBack, IoPeopleOutline, IoFlagOutline, IoShieldHalfOutline, IoServerOutline, IoListOutline, IoGridOutline, IoCheckboxOutline, IoWalletOutline, IoTrashOutline, IoSparklesOutline, IoRibbonOutline, IoConstructOutline, IoKeyOutline, IoColorPaletteOutline, IoFilmOutline, IoLocateOutline } from "react-icons/io5";
 import { useApp } from "@/context/AppContext";
 import { api, getTour, getTourComptes, getTourStockage, getNuke, askNuke, cancelNuke } from "@/lib/api";
 import { ReportsAdmin } from "@/components/PrivacyTools";
@@ -26,6 +26,7 @@ import TourQuetes, { Cinematiques } from "@/pages/TourQuetes";
 import { DirectionArtistique } from "@/pages/TourVision";
 import TourEvenements from "@/pages/TourEvenements";
 import TourVerifications from "@/pages/TourVerifications";
+import Demarrage from "@/components/settings/Demarrage";
 import "@/pages/tour.css";
 import CHANGELOG from "@/data/changelog.json";
 
@@ -62,11 +63,11 @@ const GROUPES = [
   { k: "gens", t: "Communauté", I: IoPeopleOutline, p: ["comptes", "moderation", "une"] },
   { k: "argent", t: "Argent", I: IoWalletOutline, p: ["finances", "licences"] },
   { k: "histoire", t: "Équipe", I: IoSparklesOutline, p: ["equipe", "quetes", "cine"] },
-  { k: "projet", t: "Projet", I: IoCompassOutline, p: ["vision", "da", "carte", "nouveautes", "dev"] },
+  { k: "projet", t: "Projet", I: IoCompassOutline, p: ["vision", "da", "demarrage", "carte", "nouveautes", "dev"] },
   { k: "securite", t: "Sécurité", I: IoShieldHalfOutline, p: ["sentinelle", "verifs", "code", "donnees", "journal"] },
 ];
-const NOMS = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.t])), verifs: "Vérifications", vue: "Accueil", code: "Code de la tour", da: "Direction artistique", carte: "Carte", cine: "Cinématiques" };
-const ICONES = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.I])), code: IoKeyOutline, verifs: IoShieldHalfOutline, da: IoColorPaletteOutline, carte: IoLocateOutline, cine: IoFilmOutline };
+const NOMS = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.t])), verifs: "Vérifications", vue: "Accueil", code: "Code de la tour", da: "Direction artistique", carte: "Carte", cine: "Cinématiques", demarrage: "Démarrage" };
+const ICONES = { ...Object.fromEntries(ONGLETS.map((o) => [o.k, o.I])), code: IoKeyOutline, verifs: IoShieldHalfOutline, da: IoColorPaletteOutline, carte: IoLocateOutline, cine: IoFilmOutline, demarrage: IoPlayCircleOutline };
 
 const groupeDe = (k) => GROUPES.find((g) => g.p.includes(k)) || GROUPES[0];
 
@@ -271,6 +272,7 @@ export default function TourControle() {
         {tab === "une" && <TourEvenements />}
         {tab === "code" && <CodeTour />}
         {tab === "da" && <DirectionArtistique />}
+        {tab === "demarrage" && <div className="tc-dem" data-testid="tour-demarrage"><p className="tc-dem-sub">Le démarrage général de Station Nexus. Chaque créateur choisit l'entrée de sa Station et de son Atelier dans les Réglages de l'Atelier.</p><Demarrage part="nexus" /></div>}
         {tab === "cine" && <Cinematiques />}
         {tab === "carte" && <div className="tc-carte"><iframe title="Carte de la Station" src={`${process.env.PUBLIC_URL || ""}/modules/carte/index.html?mode=atelier`} allow="fullscreen" /></div>}
       </div>

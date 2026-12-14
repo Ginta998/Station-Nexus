@@ -1,6 +1,7 @@
 import { lent, eco } from "@/lib/eco";
 import { TYPES_QUETE } from "@/lib/questTypes";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { scriptPont } from "@/data/equipe/pont";
 import Dialogue from "@/components/equipe/Dialogue";
 import Visage from "@/components/equipe/Visage";
 import { useQuest, mem } from "@/components/equipe/memoire";
@@ -21,8 +22,14 @@ export default function EquipeAtelier({ at, open, setOpen, pseudo, onAction, doc
   }), [at, pseudo, ms]);
   const quest = useQuest("rei", "atelier", true, open);
   const close = () => { setOpen(false); setMood({ expr: "neutre", talking: false }); };
+  // une seule bulle à la fois, toujours la même : Rei parle ici, les autres à l'oreillette, au même endroit
+  const [autre, setAutre] = useState(null);
+  useEffect(() => { const f = (e) => { const w = e.detail; if (!w) return; if (w === "rei") { setAutre(null); setOpen(true); } else { setOpen(false); setAutre(w); } }; window.addEventListener("nx-parler", f); return () => window.removeEventListener("nx-parler", f); }, [setOpen]);
+  useEffect(() => { if (open) setAutre(null); }, [open]);
+  const nomC = "Capitaine"; // l'Atelier, c'est toujours toi
   return (
-    <div className={"eqh eqa" + (docked && !open ? " docked" : "")} data-testid="equipe-atelier" style={{ "--eq": m.couleur }}>
+    <div className={"eqh eqa" + (docked && !open && !autre ? " docked" : "")} data-testid="equipe-atelier" style={{ "--eq": m.couleur }}>
+      {!open && autre && <Dialogue key={autre} who={autre} script={scriptPont(autre, nomC)} ctx={ctx} creator onClose={() => setAutre(null)} onAction={() => setAutre(null)} testid="pont-eq-bulle" />}
       {open && <Dialogue who="rei" script={REI_ATELIER} ctx={ctx} place="atelier" creator onClose={close} onAction={onAction} onMood={(expr, talking, par) => setMood({ expr, talking, par: par || null })} testid="eqa-bulle" />}
       <button className={"eqh-btn" + (open ? " on" : "")} onClick={() => (open ? close() : setOpen(true))} aria-label={`${m.nom}, ${m.role}`} aria-expanded={open} title={`${m.nom} · ${m.role}`} data-testid="bunny-open">
         <Visage who={open && mood.par ? mood.par : "rei"} expr={open ? mood.expr : "sourire"} talking={open && mood.talking} className={open && mood.par ? "eq-prise" : ""} />

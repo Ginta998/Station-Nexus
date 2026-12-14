@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { IoClose, IoChevronUp, IoChevronDown, IoTrashOutline, IoCreateOutline, IoLogoYoutube, IoListOutline, IoImageOutline } from "react-icons/io5";
+import { IoClose, IoChevronUp, IoChevronDown, IoTrashOutline, IoCreateOutline, IoLogoYoutube, IoListOutline, IoImageOutline, IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
 import { getCreationFull, updateCreation } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import EpisodeFiche from "@/components/nexus/EpisodeFiche";
@@ -56,7 +56,7 @@ export default function OeuvreEpisodes({ c, sortant, fermer, change, changerType
     <div className={"of-pan" + (sortant ? " sort" : "")} role="dialog" aria-label="Les épisodes" data-testid="fiche-episodes">
       <header className="of-top"><button type="button" className="of-ico" onClick={fermer} aria-label="Revenir à la page de l'œuvre" data-testid="eps-close"><IoClose size={20} /></button><b>Les épisodes</b></header>
       <div className="of-pan-c">
-        <p className="of-k">// {L.length} ÉPISODE{L.length > 1 ? "S" : ""} · {L.filter((e) => !e.release_at || new Date(e.release_at) <= new Date()).length} EN LIGNE</p>
+        <p className="of-k">// {L.length} ÉPISODE{L.length > 1 ? "S" : ""} · {L.filter((e) => !e.masque && (!e.release_at || new Date(e.release_at) <= new Date())).length} EN LIGNE</p>
         {changerType && <div className="of-chtype" data-testid="eps-type"><span>// TYPE</span><b>Série vidéo</b><button type="button" onClick={changerType}>Changer de type</button></div>}
         <p className="of-pan-dit">Touche un épisode pour ouvrir sa fiche : le lien, le titre, le résumé, la vignette, la date de sortie. Ce que tu enregistres part tout de suite sur ta Station.</p>
         {L.length > 1 && <div className="of-eprange">
@@ -65,19 +65,20 @@ export default function OeuvreEpisodes({ c, sortant, fermer, change, changerType
           {!ordre && <small>Range avec les flèches{typeof window !== "undefined" && window.matchMedia?.("(hover:hover)").matches ? " ou en glissant une ligne" : ""} : rien ne part avant « Enregistrer l'ordre ».</small>}
         </div>}
         <ol className="of-chl of-chl2 of-epl">{L.map((e, i) => { const v = e.image || (yid(e.url) ? `https://i.ytimg.com/vi/${yid(e.url)}/mqdefault.jpg` : ""); const prog = e.release_at && new Date(e.release_at) > new Date(); const a = ask?.i === i ? ask : null; return (
-          <li key={e.id || i} style={{ "--i": i }} className={(prog ? "k-prog" : e.url ? "k-ok" : "k-brouillon") + (glisse && glisse.sur === i && glisse.de !== i ? " of-drop" : "")}
+          <li key={e.id || i} style={{ "--i": i }} className={(e.masque ? "k-masque" : prog ? "k-prog" : e.url ? "k-ok" : "k-brouillon") + (glisse && glisse.sur === i && glisse.de !== i ? " of-drop" : "")}
             draggable={!busy} onDragStart={(ev) => { try { ev.dataTransfer.setData("text/plain", String(i)); ev.dataTransfer.effectAllowed = "move"; } catch (_) { /* rien */ } setGlisse({ de: i, sur: i }); }}
             onDragOver={(ev) => { if (!glisse) return; ev.preventDefault(); if (glisse.sur !== i) setGlisse({ ...glisse, sur: i }); }}
             onDrop={(ev) => { ev.preventDefault(); if (glisse && glisse.de !== i) ranger((a) => deplacer(a, glisse.de, i)); setGlisse(null); }} onDragEnd={() => setGlisse(null)}>
             <div className="of-chr">
               <button type="button" className="of-chw of-epw" onClick={() => { if (ordre) { toast.info("Enregistre d'abord le nouvel ordre"); return; } tap(); setFiche({ i }); }} data-testid={`ep-${i}`}>
                 <span className="of-epv" style={v ? { backgroundImage: `url(${v})` } : undefined}>{!v && <IoImageOutline />}<em>{String(i + 1).padStart(2, "0")}</em></span>
-                <span className="t"><b>{e.title || `Épisode ${i + 1}`}</b><small className={prog ? "prog" : e.url ? "ok" : ""}><i className="of-led" />{!e.url ? "Sans lien" : prog ? `Programmé · ${jour(e.release_at)}` : "En ligne"}</small></span>
+                <span className="t"><b>{e.title || `Épisode ${i + 1}`}</b><small className={e.masque ? "masque" : prog ? "prog" : e.url ? "ok" : ""}><i className="of-led" />{e.masque ? "Masqué" : !e.url ? "Sans lien" : prog ? `Programmé · ${jour(e.release_at)}` : "En ligne"}</small></span>
                 <IoCreateOutline size={17} className="of-chpen" />
               </button>
               <div className="of-cha of-epa">
                 <button type="button" className="of-chb ico" disabled={busy || i === 0} onClick={() => bouger(i, -1)} aria-label="Monter"><IoChevronUp /></button>
                 <button type="button" className="of-chb ico" disabled={busy || i === L.length - 1} onClick={() => bouger(i, 1)} aria-label="Descendre"><IoChevronDown /></button>
+                <button type="button" className="of-chb ico" disabled={busy || !!ordre} onClick={() => ecrire((eps) => eps.map((x, k) => (k === i ? { ...x, masque: !x.masque } : x)), e.masque ? "Réaffiché : il est de nouveau sur ta Station" : "Masqué : le public ne le voit plus, rien n'est supprimé")} aria-label={e.masque ? "Réafficher" : "Masquer"} title={e.masque ? "Réafficher" : "Masquer"} data-testid={`ep-masquer-${i}`}>{e.masque ? <IoEyeOutline /> : <IoEyeOffOutline />}</button>
                 <button type="button" className="of-chb ico" disabled={busy || !!ordre} onClick={() => setAsk(a ? null : { i, quoi: "suppr" })} aria-label="Supprimer" data-testid={`ep-suppr-${i}`}><IoTrashOutline /></button>
               </div>
             </div>

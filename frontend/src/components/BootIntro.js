@@ -1,164 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/context/AppContext";
-import { INTROS, playBoot } from "@/lib/intro";
+import { playSon } from "@/lib/sound";
 import { holdAmbient } from "@/lib/ambient";
 import { introVideoUrl } from "@/lib/api";
-import { HudAnim, WarpAnim, EclipseAnim } from "@/components/intros/PremiumIntros";
-import { GenesisAnim } from "@/components/intros/GenesisIntro";
-import { StationMark, StationWord } from "@/components/StationLogo";
-import { BUNNY_ANIMS } from "@/components/intros/BunnyIntros";
+import { urlDemarrage } from "@/lib/demarrage";
 
-function Logo({ delay = 1.4 }) {
-  return (
-    <div className="boot-word" style={{ opacity: 0, animation: `introWord 0.8s ease ${delay}s forwards` }}>
-      <StationWord />
-    </div>
-  );
-}
+// L'ouverture de la Station : le splash choisi dans Paramètres › Apparence › Démarrage (ou tiré au hasard dans la sélection),
+// sinon la vidéo d'intro. La scène joue dans un cadre plein écran ; c'est la Station qui joue le son, au moment que la scène demande.
+// Le son ne peut partir qu'après un geste : à la première visite, un écran « Toucher pour entrer » vient d'abord, pour que le splash ne soit jamais muet.
+const sonPermis = () => { try { return !!(navigator.userActivation && navigator.userActivation.hasBeenActive); } catch (_) { return false; } };
 
-function ProgressBar({ duration }) {
-  return (
-    <div className="absolute left-1/2 -translate-x-1/2" style={{ bottom: 70, width: "min(60vw,320px)", height: 2, background: "rgba(255,255,255,0.12)" }}>
-      <div style={{ height: "100%", background: "var(--brand)", animation: `introBarWipe ${duration}ms linear forwards` }} />
-    </div>
-  );
-}
-
-function TengokuAnim() {
-  return (
-    <div className="relative flex flex-col items-center justify-center gap-6">
-      <div className="relative flex items-center justify-center rounded-full" style={{ width: "38vmin", height: "38vmin", background: "var(--brand)", animation: "introSun 1.1s cubic-bezier(.2,.8,.2,1) forwards, introSunGlow 2.4s ease 1.1s infinite" }}>
-        <span className="stx-inv" style={{ display: "block", height: "26vmin", opacity: 0, animation: "introKanjiPop 1s ease 0.7s forwards" }}><StationMark tex="pinceau" /></span>
-        <div className="absolute" style={{ top: "48%", left: 0, right: 0, height: "3px", background: "linear-gradient(90deg, transparent, #fff, transparent)", animation: "introSlash 0.7s ease 0.9s" }} />
-      </div>
-      <Logo delay={1.5} />
-    </div>
-  );
-}
-
-function KanjiAnim() {
-  const chars = ["書", "物", "語", "夢", "光", "心", "刀", "花", "星", "海"];
-  return (
-    <div className="relative flex items-center justify-center" style={{ width: "80vmin", height: "80vmin" }}>
-      {chars.map((ch, i) => {
-        const dx = `${(Math.cos((i / chars.length) * 6.28) * 40).toFixed(0)}vmin`;
-        const dy = `${(Math.sin((i / chars.length) * 6.28) * 40).toFixed(0)}vmin`;
-        return (
-          <span key={i} className="absolute font-display" style={{ color: "var(--brand)", fontSize: "9vmin", "--dx": dx, "--dy": dy, "--dr": `${i * 30}deg`, opacity: 0, animation: `introDrift 2.2s ease ${i * 0.05}s forwards` }}>{ch}</span>
-        );
-      })}
-      <div className="absolute"><Logo delay={1.3} /></div>
-    </div>
-  );
-}
-
-function PulseAnim() {
-  return (
-    <div className="relative flex items-center justify-center" style={{ width: "100%", height: "100%" }}>
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="absolute rounded-full" style={{ width: "18vmin", height: "18vmin", border: "2px solid var(--brand)", opacity: 0, animation: `introPulseRing 2.2s ease-out ${i * 0.5}s infinite` }} />
-      ))}
-      <div className="relative flex items-center justify-center rounded-full" style={{ width: "22vmin", height: "22vmin", background: "var(--brand)", animation: "introPulseCore 2.2s ease-in-out infinite" }}>
-        <span className="stx-inv" style={{ display: "block", height: "15vmin" }}><StationMark tex="pinceau" /></span>
-      </div>
-      <div className="absolute" style={{ bottom: "22%" }}><Logo delay={0.9} /></div>
-    </div>
-  );
-}
-
-function TowersAnim() {
-  const bars = Array.from({ length: 12 });
-  return (
-    <div className="relative flex flex-col items-center justify-center gap-8" style={{ width: "100%", height: "100%" }}>
-      <div className="absolute bottom-0 left-0 right-0 flex items-end justify-center gap-2" style={{ height: "60%" }}>
-        {bars.map((_, i) => (
-          <span key={i} style={{ width: "2.2vmin", background: "linear-gradient(to top, var(--brand), transparent)", height: 0, animation: `introTower 1.4s cubic-bezier(.2,.8,.2,1) ${i * 0.08}s forwards`, opacity: 0.85 }} />
-        ))}
-      </div>
-      <div className="relative z-10 text-center">
-        <div className="boot-mk" style={{ height: "24vmin", opacity: 0, animation: "introKanjiPop 1.1s ease 0.9s forwards" }}><StationMark tex="pinceau" /></div>
-        <div style={{ opacity: 0, animation: "introWord 0.8s ease 1.5s forwards" }}><Logo delay={0} /></div>
-      </div>
-    </div>
-  );
-}
-
-function SlashAnim() {
-  const lines = Array.from({ length: 9 });
-  return (
-    <div className="relative flex items-center justify-center" style={{ width: "100%", height: "100%", overflow: "hidden" }}>
-      {/* speed lines */}
-      <div className="absolute inset-0">
-        {lines.map((_, i) => (
-          <span key={i} className="absolute" style={{ top: `${6 + i * 10.5}%`, left: 0, width: "62%", height: "2px", background: "linear-gradient(90deg, transparent, var(--brand), #fff, transparent)", opacity: 0, animation: `introSpeed 0.85s ease ${i * 0.05}s forwards` }} />
-        ))}
-      </div>
-      {/* crossing katana streaks */}
-      <span className="absolute" style={{ width: "150%", height: "7px", background: "linear-gradient(90deg, transparent, #fff, transparent)", opacity: 0, animation: "introSlashStreak 0.65s cubic-bezier(.4,0,.2,1) 0.7s forwards" }} />
-      <span className="absolute" style={{ width: "150%", height: "4px", background: "linear-gradient(90deg, transparent, var(--brand), transparent)", opacity: 0, animation: "introSlashStreak2 0.65s cubic-bezier(.4,0,.2,1) 0.95s forwards" }} />
-      {/* impact flash */}
-      <div className="absolute inset-0" style={{ background: "#fff", opacity: 0, animation: "introFlash 1.4s ease 0.9s" }} />
-      {/* kanji */}
-      <div className="relative z-10 text-center">
-        <div className="boot-mk" style={{ height: "28vmin", opacity: 0, animation: "introKanjiPop 0.8s ease 1.0s forwards, introGlitch 0.28s steps(2) 1.05s 2" }}><StationMark tex="pinceau" /></div>
-        <div style={{ opacity: 0, animation: "introWord 0.7s ease 1.6s forwards" }}><Logo delay={0} /></div>
-      </div>
-    </div>
-  );
-}
-
-function HanabiAnim() {
-  const parts = Array.from({ length: 30 });
-  const colors = ["var(--brand)", "#ffd400", "#00fff5", "#ff4dcb", "#ffffff"];
-  return (
-    <div className="relative flex items-center justify-center" style={{ width: "92vmin", height: "92vmin" }}>
-      {[0, 1, 2].map((i) => (
-        <span key={"r" + i} className="absolute rounded-full" style={{ width: "20vmin", height: "20vmin", border: "2px solid var(--brand)", opacity: 0, animation: `introPulseRing 1.8s ease-out ${0.35 + i * 0.22}s forwards` }} />
-      ))}
-      {parts.map((_, i) => {
-        const a = (i / parts.length) * 6.2832;
-        const d = 30 + (i % 5) * 3;
-        return (
-          <span key={i} className="absolute rounded-full" style={{
-            width: "1.5vmin", height: "1.5vmin", background: colors[i % colors.length],
-            "--bx": `${(Math.cos(a) * d).toFixed(0)}vmin`, "--by": `${(Math.sin(a) * d).toFixed(0)}vmin`,
-            opacity: 0, boxShadow: `0 0 10px ${colors[i % colors.length]}`,
-            animation: `introBurst 1.7s cubic-bezier(.15,.7,.3,1) ${0.4 + (i % 6) * 0.03}s forwards`,
-          }} />
-        );
-      })}
-      <div className="absolute z-10 text-center">
-        <div className="boot-mk" style={{ height: "26vmin", opacity: 0, animation: "introKanjiPop 0.9s ease 0.5s forwards" }}><StationMark tex="pinceau" /></div>
-        <div style={{ opacity: 0, animation: "introWord 0.7s ease 1.3s forwards" }}><Logo delay={0} /></div>
-      </div>
-    </div>
-  );
-}
-
-const ANIMS = { ...BUNNY_ANIMS, labo: GenesisAnim, hud: HudAnim, warp: WarpAnim, eclipse: EclipseAnim, tengoku: TengokuAnim, kanji: KanjiAnim, pulse: PulseAnim, towers: TowersAnim, slash: SlashAnim, hanabi: HanabiAnim };
-
-export default function BootIntro({ type: asked, hasVideo, onDone, welcomeMessages }) {
-  // splashs retirés : on retombe sur Réveil
-  const type = asked === "lune" ? "reveil" : asked;
-  const { muted, uiVolume, primeAudio } = useApp();
+export default function BootIntro({ dem, video = false, onDone }) {
+  const { muted, uiVolume, primeAudio, theme } = useApp();
+  const demR = useRef(null); const doneRef = useRef(false);
   const [leaving, setLeaving] = useState(false);
   const [ready, setReady] = useState(false);
-  const doneRef = useRef(false);
+  const [porte, setPorte] = useState(() => !video && !muted && uiVolume > 0 && !sonPermis());
 
   const finish = useCallback(() => {
-    if (doneRef.current) return;
-    doneRef.current = true;
-    try { primeAudio(); } catch (_) {}
-    setLeaving(true);
-    setTimeout(onDone, 600);
+    if (doneRef.current) return; doneRef.current = true;
+    try { primeAudio(); } catch (_) { /* rien */ }
+    setLeaving(true); setTimeout(onDone, 600);
   }, [onDone, primeAudio]);
+  const ouvrir = () => { try { primeAudio(); } catch (_) { /* rien */ } setPorte(false); };
 
-  const isVideo = type === "video" && hasVideo;
-  const Anim = ANIMS[type] || TengokuAnim;
-  const duration = INTROS.find((i) => i.key === type)?.duration || 3000;
-
-  // Pendant l'intro, la Station dessous n'est plus peinte (elle se charge quand même) : l'animation reste fluide
-  // et ses sons se taisent : on n'entend que le splash, la musique et l'ambiance commencent après
+  // Pendant l'ouverture, la Station dessous n'est plus peinte (elle se charge quand même) et ses sons se taisent
   useEffect(() => {
     const h = document.documentElement;
     if (leaving) { h.removeAttribute("data-intro"); holdAmbient(false); } else { h.setAttribute("data-intro", ""); holdAmbient(true); }
@@ -166,57 +32,25 @@ export default function BootIntro({ type: asked, hasVideo, onDone, welcomeMessag
   }, [leaving]);
 
   useEffect(() => {
-    if (!isVideo) playBoot(type, { muted, volume: uiVolume });
-    // reveal the "Enter" prompt after the animation; user gesture unlocks audio
-    const t = setTimeout(() => setReady(true), isVideo ? 12000 : duration);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line
-  }, []);
+    if (video || porte) return undefined;
+    const h = (e) => { if (e.source !== demR.current?.contentWindow || e.origin !== window.location.origin) return; const d = e.data || {};
+      if (d.nx === "demarrage-son" && !muted && uiVolume > 0 && /^[sc]\d{2,3}$/.test(d.id || "")) { try { playSon(d.id, { gain: Math.min(1, uiVolume / 0.7) }); } catch (_) { /* rien */ } }
+      if (d.nx === "demarrage-fini") setReady(true); };
+    window.addEventListener("message", h); const t = setTimeout(() => setReady(true), 9000);
+    return () => { window.removeEventListener("message", h); clearTimeout(t); };
+  }, [video, porte, muted, uiVolume]);
 
   return (
-    <div className={`intro-root ${leaving ? "intro-out" : ""}`} onClick={ready ? finish : undefined} data-testid="boot-intro">
-      {isVideo ? (
-        <video src={introVideoUrl()} autoPlay playsInline muted={muted} onEnded={() => setReady(true)} onError={() => setReady(true)}
-          className="w-full h-full object-cover" data-testid="boot-video" />
+    <div className={`intro-root ${leaving ? "intro-out" : ""}`} data-testid="boot-intro">
+      {porte ? (
+        <button className="boot-porte" onClick={ouvrir} data-testid="boot-porte"><span className="boot-porte-k">// Station Nexus</span><b>Toucher pour entrer</b></button>
+      ) : video ? (
+        <video src={introVideoUrl()} autoPlay playsInline muted={muted} onEnded={() => setReady(true)} onError={() => setReady(true)} className="w-full h-full object-cover" data-testid="boot-video" />
       ) : (
-        <>
-          {BUNNY_ANIMS[type] ? (
-            <Anim ready={ready}>
-              <button className="bx-enter" onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-enter">Entrer</button>
-            </Anim>
-          ) : type === "labo" ? (
-            <Anim>
-              {ready && (
-                <div className="gx-ready" data-testid="boot-ready">
-                  <button className="gx-enter" onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-enter">Entrer</button>
-                </div>
-              )}
-            </Anim>
-          ) : !ready && <><Anim /><ProgressBar duration={duration} /></>}
-        </>
+        <iframe ref={demR} className="boot-dem" title="Démarrage" src={urlDemarrage({ jouer: dem.tile, son: dem.son, sonparent: "1" }, theme)} data-testid="boot-dem" />
       )}
-
-      {ready && type !== "labo" && !BUNNY_ANIMS[type] && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-8 px-6 text-center" data-testid="boot-ready">
-            <div className="boot-lockup" style={{ animation: "introWord 0.7s ease forwards" }} data-testid="boot-logo">
-              <StationMark tex="pinceau" />
-              <div className="boot-word"><StationWord /></div>
-            </div>
-
-          <button onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-enter"
-            className="px-16 py-4 font-display text-xl md:text-2xl tracking-[0.25em] uppercase transition-transform hover:scale-105"
-            style={{ color: "var(--bg-primary)", background: "var(--brand)", borderRadius: "var(--radius-base)", boxShadow: "0 0 50px var(--brand)", animation: "introWord 0.6s ease 0.15s both, introSunGlow 2.6s ease 0.8s infinite" }}>
-            Entrer
-          </button>
-        </div>
-      )}
-
-      <button className="intro-skip flex items-center gap-1.5 px-4 py-2 border text-sm"
-        style={{ borderColor: "rgba(255,255,255,0.3)", color: "#fff", borderRadius: "var(--radius-base)", background: "rgba(0,0,0,0.35)" }}
-        onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-skip">
-        Passer ›
-      </button>
-      {!ready && !BUNNY_ANIMS[type] && <p className="intro-hint" style={{ color: "rgba(255,255,255,0.4)" }}>Chargement…</p>}
+      {ready && <div className="boot-dem-go" data-testid="boot-ready"><button onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-enter">Entrer</button></div>}
+      {!porte && <button className="boot-passer" onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="boot-skip">Passer ›</button>}
     </div>
   );
 }

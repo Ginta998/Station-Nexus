@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, useCallback } f
 import { toast } from "sonner";
 import { api, authRegister, authLogin, authGoogleSession, authMe, authSync, authClaimAdmin, upsertProfile, listProfiles, auth2faVerify } from "@/lib/api";
 import DoubleCle from "@/components/DoubleCle";
+import { setPlateforme } from "@/lib/plateforme";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -30,6 +31,7 @@ const snapshot = () => JSON.stringify({ p: buildPrefs(), f: readFavorites() });
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  useEffect(() => { setPlateforme(!!user?.plateforme); }, [user]); // la voix de l'Équipe pour son créateur
   const [ready, setReady] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState("login");

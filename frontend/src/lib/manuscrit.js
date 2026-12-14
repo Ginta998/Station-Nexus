@@ -1,4 +1,4 @@
-// Manuscrit : le modèle d'un roman (plan, scènes, compteur) et les sons de la machine à écrire.
+// Manuscrit : le modèle d'un roman (plan, scènes, compteur).
 // Un manuscrit est une fiche de l'Atelier (genre « document ») ; chaque scène est une fiche « scène » à part,
 // enregistrée seule quand on l'écrit (le reste du livre ne repart jamais au serveur).
 
@@ -102,34 +102,4 @@ export function toBook(ms, scenes, blocksOf) {
   flush();
   if (!chapters.length) chapters.push({ title: "", blocks: [{ t: "p", x: "Le manuscrit est encore vide." }] });
   return { id: "ms:" + ms.id, mine: true, preview: true, title: ms.title || "Sans titre", sub: ms.fields?.manuscrit?.sub || "", room: "atelier", type: "recit", about: "", cote: "MS", chapters, words: n, links: [], format: "livre", color: ms.fields?.manuscrit?.hue ?? 12 };
-}
-
-/* --- la machine à écrire : chaque touche frappe, le chariot revient, la cloche sonne en bout de ligne --- */
-let AC = null; let NB = null;
-const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (_) { /* pas de son */ } return AC; };
-const noise = (c) => { if (NB) return NB; const n = Math.floor(c.sampleRate * 0.6); const b = c.createBuffer(1, n, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; NB = b; return b; };
-function hit(t, { f = 2400, q = 1.4, g = 0.18, len = 0.045, low = 0 } = {}) {
-  const c = AC; const s = c.createBufferSource(); s.buffer = noise(c); const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f * (0.9 + Math.random() * 0.2); bp.Q.value = q;
-  const gn = c.createGain(); gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(0.0008, t + len); s.connect(bp).connect(gn).connect(c.destination); s.start(t, Math.random() * 0.4); s.stop(t + len + 0.02);
-  if (low) { const o = c.createOscillator(); o.type = "triangle"; o.frequency.setValueAtTime(low, t); o.frequency.exponentialRampToValueAtTime(low * 0.5, t + 0.05); const og = c.createGain(); og.gain.setValueAtTime(g * 0.6, t); og.gain.exponentialRampToValueAtTime(0.0008, t + 0.07); o.connect(og).connect(c.destination); o.start(t); o.stop(t + 0.09); }
-}
-export const typewriter = {
-  key(vol = 1) { const c = ac(); if (!c) return; const t = c.currentTime; hit(t, { f: 2600, g: 0.16 * vol, low: 140 }); hit(t + 0.012, { f: 900, g: 0.08 * vol, len: 0.03 }); },
-  space(vol = 1) { const c = ac(); if (!c) return; const t = c.currentTime; hit(t, { f: 700, q: 0.8, g: 0.16 * vol, len: 0.06, low: 90 }); },
-  back(vol = 1) { const c = ac(); if (!c) return; const t = c.currentTime; hit(t, { f: 1500, g: 0.1 * vol, len: 0.03 }); },
-  // le retour du chariot : un cliquetis qui glisse, puis le choc en butée
-  ret(vol = 1) { const c = ac(); if (!c) return; const t = c.currentTime; for (let i = 0; i < 9; i++) hit(t + i * 0.028, { f: 1800 + i * 90, g: 0.05 * vol, len: 0.02 }); hit(t + 0.29, { f: 600, q: 0.7, g: 0.22 * vol, len: 0.09, low: 110 }); },
-  bell(vol = 1) { const c = ac(); if (!c) return; const t = c.currentTime; [2093, 2637].forEach((f, i) => { const o = c.createOscillator(); o.type = "sine"; o.frequency.value = f; const g = c.createGain(); g.gain.setValueAtTime(0.05 * vol / (i + 1), t); g.gain.exponentialRampToValueAtTime(0.0005, t + 1.1); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 1.2); }); },
-};
-
-/* --- l'ambiance de l'écriture immersive : une pluie douce, générée (aucun fichier) --- */
-let rain = null;
-export function setRain(on, vol = 0.5) {
-  const c = ac(); if (!c) return;
-  if (!on) { if (rain) { const r = rain; rain = null; r.g.gain.setTargetAtTime(0, c.currentTime, 0.4); setTimeout(() => { try { r.s.stop(); } catch (_) { /* déjà arrêtée */ } }, 1600); } return; }
-  if (rain) { rain.g.gain.setTargetAtTime(0.09 * vol, c.currentTime, 0.3); return; }
-  const n = c.sampleRate * 4; const b = c.createBuffer(2, n, c.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let last = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2 + (Math.random() < 0.0009 ? (Math.random() - 0.5) * 0.6 : 0); } }
-  const s = c.createBufferSource(); s.buffer = b; s.loop = true; const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; const g = c.createGain(); g.gain.value = 0;
-  s.connect(lp).connect(g).connect(c.destination); s.start(); g.gain.setTargetAtTime(0.09 * vol, c.currentTime, 0.8); rain = { s, g };
 }
