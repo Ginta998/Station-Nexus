@@ -13,7 +13,7 @@ def P(*a):
 
 
 async def main():
-    tok = requests.post(f"{API}/auth/login", json={"email": "paytest@stationexus.com", "password": "password123"}).json()["token"]
+    tok = requests.post(f"{API}/auth/login", json={"email": os.environ.get("TEST_USER_EMAIL", ""), "password": os.environ.get("TEST_USER_PASSWORD", "")}).json()["token"]
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get("PWX", "/usr/local/bin/browser-use-chromium"), args=["--enable-logging=stderr", "--v=0", "--disable-gpu", "--disable-dev-shm-usage", "--no-sandbox"])
         ctx = await b.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce", service_workers="block")

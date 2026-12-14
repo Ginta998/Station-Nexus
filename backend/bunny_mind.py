@@ -8,7 +8,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
 PROFILE_FIELDS = [
-    ("appel", "Comment Bunny t'appelle"), ("identite", "Qui tu es"), ("genre", "Ton genre (comment te genrer)"),
+    ("appel", "Comment Rei t'appelle"), ("identite", "Qui tu es"), ("genre", "Ton genre (comment te genrer)"),
     ("vision", "Ta vision créative"), ("univers", "Tes univers et projets phares"), ("influences", "Tes influences"),
     ("objectifs", "Tes objectifs"), ("style_ton", "Ton d'écriture préféré"), ("style_longueur", "Longueur des réponses"),
     ("aime", "Ce que tu aimes dans un texte"), ("evite", "Ce que tu détestes / à éviter"), ("mots_interdits", "Mots ou tournures interdits"),

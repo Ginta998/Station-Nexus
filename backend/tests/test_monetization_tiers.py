@@ -8,7 +8,7 @@ frontend_env = dotenv_values("/app/frontend/.env")
 BASE_URL = (os.environ.get("REACT_APP_BACKEND_URL") or frontend_env.get("REACT_APP_BACKEND_URL")).rstrip("/")
 API = f"{BASE_URL}/api"
 
-TEST_EMAIL = "paytest@stationexus.com"
+TEST_EMAIL = os.environ.get("TEST_USER_EMAIL", "")
 TEST_PASSWORD = "password123"
 PAID_CREATION_ID = "876fcaf5-6858-4202-a56a-4a2c428eb3a8"
 

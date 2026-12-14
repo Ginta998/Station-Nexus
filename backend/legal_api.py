@@ -18,6 +18,8 @@ AGE_MIN = 15
 REPORT_REASONS = {
     "harcelement": "Harcèlement ou insultes",
     "haine": "Haine, discrimination ou menaces",
+    "porno": "Contenu pornographique (interdit sur la Station)",
+    "classement": "Mal classé (trop jeune pour ce contenu)",
     "sexuel": "Contenu sexuel",
     "mineur": "Danger pour un mineur",
     "violence": "Violence ou contenu choquant",
@@ -119,7 +121,7 @@ def build_legal_router(
     mail_html: Callable[[str, str], str],
     public_user: Callable[[dict], dict],
     subscribe_email: Callable[[str], Awaitable[None]],
-    cancel_subscription_now: Callable[[str], Awaitable[None]],
+    cancel_subscription_now: Callable[..., Awaitable[None]],
     rate_limit: Callable[..., None],
     site_url: Callable[[], str],
 ) -> APIRouter:
@@ -134,8 +136,16 @@ def build_legal_router(
             return None
 
     async def admin_emails() -> list:
+        """Qui reçoit les signalements : le créateur de la Station concernée et, toujours, Station Nexus (l'hébergeur)."""
+        from tenancy import STATION, DEFAULT_STATION
         docs = await db.users.find({"is_admin": True}, {"_id": 0, "email": 1}).to_list(20)
-        return [d["email"] for d in docs if d.get("email")]
+        st = STATION.get()
+        if st != DEFAULT_STATION:
+            fiche = await db.stations.find_one({"slug": st}, {"_id": 0, "proprietaires": 1}) or {}
+            ids = [i for i in (fiche.get("proprietaires") or []) if isinstance(i, str)][:10]
+            if ids:
+                docs += await db.users.find({"id": {"$in": ids}}, {"_id": 0, "email": 1}).to_list(10)
+        return list(dict.fromkeys(d["email"].lower() for d in docs if d.get("email")))
 
     async def notify_admins(subject: str, body: str):
         for e in await admin_emails():
@@ -217,10 +227,12 @@ def build_legal_router(
         if user.get("is_admin"):
             raise HTTPException(400, "Le compte administrateur ne peut pas être supprimé d'ici")
         uid, email = user["id"], user.get("email") or ""
-        m = await db.memberships.find_one({"user_id": uid}, {"_id": 0})
-        if m and m.get("stripe_subscription_id") and m.get("status") == "active":
-            await cancel_subscription_now(m["stripe_subscription_id"])
-            await db.memberships.update_one({"user_id": uid}, {"$set": {"status": "canceled", "updated_at": _now()}})
+        # un compte vaut pour toutes les Stations : ses abonnements, partout, sont résiliés
+        brute = getattr(db, "brute", db)
+        async for m in brute.memberships.find({"user_id": uid, "status": "active"}, {"_id": 0}):
+            if m.get("stripe_subscription_id"):
+                await cancel_subscription_now(m["stripe_subscription_id"], m.get("compte"))
+        await brute.memberships.update_many({"user_id": uid, "status": "active"}, {"$set": {"status": "canceled", "updated_at": _now()}})
         await db.chat_messages.delete_many({"author_id": uid})
         await db.chat_dms.delete_many({"from_id": uid})
         await db.chat_presence.delete_many({"user_id": uid})
@@ -242,9 +254,10 @@ def build_legal_router(
     @r.post("/reports")
     async def create_report(data: ReportInput, request: Request, user=Depends(optional_user)):
         rate_limit(request, "report", 20, 3600)
+        __import__("garde").verifier(request)
         if data.reason not in REPORT_REASONS:
             raise HTTPException(400, "Motif de signalement inconnu")
-        if data.target_type not in {"chat", "dm", "comment", "profile", "autre"}:
+        if data.target_type not in {"chat", "dm", "comment", "profile", "oeuvre", "livre", "autre"}:
             raise HTTPException(400, "Type de contenu inconnu")
         email = ((user or {}).get("email") or data.email or "").strip().lower()
         # Identité obligatoire sauf pour les contenus mettant en danger un mineur (art. 16 § 2 c DSA)
@@ -259,6 +272,10 @@ def build_legal_router(
             snapshot = await db.chat_dms.find_one({"id": data.target_id}, {"_id": 0, "id": 1, "from_id": 1, "from_name": 1, "text": 1, "created_at": 1})
         elif data.target_type == "comment" and data.target_id:
             snapshot = await db.comments.find_one({"id": data.target_id}, {"_id": 0})
+        elif data.target_type == "oeuvre" and data.target_id:
+            snapshot = await db.creations.find_one({"id": data.target_id}, {"_id": 0, "id": 1, "title": 1, "rating": 1})
+            if snapshot:
+                snapshot["text"] = f"Œuvre : {snapshot.get('title', '')} (classement : {snapshot.get('rating') or 'aucun'})"
         ref = _ref("SIG")
         doc = {"id": str(uuid.uuid4()), "ref": ref, "created_at": _now(), "status": "ouvert",
                "target_type": data.target_type, "target_id": data.target_id[:80], "reason": data.reason,

@@ -11,9 +11,10 @@ import re
 import asyncio
 import resend
 from pathlib import Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import List, Optional, Dict, Any
 import uuid
+import time
 from datetime import datetime, timezone, timedelta
 import jwt
 import httpx
@@ -22,6 +23,11 @@ import json
 import secrets
 import html as _html
 from pwdlib import PasswordHash
+from sentinelle import build_sentinel
+from planches import build_planches  # noqa: E402
+from remparts import build_remparts, sign_link, check_link, watermark_html
+from tour import build_tour
+import garde
 from legal_api import build_legal_router, check_birthdate, is_minor as _bd_is_minor
 from pywebpush import webpush, WebPushException
 
@@ -31,9 +37,15 @@ load_dotenv(ROOT_DIR / '.env')
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+from tenancy import BaseCloisonnee, STATION, DEFAULT_STATION, station_de, migrer_station  # noqa: E402
+import finances as fin  # noqa: E402
+db_brute = client[os.environ['DB_NAME']]
+db = BaseCloisonnee(db_brute)  # chaque Station ne voit que ses données (tenancy.py) ; les comptes et le registre sont communs
 
-app = FastAPI(title="Stationexus API")
+# le plan complet de l'API (/docs, /openapi.json) ne se publie pas : il guiderait un attaquant route par route.
+# En développement seulement : API_DOCS=1.
+_docs = os.environ.get("API_DOCS") == "1"
+app = FastAPI(title="Stationexus API", docs_url="/docs" if _docs else None, redoc_url="/redoc" if _docs else None, openapi_url="/openapi.json" if _docs else None)
 api_router = APIRouter(prefix="/api")
 
 MAX_AUDIO_BYTES = 12 * 1024 * 1024
@@ -63,6 +75,8 @@ async def _storage_init(force=False):
 
 
 async def _storage_put(path, data, content_type):
+    if STATION.get() != DEFAULT_STATION:
+        path = f"stations/{STATION.get()}/{path}"  # les fichiers de chaque Station dans son propre rayon
     key = await _storage_init()
     async with httpx.AsyncClient(timeout=600) as hc:
         r = await hc.put(f"{OBJ_STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": key, "Content-Type": content_type}, content=data)
@@ -117,11 +131,35 @@ def now_iso():
 
 
 async def require_admin(authorization: Optional[str] = Header(None)):
-    """Toute modification d'administration exige le compte admin connecté."""
+    """Toute modification d'administration exige l'artiste de cette Station (son propriétaire)."""
     user = await get_current_user(authorization)
     if not user.get("is_admin"):
         raise HTTPException(403, "Réservé à l'administrateur")
     return user
+
+
+async def require_plateforme(authorization: Optional[str] = Header(None)):
+    """La plateforme elle-même (tour de contrôle, défense, registre, documents) : son administrateur seul."""
+    user = await get_current_user(authorization)
+    if not user.get("plateforme"):
+        raise HTTPException(403, "Réservé à l'administrateur de la plateforme")
+    return user
+
+
+async def _proprietaire_ici(u: dict) -> bool:
+    """Le rôle dans la Station courante : dans la première, l'admin historique ; ailleurs, les propriétaires inscrits au registre."""
+    st = STATION.get()
+    if st == DEFAULT_STATION:
+        return bool(u.get("is_admin"))
+    fiche = await db.stations.find_one({"slug": st}, {"_id": 0, "proprietaires": 1}) or {}
+    return u.get("id") in (fiche.get("proprietaires") or [])
+
+
+async def _admin_ici(uid: Optional[str]) -> bool:
+    if not uid:
+        return False
+    u = await db.users.find_one({"id": uid}, {"_id": 0, "id": 1, "is_admin": 1})
+    return bool(u) and await _proprietaire_ici(u)
 
 
 # ---------------- Models ----------------
@@ -137,6 +175,24 @@ class Episode(BaseModel):
     early_days: int = 0             # avant-première : visible X jours plus tôt pour les soutiens
     early_tier: Optional[str] = ""  # palier minimum pour l'avant-première ("" = tout abonné actif)
     early: bool = False             # calculé : visible en avant-première pour ce visiteur
+    masque: bool = False            # masqué : le public ne le voit plus, rien n'est supprimé (image, musique, commentaires gardés)
+
+
+class Track(BaseModel):
+    """Un titre d'album : son fichier (gardé à part, jamais servi sans droit), ses paroles, ses crédits, son clip et son prix seul."""
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str = ""
+    audio_id: Optional[str] = ""      # média « track » (jamais servi par /assets : seulement par le lien éphémère)
+    has_audio: bool = False           # calculé
+    duration: float = 0.0             # secondes (lue à l'import)
+    lyrics: Optional[str] = ""
+    credits: Optional[str] = ""
+    note: Optional[str] = ""          # le mot de l'artiste : l'histoire du morceau (public, c'est ce qui donne envie)
+    clip_url: Optional[str] = ""      # le clip (YouTube, Vimeo…)
+    price_eur: float = 0.0            # prix du titre seul (0 = vendu seulement avec l'album)
+    preview_start: float = 0.0        # où commence l'extrait (secondes)
+    locked: bool = False              # calculé : ce visiteur n'a que l'extrait
+    owned: bool = False               # calculé : ce visiteur a acheté ce titre seul
 
 
 class Chapter(BaseModel):
@@ -151,7 +207,10 @@ class Chapter(BaseModel):
     early_days: int = 0             # avant-première : visible X jours plus tôt pour les soutiens
     early_tier: Optional[str] = ""  # palier minimum pour l'avant-première ("" = tout abonné actif)
     early: bool = False             # calculé : visible en avant-première pour ce visiteur
+    masque: bool = False            # masqué : le public ne le voit plus, rien n'est supprimé (image, musique, commentaires gardés)
     locked: bool = False        # computed: chapter requires purchase/subscription (content stripped)
+    planches: List[str] = []    # les pages d'un manga, d'une BD ou d'un webtoon (planches.py) ; seul l'envoi les change
+    pages: int = 0              # leur nombre, visible même quand le chapitre est verrouillé
 
 
 class Embed(BaseModel):
@@ -165,6 +224,7 @@ class Creation(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     title: str
     kanji: Optional[str] = ""
+    sens_lecture: Optional[str] = ""  # planches : ltr (BD), rtl (manga), vertical (webtoon)
     category: str
     tagline: Optional[str] = ""
     synopsis: Optional[str] = ""
@@ -187,7 +247,10 @@ class Creation(BaseModel):
     buy_url: Optional[str] = ""
     chapter_display: str = "button"  # button | image — how chapters show on the detail page
     unit_display: str = "movix"      # movix (menu déroulant + grande affiche) | list (liste complète)
+    unit_view: str = ""             # vue par défaut des épisodes dans le monde : "" (auto) | grid | list
+    text_size: str = "m"            # taille du texte par défaut : s | m | l | xl
     unit_label: Optional[str] = ""   # libellé de section personnalisable (Épisodes, Saisons, Tomes, Volumes…)
+    serie_video: bool = False        # une œuvre en épisodes que l'auteur a dite « série vidéo » (sinon : on lui demande)
     chapter_size: str = "md"         # sm | md | lg | xl — size of chapter/episode cards on the fiche
     button_size: str = "md"          # md | lg — size of the main action buttons
     world_style: Optional[str] = ""
@@ -195,17 +258,20 @@ class Creation(BaseModel):
     object_format: Optional[str] = ""  # objet sur les étagères : livre, vhs, vinyle ("" = selon l'œuvre)
     univers: Optional[str] = ""        # univers (monde) qui regroupe plusieurs œuvres ; page /univers/<nom>
     jaquette: Dict[str, Any] = Field(default_factory=dict)  # jaquette propre à l\'œuvre (tranche, bande du haut, titre sur l\'image)
+    world_look: Dict[str, Any] = Field(default_factory=dict)  # réglages du monde de l'œuvre : accent, effet, quantité, ouverture
     credits: List[Dict[str, Any]] = Field(default_factory=list)  # qui a travaillé sur l'œuvre : [{ name, role, link }]
     reader_look: Optional[str] = ""    # thème de page du lecteur (ambiances d'Alexandrie : gothique, washi…) ("" = selon le thème du monde)
     units_cols: Optional[int] = 0      # vignettes de chapitres par ligne sur ordinateur (0 = automatique, 1 à 5)
     units_cols_phone: Optional[int] = 0  # vignettes par ligne sur téléphone (0 = automatique, 1 à 3)
     episodes: List[Episode] = Field(default_factory=list)
+    tracks: List[Track] = Field(default_factory=list)
     chapters: List[Chapter] = Field(default_factory=list)
     chapters_count: int = 0
     has_audio: bool = False
     has_reading_audio: bool = False
     has_poster: bool = False
     has_bg: bool = False
+    brouillon: bool = False             # pas encore sur la Station : la création vit dans l'Atelier, le public ne la voit pas
     coming_soon: bool = False
     release_month: Optional[str] = ""   # French month name or ""
     release_year: Optional[str] = ""    # e.g. "2026" or ""
@@ -213,6 +279,9 @@ class Creation(BaseModel):
     is_paid: bool = False               # monetization: requires purchase or membership
     price_eur: float = 0.0              # unit price in euros
     free_chapters: int = 0              # number of first chapters readable for free (chapters launch_type)
+    acces: str = ""                     # libre | achat | abonnement | les_deux ("" = d'après is_paid : achat ou abonnement)
+    acces_palier: str = ""              # abonnement : le palier minimum ("" = tout abonné actif)
+    fiche: str = "ouverte"              # ce que voit celui qui n'a pas accès : ouverte (tout l'intérieur, verrouillé) | fermee (l'aperçu seulement)
     status: str = ""                    # "en_cours" | "a_venir" | "termine" | ""
     intention_enabled: bool = False
     intention_title: str = "Intentions de l'auteur"
@@ -220,17 +289,33 @@ class Creation(BaseModel):
     intention_images: List[str] = Field(default_factory=list)  # base64 making-of images
     intention_file_id: str = ""          # media_assets id of a downloadable dossier
     intention_file_name: str = ""
+    # licence de l'œuvre (droits d'auteur), façon itch.io : une licence par défaut, jamais à chercher
+    license: Optional[str] = ""        # "" = celle de la Station (par défaut : tous droits réservés)
+    license_note: Optional[str] = ""   # précision de l'artiste (ex. « usage en classe autorisé »)
+    # la classification par âge (tp, 10, 12, 16, 18) et ce qui la justifie ; le flou de la couverture, pour le 18+ seulement
+    rating: Optional[str] = ""
+    rating_topics: List[str] = Field(default_factory=list)
+    rating_blur: bool = False
+    filigrane_visible: bool = False      # une marque visible discrète (le pseudo du lecteur) sur la lecture d'une œuvre payante
     has_intention: bool = False          # computed for list responses
     locked: bool = False                # computed for the requesting user: no access to paid content
     owned: bool = False                 # computed: current user owns this creation (unit purchase)
+    acces_ok: bool = False              # calculé : ce visiteur a accès à tout
+    caches: int = 0                     # calculé : fiche fermée, nombre de parties cachées
     next_release: Optional[Dict[str, Any]] = None  # calculé : la prochaine sortie programmée (compte à rebours)
     created_at: str = Field(default_factory=now_iso)
     updated_at: str = Field(default_factory=now_iso)
 
 
+RATINGS = {"tp", "10", "12", "16", "18"}
+RATING_TOPICS = {"violence", "sexe", "langage", "drogue", "peur", "sensible"}
+LICENSES = {"tous-droits", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa", "cc-by-nd", "cc-by-nc-nd", "cc0", "perso", "commerciale"}
+
+
 class CreationInput(BaseModel):
     title: str
     kanji: Optional[str] = ""
+    sens_lecture: Optional[str] = ""
     category: str
     tagline: Optional[str] = ""
     synopsis: Optional[str] = ""
@@ -258,14 +343,20 @@ class CreationInput(BaseModel):
     object_format: Optional[str] = ""  # objet sur les étagères : livre, vhs, vinyle ("" = selon l'œuvre)
     univers: Optional[str] = ""        # univers (monde) qui regroupe plusieurs œuvres ; page /univers/<nom>
     jaquette: Dict[str, Any] = Field(default_factory=dict)  # jaquette propre à l\'œuvre (tranche, bande du haut, titre sur l\'image)
+    world_look: Dict[str, Any] = Field(default_factory=dict)  # réglages du monde de l'œuvre : accent, effet, quantité, ouverture
     credits: List[Dict[str, Any]] = Field(default_factory=list)  # qui a travaillé sur l'œuvre : [{ name, role, link }]
     reader_look: Optional[str] = ""    # thème de page du lecteur (ambiances d'Alexandrie : gothique, washi…) ("" = selon le thème du monde)
     units_cols: Optional[int] = 0      # vignettes de chapitres par ligne sur ordinateur (0 = automatique, 1 à 5)
     units_cols_phone: Optional[int] = 0  # vignettes par ligne sur téléphone (0 = automatique, 1 à 3)
     unit_display: str = "movix"
+    unit_view: str = ""
+    text_size: str = "m"
     unit_label: Optional[str] = ""
+    serie_video: bool = False
     episodes: List[Episode] = Field(default_factory=list)
+    tracks: List[Track] = Field(default_factory=list)
     chapters: List[Chapter] = Field(default_factory=list)
+    brouillon: bool = False
     coming_soon: bool = False
     release_month: Optional[str] = ""
     release_year: Optional[str] = ""
@@ -273,6 +364,9 @@ class CreationInput(BaseModel):
     is_paid: bool = False
     price_eur: float = 0.0
     free_chapters: int = 0
+    acces: str = ""                     # libre | achat | abonnement | les_deux ("" = d'après is_paid : achat ou abonnement)
+    acces_palier: str = ""              # abonnement : le palier minimum ("" = tout abonné actif)
+    fiche: str = "ouverte"              # ce que voit celui qui n'a pas accès : ouverte (tout l'intérieur, verrouillé) | fermee (l'aperçu seulement)
     status: str = ""
     intention_enabled: bool = False
     intention_title: str = "Intentions de l'auteur"
@@ -280,6 +374,40 @@ class CreationInput(BaseModel):
     intention_images: List[str] = Field(default_factory=list)
     intention_file_id: str = ""
     intention_file_name: str = ""
+    # licence de l'œuvre (droits d'auteur), façon itch.io : une licence par défaut, jamais à chercher
+    license: Optional[str] = ""        # "" = celle de la Station (par défaut : tous droits réservés)
+    license_note: Optional[str] = ""   # précision de l'artiste (ex. « usage en classe autorisé »)
+    rating: Optional[str] = ""
+    rating_topics: List[str] = Field(default_factory=list)
+    rating_blur: bool = False
+    filigrane_visible: bool = False
+
+    @field_validator("rating")
+    @classmethod
+    def _rating(cls, v):
+        return v if v in RATINGS else ""
+
+    @field_validator("rating_topics")
+    @classmethod
+    def _rtopics(cls, v):
+        return [t for t in dict.fromkeys(v or []) if t in RATING_TOPICS][:8]
+
+    @model_validator(mode="after")
+    def _blur18(self):
+        # le flou n'existe que pour le 18+, et seulement si l'artiste le demande
+        if self.rating != "18":
+            self.rating_blur = False
+        return self
+
+    @field_validator("license")
+    @classmethod
+    def _lic(cls, v):
+        return v if v in LICENSES else ""
+
+    @field_validator("license_note")
+    @classmethod
+    def _lic_note(cls, v):
+        return re.sub(r"[<>]", "", re.sub(r"<[^>]*>", "", str(v or ""))).strip()[:300]
 
 
 class Category(BaseModel):
@@ -366,10 +494,41 @@ class Profile(BaseModel):
     tier_name: Optional[str] = ""    # computed
 
 
+# les portraits de l'Équipe Nexus ne sont qu'à elle : personne ne peut se faire passer pour l'une d'elles.
+# Les visages 1-bit (mono/) sont réservés aux Effaceurs du Black Gate, à Punk et aux personnages à venir.
+_TEAM_PORTRAIT = re.compile(r"portraits/(retro/s-|equipe/)", re.I)
+_MONO_PORTRAIT = re.compile(r"portraits/mono/", re.I)
+
+
+from pseudos import interdit as _pseudo_interdit  # noqa: E402
+
+
+def _pseudo_ok(v):
+    """Un pseudo nazi, sexuel ou insultant n'est pas accepté (même écrit de travers) : voir pseudos.py."""
+    if v and _pseudo_interdit(v):
+        raise ValueError("Ce pseudo n'est pas accepté sur la Station. Choisis-en un autre.")
+    # pas de balises, pas de caractères de contrôle, une longueur raisonnable : un pseudo n'est jamais du code
+    if v and (re.search(r"[<>]|[\x00-\x1f\x7f]", v) or len(v) > 60):
+        raise ValueError("Un pseudo ne contient ni « < » ni « > », et fait 60 caractères au plus.")
+    return v
+
+
+def _no_team_portrait(v):
+    if v and _TEAM_PORTRAIT.search(str(v)[:400]):
+        raise ValueError("Ce portrait est réservé à l'Équipe Nexus")
+    # un ancien choix 1-bit (avant qu'ils soient réservés) : on le retire en silence, le compte garde son initiale
+    if v and _MONO_PORTRAIT.search(str(v)[:400]):
+        return ""
+    return v
+
+
 class ProfileInput(BaseModel):
     id: str
     name: str
+    _pseudo = field_validator("name")(classmethod(lambda cls, v: _pseudo_ok(v)))
     avatar: Optional[str] = ""
+
+    _team = field_validator("avatar")(classmethod(lambda cls, v: _no_team_portrait(v)))
     email: Optional[str] = ""
     instagram: Optional[str] = ""
     account_id: Optional[str] = ""
@@ -398,6 +557,8 @@ DEFAULT_SITE_DESCRIPTION = "Station Nexus — la station cosmique de Brichel Lou
 class SiteSettings(BaseModel):
     site_description: str = DEFAULT_SITE_DESCRIPTION
     launch_sounds: Dict[str, str] = Field(default_factory=dict)
+    demarrage: Dict[str, str] = Field(default_factory=dict)  # Paramètres › Apparence › Démarrage : le splash de la Station et celui de l'Atelier (scène + son), le son du Shop, de chaque univers, du lancement d'une œuvre
+    branchements: Dict[str, str] = Field(default_factory=dict)  # le son de chaque moment de la Station (splash, quêtes, Effaceurs…) : choisi par l'admin, entendu par tous
     release_mail_all: bool = False  # à chaque sortie, prévenir aussi tous les abonnés de la newsletter (pas seulement « Me prévenir »)  # son du lancement par format (livre, vhs, vinyle) : choisi par l'admin, entendu par tous
     name: str = "Brichel Louzala"
     bio: str = "Créateur d'histoires, d'univers et d'émotions. Bienvenue dans ma station."
@@ -407,6 +568,7 @@ class SiteSettings(BaseModel):
     youtube: str = "Brichel Louzala"
     default_ambience_id: Optional[str] = ""
     albums_hidden: List[str] = Field(default_factory=list)  # albums de la Station masqués par l'admin (clés de data/albums.json)
+    worlds_deleted: List[str] = Field(default_factory=list)  # mondes supprimés définitivement par l'admin (ils disparaissent de l'éditeur ; une œuvre qui l'utilisait repasse en automatique)
     albums_meta: Dict[str, Any] = Field(default_factory=dict)  # par album : pochette choisie par l'admin (decor:<id>, album:<clé> ou adresse)
     default_play_mode: str = "loop"           # loop | sequence | shuffle (jukebox)
     experience: str = "nexus"                  # expérience de la station publique, choisie par l'admin pour tout le monde
@@ -428,6 +590,8 @@ class SiteSettings(BaseModel):
     home_show_titles: bool = True             # afficher les titres sur les cartes
     home_shelves: List[str] = Field(default_factory=lambda: ["soutien", "membres", "nouveautes"])  # pages en bas (Big Picture)
     intro_type: str = "tengoku"   # animation key or "video"
+    materialize: str = "futur"    # entrée dans la Station depuis le Marketplace : futur | peinture | cozy | fantasy | dark
+    materialize_img: str = ""     # œuvre dont l'image sert à l'entrée (vide : la première avec une image)
     intro_has_video: bool = False
     intro_hidden: List[str] = Field(default_factory=list)
     welcome_messages: List[str] = Field(default_factory=lambda: [
@@ -510,6 +674,103 @@ class SiteSettings(BaseModel):
     fiche_support_thanks_title: str = "Merci pour ton soutien 💛"
     fiche_support_thanks_body: str = "Grâce à toi, cette création et tout l'univers de la station peuvent exister. Tu es une étoile ✨"
     tour_texts: Dict[str, Any] = Field(default_factory=dict)
+    # les répliques de l'Équipe Nexus réécrites par l'admin (tour de contrôle › Équipe) : « script.noeud » → texte (variantes séparées par « | »)
+    equipe_textes: Dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("equipe_textes")
+    @classmethod
+    def _eq_textes(cls, v):
+        out = {}
+        for k, t in list((v or {}).items())[:800]:
+            if re.fullmatch(r"[a-z0-9_]{1,40}\.[a-z0-9_]{1,60}", str(k)) and isinstance(t, str) and t.strip():
+                out[k] = re.sub(r"[<>]", "", t)[:1500]
+        return out
+    # la récompense de chaque quête, réglée par l'admin (tour de contrôle › Équipe) : « quête » → {type, id}
+    quetes_recompenses: Dict[str, Dict[str, str]] = Field(default_factory=dict)
+
+    @field_validator("quetes_recompenses")
+    @classmethod
+    def _q_rec(cls, v):
+        out = {}
+        for k, r in list((v or {}).items())[:200]:
+            if re.fullmatch(r"[a-z0-9_]{1,40}", str(k)) and isinstance(r, dict) and r.get("type") in ("artefact", "theme", "fond", "album", "aucune") \
+                    and re.fullmatch(r"[a-z0-9_\-]{0,80}", str(r.get("id") or "")):
+                out[k] = {"type": r["type"], "id": str(r.get("id") or "")}
+        return out
+    # la une du Nexus (Marketplace) : les événements de la Station, façon Steam (promotions, festivals, annonces), réglés dans la tour
+    evenements_nexus: List[Dict[str, Any]] = Field(default_factory=list)
+
+    @field_validator("evenements_nexus")
+    @classmethod
+    def _evts(cls, v):
+        txt = lambda x, n: re.sub(r"[<>]", "", str(x or ""))[:n]
+        out = []
+        for e in list(v or [])[:40]:
+            if not isinstance(e, dict) or not re.fullmatch(r"ev_[a-z0-9_]{1,30}", str(e.get("id") or "")):
+                continue
+            img = str(e.get("image") or "")
+            out.append({"id": e["id"], "actif": bool(e.get("actif", True)),
+                        "type": e.get("type") if e.get("type") in ("promotion", "festival", "annonce") else "annonce",
+                        "titre": txt(e.get("titre"), 90) or "Sans titre", "accroche": txt(e.get("accroche"), 160), "texte": txt(e.get("texte"), 3000),
+                        "image": img if re.fullmatch(r"(https://[^\s\"'<>]{1,600}|/api/[^\s\"'<>]{1,300})", img) else "",
+                        "couleur": e.get("couleur") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(e.get("couleur") or "")) else "#e2453a",
+                        "du": e.get("du") if re.fullmatch(r"\d{4}-\d\d-\d\d", str(e.get("du") or "")) else "",
+                        "au": e.get("au") if re.fullmatch(r"\d{4}-\d\d-\d\d", str(e.get("au") or "")) else "",
+                        "remise": max(0, min(90, int(e.get("remise") or 0))),
+                        "oeuvres": [str(x)[:60] for x in list(e.get("oeuvres") or [])[:60] if re.fullmatch(r"[\w-]{1,60}", str(x))]})
+        return out
+    # les quêtes créées par l'admin dans la tour de contrôle (même moteur que les autres) : on garde la forme, on borne tout, on retire le HTML
+    quetes_perso: List[Dict[str, Any]] = Field(default_factory=list)
+
+    @field_validator("quetes_perso")
+    @classmethod
+    def _q_perso(cls, v):
+        EQ = ("sayuri", "rei", "elise", "ines", "mina", "punk", "sans_signature", "collectionneuse", "archiviste", "chapeau", "relieur", "sans_couleur")
+        HOTES = ("rei", "ines", "sayuri")
+        EXPR = ("neutre", "sourire", "heureuse", "serieuse", "inquiete", "surprise", "rougit")
+        txt = lambda x, n: re.sub(r"[<>]", "", str(x or ""))[:n]
+        out = []
+        for q in list(v or [])[:60]:
+            if not isinstance(q, dict) or not re.fullmatch(r"perso_[a-z0-9_]{1,30}", str(q.get("id") or "")):
+                continue
+            steps = []
+            for st in list(q.get("steps") or [])[:8]:
+                if not isinstance(st, dict) or st.get("who") not in HOTES:
+                    continue
+                def _si(x):  # une réplique qui change selon un choix passé : {q: quête, c: numéro de la réponse}
+                    if isinstance(x, dict) and re.fullmatch(r"[a-z0-9_]{1,40}", str(x.get("q") or "")):
+                        return {"q": x["q"], "c": str(x.get("c") or "0")[:4]}
+                    return None
+                lignes = [{"who": l.get("who") if l.get("who") in EQ else st["who"], "expr": l.get("expr") if l.get("expr") in EXPR else "neutre",
+                           "say": txt(l.get("say"), 1500), "ici": bool(l.get("ici")), "si": _si(l.get("si")), "sinon": txt(l.get("sinon"), 1500)}
+                          for l in list(st.get("lignes") or [])[:20] if isinstance(l, dict) and str(l.get("say") or "").strip()]
+                if not lignes:
+                    continue
+                # les réponses : un texte (« TOI »), et la réplique qui y répond (facultative) ; le choix est retenu pour la suite
+                reps = []
+                for r in list(st.get("reponses") or [])[:3]:
+                    me, rs = (r.get("me"), r.get("say")) if isinstance(r, dict) else (r, "")
+                    if str(me or "").strip():
+                        reps.append({"me": txt(me, 200), "say": txt(rs, 1500)})
+                steps.append({"who": st["who"], "lignes": lignes, "reponses": reps})
+            if not steps:
+                continue
+            c = q.get("cond") or {}
+            cond = {"who": c.get("who") if c.get("who") in EQ else "", "n": max(0, min(200, int(c.get("n") or 0))),
+                    "apres": str(c.get("apres") or "") if re.fullmatch(r"[a-z0-9_]{0,40}", str(c.get("apres") or "")) else ""}
+            t = q.get("temp") or {}
+            temp = None
+            if isinstance(t, dict) and re.fullmatch(r"\d\d-\d\d", str(t.get("du") or "")) and re.fullmatch(r"\d\d-\d\d", str(t.get("au") or "")):
+                temp = {"du": t["du"], "au": t["au"]}
+            elif isinstance(t, dict) and t.get("periode"):
+                temp = {"periode": max(2, min(400, int(t.get("periode") or 30))), "dure": max(1, min(60, int(t.get("dure") or 3))), "decal": max(0, min(400, int(t.get("decal") or 0)))}
+            r = q.get("recompense") or {}
+            rec = {"type": r.get("type") if r.get("type") in ("artefact", "theme", "fond", "album", "aucune") else "aucune",
+                   "id": str(r.get("id") or "") if re.fullmatch(r"[a-z0-9_\-]{0,80}", str(r.get("id") or "")) else "", "souvenir": txt(r.get("souvenir"), 80)}
+            out.append({"id": q["id"], "actif": bool(q.get("actif", True)), "type": q.get("type") if q.get("type") in ("histoire", "secondaire", "artefact", "tutoriel") else "secondaire",
+                        "titre": txt(q.get("titre"), 80) or "Sans titre", "resume": txt(q.get("resume"), 400), "quand": txt(q.get("quand"), 120),
+                        "cond": cond, "temp": temp, "recompense": rec, "steps": steps})
+        return out
     cosmic_bunny_tips: Dict[str, List[Dict[str, str]]] = Field(default_factory=lambda: {
         "home": [
             {"text": "Coucou toi ! Moi c'est Cosmic Bunny 🐰, ta copilote de l'espace. Je te fais le tour du vaisseau ?", "button_label": "Personnaliser la station ⚙️", "button_target": "/parametres"},
@@ -578,6 +839,7 @@ def _lighten(doc: dict, keep_gallery_chapters: bool = False) -> dict:
         doc["gallery"] = []
         doc["chapters"] = []
         doc["episodes"] = []
+        doc["tracks"] = []
         doc["intention_images"] = []
         doc["intention_text"] = ""
     return doc
@@ -616,15 +878,45 @@ async def _user_owns(uid: Optional[str], cid: str) -> bool:
     return bool(await db.purchases.find_one({"user_id": uid, "creation_id": cid}))
 
 
+async def _titres_achetes(uid: Optional[str], cid: str) -> set:
+    if not uid:
+        return set()
+    return {p["creation_id"].split("#", 1)[1] async for p in db.purchases.find({"user_id": uid, "creation_id": {"$regex": "^" + re.escape(cid) + "#"}}, {"_id": 0, "creation_id": 1})}
+
+
+async def _titres_du_visiteur(doc: dict, uid: Optional[str], is_admin: bool) -> dict:
+    """Les titres achetés seuls se débloquent ; le fichier d'un titre ne part jamais vers un visiteur (seulement l'admin, pour l'éditeur)."""
+    tracks = doc.get("tracks") or []
+    if not tracks:
+        return doc
+    mine = await _titres_achetes(uid, doc["id"])
+    for tr in tracks:
+        tr["owned"] = tr.get("id") in mine
+        tr["has_audio"] = bool(tr.get("audio_id"))
+        if not is_admin:
+            tr["audio_id"] = ""
+    return doc
+
+
 async def _user_has_access(uid: Optional[str], doc: dict) -> bool:
-    """Full access to a creation's paid content."""
-    if not doc.get("is_paid"):
+    """Tout le contenu d'une œuvre, selon son mode d'accès : libre, achat, abonnement (palier minimum), ou les deux."""
+    a = _acces_de(doc)
+    if a == "libre":
         return True
     if not uid:
         return False
-    if await _user_owns(uid, doc["id"]):
+    if a in ("achat", "les_deux") and await _user_owns(uid, doc["id"]):
         return True
-    return await _membership_active(uid)
+    if a in ("abonnement", "les_deux"):
+        tier = await _member_tier(uid)
+        if not tier:
+            return False
+        need = doc.get("acces_palier") or ""
+        if not need:
+            return True
+        tiers = await _site_tiers()
+        return _tier_rank(tiers, tier) >= _tier_rank(tiers, need)
+    return False
 
 
 def _parse_iso(v: str) -> Optional[datetime]:
@@ -652,6 +944,8 @@ def _hide_unreleased(doc: dict, member_tier: Optional[str] = None, tiers: Option
     for key in ("chapters", "episodes"):
         keep = []
         for i, u in enumerate(doc.get(key) or []):
+            if u.get("masque"):
+                continue  # masqué par l'auteur : il n'existe pas pour le public
             t = _parse_iso(u.get("release_at"))
             if not t or t <= now:
                 keep.append(u)
@@ -689,7 +983,14 @@ async def _site_tiers() -> List[dict]:
 def _gate_creation(doc: dict, has_access: bool, owned: bool) -> dict:
     """Strip locked chapter content and flag the creation for the frontend paywall."""
     doc["owned"] = owned
+    doc["acces_ok"] = bool(has_access)
     is_paid = bool(doc.get("is_paid"))
+    free_t = int(doc.get("free_chapters") or 0)  # les N premiers titres sont libres, comme les N premiers chapitres
+    for i, tr in enumerate(doc.get("tracks") or []):
+        tr["has_audio"] = bool(tr.get("audio_id") or tr.get("has_audio"))
+        tr["locked"] = bool(is_paid and not has_access and not tr.get("owned") and i >= free_t)
+        if tr["locked"]:
+            tr["lyrics"] = ""
     if not is_paid or has_access:
         doc["locked"] = False
         for ch in (doc.get("chapters") or []):
@@ -704,6 +1005,19 @@ def _gate_creation(doc: dict, has_access: bool, owned: bool) -> dict:
             ch["locked"] = True
             ch["content"] = ""
             ch["image"] = ""
+            ch["planches"] = []
+    # Fiche fermée : celui qui n'a pas accès ne voit que l'aperçu (les parties libres) ; le reste n'existe pas pour lui
+    if doc.get("fiche") == "fermee":
+        cach = 0
+        for key in ("chapters", "episodes", "tracks"):
+            L = doc.get(key) or []
+            if key == "chapters":
+                keep = [u for u in L if not u.get("locked")]
+            else:
+                keep = L[:free_n] if key == "episodes" else [t for t in L if not t.get("locked")]
+            cach += len(L) - len(keep)
+            doc[key] = keep
+        doc["caches"] = cach
     # Film/reader creations without free chapters are fully locked
     doc["locked"] = True
     if doc.get("launch_type") == "chapters" and free_n > 0:
@@ -711,7 +1025,32 @@ def _gate_creation(doc: dict, has_access: bool, owned: bool) -> dict:
     return doc
 
 
-_HEAVY = ["poster", "bg_image", "gallery", "chapters", "episodes", "intention_images", "intention_text"]
+async def _viewer_minor(uid: Optional[str]) -> bool:
+    """Un compte dont la date de naissance dit moins de 18 ans (les visiteurs anonymes passent par la confirmation d'âge)."""
+    if not uid:
+        return False
+    u = await db.users.find_one({"id": uid}, {"_id": 0, "birthdate": 1})
+    return _bd_is_minor((u or {}).get("birthdate"))
+
+
+def _strip_adult(doc: dict) -> dict:
+    """Une œuvre 18+ vue par un compte mineur : rien de son contenu ne part (ni texte, ni vidéo, ni lien)."""
+    for ch in (doc.get("chapters") or []):
+        ch["content"] = ""; ch["image"] = ""; ch["locked"] = True; ch["planches"] = []
+    for tr in (doc.get("tracks") or []):
+        tr["lyrics"] = ""; tr["clip_url"] = ""; tr["locked"] = True; tr["owned"] = False
+    for ep in (doc.get("episodes") or []):
+        for k in ("url", "content", "description", "image"):
+            if k in ep:
+                ep[k] = ""
+    for k in ("film_url", "launch_url", "trailer_url", "intention_text"):
+        if doc.get(k):
+            doc[k] = ""
+    doc["gallery"] = []; doc["has_film"] = False; doc["locked"] = True
+    return doc
+
+
+_HEAVY = ["poster", "bg_image", "gallery", "chapters", "episodes", "tracks", "intention_images", "intention_text"]
 
 
 def _nz(f):
@@ -728,19 +1067,57 @@ async def _light_creations(q: dict) -> list:
     }}, {"$project": {"_id": 0, **{k: 0 for k in _HEAVY}}}, {"$sort": {"order": 1}}]
     docs = await db.creations.aggregate(pipe, allowDiskUse=True).to_list(1000)
     for d in docs:
-        d.update(poster="", bg_image="", gallery=[], chapters=[], episodes=[], intention_images=[], intention_text="")
+        d.update(poster="", bg_image="", gallery=[], chapters=[], episodes=[], tracks=[], intention_images=[], intention_text="")
     return [Creation(**d) for d in docs]
 
 
 # ---------------- Creations ----------------
 @api_router.get("/creations", response_model=List[Creation])
-async def list_creations(category: Optional[str] = None):
-    q = {"category": category} if category else {}
+async def list_creations(category: Optional[str] = None, authorization: Optional[str] = Header(None)):
+    q: Dict[str, Any] = {"category": category} if category else {}
+    # une création en brouillon (pas encore publiée depuis l'Atelier) n'existe que pour l'admin
+    uid = await _optional_uid(authorization)
+    if not (uid and await _admin_ici(uid)):
+        q["brouillon"] = {"$ne": True}
     return await _light_creations(q)
 
 
+@api_router.get("/garde/defi")
+async def garde_defi(request: Request):
+    """Un défi anti-robot signé (voir garde.py)."""
+    rate_limit(request, "garde", 120, 600)
+    return garde.defi(_client_ip(request))
+
+
+@api_router.get("/sorties")
+async def recent_releases(days: int = 30):
+    """Ce qui vient de sortir (pour qu'Inès l'annonce aux visiteurs) : les chapitres et épisodes dont la sortie programmée
+    est passée depuis moins de `days` jours, les œuvres ajoutées récemment, et la prochaine sortie à venir.
+    Lecture seule, rien d'autre que des titres et des dates publiques."""
+    now = datetime.now(timezone.utc); since = now - timedelta(days=max(1, min(int(days or 30), 90)))
+    proj = {"_id": 0, "id": 1, "title": 1, "created_at": 1, "chapters.id": 1, "chapters.title": 1, "chapters.release_at": 1, "chapters.masque": 1,
+            "episodes.id": 1, "episodes.title": 1, "episodes.release_at": 1, "episodes.masque": 1}
+    out, nxt = [], None
+    async for d in db.creations.find({}, proj):
+        for key, unit in (("chapters", "chapter"), ("episodes", "episode")):
+            for i, u in enumerate(d.get(key) or []):
+                t = _parse_iso(u.get("release_at"))
+                if not t or u.get("masque"):
+                    continue
+                item = {"id": d["id"], "titre": d.get("title") or "", "unit": unit, "index": i + 1, "title": (u.get("title") or "")[:120], "at": t.isoformat()}
+                if since <= t <= now:
+                    out.append(item)
+                elif t > now and (not nxt or t < _parse_iso(nxt["at"])):
+                    nxt = item
+        c = _parse_iso(d.get("created_at"))
+        if c and c >= since:
+            out.append({"id": d["id"], "titre": d.get("title") or "", "unit": "oeuvre", "index": 0, "title": "", "at": c.isoformat()})
+    out.sort(key=lambda x: x["at"], reverse=True)
+    return {"recent": out[:12], "next": nxt}
+
+
 @api_router.get("/creations/{cid}", response_model=Creation)
-async def get_creation(cid: str, media: bool = False, authorization: Optional[str] = Header(None)):
+async def get_creation(cid: str, request: Request, media: bool = False, authorization: Optional[str] = Header(None)):
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Création introuvable")
@@ -749,22 +1126,44 @@ async def get_creation(cid: str, media: bool = False, authorization: Optional[st
     has_access = await _user_has_access(uid, doc)
     is_admin = False
     if uid:
-        u = await db.users.find_one({"id": uid}, {"_id": 0, "is_admin": 1})
-        is_admin = bool(u and u.get("is_admin"))
+        is_admin = await _admin_ici(uid)
+    if doc.get("brouillon") and not is_admin:
+        raise HTTPException(404, "Création introuvable")
     if not has_access and is_admin:
         # admin must always receive full content, otherwise saving the editor would wipe locked chapters
         has_access = True
     if not is_admin:
         doc = _hide_unreleased(doc, await _member_tier(uid), await _site_tiers())
+    if not is_admin and doc.get("rating") == "18" and await _viewer_minor(uid):
+        doc = _strip_adult(doc)
     owned = await _user_owns(uid, cid)
+    doc = await _titres_du_visiteur(doc, uid, is_admin)
     if media:
         doc["has_poster"] = bool(doc.get("poster"))
         doc["has_bg"] = bool(doc.get("bg_image"))
         doc["chapters_count"] = len(doc.get("chapters") or [])
         doc = _gate_creation(doc, has_access, owned)
+        if not is_admin:
+            doc = await _filigrane(doc, uid, request, cid)
         return Creation(**doc)
     doc = _gate_creation(_lighten(doc, keep_gallery_chapters=True), has_access, owned)
+    if not is_admin:
+        doc = await _filigrane(doc, uid, request, cid)
     return Creation(**doc)
+
+
+async def _filigrane(doc: dict, uid: Optional[str], request: Request, cid: str) -> dict:
+    """Le filigrane invisible : chaque lecteur reçoit le texte avec sa propre marque (invisible, elle suit le copier-coller)."""
+    parts = [x for x in (doc.get("chapters") or []) + (doc.get("episodes") or []) if isinstance(x, dict) and (x.get("content") or "").strip()]
+    if not parts:
+        return doc
+    try:
+        code = await REMPARTS["reader_mark"](uid, request, cid)
+        for x in parts:
+            x["content"] = watermark_html(x["content"], code)
+    except Exception as e:  # noqa: BLE001 — le filigrane ne doit jamais empêcher de lire
+        logger.error("filigrane: %s", e)
+    return doc
 
 
 _THUMBS: Dict[str, bytes] = {}
@@ -815,25 +1214,47 @@ async def get_creation_bg(cid: str):
     return _serve_image(doc.get("bg_image"))
 
 
+def _norm_acces(data: dict) -> dict:
+    """Le mode d'accès décide de is_paid (gardé pour tout ce qui le lit déjà)."""
+    a = data.get("acces") or ""
+    if a not in ("", "libre", "achat", "abonnement", "les_deux"):
+        a = ""
+    data["acces"] = a
+    if a:
+        data["is_paid"] = a != "libre"
+    if data.get("fiche") not in ("ouverte", "fermee"):
+        data["fiche"] = "ouverte"
+    data["acces_palier"] = re.sub(r"[^a-z0-9_-]", "", str(data.get("acces_palier") or "").lower())[:40]
+    return data
+
+
+def _acces_de(doc: dict) -> str:
+    a = doc.get("acces") or ""
+    return a if a else ("les_deux" if doc.get("is_paid") else "libre")
+
+
 @api_router.post("/creations", response_model=Creation, status_code=201)
 async def create_creation(payload: CreationInput, _admin=Depends(require_admin)):
-    obj = Creation(**payload.model_dump())
+    obj = Creation(**_norm_acces(payload.model_dump()))
+    for c in obj.chapters or []:  # une œuvre neuve n'a pas encore de planches : elles arrivent par leur envoi
+        c.planches, c.pages = [], 0
     await db.creations.insert_one(obj.model_dump())
     return obj
 
 
-PROTECTED_CONTENT_FIELDS = ("episodes", "chapters", "gallery", "poster", "bg_image", "intention_images", "intention_text")
+PROTECTED_CONTENT_FIELDS = ("episodes", "chapters", "tracks", "gallery", "poster", "bg_image", "intention_images", "intention_text")
 
 
-MAX_VERSIONS = 10
+MAX_VERSIONS = 20
 
 
-async def _snapshot_creation(doc: dict):
-    """Garde une copie de la création avant chaque modification (10 dernières)."""
+async def _snapshot_creation(doc: dict, raison: str = ""):
+    """Garde une copie de la création avant chaque modification (20 dernières), avec ce qui allait changer."""
     cid = doc["id"]
     await db.creation_versions.insert_one({
         "id": str(uuid.uuid4()), "creation_id": cid, "saved_at": now_iso(), "title": doc.get("title", ""),
         "episodes_count": len(doc.get("episodes") or []), "chapters_count": len(doc.get("chapters") or []), "snapshot": doc,
+        "raison": (raison or "")[:80], "brouillon": bool(doc.get("brouillon")),
     })
     old_ids = [v["id"] async for v in db.creation_versions.find({"creation_id": cid}, {"_id": 0, "id": 1}).sort("saved_at", -1).skip(MAX_VERSIONS)]
     if old_ids:
@@ -851,8 +1272,9 @@ async def restore_creation_version(cid: str, vid: str, _admin=Depends(require_ad
     cur = await db.creations.find_one({"id": cid}, {"_id": 0})
     if not v or not cur:
         raise HTTPException(404, "Version introuvable")
-    await _snapshot_creation(cur)  # la version actuelle reste récupérable
+    await _snapshot_creation(cur, "avant un retour en arrière")  # la version actuelle reste récupérable
     snap = {k: val for k, val in v["snapshot"].items() if k != "id"}
+    snap["brouillon"] = bool(snap.get("brouillon"))  # une version d'avant le brouillon était en ligne : elle le redevient
     snap["updated_at"] = now_iso()
     await db.creations.update_one({"id": cid}, {"$set": snap})
     return Creation(**await db.creations.find_one({"id": cid}, {"_id": 0}))
@@ -863,17 +1285,44 @@ async def update_creation(cid: str, payload: CreationInput, allow_clear: int = 0
     old = await db.creations.find_one({"id": cid}, {"_id": 0})
     if not old:
         raise HTTPException(404, "Création introuvable")
-    await _snapshot_creation(old)
+    await _snapshot_creation(old, "avant un enregistrement")
     data = payload.model_dump()
     # garde-fou : un enregistrement ne vide jamais épisodes/chapitres/images existants sans demande explicite
     if not allow_clear:
         for k in PROTECTED_CONTENT_FIELDS:
             if not data.get(k) and old.get(k):
                 data[k] = old[k]
+    pl = {c.get("id"): (c.get("planches") or [], int(c.get("pages") or 0)) for c in (old.get("chapters") or [])}
+    for c in data.get("chapters") or []:  # les planches ne changent que par leur envoi (planches.py)
+        c["planches"], c["pages"] = pl.get(c.get("id"), ([], 0))
+    if data.get("sens_lecture") not in ("", "ltr", "rtl", "vertical"):
+        data["sens_lecture"] = ""
+    _norm_acces(data)
+    # un titre garde son fichier tant qu'on ne l'a pas remplacé (le formulaire ne le vide jamais exprès)
+    old_au = {t.get("id"): t.get("audio_id") for t in (old.get("tracks") or [])}
+    for t in data.get("tracks") or []:
+        if not t.get("audio_id") and old_au.get(t.get("id")):
+            t["audio_id"] = old_au[t["id"]]
     data["updated_at"] = now_iso()
     await db.creations.update_one({"id": cid}, {"$set": data})
     doc = await db.creations.find_one({"id": cid}, {"_id": 0})
     return Creation(**doc)
+
+
+class BrouillonInput(BaseModel):
+    brouillon: bool
+
+
+# l'interrupteur Brouillon / Sur ma Station : ne touche qu'à ce champ (rien d'autre n'est renvoyé, rien ne peut être vidé)
+@api_router.put("/creations/{cid}/brouillon")
+async def set_brouillon(cid: str, payload: BrouillonInput, _admin=Depends(require_admin)):
+    old = await db.creations.find_one({"id": cid}, {"_id": 0})
+    if not old:
+        raise HTTPException(404, "Création introuvable")
+    if bool(old.get("brouillon")) != bool(payload.brouillon):  # noté dans l'historique : on peut revenir en arrière
+        await _snapshot_creation(old, "avant le passage en brouillon" if payload.brouillon else "avant la mise en ligne")
+    await db.creations.update_one({"id": cid}, {"$set": {"brouillon": bool(payload.brouillon), "updated_at": now_iso()}})
+    return {"ok": True, "brouillon": bool(payload.brouillon)}
 
 
 @api_router.delete("/creations/{cid}")
@@ -886,12 +1335,13 @@ async def delete_creation(cid: str, _admin=Depends(require_admin)):
     await db.chapter_media.delete_many({"creation_id": cid})
     await db.media_assets.delete_many({"creation_id": cid})
     await db.film_media.delete_many({"creation_id": cid})
+    await db.planches.delete_many({"creation_id": cid})
     await db.comments.delete_many({"creation_id": cid})
     return {"ok": True}
 
 
 @api_router.post("/creations/{cid}/audio")
-async def upload_audio(cid: str, file: UploadFile = File(..., _admin=Depends(require_admin))):
+async def upload_audio(cid: str, file: UploadFile = File(...), _admin=Depends(require_admin)):
     if not await db.creations.find_one({"id": cid}):
         raise HTTPException(404, "Création introuvable")
     data = await file.read()
@@ -920,7 +1370,7 @@ async def delete_audio(cid: str, _admin=Depends(require_admin)):
 
 
 @api_router.post("/creations/{cid}/video")
-async def upload_video(cid: str, kind: str = Form("film", _admin=Depends(require_admin)), file: UploadFile = File(...)):
+async def upload_video(cid: str, kind: str = Form("film"), file: UploadFile = File(...), _admin=Depends(require_admin)):
     if kind not in ("film", "trailer"):
         raise HTTPException(400, "Type de vidéo invalide")
     if not await db.creations.find_one({"id": cid}):
@@ -933,19 +1383,142 @@ async def upload_video(cid: str, kind: str = Form("film", _admin=Depends(require
     ct = file.content_type or "video/mp4"
     result = await _storage_put(path, data, ct)
     await db.film_media.update_one({"creation_id": cid, "kind": kind},
-        {"$set": {"creation_id": cid, "kind": kind, "storage_path": result["path"], "content_type": ct}}, upsert=True)
+        {"$set": {"creation_id": cid, "kind": kind, "storage_path": result["path"], "content_type": ct, "size": len(data)}}, upsert=True)
     field = "has_film" if kind == "film" else "has_trailer"
     await db.creations.update_one({"id": cid}, {"$set": {field: True, "updated_at": now_iso()}})
     return {"ok": True}
 
 
 @api_router.get("/creations/{cid}/video")
-async def stream_video(cid: str, request: Request, kind: str = "film"):
+async def stream_video(cid: str, request: Request, kind: str = "film", t: str = "", l: str = "", authorization: Optional[str] = Header(None)):
     rec = await db.film_media.find_one({"creation_id": cid, "kind": kind}, {"_id": 0})
     if not rec:
         raise HTTPException(404, "Aucune vidéo")
+    if l:  # un lien éphémère : signé par le serveur pour ce compte et ce film, il expire après la séance
+        luid = check_link(cid, kind, l)
+        if not luid:
+            raise HTTPException(403, "Ce lien a expiré : rouvre le film depuis la Station.")
+        authorization = f"Bearer {_mint_token(luid, '')}"; t = ""
+    if kind == "film":
+        doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "acces": 1, "acces_palier": 1, "free_chapters": 1, "rating": 1})
+        if doc and doc.get("rating") == "18":
+            vid = await _optional_uid(authorization or (f"Bearer {t}" if t else None))
+            if await _viewer_minor(vid):
+                raise HTTPException(403, "Œuvre réservée aux adultes")
+        if doc and doc.get("is_paid"):
+            uid = await _optional_uid(authorization or (f"Bearer {t}" if t else None))
+            ok = await _user_has_access(uid, doc)
+            if not ok and uid:
+                ok = await _admin_ici(uid)
+            if not ok:
+                raise HTTPException(403, "Débloque l'œuvre pour la regarder")
     content, ct = await _storage_get(rec["storage_path"])
     return ranged(request, content, rec.get("content_type", ct))
+
+
+@api_router.post("/creations/{cid}/video/link")
+async def video_link(cid: str, request: Request, kind: str = "film", authorization: Optional[str] = Header(None)):
+    """Un lien éphémère pour lire le film : mêmes vérifications que la lecture, sans jeton de compte dans l'adresse."""
+    rec = await db.film_media.find_one({"creation_id": cid, "kind": kind}, {"_id": 0, "creation_id": 1})
+    if not rec:
+        raise HTTPException(404, "Aucune vidéo")
+    uid = await _optional_uid(authorization)
+    doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "acces": 1, "acces_palier": 1, "free_chapters": 1, "rating": 1})
+    if doc and doc.get("rating") == "18" and await _viewer_minor(uid):
+        raise HTTPException(403, "Œuvre réservée aux adultes")
+    if doc and doc.get("is_paid") and kind == "film":
+        ok = await _user_has_access(uid, doc)
+        if not ok and uid:
+            ok = await _admin_ici(uid)
+        if not ok:
+            raise HTTPException(403, "Débloque l'œuvre pour la regarder")
+    return {"url": f"/api/creations/{cid}/video?kind={kind}&l={sign_link(cid, kind, uid or 'anon')}"}
+
+
+# ---------------- Les titres d'un album ----------------
+EXTRAIT_S = 30  # la longueur d'un extrait
+
+
+async def _titre(cid: str, tid: str):
+    doc = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "is_paid": 1, "acces": 1, "acces_palier": 1, "rating": 1, "tracks": 1, "launch_type": 1, "free_chapters": 1, "fiche": 1})
+    tr = next((t for t in ((doc or {}).get("tracks") or []) if t.get("id") == tid), None)
+    if not doc or not tr or not tr.get("audio_id"):
+        raise HTTPException(404, "Titre introuvable")
+    return doc, tr
+
+
+async def _titre_entier(uid: Optional[str], doc: dict, tid: str) -> bool:
+    """Le titre entier : œuvre gratuite, album acheté, abonnement, titre acheté seul, ou l'admin."""
+    if not doc.get("is_paid"):
+        return True
+    idx = next((i for i, t in enumerate(doc.get("tracks") or []) if t.get("id") == tid), 99999)
+    if idx < int(doc.get("free_chapters") or 0):
+        return True
+    if not uid:
+        return False
+    if await _user_has_access(uid, doc) or await _user_owns(uid, f"{doc['id']}#{tid}"):
+        return True
+    return await _admin_ici(uid)
+
+
+@api_router.post("/creations/{cid}/tracks/{tid}/link")
+async def track_link(cid: str, tid: str, request: Request, authorization: Optional[str] = Header(None)):
+    """Un lien éphémère pour écouter un titre : entier si on y a droit, sinon l'extrait de 30 secondes."""
+    rate_limit(request, "titre", 240, 600)
+    doc, tr = await _titre(cid, tid)
+    uid = await _optional_uid(authorization)
+    if doc.get("rating") == "18" and await _viewer_minor(uid):
+        raise HTTPException(403, "Œuvre réservée aux adultes")
+    entier = await _titre_entier(uid, doc, tid)
+    mode = "entier" if entier else "extrait"
+    if not entier and doc.get("fiche") == "fermee":
+        raise HTTPException(403, "Ce titre s'ouvre avec l'album")
+    if not entier and not (tr.get("duration") or 0) > 0:
+        raise HTTPException(403, "Pas d'extrait pour ce titre : débloque-le pour l'écouter")
+    url = f"/api/creations/{cid}/tracks/{tid}/audio?m={mode}&l={sign_link(cid, 'titre:' + tid + ':' + mode, uid or 'anon')}"
+    return {"url": url, "entier": entier, "extrait": None if entier else EXTRAIT_S}
+
+
+@api_router.post("/creations/{cid}/tracks/{tid}/download")
+async def track_download_link(cid: str, tid: str, request: Request, authorization: Optional[str] = Header(None)):
+    """Télécharger un titre : seulement ceux qui l'ont acheté (l'album ou le titre seul). L'abonnement fait écouter, il ne fait pas posséder."""
+    rate_limit(request, "titre-dl", 60, 600)
+    doc, tr = await _titre(cid, tid)
+    uid = await _optional_uid(authorization)
+    if not uid:
+        raise HTTPException(401, "Connecte-toi pour télécharger")
+    ok = await _user_owns(uid, cid) or await _user_owns(uid, f"{cid}#{tid}") or await _admin_ici(uid)
+    if not ok:
+        raise HTTPException(403, "Le téléchargement est pour ceux qui ont acheté le titre ou l'album")
+    return {"url": f"/api/creations/{cid}/tracks/{tid}/audio?m=dl&l={sign_link(cid, 'titre:' + tid + ':dl', uid)}"}
+
+
+@api_router.get("/creations/{cid}/tracks/{tid}/audio")
+async def track_audio(cid: str, tid: str, request: Request, m: str = "extrait", l: str = ""):
+    if m not in ("entier", "extrait", "dl") or not check_link(cid, "titre:" + tid + ":" + m, l):
+        raise HTTPException(403, "Ce lien a expiré : relance le titre depuis la Station.")
+    doc, tr = await _titre(cid, tid)
+    a = await db.media_assets.find_one({"id": tr["audio_id"], "creation_id": cid, "kind": "track"}, {"_id": 0})
+    if not a:
+        raise HTTPException(404, "Titre introuvable")
+    data = base64.b64decode(a["data"])
+    ct = (a.get("content_type") or "audio/mpeg").lower()
+    if not ct.startswith("audio/"):
+        raise HTTPException(404, "Titre introuvable")
+    h = {"Cache-Control": "private, no-store"}
+    if m == "dl":
+        ext = {"audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/flac": "flac", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/aac": "aac"}.get(ct, "mp3")
+        nom = re.sub(r'[^\w \-.]', "", f"{tr.get('title') or 'titre'}")[:80].strip() or "titre"
+        return Response(content=data, media_type=ct, headers={**h, "Content-Disposition": f'attachment; filename="{nom}.{ext}"'})
+    if m == "entier":
+        return ranged(request, data, ct, h)
+    # l'extrait : seulement un morceau du fichier (le reste ne quitte jamais le serveur). Un MP3 se relit depuis n'importe quel octet.
+    dur = float(tr.get("duration") or 0)
+    if dur <= 0 or ct not in ("audio/mpeg", "audio/mp3"):
+        raise HTTPException(403, "Pas d'extrait pour ce titre")
+    start = max(0.0, min(float(tr.get("preview_start") or 0), max(0.0, dur - EXTRAIT_S)))
+    n = len(data); a0 = int(n * start / dur); a1 = min(n, a0 + int(n * min(EXTRAIT_S, dur) / dur))
+    return ranged(request, data[a0:a1], "audio/mpeg", h)
 
 
 @api_router.delete("/creations/{cid}/video")
@@ -957,7 +1530,7 @@ async def delete_video(cid: str, kind: str = "film", _admin=Depends(require_admi
 
 
 @api_router.post("/creations/{cid}/reading-audio")
-async def upload_reading_audio(cid: str, file: UploadFile = File(..., _admin=Depends(require_admin))):
+async def upload_reading_audio(cid: str, file: UploadFile = File(...), _admin=Depends(require_admin)):
     if not await db.creations.find_one({"id": cid}):
         raise HTTPException(404, "Création introuvable")
     data = await file.read()
@@ -1000,7 +1573,7 @@ async def _set_chapter_music(cid: str, chid: str, value: bool):
 
 
 @api_router.post("/creations/{cid}/chapters/{chid}/audio")
-async def upload_chapter_audio(cid: str, chid: str, file: UploadFile = File(..., _admin=Depends(require_admin))):
+async def upload_chapter_audio(cid: str, chid: str, file: UploadFile = File(...), _admin=Depends(require_admin)):
     data = await file.read()
     if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(413, "Fichier audio trop volumineux (max 12 Mo)")
@@ -1028,7 +1601,7 @@ async def delete_chapter_audio(cid: str, chid: str, _admin=Depends(require_admin
 
 # ---------------- Inline media assets (images + music cues placed in chapters) ----------------
 @api_router.post("/creations/{cid}/assets")
-async def upload_asset(cid: str, file: UploadFile = File(..., _admin=Depends(require_admin)), kind: str = Form("image"), name: str = Form("")):
+async def upload_asset(cid: str, file: UploadFile = File(...), _admin=Depends(require_admin), kind: str = Form("image"), name: str = Form("")):
     data = await file.read()
     if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(413, "Fichier trop volumineux (max 12 Mo)")
@@ -1047,12 +1620,20 @@ async def list_assets(cid: str):
     return [a async for a in cur]
 
 
+_SAFE_IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp", "image/avif"}
+
+
 @api_router.get("/assets/{aid}")
 async def get_asset(aid: str, request: Request, dl: int = 0):
     a = await db.media_assets.find_one({"id": aid}, {"_id": 0})
-    if not a:
+    if not a or a.get("kind") == "track":  # un titre d'album ne sort que par son lien éphémère (achat vérifié)
         raise HTTPException(404, "Média introuvable")
     headers = {"Cache-Control": "public, max-age=31536000, immutable"}
+    ct = (a.get("content_type") or "application/octet-stream").lower()
+    if not (ct in _SAFE_IMAGE_TYPES or ct.startswith(("audio/", "video/")) or ct == "application/pdf"):
+        # HTML, SVG, XML… servis sur notre domaine exécuteraient du script : on force le téléchargement
+        dl = 1
+        a = {**a, "content_type": "application/octet-stream"}
     if dl:
         safe = (a.get("name") or "dossier").replace('"', "")
         headers["Content-Disposition"] = f'attachment; filename="{safe}"'
@@ -1066,8 +1647,22 @@ async def delete_asset(aid: str, _admin=Depends(require_admin)):
 
 
 # ---------------- Categories ----------------
+# Les rayons de départ d'une nouvelle Station : neutres (pas ceux de Brichel), l'artiste les renomme ou les retire dans ses paramètres.
+STATION_CATEGORIES = [
+    {"key": "livres", "label": "Livres", "kanji": "", "order": 1},
+    {"key": "bd", "label": "BD et mangas", "kanji": "", "order": 2},
+    {"key": "arts", "label": "Arts visuels", "kanji": "", "order": 3},
+    {"key": "films", "label": "Films et séries", "kanji": "", "order": 4},
+    {"key": "musique", "label": "Musique", "kanji": "", "order": 5},
+    {"key": "avenir", "label": "À venir", "kanji": "", "order": 6},
+]
+
+
 @api_router.get("/categories", response_model=List[Category])
 async def list_categories():
+    # une Station qui vient d'ouvrir n'a encore aucun rayon : sans eux, sa première création n'apparaîtrait nulle part sur son accueil
+    if STATION.get() != DEFAULT_STATION and await db.categories.count_documents({}) == 0:
+        await db.categories.insert_many([Category(**c).model_dump() for c in STATION_CATEGORIES])
     docs = await db.categories.find({}, {"_id": 0}).sort("order", 1).to_list(200)
     return [Category(**d) for d in docs]
 
@@ -1109,9 +1704,19 @@ async def list_comments(cid: str):
 
 
 @api_router.post("/comments", response_model=Comment, status_code=201)
-async def create_comment(payload: CommentInput, authorization: Optional[str] = Header(None)):
+async def create_comment(payload: CommentInput, request: Request, authorization: Optional[str] = Header(None)):
+    rate_limit(request, "comment", 6, 60)
+    garde.verifier(request)
+    rate_limit(request, "comment-day", 80, 86400)
     if not payload.name.strip() or not payload.text.strip():
         raise HTTPException(400, "Nom et commentaire requis")
+    payload.name = payload.name.strip()[:60]
+    if _pseudo_interdit(payload.name):
+        raise HTTPException(400, "Ce nom n'est pas accepté sur la Station. Choisis-en un autre.")
+    payload.text = payload.text.strip()[:4000]
+    payload.episode_label = (payload.episode_label or "")[:120]
+    if not await db.creations.find_one({"id": payload.creation_id}, {"_id": 0, "id": 1}):
+        raise HTTPException(404, "Création introuvable")
     user = await _optional_user(authorization)
     parent = None
     if payload.parent_id:
@@ -1123,6 +1728,10 @@ async def create_comment(payload: CommentInput, authorization: Optional[str] = H
     payload.quote = (payload.quote or "").strip()[:400]
     obj = Comment(**payload.model_dump(), user_id=(user or {}).get("id", ""), is_author=bool(user and user.get("is_admin")))
     await db.comments.insert_one(obj.model_dump())
+    # Prévenir le créateur : un commentaire sur sa création (cloche dans la Station, téléphone, mail au plus une fois par heure)
+    if not obj.is_author:
+        cr = await db.creations.find_one({"id": obj.creation_id}, {"_id": 0, "title": 1}) or {}
+        await notifs.prevenir("comment", f"{obj.name} a commenté « {str(cr.get('title') or 'ta création')[:60]} »", obj.text, f"/oeuvre/{obj.creation_id}#commentaires", obj.user_id)
     # Prévenir l'auteur du commentaire qu'on lui a répondu (s'il est connecté et a activé les notifications)
     if parent and parent.get("user_id") and parent.get("user_id") != obj.user_id:
         try:
@@ -1257,7 +1866,7 @@ async def update_ambience(aid: str, payload: AmbienceInput, _admin=Depends(requi
 
 
 @api_router.post("/ambiences/{aid}/audio")
-async def upload_ambience_audio(aid: str, file: UploadFile = File(..., _admin=Depends(require_admin))):
+async def upload_ambience_audio(aid: str, file: UploadFile = File(...), _admin=Depends(require_admin)):
     if not await db.ambiences.find_one({"id": aid}):
         raise HTTPException(404, "Ambiance introuvable")
     data = await file.read()
@@ -1294,8 +1903,10 @@ async def list_subscribers(_admin=Depends(require_admin)):
 
 
 @api_router.post("/subscribers", response_model=Subscriber, status_code=201)
-async def add_subscriber(payload: SubscriberInput):
-    email = payload.email.strip().lower()
+async def add_subscriber(payload: SubscriberInput, request: Request):
+    rate_limit(request, "subscribe", 5, 3600)
+    garde.verifier(request)
+    email = payload.email.strip().lower()[:200]
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         raise HTTPException(400, "Adresse email invalide")
     existing = await db.subscribers.find_one({"email": email}, {"_id": 0})
@@ -1303,6 +1914,10 @@ async def add_subscriber(payload: SubscriberInput):
         return Subscriber(**existing)
     obj = Subscriber(email=email)
     await db.subscribers.insert_one(obj.model_dump())
+    try:
+        await notifs.prevenir("newsletter", "Nouvel abonné à la newsletter", "Une personne vient de s'inscrire à ta newsletter.", "/")
+    except Exception as e:  # noqa: BLE001
+        logger.error("notification newsletter : %s", e)
     return obj
 
 
@@ -1344,7 +1959,7 @@ async def _broadcast_email(subject: str, html: str):
         if not tok:  # anciens abonnés : on leur crée un jeton de désinscription
             tok = secrets.token_urlsafe(16)
             await db.subscribers.update_one({"email": s["email"]}, {"$set": {"token": tok}})
-        unsub = f"{_site_url()}/api/newsletter/unsubscribe?t={tok}"
+        unsub = f"{_api_ici()}/newsletter/unsubscribe?t={tok}"
         params = {"from": _sender(), "to": [s["email"]], "subject": subject, "html": html.replace("%%UNSUB%%", unsub),
                   "headers": {"List-Unsubscribe": f"<{unsub}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}}
         if REPLY_TO_EMAIL:
@@ -1365,6 +1980,40 @@ SELLER_LINE = "Brichel-Paul Louzala, EI — SIRET 851 984 690 00012 — 18 Squar
 
 def _site_url() -> str:
     return (os.environ.get("PUBLIC_APP_URL") or "https://tengoku-launcher.preview.emergentagent.com").rstrip("/")
+
+
+def _base_ici() -> str:
+    """L'adresse publique de la Station courante : la racine pour la première, stationexus.store/<nom> pour les autres."""
+    st = STATION.get()
+    return _site_url() + ("" if st == DEFAULT_STATION else f"/{st}")
+
+
+def _subs_ici(extra: Optional[dict] = None) -> dict:
+    """Les appareils abonnés aux annonces de CETTE Station (les abonnements d'avant la plateforme sont ceux de la première)."""
+    st = STATION.get()
+    q = {"stations": st} if st != DEFAULT_STATION else {"$or": [{"stations": st}, {"stations": {"$exists": False}}]}
+    return {"$and": [q, extra]} if extra else q
+
+
+async def _stations_actives() -> list:
+    """La première Station et toutes celles qui sont ouvertes : les tâches automatiques passent dans chacune."""
+    out = [DEFAULT_STATION]
+    async for f in db.stations.find({"ouverte": True}, {"_id": 0, "slug": 1}):
+        if f.get("slug") and f["slug"] not in out:
+            out.append(f["slug"])
+    return out
+
+
+async def _dans_chaque_station(nom: str, passe):
+    """Une passe d'une tâche automatique, Station par Station, chacune dans sa cloison : une erreur chez l'une n'arrête pas les autres."""
+    for st in await _stations_actives():
+        jeton = STATION.set(st)
+        try:
+            await passe()
+        except Exception as ex:  # noqa: BLE001
+            logger.error("%s (%s) : %s", nom, st, ex)
+        finally:
+            STATION.reset(jeton)
 
 
 def _mail_html(title: str, body_html: str) -> str:
@@ -1404,12 +2053,16 @@ async def _send_order_confirmation(rec: dict):
         return
     e = _html.escape
     c = rec.get("consents") or {}
-    base = _site_url()
+    base = _base_ici()
     amount = (rec.get("amount") or 0) / 100
     when = datetime.now(timezone.utc).strftime("%d/%m/%Y")
-    if rec.get("kind") == "creation":
-        cr = await db.creations.find_one({"id": rec.get("creation_id")}, {"_id": 0, "title": 1})
-        what = f"Accès numérique à la création « {e((cr or {}).get('title') or 'Création')} »"
+    if rec.get("kind") in ("creation", "track"):
+        c_id, _, t_id = (rec.get("creation_id") or "").partition("#")
+        cr = await db.creations.find_one({"id": c_id}, {"_id": 0, "title": 1, "tracks": 1})
+        tr = next((t for t in ((cr or {}).get("tracks") or []) if t.get("id") == t_id), None) if t_id else None
+        nom = (cr or {}).get("title") or "Création"
+        what = (f"Accès numérique au titre « {e((tr or {}).get('title') or 'Titre')} » de « {e(nom)} »" if t_id
+                else f"Accès numérique à la création « {e(nom)} »")
         clause = ("<p><b>Accès immédiat et droit de rétractation.</b> Avant le paiement, tu as demandé à accéder immédiatement "
                   "à ce contenu numérique, avant l'expiration du délai de rétractation de 14 jours, et reconnu perdre ton droit "
                   "de rétractation dès le début de la fourniture (article L221-28, 13° du Code de la consommation).</p>"
@@ -1430,9 +2083,9 @@ async def _send_order_confirmation(rec: dict):
     await _send_email(u["email"], "Confirmation de ta commande — Station Nexus", _mail_html("Commande confirmée", body))
 
 
-async def _cancel_subscription_now(sub_id: str):
+async def _cancel_subscription_now(sub_id: str, compte: Optional[str] = None):
     try:
-        await asyncio.to_thread(stripe.Subscription.delete, sub_id)
+        await asyncio.to_thread(lambda: stripe.Subscription.delete(sub_id, **({"stripe_account": compte} if compte else {})))
     except Exception as e:
         logger.warning("Résiliation immédiate Stripe impossible (%s): %s", sub_id, e)
 
@@ -1548,8 +2201,18 @@ async def send_newsletter(nid: str, background_tasks: BackgroundTasks, _admin=De
 
 # ---------------- Profiles (visitor social profiles) ----------------
 @api_router.post("/profiles", response_model=Profile)
-async def upsert_profile(payload: ProfileInput):
+async def upsert_profile(payload: ProfileInput, request: Request, authorization: Optional[str] = Header(None)):
+    rate_limit(request, "profile", 30, 600)
+    # Sécurité : un profil lié à un compte ne se modifie qu'avec ce compte, et on ne lie un profil qu'à son propre compte
+    caller = await _optional_uid(authorization)
+    if payload.account_id and payload.account_id != caller:
+        raise HTTPException(403, "Ce profil appartient à un autre compte")
+    cur = await db.profiles.find_one({"id": payload.id}, {"_id": 0, "account_id": 1})
+    if cur and cur.get("account_id") and cur.get("account_id") != caller:
+        raise HTTPException(403, "Ce profil appartient à un autre compte")
     data = payload.model_dump()
+    if not (data.get("email") or "").strip():
+        data.pop("email", None)  # la liste publique ne renvoie plus l'email : ne pas l'effacer en réenregistrant
     data["updated_at"] = now_iso()
     # only patch hide_tier when explicitly provided
     if data.get("hide_tier") is None:
@@ -1601,7 +2264,7 @@ async def list_profiles():
         mems[m.get("user_id")] = m.get("tier_id")
     out = []
     for d in docs:
-        p = Profile(**d)
+        p = Profile(**{**d, "email": ""})  # l'email des visiteurs ne sort jamais en public
         aid = d.get("account_id")
         if aid and not d.get("hide_tier") and aid in mems:
             p.tier_id = mems[aid] or ""
@@ -1615,7 +2278,7 @@ async def get_profile(pid: str):
     doc = await db.profiles.find_one({"id": pid}, {"_id": 0})
     if not doc:
         raise HTTPException(404, "Profil introuvable")
-    return Profile(**doc)
+    return Profile(**{**doc, "email": ""})
 
 
 @api_router.delete("/profiles/{pid}")
@@ -1641,12 +2304,10 @@ async def create_announcement(payload: AnnouncementInput, background_tasks: Back
     await db.announcements.insert_one(obj.model_dump())
     if payload.notify_email:
         link = ""
-        if obj.creation_id:
-            base = os.environ.get('PUBLIC_APP_URL', '').rstrip('/')
-            if base:
-                link = f"{base}/oeuvre/{obj.creation_id}"
+        if obj.creation_id and os.environ.get('PUBLIC_APP_URL'):
+            link = f"{_base_ici()}/oeuvre/{obj.creation_id}"
         html = _announcement_email_html(obj.title, obj.text, link or None)
-        background_tasks.add_task(_broadcast_email, f"Stationexus — {obj.title}", html)
+        background_tasks.add_task(_broadcast_email, f"{(await _fiche_ici())['nom']} — {obj.title}", html)
     return obj
 
 
@@ -1667,12 +2328,30 @@ async def get_settings():
     return SiteSettings(**doc)
 
 
+_BR_KEY = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+_BR_VAL = re.compile(r"^(?:none|aucun|[a-z][a-z0-9_]{0,23}|[sc][0-9]{3}|o:[a-z]{2,16}/[a-z]{2,10}[0-9]{0,2})$")
+
+
+def _clean_branchements(d):
+    """Le son de chaque moment : des identifiants courts et connus de forme, rien d'autre (au plus 120 moments)."""
+    out = {}
+    if not isinstance(d, dict):
+        return out
+    for k, v in list(d.items())[:120]:
+        if isinstance(k, str) and isinstance(v, str) and _BR_KEY.match(k) and _BR_VAL.match(v):
+            out[k] = v
+    return out
+
+
 @api_router.put("/settings", response_model=SiteSettings)
 async def update_settings(payload: SiteSettings, _admin=Depends(require_admin)):
     data = payload.model_dump()
+    data["branchements"] = _clean_branchements(data.get("branchements"))
+    data["launch_sounds"] = _clean_branchements(data.get("launch_sounds"))
+    data["demarrage"] = _clean_branchements(data.get("demarrage"))
     data["key"] = "site"
     await db.settings.update_one({"key": "site"}, {"$set": data}, upsert=True)
-    return payload
+    return SiteSettings(**{k: v for k, v in data.items() if k != "key"})
 
 
 # ---------------- Roadmap / Planning des sorties ----------------
@@ -1727,24 +2406,26 @@ async def delete_roadmap(rid: str, _admin=Depends(require_admin)):
     return {"ok": True}
 
 
+async def _roadmap_pass():
+    """Une passe, dans la Station courante : la veille (J-1) d'une sortie datée du planning, ses abonnés sont prévenus."""
+    tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
+    cur = db.roadmap.find({"date_type": "exact", "release_date": tomorrow, "reminder_sent": {"$ne": True}})
+    async for e in cur:
+        name = e.get("title") or "Une nouvelle création"
+        data = {"title": "🚀 Sortie demain !", "body": f"« {name} » sort demain. Prépare-toi ! 🎉",
+                "url": "/planning", "tag": f"release-{e['id']}", "kind": "public"}
+        subs = await db.push_subscriptions.find(_subs_ici({"pref": "all"}), {"_id": 0}).to_list(2000)
+        for s in subs:
+            await _send_push_sub(s, data)
+        await db.roadmap.update_one({"id": e["id"]}, {"$set": {"reminder_sent": True}})
+        logger.info("J-1 reminder sent for roadmap '%s' to %d subs", name, len(subs))
+
+
 async def _roadmap_reminder_loop():
-    """Envoie une notification push la veille (J-1) des sorties datées du planning."""
+    """Toutes les heures, dans chaque Station : les rappels J-1 du planning."""
     await asyncio.sleep(20)
     while True:
-        try:
-            tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
-            cur = db.roadmap.find({"date_type": "exact", "release_date": tomorrow, "reminder_sent": {"$ne": True}})
-            async for e in cur:
-                name = e.get("title") or "Une nouvelle création"
-                data = {"title": "🚀 Sortie demain !", "body": f"« {name} » sort demain sur Stationexus. Prépare-toi ! 🎉",
-                        "url": "/planning", "tag": f"release-{e['id']}", "kind": "public"}
-                subs = await db.push_subscriptions.find({"pref": "all"}, {"_id": 0}).to_list(2000)
-                for s in subs:
-                    await _send_push_sub(s, data)
-                await db.roadmap.update_one({"id": e["id"]}, {"$set": {"reminder_sent": True}})
-                logger.info("J-1 reminder sent for roadmap '%s' to %d subs", name, len(subs))
-        except Exception as ex:  # noqa: BLE001
-            logger.error("roadmap reminder loop: %s", ex)
+        await _dans_chaque_station("rappels du planning", _roadmap_pass)
         await asyncio.sleep(3600)
 
 
@@ -1752,7 +2433,7 @@ MAX_INTRO_BYTES = 10 * 1024 * 1024
 
 
 @api_router.post("/intro/video")
-async def upload_intro_video(file: UploadFile = File(..., _admin=Depends(require_admin))):
+async def upload_intro_video(file: UploadFile = File(...), _admin=Depends(require_admin)):
     data = await file.read()
     if len(data) > MAX_INTRO_BYTES:
         raise HTTPException(413, "Vidéo trop volumineuse (max 10 Mo)")
@@ -1868,10 +2549,15 @@ pwd = PasswordHash.recommended()
 _RL_HITS: Dict[str, List[float]] = {}
 
 
+_TRUSTED_HOPS = max(1, int(os.environ.get("TRUSTED_PROXY_HOPS", "1") or 1))
+
+
 def _client_ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for", "")
+    # Sécurité : le premier élément de X-Forwarded-For est écrit par le client (falsifiable).
+    # On ne lit que l'adresse ajoutée par notre propre proxy (en partant de la droite).
+    fwd = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
     if fwd:
-        return fwd.split(",")[0].strip()
+        return fwd[-min(_TRUSTED_HOPS, len(fwd))]
     return request.client.host if request.client else "?"
 
 
@@ -1884,14 +2570,21 @@ def rate_limit(request: Request, bucket: str, limit: int, window: int):
         raise HTTPException(429, "Trop de tentatives. Réessaie dans quelques minutes.")
     hits.append(now)
     _RL_HITS[key] = hits
+    if len(_RL_HITS) > 50000:  # mémoire bornée : on oublie les compteurs expirés
+        for k in [k for k, v in _RL_HITS.items() if not v or now - v[-1] > 3600]:
+            _RL_HITS.pop(k, None)
 
 
 class RegisterInput(BaseModel):
     email: str
     password: str
     name: Optional[str] = None
+    _pseudo = field_validator("name")(classmethod(lambda cls, v: _pseudo_ok(v)))
     birthdate: Optional[str] = None   # AAAA-MM-JJ — 15 ans minimum
     newsletter: bool = False          # inscription à la newsletter uniquement sur consentement
+    secours_q: str = Field("", max_length=140)   # la question de secours (Sayuri la posera si une connexion paraît suspecte)
+    secours_r: str = Field("", max_length=80)
+    secours_i: str = Field("", max_length=140)
 
 
 class LoginInput(BaseModel):
@@ -1905,9 +2598,35 @@ class GoogleSessionInput(BaseModel):
 
 class SyncInput(BaseModel):
     name: Optional[str] = None
+    _pseudo = field_validator("name")(classmethod(lambda cls, v: _pseudo_ok(v)))
     avatar: Optional[str] = None
+
+    _team = field_validator("avatar")(classmethod(lambda cls, v: _no_team_portrait(v)))
     favorites: Optional[List[str]] = None
     preferences: Optional[Dict] = None
+
+    # un compte ne remplit pas la base : préférences 32 Ko au plus, 500 favoris, un avatar d'image raisonnable
+    @field_validator("preferences")
+    @classmethod
+    def _prefs_taille(cls, v):
+        if v is not None and len(json.dumps(v, default=str)) > 32_000:
+            raise ValueError("Préférences trop lourdes")
+        return v
+
+    @field_validator("favorites")
+    @classmethod
+    def _favs_taille(cls, v):
+        if v is not None and (len(v) > 500 or any(len(str(x)) > 120 for x in v)):
+            raise ValueError("Trop de favoris")
+        return v
+
+    @field_validator("avatar")
+    @classmethod
+    def _avatar_taille(cls, v):
+        # trop lourd, ou un lien qui n'est pas une image (javascript:, data: autre qu'une image…) : on l'ignore sans bloquer la connexion
+        if v and (len(v) > 400_000 or re.match(r"^\s*(javascript|vbscript|file):", v, re.I) or (v.strip().lower().startswith("data:") and not re.match(r"^data:image/(png|jpe?g|webp|gif);base64,", v.strip(), re.I))):
+            return ""
+        return v
 
 
 class ClaimAdminInput(BaseModel):
@@ -1925,7 +2644,8 @@ def _public_user(u: dict) -> dict:
     return {"id": u.get("id"), "email": u.get("email"), "name": u.get("name"),
             "avatar": u.get("avatar"), "favorites": u.get("favorites", []),
             "preferences": u.get("preferences", {}), "is_admin": bool(u.get("is_admin", False)),
-            "birthdate_set": bool(u.get("birthdate")), "is_minor": _bd_is_minor(u.get("birthdate"))}
+            "birthdate_set": bool(u.get("birthdate")), "is_minor": _bd_is_minor(u.get("birthdate")),
+            "email_verified": bool(u.get("email_verified", True)), "secours_set": bool(u.get("secours"))}
 
 
 async def _subscribe_email(email: str):
@@ -1944,6 +2664,11 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
     u = await db.users.find_one({"id": payload["sub"]}, {"_id": 0})
     if not u:
         raise HTTPException(401, "Utilisateur introuvable")
+    if u.get("quarantaine"):  # trois mauvaises réponses à la question de secours : même un jeton déjà ouvert ne sert plus
+        raise HTTPException(403, "Ce compte est en quarantaine. Le créateur de la Station le débloquera après vérification.")
+    # les rôles dépendent de la Station : « is_admin » = propriétaire de celle-ci ; « plateforme » = l'administrateur de toutes
+    u["plateforme"] = bool(u.get("is_admin"))
+    u["is_admin"] = await _proprietaire_ici({**u, "is_admin": u["plateforme"]})
     return u
 
 
@@ -1969,30 +2694,78 @@ async def _ensure_profile_for_user(user: dict):
     )
 
 
+async def _send_verify_email(user: dict) -> bool:
+    tok = user.get("verify_token")
+    if not tok:
+        return False
+    link = f"{_site_url().rstrip('/')}/api/auth/verify?token={tok}"
+    html = (f"<p>Bienvenue sur Station Nexus.</p><p>Confirme ton adresse pour sécuriser ton compte :</p>"
+            f"<p><a href=\"{link}\">Confirmer mon adresse</a></p><p>Si tu n'as pas créé de compte, ignore ce message.</p>")
+    try:
+        return await _send_email(user["email"], "Confirme ton adresse · Station Nexus", html)
+    except Exception:  # l'inscription ne doit pas échouer si l'envoi tombe
+        return False
+
+
+@api_router.get("/auth/verify")
+async def auth_verify(token: str, request: Request):
+    rate_limit(request, "verify", 30, 3600)
+    if not token or len(token) > 100:
+        raise HTTPException(400, "Lien invalide")
+    u = await db.users.find_one({"verify_token": token}, {"_id": 0, "id": 1})
+    if not u:
+        raise HTTPException(400, "Lien invalide ou déjà utilisé")
+    await db.users.update_one({"id": u["id"]}, {"$set": {"email_verified": True}, "$unset": {"verify_token": ""}})
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(f"{_site_url().rstrip('/')}/?email=ok", status_code=302)
+
+
+@api_router.post("/auth/verify/resend")
+async def auth_verify_resend(request: Request, user=Depends(get_current_user)):
+    rate_limit(request, "verify-resend", 3, 3600)
+    u = await db.users.find_one({"id": user["id"]}, {"_id": 0})
+    if not u or u.get("email_verified") or not u.get("password_hash"):
+        return {"ok": True, "verified": True}
+    if not u.get("verify_token"):
+        u["verify_token"] = secrets.token_urlsafe(32)
+        await db.users.update_one({"id": u["id"]}, {"$set": {"verify_token": u["verify_token"]}})
+    return {"ok": await _send_verify_email(u)}
+
+
 @api_router.post("/auth/register")
 async def auth_register(data: RegisterInput, request: Request):
     rate_limit(request, "register", 5, 3600)
+    garde.verifier(request)
     email = data.email.strip().lower()
     if not email or not data.password:
         raise HTTPException(400, "Email et mot de passe requis")
     if not data.birthdate:
         raise HTTPException(400, "Indique ta date de naissance")
     birthdate = check_birthdate(data.birthdate)
+    if len(data.password) < 8 or len(data.password) > 200:
+        raise HTTPException(400, "Le mot de passe doit faire au moins 8 caractères")
+    if len(email) > 200 or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        raise HTTPException(400, "Adresse email invalide")
     existing = await db.users.find_one({"email": email})
     if existing and existing.get("password_hash"):
         raise HTTPException(409, "Cet email a déjà un compte")
-    now = datetime.now(timezone.utc).isoformat()
     if existing:
-        await db.users.update_one({"email": email}, {"$set": {
-            "name": data.name or existing.get("name"), "password_hash": pwd.hash(data.password),
-            "birthdate": birthdate, "updated_at": now}})
-        user = await db.users.find_one({"email": email}, {"_id": 0})
-    else:
+        # Sécurité : un compte créé par Google n'a pas de mot de passe. Sans vérification de l'email,
+        # poser un mot de passe ici permettrait à n'importe qui de prendre ce compte.
+        raise HTTPException(409, "Cet email a déjà un compte. Connecte-toi avec Google.")
+    now = datetime.now(timezone.utc).isoformat()
+    if True:
         user = {"id": str(uuid.uuid4()), "email": email, "name": data.name or email.split("@")[0],
                 "avatar": None, "password_hash": pwd.hash(data.password), "favorites": [], "birthdate": birthdate,
-                "preferences": {}, "is_admin": False, "created_at": now, "updated_at": now}
+                "preferences": {}, "is_admin": False, "created_at": now, "updated_at": now,
+                "email_verified": False, "verify_token": secrets.token_urlsafe(32)}
+        if len(data.secours_q.strip()) >= 6 and len(data.secours_r.strip()) >= 2:
+            from remparts import secours_doc
+            user["secours"] = secours_doc(data.secours_q, data.secours_r, data.secours_i)
         await db.users.insert_one(user)
+        await REMPARTS["retenir_appareil"](user["id"], request)
         user = await db.users.find_one({"email": email}, {"_id": 0})
+        await _send_verify_email(user)
     if data.newsletter:
         await _subscribe_email(email)
     await _ensure_profile_for_user(user)
@@ -2002,11 +2775,16 @@ async def auth_register(data: RegisterInput, request: Request):
 @api_router.post("/auth/login")
 async def auth_login(data: LoginInput, request: Request):
     rate_limit(request, "login", 10, 300)
+    garde.verifier(request)
     email = data.email.strip().lower()
     user = await db.users.find_one({"email": email})
     if not user or not user.get("password_hash") or not pwd.verify(data.password, user["password_hash"]):
+        await REMPARTS["login_failed"](email, request)
         raise HTTPException(401, "Email ou mot de passe incorrect")
     await _ensure_profile_for_user(user)
+    step = await REMPARTS["after_password"](user, request)  # double clé : le jeton ne vient qu'après le code
+    if step:
+        return step
     return {"token": _mint_token(user["id"], email), "user": _public_user(user)}
 
 
@@ -2035,6 +2813,9 @@ async def auth_google_session(data: GoogleSessionInput, request: Request):
         await db.users.insert_one(user)
     user = await db.users.find_one({"email": email}, {"_id": 0})
     await _ensure_profile_for_user(user)
+    step = await REMPARTS["after_password"](user, request)
+    if step:
+        return step
     return {"token": _mint_token(user["id"], email), "user": _public_user(user)}
 
 
@@ -2084,7 +2865,10 @@ async def admin_revenue(user=Depends(get_admin_user)):
         return u.get("name") or (u.get("email") or "").split("@")[0] or "Membre"
 
     # ---- unit purchases ----
-    creations = {c["id"]: c for c in await db.creations.find({}, {"_id": 0, "id": 1, "title": 1, "price_eur": 1}).to_list(10000)}
+    creations = {c["id"]: c for c in await db.creations.find({}, {"_id": 0, "id": 1, "title": 1, "price_eur": 1, "tracks.id": 1, "tracks.title": 1, "tracks.price_eur": 1}).to_list(10000)}
+    for c in list(creations.values()):  # un titre vendu seul : « Album · Titre », à son prix
+        for t in (c.get("tracks") or []):
+            creations[f"{c['id']}#{t.get('id')}"] = {"title": f"{c.get('title') or ''} · {t.get('title') or 'Titre'}", "price_eur": t.get("price_eur") or 0}
     purchases = await db.purchases.find({}, {"_id": 0, "creation_id": 1, "user_id": 1, "created_at": 1}).to_list(100000)
     unit_count = len(purchases)
     unit_revenue = 0.0
@@ -2212,9 +2996,28 @@ def _create_session(price_id: str, mode: str, origin: str, metadata: dict):
             raise HTTPException(500, f"Stripe: {getattr(e, 'user_message', None) or str(e)}")
 
 
+def _session_createur(compte: str, nom: str, amount: int, mode: str, origin: str, metadata: dict, fee: Optional[int], fee_pct: Optional[float]):
+    """Paiement direct sur le compte Stripe du créateur : il est le vendeur ; la plateforme prélève sa commission au passage."""
+    meta = {**metadata, "station": STATION.get()}
+    price_data = {"currency": "eur", "unit_amount": amount, "product_data": {"name": nom}}
+    if mode == "subscription":
+        price_data["recurring"] = {"interval": "month"}
+    kwargs = dict(line_items=[{"price_data": price_data, "quantity": 1}], mode=mode, metadata=meta,
+                  success_url=f"{origin}/payment/success?session_id={{CHECKOUT_SESSION_ID}}", cancel_url=f"{origin}/payment/cancel")
+    if mode == "subscription":
+        kwargs["subscription_data"] = {"metadata": meta, **({"application_fee_percent": fee_pct} if fee_pct else {})}
+    else:
+        kwargs["payment_intent_data"] = {"metadata": meta, **({"application_fee_amount": fee} if fee else {})}
+    try:
+        return stripe.checkout.Session.create(**kwargs, stripe_account=compte)
+    except stripe.error.StripeError as e:
+        raise HTTPException(502, f"Stripe : {getattr(e, 'user_message', None) or 'indisponible'}")
+
+
 class CheckoutInput(BaseModel):
-    kind: str  # "creation" | "membership"
+    kind: str  # "creation" | "track" | "membership"
     creation_id: Optional[str] = None
+    track_id: Optional[str] = None
     tier_id: Optional[str] = None
     origin_url: str
     consents: Optional[Dict[str, Any]] = None  # CGV, accès immédiat, accord parental (preuve)
@@ -2227,7 +3030,9 @@ async def _grant(session_id: str):
         return
     uid = rec.get("user_id")
     now = datetime.now(timezone.utc).isoformat()
-    if rec.get("kind") == "creation" and rec.get("creation_id") and uid:
+    compte = rec.get("compte")  # le compte Stripe du créateur (Station hébergée), sinon celui de la plateforme
+    sa = {"stripe_account": compte} if compte else {}
+    if rec.get("kind") in ("creation", "track") and rec.get("creation_id") and uid:
         await db.purchases.update_one(
             {"user_id": uid, "creation_id": rec["creation_id"]},
             {"$set": {"user_id": uid, "creation_id": rec["creation_id"], "session_id": session_id, "created_at": now}},
@@ -2237,7 +3042,7 @@ async def _grant(session_id: str):
         sub_id, cpe = rec.get("stripe_subscription_id"), None
         if sub_id:
             try:
-                sub = stripe.Subscription.retrieve(sub_id)
+                sub = stripe.Subscription.retrieve(sub_id, **sa)
                 cpe = datetime.fromtimestamp(sub["current_period_end"], tz=timezone.utc).isoformat()
             except Exception:
                 pass
@@ -2246,16 +3051,39 @@ async def _grant(session_id: str):
         old_sub = (existing or {}).get("stripe_subscription_id")
         if old_sub and old_sub != sub_id:
             try:
-                stripe.Subscription.delete(old_sub)
+                old_c = (existing or {}).get("compte")
+                stripe.Subscription.delete(old_sub, **({"stripe_account": old_c} if old_c else {}))
             except Exception as e:
                 logging.getLogger(__name__).warning("cancel old sub: %s", e)
         await db.memberships.update_one(
             {"user_id": uid},
             {"$set": {"user_id": uid, "status": "active", "tier_id": rec.get("tier_id"), "stripe_subscription_id": sub_id,
-                      "current_period_end": cpe, "updated_at": now}},
+                      "current_period_end": cpe, "updated_at": now, "compte": compte}},
             upsert=True,
         )
     await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {"granted": True}})
+    # le créateur le sait tout de suite (la fenêtre Notifications, le téléphone, le mail) — jamais l'adresse de l'acheteur
+    try:
+        if rec.get("kind") in ("creation", "track"):
+            cr = await db.creations.find_one({"id": rec.get("creation_id")}, {"_id": 0, "title": 1}) or {}
+            await notifs.prevenir("achat", f"Nouvel achat : « {str(cr.get('title') or 'une création')[:60]} »", "Quelqu'un vient de l'acheter sur ta Station.", f"/oeuvre/{rec.get('creation_id')}", uid or "")
+        elif rec.get("kind") == "membership":
+            await notifs.prevenir("abonnement", "Nouvel abonnement", "Quelqu'un vient de s'abonner à ta Station.", "/", uid or "")
+    except Exception as e:  # noqa: BLE001
+        logger.error("notification d'achat (%s) : %s", session_id, e)
+    # Le registre des revenus, à partir de nos propres données (le prix de la Station au moment de la vente) :
+    # la première Station garde toute la vente ; une Station hébergée laisse la commission calculée à l'achat.
+    if rec.get("amount"):
+        vente = rec.get("kind") in ("creation", "track")
+        try:
+            if compte:
+                await fin.enregistrer(db, "commission_vente" if vente else "commission_abonnement", int(rec.get("commission") or 0), rec["amount"],
+                                      f"cs:{session_id}", STATION.get(), extra={"pi": rec.get("stripe_payment_intent_id") or ""})
+            elif STATION.get() == DEFAULT_STATION:
+                await fin.enregistrer(db, "propre_vente" if vente else "propre_abonnement", rec["amount"], rec["amount"],
+                                      f"cs:{session_id}", DEFAULT_STATION, extra={"pi": rec.get("stripe_payment_intent_id") or ""})
+        except Exception as e:  # noqa: BLE001
+            logger.error("registre des revenus (%s) : %s", session_id, e)
     try:
         await _send_order_confirmation(rec)
     except Exception as e:
@@ -2268,22 +3096,48 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
     c = data.consents or {}
     if not c.get("cgv_accepted"):
         raise HTTPException(400, "Accepte les conditions générales de vente pour continuer")
-    if data.kind == "creation" and not c.get("immediate_access_waiver"):
+    if data.kind in ("creation", "track") and not c.get("immediate_access_waiver"):
         raise HTTPException(400, "Demande l'accès immédiat au contenu pour finaliser l'achat")
     if not user.get("birthdate"):
         raise HTTPException(400, "Indique ta date de naissance avant ton premier achat")
     if _bd_is_minor(user.get("birthdate")) and not c.get("parental_ok"):
         raise HTTPException(400, "L'accord d'un de tes parents est nécessaire pour cet achat")
+    compte, fee = None, 0
+    if STATION.get() != DEFAULT_STATION:
+        compte = await fin.compte_de_station(db, STATION.get())
+        if not compte:
+            raise HTTPException(400, "Cette Station ne peut pas encore encaisser : son créateur doit d'abord ouvrir ses paiements.")
+        cfg = await FIN_CFG()
     if data.kind == "creation":
         cr = await db.creations.find_one({"id": data.creation_id}, {"_id": 0})
         if not cr:
             raise HTTPException(404, "Création introuvable")
-        if not cr.get("is_paid") or (cr.get("price_eur") or 0) <= 0:
-            raise HTTPException(400, "Cette création n'est pas payante")
+        if not cr.get("is_paid") or (cr.get("price_eur") or 0) <= 0 or _acces_de(cr) not in ("achat", "les_deux"):
+            raise HTTPException(400, "Cette création ne se vend pas à l'unité")
         amount = round(float(cr["price_eur"]) * 100)
-        price_id = _ensure_price(f"sx_creation_{cr['id']}", cr["title"][:60], amount)
         meta = {"user_id": user["id"], "kind": "creation", "creation_id": cr["id"]}
-        session = _create_session(price_id, "payment", origin, meta)
+        if compte:
+            fee = fin.fee_de(amount, cfg["commission_vente"])
+            session = _session_createur(compte, cr["title"][:60], amount, "payment", origin, meta, fee, None)
+        else:
+            price_id = _ensure_price(f"sx_creation_{cr['id']}", cr["title"][:60], amount)
+            session = _create_session(price_id, "payment", origin, meta)
+    elif data.kind == "track":
+        cr = await db.creations.find_one({"id": data.creation_id}, {"_id": 0, "id": 1, "title": 1, "is_paid": 1, "tracks": 1})
+        tr = next((t for t in ((cr or {}).get("tracks") or []) if t.get("id") == data.track_id), None)
+        if not cr or not tr:
+            raise HTTPException(404, "Titre introuvable")
+        if not cr.get("is_paid") or (tr.get("price_eur") or 0) <= 0:
+            raise HTTPException(400, "Ce titre ne se vend pas seul")
+        amount = round(float(tr["price_eur"]) * 100)
+        nom = f"{cr['title'][:36]} · {(tr.get('title') or 'Titre')[:22]}"
+        meta = {"user_id": user["id"], "kind": "track", "creation_id": f"{cr['id']}#{tr['id']}"}
+        if compte:
+            fee = fin.fee_de(amount, cfg["commission_vente"])
+            session = _session_createur(compte, nom, amount, "payment", origin, meta, fee, None)
+        else:
+            price_id = _ensure_price(f"sx_track_{cr['id']}_{tr['id']}", nom, amount)
+            session = _create_session(price_id, "payment", origin, meta)
     elif data.kind == "membership":
         s = await db.settings.find_one({"key": "site"}, {"_id": 0}) or {}
         if not s.get("membership_enabled"):
@@ -2298,17 +3152,21 @@ async def create_checkout(data: CheckoutInput, request: Request, user=Depends(ge
             amount = round(float(s.get("membership_price_eur") or 5.0) * 100)
             tier_id = "soutien"
             tname = s.get("membership_title") or "Soutien Nexus"
-        price_id = _ensure_price(f"sx_membership_{tier_id}", f"Abonnement Nexus · {tname}", amount, interval="month")
         meta = {"user_id": user["id"], "kind": "membership", "tier_id": tier_id}
-        session = _create_session(price_id, "subscription", origin, meta)
+        if compte:
+            fee = fin.fee_de(amount, cfg["commission_abonnement"])
+            session = _session_createur(compte, f"Abonnement · {tname}"[:60], amount, "subscription", origin, meta, None, cfg["commission_abonnement"])
+        else:
+            price_id = _ensure_price(f"sx_membership_{tier_id}", f"Abonnement Nexus · {tname}", amount, interval="month")
+            session = _create_session(price_id, "subscription", origin, meta)
     else:
         raise HTTPException(400, "Type d'achat inconnu")
     await db.payment_transactions.insert_one({
         "session_id": session.id, "user_id": user["id"], "kind": data.kind,
-        "creation_id": data.creation_id if data.kind == "creation" else None,
+        "creation_id": data.creation_id if data.kind == "creation" else (f"{data.creation_id}#{data.track_id}" if data.kind == "track" else None),
         "tier_id": data.tier_id if data.kind == "membership" else None,
         "amount": amount, "currency": "eur", "status": "initiated", "payment_status": "pending",
-        "granted": False, "created_at": datetime.now(timezone.utc).isoformat(), "origin": origin,
+        "granted": False, "created_at": datetime.now(timezone.utc).isoformat(), "origin": origin, "compte": compte, "commission": fee,
         "consents": {**c, "server_at": datetime.now(timezone.utc).isoformat(), "ip": _client_ip(request)},
     })
     return {"checkout_url": session.url, "session_id": session.id}
@@ -2321,7 +3179,7 @@ async def payment_status(session_id: str):
         raise HTTPException(404, "Transaction introuvable")
     if rec.get("payment_status") != "paid":
         try:
-            s = stripe.checkout.Session.retrieve(session_id)
+            s = stripe.checkout.Session.retrieve(session_id, **({"stripe_account": rec["compte"]} if rec.get("compte") else {}))
             if s.payment_status == "paid" or s.status == "complete":
                 await db.payment_transactions.update_one(
                     {"session_id": session_id, "payment_status": {"$ne": "paid"}},
@@ -2358,7 +3216,96 @@ async def stripe_webhook(request: Request):
     elif t in ("customer.subscription.deleted",):
         await db.memberships.update_one({"stripe_subscription_id": obj.get("id")},
                                         {"$set": {"status": "canceled", "updated_at": datetime.now(timezone.utc).isoformat()}})
+    else:
+        await _evenement_revenus(event)
     return {"status": "ok"}
+
+
+async def _evenement_revenus(event):
+    """Les événements Stripe qui font le registre des revenus (compte de la plateforme)."""
+    obj, t = event["data"]["object"], event["type"]
+    if t in ("application_fee.created", "application_fee.refunded"):
+        # La vente elle-même est déjà au registre (calculée à l'achat). Stripe ne sert ici qu'à deux choses que
+        # nos données ne savent pas : le renouvellement mensuel d'un abonnement, et un remboursement.
+        acc = obj.get("account") if isinstance(obj.get("account"), str) else (obj.get("account") or {}).get("id")
+        st = await fin.station_de_compte(db, acc)
+        if not st:
+            logger.warning("commission d'un compte inconnu : %s", obj.get("id"))
+            return
+        try:
+            ch = stripe.Charge.retrieve(obj.get("charge") if isinstance(obj.get("charge"), str) else obj["charge"]["id"], stripe_account=acc)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("commission : paiement introuvable (%s) : %s", obj.get("id"), e)
+            return
+        if t == "application_fee.refunded":
+            x = await db.revenus.find_one({"$or": [{"ref": f"fee:{obj['id']}"}, {"pi": ch.get("payment_intent") or "-"}]}, {"_id": 0, "ref": 1})
+            if x:
+                await fin.rembourser(db, x["ref"], int(obj.get("amount_refunded") or 0), int(ch.get("amount_refunded") or 0))
+            return
+        if not ch.get("invoice"):
+            return  # une vente simple : déjà comptée à l'achat
+        try:
+            inv = stripe.Invoice.retrieve(ch["invoice"], stripe_account=acc)
+        except Exception:  # noqa: BLE001
+            return
+        if inv.get("billing_reason") != "subscription_cycle":
+            return  # le premier mois : déjà compté à l'achat
+        at = datetime.fromtimestamp(int(obj.get("created") or time.time()), tz=timezone.utc).isoformat()
+        await fin.enregistrer(db, "commission_abonnement", int(obj.get("amount") or 0), int(ch.get("amount") or 0), f"fee:{obj['id']}", st, at,
+                              extra={"pi": ch.get("payment_intent") or ""})
+    elif t == "invoice.paid" and obj.get("billing_reason") == "subscription_cycle":
+        # le renouvellement mensuel d'un abonnement de la première Station
+        at = datetime.fromtimestamp(int(obj.get("created") or time.time()), tz=timezone.utc).isoformat()
+        amt = int(obj.get("amount_paid") or 0)
+        if amt > 0:
+            await fin.enregistrer(db, "propre_abonnement", amt, amt, f"inv:{obj['id']}", DEFAULT_STATION, at, extra={"pi": obj.get("payment_intent") or ""})
+    elif t == "charge.refunded":
+        pi = obj.get("payment_intent")
+        if pi:
+            x = await db.revenus.find_one({"pi": pi}, {"_id": 0, "ref": 1})
+            if x:
+                r = int(obj.get("amount_refunded") or 0)
+                await fin.rembourser(db, x["ref"], r, r)
+
+
+@api_router.post("/stripe/webhook-connect")
+async def stripe_webhook_connect(request: Request):
+    """Les événements des comptes des créateurs : un paiement terminé ouvre l'accès dans SA Station."""
+    payload = await request.body()
+    sig = request.headers.get("stripe-signature", "")
+    secret = os.environ.get("STRIPE_CONNECT_WEBHOOK_SECRET", "")
+    try:
+        event = stripe.Webhook.construct_event(payload, sig, secret)
+    except Exception:
+        raise HTTPException(400, "Signature invalide")
+    await _evenement_connect(event)
+    return {"status": "ok"}
+
+
+async def _evenement_connect(event):
+    obj, t = event["data"]["object"], event["type"]
+    st = await fin.station_de_compte(db, event.get("account") or "")
+    if not st:
+        return
+    # la Station vient du compte qui a encaissé, jamais d'une métadonnée qu'on pourrait falsifier
+    jeton = STATION.set(st)
+    try:
+        if t == "checkout.session.completed":
+            await db.payment_transactions.update_one(
+                {"session_id": obj["id"], "compte": event.get("account"), "payment_status": {"$ne": "paid"}},
+                {"$set": {"status": "completed", "payment_status": obj.get("payment_status", "paid"),
+                          "stripe_subscription_id": obj.get("subscription"), "stripe_payment_intent_id": obj.get("payment_intent"),
+                          "updated_at": datetime.now(timezone.utc).isoformat()}})
+            rec = await db.payment_transactions.find_one({"session_id": obj["id"]}, {"_id": 0, "compte": 1})
+            if rec and rec.get("compte") == event.get("account"):
+                await _grant(obj["id"])
+        elif t == "customer.subscription.deleted":
+            await db.memberships.update_one({"stripe_subscription_id": obj.get("id"), "compte": event.get("account")},
+                                            {"$set": {"status": "canceled", "updated_at": datetime.now(timezone.utc).isoformat()}})
+        elif t == "account.updated":
+            await db.stations.update_one({"slug": st}, {"$set": {"stripe_compte.pret": bool(obj.get("charges_enabled"))}})
+    finally:
+        STATION.reset(jeton)
 
 
 @api_router.get("/about")
@@ -2417,7 +3364,7 @@ async def membership_cancel(user=Depends(get_current_user)):
     if not m or not m.get("stripe_subscription_id"):
         raise HTTPException(404, "Aucun abonnement actif")
     try:
-        stripe.Subscription.modify(m["stripe_subscription_id"], cancel_at_period_end=True)
+        stripe.Subscription.modify(m["stripe_subscription_id"], cancel_at_period_end=True, **({"stripe_account": m["compte"]} if m.get("compte") else {}))
     except Exception as e:
         raise HTTPException(500, f"Stripe: {e}")
     now = datetime.now(timezone.utc)
@@ -2538,6 +3485,8 @@ async def chat_upload(file: UploadFile = File(...), user=Depends(require_chat_re
     data = await file.read()
     if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(413, "Image trop lourde (max 12 Mo)")
+    if (file.content_type or "").lower() not in _SAFE_IMAGE_TYPES:
+        raise HTTPException(415, "Seules les images JPEG, PNG, GIF et WebP sont acceptées")
     aid = str(uuid.uuid4())
     b64 = base64.b64encode(data).decode("utf-8")
     doc = {"id": aid, "creation_id": "chat", "kind": "chat", "name": file.filename or "image",
@@ -2551,16 +3500,25 @@ async def chat_messages(since: Optional[str] = None, channel: str = "general", l
     q = {"channel_id": channel}
     if since:
         q["created_at"] = {"$gt": since}
-    cur = db.chat_messages.find(q, {"_id": 0}).sort("created_at", 1)
-    msgs = await cur.to_list(500)
-    if not since and len(msgs) > limit:
-        msgs = msgs[-limit:]
+    limit = max(1, min(limit, 200))
+    if since:
+        msgs = await db.chat_messages.find(q, {"_id": 0}).sort("created_at", 1).to_list(200)
+    else:  # l'ouverture du salon : seulement les derniers messages, lus du plus récent au plus ancien puis remis dans l'ordre
+        msgs = (await db.chat_messages.find(q, {"_id": 0}).sort("created_at", -1).limit(limit).to_list(limit))[::-1]
     return [_slim(m) for m in msgs]
 
 
 # Salon en direct : le navigateur garde une requête ouverte ; elle répond dès qu'un message arrive
 # (tout de suite sur le même serveur, au plus 1 s ailleurs), ou au bout de 25 s sans nouveauté.
 _CHAT_EVENTS: Dict[str, asyncio.Event] = {}
+_BG_TASKS: set = set()
+
+
+def _bg(coro):
+    """Lance une tâche à côté de la requête : la réponse part tout de suite, l'envoi (notifications) continue ensuite."""
+    t = asyncio.create_task(coro)
+    _BG_TASKS.add(t)
+    t.add_done_callback(_BG_TASKS.discard)
 
 
 def _chat_notify(channel: str):
@@ -2626,7 +3584,7 @@ async def chat_post(payload: ChatMessageInput, background_tasks: BackgroundTasks
     await db.chat_messages.insert_one(msg)
     msg.pop("_id", None)
     _chat_notify(msg["channel_id"])
-    background_tasks.add_task(_broadcast_chat_push, dict(msg))
+    _bg(_broadcast_chat_push(dict(msg)))  # les notifications partent à côté : la réponse n'attend jamais l'envoi
     return msg
 
 
@@ -2804,7 +3762,7 @@ async def dm_send(partner_id: str, payload: DMInput, background_tasks: Backgroun
           "image_id": payload.image_id or "", "read_by": [user["id"]], "created_at": now_iso()}
     await db.chat_dms.insert_one(dm)
     dm.pop("_id", None)
-    background_tasks.add_task(_dm_push, dict(dm))
+    _bg(_dm_push(dict(dm)))
     return dm
 
 
@@ -2828,6 +3786,9 @@ def _webpush_send(subscription: dict, data: str):
 async def _send_push_sub(sub_doc: dict, data: dict):
     if not VAPID_PRIVATE_KEY:
         return
+    st = STATION.get()
+    if st != DEFAULT_STATION and str(data.get("url") or "").startswith("/") and not str(data["url"]).startswith(f"/{st}/"):
+        data = {**data, "url": f"/{st}{data['url']}"}  # la notification ouvre la page dans SA Station
     try:
         await asyncio.to_thread(_webpush_send, sub_doc["subscription"], json.dumps(data))
     except WebPushException as e:
@@ -2844,7 +3805,7 @@ async def _broadcast_chat_push(msg: dict):
     ch = msg.get("channel_id", "general")
     data = {"title": f"💬 {msg.get('author_name', 'Salon')}", "body": body[:140],
             "url": "/salon", "tag": f"salon-{ch}", "kind": "public"}
-    subs = await db.push_subscriptions.find({"user_id": {"$ne": sender}, "pref": "all"}, {"_id": 0}).to_list(1000)
+    subs = await db.push_subscriptions.find(_subs_ici({"user_id": {"$ne": sender}, "pref": "all"}), {"_id": 0}).to_list(1000)
     for s in subs:
         await _send_push_sub(s, data)
 
@@ -2874,13 +3835,18 @@ async def push_subscribe(payload: PushSubInput, user=Depends(get_current_user)):
     existing = await db.push_subscriptions.find_one({"endpoint": endpoint})
     doc = {"user_id": user["id"], "endpoint": endpoint, "subscription": sub, "pref": pref,
            "updated_at": now_iso()}
+    ici = STATION.get()
     if existing:
+        # l'appareil s'abonne aussi à cette Station (un abonnement d'avant la plateforme gardait la première)
+        deja = existing.get("stations") if "stations" in existing else [DEFAULT_STATION]
+        doc["stations"] = list(dict.fromkeys([*deja, ici]))[:50]
         await db.push_subscriptions.update_one({"endpoint": endpoint}, {"$set": doc})
         sid = existing["id"]
     else:
         sid = str(uuid.uuid4())
         doc["id"] = sid
         doc["created_at"] = now_iso()
+        doc["stations"] = [ici]
         await db.push_subscriptions.insert_one(doc)
     return {"ok": True, "id": sid, "pref": pref}
 
@@ -2916,7 +3882,7 @@ async def push_test(user=Depends(get_current_user)):
 
 # ---------------- Journal de bord ----------------
 DEFAULT_JOURNAL_CATEGORIES = [("Nouveautés", "#3f86ff"), ("Coulisses", "#e8524a"), ("Making-of", "#d9a62e"), ("Croquis", "#8fd9a8"), ("Annonces", "#c4b5fd")]
-JOURNAL_BLOCK_TYPES = {"text", "heading", "image", "gallery", "sketch", "youtube", "quote", "music"}
+JOURNAL_BLOCK_TYPES = {"text", "heading", "image", "gallery", "sketch", "youtube", "quote", "music", "carnet"}
 
 
 class JournalCategory(BaseModel):
@@ -2974,7 +3940,7 @@ def _clean_blocks(blocks):
 async def _journal_push(entry: dict):
     data = {"title": f"📓 Journal de bord — {entry['title']}"[:80], "body": (entry.get("subtitle") or "Nouvelle entrée dans le journal")[:140],
             "url": f"/journal/{entry['id']}", "tag": f"journal-{entry['id']}", "kind": "public"}
-    subs = await db.push_subscriptions.find({"pref": {"$ne": "off"}}, {"_id": 0}).to_list(5000)
+    subs = await db.push_subscriptions.find(_subs_ici({"pref": {"$ne": "off"}}), {"_id": 0}).to_list(5000)
     for sub in subs:
         await _send_push_sub(sub, data)
 
@@ -3165,7 +4131,7 @@ def _og_wrap(draw, text: str, font, max_w: int, max_lines: int) -> List[str]:
     return lines
 
 
-def _og_card(c: dict, kicker: str, accent: str) -> bytes:
+def _og_card(c: dict, kicker: str, accent: str, marque: str = "STATION NEXUS", adresse: str = "") -> bytes:
     from PIL import Image, ImageDraw, ImageFilter, ImageOps
     W, H = 1200, 630
     poster = _img_of(c.get("poster") or "") or _img_of(c.get("bg_image") or "")
@@ -3191,7 +4157,7 @@ def _og_card(c: dict, kicker: str, accent: str) -> bytes:
         x = 64 + pw + 60
     d = ImageDraw.Draw(bg)
     mw = W - x - 64
-    d.text((x, 70), "STATION NEXUS", font=_og_font("SpaceGrotesk-SemiBold.ttf", 24), fill=acc)
+    d.text((x, 70), (marque or "STATION NEXUS").upper()[:40], font=_og_font("SpaceGrotesk-SemiBold.ttf", 24), fill=acc)
     y = 140
     if kicker:
         d.text((x, y), kicker.upper()[:46], font=_og_font("SpaceGrotesk-SemiBold.ttf", 28), fill=acc)
@@ -3213,54 +4179,156 @@ def _og_card(c: dict, kicker: str, accent: str) -> bytes:
             d.text((x, y + 10), line, font=_og_font("SpaceGrotesk-Regular.ttf", 28), fill=(220, 222, 228))
             y += 38
     d.rectangle([x, H - 92, x + 90, H - 87], fill=acc)
-    d.text((x, H - 72), _site_url().replace("https://", "").replace("http://", ""), font=_og_font("SpaceGrotesk-Regular.ttf", 24), fill=(200, 202, 210))
+    d.text((x, H - 72), (adresse or _site_url()).replace("https://", "").replace("http://", ""), font=_og_font("SpaceGrotesk-Regular.ttf", 24), fill=(200, 202, 210))
     buf = io.BytesIO()
     bg.save(buf, "JPEG", quality=86, optimize=True, progressive=True)
     return buf.getvalue()
 
 
+def _mot_unite(c: dict) -> str:
+    """Le nom d'un chapitre au singulier (« Épisodes » → « Épisode ») : un feuilleton garde ses épisodes."""
+    w = (c.get("unit_label") or "Chapitre").strip() or "Chapitre"
+    return w[:-1] if len(w) > 3 and w.endswith("s") else w
+
+
 def _released_unit(c: dict, u: Optional[int]):
     if u is None or u < 0:
         return None, ""
-    for key, word in (("chapters", (c.get("unit_label") or "Chapitre").strip() or "Chapitre"), ("episodes", "Épisode")):
+    for key, word in (("chapters", _mot_unite(c)), ("episodes", "Épisode")):
         if c.get("launch_type") == key or (key == "episodes" and c.get("launch_type") != "chapters"):
             units = c.get(key) or []
             if 0 <= u < len(units):
                 x = units[u]
                 t = _parse_iso(x.get("release_at"))
-                if t and t > datetime.now(timezone.utc):
-                    return None, ""  # pas encore sorti : on ne dévoile rien
+                if (t and t > datetime.now(timezone.utc)) or x.get("masque"):
+                    return None, ""  # pas encore sorti, ou masqué : on ne dévoile rien
                 base = f"{word} {u + 1}"
                 return x, base + (f" · {x.get('title')}" if x.get("title") and x.get("title").strip().lower() != base.lower() else "")
     return None, ""
 
 
-@api_router.get("/s/{cid}")
-async def share_page(cid: str, u: Optional[int] = None):
-    """La page que lisent WhatsApp, Messages, Discord, X… : titre, texte et image. Les humains repartent tout de suite vers l'œuvre."""
+async def _fiche_ici() -> dict:
+    """La Station de la requête vue de l'extérieur : son nom, son accroche, son adresse publique (la racine pour la première)."""
+    st = STATION.get()
+    f = await db.stations.find_one({"slug": st}, {"_id": 0, "slug": 1, "nom": 1, "artiste": 1, "accroche": 1, "couleurs": 1, "embleme": 1, "banniere": 1}) or {}
+    base = _base_ici()
+    nom = (f.get("nom") or "").strip() or "Station Nexus"
+    return {"slug": st, "nom": nom, "artiste": (f.get("artiste") or "").strip(), "accroche": (f.get("accroche") or "").strip(),
+            "couleurs": f.get("couleurs") or [], "embleme": (f.get("embleme") or "").strip(), "banniere": f.get("banniere"), "base": base}
+
+
+def _page_apercu(title: str, desc: str, img: str, target: str, site_name: str, lien: str) -> HTMLResponse:
+    """La page que lisent WhatsApp, Messages, Discord, X… ; les humains repartent tout de suite vers la Station."""
     import html as _h
-    c = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "title": 1, "tagline": 1, "synopsis": 1, "updated_at": 1, "launch_type": 1,
-                                                  "unit_label": 1, "chapters.title": 1, "chapters.release_at": 1, "episodes.title": 1, "episodes.release_at": 1})
-    site = _site_url()
-    if not c:
-        return RedirectResponse(site)
-    _, label = _released_unit(c, u)
-    target = f"{site}/oeuvre/{cid}"
-    title = f"{c.get('title', '')}" + (f" · {label}" if label else "")
-    desc = (c.get("tagline") or c.get("synopsis") or "Une œuvre à découvrir sur Station Nexus.")[:200]
-    img = f"{site}/api/s/{cid}/card.jpg?u={u if u is not None else ''}&v={_h.escape(str(c.get('updated_at') or ''))[:30]}"
     e = _h.escape
-    page = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>{e(title)} · Station Nexus</title>
+    page = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>{e(title)} · {e(site_name)}</title>
 <meta name="description" content="{e(desc)}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Station Nexus">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{e(site_name)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{e(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="{e(target)}"><meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(img)}">
 <link rel="canonical" href="{e(target)}"><meta http-equiv="refresh" content="0;url={e(target)}">
-</head><body style="background:#0b0c10;color:#eee;font-family:Arial"><p><a href="{e(target)}" style="color:#d4b26a">Ouvrir « {e(c.get('title', ''))} » sur Station Nexus</a></p>
+</head><body style="background:#0b0c10;color:#eee;font-family:Arial"><p><a href="{e(target)}" style="color:#d4b26a">{e(lien)}</a></p>
 <script>location.replace({json.dumps(target)})</script></body></html>"""
     return HTMLResponse(page, headers={"Cache-Control": "public, max-age=600"})
+
+
+def _api_ici() -> str:
+    st = STATION.get()
+    return _site_url() + "/api" + ("" if st == DEFAULT_STATION else f"/~{st}")
+
+
+@api_router.get("/s")
+async def share_station():
+    """L'aperçu de la Station elle-même (le lien de la Station envoyé dans une messagerie) : son nom, son accroche, sa bannière."""
+    f = await _fiche_ici()
+    desc = f["accroche"] or (f"La Station de {f['artiste']}." if f["artiste"] else "Une Station d'artiste à visiter.")
+    desc = (desc + " Ses œuvres, son univers, à visiter.")[:200] if len(desc) < 120 else desc[:200]
+    title = f["nom"] + (f" · {f['artiste']}" if f["artiste"] and f["artiste"].lower() not in f["nom"].lower() else "")
+    img = f"{_api_ici()}/s.jpg?v={f.get('banniere') or ''}"
+    return _page_apercu(title, desc, img, f["base"], "Station Nexus", f"Entrer dans {f['nom']}")
+
+
+def _og_station(f: dict, banniere: Optional[bytes]) -> bytes:
+    from PIL import Image, ImageDraw, ImageFilter, ImageOps
+    W, H = 1200, 630
+    cs = [c for c in (f.get("couleurs") or []) if isinstance(c, str) and len(c.lstrip("#")) == 6]
+    rgb = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))  # noqa: E731
+    fond = rgb(cs[0]) if cs else (11, 12, 16)
+    acc = rgb(cs[1]) if len(cs) > 1 else (212, 178, 106)
+    if banniere:
+        try:
+            im = Image.open(io.BytesIO(banniere)).convert("RGB")
+            bg = ImageOps.fit(im, (W, H))
+            voile = Image.new("RGB", (W, H), fond)
+            masque = Image.linear_gradient("L").rotate(90).resize((W, H))  # sombre à gauche, l'image respire à droite
+            bg = Image.composite(bg, Image.blend(bg, voile, 0.86), masque)
+        except Exception:
+            bg = Image.new("RGB", (W, H), fond)
+    else:
+        bg = Image.new("RGB", (W, H), fond)
+        em = (f.get("embleme") or f["nom"][:1] or "").strip()[:2]
+        if em:  # sans bannière : l'emblème de la Station, en très grand et discret, occupe la droite
+            calque = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ImageDraw.Draw(calque).text((W - 70, H // 2 + 20), em, font=_og_font("PlayfairDisplay-ExtraBold.ttf", 560), fill=acc + (40,), anchor="rm")
+            bg = Image.alpha_composite(bg.convert("RGBA"), calque).convert("RGB")
+    d = ImageDraw.Draw(bg)
+    x, mw = 72, 700
+    d.text((x, 76), "STATION NEXUS", font=_og_font("SpaceGrotesk-SemiBold.ttf", 24), fill=acc)
+    y = 170
+    size = 92
+    while size > 50:
+        tf = _og_font("PlayfairDisplay-ExtraBold.ttf", size)
+        lines = _og_wrap(d, f["nom"], tf, mw, 2)
+        if len(_og_wrap(d, f["nom"], tf, mw, 9)) <= 2:
+            break
+        size -= 6
+    for line in lines:
+        d.text((x, y), line, font=tf, fill=(255, 255, 255))
+        y += int(size * 1.12)
+    y += 22
+    if f.get("artiste") and f["artiste"].lower() not in f["nom"].lower():
+        d.text((x, y), f["artiste"][:48], font=_og_font("SpaceGrotesk-SemiBold.ttf", 32), fill=acc)
+        y += 52
+    if f.get("accroche"):
+        for line in _og_wrap(d, f["accroche"], _og_font("SpaceGrotesk-Regular.ttf", 28), mw, 2):
+            d.text((x, y + 18), line, font=_og_font("SpaceGrotesk-Regular.ttf", 28), fill=(220, 222, 228))
+            y += 38
+    d.rectangle([x, H - 92, x + 90, H - 87], fill=acc)
+    d.text((x, H - 72), f["base"].replace("https://", "").replace("http://", ""), font=_og_font("SpaceGrotesk-Regular.ttf", 24), fill=(200, 202, 210))
+    buf = io.BytesIO()
+    bg.save(buf, "JPEG", quality=86, optimize=True, progressive=True)
+    return buf.getvalue()
+
+
+@api_router.get("/s.jpg")
+async def share_station_card(v: str = ""):
+    f = await _fiche_ici()
+    key = f"station:{f['slug']}:{f.get('banniere')}:{f['nom']}:{f['accroche']}"
+    if key not in _OG_CACHE:
+        if len(_OG_CACHE) > 200:
+            _OG_CACHE.clear()
+        b = await db.bannieres.find_one({"slug": f["slug"]}, {"_id": 0, "jpg": 1}) if f.get("banniere") else None
+        _OG_CACHE[key] = await asyncio.to_thread(_og_station, f, (b or {}).get("jpg"))
+    return Response(content=_OG_CACHE[key], media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@api_router.get("/s/{cid}")
+async def share_page(cid: str, u: Optional[int] = None):
+    """L'aperçu d'une œuvre : titre, texte et image ; l'adresse et le nom sont ceux de la Station où elle vit."""
+    import html as _h
+    c = await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1, "title": 1, "tagline": 1, "synopsis": 1, "updated_at": 1, "launch_type": 1,
+                                                  "unit_label": 1, "chapters.title": 1, "chapters.release_at": 1, "episodes.title": 1, "episodes.release_at": 1})
+    f = await _fiche_ici()
+    if not c:
+        return RedirectResponse(f["base"])
+    _, label = _released_unit(c, u)
+    target = f"{f['base']}/oeuvre/{cid}"
+    title = f"{c.get('title', '')}" + (f" · {label}" if label else "")
+    desc = (c.get("tagline") or c.get("synopsis") or f"Une œuvre à découvrir sur {f['nom']}.")[:200]
+    img = f"{_api_ici()}/s/{cid}/card.jpg?u={u if u is not None else ''}&v={_h.escape(str(c.get('updated_at') or ''))[:30]}"
+    return _page_apercu(title, desc, img, target, f["nom"], f"Ouvrir « {c.get('title', '')} » sur {f['nom']}")
 
 
 @api_router.get("/s/{cid}/card.jpg")
@@ -3270,11 +4338,12 @@ async def share_card(cid: str, u: Optional[str] = None, v: str = ""):
         raise HTTPException(404, "Œuvre introuvable")
     ui = int(u) if (u or "").lstrip("-").isdigit() else None
     _, label = _released_unit(c, ui)
-    key = f"{cid}:{ui}:{c.get('updated_at')}"
+    f = await _fiche_ici()
+    key = f"{f['slug']}:{cid}:{ui}:{c.get('updated_at')}:{f['nom']}"
     if key not in _OG_CACHE:
         if len(_OG_CACHE) > 200:
             _OG_CACHE.clear()
-        _OG_CACHE[key] = await asyncio.to_thread(_og_card, c, label or "", c.get("accent") or "")
+        _OG_CACHE[key] = await asyncio.to_thread(_og_card, c, label or "", c.get("accent") or "", f["nom"], f["base"])
     return Response(content=_OG_CACHE[key], media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
 
 
@@ -3284,7 +4353,7 @@ class WatchIn(BaseModel):
 
 
 def _unit_label(c: dict, u: dict, kind: str, i: int) -> str:
-    word = "Épisode" if kind == "episode" else ((c.get("unit_label") or "Chapitre").strip() or "Chapitre")
+    word = "Épisode" if kind == "episode" else (_mot_unite(c))
     return f"{word} {i}" + (f" · {u.get('title')}" if u.get("title") else "")
 
 
@@ -3297,7 +4366,8 @@ async def get_watch(cid: str, authorization: Optional[str] = Header(None)):
 
 
 @api_router.post("/creations/{cid}/watch")
-async def add_watch(cid: str, body: WatchIn, authorization: Optional[str] = Header(None)):
+async def add_watch(cid: str, body: WatchIn, request: Request, authorization: Optional[str] = Header(None)):
+    rate_limit(request, "watch", 20, 3600)
     if not await db.creations.find_one({"id": cid}, {"_id": 0, "id": 1}):
         raise HTTPException(404, "Œuvre introuvable")
     user = await _optional_user(authorization)
@@ -3339,7 +4409,7 @@ def _release_mail(c: dict, label: str, url: str, early: bool = False) -> str:
 async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = False, tier: str = ""):
     """Une sortie vient d'arriver : notification et email à ceux qui suivent l'œuvre."""
     label = _unit_label(c, u, kind, i)
-    url = f"{_site_url()}/oeuvre/{c['id']}"
+    url = f"{_base_ici()}/oeuvre/{c['id']}"
     tiers = await _site_tiers()
     # destinataires : « Me prévenir » + ceux qui ont l'œuvre en coup de cœur
     watchers = await db.release_watch.find({"creation_id": c["id"]}, {"_id": 0}).to_list(5000)
@@ -3367,7 +4437,7 @@ async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = Fal
             em = (w.get("email") or "").lower()
             if not em or em in sent_to:
                 continue
-            html = _release_mail(c, label, url, early).replace("%%UNSUB%%", f"{_site_url()}/api/watch/unsubscribe?t={w.get('token', '')}")
+            html = _release_mail(c, label, url, early).replace("%%UNSUB%%", f"{_api_ici()}/watch/unsubscribe?t={w.get('token', '')}")
             if await _send_email(em, f"{'Avant-première · ' if early else ''}{c.get('title', '')} · {label}", html):
                 mailed += 1
             sent_to.add(em)
@@ -3379,36 +4449,39 @@ async def _notify_release(c: dict, u: dict, kind: str, i: int, early: bool = Fal
     return {"push": pushed, "mail": mailed}
 
 
+async def _release_pass():
+    """Une passe, dans la Station courante : les sorties programmées qui viennent d'arriver (et les avant-premières)
+    préviennent leurs lecteurs. Une sortie de plus de 2 jours n'est jamais annoncée (au premier déploiement, rien d'ancien ne part)."""
+    now = datetime.now(timezone.utc)
+    async for c in db.creations.find({"$or": [{"chapters.release_at": {"$gt": ""}}, {"episodes.release_at": {"$gt": ""}}]},
+                                     {"_id": 0, "id": 1, "title": 1, "tagline": 1, "unit_label": 1, "chapters.id": 1, "chapters.title": 1,
+                                      "chapters.release_at": 1, "chapters.early_days": 1, "chapters.early_tier": 1, "episodes.id": 1,
+                                      "episodes.title": 1, "episodes.release_at": 1, "episodes.early_days": 1, "episodes.early_tier": 1,
+                                      "chapters.masque": 1, "episodes.masque": 1}):
+        for key, kind in (("chapters", "chapter"), ("episodes", "episode")):
+            for i, u in enumerate(c.get(key) or []):
+                t = _parse_iso(u.get("release_at"))
+                if not t or not u.get("id") or u.get("masque"):
+                    continue
+                steps = [("pub", t, False)]
+                days = int(u.get("early_days") or 0)
+                if days > 0:
+                    steps.append(("early", t - timedelta(days=days), True))
+                for tag, when, early in steps:
+                    if when > now or now - when > timedelta(days=2):
+                        continue
+                    sid = f"{tag}:{u['id']}"
+                    if await db.release_sent.find_one({"id": sid}):
+                        continue
+                    await db.release_sent.insert_one({"id": sid, "creation_id": c["id"], "at": now_iso()})
+                    await _notify_release(c, u, kind, i + 1, early, u.get("early_tier") or "")
+
+
 async def _release_loop():
-    """Toutes les minutes : les sorties programmées qui viennent d'arriver (et les avant-premières) préviennent leurs lecteurs.
-    Une sortie de plus de 2 jours n'est jamais annoncée (au premier déploiement, rien d'ancien ne part)."""
+    """Toutes les minutes, dans chaque Station : les sorties du moment."""
     await asyncio.sleep(30)
     while True:
-        try:
-            now = datetime.now(timezone.utc)
-            async for c in db.creations.find({"$or": [{"chapters.release_at": {"$gt": ""}}, {"episodes.release_at": {"$gt": ""}}]},
-                                             {"_id": 0, "id": 1, "title": 1, "tagline": 1, "unit_label": 1, "chapters.id": 1, "chapters.title": 1,
-                                              "chapters.release_at": 1, "chapters.early_days": 1, "chapters.early_tier": 1, "episodes.id": 1,
-                                              "episodes.title": 1, "episodes.release_at": 1, "episodes.early_days": 1, "episodes.early_tier": 1}):
-                for key, kind in (("chapters", "chapter"), ("episodes", "episode")):
-                    for i, u in enumerate(c.get(key) or []):
-                        t = _parse_iso(u.get("release_at"))
-                        if not t or not u.get("id"):
-                            continue
-                        steps = [("pub", t, False)]
-                        days = int(u.get("early_days") or 0)
-                        if days > 0:
-                            steps.append(("early", t - timedelta(days=days), True))
-                        for tag, when, early in steps:
-                            if when > now or now - when > timedelta(days=2):
-                                continue
-                            sid = f"{tag}:{u['id']}"
-                            if await db.release_sent.find_one({"id": sid}):
-                                continue
-                            await db.release_sent.insert_one({"id": sid, "creation_id": c["id"], "at": now_iso()})
-                            await _notify_release(c, u, kind, i + 1, early, u.get("early_tier") or "")
-        except Exception as ex:  # noqa: BLE001
-            logger.error("release loop: %s", ex)
+        await _dans_chaque_station("sorties", _release_pass)
         await asyncio.sleep(60)
 
 
@@ -3424,13 +4497,13 @@ class HitIn(BaseModel):
 
 
 @api_router.post("/stats/hit")
-async def stats_hit(h: HitIn, authorization: Optional[str] = Header(None)):
+async def stats_hit(h: HitIn, request: Request, authorization: Optional[str] = Header(None)):
+    rate_limit(request, "stats", 400, 600)
     if h.kind not in ("open", "read", "end", "play", "time", "visit"):
         return {"ok": False}
     uid = await _optional_uid(authorization)
     if uid:
-        u = await db.users.find_one({"id": uid}, {"_id": 0, "is_admin": 1})
-        if u and u.get("is_admin"):
+        if await _admin_ici(uid):
             return {"ok": True, "skipped": "admin"}  # tes propres visites ne comptent pas
     ref = (h.ref or "").lower().strip()[:120]
     ref = ref.split("//")[-1].split("/")[0].replace("www.", "") if ref else ""
@@ -3492,7 +4565,7 @@ async def backup(_admin=Depends(require_admin)):
     out = {"station": "Station Nexus", "version": 1, "exported_at": now_iso(), "collections": {}}
     for name in BACKUP_COLLECTIONS:
         out["collections"][name] = await db[name].find({}, {"_id": 0}).to_list(200000)
-    out["collections"]["users"] = await db.users.find({}, {"_id": 0, "password_hash": 0, "google_sub": 0}).to_list(200000)
+    out["collections"]["users"] = await db.users.find({}, {"_id": 0, "password_hash": 0, "google_sub": 0, "verify_token": 0, "secours": 0, "totp_secret": 0, "totp_backup": 0, "totp_pending": 0}).to_list(200000)
     data = json.dumps(out, ensure_ascii=False, default=str).encode("utf-8")
     fname = f"station-nexus-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.json"
     return Response(content=data, media_type="application/json", headers={"Content-Disposition": f'attachment; filename="{fname}"'})
@@ -3504,12 +4577,20 @@ from bunny import build_bunny_router  # noqa: E402
 api_router.include_router(build_bunny_router(db, require_admin))
 from themes import build_themes_router  # noqa: E402
 api_router.include_router(build_themes_router(db, require_admin))
+from beta import build_beta_routers  # noqa: E402
+for _r in build_beta_routers(db, require_admin):
+    api_router.include_router(_r)
 from calendar_api import build_calendar_router  # noqa: E402
 from atelier import yt_search_core  # noqa: E402
 
 
 @api_router.get("/yt-search")
-async def public_yt_search(q: str):
+async def public_yt_search(q: str, request: Request):
+    rate_limit(request, "yt", 20, 60)
+    rate_limit(request, "yt-day", 300, 86400)
+    q = (q or "").strip()[:100]
+    if not q:
+        raise HTTPException(400, "Recherche vide")
     return await yt_search_core(q)
 
 api_router.include_router(build_calendar_router(db, require_admin))
@@ -3517,10 +4598,48 @@ from live_site import build_live_router  # noqa: E402
 api_router.include_router(build_live_router(db, require_admin, get_current_user))
 from music import build_music_router
 from arcade import build_arcade_router  # noqa: E402
+from carnets import build_carnets_router  # noqa: E402
 api_router.include_router(build_music_router(db, require_admin, _storage_put, _storage_get, ranged, OBJ_APP_NAME))
 api_router.include_router(build_arcade_router(db, require_admin, _storage_put, _storage_get, OBJ_APP_NAME))
+api_router.include_router(build_carnets_router(db, require_admin, _optional_user, _membership_active))
+from shop import build_shop_router  # noqa: E402
+api_router.include_router(build_shop_router(db, get_current_user, rate_limit))
 api_router.include_router(build_legal_router(db, get_current_user, require_admin, _send_email, _mail_html, _public_user,
                                              _subscribe_email, _cancel_subscription_now, rate_limit, _site_url))
+async def _is_admin_auth(authorization: Optional[str]) -> bool:
+    if not authorization:
+        return False
+    try:
+        return bool((await get_current_user(authorization)).get("is_admin"))
+    except Exception:
+        return False
+
+
+api_router.include_router(build_sentinel(app, db, require_plateforme, rate_limit, _client_ip, _is_admin_auth))
+_remparts_router, REMPARTS = build_remparts(app, db, require_admin, get_current_user, _client_ip, _is_admin_auth, _mint_token, rate_limit, _public_user)
+import remparts as _rp  # noqa: E402
+_rp.PWD["verify"] = pwd.verify
+api_router.include_router(_remparts_router)
+_tour_router, TOUR_RUN_DUE, _tour_loop = build_tour(db, require_plateforme, REMPARTS["note"], _client_ip)
+_fin_router, FIN_CFG = fin.build_finances(db, require_plateforme, require_admin, get_current_user, _site_url)
+api_router.include_router(_fin_router)
+import notifs  # noqa: E402
+api_router.include_router(notifs.build_notifs(db, require_admin, _send_push_sub, _send_email, _mail_html, _base_ici, _subs_ici))
+api_router.include_router(_tour_router)
+from licences import build_licences_router  # noqa: E402
+api_router.include_router(build_licences_router(db, require_plateforme))
+from vision_docs import build_vision_docs  # noqa: E402
+async def _vision_put(path, data, ct):  # renvoie le chemin réel (celui d'une Station est rangé dans son rayon)
+    await _storage_put(path, data, ct)
+    return path if STATION.get() == DEFAULT_STATION else f"stations/{STATION.get()}/{path}"
+api_router.include_router(build_vision_docs(db, require_plateforme, _vision_put, _storage_get))
+from retours_equipe import build_retours_equipe  # noqa: E402
+api_router.include_router(build_retours_equipe(db, require_plateforme, rate_limit))
+from voyage import build_voyage  # noqa: E402
+api_router.include_router(build_voyage(db, require_admin, get_current_user, _proprietaire_ici, _mint_token, JWT_SECRET))  # l'artefact Voyage : visas, cartes de résident, Atelier en visite  # la tour › Vision : les documents du projet (admin seul)  # le registre des licences (preuves des termes d'origine)
+from stations import build_stations  # noqa: E402
+api_router.include_router(build_stations(db, require_plateforme))  # le registre des Stations (recherche, destinations du Voyage)
+api_router.include_router(build_planches(db, require_admin, _optional_uid, _user_has_access, _admin_ici, _viewer_minor, _hide_unreleased, _member_tier, _site_tiers))  # lire un manga, une BD, un webtoon
 app.include_router(api_router)
 
 # CORS : origines explicites (plus de "*" avec credentials). En prod, définir CORS_ORIGINS
@@ -3535,6 +4654,26 @@ app.add_middleware(CORSMiddleware, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
 
 
+# La Station de chaque requête (son adresse) : les données vues ensuite sont les siennes (tenancy.py)
+@app.middleware("http")
+async def _station_courante(request: Request, call_next):
+    # la Station dans le chemin : l'app d'une Station (stationexus.store/ada) parle au serveur par /api/~ada/… ;
+    # on retire ce préfixe avant le routage, et la requête se passe dans cette Station (le sous-domaine, s'il y en a un, prime)
+    st_chemin = ""
+    m = re.match(r"^/api/~([a-z0-9][a-z0-9-]{1,39})(/.*)?$", request.scope.get("path", ""))
+    if m:
+        st_chemin = m.group(1); reste = "/api" + (m.group(2) or "")
+        request.scope["path"] = reste; request.scope["raw_path"] = reste.encode()
+    st = station_de(request.headers.get("host", ""), request.headers.get("x-station", ""), st_chemin)
+    if st != DEFAULT_STATION and not await db.stations.find_one({"slug": st, "ouverte": True}, {"_id": 1}):
+        return JSONResponse({"detail": "Station inconnue"}, status_code=404)
+    jeton = STATION.set(st)
+    try:
+        return await call_next(request)
+    finally:
+        STATION.reset(jeton)
+
+
 # En-têtes de sécurité sur toutes les réponses API
 @app.middleware("http")
 async def _security_headers(request: Request, call_next):
@@ -3542,6 +4681,7 @@ async def _security_headers(request: Request, call_next):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("X-Station", "SN-fb22a57412e6")  # la signature de la Station
     return resp
 
 
@@ -3551,6 +4691,13 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def startup():
+    # la plateforme : les données d'avant (sans champ « station ») appartiennent à la première Station. Sans effacer, à chaque démarrage.
+    try:
+        faits = await migrer_station(db_brute)
+        if faits:
+            logger.info("plateforme : données rattachées à %s : %s", DEFAULT_STATION, faits)
+    except Exception as e:  # noqa: BLE001
+        logger.error("plateforme : migration impossible : %s", e)
     await ensure_seed()
     try:
         await _migrate_announcements_to_journal()
@@ -3564,6 +4711,23 @@ async def startup():
     asyncio.create_task(_roadmap_reminder_loop())
     asyncio.create_task(_release_loop())
     asyncio.create_task(_chat_tune())
+    asyncio.create_task(_tour_loop())
+    asyncio.create_task(_finances_loop())  # la suppression totale programmée (délai de grâce), si elle arrive à échéance
+
+
+async def _finances_loop():
+    """Chaque jour : les seuils de la micro-entreprise. Une alerte par seuil et par niveau, par mail à la plateforme et dans la tour."""
+    await asyncio.sleep(60)
+    while True:
+        try:
+            async def notifier(sujet, texte):
+                for u in await db.users.find({"is_admin": True}, {"_id": 0, "email": 1}).to_list(10):
+                    if u.get("email"):
+                        await _send_email(u["email"], sujet, _mail_html(sujet, f"<p>{_html.escape(texte)}</p><p>Le détail est dans la tour de contrôle, onglet Finances.</p>"))
+            await fin.verifier_alertes(db, await FIN_CFG(), notifier)
+        except Exception as ex:  # noqa: BLE001
+            logger.error("finances : %s", ex)
+        await asyncio.sleep(86400)
 
 
 async def _chat_tune():
@@ -3573,6 +4737,9 @@ async def _chat_tune():
         await db.chat_messages.create_index([("pinned", 1), ("channel_id", 1)])
         await db.chat_dms.create_index([("from_id", 1), ("to_id", 1), ("created_at", 1)])
         await db.chat_dms.create_index([("to_id", 1), ("from_id", 1), ("created_at", 1)])
+        await db.users.create_index("id")              # chaque requête connectée retrouve son compte
+        await db.profiles.create_index("account_id")   # le nom et la photo de l'auteur d'un message
+        await db.chat_presence.create_index("user_id")
         for coll, key, uid_key in ((db.chat_messages, "author_avatar", "author_id"), (db.chat_dms, "from_avatar", "from_id")):
             for uid in await coll.distinct(uid_key, {key: {"$regex": "^data:"}}):
                 one = await coll.find_one({uid_key: uid, key: {"$regex": "^data:"}}, {"_id": 0, key: 1})

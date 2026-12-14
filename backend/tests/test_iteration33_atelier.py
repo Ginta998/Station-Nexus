@@ -5,8 +5,8 @@ import requests
 
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
 API = f"{BASE_URL}/api"
-ADMIN = {"email": "louzalabrichel@gmail.com", "password": "Nexus-434b58"}
-VISITOR = {"email": "testvisitor@stationexus.com", "password": "password123"}
+ADMIN = {"email": os.environ.get("TEST_ADMIN_EMAIL", ""), "password": os.environ.get("TEST_ADMIN_PASSWORD", "")}
+VISITOR = {"email": os.environ.get("TEST_VISITOR_EMAIL", ""), "password": os.environ.get("TEST_USER_PASSWORD", "")}
 
 
 @pytest.fixture(scope="module")
@@ -37,7 +37,7 @@ def test_non_admin_rejected():
         # register a throwaway visitor
         import uuid
         em = f"test_{uuid.uuid4().hex[:8]}@example.com"
-        r = s.post(f"{API}/auth/register", json={"email": em, "password": "password123", "name": "TEST_v"})
+        r = s.post(f"{API}/auth/register", json={"email": em, "password": os.environ.get("TEST_USER_PASSWORD", ""), "name": "TEST_v"})
         if r.status_code not in (200, 201):
             pytest.skip("no visitor account")
     tok = r.json().get("token")

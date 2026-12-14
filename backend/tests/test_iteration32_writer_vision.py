@@ -10,7 +10,7 @@ API = f"{BASE_URL}/api"
 @pytest.fixture(scope="module")
 def admin():
     s = requests.Session()
-    r = s.post(f"{API}/auth/login", json={"email": "louzalabrichel@gmail.com", "password": "Nexus-434b58"})
+    r = s.post(f"{API}/auth/login", json={"email": os.environ.get("TEST_ADMIN_EMAIL", ""), "password": os.environ.get("TEST_ADMIN_PASSWORD", "")})
     if r.status_code != 200:
         pytest.skip("admin login failed")
     s.headers.update({"Authorization": f"Bearer {r.json()['token']}"})

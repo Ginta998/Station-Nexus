@@ -108,7 +108,7 @@ async def ask_llm(db, messages, max_tokens=3000):
                 continue
             if text:
                 return text, b["name"]
-    raise HTTPException(503, "Bunny a trébuché sur une comète : aucun cerveau n'a répondu. Réessaie dans un instant, ou ajoute un cerveau !")
+    raise HTTPException(503, "Le terminal de Rei a calé : aucun cerveau n'a répondu. Réessaie dans un instant, ou ajoute un cerveau !")
 
 
 async def test_brain(db, bid):
@@ -118,7 +118,7 @@ async def test_brain(db, bid):
     _resting.pop(b["base"], None)
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(28, connect=6)) as c:
-            text = await call_brain(c, b, [{"role": "user", "content": "Réponds juste : « Bunny est en ligne ! »"}], 300)
+            text = await call_brain(c, b, [{"role": "user", "content": "Réponds juste : « Rei est en ligne ! »"}], 300)
     except Exception as e:
         return {"ok": False, "detail": type(e).__name__, "brain": public(b)}
     return {"ok": bool(text), "detail": text or _stats.get(bid, {}).get("last_error", ""), "brain": public(b)}

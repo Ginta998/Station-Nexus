@@ -1,0 +1,177 @@
+{
+ "date": "2026-12-12T00:08:00+00:00",
+ "securite": {
+  "ok": 361,
+  "total": 361
+ },
+ "parcours": [
+  {
+   "nom": "modifier_livre",
+   "taille": 390,
+   "ok": true,
+   "quoi": "Modifier dans le livre : une page continue, un long texte collé coule sur les pages suivantes, et c'est enregistré.",
+   "msg": ""
+  },
+  {
+   "nom": "fiche_oeuvre",
+   "taille": 390,
+   "ok": true,
+   "quoi": "Page de l'œuvre : l'identité s'enregistre, un chapitre se dépublie puis se programme (classification demandée une fois).",
+   "msg": ""
+  },
+  {
+   "nom": "sortie",
+   "taille": 390,
+   "ok": true,
+   "quoi": "La sortie : trois grands choix et le récapitulatif.",
+   "msg": ""
+  },
+  {
+   "nom": "reecrire",
+   "taille": 390,
+   "ok": true,
+   "quoi": "« Réécrire le chapitre » ouvre le Manuscrit sur ce chapitre, par-dessus la lecture.",
+   "msg": ""
+  },
+  {
+   "nom": "feuilleton",
+   "taille": 390,
+   "ok": true,
+   "quoi": "Cosmic Bunny : « feuilleton écrit », le texte passe dans le Manuscrit, l'apparence et les commentaires suivent, l'objet reste la cassette.",
+   "msg": ""
+  },
+  {
+   "nom": "feuilleton_commentaires",
+   "taille": 390,
+   "ok": true,
+   "quoi": "Après le passage, le commentaire d'un épisode est toujours visible côté visiteur.",
+   "msg": ""
+  },
+  {
+   "nom": "serie_video",
+   "taille": 390,
+   "ok": true,
+   "quoi": "S.A.M : la liste des épisodes, la fiche (avant-première), la suppression, l'ordre en une fois et protégé.",
+   "msg": ""
+  },
+  {
+   "nom": "serie_sans_lien",
+   "taille": 390,
+   "ok": true,
+   "quoi": "La Cité des Cieux : répondre « série vidéo » ouvre la liste et la réponse est gardée.",
+   "msg": ""
+  },
+  {
+   "nom": "editeur_type",
+   "taille": 390,
+   "ok": true,
+   "quoi": "Éditeur › Changer de type › Texte : l'écran dit ce qui change, puis tout se fait en un geste.",
+   "msg": ""
+  },
+  {
+   "nom": "rapatriement",
+   "taille": 390,
+   "ok": true,
+   "quoi": "Rapatriement : le bilan, et « Répondre » ouvre la question sur la page de l'œuvre.",
+   "msg": ""
+  },
+  {
+   "nom": "controle",
+   "taille": 390,
+   "ok": true,
+   "quoi": "Contrôle de la Station : chaque création passe sous le scanner ; le bilan propose « Aller voir ».",
+   "msg": ""
+  },
+  {
+   "nom": "lisibilite",
+   "taille": 390,
+   "ok": true,
+   "quoi": "Lisibilité : Station au thème sombre (encre blanche) et Atelier clair ; aucune icône de la barre ni du dock ne disparaît.",
+   "msg": ""
+  },
+  {
+   "nom": "modifier_livre",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "Modifier dans le livre : une page continue, un long texte collé coule sur les pages suivantes, et c'est enregistré.",
+   "msg": ""
+  },
+  {
+   "nom": "fiche_oeuvre",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "Page de l'œuvre : l'identité s'enregistre, un chapitre se dépublie puis se programme (classification demandée une fois).",
+   "msg": ""
+  },
+  {
+   "nom": "sortie",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "La sortie : trois grands choix et le récapitulatif.",
+   "msg": ""
+  },
+  {
+   "nom": "reecrire",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "« Réécrire le chapitre » ouvre le Manuscrit sur ce chapitre, par-dessus la lecture.",
+   "msg": ""
+  },
+  {
+   "nom": "feuilleton",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "Cosmic Bunny : « feuilleton écrit », le texte passe dans le Manuscrit, l'apparence et les commentaires suivent, l'objet reste la cassette.",
+   "msg": ""
+  },
+  {
+   "nom": "feuilleton_commentaires",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "Après le passage, le commentaire d'un épisode est toujours visible côté visiteur.",
+   "msg": ""
+  },
+  {
+   "nom": "serie_video",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "S.A.M : la liste des épisodes, la fiche (avant-première), la suppression, l'ordre en une fois et protégé.",
+   "msg": ""
+  },
+  {
+   "nom": "serie_sans_lien",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "La Cité des Cieux : répondre « série vidéo » ouvre la liste et la réponse est gardée.",
+   "msg": ""
+  },
+  {
+   "nom": "editeur_type",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "Éditeur › Changer de type › Texte : l'écran dit ce qui change, puis tout se fait en un geste.",
+   "msg": ""
+  },
+  {
+   "nom": "rapatriement",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "Rapatriement : le bilan, et « Répondre » ouvre la question sur la page de l'œuvre.",
+   "msg": ""
+  },
+  {
+   "nom": "controle",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "Contrôle de la Station : chaque création passe sous le scanner ; le bilan propose « Aller voir ».",
+   "msg": ""
+  },
+  {
+   "nom": "lisibilite",
+   "taille": 1280,
+   "ok": true,
+   "quoi": "Lisibilité : Station au thème sombre (encre blanche) et Atelier clair ; aucune icône de la barre ni du dock ne disparaît.",
+   "msg": ""
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 """Atelier Nexus — espace de création privé (admin uniquement)."""
 import io
+import json
 import re
 import uuid
 import statistics
@@ -43,6 +44,11 @@ class ItemIn(BaseModel):
     media: List[Dict[str, Any]] = []
 
 
+class SubIn(BaseModel):
+    t: str = Field("", max_length=200)
+    d: bool = False
+
+
 class TaskIn(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     universe_id: Optional[str] = None
@@ -54,6 +60,10 @@ class TaskIn(BaseModel):
     status: str = "todo"   # todo | doing | done (Cockpit : vue Tableau)
     group: str = ""        # le lot dont la tâche fait partie (ex. « Sortie du dimanche · Épisode 4 »)
     order: int = 0
+    time: str = Field("", pattern=r"^$|^([01]\d|2[0-3]):[0-5]\d$")  # l'heure (Cockpit : vue Semaine)
+    dur: int = Field(60, ge=15, le=720)                               # la durée en minutes
+    subs: List[SubIn] = Field(default_factory=list, max_length=40)    # les sous-tâches
+    gcal: str = Field("", pattern=r"^[A-Za-z0-9_\-]{0,200}$")         # l'événement Google Agenda lié
 
 
 class LinkIn(BaseModel):
@@ -79,6 +89,11 @@ class ConfigIn(BaseModel):
     cover_ratio: Optional[str] = None
     gcal_pont: Optional[bool] = None
     radio: Optional[List[Dict[str, Any]]] = None
+    modules: Optional[List[str]] = None  # les modules installés depuis le Nexus Shop (ex. "carnet")
+    shop_prices: Optional[Dict[str, float]] = None  # les prix du Nexus Shop, réglés par l'admin
+    carnet_seeded: Optional[bool] = None
+    tour_code: Optional[str] = None  # l'empreinte (SHA-256 salée) du code de la tour ; jamais le code lui-même
+    shop: Optional[Dict[str, Any]] = None  # le Nexus Shop réglé par l'admin : masqués, à la une, nouveautés, promos, articles ajoutés, essais  # les carnets modèles ont déjà été offerts (ils ne reviennent pas après suppression)
     alexandrie: Optional[Dict[str, Any]] = None
     arcade: Optional[Dict[str, Any]] = None  # sons d'allumage des consoles…
     backlog: Optional[List[Dict[str, Any]]] = None
@@ -86,6 +101,10 @@ class ConfigIn(BaseModel):
     portal_ambience: Optional[str] = None
     portal_key: Optional[str] = None
     meteo: Optional[Dict[str, Any]] = None
+    securite: Optional[Dict[str, Any]] = None  # la page Sécurité : ce que l'admin a coché (dépôt privé, dernière sauvegarde)
+    observations: Optional[List[Dict[str, Any]]] = None  # les notes de l'admin sur les artefacts et prototypes (Nexus Shop)
+    elise: Optional[Dict[str, Any]] = None  # ce qu'Élise a déjà proposé dans le Shop (pour ne pas se répéter)
+    cockpit: Optional[Dict[str, Any]] = None  # le Cockpit : façon de travailler (profil), vue du calendrier, couleurs
 
 
 def _esc(t: str) -> str:
@@ -184,6 +203,36 @@ async def yt_search_core(q: str):
                     walk(x)
         walk(_json.loads(m.group(1)))
     return out[:24]
+
+
+# ---- aller chercher une adresse donnée par quelqu'un (SSRF) : jamais vers le réseau interne, même après une redirection ----
+def _hote_public(host):
+    import ipaddress
+    import socket
+    try:
+        for info in socket.getaddrinfo(host, None):
+            ip = ipaddress.ip_address(info[4][0])
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
+                return False
+        return True
+    except Exception:
+        return False
+
+
+async def _get_public(url, timeout=8, headers=None, max_redir=4):
+    import httpx
+    from urllib.parse import urlparse, urljoin
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False, headers=headers or {}) as c:
+        for _ in range(max_redir + 1):
+            u = urlparse(url)
+            if u.scheme not in ("http", "https") or not u.hostname or not _hote_public(u.hostname):
+                raise ValueError("adresse interne refusée")
+            res = await c.get(url)
+            if res.is_redirect and res.headers.get("location"):
+                url = urljoin(url, res.headers["location"])
+                continue
+            return res
+    raise ValueError("trop de redirections")
 
 
 def build_public_files_router(db, storage_get) -> APIRouter:
@@ -311,8 +360,7 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         except Exception:
             return {"embeddable": None, "title": "", "image": "", "site": u.hostname}
         try:
-            async with httpx.AsyncClient(timeout=7, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0 (StationNexus)", "Accept-Language": "fr-FR,fr;q=0.9"}) as c:
-                res = await c.get(url)
+            res = await _get_public(url, timeout=7, headers={"User-Agent": "Mozilla/5.0 (StationNexus)", "Accept-Language": "fr-FR,fr;q=0.9"})
             xfo = res.headers.get("x-frame-options", "").lower()
             csp = res.headers.get("content-security-policy", "").lower()
             blocked = "deny" in xfo or "sameorigin" in xfo
@@ -422,11 +470,13 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         import httpx
         async def grab(src):
             try:
-                url = f"http://localhost:8001{src}" if src.startswith("/") else src
-                if not url.startswith("http"):
+                if src.startswith("/"):
+                    async with httpx.AsyncClient(timeout=15, follow_redirects=False) as c:  # nos propres images, par l'intérieur
+                        res = await c.get(f"http://localhost:8001{src}")
+                elif src.startswith("http"):
+                    res = await _get_public(src, timeout=15)  # ailleurs : jamais le réseau interne
+                else:
                     return None
-                async with httpx.AsyncClient(timeout=15, follow_redirects=True) as c:
-                    res = await c.get(url)
                 return io.BytesIO(res.content) if res.status_code == 200 and res.headers.get("content-type", "").startswith("image") else None
             except Exception:
                 return None
@@ -484,13 +534,54 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         return Response(content=buf.getvalue(), media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
                         headers={"Content-Disposition": f'attachment; filename="{fname}.pptx"'})
 
+    # Les applis de l'Atelier deviennent des artefacts (1.3.7) : une Station déjà construite les garde toutes installées.
+    ARTEFACTS_V2 = ["alex", "net", "tpl", "radio", "cine", "yt", "news", "stats", "drive", "inbox", "cock", "vis", "focus", "emu"]
+    ARTEFACTS_V3 = ["pen", "carnet", "alex"]
+
     async def get_config():
         c = await db.atelier_config.find_one({"_id": "main"}, {"_id": 0})
-        return c or {"code": "0874", "music_url": "", "music_title": ""}
+        c = c or {"code": "0874", "music_url": "", "music_title": ""}
+        if not c.get("modules_v2"):
+            mods = list(dict.fromkeys([*(c.get("modules") or []), *ARTEFACTS_V2]))
+            await db.atelier_config.update_one({"_id": "main"}, {"$set": {"modules": mods, "modules_v2": True}}, upsert=True)
+            c = {**c, "modules": mods, "modules_v2": True}
+        # 1.4.1 : les nouveaux artefacts (Manuscrit, Carnet, Alexandrie) arrivent installés sur la Station
+        if not c.get("modules_v3"):
+            mods = list(dict.fromkeys([*(c.get("modules") or []), *ARTEFACTS_V3]))
+            await db.atelier_config.update_one({"_id": "main"}, {"$set": {"modules": mods, "modules_v3": True}}, upsert=True)
+            c = {**c, "modules": mods, "modules_v3": True}
+        return c
 
     @r.get("/config")
     async def config():
         return await get_config()
+
+    # les données d'un artefact installé (Comptes, Simulateur…) : une boîte JSON par artefact et par Station, au créateur seul
+    @r.get("/modules-data/{mod}")
+    async def module_lire(mod: str):
+        if not re.fullmatch(r"[a-z0-9-]{2,24}", mod):
+            raise HTTPException(404, "Artefact inconnu")
+        d = await db.atelier_modules.find_one({"id": mod}, {"_id": 0})
+        return {"data": (d or {}).get("data"), "le": (d or {}).get("le")}
+
+    @r.put("/modules-data/{mod}")
+    async def module_garder(mod: str, request: Request):
+        if not re.fullmatch(r"[a-z0-9-]{2,24}", mod):
+            raise HTTPException(404, "Artefact inconnu")
+        raw = await request.body()
+        # le storyboard garde des dessins (calques en images) : plus de place, mais toujours bornée
+        if len(raw) > (4_000_000 if mod == "calques" else 300_000):
+            raise HTTPException(413, "Trop de données pour cet artefact")
+        try:
+            body = json.loads(raw or b"{}")
+        except ValueError:
+            raise HTTPException(400, "Données illisibles")
+        data = body.get("data") if isinstance(body, dict) else None
+        if not isinstance(data, dict):
+            raise HTTPException(400, "Données illisibles")
+        le = datetime.now(timezone.utc).isoformat()
+        await db.atelier_modules.update_one({"id": mod}, {"$set": {"id": mod, "data": data, "le": le}}, upsert=True)
+        return {"ok": True, "le": le}
 
     @r.get("/yt-titles")
     async def yt_titles(ids: str):
@@ -617,6 +708,23 @@ def build_atelier_router(db, require_admin, storage_put, app_name) -> APIRouter:
         patch = {k: v for k, v in body.model_dump().items() if v is not None}
         if "code" in patch and not (patch["code"].isdigit() and 3 <= len(patch["code"]) <= 8):
             raise HTTPException(400, "Le code doit contenir 3 à 8 chiffres")
+        if "tour_code" in patch and not re.fullmatch(r"[0-9a-f]{64}", patch["tour_code"]):
+            raise HTTPException(400, "Empreinte de code invalide")
+        if "modules" in patch:  # identifiants courts, sans doublon
+            patch["modules"] = list(dict.fromkeys(m for m in patch["modules"] if isinstance(m, str) and re.fullmatch(r"[a-z0-9-]{2,24}", m)))[:50]
+        if "shop" in patch:
+            from shop import clean_shop
+            patch["shop"] = clean_shop(patch["shop"])
+        if "observations" in patch:
+            from shop import clean_observations
+            patch["observations"] = clean_observations(patch["observations"])
+        if "elise" in patch:
+            from shop import clean_elise
+            patch["elise"] = clean_elise(patch["elise"])
+        if "shop_prices" in patch:
+            if len(patch["shop_prices"]) > 200 or any(not re.fullmatch(r"[a-z0-9-]{2,24}", k) or not (0 <= v < 1000) for k, v in patch["shop_prices"].items()):
+                raise HTTPException(400, "Prix invalide (entre 0 et 999 €)")
+            patch["shop_prices"] = {k: round(v, 2) for k, v in patch["shop_prices"].items()}
         await db.atelier_config.update_one({"_id": "main"}, {"$set": {**(await get_config()), **patch}}, upsert=True)
         return await get_config()
 

@@ -15,7 +15,7 @@ BASE_URL = base_url.rstrip("/")
 API = f"{BASE_URL}/api"
 
 
-TEST_EMAIL = "testvisitor@stationexus.com"
+TEST_EMAIL = os.environ.get("TEST_VISITOR_EMAIL", "")
 TEST_PASSWORD = "Test1234"
 
 
