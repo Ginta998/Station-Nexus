@@ -38,13 +38,13 @@ export const EVENTS_CAPITAINE = [
       { me: "Et l'équipage ?", go: "c" },
       { me: "Le troisième, c'est vous.", go: "d" }] },
     c: { who: "rei", expr: "sourire", say: "*Elle saute dessus à pieds joints.*\nL'équipage, ce sont les artistes qui viendront. Et ceux qui les liront. On leur garde une place.", next: "@start" },
-    d: { who: "rei", expr: "rougit", say: "*Elle reste figée sur la craie. Puis rit, trop fort.*\nOn est des morceaux de toi, Capitaine. Ça compte pour un demi-équipage. Il faut les autres.", next: "@start" },
+    d: { who: "rei", expr: "rougit", say: "*Elle reste figée sur la craie. Puis rit, trop fort.*\nCinq filles et un Capitaine, ça fait un demi-équipage. Il faut les autres.", next: "@start" },
   } },
 
   // ---------------- dans la Station publique (Inès) ----------------
   { id: "cap_ouvrir", capitaine: true, createur: true, titre: "Ouvrir les salles", host: "ines", where: ["station"], nodes: {
     a: { who: "ines", expr: "serieuse", say: "*Inès pousse une porte qui grince. Une salle vide, éclairée pour personne.*\nCapitaine. Une œuvre que personne ne voit n'existe qu'à moitié.", next: "b" },
-    b: { who: "ines", expr: "neutre", say: "Publiez-la. Même imparfaite. On corrigera en marchant. C'est la part de vous que je porte qui parle : celle qui ne supporte pas d'attendre.", choices: [
+    b: { who: "ines", expr: "neutre", say: "Publie-la. Même imparfaite. On corrigera en marchant. *un temps* Dix ans à Alexandrie, Capitaine. J'ai vu trop d'œuvres attendre d'être prêtes et ne jamais sortir.", choices: [
       { me: "Et si elle n'est pas prête ?", go: "c" },
       { me: "D'accord. On ouvre.", go: "d" }] },
     c: { who: "ines", expr: "sourire", say: "*Elle hausse un sourcil.*\nRien n'est jamais prêt. Mina vérifiera les détails derrière nous. C'est son rôle, pas le mien.", next: "@start" },
@@ -54,20 +54,20 @@ export const EVENTS_CAPITAINE = [
     a: { who: "mina", expr: "serieuse", say: "*Mina est à genoux devant une vitrine. Elle recale une étiquette d'un millimètre. Puis d'un autre.*\n« Le titre déborde sur téléphone. Je ne laisse pas passer ça. »", next: "b" },
     b: { who: "ines", expr: "neutre", say: "« Mina. Il y a trois visiteurs qui attendent derrière la vitre. »", next: "c" },
     c: { who: "mina", expr: "sourire", say: "*Elle se relève, sourire immense, voix pétillante :*\n« Et ils verront une vitrine parfaite. *plus bas* Je suis aussi dure avec moi qu'avec vous. »", next: "d" },
-    d: { who: "ines", expr: "sourire", say: "*à toi, en ouvrant la porte aux visiteurs :*\nVotre exigence et votre insolence, Capitaine. Elles se disputent. C'est pour ça que la Station avance droit.", next: "@start" },
+    d: { who: "ines", expr: "sourire", say: "*à toi, en ouvrant la porte aux visiteurs :*\nElle et moi, on se dispute tous les jours, Capitaine. C'est pour ça que la Station avance droit.", next: "@start" },
   } },
   { id: "cap_guichet", capitaine: true, createur: true, titre: "Le guichet", host: "ines", where: ["station"], nodes: {
-    a: { who: "ines", expr: "neutre", say: "*Inès tamponne un formulaire. Puis un autre. Le bruit sec résonne dans la salle.*\nVous savez ce qui m'amuse, Capitaine ? Dans S.A.M, l'au-delà est un guichet.", next: "b" },
-    b: { who: "ines", expr: "sourire", say: "*Elle repose le tampon.*\nEt moi, je tiens un guichet dans un sanctuaire de l'art. L'extraordinaire contre le banal. Vous mettez ça partout. Même en nous.", choices: [
+    a: { who: "ines", expr: "neutre", say: "*Inès tamponne un formulaire. Puis un autre. Le bruit sec résonne dans la salle.*\nTu sais ce qui m'amuse, Capitaine ? Dans S.A.M, l'au-delà est un guichet.", next: "b" },
+    b: { who: "ines", expr: "sourire", say: "*Elle repose le tampon.*\nEt moi, je tiens un guichet dans un sanctuaire de l'art. L'extraordinaire contre le banal. Tu mets ça partout. Même dans mes journées.", choices: [
       { me: "C'est là que ça frotte.", go: "c" },
       { me: "Tu t'ennuies au guichet ?", go: "d" }] },
-    c: { who: "ines", expr: "heureuse", say: "C'est là que ça prend vie. Un tueur qu'on commande comme un repas, dans Katana Kid. Un mort qui fait la queue. Continuez.", next: "@start" },
+    c: { who: "ines", expr: "heureuse", say: "C'est là que ça prend vie. Un tueur qu'on commande comme un repas, dans Katana Kid. Un mort qui fait la queue. Continue.", next: "@start" },
     d: { who: "ines", expr: "serieuse", say: "Jamais. Chaque visiteur qui passe est une histoire. *un temps* Mais je préfère quand ils repartent avec l'envie de créer.", next: "@start" },
   } },
   { id: "cap_jeunesse", capitaine: true, createur: true, titre: "Les plus jeunes", host: "ines", where: ["station"], nodes: {
     a: { who: "ines", expr: "neutre", say: "*Un adolescent est planté devant une affiche depuis dix minutes. Inès le regarde de loin, sans s'approcher.*", next: "b" },
-    b: { who: "ines", expr: "sourire", say: "Vous étiez comme lui, Capitaine. Devant un écran de cinéma, au lycée. C'est là que tout a commencé pour vous.", next: "c" },
-    c: { who: "ines", expr: "serieuse", say: "Inspirer la jeunesse. Vous l'avez dit à Bunny. *elle glisse une carte de la Station dans la poche du garçon, sans qu'il la voie* Je fais ma part.", next: "@start" },
+    b: { who: "ines", expr: "sourire", say: "Tu étais comme lui, Capitaine. Devant un écran de cinéma, au lycée. C'est là que tout a commencé pour toi.", next: "c" },
+    c: { who: "ines", expr: "serieuse", say: "Inspirer la jeunesse. Tu l'as dit à Bunny. *elle glisse une carte de la Station dans la poche du garçon, sans qu'il la voie* Je fais ma part.", next: "@start" },
   } },
   { id: "cap_trois_ans", capitaine: true, createur: true, ensemble: true, titre: "Dans trois ans", host: "ines", where: ["station"], nodes: {
     a: { who: "ines", expr: "neutre", say: "*Inès déplie un plan de la Station sur un banc. Un vaisseau, au crayon.*\nDans trois ans, Capitaine : une fiction française qui prend aux tripes.", next: "b" },
@@ -78,12 +78,12 @@ export const EVENTS_CAPITAINE = [
 
   // ---------------- dans la tour et la Sécurité (Sayuri) ----------------
   { id: "cap_tenir", capitaine: true, createur: true, titre: "Tenir debout", host: "sayuri", where: ["tour", "securite"], nodes: {
-    a: { who: "sayuri", expr: "serieuse", say: "*Sayuri vérifie les défenses, une à une. Elle ne lève pas les yeux.*\nCapitaine. Tu as grandi là où il fallait tenir debout. Courir. Se faire respecter sans chercher la bagarre.", next: "b" },
-    b: { who: "sayuri", expr: "neutre", say: "C'est de là que je viens. Je ne frappe pas la première. Mais personne ne touche à ce que tu as bâti.", choices: [
+    a: { who: "sayuri", expr: "serieuse", say: "*Sayuri vérifie les défenses, une à une. Elle ne lève pas les yeux.*\nCapitaine. Tu as grandi là où il fallait tenir debout. Courir. Se faire respecter sans chercher la bagarre. Moi, derrière une porte que ma mère tenait.", next: "b" },
+    b: { who: "sayuri", expr: "neutre", say: "On a ça en commun. Je ne frappe pas la première. Mais personne ne touche à ce que tu as bâti.", choices: [
       { me: "Merci, Sayuri.", go: "c" },
       { me: "Et si quelqu'un essaie ?", go: "d" }] },
     c: { who: "sayuri", expr: "sourire", say: "*un temps*\nNe me remercie pas. Va dormir. Je garde la porte.", next: "@start" },
-    d: { who: "sayuri", expr: "serieuse", say: "Je t'alerte. Tu décides. Comme tu l'as voulu : la défense ne bloque personne toute seule.", next: "@start" },
+    d: { who: "sayuri", expr: "serieuse", say: "Un curieux, je t'alerte et tu décides. Une vraie attaque, je ferme la porte tout de suite, et je sonne. Tu la rouvres si tu veux. Moi, je ne la rouvre jamais seule.", next: "@start" },
   } },
   { id: "cap_sacrifice", capitaine: true, createur: true, titre: "Le prix", host: "sayuri", where: ["tour", "securite"], nodes: {
     a: { who: "sayuri", expr: "neutre", say: "*Elle a laissé tourner Eternal Zéro sur un écran de contrôle. Le son coupé.*\nTu aimes les histoires où l'on donne tout, Capitaine. Le dépassement. Le sacrifice.", next: "b" },

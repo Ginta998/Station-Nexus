@@ -109,7 +109,7 @@ body.clair .grain{mix-blend-mode:multiply;opacity:.06}
 .tx-stamp i{width:46px;height:46px;border-radius:50%;border:2px solid var(--txa);display:grid;place-items:center;font-style:normal;font-size:22px;color:var(--txa)}
 .tx-stamp.go{animation:okin .45s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes okin{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-.tx-kj{width:180px;transition:opacity .3s}.tx-kj b{font:400 13px/1.3 "Michroma",sans-serif;letter-spacing:.12em}.tx.done .tx-kj{opacity:0}
+.tx-kj{width:180px;transition:opacity .3s}.tx-kj b{font:400 13px/1.3 "Kusanagi Nexus","Michroma",sans-serif;letter-spacing:.12em}.tx.done .tx-kj{opacity:0}
 
 /* ===== palette : noir, blanc cassé, rouge, bleu ===== */
 #k{--bg:#0a0a0a;--bg2:#121212;--bg3:#1b1b1b;--ink:#f1ebe0;--ink2:#9c968c;--acc:#e2453a;--acc2:#f1ebe0;--hair:rgba(241,235,224,.09);--hair2:rgba(241,235,224,.24);
@@ -127,7 +127,7 @@ body.clair #k{--bg:#f1ebe0;--bg2:#f8f4ec;--bg3:#e5ddce;--ink:#0e0e0e;--ink2:#5a5
 /* en-tête */
 .hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;display:flex;align-items:center;gap:18px;height:62px;padding:0 max(24px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--hair)}
 .hd .lg{display:flex;flex-direction:column;gap:3px;cursor:pointer;white-space:nowrap}
-.hd .lg b{font:400 15px/1 Michroma,sans-serif;letter-spacing:.14em}
+.hd .lg b{font:400 15px/1 "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.14em}
 .hd .lg b i{font-style:normal;color:var(--acc)}
 .hd .lg span{font:500 8.5px "JetBrains Mono",monospace;letter-spacing:.24em;color:var(--ink2)}
 .hd nav{display:flex;height:100%;margin-left:10px}
@@ -173,7 +173,7 @@ body.clair .cx-sh{background:radial-gradient(closest-side,rgba(22,35,61,.3),tran
 
 /* ===== vedette ===== */
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:30px;align-items:center;min-height:520px;padding:52px 48px 40px;overflow:hidden;background:var(--bg2);border:1px solid var(--hair2)}
-.hero .wm{position:absolute;right:-2%;bottom:-14%;font:400 clamp(160px,26vw,340px)/1 Michroma,sans-serif;color:transparent;-webkit-text-stroke:1px var(--hair2);pointer-events:none;letter-spacing:-.02em}
+.hero .wm{position:absolute;right:-2%;bottom:-14%;font:400 clamp(160px,26vw,340px)/1 "Kusanagi Nexus",Michroma,sans-serif;color:transparent;-webkit-text-stroke:1px var(--hair2);pointer-events:none;letter-spacing:-.02em}
 .hero .scan{position:absolute;left:0;right:0;top:0;pointer-events:none;height:1px;background:var(--acc);opacity:.5;animation:scan 9s linear infinite}
 .hero .meta2{position:absolute;left:48px;right:48px;bottom:16px;display:flex;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--hair2);z-index:2}
 @keyframes scan{from{transform:translateY(0)}to{transform:translateY(520px)}}
@@ -186,7 +186,7 @@ body.clair .cx-sh{background:radial-gradient(closest-side,rgba(22,35,61,.3),tran
 .hero .arr button{width:34px;height:34px;border:1px solid var(--hair2);background:none;cursor:pointer;color:var(--ink);display:grid;place-items:center}
 .hero .arr button:hover{border-color:var(--ink)}
 .hero .txt{position:relative;z-index:2}
-.hero h2{margin:12px 0 14px;font:400 clamp(30px,4.4vw,62px)/1.02 Michroma,sans-serif;letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
+.hero h2{margin:12px 0 14px;font:400 clamp(30px,4.4vw,62px)/1.02 "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
 .hero .pitch{font-size:20px;margin:0 0 10px}
 .hero .why{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 24px;max-width:50ch}
 .hero .cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -214,7 +214,7 @@ body.modal .cb{display:none}body.modal .nxq,body.trial-on .nxq{display:none!impo
 
 /* ===== sections ===== */
 .sec{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:56px 0 18px;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--hair)}
-.sec h2{margin:0;font:400 20px/1 Michroma,sans-serif;letter-spacing:.06em;text-transform:uppercase;display:flex;gap:14px;align-items:baseline}
+.sec h2{margin:0;font:400 20px/1 "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.06em;text-transform:uppercase;display:flex;gap:14px;align-items:baseline}
 .sec h2 small{font:500 10px "JetBrains Mono",monospace;color:var(--acc);letter-spacing:.1em}
 .sec button{border:0;background:none;color:var(--ink2);font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;cursor:pointer;text-transform:uppercase;white-space:nowrap}
 .sec button:hover{color:var(--ink)}
@@ -223,7 +223,7 @@ body.modal .cb{display:none}body.modal .nxq,body.trial-on .nxq{display:none!impo
 .bt:hover{transform:translateY(-4px);border-color:var(--hair2);box-shadow:0 26px 50px -30px rgba(0,0,0,.6)}
 .bt::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),color-mix(in srgb,var(--ink) 8%,transparent),transparent 70%);z-index:1}
 .bt .lab{position:absolute;left:18px;top:16px;z-index:2}
-.bt h3{position:relative;z-index:2;margin:0;font:400 17px/1.15 Michroma,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.bt h3{position:relative;z-index:2;margin:0;font:400 17px/1.15 "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .bt .bd{position:absolute;left:18px;right:18px;bottom:16px;z-index:2}
 .bt .bd p{margin:6px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.45}
 .cat{grid-column:span 2;height:140px}
@@ -261,7 +261,7 @@ body.modal .cb{display:none}body.modal .nxq,body.trial-on .nxq{display:none!impo
 .card .tag.soon{background:var(--bg3);color:var(--ink2)}
 .card .tag.q{background:#f5c76a;color:#2a1d05}.get.q{background:transparent;border-color:#c99428;color:#c99428;cursor:default}
 .trial{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:26px;border:1px solid var(--ink);background:linear-gradient(135deg,color-mix(in srgb,var(--mc) 14%,var(--bg2)),var(--bg2))}
-.trial h4{font:400 clamp(18px,2.6vw,24px)/1.2 Michroma,sans-serif;margin:8px 0 10px;letter-spacing:.04em}.trial p{margin:0 0 18px;color:var(--ink2);line-height:1.6}
+.trial h4{font:400 clamp(18px,2.6vw,24px)/1.2 "Kusanagi Nexus",Michroma,sans-serif;margin:8px 0 10px;letter-spacing:.04em}.trial p{margin:0 0 18px;color:var(--ink2);line-height:1.6}
 .trial .tv{display:grid;place-items:center;min-height:180px}.trial .tv .nx{transform:rotate(-6deg) scale(1.05)}
 @media (max-width:720px){.trial{grid-template-columns:1fr}.trial .tv{display:none}}
 .trial-ov{position:fixed;inset:0;z-index:2500;background:var(--bg,#0a0a0a);animation:trIn .45s cubic-bezier(.2,.8,.2,1) both}
@@ -284,7 +284,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .tag.nw{animation:nwTag 2.6s ease-in-out infinite}@keyframes nwTag{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}}
 .card .tag.on{background:transparent;color:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc2)}
 .card .cb2{padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.card b.nm{font:400 15px/1.2 Michroma,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.card b.nm{font:400 15px/1.2 "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .card p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.45;flex:1}
 .card .ft{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--hair)}
 
@@ -315,17 +315,17 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .catsw{display:none}
 .chero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 24px;align-items:end;padding:16px 30px 26px;margin-bottom:22px;background:linear-gradient(var(--hair) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--hair) 1px,transparent 1px) 0 0/24px 24px,var(--bg2);border:1px solid var(--hair2);overflow:hidden}
 .chero .ico.big{width:44px;height:44px;color:var(--acc);stroke-width:1.2;margin-bottom:14px}
-.chero h1{margin:6px 0 8px;font:400 clamp(28px,4.2vw,50px)/1 Michroma,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.chero h1{margin:6px 0 8px;font:400 clamp(28px,4.2vw,50px)/1 "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;letter-spacing:.02em}
 .chero p{margin:0;color:var(--ink2);font-size:15px;max-width:52ch;line-height:1.55}
 .chero .stk{display:flex;align-items:flex-end}
 .chero .stk .nx{--w:74px;margin-left:-20px}.chero .stk .nx:nth-child(2){transform:translateY(-10px)}.chero .stk .nx:nth-child(3){transform:translateY(-4px)}
 .chero .bar{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;padding-bottom:12px;border-bottom:1px solid var(--hair2)}
 .gsub{display:flex;align-items:center;gap:10px;margin:28px 0 12px}
-.gsub h3{margin:0;font:400 13px Michroma,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.gsub h3{margin:0;font:400 13px "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .gsub i{flex:1;height:1px;background:var(--hair)}
 .nextc{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:30px;padding:22px 24px;border:1px solid var(--hair2);background:none;cursor:pointer;color:var(--ink);text-align:left;transition:border-color .2s,gap .2s}
 .nextc:hover{border-color:var(--ink)}
-.nextc b{display:block;font:400 clamp(16px,2.4vw,24px) Michroma,sans-serif;text-transform:uppercase;margin-top:6px}
+.nextc b{display:block;font:400 clamp(16px,2.4vw,24px) "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;margin-top:6px}
 .nextc .ico{width:26px;height:26px;color:var(--acc)}
 
 /* menu des catégories (téléphone) */
@@ -349,7 +349,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .sh .x button{border:1px solid var(--hair2);background:none;color:var(--ink);font:500 10.5px "JetBrains Mono",monospace;cursor:pointer;letter-spacing:.12em;padding:8px 12px}
 .sh .tp{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:center;padding:30px 34px;overflow:hidden;background:linear-gradient(var(--hair) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--hair) 1px,transparent 1px) 0 0/24px 24px,var(--bg2);border-bottom:1px solid var(--hair2)}
 .sh .tp .vit .cx{--cw:132px}
-.sh h2{margin:10px 0 8px;font:400 clamp(26px,4vw,48px)/1.02 Michroma,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.sh h2{margin:10px 0 8px;font:400 clamp(26px,4vw,48px)/1.02 "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;letter-spacing:.02em}
 .sh .tp .pitch{font-size:19px;margin:0 0 14px}
 .sh .meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:4px}
 .sh .meta div{display:flex;flex-direction:column;gap:4px}
@@ -357,7 +357,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .sh .bdy{padding:8px 34px 120px}
 .ss{padding:34px 0 6px}
 .ss:last-child{border:0}
-.ss>h3{display:flex;gap:12px;align-items:baseline;margin:0 0 18px;padding-top:10px;border-top:1px solid var(--ink);font:400 16px Michroma,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.ss>h3{display:flex;gap:12px;align-items:baseline;margin:0 0 18px;padding-top:10px;border-top:1px solid var(--ink);font:400 16px "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .ss>h3 small{font:500 10px "JetBrains Mono",monospace;color:var(--acc)}.ss.pli{padding-top:14px}.ss.pli>h3{cursor:pointer;margin-bottom:0;padding-bottom:12px}.ss.pli>h3::after{content:'+';margin-left:auto;font:400 20px/1 "JetBrains Mono",monospace;color:var(--acc)}.ss.pli.ouvert>h3{margin-bottom:18px}.ss.pli.ouvert>h3::after{content:'−'}.ss.pli:not(.ouvert)>:not(h3){display:none!important}
 .ss .long{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:34px}
 .ss .long p{margin:0 0 14px;font-size:16px;line-height:1.7}
@@ -365,7 +365,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .ss .side2 .lbl{display:block;margin-bottom:5px}
 .gains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .gains div{padding:18px;background:var(--bg2);border:1px solid var(--hair2);position:relative}
-.gains div i{font:400 26px/1 Michroma,sans-serif;font-style:normal;color:var(--hair2)}
+.gains div i{font:400 26px/1 "Kusanagi Nexus",Michroma,sans-serif;font-style:normal;color:var(--hair2)}
 .gains b{display:block;margin:12px 0 6px;font:500 16px Lexend,sans-serif;color:var(--acc)}
 .gains span{font-size:14px;line-height:1.5;color:var(--ink2)}
 .cando{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px}
@@ -381,7 +381,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .with .nx{--w:62px}
 .with span{font:500 10px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--ink2)}
 .sbuy{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 -34px;padding:14px 34px calc(14px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg2) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--hair2)}
-.sbuy b{font:400 13px Michroma,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.sbuy b{font:400 13px "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .sbuy .r{display:flex;align-items:center;gap:12px}
 
 /* ===== aperçu interactif ===== */
@@ -395,14 +395,14 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .d-shelf{position:relative;height:250px;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding-bottom:14px}
 .d-plank{position:absolute;left:6%;right:6%;bottom:0;height:14px;background:linear-gradient(#5a3c25,#3a2615)}
 .d-book{width:44px;height:var(--bh);border:0;background:linear-gradient(90deg,rgba(0,0,0,.3),transparent 20%,transparent 80%,rgba(0,0,0,.3)),var(--bc);color:#f3e9d6;display:flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);box-shadow:inset 0 6px 0 rgba(255,255,255,.12),inset 0 -6px 0 rgba(0,0,0,.2)}
-.d-book span{writing-mode:vertical-rl;transform:rotate(180deg);font:400 10.5px Michroma,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.d-book span{writing-mode:vertical-rl;transform:rotate(180deg);font:400 10.5px "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .d-book:hover{transform:translateY(-12px)}.d-book.out{transform:translateY(-40px) scale(1.05);opacity:0;transition:transform .35s,opacity .35s}
 .d-open{display:grid;grid-template-columns:1fr 1fr;max-width:620px;margin:0 auto;box-shadow:0 30px 50px -30px #000;animation:dop .5s cubic-bezier(.2,.9,.3,1)}
 @keyframes dop{from{transform:perspective(900px) rotateY(-50deg);opacity:0}}
 .d-pg{background:#f6f0e2;color:#2a2620;padding:26px 24px;min-height:240px;font:400 14px/1.7 Spectral,Georgia,serif}
 .d-pg.l{box-shadow:inset -14px 0 20px -14px rgba(0,0,0,.35)}.d-pg.r{box-shadow:inset 14px 0 20px -14px rgba(0,0,0,.35)}
 .d-pg small{display:block;font:500 9px "JetBrains Mono",monospace;letter-spacing:.2em;color:#9a8e78;margin-bottom:8px}
-.d-pg b{display:block;font:400 20px/1.2 Michroma,sans-serif;text-transform:uppercase;margin-bottom:12px}
+.d-pg b{display:block;font:400 20px/1.2 "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;margin-bottom:12px}
 .d-pg.r small{text-align:center;margin-top:16px}
 .d-x{grid-column:1/-1;border:0;background:#2a2620;color:#f6f0e2;font:500 10px "JetBrains Mono",monospace;letter-spacing:.14em;padding:10px}
 .d-net{width:100%;max-height:270px;display:block}
@@ -412,7 +412,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .d-card{margin-top:10px;padding:12px 14px;border-left:2px solid var(--acc);background:var(--bg3);font-size:14px}
 .d-tpl{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px}
 .d-tl{display:flex;flex-direction:column;gap:6px}.d-tl button{border:1px solid var(--hair2);background:none;text-align:left;padding:10px 12px;font-size:13.5px}.d-tl button.on{border-color:var(--acc);color:var(--acc)}
-.d-doc{background:#f6f0e2;color:#2a2620;padding:18px 20px;min-height:240px}.d-doc>b{display:block;font:400 15px Michroma,sans-serif;text-transform:uppercase;margin-bottom:12px}
+.d-doc{background:#f6f0e2;color:#2a2620;padding:18px 20px;min-height:240px}.d-doc>b{display:block;font:400 15px "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;margin-bottom:12px}
 .d-ph{color:#9a8e78;font-size:14px}
 .d-f{display:flex;align-items:center;gap:10px;margin:8px 0;animation:vin .4s both}.d-f small{width:130px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.06em;color:#7a6e58;text-transform:uppercase}.d-f i{flex:1;height:1px;background:#d8ccb2}
 .d-zen{position:relative;background:#f6f0e2;min-height:260px;padding:30px 40px}
@@ -439,7 +439,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .d-cover{aspect-ratio:1;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.3),transparent 50%),var(--cc);position:relative;box-shadow:0 20px 40px -20px #000}
 .d-cover i{position:absolute;inset:30%;border-radius:50%;background:#111;box-shadow:0 0 0 6px rgba(0,0,0,.25)}
 .pl .d-cover i{animation:rot 3s linear infinite;background:repeating-radial-gradient(#111 0 2px,#1c1c1c 2px 4px)}
-.d-rp{display:flex;flex-direction:column;gap:6px}.d-rp b{font:400 20px Michroma,sans-serif;text-transform:uppercase}.d-rp span{color:var(--ink2);font-size:13.5px}
+.d-rp{display:flex;flex-direction:column;gap:6px}.d-rp b{font:400 20px "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase}.d-rp span{color:var(--ink2);font-size:13.5px}
 .d-rp small{font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--acc)}
 .d-eq{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:6px}.d-eq i{flex:1;height:10%;background:var(--acc2);transition:height .2s}
 .pl .d-eq i{animation:eq .9s ease-in-out infinite alternate}.pl .d-eq i:nth-child(3n){animation-delay:-.3s}.pl .d-eq i:nth-child(3n+1){animation-delay:-.6s}.pl .d-eq i:nth-child(4n){animation-duration:.7s}
@@ -452,9 +452,9 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .d-scr{aspect-ratio:21/9;background:#050506;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#f3e9d6;text-align:center;box-shadow:0 0 0 1px var(--hair2);font-size:13px;color:#8a8478}
 .d-scr.lit{animation:lit .8s ease-out both;background:radial-gradient(80% 90% at 50% 50%,color-mix(in srgb,var(--pc) 55%,#000),#050506)}
 @keyframes lit{from{filter:brightness(3)}}
-.d-scr small{font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.2em;color:#f3e9d6;opacity:.7}.d-scr b{font:400 clamp(18px,3vw,30px) Michroma,sans-serif;text-transform:uppercase;color:#f3e9d6}.d-scr span{color:#f3e9d6;opacity:.8}.d-scr em{font-style:normal;margin-top:8px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.14em;border:1px solid rgba(243,233,214,.5);padding:6px 10px;color:#f3e9d6}
+.d-scr small{font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.2em;color:#f3e9d6;opacity:.7}.d-scr b{font:400 clamp(18px,3vw,30px) "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;color:#f3e9d6}.d-scr span{color:#f3e9d6;opacity:.8}.d-scr em{font-style:normal;margin-top:8px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.14em;border:1px solid rgba(243,233,214,.5);padding:6px 10px;color:#f3e9d6}
 .d-posters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:0 auto;width:100%}
-.d-posters button{aspect-ratio:2/3;border:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.75)),var(--pc);display:flex;align-items:flex-end;padding:8px;color:#fff;transition:transform .3s}.d-posters button b{font:400 10.5px Michroma,sans-serif;text-transform:uppercase;text-align:left}.d-posters button:hover{transform:translateY(-4px)}.d-posters button.on{outline:2px solid var(--acc);outline-offset:3px}
+.d-posters button{aspect-ratio:2/3;border:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.75)),var(--pc);display:flex;align-items:flex-end;padding:8px;color:#fff;transition:transform .3s}.d-posters button b{font:400 10.5px "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;text-align:left}.d-posters button:hover{transform:translateY(-4px)}.d-posters button.on{outline:2px solid var(--acc);outline-offset:3px}
 .d-yt .d-vids{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .d-vids button{border:0;background:none;text-align:left;padding:0;display:flex;flex-direction:column;gap:6px}.d-vids span{aspect-ratio:16/9;background:linear-gradient(135deg,hsl(var(--h) 60% 40%),hsl(var(--h) 50% 18%));position:relative}.d-vids span::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:20px;opacity:.85}.d-vids button.on span{outline:2px solid var(--acc);outline-offset:2px}.d-vids b{font-size:13.5px;font-weight:500}.d-vids small{font:500 10px "JetBrains Mono",monospace;color:var(--ink2)}
 .d-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.d-links span{border:1px solid var(--hair2);padding:8px 12px;font-size:13px}
@@ -465,7 +465,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .d-sub em{font-style:normal;font:500 11px "JetBrains Mono",monospace;color:var(--ink2)}.d-sub em.up{color:var(--acc2)}
 .d-letter{background:#f6f0e2;color:#2a2620;animation:vin .5s both}.d-letter p{margin:0;font-size:14px;line-height:1.5}.d-letter span{font-size:13px;color:#b3352b}.d-letter[hidden]{display:none}
 .d-stats .d-sw{display:flex;gap:6px;margin-bottom:14px}.d-sw button{border:1px solid var(--hair2);background:none;padding:8px 12px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.12em}.d-sw button.on{border-color:var(--acc);color:var(--acc)}
-.d-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.d-kpi div{padding:12px;background:var(--bg3)}.d-kpi small{font:500 9px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--ink2)}.d-kpi b{display:block;font:400 22px Michroma,sans-serif;margin-top:6px}
+.d-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.d-kpi div{padding:12px;background:var(--bg3)}.d-kpi small{font:500 9px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--ink2)}.d-kpi b{display:block;font:400 22px "Kusanagi Nexus",Michroma,sans-serif;margin-top:6px}
 .d-bars{display:flex;gap:8px;height:130px;margin-top:14px;align-items:flex-end}.d-bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}.d-bars i{width:100%;height:0;background:var(--acc2);transition:height .7s cubic-bezier(.2,.8,.2,1);border-radius:3px 3px 0 0}.d-bars div:nth-child(6) i{background:var(--acc)}.d-bars span{font:500 9.5px "JetBrains Mono",monospace;color:var(--ink2)}
 .d-path{font:500 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--ink2);margin-bottom:12px}.d-path button{border:0;background:none;color:var(--acc);font:inherit;letter-spacing:inherit;padding:0}
 .d-fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.d-fl button,.d-fl .file{border:1px solid var(--hair);background:var(--bg3);padding:16px 12px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;text-align:left;animation:vin .35s both}
@@ -475,12 +475,12 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .d-mv{padding:16px;background:var(--bg3);font-size:14.5px;line-height:1.6;color:var(--ink2)}.d-mv p{margin:0 0 14px;color:var(--ink)}.d-rep{display:block;border:1px solid var(--hair2);padding:10px;font-size:13px}
 .d-kb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.d-col{background:var(--bg3);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:200px}.d-col small{font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--ink2)}
 .d-task{border:1px solid var(--hair2);background:var(--bg2);padding:10px;text-align:left;font-size:13.5px}.d-col[data-col="2"] .d-task{color:var(--ink2);text-decoration:line-through;cursor:default}.d-task.mv{animation:vin .4s both}
-.d-vis blockquote{margin:0 0 18px;font:400 clamp(16px,2.4vw,22px)/1.4 Michroma,sans-serif;text-transform:none}.d-vis label{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);cursor:pointer;font-size:15px}.d-vis input{accent-color:var(--acc);width:18px;height:18px}
+.d-vis blockquote{margin:0 0 18px;font:400 clamp(16px,2.4vw,22px)/1.4 "Kusanagi Nexus",Michroma,sans-serif;text-transform:none}.d-vis label{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);cursor:pointer;font-size:15px}.d-vis input{accent-color:var(--acc);width:18px;height:18px}
 .d-vp{height:4px;background:var(--hair2);margin-top:16px}.d-vp i{display:block;height:100%;background:var(--acc);transition:width .5s}
 .d-focus{display:flex;flex-direction:column;align-items:center;gap:12px;position:relative}
 .d-amb{display:flex;gap:6px}.d-amb button{border:1px solid var(--hair2);background:none;padding:7px 12px;font-size:13px}.d-amb button.on{border-color:var(--acc2);color:var(--acc2)}
 .d-ring{width:150px;height:150px;transform:rotate(-90deg)}.d-ring circle{fill:none;stroke:var(--hair2);stroke-width:3}.d-ring circle+circle{stroke:var(--acc);stroke-dasharray:276.5;transition:stroke-dashoffset .6s}
-.d-time{position:absolute;top:66px;font:400 28px Michroma,sans-serif}
+.d-time{position:absolute;top:66px;font:400 28px "Kusanagi Nexus",Michroma,sans-serif}
 .d-focus>button{border:0;background:var(--acc);color:#fff;padding:11px 18px;font:600 11px "JetBrains Mono",monospace;letter-spacing:.12em}.d-focus small{font-size:12px;color:var(--ink2)}
 .d-emu{display:flex;flex-direction:column;align-items:center;gap:14px}
 .d-crt{position:relative;width:min(420px,100%);height:120px;background:#0b130e;border-radius:10px;box-shadow:inset 0 0 30px #000,0 0 0 6px #222;overflow:hidden}
@@ -500,7 +500,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .lotc .ph .strip{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:6px;z-index:2}
 .lotc .ph .strip i{flex:1;aspect-ratio:16/10;background:center/cover;outline:1px solid rgba(255,255,255,.55);box-shadow:0 10px 20px -10px #000}
 .lotc .tx2{padding:28px;display:flex;flex-direction:column;gap:10px}
-.lotc h3{margin:4px 0 0;font:400 clamp(22px,3vw,32px)/1.05 Michroma,sans-serif;text-transform:uppercase}
+.lotc h3{margin:4px 0 0;font:400 clamp(22px,3vw,32px)/1.05 "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase}
 .lotc p{margin:0;color:var(--ink2);font-size:15px;line-height:1.6}
 .mood{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
 .mood span::before{content:"/ ";color:var(--acc)}
@@ -515,7 +515,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .imm::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.25) 60%,rgba(0,0,0,.1)),linear-gradient(0deg,rgba(0,0,0,.8),transparent 45%);pointer-events:none}
 .imm .in2{position:absolute;inset:0;z-index:2;max-width:1240px;margin:0 auto;padding:40px max(24px,env(safe-area-inset-left,0px)) 30px;display:flex;flex-direction:column;justify-content:flex-end}
 .imm .back{position:absolute;top:22px;left:max(24px,env(safe-area-inset-left,0px));color:#fff}
-.imm h1{margin:10px 0 12px;font:400 clamp(34px,6vw,76px)/1 Michroma,sans-serif;text-transform:uppercase;max-width:14ch}
+.imm h1{margin:10px 0 12px;font:400 clamp(34px,6vw,76px)/1 "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;max-width:14ch}
 .imm .amb{margin:0 0 14px;font-size:16.5px;line-height:1.6;max-width:56ch;color:rgba(255,255,255,.88)}
 .imm .lbl,.imm .mood{color:rgba(255,255,255,.85)}
 .imm .for{font-size:13.5px;color:rgba(255,255,255,.7);margin:12px 0 0}
@@ -569,7 +569,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .spec .mat b{color:var(--ink);font-weight:500}
 .lbuy{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:14px;justify-content:space-between;margin-top:20px;padding:14px 18px;background:var(--bg2);border:1px solid var(--hair2);box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
 .lbuy.hide{opacity:0;transform:translateY(20px);pointer-events:none}.lbuy{transition:opacity .35s,transform .35s}
-.lbuy b{font:400 14px Michroma,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.lbuy b{font:400 14px "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .lbuy .r{display:flex;align-items:center;gap:14px}
 /* plein écran d'un thème */
 .fs{position:fixed;inset:0;z-index:78;background:#000;color:#fff;opacity:0;pointer-events:none;transition:opacity .45s}
@@ -616,7 +616,7 @@ body.trial-on .cb-root,body.trial-on #cb{display:none!important}
 .tabs{display:none}
 .chd{display:flex;gap:20px;align-items:center;margin-bottom:26px}
 .chd .ico{width:48px;height:48px;color:var(--acc);stroke-width:1.2}
-.chd h1{margin:0;font:400 clamp(28px,4.4vw,48px)/1.02 Michroma,sans-serif;text-transform:uppercase}
+.chd h1{margin:0;font:400 clamp(28px,4.4vw,48px)/1.02 "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase}
 .chd p{margin:6px 0 0;color:var(--ink2);font-size:15px}
 .back{border:0;background:none;color:var(--acc);font:500 11px "JetBrains Mono",monospace;letter-spacing:.12em;cursor:pointer;padding:0;display:inline-flex;gap:8px;align-items:center;transition:gap .2s;z-index:3}
 .back:hover{gap:12px}
@@ -729,7 +729,7 @@ body:not(.espace) .vit .orb{display:none}
 .ins.show .ins-grid{opacity:1}
 .ins-hd{position:absolute;left:50%;top:12%;transform:translateX(-50%);text-align:center;color:#f1ebe0;width:90%}
 .ins-hd small{display:block;font:500 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--acc)}
-.ins-hd b{display:block;font:400 clamp(28px,6vw,64px)/1 Michroma,sans-serif;letter-spacing:.04em;margin-top:12px;clip-path:inset(0 100% 0 0);transition:clip-path .7s cubic-bezier(.7,0,.2,1) .15s}
+.ins-hd b{display:block;font:400 clamp(28px,6vw,64px)/1 "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.04em;margin-top:12px;clip-path:inset(0 100% 0 0);transition:clip-path .7s cubic-bezier(.7,0,.2,1) .15s}
 .ins.show .ins-hd b{clip-path:inset(0 0 0 0)}
 .ins-hd span{display:block;margin-top:12px;font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.24em;color:#9c968c}
 .ins-rd{--sw:150px;position:absolute;left:50%;bottom:9%;width:calc(var(--sw) + 200px);transform:translate(-50%,140%);transition:transform .6s cubic-bezier(.2,.9,.3,1)}
@@ -750,7 +750,7 @@ body:not(.espace) .vit .orb{display:none}
 .ins.done .ins-bar i{background:#f1ebe0}
 .ins-flash{position:absolute;inset:0;background:#f1ebe0;opacity:0;pointer-events:none}
 .ins-ring{position:absolute;width:40px;height:40px;border:2px solid var(--acc);border-radius:50%;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none}
-.ins-ok{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:400 clamp(16px,2.6vw,24px) Michroma,sans-serif;letter-spacing:.3em;color:#f1ebe0;opacity:0;white-space:nowrap;display:flex;gap:.05em}
+.ins-ok{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:400 clamp(16px,2.6vw,24px) "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.3em;color:#f1ebe0;opacity:0;white-space:nowrap;display:flex;gap:.05em}
 .ins-ok span{display:inline-block;opacity:0;transform:translateY(16px)}
 .ins.done .ins-ok{opacity:1}
 .ins.done .ins-ok span{animation:okl .5s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--j)*35ms)}
@@ -794,13 +794,13 @@ body.clair .cb-b{background:color-mix(in srgb,#f8f4ec 96%,transparent);color:#0e
 .thc.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .thc .mini{position:relative;aspect-ratio:16/10;background:var(--tb);overflow:hidden}
 .thc .mini .bar{position:absolute;left:0;right:0;top:0;height:12%;border-bottom:1px solid color-mix(in srgb,var(--ti) 20%,transparent);display:flex;align-items:center;padding:0 6%;gap:4%}
-.thc .mini .bar b{font:400 clamp(6px,1vw,9px) Michroma,sans-serif;color:var(--ti);letter-spacing:.1em}.thc .mini .bar b i{font-style:normal;color:var(--ta)}
+.thc .mini .bar b{font:400 clamp(6px,1vw,9px) "Kusanagi Nexus",Michroma,sans-serif;color:var(--ti);letter-spacing:.1em}.thc .mini .bar b i{font-style:normal;color:var(--ta)}
 .thc .mini .disc{position:absolute;right:10%;top:22%;width:34%;aspect-ratio:1;border-radius:50%;background:var(--ta)}
 .thc .mini .ct{position:absolute;right:18%;top:26%;width:17%;aspect-ratio:4/5;background:#24262c;padding:4%;clip-path:polygon(0 0,80% 0,100% 16%,100% 100%,0 100%)}.thc .mini .ct img{width:100%;height:100%;object-fit:cover;display:block}
 .thc .mini .tl{position:absolute;left:6%;top:30%;width:40%}.thc .mini .tl i{display:block;height:7px;margin-bottom:6px;background:var(--ti)}.thc .mini .tl i:nth-child(2){width:70%;opacity:.5;height:4px}.thc .mini .tl i:nth-child(3){width:34%;background:var(--ta);height:9px;margin-top:10px}
 .thc .mini .gr{position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--ti) 7%,transparent) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,color-mix(in srgb,var(--ti) 7%,transparent) 1px,transparent 1px) 0 0/14px 14px}
 .thc .tf{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-top:1px solid var(--hair2)}
-.thc .tf b{display:block;font:400 13px Michroma,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.thc .tf .lbl{display:block}
+.thc .tf b{display:block;font:400 13px "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.thc .tf .lbl{display:block}
 .thc .tf .ok{width:18px;height:18px;border:1px solid var(--hair2);display:grid;place-items:center;font-size:11px}
 .thc.on .tf .ok{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .amb{display:flex;flex-direction:column;border-top:1px solid var(--hair)}
@@ -886,7 +886,7 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 #k .crow .cth{border:0;background:none;padding:0;cursor:pointer}
 #k .crow .nx{--w:70px}
 #k .cin{display:flex;flex-direction:column;gap:4px;min-width:0}
-#k .cin b{font:400 15px/1.25 Michroma,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
+#k .cin b{font:400 15px/1.25 "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
 #k .cin .price{font-size:13px;color:var(--ink)}
 #k .cac{display:flex;gap:8px;align-items:center}
 #k .cac .hrt{position:static}
@@ -909,7 +909,7 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 #k .perr{font-size:13px;color:#ff6b6b}
 #k .cempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:44px 22px;border-radius:8px;margin-top:10px}
 #k .cempty .ico.big{width:42px;height:42px;color:var(--acc)}
-#k .cempty b{font:400 17px Michroma,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+#k .cempty b{font:400 17px "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 #k .cempty p{margin:0 0 6px;max-width:44ch;color:var(--ink2);line-height:1.5}
 #k .wact{margin:0 0 16px}
 #k .wact .get{display:inline-flex;gap:9px;align-items:center}
@@ -930,7 +930,7 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 #k .stars i.on .ico{fill:currentColor}
 #k .stars.sm .ico{width:13px;height:13px}
 #k .rvh{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-#k .rvh .avg{font:400 30px Michroma,sans-serif}
+#k .rvh .avg{font:400 30px "Kusanagi Nexus",Michroma,sans-serif}
 #k .rvn{color:var(--ink2);margin:0}
 #k .rvf{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:6px;margin-bottom:14px}
 #k .rvf p{margin:0;color:var(--ink)}
@@ -1084,7 +1084,7 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 #k .pt .sale{font:700 14px/1 "JetBrains Mono",monospace;padding:8px 9px;margin:0;background:var(--acc);color:var(--on-acc,#fff);font-style:normal}
 #k .pt-v{display:flex;flex-direction:column;gap:3px;line-height:1}
 #k .pt-v s{font:500 12px/1 "JetBrains Mono",monospace;color:var(--ink2);text-decoration-thickness:1px}
-#k .pt-v b{font:400 20px/1 Michroma,sans-serif;letter-spacing:.04em;color:var(--ink);text-transform:uppercase}
+#k .pt-v b{font:400 20px/1 "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.04em;color:var(--ink);text-transform:uppercase}
 #k .imm .pt-v b{color:#fff}#k .imm .pt-v s{color:rgba(255,255,255,.7)}
 #k .vc .pr2{padding-top:14px}
 #k .vc .shelf,#k .vit .case::after{display:none}
@@ -1138,7 +1138,7 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 .pcard .pv:hover b{transform:scale(1.08) translateY(-4px)}
 .pcard .pv .lbl{position:absolute;left:14px;bottom:12px;color:#fff;background:rgba(0,0,0,.45);padding:4px 8px}
 .pcard .pt{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;flex:1}
-.pcard h3{margin:0;font:400 20px/1.15 Michroma,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.pcard h3{margin:0;font:400 20px/1.15 "Kusanagi Nexus",Michroma,sans-serif;letter-spacing:.03em;text-transform:uppercase}
 .pcard p{margin:0;color:var(--ink2);line-height:1.55;font-size:14px}
 .pcard ul{margin:4px 0 6px;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
 .pcard li{font:500 11px "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--ink2);padding-left:14px;position:relative}
@@ -1150,7 +1150,7 @@ body.clair #k{--ghi:color-mix(in srgb,#fff 70%,transparent)}
 .pmini{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;aspect-ratio:4/5;padding:12px;border:0;cursor:pointer;text-align:left;background:var(--pv);color:#fff;overflow:hidden;animation:pIn .5s both;animation-delay:calc(var(--i) * 70ms)}
 .pmini b{position:absolute;right:10px;top:6px;font:400 44px/1 "Shippori Mincho",serif;opacity:.85;transition:transform .4s}
 .pmini:hover b{transform:translateY(-4px)}
-.pmini span{font:400 13px/1.2 Michroma,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.pmini span{font:400 13px/1.2 "Kusanagi Nexus",Michroma,sans-serif;text-transform:uppercase;letter-spacing:.03em}
 .pmini small{font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;opacity:.8}
 @media(max-width:760px){.pband{grid-template-columns:1fr}.prail{grid-template-columns:repeat(2,minmax(0,1fr))}.pgrid{grid-template-columns:1fr}}
 

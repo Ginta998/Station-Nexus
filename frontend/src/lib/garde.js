@@ -41,4 +41,4 @@ export async function preuveGarde(get) {
   const hp = (typeof document !== "undefined" && document.querySelector("input[name=site_web]")?.value) || "";
   return btoa(JSON.stringify({ ...p, hp }));
 }
-export const GARDE_URLS = /\/(auth\/register|auth\/login|comments|subscribers|reports)$/;
+export const GARDE_URLS = /\/(auth\/register|auth\/login|comments|subscribers|reports|quarantaine\/message)$/;

@@ -1,4 +1,5 @@
 import { DEFAULT_FAVICON, FAVICONS, faviconPng } from "@/lib/favicons";
+import { SecoursForm } from "@/components/equipe/SayuriGarde";
 import { LAUNCH_SOUNDS, LAUNCH_FORMATS, getLaunchSound, setStationLaunchSounds, playLaunch, useLaunchSync } from "@/lib/launchSound";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
@@ -403,7 +404,22 @@ function AccountManager() {
         </div>
       </div>
 
+      {!user.plateforme && <QuestionSecours />}
       <button data-testid="account-logout" onClick={logout} className="px-5 py-2 border text-sm" style={bx}>Se déconnecter</button>
+    </div>
+  );
+}
+
+// la question de secours : Sayuri la pose si une connexion paraît suspecte. La changer demande le mot de passe.
+function QuestionSecours() {
+  const { user, updateUser } = useAuth();
+  const [edit, setEdit] = useState(false);
+  return (
+    <div className="mb-5" data-testid="account-secours">
+      <p className="font-display text-base mb-1" style={{ color: "var(--text-primary)" }}>Question de secours</p>
+      <p className="text-sm mb-2" style={{ color: "var(--text-secondary)" }}>{user.secours_set ? "Choisie. Sayuri la posera si quelqu'un tente d'entrer à ta place." : "Pas encore choisie : sans elle, Sayuri ne peut pas vérifier que c'est bien toi."}</p>
+      {edit ? <div className="sg-form sg-auth" style={{ maxWidth: 440 }}><SecoursForm demandeMdp={!!user.secours_set} onDone={() => { updateUser({ ...user, secours_set: true }); setEdit(false); toast.success("Question de secours enregistrée"); }} /></div>
+        : <button className="text-sm underline" style={{ color: "var(--brand)" }} onClick={() => setEdit(true)}>{user.secours_set ? "Changer ma question" : "Choisir ma question"}</button>}
     </div>
   );
 }

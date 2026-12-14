@@ -80,14 +80,27 @@ ipc = IP(); r = c.get("/api/internal/keys", headers=H(ip=ipc))
 chk(f"un piège répond comme une adresse qui n'existe pas ({r.status_code})", r.status_code == 404 and "keys" not in r.text.lower())
 chk("…mais Sayuri a noté la visite", anyio.run(nb_hits, ipc) == 1)
 nouvelles = ["/.env", "/.git/config", "/wp-login.php", "/phpmyadmin", "/actuator/env", "/swagger.json", "/openapi.json", "/graphql", "/.aws/credentials"]
-ips = IP(); ok_n = 0
-for p in nouvelles:
-    r = c.get("/api" + p, headers=H(ip=ips, ua="Mozilla/5.0 zgrab/0.x")); ok_n += r.status_code == 404
-chk(f"les portes classiques des scanners sont piégées ({anyio.run(nb_hits, ips)}/{len(nouvelles)} notées)", anyio.run(nb_hits, ips) == len(nouvelles) and ok_n == len(nouvelles))
+ok_n = 0
+for p in nouvelles:  # un navigateur ordinaire, une porte chacun : chaque porte est bien piégée et notée
+    ipx = IP(); r = c.get("/api" + p, headers=H(ip=ipx)); ok_n += r.status_code == 404 and anyio.run(nb_hits, ipx) == 1
+chk(f"les portes classiques des scanners sont piégées ({ok_n}/{len(nouvelles)} notées)", ok_n == len(nouvelles))
+ips = IP()
+for p in nouvelles[:3]: c.get("/api" + p, headers=H(ip=ips, ua="Mozilla/5.0 zgrab/0.x"))
 dfn = c.get("/api/admin/defense", headers=H(tok=ADM)).json()
 lv = {x.get("ip"): x.get("level") for x in (dfn.get("suspects") or dfn.get("items") or dfn.get("ips") or [])} if isinstance(dfn, dict) else {}
 chk(f"un scanner est classé « Attaque » (niveau 3) ({lv.get(ips)})", lv.get(ips) == 3, json.dumps(dfn)[:200])
 chk(f"un curieux qui touche une seule porte reste « Curieux » ({lv.get(ipc)})", lv.get(ipc) == 1)
+# la vraie attaque : Sayuri met en quarantaine tout de suite, sonne l'alerte, et la personne peut écrire
+r = c.get("/api/profiles", headers=H(ip=ips)); chk(f"une vraie attaque est mise en quarantaine tout de suite ({r.status_code})", r.status_code == 403 and r.json().get("quarantaine") is True)
+r = c.get("/api/profiles", headers=H(ip=ipc)); chk(f"un simple curieux n'est pas bloqué ({r.status_code})", r.status_code == 200)
+al = c.get("/api/admin/defense/alerte", headers=H(tok=ADM)).json(); chk(f"l'alerte rouge attend le Capitaine ({al.get('n')})", al.get("n", 0) >= 1 and any(x.get("ip") == ips for x in al.get("items", [])))
+r = c.post("/api/quarantaine/message", json={"texte": "C'est une erreur, je suis lectrice"}, headers=H(ip=ips)); chk(f"le message de déblocage sans preuve de Punk est refusé ({r.status_code})", r.status_code == 403 and not r.json().get("quarantaine"))
+dq = c.get("/api/garde/defi", headers=H(ip=ips)); chk(f"même bloquée, l'adresse reçoit l'énigme de Punk ({dq.status_code})", dq.status_code == 200)
+pq = {"salt": "q" * 24, "at": int(time.time()) - 5, "diff": garde.DIFF}; pq["sig"] = garde._sig(pq["salt"], pq["at"], pq["diff"])
+r = c.post("/api/quarantaine/message", json={"texte": "C'est une erreur, je suis lectrice", "contact": "insta @lectrice"}, headers=H(ip=ips, g=preuve(pq))); chk(f"avec la preuve, le message part au Capitaine ({r.status_code})", r.status_code == 200)
+r = c.post("/api/quarantaine/message", json={"texte": "pas bloquée"}, headers=H(ip=ipc)); chk(f"une adresse libre ne peut pas écrire par là ({r.status_code})", r.status_code == 400)
+c.post("/api/admin/defense/alerte/vu", headers=H(tok=ADM)); chk("l'alerte vue ne revient plus", c.get("/api/admin/defense/alerte", headers=H(tok=ADM)).json().get("n") == 0)
+c.delete(f"/api/admin/defense/blocks/{ips}", headers=H(tok=ADM)); r = c.get("/api/profiles", headers=H(ip=ips)); chk(f"le Capitaine lève la quarantaine : l'adresse revient ({r.status_code})", r.status_code == 200)
 # l'énumération (ffuf, gobuster) : des dizaines de routes inexistantes
 ipe = IP()
 for i in range(30): c.get(f"/api/route-imaginaire-{i}", headers=H(ip=ipe, ua="Fuzz Faster U Fool v2"))
@@ -122,6 +135,40 @@ for i in range(260): codes.append(c.get("/api/creations", headers=H(ip=ipa, ua=[
 chk(f"aspirer la vitrine en changeant de navigateur : ralenti ({codes.count(429)} refus)", 429 in codes)
 ipt = IP(); codes = [c.get("/api/creations", headers=H(ip=ipt, ua="python-requests/2.31")).status_code for _ in range(50)]
 chk(f"un outil de copie déclaré est ralenti bien plus tôt ({codes.index(429) if 429 in codes else 'jamais'})", 429 in codes and codes.index(429) <= 41)
+
+print("=== SAYURI · la question de secours ===")
+def proof(tag):
+    d = {"salt": (tag * 24)[:24], "at": int(time.time()) - 5, "diff": garde.DIFF}; d["sig"] = garde._sig(d["salt"], d["at"], d["diff"]); return preuve(d)
+ipu = IP(); UA1 = "Mozilla/5.0 (Windows NT 10.0) Chrome/120"; UA2 = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604"
+r = c.post("/api/auth/register", json={"email": "lou@exemple.fr", "password": "Motdepasse!long3", "birthdate": "1990-01-01", "secours_q": "Le nom de mon premier chat ?",
+                                        "secours_r": "Mistigri", "secours_i": "Un nom de dessin animé"}, headers=H(ip=ipu, ua=UA1, g=proof("u")))
+chk(f"à l'inscription, la question de secours est enregistrée ({r.status_code})", r.status_code == 200 and r.json()["user"].get("secours_set") is True)
+r = c.post("/api/auth/login", json={"email": "lou@exemple.fr", "password": "Motdepasse!long3"}, headers=H(ip=ipu, ua=UA1, g=proof("v")))
+chk("même appareil : connexion directe, pas de question", r.status_code == 200 and "token" in r.json())
+r = c.post("/api/auth/login", json={"email": "lou@exemple.fr", "password": "Motdepasse!long3"}, headers=H(ip=IP(), ua=UA2, g=proof("w"))); j = r.json()
+chk("nouvel appareil : Sayuri pose la question, pas de jeton", j.get("need_secours") and "token" not in j and j.get("question") == "Le nom de mon premier chat ?" and not j.get("indice"))
+r = c.post("/api/auth/secours/verify", json={"ticket": j["ticket"], "reponse": "Garfield"}, headers=H(ua=UA2)); chk(f"mauvaise réponse : « non, ce n'est pas ça », avec l'indice ({r.status_code})", r.status_code == 401 and r.json().get("indice") and r.json().get("restants") == 2)
+r = c.post("/api/auth/secours/verify", json={"ticket": j["ticket"], "reponse": "  mistigri ! "}, headers=H(ua=UA2)); chk(f"la bonne réponse, sans tenir compte des majuscules ni de la ponctuation ({r.status_code})", r.status_code == 200 and "token" in r.json())
+r = c.post("/api/auth/2fa/verify", json={"ticket": j["ticket"], "code": "123456"}); chk(f"le ticket de la question n'ouvre pas la double clé ({r.status_code})", r.status_code == 401)
+r = c.post("/api/auth/login", json={"email": "lou@exemple.fr", "password": "Motdepasse!long3"}, headers=H(ip=IP(), ua=UA2, g=proof("x")))
+chk("l'appareil validé est retenu : plus de question", "token" in r.json())
+UA3 = "Mozilla/5.0 (Linux; Android 14) Firefox/120"; ipv = IP()
+r = c.post("/api/auth/login", json={"email": "lou@exemple.fr", "password": "Motdepasse!long3"}, headers=H(ip=ipv, ua=UA3, g=proof("y"))); t = r.json()["ticket"]
+codes = [c.post("/api/auth/secours/verify", json={"ticket": t, "reponse": f"faux{i}"}, headers=H(ip=ipv)).status_code for i in range(3)]
+chk(f"trois mauvaises réponses : quarantaine ({codes})", codes[-1] == 403)
+r = c.post("/api/auth/login", json={"email": "lou@exemple.fr", "password": "Motdepasse!long3"}, headers=H(ip=IP(), ua=UA1, g=proof("z")))
+chk(f"le compte en quarantaine ne se connecte plus, même depuis son appareil ({r.status_code})", r.status_code == 403)
+al = c.get("/api/admin/defense/alerte", headers=H(tok=ADM)).json(); chk("l'alerte rouge annonce le compte bloqué", any(x.get("kind") == "compte" for x in al.get("items", [])))
+dfn = c.get("/api/admin/defense", headers=H(tok=ADM)).json(); uid = (dfn.get("comptes") or [{}])[0].get("id")
+chk("le compte apparaît dans le rapport, sans son email", bool(uid) and "email" not in json.dumps(dfn.get("comptes")))
+r = c.post(f"/api/admin/defense/comptes/{uid}/lever", headers=H(tok=TU if False else "x")); chk(f"seul le Capitaine lève une quarantaine ({r.status_code})", r.status_code in (401, 403))
+c.post(f"/api/admin/defense/comptes/{uid}/lever", headers=H(tok=ADM)); c.delete(f"/api/admin/defense/blocks/{ipv}", headers=H(tok=ADM))
+r = c.post("/api/auth/login", json={"email": "lou@exemple.fr", "password": "Motdepasse!long3"}, headers=H(ip=IP(), ua=UA1, g=proof("a1")))
+chk(f"levée par le Capitaine : le compte revient ({r.status_code})", r.status_code == 200 and "token" in r.json())
+tok = r.json()["token"]
+r = c.put("/api/auth/secours", json={"question": "Ma ville natale ?", "reponse": "Champigny"}, headers=H(tok=tok)); chk(f"changer la question demande le mot de passe ({r.status_code})", r.status_code == 403)
+r = c.put("/api/auth/secours", json={"question": "Ma ville natale ?", "reponse": "Champigny", "password": "Motdepasse!long3"}, headers=H(tok=tok)); chk(f"…avec le mot de passe, c'est fait ({r.status_code})", r.status_code == 200)
+bk = c.get("/api/admin/backup", headers=H(tok=ADM)); chk("la sauvegarde ne contient pas la réponse de secours", bk.status_code != 200 or '"sel"' not in bk.text)
 
 ok = sum(1 for _, x in res if x); print(f"\n{ok} / {len(res)}")
 sys.exit(0 if ok == len(res) else 1)

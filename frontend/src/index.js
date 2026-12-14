@@ -4,12 +4,14 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@/lib/localFonts";
+import { chargerKusanagi } from "@/lib/marque";
 import "@/index.css";
 import "@/themes-new.css";
 import "@/themes-labo.css";
 import "@/themes-laboclair-atelier.css";
 import App from "@/App";
 import { guardHost } from "@/lib/defense";
+chargerKusanagi(); // la police de la marque (Shop, Marketplace, artefacts)
 
 guardHost();
 

@@ -12,7 +12,9 @@ if (typeof window !== "undefined") window.__NX_API = API;
 export const api = axios.create({ baseURL: API, timeout: 20000 });
 
 // une adresse de Station qui n'existe pas (faute de frappe, Station fermée) : l'app affiche un message au lieu d'une page cassée
-api.interceptors.response.use((r) => r, (e) => { if (e?.response?.status === 404 && e.response.data?.detail === "Station inconnue") { try { window.dispatchEvent(new Event("nx-station-inconnue")); } catch (_) { /* rien */ } } return Promise.reject(e); });
+api.interceptors.response.use((r) => r, (e) => { if (e?.response?.status === 404 && e.response.data?.detail === "Station inconnue") { try { window.dispatchEvent(new Event("nx-station-inconnue")); } catch (_) { /* rien */ } }
+  if (e?.response?.status === 403 && e.response.data?.quarantaine === true && !String(e.config?.url || "").includes("/auth/secours")) { try { window.dispatchEvent(new Event("nx-quarantaine")); } catch (_) { /* rien */ } } // Sayuri a fermé la porte : SayuriGarde affiche la quarantaine
+  return Promise.reject(e); });
 
 // attach auth token if present
 api.interceptors.request.use((config) => {

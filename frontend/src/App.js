@@ -8,6 +8,7 @@ import { Toaster } from "sonner";
 import { AppProvider } from "@/context/AppContext";
 import { AuthProvider } from "@/context/AuthContext";
 import AuthDialog from "@/components/AuthDialog";
+import { Quarantaine, AlerteRouge, InviteSecours } from "@/components/equipe/SayuriGarde";
 import Home from "@/pages/Home";
 import Detail from "@/pages/Detail";
 const Settings = lazy(() => import("@/pages/Settings"));
@@ -269,10 +270,11 @@ function App() {
           <PushClickNav />
           <GuidedTour />
           <LiveBanner />
+          <AuthDialog />{/* dans le routeur : ses liens (conditions, confidentialité) en ont besoin, sinon « Créer un compte » cassait la page */}
+          <Quarantaine /><AlerteRouge /><InviteSecours />
         </BrowserRouter>
         <CyberOverlay />
         <IntroGate />
-        <AuthDialog />
         <Toaster position="top-center" theme="dark" richColors />
         <EssaiBar />
         </ChatProvider>

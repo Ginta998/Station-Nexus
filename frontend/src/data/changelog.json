@@ -7,6 +7,13 @@
       "title": "La Station trouve sa voix : Candy et Next Gen UI",
       "groups": {
         "Nouveau": [
+          "Sayuri ferme la porte d'elle-même devant une vraie attaque (un outil qui force plusieurs pièges, ou qui fouille des dizaines d'adresses) : quarantaine immédiate, jusqu'à ce que le Capitaine la lève. Un simple curieux reste à ta décision.",
+          "L'alerte rouge : en arrivant sur la Station, le Capitaine voit en grand ce qui s'est passé (attaques bloquées, comptes en quarantaine, messages des adresses bloquées), avec un signal rouge.",
+          "Une adresse bloquée voit « Accès suspendu » et peut écrire au créateur pour demander qu'on la débloque (trois messages par jour, vérifiés par Punk).",
+          "La question de secours : choisie à l'inscription (ou dans Paramètres › Compte). Si une connexion paraît suspecte (nouvel appareil, échecs répétés, adresse repérée), Sayuri coupe la parole et la pose ; une erreur donne l'indice, trois mettent le compte et l'adresse en quarantaine jusqu'à la décision du Capitaine.",
+          "La page Sécurité décrit toutes les défenses, dont les nouvelles (quarantaine automatique, question de secours, Punk, fouilleurs, carnet plafonné) et le fait qu'aucune n'utilise d'IA.",
+          "On peut demander à Sayuri et à Élise s'il y a de l'IA dans la Station : non, ni dans la sécurité, ni dans les artefacts (seul l'assistant personnel du Capitaine en a une).",
+          "La police Kusanagi habille le Nexus Shop, le Marketplace et les essais des artefacts ; elle est servie par la plateforme, jamais par GitHub.",
           "Punk se méfie : une adresse qui réclame vérification sur vérification reçoit des énigmes de plus en plus dures (jusqu'à 22 bits). Un visiteur normal ne voit aucune différence.",
           "Sayuri piège aussi les portes que tous les outils de scan essaient en premier (.env, .git, wp-login, phpmyadmin, swagger, graphql…) : elles répondent « introuvable » et la visite est notée.",
           "Sayuri repère les fouilleurs : trente adresses inexistantes de l'API en cinq minutes, c'est noté « énumération » dans son journal. Une œuvre introuvable n'est jamais prise pour une attaque.",
@@ -182,6 +189,8 @@
           "Les navigations QG, Console et le Bureau à widgets (elles mènent à l'Antre), et Cristal."
         ],
         "Corrigé": [
+          "« Créer un compte » faisait planter la page (la fenêtre de connexion était hors du routeur).",
+          "Les filles ne disent plus « je suis ton inquiétude », « je suis tes mains » ou « je viens de toi » : chacune parle en son nom, avec sa vie. Inès tutoie le Capitaine (seule Mina le vouvoie).",
           "Sécurité : le plan complet de l'API (/docs, /openapi.json) n'est plus publié.",
           "Sécurité : un compte ne peut plus remplir la base (préférences limitées à 32 Ko, favoris à 500), un pseudo ne contient plus de balises, un avatar « javascript: » est ignoré.",
           "Sécurité : les adresses que l'Atelier va chercher (aperçus de sites, images d'export) ne peuvent jamais viser le réseau interne, même après une redirection.",

@@ -4,8 +4,11 @@
 #  - le journal des actions de l'admin (qui a supprimé, changé un prix, exporté, et quand) et des connexions ;
 #  - la double clé (code TOTP à 6 chiffres + codes de secours) pour entrer en admin, et l'alerte « nouvel appareil » ;
 #  - les liens éphémères (vidéos servies par des liens signés qui expirent, sans jeton de compte dans l'adresse) ;
-#  - le filigrane invisible des textes (une marque propre à chaque lecteur, que l'admin peut retrouver).
-# Aucune de ces défenses ne bloque d'elle-même un visiteur : elles ralentissent, notent et signalent ; l'admin décide.
+#  - le filigrane invisible des textes (une marque propre à chaque lecteur, que l'admin peut retrouver) ;
+#  - la question de secours : choisie à l'inscription, Sayuri la pose quand une connexion paraît suspecte (nouvel appareil,
+#    échecs répétés, adresse déjà repérée). Trois mauvaises réponses : le compte et l'adresse passent en quarantaine,
+#    jusqu'à ce que l'admin les lève (alerte rouge).
+# Hors la question de secours, ces défenses ralentissent, notent et signalent ; l'admin décide.
 import base64
 import hashlib
 import hmac
@@ -140,6 +143,52 @@ class VerifyIn(BaseModel):
     code: str = Field(min_length=6, max_length=24)
 
 
+class SecoursIn(BaseModel):
+    question: str = Field(min_length=6, max_length=140)
+    reponse: str = Field(min_length=2, max_length=80)
+    indice: str = Field("", max_length=140)
+    password: str = Field("", max_length=200)
+
+
+class SecoursVerifIn(BaseModel):
+    ticket: str = Field(min_length=10, max_length=300)
+    reponse: str = Field(min_length=1, max_length=80)
+
+
+def _norme(t: str) -> str:
+    """La réponse sans majuscules, accents, ponctuation ni espaces en trop : « Le Chat ! » = « le chat »."""
+    import unicodedata
+    t = unicodedata.normalize("NFD", t.lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", t).split())
+
+
+def secours_doc(question: str, reponse: str, indice: str) -> dict:
+    sel = secrets.token_hex(16)
+    h = hashlib.pbkdf2_hmac("sha256", _norme(reponse).encode(), bytes.fromhex(sel), 120_000).hex()
+    return {"q": question.strip()[:140], "i": indice.strip()[:140], "sel": sel, "h": h, "le": _now()}
+
+
+def secours_ok(doc: dict, reponse: str) -> bool:
+    try:
+        h = hashlib.pbkdf2_hmac("sha256", _norme(reponse).encode(), bytes.fromhex(doc["sel"]), 120_000).hex()
+        return hmac.compare_digest(h, doc["h"])
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def appareil(uid: str, ua: str) -> str:
+    """L'appareil, sans la version du navigateur (une mise à jour ne compte pas comme un nouvel appareil)."""
+    ua = ua or ""
+    os_ = next((k for k in ("iPhone", "iPad", "Android", "Windows", "Mac OS", "CrOS", "Linux") if k in ua), "?")
+    nav = next((k for k in ("Firefox", "Edg", "OPR", "SamsungBrowser", "Chrome", "Safari") if k in ua), "?")
+    return hashlib.sha256(f"{uid}|{os_}|{nav}".encode()).hexdigest()[:20]
+
+
+ESSAIS = 3
+PWD: dict = {}  # la vérification du mot de passe, prêtée par le serveur (server.py)
+
+
 class DecodeIn(BaseModel):
     text: str = Field(min_length=1, max_length=400_000)
 
@@ -203,6 +252,8 @@ def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of
             pass
 
     # la connexion : double clé si elle est activée, et l'alerte « nouvel appareil » pour l'admin
+    fails: dict = {}  # email -> échecs récents (pour la question de secours)
+
     def ticket_for(uid: str) -> str:
         exp = int(time.time()) + 300
         msg = f"{uid}|{exp}".encode()
@@ -234,14 +285,43 @@ def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of
             await db.admin_devices.insert_one({"fp": fp, "uid": user["id"], "ua": ua, "ip": client_ip(request), "first": _now(), "last": _now()})
             await note("nouvel_appareil", request, uid=user["id"])
 
+    async def suspecte(user: dict, request: Request) -> bool:
+        """Une connexion à vérifier : nouvel appareil, trois échecs dans l'heure, ou une adresse que Sayuri a déjà repérée."""
+        ip = client_ip(request)
+        if appareil(user["id"], request.headers.get("user-agent") or "") not in (user.get("appareils") or []):
+            return True
+        now = time.time()
+        if len([t for t in fails.get(user.get("email") or "", []) if now - t < 3600]) >= 3:
+            return True
+        return bool(await db.defense_hits.find_one({"ip": ip, "dismissed": {"$ne": True}}, {"_id": 1}))
+
+    async def retenir_appareil(uid: str, request: Request):
+        fp = appareil(uid, request.headers.get("user-agent") or "")
+        await db.users.update_one({"id": uid}, {"$addToSet": {"appareils": fp}})
+        await db.users.update_one({"id": uid, "appareils.10": {"$exists": True}}, {"$pop": {"appareils": -1}})
+
     async def after_password(user: dict, request: Request):
         """Appelé par la connexion une fois le mot de passe (ou Google) vérifié. Renvoie la réponse de connexion."""
+        if user.get("quarantaine"):
+            raise HTTPException(403, "Ce compte est en quarantaine. Sayuri a prévenu le créateur de la Station : il le débloquera après vérification.")
+        if not user.get("is_admin"):  # l'admin a la double clé ; la question est pour les membres
+            sec = user.get("secours")
+            if sec and await suspecte(user, request):
+                await note("question_posee", request, uid=user["id"])
+                return {"need_secours": True, "ticket": ticket_for(user["id"] + "#s"), "question": sec.get("q", ""),
+                        "indice": sec.get("i", "") if (user.get("secours_essais") or 0) else "", "restants": ESSAIS - (user.get("secours_essais") or 0)}
+            await retenir_appareil(user["id"], request)
         if user.get("totp_on"):
             return {"need_2fa": True, "ticket": ticket_for(user["id"])}
         await device_check(user, request)
         return None
 
     async def login_failed(email: str, request: Request):
+        now = time.time()
+        fails[email] = [t for t in fails.get(email, []) if now - t < 3600][-20:] + [now]
+        if len(fails) > 20000:
+            for k in [k for k, v in fails.items() if not v or now - v[-1] > 3600]:
+                fails.pop(k, None)
         u = await db.users.find_one({"email": email}, {"_id": 0, "is_admin": 1, "id": 1})
         if u and u.get("is_admin"):
             await note("connexion_refusee", request, uid=u.get("id"))
@@ -272,6 +352,57 @@ def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of
             raise HTTPException(401, "Code incorrect.")
         await device_check(user, request)
         return {"token": mint_token(user["id"], user.get("email", "")), "user": public_user(user)}
+
+    # la question de secours : Sayuri la pose, le serveur juge (la réponse n'est jamais gardée en clair)
+    @r.post("/auth/secours/verify")
+    async def secours_verify(body: SecoursVerifIn, request: Request):
+        rate_limit(request, "secours", 10, 600)
+        t = ticket_uid(body.ticket) or ""
+        if not t.endswith("#s"):
+            raise HTTPException(401, "Délai dépassé : reconnecte-toi.")
+        uid = t[:-2]
+        user = await db.users.find_one({"id": uid}, {"_id": 0})
+        if not user or not user.get("secours"):
+            raise HTTPException(401, "Délai dépassé : reconnecte-toi.")
+        if user.get("quarantaine"):
+            raise HTTPException(403, "Ce compte est en quarantaine.")
+        if secours_ok(user["secours"], body.reponse):
+            await db.users.update_one({"id": uid}, {"$unset": {"secours_essais": ""}})
+            await retenir_appareil(uid, request)
+            await note("question_reussie", request, uid=uid)
+            if user.get("totp_on"):
+                return {"need_2fa": True, "ticket": ticket_for(uid)}
+            return {"token": mint_token(uid, user.get("email", "")), "user": public_user(user)}
+        n = (user.get("secours_essais") or 0) + 1
+        if n >= ESSAIS:
+            ip = client_ip(request)
+            await db.users.update_one({"id": uid}, {"$set": {"quarantaine": {"at": _now(), "ip": ip, "raison": "trois mauvaises réponses à la question de secours"}},
+                                                    "$unset": {"secours_essais": ""}})
+            await note("compte_quarantaine", request, uid=uid)
+            from sentinelle import CRI
+            if CRI.get("alerte"):
+                await CRI["alerte"]("compte", uid=uid, name=user.get("name") or "Membre", ip=ip, raison="trois mauvaises réponses à la question de secours")
+            if CRI.get("bloquer"):
+                await CRI["bloquer"](ip, "question de secours ratée trois fois (compte " + (user.get("name") or "membre")[:40] + ")", request.headers.get("user-agent") or "")
+            return JSONResponse({"detail": "quarantaine", "quarantaine": True}, status_code=403)
+        await db.users.update_one({"id": uid}, {"$set": {"secours_essais": n}})
+        return JSONResponse({"detail": "faux", "restants": ESSAIS - n, "indice": user["secours"].get("i", "")}, status_code=401)
+
+    @r.get("/auth/secours")
+    async def secours_lire(user=Depends(get_current_user)):
+        sec = user.get("secours") or {}
+        return {"set": bool(sec), "question": sec.get("q", ""), "indice": sec.get("i", ""), "le": sec.get("le", "")}
+
+    @r.put("/auth/secours")
+    async def secours_poser(body: SecoursIn, request: Request, user=Depends(get_current_user)):
+        rate_limit(request, "secours_set", 6, 3600)
+        if user.get("secours") and user.get("password_hash"):  # la changer demande le mot de passe (un voleur ne la change pas)
+            if not body.password or not PWD["verify"](body.password, user["password_hash"]):
+                raise HTTPException(403, "Mot de passe incorrect.")
+        await db.users.update_one({"id": user["id"]}, {"$set": {"secours": secours_doc(body.question, body.reponse, body.indice)}})
+        await retenir_appareil(user["id"], request)
+        await note("question_changee", request, uid=user["id"])
+        return {"ok": True}
 
     @r.get("/auth/2fa")
     async def status_2fa(user=Depends(require_admin)):
@@ -340,4 +471,5 @@ def build_remparts(app, db, require_admin, get_current_user, client_ip, admin_of
         await db.filigranes.insert_one({"code": code, "who": who, "cid": cid, "day": day, "ip": client_ip(request), "at": _now()})
         return code
 
-    return r, {"after_password": after_password, "login_failed": login_failed, "reader_mark": reader_mark, "note": note}
+    return r, {"after_password": after_password, "login_failed": login_failed, "reader_mark": reader_mark, "note": note,
+               "retenir_appareil": retenir_appareil}

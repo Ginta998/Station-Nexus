@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IoServerOutline, IoWarningOutline, IoBanOutline, IoFingerPrintOutline, IoCodeSlashOutline, IoLockClosedOutline, IoSpeedometerOutline, IoIdCardOutline, IoWaterOutline, IoCloudDownloadOutline, IoKeyOutline, IoListOutline, IoTimerOutline, IoShieldOutline, IoCheckmark, IoChevronDown } from "react-icons/io5";
-import { getDefense, blockIp, unblockIp, dismissIp, listCreations } from "@/lib/api";
+import { IoServerOutline, IoWarningOutline, IoBanOutline, IoFingerPrintOutline, IoCodeSlashOutline, IoLockClosedOutline, IoSpeedometerOutline, IoIdCardOutline, IoWaterOutline, IoCloudDownloadOutline, IoKeyOutline, IoListOutline, IoTimerOutline, IoShieldOutline, IoCheckmark, IoChevronDown, IoExtensionPuzzleOutline, IoSearchOutline, IoAlarmOutline, IoHelpBuoyOutline, IoBookOutline, IoHardwareChipOutline } from "react-icons/io5";
+import { api, getDefense, blockIp, unblockIp, dismissIp, listCreations } from "@/lib/api";
 import { atelierApi } from "@/lib/atelier";
 import Dialogue from "@/components/equipe/Dialogue";
 import { EQUIPE, RULE_EQUIPE } from "@/data/equipe";
@@ -16,8 +16,14 @@ import { DoubleCleReglage, Journal, Filigrane, useDoubleCle } from "@/components
 // Elle ne fait qu'expliquer et régler : les défenses tournent même si la page est fermée ou masquée.
 const DEFENSES = [
   { k: "serveur", I: IoServerOutline, on: true, t: "Le serveur décide de tout", fait: "Chapitres payants, bêta-lecture privée, œuvres 18+, liens de lecteurs : chaque accès est vérifié par le serveur, à chaque fois.", pas: "Il n'empêche pas une personne autorisée de lire, puis de recopier à la main ce qu'elle a lu." },
-  { k: "pieges", I: IoWarningOutline, on: true, t: "Les adresses pièges", fait: "Des adresses que personne n'a de raison d'appeler. Chaque visite y est notée avec un niveau : Curieux, Fouille, Attaque.", pas: "Elles ne bloquent personne d'elles-mêmes : c'est toi qui décides, dans le rapport." },
-  { k: "blocage", I: IoBanOutline, on: true, t: "Le blocage sur décision", fait: "6 heures, 7 jours ou jusqu'à nouvel ordre ; tu lèves un blocage quand tu veux. Ta propre adresse ne peut pas être bloquée.", pas: "Une adresse peut être partagée (opérateur mobile, école) : bloquer une adresse, c'est parfois bloquer plusieurs personnes." },
+  { k: "pieges", I: IoWarningOutline, on: true, t: "Les adresses pièges", fait: "Des adresses que personne n'a de raison d'appeler, dont celles que tous les outils de scan essaient en premier (.env, .git, wp-login, phpmyadmin, swagger, graphql…). Elles répondent « introuvable », mais chaque visite est notée avec un niveau : Curieux, Fouille, Attaque.", pas: "Un curieux (une seule porte, depuis un navigateur) n'est jamais bloqué : il reste dans le rapport, et tu décides." },
+  { k: "fouilleurs", I: IoSearchOutline, on: true, t: "Les fouilleurs repérés", fait: "Une adresse qui essaie vingt-cinq routes inexistantes de l'API en cinq minutes, c'est un outil qui fouille (ffuf, gobuster…) : c'est noté « énumération », et traité comme une attaque.", pas: "Une œuvre introuvable, même plusieurs fois, ne compte pas : seules les routes qui n'existent pas comptent." },
+  { k: "quarantaine", I: IoAlarmOutline, on: true, t: "La quarantaine automatique", fait: "Une vraie attaque (niveau Attaque, ou une énumération) : Sayuri ferme la porte tout de suite, jusqu'à ce que tu la rouvres. À ta prochaine visite, l'alerte rouge te dit tout. La personne bloquée voit « Accès suspendu » et peut t'écrire un message (trois par jour, vérifiés par Punk).", pas: "Une adresse peut être partagée (opérateur mobile, école) : c'est pour ça qu'on peut t'écrire, et que la quarantaine attend toujours ta décision pour se lever." },
+  { k: "blocage", I: IoBanOutline, on: true, t: "Le blocage sur décision", fait: "6 heures, 7 jours ou jusqu'à nouvel ordre, pour les visites que Sayuri n'a pas bloquées seule ; tu lèves un blocage quand tu veux. Ta propre adresse ne peut pas être bloquée, et ton compte passe toujours.", pas: "Une adresse peut être partagée : bloquer une adresse, c'est parfois bloquer plusieurs personnes." },
+  { k: "secours", I: IoHelpBuoyOutline, on: true, t: "La question de secours", fait: "Chaque membre choisit une question à l'inscription (ou dans ses Paramètres). Si une connexion paraît suspecte (nouvel appareil, trois échecs dans l'heure, adresse déjà repérée), Sayuri coupe la parole et la pose : rien ne s'ouvre avant la bonne réponse. Une erreur : « Non, ce n'est pas ça. Réfléchis », et l'indice. Trois erreurs : le compte et l'adresse passent en quarantaine, jusqu'à ta décision. La réponse n'est jamais gardée en clair, et la changer demande le mot de passe.", pas: "Elle ne protège pas un compte sans question (Sayuri invite à en choisir une), ni quelqu'un qui connaît la réponse. Ton compte à toi a la double clé à la place." },
+  { k: "punk", I: IoExtensionPuzzleOutline, on: true, t: "Punk, la garde anti-robot", fait: "Avant chaque inscription, connexion, commentaire, abonnement, signalement ou message de déblocage, Punk pose en silence une petite énigme à l'appareil (une preuve de travail). Un humain ne voit rien. Un robot qui réclame énigme sur énigme en reçoit de plus en plus dures, jusqu'à plusieurs secondes de calcul chacune. Plus un champ piège invisible que seuls les robots remplissent.", pas: "Il n'arrête pas un humain payé pour remplir des formulaires : il rend seulement les robots lents et chers." },
+  { k: "plafond", I: IoBookOutline, on: true, t: "Le carnet qui ne déborde pas", fait: "Le journal de Sayuri garde au plus 600 traces en dix minutes, toutes adresses confondues : une attaque venue de milliers d'adresses ne peut pas remplir la base ni la ralentir.", pas: "Au-delà du plafond, les visites ne sont plus notées une par une (elles sont quand même refusées)." },
+  { k: "sansia", I: IoHardwareChipOutline, on: true, t: "Aucune intelligence artificielle", fait: "Toutes ces défenses sont des règles écrites à la main : des comptes, des seuils, des énigmes. Aucune IA ne lit les visites, les messages ou les œuvres, et rien n'est envoyé à un service d'IA. Les robots d'IA (entraînement, agents) sont refusés à l'entrée par le fichier robots.txt.", pas: "Un robot d'IA malhonnête peut ignorer robots.txt : c'est alors aux pièges et à Punk de le repérer." },
   { k: "signature", I: IoFingerPrintOutline, on: true, t: "La signature", fait: "Un marqueur unique posé dans la page, les styles et les réponses du serveur. Une copie de la Station le porte : c'est une preuve.", pas: "Elle n'empêche pas la copie ; elle permet de la prouver." },
   { k: "sources", I: IoCodeSlashOutline, on: true, t: "Les sources cachées", fait: "Le site publié ne livre plus le code d'origine, avec ses commentaires, à qui le demande.", pas: "Le code qui tourne dans le navigateur reste lisible, en version compactée : c'est le cas de tous les sites." },
   { k: "mineurs", I: IoLockClosedOutline, on: true, t: "Les mineurs et le 18+", fait: "Un compte de moins de 18 ans ne reçoit rien d'une œuvre 18+ (texte, film, liens). Un adulte connecté passe sans redire son âge.", pas: "Un visiteur sans compte confirme son âge lui-même : c'est une déclaration, pas une vérification d'identité." },
@@ -38,6 +44,7 @@ function Rapport({ data, refetch }) {
   const qc = useQueryClient();
   const act = async (fn, ok) => { try { await fn(); toast.success(ok); refetch(); qc.invalidateQueries({ queryKey: ["defense"] }); } catch (e) { toast.error(e?.response?.data?.detail || "Erreur"); } };
   const sus = Array.isArray(data?.suspects) ? data.suspects : []; const blocks = Array.isArray(data?.blocks) ? data.blocks : [];
+  const comptes = Array.isArray(data?.comptes) ? data.comptes : []; const msgs = (Array.isArray(data?.alertes) ? data.alertes : []).filter((a) => a.kind === "message").slice(0, 12);
   return (
     <div className="sec-rep">
       {sus.length === 0 ? <p className="sec-empty">Aucune visite suspecte. Les pièges n'ont pas bougé.</p> : sus.map((s) => (
@@ -58,7 +65,9 @@ function Rapport({ data, refetch }) {
           </div>
         </article>
       ))}
-      {blocks.length > 0 && <div className="sec-blocks"><p className="mono">BLOQUÉES</p>{blocks.map((b) => <div key={b.ip} className="sec-blk"><span className="mono">{b.ip}</span><small>{b.forever ? "jusqu'à nouvel ordre" : `jusqu'au ${when(b.until)}`}</small><button onClick={() => act(() => unblockIp(b.ip), "Blocage levé")}>Lever</button></div>)}</div>}
+      {blocks.length > 0 && <div className="sec-blocks"><p className="mono">BLOQUÉES</p>{blocks.map((b) => <div key={b.ip} className="sec-blk"><span className="mono">{b.ip}</span><small>{b.auto ? `par Sayuri · ${b.raison || "attaque"}` : b.forever ? "jusqu'à nouvel ordre" : `jusqu'au ${when(b.until)}`}</small><button onClick={() => act(() => unblockIp(b.ip), "Quarantaine levée")}>Lever</button></div>)}</div>}
+      {comptes.length > 0 && <div className="sec-blocks"><p className="mono">COMPTES EN QUARANTAINE</p>{comptes.map((u) => <div key={u.id} className="sec-blk"><span>{u.name}</span><small>{u.raison || "question de secours ratée"}{u.at ? ` · ${when(u.at)}` : ""}</small><button onClick={() => act(() => api.post(`/admin/defense/comptes/${u.id}/lever`), "Compte débloqué")}>Débloquer</button></div>)}</div>}
+      {msgs.length > 0 && <div className="sec-blocks"><p className="mono">MESSAGES DES ADRESSES BLOQUÉES</p>{msgs.map((m) => <div key={m.id} className="sec-blk"><span className="mono">{m.ip}</span><small>« {m.texte} »{m.contact ? ` · ${m.contact}` : ""} · {when(m.at)}</small></div>)}</div>}
     </div>
   );
 }
@@ -90,7 +99,7 @@ export default function SecuriteView({ onClose }) {
           <p className="at-eyebrow mono">// SÉCURITÉ · TOI SEUL VOIS CETTE PAGE</p>
           {onClose && <button className="sec-close" onClick={onClose} aria-label="Fermer la page Sécurité" data-testid="sec-close">✕</button>}
           <h1>Sécurité</h1>
-          <div className="sec-state"><i className="sec-led" /><b>{state === "alert" ? "Alerte" : state === "watch" ? "À examiner" : "Calme"}</b><span>{state === "alert" ? "une visite de niveau Attaque" : state === "watch" ? "des visites à regarder" : "rien à signaler"}</span></div>
+          <div className="sec-state"><i className="sec-led" /><b>{state === "alert" ? "Alerte" : state === "watch" ? "À examiner" : "Calme"}</b><span>{state === "alert" ? "une attaque, porte fermée" : state === "watch" ? "des visites à regarder" : "rien à signaler"}</span></div>
           <div className="sec-nums">
             <button onClick={() => go("rapport")}><b>{sus.length}</b><span>suspecte{sus.length > 1 ? "s" : ""}</span></button>
             <button onClick={() => go("rapport")}><b>{nBlocks}</b><span>bloquée{nBlocks > 1 ? "s" : ""}</span></button>
@@ -104,7 +113,7 @@ export default function SecuriteView({ onClose }) {
       {createPortal(talk ? <div className="eq-float" data-testid="sec-float"><Dialogue who="sayuri" script={SAYURI_PAGE} ctx={ctx} place="securite" creator onAction={go} onClose={() => setTalk(false)} key={data ? "ok" : "wait"} testid="sec-sayuri" /></div>
         : <button className="eq-chip" style={{ "--eq": m.couleur }} onClick={() => setTalk(true)} aria-label="Parler à Sayuri" data-testid="sec-chip"><img src={m.portrait} alt="" />{quest && <span className="eq-quest" aria-label="Une quête">!</span>}</button>, document.body)}
 
-      <h2 className="sec-h" id="sec-rapport"><span className="mono">01</span>Le rapport<small>Les visites suspectes et tes décisions. Personne n'est bloqué sans toi.</small></h2>
+      <h2 className="sec-h" id="sec-rapport"><span className="mono">01</span>Le rapport<small>Les visites suspectes et tes décisions. Une vraie attaque est bloquée tout de suite ; le reste attend ta décision.</small></h2>
       <Rapport data={data} refetch={refetch} />
 
       <h2 className="sec-h" id="sec-controle"><span className="mono">02</span>La liste de contrôle<small>{todo ? `${todo} point${todo > 1 ? "s" : ""} dépend${todo > 1 ? "ent" : ""} de toi.` : "Tout est vert."}</small></h2>

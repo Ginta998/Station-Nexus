@@ -2582,6 +2582,9 @@ class RegisterInput(BaseModel):
     _pseudo = field_validator("name")(classmethod(lambda cls, v: _pseudo_ok(v)))
     birthdate: Optional[str] = None   # AAAA-MM-JJ — 15 ans minimum
     newsletter: bool = False          # inscription à la newsletter uniquement sur consentement
+    secours_q: str = Field("", max_length=140)   # la question de secours (Sayuri la posera si une connexion paraît suspecte)
+    secours_r: str = Field("", max_length=80)
+    secours_i: str = Field("", max_length=140)
 
 
 class LoginInput(BaseModel):
@@ -2642,7 +2645,7 @@ def _public_user(u: dict) -> dict:
             "avatar": u.get("avatar"), "favorites": u.get("favorites", []),
             "preferences": u.get("preferences", {}), "is_admin": bool(u.get("is_admin", False)),
             "birthdate_set": bool(u.get("birthdate")), "is_minor": _bd_is_minor(u.get("birthdate")),
-            "email_verified": bool(u.get("email_verified", True))}
+            "email_verified": bool(u.get("email_verified", True)), "secours_set": bool(u.get("secours"))}
 
 
 async def _subscribe_email(email: str):
@@ -2661,6 +2664,8 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
     u = await db.users.find_one({"id": payload["sub"]}, {"_id": 0})
     if not u:
         raise HTTPException(401, "Utilisateur introuvable")
+    if u.get("quarantaine"):  # trois mauvaises réponses à la question de secours : même un jeton déjà ouvert ne sert plus
+        raise HTTPException(403, "Ce compte est en quarantaine. Le créateur de la Station le débloquera après vérification.")
     # les rôles dépendent de la Station : « is_admin » = propriétaire de celle-ci ; « plateforme » = l'administrateur de toutes
     u["plateforme"] = bool(u.get("is_admin"))
     u["is_admin"] = await _proprietaire_ici({**u, "is_admin": u["plateforme"]})
@@ -2754,7 +2759,11 @@ async def auth_register(data: RegisterInput, request: Request):
                 "avatar": None, "password_hash": pwd.hash(data.password), "favorites": [], "birthdate": birthdate,
                 "preferences": {}, "is_admin": False, "created_at": now, "updated_at": now,
                 "email_verified": False, "verify_token": secrets.token_urlsafe(32)}
+        if len(data.secours_q.strip()) >= 6 and len(data.secours_r.strip()) >= 2:
+            from remparts import secours_doc
+            user["secours"] = secours_doc(data.secours_q, data.secours_r, data.secours_i)
         await db.users.insert_one(user)
+        await REMPARTS["retenir_appareil"](user["id"], request)
         user = await db.users.find_one({"email": email}, {"_id": 0})
         await _send_verify_email(user)
     if data.newsletter:
@@ -4556,7 +4565,7 @@ async def backup(_admin=Depends(require_admin)):
     out = {"station": "Station Nexus", "version": 1, "exported_at": now_iso(), "collections": {}}
     for name in BACKUP_COLLECTIONS:
         out["collections"][name] = await db[name].find({}, {"_id": 0}).to_list(200000)
-    out["collections"]["users"] = await db.users.find({}, {"_id": 0, "password_hash": 0, "google_sub": 0, "verify_token": 0}).to_list(200000)
+    out["collections"]["users"] = await db.users.find({}, {"_id": 0, "password_hash": 0, "google_sub": 0, "verify_token": 0, "secours": 0, "totp_secret": 0, "totp_backup": 0, "totp_pending": 0}).to_list(200000)
     data = json.dumps(out, ensure_ascii=False, default=str).encode("utf-8")
     fname = f"station-nexus-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.json"
     return Response(content=data, media_type="application/json", headers={"Content-Disposition": f'attachment; filename="{fname}"'})
@@ -4608,6 +4617,8 @@ async def _is_admin_auth(authorization: Optional[str]) -> bool:
 
 api_router.include_router(build_sentinel(app, db, require_plateforme, rate_limit, _client_ip, _is_admin_auth))
 _remparts_router, REMPARTS = build_remparts(app, db, require_admin, get_current_user, _client_ip, _is_admin_auth, _mint_token, rate_limit, _public_user)
+import remparts as _rp  # noqa: E402
+_rp.PWD["verify"] = pwd.verify
 api_router.include_router(_remparts_router)
 _tour_router, TOUR_RUN_DUE, _tour_loop = build_tour(db, require_plateforme, REMPARTS["note"], _client_ip)
 _fin_router, FIN_CFG = fin.build_finances(db, require_plateforme, require_admin, get_current_user, _site_url)

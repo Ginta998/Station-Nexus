@@ -155,6 +155,16 @@ def build_vision_docs(db, require_admin, storage_put=None, storage_get=None):
         data, _ct = await storage_get(m["chemin"])
         return Response(content=data, media_type=m["ct"], headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
 
+    # la police de la marque (Kusanagi), servie au site pour le Nexus Shop, le Marketplace et les artefacts (hors thème).
+    # Licence : usage sur le site autorisé, redistribution interdite. Elle ne vit donc jamais dans GitHub, seulement ici.
+    @r.get("/marque/police")
+    async def police_marque():
+        m = await db.vision_medias.find_one({"genre": "police"}, {"_id": 0}, sort=[("le", -1)])
+        if not m or not storage_get:
+            raise HTTPException(404, "Introuvable")
+        data, _ct = await storage_get(m["chemin"])
+        return Response(content=data, media_type=m["ct"], headers={"Cache-Control": "public, max-age=604800", "X-Content-Type-Options": "nosniff"})
+
     @r.delete("/admin/vision/medias/{i}")
     async def retirer(i: str, _a=Depends(require_admin)):
         if not MID.match(i):

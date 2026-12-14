@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { api, authRegister, authLogin, authGoogleSession, authMe, authSync, authClaimAdmin, upsertProfile, listProfiles, auth2faVerify } from "@/lib/api";
 import DoubleCle from "@/components/DoubleCle";
 import { setPlateforme } from "@/lib/plateforme";
+import { SecoursQuestion } from "@/components/equipe/SayuriGarde";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -37,6 +38,7 @@ export function AuthProvider({ children }) {
   const [authMode, setAuthMode] = useState("login");
   const lastSync = useRef("");
   const [twoFa, setTwoFa] = useState(null); // { ticket, greet, resolve } : la double clé attend son code
+  const [secours, setSecours] = useState(null); // { ticket, question, indice, restants, greet, resolve } : Sayuri pose la question de secours
 
   const setToken = (t) => { if (t) localStorage.setItem("sx_token", t); else localStorage.removeItem("sx_token"); };
 
@@ -54,6 +56,8 @@ export function AuthProvider({ children }) {
   const finishAuth = useCallback(async (res, greet) => {
     // double clé : le serveur demande le code avant de donner le jeton
     if (res && res.need_2fa) { setAuthOpen(false); return new Promise((resolve) => setTwoFa({ ticket: res.ticket, greet, resolve })); }
+    // connexion suspecte : Sayuri coupe la parole et pose la question de secours ; rien ne s'ouvre avant la bonne réponse
+    if (res && res.need_secours) { setAuthOpen(false); return new Promise((resolve) => setSecours({ ...res, greet, resolve })); }
     setToken(res.token);
     const u = res.user;
     const empty = !(u.preferences && Object.keys(u.preferences).length) && !(u.favorites && u.favorites.length);
@@ -88,8 +92,8 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const register = useCallback(async (email, password, name, birthdate, newsletter = false) => {
-    const res = await authRegister({ email, password, name, birthdate, newsletter });
+  const register = useCallback(async (email, password, name, birthdate, newsletter = false, sec = {}) => {
+    const res = await authRegister({ email, password, name, birthdate, newsletter, secours_q: sec.q || "", secours_r: sec.r || "", secours_i: sec.i || "" });
     await finishAuth(res, "Compte créé — tes favoris te suivront partout ! 🐰");
   }, [finishAuth]);
 
@@ -189,6 +193,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider value={{ user, ready, authOpen, authMode, openAuth: (m) => { setAuthMode(m === "register" ? "register" : "login"); setAuthOpen(true); }, closeAuth: () => setAuthOpen(false), updateUser: setUser, register, login, startGoogle, logout, claimAdmin }}>
       {twoFa && <DoubleCle onCancel={() => { twoFa.resolve(); setTwoFa(null); }} onCode={async (code) => {
         const res = await auth2faVerify(twoFa.ticket, code); const t = twoFa; setTwoFa(null); await finishAuth(res, t.greet); t.resolve(); }} />}
+      {secours && <SecoursQuestion data={secours} onClose={() => { secours.resolve(); setSecours(null); }} onToken={async (res) => { const t = secours; setSecours(null); await finishAuth(res, t.greet); t.resolve(); }} />}
       {children}
     </AuthContext.Provider>
   );
