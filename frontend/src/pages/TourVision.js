@@ -9,6 +9,7 @@ import VisionView from "@/components/atelier/VisionView";
 import { md, titreDe, DocNexus, BoutonPDF, Sommaire, PlancheDA } from "@/components/tour/DocNexus";
 import data from "@/data/changelog.json";
 import MarqueDA, { DepotDA } from "@/components/tour/MarqueDA";
+import Chronologie from "@/components/tour/Chronologie";
 
 /* Tour › Vision : le cap de Station Nexus, au même endroit que tout le reste (réservé à l'admin).
    Trois volets : la Boussole et ce qu'on a découvert ; les pistes (l'ancienne page Vision de l'Atelier) ;
@@ -137,7 +138,7 @@ function Retours() {
   );
 }
 
-const VOLETS = [["boussole", "La Boussole"], ["pistes", "Les pistes"], ["docs", "Les documents"], ["retours", "Ce qu'on nous dit"]];
+const VOLETS = [["boussole", "La Boussole"], ["chrono", "La Chronologie"], ["pistes", "Les pistes"], ["docs", "Les documents"], ["retours", "Ce qu'on nous dit"]];
 export default function TourVision() {
   const [v, setV] = useState(() => { try { const x = localStorage.getItem("nx-tvi-volet"); return VOLETS.some(([k]) => k === x) ? x : "boussole"; } catch (_) { return "boussole"; } });
   const pick = (k) => { setV(k); try { localStorage.setItem("nx-tvi-volet", k); } catch (_) { /* rien */ } };
@@ -145,6 +146,7 @@ export default function TourVision() {
     <div className="tvi" data-testid="tour-vision">
       <nav className="tvi-vol nx-seg" role="tablist">{VOLETS.map(([k, n], i) => <button key={k} role="tab" aria-selected={v === k} className={v === k ? "on" : ""} onClick={() => pick(k)} data-testid={`tvi-${k}`}><i>{String(i + 1).padStart(2, "0")}</i>{n}</button>)}</nav>
       {v === "boussole" && <Boussole />}
+      {v === "chrono" && <Chronologie />}
       {v === "pistes" && <Pistes />}
       {v === "docs" && <Documents />}
       {v === "retours" && <Retours />}

@@ -30,6 +30,7 @@ DOCS = [
     ("recit", "black-gate", "Black Gate — décisions et quêtes"),
     ("recit", "incursions-suite", "Incursions — la suite"),
     ("recit", "effaceurs-refonte", "Les Effaceurs — désirs, peurs, failles"),
+    ("vision", "chronologie", "La Chronologie — l'évolution de la Station"),
     ("vision", "liens-piques", "Les liens qui bougent, et les piques"),
     ("recit", "equipe-presente", "L'Équipe présente — accueils et cinématiques"),
     ("outils", "manuscrit-formats", "Manuscrit — formats d'impression et scénario"),
@@ -154,6 +155,18 @@ def build_vision_docs(db, require_admin, storage_put=None, storage_get=None):
             raise HTTPException(404, "Introuvable")
         data, _ct = await storage_get(m["chemin"])
         return Response(content=data, media_type=m["ct"], headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+
+    # la Chronologie (À propos de la Station, et Tour › Vision) : les captures des grandes étapes, publiques
+    # (les affiches d'autres œuvres et les visages des membres y sont floutés avant d'entrer dans le dépôt)
+    @r.get("/vision/chrono/{nom}")
+    async def chrono_image(nom: str):
+        if not re.fullmatch(r"[a-z0-9-]{2,40}", nom):
+            raise HTTPException(404, "Introuvable")
+        p = DIR / "chronologie" / (nom + ".webp")
+        if not p.is_file():
+            raise HTTPException(404, "Introuvable")
+        data = p.read_bytes()
+        return Response(content=data, media_type="image/webp", headers={"Cache-Control": "public, max-age=604800", "X-Content-Type-Options": "nosniff"})
 
     # la police de la marque (Kusanagi), servie au site pour le Nexus Shop, le Marketplace et les artefacts (hors thème).
     # Licence : usage sur le site autorisé, redistribution interdite. Elle ne vit donc jamais dans GitHub, seulement ici.

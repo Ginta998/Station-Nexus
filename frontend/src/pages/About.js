@@ -7,6 +7,7 @@ import { getAboutPage, getSettings, updateSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
 import QuickControls from "@/components/QuickControls";
 import MobileMenu from "@/components/MobileMenu";
+import Chronologie from "@/components/tour/Chronologie";
 
 const PILLAR_ICONS = [IoBookOutline, IoFilmOutline, IoHeartOutline];
 
@@ -155,6 +156,9 @@ export default function About() {
             )}
           </div>
         </div>
+
+        {/* La Chronologie : toute l'évolution de la Station, étape par étape (publique) */}
+        {!edit && <Chronologie publique />}
 
         {/* CTA */}
         <div className="text-center mt-12">
