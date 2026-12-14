@@ -1086,7 +1086,7 @@ async def list_creations(category: Optional[str] = None, authorization: Optional
 async def garde_defi(request: Request):
     """Un défi anti-robot signé (voir garde.py)."""
     rate_limit(request, "garde", 120, 600)
-    return garde.defi()
+    return garde.defi(_client_ip(request))
 
 
 @api_router.get("/sorties")

@@ -12,7 +12,14 @@ from pydantic import BaseModel, Field
 BAITS = [
     "/internal/keys", "/internal/config", "/debug/env", "/debug/users",
     "/backup/latest", "/backup/download", "/v0/admin/export-all", "/v0/users/dump", "/legacy/creations/export",
+    # les portes que tous les outils de scan essaient en premier (aucune n'existe chez nous)
+    "/.env", "/.env.local", "/.git/config", "/.git/HEAD", "/wp-login.php", "/wp-admin", "/xmlrpc.php", "/phpmyadmin", "/admin.php",
+    "/config.json", "/config.php", "/server-status", "/actuator/env", "/actuator/health", "/swagger.json", "/swagger-ui.html",
+    "/openapi.json", "/graphql", "/v1/users", "/v2/users", "/users/export", "/db/dump", "/.aws/credentials", "/.DS_Store",
 ]
+BAITS_API = set("/api" + p for p in BAITS)
+BAIT_GLOBAL = 600   # au plus 600 traces de pièges en 10 minutes, toutes adresses confondues : une attaque distribuée ne remplit pas la base
+ENUM_404 = 25       # 25 adresses inexistantes de l'API en 5 minutes : quelqu'un énumère (ffuf, gobuster…)
 # des outils de fouille connus (un navigateur ordinaire ne s'annonce pas ainsi)
 TOOLS = ("curl", "wget", "python", "go-http", "httpx", "sqlmap", "nikto", "nmap", "gobuster", "dirbuster", "ffuf", "nuclei", "zgrab", "masscan", "scrapy", "postman", "insomnia")
 LEVELS = {1: "Curieux", 2: "Fouille", 3: "Attaque"}
@@ -44,6 +51,15 @@ class BlockIn(BaseModel):
 def build_sentinel(app, db, require_admin, rate_limit, client_ip, admin_of):
     blocked: dict = {}
     state = {"loaded": False}
+    trace = {"t": [], "n404": {}}
+
+    def _place_libre():
+        now = time.time()
+        trace["t"] = [x for x in trace["t"] if now - x < 600]
+        if len(trace["t"]) >= BAIT_GLOBAL:
+            return False
+        trace["t"].append(now)
+        return True
 
     async def _load():
         if state["loaded"]:
@@ -66,7 +82,18 @@ def build_sentinel(app, db, require_admin, rate_limit, client_ip, admin_of):
                     blocked.pop(ip, None)
                 elif not await admin_of(request.headers.get("authorization")):
                     return JSONResponse({"detail": "Accès suspendu."}, status_code=403)
-        return await call_next(request)
+        resp = await call_next(request)
+        # l'énumération : une adresse qui essaie des dizaines de routes qui n'existent pas, c'est un outil qui fouille
+        if resp.status_code == 404 and request.url.path.startswith("/api/") and not request.scope.get("endpoint"):  # une route qui n'existe pas (pas une œuvre introuvable)
+            ip = client_ip(request); now = time.time()
+            l = [t for t in trace["n404"].get(ip, []) if now - t < 300]; l.append(now); trace["n404"][ip] = l[-100:]
+            if len(trace["n404"]) > 20000:
+                for k in [k for k, v in trace["n404"].items() if not v or now - v[-1] > 300]:
+                    trace["n404"].pop(k, None)
+            if (len(l) == ENUM_404 or (len(l) > ENUM_404 and len(l) % 25 == 0)) and _place_libre() and not await admin_of(request.headers.get("authorization")):
+                await db.defense_hits.insert_one({"id": str(uuid.uuid4()), "ip": ip, "path": "énumération · " + request.url.path[:80], "method": request.method,
+                                                  "ua": (request.headers.get("user-agent") or "")[:240], "at": _now(), "n": len(l)})
+        return resp
 
     r = APIRouter()
 
@@ -74,6 +101,8 @@ def build_sentinel(app, db, require_admin, rate_limit, client_ip, admin_of):
         async def bait(request: Request, _p=p):
             if not await admin_of(request.headers.get("authorization")):
                 rate_limit(request, "bait", 120, 3600)  # au-delà, on ne note plus (la base ne se remplit pas)
+                if not _place_libre():
+                    raise HTTPException(404, "Not Found")
                 await db.defense_hits.insert_one({"id": str(uuid.uuid4()), "ip": client_ip(request), "path": _p, "method": request.method,
                                                   "ua": (request.headers.get("user-agent") or "")[:240], "at": _now()})
             raise HTTPException(404, "Not Found")

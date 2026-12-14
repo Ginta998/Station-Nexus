@@ -29,9 +29,27 @@ def _sig(salt: str, at: int, diff: int) -> str:
     return hmac.new(_KEY, f"garde|{salt}|{at}|{diff}".encode(), hashlib.sha256).hexdigest()
 
 
-def defi() -> dict:
-    salt = secrets.token_hex(12); at = int(time.time())
-    return {"salt": salt, "at": at, "diff": DIFF, "sig": _sig(salt, at, DIFF)}
+# Punk se méfie : une adresse qui réclame défi sur défi (un robot qui fait la queue) reçoit des énigmes de plus en plus dures.
+# 10 défis en 10 minutes : la difficulté normale ; au-delà, un bit de plus tous les 10 défis, jusqu'à 22 bits
+# (une demi-seconde pour toi, plusieurs secondes de calcul par essai pour un robot qui en veut des milliers).
+_asks: dict = {}
+DIFF_MAX = 22
+
+
+def difficulte(ip: str) -> int:
+    now = time.time()
+    l = [t for t in _asks.get(ip, []) if now - t < 600]
+    l.append(now)
+    _asks[ip] = l[-200:]
+    if len(_asks) > 20000:
+        for k in [k for k, v in _asks.items() if not v or now - v[-1] > 600]:
+            _asks.pop(k, None)
+    return min(DIFF_MAX, DIFF + max(0, (len(l) - 10) // 10))
+
+
+def defi(ip: str = "") -> dict:
+    salt = secrets.token_hex(12); at = int(time.time()); d = difficulte(ip) if ip else DIFF
+    return {"salt": salt, "at": at, "diff": d, "sig": _sig(salt, at, d)}
 
 
 def _zeros(h: bytes) -> int:
@@ -54,20 +72,20 @@ def verifier(request: Request) -> None:
         g = json.loads(base64.b64decode(raw).decode())
         salt, at, diff, sig, nonce = str(g["salt"]), int(g["at"]), int(g["diff"]), str(g["sig"]), str(g["nonce"])
     except Exception:
-        raise HTTPException(403, "Vérification anti-robot manquante : recharge la page et réessaie")
+        raise HTTPException(403, "Punk n'a pas eu le temps de vérifier : recharge la page et réessaie")
     if g.get("hp"):  # le champ piège des formulaires : invisible pour un humain, rempli par un robot
         raise HTTPException(403, "Vérification anti-robot échouée")
     now = time.time()
     if not hmac.compare_digest(sig, _sig(salt, at, diff)) or diff < DIFF or len(nonce) > 32:
         raise HTTPException(403, "Vérification anti-robot invalide")
     if now - at < MIN_AGE:
-        raise HTTPException(403, "Trop rapide : réessaie dans un instant")
+        raise HTTPException(403, "Punk dit : trop rapide pour un humain. Réessaie dans un instant")
     if now - at > MAX_AGE:
-        raise HTTPException(403, "Vérification expirée : réessaie")
+        raise HTTPException(403, "Punk dit : ta vérification a expiré, réessaie")
     if _zeros(hashlib.sha256(f"{salt}{nonce}".encode()).digest()) < diff:
         raise HTTPException(403, "Vérification anti-robot invalide")
     for k in [k for k, t in _used.items() if now - t > MAX_AGE]:
         _used.pop(k, None)
     if salt in _used:
-        raise HTTPException(403, "Vérification déjà utilisée : réessaie")
+        raise HTTPException(403, "Punk dit : cette vérification a déjà servi, réessaie")
     _used[salt] = now

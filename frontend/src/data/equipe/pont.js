@@ -8,7 +8,10 @@ const Q = {
     q: [["Tout est sûr ?", "Oui. Personne n'est entré cette nuit. Si un appareil inconnu se connecte, tu le sauras avant moi. Enfin, presque."],
       ["Où sont mes sauvegardes ?", "À l'abri, chaque nuit, avec une copie hors de la Station. Si tu perds quelque chose, tu m'appelles avant de paniquer."],
       ["Comment protéger mon Atelier ?", "Mets un code au portail : Réglages de l'Atelier, Sécurité. Quatre chiffres suffisent, je fais le reste."],
-      ["Tu fais quoi, là ?", "Je regarde. C'est tout le travail : regarder longtemps, pour voir ce qui change."]],
+      ["Tu fais quoi, là ?", "Je regarde. C'est tout le travail : regarder longtemps, pour voir ce qui change."],
+      ["Et si quelqu'un fouille la Station ?", "Il trouve des portes. Elles ne mènent nulle part, mais moi je sais qui a frappé. Et celui qui essaie trente adresses au hasard, je l'appelle par son nom : un fouilleur."],
+      ["Et s'ils sont des milliers ?", "Alors je ne note pas tout, je note assez. Mon carnet a une limite, exprès : une foule ne le remplira jamais. Le reste, Punk s'en charge."],
+      ["Et Punk, il fait quoi ?", "Il pose une petite énigme à chaque visiteur. Toi, tu ne la vois pas. Un robot qui revient cent fois, lui, reçoit des énigmes de plus en plus dures. Punk n'aime pas qu'on fasse la queue."]],
   }),
   rei: (n) => ({
     salut: `*essuie ses mains sur sa combinaison* Je suis là, ${n}. Dis-moi.`,
