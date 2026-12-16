@@ -884,7 +884,7 @@
 .ds-folder::before{content:"";position:absolute;left:-10px;top:24px;bottom:24px;width:10px;background:repeating-linear-gradient(180deg,#bdb9b0 0 26px,#a9a59c 26px 30px)}
 @keyframes dsIn{from{opacity:0;transform:translateY(30px) rotate(-1.5deg)}}
 .ds-photo{position:relative;margin:0;align-self:start;padding:12px 12px 46px;background:#f6f4ef;box-shadow:0 14px 30px rgba(0,0,0,.35);transform:rotate(-2deg);animation:dsPhoto .6s .15s cubic-bezier(.3,1.4,.5,1) both}
-.ds-photo span{display:block;aspect-ratio:3/4;background:center 25%/cover no-repeat #222;filter:contrast(1.05)}
+.ds-photo span:not(.hx-imged){display:block;aspect-ratio:3/4;background:center 25%/cover no-repeat #222;filter:contrast(1.05)}
 @keyframes dsPhoto{from{opacity:0;transform:rotate(-8deg) translateY(-30px)}}
 .ds-tape{position:absolute;top:-12px;left:50%;width:110px;height:28px;margin-left:-55px;background:rgba(235,230,215,.75);transform:rotate(3deg);box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .ds-tag{position:absolute;right:-14px;bottom:18px;display:grid;place-items:center;width:64px;height:64px;background:#1d1d1f;color:#f6f4ef;font:700 26px/1 "Shippori Mincho",serif;transform:rotate(8deg);box-shadow:0 8px 18px rgba(0,0,0,.4);border:3px solid #f6f4ef}
@@ -921,7 +921,7 @@
   .ds-folder{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 10px;background:transparent;box-shadow:none}
   .ds-folder::before{display:none}
   .ds-photo{width:min(calc(56 * var(--vw,1vw)),230px);justify-self:center;padding:8px 8px 30px;margin-bottom:-26px;z-index:2}
-  .ds-photo span{aspect-ratio:4/3}
+  .ds-photo span:not(.hx-imged){aspect-ratio:4/3}
   .ds-tag{width:48px;height:48px;font-size:20px;right:-10px}
   .ds-sheet{padding:34px 14px 14px}
   .ds-it{min-height:50px}
@@ -2724,3 +2724,65 @@ body .eqh{transition:opacity .5s ease}
   .h-vm.v-console.mn-droite .hx-ecran{inset:13% 50% 17% 6%}.h-vm.v-console.mn-droite .vm-it.on{transform:translateX(-10px)}
 }
 @media (max-width:860px){.hx-ecran{display:none}}
+
+/* ===== 1.40 — Les mondes classiques : la fenêtre de la rubrique survolée, et le menu à gauche ou à droite =====
+   Sur ordinateur, la fenêtre montre l'image de la rubrique survolée (l'artiste la change avec « Changer l'image ») ;
+   sur téléphone et tablette elle s'efface : le menu prend toute la place. */
+.cl-ecran{display:none}
+@media (min-width:861px){
+  .cl-mn .cl-ecran{display:block;position:relative;z-index:2;overflow:hidden;cursor:pointer;background:#0d0d0d}
+  .cl-ecran-img{position:absolute;inset:0;background:center 25%/cover no-repeat;animation:clEc .5s cubic-bezier(.2,.9,.2,1) both}
+  .cl-ecran-fr{position:absolute;inset:0;pointer-events:none}
+  @keyframes clEc{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+  /* Manifeste, Lacéré, Fresque : la colonne vide de droite reçoit la fenêtre */
+  .nw .h-mx.cl-mn.lv-home,.nw .h-fq.cl-mn.lv-home{grid-template-areas:"head ecran" "list ecran" "desc ecran"}
+  .nw .h-lc.cl-mn.lv-home{grid-template-areas:"head ecran" "block ecran" "desc ecran"}
+  .nw .h-mx.cl-mn.lv-home.mn-droite,.nw .h-fq.cl-mn.lv-home.mn-droite{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ecran head" "ecran list" "ecran desc"}
+  .nw .h-lc.cl-mn.lv-home.mn-droite{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ecran head" "ecran block" "ecran desc"}
+  .nw .h-mx.cl-mn.lv-home .cl-ecran,.nw .h-lc.cl-mn.lv-home .cl-ecran,.nw .h-fq.cl-mn.lv-home .cl-ecran{grid-area:ecran;align-self:start;justify-self:center;width:min(88%,620px,calc(70 * var(--vh,1vh)));margin-top:calc(16 * var(--vh,1vh));aspect-ratio:4/3}
+  .h-mx .mx-desc{justify-self:start}
+  /* Manifeste : un panneau coupé en biais, liseré blanc et ombre rouge */
+  .ec-mx{transform:rotate(-4deg);clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);box-shadow:none}
+  .ec-mx .cl-ecran-fr{border:0;background:linear-gradient(90deg,#fff 0 6px,transparent 6px) left/100% 100% no-repeat,linear-gradient(0deg,#e2453a 0 10px,transparent 10px)}
+  .ec-mx .cl-ecran-img{filter:saturate(1.1) contrast(1.05)}
+  /* Lacéré : une épreuve en noir et blanc, bords déchirés */
+  .ec-lc{transform:rotate(2.5deg);background:#e9e4da;padding:0;clip-path:polygon(0 3%,6% 0,14% 2%,25% 0,38% 3%,52% 0,66% 2%,80% 0,92% 3%,100% 1%,99% 18%,100% 36%,98% 55%,100% 74%,99% 92%,100% 100%,86% 97%,72% 100%,58% 97%,44% 100%,30% 98%,16% 100%,4% 97%,0 100%,1% 80%,0 60%,2% 40%,0 20%)}
+  .ec-lc .cl-ecran-img{inset:12px;filter:grayscale(1) contrast(1.2) brightness(.85)}
+  /* Fresque : un tableau blanc incliné, l'image au centre */
+  .ec-fq{transform:rotate(3deg);background:#f4f1ea;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+  .ec-fq .cl-ecran-img{inset:14px 14px 40px}
+  .ec-fq .cl-ecran-fr{border-bottom:4px solid var(--hl);inset:auto 14px 18px;height:0}
+  .mn-droite.ec-fq,.mn-droite .ec-fq{transform:rotate(-3deg)}
+  /* le voile de l'image passe de l'autre côté quand le menu est à droite */
+  .nw.mnd-droite.ws-manifeste .mx-veil,.nw.mnd-droite.ws-lacere .mx-veil,.nw.mnd-droite.ws-fresque .mx-veil{transform:scaleX(-1)}
+  .nw.mnd-droite.ws-fresque .x-fresque .mx-hero{left:0;right:38%;-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 30%);mask-image:linear-gradient(270deg,transparent 0,#000 30%)}
+
+  /* Escadre : le hublot devient la fenêtre (l'image de la rubrique survolée) */
+  .h-vm.v-escadre.cl-mn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head ecran" "list ecran" "side ecran";align-content:center;column-gap:4%}
+  .h-vm.v-escadre.cl-mn .vm-head{grid-area:head}.h-vm.v-escadre.cl-mn .vm-list{grid-area:list}.h-vm.v-escadre.cl-mn .vm-side{grid-area:side}
+  .h-vm.v-escadre.cl-mn.mn-droite{grid-template-areas:"ecran head" "ecran list" "ecran side"}
+  .h-vm.v-escadre.cl-mn.mn-droite .vm-head,.h-vm.v-escadre.cl-mn.mn-droite .vm-list,.h-vm.v-escadre.cl-mn.mn-droite .vm-side{justify-self:end}
+  .nw.ws-escadre.at-home .w-escadre .vm-art{opacity:0}
+  .ec-escadre{grid-area:ecran;align-self:center;justify-self:center;width:min(100%,calc(74 * var(--vh,1vh)),640px);aspect-ratio:1;border-radius:50%;background:transparent;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 71%);mask-image:radial-gradient(circle,#000 62%,transparent 71%)}
+  .ec-escadre .cl-ecran-img{filter:saturate(1.15)}
+  .ec-escadre .hx-imged{left:50%;top:auto;bottom:18%;transform:translateX(-50%)}
+  /* Cozy : le carnet d'un côté, une photo épinglée de l'autre (sur grand écran) */
+  .ec-cozy{display:none!important}
+}
+@media (min-width:1100px){
+  .nw-homefill>.v-cozy.cl-mn{margin-left:6vw;margin-right:auto}
+  .nw-homefill>.v-cozy.cl-mn.mn-droite{margin-left:auto;margin-right:6vw}
+  .v-cozy.cl-mn .ec-cozy{display:block!important;position:absolute;top:50%;left:calc(100% + 5vw);width:min(560px,calc(86vw - 620px),calc(58 * var(--vh,1vh)));aspect-ratio:4/5;padding:14px 14px 56px;background:#fff8ea;border-radius:10px;box-shadow:0 22px 50px rgba(40,20,0,.45);transform:translateY(-50%) rotate(2.5deg)}
+  .v-cozy.cl-mn.mn-droite .ec-cozy{left:auto;right:calc(100% + 5vw);transform:translateY(-50%) rotate(-2.5deg)}
+  .ec-cozy .cl-ecran-img{inset:14px 14px 56px;border-radius:6px}
+  .ec-cozy .cl-ecran-fr{inset:-10px auto auto 50%;width:90px;height:26px;margin-left:-45px;background:rgba(255,214,130,.85);transform:rotate(-3deg)}
+}
+/* Dossier : la photo agrafée montre la rubrique survolée ; le menu passe à gauche si on veut */
+@media (min-width:861px){
+  .h-ds.mn-droite .ds-folder{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+  .h-ds.mn-droite .ds-photo{order:2;transform:rotate(2deg)}
+  .h-ds .ds-photo{cursor:pointer}
+}
+.ds-photo .hx-imged{left:22px;top:22px}
+.nw-win-img{position:relative}
+@media (max-width:860px){.ds-photo .hx-imged{display:none}}

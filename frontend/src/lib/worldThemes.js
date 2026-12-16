@@ -42,9 +42,19 @@ export function useWorldDraft() {
   return d;
 }
 
+// Un monde d'origine modifié (« Modifier l'original ») : gardé sous « w-o-<monde> », il habille toutes les œuvres
+// qui utilisent ce monde tel quel. « Revenir à l'original » l'efface.
+export const overrideKey = (base) => "w-o-" + base;
+export const isOverrideKey = (k) => typeof k === "string" && k.startsWith("w-o-");
+export const worldOverrideOf = (base) => (base ? themeDef(overrideKey(base)) : null);
+export function useWorldOverride(base) {
+  const s = useThemeState();
+  return base ? s.docs.find((d) => d.key === overrideKey(base)) || null : null;
+}
+
 export function useWorldThemes() {
   const s = useThemeState();
-  return s.docs.filter((d) => isWorldKey(d.key));
+  return s.docs.filter((d) => isWorldKey(d.key) && !isOverrideKey(d.key));
 }
 export const worldThemeOf = (key) => (isWorldKey(key) ? themeDef(key) : null);
 export const saveWorldTheme = (t) => saveTheme({ ...t, kind: "world", public: true, enabled: true });

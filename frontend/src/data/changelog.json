@@ -1,6 +1,25 @@
 {
-  "version": "1.39.0",
+  "version": "1.40.0",
   "patches": [
+    {
+      "v": "1.40.0",
+      "date": "16 décembre 2026",
+      "title": "Les mondes classiques : la fenêtre partout, le menu du côté qu'on veut",
+      "groups": {
+        "Nouveau": [
+          "Le crayon d'un monde d'origine propose trois choix : le garder pour cette œuvre, « Modifier l'original » (il change pour toutes les œuvres qui l'utilisent, rien n'est copié) ou « Faire une copie ». « Revenir à l'original » efface les modifications.",
+          "Tous les mondes classiques ont maintenant leur fenêtre sur ordinateur, comme la Salle de cinéma : Manifeste, Lacéré, Fresque, Escadre (le hublot), Cozy (une photo épinglée), Dossier (la photo agrafée). Elle montre l'image de la rubrique survolée, un clic y entre, et « Changer l'image » la remplace.",
+          "Le côté du menu (gauche ou droite) se choisit pour chaque monde classique ; le voile de l'image passe de l'autre côté avec lui.",
+          "Les filtres des mondes commencent par « Tout », puis Classique, Centré, Grille, Cadran ; chaque monde a sa famille (Borne d'arcade dans Centré, Base et Sillon dans Grille)."
+        ],
+        "Corrigé": [
+          "Dans la vitrine, chaque appui ne lance plus un son de lancement en retard et trop fort : les aperçus sont silencieux, et choisir un monde fait un clic normal.",
+          "Dans un monde, les clics suivent les sons de la page Son (un clic reste un clic) ; l'ouverture d'un monde joue le moment « Ouvrir un monde ».",
+          "Les aperçus de la vitrine étaient noirs depuis la 1.39 (la règle qui cache le monde sous la fiche les cachait aussi).",
+          "La fenêtre d'Escadre n'est plus coupée en bas de l'écran."
+        ]
+      }
+    },
     {
       "v": "1.39.0",
       "date": "16 décembre 2026",

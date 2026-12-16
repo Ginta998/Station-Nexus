@@ -37,7 +37,7 @@ import ChapterQuickEdit, { deleteUnit } from "@/components/nexus/ChapterQuickEdi
 const ManuscritEmbarque = lazy(() => import("@/components/atelier/ManuscritEmbarque"));
 import TapePlayer from "@/components/journal/TapePlayer";
 import { ouvrir as ouvrirAlbum, majItem as majAlbum } from "@/lib/albumStore";
-import { useWorldDraft, worldThemeOf } from "@/lib/worldThemes";
+import { useWorldDraft, worldThemeOf, worldOverrideOf } from "@/lib/worldThemes";
 import { useThemeState } from "@/lib/themeStore";
 import WorldComments from "@/components/nexus/WorldComments";
 import { worldStyleOf, usePosterAccent } from "@/components/nexus/world";
@@ -201,7 +201,7 @@ export default function Detail() {
   const catLabel = cats.find((c) => c.key === item.category)?.label || item.category;
   const savedProgress = item.launch_type === "chapters" ? (() => { try { return JSON.parse(localStorage.getItem("sx_progress_" + item.id) || "null"); } catch (_) { return null; } })() : null;
   const view = pvw && pvw.id === item.id ? { ...item, ...pvw } : item; // l'œuvre telle que l'atelier la modifie
-  const wtSaved = worldThemeOf(view.world_style);
+  const wtSaved = worldThemeOf(view.world_style) || worldOverrideOf(worldStyleOf(view, catLabel)); // un monde d'origine modifié vaut pour toutes ses œuvres
   const wtNow = wdraft && wdraft.forId === item.id ? wdraft : wtSaved; // le brouillon de l'atelier des thèmes passe devant
   const wsNow = wtNow?.base || worldStyleOf(view, catLabel);
   const accNow = view.accent || accent;
