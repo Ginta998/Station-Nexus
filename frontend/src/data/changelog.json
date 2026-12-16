@@ -1,6 +1,20 @@
 {
-  "version": "1.41.0",
+  "version": "1.42.0",
   "patches": [
+    {
+      "v": "1.42.0",
+      "date": "16 décembre 2026",
+      "title": "La bannière de l'accueil",
+      "groups": {
+        "Nouveau": [
+          "La bannière tout en haut de l'accueil affiche le nom de ta Station (ou un titre de ton choix) et un sous-titre, à la place du nom et de la phrase du thème. Tu peux y mettre une image en grand, avec le texte posé dessus, ou rester sans image. Le crayon la modifie sur place."
+        ],
+        "Amélioré": [
+          "Les décors de saison ont leur propre section dans Paramètres › Apparence (« Saisons »).",
+          "Le sous-titre de la bannière passe à la ligne entre les mots, jamais au milieu d'un mot."
+        ]
+      }
+    },
     {
       "v": "1.41.0",
       "date": "16 décembre 2026",

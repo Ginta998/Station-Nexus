@@ -3911,3 +3911,37 @@ nav.nx-seg > button:focus-visible,div.nx-seg > button:focus-visible{outline:2px 
 .sx-menu-card.petit .mc-ic{width:28px;height:28px;flex-basis:28px}
 @media (max-width:640px){.sx-header [data-testid=settings-top-btn],.sx-header [data-testid=fullscreen-toggle]{display:none!important}.sx-header{gap:8px}}
 .saison.saison-mkt{z-index:3001}
+
+/* ===== 1.42 — la bannière de l'accueil : nom de la Station, sous-titre, image ou non ===== */
+.sx-exp .cinehead.bn{position:relative}
+.sx-exp .cinehead.bn .bn-crayon{position:absolute;right:12px;top:12px;z-index:3;display:grid;place-items:center;width:34px;height:34px;border:0;background:color-mix(in srgb,var(--ink,var(--text-primary)) 10%,transparent);color:var(--ink,var(--text-primary));cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.sx-exp .cinehead.bn .bn-crayon:hover{background:color-mix(in srgb,var(--ink,var(--text-primary)) 18%,transparent)}
+/* avec une image : un bandeau large, l'image derrière, le texte en crème sur un voile */
+.sx-exp .cinehead.bn-img{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:clamp(200px,calc(30 * var(--vw,1vw)),380px);margin:12px 14px 4px;padding:28px 20px 26px;overflow:hidden;isolation:isolate;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+.sx-exp .cinehead.bn-img .bn-bg{position:absolute;inset:0;z-index:-1;background:center 35%/cover no-repeat;animation:bnIn 1.1s cubic-bezier(.2,.8,.2,1) both}
+.sx-exp .cinehead.bn-img::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,10,10,.05) 0%,rgba(10,10,10,.35) 45%,rgba(10,10,10,.82) 100%)}
+.sx-exp .cinehead.bn-img .ck{color:#f1ebe0;opacity:.85}
+.sx-exp .cinehead.bn-img .ct-title{color:#f1ebe0;text-shadow:0 2px 24px rgba(0,0,0,.55)!important}
+.sx-exp .cinehead.bn-img .ctag{color:#f1ebe0!important;border-top-color:rgba(241,235,224,.35);text-shadow:0 1px 10px rgba(0,0,0,.6)!important}
+.sx-exp .cinehead.bn-img .bn-crayon{background:rgba(10,10,10,.55);color:#f1ebe0}
+@keyframes bnIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+@media (min-width:768px){.sx-exp .cinehead.bn-img{margin:16px 24px 6px;padding:40px 32px 34px}}
+.sx-exp .cinehead.bn .ct-title{overflow-wrap:anywhere;text-wrap:balance}
+/* le formulaire, sur place */
+.bn-edit{position:relative;z-index:2;display:grid;gap:10px;width:min(560px,100%);margin:16px auto 4px;padding:14px;text-align:left;background:color-mix(in srgb,var(--bg-primary,#0a0a0a) 88%,transparent);color:var(--text-primary,#f1ebe0)}
+.bn-edit label{display:grid;gap:5px}
+.bn-edit label span{font:500 9.5px/1 "JetBrains Mono",monospace;letter-spacing:.22em;opacity:.7}
+.bn-edit input{width:100%;min-height:40px;padding:0 12px;border:0;background:color-mix(in srgb,var(--text-primary,#f1ebe0) 9%,transparent);color:inherit;font:500 15px/1.3 var(--font-body,inherit)}
+.bn-acts{display:flex;flex-wrap:wrap;gap:8px}
+.bn-acts button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:0;background:color-mix(in srgb,var(--text-primary,#f1ebe0) 10%,transparent);color:inherit;font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.bn-acts button.go{background:#e2453a;color:#fff}
+.bn-acts button:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){.sx-exp .cinehead.bn-img .bn-bg{animation:none}}
+/* le sous-titre se coupe entre les mots, jamais au milieu d'un mot */
+.sx-exp .cinehead .ctag .ctag-mot{display:inline-block;white-space:nowrap}
+/* avec une image, la bannière a toujours la même allure, quel que soit le style d'en-tête du thème */
+.sx-exp .nb .cinehead.bn-img,.sx-exp .cinehead.bn-img{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;text-align:center!important;gap:0!important}
+.sx-exp .nb .cinehead.bn-img .ck{display:block!important;margin-bottom:10px}
+.sx-exp .nb .cinehead.bn-img .ct-title,.sx-exp .cinehead.bn-img .ct-title{font-size:calc(clamp(34px,calc(7 * var(--vw,1vw)),84px) * var(--nx-titre,1))!important;line-height:.92}
+.sx-exp .nb .cinehead.bn-img .ctag,.sx-exp .cinehead.bn-img .ctag{margin-top:14px!important;padding-top:10px!important;border-top:1px solid rgba(241,235,224,.35)!important;max-width:min(640px,100%)}
+.sx-exp .cinehead .ctag .ctag-mot:not(:last-child){margin-right:.55em}

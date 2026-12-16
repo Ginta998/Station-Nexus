@@ -18,8 +18,6 @@ export default function EquipeReglages() {
   const setPref = (v) => { try { localStorage.setItem("sx_cb_hidden", v ? "1" : "0"); } catch (_) { /* rien */ } setHidden(v); window.dispatchEvent(new Event("sx-cb-pref")); };
   const [voix, setVoixV] = useState(() => { try { const v = localStorage.getItem("sx_voix"); return v == null ? 1 : +v; } catch (_) { return 1; } });
   const setVoix = (v) => { try { localStorage.setItem("sx_voix", String(v)); } catch (_) { /* rien */ } setVoixV(v); playVoix("rei", "heureuse"); };
-  const [saisons, setSaisonsV] = useState(() => { try { return localStorage.getItem("sx_saisons") || "on"; } catch (_) { return "on"; } });
-  const setSaisons = (v) => { try { localStorage.setItem("sx_saisons", v); } catch (_) { /* rien */ } setSaisonsV(v); window.dispatchEvent(new Event("nx-saison")); };
   const [auto, setAutoV] = useState(() => { try { return localStorage.getItem("sx_eq_auto") || "on"; } catch (_) { return "on"; } });
   const setAuto = (v) => { try { localStorage.setItem("sx_eq_auto", v); } catch (_) { /* rien */ } setAutoV(v); };
   const [inc, setIncV] = useState(() => { try { return localStorage.getItem("sx_incursions") || "on"; } catch (_) { return "on"; } });
@@ -44,8 +42,6 @@ export default function EquipeReglages() {
         <select value={inc} onChange={(e) => setInc(e.target.value)} data-testid="eqr-incursions"><option value="on">Ils viennent</option><option value="sans_visage">Ils viennent, sans leurs visages</option><option value="off">Jamais</option></select></label>
       <label className="eqr-row"><span>Elles parlent d'elles-mêmes <small>Le bonjour à l'arrivée, les annonces (une sortie, un module installé), Mina au Marketplace, Élise au Nexus Shop. Coupé, leur bulle ne s'ouvre que si tu touches leur portrait.</small></span>
         <select value={auto} onChange={(e) => setAuto(e.target.value)} data-testid="eqr-auto"><option value="on">Oui</option><option value="off">Seulement quand je les appelle</option></select></label>
-      <label className="eqr-row"><span>Les fêtes et les saisons <small>Noël, le nouvel an, Halloween, les anniversaires de l'Équipe : des scènes une fois par an, et un décor léger (neige, lucioles, pétales) quelques jours.</small></span>
-        <select value={saisons} onChange={(e) => setSaisons(e.target.value)} data-testid="eqr-saisons"><option value="on">Oui</option><option value="off">Pas de décor de saison</option></select></label>
       {isAdmin && <label className="eqr-row"><span>L'Équipe pour mes visiteurs <small>Désactivée, elle n'apparaît plus pour personne sur ta Station.</small></span>
         <input type="checkbox" checked={on} onChange={(e) => setGlobal(e.target.checked)} data-testid="eqr-global" /></label>}
     </div>

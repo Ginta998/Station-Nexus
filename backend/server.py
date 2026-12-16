@@ -644,6 +644,10 @@ class SiteSettings(BaseModel):
     # la Chronologie modifiable depuis le crayon de la page À propos : textes réécrits, étapes masquées, étapes ajoutées
     chrono_edits: Dict[str, Any] = Field(default_factory=dict)
     chrono_ajouts: List[Dict[str, Any]] = Field(default_factory=list)
+    # la bannière tout en haut de l'accueil : le nom de la Station (ou un titre), un sous-titre, une image ou non
+    banniere_titre: str = ""
+    banniere_sous: str = ""
+    banniere_image: str = ""
     home_vision_title: str = "Un univers créatif, une seule station"
     home_vision_image: str = ""
     home_vision_text: str = (
@@ -2399,6 +2403,11 @@ async def update_settings(payload: SiteSettings, _admin=Depends(require_admin)):
     data["launch_sounds"] = _clean_branchements(data.get("launch_sounds"))
     data["demarrage"] = _clean_branchements(data.get("demarrage"))
     data["chrono_edits"], data["chrono_ajouts"] = _clean_chrono(data.get("chrono_edits"), data.get("chrono_ajouts"))
+    # la bannière : du texte court, et une image seulement si elle a été envoyée sur la Station
+    data["banniere_titre"] = str(data.get("banniere_titre") or "").strip()[:60]
+    data["banniere_sous"] = str(data.get("banniere_sous") or "").strip()[:140]
+    bi = str(data.get("banniere_image") or "").strip()
+    data["banniere_image"] = bi if re.fullmatch(r"/api/journal-files/[A-Za-z0-9_-]{8,64}", bi) else ""
     data["key"] = "site"
     await db.settings.update_one({"key": "site"}, {"$set": data}, upsert=True)
     return SiteSettings(**{k: v for k, v in data.items() if k != "key"})
