@@ -1,6 +1,22 @@
 {
-  "version": "1.37.0",
+  "version": "1.38.0",
   "patches": [
+    {
+      "v": "1.38.0",
+      "date": "16 décembre 2026",
+      "title": "Lot 1 : mises à jour, mondes masqués, intérieur des livres",
+      "groups": {
+        "Amélioré": [
+          "Une mise à jour faite sur Emergent passe toujours devant : une version GitHub construite avant elle est ignorée, et Paramètres › Mises à jour le dit clairement.",
+          "Quand un enregistrement échoue, la Station dit la vraie raison (session expirée, donnée refusée, trop lourd, serveur…) au lieu de « reconnecte-toi en admin »."
+        ],
+        "Corrigé": [
+          "Les anciens mondes masqués d'office peuvent être remis dans la liste (appui long › Remettre).",
+          "L'intérieur choisi dans le Manuscrit (papier, encre, cœur et liseré du Codex) est recopié sur l'œuvre de la Station : la lecture publique ne reprend plus la mise en page d'Alexandrie.",
+          "Alexandrie : une vieille copie gardée dans le navigateur ne remplace plus un livre plus récent de la Station."
+        ]
+      }
+    },
     {
       "v": "1.37.0",
       "date": "16 décembre 2026",

@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoArrowUp, IoArrowDown, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline , IoDocumentTextOutline } from "react-icons/io5";
 import { toast } from "sonner";
+import { raison } from "@/lib/raison";
 import { useThemeList, useThemeState, baseOf as baseOfTheme, themeDef } from "@/lib/themeStore";
 import { decorOf } from "@/lib/decors";
 import { UI_SCALES } from "@/lib/uiScale";
@@ -1227,7 +1228,7 @@ function LaunchSoundPick({ vol }) {
     const next = { ...cur, [f]: k }; setCur(next); setStationLaunchSounds(next);
     if (k !== "none") playLaunch(Math.max(vol, 0.4), k);
     try { await updateSettings({ ...(settings || {}), launch_sounds: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success("Son enregistré pour toute la station"); }
-    catch (_) { toast.error("Son non enregistré (reconnecte-toi en admin)"); }
+    catch (e) { toast.error("Son non enregistré : " + raison(e)); }
   };
   return (
     <div className="mt-2" data-testid="launch-sound-pick">
@@ -1271,7 +1272,7 @@ function BranchementsPick({ vol }) {
     if (!id || id === m?.def) delete next[k]; else next[k] = id;
     setCur(next); setBranchements(next); ecoute(id || m?.def);
     try { await updateSettings({ ...(settings || {}), branchements: next }); qc.invalidateQueries({ queryKey: ["settings"] }); toast.success("Son enregistré pour toute la station"); }
-    catch (_) { toast.error("Son non enregistré (reconnecte-toi en admin)"); }
+    catch (e) { toast.error("Son non enregistré : " + raison(e)); }
   };
   const f = FAMILLES.find((x) => x.k === fam) || FAMILLES[0];
   return (

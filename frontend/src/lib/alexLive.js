@@ -33,10 +33,13 @@ const compute = () => {
   if (cache.live === LIVE) return cache;
   if (!LIVE) { cache = { live: LIVE, books: BUNDLED, versions: VERSIONS_BUNDLED }; return cache; }
   const byId = new Map(LIVE.books.map((b) => [b.id, asCodex(b)]));
-  const books = BUNDLED.map((b) => byId.get(b.id) || b);
+  // une copie gardée dans le navigateur ne remplace un livre de la Station que si elle est plus récente que lui
+  // (avant : une vieille copie pouvait remplacer un livre rallongé depuis)
+  const plusRecent = (id) => { const a = Date.parse(LIVE.versions?.[id]?.date || ""), b = Date.parse(VERSIONS_BUNDLED[id]?.date || ""); return !b || (a && a > b); };
+  const books = BUNDLED.map((b) => (byId.has(b.id) && plusRecent(b.id) ? byId.get(b.id) : b));
   const known = new Set(BUNDLED.map((b) => b.id));
   LIVE.books.forEach((b) => { if (!known.has(b.id)) books.push(asCodex(b)); });
-  cache = { live: LIVE, books, versions: { ...VERSIONS_BUNDLED, ...(LIVE.versions || {}) } };
+  cache = { live: LIVE, books, versions: { ...VERSIONS_BUNDLED, ...Object.fromEntries(Object.entries(LIVE.versions || {}).filter(([id]) => plusRecent(id))) } };
   return cache;
 };
 const sub = (f) => { subs.add(f); return () => subs.delete(f); };

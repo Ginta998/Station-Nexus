@@ -46,7 +46,7 @@ export function bookOfCreation(item, { unitKey, catLabel, format, locked, look }
   return {
     map,
     book: { id: `sn:${item.id}:${unitKey || "texte"}`, title: item.title, sub: item.tagline || "", room: "station", roomLabel: catLabel || "Station", type: "recit", about: item.synopsis || "",
-      cote: `SN-${String((item.order ?? 0) + 1).padStart(3, "0")}`, format, ...(format === "codex" && item.jaquette?.codex ? { spine: { codex: item.jaquette.codex } } : {}), house: "STATION NEXUS", chapters, words: words(chapters), links: item.buy_url ? [{ label: "Commander le livre", url: item.buy_url, note: "chez l'éditeur ou le vendeur" }] : [], ...(look ? { look: { theme: look } } : {}) },
+      cote: `SN-${String((item.order ?? 0) + 1).padStart(3, "0")}`, format, ...(format === "codex" && item.jaquette?.codex ? { spine: { ...item.jaquette } } : {}), house: "STATION NEXUS", chapters, words: words(chapters), links: item.buy_url ? [{ label: "Commander le livre", url: item.buy_url, note: "chez l'éditeur ou le vendeur" }] : [], ...(item.reader_interieur?.look ? { look: item.reader_interieur.look } : look ? { look: { theme: look } } : {}), ...(item.reader_interieur?.cxInt ? { cxInt: item.reader_interieur.cxInt } : {}) },
   };
 }
 // Entrée du journal de bord → livre d'Alexandrie

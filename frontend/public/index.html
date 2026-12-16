@@ -35,7 +35,8 @@
            ?socle : forcer la version Emergent · ?normal : revenir au fonctionnement normal.
            Une version qui ne démarre pas est écartée et la station revient au socle. */
         (function () {
-          var S = <%= JSON.stringify({ js: htmlWebpackPlugin.files.js, css: htmlWebpackPlugin.files.css }) %>;
+          var S = <%= JSON.stringify({ js: htmlWebpackPlugin.files.js, css: htmlWebpackPlugin.files.css, at: new Date().toISOString() }) %>;
+          window.__NX_SOCLE_AT = S.at || "";
           var B = "%REACT_APP_BACKEND_URL%"; if (B.charAt(0) === "%") B = "";
           window.__NX_BACKEND = B;
           var ls = null, ss = null; try { ls = window.localStorage; ss = window.sessionStorage; } catch (e) {}
@@ -68,7 +69,9 @@
             if (e) setTimeout(function () { if (!window.__NX_BOOTED) fail(e); }, 20000);
           }
           if (forceSocle) return boot(null);
-          var cached = get("nx_live", null);
+          // une mise à jour faite sur Emergent passe toujours devant : une version GitHub construite avant elle est ignorée
+          function plusNeuve(e) { return e && (!S.at || !e.built_at || e.built_at > S.at) ? e : null; }
+          var cached = plusNeuve(get("nx_live", null));
           if (cached && bad.indexOf(cached.version) >= 0) cached = null;
           var tok = null; try { tok = ls.getItem("sx_token"); } catch (e) {}
           // On demande toujours au serveur quelle version lancer : la copie gardée ne sert que s'il ne répond pas.
@@ -80,7 +83,7 @@
             x.onload = function () {
               var r = null; try { r = JSON.parse(x.responseText); } catch (e) {}
               if (x.status !== 200 || !r) return boot(cached);
-              var live = r.live && bad.indexOf(r.live.version) < 0 ? r.live : null;
+              var live = r.live && bad.indexOf(r.live.version) < 0 ? plusNeuve(r.live) : null;
               put("nx_live", live);
               if (r.test) { r.test.test = true; return boot(r.test); }
               boot(live);

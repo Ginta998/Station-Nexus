@@ -7,6 +7,7 @@ import { useJaqDefault, mergeJaq, edOfIt, kindOfCreation, FORMAT_KEYS } from "@/
 import { useNavigate } from "react-router-dom";
 import { IoColorPaletteOutline, IoPlay, IoClose, IoMusicalNotes, IoLinkOutline, IoDocumentTextOutline, IoArrowUndo, IoCreateOutline, IoStar, IoStarOutline, IoBookmark, IoBookmarkOutline } from "react-icons/io5";
 import { toast } from "sonner";
+import { raison } from "@/lib/raison";
 import { posterUrl, bgUrl, updateCreation, listJournal } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
@@ -124,7 +125,7 @@ export default function NexusHome({ all = [], cats = [], settings, query = "", v
   // Admin : l'œuvre passe en tête de son rayon, donc de face (l'ordre est celui des créations, le même qu'en Classique)
   const toFront = async (x) => {
     const min = Math.min(...all.filter((c) => c.category === x.it.category).map((c) => c.order || 0));
-    try { await updateCreation(x.id, { ...x.it, order: min - 1 }); await qc.invalidateQueries({ queryKey: ["creations"] }); toast.success(`« ${x.title} » est de face`); } catch (_) { toast.error("Impossible de changer l'ordre (reconnecte-toi en admin)"); }
+    try { await updateCreation(x.id, { ...x.it, order: min - 1 }); await qc.invalidateQueries({ queryKey: ["creations"] }); toast.success(`« ${x.title} » est de face`); } catch (e) { toast.error("Impossible de changer l'ordre : " + raison(e)); }
   };
 
   // Arcade : la tuile choisie reste visible
