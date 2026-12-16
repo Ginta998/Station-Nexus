@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { IoArrowBack, IoArrowForward, IoClose, IoMusicalNotesOutline, IoSwapHorizontalOutline, IoSwapVerticalOutline, IoExpandOutline } from "react-icons/io5";
 import { api } from "@/lib/api";
 import { CHAPITRES, ETAPES } from "@/data/chronologie";
+import { EQUIPE } from "@/data/equipe";
+import Visage from "@/components/equipe/Visage";
 import "@/components/tour/chronologie.css";
 
 /* La Chronologie : la Station de ses débuts à aujourd'hui, comme les salles d'un musée.
@@ -49,9 +51,13 @@ const Etape = memo(function Etape({ e, n, couleur, ouvrir }) {
           : <span className="chr-vide" aria-hidden="true">{e.points?.[0]}</span>}
         {imgs.length > 0 && <span className="chr-agrandir" aria-hidden="true"><IoExpandOutline /> {imgs.length > 1 ? `${imgs.length} captures` : "agrandir"}</span>}
       </div>
+      {e.equipe && <div className="chr-equipe">{e.equipe.map(([w, lieu, pq]) => { const m = EQUIPE[w]; return (
+        <div key={w} className="chr-membre" style={{ "--m": m.couleur }}><span className="chr-mvis">{vu && <Visage who={w} expr="sourire" alt={m.nom} />}</span>
+          <b>{m.nom}</b><small className="mono">{m.role}</small><span>{lieu}</span><em>{pq}</em></div>); })}</div>}
       <div className="chr-corps">
         <header><span className="chr-n mono">{String(n).padStart(2, "0")}</span><time className="mono">{e.date}</time></header>
         <h3>{e.titre}</h3>
+        {e.pourquoi && <blockquote className="chr-pq"><small className="mono">POURQUOI</small>{e.pourquoi}</blockquote>}
         <p className="chr-txt">{e.texte}</p>
         {e.points?.length > 0 && <ul className="chr-pts">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>}
         {e.son && <p className="chr-son"><IoMusicalNotesOutline aria-hidden="true" /><span>{e.son}</span></p>}
@@ -84,7 +90,7 @@ function Visionneuse({ e, i, fermer, aller }) {
 }
 
 export default function Chronologie({ publique = false }) {
-  const [sens, setSens] = useState(() => { try { return localStorage.getItem("nx-chrono-sens") || "frise"; } catch (_) { return "frise"; } });
+  const [sens, setSens] = useState(() => { try { return localStorage.getItem("nx-chrono-sens") || (publique ? "recit" : "frise"); } catch (_) { return publique ? "recit" : "frise"; } }); // le public lit d'abord le récit
   const choisir = (s) => { setSens(s); try { localStorage.setItem("nx-chrono-sens", s); } catch (_) { /* rien */ } };
   const racine = useRef(null); const piste = useRef(null);
   const [vis, setVis] = useState(null); const [chap, setChap] = useState(CHAPITRES[0].k);
@@ -111,13 +117,14 @@ export default function Chronologie({ publique = false }) {
       let t = 0; if (fr) { const m = el.scrollWidth - el.clientWidth; t = m > 0 ? el.scrollLeft / m : 0; } else { const r = el.getBoundingClientRect(); t = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight))); }
       if (barre.current) barre.current.style.transform = `scaleX(${t})`; }); };
     const roue = (ev) => { if (!fr || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return; const m = el.scrollWidth - el.clientWidth; if ((ev.deltaY > 0 && el.scrollLeft >= m - 1) || (ev.deltaY < 0 && el.scrollLeft <= 0)) return; ev.preventDefault(); el.scrollLeft += ev.deltaY; };
-    const cible = fr ? el : window;
-    cible.addEventListener("scroll", maj, { passive: true }); el.addEventListener("wheel", roue, { passive: false }); maj();
-    return () => { o.disconnect(); cancelAnimationFrame(raf); cible.removeEventListener("scroll", maj); el.removeEventListener("wheel", roue); };
+    // en récit, la page peut défiler dans un conteneur (l'espace de Mina) : on écoute tous les défilements
+    if (fr) el.addEventListener("scroll", maj, { passive: true }); else window.addEventListener("scroll", maj, { passive: true, capture: true });
+    el.addEventListener("wheel", roue, { passive: false }); maj();
+    return () => { o.disconnect(); cancelAnimationFrame(raf); if (fr) el.removeEventListener("scroll", maj); else window.removeEventListener("scroll", maj, { capture: true }); el.removeEventListener("wheel", roue); };
   }, [sens]);
 
   const glisser = (d) => { const el = piste.current; if (!el) return; el.scrollBy({ left: d * Math.min(el.clientWidth * 0.75, 640), behavior: "smooth" }); };
-  const aller = (id) => { const t = document.getElementById(id); if (!t) return; if (sens === "frise") { const el = piste.current; el.scrollTo({ left: t.offsetLeft - (el.clientWidth - t.offsetWidth) / 2, behavior: "smooth" }); racine.current?.scrollIntoView({ behavior: "smooth", block: "start" }); } else t.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const aller = (id) => { const t = document.getElementById(id); if (!t) return; if (sens === "frise") { const el = piste.current; el.scrollTo({ left: t.offsetLeft - (el.clientWidth - t.offsetWidth) / 2, behavior: "smooth" }); } else t.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const clavier = (ev) => { if (sens !== "frise") return; if (ev.key === "ArrowRight") { ev.preventDefault(); glisser(1); } if (ev.key === "ArrowLeft") { ev.preventDefault(); glisser(-1); } };
   const allerVis = useCallback((d) => setVis((v) => ({ ...v, i: (v.i + d + v.e.images.length) % v.e.images.length })), []);
   const fermerVis = useCallback(() => setVis(null), []);
@@ -128,13 +135,13 @@ export default function Chronologie({ publique = false }) {
       <i className="chr-amb" style={{ backgroundColor: amb }} aria-hidden="true" />
       <header className="chr-tete">
         <small className="mono">// {publique ? "L'ÉVOLUTION DE LA STATION" : "LA CHRONOLOGIE · STATION NEXUS"}</small>
-        <h2>De la première Station<br />à aujourd'hui</h2>
-        <p>{publique ? "Tout ce que vous voyez ici s'est construit pas à pas. Voici les grandes étapes, dans l'ordre, avec ce qu'on voyait à l'écran." : "Chaque grande étape, dans l'ordre, avec ce qu'on voyait à l'écran. Pour mesurer le chemin."}</p>
+        <h2>Des premiers sites<br />à aujourd'hui</h2>
+        <p>{publique ? "Des années de sites et d'essais, puis une Station construite pas à pas. Voici les grandes étapes, dans l'ordre, avec ce qu'on voyait à l'écran et pourquoi." : "Chaque grande étape, dans l'ordre, avec ce qu'on voyait à l'écran. Pour mesurer le chemin."}</p>
         <dl className="chr-chiffres">
           <div><dt>{ETAPES.length}</dt><dd>étapes</dd></div>
           <div><dt>{groupes.length}</dt><dd>chapitres</dd></div>
           <div><dt>{nbCaps}</dt><dd>captures</dd></div>
-          <div><dt>5</dt><dd>mois</dd></div>
+          <div><dt>5</dt><dd>mois de Station</dd></div>
         </dl>
         <div className="chr-sens" role="group" aria-label="Façon de lire">
           <button className={sens === "frise" ? "on" : ""} aria-pressed={sens === "frise"} onClick={() => choisir("frise")} data-testid="chr-frise"><IoSwapHorizontalOutline aria-hidden="true" />La frise</button>

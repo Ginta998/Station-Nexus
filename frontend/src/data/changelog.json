@@ -1,6 +1,22 @@
 {
-  "version": "1.36.0",
+  "version": "1.37.0",
   "patches": [
+    {
+      "v": "1.37.0",
+      "date": "16 décembre 2026",
+      "title": "À propos : l'espace de Mina",
+      "groups": {
+        "Nouveau": [
+          "« À propos » quitte la Station et devient l'espace de Mina, comme le Nexus Shop est celui d'Élise : son propre fond, Mina qui présente chaque partie en grand (ses répliques s'écrivent au fil de la lecture), et sa bulle pour lui poser des questions.",
+          "La Chronologie commence avant la Station : un chapitre « Les années de recherche » avec Tengoku Art, Tengoku Library et le premier Station Nexus.",
+          "Chaque étape de la Chronologie dit pourquoi elle a eu lieu, plus aucune étape sans capture, et l'Équipe y présente ce que fait chacune."
+        ],
+        "Amélioré": [
+          "La Chronologie : plus d'ombre sous les vitrines, des grands numéros visibles, des titres qui tiennent sur téléphone ; le public commence par le récit.",
+          "Aperçu : l'alerte rouge de Sayuri se souvient de « J'ai vu »."
+        ]
+      }
+    },
     {
       "v": "1.36.0",
       "date": "13 décembre 2026",

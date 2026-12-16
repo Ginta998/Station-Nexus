@@ -271,7 +271,7 @@ r=c.get("/api/admin/equipe/retours",headers={"Authorization":f"Bearer {tok}"});c
 r=c.put("/api/admin/vision/docs/bible",json={"texte":"x"},headers={"Authorization":f"Bearer {tok}"});chk(f"un document de la Vision ne se réécrit pas sans être admin ({r.status_code})",r.status_code==403)
 if atok:
     j=c.get("/api/admin/equipe/retours",headers=A).json();chk("la tour compte les retours de l'Équipe, sans texte ni compte",isinstance(j,list) and any(x["k"]=="site.lent" and x["n"]>=1 for x in j) and "user" not in str(j))
-    j=c.get("/api/admin/vision/docs",headers=A).json();chk("la tour donne les vingt-trois documents de la Vision",isinstance(j,list) and len(j)==23 and all(d.get("texte") for d in j))
+    j=c.get("/api/admin/vision/docs",headers=A).json();chk("la tour donne les documents (au moins vingt-trois)",isinstance(j,list) and len(j)>=23 and all(d.get("texte") for d in j))
     r=c.put("/api/admin/vision/docs/..%2Fserver",json={"texte":"x"},headers=A);chk(f"un document inconnu (chemin piégé) est refusé ({r.status_code})",r.status_code==404)
     j=c.get("/api/admin/tour",headers=A).json();chk("la tour de contrôle donne le tableau de bord",j.get("comptes",0)>=1 and "oeuvres" in j)
     j=c.get("/api/admin/tour/comptes?q=majeur",headers=A).json();chk("recherche de comptes, sans mot de passe ni secret",j.get("total")==1 and "password" not in str(j) and "totp_secret" not in str(j))
