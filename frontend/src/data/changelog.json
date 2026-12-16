@@ -7,9 +7,13 @@
       "title": "Lot 2 : le démarrage, deux mondes Nexus, des titres qui tiennent",
       "groups": {
         "Nouveau": [
-          "Deux mondes de création « Nexus » : Console (le clair : boutons numérotés, crochets aux coins, hachures, l'image posée comme un écran) et Terminal (le sombre : rayures en biais, menu à droite, le choix allumé). Ils suivent la police de ta Station."
+          "Deux mondes de création « Nexus » : Console (le clair : boutons numérotés, crochets aux coins, hachures, l'image posée comme un écran) et Terminal (le sombre : rayures en biais, menu à droite, le choix allumé). Ils suivent la police de ta Station.",
+          "Console et Terminal ont leur fenêtre, comme la Salle de cinéma : l'écran montre l'image de la rubrique survolée, on clique pour y entrer, et l'artiste peut changer l'image de chaque fenêtre (ou remettre l'image automatique). Escadre montre aussi l'image dans son panneau.",
+          "Le côté du menu se choisit pour l'œuvre dans Console et Terminal (fiche › Monde) : Terminal peut avoir son menu à gauche.",
+          "Trois nouveaux moments sonores : ouvrir les Paramètres, ouvrir la fiche d'une œuvre, ouvrir l'éditeur de monde."
         ],
         "Amélioré": [
+          "La page Son est refaite : le volume, puis les sons de l'interface moment par moment (le seul endroit où ils se choisissent, avec « Tout en Candy » et « Les sons proposés »), puis la musique (albums et ambiances), bien séparée. Les anciens réglages en double (son du lancement, sons d'interface par thème) sont retirés : le son de chaque moment décide partout.",
           "Le démarrage ne demande plus qu'un geste : la scène finie, la Station s'ouvre d'elle-même dans une sortie animée (plus de bouton « Entrer » perdu en bas).",
           "Le titre d'ouverture d'un monde tient toujours dans l'écran : sur deux lignes au plus, plus petit seulement s'il le faut.",
           "La fiche d'une œuvre est plus fluide : le monde qu'elle recouvre n'est plus dessiné pendant qu'elle est ouverte."

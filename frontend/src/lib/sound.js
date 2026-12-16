@@ -446,9 +446,10 @@ export const isValidPack = (p) => p === "auto" || p === "silence" || !!PACKS[p];
 
 export function playUiSound(event, forcePack) {
   if (settings.muted || (settings.volume ?? 0.7) <= 0) return;
-  let key = forcePack || (settings.pack === "auto" ? packForTheme(settings.theme) : settings.pack);
-  if (key === "silence") return;
-  if (!PACKS[key]?.recorded) key = "nexus"; // un ancien réglage sur un son fabriqué par code : on passe aux sons de la Station
+  // un seul chemin : les sons de chaque moment (Paramètres › Son). Les anciens packs par thème ne décident plus des clics.
+  if (settings.pack === "silence" && !forcePack) return;
+  let key = forcePack || "nexus";
+  if (!PACKS[key]?.recorded) key = "nexus";
   const c = getCtx(); if (!c) return;
   (PACKS[key] || PACKS.nexus).play(c, event);
 }

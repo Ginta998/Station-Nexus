@@ -2705,3 +2705,22 @@ body .eqh{transition:opacity .5s ease}
   .w-terminal .vm-art{opacity:.18}
   .v-terminal .vm-it{background:rgba(231,234,237,.1)}
 }
+/* la fenêtre de Console et Terminal : l'écran suit la rubrique survolée (comme la fenêtre de la Salle de cinéma) */
+@media (min-width:861px){.w-console .vm-art,.w-terminal .vm-art{display:none}}
+.hx-ecran{position:absolute;z-index:1;inset:13% 6% 17% 50%;cursor:pointer;overflow:hidden;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px));background:#111}
+.v-terminal .hx-ecran{inset:13% 50% 17% 6%}
+.hx-ecran-img{position:absolute;inset:0;background:center/cover no-repeat;animation:hxImg .55s cubic-bezier(.2,.9,.2,1) both}
+.hx-ecran::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px)}
+@keyframes hxImg{from{opacity:0;transform:scale(1.04);filter:blur(6px)}}
+.hx-imged{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:6px}
+.hx-imged label,.hx-imged button{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border:0;background:rgba(10,12,15,.78);color:#fff;font:600 11px/1 "Space Grotesk",sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.v-escadre .vm-win{position:relative;display:block;aspect-ratio:16/9;margin:-4px -6px 4px;background:center/cover no-repeat #0b1a2e;cursor:pointer;animation:hxImg .5s both}
+/* le menu de l'autre côté, si l'artiste le veut (fiche › Monde) */
+@media (min-width:861px){
+  .h-vm.v-terminal.mn-gauche .vm-head{grid-column:1;text-align:left;justify-self:start}.h-vm.v-terminal.mn-gauche .vm-list{grid-column:1;justify-self:start}.h-vm.v-terminal.mn-gauche .vm-side{grid-column:2;justify-self:end}
+  .h-vm.v-terminal.mn-gauche .vm-it{flex-direction:row;text-align:left;padding:0 46px 0 18px}.h-vm.v-terminal.mn-gauche .vm-it::after{left:auto;right:16px}.h-vm.v-terminal.mn-gauche .hx-ecran{inset:13% 6% 17% 50%}
+  .h-vm.v-terminal.mn-gauche .vm-it.on{transform:translateX(10px)}
+  .h-vm.v-console.mn-droite .vm-head{grid-column:2;text-align:right;justify-self:end}.h-vm.v-console.mn-droite .vm-list{grid-column:2;justify-self:end}.h-vm.v-console.mn-droite .vm-side{grid-column:1;justify-self:start}
+  .h-vm.v-console.mn-droite .hx-ecran{inset:13% 50% 17% 6%}.h-vm.v-console.mn-droite .vm-it.on{transform:translateX(-10px)}
+}
+@media (max-width:860px){.hx-ecran{display:none}}

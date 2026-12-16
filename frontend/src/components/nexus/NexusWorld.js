@@ -56,7 +56,8 @@ import { licenseOf } from "@/lib/licenses";
 import { IoArrowBack, IoHeart, IoHeartOutline, IoCreateOutline, IoLockClosed, IoChevronBack, IoChevronForward, IoDownloadOutline, IoOpenOutline, IoLinkOutline, IoPlay, IoHomeOutline, IoExitOutline, IoChevronDown, IoGridOutline, IoListOutline, IoEllipsisHorizontal, IoDiscOutline, IoAdd, IoTrashOutline, IoPencil } from "react-icons/io5";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
-import { getJournalEntry, mediaUrl } from "@/lib/api";
+import { getJournalEntry, mediaUrl, uploadJournalImage, getCreationFull, updateCreation } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
 import { JournalBlocks, fmtDate } from "@/components/journal/JournalParts";
 import { ContextMenuHost, pressMenu, showMenu } from "@/components/atelier/ContextMenu";
 import { SoundBtn } from "@/components/StationMenu";
@@ -263,6 +264,18 @@ export default function NexusWorld(p) {
   }, [ws]);
   const pad2 = (n) => String(n).padStart(2, "0");
   const bgu = (u) => (u ? { backgroundImage: `url(${JSON.stringify(u)})` } : undefined);
+  // l'image de la fenêtre d'une rubrique : l'artiste la choisit (sinon l'image automatique de la rubrique)
+  const qcW = useQueryClient(); const [winBusy, setWinBusy] = useState(false);
+  const setWinImg = async (key, file) => {
+    if (!isAdmin || !item.id || String(item.id).startsWith("apercu")) return; setWinBusy(true);
+    try { const url = file ? (await uploadJournalImage(file)).url : ""; const full = await getCreationFull(item.id); const w = { ...(full.win_imgs || {}) }; if (url) w[key] = url; else delete w[key];
+      await updateCreation(item.id, { ...full, win_imgs: w }, true); qcW.invalidateQueries(); toast.success(url ? "Image de la fenêtre changée" : "Image automatique remise"); }
+    catch (e) { toast.error("Image non enregistrée"); }
+    setWinBusy(false);
+  };
+  const WinEdit = ({ k, has }) => (isAdmin ? <span className="hx-imged" onClick={(e) => e.stopPropagation()}>
+    <label title="Changer l'image de cette fenêtre"><input type="file" accept="image/*" hidden onChange={(e) => setWinImg(k, e.target.files?.[0])} />{winBusy ? "Envoi…" : "Changer l'image"}</label>
+    {has && <button type="button" onClick={() => setWinImg(k, null)}>Image automatique</button>}</span> : null);
   const ICO = { coulisses: IoFilmOutline, boutique: IoCartOutline, start: IoPlay, resume: IoPlay, launch: IoGridOutline, buy: IoCartOutline, unlock: IoLockOpenOutline, wish: IoBookmarkOutline, trailer: IoFilmOutline, gallery: IoImagesOutline, making: IoJournalOutline, embeds: IoLinkOutline, neighbors: IoPlanetOutline, credits: IoPeopleOutline, collector: IoDiamondOutline, support: IoHeartOutline, share: IoShareSocialOutline, intention: IoBulbOutline };
   const KJ = { coulisses: "幕", boutique: "店", start: "始", resume: "続", launch: item.launch_type === "chapters" ? "読" : "観", buy: "買", unlock: "鍵", wish: "願", trailer: "映", gallery: "画", making: "作", embeds: "網", neighbors: "界", credits: "名", collector: "宝", support: "援", share: "送", intention: "志" };
   // ce qu'il y a dedans, en un chiffre : pour les cartes et les livres
@@ -297,7 +310,7 @@ export default function NexusWorld(p) {
     const ni = out.findIndex((x) => x.id === "neighbors"); if (ni >= 0) out.push(out.splice(ni, 1)[0]);
     return out;
   })();
-  const toE = (it, i) => ({ ...it, i, n: pad2(i + 1), img: it.win || null, Ic: ICO[it.id] || IoChevronForward, kj: KJ[it.id] || "◆", pn: PNAME[it.id], count: COUNT[it.id] || it.sub || "" });
+  const toE = (it, i) => ({ ...it, i, n: pad2(i + 1), img: (item.win_imgs || {})[it.id] || it.win || null, Ic: ICO[it.id] || IoChevronForward, kj: KJ[it.id] || "◆", pn: PNAME[it.id], count: COUNT[it.id] || it.sub || "" });
   const groupE = (g) => { const l = gameItems.filter((x) => groupOf(x.id) === g); return (l.length ? l : [{ id: g + "-vide", label: "Bientôt", desc: g === "boutique" ? "La boutique de cette œuvre ouvre bientôt." : "Les coulisses de cette œuvre arrivent bientôt.", sub: "", lock: true, go: () => {} }]).map(toE); };
   const secE = grouped.filter((it) => it.id !== "quit").map(toE);
   const unitE = units.map((u, i) => ({ id: "u" + i, i, n: pad2(i + 1), label: u.title || `${unitWord[0].toUpperCase() + unitWord.slice(1)} ${i + 1}`, sub: item.launch_type === "chapters" ? `CH. ${pad2(i + 1)}` : `EP. ${pad2(i + 1)}`, desc: u.description || "", img: u.image || null, lock: unitLocked(i), cur: i === current, Ic: unitLocked(i) ? IoLockClosed : IoPlay, pn: "c-lire", kj: String(i + 1), count: i === current && progress ? progress.label : "", go: () => openUnit(i) }));
@@ -655,10 +668,12 @@ export default function NexusWorld(p) {
       case "escadre": case "cozy": case "console": case "terminal": {
         const R = E.length > 1 ? E.length - 1 : 1; const hud = ws === "console" || ws === "terminal";
         return (
-          <div className={"nw-home h-vm v-" + ws + " lv-" + level} data-testid={"nw-" + ws}>
+          <div className={"nw-home h-vm v-" + ws + " lv-" + level + (hud && item.world_menu ? " mn-" + item.world_menu : "")} data-testid={"nw-" + ws}>
             {/* Console et Terminal : l'habillage d'un menu de jeu Nexus (crochets aux coins, repère, compteur, hachures) */}
             {hud && <div className="hx-deco" aria-hidden="true"><i className="hx-c tl" /><i className="hx-c tr" /><i className="hx-c bl" /><i className="hx-c br" />
               <span className="hx-id"><b>//</b> SN-{pad2(sel + 1)} <em>↙</em></span><span className="hx-cpt">{pad2(sel + 1)}/{pad2(E.length)}</span><span className="hx-hach" /><span className="hx-fil" /></div>}
+            {/* la fenêtre : l'écran montre l'image de la rubrique survolée ; on clique pour y entrer ; l'artiste peut la changer */}
+            {hud && <div className="hx-ecran" role="button" tabIndex={-1} onClick={() => enter(cur)} aria-label={cur.label}><span key={"e" + (cur.id || "")} className="hx-ecran-img" style={bgu(cur.img || bg || cover)} /><WinEdit k={cur.id} has={!!(item.win_imgs || {})[cur.id]} /></div>}
             {ws === "cadran" && <div className="cd-orb" aria-hidden="true"><span className="cd-img" key={"o" + cur.id} style={cur.img ? bgu(cur.img) : bgu(art)} /><span className="cd-ring" /><span className="cd-ring r2" /></div>}
             <div className="vm-head">{title}</div>
             <nav className="vm-list" style={{ "--k": CK(E.length - 1) }} aria-label={level === "home" ? item.title : titleOf({ k: level })}>
@@ -671,6 +686,7 @@ export default function NexusWorld(p) {
                 </button>))}
             </nav>
             {(ws === "odyssee" || ws === "cadran" || ws === "escadre" || hud) && <aside className="vm-side" key={"s" + cur.id}>
+              {ws === "escadre" && (cur.img || cover) && <span className="vm-win" style={bgu(cur.img || cover)} onClick={() => enter(cur)}><WinEdit k={cur.id} has={!!(item.win_imgs || {})[cur.id]} /></span>}
               <p className="vm-k">{cur.n} / {pad2(E.length)}{cur.count && level === "home" ? ` · ${cur.count}` : ""}</p>
               <h2>{cur.label}</h2>
               {(cur.desc || level === "home") && <p className="vm-d">{cur.desc || item.synopsis}</p>}

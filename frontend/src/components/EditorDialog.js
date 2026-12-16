@@ -38,7 +38,7 @@ const readerSeg = (v) => (v === "vhs" ? "codex" : v === "vinyle" ? "livre" : v |
 const empty = {
   univers: "",
   title: "", kanji: "", category: "livres", tagline: "", synopsis: "",
-  poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [], license: "", license_note: "", rating: "", rating_topics: [], rating_blur: false,
+  poster: "", accent: "", world_style: "", reader_format: "", reader_look: "", world_menu: "", win_imgs: {}, units_cols: 0, units_cols_phone: 0, bg_image: "", bg_blur: 32, bg_dim: 0.55, gallery: [], embeds: [], credits: [], license: "", license_note: "", rating: "", rating_topics: [], rating_blur: false,
   launch_type: "reader", launch_label: "Lancer",
   launch_content: "", launch_url: "", film_url: "", video_ratio: "", trailer_url: "", buy_url: "", chapter_display: "button", chapter_size: "md", button_size: "md", unit_label: "", unit_view: "", text_size: "m", unit_display: "movix", episodes: [], chapters: [], tracks: [], coming_soon: false, release_month: "", release_year: "", order: 0, is_paid: false, price_eur: 0, free_chapters: 0, acces: "", acces_palier: "", fiche: "ouverte", status: "",
   intention_enabled: false, intention_title: "Intentions de l'auteur", intention_text: "", intention_images: [], intention_file_id: "", intention_file_name: "",
@@ -799,6 +799,11 @@ export default function EditorDialog({ open, onClose, initial, categories = [], 
           ))}
           {<button type="button" className="rl-wsc rl-wsc-new" onClick={() => { setWsNew(true); setWsName(""); setSec("wsedit"); }} data-testid="editor-open-studio"><span className="rl-mini rl-mini-new">+</span><strong>Créer un monde</strong><small>Pars du monde choisi, règle tout, donne-lui un nom</small></button>}
         </div>
+        {(wsCur === "console" || wsCur === "terminal") && (
+          <div className="rl-modes" role="radiogroup" aria-label="Le côté du menu" data-testid="editor-world-menu">
+            {[["", wsCur === "terminal" ? "Menu à droite (le monde)" : "Menu à gauche (le monde)"], [wsCur === "terminal" ? "gauche" : "droite", wsCur === "terminal" ? "Menu à gauche" : "Menu à droite"]].map(([k, l]) => (
+              <button type="button" role="radio" aria-checked={(form.world_menu || "") === k} key={k || "def"} className={(form.world_menu || "") === k ? "on" : ""} onClick={() => set("world_menu", k)}>{l}</button>))}
+          </div>)}
         {[...masques, ...hidden.filter((x) => !x.startsWith("+"))].some((k) => k !== wsCur && !gone.includes(k)) && (
           <details className="rl-masked">
             <summary>Mondes masqués ({[...new Set([...masques, ...hidden.filter((x) => !x.startsWith("+"))])].filter((k) => k !== wsCur && !gone.includes(k)).length})</summary>

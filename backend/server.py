@@ -262,6 +262,8 @@ class Creation(BaseModel):
     credits: List[Dict[str, Any]] = Field(default_factory=list)  # qui a travaillé sur l'œuvre : [{ name, role, link }]
     reader_look: Optional[str] = ""    # thème de page du lecteur (ambiances d'Alexandrie : gothique, washi…) ("" = selon le thème du monde)
     reader_interieur: Dict[str, Any] = Field(default_factory=dict)  # l'intérieur choisi dans le Manuscrit (papier, encre, cœur du Codex), recopié sur l'œuvre
+    win_imgs: Dict[str, str] = Field(default_factory=dict)  # l'image de la fenêtre de chaque rubrique du monde, choisie par l'artiste
+    world_menu: Optional[str] = ""  # le côté du menu dans les mondes Console et Terminal ("" = celui du monde, "gauche", "droite")
     units_cols: Optional[int] = 0      # vignettes de chapitres par ligne sur ordinateur (0 = automatique, 1 à 5)
     units_cols_phone: Optional[int] = 0  # vignettes par ligne sur téléphone (0 = automatique, 1 à 3)
     episodes: List[Episode] = Field(default_factory=list)
@@ -348,6 +350,8 @@ class CreationInput(BaseModel):
     credits: List[Dict[str, Any]] = Field(default_factory=list)  # qui a travaillé sur l'œuvre : [{ name, role, link }]
     reader_look: Optional[str] = ""    # thème de page du lecteur (ambiances d'Alexandrie : gothique, washi…) ("" = selon le thème du monde)
     reader_interieur: Dict[str, Any] = Field(default_factory=dict)  # l'intérieur choisi dans le Manuscrit (papier, encre, cœur du Codex), recopié sur l'œuvre
+    win_imgs: Dict[str, str] = Field(default_factory=dict)  # l'image de la fenêtre de chaque rubrique du monde, choisie par l'artiste
+    world_menu: Optional[str] = ""  # le côté du menu dans les mondes Console et Terminal ("" = celui du monde, "gauche", "droite")
     units_cols: Optional[int] = 0      # vignettes de chapitres par ligne sur ordinateur (0 = automatique, 1 à 5)
     units_cols_phone: Optional[int] = 0  # vignettes par ligne sur téléphone (0 = automatique, 1 à 3)
     unit_display: str = "movix"
@@ -405,6 +409,17 @@ class CreationInput(BaseModel):
     @classmethod
     def _lic(cls, v):
         return v if v in LICENSES else ""
+
+    @field_validator("win_imgs")
+    @classmethod
+    def _wins(cls, v):
+        # seulement des images envoyées sur la Station, pour des rubriques au nom court
+        return {str(k)[:24]: u for k, u in list((v or {}).items())[:24] if re.match(r"^[a-z0-9_-]{1,24}$", str(k)) and re.match(r"^/api/journal-files/[0-9a-f-]{36}$", str(u or ""))}
+
+    @field_validator("world_menu")
+    @classmethod
+    def _wmenu(cls, v):
+        return v if v in ("gauche", "droite") else ""
 
     @field_validator("license_note")
     @classmethod
