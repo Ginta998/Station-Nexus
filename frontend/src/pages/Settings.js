@@ -810,6 +810,18 @@ function ModeEconome({ fs }) {
   );
 }
 
+// les décors de saison (neige, lucioles, pétales, Bonne année) : le même réglage que Paramètres › Équipe, là où on le cherche
+function DecorsSaison({ fs }) {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem("sx_saisons") !== "off"; } catch (_) { return true; } });
+  const set = (v) => { setOn(v); try { localStorage.setItem("sx_saisons", v ? "on" : "off"); } catch (_) { /* rien */ } window.dispatchEvent(new Event("nx-saison")); };
+  return (
+    <label className="flex items-center justify-between gap-3 p-3 border cursor-pointer mt-2" style={{ ...fs, background: "var(--bg-secondary)" }} data-testid="toggle-saisons">
+      <span className="text-sm" style={{ color: "var(--text-primary)" }}>Décors de saison <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>La guirlande et la neige à Noël, les confettis du nouvel an, les lucioles d'Halloween, les pétales du printemps. Sur la Station et au Marketplace.</span></span>
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
+    </label>
+  );
+}
+
 export default function Settings() {
   useEffect(() => { try { playMoment("parametres_ouvrir"); } catch (_) { /* rien */ } }, []);
   const THEMES = useThemeList();
@@ -950,7 +962,7 @@ export default function Settings() {
               <span className="text-sm" style={{ color: "var(--text-primary)" }}>Réduire les animations <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>Confort / économie de batterie</span></span>
               <input type="checkbox" checked={reduceMotion} onChange={(e) => setReduceMotion(e.target.checked)} style={{ accentColor: "var(--brand)", width: 18, height: 18 }} />
             </label>
-            <ModeEconome fs={fs} />
+            <ModeEconome fs={fs} /><DecorsSaison fs={fs} />
         </Section>
 
         <Section title="Crédits" extra="— les artistes derrière l'apparence">

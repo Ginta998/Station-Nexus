@@ -18,11 +18,14 @@ export function saisonDuJour() {
 const N = { neige: 46, halloween: 18, petales: 24, nouvel_an: 30 };
 export default function Saison() {
   const { pathname } = useLocation(); const [s, setS] = useState(saisonDuJour);
-  useEffect(() => { const f = () => setS(saisonDuJour()); window.addEventListener("nx-saison", f); return () => window.removeEventListener("nx-saison", f); }, []);
+  const [, setTick] = useState(0);
+  // couper (ou remettre) les décors dans Paramètres : la page se redessine tout de suite (avant, il fallait changer de page)
+  useEffect(() => { const f = () => { setS(saisonDuJour()); setTick((t) => t + 1); }; window.addEventListener("nx-saison", f); window.addEventListener("storage", f); return () => { window.removeEventListener("nx-saison", f); window.removeEventListener("storage", f); }; }, []);
   let off = false; try { off = eco() || localStorage.getItem("sx_saisons") === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { /* rien */ }
-  if (!s || off || /^\/(tour|nexus-shop)/.test(pathname)) return null;
+  if (!s || off || /^\/(tour|nexus-shop|shop)/.test(pathname)) return null;
+  const mkt = pathname.startsWith("/marketplace"); // le Marketplace aussi fête les saisons (par-dessus son cadre)
   return (
-    <div className={"saison saison-" + s} aria-hidden="true" data-testid="saison">
+    <div className={"saison saison-" + s + (mkt ? " saison-mkt" : "")} aria-hidden="true" data-testid="saison">
       {s === "neige" && <><div className="saison-givre" /><svg className="saison-guirlande" viewBox="0 0 1200 90" preserveAspectRatio="none">
         <path d="M0 8 Q 75 46 150 8 T 300 8 T 450 8 T 600 8 T 750 8 T 900 8 T 1050 8 T 1200 8" fill="none" stroke="#2f6b3a" strokeWidth="7" strokeLinecap="round" />
         <path d="M0 8 Q 75 46 150 8 T 300 8 T 450 8 T 600 8 T 750 8 T 900 8 T 1050 8 T 1200 8" fill="none" stroke="#e8d27a" strokeWidth="1.5" strokeDasharray="2 9" />

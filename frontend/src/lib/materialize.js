@@ -27,6 +27,7 @@ const NXMat=window.NXMat=(()=>{
  @media (max-width:700px){#nxmat .cap{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg-primary,#0b0d12) 88%,transparent)}}
  #nxmat.cap-on .cap{opacity:1;transform:translate(-50%,0);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}#nxmat.cap-on .cap b{letter-spacing:.05em}
  #nxmat.cap-off .cap{opacity:0;transform:translate(-50%,-6px);transition:opacity 1s ease,transform 1s ease}
+ #nxmat.vite .cap{transition-duration:.45s!important}#nxmat.cap-off .skip{opacity:0;transition:opacity .3s}
  #nxmat.thru{pointer-events:none}#nxmat.thru .skip{opacity:0;transition:opacity .4s}
  #nxmat .skip{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));font:500 9px/1 "Space Mono",monospace;letter-spacing:.24em;color:#fff;opacity:.4}
  #nxmat.out{opacity:0;transition:opacity .7s ease}#nxmat.live{background:transparent}
@@ -36,7 +37,7 @@ const NXMat=window.NXMat=(()=>{
  const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3),inout=t=>t<0?0:t>1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,cl=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
  function grainTile(){const g=document.createElement("canvas");g.width=g.height=160;const x=g.getContext("2d"),d=x.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);return g}
  function play(style,o={},done){style=STYLES[style]?style:"futur";css();const old=document.getElementById("nxmat");if(old)old.remove();
-  const el=document.createElement("div");el.id="nxmat";if(o.live)el.classList.add("live");el.setAttribute("role","status");el.setAttribute("aria-label","Entrée dans "+(o.title||"la Station"));
+  const el=document.createElement("div");el.id="nxmat";if(o.live)el.classList.add("live");if(o.fast)el.classList.add("vite");el.setAttribute("role","status");el.setAttribute("aria-label","Entrée dans "+(o.title||"la Station"));
   el.innerHTML=`<canvas></canvas><div class="cap"><small>${String(o.sub||"STATION").replace(/</g,"&lt;")}</small><b>${String(o.title||"").replace(/</g,"&lt;")}</b></div><span class="skip">TOUCHE POUR PASSER</span>`;
   {const w=document.createElement("i");w.className="wt";w.setAttribute("aria-hidden","true");el.appendChild(w)}document.body.appendChild(el);const cv=el.querySelector("canvas"),x=cv.getContext("2d");const dp=Math.min(o.live||innerWidth<820?1.25:2,devicePixelRatio||1)/* en direct (la Station se construit derrière) ou sur téléphone : moins de pixels à peindre à chaque image, pour rester fluide */;let W,H;const R=()=>{W=cv.width=innerWidth*dp;H=cv.height=innerHeight*dp};R();
   const img=new Image();let ok=false;img.onload=()=>{ok=true};if(o.img)img.src=o.img;const grain=grainTile();const small=document.createElement("canvas"),sx=small.getContext("2d");const mask=document.createElement("canvas"),mx=mask.getContext("2d");
@@ -140,7 +141,7 @@ const NXMat=window.NXMat=(()=>{
   (function loop(){const now=performance.now();if(hold){calm=now-last<34?calm+1:0;last=now;if(o.fast?(pret&&calm>=3)||now-hold>900:(calm>=6&&now-hold>300||now-hold>1800)){hold=0;t0=now;if(o.fast&&o.prep)sonner()}else t0=now}
    const dt=lastN==null||hold?0:Math.min(.1,(now-lastN)/1000);lastN=now;if(settle&&waiting){sCalm=now-sLast<34?sCalm+1:0;sLast=now;if(sCalm>=3||now-settle>400)waiting=false}
    if(waiting&&tv>=.95&&!waitOn){waitOn=true;el.classList.add("attente");try{o.onWait&&o.onWait()}catch(_){}}if(!waiting&&waitOn){waitOn=false;el.classList.remove("attente")}
-   tv=waiting&&tv>=.95?Math.min(1.1,tv+dt*.08):tv+dt*sp;const t=window.__NXMAT_T!=null?window.__NXMAT_T:tv;x.save();x.clearRect(0,0,W,H);try{frame(t)}catch(_){}x.restore();finish(t);if(!capped&&t>1.9){capped=true;el.classList.add("cap-on")}if(o.live&&window.__NXMAT_T==null){if(t>3&&!el.classList.contains("thru"))el.classList.add("thru");if(t>4.1)el.classList.add("cap-off");if(t>5.1){end();return}}if(!ended)raf=requestAnimationFrame(loop)})();
+   tv=waiting&&tv>=.95?Math.min(1.1,tv+dt*.08):tv+dt*sp;const t=window.__NXMAT_T!=null?window.__NXMAT_T:tv;x.save();x.clearRect(0,0,W,H);try{frame(t)}catch(_){}x.restore();finish(t);/* une entrée courte (le Shop) : le titre passe pendant le voile et s'efface avant l'ouverture, jamais par-dessus la page */const cOn=o.fast?.3:1.9,cOff=o.fast?1.45:4.1;if(!capped&&t>cOn){capped=true;el.classList.add("cap-on")}if(o.fast&&t>cOff&&!el.classList.contains("cap-off"))el.classList.add("cap-off");if(o.live&&window.__NXMAT_T==null){if(t>3&&!el.classList.contains("thru"))el.classList.add("thru");if(t>cOff)el.classList.add("cap-off");if(t>5.1){end();return}}if(!ended)raf=requestAnimationFrame(loop)})();
   const end=()=>{if(ended)return;ended=true;el.classList.add("out");setTimeout(()=>{cancelAnimationFrame(raf);el.remove();done&&done()},600)};
   el.addEventListener("click",end);addEventListener("resize",R,{once:true});setTimeout(end,matchMedia("(prefers-reduced-motion: reduce)").matches?500:o.fast?3800:DUR+(o.live?4500:900)+(o.wait?(o.waitMax||4000)+1500:0));return end}
  return{STYLES,DESC,play}})();

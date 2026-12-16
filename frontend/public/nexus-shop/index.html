@@ -1548,7 +1548,10 @@ const SND=(()=>{let on=true,ctx=null,verb=null;const buf={};
   cle(){if(!on||!ac())return;const t=ctx.currentTime;bell(ctx,t,N(76),.07,1.1);bell(ctx,t+.14,N(83),.07,1.5);note(ctx,t+.14,N(52),{v:.04,d:1.1,a:.05})},
   halo(){if(!on||!ac())return;const t=ctx.currentTime;[N(60),N(67),N(71),N(74)].forEach((f,i)=>note(ctx,t+i*.035,f,{type:'triangle',a:.18,d:1.4,v:.045,dt:(i-1.5)*4}));bell(ctx,t+.22,N(86),.04,1.6);play(P('grant0'),.3)},
   horizon(){if(!on||!ac())return;const t=ctx.currentTime;note(ctx,t,N(57),{a:.6,d:1,v:.035});note(ctx,t+.2,N(64),{a:.6,d:1,v:.028})},
-  demo(){this.open();setTimeout(()=>this.sel(),380);setTimeout(()=>this.click(),760);setTimeout(()=>this.grant(),1150)}}})();
+  demo(){this.open();setTimeout(()=>this.sel(),380);setTimeout(()=>this.click(),760);setTimeout(()=>this.grant(),1150)},
+  /* au premier vrai geste : le son est débloqué (iPhone) et tous les sons sont décodés d'avance, pour qu'un clic parte à l'heure */
+  pret(){const c=ac();if(!c)return;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}Object.keys(SFX).forEach(k=>{load(k)})}}})();
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,function f(){SND.pret();['pointerdown','touchend','keydown'].forEach(x=>removeEventListener(x,f,true))},{capture:true}));
 
 /* son de verrouillage avec du caractère : choc grave, claquement métallique, résonance du châssis */
 const LOCK=(()=>{let c=null;const ac=()=>{try{c=c||new(window.AudioContext||window.webkitAudioContext)();c.state==='suspended'&&c.resume();return c}catch(e){return null}};
@@ -1741,12 +1744,18 @@ const DEMO={
 
 /* ---------- cartouche en volume : elle tourne lentement, on peut la faire tourner au doigt ---------- */
 function cx(m){return `<div class="cx" data-cx="${m.id}"><div class="cx-t"><div class="cx-r"><i class="cx-k a"></i><i class="cx-k c"></i><i class="cx-k b"></i><div class="cx-f">${nx(m)}</div><div class="cx-b"><div class="nx bkf"><i class="nx-bd"></i><div class="nx-bk"><b>${m.j}</b><small>STATION NEXUS<br>${code(m)} · V0</small><span class="pins"><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div></div><i class="cx-e l"></i><i class="cx-e r"></i><i class="cx-e t"></i><i class="cx-e c"></i><i class="cx-e b"></i></div></div><i class="cx-sh"></i></div>`}
-const SPIN=[];const SPD=360/16;
-function spinAll(){$$('.cx').forEach(n=>{if(!n._sp){n._sp=1;const s={n,r:n.querySelector('.cx-r'),a:-25+Math.random()*20,v:SPD,drag:false};SPIN.push(s);const host=n.closest('.vit')||n;
- host.addEventListener('pointerdown',e=>{s.drag=true;s.px=e.clientX;s.pt=performance.now();s.v=0;host.setPointerCapture?.(e.pointerId)});
+const SPIN=[];const REST=-24;let spinRaf=0,lastT=0;
+/* la cartouche se pose de trois quarts et ne bouge plus ; on la fait tourner au doigt, elle garde son élan puis revient se poser (face ou dos). Rien ne tourne en continu */
+function spinAll(){$$('.cx').forEach(n=>{if(!n._sp){n._sp=1;const s={n,r:n.querySelector('.cx-r'),a:REST,v:0,drag:false};s.r.style.transform=`rotateY(${REST}deg)`;SPIN.push(s);const host=n.closest('.vit')||n;
+ host.addEventListener('pointerdown',e=>{s.drag=true;s.px=e.clientX;s.pt=performance.now();s.v=0;host.setPointerCapture?.(e.pointerId);kickSpin()});
  host.addEventListener('pointermove',e=>{if(!s.drag)return;const dx=e.clientX-s.px,now=performance.now();s.a+=dx*.6;s.v=dx*.6/Math.max(1,now-s.pt)*1000;s.px=e.clientX;s.pt=now});
- const up=()=>{s.drag=false};host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up)}})}
-let lastT=0;(function loop(t){const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;for(let i=SPIN.length-1;i>=0;i--){const s=SPIN[i];if(!s.n.isConnected){SPIN.splice(i,1);continue}if(!s.drag){s.v+=(SPD-s.v)*Math.min(1,dt*1.6);s.a+=s.v*dt}s.r.style.transform=`rotateY(${s.a.toFixed(2)}deg)`}requestAnimationFrame(loop)})(0);
+ const up=()=>{if(!s.drag)return;s.drag=false;s.v=Math.max(-900,Math.min(900,s.v));kickSpin()};host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up)}})}
+function kickSpin(){if(!spinRaf){lastT=0;spinRaf=requestAnimationFrame(spinLoop)}}
+function spinLoop(t){const dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;let vivant=false;
+ for(let i=SPIN.length-1;i>=0;i--){const s=SPIN[i];if(!s.n.isConnected){SPIN.splice(i,1);continue}
+  if(s.drag)vivant=true;else{s.v*=Math.exp(-dt*2.6);s.a+=s.v*dt;if(Math.abs(s.v)>14)vivant=true;else{s.v=0;const cible=REST+Math.round((s.a-REST)/180)*180;s.a+=(cible-s.a)*Math.min(1,dt*6);if(Math.abs(cible-s.a)>.05)vivant=true;else s.a=cible}}
+  s.r.style.transform=`rotateY(${s.a.toFixed(2)}deg)`}
+ spinRaf=vivant?requestAnimationFrame(spinLoop):0}
 
 /* ---------- icônes ---------- */
 const CI={ecrire:'<path d="M5 4h5v16H5zM10 4h4v16h-4zM15 5l4 1-3 14-4-1z"/>',image:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',son:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',video:'<rect x="3" y="6" width="18" height="13" rx="1"/><path d="M3 10h18M7 6l2 4M12 6l2 4M17 6l2 4"/>',public:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15 15c3 0 6 1.5 6 4.5"/>',orga:'<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 9h16M9 3v4M15 3v4M8 13h3M8 16h6"/>',detente:'<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M7 12h4M9 10v4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>',all:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
@@ -2284,7 +2293,7 @@ function vAdmin0(){if(!REAL.admin)return `<div class="cempty glass">${ico('gear'
  bunny.say=function(p,t,ms,act){if(bunny.quiet&&!act)return;var txt=String(t);
   var m=/^(.+) est connecté à ta Station\. Tu le retrouves dans ton Atelier\.$/.exec(txt);
   if(m)txt='*sourit* « '+m[1]+' » est parti chez Rei. Elle l’installe dans ton Atelier et vérifie que tout tourne. Elle te fera signe quand ce sera prêt.';
-  if(/^Bienvenue ! Nouveau/.test(txt)){try{if(sessionStorage.getItem('nx-elise-hello'))return;sessionStorage.setItem('nx-elise-hello','1')}catch(e){}E.open();return}
+  if(/^Bienvenue ! Nouveau/.test(txt)){try{if(localStorage.getItem('nx-elise-hello'))return;localStorage.setItem('nx-elise-hello','1')}catch(e){}/* elle attend que tu te poses : si tu touches quelque chose avant, elle ne t'interrompt pas */var occ=false,fo=function(){occ=true};addEventListener('pointerdown',fo,{capture:true,once:true});setTimeout(function(){removeEventListener('pointerdown',fo,true);if(!occ)E.open();else try{localStorage.removeItem('nx-elise-hello')}catch(e){}},3500);return}
   E.say(txt,{expr:EX[p]||'sourire',cta:act?[act[0],function(){go(act[1])}]:null})};
 })();
 SHX.views.prototypes=vProtos; // la section Prototypes du Shop
@@ -2506,3 +2515,16 @@ window.OBSX=(function(){
 @media (max-width:380px){#k .hd .lg b{font-size:12px!important;letter-spacing:0!important}#k .hd .ic{min-width:31px!important;padding:0 3px!important}#k .hd{padding-left:8px!important;padding-right:8px!important}}
 </style><script>document.addEventListener('change',e=>{const t=e.target;if(!t||!t.matches)return;if(t.matches('[data-fltsel],[data-trisel]')&&window.SHX_TRI)window.SHX_TRI(t.matches('[data-fltsel]')?'f':'s',t.value)});</script>
 
+<style>
+/* 1.41 — l'en-tête du Shop : aucun bouton écrasé. Les boutons ne rétrécissent plus ; les petits boutons gardent leur icône,
+   et les libellés (Station, Rechercher) n'apparaissent que s'il y a la place */
+@media (min-width:721px){
+  #k .hd .ic{flex-shrink:0}
+  #k .hd .ic.mus>span,#k .hd .ic[data-app]>span{display:none}
+  #k .hd .bag{padding:0 12px;white-space:nowrap}
+}
+@media (min-width:721px) and (max-width:1439px){
+  #k .hd .shb>span,#k .hd .srb>span,#k .hd .srb kbd{display:none}
+  #k .hd .srb{min-width:36px;width:auto}
+}
+</style>

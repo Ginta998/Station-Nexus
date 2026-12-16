@@ -1,6 +1,31 @@
 {
-  "version": "1.40.1",
+  "version": "1.41.0",
   "patches": [
+    {
+      "v": "1.41.0",
+      "date": "16 décembre 2026",
+      "title": "L'Équipe plus claire, le Nexus Shop apaisé, les saisons au Marketplace",
+      "groups": {
+        "Nouveau": [
+          "Les décors de saison (la guirlande et la neige, Bonne année, Halloween, les pétales) apparaissent aussi au Marketplace.",
+          "Décors de saison : un interrupteur dans Paramètres › Accessibilité, à côté du mode économe (il reste aussi dans Paramètres › Équipe).",
+          "Dans chaque bulle de l'Équipe, une petite cloche : un toucher et elles ne parlent plus d'elles-mêmes (plus de bonjour ni d'annonce qui s'ouvre seule) ; un autre toucher et elles reparlent. C'est le même réglage que dans Paramètres."
+        ],
+        "Amélioré": [
+          "Qui parle se voit : quand plusieurs voix se croisent dans une bulle, chaque réplique porte le nom de qui la dit, et une petite ligne annonce « Mina prend l'oreillette », « Rei entre dans la conversation », « Rei repart ».",
+          "Les events commencent et finissent naturellement : l'arrivée de celle qui intervient est annoncée, et une réplique qui clôt la conversation referme la bulle d'elle-même après le temps de lire (ou d'un toucher sur « Fermer »).",
+          "La bulle est plus compacte (marges, visage, choix) et la ligne sous le nom n'est plus coupée par « … ». Elle s'ouvre et se referme en fondu, sans à-coup ; les boutons n'ont plus de cadre.",
+          "Nexus Shop : les cartouches ne tournent plus sans arrêt. Elles se posent de trois quarts ; on les fait tourner au doigt, elles gardent leur élan puis reviennent se poser.",
+          "Nexus Shop : l'entrée est propre, le titre « Nexus Shop » passe pendant le voile et s'efface avant l'ouverture, au lieu de flotter par-dessus la page.",
+          "Nexus Shop : les sons partent à l'heure. Ils sont débloqués au premier geste (iPhone compris) et préparés d'avance.",
+          "Nexus Shop : Élise ne surgit plus au milieu de ta visite. Elle dit bonjour une seule fois par appareil, et seulement si tu ne touches à rien pendant quelques secondes.",
+          "Nexus Shop : sur ordinateur, les boutons de l'en-tête ne sont plus écrasés (« MUSI », « APPARI », « TELIE ») ; ils gardent leur icône, et les libellés n'apparaissent que s'il y a la place."
+        ],
+        "Corrigé": [
+          "Couper les décors de saison dans Paramètres les retire tout de suite (avant, ils restaient jusqu'au changement de page)."
+        ]
+      }
+    },
     {
       "v": "1.40.1",
       "date": "16 décembre 2026",
