@@ -624,6 +624,9 @@ class SiteSettings(BaseModel):
         "Choisis le palier qui te ressemble. Tu peux résilier à tout moment."
     )
     about_title: str = "À propos de Station Nexus"
+    # la Chronologie modifiable depuis le crayon de la page À propos : textes réécrits, étapes masquées, étapes ajoutées
+    chrono_edits: Dict[str, Any] = Field(default_factory=dict)
+    chrono_ajouts: List[Dict[str, Any]] = Field(default_factory=list)
     home_vision_title: str = "Un univers créatif, une seule station"
     home_vision_image: str = ""
     home_vision_text: str = (
@@ -2343,12 +2346,42 @@ def _clean_branchements(d):
     return out
 
 
+_CHR_TXT = {"titre": 160, "date": 60, "pourquoi": 2000, "texte": 4000, "t": 120, "d": 60, "x": 600}
+_CHR_ID = re.compile(r"^(ch:)?[a-z0-9-]{2,40}$")
+
+
+def _clean_chrono(edits, ajouts):
+    """La Chronologie réécrite par l'admin : que du texte borné, et des images envoyées sur la Station (jamais une adresse extérieure)."""
+    e = {}
+    for k, v in (edits or {}).items() if isinstance(edits, dict) else []:
+        if k == "cache" and isinstance(v, list):
+            e["cache"] = [str(x)[:40] for x in v if isinstance(x, str) and _CHR_ID.match(x)][:80]
+        elif isinstance(k, str) and _CHR_ID.match(k) and isinstance(v, dict):
+            e[k] = {f: str(v[f])[:n] for f, n in _CHR_TXT.items() if isinstance(v.get(f), str)}
+        if len(e) > 120:
+            break
+    a = []
+    for x in (ajouts or [])[:40] if isinstance(ajouts, list) else []:
+        if not isinstance(x, dict) or not _CHR_ID.match(str(x.get("id", ""))) or not _CHR_ID.match(str(x.get("ch", ""))):
+            continue
+        y = {"id": x["id"], "ch": x["ch"]}
+        y.update({f: str(x[f])[:n] for f, n in _CHR_TXT.items() if f in ("titre", "date", "pourquoi", "texte") and isinstance(x.get(f), str)})
+        imgs = []
+        for im in (x.get("images") or [])[:4]:
+            if isinstance(im, list) and len(im) == 3 and isinstance(im[0], str) and re.match(r"^/api/journal-files/[0-9a-f-]{36}$", im[0]):
+                imgs.append([im[0], str(im[1])[:160], "pc" if im[2] == "pc" else "tel"])
+        y["images"] = imgs
+        a.append(y)
+    return e, a
+
+
 @api_router.put("/settings", response_model=SiteSettings)
 async def update_settings(payload: SiteSettings, _admin=Depends(require_admin)):
     data = payload.model_dump()
     data["branchements"] = _clean_branchements(data.get("branchements"))
     data["launch_sounds"] = _clean_branchements(data.get("launch_sounds"))
     data["demarrage"] = _clean_branchements(data.get("demarrage"))
+    data["chrono_edits"], data["chrono_ajouts"] = _clean_chrono(data.get("chrono_edits"), data.get("chrono_ajouts"))
     data["key"] = "site"
     await db.settings.update_one({"key": "site"}, {"$set": data}, upsert=True)
     return SiteSettings(**{k: v for k, v in data.items() if k != "key"})
@@ -3319,7 +3352,8 @@ async def about_page():
             "creator_name": s.get("creator_name") or d.creator_name,
             "creator_body": s.get("creator_body") if s.get("creator_body") is not None else d.creator_body,
             "creator_image": s.get("creator_image") or d.creator_image,
-            "pillars": s.get("about_pillars") if s.get("about_pillars") else d.about_pillars}
+            "pillars": s.get("about_pillars") if s.get("about_pillars") else d.about_pillars,
+            "chrono_edits": s.get("chrono_edits") or {}, "chrono_ajouts": s.get("chrono_ajouts") or []}
 
 
 @api_router.get("/membership/plan")

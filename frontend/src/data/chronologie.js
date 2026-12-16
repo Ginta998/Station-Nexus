@@ -185,3 +185,14 @@ export const ETAPES = [
     points: ["Quarantaine automatique", "Alerte rouge", "Question de secours"],
     images: [["securite", "La page Sécurité de Sayuri", "pc"], ["tour-rapport", "Le rapport, sur téléphone", "tel"]] },
 ];
+
+// La Chronologie telle que l'admin l'a réécrite (crayon de la page À propos) : textes remplacés, étapes masquées, étapes ajoutées
+export function chronoFusion(edits = {}, ajouts = []) {
+  const cache = new Set(edits.cache || []);
+  const chapitres = CHAPITRES.map((c) => ({ ...c, ...(edits["ch:" + c.k] || {}) }));
+  const base = ETAPES.filter((e) => !cache.has(e.id)).map((e) => ({ ...e, ...(edits[e.id] || {}) }));
+  const plus = (ajouts || []).filter((a) => a && a.ch && !cache.has(a.id)).map((a) => ({ points: [], ...a, images: a.images || [] }));
+  // une étape ajoutée prend place à la fin de son chapitre
+  const etapes = chapitres.flatMap((c) => [...base.filter((e) => e.ch === c.k), ...plus.filter((a) => a.ch === c.k)]);
+  return { chapitres, etapes };
+}

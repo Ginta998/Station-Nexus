@@ -110,7 +110,7 @@ function Back({ b, cover }) {
         <b className="nx-bk-t">{b.title}</b>
         {text && <p className="nx-bk-p">{text}{more}</p>}
         {list.length > 0 && <ol className="nx-bk-l">{list.slice(0, 6).map((x, i) => <li key={i}>{x}</li>)}</ol>}
-        <div className="nx-bk-foot"><span className="cx-spec">◈ CODEX · {t.label.toUpperCase()}<br />{list.length || 1} LAME{list.length > 1 ? "S" : ""} · {cote}</span><Bar /></div>
+        <div className="nx-bk-foot"><span className="cx-spec">◈ CODEX · {String(t?.label || "").toUpperCase()}<br />{list.length || 1} LAME{list.length > 1 ? "S" : ""} · {cote}</span><Bar /></div>
       </div>
     </div>
   ); }

@@ -24,7 +24,7 @@ function LienBadge({ who }) {
   const L = lienDe(m0, who);
   const t = L.suivant ? `Votre lien : ${L.nom}. Encore ${L.prochain - L.points} pour « ${L.suivant} » (conversations, secrets, quêtes).` : `Votre lien : ${L.nom}. Le plus haut.`;
   const h = humeur(m0, who);
-  return <> · <span className="eq-lien" title={t} data-testid={`eq-lien-${who}`}>{losanges(L.n)} {L.nom.toUpperCase()}{h && <em className={"eq-hum " + h}> · {MOT_HUMEUR[h].toUpperCase()}</em>}</span></>;
+  return <> · <span className="eq-lien" title={t} data-testid={`eq-lien-${who}`}>{losanges(L.n)} {L.nom.toUpperCase()}{h && <em className={"eq-hum " + h}> · {String(MOT_HUMEUR[h] || h).toUpperCase()}</em>}</span></>;
 }
 
 /*

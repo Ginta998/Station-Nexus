@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import { IoArrowBack, IoArrowForward, IoArrowDown, IoClose, IoMusicalNotesOutline, IoSwapHorizontalOutline, IoSwapVerticalOutline, IoExpandOutline } from "react-icons/io5";
 import { api } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
-import { CHAPITRES, ETAPES } from "@/data/chronologie";
+import { useQuery } from "@tanstack/react-query";
+import { chronoFusion } from "@/data/chronologie";
+import { getAboutPage } from "@/lib/api";
 import { EQUIPE } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
 import "@/components/tour/chronologie.css";
@@ -19,7 +21,7 @@ function useImage(nom, actif) {
   const [, setPret] = useState(0);
   useEffect(() => {
     if (!actif || cache.get(nom)) return undefined; let ok = true;
-    api.get(`/vision/chrono/${nom}`, { responseType: "blob" }).then((r) => { cache.set(nom, URL.createObjectURL(r.data)); if (ok) setPret((n) => n + 1); }).catch(() => {});
+    api.get(nom.startsWith("/api/") ? nom.slice(4) : `/vision/chrono/${nom}`, { responseType: "blob" }).then((r) => { cache.set(nom, URL.createObjectURL(r.data)); if (ok) setPret((n) => n + 1); }).catch(() => {});
     return () => { ok = false; };
   }, [nom, actif]);
   return cache.get(nom) || "";
@@ -93,6 +95,9 @@ function Visionneuse({ e, i, fermer, aller }) {
 
 export default function Chronologie({ publique = false }) {
   const { sfx } = useApp();
+  // les textes et étapes réécrits par l'admin (même requête que la page À propos)
+  const { data: apropos } = useQuery({ queryKey: ["about"], queryFn: getAboutPage, staleTime: 60000 });
+  const { chapitres: CHAPITRES, etapes: ETAPES } = useMemo(() => chronoFusion(apropos?.chrono_edits, apropos?.chrono_ajouts), [apropos]);
   // sur téléphone, le public lit seulement le récit : la frise y sacrifiait les captures
   const petit = useMemo(() => publique && typeof window !== "undefined" && window.matchMedia?.("(max-width: 700px)").matches, [publique]);
   const [sensChoisi, setSens] = useState(() => { try { return localStorage.getItem("nx-chrono-sens") || (publique ? "recit" : "frise"); } catch (_) { return publique ? "recit" : "frise"; } }); // le public lit d'abord le récit
@@ -102,9 +107,9 @@ export default function Chronologie({ publique = false }) {
     if (s === "frise") setTimeout(() => racine.current?.querySelector(".chr-cadre")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
   const racine = useRef(null); const piste = useRef(null);
   const [vis, setVis] = useState(null); const [chap, setChap] = useState(CHAPITRES[0].k);
-  const groupes = useMemo(() => CHAPITRES.map((c) => ({ ...c, etapes: ETAPES.filter((e) => e.ch === c.k) })).filter((c) => c.etapes.length), []);
-  const numero = useMemo(() => Object.fromEntries(ETAPES.map((e, i) => [e.id, i + 1])), []);
-  const couleur = useMemo(() => Object.fromEntries(CHAPITRES.map((c) => [c.k, c.c])), []);
+  const groupes = useMemo(() => CHAPITRES.map((c) => ({ ...c, etapes: ETAPES.filter((e) => e.ch === c.k) })).filter((c) => c.etapes.length), [CHAPITRES, ETAPES]);
+  const numero = useMemo(() => Object.fromEntries(ETAPES.map((e, i) => [e.id, i + 1])), [CHAPITRES, ETAPES]);
+  const couleur = useMemo(() => Object.fromEntries(CHAPITRES.map((c) => [c.k, c.c])), [CHAPITRES, ETAPES]);
   const nbCaps = ETAPES.reduce((a, e) => a + (e.images?.length || 0), 0);
   const amb = couleur[chap] || "#e2453a";
 
@@ -134,7 +139,7 @@ export default function Chronologie({ publique = false }) {
     if (fr) el.addEventListener("scroll", maj, { passive: true }); else window.addEventListener("scroll", maj, { passive: true, capture: true });
     el.addEventListener("wheel", roue, { passive: false }); maj();
     return () => { o.disconnect(); cancelAnimationFrame(raf); if (fr) el.removeEventListener("scroll", maj); else window.removeEventListener("scroll", maj, { capture: true }); el.removeEventListener("wheel", roue); };
-  }, [sens]);
+  }, [sens, groupes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const glisser = (d) => { const el = piste.current; if (!el) return; el.scrollBy({ left: d * Math.min(el.clientWidth * 0.75, 640), behavior: "smooth" }); };
   // la salle suivante, d'une flèche : descente douce jusqu'à elle
