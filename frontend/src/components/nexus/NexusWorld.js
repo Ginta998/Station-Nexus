@@ -1,7 +1,7 @@
 import CollectorVitrine from "@/components/nexus/CollectorVitrine";
 import { jouer as jouerPiste } from "@/lib/albumStore";
-const NEWW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir", "base", "sillon"];
-const LISTW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir"]; // les mondes dont les écrans intérieurs gardent leur mise en scène
+const NEWW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir", "base", "sillon", "console", "terminal"];
+const LISTW = ["eclats", "veillee", "odyssee", "grimoire", "cadran", "escadre", "manifeste", "reliques", "cozy", "dossier", "selection", "lacere", "fresque", "brume", "manoir", "console", "terminal"]; // les mondes dont les écrans intérieurs gardent leur mise en scène
 // Manifeste : un seul curseur (l'étoile) qui suit la ligne choisie, avec un rebond
 function MfCursor({ sel, tick, cls = "mf-cur" }) {
   const ref = useRef(null);
@@ -14,8 +14,8 @@ function MfCursor({ sel, tick, cls = "mf-cur" }) {
   return <span ref={ref} className={cls} aria-hidden="true"><i key={sel} /></span>;
 }
 // Pack d'icônes et pack de sons de chaque monde (Nexus OS)
-const WPACK = { lacere: "craie", fresque: "pinceau", dossier: "arrondi", selection: "pixel", cozy: "carnet", manifeste: "bloc", escadre: "hexa", veillee: "pinceau", odyssee: "hud", reliques: "aventure", eclats: "cyber", cadran: "", grimoire: "", base: "hud" };
-const WSND = { lacere: "neant", fresque: "rei", dossier: "laboratoire", selection: "megapole", cozy: "biome", manifeste: "punk", escadre: "neptune", veillee: "tengoku", odyssee: "yorha", reliques: "albatre", eclats: "akira", cadran: "elysium", grimoire: "glacier", base: "megapole" };
+const WPACK = { lacere: "craie", fresque: "pinceau", dossier: "arrondi", selection: "pixel", cozy: "carnet", manifeste: "bloc", escadre: "hexa", veillee: "pinceau", odyssee: "hud", reliques: "aventure", eclats: "cyber", cadran: "", grimoire: "", base: "hud", console: "hud", terminal: "hud" };
+const WSND = { lacere: "neant", fresque: "rei", dossier: "laboratoire", selection: "megapole", cozy: "biome", manifeste: "punk", escadre: "neptune", veillee: "tengoku", odyssee: "yorha", reliques: "albatre", eclats: "akira", cadran: "elysium", grimoire: "glacier", base: "megapole", console: "albatre", terminal: "yorha" };
 const PNAME = { start: "c-lire", resume: "c-lire", launch: "at-manuscrit", coulisses: "at-journal", boutique: "at-shop", neighbors: "at-reseau", making: "journal", credits: "membres", buy: "at-shop", collector: "etagere", support: "soutien", unlock: "c-selection", wish: "etagere", gallery: "voir", trailer: "at-cinema", intention: "c-ecrire", embeds: "partager", share: "partager", quit: "at-quitter" };
 // Les rubriques rangées par familles : l'accueil garde cinq lignes
 const GROUPS = { boutique: ["buy", "collector", "merch", "unlock"] }; // « Soutenir » reste toujours à l'accueil, bien en vue : c'est le bouton le plus important
@@ -34,12 +34,12 @@ const WFX = { veillee: { fx: { petals: 14 }, c: "#f4c4d2" }, grimoire: { fx: { r
 const FX_BASE = { petals: [14, "#f4c4d2"], rain: [34, "#c9dbe6"], embers: [7, "#ffb064"], stars: [20, "#f3d9a0"], particles: [8, "#d8d6cf"], snow: [20, "#ffffff"], fireflies: [10, "#ffe28a"] };
 const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
 const fxOf = (ws, wl) => { const f = wl?.fx; if (f === "none") return null; const q = { peu: 0.5, beaucoup: 2 }[wl?.fx_q] || 1; if (f && FX_BASE[f]) return { fx: { [f]: Math.round(FX_BASE[f][0] * q) }, c: FX_BASE[f][1] }; const d = WFX[ws]; if (!d) return null; return q === 1 ? d : { fx: Object.fromEntries(Object.entries(d.fx).map(([k, v]) => [k, Math.round(v * q)])), c: d.c }; };
-const WREC = { brume: "s-ames", manoir: "s-piano", manifeste: "s-heros", lacere: "s-ames", fresque: "s-sacre", escadre: "s-scifi", cozy: "s-bois", dossier: "s-minimal", veillee: "s-sirene", odyssee: "s-moderne", reliques: "s-piano", eclats: "s-grimoire", selection: "s-retro", cadran: "s-cristal", grimoire: "s-crepuscule" };
+const WREC = { brume: "s-ames", manoir: "s-piano", manifeste: "s-heros", lacere: "s-ames", fresque: "s-sacre", escadre: "s-scifi", cozy: "s-bois", dossier: "s-minimal", veillee: "s-sirene", odyssee: "s-moderne", reliques: "s-piano", eclats: "s-grimoire", selection: "s-retro", cadran: "s-cristal", grimoire: "s-crepuscule", console: "s-cristal", terminal: "s-moderne" };
 // L'ouverture de chaque monde : un vrai décor de Nexus OS sous l'image de l'œuvre, un mouvement de caméra, le titre ; une seconde
 
 const CK = (R) => Math.min(0.15, 1.7 / Math.max(R, 1)); // Cadran : l'écart entre deux titres, en part du rayon
 const RQ = { x: null, y: 0, sw: false, drag: false, tick: 0, wh: 0 }; // le glissé au doigt de Reliques
-const VMW = ["cadran", "escadre", "cozy", "veillee", "odyssee", "grimoire"]; // les mondes « liste de haut en bas »
+const VMW = ["cadran", "escadre", "cozy", "veillee", "odyssee", "grimoire", "console", "terminal"]; // les mondes « liste de haut en bas »
 import { relOf, legacyRel } from "@/lib/jaquette";
 import { creditsOf, CreditsRoll } from "@/components/nexus/Credits";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -148,8 +148,20 @@ export default function NexusWorld(p) {
   const introKey = wt?.intro && wt.intro !== "auto" ? wt.intro : ws;
   const look = wtLook(wt);
   // L'ouverture prend son temps : l'image s'installe d'abord, puis le geste du monde et le titre, ralentis d'un tiers.
-  const slowIntro = (el) => { if (!el || !NEWW.includes(ws) || !el.querySelectorAll || el.dataset.slow) return; el.dataset.slow = "1"; requestAnimationFrame(() => { try { el.querySelectorAll(".a,.b,b").forEach((n) => n.getAnimations().forEach((a) => { a.playbackRate = 0.7; a.currentTime = -350; })); } catch (e) {} }); };
-  const INTRO_TXT = { base: "", brume: item.title, manoir: item.title, eclats: item.title, veillee: item.title, odyssee: item.title, grimoire: item.title, cadran: item.title, escadre: item.title, manifeste: item.title, reliques: item.title, cozy: item.title, dossier: "Confidentiel", selection: item.title, lacere: item.title, fresque: item.title, sillon: "", dock: item.kanji || "夜", panorama: "OUVERTURE DE LA BAIE", sommaire: "Édition spéciale", vhs: "▶ PLAY", arcade: "INSERT COIN", cinema: item.title, yorha: "CONNEXION", sengoku: item.kanji || "始", cristal: "", hero: "", eve: "", cathedrale: "", couronne: "", trait: "", survivance: "" };
+  // le titre de l'ouverture tient toujours dans l'écran, quelle que soit sa longueur (mesuré une fois, sur une copie sans animation)
+  // le titre de l'ouverture tient toujours dans l'écran : sur deux lignes au plus, et plus petit seulement s'il le faut
+  // (mesuré une fois, sur une copie sans animation)
+  const ajusteIntro = (el) => { const b = el?.querySelector?.(":scope > b"); if (!b || b.dataset.fit) return; b.dataset.fit = "1";
+    try { const max = el.clientWidth * 0.86; const c = b.cloneNode(true);
+      c.style.cssText = `position:absolute;visibility:hidden;animation:none;transform:none;filter:none;white-space:normal;width:${max}px;max-width:none;overflow-wrap:normal;word-break:normal`; el.appendChild(c);
+      let fs = parseFloat(getComputedStyle(c).fontSize) || 32; let n = 0;
+      const trop = () => { const lh = parseFloat(getComputedStyle(c).lineHeight) || fs * 1.1; return c.scrollHeight > lh * 2.3 || c.scrollWidth > max + 1; };
+      while (trop() && n < 16 && fs > 16) { fs *= 0.92; c.style.fontSize = fs + "px"; n++; }
+      if (n) b.style.fontSize = fs + "px";
+      if (c.scrollHeight > (parseFloat(getComputedStyle(c).lineHeight) || fs) * 1.3) { b.style.whiteSpace = "normal"; b.style.maxWidth = max + "px"; }
+      c.remove(); } catch (_) { /* rien */ } };
+  const slowIntro = (el) => { ajusteIntro(el); if (!el || !NEWW.includes(ws) || !el.querySelectorAll || el.dataset.slow) return; el.dataset.slow = "1"; requestAnimationFrame(() => { try { el.querySelectorAll(".a,.b,b").forEach((n) => n.getAnimations().forEach((a) => { a.playbackRate = 0.7; a.currentTime = -350; })); } catch (e) {} }); };
+  const INTRO_TXT = { base: "", brume: item.title, manoir: item.title, eclats: item.title, veillee: item.title, odyssee: item.title, grimoire: item.title, cadran: item.title, escadre: item.title, console: item.title, terminal: item.title, manifeste: item.title, reliques: item.title, cozy: item.title, dossier: "Confidentiel", selection: item.title, lacere: item.title, fresque: item.title, sillon: "", dock: item.kanji || "夜", panorama: "OUVERTURE DE LA BAIE", sommaire: "Édition spéciale", vhs: "▶ PLAY", arcade: "INSERT COIN", cinema: item.title, yorha: "CONNEXION", sengoku: item.kanji || "始", cristal: "", hero: "", eve: "", cathedrale: "", couronne: "", trait: "", survivance: "" };
 
   // ---------- la pile d'écrans ----------
   const [stack, setStack] = useState([{ k: "home", sel: 0, n: 0 }]);
@@ -640,10 +652,13 @@ export default function NexusWorld(p) {
           </div>
         );
       }
-      case "escadre": case "cozy": {
-        const R = E.length > 1 ? E.length - 1 : 1;
+      case "escadre": case "cozy": case "console": case "terminal": {
+        const R = E.length > 1 ? E.length - 1 : 1; const hud = ws === "console" || ws === "terminal";
         return (
           <div className={"nw-home h-vm v-" + ws + " lv-" + level} data-testid={"nw-" + ws}>
+            {/* Console et Terminal : l'habillage d'un menu de jeu Nexus (crochets aux coins, repère, compteur, hachures) */}
+            {hud && <div className="hx-deco" aria-hidden="true"><i className="hx-c tl" /><i className="hx-c tr" /><i className="hx-c bl" /><i className="hx-c br" />
+              <span className="hx-id"><b>//</b> SN-{pad2(sel + 1)} <em>↙</em></span><span className="hx-cpt">{pad2(sel + 1)}/{pad2(E.length)}</span><span className="hx-hach" /><span className="hx-fil" /></div>}
             {ws === "cadran" && <div className="cd-orb" aria-hidden="true"><span className="cd-img" key={"o" + cur.id} style={cur.img ? bgu(cur.img) : bgu(art)} /><span className="cd-ring" /><span className="cd-ring r2" /></div>}
             <div className="vm-head">{title}</div>
             <nav className="vm-list" style={{ "--k": CK(E.length - 1) }} aria-label={level === "home" ? item.title : titleOf({ k: level })}>
@@ -655,7 +670,7 @@ export default function NexusWorld(p) {
                   <span className="vm-go" aria-hidden="true"><IoChevronForward size={16} /></span>
                 </button>))}
             </nav>
-            {(ws === "odyssee" || ws === "cadran" || ws === "escadre") && <aside className="vm-side" key={"s" + cur.id}>
+            {(ws === "odyssee" || ws === "cadran" || ws === "escadre" || hud) && <aside className="vm-side" key={"s" + cur.id}>
               <p className="vm-k">{cur.n} / {pad2(E.length)}{cur.count && level === "home" ? ` · ${cur.count}` : ""}</p>
               <h2>{cur.label}</h2>
               {(cur.desc || level === "home") && <p className="vm-d">{cur.desc || item.synopsis}</p>}
@@ -873,7 +888,7 @@ export default function NexusWorld(p) {
           {Win(c, "w-crys")}
         </div>
       );
-      case "base": case "eclats": case "veillee": case "odyssee": case "grimoire": case "cadran": case "escadre": case "manifeste": case "reliques": case "cozy": case "dossier": case "selection": case "lacere": case "fresque": case "brume": case "manoir": return WorldList(secE, c.sel, "home");
+      case "base": case "eclats": case "veillee": case "odyssee": case "grimoire": case "cadran": case "escadre": case "manifeste": case "reliques": case "cozy": case "dossier": case "selection": case "lacere": case "fresque": case "brume": case "manoir": case "console": case "terminal": return WorldList(secE, c.sel, "home");
       // ---- Vinyle : la pochette, le disque qui sort et tourne, la liste des pistes ; en bas, le bandeau qui défile comme des paroles
       case "sillon": {
         const isAlb = item.launch_type === "album" && (item.tracks || []).length > 0;

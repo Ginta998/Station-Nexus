@@ -1,6 +1,21 @@
 {
-  "version": "1.38.0",
+  "version": "1.39.0",
   "patches": [
+    {
+      "v": "1.39.0",
+      "date": "16 décembre 2026",
+      "title": "Lot 2 : le démarrage, deux mondes Nexus, des titres qui tiennent",
+      "groups": {
+        "Nouveau": [
+          "Deux mondes de création « Nexus » : Console (le clair : boutons numérotés, crochets aux coins, hachures, l'image posée comme un écran) et Terminal (le sombre : rayures en biais, menu à droite, le choix allumé). Ils suivent la police de ta Station."
+        ],
+        "Amélioré": [
+          "Le démarrage ne demande plus qu'un geste : la scène finie, la Station s'ouvre d'elle-même dans une sortie animée (plus de bouton « Entrer » perdu en bas).",
+          "Le titre d'ouverture d'un monde tient toujours dans l'écran : sur deux lignes au plus, plus petit seulement s'il le faut.",
+          "La fiche d'une œuvre est plus fluide : le monde qu'elle recouvre n'est plus dessiné pendant qu'elle est ouverte."
+        ]
+      }
+    },
     {
       "v": "1.38.0",
       "date": "16 décembre 2026",

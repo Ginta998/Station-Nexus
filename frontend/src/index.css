@@ -194,8 +194,10 @@ body {
 html[data-intro] #root{visibility:hidden}
 html[data-intro] .intro-root{visibility:visible}
 .intro-root { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #050505; }
-.intro-out { animation: introFadeOut 0.6s ease forwards; }
-@keyframes introFadeOut { to { opacity: 0; visibility: hidden; } }
+.intro-out { animation: introFadeOut 0.9s cubic-bezier(.4,0,.2,1) forwards; pointer-events: none; }
+/* la sortie du démarrage : la scène s'avance vers nous et se dissout, la Station apparaît derrière */
+@keyframes introFadeOut { 0% { opacity: 1; transform: scale(1); filter: blur(0) brightness(1); } 35% { opacity: 1; filter: blur(0) brightness(1.25); } 100% { opacity: 0; visibility: hidden; transform: scale(1.08); filter: blur(10px) brightness(1.4); } }
+@media (prefers-reduced-motion:reduce){ .intro-out { animation: introFadeOutDoux .5s ease forwards; } @keyframes introFadeOutDoux { to { opacity: 0; visibility: hidden; } } }
 
 @keyframes introSun { 0% { transform: scale(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 

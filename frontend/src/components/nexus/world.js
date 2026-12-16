@@ -7,7 +7,7 @@ export const WORLD_STYLES = {
   cinema: "Salle de cinéma", vhs: "Magnétoscope", arcade: "Borne d'arcade", yorha: "Archives", eve: "Orbite", hero: "Arène",
   cathedrale: "Cathédrale", couronne: "Couronne", trait: "Trait", sengoku: "Sengoku", survivance: "Survivance", cristal: "Cristal",
   dock: "Shibuya", panorama: "Hangar", sommaire: "Gazette",
-  eclats: "Éclats", veillee: "Veillée", odyssee: "Signal", grimoire: "Averse", cadran: "Astrolabe", escadre: "Escadre", manifeste: "Manifeste", reliques: "Reliques", cozy: "Cozy", dossier: "Confidentiel", selection: "Néon", lacere: "Lacéré", brume: "Brume", manoir: "Manoir", fresque: "Fresque", base: "Base", sillon: "Vinyle",
+  eclats: "Éclats", veillee: "Veillée", odyssee: "Signal", grimoire: "Averse", cadran: "Astrolabe", escadre: "Escadre", console: "Console", terminal: "Terminal", manifeste: "Manifeste", reliques: "Reliques", cozy: "Cozy", dossier: "Confidentiel", selection: "Néon", lacere: "Lacéré", brume: "Brume", manoir: "Manoir", fresque: "Fresque", base: "Base", sillon: "Vinyle",
 };
 // Masqués : gardés (une œuvre qui les utilise les garde), mais rangés à part dans l'atelier
 export const WORLD_MASKED = ["cinema", "vhs", "yorha", "eve", "hero", "cathedrale", "couronne", "trait", "sengoku", "survivance", "cristal", "dock", "panorama", "sommaire", "base"];

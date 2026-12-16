@@ -48,7 +48,7 @@ const MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet"
 const LEGACY = { manga: "hero", vinyle: "eve", roman: "yorha" };
 // Les mondes rangés par concept : on choisit d'abord une façon de naviguer, puis un monde, sur l'aperçu réel de l'œuvre
 const CONCEPTS = [
-  ["classique", "Classique", "La liste à gauche, comme la plupart des jeux", ["manifeste", "lacere", "fresque", "escadre", "cozy", "dossier"]],
+  ["classique", "Classique", "La liste à gauche, comme la plupart des jeux", ["manifeste", "lacere", "fresque", "escadre", "cozy", "dossier", "console", "terminal"]],
   ["centre", "Centré", "Le titre et le menu au milieu, l'image autour", ["veillee", "odyssee", "brume", "manoir"]],
   ["grille", "Grille", "Des cartes ou des lames qu'on fait défiler au doigt", ["reliques", "eclats", "selection"]],
   ["cadran", "Cadran", "Les rubriques posées sur un cercle", ["cadran", "grimoire"]],
@@ -63,6 +63,7 @@ const STYLE_HINT = {
   survivance: "Tons sourds, notes scotchées, sobriété", cristal: "Verre, lumière, typographie fine",
   eclats: "Une lame par rubrique, l'affiche découpée", brume: "Centré, horreur : l'image noyée dans un brouillard qui dérive, un trait rouge sous le choix", manoir: "Centré, horreur : la machine à écrire du manoir, une lumière qui vacille", veillee: "Centré, façon conte : l'image dans un papier déchiré, un ovale orné", odyssee: "Centré, science-fiction : des crochets qui glissent, un écran à lignes",
   grimoire: "Le même barillet sur le côté, en mélancolie : l'image dans un médaillon d'argent, la pluie qui tombe", cadran: "L'image dans un cercle doré, les titres le long de l'anneau", escadre: "Panneaux inclinés, l'affiche comme une planète", manifeste: "Lettres géantes en diagonale, le choix sur une étoile rouge", reliques: "De hautes cartes encadrées qu'on fait tourner au doigt", cozy: "Un carnet à spirale, des cadres crème et bois, des lucioles", lacere: "Des bandes de papier noir déchiré, la choisie en crème", fresque: "De grandes capitales en cascade, la choisie sur un bandeau blanc", dossier: "La fiche du personnel : la photo agrafée, la feuille, le tampon", selection: "Le grand numéro, la carte choisie en grand, les autres en file",
+  console: "Un menu de jeu Nexus en clair : boutons numérotés, crochets aux coins, hachures", terminal: "Un menu de jeu Nexus dans le noir : rayures en biais, menu à droite, le choix allumé",
   base: "L'accueil d'un jeu : l'affiche en grand, la tuile Continuer, la mosaïque", sillon: "Pour la musique : la pochette, le disque, les titres",
 };
 const LAUNCH = [

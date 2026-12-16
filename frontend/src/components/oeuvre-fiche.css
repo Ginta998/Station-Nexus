@@ -418,3 +418,6 @@ html.eco .ob,html.eco .ob *{filter:none!important}
   .of-haut .of-rei{grid-column:2;grid-row:1;align-self:end;margin:0 max(18px,4vw) 28px 0}
   .of-haut .of-idt{grid-row:2}
 }
+/* la fiche ouverte : ce qu'elle recouvre n'est plus peint, le défilement de la fiche reste fluide */
+html.of-ouvert .nw,html.of-ouvert .nw-world,html.of-ouvert .vm-world{visibility:hidden}
+html.of-ouvert .nw *{animation-play-state:paused!important}
