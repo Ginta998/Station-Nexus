@@ -15,7 +15,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IoArrowBack, IoCheckmarkCircle, IoAddOutline, IoTrashOutline, IoCloudUploadOutline, IoPlay, IoDownloadOutline, IoVolumeMute, IoVolumeHigh, IoStar, IoStarOutline, IoShuffle, IoArrowUp, IoArrowDown, IoImageOutline, IoColorPaletteOutline, IoMusicalNotes, IoPersonOutline, IoShieldHalfOutline , IoDocumentTextOutline } from "react-icons/io5";
 import { toast } from "sonner";
-import { useThemeList, baseOf as baseOfTheme, themeDef } from "@/lib/themeStore";
+import { useThemeList, useThemeState, baseOf as baseOfTheme, themeDef } from "@/lib/themeStore";
 import { decorOf } from "@/lib/decors";
 import { UI_SCALES } from "@/lib/uiScale";
 import { getCover, setCover, fileToCover, registerAmbiences } from "@/lib/covers";
@@ -1119,14 +1119,16 @@ export default function Settings() {
 }
 
 function UiSoundPicker({ theme, soundPack, setPack, themeSfx = {}, setThemeSfx }) {
-  const base = baseOfTheme(theme);
-  const auto = SOUND_PACKS.find((p) => p.key === packForTheme(base));
+  const ts = useThemeState();
+  const tp = themeDef(theme, ts)?.sfx_pack;
+  const themePack = tp && tp !== "auto" && SOUND_PACKS.some((p) => p.key === tp) ? tp : packForTheme(baseOfTheme(theme));
+  const auto = SOUND_PACKS.find((p) => p.key === themePack);
   const opts = [{ key: "auto", label: "Par défaut", hint: `Son du thème · ${auto?.label}` }, ...SOUND_PACKS, { key: "silence", label: "Silence", hint: "Aucun son, sur tous les thèmes" }];
   const lastHover = useRef(0);
   const cur = soundPack === "silence" ? "silence" : themeSfx[theme] || "auto";
-  const hover = (k) => { const n = Date.now(); if (k === "silence" || n - lastHover.current < 120) return; lastHover.current = n; playUiSound("hover", k === "auto" ? packForTheme(base) : k); };
+  const hover = (k) => { const n = Date.now(); if (k === "silence" || n - lastHover.current < 120) return; lastHover.current = n; playUiSound("hover", k === "auto" ? themePack : k); };
   // Le choix s'applique au thème actif ; chaque autre thème garde son propre son
-  const pick = (k) => { if (k === "silence") { setPack("silence"); return; } setPack("auto"); setThemeSfx?.(theme, k); playUiSound("select", k === "auto" ? packForTheme(base) : k); };
+  const pick = (k) => { if (k === "silence") { setPack("silence"); return; } setPack("auto"); setThemeSfx?.(theme, k); playUiSound("select", k === "auto" ? themePack : k); };
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" data-testid="ui-sound-grid">
       {opts.map((o) => {

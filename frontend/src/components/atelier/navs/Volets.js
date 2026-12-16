@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoClose, IoExpandOutline, IoPlay, IoPause, IoPlaySkipBack, IoPlaySkipForward, IoSwapHorizontal, IoSwapVertical } from "react-icons/io5";
 import { PAGES, pageLabel } from "@/components/atelier/groups";
@@ -151,7 +151,7 @@ function Noeud({ n, path, set, tree, main, onFermer, onGrand }) {
   return (
     <div ref={box} className={"sp-" + n.t}>
       {n.c.map((c, i) => [
-        <div key={"p" + i} className="sp-cell" style={{ flex: `${r[i]} 1 0` }}><Noeud n={c} path={[...path, i]} set={set} tree={tree} main={main} onFermer={onFermer} onGrand={onGrand} /></div>,
+        <div key={"p" + i} className="sp-cell" style={{ flex: `${r[i]} 1 0` }}>{createElement(Noeud, { n: c, path: [...path, i], set, tree, main, onFermer, onGrand })}</div>,
         i < n.c.length - 1 && <div key={"d" + i} className="sp-div" role="separator" aria-orientation={n.t === "row" ? "vertical" : "horizontal"} onPointerDown={tirer(i)}>
           <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => set(intervertir(tree, path))} title="Intervertir" aria-label="Intervertir les positions">{n.t === "row" ? <IoSwapHorizontal /> : <IoSwapVertical />}</button></div>,
       ])}
