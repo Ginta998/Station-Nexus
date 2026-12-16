@@ -10,6 +10,7 @@ import "@/themes-new.css";
 import "@/themes-labo.css";
 import "@/themes-laboclair-atelier.css";
 import App from "@/App";
+import { Garde } from "@/components/garde/Garde";
 import { guardHost } from "@/lib/defense";
 chargerKusanagi(); // la police de la marque (Shop, Marketplace, artefacts)
 
@@ -30,7 +31,7 @@ const queryClient = new QueryClient({
 const root = ReactDOM.createRoot(document.getElementById("root"));
 const render = () => root.render(
   <QueryClientProvider client={queryClient}>
-    <App />
+    <Garde nom="STATION"><App /></Garde>
   </QueryClientProvider>
 );
 // l'essai attend l'API d'exemple avant la première requête

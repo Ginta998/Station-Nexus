@@ -2,6 +2,17 @@ import { Component } from "react";
 
 // Garde : si une page plante, on ne laisse jamais un écran blanc.
 // On montre ce qui s'est passé (à envoyer en capture), et deux portes : réessayer, revenir à la Station.
+// dernier recours : on oublie le thème choisi et la version GitHub en cours, puis on recharge l'accueil
+const reparer = () => {
+  try {
+    const ls = window.localStorage; ls.removeItem("sx_theme");
+    const v = window.__NX_LIVE;
+    if (v && !v.test) { const bad = JSON.parse(ls.getItem("nx_live_bad") || "[]"); bad.push(v.version); ls.setItem("nx_live_bad", JSON.stringify(bad.slice(-10))); }
+    ls.removeItem("nx_live");
+  } catch (_) { /* rien */ }
+  window.location.replace("/");
+};
+
 export class Garde extends Component {
   constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(err) { return { err }; }
@@ -22,6 +33,7 @@ export class Garde extends Component {
             <button type="button" onClick={() => this.setState({ err: null })} style={{ padding: "12px 18px", background: "#e2453a", color: "#0a0a0a", font: "600 14px system-ui", border: 0, cursor: "pointer" }}>Réessayer</button>
             <button type="button" onClick={() => { try { window.location.hash = ""; } catch (_) { /* rien */ } window.location.reload(); }} style={{ padding: "12px 18px", background: "rgba(241,235,224,.1)", color: "#f1ebe0", font: "600 14px system-ui", border: 0, cursor: "pointer" }}>Recharger</button>
           </div>
+          <button type="button" data-testid="garde-reset" onClick={reparer} style={{ justifySelf: "start", padding: 0, background: "none", border: 0, color: "#f1ebe0", opacity: .75, textDecoration: "underline", font: "500 13px system-ui", cursor: "pointer" }}>Toujours bloqué ? Revenir au thème par défaut et à la version Emergent</button>
         </div>
       </div>
     );

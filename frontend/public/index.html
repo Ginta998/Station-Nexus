@@ -71,8 +71,7 @@
           var cached = get("nx_live", null);
           if (cached && bad.indexOf(cached.version) >= 0) cached = null;
           var tok = null; try { tok = ls.getItem("sx_token"); } catch (e) {}
-          // Version déjà connue : démarrage immédiat, la vérification ne sert qu'à la prochaine visite.
-          if (cached && !test) boot(cached);
+          // On demande toujours au serveur quelle version lancer : la copie gardée ne sert que s'il ne répond pas.
           try {
             var x = new XMLHttpRequest();
             x.open("GET", B + "/api/site/live" + (test ? "?test=" + encodeURIComponent(test) : ""));
