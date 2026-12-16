@@ -75,12 +75,13 @@ function Apparait({ children, className = "", delai = 0, as: T = "div" }) {
 
 export default function About() {
   const nav = useNavigate();
-  const { isAdmin, sfx, enterMediaMode, exitMediaMode } = useApp();
+  const { isAdmin, sfx } = useApp();
   const { data, refetch } = useQuery({ queryKey: ["about"], queryFn: getAboutPage });
   const [onglet, setOnglet] = useState(() => (typeof window !== "undefined" && window.location.hash === "#chronologie" ? "chronologie" : "vision"));
   const [parler, setParler] = useState(false); const [edit, setEdit] = useState(false); const [draft, setDraft] = useState(null);
   const page = useRef(null);
-  useEffect(() => { enterMediaMode?.(); document.body.classList.add("mna-ouvert"); return () => { exitMediaMode?.(); document.body.classList.remove("mna-ouvert"); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // la musique de la Station continue ici (une seule à la fois) : la page ne la coupe pas
+  useEffect(() => { document.body.classList.add("mna-ouvert"); return () => document.body.classList.remove("mna-ouvert"); }, []);
   const choisir = (k) => { try { sfx("select"); } catch (_) { /* rien */ } setOnglet(k); page.current?.scrollTo({ top: 0, behavior: "smooth" }); try { window.history.replaceState(null, "", k === "chronologie" ? "#chronologie" : window.location.pathname); } catch (_) { /* rien */ } };
   const fermer = () => { try { sfx("back"); } catch (_) { /* rien */ } if (window.history.length > 1) nav(-1); else nav("/"); };
   const paras = useMemo(() => String(data?.body || "").split("\n").map((x) => x.trim()).filter(Boolean), [data]);

@@ -188,3 +188,28 @@
 .chr-membre span{font-size:12px;color:var(--ch-dim);line-height:1.3}
 .chr-membre em{font-size:11.5px;line-height:1.35;color:var(--ch-ink);font-style:italic;opacity:.85}
 @media (max-width:560px){.chr-equipe{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ——— 1.37 : le récit vivant ——— */
+.chr-sens.cache{display:none}
+/* la flèche « salle suivante » : en bas à gauche, loin de la bulle de Mina */
+.chr-suite{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;
+  min-height:46px;padding:0 16px;border:0;background:var(--amb);color:#0a0a0a;font:600 14px "Lexend",system-ui,sans-serif;cursor:pointer;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);box-shadow:0 14px 34px rgba(0,0,0,.45);transition:background-color 1.2s ease}
+.chr-suite svg{animation:chr-bas 1.8s ease-in-out infinite}
+@keyframes chr-bas{50%{transform:translateY(4px)}}
+@media (max-width:520px){.chr-suite span{display:none}.chr-suite{padding:0 14px}}
+/* chaque salle entre en scène : elle monte, se redresse, puis son « pourquoi » arrive */
+.chr.recit .chr-etape{transform:translateY(70px) scale(.94);filter:saturate(.4) brightness(.8);transition:opacity .9s ease,transform 1.1s cubic-bezier(.16,.8,.12,1),filter 1.2s ease}
+.chr.recit .chr-etape.vu{transform:none;filter:none}
+.chr.recit .chr-etape .chr-pq,.chr.recit .chr-etape .chr-corps>p,.chr.recit .chr-etape .chr-equipe{opacity:0;transform:translateY(18px);transition:opacity .8s ease .35s,transform .9s cubic-bezier(.2,.7,.1,1) .35s}
+.chr.recit .chr-etape.vu .chr-pq,.chr.recit .chr-etape.vu .chr-corps>p,.chr.recit .chr-etape.vu .chr-equipe{opacity:1;transform:none}
+.chr.recit .chr-etape.vu .chr-corps>p{transition-delay:.55s}
+/* un nouveau chapitre : un rideau de sa couleur passe, son grand chiffre s'allume */
+.chr-chap{overflow:hidden}
+.chr-chap::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--c) 55%,transparent) 50%,transparent 70%);transform:translateX(-110%)}
+.chr-chap.centre::before{animation:chr-rideau 1.4s cubic-bezier(.3,.6,.2,1) both}
+@keyframes chr-rideau{to{transform:translateX(110%)}}
+.chr-chap>*:not(.chr-romain){position:relative;z-index:1}
+.chr-chap .chr-romain{transition:color 1s ease,opacity 1s ease}
+.chr-chap.centre .chr-romain{color:color-mix(in srgb,var(--c) 70%,transparent);opacity:1}
+@media (prefers-reduced-motion:reduce){.chr.recit .chr-etape,.chr.recit .chr-etape *{transition:none!important;transform:none!important;filter:none!important;opacity:1!important}.chr-chap::before{display:none}}

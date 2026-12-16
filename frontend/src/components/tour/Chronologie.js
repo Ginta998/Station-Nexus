@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IoArrowBack, IoArrowForward, IoClose, IoMusicalNotesOutline, IoSwapHorizontalOutline, IoSwapVerticalOutline, IoExpandOutline } from "react-icons/io5";
+import { IoArrowBack, IoArrowForward, IoArrowDown, IoClose, IoMusicalNotesOutline, IoSwapHorizontalOutline, IoSwapVerticalOutline, IoExpandOutline } from "react-icons/io5";
 import { api } from "@/lib/api";
+import { useApp } from "@/context/AppContext";
 import { CHAPITRES, ETAPES } from "@/data/chronologie";
 import { EQUIPE } from "@/data/equipe";
 import Visage from "@/components/equipe/Visage";
@@ -90,7 +91,11 @@ function Visionneuse({ e, i, fermer, aller }) {
 }
 
 export default function Chronologie({ publique = false }) {
-  const [sens, setSens] = useState(() => { try { return localStorage.getItem("nx-chrono-sens") || (publique ? "recit" : "frise"); } catch (_) { return publique ? "recit" : "frise"; } }); // le public lit d'abord le récit
+  const { sfx } = useApp();
+  // sur téléphone, le public lit seulement le récit : la frise y sacrifiait les captures
+  const petit = useMemo(() => publique && typeof window !== "undefined" && window.matchMedia?.("(max-width: 700px)").matches, [publique]);
+  const [sensChoisi, setSens] = useState(() => { try { return localStorage.getItem("nx-chrono-sens") || (publique ? "recit" : "frise"); } catch (_) { return publique ? "recit" : "frise"; } }); // le public lit d'abord le récit
+  const sens = petit ? "recit" : sensChoisi;
   const choisir = (s) => { setSens(s); try { localStorage.setItem("nx-chrono-sens", s); } catch (_) { /* rien */ }
     // en frise, la piste vient se poser sous les barres : on lit ensuite de gauche à droite, sans redescendre
     if (s === "frise") setTimeout(() => racine.current?.querySelector(".chr-cadre")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
@@ -103,7 +108,7 @@ export default function Chronologie({ publique = false }) {
   const amb = couleur[chap] || "#e2453a";
 
   // la salle au centre (et la couleur de son chapitre) : un seul observateur, rien de calculé pendant le défilement
-  const barre = useRef(null);
+  const barre = useRef(null); const courant = useRef(null); const sonne = useRef(0);
   useEffect(() => {
     const el = piste.current; if (!el || typeof IntersectionObserver === "undefined") return undefined;
     const fr = sens === "frise";
@@ -111,6 +116,8 @@ export default function Chronologie({ publique = false }) {
       xs.forEach((x) => x.target.classList.toggle("centre", x.isIntersecting));
       const v = xs.filter((x) => x.isIntersecting).sort((p, q) => q.intersectionRatio - p.intersectionRatio)[0];
       const k = v?.target.dataset.chap; if (k) setChap((c) => (c === k ? c : k));
+      // une salle nouvelle arrive au centre : un son doux (pas au chargement, pas en rafale)
+      if (v && v.target !== courant.current) { const t = Date.now(); if (courant.current && t - sonne.current > 450) { try { sfx("nav"); } catch (_) { /* rien */ } sonne.current = t; } courant.current = v.target; }
     }, fr ? { root: el, rootMargin: "0px -30% 0px -30%", threshold: [0, 0.3, 0.6] } : { rootMargin: "-35% 0px -35% 0px", threshold: [0, 0.3] });
     el.querySelectorAll(".chr-etape,.chr-chap").forEach((x) => o.observe(x));
     // la barre de visite : posée directement, sans redessiner la page
@@ -126,6 +133,12 @@ export default function Chronologie({ publique = false }) {
   }, [sens]);
 
   const glisser = (d) => { const el = piste.current; if (!el) return; el.scrollBy({ left: d * Math.min(el.clientWidth * 0.75, 640), behavior: "smooth" }); };
+  // la salle suivante, d'une flèche : descente douce jusqu'à elle
+  const suivante = () => {
+    const xs = [...(piste.current?.querySelectorAll(".chr-etape,.chr-chap,.chr-fin") || [])];
+    const h = window.innerHeight; const t = xs.find((x) => x.getBoundingClientRect().top > h * 0.3);
+    if (t) { try { sfx("nav"); } catch (_) { /* rien */ } t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  };
   const aller = (id) => { const t = document.getElementById(id); if (!t) return; if (sens === "frise") { const el = piste.current; el.scrollTo({ left: t.offsetLeft - (el.clientWidth - t.offsetWidth) / 2, behavior: "smooth" }); } else t.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const clavier = (ev) => { if (sens !== "frise") return; if (ev.key === "ArrowRight") { ev.preventDefault(); glisser(1); } if (ev.key === "ArrowLeft") { ev.preventDefault(); glisser(-1); } };
   const allerVis = useCallback((d) => setVis((v) => ({ ...v, i: (v.i + d + v.e.images.length) % v.e.images.length })), []);
@@ -145,7 +158,7 @@ export default function Chronologie({ publique = false }) {
           <div><dt>{nbCaps}</dt><dd>captures</dd></div>
           <div><dt>5</dt><dd>mois de Station</dd></div>
         </dl>
-        <div className="chr-sens" role="group" aria-label="Façon de lire">
+        <div className={"chr-sens" + (petit ? " cache" : "")} role="group" aria-label="Façon de lire">
           <button className={sens === "frise" ? "on" : ""} aria-pressed={sens === "frise"} onClick={() => choisir("frise")} data-testid="chr-frise"><IoSwapHorizontalOutline aria-hidden="true" />La frise</button>
           <button className={sens === "recit" ? "on" : ""} aria-pressed={sens === "recit"} onClick={() => choisir("recit")} data-testid="chr-recit"><IoSwapVerticalOutline aria-hidden="true" />Le récit</button>
         </div>
@@ -172,6 +185,7 @@ export default function Chronologie({ publique = false }) {
           ))}
           <div className="chr-fin" data-chap="voix"><small className="mono">// LA SUITE</small><p>La prochaine grande étape s'écrira ici.</p></div>
         </div>
+        {sens === "recit" && publique && <button className="chr-suite" onClick={suivante} aria-label="Salle suivante" data-testid="chr-suite"><IoArrowDown size={18} /><span>Salle suivante</span></button>}
         {sens === "frise" && <button className="chr-fl d" onClick={() => glisser(1)} aria-label="Étapes suivantes"><IoArrowForward size={20} /></button>}
       </div>
 

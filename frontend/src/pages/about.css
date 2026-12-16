@@ -154,3 +154,7 @@ body.mna-ouvert{overflow:hidden}
 .mna-jamais span{font-size:15.5px;color:var(--ink)}
 .mna-jamais span+span::before{content:"·";margin-right:18px;color:var(--dim)}
 .mna-demain .mna-futur:last-child{grid-column:1/-1}
+/* la chronologie dans l'espace de Mina : la barre des chapitres pleine (rien ne passe dessous), et l'ambiance du chapitre teinte tout l'écran */
+.mna .chr-chaps{background:#0b0a0c!important;top:var(--barre);box-shadow:0 10px 18px -10px rgba(0,0,0,.8)}
+.mna .chr-amb{position:fixed;inset:0;opacity:.34;transition:background-color 1.6s ease;-webkit-mask:radial-gradient(ellipse 90% 70% at 50% 40%,#000 0%,transparent 72%);mask:radial-gradient(ellipse 90% 70% at 50% 40%,#000 0%,transparent 72%)}
+.mna .chr-etape,.mna .chr-chap{scroll-margin-top:calc(var(--barre) + 60px)}
