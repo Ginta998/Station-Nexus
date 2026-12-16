@@ -16,7 +16,7 @@ import { urlIci } from "@/lib/station";
 // les couleurs et les polices du thème. Entrer dans une œuvre passe par le lancement Nexus (nx-start).
 const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 const launch = (id, quick = false) => window.dispatchEvent(new CustomEvent("nx-start", { detail: { id, quick } }));
-const FMT = { livre: "Livre", vhs: "VHS", vinyle: "Vinyle", bd: "BD", manga: "Manga", tableau: "Tableau", cd: "CD" };
+const FMT = { livre: "Livre", codex: "Codex", vhs: "VHS", vinyle: "Vinyle", bd: "BD", manga: "Manga", tableau: "Tableau", cd: "CD" };
 export const univSlug = (name) => encodeURIComponent((name || "").trim());
 // Ouvre la fenêtre d'un univers (l'accueil l'écoute)
 export const openUnivers = (name) => window.dispatchEvent(new CustomEvent("nx-univers", { detail: { name } }));
@@ -95,7 +95,7 @@ function Cartes({ objs, featured }) {
       <div className="nx-qrow">{l.map((o) => { const p = progressOf(o.it); return (
         <button key={o.id} className="nx-qcard" onClick={() => launch(o.id, true)} {...pressMenu(objMenu(o))}>
           <span className="nx-qart"><Face b={o} cover={o.cover} upcoming={o.up} /><em><IoPlay size={16} /></em></span>
-          <span className="nx-qtx"><small className="mono">{FMT[o.format].toUpperCase()} · {o.roomLabel.toUpperCase()}</small><b>{o.title}</b><small className="mono nx-qp">{p ? p.label : o.up ? "À VENIR" : "LANCER"}</small>{p && <span className="nx-qbar"><i style={{ width: `${Math.round(p.ratio * 100)}%` }} /></span>}</span>
+          <span className="nx-qtx"><small className="mono">{String(FMT[o.format] || o.format || "").toUpperCase()} · {String(o.roomLabel || "").toUpperCase()}</small><b>{o.title}</b><small className="mono nx-qp">{p ? p.label : o.up ? "À VENIR" : "LANCER"}</small>{p && <span className="nx-qbar"><i style={{ width: `${Math.round(p.ratio * 100)}%` }} /></span>}</span>
         </button>); })}
       </div>
     </section>
