@@ -29,7 +29,7 @@ export const ETAPES = [
     pourquoi: "Un site vitrine ne suffisait pas : mes univers ont des mondes, des personnages, des scènes, de la musique. Je voulais qu'on puisse s'y perdre, pas seulement les regarder.",
     texte: "Une bibliothèque de mes univers, rangée en Mondes, Histoires et Scènes. Chaque fiche a son pitch, sa vision d'ensemble, ses arcs, ses personnages, son moodboard et sa musique, comme pour Le Monde des Fonctionnaires de la Mort et ses Régulateurs. L'ancêtre des fiches de la Station et de l'Atelier.",
     points: ["Univers, Histoires, Documentaires", "Fiches : pitch, arcs, moodboard, musique"],
-    images: [["origine-library", "Tengoku Library : la fiche des Régulateurs", "tel"]] },
+    images: [["origine-library", "Tengoku Library : les univers et les histoires", "tel"]] },
   { id: "station-wix", ch: "origines", mois: "2025-06", date: "Avant la Station", titre: "Le premier Station Nexus",
     pourquoi: "J'ai eu plein d'échecs, et j'ai beaucoup appris : sur le code, sur l'expérience des gens, en testant tout et en voyant ce qui ne marchait pas. La Station Nexus d'aujourd'hui est le résultat de ces années de recherche.",
     texte: "Le nom existe déjà : une plateforme en ligne pour faire découvrir les services et les créations d'entrepreneurs, avec une « Station Entrepreneur », une « Station Évènement » et une boutique. L'idée de choisir sa Station est là. Le lieu immersif, pas encore.",

@@ -15,13 +15,14 @@ import "@/components/tour/chronologie.css";
 
 const cache = new Map();
 function useImage(nom, actif) {
-  const [u, setU] = useState(cache.get(nom) || "");
+  // l'image suit son nom : dans la visionneuse, passer à la capture suivante doit vraiment changer d'image
+  const [, setPret] = useState(0);
   useEffect(() => {
-    if (!actif || u) return undefined; let ok = true;
-    api.get(`/vision/chrono/${nom}`, { responseType: "blob" }).then((r) => { const x = URL.createObjectURL(r.data); cache.set(nom, x); if (ok) setU(x); }).catch(() => {});
+    if (!actif || cache.get(nom)) return undefined; let ok = true;
+    api.get(`/vision/chrono/${nom}`, { responseType: "blob" }).then((r) => { cache.set(nom, URL.createObjectURL(r.data)); if (ok) setPret((n) => n + 1); }).catch(() => {});
     return () => { ok = false; };
-  }, [nom, actif, u]);
-  return u;
+  }, [nom, actif]);
+  return cache.get(nom) || "";
 }
 
 // une capture posée dans la vitrine : un téléphone ou un écran, avec son reflet
@@ -108,6 +109,9 @@ export default function Chronologie({ publique = false }) {
   const amb = couleur[chap] || "#e2453a";
 
   // la salle au centre (et la couleur de son chapitre) : un seul observateur, rien de calculé pendant le défilement
+  // la barre des chapitres suit la lecture : le chapitre en cours vient au milieu de la barre
+  const chaps = useRef(null);
+  useEffect(() => { const n = chaps.current; const b = n?.querySelector("button.on"); if (b) n.scrollTo({ left: b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); }, [chap]);
   const barre = useRef(null); const courant = useRef(null); const sonne = useRef(0);
   useEffect(() => {
     const el = piste.current; if (!el || typeof IntersectionObserver === "undefined") return undefined;
@@ -164,7 +168,7 @@ export default function Chronologie({ publique = false }) {
         </div>
       </header>
 
-      <nav className="chr-chaps" aria-label="Chapitres">
+      <nav className="chr-chaps" aria-label="Chapitres" ref={chaps}>
         {groupes.map((c) => <button key={c.k} className={c.k === chap ? "on" : ""} style={{ "--c": c.c }} onClick={() => aller("chap-" + c.k)}><b>{c.n}</b><span>{c.t}</span></button>)}
         <span className="chr-prog" aria-hidden="true"><i ref={barre} /></span>
       </nav>

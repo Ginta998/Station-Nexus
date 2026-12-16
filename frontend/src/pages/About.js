@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { IoClose, IoCreateOutline, IoChatbubbleEllipsesOutline, IoArrowDown, IoArrowForward, IoHeartOutline, IoCloudUploadOutline } from "react-icons/io5";
 import { getAboutPage, getSettings, updateSettings } from "@/lib/api";
 import { useApp } from "@/context/AppContext";
+import { jouerEntree } from "@/lib/entree";
 import { EQUIPE } from "@/data/equipe";
 import { MINA_VISION } from "@/data/equipe/minaVision";
 import Visage from "@/components/equipe/Visage";
@@ -81,7 +82,12 @@ export default function About() {
   const [parler, setParler] = useState(false); const [edit, setEdit] = useState(false); const [draft, setDraft] = useState(null);
   const page = useRef(null);
   // la musique de la Station continue ici (une seule à la fois) : la page ne la coupe pas
-  useEffect(() => { document.body.classList.add("mna-ouvert"); return () => document.body.classList.remove("mna-ouvert"); }, []);
+  useEffect(() => {
+    document.body.classList.add("mna-ouvert");
+    // on entre chez Mina comme on entre au Nexus Shop : une matérialisation courte (sauf si l'on préfère moins de mouvement)
+    try { if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) jouerEntree("cosmos", { title: "À propos", sub: "L'ACCUEIL DE MINA", fast: true }); } catch (_) { /* rien */ }
+    return () => document.body.classList.remove("mna-ouvert");
+  }, []);
   const choisir = (k) => { try { sfx("select"); } catch (_) { /* rien */ } setOnglet(k); page.current?.scrollTo({ top: 0, behavior: "smooth" }); try { window.history.replaceState(null, "", k === "chronologie" ? "#chronologie" : window.location.pathname); } catch (_) { /* rien */ } };
   const fermer = () => { try { sfx("back"); } catch (_) { /* rien */ } if (window.history.length > 1) nav(-1); else nav("/"); };
   const paras = useMemo(() => String(data?.body || "").split("\n").map((x) => x.trim()).filter(Boolean), [data]);
