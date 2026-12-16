@@ -1,6 +1,22 @@
 {
-  "version": "1.40.0",
+  "version": "1.40.1",
   "patches": [
+    {
+      "v": "1.40.1",
+      "date": "16 décembre 2026",
+      "title": "Escadre sans hublot, un Dossier plus élégant",
+      "groups": {
+        "Amélioré": [
+          "Escadre : plus de cercle noir. L'image de l'œuvre remplit le fond, et la fenêtre devient un écran de bord aux coins coupés, avec un léger reflet bleu.",
+          "Dossier : une nouvelle intro. Une fiche de papier « Dossier · accès restreint » glisse, un trait se trace, puis le tampon se pose : encre fine, double filet, machine à écrire, sans rebond.",
+          "Dossier : le tampon « Confidentiel » de la fiche a la même encre, en plus discret.",
+          "Dossier : les commentaires sont sur une feuille de papier, encre noire, enfin lisibles."
+        ],
+        "Corrigé": [
+          "Cozy : le sous-titre d'une rubrique (« Épisode 2 / 2 ») ne touche plus le bas du cadre."
+        ]
+      }
+    },
     {
       "v": "1.40.0",
       "date": "16 décembre 2026",
