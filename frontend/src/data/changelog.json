@@ -1,6 +1,16 @@
 {
-  "version": "1.42.0",
+  "version": "1.42.1",
   "patches": [
+    {
+      "v": "1.42.1",
+      "date": "16 décembre 2026",
+      "title": "Élise et les cartouches NX",
+      "groups": {
+        "Nouveau": [
+          "Au Nexus Shop, Élise explique enfin que chaque artefact tient dans une cartouche NX, le format qu'elle a mis au point : tout l'artefact est dedans, Rei la branche dans ton Atelier, et tu choisis l'image de son étiquette. Une nouvelle question pour lui demander : « C'est quoi, une cartouche NX ? »."
+        ]
+      }
+    },
     {
       "v": "1.42.0",
       "date": "16 décembre 2026",
