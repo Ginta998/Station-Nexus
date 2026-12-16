@@ -130,3 +130,27 @@ body.mna-ouvert{overflow:hidden}
 .mna .chr-corps h3{font-size:clamp(20px,5.2vw,30px);hyphens:auto;overflow-wrap:break-word}
 .mna .chr-tete h2{font-size:clamp(28px,7vw,60px);overflow-wrap:break-word}
 @media (min-width:1800px){.mna-chrono{max-width:1640px}.mna-sec,.mna-hero{max-width:1400px}}
+/* la frise sur téléphone : une salle tient dans l'écran, on glisse de gauche à droite sans faire défiler la page */
+@media (max-width:700px){
+  .mna .chr.frise .chr-cadre{scroll-margin-top:calc(var(--barre) + 46px)}
+  .mna .chr.frise .chr-piste{align-items:stretch;height:calc(100dvh - var(--barre) - 58px);padding-top:30px;padding-bottom:10px;background-position:0 13px}
+  .mna .chr.frise .chr-etape,.mna .chr.frise .chr-chap{max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .mna .chr.frise .chr-etape::-webkit-scrollbar{display:none}
+  .mna .chr.frise .chr-vitrine,.mna .chr.frise .chr-vitrine.pc{height:34dvh}
+  .mna .chr.frise .chr-point{display:none}
+  .mna .chr.frise .chr-chap{width:84vw}.mna .chr-chap h3{hyphens:manual;font-size:clamp(22px,7.4vw,34px)}
+}
+
+/* demain : ce que la Station deviendra */
+.mna-demain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;max-width:1180px;margin:0 auto}
+.mna-futur{position:relative;padding:26px 24px 24px;background:var(--surf);overflow:hidden;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.mna-futur small{display:block;font-size:10.5px;letter-spacing:.22em;color:var(--mina);margin-bottom:10px}
+.mna-futur h3{margin:0 0 8px;font-family:var(--font-display);font-weight:400;font-size:clamp(19px,2.2vw,22px);line-height:1.15;letter-spacing:.02em}
+.mna-futur p{margin:0;font-size:15.5px;line-height:1.6;color:var(--dim)}
+.mna-futur::after{content:"";position:absolute;right:-30px;bottom:-30px;width:120px;height:120px;background:radial-gradient(circle,rgba(226,69,58,.22),transparent 70%);transition:transform 1.2s ease}
+.mna-futur.vu::after{transform:scale(1.6)}
+.mna-jamais{max-width:860px;margin:26px auto 0;padding:18px 22px;background:var(--surf2);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.mna-jamais b{font-size:11px;letter-spacing:.2em;color:var(--red);font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500}
+.mna-jamais span{font-size:15.5px;color:var(--ink)}
+.mna-jamais span+span::before{content:"·";margin-right:18px;color:var(--dim)}
+.mna-demain .mna-futur:last-child{grid-column:1/-1}

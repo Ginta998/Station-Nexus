@@ -23,10 +23,21 @@ const DIT = {
   accueil: "Bienvenue dans le Nexus. Je suis Mina, l'hôtesse. Avant de visiter les Stations, laissez-moi vous raconter pourquoi elles existent.",
   envie: "Tout commence par une envie. Je le laisse vous la dire avec ses mots.",
   piliers: "Trois promesses tiennent la Station debout. Je les connais par cœur.",
+  demain: "Et demain ? Je n'ai pas le droit de tout vous dire… mais voici où le Nexus nous emmène.",
   createur: "Et derrière tout cela, il y a quelqu'un. Je vous le présente.",
   suite: "Vous voulez voir comment tout s'est construit, salle après salle ? Suivez-moi.",
   chrono: "Voici le chemin : des années de sites et d'essais, puis la Station, salle après salle. Prenez votre temps, chaque salle dit pourquoi.",
 };
+
+// ce que la Station deviendra (écrit d'après la Boussole de Brichel, sans les détails internes)
+const DEMAIN = [
+  ["UNE STATION PAR ARTISTE", "Des milliers de Stations", "Chaque artiste aura la sienne : son nom, son monde, ses œuvres. Et l'on voyagera de Station en Station, comme on part en vacances."],
+  ["LA RENCONTRE", "Les artistes et leur public, enfin au même endroit", "On ne fait pas défiler des vignettes : on lance une création, on s'assoit dans son monde, et on revient. Une Station se visite, elle ne se scrolle pas."],
+  ["L'ARGENT QUI CIRCULE", "Du public à l'artiste, en direct", "Acheter une œuvre, s'abonner à une Station, soutenir un projet. L'argent va à celle ou celui qui crée, et chaque œuvre garde le nom de son auteur."],
+  ["LES CONVENTIONS", "Le stand ouvert toute l'année", "Les premiers à monter à bord : les artistes des conventions (BD, manga, roman, illustration, musique, court-métrage), qui n'ont rien entre deux salons. Leur Station prend le relais."],
+  ["LA MARKETPLACE", "Un grand hall pour tout découvrir", "Un jour, un seul lieu pour découvrir toutes les Stations, avec une bibliothèque qui vous suit partout. Et plus tard, des illustrateurs, des monteurs, des motion designers à qui confier du travail."],
+];
+const JAMAIS = ["Un réseau social de plus", "Une appli remplie de fonctions", "Un Linktree plus joli"];
 
 // une réplique qui s'écrit quand elle arrive à l'écran (une fois)
 function Replique({ texte, expr = "sourire", grand = false }) {
@@ -129,6 +140,14 @@ export default function About() {
                 <Apparait key={i} className="mna-pilier" delai={i * 140}><span className="mna-num mono">0{i + 1}</span><h3>{p.title}</h3><p>{p.text}</p></Apparait>))}
             </div>
           </section>}
+
+          <section className="mna-sec">
+            <Replique texte={DIT.demain} expr="heureuse" />
+            <div className="mna-demain">
+              {DEMAIN.map(([k, t, x], i) => <Apparait key={k} className="mna-futur" delai={(i % 3) * 120}><small className="mono">{k}</small><h3>{t}</h3><p>{x}</p></Apparait>)}
+            </div>
+            <Apparait className="mna-jamais"><b>CE QUE LA STATION NE SERA JAMAIS</b>{JAMAIS.map((j) => <span key={j}>{j}</span>)}</Apparait>
+          </section>
 
           <section className="mna-sec">
             <Replique texte={DIT.createur} />

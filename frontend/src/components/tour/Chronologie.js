@@ -91,7 +91,9 @@ function Visionneuse({ e, i, fermer, aller }) {
 
 export default function Chronologie({ publique = false }) {
   const [sens, setSens] = useState(() => { try { return localStorage.getItem("nx-chrono-sens") || (publique ? "recit" : "frise"); } catch (_) { return publique ? "recit" : "frise"; } }); // le public lit d'abord le récit
-  const choisir = (s) => { setSens(s); try { localStorage.setItem("nx-chrono-sens", s); } catch (_) { /* rien */ } };
+  const choisir = (s) => { setSens(s); try { localStorage.setItem("nx-chrono-sens", s); } catch (_) { /* rien */ }
+    // en frise, la piste vient se poser sous les barres : on lit ensuite de gauche à droite, sans redescendre
+    if (s === "frise") setTimeout(() => racine.current?.querySelector(".chr-cadre")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
   const racine = useRef(null); const piste = useRef(null);
   const [vis, setVis] = useState(null); const [chap, setChap] = useState(CHAPITRES[0].k);
   const groupes = useMemo(() => CHAPITRES.map((c) => ({ ...c, etapes: ETAPES.filter((e) => e.ch === c.k) })).filter((c) => c.etapes.length), []);
