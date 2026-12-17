@@ -1,0 +1,81 @@
+/* Les lieux d'Alexandrie (Nexus OS) : la rotonde et l'entrée des salles. La lumière suit l'heure réelle. */
+.axr,.axe{--lum:#fff2dc;--ink:var(--text-primary);--ink2:var(--text-secondary);--fen:var(--bg-primary)}
+.axr.h-aube,.axe.h-aube{--lum:#ffc8a2}.axr.h-jour,.axe.h-jour{--lum:#fff6e8}.axr.h-soir,.axe.h-soir{--lum:#ffae66}.axr.h-nuit,.axe.h-nuit{--lum:#9bb6ff}
+/* la rotonde */
+.axr{position:relative;height:clamp(440px,64vh,600px);margin:0 0 26px;overflow:hidden;isolation:isolate;container-type:inline-size;outline:0;touch-action:pan-y;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(70% 60% at 50% 0%,color-mix(in srgb,var(--lum) 22%,transparent),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--fen) 80%,var(--lum)),var(--fen) 78%);
+  clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.axr-dome{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.axr-dome .oc{position:absolute;left:50%;top:-140px;width:280px;height:280px;margin-left:-140px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--lum) 75%,transparent),color-mix(in srgb,var(--lum) 14%,transparent) 60%,transparent)}
+.axr-dome .arcs{position:absolute;left:50%;top:-58%;width:170%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 46px,color-mix(in srgb,var(--ink) 9%,transparent) 46px 47px);-webkit-mask:linear-gradient(180deg,#000 30%,transparent 62%);mask:linear-gradient(180deg,#000 30%,transparent 62%)}
+.axr-dome .rayons{position:absolute;left:0;right:0;top:30%;height:44%;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 10%,transparent) 0 2px,transparent 2px 9px,color-mix(in srgb,var(--ink) 6%,transparent) 9px 10px,transparent 10px 23px);-webkit-mask:linear-gradient(180deg,transparent,#000 40%,#000 70%,transparent);mask:linear-gradient(180deg,transparent,#000 40%,#000 70%,transparent);opacity:.8}
+.axr-dome .faisceau{position:absolute;left:50%;top:0;width:min(60%,520px);height:100%;transform:translateX(-50%);background:linear-gradient(180deg,color-mix(in srgb,var(--lum) 26%,transparent),transparent 80%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);filter:blur(6px);opacity:.75;animation:axrRespire 9s ease-in-out infinite}
+@keyframes axrRespire{50%{opacity:.5}}
+.axr-ttl{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:clamp(26px,4.4vh,44px);text-align:center;pointer-events:none}
+.axr-ttl small{font-size:10.5px;letter-spacing:.22em;color:var(--ink2)}
+.axr-ttl h1{margin:0;font:700 clamp(46px,8cqw,104px)/.95 "Cinzel",serif;letter-spacing:.08em;color:var(--ink);text-shadow:0 0 40px color-mix(in srgb,var(--lum) 35%,transparent)}
+.axr-ttl p{margin:0;font:500 13.5px var(--font-body);color:var(--ink2)}
+.axr-cyl{position:absolute;left:0;right:0;bottom:clamp(40px,7vh,70px);height:clamp(200px,30vh,270px);perspective:900px;perspective-origin:50% 30%}
+.axr-porte{--w:clamp(110px,12.5cqw,150px);position:absolute;left:50%;bottom:0;width:var(--w);height:calc(var(--w)*1.7);margin-left:calc(var(--w)/-2);padding:0;border:0;background:none;color:#fff;cursor:pointer;transform-style:preserve-3d;
+  transform:translateX(calc(var(--d)*var(--w)*1.05)) translateZ(calc(var(--ad)*-90px)) rotateY(calc(var(--d)*-24deg));transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .5s;filter:brightness(calc(1 - var(--ad)*.18));-webkit-box-reflect:below 4px linear-gradient(transparent 80%,rgba(255,255,255,.1));-webkit-tap-highlight-color:transparent}
+.axr-porte .ph{position:absolute;inset:0;clip-path:polygon(0 16%,50% 0,100% 16%,100% 100%,0 100%);background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 55%,#111),#0c0c0e)}
+.axr-porte.im .ph{background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.25) 50%,rgba(0,0,0,.85)),var(--im) 50% 30%/cover}
+.axr-porte .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 70%,transparent) 0 3px,transparent 3px),linear-gradient(90deg,color-mix(in srgb,var(--sc) 60%,transparent) 0 2px,transparent 2px calc(100% - 2px),color-mix(in srgb,var(--sc) 60%,transparent) calc(100% - 2px))}
+.axr-porte .lt{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:grid;place-items:center;min-width:26px;height:24px;padding:0 5px;font-size:11px;font-weight:700;font-style:normal;background:var(--sc)}
+.axr-porte .kj{position:absolute;left:0;right:0;top:40%;text-align:center;font:700 calc(var(--w)*.42)/1 "Shippori Mincho",serif;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.axr-porte b{position:absolute;left:6px;right:6px;bottom:10px;text-align:center;font:650 12px/1.15 var(--font-body);overflow-wrap:anywhere}
+.axr-porte.on{filter:none}.axr-porte.on .ph{box-shadow:0 0 40px color-mix(in srgb,var(--sc) 45%,transparent)}
+.axr-porte:hover .kj{text-shadow:0 0 22px color-mix(in srgb,var(--sc) 80%,transparent)}
+.axr-fl{position:absolute;bottom:calc(clamp(40px,7vh,70px) + 70px);z-index:30;width:42px;height:42px;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--fen) 75%,transparent);color:var(--ink);cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.axr-fl.g{left:14px}.axr-fl.d{right:14px}
+.axr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(40px,7vh,70px);background:linear-gradient(180deg,color-mix(in srgb,var(--lum) 8%,transparent),transparent);pointer-events:none}
+/* l'entrée d'une salle */
+.axe{position:relative;min-height:clamp(340px,52vh,520px);margin:0 0 22px;overflow:hidden;isolation:isolate;container-type:inline-size;color:#f4f1ea;background:#0c0c10;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);animation:axeIn .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes axeIn{from{opacity:0;transform:scale(1.03)}}
+.axe-fond{position:absolute;inset:0;z-index:-2;background:radial-gradient(80% 70% at 75% 25%,color-mix(in srgb,var(--sc) 45%,transparent),transparent 70%),linear-gradient(90deg,rgba(8,8,12,.92) 30%,rgba(8,8,12,.45)),var(--im) 70% 30%/cover}
+.axe-sol{position:absolute;left:-20%;right:-20%;bottom:0;height:34%;z-index:-1;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--sc) 30%,transparent) 0 1px,transparent 1px 60px),linear-gradient(180deg,transparent,color-mix(in srgb,var(--sc) 14%,transparent));transform:perspective(380px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(180deg,transparent,#000 50%);mask:linear-gradient(180deg,transparent,#000 50%)}
+.axe-lumi{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.axe-lumi .faisceau{position:absolute;left:62%;top:-10%;width:46%;height:120%;transform:translateX(-50%) rotate(8deg);background:linear-gradient(180deg,color-mix(in srgb,var(--lum) 24%,transparent),transparent 75%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);filter:blur(8px);mix-blend-mode:screen}
+.axe-lumi b{position:absolute;left:var(--x);top:var(--y);width:var(--z);height:var(--z);border-radius:50%;background:color-mix(in srgb,var(--lum) 85%,#fff);opacity:0;animation:axePous var(--t) ease-in-out var(--dl) infinite}
+@keyframes axePous{0%{opacity:0;transform:translate(0,0)}25%{opacity:.7}60%{opacity:.5;transform:translate(14px,-26px)}100%{opacity:0;transform:translate(-8px,-52px)}}
+.axe-haut{position:absolute;left:clamp(16px,3cqw,40px);top:16px;z-index:3}
+.axe-haut button,.axe-nav button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border:0;background:rgba(0,0,0,.42);color:#fff;font:600 13px var(--font-body);cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.axe-haut button:hover,.axe-nav button:hover{background:rgba(0,0,0,.62)}
+.axe-ens{position:absolute;right:clamp(14px,2cqw,28px);top:clamp(58px,8vh,84px);z-index:1;writing-mode:vertical-rl;display:flex;align-items:center;gap:10px;font:700 15px/1 "Shippori Mincho",serif;letter-spacing:.35em;color:rgba(255,255,255,.7)}
+.axe-ens em{font-style:normal;font-size:28px;letter-spacing:0;color:var(--sc)}
+.axe-tx{position:relative;z-index:2;display:flex;flex-direction:column;gap:10px;max-width:min(62%,640px);padding:clamp(70px,11vh,110px) clamp(16px,3cqw,40px) 80px}
+.axe-tx small{font-size:11px;letter-spacing:.24em;color:var(--sc)}
+.axe-tx h1{margin:0;font:700 clamp(40px,7.5cqw,96px)/.95 var(--sf);letter-spacing:.01em;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 4px 40px rgba(0,0,0,.5)}
+.axe-tx p{margin:0;max-width:44ch;font:500 15px/1.5 var(--font-body);color:rgba(255,255,255,.82);background:rgba(8,8,12,.35);padding:4px 0}
+.axe-n{font-size:10.5px;letter-spacing:.2em;color:rgba(255,255,255,.65)}
+.axe-scn{position:absolute;right:clamp(60px,8cqw,110px);bottom:clamp(54px,9vh,80px);z-index:1;display:flex;align-items:flex-end;gap:12px;perspective:800px}
+.axe-ob{display:block;width:clamp(56px,7cqw,92px);aspect-ratio:2/3;background:#222 center/cover;box-shadow:0 18px 30px -12px #000;transform:rotateY(-14deg) translateY(calc(var(--i)*-4px));-webkit-box-reflect:below 3px linear-gradient(transparent 78%,rgba(255,255,255,.12));animation:axeOb .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms + 200ms)}
+@keyframes axeOb{from{opacity:0;transform:rotateY(-40deg) translateY(30px)}}
+.axe-nav{position:absolute;left:clamp(16px,3cqw,40px);right:clamp(16px,3cqw,40px);bottom:14px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.12em}
+.axe-nav span{color:rgba(255,255,255,.6)}
+@container (max-width:620px){.axe-tx{max-width:100%;padding-bottom:150px}.axe-scn{left:16px;right:auto;bottom:56px}.axe-ens{display:none}.axe-nav button{font-size:11px;padding:0 10px 0 8px}}
+@media (prefers-reduced-motion:reduce){.axr-dome .faisceau,.axe,.axe-ob,.axe-lumi b{animation:none}.axr-porte{transition:none}}
+/* sous l'entrée, l'en-tête de la salle garde ses outils, sans répéter le nom */
+.ax-roomhead.avec-entree .ax-top-t,.ax-roomhead.avec-entree .ax-plaque-k{display:none}
+.ax-crumb button[aria-label^="Salle"]{display:none}
+/* la carte de lecteur et les commandes */
+.axk{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:10px 0 30px}
+@media (min-width:900px){.axk{grid-template-columns:minmax(280px,380px) minmax(0,1fr)}}
+.axk-carte{position:relative;display:flex;flex-direction:column;gap:12px;padding:20px 22px;color:#f4efe3;background:radial-gradient(120% 90% at 100% 0%,rgba(201,162,74,.28),transparent 60%),linear-gradient(160deg,#1b1712,#0c0a08);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);overflow:hidden}
+.axk-carte::after{content:"図";position:absolute;right:-6px;bottom:-30px;font:900 150px/1 "Shippori Mincho",serif;color:rgba(255,255,255,.05)}
+.axk-carte small{font-size:10px;letter-spacing:.24em;color:#c9a24a}
+.axk-carte h3{margin:0;font:700 26px/1.1 "Cinzel",serif;letter-spacing:.04em}
+.axk-carte .num{font-size:11px;letter-spacing:.14em;color:rgba(244,239,227,.6)}
+.axk-cpt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:4px}
+.axk-cpt span{display:flex;flex-direction:column;gap:2px}.axk-cpt b{font:700 22px/1 "Cinzel",serif}.axk-cpt i{font-style:normal;font-size:9.5px;letter-spacing:.08em;color:rgba(244,239,227,.65)}
+.axk-cmd{display:flex;flex-direction:column;gap:10px}
+.axk-cmd h3{margin:0;display:flex;align-items:baseline;gap:10px;font:700 20px var(--font-display);color:var(--text-primary)}.axk-cmd h3 i{font:900 1.2em "Shippori Mincho",serif;font-style:normal;color:var(--brand)}
+.axk-f{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px}
+.axk-f :is(input,select,textarea){min-width:0;padding:10px 12px;border:0;background:color-mix(in srgb,var(--text-primary) 7%,transparent);color:var(--text-primary);font:14px var(--font-body);outline:0}
+.axk-f textarea{grid-column:1/-1;resize:vertical;min-height:60px}
+.axk-f button,.axk-l button{border:0;padding:0 16px;min-height:40px;background:var(--text-primary);color:var(--bg-primary);font:600 13.5px var(--font-body);cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+@media (max-width:600px){.axk-f{grid-template-columns:1fr}}
+.axk-l{display:flex;flex-direction:column;gap:8px}
+.axk-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px;background:color-mix(in srgb,var(--text-primary) 5%,transparent)}
+.axk-it b{font:600 15px var(--font-body);color:var(--text-primary)}.axk-it small{grid-column:1;color:var(--text-secondary);font-size:12.5px}
+.axk-st{display:flex;gap:4px}.axk-st button{min-height:30px;padding:0 10px;font-size:12px;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:var(--text-primary)}.axk-st button.on{background:var(--brand);color:#fff}

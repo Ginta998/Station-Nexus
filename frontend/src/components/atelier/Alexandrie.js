@@ -1,4 +1,5 @@
 import AlexCarrousel from "@/components/atelier/AlexCarrousel";
+import { Rotonde, Entree, CarteLecteur, Commandes } from "@/components/atelier/AlexLieux";
 import { addShortcut } from "@/components/atelier/Shortcuts";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { playPageTurn } from "@/lib/sound";
@@ -449,6 +450,8 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
                 <IoRefreshOutline size={15} className={refreshing ? "ax-spin" : ""} /> {refreshing ? "Actualisation…" : "Actualiser"}</button>
               <button className="ax-ghost ax-ico" onClick={exportMine} title="Exporter mes livres (un fichier texte à recoller)" aria-label="Exporter mes livres" data-testid="alex-export"><IoDownloadOutline size={15} /></button></div>
           </header>
+          <Rotonde all={all.filter((b) => !b.upcoming)} covers={covers} upcoming={upcoming.length} onEnter={(k) => enter(k)}
+            menu={(r) => () => ({ title: r.label, entries: [{ label: "Entrer", onClick: () => enter(r.key) }, { label: "Ajouter aux raccourcis", onClick: () => addShortcut(at, { t: "page", id: "alexandrie", room: r.key }) }] })} />
           <AlexCarrousel list={[...current, ...all.filter((x) => !current.includes(x) && covers[x.id]), ...all.filter((x) => !current.includes(x) && !covers[x.id])].filter((x) => !x.upcoming).slice(0, 24)} covers={covers} prog={prog}
             onOpen={openBook} onNotice={(b) => { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); }}
             menu={(b) => () => ({ title: b.title, entries: [{ label: prog[b.id]?.page > 0 ? "Reprendre" : "Lire", onClick: () => openBook(b) }, { label: "La notice, dans sa salle", onClick: () => { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); } }] })} />
@@ -492,6 +495,11 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
                 {list.length ? <Grid list={list} upFrom={list.length} selId={null} onSel={(id) => { const b = all.find((x) => x.id === id); if (b) { setSel((x) => ({ ...x, [b.room]: b.id })); enter(b.room); } }} covers={covers} onOpen={(b) => openBook(b)} menuFor={menuFor} stOf={stOf} /> : <p className="ax-empty">Rien ici pour l'instant.</p>}
               </div>
             ); })()}
+          <div className="axk">
+            <CarteLecteur nom={at.config?.pseudo || at.config?.lecteur || ""} depuis={at.config?.alex_depuis || Date.now()}
+              compte={[["EN COURS", current.length], ["LUS", shelf.read.length], ["CŒURS", shelf.fav.length], ["À LIRE", shelf.want.length], ["COMMANDES", (at.config?.alex_commandes || []).length]]} />
+            <Commandes liste={at.config?.alex_commandes || []} salles={ROOMS.filter((r) => r.key !== "atelier")} onSave={(l) => at.saveConfig({ alex_commandes: l, ...(at.config?.alex_depuis ? {} : { alex_depuis: Date.now() }) })} />
+          </div>
           <p className="mono ax-plan-t"><span>PLAN DES SALLES</span><i /></p>
           <div className="ax-plan" data-testid="alex-plan">
             {ROOMS.map((r, i) => { const { here, up } = inRoom(r.key); const strip = [...here, ...up];
@@ -517,7 +525,10 @@ export default function Alexandrie({ at, open, radio, room: startRoom, book: sta
             <button onClick={() => enter(ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].key)} aria-label="Salle précédente"><IoArrowBack size={13} /> {ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].label.toUpperCase()}</button>
             <button onClick={() => enter(ROOMS[(ri + 1) % ROOMS.length].key)} aria-label="Salle suivante">{ROOMS[(ri + 1) % ROOMS.length].label.toUpperCase()} <IoArrowForward size={13} /></button>
           </nav>
-          <header className="ax-top ax-roomhead" key={R.key}>
+          <Entree room={R} books={[...inRoom(R.key).here]} covers={covers} ri={ri} total={ROOMS.length} onBack={() => { sfx?.("close"); setRoom(null); }}
+            prev={ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].label} next={ROOMS[(ri + 1) % ROOMS.length].label}
+            onPrev={() => enter(ROOMS[(ri + ROOMS.length - 1) % ROOMS.length].key)} onNext={() => enter(ROOMS[(ri + 1) % ROOMS.length].key)} />
+          <header className="ax-top ax-roomhead avec-entree" key={R.key}>
             <span className="ax-plaque-k" aria-hidden="true">{R.kanji}</span>
             <div className="ax-top-t"><h1>{R.label}</h1><p className="ax-top-ab">{R.about}</p></div>
             <div className="ax-tools">
