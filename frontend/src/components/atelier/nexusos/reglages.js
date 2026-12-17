@@ -18,7 +18,6 @@ export function NexusOSReglages() {
       <div className="row"><span>La taille du dock</span><Ch k="dock" v="p">Petit</Ch><Ch k="dock" v="n">Normal</Ch><Ch k="dock" v="g">Grand</Ch></div>
       <div className="row"><span>La loupe du dock</span><Ch k="loupe" v>Oui</Ch><Ch k="loupe" v={false}>Non</Ch></div>
       <div className="row"><span>Les sons de Nexus OS</span><Ch k="sons" v>Oui</Ch><Ch k="sons" v={false}>Non</Ch></div>
-      <div className="row"><span>Les raccourcis clavier</span><Ch k="raccourcis" v>Activés</Ch><Ch k="raccourcis" v={false}>Coupés</Ch><small className="hint">Jamais dans un champ de texte, jamais avec AltGr ; Ctrl K reste toujours là</small></div>
       <div className="row"><span>Reprendre où j'en étais</span><Ch k="reprendre" v>Oui</Ch><Ch k="reprendre" v={false}>Non</Ch></div>
       <div className="row col"><span>La mise en page selon l'heure</span>{MOMENTS.map(([m, n]) => <span key={m} className="sub"><small>{n}</small>{[["", "Comme d'habitude"], ["bureau", "Bureau"], ["epure", "Épurée"], ["grille", "Grille"], ["studio", "Studio"]].map(([v, l]) => <button key={v} className={((S.auto || {})[m] || "") === v ? "on" : ""} onClick={() => set({ auto: { ...(S.auto || {}), [m]: v } })}>{l}</button>)}</span>)}</div>
       <div className="row"><span>La taille du texte</span>{[[0.9, "Petite"], [1, "Normale"], [1.12, "Grande"], [1.25, "Très grande"]].map(([v, l]) => <button key={v} className={((S.acces || {}).txt || 1) === v ? "on" : ""} onClick={() => set({ acces: { ...(S.acces || {}), txt: v } })}>{l}</button>)}</div>
@@ -30,4 +29,4 @@ export function NexusOSReglages() {
     </div>
   );
 }
-const DEFS = { mise: "bureau", plq: true, dock: "n", loupe: true, sons: true, reprendre: true, raccourcis: true };
+const DEFS = { mise: "bureau", plq: true, dock: "n", loupe: true, sons: true, reprendre: true };

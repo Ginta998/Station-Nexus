@@ -110,20 +110,6 @@ export function Capture({ at, onClose }) {
     </div></div>);
 }
 
-/* ---------- les raccourcis ---------- */
-export const RACCOURCIS = [
-  ["Ctrl K", "Rechercher partout (« + » pour créer, « > » pour aller dans une appli)"], ["Ctrl Maj Espace", "Capture express"], ["Ctrl Alt 1 à 9", "Ouvrir l'appli du dock"],
-  ["Ctrl Alt W", "Fermer la fenêtre devant"], ["Ctrl Alt M", "Réduire la fenêtre devant"], ["Ctrl Alt N", "Le tiroir des notifications"], ["Ctrl Alt D", "Ne pas déranger"],
-  ["Alt ← / →", "Côte à côte, à gauche ou à droite"], ["← / →", "Pages du bureau"], ["Échap", "Fermer le panneau ouvert"], ["?", "Cette feuille"],
-];
-const NOTE_RACC = "Ils ne s'activent jamais dans un champ de texte ni avec AltGr, pour laisser ton clavier taper @ # { [ | ~. Ceux du navigateur et de l'ordinateur (Ctrl C, Ctrl W, Alt Tab…) restent les leurs. Tu peux les couper dans Réglages › Nexus OS.";
-export function FeuilleRaccourcis({ onClose }) {
-  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
-  return (<div className="nxt-voile c" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-    <div className="nxc nxk" role="dialog" aria-label="Raccourcis" data-testid="nxos-raccourcis"><header><b>Raccourcis</b><button className="nxt-x" onClick={onClose} aria-label="Fermer"><IoClose size={18} /></button></header>
-      <dl>{RACCOURCIS.map(([k, d]) => <div key={k}><dt>{k.split(" ").map((x, i) => <kbd key={i}>{x}</kbd>)}</dt><dd>{d}</dd></div>)}</dl><p className="nxk-n">{NOTE_RACC}</p></div></div>);
-}
-
 /* ---------- Rei propose, l'Équipe réagit ---------- */
 const VISAGES = { Rei: "rei", Mina: "mina", "Élise": "elise", Sayuri: "sayuri", "Inès": "ines" };
 const LIGNES = {

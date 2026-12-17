@@ -1,5 +1,6 @@
 .nxs2{position:fixed;inset:0;z-index:100;background:#050505;color:#f1ebe0;transition:opacity .8s ease;cursor:pointer}
-.nxs2.fin{opacity:0;pointer-events:none}
+.nxs2.fin{opacity:0;transform:scale(1.015);pointer-events:none}
+.nxs2{transition:opacity .9s cubic-bezier(.4,0,.2,1),transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .nxs2 canvas{position:absolute;inset:0;width:100%;height:100%}
 .nxs2.m-accord{background:var(--s-bg,#0b0d12);color:var(--s-tx,#f1ebe0)}
 .nxs2.m-goutte{background:#06090d}

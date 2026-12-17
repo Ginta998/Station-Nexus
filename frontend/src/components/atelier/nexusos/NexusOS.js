@@ -10,7 +10,7 @@ import { WIDGETS, SZ, SZN } from "@/components/atelier/nexusos/widgets";
 import { Cartouche, Eventail, useCartouches } from "@/components/atelier/nexusos/Cartouche";
 import { NexusSplash } from "@/components/atelier/nexusos/Splash";
 import { ITEM_MIME } from "@/components/atelier/ContextMenu";
-import { Tiroir, useNotifs, useBanniere, Capture, FeuilleRaccourcis, useReiPropose, appliquerAcces, lireAVoixHaute, useGestesTel, lireSession, garderSession, garderDefil, lireDefil, miseAuto, setDnd, dnd, notifier, installerAppli } from "@/components/atelier/nexusos/systeme";
+import { Tiroir, useNotifs, useBanniere, Capture, useReiPropose, appliquerAcces, lireAVoixHaute, useGestesTel, lireSession, garderSession, garderDefil, lireDefil, miseAuto, notifier, installerAppli } from "@/components/atelier/nexusos/systeme";
 import "@/components/atelier/nexusos/nexusos.css";
 
 // ============ Nexus OS : l'Atelier, pensé comme un système ============
@@ -187,7 +187,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Retirer", danger: true, onClick: () => retirer(wg.id) }], T.n); };
   const bureauMenu = (e) => { if (!e.currentTarget.contains(e.target)) return; /* un contenu en portail (le Manuscrit, une boîte de dialogue) garde son propre menu */ if (e.target.closest(".wg,.nxo-dock,.nxo-fen,.nxo-haut,.nxo-tout,.nxo-plein,.nxo-feuille")) return; e.preventDefault();
     showMenu(e.clientX, e.clientY, [{ label: "Créer", sub: creerEntrees() }, "-", { label: edit ? "Terminer" : "Modifier le bureau", onClick: () => modifier(!edit) }, { label: "Ajouter un widget", onClick: () => { if (!edit) modifier(true); setGalerie(true); } }, { label: "Ajouter une page", onClick: () => { S.pages.push([]); save(); setTimeout(() => allerPage(S.pages.length - 1), 50); } }, "-",
-      { label: "Toutes les applis", onClick: () => setTout(true) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Raccourcis clavier", onClick: () => setFeuille(true) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: S.plq ? "Retirer la plaque" : "Remettre la plaque", onClick: () => { S.plq = !S.plq; save(); } }], "Bureau"); };
+      { label: "Toutes les applis", onClick: () => setTout(true) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: S.plq ? "Retirer la plaque" : "Remettre la plaque", onClick: () => { S.plq = !S.plq; save(); } }], "Bureau"); };
 
   /* ---------- les dossiers de cartouches ---------- */
   const [dossier, setDossier] = useState(null);
@@ -231,7 +231,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
   /* ---------- Créer, d'un geste : tout ce qu'on peut commencer dans l'Atelier ---------- */
   const noteRapide = async (kind) => { const t = await labPrompt(kind === "document" ? "Le titre du document" : "Ton idée, en une ligne", ""); if (!t || !String(t).trim()) return; try { const it = await at.createItem({ kind: kind === "document" ? "document" : "note", title: String(t).trim().slice(0, 140), content: "" }); son("pose"); if (kind === "document" && it?.id) ouvrirItem?.(it.id); } catch (_) { /* rien */ } };
   const creerEntrees = () => [
-    { label: "Capture express (Ctrl Maj Espace)", onClick: () => setCapture(true) },
+    { label: "Capture express", onClick: () => setCapture(true) },
     "-",
     { label: "Nouvelle œuvre", onClick: () => nouvelleOeuvre?.() },
     { label: "Nouvel univers", onClick: () => nouvelUnivers?.() },
@@ -302,7 +302,7 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     return () => { dock.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); dock.removeEventListener("touchstart", tsd); ["touchend", "touchmove", "touchcancel"].forEach((k) => dock.removeEventListener(k, tce)); }; });
 
   /* ---------- le système : notifications, reprise, capture, raccourcis, Rei, accessibilité, gestes ---------- */
-  const [tiroir, setTiroir] = useState(false); const [capture, setCapture] = useState(false); const [feuille, setFeuille] = useState(false);
+  const [tiroir, setTiroir] = useState(false); const [capture, setCapture] = useState(false);
   const notifs = useNotifs();
   useBanniere(ouvrirApp); useReiPropose(at);
   useEffect(() => { appliquerAcces(S); }); // eslint-disable-line react-hooks/exhaustive-deps
@@ -333,26 +333,15 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
     ouvrirItem?.(L2[0].id); };
 
   /* ---------- le clavier ---------- */
-  useEffect(() => { const k = (e) => { const d = devantF();
-      if (e.altKey && d && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); cote(d.k, e.key === "ArrowLeft" ? "gauche" : "droite"); }
-      // les raccourcis de Nexus OS ne prennent jamais la main sur ceux de l'ordinateur : jamais dans un champ de texte,
-      // jamais avec AltGr (sur un clavier français, Ctrl Alt = AltGr, qui tape @ # { [ | ~), et on peut tous les couper dans les Réglages
-      const champ = e.target.closest?.("input,textarea,select,[contenteditable=true],[contenteditable=''],iframe");
-      const altgr = e.getModifierState?.("AltGraph"); const actifs = S.raccourcis !== false;
-      if (actifs && !altgr && (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.code === "Space") { e.preventDefault(); setCapture(true); return; }
-      if (actifs && !champ && !altgr && (e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey) { const c = e.code; const dk = dockL();
-        if (/^Digit[1-9]$/.test(c)) { e.preventDefault(); const k2 = dk[+c.slice(5) - 1]; if (k2) ouvrirApp(k2); return; }
-        if (c === "KeyW" && d) { e.preventDefault(); fermer(d.k); return; } if (c === "KeyM" && d) { e.preventDefault(); patchF(d.k, { min: true }); return; }
-        if (c === "KeyN") { e.preventDefault(); setTiroir((x) => !x); return; } if (c === "KeyD") { e.preventDefault(); setDnd(!dnd()); return; } }
-      if (actifs && e.key === "?" && !champ && !e.ctrlKey && !e.metaKey && !e.altKey) { setFeuille(true); return; }
-      if (e.key === "Escape") { if (dossier) setDossier(null); else if (tout) setTout(false); else if (galerie) setGalerie(false); else if (dockEd) setDockEd(false); else if (edit) modifier(false); }
-      if (!d && !plein && !edit && !e.target.closest?.("input,textarea,[contenteditable=true]") && !document.querySelector(".at-ctx-wrap,.lab-dlg")) { const cur = Math.round((pagesEl.current?.scrollLeft || 0) / Math.max(1, pagesEl.current?.clientWidth || 1)); if (e.key === "ArrowRight") allerPage(cur + 1); if (e.key === "ArrowLeft") allerPage(cur - 1); } };
+  // pas de raccourcis clavier propres à Nexus OS (Brichel l'a préféré : aucun conflit avec ceux de l'ordinateur) ; seul Échap referme le panneau ouvert
+  useEffect(() => { const k = (e) => {
+      if (e.key === "Escape") { if (dossier) setDossier(null); else if (tout) setTout(false); else if (galerie) setGalerie(false); else if (dockEd) setDockEd(false); else if (edit) modifier(false); } };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); });
 
   /* ---------- la plaque : la fenêtre devant donne son nom à la barre du haut ---------- */
   const df = estPc ? [...fens].filter((f) => !f.min).sort((a, b) => b.z - a.z)[0] : null;
   const fenMenu = (k, el) => { const r = el.getBoundingClientRect(); showMenu(r.left, r.bottom + 6, [{ label: "Côte à côte · à gauche", onClick: () => cote(k, "gauche") }, { label: "Côte à côte · à droite", onClick: () => cote(k, "droite") }, { label: "Plein écran", onClick: () => patchF(k, { etat: "max" }) }, { label: "Taille normale", onClick: () => patchF(k, { etat: "normal" }) }, "-", { label: "Réduire", onClick: () => patchF(k, { min: true }) }, { label: "Lire à voix haute", onClick: () => lireAVoixHaute(document.querySelector(`[data-testid="nxos-fen-${k}"] .nxo-corps`)) }, { label: "Fermer", danger: true, onClick: () => fermer(k) }], appLabel(k)); };
-  const marqueMenu = (el) => { const r = el.getBoundingClientRect(); son("clic"); showMenu(r.left, r.bottom + 6, [{ label: "Toutes les applis", onClick: () => setTout(true) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Raccourcis clavier", onClick: () => setFeuille(true) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: "Nexus Shop", onClick: () => onShop?.() }, "-", { label: "Tout fermer", onClick: toutFermer }, { label: "Redémarrer Nexus OS", onClick: () => { toutFermer(); setBoot((b) => b + 1); } }, "-", { label: "Retour à ma Station", onClick: () => onLeave?.() }], "Nexus OS"); };
+  const marqueMenu = (el) => { const r = el.getBoundingClientRect(); son("clic"); showMenu(r.left, r.bottom + 6, [{ label: "Toutes les applis", onClick: () => setTout(true) }, { label: "Réglages de Nexus OS", onClick: () => ouvrirApp("settings", { name: "settings", sec: "nexusos" }) }, { label: "Installer comme une appli", onClick: installerAppli }, { label: "Nexus Shop", onClick: () => onShop?.() }, "-", { label: "Tout fermer", onClick: toutFermer }, { label: "Redémarrer Nexus OS", onClick: () => { toutFermer(); setBoot((b) => b + 1); } }, "-", { label: "Retour à ma Station", onClick: () => onLeave?.() }], "Nexus OS"); };
 
   /* ---------- le démarrage ---------- */
   const [boot, setBoot] = useState(splash ? 1 : 0);
@@ -462,7 +451,6 @@ export default function NexusOS({ at, apiRef, renderPage, etats, appOuvre, pseud
       <input ref={fImg} type="file" accept="image/*" hidden onChange={onImg} />
       {tiroir && <Tiroir onClose={() => setTiroir(false)} ouvrirApp={ouvrirApp} heure={heure} />}
       {capture && <Capture at={at} onClose={() => setCapture(false)} />}
-      {feuille && <FeuilleRaccourcis onClose={() => setFeuille(false)} />}
       <NexusSons S={S} />
       {boot > 0 && !focusMode && <NexusSplash key={boot} onFin={() => setBoot(0)} />}
     </div>
