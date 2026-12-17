@@ -251,3 +251,17 @@ Brichel a jugé la version 2 « ultra moche, ultra limitée ». Ce n'étaient ni
 - Le widget cartouche est plus petit.
 
 **Nettoyage** : du code et du CSS morts sont retirés (l'ancienne vitrine, l'ancienne page de la ludothèque, d'anciennes règles du Shop et du hall).
+
+## Version 9 (17 déc., 13h50) : post-it, dock glissé, téléphone, nettoyage
+- **Post-it dans le Manuscrit**
+  - Clic droit (ou appui long), puis « Post-it ici » pose une note manuscrite (police Caveat) à l'endroit du clic. Les couleurs alternent : jaune, rose, bleu, vert.
+  - On la déplace par sa bande du haut, on y écrit directement, et ✕ la retire.
+  - Les post-it sont rangés par chapitre. Ils sont cachés en Immersion.
+- **Le mode Création** (on ne peut rien effacer) a été essayé puis **retiré à la demande de Brichel** : il faut que ce soit utile et pas contraignant, et l'Immersion existe déjà. Mon avis est dans la réponse du jour.
+- **Le dock se range en glissant, avec un aperçu en direct** : les autres icônes s'écartent pendant le geste (animation FLIP), et l'ordre est gardé au lâcher. Testé à la souris.
+- **Le Manuscrit sur téléphone**
+  - La barre tient sur une ligne qui défile.
+  - Les panneaux s'ouvrent sous la barre (hauteur mesurée), sur un fond opaque.
+- **Mémoire pleine** : un message prévient quand la mémoire de l'appareil est pleine et que les changements ne sont plus gardés. Les versions sont limitées à 8 par chapitre.
+- **Nettoyage du CSS** : 12 Ko de règles mortes sont retirés, vérifiés par captures avant/après sur 13 écrans, sur téléphone et sur PC (seule l'horloge diffère).
+  - Une première tentative trop large (100 Ko) cassait les classes construites dynamiquement. Elle a été annulée.
