@@ -1,6 +1,31 @@
 {
-  "version": "1.42.1",
+  "version": "1.43.0",
   "patches": [
+    {
+      "v": "1.43.0",
+      "date": "17 décembre 2026",
+      "title": "Nexus OS devient l'Atelier",
+      "groups": {
+        "Nouveau": [
+          "L'Atelier s'ouvre sur Nexus OS : un bureau de widgets, un dock, Toutes les applis et des fenêtres (en plein écran sur téléphone). Les anciennes mises en page de l'Atelier laissent la place.",
+          "Chaque artefact installé depuis le Nexus Shop devient une appli de Nexus OS, avec la même cartouche que dans le Shop (son étiquette noir et blanc, son rond rouge). L'image se change par un clic droit ou un appui long.",
+          "Toutes les applis : glisser une cartouche sur une autre crée un dossier ; les artefacts pas encore installés attendent en dessous, et s'installent d'un toucher. Désinstaller se fait par le clic droit.",
+          "« Créer » dans la barre du haut (et au clic droit sur le bureau) : une œuvre, un univers, un manuscrit, un scénario, un document, une idée pour l'Inbox ; tes créations et tes publications d'un geste.",
+          "Quatre mises en page de Nexus OS, dans Réglages › Nexus OS : Bureau, Épurée, Grille d'applis et Studio (le dock à gauche).",
+          "L'Arcade façon console de salon : l'image de fond du jeu choisi, ses actions, la rangée de boîtes, les pages Consoles et Album, la vue Meuble, et une image de fond par jeu (SteamGridDB).",
+          "Le Cinéma a sa Watchlist (des listes Film, K-Movie, Anime, Séries…), une barre de sections qui glisse, et l'écran du hall qui fait tourner la playlist de bandes-annonces.",
+          "La Radio prend l'appareil à disque de Nexus OS : la baie, la ligne d'infos, les touches tactiles, le rack et le chargeur des favoris.",
+          "Le Nexus Drive s'ouvre sur « À la une », tes favoris, tes univers en grandes affiches et tes récents. Alexandrie s'ouvre sur un grand carrousel de ses volumes.",
+          "Dans le Manuscrit, le clic droit (ou l'appui long) dans le texte pose un post-it, une musique, une image, une vidéo YouTube ou une pause.",
+          "Trois nouveaux widgets : Watchlist, Journal de bord et Univers."
+        ],
+        "Corrigé": [
+          "Le Manuscrit : revenir au chapitre précédent ne laisse plus une page blanche.",
+          "Toutes les applis se fait défiler jusqu'en bas, sur téléphone comme sur ordinateur.",
+          "Échap ferme les menus du clic droit."
+        ]
+      }
+    },
     {
       "v": "1.42.1",
       "date": "16 décembre 2026",

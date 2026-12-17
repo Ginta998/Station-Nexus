@@ -610,3 +610,5 @@ html[data-clair][data-bg-busy] .nxos .at-main>.at-view>:is(section,div,p,form,he
   .nxos.mise-studio .nxo-zone{left:calc(var(--ic,48px) + 40px);bottom:16px}
 }
 .nxos .nxo-points[hidden],.nxos .nxo-plaque[hidden]{display:none!important}
+.nxos .nxo-marque{white-space:nowrap}
+@media (max-width:420px){.nxos .nxo-marque{letter-spacing:.08em;font-size:12px}.nxos .nxo-haut{gap:6px}}
